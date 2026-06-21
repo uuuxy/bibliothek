@@ -120,6 +120,7 @@ func (s *Server) Routes() http.Handler {
 	// ALTSOFTWARE CSV Import (Accessible by Admin)
 	mux.Handle("POST /api/import/altsoftware", s.RequirePermission("manage_inventory")(s.AltsoftwareImportHandler()))
 	mux.Handle("POST /api/admin/import-bestand", s.RequirePermission("manage_inventory")(http.HandlerFunc(s.BestandImportHandler)))
+	mux.Handle("POST /api/admin/sync-covers", s.RequirePermission("manage_inventory")(SyncCoversHandler(s.DB.Pool)))
 
 	// Swagger interactive documentation
 	mux.Handle("GET /swagger/", httpSwagger.Handler(
