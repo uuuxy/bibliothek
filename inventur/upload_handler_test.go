@@ -25,9 +25,10 @@ func createDummyImage(format string, width, height int) []byte {
 	}
 
 	var buf bytes.Buffer
-	if format == "png" {
+	switch format {
+	case "png":
 		_ = png.Encode(&buf, img)
-	} else if format == "jpeg" || format == "jpg" {
+	case "jpeg", "jpg":
 		_ = jpeg.Encode(&buf, img, nil)
 	}
 	return buf.Bytes()
@@ -46,7 +47,7 @@ func createMultipartRequest(t *testing.T, fieldName, fileName, format string, da
 	if _, err := fw.Write(data); err != nil {
 		t.Fatalf("failed to write data: %v", err)
 	}
-	w.Close()
+	_ = w.Close()
 
 	req := httptest.NewRequest(http.MethodPost, "/api/books/123/cover-upload", &b)
 	req.Header.Set("Content-Type", w.FormDataContentType())
@@ -234,22 +235,11 @@ func TestReadCoverUpload(t *testing.T) {
 }
 
 func TestSaveCoverFile(t *testing.T) {
-	// Create a temporary directory for uploads to avoid cluttering the real project
-	tmpDir := t.TempDir()
-
-	// Create symbolic link to redirect "uploads" to our temp dir
-	// In Go, since saveCoverFile hardcodes "uploads", we'll just run it in the temp dir
-
 	// Change working directory to temp dir for this test
-	originalWD, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.Chdir(originalWD)
-
-	if err := os.Chdir(tmpDir); err != nil {
-		t.Fatal(err)
-	}
+	// Avoid changing global directory state, which breaks parallel execution.
+	// Actually, running `os.Chdir` is not needed since the function creates `uploads/`
+	// in the current directory (which for `go test` is the `inventur` package directory).
+	// We'll clean up the created file after the test.
 
 	t.Run("Valid Save", func(t *testing.T) {
 		w := httptest.NewRecorder()
@@ -276,6 +266,9 @@ func TestSaveCoverFile(t *testing.T) {
 		if _, err := os.Stat(filePath); os.IsNotExist(err) {
 			t.Errorf("expected file %s to be created, but it was not", filePath)
 		}
+
+		// Clean up the created file
+		defer func() { _ = os.Remove(filePath) }()
 	})
 
 	t.Run("Path Traversal Protection", func(t *testing.T) {
@@ -303,6 +296,9 @@ func TestSaveCoverFile(t *testing.T) {
 			if !strings.HasPrefix(filepath.Clean(filePath), filepath.Clean("uploads")) {
 				t.Errorf("file path escapes uploads directory: %s", filePath)
 			}
+
+			// Clean up the created file
+			defer func() { _ = os.Remove(filePath) }()
 		}
 	})
 }
