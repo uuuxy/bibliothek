@@ -26,12 +26,25 @@ go run ./cmd/altsoftware-altbestand -csv ./altsoftware-export -db "$DATABASE_URL
 legen Schüler an, die heute Mitte dreißig sind, und melden ein Viertel des Bestands als
 verliehen. Für einen aktuellen Export sind beide Schalter richtig.
 
-**Barcodes:** `-barcodes altsoftware` (Vorgabe) übernimmt Altsoftwares Exemplarnummer — genau die
-Nummer, die auf den vorhandenen Etiketten steht (belegt in `altsoftware.BarcodeInhalt`:
-61.520 von 61.520 aus der Druckzeichenkette rekonstruiert). Der Bestand bleibt damit ohne
-Neubeklebung scannbar, sofern die Lesegeräte den Zifferninhalt liefern — das ist an einem
-echten Buch zu prüfen. `-barcodes neu` vergibt stattdessen frische `B-XXXXX` aus
-`barcode_seq`, derselben Sequenz, aus der die Anwendung ihre Barcodes zieht.
+**Barcodes:** `-barcodes altsoftware` (Vorgabe) schreibt den Wert, den ein Scanner vom
+Buchetikett liest — eine **EAN-13**, nicht die daneben gedruckte Exemplarnummer:
+
+```
+2 7 8 9 1 2   0   0 1 2 3   6   7      Exemplar-Nr. 278912 → 2789120012367
+└─ Exemplarnr └─ Bibl.-Nr ─┘   └ Prüfziffer
+   6-stellig       0123
+```
+
+Gemessen an zwei echten Büchern der Schule, Prüfziffer jeweils verifiziert (siehe
+`altsoftware.EtikettBarcode`). Der Bestand bleibt damit ohne Neubeklebung scannbar.
+`-barcodes neu` vergibt stattdessen frische `B-XXXXX` aus `barcode_seq` — derselben
+Sequenz, aus der die Anwendung ihre Barcodes zieht — und setzt voraus, dass jedes Buch
+ein neues Etikett bekommt.
+
+Trägt Altsoftwares Tabelle `FremdBarcode` für ein Exemplar ein Ersatzetikett, gewinnt das
+gegen die gerechnete EAN-13. Dasselbe gilt für Schülerausweise: `FremdLeserNummer` hält
+die Nummer des Kartenherstellers (`B12345678901`), und die steht in keinem Stammdatenfeld.
+Beide Dateien sind optional; fehlen sie, rechnet der Import mit den Altsoftware-Nummern.
 
 **Härtung:** Ein Savepoint je Datensatz (`internal/uebernahme`), Postgres-Fehler nach
 SQLSTATE eingeordnet, Abwertungen (verworfene ISBN, gekürztes Feld) getrennt von
