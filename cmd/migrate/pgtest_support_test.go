@@ -10,6 +10,8 @@ import (
 	"sync"
 	"testing"
 
+	"bibliothek/internal/uebernahme"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -129,16 +131,16 @@ func leereBestand(t *testing.T, pool *pgxpool.Pool) {
 // testLogger legt das Fehlerprotokoll in einem temporären Verzeichnis an und liefert eine
 // Funktion, die es geleert zurückliest — das Protokoll ist gepuffert, ungeflusht steht
 // dort nichts.
-func testLogger(t *testing.T) (*errLogger, func() string) {
+func testLogger(t *testing.T) (*uebernahme.Protokoll, func() string) {
 	t.Helper()
 	pfad := filepath.Join(t.TempDir(), "migration_errors.log")
 	el, err := newErrLoggerAt(pfad)
 	if err != nil {
 		t.Fatalf("Fehlerprotokoll konnte nicht angelegt werden: %v", err)
 	}
-	t.Cleanup(el.close)
+	t.Cleanup(el.Schliessen)
 	return el, func() string {
-		if err := el.w.Flush(); err != nil {
+		if err := el.Leeren(); err != nil {
 			t.Fatalf("Fehlerprotokoll konnte nicht geschrieben werden: %v", err)
 		}
 		b, err := os.ReadFile(pfad) // #nosec G304 - Pfad aus t.TempDir()
