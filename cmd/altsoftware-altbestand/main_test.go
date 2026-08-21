@@ -113,7 +113,7 @@ func TestTrockenlauf(t *testing.T) {
 	log.SetOutput(&buf)
 
 	ab := &altsoftware.Altbestand{
-		Titel: []altsoftware.Titel{{}, {}},
+		Titel:      []altsoftware.Titel{{}, {}},
 		Signaturen: map[string]string{"1": "A", "2": "B"},
 		Leser: []altsoftware.Leser{
 			{Art: altsoftware.ArtSchueler},
