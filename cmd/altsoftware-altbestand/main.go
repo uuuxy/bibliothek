@@ -123,8 +123,8 @@ func trockenlauf(ab *altsoftware.Altbestand) {
 	for _, l := range ab.Leser {
 		nach[l.Art]++
 	}
-	log.Printf("  Leser: %d Schüler, %d Lehrkräfte, %d abgegangen, %d sonstige, %d unklar",
-		nach[altsoftware.ArtSchueler], nach[altsoftware.ArtLehrkraft], nach[altsoftware.ArtAbgegangen],
+	log.Printf("  Leser: %d Schüler, %d Lehrkräfte, %d LiV, %d abgegangen, %d sonstige, %d unklar",
+		nach[altsoftware.ArtSchueler], nach[altsoftware.ArtLehrkraft], nach[altsoftware.ArtLiV], nach[altsoftware.ArtAbgegangen],
 		nach[altsoftware.ArtSonstige], nach[altsoftware.ArtUnbekannt])
 
 	bekannt := make(map[string]bool, len(ab.Exemplare))
