@@ -1,0 +1,69 @@
+import { describe, it, expect } from 'vitest';
+import { ordneScanEin } from './scanEinordnen.js';
+
+// Je FORM ein Fall — das ist der Punkt dieser Datei.
+//
+// Anlass: Der zweite Stufe-1-Nachweis am Stack (16.09.2026) endete mit „Netzwerkfehler",
+// weil die Warteschlange nur `B-` annahm. Kein Gate konnte das sehen: Jeder Fall in
+// stores/omniboxOffline.test.js scannt `B-10234`. Geprueft war genau der eine Weg, der
+// funktionierte — deshalb hier jede Form, die an der Theke wirklich ueber den Tisch geht.
+describe('Scan ohne Netz einordnen', () => {
+	// Die Barcode-Liste des Rechners, klein gehalten: zwei nackte Altsoftware-Nummern.
+	const liste = new Set(['76887', '256789']);
+	/** @param {string} n */
+	const istBuch = (n) => liste.has(n);
+	/** @param {string} s */
+	const ein = (s) => ordneScanEin(s, istBuch);
+
+	it('erkennt die Ausweis-Vorsilben A-, S- und L-', () => {
+		// A- wird seit dem 16.09.2026 vergeben, S-/L- gibt es von frueher.
+		expect(ein('A-00042')).toEqual({ art: 'ausweis', nummer: 'A-00042' });
+		expect(ein('S-00042')).toEqual({ art: 'ausweis', nummer: 'S-00042' });
+		expect(ein('L-4711')).toEqual({ art: 'ausweis', nummer: 'L-4711' });
+	});
+
+	it('erkennt B- und LMF- als Buch — auch ohne Barcode-Liste', () => {
+		// Entscheidung vom 13.09.2026: Die Vorsilbe ist eindeutig, eine fehlende Liste darf
+		// ein klar erkennbares Buch nicht verwerfen.
+		const ohneListe = () => false;
+		expect(ordneScanEin('B-00123', ohneListe)).toEqual({ art: 'buch', nummer: 'B-00123' });
+		expect(ordneScanEin('LMF-2025-0007', ohneListe)).toEqual({
+			art: 'buch',
+			nummer: 'LMF-2025-0007'
+		});
+	});
+
+	it('nimmt eine nackte Nummer, die auf der Liste steht', () => {
+		// Der Altbestand traegt seine Altsoftware-Mediennummer nackt als Exemplar-Barcode.
+		expect(ein('76887')).toEqual({ art: 'buch', nummer: '76887' });
+	});
+
+	it('rechnet ein Altsoftware-Etikett auf die Nummer zurueck und bucht unter DIESER', () => {
+		// Der Strichcode traegt die EAN-13, die Liste die Nummer darin (gemessener Fall
+		// aus altsoftwareEtikett.faelle.json: Aufdruck 76887).
+		expect(ein('7688700012351')).toEqual({ art: 'buch', nummer: '76887' });
+	});
+
+	it('nennt ein Geraet beim Namen statt es still zu verwerfen', () => {
+		// Geraete offline stehen nicht im Umfang (OFFEN.md 2.4) — sie haengen an einer
+		// Checkliste, die es ohne Netz nicht gibt. Der Bediener soll das erfahren.
+		expect(ein('G-17')).toEqual({ art: 'geraet', nummer: 'G-17' });
+	});
+
+	it('haelt eine unbekannte Nummer fuer unklar — und raet NICHT auf Ausweis', () => {
+		// Ein Schuelerausweis des Altbestands liefert gemessen B12345678901, ein
+		// Buchetikett eine 13-stellige EAN. Wer hier raet, schreibt die naechsten Buecher
+		// einem fremden Kind zu.
+		expect(ein('B12345678901')).toEqual({ art: 'unklar', nummer: 'B12345678901' });
+		expect(ein('999999')).toEqual({ art: 'unklar', nummer: '999999' });
+	});
+
+	it('ein Etikett, dessen Nummer nicht auf der Liste steht, bleibt unklar', () => {
+		// Sonst wuerde eine zufaellig gueltige EAN-13 zu einem Buch, das es nicht gibt.
+		expect(ein('1234567012377')).toEqual({ art: 'unklar', nummer: '1234567012377' });
+	});
+
+	it('leerer Scan ist unklar, nicht Buch', () => {
+		expect(ein('   ')).toEqual({ art: 'unklar', nummer: '' });
+	});
+});
