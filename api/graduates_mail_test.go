@@ -215,13 +215,13 @@ func TestSendAbgaengerKontoauszuege_LeereAuswahlOhneDBZugriff(t *testing.T) {
 func TestWaehleAbgaengerKlassen_SchreibweiseDesMappingsEgal(t *testing.T) {
 	eintraege := []pdf.KontoauszugEintrag{eintrag("Max", "Mustermann", "5a")}
 	adressen := map[string]string{
-		repository.KlassenSchluessel(" 5A "): "pflasch@musterschule.example",
+		repository.KlassenSchluessel(" 5A "): "nberger@musterschule.example",
 	}
 
 	gewaehlt, _ := waehleAbgaengerKlassen(eintraege, adressen, nil)
 
-	if len(gewaehlt) != 1 || gewaehlt[0].Empfaenger != "pflasch@musterschule.example" {
-		t.Fatalf("Empfänger = %q, want pflasch@musterschule.example (Schreibweise darf egal sein)", gewaehlt[0].Empfaenger)
+	if len(gewaehlt) != 1 || gewaehlt[0].Empfaenger != "nberger@musterschule.example" {
+		t.Fatalf("Empfänger = %q, want nberger@musterschule.example (Schreibweise darf egal sein)", gewaehlt[0].Empfaenger)
 	}
 }
 

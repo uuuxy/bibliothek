@@ -13,13 +13,13 @@ func TestDarfSichSelbstAnmelden(t *testing.T) {
 		erlaub bool
 		warum  string
 	}{
-		{"peter.flasch@musterschule.example", true, "regulärer Fall"},
-		{"Peter.Flasch@Musterschule.example", true, "Groß-/Kleinschreibung ist egal"},
+		{"nina.berger@musterschule.example", true, "regulärer Fall"},
+		{"Nina.Berger@Musterschule.example", true, "Groß-/Kleinschreibung ist egal"},
 		{"a@fremde-schule.de", false, "fremde Domain"},
 		{"a@boesemusterschule.example", false, "Suffix-Falle: endet auf die Domain, ist sie aber nicht"},
 		{"a@musterschule.example.angreifer.net", false, "Domain steckt nur mittendrin"},
 		{"a@angreifer.net/musterschule.example", false, "Contains-Falle"},
-		{"peter.flasch@musterschule.example@angreifer.net", false, "zweites @ hängt hinten dran"},
+		{"nina.berger@musterschule.example@angreifer.net", false, "zweites @ hängt hinten dran"},
 		{"ohne-at-zeichen", false, "gar keine Domain"},
 		{"@musterschule.example", false, "leerer Adressteil"},
 	}
@@ -37,7 +37,7 @@ func TestDarfSichSelbstAnmelden(t *testing.T) {
 func TestSelbstanmeldungIstOhneEinstellungAus(t *testing.T) {
 	t.Setenv(selbstanmeldeDomainEnv, "")
 
-	if darfSichSelbstAnmelden("peter.flasch@musterschule.example") {
+	if darfSichSelbstAnmelden("nina.berger@musterschule.example") {
 		t.Error("ohne SELBSTANMELDUNG_DOMAIN darf sich niemand selbst anlegen")
 	}
 	if got := SelbstanmeldungStatus(); got == "" {
@@ -50,14 +50,14 @@ func TestSelbstanmeldungIstOhneEinstellungAus(t *testing.T) {
 func TestDomainMitFuehrendemAt(t *testing.T) {
 	t.Setenv(selbstanmeldeDomainEnv, "@musterschule.example")
 
-	if !darfSichSelbstAnmelden("peter.flasch@musterschule.example") {
+	if !darfSichSelbstAnmelden("nina.berger@musterschule.example") {
 		t.Error("SELBSTANMELDUNG_DOMAIN mit führendem @ muss genauso wirken")
 	}
 }
 
 func TestNamenAusAdresse(t *testing.T) {
 	faelle := []struct{ email, vorname, nachname string }{
-		{"peter.flasch@musterschule.example", "Peter", "Flasch"},
+		{"nina.berger@musterschule.example", "Nina", "Berger"},
 		{"anna.maria.weber@schule.de", "Anna", "Maria.weber"}, // nur am ERSTEN Punkt geteilt
 		{"sekretariat@schule.de", "", "Sekretariat"},
 		{"j.doe@schule.de", "J", "Doe"},

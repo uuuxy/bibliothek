@@ -17,7 +17,7 @@ func TestSettingsRoundtrip_AlarmEmpfaenger(t *testing.T) {
 	ctx := context.Background()
 	repo := NewSystemSettingsRepository(pool)
 
-	verteiler := "pflasch@musterschule.example, it@schule.example"
+	verteiler := "nberger@musterschule.example, it@schule.example"
 	if err := repo.SaveSettings(ctx, &EinstellungenPatch{AlarmEmpfaenger: &verteiler}); err != nil {
 		t.Fatalf("SaveSettings: %v", err)
 	}

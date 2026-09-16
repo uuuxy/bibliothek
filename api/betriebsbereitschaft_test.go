@@ -42,7 +42,7 @@ func lageEingerichtet() Lage {
 		// Lieferanten: erhoben, keiner trägt eine Kennung des alten Seeds.
 		BeispielLieferanten: []string{},
 		RechteLive:          rechteWieVorgabe(),
-		AdminKonten:         []string{"Peter Flasch (pflasch@musterschule.example)"},
+		AdminKonten:         []string{"Nina Berger (nberger@musterschule.example)"},
 		// Klassen-Drift (F3): erhoben und leer = alles verbunden.
 		KlassenOhneLehrkraft:  []string{},
 		VerwaisteZuordnungen:  []string{},
