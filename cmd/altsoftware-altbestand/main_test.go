@@ -21,11 +21,12 @@ func TestRueckgabewert(t *testing.T) {
 		{
 			name: "Alles OK",
 			bericht: altsoftware.Bericht{
-				Bestand:   altsoftware.BestandBericht{AbgleichOK: true},
-				Personen:  altsoftware.PersonenBericht{AbgleichOK: true},
-				Ausleihen: altsoftware.AusleihBericht{AbgleichOK: true},
-				Fehler:    0,
-				Abbruch:   nil,
+				Bestand:     altsoftware.BestandBericht{AbgleichOK: true},
+				Schlagworte: altsoftware.SchlagwortBericht{AbgleichOK: true},
+				Personen:    altsoftware.PersonenBericht{AbgleichOK: true},
+				Ausleihen:   altsoftware.AusleihBericht{AbgleichOK: true},
+				Fehler:      0,
+				Abbruch:     nil,
 			},
 			want: exitOK,
 		},
@@ -53,6 +54,18 @@ func TestRueckgabewert(t *testing.T) {
 				Personen:  altsoftware.PersonenBericht{AbgleichOK: true},
 				Ausleihen: altsoftware.AusleihBericht{AbgleichOK: true},
 				Fehler:    0,
+			},
+			want: exitUnvollstaendig,
+		},
+		{
+			// Seit dem 30.09.2026 (docs/OFFEN.md 4.20): Fehlen Schlagworte in der Datenbank, ist
+			// der Lauf nicht vollständig, auch wenn Bestand und Personen stimmen.
+			name: "Abgleich der Schlagworte fehlgeschlagen (unvollständig)",
+			bericht: altsoftware.Bericht{
+				Bestand:     altsoftware.BestandBericht{AbgleichOK: true},
+				Schlagworte: altsoftware.SchlagwortBericht{AbgleichOK: false},
+				Personen:    altsoftware.PersonenBericht{AbgleichOK: true},
+				Ausleihen:   altsoftware.AusleihBericht{AbgleichOK: true},
 			},
 			want: exitUnvollstaendig,
 		},
