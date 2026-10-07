@@ -264,8 +264,8 @@ Was die Probe tut, in dieser Reihenfolge:
    `--gruppe 'Undefinierte Untergruppe=Schüler'`: Das stellt nach, was die Bücherei in Altsoftware
    täte, und zwar nur in der Kopie des Exports.
 5. **Übernahme:** alle Abgleiche an der Datenbank, jeder Leser übernommen, keine Ausleihe ohne
-   Entleiher, kein Titel mit einem Nichtsortierzeichen, kein Titel mit Leerraum in Folge; das
-   Protokoll nach Grund gezählt, ohne Werte.
+   Entleiher, kein Titel mit einem Nichtsortierzeichen, kein Titel mit Leerraum in Folge, die
+   Auflage an jedem Titel wie in Altsoftware; das Protokoll nach Grund gezählt, ohne Werte.
 6. **Theke,** über das interne Netz so angesprochen wie von der Oberfläche: Etikettenwerte je
    Stellenzahl der Exemplarnummer (aus Altsoftwares Spalte `Barcode`, unabhängig vom Code der
    Übernahme gelesen), Ausweis, Ausleihe und Rückgabe, Rückgabe eines in Altsoftware verliehenen
