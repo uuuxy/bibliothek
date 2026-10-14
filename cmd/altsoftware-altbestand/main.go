@@ -1,7 +1,7 @@
 // altsoftware-altbestand überträgt einen Altsoftware-Export nach PostgreSQL.
 //
-// Die Quelle sind die CSV-Dateien, die `mdb-export` aus altsoftware_sav.mdb erzeugt (siehe
-// internal/altsoftware.Dateien) — nicht die Access-Datei selbst: Deren ODBC-Treiber gibt es
+// Die Quelle sind die CSV-Dateien, die `mdb-export` aus altsoftware_sav.mdb erzeugt (die Namen
+// stehen in internal/altsoftware/altbestand.go) — nicht die Access-Datei selbst: Deren ODBC-Treiber gibt es
 // nur unter Windows, weder auf dem Arbeitsrechner noch im Container.
 //
 // Aufruf:
@@ -243,7 +243,7 @@ func uebertrage(s schalter, ab *altsoftware.Altbestand) int {
 		return exitAbgebrochen
 	}
 
-	schreiber := altsoftware.NeuerSchreiber(pool, prot, optionen(s))
+	schreiber := altsoftware.NewSchreiber(pool, prot, optionen(s))
 	if !s.erzwingen {
 		if err := schreiber.PruefeZielbestand(ctx); err != nil {
 			log.Printf("FEHLER: %v", err)
@@ -259,10 +259,10 @@ func uebertrage(s schalter, ab *altsoftware.Altbestand) int {
 }
 
 func optionen(s schalter) altsoftware.Optionen {
-	opt := altsoftware.StandardOptionen(time.Now())
+	opt := altsoftware.OptionenVorgabe(time.Now())
 	opt.Barcodes = altsoftware.Barcodequelle(s.barcodes)
 	opt.BatchGroesse = s.batch
-	opt.LehrerInaktiv = s.lehrerInaktiv
+	opt.LehrkraefteInaktiv = s.lehrerInaktiv
 	if s.schuljahrEnde > 0 {
 		opt.SchuljahrEnde = s.schuljahrEnde
 	}
@@ -323,7 +323,7 @@ func rueckgabewert(b altsoftware.Bericht) int {
 	switch {
 	case b.Abbruch != nil:
 		return exitAbgebrochen
-	case b.Vollstaendig():
+	case b.IstVollstaendig():
 		return exitOK
 	default:
 		return exitUnvollstaendig
@@ -360,7 +360,7 @@ func drucke(b altsoftware.Bericht, s schalter) {
 		log.Printf("Ausleihen  Quelle %6d", a.QuellAusleihen)
 		log.Printf("           geschrieben %6d; ohne Exemplar %d, ohne Entleiher %d, "+
 			"Doppelbelegung %d, Fehler %d",
-			a.Geschrieben, a.OhneExemplar, a.OhneEntleiher, a.Doppelbelegung, a.Uebersprungen)
+			a.Geschrieben, a.OhneExemplar, a.OhneLeser, a.Doppelbelegung, a.Uebersprungen)
 		if a.FristVorAusgabe > 0 {
 			log.Printf("           %d Ausleihen tragen eine Frist VOR dem Verleihdatum", a.FristVorAusgabe)
 		}

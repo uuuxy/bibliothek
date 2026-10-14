@@ -60,7 +60,7 @@ Buchetikett liest — eine **EAN-13**, nicht die daneben gedruckte Exemplarnumme
 Belegt an vier gescannten Büchern und an allen 61.520 Exemplaren der Sicherung von 2010.
 Altsoftwares Spalte `Barcode` ist dieselbe EAN-13, gesetzt für eine EAN-13-Schrift
 (`8 *pkpööp#-yxccb*` ergibt `8080000012335`); Parität und Prüfziffer stimmen bei allen
-61.520. Die Übernahme nimmt deshalb diese Zeichenkette als Etikett (`altsoftware.EtikettZiffern`)
+61.520. Die Übernahme nimmt deshalb diese Zeichenkette als Etikett (`altsoftware.etikettZiffern`)
 und rechnet aus Exemplar- und Bibliotheksnummer (`altsoftware.EtikettBarcode`) nur, wenn sie
 fehlt. Weichen beide ab, gilt das Etikett, mit Vermerk im Protokoll; in der Sicherung von
 2010 zweimal (Bibliotheksnummer 0 in der Spalte, 0123 auf dem Etikett). Der Bestand bleibt
