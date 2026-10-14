@@ -14,7 +14,7 @@ import (
 
 // Ein aus Altsoftware übernommener Schüler trägt als Herkunftsmarke lusd_id = 'altsoftware:<ID>'
 // (internal/altsoftware/schreiber_personen.go). Kommt derselbe Schüler später über den
-// LUSD-Export mit seiner echten LUSD-ID, muss er ADOPTIERT werden — genau wie eine
+// LUSD-Export mit seiner echten LUSD-ID, muss er adoptiert werden — genau wie eine
 // Handanlage ohne ID. Andernfalls entsteht für jeden Altsoftware-Schüler ein Duplikat:
 // Die Waisen-Suche fragt `lusd_id IS NULL`, der Altsoftware-Schüler fällt durch, die CSV-Zeile
 // wird Neuzugang, und der Unique-Index unique_schueler_name_gebdatum greift nicht, weil
