@@ -7,14 +7,14 @@ import (
 	"bibliothek/repository"
 )
 
-// etikettLoanSvc hält fest, mit welchem Exemplar die Ausleih-Logik angesteuert
+// etikettAusleihAttrappe hält fest, mit welchem Exemplar die Ausleih-Logik angesteuert
 // wurde — mehr Loan-Verhalten braucht der Routing-Beweis nicht.
-type etikettLoanSvc struct {
+type etikettAusleihAttrappe struct {
 	AusleihDienst
 	zuletzt *repository.Exemplar
 }
 
-func (l *etikettLoanSvc) NimmZurueck(_ context.Context, copy *repository.Exemplar, _ string) (*AusleihErgebnis, error) {
+func (l *etikettAusleihAttrappe) NimmZurueck(_ context.Context, copy *repository.Exemplar, _ string) (*AusleihErgebnis, error) {
 	l.zuletzt = copy
 	return &AusleihErgebnis{Art: "rueckgabe", Exemplar: copy}, nil
 }
@@ -26,10 +26,10 @@ func (l *etikettLoanSvc) NimmZurueck(_ context.Context, copy *repository.Exempla
 // Volltextsuche, nicht in einem falschen Treffer.
 func TestVerarbeiteEingabe_AltsoftwareEtikettWirdRueckgerechnet(t *testing.T) {
 	exemplar := &repository.Exemplar{ID: "ex1", BarcodeID: "76887", Titel: "Testbuch", IstAusleihbar: true}
-	loanSvc := &etikettLoanSvc{}
+	loanSvc := &etikettAusleihAttrappe{}
 	svc := &omniboxDienst{
-		katalogAbfragen: &routingBookRepo{copies: map[string]*repository.Exemplar{"76887": exemplar}},
-		leserAbfragen:   &routingStudentRepo{students: map[string]*repository.Leser{}},
+		katalogAbfragen: &weicheKatalogAttrappe{exemplare: map[string]*repository.Exemplar{"76887": exemplar}},
+		leserAbfragen:   &weicheLeserAttrappe{leser: map[string]*repository.Leser{}},
 		ausleihe:        loanSvc,
 	}
 
@@ -47,8 +47,8 @@ func TestVerarbeiteEingabe_AltsoftwareEtikettWirdRueckgerechnet(t *testing.T) {
 // auslösen — sie läuft wie bisher in die Volltextsuche.
 func TestVerarbeiteEingabe_UnbekanntesEtikettFaelltAufSuche(t *testing.T) {
 	svc := &omniboxDienst{
-		katalogAbfragen: &routingBookRepo{copies: map[string]*repository.Exemplar{}},
-		leserAbfragen:   &routingStudentRepo{students: map[string]*repository.Leser{}},
+		katalogAbfragen: &weicheKatalogAttrappe{exemplare: map[string]*repository.Exemplar{}},
+		leserAbfragen:   &weicheLeserAttrappe{leser: map[string]*repository.Leser{}},
 	}
 
 	res, err := svc.VerarbeiteEingabe(context.Background(), OmniboxEingabe{Text: "2567890012363", BearbeiterID: "staff"})
