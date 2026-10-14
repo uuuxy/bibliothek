@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Fremdnummern sind Barcodes, die NICHT von Altsoftware vergeben wurden.
+// Fremdnummern sind Barcodes, die nicht von Altsoftware vergeben wurden.
 //
 // Der Schülerausweis der Schule trägt die Nummer seines Herstellers — gemessen an einer
 // echten Karte `B12345678901`, während darunter nur `[1234] 56` aufgedruckt steht.
