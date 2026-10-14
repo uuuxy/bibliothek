@@ -33,7 +33,7 @@ func TestProcessQuery_AltsoftwareEtikettWirdRueckgerechnet(t *testing.T) {
 		loanSvc:     loanSvc,
 	}
 
-	res, err := svc.ProcessQuery(context.Background(), OmniboxQuery{Query: "7688700012351", StaffID: "staff", StaffRole: "admin"})
+	res, err := svc.ProcessQuery(context.Background(), OmniboxQuery{Query: "7688700012351", StaffID: "staff"})
 	if err != nil {
 		t.Fatalf("ProcessQuery: %v", err)
 	}
@@ -51,7 +51,7 @@ func TestProcessQuery_UnbekanntesEtikettFaelltAufSuche(t *testing.T) {
 		studentRepo: &routingStudentRepo{students: map[string]*repository.Leser{}},
 	}
 
-	res, err := svc.ProcessQuery(context.Background(), OmniboxQuery{Query: "2567890012363", StaffID: "staff", StaffRole: "admin"})
+	res, err := svc.ProcessQuery(context.Background(), OmniboxQuery{Query: "2567890012363", StaffID: "staff"})
 	if err != nil {
 		t.Fatalf("ProcessQuery: %v", err)
 	}
