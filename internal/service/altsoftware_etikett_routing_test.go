@@ -38,7 +38,7 @@ func TestVerarbeiteEingabe_AltsoftwareEtikettWirdRueckgerechnet(t *testing.T) {
 		t.Fatalf("VerarbeiteEingabe: %v", err)
 	}
 	if res.Art != "rueckgabe" || loanSvc.zuletzt == nil || loanSvc.zuletzt.ID != "ex1" {
-		t.Fatalf("Altsoftware-EAN muss beim Exemplar 76887 landen, got Type=%q zuletzt=%v", res.Art, loanSvc.zuletzt)
+		t.Fatalf("VerarbeiteEingabe(7688700012351) = Art %q, zuletzt %v, erwartet die Rückgabe von Exemplar 76887 (ex1)", res.Art, loanSvc.zuletzt)
 	}
 }
 
@@ -56,6 +56,6 @@ func TestVerarbeiteEingabe_UnbekanntesEtikettFaelltAufSuche(t *testing.T) {
 		t.Fatalf("VerarbeiteEingabe: %v", err)
 	}
 	if res.Art != "search_results" {
-		t.Fatalf("unbekannte Altsoftware-EAN muss in der Suche landen, got Type=%q", res.Art)
+		t.Fatalf("VerarbeiteEingabe(2567890012363) = Art %q, erwartet die Suche", res.Art)
 	}
 }
