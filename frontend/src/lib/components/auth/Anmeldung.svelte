@@ -54,7 +54,7 @@
 					autocomplete="email"
 					aria-label="E-Mail"
 					bind:value={authStore.loginEmail}
-					placeholder="name@musterschule.example"
+					placeholder="Schul-E-Mail"
 					ungueltig={emailFehlt}
 					hint={emailFehlt ? 'Bitte deine Schul-E-Mail eintragen.' : ''}
 				/>
