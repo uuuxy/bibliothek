@@ -192,6 +192,8 @@ Schulserver, und erst nach der Altsoftware-Übernahme (7.2).
 - Flow 4 entfällt: Die Altsoftware-Übernahme setzt den Etikett-Vermerk selbst
   (`internal/altsoftware/schreiber_bestand.go`).
 - Flow 5: Selbstanmeldung einer Lehrkraft.
+- Danach `altsoftware.mdb` am Server und auf dem USB-Stick löschen ([DEPLOYMENT.md](DEPLOYMENT.md),
+  Abschnitt 9).
 
 ### 7.8 Am Server nachsehen
 
