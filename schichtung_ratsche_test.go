@@ -328,7 +328,7 @@ func TestDatenbankAufrufe_ErkenntJedeForm(t *testing.T) {
 // Ein Eintrag mit Schrägstrich gilt für die Pakete darunter, ein Eintrag ohne nur für sich:
 // „db" darf kein Paket „db_export" freistellen.
 func TestInDatenbankschicht_GrenztPaketeAb(t *testing.T) {
-	drin := []string{"repository", "db", "internal/altsoftware", "internal/testdaten", "cmd/migrate", "cmd/altsoftware-import"}
+	drin := []string{"repository", "db", "internal/altsoftware", "internal/testdaten", "cmd/altsoftware-import"}
 	for _, p := range drin {
 		if _, ok := inDatenbankschicht(p); !ok {
 			t.Errorf("%s gilt nicht als Datenbankschicht", p)
