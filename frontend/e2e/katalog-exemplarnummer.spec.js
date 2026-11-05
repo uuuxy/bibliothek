@@ -73,7 +73,7 @@ test('Medienkatalog: ein gescanntes Altsoftware-Etikett und ein altes LMF-Etiket
 	await scanneWieScanner(page, altsoftwareEtikett(nummer));
 	await expect(page.getByText(`Exemplar ${nummer} gehört zu „${altsoftwareTitel}“.`)).toBeVisible();
 	await expect(page.getByRole('button', { name: altsoftwareTitel, exact: true })).toBeVisible();
-	await expect(page.getByText('Keine Bücher gefunden')).toHaveCount(0);
+	await expect(page.getByText('Keine Titel gefunden')).toHaveCount(0);
 
 	// Das alte Etikett führt zum Exemplar, genannt wird die Nummer, die es jetzt trägt.
 	await feld.fill('');
