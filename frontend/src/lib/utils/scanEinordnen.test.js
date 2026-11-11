@@ -51,7 +51,7 @@ describe('Scan ohne Netz einordnen', () => {
 	});
 
 	it('haelt eine unbekannte Nummer fuer unklar — und raet NICHT auf Ausweis', () => {
-		// Ein Schuelerausweis des Altbestands liefert gemessen B12345678901, ein
+		// Ein Schuelerausweis des Altbestands liefert einen Buchstaben und elf Ziffern (B12345678901), ein
 		// Buchetikett eine 13-stellige EAN. Wer hier raet, schreibt die naechsten Buecher
 		// einem fremden Kind zu.
 		expect(ein('B12345678901')).toEqual({ art: 'unklar', nummer: 'B12345678901' });
@@ -72,7 +72,7 @@ describe('Scan ohne Netz einordnen', () => {
 	});
 
 	it('eine Nummer mit Ziffern bleibt unklar und wird NICHT zur Suche', () => {
-		// Gegenprobe: Ein alter Ausweis liefert gemessen B12345678901 — Ziffern, kein
+		// Gegenprobe: Ein alter Ausweis liefert einen Buchstaben und elf Ziffern (B12345678901) — Ziffern, kein
 		// Leerzeichen. Der gehoert nicht in die Namenssuche.
 		expect(ein('B12345678901').art).toBe('unklar');
 	});

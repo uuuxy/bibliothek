@@ -23,7 +23,7 @@
  *    Steht sie drauf, ist es ein Buch; sonst „unklar".
  *
  * Warum „unklar" und nicht „dann eben Ausweis": Ein Schülerausweis des Altbestands
- * liefert gemessen `B12345678901`, ein Buchetikett eine 13-stellige EAN. Wer hier rät,
+ * liefert einen Buchstaben und elf Ziffern (etwa `B12345678901`), ein Buchetikett eine 13-stellige EAN. Wer hier rät,
  * schreibt die nächsten Bücher einem fremden Kind zu. Ein unklarer Scan sperrt deshalb
  * die Zuordnung, bis ein eindeutiger Ausweis kommt.
  */
