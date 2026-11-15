@@ -22,9 +22,9 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 
-	altsoftwareTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Altsoftware-Band", "ERK 1", 1)
+	altsoftwareTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Altsoftware-Band", "ERK 1")
 	altsoftwareExemplar := testdaten.LegeExemplarAn(t, pool, altsoftwareTitel, "245678", true, "")
-	lmfTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Lernmittel", "ERK 2", 1)
+	lmfTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Lernmittel", "ERK 2")
 	lmfExemplar := testdaten.LegeExemplarAn(t, pool, lmfTitel, "B-ERK-LMF", true, "")
 	if _, err := pool.Exec(t.Context(), `UPDATE buecher_exemplare SET lmf_barcode = 'LMF-9783060158423-001' WHERE id = $1`, lmfExemplar); err != nil {
 		t.Fatalf("altes Etikett setzen: %v", err)
