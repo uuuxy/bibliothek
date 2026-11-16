@@ -1,7 +1,7 @@
 package service
 
 import (
-	"bibliothek/db"
+	"bibliothek/internal/db"
 )
 
 // ImportDienst liest Titel und Exemplare aus den Dateien von Altsoftware und aus Tabellen (CSV,

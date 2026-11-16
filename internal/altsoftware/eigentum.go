@@ -3,7 +3,7 @@ package altsoftware
 import (
 	"strings"
 
-	"bibliothek/pkg/mitteltopf"
+	"bibliothek/internal/pkg/mitteltopf"
 )
 
 // Der Eigentumsvermerk aus Altsoftware.
