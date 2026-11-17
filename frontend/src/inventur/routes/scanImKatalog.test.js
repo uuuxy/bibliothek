@@ -119,7 +119,7 @@ describe('Exemplarnummer im Medienkatalog', () => {
 		);
 		await sucheNach('2456780012364');
 
-		expect(await screen.findByText('Exemplar 245678 gehört zu „Ganz anderes Buch“.')).toBeTruthy();
+		expect(await screen.findByText('Exemplar 245678 gehört zu „Ganz anderes Buch“')).toBeTruthy();
 		expect(screen.getByText('Ganz anderes Buch')).toBeTruthy();
 		expect(screen.queryByText('Green Line 3')).toBeNull();
 		expect(screen.queryByText('Keine Titel gefunden')).toBeNull();
