@@ -9,7 +9,7 @@ describe('eigentumZeile', () => {
 				eigentum_herkunft: 'altsoftware',
 				altsoftware_eigentumsvermerk: 'Land Hessen'
 			})
-		).toEqual({ wer: 'Land', herkunft: 'laut Altsoftware („Land Hessen“)' });
+		).toEqual({ wer: 'Land', herkunft: 'laut Altsoftware: „Land Hessen“' });
 		expect(eigentumZeile({ eigentum: 'schultraeger', eigentum_herkunft: 'hand' })).toEqual({
 			wer: 'Schulträger',
 			herkunft: 'von Hand gesetzt'
@@ -19,11 +19,11 @@ describe('eigentumZeile', () => {
 			herkunft: 'aus der Bestellung'
 		});
 		expect(eigentumZeile({ eigentum: 'land', eigentum_herkunft: 'vorgabe' })?.herkunft).toBe(
-			'Vorgabe (Lernmittel)'
+			'Vorgabe, weil Lernmittel'
 		);
 		expect(
 			eigentumZeile({ eigentum: 'schultraeger', eigentum_herkunft: 'vorgabe' })?.herkunft
-		).toBe('Vorgabe (kein Lernmittel)');
+		).toBe('Vorgabe, weil kein Lernmittel');
 	});
 
 	it('zeigt einen Altsoftware-Wortlaut, der das Eigentum nicht gesetzt hat', () => {
@@ -33,7 +33,7 @@ describe('eigentumZeile', () => {
 				eigentum_herkunft: 'vorgabe',
 				altsoftware_eigentumsvermerk: 'Förderverein'
 			})?.herkunft
-		).toBe('Vorgabe (kein Lernmittel) · Altsoftware: „Förderverein“');
+		).toBe('Vorgabe, weil kein Lernmittel · Altsoftware: „Förderverein“');
 		expect(
 			eigentumZeile({
 				eigentum: 'schultraeger',
