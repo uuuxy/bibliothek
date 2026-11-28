@@ -54,6 +54,25 @@ it('eine überholte Antwort überschreibt den neueren Stand nicht', async () => 
 	expect(mahnwesenStore.laedt).toBe(false);
 });
 
+// Die Seite lädt zum ersten Mal, da meldet ein anderer Platz eine Rückgabe, und dieses Nachladen
+// scheitert: Die Antwort des ersten Abrufs ist dann die einzige. Ohne sie stünde eine leere Liste
+// da, als wäre nichts überfällig. Der Speicher des Stores ist leer wie beim Öffnen der Seite.
+it('eine überholte Antwort gilt, solange noch nichts dasteht', async () => {
+	vi.resetModules();
+	const { mahnwesenStore: frisch } = await import('./mahnwesen.svelte.js');
+	const { apiFetch: abruf } = await import('../apiFetch.js');
+	const erste = spaeteAntwort();
+	/** @type {any} */ (abruf)
+		.mockReturnValueOnce(erste.versprechen)
+		.mockRejectedValueOnce(new Error('Server antwortet nicht'));
+	const erster = frisch.lade();
+	expect(await frisch.lade({ still: true })).toBe(false);
+	erste.gib(['s1']);
+	await erster;
+	expect(frisch.gefilterteSchueler.map((/** @type {any} */ s) => s.schueler_id)).toEqual(['s1']);
+	expect(frisch.laedt).toBe(false);
+});
+
 // Das stille Nachladen nach einer Rückgabe an einem anderen Platz lässt die Auswahl stehen, soweit
 // die Kinder noch in der Liste sind; ein Laden von Hand fängt mit leerer Auswahl an.
 it('das stille Nachladen behält die Auswahl der Kinder, die noch in der Liste stehen', async () => {
