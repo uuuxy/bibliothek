@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Werte aus dem echten Export (altsoftware_sav.mdb).
+// Kopfzeile und Gruppen wie in Altsoftware.
 const gruppenCSV = `Buchungsdatum,Buchungsnummer,KurzBez,Untergruppe,Obergruppe
 ,1,"OHNE","Undefinierte Untergruppe",1
 ,22,"07H1","Schüler",5

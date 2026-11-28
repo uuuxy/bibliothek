@@ -11,10 +11,8 @@ import (
 // Beispielzeilen. Er läuft nur mit einer Umgebungsvariable, damit CI ohne die Dateien grün
 // bleibt.
 //
-//	mdb-export altsoftware_sav.mdb Titel    > $ALTSOFTWARE_CSV_DIR/titel.csv
-//	mdb-export altsoftware_sav.mdb Exemplar > $ALTSOFTWARE_CSV_DIR/exemplar.csv
-//	mdb-export altsoftware_sav.mdb Verlag   > $ALTSOFTWARE_CSV_DIR/verlag.csv
-//	ALTSOFTWARE_CSV_DIR=... go test ./internal/altsoftware/
+//	ALTSOFTWARE_PASSWORT=… go run scripts/generalprobe/paket_auspacken.go Uebernahme.altsoftware ZIEL
+//	ALTSOFTWARE_CSV_DIR=ZIEL go test ./internal/altsoftware/
 //
 // Der Kern ist die Prüfung auf verwaiste Exemplare: Findet auch nur eines seinen Titel nicht,
 // stimmt die Zuordnung über den Fremdschlüssel nicht.
@@ -312,7 +310,7 @@ func pruefeAutorenAbdeckung(t *testing.T, basis string, titel []Titel) {
 	}
 	t.Cleanup(func() { _ = zf.Close() }) //nolint:errcheck // Testaufraeumen
 
-	zuordnungen, err := lesePersonenZuordnungen(personen, zf, Standortregel{})
+	zuordnungen, err := lesePersonenZuordnungen(personen, zf, standortregel{})
 	if err != nil {
 		t.Fatalf("Zuordnung lesen: %v", err)
 	}

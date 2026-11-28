@@ -117,10 +117,10 @@ grafana-provisioning/
 # Altsoftware-Altbestand: enthält Schülerdaten (Namen, Geburtsdaten, Adressen)
 # ─────────────────────────────────────────────────────────────────────────────
 # Diese Dateien gehören AUSSCHLIESSLICH auf den lokalen Rechner. Der Lesepfad
-# (internal/altsoftware) arbeitet mit CSV-Exporten aus mdb-export; sein Lauf gegen
-# echte Daten hängt an ALTSOFTWARE_CSV_DIR und zeigt bewusst auf ein Verzeichnis
-# ausserhalb des Projekts. Testfixtures im Code sind erfundene Namen.
-# Ebenso die Excel-Datei mit dem Datenmodell aller Altsoftware-Tabellen, die Etikettendrucke der
+# (internal/altsoftware) liest die Tabellen aus dem Paket; sein Lauf gegen echte Daten
+# hängt an ALTSOFTWARE_CSV_DIR und zeigt bewusst auf ein Verzeichnis ausserhalb des
+# Projekts. Testfixtures im Code sind erfundene Namen.
+# Ebenso die Datenbank von Altsoftware, die Excel-Datei mit dem Datenmodell aller Altsoftware-Tabellen, die Etikettendrucke der
 # Leser (Namen, Ausweisnummern, Passfotos) und der Fotoordner, gepackt oder als JPEG. Keine Datei dieser Formate liegt im
 # Repository; scripts/git-hooks/keine-daten.sh hält sie auch bei `git add -f` auf.
 *.mdb

@@ -104,7 +104,7 @@ type personenZuordnungen struct {
 // gefüllt ist; über die Personen-Zuordnung sind es neun von zehn. Mehrere Verfasser
 // stehen mit „; " in der Reihenfolge der Erfassung (Buchungsnummer der Zuordnung), nicht
 // alphabetisch: Bei einem Schulbuch ist der erstgenannte der Hauptverfasser.
-func lesePersonenZuordnungen(personen map[string]string, zuordnungen io.Reader, regel Standortregel) (personenZuordnungen, error) {
+func lesePersonenZuordnungen(personen map[string]string, zuordnungen io.Reader, regel standortregel) (personenZuordnungen, error) {
 	zeilen, err := leseTabelle(zuordnungen)
 	if err != nil {
 		return personenZuordnungen{}, err
@@ -158,7 +158,7 @@ func sammleVerfasserZuordnungen(zeilen []map[string]string) map[string][]autorZu
 
 // namenInErfassungsreihenfolge löst die Zuordnungen eines Titels zu Klarnamen auf —
 // sortiert nach Buchungsnummer, ohne Dubletten und ohne Standortvermerke.
-func namenInErfassungsreihenfolge(liste []autorZuordnung, personen map[string]string, regel Standortregel) []string {
+func namenInErfassungsreihenfolge(liste []autorZuordnung, personen map[string]string, regel standortregel) []string {
 	sort.Slice(liste, func(i, j int) bool { return liste[i].lfd < liste[j].lfd })
 
 	var namen []string

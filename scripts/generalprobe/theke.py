@@ -1,50 +1,18 @@
 """Theke der Generalprobe (scripts/generalprobe/generalprobe.sh).
 
-Läuft in einem Container am Netz „intern" und spricht mit dem Backend so, wie die Oberfläche es
-tut: GET /api/csrf-token, POST /login, POST /api/action. Gibt nur Status, Typ, Nummern, Zeiten
-und Zählungen aus, nie ein Leserfeld. Ergebnis für die Prüfungen an der Datenbank:
-/probe/theke.json. Rückgabe 1, wenn eine Prüfung hier schon scheitert.
+Spricht mit dem Backend so, wie die Oberfläche es tut (tuer.py), an der Theke über POST
+/api/action. Gibt nur Status, Typ, Nummern, Zeiten und Zählungen aus, nie ein Leserfeld. Ergebnis
+für die Prüfungen an der Datenbank: /probe/theke.json. Rückgabe 1, wenn eine Prüfung hier schon
+scheitert.
 """
-import http.cookiejar
 import json
 import re
 import sys
-import time
-import urllib.error
 import urllib.parse
-import urllib.request
 import uuid
 import zlib
 
-BASE = "http://bibliothek-backend-probe:8086"
-# Das Backend setzt jedes Cookie mit Secure, die Probe spricht im abgeschotteten Netz ohne TLS mit
-# ihm. Ein Browser schickte die Cookies hier nicht zurück; die Probe muss es, um wie die Theke zu
-# arbeiten.
-cj = http.cookiejar.CookieJar(http.cookiejar.DefaultCookiePolicy(secure_protocols=("https", "http")))
-op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-fehler = []
-
-
-def req(methode, pfad, body=None, roh=False):
-    daten = json.dumps(body).encode() if body is not None else None
-    r = urllib.request.Request(BASE + pfad, data=daten, method=methode)
-    if daten is not None:
-        r.add_header("Content-Type", "application/json")
-    if methode != "GET":
-        r.add_header("X-CSRF-Token", next((c.value for c in cj if c.name == "csrf_token"), ""))
-    t = time.time()
-    try:
-        antwort = op.open(r, timeout=180)
-        code, inhalt = antwort.status, antwort.read()
-    except urllib.error.HTTPError as e:
-        code, inhalt = e.code, e.read()
-    ms = round((time.time() - t) * 1000)
-    if roh:
-        return code, inhalt, ms
-    try:
-        return code, json.loads(inhalt or b"null"), ms
-    except ValueError:
-        return code, None, ms
+from tuer import fehler, melde_an, pruefe, req
 
 
 def aktion(query, leser=None):
@@ -55,12 +23,6 @@ def aktion(query, leser=None):
     d = d if isinstance(d, dict) else {}
     return {"code": code, "typ": d.get("type"), "leihe": bool(d.get("loan_id")),
             "meldung": d.get("error") or "", "ms": ms}
-
-
-def pruefe(bedingung, text):
-    print(f"  {'ok ' if bedingung else 'ABWEICHUNG'}  {text}")
-    if not bedingung:
-        fehler.append(text)
 
 
 def pdf_text(inhalt):
@@ -77,9 +39,7 @@ stich = json.load(open("/probe/stichprobe.json", encoding="utf-8"))
 leser = json.load(open("/probe/leser.json", encoding="utf-8"))
 erg = {}
 
-req("GET", "/api/csrf-token")
-code, _, _ = req("POST", "/login", {"email": "probe-admin@test.local", "password": "probe"})
-pruefe(code == 200, f"Anmeldung (IMAP-Attrappe): HTTP {code}")
+melde_an()
 
 print("\n1) Etikettenwerte scannen, ohne aktiven Leser — das Buch ist bekannt und nicht verliehen")
 for s in stich["frei"]:
@@ -141,6 +101,14 @@ pruefe(code == 200, f"Leserdatei: HTTP {code}, {ms} ms")
 for q in ("Deutsch", "Mathematik 7"):
     code, _, ms = req("GET", "/api/public/opac/suche?q=" + urllib.parse.quote(q))
     pruefe(code == 200, f"Katalog „{q}“: HTTP {code}, {ms} ms")
+
+print("\n7) Fotos an der Tür, über die Nummer der Karte")
+karten = [z.strip() for z in open("/probe/karten_mit_foto.txt", encoding="utf-8") if z.strip()]
+gut = 0
+for karte in karten:
+    code, bild, _ = req("GET", f"/api/schueler/{karte}/photo", roh=True)
+    gut += code == 200 and bild[:4] == b"RIFF" and bild[8:12] == b"WEBP"
+pruefe(gut == len(karten), f"Fotos: {gut} von {len(karten)} kommen als Bild an")
 
 erg["fehler"] = fehler
 json.dump(erg, open("/probe/theke.json", "w", encoding="utf-8"))
