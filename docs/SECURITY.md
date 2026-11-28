@@ -932,10 +932,15 @@ hebt die strukturierte Ausgabe **und** diesen Schutz auf.
 
 ### Prüfungen vor dem Push (lokal)
 
-- Beide Hooks halten zuerst jede Datei in einem Datenformat auf (Excel, CSV, PDF, Access,
-  SQL-Server-Sicherung, `item.data`, ZIP, 7z, RAR, JPEG, HEIC), auch nach `git add -f`:
-  `scripts/git-hooks/keine-daten.sh`. Littera-Exporte, Etikettendrucke und der Fotoordner tragen
-  Namen, Ausweisnummern und Passfotos; PNG bleibt für die Logos erlaubt.
+- Beide Hooks prüfen zuerst jede neue und geänderte Datei (`scripts/git-hooks/keine-daten.sh`):
+  Erlaubt sind nur die Formate, die das Repository führt, bis 1 MB und mit höchstens zwanzig
+  verschiedenen Nummern in Ausweisform. Der Hook vor dem Push prüft jeden Commit für sich. Sie
+  greift nur, wo die Hooks installiert sind: `--no-verify`, ein anderer Rechner und das Hochladen
+  über die GitHub-Seite umgehen sie.
+- Namen von Personen und der Schule hält `scripts/git-hooks/nie-oeffentlich.pl` auf, in neuen
+  Zeilen, neuen Dateinamen, Nachrichten von Commits und Tags und in Zweignamen. Die Wörter stehen in
+  `.git/info/nie-oeffentlich`, außerhalb des Repositorys; fehlt die Liste, warnt der Hook und hält
+  nichts auf. Kodierte Schreibweisen und Bilder sieht er nicht, die Texte eines Pull Requests auch nicht.
 
 - `scripts/git-hooks/pre-push` (installiert per `scripts/install-hooks.sh`): neun Gates
   (Schritte 1–6 samt 1b, 2b und 4b), darunter Go-Tests, `golangci-lint`, `svelte-check`,

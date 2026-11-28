@@ -11,7 +11,17 @@ echo "⚡ PRE-COMMIT HOOK: Starte schnelle Code-Checks..."
 echo "================================================"
 
 # 0. Keine Daten-Dateien, vor allem anderen: Was einmal auf GitHub liegt, ist nicht mehr zurückzuholen.
-git diff --cached --name-only --diff-filter=ACR | sh scripts/git-hooks/keine-daten.sh || exit 1
+# Ohne quotePath, sonst gibt git „Übersicht.zip“ in Anführungszeichen aus und kein Muster trifft.
+VORGEMERKT=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRT) || exit 1
+printf '%s\n' "$VORGEMERKT" | sh scripts/git-hooks/keine-daten.sh || exit 1
+# Und kein Name einer Person oder der Schule, nach einer Liste außerhalb des Repositorys.
+set -o pipefail
+git -c core.quotePath=false diff --cached --name-only --no-renames --diff-filter=A |
+    perl scripts/git-hooks/nie-oeffentlich.pl text "neue Dateinamen" || exit 1
+git -c core.quotePath=false diff --cached -U0 --no-color --no-ext-diff --no-textconv --no-renames |
+    perl scripts/git-hooks/nie-oeffentlich.pl diff "vorgemerkt" || exit 1
+set +o pipefail
+# Ende der Daten-Sperre
 
 # 1. Formatierung (beide Baeume): Formatierungsrauschen in einem Diff kostet bei jedem
 # spaeteren Review Aufmerksamkeit, die dem Inhalt fehlt.

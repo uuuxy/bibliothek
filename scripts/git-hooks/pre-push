@@ -17,15 +17,32 @@ echo "======================================================"
 # 0. Keine Daten-Dateien in den Commits, die hinausgehen (Zeilen „lokal-ref lokal-sha fern-ref
 # fern-sha" auf stdin). Ein neuer Zweig zählt alles, was noch auf keinem Remote liegt.
 NULL_SHA=0000000000000000000000000000000000000000
-while read -r _ LOKAL_SHA _ FERN_SHA; do
+set -o pipefail
+while read -r _ LOKAL_SHA FERN_REF FERN_SHA; do
     [ "$LOKAL_SHA" = "$NULL_SHA" ] && continue
-    if [ "$FERN_SHA" = "$NULL_SHA" ]; then
-        DATEIEN=$(git log --name-only --diff-filter=ACR --format= "$LOKAL_SHA" --not --remotes)
-    else
-        DATEIEN=$(git log --name-only --diff-filter=ACR --format= "$FERN_SHA..$LOKAL_SHA")
+    printf '%s\n' "$FERN_REF" | perl scripts/git-hooks/nie-oeffentlich.pl text "Name des Zweigs oder Tags" || exit 1
+    if [ "$(git cat-file -t "$LOKAL_SHA")" = tag ]; then
+        git cat-file tag "$LOKAL_SHA" | sed '1,/^$/d' | perl scripts/git-hooks/nie-oeffentlich.pl text "Nachricht des Tags" || exit 1
     fi
-    printf '%s\n' "$DATEIEN" | sh scripts/git-hooks/keine-daten.sh || exit 1
+    if [ "$FERN_SHA" = "$NULL_SHA" ]; then
+        COMMITS=$(git rev-list "$LOKAL_SHA" --not --remotes) || exit 1
+    else
+        COMMITS=$(git rev-list "$FERN_SHA..$LOKAL_SHA") || exit 1
+    fi
+    # Jeder Commit für sich: Was einer aufnimmt und der nächste löscht, stünde trotzdem auf GitHub.
+    for COMMIT in $COMMITS; do
+        DATEIEN=$(git -c core.quotePath=false diff-tree --no-commit-id --name-only -r -m --root --diff-filter=ACMRT "$COMMIT") || exit 1
+        printf '%s\n' "$DATEIEN" | sh scripts/git-hooks/keine-daten.sh "$COMMIT" || exit 1
+        KURZ=$(git rev-parse --short "$COMMIT") || exit 1
+        git log -1 --format=%B "$COMMIT" | perl scripts/git-hooks/nie-oeffentlich.pl text "Nachricht von $KURZ" || exit 1
+        git -c core.quotePath=false diff-tree --no-commit-id --name-only -r -m --root --no-renames --diff-filter=A "$COMMIT" |
+            perl scripts/git-hooks/nie-oeffentlich.pl text "neue Dateinamen in $KURZ" || exit 1
+        git -c core.quotePath=false diff-tree -p -U0 --no-color --no-ext-diff --no-textconv --no-commit-id -r -m --root --no-renames "$COMMIT" |
+            perl scripts/git-hooks/nie-oeffentlich.pl diff "$KURZ" || exit 1
+    done
 done
+set +o pipefail
+# Ende der Daten-Sperre
 
 # Die Datenbank der DB-Integrationstests: Steht der Entwicklungs-Stack, benutzen wir ihn.
 # Ohne sie überspringen sich die *_pg_test.go, und eine Änderung, die nur der
