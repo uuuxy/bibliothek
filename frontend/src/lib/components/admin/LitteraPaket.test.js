@@ -6,6 +6,14 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn()
 }));
 
+// Der Verlassen-Schutz der Seite fragt, was das Formular hier meldet.
+const gemeldet = vi.hoisted(() => ({ /** @type {Array<() => boolean>} */ liste: [] }));
+vi.mock('../../stores/verlassenSchutz.svelte.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	meldeFormular: (/** @type {() => boolean} */ f) => gemeldet.liste.push(f)
+}));
+const ungespeichert = () => gemeldet.liste.at(-1)?.();
+
 import { apiFetch } from '../../apiFetch.js';
 import LitteraPaket from './LitteraPaket.svelte';
 import { LitteraPaket as Uebernahme } from './litteraPaket.svelte.js';
@@ -91,6 +99,10 @@ async function waehleDatei(screen, name) {
 const tippePasswort = (screen, text) =>
 	fireEvent.input(screen.getByLabelText(/Passwort der Datei/), { target: { value: text } });
 
+/** @param {any} screen */
+const passwortFeld = (screen) =>
+	/** @type {HTMLInputElement} */ (screen.getByLabelText(/Passwort der Datei/));
+
 /** @param {any} screen @param {string} name */
 const knopf = (screen, name) => screen.getByRole('button', { name });
 
@@ -157,6 +169,17 @@ describe('LitteraPaket: erst der Probelauf, dann die Übernahme', () => {
 		});
 		expect(screen.getByText(/^Übernommen am 28\.11\.2026/)).toBeTruthy();
 		expect(screen.queryByRole('button', { name: 'Jetzt übernehmen' })).toBeNull();
+		// Nach der Übernahme ist das Passwort verbraucht und nichts mehr ungespeichert.
+		expect(passwortFeld(screen).value).toBe('');
+		expect(ungespeichert()).toBe(false);
+	});
+
+	it('behält das Passwort, wenn der Server die Übernahme abweist', async () => {
+		const screen = await mitProbelauf();
+		antwortAufPost = serverAntwort(409, { error: 'Es läuft schon eine Übernahme' });
+		await fireEvent.click(knopf(screen, 'Jetzt übernehmen'));
+		await vi.advanceTimersByTimeAsync(100);
+		expect(passwortFeld(screen).value).toBe('geheim');
 	});
 
 	it('eine andere Datei braucht ihren eigenen Probelauf', async () => {
@@ -184,11 +207,17 @@ describe('LitteraPaket: was dazwischenkommt', () => {
 	it('verlangt das Passwort am Feld und schickt nichts', async () => {
 		const screen = await seite();
 		await waehleDatei(screen, 'Uebernahme.littera');
+		expect(passwortFeld(screen).getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		expect(ungespeichert()).toBe(false);
 		await fireEvent.click(knopf(screen, 'Probelauf starten'));
 		await vi.advanceTimersByTimeAsync(0);
 		expect(gesendet).toEqual([]);
+		expect(passwortFeld(screen).getAttribute('aria-invalid')).toBe('true');
 		expect(screen.getByText('Bitte das Passwort eingeben, das zur Datei gehört')).toBeTruthy();
-		expect(document.activeElement).toBe(screen.getByLabelText(/Passwort der Datei/));
+		await tippePasswort(screen, 'geheim');
+		expect(ungespeichert()).toBe(true);
+		expect(screen.queryByText('Bitte das Passwort eingeben, das zur Datei gehört')).toBeNull();
+		expect(document.activeElement).toBe(passwortFeld(screen));
 	});
 
 	it('nennt die Meldung des Servers', async () => {

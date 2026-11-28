@@ -104,8 +104,9 @@ describe('Leser sperren: fehlender Grund', () => {
 		const screen = render(LeserSperreDialog, {
 			props: { open: true, leser: LESER, onsuccess: vi.fn() }
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Bestätigen' }));
 		const feld = screen.getByRole('textbox');
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		await fireEvent.click(screen.getByRole('button', { name: 'Bestätigen' }));
 		expect(screen.getByText('Bitte den Grund der Sperre eintragen')).toBeTruthy();
 		expect(feld.getAttribute('aria-invalid')).toBe('true');
 		expect(screen.queryByRole('alert')).toBeNull();
