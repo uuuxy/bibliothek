@@ -10,7 +10,8 @@ import { anzahlText, formatZahl, formatZeitpunkt, verbindeSaetze } from '../../u
  *   schueler: number, kollegium: number, leser_gesperrt: number, leser_leer: number,
  *   fotos: number, fotos_fehlen: number, ausleihen: number, ausleihen_fehlen: number,
  *   warnungen: number, fehler: number }} PaketErgebnis
- * @typedef {{ laeuft: boolean, probelauf: boolean, schritt: string, ergebnis: PaketErgebnis | null }} PaketStand
+ * @typedef {{ laeuft: boolean, probelauf: boolean, schritt: string, ergebnis: PaketErgebnis | null,
+ *   leer: boolean }} PaketStand
  */
 
 /**

@@ -153,18 +153,18 @@ func autorAus(z map[string]string) string {
 	return ohneBestandsmarken(freitext(z["Urheber"]))
 }
 
-// OhneNichtsortierzeichen nimmt Altsoftwares Nichtsortierzeichen aus einem Wert. Altsoftware schließt
+// ohneNichtsortierzeichen nimmt Altsoftwares Nichtsortierzeichen aus einem Wert. Altsoftware schließt
 // damit ein, was beim Ordnen übersprungen wird („¬Die¬ schwarze Katze"); zum Titel und zum
 // Namen gehören sie nicht. In der Datenbank zeigte und druckte das Programm sie, und die Suche
 // nach „Die schwarze Katze" träfe den Titel nicht.
-func OhneNichtsortierzeichen(wert string) string {
+func ohneNichtsortierzeichen(wert string) string {
 	return strings.ReplaceAll(wert, "¬", "")
 }
 
 // freitext liest einen Titel oder Namen: ohne Nichtsortierzeichen, ohne Leerraum am Rand.
 // Erst die Zeichen, dann der Rand, sonst bliebe das Leerzeichen neben einem Zeichen stehen.
 func freitext(wert string) string {
-	return strings.TrimSpace(OhneNichtsortierzeichen(wert))
+	return strings.TrimSpace(ohneNichtsortierzeichen(wert))
 }
 
 // jahrAus wandelt das als Text geführte Erscheinungsjahr in eine Zahl.

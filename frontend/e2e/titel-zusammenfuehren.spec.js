@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, querySQL, uniqueSuffix, gehZu } from './helpers.js';
 
-// Dasselbe Buch zweimal im Katalog: einmal aus einer Liste ohne ISBN, einmal aus dem
-// Bestands-Import mit ISBN. „Mit anderem Titel zusammenführen" macht in der Maske einen Titel
-// daraus: Der Titel mit ISBN bleibt, die Vorschau sagt in einer Zeile, wie er danach aussieht,
-// er bekommt beide Exemplare und die Angaben, die ihm fehlten, und den anderen gibt es nicht mehr.
+// Dasselbe Buch zweimal im Katalog: einmal ohne und einmal mit ISBN angelegt. „Mit anderem Titel
+// zusammenführen" macht in der Maske einen Titel daraus: Der Titel mit ISBN bleibt, die Vorschau
+// sagt in einer Zeile, wie er danach aussieht, er bekommt beide Exemplare und die Angaben, die ihm
+// fehlten, und den anderen gibt es nicht mehr.
 
 test('Titel zusammenführen: der Titel mit ISBN bleibt und hat danach alle Exemplare', async ({
 	page

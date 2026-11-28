@@ -169,7 +169,7 @@ func erzeugeBarcodeCSV(etiketten []buchetikett.Etikett) ([]byte, error) {
 	}
 
 	for _, e := range etiketten {
-		// Schutz vor Formel-Injection (CWE-1236): Titel/Autor stammen aus Katalog-Importen.
+		// Schutz vor Formel-Injection (CWE-1236): Titel/Autor stammen aus Importen und der Titelmaske.
 		if err := schreiber.Write(csvutil.EntschaerfeZeile([]string{e.ISBN, e.Titel, e.Autor, e.BarcodeID})); err != nil {
 			return nil, err
 		}

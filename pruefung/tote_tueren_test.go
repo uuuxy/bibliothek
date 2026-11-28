@@ -77,8 +77,8 @@ func TestSchnittstellen_JedeMethodeHatAufrufer(t *testing.T) {
 	if len(deklariert) < 20 {
 		t.Fatalf("nur %d Interface-Methoden gefunden — der Scanner greift vermutlich nicht mehr", len(deklariert))
 	}
-	if _, ok := deklariert["SchreibeTitel"]; !ok {
-		t.Fatal("SchreibeTitel nicht als Interface-Methode erkannt — der Scanner greift nicht mehr")
+	if _, ok := deklariert["FindeExemplar"]; !ok {
+		t.Fatal("FindeExemplar nicht als Interface-Methode erkannt — der Scanner greift nicht mehr")
 	}
 
 	for name, ort := range deklariert {

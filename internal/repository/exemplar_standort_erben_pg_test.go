@@ -16,7 +16,7 @@ import (
 )
 
 // Ein neues Exemplar erbt den Standort, den alle Exemplare seines Titels im Bestand tragen
-// (repository.sqlGeerbterStandort). Ein Exemplar kommt auf vier Wegen zu
+// (repository.sqlGeerbterStandort). Ein Exemplar kommt auf drei Wegen zu
 // einem vorhandenen Titel; jede Ausgangslage läuft deshalb über jeden Weg.
 
 // erbTitel ist ein Titel der Probe: Die Wege finden ihn über Kennung, Namen oder ISBN.
@@ -47,14 +47,6 @@ func erbWege() []erbWeg {
 			if _, err := repository.NewTitelAbfragen(pool).
 				SchreibeTitelStapel(ctx, []repository.KatalogTitel{{ISBN: titel.isbn, Bestand: 2}}); err != nil {
 				t.Fatalf("Listenimport: %v", err)
-			}
-		}},
-		{"Listenimport mit Exemplarnummern", func(t *testing.T, pool *pgxpool.Pool, titel erbTitel) {
-			rows := [][]string{{"Titel", "Barcode"}, {titel.name, titel.isbn + "-L1"}, {titel.name, titel.isbn + "-L2"}}
-			neueTitel, neueExemplare, err := service.NewImportDienst(nil, pool).
-				ImportiereZeilen(ctx, rows, map[string]int{"titel": 0, "barcode": 1})
-			if err != nil || neueTitel != 0 || neueExemplare != 2 {
-				t.Fatalf("Import: %v, %d neue Titel, %d neue Exemplare — erwartet 0 und 2", err, neueTitel, neueExemplare)
 			}
 		}},
 		{"Bestellung", func(t *testing.T, pool *pgxpool.Pool, titel erbTitel) {

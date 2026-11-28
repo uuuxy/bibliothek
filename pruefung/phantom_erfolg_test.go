@@ -95,9 +95,6 @@ var phantomBestand = map[string]int{
 	// (SKIP LOCKED, etwa von der Abholung an der Theke, die selbst stempelt) oder das Exemplar ist
 	// gelöscht. Einen Erfolg meldet niemand.
 	"internal/repository/vormerkung_nachruecken.go:stempleFreigabe": 1,
-	// Signaturen aus dem Bestands-Import: Null Zeilen heißt, der Titel wurde seit dem Laden des
-	// Bestands gelöscht. Der Import meldet nur angelegte Titel und Exemplare.
-	"internal/repository/bestandsimport.go:SetzeImportSignaturen": 1,
 	// Legt das Passbild an oder ersetzt es: Die Anweisung trifft immer genau eine Zeile.
 	"internal/repository/leser_foto.go:SchreibeFoto":                          1,
 	"internal/repository/klassensaetze.go:OrdneTitelKlassenZu":                1,
@@ -154,7 +151,6 @@ var phantomBestand = map[string]int{
 	// zur Quelle haben; 0 ist kein Phantom, das Ergebnis (jede Tabelle wandert) misst
 	// TestZusammenfuehren_JedeTabelleWandert an Postgres.
 	"internal/repository/leser_zusammenfuehren.go:verschiebeVorgaenge": 1,
-	"internal/repository/titel_schreiben.go:SchreibeTitel":             1,
 	// meldeSchaden läuft in der Transaktion des Aufrufers, damit der Bescheid Verlust und Brief in
 	// einer Transaktion bucht. Die zwei Stellen: Exemplar aussondern, Vormerkung lösen; die
 	// Ausleihe ist per FOR UPDATE gelesen. beendeGemeldeteAusleihe beendet sie mit der Bedingung

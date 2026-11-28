@@ -121,8 +121,7 @@ func (s *schreiber) schlagwortAuftraege(ab *Altbestand, bestand BestandBericht, 
 }
 
 // bereiteSchlagworteVor bringt die Wörter eines Titels in die Form des Schreibpfads
-// (repository.SchlagworteAusFremddaten, dieselbe Regel wie im Katalogisat-Import) und schreibt
-// ins Protokoll, was dabei wegfiel.
+// (repository.SchlagworteAusFremddaten) und schreibt ins Protokoll, was dabei wegfiel.
 func (s *schreiber) bereiteSchlagworteVor(t Titel, roh []string, b *SchlagwortBericht) []string {
 	woerter, auf := repository.SchlagworteAusFremddaten(roh)
 	for range auf.ZuLang {
