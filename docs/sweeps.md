@@ -654,7 +654,8 @@ geschrieben.
     je einer Zeile für das, was die neuen Migrationen ändern; darüber die neue Fassung, mit dem Ordner der
     Migrationen und nicht nur mit `schema.sql`. Gehalten wird: jede Migration lief, die Zeilen je Tabelle sind
     erklärbar, ein zweiter Start spielt nichts ein, und `pg_dump --schema-only` gleicht dem einer frischen
-    Datenbank. Die Suite sieht das nicht: Jede ihrer Datenbanken entsteht aus `schema.sql`.
+    Datenbank. Die Suite hält den Weg der Migrationen nur am Schema fest
+    (`migrationen_schema_paritaet_pg_test.go`), ohne Daten und ohne den Start des Programms.
 
 Nicht alle Läufe auf einmal: Mit zehn Kernen stieg die Last dabei über 50, Zeitgrenzen rissen, und
 Prüfungen, die die Seite messen, wurden rot. Jeden roten Test am selben Tag einzeln nachfahren.
