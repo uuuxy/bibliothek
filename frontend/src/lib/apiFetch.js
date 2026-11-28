@@ -81,7 +81,7 @@ export async function apiFetch(url, options = {}) {
 		}
 	}
 
-	// Datei-Uploads laufen lange (ein Katalog-Import überträgt Megabytes): 5 Minuten, abgestimmt auf
+	// Datei-Uploads laufen lange (die Paketdatei aus Littera hat Megabytes): 5 Minuten, abgestimmt auf
 	// Caddys response_header_timeout. Eine eigene Frist setzt der Aufrufer mit options.timeoutMs.
 	const isUpload = typeof FormData !== 'undefined' && options.body instanceof FormData;
 	let defaultTimeout = 15000;

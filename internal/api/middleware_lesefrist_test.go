@@ -91,11 +91,11 @@ func TestLesefrist_LangsamerRumpfWirdAbgeschnitten(t *testing.T) {
 
 // Die Gegenprobe, ohne die die erste Prüfung wertlos wäre: Für die Import-Endpunkte muss
 // derselbe langsame Rumpf durchgehen. Sonst hätte man die Bremse gegen Slowloris mit einem
-// Abbruch mitten im Littera-Import bezahlt (100 MB über die Leitung einer Schule).
+// Abbruch mitten im Hochladen des Pakets bezahlt (100 MB über die Leitung einer Schule).
 func TestLesefrist_ImportpfadDarfLangsamSein(t *testing.T) {
 	srv := baueLesefristServer(t, 300*time.Millisecond)
 
-	status, err := langsamerRumpf(t, srv.Listener.Addr().String(), "/api/import/littera", 900*time.Millisecond)
+	status, err := langsamerRumpf(t, srv.Listener.Addr().String(), "/api/import/littera-paket", 900*time.Millisecond)
 	if err != nil {
 		t.Fatalf("Import-Upload wurde abgebrochen, obwohl die Frist verlängert sein sollte: %v", err)
 	}

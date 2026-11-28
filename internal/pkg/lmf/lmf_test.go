@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestHatKennung(t *testing.T) {
+func TestKennung(t *testing.T) {
 	faelle := []struct {
 		wert string
 		want bool
@@ -25,8 +25,8 @@ func TestHatKennung(t *testing.T) {
 		{"BIB Rom", false},
 	}
 	for _, f := range faelle {
-		if got := HatKennung(f.wert); got != f.want {
-			t.Errorf("HatKennung(%q) = %v, erwartet %v", f.wert, got, f.want)
+		if got := kennung.MatchString(strings.TrimSpace(f.wert)); got != f.want {
+			t.Errorf("kennung an %q = %v, erwartet %v", f.wert, got, f.want)
 		}
 	}
 }
@@ -53,10 +53,10 @@ func TestHatVermerk(t *testing.T) {
 	}
 }
 
-// Migration 093 hat den Altbestand mit demselben Muster befüllt, das HatKennung liest. Laufen
-// die zwei auseinander, erkennt der Import ein anderes Buch als Lernmittel als die Migration,
+// Migration 093 hat den Altbestand mit demselben Muster befüllt, das Zerlege liest. Laufen
+// die zwei auseinander, erkennt die Übernahme ein anderes Buch als Lernmittel als die Migration,
 // und ein Schulbuch stünde im öffentlichen Katalog.
-func TestHatKennung_MusterStehtInMigration093(t *testing.T) {
+func TestKennung_MusterStehtInMigration093(t *testing.T) {
 	sql, err := os.ReadFile("../../../migrations/093_lernmittel_feld.sql")
 	if err != nil {
 		t.Fatalf("Migration lesen: %v", err)
@@ -78,31 +78,31 @@ func TestZerlege(t *testing.T) {
 		ok       bool
 	}{
 		// Formen aus dem Katalog der Schule
-		{"LMF Bio 7", FachBiologie, 7, 7, true},
-		{"LMF Ma 5", FachMathematik, 5, 5, true},
-		{"LMF PoWi 9", FachPoWi, 9, 9, true},
-		{"LMF Eng 12/", FachEnglisch, 12, 12, true},
-		{"LMF Ges 12/13", FachGeschichte, 12, 13, true},
-		{"LMF Deu 1213", FachDeutsch, 12, 13, true},
-		{"LMF ErdAt", FachErdkunde, 0, 0, true},
-		{"LMF SpoSII", FachSport, 0, 0, true},
-		{"LMF Spo SI", FachSport, 0, 0, true},
-		{"LMF Ma Fo", FachMathematik, 0, 0, true},
+		{"LMF Bio 7", fachBiologie, 7, 7, true},
+		{"LMF Ma 5", fachMathematik, 5, 5, true},
+		{"LMF PoWi 9", fachPoWi, 9, 9, true},
+		{"LMF Eng 12/", fachEnglisch, 12, 12, true},
+		{"LMF Ges 12/13", fachGeschichte, 12, 13, true},
+		{"LMF Deu 1213", fachDeutsch, 12, 13, true},
+		{"LMF ErdAt", fachErdkunde, 0, 0, true},
+		{"LMF SpoSII", fachSport, 0, 0, true},
+		{"LMF Spo SI", fachSport, 0, 0, true},
+		{"LMF Ma Fo", fachMathematik, 0, 0, true},
 		{"LMF Pusch", "", 0, 0, true}, // unbekanntes Kürzel: Lernmittel ja, Fach offen
-		{"lmf eng 9", FachEnglisch, 9, 9, true},
+		{"lmf eng 9", fachEnglisch, 9, 9, true},
 		// Kürzel des Titels hinter dem Schrägstrich
-		{"LMF Deu 7 / Bie", FachDeutsch, 7, 7, true},
+		{"LMF Deu 7 / Bie", fachDeutsch, 7, 7, true},
 		// Früherer Signatur-Vorschlag der Maske
-		{"LMF M", FachMathematik, 0, 0, true},
-		{"LMF-Ma 5", FachMathematik, 5, 5, true},
-		{"LMF - Deutsch 5", FachDeutsch, 5, 5, true},
+		{"LMF M", fachMathematik, 0, 0, true},
+		{"LMF-Ma 5", fachMathematik, 5, 5, true},
+		{"LMF - Deutsch 5", fachDeutsch, 5, 5, true},
 		// Keine Lernmittelsignatur
 		{"Bio 7", "", 0, 0, false},
 		{"JF", "", 0, 0, false},
 		{"", "", 0, 0, false},
 		// Zahlen außerhalb von 5 bis 13 zählen nicht: In „LMF Arb 1" ist die 1 der Band.
-		{"LMF Ma 99", FachMathematik, 0, 0, true},
-		{"LMF Arb 1", FachArbeitslehre, 0, 0, true},
+		{"LMF Ma 99", fachMathematik, 0, 0, true},
+		{"LMF Arb 1", fachArbeitslehre, 0, 0, true},
 	}
 	for _, f := range faelle {
 		z, ok := Zerlege(f.signatur)
@@ -118,22 +118,22 @@ func TestZerlege(t *testing.T) {
 func TestZerlege_KlartextFachUeberStichwort(t *testing.T) {
 	a, _ := Zerlege("LMF Deutsch 5")
 	b, _ := Zerlege("LMF Deu 5")
-	if a != b || a.Fach != FachDeutsch {
-		t.Errorf("Klartext %+v, Kürzel %+v — erwartet gleich mit Fach %q", a, b, FachDeutsch)
+	if a != b || a.Fach != fachDeutsch {
+		t.Errorf("Klartext %+v, Kürzel %+v — erwartet gleich mit Fach %q", a, b, fachDeutsch)
 	}
 }
 
 func TestFachAusText(t *testing.T) {
 	faelle := []struct{ text, want string }{
-		{"Mathematik für Gymnasien Klasse 7", FachMathematik},
-		{"Algebra und mehr", FachMathematik},
-		{"English G Access Band 2", FachEnglisch},
-		{"BIOLOGIE Jahrgangsstufe 10", FachBiologie},
-		{"Découvertes für Französisch 6", FachFranzoesisch},
-		{"Chemie Grundlagen", FachChemie},
-		{"Geschichte entdecken", FachGeschichte},
-		{"Natur und Technik 5/6", FachNaWi},
-		{"Diercke Erdkunde 7", FachErdkunde},
+		{"Mathematik für Gymnasien Klasse 7", fachMathematik},
+		{"Algebra und mehr", fachMathematik},
+		{"English G Access Band 2", fachEnglisch},
+		{"BIOLOGIE Jahrgangsstufe 10", fachBiologie},
+		{"Découvertes für Französisch 6", fachFranzoesisch},
+		{"Chemie Grundlagen", fachChemie},
+		{"Geschichte entdecken", fachGeschichte},
+		{"Natur und Technik 5/6", fachNaWi},
+		{"Diercke Erdkunde 7", fachErdkunde},
 		{"Ein spannender Roman", ""},
 		{"", ""},
 	}
@@ -153,8 +153,8 @@ func TestFachAusText_Deterministisch(t *testing.T) {
 			t.Fatalf("Lauf %d: %q, vorher %q", i, got, erstes)
 		}
 	}
-	if erstes != FachMathematik {
-		t.Errorf("FachAusText(…) = %q, erwartet %q (steht in der Liste vor Physik)", erstes, FachMathematik)
+	if erstes != fachMathematik {
+		t.Errorf("FachAusText(…) = %q, erwartet %q (steht in der Liste vor Physik)", erstes, fachMathematik)
 	}
 }
 
@@ -163,11 +163,11 @@ func TestFachAusSchlagworten(t *testing.T) {
 		sw   []string
 		want string
 	}{
-		{[]string{"Schulbuch", "Naturwissenschaften", "Physik"}, FachPhysik},
-		{[]string{"Deutschunterricht", "Interpretation"}, FachDeutsch},
+		{[]string{"Schulbuch", "Naturwissenschaften", "Physik"}, fachPhysik},
+		{[]string{"Deutschunterricht", "Interpretation"}, fachDeutsch},
 		{[]string{"Deutsch für Ausländer"}, ""}, // exakt, nicht enthalten
 		{[]string{"Deutsch", "Englisch"}, ""},   // zwei Fächer: offen lassen
-		{[]string{"Politik", "Politik und Wirtschaft"}, FachPoWi},
+		{[]string{"Politik", "Politik und Wirtschaft"}, fachPoWi},
 		{[]string{"Unterrichtsmaterialien"}, ""},
 		{nil, ""},
 	}
@@ -224,8 +224,8 @@ func TestJahrgangAusZielgruppen(t *testing.T) {
 
 func TestFachExakt(t *testing.T) {
 	faelle := map[string]string{
-		"Mathe": FachMathematik, "mathematik": FachMathematik, "Deutsch": FachDeutsch,
-		"Politik und Wirtschaft": FachPoWi, "Geographie": FachErdkunde, " Chemie ": FachChemie,
+		"Mathe": fachMathematik, "mathematik": fachMathematik, "Deutsch": fachDeutsch,
+		"Politik und Wirtschaft": fachPoWi, "Geographie": fachErdkunde, " Chemie ": fachChemie,
 		// Litteras Kategorie enthält auch Standorttexte; sie sind keine Fächer.
 		"Buch Pg/Kaf 078829": "", "Buch Che 11/Che 175 Exemplare": "", "Buch Deu 6/Cha 126 Exemplare 1. Auflage": "",
 		"10 R / Ausgabe 2010": "", "": "",

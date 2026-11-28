@@ -356,7 +356,7 @@ dieser Grenze trägt das Feld in Go den deutschen Namen und sein Tag den Namen d
   on global state" (Best Practices, „Global state").
 - Was sich ändert, gehört einem Typ, den der Rufer anlegt und weiterreicht: die Bremse der
   Fehlversuche an `auth.Anmeldung`, die Sperre des Cover-Abgleichs an `service.CoverDienst`
-  (einer für Start, Zeitplan und Knopf, `cmd/server/main.go`), die vertrauten Proxys am Server
+  (einer für Start und Zeitplan, `cmd/server/main.go`), die vertrauten Proxys am Server
   (`api.ServerKonfig`). Was nur eine Anfrage betrifft, reist in ihrem Kontext
   (`clientip.AusAnfrage`); was eine Tür allein braucht, bekommt sie als Parameter.
 - Ein Programm (`package main`) darf Werte der Paketebene halten; Google lässt sie dort zu

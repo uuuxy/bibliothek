@@ -31,9 +31,8 @@ func TestFristMiddleware_NurDerLiveStromBleibtOhneFrist(t *testing.T) {
 
 // TestAnfrageFrist belegt die Zuordnung der Fristen ohne Aufbau über HTTP.
 //
-// Liefen alle Pfade außer /events unter derselben Frist von 15 Sekunden, auch der
-// Littera-Import, bräche der Server bei einem ganzen Bestand
-// mitten in der Transaktion ab, während der Browser noch 5 Minuten wartet.
+// Liefen alle Pfade außer /events unter derselben Frist von 15 Sekunden, auch die Importe, bräche
+// der Server mitten in der Transaktion ab, während der Browser noch 5 Minuten wartet.
 func TestAnfrageFrist(t *testing.T) {
 	const standard = 15 * time.Second
 
@@ -42,13 +41,11 @@ func TestAnfrageFrist(t *testing.T) {
 		erwartet time.Duration
 		warum    string
 	}{
-		{"/api/import/littera", langLaufendeFrist, "Katalogimport dauert Minuten"},
-		{"/api/admin/import-bestand", langLaufendeFrist, "Bestandsimport dauert Minuten"},
+		{"/api/import/littera-paket", langLaufendeFrist, "das Paket geht mit bis zu 100 MB über die Leitung der Schule"},
 		// Der Listenimport braucht die lange Frist: Eine Liste mit 200 unbekannten ISBNs
 		// braucht bei 10 parallelen Abfragen eine Minute; unter 15 Sekunden bräche der
 		// Server am Kontext ab.
 		{"/api/books/import", langLaufendeFrist, "Listenimport fragt je ISBN den Katalog"},
-		{"/api/admin/sync-covers", langLaufendeFrist, "Cover-Abgleich laeuft ueber den ganzen Bestand"},
 		{"/api/lusd/import", langLaufendeFrist, "LUSD-Import umfasst ganze Jahrgaenge"},
 		{"/api/lusd/preview", langLaufendeFrist, "Vorschau liest dieselbe Datei"},
 		{"/api/admin/mahnungen/bulk-print", langLaufendeFrist, "Sammeldruck ueber alle Klassen"},

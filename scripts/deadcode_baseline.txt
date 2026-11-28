@@ -107,6 +107,7 @@ internal/testdaten/testdaten.go: unreachable func: Datum
 internal/testdaten/testdaten.go: unreachable func: SaisonUhr
 internal/testdaten/testdaten.go: unreachable func: WinterUhr
 internal/testdaten/testdaten.go: unreachable func: ZeigerAuf
+internal/testdaten/bestand.go: unreachable func: hatKennung
 internal/testdaten/bestand.go: unreachable func: LegeTitelAn
 internal/testdaten/bestand.go: unreachable func: LegeTitelMitSignaturAn
 internal/testdaten/bestand.go: unreachable func: LegeTitelMitCoverUndAlterAn

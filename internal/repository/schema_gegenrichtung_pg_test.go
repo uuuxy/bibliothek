@@ -222,8 +222,7 @@ var checkBedingungenBestand = []string{
 	// mehr als einen Jahrgang. Wer gegen die Regel läuft,
 	// je Schreiber der vier Spalten: Die Titel-Verwaltung prüft sie an beiden
 	// Türen (internal/repository/titel_spanne.go, 400). Die Lernmittel-Tür des Bestellfensters nimmt
-	// den Schalter mit, wenn das Kennzeichen fällt (war 500). Der Katalogisat-Import lässt die
-	// Spanne eines Mehrjahresbands stehen (brach vorher mit dem ganzen Import ab). Listen- und
+	// den Schalter mit, wenn das Kennzeichen fällt (war 500). Listen- und
 	// Sammelimport behalten eine vorhandene Spanne und setzen das Kennzeichen nur per OR; die
 	// Littera-Übernahme legt nur neu an.
 	"chk_mehrjahresband_spanne",
@@ -272,15 +271,14 @@ var checkBedingungenBestand = []string{
 	// Signatur" und ist der Normalfall.
 	"chk_exemplar_standort",
 	// Migration 166: Ein altes Etikett in lmf_barcode ist eine LMF-Nummer. Geschrieben wird die
-	// Spalte von den Migrationen 167 und 168 und vom Bestands-Import (LegeImportExemplareAn); alle
-	// drei schreiben die Vorsilbe groß, wie der Scanner sie liefert. Die Leser (FindeExemplar,
+	// Spalte von den Migrationen 167 und 168; beide schreiben die Vorsilbe groß, wie der Scanner sie
+	// liefert. Die Leser (FindeExemplar,
 	// LadeExemplar der Inventur, FindeThekenExemplare, LadeExemplareDesTitels) vergleichen nur mit
 	// dem Scan. Gegenfrage: Die Regel prüft die Vorsilbe, nicht ISBN und laufende Nummer dahinter;
 	// gesucht wird die Nummer, wie das Etikett sie liefert (exemplar_lmf_barcode_pg_test.go).
 	"chk_exemplar_lmf_barcode",
 	// Migration 168: Eine LMF-Nummer ist nie die Nummer eines Exemplars, in keiner Schreibweise.
-	// Bestellung, Titelmaske, Listenimport und Littera-Übernahme ziehen B-Nummern;
-	// der Bestands-Import legt eine LMF-Nummer nach lmf_barcode (LegeImportExemplareAn). Nur der
+	// Bestellung, Titelmaske, Listenimport und Littera-Übernahme ziehen B-Nummern. Nur der
 	// Barcode-Editor nimmt eine Nummer von Hand; seine Tür nennt die Ablehnung mit 400 und Satz
 	// (IstLMFNummerAlsBarcode, exemplar_barcode_tuer_pg_test.go). Gegenfrage: barcode_id und
 	// lmf_barcode haben damit getrennte Werte, ein Scan trifft höchstens ein Exemplar.
@@ -294,11 +292,11 @@ var checkBedingungenBestand = []string{
 	// 13, „von" nicht über „bis". Der Code kennt die Regel: PruefeJahrgangsSpanne weist
 	// beim Anlegen und beim Ändern mit einem Satz ab (400), beim Ändern am Stand nach der
 	// Änderung, weil die Maske nur die geänderten Felder schickt. Die übrigen Schreiber: Listen-
-	// und Scanner-Anlage schicken keinen Jahrgang (0 und 0 wird NULL); Katalog-Import,
-	// Sammelimport und Littera-Übernahme bekommen ihn aus internal/pkg/lmf, das nur Paare zwischen 5 und
-	// 13 liefert oder 0 und 0. Ein Schreiber, der nur eine Seite setzt, bekommt einen Abbruch
-	// (23514), keinen Satz. Gegenfrage: Die Regel verbietet eine Spanne unter 5 nicht, die Maske
-	// bietet sie nicht an (internal/api/katalog/jahrgang_vorgabe_pg_test.go).
+	// und Scanner-Anlage schicken keinen Jahrgang (0 und 0 wird NULL); die Littera-Übernahme
+	// bekommt ihn aus internal/pkg/lmf, das nur Paare zwischen 5 und 13 liefert oder 0 und 0. Ein
+	// Schreiber, der nur eine Seite setzt, bekommt einen Abbruch (23514), keinen Satz. Gegenfrage:
+	// Die Regel verbietet eine Spanne unter 5 nicht, die Maske bietet sie nicht an
+	// (internal/api/katalog/jahrgang_vorgabe_pg_test.go).
 	"chk_jahrgang_spanne",
 	// Migration 149: Eine laufende Inventur ist nie verworfen. Die
 	// Schreiber der beiden Spalten: LegeLaufAn legt ohne beide an (false, NULL),
@@ -477,9 +475,7 @@ var triggerBestand = []string{
 	// fand keine eingetippte Suche den Titel (internal/api/portal/opac_nfc_pg_test.go, am Rückbau rot). Frage 12:
 	// Wer einen gespeicherten Titeltext mit einem Wert aus Go vergleicht, muss ihn ebenfalls
 	// zusammensetzen; die DNB-Antwort tut das in katalogdienste.dekodiereMARC, die Schlagworte in
-	// repository.schlagwortNormalform, die Titelschlüssel beider Importe (Katalogisat und
-	// Listenimport) in repository.NormalisiereTitelSchluessel
-	// (internal/service/import_zeilen_nfc_pg_test.go). Die Signatur ist bewusst
+	// repository.schlagwortNormalform. Die Signatur ist bewusst
 	// nicht dabei.
 	// Migration 160: Derselbe Trigger, jetzt unter dem Namen der Form,
 	// nimmt Leerraum am Rand weg und macht aus Leerraum in Folge ein Leerzeichen
@@ -487,7 +483,7 @@ var triggerBestand = []string{
 	// Leerzeichen, und die Titel-Verwaltung fand sie mit dem getippten Wortlaut nicht
 	// (internal/api/portal/schulbuecher_suche_leerraum_pg_test.go, am Rückbau rot). Frage 12: Wer einen
 	// eingegebenen Text mit einem gespeicherten Titeltext vergleicht, bringt ihn in dieselbe
-	// Form — die Suchen und die Titelschlüssel der Importe über repository.TiteltextNormalform,
+	// Form — die Suchen über repository.TiteltextNormalform,
 	// die Dublettenkontrolle der Maske über titeltext_normalform()
 	// (internal/repository/dublettenkontrolle_pg_test.go). Dass Go und SQL dieselbe Form bilden, prüft
 	// internal/repository/titeltext_normalform_pg_test.go an jedem Zeichen der ersten Unicode-Ebene.

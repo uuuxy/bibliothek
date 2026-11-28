@@ -41,7 +41,6 @@ var parameterStrukturen = map[string]string{
 	"Kuerzung":               "fehlendes Feld = Übernahme-Protokoll ohne Quelle, Kennung oder Wert",
 	"rueckwegEintrag":        "fehlendes Feld = Rückweg-Spur des Zusammenführens ohne Bezug",
 	"zusammengefuehrtesZiel": "fehlendes Feld = Zielsatz ohne Herkunft",
-	"TitelBestand":           "fehlende Map = Import ordnet Exemplare keinem oder dem falschen Titel zu",
 	"klassifizierungsLauf":   "fehlendes Feld = LUSD-Klassifizierung ohne Ergebnis- oder Gesehen-Liste",
 	"Bestellbericht":         "fehlendes Feld = Bericht über den falschen Zeitraum, ohne Preise oder ohne Bestellungen",
 	"Flaeche":                "fehlendes Maß = Cover an Position 0 oder mit Größe 0",

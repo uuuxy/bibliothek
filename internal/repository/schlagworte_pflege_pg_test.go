@@ -390,7 +390,7 @@ func TestSchlagwortPflege_GleichzeitigKeineKette(t *testing.T) {
 
 // Die Pflegeseite sucht am Server über alle Wörter. Lieferte
 // die Tür nur die ersten 5.000 in alphabetischer Folge und suchte die Seite im Browser
-// nur darunter, wäre mit den 13.207 Wörtern des Littera-Katalogisats ein Wort wie
+// nur darunter, wäre mit den Wörtern aus Littera ein Wort wie
 // „Zwergpinguin" auf der Pflegeseite weder zu finden noch als Filter zu markieren.
 func TestSchlagwortPflege_SucheUeberAlleWoerter(t *testing.T) {
 	pool := pgTestPool(t)

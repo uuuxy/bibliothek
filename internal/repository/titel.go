@@ -37,15 +37,6 @@ type Titel struct {
 	// IstLernmittel: Schulbuch der Lernmittelfreiheit. Die Regeln —
 	// Frist, Limit, öffentlicher Katalog, Löschfrist — lesen dieses Feld, nicht den Text.
 	IstLernmittel bool `json:"ist_lernmittel"`
-	// Fach, JahrgangVon, JahrgangBis kommen nur aus dem Katalogisat-Import (Zerlegung
-	// der Littera-Signatur „LMF Bio 7", Schlagwörter, Zielgruppe) und gehen nur in den
-	// Upsert; kein Leser füllt sie. 0 bzw. "" heißt „unbekannt, Bestand nicht anfassen".
-	Fach        string `json:"-"`
-	JahrgangVon int    `json:"-"`
-	JahrgangBis int    `json:"-"`
-	// Schlagworte kommen ebenso nur aus dem Katalogisat (MAB 710) und gehen nur in den Upsert:
-	// an Titel, die noch keine tragen.
-	Schlagworte []string `json:"-"`
 	// CoverURL verweist auf das Bild des Buchumschlags.
 	CoverURL string `json:"cover_url,omitempty"`
 	// Medientyp klassifiziert die Art des Mediums (z. B. "Buch", "CD", "DVD").

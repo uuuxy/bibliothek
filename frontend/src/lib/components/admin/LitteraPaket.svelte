@@ -2,19 +2,22 @@
   @component LitteraPaket
   Die Übernahme aus Littera: die eine verschlüsselte Datei mit Büchern, Lesern, Fotos und Ausleihen.
   Erst der Probelauf, der nichts schreibt und zeigt, was ankäme, dann die Übernahme derselben Datei.
-  Zustand und Nachfragen in litteraPaket.svelte.js, Texte in litteraPaketText.js.
+  Zustand und Nachfragen in litteraPaket.svelte.js, Texte in litteraPaketText.js. Ob der Bereich
+  steht, entscheidet die Seite (Datenverwaltung).
 -->
 <script>
-	import { onMount, tick } from 'svelte';
+	import { tick } from 'svelte';
 	import { nimmDatei } from '../../utils/dateiwahl.js';
 	import { meldeFormular } from '../../stores/verlassenSchutz.svelte.js';
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
-	import { LitteraPaket, PROTOKOLL_ADRESSE } from './litteraPaket.svelte.js';
+	import { PROTOKOLL_ADRESSE } from './litteraPaket.svelte.js';
 	import { ergebnisTitel, ergebnisZeilen, laufText } from './litteraPaketText.js';
 
-	const paket = new LitteraPaket();
+	/** @type {{ paket: import('./litteraPaket.svelte.js').LitteraPaket }} */
+	let { paket } = $props();
+
 	let datei = $state(/** @type {File | null} */ (null));
 	let dateiFeld = $state(/** @type {HTMLInputElement | undefined} */ (undefined));
 	let passwortFeld = $state(/** @type {HTMLInputElement | undefined} */ (undefined));
@@ -25,11 +28,6 @@
 	const ergebnis = $derived(paket.laeuft ? null : (paket.stand?.ergebnis ?? null));
 	const uebernehmbar = $derived(!!datei && paket.geprueft === datei);
 	meldeFormular(() => passwort !== '');
-
-	onMount(() => {
-		paket.lade();
-		return () => paket.beende();
-	});
 
 	/** @param {Event} e */
 	function beiDateiwahl(e) {

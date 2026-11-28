@@ -82,8 +82,9 @@ Nur, was kein Test leisten kann.
   Knöpfe, `text-xs`. (5.189)
 - [x] Namen vereinheitlichen, zuletzt: Theke, Systematik, Benutzer, Ehemalige und `topf` sind
   gewählt; vor dem Umbau Bilder. (5.201)
-- [ ] Einstellungen → Datenverwaltung verkleinern: die alten Importe und den Weg über die
-  `littera.mdb` entfernen, die Übernahme nur zeigen, solange das Programm leer ist. (7.2, Punkt 5)
+- [x] Einstellungen → Datenverwaltung verkleinern: die alten Importe entfernen, die Übernahme nur
+  zeigen, solange das Programm leer ist.
+- [ ] Den Weg über die `littera.mdb` entfernen. (7.2, Punkt 5)
 - [ ] Leserakte: Cover der Ausleihen so groß, dass man das Buch erkennt, und die Zahl der Ausleihen
   rechts neben die Reiter. (5.212)
 - [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
@@ -181,12 +182,9 @@ Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, 
    höchste des Testservers setzen; dann muss niemand die Regale absuchen:
    `SELECT max(substr(barcode_id, 3)::bigint) FROM buecher_exemplare WHERE barcode_id ~ '^B-[0-9]{1,15}$';` am
    Testserver, `SELECT setval('barcode_seq', <höchste>);` am Schulserver.
-5. Die Seite Datenverwaltung verkleinern (entschieden am 28.11.2026): Katalog-Import, „Bestand mit
-   vorhandenen Nummern“ und der Knopf „Fehlende Cover laden“ entfallen, mit ihren Türen, Diensten und
-   dem Befehl `littera-import`; der Weg über die `littera.mdb` geht mit (Skripte, `mdbtools` im Image,
-   Generalprobe). Die Übernahme aus Littera steht nur da, solange das Programm leer ist oder ein Lauf
-   ein Ergebnis hat. Das Paket bringt alle Exemplare mit ihrer Nummer, Cover holt das Programm beim
-   Start und alle sechs Stunden. Listenimport, Export und Offline-Sicherungen bleiben.
+5. Den Weg über die `littera.mdb` entfernen (entschieden am 28.11.2026): `scripts/littera_uebernahme.sh`,
+   `scripts/littera_export.sh`, `mdbtools` und `littera-altbestand` im Image. Die Generalprobe nimmt
+   danach das Paket und spielt es über die Türen der Seite ein.
 
 **Am Umstiegstag:** in der Reihenfolge aus SCRIPTS.md Abschnitt 0, auf einer neu angelegten
 Datenbank (entschieden am 28.09.2026); vorher das Löschkonzept gegenüber Littera

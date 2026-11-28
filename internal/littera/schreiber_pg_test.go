@@ -227,7 +227,7 @@ func TestISBNReservierungWirdBeiRuecknahmeFrei(t *testing.T) {
 }
 
 // TestVorhandeneISBNKollidiertNicht: läuft der Import in eine Datenbank, in der schon
-// Titel stehen (etwa aus dem MAB2-Import), wäre eine dort vergebene ISBN sonst ein 23505
+// Titel stehen, wäre eine dort vergebene ISBN sonst ein 23505
 // — und der Littera-Titel ginge samt Exemplaren verloren.
 func TestVorhandeneISBNKollidiertNicht(t *testing.T) {
 	pool := pgTestPool(t)

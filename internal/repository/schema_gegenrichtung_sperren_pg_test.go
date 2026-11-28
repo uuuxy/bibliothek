@@ -103,22 +103,18 @@ var eindeutigkeitBestand = []string{
 	"benutzer_email_key @ benutzer (email)",
 	// Befragt: Neue Exemplare ziehen ihre Nummer aus barcode_seq, abgeglichen gegen den Bestand
 	// (zieheFreieExemplarBarcodes). Das Ändern einer Nummer antwortet auf eine vergebene mit 409
-	// (IstExemplarBarcodeVergeben, internal/api/katalog/exemplar_barcode.go), der Bestands-Import übergeht
-	// sie (ON CONFLICT DO NOTHING), die Übernahme aus Littera gibt doppelten Nummern vorher eine
+	// (IstExemplarBarcodeVergeben, internal/api/katalog/exemplar_barcode.go), die Übernahme aus Littera gibt doppelten Nummern vorher eine
 	// neue (klaereBarcodes).
 	"buecher_exemplare_barcode_id_key @ buecher_exemplare (barcode_id)",
 	// Befragt: Ein altes LMF-Etikett führt zu genau einem Exemplar; zwei mit derselben Nummer
-	// machten den Scan mehrdeutig. Der Bestands-Import prüft vorher, welche LMF-Nummern schon ein
-	// Exemplar trägt, und übergeht sie; eine doppelte Zeile derselben Datei fängt ON CONFLICT
-	// (lmf_barcode) DO NOTHING (import_zeilen_lmf_pg_test.go). Die Migrationen 167 und 168
+	// machten den Scan mehrdeutig. Die Migrationen 167 und 168
 	// nehmen den Wert aus barcode_id, das eindeutig ist. Gegen barcode_id braucht es keine
 	// Prüfung: chk_exemplar_barcode_keine_lmf_nummer hält LMF-Nummern dort heraus.
 	"buecher_exemplare_lmf_barcode_key @ buecher_exemplare (lmf_barcode)",
 	// Befragt: Das Anlegen über die ISBN schreibt mit ON CONFLICT (isbn) DO UPDATE
 	// (internal/repository/titel_isbn.go). Anlegen und Ändern in der Bestandstabelle übersetzen die
 	// Verletzung in ErrISBNDoppelt, die Türen antworten mit 409 und Satz
-	// (internal/api/katalog/titel_anlegen.go, endpunkte_buecher_aktualisieren.go). Die Importe
-	// gleichen vorher gegen den Bestand und die Datei ab (titelSchreibLauf), die Übernahme aus
+	// (internal/api/katalog/titel_anlegen.go, endpunkte_buecher_aktualisieren.go). Die Übernahme aus
 	// Littera klärt doppelte ISBN vorher.
 	"buecher_titel_isbn_key @ buecher_titel (isbn)",
 	// Befragt, mit geraete_seriennummer_key: Anlegen und Ändern übersetzen die Verletzung in einen

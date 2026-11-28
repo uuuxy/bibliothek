@@ -66,8 +66,6 @@ type Server struct {
 	umleitungAufHTTPS bool
 	// vertrauteProxys sind die Netze der Proxys, deren X-Forwarded-For gilt; Loopback gilt immer.
 	vertrauteProxys []string
-	// coverAbgleich ist der Abgleich der Cover, den der Knopf in der Verwaltung startet.
-	coverAbgleich *service.CoverDienst
 	// uebernahme spielt ein Paket aus Littera ein; sein Stand gilt für alle Anfragen.
 	uebernahme *service.UebernahmeDienst
 	// fehlerstand zählt die Zeilen der Stufe ERROR im Log; die Selbstprüfung zeigt ihn.
@@ -79,17 +77,13 @@ type Server struct {
 }
 
 // ServerKonfig ist, was der Start dem Server über Datenbank, Anmeldung und Live-Leitung hinaus
-// mitgibt. Der Nullwert gilt für Tests: ohne Umleitung auf HTTPS, als Proxy nur Loopback, mit
-// eigenem Abgleich der Cover.
+// mitgibt. Der Nullwert gilt für Tests: ohne Umleitung auf HTTPS, als Proxy nur Loopback.
 type ServerKonfig struct {
 	// UmleitungAufHTTPS leitet Anfragen über HTTP auf HTTPS um; der Start setzt sie im Betrieb.
 	UmleitungAufHTTPS bool
 	// VertrauteProxys sind CIDR-Angaben oder Adressen der Proxys, deren X-Forwarded-For gilt
 	// (TRUSTED_PROXIES).
 	VertrauteProxys []string
-	// CoverAbgleich ist der Abgleich der Cover, den Start und Zeitplan mit dem Knopf in der
-	// Verwaltung teilen; nil heißt, der Server legt einen eigenen an.
-	CoverAbgleich *service.CoverDienst
 	// Fehlerstand zählt die Zeilen der Stufe ERROR im Log des Servers (cmd/server/main.go); nil heißt, die
 	// Selbstprüfung meldet den Bereich als nicht erhoben.
 	Fehlerstand *logger.Fehlerstand
@@ -99,10 +93,6 @@ type ServerKonfig struct {
 // SMTP-Konfiguration, nicht die Umgebungsvariablen des Containers; so nutzen der Test-Knopf und
 // jeder echte Versand dieselbe Quelle.
 func NewServer(datenbank *db.Verbindung, authenticator *auth.Anmeldung, broker *sse.Broker, konfig ServerKonfig) *Server {
-	coverAbgleich := konfig.CoverAbgleich
-	if coverAbgleich == nil {
-		coverAbgleich = service.NewCoverDienst(datenbank.Pool)
-	}
 	return &Server{
 		Basis: tuer.Basis{
 			DB: datenbank, Auth: authenticator, Broker: broker,
@@ -110,7 +100,6 @@ func NewServer(datenbank *db.Verbindung, authenticator *auth.Anmeldung, broker *
 		},
 		umleitungAufHTTPS: konfig.UmleitungAufHTTPS,
 		vertrauteProxys:   konfig.VertrauteProxys,
-		coverAbgleich:     coverAbgleich,
 		uebernahme:        service.NewUebernahmeDienst(datenbank.Pool),
 		fehlerstand:       konfig.Fehlerstand,
 		katalogdienste:    katalogdienste.NewMetadatenClient(),
@@ -271,15 +260,11 @@ func (s *Server) registriereAnmeldeRouten(mux *http.ServeMux) {
 }
 
 func (s *Server) registriereImportRouten(mux *http.ServeMux) {
-	// Der Import aus Littera, der Bestandsimport und der Abgleich der Cover (manage_inventory).
-	mux.Handle("POST /api/import/littera", s.verlangeRecht("manage_inventory")(s.system().LitteraImport()))
 	// Die Übernahme aus Littera bringt auch Leser, Fotos und Ausleihen mit und gehört deshalb zur
 	// Einrichtung des Programms (manage_settings).
 	mux.Handle("POST /api/import/littera-paket", s.verlangeRecht("manage_settings")(s.system().LitteraPaketEinspielen(s.uebernahme)))
 	mux.Handle("GET /api/import/littera-paket", s.verlangeRecht("manage_settings")(s.system().LitteraPaketStand(s.uebernahme)))
 	mux.Handle("GET /api/import/littera-paket/protokoll", s.verlangeRecht("manage_settings")(s.system().LitteraPaketProtokoll(s.uebernahme)))
-	mux.Handle("POST /api/admin/import-bestand", s.verlangeRecht("manage_inventory")(s.system().BestandImport()))
-	mux.Handle("POST /api/admin/sync-covers", s.verlangeRecht("manage_inventory")(s.katalog().CoverAbgleichen(s.coverAbgleich)))
 }
 
 // registriereOberflaechenRouten liefert den Stand der Oberfläche, den jede Antwort nennt.

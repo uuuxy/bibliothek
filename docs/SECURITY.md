@@ -389,7 +389,7 @@ ebenso, wenn die Katalogdienste beim Anlegen eines Titels ein Cover holen.
 ## 🔏 CSRF-Schutz
 
 - **Methode:** Double-Submit Cookie mit Constant-Time-Vergleich.
-- **Keine Ausnahme nach Präfix:** `sync-covers` und `import-bestand` sind global registrierte Endpunkte unter `/api/admin/…` und durchlaufen die globale CSRF-Prüfung; eine Ausnahme-Regel für `/api/admin/*` nähme sie heraus.
+- **Keine Ausnahme nach Präfix:** Die Endpunkte unter `/api/admin/…` sind global registriert und durchlaufen die globale CSRF-Prüfung; eine Ausnahme-Regel für `/api/admin/*` nähme sie heraus.
 
 ---
 

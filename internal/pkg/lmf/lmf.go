@@ -6,8 +6,6 @@
 // Ob ein Titel ein Lernmittel ist, sagt das Feld buecher_titel.ist_lernmittel, und die Regeln
 // lesen nur dieses Feld. Mit dem Text befasst sich das Paket für den Weg aus Littera:
 //
-//   - HatKennung erkennt Litteras Schreibweise „LMF …" in einem Feldwert; der Import setzt
-//     daraus das Feld.
 //   - Zerlege liest aus „LMF Bio 7" Fach und Jahrgang. Die Signatur eines Schulbuchs war in
 //     Littera keine Regaladresse, sondern eine Einordnung von Hand, und die übernimmt der
 //     Import, statt am Titel zu raten.
@@ -27,18 +25,12 @@ import (
 // dasselbe Muster als SQL; ein Test dieses Pakets hält beide gleich.
 var kennung = regexp.MustCompile(`(?i)^lmf[ -]`)
 
-// HatKennung meldet, ob ein Feldwert (Titel, Signatur) Litteras Schreibweise für Lernmittel
-// trägt.
-func HatKennung(wert string) bool {
-	return kennung.MatchString(strings.TrimSpace(wert))
-}
-
-// VermerkMuster trifft „LMF" als eigenes Wort zwischen Leerzeichen oder Schrägstrichen:
+// vermerkMuster trifft „LMF" als eigenes Wort zwischen Leerzeichen oder Schrägstrichen:
 // „LMF", „LMF/Bibliothek", „Buch LMF Ma 6". So schreibt die Schule den Vermerk in Litteras
 // Standortangaben; „Filmfest" und „Elmf" treffen nicht.
-const VermerkMuster = `(?i)(^|[\s/])LMF([\s/]|$)`
+const vermerkMuster = `(?i)(^|[\s/])LMF([\s/]|$)`
 
-var vermerk = regexp.MustCompile(VermerkMuster)
+var vermerk = regexp.MustCompile(vermerkMuster)
 
 // HatVermerk meldet, ob ein Standortvermerk den Bestand der Lernmittelfreiheit nennt.
 func HatVermerk(wert string) bool {
@@ -49,56 +41,56 @@ func HatVermerk(wert string) bool {
 // Systematik anlegen (buecher_titel.subject verweist darauf). Legten zwei Wege „Mathe" und
 // „Mathematik" an, führte die Systematik dasselbe Fach zweimal.
 const (
-	FachMathematik   = "Mathematik"
-	FachDeutsch      = "Deutsch"
-	FachEnglisch     = "Englisch"
-	FachFranzoesisch = "Französisch"
-	FachLatein       = "Latein"
-	FachSpanisch     = "Spanisch"
-	FachGeschichte   = "Geschichte"
-	FachPoWi         = "Politik und Wirtschaft"
-	FachErdkunde     = "Erdkunde"
-	FachBiologie     = "Biologie"
-	FachChemie       = "Chemie"
-	FachPhysik       = "Physik"
-	FachMusik        = "Musik"
-	FachKunst        = "Kunst"
-	FachReligion     = "Religion"
-	FachEthik        = "Ethik"
-	FachPhilosophie  = "Philosophie"
-	FachInformatik   = "Informatik"
-	FachSport        = "Sport"
-	FachArbeitslehre = "Arbeitslehre"
-	FachDarstSpiel   = "Darstellendes Spiel"
-	FachNaWi         = "Naturwissenschaften"
+	fachMathematik   = "Mathematik"
+	fachDeutsch      = "Deutsch"
+	fachEnglisch     = "Englisch"
+	fachFranzoesisch = "Französisch"
+	fachLatein       = "Latein"
+	fachSpanisch     = "Spanisch"
+	fachGeschichte   = "Geschichte"
+	fachPoWi         = "Politik und Wirtschaft"
+	fachErdkunde     = "Erdkunde"
+	fachBiologie     = "Biologie"
+	fachChemie       = "Chemie"
+	fachPhysik       = "Physik"
+	fachMusik        = "Musik"
+	fachKunst        = "Kunst"
+	fachReligion     = "Religion"
+	fachEthik        = "Ethik"
+	fachPhilosophie  = "Philosophie"
+	fachInformatik   = "Informatik"
+	fachSport        = "Sport"
+	fachArbeitslehre = "Arbeitslehre"
+	fachDarstSpiel   = "Darstellendes Spiel"
+	fachNaWi         = "Naturwissenschaften"
 )
 
 // fachKuerzel ordnet die Kürzel aus Litteras Signaturen („LMF Bio 7") und aus dem früheren
 // Signatur-Vorschlag der Maske („LMF M") den Fächern zu. Die Schlüssel sind klein geschrieben,
 // weil Littera „PoWi" und „Powi" nebeneinander führt.
 var fachKuerzel = map[string]string{
-	"ma": FachMathematik, "m": FachMathematik,
-	"deu": FachDeutsch, "d": FachDeutsch,
-	"eng": FachEnglisch, "e": FachEnglisch,
-	"fra": FachFranzoesisch, "f": FachFranzoesisch,
-	"lat": FachLatein, "l": FachLatein,
-	"spa": FachSpanisch,
-	"ges": FachGeschichte, "g": FachGeschichte,
-	"powi": FachPoWi, "powie": FachPoWi,
-	"erd": FachErdkunde, "erdat": FachErdkunde, "ek": FachErdkunde,
-	"bio": FachBiologie,
-	"che": FachChemie, "ch": FachChemie,
-	"phy": FachPhysik, "ph": FachPhysik,
-	"mus": FachMusik,
-	"ku":  FachKunst, "kun": FachKunst,
-	"rel": FachReligion, "re": FachReligion,
-	"eth":  FachEthik,
-	"phil": FachPhilosophie,
-	"inf":  FachInformatik, "info": FachInformatik,
-	"spo": FachSport, "sposi": FachSport, "sposii": FachSport,
-	"arb":  FachArbeitslehre,
-	"dsp":  FachDarstSpiel,
-	"nawi": FachNaWi,
+	"ma": fachMathematik, "m": fachMathematik,
+	"deu": fachDeutsch, "d": fachDeutsch,
+	"eng": fachEnglisch, "e": fachEnglisch,
+	"fra": fachFranzoesisch, "f": fachFranzoesisch,
+	"lat": fachLatein, "l": fachLatein,
+	"spa": fachSpanisch,
+	"ges": fachGeschichte, "g": fachGeschichte,
+	"powi": fachPoWi, "powie": fachPoWi,
+	"erd": fachErdkunde, "erdat": fachErdkunde, "ek": fachErdkunde,
+	"bio": fachBiologie,
+	"che": fachChemie, "ch": fachChemie,
+	"phy": fachPhysik, "ph": fachPhysik,
+	"mus": fachMusik,
+	"ku":  fachKunst, "kun": fachKunst,
+	"rel": fachReligion, "re": fachReligion,
+	"eth":  fachEthik,
+	"phil": fachPhilosophie,
+	"inf":  fachInformatik, "info": fachInformatik,
+	"spo": fachSport, "sposi": fachSport, "sposii": fachSport,
+	"arb":  fachArbeitslehre,
+	"dsp":  fachDarstSpiel,
+	"nawi": fachNaWi,
 }
 
 // Zerlegung ist, was die Signatur eines Lernmittels aus Littera über den Titel sagt.
@@ -178,20 +170,20 @@ func jahrgangsSpanne(rest string) (von, bis int) {
 type stichwort struct{ wort, fach string }
 
 var stichwoerter = []stichwort{
-	{"natur und technik", FachNaWi}, {"naturwissenschaft", FachNaWi},
-	{"mathematik", FachMathematik}, {"mathe", FachMathematik}, {"algebra", FachMathematik}, {"geometrie", FachMathematik},
-	{"deutsch", FachDeutsch},
-	{"englisch", FachEnglisch}, {"english", FachEnglisch}, {"grammar", FachEnglisch},
-	{"französisch", FachFranzoesisch}, {"franzoesisch", FachFranzoesisch}, {"franzosisch", FachFranzoesisch},
-	{"français", FachFranzoesisch}, {"francais", FachFranzoesisch},
-	{"latein", FachLatein}, {"spanisch", FachSpanisch},
-	{"geschichte", FachGeschichte}, {"histor", FachGeschichte},
-	{"biologie", FachBiologie}, {"chemie", FachChemie}, {"physik", FachPhysik},
-	{"erdkunde", FachErdkunde}, {"geographie", FachErdkunde}, {"geografie", FachErdkunde},
-	{"politik", FachPoWi}, {"powi", FachPoWi}, {"sozialkunde", FachPoWi},
-	{"informatik", FachInformatik}, {"musik", FachMusik}, {"kunst", FachKunst},
-	{"religion", FachReligion}, {"ethik", FachEthik}, {"philosophie", FachPhilosophie},
-	{"arbeitslehre", FachArbeitslehre}, {"sport", FachSport},
+	{"natur und technik", fachNaWi}, {"naturwissenschaft", fachNaWi},
+	{"mathematik", fachMathematik}, {"mathe", fachMathematik}, {"algebra", fachMathematik}, {"geometrie", fachMathematik},
+	{"deutsch", fachDeutsch},
+	{"englisch", fachEnglisch}, {"english", fachEnglisch}, {"grammar", fachEnglisch},
+	{"französisch", fachFranzoesisch}, {"franzoesisch", fachFranzoesisch}, {"franzosisch", fachFranzoesisch},
+	{"français", fachFranzoesisch}, {"francais", fachFranzoesisch},
+	{"latein", fachLatein}, {"spanisch", fachSpanisch},
+	{"geschichte", fachGeschichte}, {"histor", fachGeschichte},
+	{"biologie", fachBiologie}, {"chemie", fachChemie}, {"physik", fachPhysik},
+	{"erdkunde", fachErdkunde}, {"geographie", fachErdkunde}, {"geografie", fachErdkunde},
+	{"politik", fachPoWi}, {"powi", fachPoWi}, {"sozialkunde", fachPoWi},
+	{"informatik", fachInformatik}, {"musik", fachMusik}, {"kunst", fachKunst},
+	{"religion", fachReligion}, {"ethik", fachEthik}, {"philosophie", fachPhilosophie},
+	{"arbeitslehre", fachArbeitslehre}, {"sport", fachSport},
 }
 
 // FachAusText schätzt das Fach aus freiem Text (Titel, Untertitel). Der erste Treffer in der
@@ -210,21 +202,21 @@ func FachAusText(text string) string {
 // gleichen: „Deutsch für Ausländer" ist kein Deutschunterricht, „Englische Literatur" kein
 // Englischbuch.
 var schlagwortFach = map[string]string{
-	"mathematik": FachMathematik, "mathe": FachMathematik, "deutsch": FachDeutsch, "deutschunterricht": FachDeutsch,
-	"englisch": FachEnglisch, "englischunterricht": FachEnglisch,
-	"französisch": FachFranzoesisch, "französischunterricht": FachFranzoesisch,
-	"latein": FachLatein, "lateinunterricht": FachLatein, "spanisch": FachSpanisch,
-	"geschichte": FachGeschichte, "geschichtsunterricht": FachGeschichte,
-	"biologie": FachBiologie, "biologieunterricht": FachBiologie,
-	"chemie": FachChemie, "chemieunterricht": FachChemie,
-	"physik": FachPhysik, "physikunterricht": FachPhysik,
-	"erdkunde": FachErdkunde, "geographie": FachErdkunde, "geografie": FachErdkunde,
-	"politik": FachPoWi, "politik und wirtschaft": FachPoWi, "sozialkunde": FachPoWi,
-	"informatik": FachInformatik, "musik": FachMusik, "musikunterricht": FachMusik,
-	"kunst": FachKunst, "kunstunterricht": FachKunst,
-	"religion": FachReligion, "religionsunterricht": FachReligion,
-	"ethik": FachEthik, "philosophie": FachPhilosophie, "sport": FachSport,
-	"arbeitslehre": FachArbeitslehre, "darstellendes spiel": FachDarstSpiel,
+	"mathematik": fachMathematik, "mathe": fachMathematik, "deutsch": fachDeutsch, "deutschunterricht": fachDeutsch,
+	"englisch": fachEnglisch, "englischunterricht": fachEnglisch,
+	"französisch": fachFranzoesisch, "französischunterricht": fachFranzoesisch,
+	"latein": fachLatein, "lateinunterricht": fachLatein, "spanisch": fachSpanisch,
+	"geschichte": fachGeschichte, "geschichtsunterricht": fachGeschichte,
+	"biologie": fachBiologie, "biologieunterricht": fachBiologie,
+	"chemie": fachChemie, "chemieunterricht": fachChemie,
+	"physik": fachPhysik, "physikunterricht": fachPhysik,
+	"erdkunde": fachErdkunde, "geographie": fachErdkunde, "geografie": fachErdkunde,
+	"politik": fachPoWi, "politik und wirtschaft": fachPoWi, "sozialkunde": fachPoWi,
+	"informatik": fachInformatik, "musik": fachMusik, "musikunterricht": fachMusik,
+	"kunst": fachKunst, "kunstunterricht": fachKunst,
+	"religion": fachReligion, "religionsunterricht": fachReligion,
+	"ethik": fachEthik, "philosophie": fachPhilosophie, "sport": fachSport,
+	"arbeitslehre": fachArbeitslehre, "darstellendes spiel": fachDarstSpiel,
 }
 
 // FachExakt liefert das Fach, wenn der Text als Ganzes ein Fach benennt („Mathe", „Deutsch",
@@ -248,10 +240,10 @@ func FachExakt(text string) string {
 }
 
 var alleFaecher = []string{
-	FachMathematik, FachDeutsch, FachEnglisch, FachFranzoesisch, FachLatein, FachSpanisch,
-	FachGeschichte, FachPoWi, FachErdkunde, FachBiologie, FachChemie, FachPhysik, FachMusik,
-	FachKunst, FachReligion, FachEthik, FachPhilosophie, FachInformatik, FachSport,
-	FachArbeitslehre, FachDarstSpiel, FachNaWi,
+	fachMathematik, fachDeutsch, fachEnglisch, fachFranzoesisch, fachLatein, fachSpanisch,
+	fachGeschichte, fachPoWi, fachErdkunde, fachBiologie, fachChemie, fachPhysik, fachMusik,
+	fachKunst, fachReligion, fachEthik, fachPhilosophie, fachInformatik, fachSport,
+	fachArbeitslehre, fachDarstSpiel, fachNaWi,
 }
 
 // FachAusSchlagworten liefert das Fach, wenn die Schlagwörter genau ein Fach nennen. Nennen

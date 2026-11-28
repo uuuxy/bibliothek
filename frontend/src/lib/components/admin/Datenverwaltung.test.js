@@ -1,0 +1,126 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, cleanup } from '@testing-library/svelte';
+
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	apiFetch: vi.fn()
+}));
+
+import { apiFetch } from '../../apiFetch.js';
+import { authStore } from '../../stores/authStore.svelte.js';
+import { serverAntwort } from '../../serverAntwort.js';
+import Datenverwaltung from './Datenverwaltung.svelte';
+
+const ohneLauf = { laeuft: false, probelauf: false, schritt: '', ergebnis: null };
+const belegt = { ...ohneLauf, leer: false };
+const leer = { ...ohneLauf, leer: true };
+const laeuft = { ...ohneLauf, laeuft: true, schritt: 'Leser', leer: false };
+const uebernommen = {
+	...belegt,
+	ergebnis: { probelauf: false, beendet: '2026-11-28T20:15:00+01:00', meldung: '', titel: 2 }
+};
+
+const mitLittera = /^Übernimmt die Daten aus Littera/;
+const nurTabelle = 'Legt neue Titel und Exemplare aus einer Tabelle an';
+
+/** @param {string[]} rechte */
+const melde = (rechte) =>
+	(authStore.currentUser = /** @type {any} */ ({ rolle: 'probe', permissions: rechte }));
+
+async function seite() {
+	const screen = render(Datenverwaltung);
+	await vi.advanceTimersByTimeAsync(0);
+	return screen;
+}
+
+/** @param {any} screen */
+const uebernahme = (screen) => screen.queryByRole('heading', { name: 'Übernahme aus Littera' });
+
+beforeEach(() => {
+	vi.useFakeTimers();
+	melde(['edit_books', 'manage_inventory', 'manage_settings']);
+	vi.mocked(apiFetch).mockReset();
+});
+
+afterEach(() => {
+	cleanup();
+	vi.useRealTimers();
+	authStore.currentUser = null;
+});
+
+describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie etwas zu tun hat', () => {
+	it.each([
+		['in einem leeren Programm', leer, true],
+		['während eines Laufs', laeuft, true],
+		['mit dem Ergebnis des Laufs', uebernommen, true],
+		['in einem Programm mit Büchern', belegt, false]
+	])('%s', async (_name, stand, steht) => {
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, stand));
+		const screen = await seite();
+		expect(!!uebernahme(screen)).toBe(steht);
+		expect(!!screen.queryByText(mitLittera)).toBe(steht);
+		expect(!!screen.queryByText(nurTabelle)).toBe(!steht);
+		expect(screen.getByText('Listenimport nach ISBN und Stückzahl')).toBeTruthy();
+	});
+
+	it('zeigt vor der Antwort nichts, damit nichts erscheint und wieder verschwindet', async () => {
+		vi.mocked(apiFetch).mockReturnValue(new Promise(() => {}));
+		expect(uebernahme(await seite())).toBeNull();
+	});
+
+	it('sagt, wenn der Stand nicht zu erfahren war, statt die Übernahme still wegzulassen', async () => {
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(500, { error: 'Fehler' }));
+		const screen = await seite();
+		expect(screen.getByRole('alert').textContent).toContain(
+			'Ob die Übernahme aus Littera möglich ist, ließ sich nicht prüfen'
+		);
+		expect(uebernahme(screen)).toBeNull();
+		expect(screen.getByText(nurTabelle)).toBeTruthy();
+	});
+
+	it('fragt ohne das Recht der Einrichtung nicht und zeigt sie nicht', async () => {
+		melde(['edit_books', 'manage_inventory']);
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, leer));
+		const screen = await seite();
+		expect(uebernahme(screen)).toBeNull();
+		expect(apiFetch).not.toHaveBeenCalled();
+	});
+
+	it('zeigt keine leere Karte, wenn es nichts zu importieren gibt', async () => {
+		melde(['manage_inventory', 'manage_settings']);
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
+		const screen = await seite();
+		expect(screen.queryByText('Daten importieren')).toBeNull();
+		expect(screen.queryByText('Daten exportieren')).toBeNull();
+		expect(screen.getByText('Offline-Sicherungen einspielen')).toBeTruthy();
+	});
+
+	it('fragt nicht weiter, wenn die Seite gegangen ist', async () => {
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, laeuft));
+		const screen = await seite();
+		await vi.advanceTimersByTimeAsync(2100);
+		const vorher = vi.mocked(apiFetch).mock.calls.length;
+		expect(vorher).toBeGreaterThan(1);
+		screen.unmount();
+		await vi.advanceTimersByTimeAsync(10_000);
+		expect(vi.mocked(apiFetch).mock.calls.length).toBe(vorher);
+	});
+
+	it('fragt nicht weiter, wenn die Seite während einer Abfrage geht', async () => {
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, laeuft));
+		const screen = await seite();
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiFetch).mockReturnValueOnce(
+			new Promise((resolve) => {
+				antworte = resolve;
+			})
+		);
+		await vi.advanceTimersByTimeAsync(2000);
+		screen.unmount();
+		antworte(serverAntwort(200, laeuft));
+		const vorher = vi.mocked(apiFetch).mock.calls.length;
+		await vi.advanceTimersByTimeAsync(10_000);
+		expect(vi.mocked(apiFetch).mock.calls.length).toBe(vorher);
+	});
+});

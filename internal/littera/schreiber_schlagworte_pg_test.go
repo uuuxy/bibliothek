@@ -15,7 +15,7 @@ import (
 
 // Die Littera-Schlagworte kommen mit der Übernahme, über den einen Schreibpfad der Anwendung,
 // und das Fach kommt aus ihnen, wo die
-// Signatur keins nennt — wie beim Katalogisat-Import. Am echten Postgres: Was der Bericht
+// Signatur keins nennt. Am echten Postgres: Was der Bericht
 // meldet, muss in titel_schlagworte stehen.
 func TestSchreibeSchlagworte_AlleWoerterUeberDenSchreibpfad(t *testing.T) {
 	pool := pgTestPool(t)
@@ -275,7 +275,7 @@ func TestSchreibeSchlagworte_GescheiterterTitelKostetNurSeineWoerter(t *testing.
 	}
 }
 
-// Trägt der Bestand schon Schlagworte (Katalogisat-Import, Buchformular), zählt der Abgleich nur,
+// Trägt der Bestand schon Schlagworte (Buchformular), zählt der Abgleich nur,
 // was dieser Lauf schrieb. Sonst meldete der Bericht „ABGLEICH FEHLGESCHLAGEN", obwohl jede
 // Zuordnung angekommen ist.
 func TestSchreibeSchlagworte_AbgleichZaehltNurDiesenLauf(t *testing.T) {

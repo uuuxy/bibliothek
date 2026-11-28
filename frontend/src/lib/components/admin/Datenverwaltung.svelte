@@ -1,30 +1,37 @@
 <!--
   @component Datenverwaltung
-  Verwaltungszentrum für den Import und Export von Medien- und Katalogdaten: Übernahme aus Littera
-  (Paketdatei), Katalog-Import (Littera), Bestands-Import (Kombi-CSV), Listenimport (ISBN +
-  Stückzahl), Cover-Sync und CSV-Export. Jeder Import ist ein eigenes Widget, damit diese Datei unter der
-  200-Zeilen-Regel bleibt.
+  Import und Export der Katalogdaten: Listenimport (ISBN + Stückzahl), CSV-Export und die
+  Offline-Sicherungen der Theke. Die Übernahme aus Littera (Paketdatei) steht nur da, solange sie
+  möglich ist oder ein Ergebnis zu zeigen hat (litteraPaket.svelte.js, sichtbar).
 -->
 <script>
-	import LitteraImport from './LitteraImport.svelte';
+	import { onMount } from 'svelte';
 	import LitteraPaket from './LitteraPaket.svelte';
+	import { LitteraPaket as Uebernahme } from './litteraPaket.svelte.js';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
-	import BestandImport from './BestandImport.svelte';
+	import LadeFehler from '../ui/LadeFehler.svelte';
 	import ListenImport from './ListenImport.svelte';
-	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { exportiereCSV } from '../../../inventur/lib/admin_api.js';
 	import OfflineSicherungenEinspielen from './OfflineSicherungenEinspielen.svelte';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 
-	const darfImport = $derived(hatRecht(authStore.currentUser, 'manage_inventory'));
-	const darfExport = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	const darfKatalog = $derived(hatRecht(authStore.currentUser, 'edit_books'));
 	// Die Übernahme bringt auch Leser und Fotos mit; der Server verlangt dafür das Recht der
 	// Einrichtung.
 	const darfUebernehmen = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
+	const uebernahme = new Uebernahme();
+	const zeigtUebernahme = $derived(
+		darfUebernehmen && (uebernahme.sichtbar || uebernahme.nichtGeladen)
+	);
+
+	onMount(() => {
+		if (darfUebernehmen) uebernahme.lade();
+		return () => uebernahme.beende();
+	});
 
 	let isExporting = $state(false);
 
@@ -39,26 +46,6 @@
 			);
 		} finally {
 			isExporting = false;
-		}
-	}
-
-	const COVER_NICHT_GESTARTET = 'Die Suche nach Covern ließ sich nicht starten';
-	let isSyncingCovers = $state(false);
-
-	async function gleicheCoverAb() {
-		isSyncingCovers = true;
-		try {
-			const res = await apiFetch('/api/admin/sync-covers', { method: 'POST' });
-			if (!res.ok) throw new Error(await leseApiFehler(res, COVER_NICHT_GESTARTET));
-			const daten = await res.json();
-			snackbars.addToast(
-				daten.message || 'Fehlende Cover werden im Hintergrund geladen',
-				'success'
-			);
-		} catch (err) {
-			snackbars.addToast((err instanceof Error && err.message) || COVER_NICHT_GESTARTET, 'error');
-		} finally {
-			isSyncingCovers = false;
 		}
 	}
 </script>
@@ -82,7 +69,7 @@
 	</div>
 {/snippet}
 
-<!-- Umrandet statt gefüllt: Beides sind eigene Werkzeuge der Seite, kein Abschluss eines
+<!-- Umrandet statt gefüllt: Das ist ein eigenes Werkzeug der Seite, kein Abschluss eines
      Ablaufs. Gefüllt ist hier nur der Import einer gewählten Datei. -->
 {#snippet actionButton(label, symbol, onclick, laeuft)}
 	<Button variant="secondary" size="lg" class="px-6" {onclick} disabled={laeuft}>
@@ -98,24 +85,20 @@
 
 {#snippet importContent()}
 	<div class="flex flex-col gap-8">
-		{#if darfUebernehmen}
-			<LitteraPaket />
-			<div class="border-t border-outline-variant"></div>
+		{#if zeigtUebernahme}
+			{#if uebernahme.nichtGeladen}
+				<LadeFehler
+					knapp
+					titel="Ob die Übernahme aus Littera möglich ist, ließ sich nicht prüfen"
+				/>
+			{:else}
+				<LitteraPaket paket={uebernahme} />
+			{/if}
+			{#if darfKatalog}
+				<div class="border-t border-outline-variant"></div>
+			{/if}
 		{/if}
-		<LitteraImport />
-
-		<BestandImport />
 		<ListenImport />
-
-		<div class="border-t border-outline-variant pt-6">
-			<h4 class="mb-1 text-title-small text-on-surface">Fehlende Cover</h4>
-			<p class="mb-4 text-sm text-on-surface-variant">
-				Sucht für Titel ohne Cover ein Bild, etwa bei Google Books oder der Deutschen
-				Nationalbibliothek. Der Server arbeitet die Titel im Hintergrund ab.
-			</p>
-
-			{@render actionButton('Fehlende Cover laden', 'upload', gleicheCoverAb, isSyncingCovers)}
-		</div>
 	</div>
 {/snippet}
 
@@ -130,15 +113,17 @@
 <!-- Titel und Beitext kommen vom KategorieRahmen (KategorieDetail.svelte). -->
 <div class="space-y-8">
 	<div class="grid grid-cols-1 gap-8">
-		{#if darfImport}
+		{#if darfKatalog || zeigtUebernahme}
 			{@render adminCard(
 				'Daten importieren',
-				'Übernimmt Titel und Exemplare aus Littera oder aus einer Tabelle und lädt fehlende Cover',
+				uebernahme.sichtbar
+					? 'Übernimmt die Daten aus Littera oder legt neue Titel und Exemplare aus einer Tabelle an'
+					: 'Legt neue Titel und Exemplare aus einer Tabelle an',
 				'upload',
 				importContent
 			)}
 		{/if}
-		{#if darfExport}
+		{#if darfKatalog}
 			{@render adminCard(
 				'Daten exportieren',
 				'Lädt den ganzen Katalog als CSV-Datei herunter, zum Weiterbearbeiten in einer Tabelle oder zum Aufheben',

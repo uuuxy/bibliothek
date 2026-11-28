@@ -19,9 +19,9 @@ import (
 // Verweis als Filter.
 
 // schlagwortPflegeTrefferMax kappt die Zeilen einer Antwort; die Antwort sagt, wie viele zur
-// Suche passen. Gesucht wird am Server über alle Wörter: Das Katalogisat aus Littera vom Juni
-// 2026 trägt 13.207 verschiedene, und eine Liste, die nur die ersten Tausend ausliefert und im
-// Browser durchsucht, zeigte die meisten davon nie. Dasselbe Muster wie die Serversuche der
+// Suche passen. Gesucht wird am Server über alle Wörter: Littera bringt über zehntausend
+// verschiedene mit, und eine Liste, die nur die ersten Tausend ausliefert und im Browser
+// durchsucht, zeigte die meisten davon nie. Dasselbe Muster wie die Serversuche der
 // Leserdatei (schuelerSuche.svelte.js).
 const schlagwortPflegeTrefferMax = 200
 

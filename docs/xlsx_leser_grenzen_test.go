@@ -19,9 +19,8 @@ import (
 // (internal/pkg/xlsxgrenze/negativer_sharedstring_test.go misst es). Ein direkter Aufruf von
 // OpenReader ginge an allem vorbei; eine weitere Lesestelle ist deshalb eine Frage.
 var xlsxLeserBestand = map[string]string{
-	"internal/api/system/littera_import.go": "Littera-Katalogübernahme (POST /api/import/littera, manage_inventory)",
-	"internal/lusd/quelle.go":               "LUSD-Schülerabgleich (POST /api/lusd/preview und /import, import_students)",
-	"internal/api/katalog/listenimport.go":  "Listenimport des Bestands",
+	"internal/lusd/quelle.go":              "LUSD-Schülerabgleich (POST /api/lusd/preview und /import, import_students)",
+	"internal/api/katalog/listenimport.go": "Listenimport des Bestands",
 }
 
 // einzigerOpenReader ist die eine Datei, die excelize.OpenReader rufen darf; dass die

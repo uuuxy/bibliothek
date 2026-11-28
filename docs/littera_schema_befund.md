@@ -51,10 +51,9 @@ nicht. Sie nimmt Leerraum am Rand weg, macht aus Leerraum in Folge ein Leerzeich
 Spaltenbreite von 50 Zeichen, mit Vermerk im Protokoll.
 
 Titel, Untertitel und Verfasser kommen ohne Litteras Nichtsortierzeichen: Aus „¬Die¬ schwarze
-Katze" wird „Die schwarze Katze" (`littera.OhneNichtsortierzeichen`, dieselbe Regel im
-Katalog-Import). Das Zeichen steht an Titeln und an wenigen Verfassern, in den übrigen Tabellen der
-Übernahme nicht. Litteras Sortiertitel (`HaupttitelSort`)
-kommt nicht mit: Die Titelliste ordnet nach dem Titel, wie er dasteht.
+Katze" wird „Die schwarze Katze" (`littera.ohneNichtsortierzeichen`). Das Zeichen steht an Titeln
+und an wenigen Verfassern, in den übrigen Tabellen der Übernahme nicht. Litteras Sortiertitel
+(`HaupttitelSort`) kommt nicht mit: Die Titelliste ordnet nach dem Titel, wie er dasteht.
 
 Leerraum in Folge liest die Übernahme mit, wie er in Littera steht; die Datenbank speichert
 Titel, Untertitel, Autor und Verlag mit einem Leerzeichen zwischen den Wörtern
@@ -174,9 +173,7 @@ Zwei Folgerungen:
 **Jedes Exemplar behält seine eigene Signatur:** Sie steht in `erweiterte_eigenschaften` unter
 `littera_signatur`, auch wo der Titel die häufigste bekommen hat.
 
-**Was am Titel ankommt, hängt vom Weg ab.** Die Übernahme aus einer Sicherung schreibt beide Teile,
-die Aufschrift des Buchrückens („LMF Deu 7 / Bie"). Der Katalog-Import ([SCRIPTS.md](SCRIPTS.md),
-Abschnitt 1a) liest aus dem MAB-Export nur das erste Teil (Feld 700, Reihung 1), die Regaladresse.
+**Was am Titel ankommt:** beide Teile, die Aufschrift des Buchrückens („LMF Deu 7 / Bie").
 Nach der Übernahme stehen an den Titeln viele verschiedene Aufschriften mit wenigen Regaladressen;
 die meisten Aufschriften gehören zu genau einem Titel.
 
@@ -295,8 +292,7 @@ Vorsilbe für Bücher wie `B-`: am Server (`internal/service/omnibox.go`) und oh
 (`BUCH_VORSILBEN` in `frontend/src/lib/utils/scanEinordnen.js`);
 `internal/service/vorsilben_zwilling_test.go` hält beide gleich. Sie ist kein Rest eines
 Titelzusatzes „LMF-" und bleibt. Ein Exemplar mit LMF-Nummer trägt eine kurze Nummer, die
-LMF-Nummer steht in `buecher_exemplare.lmf_barcode` (Migrationen 166 und 167; der Bestands-Import
-legt es so an): Theke, Nachbuchen, Medienkatalog, Inventur, Theken-Auskunft (auch nach dem
+LMF-Nummer steht in `buecher_exemplare.lmf_barcode` (Migrationen 166 und 167): Theke, Nachbuchen, Medienkatalog, Inventur, Theken-Auskunft (auch nach dem
 Löschen), die Suche unter „Fehlende Etiketten" und das Nummernfeld des Druck-Centers finden das
 Exemplar über das alte Etikett (`repository.FindeExemplar`). Als Nummer eines Exemplars nimmt
 die Datenbank keine LMF-Nummer an (Migration 168).

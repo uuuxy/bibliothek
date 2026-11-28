@@ -44,8 +44,7 @@ func ladeSchlagworteAusStichwoertern(ctx context.Context, q Datenbank, stichwoer
 // bis 651 mit $2 gnd; katalogdienste.MetadatenErgebnis.Normdaten). Formen sind
 // die Schreibweisen, unter denen er in der Liste stehen kann; Anzeige ist die, in der er als
 // neues Wort angeboten wird. Die DNB schreibt eine Person „Kafka, Franz", die Littera-Liste
-// „Kafka <Franz>" — im Katalogisat vom Juni 2026 stehen 2.059 Wörter in dieser Form und eines
-// mit Komma; ein neues Wort in der DNB-Form stünde als zweite Person daneben.
+// „Kafka <Franz>"; ein neues Wort in der DNB-Form stünde als zweite Person daneben.
 type Normdatenbegriff struct {
 	Anzeige string
 	Formen  []string
@@ -56,9 +55,7 @@ type Normdatenbegriff struct {
 // der Liste — als Wort mit Titeln oder als Verweis darauf —, kommt er zu vorhanden, aufgelöst zu
 // seinem Ziel wie beim Stichwort-Vorschlag. Sonst kommt er zu neu, in der Anzeige-Form: Die
 // Normdatei ist ein festes Vokabular ohne Werbewörter, anders als die Verlagswörter, die nur
-// über die Liste kommen (gemessen an 56 DNB-Sätzen des Katalogisats: 86 Begriffe,
-// 56 davon schon in der Liste, die übrigen wie „Judo", „Oslo", „Schulstress"). Ein Wort, das zu
-// lang für die Liste wäre, wird nicht angeboten. Beide Antworten sind alphabetisch, ohne
+// über die Liste kommen. Ein Wort, das zu lang für die Liste wäre, wird nicht angeboten. Beide Antworten sind alphabetisch, ohne
 // Doppelte und nie nil; eingetragen wird nur, was jemand anklickt.
 func ladeSchlagworteAusNormdaten(ctx context.Context, q Datenbank, begriffe []Normdatenbegriff) (vorhanden, neu []string, err error) {
 	var formen []string

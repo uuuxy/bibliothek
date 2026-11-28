@@ -549,7 +549,6 @@ Sechs Kommandos laufen für sich gegen die Datenbank oder eine Sicherung ([SCRIP
 | --------------------------------------------------- | --------------------------------------------------------------------------- |
 | `cmd/littera-altbestand`, `internal/littera`        | Littera-Export lesen, abbilden, schreiben: Bestand, Personen, Fotos, Barcodes, Verleih, Abgang |
 | `cmd/littera-paket`, `internal/litteraexcel`        | Am Arbeitsrechner das Paket bauen: Datenmodell der Excel-Mappe, Etikettendruck, Fotos |
-| `cmd/littera-import`                                | Ein Katalogisat aus Littera (MAB2 als XML)                                  |
 | `internal/uebernahme`                               | Gemeinsames jeder Übernahme: Savepoint je Datensatz, SQLSTATE, Protokoll    |
 | `cmd/encrypt-backup`, `cmd/restore-backup`, `cmd/rotate-encryption-key` | Sicherung verschlüsseln, zurückspielen, Schlüssel wechseln; im Image (7.2) |
 
@@ -780,7 +779,7 @@ Ein „zentraler Event-Loop“ mit Register-Kanälen machte jeden Deploy zum `os
 | `BackupLauf.FuehreAus`           | `30 2 * * *`              | `pg_dump` → gzip → AES-256-GCM, Volume, optional S3                             |
 | Idempotenz-TTL                   | `17 * * * *`              | Schlüssel älter als 24 h entfernen                                              |
 | Vormerkungs-Verfall              | `23 * * * *`              | Abgelaufene „abholbereit“-Reservierungen abräumen                              |
-| Cover-Sync                       | `0 */6 * * *` und auf Anstoß | Acht Worker, Schutz vor Doppellauf, Wiederholung für FAILED                 |
+| Cover-Sync                       | `0 */6 * * *` und beim Start | Acht Worker, Schutz vor Doppellauf, Wiederholung für FAILED                 |
 | `fuehreRestoreProbeAus`          | `30 3 * * 0`              | Jüngstes Backup in eine Wegwerf-Datenbank; das Ergebnis wird Befund der Selbstprüfung |
 
 Daneben im Prozess: `starteDSGVOLauf` (beim Start und alle 24 h, nur Bearbeiter-Anonymisierung
@@ -2271,9 +2270,6 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   SELECT count(*) FROM schadensfaelle sf JOIN leser l ON l.id = sf.schueler_id WHERE l.art <> 'schueler';
   ```
 - **Das Feld „Auflage“** trägt aus Littera auch Heftnummern; keine Suche vergleicht es.
-- **Der Katalogisat-Import** legt Einträge über den Titeltext zusammen, und ein zweiter Lauf schreibt
-  die Angaben des zuletzt passenden Eintrags darüber (`SchreibeTitel`); der Import aus CSV und Excel
-  gleicht ebenso ab, die Übernahme aus der Sicherung nicht. Anlass: Das Katalogisat wird wieder ein Weg in den Betrieb.
 - **Stand-Merker der Barcode-Liste** rechnet mit dem Beginn der Transaktion (nachgestellt hinter
   dem Build-Tag `raster`); heute schreibt nur ein kurzer Einzelbefehl.
 - **Eine ausgeschiedene `A-`-Nummer** lässt sich von Hand wieder eintragen, ohne Hinweis.

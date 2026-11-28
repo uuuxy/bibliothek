@@ -11,15 +11,18 @@ import {
 
 // Bücher-CRUD über die /api/books-Schnittstelle (die auch das Admin-Formular
 // nutzt) + Katalog-Suche im UI + der Signatur-Schutz aus Migration 038:
-// Ein Littera-Import ohne Signaturspalte darf eine bestehende Buchrücken-
-// Signatur NIE überschreiben (COALESCE(NULLIF(…)) in UpsertBookTitle).
-test('Bücher: anlegen, Exemplare, Katalog-Suche, Signatur übersteht Littera-Import', async ({
+// Ein Listenimport ohne Signaturspalte darf eine bestehende Buchrücken-
+// Signatur nie überschreiben (titelBeiKonflikt in internal/repository/titel_anlegen.go).
+test('Bücher: anlegen, Exemplare, Katalog-Suche, Signatur übersteht den Listenimport', async ({
 	page
 }) => {
 	await uiLogin(page);
 	const suffix = uniqueSuffix();
-	// 13-stellige, garantiert eindeutige Ziffern-ISBN (Format-Validierung!)
-	const isbn = `9781${String(Date.now()).slice(-9)}`;
+	// Eindeutige ISBN-13 mit gültiger Prüfziffer: Der Listenimport nimmt keine andere.
+	const kern = `978${String(Date.now()).slice(-9)}`;
+	const pruef =
+		(10 - ([...kern].reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0) % 10)) % 10;
+	const isbn = `${kern}${pruef}`;
 	const titel = `E2E-CRUD-Buch-${suffix}`;
 
 	try {
@@ -58,24 +61,28 @@ test('Bücher: anlegen, Exemplare, Katalog-Suche, Signatur übersteht Littera-Im
 		await expect(page.getByText(titel).first()).toBeVisible();
 		await expect(page.getByText(isbn, { exact: true }).first()).toBeVisible();
 
-		// 3. Signatur-Schutz über den ECHTEN Import-Pfad: Littera-CSV hat
-		//    keine Buchrücken-Signaturspalte → Upsert kommt mit leerer
-		//    Signatur an und darf 'E2E SIG' nicht überschreiben
-		const csv = `Titel,ISBN,Barcode\n${titel},${isbn},LIT-${suffix}`;
+		// 3. Signatur-Schutz über den Listenimport: Die Liste hat keine Signaturspalte, das
+		//    Schreiben kommt mit leerer Signatur an und darf 'E2E SIG' nicht überschreiben.
 		const token = await csrfToken(page);
-		const imported = await page.request.post('/api/import/littera', {
-			headers: { 'X-CSRF-Token': token },
+		const imported = await page.request.post('/api/books/import', {
+			headers: { 'X-CSRF-Token': token, 'X-Idempotency-Key': crypto.randomUUID() },
 			multipart: {
-				file: { name: 'littera.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) }
+				file: {
+					name: 'liste.csv',
+					mimeType: 'text/csv',
+					buffer: Buffer.from(`isbn,titel,bestand\n${isbn},${titel},1\n`)
+				}
 			}
 		});
-		expect(imported.ok(), `Littera-Import: ${imported.status()}`).toBeTruthy();
+		expect(imported.ok(), `Listenimport: ${imported.status()}`).toBeTruthy();
 
 		expect(querySQL(`SELECT signatur FROM buecher_titel WHERE isbn = '${isbn}'`)).toBe('E2E SIG');
 		// Das importierte Exemplar ist zusätzlich angekommen
 		expect(
-			querySQL(`SELECT count(*) FROM buecher_exemplare WHERE barcode_id = 'LIT-${suffix}'`)
-		).toBe('1');
+			querySQL(
+				`SELECT count(*) FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id WHERE t.isbn = '${isbn}'`
+			)
+		).toBe('3');
 	} finally {
 		seedSQL(`
             DELETE FROM buecher_exemplare WHERE titel_id IN (SELECT id FROM buecher_titel WHERE isbn = '${isbn}');

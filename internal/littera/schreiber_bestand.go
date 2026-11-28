@@ -68,9 +68,9 @@ const sqlTitelEinfuegen = `
 	        $11, NULLIF($12, ''), NULLIF($13, 0), NULLIF($14, 0), $15)
 	RETURNING id`
 
-// etikett_gedruckt ($7): Altbestand trägt seine Littera-Etiketten physisch —
-// siehe gleiche Begründung am Bestands-Import (internal/repository/bestandsimport.go). Ausnahme ist
-// eine neu vergebene Nummer (klaereBarcodes, ohneEtikett): Die trägt kein Etikett.
+// etikett_gedruckt ($7): Altbestand trägt seine Littera-Etiketten physisch; als ungedruckt stünde er
+// ganz unter „Fehlende Etiketten“. Ausnahme ist eine neu vergebene Nummer (klaereBarcodes,
+// ohneEtikett): Die trägt kein Etikett.
 //
 // eigentum ($8): aus dem Littera-Vermerk, NULL ohne Zuordnung (eigentum.go).
 // eigentum_quelle ist dann 'littera'; die Datenbank verlangt beide oder keins.

@@ -6,8 +6,7 @@
 
 Die Importe hängen aneinander; die Reihenfolge steht sonst nur im Code:
 
-1. **Littera-Bestand** (Katalogisat, Abschnitt 1a, oder Access-Altbestand, Abschnitt 1) —
-   Titel und Exemplare mit Barcodes.
+1. **Littera-Bestand** (Abschnitt 1) — Titel und Exemplare mit Barcodes.
 2. **Littera-Personen und -Ausleihen im selben Lauf** (`-personen -ausleihen`, Abschnitt 1).
    Die Ausleihen finden ihre Entleiher nur über eine Zuordnung im Speicher des laufenden
    Prozesses; ein späterer Ausleihlauf meldet alle als „ohne Entleiher". Das Paket (Abschnitt 1c),
@@ -80,12 +79,11 @@ Vermerk im Protokoll; das Buch selbst kommt in jedem Fall an. Die Verweise
 **Interessenkreise:** Die Tabellen `Interessenskreis` und `IntZuMed` kommen
 als Schlagworte mit, hinter den Schlagworten des Titels und über denselben Pfad; ein gleichlautendes
 Wort („U plus") zählt einmal. Eine Schule kann darin Zielgruppen führen (Sekundarstufe 1 und 2,
-Lehrer, Referendare). Die Stufe
-ergibt die Jahrgangsspanne, wo die Signatur keine nennt (wie im Katalogisat-Import). Alle sechs
+Lehrer, Referendare). Die Stufe ergibt die Jahrgangsspanne, wo die Signatur keine nennt. Alle sechs
 Dateien sind Pflicht. Der Bericht führt die Schlagworte als eigenen Abschnitt mit Abgleich an der
-Datenbank; die Interessenkreise stehen dort als eigene Zeile. **Fach:** Nennt die Signatur keins, kommt es aus den Schlagworten, wenn sie genau ein
-Fach nennen — dieselbe Regel wie im Katalogisat-Import (Abschnitt 1a); der Bericht zählt beide
-Herkünfte unter „Bestand".
+Datenbank; die Interessenkreise stehen dort als eigene Zeile. **Fach:** Nennt die Signatur keins,
+kommt es aus den Schlagworten, wenn sie genau ein Fach nennen; der Bericht zählt beide Herkünfte
+unter „Bestand".
 **Eigentum:** Der Bericht nennt unter „Bestand", wie viele Exemplare ihr Eigentum aus dem
 Littera-Vermerk bekommen (Land, Schulträger, Spende), wie viele einen bekannten Vermerk ohne
 Zuordnung tragen und wie viele einen unbekannten. Die letzten stehen einzeln im Protokoll, mit
@@ -238,50 +236,6 @@ Nach dem schreibenden Lauf legt das Kommando sein Ergebnis in `system_einstellun
 Name des Protokolls; keine Namen). Die Betriebsbereitschaft nennt es eine Woche lang, die
 Alarm-Mail meldet einen abgebrochenen oder unvollständigen Lauf, Warnungen mit dem Schalter
 „Auch Warnungen mailen“. Ein Lauf, der vor dem Schreiben anhält, und ein Probelauf legen nichts ab.
-
-### 1a. Katalogisat aus dem MAB2-Export (`cmd/littera-import`)
-
-Der zweite Weg in denselben Bestand — und für den Titelkatalog der bessere.
-Quelle ist kein Access-Backup, sondern ein **MAB2-Katalogisat (XML)**, das Littera selbst
-ausgibt.
-
-```bash
-# Trockenlauf gibt es hier nicht — der Import läuft in EINER Transaktion,
-# ein Fehler rollt alles zurück. Vorher ein Backup ziehen.
-go run ./cmd/littera-import -file katalogisat.xml -db "$DATABASE_URL"
-```
-
-- `-file` (Pflicht): Pfad zur Katalogisat-XML. `-db` fällt auf `$DATABASE_URL` zurück.
-- Läuft über **denselben** Service-Pfad wie `POST /api/import/littera` — es gibt also
-  keine zweite Importlogik, die eigene Fehler machen könnte.
-- **Keine Dubletten bei Re-Imports:** Titel werden über ISBN oder Titel gegen den Bestand
-  gematcht; ein zweiter Lauf legt keinen Titel doppelt an. Einträge mit demselben Titeltext
-  oder derselben ISBN legt schon der erste Lauf zu einem Titel zusammen, und beim zweiten
-  kommen Titeltext, Autor, Verlag, Jahr und Signatur aus dem Eintrag, der zuletzt passt
-  (docs/ARCHITEKTUR.md 11.5).
-- Signaturen landen in `buecher_titel.signatur` (der echten Spalte) — **unverändert, wie
-  Littera sie liefert** („LMF Bio 7").
-- **Lernmittel ist ein Feld** (`ist_lernmittel`): gesetzt, wenn die Signatur oder das
-  Standortfeld MAB 108a die LMF-Kennung trägt. Der Import setzt es nur, löscht es nie.
-- **Fach und Jahrgang** kommen aus der Lernmittelsignatur („LMF Bio 7" → Biologie, 7;
-  `internal/pkg/lmf.Zerlege`), sonst aus Litteras Schlagwörtern (MAB 710, nur wenn sie genau ein
-  Fach nennen) und den Zielgruppen (MAB 070b, Litteras Interessenkreise, alle Werte eines
-  Eintrags: Sek I → 5–10, Sek II → 11–13, beide → 5–13). Das Fach füllt nur eine
-  Leerstelle; die Jahrgangsspanne folgt der Quelle, außer an einem Mehrjahresband.
-- **Schlagworte:** Die Wörter aus MAB 710 und dahinter
-  die Interessenkreise aus MAB 070b („Lehrer", „Referendare", „Sekundarstufe 2") kommen an
-  Titel, die noch keine tragen, über den Pfad des Buchformulars (`repository.SetzeSchlagworte`)
-  und aufbereitet wie in der Übernahme aus der Sicherung (`repository.SchlagworteAusFremddaten`):
-  leer oder zu lang fällt weg, höchstens 300 je Titel. Wer schon Schlagworte trägt, behält
-  seine; ein erneuter Import überschreibt keine Pflege. Steht ein Titel zweimal in der Datei,
-  gilt der erste Eintrag mit Schlagworten.
-- **Re-Import als Reparatur:** Ein Bestand, der vor Migration 093 importiert wurde, bekommt
-  durch einen erneuten Lauf derselben Datei Fach und Jahrgang nachgetragen — die Migration
-  hat Titel und Lernmittel-Feld bereits bereinigt, die Titel matchen also.
-- Zeitlimit 10 Minuten: ~15.000 Titel brauchen gegen eine entfernte Datenbank Minuten,
-  nicht Sekunden.
-- **Rückgabewerte:** 0 erfolgreich · 1 abgebrochen (fehlende Datei, DB nicht erreichbar,
-  Importfehler). Die Zahl verarbeiteter Titel steht als `verarbeitete_titel` im JSON-Log.
 
 ### 1b. Generalprobe mit einer Littera-Sicherung (`scripts/generalprobe/`)
 

@@ -107,14 +107,13 @@ export const KATEGORIEN = [
 		titel: 'Datenverwaltung',
 		kurz: 'Import, Export, Offline-Sicherungen',
 		icon: 'database',
-		// Littera-/Bestandsimport, Cover-Abgleich → manage_inventory; Export → edit_books.
+		// Listenimport und Export → edit_books; die Offline-Sicherungen auch ohne.
 		rechte: ['manage_inventory', 'edit_books']
 	},
 	{
-		// Eine eigene Kategorie der Einstellungen, nicht in der Datenverwaltung zwischen
-		// Littera-Import und Cover-Abgleich vergraben. Der Titel ist ein anderer als der des
-		// LMF-Plans („Schuljahreswechsel" im System-Menü), die id bleibt: Die Route
-		// /einstellungen kennt sie.
+		// Eine eigene Kategorie der Einstellungen, nicht in der Datenverwaltung vergraben. Der
+		// Titel ist ein anderer als der des LMF-Plans („Schuljahreswechsel" im System-Menü), die
+		// id bleibt: Die Route /einstellungen kennt sie.
 		id: 'schuljahr',
 		titel: 'LUSD & Versetzung',
 		kurz: 'LUSD-Abgleich, Versetzung, Sommerferien',

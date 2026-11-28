@@ -81,7 +81,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'manage_inventory',
 				label: 'Bestand verwalten',
-				desc: 'Inventuren starten, abbrechen und abschließen; Fehlbestand als gefunden buchen oder endgültig löschen; Littera- und Bestandsimport; Cover-Abgleich'
+				desc: 'Inventuren starten, abbrechen und abschließen; Fehlbestand als gefunden buchen oder endgültig löschen'
 			}
 		]
 	},

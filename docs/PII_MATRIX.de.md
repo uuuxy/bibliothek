@@ -313,11 +313,8 @@ ausschließlich hinter `view_students`/`manage_students_admin`.
 | `POST /api/auth/sperren`         | selbst-prüfend   | 0     | sperrt die eigene Anmeldung nach Inaktivität; Antwort: gesperrt ja/nein                               |
 | `POST /api/auth/entsperren`      | selbst-prüfend   | 0     | schließt die eigene Anmeldung mit dem Passwort auf (Rate-Limit); Antwort: Personal-Konto + Rechte     |
 | `GET /health`                    | öffentlich       | 0     | Health-Check                                                                                          |
-| `POST /api/import/littera`       | manage_inventory | 0     | Import-Zähler                                                                                         |
 | `POST /api/import/littera-paket` | manage_settings  | 0     | Paket aus Littera einspielen, Probelauf oder Übernahme; Antwort: ob der Lauf begann                   |
 | `GET /api/import/littera-paket`  | manage_settings  | 0     | Stand des Laufs, nur Zahlen                                                                           |
 | `GET /api/import/littera-paket/protokoll` | manage_settings  | 2     | Protokoll des letzten Laufs, nur im Speicher; kann Namen und Lesernummern nennen                      |
-| `POST /api/admin/import-bestand` | manage_inventory | 0     | Import-Zähler                                                                                         |
-| `POST /api/admin/sync-covers`    | manage_inventory | 0     | Job-Startmeldung                                                                                      |
 | `/favicon.ico`                   | öffentlich       | 0     | 204                                                                                                   |
 | `/`                              | öffentlich       | 0     | SPA-Auslieferung                                                                                      |

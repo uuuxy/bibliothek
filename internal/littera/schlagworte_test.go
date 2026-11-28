@@ -110,8 +110,8 @@ func TestInteressenkreiseJeTitel_LesenWieSchlagworte(t *testing.T) {
 	}
 }
 
-// Die Stufe eines Interessenkreises ergibt die Jahrgangsspanne, wo die Signatur keine nennt —
-// wie im Katalogisat-Import. Die Signatur geht vor, und das Fach kommt nie aus ihnen.
+// Die Stufe eines Interessenkreises ergibt die Jahrgangsspanne, wo die Signatur keine nennt. Die
+// Signatur geht vor, und das Fach kommt nie aus ihnen.
 func TestLernmittelUndFach_JahrgangAusInteressenkreisen(t *testing.T) {
 	for _, f := range []struct {
 		name, signatur string

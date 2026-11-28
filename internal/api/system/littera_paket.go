@@ -3,6 +3,7 @@ package system
 import (
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"bibliothek/internal/auth"
 	"bibliothek/internal/littera"
 	"bibliothek/internal/pkg/clientip"
+	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/service"
 )
 
@@ -28,7 +30,11 @@ const (
 	meldungOhnePasswort    = "Bitte das Passwort des Pakets eingeben"
 	meldungKeinProtokoll   = "Es gibt noch kein Protokoll einer Übernahme"
 	meldungPaketAbgewiesen = "Das Paket ließ sich nicht einspielen. Es ist nichts geschrieben."
+	meldungKeineDatei      = "Bitte eine Datei auswählen"
 )
+
+// meldungHochladen antwortet auf ein Formular, das sich nicht lesen ließ, meist eine zu große Datei.
+var meldungHochladen = fmt.Sprintf("Die Datei ließ sich nicht hochladen. Möglich sind höchstens %d MB.", paketHoechstens>>20)
 
 // litteraPaketStandAntwort ist der Stand der Übernahme für die Oberfläche. Es sind nur Zahlen; die
 // Zeilen mit Namen stehen im Protokoll.
@@ -37,6 +43,9 @@ type litteraPaketStandAntwort struct {
 	Probelauf bool                      `json:"probelauf"`
 	Schritt   string                    `json:"schritt"`
 	Ergebnis  *litteraPaketErgebnisForm `json:"ergebnis"`
+	// Leer heißt: Im Programm steht noch nichts, was eine Übernahme anhielte. Nur dann, während
+	// eines Laufs und mit seinem Ergebnis zeigt die Oberfläche den Bereich.
+	Leer bool `json:"leer"`
 }
 
 type litteraPaketErgebnisForm struct {
@@ -93,10 +102,15 @@ func paketErgebnis(e *service.UebernahmeErgebnis) *litteraPaketErgebnisForm {
 
 // LitteraPaketStand liefert den Stand der Übernahme.
 func (t *Tueren) LitteraPaketStand(dienst *service.UebernahmeDienst) http.HandlerFunc {
-	return func(w http.ResponseWriter, _ *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		leer, err := dienst.IstProgrammLeer(r.Context())
+		if err != nil {
+			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+			return
+		}
 		s := dienst.Stand()
 		tuer.AntworteJSON(w, http.StatusOK, litteraPaketStandAntwort{
-			Laeuft: s.Laeuft, Probelauf: s.Probelauf, Schritt: s.Schritt, Ergebnis: paketErgebnis(s.Ergebnis),
+			Laeuft: s.Laeuft, Probelauf: s.Probelauf, Schritt: s.Schritt, Ergebnis: paketErgebnis(s.Ergebnis), Leer: leer,
 		})
 	}
 }
@@ -118,7 +132,7 @@ func (t *Tueren) LitteraPaketProtokoll(dienst *service.UebernahmeDienst) http.Ha
 // Hintergrund. Die Antwort sagt nur, dass der Lauf begonnen hat; das Ergebnis liefert der Stand.
 func (t *Tueren) LitteraPaketEinspielen(dienst *service.UebernahmeDienst) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		datei, _, ok := t.leseUploadInhalt(w, r, paketHoechstens)
+		datei, ok := lesePaketdatei(w, r)
 		if !ok {
 			return
 		}
@@ -139,8 +153,29 @@ func (t *Tueren) LitteraPaketEinspielen(dienst *service.UebernahmeDienst) http.H
 		}
 		s := dienst.Stand()
 		tuer.AntworteJSON(w, http.StatusAccepted, litteraPaketStandAntwort{
-			Laeuft: s.Laeuft, Probelauf: s.Probelauf, Schritt: s.Schritt})
+			Laeuft: s.Laeuft, Probelauf: s.Probelauf, Schritt: s.Schritt, Leer: true})
 	}
+}
+
+// lesePaketdatei begrenzt die Anfrage und liest die hochgeladene Datei. Bei ok=false ist schon
+// geantwortet.
+func lesePaketdatei(w http.ResponseWriter, r *http.Request) (inhalt []byte, ok bool) {
+	r.Body = http.MaxBytesReader(w, r.Body, paketHoechstens)
+	if err := r.ParseMultipartForm(paketHoechstens); err != nil {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungHochladen, err)
+		return nil, false
+	}
+	datei, _, err := r.FormFile("file")
+	if err != nil {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungKeineDatei, err)
+		return nil, false
+	}
+	defer closeutil.Schliesse(datei, "paketdatei")
+	if inhalt, err = io.ReadAll(datei); err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		return nil, false
+	}
+	return inhalt, true
 }
 
 // paketFehlerantwort ordnet ein, warum ein Paket nicht eingespielt wird.

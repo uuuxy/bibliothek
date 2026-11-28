@@ -13,7 +13,7 @@ import (
 )
 
 // Zwei Titel, ein Buch. Dasselbe Buch steht zweimal im Katalog, wenn zwei Wege es verschieden
-// anlegen, etwa eine Liste ohne ISBN und der Bestands-Import mit ISBN. Zusammenführen hängt
+// anlegen, etwa eine Liste ohne ISBN und die Bestellung mit ISBN. Zusammenführen hängt
 // alles, was am einen Titel hängt, an den anderen und löscht ihn danach. Zwei Ausgaben eines
 // Buchs sind dagegen Auflagen (auflagen.go) und bleiben eigene Titel.
 //

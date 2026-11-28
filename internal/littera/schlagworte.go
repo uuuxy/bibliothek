@@ -36,8 +36,8 @@ type SchlagwortQuelle struct {
 // gleicht den Schlagworten: Tabelle Interessenskreis (Buchungsnummer → Interessenskreis), über
 // IntZuMed den Titeln zugeordnet. Littera selbst kann jeden Interessenkreis samt aller Titel in
 // ein Schlagwort umwandeln; hier geschieht das beim Schreiben (schreibeSchlagworte), und die
-// Stufe ergibt die Jahrgangsspanne (lernmittelUndFach), wie im Katalogisat-Import. Die
-// Zuordnung an Lesern (IntZuLeser) wird nicht gelesen.
+// Stufe ergibt die Jahrgangsspanne (lernmittelUndFach). Die Zuordnung an Lesern (IntZuLeser) wird
+// nicht gelesen.
 
 // leseSchlagworte liest die Tabelle `Schlagworte` als Buchungsnummer → Wort.
 func leseSchlagworte(r io.Reader) (map[string]string, error) {
@@ -151,14 +151,13 @@ func spaltenDa(zeilen []map[string]string, namen ...string) error {
 }
 
 // lernmittelUndFach liest Lernmittel, Fach und Jahrgang aus der Signatur und nimmt das Fach aus
-// den Schlagworten, wo die Signatur keins nennt — dieselbe Reihenfolge wie der
-// Katalogisat-Import (kategorisiere in internal/service/import_littera_xml.go), und wie dort nur,
-// wenn die Schlagworte genau ein Fach nennen: lieber leer als falsch (lmf.FachAusSchlagworten).
+// den Schlagworten, wo die Signatur keins nennt, und auch dort nur, wenn sie genau ein Fach nennen:
+// lieber leer als falsch (lmf.FachAusSchlagworten).
 // ausSchlagworten sagt, ob das Fach aus den Schlagworten kam.
 //
 // Die Jahrgangsspanne kommt aus den Interessenkreisen, wo die Signatur keine nennt
-// („Sekundarstufe 2" → 11–13, lmf.JahrgangAusZielgruppen über alle Werte) — wie im
-// Katalogisat-Import, dessen 070b dieselben Werte trägt. Das Fach kommt nie aus ihnen.
+// („Sekundarstufe 2" → 11–13, lmf.JahrgangAusZielgruppen über alle Werte). Das Fach kommt nie aus
+// ihnen.
 func lernmittelUndFach(signatur string, schlagworte, interessenkreise []string) (lern lernmittelfelder, ausSchlagworten bool) {
 	lern = lernmittelAusSignatur(signatur)
 	if lern.JahrgangVon == 0 {

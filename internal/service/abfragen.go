@@ -48,13 +48,6 @@ type katalogErmittlung interface {
 	FindeTitel(ctx context.Context, suchtext string) ([]repository.Titel, error)
 }
 
-// titelImport legt die Titel eines Imports an oder ändert sie (repository.KatalogAbfragen).
-type titelImport interface {
-	// SchreibeTitel legt viele Titel in einem Sammelauftrag an oder ändert sie und liefert die
-	// Zahl der verarbeiteten; einen Titel ohne ISBN ordnet es über seinen Titel zu.
-	SchreibeTitel(ctx context.Context, titel []repository.Titel) (int, error)
-}
-
 // ausleihPflege legt Ausleihen an und beendet sie, in einer Transaktion mit gesperrter Zeile
 // (repository.AusleihAbfragen).
 type ausleihPflege interface {

@@ -1,9 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import { authStore } from '../stores/authStore.svelte.js';
-import BestandImport from '../components/admin/BestandImport.svelte';
 import ListenImport from '../components/admin/ListenImport.svelte';
-import LitteraImport from '../components/admin/LitteraImport.svelte';
 import LusdImport from '../components/leser/LusdImport.svelte';
 
 // Wer eine abgelehnte Liste korrigiert, wählt dieselbe Datei noch einmal. Bliebe sie im Feld, meldete
@@ -14,9 +12,7 @@ describe('Dateifelder der Importe: dieselbe Datei lässt sich noch einmal wähle
 	});
 
 	it.each([
-		['Bestands-Import', BestandImport],
 		['Listenimport', ListenImport],
-		['Littera-Import', LitteraImport],
 		['LUSD-Import', LusdImport]
 	])('%s leert das Feld, die Datei bleibt gewählt', async (_name, Bauteil) => {
 		const { container } = render(/** @type {any} */ (Bauteil));

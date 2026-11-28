@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (233)
+## Alle registrierten Routen (230)
 
 - `/`
 - `/favicon.ico`
@@ -161,11 +161,9 @@
 - `POST /api/admin/books/retry-covers`
 - `POST /api/admin/class-books`
 - `POST /api/admin/class-books/add`
-- `POST /api/admin/import-bestand`
 - `POST /api/admin/mahnungen/bulk-print`
 - `POST /api/admin/settings/adressabgleich/lauf`
 - `POST /api/admin/settings/mail/test`
-- `POST /api/admin/sync-covers`
 - `POST /api/anliegen`
 - `POST /api/ausleihen/global-extend-lmf`
 - `POST /api/ausleihen/{ausleihe_id}/verlaengern`
@@ -193,7 +191,6 @@
 - `POST /api/exemplare/etiketten-gedruckt`
 - `POST /api/exemplare/etiketten-zuruecksetzen`
 - `POST /api/geraete`
-- `POST /api/import/littera`
 - `POST /api/import/littera-paket`
 - `POST /api/inventur/abort`
 - `POST /api/inventur/finish`

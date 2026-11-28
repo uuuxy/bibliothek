@@ -27,6 +27,10 @@ export class LitteraPaket {
 	#beendet = false;
 
 	laeuft = $derived(this.sendet || !!this.stand?.laeuft);
+	/** Die Übernahme geht nur in ein leeres Programm; danach gibt es nur noch ihr Ergebnis zu zeigen. */
+	sichtbar = $derived(this.laeuft || !!this.stand?.ergebnis || !!this.stand?.leer);
+	/** Der erste Abruf scheiterte; ob das Programm leer ist, weiß die Seite dann nicht. */
+	nichtGeladen = $state(false);
 
 	/** Holt den Stand und fragt weiter, solange ein Lauf arbeitet. */
 	async lade() {
@@ -35,8 +39,10 @@ export class LitteraPaket {
 			const res = await apiFetch(ADRESSE);
 			if (!res.ok) throw new Error(await leseApiFehler(res));
 			this.#setze(await res.json());
+			this.nichtGeladen = false;
 		} catch {
-			// Der Server antwortet gerade nicht. Der nächste Takt fragt wieder.
+			// Der Server antwortet gerade nicht. Während eines Laufs fragt der nächste Takt wieder.
+			this.nichtGeladen = !this.stand;
 		}
 		// Die Seite kann gegangen sein, während die Antwort unterwegs war.
 		if (this.stand?.laeuft && !this.#beendet) this.#wecker = setTimeout(() => this.lade(), TAKT_MS);

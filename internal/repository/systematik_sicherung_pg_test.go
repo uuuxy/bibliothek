@@ -12,8 +12,8 @@ import (
 
 // Ein besetztes Kürzel darf die Transaktion eines Imports nicht abbrechen: Die Importe
 // registrieren ihre Fächer in der eigenen Transaktion, und ein Fehler der Datenbank ließe dort
-// keinen zweiten Versuch mit Endung mehr zu (25P02). Bestands-Import und Littera-XML verlören
-// die ganze Datei, die Littera-Übernahme jeden Titel des Fachs.
+// keinen zweiten Versuch mit Endung mehr zu (25P02). Die Littera-Übernahme verlöre jeden Titel
+// des Fachs.
 func TestStelleFaecherSicher_KuerzelBesetztInDerTransaktion(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()

@@ -343,8 +343,8 @@ func main() {
 	go broker.FuehreAus(ctx)
 	slog.Info("Server-Sent Events (SSE) broker started.")
 
-	// 5. Zeitplan der Läufe. Den Abgleich der Cover teilen Zeitplan, Start und der Knopf in der
-	// Verwaltung; so läuft nie mehr als einer.
+	// 5. Zeitplan der Läufe. Den Abgleich der Cover teilen Zeitplan und Start; so läuft nie mehr als
+	// einer.
 	protokollAbfragen := repository.NewProtokollAbfragen(verbindung.Pool)
 	coverAbgleich := service.NewCoverDienst(verbindung.Pool)
 	zeitplan := jobs.NewZeitplan(verbindung.Pool, protokollAbfragen)
@@ -355,7 +355,6 @@ func main() {
 	starteDSGVOLauf(ctx, zeitplan)
 
 	// 6. Server und Routen.
-	serverKonfig.CoverAbgleich = coverAbgleich
 	serverKonfig.Fehlerstand = fehlerstand
 	server := api.NewServer(verbindung, anmeldung, broker, serverKonfig)
 	starteBereitschaftsWaechter(ctx, server)

@@ -8,21 +8,14 @@ import {
 	csrfToken
 } from './helpers.js';
 
-// Die Datenverwaltung hat drei Importwege, die sich in EINER Frage unterscheiden: übernimmt
-// der Weg vorhandene Exemplare samt Nummer, oder erzeugt er neue? Der Listenimport (ISBN +
-// Stückzahl) erzeugt — und hatte vom 21.06. bis zum 07.09.2026 keinen Knopf: Er saß in der
-// Titel-Verwaltung und ging beim Entschlacken der Toolbar ohne Ersatz verloren; nur die
-// Backend-Route blieb (Befund-Register). Der Bestands-Import übernimmt — und zog am
-// 07.09.2026 aus Datenverwaltung.svelte in ein eigenes Widget.
-//
-// Beide Wege laufen hier bis in die Datenbank, denn genau dort liegt der Unterschied:
-// frische B-Nummern ohne Etikett gegen die mitgebrachte Nummer mit Etikett.
+// Der Listenimport (ISBN + Stückzahl) legt Exemplare mit frischen B-Nummern ohne Etikett an. Er
+// läuft hier über den Knopf bis in die Datenbank: Ohne den Knopf bliebe nur die Route zurück,
+// und kein Test merkte es.
 const s = uniqueSuffix();
 // Gültige ISBN-13 aus der Zeit: 978 + 9 Ziffern + Prüfziffer (wie feld-roundtrip).
 const kern = ('978' + String(Date.now()).slice(-9)).slice(0, 12);
 const pruef = (10 - ([...kern].reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0) % 10)) % 10;
 const ISBN = kern + pruef;
-const KOMBI_BARCODE = `E2E-KOMBI-${s}`;
 
 // Zweite gültige ISBN für den Idempotenz-Fall (Kern um eins verschoben).
 const kern2 = String(Number(kern) + 1).padStart(12, '0');
@@ -32,9 +25,7 @@ const ISBN2 = kern2 + pruef2;
 
 test.afterAll(() => {
 	// buecher_exemplare hängt per ON DELETE CASCADE am Titel.
-	seedSQL(
-		`DELETE FROM buecher_titel WHERE titel IN ('Listenimport ${s}', 'Kombiimport ${s}', 'Doppelklick ${s}');`
-	);
+	seedSQL(`DELETE FROM buecher_titel WHERE titel IN ('Listenimport ${s}', 'Doppelklick ${s}');`);
 });
 
 // Der Listenimport ist additiv. Nach einer verlorenen Antwort (Timeout, Netz) drückt der
@@ -83,9 +74,7 @@ test('Listenimport: derselbe Idempotenz-Schlüssel legt die Exemplare nicht ein 
 	expect(kaputt.status()).toBe(400);
 });
 
-test('Datenverwaltung: Listenimport erzeugt B-Nummern ohne Etikett, Bestands-Import übernimmt die Nummer mit Etikett', async ({
-	page
-}) => {
+test('Datenverwaltung: Der Listenimport erzeugt B-Nummern ohne Etikett', async ({ page }) => {
 	await uiLogin(page);
 	await page.goto('/einstellungen');
 	await einstellungsKategorie(page, 'Datenverwaltung').click();
@@ -113,24 +102,4 @@ test('Datenverwaltung: Listenimport erzeugt B-Nummern ohne Etikett, Bestands-Imp
 		),
 		'zwei Exemplare, beide mit B-Nummer, beide ohne Etikett'
 	).toBe('2|2|2');
-
-	// Bestands-Import: die Nummer kommt aus der Datei und gilt als etikettiert.
-	await page.getByTestId('bestandimport-datei').setInputFiles({
-		name: 'bestand.csv',
-		mimeType: 'text/csv',
-		buffer: Buffer.from(
-			`Titel;Autor;Verlag;ISBN;Jahr;Kategorie;Barcode;Zustand\nKombiimport ${s};Autor;Verlag;;2020;;${KOMBI_BARCODE};verfuegbar\n`
-		)
-	});
-	await page.getByRole('button', { name: 'Bestand importieren' }).click();
-	await expect(page.getByText(/Bestand übernommen/)).toBeVisible({
-		timeout: 20_000
-	});
-	expect(
-		querySQL(
-			`SELECT e.barcode_id || '|' || e.etikett_gedruckt FROM buecher_exemplare e
-			 JOIN buecher_titel t ON t.id = e.titel_id WHERE t.titel = 'Kombiimport ${s}'`
-		),
-		'die mitgebrachte Nummer, als etikettiert vermerkt'
-	).toBe(`${KOMBI_BARCODE}|true`); // Boolean in der Verkettung: 'true', nicht 't'
 });

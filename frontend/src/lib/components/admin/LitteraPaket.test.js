@@ -8,6 +8,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 import { apiFetch } from '../../apiFetch.js';
 import LitteraPaket from './LitteraPaket.svelte';
+import { LitteraPaket as Uebernahme } from './litteraPaket.svelte.js';
 import { serverAntwort } from '../../serverAntwort.js';
 
 const ergebnis = {
@@ -39,10 +40,11 @@ const fertig = (mit = {}) => ({
 	laeuft: false,
 	probelauf: true,
 	schritt: '',
-	ergebnis: { ...ergebnis, ...mit }
+	ergebnis: { ...ergebnis, ...mit },
+	leer: mit.probelauf !== false
 });
-const leer = { laeuft: false, probelauf: false, schritt: '', ergebnis: null };
-const laeuft = { laeuft: true, probelauf: true, schritt: 'Leser', ergebnis: null };
+const leer = { laeuft: false, probelauf: false, schritt: '', ergebnis: null, leer: true };
+const laeuft = { laeuft: true, probelauf: true, schritt: 'Leser', ergebnis: null, leer: true };
 
 // Der Server der Seite: Der Stand wechselt mit jeder Abfrage, ein POST antwortet, was der Test sagt.
 /** @type {any[]} */
@@ -92,8 +94,11 @@ const tippePasswort = (screen, text) =>
 /** @param {any} screen @param {string} name */
 const knopf = (screen, name) => screen.getByRole('button', { name });
 
+// Laden und Aufhören besorgt die Seite darüber (Datenverwaltung.test.js).
 async function seite() {
-	const screen = render(LitteraPaket);
+	const paket = new Uebernahme();
+	paket.lade();
+	const screen = render(LitteraPaket, { paket });
 	await vi.advanceTimersByTimeAsync(0);
 	return screen;
 }
@@ -223,32 +228,5 @@ describe('LitteraPaket: was dazwischenkommt', () => {
 		expect(screen.getByRole('status').textContent).toContain('Der Probelauf läuft');
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(screen.getByText('321 Schüler und 12 im Kollegium')).toBeTruthy();
-	});
-
-	it('fragt nicht weiter, wenn die Seite während einer Abfrage geht', async () => {
-		staende = [laeuft];
-		const screen = await seite();
-		/** @type {(antwort: any) => void} */
-		let antworte = () => {};
-		vi.mocked(apiFetch).mockReturnValueOnce(
-			new Promise((resolve) => {
-				antworte = resolve;
-			})
-		);
-		await vi.advanceTimersByTimeAsync(2000);
-		screen.unmount();
-		antworte(serverAntwort(200, laeuft));
-		const vorher = vi.mocked(apiFetch).mock.calls.length;
-		await vi.advanceTimersByTimeAsync(10_000);
-		expect(vi.mocked(apiFetch).mock.calls.length).toBe(vorher);
-	});
-
-	it('fragt nicht weiter, wenn die Seite gegangen ist', async () => {
-		staende = [laeuft];
-		const screen = await seite();
-		const vorher = vi.mocked(apiFetch).mock.calls.length;
-		screen.unmount();
-		await vi.advanceTimersByTimeAsync(10_000);
-		expect(vi.mocked(apiFetch).mock.calls.length).toBe(vorher);
 	});
 });

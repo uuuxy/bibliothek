@@ -95,6 +95,17 @@ func (d *UebernahmeDienst) Stand() UebernahmeStand {
 	return d.stand
 }
 
+// IstProgrammLeer meldet, ob noch nichts im Programm steht, was eine Übernahme anhielte. Dieselbe
+// Prüfung weist den Auftrag ab.
+func (d *UebernahmeDienst) IstProgrammLeer(ctx context.Context) (bool, error) {
+	err := littera.PruefeLeereDatenbank(ctx, d.pool)
+	var belegt *littera.BelegteDatenbankFehler
+	if errors.As(err, &belegt) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
 // Starte prüft den Auftrag und beginnt den Lauf im Hintergrund. Ein Fehler heißt: Es läuft nichts
 // an. Geschrieben wird nur eine Datei, deren Probelauf durchging.
 func (d *UebernahmeDienst) Starte(ctx context.Context, auftrag UebernahmeAuftrag) error {

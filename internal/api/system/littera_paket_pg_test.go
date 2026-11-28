@@ -14,7 +14,9 @@ import (
 	"bibliothek/internal/crypto"
 	"bibliothek/internal/littera"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/routertest"
 	"bibliothek/internal/testdaten"
+	"bibliothek/internal/tuertest"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -24,6 +26,24 @@ import (
 // zweites Mal.
 
 const paketPasswort = "probe-passwort-der-tuer"
+
+// importWelt legt ein Admin-Konto mit Sitzung an und liefert einen Aufruf über den ganzen
+// Router — dieselbe Bauart wie routertest.MitAufruf, nur mit frei wählbarem Inhaltstyp für die
+// Mehrteil-Form.
+func importWelt(t *testing.T, pool *pgxpool.Pool) (adminID string, sitzung string,
+	rufeRoh func(t *testing.T, methode, pfad, rumpf, typ string) *httptest.ResponseRecorder) {
+	t.Helper()
+	adminID, sitzung, router := routertest.MitSitzung(t, pool, "import-tuer@example.org", "Imp", "Ort")
+	return adminID, sitzung, func(t *testing.T, methode, pfad, rumpf, typ string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(methode, pfad, strings.NewReader(rumpf))
+		req.Header.Set("Content-Type", typ)
+		req.AddCookie(&http.Cookie{Name: "session_token", Value: sitzung})
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, tuertest.MitCSRF(req))
+		return rec
+	}
+}
 
 // probePaketfoto trägt den Kopf eines WebP; mehr prüft die Übernahme nicht.
 var probePaketfoto = []byte("RIFF\x10\x00\x00\x00WEBPprobe")
@@ -62,6 +82,7 @@ func bauePaket(t *testing.T, passwort string) []byte {
 
 type paketStand struct {
 	Laeuft   bool `json:"laeuft"`
+	Leer     bool `json:"leer"`
 	Ergebnis *struct {
 		Probelauf         bool      `json:"probelauf"`
 		Erstellt          time.Time `json:"erstellt"`
@@ -172,6 +193,9 @@ func TestLitteraPaket_UeberDieTuer(t *testing.T) {
 	if rec := tuer.rufe(t, http.MethodGet, "/api/import/littera-paket/protokoll", "", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("Protokoll vor dem ersten Lauf: Status %d, erwartet 404", rec.Code)
 	}
+	if s := tuer.warte(t); !s.Leer || s.Ergebnis != nil {
+		t.Errorf("Stand eines leeren Programms: leer %v, Ergebnis %v, erwartet true und keins", s.Leer, s.Ergebnis)
+	}
 
 	for name, f := range map[string]struct {
 		datei               []byte
@@ -199,6 +223,9 @@ func TestLitteraPaket_UeberDieTuer(t *testing.T) {
 	}
 	s := tuer.warte(t)
 	pruefePaketErgebnis(t, s, true)
+	if !s.Leer {
+		t.Error("nach dem Probelauf gilt das Programm als belegt, erwartet leer")
+	}
 	if n := zaehlePaketzeilen(t, pool); n != ([5]int{}) {
 		t.Errorf("nach dem Probelauf stehen %v Zeilen in der Datenbank, erwartet keine", n)
 	}
@@ -218,7 +245,17 @@ func TestLitteraPaket_UeberDieTuer(t *testing.T) {
 	if rec := tuer.schicke(t, paket, paketPasswort, "false"); rec.Code != http.StatusAccepted {
 		t.Fatalf("Übernahme: Status %d, erwartet 202: %s", rec.Code, rec.Body.String())
 	}
-	pruefePaketErgebnis(t, tuer.warte(t), false)
+	s = tuer.warte(t)
+	pruefePaketErgebnis(t, s, false)
+	if s.Leer {
+		t.Error("nach der Übernahme gilt das Programm als leer, erwartet belegt")
+	}
+	// Ein neu gestarteter Server kennt kein Ergebnis mehr; nur die Datenbank sagt noch, dass die
+	// Übernahme hier nichts zu suchen hat.
+	_, _, neugestartet := importWelt(t, pool)
+	if s := (paketTuer{neugestartet}).warte(t); s.Leer || s.Ergebnis != nil {
+		t.Errorf("Stand nach einem Neustart: leer %v, Ergebnis %v, erwartet false und keins", s.Leer, s.Ergebnis)
+	}
 	if n := zaehlePaketzeilen(t, pool); n != ([5]int{2, 3, 1, 1, 1}) {
 		t.Errorf("nach der Übernahme stehen %v Zeilen in der Datenbank, erwartet 2, 3, 1, 1, 1", n)
 	}

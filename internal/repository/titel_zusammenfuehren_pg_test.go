@@ -11,9 +11,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// zusammenfuehrenProbe ist der Fall vom Testserver: dasselbe Buch zweimal, der große Titel aus
-// einer Liste ohne ISBN, der kleine aus dem Bestands-Import mit ISBN, beide als Auflagen
-// verbunden.
+// zusammenfuehrenProbe: dasselbe Buch zweimal, der große Titel aus einer Liste ohne ISBN, der kleine
+// mit ISBN, beide als Auflagen verbunden.
 type zusammenfuehrenProbe struct {
 	bearbeiter, gross, klein, werk string
 	exemplarGross, exemplarKlein   string

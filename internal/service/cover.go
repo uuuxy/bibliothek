@@ -20,8 +20,8 @@ type CoverDienst struct {
 	// katalog baut den Client für die Katalogdienste. Ein Test stellt die Dienste darüber
 	// nach, statt DNB, Google Books und OpenLibrary im Netz zu fragen.
 	katalog func() *katalogdienste.MetadatenClient
-	// laeuft verhindert, dass zwei Läufe sich überlappen. Start, Zeitplan und der Knopf in der
-	// Verwaltung teilen sich deshalb einen Dienst (cmd/server/main.go).
+	// laeuft verhindert, dass zwei Läufe sich überlappen. Start und Zeitplan teilen sich deshalb
+	// einen Dienst (cmd/server/main.go).
 	laeuft atomic.Bool
 }
 

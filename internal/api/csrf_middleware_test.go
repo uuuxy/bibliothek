@@ -46,8 +46,7 @@ var schreibendeVerwaltungsRouten = map[string][2]string{
 	"Schüler sperren":             {http.MethodPatch, "/api/admin/students/7/lock"},
 	"Fälligkeit verschieben":      {http.MethodPatch, "/api/admin/ausleihen/7/faelligkeit"},
 	"Mahnungen drucken":           {http.MethodPost, "/api/admin/mahnungen/bulk-print"},
-	"Cover-Sync starten":          {http.MethodPost, "/api/admin/sync-covers"},
-	"Bestand importieren":         {http.MethodPost, "/api/admin/import-bestand"},
+	"Paket aus Littera":           {http.MethodPost, "/api/import/littera-paket"},
 	"Buch anlegen":                {http.MethodPost, "/api/books"},
 	"Sachgruppe anlegen":          {http.MethodPost, "/api/systematics"},
 }

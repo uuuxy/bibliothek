@@ -23,20 +23,18 @@ const (
 	// sie, damit ein zu langes Wort als 400 mit Text ankommt statt als 500.
 	SchlagwortMaxZeichen = 80
 	// SchlagworteJeTitelMax begrenzt die Menge eines Titels. Littera kennt keine Grenze, und
-	// seine Daten brauchen mehr, als eine Eintragung von Hand je braucht: Im Katalogisat vom
-	// Juni 2026 tragen 132 Titel mehr als 30 Schlagworte, einer 282 („Pflanzen und Umwelt":
-	// Bäume, Algen, Pilze …). Eine Grenze bleibt: Ohne sie wäre ein Fehler im Rufer (ein ganzer
-	// Text, am Komma zerlegt) eine Liste von Tausenden Wörtern.
+	// seine Daten brauchen mehr, als eine Eintragung von Hand je braucht: Ein Sachbuch trägt dort
+	// Hunderte Schlagworte (Bäume, Algen, Pilze …). Eine Grenze bleibt: Ohne sie wäre ein Fehler im
+	// Rufer (ein ganzer Text, am Komma zerlegt) eine Liste von Tausenden Wörtern.
 	SchlagworteJeTitelMax = 300
 	// schlagwortVorschlaegeMax kappt die Vorschlagsliste, die das Feld beim Öffnen lädt. Die
 	// Häufigsten kommen zuerst; wer tippt, bekommt die Treffer über alle Wörter
 	// (schlagwortVorschlaegeSucheMax).
 	schlagwortVorschlaegeMax = 500
 	// schlagwortVorschlaegeSucheMax kappt die Treffer einer Suche beim Tippen. Gesucht wird
-	// über alle Wörter: Von den Littera-Wörtern (Katalogisat vom Juni 2026: 13.224 Wörter)
-	// decken die 500 häufigsten 56 % der Zuordnungen ab; 12.724 Wörter würden sonst nie
-	// angeboten, 854 davon mit fünf und mehr Titeln. Wer „Pilz" tippt, sähe das vorhandene
-	// „Pilze" nicht und legte ein zweites Wort an.
+	// über alle Wörter: Littera bringt über zehntausend mit, die meisten jenseits der 500
+	// häufigsten; sie würden sonst nie angeboten. Wer „Pilz" tippt, sähe das vorhandene „Pilze"
+	// nicht und legte ein zweites Wort an.
 	schlagwortVorschlaegeSucheMax = 50
 )
 
@@ -86,9 +84,8 @@ type SchlagwortAufbereitung struct {
 	Gekuerzt     bool // mehr als SchlagworteJeTitelMax, die ersten sind geblieben
 }
 
-// SchlagworteAusFremddaten bringt die Schlagworte eines Titels aus einem Import (Littera:
-// Übernahme aus der Sicherung und Katalogisat) in die Form, die
-// SetzeSchlagworte annimmt — Wort für Wort, damit ein einzelnes leeres oder zu langes Wort nicht
+// SchlagworteAusFremddaten bringt die Schlagworte eines Titels aus der Übernahme aus Littera in die
+// Form, die SetzeSchlagworte annimmt — Wort für Wort, damit ein einzelnes leeres oder zu langes Wort nicht
 // die ganze Liste kostet, wie es bei der Eingabe in der Maske richtig ist. Doppelte fallen ohne
 // Rücksicht auf Groß- und Kleinschreibung, das erste gewinnt; über SchlagworteJeTitelMax bleiben
 // die ersten. Die Form jedes Worts kommt aus NormalisiereSchlagworte — eine Regel für alle Türen.

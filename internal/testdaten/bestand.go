@@ -2,12 +2,17 @@ package testdaten
 
 import (
 	"context"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-
-	"bibliothek/internal/pkg/lmf"
 )
+
+// kennung ist Litteras Schreibweise für Lernmittel am Anfang eines Titels oder einer Signatur.
+var kennung = regexp.MustCompile(`(?i)^lmf[ -]`)
+
+func hatKennung(wert string) bool { return kennung.MatchString(strings.TrimSpace(wert)) }
 
 // LegeTitelAn legt einen Titel an. Trägt der Titel die Kennung der Lernmittel („LMF-Mathe 7“),
 // entsteht er als Lernmittel.
@@ -16,7 +21,7 @@ func LegeTitelAn(t *testing.T, pool *pgxpool.Pool, titel string) string {
 	var id string
 	if err := pool.QueryRow(context.Background(),
 		`INSERT INTO buecher_titel (titel, ist_lernmittel) VALUES ($1, $2) RETURNING id`,
-		titel, lmf.HatKennung(titel)).Scan(&id); err != nil {
+		titel, hatKennung(titel)).Scan(&id); err != nil {
 		t.Fatalf("Titel anlegen: %v", err)
 	}
 	return id
@@ -29,7 +34,7 @@ func LegeTitelMitSignaturAn(t *testing.T, pool *pgxpool.Pool, titel, signatur st
 	var id string
 	if err := pool.QueryRow(context.Background(),
 		`INSERT INTO buecher_titel (titel, signatur, ist_lernmittel) VALUES ($1, $2, $3) RETURNING id`,
-		titel, signatur, lmf.HatKennung(titel) || lmf.HatKennung(signatur)).Scan(&id); err != nil {
+		titel, signatur, hatKennung(titel) || hatKennung(signatur)).Scan(&id); err != nil {
 		t.Fatalf("Titel mit Signatur anlegen: %v", err)
 	}
 	return id
@@ -49,7 +54,7 @@ func LegeTitelMitCoverUndAlterAn(t *testing.T, pool *pgxpool.Pool, titel, signat
 	if err := pool.QueryRow(context.Background(), `
 		INSERT INTO buecher_titel (titel, signatur, cover_url, erstellt_am, ist_lernmittel)
 		VALUES ($1, $2, $3, NOW() - make_interval(days => $4), $5)
-		RETURNING id`, titel, signatur, cover, alterTage, lmf.HatKennung(signatur)).Scan(&id); err != nil {
+		RETURNING id`, titel, signatur, cover, alterTage, hatKennung(signatur)).Scan(&id); err != nil {
 		t.Fatalf("Titel %q anlegen: %v", titel, err)
 	}
 	return id

@@ -29,14 +29,12 @@ const langLaufendeFrist = 5 * time.Minute
 
 // langLaufendePfade sind die Endpunkte, für die langLaufendeFrist gilt.
 //
-// Mit der Frist eines Barcode-Scans (15 Sekunden) liefe der Littera-Import
-// eines ganzen Bestands nicht durch: Der Server bräche nach 15 s am Kontext
-// der Datenbank ab, mitten in der Transaktion, während der Browser noch 5 Minuten wartet.
+// Mit der Frist eines Barcode-Scans (15 Sekunden) liefe ein Import nicht durch: Der Server bräche
+// nach 15 s am Kontext der Datenbank ab, mitten in der Transaktion, während der Browser noch 5
+// Minuten wartet.
 var langLaufendePfade = []string{
-	"/api/import/",          // Littera-Katalogimport
-	"/api/admin/import-",    // Bestandsimport
+	"/api/import/",          // Paket der Übernahme aus Littera: bis 100 MB über die Leitung der Schule
 	"/api/books/import",     // Listenimport: je unbekannter ISBN eine Abfrage der Katalogdienste, 10 parallel
-	"/api/admin/sync-",      // Cover-Abgleich über den ganzen Bestand
 	"/api/lusd/",            // LUSD-Vorschau und -Import (ganze Jahrgänge)
 	"/api/admin/mahnungen/", // Sammeldruck über alle Klassen
 	// Sammelversand: je Klasse eine Mail, die Oberfläche wartet FRIST_SAMMELVERSAND_MS.

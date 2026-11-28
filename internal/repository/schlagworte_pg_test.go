@@ -138,7 +138,7 @@ func TestSetzeSchlagworte_Grenzen(t *testing.T) {
 	if _, err := SetzeSchlagworte(ctx, pool, id, []string{strings.Repeat("ä", SchlagwortMaxZeichen)}); err != nil {
 		t.Errorf("%d Umlaute (an der Grenze): %v", SchlagwortMaxZeichen, err)
 	}
-	// So viele, wie Littera an einem Titel führt: 282 im Katalogisat vom Juni 2026.
+	// So viele, wie Littera an einem Titel führen kann.
 	littera := make([]string, 282)
 	for i := range littera {
 		littera[i] = fmt.Sprintf("Pflanze %d", i)
@@ -198,9 +198,8 @@ func TestSchlagwortVorschlaege_HaeufigsteZuerstGekapptOhneWaisen(t *testing.T) {
 	}
 }
 
-// Wer tippt, bekommt Treffer über alle Wörter. Bis dahin
-// lud das Feld nur die 500 Häufigsten; mit den Littera-Wörtern (13.224 im Katalogisat vom
-// Juni 2026) blieben 12.724 ungezeigt, und wer „Pilz" tippte, sah das vorhandene „Zwergpilze"
+// Wer tippt, bekommt Treffer über alle Wörter. Lüde das Feld nur die 500 Häufigsten, blieben die
+// meisten Wörter aus Littera ungezeigt, und wer „Pilz" tippt, sähe das vorhandene „Zwergpilze"
 // nicht. Der Fall hier: ein seltenes Wort jenseits der Kappung, Anfangstreffer zuerst, dann
 // die häufigsten; Verweise und Wörter ohne Titel nie; „%" ist Text; zerlegte Umlaute im
 // Suchtext treffen; die Treffer einer Suche sind gekappt.

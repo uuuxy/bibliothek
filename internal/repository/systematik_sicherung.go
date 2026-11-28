@@ -13,9 +13,8 @@ import (
 
 // fachSchreiber ist der kleinste Datenbankzugriff der Fach-Registrierung. Pool
 // (db.Pool) und pgx.Tx erfüllen ihn beide: Die Importe registrieren innerhalb ihrer
-// Transaktion. Die Funktion liegt hier und nicht im Paket inventur, damit auch der
-// Katalogisat-Import (SchreibeTitel) und der Access-Altbestand (internal/littera) sie ohne
-// Import-Zyklus erreichen.
+// Transaktion. Die Funktion liegt hier, damit die Titelmaske, der Listenimport und die
+// Übernahme aus Littera (internal/littera) sie ohne Import-Zyklus erreichen.
 type fachSchreiber interface {
 	Exec(ctx context.Context, sql string, arguments ...any) (pgconn.CommandTag, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
