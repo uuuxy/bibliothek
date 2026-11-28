@@ -21,7 +21,7 @@ func TestEingabeAntwort_KollegeOhneKontodaten(t *testing.T) {
 		ID: "leser-1", BarcodeID: "L-0001", Vorname: "Frieda", Nachname: "Fachlehrerin",
 		Art:          "lehrkraft",
 		Geburtsdatum: &gebdatum,
-		Strasse:      "Schulstraße", Hausnummer: "7", Plz: "61250", Ort: "Usingen",
+		Strasse:      "Schulstraße", Hausnummer: "7", Plz: "12348", Ort: "Musterdorf",
 		ElternEmail: "frieda.fachlehrerin@musterschule.example",
 	}
 	resp := zurEingabeAntwort(&service.OmniboxErgebnis{
@@ -34,7 +34,7 @@ func TestEingabeAntwort_KollegeOhneKontodaten(t *testing.T) {
 	body := string(raw)
 	for _, verboten := range []string{
 		"musterschule.example", "eltern_email", "strasse", "Schulstraße", "hausnummer",
-		"plz", "Usingen", "geburtsdatum", "1980-04-01",
+		"plz", "Musterdorf", "geburtsdatum", "1980-04-01",
 	} {
 		if strings.Contains(body, verboten) {
 			t.Errorf("Theken-Antwort trägt Personendaten (%q): %s", verboten, body)

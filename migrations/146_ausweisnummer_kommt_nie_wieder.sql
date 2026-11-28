@@ -10,9 +10,8 @@
 -- Leeren an einem Leser ohne aktives Konto und Umschreiben von Hand.
 --
 -- Altsoftware kennt dasselbe als Einstellung „freie Nummern wieder vergeben" (Handbuch,
--- „Nummernvergabe/Nummernkreis"), und die Schule hat sie genutzt: In altsoftware_sav.mdb bekamen
--- die 349 Anmeldungen von 2010 Nummern zwischen 2 und 1743, während Nummern bis 3531 vergeben
--- waren. Altsoftware verschlüsselt die Lesernummer im Leser-Barcode, bei uns ist die A-Nummer
+-- „Nummernvergabe/Nummernkreis"), und Schulen nutzen sie: Neue Leser bekommen dort Nummern
+-- weit unter der höchsten vergebenen. Altsoftware verschlüsselt die Lesernummer im Leser-Barcode, bei uns ist die A-Nummer
 -- selbst der Scanwert. Die Einstellung, die das Handbuch gegen Überschneidungen empfiehlt
 -- („fortlaufend ab der höchsten Nummer"), ist die Regel von 136 — sie versagt genau dann,
 -- wenn die höchste Nummer verschwindet.

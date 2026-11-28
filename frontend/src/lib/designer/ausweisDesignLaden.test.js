@@ -102,7 +102,9 @@ describe('designFuerDruck', () => {
 		expect(kopf()).toBe(PLATZHALTER_SCHULNAME);
 
 		vi.mocked(apiFetch).mockResolvedValue(
-			antwort({ schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 61476 Kronberg' } })
+			antwort({
+				schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 12347 Musterstadt' }
+			})
 		);
 		expect(await designFuerDruck()).toBe(true);
 
@@ -219,7 +221,7 @@ describe('designFuerDruck: Musterschule auf der Karte', () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			antwort({
 				front: { elements: defaultFrontElements() },
-				schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 61476 Kronberg' }
+				schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 12347 Musterstadt' }
 			})
 		);
 

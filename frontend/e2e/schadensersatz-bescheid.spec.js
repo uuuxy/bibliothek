@@ -24,7 +24,7 @@ test.describe('Schadensersatz-Bescheid', () => {
 		// Ohne sie zeigt der Dialog seine Fehlliste (siehe zweiter Test).
 		seedSQL(`
 			INSERT INTO system_einstellungen (schluessel, wert) VALUES
-				('bescheid_bereich_nr', '5830'),
+				('bescheid_bereich_nr', '4711'),
 				('bescheid_schulnummer', '1234'),
 				('bescheid_aufsicht', 'Staatliches Schulamt, Musterstraße 1, 12345 Musterstadt'),
 				('bescheid_schulleitung', 'Dr. Beispiel, Schulleitung'),
@@ -139,7 +139,7 @@ test.describe('Schadensersatz-Bescheid', () => {
 		await dialog.getByRole('button', { name: 'Bescheid erstellen' }).click();
 
 		// Die Bestätigung nennt die Referenznummer.
-		await expect(page.getByText(/Bescheid 5830 /)).toBeVisible({ timeout: 10000 });
+		await expect(page.getByText(/Bescheid 4711 /)).toBeVisible({ timeout: 10000 });
 
 		// Und der Brief steht im vierten Reiter. Gesucht wird in der ZEILE des Kindes:
 		// Die Referenznummer steht auch in der Bestätigungsmeldung, ein Textabgleich über
@@ -147,7 +147,7 @@ test.describe('Schadensersatz-Bescheid', () => {
 		await page.getByRole('tab', { name: /Schadensersatz/ }).click();
 		const zeile = page.getByRole('row', { name: new RegExp(NACHNAME) });
 		await expect(zeile).toBeVisible();
-		await expect(zeile).toContainText(/5830 \d{4} 1234 \d{4}/);
+		await expect(zeile).toContainText(/4711 \d{4} 1234 \d{4}/);
 		await expect(zeile.getByRole('button', { name: 'Nachdruck' })).toBeVisible();
 		// Der Stand nennt den nächsten Schritt: Die Frist läuft, die Übergabe ist noch nicht
 		// möglich — und die Zeile „noch nicht erstellt" ist weg, es gibt genau eine.
@@ -168,7 +168,7 @@ test.describe('Schadensersatz-Bescheid', () => {
 		expect(zeilen.length, 'genau ein Bescheid').toBe(1);
 		const [nummer, positionen] = zeilen[0].split('|');
 		expect(nummer, 'Referenznummer im Format des Musterschreibens').toMatch(
-			/^5830 \d{4} 1234 \d{4}$/
+			/^4711 \d{4} 1234 \d{4}$/
 		);
 		expect(positionen, 'eine Position auf dem Brief').toBe('1');
 	});
@@ -193,7 +193,7 @@ test.describe('Schadensersatz-Bescheid', () => {
 			dialog.getByRole('checkbox', { name: /LMF-Verlustbuch .* in den Bescheid aufnehmen/ })
 		).toBeChecked();
 		await dialog.getByRole('button', { name: 'Bescheid erstellen' }).click();
-		await expect(page.getByText(/Bescheid 5830 /)).toBeVisible({ timeout: 10000 });
+		await expect(page.getByText(/Bescheid 4711 /)).toBeVisible({ timeout: 10000 });
 
 		// Die Ausleihe ist beendet: Das Kind ist aus der Mahnliste verschwunden und steht
 		// im Reiter „Schadensersatz" mit laufender Frist.
@@ -220,7 +220,7 @@ test.describe('Schadensersatz-Bescheid', () => {
 		expect(art, 'Fallgruppe des Briefs').toBe('nicht_zurueckgegeben');
 		expect(amBrief, 'Forderung hängt am Brief').toBe('t');
 		expect(beschreibung, 'Referenznummer in der Forderung').toMatch(
-			/Bescheid 5830 \d{4} 1234 \d{4}/
+			/Bescheid 4711 \d{4} 1234 \d{4}/
 		);
 	});
 });

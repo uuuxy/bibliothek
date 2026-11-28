@@ -37,8 +37,8 @@ func testBescheid() BescheidBrief {
 			Ort:     "Beispielhausen",
 		},
 		Geschaeftszeichen: "LMF-2026-014",
-		Bearbeiter:        "Frau Musterbuch",
-		Durchwahl:         "01234 5678-90",
+		Bearbeiter:        "Frau Beispiel",
+		Durchwahl:         "01234 5678-23",
 		BriefDatum:        time.Date(2026, 9, 10, 0, 0, 0, 0, time.Local),
 		FristBis:          time.Date(2026, 10, 8, 0, 0, 0, 0, time.Local),
 		NichtZurueckgegeben: []BescheidPosition{
@@ -51,7 +51,7 @@ func testBescheid() BescheidBrief {
 		Gesamtbetrag:   5540,
 		Zahlstelle:     "HCC-Schulbereich bei der Landesbank Hessen-Thüringen",
 		Bankverbindung: "Konto-Nr. 1002401\nBankleitzahl 500 500 00\nIBAN DE86500500000001002401\nBIC HELADEFFXXX",
-		Referenznummer: "5830 2026 1234 0001",
+		Referenznummer: "4711 2026 1234 0001",
 		Aufsicht:       "Staatlichen Schulamt für den Musterkreis und den Beispielkreis, Beispielallee 1-11, 12349 Musterheim",
 		Schulleitung:   "Dr. M. Beispiel, Schulleiterin",
 	}
@@ -82,7 +82,7 @@ func TestBescheidTraegtDenWortlautDerVorlage(t *testing.T) {
 		// Zahlung
 		"Gesamtbetrag", "55,40", "HCC-Schulbereich",
 		"IBAN DE86500500000001002401", "BIC HELADEFFXXX",
-		"Referenz-Nr", "5830 2026 1234 0001",
+		"Referenz-Nr", "4711 2026 1234 0001",
 		// Androhung und Schluss
 		"Verwaltungsvollstreckungsverfahrens",
 		"Mit freundlichen Gr", "Schulleiterin",

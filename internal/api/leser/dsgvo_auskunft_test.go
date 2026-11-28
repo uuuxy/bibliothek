@@ -83,7 +83,7 @@ func TestDSGVOAuskunft_HappyPathLiefertAlleSektionen(t *testing.T) {
 	mock.ExpectQuery(`FROM schadensersatz_bescheide`).
 		WithArgs(dsgvoTestID).
 		WillReturnRows(pgxmock.NewRows([]string{"referenznummer", "brief_datum", "frist_bis", "gesamtbetrag", "status"}).
-			AddRow("5830 2026 1234 0001", time.Now(), time.Now().Add(28*24*time.Hour), "43.40", "offen"))
+			AddRow("4711 2026 1234 0001", time.Now(), time.Now().Add(28*24*time.Hour), "43.40", "offen"))
 	mock.ExpectQuery(`FROM nachbuch_meldungen`).
 		WithArgs(dsgvoTestID).
 		WillReturnRows(pgxmock.NewRows([]string{"rolle", "barcode", "ergebnis", "grund", "gescannt_am", "quittiert_am"}))

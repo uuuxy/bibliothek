@@ -195,7 +195,9 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 	// erführe der Bildschirmleser nicht, ob die Bestellung bestätigt ist.
 	it('die Zeile der Bestellhistorie nennt den Stand auch im Namen des Knopfs', () => {
 		const screen = render(BestellHistorieTabelle, {
-			bestellungen: [{ ...gescheitert, lieferant_name: 'Musterbuch', mail_gescheitert_am: undefined }],
+			bestellungen: [
+				{ ...gescheitert, lieferant_name: 'Musterbuch', mail_gescheitert_am: undefined }
+			],
 			euro: String,
 			datum: () => '07.10.2026',
 			onOeffnen: () => {}

@@ -55,7 +55,7 @@ func TestSchuelerAnonymisierung_LeertAllePII(t *testing.T) {
 		     strasse, hausnummer, plz, ort, eltern_email,
 		     ist_gesperrt, block_reason, deleted_at, schul_eintritt_am)
 		VALUES ($1, $2, $3, '7b', '2011-05-05', 2030, $4,
-		        $5, '12a', '61250', $6, $7,
+		        $5, '12a', '12348', $6, $7,
 		        true, $8, now() - interval '200 days', '2022-08-29')
 		RETURNING id`,
 		barc, vn, nn, lusd, strdat, ortdat, email, grund).Scan(&id); err != nil {

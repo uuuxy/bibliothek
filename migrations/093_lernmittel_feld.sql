@@ -47,8 +47,7 @@ WHERE ist_lernmittel
   AND titel ~* '^\s*lmf[ -]'
   AND btrim(regexp_replace(titel, '^\s*lmf\s*-\s*|^\s*lmf\s+', '', 'i')) <> '';
 
--- 4) Teilindex: Die Lernmittel sind die Minderheit (474 von 14.858 Titeln im
---    Katalogisat), aber die Massenverlängerung, der Bestellbedarf und die
+-- 4) Teilindex: Die Lernmittel sind die Minderheit, aber die Massenverlängerung, der Bestellbedarf und die
 --    Statistik fragen genau nach ihnen.
 CREATE INDEX IF NOT EXISTS idx_titel_lernmittel
     ON buecher_titel (ist_lernmittel) WHERE ist_lernmittel;

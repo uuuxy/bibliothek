@@ -2,11 +2,11 @@ package service
 
 // dekodiereAltsoftwareEtikett rechnet aus dem Strichcode eines Etiketts von Altsoftware die
 // Mediennummer zurück. Altsoftware druckt sie als Klartext, codiert im Strichcode darunter aber
-// eine EAN-13. Gemessen an zwei Büchern der Erika-Muster-Schule (Aufdruck 76887, Scan
-// 7688700012351; Aufdruck 256789, Scan 2567890012363) ist der Aufbau:
+// eine EAN-13, hier an zwei erfundenen Nummern (Aufdruck 76887, Scan 7688700012351; Aufdruck
+// 234567, Scan 2345670012365):
 //
 //	[Mediennummer, rechts mit Nullen auf 8 Stellen aufgefüllt]
-//	[Altsoftware-Bibliotheksnummer, 3 Stellen (hier 395)]
+//	[Altsoftware-Bibliotheksnummer, 3 Stellen (hier 123)]
 //	[Stellenzahl der Mediennummer, 1 Stelle]
 //	[EAN-13-Prüfziffer]
 //

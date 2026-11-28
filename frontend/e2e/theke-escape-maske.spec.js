@@ -41,31 +41,31 @@ test.describe.serial('Theke: Escape bei offener Stammdaten-Maske', () => {
 
 	test('Escape in einem Feld lässt Akte und Eingabe stehen', async ({ page }) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		await page.keyboard.press('Escape');
 
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 		await expect(rueckfrage(page)).toHaveCount(0);
 	});
 
 	test('Escape in der offenen Klassenliste schließt nur die Liste', async ({ page }) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		await page.locator('#klasse').click();
 		await expect(page.getByRole('listbox')).toBeVisible();
 		await page.keyboard.press('Escape');
 
 		await expect(page.getByRole('listbox')).toHaveCount(0);
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 	});
 
 	test('Escape neben den Feldern fragt; Escape in der Frage lässt die Eingabe stehen', async ({
 		page
 	}) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		await fokusAusDenFeldern(page);
 
 		await page.keyboard.press('Escape');
@@ -73,12 +73,12 @@ test.describe.serial('Theke: Escape bei offener Stammdaten-Maske', () => {
 		await page.keyboard.press('Escape');
 		await expect(rueckfrage(page), 'Escape schließt nur die Frage').toHaveCount(0);
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		await fokusAusDenFeldern(page);
 		await page.keyboard.press('Escape');
 		await rueckfrage(page).getByRole('button', { name: 'Bleiben' }).click();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		await fokusAusDenFeldern(page);
 		await page.keyboard.press('Escape');

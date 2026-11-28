@@ -45,7 +45,7 @@ func TestIstNamensteilGleich(t *testing.T) {
 		a, b string
 		soll bool
 	}{
-		{"Müller", "Mueller", true}, {"Al-Sayed", "Al Sayed", true}, {"Ayman Zweitname", "Ayman", true},
+		{"Müller", "Mueller", true}, {"Al-Sayed", "Al Sayed", true}, {"Testkind Zweitname", "Testkind", true},
 		{"Anna", "anna ", true}, {"Anna", "Hanna", false}, {"", "Anna", false},
 	}
 	for _, f := range faelle {
@@ -227,8 +227,8 @@ func TestBewertePaar_ZwillingNieSicher(t *testing.T) {
 		t.Errorf("Grund muss das Gegen-Signal nennen: %q", k.grund)
 	}
 	// Vorname-Tippfehler ohne Präfix-Beziehung ebenso: nur vermutlich.
-	aiman := bestandsZeile("s", "Ayman", "Sharaf", "05F1", geb, eintritt)
-	k, _ = bewertePaar(0, Zeile{Vorname: "Aiman", Nachname: "Sharaf", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, &aiman)
+	karyn := bestandsZeile("s", "Karyn", "Testmann", "05F1", geb, eintritt)
+	k, _ = bewertePaar(0, Zeile{Vorname: "Karin", Nachname: "Testmann", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, &karyn)
 	if k.sicher {
 		t.Errorf("abweichender Vorname bei gleichem Datum: nicht sicher, bekam %+v", k)
 	}

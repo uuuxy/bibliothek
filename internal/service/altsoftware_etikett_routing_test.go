@@ -51,11 +51,11 @@ func TestVerarbeiteEingabe_UnbekanntesEtikettFaelltAufSuche(t *testing.T) {
 		leserAbfragen:   &weicheLeserAttrappe{leser: map[string]*repository.Leser{}},
 	}
 
-	res, err := svc.VerarbeiteEingabe(context.Background(), OmniboxEingabe{Text: "2567890012363", BearbeiterID: "staff"})
+	res, err := svc.VerarbeiteEingabe(context.Background(), OmniboxEingabe{Text: "2345670012365", BearbeiterID: "staff"})
 	if err != nil {
 		t.Fatalf("VerarbeiteEingabe: %v", err)
 	}
 	if res.Art != "search_results" {
-		t.Fatalf("VerarbeiteEingabe(2567890012363) = Art %q, erwartet die Suche", res.Art)
+		t.Fatalf("VerarbeiteEingabe(2345670012365) = Art %q, erwartet die Suche", res.Art)
 	}
 }

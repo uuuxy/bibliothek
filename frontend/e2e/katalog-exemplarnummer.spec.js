@@ -8,11 +8,11 @@ import { uiLogin, gehZu, querySQL, seedSQL, uniqueSuffix, scanneWieScanner } fro
 
 /**
  * Der EAN-13 eines Altsoftware-Etiketts zur Mediennummer: rechts auf 8 Stellen mit Nullen, die
- * Bibliotheksnummer 395, die Stellenzahl, die Prüfziffer (internal/service/altsoftware_etikett.go).
+ * Bibliotheksnummer 123, die Stellenzahl, die Prüfziffer (internal/service/altsoftware_etikett.go).
  * @param {string} nummer
  */
 function altsoftwareEtikett(nummer) {
-	const daten = nummer.padEnd(8, '0') + '395' + nummer.length;
+	const daten = nummer.padEnd(8, '0') + '123' + nummer.length;
 	const summe = [...daten].reduce((s, z, i) => s + Number(z) * (i % 2 ? 3 : 1), 0);
 	return daten + ((10 - (summe % 10)) % 10);
 }

@@ -24,7 +24,7 @@ func einTestEtikett() []buchetikett.Etikett {
 
 func TestBestellmailEtikettenTragenKonfiguriertenVermerk(t *testing.T) {
 	kopf := buchetikett.KopfAus(&repository.SystemEinstellungen{
-		SchuleName: "Testschule", EtikettEigentumsvermerk: "Eigentum des Beispielkreises"})
+		SchuleName: "Testschule", EtikettEigentumsvermerk: "Eigentum des Musterkreises"})
 	boegen, err := etikettenboegen(einTestEtikett(), kopf, false)
 	if err != nil {
 		t.Fatalf("etikettenboegen: %v", err)
@@ -34,7 +34,7 @@ func TestBestellmailEtikettenTragenKonfiguriertenVermerk(t *testing.T) {
 	}
 	for _, b := range boegen {
 		text := pdftest.Suchtext(t, b.Inhalt)
-		if !strings.Contains(text, "Eigentum des Beispielkreises") {
+		if !strings.Contains(text, "Eigentum des Musterkreises") {
 			t.Errorf("%s: konfigurierter Eigentumsvermerk fehlt auf dem Bogen", b.Name)
 		}
 		if strings.Contains(text, repository.EigentumsvermerkVorgabe) {

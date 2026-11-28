@@ -104,7 +104,7 @@ func TestBeschreibeFehlerTraegtKeineDatenwerte(t *testing.T) {
 	if strings.Contains(text, adresse) {
 		t.Errorf("die echte Adresse steht in der Protokollzeile: %s", text)
 	}
-	if strings.Contains(text, "mustermann") || strings.Contains(text, "erika-muster-schule") {
+	if strings.Contains(text, "mustermann") || strings.Contains(text, "musterschule") {
 		t.Errorf("ein Bestandteil der Adresse steht in der Protokollzeile: %s", text)
 	}
 	// Diagnosewert muss erhalten bleiben, sonst ist die Schwärzung ein Rückschritt.

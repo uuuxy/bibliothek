@@ -58,7 +58,7 @@ func TestAbgangsbuch_DrucktAbschnitteZahlenUndHinweise(t *testing.T) {
 				{Datum: tag.AddDate(0, 0, 2), Anzahl: 1, Barcodes: "B-00816", Titel: "Atlas", Signatur: "Erd 1", GrundText: "Sonstiges"}}},
 		},
 		Gesamt: 9, OhneZeitpunkt: 7, AusKatalogGeloescht: 3,
-	}, SchuleInfo{Name: "Erika-Muster-Schule", Strasse: "Schulstr. 1", PLZ: "61440", Ort: "Oberursel"})
+	}, SchuleInfo{Name: "Erika-Muster-Schule", Strasse: "Schulstr. 1", PLZ: "12347", Ort: "Musterstadt"})
 
 	pruefeBlatt(t, buchText(t, roh, err), []string{
 		"Abgangsbuch", "Erika-Muster-Schule", "Zeitraum: 16.03.2026 bis 15.09.2026",

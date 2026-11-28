@@ -239,9 +239,9 @@ func TestThekenAuskunftLiestAlteAufdrucke(t *testing.T) {
 
 // altsoftwareEtikett baut den Strichcode, den Altsoftware zu einer Mediennummer druckt: die Nummer mit
 // Nullen auf acht Stellen, die Bibliotheksnummer, die Stellenzahl und die Prüfziffer der EAN-13
-// (zu 76887 gemessen: 7688700012351).
+// (zu 76887: 7688700012351).
 func altsoftwareEtikett(nummer string) string {
-	daten := nummer + strings.Repeat("0", 8-len(nummer)) + "395" + strconv.Itoa(len(nummer))
+	daten := nummer + strings.Repeat("0", 8-len(nummer)) + "123" + strconv.Itoa(len(nummer))
 	summe := 0
 	for i, c := range daten {
 		gewicht := 1

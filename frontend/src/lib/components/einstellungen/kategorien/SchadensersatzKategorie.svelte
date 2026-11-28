@@ -124,7 +124,7 @@
 				id="bescheid-bereich"
 				etikett="Nummer des Schulamtsbereichs"
 				bind:value={bereichNr}
-				placeholder="z. B. 5830"
+				placeholder="z. B. 4711"
 			/>
 			<Feld
 				id="bescheid-schulnummer"

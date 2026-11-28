@@ -73,20 +73,20 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 
 	test('ein Scan bei Ungespeichertem bucht nicht und sagt warum', async ({ page }) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		await maske(page).click();
 
 		await scanneWieScanner(page, BUCH);
 		await expect(page.getByText(GRUND)).toBeVisible();
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 		expect(offeneAusleihen(BUCH), 'nichts verliehen').toBe('0');
 
 		// Auch der Ausweis eines anderen Lesers wechselt nicht.
 		await maske(page).click();
 		await scanneWieScanner(page, ZWEITER);
 		await expect(page.getByText(GRUND)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 		await expect(page.getByText(`${VORNAME} E2E · ${AUSWEIS}`)).toBeVisible();
 
 		await verwirfMaske(page);
@@ -99,7 +99,7 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 		browser
 	}) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 
 		const kontext = await browser.newContext();
 		const andererPlatz = await kontext.newPage();
@@ -116,7 +116,7 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 		// Die Meldung des anderen Platzes kommt über die Live-Leitung in Millisekunden an.
 		await page.waitForTimeout(1500);
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		// Nach dem Schließen holt die Akte das Neuladen nach.
 		await verwirfMaske(page);
@@ -126,12 +126,12 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 
 	test('die Schnellrückgabe fragt, bevor sie die Akte schließt', async ({ page }) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 
 		await schnellrueckgabe(page).click();
 		await rueckfrage(page).getByRole('button', { name: 'Bleiben' }).click();
 		await expect(schnellrueckgabe(page)).toHaveAttribute('aria-pressed', 'false');
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		await schnellrueckgabe(page).click();
 		await rueckfrage(page).getByRole('button', { name: 'Verwerfen und weiter' }).click();

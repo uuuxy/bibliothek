@@ -118,7 +118,7 @@ func TestZugangsbuchPDF_AbschnitteUndHinweis(t *testing.T) {
 		},
 	}
 
-	roh, err := pdf.ErzeugeZugangsbuch(zugangsbuchBlatt(zugangsbuchAntwortAus(buch)), pdf.SchuleInfo{Name: "Erika-Muster-Schule", Strasse: "Schulstr. 1", PLZ: "61440", Ort: "Oberursel"})
+	roh, err := pdf.ErzeugeZugangsbuch(zugangsbuchBlatt(zugangsbuchAntwortAus(buch)), pdf.SchuleInfo{Name: "Erika-Muster-Schule", Strasse: "Schulstr. 1", PLZ: "12347", Ort: "Musterstadt"})
 	if err != nil {
 		t.Fatalf("Zugangsbuch drucken: %v", err)
 	}

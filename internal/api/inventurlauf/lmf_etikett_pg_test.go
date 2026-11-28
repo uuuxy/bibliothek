@@ -88,7 +88,7 @@ func TestScanVerbuchen_AlteAufdruckeWieAnDerTheke(t *testing.T) {
 	for _, fall := range []struct {
 		name, nummer, scan string
 	}{
-		// Gemessen an einem Buch der Schule: Aufdruck 76887, Scan 7688700012351.
+		// Altsoftware-Etikett: Aufdruck 76887, Scan 7688700012351.
 		{"Etikett von Altsoftware", "76887", "7688700012351"},
 		{"Code 39 mit Prüfzeichen", code39Nummer, code39Nummer + string(pruefzeichen)},
 	} {

@@ -9,7 +9,7 @@ import { mitVereinheitlichterNummer, normalisiereScan, ordneScanEin } from './sc
 // funktionierte — deshalb hier jede Form, die an der Theke wirklich ueber den Tisch geht.
 describe('Scan ohne Netz einordnen', () => {
 	// Die Barcode-Liste des Rechners, klein gehalten: zwei nackte Altsoftware-Nummern.
-	const liste = new Set(['76887', '256789']);
+	const liste = new Set(['76887', '234567']);
 	/** @param {string} n */
 	const istBuch = (n) => liste.has(n);
 	/** @param {string} s */
@@ -156,16 +156,16 @@ describe('Handscanner mit amerikanischer Tastatur an einem deutschen Rechner', (
 describe('Aufdruck mit Code-39-Prüfzeichen (Etiketten von früher)', () => {
 	// „76887" ist eine nackte Altsoftware-Mediennummer aus dem Altbestand; ihr Prüfzeichen ist
 	// ein Bindestrich (code39.faelle.json).
-	const listeKennt58968 = (/** @type {string} */ n) => n === '76887';
+	const listeKennt76887 = (/** @type {string} */ n) => n === '76887';
 
 	it('findet das Buch über die gekürzte Nummer', () => {
-		expect(ordneScanEin('76887-', listeKennt58968)).toEqual({ art: 'buch', nummer: '76887' });
+		expect(ordneScanEin('76887-', listeKennt76887)).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
 	it('bucht unter der NUMMER, nicht unter dem Aufdruck', () => {
 		// Der Server kennt nur „76887". Käme hier der volle Scan zurück, scheiterte das
 		// Nachbuchen später — und zwar erst, wenn das Netz wieder da ist.
-		expect(ordneScanEin('76887-', listeKennt58968).nummer).not.toBe('76887-');
+		expect(ordneScanEin('76887-', listeKennt76887).nummer).not.toBe('76887-');
 	});
 
 	it('rät nicht, wenn die gekürzte Nummer nicht in der Liste steht', () => {
@@ -178,7 +178,7 @@ describe('Aufdruck mit Code-39-Prüfzeichen (Etiketten von früher)', () => {
 	it('lässt einen Scan OHNE Prüfzeichen unverändert', () => {
 		// Der Normalfall seit dem 17.09.2026: Code 128. Er wird roh gefunden, und die
 		// Nachsicht fasst ihn nie an.
-		expect(ordneScanEin('76887', listeKennt58968)).toEqual({ art: 'buch', nummer: '76887' });
+		expect(ordneScanEin('76887', listeKennt76887)).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
 	it('greift erst NACH der Altsoftware-Rückrechnung', () => {

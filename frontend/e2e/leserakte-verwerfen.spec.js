@@ -40,7 +40,7 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 
 	test('fragt vor dem Verwerfen; „Bleiben" lässt die Eingabe stehen', async ({ page }) => {
 		await oeffneMaske(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		await zurueck(page).click();
 
 		await expect(rueckfrage(page)).toBeVisible();
@@ -50,7 +50,7 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 		).toBeFocused();
 		await rueckfrage(page).getByRole('button', { name: 'Bleiben' }).click();
 		await expect(rueckfrage(page)).toHaveCount(0);
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		await zurueck(page).click();
 		await rueckfrage(page).getByRole('button', { name: 'Verwerfen' }).click();
@@ -67,13 +67,13 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 
 	test('der Wechsel der Seite fragt ebenso', async ({ page }) => {
 		await oeffneMaske(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 
 		await menuepunkt(page, 'Ausleihe').click();
 		await expect(rueckfrage(page)).toBeVisible();
 		await rueckfrage(page).getByRole('button', { name: 'Bleiben' }).click();
 		await expect(page).toHaveURL(/\/schuelerdatei/);
-		await expect(page.locator('#ort'), 'die Eingabe steht noch').toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort'), 'die Eingabe steht noch').toHaveValue('Beispielstadt');
 
 		await menuepunkt(page, 'Ausleihe').click();
 		await rueckfrage(page).getByRole('button', { name: 'Verwerfen und weiter' }).click();
@@ -85,7 +85,7 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 		page
 	}) => {
 		await oeffneMaske(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		/** @type {string[]} */
 		const dialoge = [];
 		page.on('dialog', (dialog) => {

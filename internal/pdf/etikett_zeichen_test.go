@@ -12,7 +12,7 @@ import (
 // vom Drucker. Geprüft wird am fertigen PDF, nicht am Aufruf (drei Wege, ein Inhaltsstrom).
 func TestBuchEtikettenDruckenZeichenAusserhalbVonCp1252(t *testing.T) {
 	etiketten := []BuchEtikett{{
-		Schulname: "Erika-Muster-Schule, Beispielhausen",
+		Schulname: "Erika-Muster-Schule, Beispielstadt",
 		BarcodeID: "100000000001", Titel: "Şafak, Łukasz und Wiśniewski",
 		Signatur: "Lit 5", AnschaffungsJahr: "2026", Eigentumsvermerk: "Eigentum des Landes Hessen",
 	}}

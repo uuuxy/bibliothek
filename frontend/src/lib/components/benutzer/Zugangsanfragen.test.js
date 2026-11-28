@@ -77,8 +77,8 @@ describe('Zugangsanfragen', () => {
 				{
 					vorname: 'erika',
 					nachname: 'Musterfrau ',
-					email: 'altsoftware-4908@altsoftware.invalid',
-					barcode_id: 'L-4908',
+					email: 'altsoftware-1234@altsoftware.invalid',
+					barcode_id: 'L-1234',
 					leser_id: 'leser-altsoftware',
 					aktiv: true,
 					zugang_beantragt_am: null
@@ -86,7 +86,7 @@ describe('Zugangsanfragen', () => {
 			]
 		});
 		const text = screen.getByRole('status').textContent ?? '';
-		expect(text).toContain('Ausweis L-4908');
+		expect(text).toContain('Ausweis L-1234');
 		expect(text).toContain('steht schon aus der Altsoftware-Übernahme im Bestand');
 	});
 

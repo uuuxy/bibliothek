@@ -12,7 +12,7 @@ import (
 // Online rechnet der Server ein 13-stelliges Altsoftware-Etikett auf die Exemplarnummer zurück
 // (dekodiereAltsoftwareEtikett). Ohne Netz muss der Theken-Rechner dasselbe tun
 // (frontend/src/lib/utils/altsoftwareEtikett.js) und die Nummer dann in der Barcode-Liste nachschlagen:
-// Die Liste führt nur die Nummern, und auf dem Server tragen 30.658 von 34.777 Exemplaren die
+// Die Liste führt nur die Nummern, und auf dem Server tragen die meisten Exemplare die
 // nackte Nummer. Rechneten die beiden Seiten verschieden, gälte ein Buch offline als unklar,
 // das online gebucht wird — oder umgekehrt.
 //

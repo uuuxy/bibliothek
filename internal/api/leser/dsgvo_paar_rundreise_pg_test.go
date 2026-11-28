@@ -108,7 +108,7 @@ func TestDSGVORundreise_EndgueltigesLoeschenTilgtWasDieAuskunftZeigt(t *testing.
 				INSERT INTO schadensersatz_bescheide
 					(schueler_id, mittel, kassenjahr, laufende_nr, referenznummer, frist_bis,
 					 gesamtbetrag, empfaenger_snapshot)
-				VALUES ($1, 'land', 2026, 1, '5830 2026 1234 0001', CURRENT_DATE + 28, 24.90,
+				VALUES ($1, 'land', 2026, 1, '4711 2026 1234 0001', CURRENT_DATE + 28, 24.90,
 					jsonb_build_object('name', $2::text, 'strasse', 'Rundreiseweg'))`, sid, entl)
 		case "benutzer":
 			// Ein Zugangskonto, das auf diesen Leser zeigt (Migration 123). Nach der

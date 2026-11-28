@@ -220,7 +220,7 @@ func TestZusammenfuehren_JedeTabelleWandert(t *testing.T) {
 		case "schadensersatz_bescheide":
 			exec(`INSERT INTO schadensersatz_bescheide
 					(schueler_id, mittel, kassenjahr, laufende_nr, referenznummer, frist_bis, gesamtbetrag, empfaenger_snapshot)
-				VALUES ($1, 'land', 2026, 1, '5830 2026 1234 0001', CURRENT_DATE + 28, 24.90,
+				VALUES ($1, 'land', 2026, 1, '4711 2026 1234 0001', CURRENT_DATE + 28, 24.90,
 					jsonb_build_object('name', 'Quelle Tabelle'))`, quelle)
 			zaehlungen = append(zaehlungen, zaehlung{"schadensersatz_bescheide", `SELECT count(*) FROM schadensersatz_bescheide WHERE schueler_id = $1`})
 		case "audit_log":

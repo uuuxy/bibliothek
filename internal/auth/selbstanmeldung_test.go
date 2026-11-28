@@ -17,7 +17,7 @@ func TestDarfSichSelbstAnmelden(t *testing.T) {
 		warum  string
 	}{
 		{"nina.berger@musterschule.example", true, "regulärer Fall"},
-		{"Nina.Berger@Musterschule.example", true, "Groß-/Kleinschreibung ist egal"},
+		{"Nina.Berger@Musterschule.EXAMPLE", true, "Groß-/Kleinschreibung ist egal"},
 		{"n@musterschule.example", true, "ein Zeichen vor dem @ reicht"},
 		{"a@fremde-schule.de", false, "fremde Domain"},
 		{"a@boesemusterschule.example", false, "Suffix-Falle: endet auf die Domain, ist sie aber nicht"},

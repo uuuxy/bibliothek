@@ -281,7 +281,7 @@ func TestAbgangsbuchPDF_ZweiAbschnitteUndHinweis(t *testing.T) {
 		AusKatalogGeloescht: 3,
 	}
 
-	roh, err := pdf.ErzeugeAbgangsbuch(abgangsbuchBlatt(abgangsbuchAntwortAus(buch)), pdf.SchuleInfo{Name: "Erika-Muster-Schule", Strasse: "Schulstr. 1", PLZ: "61440", Ort: "Oberursel"})
+	roh, err := pdf.ErzeugeAbgangsbuch(abgangsbuchBlatt(abgangsbuchAntwortAus(buch)), pdf.SchuleInfo{Name: "Erika-Muster-Schule", Strasse: "Schulstr. 1", PLZ: "12347", Ort: "Musterstadt"})
 	if err != nil {
 		t.Fatalf("Abgangsbuch drucken: %v", err)
 	}

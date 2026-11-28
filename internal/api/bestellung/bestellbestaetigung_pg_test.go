@@ -50,7 +50,7 @@ func bestaetigeVonHand(srv *Tueren, bestellungID, body string) *httptest.Respons
 	return rec
 }
 
-// Der externe Bestätigungsschritt (Musterbuch-Link) lässt sich in Bibliosys nachtragen,
+// Der externe Bestätigungsschritt (Link des Lieferanten) lässt sich in Bibliosys nachtragen,
 // wenn der Lieferant dafür freigeschaltet ist.
 func TestBestellungBestaetigen_Erfolg(t *testing.T) {
 	pool := pgtest.Pool(t)
