@@ -54,15 +54,20 @@
 	<!-- Foto -->
 	<div class="relative group">
 		{#if fotoQuelle && fotoQuelle !== fehlgeschlagen}
+			<!-- Die Breite ist fest, die Höhe kommt vom Foto: Littera und die Kamera liefern
+			     verschiedene Formen, und keine wird beschnitten. width und height halten den Platz
+			     frei, bis das Foto da ist. -->
 			<img
 				src={fotoQuelle}
 				alt="Passbild"
-				class="w-28 h-28 object-cover rounded-2xl border border-outline-variant"
+				width="279"
+				height="350"
+				class="w-36 rounded-2xl border border-outline-variant"
 				onerror={() => (fehlgeschlagen = fotoQuelle)}
 			/>
 		{:else}
 			<div
-				class="w-28 h-28 rounded-2xl flex items-center justify-center bg-primary-container text-on-primary-container font-bold text-4xl tracking-tight select-none"
+				class="w-36 aspect-4/5 rounded-2xl flex items-center justify-center bg-primary-container text-on-primary-container font-bold text-4xl tracking-tight select-none"
 				aria-hidden="true"
 			>
 				{initials}
