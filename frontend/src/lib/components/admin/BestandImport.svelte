@@ -60,8 +60,7 @@
 			accept=".csv"
 			onchange={(e) => (datei = nimmDatei(e))}
 			disabled={laeuft}
-			class="sr-only"
-			tabindex="-1"
+			class="hidden"
 			data-testid="bestandimport-datei"
 		/>
 		<Button variant="secondary" onclick={() => dateiFeld?.click()} disabled={laeuft}>

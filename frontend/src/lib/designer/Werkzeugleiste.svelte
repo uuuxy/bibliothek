@@ -139,8 +139,7 @@
 			type="file"
 			accept="image/*"
 			multiple
-			class="sr-only"
-			tabindex="-1"
+			class="hidden"
 			onchange={ladeBilderHoch}
 		/>
 

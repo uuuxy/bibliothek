@@ -190,6 +190,7 @@
 				<input
 					type="file"
 					accept="image/*"
+					aria-label="Bild"
 					onchange={ladeBildHoch}
 					class="w-full text-xs text-on-surface-variant file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-label-small file:bg-surface-container file:text-on-surface hover:file:bg-surface-container-highest cursor-pointer"
 				/>

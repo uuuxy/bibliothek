@@ -62,8 +62,7 @@
 			accept=".xml,.csv,.xlsx"
 			onchange={(e) => (datei = nimmDatei(e))}
 			disabled={isImporting}
-			class="sr-only"
-			tabindex="-1"
+			class="hidden"
 		/>
 		<Button variant="secondary" onclick={() => dateiFeld?.click()} disabled={isImporting}>
 			{datei ? datei.name : 'Datei auswählen …'}
