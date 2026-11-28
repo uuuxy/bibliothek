@@ -183,7 +183,6 @@
 			</div>
 		{/if}
 
-		<!-- Image panel -->
 		{#if isImageType}
 			<div class="space-y-3 pt-2 border-t border-outline-variant">
 				<span class="text-xs font-medium text-on-surface-variant block">Bild</span>
