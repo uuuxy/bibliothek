@@ -33,6 +33,38 @@ async function scanne(page, code) {
 }
 
 /**
+ * Wie weit der Text einer Zeile höchstens neben ihrer Mitte steht. Bricht etwas um, steht es darüber
+ * oder darunter. Die Höhe der Zeile sagt es nicht: Sie kommt vom Cover, und daneben passen zwei
+ * Zeilen Text. Was über der Zeile schwebt, zählt nicht: die Einblendung des Covers unter dem Zeiger
+ * und Text, den nur Vorlesegeräte lesen.
+ * @param {import('@playwright/test').Locator} zeile
+ */
+function versatzDerTexte(zeile) {
+	return zeile.evaluate((z) => {
+		const kasten = z.getBoundingClientRect();
+		const mitte = kasten.top + kasten.height / 2;
+		const schwebt = (/** @type {Element | null} */ e) => {
+			for (; e && e !== z; e = e.parentElement) {
+				if (/absolute|fixed/.test(getComputedStyle(e).position)) return true;
+			}
+			return false;
+		};
+		const texte = document.createTreeWalker(z, NodeFilter.SHOW_TEXT);
+		let groesster = 0;
+		while (texte.nextNode()) {
+			const text = texte.currentNode;
+			if (!text.textContent?.trim() || schwebt(text.parentElement)) continue;
+			const bereich = document.createRange();
+			bereich.selectNodeContents(text);
+			for (const r of bereich.getClientRects()) {
+				groesster = Math.max(groesster, Math.abs(r.top + r.height / 2 - mitte));
+			}
+		}
+		return groesster;
+	});
+}
+
+/**
  * Jeder Titel hat Breite zum Lesen, und jedes Buch steht in einer Zeile.
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Locator} tabelle
@@ -42,12 +74,11 @@ async function titelSindZuLesen(page, tabelle) {
 		const text = tabelle.getByText(titel, { exact: true });
 		const zeile = tabelle.getByRole('row').filter({ has: page.getByText(titel, { exact: true }) });
 		const titelKasten = await text.boundingBox();
-		const zeilenKasten = await zeile.boundingBox();
 		expect(titelKasten?.width ?? 0, `„${titel}“ hat keine Breite zum Lesen`).toBeGreaterThanOrEqual(
 			140
 		);
-		expect(zeilenKasten?.height ?? 999, `„${titel}“ steht in mehr als einer Zeile`).toBeLessThan(
-			56
+		expect(await versatzDerTexte(zeile), `„${titel}“ steht in mehr als einer Zeile`).toBeLessThan(
+			8
 		);
 	}
 }

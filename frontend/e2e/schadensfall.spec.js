@@ -67,16 +67,11 @@ test('Schadensfall: melden beendet Ausleihe und öffnet Forderung', async ({ pag
 	await expect(page.getByText(/Verlust oder Schaden gebucht/)).toBeVisible();
 	expect(popups, 'kein PDF-Fenster nach dem Melden').toBe(0);
 
-	// Die Ausleihe ist beendet — das Buch verschwindet aus der AUSLEIH-Liste.
-	// Bewusst auf die Karte gescopet (Kartenwurzel = div, dessen Kopfzeilen-div das h3
-	// trägt): Seit der Gebühren-Sektion (16.08.2026) taucht derselbe Titel rechtmäßig
-	// in der Forderungsliste wieder auf — ein seitenweites not.toBeVisible würde die
-	// neue Wahrheit als Fehler melden.
-	const ausleihKarte = page.locator('div:has(> div > h3:text-matches("[0-9]+ Ausleihen?"))');
-	// Wache gegen leer-grünes Scoping: Erst belegen, dass der Karten-Locator überhaupt
-	// etwas findet — sonst wäre das not.toBeVisible darunter vakuum-grün.
-	await expect(ausleihKarte).toBeVisible();
-	await expect(ausleihKarte.getByText(`E2E-Schadenbuch-${suffix}`)).not.toBeVisible();
+	// Die Ausleihe ist beendet. Es war die einzige: Die Zahl neben den Reitern und die leere Liste
+	// sagen es. Der Titel selbst steht zu Recht noch auf der Seite, in der Liste der Forderungen.
+	await expect(page.getByText('0 Ausleihen', { exact: true })).toBeVisible();
+	await expect(page.getByText('Keine Ausleihen', { exact: true })).toBeVisible();
+	await expect(page.getByRole('table', { name: 'Ausleihen' })).toHaveCount(0);
 
 	// ... und steht als offene Forderung im Reiter „Gebühren & Schäden". Die Zahl am Reiter
 	// und die Zeile im Konto-Status sagen es, bevor jemand den Reiter öffnet.
