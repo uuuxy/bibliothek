@@ -568,7 +568,7 @@ Maßgeblich ist `go.mod`.
 | `xuri/excelize/v2`                                 | Excel lesen, nur über `internal/pkg/xlsxgrenze`                          |
 | `robfig/cron/v3`, `minio/minio-go/v7`              | Zeitplan auf UTC (A16); optionaler S3-Upload (A17)                       |
 | `google/uuid`, `klauspost/compress`                | Kennungen; gzip der Antworten                                            |
-| `golang.org/x/crypto`, `x/image`, `x/net`, `x/text` | Argon2id und scrypt; Cover skalieren; Zeichensatz; Unicode-Normalform und Sortierung |
+| `golang.org/x/crypto`, `x/image`, `x/text`         | Argon2id und scrypt; Cover skalieren; Unicode-Normalform und Sortierung  |
 | `pgxmock/v5`, `go-cmp`, `gocognit`, `x/tools`      | Nur in Tests                                                             |
 
 ---
