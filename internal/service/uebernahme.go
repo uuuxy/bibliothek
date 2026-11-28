@@ -113,14 +113,22 @@ func (d *UebernahmeDienst) Starte(ctx context.Context, auftrag UebernahmeAuftrag
 	if err := d.belege(auftrag); err != nil {
 		return err
 	}
+	// Auch eine Panik beim Öffnen gibt den Dienst frei: Sonst hieße es bis zum Neustart des
+	// Programms, es laufe schon eine Übernahme.
+	begonnen := false
+	defer func() {
+		if !begonnen {
+			d.gibFrei()
+		}
+	}()
 	paket, ab, err := d.oeffne(ctx, auftrag)
 	if err != nil {
-		d.gibFrei()
 		return err
 	}
 	// Der Lauf erbt die Werte der Anfrage, nicht ihr Ende.
 	laufKontext, abbrechen := context.WithTimeout(context.WithoutCancel(ctx), uebernahmeFrist)
 	d.vergissErgebnis()
+	begonnen = true
 	d.laeufe.Go(func() {
 		defer abbrechen()
 		defer d.gibFrei()

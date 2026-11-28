@@ -96,6 +96,30 @@ func TestUebernahmeUeberlebtDieAnfrage(t *testing.T) {
 	}
 }
 
+// panischerPool stürzt bei der ersten Abfrage ab.
+type panischerPool struct{ db.Pool }
+
+func (panischerPool) QueryRow(context.Context, string, ...any) pgx.Row { panic("probe") }
+
+// Ein Absturz beim Öffnen des Pakets, noch in der Anfrage, gibt den Dienst frei: Sonst hieße es bis
+// zum Neustart des Programms, es laufe schon eine Übernahme.
+func TestUebernahmeNachAbsturzBeimOeffnen(t *testing.T) {
+	d := NewUebernahmeDienst(panischerPool{})
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Error("Starte kehrte zurück, erwartet einen Absturz")
+			}
+		}()
+		if err := d.Starte(t.Context(), probelauf(leeresPaket(t, "", ""))); err != nil {
+			t.Errorf("Starte = %v, erwartet einen Absturz", err)
+		}
+	}()
+	if s := d.Stand(); s.Laeuft || s.Schritt != "" {
+		t.Errorf("Stand nach dem Absturz = %+v, erwartet einen freien Dienst", s)
+	}
+}
+
 // Ein Absturz des Laufs reißt das Programm nicht mit, steht als Ergebnis da und gibt den nächsten
 // Lauf frei; ein Probelauf, der abstürzte, erlaubt keine Übernahme.
 func TestUebernahmeNachAbsturz(t *testing.T) {
