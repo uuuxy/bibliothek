@@ -67,8 +67,7 @@
 					schluessel = crypto.randomUUID();
 				}}
 				disabled={laeuft}
-				class="sr-only"
-				tabindex="-1"
+				class="hidden"
 				data-testid="listenimport-datei"
 			/>
 			<Button variant="secondary" onclick={() => dateiFeld?.click()} disabled={laeuft}>

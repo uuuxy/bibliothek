@@ -71,8 +71,7 @@
 				accept=".littera"
 				onchange={beiDateiwahl}
 				disabled={paket.laeuft}
-				class="sr-only"
-				tabindex="-1"
+				class="hidden"
 				data-testid="litterapaket-datei"
 			/>
 			<Button variant="secondary" onclick={() => dateiFeld?.click()} disabled={paket.laeuft}>
