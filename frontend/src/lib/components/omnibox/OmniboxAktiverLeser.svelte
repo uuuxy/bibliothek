@@ -10,8 +10,8 @@
 
 	// In aktiverLeser steht ein Leser, Schüler oder Kollege, und beide bekommen dieselbe Akte:
 	// Die Theke muss sehen, welche Bücher der Mensch vor ihr hat, und das ist bei einem
-	// Kollegen dieselbe Frage wie bei einem Kind. Was an ihm anders ist (keine Klasse, Frist
-	// ein Jahr), sagen die Akte selbst und der Hinweis darüber.
+	// Kollegen dieselbe Frage wie bei einem Kind. Was an ihm anders ist (keine Klasse,
+	// Dauerleihe), sagt die Akte selbst.
 	const leser = $derived(omniboxStore.aktiverLeser);
 	// Die Akte steht hinter view_students; die Theke hängt an perform_actions. Ohne das Recht, ab
 	// Werk bei Helfern, zeigt sie den Kopf aus dem, was die Antwort auf den Scan schon trägt.
@@ -24,7 +24,7 @@
 </script>
 
 {#if leser}
-	<!-- Fremdrückgabe-, Abholfach- und Kollegiums-Banner (200-Zeilen-Regel: eigene Datei). -->
+	<!-- Hinweise zu Fremdrückgabe, Abholfach und Schulbuch (200-Zeilen-Regel: eigene Datei). -->
 	<OmniboxThekeHinweise />
 	{#if darfAkte}
 		<Leserakte
