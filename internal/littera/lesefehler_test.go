@@ -10,7 +10,7 @@ import (
 
 // Ein kaputter Export ist ein Fehler, kein leerer Bestand.
 //
-// mdb-export schreibt die Kopfzeile auch für eine leere Tabelle. Eine Datei ohne Kopfzeile
+// littera-paket schreibt die Kopfzeile auch für eine leere Tabelle. Eine Datei ohne Kopfzeile
 // ist deshalb abgebrochen oder falsch erzeugt — und ein Import, der daraus „0 Titel"
 // macht, meldet Erfolg für einen Lauf, der nichts gelesen hat. Dasselbe gilt für einen
 // Abbruch mitten in der Datei: Die Zeilen davor sind nicht der Bestand, sondern sein

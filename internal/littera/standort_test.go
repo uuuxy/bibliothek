@@ -43,7 +43,7 @@ const standortZuordnungCSV = `Buchungsdatum,Buchungsnummer,Titel,Person,Funktion
 "07/10/01 15:41:03",19,23,2,0,` + flagsErster + `
 `
 
-func leseStandortZuordnungen(t *testing.T, regel Standortregel) personenZuordnungen {
+func leseStandortZuordnungen(t *testing.T, regel standortregel) personenZuordnungen {
 	t.Helper()
 	personen, err := lesePersonen(strings.NewReader(standortPersonenCSV))
 	if err != nil {
@@ -58,7 +58,7 @@ func leseStandortZuordnungen(t *testing.T, regel Standortregel) personenZuordnun
 
 // Ein Eintrag ist Verfasser oder Standortvermerk, nie beides.
 func TestStandortvermerkStehtNichtAlsVerfasserDa(t *testing.T) {
-	z := leseStandortZuordnungen(t, Standortregel{})
+	z := leseStandortZuordnungen(t, standortregel{})
 
 	faelle := []struct {
 		titel, autor string
@@ -97,7 +97,7 @@ func TestStandortvermerkStehtNichtAlsVerfasserDa(t *testing.T) {
 
 // Was der Aufrufer ausnimmt, bleibt Verfasser.
 func TestKeinStandortBleibtVerfasser(t *testing.T) {
-	z := leseStandortZuordnungen(t, Standortregel{KeinStandort: map[string]bool{"Louise Carleton-Gertsch": true}})
+	z := leseStandortZuordnungen(t, standortregel{KeinStandort: map[string]bool{"Louise Carleton-Gertsch": true}})
 
 	if z.Autoren["20"] != "Louise Carleton-Gertsch" {
 		t.Errorf("ausgenommener Eintrag: Verfasser %q", z.Autoren["20"])
@@ -157,7 +157,7 @@ func TestStandortVon(t *testing.T) {
 // Ein ausgenommener Sonderstandort kommt nicht mit, der Vermerk des Titels tritt an seine Stelle.
 func TestAusgenommenerSonderstandort(t *testing.T) {
 	exemplare := []Exemplar{{ID: "1", Sonderstandort: "4711 Mustermann, Max"}, {ID: "2", Sonderstandort: "Videoschrank"}}
-	Standortregel{KeinStandort: map[string]bool{"4711 Mustermann, Max": true}}.wendeStandortregelAn(exemplare)
+	standortregel{KeinStandort: map[string]bool{"4711 Mustermann, Max": true}}.wendeStandortregelAn(exemplare)
 
 	if exemplare[0].Sonderstandort != "" || exemplare[1].Sonderstandort != "Videoschrank" {
 		t.Errorf("nach der Regel: %q und %q", exemplare[0].Sonderstandort, exemplare[1].Sonderstandort)
@@ -263,11 +263,11 @@ func TestLeseAltbestandMitStandorten(t *testing.T) {
 		dateiPersonenZuordnung: standortZuordnungCSV,
 	})
 
-	ab, err := LeseAltbestandMit(dateien, Entscheidungen{Standorte: Standortregel{KeinStandort: map[string]bool{
+	ab, err := leseAltbestandMit(dateien, entscheidungen{Standorte: standortregel{KeinStandort: map[string]bool{
 		"Louise Carleton-Gertsch": true, "4711 Mustermann, Max": true,
 	}}})
 	if err != nil {
-		t.Fatalf("LeseAltbestandMit: %v", err)
+		t.Fatalf("leseAltbestandMit: %v", err)
 	}
 
 	autor := map[string]string{}

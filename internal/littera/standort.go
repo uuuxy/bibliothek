@@ -22,27 +22,27 @@ import (
 // stelleDritterVerfasser ist die Stelle in `Personen_Zuordnung.Flags`, von 0 gezählt.
 const stelleDritterVerfasser = 3
 
-// Standortregel nennt, was an beiden Stellen dasteht und trotzdem kein Standort ist: ein
+// standortregel nennt, was an beiden Stellen dasteht und trotzdem kein Standort ist: ein
 // Verfasser ohne Komma an der dritten Stelle („Louise Carleton-Gertsch") oder ein
 // Sonderstandort, in den Littera beim Rundlauf einer Zeitschrift Nummer und Namen des
-// letzten Lesers schreibt. Der Trockenlauf listet alle Werte, die Ausnahmen kommen vom
-// Aufrufer (Schalter -kein-standort).
-type Standortregel struct {
+// letzten Lesers schreibt. Der Trockenlauf listet alle Werte, die Ausnahmen stehen im Paket
+// (littera-paket -kein-standort).
+type standortregel struct {
 	KeinStandort map[string]bool
 }
 
 // istVermerk meldet, ob der Eintrag einer Verfasser-Zuordnung ein Standortvermerk ist: einer
 // der fünf seit jeher bekannten an jeder Stelle, sonst ein Eintrag der dritten Stelle, der
 // nicht in Katalogform („Nachname, Vorname") dasteht.
-func (r Standortregel) istVermerk(name string, dritteStelle bool) bool {
+func (r standortregel) istVermerk(name string, dritteStelle bool) bool {
 	if name == "" || r.KeinStandort[name] {
 		return false
 	}
 	return bestandsmarken[name] || (dritteStelle && !strings.Contains(name, ","))
 }
 
-// istAnDritterStelle liest die Stelle aus `Flags`. mdb-export lässt am Ende der Kette
-// gelegentlich ein Zeichen weg; gezählt wird deshalb von vorn.
+// istAnDritterStelle liest die Stelle aus `Flags`. Am Ende der Kette kann ein Zeichen fehlen;
+// gezählt wird deshalb von vorn.
 func istAnDritterStelle(flags string) bool {
 	flags = strings.TrimSpace(flags)
 	return len(flags) > stelleDritterVerfasser && flags[stelleDritterVerfasser] == '1'
@@ -50,7 +50,7 @@ func istAnDritterStelle(flags string) bool {
 
 // vermerkeInErfassungsreihenfolge sind die Standortvermerke eines Titels, ohne Dubletten:
 // „U plus" steht oft zugleich als erster und als dritter Verfasser da.
-func (r Standortregel) vermerkeInErfassungsreihenfolge(liste []autorZuordnung, personen map[string]string) []string {
+func (r standortregel) vermerkeInErfassungsreihenfolge(liste []autorZuordnung, personen map[string]string) []string {
 	sort.Slice(liste, func(i, j int) bool { return liste[i].lfd < liste[j].lfd })
 
 	var vermerke []string
@@ -82,9 +82,9 @@ func ohneVermerke(autor string, vermerke map[string]bool) string {
 	return strings.Join(behalten, "; ")
 }
 
-// wendeStandortregelAn räumt die Sonderstandorte der Exemplare: Was der Aufrufer ausnimmt,
-// kommt nicht mit.
-func (r Standortregel) wendeStandortregelAn(exemplare []Exemplar) {
+// wendeStandortregelAn räumt die Sonderstandorte der Exemplare: Was die Regel ausnimmt, kommt
+// nicht mit.
+func (r standortregel) wendeStandortregelAn(exemplare []Exemplar) {
 	for i := range exemplare {
 		if r.KeinStandort[exemplare[i].Sonderstandort] {
 			exemplare[i].Sonderstandort = ""

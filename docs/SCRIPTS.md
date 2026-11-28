@@ -9,9 +9,9 @@ Die Importe hängen aneinander; die Reihenfolge steht sonst nur im Code:
 1. **Littera-Bestand** (Abschnitt 1) — Titel und Exemplare mit Barcodes.
 2. **Littera-Personen und -Ausleihen im selben Lauf** (`-personen -ausleihen`, Abschnitt 1).
    Die Ausleihen finden ihre Entleiher nur über eine Zuordnung im Speicher des laufenden
-   Prozesses; ein späterer Ausleihlauf meldet alle als „ohne Entleiher". Das Paket (Abschnitt 1c),
-   im Programm eingespielt, und `scripts/littera_uebernahme.sh` am Server erledigen Bestand,
-   Personen und Ausleihen in einem Lauf ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
+   Prozesses; ein späterer Ausleihlauf meldet alle als „ohne Entleiher". Das Paket (Abschnitt 1a),
+   im Programm eingespielt, erledigt Bestand, Personen und Ausleihen in einem Lauf
+   ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 3. **LUSD-Import** (All_Inklusiv-Bericht, der einzige Export mit Schüleradresse). Er erkennt
    Littera-Schüler an Name + Geburtsdatum und übernimmt sie samt Klasse und Anschrift, statt
    sie doppelt anzulegen. Der Littera-Personenlauf kann das NICHT: nach einem LUSD-Import
@@ -23,32 +23,25 @@ doppelt an. Vor dem Lauf am frischen Backup prüfen.
 
 ## 1. LITTERA-Altbestand (`cmd/littera-altbestand`)
 
-Überträgt den Littera-Altbestand nach PostgreSQL. Quelle sind `mdb-export`-CSVs, nicht
-die Access-Datei selbst: Deren ODBC-Treiber gibt es nur unter Windows. Statt der CSVs liest es auch
-das Paket (Abschnitt 1c), mit den Fotos der Leser: `-paket Uebernahme.littera`, das Passwort steht
-in `LITTERA_PASSWORT`.
-
-Am Server läuft das über `scripts/littera_uebernahme.sh` im Container des Programms, mit
-Probelauf und Rückfrage ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9); dort liegen
-`mdb-export` und dieses Kommando im Image. Die Schritte hier sind der Weg auf dem
-Arbeitsrechner.
+An der Schule spielt das Programm das Paket ein (Abschnitt 1a, [DEPLOYMENT.md](DEPLOYMENT.md),
+Abschnitt 9). `cmd/littera-altbestand` liest dasselbe Paket am Arbeitsrechner: Der Trockenlauf zeigt
+alles, was ankäme, auch die Standorte, und der Lauf schreibt es an der Oberfläche vorbei in eine
+Datenbank. Das Passwort steht in `LITTERA_PASSWORT`. Was dieser Abschnitt über die Übernahme sagt,
+gilt für beide Wege.
 
 ```bash
-# 1. Export erzeugen (mdbtools); die Liste der Tabellen steht nur in diesem Skript
-scripts/littera_export.sh littera_sav.mdb littera-export
-
-# 2. Trockenlauf – liest und berichtet, schreibt nichts. Mit denselben Schaltern wie der
+# 1. Trockenlauf – liest und berichtet, schreibt nichts. Mit denselben Schaltern wie der
 #    Lauf (etwa -personen -ausleihen): Dann nennt er auch Lesergruppen ohne Zuordnung.
-go run ./cmd/littera-altbestand -csv ./littera-export -trocken
+go run ./cmd/littera-altbestand -paket Uebernahme.littera -trocken
 
-# 3. Übernahme
-go run ./cmd/littera-altbestand -csv ./littera-export -db "$DATABASE_URL"
+# 2. Übernahme
+go run ./cmd/littera-altbestand -paket Uebernahme.littera -db "$DATABASE_URL"
 ```
 
 **Was übernommen wird**, steuern `-bestand` (Vorgabe an), `-personen` und `-ausleihen`
-(Vorgabe aus). Die Vorgabe ist Absicht: Aus einem alten Export legen Personen und Ausleihen
+(Vorgabe aus). Die Vorgabe ist Absicht: Aus einem alten Stand legen Personen und Ausleihen
 Schüler an, die längst nicht mehr an der Schule sind, und melden Bücher als verliehen, die im
-Regal stehen. Für einen aktuellen Export sind beide Schalter richtig. `-ausleihen` verlangt
+Regal stehen. Für einen aktuellen Stand sind beide Schalter richtig. `-ausleihen` verlangt
 `-bestand` und `-personen` im selben Lauf, weil die Ausleihen Buch und Leser über die Kennungen
 dieses Laufs finden; sonst hält das Werkzeug an, bevor es schreibt.
 
@@ -89,7 +82,7 @@ Littera-Vermerk bekommen (Land, Schulträger, Spende), wie viele einen bekannten
 Zuordnung tragen und wie viele einen unbekannten. Die letzten stehen einzeln im Protokoll, mit
 Exemplarnummer und ohne Wortlaut; nachsehen in Littera
 ([littera_schema_befund.md](littera_schema_befund.md), Abschnitt `Exemplar`). Vermerke, die nur
-eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt der Aufruf mit
+eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt `littera-paket` mit
 `-vermerk 'Vermerk=Topf'` (mehrfach; Topf `land`, `schultraeger`, `spende` oder leer für bekannt
 ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es ist.
 **Standorte:** Jedes Exemplar kommt mit seinem
@@ -100,18 +93,11 @@ Der Vermerk am Titel gilt für jedes Exemplar des Titels ohne eigenen Sonderstan
 nicht als Verfasser am Buch. Nennt er „LMF", kommt der Titel als Lernmittel an, auch ohne
 LMF-Signatur. Der Trockenlauf listet jeden Wert beider Stellen mit seiner Zahl. Ein Vermerk
 ist jeder Eintrag der dritten Verfasserstelle ohne Komma; darunter fällt auch ein Verfasser in
-der Form „Vorname Nachname". Die Liste deshalb vor dem Lauf lesen und ausnehmen, was kein
-Standort ist:
-
-```bash
-go run ./cmd/littera-altbestand -csv ./littera-export -trocken \
-  -kein-standort "Louise Carleton-Gertsch" -kein-standort "Hörbuch"
-```
-
-Ein ausgenommener Vermerk bleibt Verfasser, ein ausgenommener Sonderstandort kommt nicht mit.
-Dieselben Schalter gehören an den echten Lauf. Die Listen können Namen tragen: Littera schreibt
-beim Rundlauf einer Zeitschrift Nummer und Namen des letzten Lesers in den Sonderstandort. Die
-Generalprobe (Abschnitt 1b) zeigt deshalb nur die Zahlen.
+der Form „Vorname Nachname". Die Liste deshalb vor dem Lauf lesen und, was kein Standort ist, beim
+Bauen des Pakets ausnehmen (`littera-paket -kein-standort "Hörbuch"`, mehrfach möglich). Ein
+ausgenommener Vermerk bleibt Verfasser, ein ausgenommener Sonderstandort kommt nicht mit. Die
+Listen können Namen tragen: Littera schreibt beim Rundlauf einer Zeitschrift Nummer und Namen des
+letzten Lesers in den Sonderstandort. Die Generalprobe (Abschnitt 1b) zeigt deshalb nur die Zahlen.
 
 `-barcodes neu` vergibt stattdessen frische `B-XXXXX` aus `barcode_seq` — derselben
 Sequenz, aus der die Anwendung ihre Barcodes zieht — und setzt voraus, dass jedes Buch
@@ -144,7 +130,7 @@ Bestellliste und kein Buch: Diese Exemplare kommen nicht mit, ihr Titel behält 
 Status außerhalb der Liste kommt gesperrt an, mit Warnung im Protokoll. Eine offene Ausleihe geht
 jedem Status vor. Bericht und Trockenlauf nennen die Zahlen unter „Zustand“.
 
-**Fotos** bringt nur das Paket mit (Abschnitt 1c). Der Lauf verschlüsselt sie mit
+**Fotos** stehen im Paket (Abschnitt 1a). Der Lauf verschlüsselt sie mit
 `APP_ENCRYPTION_KEY` und legt sie über die Tür der Akte ab; ohne den Schlüssel hält er an. Ein Foto,
 das sich nicht schreiben lässt, kostet keine Person und steht als Warnung im Protokoll.
 
@@ -203,9 +189,10 @@ Handanlage (Kalenderjahr + 5) und eine Warnung. Eine Lesergruppe, die keiner Art
 ist (etwa „Undefinierte Untergruppe"), **hält
 den Lauf mit `-personen` an, bevor er etwas schreibt** — der Trockenlauf mit denselben
 Schaltern endet dann ebenfalls mit 1 und nennt Gruppe, Personen- und Ausleihzahl. Zuordnen in
-Littera selbst (die Personen in ihre Gruppe setzen, neu sichern und ausgeben), für den Lauf mit
-`-gruppe 'Untergruppe=Art'` (mehrfach, Art wie in Littera: Schüler, Abgegangen, Lehrer …) oder,
-für eine neue Gruppenbezeichnung, in `artAusUntergruppe` (`internal/littera/leser.go`).
+Littera selbst (die Personen in ihre Gruppe setzen und neu ausgeben), beim Bauen des Pakets mit
+`littera-paket -gruppe 'Untergruppe=Art'` (mehrfach, Art wie in Littera: Schüler, Abgegangen,
+Lehrer …) oder, für eine neue Gruppenbezeichnung, in `artAusUntergruppe`
+(`internal/littera/leser.go`).
 
 **Alles, was sich übernehmen lässt, kommt mit** (entschieden am 28.11.2026): Leser einer Gruppe ohne
 Art kommen mit `-gruppe` als Schüler an, nicht als „Abgegangen“. Als Schüler bleiben sie aktiv, auch
@@ -237,72 +224,9 @@ Name des Protokolls; keine Namen). Die Betriebsbereitschaft nennt es eine Woche 
 Alarm-Mail meldet einen abgebrochenen oder unvollständigen Lauf, Warnungen mit dem Schalter
 „Auch Warnungen mailen“. Ein Lauf, der vor dem Schreiben anhält, und ein Probelauf legen nichts ab.
 
-### 1b. Generalprobe mit einer Littera-Sicherung (`scripts/generalprobe/`)
+### 1a. Das Paket: Excel, Etikettendruck und Fotos in einer Datei (`cmd/littera-paket`)
 
-Übernimmt eine Littera-Sicherung in eine frische Datenbank und prüft das Ergebnis durch die
-Anwendung — der Probelauf vor dem Umstieg. Läuft auf dem Arbeitsrechner, nicht am Server.
-
-```bash
-SICHERUNG="$HOME/littera/littera_sav.mdb"   # oder ein Verzeichnis mit den CSVs aus Abschnitt 1
-scripts/generalprobe/generalprobe.sh "$SICHERUNG"
-```
-
-Was die Probe tut, in dieser Reihenfolge:
-
-1. **Neuaufbau:** Image aus dem aktuellen Stand, leere Datenbank, das Backend legt sie selbst
-   an; alle Migrationen müssen eingetragen sein.
-2. **Abschottung, bevor Daten hineinkommen:** Das Backend hängt nur an einem Netz ohne Weg ins
-   Internet (erreicht es doch eins, bricht die Probe ab). Anmeldung über die IMAP-Attrappe,
-   keine Mail, kein S3, kein Cover-Abgleich.
-3. **Export** mit `scripts/littera_export.sh`, demselben Skript wie bei der Übernahme am Server:
-   die fünfzehn Tabellen aus Abschnitt 1, dazu `FremdLeserNummer` und `FremdBarcode`, wenn es
-   sie gibt — oder die CSVs aus dem übergebenen Verzeichnis.
-4. **Trockenlauf** mit `-personen -ausleihen`. Nennt er Lesergruppen ohne Zuordnung, prüft die
-   Probe, dass der echte Lauf anhält und nichts schreibt. Weiter geht es dann nur mit
-   `--gruppe 'Undefinierte Untergruppe=Schüler'`: Das stellt nach, was die Bücherei in Littera
-   täte, und zwar nur in der Kopie des Exports.
-5. **Übernahme:** alle Abgleiche an der Datenbank, jeder Leser übernommen, keine Ausleihe ohne
-   Entleiher, kein Titel mit einem Nichtsortierzeichen, kein Titel mit Leerraum in Folge, die
-   Auflage an jedem Titel wie in Littera; das Protokoll nach Grund gezählt, ohne Werte.
-6. **Theke,** über das interne Netz so angesprochen wie von der Oberfläche: Etikettenwerte je
-   Stellenzahl der Exemplarnummer (aus Litteras Spalte `Barcode`, unabhängig vom Code der
-   Übernahme gelesen), Ausweis, Ausleihe und Rückgabe, Rückgabe eines in Littera verliehenen
-   Buchs, Buchliste für die Theke ohne Netz, Etikett-Nachdruck, Mahnwesen mit den Mahnbriefen
-   aller Klassen (über „Mahnbriefe drucken", das die Mahnung dabei zählt), Leserdatei, Katalog.
-   Ausleihe und Rückgaben werden an der Datenbank belegt.
-7. **Nachtsicherung** mit dem Code des Jobs (`nachtsicherung.go`, ohne S3 und Mail) und
-   **Wiederherstellung** nach [resilience_and_recovery.md](resilience_and_recovery.md) 2a in
-   eine Wegwerf-Datenbank: Einspielen mit `ON_ERROR_STOP`, Zeilen je Tabelle gegen den Dump
-   (Schritt 7), Tabellen, Indizes und Trigger gleich, das Programm startet darauf.
-
-**Voraussetzungen:** Docker, Go, Python 3, `psql` und `pg_dump` in Version 18, für eine
-`.mdb` die mdbtools; Port 5436 frei. Die Probe braucht einige Minuten.
-
-**Personendaten:** Export, Protokoll und Dumps liegen nur in einem Arbeitsverzeichnis
-(`mktemp`, nur für den eigenen Benutzer lesbar) und werden am Ende gelöscht, der Stack mit
-`down -v`. Die Ausgabe nennt Zählungen, Nummern und Gruppenbezeichnungen, keinen Namen.
-`--behalten` lässt beides zur Durchsicht stehen und nennt die Befehle zum Löschen.
-
-**Rückgabewerte:** 0 jede Prüfung bestanden · 1 eine Prüfung abgewichen oder abgebrochen.
-
-**Die Probe läuft in keinem Prüflauf der CI.** Sie spricht die Türen der Anwendung selbst an
-(`scripts/generalprobe/theke.py`); wer eine Route entfernt oder umbenennt, sucht sie auch dort.
-Eine entfernte Route fällt dort erst beim nächsten Lauf der Probe auf. Die Probe deshalb laufen lassen, bevor ein Stand als Beleg für die Übernahme dient.
-Ebenso nur von Hand läuft der Test am echten Altbestand (`internal/littera/altbestand_test.go`):
-Mit `--behalten` liegt die CSV-Ausgabe der Sicherung im Arbeitsverzeichnis, und
-`LITTERA_CSV_DIR=<Arbeitsverzeichnis>/export go test ./internal/littera/ -run TestEchterAltbestand`
-prüft sie.
-
-**Ergebnis am 28.09.2026** mit einer alten Sicherung (Stand `0437fecc`): jede Prüfung bestanden.
-Was nicht ankam, sind Widersprüche in Littera (ein Exemplar fehlt im Bestand, eines ist doppelt
-verliehen). Eine Gruppe ohne Art hielt den Lauf an und wurde mit `--gruppe` nachgestellt. Am
-30.09.2026 mit Schlagworten und Interessenkreisen wieder bestanden.
-
----
-
-### 1c. Das Paket: Excel, Etikettendruck und Fotos in einer Datei (`cmd/littera-paket`)
-
-Littera mit SQL Server gibt keine `.mdb` heraus. Excel holt die Tabellen mit „Daten abrufen“ aus der
+Die Schule führt Littera mit SQL Server. Excel holt die Tabellen mit „Daten abrufen“ aus der
 Datenbank ins Datenmodell der Mappe (Power Pivot, die Blätter bleiben leer). `cmd/littera-paket`
 liest dieses Datenmodell selbst (`internal/litteraexcel`), dazu den Etikettendruck „Barcode – Leser“
 aller Leser (PDF) und den gepackten Fotoordner, und baut daraus eine verschlüsselte Datei:
@@ -324,14 +248,74 @@ go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Foto
   lässt oder `FremdLeserNummer` in Littera schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
   ohne Fotos.
 - **Prüfung:** Vor dem Schreiben öffnet er das Paket wieder und liest es wie die Übernahme;
-  Lesergruppen ohne Art halten ihn an, unbekannte Eigentumsvermerke zählt er. `littera-altbestand -paket … -trocken` zeigt den ganzen
-  Trockenlauf, auch die Standorte.
+  Lesergruppen ohne Art halten ihn an, unbekannte Eigentumsvermerke zählt er.
+  `littera-altbestand -paket … -trocken` zeigt den ganzen Trockenlauf, auch die Standorte.
 - **Ausgabe:** Zählungen und Gruppennamen, kein Leser. Das Paket und seine Quellen tragen alle
   Schülerdaten: nie ins Repository (`scripts/git-hooks/keine-daten.sh`), und wie lange sie bleiben,
   legt das Löschkonzept der Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
 
 **Einspielen** im Programm unter Einstellungen → Datenverwaltung → Übernahme aus Littera
 ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
+
+### 1b. Generalprobe mit einem Paket (`scripts/generalprobe/`)
+
+Spielt ein Paket in eine frische Datenbank ein und prüft das Ergebnis durch die Anwendung — der
+Probelauf vor dem Umstieg. Läuft auf dem Arbeitsrechner, nicht am Server.
+
+```bash
+LITTERA_PASSWORT=… scripts/generalprobe/generalprobe.sh Uebernahme.littera
+```
+
+Was die Probe tut, in dieser Reihenfolge:
+
+1. **Neuaufbau:** Image aus dem aktuellen Stand, leere Datenbank, das Backend legt sie selbst
+   an; alle Migrationen müssen eingetragen sein.
+2. **Abschottung, bevor Daten hineinkommen:** Das Backend hängt nur an einem Netz ohne Weg ins
+   Internet (erreicht es doch eins, bricht die Probe ab). Anmeldung über die IMAP-Attrappe,
+   keine Mail, kein S3, kein Cover-Abgleich.
+3. **Auspacken:** Die Tabellen des Pakets liegen für die Vergleiche als CSV im Arbeitsverzeichnis
+   (`paket_auspacken.go`), gelesen unabhängig vom Code der Übernahme.
+4. **Übernahme über die Türen der Seite:** Das leere Programm bietet sie an, ein falsches Passwort
+   und eine Übernahme ohne Probelauf weist es ab, der Probelauf schreibt nichts und nennt dieselben
+   Zahlen wie die Übernahme, ein zweiter Versuch wird abgewiesen.
+5. **Vergleich mit dem Paket:** jeder Titel, jedes Exemplar, jeder Leser, jede Ausleihe und jedes
+   Foto ist angekommen oder mit Grund gezählt; kein Titel mit einem Nichtsortierzeichen, kein Titel
+   mit Leerraum in Folge, die Auflage an jedem Titel wie in Littera; das Protokoll nach Grund
+   gezählt, ohne Werte.
+6. **Theke,** über das interne Netz so angesprochen wie von der Oberfläche: Etikettenwerte je
+   Stellenzahl der Exemplarnummer (aus Litteras Spalte `Barcode`, unabhängig vom Code der
+   Übernahme gelesen), Ausweis, Ausleihe und Rückgabe, Rückgabe eines in Littera verliehenen
+   Buchs, Buchliste für die Theke ohne Netz, Etikett-Nachdruck, Mahnwesen mit den Mahnbriefen
+   aller Klassen (über „Mahnbriefe drucken", das die Mahnung dabei zählt), Leserdatei, Katalog und
+   jedes Foto über die Nummer der Karte. Ausleihe und Rückgaben werden an der Datenbank belegt.
+7. **Nachtsicherung** mit dem Code des Jobs (`nachtsicherung.go`, ohne S3 und Mail) und
+   **Wiederherstellung** nach [resilience_and_recovery.md](resilience_and_recovery.md) 2a in
+   eine Wegwerf-Datenbank: Einspielen mit `ON_ERROR_STOP`, Zeilen je Tabelle gegen den Dump
+   (Schritt 7), Tabellen, Indizes und Trigger gleich, das Programm startet darauf.
+
+**Voraussetzungen:** Docker, Go, Python 3, `psql` und `pg_dump` in Version 18; Port 5436 frei. Die
+Probe braucht einige Minuten.
+
+**Personendaten:** Tabellen, Protokoll und Dumps liegen nur in einem Arbeitsverzeichnis
+(`mktemp`, nur für den eigenen Benutzer lesbar) und werden am Ende gelöscht, der Stack mit
+`down -v`. Die Ausgabe nennt Zählungen und Nummern, keinen Namen. `--behalten` lässt beides zur
+Durchsicht stehen und nennt die Befehle zum Löschen.
+
+**Rückgabewerte:** 0 jede Prüfung bestanden · 1 eine Prüfung abgewichen oder abgebrochen.
+
+**Die Probe läuft in keinem Prüflauf der CI.** Sie spricht die Türen der Anwendung selbst an
+(`scripts/generalprobe/theke.py`, `uebernahme.py`); wer eine Route entfernt oder umbenennt, sucht
+sie auch dort. Eine entfernte Route fällt dort erst beim nächsten Lauf der Probe auf. Die Probe
+deshalb laufen lassen, bevor ein Stand als Beleg für die Übernahme dient.
+Ebenso nur von Hand läuft der Test am echten Altbestand (`internal/littera/altbestand_test.go`):
+Mit `--behalten` liegen die Tabellen des Pakets im Arbeitsverzeichnis, und
+`LITTERA_CSV_DIR=<Arbeitsverzeichnis>/export go test ./internal/littera/ -run TestEchterAltbestand`
+prüft sie.
+
+**Ergebnis am 28.11.2026** mit einem Paket aus einer Excel-Mappe: jede Prüfung bestanden. Was nicht
+ankam, sind Widersprüche in Littera: Exemplare ohne Titel und doppelt verliehene.
+
+---
 
 ## 2. Datenbank-Backup (`internal/jobs/backup.go` / `scripts/backup.sh`)
 

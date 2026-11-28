@@ -2,9 +2,9 @@
 
 Gibt nie einen Namen aus: nur Nummern, Zählungen und Gruppenbezeichnungen.
 
-  zuordnen   VERZ 'Untergruppe=Ziel' …   stellt eine Zuordnung in Littera nach (Kopie des Exports)
+  zeilen     VERZ TABELLE                 Zeilen einer Tabelle
   stichprobe VERZ VERLIEHEN AUS           Etikettenwerte je Stellenzahl, dazu ein verliehenes Buch
-  protokoll  LOG                          littera_import.log nach Schwere und Grund gezählt
+  protokoll  LOG                          Protokoll der Übernahme nach Schwere und Grund gezählt
   leerraum   VERZ                         Titel mit zwei Leerzeichen in Folge oder geschütztem Leerzeichen
   auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in Littera
 """
@@ -35,28 +35,9 @@ def etikett(roh):
         return None
 
 
-def zuordnen(verz, paare):
-    pfad = verz + "/leser_ug.csv"
-    with open(pfad, encoding="utf-8", newline="") as f:
-        zeilen = list(csv.reader(f))
-    kopf = zeilen[0]
-    spalte = kopf.index("Untergruppe")
-    ziel = {}
-    for p in paare:
-        name, neu = p.split("=", 1)
-        ziel[name] = neu
-    getroffen = Counter()
-    for z in zeilen[1:]:
-        name = z[spalte].strip()
-        if name in ziel:
-            z[spalte] = ziel[name]
-            getroffen[name] += 1
-    for name in ziel:
-        if not getroffen[name]:
-            sys.exit(f"FEHLER: Lesergruppe „{name}“ steht nicht in leser_ug.csv")
-        print(f"  Zuordnung wie in Littera nachgestellt: „{name}“ → „{ziel[name]}“ ({getroffen[name]} Gruppe)")
-    with open(pfad, "w", encoding="utf-8", newline="") as f:
-        csv.writer(f).writerows(zeilen)
+def zeilen(verz, tabelle):
+    with open(f"{verz}/{tabelle}.csv", encoding="utf-8", newline="") as f:
+        print(sum(1 for _ in csv.DictReader(f)))
 
 
 def stichprobe(verz, verliehen_pfad, aus):
@@ -107,7 +88,7 @@ def protokoll(log):
 
 
 def leerraum(verz):
-    """Zählt die Titel des Exports, deren Haupttitel die Datenbank umschreibt (Migration 160)."""
+    """Zählt die Titel des Pakets, deren Haupttitel die Datenbank umschreibt (Migration 160)."""
     with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
         titel = [(z.get("Haupttitel") or "").replace("¬", "").strip() for z in csv.DictReader(f)]
     print(sum(1 for t in titel if "  " in t or chr(160) in t))
@@ -116,7 +97,7 @@ def leerraum(verz):
 def auflage(verz, db_liste):
     """Vergleicht je Titel der Datenbank die Auflage mit Litteras Spalte, hier unabhängig vom Code
     der Übernahme gelesen: ein Leerzeichen zwischen den Wörtern, höchstens 50 Zeichen. Gibt aus:
-    Abweichungen, verglichene Titel, Titel mit Auflage im Export."""
+    Abweichungen, verglichene Titel, Titel mit Auflage im Paket."""
     with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
         soll = {(z.get("Buchungsnummer") or "").strip(): " ".join((z.get("Auflage") or "").split())[:50]
                 for z in csv.DictReader(f)}
@@ -127,7 +108,7 @@ def auflage(verz, db_liste):
 
 if __name__ == "__main__":
     befehl, argumente = sys.argv[1], sys.argv[2:]
-    {"zuordnen": lambda: zuordnen(argumente[0], argumente[1:]),
+    {"zeilen": lambda: zeilen(*argumente),
      "stichprobe": lambda: stichprobe(*argumente),
      "protokoll": lambda: protokoll(*argumente),
      "leerraum": lambda: leerraum(*argumente),

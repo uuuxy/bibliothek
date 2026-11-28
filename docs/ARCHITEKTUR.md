@@ -300,7 +300,7 @@ Besonderheiten der Nachbarn:
 | Backend → SMTP          | SMTP mit erzwungenem STARTTLS              | Ohne STARTTLS bricht der Versand ab (`errSMTPKlartext`), außer `SMTP_ALLOW_PLAINTEXT=true`; Kopfzeilen gegen CR/LF geprüft |
 | Backend → Katalogdienste | HTTPS an eine Host-Allowlist              | `internal/pkg/coverquelle` baut die URL neu auf; `internal/pkg/safehttp` lehnt nicht öffentliche IPs ab |
 | Backend → S3 (optional) | S3-API über `minio-go`                     | Nur mit vollständigen `S3_*`-Werten; sonst sagt der Job, dass er überspringt                      |
-| Littera-Altbestand      | Paketdatei oder CSV aus `mdb-export`, einmalig | Seite „Übernahme aus Littera“ (`internal/service/uebernahme.go`) oder `cmd/littera-altbestand`, am Server über `scripts/littera_uebernahme.sh` |
+| Littera-Altbestand      | Paketdatei, einmalig                       | Seite „Übernahme aus Littera“ (`internal/service/uebernahme.go`); am Arbeitsrechner auch `cmd/littera-altbestand` |
 | Bestellbestätigung      | `GET/POST /bestellung/<token>` ohne Anmeldung | Token einmalig, nur der Hash gespeichert; atomar über `WHERE bestaetigt_am IS NULL`            |
 | Scanner, Kamera         | USB-HID als Tastatur, `html5-qrcode`       | Kein Gerätetreiber                                                                                |
 | Drucker                 | PDF im Browser                             | Feste Bogenmaße; `npm run test:druck` prüft die Drucksektionen                                    |
@@ -1158,8 +1158,8 @@ Fristen, die zueinander passen müssen:
 | Stufe                | Basis                  | Erzeugnis                                                                  |
 | -------------------- | ---------------------- | -------------------------------------------------------------------------- |
 | 1 `frontend-builder` | `node:26-alpine`       | `npm ci`, `npm run build` → `frontend/dist`                                |
-| 2 `backend-builder`  | `golang:1.27.4-alpine` | `main` mit CGO; `rotate-encryption-key`, `restore-backup`, `encrypt-backup`, `littera-altbestand` ohne |
-| 3 Laufzeit           | `alpine:3.24`          | `ca-certificates`, `tzdata`, `postgresql18-client`, `mdbtools-utils`; Programme, Schema, Migrationen, `dist`; `USER appuser`; `HEALTHCHECK` |
+| 2 `backend-builder`  | `golang:1.27.4-alpine` | `main` mit CGO; `rotate-encryption-key`, `restore-backup`, `encrypt-backup` ohne |
+| 3 Laufzeit           | `alpine:3.24`          | `ca-certificates`, `tzdata`, `postgresql18-client`; Programme, Schema, Migrationen, `dist`; `USER appuser`; `HEALTHCHECK` |
 
 Die Werkzeuge liegen im Image, weil der Schulserver kein Go hat (`docs/werkzeuge_im_image_test.go`).
 Die Go-Version ist auf den Patch gepinnt und gleich in `go.mod` und `Dockerfile`
@@ -1747,8 +1747,8 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 
 - Der Lasttest (10.3) läuft mit k6 gegen die Kopie aus `scripts/generalprobe/generalprobe.sh …
   --behalten`, mit HTTPS davor (Wegwerf-Caddy, die Cookies tragen `Secure`), einer Adresse je Theke
-  über `X-Forwarded-For` und `TRUSTED_PROXIES`, einem Postfach ohne Anmeldung und den Ausleihen der
-  Sicherung auf die letzten Wochen gelegt. Die Skripte liegen außerhalb des Repositorys und geben
+  über `X-Forwarded-For` und `TRUSTED_PROXIES`, einem Postfach ohne Anmeldung und den Ausleihen des
+  Pakets auf die letzten Wochen gelegt. Die Skripte liegen außerhalb des Repositorys und geben
   nur Zahlen aus.
 - CSV aus Excel für Mac über AppleScript (`save workbook as … file format CSV file format`).
 - Ein Wegwerf-Backend braucht einen freien Port; sonst antwortet still das alte.

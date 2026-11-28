@@ -1,9 +1,8 @@
 // Package littera liest einen Littera-Altbestand und bildet ihn auf die Begriffe
 // dieser Anwendung ab.
 //
-// Gelesen wird CSV aus `mdb-export`, nicht die Access-Datei über ODBC: Den Treiber gibt es nur
-// unter Windows, weder auf dem Arbeitsrechner noch im Container. `mdb-export` läuft überall,
-// und das Ergebnis lässt sich als Textdatei prüfen.
+// Gelesen werden die Tabellen aus dem Paket, als CSV in der Form, die littera-paket schreibt
+// (litteraexcel.Tabelle.SchreibeCSV).
 //
 // Die Spalten heißen anders, als man raten würde:
 //
@@ -74,14 +73,14 @@ type Exemplar struct {
 	Status string
 }
 
-// leseTabelle liest eine mdb-export-CSV in Zeilen-Abbildungen (Spaltenname → Wert).
+// leseTabelle liest die CSV einer Tabelle in Zeilen-Abbildungen (Spaltenname → Wert).
 //
-// Bewusst der Standard-CSV-Leser: mdb-export schreibt Felder mit Komma oder Zeilenumbruch
-// in Anführungszeichen, und genau daran scheitert jedes selbstgebaute Aufteilen an ",".
+// Bewusst der Standard-CSV-Leser: Felder mit Komma oder Zeilenumbruch stehen in
+// Anführungszeichen, und genau daran scheitert jedes selbstgebaute Aufteilen an ",".
 // Bei den Annotationen im Altbestand kommt beides vor.
 func leseTabelle(r io.Reader) ([]map[string]string, error) {
 	leser := csv.NewReader(r)
-	leser.FieldsPerRecord = -1 // mdb-export lässt Randfelder gelegentlich weg
+	leser.FieldsPerRecord = -1 // ein fehlendes Randfeld gilt als leer
 	leser.LazyQuotes = true
 
 	kopf, err := leser.Read()

@@ -44,7 +44,7 @@ var ErrPaketUnlesbar = errors.New("die tabellen des pakets sind unlesbar")
 type PaketAngaben struct {
 	Fassung  int       `json:"fassung"`
 	Erstellt time.Time `json:"erstellt"`
-	// KeinStandort, Gruppen und Vermerke sind die Entscheidungen des Laufs (Entscheidungen); wer
+	// KeinStandort, Gruppen und Vermerke sind die Entscheidungen des Laufs (entscheidungen); wer
 	// das Paket einspielt, trifft keine mehr.
 	KeinStandort []string         `json:"kein_standort,omitempty"`
 	Gruppen      Gruppenzuordnung `json:"gruppen,omitempty"`
@@ -53,12 +53,12 @@ type PaketAngaben struct {
 	Fotos int `json:"fotos"`
 }
 
-func (a PaketAngaben) entscheidungen() Entscheidungen {
-	regel := Standortregel{KeinStandort: make(map[string]bool, len(a.KeinStandort))}
+func (a PaketAngaben) entscheidungen() entscheidungen {
+	regel := standortregel{KeinStandort: make(map[string]bool, len(a.KeinStandort))}
 	for _, wert := range a.KeinStandort {
 		regel.KeinStandort[wert] = true
 	}
-	return Entscheidungen{Standorte: regel, Gruppen: a.Gruppen, Vermerke: a.Vermerke}
+	return entscheidungen{Standorte: regel, Gruppen: a.Gruppen, Vermerke: a.Vermerke}
 }
 
 // PaketInhalt ist, was BauePaket verpackt: die Tabellen nach Dateiname, die Fotos nach der
@@ -164,7 +164,7 @@ func (p *Paket) Altbestand() (*Altbestand, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrPaketUnlesbar, err)
 	}
-	ab, err := LeseAltbestandMit(tabellen, p.Angaben.entscheidungen())
+	ab, err := leseAltbestandMit(tabellen, p.Angaben.entscheidungen())
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrPaketUnlesbar, err)
 	}

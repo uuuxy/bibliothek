@@ -1,22 +1,18 @@
 #!/usr/bin/env bash
-# Generalprobe: eine Littera-Sicherung in eine frische, abgeschottete Datenbank übernehmen und
-# durch die Anwendung prüfen — Neuaufbau aus den Migrationen, Übernahme, Theke, Mahnwesen,
-# Nachtsicherung und Wiederherstellung nach docs/resilience_and_recovery.md 2a. Bedienung:
-# docs/SCRIPTS.md, Abschnitt 1b.
+# Generalprobe: ein Paket aus littera-paket in eine frische, abgeschottete Datenbank übernehmen und
+# durch die Anwendung prüfen — Neuaufbau aus den Migrationen, Übernahme über die Türen der Seite,
+# Theke, Fotos, Mahnwesen, Nachtsicherung und Wiederherstellung nach
+# docs/resilience_and_recovery.md 2a. Bedienung: docs/SCRIPTS.md, Abschnitt 1b.
 #
-#   scripts/generalprobe/generalprobe.sh QUELLE [--gruppe 'Untergruppe=Ziel'] … [--behalten]
+#   LITTERA_PASSWORT=… scripts/generalprobe/generalprobe.sh PAKET [--behalten]
 #
-#   QUELLE      littera_sav.mdb (Access, gelesen mit mdb-export) oder ein Verzeichnis mit den
-#               CSVs derselben Form, etwa aus der SQL-Server-Sicherung ausgegeben
-#   --gruppe    stellt eine Zuordnung nach, die die Bücherei in Littera vornähme, bevor sie die
-#               Sicherung zieht („Undefinierte Untergruppe=Schüler") — nur in der Kopie des
-#               Exports, nur für die Probe
+#   PAKET       die Datei aus littera-paket, die auch die Schule einspielt
 #   --behalten  lässt Stack und Arbeitsverzeichnis stehen. Dort liegen Personendaten: danach
 #               selbst löschen (die Befehle stehen am Ende der Ausgabe)
 #
-# Personendaten: Export, Protokoll und Dumps liegen nur im Arbeitsverzeichnis (mktemp, 700) und
-# werden am Ende gelöscht, der Stack mit `down -v`. Ausgegeben werden Zählungen, Nummern und
-# Gruppenbezeichnungen, nie ein Name. Nichts verlässt den Rechner: Das Backend hat keinen Weg ins
+# Personendaten: Die ausgepackten Tabellen, Protokoll und Dumps liegen nur im Arbeitsverzeichnis
+# (mktemp, 700) und werden am Ende gelöscht, der Stack mit `down -v`. Ausgegeben werden Zählungen
+# und Nummern, nie ein Name. Nichts verlässt den Rechner: Das Backend hat keinen Weg ins
 # Internet (geprüft, bevor Daten hineinkommen), die Nachtsicherung läuft ohne S3 und ohne Mail.
 #
 # Rückgabe: 0 = jede Prüfung bestanden, 1 = eine Prüfung abgewichen oder die Probe abgebrochen.
@@ -30,17 +26,18 @@ NETZ=bibliothek-probe_intern
 SCHLUESSEL=probe-backup-schluessel-nur-lokal-32-zeichen
 [ -d /opt/homebrew/opt/libpq/bin ] && PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
-QUELLE="" BEHALTEN=0 GRUPPEN=()
+PAKET="" BEHALTEN=0
 while [ $# -gt 0 ]; do
 	case "$1" in
-	--gruppe) GRUPPEN+=("$2"); shift 2 ;;
 	--behalten) BEHALTEN=1; shift ;;
-	-h | --help) sed -n '2,24p' "$0"; exit 0 ;;
-	*) QUELLE="$1"; shift ;;
+	-h | --help) sed -n '2,20p' "$0"; exit 0 ;;
+	*) PAKET="$1"; shift ;;
 	esac
 done
-[ -n "$QUELLE" ] && [ -e "$QUELLE" ] || { echo "Aufruf: $0 QUELLE [--gruppe 'Untergruppe=Ziel'] [--behalten]" >&2; exit 1; }
-QUELLE="$(cd "$(dirname "$QUELLE")" && pwd)/$(basename "$QUELLE")"
+[ -n "$PAKET" ] && [ -f "$PAKET" ] || { echo "Aufruf: LITTERA_PASSWORT=… $0 PAKET [--behalten]" >&2; exit 1; }
+[ -n "${LITTERA_PASSWORT:-}" ] || { echo "Das Passwort des Pakets fehlt (LITTERA_PASSWORT)" >&2; exit 1; }
+export LITTERA_PASSWORT
+PAKET="$(cd "$(dirname "$PAKET")" && pwd)/$(basename "$PAKET")"
 
 ABWEICHUNGEN=()
 ok() { printf '  ok          %s\n' "$*"; }
@@ -65,21 +62,12 @@ aufraeumen() {
 }
 trap aufraeumen EXIT
 
-# Nur die Zeilen der Übernahme zeigen, die keine Personendaten tragen können: Zählungen,
-# Abgleiche, Gruppen. Der Grund eines Abbruchs kann einen Namen nennen — er bleibt in der Datei.
-zeige_lauf() {
-	sed -E 's/^[0-9]{4}\/[0-9]{2}\/[0-9]{2} [0-9:]{8} //' "$1" |
-		sed -E 's/^(⚠  Die Übernahme endete vorzeitig):.*/\1 (Ursache in der Ausgabe des Laufs)/' |
-		grep -E '^(Gelesen|TROCKENLAUF|Übernehme|FEHLER: Leser ohne|━|Bestand |Schlagworte |Personen |Ausleihen |Fotos |⚠|ℹ|  (Titel mit|davon|Verlage|Schlagworte:|Interessenkreise:|Fach:|Zustand der Exemplare:|Standorte:|Vermerke am Titel|Sonderstandorte der|Leser:|Fotos:|Ausleihen:|→|Lesergruppe|Warnungen|Fehler \(NICHT)|  +(geschrieben|Interessenkreise|✓|⚠|Fach aus|Zustand:|Standort:|[0-9]+ Ausleihen tragen))' || true
-}
-
 schritt "Werkzeuge"
 for w in docker go python3 psql pg_dump; do command -v "$w" >/dev/null || abbruch "$w fehlt"; done
 docker info >/dev/null 2>&1 || abbruch "Docker läuft nicht"
-[ -d "$QUELLE" ] || command -v mdb-export >/dev/null || abbruch "mdb-export fehlt (brew install mdbtools)"
 pg_dump --version | grep -q ' 18\.' || abbruch "pg_dump muss Version 18 sein (wie der Server): $(pg_dump --version)"
 STAND="$(git -C "$WURZEL" rev-parse --short HEAD)"
-echo "  Stand $STAND, Quelle $(basename "$QUELLE"), Arbeitsverzeichnis $ARBEIT"
+echo "  Stand $STAND, Paket $(basename "$PAKET"), Arbeitsverzeichnis $ARBEIT"
 [ -z "$(git -C "$WURZEL" status --porcelain)" ] ||
 	echo "  Achtung: Der Arbeitsbaum ist nicht sauber — das Image enthält Änderungen, die in keinem Commit stehen."
 
@@ -102,73 +90,58 @@ fi
 ok "Backend ohne Weg ins Internet"
 pruefe "$(docker inspect -f '{{range $n, $_ := .NetworkSettings.Networks}}{{$n}} {{end}}' bibliothek-backend-probe | xargs)" "$NETZ" "Backend nur am Netz $NETZ"
 
-schritt "Export"
-# Derselbe Export wie bei der Übernahme am Server (scripts/littera_uebernahme.sh).
-ausgabe="$(sh "$WURZEL/scripts/littera_export.sh" "$QUELLE" "$ARBEIT/export")" || abbruch "Export scheiterte"
-echo "  $ausgabe"
-
-schritt "Übernahme-Werkzeuge bauen"
-(cd "$WURZEL" && go build -o "$ARBEIT/littera-altbestand" ./cmd/littera-altbestand &&
+schritt "Werkzeuge bauen, Tabellen des Pakets auspacken (für die Vergleiche am Ende)"
+(cd "$WURZEL" && go build -o "$ARBEIT/paket-auspacken" scripts/generalprobe/paket_auspacken.go &&
 	go build -o "$ARBEIT/restore-backup" ./cmd/restore-backup &&
 	go build -o "$ARBEIT/nachtsicherung" scripts/generalprobe/nachtsicherung.go) || abbruch "go build scheiterte"
-ok "littera-altbestand, restore-backup, nachtsicherung"
+ausgabe="$("$ARBEIT/paket-auspacken" "$PAKET" "$ARBEIT/export")" || abbruch "Das Paket ließ sich nicht öffnen (Passwort in LITTERA_PASSWORT?)"
+echo "  $ausgabe"
+zeilen() { python3 "$HIER/probe_host.py" zeilen "$ARBEIT/export" "$1"; }
 
-uebernahme() { (cd "$ARBEIT" && ./littera-altbestand -csv export -personen -ausleihen "$@"); }
-FINGERABDRUCK="SELECT (SELECT count(*) FROM buecher_titel) || ' ' || (SELECT count(*) FROM buecher_exemplare) || ' ' ||
-	(SELECT count(*) FROM leser) || ' ' || (SELECT count(*) FROM benutzer) || ' ' || (SELECT count(*) FROM ausleihen)"
-
-schritt "Trockenlauf mit -personen -ausleihen"
-code=0; uebernahme -trocken >"$ARBEIT/trocken.out" 2>&1 || code=$?
-zeige_lauf "$ARBEIT/trocken.out"
-if [ "$code" = 1 ]; then
-	echo "  → Lesergruppen ohne Zuordnung. Der echte Lauf muss anhalten, bevor er etwas schreibt:"
-	vorher="$(sql "$FINGERABDRUCK")"
-	code=0; uebernahme -db "$DB/bibliothek?sslmode=disable" >"$ARBEIT/halt.out" 2>&1 || code=$?
-	pruefe "$code" 1 "echter Lauf hält an"
-	pruefe "$(sql "$FINGERABDRUCK")" "$vorher" "nichts geschrieben (Titel, Exemplare, Leser, Konten, Ausleihen)"
-	rm -f "$ARBEIT/littera_import.log"
-	[ ${#GRUPPEN[@]} -gt 0 ] || abbruch "Gruppen in Littera zuordnen, oder die Zuordnung mit --gruppe nachstellen"
-	python3 "$HIER/probe_host.py" zuordnen "$ARBEIT/export" "${GRUPPEN[@]}"
-	code=0; uebernahme -trocken >"$ARBEIT/trocken2.out" 2>&1 || code=$?
-	pruefe "$code" 0 "Trockenlauf nach der Zuordnung"
-elif [ "$code" != 0 ]; then
-	abbruch "Trockenlauf endete mit $code"
-elif [ ${#GRUPPEN[@]} -gt 0 ]; then
-	echo "  --gruppe wird nicht gebraucht: Jede Gruppe ist zugeordnet."
-fi
-
-schritt "Übernahme"
-start=$SECONDS
-code=0; uebernahme -db "$DB/bibliothek?sslmode=disable" >"$ARBEIT/lauf.out" 2>&1 || code=$?
-zeige_lauf "$ARBEIT/lauf.out"
-echo "  Dauer $((SECONDS - start)) s, Rückgabe $code (0 vollständig, 2 mit FEHLER-Zeilen)"
-[ "$code" != 1 ] || abbruch "Übernahme abgebrochen"
-if grep -q "ABGLEICH FEHLGESCHLAGEN" "$ARBEIT/lauf.out"; then abweichung "Abgleich an der Datenbank"; else ok "alle Abgleiche an der Datenbank"; fi
-pruefe "$(sed -nE 's/.*nicht übernommen ([0-9]+)$/\1/p' "$ARBEIT/lauf.out" | tail -1)" 0 "jeder Leser übernommen"
-pruefe "$(sed -nE 's/.*ohne Entleiher ([0-9]+),.*/\1/p' "$ARBEIT/lauf.out" | tail -1)" 0 "keine Ausleihe ohne Entleiher"
+schritt "Übernahme über die Türen der Seite (über das Netz $NETZ)"
+mkdir "$ARBEIT/probe"
+cp "$HIER/tuer.py" "$HIER/uebernahme.py" "$HIER/theke.py" "$ARBEIT/probe/"
+im_netz() { docker run --rm --network "$NETZ" -e LITTERA_PASSWORT -v "$ARBEIT/probe:/probe" \
+	-v "$PAKET:/paket/Uebernahme.littera:ro" python:3.13-alpine python "/probe/$1"; }
+wert() { python3 -c "import json,sys; d=json.load(open('$ARBEIT/probe/$1')); print($2)"; }
+code=0; im_netz uebernahme.py || code=$?
+pruefe "$code" 0 "Übernahme ohne Abweichung"
+[ -f "$ARBEIT/probe/uebernahme.json" ] || abbruch "Die Übernahme kam nicht zu Ende"
+zahl() { wert uebernahme.json "d['$1']"; }
+pruefe "$(sql 'SELECT count(*) FROM buecher_titel')" "$(zeilen titel)" "jeder Titel des Pakets steht in der Datenbank"
+pruefe "$(sql 'SELECT count(*) FROM buecher_exemplare')" "$(zahl exemplare)" "so viele Exemplare, wie die Übernahme nennt"
+pruefe "$(($(zahl exemplare) + $(zahl exemplare_bedarf) + $(zahl exemplare_ohne_titel)))" "$(zeilen exemplar)" \
+	"jedes Exemplar des Pakets ist angekommen oder mit Grund gezählt"
+pruefe "$(($(zahl schueler) + $(zahl kollegium) + $(zahl leser_leer)))" "$(zeilen leser)" \
+	"jeder Leser des Pakets ist angekommen oder leer"
+pruefe "$(sql "SELECT count(*) FROM leser WHERE id NOT IN (SELECT leser_id FROM benutzer
+	WHERE email = 'probe-admin@test.local' AND leser_id IS NOT NULL)")" "$(($(zahl schueler) + $(zahl kollegium)))" \
+	"so viele Leser in der Datenbank"
+pruefe "$(($(zahl ausleihen) + $(zahl ausleihen_fehlen)))" "$(zeilen verleih)" "jede Ausleihe des Pakets ist angekommen oder mit Grund gezählt"
+pruefe "$(sql 'SELECT count(*) FROM ausleihen')" "$(zahl ausleihen)" "so viele Ausleihen in der Datenbank"
+pruefe "$(zahl fotos_fehlen) $(sql 'SELECT count(*) FROM schueler_fotos')" "0 $(zahl fotos)" "jedes Foto steht am Leser"
 # Litteras Nichtsortierzeichen („¬Die¬ schwarze Katze") gehören weder zum Titel noch zum Namen.
 pruefe "$(sql "SELECT count(*) FROM buecher_titel WHERE concat(titel, untertitel, autor) LIKE '%¬%'")" 0 \
-	"kein Titel trägt ein Nichtsortierzeichen (im Export: $(grep -c '¬' "$ARBEIT/export/titel.csv" || true) Zeilen)"
+	"kein Titel trägt ein Nichtsortierzeichen (im Paket: $(grep -c '¬' "$ARBEIT/export/titel.csv" || true) Zeilen)"
 # Titeltexte stehen mit einem Leerzeichen zwischen den Wörtern (Migration 160); Littera führt
 # Titel mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen.
 pruefe "$(sql "SELECT count(*) FROM buecher_titel WHERE concat_ws('|', titel, untertitel, autor, verlag) ~ ('  |' || chr(160))")" 0 \
-	"kein Titel trägt Leerraum in Folge (im Export: $(python3 "$HIER/probe_host.py" leerraum "$ARBEIT/export") Titel)"
+	"kein Titel trägt Leerraum in Folge (im Paket: $(python3 "$HIER/probe_host.py" leerraum "$ARBEIT/export") Titel)"
 # Die Auflage unterscheidet zwei Ausgaben desselben Buchs; verglichen wird je Titel.
 sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'littera_id', 'auflage', coalesce(auflage, ''))
 	FROM buecher_titel" >"$ARBEIT/auflagen.txt"
 auflagen="$(python3 "$HIER/probe_host.py" auflage "$ARBEIT/export" "$ARBEIT/auflagen.txt")" || abbruch "Vergleich der Auflagen scheiterte"
 read -r abweichend verglichen im_export <<<"$auflagen"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
-	"die Auflage steht an jedem Titel wie in Littera (im Export: $im_export Titel mit Auflage)"
+	"die Auflage steht an jedem Titel wie in Littera (im Paket: $im_export Titel mit Auflage)"
 echo "  Protokoll nach Grund (ohne Werte):"
-python3 "$HIER/probe_host.py" protokoll "$ARBEIT/littera_import.log"
+python3 "$HIER/probe_host.py" protokoll "$ARBEIT/probe/protokoll.txt"
 echo "  In der Datenbank: $(sql "SELECT count(*) || ' Titel, ' || (SELECT count(*) FROM buecher_exemplare) || ' Exemplare, ' ||
 	(SELECT count(*) FROM leser WHERE art = 'schueler') || ' Schüler, ' || (SELECT count(*) FROM leser WHERE art <> 'schueler') ||
 	' im Kollegium, ' || (SELECT count(*) FROM ausleihen) || ' Ausleihen, davon offen ' ||
 	(SELECT count(*) FROM ausleihen WHERE rueckgabe_am IS NULL) FROM buecher_titel")"
 
 schritt "Theke (über das Netz $NETZ, wie die Oberfläche)"
-mkdir "$ARBEIT/probe"
 sql "SELECT e.erweiterte_eigenschaften->>'littera_exemplarnr' FROM buecher_exemplare e
 	WHERE EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)" >"$ARBEIT/verliehen.txt"
 python3 "$HIER/probe_host.py" stichprobe "$ARBEIT/export" "$ARBEIT/verliehen.txt" "$ARBEIT/probe/stichprobe.json"
@@ -176,10 +149,9 @@ sql "SELECT json_build_object('id', l.id, 'ausweis', l.barcode_id) FROM leser l
 	WHERE l.art = 'schueler' AND NOT l.ist_gesperrt AND NOT l.ist_abgaenger AND l.deleted_at IS NULL
 	  AND l.barcode_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.schueler_id = l.id AND a.rueckgabe_am IS NULL)
 	ORDER BY l.barcode_id LIMIT 1" >"$ARBEIT/probe/leser.json"
-cp "$HIER/theke.py" "$ARBEIT/probe/"
-code=0; docker run --rm --network "$NETZ" -v "$ARBEIT/probe:/probe" python:3.13-alpine python /probe/theke.py || code=$?
+sql "SELECT l.barcode_id FROM schueler_fotos f JOIN leser l ON l.id = f.schueler_id" >"$ARBEIT/probe/karten_mit_foto.txt"
+code=0; im_netz theke.py || code=$?
 pruefe "$code" 0 "Theke ohne Abweichung"
-wert() { python3 -c "import json,sys; d=json.load(open('$ARBEIT/probe/$1')); print($2)"; }
 BUCH="$(wert stichprobe.json "d['frei'][-1]['scan']")" LESER="$(wert leser.json "d['id']")"
 pruefe "$(psql -X -q -tA "$DB/bibliothek" -v buch="$BUCH" -v leser="$LESER" <<'SQL'
 SELECT count(*) FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id

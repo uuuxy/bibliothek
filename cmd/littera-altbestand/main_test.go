@@ -250,23 +250,6 @@ func TestTrockenlaufListetStandorte(t *testing.T) {
 	}
 }
 
-// TestKeinStandortSchalter: Der Schalter darf mehrfach stehen, jeder Wert geht in die Regel.
-func TestKeinStandortSchalter(t *testing.T) {
-	var s schalter
-	for _, wert := range []string{"Louise Carleton-Gertsch", "Hörbuch"} {
-		if err := s.keinStandort.Set(wert); err != nil {
-			t.Fatalf("Set(%q): %v", wert, err)
-		}
-	}
-	regel := s.standortregel()
-	if len(regel.KeinStandort) != 2 || !regel.KeinStandort["Hörbuch"] || !regel.KeinStandort["Louise Carleton-Gertsch"] {
-		t.Errorf("Regel aus zwei Schaltern: %v", regel.KeinStandort)
-	}
-	if got := s.keinStandort.String(); got != "Louise Carleton-Gertsch, Hörbuch" {
-		t.Errorf("String() = %q", got)
-	}
-}
-
 // Ein Lauf mit -ausleihen ohne -bestand oder -personen schrieb erst den Katalog und verwarf dann
 // jede Ausleihe, weil Buch und Leser aus demselben Lauf fehlten. Er hält jetzt an, bevor er ein
 // Protokoll anlegt oder die Datenbank anspricht.
@@ -319,37 +302,25 @@ func bauePaket(t *testing.T, passwort string) string {
 	return pfad
 }
 
-// Das Paket kommt statt der CSVs, mit dem Passwort aus der Umgebung. Was es selbst entscheidet,
-// darf am Aufruf nicht noch einmal stehen: Der Schalter bliebe ohne Wirkung, und der Lauf sähe aus,
-// als hätte er gewirkt.
-func TestLeseQuelle(t *testing.T) {
+// Das Paket öffnet sich mit dem Passwort aus der Umgebung; was nicht passt, hält den Lauf an.
+func TestLesePaket(t *testing.T) {
 	defer log.SetOutput(log.Writer())
 	log.SetOutput(&bytes.Buffer{})
 	paket := bauePaket(t, "probe")
 	t.Setenv(passwortVariable, "probe")
 
-	ab, err := schalter{paket: paket}.leseQuelle()
+	ab, err := schalter{paket: paket}.lesePaket()
 	if err != nil || len(ab.Titel) != 1 {
-		t.Fatalf("leseQuelle(Paket) = %v, erwartet einen Titel", err)
+		t.Fatalf("lesePaket() = %v, erwartet einen Titel", err)
 	}
-	for name, s := range map[string]schalter{
-		"weder CSV noch Paket":     {},
-		"CSV und Paket":            {csvVerzeichnis: ".", paket: paket},
-		"Gruppe am Paket":          {paket: paket, gruppen: werteliste{"Probe=Schüler"}},
-		"Standortregel am Paket":   {paket: paket, keinStandort: werteliste{"Hörbuch"}},
-		"Paket fehlt":              {paket: paket + "x"},
-		"Gruppe ohne Art":          {csvVerzeichnis: t.TempDir(), gruppen: werteliste{"Probe=Kinder"}},
-		"Vermerk am Paket":         {paket: paket, vermerke: werteliste{"Probe=land"}},
-		"Vermerk ohne Topf":        {csvVerzeichnis: t.TempDir(), vermerke: werteliste{"Probe=kreis"}},
-		"Verzeichnis ohne Dateien": {csvVerzeichnis: t.TempDir()},
-	} {
-		if _, err := s.leseQuelle(); err == nil {
-			t.Errorf("leseQuelle(%s) = nil, erwartet einen Fehler", name)
+	for _, pfad := range []string{"", paket + "x", t.TempDir()} {
+		if _, err := (schalter{paket: pfad}).lesePaket(); err == nil {
+			t.Errorf("lesePaket(%q) = nil, erwartet einen Fehler", pfad)
 		}
 	}
 
 	t.Setenv(passwortVariable, "falsch")
-	if _, err := (schalter{paket: paket}).leseQuelle(); !errors.Is(err, littera.ErrPaketPasswort) || !strings.Contains(err.Error(), passwortVariable) {
-		t.Errorf("leseQuelle mit falschem Passwort = %v, erwartet ErrPaketPasswort mit dem Namen der Variable", err)
+	if _, err := (schalter{paket: paket}).lesePaket(); !errors.Is(err, littera.ErrPaketPasswort) || !strings.Contains(err.Error(), passwortVariable) {
+		t.Errorf("lesePaket mit falschem Passwort = %v, erwartet ErrPaketPasswort mit dem Namen der Variable", err)
 	}
 }

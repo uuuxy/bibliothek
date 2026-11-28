@@ -695,12 +695,11 @@ Nachweis und Artefakt, kein zweiter Deploy-Pfad. Rollback = Backup zurückspiele
 Bücher, Leser, Fotos und Ausleihen aus Littera kommen als eine Datei ins Programm. Die
 Übernahme läuft einmal, in eine frisch angelegte Datenbank, und vor dem LUSD-Import: Nach einem
 LUSD-Import legte sie jeden Schüler ein zweites Mal an ([SCRIPTS.md](SCRIPTS.md), Abschnitte 0
-und 1). Führt die Schule Littera mit SQL Server, ist der Weg das Paket im Programm; eine
-`littera.mdb` nimmt der Befehl am Server.
+und 1).
 
-**Das Paket im Programm.** Am Arbeitsrechner entsteht aus der Excel-Mappe, dem Etikettendruck und
-den Fotos die Paketdatei mit ihrem Passwort (SCRIPTS.md, Abschnitt 1c). Einspielen, als Admin unter
-Einstellungen → Datenverwaltung → Übernahme aus Littera:
+Am Arbeitsrechner entsteht aus der Excel-Mappe, dem Etikettendruck und den Fotos die Paketdatei mit
+ihrem Passwort (SCRIPTS.md, Abschnitt 1a). Einspielen, als Admin unter Einstellungen →
+Datenverwaltung → Übernahme aus Littera:
 
 1. Paketdatei auswählen, Passwort eingeben, „Probelauf starten“. Der Probelauf durchläuft die ganze
    Übernahme und nimmt am Ende alles zurück; er zeigt, was ankäme. Er dauert wie die Übernahme
@@ -715,44 +714,7 @@ Stehen schon Bücher, Schüler oder Ausleihen im Programm, hält es an und nennt
 dafür ist `manage_settings`, ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server
 bleibt nichts davon liegen.
 
-**Die `littera.mdb` am Server.**
-
-**Vorher, in Littera:** Leser ohne Gruppe einer Gruppe zuordnen, sonst hält der Probelauf an.
-Dann unter „Dienstprogramme → Datensicherung" sichern; die Sicherung enthält `littera.mdb`. Die
-Datei trägt alle Schülerdaten: per USB-Stick auf den Server, nicht per Mail oder Cloud.
-
-**Am Server**, im Verzeichnis des Programms, nachdem `./update.sh` den aktuellen Stand
-eingespielt hat:
-
-```bash
-scripts/littera_uebernahme.sh /pfad/zur/littera.mdb
-```
-
-Das Skript arbeitet in einem Wegwerf-Container aus dem Image des Programms; der Server braucht
-nur Docker. Es
-
-1. prüft, dass die Datenbank leer ist: Stehen schon Bücher, Schüler oder Ausleihen darin, hält es
-   an, bevor es etwas schreibt;
-2. liest die Sicherung (`scripts/littera_export.sh`, mit `mdb-export` aus dem Image);
-3. macht einen Probelauf, der nur liest, und zeigt, was ankäme: Zahlen je Art, Lesergruppen,
-   Standorte;
-4. fragt nach und übernimmt erst nach `ja`.
-
-Der Probelauf listet jeden Wert, der als Standort ankäme. Was davon kein Standort ist, etwa ein
-Verfasser ohne Komma, beim nächsten Aufruf ausnehmen:
-`scripts/littera_uebernahme.sh /pfad/zur/littera.mdb -kein-standort "Wert"` (SCRIPTS.md,
-Abschnitt 1).
-
-Rückgabe: 0 vollständig übernommen, 1 angehalten oder abgebrochen, 2 übernommen, aber Datensätze
-fehlen (FEHLER-Zeilen im Protokoll, etwa ein Exemplar, dessen Titel in Littera fehlt). Das
-Protokoll nennt Namen; das Skript gibt seinen Pfad aus,
-nach der Durchsicht löschen. Danach kommt der LUSD-Import.
-
-Die Sicherung trägt alle Schülerdaten, unverschlüsselt. Wie lange sie aufgehoben wird und wo, am
-Server und auf dem USB-Stick, legt das Löschkonzept der Schule gegenüber Littera fest
-([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
-
-**Noch einmal von vorn**, etwa mit einer neueren Sicherung: Die Datenbank wird neu angelegt, nicht
+**Noch einmal von vorn**, etwa mit einem neueren Paket: Die Datenbank wird neu angelegt, nicht
 aufgeräumt. Das löscht alles, was im Programm steht, auch Konten und Einstellungen; Uploads und
 Sicherungen bleiben.
 
@@ -761,5 +723,4 @@ docker compose down
 docker volume ls --filter name=postgres_data    # Name der Datenbank, etwa bibliothek_postgres_data
 docker volume rm bibliothek_postgres_data
 docker compose up -d                             # das Programm legt die Datenbank neu an
-scripts/littera_uebernahme.sh /pfad/zur/littera.mdb
 ```

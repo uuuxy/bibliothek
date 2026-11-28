@@ -10,7 +10,7 @@
 | `littera_sav.mdb` | MS Access, 191 Tabellen: die Sicherung mit den Daten |
 | `littera.mdb`, `littera_bak.mdb` | MS Access, nur das Schema; die Kerntabellen sind leer |
 | `ressourcen.mdb` | Ressourcen und Stammwerte |
-| Excel-Mappe mit Datenmodell | die Tabellen einer Installation mit SQL Server ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1c) |
+| Excel-Mappe mit Datenmodell | die Tabellen einer Installation mit SQL Server ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1a) |
 | `LUSD-XML.xml` | **PGP-verschlüsselt**, kein XML — so nicht importierbar |
 
 **Das Programm** ist LITTERA Windows (5.4), das Programm des Herstellers für Bibliotheken; darauf
@@ -75,7 +75,7 @@ Was im Programm daraus wird, steht in [SCRIPTS.md](SCRIPTS.md), Abschnitt 1.
 wird nur ein bekannter Vermerk (`internal/littera/eigentum.go`, entschieden am 29.09.2026): „Land
 Hessen" setzt `eigentum = 'land'`, der Förderverein `'spende'` (Topf Spende, Migration 182),
 Bibliothek und Dauerleihgabe kommen nur als Wortlaut mit. Was nur eine Schule führt, ihren
-Schulträger und ihren Namen, nennt der Aufruf (`-vermerk`, [SCRIPTS.md](SCRIPTS.md), Abschnitt 1).
+Schulträger und ihren Namen, nennt der Aufruf (`littera-paket -vermerk`, [SCRIPTS.md](SCRIPTS.md), Abschnitt 1).
 Ohne Topf gilt die Faustregel. Einen Eigentümer außerhalb der drei Töpfe kennt das Programm nicht:
 Bücher Dritter behalten den Wortlaut, den die Buchakte zeigt, und einzelne Titel lassen sich dort
 zuordnen (_Eigentum ändern_). Der Wortlaut steht in `erweiterte_eigenschaften` unter
@@ -91,7 +91,7 @@ in Hessen", Ziffern 2.1 und 9.4.2.
 (**DSGVO: nur übernehmen, was gebraucht wird**)
 
 **Das Foto** nennt `Leser.Fotodateiname`: eine JPEG-Datei mit einer Kennung als Namen, in einem
-Ordner neben der Datenbank. Das Paket bringt sie mit ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1c).
+Ordner neben der Datenbank. Das Paket bringt sie mit ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1a).
 
 **Die Klasse steht nicht am Leser.** Sie kommt über `Leser.Lesergruppe` →
 `Leser_UG.KurzBez` (`10G4`, `06G3`, `05F1` = Jahrgang + Zweig + Zug); `Leser_UG.Obergruppe`
@@ -220,10 +220,9 @@ Umsetzung: `internal/littera/standort.go`, Bedienung in [SCRIPTS.md](SCRIPTS.md)
 
 ## Das Werkzeug: `internal/littera`
 
-`internal/littera` liest die `mdb-export`-CSVs (plattformunabhängig),
-bildet auf die echten Spaltennamen ab und ist ohne Datenbank testbar. Einen Weg über ODBC gibt
-es nicht: Den Treiber gibt es nur unter Windows. Der Lauf gegen die echten Dateien hängt an
-`LITTERA_CSV_DIR` (wie die PG-Tests an `TEST_DATABASE_URL`).
+`internal/littera` liest die Tabellen aus dem Paket (CSV, geschrieben von `internal/litteraexcel`),
+bildet auf die echten Spaltennamen ab und ist ohne Datenbank testbar. Der Lauf gegen die echten
+Dateien hängt an `LITTERA_CSV_DIR` (wie die PG-Tests an `TEST_DATABASE_URL`).
 
 ### Spalten-Zuordnung für den vollständigen Import — alle geklärt
 

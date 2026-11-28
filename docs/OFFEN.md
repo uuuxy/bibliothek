@@ -16,7 +16,7 @@ Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Litter
 (entschieden am 28.09.2026). R7, R8 und R9 sind Risiken aus [ARCHITEKTUR.md](ARCHITEKTUR.md)
 11.1.
 
-- [ ] Littera-Übernahme am Schulserver mit der Sicherung der Schule
+- [ ] Littera-Übernahme am Schulserver mit dem Paket der Schule
   ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). (7.2, 4.20)
 - [ ] Am Schulserver einrichten: Netze der Schule für den Eingang ([DEPLOYMENT.md](DEPLOYMENT.md),
   Abschnitt 3), verschlüsselte Platte (7.13), Sicherung außer Haus (7.3, R8),
@@ -84,9 +84,10 @@ Nur, was kein Test leisten kann.
   gewählt; vor dem Umbau Bilder. (5.201)
 - [x] Einstellungen → Datenverwaltung verkleinern: die alten Importe entfernen, die Übernahme nur
   zeigen, solange das Programm leer ist.
-- [ ] Den Weg über die `littera.mdb` entfernen. (7.2, Punkt 5)
+- [x] Den Weg über die `littera.mdb` entfernen.
 - [ ] Leserakte: Cover der Ausleihen so groß, dass man das Buch erkennt, und die Zahl der Ausleihen
   rechts neben die Reiter. (5.212)
+- [ ] Anmeldung: den Fokus ohne Verzögerung setzen; heute stört er zufällig die Browser-Tests. (5.213)
 - [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
   Firefox statt des M3-Rings; nur auf Auftrag, vorher Bild. (5.204)
 - [x] Mahnbrief bei volljährigen Schülern: Er geht an „Eltern von …“, Bescheid und
@@ -154,12 +155,20 @@ darüber (`LeserAusleihenKarte.svelte`) nimmt eine eigene Zeile ein; die Zahl ko
 Höhe der Reiter. Vorher M3 (Lists, Tabs) lesen, die übrigen Stellen mit kleinem Cover prüfen und Bilder
 vorlegen.
 
-### 7.2 Frisches Littera-Backup
+### 5.213 Anmeldung: der Fokus kommt 50 ms zu spät
+
+`frontend/src/lib/components/auth/Anmeldung.svelte` setzt den Fokus 50 ms nach dem Aufbau auf das
+E-Mail-Feld. Füllt ein Skript beide Felder schneller aus, springt der Fokus mitten in der Eingabe
+zurück, und das Passwort landet im E-Mail-Feld (gemessen: ein Lauf von vierzig). Wer tippt, ist
+langsamer; betroffen sind die Browser-Tests, die dann zufällig scheitern. Abhilfe: den Fokus beim
+Aufbau setzen statt nach einer Zeit, danach die Anmeldung vierzigmal ohne Pause durchlaufen.
+
+### 7.2 Littera-Übernahme mit frischem Paket
 
 Die Schule führt Littera mit SQL Server. Ihre Daten kommen als Excel-Mappe, deren Datenmodell
 (Power Pivot) die Tabellen trägt, dazu der Etikettendruck „Barcode – Leser“ aller Leser mit den
 Ausweisnummern und der Fotoordner. `cmd/littera-paket` baut daraus eine verschlüsselte Datei, das
-Programm spielt sie ein: Probelauf, dann Übernahme ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1c,
+Programm spielt sie ein: Probelauf, dann Übernahme ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1a,
 [DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). Beides ist mit den Daten der Schule an einer
 Wegwerf-Datenbank durchgegangen, im Browser über die Seite; Theke, Mahnbriefe, Fotos, Nachtsicherung,
 Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, steht in
@@ -182,9 +191,6 @@ Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, 
    höchste des Testservers setzen; dann muss niemand die Regale absuchen:
    `SELECT max(substr(barcode_id, 3)::bigint) FROM buecher_exemplare WHERE barcode_id ~ '^B-[0-9]{1,15}$';` am
    Testserver, `SELECT setval('barcode_seq', <höchste>);` am Schulserver.
-5. Den Weg über die `littera.mdb` entfernen (entschieden am 28.11.2026): `scripts/littera_uebernahme.sh`,
-   `scripts/littera_export.sh`, `mdbtools` und `littera-altbestand` im Image. Die Generalprobe nimmt
-   danach das Paket und spielt es über die Türen der Seite ein.
 
 **Am Umstiegstag:** in der Reihenfolge aus SCRIPTS.md Abschnitt 0, auf einer neu angelegten
 Datenbank (entschieden am 28.09.2026); vorher das Löschkonzept gegenüber Littera

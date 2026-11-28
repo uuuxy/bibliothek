@@ -5,9 +5,8 @@ import (
 	"testing"
 )
 
-// Die Kopfzeilen und Beispielsätze stammen 1:1 aus dem Altbestand des Sekretariats
-// (littera_sav.mdb), nicht aus einer ausgedachten Struktur: Ein Werkzeug, das Spalten nach
-// Vermutung abfragt, liest nichts.
+// Die Kopfzeilen sind die aus Littera, nicht eine ausgedachte Struktur: Ein Werkzeug, das Spalten
+// nach Vermutung abfragt, liest nichts. Die Nummern der Exemplare sind erfunden.
 
 const titelCSV = `Buchungsdatum,Buchungsnummer,Haupttitel,Untertitel,ISBN,Erscheinungsjahr,Verlag,Urheber,Verfasserangabe,Haupteintrag,Annotation
 "08/03/01 11:41:58",2,"Geschichte und Geschehen I","",978-3-12-415600-6,1997,11,"","","Geschichte und Geschehen I",""
@@ -68,9 +67,9 @@ func TestJahrAus(t *testing.T) {
 }
 
 const exemplarCSV = `Buchungsnummer,Titel,Barcode,Sig1,Sig2,Zugangsdatum,Preis
-4483,2,"B-00001","LMF Deu 7","Bie","08/03/01 00:00:00",12.90
-4484,2,"B-00002","LMF Deu 7","Bie","08/03/01 00:00:00",12.90
-4485,10,"B-00003","Ga","Bos","09/05/12 00:00:00",0
+901,2,"B-00001","LMF Deu 7","Bie","08/03/01 00:00:00",12.90
+902,2,"B-00002","LMF Deu 7","Bie","08/03/01 00:00:00",12.90
+903,10,"B-00003","Ga","Bos","09/05/12 00:00:00",0
 4486,11,"B-00004","0","0","",
 4487,,"B-00005","Ea","Die","",
 `
@@ -229,9 +228,9 @@ func TestLeseAltbestandMitTrenntExemplareOhneTitel(t *testing.T) {
 			"1,17,101,\"Ea 1\",\"Xyz\"\n2,,102,\"Ea 1\",\"Xyz\"\n3,99,103,\"Ea 1\",\"Xyz\"\n",
 	})
 
-	ab, err := LeseAltbestandMit(dateien, Entscheidungen{})
+	ab, err := leseAltbestandMit(dateien, entscheidungen{})
 	if err != nil {
-		t.Fatalf("LeseAltbestandMit: %v", err)
+		t.Fatalf("leseAltbestandMit: %v", err)
 	}
 	if len(ab.Exemplare) != 1 || ab.Exemplare[0].ID != "1" {
 		t.Errorf("mit Titel: %+v, erwartet nur Exemplar 1", ab.Exemplare)
@@ -250,12 +249,12 @@ func TestBedarfLaesstDemTitelSeineSignatur(t *testing.T) {
 			"1,17,101,\"LMF Mat 7\",\"Cor\",10\n2,17,102,\"LMF Mat 7\",\"Cor\",10\n",
 	})
 
-	ab, err := LeseAltbestandMit(dateien, Entscheidungen{})
+	ab, err := leseAltbestandMit(dateien, entscheidungen{})
 	if err != nil {
-		t.Fatalf("LeseAltbestandMit: %v", err)
+		t.Fatalf("leseAltbestandMit: %v", err)
 	}
 	if len(ab.Exemplare) != 0 || ab.NurBedarf != 2 {
-		t.Errorf("LeseAltbestandMit(…) = %d Exemplare, %d Bedarf, erwartet 0 und 2", len(ab.Exemplare), ab.NurBedarf)
+		t.Errorf("leseAltbestandMit(…) = %d Exemplare, %d Bedarf, erwartet 0 und 2", len(ab.Exemplare), ab.NurBedarf)
 	}
 	if got := ab.Signaturen["17"]; got != "LMF Mat 7 / Cor" {
 		t.Errorf("Signatur des Titels = %q, erwartet „LMF Mat 7 / Cor“", got)

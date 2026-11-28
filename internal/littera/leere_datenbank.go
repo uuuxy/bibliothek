@@ -20,7 +20,7 @@ func (f *BelegteDatenbankFehler) Error() string {
 // PruefeLeereDatenbank lässt eine Übernahme nur in eine Datenbank ohne Bücher, Schüler und
 // Ausleihen: Nach einem LUSD-Import legte sie jeden Schüler ein zweites Mal an, neben einem Bestand
 // jedes Buch. Konten stören nicht; mit einem beginnt jede Anlage. Mitgezählt wird auch, was im
-// Papierkorb liegt. scripts/littera_uebernahme.sh hält an denselben Zahlen an.
+// Papierkorb liegt.
 func PruefeLeereDatenbank(ctx context.Context, db repository.Datenbank) error {
 	var f BelegteDatenbankFehler
 	err := db.QueryRow(ctx, `

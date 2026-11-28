@@ -60,9 +60,9 @@ type Altbestand struct {
 	Vermerke Vermerkzuordnung
 }
 
-// Entscheidungen sind, was vor dem Lauf über einen Export entschieden ist.
-type Entscheidungen struct {
-	Standorte Standortregel
+// entscheidungen sind, was beim Bauen des Pakets über den Stand entschieden ist.
+type entscheidungen struct {
+	Standorte standortregel
 	Gruppen   Gruppenzuordnung
 	Vermerke  Vermerkzuordnung
 }
@@ -77,8 +77,8 @@ type Quelltabelle struct {
 // Datei ist der Name der CSV, unter dem die Übernahme die Tabelle liest.
 func (t Quelltabelle) Datei() string { return strings.ToLower(t.Name) + ".csv" }
 
-// Quelltabellen nennt die Tabellen, die eine Ausgabe aus Littera enthalten muss oder kann.
-// scripts/littera_export.sh führt dieselbe Liste (TestExportskriptFuehrtDieselbenTabellen).
+// Quelltabellen nennt die Tabellen, die eine Ausgabe aus Littera enthalten muss oder kann;
+// littera-paket legt genau sie ins Paket.
 func Quelltabellen() []Quelltabelle {
 	return []Quelltabelle{
 		{Name: "Titel"}, {Name: "Exemplar"}, {Name: "Verlag"}, {Name: "Medienart"}, {Name: "Personen"},
@@ -90,7 +90,7 @@ func Quelltabellen() []Quelltabelle {
 	}
 }
 
-// Die Dateien, die LeseAltbestandMit erwartet (Quelltabelle.Datei).
+// Die Dateien, die leseAltbestandMit erwartet (Quelltabelle.Datei).
 const (
 	dateiTitel             = "titel.csv"
 	dateiExemplar          = "exemplar.csv"
@@ -120,15 +120,14 @@ const (
 	dateiFremdBarcode     = "fremdbarcode.csv"
 )
 
-// LeseAltbestandMit liest alle Tabellen aus den CSVs in der Form von mdb-export, nimmt aus, was
-// kein Standort ist, und ordnet Lesergruppen und Eigentumsvermerke zu, wie es entschieden ist. Die
-// Dateien liegen in einem Verzeichnis (os.DirFS) oder im Paket (Paket), das nur im Speicher
-// entpackt wird.
+// leseAltbestandMit liest alle Tabellen aus den CSVs des Pakets, nimmt aus, was kein Standort ist,
+// und ordnet Lesergruppen und Eigentumsvermerke zu, wie es entschieden ist. Das Paket wird nur im
+// Speicher entpackt (Paket.Altbestand).
 //
 // Alle Dateien sind Pflicht. Eine fehlende Nachschlagetabelle würde nicht auffallen,
 // sondern still „11" statt „Klett" in den Katalog schreiben — der Lauf soll dann
 // abbrechen, nicht mit halbem Ergebnis weitermachen.
-func LeseAltbestandMit(dateien fs.FS, entschieden Entscheidungen) (*Altbestand, error) {
+func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, error) {
 	ab := &Altbestand{Vermerke: entschieden.Vermerke}
 	var err error
 
@@ -213,7 +212,7 @@ func istVorhanden(dateien fs.FS, name string) bool {
 	return err == nil
 }
 
-func leseAutoren(dateien fs.FS, ab *Altbestand, regel Standortregel) error {
+func leseAutoren(dateien fs.FS, ab *Altbestand, regel standortregel) error {
 	personen, err := mitDatei(dateien, dateiPersonen, lesePersonen)
 	if err != nil {
 		return err
@@ -315,11 +314,6 @@ func mitDatei[T any](dateien fs.FS, name string, lies func(io.Reader) (T, error)
 	return wert, nil
 }
 
-// exemplareJeTitel gruppiert die Exemplare nach ihrem Titel.
-//
-// Der Schreibpfad braucht diese Sicht, weil der Titel die atomare Einheit ist: Er trägt
-// Exemplar-Zeilen, und ein Titel mit 5 Stück, dem nur drei Exemplare folgen, wäre ein
-// stiller Bestandsfehler.
 // trenneOhneTitel trennt die Exemplare ab, deren Titel nicht in titel steht. Vor allem anderen,
 // damit für sie weder eine Nummer gezogen noch eine Signatur gezählt wird.
 func trenneOhneTitel(exemplare []Exemplar, titel []Titel) (mitTitel, ohneTitel []Exemplar) {
@@ -337,6 +331,11 @@ func trenneOhneTitel(exemplare []Exemplar, titel []Titel) (mitTitel, ohneTitel [
 	return mitTitel, ohneTitel
 }
 
+// exemplareJeTitel gruppiert die Exemplare nach ihrem Titel.
+//
+// Der Schreibpfad braucht diese Sicht, weil der Titel die atomare Einheit ist: Er trägt
+// Exemplar-Zeilen, und ein Titel mit 5 Stück, dem nur drei Exemplare folgen, wäre ein
+// stiller Bestandsfehler.
 func exemplareJeTitel(exemplare []Exemplar) map[string][]Exemplar {
 	jeTitel := make(map[string][]Exemplar)
 	for _, e := range exemplare {

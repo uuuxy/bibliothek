@@ -6,9 +6,9 @@ import (
 	"time"
 )
 
-// datumsFormate sind die Schreibweisen, in denen mdb-export Access-Zeitstempel ausgibt.
+// datumsFormate sind die Schreibweisen der Zeitstempel in den Tabellen des Pakets.
 //
-// Access speichert Datum und Zeit gemeinsam; der Export schreibt US-Reihenfolge
+// Littera speichert Datum und Zeit gemeinsam; im Paket stehen sie in US-Reihenfolge
 // (Monat/Tag/Jahr) mit zweistelligem Jahr. Go legt bei "06" die Grenze bei 69: 69–99
 // werden 19xx, 00–68 werden 20xx. Das passt zu diesem Bestand — Geburtsdaten wie
 // "05/03/95" sind 1995, Ausleihen wie "08/03/01" sind 2001.
@@ -115,8 +115,7 @@ func leseAusleihen(r io.Reader) ([]Ausleihe, error) {
 	return ausleihen, nil
 }
 
-// istWahr liest Litteras Boolean-Export. mdb-export schreibt 0/1, je nach
-// Fassung auch "True"/"False".
+// istWahr liest einen Wahrheitswert aus Littera: 0/1, je nach Quelle auch "True"/"False".
 func istWahr(roh string) bool {
 	switch strings.ToLower(strings.TrimSpace(roh)) {
 	case "1", "true", "wahr", "-1": // -1 ist Access' interne Wahrheit

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Kopfzeilen und Werte stammen aus dem echten Export (littera_sav.mdb).
+// Die Kopfzeilen sind die aus Littera.
 const personenCSV = `Buchungsdatum,Buchungsnummer,Name,Flags
 "06/15/01 10:06:38",1,"Neebe, Reinhard","0000"
 "07/10/01 15:40:54",3,"Dorn . Bader","0000"
@@ -30,7 +30,7 @@ func TestAutorenJeTitel(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Personen lesen: %v", err)
 	}
-	zuordnungen, err := lesePersonenZuordnungen(personen, strings.NewReader(zuordnungCSV), Standortregel{})
+	zuordnungen, err := lesePersonenZuordnungen(personen, strings.NewReader(zuordnungCSV), standortregel{})
 	if err != nil {
 		t.Fatalf("Zuordnung lesen: %v", err)
 	}
@@ -71,7 +71,7 @@ func TestAutorenReihenfolgeIstErfassungsreihenfolge(t *testing.T) {
 10,5,1,0
 11,5,2,0
 `
-	zuordnungen, err := lesePersonenZuordnungen(personen, strings.NewReader(zuo), Standortregel{})
+	zuordnungen, err := lesePersonenZuordnungen(personen, strings.NewReader(zuo), standortregel{})
 	if err != nil {
 		t.Fatalf("lesen: %v", err)
 	}

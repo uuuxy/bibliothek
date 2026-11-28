@@ -1,21 +1,16 @@
-// Command littera-altbestand überträgt einen Export aus Littera nach PostgreSQL.
+// Command littera-altbestand überträgt ein Paket aus littera-paket nach PostgreSQL, am
+// Arbeitsrechner und an der Oberfläche vorbei. An der Schule spielt das Programm das Paket ein
+// (Einstellungen → Datenverwaltung).
 //
-// Die Quelle sind die CSV-Dateien, die `mdb-export` aus littera_sav.mdb erzeugt (die Namen
-// stehen in internal/littera/altbestand.go), nicht die Access-Datei selbst: Deren ODBC-Treiber
-// gibt es nur unter Windows, weder auf dem Arbeitsrechner noch im Container.
+// Aufruf; das Passwort des Pakets steht in LITTERA_PASSWORT:
 //
-// Aufruf:
-//
-//	go run ./cmd/littera-altbestand -csv ./littera-export -db postgres://…
-//	go run ./cmd/littera-altbestand -csv ./littera-export -trocken
-//	LITTERA_PASSWORT=… go run ./cmd/littera-altbestand -paket Uebernahme.littera -personen -ausleihen -db postgres://…
-//
-// Statt der CSVs liest es auch das verschlüsselte Paket aus littera-paket, mit den Fotos der Leser.
+//	go run ./cmd/littera-altbestand -paket Uebernahme.littera -trocken
+//	go run ./cmd/littera-altbestand -paket Uebernahme.littera -personen -ausleihen -db postgres://…
 //
 // Was übernommen wird, steuern die drei Schalter -bestand, -personen und -ausleihen. Die Vorgabe
-// ist nur der Bestand, und das ist Absicht: Aus einem alten Export legen Personen und Ausleihen
+// ist nur der Bestand, und das ist Absicht: Aus einem alten Stand legen Personen und Ausleihen
 // Schüler an, die längst nicht mehr an der Schule sind, und melden Bücher als verliehen, die im
-// Regal stehen. Für einen aktuellen Export ist beides richtig, deshalb die Schalter statt einer
+// Regal stehen. Für einen aktuellen Stand ist beides richtig, deshalb die Schalter statt einer
 // Sperre.
 //
 // Rückgabewerte:
@@ -36,7 +31,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strings"
 	"time"
 
 	"bibliothek/internal/littera"
@@ -58,7 +52,6 @@ const protokollPfad = "littera_import.log"
 const passwortVariable = "LITTERA_PASSWORT"
 
 type schalter struct {
-	csvVerzeichnis     string
 	paket              string
 	datenbankURL       string
 	trocken            bool
@@ -70,22 +63,6 @@ type schalter struct {
 	schuljahrEnde      int
 	lehrkraefteInaktiv bool
 	erzwingen          bool
-	// keinStandort: Werte, die der Trockenlauf als Standort listet und die keiner sind.
-	keinStandort werteliste
-	// gruppen: Zuordnungen „Untergruppe=Art“ für Lesergruppen, die der Trockenlauf ohne Art nennt.
-	gruppen werteliste
-	// vermerke: Zuordnungen „Eigentumsvermerk=Topf“ für Vermerke, die nur diese Schule führt.
-	vermerke werteliste
-}
-
-// werteliste sammelt einen Schalter, der mehrfach stehen darf.
-type werteliste []string
-
-func (w *werteliste) String() string { return strings.Join(*w, ", ") }
-
-func (w *werteliste) Set(wert string) error {
-	*w = append(*w, wert)
-	return nil
 }
 
 // pruefeAusleihen hält einen Lauf mit -ausleihen ohne -bestand oder -personen an, bevor er
@@ -99,15 +76,6 @@ func (s schalter) pruefeAusleihen() error {
 	return nil
 }
 
-// standortregel macht aus den Ausnahmen des Aufrufers die Regel der Übernahme.
-func (s schalter) standortregel() littera.Standortregel {
-	regel := littera.Standortregel{KeinStandort: map[string]bool{}}
-	for _, wert := range s.keinStandort {
-		regel.KeinStandort[wert] = true
-	}
-	return regel
-}
-
 func main() { os.Exit(fuehreAus()) }
 
 // fuehreAus hält die ganze Arbeit, damit die Kette der defer wirklich läuft: Das Protokoll wird
@@ -116,7 +84,7 @@ func main() { os.Exit(fuehreAus()) }
 func fuehreAus() int {
 	s := leseSchalter()
 
-	ab, err := s.leseQuelle()
+	ab, err := s.lesePaket()
 	if err != nil {
 		log.Printf("FEHLER: %v", err)
 		return rueckgabeAbgebrochen
@@ -131,36 +99,11 @@ func fuehreAus() int {
 	return uebertrage(s, ab)
 }
 
-// leseQuelle liest den Altbestand aus dem Verzeichnis mit den CSVs oder aus dem Paket.
-func (s schalter) leseQuelle() (*littera.Altbestand, error) {
-	if (s.csvVerzeichnis == "") == (s.paket == "") {
-		return nil, errors.New("genau eins von -csv (Verzeichnis mit den mdb-export-CSVs) und -paket (Datei aus littera-paket)")
-	}
-	if s.paket != "" {
-		return s.lesePaket()
-	}
-	gruppen, err := littera.LeseGruppenzuordnung(s.gruppen)
-	if err != nil {
-		return nil, err
-	}
-	vermerke, err := littera.LeseVermerkzuordnung(s.vermerke)
-	if err != nil {
-		return nil, err
-	}
-	log.Printf("Lese Littera-Export aus %s …", s.csvVerzeichnis)
-	ab, err := littera.LeseAltbestandMit(os.DirFS(s.csvVerzeichnis),
-		littera.Entscheidungen{Standorte: s.standortregel(), Gruppen: gruppen, Vermerke: vermerke})
-	if err != nil {
-		return nil, fmt.Errorf("export nicht lesbar: %w", err)
-	}
-	return ab, nil
-}
-
-// lesePaket öffnet das Paket. Es trägt seine Entscheidungen selbst; dieselben Schalter am Lauf
-// blieben ohne Wirkung und halten ihn deshalb an.
+// lesePaket öffnet das Paket. Was über den Stand entschieden ist (Lesergruppen, Standorte,
+// Eigentumsvermerke), steht darin.
 func (s schalter) lesePaket() (*littera.Altbestand, error) {
-	if len(s.gruppen)+len(s.keinStandort)+len(s.vermerke) > 0 {
-		return nil, errors.New("-gruppe, -kein-standort und -vermerk stehen im Paket, sie gehören an littera-paket")
+	if s.paket == "" {
+		return nil, errors.New("-paket fehlt (Datei aus littera-paket)")
 	}
 	daten, err := os.ReadFile(s.paket) // #nosec G304 - Datei aus dem Aufruf
 	if err != nil {
@@ -176,8 +119,8 @@ func (s schalter) lesePaket() (*littera.Altbestand, error) {
 
 // zuordnungGeprueft nennt jede Gruppe von Lesern ohne Art und hält einen Lauf mit -personen an,
 // im echten Lauf vor dem Protokoll, der Verbindung und dem Bestand, also bevor irgendetwas
-// geschrieben ist. Zugeordnet wird in Littera selbst oder in littera.artAusUntergruppe; danach
-// der Lauf von vorn. Ohne -personen betrifft es nichts.
+// geschrieben ist. Zugeordnet wird in Littera selbst oder beim Bauen des Pakets (littera-paket
+// -gruppe); danach der Lauf von vorn. Ohne -personen betrifft es nichts.
 func zuordnungGeprueft(ab *littera.Altbestand, personen bool) int {
 	offen := littera.OhneZuordnung(ab)
 	if len(offen) == 0 {
@@ -191,14 +134,13 @@ func zuordnungGeprueft(ab *littera.Altbestand, personen bool) int {
 	for _, b := range offen {
 		log.Printf("  %v", b)
 	}
-	log.Print("       Erst in Littera einer Gruppe zuordnen (oder in littera.artAusUntergruppe), dann erneut starten.")
+	log.Print("       Erst in Littera einer Gruppe zuordnen oder das Paket mit -gruppe neu bauen (littera-paket), dann erneut starten.")
 	return rueckgabeAbgebrochen
 }
 
 func leseSchalter() schalter {
 	var s schalter
-	flag.StringVar(&s.csvVerzeichnis, "csv", "", "Verzeichnis mit den mdb-export-CSVs")
-	flag.StringVar(&s.paket, "paket", "", "Datei aus littera-paket statt -csv; das Passwort steht in der Umgebung ("+passwortVariable+")")
+	flag.StringVar(&s.paket, "paket", "", "Datei aus littera-paket; das Passwort steht in der Umgebung ("+passwortVariable+")")
 	flag.StringVar(&s.datenbankURL, "db", os.Getenv("DATABASE_URL"), "PostgreSQL-Verbindung")
 	flag.BoolVar(&s.trocken, "trocken", false, "nur lesen und berichten, nicht schreiben")
 	flag.BoolVar(&s.bestand, "bestand", true, "Titel und Exemplare übernehmen")
@@ -215,20 +157,11 @@ func leseSchalter() schalter {
 			"(den Login sperrt ohnehin die Platzhalter-Adresse)")
 	flag.BoolVar(&s.erzwingen, "erzwingen", false,
 		"trotz vorhandener Littera-Daten in der Zieldatenbank laufen (legt sie ein zweites Mal an)")
-	flag.Var(&s.keinStandort, "kein-standort",
-		"Wert aus der Standortliste des Trockenlaufs, der kein Standort ist (mehrfach möglich): "+
-			"Ein Vermerk am Titel bleibt dann Verfasser, ein Sonderstandort kommt nicht mit")
-	flag.Var(&s.gruppen, "gruppe",
-		"Zuordnung „Untergruppe=Art“ für eine Lesergruppe ohne Art (mehrfach möglich), etwa "+
-			"„Undefinierte Untergruppe=Abgegangen“; Arten wie in Littera: Schüler, Abgegangen, Lehrer …")
-	flag.Var(&s.vermerke, "vermerk",
-		"Zuordnung „Eigentumsvermerk=Topf“ für einen Vermerk, den nur diese Schule führt (mehrfach möglich), "+
-			"etwa „Musterkreis=schultraeger“; Töpfe land, schultraeger, spende oder leer")
 	flag.Parse()
 	return s
 }
 
-// trockenlauf berichtet, was der Export hergibt, ohne die Datenbank anzufassen.
+// trockenlauf berichtet, was das Paket hergibt, ohne die Datenbank anzufassen.
 func trockenlauf(ab *littera.Altbestand) {
 	log.Print("TROCKENLAUF: es wird nichts geschrieben")
 	log.Printf("  Titel mit Signatur:      %d", len(ab.Signaturen))
@@ -282,11 +215,11 @@ func trockenlauf(ab *littera.Altbestand) {
 
 // berichteStandorte listet jeden Wert, der als Standort ankäme. Die Liste ist zum Lesen da:
 // Ein Verfasser ohne Komma oder ein Lesername aus einem Rundlauf fällt nur einem Menschen
-// auf; er wird mit -kein-standort ausgenommen.
+// auf; littera-paket -kein-standort nimmt ihn aus.
 func berichteStandorte(b littera.StandortBilanz) {
 	log.Printf("  Standorte:               %d Exemplare mit eigenem Sonderstandort, %d über den Vermerk am Titel; "+
 		"%d Titel sind nur nach dem Vermerk Lernmittel", b.ExemplareEigen, b.ExemplareVomTitel, b.LernmittelNurVermerk)
-	log.Printf("  Vermerke am Titel (%d Werte, je Wert die Titel) — was kein Standort ist, mit -kein-standort ausnehmen:",
+	log.Printf("  Vermerke am Titel (%d Werte, je Wert die Titel) — was kein Standort ist, nimmt littera-paket -kein-standort aus:",
 		len(b.Vermerke))
 	for _, z := range b.Vermerke {
 		log.Printf("    %5d  %s", z.Anzahl, z.Wert)

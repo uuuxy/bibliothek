@@ -461,8 +461,8 @@ Sie liegen nicht im Repository, weil es öffentlich ist; das Handbuch ist zudem
 urheberrechtlich geschützt, die Sicherung enthält Personendaten. Ort auf dem Blatt.
 
 - das Handbuch des bisherigen Bibliotheksprogramms Littera
-- die Littera-Sicherung `littera_sav.mdb` (Stand 2010; ein neuerer Stand steht aus,
-  [OFFEN.md](OFFEN.md) 7.2)
+- die Quellen des Pakets: Excel-Mappe, Etikettendruck und Fotoordner ([SCRIPTS.md](SCRIPTS.md),
+  Abschnitt 1a); dazu die alte Sicherung `littera_sav.mdb`
 - die Arbeitshilfe zu Mahnschreiben (Erlass vom 17.12.2014, Az. 674.100.002-00178)
 - die Anforderungsliste zum Mahnverfahren („Ablauf Mahnverfahren"); abgeglichen in
   [mittel_konzept.md](mittel_konzept.md) Abschnitt 3
