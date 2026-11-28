@@ -8,16 +8,17 @@ import { uiLogin, seedSQL, uniqueSuffix, oeffneSchuelerProfil, gehZu } from './h
 /**
  * Die Scrollbereiche um eine Liste, von innen nach außen. Die Liste ist die Tabelle mit
  * dieser Beschriftung oder, wo sie keine Tabelle ist, das Element mit dem Text einer Zeile.
- * @param {{ beschriftung?: string, zeile?: string, ueberschrift: string }} suche
+ * @param {{ beschriftung?: string, zeile?: string, ueberschrift: string, element?: string }} suche
+ *   element: das Element, das die Überschrift trägt.
  */
-function scrollLage({ beschriftung, zeile, ueberschrift }) {
+function scrollLage({ beschriftung, zeile, ueberschrift, element = 'h2, h3' }) {
 	const tabellen = [...document.querySelectorAll('table')].filter(
 		(t) => beschriftung && t.querySelector('caption')?.textContent?.includes(beschriftung)
 	);
 	const liste = zeile
 		? [...document.querySelectorAll('span')].find((e) => e.textContent?.trim() === zeile)
 		: tabellen[0];
-	const kopf = [...document.querySelectorAll('h2, h3')].find((h) =>
+	const kopf = [...document.querySelectorAll(element)].find((h) =>
 		h.textContent?.includes(ueberschrift)
 	);
 	const seite = document.scrollingElement;
@@ -65,7 +66,8 @@ test('Leserakte: zwölf Ausleihen stehen in einer Liste ohne eigenen Scrollkaste
 
 		const lage = await page.evaluate(scrollLage, {
 			beschriftung: 'Ausleihen',
-			ueberschrift: '12 Ausleihen'
+			ueberschrift: '12 Ausleihen',
+			element: 'p'
 		});
 		expect(lage, 'Tabelle oder Überschrift der Ausleihliste nicht gefunden').not.toBeNull();
 		expect(

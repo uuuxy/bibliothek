@@ -2,7 +2,6 @@
 	import WebcamAufnahme from './WebcamAufnahme.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
-	import Reiter from '../ui/Reiter.svelte';
 	import SchadenMeldenDialog from './SchadenMeldenDialog.svelte';
 	import LeserSperreDialog from './LeserSperreDialog.svelte';
 	import LeserBearbeiten from './LeserBearbeiten.svelte';
@@ -10,6 +9,7 @@
 	import Ausweiskarte from './Ausweiskarte.svelte';
 	import LeserLoeschenDialog from './LeserLoeschenDialog.svelte';
 	import LeserGefahrenzone from './LeserGefahrenzone.svelte';
+	import LeserakteReiter from './LeserakteReiter.svelte';
 	import LeserakteStammdaten from './LeserakteStammdaten.svelte';
 	import LeserakteAusleihen from './LeserakteAusleihen.svelte';
 	import LeserakteGebuehren from './LeserakteGebuehren.svelte';
@@ -108,15 +108,11 @@
 					/>
 				{/if}
 
-				<Reiter
-					etikett="Leserakte"
-					reiter={[
-						{ id: 'ausleihen', label: 'Ausleihen & Vormerkungen' },
-						{ id: 'gebuehren', label: 'Gebühren & Schäden', anzahl: offen.anzahl },
-						{ id: 'stammdaten', label: 'Stammdaten & Adresse' }
-					]}
+				<LeserakteReiter
 					aktiv={st.aktiverReiter}
 					onwahl={(id) => (st.aktiverReiter = id)}
+					ausleihen={st.akte.entliehene_buecher?.length ?? 0}
+					gebuehren={offen.anzahl}
 				/>
 
 				<div class="flex-1 relative">

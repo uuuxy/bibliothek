@@ -85,8 +85,8 @@ Nur, was kein Test leisten kann.
 - [x] Einstellungen → Datenverwaltung verkleinern: die alten Importe entfernen, die Übernahme nur
   zeigen, solange das Programm leer ist.
 - [x] Den Weg über die `littera.mdb` entfernen.
-- [ ] Leserakte: Cover der Ausleihen so groß, dass man das Buch erkennt, und die Zahl der Ausleihen
-  rechts neben die Reiter. (5.212)
+- [x] Leserakte: Cover der Ausleihen so groß, dass man das Buch erkennt, und die Zahl der Ausleihen
+  rechts neben die Reiter.
 - [ ] Anmeldung: den Fokus ohne Verzögerung setzen; heute stört er zufällig die Browser-Tests. (5.213)
 - [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
   Firefox statt des M3-Rings; nur auf Auftrag, vorher Bild. (5.204)
@@ -145,15 +145,6 @@ Gemessen hat es `frontend/e2e/zustaende.spec.js` in Firefox an der Signaturliste
 (`frontend/src/lib/components/signaturen/Signaturen.svelte`, `ul.overflow-y-auto`); die übrigen
 Seiten waren ohne Abweichung. Abhilfe wäre eine Regel, die scrollbaren Bereichen den Ring der
 Knöpfe gibt; sie ist sichtbar und kommt deshalb nur auf Auftrag.
-
-### 5.212 Leserakte: Cover und Zahl der Ausleihen
-
-Im Reiter „Ausleihen & Vormerkungen“ der Akte ist das Cover 28 px hoch (`groesse="klein"` in
-`LeserAusleihenListe.svelte`); welches Buch es ist, lässt sich daran nicht erkennen. `BuchCover` führt
-das Maß von M3 für das Bild in einer Listenzeile schon, 56 px (`liste`). Die Zeile „11 Ausleihen“
-darüber (`LeserAusleihenKarte.svelte`) nimmt eine eigene Zeile ein; die Zahl kommt nach rechts auf die
-Höhe der Reiter. Vorher M3 (Lists, Tabs) lesen, die übrigen Stellen mit kleinem Cover prüfen und Bilder
-vorlegen.
 
 ### 5.213 Anmeldung: der Fokus kommt 50 ms zu spät
 

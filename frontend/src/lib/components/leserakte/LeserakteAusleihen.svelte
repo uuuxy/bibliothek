@@ -31,9 +31,7 @@
 </script>
 
 {@render rightTop?.()}
-<div
-	class="col-span-1 md:col-span-1 relative flex flex-col gap-6 h-full min-h-100 animate-fade-in mt-4"
->
+<div class="col-span-1 md:col-span-1 relative flex flex-col gap-6 h-full min-h-100 animate-fade-in">
 	<ListenNichtGeladen listen={fehlendeListen} onErneut={onChanged} />
 
 	<LeserAusleihenKarte ausleihen={buecher} {onReturnClick} {onDamageClick} />

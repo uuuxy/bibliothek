@@ -93,12 +93,12 @@
 							     should provide a quick visual cue that relates to the item's label text“). -->
 							{#if book.ist_geraet}
 								<span
-									class="flex h-7 aspect-2/3 shrink-0 items-center justify-center text-on-surface-variant"
+									class="flex h-14 aspect-2/3 shrink-0 items-center justify-center text-on-surface-variant"
 								>
 									<Icon name="devices" />
 								</span>
 							{:else}
-								<div class="shrink-0">
+								<div class="flex shrink-0">
 									<CoverVorschau
 										isbn={book.isbn || ''}
 										coverUrl={book.cover_url || ''}
@@ -108,7 +108,7 @@
 											coverUrl={book.cover_url || ''}
 											isbn={book.isbn || ''}
 											titel={book.titel}
-											groesse="klein"
+											groesse="liste"
 											dekorativ
 											nurGespeichert
 										/>
