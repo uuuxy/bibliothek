@@ -23,12 +23,9 @@ func (v *Verbindung) FuehreMigrationenAus(ctx context.Context, verzeichnis strin
 		return err
 	}
 
-	dateien, fehlt, err := findeMigrationsdateien(verzeichnis)
+	dateien, err := findeMigrationsdateien(verzeichnis)
 	if err != nil {
 		return err
-	}
-	if fehlt {
-		return nil
 	}
 
 	eingespielt := 0
@@ -89,10 +86,18 @@ func (v *Verbindung) legeMigrationstabelleAn(ctx context.Context) error {
 	return nil
 }
 
-// findeMigrationsdateien liefert alle SQL-Dateien unter verzeichnis, nach Namen sortiert. Gibt
-// es das Verzeichnis nicht, ist fehlt wahr und der Lauf entfällt; das ist kein Fehler.
-func findeMigrationsdateien(verzeichnis string) (dateien []string, fehlt bool, err error) {
-	err = filepath.WalkDir(verzeichnis, func(pfad string, d fs.DirEntry, err error) error {
+// findeMigrationsdateien liefert alle SQL-Dateien unter verzeichnis, nach Namen sortiert. Findet
+// es keine einzige, ist das ein Fehler, und der Start hält an: Sonst liefe nach einem Update der
+// neue Code auf dem alten Schema, und /health meldete „gesund“. Eine frische Datenbank sieht das
+// nicht, sie entsteht aus schema.sql.
+func findeMigrationsdateien(verzeichnis string) ([]string, error) {
+	// WalkDir folgt einer Verknüpfung an der Wurzel nicht und fände in ihr nichts.
+	wurzel, err := filepath.EvalSymlinks(verzeichnis)
+	if err != nil {
+		return nil, fmt.Errorf("migrations: directory %q: %w", verzeichnis, err)
+	}
+	var dateien []string
+	err = filepath.WalkDir(wurzel, func(pfad string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -102,14 +107,13 @@ func findeMigrationsdateien(verzeichnis string) (dateien []string, fehlt bool, e
 		return nil
 	})
 	if err != nil {
-		if os.IsNotExist(err) {
-			slog.Warn("Migrations: directory not found — skipping", "verzeichnis", verzeichnis)
-			return nil, true, nil
-		}
-		return nil, false, fmt.Errorf("migrations: failed to scan directory: %w", err)
+		return nil, fmt.Errorf("migrations: failed to scan directory: %w", err)
+	}
+	if len(dateien) == 0 {
+		return nil, fmt.Errorf("migrations: no SQL files in %q", verzeichnis)
 	}
 	sort.Strings(dateien)
-	return dateien, false, nil
+	return dateien, nil
 }
 
 // spieleMigrationEin spielt eine Datei in einer eigenen Transaktion ein, wenn ihre Version noch
