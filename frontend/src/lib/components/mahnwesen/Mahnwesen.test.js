@@ -52,8 +52,12 @@ describe('Mahnwesen', () => {
 		const lade = vi.spyOn(mahnwesenStore, 'lade').mockResolvedValue(true);
 		const wartend = vi.spyOn(offlineSync, 'wartendeAnzahl', 'get').mockReturnValue(0);
 		render(Mahnwesen);
-		expect(leitung.gilt({ data: '{"event":"rueckgabe"}' })).toBe(true);
-		expect(leitung.gilt({ data: '{"event":"ausleihe"}' })).toBe(false);
+		const meldung = (/** @type {string} */ event) => {
+			const data = JSON.stringify({ event });
+			return { data };
+		};
+		expect(leitung.gilt(meldung('rueckgabe'))).toBe(true);
+		expect(leitung.gilt(meldung('ausleihe'))).toBe(false);
 
 		lade.mockClear();
 		leitung.holeNeu();
