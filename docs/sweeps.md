@@ -650,6 +650,11 @@ geschrieben.
     Datenbank, am Stand davor rot. Excel für Mac schreibt anders als das, was eine Tabelle über Excel sagt:
     In jeder Form Macintosh, nur eine mit CR als Zeilentrenner.
 14. **Der Aufbau der Schule:** die ganze Suite hinter dem Block aus `update_caddy.sh`, mit TLS und HTTP/2.
+15. **Update aus dem letzten Release:** Eine Datenbank, wie das letzte Release sie anlegt, mit Demo-Daten und
+    je einer Zeile für das, was die neuen Migrationen ändern; darüber die neue Fassung, mit dem Ordner der
+    Migrationen und nicht nur mit `schema.sql`. Gehalten wird: jede Migration lief, die Zeilen je Tabelle sind
+    erklärbar, ein zweiter Start spielt nichts ein, und `pg_dump --schema-only` gleicht dem einer frischen
+    Datenbank. Die Suite sieht das nicht: Jede ihrer Datenbanken entsteht aus `schema.sql`.
 
 Nicht alle Läufe auf einmal: Mit zehn Kernen stieg die Last dabei über 50, Zeitgrenzen rissen, und
 Prüfungen, die die Seite messen, wurden rot. Jeden roten Test am selben Tag einzeln nachfahren.
