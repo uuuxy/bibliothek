@@ -1,0 +1,3 @@
+#!/bin/bash
+# Die Nachricht eines Commits ist öffentlich wie sein Inhalt.
+perl scripts/git-hooks/nie-oeffentlich.pl text "Commit-Nachricht" <"$1"
