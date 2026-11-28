@@ -22,4 +22,17 @@ describe('LeserakteKopf: Passbild', () => {
 		const bild = getByAltText('Passbild');
 		expect(bild.getAttribute('src')).toBe('/api/fotos/A?t=2');
 	});
+
+	// Ein fester Rahmen schnitte jedes Foto ab, dessen Form nicht seine ist. Platzhalter und Foto
+	// sind gleich breit, damit der Name bei jedem Leser an derselben Kante beginnt.
+	it('zeigt das Foto in seiner eigenen Form, den Platzhalter gleich breit', async () => {
+		const { getByAltText, getByText } = render(LeserakteKopf, { props: props(1) });
+		const bild = getByAltText('Passbild');
+		expect(bild.className).not.toMatch(/\bobject-|\bh-|\baspect-/);
+		const breite = bild.className.match(/\bw-\S+/)?.[0];
+		expect(breite).toBeTruthy();
+
+		await fireEvent.error(bild);
+		expect(getByText('AB').className.split(/\s+/)).toContain(breite);
+	});
 });
