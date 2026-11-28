@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, oeffneSchuelerProfil, uniqueSuffix } from './helpers.js';
 
 // Der Sucher der Passbild-Aufnahme zeigt das ganze Kamerabild und lässt den Ausschnitt hell, der
-// gespeichert wird. Den hellen Bereich legt das Stylesheet fest (Form 3:4 über die volle Höhe),
+// gespeichert wird. Den hellen Bereich legt das Stylesheet fest (Form 4:5 über die volle Höhe),
 // den gespeicherten berechnet passbildAusschnitt.js: zwei Wege zur selben Fläche. Dieser Test
 // hält sie zusammen, an drei Formen der Kamera.
 //
@@ -138,8 +138,8 @@ for (const [name, breite, hoehe] of /** @type {[string, number, number][]} */ ([
 				})
 				.toBeCloseTo(breite / hoehe, 1);
 			const sucher = await hell();
-			expect(sucher.breite / sucher.hoehe, 'der helle Bereich hat die Form 3:4').toBeCloseTo(
-				0.75,
+			expect(sucher.breite / sucher.hoehe, 'der helle Bereich hat die Form 4:5').toBeCloseTo(
+				0.8,
 				2
 			);
 

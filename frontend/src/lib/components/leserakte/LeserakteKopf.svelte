@@ -54,8 +54,8 @@
 	<!-- Foto -->
 	<div class="relative group">
 		{#if fotoQuelle && fotoQuelle !== fehlgeschlagen}
-			<!-- Die Breite ist fest, die Höhe kommt vom Foto: Littera und die Kamera liefern
-			     verschiedene Formen, und keine wird beschnitten. width und height halten den Platz
+			<!-- Die Breite ist fest, die Höhe kommt vom Foto: Die gespeicherten haben verschiedene
+			     Formen (4:5 und 3:4), und keine wird beschnitten. width und height halten den Platz
 			     frei, bis das Foto da ist. -->
 			<img
 				src={fotoQuelle}
