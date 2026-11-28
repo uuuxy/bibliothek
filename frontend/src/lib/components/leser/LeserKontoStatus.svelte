@@ -59,6 +59,15 @@
 		</div>
 	{/if}
 
+	<!-- Was ein Kollege leiht, hat keine Frist und wird nie überfällig (ausleihen.ist_handapparat).
+	     Die Zeile hängt nicht an den Forderungen: Auch die Theke ohne Akte sagt es. -->
+	{#if kollege}
+		<div class="flex items-center justify-between">
+			<span class="text-base text-on-surface-variant">Leihfrist</span>
+			<span class="text-sm text-on-surface-variant">Dauerleihe</span>
+		</div>
+	{/if}
+
 	{#if onLock}
 		<!-- Beschriftung nach dem einen Prädikat (sperrStatus.js): Der Knopf hebt jede Sperre am
 		     Leser auf, auch die der Ehemaligen (internal/api/leser/leser_sperre.go). Ein Kollege wird nie

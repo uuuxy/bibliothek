@@ -45,6 +45,21 @@ describe('LeserKontoStatus', () => {
 		expect(onLock).not.toHaveBeenCalled();
 	});
 
+	// Die Zeile steht auch ohne Forderungen: Die Theke ohne Akte kennt sie nicht, die Leihfrist schon.
+	it('nennt beim Kollegium die Dauerleihe, beim Schüler keine Leihfrist', () => {
+		const kollege = render(LeserKontoStatus, { leser: { art: 'lehrkraft' } });
+		expect(kollege.getByText('Leihfrist').parentElement?.textContent).toMatch(
+			/Leihfrist\s*Dauerleihe/
+		);
+		kollege.unmount();
+
+		const schueler = render(LeserKontoStatus, {
+			leser: { art: 'schueler' },
+			offen: { anzahl: 0, summe: 0 }
+		});
+		expect(schueler.queryByText('Leihfrist')).toBeNull();
+	});
+
 	// Was der Leser schuldet, steht beim Konto-Status — bei jedem Leser, damit eine fehlende
 	// Zeile nie als „nichts offen" gelesen wird.
 	it('nennt den offenen Betrag, wenn etwas offen ist', () => {

@@ -104,6 +104,8 @@ test('Leserdatei: ein Kollege steht in der Liste, hat eine Akte und ist über de
 
 	// BEWEIS: Nicht nur eine schmale Karte — ihre AKTE mit dem Buch, das sie hat.
 	await expect(page.getByText(`Leserdateibuch ${s}`).first()).toBeVisible();
-	// Und der Hinweis sagt, was an ihr anders ist.
-	await expect(page.getByText(/Frist ein Jahr/)).toBeVisible();
+	// Und der Kopf der Akte sagt, was an ihr anders ist.
+	await expect(page.getByText('Leihfrist', { exact: true }).locator('..')).toHaveText(
+		/Leihfrist\s*Dauerleihe/
+	);
 });

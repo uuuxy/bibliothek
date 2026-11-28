@@ -9,10 +9,7 @@
 	 *    für den gerade gescannten Schüler ein vorgemerktes Buch im Abholfach liegt. Ohne
 	 *    ihn stünde der Schüler an der Theke, während sein Buch im Fach auf den Ablauf der
 	 *    Abholfrist wartet (repository.BestimmeAbholfrist).
-	 * 3. Kollegium: Die Theke zeigt einem Kollegen dieselbe Akte wie einem Schüler, nur ohne
-	 *    Klasse. Der Hinweis sagt, was daran anders ist: Die Frist ist ein Jahr
-	 *    (ladeVorgang).
-	 * 4. Hinweise zu ausgegebenen Schulbüchern (utils/ausgabeHinweise.js): Das Kind hat das
+	 * 3. Hinweise zu ausgegebenen Schulbüchern (utils/ausgabeHinweise.js): Das Kind hat das
 	 *    Buch schon, sonst hat es niemand in der Klasse, oder es ist eine andere Auflage als
 	 *    in der Klasse (andere Auflagen heißen andere Seitenzahlen). Je Hinweis eine Zeile wie
 	 *    bei der Fremdrückgabe, kein Dialog: Die Ausleihe ist gebucht, wer will, scannt das
@@ -22,7 +19,6 @@
 	 */
 	import Icon from '../ui/Icon.svelte';
 	import { omniboxStore } from '../../stores/omnibox.svelte.js';
-	import { leserArtText, istKollegium } from '../leser/leserArt.js';
 	import { formatDatum } from '../../utils/format.js';
 </script>
 
@@ -68,18 +64,6 @@
 					? ` (bis ${formatDatum(v.bereitgestellt_bis)})`
 					: ''}
 			{/each}
-		</span>
-	</div>
-{/if}
-
-{#if istKollegium(omniboxStore.aktiverLeser)}
-	<div
-		class="bg-secondary-container text-on-secondary-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 p-3 text-xs"
-	>
-		<Icon name="school" />
-		<span>
-			{leserArtText(omniboxStore.aktiverLeser.art)} geladen, gescannte Bücher gehen auf
-			<strong class="font-medium">{omniboxStore.aktiverLeser.vorname}</strong>, Frist ein Jahr
 		</span>
 	</div>
 {/if}
