@@ -26,7 +26,7 @@ func TestEtikettenDatenSindAufBeidenWegenGleich(t *testing.T) {
 
 	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Paritaet", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Paritaet", true)
 	// Die Signatur ist gesetzt: Zwei leere Felder wären auf beiden Wegen gleich, auch wenn eine
 	// der Abfragen das Feld nicht läse.
 	titel := testdaten.LegeTitelMitSignaturAn(t, pool, "LMF-Paritaet", "LMF-Deutsch 5")

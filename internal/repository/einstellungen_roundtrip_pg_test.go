@@ -15,7 +15,7 @@ func TestEinstellungenRoundtrip_AlarmEmpfaenger(t *testing.T) {
 	ctx := context.Background()
 	repo := NewEinstellungsAbfragen(pool)
 
-	verteiler := "nberger@philipp-reis-schule.de, it@schule.example"
+	verteiler := "nberger@musterschule.example, it@schule.example"
 	if err := repo.Schreibe(ctx, &EinstellungenPatch{AlarmEmpfaenger: &verteiler}); err != nil {
 		t.Fatalf("Schreibe: %v", err)
 	}
@@ -122,8 +122,8 @@ func TestEinstellungenRoundtrip_KategorieSpeichernLaesstDenRestInRuhe(t *testing
 		BestellbedarfWarnungAktiv:  ptr(true),
 		BestelllinkGueltigkeitTage: ptr(45),
 		PreiseErfassen:             ptr(true),
-		SchuleName:                 ptr("Philipp-Reis-Schule"),
-		SchuleOrt:                  ptr("Friedrichsdorf"),
+		SchuleName:                 ptr("Erika-Muster-Schule"),
+		SchuleOrt:                  ptr("Beispielhausen"),
 	}); err != nil {
 		t.Fatalf("Ausgangsstand: %v", err)
 	}
@@ -163,7 +163,7 @@ func TestEinstellungenRoundtrip_KategorieSpeichernLaesstDenRestInRuhe(t *testing
 			t.Errorf("%s wurde von einer fremden Kategorie zurückgesetzt: %d statt %d", f.name, f.ist, f.soll)
 		}
 	}
-	if nachher.LMFEingangsjahrgaenge != "5, 6" || nachher.SchuleName != "Philipp-Reis-Schule" {
+	if nachher.LMFEingangsjahrgaenge != "5, 6" || nachher.SchuleName != "Erika-Muster-Schule" {
 		t.Errorf("Text-Einstellungen überschrieben: Eingangsjahrgänge=%q Schule=%q", nachher.LMFEingangsjahrgaenge, nachher.SchuleName)
 	}
 	if nachher.FerienLeseclubZieldatum == nil || *nachher.FerienLeseclubZieldatum != "2027-01-06" {

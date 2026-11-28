@@ -36,7 +36,7 @@ test('Sperrbildschirm: ein Scan geht nicht als Passwort zum Server und drückt k
 	await expect(page.locator('#sperre-passwort')).toBeFocused();
 
 	// Sechs Scans — einer mehr, als der Server an Fehlversuchen zulässt.
-	for (const nummer of ['B-00123', '5896800039556', 'A-104711', 'B-00124', 'B-00125', 'B-00126']) {
+	for (const nummer of ['B-00123', '7688700012351', 'A-104711', 'B-00124', 'B-00125', 'B-00126']) {
 		await scanneWieScanner(page, nummer);
 		await expect(sperre.getByRole('alert')).toContainText('Scan erkannt');
 		await expect(page.locator('#sperre-passwort')).toHaveValue('');
@@ -66,7 +66,7 @@ test('Anmeldung: ein Scan wird nicht abgeschickt, und die Felder stehen wie davo
 	// Die Maske setzt den Fokus selbst ins E-Mail-Feld; dort landet ein Scan zuerst.
 	await expect(page.locator('#login-email')).toBeFocused();
 	await page.locator('#login-email').fill(ADMIN_EMAIL);
-	await scanneWieScanner(page, '5896800039556');
+	await scanneWieScanner(page, '7688700012351');
 	const hinweis = page.getByText('Scan erkannt: Bitte erst anmelden, dann scannen');
 	await expect(hinweis).toBeVisible();
 	await expect(page.locator('#login-email')).toHaveValue(ADMIN_EMAIL);

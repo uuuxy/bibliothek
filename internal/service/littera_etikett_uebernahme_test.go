@@ -17,8 +17,8 @@ import (
 // Blindheit: Der Test prüft, dass die zwei Rechnungen zueinander passen, nicht, dass sie zum
 // Etikett passen; das tun die Messwerte in internal/littera/barcode_test.go.
 func TestLitteraEtikett_UebernahmeUndScannerRechnenGleich(t *testing.T) {
-	for _, nummer := range []string{"8", "80", "808", "8080", "58968", "124117", "1234567"} {
-		ean, ok := littera.EtikettBarcode(nummer, "395")
+	for _, nummer := range []string{"8", "80", "808", "8080", "76887", "234567", "1234567"} {
+		ean, ok := littera.EtikettBarcode(nummer, "123")
 		if !ok {
 			t.Errorf("Übernahme bildet für %q keinen Barcode", nummer)
 			continue

@@ -345,7 +345,7 @@ func normierterName(s string) string {
 }
 
 // istNamensteilGleich: gleich nach Normierung, oder der eine ist Anfang des anderen (ein
-// zweiter Vorname kommt hinzu oder fällt weg: „Ayman Sharafudin" ↔ „Ayman").
+// zweiter Vorname kommt hinzu oder fällt weg: „Testkind Zweitname" ↔ „Testkind").
 func istNamensteilGleich(a, b string) bool {
 	na, nb := normierterName(a), normierterName(b)
 	if na == "" || nb == "" {

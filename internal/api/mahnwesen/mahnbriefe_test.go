@@ -24,7 +24,7 @@ func TestMahnbriefEmpfaenger_FuelltJedesFeldDerEingabe(t *testing.T) {
 				{Titel: "Titel 1", Barcode: "B-1", AusgeliehenAm: ausgeliehen, Frist: frist, TageUeberfaellig: 9},
 				{Titel: "Titel 2", Barcode: "B-2", AusgeliehenAm: ausgeliehen.AddDate(0, 0, 1), Frist: frist.AddDate(0, 0, 2), TageUeberfaellig: 7},
 			}},
-		{SchuelerID: "s-2", Vorname: "Ben", Nachname: "Birne", Strasse: "Am Hang", Hausnummer: "12b", PLZ: "61381", Ort: "Friedrichsdorf", Volljaehrig: true,
+		{SchuelerID: "s-2", Vorname: "Ben", Nachname: "Birne", Strasse: "Am Hang", Hausnummer: "12b", PLZ: "12345", Ort: "Beispielhausen", Volljaehrig: true,
 			Buecher: []repository.MahnbriefBuch{
 				{Titel: "Titel 3", Barcode: "B-3", AusgeliehenAm: ausgeliehen.AddDate(0, 0, 3), Frist: frist.AddDate(0, 0, 4), TageUeberfaellig: 5},
 			}},
@@ -37,7 +37,7 @@ func TestMahnbriefEmpfaenger_FuelltJedesFeldDerEingabe(t *testing.T) {
 				{Titel: "Titel 1", Barcode: "B-1", AusgeliehenAm: ausgeliehen, Frist: frist, TageUeberfaellig: 9},
 				{Titel: "Titel 2", Barcode: "B-2", AusgeliehenAm: ausgeliehen.AddDate(0, 0, 1), Frist: frist.AddDate(0, 0, 2), TageUeberfaellig: 7},
 			}},
-		{Vorname: "Ben", Nachname: "Birne", Strasse: "Am Hang", Hausnummer: "12b", PLZ: "61381", Ort: "Friedrichsdorf", Volljaehrig: true,
+		{Vorname: "Ben", Nachname: "Birne", Strasse: "Am Hang", Hausnummer: "12b", PLZ: "12345", Ort: "Beispielhausen", Volljaehrig: true,
 			Buecher: []pdf.MahnbriefBuch{
 				{Titel: "Titel 3", Barcode: "B-3", AusgeliehenAm: ausgeliehen.AddDate(0, 0, 3), Frist: frist.AddDate(0, 0, 4), TageUeberfaellig: 5},
 			}},

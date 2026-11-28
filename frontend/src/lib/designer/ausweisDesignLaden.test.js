@@ -102,12 +102,14 @@ describe('designFuerDruck', () => {
 		expect(kopf()).toBe(PLATZHALTER_SCHULNAME);
 
 		vi.mocked(apiFetch).mockResolvedValue(
-			antwort({ schule: { name: 'Philipp-Reis-Schule', adresse: 'Schulstraße 1, 61476 Kronberg' } })
+			antwort({
+				schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 12347 Musterstadt' }
+			})
 		);
 		expect(await designFuerDruck()).toBe(true);
 
 		expect(apiFetch).toHaveBeenCalledTimes(2);
-		expect(kopf()).toBe('Philipp-Reis-Schule');
+		expect(kopf()).toBe('Erika-Muster-Schule');
 	});
 
 	// Das Holen dauert: Ein zweiter Klick davor brächte nach dem ersten Druckdialog einen zweiten.
@@ -136,7 +138,7 @@ describe('designFuerDruck', () => {
 	// An der Theke fällt das Netz aus; die Karte steht im Speicher und lässt sich trotzdem drucken.
 	it('druckt ohne Antwort mit dem Stand, der schon da ist, und ohne Meldung', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
-			antwort({ schule: { name: 'Philipp-Reis-Schule', adresse: 'Schulstraße 1' } })
+			antwort({ schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1' } })
 		);
 		await ladeAusweisDesign();
 
@@ -219,7 +221,7 @@ describe('designFuerDruck: Musterschule auf der Karte', () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			antwort({
 				front: { elements: defaultFrontElements() },
-				schule: { name: 'Philipp-Reis-Schule', adresse: 'Schulstraße 1, 61476 Kronberg' }
+				schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 12347 Musterstadt' }
 			})
 		);
 

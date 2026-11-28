@@ -1461,7 +1461,7 @@ CREATE TABLE bestellungen_verlauf (
     gesamtbetrag       DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     anzahl_exemplare   INTEGER NOT NULL DEFAULT 0,
     -- Zeitpunkt der externen Bestellbestätigung durch den Lieferanten (z. B. über den
-    -- Naacher-Link). NULL = noch nicht bestätigt (Migration 062).
+    -- Link). NULL = noch nicht bestätigt (Migration 062).
     bestaetigt_am      TIMESTAMPTZ,
     -- Beim Bestätigen gewählte Etikettengröße ('klein'/'gross'), NULL solange
     -- unbestätigt (Migration 062).

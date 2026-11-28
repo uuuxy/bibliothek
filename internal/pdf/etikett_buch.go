@@ -99,7 +99,7 @@ const (
 // zeichneEtikett setzt das Buchetikett nach der Vorlage, die in der Bibliothek an den Büchern
 // klebt:
 //
-//	Philipp-Reis-Schule, Friedrichsdorf   ← fett, Schulname aus den Einstellungen
+//	Erika-Muster-Schule, Beispielstadt   ← fett, Schulname aus den Einstellungen
 //	Seydlitz - Geographie Gymnasium       ← fett, Titel
 //	Ansch.J. 2016 · LMF-Deutsch 5         ← Anschaffungsjahr · Signatur
 //	[ Strichcode oder QR-Code ]

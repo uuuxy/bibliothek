@@ -45,7 +45,7 @@ func TestIstNamensteilGleich(t *testing.T) {
 		a, b string
 		soll bool
 	}{
-		{"Müller", "Mueller", true}, {"Al-Sayed", "Al Sayed", true}, {"Ayman Sharafudin", "Ayman", true},
+		{"Müller", "Mueller", true}, {"Al-Sayed", "Al Sayed", true}, {"Testkind Zweitname", "Testkind", true},
 		{"Anna", "anna ", true}, {"Anna", "Hanna", false}, {"", "Anna", false},
 	}
 	for _, f := range faelle {
@@ -94,7 +94,7 @@ func TestBewertePaar_Signale(t *testing.T) {
 		{"Datumskorrektur ohne Eintritt", Zeile{Vorname: "Anna", Nachname: "Müller", Klasse: "06F1", Geburtsdatum: tag(2013, 5, 14)}, true, false, "Korrektur"},
 		{"nur Geburtsdatum", Zeile{Vorname: "Ben", Nachname: "Schulz", Klasse: "09A", Geburtsdatum: geb}, false, false, ""},
 		{"nur Name, andere Klasse, anderes Datum", Zeile{Vorname: "Anna", Nachname: "Müller", Klasse: "09A", Geburtsdatum: tag(2013, 5, 14)}, false, false, ""},
-		{"Anschrift + Geburtsdatum", Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg 1", PLZ: "61381"}, false, false, ""},
+		{"Anschrift + Geburtsdatum", Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg 1", PLZ: "12345"}, false, false, ""},
 	}
 	for _, f := range faelle {
 		k, ok := bewertePaar(0, f.rec, &s)
@@ -106,8 +106,8 @@ func TestBewertePaar_Signale(t *testing.T) {
 		}
 	}
 	// Anschrift zählt, wenn der Bestand sie hat.
-	s.Strasse, s.PLZ = "Weg 1", "61381"
-	if _, ok := bewertePaar(0, Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg 1", PLZ: "61381"}, &s); !ok {
+	s.Strasse, s.PLZ = "Weg 1", "12345"
+	if _, ok := bewertePaar(0, Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg 1", PLZ: "12345"}, &s); !ok {
 		t.Error("Geburtsdatum + Anschrift muss ein Paar ergeben")
 	}
 }
@@ -227,8 +227,8 @@ func TestBewertePaar_ZwillingNieSicher(t *testing.T) {
 		t.Errorf("Grund muss das Gegen-Signal nennen: %q", k.grund)
 	}
 	// Vorname-Tippfehler ohne Präfix-Beziehung ebenso: nur vermutlich.
-	aiman := bestandsZeile("s", "Ayman", "Sharaf", "05F1", geb, eintritt)
-	k, _ = bewertePaar(0, Zeile{Vorname: "Aiman", Nachname: "Sharaf", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, &aiman)
+	karyn := bestandsZeile("s", "Karyn", "Testmann", "05F1", geb, eintritt)
+	k, _ = bewertePaar(0, Zeile{Vorname: "Karin", Nachname: "Testmann", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, &karyn)
 	if k.sicher {
 		t.Errorf("abweichender Vorname bei gleichem Datum: nicht sicher, bekam %+v", k)
 	}

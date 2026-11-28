@@ -103,7 +103,7 @@ func TestBestellmail_FristStehtAlsDatumInDerMail(t *testing.T) {
 
 // Die Frist ist der Kalendertag der Schule. Der Ablauf kommt als TIMESTAMPTZ aus der
 // Datenbank und trägt die Zone des Servers (im Container UTC): 22:30 UTC am 29.09. ist in
-// Friedrichsdorf schon der 30.09., und den muss die Mail nennen.
+// Beispielhausen schon der 30.09., und den muss die Mail nennen.
 func TestBestellmail_FristIstDerKalendertagDerSchule(t *testing.T) {
 	bis := time.Date(2026, 9, 29, 22, 30, 0, 0, time.UTC)
 	_, body := LoeseBestellMailAuf("Betreff", "anbei die Bestellung.",

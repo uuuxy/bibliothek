@@ -38,14 +38,14 @@ func TestAnschriftNurSchueler_Migration181(t *testing.T) {
 		return id
 	}
 	lehrkraft := lege(`INSERT INTO leser (barcode_id, vorname, nachname, art, strasse, hausnummer, plz, ort, eltern_email)
-		VALUES ('M181-LK', 'Lena', 'Lehrkraft', 'lehrkraft', 'Schulweg', '1', '61348', 'Bad Homburg', 'eltern@example.org')
+		VALUES ('M181-LK', 'Lena', 'Lehrkraft', 'lehrkraft', 'Schulweg', '1', '12346', 'Beispielstadt', 'eltern@example.org')
 		RETURNING id::text`)
 	liv := lege(`INSERT INTO leser (barcode_id, vorname, nachname, art, plz)
-		VALUES ('M181-LIV', 'Lars', 'Liv', 'liv', '61348') RETURNING id::text`)
+		VALUES ('M181-LIV', 'Lars', 'Liv', 'liv', '12346') RETURNING id::text`)
 	schueler := lege(`INSERT INTO leser (barcode_id, vorname, nachname, art, klasse, abgaenger_jahr,
 		                                 strasse, hausnummer, plz, ort, eltern_email)
 		VALUES ('M181-SCH', 'Sina', 'Schueler', 'schueler', '07A', 2030,
-		        'Schulweg', '2', '61348', 'Bad Homburg', 'eltern@example.org') RETURNING id::text`)
+		        'Schulweg', '2', '12346', 'Beispielstadt', 'eltern@example.org') RETURNING id::text`)
 
 	migration, err := os.ReadFile(filepath.Join("..", "..", "migrations", "181_anschrift_nur_schueler.sql"))
 	if err != nil {
@@ -71,12 +71,12 @@ func TestAnschriftNurSchueler_Migration181(t *testing.T) {
 			t.Errorf("%s: Anschrift %q steht noch, erwartet leer", name, s)
 		}
 	}
-	if s, want := anschrift(schueler), "Schulweg|2|61348|Bad Homburg|eltern@example.org"; s != want {
+	if s, want := anschrift(schueler), "Schulweg|2|12346|Beispielstadt|eltern@example.org"; s != want {
 		t.Errorf("Schüler: Anschrift %q, erwartet %q unverändert", s, want)
 	}
 
 	// Danach hält die Datenbank die Regel selbst, auch gegen ein Reparaturskript.
-	_, err = tx.Exec(ctx, `UPDATE leser SET ort = 'Oberursel' WHERE id = $1`, liv)
+	_, err = tx.Exec(ctx, `UPDATE leser SET ort = 'Musterstadt' WHERE id = $1`, liv)
 	var pgFehler *pgconn.PgError
 	if !errors.As(err, &pgFehler) || pgFehler.ConstraintName != "chk_leser_anschrift_nur_schueler" {
 		t.Errorf("Ort an einer LiV = %v, erwartet Verstoß gegen chk_leser_anschrift_nur_schueler", err)

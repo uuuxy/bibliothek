@@ -9,23 +9,23 @@ import (
 // im Programm". Sie muss die naheliegenden Umgehungen aushalten; deshalb steht hier eine Liste
 // von Angriffen und nicht nur ein Fall, der gelingt.
 func TestDarfSichSelbstAnmelden(t *testing.T) {
-	t.Setenv(selbstanmeldeDomainVariable, "philipp-reis-schule.de")
+	t.Setenv(selbstanmeldeDomainVariable, "musterschule.example")
 
 	faelle := []struct {
 		email  string
 		erlaub bool
 		warum  string
 	}{
-		{"nina.berger@philipp-reis-schule.de", true, "regulärer Fall"},
-		{"Nina.Berger@Philipp-Reis-Schule.DE", true, "Groß-/Kleinschreibung ist egal"},
-		{"n@philipp-reis-schule.de", true, "ein Zeichen vor dem @ reicht"},
+		{"nina.berger@musterschule.example", true, "regulärer Fall"},
+		{"Nina.Berger@Musterschule.EXAMPLE", true, "Groß-/Kleinschreibung ist egal"},
+		{"n@musterschule.example", true, "ein Zeichen vor dem @ reicht"},
 		{"a@fremde-schule.de", false, "fremde Domain"},
-		{"a@boesephilipp-reis-schule.de", false, "Suffix-Falle: endet auf die Domain, ist sie aber nicht"},
-		{"a@philipp-reis-schule.de.angreifer.net", false, "Domain steckt nur mittendrin"},
-		{"a@angreifer.net/philipp-reis-schule.de", false, "Contains-Falle"},
-		{"nina.berger@philipp-reis-schule.de@angreifer.net", false, "zweites @ hängt hinten dran"},
+		{"a@boesemusterschule.example", false, "Suffix-Falle: endet auf die Domain, ist sie aber nicht"},
+		{"a@musterschule.example.angreifer.net", false, "Domain steckt nur mittendrin"},
+		{"a@angreifer.net/musterschule.example", false, "Contains-Falle"},
+		{"nina.berger@musterschule.example@angreifer.net", false, "zweites @ hängt hinten dran"},
 		{"ohne-at-zeichen", false, "gar keine Domain"},
-		{"@philipp-reis-schule.de", false, "leerer Adressteil"},
+		{"@musterschule.example", false, "leerer Adressteil"},
 	}
 
 	for _, f := range faelle {
@@ -41,7 +41,7 @@ func TestDarfSichSelbstAnmelden(t *testing.T) {
 func TestSelbstanmeldungIstOhneEinstellungAus(t *testing.T) {
 	t.Setenv(selbstanmeldeDomainVariable, "")
 
-	if darfSichSelbstAnmelden("nina.berger@philipp-reis-schule.de") {
+	if darfSichSelbstAnmelden("nina.berger@musterschule.example") {
 		t.Error("ohne SELBSTANMELDUNG_DOMAIN darf sich niemand selbst anlegen")
 	}
 	if got := SelbstanmeldungStatus(); !strings.Contains(got, "abgeschaltet") {
@@ -52,16 +52,16 @@ func TestSelbstanmeldungIstOhneEinstellungAus(t *testing.T) {
 // Die Domain darf mit führendem @ eingetragen sein: Ein naheliegender Tippfehler in der .env
 // soll die Selbstanmeldung nicht unbemerkt abschalten.
 func TestDomainMitFuehrendemAt(t *testing.T) {
-	t.Setenv(selbstanmeldeDomainVariable, "@philipp-reis-schule.de")
+	t.Setenv(selbstanmeldeDomainVariable, "@musterschule.example")
 
-	if !darfSichSelbstAnmelden("nina.berger@philipp-reis-schule.de") {
+	if !darfSichSelbstAnmelden("nina.berger@musterschule.example") {
 		t.Error("SELBSTANMELDUNG_DOMAIN mit führendem @ muss genauso wirken")
 	}
 }
 
 func TestNamenAusAdresse(t *testing.T) {
 	faelle := []struct{ email, vorname, nachname string }{
-		{"nina.berger@philipp-reis-schule.de", "Nina", "Berger"},
+		{"nina.berger@musterschule.example", "Nina", "Berger"},
 		{"anna.maria.weber@schule.de", "Anna", "Maria.weber"}, // nur am ersten Punkt geteilt
 		{"sekretariat@schule.de", "", "Sekretariat"},
 		{"j.doe@schule.de", "J", "Doe"},

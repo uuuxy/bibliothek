@@ -88,8 +88,8 @@ func TestScanVerbuchen_AlteAufdruckeWieAnDerTheke(t *testing.T) {
 	for _, fall := range []struct {
 		name, nummer, scan string
 	}{
-		// Gemessen an einem Buch der Schule: Aufdruck 58968, Scan 5896800039556.
-		{"Etikett von Littera", "58968", "5896800039556"},
+		// Littera-Etikett: Aufdruck 76887, Scan 7688700012351.
+		{"Etikett von Littera", "76887", "7688700012351"},
 		{"Code 39 mit Prüfzeichen", code39Nummer, code39Nummer + string(pruefzeichen)},
 	} {
 		t.Run(fall.name, func(t *testing.T) {

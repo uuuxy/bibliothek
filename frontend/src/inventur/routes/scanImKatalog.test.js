@@ -93,7 +93,7 @@ describe('Kamera-Scan im Medienkatalog', () => {
 });
 
 // Eine Exemplarnummer steht in keiner Angabe eines Titels. Gescannt liefert ein Littera-Etikett
-// nicht die aufgedruckte Nummer, sondern einen EAN-13 (101634 → 1016340039562); die Theke fand
+// nicht die aufgedruckte Nummer, sondern einen EAN-13 (245678 → 2456780012364); die Theke fand
 // das Buch, der Katalog nicht. Jetzt fragt die Suche den Server und zeigt den Titel des Exemplars.
 describe('Exemplarnummer im Medienkatalog', () => {
 	/** @param {string} wert */
@@ -111,15 +111,15 @@ describe('Exemplarnummer im Medienkatalog', () => {
 				/** @type {any} */ ({
 					ok: true,
 					json: async () => ({
-						treffer: String(url).includes('code=1016340039562')
-							? { id: 'ex-1', titel_id: 'b2', barcode: '101634' }
+						treffer: String(url).includes('code=2456780012364')
+							? { id: 'ex-1', titel_id: 'b2', barcode: '245678' }
 							: null
 					})
 				})
 		);
-		await sucheNach('1016340039562');
+		await sucheNach('2456780012364');
 
-		expect(await screen.findByText('Exemplar 101634 gehört zu „Ganz anderes Buch“')).toBeTruthy();
+		expect(await screen.findByText('Exemplar 245678 gehört zu „Ganz anderes Buch“')).toBeTruthy();
 		expect(screen.getByText('Ganz anderes Buch')).toBeTruthy();
 		expect(screen.queryByText('Green Line 3')).toBeNull();
 		expect(screen.queryByText('Keine Titel gefunden')).toBeNull();
@@ -129,7 +129,7 @@ describe('Exemplarnummer im Medienkatalog', () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({ ok: false, status: 500, json: async () => ({ error: 'weg' }) })
 		);
-		await sucheNach('101634');
+		await sucheNach('245678');
 
 		expect(await screen.findByText(/ließ sich nicht prüfen/)).toBeTruthy();
 	});
@@ -160,7 +160,7 @@ describe('Exemplarnummer im Medienkatalog', () => {
 	// „Nichts gefunden" vor der Antwort hieße für das Buch in der Hand: nicht im Bestand.
 	it('sagt nicht „nichts gefunden“, solange die Frage nach dem Exemplar läuft', async () => {
 		vi.mocked(apiFetch).mockReturnValue(new Promise(() => {}));
-		await sucheNach('101634');
+		await sucheNach('245678');
 
 		await new Promise((r) => setTimeout(r, 400));
 		expect(screen.queryByText('Keine Titel gefunden')).toBeNull();

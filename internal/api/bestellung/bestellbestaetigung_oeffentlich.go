@@ -196,7 +196,7 @@ func (t *Tueren) OeffentlichBestaetigen() http.HandlerFunc {
 }
 
 // schulAnschrift baut die einzeilige Anschrift aus den Systemeinstellungen. Leere Felder
-// fallen samt Trenner weg — eine Zeile wie „, 61381" wäre schlechter als keine.
+// fallen samt Trenner weg — eine Zeile wie „, 12345" wäre schlechter als keine.
 func (t *Tueren) schulAnschrift(ctx context.Context) string {
 	einstellungen, err := repository.NewEinstellungsAbfragen(t.DB.Pool).Lade(ctx)
 	if err != nil {

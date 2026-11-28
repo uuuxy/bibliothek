@@ -212,13 +212,13 @@ func TestLenkeAbgaengerUm(t *testing.T) {
 func TestWaehleAbgaengerKlassen_SchreibweiseDerKlassenleitungEgal(t *testing.T) {
 	eintraege := []pdf.KontoauszugEintrag{eintrag("Max", "Mustermann", "5a")}
 	adressen := map[string]string{
-		repository.KlassenSchluessel(" 5A "): "nberger@philipp-reis-schule.de",
+		repository.KlassenSchluessel(" 5A "): "nberger@musterschule.example",
 	}
 
 	gewaehlt, _ := waehleAbgaengerKlassen(eintraege, adressen, []string{"5a"})
 
-	if len(gewaehlt) != 1 || gewaehlt[0].Empfaenger != "nberger@philipp-reis-schule.de" {
-		t.Fatalf("Empfänger = %q, erwartet nberger@philipp-reis-schule.de (Schreibweise darf egal sein)", gewaehlt[0].Empfaenger)
+	if len(gewaehlt) != 1 || gewaehlt[0].Empfaenger != "nberger@musterschule.example" {
+		t.Fatalf("Empfänger = %q, erwartet nberger@musterschule.example (Schreibweise darf egal sein)", gewaehlt[0].Empfaenger)
 	}
 }
 

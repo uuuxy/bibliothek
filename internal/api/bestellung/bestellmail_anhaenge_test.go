@@ -168,7 +168,7 @@ func pruefeEnthalten(t *testing.T, namen []string, erwartet ...string) {
 // und die Oberfläche meldete "erfolgreich gesendet" — dass der Händler nichts zum
 // Bestätigen hatte, fiel erst auf, als die Bestätigung wochenlang ausblieb.
 func TestBestellVersandMeldung_WarntWennDerLinkFehlt(t *testing.T) {
-	meldung, warnung := bestellVersandMeldung("Naacher", true)
+	meldung, warnung := bestellVersandMeldung("Musterbuch", true)
 	if status := versandStatus(warnung); status != "warning" {
 		t.Errorf("status = %q, erwartet \"warning\" — die Oberfläche zeigt sonst einen Erfolgs-Toast", status)
 	}
@@ -178,7 +178,7 @@ func TestBestellVersandMeldung_WarntWennDerLinkFehlt(t *testing.T) {
 		}
 	}
 
-	meldung, warnung = bestellVersandMeldung("Naacher", false)
+	meldung, warnung = bestellVersandMeldung("Musterbuch", false)
 	if status := versandStatus(warnung); status != "success" {
 		t.Errorf("status = %q, erwartet \"success\"", status)
 	}

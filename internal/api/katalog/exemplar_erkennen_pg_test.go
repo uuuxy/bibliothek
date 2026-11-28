@@ -15,7 +15,7 @@ import (
 
 // GET /api/buecher/exemplare/erkennen findet das Exemplar zu einer Nummer, damit die Suche im
 // Medienkatalog seinen Titel zeigt: über den Barcode, über das Etikett von Littera (der Scanner
-// liest bei 101634 den EAN-13 1016340039562) und über ein altes LMF-Etikett. Eine Nummer ohne
+// liest bei 245678 den EAN-13 2456780012364) und über ein altes LMF-Etikett. Eine Nummer ohne
 // Exemplar ist ein leerer Treffer und kein Fehler; ein Ausweis mit dieser Nummer kommt nicht
 // heraus, die Tür hängt an view_books.
 func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
@@ -23,7 +23,7 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 
 	litteraTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Littera-Band", "ERK 1")
-	litteraExemplar := testdaten.LegeExemplarAn(t, pool, litteraTitel, "101634", true, "")
+	litteraExemplar := testdaten.LegeExemplarAn(t, pool, litteraTitel, "245678", true, "")
 	lmfTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Lernmittel", "ERK 2")
 	lmfExemplar := testdaten.LegeExemplarAn(t, pool, lmfTitel, "B-ERK-LMF", true, "")
 	if _, err := pool.Exec(t.Context(), `UPDATE buecher_exemplare SET lmf_barcode = 'LMF-9783060158423-001' WHERE id = $1`, lmfExemplar); err != nil {
@@ -56,10 +56,10 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 	faelle := []struct {
 		name, code, exemplar, titel string
 	}{
-		{"Barcode, wie er gespeichert ist", "101634", litteraExemplar, litteraTitel},
-		{"Etikett von Littera, wie der Scanner es liest", "1016340039562", litteraExemplar, litteraTitel},
+		{"Barcode, wie er gespeichert ist", "245678", litteraExemplar, litteraTitel},
+		{"Etikett von Littera, wie der Scanner es liest", "2456780012364", litteraExemplar, litteraTitel},
 		{"altes LMF-Etikett", "LMF-9783060158423-001", lmfExemplar, lmfTitel},
-		{"Leerzeichen um die Nummer", " 101634 ", litteraExemplar, litteraTitel},
+		{"Leerzeichen um die Nummer", " 245678 ", litteraExemplar, litteraTitel},
 	}
 	for _, f := range faelle {
 		code, body, antwort := rufe(f.code)
@@ -75,7 +75,7 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 	if _, body, antwort := rufe("B-ERK-AUS"); antwort.Treffer == nil || antwort.Treffer.ID != weg || !antwort.Treffer.Ausgesondert {
 		t.Errorf("ausgesondertes Exemplar: Antwort %s, erwartet Exemplar %s mit ausgesondert", body, weg)
 	}
-	if _, body, antwort := rufe("101634"); antwort.Treffer == nil || antwort.Treffer.Ausgesondert {
+	if _, body, antwort := rufe("245678"); antwort.Treffer == nil || antwort.Treffer.Ausgesondert {
 		t.Errorf("Exemplar im Bestand: Antwort %s, erwartet ohne ausgesondert", body)
 	}
 

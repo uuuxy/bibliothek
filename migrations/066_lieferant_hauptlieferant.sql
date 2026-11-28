@@ -1,6 +1,6 @@
 -- Drei Schalter für EINE Tatsache werden zu einem.
 --
--- Eine Schule bestellt in der Regel bei einem Händler (hier: Naacher). Der bekommt statt
+-- Eine Schule bestellt in der Regel bei einem Händler. Der bekommt statt
 -- der reinen Bestellmail einen Link, wählt darüber große oder kleine Etiketten, beklebt
 -- die Bücher selbst und bestätigt damit die Bestellung. Alle anderen Händler bekommen
 -- einfach nur die Bestellmail.

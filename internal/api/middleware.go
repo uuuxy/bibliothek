@@ -29,8 +29,8 @@ const langLaufendeFrist = 5 * time.Minute
 
 // langLaufendePfade sind die Endpunkte, für die langLaufendeFrist gilt.
 //
-// Mit der Frist eines Barcode-Scans (15 Sekunden) liefe der Littera-Import (11.076 Titel,
-// 61.580 Exemplare im echten Altbestand) nicht durch: Der Server bräche nach 15 s am Kontext
+// Mit der Frist eines Barcode-Scans (15 Sekunden) liefe der Littera-Import
+// eines ganzen Bestands nicht durch: Der Server bräche nach 15 s am Kontext
 // der Datenbank ab, mitten in der Transaktion, während der Browser noch 5 Minuten wartet.
 var langLaufendePfade = []string{
 	"/api/import/",          // Littera-Katalogimport

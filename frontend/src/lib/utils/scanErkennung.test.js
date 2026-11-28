@@ -45,14 +45,14 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 
 	it.each([
 		['Etikett eines Buchs', 'B-00123'],
-		['EAN eines Littera-Etiketts', '5896800039556'],
+		['EAN eines Littera-Etiketts', '7688700012351'],
 		['Ausweis mit Großbuchstaben', 'A-104711']
 	])('%s, vom Scanner getippt: Scan', (_name, nummer) => {
 		expect(tippe(erzeugeScanErkennung(), [...zeichen(nummer, 5), ENTER(5)])).toBe(true);
 	});
 
 	it('ein Scanner mit 40 ms je Zeichen: Scan', () => {
-		expect(tippe(erzeugeScanErkennung(), [...zeichen('5896800039556', 40), ENTER(40)])).toBe(true);
+		expect(tippe(erzeugeScanErkennung(), [...zeichen('7688700012351', 40), ENTER(40)])).toBe(true);
 	});
 
 	it('Umschalttasten zwischen den Zeichen unterbrechen den Scan nicht', () => {

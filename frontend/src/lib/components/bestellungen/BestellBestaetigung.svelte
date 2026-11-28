@@ -140,7 +140,7 @@
 				</h1>
 				<!-- Eine Zeichenkette statt zusammengesetzter Markup-Schnipsel: Zwischen
 				     {#if}-Blöcken verschluckt der Formatierer die Leerzeichen, und im Browser
-				     stand „Naacher· Kundennummer". -->
+				     stand „Musterbuch· Kundennummer". -->
 				<p class="text-on-surface-variant mt-1 text-sm">{kopfzeile}</p>
 				<Tabelle beschriftung="Bestellte Titel" class="mt-6">
 					<thead>

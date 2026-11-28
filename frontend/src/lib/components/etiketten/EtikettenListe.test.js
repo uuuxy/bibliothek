@@ -11,14 +11,14 @@ describe('Fehlende Etiketten: gekürzter Titel', () => {
 		const k = render(EtikettenListe, {
 			zeilen: [
 				{
-					barcode_id: '5896800039556',
+					barcode_id: '7688700012351',
 					titel,
 					autor: 'Schmidt-Rottluff, Karl-Heinz',
 					zugang_am: '2026-10-01',
 					etikett_gedruckt: false
 				},
 				{
-					barcode_id: '5896800039563',
+					barcode_id: '7688700012368',
 					titel: 'Ohne Autor',
 					autor: '',
 					zugang_am: '',

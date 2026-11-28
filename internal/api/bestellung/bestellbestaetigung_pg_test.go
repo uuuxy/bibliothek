@@ -50,7 +50,7 @@ func bestaetigeVonHand(srv *Tueren, bestellungID, body string) *httptest.Respons
 	return rec
 }
 
-// Der externe Bestätigungsschritt (Naacher-Link) lässt sich in Bibliosys nachtragen,
+// Der externe Bestätigungsschritt (Link des Lieferanten) lässt sich in Bibliosys nachtragen,
 // wenn der Lieferant dafür freigeschaltet ist.
 func TestBestellungBestaetigen_Erfolg(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -58,7 +58,7 @@ func TestBestellungBestaetigen_Erfolg(t *testing.T) {
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	bestellung := bestellungFuerLieferant(t, pool, lieferant)
 
 	rec := bestaetigeVonHand(srv, bestellung, `{"etiketten_groesse":"gross"}`)
@@ -109,7 +109,7 @@ func TestBestellungBestaetigen_DoppeltBestaetigenGibt409(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher2", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch2", true)
 	bestellung := bestellungFuerLieferant(t, pool, lieferant)
 
 	if rec := bestaetigeVonHand(srv, bestellung, `{"etiketten_groesse":"klein"}`); rec.Code != http.StatusOK {
@@ -128,7 +128,7 @@ func TestBestellungBestaetigen_UngueltigeGroesse(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher3", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch3", true)
 	bestellung := bestellungFuerLieferant(t, pool, lieferant)
 
 	rec := bestaetigeVonHand(srv, bestellung, `{"etiketten_groesse":"mittel"}`)
@@ -145,7 +145,7 @@ func TestBestellungBestaetigen_UnbekanntesRasterUndUnbekannteBestellung(t *testi
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher4", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch4", true)
 	bestellung := bestellungFuerLieferant(t, pool, lieferant)
 
 	rec := bestaetigeVonHand(srv, bestellung, `{"etiketten_groesse":"klein","etiketten_format":"gibtesnicht"}`)

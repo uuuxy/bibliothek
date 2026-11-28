@@ -40,7 +40,7 @@ func TestZusammenfuehren_QuelleGehtImZielAuf(t *testing.T) {
 	// Quelle: der frisch importierte Datensatz — von der LUSD soeben bestätigt, mit
 	// Anschrift und Klasse, und mit einer offenen Ausleihe, die schon an ihm hängt.
 	quelle := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Neu", Nachname: "Name", Klasse: "08A", Barcode: "ZF-2", Geburtsdatum: testdaten.Datum(2012, 3, 3)})
-	if _, err := pool.Exec(ctx, `UPDATE schueler SET lusd_bestaetigt_am = NOW(), strasse = 'Neuweg', plz = '61381', ort = 'Friedrichsdorf' WHERE id = $1`, quelle); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE schueler SET lusd_bestaetigt_am = NOW(), strasse = 'Neuweg', plz = '12345', ort = 'Beispielhausen' WHERE id = $1`, quelle); err != nil {
 		t.Fatal(err)
 	}
 	testdaten.LegeOffeneAusleiheAn(t, pool, quelle, "ZFQ")
@@ -220,7 +220,7 @@ func TestZusammenfuehren_JedeTabelleWandert(t *testing.T) {
 		case "schadensersatz_bescheide":
 			exec(`INSERT INTO schadensersatz_bescheide
 					(schueler_id, mittel, kassenjahr, laufende_nr, referenznummer, frist_bis, gesamtbetrag, empfaenger_snapshot)
-				VALUES ($1, 'land', 2026, 1, '5830 2026 1234 0001', CURRENT_DATE + 28, 24.90,
+				VALUES ($1, 'land', 2026, 1, '4711 2026 1234 0001', CURRENT_DATE + 28, 24.90,
 					jsonb_build_object('name', 'Quelle Tabelle'))`, quelle)
 			zaehlungen = append(zaehlungen, zaehlung{"schadensersatz_bescheide", `SELECT count(*) FROM schadensersatz_bescheide WHERE schueler_id = $1`})
 		case "audit_log":
@@ -329,7 +329,7 @@ func TestZusammenfuehren_RueckwegAusDemProtokoll(t *testing.T) {
 	ctx := context.Background()
 	ziel := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Alt", Nachname: "Rueckweg", Klasse: "07A", Barcode: "ZF-R1", Geburtsdatum: testdaten.Datum(2012, 8, 8), IstAbgaenger: true})
 	quelle := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Falsch", Nachname: "Rueckweg", Klasse: "08B", Barcode: "ZF-R2", Geburtsdatum: testdaten.Datum(2012, 8, 8)})
-	if _, err := pool.Exec(ctx, `UPDATE schueler SET lusd_bestaetigt_am = NOW(), strasse = 'Irrweg', plz = '61381', ort = 'Friedrichsdorf' WHERE id = $1`, quelle); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE schueler SET lusd_bestaetigt_am = NOW(), strasse = 'Irrweg', plz = '12345', ort = 'Beispielhausen' WHERE id = $1`, quelle); err != nil {
 		t.Fatal(err)
 	}
 	testdaten.LegeOffeneAusleiheAn(t, pool, quelle, "ZFR")

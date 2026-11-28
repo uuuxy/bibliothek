@@ -32,7 +32,7 @@ func bestellungMitToken(t *testing.T, pool *pgxpool.Pool, lieferantID string, gu
 		INSERT INTO bestellungen_verlauf
 			(lieferant_id, lieferant_name, lieferant_email, kundennummer, anzahl_exemplare,
 			 bestaetigungs_token_hash, token_gueltig_bis)
-		VALUES ($1, 'Naacher', 'naacher@example.invalid', 'K-1', 2, $2, now() + make_interval(days => $3))
+		VALUES ($1, 'Musterbuch', 'musterbuch@example.invalid', 'K-1', 2, $2, now() + make_interval(days => $3))
 		RETURNING id
 	`, lieferantID, hash, gueltigTage).Scan(&bestellungID)
 	if err != nil {
@@ -66,7 +66,7 @@ func TestOeffentlicheBestaetigung_Regelweg(t *testing.T) {
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	bestellungID, token := bestellungMitToken(t, pool, lieferant, bestelllink.TageVorgabe)
 
 	rec := holeOeffentlicheBestellung(srv, token)
@@ -77,8 +77,8 @@ func TestOeffentlicheBestaetigung_Regelweg(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &ansicht); err != nil {
 		t.Fatalf("Antwort lesen: %v", err)
 	}
-	if ansicht.LieferantName != "Naacher" || ansicht.BestaetigtAm != nil {
-		t.Fatalf("Ansicht = %+v, erwartet Naacher und unbestätigt", ansicht)
+	if ansicht.LieferantName != "Musterbuch" || ansicht.BestaetigtAm != nil {
+		t.Fatalf("Ansicht = %+v, erwartet Musterbuch und unbestätigt", ansicht)
 	}
 
 	if rec := bestaetigeUeberLink(srv, token, `{"etiketten_groesse":"gross"}`); rec.Code != http.StatusOK {
@@ -106,7 +106,7 @@ func TestOeffentlicheBestaetigung_ZweiterKlickIstKonflikt(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	_, token := bestellungMitToken(t, pool, lieferant, bestelllink.TageVorgabe)
 
 	if rec := bestaetigeUeberLink(srv, token, `{}`); rec.Code != http.StatusOK {
@@ -125,7 +125,7 @@ func TestOeffentlicheBestaetigung_AbgelaufenUndUnbekannt(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	_, abgelaufen := bestellungMitToken(t, pool, lieferant, -1)
 
 	faelle := map[string]string{
@@ -152,7 +152,7 @@ func TestNeuerLinkEntwertetDenAlten(t *testing.T) {
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	bestellungID, alterToken := bestellungMitToken(t, pool, lieferant, bestelllink.TageVorgabe)
 
 	if _, err := pool.Exec(ctx,
@@ -195,7 +195,7 @@ func TestNeuerLink_AdresseAusLeerzeichenLaesstDenAltenLinkGelten(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	bestellungID, alterToken := bestellungMitToken(t, pool, lieferant, bestelllink.TageVorgabe)
 	testdaten.SetzeOeffentlicheAdresse(t, pool, "   ")
 	t.Cleanup(func() { testdaten.SetzeOeffentlicheAdresse(t, pool, "") })

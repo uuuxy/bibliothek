@@ -1,6 +1,6 @@
 /**
- * Das Motiv der Vorlage „Reis-Welle": Schallwellen-Balken (Philipp Reis, Telefon 1861) als
- * SVG-Bild über die ganze Kartenbreite. Es bleibt ein Bild, weil 40 Balken kein Rechteck sind.
+ * Das Motiv der Vorlage „Welle": Schallwellen-Balken als SVG-Bild über die ganze Kartenbreite. Es
+ * bleibt ein Bild, weil 40 Balken kein Rechteck sind.
  */
 
 /** Balkenhöhen von links nach rechts; 62 ist der höchste Balken. */

@@ -17,7 +17,7 @@ async function oeffneMaske(page) {
 	await page.getByRole('button', { name: new RegExp(`Profil von ${VORNAME} `) }).click();
 	await page.getByRole('tab', { name: 'Stammdaten & Adresse' }).click();
 	await page.getByRole('button', { name: 'Bearbeiten' }).click();
-	await expect(page.locator('#ort')).toHaveValue('Friedrichsdorf');
+	await expect(page.locator('#ort')).toHaveValue('Beispielhausen');
 }
 
 /** @param {import('@playwright/test').Page} page */
@@ -32,7 +32,7 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 			INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum,
 				strasse, hausnummer, plz, ort, eltern_email)
 			VALUES ('${VORNAME}', 'E2E', '07G', '${AUSWEIS}', 2031, '2013-05-06',
-				'Altweg', '1', '61381', 'Friedrichsdorf', 'alt@example.org');`);
+				'Altweg', '1', '12345', 'Beispielhausen', 'alt@example.org');`);
 	});
 	test.afterAll(() => {
 		seedSQL(`DELETE FROM leser WHERE barcode_id = '${AUSWEIS}';`);
@@ -40,7 +40,7 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 
 	test('fragt vor dem Verwerfen; „Bleiben" lässt die Eingabe stehen', async ({ page }) => {
 		await oeffneMaske(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		await zurueck(page).click();
 
 		await expect(rueckfrage(page)).toBeVisible();
@@ -50,12 +50,12 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 		).toBeFocused();
 		await rueckfrage(page).getByRole('button', { name: 'Bleiben' }).click();
 		await expect(rueckfrage(page)).toHaveCount(0);
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		await zurueck(page).click();
 		await rueckfrage(page).getByRole('button', { name: 'Verwerfen' }).click();
 		await expect(page.getByRole('button', { name: 'Bearbeiten' })).toBeVisible();
-		expect(ortInDatenbank()).toBe('Friedrichsdorf');
+		expect(ortInDatenbank()).toBe('Beispielhausen');
 	});
 
 	test('ohne Eingabe schließt „Zurück" ohne Frage', async ({ page }) => {
@@ -67,25 +67,25 @@ test.describe.serial('Stammdaten bearbeiten: Zurück mit Ungespeichertem', () =>
 
 	test('der Wechsel der Seite fragt ebenso', async ({ page }) => {
 		await oeffneMaske(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 
 		await menuepunkt(page, 'Ausleihe').click();
 		await expect(rueckfrage(page)).toBeVisible();
 		await rueckfrage(page).getByRole('button', { name: 'Bleiben' }).click();
 		await expect(page).toHaveURL(/\/schuelerdatei/);
-		await expect(page.locator('#ort'), 'die Eingabe steht noch').toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort'), 'die Eingabe steht noch').toHaveValue('Beispielstadt');
 
 		await menuepunkt(page, 'Ausleihe').click();
 		await rueckfrage(page).getByRole('button', { name: 'Verwerfen und weiter' }).click();
 		await expect(page).toHaveURL(/\/kiosk$/);
-		expect(ortInDatenbank()).toBe('Friedrichsdorf');
+		expect(ortInDatenbank()).toBe('Beispielhausen');
 	});
 
 	test('das Schließen des Fensters fragt der Browser, solange etwas ungespeichert ist', async ({
 		page
 	}) => {
 		await oeffneMaske(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		/** @type {string[]} */
 		const dialoge = [];
 		page.on('dialog', (dialog) => {

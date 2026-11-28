@@ -59,7 +59,7 @@ func TestBestellanschreiben_SetztKopfBetreffTextUndTabelleInIhrerFolge(t *testin
 			{Titel: "Mathematik 7", Autor: "Lambacher", ISBN: "978-3-12-733771-9", Menge: 30},
 			{Titel: "Atlas", Autor: "Diercke", ISBN: "978-3-14-100800-5", Menge: 2},
 		},
-	}, SchuleInfo{Name: "Testschule", Strasse: "Schulweg 1", PLZ: "61381", Ort: "Friedrichsdorf"})
+	}, SchuleInfo{Name: "Testschule", Strasse: "Schulweg 1", PLZ: "12345", Ort: "Beispielhausen"})
 	if err != nil {
 		t.Fatalf("Anschreiben drucken: %v", err)
 	}
@@ -67,8 +67,8 @@ func TestBestellanschreiben_SetztKopfBetreffTextUndTabelleInIhrerFolge(t *testin
 
 	gesetzt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " | ")
 	folge := strings.Join([]string{
-		"Testschule", "Testschule · Schulweg 1 · 61381 Friedrichsdorf",
-		"Friedrichsdorf, den " + schulzeit.Jetzt().Format(datumsformat),
+		"Testschule", "Testschule · Schulweg 1 · 12345 Beispielhausen",
+		"Beispielhausen, den " + schulzeit.Jetzt().Format(datumsformat),
 		"An den Buchlieferanten",
 		"Betreff-Probe",
 		"Sehr geehrte Damen und Herren,",
@@ -165,7 +165,7 @@ func TestBestellanschreiben_TitelAutorUndISBNBleibenInIhrerSpalte(t *testing.T) 
 // dazu der Innenabstand einer Zelle von 1 mm.
 func TestBestellanschreiben_KopfStehtAmRandDesBriefs(t *testing.T) {
 	roh, err := ErzeugeBestellanschreiben(Bestellanschreiben{Betreff: "Betreff-Probe", Vermerk: "V."},
-		SchuleInfo{Name: "Testschule", Strasse: "Schulweg 1", PLZ: "61381", Ort: "Friedrichsdorf"})
+		SchuleInfo{Name: "Testschule", Strasse: "Schulweg 1", PLZ: "12345", Ort: "Beispielhausen"})
 	if err != nil {
 		t.Fatalf("Anschreiben drucken: %v", err)
 	}

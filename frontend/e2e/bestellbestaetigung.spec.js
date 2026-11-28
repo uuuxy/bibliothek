@@ -27,7 +27,7 @@ function seedBestellungMitLink(token, { gueltigTage = 30, mittel = null } = {}) 
 
 		WITH l AS (
 			INSERT INTO lieferanten (name, email, kundennummer, ist_hauptlieferant)
-			VALUES ('E2E-Naacher ${s}', 'e2e-${s}@example.invalid', 'K-${s}', true)
+			VALUES ('E2E-Musterbuch ${s}', 'e2e-${s}@example.invalid', 'K-${s}', true)
 			RETURNING id
 		),
 		t AS (
@@ -42,7 +42,7 @@ function seedBestellungMitLink(token, { gueltigTage = 30, mittel = null } = {}) 
 			INSERT INTO bestellungen_verlauf
 				(lieferant_id, lieferant_name, lieferant_email, kundennummer, anzahl_exemplare,
 				 bestaetigungs_token_hash, token_gueltig_bis, mittel)
-			SELECT l.id, 'E2E-Naacher ${s}', 'e2e-${s}@example.invalid', 'K-${s}', 2,
+			SELECT l.id, 'E2E-Musterbuch ${s}', 'e2e-${s}@example.invalid', 'K-${s}', 2,
 			       encode(sha256('${token}'::bytea), 'hex'),
 			       now() + make_interval(days => ${gueltigTage}),
 			       ${mittel ? `'${mittel}'` : 'NULL'}
@@ -108,7 +108,7 @@ for (const [mittel, wort, kuerzel] of [
 
 		await page.goto(`/bestellung/${token}`);
 		await expect(page.getByRole('heading', { name: /Bestellung vom/ })).toBeVisible();
-		await expect(page.getByText(new RegExp(`^${wort} · E2E-Naacher`))).toBeVisible();
+		await expect(page.getByText(new RegExp(`^${wort} · E2E-Musterbuch`))).toBeVisible();
 		await expect(page.getByRole('button', { name: GROSSER_KNOPF })).toBeVisible();
 		await expect(page.getByRole('button', { name: /Kleine Etiketten/ })).toBeVisible();
 		for (const groesse of ['gross', 'klein']) {
@@ -155,7 +155,7 @@ test('Im Haus einen neuen Link erzeugen: Er steht da und trägt, der alte ist to
 		await menuepunkt(page, 'Bestellungen').click();
 		await page.getByRole('tab', { name: 'Bestellhistorie', exact: true }).click();
 		await page
-			.getByRole('button', { name: new RegExp(`E2E-Naacher ${s}.*Bestellung öffnen`) })
+			.getByRole('button', { name: new RegExp(`E2E-Musterbuch ${s}.*Bestellung öffnen`) })
 			.click();
 		await page.getByRole('button', { name: 'Neuen Link erzeugen' }).click();
 
@@ -211,7 +211,7 @@ test('Der Wareneingang nennt im Kopf der Bestellung, ob der Händler bestätigt 
 		await uiLogin(page);
 		await menuepunkt(page, 'Bestellungen').click();
 		await page.getByRole('tab', { name: /^Wareneingang/ }).click();
-		const kopf = page.locator('[data-gruppe]', { hasText: `E2E-Naacher ${s}` });
+		const kopf = page.locator('[data-gruppe]', { hasText: `E2E-Musterbuch ${s}` });
 		await expect(kopf.getByText('Wartet auf Händler')).toBeVisible();
 
 		await page.goto(`/bestellung/${token}`);
@@ -244,12 +244,12 @@ test('Eine in der Historie nachgetragene Zusage steht beim Wechsel des Reiters i
 		await uiLogin(page);
 		await menuepunkt(page, 'Bestellungen').click();
 		await page.getByRole('tab', { name: /^Wareneingang/ }).click();
-		const kopf = page.locator('[data-gruppe]', { hasText: `E2E-Naacher ${s}` });
+		const kopf = page.locator('[data-gruppe]', { hasText: `E2E-Musterbuch ${s}` });
 		await expect(kopf.getByText('Wartet auf Händler')).toBeVisible();
 
 		await page.getByRole('tab', { name: 'Bestellhistorie', exact: true }).click();
 		await page
-			.getByRole('button', { name: new RegExp(`E2E-Naacher ${s}.*Bestellung öffnen`) })
+			.getByRole('button', { name: new RegExp(`E2E-Musterbuch ${s}.*Bestellung öffnen`) })
 			.click();
 		await page.getByRole('button', { name: 'Kleine Etiketten' }).click();
 		await expect(page.getByText('Bestätigung in der Bibliothek nachgetragen')).toBeVisible();
@@ -317,7 +317,7 @@ const WARENEINGANG = { name: /^Wareneingang/ };
 const zeileDerHistorie = (seite, s) => seite.locator('tbody tr', { hasText: `K-${s}` }).first();
 /** @param {import('@playwright/test').Page} seite @param {string} s */
 const kopfImWareneingang = (seite, s) =>
-	seite.locator('[data-gruppe]', { hasText: `E2E-Naacher ${s}` });
+	seite.locator('[data-gruppe]', { hasText: `E2E-Musterbuch ${s}` });
 
 test('Bestätigt der Händler, wechselt der Chip in Historie und Wareneingang von selbst', async ({
 	page,
@@ -366,7 +366,7 @@ test('Eine von Hand nachgetragene Zusage steht am zweiten Arbeitsplatz von selbs
 
 		await oeffneReiter(page, HISTORIE);
 		await page
-			.getByRole('button', { name: new RegExp(`E2E-Naacher ${s}.*Bestellung öffnen`) })
+			.getByRole('button', { name: new RegExp(`E2E-Musterbuch ${s}.*Bestellung öffnen`) })
 			.click();
 		await page.getByRole('button', { name: 'Kleine Etiketten' }).click();
 		await expect(page.getByText('Bestätigung in der Bibliothek nachgetragen')).toBeVisible();
@@ -388,7 +388,7 @@ test('Die offene Bestellung zeigt die Quittung von selbst, und der getippte Grun
 
 	await oeffneReiter(page, HISTORIE);
 	await page
-		.getByRole('button', { name: new RegExp(`E2E-Naacher ${s}.*Bestellung öffnen`) })
+		.getByRole('button', { name: new RegExp(`E2E-Musterbuch ${s}.*Bestellung öffnen`) })
 		.click();
 	await expect(page.getByText('Warten auf den Händler')).toBeVisible();
 	await page.getByRole('button', { name: 'Topf ändern' }).click();
@@ -515,7 +515,7 @@ test('Scheitert das Nachladen nach der Bestätigung, holen alle drei Ansichten e
 		await oeffneReiter(wareneingang, WARENEINGANG);
 		await oeffneReiter(offeneBestellung, HISTORIE);
 		await offeneBestellung
-			.getByRole('button', { name: new RegExp(`E2E-Naacher ${s}.*Bestellung öffnen`) })
+			.getByRole('button', { name: new RegExp(`E2E-Musterbuch ${s}.*Bestellung öffnen`) })
 			.click();
 		await expect(offeneBestellung.getByText('Warten auf den Händler')).toBeVisible();
 		const zeile = zeileDerHistorie(page, s);
@@ -554,7 +554,7 @@ test('Bestätigt der Händler, rückt der Fokus aus dem Kasten auf die Quittung'
 
 	await oeffneReiter(page, HISTORIE);
 	await page
-		.getByRole('button', { name: new RegExp(`E2E-Naacher ${s}.*Bestellung öffnen`) })
+		.getByRole('button', { name: new RegExp(`E2E-Musterbuch ${s}.*Bestellung öffnen`) })
 		.click();
 	await page.getByRole('button', { name: 'Kleine Etiketten' }).focus();
 
@@ -574,7 +574,7 @@ test('Nach dem eigenen Nachtrag per Tastatur steht der Fokus auf der Quittung', 
 
 	await oeffneReiter(page, HISTORIE);
 	await page
-		.getByRole('button', { name: new RegExp(`E2E-Naacher ${s}.*Bestellung öffnen`) })
+		.getByRole('button', { name: new RegExp(`E2E-Musterbuch ${s}.*Bestellung öffnen`) })
 		.click();
 	await page.getByRole('button', { name: 'Kleine Etiketten' }).focus();
 	await page.keyboard.press('Enter');
@@ -596,7 +596,7 @@ test('Der Fokus auf einer Zeile der Historie bleibt, wenn ein Händler eine ande
 
 	await oeffneReiter(page, HISTORIE);
 	const zeile = page.getByRole('button', {
-		name: new RegExp(`E2E-Naacher ${andere}.*Bestellung öffnen`)
+		name: new RegExp(`E2E-Musterbuch ${andere}.*Bestellung öffnen`)
 	});
 	await zeile.focus();
 	await page.evaluate(() => {

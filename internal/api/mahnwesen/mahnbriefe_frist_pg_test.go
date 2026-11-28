@@ -330,7 +330,7 @@ func TestMahnbriefDruck_NurMitAbgelaufenerFrist(t *testing.T) {
 			`SELECT betreff, text_body FROM mail_vorlagen WHERE typ = 'MAHNUNG_ELTERN'`).Scan(&altBetreff, &altText); err != nil {
 			t.Fatalf("Vorlage lesen: %v", err)
 		}
-		angaben := map[string]string{"schule_name": "Schule am Park", "schule_strasse": "Parkweg 2", "schule_plz": "61381", "schule_ort": "Friedrichsdorf"}
+		angaben := map[string]string{"schule_name": "Schule am Park", "schule_strasse": "Parkweg 2", "schule_plz": "12345", "schule_ort": "Beispielhausen"}
 		t.Cleanup(func() {
 			pgtest.RaeumeAuf(t, pool, `UPDATE mail_vorlagen SET betreff = $1, text_body = $2 WHERE typ = 'MAHNUNG_ELTERN'`, altBetreff, altText)
 			for schluessel := range angaben {
@@ -360,7 +360,7 @@ func TestMahnbriefDruck_NurMitAbgelaufenerFrist(t *testing.T) {
 		blatt := strings.Join(pdftest.TexteInReihenfolge(t, rec.Body.Bytes()), "\n")
 		rest := blatt
 		for _, soll := range []string{
-			"Schule am Park · Parkweg 2 · 61381 Friedrichsdorf",
+			"Schule am Park · Parkweg 2 · 12345 Beispielhausen",
 			"Betreff-Probe Nele", "Anschreiben-Probe für Nele Test:", "Band Vorlage", "Schluss-Probe",
 		} {
 			_, danach, gefunden := strings.Cut(rest, soll)

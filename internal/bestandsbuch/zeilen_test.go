@@ -39,18 +39,18 @@ func TestZugaenge_FasstTagTitelUndLieferantZusammen(t *testing.T) {
 	tag := time.Date(2026, time.May, 3, 0, 0, 0, 0, time.UTC)
 	land := mitteltopf.Land
 	zeilen := []repository.ZugangsZeile{
-		{Datum: tag, Barcode: "B-00101", Titel: "Atlas", Lieferant: "Naacher", Topf: land},
-		{Datum: tag, Barcode: "B-00100", Titel: "Atlas", Lieferant: "Naacher", Topf: land},
-		{Datum: tag, Barcode: "B-00102", Titel: "Atlas", Lieferant: "Naacher", Topf: land},
+		{Datum: tag, Barcode: "B-00101", Titel: "Atlas", Lieferant: "Musterbuch", Topf: land},
+		{Datum: tag, Barcode: "B-00100", Titel: "Atlas", Lieferant: "Musterbuch", Topf: land},
+		{Datum: tag, Barcode: "B-00102", Titel: "Atlas", Lieferant: "Musterbuch", Topf: land},
 		{Datum: tag, Barcode: "B-00200", Titel: "Atlas", Lieferant: "Schulbuch-Center", Topf: land},
-		{Datum: tag, Barcode: "B-00300", Titel: "Lesebuch", Lieferant: "Naacher", Topf: land},
-		{Datum: tag.AddDate(0, 0, 1), Barcode: "B-00103", Titel: "Atlas", Lieferant: "Naacher", Topf: land},
+		{Datum: tag, Barcode: "B-00300", Titel: "Lesebuch", Lieferant: "Musterbuch", Topf: land},
+		{Datum: tag.AddDate(0, 0, 1), Barcode: "B-00103", Titel: "Atlas", Lieferant: "Musterbuch", Topf: land},
 	}
 	want := []Zugang{
-		{Datum: tag, Titel: "Atlas", Lieferant: "Naacher", Anzahl: 3, Barcodes: "B-00100 – B-00102", Topf: land},
+		{Datum: tag, Titel: "Atlas", Lieferant: "Musterbuch", Anzahl: 3, Barcodes: "B-00100 – B-00102", Topf: land},
 		{Datum: tag, Titel: "Atlas", Lieferant: "Schulbuch-Center", Anzahl: 1, Barcodes: "B-00200", Topf: land},
-		{Datum: tag, Titel: "Lesebuch", Lieferant: "Naacher", Anzahl: 1, Barcodes: "B-00300", Topf: land},
-		{Datum: tag.AddDate(0, 0, 1), Titel: "Atlas", Lieferant: "Naacher", Anzahl: 1, Barcodes: "B-00103", Topf: land},
+		{Datum: tag, Titel: "Lesebuch", Lieferant: "Musterbuch", Anzahl: 1, Barcodes: "B-00300", Topf: land},
+		{Datum: tag.AddDate(0, 0, 1), Titel: "Atlas", Lieferant: "Musterbuch", Anzahl: 1, Barcodes: "B-00103", Topf: land},
 	}
 	if diff := cmp.Diff(want, Zugaenge(zeilen)); diff != "" {
 		t.Errorf("Zugaenge (-erwartet +bekommen):\n%s", diff)

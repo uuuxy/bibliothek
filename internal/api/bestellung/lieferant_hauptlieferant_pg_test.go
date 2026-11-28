@@ -73,11 +73,11 @@ func TestNurEinHauptlieferant(t *testing.T) {
 		return anzahl, id
 	}
 
-	naacher := anlegen("Naacher", true)
+	musterbuch := anlegen("Musterbuch", true)
 	cornelsen := anlegen("Cornelsen", false)
 
-	if anzahl, id := traeger(); anzahl != 1 || id != naacher {
-		t.Fatalf("nach dem Anlegen: %d Hauptlieferanten (%s), erwartet genau Naacher (%s)", anzahl, id, naacher)
+	if anzahl, id := traeger(); anzahl != 1 || id != musterbuch {
+		t.Fatalf("nach dem Anlegen: %d Hauptlieferanten (%s), erwartet genau Musterbuch (%s)", anzahl, id, musterbuch)
 	}
 
 	// 1. Ein zweiter darf an der Datenbank gar nicht erst entstehen.
@@ -98,7 +98,7 @@ func TestNurEinHauptlieferant(t *testing.T) {
 	}
 
 	// 3. Wiederholbar — hier fällt eine Umsetzung auf, die erst setzt und dann räumt.
-	if rec := aendern(naacher, "Naacher", true); rec.Code != http.StatusOK {
+	if rec := aendern(musterbuch, "Musterbuch", true); rec.Code != http.StatusOK {
 		t.Fatalf("zweites Umhängen: Status %d — %s", rec.Code, rec.Body.String())
 	}
 	if anzahl, _ := traeger(); anzahl != 1 {
@@ -107,7 +107,7 @@ func TestNurEinHauptlieferant(t *testing.T) {
 
 	// 4. Abschalten muss gehen: Wer aufhört, über diesen Händler zu bestellen, muss ihn
 	//    zurückstufen können, ohne die Rolle erst jemand anderem zu geben.
-	if rec := aendern(naacher, "Naacher", false); rec.Code != http.StatusOK {
+	if rec := aendern(musterbuch, "Musterbuch", false); rec.Code != http.StatusOK {
 		t.Fatalf("Hauptlieferant abschalten: Status %d — %s", rec.Code, rec.Body.String())
 	}
 	if anzahl, _ := traeger(); anzahl != 0 {
@@ -128,7 +128,7 @@ func TestHauptlieferantStehtInDerListeOben(t *testing.T) {
 
 	// Absichtlich so benannt, dass der Hauptlieferant alphabetisch hinten stünde.
 	testdaten.LegeLieferantAn(t, pool, "Aaa-Cornelsen", false)
-	testdaten.LegeLieferantAn(t, pool, "Zzz-Naacher", true)
+	testdaten.LegeLieferantAn(t, pool, "Zzz-Musterbuch", true)
 
 	rec := httptest.NewRecorder()
 	srv.Lieferanten()(rec, httptest.NewRequest(http.MethodGet, "/api/lieferanten", nil).WithContext(ctx))

@@ -68,7 +68,7 @@ func TestBestelldetail_ZeigtTitelangabenUndGelieferteExemplare(t *testing.T) {
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Detail", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Detail", true)
 	bestellung := bestellungFuerLieferant(t, pool, lieferant)
 
 	// Ein vollständig gepflegter Titel …
@@ -181,7 +181,7 @@ func TestBestelldetail_GleicherTitelKommtJeKennungZusammen(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Gleichnamig", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Gleichnamig", true)
 	bestellung := bestellungFuerLieferant(t, pool, lieferant)
 	buch := testdaten.LegeTitelAn(t, pool, "Green Line 3")
 	heft := testdaten.LegeTitelAn(t, pool, "Green Line 3")

@@ -2,17 +2,17 @@ import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu, querySQL, seedSQL, uniqueSuffix, scanneWieScanner } from './helpers.js';
 
 // Ein Littera-Etikett trägt im Strichcode nicht die aufgedruckte Nummer, sondern einen EAN-13
-// (101634 → 1016340039562). Die Theke rechnet ihn zurück; die Suche im Medienkatalog fand das
+// (245678 → 2456780012364). Die Theke rechnet ihn zurück; die Suche im Medienkatalog fand das
 // Buch weder über den Scan noch über eine lange LMF-Nummer. Jetzt zeigt sie den Titel des
 // Exemplars, mit derselben Erkennung wie die Theke (GET /api/buecher/exemplare/erkennen).
 
 /**
  * Der EAN-13 eines Littera-Etiketts zur Mediennummer: rechts auf 8 Stellen mit Nullen, die
- * Bibliotheksnummer 395, die Stellenzahl, die Prüfziffer (internal/service/littera_etikett.go).
+ * Bibliotheksnummer 123, die Stellenzahl, die Prüfziffer (internal/service/littera_etikett.go).
  * @param {string} nummer
  */
 function litteraEtikett(nummer) {
-	const daten = nummer.padEnd(8, '0') + '395' + nummer.length;
+	const daten = nummer.padEnd(8, '0') + '123' + nummer.length;
 	const summe = [...daten].reduce((s, z, i) => s + Number(z) * (i % 2 ? 3 : 1), 0);
 	return daten + ((10 - (summe % 10)) % 10);
 }

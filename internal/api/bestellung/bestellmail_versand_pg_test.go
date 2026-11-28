@@ -47,7 +47,7 @@ func TestBestellversand_MitAdresseGehtDerLinkRausUndKeineEtikettenboegen(t *test
 	post, sitzungen := tuertest.FangeMailAb(t)
 
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Link", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Link", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-Link")
 
 	rec := bestelleUeberTuer(t, srv, lieferant, titel)
@@ -91,7 +91,7 @@ func TestBestellversand_OhneAdresseWarntUndLegtDieBoegenBei(t *testing.T) {
 	post, sitzungen := tuertest.FangeMailAb(t)
 
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-OhneAdresse", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-OhneAdresse", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-OhneAdresse")
 
 	rec := bestelleUeberTuer(t, srv, lieferant, titel)
@@ -124,7 +124,7 @@ func TestBestellversand_MailNenntKundennummerTitelUndExemplare(t *testing.T) {
 	post, sitzungen := tuertest.FangeMailAb(t)
 
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Zahlen", false)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Zahlen", false)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-Zahlen")
 
 	if rec := bestelleUeberTuer(t, srv, lieferant, titel); rec.Code != http.StatusOK {
@@ -133,7 +133,7 @@ func TestBestellversand_MailNenntKundennummerTitelUndExemplare(t *testing.T) {
 
 	nachricht := smtptest.WarteAufMail(t, sitzungen)
 	text := smtptest.TextAusMail(t, nachricht)
-	for _, zeile := range []string{"zur Kundennummer K-Naacher-Zahlen", "Bestellte Titel: 1", "Gesamtanzahl Exemplare: 2"} {
+	for _, zeile := range []string{"zur Kundennummer K-Musterbuch-Zahlen", "Bestellte Titel: 1", "Gesamtanzahl Exemplare: 2"} {
 		if !strings.Contains(text, zeile) {
 			t.Errorf("%q fehlt in der Mail:\n%s", zeile, smtptest.Kopf(nachricht))
 		}
@@ -151,7 +151,7 @@ func TestBestellversand_MailNenntTopfUndAblaufDesLinks(t *testing.T) {
 	post, sitzungen := tuertest.FangeMailAb(t)
 
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Topf", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Topf", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-Topf")
 
 	if rec := bestelleUeberTuer(t, srv, lieferant, titel); rec.Code != http.StatusOK {
@@ -188,7 +188,7 @@ func TestBestellversand_MailZaehltExemplareOhneVorabBarcode(t *testing.T) {
 	post, sitzungen := tuertest.FangeMailAb(t)
 
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-OhneBarcode", false)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-OhneBarcode", false)
 	mitBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-MitBarcode")
 	ohneBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-OhneBarcode")
 

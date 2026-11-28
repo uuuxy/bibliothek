@@ -162,7 +162,7 @@ describe('wendeVorlageAn', () => {
 	});
 
 	it('lässt das Logofeld leer, wenn vorher keines hochgeladen war', () => {
-		expect(wendeVorlageAn('reis-welle')).toBe(true);
+		expect(wendeVorlageAn('welle')).toBe(true);
 		expect(idStore.front.elements.find((e) => e.type === 'logo')?.content).toBe('');
 	});
 

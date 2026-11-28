@@ -28,7 +28,7 @@ func SetzeBescheidAngaben(t *testing.T, pool *pgxpool.Pool) {
 	t.Helper()
 	ctx := context.Background()
 	werte := map[string]string{
-		"bescheid_bereich_nr":   "5830",
+		"bescheid_bereich_nr":   "4711",
 		"bescheid_schulnummer":  "1234",
 		"bescheid_aufsicht":     "Staatliches Schulamt, Musterstraße 1, 12345 Musterstadt",
 		"bescheid_schulleitung": "Dr. Beispiel, Schulleitung",

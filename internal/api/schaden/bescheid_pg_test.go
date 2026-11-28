@@ -104,8 +104,8 @@ func TestBescheidErstellen_SchreibtBriefUndOrdnetForderungenZu(t *testing.T) {
 	}
 
 	// 1. Die Referenznummer hat die Form des Musterschreibens: vier vierstellige Blöcke.
-	if !strings.HasPrefix(b.Referenznummer, "5830 ") || !strings.HasSuffix(b.Referenznummer, " 1234 0001") {
-		t.Errorf("Referenznummer = %q, erwartet „5830 <Jahr> 1234 0001\"", b.Referenznummer)
+	if !strings.HasPrefix(b.Referenznummer, "4711 ") || !strings.HasSuffix(b.Referenznummer, " 1234 0001") {
+		t.Errorf("Referenznummer = %q, erwartet „4711 <Jahr> 1234 0001\"", b.Referenznummer)
 	}
 	// 2. Die Summe ist die der Positionen, nicht die der Forderungsbeträge von vorher (0).
 	if b.Gesamtbetrag != 3690 {

@@ -11,8 +11,8 @@ trap 'rm -f "$neu"' EXIT
 
 cat << 'EOF' > "$neu"
 {
-    # Global options
-    email admin@philipp-reis-schule.de
+    # Ohne email: Caddy nimmt das ACME-Konto, das im Volume liegt, und Let's Encrypt schickt vor dem
+    # Ablauf eines Zertifikats keine Mail mehr. Eine erfundene Adresse lehnte es ab.
 
     # Admin-API nur auf localhost binden (nicht im Container-Netzwerk erreichbar)
     admin 127.0.0.1:2019

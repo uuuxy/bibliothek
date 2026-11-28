@@ -15,7 +15,7 @@ import { welleSvg } from './welleMotiv.js';
  * mit Füllfarbe und optionalen runden Ecken, das Kartenseite/CanvasElement als schlichtes
  * div rendern. Als eingebettete SVG-Bilder wäre ihre Farbe nicht editierbar, und
  * object-contain ließe am Kartenrand weiße Streifen stehen. Einzig das Wellen-Motiv
- * (Reis-Welle) bleibt ein SVG-Bild: 40 Balken sind kein Rechteck (welleMotiv.js).
+ * (Welle) bleibt ein SVG-Bild: 40 Balken sind kein Rechteck (welleMotiv.js).
  *
  * Regeln, die alle Vorlagen einhalten:
  *   - Schulname/Adresse tragen die IDs 'header'/'address' mit den Platzhalter-Texten,
@@ -35,7 +35,7 @@ import { welleSvg } from './welleMotiv.js';
 const KARTE_BREITE = 85.6;
 const KARTE_HOEHE = 53.98;
 
-/** Grün der Schul-Homepage; Kopfleiste dort ist schwarz. */
+/** Schwarz-Grün: grüne Akzente, schwarzes Kopfband. */
 const GRUEN = '#76b82a';
 const GRUEN_DUNKEL = '#4a7a16';
 const SCHWARZ = '#101410';
@@ -63,7 +63,7 @@ export const AUSWEIS_VORLAGEN = [
 	{ value: 'blanko', label: 'Blanko in Weiß' },
 	{ value: 'schwarz-gruen', label: 'Schwarz-Grün wie der Webauftritt' },
 	{ value: 'waldgruen', label: 'Waldgrün-Verlauf' },
-	{ value: 'reis-welle', label: 'Reis-Welle' },
+	{ value: 'welle', label: 'Welle' },
 	{ value: 'marine', label: 'Marine mit Seitenband' },
 	{ value: 'indigo-kopfkarte', label: 'Indigo mit Kopfkarte' },
 	{ value: 'sonnenstreifen', label: 'Sommer-Streifen' }
@@ -282,7 +282,7 @@ function waldgruen() {
 }
 
 /** @returns {ReturnType<typeof blanko>} */
-function reisWelle() {
+function wellenVorlage() {
 	const farben = { akzent: GRUEN_DUNKEL, text: SCHWARZ, nebentext: '#475569' };
 	return {
 		front: {
@@ -291,14 +291,6 @@ function reisWelle() {
 				...schulkopf(3, 3, 60, { name: SCHWARZ, adresse: '#64748b' }),
 				el('logo', 'logo', '', [72.6, 3, 10, 10], 2),
 				el('image', 'welle', welleSvg(GRUEN, 1, 70), [0, 13, KARTE_BREITE, 7], 0),
-				el(
-					'text',
-					'welle-text',
-					'Philipp Reis baute 1861 in Friedrichsdorf das erste Telefon',
-					[29, 20.1, 53.6, 2.4],
-					1,
-					stil(4.5, '#7a8474', 'normal', 'right')
-				),
 				el('photo', 'photo', '', [3, 22.6, 20, 24], 2),
 				...personenBlock(farben, 27, 22.6),
 				el('barcode', 'barcode', '', [27, 39.68, 30, 11], 1)
@@ -404,7 +396,7 @@ const VORLAGEN_BAU = /** @type {Record<string, () => ReturnType<typeof blanko>>}
 	blanko,
 	'schwarz-gruen': schwarzGruen,
 	waldgruen,
-	'reis-welle': reisWelle,
+	welle: wellenVorlage,
 	marine,
 	'indigo-kopfkarte': indigoKopfkarte,
 	sonnenstreifen

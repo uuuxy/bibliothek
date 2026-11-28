@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, apiPost, seedSQL, uniqueSuffix, menuepunkt } from './helpers.js';
 
-// Fund 31.08.2026 (auf flasch3): Ein Demo-Schüler stand als „Gesperrt" in Liste
+// Fund 31.08.2026 (am Testserver): Ein Demo-Schüler stand als „Gesperrt" in Liste
 // und Profil, der Knopf bot trotzdem „Schüler sperren" an; nach Sperren+Entsperren
 // zeigte der Bildschirm „Aktiv", nach einem Reload wieder „Gesperrt".
 //
@@ -28,7 +28,7 @@ test('Sperrstatus: eine Wahrheit für Liste, Profil und Umschalter', async ({ pa
 		`UPDATE schueler SET is_manually_blocked = true, block_reason = 'E2E Testsperre' WHERE id = '${id1}';`
 	);
 
-	// Schüler 2: SYSTEM-Sperre wie der Demo-Seed auf flasch3 sie hinterließ —
+	// Schüler 2: SYSTEM-Sperre wie der Demo-Seed am Testserver sie hinterließ —
 	// ein Zustand, den die App selbst nicht erzeugt, den die Anzeige aber trotzdem
 	// wahrheitsgemäß zeigen muss (die Theke blockt ihn ja auch).
 	const s2 = await apiPost(page, '/api/schueler', {

@@ -2,16 +2,16 @@ package service
 
 // dekodiereLitteraEtikett rechnet aus dem Strichcode eines Etiketts von Littera die
 // Mediennummer zurück. Littera druckt sie als Klartext, codiert im Strichcode darunter aber
-// eine EAN-13. Gemessen an zwei Büchern der Philipp-Reis-Schule (Aufdruck 58968, Scan
-// 5896800039556; Aufdruck 124117, Scan 1241170039561) ist der Aufbau:
+// eine EAN-13, hier an zwei erfundenen Nummern (Aufdruck 76887, Scan 7688700012351; Aufdruck
+// 234567, Scan 2345670012365):
 //
 //	[Mediennummer, rechts mit Nullen auf 8 Stellen aufgefüllt]
-//	[Littera-Bibliotheksnummer, 3 Stellen (hier 395)]
+//	[Littera-Bibliotheksnummer, 3 Stellen (hier 123)]
 //	[Stellenzahl der Mediennummer, 1 Stelle]
 //	[EAN-13-Prüfziffer]
 //
-// Die Stellenzahl am Ende macht die Rückrechnung eindeutig: 58968 und 589680 füllen beide zu
-// "58968000" auf, tragen aber 5 und 6 als vorletzte Ziffer.
+// Die Stellenzahl am Ende macht die Rückrechnung eindeutig: 76887 und 768870 füllen beide zu
+// "76887000" auf, tragen aber 5 und 6 als vorletzte Ziffer.
 //
 // Die Bibliotheksnummer wird nicht geprüft, weil sie je Schule anders ist. Gegen Fehldeutungen
 // (etwa eine gescannte ISBN des Verlags) schützen Polsterung, Stellenzahl und Prüfziffer und

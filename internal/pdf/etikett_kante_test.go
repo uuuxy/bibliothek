@@ -74,7 +74,7 @@ func etikettStuecke(t *testing.T, roh []byte) []etikettStueck {
 func TestBuchEtikett_NichtsReichtUeberSeineKante(t *testing.T) {
 	const rand = 1.0
 	etikett := BuchEtikett{
-		Schulname: "Philipp-Reis-Schule, Friedrichsdorf", Titel: "Seydlitz Geographie Gymnasium Hessen",
+		Schulname: "Erika-Muster-Schule, Beispielstadt", Titel: "Seydlitz Geographie Gymnasium Hessen",
 		AnschaffungsJahr: "2016", Signatur: "LMF Deu 7 / Bie", Eigentumsvermerk: "Eigentum des Landes Hessen",
 	}
 	for _, id := range etikettFormatReihenfolge {

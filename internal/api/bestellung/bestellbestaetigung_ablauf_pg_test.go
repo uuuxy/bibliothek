@@ -35,7 +35,7 @@ func TestBestellablauf_LinkUndEtiketten(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 	svc := service.NewBestellDienst(srv.DB, repository.NewKatalogAbfragen(pool))
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	mitBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Mit-Barcode")
 	ohneBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Ohne-Barcode")
 

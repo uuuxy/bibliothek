@@ -10,7 +10,7 @@ import (
 // Werte für Tests am Eigentumsvermerk eines Buchetiketts.
 const (
 	VermerkLand  = "Eigentum des Landes Hessen" // Werksvorgabe, nichts hinterlegt
-	VermerkStadt = "Eigentum der Stadt Friedrichsdorf"
+	VermerkStadt = "Eigentum der Stadt Beispielhausen"
 	// 70 × 36 mm: ab 30 mm Höhe steht der Eigentumsvermerk auf dem kleinen Etikett.
 	EtikettFormatMitVermerk = "avery_3475"
 )

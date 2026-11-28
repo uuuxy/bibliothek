@@ -50,7 +50,7 @@ test.describe.serial('Leserakte: zwei Plätze, ein Leser', () => {
 			INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum,
 				strasse, hausnummer, plz, ort, eltern_email)
 			VALUES ('${VORNAME}', 'E2E', '07G', '${AUSWEIS}', 2031, '2013-05-06',
-				'Altweg', '1', '61381', 'Friedrichsdorf', 'alt@example.org');`);
+				'Altweg', '1', '12345', 'Beispielhausen', 'alt@example.org');`);
 	});
 	test.afterAll(() => {
 		seedSQL(`DELETE FROM leser WHERE barcode_id = '${AUSWEIS}';`);
@@ -79,15 +79,15 @@ test.describe.serial('Leserakte: zwei Plätze, ein Leser', () => {
 		await oeffneMaske(platz1);
 		await oeffneMaske(platz2);
 
-		await platz2.locator('#ort').fill('Bad Homburg');
-		expect(await speichern(platz2)).toEqual({ ort: 'Bad Homburg' });
+		await platz2.locator('#ort').fill('Beispielstadt');
+		expect(await speichern(platz2)).toEqual({ ort: 'Beispielstadt' });
 
-		await expect(platz1.locator('#ort')).toHaveValue('Friedrichsdorf');
-		await platz1.locator('#plz').fill('61348');
-		expect(await speichern(platz1)).toEqual({ plz: '61348' });
+		await expect(platz1.locator('#ort')).toHaveValue('Beispielhausen');
+		await platz1.locator('#plz').fill('12346');
+		expect(await speichern(platz1)).toEqual({ plz: '12346' });
 
-		expect(steht('ort')).toBe('Bad Homburg');
-		expect(steht('plz')).toBe('61348');
+		expect(steht('ort')).toBe('Beispielstadt');
+		expect(steht('plz')).toBe('12346');
 		expect(steht('klasse')).toBe('08G');
 		await platz1.context().close();
 		await platz2.context().close();

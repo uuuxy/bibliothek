@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Migration 160: Titeltexte ohne Leerraum in Folge — an jeder Tür
 -- =============================================================================
--- In der Littera-Sicherung von 2010 tragen 103 von 10.732 Titeln zwei bis vier Leerzeichen in
--- Folge („La  Peste"), dazu 73 Untertitel, 23 Verfassernamen und 2 Verlage. 11 Titel tragen
--- ein geschütztes Leerzeichen (U+00A0, „Mumienherz. Die Rückkehr des Seth / 1"). Gemessen am
--- 07.10.2026 an den Tabellen Titel, Personen und Verlag; Tabulator, Zeilenumbruch und andere
+-- In Littera tragen Titel zwei bis vier Leerzeichen in Folge („La  Peste"), auch Untertitel,
+-- Verfassernamen und Verlage, und einzelne ein geschütztes Leerzeichen (U+00A0, „Mumienherz.
+-- Die Rückkehr des Seth / 1"). Gemessen am 07.10.2026 an den Tabellen Titel, Personen und
+-- Verlag; Tabulator, Zeilenumbruch und andere
 -- Leerzeichen kommen dort nicht vor. Das Programm speicherte den Text, wie er kam. Die
 -- Titel-Verwaltung, die Lernmittel-Liste und die Liste der Etiketten vergleichen den Suchtext
 -- mit dem Wortlaut (ILIKE): „La Peste" traf „La  Peste" nicht.
@@ -29,10 +29,8 @@
 -- Spaltenbreite scheitern. Keine Tür trennt in diesen Spalten mit Zeilenumbruch oder
 -- Tabulator (mehrere Verfasser stehen mit „; " hintereinander): Es geht nur Leerraum verloren,
 -- der nichts bedeutet. Gemessen an der lokalen Datenbank am 07.10.2026: Kein Titel ist
--- betroffen; am Testserver ist nicht gemessen. Im Katalog-Export vom Juni 2026 (14.858
--- Einträge, die Quelle des Katalog-Imports; gemessen am 07.10.2026) tragen 195 Titel, 18
--- Verfasser und 11 Verlage zwei Leerzeichen in Folge und 3 Titel ein geschütztes Leerzeichen,
--- sonst keine Form von Leerraum. Idempotent: Beim zweiten Lauf steht jeder Text schon in der
+-- betroffen; am Testserver ist nicht gemessen. Im Katalog-Export, der Quelle des Katalog-Imports,
+-- gibt es dieselben zwei Formen von Leerraum, sonst keine. Idempotent: Beim zweiten Lauf steht jeder Text schon in der
 -- Form.
 -- =============================================================================
 

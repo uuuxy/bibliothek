@@ -85,12 +85,12 @@ func TestBeschreibeFehlerOhnePostgres(t *testing.T) {
 // ohne Löschfrist. Postgres schreibt in DETAIL den Inhalt der Zeile, die kollidiert, bei der
 // Übernahme der Leser also E-Mail-Adressen und Ausweisnummern:
 //
-//	DETAIL: Key (email)=(erika.mustermann@philipp-reis-schule.de) already exists.
+//	DETAIL: Key (email)=(erika.mustermann@musterschule.example) already exists.
 //
 // Spalte und Constraint bleiben; ohne sie ließe sich die Quelldatei mit der Zeile nicht
 // berichtigen.
 func TestBeschreibeFehlerTraegtKeineDatenwerte(t *testing.T) {
-	adresse := "erika.mustermann@philipp-reis-schule.de"
+	adresse := "erika.mustermann@musterschule.example"
 	pgErr := &pgconn.PgError{
 		Code:           "23505",
 		Message:        "duplicate key value violates unique constraint",
@@ -104,7 +104,7 @@ func TestBeschreibeFehlerTraegtKeineDatenwerte(t *testing.T) {
 	if strings.Contains(text, adresse) {
 		t.Errorf("die echte Adresse steht in der Protokollzeile: %s", text)
 	}
-	if strings.Contains(text, "mustermann") || strings.Contains(text, "philipp-reis-schule") {
+	if strings.Contains(text, "mustermann") || strings.Contains(text, "musterschule") {
 		t.Errorf("ein Bestandteil der Adresse steht in der Protokollzeile: %s", text)
 	}
 	// Diagnosewert muss erhalten bleiben, sonst ist die Schwärzung ein Rückschritt.

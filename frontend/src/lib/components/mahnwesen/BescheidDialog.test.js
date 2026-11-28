@@ -42,7 +42,7 @@ describe('BescheidDialog: Brief öffnen', () => {
 			],
 			ausleihen: []
 		});
-		vi.mocked(apiPost).mockResolvedValue({ id: 'b1', referenznummer: '5830 2026 1234 0001' });
+		vi.mocked(apiPost).mockResolvedValue({ id: 'b1', referenznummer: '4711 2026 1234 0001' });
 		const meldung = vi.spyOn(snackbars, 'addToast');
 		const screen = render(BescheidDialog, {
 			schuelerId: 's1',

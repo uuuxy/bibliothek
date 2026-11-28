@@ -133,7 +133,7 @@ describe('BescheideTabelle', () => {
 	/** Ein Brief nach Fristablauf, der übergeben werden kann. */
 	const faellig = {
 		id: 'b9',
-		referenznummer: '5830 2026 1234 0009',
+		referenznummer: '4711 2026 1234 0009',
 		schueler_id: 's9',
 		schueler_name: 'Ida Frist',
 		klasse: '08G2',

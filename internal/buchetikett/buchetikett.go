@@ -42,7 +42,7 @@ type Etikett struct {
 // Einstellungen und nicht vom einzelnen Exemplar: Das Etikett nennt die Schule, der das Buch
 // gehört, und zeigt im Verlustfall den Weg zurück.
 type Kopf struct {
-	Schulname        string // etwa „Philipp-Reis-Schule, Friedrichsdorf"
+	Schulname        string // etwa „Erika-Muster-Schule, Beispielstadt"
 	Eigentumsvermerk string // etwa „Eigentum des Landes Hessen"
 	// EigentumsvermerkSchuelerbuecherei gilt für Exemplare aus Mitteln des Schulträgers.
 	// Leer heißt kein Vermerk; eine Vorgabe gibt es dafür nicht.

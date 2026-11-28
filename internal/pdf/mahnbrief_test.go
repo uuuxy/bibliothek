@@ -152,7 +152,7 @@ func TestMahnbrief_SetztVorlageAnschriftUndTabelleInIhrerFolge(t *testing.T) {
 	}}, MahnbriefVorlage{
 		Betreff:  "Mahnung für {{.Vorname}} {{.Nachname}}",
 		Text:     "Liebe Eltern von {{.Vorname}} {{.Nachname}}, Frist war {{.Frist}}.\n{{.BuchListe}}\nMit Gruß",
-		Absender: "Testschule · Schulweg 1 · 61381 Friedrichsdorf",
+		Absender: "Testschule · Schulweg 1 · 12345 Beispielhausen",
 	})
 	if err != nil {
 		t.Fatalf("Mahnbrief drucken: %v", err)
@@ -160,7 +160,7 @@ func TestMahnbrief_SetztVorlageAnschriftUndTabelleInIhrerFolge(t *testing.T) {
 
 	gesetzt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " | ")
 	folge := strings.Join([]string{
-		"Testschule · Schulweg 1 · 61381 Friedrichsdorf",
+		"Testschule · Schulweg 1 · 12345 Beispielhausen",
 		"Eltern von Mia Musterkind", "Blumenweg 7", "61169 Friedberg",
 		"Datum: " + schulzeit.Jetzt().Format(datumsformat),
 		"Mahnung für Mia Musterkind",

@@ -15,9 +15,8 @@ import (
 // Bis Migration 146 rechnete ausweis_nummer_start() „höchste A-Nummer in leser + 1".
 // Verschwand die höchste, bekam die nächste Person dieselbe Nummer, und eine noch
 // vorhandene Karte buchte an der Theke auf sie. Littera kennt dasselbe als Einstellung
-// („freie Nummern wieder vergeben", Handbuch „Nummernvergabe/Nummernkreis"), und die Schule
-// hat es dort genutzt: 2010 bekamen 349 neue Leser Nummern zwischen 2 und 1743, während
-// Nummern bis 3531 vergeben waren. Bei uns ist die Nummer selbst der Scanwert der Karte.
+// („freie Nummern wieder vergeben", Handbuch „Nummernvergabe/Nummernkreis"), und Schulen
+// nutzen es: Neue Leser bekommen dort Nummern weit unter der höchsten vergebenen. Bei uns ist die Nummer selbst der Scanwert der Karte.
 //
 // Je Weg, auf dem eine Nummer verschwindet, einmal: Die höchste Nummer (A-10050) geht, die
 // nächste gezogene ist A-10051.

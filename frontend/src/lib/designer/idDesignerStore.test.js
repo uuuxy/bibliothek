@@ -29,37 +29,37 @@ describe('wendeSchulstammdatenAn', () => {
 
 	it('ersetzt den Platzhalter durch die echten Schul-Stammdaten', () => {
 		applyDesign({
-			schule: { name: 'Philipp-Reis-Schule', adresse: 'Schulstraße 1, 61476 Kronberg' }
+			schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 12347 Musterstadt' }
 		});
 
-		expect(header().content).toBe('Philipp-Reis-Schule');
-		expect(address().content).toBe('Schulstraße 1, 61476 Kronberg');
+		expect(header().content).toBe('Erika-Muster-Schule');
+		expect(address().content).toBe('Schulstraße 1, 12347 Musterstadt');
 	});
 
 	// „Standardwerte wiederherstellen" und die Vorlagen setzen den Kopf auf den Platzhalter zurück.
 	it('kennt die Schule auch nach dem Zurücksetzen noch', () => {
 		applyDesign({
-			schule: { name: 'Philipp-Reis-Schule', adresse: 'Schulstraße 1, 61476 Kronberg' }
+			schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 12347 Musterstadt' }
 		});
 		resetDesign();
 		expect(header().content).toBe(PLATZHALTER_SCHULNAME);
 
 		wendeSchulstammdatenAn();
 
-		expect(header().content).toBe('Philipp-Reis-Schule');
+		expect(header().content).toBe('Erika-Muster-Schule');
 	});
 
 	it('rührt einen bereits selbst eingetragenen Kopf nicht an', () => {
 		header().content = 'Von Hand eingetragener Schulname';
 
 		applyDesign({
-			schule: { name: 'Philipp-Reis-Schule', adresse: 'Schulstraße 1, 61476 Kronberg' }
+			schule: { name: 'Erika-Muster-Schule', adresse: 'Schulstraße 1, 12347 Musterstadt' }
 		});
 
 		expect(header().content).toBe('Von Hand eingetragener Schulname');
 		// Die Adresse ist weiterhin der Platzhalter, weil sie einzeln geprüft wird —
 		// ein bearbeiteter Kopf darf die Adresse nicht mit heilen.
-		expect(address().content).toBe('Schulstraße 1, 61476 Kronberg');
+		expect(address().content).toBe('Schulstraße 1, 12347 Musterstadt');
 	});
 
 	it('lässt den Platzhalter stehen, wenn die Einstellungen selbst leer sind', () => {
@@ -72,7 +72,7 @@ describe('wendeSchulstammdatenAn', () => {
 	it('ist ein no-op ohne Header-/Adress-Element auf der Seite (defensiv)', () => {
 		idStore.front.elements = idStore.front.elements.filter((e) => e.id !== 'header');
 		expect(() =>
-			applyDesign({ schule: { name: 'Philipp-Reis-Schule', adresse: 'X' } })
+			applyDesign({ schule: { name: 'Erika-Muster-Schule', adresse: 'X' } })
 		).not.toThrow();
 	});
 });

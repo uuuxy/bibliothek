@@ -60,7 +60,7 @@ func bestellungMitEtikettenAus(t *testing.T, srv *Tueren, pool *pgxpool.Pool, me
 	ctx := context.Background()
 	svc := service.NewBestellDienst(srv.DB, repository.NewKatalogAbfragen(pool))
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Formatprobe")
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{

@@ -25,20 +25,20 @@ func (l *etikettAusleihAttrappe) NimmZurueck(_ context.Context, exemplar *reposi
 // muss beim richtigen Buch landen — und eine unbekannte EAN weiterhin in der
 // Volltextsuche, nicht in einem falschen Treffer.
 func TestVerarbeiteEingabe_LitteraEtikettWirdRueckgerechnet(t *testing.T) {
-	exemplar := &repository.Exemplar{ID: "ex1", BarcodeID: "58968", Titel: "Testbuch", IstAusleihbar: true}
+	exemplar := &repository.Exemplar{ID: "ex1", BarcodeID: "76887", Titel: "Testbuch", IstAusleihbar: true}
 	loanSvc := &etikettAusleihAttrappe{}
 	svc := &OmniboxDienst{
-		katalogAbfragen: &weicheKatalogAttrappe{exemplare: map[string]*repository.Exemplar{"58968": exemplar}},
+		katalogAbfragen: &weicheKatalogAttrappe{exemplare: map[string]*repository.Exemplar{"76887": exemplar}},
 		leserAbfragen:   &weicheLeserAttrappe{leser: map[string]*repository.Leser{}},
 		ausleihe:        loanSvc,
 	}
 
-	res, err := svc.VerarbeiteEingabe(context.Background(), OmniboxEingabe{Text: "5896800039556", BearbeiterID: "staff"})
+	res, err := svc.VerarbeiteEingabe(context.Background(), OmniboxEingabe{Text: "7688700012351", BearbeiterID: "staff"})
 	if err != nil {
 		t.Fatalf("VerarbeiteEingabe: %v", err)
 	}
 	if res.Art != "rueckgabe" || loanSvc.zuletzt == nil || loanSvc.zuletzt.ID != "ex1" {
-		t.Fatalf("VerarbeiteEingabe(5896800039556) = Art %q, zuletzt %v, erwartet die Rückgabe von Exemplar 58968 (ex1)", res.Art, loanSvc.zuletzt)
+		t.Fatalf("VerarbeiteEingabe(7688700012351) = Art %q, zuletzt %v, erwartet die Rückgabe von Exemplar 76887 (ex1)", res.Art, loanSvc.zuletzt)
 	}
 }
 
@@ -51,11 +51,11 @@ func TestVerarbeiteEingabe_UnbekanntesEtikettFaelltAufSuche(t *testing.T) {
 		leserAbfragen:   &weicheLeserAttrappe{leser: map[string]*repository.Leser{}},
 	}
 
-	res, err := svc.VerarbeiteEingabe(context.Background(), OmniboxEingabe{Text: "1241170039561", BearbeiterID: "staff"})
+	res, err := svc.VerarbeiteEingabe(context.Background(), OmniboxEingabe{Text: "2345670012365", BearbeiterID: "staff"})
 	if err != nil {
 		t.Fatalf("VerarbeiteEingabe: %v", err)
 	}
 	if res.Art != "search_results" {
-		t.Fatalf("VerarbeiteEingabe(1241170039561) = Art %q, erwartet die Suche", res.Art)
+		t.Fatalf("VerarbeiteEingabe(2345670012365) = Art %q, erwartet die Suche", res.Art)
 	}
 }

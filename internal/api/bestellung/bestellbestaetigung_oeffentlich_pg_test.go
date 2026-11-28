@@ -59,16 +59,16 @@ func TestOeffentlicheBestellung_ZeigtDemLieferantenSeineBestellung(t *testing.T)
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 	setzeSchulangaben(t, pool, map[string]string{
-		"schule_name": "Schule am Park", "schule_strasse": "Parkweg 2", "schule_plz": "61381", "schule_ort": "Friedrichsdorf",
+		"schule_name": "Schule am Park", "schule_strasse": "Parkweg 2", "schule_plz": "12345", "schule_ort": "Beispielhausen",
 	})
 	token := bestellungMitEtiketten(t, srv, pool, 3)
 
 	ansicht := leseAnsicht(t, holeOeffentlicheBestellung(srv, token))
-	if ansicht.SchuleName != "Schule am Park" || ansicht.SchuleAnschrift != "Parkweg 2 · 61381 Friedrichsdorf" {
-		t.Errorf("Absender %q, %q; erwartet „Schule am Park“, „Parkweg 2 · 61381 Friedrichsdorf“", ansicht.SchuleName, ansicht.SchuleAnschrift)
+	if ansicht.SchuleName != "Schule am Park" || ansicht.SchuleAnschrift != "Parkweg 2 · 12345 Beispielhausen" {
+		t.Errorf("Absender %q, %q; erwartet „Schule am Park“, „Parkweg 2 · 12345 Beispielhausen“", ansicht.SchuleName, ansicht.SchuleAnschrift)
 	}
-	if ansicht.Kundennummer != "K-Naacher" || ansicht.AnzahlExemplare != 3 {
-		t.Errorf("Kundennummer %q, Exemplare %d; erwartet K-Naacher und 3", ansicht.Kundennummer, ansicht.AnzahlExemplare)
+	if ansicht.Kundennummer != "K-Musterbuch" || ansicht.AnzahlExemplare != 3 {
+		t.Errorf("Kundennummer %q, Exemplare %d; erwartet K-Musterbuch und 3", ansicht.Kundennummer, ansicht.AnzahlExemplare)
 	}
 	if diff := cmp.Diff([]oeffentlichePosition{{TitelName: "LMF-Formatprobe", Menge: 3}}, ansicht.Positionen); diff != "" {
 		t.Errorf("Positionen weichen ab (-erwartet +bekommen):\n%s", diff)
@@ -89,7 +89,7 @@ func TestOeffentlicheBestellung_ZeigtDemLieferantenSeineBestellung(t *testing.T)
 	}
 }
 
-// Leere Felder der Anschrift fallen samt Trenner weg: Eine Zeile wie „ · 61381" stünde sonst
+// Leere Felder der Anschrift fallen samt Trenner weg: Eine Zeile wie „ · 12345" stünde sonst
 // unter dem Namen der Schule.
 func TestOeffentlicheBestellung_AnschriftOhneLeereTeile(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -98,9 +98,9 @@ func TestOeffentlicheBestellung_AnschriftOhneLeereTeile(t *testing.T) {
 	for _, f := range []struct {
 		name, strasse, plz, ort, erwartet string
 	}{
-		{"alles", "Parkweg 2", "61381", "Friedrichsdorf", "Parkweg 2 · 61381 Friedrichsdorf"},
-		{"ohne Straße", "", "61381", "Friedrichsdorf", "61381 Friedrichsdorf"},
-		{"nur der Ort", "", "", "Friedrichsdorf", "Friedrichsdorf"},
+		{"alles", "Parkweg 2", "12345", "Beispielhausen", "Parkweg 2 · 12345 Beispielhausen"},
+		{"ohne Straße", "", "12345", "Beispielhausen", "12345 Beispielhausen"},
+		{"nur der Ort", "", "", "Beispielhausen", "Beispielhausen"},
 		{"nur die Straße", "Parkweg 2", "", "", "Parkweg 2"},
 		{"nichts", "", "", "", ""},
 	} {
@@ -117,7 +117,7 @@ func TestOeffentlichBestaetigen_UnbekannteAngabenSchreibenNichts(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	bestellungID, token := bestellungMitToken(t, pool, lieferant, bestelllink.TageVorgabe)
 
 	for rumpf, meldung := range map[string]string{
@@ -150,7 +150,7 @@ func TestOeffentlicheEtiketten_UnbekannteGroesseUndKeineEtiketten(t *testing.T) 
 		t.Errorf("Größe „riesig“: Status %d, erwartet 400: %s", rec.Code, rec.Body.String())
 	}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher ohne Etiketten", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch ohne Etiketten", true)
 	_, ohneEtiketten := bestellungMitToken(t, pool, lieferant, bestelllink.TageVorgabe)
 	rec := etikettenBogenHolen(t, srv, ohneEtiketten, "klein", "")
 	if rec.Code != http.StatusNotFound || tuertest.Fehlermeldung(t, rec) != "Zu dieser Bestellung gibt es keine Etiketten" {

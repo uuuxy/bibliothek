@@ -18,8 +18,7 @@
 -- anderer Titel trägt, bleibt stehen, und die Migration nennt die Zahl als NOTICE.
 -- Zusammengelegt wird nichts. Gemessen am Testserver am 03.10.2026, lesend: 100 zehnstellige
 -- Nummern unter 13.062 Titeln, keine mit richtigem Prüfzeichen — die Migration ändert dort
--- keine Zeile. Die Littera-Sicherung von 2010 und der Katalog-Export vom Juni 2026 tragen
--- ebenfalls keine gültige zehnstellige ISBN.
+-- keine Zeile. Die Ausgaben aus Littera tragen ebenfalls keine gültige zehnstellige ISBN.
 --
 -- Idempotent: Beim zweiten Lauf weicht außer den stehengelassenen Zeilen keine mehr ab. Der
 -- Trigger aus Migration 133 ruft die Funktion beim Schreiben und bleibt, wie er ist.

@@ -12,7 +12,7 @@ import (
 // vom Drucker. Geprüft wird am fertigen PDF, nicht am Aufruf (drei Wege, ein Inhaltsstrom).
 func TestBuchEtikettenDruckenZeichenAusserhalbVonCp1252(t *testing.T) {
 	etiketten := []BuchEtikett{{
-		Schulname: "Philipp-Reis-Schule, Friedrichsdorf",
+		Schulname: "Erika-Muster-Schule, Beispielstadt",
 		BarcodeID: "100000000001", Titel: "Şafak, Łukasz und Wiśniewski",
 		Signatur: "Lit 5", AnschaffungsJahr: "2026", Eigentumsvermerk: "Eigentum des Landes Hessen",
 	}}
@@ -57,7 +57,7 @@ func TestMarotoErzeugerDruckenZeichenAusserhalbVonCp1252(t *testing.T) {
 		t.Fatalf("Kontoauszug: %v", err)
 	}
 	rechnung, err := ErzeugeRechnung(Schueler{Vorname: "Şafak", Nachname: "Wiśniewski", Strasse: "Łąkowa", Hausnummer: "3",
-		PLZ: "61381", Ort: "Friedrichsdorf"},
+		PLZ: "12345", Ort: "Beispielhausen"},
 		[]RechnungsPosition{{Titel: "Łukasz und die Brücke", Barcode: "B-2", Ausleihdatum: jetzt, Ersatzpreis: 1995, Land: true}},
 		testSchule(), testZahlung())
 	if err != nil {

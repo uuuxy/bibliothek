@@ -153,7 +153,7 @@ func (t *Tueren) verarbeiteLitteraXML(w http.ResponseWriter, r *http.Request, in
 
 // LitteraImport nimmt eine Littera-Ausgabedatei entgegen und verzweigt anhand der
 // Dateiendung auf den passenden Leser (CSV, MAB2-XML, XLSX). Die Grenze von 100 MB ist
-// bewusst großzügig: Das Katalogisat der Schule liegt bei rund 14.000 Titeln.
+// bewusst großzügig: Ein Katalogisat hat Zehntausende Titel.
 func (t *Tueren) LitteraImport() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		inhalt, dateiname, ok := t.leseUploadInhalt(w, r, 100<<20) // höchstens 100 MB

@@ -17,7 +17,7 @@ import (
 func TestErkenneExemplar(t *testing.T) {
 	dbFehler := errors.New("verbindung weg")
 	exemplar := &repository.Exemplar{ID: "ex-1", TitelID: "titel-1", BarcodeID: "B-12345"}
-	altesEtikett := &repository.Exemplar{ID: "ex-2", TitelID: "titel-2", BarcodeID: "58968"}
+	altesEtikett := &repository.Exemplar{ID: "ex-2", TitelID: "titel-2", BarcodeID: "76887"}
 	ausgesondert := &repository.Exemplar{ID: "ex-3", TitelID: "titel-3", BarcodeID: "B-99", IstAusgesondert: true}
 
 	// nurUnter liefert das Exemplar genau für diesen Barcode.
@@ -42,9 +42,9 @@ func TestErkenneExemplar(t *testing.T) {
 			soll: &ExemplarTreffer{ID: "ex-1", TitelID: "titel-1", Barcode: "B-12345"},
 		},
 		{
-			name: "Littera-Etikett: die EAN-13 führt zur Mediennummer", wert: "5896800039556",
-			exemplare: nurUnter("58968", altesEtikett),
-			soll:      &ExemplarTreffer{ID: "ex-2", TitelID: "titel-2", Barcode: "58968"},
+			name: "Littera-Etikett: die EAN-13 führt zur Mediennummer", wert: "7688700012351",
+			exemplare: nurUnter("76887", altesEtikett),
+			soll:      &ExemplarTreffer{ID: "ex-2", TitelID: "titel-2", Barcode: "76887"},
 		},
 		{
 			name: "Code-39-Etikett: das mitgelieferte Prüfzeichen fällt weg", wert: "B-12345J",

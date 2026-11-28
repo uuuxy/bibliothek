@@ -32,7 +32,7 @@ func TestFristMiddleware_NurDerLiveStromBleibtOhneFrist(t *testing.T) {
 // TestAnfrageFrist belegt die Zuordnung der Fristen ohne Aufbau über HTTP.
 //
 // Liefen alle Pfade außer /events unter derselben Frist von 15 Sekunden, auch der
-// Littera-Import, bräche der Server beim echten Altbestand (11.076 Titel, 61.580 Exemplare)
+// Littera-Import, bräche der Server bei einem ganzen Bestand
 // mitten in der Transaktion ab, während der Browser noch 5 Minuten wartet.
 func TestAnfrageFrist(t *testing.T) {
 	const standard = 15 * time.Second

@@ -18,8 +18,8 @@ import { LESER_ARTEN } from './leserArt.js';
 describe('Leser-Maske hat für jeden dieselbe Form', () => {
 	/** @param {string} art */
 	const formular = (art) => ({
-		vorname: 'Ahmet',
-		nachname: 'Görgü',
+		vorname: 'Testkind',
+		nachname: 'Beispiel',
 		art,
 		geburtsdatum: '',
 		lusd_id: '',

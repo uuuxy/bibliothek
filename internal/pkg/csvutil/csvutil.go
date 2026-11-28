@@ -9,7 +9,7 @@ import (
 )
 
 // HoechstensZeilen ist die Zahl der Datenzeilen, die ein Import ohne eigene Grenze höchstens
-// liest: weit über dem Bestand der Schule (Littera 2010: 61.580 Exemplare) und doch fest. Eine
+// liest: weit über dem Bestand einer Schule und doch fest. Eine
 // Datei von 100 MB aus kurzen Zeilen stünde sonst als 50 Millionen Zeilen im Speicher.
 const HoechstensZeilen = 1_000_000
 

@@ -9,7 +9,7 @@ import { mitVereinheitlichterNummer, normalisiereScan, ordneScanEin } from './sc
 // funktionierte — deshalb hier jede Form, die an der Theke wirklich ueber den Tisch geht.
 describe('Scan ohne Netz einordnen', () => {
 	// Die Barcode-Liste des Rechners, klein gehalten: zwei nackte Littera-Nummern.
-	const liste = new Set(['58968', '124117']);
+	const liste = new Set(['76887', '234567']);
 	/** @param {string} n */
 	const istBuch = (n) => liste.has(n);
 	/** @param {string} s */
@@ -35,13 +35,13 @@ describe('Scan ohne Netz einordnen', () => {
 
 	it('nimmt eine nackte Nummer, die auf der Liste steht', () => {
 		// Der Altbestand traegt seine Littera-Mediennummer nackt als Exemplar-Barcode.
-		expect(ein('58968')).toEqual({ art: 'buch', nummer: '58968' });
+		expect(ein('76887')).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
 	it('rechnet ein Littera-Etikett auf die Nummer zurueck und bucht unter DIESER', () => {
 		// Der Strichcode traegt die EAN-13, die Liste die Nummer darin (gemessener Fall
-		// aus litteraEtikett.faelle.json: Aufdruck 58968).
-		expect(ein('5896800039556')).toEqual({ art: 'buch', nummer: '58968' });
+		// aus litteraEtikett.faelle.json: Aufdruck 76887).
+		expect(ein('7688700012351')).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
 	it('nennt ein Geraet beim Namen statt es still zu verwerfen', () => {
@@ -72,7 +72,7 @@ describe('Scan ohne Netz einordnen', () => {
 
 	it('ein Etikett, dessen Nummer nicht auf der Liste steht, bleibt unklar', () => {
 		// Sonst wuerde eine zufaellig gueltige EAN-13 zu einem Buch, das es nicht gibt.
-		expect(ein('1234567039572')).toEqual({ art: 'unklar', nummer: '1234567039572' });
+		expect(ein('1234567012377')).toEqual({ art: 'unklar', nummer: '1234567012377' });
 	});
 
 	it('haelt eine getippte Eingabe fuer eine Suche, nicht fuer eine Nummer', () => {
@@ -154,39 +154,39 @@ describe('Handscanner mit amerikanischer Tastatur an einem deutschen Rechner', (
 // Server das auf — ohne Netz muss die Theke dasselbe können, sonst gälte ein Buch offline
 // als unklar, das online gebucht wird.
 describe('Aufdruck mit Code-39-Prüfzeichen (Etiketten von früher)', () => {
-	// „58968" ist eine nackte Littera-Mediennummer aus dem Altbestand; ihr Prüfzeichen ist
+	// „76887" ist eine nackte Littera-Mediennummer aus dem Altbestand; ihr Prüfzeichen ist
 	// ein Bindestrich (code39.faelle.json).
-	const listeKennt58968 = (/** @type {string} */ n) => n === '58968';
+	const listeKennt76887 = (/** @type {string} */ n) => n === '76887';
 
 	it('findet das Buch über die gekürzte Nummer', () => {
-		expect(ordneScanEin('58968-', listeKennt58968)).toEqual({ art: 'buch', nummer: '58968' });
+		expect(ordneScanEin('76887-', listeKennt76887)).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
 	it('bucht unter der NUMMER, nicht unter dem Aufdruck', () => {
-		// Der Server kennt nur „58968". Käme hier der volle Scan zurück, scheiterte das
+		// Der Server kennt nur „76887". Käme hier der volle Scan zurück, scheiterte das
 		// Nachbuchen später — und zwar erst, wenn das Netz wieder da ist.
-		expect(ordneScanEin('58968-', listeKennt58968).nummer).not.toBe('58968-');
+		expect(ordneScanEin('76887-', listeKennt76887).nummer).not.toBe('76887-');
 	});
 
 	it('rät nicht, wenn die gekürzte Nummer nicht in der Liste steht', () => {
 		// Die Nachsicht darf nichts erfinden: Kennt die Liste die Nummer nicht, bleibt der
 		// Scan unklar — und die Theke sperrt die Zuordnung, statt auf ein fremdes Buch zu
 		// buchen.
-		expect(ordneScanEin('58968-', () => false).art).toBe('unklar');
+		expect(ordneScanEin('76887-', () => false).art).toBe('unklar');
 	});
 
 	it('lässt einen Scan OHNE Prüfzeichen unverändert', () => {
 		// Der Normalfall seit dem 17.09.2026: Code 128. Er wird roh gefunden, und die
 		// Nachsicht fasst ihn nie an.
-		expect(ordneScanEin('58968', listeKennt58968)).toEqual({ art: 'buch', nummer: '58968' });
+		expect(ordneScanEin('76887', listeKennt76887)).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
 	it('greift erst NACH der Littera-Rückrechnung', () => {
 		// Ein gültiges Littera-Etikett muss über seinen eigenen Weg aufgelöst werden. Die
 		// Reihenfolge ist die Zusicherung: roh, Littera, dann erst das Prüfzeichen.
-		expect(ordneScanEin('5896800039556', (n) => n === '58968')).toEqual({
+		expect(ordneScanEin('7688700012351', (n) => n === '76887')).toEqual({
 			art: 'buch',
-			nummer: '58968'
+			nummer: '76887'
 		});
 	});
 });

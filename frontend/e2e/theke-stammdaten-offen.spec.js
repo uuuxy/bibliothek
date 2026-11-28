@@ -28,7 +28,7 @@ async function oeffneMaskeAnDerTheke(page) {
 	await scanneWieScanner(page, AUSWEIS);
 	await page.getByRole('tab', { name: 'Stammdaten & Adresse' }).click();
 	await page.getByRole('button', { name: 'Bearbeiten' }).click();
-	await expect(page.locator('#ort')).toHaveValue('Friedrichsdorf');
+	await expect(page.locator('#ort')).toHaveValue('Beispielhausen');
 }
 
 /** @param {import('@playwright/test').Page} page */
@@ -51,9 +51,9 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 			INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum,
 				strasse, hausnummer, plz, ort, eltern_email)
 			VALUES ('${VORNAME}', 'E2E', '07G', '${AUSWEIS}', 2031, '2013-05-06',
-				'Altweg', '1', '61381', 'Friedrichsdorf', 'alt@example.org'),
+				'Altweg', '1', '12345', 'Beispielhausen', 'alt@example.org'),
 				('Zweit${s}', 'E2E', '07G', '${ZWEITER}', 2031, '2013-07-08',
-				'Altweg', '2', '61381', 'Friedrichsdorf', 'zweit@example.org');
+				'Altweg', '2', '12345', 'Beispielhausen', 'zweit@example.org');
 			WITH t AS (
 				INSERT INTO buecher_titel (titel, ist_lernmittel)
 				VALUES ('E2E-Maske offen ${s}', true), ('E2E-Anderer Platz ${s}', true)
@@ -73,20 +73,20 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 
 	test('ein Scan bei Ungespeichertem bucht nicht und sagt warum', async ({ page }) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 		await maske(page).click();
 
 		await scanneWieScanner(page, BUCH);
 		await expect(page.getByText(GRUND)).toBeVisible();
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 		expect(offeneAusleihen(BUCH), 'nichts verliehen').toBe('0');
 
 		// Auch der Ausweis eines anderen Lesers wechselt nicht.
 		await maske(page).click();
 		await scanneWieScanner(page, ZWEITER);
 		await expect(page.getByText(GRUND)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 		await expect(page.getByText(`${VORNAME} E2E · ${AUSWEIS}`)).toBeVisible();
 
 		await verwirfMaske(page);
@@ -99,7 +99,7 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 		browser
 	}) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 
 		const kontext = await browser.newContext();
 		const andererPlatz = await kontext.newPage();
@@ -116,7 +116,7 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 		// Die Meldung des anderen Platzes kommt über die Live-Leitung in Millisekunden an.
 		await page.waitForTimeout(1500);
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		// Nach dem Schließen holt die Akte das Neuladen nach.
 		await verwirfMaske(page);
@@ -126,12 +126,12 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 
 	test('die Schnellrückgabe fragt, bevor sie die Akte schließt', async ({ page }) => {
 		await oeffneMaskeAnDerTheke(page);
-		await page.locator('#ort').fill('Bad Homburg');
+		await page.locator('#ort').fill('Beispielstadt');
 
 		await schnellrueckgabe(page).click();
 		await rueckfrage(page).getByRole('button', { name: 'Bleiben' }).click();
 		await expect(schnellrueckgabe(page)).toHaveAttribute('aria-pressed', 'false');
-		await expect(page.locator('#ort')).toHaveValue('Bad Homburg');
+		await expect(page.locator('#ort')).toHaveValue('Beispielstadt');
 
 		await schnellrueckgabe(page).click();
 		await rueckfrage(page).getByRole('button', { name: 'Verwerfen und weiter' }).click();
@@ -147,6 +147,6 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 		await scanneWieScanner(page, BUCH);
 		await expect.poll(() => offeneAusleihen(BUCH)).toBe('0');
 		await expect(maske(page)).toBeVisible();
-		await expect(page.locator('#ort')).toHaveValue('Friedrichsdorf');
+		await expect(page.locator('#ort')).toHaveValue('Beispielhausen');
 	});
 });

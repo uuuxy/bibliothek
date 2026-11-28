@@ -34,7 +34,7 @@ describe('AusleihQuittung', () => {
 					{
 						titel: 'Emil und die Detektive',
 						autor: 'Kästner',
-						barcode_id: '1057850039567',
+						barcode_id: '2567890012363',
 						ausgeliehen_am: '2026-09-04T08:00:00Z',
 						rueckgabe_frist: '2026-09-24T12:00:00Z'
 					}
@@ -42,7 +42,7 @@ describe('AusleihQuittung', () => {
 			}
 		});
 		const text = container.textContent ?? '';
-		expect(text).toContain('1057850039567');
+		expect(text).toContain('2567890012363');
 		expect(text).toContain('04.09.2026');
 		expect(text).toContain('24.09.2026');
 		expect(text).not.toContain('Keine Angabe');

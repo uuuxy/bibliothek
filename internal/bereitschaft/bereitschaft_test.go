@@ -33,7 +33,7 @@ func lageEingerichtet() Lage {
 		JWTGeheimnis:          "ein-eigenes-langes-geheimnis-mit-genug-zeichen",
 		Schluessel:            "eigener-schluessel-32-zeichen-ab",
 		IMAPHost:              "mail.schule.example",
-		SelbstanmeldeDomain:   "philipp-reis-schule.de",
+		SelbstanmeldeDomain:   "musterschule.example",
 		VertrauteProxys:       []string{"172.16.0.0/12", "10.0.0.0/8", "192.168.0.0/16"},
 		OeffentlicheAdresse:   "https://bibliothek.schule.example",
 		SMTPHost:              "mail.schule.example",
@@ -42,7 +42,7 @@ func lageEingerichtet() Lage {
 		// Lieferanten: erhoben, keiner trägt eine Kennung der früheren Startdaten.
 		BeispielLieferanten: []string{},
 		RechteLive:          rechteWieVorgabe(),
-		AdminKonten:         []string{"Nina Berger (nberger@philipp-reis-schule.de)"},
+		AdminKonten:         []string{"Nina Berger (nberger@musterschule.example)"},
 		// Klassen: erhoben und leer, also alles verbunden.
 		KlassenOhneLehrkraft:  []string{},
 		VerwaisteZuordnungen:  []string{},

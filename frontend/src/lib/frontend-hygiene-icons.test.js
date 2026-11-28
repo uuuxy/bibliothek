@@ -22,7 +22,7 @@ const SVG = /<svg[\s>]/;
 // der Rückstand.
 const ZEICHNUNGEN = [
 	'src/lib/components/statistik/StatistikVerlauf.svelte', // Verlaufsgraph, viewBox aus den Daten
-	// Das Wellen-Motiv der Ausweis-Vorlage „Reis-Welle" als data:-URI, ein Bild auf dem Ausweis.
+	// Das Wellen-Motiv der Ausweis-Vorlage „Welle" als data:-URI, ein Bild auf dem Ausweis.
 	'src/lib/designer/welleMotiv.js'
 ];
 

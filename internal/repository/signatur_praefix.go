@@ -37,8 +37,8 @@ func signaturPraefixBedingung(spalte string, platzhalter int) string {
 const SignaturTrenner = " / "
 
 // sqlSignaturRegaladresse liefert den Ausdruck für die Regaladresse einer Signatur: den Teil
-// vor dem ersten Trenner, bei einer einteiligen Signatur sie selbst. In der Sicherung von
-// 2010 trägt die erste Zeile der Aufschrift nie den Trenner, die zweite 235-mal; geteilt wird
+// vor dem ersten Trenner, bei einer einteiligen Signatur sie selbst. In Littera
+// trägt die erste Zeile der Aufschrift nie den Trenner, die zweite manchmal; geteilt wird
 // deshalb am ersten.
 func sqlSignaturRegaladresse(spalte string) string {
 	return fmt.Sprintf("btrim(split_part(btrim(%s), '%s', 1))", spalte, SignaturTrenner)

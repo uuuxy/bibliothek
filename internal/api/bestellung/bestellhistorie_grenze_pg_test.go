@@ -62,7 +62,7 @@ func TestBestellhistorie_UebersichtZaehltAlleTrotzLimit(t *testing.T) {
 
 	vorher := holeUebersicht(t, srv)
 
-	mitBestaetigung := testdaten.LegeLieferantAn(t, pool, "Naacher-Uebersicht", true)
+	mitBestaetigung := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Uebersicht", true)
 	ohneBestaetigung := testdaten.LegeLieferantAn(t, pool, "Normalo-Uebersicht", false)
 
 	// Drei wartende, eine bestätigte, zwei ohne den externen Schritt.
@@ -105,7 +105,7 @@ func TestBestellhistorie_HoechstgrenzeIstNichtVerhandelbar(t *testing.T) {
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Masse", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Masse", true)
 	// In einer Anweisung, damit der Test schnell bleibt: mehr Zeilen als die Obergrenze.
 	if _, err := pool.Exec(ctx, `
 		INSERT INTO bestellungen_verlauf (lieferant_id, lieferant_name, lieferant_email, kundennummer, anzahl_exemplare)
@@ -131,7 +131,7 @@ func TestBestellhistorie_PositionenNurFuerGeladeneBestellungen(t *testing.T) {
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Positionen", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Positionen", true)
 	for i := 0; i < 3; i++ {
 		id := bestellungFuerLieferant(t, pool, lieferant)
 		if _, err := pool.Exec(ctx, `

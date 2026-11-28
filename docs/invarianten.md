@@ -453,7 +453,7 @@ Schärfungen ohne neue Nummer, je mit dem Test, der die Antwort an einer Stelle 
 - **Frage 14, die Menge:** Schneidet der Pfad an einer Grenze ab, und sagt er es?
 - **Frage 14, die Zeile ohne den Pflichtwert:** Verlangt eine Maske oder ihre Tür beim Ändern
   ein Feld, das Zeilen im Bestand nicht tragen? An Zeilen mit dem Wert fällt es nie auf; in
-  der Littera-Sicherung von 2010 tragen 2.193 von 10.732 Titeln keine ISBN
+  Littera trägt etwa jeder fünfte Titel keine ISBN
   (`internal/api/katalog/titel_ohne_isbn_pg_test.go`). Dazu gehört die Zeile, deren Wert die Prüfung
   nicht besteht: Eine Tür prüft, was sich ändert.
 - **Frage 16, der Scan vor der Antwort:** Was geschieht mit dem nächsten Scan, solange die

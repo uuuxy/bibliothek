@@ -52,7 +52,7 @@ func TestBestellKonfiguration_WarntWennDerLinkNichtEntstehenKann(t *testing.T) {
 	if ohneAdresse() {
 		t.Error("ohne Hauptlieferant warnt die Konfiguration, obwohl kein Link verschickt würde")
 	}
-	testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	if !ohneAdresse() {
 		t.Error("Hauptlieferant ohne öffentliche Adresse: keine Warnung")
 	}

@@ -58,7 +58,7 @@ func TestBestelllinkFrist_BeimBestellenGiltDieEinstellung(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
 	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Frist")
 	bestelle := func() *service.BestellErgebnis {
 		t.Helper()
@@ -96,7 +96,7 @@ func TestBestelllinkFrist_NeuerLinkBekommtDieEingestellteFrist(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	// Der alte Link läuft in drei Tagen ab; der neue bekommt die eingestellte Frist ab heute.
 	bestellungID, _ := bestellungMitToken(t, pool, lieferant, 3)
 	testdaten.SetzeOeffentlicheAdresse(t, pool, "https://bib.example.invalid")

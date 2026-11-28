@@ -221,8 +221,8 @@ describe('useLeserakteFormular.save', () => {
 			const hook = baueKollegenFormular();
 			hook.eingaben.strasse = 'Kleegartenstr.';
 			hook.eingaben.hausnummer = '8';
-			hook.eingaben.plz = '61381';
-			hook.eingaben.ort = 'Friedrichsdorf';
+			hook.eingaben.plz = '12345';
+			hook.eingaben.ort = 'Beispielhausen';
 			hook.eingaben.eltern_email = 'privat@example.org';
 			hook.eingaben.vorname = 'Katja';
 			await hook.speichere();

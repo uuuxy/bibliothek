@@ -130,7 +130,7 @@ export function ordneScanEin(roh, istBuch) {
 	if (ALTER_AUSWEIS.test(scan)) return { art: 'ausweis', nummer: scan };
 
 	// Zuletzt ein älterer Aufdruck: Code 39 mit Prüfzeichen, das das Lesegerät als Teil der
-	// Nummer zurückgibt (aus „58968" wird „58968-"). Diese Karten und Etiketten sind im
+	// Nummer zurückgibt (aus „76887" wird „76887-"). Diese Karten und Etiketten sind im
 	// Umlauf und sollen weiter funktionieren; der Server macht online dasselbe
 	// (internal/service/omnibox.go).
 	//

@@ -1,4 +1,4 @@
--- Manche Lieferanten (z. B. Naacher/Littera-Anbindung) schicken nach der Bestellung
+-- Manche Lieferanten schicken nach der Bestellung
 -- einen eigenen Link: Dort wählt der Lieferant die Etikettengröße (klein/groß),
 -- bestätigt die Bestellung und druckt/beklebt die Bücher selbst. Bibliosys erzeugt dabei
 -- keine Etiketten — das bleibt vollständig beim Lieferanten. Diese Spalten sind reine
@@ -11,7 +11,7 @@ ALTER TABLE lieferanten
 	ADD COLUMN IF NOT EXISTS bietet_bestellbestaetigung BOOLEAN NOT NULL DEFAULT false;
 
 COMMENT ON COLUMN lieferanten.bietet_bestellbestaetigung IS
-	'Lieferant bietet nach der Bestellung eine eigene Etikettengrößen-Wahl + Bestätigung an (z. B. Naacher). Rein informativ — Bibliosys erzeugt hierfür keine Etiketten.';
+	'Lieferant bietet nach der Bestellung eine eigene Etikettengrößen-Wahl + Bestätigung an. Rein informativ — Bibliosys erzeugt hierfür keine Etiketten.';
 
 -- bestaetigt_am ist NULL, solange niemand bestätigt hat — kein zusätzliches
 -- Boolean-Feld nötig, das mit bestaetigt_am auseinanderlaufen könnte.
@@ -24,6 +24,6 @@ ALTER TABLE bestellungen_verlauf
 	CHECK (etiketten_groesse IS NULL OR etiketten_groesse IN ('klein', 'gross'));
 
 COMMENT ON COLUMN bestellungen_verlauf.bestaetigt_am IS
-	'Zeitpunkt der externen Bestellbestätigung durch den Lieferanten (z. B. über den Naacher-Link). NULL = noch nicht bestätigt.';
+	'Zeitpunkt der externen Bestellbestätigung durch den Lieferanten (z. B. über den Link). NULL = noch nicht bestätigt.';
 COMMENT ON COLUMN bestellungen_verlauf.etiketten_groesse IS
 	'Beim Bestätigen gewählte Etikettengröße (''klein''/''gross''), NULL solange unbestätigt.';

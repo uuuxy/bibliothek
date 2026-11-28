@@ -178,7 +178,7 @@ func TestEtikettenkette_HauptlieferantErscheintNieAufDerNachdruckListe(t *testin
 	post, sitzungen := tuertest.FangeMailAb(t)
 
 	srv := &Server{Basis: tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Etikettenkette", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Etikettenkette", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Beklebt")
 
 	bestellTuer := srv.bestellung().BestellungAnlegen(service.NewBestellDienst(srv.DB, repository.NewKatalogAbfragen(pool)))

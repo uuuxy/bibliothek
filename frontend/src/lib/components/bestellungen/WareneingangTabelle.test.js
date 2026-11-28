@@ -54,19 +54,19 @@ describe('WareneingangTabelle: Stand im Kopf der Bestellung', () => {
 	// Der Stand wechselt ohne Zutun, wenn der Händler bestätigt. Vorgelesen wird der ganze Kopf,
 	// sonst hörte man „Bestätigt", ohne zu wissen, welche Bestellung gemeint ist.
 	it('der Kopf liest den Wechsel des Stands mit dem Namen des Händlers vor', async () => {
-		const wartet = gruppe('Naacher', { mit_bestaetigung: true });
+		const wartet = gruppe('Musterbuch', { mit_bestaetigung: true });
 		const screen = render(WareneingangTabelle, { incomingShipments: [wartet], totalItems: 1 });
 		const region = screen.getByRole('status');
 		expect(region.textContent).toContain('Wartet auf Händler');
 
 		await screen.rerender({
 			incomingShipments: [
-				gruppe('Naacher', { mit_bestaetigung: true, bestaetigt_am: '2026-10-12T10:00:00Z' })
+				gruppe('Musterbuch', { mit_bestaetigung: true, bestaetigt_am: '2026-10-12T10:00:00Z' })
 			]
 		});
 
 		expect(screen.getByRole('status')).toBe(region);
-		expect(region.textContent).toContain('Naacher');
+		expect(region.textContent).toContain('Musterbuch');
 		expect(region.textContent).toContain('Bestätigt · 12.10.');
 	});
 

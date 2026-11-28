@@ -145,8 +145,8 @@ func TestSignaturenEndpunkte(t *testing.T) {
 
 // Die Liste fasst nach der Regaladresse zusammen, dem Teil vor dem Trenner. Die Littera-
 // Übernahme schreibt an jeden Titel die ganze Aufschrift des Buchrückens („LMF Deu 7 / Bie"):
-// Je Aufschrift eine Zeile wären in der Sicherung von 2010 6.251 Einträge, 4.840 davon mit
-// einem einzigen Titel. Schreiber (littera.SignaturAus) und Leser stehen im selben Test.
+// Je Aufschrift eine Zeile wären es Tausende Einträge, die meisten mit einem einzigen Titel.
+// Schreiber (littera.SignaturAus) und Leser stehen im selben Test.
 func TestSignaturenListe_FasstNachRegaladresseZusammen(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)

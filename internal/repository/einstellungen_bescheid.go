@@ -151,7 +151,7 @@ func SchuleAngabenAus(e *SystemEinstellungen) SchuleAngaben {
 
 // Referenznummer baut die Nummer des Briefs aus Schulamtsbereich, Kassenjahr, Schulnummer und
 // laufender Nummer, je vierstellig und durch Leerzeichen getrennt wie im Musterschreiben
-// („5830 2015 1234 0001").
+// („4711 2015 1234 0001").
 func (a BescheidAngaben) Referenznummer(kassenjahr, laufendeNr int) string {
 	return strings.Join([]string{
 		vierstellig(a.BereichNr),

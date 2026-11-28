@@ -47,7 +47,7 @@ func TestLeseDatei_XLSXMitTitelzeilenUndDatumszellen(t *testing.T) {
 func TestLeseDatei_XLSXNimmtDasBlattMitKopfzeile(t *testing.T) {
 	// Das erste Blatt ist ein Deckblatt ohne Tabelle; die Daten stehen im zweiten.
 	xlsx := xlsxtest.Baue(t, map[string][][]any{
-		"Deckblatt": {{"Philipp-Reis-Schule"}, {"Export vom 01.08.2026"}},
+		"Deckblatt": {{"Erika-Muster-Schule"}, {"Export vom 01.08.2026"}},
 		"Schueler":  {{"Vorname", "Nachname", "Klasse"}, {"Max", "Mustermann", "6a"}},
 	})
 	datei, err := LeseDatei(xlsx)
@@ -145,8 +145,8 @@ func TestLeseDatei_BinaermuellBleibtVerstaendlich(t *testing.T) {
 func TestLeseDatei_XLSXLiestAlleBlaetterMitKopfzeile(t *testing.T) {
 	kopf := []any{"SLR_Nachname", "SLR_Vorname", "SLR_Strasse", "SLR_PLZ", "SLR_ORT", "KLA_Klassennamen", "KLA_KlassenlehrerKuerzel"}
 	xlsx := xlsxtest.Baue(t, map[string][][]any{
-		"6F1": {kopf, {"Adler", "Ava", "Weg 1", "61381", "Ort", "06F1", "FLA"}, {"Beck", "Ben", "Weg 2", "61381", "Ort", "06F1", "FLA"}},
-		"6F2": {kopf, {"Cato", "Cem", "Weg 3", "61381", "Ort", "06F2", "XY"}},
+		"6F1": {kopf, {"Adler", "Ava", "Weg 1", "12345", "Ort", "06F1", "FLA"}, {"Beck", "Ben", "Weg 2", "12345", "Ort", "06F1", "FLA"}},
+		"6F2": {kopf, {"Cato", "Cem", "Weg 3", "12345", "Ort", "06F2", "XY"}},
 		// Deckblatt ohne Tabelle bleibt unsichtbar.
 		"Hinweise": {{"Stand März 2026"}, {"Nur für den Dienstgebrauch"}},
 		// Ein Blatt mit anderer Spaltenreihenfolge muss trotzdem richtig landen.

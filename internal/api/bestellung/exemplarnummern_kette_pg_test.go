@@ -59,7 +59,7 @@ func TestExemplarnummern_VonDerBestellungBisZumScan(t *testing.T) {
 	post, sitzungen := tuertest.FangeMailAb(t)
 
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
-	lieferant := testdaten.LegeLieferantAn(t, pool, "Naacher-Kette", true)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Kette", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Kette")
 
 	rec := bestelleUeberTuer(t, srv, lieferant, titel)

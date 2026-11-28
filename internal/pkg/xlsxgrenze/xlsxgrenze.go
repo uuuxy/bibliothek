@@ -22,8 +22,8 @@ import (
 	"github.com/xuri/excelize/v2"
 )
 
-// EntpacktMaxBytes ist die Grenze für das Entpacken: 256 MB. Der größte Import der Schule
-// (Altbestand aus Littera, 61.580 Exemplare) liegt weit darunter; eine präparierte Datei
+// EntpacktMaxBytes ist die Grenze für das Entpacken: 256 MB. Der größte Import
+// (ein Altbestand aus Littera) liegt weit darunter; eine präparierte Datei
 // erreicht die Grenze in Sekunden.
 const EntpacktMaxBytes = 256 << 20
 

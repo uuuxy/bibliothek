@@ -194,13 +194,13 @@ func TestFormatiereAlarmMail_OhneMailadressen(t *testing.T) {
 // ohne Konfiguration greift der Admin-Rückfall; ein Alarm, der niemanden erreicht, ist keiner.
 func TestWaehleAlarmEmpfaenger(t *testing.T) {
 	admins := []repository.AdminKonto{
-		{Name: "Nina Berger", Email: "nberger@philipp-reis-schule.de"},
-		{Name: "Jonas Keller", Email: "jkeller@philipp-reis-schule.de"},
+		{Name: "Nina Berger", Email: "nberger@musterschule.example"},
+		{Name: "Jonas Keller", Email: "jkeller@musterschule.example"},
 	}
 
 	t.Run("konfigurierte Adressen gewinnen", func(t *testing.T) {
-		an, beschreibung := waehleAlarmEmpfaenger(" nberger@philipp-reis-schule.de , it@schule.de ", admins)
-		if len(an) != 2 || an[0] != "nberger@philipp-reis-schule.de" || an[1] != "it@schule.de" {
+		an, beschreibung := waehleAlarmEmpfaenger(" nberger@musterschule.example , it@schule.de ", admins)
+		if len(an) != 2 || an[0] != "nberger@musterschule.example" || an[1] != "it@schule.de" {
 			t.Fatalf("Empfänger: %v", an)
 		}
 		if !strings.Contains(beschreibung, "konfigurierten") {
@@ -210,7 +210,7 @@ func TestWaehleAlarmEmpfaenger(t *testing.T) {
 
 	t.Run("leer -> alle aktiven Admins", func(t *testing.T) {
 		an, beschreibung := waehleAlarmEmpfaenger("", admins)
-		if len(an) != 2 || an[1] != "jkeller@philipp-reis-schule.de" {
+		if len(an) != 2 || an[1] != "jkeller@musterschule.example" {
 			t.Fatalf("Rückfall-Empfänger: %v", an)
 		}
 		if !strings.Contains(beschreibung, "alle aktiven Admin-Konten") ||
@@ -221,7 +221,7 @@ func TestWaehleAlarmEmpfaenger(t *testing.T) {
 
 	t.Run("nur Müll ohne At -> Rückfall statt stummem Verteiler", func(t *testing.T) {
 		an, _ := waehleAlarmEmpfaenger("kaputt, nochkaputter", admins)
-		if len(an) != 2 || an[0] != "nberger@philipp-reis-schule.de" {
+		if len(an) != 2 || an[0] != "nberger@musterschule.example" {
 			t.Fatalf("Rückfall griff nicht: %v", an)
 		}
 	})

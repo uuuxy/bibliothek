@@ -23,7 +23,7 @@ func TestBestaetigung_SignalNurNachDemEintrag(t *testing.T) {
 	broker, signale := tuertest.BeobachteLeitung(t)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}, Broker: broker}}
 
-	haupt := testdaten.LegeLieferantAn(t, pool, "Naacher", true)
+	haupt := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	_, token := bestellungMitToken(t, pool, haupt, bestelllink.TageVorgabe)
 	_, abgelaufen := bestellungMitToken(t, pool, haupt, -1)
 	vonHand := bestellungFuerLieferant(t, pool, haupt)
@@ -78,7 +78,7 @@ func TestBestaetigung_KeinSignalWennDasSchreibenScheitert(t *testing.T) {
 	broker, signale := tuertest.BeobachteLeitung(t)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}, Broker: broker}}
 
-	bestellung, _ := bestellungMitToken(t, pool, testdaten.LegeLieferantAn(t, pool, "Naacher", true), bestelllink.TageVorgabe)
+	bestellung, _ := bestellungMitToken(t, pool, testdaten.LegeLieferantAn(t, pool, "Musterbuch", true), bestelllink.TageVorgabe)
 	abgebrochen, abbrechen := context.WithCancel(context.Background())
 	abbrechen()
 

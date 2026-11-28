@@ -25,7 +25,7 @@ func TestLadeZulauf_GruppiertNachBestellung(t *testing.T) {
 	}
 	defer mock.Close()
 
-	// 22:30 UTC am 29.09. ist in Friedrichsdorf schon der 30.09. — der Kalendertag der
+	// 22:30 UTC am 29.09. ist in Beispielhausen schon der 30.09. — der Kalendertag der
 	// Schule steht in der Gruppe, nicht der des Servers.
 	bestellt := time.Date(2026, 9, 29, 22, 30, 0, 0, time.UTC)
 	alt := time.Date(2024, 1, 1, 12, 0, 0, 0, time.UTC)

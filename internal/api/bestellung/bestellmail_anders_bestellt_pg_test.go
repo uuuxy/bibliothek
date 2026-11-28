@@ -141,7 +141,7 @@ func TestBestellmailAndersBestellt_OhneMailserver(t *testing.T) {
 // Ihren Vermerk nimmt die nachgetragene Zusage.
 func TestBestellmailAndersBestellt_NichtMitBestaetigungsLink(t *testing.T) {
 	l := andersBestelltLage(t, "mitlink")
-	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Naacher-MitLink", true)
+	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Musterbuch-MitLink", true)
 	titel := testdaten.LegeTitelAn(t, l.pool, "LMF-Mathe-MitLink")
 
 	l.srv.Mail = mailserverNichtErreichbar(t, nil)

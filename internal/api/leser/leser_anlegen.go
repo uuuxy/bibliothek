@@ -81,7 +81,7 @@ func pruefeKollegiumEmail(roh string) error {
 		return apierrors.BadRequest(fmt.Sprintf("„%s“ ist keine E-Mail-Adresse", email), nil)
 	}
 	// Vergleich über das letzte „@" und die vollständige Domain — dieselbe Regel wie in
-	// auth.darfSichSelbstAnmelden. Ein Suffix-Vergleich ließe „boesephilipp-reis-schule.de"
+	// auth.darfSichSelbstAnmelden. Ein Suffix-Vergleich ließe „boesemusterschule.example"
 	// durch.
 	if freigegeben := auth.SelbstanmeldeDomain(); freigegeben != "" {
 		if !strings.EqualFold(strings.TrimSpace(email[at+1:]), freigegeben) {

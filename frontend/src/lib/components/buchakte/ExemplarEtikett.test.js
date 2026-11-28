@@ -58,7 +58,7 @@ describe('Etikett aus der Buchakte', () => {
 	it('bietet den Knopf auch bei einem Buch aus Littera an', () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
 
-		expect(etikettKnopf('5896800039556')).not.toBeNull();
+		expect(etikettKnopf('7688700012351')).not.toBeNull();
 	});
 
 	it.each(['AUTO-7', 'SYS-100001'])(

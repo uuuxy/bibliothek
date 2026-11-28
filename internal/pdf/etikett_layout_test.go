@@ -22,7 +22,7 @@ func layoutEtiketten(anzahl int) []BuchEtikett {
 	etiketten := make([]BuchEtikett, 0, anzahl)
 	for i := 0; i < anzahl; i++ {
 		etiketten = append(etiketten, BuchEtikett{
-			Schulname:        "Philipp-Reis-Schule, Friedrichsdorf",
+			Schulname:        "Erika-Muster-Schule, Beispielstadt",
 			BarcodeID:        fmt.Sprintf("100000000%03d", i),
 			Titel:            fmt.Sprintf("Deutschbuch %d", i),
 			Signatur:         "LMF-Deutsch 5",

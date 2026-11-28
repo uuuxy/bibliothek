@@ -58,10 +58,10 @@ func TestAbgangsbuch_DrucktAbschnitteZahlenUndHinweise(t *testing.T) {
 				{Datum: tag.AddDate(0, 0, 2), Anzahl: 1, Barcodes: "B-00816", Titel: "Atlas", Signatur: "Erd 1", GrundText: "Sonstiges"}}},
 		},
 		Gesamt: 9, OhneZeitpunkt: 7, AusKatalogGeloescht: 3,
-	}, SchuleInfo{Name: "Philipp-Reis-Schule", Strasse: "Schulstr. 1", PLZ: "61440", Ort: "Oberursel"})
+	}, SchuleInfo{Name: "Erika-Muster-Schule", Strasse: "Schulstr. 1", PLZ: "12347", Ort: "Musterstadt"})
 
 	pruefeBlatt(t, buchText(t, roh, err), []string{
-		"Abgangsbuch", "Philipp-Reis-Schule", "Zeitraum: 16.03.2026 bis 15.09.2026",
+		"Abgangsbuch", "Erika-Muster-Schule", "Zeitraum: 16.03.2026 bis 15.09.2026",
 		"Topf Eins", "12.04.2026", "B-00042", "Mathebuch 7", "Mat 7", "Verlust",
 		"Summe Topf Eins: 1 Exemplar",
 		"Topf Zwei", "13.04.2026", "B-00815", "Aussortiert", "14.04.2026", "B-00816", "Sonstiges",
@@ -82,7 +82,7 @@ func TestAbgangsbuch_LeererZeitraumSagtEsUndBehaeltDieHinweise(t *testing.T) {
 		Von: buchVon, Bis: buchBis,
 		Abschnitte:    []AbgangsAbschnitt{{Titel: "Topf Eins"}, {Titel: "Topf Zwei"}},
 		OhneZeitpunkt: 4,
-	}, SchuleInfo{Name: "Philipp-Reis-Schule"})
+	}, SchuleInfo{Name: "Erika-Muster-Schule"})
 
 	pruefeBlatt(t, buchText(t, roh, err), []string{
 		"kein Exemplar aus dem Bestand gegangen",
@@ -101,7 +101,7 @@ func TestZugangsbuch_DrucktAbschnitteUndZahlen(t *testing.T) {
 			{Titel: "Topf Leer"},
 		},
 		Gesamt: 5,
-	}, SchuleInfo{Name: "Philipp-Reis-Schule"})
+	}, SchuleInfo{Name: "Erika-Muster-Schule"})
 
 	pruefeBlatt(t, buchText(t, roh, err), []string{
 		"Zugangsbuch", "Zeitraum: 16.03.2026 bis 15.09.2026",
@@ -207,7 +207,7 @@ func TestBestandsbuecher_TitelSignaturUndLieferantBleibenInIhrerSpalte(t *testin
 	zugang, err := ErzeugeZugangsbuch(Zugangsbuch{Von: buchVon, Bis: buchBis, Gesamt: 2,
 		Abschnitte: []ZugangsAbschnitt{{Titel: "Topf Eins", Zeilen: []ZugangsZeile{
 			{Datum: tag, Anzahl: 1, Barcodes: "B-91", Titel: gross, Lieferant: haendler},
-			{Datum: tag, Anzahl: 1, Barcodes: "B-92", Titel: "Atlas", Lieferant: "Naacher"}}}}}, SchuleInfo{})
+			{Datum: tag, Anzahl: 1, Barcodes: "B-92", Titel: "Atlas", Lieferant: "Musterbuch"}}}}}, SchuleInfo{})
 	if err != nil {
 		t.Fatalf("Zugangsbuch drucken: %v", err)
 	}
@@ -246,7 +246,7 @@ func TestBestandsbuecher_TitelSignaturUndLieferantBleibenInIhrerSpalte(t *testin
 	if titel == gross || lieferant == haendler {
 		t.Errorf("Zugangsbuch: Titel %q und Lieferant %q stehen ungekürzt da", titel, lieferant)
 	}
-	if titel, lieferant = nach(zugang, "B-92"); titel != "Atlas" || lieferant != "Naacher" {
+	if titel, lieferant = nach(zugang, "B-92"); titel != "Atlas" || lieferant != "Musterbuch" {
 		t.Errorf("Zugangsbuch: kurze Texte stehen als %q und %q da", titel, lieferant)
 	}
 }
@@ -313,8 +313,8 @@ func TestBestandsbuch_BarcodesLaufenUmUndKeinerFehlt(t *testing.T) {
 	bereich := "B-50000\u00a0–\u00a0B-50044"
 	roh, err := ErzeugeZugangsbuch(Zugangsbuch{Von: buchVon, Bis: buchBis, Gesamt: anzahl + 46,
 		Abschnitte: []ZugangsAbschnitt{{Titel: "Topf Eins", Exemplare: anzahl + 46, Zeilen: []ZugangsZeile{
-			{Datum: buchVon, Titel: "Lesebuch", Anzahl: 46, Barcodes: bereich + ", B-50050", Lieferant: "Naacher"},
-			{Datum: buchVon, Titel: "Mathebuch", Anzahl: anzahl, Barcodes: strings.Join(nummern, ", "), Lieferant: "Naacher"},
+			{Datum: buchVon, Titel: "Lesebuch", Anzahl: 46, Barcodes: bereich + ", B-50050", Lieferant: "Musterbuch"},
+			{Datum: buchVon, Titel: "Mathebuch", Anzahl: anzahl, Barcodes: strings.Join(nummern, ", "), Lieferant: "Musterbuch"},
 		}}}}, SchuleInfo{})
 	if err != nil {
 		t.Fatalf("Zugangsbuch drucken: %v", err)

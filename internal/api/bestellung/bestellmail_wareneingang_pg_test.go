@@ -16,7 +16,7 @@ import (
 func TestBestellmail_WareneingangNimmtDenVermerk(t *testing.T) {
 	l := bestellmailLageAnlegen(t, "geliefert")
 	testdaten.SetzeOeffentlicheAdresse(t, l.pool, "https://bib.example.invalid")
-	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Naacher-Geliefert", true)
+	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Musterbuch-Geliefert", true)
 	titel := testdaten.LegeTitelAn(t, l.pool, "LMF-Mathe-Geliefert")
 
 	l.srv.Mail = mailserverNichtErreichbar(t, nil)

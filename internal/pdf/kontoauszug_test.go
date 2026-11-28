@@ -48,7 +48,7 @@ func TestKontoauszug_KennzeichnetUeberfaelliges(t *testing.T) {
 	laufend := jetzt.AddDate(0, 1, 0)
 	datum := func(z time.Time) string { return z.In(schulzeit.Zone()).Format(datumsformat) }
 	buch := func(titel string, frist time.Time) KontoauszugBuch {
-		return KontoauszugBuch{Titel: titel, Barcode: "105785", Ausleihdatum: frist.AddDate(0, 0, -21), Rueckgabedatum: frist}
+		return KontoauszugBuch{Titel: titel, Barcode: "256789", Ausleihdatum: frist.AddDate(0, 0, -21), Rueckgabedatum: frist}
 	}
 	geraet := func(modell string, frist time.Time) KontoauszugBuch {
 		g := buch(modell, frist)

@@ -16,7 +16,7 @@ type Konto struct {
 	Nachname string
 	Email    string
 	Aktiv    bool
-	// LDAPKennung ist der Anmeldename im PaedNet; steht er als Kürzel im Adressbuch, gilt der
+	// LDAPKennung ist der Anmeldename im Schulnetz; steht er als Kürzel im Adressbuch, gilt der
 	// Treffer über das Kürzel vor dem über den Namen.
 	LDAPKennung string
 }
@@ -226,7 +226,7 @@ func zaehlePassendeKonten(stufe int, eintrag namen, konten []namen) int {
 // namen sind die vergleichbaren Formen eines Namens.
 type namen struct {
 	genau    string   // klein, Leerraum zusammengezogen, Unicode in einer Form
-	nachname string   // tolerant und ohne Leerraum: „Janicka-Ahlemeyer" wie „Janicka Ahlemeyer"
+	nachname string   // tolerant und ohne Leerraum: „Muster-Beispiel" wie „Muster Beispiel"
 	vorname  string   // erster Vorname, tolerant
 	teile    []string // Teile des Nachnamens, tolerant, ohne Namenszusätze wie „von"
 }

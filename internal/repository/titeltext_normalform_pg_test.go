@@ -139,7 +139,7 @@ func TestTiteltextNormalform_GoUndSQLSindZwillinge(t *testing.T) {
 	ctx := context.Background()
 
 	faelle := []struct{ roh, form string }{
-		// Formen aus der Littera-Sicherung von 2010.
+		// Formen aus Littera.
 		{"La  Peste", "La Peste"},
 		{"A    Schulatlas/grün", "A Schulatlas/grün"},
 		{"Mumienherz. Die Rückkehr des Seth /" + geschuetzt + "1", "Mumienherz. Die Rückkehr des Seth / 1"},

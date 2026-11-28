@@ -3,9 +3,8 @@
 -- =============================================================================
 -- Wem ein Exemplar gehört, bestimmte bisher allein die Regel repository.ExemplarTopfSQL: der
 -- Topf der Bestellung, sonst ist_lernmittel am Titel. Für den Altbestand ist das eine
--- Faustregel. Littera führt das Eigentum je Exemplar (Exemplar.Eigentumsvermerk). In der
--- Medienliste vom 12.06.2026 steht „Land Hessen" an 11.160 Exemplaren ohne LMF-Signatur, davon
--- 3.682 aus Titeln mit 20 und mehr Stück (Klassensätze) und 528 Zeitschriften. Nach dem Leitfaden
+-- Faustregel. Littera führt das Eigentum je Exemplar (Exemplar.Eigentumsvermerk), und „Land
+-- Hessen" steht dort auch an Exemplaren ohne LMF-Signatur. Nach dem Leitfaden
 -- „Lernmittelfreiheit in Hessen" des Kultusministeriums dürfen aus LMF-Mitteln auch Lektüren und
 -- Ganzschriften gekauft werden (Ziffer 2.1), mit einer Vereinbarung mit dem Schulträger bis zu
 -- 5 % auch Lehrmittel (13); was aus Landesmitteln beschafft ist, wird als Eigentum des Landes

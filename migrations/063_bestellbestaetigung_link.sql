@@ -3,7 +3,7 @@
 -- Migration 062 hat den Ablauf falsch herum modelliert: Sie ging davon aus, der Link
 -- komme vom Lieferanten und die Bibliothek trage das Ergebnis von Hand nach. Richtig
 -- ist das Gegenteil — Bibliosys erzeugt beim Absenden der Bestellung einen Link und
--- schickt ihn dem Lieferanten (z. B. Naacher) mit der Bestellmail. Dort wählt und
+-- schickt ihn dem Lieferanten mit der Bestellmail. Dort wählt und
 -- druckt der Lieferant die Etiketten und bestätigt die Bestellung; erst dadurch wird
 -- der Vorgang in unserer Historie automatisch sichtbar. Der manuelle Nachtrag bleibt
 -- als Rückfallebene bestehen (etwa wenn jemand telefonisch bestätigt).

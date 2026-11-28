@@ -120,11 +120,11 @@ describe('BescheidFormular', () => {
 
 	it('schickt beim Erstellen den Rumpf und liefert den Brief', async () => {
 		vi.mocked(apiGet).mockResolvedValue(vorschlag);
-		vi.mocked(apiPost).mockResolvedValue({ id: 'b1', referenznummer: '5830 2026 1234 0001' });
+		vi.mocked(apiPost).mockResolvedValue({ id: 'b1', referenznummer: '4711 2026 1234 0001' });
 		const f = new BescheidFormular('s1');
 		await f.laden();
 		const brief = await f.erstellen();
-		expect(brief?.referenznummer).toBe('5830 2026 1234 0001');
+		expect(brief?.referenznummer).toBe('4711 2026 1234 0001');
 		expect(vi.mocked(apiPost)).toHaveBeenCalledWith('/api/schueler/s1/bescheide', f.rumpf());
 		expect(f.sendet).toBe(false);
 	});

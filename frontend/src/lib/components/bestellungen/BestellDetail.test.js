@@ -30,8 +30,8 @@ import BestellDetail from './BestellDetail.svelte';
 const holen = vi.mocked(apiGet);
 const WARTET = {
 	id: 'b1',
-	lieferant_name: 'Naacher',
-	lieferant_email: 'naacher@example.invalid',
+	lieferant_name: 'Musterbuch',
+	lieferant_email: 'musterbuch@example.invalid',
 	bestelldatum: '2026-10-01T08:00:00Z',
 	mittel: 'land',
 	anzahl_exemplare: 2,

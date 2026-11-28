@@ -26,7 +26,7 @@ vi.mock('../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
 vi.mock('./buchBarcodes.svelte.js', () => ({
 	buchBarcodes: {
 		/** @param {string} n */
-		istBuch: (n) => n === '58968',
+		istBuch: (n) => n === '76887',
 		bereitstellen: vi.fn(),
 		laden: vi.fn(),
 		auffrischen: vi.fn(),
@@ -212,21 +212,21 @@ describe('Omnibox offline', () => {
 		});
 
 		it('reiht eine nackte Littera-Nummer ein, die auf der Liste steht', async () => {
-			omniboxStore.eingabe = '58968';
+			omniboxStore.eingabe = '76887';
 			await omniboxStore.fuehreAktionAus(new Event('submit'));
 			const q = await ladeWarteschlange();
 			expect(q).toHaveLength(1);
-			expect(q[0].barcode).toBe('58968');
+			expect(q[0].barcode).toBe('76887');
 		});
 
 		it('bucht ein Littera-Etikett unter der NUMMER, nicht unter dem Strichcode', async () => {
-			// Der Aufdruck lautet 58968, der Strichcode traegt die EAN-13 darum herum.
+			// Der Aufdruck lautet 76887, der Strichcode traegt die EAN-13 darum herum.
 			// Der Server kennt nur die Nummer.
-			omniboxStore.eingabe = '5896800039556';
+			omniboxStore.eingabe = '7688700012351';
 			await omniboxStore.fuehreAktionAus(new Event('submit'));
 			const q = await ladeWarteschlange();
 			expect(q).toHaveLength(1);
-			expect(q[0].barcode).toBe('58968');
+			expect(q[0].barcode).toBe('76887');
 		});
 
 		it('bucht einen Ausweis nicht, sondern merkt ihn sich', async () => {

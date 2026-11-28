@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// Am MAB-Export vom Juni 2026 haben 4.747 von 13.708 Titeln ein leeres Autor-Feld und 779 ein
-// Jahr von 0. Ein erneuter Import über einen vorhandenen Bestand darf solche fehlenden Felder
+// Im MAB-Export haben viele Titel ein leeres Autor-Feld und manche ein Jahr von 0. Ein erneuter Import über einen vorhandenen Bestand darf solche fehlenden Felder
 // nicht nachträglich leeren: Schriebe die Anweisung zum Ändern (sqlAendern) autor, verlag und
 // erscheinungsjahr ungeschützt, verarmte ein Import aus einer schlechteren Quelle den besseren
 // Bestand stillschweigend. Signatur und ISBN schützt dieselbe Anweisung per

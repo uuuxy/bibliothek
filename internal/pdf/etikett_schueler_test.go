@@ -88,17 +88,17 @@ func TestSchuelerEtikettKuerztNachBreiteUndVerschontDieKlasse(t *testing.T) {
 	//
 	//  1. Ein kurzer Name steht vollständig da, auch auf dem kleinen Format, wo eine Grenze
 	//     von 16 Zeichen ihn abschnitte.
-	//  2. Die Klasse überlebt die Kürzung und steht nicht als "LIT-A…" da, während rechts
+	//  2. Die Klasse überlebt die Kürzung und steht nicht als "ABC-A…" da, während rechts
 	//     Platz frei ist; eine halbe Klasse ist wertlos.
 	for _, format := range []string{"zweckform_l4760", "standard_52"} {
 		t.Run(format, func(t *testing.T) {
 			text := erzeugeBogen(t, format, 1, []SchuelerEtikett{
-				{BarcodeID: "S-000300", Vorname: "Amal", Nachname: "Abardouch", Klasse: "LIT-ALT"},
+				{BarcodeID: "S-000300", Vorname: "Erik", Nachname: "Mustermei", Klasse: "ABC-ALT"},
 			})
-			if !strings.Contains(text, "Abardouch, Amal") {
+			if !strings.Contains(text, "Mustermei, Erik") {
 				t.Error("der kurze Name steht nicht vollständig auf dem Etikett")
 			}
-			if !strings.Contains(text, "LIT-ALT") {
+			if !strings.Contains(text, "ABC-ALT") {
 				t.Error("die Klasse wurde gekürzt, obwohl sie hinpasst")
 			}
 		})

@@ -31,7 +31,7 @@ func TestLeserAendern_SchuelerfelderNurBeimSchueler(t *testing.T) {
 		{"Abgangsjahr", `{"abgaenger_jahr":2030}`, "Nur ein Schüler hat ein Abgangsjahr und eine LUSD-ID."},
 		{"Klasse mit Namen", `{"klasse":"05F1","nachname":"Neu"}`, meldungNurSchuelerHatKlasse},
 		// Anschrift und Eltern-E-Mail führt das Programm für das Kollegium nicht, auch nicht leer.
-		{"Anschrift", `{"strasse":"Schulweg","hausnummer":"1","plz":"61348","ort":"Bad Homburg"}`, meldungNurSchuelerHatAnschrift},
+		{"Anschrift", `{"strasse":"Schulweg","hausnummer":"1","plz":"12346","ort":"Beispielstadt"}`, meldungNurSchuelerHatAnschrift},
 		{"Anschrift leer", `{"ort":""}`, meldungNurSchuelerHatAnschrift},
 		{"Eltern-E-Mail", `{"eltern_email":"eltern@example.org"}`, meldungNurSchuelerHatAnschrift},
 	} {

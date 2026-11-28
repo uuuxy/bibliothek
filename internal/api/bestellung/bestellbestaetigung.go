@@ -16,7 +16,7 @@ import (
 // bestellungBestaetigenAnfrage ist der Rumpf von PUT /api/bestellungen/{id}/bestaetigen.
 type bestellungBestaetigenAnfrage struct {
 	// EtikettenGroesse: welche Etikettengröße der Lieferant (laut externer Rückmeldung,
-	// z. B. per Naacher-Link) letztlich gewählt/gedruckt hat.
+	// z. B. über seinen eigenen Link) letztlich gewählt/gedruckt hat.
 	EtikettenGroesse string `json:"etiketten_groesse"`
 	// EtikettenFormat: bei 'klein' zusätzlich das Bogenraster (siehe pdf.EtikettFormate).
 	// Optional — wer nachträgt, weiß es nicht immer.
@@ -30,8 +30,8 @@ func (t *Tueren) bestellungImBestaetigungsweg(ctx context.Context, id string) (b
 	return repository.IstBestellungImBestaetigungsweg(ctx, t.DB.Pool, id)
 }
 
-// BestellungBestaetigen trägt einen rein externen Vorgang nach: Lieferanten wie
-// Naacher wählen über ihren eigenen Link die Etikettengröße und bestätigen die
+// BestellungBestaetigen trägt einen rein externen Vorgang nach: Manche
+// Lieferanten wählen über ihren eigenen Link die Etikettengröße und bestätigen die
 // Bestellung selbst — Bibliosys bekommt davon keine automatische Rückmeldung. Dieser
 // Endpunkt lässt jemanden aus der Bibliothek diesen Status manuell nachtragen, damit er
 // in der Bestellhistorie sichtbar ist.

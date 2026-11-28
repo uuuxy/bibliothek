@@ -285,12 +285,12 @@ describe('etikettenStore: Titelsuche, späte Antwort', () => {
 });
 
 // Über der Liste steht ein Kästchen für alle und ein Feld für die Nummer. Die Nummern stammen
-// aus den gemeinsamen Prüffällen: 58968 ist ein Littera-Exemplar, dessen Etikett den
-// EAN-13 5896800039556 trägt; B-100016 ist B-10001 mit dem Prüfzeichen früherer Etiketten.
+// aus den gemeinsamen Prüffällen: 76887 ist ein Littera-Exemplar, dessen Etikett den
+// EAN-13 7688700012351 trägt; B-100016 ist B-10001 mit dem Prüfzeichen früherer Etiketten.
 describe('etikettenStore: alle, keine und einzelne Exemplare wählen', () => {
 	beforeEach(async () => {
 		vi.clearAllMocks();
-		apiFetchMock.mockResolvedValueOnce(exemplare(['B-1', 'B-2', 'B-10001', '58968']));
+		apiFetchMock.mockResolvedValueOnce(exemplare(['B-1', 'B-2', 'B-10001', '76887']));
 		etikettenStore.exemplarSuche = '';
 		await etikettenStore.waehleTitel({ id: 't3', titel: 'Titel', autor: '' });
 	});
@@ -310,7 +310,7 @@ describe('etikettenStore: alle, keine und einzelne Exemplare wählen', () => {
 		etikettenStore.vorhandeneExemplare[1].checked = true;
 		expect(etikettenStore.auswahlSichtbar).toBe('teil');
 		etikettenStore.setzeSichtbare(true);
-		expect(aufDemBogen()).toEqual(['B-1', 'B-2', 'B-10001', '58968']);
+		expect(aufDemBogen()).toEqual(['B-1', 'B-2', 'B-10001', '76887']);
 	});
 
 	it('zeigt beim Tippen nur die Exemplare, deren Nummer den Text enthält', () => {
@@ -321,7 +321,7 @@ describe('etikettenStore: alle, keine und einzelne Exemplare wählen', () => {
 	it('wählt mit dem Kästchen nur, was zu sehen ist; das Übrige bleibt, wie es war', () => {
 		etikettenStore.exemplarSuche = 'B-';
 		etikettenStore.setzeSichtbare(false);
-		expect(aufDemBogen()).toEqual(['58968']);
+		expect(aufDemBogen()).toEqual(['76887']);
 		expect(etikettenStore.auswahlSichtbar).toBe('keine');
 	});
 
@@ -346,11 +346,11 @@ describe('etikettenStore: alle, keine und einzelne Exemplare wählen', () => {
 
 	it('liest ein gescanntes Littera-Etikett und ein Etikett mit Prüfzeichen wie die Theke', () => {
 		etikettenStore.setzeSichtbare(false);
-		etikettenStore.exemplarSuche = '5896800039556';
+		etikettenStore.exemplarSuche = '7688700012351';
 		expect(etikettenStore.uebernimmNummer()).toBe(true);
 		etikettenStore.exemplarSuche = 'B-100016';
 		expect(etikettenStore.uebernimmNummer()).toBe(true);
-		expect(aufDemBogen()).toEqual(['B-10001', '58968']);
+		expect(aufDemBogen()).toEqual(['B-10001', '76887']);
 	});
 
 	// Ein Lernmittel mit kurzer Nummer kann noch sein altes LMF-Etikett tragen; der Scan davon

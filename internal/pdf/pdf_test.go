@@ -38,10 +38,10 @@ const umlautText = "Die Bärenhöhle im Grünen Wäldchen — Fünf Freunde lös
 
 func testSchule() SchuleInfo {
 	return SchuleInfo{
-		Name:    "Philipp-Reis-Schule",
+		Name:    "Erika-Muster-Schule",
 		Strasse: "Schulstraße 1",
-		PLZ:     "61440",
-		Ort:     "Oberursel",
+		PLZ:     "12347",
+		Ort:     "Musterstadt",
 	}
 }
 
@@ -57,7 +57,7 @@ func testZahlung() Zahlungsangaben {
 func TestErzeugeRechnung(t *testing.T) {
 	schueler := Schueler{
 		Vorname: "Änne", Nachname: "Müller-Lüdenscheidt",
-		Strasse: "Übergasse", Hausnummer: "3a", PLZ: "61440", Ort: "Oberursel",
+		Strasse: "Übergasse", Hausnummer: "3a", PLZ: "12347", Ort: "Musterstadt",
 	}
 	positionen := []RechnungsPosition{
 		{Titel: umlautText, Barcode: "B-00001", Ausleihdatum: time.Now().AddDate(0, -3, 0), Ersatzpreis: 1299},
@@ -178,7 +178,7 @@ func TestAbsenderzeile(t *testing.T) {
 		schule   SchuleInfo
 		erwartet string
 	}{
-		{"vollständig", testSchule(), "Philipp-Reis-Schule · Schulstraße 1 · 61440 Oberursel"},
+		{"vollständig", testSchule(), "Erika-Muster-Schule · Schulstraße 1 · 12347 Musterstadt"},
 		{"ohne Namen", SchuleInfo{}, "Schulbibliothek"},
 		{"ohne Anschrift", SchuleInfo{Name: "Nur Name"}, "Nur Name"},
 		{"ohne Ort", SchuleInfo{Name: "N", Strasse: "S"}, "N"},
@@ -193,7 +193,7 @@ func TestAbsenderzeile(t *testing.T) {
 }
 
 func TestOrtDatum(t *testing.T) {
-	if got := testSchule().ortDatum("01.02.2026"); got != "Oberursel, den 01.02.2026" {
+	if got := testSchule().ortDatum("01.02.2026"); got != "Musterstadt, den 01.02.2026" {
 		t.Errorf("ortDatum() = %q", got)
 	}
 	if got := (SchuleInfo{Name: "X"}).ortDatum("01.02.2026"); got != "01.02.2026" {

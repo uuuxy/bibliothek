@@ -126,7 +126,7 @@ func TestLernmittelEtikett_KeinTextIstBreiterAlsSeineZelle(t *testing.T) {
 // die Zelle fast füllt, und ein langer Titel bis zur Obergrenze in Zeichen. Gekürzt wird nur,
 // was sonst über den Rand liefe.
 func TestBuchEtikett_WasPasstBleibtWieEsIst(t *testing.T) {
-	const schule = "Philipp-Reis-Schule, Friedrichsdorf"
+	const schule = "Erika-Muster-Schule, Beispielstadt"
 	e := BuchEtikett{
 		Schulname: schule, BarcodeID: "1000000000002",
 		Titel: "Mathematik heute – Wahrscheinlichkeitsrechnung und Statistik",

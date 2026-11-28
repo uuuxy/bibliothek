@@ -29,10 +29,10 @@ test('Eigentumsvermerk Schülerbücherei: speichert unter eigenem Schlüssel, le
 	const feld = page.getByLabel('Eigentumsvermerk Schülerbücherei', { exact: true });
 	await expect(feld).toHaveValue('');
 
-	await feld.fill('Eigentum der Stadt Friedrichsdorf');
+	await feld.fill('Eigentum der Stadt Beispielhausen');
 	await page.getByRole('button', { name: 'Schule speichern' }).click();
 	await expect(page.getByText('Gespeichert.')).toBeVisible();
-	expect(wert(SCHLUESSEL)).toBe('Eigentum der Stadt Friedrichsdorf');
+	expect(wert(SCHLUESSEL)).toBe('Eigentum der Stadt Beispielhausen');
 	expect(wert('etikett_eigentumsvermerk'), 'der allgemeine Vermerk wurde mitverändert').toBe(
 		allgemeinVorher
 	);
@@ -41,7 +41,7 @@ test('Eigentumsvermerk Schülerbücherei: speichert unter eigenem Schlüssel, le
 	await page.reload();
 	await einstellungsKategorie(page, 'Schule').click();
 	await expect(page.getByLabel('Eigentumsvermerk Schülerbücherei', { exact: true })).toHaveValue(
-		'Eigentum der Stadt Friedrichsdorf'
+		'Eigentum der Stadt Beispielhausen'
 	);
 
 	// Leer heißt leer: kein Vermerk, keine Vorgabe.

@@ -20,8 +20,8 @@
 		{ "scan": "LMF-77M", "kern": "LMF-77", "fall": "Lernmittel aus dem Littera-Bestand" },
 		{ "scan": "G-1A", "kern": "G-1", "fall": "Gerät" },
 		{
-			"scan": "58968-",
-			"kern": "58968",
+			"scan": "76887-",
+			"kern": "76887",
 			"fall": "nackte Littera-Mediennummer — hier ist das Prüfzeichen ein BINDESTRICH, kein Buchstabe"
 		},
 		{ "scan": "B-999996", "kern": "B-99999", "fall": "fünfstellig" },

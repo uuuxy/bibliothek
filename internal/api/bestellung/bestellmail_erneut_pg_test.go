@@ -171,7 +171,7 @@ func (l *bestellmailLage) inListeGescheitert(t *testing.T, bestellungID string) 
 func TestBestellmail_GescheitertStehtAnDerBestellungUndGehtErneutRaus(t *testing.T) {
 	l := bestellmailLageAnlegen(t, "erneut")
 	testdaten.SetzeOeffentlicheAdresse(t, l.pool, "https://bib.example.invalid")
-	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Naacher-Erneut", true)
+	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Musterbuch-Erneut", true)
 	titel := testdaten.LegeTitelAn(t, l.pool, "LMF-Mathe-Erneut")
 
 	// 1. Der Mailserver ist nicht erreichbar: Die Bestellung ist gespeichert und trägt den Vermerk.
@@ -193,7 +193,7 @@ func TestBestellmail_GescheitertStehtAnDerBestellungUndGehtErneutRaus(t *testing
 		t.Fatalf("Erneut senden ohne Mailserver: Status %d, erwartet 502: %s", rec.Code, rec.Body.String())
 	}
 	// Die Meldung erreicht den Bildschirm im Wortlaut; eine 500 ersetzte der Sanitizer.
-	const gescheitert = "Der Versand an Naacher-Erneut@example.invalid ist erneut gescheitert. " +
+	const gescheitert = "Der Versand an Musterbuch-Erneut@example.invalid ist erneut gescheitert. " +
 		"Die Bestellung bleibt als nicht versendet vermerkt."
 	if got := tuertest.Fehlermeldung(t, rec); got != gescheitert {
 		t.Errorf("Erneut senden: Meldung %q, erwartet %q", got, gescheitert)
@@ -229,7 +229,7 @@ func TestBestellmail_GescheitertStehtAnDerBestellungUndGehtErneutRaus(t *testing
 	text := smtptest.TextAusMail(t, mail.Nachricht)
 	for _, teil := range []string{
 		"https://bib.example.invalid/bestellung/",
-		"zur Kundennummer K-Naacher-Erneut", "Bestellte Titel: 1", "Gesamtanzahl Exemplare: 2",
+		"zur Kundennummer K-Musterbuch-Erneut", "Bestellte Titel: 1", "Gesamtanzahl Exemplare: 2",
 	} {
 		if !strings.Contains(text, teil) {
 			t.Errorf("%q fehlt im Text der erneut gesendeten Mail:\n%s", teil, text)
@@ -343,7 +343,7 @@ func TestBestellmail_ErneutNurNachGescheitertemVersand(t *testing.T) {
 // Bestellung: Der Vermerk gilt dann nicht mehr, und die Mail geht nicht noch einmal raus.
 func TestBestellmail_BestaetigteBestellungTraegtKeinenVermerk(t *testing.T) {
 	l := bestellmailLageAnlegen(t, "bestaetigt")
-	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Naacher-Bestaetigt", true)
+	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Musterbuch-Bestaetigt", true)
 	titel := testdaten.LegeTitelAn(t, l.pool, "LMF-Mathe-Bestaetigt")
 
 	l.srv.Mail = mailserverNichtErreichbar(t, nil)
@@ -459,7 +459,7 @@ func TestBestellmail_ErneutOhneAdresseWarntUndHaengtDieBoegenAn(t *testing.T) {
 	l := bestellmailLageAnlegen(t, "ohne-adresse")
 	behalteOeffentlicheAdresse(t, l.pool)
 	testdaten.SetzeOeffentlicheAdresse(t, l.pool, "")
-	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Naacher-OhneAdresse", true)
+	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Musterbuch-OhneAdresse", true)
 
 	l.srv.Mail = mailserverNichtErreichbar(t, nil)
 	bestellung, _ := l.bestelle(t, lieferant, testdaten.LegeTitelAn(t, l.pool, "LMF-Mathe-OhneAdresse"))

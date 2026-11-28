@@ -135,7 +135,7 @@ func TestMigration167_LMFExemplareBekommenKurzeNummern(t *testing.T) {
 	// treffen.
 	handNummer := fmt.Sprintf("B-%d", stand+500)
 	hand := legeAn(t, ctx, tx, titelID, handNummer, false)
-	littera := legeAn(t, ctx, tx, titelID, "101634", false)
+	littera := legeAn(t, ctx, tx, titelID, "245678", false)
 	// zweites liegt vor erstes: Ohne ORDER BY bekäme zweites die erste Nummer.
 	zweites := legeAn(t, ctx, tx, titelID, "LMF-9783060158423-002", false)
 	erstes := legeAn(t, ctx, tx, titelID, "LMF-9783060158423-001", true)
@@ -161,7 +161,7 @@ func TestMigration167_LMFExemplareBekommenKurzeNummern(t *testing.T) {
 		t.Errorf("Nummern %s, %s, %s; erwartet aufsteigend in der Reihenfolge der LMF-Nummern",
 			nachher[erstes].nummer, nachher[zweites].nummer, nachher[klein].nummer)
 	}
-	for id, want := range map[string]string{hand: handNummer, littera: "101634"} {
+	for id, want := range map[string]string{hand: handNummer, littera: "245678"} {
 		if got := nachher[id]; got.nummer != want || got.alt != "" {
 			t.Errorf("Exemplar %s: %q mit altem Etikett %q, erwartet unverändert %q ohne", id, got.nummer, got.alt, want)
 		}

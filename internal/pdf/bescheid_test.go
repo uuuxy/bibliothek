@@ -26,19 +26,19 @@ func pdfText(t *testing.T, roh []byte) string {
 func testBescheid() BescheidBrief {
 	return BescheidBrief{
 		Schule: SchuleInfo{
-			Name: "Philipp-Reis-Schule", Strasse: "Färberstraße 4", PLZ: "61381", Ort: "Friedrichsdorf",
+			Name: "Erika-Muster-Schule", Strasse: "Musterstraße 4", PLZ: "12345", Ort: "Beispielhausen",
 		},
 		Empfaenger: BescheidEmpfaenger{
 			Anrede:  "Sehr geehrte Erziehungsberechtigte,",
 			AnZeile: BescheidAnAnErzieher,
 			Name:    "Ayşe Demir",
 			Strasse: "Musterweg 12",
-			PLZ:     "61381",
-			Ort:     "Friedrichsdorf",
+			PLZ:     "12345",
+			Ort:     "Beispielhausen",
 		},
 		Geschaeftszeichen: "LMF-2026-014",
-		Bearbeiter:        "Frau Naacher",
-		Durchwahl:         "06172 5905-23",
+		Bearbeiter:        "Frau Beispiel",
+		Durchwahl:         "01234 5678-23",
 		BriefDatum:        time.Date(2026, 9, 10, 0, 0, 0, 0, time.Local),
 		FristBis:          time.Date(2026, 10, 8, 0, 0, 0, 0, time.Local),
 		NichtZurueckgegeben: []BescheidPosition{
@@ -51,8 +51,8 @@ func testBescheid() BescheidBrief {
 		Gesamtbetrag:   5540,
 		Zahlstelle:     "HCC-Schulbereich bei der Landesbank Hessen-Thüringen",
 		Bankverbindung: "Konto-Nr. 1002401\nBankleitzahl 500 500 00\nIBAN DE86500500000001002401\nBIC HELADEFFXXX",
-		Referenznummer: "5830 2026 1234 0001",
-		Aufsicht:       "Staatlichen Schulamt für den Hochtaunuskreis und den Wetteraukreis, Konrad-Adenauer-Allee 1-11, 61118 Bad Vilbel",
+		Referenznummer: "4711 2026 1234 0001",
+		Aufsicht:       "Staatlichen Schulamt für den Musterkreis und den Beispielkreis, Beispielallee 1-11, 12349 Musterheim",
 		Schulleitung:   "Dr. M. Beispiel, Schulleiterin",
 	}
 }
@@ -82,7 +82,7 @@ func TestBescheidTraegtDenWortlautDerVorlage(t *testing.T) {
 		// Zahlung
 		"Gesamtbetrag", "55,40", "HCC-Schulbereich",
 		"IBAN DE86500500000001002401", "BIC HELADEFFXXX",
-		"Referenz-Nr", "5830 2026 1234 0001",
+		"Referenz-Nr", "4711 2026 1234 0001",
 		// Androhung und Schluss
 		"Verwaltungsvollstreckungsverfahrens",
 		"Mit freundlichen Gr", "Schulleiterin",
@@ -90,7 +90,7 @@ func TestBescheidTraegtDenWortlautDerVorlage(t *testing.T) {
 		// Tabellenkopf und Inhalt
 		"Titel", "ISBN", "Preis", "Mathematik 7", "978-3-12-733071-6", "24,90",
 		// Kopf und Anschrift
-		"Philipp-Reis-Schule", "Musterweg 12", "61381 Friedrichsdorf",
+		"Erika-Muster-Schule", "Musterweg 12", "12345 Beispielhausen",
 		"An die Erziehungsberechtigten",
 		// Infoblock
 		"Gesch", "Bearbeiter", "Durchwahl", "Datum", "10.09.2026",

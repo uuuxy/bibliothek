@@ -245,7 +245,9 @@ describe('bestellStore.submitOrder', () => {
 	beforeEach(() => {
 		resetStore();
 		vi.clearAllMocks();
-		bestellStore.suppliers = [{ id: 's1', name: 'Naacher', email: 'x@y.z', customerNumber: 'K1' }];
+		bestellStore.suppliers = [
+			{ id: 's1', name: 'Musterbuch', email: 'x@y.z', customerNumber: 'K1' }
+		];
 		bestellStore.selectedSupplierId = 's1';
 	});
 
@@ -520,7 +522,9 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 	beforeEach(() => {
 		resetStore();
 		vi.clearAllMocks();
-		bestellStore.suppliers = [{ id: 's1', name: 'Naacher', email: 'x@y.z', customerNumber: 'K1' }];
+		bestellStore.suppliers = [
+			{ id: 's1', name: 'Musterbuch', email: 'x@y.z', customerNumber: 'K1' }
+		];
 		bestellStore.selectedSupplierId = 's1';
 	});
 
