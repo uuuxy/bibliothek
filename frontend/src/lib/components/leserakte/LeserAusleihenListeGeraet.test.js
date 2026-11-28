@@ -41,11 +41,32 @@ describe('Ausleihliste: Gerät', () => {
 		expect(buch.getByRole('button', { name: 'Cover von Der Zauberberg anzeigen' })).toBeTruthy();
 	});
 
-	it('zählt in der Überschrift Ausleihen, weil Geräte mitgezählt werden', () => {
-		const screen = render(LeserAusleihenKarte, {
+	// 56 px, das Maß von M3 für das Bild in einer Listenzeile. Das Gerät hält denselben Platz frei,
+	// damit die Titel bündig stehen.
+	it('zeigt das Cover in 56 px und hält dem Gerät denselben Platz frei', () => {
+		const buch = render(LeserAusleihenListe, { ausleihen: [zeile(false)] });
+		const cover = buch.getByRole('button', { name: /^Cover von/ }).firstElementChild;
+		expect(cover?.className).toMatch(/(^| )h-14( |$)/);
+		expect(cover?.className).toMatch(/(^| )aspect-2\/3( |$)/);
+		buch.unmount();
+
+		const geraet = render(LeserAusleihenListe, { ausleihen: [zeile(true)] });
+		const platz = geraet.container.querySelector('tbody [data-icon="devices"]')?.parentElement;
+		expect(platz?.className).toMatch(/(^| )h-14( |$)/);
+		expect(platz?.className).toMatch(/(^| )aspect-2\/3( |$)/);
+	});
+
+	it('die Karte zeigt die Liste; ohne Ausleihen steht dort der Leerzustand', () => {
+		const voll = render(LeserAusleihenKarte, {
 			ausleihen: [zeile(false), { ...zeile(true), id: 'x-2', ausleihe_id: 'a-2' }]
 		});
-		expect(screen.getByRole('heading', { name: '2 Ausleihen' })).toBeTruthy();
-		expect(screen.getByRole('table', { name: 'Ausleihen' })).toBeTruthy();
+		expect(voll.getByRole('table', { name: 'Ausleihen' })).toBeTruthy();
+		// Die Zahl steht einmal, neben den Reitern (LeserakteReiter).
+		expect(voll.queryByText('2 Ausleihen')).toBeNull();
+		voll.unmount();
+
+		const leer = render(LeserAusleihenKarte, { ausleihen: [] });
+		expect(leer.queryByRole('table')).toBeNull();
+		expect(leer.getByText('Keine Ausleihen')).toBeTruthy();
 	});
 });

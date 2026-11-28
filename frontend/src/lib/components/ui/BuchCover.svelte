@@ -50,7 +50,7 @@
 	 * @prop {string} [isbn] Schlüssel für den Proxy und die Ausweichquellen
 	 * @prop {string} [titel] Liefert die Initiale des Platzhalters und den Alternativtext
 	 * @prop {string} [fach] Steht mit dem Titel auf dem Platzhalter der Kachel
-	 * @prop {'klein'|'zeile'|'liste'|'gross'|'kachel'} [groesse]
+	 * @prop {'zeile'|'liste'|'gross'|'kachel'} [groesse]
 	 * @prop {string} [klasse]
 	 * @prop {boolean} [dekorativ] Leerer Alternativtext für ein Cover, neben dem der Titel als
 	 *   Text steht, im selben Knopf oder in derselben Zeile. Sonst sagte ein Screenreader ihn
@@ -61,7 +61,7 @@
 	 */
 	import { coverKandidaten, coverSrc } from '../../utils/coverSrc.js';
 
-	/** @type {{ coverUrl?: string, isbn?: string, titel?: string, fach?: string, groesse?: 'klein'|'zeile'|'liste'|'gross'|'kachel', klasse?: string, dekorativ?: boolean, nurGespeichert?: boolean }} */
+	/** @type {{ coverUrl?: string, isbn?: string, titel?: string, fach?: string, groesse?: 'zeile'|'liste'|'gross'|'kachel', klasse?: string, dekorativ?: boolean, nurGespeichert?: boolean }} */
 	let {
 		coverUrl = '',
 		isbn = '',
@@ -74,7 +74,6 @@
 	} = $props();
 
 	const MASSE = {
-		klein: 'h-7 rounded-sm', // 28 px — einzeilige Zeilen, in denen das Cover nur wiedererkennen lässt
 		zeile: 'h-10 rounded-sm', // 40 px — Arbeitslisten in kompakter Dichte
 		liste: 'h-14 rounded-sm', // 56 px — M3 list-item-leading-image
 		gross: 'h-20 rounded-sm', // 80 px — Karten und Detailflächen
