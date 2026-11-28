@@ -33,7 +33,7 @@ import (
 // (vgl. internal/api/system/protokoll_grenze_pg_test.go).
 // Eine halbe Liste wäre schlimmer als keine: Die fehlenden Bücher gälten offline als
 // „unklar", und niemand sähe, dass es an der Kappung liegt. Der Umfang ist durch den
-// Bestand begrenzt und wächst nicht von selbst weiter (rund 35.000 Exemplare erwartet,
+// Bestand begrenzt und wächst nicht von selbst weiter (einige zehntausend Exemplare erwartet,
 // je Zeile ~14 Byte). Größe und Dauer stehen im Log jeder Auslieferung, damit die Annahme
 // am Server überprüfbar bleibt statt geschätzt.
 

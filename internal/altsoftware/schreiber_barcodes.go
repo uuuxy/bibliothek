@@ -14,9 +14,9 @@ import (
 // Das geschieht vor dem Schreiben und in einem Zug, aus dem gleichen Grund, aus dem
 // KlaereISBN vor dem Titel-INSERT läuft: buecher_exemplare.barcode_id ist UNIQUE, und ein
 // 23505 mitten in einem Titel kostet nicht das Exemplar, sondern den ganzen Titel — bei
-// einem Klassensatz mit 354 Stück also 354 Bücher wegen einer doppelten Nummer.
+// einem Klassensatz also den ganzen Satz wegen einer doppelten Nummer.
 //
-// Im Altbestand tragen 13 Exemplare eine von 5 doppelt vergebenen Nummern. Sie bekommen
+// Im Altbestand sind einzelne Nummern doppelt vergeben. Diese Exemplare bekommen
 // hier eine frische Nummer aus barcode_seq und eine WARNUNG — abgewertet übernommen
 // statt verloren, dieselbe Haltung wie bei der ISBN.
 //

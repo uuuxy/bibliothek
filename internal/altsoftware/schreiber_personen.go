@@ -168,7 +168,7 @@ type personenlauf struct {
 // Vorsichtsmaßnahme wie bei den Barcodes: Eine Kollision mit vorhandenen Zeilen kostet
 // sonst die ganze Person.
 func (p *personenlauf) belegeVor(ctx context.Context) error {
-	// eine Abfrage über alle Ausweisnummern, die an einem Ort stehen.
+	// Schüler und Kollegium stehen in einer Tabelle: eine Abfrage für alle Ausweisnummern.
 	if err := p.lade(ctx, `SELECT barcode_id FROM leser WHERE deleted_at IS NULL AND barcode_id IS NOT NULL`, p.belegteAusweise); err != nil {
 		return err
 	}
