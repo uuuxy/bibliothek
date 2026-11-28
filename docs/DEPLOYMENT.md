@@ -692,10 +692,30 @@ Nachweis und Artefakt, kein zweiter Deploy-Pfad. Rollback = Backup zurückspiele
 
 ## 9. Altsoftware-Übernahme (einmal, beim Umstieg)
 
-Bücher, Leser und Ausleihen aus Altsoftware kommen mit einem Befehl am Server ins Programm. Die
+Bücher, Leser, Fotos und Ausleihen aus Altsoftware kommen als eine Datei ins Programm. Die
 Übernahme läuft einmal, in eine frisch angelegte Datenbank, und vor dem LUSD-Import: Nach einem
 LUSD-Import legte sie jeden Schüler ein zweites Mal an ([SCRIPTS.md](SCRIPTS.md), Abschnitte 0
-und 1).
+und 1). Führt die Schule Altsoftware mit SQL Server, ist der Weg das Paket im Programm; eine
+`altsoftware.mdb` nimmt der Befehl am Server.
+
+**Das Paket im Programm.** Am Arbeitsrechner entsteht aus der Excel-Mappe, dem Etikettendruck und
+den Fotos die Paketdatei mit ihrem Passwort (SCRIPTS.md, Abschnitt 1c). Einspielen, als Admin unter
+Einstellungen → Datenverwaltung → Übernahme aus Altsoftware:
+
+1. Paketdatei auswählen, Passwort eingeben, „Probelauf starten“. Der Probelauf durchläuft die ganze
+   Übernahme und nimmt am Ende alles zurück; er zeigt, was ankäme. Er dauert wie die Übernahme
+   einige Minuten und läuft weiter, wenn die Seite geschlossen wird.
+2. Die Zahlen mit Altsoftware vergleichen, „Protokoll ansehen“: Es nennt jeden Datensatz, der fehlte
+   oder angepasst würde, und kann Namen nennen. Es liegt nur im Speicher des Programms und ist nach
+   einem Neustart weg.
+3. „Jetzt übernehmen“. Die Übernahme ist eine Transaktion: Entweder kommt alles an oder nichts.
+   Danach kommt der LUSD-Import.
+
+Stehen schon Bücher, Schüler oder Ausleihen im Programm, hält es an und nennt die Zahlen. Das Recht
+dafür ist `manage_settings`, ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server
+bleibt nichts davon liegen.
+
+**Die `altsoftware.mdb` am Server.**
 
 **Vorher, in Altsoftware:** Leser ohne Gruppe einer Gruppe zuordnen, sonst hält der Probelauf an.
 Dann unter „Dienstprogramme → Datensicherung" sichern; die Sicherung enthält `altsoftware.mdb`. Die

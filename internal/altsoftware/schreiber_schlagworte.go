@@ -41,7 +41,7 @@ type schlagwortAuftrag struct {
 	woerter            []string
 }
 
-// SchreibeSchlagworte schreibt die Schlagworte der übernommenen Titel über den einen
+// schreibeSchlagworte schreibt die Schlagworte der übernommenen Titel über den einen
 // Schreibpfad der Anwendung (repository.SetzeSchlagworte): dieselben Regeln wie im
 // Buchformular, und ein Wort, das es in anderer Groß- und Kleinschreibung schon gibt, wird
 // nicht neu angelegt. Die Titel laufen in der Reihenfolge des Exports, damit ein Lauf wie der
@@ -50,7 +50,7 @@ type schlagwortAuftrag struct {
 // Die atomare Einheit ist der Titel, im eigenen Savepoint wie im Bestand: Scheitert seine
 // Liste, fehlen nur seine Schlagworte, und die Warnung nennt ihn. Das Buch selbst ist dann
 // schon übernommen — ein Schlagwort darf nie ein Buch kosten.
-func (s *Schreiber) SchreibeSchlagworte(ctx context.Context, ab *Altbestand, bestand BestandBericht) (SchlagwortBericht, error) {
+func (s *schreiber) schreibeSchlagworte(ctx context.Context, ab *Altbestand, bestand BestandBericht) (SchlagwortBericht, error) {
 	q, kreise := ab.Schlagworte, ab.Interessenkreise
 	b := SchlagwortBericht{
 		QuellTitel: len(q.JeTitel), QuellZuordnungen: q.Zuordnungen, OhneWort: q.OhneWort,
@@ -102,7 +102,7 @@ func zaehleOhneUebernommenenTitel(titelIDs map[string]string, zuordnungen ...map
 
 // schlagwortAuftraege stellt je übernommenem Titel die Wörter zusammen, in der Reihenfolge
 // des Exports.
-func (s *Schreiber) schlagwortAuftraege(ab *Altbestand, bestand BestandBericht, b *SchlagwortBericht) []schlagwortAuftrag {
+func (s *schreiber) schlagwortAuftraege(ab *Altbestand, bestand BestandBericht, b *SchlagwortBericht) []schlagwortAuftrag {
 	q, kreise := ab.Schlagworte, ab.Interessenkreise
 	var auftraege []schlagwortAuftrag
 	for _, t := range ab.Titel {
@@ -123,7 +123,7 @@ func (s *Schreiber) schlagwortAuftraege(ab *Altbestand, bestand BestandBericht, 
 // bereiteSchlagworteVor bringt die Wörter eines Titels in die Form des Schreibpfads
 // (repository.SchlagworteAusFremddaten, dieselbe Regel wie im Katalogisat-Import) und schreibt
 // ins Protokoll, was dabei wegfiel.
-func (s *Schreiber) bereiteSchlagworteVor(t Titel, roh []string, b *SchlagwortBericht) []string {
+func (s *schreiber) bereiteSchlagworteVor(t Titel, roh []string, b *SchlagwortBericht) []string {
 	woerter, auf := repository.SchlagworteAusFremddaten(roh)
 	for range auf.ZuLang {
 		s.prot.Warnung(t.ID, t.ISBN, fmt.Sprintf("Schlagwort länger als %d Zeichen, weggelassen",
@@ -142,8 +142,8 @@ func (s *Schreiber) bereiteSchlagworteVor(t Titel, roh []string, b *SchlagwortBe
 }
 
 // schreibeSchlagwortBatch schreibt eine Transaktion voller Titel, jeden im eigenen Savepoint.
-func (s *Schreiber) schreibeSchlagwortBatch(ctx context.Context, auftraege []schlagwortAuftrag, b *SchlagwortBericht) error {
-	tx, err := s.pool.Begin(ctx)
+func (s *schreiber) schreibeSchlagwortBatch(ctx context.Context, auftraege []schlagwortAuftrag, b *SchlagwortBericht) error {
+	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("konnte die Transaktion nicht öffnen: %w", err)
 	}
@@ -183,8 +183,8 @@ func (s *Schreiber) schreibeSchlagwortBatch(ctx context.Context, auftraege []sch
 }
 
 // zaehleSchlagworte liest die Zuordnungen und die Wörter für den Abgleich.
-func (s *Schreiber) zaehleSchlagworte(ctx context.Context) (zuordnungen, woerter int, err error) {
-	err = s.pool.QueryRow(ctx,
+func (s *schreiber) zaehleSchlagworte(ctx context.Context) (zuordnungen, woerter int, err error) {
+	err = s.db.QueryRow(ctx,
 		`SELECT (SELECT count(*) FROM titel_schlagworte), (SELECT count(*) FROM schlagworte)`).
 		Scan(&zuordnungen, &woerter)
 	if err != nil {

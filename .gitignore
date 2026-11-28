@@ -18,6 +18,7 @@ frontend/dist-ssr/
 /encrypt-backup
 /altsoftware-altbestand
 /altsoftware-import
+/altsoftware-paket
 /migrate
 /restore-backup
 /rotate-encryption-key
@@ -132,6 +133,8 @@ grafana-provisioning/
 *.xlsx
 *.pdf
 item.data
+# Das Paket der Übernahme (cmd/altsoftware-paket): verschlüsselt, aber mit allen Daten.
+*.altsoftware
 *.zip
 *.7z
 *.rar

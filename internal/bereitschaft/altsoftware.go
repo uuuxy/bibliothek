@@ -13,10 +13,9 @@ import (
 // nicht jeden Tag für immer kritisch melden. Das Protokoll am Server bleibt.
 const altsoftwareBefundDauer = 7 * 24 * time.Hour
 
-// pruefeAltsoftwareUebernahme beurteilt das Ergebnis, das der Befehl altsoftware-altbestand nach dem
-// schreibenden Lauf ablegt (altsoftware.Ergebnis). Der Befehl läuft am Server und nicht im Programm;
-// ohne diesen Befund erführe die Alarm-Mail nichts von einer abgebrochenen oder unvollständigen
-// Übernahme.
+// pruefeAltsoftwareUebernahme beurteilt das Ergebnis, das die Übernahme nach dem schreibenden Lauf
+// ablegt (altsoftware.Ergebnis). Ohne diesen Befund erführe die Alarm-Mail nichts von einer
+// abgebrochenen oder unvollständigen Übernahme.
 func pruefeAltsoftwareUebernahme(l Lage) Befund {
 	b := Befund{Bereich: "Altsoftware-Übernahme"}
 	e := l.AltsoftwareUebernahme
@@ -26,7 +25,11 @@ func pruefeAltsoftwareUebernahme(l Lage) Befund {
 		return b
 	}
 	am := e.Zeitpunkt.In(schulzeit.Zone()).Format("02.01.2006 15:04")
-	protokoll := fmt.Sprintf("Das Protokoll %s liegt im Verzeichnis, in dem der Befehl lief.", e.Protokoll)
+	// Der Lauf im Programm hält sein Protokoll nur im Speicher.
+	protokoll := "Das Protokoll zeigt die Seite der Übernahme bis zum nächsten Neustart des Programms."
+	if e.Protokoll != "" {
+		protokoll = fmt.Sprintf("Das Protokoll %s liegt im Verzeichnis, in dem der Befehl lief.", e.Protokoll)
+	}
 	if l.Jetzt.Sub(e.Zeitpunkt) > altsoftwareBefundDauer {
 		b.Stufe = StufeOK
 		b.Befund = fmt.Sprintf("Letzte Übernahme am %s: %s", am, altsoftwareZusammenfassung(e.Abgebrochen, e.Vollstaendig, e.Fehler, e.Warnungen))
@@ -36,8 +39,8 @@ func pruefeAltsoftwareUebernahme(l Lage) Befund {
 	case e.Abgebrochen:
 		b.Stufe = StufeKritisch
 		b.Befund = fmt.Sprintf("Die Übernahme am %s ist abgebrochen; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))
-		b.Folge = "Der Bestand aus Altsoftware ist nur zum Teil angekommen"
-		b.Abhilfe = protokoll + " Die Ursache steht in der Ausgabe des Befehls und im Protokoll; danach die Übernahme neu starten"
+		b.Folge = "Aus Altsoftware ist nichts angekommen: Ein abgebrochener Lauf schreibt nichts"
+		b.Abhilfe = protokoll + " Die Ursache steht in der Ausgabe des Laufs und im Protokoll; danach die Übernahme neu starten"
 	case !e.Vollstaendig:
 		b.Stufe = StufeKritisch
 		b.Befund = fmt.Sprintf("Die Übernahme am %s ist unvollständig; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))

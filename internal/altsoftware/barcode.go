@@ -10,7 +10,7 @@ import (
 // wird in einer Barcode-Schrift gesetzt, in der jedes Zeichen das Balkenmuster einer
 // Ziffer trägt. Ein Etikett sieht so aus:
 //
-//	8 *pkpööp#-yxccb*
+//	7 *qjpöpö#-yxccv*
 //	│  │      │    ││
 //	│  │      │    │└─ Prüfzeichen
 //	│  │      │    └── Länge der Exemplarnummer (hier 3)
@@ -27,8 +27,7 @@ import (
 // Ziffer steht vor dem Startzeichen, die linke Hälfte wählt je Ziffer zwischen den Reihen
 // `qwertz…` und `asdf…` (die EAN-Parität, aus der ein Scanner die erste Ziffer liest), die
 // rechte Hälfte steht in der Reihe `yxcv…`, das letzte Zeichen ist die EAN-Prüfziffer.
-// An allen 61.520 Exemplaren der Sicherung von 2010 stimmen Parität und Prüfziffer (siehe
-// etikettZiffern).
+// Parität und Prüfziffer prüft etikettZiffern.
 //
 // Ohne die Längenangabe an vorletzter Stelle wäre die Nummer übrigens nicht eindeutig
 // rekonstruierbar: 81 und 810 ergäben beide `100000`.
@@ -140,10 +139,9 @@ func etikettZiffern(roh string) (string, bool) {
 //	rechts mit Nullen         └── Stellenzahl der Exemplarnummer
 //	auf 7 Stellen
 //
-// Belegt an vier gescannten Büchern (278912 → 2789120012367, 289123 → 2891230012363,
-// 76887 → 7688700012351, 256789 → 2567890012363) und an allen 61.520 Druckzeichenketten
-// der Sicherung von 2010 (61.518 gleich; die zwei anderen tragen in der Spalte die
-// Bibliotheksnummer 0, auf dem Etikett 0123).
+// Belegt an gescannten Büchern und an den Druckzeichenketten einer ganzen Sicherung; die Nummern
+// hier sind erfunden. Trägt die Spalte eine andere Bibliotheksnummer als das Etikett, etwa 0,
+// weichen beide ab.
 //
 // Der Scanner rechnet denselben Wert zurück (dekodiereAltsoftwareEtikett in internal/service);
 // dass Übernahme und Scanner übereinstimmen, prüft

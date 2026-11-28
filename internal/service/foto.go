@@ -52,7 +52,7 @@ func SchreibeLeserFoto(ctx context.Context, pool db.Pool, leserID string, base64
 
 	// Die Umwandlung in WebP rechnet nur auf den übergebenen Bytes; scheitert sie, liegt es am
 	// Bild (kein JPEG oder PNG, zu groß), nicht am Server.
-	webp, err := imageutil.AlsWebP(bild, 80)
+	webp, err := imageutil.AlsWebP(bild, imageutil.FotoQualitaet)
 	if err != nil {
 		return "", fmt.Errorf("%w: %w", ErrFotoUnlesbar, err)
 	}

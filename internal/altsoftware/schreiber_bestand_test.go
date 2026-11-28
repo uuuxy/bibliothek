@@ -88,7 +88,7 @@ func TestFelder(t *testing.T) {
 		t.Fatalf("NewProtokoll: %v", err)
 	}
 
-	s := &Schreiber{prot: prot}
+	s := &schreiber{prot: prot}
 	ab := &Altbestand{
 		Verlage:     map[string]string{"V1": "Ein Verlag"},
 		Signaturen:  map[string]string{"T1": "Sig 123"},
@@ -135,7 +135,7 @@ func TestFelder_LeererHaupttitel(t *testing.T) {
 		t.Fatalf("NewProtokoll: %v", err)
 	}
 
-	s := &Schreiber{prot: prot}
+	s := &schreiber{prot: prot}
 	ab := &Altbestand{}
 	l := &bestandslauf{s: s, ab: ab}
 

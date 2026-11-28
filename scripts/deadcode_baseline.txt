@@ -78,7 +78,7 @@ internal/smtptest/text.go: unreachable func: leseText
 # Altsoftware-Migration (nächster Lauf nach frischem Altsoftware-Backup). barcodeInhalt
 # liest aus Altsoftwares Druckzeichenkette (dem EAN-13 in der Setzform einer
 # EAN-13-Schrift) Exemplar- und Bibliotheksnummer und dient als Gegenprobe zu den
-# Spalten — 61.520 von 61.520 stimmen überein. Der Lauf hängt an ALTSOFTWARE_CSV_DIR
+# Spalten. Der Lauf hängt an ALTSOFTWARE_CSV_DIR
 # und braucht die echten Altdaten, die nicht im Repo liegen. Den EAN-13 selbst
 # liest seit dem 28.09.2026 etikettZiffern im Schreibpfad (über entschluessele,
 # deshalb steht das hier nicht mehr); barcodeInhalt bleibt die Gegenprobe.
