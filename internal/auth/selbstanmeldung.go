@@ -17,7 +17,7 @@ import (
 // bekommt einen inaktiven Eintrag. Anmelden kann er sich damit nicht, denn die Anmeldung lehnt
 // inaktive Konten ab. Die Bibliothek sieht die Anfrage und schaltet frei.
 //
-// Der Grund: Das Kollegium umfasst rund 160 Personen. Alle vorab von Hand anzulegen ist Arbeit,
+// Der Grund: Ein Kollegium umfasst weit über hundert Personen. Alle vorab von Hand anzulegen ist Arbeit,
 // die niemand macht, und ohne Konto kommt keine Lehrkraft an die Reservierung von
 // Klassensätzen. Die Selbstanmeldung dreht das um: Ein Eintrag entsteht nur für die, die das
 // Programm auch benutzen wollen.

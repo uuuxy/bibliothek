@@ -7,7 +7,7 @@ import { apiGet } from '../../apiFetch.js';
  * (SchlagworteKategorie) und von der Wortsuche im Zusammenführen-Dialog
  * (SchlagwortPflegeDialog) — eine Suche, eine Regel.
  *
- * Am Server, nicht im Browser: Littera bringt 13.207 Wörter mit, und eine Suche nur in den
+ * Am Server, nicht im Browser: Littera bringt tausende Wörter mit, und eine Suche nur in den
  * ersten Tausend fände die übrigen weder, noch ließen sie sich als Filter markieren.
  * Dasselbe Muster wie die Leserdatei (leser/schuelerSuche.svelte.js): Tippen wird
  * entprellt, und nur die jüngste Anfrage schreibt die Liste.

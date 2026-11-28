@@ -603,7 +603,7 @@ Der Zugang zum System ist strikt reglementiert und wird durch ein Role-Based Acc
 - **Sitzung:** ein JWT im HttpOnly-Cookie; zu jeder Anmeldung gehört eine Zeile in `sitzungen`, und der Server liest bei jeder Anfrage, ob sie gesperrt ist (`internal/auth/sitzungen.go`). Gesperrt ist sie auch 10 Stunden nach der letzten Passworteingabe, gleich wie oft das Token dazwischen erneuert wurde; das Passwort am Sperrbildschirm beginnt die 10 Stunden neu.
 - **Inaktivität:** Nach 5 Minuten ohne Bedienung leert sich die Theke (kein geladener Schüler mehr), nach 15 Minuten kommt der Sperrbildschirm — Entsperren mit dem eigenen Passwort oder Abmelden. Beide Fristen stehen in den Einstellungen („Datenschutz & Sitzung", 0 = aus). Die Sitzung läuft dabei weiter, der Server sperrt sie aber: Bis das Passwort eingegeben ist, beantwortet er keine Anfrage, auch nicht nach dem Neuladen oder in einem neuen Tab (entschieden am 01.10.2026). Ist der Mailserver nicht erreichbar, schließt das Passwort der Anmeldung trotzdem auf.
 - **Brute-Force-Schutz:** Fehlversuche werden je Eingabe und Adresse gezählt und sperren die Anmeldung für eine Weile ([SECURITY.md](SECURITY.md)).
-- **Selbstanmeldung des Kollegiums (`SELBSTANMELDUNG_DOMAIN`, `internal/auth/selbstanmeldung.go`):** damit niemand rund 160 Lehrkräfte vorab von Hand anlegt. Meldet sich ein Postfach der eingetragenen Schuldomain an, das noch kein Konto hat, entsteht ein **inaktiver** Eintrag mit Rolle `kollegium` (Name aus `vorname.nachname@…` geraten, `zugang_beantragt_am` gesetzt, Audit-Zeile `SELBSTANMELDUNG`); die Lehrkraft liest „Zugang beantragt. Die Bibliothek muss ihn noch freischalten.“, kein Fehlversuch wird gezählt. Unter Benutzer & Rechte steht der Eintrag als „Zugang beantragt“ mit Zähler oben; „Aktiv“ setzen schaltet frei, danach sieht die Person nur „Mein Portal“. Ein Antrag verfällt nicht von selbst (entschieden am 22.09.2026): Er bleibt sichtbar, bis jemand freischaltet oder löscht; ein stiller Verfall nähme eine echte Anfrage weg, ohne dass sie je jemand gesehen hätte. Wird das aus Datenschutzgründen anders gewollt, gehört die Frist zu den Löschfristen, nicht als Sonderregel hierher. IMAP beantwortet „wer bist du“, nicht „darfst du rein“ — die Freischaltung bleibt bewusst bei der Schule (ein Schülerpostfach derselben Domain würde sonst ebenfalls hereinkommen). Ist die Variable leer, ist der Weg zu: richtige Zugangsdaten enden dann in „Anmeldung fehlgeschlagen“, die Selbstprüfung meldet das als Warnung. Wer in Bibliothek oder LMF mitarbeitet (Mitarbeiter, Helfer), wird weiterhin von Hand angelegt.
+- **Selbstanmeldung des Kollegiums (`SELBSTANMELDUNG_DOMAIN`, `internal/auth/selbstanmeldung.go`):** damit niemand das ganze Kollegium vorab von Hand anlegt. Meldet sich ein Postfach der eingetragenen Schuldomain an, das noch kein Konto hat, entsteht ein **inaktiver** Eintrag mit Rolle `kollegium` (Name aus `vorname.nachname@…` geraten, `zugang_beantragt_am` gesetzt, Audit-Zeile `SELBSTANMELDUNG`); die Lehrkraft liest „Zugang beantragt. Die Bibliothek muss ihn noch freischalten.“, kein Fehlversuch wird gezählt. Unter Benutzer & Rechte steht der Eintrag als „Zugang beantragt“ mit Zähler oben; „Aktiv“ setzen schaltet frei, danach sieht die Person nur „Mein Portal“. Ein Antrag verfällt nicht von selbst (entschieden am 22.09.2026): Er bleibt sichtbar, bis jemand freischaltet oder löscht; ein stiller Verfall nähme eine echte Anfrage weg, ohne dass sie je jemand gesehen hätte. Wird das aus Datenschutzgründen anders gewollt, gehört die Frist zu den Löschfristen, nicht als Sonderregel hierher. IMAP beantwortet „wer bist du“, nicht „darfst du rein“ — die Freischaltung bleibt bewusst bei der Schule (ein Schülerpostfach derselben Domain würde sonst ebenfalls hereinkommen). Ist die Variable leer, ist der Weg zu: richtige Zugangsdaten enden dann in „Anmeldung fehlgeschlagen“, die Selbstprüfung meldet das als Warnung. Wer in Bibliothek oder LMF mitarbeitet (Mitarbeiter, Helfer), wird weiterhin von Hand angelegt.
 
 ### 12.2. Vier Rollen und ein Grundzustand
 
@@ -825,7 +825,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   eine vorhandene Schreibweise gewinnt, denn die Identität eines Worts ist seine Kleinschreibung
   (eindeutiger Index auf `lower(wort)`).
   - **Pflege** unter _Einstellungen → Schlagworte_ (`edit_books`): Gesucht wird am Server über Wörter
-    und Verweise, höchstens 200 Zeilen je Antwort mit der Zahl der Treffer (Littera bringt 13.207 mit).
+    und Verweise, höchstens 200 Zeilen je Antwort mit der Zahl der Treffer (Littera bringt tausende Wörter mit).
     Umbenennen und Zusammenführen ändern alle Titel auf einmal und lassen die alte Schreibweise
     wahlweise als **Verweis** stehen (Pflichtfeld `alte_als_verweis`, das Kästchen steht auf
     „behalten“). Ein Verweis leitet eine Schreibweise auf ein Wort („Tierfantasy“ → „Fantasy“); wer ihn
@@ -863,8 +863,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
 - **Titel löschen:** ein Weg für einen und für mehrere Titel, `DELETE /api/books` mit Titeln, Grund
   und den bestätigten verliehenen Exemplaren (`repository.TitelAbfragen.LoescheTitel`); Buchakte,
   Buchmaske und Mehrfachauswahl öffnen denselben Dialog (`components/buchakte/titelLoeschen.js`). Er
-  fragt nach dem Grund für die Exemplare im Haus: „Alter Bestand“ (vorgewählt: In Littera standen 10.275
-  von 14.158 Abgängen mit Grund unter „Alter Bestand“, „veraltet“ und „al“, und M3 verlangt bei
+  fragt nach dem Grund für die Exemplare im Haus: „Alter Bestand“ (vorgewählt: In Littera stand der
+  größte Teil der Abgänge mit Grund unter „Alter Bestand“, „veraltet“ und „al“, und M3 verlangt bei
   Radio-Buttons eine Vorauswahl),
   „Beschädigt“, „Verlust“, „Falsch angelegt“. Freitext gibt es nicht: Littera hatte 22 Schreibweisen
   für vier Bedeutungen, ein Viertel ohne Grund, und das Abgangsbuch filtert nach dem Grund. Die Gründe
@@ -1257,7 +1257,7 @@ Gehalten von den Browser-Tests `frontend/e2e/theke-ohne-netz-*.spec.js` und
 Wer sich mit einem Postfach der Schuldomäne (`SELBSTANMELDUNG_DOMAIN`) anmeldet und noch kein
 Konto hat, bekommt einen **inaktiven** Eintrag; anmelden kann er sich damit nicht. Die
 Anfrage erscheint unter _Benutzer & Rechte → Zugangsanfragen_ und wird dort freigeschaltet
-(`internal/auth/selbstanmeldung.go`). Ohne diesen Weg müssten ~160 Lehrkräfte vorab von Hand angelegt
+(`internal/auth/selbstanmeldung.go`). Ohne diesen Weg müsste das ganze Kollegium vorab von Hand angelegt
 werden — was niemand tut.
 
 ### 18.6 Hinweise beim Ausgeben von Schulbüchern

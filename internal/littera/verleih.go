@@ -39,9 +39,8 @@ func datumAus(roh string) (time.Time, bool) {
 // geburtsdatumAus liest ein Geburtsdatum und holt es zurück in die Vergangenheit.
 //
 // Die Jahrhundertgrenze bei „06" liegt in Go fest auf 69: 69–99 werden 19xx, 00–68
-// werden 20xx. Für Ausleihdaten stimmt das, für Geburtsdaten nicht. Gemessen am
-// Altbestand landen 69 Personen — Lehrkräfte der Jahrgänge 1946 bis 1968 — dadurch in
-// den Jahren 2046 bis 2068.
+// werden 20xx. Für Ausleihdaten stimmt das, für Geburtsdaten nicht: Eine Lehrkraft,
+// die vor 1969 geboren ist, landete in der Zukunft.
 //
 // Ein Geburtsdatum in der Zukunft ist immer falsch, also wird ein Jahrhundert abgezogen.
 // jetzt wird übergeben, damit der Test nicht von der Systemuhr abhängt.

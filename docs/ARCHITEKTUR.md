@@ -96,7 +96,7 @@ verliert (Q2 vor Q4).
 | Bibliotheksleitung                 | Überblick, Mahnwesen, Bestellung, Statistik; keine Systempflege   | Rolle `leitung` = Admin ohne `manage_users`/`manage_settings`, abgeleitet (Migration 122)  |
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
 | Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Zwei Rechte (`perform_actions`, `view_books`); die Akte hängt an `view_students`           |
-| Kollegium (~160 Lehrkräfte)        | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
+| Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
 | Schüler und Eltern                 | Sehen, ob ein Buch da ist, ohne Konto                             | Öffentlicher Katalog und Monitor nur mit Titeldaten                                        |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
 | Datenschutzbeauftragte(r)          | Fristen, Rechtsgrundlagen, Verzeichnis, Auskunft                  | PII-Matrix mit Gate, Löschroutinen, Entwürfe unter `docs/datenschutz/`                     |
@@ -157,7 +157,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | O1  | Ein Entwickler und Betreiber, dieselbe Person  | Was nur durch Disziplin hält, hält nicht: Gates statt Checklisten, `OFFEN.md` als einzige Liste        |
 | O2  | Der Betrieb läuft, während gebaut wird         | Migrationen laufen idempotent beim Start; ein Deploy beendet SSE sauber (A6)                           |
 | O3  | Lernmittelfreiheit ist Landesrecht             | Schuljahresende, Ersatzwert-Staffel und Bescheid sind Vorgaben; die Staffel ist ein Vorschlag mit Herleitung |
-| O4  | ~160 Lehrkräfte legt niemand von Hand an       | Selbstanmeldung über die Schuldomain, Freischaltung bei der Schule                                    |
+| O4  | Das Kollegium legt niemand von Hand an         | Selbstanmeldung über die Schuldomain, Freischaltung bei der Schule                                    |
 | O5  | Anforderungsprotokoll der Schule               | Alte Aufdrucke bleiben lesbar (A14); ein Lernmittel kann mehrere Jahre beim Kind bleiben (`mehrjahresband`); Abweichungen im Mahnwesen in [mittel_konzept.md](mittel_konzept.md), Abschnitt 3 |
 | O6  | Kein Passwort-Selbstservice                    | Passwörter und Konten liegen beim Schul-IT-Betrieb                                                     |
 | O7  | Littera-Altbestand verlustfrei übernehmen      | Eine Transaktion, darin ein Savepoint je Datensatz; Probelauf, Abgleich gegen den Zeilenzuwachs        |
@@ -211,7 +211,7 @@ graph TB
         MA[Bibliotheks-<br/>Mitarbeiter]
         LTG[Bibliotheks-<br/>leitung]
         HELF[Helfer]
-        KOLL[Kollegium<br/>~160 Lehrkräfte]
+        KOLL[Kollegium]
         SEK[Sekretariat]
     end
     subgraph Öffentlich

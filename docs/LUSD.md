@@ -254,7 +254,7 @@ im Bericht ergibt kein Paar — dann §5.
 ## 9. Geprüft in Schulgröße
 
 Am 02.09.2026 lief der Import am lokalen Stack über die Oberfläche: zuerst mit zwei echten
-Exporten der Schule (126 und 31 Schüler), dann mit einem erzeugten Bestand über drei
+Exporten der Schule, dann mit einem erzeugten Bestand über drei
 Schuljahre. Gezählt wurde nach jedem Schritt an der Datenbank.
 
 | Schritt                    | Was die Datei enthielt                                                                                                              | Ergebnis                                                                                                                             |

@@ -7,7 +7,7 @@ vi.mock('../../../apiFetch.js', () => ({ apiGet: vi.fn(), apiPut: vi.fn(), apiPo
 
 // Die Pflegeseite sucht seit dem 30.09.2026 am Server über alle Wörter (docs/OFFEN.md 4.20).
 // Bis dahin lud sie die ersten 5.000 in alphabetischer Folge und suchte im Browser nur
-// darunter; die 13.207 Wörter aus Littera hätten zu zwei Dritteln gefehlt.
+// darunter; die Wörter aus Littera hätten zum größten Teil gefehlt.
 
 /** @param {string} wort @param {object} [extra] */
 const zeile = (wort, extra = {}) => ({

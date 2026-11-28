@@ -13,8 +13,8 @@ import (
 // Littera führt alle Personen in einer Tabelle `Leser` — Schüler, Lehrkräfte,
 // Praktikanten, das Sekretariat und sogar Sammelkonten der Fachbereiche. Diese
 // Anwendung trennt sie: Schüler nach `schueler`, alle anderen ins Kollegium, jeweils mit
-// ihrer Art an der Leserzeile (leser.art, zielArt). Ohne diese Einordnung landeten
-// 158 Lehrkräfte in der Schülerdatei.
+// ihrer Art an der Leserzeile (leser.art, zielArt). Ohne diese Einordnung landete das
+// Kollegium in der Schülerdatei.
 //
 // Die Unterscheidung steht in den Daten selbst und muss nicht geraten werden:
 // `Leser.Lesergruppe` → `Leser_UG.Untergruppe`.
