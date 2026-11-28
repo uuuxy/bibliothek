@@ -168,7 +168,7 @@
 					<div class="flex-1 bg-scrim/32"></div>
 					<div
 						data-testid="passbild-ausschnitt"
-						class="flex aspect-3/4 shrink-0 items-center justify-center border border-outline-variant {hochkant
+						class="flex aspect-4/5 shrink-0 items-center justify-center border border-outline-variant {hochkant
 							? 'w-full'
 							: 'h-full'}"
 					>
@@ -183,7 +183,7 @@
 
 			<div class="flex items-center justify-between gap-4">
 				<p class="text-sm text-on-surface-variant">
-					Gespeichert wird der helle Ausschnitt im Hochformat 3:4
+					Gespeichert wird der helle Ausschnitt im Hochformat 4:5
 				</p>
 				<Button onclick={nehmeFotoAuf} disabled={isCapturing} class="shrink-0">
 					{#if isCapturing}

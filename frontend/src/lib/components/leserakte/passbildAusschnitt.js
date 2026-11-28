@@ -1,5 +1,5 @@
 /** Form des gespeicherten Passbilds, Breite zu Höhe. */
-export const PASSBILD_BILDFORM = 3 / 4;
+export const PASSBILD_BILDFORM = 4 / 5;
 
 /**
  * Der größte mittige Ausschnitt eines Kamerabilds in der Form des Passbilds, in Bildpunkten.
