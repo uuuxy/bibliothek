@@ -32,17 +32,17 @@ const sqlAusleiheEinfuegen = `
 		 ist_handapparat, mahnstufe, erfasst_am)
 	VALUES ($1,$2,$3,$4,$5,$6,$7,$3)`
 
-// SchreibeAusleihen überträgt die Ausleihen.
+// schreibeAusleihen überträgt die Ausleihen.
 //
 // Der Fremdschlüssel auf den Leser zeigt in Littera auf Leser.Buchungsnummer, nicht
-// auf die Lesernummer — über die zweite träfen nur 792 von 15.615 Zeilen, und die
+// auf die Lesernummer — über die zweite träfe nur ein kleiner Teil der Zeilen, und die
 // getroffenen wären die falschen Personen.
 //
 // Geschrieben wird nur, was beide Enden findet. Eine Ausleihe ins Leere wäre ein
 // Fremdschlüsselfehler und risse den Lauf mitten in der Transaktion ab; sie
 // stillschweigend zu verwerfen verschwiege, dass ein Buch verliehen war. Also: einzeln
 // überspringen und einzeln melden.
-func (s *Schreiber) SchreibeAusleihen(
+func (s *schreiber) schreibeAusleihen(
 	ctx context.Context, ab *Altbestand, bestand BestandBericht, personen PersonenBericht,
 ) (AusleihBericht, error) {
 	bericht := AusleihBericht{QuellAusleihen: len(ab.Ausleihen)}
@@ -78,7 +78,7 @@ type buchbar struct {
 func (b buchbar) istOffen() bool { return b.RueckgabeAm == nil }
 
 type ausleihlauf struct {
-	s         *Schreiber
+	s         *schreiber
 	bericht   *AusleihBericht
 	exemplare map[string]string    // Littera-Exemplar → UUID
 	entleiher map[string]Zielleser // Littera-Leser → Ziel
@@ -178,7 +178,7 @@ func (l *ausleihlauf) verarbeiteAlle(ctx context.Context, ausleihen []buchbar) e
 }
 
 func (l *ausleihlauf) verarbeiteBatch(ctx context.Context, batch []buchbar) error {
-	tx, err := l.s.pool.Begin(ctx)
+	tx, err := l.s.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("konnte die Transaktion nicht öffnen: %w", err)
 	}
@@ -233,7 +233,7 @@ func (l *ausleihlauf) schreibeAusleihe(ctx context.Context, tx pgx.Tx, a buchbar
 }
 
 // frist liefert die Rückgabefrist. ausleihen.rueckgabe_frist ist NOT NULL; im Altbestand
-// trägt jede der 15.615 Zeilen eine Frist. Fehlt sie doch einmal, gilt das Verleihdatum —
+// trägt jede Zeile eine Frist. Fehlt sie doch einmal, gilt das Verleihdatum —
 // die Ausleihe erscheint dann als überfällig, was näher an der Wahrheit liegt als eine
 // erfundene Frist in der Zukunft.
 func (l *ausleihlauf) frist(a Ausleihe) time.Time {

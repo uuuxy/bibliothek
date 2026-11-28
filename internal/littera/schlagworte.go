@@ -15,9 +15,7 @@ import (
 // wie die Verfasser über Personen und Personen_Zuordnung (personen.go).
 //
 // Die Verweise (Verweise_Schlagworte, Verweis_Zu_Schlagworte) werden gezählt, nicht
-// übernommen: In der Sicherung von 2010 sind beide Tabellen leer, und wie Littera sie
-// verknüpft, ist an echten Daten nicht zu sehen. Geraten wird nicht; stehen in einer Sicherung
-// welche, nennt der Lauf die Zahl.
+// übernommen (docs/OFFEN.md 4.20); der Lauf nennt die Zahl.
 
 // SchlagwortQuelle ist, was der Export über die Schlagworte sagt.
 type SchlagwortQuelle struct {
@@ -33,14 +31,13 @@ type SchlagwortQuelle struct {
 }
 
 // Die Interessenkreise kommen als Schlagworte mit. Littera führt sie als eigene Liste, gedacht
-// als „thematische Gliederung des Belletristikbereiches (z.B. Krimi, Heimat)" (Handbuch). An
-// dieser Schule sind es Zielgruppen: in der Sicherung von 2010 36 Werte an 8.902 Titeln,
-// Sekundarstufe 1 und 2, Lehrer (1.813 Titel), Referendare (986), DAZ-Schüler (209). Die Form
+// als „thematische Gliederung des Belletristikbereiches (z.B. Krimi, Heimat)" (Handbuch). Eine
+// Schule kann darin Zielgruppen führen: Sekundarstufe 1 und 2, Lehrer, Referendare. Die Form
 // gleicht den Schlagworten: Tabelle Interessenskreis (Buchungsnummer → Interessenskreis), über
 // IntZuMed den Titeln zugeordnet. Littera selbst kann jeden Interessenkreis samt aller Titel in
-// ein Schlagwort umwandeln; hier geschieht das beim Schreiben (SchreibeSchlagworte), und die
-// Stufe ergibt die Jahrgangsspanne (lernmittelUndFach), wie im Katalogisat-Import. An Lesern
-// (IntZuLeser) hat die Schule sie nie benutzt; die Tabelle wird nicht gelesen.
+// ein Schlagwort umwandeln; hier geschieht das beim Schreiben (schreibeSchlagworte), und die
+// Stufe ergibt die Jahrgangsspanne (lernmittelUndFach), wie im Katalogisat-Import. Die
+// Zuordnung an Lesern (IntZuLeser) wird nicht gelesen.
 
 // leseSchlagworte liest die Tabelle `Schlagworte` als Buchungsnummer → Wort.
 func leseSchlagworte(r io.Reader) (map[string]string, error) {
@@ -157,8 +154,6 @@ func spaltenDa(zeilen []map[string]string, namen ...string) error {
 // den Schlagworten, wo die Signatur keins nennt — dieselbe Reihenfolge wie der
 // Katalogisat-Import (kategorisiere in internal/service/import_littera_xml.go), und wie dort nur,
 // wenn die Schlagworte genau ein Fach nennen: lieber leer als falsch (lmf.FachAusSchlagworten).
-// In der Sicherung von 2010 tragen 258 Titel ein Fach aus der Signatur, aus den Schlagworten
-// 2.945 mehr.
 // ausSchlagworten sagt, ob das Fach aus den Schlagworten kam.
 //
 // Die Jahrgangsspanne kommt aus den Interessenkreisen, wo die Signatur keine nennt

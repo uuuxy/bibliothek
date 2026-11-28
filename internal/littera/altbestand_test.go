@@ -17,8 +17,7 @@ import (
 //	LITTERA_CSV_DIR=... go test ./internal/littera/
 //
 // Der Kern ist die Prüfung auf verwaiste Exemplare: Findet auch nur eines seinen Titel nicht,
-// stimmt die Zuordnung über den Fremdschlüssel nicht. Der Altbestand der Schule hat 10.732
-// Titel, 61.520 Exemplare und kein verwaistes.
+// stimmt die Zuordnung über den Fremdschlüssel nicht.
 func TestEchterAltbestand(t *testing.T) {
 	basis := os.Getenv("LITTERA_CSV_DIR")
 	if basis == "" {
@@ -99,7 +98,7 @@ func pruefeEtiketten(t *testing.T, exemplare []Exemplar) {
 			continue
 		}
 		if spalte, _ := zifferngefuellt(e.Bibliotheksnummer, etikettBibLaenge); spalte != bib {
-			andereBib++ // am Altbestand zweimal: Spalte 0, Etikett 0395 — die Übernahme nimmt das Etikett
+			andereBib++ // Spalte 0, Etikett 0123 — die Übernahme nimmt das Etikett
 			continue
 		}
 		if gerechnet, _ := EtikettBarcode(e.Exemplarnummer, e.Bibliotheksnummer); gerechnet != ean {
@@ -140,8 +139,8 @@ func pruefeLeserEinordnung(t *testing.T, basis string) []Leser {
 	}
 	t.Cleanup(func() { _ = gf.Close() }) //nolint:errcheck // Testaufraeumen
 	obergruppen := map[string]string{}
-	if istVorhanden(basis, dateiLeserOG) {
-		if obergruppen, err = mitDatei(basis, dateiLeserOG, leseObergruppen); err != nil {
+	if istVorhanden(os.DirFS(basis), dateiLeserOG) {
+		if obergruppen, err = mitDatei(os.DirFS(basis), dateiLeserOG, leseObergruppen); err != nil {
 			t.Fatalf("Obergruppen: %v", err)
 		}
 	}
@@ -265,14 +264,14 @@ func pruefeAusleihen(t *testing.T, basis string, leser []Leser, exemplare []Exem
 	}
 	// Der Entleiher muss immer gefunden werden: Verleih.Leser zeigt auf
 	// Leser.Buchungsnummer. Waere hier auch nur eine Zeile offen, haette man den
-	// falschen Schluessel erwischt (ueber Lesernummer treffen nur 792 von 15.615).
+	// falschen Schluessel erwischt; ueber die Lesernummer trifft nur ein kleiner Teil.
 	if ohneLeser > 0 {
 		t.Errorf("%d Ausleihen finden ihren Entleiher nicht — falscher Fremdschluessel?", ohneLeser)
 	}
 
 	// Beim Exemplar ist eine verschwindende Zahl Datenfehler in Littera, kein
-	// Zuordnungsfehler. Ein nennenswerter Anteil waere dagegen der falsche Schluessel
-	// (ueber Exemplarnummer treffen nur 7.985 von 15.615).
+	// Zuordnungsfehler. Ein nennenswerter Anteil waere dagegen der falsche Schluessel;
+	// ueber die Exemplarnummer trifft nur etwa die Haelfte.
 	if ohneExemplar*1000 > len(ausleihen) {
 		t.Errorf("%d von %d Ausleihen finden ihr Exemplar nicht — das ist zu viel fuer Datenfehler",
 			ohneExemplar, len(ausleihen))
@@ -343,7 +342,7 @@ func pruefeAutorenAbdeckung(t *testing.T, basis string, titel []Titel) {
 	}
 	// Und die Gegenprobe auf die Qualität: Das Verfasserfeld wurde in dieser Bibliothek
 	// jahrelang auch zum Kennzeichnen des Bestands benutzt. Ohne bestandsmarken stuende
-	// bei 7.131 Titeln „Buchbestand Bibliothek" mitten in der Autorenangabe — eine hohe
+	// bei den meisten Titeln „Buchbestand Bibliothek" mitten in der Autorenangabe — eine hohe
 	// Abdeckung, die im Katalog schlicht falsch ist.
 	verschmutzt := 0
 	for _, ti := range mitAutoren(titel, autoren) {

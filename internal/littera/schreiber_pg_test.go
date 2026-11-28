@@ -37,7 +37,7 @@ func titel(id, name, isbn string) Titel {
 
 // testBibliothek ist die Bibliotheksnummer der Schule; sie geht in jeden Etikett-Barcode
 // ein (siehe EtikettBarcode).
-const testBibliothek = "395"
+const testBibliothek = "123"
 
 // etikett liefert den Barcode, den ein Scanner bei dieser Exemplarnummer lesen würde.
 func etikett(t *testing.T, exemplarnummer string) string {
@@ -71,7 +71,7 @@ func TestBestandUeberlebtEinzelnenZeilenfehler(t *testing.T) {
 	ab := bestand(titel("1", "Erster", ""), titel("2", "Kollidiert", ""), titel("3", "Dritter", ""))
 	erzwingeZeilenfehler(t, pool, "buecher_titel", "titel", "Kollidiert")
 
-	bericht, err := s.SchreibeBestand(context.Background(), ab)
+	bericht, err := s.schreibeBestand(context.Background(), ab)
 	if err != nil {
 		t.Fatalf("ein Datensatzfehler darf den Lauf nicht abbrechen: %v", err)
 	}
@@ -107,9 +107,9 @@ func TestExemplarOhneTitelStehtImProtokoll(t *testing.T) {
 	ab := bestand(titel("1", "Ein Buch", ""))
 	ab.ExemplareOhneTitel = []Exemplar{{ID: "E99", Exemplarnummer: "990", Bibliotheksnummer: testBibliothek, TitelID: "77"}}
 
-	bericht, err := s.SchreibeBestand(context.Background(), ab)
+	bericht, err := s.schreibeBestand(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.QuellExemplare != 2 || bericht.OhneTitel != 1 || bericht.Exemplare != 1 {
 		t.Errorf("Quelle 2, ohne Titel 1, geschrieben 1 erwartet, gemeldet: %+v", bericht)
@@ -138,7 +138,7 @@ func TestTitelKommtGanzOderGarNicht(t *testing.T) {
 	// Das zweite von drei Exemplaren scheitert — der Titel selbst steht dann schon.
 	erzwingeZeilenfehler(t, pool, "buecher_exemplare", "barcode_id", etikett(t, "700"))
 
-	bericht, err := s.SchreibeBestand(context.Background(), ab)
+	bericht, err := s.schreibeBestand(context.Background(), ab)
 	if err != nil {
 		t.Fatalf("ein Exemplarfehler ist ein Datensatzfehler, kein Abbruch: %v", err)
 	}
@@ -165,8 +165,8 @@ func TestStockEntsprichtDenExemplaren(t *testing.T) {
 			Exemplarnummer: strconv.Itoa(900 + i), Bibliotheksnummer: testBibliothek, TitelID: "9"})
 	}
 
-	if _, err := s.SchreibeBestand(context.Background(), ab); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(context.Background(), ab); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	var exemplare int
 	err := pool.QueryRow(context.Background(), `
@@ -181,17 +181,17 @@ func TestStockEntsprichtDenExemplaren(t *testing.T) {
 }
 
 // TestDoppelteISBNKostetDieISBNNichtDasBuch: buecher_titel.isbn ist UNIQUE, und im
-// Altbestand tragen 1.100 Titel eine doppelt vergebene ISBN. Ohne Abwertung wären das
-// 1.100 verlorene Titel samt Exemplaren.
+// Altbestand tragen viele Titel eine doppelt vergebene ISBN. Ohne Abwertung wären das
+// verlorene Titel samt Exemplaren.
 func TestDoppelteISBNKostetDieISBNNichtDasBuch(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	s, protokoll := testSchreiber(t, pool, nil)
 
 	ab := bestand(titel("1", "Erstausgabe", isbnA), titel("2", "Nachdruck", isbnA))
-	bericht, err := s.SchreibeBestand(context.Background(), ab)
+	bericht, err := s.schreibeBestand(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.Titel != 2 || bericht.Uebersprungen != 0 {
 		t.Fatalf("beide Titel müssen ankommen, gemeldet: %+v", bericht)
@@ -214,9 +214,9 @@ func TestISBNReservierungWirdBeiRuecknahmeFrei(t *testing.T) {
 	ab := bestand(titel("1", "Kollidiert", isbnA), titel("2", "Kommt durch", isbnA))
 	erzwingeZeilenfehler(t, pool, "buecher_titel", "titel", "Kollidiert")
 
-	bericht, err := s.SchreibeBestand(context.Background(), ab)
+	bericht, err := s.schreibeBestand(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.Titel != 1 || bericht.Uebersprungen != 1 {
 		t.Fatalf("1 übernommen / 1 übersprungen erwartet, gemeldet: %d / %d", bericht.Titel, bericht.Uebersprungen)
@@ -239,9 +239,9 @@ func TestVorhandeneISBNKollidiertNicht(t *testing.T) {
 		t.Fatalf("Vorbedingung: %v", err)
 	}
 
-	bericht, err := s.SchreibeBestand(context.Background(), bestand(titel("1", "Littera-Fassung", isbnB)))
+	bericht, err := s.schreibeBestand(context.Background(), bestand(titel("1", "Littera-Fassung", isbnB)))
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.Titel != 1 || bericht.Uebersprungen != 0 {
 		t.Errorf("der Titel muss ohne ISBN ankommen statt verloren zu gehen, gemeldet: %+v", bericht)
@@ -252,7 +252,7 @@ func TestVorhandeneISBNKollidiertNicht(t *testing.T) {
 	}
 }
 
-// TestBarcodeAusLitteraBleibtErhalten: die Etiketten kleben schon auf 61.520 Büchern.
+// TestBarcodeAusLitteraBleibtErhalten: die Etiketten kleben schon auf den Büchern.
 // Geschrieben werden muss der Wert, den der Scanner liest — der EAN-13 — und nicht die
 // Exemplarnummer, die im Klartext danebensteht. Sonst wäre der ganze Bestand bis zur
 // Neubeklebung nicht auffindbar.
@@ -261,8 +261,8 @@ func TestBarcodeAusLitteraBleibtErhalten(t *testing.T) {
 	leereAlles(t, pool)
 	s, _ := testSchreiber(t, pool, nil)
 
-	if _, err := s.SchreibeBestand(context.Background(), bestand(titel("1", "Ein Buch", ""))); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(context.Background(), bestand(titel("1", "Ein Buch", ""))); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	var barcode string
 	if err := pool.QueryRow(context.Background(),
@@ -282,8 +282,8 @@ func TestBarcodeNeuZiehtAusDerSequenz(t *testing.T) {
 	leereAlles(t, pool)
 	s, _ := testSchreiber(t, pool, func(o *Optionen) { o.Barcodes = BarcodeNeu })
 
-	if _, err := s.SchreibeBestand(context.Background(), bestand(titel("1", "Ein Buch", ""))); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(context.Background(), bestand(titel("1", "Ein Buch", ""))); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	var barcode string
 	if err := pool.QueryRow(context.Background(),
@@ -318,8 +318,8 @@ func TestBarcodeNeuSechsstellig(t *testing.T) {
 	}
 
 	namen := []string{"Erstes Buch", "Zweites Buch", "Drittes Buch"}
-	if _, err := s.SchreibeBestand(ctx, bestand(titel("1", namen[0], ""), titel("2", namen[1], ""), titel("3", namen[2], ""))); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(ctx, bestand(titel("1", namen[0], ""), titel("2", namen[1], ""), titel("3", namen[2], ""))); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	for i, name := range namen {
 		var nummer string
@@ -346,9 +346,9 @@ func TestDoppelterBarcodeWeichtAus(t *testing.T) {
 		Exemplar{ID: "E1b", Exemplarnummer: "101", Bibliotheksnummer: testBibliothek,
 			TitelID: "1"}) // dieselbe Nummer wie E1
 
-	bericht, err := s.SchreibeBestand(context.Background(), ab)
+	bericht, err := s.schreibeBestand(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.Exemplare != 2 || bericht.Uebersprungen != 0 {
 		t.Errorf("beide Exemplare müssen ankommen, gemeldet: %+v", bericht)
@@ -380,8 +380,8 @@ func TestNeueNummerStehtInFehlendeEtiketten(t *testing.T) {
 		ab.Exemplare = append(ab.Exemplare,
 			Exemplar{ID: "E1b", Exemplarnummer: "101", Bibliotheksnummer: testBibliothek,
 				TitelID: "1"}) // dieselbe Nummer wie E1
-		if _, err := s.SchreibeBestand(context.Background(), ab); err != nil {
-			t.Fatalf("SchreibeBestand: %v", err)
+		if _, err := s.schreibeBestand(context.Background(), ab); err != nil {
+			t.Fatalf("schreibeBestand: %v", err)
 		}
 		if n := zaehle(t, pool, aufDerListe); n != 1 {
 			t.Errorf("genau ein Exemplar gehört in die Liste, dort stehen: %d", n)
@@ -397,8 +397,8 @@ func TestNeueNummerStehtInFehlendeEtiketten(t *testing.T) {
 		s, _ := testSchreiber(t, pool, func(o *Optionen) { o.Barcodes = BarcodeNeu })
 
 		ab := bestand(titel("1", "Ein Buch", ""), titel("2", "Noch ein Buch", ""))
-		if _, err := s.SchreibeBestand(context.Background(), ab); err != nil {
-			t.Fatalf("SchreibeBestand: %v", err)
+		if _, err := s.schreibeBestand(context.Background(), ab); err != nil {
+			t.Fatalf("schreibeBestand: %v", err)
 		}
 		if n := zaehle(t, pool, aufDerListe); n != 2 {
 			t.Errorf("beide Exemplare gehören in die Liste, dort stehen: %d", n)
@@ -417,8 +417,8 @@ func TestSignaturLandetAmTitel(t *testing.T) {
 	ab := bestand(titel("1", "Ein Buch", ""))
 	ab.Signaturen["1"] = "LMF Deu 7 / Bie"
 
-	if _, err := s.SchreibeBestand(context.Background(), ab); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(context.Background(), ab); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	var sig string
 	if err := pool.QueryRow(context.Background(), `SELECT signatur FROM buecher_titel`).Scan(&sig); err != nil {
@@ -444,13 +444,13 @@ func TestWiederholterLaufWirdAbgelehnt(t *testing.T) {
 	s, _ := testSchreiber(t, pool, nil)
 	ctx := context.Background()
 
-	if err := s.PruefeZielbestand(ctx); err != nil {
+	if err := PruefeZielbestand(ctx, pool); err != nil {
 		t.Fatalf("die leere Datenbank muss durchgehen: %v", err)
 	}
-	if _, err := s.SchreibeBestand(ctx, bestand(titel("1", "Ein Buch", ""))); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(ctx, bestand(titel("1", "Ein Buch", ""))); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
-	err := s.PruefeZielbestand(ctx)
+	err := PruefeZielbestand(ctx, pool)
 	if err == nil {
 		t.Fatal("nach einem Lauf muss der zweite abgelehnt werden")
 	}
@@ -494,8 +494,8 @@ func erzwingeZeilenfehler(t *testing.T, pool *pgxpool.Pool, tabelle, spalte, wer
 
 func quoteLiteral(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 
-// TestEigentumsvermerkKommtMit: Der Vermerk aus der festen Liste landet am Exemplar — als
-// Eigentum, wo er eindeutig ist, und immer als Wortlaut. Ein Vermerk außerhalb der Liste
+// TestEigentumsvermerkKommtMit: Ein bekannter Vermerk landet am Exemplar — als
+// Eigentum, wo er eindeutig ist, und immer als Wortlaut. Ein unbekannter Vermerk
 // kommt nicht mit und steht mit Exemplarnummer, aber ohne Wortlaut im Protokoll.
 func TestEigentumsvermerkKommtMit(t *testing.T) {
 	pool := pgTestPool(t)
@@ -506,14 +506,15 @@ func TestEigentumsvermerkKommtMit(t *testing.T) {
 	ab := bestand(titel("1", "Nathan der Weise", ""), titel("2", "Schulbuch", ""),
 		titel("3", "Spende", ""), titel("4", "Privat", ""), titel("5", "Ohne", ""))
 	ab.Signaturen["2"] = "LMF Deu 7 / Bie"
-	for i, v := range []string{"land hessen", "Hochtaunuskreis", "Förderverein", "Erika Mustermann", "Bibliothek"} {
+	ab.Vermerke = Vermerkzuordnung{"Musterkreis": mitteltopf.Schultraeger}
+	for i, v := range []string{"land hessen", "Musterkreis", "Förderverein", "Erika Mustermann", "Bibliothek"} {
 		ab.Exemplare[i].Eigentumsvermerk = v
 		ab.Exemplare[i].Signatur = ab.Signaturen[ab.Exemplare[i].TitelID]
 	}
 
-	bericht, err := s.SchreibeBestand(ctx, ab)
+	bericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 
 	// Das Eigentum, das die Regel des ganzen Programms daraus macht (ExemplarTopfSQL).
@@ -533,10 +534,10 @@ func TestEigentumsvermerkKommtMit(t *testing.T) {
 		// Keine LMF-Signatur — die Faustregel sagte Schulträger, Littera sagt Land.
 		{"E1", mitteltopf.Land, "Land Hessen", mitteltopf.Land},
 		// Ein Schulbuch, das Littera dem Schulträger zuschreibt.
-		{"E2", mitteltopf.Schultraeger, "Hochtaunuskreis", mitteltopf.Schultraeger},
+		{"E2", mitteltopf.Schultraeger, "Musterkreis", mitteltopf.Schultraeger},
 		// Der Förderverein ist eine Spende, die eigene Liste der Bücher.
 		{"E3", mitteltopf.Spende, "Förderverein", mitteltopf.Spende},
-		// Nicht in der Liste: kein Wortlaut, Eigentum aus der Faustregel.
+		// Unbekannt: kein Wortlaut, Eigentum aus der Faustregel.
 		{"E4", "", "", mitteltopf.Schultraeger},
 		// Bekannt, ohne Zuordnung: Wortlaut ja, Eigentum aus der Faustregel.
 		{"E5", "", "Bibliothek", mitteltopf.Schultraeger},
@@ -597,9 +598,9 @@ func TestStandortKommtMit(t *testing.T) {
 		"2": {"LMF/Bibliothek"},
 	}
 
-	bericht, err := s.SchreibeBestand(ctx, ab)
+	bericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 
 	lies := func(litteraID string) (standort string, lernmittel bool) {
@@ -645,9 +646,9 @@ func TestUeberlangerStandortWirdGekuerzt(t *testing.T) {
 	ab := bestand(titel("1", "Langer Vermerk", ""))
 	ab.Standortvermerke = map[string][]string{"1": {strings.Repeat("Regal ", 30), strings.Repeat("Schrank ", 20)}}
 
-	bericht, err := s.SchreibeBestand(ctx, ab)
+	bericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.Exemplare != 1 || bericht.Uebersprungen != 0 {
 		t.Fatalf("geschrieben %d Exemplare, übersprungen %d — erwartet 1 und 0", bericht.Exemplare, bericht.Uebersprungen)

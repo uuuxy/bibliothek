@@ -26,9 +26,9 @@ func TestAuflageKommtMit(t *testing.T) {
 		t.Fatalf("Titel lesen: %v", err)
 	}
 
-	bericht, err := s.SchreibeBestand(ctx, bestand(gelesen...))
+	bericht, err := s.schreibeBestand(ctx, bestand(gelesen...))
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.Titel != 3 || bericht.Exemplare != 3 || bericht.Uebersprungen != 0 {
 		t.Fatalf("geschrieben %d Titel und %d Exemplare, übersprungen %d — erwartet 3, 3 und 0",

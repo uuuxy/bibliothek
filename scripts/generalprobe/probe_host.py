@@ -18,7 +18,7 @@ from collections import Counter
 csv.field_size_limit(10**9)
 
 # Litteras Spalte Barcode ist der EAN-13 in EAN-Schrift-Setzform (docs/SCRIPTS.md, Abschnitt 1):
-# „8 *pkpööp#-c.bc-*" — die Tastaturreihen stehen für die Ziffern 1…9, 0. Hier unabhängig von
+# „7 *qjpöpö#-yxccv*" — die Tastaturreihen stehen für die Ziffern 1…9, 0. Hier unabhängig von
 # littera.etikettZiffern gelesen: Die Probe soll prüfen, ob der Wert vom Etikett an der Theke
 # ein Buch findet, nicht ob der Code mit sich selbst übereinstimmt.
 ZIFFER = {z: (i + 1) % 10 for reihe in ("qwertzuiop", "asdfghjklö", "yxcvbnm,.-") for i, z in enumerate(reihe)}
@@ -69,7 +69,9 @@ def stichprobe(verz, verliehen_pfad, aus):
                 continue
             if nr in verliehen:
                 offen.append({"nummer": nr, "scan": scan})
-            else:
+            # Ein Exemplar mit besonderem Status (bestellt, nicht auffindbar …) kommt gesperrt oder im
+            # Zulauf an; sein Scan holt es zurück, statt „nicht ausgeliehen“ zu melden.
+            elif (r.get("Status") or "").strip() in ("", "1", "2"):
                 frei.setdefault(len(nr), []).append({"nummer": nr, "scan": scan})
     zufall = random.Random(28092026)
     auswahl = [e for laenge in sorted(frei) for e in zufall.sample(frei[laenge], min(3, len(frei[laenge])))]

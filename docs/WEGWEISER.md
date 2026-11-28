@@ -70,7 +70,7 @@ Bildschirm öffnet, steht in `frontend/src/lib/menue.js` und `frontend/src/lib/R
 | Farben und Schriftgrößen ändern               | `frontend/src/styles/rollen.css`, `frontend/src/styles/theme-mass.css`                                                              |
 | einen Nachtlauf ändern                        | `internal/jobs/cron.go` nennt die Läufe und ihre Uhrzeit                                                                                     |
 | den Abgleich mit der LUSD ändern              | `internal/lusd/`, beschrieben in [LUSD.md](LUSD.md)                                                                                 |
-| die Übernahme aus Littera ändern              | `internal/littera/`, beschrieben in [littera_schema_befund.md](littera_schema_befund.md)                                            |
+| die Übernahme aus Littera ändern              | `internal/littera/`, beschrieben in [littera_schema_befund.md](littera_schema_befund.md); das Paket in `cmd/littera-paket/` und `internal/litteraexcel/`, die Seite in `internal/service/uebernahme.go` und `frontend/src/lib/components/admin/LitteraPaket.svelte` |
 
 Nach jeder Änderung laufen die Prüfungen aus dem Abschnitt „Qualitätssicherung" der
 [README](../README.md). Was offen ist, steht nur in [OFFEN.md](OFFEN.md).

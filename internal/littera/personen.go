@@ -11,8 +11,8 @@ import (
 //
 // Die Tabelle Personen_Funktionen führt 1 = Illustrator, 2 = Herausgeber,
 // 3 = Redakteur und so fort — die 0 steht dort nicht. Sie ist die Vorgabe: eine
-// Zuordnung ohne besondere Funktion ist die Verfasserschaft selbst. Gemessen am
-// Altbestand entfallen 19.191 von 20.562 Zuordnungen auf die 0.
+// Zuordnung ohne besondere Funktion ist die Verfasserschaft selbst, und so gut wie alle
+// Zuordnungen tragen sie.
 const funktionVerfasser = "0"
 
 // bestandsmarken sind Einträge aus `Personen`, die keine Personen sind.
@@ -20,17 +20,11 @@ const funktionVerfasser = "0"
 // In der Bibliothek wurde das Verfasserfeld über Jahre auch zum Kennzeichnen des
 // Bestands benutzt. Für Littera ist das nicht unterscheidbar — die Tabelle `Personen`
 // hat außer dem Namen kein Merkmal, und diese Einträge tragen dieselben Flags wie
-// „Neebe, Reinhard". Erst der Blick in den geschriebenen Katalog zeigt es:
+// „Neebe, Reinhard". Erst der Blick in den geschriebenen Katalog zeigt es.
 //
-//	Buchbestand Bibliothek   6.711 Titel
-//	Bibliothek                 760
-//	Klassensatz/Bibliothek     584
-//	LMF                        363
-//	U plus                     202
-//
-// Ohne diese Liste stünde bei 7.131 Titeln ein Standortvermerk mitten in der
-// Autorenangabe („Shaw, George Bernard; Buchbestand Bibliothek") und bei 1.486 stünde er
-// als einziger Autor da. Die fünf gelten an jeder Stelle der Zuordnung als Standortvermerk
+// Ohne diese Liste stünde bei den meisten Titeln ein Standortvermerk mitten in der
+// Autorenangabe („Shaw, George Bernard; Buchbestand Bibliothek") und bei manchen als
+// einziger Autor. Die fünf gelten an jeder Stelle der Zuordnung als Standortvermerk
 // und kommen als Standort ans Exemplar; weitere erkennt standort.go an ihrer Stelle.
 var bestandsmarken = map[string]bool{
 	"Buchbestand Bibliothek": true,
@@ -106,8 +100,8 @@ type personenZuordnungen struct {
 // lesePersonenZuordnungen liest Verfasser und Standortvermerke in einem Durchgang: Ein Eintrag ist
 // das eine oder das andere, nie beides.
 //
-// Die Verfasser kommen von hier, weil Titel.Verfasserangabe nur bei 2.877 von 10.732 Titeln
-// gefüllt ist (27 %); über die Personen-Zuordnung sind es 9.904 (92 %). Mehrere Verfasser
+// Die Verfasser kommen von hier, weil Titel.Verfasserangabe nur bei etwa jedem vierten Titel
+// gefüllt ist; über die Personen-Zuordnung sind es neun von zehn. Mehrere Verfasser
 // stehen mit „; " in der Reihenfolge der Erfassung (Buchungsnummer der Zuordnung), nicht
 // alphabetisch: Bei einem Schulbuch ist der erstgenannte der Hauptverfasser.
 func lesePersonenZuordnungen(personen map[string]string, zuordnungen io.Reader, regel Standortregel) (personenZuordnungen, error) {

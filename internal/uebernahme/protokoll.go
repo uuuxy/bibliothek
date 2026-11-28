@@ -6,6 +6,7 @@ package uebernahme
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 
 	"bibliothek/internal/pkg/schulzeit"
@@ -31,7 +32,7 @@ const (
 // idFeld benennt den Schlüssel der Quelle („littera_id"). Er steht in jeder Zeile,
 // damit sich der Datensatz in der Quelldatei wiederfinden lässt.
 type Protokoll struct {
-	datei     *os.File
+	datei     *os.File // nil, wenn der Rufer das Ziel hält (NewProtokollIn)
 	schreiber *bufio.Writer
 	idFeld    string
 	warnungen int // Datensatz übernommen, aber abgewertet
@@ -45,7 +46,15 @@ func NewProtokoll(pfad, idFeld string) (*Protokoll, error) {
 	if err != nil {
 		return nil, fmt.Errorf("konnte die Protokolldatei %s nicht öffnen: %w", pfad, err)
 	}
-	return &Protokoll{datei: datei, schreiber: bufio.NewWriterSize(datei, 64*1024), idFeld: idFeld}, nil
+	p := NewProtokollIn(datei, idFeld)
+	p.datei = datei
+	return p, nil
+}
+
+// NewProtokollIn schreibt in ein Ziel des Rufers, etwa in den Speicher: Die Zeilen können Namen
+// nennen, und wer sie nur anzeigt, legt sie nicht am Server ab.
+func NewProtokollIn(ziel io.Writer, idFeld string) *Protokoll {
+	return &Protokoll{schreiber: bufio.NewWriterSize(ziel, 64*1024), idFeld: idFeld}
 }
 
 // Warnung protokolliert eine Abwertung: Der Datensatz kommt an, aber nicht unverändert.
@@ -80,9 +89,11 @@ func (p *Protokoll) FehlerAnzahl() int { return p.fehler }
 // Zwischenstände bei langen Läufen.
 func (p *Protokoll) Leere() error { return p.schreiber.Flush() }
 
-// Schliesse leert den Puffer und schließt die Datei. Ohne diesen Aufruf steht nach einem Lauf,
+// Schliesse leert den Puffer und schließt die eigene Datei. Ohne diesen Aufruf steht nach einem Lauf,
 // der mit os.Exit endet, nichts im Protokoll, weil 64 KB gepuffert werden.
 func (p *Protokoll) Schliesse() {
 	_ = p.schreiber.Flush() //nolint:errcheck
-	_ = p.datei.Close()     //nolint:errcheck
+	if p.datei != nil {
+		_ = p.datei.Close() //nolint:errcheck
+	}
 }

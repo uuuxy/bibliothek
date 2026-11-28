@@ -1,12 +1,13 @@
 <!--
   @component Datenverwaltung
-  Verwaltungszentrum für den Import und Export von Medien- und Katalogdaten: Katalog-Import
-  (Littera), Bestands-Import (Kombi-CSV), Listenimport (ISBN + Stückzahl), Cover-Sync und
-  CSV-Export. Jeder Import ist ein eigenes Widget, damit diese Datei unter der
+  Verwaltungszentrum für den Import und Export von Medien- und Katalogdaten: Übernahme aus Littera
+  (Paketdatei), Katalog-Import (Littera), Bestands-Import (Kombi-CSV), Listenimport (ISBN +
+  Stückzahl), Cover-Sync und CSV-Export. Jeder Import ist ein eigenes Widget, damit diese Datei unter der
   200-Zeilen-Regel bleibt.
 -->
 <script>
 	import LitteraImport from './LitteraImport.svelte';
+	import LitteraPaket from './LitteraPaket.svelte';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -21,6 +22,9 @@
 
 	const darfImport = $derived(hatRecht(authStore.currentUser, 'manage_inventory'));
 	const darfExport = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	// Die Übernahme bringt auch Leser und Fotos mit; der Server verlangt dafür das Recht der
+	// Einrichtung.
+	const darfUebernehmen = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
 
 	let isExporting = $state(false);
 
@@ -94,6 +98,10 @@
 
 {#snippet importContent()}
 	<div class="flex flex-col gap-8">
+		{#if darfUebernehmen}
+			<LitteraPaket />
+			<div class="border-t border-outline-variant"></div>
+		{/if}
 		<LitteraImport />
 
 		<BestandImport />

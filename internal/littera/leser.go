@@ -88,9 +88,22 @@ type lesergruppe struct {
 // zuordnen müsste, und gilt vor jeder Regel (artDerGruppe).
 type Gruppenzuordnung map[string]string
 
-// Pruefe meldet ein Ziel, das keine Art benennt; die Zuordnung soll den Lauf nicht still unter
+// LeseGruppenzuordnung liest Zuordnungen der Form „Untergruppe=Art“ und prüft sie.
+func LeseGruppenzuordnung(eintraege []string) (Gruppenzuordnung, error) {
+	zuordnung := Gruppenzuordnung{}
+	for _, eintrag := range eintraege {
+		gruppe, ziel, ok := strings.Cut(eintrag, "=")
+		if !ok || strings.TrimSpace(gruppe) == "" {
+			return nil, fmt.Errorf("-gruppe %q: erwartet „Untergruppe=Art“", eintrag)
+		}
+		zuordnung[strings.TrimSpace(gruppe)] = strings.TrimSpace(ziel)
+	}
+	return zuordnung, zuordnung.pruefe()
+}
+
+// pruefe meldet ein Ziel, das keine Art benennt; die Zuordnung soll den Lauf nicht still unter
 // „ohne Zuordnung" stehen lassen.
-func (z Gruppenzuordnung) Pruefe() error {
+func (z Gruppenzuordnung) pruefe() error {
 	for gruppe, ziel := range z {
 		if artAusUntergruppe(ziel) == ArtUnbekannt {
 			return fmt.Errorf("zuordnung „%s=%s“: „%s“ ist keine Art; Arten wie in Littera sind Schüler, "+
@@ -105,8 +118,8 @@ func (z Gruppenzuordnung) Pruefe() error {
 //
 // Zwei Nummern mit verschiedenen Aufgaben:
 //
-//   - ID = `Buchungsnummer` ist der interne Schlüssel. Darauf zeigt `Verleih.Leser` —
-//     gemessen: 15.615 von 15.615 Ausleihen treffen darüber, über `Lesernummer` nur 792.
+//   - ID = `Buchungsnummer` ist der interne Schlüssel. Darauf zeigt `Verleih.Leser`; über
+//     `Lesernummer` träfe nur ein kleiner Teil der Ausleihen, und die falschen Personen.
 //   - Lesernummer ist die Ausweisnummer, die der Schüler in der Hand hält. Sie gehört
 //     nach `schueler.barcode_id`, taugt aber nicht zum Verknüpfen der Ausleihen.
 //
@@ -131,8 +144,8 @@ type Leser struct {
 
 // sperrgrundAus ist der Grund der Sperre, wie das Programm ihn an der Akte zeigt; leer, wenn
 // Littera den Leser nicht sperrt. Gesperrt ist, wer ein Sperrdatum trägt: Das Häkchen „Leser
-// sperren" setzt es samt Benutzer (GesperrtAm, GesperrtVon), Aufheben nimmt beide weg. Die
-// Begründung bleibt nach dem Aufheben stehen und zählt deshalb allein nicht.
+// sperren" setzt es samt Benutzer (GesperrtAm, GesperrtVon). Eine Begründung allein sperrt nicht:
+// Litteras Kennzeichen der Sperre (Flags, vierte Stelle) steht nur an Lesern mit Datum.
 func sperrgrundAus(gesperrtAm, begruendung string) string {
 	if strings.TrimSpace(gesperrtAm) == "" {
 		return ""
@@ -179,10 +192,10 @@ func artAusUntergruppe(bezeichnung string) LeserArt {
 
 // artAusObergruppe ordnet die Obergruppe einer Art zu. Seit Littera die Klasse in der Untergruppe
 // führt („05F1"), steht die Art nur noch hier („Gymnasialzweig", „Lehrer"); die Bezeichnungen
-// sind dieselben wie in der Sicherung von 2010, nur „Hauptschulzweig" heißt heute „Hauptschule".
+// sind dieselben wie in älteren Ständen, nur „Hauptschulzweig" heißt heute „Hauptschule".
 func artAusObergruppe(bezeichnung string) LeserArt {
 	b := strings.TrimSpace(bezeichnung)
-	// „Grundschüler / Oberstufe“ über den Anfang, wie Littera sie führt.
+	// Grundschüler über den Anfang, weil Littera dahinter noch etwas führen kann.
 	if strings.HasPrefix(b, "Grundschüler") {
 		return ArtSchueler
 	}
@@ -214,7 +227,7 @@ var (
 )
 
 // istKlassenname erkennt eine Klasse am Namen der Untergruppe: Jahrgang und Zweig („05G6",
-// „13T8"), die Einführungsphase („ET8") und eine Inklusionsklasse („IKL1", „-/IKL1"). So kommt
+// „13T8"), die Einführungsphase („ET8") und eine Inklusionsklasse („IKL1", „A/IKL1"). So kommt
 // eine Klasse an, deren Obergruppe in Littera leer blieb („Undefinierte Obergruppe").
 func istKlassenname(untergruppe string) bool {
 	u := strings.TrimSpace(untergruppe)
@@ -230,7 +243,7 @@ func istKlassenname(untergruppe string) bool {
 }
 
 // artDerGruppe ordnet eine Lesergruppe einer Art zu, in dieser Reihenfolge: die Zuordnung des
-// Laufs, die Untergruppe als Art („Schüler", so bis 2010), die Obergruppe (heute steht in der
+// Laufs, die Untergruppe als Art („Schüler", so früher), die Obergruppe (heute steht in der
 // Untergruppe die Klasse) und zuletzt der Name als Klasse. Was keiner Regel folgt, bleibt
 // ArtUnbekannt und hält den Lauf an (OhneZuordnung).
 func artDerGruppe(untergruppe, obergruppe string, zuordnung Gruppenzuordnung) LeserArt {
@@ -250,7 +263,7 @@ func artDerGruppe(untergruppe, obergruppe string, zuordnung Gruppenzuordnung) Le
 }
 
 // klasseDerGruppe ist die Klasse der Gruppe: die Untergruppe, wenn sie eine Klasse benennt
-// („11T1"), sonst die Kurzbezeichnung (bis 2010 „07H1" neben der Untergruppe „Schüler"). Heute
+// („11T1"), sonst die Kurzbezeichnung (früher „07H1" neben der Untergruppe „Schüler"). Heute
 // trägt die Kurzbezeichnung der Einführungsphase „ET1" ohne Jahrgang; „11T1" steht in der
 // Untergruppe.
 func klasseDerGruppe(untergruppe, kurzBez string) string {
@@ -314,7 +327,7 @@ func leseLesergruppen(r io.Reader, obergruppen map[string]string, zuordnung Grup
 //
 // Die Klasse steht nicht am Leser: Sie kommt aus Leser_UG (klasseDerGruppe). Die naheliegende
 // Tabelle `LeserSchueler` (mit Jahrgang, Abgang, Klassenlehrer) ist im Altbestand
-// vollständig leer — 705 Zeilen, alle Werte 0. Wer darauf baut, baut auf nichts.
+// vollständig leer, alle Werte 0. Wer darauf baut, baut auf nichts.
 func leseLeser(r io.Reader, gruppen map[string]lesergruppe) ([]Leser, error) {
 	zeilen, err := leseTabelle(r)
 	if err != nil {

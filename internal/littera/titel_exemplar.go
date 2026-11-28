@@ -69,6 +69,9 @@ type Exemplar struct {
 	// Sonderstandort: Das Exemplar steht nicht an seinem Platz nach der Signatur (Freitext
 	// mit Wertehilfe, 255 Zeichen). Er kommt wörtlich als Standort mit (standort.go).
 	Sonderstandort string
+	// Status ist Litteras Nummer (Tabelle Stati): verfügbar, bestellt, nicht auffindbar … Was
+	// daraus wird, entscheidet zustandAus.
+	Status string
 }
 
 // leseTabelle liest eine mdb-export-CSV in Zeilen-Abbildungen (Spaltenname → Wert).
@@ -141,7 +144,7 @@ func leseTitel(r io.Reader) ([]Titel, error) {
 // `Haupteintrag` wiederholt bei Sachbüchern schlicht den Titel — der taugt deshalb
 // nicht als Rückfall, sonst stünde der Buchtitel im Autorenfeld.
 //
-// Bestandsvermerke fliegen raus (siehe ohneBestandsmarken): In 2.316 Titeln steht in
+// Bestandsvermerke fliegen raus (siehe ohneBestandsmarken): Bei manchem Titel steht in
 // diesem Freitextfeld „Buchbestand Bibliothek" oder „LMF" statt oder neben einem Namen.
 func autorAus(z map[string]string) string {
 	if v := ohneBestandsmarken(freitext(z["Verfasserangabe"])); v != "" {
@@ -220,6 +223,7 @@ func leseExemplare(r io.Reader) ([]Exemplar, error) {
 			Preis:             preisAus(z["Preis"]),
 			Eigentumsvermerk:  strings.TrimSpace(z["Eigentumsvermerk"]),
 			Sonderstandort:    strings.TrimSpace(z["Sonderstandort"]),
+			Status:            strings.TrimSpace(z["Status"]),
 		})
 	}
 	return exemplare, nil
@@ -290,8 +294,8 @@ func leseVerlage(r io.Reader) (map[string]string, error) {
 // signaturJeTitel verdichtet die Exemplar-Signaturen auf eine je Titel.
 //
 // Nötig, weil Littera die Signatur am Exemplar führt, diese Anwendung sie aber am Titel
-// (buecher_titel.signatur). Im Altbestand tragen 98 von 10.454 Titeln uneinheitliche
-// Exemplar-Signaturen, knapp 1 %.
+// (buecher_titel.signatur). Im Altbestand tragen rund 1 % der Titel uneinheitliche
+// Exemplar-Signaturen.
 //
 // Für diese Fälle gewinnt der häufigste Wert, und der Titel wird in `abweichend`
 // zurückgegeben. Nicht „der erste gewinnt", weil das von der Zeilenreihenfolge des Exports

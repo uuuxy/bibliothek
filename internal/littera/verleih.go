@@ -61,7 +61,7 @@ type Ausleihe struct {
 	ID         string
 	ExemplarID string // FK auf Exemplar.Buchungsnummer
 	// LeserID zeigt auf Leser.Buchungsnummer, nicht auf die Lesernummer — siehe die
-	// Warnung am Typ Leser. Über die Lesernummer träfen nur 792 von 15.615 Ausleihen.
+	// Warnung am Typ Leser. Über die Lesernummer träfen die falschen Personen.
 	LeserID string
 
 	AusgeliehenAm  time.Time
@@ -142,7 +142,7 @@ func NurOffene(ausleihen []Ausleihe) []Ausleihe {
 
 // OhneExemplar meldet Ausleihen, deren Exemplar es im Bestand nicht (mehr) gibt.
 //
-// Im Altbestand betrifft das genau eine von 15.615 Zeilen — ein Datenfehler in Littera,
+// Im Altbestand betrifft das einzelne Zeilen — ein Datenfehler in Littera,
 // kein Zuordnungsfehler. Der Import muss solche Zeilen ueberspringen und melden: Sie
 // blind zu schreiben scheitert am Fremdschluessel und reisst den ganzen Lauf mit; sie
 // stillschweigend zu verwerfen verschweigt, dass ein Buch verliehen war.

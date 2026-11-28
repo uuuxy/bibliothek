@@ -10,9 +10,9 @@ Die Importe hängen aneinander; die Reihenfolge steht sonst nur im Code:
    Titel und Exemplare mit Barcodes.
 2. **Littera-Personen und -Ausleihen im selben Lauf** (`-personen -ausleihen`, Abschnitt 1).
    Die Ausleihen finden ihre Entleiher nur über eine Zuordnung im Speicher des laufenden
-   Prozesses; ein späterer Ausleihlauf meldet alle als „ohne Entleiher". Am Server erledigt
-   `scripts/littera_uebernahme.sh` Bestand, Personen und Ausleihen in einem Lauf
-   ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
+   Prozesses; ein späterer Ausleihlauf meldet alle als „ohne Entleiher". Das Paket (Abschnitt 1c),
+   im Programm eingespielt, und `scripts/littera_uebernahme.sh` am Server erledigen Bestand,
+   Personen und Ausleihen in einem Lauf ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 3. **LUSD-Import** (All_Inklusiv-Bericht, der einzige Export mit Schüleradresse). Er erkennt
    Littera-Schüler an Name + Geburtsdatum und übernimmt sie samt Klasse und Anschrift, statt
    sie doppelt anzulegen. Der Littera-Personenlauf kann das NICHT: nach einem LUSD-Import
@@ -25,7 +25,9 @@ doppelt an. Vor dem Lauf am frischen Backup prüfen.
 ## 1. LITTERA-Altbestand (`cmd/littera-altbestand`)
 
 Überträgt den Littera-Altbestand nach PostgreSQL. Quelle sind `mdb-export`-CSVs, nicht
-die Access-Datei selbst: Deren ODBC-Treiber gibt es nur unter Windows.
+die Access-Datei selbst: Deren ODBC-Treiber gibt es nur unter Windows. Statt der CSVs liest es auch
+das Paket (Abschnitt 1c), mit den Fotos der Leser: `-paket Uebernahme.littera`, das Passwort steht
+in `LITTERA_PASSWORT`.
 
 Am Server läuft das über `scripts/littera_uebernahme.sh` im Container des Programms, mit
 Probelauf und Rückfrage ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9); dort liegen
@@ -45,10 +47,9 @@ go run ./cmd/littera-altbestand -csv ./littera-export -db "$DATABASE_URL"
 ```
 
 **Was übernommen wird**, steuern `-bestand` (Vorgabe an), `-personen` und `-ausleihen`
-(Vorgabe aus). Die Vorgabe ist Absicht: Der geprüfte Export ist ein Stand von 2010
-(Schüler-Geburtsjahre 1989–2001, letzte Ausleihe 2010). Personen und Ausleihen daraus
-legen Schüler an, die heute Mitte dreißig sind, und melden ein Viertel des Bestands als
-verliehen. Für einen aktuellen Export sind beide Schalter richtig. `-ausleihen` verlangt
+(Vorgabe aus). Die Vorgabe ist Absicht: Aus einem alten Export legen Personen und Ausleihen
+Schüler an, die längst nicht mehr an der Schule sind, und melden Bücher als verliehen, die im
+Regal stehen. Für einen aktuellen Export sind beide Schalter richtig. `-ausleihen` verlangt
 `-bestand` und `-personen` im selben Lauf, weil die Ausleihen Buch und Leser über die Kennungen
 dieses Laufs finden; sonst hält das Werkzeug an, bevor es schreibt.
 
@@ -56,19 +57,18 @@ dieses Laufs finden; sonst hält das Werkzeug an, bevor es schreibt.
 Buchetikett liest — eine **EAN-13**, nicht die daneben gedruckte Exemplarnummer:
 
 ```
-5 8 9 6 8 0 0   0 3 9 5   5   6      Exemplar-Nr. 58968 → 5896800039556
+7 6 8 8 7 0 0   0 1 2 3   5   1      Exemplar-Nr. 76887 → 7688700012351
 └ Exemplarnr., ┘ └ Bibl.-Nr┘ │   └ Prüfziffer
-  rechts auf 7    0395       └ Stellenzahl der Exemplarnummer
+  rechts auf 7    0123       └ Stellenzahl der Exemplarnummer
   Stellen genullt
 ```
 
-Belegt an vier gescannten Büchern und an allen 61.520 Exemplaren der Sicherung von 2010.
-Litteras Spalte `Barcode` ist dieselbe EAN-13, gesetzt für eine EAN-13-Schrift
-(`8 *pkpööp#-c.bc-*` ergibt `8080000039530`); Parität und Prüfziffer stimmen bei allen
-61.520. Die Übernahme nimmt deshalb diese Zeichenkette als Etikett (`littera.etikettZiffern`)
+Belegt an gescannten Büchern und an jedem Exemplar einer Sicherung; die Nummern hier sind
+erfunden. Litteras Spalte `Barcode` ist dieselbe EAN-13, gesetzt für eine EAN-13-Schrift
+(`7 *qjpöpö#-yxccv*` ergibt `7170000012334`). Die Übernahme nimmt deshalb diese Zeichenkette als Etikett (`littera.etikettZiffern`)
 und rechnet aus Exemplar- und Bibliotheksnummer (`littera.EtikettBarcode`) nur, wenn sie
-fehlt. Weichen beide ab, gilt das Etikett, mit Vermerk im Protokoll; in der Sicherung von
-2010 zweimal (Bibliotheksnummer 0 in der Spalte, 0395 auf dem Etikett). Der Bestand bleibt
+fehlt. Weichen beide ab (etwa Bibliotheksnummer 0 in der Spalte), gilt das Etikett, mit Vermerk im
+Protokoll. Der Bestand bleibt
 damit ohne Neubeklebung scannbar.
 **Schlagworte:** Mit dem Bestand kommen alle
 Schlagworte der Titel mit, aus den Tabellen `Schlagworte` und `Schlag_zuord`, geschrieben über
@@ -76,22 +76,24 @@ den Pfad des Buchformulars (`repository.SetzeSchlagworte`): Leerraum wird zusamm
 dieselbe Schreibweise in anderer Groß- und Kleinschreibung ist dasselbe Wort, höchstens 300 je
 Titel. Ein leeres oder zu langes Wort fällt weg, eine längere Liste wird gekürzt — beides mit
 Vermerk im Protokoll; das Buch selbst kommt in jedem Fall an. Die Verweise
-(`Verweise_Schlagworte`, `Verweis_Zu_Schlagworte`) zählt der Lauf nur und nennt sie: In der
-Sicherung von 2010 sind beide leer, ihre Form ist an echten Daten noch nicht geprüft (docs/OFFEN.md 4.20).
+(`Verweise_Schlagworte`, `Verweis_Zu_Schlagworte`) zählt der Lauf nur und nennt sie (docs/OFFEN.md 4.20).
 **Interessenkreise:** Die Tabellen `Interessenskreis` und `IntZuMed` kommen
 als Schlagworte mit, hinter den Schlagworten des Titels und über denselben Pfad; ein gleichlautendes
-Wort („U plus") zählt einmal. An dieser Schule sind es Zielgruppen — Sekundarstufe 1 und 2,
-Lehrer, Referendare, DAZ-Schüler; in der Sicherung von 2010 36 Werte an 8.902 Titeln. Die Stufe
+Wort („U plus") zählt einmal. Eine Schule kann darin Zielgruppen führen (Sekundarstufe 1 und 2,
+Lehrer, Referendare). Die Stufe
 ergibt die Jahrgangsspanne, wo die Signatur keine nennt (wie im Katalogisat-Import). Alle sechs
 Dateien sind Pflicht. Der Bericht führt die Schlagworte als eigenen Abschnitt mit Abgleich an der
 Datenbank; die Interessenkreise stehen dort als eigene Zeile. **Fach:** Nennt die Signatur keins, kommt es aus den Schlagworten, wenn sie genau ein
 Fach nennen — dieselbe Regel wie im Katalogisat-Import (Abschnitt 1a); der Bericht zählt beide
 Herkünfte unter „Bestand".
 **Eigentum:** Der Bericht nennt unter „Bestand", wie viele Exemplare ihr Eigentum aus dem
-Littera-Vermerk bekommen (Land, Schulträger), wie viele einen bekannten Vermerk ohne Zuordnung
-tragen und wie viele einen, der nicht in der festen Liste steht. Die letzten stehen einzeln im
-Protokoll, mit Exemplarnummer und ohne Wortlaut; nachsehen in Littera
-([littera_schema_befund.md](littera_schema_befund.md), Abschnitt `Exemplar`).
+Littera-Vermerk bekommen (Land, Schulträger, Spende), wie viele einen bekannten Vermerk ohne
+Zuordnung tragen und wie viele einen unbekannten. Die letzten stehen einzeln im Protokoll, mit
+Exemplarnummer und ohne Wortlaut; nachsehen in Littera
+([littera_schema_befund.md](littera_schema_befund.md), Abschnitt `Exemplar`). Vermerke, die nur
+eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt der Aufruf mit
+`-vermerk 'Vermerk=Topf'` (mehrfach; Topf `land`, `schultraeger`, `spende` oder leer für bekannt
+ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es ist.
 **Standorte:** Jedes Exemplar kommt mit seinem
 Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: am Exemplar
 (`Sonderstandort`, etwa „Videoschrank") und am Titel, wo die Bibliothek ihn als dritten
@@ -119,8 +121,7 @@ ein neues Etikett bekommt.
 
 **Neue Nummer, neues Etikett:** Eine Nummer aus `barcode_seq` bekommt auch mit
 `-barcodes littera` jedes Exemplar, dessen Etikett schon ein anderes trägt („Barcode bereits
-vergeben" im Protokoll; in der Sicherung von 2010 teilen sich 13 Exemplare 5 Nummern, 8
-bekommen eine neue), aus dem sich kein Etikett bilden lässt oder dessen Nummer zu lang für
+vergeben" im Protokoll), aus dem sich kein Etikett bilden lässt oder dessen Nummer zu lang für
 die Spalte ist. Diese Exemplare legt der Lauf als ungedruckt an; sie
 stehen im Druck-Center unter „Fehlende Etiketten", mit `-barcodes neu` alle. Bis das neue
 Etikett klebt, liefert ein Buch mit doppeltem Etikett am Scanner die Nummer des Exemplars,
@@ -135,10 +136,26 @@ ihn nicht, sondern rechnet ihn beim Druck, und die Tabelle `FremdLeserNummer` is
 Liste kommt deshalb aus dem Etikettendruck „Barcode – Leser“ aller Leser.
 Beide Dateien sind optional; fehlen sie, rechnet der Import mit den Littera-Nummern.
 
-**Härtung:** Ein Savepoint je Datensatz (`internal/uebernahme`), Postgres-Fehler nach
-SQLSTATE eingeordnet, Abwertungen (verworfene ISBN, gekürztes Feld) getrennt von
-Ausfällen protokolliert nach `littera_import.log`. Nach jedem Abschnitt wird die gemeldete
-Zahl gegen den tatsächlichen Zeilenzuwachs gehalten.
+**Zustand der Exemplare:** Litteras `Status` (Tabelle `Stati`, feste Nummern) entscheidet, wie ein
+Exemplar ankommt (`internal/littera/exemplarstatus.go`). „Bestellt“ und „noch nicht erschienen“
+stehen im Wareneingang, ohne Etikett und ohne Zugang, bis sie dort eingebucht werden.
+„Präsenzbestand“, „Reparatur“, „in Bearbeitung“, „nicht auffindbar“ und „bedingter Präsenzbestand“
+kommen gesperrt an, die Notiz nennt den Grund; einen eigenen Präsenzbestand kennt das Programm
+nicht, ein Scan an der Theke gibt auch diese Bücher wieder frei. „Bedarf erfasst“ ist eine
+Bestellliste und kein Buch: Diese Exemplare kommen nicht mit, ihr Titel behält die Signatur. Ein
+Status außerhalb der Liste kommt gesperrt an, mit Warnung im Protokoll. Eine offene Ausleihe geht
+jedem Status vor. Bericht und Trockenlauf nennen die Zahlen unter „Zustand“.
+
+**Fotos** bringt nur das Paket mit (Abschnitt 1c). Der Lauf verschlüsselt sie mit
+`APP_ENCRYPTION_KEY` und legt sie über die Tür der Akte ab; ohne den Schlüssel hält er an. Ein Foto,
+das sich nicht schreiben lässt, kostet keine Person und steht als Warnung im Protokoll.
+
+**Härtung:** Der ganze Lauf ist eine Transaktion (`littera.Lauf`): Bricht er ab, ist nichts
+geschrieben, und er lässt sich nach der Ursache neu starten. Darin ein Savepoint je Datensatz
+(`internal/uebernahme`), Postgres-Fehler nach SQLSTATE eingeordnet, Abwertungen (verworfene ISBN,
+gekürztes Feld) getrennt von Ausfällen protokolliert nach `littera_import.log`. Nach jedem Abschnitt
+wird die gemeldete Zahl gegen den tatsächlichen Zeilenzuwachs gehalten. Zwei Läufe zugleich hält
+eine Sperre der Datenbank auseinander.
 
 **Wiederholung:** Ein zweiter Lauf wird abgelehnt — es gibt keinen natürlichen Schlüssel,
 an dem Postgres die Dublette erkennen könnte. Zum Aufräumen:
@@ -175,7 +192,7 @@ Sie sind keine A-Nummern.
 **Lehrkräfte** werden mit `aktiv = true` angelegt — die Ausweis-Abfrage der Omnibox
 filtert darauf, eine inaktive Lehrkraft wäre am Scanner unauffindbar. Den Login sperrt
 statt dessen die Adresse: Anmeldung geht ausschließlich über IMAP gegen den Schul-Mail-
-server, und `littera-4908@littera.invalid` gibt es dort nicht. `-lehrer-inaktiv` kehrt das
+server, und `littera-1234@littera.invalid` gibt es dort nicht. `-lehrer-inaktiv` kehrt das
 um, macht die Karten aber wertlos.
 
 **Jeder Leser kommt an:** Praktikanten, Sekretariat, U-plus und die
@@ -185,15 +202,22 @@ Fachbereich bekommen kein Konto, nur die Leserzeile; Sekretariat und U-plus ein 
 Platzhalter-Adresse wie eine Lehrkraft. „Im Ausland" kommt als Schüler mit der
 Klasse `AUS`. Ein Schüler, dessen Klasse keinen Jahrgang nennt, bekommt das Abgangsjahr der
 Handanlage (Kalenderjahr + 5) und eine Warnung. Eine Lesergruppe, die keiner Art zugeordnet
-ist (in der Sicherung von 2010 „Undefinierte Untergruppe", 5 Personen, 21 Ausleihen), **hält
+ist (etwa „Undefinierte Untergruppe"), **hält
 den Lauf mit `-personen` an, bevor er etwas schreibt** — der Trockenlauf mit denselben
 Schaltern endet dann ebenfalls mit 1 und nennt Gruppe, Personen- und Ausleihzahl. Zuordnen in
 Littera selbst (die Personen in ihre Gruppe setzen, neu sichern und ausgeben), für den Lauf mit
 `-gruppe 'Untergruppe=Art'` (mehrfach, Art wie in Littera: Schüler, Abgegangen, Lehrer …) oder,
 für eine neue Gruppenbezeichnung, in `artAusUntergruppe` (`internal/littera/leser.go`).
 
-**Woher die Art kommt** (`artDerGruppe`): Bis 2010 stand sie in der Untergruppe („Schüler“, die
-Klasse in der Kurzbezeichnung). Die Schule führt heute in der Untergruppe die Klasse („05F1“)
+**Alles, was sich übernehmen lässt, kommt mit** (entschieden am 28.11.2026): Leser einer Gruppe ohne
+Art kommen mit `-gruppe` als Schüler an, nicht als „Abgegangen“. Als Schüler bleiben sie aktiv, auch
+wenn sie in der LUSD fehlen: Der Abgleich macht nur zu Ehemaligen, wen ein Export schon bestätigt hat
+(`sammleAbgaenger`, `internal/lusd/klassifizierung.go`). Als „Abgegangen“ liefen sie nach der Karenz
+aus. Wen Littera selbst als abgegangen führt, der kommt als Ehemaliger an, und für ihn gilt sie. Auch
+die Standorte kommen alle mit.
+
+**Woher die Art kommt** (`artDerGruppe`): In älteren Ständen steht sie in der Untergruppe
+(„Schüler“, die Klasse in der Kurzbezeichnung). Heute steht in der Untergruppe die Klasse („05F1“)
 und die Art in der Obergruppe (`Leser_OG`: Förderstufe, Realschulzweig, Gymnasialzweig,
 Sekundarstufe II, Lehrer …); die Klasse kommt dann aus der Untergruppe, denn die Kurzbezeichnung
 der Einführungsphase heißt „ET1“ statt „11T1“. Eine Klasse ohne Obergruppe erkennt der Lauf am
@@ -203,22 +227,23 @@ ihn.
 
 **Sperren:** Ein Schüler, den Littera sperrt (Sperrdatum `GesperrtAm`), kommt gesperrt an, über
 die Tür der Akte, mit dem Grund „In Littera gesperrt am TT.MM.JJJJ: Begründung“. Eine
-Begründung ohne Sperrdatum ist der Rest einer aufgehobenen Sperre und zählt nicht. Kollegen
-sperrt das Programm nicht; ihre Sperre steht als Warnung im Protokoll.
+Begründung ohne Sperrdatum sperrt nicht: Litteras Kennzeichen der Sperre (`Leser.Flags`, vierte
+Stelle) steht nur an Lesern mit Datum. Kollegen sperrt das Programm nicht; ihre Sperre steht als
+Warnung im Protokoll.
 
-**Rückgabewerte:** 0 vollständig · 1 abgebrochen · 2 unvollständig (Details im Protokoll).
+**Rückgabewerte:** 0 vollständig · 1 abgebrochen, nichts geschrieben · 2 unvollständig (Details im
+Protokoll).
 Nach dem schreibenden Lauf legt das Kommando sein Ergebnis in `system_einstellungen` ab
 (`littera_uebernahme_ergebnis`: Zeit, abgebrochen, vollständig, Zahl der Fehler und Warnungen,
 Name des Protokolls; keine Namen). Die Betriebsbereitschaft nennt es eine Woche lang, die
 Alarm-Mail meldet einen abgebrochenen oder unvollständigen Lauf, Warnungen mit dem Schalter
-„Auch Warnungen mailen“. Ein Lauf, der vor dem Schreiben abbricht, legt nichts ab.
+„Auch Warnungen mailen“. Ein Lauf, der vor dem Schreiben anhält, und ein Probelauf legen nichts ab.
 
 ### 1a. Katalogisat aus dem MAB2-Export (`cmd/littera-import`)
 
 Der zweite Weg in denselben Bestand — und für den Titelkatalog der bessere.
 Quelle ist kein Access-Backup, sondern ein **MAB2-Katalogisat (XML)**, das Littera selbst
-ausgibt. Der Unterschied ist die Aktualität: Die vorliegende `littera_sav.mdb` ist ein
-Stand von 2010, `katalogisat.xml` von Juni 2026 mit 13.708 Titeln.
+ausgibt.
 
 ```bash
 # Trockenlauf gibt es hier nicht — der Import läuft in EINER Transaktion,
@@ -232,8 +257,8 @@ go run ./cmd/littera-import -file katalogisat.xml -db "$DATABASE_URL"
 - **Keine Dubletten bei Re-Imports:** Titel werden über ISBN oder Titel gegen den Bestand
   gematcht; ein zweiter Lauf legt keinen Titel doppelt an. Einträge mit demselben Titeltext
   oder derselben ISBN legt schon der erste Lauf zu einem Titel zusammen, und beim zweiten
-  kommen Titeltext, Autor, Verlag, Jahr und Signatur aus dem Eintrag, der zuletzt passt — am
-  Katalogisat vom Juni 2026 änderte der zweite Lauf 789 Titel (docs/ARCHITEKTUR.md 11.5).
+  kommen Titeltext, Autor, Verlag, Jahr und Signatur aus dem Eintrag, der zuletzt passt
+  (docs/ARCHITEKTUR.md 11.5).
 - Signaturen landen in `buecher_titel.signatur` (der echten Spalte) — **unverändert, wie
   Littera sie liefert** („LMF Bio 7").
 - **Lernmittel ist ein Feld** (`ist_lernmittel`): gesetzt, wenn die Signatur oder das
@@ -249,9 +274,7 @@ go run ./cmd/littera-import -file katalogisat.xml -db "$DATABASE_URL"
   und aufbereitet wie in der Übernahme aus der Sicherung (`repository.SchlagworteAusFremddaten`):
   leer oder zu lang fällt weg, höchstens 300 je Titel. Wer schon Schlagworte trägt, behält
   seine; ein erneuter Import überschreibt keine Pflege. Steht ein Titel zweimal in der Datei,
-  gilt der erste Eintrag mit Schlagworten. Am Katalogisat vom Juni 2026 in eine leere Datenbank
-  gemessen, mit den Interessenkreisen: 11.302 Titel, 7.305 davon mit Schlagworten, 38.365
-  Zuordnungen, 10.877 Wörter, 18 Sekunden gegen eine lokale Datenbank.
+  gilt der erste Eintrag mit Schlagworten.
 - **Re-Import als Reparatur:** Ein Bestand, der vor Migration 093 importiert wurde, bekommt
   durch einen erneuten Lauf derselben Datei Fach und Jahrgang nachgetragen — die Migration
   hat Titel und Lernmittel-Feld bereits bereinigt, die Titel matchen also.
@@ -316,19 +339,45 @@ Mit `--behalten` liegt die CSV-Ausgabe der Sicherung im Arbeitsverzeichnis, und
 `LITTERA_CSV_DIR=<Arbeitsverzeichnis>/export go test ./internal/littera/ -run TestEchterAltbestand`
 prüft sie.
 
-**Ergebnis am 28.09.2026** mit der Sicherung von 2010 (Stand `0437fecc`): jede Prüfung
-bestanden. 10.732 Titel, 61.520 Exemplare, 1.991 Leser (1.810 Schüler, 181 im Kollegium),
-15.612 von 15.615 Ausleihen; die übrigen drei sind Widersprüche in Littera (ein Exemplar fehlt
-im Bestand, zwei sind doppelt verliehen). „Undefinierte Untergruppe" (5 Personen, 21
-Ausleihen) hielt den Lauf an und wurde mit `--gruppe` als Schüler nachgestellt.
-Am 30.09.2026 mit den Schlagworten wieder bestanden: 24.109 Zuordnungen an 10.364 Titeln,
-2.742 Wörter (ein leeres Wort weggelassen, „Brasilien" stand zweimal), und das Fach kommt bei
-258 Titeln aus der Signatur und bei 2.945 aus den Schlagworten.
-Mit den Interessenkreisen am selben Tag wieder bestanden: 11.344 Interessenkreise an 8.902 Titeln
-kommen dazu; geschrieben 35.394 Zuordnungen an 10.499 Titeln (59 fielen mit einem gleichlautenden
-Schlagwort zusammen), 2.767 Wörter, Abgleich stimmt. Das Fach bleibt bei 258 und 2.945.
+**Ergebnis am 28.09.2026** mit einer alten Sicherung (Stand `0437fecc`): jede Prüfung bestanden.
+Was nicht ankam, sind Widersprüche in Littera (ein Exemplar fehlt im Bestand, eines ist doppelt
+verliehen). Eine Gruppe ohne Art hielt den Lauf an und wurde mit `--gruppe` nachgestellt. Am
+30.09.2026 mit Schlagworten und Interessenkreisen wieder bestanden.
 
 ---
+
+### 1c. Das Paket: Excel, Etikettendruck und Fotos in einer Datei (`cmd/littera-paket`)
+
+Littera mit SQL Server gibt keine `.mdb` heraus. Excel holt die Tabellen mit „Daten abrufen“ aus der
+Datenbank ins Datenmodell der Mappe (Power Pivot, die Blätter bleiben leer). `cmd/littera-paket`
+liest dieses Datenmodell selbst (`internal/litteraexcel`), dazu den Etikettendruck „Barcode – Leser“
+aller Leser (PDF) und den gepackten Fotoordner, und baut daraus eine verschlüsselte Datei:
+
+```bash
+go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Fotos.zip \
+  -gruppe 'Gruppe ohne Art=Schüler' -vermerk 'Musterkreis=schultraeger' -kein-standort 'Hörbuch' \
+  -ziel Uebernahme.littera
+```
+
+- **Wo:** am Arbeitsrechner, nicht am Server. Gebraucht werden `pdftotext`, `pdftoppm` (poppler) und
+  `zbarimg` (zbar); der Etikettendruck dauert einige Minuten.
+- **Was entsteht:** die Tabellen als CSV, die Fotos als WebP, dazu die Entscheidungen des Laufs
+  (`-gruppe`, `-vermerk`, `-kein-standort`). Wer die Datei einspielt, trifft keine mehr. Verschlüsselt wie die
+  Sicherungen (`internal/backupkrypto`).
+- **Das Passwort** nennt der Befehl am Ende, es steht nirgends sonst. Es geht auf einem anderen Weg
+  zur Schule als die Datei.
+- **Ausweise:** Der Befehl hält an, wenn sich ein Etikett nicht eindeutig einem Strichcode zuordnen
+  lässt oder `FremdLeserNummer` in Littera schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
+  ohne Fotos.
+- **Prüfung:** Vor dem Schreiben öffnet er das Paket wieder und liest es wie die Übernahme;
+  Lesergruppen ohne Art halten ihn an, unbekannte Eigentumsvermerke zählt er. `littera-altbestand -paket … -trocken` zeigt den ganzen
+  Trockenlauf, auch die Standorte.
+- **Ausgabe:** Zählungen und Gruppennamen, kein Leser. Das Paket und seine Quellen tragen alle
+  Schülerdaten: nie ins Repository (`scripts/git-hooks/keine-daten.sh`), und wie lange sie bleiben,
+  legt das Löschkonzept der Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
+
+**Einspielen** im Programm unter Einstellungen → Datenverwaltung → Übernahme aus Littera
+([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 
 ## 2. Datenbank-Backup (`internal/jobs/backup.go` / `scripts/backup.sh`)
 

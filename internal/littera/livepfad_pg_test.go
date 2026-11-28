@@ -36,8 +36,8 @@ func TestUebernommeneDatenUeberDenLivePfad(t *testing.T) {
 		ausleihe("A2", "E2", "L1", 1),
 	}
 	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
-	if _, err := s.SchreibeAusleihen(ctx, ab, bestandBericht, personenBericht); err != nil {
-		t.Fatalf("SchreibeAusleihen: %v", err)
+	if _, err := s.schreibeAusleihen(ctx, ab, bestandBericht, personenBericht); err != nil {
+		t.Fatalf("schreibeAusleihen: %v", err)
 	}
 
 	loans := repository.NewAusleihAbfragen(pool)

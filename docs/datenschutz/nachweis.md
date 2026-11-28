@@ -237,7 +237,8 @@ ihrer Nummer (B1 bis B7).
 
 - Verzeichnis und Datenschutzhinweis ausfüllen und beschließen; für die Schülerbücherei eine der
   beiden Fassungen wählen.
-- Das Foto auf dem Schülerausweis klären, bevor ein Ausweis mit Foto gedruckt wird.
+- Das Foto auf dem Schülerausweis klären, bevor ein Ausweis mit Foto gedruckt wird oder Fotos aus
+  Littera ins Programm kommen.
 - Den Datenschutzbeauftragten beteiligen und schriftlich festhalten, ob eine
   Datenschutz-Folgenabschätzung nötig ist.
 - Das IT-Sicherheitskonzept mit dem Schulträger aufstellen, dabei den Platz von Server und
@@ -250,7 +251,7 @@ ihrer Nummer (B1 bis B7).
 |---|---|
 | B1 | **VVT** nach HBDI-Muster — **Entwurf liegt vor:** [vvt_entwurf.md](vvt_entwurf.md) (drei Tätigkeiten: Lernmittel, Schülerbücherei, Personal/Protokolle; TOM-Anhang). Schule füllt Klammern, DSB prüft, Schulleitung beschließt. |
 | B2 | **Datenschutzhinweis** (Art. 13) — **Entwurf liegt vor:** [datenschutzhinweis_art13.md](datenschutzhinweis_art13.md), Fassung A (Lernmittel, Schulaufnahme-Information § 5 (2) SchDSV) und B (Schülerbücherei, mit Einwilligungsfeld). |
-| B3 | **Foto auf dem Schülerausweis**: Anlage 1 kennt kein Foto. Entweder deckt es der Schülerausweis-Erlass (prüfen) oder es braucht eine Einwilligung (§ 3). Vor dem ersten Ausweisdruck klären. |
+| B3 | **Foto auf dem Schülerausweis**: Anlage 1 kennt kein Foto. Entweder deckt es der Schülerausweis-Erlass (prüfen) oder es braucht eine Einwilligung (§ 3). Vor dem ersten Ausweisdruck klären, und bevor die Übernahme aus Littera Fotos mitbringt; ein Paket ohne Fotos geht auch ([SCRIPTS.md](../SCRIPTS.md), Abschnitt 1c). |
 | B4 | **Schulischer DSB** beteiligen; Schwellwertanalyse DSFA dokumentieren (Minderjährige, Fotos — Ergebnis vermutlich „nicht erforderlich", aber schriftlich). |
 | B5 | **IT-Sicherheitskonzept im Benehmen mit dem Schulträger** (§ 6 (3)); **Netzplatzierung** klären: Schülerdaten ins Verwaltungsnetz, Theke/Kiosk und Lehrer-Browser sitzen meist im pädagogischen Netz. |
 | B6 | **Rolle des Entwicklers/Wartenden**: Wer Admin-Zugang hat und Schülerdaten sehen kann, braucht eine Regelung — als Lehrkraft dienstlich, als Externer AVV/Wartungsvertrag. |

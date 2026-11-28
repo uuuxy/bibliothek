@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 27.11.2026
+Stand: 28.11.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -109,9 +109,10 @@ Herkunft.
 ### 4.20 Littera-Schlagworte: die Verweise
 
 Die Übernahme zählt die Verweise zwischen Schlagworten (`Verweise_Schlagworte`,
-`Verweis_Zu_Schlagworte`), übernimmt sie aber nicht (`internal/littera/schlagworte.go`); in der
-Sicherung von 2010 sind beide leer. Hat die Sicherung von 2026 welche: an ihnen die Form ablesen
-und die Übernahme bauen.
+`Verweis_Zu_Schlagworte`), übernimmt sie aber nicht (`internal/littera/schlagworte.go`).
+`Verweise_Schlagworte` führt das Wort (`Verweis`), `Verweis_Zu_Schlagworte` ordnet es über `Wort` einem Schlagwort zu, manches
+mehreren. Das Programm kennt je Verweis ein Ziel (`schlagworte.verweis_auf`). Die Übernahme bauen;
+ein Verweis mit mehreren Zielen kommt nicht mit und steht im Protokoll.
 
 ### 4.24 Eigentumsvermerk auf neuen Etiketten
 
@@ -141,40 +142,37 @@ Knöpfe gibt; sie ist sichtbar und kommt deshalb nur auf Auftrag.
 
 ### 7.2 Frisches Littera-Backup
 
-Die Schule führt Littera mit SQL Server. Ihre Daten kamen als Excel-Datei, deren Datenmodell
-(Power Pivot) alle Tabellen der Datenbank trägt, dazu der Etikettendruck „Barcode – Leser“ aller
-Leser mit den Ausweisnummern. Ein Lesewerkzeug außerhalb des Repositorys macht daraus die CSVs der
-Übernahme; die Generalprobe damit ist bestanden: 15.429 Titel, 70.279 von 70.297 Exemplaren
-(18 ohne Titel), 3.244 Leser mit Ausweisnummer, 17.067 von 17.068 Ausleihen, 54 Sperren. Die
-Übernahme beschreibt [SCRIPTS.md](SCRIPTS.md) (Abschnitte 0, 1 und 1b), was Littera speichert,
+Die Schule führt Littera mit SQL Server. Ihre Daten kommen als Excel-Mappe, deren Datenmodell
+(Power Pivot) die Tabellen trägt, dazu der Etikettendruck „Barcode – Leser“ aller Leser mit den
+Ausweisnummern und der Fotoordner. `cmd/littera-paket` baut daraus eine verschlüsselte Datei, das
+Programm spielt sie ein: Probelauf, dann Übernahme ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1c,
+[DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). Beides ist mit den Daten der Schule an einer
+Wegwerf-Datenbank durchgegangen, im Browser über die Seite; Theke, Mahnbriefe, Fotos, Nachtsicherung,
+Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, steht in
 [littera_schema_befund.md](littera_schema_befund.md).
 
-1. Der Weg in die Schule: Excel-Datei und Etikettendruck in einer Datei, eingespielt per Upload
-   im Programm, mit Probelauf vor dem Schreiben. Das Lesewerkzeug kommt dafür ins Repository.
-2. 338 Leser stehen in „Undefinierte Obergruppe“ ohne erkennbare Klasse („Undefinerte
-   Untergruppe“ 335, „NDHS“ 2, „-/L2“ 1; fast alle in den 2000ern geboren, 3 offene Ausleihen).
-   Für den Lauf zuordnen (`-gruppe`); als Schüler macht sie der erste LUSD-Import zu Abgängern,
-   wenn sie dort fehlen.
-3. Standorte: Die Listen des Trockenlaufs (34 Vermerke am Titel, 54 Sonderstandorte) lesen und,
-   was kein Standort ist, mit `-kein-standort` ausnehmen. Entscheiden, ob „Buchbestand
-   Bibliothek" und „Bibliothek" als Standort mitkommen.
-4. Die Verweise der Schlagworte (4.20; an der Schule 260 Wörter, 254 Zuordnungen), und ob die
-   Theke die kurze Nummer der Littera-Etiketten annehmen muss ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
-5. Lernmittel mit LMF-Etikett: Hängt der Bestands-Import (Kombi-CSV) ihre Exemplare an den Titel
-   aus Littera, oder entsteht ein zweiter Titel desselben Buchs? Am Testserver stehen
-   „Natur und Technik - Biologie 7 - 10 Berl…" (Liste vom Juni, ohne ISBN, mit 101634) und
-   „Natur und Technik - Biologie 7/10" (ISBN 9783060158423, nur das Exemplar mit dem Etikett
-   `LMF-9783060158423-001`) nebeneinander; die ISBN-Suche findet nur den zweiten. Die 4.065
-   LMF-Exemplare kamen dort in einem einzigen Lauf an 130 Titel. Zeilen, deren Zustand
-   „Sammelbestand, kein Einzeletikett" nennt (dort bei „Red line"), legt der Bestands-Import als
-   etikettiert an; solche Bücher fehlen dann unter „Fehlende Etiketten". Klären, ob sie über den
-   Listenimport kommen, der sie ohne Etikett anlegt.
-6. Etiketten mit `B-`-Nummern aus der Zeit am Testserver: Die neue Datenbank vergibt ab `B-10001`
-   neu. Klebt ein solches Etikett an einem Buch, das am Schulserver nicht mit dieser Nummer
-   hereinkommt, bekäme ein anderes Buch dieselbe Nummer. Am Testserver zählen:
-   `SELECT count(*), max(substr(barcode_id, 3)::bigint) FROM buecher_exemplare WHERE barcode_id ~ '^B-[0-9]{1,15}$' AND etikett_gedruckt;`
-   Gibt es welche, kommen diese Bücher vor jeder neuen Nummer mit ihrer Nummer herein, oder
-   `barcode_seq` beginnt über der höchsten.
+1. Am Schulserver das Paket einspielen. Vorher die Programmfassung mit der Seite einspielen, die
+   Datenbank neu anlegen und das Paket aus frischen Quellen bauen (Excel-Mappe, Etikettendruck und
+   Fotos vom selben Tag). Vor der Übernahme die Karenzzeit für Ehemalige einstellen (Einstellungen →
+   Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt, den anonymisiert
+   das Programm sonst 90 Tage danach, und es soll nichts gelöscht werden. Die Frist legt die Schule
+   fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
+2. Die Verweise der Schlagworte (4.20), und ob die Theke die kurze Nummer der Littera-Etiketten
+   annehmen muss ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
+3. Exemplare mit LMF-Nummer: Am Testserver sind sie Sammelbestände, die Nummer klebt auf keinem Buch;
+   fast alle ihre Titel stehen mit derselben ISBN in Littera. Was dort fehlt und in der Schule steht,
+   kommt über den Listenimport herein, der es ohne Etikett anlegt.
+4. Etiketten mit `B-`-Nummern aus der Zeit am Testserver: Dort sind welche als gedruckt vermerkt, und
+   die neue Datenbank vergibt ab `B-10001` neu. Klebt ein solches Etikett an einem Buch der Schule,
+   bekäme ein anderes Buch dieselbe Nummer. Am Umstiegstag, vor der Übernahme, `barcode_seq` über die
+   höchste des Testservers setzen; dann muss niemand die Regale absuchen:
+   `SELECT max(substr(barcode_id, 3)::bigint) FROM buecher_exemplare WHERE barcode_id ~ '^B-[0-9]{1,15}$';` am
+   Testserver, `SELECT setval('barcode_seq', <höchste>);` am Schulserver.
+5. Die Seite Datenverwaltung verkleinern (Vorschlag, nicht entschieden): Katalog-Import, „Bestand mit
+   vorhandenen Nummern“ und der Knopf „Fehlende Cover laden“ entfallen, der Weg über die `littera.mdb`
+   geht mit, und die Übernahme aus Littera steht nur da, solange das Programm leer ist. Das Paket
+   bringt alle Exemplare mit ihrer Nummer, Cover holt das Programm beim Start und alle sechs Stunden.
+   Listenimport, Export und Offline-Sicherungen bleiben.
 
 **Am Umstiegstag:** in der Reihenfolge aus SCRIPTS.md Abschnitt 0, auf einer neu angelegten
 Datenbank (entschieden am 28.09.2026); vorher das Löschkonzept gegenüber Littera

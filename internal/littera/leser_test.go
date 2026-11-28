@@ -7,7 +7,7 @@ import (
 
 // Werte aus dem echten Export (littera_sav.mdb).
 const gruppenCSV = `Buchungsdatum,Buchungsnummer,KurzBez,Untergruppe,Obergruppe
-,1,"UNDEF","Undefinierte Untergruppe",1
+,1,"OHNE","Undefinierte Untergruppe",1
 ,22,"07H1","Schüler",5
 ,71,"11T1","Sekundarstufe II",7
 ,90,"Lehrer","Lehrer",1
@@ -48,7 +48,7 @@ func TestArtAusUntergruppe(t *testing.T) {
 		"98": {ArtSchueler, "Ausl", "Im Ausland bleibt Schueler"},
 		// Ohne Zuordnung heisst ohne Zuordnung — nicht stillschweigend Schueler; der Lauf
 		// haelt an (OhneZuordnung). Die Bezeichnung zaehlt ohne Leerraum („ IMPORT").
-		"1":   {ArtUnbekannt, "UNDEF", "undefiniert"},
+		"1":   {ArtUnbekannt, "OHNE", "undefiniert"},
 		"123": {ArtUnbekannt, "IMPORT", "Importgruppe ohne Zuordnung"},
 	}
 
@@ -76,8 +76,8 @@ func TestReferendareSindLiV(t *testing.T) {
 // Buchungsnummer ist der interne Schlüssel (Ziel von Verleih.Leser), Lesernummer die
 // Ausweisnummer. Die letzte Zeile hat keine Buchungsnummer — sie faellt heraus.
 const leserCSV = `Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe,Geburtsdatum,eMail,Adresse,PLZ,Ort
-1,1001,"Anna","Schuelerin",22,"05/03/95 00:00:00","","Hauptstr. 1","61250","Usingen"
-2,1002,"Bert","Oberstufe",71,"01/01/93 00:00:00","",,"61250","Usingen"
+1,1001,"Anna","Schuelerin",22,"05/03/95 00:00:00","","Hauptstr. 1","12348","Musterdorf"
+2,1002,"Bert","Oberstufe",71,"01/01/93 00:00:00","",,"12348","Musterdorf"
 3,1003,"Clara","Lehrkraft",91,,"c.lehrkraft@schule.de",,,
 4,1004,"Dora","Ehemalig",95,,,,,
 5,1005,"Erik","Fachbereich",97,,,,,
@@ -146,7 +146,7 @@ func TestLeseLeser_OrdnetEinUndFiltert(t *testing.T) {
 // eindeutig zugeordnet werden kann, wird nicht stillschweigend zum Schueler gemacht —
 // der Personenlauf haelt an, bis es zugeordnet ist (OhneZuordnung).
 func TestUnbekannteArtWirdNichtZuSchueler(t *testing.T) {
-	gruppen := map[string]lesergruppe{"1": {Klasse: "UNDEF", Bezeichnung: "Undefinierte Untergruppe", Art: ArtUnbekannt}}
+	gruppen := map[string]lesergruppe{"1": {Klasse: "OHNE", Bezeichnung: "Undefinierte Untergruppe", Art: ArtUnbekannt}}
 	const csv = `Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe
 50,2001,"Unklar","Fall",1
 `
@@ -178,30 +178,30 @@ func TestLeserOhneGruppe(t *testing.T) {
 }
 
 // Aufbau der Datenbank der Schule: Die Untergruppe nennt die Klasse, die Art steht in der
-// Obergruppe (Leser_OG). Bezeichnungen wie dort, „Undefinerte" so geschrieben.
+// Obergruppe (Leser_OG). Bezeichnungen wie dort; die Gruppen ohne Art sind erfunden.
 const obergruppenCSV = `Buchungsnummer,KurzBez,Obergruppe
-1,"UNDEF","Undefinierte Obergruppe"
+1,"OHNE","Undefinierte Obergruppe"
 3,"Fö","Förderstufe"
 7,"Gym","Gymnasialzweig"
 8,"SekII","Sekundarstufe II"
 9,"Ab","Abgegangen"
 74,"Lehrer","Lehrer"
-84,"Neu","Grundschüler / Oberstufe"
+84,"Neu","Grundschüler / Sonstige"
 `
 
 const gruppenHeuteCSV = `Buchungsnummer,KurzBez,Untergruppe,Obergruppe
-1,"UNDEF","Undefinerte Untergruppe",1
+1,"OHNE","Gruppe ohne Art",1
 27,"05F1","05F1",3
 60,"05G1","05G1",7
 70,"ET1","11T1",8
-218,"-/IKL1","-/IKL1",1
+218,"A/IKL1","A/IKL1",1
 230,"ET8","ET8",1
 240,"13T8","13T8",1
-250,"NDHS","NDHS",1
+250,"XYZ","XYZ",1
 95,"Ab","Abgegangen",9
 90,"Lehrerin","Lehrerin",74
 129,"U+","U-plus",74
-300,"04Neu","04Neu",84
+300,"04X","04X",84
 `
 
 func leseGruppenHeute(t *testing.T, zuordnung Gruppenzuordnung) (map[string]lesergruppe, error) {
@@ -226,15 +226,15 @@ func TestArtUndKlasseImHeutigenAufbau(t *testing.T) {
 		"27":  {ArtSchueler, "05F1", "Förderstufe, Klasse aus der Untergruppe"},
 		"60":  {ArtSchueler, "05G1", "Gymnasialzweig"},
 		"70":  {ArtSchueler, "11T1", "Einführungsphase: die Kurzbezeichnung ET1 nennt keinen Jahrgang"},
-		"218": {ArtSchueler, "-/IKL1", "Inklusionsklasse ohne Obergruppe"},
+		"218": {ArtSchueler, "A/IKL1", "Inklusionsklasse ohne Obergruppe"},
 		"230": {ArtSchueler, "ET8", "Einführungsphase ohne Obergruppe"},
 		"240": {ArtSchueler, "13T8", "Klasse mit Jahrgang ohne Obergruppe"},
-		"250": {ArtUnbekannt, "NDHS", "ein Name ohne Regel hält den Lauf an"},
-		"1":   {ArtUnbekannt, "UNDEF", "undefiniert bleibt undefiniert"},
+		"250": {ArtUnbekannt, "XYZ", "ein Name ohne Regel hält den Lauf an"},
+		"1":   {ArtUnbekannt, "OHNE", "undefiniert bleibt undefiniert"},
 		"95":  {ArtAbgegangen, "Ab", "Abgegangene"},
 		"90":  {ArtLehrkraft, "Lehrerin", "Lehrkraft"},
 		"129": {ArtUPlus, "U+", "U-plus unter der Obergruppe Lehrer"},
-		"300": {ArtSchueler, "04Neu", "Grundschüler über die Obergruppe"},
+		"300": {ArtSchueler, "04X", "Grundschüler über die Obergruppe"},
 	}
 	for id, erwartet := range faelle {
 		g := gruppen[id]
@@ -251,7 +251,7 @@ func TestArtUndKlasseImHeutigenAufbau(t *testing.T) {
 // ein Tippfehler im Gruppennamen und ein Ziel ohne Art halten an, statt nichts zu bewirken.
 func TestGruppenzuordnungGiltVorJederRegel(t *testing.T) {
 	gruppen, err := leseGruppenHeute(t, Gruppenzuordnung{
-		"Undefinerte Untergruppe": "Abgegangen", "13T8": "Abgegangen"})
+		"Gruppe ohne Art": "Abgegangen", "13T8": "Abgegangen"})
 	if err != nil {
 		t.Fatalf("Gruppen: %v", err)
 	}
@@ -261,10 +261,10 @@ func TestGruppenzuordnungGiltVorJederRegel(t *testing.T) {
 	if _, err := leseGruppenHeute(t, Gruppenzuordnung{"Gibt es nicht": "Schüler"}); err == nil {
 		t.Error("eine Zuordnung zu einer fehlenden Lesergruppe muss abbrechen")
 	}
-	if err := (Gruppenzuordnung{"NDHS": "Kinder"}).Pruefe(); err == nil {
+	if err := (Gruppenzuordnung{"XYZ": "Kinder"}).pruefe(); err == nil {
 		t.Error("ein Ziel, das keine Art benennt, muss abbrechen")
 	}
-	if err := (Gruppenzuordnung{"NDHS": "Schüler"}).Pruefe(); err != nil {
+	if err := (Gruppenzuordnung{"XYZ": "Schüler"}).pruefe(); err != nil {
 		t.Errorf("Schüler ist eine Art: %v", err)
 	}
 }
@@ -273,7 +273,7 @@ func TestSperrgrundAus(t *testing.T) {
 	faelle := []struct{ am, begruendung, erwartet string }{
 		{"03/12/24 10:15:00", " Ausweis  verloren\n", "In Littera gesperrt am 12.03.2024: Ausweis verloren"},
 		{"03/12/24 10:15:00", "", "In Littera gesperrt am 12.03.2024"},
-		// Die Begründung bleibt nach dem Aufheben stehen; ohne Sperrdatum ist niemand gesperrt.
+		// Eine Begründung ohne Sperrdatum sperrt niemanden.
 		{"", "Hat 5 ausständige Hörbücher", ""},
 	}
 	for _, f := range faelle {

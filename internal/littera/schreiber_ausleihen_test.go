@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-func testSchreiberOhneDB(t *testing.T, anpassen func(*Optionen)) (*Schreiber, func() string) {
+func testSchreiberOhneDB(t *testing.T, anpassen func(*Optionen)) (*schreiber, func() string) {
 	t.Helper()
 	pfad := filepath.Join(t.TempDir(), "littera_import.log")
 	prot, err := uebernahme.NewProtokoll(pfad, "littera_id")
@@ -34,7 +34,7 @@ func testSchreiberOhneDB(t *testing.T, anpassen func(*Optionen)) (*Schreiber, fu
 		return string(b)
 	}
 	// Pool ist nil
-	return NewSchreiber(nil, prot, opt), lies
+	return newSchreiber(nil, prot, opt), lies
 }
 
 func TestFristVorAusgabeWirdGemeldet(t *testing.T) {

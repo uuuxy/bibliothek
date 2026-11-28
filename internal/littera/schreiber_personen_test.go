@@ -38,7 +38,7 @@ func TestPersonenlaufAusweis(t *testing.T) {
 	t.Cleanup(func() { prot.Schliesse() })
 
 	p := &personenlauf{
-		s:                   &Schreiber{prot: prot},
+		s:                   &schreiber{prot: prot},
 		belegteAusweise:     make(map[string]bool),
 		verbrauchteAusweise: make(map[string]bool),
 	}
@@ -79,7 +79,7 @@ func TestPersonenlaufMailadresse(t *testing.T) {
 	t.Cleanup(func() { prot.Schliesse() })
 
 	p := &personenlauf{
-		s:            &Schreiber{prot: prot},
+		s:            &schreiber{prot: prot},
 		belegteMails: make(map[string]bool),
 	}
 
@@ -115,7 +115,7 @@ func TestPersonenlaufMailadresse(t *testing.T) {
 
 func TestPersonenlaufAbgangsjahr(t *testing.T) {
 	p := &personenlauf{
-		s: &Schreiber{
+		s: &schreiber{
 			opt: Optionen{SchuljahrEnde: 2027, Jetzt: time.Date(2026, time.September, 7, 12, 0, 0, 0, time.UTC)},
 		},
 	}
@@ -150,7 +150,7 @@ func TestPersonenlaufKuerze(t *testing.T) {
 	t.Cleanup(func() { prot.Schliesse() })
 
 	p := &personenlauf{
-		s: &Schreiber{prot: prot},
+		s: &schreiber{prot: prot},
 	}
 
 	l := Leser{ID: "1", Lesernummer: "101"}
@@ -181,9 +181,9 @@ func TestPersonenlaufMailadresse_ProtokollOhneEchteAdresse(t *testing.T) {
 		t.Fatalf("NewProtokoll: %v", err)
 	}
 
-	p := &personenlauf{s: &Schreiber{prot: prot}, belegteMails: make(map[string]bool)}
+	p := &personenlauf{s: &schreiber{prot: prot}, belegteMails: make(map[string]bool)}
 
-	adresse := "erika.mustermann@philipp-reis-schule.de"
+	adresse := "erika.mustermann@musterschule.example"
 	// Erste Person belegt die Adresse, die zweite kollidiert damit.
 	p.mailadresse(Leser{ID: "1", Lesernummer: "A-4711", EMail: adresse})
 	p.mailadresse(Leser{ID: "2", Lesernummer: "A-4712", EMail: adresse})

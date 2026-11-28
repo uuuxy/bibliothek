@@ -223,13 +223,13 @@ func TestTrenneOhneTitel(t *testing.T) {
 // Der ganze Leseweg trennt die Exemplare ohne vorhandenen Titel ab, eines ohne Verweis und eines
 // mit einem Verweis ins Leere, bevor Nummern, Signaturen oder Standorte sie sehen.
 func TestLeseAltbestandMitTrenntExemplareOhneTitel(t *testing.T) {
-	verzeichnis := schreibeExport(t, map[string]string{
+	dateien := schreibeExport(t, map[string]string{
 		dateiTitel: "Buchungsnummer,Haupttitel\n17,\"Ein Buch\"\n",
 		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Sig1,Sig2\n" +
 			"1,17,101,\"Ea 1\",\"Xyz\"\n2,,102,\"Ea 1\",\"Xyz\"\n3,99,103,\"Ea 1\",\"Xyz\"\n",
 	})
 
-	ab, err := LeseAltbestandMit(verzeichnis, Standortregel{}, nil)
+	ab, err := LeseAltbestandMit(dateien, Entscheidungen{})
 	if err != nil {
 		t.Fatalf("LeseAltbestandMit: %v", err)
 	}
@@ -238,5 +238,26 @@ func TestLeseAltbestandMitTrenntExemplareOhneTitel(t *testing.T) {
 	}
 	if len(ab.ExemplareOhneTitel) != 2 {
 		t.Errorf("ohne Titel: %+v, erwartet die Exemplare 2 und 3", ab.ExemplareOhneTitel)
+	}
+}
+
+// Ein Titel, von dem es nur erfassten Bedarf gibt, kommt ohne Exemplar an und behält seine
+// Signatur; an ihr hängt, dass er ein Lernmittel ist.
+func TestBedarfLaesstDemTitelSeineSignatur(t *testing.T) {
+	dateien := schreibeExport(t, map[string]string{
+		dateiTitel: "Buchungsnummer,Haupttitel\n17,\"Mathebuch\"\n",
+		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Sig1,Sig2,Status\n" +
+			"1,17,101,\"LMF Mat 7\",\"Cor\",10\n2,17,102,\"LMF Mat 7\",\"Cor\",10\n",
+	})
+
+	ab, err := LeseAltbestandMit(dateien, Entscheidungen{})
+	if err != nil {
+		t.Fatalf("LeseAltbestandMit: %v", err)
+	}
+	if len(ab.Exemplare) != 0 || ab.NurBedarf != 2 {
+		t.Errorf("LeseAltbestandMit(…) = %d Exemplare, %d Bedarf, erwartet 0 und 2", len(ab.Exemplare), ab.NurBedarf)
+	}
+	if got := ab.Signaturen["17"]; got != "LMF Mat 7 / Cor" {
+		t.Errorf("Signatur des Titels = %q, erwartet „LMF Mat 7 / Cor“", got)
 	}
 }

@@ -27,7 +27,7 @@ import (
 // Etikett am Buch; das Exemplar kommt deshalb ungedruckt in die Liste „Fehlende Etiketten".
 // Als gedruckt vermerkt, fände niemand das Buch, das ein neues Etikett braucht, und am
 // Scanner läse es weiter die Nummer des anderen Exemplars.
-func (s *Schreiber) klaereBarcodes(
+func (s *schreiber) klaereBarcodes(
 	ctx context.Context, exemplare []Exemplar, fremd map[string]string,
 ) (zuweisung map[string]string, ohneEtikett map[string]bool, err error) {
 	belegt, err := s.ladeVorhandeneBarcodes(ctx)
@@ -68,7 +68,7 @@ func (s *Schreiber) klaereBarcodes(
 // Geliefert wird der Wert, den ein SCANNER vom Etikett liest — also der EAN-13, nicht die
 // im Klartext daneben gedruckte Exemplarnummer. Steht in Litteras FremdBarcode ein
 // Ersatzetikett, gewinnt das.
-func (s *Schreiber) barcodeWunsch(e Exemplar, fremd string) string {
+func (s *schreiber) barcodeWunsch(e Exemplar, fremd string) string {
 	if s.opt.Barcodes != BarcodeLittera {
 		return ""
 	}
@@ -97,10 +97,9 @@ func (s *Schreiber) barcodeWunsch(e Exemplar, fremd string) string {
 // Druckzeichenkette: Sie ist das Etikett selbst, in EAN-13-Schrift gesetzt (etikettZiffern).
 // Gerechnet wird nur, wenn sie fehlt oder kein EAN-13 ist.
 //
-// Weichen Etikett und Rechnung ab, hat sich eine Spalte nach dem Druck geändert. In der
-// Sicherung von 2010 zweimal: Die Bibliotheksnummer steht auf 0, das Etikett trägt 0395
-// (gemessen). Dann gilt das Etikett, mit Vermerk im Protokoll.
-func (s *Schreiber) etikettAmBuch(e Exemplar) (string, bool) {
+// Weichen Etikett und Rechnung ab, hat sich eine Spalte nach dem Druck geändert, etwa die
+// Bibliotheksnummer auf 0. Dann gilt das Etikett, mit Vermerk im Protokoll.
+func (s *schreiber) etikettAmBuch(e Exemplar) (string, bool) {
 	gerechnet, gerechnetOK := EtikettBarcode(e.Exemplarnummer, e.Bibliotheksnummer)
 	gedruckt, gedrucktOK := etikettZiffern(e.Barcode)
 	switch {
@@ -117,8 +116,8 @@ func (s *Schreiber) etikettAmBuch(e Exemplar) (string, bool) {
 	return gerechnet, gerechnetOK
 }
 
-func (s *Schreiber) ladeVorhandeneBarcodes(ctx context.Context) (map[string]bool, error) {
-	rows, err := s.pool.Query(ctx, `SELECT barcode_id FROM buecher_exemplare`)
+func (s *schreiber) ladeVorhandeneBarcodes(ctx context.Context) (map[string]bool, error) {
+	rows, err := s.db.Query(ctx, `SELECT barcode_id FROM buecher_exemplare`)
 	if err != nil {
 		return nil, fmt.Errorf("konnte die vorhandenen Barcodes nicht lesen: %w", err)
 	}
@@ -144,13 +143,13 @@ func (s *Schreiber) ladeVorhandeneBarcodes(ctx context.Context) (map[string]bool
 // Sequenz und in derselben Form bedient sich die laufende Anwendung
 // (repository.ZieheExemplarNummern). Ein eigener Zähler im Werkzeug wäre am Tag nach dem
 // Import wieder eingeholt worden.
-func (s *Schreiber) vergebeNeueBarcodes(
+func (s *schreiber) vergebeNeueBarcodes(
 	ctx context.Context, exemplare []Exemplar, belegt map[string]bool, zuweisung map[string]string,
 ) error {
 	if len(exemplare) == 0 {
 		return nil
 	}
-	vorrat, err := repository.ZieheExemplarNummern(ctx, s.pool, len(exemplare))
+	vorrat, err := repository.ZieheExemplarNummern(ctx, s.db, len(exemplare))
 	if err != nil {
 		return err
 	}
@@ -174,7 +173,7 @@ func (s *Schreiber) vergebeNeueBarcodes(
 // erzeugten B-Nummern kennt: Ein von Hand vergebenes „B-00042" steht in der Tabelle,
 // aber nicht in der Sequenz. Die Sequenz wächst streng, der Vorrat läuft also nach
 // endlich vielen Versuchen an den vorhandenen Nummern vorbei.
-func (s *Schreiber) zieheNaechstenFreien(
+func (s *schreiber) zieheNaechstenFreien(
 	ctx context.Context, vorrat []string, belegt map[string]bool,
 ) (string, []string, error) {
 	for versuch := 0; versuch <= len(belegt)+1; versuch++ {
@@ -183,7 +182,7 @@ func (s *Schreiber) zieheNaechstenFreien(
 				return bc, vorrat[i+1:], nil
 			}
 		}
-		nachschlag, err := repository.ZieheExemplarNummern(ctx, s.pool, barcodeNachschlag)
+		nachschlag, err := repository.ZieheExemplarNummern(ctx, s.db, barcodeNachschlag)
 		if err != nil {
 			return "", nil, err
 		}
@@ -199,8 +198,8 @@ const barcodeNachschlag = 256
 // buecher_titel.isbn ist UNIQUE. Ohne diese Vorbelegung liefe ein Titel, dessen ISBN
 // bereits vergeben ist, in einen 23505 — und ginge samt aller Exemplare verloren, obwohl
 // eine verworfene ISBN völlig ausgereicht hätte.
-func (s *Schreiber) ladeVorhandeneISBNs(ctx context.Context) (map[string]string, error) {
-	rows, err := s.pool.Query(ctx, `SELECT isbn FROM buecher_titel WHERE isbn IS NOT NULL`)
+func (s *schreiber) ladeVorhandeneISBNs(ctx context.Context) (map[string]string, error) {
+	rows, err := s.db.Query(ctx, `SELECT isbn FROM buecher_titel WHERE isbn IS NOT NULL`)
 	if err != nil {
 		return nil, fmt.Errorf("konnte die vorhandenen ISBNs nicht lesen: %w", err)
 	}

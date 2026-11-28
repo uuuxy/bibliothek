@@ -10,11 +10,11 @@ import (
 // wird in einer Barcode-Schrift gesetzt, in der jedes Zeichen das Balkenmuster einer
 // Ziffer trägt. Ein Etikett sieht so aus:
 //
-//	8 *pkpööp#-c.bc-*
+//	7 *qjpöpö#-yxccv*
 //	│  │      │    ││
 //	│  │      │    │└─ Prüfzeichen
 //	│  │      │    └── Länge der Exemplarnummer (hier 3)
-//	│  │      └─────── Bibliotheksnummer, vierstellig (hier 0395)
+//	│  │      └─────── Bibliotheksnummer, vierstellig (hier 0123)
 //	│  └────────────── Rest der Exemplarnummer, rechts mit Nullen auf 6 Stellen aufgefüllt
 //	└───────────────── erste Ziffer der Exemplarnummer, außerhalb der Start-/Stoppzeichen
 //
@@ -27,8 +27,7 @@ import (
 // Ziffer steht vor dem Startzeichen, die linke Hälfte wählt je Ziffer zwischen den Reihen
 // `qwertz…` und `asdf…` (die EAN-Parität, aus der ein Scanner die erste Ziffer liest), die
 // rechte Hälfte steht in der Reihe `yxcv…`, das letzte Zeichen ist die EAN-Prüfziffer.
-// An allen 61.520 Exemplaren der Sicherung von 2010 stimmen Parität und Prüfziffer (siehe
-// etikettZiffern).
+// Parität und Prüfziffer prüft etikettZiffern.
 //
 // Ohne die Längenangabe an vorletzter Stelle wäre die Nummer übrigens nicht eindeutig
 // rekonstruierbar: 81 und 810 ergäben beide `100000`.
@@ -134,16 +133,15 @@ func etikettZiffern(roh string) (string, bool) {
 
 // Das Etikett am Buch trägt eine EAN-13, nicht die nackte Exemplarnummer. Aufbau:
 //
-//	5 8 9 6 8 0 0   0 3 9 5   5   6
-//	└ 58968 ┘ └┘    └ 0395 ┘  ↑   ↑
+//	7 6 8 8 7 0 0   0 1 2 3   5   1
+//	└ 76887 ┘ └┘    └ 0123 ┘  ↑   ↑
 //	Exemplarnr.,    Bibl.-Nr. │   EAN-13-Prüfziffer
 //	rechts mit Nullen         └── Stellenzahl der Exemplarnummer
 //	auf 7 Stellen
 //
-// Belegt an vier gescannten Büchern (105785 → 1057850039567, 110815 → 1108150039563,
-// 58968 → 5896800039556, 124117 → 1241170039561) und an allen 61.520 Druckzeichenketten
-// der Sicherung von 2010 (61.518 gleich; die zwei anderen tragen in der Spalte die
-// Bibliotheksnummer 0, auf dem Etikett 0395).
+// Belegt an gescannten Büchern und an den Druckzeichenketten einer ganzen Sicherung; die Nummern
+// hier sind erfunden. Trägt die Spalte eine andere Bibliotheksnummer als das Etikett, etwa 0,
+// weichen beide ab.
 //
 // Der Scanner rechnet denselben Wert zurück (dekodiereLitteraEtikett in internal/service);
 // dass Übernahme und Scanner übereinstimmen, prüft

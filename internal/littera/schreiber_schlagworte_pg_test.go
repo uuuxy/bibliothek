@@ -38,11 +38,11 @@ func TestSchreibeSchlagworte_AlleWoerterUeberDenSchreibpfad(t *testing.T) {
 		"99": {"Titel fehlt"},
 	}}
 
-	bestandBericht, err := s.SchreibeBestand(ctx, ab)
+	bestandBericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := s.SchreibeSchlagworte(ctx, ab, bestandBericht)
+	b, err := s.schreibeSchlagworte(ctx, ab, bestandBericht)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,11 +132,11 @@ func TestSchreibeSchlagworte_InteressenkreiseKommenMit(t *testing.T) {
 		"99": {"Lehrer"},
 	}}
 
-	bestandBericht, err := s.SchreibeBestand(ctx, ab)
+	bestandBericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := s.SchreibeSchlagworte(ctx, ab, bestandBericht)
+	b, err := s.schreibeSchlagworte(ctx, ab, bestandBericht)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,14 +195,14 @@ func TestSchreibeSchlagworte_NichtUebernommenerTitelWirdGezaehltNichtGeschrieben
 	}}
 	ab.Interessenkreise = SchlagwortQuelle{JeTitel: map[string][]string{"98": {"Lehrer"}}}
 
-	bestandBericht, err := s.SchreibeBestand(ctx, ab)
+	bestandBericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, uebernommen := bestandBericht.TitelIDs["2"]; uebernommen || bestandBericht.Uebersprungen != 1 {
 		t.Fatalf("Testaufbau: Titel 2 sollte übersprungen sein, Bericht: %+v", bestandBericht)
 	}
-	b, err := s.SchreibeSchlagworte(ctx, ab, bestandBericht)
+	b, err := s.schreibeSchlagworte(ctx, ab, bestandBericht)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,15 +241,15 @@ func TestSchreibeSchlagworte_GescheiterterTitelKostetNurSeineWoerter(t *testing.
 		"2": {"Erdkunde", "Atlas"},
 		"3": {"Biologie"},
 	}}
-	bestandBericht, err := s.SchreibeBestand(ctx, ab)
+	bestandBericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
 		t.Fatal(err)
 	}
 	erzwingeZeilenfehler(t, pool, "titel_schlagworte", "titel_id", bestandBericht.TitelIDs["2"])
 
-	b, err := s.SchreibeSchlagworte(ctx, ab, bestandBericht)
+	b, err := s.schreibeSchlagworte(ctx, ab, bestandBericht)
 	if err != nil {
-		t.Fatalf("SchreibeSchlagworte: %v", err)
+		t.Fatalf("schreibeSchlagworte: %v", err)
 	}
 
 	for id, will := range map[string][]string{"1": {"Geschichte"}, "2": nil, "3": {"Biologie"}} {
@@ -291,11 +291,11 @@ func TestSchreibeSchlagworte_AbgleichZaehltNurDiesenLauf(t *testing.T) {
 
 	ab := bestand(titel("1", "Die Republik von Weimar", ""))
 	ab.Schlagworte = SchlagwortQuelle{JeTitel: map[string][]string{"1": {"Geschichte", "Weimarer Republik"}}}
-	bestandBericht, err := s.SchreibeBestand(ctx, ab)
+	bestandBericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := s.SchreibeSchlagworte(ctx, ab, bestandBericht)
+	b, err := s.schreibeSchlagworte(ctx, ab, bestandBericht)
 	if err != nil {
 		t.Fatal(err)
 	}

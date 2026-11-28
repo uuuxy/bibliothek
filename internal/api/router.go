@@ -68,6 +68,8 @@ type Server struct {
 	vertrauteProxys []string
 	// coverAbgleich ist der Abgleich der Cover, den der Knopf in der Verwaltung startet.
 	coverAbgleich *service.CoverDienst
+	// uebernahme spielt ein Paket aus Littera ein; sein Stand gilt für alle Anfragen.
+	uebernahme *service.UebernahmeDienst
 	// fehlerstand zählt die Zeilen der Stufe ERROR im Log; die Selbstprüfung zeigt ihn.
 	fehlerstand *logger.Fehlerstand
 	// bremse zählt die gescheiterten Anmeldungen je Adresse; der Nullwert ist leer.
@@ -109,6 +111,7 @@ func NewServer(datenbank *db.Verbindung, authenticator *auth.Anmeldung, broker *
 		umleitungAufHTTPS: konfig.UmleitungAufHTTPS,
 		vertrauteProxys:   konfig.VertrauteProxys,
 		coverAbgleich:     coverAbgleich,
+		uebernahme:        service.NewUebernahmeDienst(datenbank.Pool),
 		fehlerstand:       konfig.Fehlerstand,
 		katalogdienste:    katalogdienste.NewMetadatenClient(),
 	}
@@ -270,6 +273,11 @@ func (s *Server) registriereAnmeldeRouten(mux *http.ServeMux) {
 func (s *Server) registriereImportRouten(mux *http.ServeMux) {
 	// Der Import aus Littera, der Bestandsimport und der Abgleich der Cover (manage_inventory).
 	mux.Handle("POST /api/import/littera", s.verlangeRecht("manage_inventory")(s.system().LitteraImport()))
+	// Die Übernahme aus Littera bringt auch Leser, Fotos und Ausleihen mit und gehört deshalb zur
+	// Einrichtung des Programms (manage_settings).
+	mux.Handle("POST /api/import/littera-paket", s.verlangeRecht("manage_settings")(s.system().LitteraPaketEinspielen(s.uebernahme)))
+	mux.Handle("GET /api/import/littera-paket", s.verlangeRecht("manage_settings")(s.system().LitteraPaketStand(s.uebernahme)))
+	mux.Handle("GET /api/import/littera-paket/protokoll", s.verlangeRecht("manage_settings")(s.system().LitteraPaketProtokoll(s.uebernahme)))
 	mux.Handle("POST /api/admin/import-bestand", s.verlangeRecht("manage_inventory")(s.system().BestandImport()))
 	mux.Handle("POST /api/admin/sync-covers", s.verlangeRecht("manage_inventory")(s.katalog().CoverAbgleichen(s.coverAbgleich)))
 }

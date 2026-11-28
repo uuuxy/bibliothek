@@ -1,6 +1,6 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-11-16. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-11-28. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
@@ -13,8 +13,9 @@
 - `/api/auth/`
 - `/api/print/`
 - `/api/public/`
+- `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (230)
+## Alle registrierten Routen (233)
 
 - `/`
 - `/favicon.ico`
@@ -97,6 +98,8 @@
 - `GET /api/faecher`
 - `GET /api/geraete`
 - `GET /api/images/cover`
+- `GET /api/import/littera-paket`
+- `GET /api/import/littera-paket/protokoll`
 - `GET /api/inventur/abgeschlossen`
 - `GET /api/inventur/fehlbestand`
 - `GET /api/inventur/sessions`
@@ -191,6 +194,7 @@
 - `POST /api/exemplare/etiketten-zuruecksetzen`
 - `POST /api/geraete`
 - `POST /api/import/littera`
+- `POST /api/import/littera-paket`
 - `POST /api/inventur/abort`
 - `POST /api/inventur/finish`
 - `POST /api/inventur/scan`

@@ -8,17 +8,17 @@ import (
 )
 
 // ausleihWelt legt einen kleinen Bestand mit Personen an und liefert die beiden Berichte,
-// die SchreibeAusleihen als Eingang braucht.
-func ausleihWelt(t *testing.T, s *Schreiber, ab *Altbestand) (BestandBericht, PersonenBericht) {
+// die schreibeAusleihen als Eingang braucht.
+func ausleihWelt(t *testing.T, s *schreiber, ab *Altbestand) (BestandBericht, PersonenBericht) {
 	t.Helper()
 	ctx := context.Background()
-	bestandBericht, err := s.SchreibeBestand(ctx, ab)
+	bestandBericht, err := s.schreibeBestand(ctx, ab)
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
-	personenBericht, err := s.SchreibePersonen(ctx, ab)
+	personenBericht, err := s.schreibePersonen(ctx, ab)
 	if err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	return bestandBericht, personenBericht
 }
@@ -48,9 +48,9 @@ func TestAusleiheTrifftDieRichtigeSpalte(t *testing.T) {
 	}
 	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
 
-	bericht, err := s.SchreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
 	if err != nil {
-		t.Fatalf("SchreibeAusleihen: %v", err)
+		t.Fatalf("schreibeAusleihen: %v", err)
 	}
 	if bericht.Geschrieben != 2 || !bericht.AbgleichOK {
 		t.Fatalf("2 Ausleihen erwartet, gemeldet: %+v", bericht)
@@ -85,7 +85,7 @@ func TestZweiteOffeneAusleiheWirdAbgelehnt(t *testing.T) {
 	}
 	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
 
-	bericht, err := s.SchreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
 	if err != nil {
 		t.Fatalf("die Doppelbelegung darf den Lauf nicht abbrechen: %v", err)
 	}
@@ -124,9 +124,9 @@ func TestAusleiheOhneLeserWirdGemeldet(t *testing.T) {
 	}
 	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
 
-	bericht, err := s.SchreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
 	if err != nil {
-		t.Fatalf("SchreibeAusleihen: %v", err)
+		t.Fatalf("schreibeAusleihen: %v", err)
 	}
 	if bericht.Geschrieben != 0 || bericht.OhneLeser != 1 || bericht.OhneExemplar != 1 {
 		t.Errorf("0 geschrieben, je 1 ohne Entleiher/Exemplar erwartet, gemeldet: %+v", bericht)
@@ -154,9 +154,9 @@ func TestAusleihenDesFachbereichsKommenAlsDauerleihe(t *testing.T) {
 	ab.Ausleihen = []Ausleihe{ausleihe("A1", "E1", "FB", 0), ausleihe("A2", "E2", "S1", 0)}
 	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
 
-	bericht, err := s.SchreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
 	if err != nil {
-		t.Fatalf("SchreibeAusleihen: %v", err)
+		t.Fatalf("schreibeAusleihen: %v", err)
 	}
 	if bericht.Geschrieben != 2 || bericht.OhneLeser != 0 || !bericht.AbgleichOK {
 		t.Fatalf("beide Ausleihen müssen ankommen, gemeldet: %+v", bericht)
@@ -186,9 +186,9 @@ func TestRueckgabeVorAusgabeWirdVerworfen(t *testing.T) {
 	ab.Ausleihen = []Ausleihe{a}
 	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
 
-	bericht, err := s.SchreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
 	if err != nil {
-		t.Fatalf("SchreibeAusleihen: %v", err)
+		t.Fatalf("schreibeAusleihen: %v", err)
 	}
 	if bericht.Geschrieben != 1 {
 		t.Fatalf("die Ausleihe muss ankommen, gemeldet: %+v", bericht)
@@ -220,9 +220,9 @@ func TestZurueckgegebeneAusleiheBelegtDasExemplarNicht(t *testing.T) {
 	ab.Ausleihen = []Ausleihe{alt, ausleihe("NEU", "E1", "S2", 30)}
 	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
 
-	bericht, err := s.SchreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
 	if err != nil {
-		t.Fatalf("SchreibeAusleihen: %v", err)
+		t.Fatalf("schreibeAusleihen: %v", err)
 	}
 	if bericht.Geschrieben != 2 || bericht.Doppelbelegung != 0 {
 		t.Errorf("beide Ausleihen dürfen nebeneinander stehen, gemeldet: %+v", bericht)

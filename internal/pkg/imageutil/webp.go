@@ -8,6 +8,10 @@ import (
 	"github.com/chai2010/webp"
 )
 
+// FotoQualitaet ist die Qualität, in der das Programm die Fotos der Leser führt, ob sie aus der
+// Kamera oder aus Littera kommen.
+const FotoQualitaet = 80
+
 // AlsWebP wandelt ein Bild in WebP mit der genannten Qualität.
 func AlsWebP(daten []byte, qualitaet float32) ([]byte, error) {
 	if err := PruefeBildgroesse(daten); err != nil {

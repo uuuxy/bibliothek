@@ -6,8 +6,7 @@ import (
 	"testing"
 )
 
-// Littera führt Titel mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen (in der
-// Sicherung von 2010: 103 und 11 von 10.732 Titeln). Die Übernahme liest den Wortlaut, wie
+// Littera führt Titel mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen. Die Übernahme liest den Wortlaut, wie
 // er steht; die Datenbank speichert ihn mit einem Leerzeichen zwischen den Wörtern,
 // an dieser Tür wie an jeder anderen. Der Weg hier: von der Zeile des
 // Exports bis in die Tabelle.
@@ -31,8 +30,8 @@ func TestTitelKommtOhneLeerraumInFolge(t *testing.T) {
 
 	ab := bestand(gelesen...)
 	ab.Verlage["1"] = "Rowohlt  Taschenbuch"
-	if _, err := s.SchreibeBestand(ctx, ab); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(ctx, ab); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 
 	type zeile struct{ titel, untertitel, autor, verlag string }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -25,10 +26,21 @@ func TestRueckgabewert(t *testing.T) {
 				Schlagworte: littera.SchlagwortBericht{AbgleichOK: true},
 				Personen:    littera.PersonenBericht{AbgleichOK: true},
 				Ausleihen:   littera.AusleihBericht{AbgleichOK: true},
+				Fotos:       littera.FotoBericht{AbgleichOK: true},
 				Fehler:      0,
 				Abbruch:     nil,
 			},
 			want: rueckgabeOK,
+		},
+		{
+			name: "Abgleich der Fotos fehlgeschlagen (unvollständig)",
+			bericht: littera.Bericht{
+				Bestand:     littera.BestandBericht{AbgleichOK: true},
+				Schlagworte: littera.SchlagwortBericht{AbgleichOK: true},
+				Personen:    littera.PersonenBericht{AbgleichOK: true},
+				Ausleihen:   littera.AusleihBericht{AbgleichOK: true},
+			},
+			want: rueckgabeUnvollstaendig,
 		},
 		{
 			name: "Mit Abbruch",
@@ -43,6 +55,7 @@ func TestRueckgabewert(t *testing.T) {
 				Bestand:   littera.BestandBericht{AbgleichOK: true},
 				Personen:  littera.PersonenBericht{AbgleichOK: true},
 				Ausleihen: littera.AusleihBericht{AbgleichOK: true},
+				Fotos:     littera.FotoBericht{AbgleichOK: true},
 				Fehler:    1,
 			},
 			want: rueckgabeUnvollstaendig,
@@ -53,6 +66,7 @@ func TestRueckgabewert(t *testing.T) {
 				Bestand:   littera.BestandBericht{AbgleichOK: false},
 				Personen:  littera.PersonenBericht{AbgleichOK: true},
 				Ausleihen: littera.AusleihBericht{AbgleichOK: true},
+				Fotos:     littera.FotoBericht{AbgleichOK: true},
 				Fehler:    0,
 			},
 			want: rueckgabeUnvollstaendig,
@@ -66,6 +80,7 @@ func TestRueckgabewert(t *testing.T) {
 				Schlagworte: littera.SchlagwortBericht{AbgleichOK: false},
 				Personen:    littera.PersonenBericht{AbgleichOK: true},
 				Ausleihen:   littera.AusleihBericht{AbgleichOK: true},
+				Fotos:       littera.FotoBericht{AbgleichOK: true},
 			},
 			want: rueckgabeUnvollstaendig,
 		},
@@ -150,7 +165,7 @@ func TestTrockenlauf(t *testing.T) {
 }
 
 // ohneZuordnung ist ein Export mit einem Leser der Gruppe „Undefinierte Untergruppe" und seiner
-// Ausleihe — so, wie die Sicherung von 2010 fünf davon trägt.
+// Ausleihe.
 func ohneZuordnung() *littera.Altbestand {
 	return &littera.Altbestand{
 		Leser: []littera.Leser{
@@ -281,5 +296,60 @@ func TestAusleihenOhneBestandOderPersonenHaeltVorDemSchreibenAn(t *testing.T) {
 	}
 	if _, err := os.Stat(protokollPfad); !os.IsNotExist(err) {
 		t.Errorf("vor dem Halt darf kein Protokoll entstehen (%s): %v", protokollPfad, err)
+	}
+}
+
+// bauePaket legt ein Paket ohne Zeilen an und liefert seinen Pfad.
+func bauePaket(t *testing.T, passwort string) string {
+	t.Helper()
+	tabellen := map[string][]byte{}
+	for _, q := range littera.Quelltabellen() {
+		tabellen[q.Datei()] = []byte("Buchungsnummer\n")
+	}
+	tabellen["titel.csv"] = []byte("Buchungsnummer,Haupttitel\n1,\"Ein Buch\"\n")
+	datei, err := littera.BauePaket(littera.PaketInhalt{
+		Angaben: littera.PaketAngaben{Erstellt: time.Now()}, Tabellen: tabellen}, passwort)
+	if err != nil {
+		t.Fatalf("BauePaket: %v", err)
+	}
+	pfad := filepath.Join(t.TempDir(), "Uebernahme.littera")
+	if err := os.WriteFile(pfad, datei, 0o600); err != nil {
+		t.Fatalf("Paket schreiben: %v", err)
+	}
+	return pfad
+}
+
+// Das Paket kommt statt der CSVs, mit dem Passwort aus der Umgebung. Was es selbst entscheidet,
+// darf am Aufruf nicht noch einmal stehen: Der Schalter bliebe ohne Wirkung, und der Lauf sähe aus,
+// als hätte er gewirkt.
+func TestLeseQuelle(t *testing.T) {
+	defer log.SetOutput(log.Writer())
+	log.SetOutput(&bytes.Buffer{})
+	paket := bauePaket(t, "probe")
+	t.Setenv(passwortVariable, "probe")
+
+	ab, err := schalter{paket: paket}.leseQuelle()
+	if err != nil || len(ab.Titel) != 1 {
+		t.Fatalf("leseQuelle(Paket) = %v, erwartet einen Titel", err)
+	}
+	for name, s := range map[string]schalter{
+		"weder CSV noch Paket":     {},
+		"CSV und Paket":            {csvVerzeichnis: ".", paket: paket},
+		"Gruppe am Paket":          {paket: paket, gruppen: werteliste{"Probe=Schüler"}},
+		"Standortregel am Paket":   {paket: paket, keinStandort: werteliste{"Hörbuch"}},
+		"Paket fehlt":              {paket: paket + "x"},
+		"Gruppe ohne Art":          {csvVerzeichnis: t.TempDir(), gruppen: werteliste{"Probe=Kinder"}},
+		"Vermerk am Paket":         {paket: paket, vermerke: werteliste{"Probe=land"}},
+		"Vermerk ohne Topf":        {csvVerzeichnis: t.TempDir(), vermerke: werteliste{"Probe=kreis"}},
+		"Verzeichnis ohne Dateien": {csvVerzeichnis: t.TempDir()},
+	} {
+		if _, err := s.leseQuelle(); err == nil {
+			t.Errorf("leseQuelle(%s) = nil, erwartet einen Fehler", name)
+		}
+	}
+
+	t.Setenv(passwortVariable, "falsch")
+	if _, err := (schalter{paket: paket}).leseQuelle(); !errors.Is(err, littera.ErrPaketPasswort) || !strings.Contains(err.Error(), passwortVariable) {
+		t.Errorf("leseQuelle mit falschem Passwort = %v, erwartet ErrPaketPasswort mit dem Namen der Variable", err)
 	}
 }

@@ -18,9 +18,8 @@ type Gruppenbefund struct {
 // OhneZuordnung zählt je Lesergruppe die Leser ohne Art (ArtUnbekannt) und ihre Ausleihen.
 //
 // Solange die Liste nicht leer ist, schreibt der Personenlauf nichts: cmd/littera-altbestand
-// prüft sie vor dem Bestand und im Trockenlauf, SchreibePersonen noch einmal vor der ersten
-// Person. Einzeln übersprungen, stünden ihre Bücher als verfügbar im Regal (Sicherung von
-// 2010: 42 Konten, 341 Ausleihen).
+// prüft sie vor dem Bestand und im Trockenlauf, schreibePersonen noch einmal vor der ersten
+// Person. Einzeln übersprungen, stünden ihre Bücher als verfügbar im Regal.
 func OhneZuordnung(ab *Altbestand) []Gruppenbefund {
 	jeGruppe := map[string]*Gruppenbefund{}
 	gruppeDes := map[string]string{} // Leser.ID → Lesergruppe

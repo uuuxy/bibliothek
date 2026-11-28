@@ -45,8 +45,7 @@ type Zielleser struct {
 // greift nur, wenn es gesetzt ist — ohne es legt der spätere LUSD-Import dieselben
 // Schüler ein zweites Mal an.
 //
-// Nicht übernommen werden Anschrift und E-Mail, obwohl Littera sie führt (Adresse bei
-// 1.927 von 1.991). Ihr Zweck laut schema.sql ist der Versand von Schadens-Rechnungen und
+// Nicht übernommen werden Anschrift und E-Mail, obwohl Littera sie führt. Ihr Zweck laut schema.sql ist der Versand von Schadens-Rechnungen und
 // Eltern-Mahnungen; die gepflegte Quelle dafür ist die LUSD. Eine Anschrift aus einem
 // Altbestand ist im Zweifel veraltet, und eine Rechnung an die falsche Adresse ist
 // schlechter als gar keine Adresse.
@@ -57,14 +56,14 @@ const sqlSchuelerEinfuegen = `
 	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
 	RETURNING id`
 
-// benutzer.email ist NOT NULL UNIQUE, im Altbestand aber bei 157 von 158 Lehrkräften
+// benutzer.email ist NOT NULL UNIQUE, im Altbestand aber bei so gut wie allen Lehrkräften
 // leer. Ein Platzhalter muss also her, und er muss unzustellbar sein: .invalid ist nach
 // RFC 2606 dauerhaft reserviert und wird von keinem Mailserver aufgelöst. Ein erfundener
 // Wert unter der Schuldomäne ginge dagegen irgendwann an eine echte, fremde Person.
 //
 // Diese Adresse ist auch der Grund, warum importierte Lehrkräfte trotzdem aktiv=true
 // bekommen dürfen: Die Anmeldung läuft ausschließlich über IMAP gegen den Schul-
-// Mailserver (internal/auth/imap.go), und littera-4908@littera.invalid gibt es dort nicht.
+// Mailserver (internal/auth/imap.go), und littera-1234@littera.invalid gibt es dort nicht.
 // Login und Ausweis sind damit über das richtige Feld getrennt — nicht über aktiv, das
 // die Omnibox für die Ausweis-Suche braucht.
 const platzhalterDomain = "@littera.invalid"
@@ -87,14 +86,14 @@ const sqlLeserOhneKontoEinfuegen = `
 	VALUES ($1,$2,$3,$4,$5)
 	RETURNING id`
 
-// SchreibePersonen überträgt jeden Leser: Schüler (auch „Abgegangen" und „Im Ausland") in
+// schreibePersonen überträgt jeden Leser: Schüler (auch „Abgegangen" und „Im Ausland") in
 // die Schülerdatei, alle anderen ins Kollegium.
 //
 // Ein Leser ohne Art (OhneZuordnung) hält den Lauf an, bevor die erste Person geschrieben
 // ist. Bei Personendaten ist eine falsch einsortierte Zeile schlimmer als eine fehlende —
 // aber eine fehlende nimmt ihre Ausleihen mit, und das Buch gilt als verfügbar. Deshalb
 // weder raten noch auslassen: zuordnen, dann laufen.
-func (s *Schreiber) SchreibePersonen(ctx context.Context, ab *Altbestand) (PersonenBericht, error) {
+func (s *schreiber) schreibePersonen(ctx context.Context, ab *Altbestand) (PersonenBericht, error) {
 	bericht := PersonenBericht{
 		QuellLeser: len(ab.Leser),
 		Leer:       ab.LeereLeser,
@@ -135,8 +134,8 @@ func (s *Schreiber) SchreibePersonen(ctx context.Context, ab *Altbestand) (Perso
 
 // zaehlePersonen zählt die Leserzeilen, nicht die Konten, weil Praktikum und Fachbereich ohne
 // Konto ankommen.
-func (s *Schreiber) zaehlePersonen(ctx context.Context) (schueler, kollegium int, err error) {
-	err = s.pool.QueryRow(ctx, `
+func (s *schreiber) zaehlePersonen(ctx context.Context) (schueler, kollegium int, err error) {
+	err = s.db.QueryRow(ctx, `
 		SELECT (SELECT count(*) FROM leser WHERE art = 'schueler'),
 		       (SELECT count(*) FROM leser WHERE art <> 'schueler')
 	`).Scan(&schueler, &kollegium)
@@ -147,7 +146,7 @@ func (s *Schreiber) zaehlePersonen(ctx context.Context) (schueler, kollegium int
 }
 
 type personenlauf struct {
-	s               *Schreiber
+	s               *schreiber
 	bericht         *PersonenBericht
 	belegteAusweise map[string]bool
 	// verbrauchteAusweise hält die Ersatzvergabe aus jeder Nummer heraus, die schon einmal an
@@ -187,7 +186,7 @@ func (p *personenlauf) belegeVor(ctx context.Context) error {
 }
 
 func (p *personenlauf) lade(ctx context.Context, sql string, ziel map[string]bool) error {
-	rows, err := p.s.pool.Query(ctx, sql)
+	rows, err := p.s.db.Query(ctx, sql)
 	if err != nil {
 		return fmt.Errorf("konnte die vorhandenen Personen nicht lesen: %w", err)
 	}
@@ -216,7 +215,7 @@ func (p *personenlauf) verarbeiteAlle(ctx context.Context, leser []Leser) error 
 }
 
 func (p *personenlauf) verarbeiteBatch(ctx context.Context, batch []Leser) error {
-	tx, err := p.s.pool.Begin(ctx)
+	tx, err := p.s.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("konnte die Transaktion nicht öffnen: %w", err)
 	}
@@ -278,7 +277,7 @@ func (p *personenlauf) sperre(ctx context.Context, tx pgx.Tx, l Leser, neu Ziell
 		return nil
 	}
 	if _, err := repository.SetzeSperreVonHand(ctx, tx, neu.LeserID, true, l.Sperrgrund); err != nil {
-		return fmt.Errorf("beim Sperren von %s %s: %w", l.Vorname, l.Nachname, err)
+		return fmt.Errorf("beim Sperren des Lesers %s: %w", l.ID, err)
 	}
 	return nil
 }
@@ -296,7 +295,7 @@ func (p *personenlauf) schreibePerson(ctx context.Context, tx pgx.Tx, l Leser) (
 	case ziel != "":
 		return p.schreibeOhneKonto(ctx, tx, l)
 	}
-	// SchreibePersonen lässt keinen Leser ohne Art herein (OhneZuordnung); kommt doch einer
+	// schreibePersonen lässt keinen Leser ohne Art herein (OhneZuordnung); kommt doch einer
 	// an, bricht der Lauf ab, statt ihn irgendwo einzusortieren.
 	return Zielleser{}, fmt.Errorf("leser %s hat keine art (%d)", l.ID, l.Art)
 }
@@ -322,7 +321,7 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		geburtsdatum, jahr, l.Art == ArtAbgegangen, herkunft, p.s.opt.Jetzt,
 	).Scan(&id)
 	if err != nil {
-		return Zielleser{}, fmt.Errorf("beim Schüler %s %s: %w", l.Vorname, l.Nachname, err)
+		return Zielleser{}, fmt.Errorf("beim Schüler %s: %w", l.ID, err)
 	}
 	if rueckfall {
 		p.s.prot.Warnung(l.ID, l.Lesernummer, fmt.Sprintf(
@@ -363,19 +362,18 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 		p.mailadresse(l), !p.s.opt.LehrkraefteInaktiv, p.s.opt.Jetzt,
 	).Scan(&leserID)
 	if err != nil {
-		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s %s: %w", l.Vorname, l.Nachname, err)
+		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
 	tag, err := tx.Exec(ctx, sqlLeserzeileNachtragen,
 		uebernahme.Nullbar(p.ausweis(l)), art, leserID)
 	if err != nil {
-		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s %s: %w", l.Vorname, l.Nachname, err)
+		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
 	// 0 Zeilen hieße: Das Konto kam ohne Leserzeile. Ohne diese Prüfung liefe die
 	// Übernahme durch und meldete eine Lehrkraft als geschrieben, deren Ausweis und Art
 	// nirgends stehen — an der Theke wäre sie nicht auffindbar.
 	if tag.RowsAffected() == 0 {
-		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s %s: die Leserzeile fehlt",
-			l.Vorname, l.Nachname)
+		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: die Leserzeile fehlt", l.ID)
 	}
 	return Zielleser{LeserID: leserID}, nil
 }
@@ -392,7 +390,7 @@ func (p *personenlauf) schreibeOhneKonto(ctx context.Context, tx pgx.Tx, l Leser
 		l.Art.zielArt(), p.s.opt.Jetzt,
 	).Scan(&leserID)
 	if err != nil {
-		return Zielleser{}, fmt.Errorf("beim Konto %s %s: %w", l.Vorname, l.Nachname, err)
+		return Zielleser{}, fmt.Errorf("beim Konto %s: %w", l.ID, err)
 	}
 	return Zielleser{LeserID: leserID}, nil
 }
@@ -430,7 +428,7 @@ func (p *personenlauf) ausweis(l Leser) string {
 	// scannen; vergeben wird es nicht mehr.
 	//
 	// Die Ersatznummer liegt im Nummernkreis des Generators (ausweis_nummer_start): Die
-	// Littera-Kennungen reichten 2010 bis 6845 und wachsen mit jeder Anlage. Deshalb weicht sie
+	// Littera-Kennungen haben vier Stellen und wachsen mit jeder Anlage. Deshalb weicht sie
 	// jeder Nummer aus, die schon einmal einer Person gehörte (istErsatzFrei).
 	ersatz := "A-" + l.ID
 	for n := 2; !p.istErsatzFrei(ersatz); n++ {
@@ -450,8 +448,8 @@ func (p *personenlauf) ausweis(l Leser) string {
 
 // sqlVerbrauchteAusweise liest jede Nummer, die je an einer Leserzeile stand, und jede A-Nummer
 // als Zahl ohne führende Nullen — aus leser und aus ausweisnummern_ausgeschieden. So zählt sie
-// auch der Generator (substr(barcode_id, 3)::bigint): A-04908 steht hier als A-4908 und sperrt
-// die Ersatznummer A-4908, die aus der Littera-Kennung 4908 entstünde.
+// auch der Generator (substr(barcode_id, 3)::bigint): A-01234 steht hier als A-1234 und sperrt
+// die Ersatznummer A-1234, die aus der Littera-Kennung 1234 entstünde.
 const sqlVerbrauchteAusweise = `
 	SELECT barcode_id FROM leser WHERE barcode_id IS NOT NULL
 	UNION
@@ -461,7 +459,7 @@ const sqlVerbrauchteAusweise = `
 
 // istErsatzFrei sagt, ob eine selbst erfundene Nummer vergeben werden darf: Sie steht weder an
 // einer aktiven Leserzeile noch an einem Buch, und sie stand nie an einer Person — auch nicht
-// als dieselbe Zahl in anderer Schreibweise (A-04908 und A-4908). Deren Karte buchte sonst an
+// als dieselbe Zahl in anderer Schreibweise (A-01234 und A-1234). Deren Karte buchte sonst an
 // der Theke auf die übernommene Person.
 func (p *personenlauf) istErsatzFrei(nummer string) bool {
 	return !p.belegteAusweise[nummer] && !p.buchBarcodes[nummer] && !p.verbrauchteAusweise[nummer]

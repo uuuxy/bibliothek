@@ -39,7 +39,7 @@ func leereAlles(t *testing.T, pool *pgxpool.Pool) {
 
 // testSchreiber baut einen Schreiber mit Protokoll in einem temporären Verzeichnis und
 // liefert eine Funktion, die das Protokoll geleert zurückliest.
-func testSchreiber(t *testing.T, pool *pgxpool.Pool, anpassen func(*Optionen)) (*Schreiber, func() string) {
+func testSchreiber(t *testing.T, pool *pgxpool.Pool, anpassen func(*Optionen)) (*schreiber, func() string) {
 	t.Helper()
 	pfad := filepath.Join(t.TempDir(), "littera_import.log")
 	prot, err := uebernahme.NewProtokoll(pfad, "littera_id")
@@ -64,7 +64,7 @@ func testSchreiber(t *testing.T, pool *pgxpool.Pool, anpassen func(*Optionen)) (
 		}
 		return string(b)
 	}
-	return NewSchreiber(pool, prot, opt), lies
+	return newSchreiber(pool, prot, opt), lies
 }
 
 func zaehle(t *testing.T, pool *pgxpool.Pool, sql string, args ...any) int {

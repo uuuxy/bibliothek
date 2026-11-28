@@ -125,6 +125,7 @@ func TestComposeReichtDieFuenfVariablenDurch(t *testing.T) {
 // die lokale Datei.
 var composeAusnahmen = map[string]string{
 	"TEST_DATABASE_URL":        "internal/pgtest — nur für Tests, im Container gibt es keine Test-Datenbank",
+	"LITTERA_PASSWORT":         "cmd/littera-altbestand — Passwort eines Pakets, nur beim Aufruf des Werkzeugs übergeben; der laufende Server bekommt es mit dem Paket und merkt es sich nicht",
 	"NEUER_APP_ENCRYPTION_KEY": "cmd/rotate-encryption-key — nur beim Wechsel des Schlüssels, per docker compose exec -e übergeben; der laufende Server soll ihn nicht kennen (SECURITY.md)",
 }
 

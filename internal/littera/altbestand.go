@@ -3,8 +3,8 @@ package littera
 import (
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
+	"io/fs"
+	"strings"
 )
 
 // Altbestand ist ein vollständig gelesener Littera-Export.
@@ -18,8 +18,13 @@ type Altbestand struct {
 	// lassen sich nicht übernehmen und stehen einzeln als FEHLER im Protokoll, damit der Bericht
 	// keine vollständige Übernahme meldet, in der ein Buch aus dem Regal fehlt.
 	ExemplareOhneTitel []Exemplar
-	Leser              []Leser
-	Ausleihen          []Ausleihe
+	// NurBedarf zählt die Exemplare, die Littera nur als Bedarf führt und die nicht mitkommen
+	// (trenneBedarf).
+	NurBedarf int
+	// Verliehen nennt die Exemplare mit offener Ausleihe; sie gehen ihrem Status vor (zustandAus).
+	Verliehen map[string]bool
+	Leser     []Leser
+	Ausleihen []Ausleihe
 	// LeereLeser zählt die Leser ohne Vor- und Nachnamen und ohne Ausleihe, die nicht mitkommen
 	// (ohneLeereLeser).
 	LeereLeser  int
@@ -48,26 +53,44 @@ type Altbestand struct {
 	// Interessenkreise der Titel, geschrieben als Schlagworte (schlagworte.go); die
 	// Verweis-Zähler bleiben hier leer.
 	Interessenkreise SchlagwortQuelle
+
+	// Fotos der Leser aus dem Paket (fotos.go); nil ohne Paket.
+	Fotos fs.FS
+	// Vermerke ordnet die Eigentumsvermerke zu, die nur diese Schule führt (eigentum.go).
+	Vermerke Vermerkzuordnung
 }
 
-// Dateien sind die mdb-export-Ausgaben, die LeseAltbestandMit erwartet.
-//
-//	mdb-export littera_sav.mdb Titel              > titel.csv
-//	mdb-export littera_sav.mdb Exemplar           > exemplar.csv
-//	mdb-export littera_sav.mdb Verlag             > verlag.csv
-//	mdb-export littera_sav.mdb Medienart          > medienart.csv
-//	mdb-export littera_sav.mdb Personen           > personen.csv
-//	mdb-export littera_sav.mdb Personen_Zuordnung > personen_zuordnung.csv
-//	mdb-export littera_sav.mdb Leser              > leser.csv
-//	mdb-export littera_sav.mdb Leser_UG           > leser_ug.csv
-//	mdb-export littera_sav.mdb Leser_OG           > leser_og.csv   (freiwillig)
-//	mdb-export littera_sav.mdb Verleih            > verleih.csv
-//	mdb-export littera_sav.mdb Schlagworte            > schlagworte.csv
-//	mdb-export littera_sav.mdb Schlag_zuord           > schlag_zuord.csv
-//	mdb-export littera_sav.mdb Verweise_Schlagworte   > verweise_schlagworte.csv
-//	mdb-export littera_sav.mdb Verweis_Zu_Schlagworte > verweis_zu_schlagworte.csv
-//	mdb-export littera_sav.mdb Interessenskreis       > interessenskreis.csv
-//	mdb-export littera_sav.mdb IntZuMed               > intzumed.csv
+// Entscheidungen sind, was vor dem Lauf über einen Export entschieden ist.
+type Entscheidungen struct {
+	Standorte Standortregel
+	Gruppen   Gruppenzuordnung
+	Vermerke  Vermerkzuordnung
+}
+
+// Quelltabelle ist eine Tabelle aus Littera, die die Übernahme liest.
+type Quelltabelle struct {
+	Name string
+	// Freiwillig heißt: Ohne die Tabelle läuft die Übernahme mit dem, was Littera sonst führt.
+	Freiwillig bool
+}
+
+// Datei ist der Name der CSV, unter dem die Übernahme die Tabelle liest.
+func (t Quelltabelle) Datei() string { return strings.ToLower(t.Name) + ".csv" }
+
+// Quelltabellen nennt die Tabellen, die eine Ausgabe aus Littera enthalten muss oder kann.
+// scripts/littera_export.sh führt dieselbe Liste (TestExportskriptFuehrtDieselbenTabellen).
+func Quelltabellen() []Quelltabelle {
+	return []Quelltabelle{
+		{Name: "Titel"}, {Name: "Exemplar"}, {Name: "Verlag"}, {Name: "Medienart"}, {Name: "Personen"},
+		{Name: "Personen_Zuordnung"}, {Name: "Leser"}, {Name: "Leser_UG"}, {Name: "Verleih"},
+		{Name: "Schlagworte"}, {Name: "Schlag_zuord"}, {Name: "Verweise_Schlagworte"},
+		{Name: "Verweis_Zu_Schlagworte"}, {Name: "Interessenskreis"}, {Name: "IntZuMed"},
+		{Name: "FremdLeserNummer", Freiwillig: true}, {Name: "FremdBarcode", Freiwillig: true},
+		{Name: "Leser_OG", Freiwillig: true},
+	}
+}
+
+// Die Dateien, die LeseAltbestandMit erwartet (Quelltabelle.Datei).
 const (
 	dateiTitel             = "titel.csv"
 	dateiExemplar          = "exemplar.csv"
@@ -77,18 +100,17 @@ const (
 	dateiPersonenZuordnung = "personen_zuordnung.csv"
 	dateiLeser             = "leser.csv"
 	dateiLeserUG           = "leser_ug.csv"
-	// Die Obergruppen sind freiwillig: Bis 2010 trug die Untergruppe die Art („Schüler“), und eine
+	// Die Obergruppen sind freiwillig: Früher trug die Untergruppe die Art („Schüler“), und eine
 	// Gruppe, die ohne sie keine Art hat, hält den Lauf an (OhneZuordnung) statt still zu fehlen.
 	dateiLeserOG = "leser_og.csv"
 	dateiVerleih = "verleih.csv"
 	// Die Schlagworte sind Pflicht wie die übrigen: Fehlte eine Datei, kämen die Titel still ohne
-	// ihre Schlagworte an. Littera führt alle vier Tabellen schon im Stand von 2010, die beiden
-	// Verweis-Tabellen dort leer.
+	// ihre Schlagworte an. Die Verweis-Tabellen gibt es auch leer.
 	dateiSchlagworte          = "schlagworte.csv"
 	dateiSchlagZuord          = "schlag_zuord.csv"
 	dateiVerweiseSchlagworte  = "verweise_schlagworte.csv"
 	dateiVerweisZuSchlagworte = "verweis_zu_schlagworte.csv"
-	// Die Interessenkreise ebenso; die Sicherung von 2010 führt beide Tabellen.
+	// Die Interessenkreise ebenso.
 	dateiInteressenkreise = "interessenskreis.csv"
 	dateiIntZuMed         = "intzumed.csv"
 	// Die beiden Tabellen der Fremdnummern sind freiwillig: Ohne Kartenliste und ohne
@@ -98,45 +120,51 @@ const (
 	dateiFremdBarcode     = "fremdbarcode.csv"
 )
 
-// LeseAltbestandMit liest alle Tabellen aus einem Verzeichnis mit mdb-export-CSVs, nimmt aus, was
-// nach der Regel kein Standort ist, und ordnet Lesergruppen nach zuordnung zu (darf nil sein).
+// LeseAltbestandMit liest alle Tabellen aus den CSVs in der Form von mdb-export, nimmt aus, was
+// kein Standort ist, und ordnet Lesergruppen und Eigentumsvermerke zu, wie es entschieden ist. Die
+// Dateien liegen in einem Verzeichnis (os.DirFS) oder im Paket (Paket), das nur im Speicher
+// entpackt wird.
 //
 // Alle Dateien sind Pflicht. Eine fehlende Nachschlagetabelle würde nicht auffallen,
 // sondern still „11" statt „Klett" in den Katalog schreiben — der Lauf soll dann
 // abbrechen, nicht mit halbem Ergebnis weitermachen.
-func LeseAltbestandMit(verzeichnis string, regel Standortregel, zuordnung Gruppenzuordnung) (*Altbestand, error) {
-	ab := &Altbestand{}
+func LeseAltbestandMit(dateien fs.FS, entschieden Entscheidungen) (*Altbestand, error) {
+	ab := &Altbestand{Vermerke: entschieden.Vermerke}
 	var err error
 
-	if ab.Titel, err = mitDatei(verzeichnis, dateiTitel, leseTitel); err != nil {
+	if ab.Titel, err = mitDatei(dateien, dateiTitel, leseTitel); err != nil {
 		return nil, err
 	}
-	if ab.Exemplare, err = mitDatei(verzeichnis, dateiExemplar, leseExemplare); err != nil {
+	if ab.Exemplare, err = mitDatei(dateien, dateiExemplar, leseExemplare); err != nil {
 		return nil, err
 	}
 	ab.Exemplare, ab.ExemplareOhneTitel = trenneOhneTitel(ab.Exemplare, ab.Titel)
-	regel.wendeStandortregelAn(ab.Exemplare)
-	if ab.Verlage, err = mitDatei(verzeichnis, dateiVerlag, leseVerlage); err != nil {
+	entschieden.Standorte.wendeStandortregelAn(ab.Exemplare)
+	if ab.Verlage, err = mitDatei(dateien, dateiVerlag, leseVerlage); err != nil {
 		return nil, err
 	}
-	if ab.Medienarten, err = mitDatei(verzeichnis, dateiMedienart, leseMedienarten); err != nil {
+	if ab.Medienarten, err = mitDatei(dateien, dateiMedienart, leseMedienarten); err != nil {
 		return nil, err
 	}
-	if err = leseAutoren(verzeichnis, ab, regel); err != nil {
+	if err = leseAutoren(dateien, ab, entschieden.Standorte); err != nil {
 		return nil, err
 	}
-	if err = leseSchlagworteUndInteressenkreise(verzeichnis, ab); err != nil {
+	if err = leseSchlagworteUndInteressenkreise(dateien, ab); err != nil {
 		return nil, err
 	}
-	if err = leseLeserUndAusleihen(verzeichnis, ab, zuordnung); err != nil {
-		return nil, err
-	}
-
-	if err = leseFremdnummern(verzeichnis, ab); err != nil {
+	if err = leseLeserUndAusleihen(dateien, ab, entschieden.Gruppen); err != nil {
 		return nil, err
 	}
 
+	if err = leseFremdnummern(dateien, ab); err != nil {
+		return nil, err
+	}
+
+	// Die Signatur kommt auch aus den Exemplaren, die nur als Bedarf erfasst sind: Ein Titel, der
+	// noch kein anderes hat, verlöre sonst seine Regaladresse und wäre kein Lernmittel.
 	ab.Signaturen, ab.SignaturAbweichend = signaturJeTitel(ab.Exemplare)
+	ab.Verliehen = verlieheneExemplare(ab.Ausleihen)
+	ab.Exemplare, ab.NurBedarf = trenneBedarf(ab.Exemplare, ab.Verliehen)
 	return ab, nil
 }
 
@@ -147,19 +175,19 @@ func LeseAltbestandMit(verzeichnis string, regel Standortregel, zuordnung Gruppe
 // Ist eine Datei aber DA und unlesbar, bricht der Lauf ab: Dann stimmt etwas mit dem
 // Export nicht, und stillschweigend auf die Littera-Nummern zurückzufallen hieße, die
 // Etiketten zu ignorieren, die tatsächlich an Karte und Buch kleben.
-func leseFremdnummern(verzeichnis string, ab *Altbestand) error {
+func leseFremdnummern(dateien fs.FS, ab *Altbestand) error {
 	ab.Ausweisnummern = map[string]string{}
 	ab.Fremdbarcodes = map[string]string{}
 
-	if istVorhanden(verzeichnis, dateiFremdLeserNummer) {
-		erg, err := mitDatei(verzeichnis, dateiFremdLeserNummer, leseAusweisPaare)
+	if istVorhanden(dateien, dateiFremdLeserNummer) {
+		erg, err := mitDatei(dateien, dateiFremdLeserNummer, leseAusweisPaare)
 		if err != nil {
 			return err
 		}
 		ab.Ausweisnummern, ab.AusweisMehrfach = erg.nummern, erg.mehrfach
 	}
-	if istVorhanden(verzeichnis, dateiFremdBarcode) {
-		barcodes, err := mitDatei(verzeichnis, dateiFremdBarcode, leseFremdbarcodes)
+	if istVorhanden(dateien, dateiFremdBarcode) {
+		barcodes, err := mitDatei(dateien, dateiFremdBarcode, leseFremdbarcodes)
 		if err != nil {
 			return err
 		}
@@ -180,17 +208,17 @@ func leseAusweisPaare(r io.Reader) (ausweispaare, error) {
 	return ausweispaare{nummern: nummern, mehrfach: mehrfach}, err
 }
 
-func istVorhanden(verzeichnis, name string) bool {
-	_, err := os.Stat(filepath.Join(verzeichnis, name))
+func istVorhanden(dateien fs.FS, name string) bool {
+	_, err := fs.Stat(dateien, name)
 	return err == nil
 }
 
-func leseAutoren(verzeichnis string, ab *Altbestand, regel Standortregel) error {
-	personen, err := mitDatei(verzeichnis, dateiPersonen, lesePersonen)
+func leseAutoren(dateien fs.FS, ab *Altbestand, regel Standortregel) error {
+	personen, err := mitDatei(dateien, dateiPersonen, lesePersonen)
 	if err != nil {
 		return err
 	}
-	z, err := mitDatei(verzeichnis, dateiPersonenZuordnung,
+	z, err := mitDatei(dateien, dateiPersonenZuordnung,
 		func(r io.Reader) (personenZuordnungen, error) { return lesePersonenZuordnungen(personen, r, regel) })
 	if err != nil {
 		return err
@@ -203,49 +231,49 @@ func leseAutoren(verzeichnis string, ab *Altbestand, regel Standortregel) error 
 	return nil
 }
 
-func leseSchlagworteUndInteressenkreise(verzeichnis string, ab *Altbestand) error {
-	woerter, err := mitDatei(verzeichnis, dateiSchlagworte, leseSchlagworte)
+func leseSchlagworteUndInteressenkreise(dateien fs.FS, ab *Altbestand) error {
+	woerter, err := mitDatei(dateien, dateiSchlagworte, leseSchlagworte)
 	if err != nil {
 		return err
 	}
-	if ab.Schlagworte, err = mitDatei(verzeichnis, dateiSchlagZuord,
+	if ab.Schlagworte, err = mitDatei(dateien, dateiSchlagZuord,
 		func(r io.Reader) (SchlagwortQuelle, error) { return schlagworteJeTitel(woerter, r) }); err != nil {
 		return err
 	}
-	if ab.Schlagworte.VerweisWoerter, err = mitDatei(verzeichnis, dateiVerweiseSchlagworte, zaehleZeilen); err != nil {
+	if ab.Schlagworte.VerweisWoerter, err = mitDatei(dateien, dateiVerweiseSchlagworte, zaehleZeilen); err != nil {
 		return err
 	}
-	if ab.Schlagworte.VerweisZuordnungen, err = mitDatei(verzeichnis, dateiVerweisZuSchlagworte, zaehleZeilen); err != nil {
+	if ab.Schlagworte.VerweisZuordnungen, err = mitDatei(dateien, dateiVerweisZuSchlagworte, zaehleZeilen); err != nil {
 		return err
 	}
-	kreise, err := mitDatei(verzeichnis, dateiInteressenkreise, leseInteressenkreise)
+	kreise, err := mitDatei(dateien, dateiInteressenkreise, leseInteressenkreise)
 	if err != nil {
 		return err
 	}
-	ab.Interessenkreise, err = mitDatei(verzeichnis, dateiIntZuMed,
+	ab.Interessenkreise, err = mitDatei(dateien, dateiIntZuMed,
 		func(r io.Reader) (SchlagwortQuelle, error) { return interessenkreiseJeTitel(kreise, r) })
 	return err
 }
 
-func leseLeserUndAusleihen(verzeichnis string, ab *Altbestand, zuordnung Gruppenzuordnung) error {
+func leseLeserUndAusleihen(dateien fs.FS, ab *Altbestand, zuordnung Gruppenzuordnung) error {
 	obergruppen := map[string]string{}
-	if istVorhanden(verzeichnis, dateiLeserOG) {
+	if istVorhanden(dateien, dateiLeserOG) {
 		var err error
-		if obergruppen, err = mitDatei(verzeichnis, dateiLeserOG, leseObergruppen); err != nil {
+		if obergruppen, err = mitDatei(dateien, dateiLeserOG, leseObergruppen); err != nil {
 			return err
 		}
 	}
-	gruppen, err := mitDatei(verzeichnis, dateiLeserUG, func(r io.Reader) (map[string]lesergruppe, error) {
+	gruppen, err := mitDatei(dateien, dateiLeserUG, func(r io.Reader) (map[string]lesergruppe, error) {
 		return leseLesergruppen(r, obergruppen, zuordnung)
 	})
 	if err != nil {
 		return err
 	}
-	if ab.Leser, err = mitDatei(verzeichnis, dateiLeser,
+	if ab.Leser, err = mitDatei(dateien, dateiLeser,
 		func(r io.Reader) ([]Leser, error) { return leseLeser(r, gruppen) }); err != nil {
 		return err
 	}
-	if ab.Ausleihen, err = mitDatei(verzeichnis, dateiVerleih, leseAusleihen); err != nil {
+	if ab.Ausleihen, err = mitDatei(dateien, dateiVerleih, leseAusleihen); err != nil {
 		return err
 	}
 	ab.Leser, ab.LeereLeser = ohneLeereLeser(ab.Leser, ab.Ausleihen)
@@ -272,10 +300,9 @@ func ohneLeereLeser(leser []Leser, ausleihen []Ausleihe) (behalten []Leser, leer
 }
 
 // mitDatei öffnet eine Exportdatei, reicht sie an den Leser weiter und schließt sie.
-func mitDatei[T any](verzeichnis, name string, lies func(io.Reader) (T, error)) (T, error) {
+func mitDatei[T any](dateien fs.FS, name string, lies func(io.Reader) (T, error)) (T, error) {
 	var leer T
-	pfad := filepath.Join(verzeichnis, name)
-	f, err := os.Open(pfad) // #nosec G304 - Pfad kommt aus dem Aufruf des Werkzeugs
+	f, err := dateien.Open(name)
 	if err != nil {
 		return leer, fmt.Errorf("%s: %w", name, err)
 	}
@@ -283,7 +310,7 @@ func mitDatei[T any](verzeichnis, name string, lies func(io.Reader) (T, error)) 
 
 	wert, err := lies(f)
 	if err != nil {
-		return leer, fmt.Errorf("%s: %w", pfad, err)
+		return leer, fmt.Errorf("%s: %w", name, err)
 	}
 	return wert, nil
 }

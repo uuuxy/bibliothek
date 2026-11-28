@@ -57,6 +57,7 @@ var lesepfadeGeprueft = map[string]struct {
 	"internal/repository/schadensbrief.go": {1, "Anschrift der Ersatzforderung — ein Kollege bekommt keine Forderung (Tür: schaden_melden.go)"},
 	// Die übrigen Stellen.
 	"internal/repository/leser_pruefungen.go":        {1, "Vorprüfung der LUSD-ID: chk_leser_nur_schueler_werden_abgaenger erzwingt lusd_id IS NULL für jeden Nicht-Schüler — Sicht und Tabelle liefern hier dasselbe"},
+	"internal/littera/leere_datenbank.go":            {1, "Prüfung vor der Übernahme: Schüler halten sie an, weil sie doppelt entstünden; die Leserzeilen der Konten nicht, mit einem Konto beginnt jede Anlage"},
 	"internal/littera/schreiber.go":                  {1, "Zielbestand-Probe zählt die littera:-Herkunft, die nur schreibeSchueler setzt; Kollegen aus Littera werden Konten (benutzer)"},
 	"internal/repository/klassensaetze.go":           {2, "Klassengruppen der Inventur — Klassen haben nur Schüler"},
 	"internal/repository/betriebszustand.go":         {3, "Demo-Zähler (scripts/seed_demo.sql legt nur Schüler an, Präfix DEMO-S-), Klassenliste und Wächter Ehemalige (ist_abgaenger gibt es nur bei Schülern)"},

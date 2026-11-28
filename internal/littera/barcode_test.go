@@ -5,10 +5,10 @@ import (
 	"time"
 )
 
-// TestBarcodeInhalt entschlüsselt echte Etikettenzeichenketten aus dem Altbestand.
+// TestBarcodeInhalt entschlüsselt die Zeichenketten des Etikettendrucks. Die Nummern sind erfunden.
 //
-// Der interessante Fall ist die 810: Ohne die Längenangabe an vorletzter Stelle wären
-// „81" und „810" beide `100000` — die Nummer wäre aus dem Etikett nicht eindeutig
+// Der interessante Fall ist die 720: Ohne die Längenangabe an vorletzter Stelle wären
+// „72" und „720" beide `200000` — die Nummer wäre aus dem Etikett nicht eindeutig
 // rekonstruierbar, und der Import müsste raten, was auf dem Buch klebt.
 func TestBarcodeInhalt(t *testing.T) {
 	faelle := []struct {
@@ -16,11 +16,11 @@ func TestBarcodeInhalt(t *testing.T) {
 		nummer     string
 		bibliothek string
 	}{
-		{"8 *pkpööp#-c.bc-*", "808", "0395"},
-		{"8 *plpööp#-c.bc.*", "809", "0395"},
-		{"8 *qöpööp#-c.bcb*", "810", "0395"}, // endet auf 0 – nur über die Länge lesbar
-		{"2 *teajpö#-c.bb-*", "25317", "0395"},
-		{"6 *qgaspp#-c.bby*", "61512", "0395"},
+		{"7 *qjpöpö#-yxccv*", "717", "0123"},
+		{"7 *qkpöpö#-yxccc*", "718", "0123"},
+		{"7 *wöpöpö#-yxcc,*", "720", "0123"}, // endet auf 0 – nur über die Länge lesbar
+		{"4 *esquöö#-yxcb-*", "43217", "0123"},
+		{"5 *rdsqpö#-yxcb,*", "54321", "0123"},
 	}
 	for _, f := range faelle {
 		nummer, bib, ok := barcodeInhalt(f.roh)
@@ -37,7 +37,7 @@ func TestBarcodeInhalt(t *testing.T) {
 // TestBarcodeInhaltLehntUnbekanntesAb: bei einer Zeichenkette, die dem Muster nicht folgt,
 // darf niemand raten, was auf dem Buch klebt.
 func TestBarcodeInhaltLehntUnbekanntesAb(t *testing.T) {
-	for _, roh := range []string{"", "B-00042", "8 *pkpööp*", "8 *pkpöö?#-c.bc-*", "*pkpööp#-c.bc-*"} {
+	for _, roh := range []string{"", "B-00042", "7 *qjpöpö*", "7 *qjpöp?#-yxccv*", "*qjpöpö#-yxccv*"} {
 		if _, _, ok := barcodeInhalt(roh); ok {
 			t.Errorf("%q hätte abgelehnt werden müssen", roh)
 		}
@@ -78,26 +78,26 @@ func TestGeburtsdatumAus(t *testing.T) {
 	}
 }
 
-// TestEtikettBarcode rechnet gegen echte Etiketten: vier gescannte Bücher und drei
-// Druckzeichenketten aus TestBarcodeInhalt.
+// TestEtikettBarcode rechnet den EAN-13 des Etiketts; drei der Nummern stehen auch als Druckzeichenkette
+// in TestBarcodeInhalt.
 //
-// Die Werte für kurze Nummern (808, 61512) stammen aus ihren Druckzeichenketten, nicht aus
+// Die Werte für kurze Nummern (717, 54321) stammen aus ihren Druckzeichenketten, nicht aus
 // der Annahme, kürzere Nummern würden links aufgefüllt.
 func TestEtikettBarcode(t *testing.T) {
 	faelle := []struct {
 		exemplarnummer string
 		erwartet       string
 	}{
-		{"105785", "1057850039567"}, // gescannt, Zeitreise, Ansch.-J. 2022
-		{"110815", "1108150039563"}, // gescannt
-		{"124117", "1241170039561"}, // gescannt am 18.08.2026 (internal/service)
-		{"58968", "5896800039556"},  // gescannt am 18.08.2026, fünfstellig
-		{"808", "8080000039530"},    // Druckzeichenkette 8 *pkpööp#-c.bc-*
-		{"25317", "2531700039550"},  // Druckzeichenkette 2 *teajpö#-c.bb-*
-		{"61512", "6151200039551"},  // Druckzeichenkette 6 *qgaspp#-c.bby*
+		{"256789", "2567890012363"},
+		{"267891", "2678910012369"},
+		{"234567", "2345670012365"},
+		{"76887", "7688700012351"},
+		{"717", "7170000012334"},   // Druckzeichenkette 7 *qjpöpö#-yxccv*
+		{"43217", "4321700012350"}, // Druckzeichenkette 4 *esquöö#-yxcb-*
+		{"54321", "5432100012358"}, // Druckzeichenkette 5 *rdsqpö#-yxcb,*
 	}
 	for _, f := range faelle {
-		got, ok := EtikettBarcode(f.exemplarnummer, "395")
+		got, ok := EtikettBarcode(f.exemplarnummer, "123")
 		if !ok {
 			t.Errorf("Exemplarnummer %q ergab keinen Barcode", f.exemplarnummer)
 			continue
@@ -118,12 +118,12 @@ func TestEtikettBarcode(t *testing.T) {
 // keiner — dann steht das Buch unter einer Nummer, die es nirgends gibt.
 func TestEtikettBarcodeLehntUnpassendesAb(t *testing.T) {
 	faelle := []struct{ nummer, bib string }{
-		{"", "395"},         // keine Exemplarnummer
-		{"12345678", "395"}, // passt nicht in sieben Stellen
-		{"0808", "395"},     // führende Null, rechts aufgefüllt nicht von 808 zu trennen
-		{"12A456", "395"},   // keine reine Ziffernfolge
-		{"105785", ""},      // keine Bibliotheksnummer
-		{"105785", "12345"}, // Bibliotheksnummer zu lang
+		{"", "123"},         // keine Exemplarnummer
+		{"12345678", "123"}, // passt nicht in sieben Stellen
+		{"0717", "123"},     // führende Null, rechts aufgefüllt nicht von 717 zu trennen
+		{"12A456", "123"},   // keine reine Ziffernfolge
+		{"256789", ""},      // keine Bibliotheksnummer
+		{"256789", "12345"}, // Bibliotheksnummer zu lang
 	}
 	for _, f := range faelle {
 		if got, ok := EtikettBarcode(f.nummer, f.bib); ok {
@@ -132,16 +132,16 @@ func TestEtikettBarcodeLehntUnpassendesAb(t *testing.T) {
 	}
 }
 
-// TestEtikettZiffern liest aus echten Druckzeichenketten den EAN-13 und hält ihn gegen die
+// TestEtikettZiffern liest aus der Druckzeichenkette den EAN-13 und hält ihn gegen die
 // Rechnung aus Nummer und Bibliotheksnummer: Beide beschreiben dasselbe Etikett.
 func TestEtikettZiffern(t *testing.T) {
 	faelle := []struct{ roh, ean string }{
-		{"8 *pkpööp#-c.bc-*", "8080000039530"},
-		{"8 *plpööp#-c.bc.*", "8090000039539"},
-		{"8 *qöpööp#-c.bcb*", "8100000039535"},
-		{"2 *teajpö#-c.bb-*", "2531700039550"},
-		{"6 *qgaspp#-c.bby*", "6151200039551"},
-		{"5 *pafopö#-c.bbc*", "5014900039553"}, // in Littera zweimal, einmal mit Bibliotheksnummer 0
+		{"7 *qjpöpö#-yxccv*", "7170000012334"},
+		{"7 *qkpöpö#-yxccc*", "7180000012333"},
+		{"7 *wöpöpö#-yxcc,*", "7200000012338"},
+		{"4 *esquöö#-yxcb-*", "4321700012350"},
+		{"5 *rdsqpö#-yxcb,*", "5432100012358"},
+		{"6 *tfdspp#-yxcb.*", "6543200012359"}, // in Littera zweimal, einmal mit Bibliotheksnummer 0
 	}
 	for _, f := range faelle {
 		ean, ok := etikettZiffern(f.roh)
@@ -162,10 +162,10 @@ func TestEtikettZifferLehntAb(t *testing.T) {
 	for _, roh := range []string{
 		"",
 		"B-00042",
-		"8 *ökpööp#-c.bc-*", // erste Ziffer passt nicht zur Parität der linken Hälfte
-		"8 *pkpööp#-c.bcy*", // falsche Prüfziffer
-		"8 *pkpööp#pc.bc-*", // rechte Hälfte aus der falschen Reihe
-		"8 *pkpöö?#-c.bc-*", // unbekanntes Zeichen
+		"7 *ajpöpö#-yxccv*", // erste Ziffer passt nicht zur Parität der linken Hälfte
+		"7 *qjpöpö#-yxccy*", // falsche Prüfziffer
+		"7 *qjpöpö#pyxccv*", // rechte Hälfte aus der falschen Reihe
+		"7 *qjpöp?#-yxccv*", // unbekanntes Zeichen
 	} {
 		if ean, ok := etikettZiffern(roh); ok {
 			t.Errorf("%q hätte abgelehnt werden müssen, ergab %q", roh, ean)

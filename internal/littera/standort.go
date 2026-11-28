@@ -11,12 +11,11 @@ import (
 // (buecher_exemplare.standort):
 //
 //   - `Exemplar.Sonderstandort`: Das Exemplar steht nicht an seinem Platz nach der Signatur
-//     („Videoschrank", „Lehrerschrank"). Gemessen an der Sicherung von 2010: 1.609 von
-//     61.520 Exemplaren, 99 verschiedene Werte.
+//     („Videoschrank", „Lehrerschrank").
 //   - ein Vermerk am Titel. Littera hat dafür kein Feld; die Bibliothek trägt ihn als Person
 //     an der Stelle des dritten Verfassers ein („LMF", „Bibliothek Klassensatz Regal 11",
 //     „Schulseelsorge"). Im Export der Titelliste ist das MAB 108a, in `Personen_Zuordnung`
-//     die vierte Stelle von `Flags`: 2010 standen dort 8.730 Zuordnungen mit 50 Namen.
+//     die vierte Stelle von `Flags`.
 //
 // Der Vermerk am Titel gilt für jedes Exemplar des Titels ohne eigenen Sonderstandort.
 

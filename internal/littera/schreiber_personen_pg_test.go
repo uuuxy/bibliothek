@@ -15,8 +15,8 @@ func leser(id, nummer, klasse string, art LeserArt) Leser {
 }
 
 // TestSonderkontenKommenMitIhrerArt: Praktikanten, Sekretariat, U-plus und die Sammelkonten
-// der Fachbereiche sind keine Schüler, aber Leser mit Ausleihen; in der Sicherung von 2010 sind
-// es 42 Konten mit 341 Ausleihen, deren Bücher ohne sie als verfügbar gälten. Die Leserzeile
+// der Fachbereiche sind keine Schüler, aber Leser mit Ausleihen, deren Bücher ohne sie als
+// verfügbar gälten. Die Leserzeile
 // trägt die Art; Sekretariat und U-plus bekommen ein Konto mit Platzhalter-Adresse wie eine
 // Lehrkraft, Praktikum und Fachbereich keins (leserart.HatKonto).
 func TestSonderkontenKommenMitIhrerArt(t *testing.T) {
@@ -34,9 +34,9 @@ func TestSonderkontenKommenMitIhrerArt(t *testing.T) {
 		leser("7", "107", "U+", ArtUPlus),
 	}}
 
-	bericht, err := s.SchreibePersonen(context.Background(), ab)
+	bericht, err := s.schreibePersonen(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if bericht.Schueler != 2 || bericht.Kollegium != 5 || bericht.Uebersprungen != 0 || !bericht.AbgleichOK {
 		t.Errorf("2 Schüler / 5 im Kollegium / 0 ausgelassen erwartet, gemeldet: %+v", bericht)
@@ -80,7 +80,7 @@ func TestLeserOhneZuordnungSchreibtNiemanden(t *testing.T) {
 		unklar,
 	}}
 
-	_, err := s.SchreibePersonen(context.Background(), ab)
+	_, err := s.schreibePersonen(context.Background(), ab)
 	if err == nil || !strings.Contains(err.Error(), "Lesergruppe 123 „IMPORT“") {
 		t.Fatalf("der Lauf muss mit der Gruppe anhalten, Fehler: %v", err)
 	}
@@ -101,9 +101,9 @@ func TestLehrkraftUndLiVBekommenIhrePersonenart(t *testing.T) {
 		leser("1", "31", "", ArtLehrkraft),
 		leser("2", "32", "", ArtLiV),
 	}}
-	bericht, err := s.SchreibePersonen(context.Background(), ab)
+	bericht, err := s.schreibePersonen(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if bericht.Kollegium != 2 || !bericht.AbgleichOK {
 		t.Fatalf("beide gehören ins Kollegium, gemeldet: %+v", bericht)
@@ -131,8 +131,8 @@ func TestAbgaengerBekommenEinJahr(t *testing.T) {
 	s, _ := testSchreiber(t, pool, func(o *Optionen) { o.SchuljahrEnde = 2027 })
 
 	ab := &Altbestand{Leser: []Leser{leser("5", "105", "Ab", ArtAbgegangen)}}
-	if _, err := s.SchreibePersonen(context.Background(), ab); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(context.Background(), ab); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 
 	var jahr int
@@ -157,9 +157,9 @@ func TestSchuelerOhneJahrgangBekommtDenRueckfall(t *testing.T) {
 	s, protokoll := testSchreiber(t, pool, nil) // Stichtag 04.08.2026
 
 	ab := &Altbestand{Leser: []Leser{leser("1", "101", "AUS", ArtSchueler)}}
-	bericht, err := s.SchreibePersonen(context.Background(), ab)
+	bericht, err := s.schreibePersonen(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if bericht.Schueler != 1 || bericht.Uebersprungen != 0 {
 		t.Fatalf("der Schüler muss ankommen, gemeldet: %+v", bericht)
@@ -195,8 +195,8 @@ func TestLehrkraftOhneMailBekommtUnzustellbarenPlatzhalter(t *testing.T) {
 		leser("2", "102", "", ArtLehrkraft),
 		leser("3", "103", "", ArtLehrkraft),
 	}}
-	if _, err := s.SchreibePersonen(context.Background(), ab); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(context.Background(), ab); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 
 	rows, err := pool.Query(context.Background(), `SELECT email, aktiv FROM benutzer ORDER BY email`)
@@ -244,9 +244,9 @@ func TestDoppelteAusweisnummerWeichtAus(t *testing.T) {
 		leser("1", "24", "07H1", ArtSchueler),
 		leser("2", "24", "08R1", ArtSchueler),
 	}}
-	bericht, err := s.SchreibePersonen(context.Background(), ab)
+	bericht, err := s.schreibePersonen(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if bericht.Schueler != 2 {
 		t.Fatalf("beide Schüler müssen ankommen, gemeldet: %+v", bericht)
@@ -263,9 +263,9 @@ func TestDoppelteAusweisnummerWeichtAus(t *testing.T) {
 // selbst — sie ist eine Vergabe im Nummernkreis des Generators. Sie
 // darf keine Nummer sein, die schon einmal in der Leserdatei stand: nicht die eines Lesers
 // im Papierkorb, nicht eine ausgeschiedene, und nicht dieselbe Zahl in anderer Schreibweise
-// (A-04908 und A-4908) und keine Ersatzform eines Lesers im Papierkorb (A-4910-2). Deren Karte
+// (A-01234 und A-1234) und keine Ersatzform eines Lesers im Papierkorb (A-1236-2). Deren Karte
 // buchte sonst an der Theke auf die übernommene Person.
-// Die Kennungen reichten 2010 bis 6845 und wachsen mit jeder Anlage in Littera; sie
+// Die Kennungen haben vier Stellen und wachsen mit jeder Anlage in Littera; sie
 // erreichen den Bereich, in dem der Generator seit A-10001 vergibt.
 func TestErsatznummerKommtNieWieder(t *testing.T) {
 	pool := pgTestPool(t)
@@ -276,10 +276,10 @@ func TestErsatznummerKommtNieWieder(t *testing.T) {
 		 VALUES ('Im', 'Papierkorb', 'lehrkraft', 'A-10002', now())`,
 		`INSERT INTO leser (vorname, nachname, art, barcode_id) VALUES ('Ist', 'Geloescht', 'lehrkraft', 'A-10003')`,
 		`DELETE FROM leser WHERE barcode_id = 'A-10003'`,
-		`INSERT INTO leser (vorname, nachname, art, barcode_id) VALUES ('Mit', 'Nullen', 'lehrkraft', 'A-04908')`,
-		`INSERT INTO leser (vorname, nachname, art, barcode_id) VALUES ('Traegt', 'A4910', 'lehrkraft', 'A-4910')`,
+		`INSERT INTO leser (vorname, nachname, art, barcode_id) VALUES ('Mit', 'Nullen', 'lehrkraft', 'A-01234')`,
+		`INSERT INTO leser (vorname, nachname, art, barcode_id) VALUES ('Traegt', 'A1236', 'lehrkraft', 'A-1236')`,
 		`INSERT INTO leser (vorname, nachname, art, barcode_id, deleted_at)
-		 VALUES ('Ersatzform', 'Papierkorb', 'lehrkraft', 'A-4910-2', now())`,
+		 VALUES ('Ersatzform', 'Papierkorb', 'lehrkraft', 'A-1236-2', now())`,
 	} {
 		if _, err := pool.Exec(ctx, sql); err != nil {
 			t.Fatalf("%s: %v", sql, err)
@@ -290,16 +290,16 @@ func TestErsatznummerKommtNieWieder(t *testing.T) {
 	ab := &Altbestand{Leser: []Leser{
 		leser("10002", "", "07H1", ArtSchueler),
 		leser("10003", "", "07H1", ArtSchueler),
-		leser("4908", "", "07H1", ArtSchueler),
-		leser("4909", "", "07H1", ArtSchueler),
-		leser("4910", "", "07H1", ArtSchueler),
+		leser("1234", "", "07H1", ArtSchueler),
+		leser("1235", "", "07H1", ArtSchueler),
+		leser("1236", "", "07H1", ArtSchueler),
 	}}
-	if _, err := s.SchreibePersonen(ctx, ab); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(ctx, ab); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	for kennung, erwartet := range map[string]string{
-		"10002": "A-10002-2", "10003": "A-10003-2", "4908": "A-4908-2", "4909": "A-4909",
-		"4910": "A-4910-3",
+		"10002": "A-10002-2", "10003": "A-10003-2", "1234": "A-1234-2", "1235": "A-1235",
+		"1236": "A-1236-3",
 	} {
 		var ist string
 		if err := pool.QueryRow(ctx, `SELECT coalesce(barcode_id, '') FROM leser WHERE lusd_id = $1`,
@@ -331,8 +331,8 @@ func TestFremdLeserNummerGewinnt(t *testing.T) {
 		},
 		Ausweisnummern: map[string]string{"1": "B12345678901", "3": "B12345678902"},
 	}
-	if _, err := s.SchreibePersonen(context.Background(), ab); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(context.Background(), ab); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if n := zaehle(t, pool, `SELECT count(*) FROM schueler WHERE barcode_id = 'B12345678901'`); n != 1 {
 		t.Errorf("die Herstellernummer muss der Ausweis des Schülers sein, gefunden: %d", n)
@@ -375,8 +375,8 @@ func TestAusweisnummerGleichBuchBarcodeWeichtAus(t *testing.T) {
 	}
 
 	ab := &Altbestand{Leser: []Leser{leser("1", "24", "07H1", ArtSchueler)}}
-	if _, err := s.SchreibePersonen(ctx, ab); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(ctx, ab); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if n := zaehle(t, pool, `SELECT count(*) FROM schueler WHERE barcode_id = '24'`); n != 0 {
 		t.Errorf("die Buchnummer 24 darf kein Ausweis werden, gefunden: %d", n)
@@ -415,9 +415,9 @@ func TestErsatznummerWeichtVergebenerNummerAus(t *testing.T) {
 		leser("1", "24", "07H1", ArtSchueler),
 		leser("2", "24", "08R1", ArtSchueler),
 	}}
-	bericht, err := s.SchreibePersonen(ctx, ab)
+	bericht, err := s.schreibePersonen(ctx, ab)
 	if err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if bericht.Schueler != 2 {
 		t.Fatalf("beide Schüler müssen ankommen, gemeldet: %+v", bericht)
@@ -446,8 +446,8 @@ func TestMehrereKartenWerdenProtokolliert(t *testing.T) {
 		Ausweisnummern:  map[string]string{"1": "B97601826459"},
 		AusweisMehrfach: []string{"1"},
 	}
-	if _, err := s.SchreibePersonen(context.Background(), ab); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(context.Background(), ab); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if text := protokoll(); !strings.Contains(text, "mehrere Karten") {
 		t.Errorf("mehrere hinterlegte Karten müssen protokolliert werden:\n%s", text)
@@ -464,8 +464,8 @@ func TestGeburtsdatumLandetNichtInDerZukunft(t *testing.T) {
 
 	l := leser("1", "101", "07H1", ArtSchueler)
 	l.Geburtsdatum = "03/17/63" // gemeint ist 1963, Go liest 2063
-	if _, err := s.SchreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 
 	var geboren time.Time
@@ -479,7 +479,7 @@ func TestGeburtsdatumLandetNichtInDerZukunft(t *testing.T) {
 }
 
 // TestAdressenWerdenNichtUebernommen hält die Datenminimierung fest, damit sie nicht
-// beiläufig wieder aufgeweicht wird. Litteras Adressfelder sind bei 1.927 von 1.991
+// beiläufig wieder aufgeweicht wird. Litteras Adressfelder sind bei fast allen
 // Lesern gefüllt; ihr Zweck laut schema.sql ist der Rechnungsversand, und die gepflegte
 // Quelle dafür ist die LUSD — nicht ein Altbestand.
 func TestAdressenWerdenNichtUebernommen(t *testing.T) {
@@ -489,8 +489,8 @@ func TestAdressenWerdenNichtUebernommen(t *testing.T) {
 
 	l := leser("1", "101", "07H1", ArtSchueler)
 	l.Strasse, l.PLZ, l.Ort, l.EMail = "Hauptstr. 1", "35390", "Gießen", "eltern@example.org"
-	if _, err := s.SchreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 
 	n := zaehle(t, pool, `SELECT count(*) FROM schueler
@@ -513,8 +513,8 @@ func TestImportierteLehrkraftIstAmScannerAuffindbar(t *testing.T) {
 	s, _ := testSchreiber(t, pool, nil)
 
 	l := leser("2", "B12345678902", "", ArtLehrkraft)
-	if _, err := s.SchreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+	if _, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 
 	// Genau die Abfrage, die die Omnibox stellt.
@@ -547,9 +547,9 @@ func TestSperreAusLitteraKommtMit(t *testing.T) {
 	kollege := leser("3", "26", "", ArtLehrkraft)
 	kollege.Sperrgrund = "In Littera gesperrt am 01.02.2023"
 	ab := &Altbestand{Leser: []Leser{gesperrt, leser("2", "25", "07H1", ArtSchueler), kollege}}
-	bericht, err := s.SchreibePersonen(context.Background(), ab)
+	bericht, err := s.schreibePersonen(context.Background(), ab)
 	if err != nil {
-		t.Fatalf("SchreibePersonen: %v", err)
+		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE barcode_id = '24' AND is_manually_blocked
 		AND block_reason = 'In Littera gesperrt am 12.03.2024: Ausweis verloren'`); n != 1 {
@@ -564,5 +564,34 @@ func TestSperreAusLitteraKommtMit(t *testing.T) {
 	}
 	if text := protokoll(); !strings.Contains(text, "das Programm sperrt Kollegen nicht") {
 		t.Errorf("die nicht übernommene Sperre der Lehrkraft muss im Protokoll stehen:\n%s", text)
+	}
+}
+
+// Scheitert eine Person, nennt der Fehler ihre Kennung aus Littera und nicht ihren Namen: Ein
+// abgebrochener Lauf steht mit seinem Fehler im Log des Programms und in der Alarm-Mail.
+func TestFehlertextDerPersonenOhneNamen(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, protokoll := testSchreiber(t, pool, nil)
+	ab := &Altbestand{Leser: []Leser{
+		leser("4711", "201", "07H1", ArtSchueler), leser("4712", "202", "", ArtLehrkraft),
+		leser("4713", "203", "", ArtPraktikum),
+	}}
+	erzwingeZeilenfehler(t, pool, "leser", "vorname", "Vor4711")
+	erzwingeZeilenfehler(t, pool, "benutzer", "vorname", "Vor4712")
+	bericht, err := s.schreibePersonen(context.Background(), ab)
+	if err != nil || bericht.Uebersprungen != 2 {
+		t.Fatalf("schreibePersonen = %d übersprungen, %v, erwartet 2", bericht.Uebersprungen, err)
+	}
+	text := protokoll()
+	for _, erwartet := range []string{"beim Schüler 4711", "bei der Lehrkraft 4712"} {
+		if !strings.Contains(text, erwartet) {
+			t.Errorf("das Protokoll nennt %q nicht:\n%s", erwartet, text)
+		}
+	}
+	for _, name := range []string{"Vor4711", "Nach4711", "Vor4712", "Nach4712"} {
+		if strings.Contains(text, name) {
+			t.Errorf("das Protokoll nennt den Namen %q:\n%s", name, text)
+		}
 	}
 }

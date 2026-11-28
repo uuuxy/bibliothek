@@ -23,9 +23,9 @@ func TestJahrgangOhneAngabeBleibtUnbekannt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Titel lesen: %v", err)
 	}
-	bericht, err := s.SchreibeBestand(ctx, bestand(gelesen...))
+	bericht, err := s.schreibeBestand(ctx, bestand(gelesen...))
 	if err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 	if bericht.Titel != 2 {
 		t.Fatalf("geschrieben %d Titel, erwartet 2", bericht.Titel)
@@ -61,8 +61,8 @@ func TestJahrgangAusDerSignatur_SpanneUndEinJahr(t *testing.T) {
 	ab := bestand(gelesen...)
 	ab.Signaturen["1"] = "LMF Bio 7-9 / Nat"
 	ab.Signaturen["2"] = "LMF Deu 7 / Bie"
-	if _, err := s.SchreibeBestand(ctx, ab); err != nil {
-		t.Fatalf("SchreibeBestand: %v", err)
+	if _, err := s.schreibeBestand(ctx, ab); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
 	}
 
 	for titel, soll := range map[string][2]int{"Natur und Technik": {7, 9}, "Deutschbuch": {7, 7}} {

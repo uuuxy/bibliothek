@@ -43,7 +43,8 @@ func TestLegeErgebnisAb(t *testing.T) {
 	}
 
 	gut := littera.Bericht{Warnungen: 2}
-	gut.Bestand.AbgleichOK, gut.Schlagworte.AbgleichOK, gut.Personen.AbgleichOK, gut.Ausleihen.AbgleichOK = true, true, true, true
+	gut.Bestand.AbgleichOK, gut.Schlagworte.AbgleichOK, gut.Personen.AbgleichOK = true, true, true
+	gut.Ausleihen.AbgleichOK, gut.Fotos.AbgleichOK = true, true
 	legeErgebnisAb(pool, gut)
 	if e := lies(); e.Abgebrochen || !e.Vollstaendig || e.Warnungen != 2 {
 		t.Errorf("späterer vollständiger Lauf ersetzt das Ergebnis nicht: %+v", e)

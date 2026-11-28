@@ -8,9 +8,8 @@ import (
 	"bibliothek/internal/uebernahme"
 )
 
-// Littera führt die Auflage als Freitext am Titel. In der Sicherung von 2010 tragen 3.182 von
-// 10.732 Titeln eine Angabe in 1.033 verschiedenen Werten („1. Aufl.", „2.", „Sonderausg."),
-// keiner länger als 50 Zeichen; 23 haben ein Leerzeichen am Rand, 4 zwei Leerzeichen in Folge.
+// Littera führt die Auflage als Freitext am Titel („1. Aufl.", „2.", „Sonderausg."), mit
+// höchstens 50 Zeichen; manche tragen ein Leerzeichen am Rand oder zwei in Folge.
 func TestLeseTitel_Auflage(t *testing.T) {
 	titel, err := leseTitel(strings.NewReader("Buchungsnummer,Haupttitel,Auflage\n" +
 		`1,"Faust","2. Aufl. "` + "\n" +
@@ -48,7 +47,7 @@ func TestFelder_Auflage(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewProtokoll: %v", err)
 			}
-			l := &bestandslauf{s: &Schreiber{prot: prot}, ab: &Altbestand{}}
+			l := &bestandslauf{s: &schreiber{prot: prot}, ab: &Altbestand{}}
 
 			got := l.felder(Titel{ID: "T1", Haupttitel: "Ein Buch", Auflage: f.roh}).auflage
 			if got == nil || *got != f.soll {
@@ -78,7 +77,7 @@ func TestFelder_OhneAuflage(t *testing.T) {
 		t.Fatalf("NewProtokoll: %v", err)
 	}
 	t.Cleanup(prot.Schliesse)
-	l := &bestandslauf{s: &Schreiber{prot: prot}, ab: &Altbestand{}}
+	l := &bestandslauf{s: &schreiber{prot: prot}, ab: &Altbestand{}}
 
 	if got := l.felder(Titel{ID: "T1", Haupttitel: "Ein Buch"}).auflage; got != nil {
 		t.Errorf("auflage = %q, erwartet nil", *got)

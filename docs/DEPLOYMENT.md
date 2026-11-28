@@ -34,7 +34,7 @@ Alle Secrets werden über Umgebungsvariablen übergeben. **Niemals Secrets in di
 | `LDAP_BASIS_DN`                                                            | Wo gesucht wird, mit allen Unterordnern, etwa `DC=schule,DC=local`; mehrere Ordner mit `;` getrennt                                                                                                                                          | Ein Ordner, den es nicht gibt, steht im Log und sperrt die übrigen nicht aus; das Dienstkonto muss nicht darin liegen                                                                                                                      |
 | `LDAP_FILTER`                                                              | Filter mit `%s` für die LDAP-Kennung des Kontos                                                                                                                                                                                              | `%s` ist die LDAP-Kennung, der Name, den die Person beim Anmelden tippt; feste Teile dürfen dazu. Active Directory: `(&(objectClass=user)(|(sAMAccountName=%s)(userPrincipalName=%s@schule.local)))`; OpenLDAP: `(uid=%s)`                                                                                                                                |
 | `LDAP_CA_DATEI`                                                            | Zertifikat (PEM) der eigenen Zertifizierungsstelle, wenn nur sie das Zertifikat des Servers bestätigt                                                                                                                                        | Pfad **im Container**: Der Ordner `LDAP_CA_ORDNER` auf dem Rechner (Vorgabe `./certs`, von git ausgenommen) liegt dort unter `/app/certs`, etwa `LDAP_CA_DATEI=/app/certs/ca.pem`; Ordner und Datei muss der Benutzer im Container (UID 1000) lesen dürfen. Leer = Zertifikate des Systems                                                                    |
-| `SELBSTANMELDUNG_DOMAIN`                                                   | Maildomain, deren Postfächer sich selbst anmelden dürfen (z. B. `philipp-reis-schule.de`). Eine Lehrkraft ohne Konto bekommt beim ersten Login einen **inaktiven** Eintrag (Rolle Kollegium) und wird unter Benutzer & Rechte freigeschaltet. Die einzige Quelle für die Domain der Schule: Auch die Anmeldung und der Sammelversand an die Klassenleitungen hängen sie an einen Namen ohne „@“ | **Empfohlen** — leer = aus, dann muss jedes Kollegiums-Konto von Hand angelegt werden; die Selbstprüfung meldet den Zustand als Warnung                                                                                                    |
+| `SELBSTANMELDUNG_DOMAIN`                                                   | Maildomain, deren Postfächer sich selbst anmelden dürfen (z. B. `musterschule.example`). Eine Lehrkraft ohne Konto bekommt beim ersten Login einen **inaktiven** Eintrag (Rolle Kollegium) und wird unter Benutzer & Rechte freigeschaltet. Die einzige Quelle für die Domain der Schule: Auch die Anmeldung und der Sammelversand an die Klassenleitungen hängen sie an einen Namen ohne „@“ | **Empfohlen** — leer = aus, dann muss jedes Kollegiums-Konto von Hand angelegt werden; die Selbstprüfung meldet den Zustand als Warnung                                                                                                    |
 | `ALLOWED_ORIGIN`                                                           | Erlaubte Herkunft für CORS (die Frontend-Adresse der Schule)                                                                                                                                                                                 | Empfohlen in Produktion.                                                                                                                                                                                                                   |
 | `TRUSTED_PROXIES`                                                          | CIDRs/IPs, deren `X-Forwarded-For` geglaubt wird (Rate-Limit, Login-Brute-Force, Audit-Log). Genau **ein** Hop: Client = rechtester Eintrag, den Caddy angehängt hat                                                                        | Ohne sie gilt **nur Loopback** als vertrauenswürdig — hinter Caddy auf einem anderen Host also nötig. Ein Eintrag, der weder Netz noch Adresse ist, fällt weg; der Start nennt ihn im Log, die Selbstprüfung als Warnung                   |
 | `BACKUP_DIR`                                                               | Zielverzeichnis der automatischen Backups                                                                                                                                                                                                    | Standard siehe [resilience_and_recovery.md](resilience_and_recovery.md)                                                                                                                                                                    |
@@ -264,7 +264,7 @@ Compose reicht sie an den Backend-Container durch.
 cd /root/bibliothek
 
 # Zeile anhängen — nur, wenn sie noch nicht da ist
-grep -q '^SELBSTANMELDUNG_DOMAIN=' .env || echo 'SELBSTANMELDUNG_DOMAIN=philipp-reis-schule.de' >> .env
+grep -q '^SELBSTANMELDUNG_DOMAIN=' .env || echo 'SELBSTANMELDUNG_DOMAIN=musterschule.example' >> .env
 grep '^SELBSTANMELDUNG_DOMAIN=' .env
 
 # Stack neu starten (liest die .env neu ein); am Testserver vorher git pull
@@ -274,7 +274,7 @@ grep '^SELBSTANMELDUNG_DOMAIN=' .env
 **Kontrolle** (eines von beiden genügt):
 
 - `docker compose logs backend --since 2m | grep -i selbstanmeldung` → „Selbstanmeldung
-  aktiv für @philipp-reis-schule.de …“
+  aktiv für @musterschule.example …“
 - Betriebsbereitschaft: Bereich „Selbstanmeldung Kollegium“ grün. Steht dort noch die
   Warnung, ist die Variable nicht angekommen.
 
@@ -692,10 +692,30 @@ Nachweis und Artefakt, kein zweiter Deploy-Pfad. Rollback = Backup zurückspiele
 
 ## 9. Littera-Übernahme (einmal, beim Umstieg)
 
-Bücher, Leser und Ausleihen aus Littera kommen mit einem Befehl am Server ins Programm. Die
+Bücher, Leser, Fotos und Ausleihen aus Littera kommen als eine Datei ins Programm. Die
 Übernahme läuft einmal, in eine frisch angelegte Datenbank, und vor dem LUSD-Import: Nach einem
 LUSD-Import legte sie jeden Schüler ein zweites Mal an ([SCRIPTS.md](SCRIPTS.md), Abschnitte 0
-und 1).
+und 1). Führt die Schule Littera mit SQL Server, ist der Weg das Paket im Programm; eine
+`littera.mdb` nimmt der Befehl am Server.
+
+**Das Paket im Programm.** Am Arbeitsrechner entsteht aus der Excel-Mappe, dem Etikettendruck und
+den Fotos die Paketdatei mit ihrem Passwort (SCRIPTS.md, Abschnitt 1c). Einspielen, als Admin unter
+Einstellungen → Datenverwaltung → Übernahme aus Littera:
+
+1. Paketdatei auswählen, Passwort eingeben, „Probelauf starten“. Der Probelauf durchläuft die ganze
+   Übernahme und nimmt am Ende alles zurück; er zeigt, was ankäme. Er dauert wie die Übernahme
+   einige Minuten und läuft weiter, wenn die Seite geschlossen wird.
+2. Die Zahlen mit Littera vergleichen, „Protokoll ansehen“: Es nennt jeden Datensatz, der fehlte
+   oder angepasst würde, und kann Namen nennen. Es liegt nur im Speicher des Programms und ist nach
+   einem Neustart weg.
+3. „Jetzt übernehmen“. Die Übernahme ist eine Transaktion: Entweder kommt alles an oder nichts.
+   Danach kommt der LUSD-Import.
+
+Stehen schon Bücher, Schüler oder Ausleihen im Programm, hält es an und nennt die Zahlen. Das Recht
+dafür ist `manage_settings`, ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server
+bleibt nichts davon liegen.
+
+**Die `littera.mdb` am Server.**
 
 **Vorher, in Littera:** Leser ohne Gruppe einer Gruppe zuordnen, sonst hält der Probelauf an.
 Dann unter „Dienstprogramme → Datensicherung" sichern; die Sicherung enthält `littera.mdb`. Die

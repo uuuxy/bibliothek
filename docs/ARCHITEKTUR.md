@@ -58,7 +58,7 @@ der Grund meist als Randbedingung in Kapitel 2 oder in [Kapitel 9](#9-architektu
 | F5  | Schülerdaten unter DSGVO: Fristen, Karenz, Anonymisierung, verschlüsselte Fotos, Auskunft, Protokoll | `internal/jobs/cron_dsgvo*.go`, `internal/crypto`, [SECURITY.md](SECURITY.md) |
 | F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten, nie Personendaten                        | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`                |
 | F7  | Kollegiums-Portal mit Selbstanmeldung, Klassensatz-Reservierung und Meldungen                        | `internal/auth/selbstanmeldung.go`, `frontend/src/lib/components/portal/KollegiumPortal.svelte` |
-| F8  | Übernahme des Littera-Altbestands, verlustfrei und nachweisbar                                       | `internal/littera`, `internal/uebernahme`, `cmd/littera-altbestand`            |
+| F8  | Übernahme des Littera-Altbestands, verlustfrei und nachweisbar                                       | `internal/littera`, `internal/litteraexcel`, `internal/uebernahme`, `cmd/littera-altbestand`, `cmd/littera-paket` |
 | F9  | Bestellwesen bis zum Wareneingang, mit Bestätigungslink für Händler                                  | `internal/api/bestellung/bestellbestaetigung*.go`                              |
 | F10 | Eine Funktion, die still nichts tut, meldet sich                                                     | `internal/bereitschaft/bereitschaft.go`, FACHKONZEPT §15                       |
 
@@ -160,7 +160,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | O4  | ~160 Lehrkräfte legt niemand von Hand an       | Selbstanmeldung über die Schuldomain, Freischaltung bei der Schule                                    |
 | O5  | Anforderungsprotokoll der Schule               | Alte Aufdrucke bleiben lesbar (A14); ein Lernmittel kann mehrere Jahre beim Kind bleiben (`mehrjahresband`); Abweichungen im Mahnwesen in [mittel_konzept.md](mittel_konzept.md), Abschnitt 3 |
 | O6  | Kein Passwort-Selbstservice                    | Passwörter und Konten liegen beim Schul-IT-Betrieb                                                     |
-| O7  | Littera-Altbestand verlustfrei übernehmen      | Eigenes Kommando, Savepoint je Datensatz, Abgleich gegen den Zeilenzuwachs                             |
+| O7  | Littera-Altbestand verlustfrei übernehmen      | Eine Transaktion, darin ein Savepoint je Datensatz; Probelauf, Abgleich gegen den Zeilenzuwachs        |
 | O8  | Datenschutz ist nachweispflichtig              | Die Einstufung je Route ist ein Dokument mit Gate (`internal/api/pii_matrix_test.go`)                  |
 
 ---
@@ -300,7 +300,7 @@ Besonderheiten der Nachbarn:
 | Backend → SMTP          | SMTP mit erzwungenem STARTTLS              | Ohne STARTTLS bricht der Versand ab (`errSMTPKlartext`), außer `SMTP_ALLOW_PLAINTEXT=true`; Kopfzeilen gegen CR/LF geprüft |
 | Backend → Katalogdienste | HTTPS an eine Host-Allowlist              | `internal/pkg/coverquelle` baut die URL neu auf; `internal/pkg/safehttp` lehnt nicht öffentliche IPs ab |
 | Backend → S3 (optional) | S3-API über `minio-go`                     | Nur mit vollständigen `S3_*`-Werten; sonst sagt der Job, dass er überspringt                      |
-| Littera-Altbestand      | CSV aus `mdb-export`, einmalig             | Kommando `cmd/littera-altbestand`, am Server über `scripts/littera_uebernahme.sh`                 |
+| Littera-Altbestand      | Paketdatei oder CSV aus `mdb-export`, einmalig | Seite „Übernahme aus Littera“ (`internal/service/uebernahme.go`) oder `cmd/littera-altbestand`, am Server über `scripts/littera_uebernahme.sh` |
 | Bestellbestätigung      | `GET/POST /bestellung/<token>` ohne Anmeldung | Token einmalig, nur der Hash gespeichert; atomar über `WHERE bestaetigt_am IS NULL`            |
 | Scanner, Kamera         | USB-HID als Tastatur, `html5-qrcode`       | Kein Gerätetreiber                                                                                |
 | Drucker                 | PDF im Browser                             | Feste Bogenmaße; `npm run test:druck` prüft die Drucksektionen                                    |
@@ -465,7 +465,7 @@ project“); oben daneben nur `pruefung/`, `docs/` und `scripts/`.
 | `internal/lusd/`         | Abgleich mit dem LUSD-Export ([LUSD.md](LUSD.md))                                                 |
 | `internal/bereitschaft/` | Selbstprüfung: eine reine Funktion über eine Lage, je Bereich Befund, Folge und Abhilfe; die Lage sammelt `internal/api/system`       |
 | `internal/auskunft/`, `internal/bestandsbuch/`, `internal/buchetikett/` | Auskunft nach Art. 15; Zeilen der Bestandsbücher; Eingabe der Buchetiketten (8.9) |
-| `internal/littera/`, `internal/uebernahme/` | Übernahme des Littera-Altbestands (5.2.3)                                      |
+| `internal/littera/`, `internal/litteraexcel/`, `internal/uebernahme/` | Übernahme des Littera-Altbestands; die Tabellen aus dem Datenmodell einer Excel-Mappe (5.2.3) |
 | `internal/crypto/`, `internal/backupkrypto/`, `internal/ausweis/`, `internal/middleware/` | AES-256-GCM; Format der Backups; Gültigkeit eines Ausweises; Security-Header |
 | `internal/pdf/`, `internal/mailservice/`, `internal/sse/`, `internal/apierrors/` | Dokumente (8.9); Mail (8.10); SSE (5.4.4); Fehlerantworten (8.6)    |
 | `internal/db/`           | Pool, Migrationen, Rechte je Rolle ab Werk (`rechte_vorgabe.go`), erster Admin                    |
@@ -547,7 +547,8 @@ Sechs Kommandos laufen für sich gegen die Datenbank oder eine Sicherung ([SCRIP
 
 | Kommando / Paket                                    | Aufgabe                                                                     |
 | --------------------------------------------------- | --------------------------------------------------------------------------- |
-| `cmd/littera-altbestand`, `internal/littera`        | Littera-Export lesen, abbilden, schreiben: Bestand, Personen, Barcodes, Verleih, Abgang |
+| `cmd/littera-altbestand`, `internal/littera`        | Littera-Export lesen, abbilden, schreiben: Bestand, Personen, Fotos, Barcodes, Verleih, Abgang |
+| `cmd/littera-paket`, `internal/litteraexcel`        | Am Arbeitsrechner das Paket bauen: Datenmodell der Excel-Mappe, Etikettendruck, Fotos |
 | `cmd/littera-import`                                | Ein Katalogisat aus Littera (MAB2 als XML)                                  |
 | `internal/uebernahme`                               | Gemeinsames jeder Übernahme: Savepoint je Datensatz, SQLSTATE, Protokoll    |
 | `cmd/encrypt-backup`, `cmd/restore-backup`, `cmd/rotate-encryption-key` | Sicherung verschlüsseln, zurückspielen, Schlüssel wechseln; im Image (7.2) |

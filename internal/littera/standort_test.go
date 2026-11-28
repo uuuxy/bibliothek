@@ -1,6 +1,7 @@
 package littera
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -225,7 +226,7 @@ func TestLeseExemplareLiestSonderstandort(t *testing.T) {
 
 // schreibeExport legt ein Verzeichnis mit allen Pflichtdateien an; was der Fall nicht nennt,
 // ist eine leere Tabelle.
-func schreibeExport(t *testing.T, dateien map[string]string) string {
+func schreibeExport(t *testing.T, dateien map[string]string) fs.FS {
 	t.Helper()
 	verzeichnis := t.TempDir()
 	for _, name := range []string{
@@ -241,13 +242,13 @@ func schreibeExport(t *testing.T, dateien map[string]string) string {
 			t.Fatalf("%s schreiben: %v", name, err)
 		}
 	}
-	return verzeichnis
+	return os.DirFS(verzeichnis)
 }
 
 // Der ganze Leseweg: Vermerke gelten je Titel, fallen aus der freien Verfasserangabe, und
 // eine Ausnahme des Aufrufers trifft beide Stellen.
 func TestLeseAltbestandMitStandorten(t *testing.T) {
-	verzeichnis := schreibeExport(t, map[string]string{
+	dateien := schreibeExport(t, map[string]string{
 		dateiTitel: `Buchungsnummer,Haupttitel,Verfasserangabe
 17,"Klassensatz","Neebe, Reinhard ; Bibliothek Klassensatz Regal 11"
 24,"Nur Freitext","Bibliothek Klassensatz Regal 11"
@@ -262,9 +263,9 @@ func TestLeseAltbestandMitStandorten(t *testing.T) {
 		dateiPersonenZuordnung: standortZuordnungCSV,
 	})
 
-	ab, err := LeseAltbestandMit(verzeichnis, Standortregel{KeinStandort: map[string]bool{
+	ab, err := LeseAltbestandMit(dateien, Entscheidungen{Standorte: Standortregel{KeinStandort: map[string]bool{
 		"Louise Carleton-Gertsch": true, "4711 Mustermann, Max": true,
-	}}, nil)
+	}}})
 	if err != nil {
 		t.Fatalf("LeseAltbestandMit: %v", err)
 	}

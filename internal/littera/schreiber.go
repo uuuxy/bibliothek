@@ -6,9 +6,8 @@ import (
 	"time"
 
 	"bibliothek/internal/pkg/schulzeit"
+	"bibliothek/internal/repository"
 	"bibliothek/internal/uebernahme"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Barcodequelle bestimmt, was in buecher_exemplare.barcode_id landet.
@@ -18,8 +17,7 @@ const (
 	// BarcodeLittera übernimmt den EAN-13, den das Etikett am Buch trägt: Litteras Spalte
 	// Barcode (etikettZiffern), gerechnet aus Exemplar- und Bibliotheksnummer nur, wenn sie
 	// fehlt (EtikettBarcode). Das ist der Wert, den der Scanner liest, nicht die daneben
-	// gedruckte Exemplarnummer (61.520 von 61.520 der Sicherung von 2010 geprüft). Der
-	// Bestand bleibt damit ohne Neubeklebung scannbar.
+	// gedruckte Exemplarnummer. Der Bestand bleibt damit ohne Neubeklebung scannbar.
 	BarcodeLittera Barcodequelle = "littera"
 	// BarcodeNeu vergibt B-XXXXX aus der Postgres-Sequenz barcode_seq — dieselbe Quelle,
 	// aus der auch die Anwendung ihre Barcodes zieht (internal/repository/barcode_vergabe.go).
@@ -55,20 +53,20 @@ func OptionenVorgabe(jetzt time.Time) Optionen {
 	}
 }
 
-// Schreiber überträgt einen gelesenen Altbestand nach PostgreSQL.
+// schreiber überträgt einen gelesenen Altbestand nach PostgreSQL.
 //
 // Die Härtung steckt in internal/uebernahme: ein Savepoint je Datensatz, Postgres-Fehler nach SQLSTATE eingeordnet, Abwertungen
 // getrennt von Ausfällen protokolliert.
-type Schreiber struct {
-	pool *pgxpool.Pool
+type schreiber struct {
+	db   repository.Datenbank
 	prot *uebernahme.Protokoll
 	opt  Optionen
 }
 
-// NewSchreiber baut den Schreiber für einen Übernahmelauf. Eine BatchGroesse von 0
+// newSchreiber baut den Schreiber für einen Übernahmelauf. Eine BatchGroesse von 0
 // bedeutet „Vorgabe nehmen" (200) — der Aufrufer muss die Zahl nicht kennen, und eine
 // versehentliche 0 legt nicht den ganzen Lauf still.
-func NewSchreiber(pool *pgxpool.Pool, prot *uebernahme.Protokoll, opt Optionen) *Schreiber {
+func newSchreiber(db repository.Datenbank, prot *uebernahme.Protokoll, opt Optionen) *schreiber {
 	if opt.BatchGroesse <= 0 {
 		opt.BatchGroesse = 200
 	}
@@ -78,7 +76,7 @@ func NewSchreiber(pool *pgxpool.Pool, prot *uebernahme.Protokoll, opt Optionen) 
 	if opt.Jetzt.IsZero() {
 		opt.Jetzt = schulzeit.Jetzt()
 	}
-	return &Schreiber{pool: pool, prot: prot, opt: opt}
+	return &schreiber{db: db, prot: prot, opt: opt}
 }
 
 // PruefeZielbestand bricht ab, wenn schon einmal ein Littera-Import gelaufen ist.
@@ -86,9 +84,9 @@ func NewSchreiber(pool *pgxpool.Pool, prot *uebernahme.Protokoll, opt Optionen) 
 // Ein zweiter Lauf legte jeden Titel und jedes Exemplar ein weiteres Mal an: Es gibt keinen
 // natürlichen Schlüssel, an dem Postgres das verhindern könnte, und der doppelte Bestand ließe
 // sich nur über die Reihenfolge der UUIDs trennen. Deshalb wird vorher gezählt.
-func (s *Schreiber) PruefeZielbestand(ctx context.Context) error {
+func PruefeZielbestand(ctx context.Context, db repository.Datenbank) error {
 	var titel, exemplare, schueler int
-	err := s.pool.QueryRow(ctx, `
+	err := db.QueryRow(ctx, `
 		SELECT (SELECT count(*) FROM buecher_titel      WHERE erweiterte_eigenschaften ? 'littera_id'),
 		       (SELECT count(*) FROM buecher_exemplare  WHERE erweiterte_eigenschaften ? 'littera_id'),
 		       (SELECT count(*) FROM schueler           WHERE lusd_id LIKE 'littera:%')
@@ -115,6 +113,7 @@ type Bericht struct {
 	Schlagworte SchlagwortBericht
 	Personen    PersonenBericht
 	Ausleihen   AusleihBericht
+	Fotos       FotoBericht
 
 	Warnungen int
 	Fehler    int
@@ -124,13 +123,13 @@ type Bericht struct {
 // IstVollstaendig sagt, ob jeder Quelldatensatz angekommen ist.
 func (b Bericht) IstVollstaendig() bool {
 	return b.Abbruch == nil && b.Fehler == 0 && b.Bestand.AbgleichOK && b.Schlagworte.AbgleichOK &&
-		b.Personen.AbgleichOK && b.Ausleihen.AbgleichOK
+		b.Personen.AbgleichOK && b.Ausleihen.AbgleichOK && b.Fotos.AbgleichOK
 }
 
 // zaehle liest einen einzelnen Zählwert.
-func (s *Schreiber) zaehle(ctx context.Context, sql string) (int, error) {
+func (s *schreiber) zaehle(ctx context.Context, sql string) (int, error) {
 	var n int
-	if err := s.pool.QueryRow(ctx, sql).Scan(&n); err != nil {
+	if err := s.db.QueryRow(ctx, sql).Scan(&n); err != nil {
 		return 0, fmt.Errorf("eine Zählung schlug fehl: %w", err)
 	}
 	return n, nil

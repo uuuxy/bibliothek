@@ -13,10 +13,9 @@ import (
 // nicht jeden Tag für immer kritisch melden. Das Protokoll am Server bleibt.
 const litteraBefundDauer = 7 * 24 * time.Hour
 
-// pruefeLitteraUebernahme beurteilt das Ergebnis, das der Befehl littera-altbestand nach dem
-// schreibenden Lauf ablegt (littera.Ergebnis). Der Befehl läuft am Server und nicht im Programm;
-// ohne diesen Befund erführe die Alarm-Mail nichts von einer abgebrochenen oder unvollständigen
-// Übernahme.
+// pruefeLitteraUebernahme beurteilt das Ergebnis, das die Übernahme nach dem schreibenden Lauf
+// ablegt (littera.Ergebnis). Ohne diesen Befund erführe die Alarm-Mail nichts von einer
+// abgebrochenen oder unvollständigen Übernahme.
 func pruefeLitteraUebernahme(l Lage) Befund {
 	b := Befund{Bereich: "Littera-Übernahme"}
 	e := l.LitteraUebernahme
@@ -26,7 +25,11 @@ func pruefeLitteraUebernahme(l Lage) Befund {
 		return b
 	}
 	am := e.Zeitpunkt.In(schulzeit.Zone()).Format("02.01.2006 15:04")
-	protokoll := fmt.Sprintf("Das Protokoll %s liegt im Verzeichnis, in dem der Befehl lief.", e.Protokoll)
+	// Der Lauf im Programm hält sein Protokoll nur im Speicher.
+	protokoll := "Das Protokoll zeigt die Seite der Übernahme bis zum nächsten Neustart des Programms."
+	if e.Protokoll != "" {
+		protokoll = fmt.Sprintf("Das Protokoll %s liegt im Verzeichnis, in dem der Befehl lief.", e.Protokoll)
+	}
 	if l.Jetzt.Sub(e.Zeitpunkt) > litteraBefundDauer {
 		b.Stufe = StufeOK
 		b.Befund = fmt.Sprintf("Letzte Übernahme am %s: %s", am, litteraZusammenfassung(e.Abgebrochen, e.Vollstaendig, e.Fehler, e.Warnungen))
@@ -36,8 +39,8 @@ func pruefeLitteraUebernahme(l Lage) Befund {
 	case e.Abgebrochen:
 		b.Stufe = StufeKritisch
 		b.Befund = fmt.Sprintf("Die Übernahme am %s ist abgebrochen; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))
-		b.Folge = "Der Bestand aus Littera ist nur zum Teil angekommen"
-		b.Abhilfe = protokoll + " Die Ursache steht in der Ausgabe des Befehls und im Protokoll; danach die Übernahme neu starten"
+		b.Folge = "Aus Littera ist nichts angekommen: Ein abgebrochener Lauf schreibt nichts"
+		b.Abhilfe = protokoll + " Die Ursache steht in der Ausgabe des Laufs und im Protokoll; danach die Übernahme neu starten"
 	case !e.Vollstaendig:
 		b.Stufe = StufeKritisch
 		b.Befund = fmt.Sprintf("Die Übernahme am %s ist unvollständig; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))

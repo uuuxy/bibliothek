@@ -9,9 +9,8 @@ import (
 )
 
 // Littera schließt den Artikel am Anfang eines Titels in Nichtsortierzeichen ein („¬Die¬
-// schwarze Katze"), damit er beim Ordnen übersprungen wird. Die Formen stammen aus der
-// Sicherung von 2010: 1.403 von 10.732 Titeln und 3 von 7.364 Verfassern tragen das Zeichen,
-// die übrigen Tabellen der Übernahme keines.
+// schwarze Katze"), damit er beim Ordnen übersprungen wird. Das Zeichen steht an Titeln und an
+// wenigen Verfassern, in den übrigen Tabellen der Übernahme nicht.
 func TestLeseTitel_OhneNichtsortierzeichen(t *testing.T) {
 	const kopf = "Buchungsnummer,Haupttitel,Untertitel,Urheber,Verfasserangabe\n"
 	faelle := []struct{ name, roh, titel string }{

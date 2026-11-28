@@ -18,6 +18,7 @@ frontend/dist-ssr/
 /encrypt-backup
 /littera-altbestand
 /littera-import
+/littera-paket
 /migrate
 /restore-backup
 /rotate-encryption-key
@@ -132,6 +133,8 @@ grafana-provisioning/
 *.xlsx
 *.pdf
 item.data
+# Das Paket der Übernahme (cmd/littera-paket): verschlüsselt, aber mit allen Daten.
+*.littera
 *.zip
 *.7z
 *.rar

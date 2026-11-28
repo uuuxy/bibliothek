@@ -15,7 +15,7 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewProtokoll: %v", err)
 	}
-	s := NewSchreiber(nil, prot, OptionenVorgabe(time.Now()))
+	s := newSchreiber(nil, prot, OptionenVorgabe(time.Now()))
 
 	t.Run("Fremdbarcode gewinnt", func(t *testing.T) {
 		e := Exemplar{ID: "E1", Exemplarnummer: "101", Bibliotheksnummer: "1"}
@@ -42,7 +42,7 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 	t.Run("Opt BarcodeNeu liefert leeren Wunsch", func(t *testing.T) {
 		opt := OptionenVorgabe(time.Now())
 		opt.Barcodes = BarcodeNeu
-		sNeu := NewSchreiber(nil, prot, opt)
+		sNeu := newSchreiber(nil, prot, opt)
 
 		e := Exemplar{ID: "E2", Exemplarnummer: "102", Bibliotheksnummer: "2"}
 		got := sNeu.barcodeWunsch(e, "")
@@ -61,11 +61,11 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 	})
 
 	t.Run("das Etikett gewinnt vor der Rechnung, mit Vermerk", func(t *testing.T) {
-		// So in der Sicherung von 2010: Spalte Bibliotheksnummer 0, Etikett 0395.
-		e := Exemplar{ID: "E6", Exemplarnummer: "50149", Bibliotheksnummer: "0", Barcode: "5 *pafopö#-c.bbc*"}
+		// So steht es in Littera: Spalte Bibliotheksnummer 0, Etikett 0123.
+		e := Exemplar{ID: "E6", Exemplarnummer: "65432", Bibliotheksnummer: "0", Barcode: "6 *tfdspp#-yxcb.*"}
 		vorher := prot.Warnungen()
-		if got := s.barcodeWunsch(e, ""); got != "5014900039553" {
-			t.Errorf("s.barcodeWunsch(…) = %q, erwartet den EAN vom Etikett 5014900039553", got)
+		if got := s.barcodeWunsch(e, ""); got != "6543200012359" {
+			t.Errorf("s.barcodeWunsch(…) = %q, erwartet den EAN vom Etikett 6543200012359", got)
 		}
 		if prot.Warnungen() != vorher+1 {
 			t.Errorf("die Abweichung zwischen Etikett und Spalte braucht einen Vermerk im Protokoll")
@@ -73,10 +73,10 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 	})
 
 	t.Run("Etikett und Rechnung gleich: kein Vermerk", func(t *testing.T) {
-		e := Exemplar{ID: "E7", Exemplarnummer: "808", Bibliotheksnummer: "395", Barcode: "8 *pkpööp#-c.bc-*"}
+		e := Exemplar{ID: "E7", Exemplarnummer: "717", Bibliotheksnummer: "123", Barcode: "7 *qjpöpö#-yxccv*"}
 		vorher := prot.Warnungen()
-		if got := s.barcodeWunsch(e, ""); got != "8080000039530" {
-			t.Errorf("s.barcodeWunsch(…) = %q, erwartet 8080000039530", got)
+		if got := s.barcodeWunsch(e, ""); got != "7170000012334" {
+			t.Errorf("s.barcodeWunsch(…) = %q, erwartet 7170000012334", got)
 		}
 		if prot.Warnungen() != vorher {
 			t.Errorf("ohne Abweichung kein Vermerk")
@@ -84,9 +84,9 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 	})
 
 	t.Run("ohne Druckzeichenkette wird gerechnet", func(t *testing.T) {
-		e := Exemplar{ID: "E8", Exemplarnummer: "58968", Bibliotheksnummer: "395"}
-		if got := s.barcodeWunsch(e, ""); got != "5896800039556" {
-			t.Errorf("s.barcodeWunsch(…) = %q, erwartet den gescannten Wert 5896800039556", got)
+		e := Exemplar{ID: "E8", Exemplarnummer: "76887", Bibliotheksnummer: "123"}
+		if got := s.barcodeWunsch(e, ""); got != "7688700012351" {
+			t.Errorf("s.barcodeWunsch(…) = %q, erwartet den Wert 7688700012351", got)
 		}
 	})
 
@@ -114,7 +114,7 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 }
 
 func TestSchreiber_zieheNaechstenFreien(t *testing.T) {
-	s := &Schreiber{}
+	s := &schreiber{}
 
 	t.Run("nimmt ersten freien Barcode", func(t *testing.T) {
 		vorrat := []string{"B-1", "B-2", "B-3"}

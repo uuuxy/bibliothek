@@ -8,19 +8,21 @@
 //
 //	go run ./cmd/littera-altbestand -csv ./littera-export -db postgres://…
 //	go run ./cmd/littera-altbestand -csv ./littera-export -trocken
+//	LITTERA_PASSWORT=… go run ./cmd/littera-altbestand -paket Uebernahme.littera -personen -ausleihen -db postgres://…
+//
+// Statt der CSVs liest es auch das verschlüsselte Paket aus littera-paket, mit den Fotos der Leser.
 //
 // Was übernommen wird, steuern die drei Schalter -bestand, -personen und -ausleihen. Die Vorgabe
-// ist nur der Bestand, und das ist Absicht: Der geprüfte Export ist ein Stand von 2010
-// (Geburtsjahre der Schüler 1989 bis 2001, letzte Ausleihe 2010, Fristen bis 2011). Wer
-// Personen und Ausleihen daraus übernimmt, legt Schüler an, die heute Mitte dreißig sind, und
-// meldet ein Viertel des Bestands als verliehen. Für einen aktuellen Export ist beides richtig,
-// deshalb die Schalter statt einer Sperre.
+// ist nur der Bestand, und das ist Absicht: Aus einem alten Export legen Personen und Ausleihen
+// Schüler an, die längst nicht mehr an der Schule sind, und melden Bücher als verliehen, die im
+// Regal stehen. Für einen aktuellen Export ist beides richtig, deshalb die Schalter statt einer
+// Sperre.
 //
 // Rückgabewerte:
 //
 //	0 – vollständig übernommen. Warnungen können im Protokoll stehen, aber jeder
 //	    Quelldatensatz ist angekommen.
-//	1 – abgebrochen. Ab dem gemeldeten Punkt wurde nichts mehr geschrieben. Auch der
+//	1 – abgebrochen, es wurde nichts geschrieben: Der Lauf ist eine Transaktion. Auch der
 //	    Trockenlauf endet so, wenn der echte Lauf mit denselben Schaltern anhielte
 //	    (Leser ohne Zuordnung, zuordnungGeprueft).
 //	2 – abgeschlossen, aber unvollständig. Welche Datensätze fehlen, steht als
@@ -51,8 +53,13 @@ const (
 
 const protokollPfad = "littera_import.log"
 
+// passwortVariable ist die Umgebungsvariable mit dem Passwort des Pakets; als Schalter stünde es in
+// der Prozessliste.
+const passwortVariable = "LITTERA_PASSWORT"
+
 type schalter struct {
 	csvVerzeichnis     string
+	paket              string
 	datenbankURL       string
 	trocken            bool
 	bestand            bool
@@ -67,6 +74,8 @@ type schalter struct {
 	keinStandort werteliste
 	// gruppen: Zuordnungen „Untergruppe=Art“ für Lesergruppen, die der Trockenlauf ohne Art nennt.
 	gruppen werteliste
+	// vermerke: Zuordnungen „Eigentumsvermerk=Topf“ für Vermerke, die nur diese Schule führt.
+	vermerke werteliste
 }
 
 // werteliste sammelt einen Schalter, der mehrfach stehen darf.
@@ -99,20 +108,6 @@ func (s schalter) standortregel() littera.Standortregel {
 	return regel
 }
 
-// gruppenzuordnung macht aus den Zuordnungen des Aufrufers die der Übernahme. Ein Eintrag ohne
-// „=“ oder mit einem Ziel, das keine Art benennt, hält den Lauf an, bevor er etwas liest.
-func (s schalter) gruppenzuordnung() (littera.Gruppenzuordnung, error) {
-	zuordnung := littera.Gruppenzuordnung{}
-	for _, eintrag := range s.gruppen {
-		gruppe, ziel, ok := strings.Cut(eintrag, "=")
-		if !ok || strings.TrimSpace(gruppe) == "" {
-			return nil, fmt.Errorf("-gruppe %q: erwartet „Untergruppe=Art“", eintrag)
-		}
-		zuordnung[strings.TrimSpace(gruppe)] = strings.TrimSpace(ziel)
-	}
-	return zuordnung, zuordnung.Pruefe()
-}
-
 func main() { os.Exit(fuehreAus()) }
 
 // fuehreAus hält die ganze Arbeit, damit die Kette der defer wirklich läuft: Das Protokoll wird
@@ -121,20 +116,9 @@ func main() { os.Exit(fuehreAus()) }
 func fuehreAus() int {
 	s := leseSchalter()
 
-	if s.csvVerzeichnis == "" {
-		log.Print("FEHLER: -csv fehlt (Verzeichnis mit den mdb-export-CSVs)")
-		return rueckgabeAbgebrochen
-	}
-
-	zuordnung, err := s.gruppenzuordnung()
+	ab, err := s.leseQuelle()
 	if err != nil {
 		log.Printf("FEHLER: %v", err)
-		return rueckgabeAbgebrochen
-	}
-	log.Printf("Lese Littera-Export aus %s …", s.csvVerzeichnis)
-	ab, err := littera.LeseAltbestandMit(s.csvVerzeichnis, s.standortregel(), zuordnung)
-	if err != nil {
-		log.Printf("FEHLER: Export nicht lesbar: %v", err)
 		return rueckgabeAbgebrochen
 	}
 	log.Printf("Gelesen: %d Titel, %d Exemplare, %d Leser, %d Ausleihen",
@@ -145,6 +129,49 @@ func fuehreAus() int {
 		return zuordnungGeprueft(ab, s.personen)
 	}
 	return uebertrage(s, ab)
+}
+
+// leseQuelle liest den Altbestand aus dem Verzeichnis mit den CSVs oder aus dem Paket.
+func (s schalter) leseQuelle() (*littera.Altbestand, error) {
+	if (s.csvVerzeichnis == "") == (s.paket == "") {
+		return nil, errors.New("genau eins von -csv (Verzeichnis mit den mdb-export-CSVs) und -paket (Datei aus littera-paket)")
+	}
+	if s.paket != "" {
+		return s.lesePaket()
+	}
+	gruppen, err := littera.LeseGruppenzuordnung(s.gruppen)
+	if err != nil {
+		return nil, err
+	}
+	vermerke, err := littera.LeseVermerkzuordnung(s.vermerke)
+	if err != nil {
+		return nil, err
+	}
+	log.Printf("Lese Littera-Export aus %s …", s.csvVerzeichnis)
+	ab, err := littera.LeseAltbestandMit(os.DirFS(s.csvVerzeichnis),
+		littera.Entscheidungen{Standorte: s.standortregel(), Gruppen: gruppen, Vermerke: vermerke})
+	if err != nil {
+		return nil, fmt.Errorf("export nicht lesbar: %w", err)
+	}
+	return ab, nil
+}
+
+// lesePaket öffnet das Paket. Es trägt seine Entscheidungen selbst; dieselben Schalter am Lauf
+// blieben ohne Wirkung und halten ihn deshalb an.
+func (s schalter) lesePaket() (*littera.Altbestand, error) {
+	if len(s.gruppen)+len(s.keinStandort)+len(s.vermerke) > 0 {
+		return nil, errors.New("-gruppe, -kein-standort und -vermerk stehen im Paket, sie gehören an littera-paket")
+	}
+	daten, err := os.ReadFile(s.paket) // #nosec G304 - Datei aus dem Aufruf
+	if err != nil {
+		return nil, fmt.Errorf("paket nicht lesbar: %w", err)
+	}
+	log.Printf("Öffne das Paket %s …", s.paket)
+	paket, err := littera.OeffnePaket(daten, os.Getenv(passwortVariable))
+	if err != nil {
+		return nil, fmt.Errorf("%w (Passwort in %s)", err, passwortVariable)
+	}
+	return paket.Altbestand()
 }
 
 // zuordnungGeprueft nennt jede Gruppe von Lesern ohne Art und hält einen Lauf mit -personen an,
@@ -171,6 +198,7 @@ func zuordnungGeprueft(ab *littera.Altbestand, personen bool) int {
 func leseSchalter() schalter {
 	var s schalter
 	flag.StringVar(&s.csvVerzeichnis, "csv", "", "Verzeichnis mit den mdb-export-CSVs")
+	flag.StringVar(&s.paket, "paket", "", "Datei aus littera-paket statt -csv; das Passwort steht in der Umgebung ("+passwortVariable+")")
 	flag.StringVar(&s.datenbankURL, "db", os.Getenv("DATABASE_URL"), "PostgreSQL-Verbindung")
 	flag.BoolVar(&s.trocken, "trocken", false, "nur lesen und berichten, nicht schreiben")
 	flag.BoolVar(&s.bestand, "bestand", true, "Titel und Exemplare übernehmen")
@@ -193,6 +221,9 @@ func leseSchalter() schalter {
 	flag.Var(&s.gruppen, "gruppe",
 		"Zuordnung „Untergruppe=Art“ für eine Lesergruppe ohne Art (mehrfach möglich), etwa "+
 			"„Undefinierte Untergruppe=Abgegangen“; Arten wie in Littera: Schüler, Abgegangen, Lehrer …")
+	flag.Var(&s.vermerke, "vermerk",
+		"Zuordnung „Eigentumsvermerk=Topf“ für einen Vermerk, den nur diese Schule führt (mehrfach möglich), "+
+			"etwa „Musterkreis=schultraeger“; Töpfe land, schultraeger, spende oder leer")
 	flag.Parse()
 	return s
 }
@@ -211,6 +242,9 @@ func trockenlauf(ab *littera.Altbestand) {
 		ik.Zuordnungen, len(ik.JeTitel), ik.OhneWort)
 	ausSignatur, ausSchlagworten := littera.ZaehleFachquellen(ab)
 	log.Printf("  Fach:                    aus der Signatur %d, aus den Schlagworten %d", ausSignatur, ausSchlagworten)
+	z := littera.ZaehleZustaende(ab)
+	log.Printf("  Zustand der Exemplare:   %d bestellt, %d gesperrt (nicht auffindbar, Präsenzbestand …), davon "+
+		"Status unbekannt %d; nur als Bedarf erfasst %d (kommen nicht mit)", z.Bestellt, z.Gesperrt, z.Unbekannt, z.NurBedarf)
 	berichteStandorte(littera.ZaehleStandorte(ab))
 
 	nach := map[littera.LeserArt]int{}
@@ -235,6 +269,7 @@ func trockenlauf(ab *littera.Altbestand) {
 	log.Printf("  Sperren: %d Leser in Littera gesperrt, davon %d im Kollegium (das Programm sperrt Kollegen nicht)",
 		gesperrt, gesperrtKollegium)
 	log.Printf("  Leer: %d Leser ohne Namen und ohne Ausleihe kommen nicht mit", ab.LeereLeser)
+	log.Printf("  Fotos: %d", littera.ZaehleFotos(ab))
 
 	bekannt := make(map[string]bool, len(ab.Exemplare))
 	for _, e := range ab.Exemplare {
@@ -296,17 +331,22 @@ func uebertrage(s schalter, ab *littera.Altbestand) int {
 		return rueckgabeAbgebrochen
 	}
 
-	schreiber := littera.NewSchreiber(pool, protokoll, optionen(s))
-	if !s.erzwingen {
-		if err := schreiber.PruefeZielbestand(ctx); err != nil {
-			log.Printf("FEHLER: %v", err)
-			log.Print("       (-erzwingen läuft trotzdem, legt die Daten aber doppelt an)")
-			return rueckgabeAbgebrochen
-		}
+	lauf := littera.Lauf{
+		Protokoll: protokoll,
+		Optionen:  optionen(s),
+		Teile:     littera.Teile{Bestand: s.bestand, Personen: s.personen, Ausleihen: s.ausleihen},
+		Melde:     log.Printf,
 	}
-
-	bericht := schreibeTeile(ctx, schreiber, s, ab)
-	bericht.Warnungen, bericht.Fehler = protokoll.Warnungen(), protokoll.FehlerAnzahl()
+	if !s.erzwingen {
+		lauf.Pruefe = littera.PruefeZielbestand
+	}
+	bericht, err := lauf.FuehreAus(ctx, pool, ab)
+	if err != nil {
+		log.Printf("FEHLER: %v", err)
+		log.Print("       Es wird nichts geschrieben. (Tragen die vorhandenen Daten die Marke aus Littera: " +
+			"-erzwingen läuft trotzdem, legt sie aber doppelt an.)")
+		return rueckgabeAbgebrochen
+	}
 	drucke(bericht, s)
 	legeErgebnisAb(pool, bericht)
 	return rueckgabewert(bericht)
@@ -335,56 +375,6 @@ func optionen(s schalter) littera.Optionen {
 	return opt
 }
 
-// schreibeTeile arbeitet die eingeschalteten Teile der Reihe nach ab. Die Reihenfolge ist
-// zwingend: Ausleihen brauchen die UUIDs aus Bestand und Personen.
-func schreibeTeile(
-	ctx context.Context, schreiber *littera.Schreiber, s schalter, ab *littera.Altbestand,
-) littera.Bericht {
-	var b littera.Bericht
-	b.Bestand.AbgleichOK, b.Schlagworte.AbgleichOK = true, true
-	b.Personen.AbgleichOK, b.Ausleihen.AbgleichOK = true, true
-
-	var err error
-	if s.bestand {
-		log.Printf("Übernehme Bestand (%d Titel) …", len(ab.Titel))
-		if b.Bestand, err = schreiber.SchreibeBestand(ctx, ab); err != nil {
-			b.Abbruch = fmt.Errorf("beim Bestand: %w", err)
-			return b
-		}
-		log.Printf("  → %d Titel, %d Exemplare, %d übersprungen",
-			b.Bestand.Titel, b.Bestand.Exemplare, b.Bestand.Uebersprungen)
-
-		// Die Schlagworte gehören zum Bestand: Sie brauchen die Titel.
-		log.Printf("Übernehme Schlagworte (%d Titel) und Interessenkreise (%d Titel) …",
-			len(ab.Schlagworte.JeTitel), len(ab.Interessenkreise.JeTitel))
-		if b.Schlagworte, err = schreiber.SchreibeSchlagworte(ctx, ab, b.Bestand); err != nil {
-			b.Abbruch = fmt.Errorf("bei den Schlagworten: %w", err)
-			return b
-		}
-		log.Printf("  → %d Zuordnungen an %d Titeln", b.Schlagworte.Zuordnungen, b.Schlagworte.Titel)
-	}
-
-	if s.personen {
-		log.Printf("Übernehme Personen (%d Leser) …", len(ab.Leser))
-		if b.Personen, err = schreiber.SchreibePersonen(ctx, ab); err != nil {
-			b.Abbruch = fmt.Errorf("bei den Personen: %w", err)
-			return b
-		}
-		log.Printf("  → %d Schüler, %d ins Kollegium, %d nicht übernommen",
-			b.Personen.Schueler, b.Personen.Kollegium, b.Personen.Uebersprungen)
-	}
-
-	if s.ausleihen {
-		log.Printf("Übernehme Ausleihen (%d) …", len(ab.Ausleihen))
-		if b.Ausleihen, err = schreiber.SchreibeAusleihen(ctx, ab, b.Bestand, b.Personen); err != nil {
-			b.Abbruch = fmt.Errorf("bei den Ausleihen: %w", err)
-			return b
-		}
-		log.Printf("  → %d übernommen", b.Ausleihen.Geschrieben)
-	}
-	return b
-}
-
 func rueckgabewert(b littera.Bericht) int {
 	switch {
 	case b.Abbruch != nil:
@@ -404,6 +394,8 @@ func drucke(b littera.Bericht, s schalter) {
 			b.Bestand.Titel, b.Bestand.Exemplare, b.Bestand.Uebersprungen, b.Bestand.OhneTitel)
 		meldeAbgleich(b.Bestand.AbgleichOK, fmt.Sprintf("%d Titel / %d Exemplare tatsächlich neu",
 			b.Bestand.IstTitel, b.Bestand.IstExemplare))
+		log.Printf("           Zustand: %d bestellt, %d gesperrt, davon Status unbekannt %d; nur als Bedarf erfasst %d (nicht übernommen)",
+			b.Bestand.Bestellt, b.Bestand.Gesperrt, b.Bestand.StatusUnbekannt, b.Bestand.NurBedarf)
 		log.Printf("           Standort: %d Exemplare aus dem eigenen Sonderstandort, %d aus dem Vermerk am Titel",
 			b.Bestand.StandortEigen, b.Bestand.StandortVomTitel)
 		log.Printf("           Eigentum aus dem Vermerk: Land %d, Schulträger %d, Spende %d; "+
@@ -423,6 +415,12 @@ func drucke(b littera.Bericht, s schalter) {
 			b.Personen.Gesperrt, b.Personen.SperreKollege)
 		meldeAbgleich(b.Personen.AbgleichOK, fmt.Sprintf("%d Schüler / %d Kollegium tatsächlich neu",
 			b.Personen.IstSchueler, b.Personen.IstKollegium))
+		if b.Fotos.Quell > 0 {
+			log.Printf("Fotos      Quelle %6d", b.Fotos.Quell)
+			log.Printf("           geschrieben %6d; ohne Leser %d, kein Bild %d, Fehler %d",
+				b.Fotos.Geschrieben, b.Fotos.OhneLeser, b.Fotos.Unlesbar, b.Fotos.Uebersprungen)
+			meldeAbgleich(b.Fotos.AbgleichOK, fmt.Sprintf("%d Fotos tatsächlich neu", b.Fotos.IstFotos))
+		}
 	}
 	if s.ausleihen {
 		a := b.Ausleihen
@@ -441,7 +439,7 @@ func drucke(b littera.Bericht, s schalter) {
 
 	if b.Abbruch != nil {
 		log.Printf("⚠  Die Übernahme endete vorzeitig: %v", b.Abbruch)
-		log.Print("⚠  Alles ab diesem Punkt wurde NICHT geschrieben. Ursache beheben und erneut starten.")
+		log.Print("⚠  Es wurde NICHTS geschrieben. Ursache beheben und erneut starten.")
 		return
 	}
 	if b.Fehler > 0 {

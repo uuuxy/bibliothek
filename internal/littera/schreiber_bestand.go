@@ -24,6 +24,14 @@ type BestandBericht struct {
 	// OhneTitel zählt die Exemplare, deren Titel nicht in der Tabelle Titel steht; sie stehen in
 	// QuellExemplare und einzeln als FEHLER im Protokoll.
 	OhneTitel int
+	// NurBedarf zählt die Exemplare, die Littera nur als Bedarf führt; sie stehen in
+	// QuellExemplare und kommen nicht mit (trenneBedarf).
+	NurBedarf int
+
+	// Zustand der geschriebenen Exemplare nach Litteras Status (zustandAus): Bestellt stehen im
+	// Wareneingang, Gesperrt an der Buchakte mit Notiz. StatusUnbekannt zählt die gesperrten, deren
+	// Status die Liste nicht führt.
+	Bestellt, Gesperrt, StatusUnbekannt int
 
 	IstTitel     int // tatsächlicher Zeilenzuwachs in PostgreSQL
 	IstExemplare int
@@ -31,7 +39,7 @@ type BestandBericht struct {
 
 	// Eigentumsvermerke der geschriebenen Exemplare (eigentum.go): wie viele das Eigentum
 	// Land, Schulträger oder Spende ausdrücklich setzen, wie viele einen bekannten Vermerk ohne
-	// Zuordnung tragen und wie viele einen, der nicht in der festen Liste steht. Die
+	// Zuordnung tragen und wie viele einen unbekannten. Die
 	// letzten stehen einzeln im Protokoll, mit Exemplarnummer und ohne den Wortlaut.
 	EigentumLand, EigentumSchultraeger, EigentumSpende, VermerkOhneZuordnung, VermerkUnbekannt int
 
@@ -67,24 +75,28 @@ const sqlTitelEinfuegen = `
 // eigentum ($8): aus dem Littera-Vermerk, NULL ohne Zuordnung (eigentum.go).
 // eigentum_quelle ist dann 'littera'; die Datenbank verlangt beide oder keins.
 // standort ($9): Sonderstandort des Exemplars oder Vermerk am Titel, NULL ohne.
+// ist_ausleihbar, bestellstatus und zustand_notiz ($10 bis $12): der Zustand nach Litteras Status.
 const sqlExemplarEinfuegen = `
 	INSERT INTO buecher_exemplare
-		(titel_id, barcode_id, erworben_am, ist_ausleihbar, einkaufspreis,
-		 erweiterte_eigenschaften, erstellt_am, etikett_gedruckt, eigentum, eigentum_quelle, standort)
-	VALUES ($1,$2,$3,true,$4,$5,$6,$7,NULLIF($8, ''), CASE WHEN $8 = '' THEN NULL ELSE 'littera' END, $9)
+		(titel_id, barcode_id, erworben_am, einkaufspreis,
+		 erweiterte_eigenschaften, erstellt_am, etikett_gedruckt, eigentum, eigentum_quelle, standort,
+		 ist_ausleihbar, bestellstatus, zustand_notiz)
+	VALUES ($1,$2,$3,$4,$5,$6,$7,NULLIF($8, ''), CASE WHEN $8 = '' THEN NULL ELSE 'littera' END, $9,
+	        $10, NULLIF($11, ''), NULLIF($12, ''))
 	RETURNING id`
 
-// SchreibeBestand überträgt Titel und Exemplare.
+// schreibeBestand überträgt Titel und Exemplare.
 //
 // Die atomare Einheit ist der Titel, nicht das Exemplar: Die Stückzahl der Quelle wird
 // vollständig zu Exemplar-Zeilen. Ein Titel mit 5 Stück, dem nur drei folgen, wäre ein stiller
 // Bestandsfehler, den niemand je bemerkt. Entweder ein Titel kommt vollständig an — oder
 // gar nicht, und dann steht er als Fehler im Protokoll.
-func (s *Schreiber) SchreibeBestand(ctx context.Context, ab *Altbestand) (BestandBericht, error) {
+func (s *schreiber) schreibeBestand(ctx context.Context, ab *Altbestand) (BestandBericht, error) {
 	bericht := BestandBericht{
 		QuellTitel:     len(ab.Titel),
-		QuellExemplare: len(ab.Exemplare) + len(ab.ExemplareOhneTitel),
+		QuellExemplare: len(ab.Exemplare) + len(ab.ExemplareOhneTitel) + ab.NurBedarf,
 		OhneTitel:      len(ab.ExemplareOhneTitel),
+		NurBedarf:      ab.NurBedarf,
 		TitelIDs:       make(map[string]string, len(ab.Titel)),
 		ExemplarIDs:    make(map[string]string, len(ab.Exemplare)),
 	}
@@ -123,8 +135,8 @@ func (s *Schreiber) SchreibeBestand(ctx context.Context, ab *Altbestand) (Bestan
 	return bericht, nil
 }
 
-func (s *Schreiber) zaehleBestand(ctx context.Context) (titel, exemplare int, err error) {
-	err = s.pool.QueryRow(ctx, `
+func (s *schreiber) zaehleBestand(ctx context.Context) (titel, exemplare int, err error) {
+	err = s.db.QueryRow(ctx, `
 		SELECT (SELECT count(*) FROM buecher_titel), (SELECT count(*) FROM buecher_exemplare)
 	`).Scan(&titel, &exemplare)
 	if err != nil {
@@ -136,7 +148,7 @@ func (s *Schreiber) zaehleBestand(ctx context.Context) (titel, exemplare int, er
 // bestandslauf hält den Zustand einer Bestandsübernahme zusammen. Ohne dieses Bündel
 // müsste jede Ebene sieben Parameter durchreichen.
 type bestandslauf struct {
-	s                *Schreiber
+	s                *schreiber
 	ab               *Altbestand
 	barcodes         map[string]string // Littera-Exemplar-ID → barcode_id
 	ohneEtikett      map[string]bool   // Littera-Exemplar-ID → Nummer neu vergeben
@@ -163,7 +175,7 @@ func (l *bestandslauf) verarbeiteAlle(ctx context.Context) error {
 }
 
 func (l *bestandslauf) verarbeiteBatch(ctx context.Context, batch []Titel) error {
-	tx, err := l.s.pool.Begin(ctx)
+	tx, err := l.s.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("konnte die Transaktion nicht öffnen: %w", err)
 	}
@@ -224,7 +236,27 @@ func (l *bestandslauf) verarbeiteTitel(ctx context.Context, tx pgx.Tx, t Titel) 
 	}
 	l.bucheVermerke(l.exemplareJeTitel[t.ID])
 	l.bucheStandorte(t.ID)
+	l.bucheZustaende(t.ID)
 	return nil
+}
+
+// bucheZustaende zählt die Zustände der Exemplare eines übernommenen Titels und meldet jeden
+// Status, den die Liste nicht führt.
+func (l *bestandslauf) bucheZustaende(titelID string) {
+	for _, e := range l.exemplareJeTitel[titelID] {
+		z := zustandAus(e.Status, l.ab.Verliehen[e.ID])
+		switch {
+		case z.Bestellt:
+			l.bericht.Bestellt++
+		case z.Gesperrt:
+			l.bericht.Gesperrt++
+		}
+		if z.Unbekannt {
+			l.bericht.StatusUnbekannt++
+			l.s.prot.Warnung(e.ID, e.Exemplarnummer,
+				"Status "+e.Status+" steht nicht in der Liste; gesperrt übernommen, am Regal nachsehen")
+		}
+	}
 }
 
 // bucheStandorte zählt, woher die Standorte der Exemplare eines übernommenen Titels kamen.
@@ -240,19 +272,19 @@ func (l *bestandslauf) bucheStandorte(titelID string) {
 }
 
 // bucheVermerke zählt die Eigentumsvermerke eines übernommenen Titels und meldet jeden, der
-// nicht in der festen Liste steht. Erst hier, nach dem Savepoint: Ein übersprungener Titel
+// nicht bekannt ist. Erst hier, nach dem Savepoint: Ein übersprungener Titel
 // hat keine Exemplare im Bestand, und sein Vermerk ist nichts, dem jemand nachgehen müsste.
 //
 // Die Meldung nennt die Exemplarnummer, nicht den Wortlaut — der Vermerk ist Freitext und
 // kann einen Personennamen tragen; das Protokoll soll ihn nicht weitertragen.
 func (l *bestandslauf) bucheVermerke(exemplare []Exemplar) {
 	for _, e := range exemplare {
-		vermerk, bekannt := zuordnungAusVermerk(e.Eigentumsvermerk)
+		vermerk, bekannt := l.ab.Vermerke.zuordnung(e.Eigentumsvermerk)
 		switch {
 		case !bekannt:
 			l.bericht.VermerkUnbekannt++
 			l.s.prot.Warnung(e.ID, e.Exemplarnummer,
-				"Eigentumsvermerk steht nicht in der festen Liste; nicht übernommen, in Littera nachsehen")
+				"Eigentumsvermerk unbekannt; nicht übernommen, in Littera nachsehen")
 		case vermerk.Eigentum == mitteltopf.Land:
 			l.bericht.EigentumLand++
 		case vermerk.Eigentum == mitteltopf.Schultraeger:
@@ -318,33 +350,9 @@ func (l *bestandslauf) schreibeExemplare(
 
 	batch := &pgx.Batch{}
 	for _, e := range exemplare {
-		barcode, ok := l.barcodes[e.ID]
-		if !ok {
-			return nil, fmt.Errorf("%w: Exemplar %s hat keinen Barcode zugewiesen bekommen",
-				uebernahme.ErrZeile, e.ID)
-		}
-		werte := map[string]string{
-			"quelle":             "littera",
-			"littera_id":         e.ID,
-			"littera_etikett":    e.Barcode,
-			"littera_signatur":   e.Signatur,
-			"littera_exemplarnr": e.Exemplarnummer,
-		}
-		// Nur ein Vermerk aus der festen Liste kommt mit; ein unbekannter meldet verarbeiteTitel.
-		vermerk, _ := zuordnungAusVermerk(e.Eigentumsvermerk)
-		if vermerk.Wortlaut != "" {
-			werte["littera_eigentumsvermerk"] = vermerk.Wortlaut
-		}
-		eigenschaften, err := jsonEigenschaften(werte)
-		if err != nil {
+		if err := l.reiheExemplarEin(batch, titelID, e); err != nil {
 			return nil, err
 		}
-		standort, _ := standortVon(e, l.ab.Standortvermerke[e.TitelID])
-		batch.Queue(sqlExemplarEinfuegen, titelID, barcode,
-			erworbenAm(e, l.s.opt.Jetzt), e.Preis, eigenschaften, l.s.opt.Jetzt, !l.ohneEtikett[e.ID],
-			vermerk.Eigentum,
-			uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: l.s.prot, QuellID: e.ID,
-				Kennung: e.Exemplarnummer, Feld: "standort", Wert: standort, Max: uebernahme.MaxFreitext}))
 	}
 
 	br := tx.SendBatch(ctx, batch)
@@ -358,6 +366,52 @@ func (l *bestandslauf) schreibeExemplare(
 		ids[e.ID] = id
 	}
 	return ids, nil
+}
+
+// reiheExemplarEin legt die Anweisung eines Exemplars in den Stapel seines Titels.
+func (l *bestandslauf) reiheExemplarEin(batch *pgx.Batch, titelID string, e Exemplar) error {
+	barcode, ok := l.barcodes[e.ID]
+	if !ok {
+		return fmt.Errorf("%w: Exemplar %s hat keinen Barcode zugewiesen bekommen", uebernahme.ErrZeile, e.ID)
+	}
+	zustand := zustandAus(e.Status, l.ab.Verliehen[e.ID])
+	// Nur ein bekannter Vermerk kommt mit; einen unbekannten meldet verarbeiteTitel.
+	vermerk, _ := l.ab.Vermerke.zuordnung(e.Eigentumsvermerk)
+	eigenschaften, err := exemplarEigenschaften(e, vermerk.Wortlaut, zustand)
+	if err != nil {
+		return err
+	}
+	standort, _ := standortVon(e, l.ab.Standortvermerke[e.TitelID])
+	bestellstatus := ""
+	if zustand.Bestellt {
+		bestellstatus = "bestellt"
+	}
+	batch.Queue(sqlExemplarEinfuegen, titelID, barcode,
+		erworbenAm(e, l.s.opt.Jetzt), e.Preis, eigenschaften, l.s.opt.Jetzt,
+		// Ein bestelltes Buch ist noch nicht da und trägt kein Etikett.
+		!l.ohneEtikett[e.ID] && !zustand.Bestellt,
+		vermerk.Eigentum,
+		uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: l.s.prot, QuellID: e.ID,
+			Kennung: e.Exemplarnummer, Feld: "standort", Wert: standort, Max: uebernahme.MaxFreitext}),
+		!zustand.Bestellt && !zustand.Gesperrt, bestellstatus, zustand.Notiz)
+	return nil
+}
+
+// exemplarEigenschaften sind die Angaben zur Herkunft eines Exemplars. Der Status steht nur dabei,
+// wo er einen besonderen Zustand ergab.
+func exemplarEigenschaften(e Exemplar, vermerk string, zustand exemplarzustand) (string, error) {
+	werte := map[string]string{
+		"quelle":                   "littera",
+		"littera_id":               e.ID,
+		"littera_etikett":          e.Barcode,
+		"littera_signatur":         e.Signatur,
+		"littera_exemplarnr":       e.Exemplarnummer,
+		"littera_eigentumsvermerk": vermerk,
+	}
+	if zustand.Notiz != "" {
+		werte["littera_status"] = e.Status
+	}
+	return jsonEigenschaften(werte)
 }
 
 // lernmittelfelder ist, was die Littera-Signatur eines Titels über Lernmittel, Fach

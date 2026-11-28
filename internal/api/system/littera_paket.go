@@ -1,0 +1,172 @@
+package system
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"time"
+
+	"bibliothek/internal/api/tuer"
+	"bibliothek/internal/apierrors"
+	"bibliothek/internal/auth"
+	"bibliothek/internal/littera"
+	"bibliothek/internal/pkg/clientip"
+	"bibliothek/internal/service"
+)
+
+// paketHoechstens begrenzt die Paketdatei: die Grenze jeder Anfrage (baueKette).
+const paketHoechstens = 100 << 20
+
+// Sätze zu einem Paket, das sich nicht einspielen lässt.
+const (
+	meldungKeinPaket       = "Die Datei ist kein Paket aus Littera. Es endet auf „.littera“."
+	meldungPaketPasswort   = "Das Passwort passt nicht zu dieser Datei, oder die Datei ist beschädigt"
+	meldungPaketLaeuft     = "Es läuft schon eine Übernahme oder ein Probelauf"
+	meldungErstProbelauf   = "Bitte zuerst den Probelauf mit dieser Datei starten"
+	meldungGruppenOhneArt  = "Im Paket stehen Leser ohne Zuordnung. Bitte das Paket neu erstellen lassen."
+	meldungPaketUnlesbar   = "Das Paket ließ sich öffnen, aber nicht lesen. Bitte das Paket neu erstellen lassen."
+	meldungOhnePasswort    = "Bitte das Passwort des Pakets eingeben"
+	meldungKeinProtokoll   = "Es gibt noch kein Protokoll einer Übernahme"
+	meldungPaketAbgewiesen = "Das Paket ließ sich nicht einspielen. Es ist nichts geschrieben."
+)
+
+// litteraPaketStandAntwort ist der Stand der Übernahme für die Oberfläche. Es sind nur Zahlen; die
+// Zeilen mit Namen stehen im Protokoll.
+type litteraPaketStandAntwort struct {
+	Laeuft    bool                      `json:"laeuft"`
+	Probelauf bool                      `json:"probelauf"`
+	Schritt   string                    `json:"schritt"`
+	Ergebnis  *litteraPaketErgebnisForm `json:"ergebnis"`
+}
+
+type litteraPaketErgebnisForm struct {
+	Probelauf bool      `json:"probelauf"`
+	Beendet   time.Time `json:"beendet"`
+	Erstellt  time.Time `json:"erstellt"`
+	// Meldung ist gesetzt, wenn der Lauf nicht zu Ende kam; dann ist nichts geschrieben.
+	Meldung      string `json:"meldung"`
+	Vollstaendig bool   `json:"vollstaendig"`
+
+	Titel              int `json:"titel"`
+	Exemplare          int `json:"exemplare"`
+	ExemplareBestellt  int `json:"exemplare_bestellt"`
+	ExemplareGesperrt  int `json:"exemplare_gesperrt"`
+	ExemplareBedarf    int `json:"exemplare_bedarf"`
+	ExemplareOhneTitel int `json:"exemplare_ohne_titel"`
+	Schueler           int `json:"schueler"`
+	Kollegium          int `json:"kollegium"`
+	LeserGesperrt      int `json:"leser_gesperrt"`
+	LeserLeer          int `json:"leser_leer"`
+	Fotos              int `json:"fotos"`
+	FotosFehlen        int `json:"fotos_fehlen"`
+	Ausleihen          int `json:"ausleihen"`
+	AusleihenFehlen    int `json:"ausleihen_fehlen"`
+	Warnungen          int `json:"warnungen"`
+	Fehler             int `json:"fehler"`
+}
+
+func paketErgebnis(e *service.UebernahmeErgebnis) *litteraPaketErgebnisForm {
+	if e == nil {
+		return nil
+	}
+	b := e.Bericht
+	form := &litteraPaketErgebnisForm{
+		Probelauf: e.Probelauf, Beendet: e.Beendet, Erstellt: e.Paket.Erstellt,
+		Vollstaendig: b.IstVollstaendig(),
+		Titel:        b.Bestand.Titel, Exemplare: b.Bestand.Exemplare,
+		ExemplareBestellt: b.Bestand.Bestellt, ExemplareGesperrt: b.Bestand.Gesperrt,
+		ExemplareBedarf: b.Bestand.NurBedarf, ExemplareOhneTitel: b.Bestand.OhneTitel,
+		Schueler: b.Personen.Schueler, Kollegium: b.Personen.Kollegium,
+		LeserGesperrt: b.Personen.Gesperrt, LeserLeer: b.Personen.Leer,
+		Fotos: b.Fotos.Geschrieben, FotosFehlen: b.Fotos.Quell - b.Fotos.Geschrieben,
+		Ausleihen: b.Ausleihen.Geschrieben, AusleihenFehlen: b.Ausleihen.QuellAusleihen - b.Ausleihen.Geschrieben,
+		Warnungen: b.Warnungen, Fehler: b.Fehler,
+	}
+	if e.Angehalten != nil {
+		form.Vollstaendig = false
+		_, form.Meldung = paketFehlerantwort(e.Angehalten)
+	} else if b.Abbruch != nil {
+		form.Meldung = meldungPaketAbgewiesen
+	}
+	return form
+}
+
+// LitteraPaketStand liefert den Stand der Übernahme.
+func (t *Tueren) LitteraPaketStand(dienst *service.UebernahmeDienst) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		s := dienst.Stand()
+		tuer.AntworteJSON(w, http.StatusOK, litteraPaketStandAntwort{
+			Laeuft: s.Laeuft, Probelauf: s.Probelauf, Schritt: s.Schritt, Ergebnis: paketErgebnis(s.Ergebnis),
+		})
+	}
+}
+
+// LitteraPaketProtokoll zeigt das Protokoll des letzten Laufs im Browser. Es kann Namen nennen:
+// Es liegt nur im Speicher und geht nicht von selbst in den Download-Ordner.
+func (t *Tueren) LitteraPaketProtokoll(dienst *service.UebernahmeDienst) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		s := dienst.Stand()
+		if s.Ergebnis == nil {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungKeinProtokoll, nil)
+			return
+		}
+		tuer.AntworteDatei(w, "text/plain; charset=utf-8", tuer.Zeigen, "littera-protokoll.txt", []byte(s.Ergebnis.Protokoll))
+	}
+}
+
+// LitteraPaketEinspielen nimmt ein Paket an und beginnt den Probelauf oder die Übernahme im
+// Hintergrund. Die Antwort sagt nur, dass der Lauf begonnen hat; das Ergebnis liefert der Stand.
+func (t *Tueren) LitteraPaketEinspielen(dienst *service.UebernahmeDienst) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		datei, _, ok := t.leseUploadInhalt(w, r, paketHoechstens)
+		if !ok {
+			return
+		}
+		passwort := r.FormValue("passwort")
+		if passwort == "" {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungOhnePasswort, nil)
+			return
+		}
+		auftrag := service.UebernahmeAuftrag{Datei: datei, Passwort: passwort,
+			Probelauf: r.FormValue("probelauf") != "false", IPAdresse: clientip.AusAnfrage(r)}
+		if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
+			auftrag.KontoID = claims.KontoID
+		}
+		if err := dienst.Starte(r.Context(), auftrag); err != nil {
+			status, meldung := paketFehlerantwort(err)
+			apierrors.AntworteFehlerMitMeldung(w, status, meldung, err)
+			return
+		}
+		s := dienst.Stand()
+		tuer.AntworteJSON(w, http.StatusAccepted, litteraPaketStandAntwort{
+			Laeuft: s.Laeuft, Probelauf: s.Probelauf, Schritt: s.Schritt})
+	}
+}
+
+// paketFehlerantwort ordnet ein, warum ein Paket nicht eingespielt wird.
+func paketFehlerantwort(err error) (int, string) {
+	var belegt *littera.BelegteDatenbankFehler
+	switch {
+	case errors.As(err, &belegt):
+		return http.StatusConflict, meldungBelegteDatenbank(belegt)
+	case errors.Is(err, littera.ErrUebernahmeLaeuft):
+		return http.StatusConflict, meldungPaketLaeuft
+	case errors.Is(err, service.ErrErstProbelauf):
+		return http.StatusConflict, meldungErstProbelauf
+	case errors.Is(err, littera.ErrKeinPaket):
+		return http.StatusBadRequest, meldungKeinPaket
+	case errors.Is(err, littera.ErrPaketPasswort):
+		return http.StatusBadRequest, meldungPaketPasswort
+	case errors.Is(err, service.ErrGruppenOhneArt):
+		return http.StatusBadRequest, meldungGruppenOhneArt
+	case errors.Is(err, littera.ErrPaketUnlesbar):
+		return http.StatusBadRequest, meldungPaketUnlesbar
+	}
+	return http.StatusInternalServerError, meldungPaketAbgewiesen
+}
+
+// meldungBelegteDatenbank nennt, was schon im Programm steht.
+func meldungBelegteDatenbank(f *littera.BelegteDatenbankFehler) string {
+	return fmt.Sprintf("Im Programm stehen schon %d Titel, %d Exemplare, %d Schüler und %d Ausleihen. "+
+		"Die Übernahme braucht ein leeres Programm.", f.Titel, f.Exemplare, f.Schueler, f.Ausleihen)
+}
