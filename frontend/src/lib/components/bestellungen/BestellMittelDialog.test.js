@@ -28,8 +28,9 @@ describe('BestellMittelDialog', () => {
 
 		await fireEvent.click(getByLabelText('Spende · ohne Topf'));
 		expect(knopf.disabled).toBe(false);
-		await fireEvent.click(knopf);
 		const feld = getByLabelText(/Grund der Korrektur/);
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		await fireEvent.click(knopf);
 		expect(getByText('Bitte den Grund der Korrektur eintragen')).toBeTruthy();
 		expect(feld.getAttribute('aria-invalid')).toBe('true');
 		await waitFor(() => expect(document.activeElement).toBe(feld));

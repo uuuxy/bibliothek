@@ -13,6 +13,14 @@ vi.mock('../../stores/bestaetigung.svelte.js', () => ({
 	loeschenBestaetigen: vi.fn(async () => true)
 }));
 
+// Der Verlassen-Schutz der Seite fragt, was das Formular hier meldet.
+const gemeldet = vi.hoisted(() => ({ /** @type {Array<() => boolean>} */ liste: [] }));
+vi.mock('../../stores/verlassenSchutz.svelte.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	meldeFormular: (/** @type {() => boolean} */ f) => gemeldet.liste.push(f)
+}));
+const ungespeichert = () => gemeldet.liste.at(-1)?.();
+
 import { apiFetch, apiGet, apiPost, apiDelete } from '../../apiFetch.js';
 import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 import Klassenleitungen from './Klassenleitungen.svelte';
@@ -177,12 +185,19 @@ describe('Klassenleitungen: Hinzufügen', () => {
 			await screen.findByRole('button', { name: 'Hinzufügen' })
 		);
 		expect(knopf.disabled).toBe(true);
+		expect(ungespeichert(), 'leeres Formular').toBe(false);
+		const adresse = screen.getByLabelText(/^E-Mail/);
+		await fireEvent.input(adresse, { target: { value: 'l@schule.example' } });
+		expect(ungespeichert(), 'nur die Adresse').toBe(true);
+		await fireEvent.input(adresse, { target: { value: '' } });
 		await fireEvent.click(await screen.findByRole('combobox'));
 		await fireEvent.click(await screen.findByRole('option', { name: '05F' }));
+		expect(ungespeichert(), 'nur die Klasse').toBe(true);
 		expect(knopf.disabled).toBe(false);
 
-		await fireEvent.click(knopf);
 		const feld = screen.getByLabelText(/^E-Mail/);
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		await fireEvent.click(knopf);
 		expect(screen.getByText('Bitte die E-Mail-Adresse der Klassenleitung eintragen')).toBeTruthy();
 		expect(feld.getAttribute('aria-invalid')).toBe('true');
 		await waitFor(() => expect(document.activeElement).toBe(feld));

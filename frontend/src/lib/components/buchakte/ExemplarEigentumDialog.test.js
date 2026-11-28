@@ -39,6 +39,7 @@ describe('ExemplarEigentumDialog', () => {
 
 		const feld = getByLabelText(/Grund der Änderung/);
 		await fireEvent.input(feld, { target: { value: '   ' } });
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
 		await fireEvent.click(aendern(getByRole));
 		expect(getByText('Bitte den Grund der Änderung eintragen')).toBeTruthy();
 		expect(feld.getAttribute('aria-invalid')).toBe('true');

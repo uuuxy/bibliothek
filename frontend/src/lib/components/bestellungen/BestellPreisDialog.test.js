@@ -59,6 +59,8 @@ describe('BestellPreisDialog', () => {
 		const knopf = /** @type {HTMLButtonElement} */ (
 			screen.getByRole('button', { name: 'Preis ändern' })
 		);
+		await fireEvent.input(feld, { target: { value: '' } });
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
 		for (const getippt of ['', 'zwölf', '-3', '100000']) {
 			await fireEvent.input(feld, { target: { value: getippt } });
 			expect(knopf.disabled, getippt).toBe(false);
@@ -68,5 +70,8 @@ describe('BestellPreisDialog', () => {
 			await waitFor(() => expect(document.activeElement).toBe(feld));
 		}
 		expect(apiPut).not.toHaveBeenCalled();
+		await fireEvent.input(feld, { target: { value: '99999,99' } });
+		await fireEvent.click(knopf);
+		expect(apiPut, 'der höchste Preis geht durch').toHaveBeenCalledOnce();
 	});
 });

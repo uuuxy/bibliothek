@@ -74,8 +74,9 @@ describe('LMF-Massenverlängerung: fehlendes Datum', () => {
 		expect(knopf.disabled).toBe(true);
 		await fireEvent.click(screen.getByRole('combobox'));
 		await fireEvent.click(await screen.findByRole('option', { name: '7a' }));
-		await fireEvent.click(knopf);
 		const feld = screen.getByLabelText(/^Neues Rückgabedatum/);
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		await fireEvent.click(knopf);
 		expect(screen.getByText('Bitte das neue Rückgabedatum eintragen')).toBeTruthy();
 		expect(feld.getAttribute('aria-invalid')).toBe('true');
 		await waitFor(() => expect(document.activeElement).toBe(feld));

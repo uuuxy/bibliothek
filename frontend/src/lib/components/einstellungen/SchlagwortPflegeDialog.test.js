@@ -33,6 +33,7 @@ describe('SchlagwortPflegeDialog', () => {
 		expect(feld.value).toBe('Alt');
 		expect(knopf.disabled).toBe(true);
 		await fireEvent.input(feld, { target: { value: ' ' } });
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
 		expect(knopf.disabled).toBe(false);
 		await fireEvent.click(knopf);
 		expect(getByText('Bitte die neue Schreibweise eintragen')).toBeTruthy();

@@ -77,8 +77,9 @@ describe('LeserGebuehrenKarte', () => {
 		if (!bestaetigen) throw new Error('Bestätigen-Knopf im Modal nicht gefunden');
 		// Ohne Grund nennt der Klick das Feld, führt dorthin und schickt nichts.
 		expect(bestaetigen.disabled).toBe(false);
-		await fireEvent.click(bestaetigen);
 		const feld = screen.getByLabelText(/Stornierungsgrund/);
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		await fireEvent.click(bestaetigen);
 		expect(screen.getByText('Bitte den Stornierungsgrund eintragen')).toBeTruthy();
 		expect(feld.getAttribute('aria-invalid')).toBe('true');
 		await waitFor(() => expect(document.activeElement).toBe(feld));

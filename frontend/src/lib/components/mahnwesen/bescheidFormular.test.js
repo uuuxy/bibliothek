@@ -101,6 +101,16 @@ describe('BescheidFormular', () => {
 	// Ein leeres Feld zählte als 0 €: Der Brief entstand, verbrauchte die Referenznummer und
 	// buchte das Buch als Verlust, ohne etwas zu fordern. Ein negativer Betrag endete als
 	// Serverfehler ohne Grund.
+	it('nennt eine fehlende Frist erst nach dem Klick', () => {
+		const f = new BescheidFormular('s1');
+		f.frist = '';
+		expect(f.fristFehlt).toBe(false);
+		f.verlangt = true;
+		expect(f.fristFehlt).toBe(true);
+		f.frist = '2026-10-13';
+		expect(f.fristFehlt).toBe(false);
+	});
+
 	it('ist erst bereit, wenn jedes gewählte Buch einen Betrag ab einem Cent hat', async () => {
 		vi.mocked(apiGet).mockResolvedValue(vorschlag);
 		const f = new BescheidFormular('s1');

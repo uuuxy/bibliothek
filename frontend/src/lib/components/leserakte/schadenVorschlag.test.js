@@ -167,6 +167,13 @@ describe('Betragsvorschlag im Melde-Dialog', () => {
 		);
 
 		// Der Knopf bleibt bedienbar: Der Klick nennt am Feld, was fehlt, und meldet nicht.
+		await fireEvent.input(feld, { target: { value: '' } });
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		const grund = /** @type {HTMLInputElement} */ (screen.getByLabelText(/^Grund/));
+		const vorher = grund.value;
+		await fireEvent.input(grund, { target: { value: '' } });
+		expect(grund.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+		await fireEvent.input(grund, { target: { value: vorher } });
 		for (const getippt of ['', 'zwölf']) {
 			await fireEvent.input(feld, { target: { value: getippt } });
 			expect(melden.disabled).toBe(false);
