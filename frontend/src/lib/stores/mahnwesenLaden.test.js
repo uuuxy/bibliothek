@@ -112,3 +112,52 @@ it('ein gescheitertes stilles Nachladen lässt die Liste stehen und meldet false
 	expect(ids()).toEqual(['s1']);
 	expect(mahnwesenStore.fehler).toBe(null);
 });
+
+it('der Ladekreis gehört dem Laden, nicht dem stillen Nachladen', async () => {
+	const sichtbar = spaeteAntwort();
+	const still = spaeteAntwort();
+	/** @type {any} */ (apiFetch)
+		.mockReturnValueOnce(sichtbar.versprechen)
+		.mockReturnValueOnce(still.versprechen);
+	const laden = mahnwesenStore.lade();
+	expect(mahnwesenStore.laedt).toBe(true);
+	sichtbar.gib(['s1']);
+	await laden;
+	const nachladen = mahnwesenStore.lade({ still: true });
+	expect(mahnwesenStore.laedt).toBe(false);
+	still.gib(['s1']);
+	await nachladen;
+});
+
+// Nach einem gescheiterten Laden lädt die nächste Rückgabe an einem anderen Platz still nach: Steht
+// die Liste dann da, stünde der alte Fehler sonst weiter über ihr.
+it('ein gescheitertes Laden nennt den Fehler, das nächste gelungene nimmt ihn zurück', async () => {
+	/** @type {any} */ (apiFetch).mockRejectedValueOnce(new Error('Netz weg'));
+	expect(await mahnwesenStore.lade()).toBe(false);
+	expect(mahnwesenStore.fehler).toContain('Netz weg');
+	expect(mahnwesenStore.laedt).toBe(false);
+
+	/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+		ok: true,
+		json: async () => liste(['s1'])
+	});
+	expect(await mahnwesenStore.lade({ still: true })).toBe(true);
+	expect(mahnwesenStore.fehler).toBe(null);
+});
+
+it('der Fehler eines überholten Abrufs erscheint nicht', async () => {
+	/** @type {(e: Error) => void} */
+	let scheitere = () => {};
+	const neu = spaeteAntwort();
+	/** @type {any} */ (apiFetch)
+		.mockReturnValueOnce(new Promise((_, nein) => (scheitere = nein)))
+		.mockReturnValueOnce(neu.versprechen);
+	const erster = mahnwesenStore.lade();
+	const zweiter = mahnwesenStore.lade();
+	neu.gib(['s1']);
+	await zweiter;
+	scheitere(new Error('Netz weg'));
+	expect(await erster).toBe(false);
+	expect(mahnwesenStore.fehler).toBe(null);
+	expect(ids()).toEqual(['s1']);
+});

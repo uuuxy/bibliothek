@@ -95,16 +95,14 @@ function erzeugeMahnwesen() {
 	 */
 	async function lade({ still = false } = {}) {
 		const lauf = ++laufNr;
-		if (!still) {
-			laedt = true;
-			fehler = null;
-		}
+		if (!still) laedt = true;
 		try {
 			const res = await apiFetch('/api/mahnwesen');
 			if (!res.ok) throw new Error(await leseApiFehler(res, 'Fehler beim Laden'));
 			const neu = await res.json();
 			if (lauf !== laufNr && daten) return true;
 			daten = neu;
+			fehler = null;
 			const da = new Set(
 				neu.klassen.flatMap((/** @type {any} */ k) =>
 					k.schueler.map((/** @type {any} */ s) => s.schueler_id)
