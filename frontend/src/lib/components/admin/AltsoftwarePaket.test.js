@@ -7,7 +7,11 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 }));
 
 // Der Verlassen-Schutz der Seite fragt, was das Formular hier meldet.
-const gemeldet = vi.hoisted(() => ({ /** @type {Array<() => boolean>} */ liste: [] }));
+const gemeldet = vi.hoisted(() => {
+	/** @type {Array<() => boolean>} */
+	const liste = [];
+	return { liste };
+});
 vi.mock('../../stores/verlassenSchutz.svelte.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	meldeFormular: (/** @type {() => boolean} */ f) => gemeldet.liste.push(f)
