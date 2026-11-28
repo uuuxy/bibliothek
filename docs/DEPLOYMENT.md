@@ -377,6 +377,8 @@ Die lokale Compose-Datei enthält bereits gültige Entwicklungs-Secrets (≥32 Z
 ## 5. Datenbank-Migrationen
 
 Migrationen laufen **automatisch beim Serverstart** (`db.Verbindung.FuehreMigrationenAus`). Manuelles Eingreifen ist nur bei Problemen nötig.
+Findet der Server im Ordner `migrations` keine einzige Datei, startet er nicht: Sonst liefe nach einem
+Update neuer Code auf dem alten Schema.
 
 ### Neue Migration hinzufügen
 
