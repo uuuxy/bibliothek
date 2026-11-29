@@ -183,7 +183,7 @@ func TestSchuelerOhneJahrgangBekommtDenRueckfall(t *testing.T) {
 }
 
 // TestLehrkraftOhneMailBekommtUnzustellbarenPlatzhalter: benutzer.email ist NOT NULL
-// UNIQUE, im Altbestand fehlt sie bei 157 von 158 Lehrkräften. Der Platzhalter muss auf
+// UNIQUE, im Altbestand fehlt sie fast jeder Lehrkraft. Der Platzhalter muss auf
 // eine nicht auflösbare Domäne zeigen — ein erfundener Wert unter der Schuldomäne ginge
 // irgendwann an eine echte, fremde Person.
 func TestLehrkraftOhneMailBekommtUnzustellbarenPlatzhalter(t *testing.T) {
@@ -354,7 +354,7 @@ func TestFremdLeserNummerGewinnt(t *testing.T) {
 }
 
 // TestAusweisnummerGleichBuchBarcodeWeichtAus: Lesernummern sind kleine Zahlen, und im Bestand
-// tragen Tausende Bücher nackte Mediennummern (auf dem Server 30.658). Die Theke löst eine
+// tragen Tausende Bücher nackte Mediennummern. Die Theke löst eine
 // Nummer ohne Vorsilbe zuerst als Buch auf (verarbeiteOhneVorsilbe) — ein Schüler mit derselben
 // Nummer buchte beim Klick in der Namenssuche oder beim Scan seines neuen Ausweises das Buch.
 // Eine Nummer, die schon ein Buch trägt, ist deshalb vergeben.
@@ -455,8 +455,8 @@ func TestMehrereKartenWerdenProtokolliert(t *testing.T) {
 }
 
 // TestGeburtsdatumLandetNichtInDerZukunft: die Jahrhundertgrenze bei zweistelligen Jahren
-// liegt in Go fest auf 69. Am Altbestand landen dadurch 69 Personen in den Jahren 2046
-// bis 2068 — ein Geburtsdatum in der Zukunft ist immer falsch.
+// liegt in Go fest auf 69. Wer vor 1969 geboren ist, landete dadurch in der Zukunft, und ein
+// Geburtsdatum dort ist immer falsch.
 func TestGeburtsdatumLandetNichtInDerZukunft(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)

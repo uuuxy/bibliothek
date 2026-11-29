@@ -2307,7 +2307,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   „Cover herunterladen“).
 - **Der Medienkatalog lädt die ganze Titelliste** (gekappt bei 50.000), bei jedem Wechsel zwischen
   „Suche & Filter“ und „Titel-Verwaltung“ neu: So zeigt jeder Wechsel den Stand, auch den anderer
-  Plätze. Gemessen lokal mit 12.672 Titeln: rund 0,15 s am Server, 0,52 MB über das Netz. Anlass:
+  Plätze. Gemessen lokal mit rund 13.000 Titeln: rund 0,15 s am Server, 0,52 MB über das Netz. Anlass:
   Er öffnet spürbar langsam; dann 304 wie bei den Buchnummern der Theke.
 - **Das Startpaket trägt fast alle Bildschirme** (1,07 MB, 344 KB gzip), auch für Katalog, Monitor
   und Bestellbestätigung ohne Anmeldung. Gemessen am lokalen Stack mit vierfach gebremstem

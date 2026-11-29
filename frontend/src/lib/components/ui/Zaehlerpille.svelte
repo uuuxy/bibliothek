@@ -2,9 +2,9 @@
 	/**
 	 * @component Zaehlerpille — das Zähler-Badge nach Material 3 („large badge"), eine
 	 * Fassung für Seitenleiste und Reiter: Mit zweien stünde dieselbe Zahl einmal als
-	 * „999+" und daneben als „30674".
+	 * „999+" und daneben als „20000".
 	 *
-	 * Die Kappung ist keine Platzfrage, sondern eine Aussage: Ob 30.674 oder 12.000 Etiketten
+	 * Die Kappung ist keine Platzfrage, sondern eine Aussage: Ob 20.000 oder 12.000 Etiketten
 	 * offen sind, ändert keine Entscheidung. „Mehr als du heute schaffst" ist die ganze
 	 * Information, und eine fünfstellige Zahl machte aus der 16-px-Pille einen 45 px langen
 	 * Strich.
