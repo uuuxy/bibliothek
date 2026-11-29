@@ -32,6 +32,8 @@ type Stammdaten struct {
 	Plz                string     `json:"plz"`
 	Ort                string     `json:"ort"`
 	ElternEmail        string     `json:"eltern_email"`
+	Telefon            string     `json:"telefon"`
+	Bemerkung          string     `json:"bemerkung"`
 	IstVonHandGesperrt bool       `json:"manuell_gesperrt"`
 	Sperrgrund         *string    `json:"sperrgrund"`
 	ErstelltAm         time.Time  `json:"erfasst_am"`

@@ -1,4 +1,4 @@
-<!-- @component LeserKontaktFelder — Anschrift und die beiden E-Mail-Adressen der Akte.
+<!-- @component LeserKontaktFelder — Anschrift, die beiden E-Mail-Adressen, Telefon und Bemerkung.
 
      Eigene Datei, weil LeserakteFelder.svelte sonst über die 200-Zeilen-Grenze wächst
      (frontend-hygiene-dateigroesse.test.js).
@@ -101,6 +101,24 @@
 			placeholder={kollege ? '' : 'eltern@schule.de'}
 			disabled={kollege}
 			hint={kollege ? 'Gehört zum Schüler' : undefined}
+		/>
+
+		<Feld
+			id="telefon"
+			etikett="Telefon"
+			class="col-span-4"
+			type="tel"
+			bind:value={eingaben.telefon}
+			disabled={kollege}
+			hint={kollege ? 'Gehört zum Schüler' : undefined}
+		/>
+		<Feld
+			id="bemerkung"
+			etikett="Bemerkung"
+			class="col-span-4"
+			mehrzeilig
+			zeilen={2}
+			bind:value={eingaben.bemerkung}
 		/>
 	</div>
 </section>

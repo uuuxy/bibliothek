@@ -34,6 +34,7 @@ func TestLeserAendern_SchuelerfelderNurBeimSchueler(t *testing.T) {
 		{"Anschrift", `{"strasse":"Schulweg","hausnummer":"1","plz":"12346","ort":"Beispielstadt"}`, meldungNurSchuelerHatAnschrift},
 		{"Anschrift leer", `{"ort":""}`, meldungNurSchuelerHatAnschrift},
 		{"Eltern-E-Mail", `{"eltern_email":"eltern@example.org"}`, meldungNurSchuelerHatAnschrift},
+		{"Telefon", `{"telefon":"06000 1234"}`, meldungNurSchuelerHatAnschrift},
 	} {
 		t.Run(fall.name, func(t *testing.T) {
 			rec := aendereLeserUeberTuer(t, srv, kollege, fall.rumpf)

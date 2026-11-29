@@ -583,19 +583,28 @@ func TestZusammenfuehren_DatenKommenVonDerFuehrendenSeite(t *testing.T) {
 	ctx := context.Background()
 	ziel := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Alt", Nachname: "Datum", Klasse: "07A", Barcode: "ZF-D1", Geburtsdatum: testdaten.Datum(2011, 1, 1)})
 	quelle := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Neu", Nachname: "Datum", Klasse: "08A", Barcode: "ZF-D2", Geburtsdatum: testdaten.Datum(2012, 3, 3)})
-	if _, err := pool.Exec(ctx, `UPDATE schueler SET schul_eintritt_am = '2021-08-30', strasse = 'Altweg', ort = 'Altstadt' WHERE id = $1`, ziel); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE schueler SET schul_eintritt_am = '2021-08-30', strasse = 'Altweg', ort = 'Altstadt',
+		telefon = '06000 1', bemerkung = 'Laptop' WHERE id = $1`, ziel); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `UPDATE schueler SET lusd_bestaetigt_am = NOW(), schul_eintritt_am = NULL, strasse = NULL, ort = 'Neustadt' WHERE id = $1`, quelle); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE schueler SET lusd_bestaetigt_am = NOW(), schul_eintritt_am = NULL, strasse = NULL, ort = 'Neustadt',
+		telefon = '06000 2', bemerkung = 'Etui' WHERE id = $1`, quelle); err != nil {
 		t.Fatal(err)
 	}
 
 	if _, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: ziel, QuelleID: quelle}); err != nil {
 		t.Fatalf("Zusammenführen: %v", err)
 	}
-	var geburt, eintritt, strasse, ort string
-	if err := pool.QueryRow(ctx, `SELECT geburtsdatum::text, schul_eintritt_am::text, strasse, ort FROM schueler WHERE id = $1`, ziel).Scan(&geburt, &eintritt, &strasse, &ort); err != nil {
+	var geburt, eintritt, strasse, ort, telefon, bemerkung string
+	if err := pool.QueryRow(ctx, `SELECT geburtsdatum::text, schul_eintritt_am::text, strasse, ort, telefon, bemerkung
+		FROM schueler WHERE id = $1`, ziel).Scan(&geburt, &eintritt, &strasse, &ort, &telefon, &bemerkung); err != nil {
 		t.Fatal(err)
+	}
+	if telefon != "06000 2" {
+		t.Errorf("Telefon = %s, erwartet das der führenden Seite", telefon)
+	}
+	if bemerkung != "Etui; Laptop" {
+		t.Errorf("Bemerkung = %q, erwartet beide, die der führenden Seite zuerst", bemerkung)
 	}
 	if ort != "Neustadt" {
 		t.Errorf("Ort = %s, erwartet den der führenden Seite", ort)

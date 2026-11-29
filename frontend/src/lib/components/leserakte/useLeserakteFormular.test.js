@@ -39,7 +39,9 @@ describe('useLeserakteFormular.save', () => {
 		hausnummer: '12',
 		plz: '60311',
 		ort: 'Frankfurt',
-		eltern_email: 'eltern@example.org'
+		eltern_email: 'eltern@example.org',
+		telefon: '06000 1234',
+		bemerkung: 'Laptop ausgeliehen'
 	};
 
 	function baueFormular() {
@@ -56,13 +58,22 @@ describe('useLeserakteFormular.save', () => {
 		patchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true }));
 		const hook = baueFormular();
 
-		for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email']) {
+		const geraeumt = [
+			'strasse',
+			'hausnummer',
+			'plz',
+			'ort',
+			'eltern_email',
+			'telefon',
+			'bemerkung'
+		];
+		for (const feld of geraeumt) {
 			hook.eingaben[feld] = '';
 		}
 		await hook.speichere();
 
 		const [, payload] = patchMock.mock.calls[0];
-		for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email']) {
+		for (const feld of geraeumt) {
 			expect(payload[feld], `${feld} muss als '' rausgehen — null hiesse "nicht anfassen"`).toBe(
 				''
 			);
@@ -224,11 +235,23 @@ describe('useLeserakteFormular.save', () => {
 			hook.eingaben.plz = '12345';
 			hook.eingaben.ort = 'Beispielhausen';
 			hook.eingaben.eltern_email = 'privat@example.org';
+			hook.eingaben.telefon = '06000 1234';
 			hook.eingaben.vorname = 'Katja';
 			await hook.speichere();
 
 			const [, payload] = patchMock.mock.calls[0];
 			expect(payload).toEqual({ vorname: 'Katja' });
+		});
+
+		// Die Bemerkung gehört jedem Leser, auch dem Kollegen.
+		it('schickt die Bemerkung auch beim Kollegen mit', async () => {
+			patchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true }));
+			const hook = baueKollegenFormular();
+			hook.eingaben.bemerkung = 'Hat den Schlüssel zum Regal 4';
+			await hook.speichere();
+
+			const [, payload] = patchMock.mock.calls[0];
+			expect(payload).toEqual({ bemerkung: 'Hat den Schlüssel zum Regal 4' });
 		});
 
 		// UMGEKEHRT am 16.09.2026 (abends), nach der Blick auf die fertige Maske: Bis

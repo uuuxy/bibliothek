@@ -57,7 +57,7 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 | 0     | keine Personendaten: Katalog, Monitor im Flur, Bestellwesen                               | je nach Recht; Katalog und Monitor auch ohne Anmeldung                  |
 | 1     | Name, Klasse, Ausweisnummer, Sperrstatus                                                 | der Theke, auch Helfern                                                 |
 | 2     | dazu Geburtsdatum, Abgangsjahr, Sperrgrund, LUSD-ID, Ausleihen (befristet, Abschnitt 4)  | Admin, Leitung, Mitarbeiter                                             |
-| 3     | dazu Anschrift, Eltern-E-Mail, Foto, Forderungen mit Namen                               | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
+| 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen           | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
 
 Das Kollegium sieht nur sein Portal: Klassensätze, Wünsche, Meldungen, keine Schülerdaten. Der
 Server prüft jedes Recht selbst, nicht nur das Menü. Was eine Rolle darf, kann der Admin in der
@@ -86,8 +86,8 @@ Datenschutz & Sitzung.
 | unverschlüsselte Sicherung (misslungenes Update, Verschlüsselung nicht möglich) | gelöscht beim ersten Update oder Lauf von Hand nach 2 Tagen; jeder Lauf meldet, wie viele noch liegen | nein        |
 | Log des Programms (Fehlerzeilen nennen Mailadressen des Kollegiums)  | im laufenden Container höchstens 30 MB, die ältesten Zeilen fallen zuerst weg; nach einem Update unter `logs/`, gelöscht beim ersten Update oder Aufräumlauf, bei dem es älter als 14 Tage ist | nein        |
 
-Beim Anonymisieren leert das Programm Name, Anschrift, Geburtsdatum, Schuleintritt, LUSD-ID und
-Eltern-E-Mail, löscht das Foto, ersetzt die Ausweisnummer und tilgt die Spuren der Person im
+Beim Anonymisieren leert das Programm Name, Anschrift, Geburtsdatum, Schuleintritt, LUSD-ID,
+Eltern-E-Mail, Telefon und Bemerkung, löscht das Foto, ersetzt die Ausweisnummer und tilgt die Spuren der Person im
 Protokoll und in den Vormerkungen. Eine vom Programm vergebene Ausweisnummer bleibt danach als
 bloße Zahl gesperrt, damit keine andere Person sie bekommt. Wer eine offene Ausleihe oder eine
 offene Forderung hat, wird nicht gelöscht; die Selbstprüfung des Programms meldet solche Fälle.
@@ -150,7 +150,7 @@ falsch, wird der Test rot, und aus diesem Stand entsteht kein Release.
   Kennungen des Programms und das Konto, das gebucht hat (Art. 15 Abs. 4 DSGVO; EuGH C-579/21).
   Ein frei getippter Grund steht da, wie er gespeichert ist, und kann eine andere Person
   nennen: Wer das Blatt aushändigt, liest es vorher.
-- **Berichtigung:** Stammdaten in der Akte. Anschrift und Eltern-E-Mail lassen sich einzeln
+- **Berichtigung:** Stammdaten in der Akte. Anschrift, Eltern-E-Mail, Telefon und Bemerkung lassen sich einzeln
   leeren; Name, Klasse und Ausweisnummer lassen sich ändern, aber nicht leeren. Das
   Geburtsdatum bleibt, es verbindet die Person mit dem LUSD-Export.
 - **Löschung:** in den Papierkorb, von dort endgültig von Hand (ab Werk Admin und Leitung) oder
@@ -271,7 +271,7 @@ Das Programm ist gegen den hessischen Rahmen bewertet.
 
 | Quelle | Was daraus folgt |
 |---|---|
-| **SchDSV** (Schul-Datenschutzverordnung, 1.12.2023, ABl. S. 763) § 2 + Anlage 1 | Erlaubter Datenkatalog: Anschrift (1.4), Geburtsdatum (1.7), Eltern-E-Mail (1.14), Schüler-ID (1.20). **Kein Foto.** |
+| **SchDSV** (Schul-Datenschutzverordnung, 1.12.2023, ABl. S. 763) § 2 + Anlage 1 | Erlaubter Datenkatalog: Anschrift (1.4), Geburtsdatum (1.7), Eltern-E-Mail (1.14), Schüler-ID (1.20). Telefon und E-Mail der Schüler (1.5) und Telefon der Eltern (1.15) **nur mit Einwilligung**. **Kein Foto.** |
 | SchDSV § 3 | Alles außerhalb Anlage 1 braucht eine dokumentierte **Einwilligung**. |
 | SchDSV § 5 | Schule führt VVT (Art. 30), schließt AVV bei Fremdverarbeitung, hält Datenschutzhinweise aktuell, löscht regelmäßig, meldet Vorfälle an Schulamt/Schulträger. |
 | SchDSV § 6 | TOMs nach Art. 25/32, BSI-Grundschutz beachten, **IT-Sicherheitskonzept im Benehmen mit dem Schulträger**. |

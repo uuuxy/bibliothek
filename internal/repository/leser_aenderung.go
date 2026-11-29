@@ -15,7 +15,8 @@ import (
 type LeserAenderung struct {
 	Vorname  *string
 	Nachname *string
-	// Ausweisnummer, Anschrift und Elternkontakt lassen sich leeren: Ein leerer Wert wird NULL.
+	// Ausweisnummer, Anschrift, Elternkontakt, Telefon und Bemerkung lassen sich leeren: Ein leerer
+	// Wert wird NULL.
 	Ausweisnummer *string
 	Klasse        *string
 	AbgaengerJahr *int
@@ -27,6 +28,8 @@ type LeserAenderung struct {
 	Plz          *string
 	Ort          *string
 	ElternEmail  *string
+	Telefon      *string
+	Bemerkung    *string
 	// LUSDID und Art haben eigene Regeln (nur nachtragbar, kein Wechsel über die Grenze zum
 	// Schüler). Die Tür prüft sie, bevor sie eines der beiden Felder nennt.
 	LUSDID *string
@@ -86,6 +89,8 @@ func (a LeserAenderung) zuweisungen() spaltenWerte {
 	z.leerbar("plz", a.Plz)
 	z.leerbar("ort", a.Ort)
 	z.leerbar("eltern_email", a.ElternEmail)
+	z.leerbar("telefon", a.Telefon)
+	z.leerbar("bemerkung", a.Bemerkung)
 	z.text("lusd_id", a.LUSDID)
 	z.text("art", a.Art)
 	return z

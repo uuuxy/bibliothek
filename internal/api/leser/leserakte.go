@@ -62,6 +62,8 @@ type leserakteAntwort struct {
 	Plz                string            `json:"plz"`
 	Ort                string            `json:"ort"`
 	ElternEmail        string            `json:"eltern_email"`
+	Telefon            string            `json:"telefon"`
+	Bemerkung          string            `json:"bemerkung"`
 	// Email ist die Schul-Adresse am Konto (benutzer.email), nicht die der Eltern —
 	// bei Lehrkraft und LiV die Kennung, an der die Anmeldung die Person erkennt.
 	// Leer heißt: Diese Person hat noch kein Konto, die Adresse ist in der Akte
@@ -165,6 +167,8 @@ func (t *Tueren) gibLeserakte(w http.ResponseWriter, r *http.Request, leserAbfra
 		Plz:                leser.Plz,
 		Ort:                leser.Ort,
 		ElternEmail:        leser.ElternEmail,
+		Telefon:            leser.Telefon,
+		Bemerkung:          leser.Bemerkung,
 		Email:              schulEmail,
 		HatZugang:          hatZugang,
 		EntlieheneBuecher:  entliehen,

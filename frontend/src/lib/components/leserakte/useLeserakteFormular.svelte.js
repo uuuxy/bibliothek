@@ -5,7 +5,7 @@ import { nurGeaendertes } from '../../utils/geaendert.js';
 import { mitVereinheitlichterNummer } from '../../utils/scanEinordnen.js';
 
 /**
- * Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-E-Mail gehören dem Schüler, die
+ * Klasse, Abgangsjahr, LUSD-ID, Anschrift, Eltern-E-Mail und Telefon gehören dem Schüler, die
  * Schul-Adresse dem Kollegium: Die Felder der anderen Seite gehen nicht mit, auch nicht leer.
  * Ein leerer String hieße am Server „räum das weg" und käme als 400 zurück.
  * @param {any} daten Werte der Maske
@@ -28,7 +28,7 @@ function schulfelder(daten, leser, hatKonto) {
 
 	/** @type {Record<string, unknown>} */
 	const felder = { ...ausweis, lusd_id: daten.lusd_id, klasse: daten.klasse };
-	for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email'])
+	for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email', 'telefon'])
 		felder[feld] = daten[feld];
 	if (!(klasseGeaendert && !jahrAngefasst)) {
 		felder.abgaenger_jahr = daten.abgaenger_jahr ? Number.parseInt(daten.abgaenger_jahr, 10) : null;
@@ -52,6 +52,7 @@ function nutzlast(daten, leser, hatKonto) {
 		nachname: daten.nachname,
 		art: daten.art,
 		geburtsdatum: daten.geburtsdatum || (istKollegium({ art: daten.art }) ? '' : null),
+		bemerkung: daten.bemerkung,
 		...schulfelder(daten, leser, hatKonto)
 	};
 }
@@ -97,9 +98,10 @@ export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 		plz: '',
 		ort: '',
 		eltern_email: '',
-		// Die SCHUL-Adresse (benutzer.email), nicht die der Eltern. Sie steht nicht an der
-		// Leserzeile, sondern am Konto — die Akte zeigt und trägt sie trotzdem, weil sie
-		// die Kennung ist, an der die Anmeldung die Person erkennt (wo ein Zugang zur Art gehört).
+		telefon: '',
+		bemerkung: '',
+		// Die Schul-Adresse (benutzer.email): Sie steht am Konto, und die Akte zeigt sie, weil die
+		// Anmeldung die Person an ihr erkennt (wo ein Zugang zur Art gehört).
 		email: ''
 	});
 
@@ -138,6 +140,8 @@ export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 			plz: leser.plz || '',
 			ort: leser.ort || '',
 			eltern_email: leser.eltern_email || '',
+			telefon: leser.telefon || '',
+			bemerkung: leser.bemerkung || '',
 			email: leser.email || ''
 		};
 		Object.assign(eingaben, werte);
