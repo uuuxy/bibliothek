@@ -36,7 +36,6 @@ func belegtesProgramm(t *testing.T, pool *pgxpool.Pool) {
 	leereAlles(t, pool)
 	ctx := context.Background()
 	ab := laufAltbestand()
-	ab.leserregel.Kuerzel = true
 	mitKuerzel := lehrkraft("L2", "Karla", "Kürzel", "KAR")
 	ab.Leser = append(ab.Leser, mitKuerzel)
 	if bericht, err := testLauf(t).FuehreAus(ctx, pool, ab); err != nil || bericht.Abbruch != nil || bericht.Personen.Kuerzel != 1 {
@@ -49,6 +48,9 @@ func belegtesProgramm(t *testing.T, pool *pgxpool.Pool) {
 		`INSERT INTO lieferanten (name, email, kundennummer) VALUES ('Buchhandlung Muster', 'bestellung@example.org', 'K-1')`,
 		`INSERT INTO audit_log (tabelle, aktion, datensatz_id, details) SELECT 'ausleihen', 'DELETE', id, '{"schueler_id": "x"}' FROM ausleihen LIMIT 1`,
 		`INSERT INTO audit_log (tabelle, aktion, datensatz_id) SELECT 'benutzer', 'UPDATE', id FROM benutzer WHERE rolle = 'admin'`,
+		`INSERT INTO bestellungen_verlauf (lieferant_name, lieferant_email, herkunft) VALUES ('Aus Littera', '', 'littera'), ('Selbst bestellt', '', NULL)`,
+		`INSERT INTO altdaten (tabelle, teil, zeilen, inhalt) VALUES ('Statistik', 1, 1, 'a')`,
+		`UPDATE leser SET altdaten = '[]' WHERE id IN (SELECT leser_id FROM benutzer WHERE ldap_kennung = 'KAR')`,
 		`INSERT INTO audit_logs (aktion, details) VALUES ('LESER_GESPERRT', '{"schueler_id": "x"}'), ('USER_CREATE', '{"ziel_id": "y"}')`,
 	} {
 		if _, err := pool.Exec(ctx, sql); err != nil {
@@ -71,6 +73,8 @@ func stand(t *testing.T, pool *pgxpool.Pool) map[string]int {
 		"lieferanten":    `SELECT count(*) FROM lieferanten`,
 		"schulname":      `SELECT count(*) FROM system_einstellungen WHERE schluessel = 'schule_name' AND wert = 'Musterschule'`,
 		"rechte":         `SELECT count(*) FROM role_permissions`,
+		"bestellungen":   `SELECT count(*) FROM bestellungen_verlauf`,
+		"altdaten":       `SELECT (SELECT count(*) FROM altdaten) + (SELECT count(*) FROM leser WHERE altdaten IS NOT NULL)`,
 		"protokoll":      `SELECT count(*) FROM audit_log`,
 		"protokoll_verw": `SELECT count(*) FROM audit_logs`,
 	} {
@@ -86,7 +90,8 @@ func TestBestandLeeren(t *testing.T) {
 	belegtesProgramm(t, pool)
 	ctx := context.Background()
 	vorher := stand(t, pool)
-	if vorher["titel"] != 2 || vorher["ausleihen"] != 2 || vorher["platzhalter"] != 1 || vorher["protokoll"] != 2 {
+	if vorher["titel"] != 2 || vorher["ausleihen"] != 2 || vorher["platzhalter"] != 1 || vorher["protokoll"] != 2 ||
+		vorher["bestellungen"] != 2 || vorher["altdaten"] != 2 {
 		t.Fatalf("der Aufbau trägt nicht, was geleert werden soll: %v", vorher)
 	}
 
@@ -104,6 +109,7 @@ func TestBestandLeeren(t *testing.T) {
 	soll := map[string]int{
 		"titel": 0, "exemplare": 0, "ausleihen": 0, "leser": 2, "konten": 2, "admin": 1, "kuerzel": 1, "platzhalter": 0,
 		"lieferanten": vorher["lieferanten"], "schulname": 1, "rechte": vorher["rechte"], "protokoll": 1, "protokoll_verw": 1,
+		"bestellungen": 1, "altdaten": 0,
 	}
 	if diff := cmp.Diff(soll, stand(t, pool)); diff != "" {
 		t.Errorf("nach dem Leeren (-erwartet +ist):\n%s", diff)
@@ -113,7 +119,6 @@ func TestBestandLeeren(t *testing.T) {
 	}
 
 	ab := laufAltbestand()
-	ab.leserregel.Kuerzel = true
 	ab.Leser = append(ab.Leser, lehrkraft("L2", "Karla", "Kürzel", "KAR"))
 	lauf := testLauf(t)
 	lauf.Pruefe = PruefeLeereDatenbank

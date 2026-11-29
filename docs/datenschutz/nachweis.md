@@ -57,7 +57,7 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 | 0     | keine Personendaten: Katalog, Monitor im Flur, Bestellwesen                               | je nach Recht; Katalog und Monitor auch ohne Anmeldung                  |
 | 1     | Name, Klasse, Ausweisnummer, Sperrstatus                                                 | der Theke, auch Helfern                                                 |
 | 2     | dazu Geburtsdatum, Abgangsjahr, Sperrgrund, LUSD-ID, Ausleihen (befristet, Abschnitt 4)  | Admin, Leitung, Mitarbeiter                                             |
-| 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen           | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
+| 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen; Altdaten aus Littera nur in der Auskunft | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
 
 Das Kollegium sieht nur sein Portal: Klassensätze, Wünsche, Meldungen, keine Schülerdaten. Der
 Server prüft jedes Recht selbst, nicht nur das Menü. Was eine Rolle darf, kann der Admin in der
@@ -87,7 +87,7 @@ Datenschutz & Sitzung.
 | Log des Programms (Fehlerzeilen nennen Mailadressen des Kollegiums)  | im laufenden Container höchstens 30 MB, die ältesten Zeilen fallen zuerst weg; nach einem Update unter `logs/`, gelöscht beim ersten Update oder Aufräumlauf, bei dem es älter als 14 Tage ist | nein        |
 
 Beim Anonymisieren leert das Programm Name, Anschrift, Geburtsdatum, Schuleintritt, LUSD-ID,
-Eltern-E-Mail, Telefon und Bemerkung, löscht das Foto, ersetzt die Ausweisnummer und tilgt die Spuren der Person im
+Eltern-E-Mail, Telefon, Bemerkung und die Altdaten aus Littera, löscht das Foto, ersetzt die Ausweisnummer und tilgt die Spuren der Person im
 Protokoll und in den Vormerkungen. Eine vom Programm vergebene Ausweisnummer bleibt danach als
 bloße Zahl gesperrt, damit keine andere Person sie bekommt. Wer eine offene Ausleihe oder eine
 offene Forderung hat, wird nicht gelöscht; die Selbstprüfung des Programms meldet solche Fälle.

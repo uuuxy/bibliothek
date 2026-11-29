@@ -76,6 +76,8 @@ var phantomBestand = map[string]int{
 	// sind INSERT … ON CONFLICT DO NOTHING; 0 Zeilen beim zweiten Start sind der Normalfall.
 	"internal/db/rechte_vorgabe.go:SchreibeRechteVorgabe":      4,
 	"internal/littera/schreiber_ausleihen.go:schreibeAusleihe": 1,
+	// ANALYZE nach der Übernahme: Die Anweisung meldet nie Zeilen.
+	"internal/littera/lauf.go:FuehreAus": 1,
 	// Gerüst der Tests (nur von *_test.go eingebunden): advisory_lock, DROP SCHEMA und das Laden von
 	// schema.sql sind DDL und Aufbau; 0 Zeilen ist dort kein meldbarer Erfolg.
 	"internal/pgtest/pgtest.go:baueTestDB": 3,

@@ -96,30 +96,29 @@ func TestBestandUeberlebtEinzelnenZeilenfehler(t *testing.T) {
 	}
 }
 
-// Ein Exemplar, dessen Titel nicht in der Tabelle Titel steht, lässt sich nicht übernehmen. Es
-// steht als FEHLER im Protokoll und in QuellExemplare; sonst meldete der Bericht eine vollständige
-// Übernahme, in der ein Buch aus dem Regal fehlt.
-func TestExemplarOhneTitelStehtImProtokoll(t *testing.T) {
+// Ein Exemplar, dessen Titel nicht in der Tabelle Titel steht, kommt unter einem Platzhalter an: Das Buch
+// steht im Regal, auch wenn Littera seinen Titel verloren hat.
+func TestExemplarOhneTitelKommtUnterPlatzhalter(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	s, protokoll := testSchreiber(t, pool, nil)
 
 	ab := bestand(titel("1", "Ein Buch", ""))
-	ab.ExemplareOhneTitel = []Exemplar{{ID: "E99", Exemplarnummer: "990", Bibliotheksnummer: testBibliothek, TitelID: "77"}}
+	ab.Exemplare = append(ab.Exemplare, Exemplar{ID: "E99", Exemplarnummer: "990", Bibliotheksnummer: testBibliothek, TitelID: "77"})
+	ab.Titel, ab.FehlendeTitel = ergaenzeFehlendeTitel(ab.Titel, ab.Exemplare)
 
 	bericht, err := s.schreibeBestand(context.Background(), ab)
 	if err != nil {
 		t.Fatalf("schreibeBestand: %v", err)
 	}
-	if bericht.QuellExemplare != 2 || bericht.OhneTitel != 1 || bericht.Exemplare != 1 {
-		t.Errorf("Quelle 2, ohne Titel 1, geschrieben 1 erwartet, gemeldet: %+v", bericht)
+	if bericht.QuellExemplare != 2 || bericht.FehlendeTitel != 1 || bericht.Exemplare != 2 || !bericht.AbgleichOK {
+		t.Errorf("Quelle 2, fehlende Titel 1, geschrieben 2 erwartet, gemeldet: %+v", bericht)
 	}
-	if !bericht.AbgleichOK {
-		t.Error("der Abgleich mit der Datenbank muss für das übernommene Exemplar stimmen")
+	if n := zaehle(t, pool, `SELECT count(*) FROM buecher_titel WHERE titel = '[ohne Titel, Littera 77]'`); n != 1 {
+		t.Errorf("%d Titel mit Platzhalter, erwartet 1", n)
 	}
-	text := protokoll()
-	if !strings.Contains(text, "FEHLER") || !strings.Contains(text, "E99") || !strings.Contains(text, "keinen Titel") {
-		t.Errorf("das Exemplar ohne Titel fehlt im Protokoll:\n%s", text)
+	if text := protokoll(); !strings.Contains(text, "WARNUNG") || !strings.Contains(text, "Haupttitel ist leer") {
+		t.Errorf("das Protokoll nennt den Platzhalter nicht:\n%s", text)
 	}
 }
 

@@ -9,7 +9,6 @@ import (
 	"io/fs"
 	"sort"
 	"strconv"
-	"strings"
 	"time"
 
 	"bibliothek/internal/backupkrypto"
@@ -28,11 +27,16 @@ const (
 	paketTabellen = "tabellen"
 	paketFotos    = "fotos"
 	paketAngaben  = "paket.json"
-	paketFassung  = 1
+	// Fassung 2 trägt jede Tabelle. Ein älteres Programm nähme nur einen Teil davon und soll sie
+	// deshalb abweisen; ein Paket der Fassung 1 ist selbst nur ein Teil.
+	paketFassung = 2
 )
 
 // ErrKeinPaket heißt: Die Datei ist kein Paket der Übernahme.
 var ErrKeinPaket = errors.New("die datei ist kein paket der übernahme")
+
+// ErrPaketFassung heißt: Das Paket ist für eine andere Version des Programms gebaut.
+var ErrPaketFassung = errors.New("das paket gehört zu einer anderen version des programms")
 
 // ErrPaketPasswort heißt: Das Passwort passt nicht zur Datei, oder die Datei ist beschädigt. Das
 // Verschlüsselungsverfahren unterscheidet beides nicht.
@@ -53,33 +57,16 @@ type PaketAngaben struct {
 	Vermerke     Vermerkzuordnung `json:"vermerke,omitempty"`
 	// Spenden sind die Erwerbungsarten, die eine Spende sind, nach Litteras Nummer.
 	Spenden []string `json:"spenden,omitempty"`
-	// Hinweise nimmt die Hinweise am Exemplar mit, KeinHinweis davon jeden aus, der eine dieser
-	// Textstellen enthält.
-	Hinweise    bool     `json:"hinweise,omitempty"`
-	KeinHinweis []string `json:"kein_hinweis,omitempty"`
-	// Kuerzel, SchuelerMail und Telefon nehmen mit, was nur auf ausdrückliche Angabe mitkommt
-	// (leserregel).
-	Kuerzel      bool `json:"kuerzel,omitempty"`
-	SchuelerMail bool `json:"schueler_mail,omitempty"`
-	Telefon      bool `json:"telefon,omitempty"`
 	// Fotos ist die Zahl der Fotos im Paket.
 	Fotos int `json:"fotos"`
 }
 
-// Pruefe lehnt Entscheidungen ab, die anders wirkten, als sie dastehen: Eine leere Textstelle steht in
-// jedem Hinweis, eine leere Erwerbungsart an jedem Exemplar, das keine führt.
+// Pruefe lehnt eine Entscheidung ab, die anders wirkte, als sie dasteht: Eine leere Erwerbungsart steht
+// an jedem Exemplar, das keine führt.
 func (a PaketAngaben) Pruefe() error {
 	for _, nummer := range a.Spenden {
 		if _, err := strconv.Atoi(nummer); err != nil {
 			return fmt.Errorf("-spende %q: erwartet die Nummer einer Erwerbungsart", nummer)
-		}
-	}
-	if len(a.KeinHinweis) > 0 && !a.Hinweise {
-		return errors.New("-kein-hinweis braucht -hinweise")
-	}
-	for _, stelle := range a.KeinHinweis {
-		if strings.TrimSpace(stelle) == "" {
-			return errors.New("-kein-hinweis: die Textstelle ist leer")
 		}
 	}
 	return nil
@@ -94,9 +81,7 @@ func (a PaketAngaben) entscheidungen() entscheidungen {
 	for _, nummer := range a.Spenden {
 		spenden[nummer] = true
 	}
-	return entscheidungen{Standorte: regel, Gruppen: a.Gruppen, Vermerke: a.Vermerke, Spenden: spenden,
-		Hinweise: hinweisregel{Mitnehmen: a.Hinweise, Ausgenommen: a.KeinHinweis},
-		Leser:    leserregel{Kuerzel: a.Kuerzel, SchuelerMail: a.SchuelerMail, Telefon: a.Telefon}}
+	return entscheidungen{Standorte: regel, Gruppen: a.Gruppen, Vermerke: a.Vermerke, Spenden: spenden}
 }
 
 // PaketInhalt ist, was BauePaket verpackt: die Tabellen nach Dateiname, die Fotos nach der
@@ -184,7 +169,7 @@ func OeffnePaket(daten []byte, passwort string) (*Paket, error) {
 		return nil, fmt.Errorf("%w: %w", ErrKeinPaket, err)
 	}
 	if angaben.Fassung != paketFassung {
-		return nil, fmt.Errorf("%w: fassung %d, erwartet %d", ErrKeinPaket, angaben.Fassung, paketFassung)
+		return nil, fmt.Errorf("%w: fassung %d, erwartet %d", ErrPaketFassung, angaben.Fassung, paketFassung)
 	}
 	return &Paket{Angaben: angaben, inhalt: archiv}, nil
 }

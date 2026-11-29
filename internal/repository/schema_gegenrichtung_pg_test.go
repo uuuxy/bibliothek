@@ -215,6 +215,9 @@ var checkBedingungenBestand = []string{
 	// Befragt: dieselbe Menge wie mitteltopf.IstGueltig — der Code prüft
 	// sie an der Tür (400), die Datenbank hält die zweite Tür (internal/api/bestellung/bestellung_mittel_pg_test.go).
 	"bestellungen_verlauf_mittel_check", "check_damage_item",
+	// Migration 189: Einziger Schreiber ist die Übernahme (littera.schreibeBestellungen); alle übrigen
+	// nennen die Spalte nicht und lassen sie leer.
+	"bestellungen_verlauf_herkunft_check",
 	"check_loan_item",
 	"check_positive_amount", "check_return_date", "chk_anliegen_art",
 	"chk_aussonderung_grund", "chk_cover_status", "chk_einkaufspreis_nonneg",
@@ -380,13 +383,18 @@ var checkBedingungenBestand = []string{
 	// Lesers mit dieser Nummer ab (internal/repository/ausweisnummer_kommt_nie_wieder_pg_test.go).
 	"chk_ausweisnummer_ausgeschieden_positiv",
 	// Migration 171: Grund und Töpfe der Buchzeile eines gelöschten Exemplars.
-	// Frage 12: Einziger Schreiber ist loescheExemplareMitBuchzeile. Den Grund übernimmt er von
-	// einem ausgesonderten Exemplar, wo chk_aussonderung_grund dieselbe Menge verlangt, oder vom
-	// Rufer, der ihn an der Tür prüft; die Töpfe kommen aus ExemplarTopfSQL und
-	// exemplarTopfBelegtSQL, die nur 'land' und 'schultraeger' liefern. Scheitert eine Bedingung
-	// doch, bricht das Löschen laut ab, statt ein Exemplar ohne Zeile zu entfernen.
+	// Frage 12: Es schreiben loescheExemplareMitBuchzeile und die Übernahme. Den Grund übernimmt der
+	// erste von einem ausgesonderten Exemplar, wo chk_aussonderung_grund dieselbe Menge verlangt, oder
+	// vom Rufer, der ihn an der Tür prüft; die Töpfe kommen aus ExemplarTopfSQL und
+	// exemplarTopfBelegtSQL. Scheitert eine Bedingung doch, bricht das Löschen laut ab, statt ein
+	// Exemplar ohne Zeile zu entfernen. Die Übernahme nimmt den Grund aus vier festen Werten
+	// (littera.abgangsgrund) und den Topf aus mitteltopf.
 	"chk_geloeschte_exemplare_grund", "chk_geloeschte_exemplare_topf",
 	"chk_geloeschte_exemplare_topf_belegt",
+	// Migration 189: die Form der Altdaten. Frage 12: Einziger Schreiber ist die Übernahme
+	// (littera.schreibeAltdaten); sie zählt die Teile ab 1 und legt keinen ohne Zeilen an. Es liest sie
+	// kein Weg des Programms.
+	"chk_altdaten_tabelle", "chk_altdaten_teil", "chk_altdaten_zeilen",
 }
 
 // Trigger ändern Daten, ohne dass eine Zeile Go-Code davon weiß. Hier stehen drei Sorten:

@@ -20,10 +20,13 @@ const uebernahmeSperre int64 = 753_2026
 var ErrUebernahmeLaeuft = errors.New("eine übernahme aus littera läuft schon")
 
 // Teile sagt, was ein Lauf überträgt. Ausleihen brauchen Bestand und Personen desselben Laufs, die
-// Fotos die Personen.
+// Fotos die Personen, die Altdaten alle drei.
 type Teile struct {
 	Bestand, Personen, Ausleihen bool
 }
+
+// alle sagt, ob der Lauf jeden Teil überträgt; nur dann kommen die Altdaten mit.
+func (t Teile) alle() bool { return t.Bestand && t.Personen && t.Ausleihen }
 
 // Lauf ist eine Übernahme: was übertragen wird und wie.
 type Lauf struct {
@@ -68,6 +71,13 @@ func (l Lauf) FuehreAus(ctx context.Context, pool repository.Datenbank, ab *Altb
 	}
 	if err := tx.Commit(ctx); err != nil {
 		bericht.Abbruch = fmt.Errorf("der COMMIT schlug fehl: %w", err)
+		return bericht, nil
+	}
+	// Ohne frische Statistik plant die Datenbank bis zum nächsten Aufräumlauf mit leeren Tabellen, und
+	// eine Auswertung dauert Minuten. Scheitert das, kommt sie mit ihm von selbst.
+	if _, err := pool.Exec(ctx, `ANALYZE`); err != nil {
+		l.Protokoll.Warnung("", "", "Statistik der Datenbank nicht aufgefrischt: "+uebernahme.BeschreibeFehler(err))
+		bericht.Warnungen = l.Protokoll.Warnungen()
 	}
 	return bericht, nil
 }
@@ -101,6 +111,7 @@ func (l Lauf) schreibeTeile(ctx context.Context, s *schreiber, ab *Altbestand) B
 	var b Bericht
 	b.Bestand.AbgleichOK, b.Schlagworte.AbgleichOK = true, true
 	b.Personen.AbgleichOK, b.Ausleihen.AbgleichOK, b.Fotos.AbgleichOK = true, true, true
+	b.Ausgesondert.AbgleichOK, b.Bestellungen.AbgleichOK, b.Altdaten.AbgleichOK = true, true, true
 
 	if l.Teile.Bestand {
 		if b.Abbruch = l.schreibeBestand(ctx, s, ab, &b); b.Abbruch != nil {
@@ -120,9 +131,40 @@ func (l Lauf) schreibeTeile(ctx context.Context, s *schreiber, ab *Altbestand) B
 			b.Abbruch = fmt.Errorf("bei den Ausleihen: %w", err)
 			return b
 		}
-		l.melde("  → %d übernommen", b.Ausleihen.Geschrieben)
+		l.melde("  → %d übernommen, dazu %d frühere", b.Ausleihen.Geschrieben, b.Ausleihen.Frueher)
+	}
+	if l.Teile.alle() {
+		b.Abbruch = l.schreibeVergangenes(ctx, s, ab, &b)
 	}
 	return b
+}
+
+// schreibeVergangenes überträgt, was nicht mehr im Bestand ist, die Bestellungen und die Altdaten. Die
+// Altdaten zuletzt: Sie hängen an den Lesern und nehmen, wofür davor kein Platz war.
+func (l Lauf) schreibeVergangenes(ctx context.Context, s *schreiber, ab *Altbestand, b *Bericht) error {
+	var err error
+	l.beginne("Ausgesonderte Bücher")
+	l.melde("Übernehme ausgesonderte Bücher: %d …", len(ab.Ausgesondert))
+	if b.Ausgesondert, err = s.schreibeAusgesondert(ctx, ab); err != nil {
+		return err
+	}
+	l.melde("  → %d übernommen", b.Ausgesondert.Geschrieben)
+
+	l.beginne("Bestellungen")
+	l.melde("Übernehme Bestellungen: %d …", len(ab.Bestellungen))
+	if b.Bestellungen, err = s.schreibeBestellungen(ctx, ab, b.Bestand); err != nil {
+		return err
+	}
+	l.melde("  → %d mit %d Positionen und %d Exemplaren", b.Bestellungen.Geschrieben, b.Bestellungen.Positionen, b.Bestellungen.Exemplare)
+
+	l.beginne("Übrige Daten")
+	l.melde("Übernehme alles Übrige …")
+	if b.Altdaten, err = s.schreibeAltdaten(ctx, ab, b.Personen); err != nil {
+		return err
+	}
+	l.melde("  → %d Tabellen mit %d Zeilen, %d Zeilen bei %d Lesern", b.Altdaten.Tabellen, b.Altdaten.Zeilen,
+		b.Altdaten.LeserZeile, b.Altdaten.Leser)
+	return nil
 }
 
 // schreibeBestand überträgt Titel und Exemplare und danach die Schlagworte: Sie gehören zum

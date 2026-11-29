@@ -79,8 +79,11 @@ type Exemplar struct {
 	// Erwerbungsart ist Litteras Nummer dafür, wie das Exemplar in den Bestand kam. Die Nummern
 	// vergibt jede Schule selbst; welche eine Spende ist, nennt der Aufrufer (eigentumVon).
 	Erwerbungsart string
-	// Hinweise sind Litteras Texte am Exemplar. Welche mitkommen, entscheidet hinweisregel.
+	// Hinweise sind Litteras Texte am Exemplar (hinweis.go).
 	Hinweise []string
+	// LieferantNr zeigt auf die Tabelle Lieferant, BestellungNr auf BestellungenMetaData; Lieferant ist
+	// der Name dazu.
+	LieferantNr, Lieferant, BestellungNr string
 }
 
 // leseTabelle liest die CSV einer Tabelle in Zeilen-Abbildungen (Spaltenname → Wert).
@@ -231,8 +234,7 @@ func leseExemplare(r io.Reader) ([]Exemplar, error) {
 		if id == "" {
 			continue // ohne Schlüssel lässt sich kein Exemplar zuordnen
 		}
-		// Ein Exemplar ohne Titel bleibt stehen: trenneOhneTitel nimmt es heraus, und der Schreiber
-		// meldet es als FEHLER, statt es hier still zu verwerfen.
+		// Ein Exemplar ohne Titel bleibt stehen: ergaenzeFehlendeTitel legt ihm einen an.
 		exemplare = append(exemplare, Exemplar{
 			ID:                id,
 			Exemplarnummer:    strings.TrimSpace(z["Exemplarnummer"]),
@@ -247,6 +249,8 @@ func leseExemplare(r io.Reader) ([]Exemplar, error) {
 			Status:            strings.TrimSpace(z["Status"]),
 			Erwerbungsart:     strings.TrimSpace(z["Erwerbungsart"]),
 			Hinweise:          hinweiseAus(z),
+			LieferantNr:       strings.TrimSpace(z["Lieferant"]),
+			BestellungNr:      strings.TrimSpace(z["BestellungenMetaDataId"]),
 		})
 	}
 	return exemplare, nil
@@ -285,8 +289,12 @@ func bereinigeSignaturteil(s string) string {
 }
 
 // preisAus liest den Preis; unlesbare oder leere Angaben ergeben 0. Littera exportiert mit
-// Punkt als Dezimaltrenner, ein Komma aus nachbearbeiteten Dateien liest LeseEuro ebenso.
+// Punkt als Dezimaltrenner, ein Komma liest LeseEuro ebenso. In einem Bestelldokument steht auch die
+// deutsche Form mit Tausenderpunkt („1.025,50“).
 func preisAus(roh string) betrag.Cent {
+	if strings.Contains(roh, ",") {
+		roh = strings.ReplaceAll(roh, ".", "")
+	}
 	preis, err := betrag.LeseEuro(roh)
 	if err != nil {
 		return 0

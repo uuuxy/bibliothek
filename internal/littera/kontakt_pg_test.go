@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-// Telefon, Bemerkung und, wo das Paket es so entscheidet, die E-Mail der Schüler kommen mit. Das
-// Kollegium führt kein Telefon; die Bemerkung steht an jedem Leser.
+// Telefon und Bemerkung kommen an jedem Leser mit, die E-Mail der Schüler als die der Eltern, das
+// Geburtsdatum auch im Kollegium.
 func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -17,7 +17,7 @@ func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 		l.Telefon, l.Bemerkung, l.EMail = "06000 1234; 0170 999", "Laptop ausgeliehen", email
 		return l
 	}
-	bericht, err := s.schreibePersonen(context.Background(), &Altbestand{leserregel: leserregel{SchuelerMail: true, Telefon: true}, Leser: []Leser{
+	bericht, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{
 		mit(leser("1", "101", "07H1", ArtSchueler), "Kind@Example.org"),
 		mit(leser("2", "102", "Ab", ArtAbgegangen), ""),
 		leser("3", "103", "07H1", ArtSchueler),
@@ -34,8 +34,8 @@ func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 		"101": "06000 1234; 0170 999|kind@example.org|Laptop ausgeliehen",
 		"102": "06000 1234; 0170 999|-|Laptop ausgeliehen",
 		"103": "-|-|-",
-		"104": "-|-|Laptop ausgeliehen",
-		"105": "-|-|Laptop ausgeliehen",
+		"104": "06000 1234; 0170 999|-|Laptop ausgeliehen",
+		"105": "06000 1234; 0170 999|-|Laptop ausgeliehen",
 		"106": "06000 1234; 0170 999|-|Laptop ausgeliehen",
 		"107": "06000 1234; 0170 999|-|Laptop ausgeliehen",
 	} {
@@ -54,19 +54,34 @@ func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 	}
 }
 
-// Ohne die Entscheidung im Paket bleiben E-Mail und Telefon der Schüler draußen: Beides darf die Schule
-// nur mit Einwilligung führen.
-func TestKontaktNurAufEntscheidung(t *testing.T) {
+// Das Geburtsdatum kommt im Kollegium mit und Konto oder keins spielt dabei keine Rolle. Steht dieselbe
+// Person zweimal in Littera, trägt die zweite Zeile keines: Name und Geburtsdatum gibt es nur einmal.
+func TestGeburtsdatumImKollegium(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	s, _ := testSchreiber(t, pool, nil)
+	ctx := context.Background()
 
-	l := leser("1", "101", "07H1", ArtSchueler)
-	l.EMail, l.Telefon = "kind@example.org", "06000 1234"
-	if _, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
-		t.Fatalf("schreibePersonen: %v", err)
+	geboren := func(l Leser, vorname, nachname string) Leser {
+		l.Vorname, l.Nachname, l.Geburtsdatum = vorname, nachname, "03/04/68 00:00:00"
+		return l
 	}
-	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE eltern_email IS NOT NULL OR telefon IS NOT NULL`); n != 0 {
-		t.Errorf("%d Leser mit Eltern-E-Mail oder Telefon, erwartet keinen", n)
+	bericht, err := s.schreibePersonen(ctx, &Altbestand{Leser: []Leser{
+		geboren(leser("1", "101", "", ArtLehrkraft), "Eva", "Eins"),
+		geboren(leser("2", "102", "", ArtPraktikum), "Pia", "Praktikum"),
+		geboren(leser("3", "103", "", ArtLehrkraft), "Eva", "Eins"),
+		leser("4", "104", "", ArtLehrkraft),
+	}})
+	if err != nil || bericht.Uebersprungen != 0 {
+		t.Fatalf("schreibePersonen: %v, übersprungen %d", err, bericht.Uebersprungen)
+	}
+	for ausweis, soll := range map[string]string{"101": "1968-03-04", "102": "1968-03-04", "103": "-", "104": "-"} {
+		var ist string
+		if err := pool.QueryRow(ctx, `SELECT coalesce(geburtsdatum::text, '-') FROM leser WHERE barcode_id = $1`, ausweis).Scan(&ist); err != nil {
+			t.Fatalf("Ausweis %s: %v", ausweis, err)
+		}
+		if ist != soll {
+			t.Errorf("Ausweis %s: Geburtsdatum %s, erwartet %s", ausweis, ist, soll)
+		}
 	}
 }

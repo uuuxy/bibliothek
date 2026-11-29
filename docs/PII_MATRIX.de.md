@@ -32,7 +32,7 @@ nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 **Hinter denselben Routen stehen auch Daten von Lehrkräften.** Die
 Leserdatei führt Schüler und Kollegium in einer Tabelle (`leser`, FACHKONZEPT §12.3); die
 Stufen unten sind davon unberührt, weil eine Lehrkraft dort weniger hinterlegt hat als ein
-Schüler — keine Klasse, kein Abgangsjahr, keine LUSD-Kennung, keine Eltern-E-Mail, kein Telefon. Was
+Schüler — keine Klasse, kein Abgangsjahr, keine LUSD-Kennung, keine Anschrift, keine Eltern-E-Mail. Was
 hier „Schülerdaten" heißt, ist also die obere Schranke und gilt für jeden Leser.
 
 **Stufen** (bemessen an dem, was das Recht der Zeile ALLEIN öffnet — was erst ein
@@ -43,7 +43,7 @@ zusätzliches `view_students` freischaltet, steht als Anmerkung):
 | 0     | keine Schülerdaten                                                                                                                                                                                                 | Katalog, Bestellwesen, System |
 | 1     | Theken-Niveau: Name, Klasse, Barcode-ID, Sperrstatus                                                                                                                                                                | Scanner-Suche, Vormerkungen   |
 | 2     | Verwaltung: + Geburtsdatum, Abgängerjahr, Sperrgrund, LUSD-ID, Ausleihhistorie (befristet: nächtlicher Job trennt abgeschlossene Ausleihen nach Einstellungs-Frist vom Schüler, `internal/jobs/cron_dsgvo_lesehistorie.go`) | Leserdatei, Mahnwesen         |
-| 3     | sensibel: Wohnadresse, Eltern-E-Mail, Telefon, Bemerkung, Foto, Gebühren-/Schadensdaten mit Namen                                                                                                                  | DSGVO-Auskunft, Rechnungen    |
+| 3     | sensibel: Wohnadresse, Eltern-E-Mail, Telefon, Bemerkung, Foto, Gebühren-/Schadensdaten mit Namen; `altdaten` (aus Littera) nur in der Auskunft                                                                      | DSGVO-Auskunft, Rechnungen    |
 
 **Rechte-Spalte:** ein Rechtename aus `internal/db/rechte_vorgabe.go` (geprüft gegen
 `verlangeRecht`), `öffentlich` (kein Wrapper, MUSS Stufe 0 sein — eigener Test),

@@ -22,9 +22,8 @@ type BestandBericht struct {
 	Titel          int // gemeldet: geschrieben
 	Exemplare      int
 	Uebersprungen  int
-	// OhneTitel zählt die Exemplare, deren Titel nicht in der Tabelle Titel steht; sie stehen in
-	// QuellExemplare und einzeln als FEHLER im Protokoll.
-	OhneTitel int
+	// FehlendeTitel zählt die Titel, die nur an ihren Exemplaren stehen (ergaenzeFehlendeTitel).
+	FehlendeTitel int
 	// NurBedarf zählt die Exemplare, die Littera nur als Bedarf führt; sie stehen in
 	// QuellExemplare und kommen nicht mit (trenneBedarf).
 	NurBedarf int
@@ -46,9 +45,8 @@ type BestandBericht struct {
 	// SpendeNachErwerbungsart zählt die Exemplare ohne Vermerk, die Littera als Spende führt.
 	SpendeNachErwerbungsart int
 
-	// Hinweise zählt die geschriebenen Exemplare mit einem Hinweis aus Littera, HinweisAusgenommen die,
-	// von denen ein Text nicht mitkam (hinweis.go). Die letzten stehen einzeln im Protokoll.
-	Hinweise, HinweisAusgenommen int
+	// Hinweise zählt die geschriebenen Exemplare mit einem Hinweis aus Littera (hinweis.go).
+	Hinweise int
 
 	// Woher das Fach der geschriebenen Titel kam: aus der Lernmittel-Signatur oder, wo sie
 	// keins nennt, aus den Schlagworten (lernmittelUndFach).
@@ -102,16 +100,11 @@ const sqlExemplarEinfuegen = `
 func (s *schreiber) schreibeBestand(ctx context.Context, ab *Altbestand) (BestandBericht, error) {
 	bericht := BestandBericht{
 		QuellTitel:     len(ab.Titel),
-		QuellExemplare: len(ab.Exemplare) + len(ab.ExemplareOhneTitel) + ab.NurBedarf,
-		OhneTitel:      len(ab.ExemplareOhneTitel),
+		QuellExemplare: len(ab.Exemplare) + ab.NurBedarf,
+		FehlendeTitel:  ab.FehlendeTitel,
 		NurBedarf:      ab.NurBedarf,
 		TitelIDs:       make(map[string]string, len(ab.Titel)),
 		ExemplarIDs:    make(map[string]string, len(ab.Exemplare)),
-	}
-
-	for _, e := range ab.ExemplareOhneTitel {
-		s.prot.Fehler(e.ID, e.Exemplarnummer,
-			"das Exemplar verweist auf keinen Titel der Tabelle Titel (\""+e.TitelID+"\"), nicht übernommen")
 	}
 
 	vorherT, vorherE, err := s.zaehleBestand(ctx)
@@ -308,18 +301,11 @@ func (l *bestandslauf) bucheVermerke(exemplare []Exemplar) {
 	}
 }
 
-// bucheHinweise zählt die Hinweise eines übernommenen Titels und meldet jedes Exemplar, von dem ein
-// Text nicht mitkam: mit der Exemplarnummer und ohne Wortlaut, wie beim Eigentumsvermerk.
+// bucheHinweise zählt die Hinweise eines übernommenen Titels.
 func (l *bestandslauf) bucheHinweise(exemplare []Exemplar) {
 	for _, e := range exemplare {
-		hinweis, ausgenommen := l.ab.hinweise.hinweisVon(e)
-		if hinweis != "" {
+		if hinweisVon(e) != "" {
 			l.bericht.Hinweise++
-		}
-		if ausgenommen {
-			l.bericht.HinweisAusgenommen++
-			l.s.prot.Warnung(e.ID, e.Exemplarnummer,
-				"Hinweis ausgenommen; nicht übernommen, in Littera nachsehen")
 		}
 	}
 }
@@ -334,6 +320,10 @@ func (l *bestandslauf) schreibeTitel(
 	reservierteISBN = uebernahme.KlaereISBN(l.s.prot, t.ID, t.ISBN, l.isbns)
 
 	angaben := map[string]string{"quelle": "littera", "littera_id": t.ID}
+	if reservierteISBN == "" {
+		// Doppelt oder mit falscher Prüfziffer: An den Titel kommt sie nicht, verloren geht sie nicht.
+		angaben["littera_isbn"] = t.ISBN
+	}
 	maps.Copy(angaben, t.Angaben)
 	eigenschaften, err := jsonEigenschaften(angaben)
 	if err != nil {
@@ -403,7 +393,7 @@ func (l *bestandslauf) reiheExemplarEin(batch *pgx.Batch, titelID string, e Exem
 	zustand := zustandAus(e.Status, l.ab.Verliehen[e.ID])
 	// Nur ein bekannter Vermerk kommt mit; einen unbekannten meldet verarbeiteTitel.
 	angabe := l.ab.eigentumVon(e)
-	hinweis, _ := l.ab.hinweise.hinweisVon(e)
+	hinweis := hinweisVon(e)
 	eigenschaften, err := exemplarEigenschaften(e, angabe.Wortlaut, hinweis, zustand)
 	if err != nil {
 		return err
@@ -435,6 +425,7 @@ func exemplarEigenschaften(e Exemplar, vermerk, hinweis string, zustand exemplar
 		"littera_exemplarnr":       e.Exemplarnummer,
 		"littera_eigentumsvermerk": vermerk,
 		"littera_hinweis":          hinweis,
+		"littera_lieferant":        e.Lieferant,
 	}
 	if zustand.Notiz != "" {
 		werte["littera_status"] = e.Status

@@ -9,19 +9,29 @@ import (
 func TestQuelltabellenDeckenDieDateienDerUebernahme(t *testing.T) {
 	var dateien []string
 	for _, tabelle := range Quelltabellen() {
+		if slices.Contains(dateien, tabelle.Datei()) {
+			t.Errorf("Quelltabellen nennen %s zweimal", tabelle.Datei())
+		}
 		dateien = append(dateien, tabelle.Datei())
 	}
 	for _, datei := range []string{
 		dateiTitel, dateiExemplar, dateiVerlag, dateiMedienart, dateiPersonen, dateiPersonenZuordnung,
 		dateiLeser, dateiLeserUG, dateiLeserOG, dateiVerleih, dateiSchlagworte, dateiSchlagZuord,
 		dateiVerweiseSchlagworte, dateiVerweisZuSchlagworte, dateiInteressenkreise, dateiIntZuMed,
-		dateiFremdLeserNummer, dateiFremdBarcode, dateiReihe, dateiSprache,
+		dateiFremdLeserNummer, dateiFremdBarcode, dateiReihe, dateiSprache, dateiHistorie, dateiAbgang,
+		dateiBestellungen, dateiLieferant,
 	} {
 		if !slices.Contains(dateien, datei) {
 			t.Errorf("Quelltabellen nennen %s nicht", datei)
 		}
 	}
-	if len(dateien) != 20 {
-		t.Errorf("Quelltabellen = %d Tabellen, erwartet 20", len(dateien))
+}
+
+// Jede Tabelle der Mappe ist entweder im Paket oder eine Sicht; was keins von beiden ist, nennt
+// littera-paket. Eine zweite Ladung derselben Tabelle zählt zur ersten.
+func TestOhnePlatz(t *testing.T) {
+	got := OhnePlatz([]string{"Leser", "Leser  2", "Statistik", "Leserdaten  2", "AbgangTest", "Neuland", "Neuland  2"})
+	if want := []string{"Neuland", "Neuland  2"}; !slices.Equal(got, want) {
+		t.Errorf("OhnePlatz = %q, erwartet %q", got, want)
 	}
 }

@@ -1,0 +1,45 @@
+package littera
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/google/go-cmp/cmp"
+)
+
+// Aus der Historie kommt, was die Tabelle Verleih nicht führt. Eine Zeile ohne Rückgabe ist eine
+// verlängerte Ausleihe: Sie endet mit der nächsten desselben Buchs, in der Historie oder in Verleih, und
+// ohne eine am Tag der Ausgabe.
+func TestLeseHistorie(t *testing.T) {
+	tag := func(monat, t int) time.Time { return time.Date(2024, time.Month(monat), t, 0, 0, 0, 0, time.UTC) }
+	laufende := []Ausleihe{{ID: "900", ExemplarID: "E1", LeserID: "L1", AusgeliehenAm: tag(9, 1)}}
+	frueher, err := leseHistorie(strings.NewReader("Buchungsnummer,Exemplar,Leser,Verleih,LeserAnzeige,Rueckgabedatum,Verleihdatum\n"+
+		"1,E1,L1,801,\"Muster Erika 12\",\"06/01/24 00:00:00\",\"05/01/24 00:00:00\"\n"+
+		"2,E1,L2,802,\"Muster Max 13\",,\"07/01/24 00:00:00\"\n"+ // verlängert, endet mit Nr. 3
+		"3,E1,L2,803,\"Muster Max 13\",,\"08/01/24 00:00:00\"\n"+ // verlängert, endet mit der laufenden
+		"4,E1,L1,900,\"Muster Erika 12\",,\"09/01/24 00:00:00\"\n"+ // die laufende selbst
+		"5,E2,L9,804,\"Fremd Ida 14\",,\"03/01/24 00:00:00\"\n"+ // keine spätere
+		"6,E2,L9,805,\"Fremd Ida 14\",\"01/01/24 00:00:00\",\"02/01/24 00:00:00\"\n"+ // Rückgabe vor der Ausgabe
+		"7,,L9,806,\"Fremd Ida 14\",,\"02/01/24 00:00:00\"\n"+
+		"8,E2,L9,807,\"Fremd Ida 14\",,\n"), laufende)
+	if err != nil {
+		t.Fatalf("leseHistorie: %v", err)
+	}
+	want := []Ausleihe{
+		{ID: "1", ExemplarID: "E1", LeserID: "L1", AusgeliehenAm: tag(5, 1), RueckgabeAm: tag(6, 1), Zurueckgegeben: true, Frueher: true},
+		{ID: "2", ExemplarID: "E1", LeserID: "L2", AusgeliehenAm: tag(7, 1), RueckgabeAm: tag(8, 1), Zurueckgegeben: true, Frueher: true},
+		{ID: "3", ExemplarID: "E1", LeserID: "L2", AusgeliehenAm: tag(8, 1), RueckgabeAm: tag(9, 1), Zurueckgegeben: true, Frueher: true},
+		{ID: "5", ExemplarID: "E2", LeserID: "L9", AusgeliehenAm: tag(3, 1), RueckgabeAm: tag(3, 1), Zurueckgegeben: true, Frueher: true},
+		{ID: "6", ExemplarID: "E2", LeserID: "L9", AusgeliehenAm: tag(2, 1), RueckgabeAm: tag(3, 1), Zurueckgegeben: true, Frueher: true},
+	}
+	if diff := cmp.Diff(want, frueher); diff != "" {
+		t.Errorf("leseHistorie (-erwartet +ist):\n%s", diff)
+	}
+	if n := FruehereOhneLeser(&Altbestand{Leser: []Leser{{ID: "L1"}, {ID: "L2"}}, Frueher: frueher}); n != 2 {
+		t.Errorf("FruehereOhneLeser = %d, erwartet 2", n)
+	}
+	if _, err := leseHistorie(strings.NewReader("Buchungsnummer,Exemplar\n1,E1\n"), nil); err == nil {
+		t.Error("eine Historie ohne ihre Spalten ist lesbar")
+	}
+}

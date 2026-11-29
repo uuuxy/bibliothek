@@ -689,9 +689,16 @@ Adressspalten (`strasse`, `hausnummer`, `plz`, `ort`) und `eltern_email` sind **
 vorhanden**, weil die Daten fachlich nötig sind.
 Beides steht in Anlage 1 der SchDSV (1.4 Anschrift, 1.14 E-Mail der Eltern).
 
-`telefon` ist nur am Schüler gefüllt und kommt allein aus Littera oder von Hand; Anlage 1 erlaubt es nur
-mit Einwilligung (1.5 und 1.15), deshalb nimmt die Übernahme es nur auf ausdrückliche Angabe mit
-(`littera-paket -telefon`). Das Programm zeigt die Nummer in der Akte und tut sonst nichts mit ihr.
+`telefon` kommt allein aus Littera oder von Hand; beim Schüler erlaubt Anlage 1 es nur mit Einwilligung
+(1.5 und 1.15). Das Programm zeigt die Nummer in der Akte und tut sonst nichts mit ihr.
+`altdaten` sind die Angaben, die Littera über eine Person führte und für die das Programm kein Feld hat
+(die Übernahme bringt alles mit): beim Kollegium die private Anschrift, bei
+jedem etwa Geschlecht, Anmeldedatum und Ausleihen je Jahr. Sie stehen in der Auskunft und in keiner
+anderen Antwort, fallen mit der Anonymisierung und mit dem Löschen des Lesers und bleiben beim
+Zusammenführen an der Person. Was ein Feld hat, steht nicht noch einmal darin: Wer ein Feld berichtigt
+oder leert, findet den alten Wert nicht ein zweites Mal. Einzeln löschen lassen sie sich nur in der
+Datenbank: `UPDATE leser SET altdaten = NULL WHERE id = '…'`. Die Tabelle `altdaten` trägt keinen Leser; nur die
+Bestelldokumente darin nennen Adresse und Nachricht dessen, der bestellt hat.
 `bemerkung` ist Freitext über die Person: in der Akte, in der Auskunft, mit der Anonymisierung leer.
 
 **Was das System mit der Eltern-E-Mail tut:** Sie wird im Schülerprofil als `mailto:`-Link angezeigt

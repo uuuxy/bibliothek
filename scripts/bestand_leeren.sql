@@ -1,8 +1,8 @@
 -- bestand_leeren.sql
 --
 -- Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt stehen, was zur Anlage
--- gehört: Konten, Rechte, Einstellungen, Mail und Vorlagen, Lieferanten und Bestellungen, Geräte,
--- Klassen und LMF-Pläne. Danach nimmt das Programm die Datei aus Littera an (docs/DEPLOYMENT.md,
+-- gehört: Konten, Rechte, Einstellungen, Mail und Vorlagen, Lieferanten und Bestellungen (außer denen
+-- aus Littera), Geräte, Klassen und LMF-Pläne. Danach nimmt das Programm die Datei aus Littera an (docs/DEPLOYMENT.md,
 -- Abschnitt 9); in einem mit Büchern, Schülern oder Ausleihen hält die Übernahme an.
 --
 -- Ein Konto bleibt mit seiner Leserzeile, also mit seinem Ausweis. Nur die Konten, die eine frühere
@@ -37,7 +37,7 @@ LOCK TABLE leser, benutzer, buecher_titel, buecher_exemplare, ausleihen IN SHARE
 CREATE TEMP TABLE einordnung (tabelle text PRIMARY KEY, was text NOT NULL) ON COMMIT DROP;
 INSERT INTO einordnung VALUES
     ('buecher_titel', 'fällt'), ('buecher_exemplare', 'fällt'), ('ausleihen', 'fällt'), ('schueler_fotos', 'fällt'),
-    ('schlagworte', 'fällt'), ('titel_schlagworte', 'fällt'), ('werke', 'fällt'), ('geloeschte_exemplare', 'fällt'),
+    ('schlagworte', 'fällt'), ('titel_schlagworte', 'fällt'), ('werke', 'fällt'), ('geloeschte_exemplare', 'fällt'), ('altdaten', 'fällt'),
     ('vormerkungen', 'fällt'), ('klassensatz_reservierungen', 'fällt'), ('class_books', 'fällt'),
     ('lehrer_anliegen', 'fällt'), ('nachbuch_meldungen', 'fällt'),
     ('inventur_sessions', 'fällt'), ('inventur_erfassungen', 'fällt'), ('inventur_verluste', 'fällt'),
@@ -45,8 +45,8 @@ INSERT INTO einordnung VALUES
     ('leser', 'bleibt am Konto'), ('benutzer', 'bleibt außer Platzhaltern aus Littera'),
     ('audit_log', 'bleibt zu Konten'), ('audit_logs', 'bleibt ohne Leser'),
     ('role_permissions', 'bleibt'), ('system_einstellungen', 'bleibt'), ('mail_settings_config', 'bleibt'),
-    ('mail_vorlagen', 'bleibt'), ('lieferanten', 'bleibt'), ('bestellungen_verlauf', 'bleibt'),
-    ('bestellungen_positionen', 'bleibt'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
+    ('mail_vorlagen', 'bleibt'), ('lieferanten', 'bleibt'), ('bestellungen_verlauf', 'bleibt außer denen aus Littera'),
+    ('bestellungen_positionen', 'bleibt außer denen aus Littera'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
     ('klassen_lehrer_mapping', 'bleibt'), ('lmf_plaene', 'bleibt'), ('lmf_termine', 'bleibt'),
     ('lmf_termin_klassen', 'bleibt'), ('lmf_plan_ausgelassen', 'bleibt'), ('lmf_plan_freie_tage', 'bleibt'),
     ('systematik_kategorien', 'bleibt'), ('schadensersatz_nummern', 'bleibt'),
@@ -104,10 +104,13 @@ DELETE FROM buecher_titel;
 UPDATE buecher_titel SET werk_id = NULL WHERE werk_id IS NOT NULL;
 DELETE FROM werke;
 DELETE FROM geloeschte_exemplare;
+DELETE FROM bestellungen_verlauf WHERE herkunft = 'littera';
+DELETE FROM altdaten;
 DELETE FROM schueler_fotos;
 DELETE FROM benutzer
  WHERE rolle = 'kollegium' AND email LIKE 'littera-%@littera.invalid' AND ldap_kennung IS NULL;
 DELETE FROM leser l WHERE NOT EXISTS (SELECT 1 FROM benutzer b WHERE b.leser_id = l.id);
+UPDATE leser SET altdaten = NULL WHERE altdaten IS NOT NULL;
 -- Das Protokoll über Leser und Bücher, die es nicht mehr gibt, trägt deren Daten weiter.
 DELETE FROM audit_log WHERE tabelle <> 'benutzer';
 DELETE FROM audit_logs WHERE details ?| ARRAY['schueler_id', 'exemplar_id', 'titel_id'];

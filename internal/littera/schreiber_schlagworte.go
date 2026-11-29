@@ -23,8 +23,9 @@ type SchlagwortBericht struct {
 	Titel            int // Titel mit geschriebenen Schlagworten
 	Zuordnungen      int // gemeldet: geschrieben, nach dem Zusammenlegen gleicher Wörter
 
-	// Die Verweise werden gezählt, nicht übernommen (schlagworte.go).
-	VerweisWoerter, VerweisZuordnungen int
+	// QuellVerweise zählt die Verweise in Littera, Verweise die angelegten, VerweiseOffen die ohne Ziel
+	// und die Wörter, die selbst Schlagwort sind (schreibeVerweise).
+	QuellVerweise, Verweise, VerweiseOffen int
 
 	// Die Interessenkreise kommen als Schlagworte mit (schlagworte.go), gezählt wie die
 	// Schlagworte an der Quelle. Titel, Zuordnungen und der Abgleich oben schließen sie ein.
@@ -54,12 +55,8 @@ func (s *schreiber) schreibeSchlagworte(ctx context.Context, ab *Altbestand, bes
 	q, kreise := ab.Schlagworte, ab.Interessenkreise
 	b := SchlagwortBericht{
 		QuellTitel: len(q.JeTitel), QuellZuordnungen: q.Zuordnungen, OhneWort: q.OhneWort,
-		VerweisWoerter: q.VerweisWoerter, VerweisZuordnungen: q.VerweisZuordnungen,
+		QuellVerweise:   len(q.Verweise),
 		KreisQuellTitel: len(kreise.JeTitel), KreisQuellZuordnungen: kreise.Zuordnungen, KreisOhneWort: kreise.OhneWort,
-	}
-	if q.VerweisWoerter+q.VerweisZuordnungen > 0 {
-		s.prot.Warnung("", "", fmt.Sprintf("Verweise zu Schlagworten nicht übernommen: %d Wörter, %d Zuordnungen; "+
-			"ihre Form ist an echten Daten noch nicht geprüft, docs/OFFEN.md 4.20", q.VerweisWoerter, q.VerweisZuordnungen))
 	}
 
 	vorherZ, vorherW, err := s.zaehleSchlagworte(ctx)
@@ -81,7 +78,10 @@ func (s *schreiber) schreibeSchlagworte(ctx context.Context, ab *Altbestand, bes
 		return b, fmt.Errorf("der Abgleich nach der Übernahme schlug fehl: %w", err)
 	}
 	b.IstZuordnungen, b.IstWoerter = nachherZ-vorherZ, nachherW-vorherW
-	b.AbgleichOK = b.IstZuordnungen == b.Zuordnungen
+	if err := s.schreibeVerweise(ctx, q.Verweise, &b); err != nil {
+		return b, err
+	}
+	b.AbgleichOK = b.IstZuordnungen == b.Zuordnungen && b.Verweise+b.VerweiseOffen == b.QuellVerweise
 	return b, nil
 }
 

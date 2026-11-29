@@ -135,10 +135,8 @@ def kuerzel_aus(zeile):
 
 def leser(verz, db_liste):
     """Vergleicht je Leser der Datenbank, was Littera über ihn führt; zugeordnet wird über die
-    Buchungsnummer (Schüler) oder die Karte (Kollegium). Das Kollegium führt weder Anschrift noch
-    Telefon. Gibt aus: Abweichungen, verglichene Leser, mit Straße, mit Telefon, mit E-Mail, mit
+    Buchungsnummer (Schüler) oder die Karte (Kollegium). Das Kollegium führt keine Anschrift. Gibt aus: Abweichungen, verglichene Leser, mit Straße, mit Telefon, mit E-Mail, mit
     Bemerkung, mit Kürzel."""
-    angaben = json.load(open(verz + "/paket.json", encoding="utf-8"))
     quelle = {}
     with open(verz + "/leser.csv", encoding="utf-8", newline="") as f:
         for z in csv.DictReader(f):
@@ -159,10 +157,10 @@ def leser(verz, db_liste):
             "strasse": saeubere(z.get("Adresse")) if schueler else "", "plz": (z.get("PLZ") or "").strip() if schueler else "",
             "ort": saeubere(z.get("Ort")) if schueler else "",
             "telefon": "; ".join(dict.fromkeys(
-                t for t in (saeubere(z.get(s)) for s in ("Telefon", "Mobiltelefon")) if t and t != "0")) if schueler and angaben.get("telefon") else "",
-            "email": mail if schueler and angaben.get("schueler_mail") else "",
+                t for t in (saeubere(z.get(s)) for s in ("Telefon", "Mobiltelefon")) if t and t != "0")),
+            "email": mail if schueler else "",
             "bemerkung": verbunden([saeubere(z.get(s)) for s in ("Bemerkung", "Info", "Info2", "Info3")]),
-            "kuerzel": kuerzel if angaben.get("kuerzel") and not schueler and ist["konto"] and haeufig[kuerzel.lower()] == 1 else "",
+            "kuerzel": kuerzel if not schueler and ist["konto"] and haeufig[kuerzel.lower()] == 1 else "",
         }
         zahlen["verglichen"] += 1
         zahlen["abweichend"] += any(saeubere(ist[k]) != saeubere(v) for k, v in soll.items())
@@ -197,32 +195,35 @@ def titel(verz, db_liste):
                 werte["littera_" + spalte.lower()] = tabelle.get((z.get(spalte) or "").strip(), "")
             werte = {k: saeubere(v.replace("¬", "")) for k, v in werte.items()}
             soll[z["Buchungsnummer"].strip()] = {k: v for k, v in werte.items() if v and v != "0"}
+    isbn = {}
+    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+        for z in csv.DictReader(f):
+            isbn[z["Buchungsnummer"].strip()] = (z.get("ISBN") or "").strip() or (z.get("ISBN10") or "").strip()
     abweichend = verglichen = mit = reihe = 0
     for zeile in open(db_liste, encoding="utf-8"):
         if not zeile.strip():
             continue
         eigen, verglichen = json.loads(zeile), verglichen + 1
         ist = {k: saeubere(v) for k, v in eigen.items() if k.startswith("littera_") and k != "littera_id"}
-        abweichend += ist != soll[eigen["littera_id"]]
+        # Eine ISBN, die doppelt ist oder falsch, steht hier statt am Titel.
+        ohne_platz = ist.pop("littera_isbn", "")
+        abweichend += ist != soll.get(eigen["littera_id"], {}) or (
+            ohne_platz != ("" if eigen["isbn"] else saeubere(isbn.get(eigen["littera_id"]))))
         mit += bool(ist)
         reihe += "littera_reihe" in ist
     print(abweichend, verglichen, mit, reihe)
 
 
-def hinweis_aus(zeile, titelhinweis, angaben):
+def hinweis_aus(zeile, titelhinweis):
     """Der Hinweis, den ein Exemplar tragen muss: Rückgabehinweis, Ausleihtext und Bemerkung, dahinter der
-    Hinweis am Titel, ohne die ausgenommenen und ohne das, was ganz in einem anderen steht."""
-    if not angaben.get("hinweise"):
-        return ""
-    texte = [saeubere(zeile.get(s)) for s in ("Rückgabehinweis", "AusleihText", "Bemerkung")] + [titelhinweis]
-    stellen = [s.lower() for s in angaben.get("kein_hinweis") or []]
-    return verbunden([t for t in texte if not any(s in t.lower() for s in stellen)])
+    Hinweis am Titel, ohne das, was ganz in einem anderen steht."""
+    return verbunden([saeubere(zeile.get(s)) for s in ("Rückgabehinweis", "AusleihText", "Bemerkung")] + [titelhinweis])
 
 
 def exemplar(verz, db_liste):
     """Vergleicht je Exemplar der Datenbank den Hinweis mit Litteras Spalten und, wo Littera keinen
     Eigentumsvermerk führt, das Eigentum mit der Erwerbungsart. Vor dem Hinweis kann in der Notiz der
-    Grund einer Sperre stehen („In Littera: …; …“). Gibt aus: Abweichungen, verglichene Exemplare,
+    Grund einer Sperre stehen („In Littera: …; …“), der Lieferant steht mit Namen. Gibt aus: Abweichungen, verglichene Exemplare,
     Exemplare mit Hinweis, Exemplare, die die Erwerbungsart zur Spende macht."""
     angaben = json.load(open(verz + "/paket.json", encoding="utf-8"))
     spenden = set(angaben.get("spenden") or [])
@@ -230,13 +231,18 @@ def exemplar(verz, db_liste):
         soll = {(z.get("Buchungsnummer") or "").strip(): z for z in csv.DictReader(f)}
     with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
         titelhinweise = {z["Buchungsnummer"].strip(): saeubere(z.get("Rueckgabehinweis")) for z in csv.DictReader(f)}
+    try:
+        with open(verz + "/lieferant.csv", encoding="utf-8", newline="") as f:
+            lieferanten = {z["Buchungsnummer"].strip(): saeubere(z["Name"]) for z in csv.DictReader(f)}
+    except FileNotFoundError:
+        lieferanten = {}
     abweichend = verglichen = mit_hinweis = gespendet = 0
     for z in open(db_liste, encoding="utf-8"):
         if not z.strip():
             continue
         e, verglichen = json.loads(z), verglichen + 1
         quelle = soll[e["id"]]
-        hinweis = hinweis_aus(quelle, titelhinweise.get(quelle["Titel"].strip(), ""), angaben)
+        hinweis = hinweis_aus(quelle, titelhinweise.get(quelle["Titel"].strip(), ""))
         notiz = e["notiz"]
         if notiz.startswith("In Littera"):
             notiz = notiz.partition("; ")[2]
@@ -245,6 +251,7 @@ def exemplar(verz, db_liste):
         mit_hinweis += bool(hinweis)
         gespendet += spende and ohne_vermerk
         abweichend += notiz != hinweis or e["hinweis"] != hinweis or (
+            saeubere(e["lieferant"]) != lieferanten.get((quelle.get("Lieferant") or "").strip(), "")) or (
             ohne_vermerk and e["eigentum"] != ("spende" if spende else ""))
     print(abweichend, verglichen, mit_hinweis, gespendet)
 

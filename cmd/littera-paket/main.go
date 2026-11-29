@@ -23,6 +23,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -38,10 +39,6 @@ type schalter struct {
 	gruppen               werteliste
 	vermerke              werteliste
 	spenden               werteliste
-	hinweise              bool
-	keinHinweis           werteliste
-	kuerzel               bool
-	schuelerMail, telefon bool
 }
 
 // lesertabelle ist, was das Werkzeug aus der Tabelle Leser liest.
@@ -78,11 +75,6 @@ func leseSchalter() schalter {
 	flag.Var(&s.gruppen, "gruppe", "Zuordnung „Untergruppe=Art“ für eine Lesergruppe ohne Art (mehrfach möglich)")
 	flag.Var(&s.vermerke, "vermerk", "Zuordnung „Eigentumsvermerk=Topf“ für einen Vermerk, den nur diese Schule führt: land, schultraeger, spende oder leer (mehrfach möglich)")
 	flag.Var(&s.spenden, "spende", "Nummer einer Erwerbungsart, die eine Spende ist (mehrfach möglich)")
-	flag.BoolVar(&s.hinweise, "hinweise", false, "die Hinweise am Exemplar mitnehmen (Rückgabehinweis, Ausleihtext, Bemerkung); vorher lesen, ob sie Personen nennen")
-	flag.Var(&s.keinHinweis, "kein-hinweis", "Textstelle; ein Hinweis, der sie enthält, kommt nicht mit (mehrfach möglich)")
-	flag.BoolVar(&s.kuerzel, "kuerzel", false, "die Kürzel der Lehrkräfte (Titel am Leser) als LDAP-Kennung mitnehmen; damit können sie sich anmelden")
-	flag.BoolVar(&s.schuelerMail, "schueler-mail", false, "die E-Mail der Schüler als Eltern-E-Mail mitnehmen; wem sie gehört, steht in Littera nicht (Einwilligung nötig)")
-	flag.BoolVar(&s.telefon, "telefon", false, "die Telefonnummern der Schüler mitnehmen (Einwilligung nötig)")
 	flag.Parse()
 	return s
 }
@@ -99,8 +91,7 @@ func (s schalter) angaben(erstellt time.Time) (littera.PaketAngaben, error) {
 	}
 	a := littera.PaketAngaben{
 		Erstellt: erstellt, KeinStandort: s.keinStandort, Gruppen: gruppen, Vermerke: vermerke,
-		Spenden: s.spenden, Hinweise: s.hinweise, KeinHinweis: s.keinHinweis,
-		Kuerzel: s.kuerzel, SchuelerMail: s.schuelerMail, Telefon: s.telefon,
+		Spenden: s.spenden,
 	}
 	return a, a.Pruefe()
 }
@@ -141,6 +132,7 @@ func (s schalter) fuehreAus(ctx context.Context) error {
 // datenmodell ist, was das Werkzeug aus einer Mappe liest.
 type datenmodell interface {
 	HatTabelle(name string) bool
+	Tabellen() []string
 	Lese(name string) (litteraexcel.Tabelle, error)
 }
 
@@ -182,6 +174,16 @@ func (m mappen) HatTabelle(name string) bool {
 	return m[m.stelle(name)].HatTabelle(name)
 }
 
+// Tabellen nennt die Tabellen aller Mappen.
+func (m mappen) Tabellen() []string {
+	var namen []string
+	for _, mappe := range m {
+		namen = append(namen, mappe.Tabellen()...)
+	}
+	slices.Sort(namen)
+	return slices.Compact(namen)
+}
+
 // Lese liest die Tabelle aus der ersten Mappe, die sie trägt.
 func (m mappen) Lese(name string) (litteraexcel.Tabelle, error) {
 	return m[m.stelle(name)].Lese(name)
@@ -197,7 +199,8 @@ func (m mappen) stelle(name string) int {
 	return 0
 }
 
-// leseTabellen gibt jede Tabelle der Übernahme als CSV aus.
+// leseTabellen gibt jede Tabelle der Übernahme als CSV aus, ohne Kennwörter und Schlüssel, und nennt die
+// gefüllten, für die es keinen Platz gibt.
 func leseTabellen(modell mappen) (map[string][]byte, error) {
 	tabellen := map[string][]byte{}
 	for _, t := range littera.Quelltabellen() {
@@ -209,12 +212,21 @@ func leseTabellen(modell mappen) (map[string][]byte, error) {
 			return nil, err
 		}
 		var csv bytes.Buffer
-		if err := tabelle.SchreibeCSV(&csv); err != nil {
+		if err := tabelle.SchreibeCSV(&csv, littera.GeheimeSpalten()...); err != nil {
 			return nil, fmt.Errorf("tabelle %s: %w", t.Name, err)
 		}
 		tabellen[t.Datei()] = csv.Bytes()
 	}
 	fmt.Printf("Tabellen: %d\n", len(tabellen))
+	for _, name := range littera.OhnePlatz(modell.Tabellen()) {
+		tabelle, err := modell.Lese(name)
+		if err != nil {
+			return nil, err
+		}
+		if n := tabelle.Zeilen(); n > 0 {
+			fmt.Printf("  ohne Platz: %s mit %d Zeilen\n", name, n)
+		}
+	}
 	return tabellen, nil
 }
 
@@ -310,14 +322,12 @@ func (s schalter) schreibe(inhalt littera.PaketInhalt) error {
 	for _, z := range littera.ZaehleSpenden(ab) {
 		fmt.Printf("Spende nach der Erwerbungsart %s, ohne Eigentumsvermerk: %d Exemplare\n", z.Wert, z.Anzahl)
 	}
-	h := littera.ZaehleHinweise(ab)
-	fmt.Printf("Hinweise am Exemplar: %d in Littera, %d kommen mit (siehe -hinweise), %d mit einer ausgenommenen Textstelle\n",
-		h.InLittera, h.Exemplare, h.Ausgenommen)
+	fmt.Printf("Hinweise: an %d Exemplaren\n", littera.ZaehleHinweise(ab).Exemplare)
 	l := littera.ZaehleLeserangaben(ab)
-	fmt.Printf("Leser: Telefon bei %d Schülern (siehe -telefon), E-Mail bei %d (siehe -schueler-mail), Bemerkung bei %d Lesern\n",
-		l.Telefon, l.SchuelerMail, l.Bemerkung)
-	fmt.Printf("Kürzel: %d werden zur Anmeldung, %d stehen bei mehr als einer Person und kommen nicht mit (siehe -kuerzel)\n",
-		l.Kuerzel, l.KuerzelMehrfach)
+	fmt.Printf("Leser: Telefon bei %d, E-Mail bei %d Schülern, Bemerkung bei %d\n", l.Telefon, l.SchuelerMail, l.Bemerkung)
+	fmt.Printf("Kürzel: %d werden zur Anmeldung, %d stehen bei mehr als einer Person\n", l.Kuerzel, l.KuerzelMehrfach)
+	fmt.Printf("Dazu: %d frühere Ausleihen (%d ohne Leser), %d ausgesonderte Bücher, %d Bestellungen\n",
+		len(ab.Frueher), littera.FruehereOhneLeser(ab), len(ab.Ausgesondert), len(ab.Bestellungen))
 	fmt.Printf("Inhalt: %d Titel, %d Exemplare, %d Leser, %d Ausleihen, %d Fotos\n",
 		len(ab.Titel), len(ab.Exemplare), len(ab.Leser), len(ab.Ausleihen), paket.Angaben.Fotos)
 	fmt.Printf("Paket: %s (%d MB)\nPasswort: %s\n", s.ziel, len(datei)>>20, passwort)

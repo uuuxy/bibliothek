@@ -49,18 +49,19 @@ func TestSchuelerAnonymisierung_LeertAllePII(t *testing.T) {
 		barc   = "SENTINEL-BARCODE"
 		tel    = "SENTINEL-TELEFON"
 		bem    = "SENTINEL Bemerkung"
+		altdat = "SENTINEL Altdaten"
 	)
 	var id string
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO schueler
 		    (barcode_id, vorname, nachname, klasse, geburtsdatum, abgaenger_jahr, lusd_id,
 		     strasse, hausnummer, plz, ort, eltern_email,
-		     ist_gesperrt, block_reason, deleted_at, schul_eintritt_am, telefon, bemerkung)
+		     ist_gesperrt, block_reason, deleted_at, schul_eintritt_am, telefon, bemerkung, altdaten)
 		VALUES ($1, $2, $3, '7b', '2011-05-05', 2030, $4,
 		        $5, '12a', '12348', $6, $7,
-		        true, $8, now() - interval '200 days', '2022-08-29', $9, $10)
+		        true, $8, now() - interval '200 days', '2022-08-29', $9, $10, jsonb_build_array($11::text))
 		RETURNING id`,
-		barc, vn, nn, lusd, strdat, ortdat, email, grund, tel, bem).Scan(&id); err != nil {
+		barc, vn, nn, lusd, strdat, ortdat, email, grund, tel, bem, altdat).Scan(&id); err != nil {
 		t.Fatalf("Schüler anlegen: %v", err)
 	}
 
@@ -94,11 +95,12 @@ func TestSchuelerAnonymisierung_LeertAllePII(t *testing.T) {
 			coalesce(vorname,''), coalesce(nachname,''), coalesce(klasse,''),
 			coalesce(barcode_id,''), coalesce(geburtsdatum::text,''), coalesce(lusd_id,''),
 			coalesce(strasse,''), coalesce(hausnummer,''), coalesce(plz,''), coalesce(ort,''),
-			coalesce(eltern_email,''), coalesce(block_reason,''), coalesce(telefon,''), coalesce(bemerkung,''))
+			coalesce(eltern_email,''), coalesce(block_reason,''), coalesce(telefon,''), coalesce(bemerkung,''),
+			coalesce(altdaten::text,''))
 		FROM schueler WHERE id = $1`, id).Scan(&zeile); err != nil {
 		t.Fatalf("Zeile lesen: %v", err)
 	}
-	for _, marke := range []string{vn, nn, strdat, ortdat, email, lusd, grund, barc, tel, bem} {
+	for _, marke := range []string{vn, nn, strdat, ortdat, email, lusd, grund, barc, tel, bem, altdat} {
 		if strings.Contains(zeile, marke) {
 			t.Errorf("PII überlebt die Anonymisierung: %q steht noch in der Zeile: %s", marke, zeile)
 		}

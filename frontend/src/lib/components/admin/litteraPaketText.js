@@ -6,10 +6,10 @@ import { anzahlText, formatZahl, formatZeitpunkt, verbindeSaetze } from '../../u
 /**
  * @typedef {{ probelauf: boolean, beendet: string, erstellt: string, meldung: string,
  *   vollstaendig: boolean, titel: number, exemplare: number, exemplare_bestellt: number,
- *   exemplare_gesperrt: number, exemplare_bedarf: number, exemplare_ohne_titel: number,
- *   schueler: number, kollegium: number, leser_gesperrt: number, leser_leer: number,
- *   fotos: number, fotos_fehlen: number, ausleihen: number, ausleihen_fehlen: number,
- *   warnungen: number, fehler: number }} PaketErgebnis
+ *   exemplare_gesperrt: number, exemplare_bedarf: number, schueler: number, kollegium: number,
+ *   leser_gesperrt: number, leser_leer: number, fotos: number, fotos_fehlen: number,
+ *   ausleihen: number, ausleihen_fehlen: number, ausleihen_frueher: number, ausgesondert: number,
+ *   bestellungen: number, altdaten_zeilen: number, warnungen: number, fehler: number }} PaketErgebnis
  * @typedef {{ laeuft: boolean, probelauf: boolean, schritt: string, ergebnis: PaketErgebnis | null,
  *   leer: boolean }} PaketStand
  */
@@ -46,11 +46,7 @@ export function ergebnisZeilen(e) {
 				),
 				wenn(
 					e.exemplare_bedarf,
-					`Nicht dabei: ${formatZahl(e.exemplare_bedarf)} nur als Bedarf erfasst`
-				),
-				wenn(
-					e.exemplare_ohne_titel,
-					`Nicht dabei: ${formatZahl(e.exemplare_ohne_titel)} ohne Titel in Littera`
+					`Dazu ${formatZahl(e.exemplare_bedarf)} nur als Bedarf erfasst, also ohne Buch`
 				)
 			)
 		},
@@ -58,7 +54,7 @@ export function ergebnisZeilen(e) {
 			titel: `${anzahlText(e.schueler, 'Schüler', 'Schüler')} und ${formatZahl(e.kollegium)} im Kollegium`,
 			zusatz: verbindeSaetze(
 				wenn(e.leser_gesperrt, `${formatZahl(e.leser_gesperrt)} gesperrt wie in Littera`),
-				wenn(e.leser_leer, `Nicht dabei: ${formatZahl(e.leser_leer)} ohne Namen`)
+				wenn(e.leser_leer, `Dazu ${formatZahl(e.leser_leer)} leere ohne Namen`)
 			)
 		},
 		{
@@ -67,7 +63,25 @@ export function ergebnisZeilen(e) {
 		},
 		{
 			titel: anzahlText(e.ausleihen, 'Ausleihe', 'Ausleihen'),
-			zusatz: wenn(e.ausleihen_fehlen, `${formatZahl(e.ausleihen_fehlen)} nicht übernommen`)
+			zusatz: verbindeSaetze(
+				wenn(e.ausleihen_frueher, `Dazu ${formatZahl(e.ausleihen_frueher)} frühere`),
+				wenn(e.ausleihen_fehlen, `${formatZahl(e.ausleihen_fehlen)} nicht übernommen`)
+			)
+		},
+		{
+			titel: anzahlText(e.ausgesondert, 'ausgesondertes Buch', 'ausgesonderte Bücher'),
+			zusatz: wenn(e.ausgesondert, 'Sie stehen im Abgangsbuch')
+		},
+		{
+			titel: anzahlText(e.bestellungen, 'Bestellung', 'Bestellungen'),
+			zusatz: wenn(e.bestellungen, 'Sie stehen in der Bestellhistorie')
+		},
+		{
+			titel: anzahlText(e.altdaten_zeilen, 'weitere Zeile', 'weitere Zeilen'),
+			zusatz: wenn(
+				e.altdaten_zeilen,
+				'Alles, wofür das Programm kein Feld hat; es liegt in der Datenbank'
+			)
 		},
 		{
 			titel: `${anzahlText(e.fehler, 'Fehler', 'Fehler')} und ${anzahlText(e.warnungen, 'Warnung', 'Warnungen')}`,

@@ -17,9 +17,12 @@ type AusleihBericht struct {
 	Geschrieben     int
 	OhneExemplar    int // das Buch gibt es im übernommenen Bestand nicht
 	OhneLeser       int // die Person wurde nicht übernommen
-	Doppelbelegung  int // zweite offene Ausleihe desselben Exemplars
+	Doppelbelegung  int // zweite offene Ausleihe desselben Exemplars, beendet mit der jüngeren
 	Uebersprungen   int // an einem Schreibfehler gescheitert
 	FristVorAusgabe int
+	// Frueher zählt die zurückgegebenen Ausleihen der Historie, FrueherOhneLeser die darunter, deren
+	// Leser es nicht mehr gibt; beide nicht in QuellAusleihen und Geschrieben.
+	QuellFrueher, Frueher, FrueherOhneLeser int
 
 	IstAusleihen int
 	AbgleichOK   bool
@@ -45,7 +48,7 @@ const sqlAusleiheEinfuegen = `
 func (s *schreiber) schreibeAusleihen(
 	ctx context.Context, ab *Altbestand, bestand BestandBericht, personen PersonenBericht,
 ) (AusleihBericht, error) {
-	bericht := AusleihBericht{QuellAusleihen: len(ab.Ausleihen)}
+	bericht := AusleihBericht{QuellAusleihen: len(ab.Ausleihen), QuellFrueher: len(ab.Frueher)}
 
 	vorher, err := s.zaehle(ctx, `SELECT count(*) FROM ausleihen`)
 	if err != nil {
@@ -57,13 +60,16 @@ func (s *schreiber) schreibeAusleihen(
 	if err := lauf.verarbeiteAlle(ctx, lauf.aussortieren(ab.Ausleihen)); err != nil {
 		return bericht, err
 	}
+	if bericht.Frueher, bericht.FrueherOhneLeser, err = s.schreibeFruehere(ctx, ab, bestand, personen); err != nil {
+		return bericht, err
+	}
 
 	nachher, err := s.zaehle(ctx, `SELECT count(*) FROM ausleihen`)
 	if err != nil {
 		return bericht, fmt.Errorf("der Abgleich nach der Übernahme schlug fehl: %w", err)
 	}
 	bericht.IstAusleihen = nachher - vorher
-	bericht.AbgleichOK = bericht.IstAusleihen == bericht.Geschrieben
+	bericht.AbgleichOK = bericht.IstAusleihen == bericht.Geschrieben+bericht.Frueher && bericht.Frueher == bericht.QuellFrueher
 	return bericht, nil
 }
 
@@ -88,9 +94,8 @@ type ausleihlauf struct {
 // aufgeht — jede von ihnen wird einzeln protokolliert.
 //
 // Die Doppelbelegung ist die unauffälligste der drei: uniq_ausleihen_aktiv_exemplar
-// lässt höchstens eine offene Ausleihe je Exemplar zu. Im Altbestand tragen zwei
-// Exemplare je zwei offene Ausleihen — ein Buch kann nicht bei zwei Leuten liegen. Es
-// gewinnt die jüngste; die ältere ist die Karteileiche.
+// lässt höchstens eine offene Ausleihe je Exemplar zu, und ein Buch kann nicht bei zwei
+// Leuten liegen. Offen bleibt die jüngste; die ältere endet an dem Tag, an dem jene begann.
 func (l *ausleihlauf) aussortieren(ausleihen []Ausleihe) []buchbar {
 	sortiert := make([]Ausleihe, len(ausleihen))
 	copy(sortiert, ausleihen)
@@ -98,22 +103,23 @@ func (l *ausleihlauf) aussortieren(ausleihen []Ausleihe) []buchbar {
 		return sortiert[i].AusgeliehenAm.After(sortiert[j].AusgeliehenAm)
 	})
 
-	offenJeExemplar := map[string]bool{}
+	offenJeExemplar := map[string]time.Time{}
 	liste := make([]buchbar, 0, len(sortiert))
 	for _, a := range sortiert {
 		if !l.hatBeideEnden(a) {
 			continue
 		}
 		b := buchbar{Ausleihe: a, RueckgabeAm: l.rueckgabeAm(a)}
-		if b.istOffen() && offenJeExemplar[a.ExemplarID] {
+		juengere, doppelt := offenJeExemplar[a.ExemplarID]
+		switch {
+		case b.istOffen() && doppelt:
 			l.bericht.Doppelbelegung++
-			l.s.prot.Fehler(a.ID, a.ExemplarID,
+			l.s.prot.Warnung(a.ID, a.ExemplarID,
 				"zweite offene Ausleihe desselben Exemplars; ein Buch liegt nur bei einer Person, "+
-					"die jüngere Ausleihe wurde übernommen, diese nicht")
-			continue
-		}
-		if b.istOffen() {
-			offenJeExemplar[a.ExemplarID] = true
+					"diese gilt als zurückgegeben an dem Tag, an dem die jüngere begann")
+			b.RueckgabeAm = &juengere
+		case b.istOffen():
+			offenJeExemplar[a.ExemplarID] = a.AusgeliehenAm
 		}
 		l.meldeFristVorAusgabe(a)
 		liste = append(liste, b)

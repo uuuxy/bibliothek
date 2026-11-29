@@ -14,8 +14,7 @@ import (
 // (Buchungsnummer → SuchWort) und ordnet sie über Schlag_zuord den Titeln zu, in derselben Form
 // wie die Verfasser über Personen und Personen_Zuordnung (personen.go).
 //
-// Die Verweise (Verweise_Schlagworte, Verweis_Zu_Schlagworte) werden gezählt, nicht
-// übernommen (docs/OFFEN.md 4.20); der Lauf nennt die Zahl.
+// Die Verweise stehen in zwei eigenen Tabellen (schreiber_verweise.go).
 
 // SchlagwortQuelle ist, was der Export über die Schlagworte sagt.
 type SchlagwortQuelle struct {
@@ -26,8 +25,8 @@ type SchlagwortQuelle struct {
 	// Zuordnungen zählt die Zeilen von Schlag_zuord, OhneWort die darunter, deren Wort es in
 	// der Tabelle Schlagworte nicht gibt.
 	Zuordnungen, OhneWort int
-	// VerweisWoerter und VerweisZuordnungen zählen die Zeilen der beiden Verweis-Tabellen.
-	VerweisWoerter, VerweisZuordnungen int
+	// Verweise sind die Wörter, die auf ein Schlagwort zeigen; bei den Interessenkreisen leer.
+	Verweise []Verweis
 }
 
 // Die Interessenkreise kommen als Schlagworte mit. Littera führt sie als eigene Liste, gedacht
@@ -118,12 +117,6 @@ func woerterJeTitel(woerter map[string]string, zuordnungen io.Reader, spalte str
 		}
 	}
 	return q, nil
-}
-
-// zaehleZeilen zählt die Datenzeilen einer Tabelle (für die Verweise, die nur gezählt werden).
-func zaehleZeilen(r io.Reader) (int, error) {
-	zeilen, err := leseTabelle(r)
-	return len(zeilen), err
 }
 
 // zahlOderNull liest eine Zahl; eine unlesbare kostet nur die Reihenfolge, nicht das Wort.

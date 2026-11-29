@@ -1,6 +1,7 @@
 package system_test
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -11,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/backupkrypto"
 	"bibliothek/internal/crypto"
 	"bibliothek/internal/littera"
 	"bibliothek/internal/pgtest"
@@ -49,8 +51,8 @@ func importWelt(t *testing.T, pool *pgxpool.Pool) (adminID string, sitzung strin
 var probePaketfoto = []byte("RIFF\x10\x00\x00\x00WEBPprobe")
 
 // bauePaket baut ein kleines Paket: zwei Titel, vier Exemplare (eins bestellt, eins nicht
-// auffindbar, eins nur als Bedarf erfasst), ein Schüler mit Karte und Foto, eine Lehrkraft und eine
-// Ausleihe.
+// auffindbar, eins nur als Bedarf erfasst), ein Schüler mit Karte und Foto, eine Lehrkraft, eine
+// laufende und zwei frühere Ausleihen, ein ausgesondertes Buch und eine Bestellung.
 func bauePaket(t *testing.T, passwort string) []byte {
 	t.Helper()
 	tabellen := map[string][]byte{}
@@ -67,6 +69,11 @@ func bauePaket(t *testing.T, passwort string) []byte {
 		"leser_og.csv":         "Buchungsnummer,Obergruppe\n1,\"Gymnasialzweig\"\n2,\"Lehrer\"\n",
 		"verleih.csv":          "Buchungsnummer,Exemplar,Leser,Verleihdatum,Rückgabedatum,Zurückgegeben\n21,11,5,\"08/20/26\",\"07/10/27\",0\n",
 		"fremdlesernummer.csv": "FremdNummer,Leser\n\"B00000002001\",5\n",
+		"exemplarhistorie.csv": "Buchungsnummer,Exemplar,Leser,Verleih,LeserAnzeige,Rueckgabedatum,Verleihdatum\n" +
+			"1,11,5,19,,\"07/10/26\",\"08/20/25\"\n2,13,99,20,,\"07/10/25\",\"08/20/24\"\n",
+		"abgang.csv": "Buchungsnummer,Exemplarnummer,Abgangsdatum,Loeschbegruendung,Systematik,Haupttitel,Eigentumsvermerk,Status,Zugangsdatum\n" +
+			"1,8001,\"02/03/15\",\"Verlust\",\"Ea\",\"Paketprobe Drei\",,1,\"05/03/07\"\n",
+		"bestellungenmetadata.csv": "Buchungsnummer,BestellDatum,LieferantenId,DirekterwerbOrderDocument\n1,\"05/03/07\",0,\n",
 	} {
 		tabellen[datei] = []byte(inhalt)
 	}
@@ -98,6 +105,10 @@ type paketStand struct {
 		Fotos             int       `json:"fotos"`
 		FotosFehlen       int       `json:"fotos_fehlen"`
 		Ausleihen         int       `json:"ausleihen"`
+		AusleihenFrueher  int       `json:"ausleihen_frueher"`
+		Ausgesondert      int       `json:"ausgesondert"`
+		Bestellungen      int       `json:"bestellungen"`
+		AltdatenZeilen    int       `json:"altdaten_zeilen"`
 		Fehler            int       `json:"fehler"`
 	} `json:"ergebnis"`
 }
@@ -163,6 +174,28 @@ func meldung(t *testing.T, rec *httptest.ResponseRecorder) string {
 	return antwort.Error
 }
 
+// paketDerFassung ist ein leeres Paket einer bestimmten Fassung.
+func paketDerFassung(t *testing.T, fassung string) []byte {
+	t.Helper()
+	var puffer bytes.Buffer
+	archiv := zip.NewWriter(&puffer)
+	w, err := archiv.Create("paket.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte(`{"fassung": ` + fassung + `}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := archiv.Close(); err != nil {
+		t.Fatal(err)
+	}
+	datei, err := backupkrypto.Verschluessele(paketPasswort, puffer.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return datei
+}
+
 func zaehlePaketzeilen(t *testing.T, pool *pgxpool.Pool) [5]int {
 	t.Helper()
 	var n [5]int
@@ -206,6 +239,7 @@ func TestLitteraPaket_UeberDieTuer(t *testing.T) {
 		"ohne Passwort":               {paket, "", "true", http.StatusBadRequest, "Passwort des Pakets eingeben"},
 		"falsches Passwort":           {paket, "ein anderes", "true", http.StatusBadRequest, "Das Passwort passt nicht"},
 		"andere Datei":                {[]byte("PK eine Excel-Datei"), paketPasswort, "true", http.StatusBadRequest, "kein Paket aus Littera"},
+		"Paket einer anderen Fassung": {paketDerFassung(t, "1"), paketPasswort, "true", http.StatusBadRequest, "gehört zu einer anderen Version des Programms"},
 		"Übernahme ohne Probelauf":    {paket, paketPasswort, "false", http.StatusConflict, "zuerst den Probelauf"},
 		"Übernahme mit anderer Datei": {bauePaket(t, paketPasswort), paketPasswort, "false", http.StatusConflict, "zuerst den Probelauf"},
 	} {
@@ -256,8 +290,8 @@ func TestLitteraPaket_UeberDieTuer(t *testing.T) {
 	if s := (paketTuer{neugestartet}).warte(t); s.Leer || s.Ergebnis != nil {
 		t.Errorf("Stand nach einem Neustart: leer %v, Ergebnis %v, erwartet false und keins", s.Leer, s.Ergebnis)
 	}
-	if n := zaehlePaketzeilen(t, pool); n != ([5]int{2, 3, 1, 1, 1}) {
-		t.Errorf("nach der Übernahme stehen %v Zeilen in der Datenbank, erwartet 2, 3, 1, 1, 1", n)
+	if n := zaehlePaketzeilen(t, pool); n != ([5]int{2, 3, 1, 3, 1}) {
+		t.Errorf("nach der Übernahme stehen %v Zeilen in der Datenbank, erwartet 2, 3, 1, 3, 1", n)
 	}
 	if ergebnisAbgelegt() != 1 {
 		t.Error("die Übernahme legt kein Ergebnis für die Selbstprüfung ab")
@@ -292,14 +326,14 @@ func TestLitteraPaket_UeberDieTuer(t *testing.T) {
 
 	// Ein zweites Mal hält die belegte Datenbank an, mit und ohne Probelauf.
 	rec = tuer.schicke(t, paket, paketPasswort, "true")
-	if rec.Code != http.StatusConflict || !strings.Contains(meldung(t, rec), "2 Titel, 3 Exemplare, 1 Schüler und 1 Ausleihen") {
+	if rec.Code != http.StatusConflict || !strings.Contains(meldung(t, rec), "2 Titel, 3 Exemplare, 1 Schüler und 3 Ausleihen") {
 		t.Errorf("Probelauf nach der Übernahme: Status %d, „%s“, erwartet 409 mit den Zahlen", rec.Code, meldung(t, rec))
 	}
 	if rec = tuer.schicke(t, paket, paketPasswort, "false"); rec.Code != http.StatusConflict {
 		t.Errorf("zweite Übernahme: Status %d, erwartet 409", rec.Code)
 	}
 	tuer.warte(t)
-	if n := zaehlePaketzeilen(t, pool); n != ([5]int{2, 3, 1, 1, 1}) {
+	if n := zaehlePaketzeilen(t, pool); n != ([5]int{2, 3, 1, 3, 1}) {
 		t.Errorf("nach dem zweiten Versuch stehen %v Zeilen in der Datenbank, erwartet dieselben", n)
 	}
 }
@@ -321,6 +355,12 @@ func pruefePaketErgebnis(t *testing.T, s paketStand, probelauf bool) {
 	if e.Schueler != 1 || e.Kollegium != 1 || e.Fotos != 1 || e.FotosFehlen != 0 || e.Ausleihen != 1 {
 		t.Errorf("Leser = %d Schüler, %d Kollegium, %d Fotos, %d ohne Foto, %d Ausleihen, erwartet 1, 1, 1, 0, 1",
 			e.Schueler, e.Kollegium, e.Fotos, e.FotosFehlen, e.Ausleihen)
+	}
+	// Die Altdaten zählen jede Zeile des Pakets außer den Karten: 2 Titel, 4 Exemplare, 2 Leser, je 2
+	// Gruppen und Obergruppen, 1 Verleih, 2 frühere, 1 Abgang, 1 Bestellung.
+	if e.AusleihenFrueher != 2 || e.Ausgesondert != 1 || e.Bestellungen != 1 || e.AltdatenZeilen != 17 {
+		t.Errorf("Vergangenes = %d frühere Ausleihen, %d ausgesonderte Bücher, %d Bestellungen, %d weitere Zeilen, erwartet 2, 1, 1, 17",
+			e.AusleihenFrueher, e.Ausgesondert, e.Bestellungen, e.AltdatenZeilen)
 	}
 }
 

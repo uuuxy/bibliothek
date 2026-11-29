@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -78,30 +79,43 @@ func (m *Mappe) leseTabelle(ort tabellenort) (Tabelle, error) {
 }
 
 // SchreibeCSV schreibt die Tabelle in der Form von mdb-export, die internal/littera liest: Texte in
-// Anführungszeichen, leere Felder ohne, Datum als Monat/Tag/Jahr mit zweistelligem Jahr.
-func (t Tabelle) SchreibeCSV(ziel io.Writer) error {
+// Anführungszeichen, leere Felder ohne, Datum als Monat/Tag/Jahr mit zweistelligem Jahr. Die Spalten in
+// ohne fehlen in der Ausgabe.
+func (t Tabelle) SchreibeCSV(ziel io.Writer, ohne ...string) error {
+	var spalten []int
+	var kopf []string
+	for s, name := range t.Spalten {
+		if !slices.Contains(ohne, name) {
+			spalten, kopf = append(spalten, s), append(kopf, name)
+		}
+	}
 	w := bufio.NewWriter(ziel)
-	if _, err := w.WriteString(strings.Join(t.Spalten, ",") + "\n"); err != nil {
+	if _, err := w.WriteString(strings.Join(kopf, ",") + "\n"); err != nil {
 		return err
 	}
-	var satz []byte
 	for _, zeile := range t.zeilen {
-		satz = satz[:0]
-		for s, feld := range zeile {
-			if s > 0 {
-				satz = append(satz, ',')
-			}
-			text, err := feld.csv(t.typen[s])
-			if err != nil {
-				return fmt.Errorf("spalte %s: %w", t.Spalten[s], err)
-			}
-			satz = append(satz, text...)
+		satz, err := t.satz(zeile, spalten)
+		if err != nil {
+			return err
 		}
-		if _, err := w.Write(append(satz, '\n')); err != nil {
+		if _, err := w.WriteString(satz + "\n"); err != nil {
 			return err
 		}
 	}
 	return w.Flush()
+}
+
+// satz ist eine Zeile der CSV mit den genannten Spalten.
+func (t Tabelle) satz(zeile []wert, spalten []int) (string, error) {
+	felder := make([]string, len(spalten))
+	for i, s := range spalten {
+		text, err := zeile[s].csv(t.typen[s])
+		if err != nil {
+			return "", fmt.Errorf("spalte %s: %w", t.Spalten[s], err)
+		}
+		felder[i] = text
+	}
+	return strings.Join(felder, ","), nil
 }
 
 // Text liest ein Feld als Text, leer bei einem leeren Feld oder einer Spalte, die es nicht gibt.

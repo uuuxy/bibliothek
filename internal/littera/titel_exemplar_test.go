@@ -1,6 +1,7 @@
 package littera
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -99,7 +100,7 @@ func TestLeseExemplare_SignaturUndFremdschluessel(t *testing.T) {
 		t.Fatalf("Exemplare lesen: %v", err)
 	}
 
-	// Das Exemplar ohne Titel-Fremdschluessel bleibt stehen, mit leerem Titel: trenneOhneTitel
+	// Das Exemplar ohne Titel-Fremdschluessel bleibt stehen, mit leerem Titel: ergaenzeFehlendeTitel
 	// nimmt es heraus, und der Schreiber meldet es als FEHLER.
 	if len(ex) != 5 {
 		t.Fatalf("len(ex) = %d, erwartet 5 Exemplare", len(ex))
@@ -216,31 +217,24 @@ func TestCSVMitKommaImFeld(t *testing.T) {
 	}
 }
 
-// Ein Exemplar ohne Titel oder mit einem Titel, den die Tabelle Titel nicht kennt, kommt in die
-// zweite Liste; die übrigen behalten ihre Reihenfolge.
-func TestTrenneOhneTitel(t *testing.T) {
+// Jeder Titel, auf den ein Exemplar zeigt und den es in der Tabelle Titel nicht gibt, entsteht einmal.
+func TestErgaenzeFehlendeTitel(t *testing.T) {
 	titel := []Titel{{ID: "1"}, {ID: "2"}}
-	exemplare := []Exemplar{{ID: "a", TitelID: "1"}, {ID: "b"}, {ID: "c", TitelID: "9"}, {ID: "d", TitelID: "2"}}
-	mitTitel, ohneTitel := trenneOhneTitel(exemplare, titel)
+	exemplare := []Exemplar{{ID: "a", TitelID: "1"}, {ID: "b"}, {ID: "c", TitelID: "9"}, {ID: "d", TitelID: "2"}, {ID: "e", TitelID: "9"}}
+	ergaenzt, fehlend := ergaenzeFehlendeTitel(titel, exemplare)
 
-	kennungen := func(liste []Exemplar) string {
-		var k []string
-		for _, e := range liste {
-			k = append(k, e.ID)
-		}
-		return strings.Join(k, ",")
+	var kennungen []string
+	for _, e := range ergaenzt {
+		kennungen = append(kennungen, e.ID)
 	}
-	if got := kennungen(mitTitel); got != "a,d" {
-		t.Errorf("mit Titel %q, erwartet a,d", got)
-	}
-	if got := kennungen(ohneTitel); got != "b,c" {
-		t.Errorf("ohne Titel %q, erwartet b,c", got)
+	if want := []string{"1", "2", "", "9"}; !slices.Equal(kennungen, want) || fehlend != 2 {
+		t.Errorf("Titel %q, %d ergänzt, erwartet %q und 2", kennungen, fehlend, want)
 	}
 }
 
-// Der ganze Leseweg trennt die Exemplare ohne vorhandenen Titel ab, eines ohne Verweis und eines
-// mit einem Verweis ins Leere, bevor Nummern, Signaturen oder Standorte sie sehen.
-func TestLeseAltbestandMitTrenntExemplareOhneTitel(t *testing.T) {
+// Der ganze Leseweg behält die Exemplare ohne vorhandenen Titel: eines ohne Verweis und eines mit einem
+// Verweis ins Leere.
+func TestLeseAltbestandMitBehaeltExemplareOhneTitel(t *testing.T) {
 	dateien := schreibeExport(t, map[string]string{
 		dateiTitel: "Buchungsnummer,Haupttitel\n17,\"Ein Buch\"\n",
 		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Sig1,Sig2\n" +
@@ -251,11 +245,8 @@ func TestLeseAltbestandMitTrenntExemplareOhneTitel(t *testing.T) {
 	if err != nil {
 		t.Fatalf("leseAltbestandMit: %v", err)
 	}
-	if len(ab.Exemplare) != 1 || ab.Exemplare[0].ID != "1" {
-		t.Errorf("mit Titel: %+v, erwartet nur Exemplar 1", ab.Exemplare)
-	}
-	if len(ab.ExemplareOhneTitel) != 2 {
-		t.Errorf("ohne Titel: %+v, erwartet die Exemplare 2 und 3", ab.ExemplareOhneTitel)
+	if len(ab.Exemplare) != 3 || len(ab.Titel) != 3 || ab.FehlendeTitel != 2 {
+		t.Errorf("%d Exemplare, %d Titel, davon %d ergänzt; erwartet 3, 3, 2", len(ab.Exemplare), len(ab.Titel), ab.FehlendeTitel)
 	}
 }
 

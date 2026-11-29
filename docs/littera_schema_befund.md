@@ -96,11 +96,10 @@ wie das Buch ins Haus kam. An manchem Exemplar steht „Land Hessen" neben der S
 
 **Hinweise** (`Rückgabehinweis`, `AusleihText`, `Bemerkung`, Text): Die beiden ersten zeigt Littera an
 der Theke („1 CD", „Lösungsheft im Buch"), sie sind meist gleich. Die Bemerkung kann alles enthalten,
-auch wer das Exemplar hat oder gespendet hat. Mit `littera-paket -hinweise` kommen sie in die Notiz des
-Exemplars (`internal/littera/hinweis.go`), jeder Text einmal und hinter dem Grund einer Sperre; der
+auch wer das Exemplar hat oder gespendet hat. Sie kommen in die Notiz des Exemplars
+(`internal/littera/hinweis.go`), jeder Text einmal und hinter dem Grund einer Sperre; der
 Wortlaut steht auch in `erweiterte_eigenschaften` unter `littera_hinweis`, denn die Notiz leert das
-Programm, wenn ein gesperrtes oder verlorenes Exemplar zurückkehrt. Die Theke zeigt sie nicht. Was eine
-Person nennt, nimmt `-kein-hinweis` aus; ein Paket ohne `-hinweise` bringt keinen mit.
+Programm, wenn ein gesperrtes oder verlorenes Exemplar zurückkehrt. Die Theke zeigt sie nicht.
 
 ### `Leser` → `leser` — hier ist Vorsicht nötig
 
@@ -327,17 +326,19 @@ Lehrkraft des Jahrgangs 1968 käme als 2068 an. `geburtsdatumAus` holt jedes Dat
 
 ### Was NICHT übernommen wird
 
-E-Mail und Telefon der Schüler, außer der Aufruf nennt sie (`-schueler-mail`, `-telefon`): Für die
-E-Mail führt das Programm die der Eltern, und wem die in Littera gehört, steht dort nicht; für beide
-verlangt die SchDSV eine Einwilligung. Die Anschrift kommt dagegen mit: Mahnung und Rechnung
-brauchen sie, nicht jeder Bericht der LUSD führt sie, und Ehemalige stehen in keinem. Straße und
+Kennwörter und Schlüssel (`littera.GeheimeSpalten`) und wer in Littera gearbeitet hat (Zugriff, Benutzer).
+Aus den Tabellen der Vorgänge fällt der Leser: Wer was ausgeliehen hat, steht an der Ausleihe. Alles
+andere kommt mit, und was kein Feld hat, in die Altdaten ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1).
+
+Für die E-Mail der Schüler führt das Programm die der Eltern; wem die in Littera gehört, steht dort nicht.
+Die Anschrift kommt mit: Mahnung und Rechnung brauchen sie, nicht jeder Bericht der LUSD führt sie, und Ehemalige stehen in keinem. Straße und
 Hausnummer stehen in Littera in einem Feld und kommen so in die Straße. Eine Anschrift aus der LUSD
 ersetzt sie.
 Das Geburtsdatum kommt mit, weil `unique_schueler_name_gebdatum` nur dann greift: Ohne es
 legt der spätere LUSD-Import dieselben Schüler ein zweites Mal an.
 
-Salden der Leser. Die Übernahme liest `Leser.Saldo` nicht, und die Tabellen der Verrechnung gehören
-nicht zu den Quelltabellen. Sperren kommen mit ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1).
+Salden und Verrechnung der Leser werden keine Forderung im Programm; sie stehen in den Altdaten. Sperren
+kommen mit ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1).
 
 Lehrkräfte bekommen einen unzustellbaren Platzhalter unter `.invalid` (RFC 2606) statt
 einer erfundenen Adresse unter der Schuldomäne — die ginge irgendwann an eine echte,

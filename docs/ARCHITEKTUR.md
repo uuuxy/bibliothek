@@ -796,7 +796,8 @@ Vollständig: `schema.sql` und [invarianten.md](invarianten.md).
 | ------------------------------ | --------------------------------------------------------------------------------- |
 | `buecher_titel`                | Katalog mit `erweiterte_eigenschaften JSONB`                                      |
 | `buecher_exemplare`            | Das physische Stück (Barcode, Zustand, Standort, Ausleihbarkeit, letzte Bewegung) |
-| `geloeschte_exemplare`         | Was die Bestandsbücher von einem gelöschten Exemplar behalten, ohne Person; nur über `repository.loescheExemplareMitBuchzeile` |
+| `geloeschte_exemplare`         | Was die Bestandsbücher von einem gelöschten Exemplar behalten, ohne Person; nur über `repository.loescheExemplareMitBuchzeile` und die Übernahme aus Littera |
+| `altdaten`                     | Tabellen aus Littera ohne eigenen Platz, zeilengetreu als CSV in Teilen, ohne Leser; was an einer Person hängt, steht in `leser.altdaten`. Nur die Übernahme schreibt sie |
 | `ausleihen`                    | Ausleihen; `exemplar_id` XOR `geraet_id`; aktiv = `rueckgabe_am IS NULL`          |
 | `leser`, `schueler` (Sicht)    | Alle Entleiher mit `art`; die Sicht filtert `art = 'schueler'` mit `WITH CHECK OPTION` (A10) |
 | `ausweisnummern_ausgeschieden` | Jede `A-`-Nummer, die eine Leserzeile verlassen hat, ohne Person (A13)            |

@@ -94,10 +94,10 @@ func TestLetzteMahnungKommtMit(t *testing.T) {
 	}
 }
 
-// TestZweiteOffeneAusleiheWirdAbgelehnt: uniq_ausleihen_aktiv_exemplar lässt höchstens
+// TestZweiteOffeneAusleiheEndetMitDerJuengeren: uniq_ausleihen_aktiv_exemplar lässt höchstens
 // eine offene Ausleihe je Exemplar zu — ein Buch liegt nicht bei zwei Leuten. Ohne die
 // Vorsortierung liefe die zweite Zeile in einen 23505 mitten im Batch.
-func TestZweiteOffeneAusleiheWirdAbgelehnt(t *testing.T) {
+func TestZweiteOffeneAusleiheEndetMitDerJuengeren(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	s, protokoll := testSchreiber(t, pool, nil)
@@ -114,21 +114,24 @@ func TestZweiteOffeneAusleiheWirdAbgelehnt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("die Doppelbelegung darf den Lauf nicht abbrechen: %v", err)
 	}
-	if bericht.Geschrieben != 1 || bericht.Doppelbelegung != 1 {
-		t.Errorf("1 geschrieben / 1 Doppelbelegung erwartet, gemeldet: %+v", bericht)
+	if bericht.Geschrieben != 2 || bericht.Doppelbelegung != 1 || !bericht.AbgleichOK {
+		t.Errorf("2 geschrieben / 1 Doppelbelegung erwartet, gemeldet: %+v", bericht)
 	}
-	// Es muss die jüngere gewinnen — die ältere ist die Karteileiche.
+	// Offen bleibt die jüngere; die ältere ist die Karteileiche.
 	var schuelerBarcode string
 	err = pool.QueryRow(context.Background(), `
-		SELECT s.barcode_id FROM ausleihen a JOIN schueler s ON s.id = a.schueler_id`).Scan(&schuelerBarcode)
+		SELECT s.barcode_id FROM ausleihen a JOIN schueler s ON s.id = a.schueler_id WHERE a.rueckgabe_am IS NULL`).Scan(&schuelerBarcode)
 	if err != nil {
 		t.Fatalf("Abfrage: %v", err)
 	}
 	if schuelerBarcode != "102" {
-		t.Errorf("die jüngere Ausleihe (Schüler 102) muss gewinnen, gefunden: %s", schuelerBarcode)
+		t.Errorf("die jüngere Ausleihe (Schüler 102) muss offen bleiben, gefunden: %s", schuelerBarcode)
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM ausleihen a JOIN ausleihen j ON j.ausgeliehen_am = a.rueckgabe_am AND j.rueckgabe_am IS NULL`); n != 1 {
+		t.Errorf("%d Ausleihen enden, wo die offene beginnt; erwartet 1", n)
 	}
 	if text := protokoll(); !strings.Contains(text, "littera_id=ALT") {
-		t.Errorf("die verworfene Ausleihe muss im Protokoll stehen:\n%s", text)
+		t.Errorf("die beendete Ausleihe muss im Protokoll stehen:\n%s", text)
 	}
 }
 

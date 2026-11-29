@@ -68,7 +68,9 @@ den Pfad des Buchformulars (`repository.SetzeSchlagworte`): Leerraum wird zusamm
 dieselbe Schreibweise in anderer Groß- und Kleinschreibung ist dasselbe Wort, höchstens 300 je
 Titel. Ein leeres oder zu langes Wort fällt weg, eine längere Liste wird gekürzt — beides mit
 Vermerk im Protokoll; das Buch selbst kommt in jedem Fall an. Die Verweise
-(`Verweise_Schlagworte`, `Verweis_Zu_Schlagworte`) zählt der Lauf nur und nennt sie (docs/OFFEN.md 4.20).
+(`Verweise_Schlagworte`, `Verweis_Zu_Schlagworte`) kommen als Verweise mit: Das Programm führt je Verweis
+ein Ziel, von mehreren gilt das zuerst erfasste. Ein Wort, das selbst an Titeln steht, bleibt
+Schlagwort, eines ohne Ziel kommt nicht mit (`internal/littera/schreiber_verweise.go`).
 **Interessenkreise:** Die Tabellen `Interessenskreis` und `IntZuMed` kommen
 als Schlagworte mit, hinter den Schlagworten des Titels und über denselben Pfad; ein gleichlautendes
 Wort („U plus") zählt einmal. Eine Schule kann darin Zielgruppen führen (Sekundarstufe 1 und 2,
@@ -88,26 +90,22 @@ ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es 
 ohne Vermerk wird zur Spende, wenn seine Erwerbungsart eine ist: `littera-paket -spende 901` (mehrfach)
 nennt die Nummern aus Litteras Tabelle `sonderwerte`. Der Bericht zählt diese Spenden für sich.
 **Hinweise:** Rückgabehinweis, Ausleihtext und Bemerkung eines Exemplars und der Rückgabehinweis seines
-Titels kommen mit `littera-paket -hinweise` in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt
-sie unter „Zustand“, die Theke nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit
-`view_books`. Deshalb vor dem endgültigen Bauen die Liste im Trockenlauf lesen und, was eine Person
-nennt, ausnehmen: `-kein-hinweis 'verliehen an'` (mehrfach) nimmt jeden Text aus, der diese Stelle
-enthält. Das Exemplar steht dann mit seiner Nummer und ohne Wortlaut im Protokoll. Ein gesperrtes oder
-verlorenes Exemplar verliert die Notiz, wenn es zurückkehrt; ein verfügbares behält sie, auch wenn
-jemand seinen Wertverlust einträgt.
+Titels kommen in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt sie unter „Zustand“, die Theke
+nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit `view_books`; der
+Trockenlauf listet sie. Ein gesperrtes oder verlorenes Exemplar verliert die Notiz, wenn es zurückkehrt;
+ein verfügbares behält sie, auch wenn jemand seinen Wertverlust einträgt.
 **Weitere Angaben am Titel:** Reihe, Sprache, Umfang, Annotation, Beigaben, Erscheinungsort, Fußnote und
 die übrigen Spalten, für die das Programm kein Feld hat, stehen nach der Übernahme unverändert bei der
 Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `littera_…`,
 `internal/littera/titelangaben.go`). Die Oberfläche zeigt sie nicht. Reihe und Sprache sind am Titel
 Nummern; als Wort kommen sie mit, wenn die Mappe die Tabellen `Reihe` und `Sprache` trägt.
-**Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt Litteras drei Info-Feldern. Drei
-Angaben kommen nur mit, wenn der Aufruf sie nennt: `-telefon` (die Nummern der Schüler),
-`-schueler-mail` (ihre E-Mail, als Eltern-E-Mail) und `-kuerzel` (siehe unten). Telefon und E-Mail darf
-die Schule nur mit Einwilligung führen (SchDSV, Anlage 1, 1.5 und 1.15). Das Kollegium führt beides
-nicht.
+**Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt Litteras drei Info-Feldern, das
+Telefon ebenso, beim Kollegium dazu das Geburtsdatum. Die E-Mail eines Schülers kommt als die seiner
+Eltern. Telefon und E-Mail der Schüler darf die Schule nur mit Einwilligung führen (SchDSV, Anlage 1,
+1.5 und 1.15).
 **Kürzel und Konten:** Littera hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
-Lesers, sonst im zweiten Titel. Mit `-kuerzel` wird es die LDAP-Kennung ihres Kontos, und sie kann sich
-bei „Mein Portal“ anmelden. Ein Kürzel, das Littera bei zwei Personen führt oder das schon zu einem
+Lesers, sonst im zweiten Titel. Es wird die LDAP-Kennung ihres Kontos, und sie kann sich bei „Mein
+Portal“ anmelden. Ein Kürzel, das Littera bei zwei Personen führt oder das schon zu einem
 anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Littera führt auch Kürzel von
 Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in Littera ohne Kürzel
 steht, meldet sich sonst am Konto des Vorgängers an. Die Konten deshalb vor der ersten Anmeldung unter
@@ -115,6 +113,27 @@ Benutzer & Rechte durchsehen. Wer am Server schon ein Konto hat (erkannt am Kür
 Nachnamen, sonst an der E-Mail, sonst am Namen), bekommt Ausweis und Ausleihen an dessen Leserzeile;
 Rolle, Anmeldung und Adresse bleiben (`internal/littera/konten.go`). Passen zwei Konten gleich gut, steht
 die Person für sich, mit Warnung im Protokoll; zusammengeführt wird in der Akte.
+**Frühere Ausleihen:** Aus `ExemplarHistorie` kommt jede zurückgegebene Ausleihe mit Buch, Leser,
+Ausgabe und Rückgabe. Eine Zeile ohne Rückgabe ist in Littera eine verlängerte Ausleihe und endet mit der
+nächsten desselben Buchs. Eine Frist führt Littera dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
+Leser es in Littera nicht mehr gibt, der kommt ohne Person. Danach gelten die Löschfristen des Programms
+(Einstellungen → Datenschutz & Sitzung): In der ersten Nacht trennt der Lauf der Lesehistorie, was älter
+ist, von der Person; soll sie bleiben, steht die Frist vor der Übernahme auf 0.
+**Ausgesonderte Bücher:** Aus `Abgang` kommt jedes Buch, das im Bestand war, in die Bestandsbücher
+(`geloeschte_exemplare`), mit der Nummer seines Etiketts, dem Topf aus dem Vermerk oder der Regel des
+Programms und einem der vier Gründe (`littera.abgangsgrund`). Ohne Zugangsdatum steht es im Abgangsbuch,
+aber in keinem Zugangsbuch.
+**Bestellungen:** Aus `BestellungenMetaData` kommt jede Bestellung mit Bestelldatum in die
+Bestellhistorie (`herkunft = 'littera'`), ihre Exemplare hängen an ihr. Sie warten auf keine Bestätigung,
+und eine Mail geht nicht hinaus. Was keine Bestellung hat, behält seinen Lieferanten am Exemplar; das
+Zugangsbuch nennt ihn.
+**Altdaten:** Alles, wofür das Programm kein Feld hat, kommt zeilengetreu mit
+(`internal/littera/altdaten.go`): was an einer Person hängt, in `leser.altdaten` (Auskunft, Anonymisierung
+und Zusammenführen kennen die Spalte), alles andere als CSV in Teilen in die Tabelle `altdaten`. Dort
+steht kein Leser: Wer was ausgeliehen hat, steht an der Ausleihe, die Hinweise stehen am Exemplar, und wer
+in Littera gearbeitet hat, kommt nicht mit. Nur die Bestelldokumente nennen Adresse und Nachricht dessen,
+der bestellt hat. Die Oberfläche zeigt die Altdaten nicht; gelesen werden sie in der Datenbank
+(`SELECT inhalt FROM altdaten WHERE tabelle = 'Statistik' ORDER BY teil`).
 **Standorte:** Jedes Exemplar kommt mit seinem
 Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: am Exemplar
 (`Sonderstandort`, etwa „Videoschrank") und am Titel, wo die Bibliothek ihn als dritten
@@ -246,17 +265,19 @@ aller Leser (PDF) und den gepackten Fotoordner, und baut daraus eine verschlüss
 ```bash
 go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Fotos.zip \
   -gruppe 'Gruppe ohne Art=Schüler' -vermerk 'Musterkreis=schultraeger' -kein-standort 'Hörbuch' \
-  -spende 901 -hinweise -kein-hinweis 'verliehen an' -kuerzel -telefon -schueler-mail \
-  -ziel Uebernahme.littera
+  -spende 901 -ziel Uebernahme.littera
 ```
 
 - **Wo:** am Arbeitsrechner, nicht am Server. Gebraucht werden `pdftotext`, `pdftoppm` (poppler) und
   `zbarimg` (zbar); der Etikettendruck dauert einige Minuten.
 - **Mehrere Mappen:** `-mappe` darf mehrfach stehen. Steht eine Tabelle in zweien, gilt die zuerst
   genannte.
-- **Was entsteht:** die Tabellen als CSV, die Fotos als WebP, dazu die Entscheidungen des Laufs
-  (`-gruppe`, `-vermerk`, `-kein-standort`, `-spende`, `-hinweise`, `-kein-hinweis`, `-kuerzel`,
-  `-telefon`, `-schueler-mail`). Wer die Datei einspielt, trifft keine mehr. Verschlüsselt wie die Sicherungen (`internal/backupkrypto`).
+- **Was entsteht:** jede Tabelle als CSV (`littera.Quelltabellen`), ohne Kennwörter und Schlüssel, die
+  Fotos als WebP, dazu die Zuordnungen des Aufrufs (`-gruppe`, `-vermerk`, `-kein-standort`, `-spende`).
+  Weglassen lässt sich nichts; wer die Datei einspielt, entscheidet nichts. Verschlüsselt wie die
+  Sicherungen (`internal/backupkrypto`). Eine gefüllte Tabelle der Mappe, die weder im Paket noch eine
+  Sicht auf andere ist, nennt der Befehl als „ohne Platz“. Die Fassung des Pakets passt zu genau einer
+  Fassung des Programms; ein Programm davor weist es ab.
 - **Das Passwort** nennt der Befehl am Ende, es steht nirgends sonst. Es geht auf einem anderen Weg
   zur Schule als die Datei.
 - **Ausweise:** Der Befehl hält an, wenn sich ein Etikett nicht eindeutig einem Strichcode zuordnen
@@ -264,7 +285,8 @@ go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Foto
   anderen Kind) oder wenn `FremdLeserNummer` in Littera schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
   ohne Fotos.
 - **Prüfung:** Vor dem Schreiben öffnet er das Paket wieder und liest es wie die Übernahme;
-  Lesergruppen ohne Art halten ihn an; unbekannte Eigentumsvermerke, Spenden und Hinweise zählt er.
+  Lesergruppen ohne Art halten ihn an; unbekannte Eigentumsvermerke, Spenden, Hinweise, frühere
+  Ausleihen, ausgesonderte Bücher und Bestellungen zählt er.
   `littera-altbestand -paket … -trocken` zeigt den ganzen Trockenlauf, auch die Standorte und Hinweise.
 - **Ausgabe:** Zählungen und Gruppennamen, kein Leser. Das Paket und seine Quellen tragen alle
   Schülerdaten: nie ins Repository (`scripts/git-hooks/keine-daten.sh`), und wie lange sie bleiben,
@@ -295,7 +317,8 @@ Was die Probe tut, in dieser Reihenfolge:
    und eine Übernahme ohne Probelauf weist es ab, der Probelauf schreibt nichts und nennt dieselben
    Zahlen wie die Übernahme, ein zweiter Versuch wird abgewiesen.
 5. **Vergleich mit dem Paket:** jeder Titel, jedes Exemplar, jeder Leser, jede Ausleihe und jedes
-   Foto ist angekommen oder mit Grund gezählt; kein Titel mit einem Nichtsortierzeichen, kein Titel
+   Foto ist angekommen; jede frühere Ausleihe, jedes ausgesonderte Buch und jede Bestellung steht da wie
+   in Littera, und zu jeder Tabelle jede Zeile und jede Spalte (`probe_alles.py`); kein Titel mit einem Nichtsortierzeichen, kein Titel
    mit Leerraum in Folge, die Auflage an jedem Titel wie in Littera; das Protokoll nach Grund
    gezählt, ohne Werte.
 6. **Theke,** über das interne Netz so angesprochen wie von der Oberfläche: Etikettenwerte je

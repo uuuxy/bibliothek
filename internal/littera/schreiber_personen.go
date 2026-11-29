@@ -56,10 +56,11 @@ type Zielleser struct {
 // Die Anschrift steht auf Mahnung und Rechnung. Bis zum ersten LUSD-Import ist Littera ihre einzige
 // Quelle, für Ehemalige bleibt sie es. Littera führt Straße und Hausnummer in einem Feld; sie
 // kommen so in die Straße, wie aus dem Bericht All_Inklusiv der LUSD, der sie später ersetzt.
-// Das Kollegium führt keine (chk_leser_anschrift_nur_schueler), auch kein Telefon.
+// Das Kollegium führt keine (chk_leser_anschrift_nur_schueler); was Littera davon führt, steht in den
+// Altdaten der Person (altdaten.go).
 //
-// Telefon und E-Mail der Schüler kommen nur auf ausdrückliche Angabe mit (leserregel). Für die E-Mail
-// führt das Programm die der Eltern, und wem die in Littera gehört, steht dort nicht.
+// Das Telefon hat jeder Leser. Für die E-Mail des Schülers führt das Programm die der Eltern; wem die
+// in Littera gehört, steht dort nicht.
 const sqlSchuelerEinfuegen = `
 	INSERT INTO schueler
 		(barcode_id, vorname, nachname, klasse, geburtsdatum,
@@ -89,14 +90,16 @@ const sqlKontoEinfuegen = `
 	RETURNING leser_id`
 
 const sqlLeserzeileNachtragen = `
-	UPDATE leser SET barcode_id = COALESCE($1, barcode_id), art = $2, bemerkung = COALESCE(bemerkung, $4) WHERE id = $3`
+	UPDATE leser SET barcode_id = COALESCE($1, barcode_id), art = $2, bemerkung = COALESCE(bemerkung, $4),
+		telefon = COALESCE(telefon, $5), geburtsdatum = COALESCE(geburtsdatum, $6::date)
+	WHERE id = $3`
 
 // Praktikum und Fachbereich bekommen kein Konto (leserart.HatKonto), nur die Leserzeile, an
 // der ihre Ausleihen hängen. Eine Platzhalter-Adresse brauchen sie nicht, weil sie sich nicht
 // anmelden.
 const sqlLeserOhneKontoEinfuegen = `
-	INSERT INTO leser (barcode_id, vorname, nachname, art, erstellt_am, bemerkung)
-	VALUES ($1,$2,$3,$4,$5,$6)
+	INSERT INTO leser (barcode_id, vorname, nachname, art, erstellt_am, bemerkung, telefon, geburtsdatum)
+	VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
 	RETURNING id`
 
 // schreibePersonen überträgt jeden Leser: Schüler (auch „Abgegangen" und „Im Ausland") in
@@ -125,7 +128,7 @@ func (s *schreiber) schreibePersonen(ctx context.Context, ab *Altbestand) (Perso
 		belegteAusweise: map[string]bool{}, verbrauchteAusweise: map[string]bool{},
 		belegteMails: map[string]bool{}, buchBarcodes: map[string]bool{},
 		karten: ab.Ausweisnummern, mehrereKarten: map[string]bool{},
-		konten: kontenlauf{mitKuerzel: ab.leserregel.Kuerzel}, regel: ab.leserregel}
+	}
 	for _, id := range ab.AusweisMehrfach {
 		lauf.mehrereKarten[id] = true
 	}
@@ -182,7 +185,6 @@ type personenlauf struct {
 	mehrereKarten map[string]bool
 	// konten kennt die Konten, die schon bestanden, und vergibt die Kürzel (konten.go).
 	konten kontenlauf
-	regel  leserregel
 }
 
 // belegeVor liest die schon vergebenen Ausweisnummern und Adressen ein — dieselbe
@@ -395,8 +397,12 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 			return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 		}
 	}
+	geburtsdatum, err := p.geburtsdatumKollegium(ctx, tx, l)
+	if err != nil {
+		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
+	}
 	tag, err := tx.Exec(ctx, sqlLeserzeileNachtragen,
-		p.nummer(l, konto), l.Art.zielArt(), ziel.LeserID, uebernahme.Nullbar(l.Bemerkung))
+		p.nummer(l, konto), l.Art.zielArt(), ziel.LeserID, uebernahme.Nullbar(l.Bemerkung), p.telefon(l), geburtsdatum)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
@@ -407,6 +413,25 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: die Leserzeile fehlt", l.ID)
 	}
 	return ziel, nil
+}
+
+// geburtsdatumKollegium ist das Geburtsdatum einer Person im Kollegium, nil ohne. Steht dieselbe Person
+// schon einmal da, trägt die zweite Zeile keines: Name und Geburtsdatum gibt es unter den Lesern ohne
+// LUSD-Nummer nur einmal (unique_schueler_name_gebdatum).
+func (p *personenlauf) geburtsdatumKollegium(ctx context.Context, tx pgx.Tx, l Leser) (*time.Time, error) {
+	geboren, ok := geburtsdatumAus(l.Geburtsdatum, p.s.opt.Jetzt)
+	if !ok {
+		return nil, nil
+	}
+	var vergeben bool
+	err := tx.QueryRow(ctx, `
+		SELECT EXISTS (SELECT 1 FROM leser WHERE geburtsdatum = $1::date AND deleted_at IS NULL AND lusd_id IS NULL
+		                  AND suchnorm(vorname) = suchnorm($2) AND suchnorm(nachname) = suchnorm($3))`,
+		geboren, l.Vorname, l.Nachname).Scan(&vergeben)
+	if err != nil || vergeben {
+		return nil, err
+	}
+	return &geboren, nil
 }
 
 // nummer ist die Ausweisnummer einer Lehrkraft, nil, wo die an ihrem Konto schon stimmt: Littera führt
@@ -423,38 +448,37 @@ func (p *personenlauf) nummer(l Leser, konto vorhandenesKonto) *string {
 	return uebernahme.Nullbar(p.ausweis(l))
 }
 
-// telefon sind die Nummern des Schülers, wenn das Paket sie mitnimmt.
+// telefon sind die Nummern des Lesers.
 func (p *personenlauf) telefon(l Leser) *string {
-	if !p.regel.Telefon {
-		return nil
-	}
 	return p.kuerzeNullbar(l, "telefon", l.Telefon, uebernahme.MaxFreitext)
 }
 
-// elternMail ist die E-Mail des Schülers, wenn das Paket sie mitnimmt; was keine Adresse ist, bleibt
-// draußen.
+// elternMail ist die E-Mail des Schülers; was keine Adresse ist, steht nur in seinen Altdaten.
 func (p *personenlauf) elternMail(l Leser) *string {
 	adresse := kleinOhneRand(l.EMail)
-	if !p.regel.SchuelerMail || adresse == "" {
+	if adresse == "" {
 		return nil
 	}
-	if gelesen, err := mail.ParseAddress(adresse); err != nil || gelesen.Address != adresse {
-		p.s.prot.Warnung(l.ID, l.Lesernummer, "die E-Mail ist keine Adresse; nicht übernommen, in Littera nachsehen")
+	if !istMailadresse(adresse) {
+		p.s.prot.Warnung(l.ID, l.Lesernummer, "die E-Mail ist keine Adresse; sie steht bei den Altdaten der Person")
 		return nil
 	}
 	return p.kuerzeNullbar(l, "eltern_email", adresse, uebernahme.MaxFreitext)
 }
 
 // schreibeOhneKonto legt Praktikum und Fachbereich als Leserzeile ohne Konto an. Ausweis und
-// Name wie im Kollegium; kein Geburtsdatum, keine Klasse (chk_leser_schueler_pflichtfelder
-// gilt nur für Schüler).
+// Name wie im Kollegium; keine Klasse (chk_leser_schueler_pflichtfelder gilt nur für Schüler).
 func (p *personenlauf) schreibeOhneKonto(ctx context.Context, tx pgx.Tx, l Leser) (Zielleser, error) {
+	geburtsdatum, err := p.geburtsdatumKollegium(ctx, tx, l)
+	if err != nil {
+		return Zielleser{}, fmt.Errorf("beim Konto %s: %w", l.ID, err)
+	}
 	var leserID string
-	err := tx.QueryRow(ctx, sqlLeserOhneKontoEinfuegen,
+	err = tx.QueryRow(ctx, sqlLeserOhneKontoEinfuegen,
 		uebernahme.Nullbar(p.ausweis(l)),
 		p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
 		p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
-		l.Art.zielArt(), p.s.opt.Jetzt, uebernahme.Nullbar(l.Bemerkung),
+		l.Art.zielArt(), p.s.opt.Jetzt, uebernahme.Nullbar(l.Bemerkung), p.telefon(l), geburtsdatum,
 	).Scan(&leserID)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("beim Konto %s: %w", l.ID, err)
@@ -561,6 +585,12 @@ func (p *personenlauf) kuerze(l Leser, feld, wert string, grenze int) string {
 
 func (p *personenlauf) kuerzeNullbar(l Leser, feld, wert string, grenze int) *string {
 	return uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: p.s.prot, QuellID: l.ID, Kennung: l.Lesernummer, Feld: feld, Wert: wert, Max: grenze})
+}
+
+// istMailadresse sagt, ob der Text genau eine Adresse ist.
+func istMailadresse(adresse string) bool {
+	gelesen, err := mail.ParseAddress(adresse)
+	return err == nil && gelesen.Address == adresse
 }
 
 // kleinOhneRand bringt eine Adresse auf die Form, in der benutzer.email verglichen wird.

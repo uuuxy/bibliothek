@@ -95,7 +95,7 @@ type zusammenfuehrenZeile struct {
 	id, barcode, vorname, nachname, klasse             string
 	geburtsdatum, eintritt                             *time.Time
 	strasse, hausnummer, plz, ort, elternEmail, lusdID *string
-	telefon, bemerkung                                 *string
+	telefon, bemerkung, altdaten                       *string
 	bestaetigtAm                                       *time.Time
 	anonymisiert                                       bool
 	gesperrt, manuellGesperrt, abgaenger               bool
@@ -122,13 +122,13 @@ func ladeZusammenfuehrenZeile(ctx context.Context, tx pgx.Tx, id string) (*zusam
 	err := tx.QueryRow(ctx, `
 		SELECT id, COALESCE(barcode_id, ''), vorname, nachname, COALESCE(klasse, ''),
 		       geburtsdatum, schul_eintritt_am,
-		       strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung, lusd_id, lusd_bestaetigt_am,
+		       strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung, altdaten::text, lusd_id, lusd_bestaetigt_am,
 		       anonymized_at IS NOT NULL,
 		       ist_gesperrt, COALESCE(is_manually_blocked, false), ist_abgaenger, block_reason,
 		       abgaenger_seit, COALESCE(abgaenger_jahr, 0), art
 		FROM leser WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`, id).Scan(
 		&z.id, &z.barcode, &z.vorname, &z.nachname, &z.klasse, &z.geburtsdatum, &z.eintritt,
-		&z.strasse, &z.hausnummer, &z.plz, &z.ort, &z.elternEmail, &z.telefon, &z.bemerkung, &z.lusdID, &z.bestaetigtAm,
+		&z.strasse, &z.hausnummer, &z.plz, &z.ort, &z.elternEmail, &z.telefon, &z.bemerkung, &z.altdaten, &z.lusdID, &z.bestaetigtAm,
 		&z.anonymisiert, &z.gesperrt, &z.manuellGesperrt, &z.abgaenger, &z.sperrgrund,
 		&z.abgaengerSeit, &z.abgaengerJahr, &z.art)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -556,6 +556,8 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 			lusd_id = $12, lusd_bestaetigt_am = $13,
 			abgaenger_jahr = CASE WHEN art = 'schueler' THEN $14::integer ELSE NULL END,
 			telefon = $17, bemerkung = $18,
+			-- Beide Listen hintereinander; ohne eine bleibt die andere.
+			altdaten = COALESCE($19::jsonb || $20::jsonb, $19::jsonb, $20::jsonb),
 			ist_abgaenger = false, abgaenger_seit = NULL,
 			is_manually_blocked = COALESCE(is_manually_blocked, false) OR $15,
 			ist_gesperrt = CASE
@@ -582,7 +584,8 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 		erster(p.Fuehrend.ort, p.Andere.ort), erster(p.Fuehrend.elternEmail, p.Andere.elternEmail),
 		erster(p.Fuehrend.lusdID, p.Andere.lusdID), ersteZeit(p.Fuehrend.bestaetigtAm, p.Andere.bestaetigtAm), p.AbgaengerJahr,
 		p.Quelle.manuellGesperrt, p.Quelle.sperrgrund,
-		erster(p.Fuehrend.telefon, p.Andere.telefon), beide(p.Fuehrend.bemerkung, p.Andere.bemerkung))
+		erster(p.Fuehrend.telefon, p.Andere.telefon), beide(p.Fuehrend.bemerkung, p.Andere.bemerkung),
+		p.Fuehrend.altdaten, p.Andere.altdaten)
 	if err != nil {
 		return fmt.Errorf("ziel schreiben: %w", err)
 	}

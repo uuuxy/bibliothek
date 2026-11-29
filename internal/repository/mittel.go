@@ -36,5 +36,9 @@ const exemplarTopfHerkunftSQL = `CASE WHEN e.eigentum IS NOT NULL THEN e.eigentu
 // Faustregel aus dem Titel ist dafür kein Nachweis. Dieselben Aliasse wie ExemplarTopfSQL.
 const exemplarTopfBelegtSQL = `COALESCE(e.eigentum, bv_topf.mittel)`
 
+// exemplarLieferantSQL ist der Lieferant eines Exemplars in den Bestandsbüchern: der seiner Bestellung,
+// sonst der, den Littera am Exemplar führte. Dieselben Aliasse wie ExemplarTopfSQL.
+const exemplarLieferantSQL = `COALESCE(bv_topf.lieferant_name, e.erweiterte_eigenschaften->>'littera_lieferant', '')`
+
 // ExemplarTopfJoin hängt die Bestellung des Exemplars an, aus der ExemplarTopfSQL liest.
 const ExemplarTopfJoin = `LEFT JOIN bestellungen_verlauf bv_topf ON bv_topf.id = e.bestellung_id`

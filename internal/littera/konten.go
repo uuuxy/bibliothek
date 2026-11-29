@@ -15,19 +15,8 @@ import (
 // halten eine Übernahme nicht an (PruefeLeereDatenbank); am Server der Schule stehen die der
 // Bücherei und derer, die sich schon angemeldet haben.
 
-// leserregel sagt, was am Leser nur mitkommt, wenn der Aufruf es nennt.
-type leserregel struct {
-	// Kuerzel macht das Kürzel der Lehrkraft zur Kennung ihres Kontos: Damit meldet sie sich am
-	// Verzeichnisdienst der Schule an.
-	Kuerzel bool
-	// SchuelerMail legt die E-Mail des Schülers als die der Eltern ab, Telefon seine Nummern. Beides
-	// darf die Schule nur mit Einwilligung führen (SchDSV, Anlage 1, 1.5 und 1.15).
-	SchuelerMail, Telefon bool
-}
-
 // kontenlauf hält die Konten zusammen, die vor dem Lauf bestanden, und die Kürzel des Altbestands.
 type kontenlauf struct {
-	mitKuerzel bool
 	// vorher sind die Konten, die schon bestanden: Nur an sie hängt der Lauf eine Person, nie an ein
 	// Konto, das er selbst angelegt hat.
 	vorher []string
@@ -80,7 +69,7 @@ func (k *kontenlauf) zaehleKuerzel(leser []Leser) {
 // Littera bei zwei Personen führt oder das schon zu einem Konto gehört, bekommt niemand: Wer sich
 // damit anmeldet, stünde sonst vor den Büchern eines anderen.
 func (k *kontenlauf) kuerzel(l Leser) string {
-	if !k.mitKuerzel || !leserart.HatKonto(l.Art.zielArt()) || k.istOffen(l) {
+	if !leserart.HatKonto(l.Art.zielArt()) || k.istOffen(l) {
 		return ""
 	}
 	return l.Kuerzel
@@ -89,7 +78,7 @@ func (k *kontenlauf) kuerzel(l Leser) string {
 // istOffen sagt, ob das Kürzel der Person nicht mitkommt, weil es nicht ihr allein gehört.
 func (k *kontenlauf) istOffen(l Leser) bool {
 	klein := strings.ToLower(l.Kuerzel)
-	return k.mitKuerzel && klein != "" && (k.mehrfach[klein] || k.belegt[klein])
+	return klein != "" && (k.mehrfach[klein] || k.belegt[klein])
 }
 
 // sqlVorhandenesKonto findet die Konten einer Person unter denen, die schon bestanden, das sicherste
@@ -164,14 +153,14 @@ type LeserBilanz struct {
 // ZaehleLeserangaben zählt ohne die Datenbank, was die Übernahme am Leser mitnähme.
 func ZaehleLeserangaben(ab *Altbestand) LeserBilanz {
 	var b LeserBilanz
-	konten := kontenlauf{mitKuerzel: ab.leserregel.Kuerzel}
+	konten := kontenlauf{}
 	konten.zaehleKuerzel(ab.Leser)
 	for _, l := range ab.Leser {
 		art := l.Art.zielArt()
-		if leserart.IstSchueler(art) && ab.leserregel.Telefon && l.Telefon != "" {
+		if l.Telefon != "" {
 			b.Telefon++
 		}
-		if leserart.IstSchueler(art) && ab.leserregel.SchuelerMail && l.EMail != "" {
+		if leserart.IstSchueler(art) && l.EMail != "" {
 			b.SchuelerMail++
 		}
 		if l.Bemerkung != "" {

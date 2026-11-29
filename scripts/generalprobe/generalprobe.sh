@@ -108,17 +108,19 @@ code=0; im_netz uebernahme.py || code=$?
 pruefe "$code" 0 "Übernahme ohne Abweichung"
 [ -f "$ARBEIT/probe/uebernahme.json" ] || abbruch "Die Übernahme kam nicht zu Ende"
 zahl() { wert uebernahme.json "d['$1']"; }
-pruefe "$(sql 'SELECT count(*) FROM buecher_titel')" "$(zeilen titel)" "jeder Titel des Pakets steht in der Datenbank"
+alles() { python3 "$HIER/probe_alles.py" "$1" "$ARBEIT/export" "${@:2}"; }
+pruefe "$(sql 'SELECT count(*) FROM buecher_titel')" "$(($(zeilen titel) + $(alles fehlende)))" \
+	"jeder Titel des Pakets steht in der Datenbank, dazu $(alles fehlende), die nur an ihren Exemplaren stehen"
 pruefe "$(sql 'SELECT count(*) FROM buecher_exemplare')" "$(zahl exemplare)" "so viele Exemplare, wie die Übernahme nennt"
-pruefe "$(($(zahl exemplare) + $(zahl exemplare_bedarf) + $(zahl exemplare_ohne_titel)))" "$(zeilen exemplar)" \
-	"jedes Exemplar des Pakets ist angekommen oder mit Grund gezählt"
+pruefe "$(($(zahl exemplare) + $(zahl exemplare_bedarf)))" "$(zeilen exemplar)" \
+	"jedes Exemplar des Pakets ist angekommen oder nur als Bedarf erfasst"
 pruefe "$(($(zahl schueler) + $(zahl kollegium) + $(zahl leser_leer)))" "$(zeilen leser)" \
 	"jeder Leser des Pakets ist angekommen oder leer"
 pruefe "$(sql "SELECT count(*) FROM leser WHERE id NOT IN (SELECT leser_id FROM benutzer
 	WHERE email = 'probe-admin@test.local' AND leser_id IS NOT NULL)")" "$(($(zahl schueler) + $(zahl kollegium)))" \
 	"so viele Leser in der Datenbank"
-pruefe "$(($(zahl ausleihen) + $(zahl ausleihen_fehlen)))" "$(zeilen verleih)" "jede Ausleihe des Pakets ist angekommen oder mit Grund gezählt"
-pruefe "$(sql 'SELECT count(*) FROM ausleihen')" "$(zahl ausleihen)" "so viele Ausleihen in der Datenbank"
+pruefe "$(zahl ausleihen) $(zahl ausleihen_fehlen)" "$(zeilen verleih) 0" "jede Ausleihe des Pakets ist angekommen"
+pruefe "$(sql 'SELECT count(*) FROM ausleihen')" "$(($(zahl ausleihen) + $(zahl ausleihen_frueher)))" "so viele Ausleihen in der Datenbank"
 pruefe "$(zahl fotos_fehlen) $(sql 'SELECT count(*) FROM schueler_fotos')" "0 $(zahl fotos)" "jedes Foto steht am Leser"
 # Litteras Nichtsortierzeichen („¬Die¬ schwarze Katze") gehören weder zum Titel noch zum Namen.
 pruefe "$(sql "SELECT count(*) FROM buecher_titel WHERE concat(titel, untertitel, autor) LIKE '%¬%'")" 0 \
@@ -134,7 +136,7 @@ auflagen="$(python3 "$HIER/probe_host.py" auflage "$ARBEIT/export" "$ARBEIT/aufl
 read -r abweichend verglichen im_export <<<"$auflagen"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
 	"die Auflage steht an jedem Titel wie in Littera (im Paket: $im_export Titel mit Auflage)"
-# Was Littera am Leser führt: Anschrift und Telefon für Mahnung und Rechnung (das Kollegium hat keine),
+# Was Littera am Leser führt: Anschrift (das Kollegium hat keine) und Telefon für Mahnung und Rechnung,
 # E-Mail, Bemerkung und das Kürzel, mit dem sich eine Lehrkraft anmeldet. Verglichen wird je Leser.
 sql "SELECT json_build_object('id', coalesce(substr(l.lusd_id, 9), ''), 'ausweis', coalesce(l.barcode_id, ''), 'art', l.art,
 	'strasse', coalesce(l.strasse, ''), 'plz', coalesce(l.plz, ''), 'ort', coalesce(l.ort, ''), 'telefon', coalesce(l.telefon, ''),
@@ -147,19 +149,49 @@ read -r abweichend verglichen strasse telefon mail bemerkung kuerzel <<<"$leser"
 pruefe "$abweichend von $verglichen" "0 von $(($(zahl schueler) + $(zahl kollegium)))" \
 	"was Littera am Leser führt, steht an jedem (Straße $strasse, Telefon $telefon, E-Mail $mail, Bemerkung $bemerkung, Kürzel $kuerzel)"
 # Was Littera am Titel führt und wofür das Programm kein Feld hat.
-sql "SELECT erweiterte_eigenschaften FROM buecher_titel" >"$ARBEIT/titelangaben.txt"
+sql "SELECT erweiterte_eigenschaften || jsonb_build_object('isbn', coalesce(isbn, '')) FROM buecher_titel" >"$ARBEIT/titelangaben.txt"
 angaben="$(python3 "$HIER/probe_host.py" titel "$ARBEIT/export" "$ARBEIT/titelangaben.txt")" || abbruch "Vergleich der Titel scheiterte"
 read -r abweichend verglichen mit_angabe mit_reihe <<<"$angaben"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
 	"die weiteren Angaben stehen an jedem Titel wie in Littera ($mit_angabe mit einer Angabe, $mit_reihe mit Reihe)"
-# Hinweis und Spende, wie das Paket sie entscheidet; verglichen wird je Exemplar.
+# Hinweis, Lieferant und Spende; verglichen wird je Exemplar.
 sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'littera_id', 'notiz', coalesce(zustand_notiz, ''),
-	'hinweis', coalesce(erweiterte_eigenschaften->>'littera_hinweis', ''), 'eigentum', coalesce(eigentum, ''))
+	'hinweis', coalesce(erweiterte_eigenschaften->>'littera_hinweis', ''), 'eigentum', coalesce(eigentum, ''),
+	'lieferant', coalesce(erweiterte_eigenschaften->>'littera_lieferant', ''))
 	FROM buecher_exemplare" >"$ARBEIT/exemplare.txt"
 exemplare="$(python3 "$HIER/probe_host.py" exemplar "$ARBEIT/export" "$ARBEIT/exemplare.txt")" || abbruch "Vergleich der Exemplare scheiterte"
 read -r abweichend verglichen mit_hinweis gespendet <<<"$exemplare"
 pruefe "$abweichend von $verglichen" "0 von $(zahl exemplare)" \
-	"Hinweis und Spende stehen an jedem Exemplar wie in Littera ($mit_hinweis mit Hinweis, $gespendet als Spende)"
+	"Hinweis, Lieferant und Spende stehen an jedem Exemplar wie in Littera ($mit_hinweis mit Hinweis, $gespendet als Spende)"
+# Was nicht mehr läuft oder nicht mehr im Bestand ist, Zeile für Zeile.
+sql "WITH nummern AS MATERIALIZED (SELECT id, altdaten->0->'Leser'->0->>'Buchungsnummer' AS nr FROM leser)
+	SELECT json_build_array(e.erweiterte_eigenschaften->>'littera_id', (a.ausgeliehen_am AT TIME ZONE 'UTC')::date,
+	(a.rueckgabe_am AT TIME ZONE 'UTC')::date, coalesce(n.nr, ''))
+	FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id LEFT JOIN nummern n ON n.id = a.schueler_id
+	WHERE a.rueckgabe_frist = a.rueckgabe_am" >"$ARBEIT/frueher.txt"
+vergleich="$(alles frueher "$ARBEIT/frueher.txt")" || abbruch "Vergleich der früheren Ausleihen scheiterte"
+read -r abweichend verglichen ohne_leser <<<"$vergleich"
+pruefe "$abweichend von $verglichen" "0 von $(zahl ausleihen_frueher)" \
+	"jede frühere Ausleihe steht mit Buch, Leser und beiden Daten da wie in Littera ($ohne_leser ohne Leser, den gibt es in Littera nicht mehr)"
+sql "SELECT json_build_array(barcode, titel, signatur, coalesce(zugang_am::text, ''), (abgang_am AT TIME ZONE 'UTC')::date)
+	FROM geloeschte_exemplare" >"$ARBEIT/abgang.txt"
+vergleich="$(alles abgang "$ARBEIT/abgang.txt")" || abbruch "Vergleich der ausgesonderten Bücher scheiterte"
+read -r abweichend verglichen nie <<<"$vergleich"
+pruefe "$abweichend von $verglichen" "0 von $(zahl ausgesondert)" \
+	"jedes ausgesonderte Buch steht im Abgangsbuch wie in Littera ($nie nie eingetroffene nur in den Altdaten)"
+sql "SELECT json_build_array((b.bestelldatum AT TIME ZONE 'UTC')::date, b.gesamtbetrag::text, coalesce((SELECT string_agg(
+	e.erweiterte_eigenschaften->>'littera_id', ' ' ORDER BY e.erweiterte_eigenschaften->>'littera_id' COLLATE \"C\")
+	FROM buecher_exemplare e WHERE e.bestellung_id = b.id), '')) FROM bestellungen_verlauf b" >"$ARBEIT/bestellungen.txt"
+vergleich="$(alles bestellung "$ARBEIT/bestellungen.txt")" || abbruch "Vergleich der Bestellungen scheiterte"
+read -r abweichend verglichen exemplare <<<"$vergleich"
+pruefe "$abweichend von $verglichen" "0 von $(zahl bestellungen)" \
+	"jede Bestellung steht mit Tag, Betrag und ihren Exemplaren da wie in Littera ($exemplare Exemplare)"
+sql "SELECT json_build_object('tabelle', tabelle, 'teil', teil, 'zeilen', zeilen, 'inhalt', inhalt) FROM altdaten ORDER BY tabelle, teil" \
+	>"$ARBEIT/altdaten.txt"
+sql "SELECT json_build_object('art', art, 'altdaten', altdaten) FROM leser WHERE altdaten IS NOT NULL" >"$ARBEIT/altdaten_leser.txt"
+vergleich="$(alles altdaten "$ARBEIT/altdaten.txt" "$ARBEIT/altdaten_leser.txt")" || abbruch "Vergleich der Altdaten scheiterte"
+read -r abweichend tabellen verglichen <<<"$vergleich"
+pruefe "$abweichend" 0 "jede Zeile und jede Spalte aller $tabellen Tabellen steht in der Datenbank ($verglichen Zeilen verglichen)"
 echo "  Protokoll nach Grund (ohne Werte):"
 python3 "$HIER/probe_host.py" protokoll "$ARBEIT/probe/protokoll.txt"
 echo "  In der Datenbank: $(sql "SELECT count(*) || ' Titel, ' || (SELECT count(*) FROM buecher_exemplare) || ' Exemplare, ' ||

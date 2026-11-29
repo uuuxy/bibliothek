@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"strings"
 )
 
 // Altbestand ist ein vollständig gelesener Littera-Export.
@@ -14,10 +13,9 @@ import (
 type Altbestand struct {
 	Titel     []Titel
 	Exemplare []Exemplar
-	// ExemplareOhneTitel verweisen auf keinen Titel der Tabelle Titel, leer oder ins Leere. Sie
-	// lassen sich nicht übernehmen und stehen einzeln als FEHLER im Protokoll, damit der Bericht
-	// keine vollständige Übernahme meldet, in der ein Buch aus dem Regal fehlt.
-	ExemplareOhneTitel []Exemplar
+	// FehlendeTitel zählt die Titel, auf die Exemplare zeigen und die es in der Tabelle Titel nicht
+	// gibt; sie stehen mit Platzhalter in Titel (ergaenzeFehlendeTitel).
+	FehlendeTitel int
 	// NurBedarf zählt die Exemplare, die Littera nur als Bedarf führt und die nicht mitkommen
 	// (trenneBedarf).
 	NurBedarf int
@@ -25,6 +23,12 @@ type Altbestand struct {
 	Verliehen map[string]bool
 	Leser     []Leser
 	Ausleihen []Ausleihe
+	// Frueher sind die zurückgegebenen Ausleihen aus Litteras Historie (historie.go).
+	Frueher []Ausleihe
+	// Ausgesondert sind die Bücher, die nicht mehr im Bestand sind (ausgesondert.go), Bestellungen die
+	// Bestellungen, aus denen Exemplare kamen (bestellungen.go).
+	Ausgesondert []Ausgesondert
+	Bestellungen []Bestellung
 	// LeereLeser zählt die Leser ohne Vor- und Nachnamen und ohne Ausleihe, die nicht mitkommen
 	// (ohneLeereLeser).
 	LeereLeser  int
@@ -50,20 +54,17 @@ type Altbestand struct {
 
 	// Schlagworte der Titel (schlagworte.go).
 	Schlagworte SchlagwortQuelle
-	// Interessenkreise der Titel, geschrieben als Schlagworte (schlagworte.go); die
-	// Verweis-Zähler bleiben hier leer.
+	// Interessenkreise der Titel, geschrieben als Schlagworte (schlagworte.go).
 	Interessenkreise SchlagwortQuelle
 
 	// Fotos der Leser aus dem Paket (fotos.go); nil ohne Paket.
 	Fotos fs.FS
 	// Vermerke ordnet die Eigentumsvermerke zu, die nur diese Schule führt (eigentum.go).
 	Vermerke Vermerkzuordnung
-	// spenden nennt die Erwerbungsarten, die eine Spende sind (eigentum.go), hinweise, welche Hinweise
-	// am Exemplar mitkommen (hinweis.go).
-	spenden  map[string]bool
-	hinweise hinweisregel
-	// leserregel sagt, was am Leser nur auf ausdrückliche Angabe mitkommt (konten.go).
-	leserregel leserregel
+	// spenden nennt die Erwerbungsarten, die eine Spende sind (eigentum.go).
+	spenden map[string]bool
+	// quelle sind die Tabellen des Pakets; aus ihnen kommen die Altdaten (altdaten.go).
+	quelle fs.FS
 }
 
 // entscheidungen sind, was beim Bauen des Pakets über den Stand entschieden ist.
@@ -72,31 +73,6 @@ type entscheidungen struct {
 	Gruppen   Gruppenzuordnung
 	Vermerke  Vermerkzuordnung
 	Spenden   map[string]bool
-	Hinweise  hinweisregel
-	Leser     leserregel
-}
-
-// Quelltabelle ist eine Tabelle aus Littera, die die Übernahme liest.
-type Quelltabelle struct {
-	Name string
-	// Freiwillig heißt: Ohne die Tabelle läuft die Übernahme mit dem, was Littera sonst führt.
-	Freiwillig bool
-}
-
-// Datei ist der Name der CSV, unter dem die Übernahme die Tabelle liest.
-func (t Quelltabelle) Datei() string { return strings.ToLower(t.Name) + ".csv" }
-
-// Quelltabellen nennt die Tabellen, die eine Ausgabe aus Littera enthalten muss oder kann;
-// littera-paket legt genau sie ins Paket.
-func Quelltabellen() []Quelltabelle {
-	return []Quelltabelle{
-		{Name: "Titel"}, {Name: "Exemplar"}, {Name: "Verlag"}, {Name: "Medienart"}, {Name: "Personen"},
-		{Name: "Personen_Zuordnung"}, {Name: "Leser"}, {Name: "Leser_UG"}, {Name: "Verleih"},
-		{Name: "Schlagworte"}, {Name: "Schlag_zuord"}, {Name: "Verweise_Schlagworte"},
-		{Name: "Verweis_Zu_Schlagworte"}, {Name: "Interessenskreis"}, {Name: "IntZuMed"},
-		{Name: "FremdLeserNummer", Freiwillig: true}, {Name: "FremdBarcode", Freiwillig: true},
-		{Name: "Leser_OG", Freiwillig: true}, {Name: "Reihe", Freiwillig: true}, {Name: "Sprache", Freiwillig: true},
-	}
 }
 
 // Die Dateien, die leseAltbestandMit erwartet (Quelltabelle.Datei).
@@ -130,6 +106,11 @@ const (
 	// Reihe und Sprache stehen am Titel als Nummer; ohne die Tabellen bleiben sie weg.
 	dateiReihe   = "reihe.csv"
 	dateiSprache = "sprache.csv"
+	// Was Littera über frühere Ausleihen, ausgesonderte Bücher und Bestellungen führt.
+	dateiHistorie     = "exemplarhistorie.csv"
+	dateiAbgang       = "abgang.csv"
+	dateiBestellungen = "bestellungenmetadata.csv"
+	dateiLieferant    = "lieferant.csv"
 )
 
 // leseAltbestandMit liest alle Tabellen aus den CSVs des Pakets, nimmt aus, was kein Standort ist,
@@ -140,8 +121,7 @@ const (
 // sondern still „11" statt „Klett" in den Katalog schreiben — der Lauf soll dann
 // abbrechen, nicht mit halbem Ergebnis weitermachen.
 func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, error) {
-	ab := &Altbestand{Vermerke: entschieden.Vermerke, spenden: entschieden.Spenden, hinweise: entschieden.Hinweise,
-		leserregel: entschieden.Leser}
+	ab := &Altbestand{Vermerke: entschieden.Vermerke, spenden: entschieden.Spenden, quelle: dateien}
 	var err error
 
 	if ab.Titel, err = mitDatei(dateien, dateiTitel, leseTitel); err != nil {
@@ -153,7 +133,7 @@ func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, 
 	if ab.Exemplare, err = mitDatei(dateien, dateiExemplar, leseExemplare); err != nil {
 		return nil, err
 	}
-	ab.Exemplare, ab.ExemplareOhneTitel = trenneOhneTitel(ab.Exemplare, ab.Titel)
+	ab.Titel, ab.FehlendeTitel = ergaenzeFehlendeTitel(ab.Titel, ab.Exemplare)
 	verteileTitelhinweise(ab.Titel, ab.Exemplare)
 	entschieden.Standorte.wendeStandortregelAn(ab.Exemplare)
 	if ab.Verlage, err = mitDatei(dateien, dateiVerlag, leseVerlage); err != nil {
@@ -173,6 +153,9 @@ func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, 
 	}
 
 	if err = leseFremdnummern(dateien, ab); err != nil {
+		return nil, err
+	}
+	if err = leseVergangenes(dateien, ab); err != nil {
 		return nil, err
 	}
 
@@ -256,10 +239,12 @@ func leseSchlagworteUndInteressenkreise(dateien fs.FS, ab *Altbestand) error {
 		func(r io.Reader) (SchlagwortQuelle, error) { return schlagworteJeTitel(woerter, r) }); err != nil {
 		return err
 	}
-	if ab.Schlagworte.VerweisWoerter, err = mitDatei(dateien, dateiVerweiseSchlagworte, zaehleZeilen); err != nil {
-		return err
-	}
-	if ab.Schlagworte.VerweisZuordnungen, err = mitDatei(dateien, dateiVerweisZuSchlagworte, zaehleZeilen); err != nil {
+	ab.Schlagworte.Verweise, err = mitDatei(dateien, dateiVerweiseSchlagworte, func(verweise io.Reader) ([]Verweis, error) {
+		return mitDatei(dateien, dateiVerweisZuSchlagworte, func(zuordnungen io.Reader) ([]Verweis, error) {
+			return leseVerweise(woerter, verweise, zuordnungen)
+		})
+	})
+	if err != nil {
 		return err
 	}
 	kreise, err := mitDatei(dateien, dateiInteressenkreise, leseInteressenkreise)
@@ -331,21 +316,59 @@ func mitDatei[T any](dateien fs.FS, name string, lies func(io.Reader) (T, error)
 	return wert, nil
 }
 
-// trenneOhneTitel trennt die Exemplare ab, deren Titel nicht in titel steht. Vor allem anderen,
-// damit für sie weder eine Nummer gezogen noch eine Signatur gezählt wird.
-func trenneOhneTitel(exemplare []Exemplar, titel []Titel) (mitTitel, ohneTitel []Exemplar) {
+// ergaenzeFehlendeTitel legt für jeden Titel, auf den ein Exemplar zeigt und den es in der Tabelle
+// Titel nicht gibt, einen leeren an; er bekommt beim Schreiben einen Platzhalter. Das Buch steht im
+// Regal, auch wenn Littera seinen Titel verloren hat.
+func ergaenzeFehlendeTitel(titel []Titel, exemplare []Exemplar) (ergaenzt []Titel, fehlend int) {
 	bekannt := make(map[string]bool, len(titel))
 	for _, t := range titel {
 		bekannt[t.ID] = true
 	}
 	for _, e := range exemplare {
-		if bekannt[e.TitelID] {
-			mitTitel = append(mitTitel, e)
-		} else {
-			ohneTitel = append(ohneTitel, e)
+		if !bekannt[e.TitelID] {
+			bekannt[e.TitelID] = true
+			titel = append(titel, Titel{ID: e.TitelID})
+			fehlend++
 		}
 	}
-	return mitTitel, ohneTitel
+	return titel, fehlend
+}
+
+// leseVergangenes liest, was nicht mehr im Bestand ist oder nicht mehr läuft. Die Tabellen sind
+// freiwillig: Nicht jede Ausgabe aus Littera führt sie.
+func leseVergangenes(dateien fs.FS, ab *Altbestand) error {
+	var err error
+	if istVorhanden(dateien, dateiHistorie) {
+		ab.Frueher, err = mitDatei(dateien, dateiHistorie, func(r io.Reader) ([]Ausleihe, error) {
+			return leseHistorie(r, ab.Ausleihen)
+		})
+		if err != nil {
+			return err
+		}
+	}
+	if istVorhanden(dateien, dateiAbgang) {
+		if ab.Ausgesondert, err = mitDatei(dateien, dateiAbgang, leseAusgesondert); err != nil {
+			return err
+		}
+	}
+	lieferanten := map[string]string{}
+	if istVorhanden(dateien, dateiLieferant) {
+		lieferanten, err = mitDatei(dateien, dateiLieferant, func(r io.Reader) (map[string]string, error) {
+			return leseNamen(r, "Name")
+		})
+		if err != nil {
+			return err
+		}
+	}
+	for i, e := range ab.Exemplare {
+		ab.Exemplare[i].Lieferant = lieferanten[e.LieferantNr]
+	}
+	if istVorhanden(dateien, dateiBestellungen) {
+		ab.Bestellungen, err = mitDatei(dateien, dateiBestellungen, func(r io.Reader) ([]Bestellung, error) {
+			return leseBestellungen(r, lieferanten)
+		})
+	}
+	return err
 }
 
 // exemplareJeTitel gruppiert die Exemplare nach ihrem Titel.

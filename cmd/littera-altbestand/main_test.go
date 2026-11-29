@@ -23,13 +23,16 @@ func TestRueckgabewert(t *testing.T) {
 		{
 			name: "Alles OK",
 			bericht: littera.Bericht{
-				Bestand:     littera.BestandBericht{AbgleichOK: true},
-				Schlagworte: littera.SchlagwortBericht{AbgleichOK: true},
-				Personen:    littera.PersonenBericht{AbgleichOK: true},
-				Ausleihen:   littera.AusleihBericht{AbgleichOK: true},
-				Fotos:       littera.FotoBericht{AbgleichOK: true},
-				Fehler:      0,
-				Abbruch:     nil,
+				Bestand:      littera.BestandBericht{AbgleichOK: true},
+				Schlagworte:  littera.SchlagwortBericht{AbgleichOK: true},
+				Personen:     littera.PersonenBericht{AbgleichOK: true},
+				Ausleihen:    littera.AusleihBericht{AbgleichOK: true},
+				Fotos:        littera.FotoBericht{AbgleichOK: true},
+				Ausgesondert: littera.AusgesondertBericht{AbgleichOK: true},
+				Bestellungen: littera.BestellungBericht{AbgleichOK: true},
+				Altdaten:     littera.AltdatenBericht{AbgleichOK: true},
+				Fehler:       0,
+				Abbruch:      nil,
 			},
 			want: rueckgabeOK,
 		},
@@ -283,17 +286,16 @@ func TestAusleihenOhneBestandOderPersonenHaeltVorDemSchreibenAn(t *testing.T) {
 	}
 }
 
-// Der Trockenlauf listet jeden Hinweis, der ankäme, und zählt die Spenden je Erwerbungsart: Einen
-// Namen im Freitext und eine vertippte Nummer sieht nur, wer die Liste liest. Was ausgenommen ist,
-// steht nicht in ihr.
+// Der Trockenlauf listet jeden Hinweis, der ankäme, und zählt die Spenden je Erwerbungsart: Eine
+// vertippte Nummer sieht nur, wer die Liste liest.
 func TestTrockenlaufListetHinweiseUndSpenden(t *testing.T) {
 	var puffer bytes.Buffer
 	defer log.SetOutput(log.Writer())
 	log.SetOutput(&puffer)
 	exemplare := "Buchungsnummer,Titel,Erwerbungsart,AusleihText,Bemerkung\n" +
-		"1,1,901,\"1 CD\",\n2,1,902,\"1 CD\",\n3,1,,,\"verliehen an Erika Muster\"\n"
+		"1,1,901,\"1 CD\",\n2,1,902,\"1 CD\",\n3,1,,,\"liegt im Lehrerzimmer\"\n"
 	pfad := bauePaketMit(t, "probe", littera.PaketAngaben{
-		Spenden: []string{"901", "99"}, Hinweise: true, KeinHinweis: []string{"verliehen an"},
+		Spenden: []string{"901", "99"},
 	}, map[string][]byte{"exemplar.csv": []byte(exemplare)})
 	t.Setenv(passwortVariable, "probe")
 	ab, err := schalter{paket: pfad}.lesePaket()
@@ -307,15 +309,11 @@ func TestTrockenlaufListetHinweiseUndSpenden(t *testing.T) {
 	for _, zeile := range []string{
 		"Spende nach der Erwerbungsart 901: 1 Exemplare ohne Eigentumsvermerk",
 		"Spende nach der Erwerbungsart 99: 0 Exemplare ohne Eigentumsvermerk",
-		"Hinweise am Exemplar:    3 in Littera, 2 kommen mit, 1 mit einem ausgenommenen Text",
-		"Hinweise (1 Werte", "    2  1 CD",
+		"Hinweise am Exemplar:    an 3 Exemplaren (2 Werte", "    2  1 CD", "    1  liegt im Lehrerzimmer",
 	} {
 		if !strings.Contains(ausgabe, zeile) {
 			t.Errorf("im Trockenlauf fehlt %q, log: %s", zeile, ausgabe)
 		}
-	}
-	if strings.Contains(ausgabe, "Erika Muster") {
-		t.Errorf("der Trockenlauf nennt den ausgenommenen Hinweis, log: %s", ausgabe)
 	}
 }
 

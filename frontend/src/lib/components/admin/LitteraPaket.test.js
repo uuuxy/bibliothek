@@ -34,7 +34,6 @@ const ergebnis = {
 	exemplare_bestellt: 3,
 	exemplare_gesperrt: 1,
 	exemplare_bedarf: 2,
-	exemplare_ohne_titel: 0,
 	schueler: 321,
 	kollegium: 12,
 	leser_gesperrt: 0,
@@ -43,6 +42,10 @@ const ergebnis = {
 	fotos_fehlen: 0,
 	ausleihen: 1,
 	ausleihen_fehlen: 0,
+	ausleihen_frueher: 55,
+	ausgesondert: 9,
+	bestellungen: 1,
+	altdaten_zeilen: 2468,
 	warnungen: 7,
 	fehler: 0
 };
@@ -139,13 +142,19 @@ describe('LitteraPaket: erst der Probelauf, dann die Übernahme', () => {
 		expect(screen.getByText('1.234 Titel und 5.678 Exemplare')).toBeTruthy();
 		expect(
 			screen.getByText(
-				'3 bestellt, sie stehen im Wareneingang. 1 gesperrt, der Grund steht an der Buchakte. Nicht dabei: 2 nur als Bedarf erfasst.'
+				'3 bestellt, sie stehen im Wareneingang. 1 gesperrt, der Grund steht an der Buchakte. Dazu 2 nur als Bedarf erfasst, also ohne Buch.'
 			)
 		).toBeTruthy();
 		expect(screen.getByText('321 Schüler und 12 im Kollegium')).toBeTruthy();
-		expect(screen.getByText('Nicht dabei: 1 ohne Namen')).toBeTruthy();
+		expect(screen.getByText('Dazu 1 leere ohne Namen')).toBeTruthy();
 		expect(screen.getByText('300 Fotos')).toBeTruthy();
 		expect(screen.getByText('1 Ausleihe')).toBeTruthy();
+		expect(screen.getByText('Dazu 55 frühere')).toBeTruthy();
+		expect(screen.getByText('9 ausgesonderte Bücher')).toBeTruthy();
+		expect(screen.getByText('Sie stehen im Abgangsbuch')).toBeTruthy();
+		expect(screen.getByText('1 Bestellung')).toBeTruthy();
+		expect(screen.getByText('Sie stehen in der Bestellhistorie')).toBeTruthy();
+		expect(screen.getByText('2.468 weitere Zeilen')).toBeTruthy();
 		expect(screen.getByText('0 Fehler und 7 Warnungen')).toBeTruthy();
 		expect(screen.getByText(/^Probelauf am 28\.11\.2026/)).toBeTruthy();
 		expect(screen.getByRole('link', { name: 'Protokoll ansehen' }).getAttribute('href')).toBe(

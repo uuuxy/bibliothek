@@ -1,0 +1,203 @@
+"""Vergleiche der Generalprobe über alles, was nicht mehr läuft oder kein Feld hat (generalprobe.sh).
+
+Liest die Tabellen des Pakets unabhängig vom Code der Übernahme und hält sie gegen die Datenbank. Gibt nie
+einen Namen aus: nur Zählungen und Tabellennamen.
+
+  fehlende   VERZ                         Titel, auf die Exemplare zeigen und die es nicht gibt
+  frueher    VERZ DBLISTE                 frühere Ausleihen, die anders stehen als in Littera
+  abgang     VERZ DBLISTE                 ausgesonderte Bücher, die anders stehen als in Littera
+  bestellung VERZ DBLISTE                 Bestellungen, deren Datum, Wert oder Exemplare anders stehen
+  altdaten   VERZ DBLISTE LESERLISTE      jede Zeile und Spalte jeder Tabelle
+"""
+import csv
+import io
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+
+csv.field_size_limit(10**9)
+
+
+def tabelle(verz, name):
+    pfad = Path(verz) / f"{name.lower()}.csv"
+    if not pfad.exists():
+        return []
+    with open(pfad, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def tag(wert):
+    m = re.match(r"(\d\d)/(\d\d)/(\d\d)(?!\d)", wert or "")
+    if not m:
+        return ""
+    monat, tag_, jahr = (int(g) for g in m.groups())
+    return date(jahr + (1900 if jahr >= 69 else 2000), monat, tag_).isoformat()
+
+
+def ean(nummer, bibliothek):
+    """Die Nummer des Etiketts; aus einer Null am Anfang lässt sich keins bilden, die Nummer bleibt."""
+    if not bibliothek or not nummer.isdigit() or nummer[0] == "0":
+        return nummer
+    rumpf = nummer.ljust(7, "0") + bibliothek.rjust(4, "0") + str(len(nummer))
+    summe = sum(int(z) * (3 if i % 2 else 1) for i, z in enumerate(rumpf))
+    return rumpf + str(-summe % 10)
+
+
+def summe(zaehler):
+    return sum(zaehler.values())
+
+
+def unterschied(soll, ist):
+    """Was nur auf einer der beiden Seiten steht."""
+    return summe(soll - ist) + summe(ist - soll)
+
+
+def fehlende(verz):
+    vorhanden = {z["Buchungsnummer"].strip() for z in tabelle(verz, "Titel")}
+    print(len({z["Titel"].strip() for z in tabelle(verz, "Exemplar")} - vorhanden))
+
+
+def frueher(verz, db_liste):
+    """Was in Verleih nicht steht, muss zurückgegeben da sein; ohne Rückgabedatum endet es mit der nächsten
+    Ausgabe desselben Buchs. Gibt aus: Abweichungen, Zeilen, davon ohne Leser."""
+    verleih = tabelle(verz, "Verleih")
+    laufend = {z["Buchungsnummer"].strip() for z in verleih}
+    personen = {z["Buchungsnummer"].strip() for z in tabelle(verz, "Leser") if (z["Nachname"] + z["Vorname"]).strip()}
+    ausgaben = defaultdict(list)
+    for z in verleih:
+        ausgaben[z["Exemplar"].strip()].append(tag(z["Verleihdatum"]))
+    zeilen = [z for z in tabelle(verz, "ExemplarHistorie") if z["Verleih"].strip() not in laufend]
+    for z in zeilen:
+        ausgaben[z["Exemplar"].strip()].append(tag(z["Verleihdatum"]))
+    soll, ohne = Counter(), 0
+    for z in zeilen:
+        exemplar, am, bis = z["Exemplar"].strip(), tag(z["Verleihdatum"]), tag(z["Rueckgabedatum"])
+        if not bis:
+            bis = min((d for d in ausgaben[exemplar] if d > am), default=am)
+        person = z["Leser"].strip()
+        ohne += person not in personen
+        soll[(exemplar, am, bis, person if person in personen else "")] += 1
+    ist = Counter(tuple(json.loads(z)) for z in open(db_liste, encoding="utf-8") if z.strip())
+    print(unterschied(soll, ist), summe(soll), ohne)
+
+
+def abgang(verz, db_liste):
+    """Gibt aus: Abweichungen, Bücher, nie eingetroffene."""
+    bibliotheken = {z["Bibliotheksnummer"].strip() for z in tabelle(verz, "Exemplar")}
+    bibliothek = bibliotheken.pop() if len(bibliotheken) == 1 else ""
+    soll, nie = Counter(), 0
+    for z in tabelle(verz, "Abgang"):
+        if z["Status"].strip() in ("3", "7", "10"):
+            nie += 1
+            continue
+        nummer = z["Exemplarnummer"].strip()
+        titel = " ".join(z["Haupttitel"].replace("¬", "").split()) or f"[ohne Titel, Littera {z['Buchungsnummer'].strip()}]"
+        signatur = z["Systematik"].strip()
+        soll[(ean(nummer, bibliothek), titel, "" if signatur == "0" else signatur,
+              tag(z["Zugangsdatum"]), tag(z["Abgangsdatum"]))] += 1
+    ist = Counter(tuple(json.loads(z)) for z in open(db_liste, encoding="utf-8") if z.strip())
+    print(unterschied(soll, ist), summe(soll), nie)
+
+
+def bestellung(verz, db_liste):
+    """Gibt aus: Abweichungen, Bestellungen, Exemplare an einer Bestellung."""
+    je_bestellung = defaultdict(set)
+    for z in tabelle(verz, "Exemplar"):
+        if z["Status"].strip() != "10":
+            je_bestellung[z["BestellungenMetaDataId"].strip()].add(z["Buchungsnummer"].strip())
+    soll, exemplare = Counter(), 0
+    for z in tabelle(verz, "BestellungenMetaData"):
+        if not z["BestellDatum"].strip():
+            continue
+        dazu = je_bestellung[z["Buchungsnummer"].strip()]
+        exemplare += len(dazu)
+        wert = re.search(r'bestellwert="([^"]*)"', z["DirekterwerbOrderDocument"])
+        betrag = wert.group(1) if wert else "0"
+        betrag = float(betrag.replace(".", "").replace(",", ".") if "," in betrag else betrag)
+        soll[(tag(z["BestellDatum"]), f"{betrag:.2f}", " ".join(sorted(dazu)))] += 1
+    ist = Counter(tuple(json.loads(z)) for z in open(db_liste, encoding="utf-8") if z.strip())
+    print(unterschied(soll, ist), summe(soll), exemplare)
+
+
+GEHEIM = {"Kennwort", "Passwort", "WorkstationKey", "DirekterwerbUsername", "DirekterwerbPassword", "Loginname",
+          "Loginpass", "BVOEPasswort", "SignaturZertifikat", "AES256Schluessel", "AES256Pruefwert"}
+BEDIENUNG = {"Zugriff_von", "Benutzer", "WinBenutzer", "GesperrtVon"}
+OHNE = {"exemplar": {"LetztLeser", "Rückgabehinweis", "AusleihText", "Bemerkung"}, "verleih": {"Leser"}, "exemplarhistorie": {"Leser", "LeserAnzeige"},
+        "beleg_exemplare": {"Beleg"}}
+LESER = {"leser": "Buchungsnummer", "leserschueler": "Lesernummer", "leser_akt": "Leser", "beleg": "Leser",
+         "verrechnung": "Leser", "mahnhistorie": "Leser"}
+FREITEXT = {"verrechnung": {"Text"}, "mahnhistorie": {"Text"}}
+VERKNUEPFT = {"fremdlesernummer", "fremdbarcode"}
+
+
+def form(zeile, weg):
+    """Die gefüllten Felder einer Zeile. Den Zeilenumbruch in einem Text schreibt die Übernahme als LF."""
+    return tuple(sorted((k, v.replace("\r\n", "\n")) for k, v in zeile.items() if v and k not in weg))
+
+
+def mit_feld(zeile, art):
+    """Die Spalten eines Lesers, deren Wert an seiner Zeile ein Feld hat."""
+    spalten = {"Vorname", "Nachname", "Geburtsdatum", "Telefon", "Mobiltelefon", "Bemerkung", "Info", "Info2", "Info3"}
+    if art == "schueler":
+        spalten |= {"Adresse", "PLZ", "Ort"}
+    if re.fullmatch(r"[^@\s<>]+@[^@\s<>]+", zeile["eMail"].strip()):
+        spalten.add("eMail")
+    if art == "schueler" and zeile["GesperrtAm"].strip():
+        spalten |= {"SperrenBegründung", "GesperrtAm"}
+    return spalten
+
+
+def altdaten(verz, db_liste, leser_liste):
+    """Gibt je abweichender Tabelle eine Zeile aus, am Ende: Abweichungen, Tabellen, Zeilen."""
+    ist, zuletzt = defaultdict(Counter), {}
+    for z in open(db_liste, encoding="utf-8"):
+        teil = json.loads(z)
+        if teil["teil"] != zuletzt.get(teil["tabelle"], 0) + 1:
+            print(f"  {teil['tabelle']}: Teil {teil['teil']} folgt auf {zuletzt.get(teil['tabelle'], 0)}", file=sys.stderr)
+        zuletzt[teil["tabelle"]] = teil["teil"]
+        zeilen = list(csv.DictReader(io.StringIO(teil["inhalt"], newline="")))
+        if len(zeilen) != teil["zeilen"]:
+            print(f"  {teil['tabelle']}: Teil {teil['teil']} zählt falsch", file=sys.stderr)
+        for zeile in zeilen:
+            ist[teil["tabelle"].lower()][form(zeile, set())] += 1
+    arten, an_leser = {}, defaultdict(Counter)
+    for z in open(leser_liste, encoding="utf-8"):
+        eintrag = json.loads(z)
+        for person in eintrag["altdaten"]:
+            nummer = person["Leser"][0]["Buchungsnummer"]
+            arten[nummer] = eintrag["art"]
+            for name, zeilen in person.items():
+                for zeile in zeilen:
+                    an_leser[name.lower()][(nummer, form(zeile, set()))] += 1
+    abweichend = tabellen = gesamt = 0
+    for pfad in sorted(Path(verz).glob("*.csv")):
+        name = pfad.stem
+        if name in VERKNUEPFT:
+            continue
+        weg = GEHEIM | BEDIENUNG | OHNE.get(name, set())
+        soll_tabelle, soll_leser = Counter(), Counter()
+        for zeile in tabelle(verz, name):
+            gesamt += 1
+            person = zeile.get(LESER.get(name, ""), "").strip()
+            if name == "protokoll":
+                zeile["Taetigkeit"] = re.sub(r"((?:Leser|LNr)\s*:?\s*)\d+", r"\1", zeile["Taetigkeit"])
+            if person in arten:
+                felder = mit_feld(zeile, arten[person]) if name == "leser" else {LESER[name]}
+                soll_leser[(person, form(zeile, weg | felder))] += 1
+            elif name != "leser":
+                soll_tabelle[form(zeile, weg | {LESER.get(name, "")} | FREITEXT.get(name, set()))] += 1
+        tabellen += 1
+        n = unterschied(soll_tabelle, ist[name]) + unterschied(soll_leser, an_leser[name])
+        if n:
+            print(f"  {name}: {n} Abweichungen", file=sys.stderr)
+        abweichend += n
+    print(abweichend, tabellen, gesamt)
+
+
+if __name__ == "__main__":
+    befehl, argumente = sys.argv[1], sys.argv[2:]
+    {"fehlende": fehlende, "frueher": frueher, "abgang": abgang, "bestellung": bestellung,
+     "altdaten": altdaten}[befehl](*argumente)

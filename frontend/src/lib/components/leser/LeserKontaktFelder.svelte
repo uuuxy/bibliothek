@@ -109,8 +109,6 @@
 			class="col-span-4"
 			type="tel"
 			bind:value={eingaben.telefon}
-			disabled={kollege}
-			hint={kollege ? 'Gehört zum Schüler' : undefined}
 		/>
 		<Feld
 			id="bemerkung"

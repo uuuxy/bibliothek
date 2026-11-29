@@ -1,0 +1,101 @@
+package littera
+
+import (
+	"encoding/xml"
+	"io"
+	"strconv"
+	"strings"
+	"time"
+
+	"bibliothek/internal/pkg/betrag"
+	"bibliothek/internal/repository"
+)
+
+// Die Bestellungen stehen in Litteras Tabelle BestellungenMetaData, je Bestellung mit dem Dokument, das an
+// den Lieferanten ging. Es nennt die Positionen und zu jeder die Nummern der Exemplare.
+
+// Bestellung ist eine Bestellung aus Littera.
+type Bestellung struct {
+	ID         string // Buchungsnummer; darauf zeigt Exemplar.BestellungenMetaDataId
+	Lieferant  string
+	Bestellt   time.Time
+	Wert       betrag.Cent
+	Positionen []Bestellposition
+}
+
+// Bestellposition ist eine Zeile der Bestellung.
+type Bestellposition struct {
+	Titel, ISBN string
+	Menge       int
+	Preis       betrag.Cent
+	// Exemplare sind die Exemplarnummern, die zu der Zeile gehören.
+	Exemplare []string
+}
+
+// leseBestellungen liest die Tabelle BestellungenMetaData. Was kein Bestelldatum trägt, ist nie an den
+// Lieferanten gegangen und keine Bestellung; es steht in den Altdaten.
+func leseBestellungen(r io.Reader, lieferanten map[string]string) ([]Bestellung, error) {
+	zeilen, err := leseTabelle(r)
+	if err != nil {
+		return nil, err
+	}
+	if err := spaltenDa(zeilen, "Buchungsnummer", "BestellDatum", "LieferantenId", "DirekterwerbOrderDocument"); err != nil {
+		return nil, err
+	}
+	var bestellungen []Bestellung
+	for _, z := range zeilen {
+		bestellt, ok := datumAus(z["BestellDatum"])
+		if !ok {
+			continue
+		}
+		b := Bestellung{ID: strings.TrimSpace(z["Buchungsnummer"]), Bestellt: bestellt,
+			Lieferant: lieferanten[strings.TrimSpace(z["LieferantenId"])]}
+		b.leseDokument(z["DirekterwerbOrderDocument"])
+		if b.Lieferant == "" {
+			b.Lieferant = "[ohne Lieferant, Littera " + b.ID + "]"
+		}
+		bestellungen = append(bestellungen, b)
+	}
+	return bestellungen, nil
+}
+
+// leseDokument liest die Positionen aus dem Dokument der Bestellung. Bei einer großen Bestellung bricht
+// es ab, weil die Mappe ein Feld nach 32.767 Zeichen kürzt; was davor steht, gilt. Die Exemplare, die
+// dadurch fehlen, ergänzt der Schreiber aus dem Bestand.
+func (b *Bestellung) leseDokument(dokument string) {
+	leser := xml.NewDecoder(strings.NewReader(dokument))
+	for {
+		zeichen, err := leser.Token()
+		if err != nil {
+			return
+		}
+		if element, ok := zeichen.(xml.StartElement); ok {
+			b.nimmElement(element)
+		}
+	}
+}
+
+func (b *Bestellung) nimmElement(e xml.StartElement) {
+	werte := make(map[string]string, len(e.Attr))
+	for _, a := range e.Attr {
+		werte[a.Name.Local] = strings.TrimSpace(a.Value)
+	}
+	switch e.Name.Local {
+	case "Bestellung":
+		b.Wert = preisAus(werte["bestellwert"])
+		if b.Lieferant == "" {
+			b.Lieferant = werte["lieferantname"]
+		}
+	case "Position":
+		menge, _ := strconv.Atoi(werte["menge"]) //nolint:errcheck // unlesbar ist 0, der Schreiber zählt dann die Exemplare
+		b.Positionen = append(b.Positionen, Bestellposition{
+			Titel: repository.TiteltextNormalform(freitext(werte["haupttitel"])), ISBN: werte["isbn"],
+			Menge: menge, Preis: preisAus(werte["preis"]),
+		})
+	case "Ex":
+		if n := len(b.Positionen); n > 0 {
+			p := &b.Positionen[n-1]
+			p.Exemplare = append(p.Exemplare, werte["en"])
+		}
+	}
+}

@@ -34,7 +34,6 @@ func TestLeserAendern_SchuelerfelderNurBeimSchueler(t *testing.T) {
 		{"Anschrift", `{"strasse":"Schulweg","hausnummer":"1","plz":"12346","ort":"Beispielstadt"}`, meldungNurSchuelerHatAnschrift},
 		{"Anschrift leer", `{"ort":""}`, meldungNurSchuelerHatAnschrift},
 		{"Eltern-E-Mail", `{"eltern_email":"eltern@example.org"}`, meldungNurSchuelerHatAnschrift},
-		{"Telefon", `{"telefon":"06000 1234"}`, meldungNurSchuelerHatAnschrift},
 	} {
 		t.Run(fall.name, func(t *testing.T) {
 			rec := aendereLeserUeberTuer(t, srv, kollege, fall.rumpf)
@@ -57,6 +56,10 @@ func TestLeserAendern_SchuelerfelderNurBeimSchueler(t *testing.T) {
 	// die Felder durch.
 	if rec := aendereLeserUeberTuer(t, srv, kollege, `{"nachname":"Geaendert"}`); rec.Code != http.StatusOK {
 		t.Errorf("Nachname einer Lehrkraft = %d %s, erwartet 200", rec.Code, rec.Body.String())
+	}
+	// Ein Telefon hat jeder Leser.
+	if rec := aendereLeserUeberTuer(t, srv, kollege, `{"telefon":"06000 1234"}`); rec.Code != http.StatusOK {
+		t.Errorf("Telefon einer Lehrkraft = %d %s, erwartet 200", rec.Code, rec.Body.String())
 	}
 	if rec := aendereLeserUeberTuer(t, srv, schueler, `{"klasse":"08G1","lusd_id":"12345","abgaenger_jahr":2032,"strasse":"Schulweg","eltern_email":"eltern@example.org"}`); rec.Code != http.StatusOK {
 		t.Errorf("Klasse, LUSD-ID, Abgangsjahr und Anschrift eines Schülers = %d %s, erwartet 200", rec.Code, rec.Body.String())

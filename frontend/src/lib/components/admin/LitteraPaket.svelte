@@ -1,6 +1,6 @@
 <!--
   @component LitteraPaket
-  Die Übernahme aus Littera: die eine verschlüsselte Datei mit Büchern, Lesern, Fotos und Ausleihen.
+  Die Übernahme aus Littera: die eine verschlüsselte Datei mit allem, was Littera führt.
   Erst der Probelauf, der nichts schreibt und zeigt, was ankäme, dann die Übernahme derselben Datei.
   Zustand und Nachfragen in litteraPaket.svelte.js, Texte in litteraPaketText.js. Ob der Bereich
   steht, entscheidet die Seite (Datenverwaltung).

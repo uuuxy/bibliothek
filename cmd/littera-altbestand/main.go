@@ -168,8 +168,8 @@ func trockenlauf(ab *littera.Altbestand) {
 	log.Printf("  davon uneinheitlich:     %d (häufigster Wert gewinnt)", len(ab.SignaturAbweichend))
 	log.Printf("  Verlage / Medienarten:   %d / %d", len(ab.Verlage), len(ab.Medienarten))
 	sw := ab.Schlagworte
-	log.Printf("  Schlagworte:             %d Zuordnungen an %d Titeln, ohne Wort %d; Verweise %d / %d "+
-		"(werden nicht übernommen)", sw.Zuordnungen, len(sw.JeTitel), sw.OhneWort, sw.VerweisWoerter, sw.VerweisZuordnungen)
+	log.Printf("  Schlagworte:             %d Zuordnungen an %d Titeln, ohne Wort %d; %d Verweise",
+		sw.Zuordnungen, len(sw.JeTitel), sw.OhneWort, len(sw.Verweise))
 	ik := ab.Interessenkreise
 	log.Printf("  Interessenkreise:        %d Zuordnungen an %d Titeln, ohne Wort %d (kommen als Schlagworte)",
 		ik.Zuordnungen, len(ik.JeTitel), ik.OhneWort)
@@ -218,6 +218,8 @@ func trockenlauf(ab *littera.Altbestand) {
 	log.Printf("  Ausleihen: %d gesamt, %d offen, %d ohne Exemplar, %d ohne Frist",
 		len(ab.Ausleihen), len(littera.NurOffene(ab.Ausleihen)),
 		len(littera.OhneExemplar(ab.Ausleihen, bekannt)), len(littera.OhneFrist(ab.Ausleihen)))
+	log.Printf("  Dazu: %d frühere Ausleihen (%d ohne Leser), %d ausgesonderte Bücher, %d Bestellungen",
+		len(ab.Frueher), littera.FruehereOhneLeser(ab), len(ab.Ausgesondert), len(ab.Bestellungen))
 }
 
 // berichteStandorte listet jeden Wert, der als Standort ankäme. Die Liste ist zum Lesen da:
@@ -237,13 +239,9 @@ func berichteStandorte(b littera.StandortBilanz) {
 	}
 }
 
-// berichteHinweise listet jeden Hinweis, der am Exemplar ankäme. Einen Namen darin sieht nur ein
-// Mensch; littera-paket -kein-hinweis nimmt ihn aus.
+// berichteHinweise listet jeden Hinweis, der am Exemplar ankäme.
 func berichteHinweise(b littera.HinweisBilanz) {
-	log.Printf("  Hinweise am Exemplar:    %d in Littera, %d kommen mit, %d mit einem ausgenommenen Text",
-		b.InLittera, b.Exemplare, b.Ausgenommen)
-	log.Printf("  Hinweise (%d Werte, je Wert die Exemplare) — was eine Person nennt, nimmt littera-paket -kein-hinweis aus:",
-		len(b.Texte))
+	log.Printf("  Hinweise am Exemplar:    an %d Exemplaren (%d Werte, je Wert die Exemplare):", b.Exemplare, len(b.Texte))
 	for _, z := range b.Texte {
 		log.Printf("    %5d  %s", z.Anzahl, z.Wert)
 	}
@@ -342,11 +340,11 @@ func drucke(b littera.Bericht, s schalter) {
 	log.Print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 	if s.bestand {
 		log.Printf("Bestand    Quelle %6d Titel / %6d Exemplare", b.Bestand.QuellTitel, b.Bestand.QuellExemplare)
-		log.Printf("           geschrieben %6d / %6d, übersprungen %d, Exemplare ohne Titel %d",
-			b.Bestand.Titel, b.Bestand.Exemplare, b.Bestand.Uebersprungen, b.Bestand.OhneTitel)
+		log.Printf("           geschrieben %6d / %6d, übersprungen %d; Titel, die nur am Exemplar standen: %d",
+			b.Bestand.Titel, b.Bestand.Exemplare, b.Bestand.Uebersprungen, b.Bestand.FehlendeTitel)
 		meldeAbgleich(b.Bestand.AbgleichOK, fmt.Sprintf("%d Titel / %d Exemplare tatsächlich neu",
 			b.Bestand.IstTitel, b.Bestand.IstExemplare))
-		log.Printf("           Zustand: %d bestellt, %d gesperrt, davon Status unbekannt %d; nur als Bedarf erfasst %d (nicht übernommen)",
+		log.Printf("           Zustand: %d bestellt, %d gesperrt, davon Status unbekannt %d; nur als Bedarf erfasst %d (ohne Buch, in den Altdaten)",
 			b.Bestand.Bestellt, b.Bestand.Gesperrt, b.Bestand.StatusUnbekannt, b.Bestand.NurBedarf)
 		log.Printf("           Standort: %d Exemplare aus dem eigenen Sonderstandort, %d aus dem Vermerk am Titel",
 			b.Bestand.StandortEigen, b.Bestand.StandortVomTitel)
@@ -355,8 +353,7 @@ func drucke(b littera.Bericht, s schalter) {
 			b.Bestand.EigentumLand, b.Bestand.EigentumSchultraeger, b.Bestand.EigentumSpende,
 			b.Bestand.VermerkOhneZuordnung, b.Bestand.VermerkUnbekannt)
 		log.Printf("           Eigentum aus der Erwerbungsart: Spende %d", b.Bestand.SpendeNachErwerbungsart)
-		log.Printf("           Hinweise an %d Exemplaren; an %d kam ein Text nicht mit (ausgenommen)",
-			b.Bestand.Hinweise, b.Bestand.HinweisAusgenommen)
+		log.Printf("           Hinweise an %d Exemplaren", b.Bestand.Hinweise)
 		log.Printf("           Fach aus der Signatur %d, aus den Schlagworten %d",
 			b.Bestand.FachAusSignatur, b.Bestand.FachAusSchlagworten)
 		druckeSchlagworte(b.Schlagworte)
@@ -388,7 +385,11 @@ func drucke(b littera.Bericht, s schalter) {
 		if a.FristVorAusgabe > 0 {
 			log.Printf("           %d Ausleihen tragen eine Frist VOR dem Verleihdatum", a.FristVorAusgabe)
 		}
+		log.Printf("           dazu %d frühere von %d, davon %d ohne Leser", a.Frueher, a.QuellFrueher, a.FrueherOhneLeser)
 		meldeAbgleich(a.AbgleichOK, fmt.Sprintf("%d Ausleihen tatsächlich neu", a.IstAusleihen))
+	}
+	if s.bestand && s.personen && s.ausleihen {
+		druckeVergangenes(b)
 	}
 	log.Print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 	log.Printf("  Warnungen (abgewertet übernommen): %d → %s", b.Warnungen, protokollPfad)
@@ -416,10 +417,24 @@ func druckeSchlagworte(sw littera.SchlagwortBericht) {
 		"gekürzt %d, Fehler %d", sw.Zuordnungen, sw.Titel, sw.OhneWort, sw.OhneTitel, sw.Weggelassen,
 		sw.Gekuerzt, sw.Uebersprungen)
 	meldeAbgleich(sw.AbgleichOK, fmt.Sprintf("%d Zuordnungen / %d Wörter tatsächlich neu", sw.IstZuordnungen, sw.IstWoerter))
-	if sw.VerweisWoerter+sw.VerweisZuordnungen > 0 {
-		log.Printf("           ⚠ Verweise nicht übernommen: %d Wörter, %d Zuordnungen (docs/OFFEN.md 4.20)",
-			sw.VerweisWoerter, sw.VerweisZuordnungen)
-	}
+	log.Printf("           Verweise %d von %d; %d ohne Ziel oder selbst Schlagwort", sw.Verweise, sw.QuellVerweise, sw.VerweiseOffen)
+}
+
+// druckeVergangenes ist der Abschnitt über alles, was nicht mehr läuft oder nicht mehr im Bestand ist.
+func druckeVergangenes(b littera.Bericht) {
+	a := b.Ausgesondert
+	log.Printf("Abgänge    Quelle %6d", a.Quell)
+	log.Printf("           geschrieben %6d, davon %d ohne Zugangsdatum; nie eingetroffen %d (in den Altdaten)",
+		a.Geschrieben, a.OhneZugang, a.NieEingetroffen)
+	meldeAbgleich(a.AbgleichOK, fmt.Sprintf("%d Bücher tatsächlich neu", a.IstBuecher))
+	log.Printf("Bestellung Quelle %6d", b.Bestellungen.Quell)
+	log.Printf("           geschrieben %6d mit %d Positionen, an %d Exemplaren", b.Bestellungen.Geschrieben,
+		b.Bestellungen.Positionen, b.Bestellungen.Exemplare)
+	meldeAbgleich(b.Bestellungen.AbgleichOK, fmt.Sprintf("%d Bestellungen tatsächlich neu", b.Bestellungen.Ist))
+	d := b.Altdaten
+	log.Printf("Altdaten   %d Tabellen, %d Zeilen; %d Zeilen bei %d Lesern, %d über Personen, die es nicht mehr gibt",
+		d.Tabellen, d.Zeilen, d.LeserZeile, d.Leser, d.OhnePerson)
+	meldeAbgleich(d.AbgleichOK, fmt.Sprintf("%d Zeilen, %d Leser mit Altdaten tatsächlich neu", d.IstZeilen, d.IstLeser))
 }
 
 // meldeAbgleich meldet die Gegenprobe an der Datenbank. Eine Abweichung heißt: Die Zahlen

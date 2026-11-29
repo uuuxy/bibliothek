@@ -17,7 +17,7 @@ Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Litter
 11.1.
 
 - [ ] Littera-Übernahme am Schulserver mit dem Paket der Schule
-  ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). (7.2, 4.20)
+  ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). (7.2)
 - [ ] Am Schulserver einrichten: Netze der Schule für den Eingang ([DEPLOYMENT.md](DEPLOYMENT.md),
   Abschnitt 3), verschlüsselte Platte (7.13), Sicherung außer Haus (7.3, R8),
   Uptime-Signal (7.5, R9), Eigentumsvermerk der Etiketten (4.24), Frist bis zum Sperrbildschirm
@@ -112,14 +112,6 @@ Nur, was kein Test leisten kann.
 Beleg und nächster Schritt je Punkt. Die Nummern bleiben fest; Kommentare im Code nennen sie als
 Herkunft.
 
-### 4.20 Littera-Schlagworte: die Verweise
-
-Die Übernahme zählt die Verweise zwischen Schlagworten (`Verweise_Schlagworte`,
-`Verweis_Zu_Schlagworte`), übernimmt sie aber nicht (`internal/littera/schlagworte.go`).
-`Verweise_Schlagworte` führt das Wort (`Verweis`), `Verweis_Zu_Schlagworte` ordnet es über `Wort` einem Schlagwort zu, manches
-mehreren. Das Programm kennt je Verweis ein Ziel (`schlagworte.verweis_auf`). Die Übernahme bauen;
-ein Verweis mit mehreren Zielen kommt nicht mit und steht im Protokoll.
-
 ### 4.24 Eigentumsvermerk auf neuen Etiketten
 
 Neue Etiketten der Schülerbücherei tragen den Wortlaut der alten Littera-Etiketten (entschieden
@@ -134,7 +126,7 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
-die Übernahme aus Littera mit, wenn das Paket es so entscheidet (`littera-paket -kuerzel`).
+die Übernahme aus Littera mit.
 
 ### 5.204 Fokusring an scrollbaren Listen in Firefox
 
@@ -173,9 +165,11 @@ Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, 
    Übernahme die Karenzzeit für Ehemalige einstellen
    (Einstellungen → Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt, den
    anonymisiert das Programm sonst 90 Tage danach, und es soll nichts gelöscht werden. Die Frist legt
-   die Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
-2. Die Verweise der Schlagworte (4.20), und ob die Theke die kurze Nummer der Littera-Etiketten
-   annehmen muss ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
+   die Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7). Ebenso die Fristen der
+   Lesehistorie auf derselben Seite: Die früheren Ausleihen kommen mit, und was älter ist als die Frist,
+   verliert in der ersten Nacht seine Person (0 = nie).
+2. Ob die Theke die kurze Nummer der Littera-Etiketten annehmen muss
+   ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
 3. Exemplare mit LMF-Nummer: Am Testserver sind sie Sammelbestände, die Nummer klebt auf keinem Buch;
    fast alle ihre Titel stehen mit derselben ISBN in Littera. Was dort fehlt und in der Schule steht,
    kommt über den Listenimport herein, der es ohne Etikett anlegt.

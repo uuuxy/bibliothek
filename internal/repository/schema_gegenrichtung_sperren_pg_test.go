@@ -193,6 +193,9 @@ var eindeutigkeitBestand = []string{
 	"uniq_bestellung_idempotenz @ bestellungen_verlauf (idempotenz_schluessel) WHERE (idempotenz_schluessel IS NOT NULL)",
 	// Befragt: wie klassen_name_key.
 	"uniq_klassen_normkey @ klassen (klassen_normkey((name)::text))",
+	// Befragt: Einziger Schreiber ist die Übernahme in ein leeres Programm (littera.schreibeAltdaten);
+	// sie läuft unter ihrer Sperre, und ein zweiter Lauf hält vorher an.
+	"uniq_altdaten_teil @ altdaten (tabelle, teil)",
 	// Befragt: wie uniq_bestellung_idempotenz; die Reservierung liefert die schon angelegte zurück
 	// und verschickt keine zweite Mail (ReservierungsAbfragen.LegeAn).
 	"uniq_ksr_idempotenz @ klassensatz_reservierungen (idempotenz_schluessel) WHERE (idempotenz_schluessel IS NOT NULL)",

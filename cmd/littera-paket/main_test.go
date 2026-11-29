@@ -18,14 +18,12 @@ func TestAngabenTragenDieEntscheidungenDesAufrufs(t *testing.T) {
 	s := schalter{
 		keinStandort: werteliste{"Hörbuch"}, gruppen: werteliste{"Probegruppe=Schüler"},
 		vermerke: werteliste{"Musterkreis=schultraeger"}, spenden: werteliste{"901", "902"},
-		hinweise: true, keinHinweis: werteliste{"verliehen an", "Frau "}, kuerzel: true, schuelerMail: true, telefon: true,
 	}
 	want := littera.PaketAngaben{
 		Erstellt: erstellt, KeinStandort: []string{"Hörbuch"},
 		Gruppen:  littera.Gruppenzuordnung{"Probegruppe": "Schüler"},
 		Vermerke: littera.Vermerkzuordnung{"Musterkreis": "schultraeger"},
-		Spenden:  []string{"901", "902"}, Hinweise: true, KeinHinweis: []string{"verliehen an", "Frau "},
-		Kuerzel: true, SchuelerMail: true, Telefon: true,
+		Spenden:  []string{"901", "902"},
 	}
 	got, err := s.angaben(erstellt)
 	if err != nil {
@@ -39,12 +37,9 @@ func TestAngabenTragenDieEntscheidungenDesAufrufs(t *testing.T) {
 // Ein falscher Schalter hält an, bevor der Etikettendruck Minuten kostet.
 func TestAngabenLehnenFalscheSchalterAb(t *testing.T) {
 	for name, s := range map[string]schalter{
-		"Gruppe ohne Art":              {gruppen: werteliste{"Probegruppe"}},
-		"Vermerk mit fremdem Topf":     {vermerke: werteliste{"Musterkreis=kreis"}},
-		"Spende ohne Nummer":           {spenden: werteliste{"Spende"}},
-		"Ausnahme ohne -hinweise":      {keinHinweis: werteliste{"verliehen an"}},
-		"Ausnahme ohne Textstelle":     {hinweise: true, keinHinweis: werteliste{""}},
-		"Ausnahme nur aus Leerzeichen": {hinweise: true, keinHinweis: werteliste{" "}},
+		"Gruppe ohne Art":          {gruppen: werteliste{"Probegruppe"}},
+		"Vermerk mit fremdem Topf": {vermerke: werteliste{"Musterkreis=kreis"}},
+		"Spende ohne Nummer":       {spenden: werteliste{"Spende"}},
 	} {
 		if _, err := s.angaben(time.Now()); err == nil {
 			t.Errorf("%s: angaben() ohne Fehler", name)
@@ -59,6 +54,8 @@ type probemappe struct {
 }
 
 func (p probemappe) HatTabelle(name string) bool { return slices.Contains(p.tabellen, name) }
+
+func (p probemappe) Tabellen() []string { return p.tabellen }
 
 func (p probemappe) Lese(name string) (litteraexcel.Tabelle, error) {
 	return litteraexcel.Tabelle{}, errors.New(p.name + ": " + name)
@@ -78,6 +75,33 @@ func TestMappenLesenAusDerErstenMitDerTabelle(t *testing.T) {
 	for tabelle, want := range map[string]bool{"Titel": true, "Reihe": true, "Sprache": false} {
 		if got := m.HatTabelle(tabelle); got != want {
 			t.Errorf("HatTabelle(%s) = %t, erwartet %t", tabelle, got, want)
+		}
+	}
+}
+
+// spaltenmappe trägt jede Tabelle, mit denselben Spalten und ohne Zeilen.
+type spaltenmappe []string
+
+func (s spaltenmappe) HatTabelle(string) bool { return true }
+
+func (s spaltenmappe) Tabellen() []string { return nil }
+
+func (s spaltenmappe) Lese(string) (litteraexcel.Tabelle, error) {
+	return litteraexcel.Tabelle{Spalten: s}, nil
+}
+
+// Kennwörter und Schlüssel verlassen die Mappe nicht, und jede Tabelle der Übernahme liegt im Paket.
+func TestLeseTabellenOhneGeheimes(t *testing.T) {
+	tabellen, err := leseTabellen(mappen{spaltenmappe{"Buchungsnummer", "Kennwort", "Nachname"}})
+	if err != nil {
+		t.Fatalf("leseTabellen: %v", err)
+	}
+	if len(tabellen) != len(littera.Quelltabellen()) {
+		t.Errorf("%d Tabellen, erwartet %d", len(tabellen), len(littera.Quelltabellen()))
+	}
+	for datei, inhalt := range tabellen {
+		if string(inhalt) != "Buchungsnummer,Nachname\n" {
+			t.Errorf("%s = %q, erwartet die Spalten ohne das Kennwort", datei, inhalt)
 		}
 	}
 }

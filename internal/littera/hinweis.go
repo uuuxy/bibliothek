@@ -38,40 +38,9 @@ func verteileTitelhinweise(titel []Titel, exemplare []Exemplar) {
 	}
 }
 
-// hinweisregel sagt, welche Hinweise mitkommen. Ein Hinweis ist Freitext und kann eine Person nennen,
-// und die Notiz liest auch eine Hilfskraft. Ohne die Angabe dessen, der das Paket baut, kommt deshalb
-// keiner mit.
-type hinweisregel struct {
-	Mitnehmen bool
-	// Ausgenommen sind Textstellen: Ein Hinweis, der eine davon enthält, kommt nicht mit.
-	Ausgenommen []string
-}
-
-// hinweisVon ist der Hinweis, mit dem ein Exemplar ankommt. ausgenommen meldet, dass einer seiner
-// Texte nicht mitkommt.
-func (r hinweisregel) hinweisVon(e Exemplar) (text string, ausgenommen bool) {
-	if !r.Mitnehmen {
-		return "", false
-	}
-	var behalten []string
-	for _, h := range e.Hinweise {
-		if r.nimmtAus(h) {
-			ausgenommen = true
-			continue
-		}
-		behalten = append(behalten, h)
-	}
-	return strings.Join(ohneWiederholung(behalten), "; "), ausgenommen
-}
-
-func (r hinweisregel) nimmtAus(hinweis string) bool {
-	klein := strings.ToLower(hinweis)
-	for _, stelle := range r.Ausgenommen {
-		if strings.Contains(klein, strings.ToLower(stelle)) {
-			return true
-		}
-	}
-	return false
+// hinweisVon ist der Hinweis, mit dem ein Exemplar ankommt.
+func hinweisVon(e Exemplar) string {
+	return strings.Join(ohneWiederholung(e.Hinweise), "; ")
 }
 
 // ohneWiederholung nimmt heraus, was ganz in einem anderen der Texte steht: Littera führt denselben
@@ -107,13 +76,10 @@ func notizAus(zustand, hinweis string) string {
 	return zustand + "; " + hinweis
 }
 
-// HinweisBilanz zählt, was von den Hinweisen ankäme. Wer die Liste liest, sieht, welcher eine Person
-// nennt, und nimmt ihn mit -kein-hinweis aus.
+// HinweisBilanz zählt die Hinweise, die am Exemplar ankämen.
 type HinweisBilanz struct {
-	InLittera   int        // Exemplare, die in Littera einen Hinweis tragen
-	Exemplare   int        // davon mit Hinweis angekommen
-	Ausgenommen int        // davon mit einem Text, der nicht mitkommt
-	Texte       []Wertzahl // je Hinweis die Exemplare
+	Exemplare int        // Exemplare mit Hinweis
+	Texte     []Wertzahl // je Hinweis die Exemplare
 }
 
 // ZaehleHinweise rechnet die HinweisBilanz aus dem gelesenen Altbestand.
@@ -121,17 +87,9 @@ func ZaehleHinweise(ab *Altbestand) HinweisBilanz {
 	var b HinweisBilanz
 	texte := map[string]int{}
 	for _, e := range ab.Exemplare {
-		if len(e.Hinweise) == 0 {
-			continue
-		}
-		b.InLittera++
-		hinweis, ausgenommen := ab.hinweise.hinweisVon(e)
-		if hinweis != "" {
+		if hinweis := hinweisVon(e); hinweis != "" {
 			b.Exemplare++
 			texte[hinweis]++
-		}
-		if ausgenommen {
-			b.Ausgenommen++
 		}
 	}
 	b.Texte = nachHaeufigkeit(texte)

@@ -575,6 +575,32 @@ func TestZusammenfuehren_JuengeresFotoDesZielsBleibt(t *testing.T) {
 	}
 }
 
+// Hat nur eine der beiden Seiten Angaben aus der Altsoftware, bleiben sie, gleich welche führt.
+func TestZusammenfuehren_AltdatenEinerSeiteBleiben(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	for seite, spalte := range map[string]string{"Ziel": "ziel", "Quelle": "quelle"} {
+		testdaten.LeereBestandsdaten(t, pool)
+		kennung := map[string]string{
+			"ziel":   testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Alt", Nachname: "Daten", Klasse: "07A", Barcode: "ZF-A1"}),
+			"quelle": testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Neu", Nachname: "Daten", Klasse: "08A", Barcode: "ZF-A2"}),
+		}
+		if _, err := pool.Exec(ctx, `UPDATE leser SET altdaten = '[{"Leser":[{"Nr":"1"}]}]' WHERE id = $1`, kennung[spalte]); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: kennung["ziel"], QuelleID: kennung["quelle"]}); err != nil {
+			t.Fatalf("Zusammenführen: %v", err)
+		}
+		var altdaten string
+		if err := pool.QueryRow(ctx, `SELECT coalesce(altdaten::text, '-') FROM leser WHERE id = $1`, kennung["ziel"]).Scan(&altdaten); err != nil {
+			t.Fatal(err)
+		}
+		if want := `[{"Leser": [{"Nr": "1"}]}]`; altdaten != want {
+			t.Errorf("Altdaten nur an %s = %s, erwartet %s", seite, altdaten, want)
+		}
+	}
+}
+
 // Das Geburtsdatum kommt von der führenden Seite, auch wenn die andere eins hat; was der führenden
 // fehlt, kommt von der anderen. Mit gleichen Daten auf beiden Seiten fiele eine Verwechslung nicht auf.
 func TestZusammenfuehren_DatenKommenVonDerFuehrendenSeite(t *testing.T) {
@@ -584,21 +610,24 @@ func TestZusammenfuehren_DatenKommenVonDerFuehrendenSeite(t *testing.T) {
 	ziel := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Alt", Nachname: "Datum", Klasse: "07A", Barcode: "ZF-D1", Geburtsdatum: testdaten.Datum(2011, 1, 1)})
 	quelle := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Neu", Nachname: "Datum", Klasse: "08A", Barcode: "ZF-D2", Geburtsdatum: testdaten.Datum(2012, 3, 3)})
 	if _, err := pool.Exec(ctx, `UPDATE schueler SET schul_eintritt_am = '2021-08-30', strasse = 'Altweg', ort = 'Altstadt',
-		telefon = '06000 1', bemerkung = 'Laptop' WHERE id = $1`, ziel); err != nil {
+		telefon = '06000 1', bemerkung = 'Laptop', altdaten = '[{"Leser":[{"Nr":"1"}]}]' WHERE id = $1`, ziel); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := pool.Exec(ctx, `UPDATE schueler SET lusd_bestaetigt_am = NOW(), schul_eintritt_am = NULL, strasse = NULL, ort = 'Neustadt',
-		telefon = '06000 2', bemerkung = 'Etui' WHERE id = $1`, quelle); err != nil {
+		telefon = '06000 2', bemerkung = 'Etui', altdaten = '[{"Leser":[{"Nr":"2"}]}]' WHERE id = $1`, quelle); err != nil {
 		t.Fatal(err)
 	}
 
 	if _, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: ziel, QuelleID: quelle}); err != nil {
 		t.Fatalf("Zusammenführen: %v", err)
 	}
-	var geburt, eintritt, strasse, ort, telefon, bemerkung string
-	if err := pool.QueryRow(ctx, `SELECT geburtsdatum::text, schul_eintritt_am::text, strasse, ort, telefon, bemerkung
-		FROM schueler WHERE id = $1`, ziel).Scan(&geburt, &eintritt, &strasse, &ort, &telefon, &bemerkung); err != nil {
+	var geburt, eintritt, strasse, ort, telefon, bemerkung, altdaten string
+	if err := pool.QueryRow(ctx, `SELECT geburtsdatum::text, schul_eintritt_am::text, strasse, ort, telefon, bemerkung, altdaten::text
+		FROM schueler WHERE id = $1`, ziel).Scan(&geburt, &eintritt, &strasse, &ort, &telefon, &bemerkung, &altdaten); err != nil {
 		t.Fatal(err)
+	}
+	if want := `[{"Leser": [{"Nr": "2"}]}, {"Leser": [{"Nr": "1"}]}]`; altdaten != want {
+		t.Errorf("Altdaten = %s, erwartet beide, die der führenden Seite zuerst: %s", altdaten, want)
 	}
 	if telefon != "06000 2" {
 		t.Errorf("Telefon = %s, erwartet das der führenden Seite", telefon)

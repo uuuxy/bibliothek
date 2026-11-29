@@ -193,8 +193,9 @@ CREATE TABLE leser (
     plz VARCHAR(20),
     ort VARCHAR(255),
     eltern_email VARCHAR(255),
-    telefon VARCHAR(255),                             -- nur am Schüler (chk_leser_anschrift_nur_schueler, Migration 188)
+    telefon VARCHAR(255),                             -- am Schüler und am Kollegium (Migration 189)
     bemerkung TEXT,                                   -- Freitext der Bücherei über den Leser (Migration 188)
+    altdaten JSONB,                                   -- Angaben aus der Altsoftware ohne eigenes Feld (Migration 189)
     erstellt_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     aktualisiert_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     is_manually_blocked BOOLEAN DEFAULT false,
@@ -233,12 +234,12 @@ CREATE TABLE leser (
         art = 'schueler'
         OR (ist_abgaenger = false AND anonymized_at IS NULL AND lusd_id IS NULL)
     ),
-    -- Migration 181: Anschrift, Eltern-E-Mail und Telefon gehören dem Schüler; für das Kollegium
-    -- führt das Programm keine.
+    -- Migration 181: Anschrift und Eltern-E-Mail gehören dem Schüler; für das Kollegium führt das
+    -- Programm keine.
     CONSTRAINT chk_leser_anschrift_nur_schueler CHECK (
         art = 'schueler'
         OR (strasse IS NULL AND hausnummer IS NULL AND plz IS NULL
-            AND ort IS NULL AND eltern_email IS NULL AND telefon IS NULL)
+            AND ort IS NULL AND eltern_email IS NULL)
     )
 );
 
@@ -1495,7 +1496,11 @@ CREATE TABLE bestellungen_verlauf (
     -- Zeitpunkt des letzten gescheiterten Versands der Bestellmail (Migration 161). NULL =
     -- kein gescheiterter Versand vermerkt: die Mail ging raus, oder die Bestellung ist älter
     -- als die Spalte. Ein gelungener erneuter Versand setzt sie wieder auf NULL.
-    mail_gescheitert_am TIMESTAMPTZ
+    mail_gescheitert_am TIMESTAMPTZ,
+    -- 'littera' = aus der Übernahme, leer = im Programm bestellt (Migration 189).
+    herkunft           TEXT
+        CONSTRAINT bestellungen_verlauf_herkunft_check
+        CHECK (herkunft IS NULL OR herkunft = 'littera')
 );
 
 -- Doppelklick-Schutz Bestellung: zweite Anfrage mit demselben Schlüssel läuft hier auf.
@@ -2034,7 +2039,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('185_geloeschte_exemplare_preis.sql'),
 ('186_titelsuche_suchtext.sql'),
 ('187_mahnbrief_an_volljaehrige.sql'),
-('188_telefon_und_bemerkung_am_leser.sql')
+('188_telefon_und_bemerkung_am_leser.sql'),
+('189_alles_aus_littera.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2333,8 +2339,9 @@ CREATE TABLE IF NOT EXISTS geloeschte_exemplare (
     titel       TEXT NOT NULL,
     signatur    TEXT NOT NULL DEFAULT '',
     -- Nur Exemplare, die im Bestand waren: Ein bestelltes, nie eingetroffenes steht in keinem
-    -- der beiden Bücher (repository.sqlWarImBestand).
-    zugang_am   DATE NOT NULL,
+    -- der beiden Bücher (repository.sqlWarImBestand). Leer nur an einem ausgesonderten Buch aus
+    -- der Altsoftware, die den Zugang nicht kannte (Migration 189).
+    zugang_am   DATE,
     lieferant   TEXT NOT NULL DEFAULT '',
     -- Die beiden Topf-Regeln der Bücher: belegt (Zugangsbuch, exemplarTopfBelegtSQL) und mit
     -- der Vorgabe des Titels (Abgangsbuch, ExemplarTopfSQL).
@@ -2358,3 +2365,19 @@ CREATE TABLE IF NOT EXISTS geloeschte_exemplare (
 
 CREATE INDEX IF NOT EXISTS idx_geloeschte_exemplare_abgang_am ON geloeschte_exemplare (abgang_am);
 CREATE INDEX IF NOT EXISTS idx_geloeschte_exemplare_zugang_am ON geloeschte_exemplare (zugang_am);
+
+-- Migration 189: Tabellen der Altsoftware ohne eigenen Platz im Programm, zeilengetreu als CSV in
+-- Teilen. Kein Leser darin; was an einer Person hängt, steht in leser.altdaten.
+CREATE TABLE IF NOT EXISTS altdaten (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    -- Name der Tabelle in der Altsoftware.
+    tabelle TEXT NOT NULL CONSTRAINT chk_altdaten_tabelle CHECK (btrim(tabelle) <> ''),
+    -- Reihenfolge der Teile einer Tabelle, ab 1.
+    teil INTEGER NOT NULL CONSTRAINT chk_altdaten_teil CHECK (teil >= 1),
+    -- Datenzeilen in diesem Teil, ohne die Kopfzeile.
+    zeilen INTEGER NOT NULL CONSTRAINT chk_altdaten_zeilen CHECK (zeilen >= 1),
+    -- CSV mit Kopfzeile.
+    inhalt TEXT NOT NULL,
+    uebernommen_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    CONSTRAINT uniq_altdaten_teil UNIQUE (tabelle, teil)
+);

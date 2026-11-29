@@ -22,6 +22,7 @@ const paketHoechstens = 100 << 20
 // Sätze zu einem Paket, das sich nicht einspielen lässt.
 const (
 	meldungKeinPaket       = "Die Datei ist kein Paket aus Littera. Es endet auf „.littera“."
+	meldungPaketFassung    = "Die Datei gehört zu einer anderen Version des Programms. Bitte das Programm aktualisieren oder die Datei neu erstellen lassen."
 	meldungPaketPasswort   = "Das Passwort passt nicht zu dieser Datei, oder die Datei ist beschädigt"
 	meldungPaketLaeuft     = "Es läuft schon eine Übernahme oder ein Probelauf"
 	meldungErstProbelauf   = "Bitte zuerst den Probelauf mit dieser Datei starten"
@@ -56,22 +57,26 @@ type litteraPaketErgebnisForm struct {
 	Meldung      string `json:"meldung"`
 	Vollstaendig bool   `json:"vollstaendig"`
 
-	Titel              int `json:"titel"`
-	Exemplare          int `json:"exemplare"`
-	ExemplareBestellt  int `json:"exemplare_bestellt"`
-	ExemplareGesperrt  int `json:"exemplare_gesperrt"`
-	ExemplareBedarf    int `json:"exemplare_bedarf"`
-	ExemplareOhneTitel int `json:"exemplare_ohne_titel"`
-	Schueler           int `json:"schueler"`
-	Kollegium          int `json:"kollegium"`
-	LeserGesperrt      int `json:"leser_gesperrt"`
-	LeserLeer          int `json:"leser_leer"`
-	Fotos              int `json:"fotos"`
-	FotosFehlen        int `json:"fotos_fehlen"`
-	Ausleihen          int `json:"ausleihen"`
-	AusleihenFehlen    int `json:"ausleihen_fehlen"`
-	Warnungen          int `json:"warnungen"`
-	Fehler             int `json:"fehler"`
+	Titel             int `json:"titel"`
+	Exemplare         int `json:"exemplare"`
+	ExemplareBestellt int `json:"exemplare_bestellt"`
+	ExemplareGesperrt int `json:"exemplare_gesperrt"`
+	ExemplareBedarf   int `json:"exemplare_bedarf"`
+	Schueler          int `json:"schueler"`
+	Kollegium         int `json:"kollegium"`
+	LeserGesperrt     int `json:"leser_gesperrt"`
+	LeserLeer         int `json:"leser_leer"`
+	Fotos             int `json:"fotos"`
+	FotosFehlen       int `json:"fotos_fehlen"`
+	Ausleihen         int `json:"ausleihen"`
+	AusleihenFehlen   int `json:"ausleihen_fehlen"`
+	AusleihenFrueher  int `json:"ausleihen_frueher"`
+	Ausgesondert      int `json:"ausgesondert"`
+	Bestellungen      int `json:"bestellungen"`
+	// AltdatenZeilen zählt, was keinen eigenen Platz im Programm hat, mit und ohne Person.
+	AltdatenZeilen int `json:"altdaten_zeilen"`
+	Warnungen      int `json:"warnungen"`
+	Fehler         int `json:"fehler"`
 }
 
 func paketErgebnis(e *service.UebernahmeErgebnis) *litteraPaketErgebnisForm {
@@ -84,11 +89,13 @@ func paketErgebnis(e *service.UebernahmeErgebnis) *litteraPaketErgebnisForm {
 		Vollstaendig: b.IstVollstaendig(),
 		Titel:        b.Bestand.Titel, Exemplare: b.Bestand.Exemplare,
 		ExemplareBestellt: b.Bestand.Bestellt, ExemplareGesperrt: b.Bestand.Gesperrt,
-		ExemplareBedarf: b.Bestand.NurBedarf, ExemplareOhneTitel: b.Bestand.OhneTitel,
-		Schueler: b.Personen.Schueler, Kollegium: b.Personen.Kollegium,
+		ExemplareBedarf: b.Bestand.NurBedarf,
+		Schueler:        b.Personen.Schueler, Kollegium: b.Personen.Kollegium,
 		LeserGesperrt: b.Personen.Gesperrt, LeserLeer: b.Personen.Leer,
 		Fotos: b.Fotos.Geschrieben, FotosFehlen: b.Fotos.Quell - b.Fotos.Geschrieben,
 		Ausleihen: b.Ausleihen.Geschrieben, AusleihenFehlen: b.Ausleihen.QuellAusleihen - b.Ausleihen.Geschrieben,
+		AusleihenFrueher: b.Ausleihen.Frueher, Ausgesondert: b.Ausgesondert.Geschrieben,
+		Bestellungen: b.Bestellungen.Geschrieben, AltdatenZeilen: b.Altdaten.Zeilen + b.Altdaten.LeserZeile,
 		Warnungen: b.Warnungen, Fehler: b.Fehler,
 	}
 	if e.Angehalten != nil {
@@ -190,6 +197,8 @@ func paketFehlerantwort(err error) (int, string) {
 		return http.StatusConflict, meldungErstProbelauf
 	case errors.Is(err, littera.ErrKeinPaket):
 		return http.StatusBadRequest, meldungKeinPaket
+	case errors.Is(err, littera.ErrPaketFassung):
+		return http.StatusBadRequest, meldungPaketFassung
 	case errors.Is(err, littera.ErrPaketPasswort):
 		return http.StatusBadRequest, meldungPaketPasswort
 	case errors.Is(err, service.ErrGruppenOhneArt):

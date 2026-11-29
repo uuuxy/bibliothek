@@ -45,6 +45,7 @@ const sqlAnonymisierung = `vorname = left(md5(random()::text), 8),
 		    eltern_email = NULL,
 		    telefon = NULL,
 		    bemerkung = NULL,
+		    altdaten = NULL,
 		    block_reason = 'Anonymisiert (DSGVO)',
 		    anonymized_at = NOW(),
 		    aktualisiert_am = NOW()`

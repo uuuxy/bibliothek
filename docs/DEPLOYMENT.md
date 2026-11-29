@@ -694,8 +694,8 @@ Nachweis und Artefakt, kein zweiter Deploy-Pfad. Rollback = Backup zurückspiele
 
 ## 9. Littera-Übernahme (einmal, beim Umstieg)
 
-Bücher, Leser, Fotos und Ausleihen aus Littera kommen als eine Datei ins Programm. Die
-Übernahme läuft einmal, in eine frisch angelegte Datenbank, und vor dem LUSD-Import: Nach einem
+Alles, was Littera führt, kommt als eine Datei ins Programm: Bücher, Leser, Fotos, laufende und frühere
+Ausleihen, ausgesonderte Bücher, Bestellungen und jede übrige Tabelle. Die Übernahme läuft einmal, in eine frisch angelegte Datenbank, und vor dem LUSD-Import: Nach einem
 LUSD-Import legte sie jeden Schüler ein zweites Mal an ([SCRIPTS.md](SCRIPTS.md), Abschnitte 0
 und 1).
 
@@ -719,7 +719,8 @@ davon liegen. Die Buchcover lädt das Programm danach selbst nach (Abschnitt 6).
 
 **Stehen schon Bücher, Schüler oder Ausleihen im Programm**, etwa aus der Erprobung oder einer früheren
 Übernahme, nimmt `scripts/bestand_leeren.sql` sie heraus. Konten samt Ausweis, Rechte, Einstellungen,
-Lieferanten, Bestellungen, Geräte, Klassen und LMF-Pläne bleiben. Im Programmverzeichnis des Servers:
+Lieferanten, Bestellungen (außer denen aus Littera), Geräte, Klassen und LMF-Pläne bleiben. Im
+Programmverzeichnis des Servers:
 
 ```bash
 # 1. Vorschau: zeigt je Tabelle, was fällt und was bleibt, und schreibt nichts.

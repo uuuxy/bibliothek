@@ -27,7 +27,7 @@ func kontoVon(t *testing.T, pool *pgxpool.Pool, nachname string) string {
 	return ist
 }
 
-// Mit der Entscheidung im Paket wird das Kürzel die Kennung des Kontos. Ein Kürzel, das Littera bei
+// Das Kürzel wird die Kennung des Kontos. Ein Kürzel, das Littera bei
 // zwei Personen führt oder das schon zu einem fremden Konto gehört, bekommt niemand: Wer sich damit
 // anmeldet, stünde sonst vor den Büchern eines anderen.
 func TestKuerzelWirdKennung(t *testing.T) {
@@ -39,7 +39,7 @@ func TestKuerzelWirdKennung(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	bericht, err := s.schreibePersonen(context.Background(), &Altbestand{leserregel: leserregel{Kuerzel: true}, Leser: []Leser{
+	bericht, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{
 		lehrkraft("1", "Eva", "Eindeutig", "EIN"),
 		lehrkraft("2", "Doris", "Doppelt", "DOP"),
 		lehrkraft("3", "Dora", "Dopplung", "dop"),
@@ -71,22 +71,6 @@ func TestKuerzelWirdKennung(t *testing.T) {
 	}
 }
 
-// Ohne die Entscheidung im Paket meldet sich niemand mit einem Kürzel aus Littera an.
-func TestKuerzelNurAufEntscheidung(t *testing.T) {
-	pool := pgTestPool(t)
-	leereAlles(t, pool)
-	s, _ := testSchreiber(t, pool, nil)
-
-	bericht, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{
-		lehrkraft("1", "Eva", "Eindeutig", "EIN"), lehrkraft("2", "Dora", "Dopplung", "EIN")}})
-	if err != nil {
-		t.Fatalf("schreibePersonen: %v", err)
-	}
-	if n := zaehle(t, pool, `SELECT count(*) FROM benutzer WHERE ldap_kennung IS NOT NULL`); n != 0 || bericht.KuerzelOffen != 0 {
-		t.Errorf("%d Konten mit Kennung, %d offene Kürzel; erwartet je 0", n, bericht.KuerzelOffen)
-	}
-}
-
 // Am Server der Schule bestehen schon Konten, bevor die Übernahme läuft. Wer eins hat, bekommt Ausweis
 // und Ausleihen an dessen Leserzeile; Rolle, Anmeldung und Adresse bleiben, wie sie sind. Ohne das
 // stünde die Person zweimal da, und ihre Bücher hingen an dem Eintrag, mit dem sie sich nicht anmeldet.
@@ -108,7 +92,7 @@ func TestVorhandenesKontoBekommtDiePerson(t *testing.T) {
 
 	mail := lehrkraft("2", "Mia", "Mail", "")
 	mail.EMail = "M.Mail@example.org"
-	bericht, err := s.schreibePersonen(ctx, &Altbestand{leserregel: leserregel{Kuerzel: true}, Leser: []Leser{
+	bericht, err := s.schreibePersonen(ctx, &Altbestand{Leser: []Leser{
 		lehrkraft("1", "Nele", "Name", "NA"), // anderes Kürzel als am Server: Der Name entscheidet.
 		mail,
 		lehrkraft("3", "Kathi", "Kuerzel", "KUE"),
@@ -189,20 +173,22 @@ func TestAusweisDerLehrkraft(t *testing.T) {
 	if _, err := pool.Exec(ctx, `INSERT INTO benutzer (vorname, nachname, email, rolle) VALUES ('Nele', 'Name', 'nele@example.org', 'admin')`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `UPDATE leser SET barcode_id = 'L1', bemerkung = 'vom Server' WHERE nachname = 'Name'`); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE leser SET barcode_id = 'L1', bemerkung = 'vom Server',
+		telefon = '06000 1', geburtsdatum = '1970-01-02' WHERE nachname = 'Name'`); err != nil {
 		t.Fatal(err)
 	}
 	ohneNummer := lehrkraft("2", "Olga", "Ohne", "")
 	ohneNummer.Lesernummer = ""
 	mitBemerkung := lehrkraft("1", "Nele", "Name", "")
-	mitBemerkung.Bemerkung = "aus Littera"
+	mitBemerkung.Bemerkung, mitBemerkung.Telefon, mitBemerkung.Geburtsdatum = "aus Littera", "06000 2", "03/04/71 00:00:00"
 	if _, err := s.schreibePersonen(ctx, &Altbestand{Ausweisnummern: map[string]string{"1": "B00000000017"},
 		Leser: []Leser{mitBemerkung, ohneNummer}}); err != nil {
 		t.Fatalf("schreibePersonen: %v", err)
 	}
 	// Was am Server schon steht, ist neuer als Littera.
-	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE nachname = 'Name' AND bemerkung = 'vom Server'`); n != 1 {
-		t.Error("die Bemerkung vom Server ist überschrieben")
+	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE nachname = 'Name' AND bemerkung = 'vom Server'
+		AND telefon = '06000 1' AND geburtsdatum = '1970-01-02'`); n != 1 {
+		t.Error("Bemerkung, Telefon oder Geburtsdatum vom Server sind überschrieben")
 	}
 	for nachname, soll := range map[string]string{"Name": "imap|-|admin|B00000000017", "Ohne": "imap|-|kollegium|A-2"} {
 		if ist := kontoVon(t, pool, nachname); ist != soll {
@@ -227,12 +213,9 @@ func TestZaehleLeserangaben(t *testing.T) {
 	allein.Kuerzel = "ERD"
 	alle := []Leser{schueler, kollege, lehrkraft("3", "Bea", "Bio", "Bio"), sammelkonto, lehrkraft("5", "Olga", "Ohne", ""), allein}
 
-	want := LeserBilanz{Telefon: 1, Bemerkung: 1, SchuelerMail: 1, Kuerzel: 1, KuerzelMehrfach: 1}
-	if got := ZaehleLeserangaben(&Altbestand{Leser: alle, leserregel: leserregel{Kuerzel: true, SchuelerMail: true, Telefon: true}}); got != want {
+	want := LeserBilanz{Telefon: 2, Bemerkung: 1, SchuelerMail: 1, Kuerzel: 1, KuerzelMehrfach: 1}
+	if got := ZaehleLeserangaben(&Altbestand{Leser: alle}); got != want {
 		t.Errorf("ZaehleLeserangaben = %+v, erwartet %+v", got, want)
-	}
-	if got, want := ZaehleLeserangaben(&Altbestand{Leser: alle}), (LeserBilanz{Bemerkung: 1}); got != want {
-		t.Errorf("ohne die Entscheidungen = %+v, erwartet %+v", got, want)
 	}
 }
 
@@ -257,7 +240,7 @@ func TestVonZweiKontenGiltDasSichere(t *testing.T) {
 		l.EMail = mail
 		return l
 	}
-	bericht, err := s.schreibePersonen(ctx, &Altbestand{leserregel: leserregel{Kuerzel: true}, Leser: []Leser{
+	bericht, err := s.schreibePersonen(ctx, &Altbestand{Leser: []Leser{
 		mitMail(lehrkraft("1", "Kai", "Kürzel", "KAI"), "kai.k@example.org"), // Kürzel und Name hier, E-Mail dort
 		mitMail(lehrkraft("2", "Mona", "Mail", ""), "mo@example.org"),        // E-Mail hier, Name dort
 		lehrkraft("3", "Zora", "Zwei", ""),                                   // zweimal der Name

@@ -12,11 +12,12 @@ package litteraexcel
 
 import (
 	"archive/zip"
+	"bibliothek/internal/pkg/closeutil"
 	"errors"
 	"fmt"
 	"io"
-
-	"bibliothek/internal/pkg/closeutil"
+	"maps"
+	"slices"
 )
 
 // modellPfad ist der Ort des Datenmodells in der Mappe.
@@ -67,6 +68,11 @@ func oeffneModell(daten []byte) (*Mappe, error) {
 func (m *Mappe) HatTabelle(name string) bool {
 	_, ok := m.orte[name]
 	return ok
+}
+
+// Tabellen nennt die Tabellen der Mappe, geordnet nach ihrem Namen.
+func (m *Mappe) Tabellen() []string {
+	return slices.Sorted(maps.Keys(m.orte))
 }
 
 // Lese liest eine Tabelle mit allen Spalten, die Zeilen in der Reihenfolge der Datenbank.

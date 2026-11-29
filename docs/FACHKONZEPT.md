@@ -686,10 +686,10 @@ nicht zu sehen. Die Kehrseite ist eine eigene Bugklasse; sie steht in
 derselben Stelle. Einem Kollegen sind verschlossen, und zwar nicht aus Geschmack:
 Klasse und Abgangsjahr (eine Klasse hat nur ein Schüler, und das Abgangsjahr leitet der
 Server aus ihr ab), die LUSD-Kennung (die Datenbank verbietet sie einem Nicht-Schüler) sowie
-Anschrift, Eltern-E-Mail und Telefon: Für das Kollegium führt das Programm keine Kontaktdaten
-(`chk_leser_anschrift_nur_schueler`). Geburtsdatum, Bemerkung und
-Ausweisnummer stehen jedem offen. Beim Kollegen bleibt das Geburtsdatum leer, ein eingetragenes
-lässt sich in der Akte wieder löschen (beim Schüler nicht, es ist der Schlüssel des LUSD-Abgleichs); eine
+Anschrift und Eltern-E-Mail: Für das Kollegium führt das Programm keine Anschrift
+(`chk_leser_anschrift_nur_schueler`). Geburtsdatum, Telefon, Bemerkung und
+Ausweisnummer stehen jedem offen. Beim Kollegen fragt das Programm nicht nach dem Geburtsdatum; ein
+eingetragenes oder aus Littera übernommenes lässt sich in der Akte wieder löschen (beim Schüler nicht, es ist der Schlüssel des LUSD-Abgleichs); eine
 Ausweisnummer hat jeder mit freigeschaltetem Zugang, das Programm vergibt sie.
 
 **Die Schul-E-Mail ist beim Anlegen von Lehrkraft, LiV, Sekretariat und U-plus Pflicht.**
@@ -898,7 +898,9 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Bestellung ist es der Tag der Anlage, bei der Littera-Übernahme das Datum aus Littera. Ein später
   ausgesondertes oder gelöschtes Exemplar bleibt im Zugangsbuch; Titel löschen und „Verluste endgültig
   löschen“ legen beim Löschen seine Zeile für beide Bücher an (`geloeschte_exemplare`,
-  `repository.loescheExemplareMitBuchzeile`). Belegt: `internal/api/katalog/zugangsbuch_pg_test.go`,
+  `repository.loescheExemplareMitBuchzeile`). Der Lieferant ist der der Bestellung, sonst der, den Littera
+  am Exemplar führte. Die in Littera ausgesonderten Bücher stehen mit in beiden Büchern; wo Littera kein
+  Zugangsdatum kennt, nur im Abgangsbuch. Belegt: `internal/api/katalog/zugangsbuch_pg_test.go`,
   `internal/repository/zugangsdatum_pg_test.go`, `frontend/e2e/zugangsbuch.spec.js`.
 - **Abgangsbuch** (Berichte → „Bestandsbücher“): Welche Exemplare in einem Zeitraum aus dem Bestand
   gingen, mit Datum, Titel, Signatur, Grund (Alter Bestand, Beschädigt, Verlust, Falsch angelegt;
