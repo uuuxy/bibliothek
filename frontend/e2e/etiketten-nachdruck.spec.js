@@ -287,7 +287,7 @@ test('Etiketten von Hand vermerken und wieder öffnen', async ({ page }) => {
 });
 
 // Die Liste ist serverseitig bei 300 Zeilen gedeckelt (etikettenOffenLimit). Bis zum
-// 04.09.2026 sagte das niemand: Am Reiter stand „30674", darunter lagen 300 Zeilen, und
+// 04.09.2026 sagte das niemand: Am Reiter stand „20000", darunter lagen 300 Zeilen, und
 // nichts verband die beiden Zahlen — der Betreiber sah ein Prozent seines Bestands und
 // hielt es fuer alles.
 //
