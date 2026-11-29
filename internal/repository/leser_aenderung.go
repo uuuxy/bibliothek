@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"bibliothek/internal/db"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // LeserAenderung nennt, was an einer Leserzeile geändert wird. Ein Feld ohne Wert (nil) ist
@@ -146,12 +148,18 @@ func AendereLeser(ctx context.Context, q Datenbank, id string, a LeserAenderung)
 		return false, nil
 	}
 	if a.Vorname != nil || a.Nachname != nil {
-		if _, err := tx.Exec(ctx, `
-			UPDATE benutzer b SET vorname = COALESCE(l.vorname, ''), nachname = l.nachname
-			FROM leser l
-			WHERE l.id = $1 AND b.leser_id = l.id`, id); err != nil {
+		if err := schreibeNamenAnsKonto(ctx, tx, id); err != nil {
 			return false, err
 		}
 	}
 	return true, tx.Commit(ctx)
+}
+
+// schreibeNamenAnsKonto gibt dem Konto des Lesers, wenn er eines hat, seinen Namen.
+func schreibeNamenAnsKonto(ctx context.Context, tx pgx.Tx, leserID string) error {
+	_, err := tx.Exec(ctx, `
+		UPDATE benutzer b SET vorname = COALESCE(l.vorname, ''), nachname = l.nachname
+		FROM leser l
+		WHERE l.id = $1 AND b.leser_id = l.id`, leserID)
+	return err
 }

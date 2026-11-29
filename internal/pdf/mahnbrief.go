@@ -73,7 +73,7 @@ func mahnbriefAnschrift(e MahnbriefEmpfaenger) []string {
 	if e.Volljaehrig {
 		name = strings.TrimSpace(e.Vorname + " " + e.Nachname)
 	}
-	return briefAnschrift([]string{name}, e.Strasse+" "+e.Hausnummer, e.PLZ, e.Ort)
+	return briefAnschrift([]string{name}, StrasseMitNummer(e.Strasse, e.Hausnummer), e.PLZ, e.Ort)
 }
 
 // zeichneMahnbriefKoepfe setzt die Köpfe der Tabelle und stellt die Schrift der Zeilen ein.

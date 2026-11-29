@@ -96,7 +96,7 @@ func baueAnschrift(m core.Maroto, schule SchuleInfo, schueler Schueler) {
 		kopf = append(kopf, BescheidAnAnErzieher)
 	}
 	kopf = append(kopf, strings.TrimSpace(schueler.Vorname+" "+schueler.Nachname))
-	anschriftZeilen := briefAnschrift(kopf, schueler.Strasse+" "+schueler.Hausnummer, schueler.PLZ, schueler.Ort)
+	anschriftZeilen := briefAnschrift(kopf, StrasseMitNummer(schueler.Strasse, schueler.Hausnummer), schueler.PLZ, schueler.Ort)
 
 	for _, zeile := range anschriftZeilen {
 		m.AddRow(5,

@@ -7,6 +7,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 )
 
 // etikettenOffenLimit deckelt die Liste. Wer mehr als 300 Etiketten am Stück nachdruckt,
@@ -30,10 +31,11 @@ type ExemplarOhneEtikett struct {
 	EtikettGedruckt bool `json:"etikett_gedruckt"`
 }
 
-// etikettenSuchtext liest ?q= für Liste und Zähler in der Form, in der Titeltexte gespeichert
-// sind (repository.TiteltextNormalform); beide filtern mit derselben Bedingung.
-func etikettenSuchtext(r *http.Request) string {
-	return repository.TiteltextNormalform(r.URL.Query().Get("q"))
+// etikettenSuche liest ?q= für Liste und Zähler: den Text in der Form, in der Titeltexte gespeichert
+// sind (repository.TiteltextNormalform), und was er als Scan eines Buchs bedeutet, wie an der Theke.
+func etikettenSuche(r *http.Request) repository.EtikettenSuche {
+	text := repository.TiteltextNormalform(r.URL.Query().Get("q"))
+	return repository.EtikettenSuche{Text: text, Nummern: service.ExemplarKandidaten(text)}
 }
 
 // EtikettenOffen listet die Exemplare, deren Etikett nicht als gedruckt vermerkt ist, die
@@ -46,7 +48,7 @@ func etikettenSuchtext(r *http.Request) string {
 func (t *Tueren) EtikettenOffen() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
 		zeilen, err := repository.LadeEtikettenExemplare(r.Context(), t.DB.Pool,
-			r.URL.Query().Get("status"), etikettenSuchtext(r), etikettenOffenLimit)
+			r.URL.Query().Get("status"), etikettenSuche(r), etikettenOffenLimit)
 		if err != nil {
 			if errors.Is(err, repository.ErrZeileUnlesbar) {
 				return apierrors.Internal("Fehler beim Lesen der offenen Etiketten", err)
@@ -75,7 +77,7 @@ func (t *Tueren) EtikettenOffen() http.HandlerFunc {
 func (t *Tueren) EtikettenOffenAnzahl() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
 		anzahl, err := repository.ZaehleEtikettenExemplare(r.Context(), t.DB.Pool,
-			r.URL.Query().Get("status"), etikettenSuchtext(r))
+			r.URL.Query().Get("status"), etikettenSuche(r))
 		if err != nil {
 			return apierrors.Internal("Fehler beim Zählen der offenen Etiketten", err)
 		}

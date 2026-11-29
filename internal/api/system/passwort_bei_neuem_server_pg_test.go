@@ -66,6 +66,20 @@ func TestMailEinstellungen_NeuerServerVerlangtDasPasswort(t *testing.T) {
 		}
 	})
 
+	// Ein Server ohne Anmeldung braucht kein Passwort; das alte geht nicht mit und bleibt nicht liegen.
+	t.Run("neuer Server ohne Benutzer speichert und nimmt das Passwort weg", func(t *testing.T) {
+		rec := speichere(`{"smtp_host":"relay.schule.invalid","smtp_port":"25","smtp_user":" ","sender_email":"bibliothek@schule.invalid","smtp_password":""}`)
+		if rec.Code != http.StatusOK {
+			t.Errorf("Status %d — %s, erwartet 200", rec.Code, rec.Body.String())
+		}
+		if e, err := repo.Lade(ctx); err != nil || e.SMTPHost != "relay.schule.invalid" || e.SMTPBenutzer != "" || len(e.SMTPPasswortVerschluesselt) != 0 {
+			t.Errorf("gespeichert %+v (%v), erwartet den neuen Server ohne Benutzer und Passwort", e, err)
+		}
+		if err := repo.Schreibe(ctx, "smtp.schule.invalid", "465", "bibliothek", "geheim", "bibliothek@schule.invalid"); err != nil {
+			t.Fatalf("Ausgangslage wiederherstellen: %v", err)
+		}
+	})
+
 	t.Run("der zweite Absender braucht sein Passwort ebenfalls neu", func(t *testing.T) {
 		if err := repo.SchreibePortalAbsender(ctx, "portal@schule.invalid", "portal", "auch-geheim", nil); err != nil {
 			t.Fatalf("zweiten Absender schreiben: %v", err)

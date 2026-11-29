@@ -64,7 +64,7 @@ func bescheidSnapshotAus(ctx context.Context, abfragen *repository.BescheidAbfra
 		"anrede":   anrede,
 		"an_zeile": anZeile,
 		"name":     strings.TrimSpace(d.Vorname + " " + d.Nachname),
-		"strasse":  strings.TrimSpace(d.Strasse + " " + d.Hausnummer),
+		"strasse":  pdf.StrasseMitNummer(d.Strasse, d.Hausnummer),
 		"plz":      d.PLZ,
 		"ort":      d.Ort,
 	}, nil

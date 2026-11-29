@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"strconv"
 )
 
 // etikettenStatusBedingung übersetzt den Status der Nachdruck-Liste in sein Prädikat. Vorgabe
@@ -29,19 +30,28 @@ type EtikettExemplar struct {
 	EtikettGedruckt bool
 }
 
+// EtikettenSuche ist, wonach die Nachdruck-Liste filtert: der Text und die Nummern, die er als Scan
+// bedeuten kann (service.ExemplarKandidaten).
+type EtikettenSuche struct {
+	Text    string
+	Nummern []string
+}
+
 // etikettenSuchBedingung filtert Liste und Zähler nach „Titel oder Barcode“: den Titel mit der
-// Titelsuche des Programms (sqlTitelTrifft), Barcode und altes LMF-Etikett als Teilstring. Der
-// Suchtext ist $1, die Argumente der Titelsuche beginnen bei start.
-func etikettenSuchBedingung(suche string, start int) (string, []any) {
-	trifft, args := sqlTitelTrifft("t", suche, start)
+// Titelsuche des Programms (sqlTitelTrifft), Barcode und altes LMF-Etikett als Teilstring, einen
+// Scan auch über seine Nummern. Der Suchtext ist $1, die weiteren Argumente beginnen bei start.
+func etikettenSuchBedingung(suche EtikettenSuche, start int) (string, []any) {
+	trifft, args := sqlTitelTrifft("t", suche.Text, start+1)
+	muster, nummern := `'%' || `+sqlLikeMuster("$1")+` || '%'`, `ANY($`+strconv.Itoa(start)+`::text[])`
 	return `($1 = '' OR ` + trifft + `
-			       OR e.barcode_id ILIKE '%' || $1 || '%' OR e.lmf_barcode ILIKE '%' || $1 || '%')`, args
+			       OR e.barcode_id ILIKE ` + muster + ` OR e.lmf_barcode ILIKE ` + muster + `
+			       OR e.barcode_id = ` + nummern + ` OR e.lmf_barcode = ` + nummern + `)`, append([]any{suche.Nummern}, args...)
 }
 
 // LadeEtikettenExemplare liefert die Exemplare eines Status (offen, erledigt, alle), die
 // neuesten zuerst und höchstens limit Zeilen; suche filtert über Titel, Barcode und ein altes
 // LMF-Etikett. Scheitert das Lesen der Zeilen, trägt der Fehler ErrZeileUnlesbar.
-func LadeEtikettenExemplare(ctx context.Context, db Datenbank, status, suche string, limit int) ([]EtikettExemplar, error) {
+func LadeEtikettenExemplare(ctx context.Context, db Datenbank, status string, suche EtikettenSuche, limit int) ([]EtikettExemplar, error) {
 	statusBedingung := etikettenStatusBedingung(status)
 	suchBedingung, suchArgs := etikettenSuchBedingung(suche, 3)
 	rows, err := db.Query(ctx, `
@@ -52,7 +62,7 @@ func LadeEtikettenExemplare(ctx context.Context, db Datenbank, status, suche str
 			WHERE `+statusBedingung+` AND `+suchBedingung+`
 			ORDER BY COALESCE(e.zugang_am, e.erworben_am) DESC, e.erstellt_am DESC, e.barcode_id
 			LIMIT $2
-		`, append([]any{suche, limit}, suchArgs...)...)
+		`, append([]any{suche.Text, limit}, suchArgs...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +84,7 @@ func LadeEtikettenExemplare(ctx context.Context, db Datenbank, status, suche str
 
 // ZaehleEtikettenExemplare zählt die Exemplare eines Status mit denselben Filtern wie die
 // Liste. Derselbe JOIN wie in der Liste, er ist verlustfrei: titel_id ist NOT NULL.
-func ZaehleEtikettenExemplare(ctx context.Context, db Datenbank, status string, suche string) (int, error) {
+func ZaehleEtikettenExemplare(ctx context.Context, db Datenbank, status string, suche EtikettenSuche) (int, error) {
 	var anzahl int
 	suchBedingung, suchArgs := etikettenSuchBedingung(suche, 2)
 	err := db.QueryRow(ctx, `
@@ -82,7 +92,7 @@ func ZaehleEtikettenExemplare(ctx context.Context, db Datenbank, status string, 
 			FROM buecher_exemplare e
 			JOIN buecher_titel t ON t.id = e.titel_id
 			WHERE `+etikettenStatusBedingung(status)+` AND `+suchBedingung,
-		append([]any{suche}, suchArgs...)...,
+		append([]any{suche.Text}, suchArgs...)...,
 	).Scan(&anzahl)
 	return anzahl, err
 }

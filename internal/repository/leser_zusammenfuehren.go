@@ -592,7 +592,8 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 	if tag.RowsAffected() != 1 {
 		return ErrZusammenfuehrenNichtGefunden
 	}
-	return nil
+	// Sonst hieße dieselbe Person an der Theke anders als in der Benutzerverwaltung (wie AendereLeser).
+	return schreibeNamenAnsKonto(ctx, tx, p.ZielID)
 }
 
 // ZusammenfuehrenKandidat ist ein Treffer der Kandidatensuche: bewusst auch Abgänger und
