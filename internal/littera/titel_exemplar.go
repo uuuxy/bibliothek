@@ -108,6 +108,15 @@ func leseTabelle(r io.Reader) ([]map[string]string, error) {
 	return zeilen, nil
 }
 
+// isbnAus liefert die ISBN eines Titels. Littera führt die zehnstellige daneben in einem eigenen
+// Feld, und bei manchem Titel steht sie nur dort.
+func isbnAus(z map[string]string) string {
+	if isbn := strings.TrimSpace(z["ISBN"]); isbn != "" {
+		return isbn
+	}
+	return strings.TrimSpace(z["ISBN10"])
+}
+
 // leseTitel liest die Tabelle `Titel`.
 func leseTitel(r io.Reader) ([]Titel, error) {
 	zeilen, err := leseTabelle(r)
@@ -126,7 +135,7 @@ func leseTitel(r io.Reader) ([]Titel, error) {
 			Haupttitel:       freitext(z["Haupttitel"]),
 			Untertitel:       freitext(z["Untertitel"]),
 			Autor:            autorAus(z),
-			ISBN:             strings.TrimSpace(z["ISBN"]),
+			ISBN:             isbnAus(z),
 			VerlagID:         strings.TrimSpace(z["Verlag"]),
 			MedienartID:      strings.TrimSpace(z["Medienart"]),
 			Erscheinungsjahr: jahrAus(z["Erscheinungsjahr"]),

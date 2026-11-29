@@ -40,20 +40,23 @@ type Zielleser struct {
 
 // Der DSGVO-Rahmen dieses Imports, bewusst eng gefasst:
 //
-// Übernommen werden Name, Klasse, Ausweisnummer und Geburtsdatum. Das Geburtsdatum ist
+// Übernommen werden Name, Klasse, Ausweisnummer, Geburtsdatum und Anschrift. Das Geburtsdatum ist
 // nicht Beiwerk, sondern der Schlüssel gegen Doppelanlage: unique_schueler_name_gebdatum
 // greift nur, wenn es gesetzt ist — ohne es legt der spätere LUSD-Import dieselben
 // Schüler ein zweites Mal an.
 //
-// Nicht übernommen werden Anschrift und E-Mail, obwohl Littera sie führt. Ihr Zweck laut schema.sql ist der Versand von Schadens-Rechnungen und
-// Eltern-Mahnungen; die gepflegte Quelle dafür ist die LUSD. Eine Anschrift aus einem
-// Altbestand ist im Zweifel veraltet, und eine Rechnung an die falsche Adresse ist
-// schlechter als gar keine Adresse.
+// Die Anschrift steht auf Mahnung und Rechnung. Bis zum ersten LUSD-Import ist Littera ihre einzige
+// Quelle, für Ehemalige bleibt sie es. Littera führt Straße und Hausnummer in einem Feld; sie
+// kommen so in die Straße, wie aus dem Bericht All_Inklusiv der LUSD, der sie später ersetzt.
+// Das Kollegium führt keine Anschrift (chk_leser_anschrift_nur_schueler).
+//
+// Nicht übernommen wird die E-Mail der Schüler: Das Programm führt an dieser Stelle die der
+// Eltern, und wem die in Littera gehört, steht dort nicht.
 const sqlSchuelerEinfuegen = `
 	INSERT INTO schueler
 		(barcode_id, vorname, nachname, klasse, geburtsdatum,
-		 abgaenger_jahr, ist_abgaenger, lusd_id, erstellt_am)
-	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+		 abgaenger_jahr, ist_abgaenger, lusd_id, erstellt_am, strasse, plz, ort)
+	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
 	RETURNING id`
 
 // benutzer.email ist NOT NULL UNIQUE, im Altbestand aber bei so gut wie allen Lehrkräften
@@ -319,6 +322,9 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
 		p.kuerze(l, "klasse", l.Klasse, uebernahme.MaxKlasse),
 		geburtsdatum, jahr, l.Art == ArtAbgegangen, herkunft, p.s.opt.Jetzt,
+		p.kuerzeNullbar(l, "strasse", l.Strasse, uebernahme.MaxFreitext),
+		p.kuerzeNullbar(l, "plz", l.PLZ, uebernahme.MaxPLZ),
+		p.kuerzeNullbar(l, "ort", l.Ort, uebernahme.MaxFreitext),
 	).Scan(&id)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("beim Schüler %s: %w", l.ID, err)
@@ -490,6 +496,10 @@ func (p *personenlauf) mailadresse(l Leser) string {
 
 func (p *personenlauf) kuerze(l Leser, feld, wert string, grenze int) string {
 	return uebernahme.Kuerze(uebernahme.Kuerzung{Protokoll: p.s.prot, QuellID: l.ID, Kennung: l.Lesernummer, Feld: feld, Wert: wert, Max: grenze})
+}
+
+func (p *personenlauf) kuerzeNullbar(l Leser, feld, wert string, grenze int) *string {
+	return uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: p.s.prot, QuellID: l.ID, Kennung: l.Lesernummer, Feld: feld, Wert: wert, Max: grenze})
 }
 
 // kleinOhneRand bringt eine Adresse auf die Form, in der benutzer.email verglichen wird.

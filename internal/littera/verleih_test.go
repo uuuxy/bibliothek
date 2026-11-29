@@ -7,9 +7,9 @@ import (
 )
 
 // Die Kopfzeile ist die aus Littera, die Sätze sind erfunden.
-const verleihCSV = `Buchungsdatum,Buchungsnummer,Exemplar,Leser,Verleihdatum,Rückgabedatum,Versäumnisdatum,IstRückgabedatum,Zurückgegeben,Verlängerung,Mahnungen
-"08/03/01 11:41:58",16,901,801,"08/03/01 00:00:00","07/31/11 00:00:00","07/31/11 00:00:00",,0,0,0
-"09/01/09 09:00:00",17,902,802,"09/01/09 00:00:00","09/15/09 00:00:00",,"09/10/09 00:00:00",1,0,2
+const verleihCSV = `Buchungsdatum,Buchungsnummer,Exemplar,Leser,Verleihdatum,Rückgabedatum,Versäumnisdatum,IstRückgabedatum,Zurückgegeben,Verlängerung,Mahnungen,LetzteMahnung
+"08/03/01 11:41:58",16,901,801,"08/03/01 00:00:00","07/31/11 00:00:00","07/31/11 00:00:00",,0,0,0,
+"09/01/09 09:00:00",17,902,802,"09/01/09 00:00:00","09/15/09 00:00:00",,"09/10/09 00:00:00",1,0,2,"09/08/09 00:00:00"
 "09/01/09 09:00:00",18,903,803,"09/01/09 00:00:00",,,,0,0,0
 "09/01/09 09:00:00",19,,804,"09/01/09 00:00:00","09/15/09 00:00:00",,,0,0,0
 `
@@ -49,6 +49,10 @@ func TestLeseAusleihen(t *testing.T) {
 	}
 	if zurueck.Mahnungen != 2 {
 		t.Errorf("Mahnungen falsch: %d", zurueck.Mahnungen)
+	}
+	if zurueck.LetzteMahnung.Format(time.DateOnly) != "2009-09-08" || !offen.LetzteMahnung.IsZero() {
+		t.Errorf("letzte Mahnung = %v und %v, erwartet den 8. September 2009 und keine",
+			zurueck.LetzteMahnung, offen.LetzteMahnung)
 	}
 
 	// Ohne Frist: wird gemeldet, nicht stillschweigend gefuellt.

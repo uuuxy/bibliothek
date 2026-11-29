@@ -7,11 +7,12 @@ import "fmt"
 // Umwandlung des Typs entsteht. Im Altbestand aus Littera sind überlange Titel und Angaben zum
 // Verlag häufig.
 const (
-	MaxFreitext  = 255 // titel, untertitel, autor, verlag, signatur, ort
+	MaxFreitext  = 255 // titel, untertitel, autor, verlag, signatur, strasse, ort
 	MaxMedientyp = 100 // medientyp, vorname, nachname
 	MaxKlasse    = 20  // schueler.klasse
 	MaxBarcode   = 100 // barcode_id
 	MaxAuflage   = 50  // auflage
+	MaxPLZ       = 20  // leser.plz
 )
 
 // Kuerzung nennt, was Kuerze braucht: das Feld mit seinem Wert, die Breite der Spalte und

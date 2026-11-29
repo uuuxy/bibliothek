@@ -478,25 +478,70 @@ func TestGeburtsdatumLandetNichtInDerZukunft(t *testing.T) {
 	}
 }
 
-// TestAdressenWerdenNichtUebernommen hält die Datenminimierung fest, damit sie nicht
-// beiläufig wieder aufgeweicht wird. Litteras Adressfelder sind bei fast allen
-// Lesern gefüllt; ihr Zweck laut schema.sql ist der Rechnungsversand, und die gepflegte
-// Quelle dafür ist die LUSD — nicht ein Altbestand.
-func TestAdressenWerdenNichtUebernommen(t *testing.T) {
+// TestAnschriftDerSchuelerKommtMit: Mahnung und Rechnung brauchen sie, und bis zum ersten
+// LUSD-Import hat das Programm keine andere Quelle; für Ehemalige kommt auch danach keine. Die
+// E-Mail kommt nicht mit, und eine Lehrkraft führt keine Anschrift: Trüge ihre Zeile eine, lehnte
+// die Datenbank sie ab.
+func TestAnschriftDerSchuelerKommtMit(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	s, _ := testSchreiber(t, pool, nil)
 
-	l := leser("1", "101", "07H1", ArtSchueler)
-	l.Strasse, l.PLZ, l.Ort, l.EMail = "Hauptstr. 1", "35390", "Gießen", "eltern@example.org"
-	if _, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil {
-		t.Fatalf("schreibePersonen: %v", err)
+	mitAnschrift := func(l Leser) Leser {
+		l.Strasse, l.PLZ, l.Ort, l.EMail = "Musterstr. 1a", "12345", "Musterdorf", l.ID+"@example.org"
+		return l
 	}
+	bericht, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{
+		mitAnschrift(leser("1", "101", "07H1", ArtSchueler)),
+		mitAnschrift(leser("2", "102", "Ab", ArtAbgegangen)),
+		leser("3", "103", "07H1", ArtSchueler),
+		mitAnschrift(leser("4", "104", "", ArtLehrkraft)),
+		mitAnschrift(leser("5", "105", "", ArtFachbereich)),
+	}})
+	if err != nil || bericht.Uebersprungen != 0 {
+		t.Fatalf("schreibePersonen: %v, übersprungen %d", err, bericht.Uebersprungen)
+	}
+	for id, soll := range map[string]string{
+		"1": "Musterstr. 1a|12345|Musterdorf||", "2": "Musterstr. 1a|12345|Musterdorf||", "3": "||||",
+	} {
+		var ist string
+		if err := pool.QueryRow(context.Background(), `SELECT concat_ws('|', coalesce(strasse, ''), coalesce(plz, ''),
+			coalesce(ort, ''), coalesce(hausnummer, ''), coalesce(eltern_email, '')) FROM leser WHERE lusd_id = 'littera:' || $1`,
+			id).Scan(&ist); err != nil {
+			t.Fatalf("Schüler %s: %v", id, err)
+		}
+		if ist != soll {
+			t.Errorf("Schüler %s: Straße, PLZ, Ort, Hausnummer, Eltern-E-Mail = %q, erwartet %q", id, ist, soll)
+		}
+	}
+	// Ohne Anschrift steht NULL, nicht leerer Text: Die Maske und der LUSD-Import unterscheiden beides.
+	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE strasse = '' OR plz = '' OR ort = ''`); n != 0 {
+		t.Errorf("%d Leser mit leerem Text statt NULL", n)
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE art <> 'schueler' AND strasse IS NOT NULL`); n != 0 {
+		t.Errorf("%d Leser aus dem Kollegium tragen eine Anschrift", n)
+	}
+}
 
-	n := zaehle(t, pool, `SELECT count(*) FROM schueler
-		WHERE strasse IS NOT NULL OR plz IS NOT NULL OR ort IS NOT NULL OR eltern_email IS NOT NULL`)
-	if n != 0 {
-		t.Errorf("Anschrift und Eltern-Mail dürfen nicht aus Littera kommen, gefunden: %d Zeilen", n)
+// TestAnschriftPasstInDieSpalten: Eine überlange Angabe wird gekürzt und gemeldet, statt den Schüler
+// samt seinen Ausleihen zu verlieren.
+func TestAnschriftPasstInDieSpalten(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, protokoll := testSchreiber(t, pool, nil)
+
+	l := leser("1", "101", "07H1", ArtSchueler)
+	l.Strasse, l.PLZ, l.Ort = strings.Repeat("ä", 300), strings.Repeat("1", 25), strings.Repeat("ö", 300)
+	if bericht, err := s.schreibePersonen(context.Background(), &Altbestand{Leser: []Leser{l}}); err != nil || bericht.Schueler != 1 {
+		t.Fatalf("schreibePersonen: %v, Schüler %d, erwartet 1", err, bericht.Schueler)
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE length(strasse) = 255 AND length(plz) = 20 AND length(ort) = 255`); n != 1 {
+		t.Error("die Anschrift steht nicht gekürzt am Schüler")
+	}
+	for _, feld := range []string{"strasse", "plz", "ort"} {
+		if !strings.Contains(protokoll(), feld+" war") {
+			t.Errorf("das Protokoll nennt die Kürzung von %s nicht", feld)
+		}
 	}
 }
 

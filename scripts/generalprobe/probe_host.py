@@ -7,6 +7,7 @@ Gibt nie einen Namen aus: nur Nummern, Zählungen und Gruppenbezeichnungen.
   protokoll  LOG                          Protokoll der Übernahme nach Schwere und Grund gezählt
   leerraum   VERZ                         Titel mit zwei Leerzeichen in Folge oder geschütztem Leerzeichen
   auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in Littera
+  anschrift  VERZ DBLISTE                 Schüler, deren Anschrift in der Datenbank anders steht als in Littera
 """
 import csv
 import json
@@ -106,10 +107,22 @@ def auflage(verz, db_liste):
     print(abweichend, len(in_db), sum(1 for a in soll.values() if a))
 
 
+def anschrift(verz, db_liste):
+    """Vergleicht je Schüler der Datenbank Straße, PLZ und Ort mit Litteras Spalten. Gibt aus:
+    Abweichungen, verglichene Schüler, Schüler mit Straße in der Datenbank."""
+    with open(verz + "/leser.csv", encoding="utf-8", newline="") as f:
+        soll = {(z.get("Buchungsnummer") or "").strip(): [(z.get(s) or "").strip() for s in ("Adresse", "PLZ", "Ort")]
+                for z in csv.DictReader(f)}
+    in_db = [json.loads(z) for z in open(db_liste, encoding="utf-8") if z.strip()]
+    abweichend = sum(1 for s in in_db if [s["strasse"], s["plz"], s["ort"]] != soll.get(s["id"]))
+    print(abweichend, len(in_db), sum(1 for s in in_db if s["strasse"]))
+
+
 if __name__ == "__main__":
     befehl, argumente = sys.argv[1], sys.argv[2:]
     {"zeilen": lambda: zeilen(*argumente),
      "stichprobe": lambda: stichprobe(*argumente),
      "protokoll": lambda: protokoll(*argumente),
      "leerraum": lambda: leerraum(*argumente),
-     "auflage": lambda: auflage(*argumente)}[befehl]()
+     "auflage": lambda: auflage(*argumente),
+     "anschrift": lambda: anschrift(*argumente)}[befehl]()

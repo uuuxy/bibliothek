@@ -69,6 +69,31 @@ func TestAusleiheTrifftDieRichtigeSpalte(t *testing.T) {
 	}
 }
 
+// TestLetzteMahnungKommtMit: Ohne das Datum stünde an einer gemahnten Ausleihe „nie gemahnt“, und
+// wer nie gemahnt wurde, bleibt ohne Datum.
+func TestLetzteMahnungKommtMit(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, _ := testSchreiber(t, pool, nil)
+
+	ab := bestand(titel("1", "Ein Buch", ""), titel("2", "Noch eins", ""))
+	ab.Leser = []Leser{leser("S1", "101", "07H1", ArtSchueler)}
+	gemahnt := ausleihe("A1", "E1", "S1", 0)
+	gemahnt.Mahnungen, gemahnt.LetzteMahnung = 1, time.Date(2026, 2, 3, 0, 0, 0, 0, time.UTC)
+	ab.Ausleihen = []Ausleihe{gemahnt, ausleihe("A2", "E2", "S1", 1)}
+	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
+	if _, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht); err != nil {
+		t.Fatalf("schreibeAusleihen: %v", err)
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM ausleihen
+		WHERE mahnstufe = 1 AND (letztes_mahndatum AT TIME ZONE 'UTC')::date = '2026-02-03'`); n != 1 {
+		t.Error("die gemahnte Ausleihe trägt das Datum der letzten Mahnung nicht")
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM ausleihen WHERE mahnstufe = 0 AND letztes_mahndatum IS NULL`); n != 1 {
+		t.Error("die nie gemahnte Ausleihe trägt ein Mahndatum")
+	}
+}
+
 // TestZweiteOffeneAusleiheWirdAbgelehnt: uniq_ausleihen_aktiv_exemplar lässt höchstens
 // eine offene Ausleihe je Exemplar zu — ein Buch liegt nicht bei zwei Leuten. Ohne die
 // Vorsortierung liefe die zweite Zeile in einen 23505 mitten im Batch.

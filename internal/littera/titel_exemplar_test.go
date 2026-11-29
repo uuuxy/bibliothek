@@ -15,6 +15,25 @@ const titelCSV = `Buchungsdatum,Buchungsnummer,Haupttitel,Untertitel,ISBN,Ersche
 "08/03/01 11:41:58",,"Ohne Schluessel","",,1999,11,"","","",""
 `
 
+// Littera führt die zehnstellige ISBN in einem eigenen Feld. Steht sie nur dort, gilt sie; sonst
+// gilt die dreizehnstellige.
+func TestLeseTitelNimmtDieISBNAusDemZweitenFeld(t *testing.T) {
+	const tabelle = `Buchungsnummer,Haupttitel,ISBN,ISBN10
+1,"Nur zehn",,3-12-415600-X
+2,"Beide",978-3-12-415600-6,3-12-415600-X
+3,"Keine",," "
+`
+	titel, err := leseTitel(strings.NewReader(tabelle))
+	if err != nil || len(titel) != 3 {
+		t.Fatalf("leseTitel = %d Titel, %v, erwartet 3", len(titel), err)
+	}
+	for i, soll := range []string{"3-12-415600-X", "978-3-12-415600-6", ""} {
+		if titel[i].ISBN != soll {
+			t.Errorf("ISBN von %q = %q, erwartet %q", titel[i].Haupttitel, titel[i].ISBN, soll)
+		}
+	}
+}
+
 func TestLeseTitel_EchteSpaltennamen(t *testing.T) {
 	titel, err := leseTitel(strings.NewReader(titelCSV))
 	if err != nil {

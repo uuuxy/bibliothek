@@ -134,6 +134,13 @@ auflagen="$(python3 "$HIER/probe_host.py" auflage "$ARBEIT/export" "$ARBEIT/aufl
 read -r abweichend verglichen im_export <<<"$auflagen"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
 	"die Auflage steht an jedem Titel wie in Littera (im Paket: $im_export Titel mit Auflage)"
+# Mahnung und Rechnung brauchen die Anschrift; verglichen wird je Schüler, das Kollegium führt keine.
+sql "SELECT json_build_object('id', substr(lusd_id, 9), 'strasse', coalesce(strasse, ''), 'plz', coalesce(plz, ''), 'ort', coalesce(ort, ''))
+	FROM leser WHERE lusd_id LIKE 'littera:%'" >"$ARBEIT/anschriften.txt"
+anschriften="$(python3 "$HIER/probe_host.py" anschrift "$ARBEIT/export" "$ARBEIT/anschriften.txt")" || abbruch "Vergleich der Anschriften scheiterte"
+read -r abweichend verglichen mit_strasse <<<"$anschriften"
+pruefe "$abweichend von $verglichen" "0 von $(zahl schueler)" \
+	"die Anschrift steht an jedem Schüler wie in Littera ($mit_strasse mit Straße)"
 echo "  Protokoll nach Grund (ohne Werte):"
 python3 "$HIER/probe_host.py" protokoll "$ARBEIT/probe/protokoll.txt"
 echo "  In der Datenbank: $(sql "SELECT count(*) || ' Titel, ' || (SELECT count(*) FROM buecher_exemplare) || ' Exemplare, ' ||

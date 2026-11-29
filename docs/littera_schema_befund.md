@@ -310,10 +310,11 @@ Lehrkraft des Jahrgangs 1968 käme als 2068 an. `geburtsdatumAus` holt jedes Dat
 
 ### Was NICHT übernommen wird
 
-Anschrift und E-Mail der Schüler. Littera führt sie, ihr Zweck laut `schema.sql` ist aber der
-Versand von Schadens-Rechnungen und Eltern-Mahnungen — und die gepflegte Quelle dafür ist die LUSD.
-Eine Anschrift aus einem Altbestand ist im Zweifel veraltet, und eine Rechnung an die falsche
-Adresse ist schlechter als gar keine.
+Die E-Mail der Schüler. Das Programm führt an dieser Stelle die der Eltern, und wem die in Littera
+gehört, steht dort nicht. Die Anschrift kommt dagegen mit: Mahnung und Rechnung
+brauchen sie, nicht jeder Bericht der LUSD führt sie, und Ehemalige stehen in keinem. Straße und
+Hausnummer stehen in Littera in einem Feld und kommen so in die Straße. Eine Anschrift aus der LUSD
+ersetzt sie.
 Das Geburtsdatum kommt mit, weil `unique_schueler_name_gebdatum` nur dann greift: Ohne es
 legt der spätere LUSD-Import dieselben Schüler ein zweites Mal an.
 
