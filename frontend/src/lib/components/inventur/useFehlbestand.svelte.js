@@ -1,6 +1,6 @@
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { ladeFehlbestand, meldeVerlustGefunden, loescheVerlustEndgueltig } from './inventurApi.js';
-import { formatEuro, anzahlText } from '../../utils/format.js';
+import { formatEuro, anzahlText, verbindeSaetze } from '../../utils/format.js';
 
 /**
  * Der Fehlbestandsbericht: Liste und die zwei Handlungen darauf (Gefunden / endgültig
@@ -56,13 +56,16 @@ export function useFehlbestand() {
 		// wie an der Theke). Liegt der Bescheid dazu schon bei
 		// der Aufsicht, bleibt sie offen — dann sagt der Server, wer zu informieren ist.
 		const storniert = Number(r.data?.stornierte_forderungen) || 0;
+		// Eine Meldung, weil die zweite die erste ersetzte.
 		snackbars.addToast(
-			storniert > 0
-				? `Als gefunden verbucht, das Exemplar ist wieder verfügbar. Die Forderung über ${formatEuro(r.data.stornierter_betrag)} wurde storniert.`
-				: 'Als gefunden verbucht, das Exemplar ist wieder verfügbar',
-			'success'
+			verbindeSaetze(
+				'Als gefunden verbucht, das Exemplar ist wieder verfügbar',
+				storniert > 0 &&
+					`Die Forderung über ${formatEuro(r.data.stornierter_betrag)} wurde storniert`,
+				r.data?.hinweis
+			),
+			r.data?.hinweis ? 'warning' : 'success'
 		);
-		if (r.data?.hinweis) snackbars.addToast(r.data.hinweis, 'warning');
 	}
 
 	/** @param {string[]} exemplarIds */

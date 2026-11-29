@@ -75,15 +75,12 @@
 			}
 		}
 
-		if (gesamt > 0) {
-			snackbars.addToast(
-				`${anzahlText(gesamt, 'Vorgang', 'Vorgänge')} aus ${anzahlText(files.length - fehler.length, 'Datei', 'Dateien')} übernommen. Die Übertragung läuft.`,
-				'success'
-			);
-		}
-		if (fehler.length > 0) {
-			snackbars.addToast(fehler.join(' · '), 'error');
-		}
+		// Eine Meldung, weil die zweite die erste ersetzte.
+		const uebernommen =
+			gesamt > 0 &&
+			`${anzahlText(gesamt, 'Vorgang', 'Vorgänge')} aus ${anzahlText(files.length - fehler.length, 'Datei', 'Dateien')} übernommen. Die Übertragung läuft.`;
+		const satz = verbindeSaetze(uebernommen, fehler.join(' · '));
+		if (satz) snackbars.addToast(satz, fehler.length > 0 ? 'error' : 'success');
 		input.value = ''; // reset
 	}
 </script>
