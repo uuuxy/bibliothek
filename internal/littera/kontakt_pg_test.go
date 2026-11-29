@@ -24,6 +24,8 @@ func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 		mit(leser("4", "104", "", ArtLehrkraft), ""),
 		mit(leser("5", "105", "", ArtPraktikum), ""),
 		mit(leser("6", "106", "07H1", ArtSchueler), "keine Adresse"),
+		// Mit einem Namen davor liest sie ein Mailprogramm, das Feld der Akte nicht.
+		mit(leser("7", "107", "07H1", ArtSchueler), "Kind <kind7@example.org>"),
 	}})
 	if err != nil || bericht.Uebersprungen != 0 {
 		t.Fatalf("schreibePersonen: %v, übersprungen %d", err, bericht.Uebersprungen)
@@ -35,6 +37,7 @@ func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 		"104": "-|-|Laptop ausgeliehen",
 		"105": "-|-|Laptop ausgeliehen",
 		"106": "06000 1234; 0170 999|-|Laptop ausgeliehen",
+		"107": "06000 1234; 0170 999|-|Laptop ausgeliehen",
 	} {
 		var ist string
 		if err := pool.QueryRow(context.Background(), `SELECT concat_ws('|', coalesce(telefon, '-'),

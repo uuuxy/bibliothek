@@ -62,13 +62,14 @@ func (k *kontenlauf) bereiteVor(ctx context.Context, db repository.Datenbank, le
 }
 
 // zaehleKuerzel merkt sich die Kürzel, die bei mehr als einer Person stehen. Gezählt wird bei allen,
-// auch bei denen ohne Konto: Ein Sammelkonto mit demselben Kürzel macht es genauso mehrdeutig.
+// auch bei denen ohne Konto: Ein Sammelkonto mit demselben Kürzel macht es genauso mehrdeutig. Das
+// leere steht auch dabei; nach ihm fragt niemand (istOffen).
 func (k *kontenlauf) zaehleKuerzel(leser []Leser) {
 	k.mehrfach = map[string]bool{}
 	gesehen := map[string]bool{}
 	for _, l := range leser {
 		kuerzel := strings.ToLower(l.Kuerzel)
-		if kuerzel != "" && gesehen[kuerzel] {
+		if gesehen[kuerzel] {
 			k.mehrfach[kuerzel] = true
 		}
 		gesehen[kuerzel] = true

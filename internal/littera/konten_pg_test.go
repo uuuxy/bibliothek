@@ -99,6 +99,7 @@ func TestVorhandenesKontoBekommtDiePerson(t *testing.T) {
 		('Nele', 'Name', 'nele@example.org', 'admin', 'ldap', 'NAM'),
 		('M.', 'Mail', 'm.mail@example.org', 'mitarbeiter', 'imap', NULL),
 		('Katharina', 'Kürzel', 'kk@example.org', 'kollegium', 'ldap', 'KUE'),
+		('Nele', 'Andere', 'nele.andere@example.org', 'kollegium', 'imap', NULL),
 		('Zora', 'Zwei', 'zora1@example.org', 'kollegium', 'imap', NULL),
 		('Zora', 'Zwei', 'zora2@example.org', 'kollegium', 'imap', NULL)`); err != nil {
 		t.Fatal(err)
@@ -147,6 +148,87 @@ func TestVorhandenesKontoBekommtDiePerson(t *testing.T) {
 	}
 	if n := strings.Count(protokoll(), "das Konto besteht schon"); n != 3 {
 		t.Errorf("das Protokoll nennt %d vorhandene Konten, erwartet 3", n)
+	}
+}
+
+// Zwei gleichnamige Lehrkräfte sind zwei Personen, solange es nur Littera sagt: Die zweite hängt nicht
+// am Konto, das der Lauf gerade für die erste angelegt hat. Ein Konto im Papierkorb ist keins.
+func TestNurEinLebendesKontoVonVorherZaehlt(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, _ := testSchreiber(t, pool, nil)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `INSERT INTO benutzer (vorname, nachname, email, rolle) VALUES ('Pia', 'Papierkorb', 'pia@example.org', 'kollegium')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE leser SET deleted_at = now() WHERE nachname = 'Papierkorb'`); err != nil {
+		t.Fatal(err)
+	}
+	bericht, err := s.schreibePersonen(ctx, &Altbestand{Leser: []Leser{
+		lehrkraft("1", "Gerd", "Gleich", ""), lehrkraft("2", "Gerd", "Gleich", ""), lehrkraft("3", "Pia", "Papierkorb", "")}})
+	if err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
+	}
+	if bericht.Vorhanden != 0 || bericht.IstKollegium != 3 || !bericht.AbgleichOK {
+		t.Errorf("an vorhandenen Konten %d, neue Leserzeilen %d, Abgleich %t; erwartet 0, 3, true",
+			bericht.Vorhanden, bericht.IstKollegium, bericht.AbgleichOK)
+	}
+}
+
+// Auf dem Ausweis steht die Nummer der Karte; sie gilt auch für ein Konto, dessen Ausweis bisher die
+// Lesernummer trug. Eine neue Lehrkraft ohne jede Nummer bekommt die Ersatznummer mit Meldung.
+func TestAusweisDerLehrkraft(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, protokoll := testSchreiber(t, pool, nil)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `INSERT INTO benutzer (vorname, nachname, email, rolle) VALUES ('Nele', 'Name', 'nele@example.org', 'admin')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE leser SET barcode_id = 'L1', bemerkung = 'vom Server' WHERE nachname = 'Name'`); err != nil {
+		t.Fatal(err)
+	}
+	ohneNummer := lehrkraft("2", "Olga", "Ohne", "")
+	ohneNummer.Lesernummer = ""
+	mitBemerkung := lehrkraft("1", "Nele", "Name", "")
+	mitBemerkung.Bemerkung = "aus Littera"
+	if _, err := s.schreibePersonen(ctx, &Altbestand{Ausweisnummern: map[string]string{"1": "B00000000017"},
+		Leser: []Leser{mitBemerkung, ohneNummer}}); err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
+	}
+	// Was am Server schon steht, ist neuer als Littera.
+	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE nachname = 'Name' AND bemerkung = 'vom Server'`); n != 1 {
+		t.Error("die Bemerkung vom Server ist überschrieben")
+	}
+	for nachname, soll := range map[string]string{"Name": "imap|-|admin|B00000000017", "Ohne": "imap|-|kollegium|A-2"} {
+		if ist := kontoVon(t, pool, nachname); ist != soll {
+			t.Errorf("Konto %s = %s, erwartet %s", nachname, ist, soll)
+		}
+	}
+	if text := protokoll(); !strings.Contains(text, "Ausweis A-2 vergeben") {
+		t.Errorf("das Protokoll nennt die Ersatznummer nicht:\n%s", text)
+	}
+}
+
+// Der Trockenlauf zählt, was die Übernahme mitnähme: ein Sammelkonto bekommt kein Kürzel, macht aber das
+// einer Lehrkraft mehrdeutig.
+func TestZaehleLeserangaben(t *testing.T) {
+	schueler := leser("1", "101", "07H1", ArtSchueler)
+	schueler.Telefon, schueler.EMail, schueler.Bemerkung = "06000 1234", "kind@example.org", "Laptop"
+	kollege := lehrkraft("2", "Eva", "Eindeutig", "EIN")
+	kollege.Telefon, kollege.EMail = "06000 99", "eva@example.org"
+	sammelkonto := leser("4", "104", "FB Bio", ArtFachbereich)
+	sammelkonto.Kuerzel = "BIO"
+	allein := leser("6", "106", "FB Erd", ArtFachbereich)
+	allein.Kuerzel = "ERD"
+	alle := []Leser{schueler, kollege, lehrkraft("3", "Bea", "Bio", "Bio"), sammelkonto, lehrkraft("5", "Olga", "Ohne", ""), allein}
+
+	want := LeserBilanz{Telefon: 1, Bemerkung: 1, SchuelerMail: 1, Kuerzel: 1, KuerzelMehrfach: 1}
+	if got := ZaehleLeserangaben(&Altbestand{Leser: alle, leserregel: leserregel{Kuerzel: true, SchuelerMail: true, Telefon: true}}); got != want {
+		t.Errorf("ZaehleLeserangaben = %+v, erwartet %+v", got, want)
+	}
+	if got, want := ZaehleLeserangaben(&Altbestand{Leser: alle}), (LeserBilanz{Bemerkung: 1}); got != want {
+		t.Errorf("ohne die Entscheidungen = %+v, erwartet %+v", got, want)
 	}
 }
 
