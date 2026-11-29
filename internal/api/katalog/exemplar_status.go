@@ -67,7 +67,8 @@ func (t *Tueren) aendereExemplarStatus(w http.ResponseWriter, r *http.Request, k
 
 	ctx := r.Context()
 
-	// Wer ein Exemplar von Hand auf „verfügbar" setzt, nimmt Notiz und Aussonderung zurück.
+	// Wer ein Exemplar von Hand auf „verfügbar" setzt, nimmt Notiz und Aussonderung zurück. War es
+	// schon verfügbar, bleibt die Notiz (AendereExemplarStatus).
 	//
 	// Der Beschädigungsgrad bleibt dabei stehen: Er ist eine Eigenschaft des Buchs, kein
 	// Status. Ein Band mit Wasserrand darf ausleihbar sein und trägt seinen Abschlag weiter;

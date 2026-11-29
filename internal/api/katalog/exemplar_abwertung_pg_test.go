@@ -113,6 +113,41 @@ func TestExemplarAbwertung_SchreibenLesenUndUnangetastet(t *testing.T) {
 			"ausleihbar sein und trägt seinen Abschlag weiter", p)
 	}
 
+	// Ein schon verfügbares Exemplar behält seine Notiz: Sie ist ein Hinweis („1 CD“), den der
+	// Dialog nicht zeigt. Wer dort nur den Wertverlust einträgt, löschte sie sonst.
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET zustand_notiz = '1 CD' WHERE id = $1`, exID); err != nil {
+		t.Fatalf("Hinweis eintragen: %v", err)
+	}
+	for _, schritt := range []struct{ koerper, want string }{
+		{`{"ist_ausleihbar":true,"ist_ausgesondert":false,"zustand_notiz":"","zustand_abwertung_prozent":20}`, "1 CD"},
+		{`{"ist_ausleihbar":false,"ist_ausgesondert":false,"zustand_notiz":"1 CD, Einband lose"}`, "1 CD, Einband lose"},
+		{`{"ist_ausleihbar":true,"ist_ausgesondert":false,"zustand_notiz":""}`, ""},
+	} {
+		setze(t, schritt.koerper)
+		if err := pool.QueryRow(ctx,
+			`SELECT coalesce(zustand_notiz, '') FROM buecher_exemplare WHERE id = $1`, exID).Scan(&notiz); err != nil {
+			t.Fatalf("Notiz lesen: %v", err)
+		}
+		if notiz != schritt.want {
+			t.Errorf("Notiz nach %s = %q, erwartet %q", schritt.koerper, notiz, schritt.want)
+		}
+	}
+
+	// Ein ausgesondertes Exemplar kehrt zurück, auch wenn es sich noch ausleihbar nennt: Seine Notiz
+	// ist der Grund der Aussonderung und geht.
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET zustand_notiz = 'Verlust bei Inventur', ist_ausleihbar = true,
+		ist_ausgesondert = true, aussonderung_grund = 'VERLUST' WHERE id = $1`, exID); err != nil {
+		t.Fatalf("Exemplar aussondern: %v", err)
+	}
+	setze(t, `{"ist_ausleihbar":true,"ist_ausgesondert":false,"zustand_notiz":""}`)
+	if err := pool.QueryRow(ctx,
+		`SELECT coalesce(zustand_notiz, '') FROM buecher_exemplare WHERE id = $1`, exID).Scan(&notiz); err != nil {
+		t.Fatalf("Notiz lesen: %v", err)
+	}
+	if notiz != "" {
+		t.Errorf("Notiz = %q, erwartet leer — die Rückkehr räumt den Grund der Aussonderung", notiz)
+	}
+
 	// 4. Die Lese-Tür der Buchakte liefert den Grad mit — an der richtigen Stelle.
 	leseReq := httptest.NewRequest(http.MethodGet, "/api/buecher/titel/"+titelID+"/exemplare", nil)
 	leseReq.SetPathValue("id", titelID)

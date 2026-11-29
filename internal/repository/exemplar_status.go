@@ -93,7 +93,10 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 		        WHEN $2 THEN COALESCE(aussonderung_grund, 'VERLUST')
 		        ELSE NULL
 		    END,
-		    zustand_notiz = $3, aktualisiert_am = CURRENT_TIMESTAMP,
+		    -- Die Notiz eines schon verfügbaren Exemplars nennt keinen Grund einer Sperre, sondern einen
+		    -- Hinweis („1 CD“); der Dialog zeigt sie dort nicht, also löscht er sie auch nicht.
+		    zustand_notiz = CASE WHEN $1 AND ist_ausleihbar AND NOT ist_ausgesondert THEN zustand_notiz ELSE $3 END,
+		    aktualisiert_am = CURRENT_TIMESTAMP,
 		    zustand_abwertung_prozent = COALESCE($5::smallint, zustand_abwertung_prozent),
 		    -- Freigeben oder Aussondern ist ein Ausgang aus dem Zulauf wie der Wareneingang:
 		    -- bliebe bestellstatus stehen, zählten OPAC, Inventur und Katalog das Exemplar nie.
