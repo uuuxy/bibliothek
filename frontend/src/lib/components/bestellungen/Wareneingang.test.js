@@ -153,26 +153,67 @@ describe('Wareneingang: der Zulauf bleibt aktuell', () => {
 	});
 });
 
-// Wartet jemand auf den Titel, bedient der Server die Vormerkung beim Einbuchen; die Meldung sagt,
-// welches Exemplar ins Abholfach gehört.
+// Wartet jemand auf den Titel, bedient der Server die Vormerkung beim Einbuchen. Welche Exemplare ins
+// Abholfach gehören, steht da, bis es jemand gelesen hat; erst dann wechselt die Ansicht, deren Meldung
+// jede Meldung von hier ersetzte.
 describe('Wareneingang: vorgemerkte Exemplare', () => {
-	it('nennt das Exemplar, das ins Abholfach gehört', async () => {
-		const meldung = vi.spyOn(snackbars, 'addToast');
+	const frei = { barcode_id: 'B-9', titel: 'Titel A' };
+	const vorgemerkt = [
+		{ barcode_id: 'B-7', titel: 'Titel A', abholfach: 'Anna Warte, 07B' },
+		{ barcode_id: 'B-8', titel: 'Titel A', abholfach: 'Ben Warte, 07C' }
+	];
+
+	/** @param {any[]} received_items */
+	async function bucheEin(received_items) {
+		const onReceived = vi.fn(() => snackbars.addToast('Eingebucht.', 'success'));
 		holen.mockResolvedValue([gruppe(['e1'])]);
-		vi.mocked(apiPost).mockResolvedValue({
-			received_count: 1,
-			received_items: [{ barcode_id: 'B-7', titel: 'Titel A', abholfach: 'Anna Warte, 07B' }]
-		});
-		const screen = render(Wareneingang, { ...offen, incomingShipments: [gruppe(['e1'])] });
+		vi.mocked(apiPost).mockResolvedValue({ received_count: received_items.length, received_items });
+		const screen = render(Wareneingang, { onReceived, incomingShipments: [gruppe(['e1'])] });
 		await fireEvent.click(screen.getByRole('checkbox', { name: 'Titel A auswählen' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
+		return { screen, onReceived };
+	}
 
-		await vi.waitFor(() =>
-			expect(meldung).toHaveBeenCalledWith(
-				'Vorgemerkt für Anna Warte, 07B: „Titel A“ B-7 ins Abholfach legen, nicht ins Regal',
-				'warning'
-			)
+	it('nennt jedes Exemplar, das ins Abholfach gehört, bis es jemand gelesen hat', async () => {
+		const items = [vorgemerkt[0], frei, vorgemerkt[1]];
+		const { screen, onReceived } = await bucheEin(items);
+		const dialog = await screen.findByRole('dialog', { name: 'Ins Abholfach legen' });
+		expect(dialog.textContent?.replace(/\s+/g, ' ')).toContain(
+			'2 Exemplare sind vorgemerkt und gehören nicht ins Regal'
 		);
+		expect(screen.getAllByText('Titel A', { selector: 'li p' })).toHaveLength(2);
+		expect(dialog.textContent).toContain('B-7 · für Anna Warte, 07B');
+		expect(dialog.textContent).toContain('B-8 · für Ben Warte, 07C');
+		expect(dialog.textContent).not.toContain('B-9');
+		expect(onReceived).not.toHaveBeenCalled();
+		// Eingebucht ist eingebucht: Ausgewählt ist danach nichts mehr.
+		expect(screen.queryByRole('button', { name: 'Einbuchen' })).toBeNull();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Verstanden' }));
+		expect(onReceived).toHaveBeenCalledOnce();
+		expect(onReceived).toHaveBeenCalledWith(items);
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('geht auch mit Escape zu', async () => {
+		const { screen, onReceived } = await bucheEin([vorgemerkt[0]]);
+		await fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' });
+		expect(onReceived).toHaveBeenCalledWith([vorgemerkt[0]]);
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('nennt ein einzelnes in der Einzahl', async () => {
+		const { screen } = await bucheEin([vorgemerkt[0]]);
+		const dialog = await screen.findByRole('dialog');
+		expect(dialog.textContent?.replace(/\s+/g, ' ')).toContain(
+			'1 Exemplar ist vorgemerkt und gehört nicht ins Regal'
+		);
+	});
+
+	it('fragt nichts, wenn niemand wartet', async () => {
+		const { screen, onReceived } = await bucheEin([frei]);
+		await vi.waitFor(() => expect(onReceived).toHaveBeenCalledWith([frei]));
+		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 });
 

@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-11-26. Für Bibliothekspersonal, Sekretariat und Schulleitung — geschrieben aus
+Stand: 2026-11-29. Für Bibliothekspersonal, Sekretariat und Schulleitung — geschrieben aus
 Sicht der Arbeit an der Theke, nicht aus Sicht des Codes. Die fachlichen Regeln dahinter stehen
 im [Fachkonzept](FACHKONZEPT.md); dort verweisen die §-Angaben hin.
 
@@ -470,7 +470,8 @@ Fünf Reiter (§7):
   und der Rechnung an die Schule; Anschreiben und Mail sagen „Spende". Den Topf einer Bestellung
   korrigiert man später im Bestelldetail, mit Grund.
 - **Wareneingang**: Positionen einbuchen → Etiketten. Der Kopf jeder Bestellung nennt ihren Stand
-  (bestätigt, wartet auf den Händler, Mail nicht versendet) und wechselt von selbst.
+  (bestätigt, wartet auf den Händler, Mail nicht versendet) und wechselt von selbst. Ist ein eingebuchtes
+  Exemplar vorgemerkt, sagt ein Dialog, für wen es ins Abholfach gehört und nicht ins Regal.
 - **Bestellhistorie** mit Filter _Mittelherkunft_ und Kennzahlen je Topf.
 - **Klassensatz-Reservierungen** (Warteschlange aus dem Kollegium; _Abschließen_ schickt die Bereit-Mail)
   und **Meldungen** aus dem Portal (_Abhaken_ mit Notiz an die Lehrkraft).
