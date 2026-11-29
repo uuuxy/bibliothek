@@ -229,17 +229,16 @@ func TestLeseExemplareLiestSonderstandort(t *testing.T) {
 func schreibeExport(t *testing.T, dateien map[string]string) fs.FS {
 	t.Helper()
 	verzeichnis := t.TempDir()
-	for _, name := range []string{
-		dateiTitel, dateiExemplar, dateiVerlag, dateiMedienart, dateiPersonen, dateiPersonenZuordnung,
-		dateiLeser, dateiLeserUG, dateiVerleih, dateiSchlagworte, dateiSchlagZuord,
-		dateiVerweiseSchlagworte, dateiVerweisZuSchlagworte, dateiInteressenkreise, dateiIntZuMed,
-	} {
-		inhalt, da := dateien[name]
+	for _, tabelle := range Quelltabellen() {
+		inhalt, da := dateien[tabelle.Datei()]
+		if !da && tabelle.Freiwillig {
+			continue
+		}
 		if !da {
 			inhalt = "Buchungsnummer\n"
 		}
-		if err := os.WriteFile(filepath.Join(verzeichnis, name), []byte(inhalt), 0o600); err != nil {
-			t.Fatalf("%s schreiben: %v", name, err)
+		if err := os.WriteFile(filepath.Join(verzeichnis, tabelle.Datei()), []byte(inhalt), 0o600); err != nil {
+			t.Fatalf("%s schreiben: %v", tabelle.Datei(), err)
 		}
 	}
 	return os.DirFS(verzeichnis)

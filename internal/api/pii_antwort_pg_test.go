@@ -6,7 +6,7 @@ package api
 // Dieser Test schließt die Lücke für die GET-Routen:
 //
 //  1. Er sät eine Welt mit Kanarienwerten je PII-Stufe, Namen (Stufe 1),
-//     Sperrgrund/LUSD/Geburtsdatum/Schadenstext (Stufe 2), Adresse/Eltern-Mail (Stufe 3),
+//     Sperrgrund/LUSD/Geburtsdatum/Schadenstext (Stufe 2), Kontakt und Bemerkung (Stufe 3),
 //     samt überfälliger Ausleihe, Schadensfall, Vormerkung und Eintrag im Protokoll, damit die
 //     Antworten die Daten auch wirklich führen können.
 //  2. Er ruft jede GET-Route der Matrix über den echten Router auf (Routes() samt Middleware),
@@ -70,7 +70,7 @@ import (
 var kanarienJeStufe = map[int][]string{
 	1: {"Pruefkanari", "Zugvogel", "Vogelbeere", "SBK-KANARI-1", "SBK-KANARI-2"},
 	2: {"Kanarigrund", "LUSD-KANARI-7", "Kanarischaden", "2013-07-19", "19.07.2013"},
-	3: {"Kanariweg", "Kanaristadt", "kanari-eltern@example.org"},
+	3: {"Kanariweg", "Kanaristadt", "kanari-eltern@example.org", "0600-KANARI-TEL", "Kanaribemerkung"},
 }
 
 // verboteneKanarien liefert alle Werte oberhalb der dokumentierten Stufe.
@@ -118,10 +118,10 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr,
 		                      geburtsdatum, lusd_id, is_manually_blocked, block_reason,
-		                      strasse, hausnummer, plz, ort, eltern_email)
+		                      strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung)
 		VALUES ('SBK-KANARI-1', 'Pruefkanari', 'Vogelbeere', '05A', 2031,
 		        '2013-07-19', 'LUSD-KANARI-7', true, 'Kanarigrund Zahlung offen',
-		        'Kanariweg', '7', '61169', 'Kanaristadt', 'kanari-eltern@example.org')
+		        'Kanariweg', '7', '61169', 'Kanaristadt', 'kanari-eltern@example.org', '0600-KANARI-TEL', 'Kanaribemerkung')
 		RETURNING id`).Scan(&w.schuelerID); err != nil {
 		t.Fatalf("Schüler anlegen: %v", err)
 	}
@@ -277,7 +277,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 	return map[string]piiAufruf{
 		// routen_leser.go
 		"GET /api/schueler":                     {URL: "/api/schueler", Positiv: []string{"Vogelbeere"}},
-		"GET /api/schueler/{id}":                {URL: "/api/schueler/" + w.schuelerID, Positiv: []string{"Kanariweg", "kanari-eltern@example.org"}},
+		"GET /api/schueler/{id}":                {URL: "/api/schueler/" + w.schuelerID, Positiv: []string{"Kanariweg", "kanari-eltern@example.org", "0600-KANARI-TEL", "Kanaribemerkung"}},
 		"GET /api/schueler/{id}/dsgvo-auskunft": {URL: "/api/schueler/" + w.schuelerID + "/dsgvo-auskunft", Positiv: []string{"Kanariweg"}},
 		// Kandidatensuche fürs Zusammenführen: sucht über alle Schüler außer {id} selbst.
 		// Aufruf vom Abgänger Zugvogel aus, damit der Kanarienvogel mit Adresse/Grund/
@@ -809,7 +809,7 @@ func TestPIIAntwortenHaltenIhreStufe_LesendePosts(t *testing.T) {
 // Vergleich reißen.
 func TestPIIAntwortPruefungErkenntVerstoss(t *testing.T) {
 	for _, verboten := range verboteneKanarien(0) {
-		if !strings.Contains((`{"schueler":[{"strasse":"Kanariweg","ort":"Kanaristadt","eltern":"kanari-eltern@example.org","grund":"Kanarigrund","lusd":"LUSD-KANARI-7","geb":"2013-07-19","gebDe":"19.07.2013","schaden":"Kanarischaden","name":"Pruefkanari Zugvogel Vogelbeere","bc":"SBK-KANARI-1 SBK-KANARI-2"}]}`), verboten) {
+		if !strings.Contains((`{"schueler":[{"strasse":"Kanariweg","ort":"Kanaristadt","eltern":"kanari-eltern@example.org","telefon":"0600-KANARI-TEL","bemerkung":"Kanaribemerkung","grund":"Kanarigrund","lusd":"LUSD-KANARI-7","geb":"2013-07-19","gebDe":"19.07.2013","schaden":"Kanarischaden","name":"Pruefkanari Zugvogel Vogelbeere","bc":"SBK-KANARI-1 SBK-KANARI-2"}]}`), verboten) {
 			t.Errorf("Kanarie %q würde in einer JSON-Antwort nicht erkannt — Suchlogik prüfen", verboten)
 		}
 	}
