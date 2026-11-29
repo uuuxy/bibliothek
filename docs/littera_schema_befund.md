@@ -37,7 +37,8 @@ Schalter richtig; der Schreibpfad ist dafür gebaut und geprüft.
 `ISBN` → `isbn` · `Erscheinungsjahr` (Text!) · `Auflage` → `auflage` ·
 `Medienart` (Long → Nachschlagetabelle) ·
 `Verlag` (Long → Nachschlagetabelle, **kein Freitext**) · nicht übernommen, weil das Programm kein
-Feld dafür hat: `Annotation`, `Bemerkung`, `Fussnote`, `Ort`, `Umfang`, `Reihe`, `Sprache`, `Beigaben`
+Feld dafür hat: `Annotation`, `Bemerkung`, `Fussnote`, `Ort`, `Umfang`, `Reihe`, `Sprache`, `Beigaben`,
+`Rueckgabehinweis`
 
 **Systematik** (`Systematik_OG`, `Systematik_UG`, `Systematik_Zuordnung`): die Regalgruppen mit Kürzel
 und Namen, nicht übernommen. Das Kürzel ist der erste Teil der Signatur (`Sig1`), die Namen lassen
@@ -63,7 +64,8 @@ vor („La  Peste") und ein geschütztes Leerzeichen hinter „/" oder „:".
 ### `Exemplar` → `buecher_exemplare`
 `Buchungsnummer` (Schlüssel) · `Titel` (FK) · `Barcode` → `barcode_id` ·
 `Zugangsdatum` → `erworben_am` · `Preis` · `Status` (Long) · `Sig1` + `Sig2` (siehe unten) ·
-`Eigentumsvermerk` → `eigentum` (siehe unten)
+`Eigentumsvermerk` und `Erwerbungsart` → `eigentum` (siehe unten) · `Rückgabehinweis`, `AusleihText`
+und `Bemerkung` → `zustand_notiz` (siehe unten)
 
 **Status** (Long, benannt in der Tabelle `Stati`): Die zehn Nummern sind fest, alte und neue Stände
 führen dieselben: 1 Verfügbar, 2 Verliehen, 3 Bestellt, 4
@@ -84,6 +86,21 @@ Exemplarnummer, ohne Wortlaut: Er kann ein Personenname sein. Am meisten bewirkt
 „Land Hessen" steht auch an Exemplaren ohne LMF-Signatur; die Faustregel ordnete sie dem Schulträger
 zu (`repository.ExemplarTopfSQL`), die Übernahme dem Land, nach dem Leitfaden „Lernmittelfreiheit
 in Hessen", Ziffern 2.1 und 9.4.2.
+
+**Erwerbungsart** (Long, benannt in der Tabelle `sonderwerte`): wie das Exemplar in den Bestand kam.
+Die niedrigen Nummern bringt Littera mit (6 Kauf, 9 Zur Ansicht), weitere legt jede Schule selbst an,
+auch die der Spende. Welche eine Spende ist, nennt deshalb der Aufruf (`littera-paket -spende`): Ein
+Exemplar dieser Art bekommt `eigentum = 'spende'`, wenn es keinen Eigentumsvermerk trägt. Ein Vermerk
+geht vor, auch ein unbekannter oder einer ohne Topf: Er nennt den Eigentümer, die Erwerbungsart nur,
+wie das Buch ins Haus kam. An manchem Exemplar steht „Land Hessen" neben der Spende.
+
+**Hinweise** (`Rückgabehinweis`, `AusleihText`, `Bemerkung`, Text): Die beiden ersten zeigt Littera an
+der Theke („1 CD", „Lösungsheft im Buch"), sie sind meist gleich. Die Bemerkung kann alles enthalten,
+auch wer das Exemplar hat oder gespendet hat. Mit `littera-paket -hinweise` kommen sie in die Notiz des
+Exemplars (`internal/littera/hinweis.go`), jeder Text einmal und hinter dem Grund einer Sperre; der
+Wortlaut steht auch in `erweiterte_eigenschaften` unter `littera_hinweis`, denn die Notiz leert das
+Programm, wenn ein gesperrtes oder verlorenes Exemplar zurückkehrt. Die Theke zeigt sie nicht. Was eine
+Person nennt, nimmt `-kein-hinweis` aus; ein Paket ohne `-hinweise` bringt keinen mit.
 
 ### `Leser` → `leser` — hier ist Vorsicht nötig
 

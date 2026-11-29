@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"io/fs"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 
 	"bibliothek/internal/backupkrypto"
@@ -49,8 +51,33 @@ type PaketAngaben struct {
 	KeinStandort []string         `json:"kein_standort,omitempty"`
 	Gruppen      Gruppenzuordnung `json:"gruppen,omitempty"`
 	Vermerke     Vermerkzuordnung `json:"vermerke,omitempty"`
+	// Spenden sind die Erwerbungsarten, die eine Spende sind, nach Litteras Nummer.
+	Spenden []string `json:"spenden,omitempty"`
+	// Hinweise nimmt die Hinweise am Exemplar mit, KeinHinweis davon jeden aus, der eine dieser
+	// Textstellen enthält.
+	Hinweise    bool     `json:"hinweise,omitempty"`
+	KeinHinweis []string `json:"kein_hinweis,omitempty"`
 	// Fotos ist die Zahl der Fotos im Paket.
 	Fotos int `json:"fotos"`
+}
+
+// Pruefe lehnt Entscheidungen ab, die anders wirkten, als sie dastehen: Eine leere Textstelle steht in
+// jedem Hinweis, eine leere Erwerbungsart an jedem Exemplar, das keine führt.
+func (a PaketAngaben) Pruefe() error {
+	for _, nummer := range a.Spenden {
+		if _, err := strconv.Atoi(nummer); err != nil {
+			return fmt.Errorf("-spende %q: erwartet die Nummer einer Erwerbungsart", nummer)
+		}
+	}
+	if len(a.KeinHinweis) > 0 && !a.Hinweise {
+		return errors.New("-kein-hinweis braucht -hinweise")
+	}
+	for _, stelle := range a.KeinHinweis {
+		if strings.TrimSpace(stelle) == "" {
+			return errors.New("-kein-hinweis: die Textstelle ist leer")
+		}
+	}
+	return nil
 }
 
 func (a PaketAngaben) entscheidungen() entscheidungen {
@@ -58,7 +85,12 @@ func (a PaketAngaben) entscheidungen() entscheidungen {
 	for _, wert := range a.KeinStandort {
 		regel.KeinStandort[wert] = true
 	}
-	return entscheidungen{Standorte: regel, Gruppen: a.Gruppen, Vermerke: a.Vermerke}
+	spenden := make(map[string]bool, len(a.Spenden))
+	for _, nummer := range a.Spenden {
+		spenden[nummer] = true
+	}
+	return entscheidungen{Standorte: regel, Gruppen: a.Gruppen, Vermerke: a.Vermerke, Spenden: spenden,
+		Hinweise: hinweisregel{Mitnehmen: a.Hinweise, Ausgenommen: a.KeinHinweis}}
 }
 
 // PaketInhalt ist, was BauePaket verpackt: die Tabellen nach Dateiname, die Fotos nach der
@@ -71,6 +103,9 @@ type PaketInhalt struct {
 
 // BauePaket verpackt und verschlüsselt den Inhalt.
 func BauePaket(inhalt PaketInhalt, passwort string) ([]byte, error) {
+	if err := inhalt.Angaben.Pruefe(); err != nil {
+		return nil, err
+	}
 	inhalt.Angaben.Fassung, inhalt.Angaben.Fotos = paketFassung, len(inhalt.Fotos)
 	angaben, err := json.Marshal(inhalt.Angaben)
 	if err != nil {

@@ -58,6 +58,10 @@ type Altbestand struct {
 	Fotos fs.FS
 	// Vermerke ordnet die Eigentumsvermerke zu, die nur diese Schule führt (eigentum.go).
 	Vermerke Vermerkzuordnung
+	// spenden nennt die Erwerbungsarten, die eine Spende sind (eigentum.go), hinweise, welche Hinweise
+	// am Exemplar mitkommen (hinweis.go).
+	spenden  map[string]bool
+	hinweise hinweisregel
 }
 
 // entscheidungen sind, was beim Bauen des Pakets über den Stand entschieden ist.
@@ -65,6 +69,8 @@ type entscheidungen struct {
 	Standorte standortregel
 	Gruppen   Gruppenzuordnung
 	Vermerke  Vermerkzuordnung
+	Spenden   map[string]bool
+	Hinweise  hinweisregel
 }
 
 // Quelltabelle ist eine Tabelle aus Littera, die die Übernahme liest.
@@ -128,7 +134,7 @@ const (
 // sondern still „11" statt „Klett" in den Katalog schreiben — der Lauf soll dann
 // abbrechen, nicht mit halbem Ergebnis weitermachen.
 func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, error) {
-	ab := &Altbestand{Vermerke: entschieden.Vermerke}
+	ab := &Altbestand{Vermerke: entschieden.Vermerke, spenden: entschieden.Spenden, hinweise: entschieden.Hinweise}
 	var err error
 
 	if ab.Titel, err = mitDatei(dateien, dateiTitel, leseTitel); err != nil {

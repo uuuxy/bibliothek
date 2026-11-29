@@ -84,7 +84,17 @@ Exemplarnummer und ohne Wortlaut; nachsehen in Littera
 ([littera_schema_befund.md](littera_schema_befund.md), Abschnitt `Exemplar`). Vermerke, die nur
 eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt `littera-paket` mit
 `-vermerk 'Vermerk=Topf'` (mehrfach; Topf `land`, `schultraeger`, `spende` oder leer für bekannt
-ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es ist.
+ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es ist. Ein Exemplar
+ohne Vermerk wird zur Spende, wenn seine Erwerbungsart eine ist: `littera-paket -spende 901` (mehrfach)
+nennt die Nummern aus Litteras Tabelle `sonderwerte`. Der Bericht zählt diese Spenden für sich.
+**Hinweise:** Rückgabehinweis, Ausleihtext und Bemerkung eines Exemplars kommen mit
+`littera-paket -hinweise` in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt sie unter „Zustand“,
+die Theke nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit
+`view_books`. Deshalb vor dem endgültigen Bauen die Liste im Trockenlauf lesen und, was eine Person
+nennt, ausnehmen: `-kein-hinweis 'verliehen an'` (mehrfach) nimmt jeden Text aus, der diese Stelle
+enthält. Das Exemplar steht dann mit seiner Nummer und ohne Wortlaut im Protokoll. Ein gesperrtes oder
+verlorenes Exemplar verliert die Notiz, wenn es zurückkehrt; ein verfügbares behält sie, auch wenn
+jemand seinen Wertverlust einträgt.
 **Standorte:** Jedes Exemplar kommt mit seinem
 Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: am Exemplar
 (`Sonderstandort`, etwa „Videoschrank") und am Titel, wo die Bibliothek ihn als dritten
@@ -234,14 +244,15 @@ aller Leser (PDF) und den gepackten Fotoordner, und baut daraus eine verschlüss
 ```bash
 go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Fotos.zip \
   -gruppe 'Gruppe ohne Art=Schüler' -vermerk 'Musterkreis=schultraeger' -kein-standort 'Hörbuch' \
+  -spende 901 -hinweise -kein-hinweis 'verliehen an' \
   -ziel Uebernahme.littera
 ```
 
 - **Wo:** am Arbeitsrechner, nicht am Server. Gebraucht werden `pdftotext`, `pdftoppm` (poppler) und
   `zbarimg` (zbar); der Etikettendruck dauert einige Minuten.
 - **Was entsteht:** die Tabellen als CSV, die Fotos als WebP, dazu die Entscheidungen des Laufs
-  (`-gruppe`, `-vermerk`, `-kein-standort`). Wer die Datei einspielt, trifft keine mehr. Verschlüsselt wie die
-  Sicherungen (`internal/backupkrypto`).
+  (`-gruppe`, `-vermerk`, `-kein-standort`, `-spende`, `-hinweise`, `-kein-hinweis`). Wer die Datei
+  einspielt, trifft keine mehr. Verschlüsselt wie die Sicherungen (`internal/backupkrypto`).
 - **Das Passwort** nennt der Befehl am Ende, es steht nirgends sonst. Es geht auf einem anderen Weg
   zur Schule als die Datei.
 - **Ausweise:** Der Befehl hält an, wenn sich ein Etikett nicht eindeutig einem Strichcode zuordnen
@@ -249,8 +260,8 @@ go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Foto
   anderen Kind) oder wenn `FremdLeserNummer` in Littera schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
   ohne Fotos.
 - **Prüfung:** Vor dem Schreiben öffnet er das Paket wieder und liest es wie die Übernahme;
-  Lesergruppen ohne Art halten ihn an, unbekannte Eigentumsvermerke zählt er.
-  `littera-altbestand -paket … -trocken` zeigt den ganzen Trockenlauf, auch die Standorte.
+  Lesergruppen ohne Art halten ihn an; unbekannte Eigentumsvermerke, Spenden und Hinweise zählt er.
+  `littera-altbestand -paket … -trocken` zeigt den ganzen Trockenlauf, auch die Standorte und Hinweise.
 - **Ausgabe:** Zählungen und Gruppennamen, kein Leser. Das Paket und seine Quellen tragen alle
   Schülerdaten: nie ins Repository (`scripts/git-hooks/keine-daten.sh`), und wie lange sie bleiben,
   legt das Löschkonzept der Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).

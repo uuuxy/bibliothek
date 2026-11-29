@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 28.11.2026
+Stand: 29.11.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -167,10 +167,11 @@ Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, 
 
 1. Am Schulserver das Paket einspielen. Vorher die Programmfassung mit der Seite einspielen, die
    Datenbank neu anlegen und das Paket aus frischen Quellen bauen (Excel-Mappe, Etikettendruck und
-   Fotos vom selben Tag). Vor der Übernahme die Karenzzeit für Ehemalige einstellen (Einstellungen →
-   Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt, den anonymisiert
-   das Programm sonst 90 Tage danach, und es soll nichts gelöscht werden. Die Frist legt die Schule
-   fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
+   Fotos vom selben Tag), die Hinweise vorher im Trockenlauf auf Personen lesen
+   ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1). Vor der Übernahme die Karenzzeit für Ehemalige einstellen
+   (Einstellungen → Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt, den
+   anonymisiert das Programm sonst 90 Tage danach, und es soll nichts gelöscht werden. Die Frist legt
+   die Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
 2. Die Verweise der Schlagworte (4.20), und ob die Theke die kurze Nummer der Littera-Etiketten
    annehmen muss ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
 3. Exemplare mit LMF-Nummer: Am Testserver sind sie Sammelbestände, die Nummer klebt auf keinem Buch;

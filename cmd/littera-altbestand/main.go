@@ -179,6 +179,10 @@ func trockenlauf(ab *littera.Altbestand) {
 	log.Printf("  Zustand der Exemplare:   %d bestellt, %d gesperrt (nicht auffindbar, Präsenzbestand …), davon "+
 		"Status unbekannt %d; nur als Bedarf erfasst %d (kommen nicht mit)", z.Bestellt, z.Gesperrt, z.Unbekannt, z.NurBedarf)
 	berichteStandorte(littera.ZaehleStandorte(ab))
+	for _, z := range littera.ZaehleSpenden(ab) {
+		log.Printf("  Spende nach der Erwerbungsart %s: %d Exemplare ohne Eigentumsvermerk", z.Wert, z.Anzahl)
+	}
+	berichteHinweise(littera.ZaehleHinweise(ab))
 
 	nach := map[littera.LeserArt]int{}
 	for _, l := range ab.Leser {
@@ -226,6 +230,18 @@ func berichteStandorte(b littera.StandortBilanz) {
 	}
 	log.Printf("  Sonderstandorte der Exemplare (%d Werte, je Wert die Exemplare):", len(b.Sonderstandorte))
 	for _, z := range b.Sonderstandorte {
+		log.Printf("    %5d  %s", z.Anzahl, z.Wert)
+	}
+}
+
+// berichteHinweise listet jeden Hinweis, der am Exemplar ankäme. Einen Namen darin sieht nur ein
+// Mensch; littera-paket -kein-hinweis nimmt ihn aus.
+func berichteHinweise(b littera.HinweisBilanz) {
+	log.Printf("  Hinweise am Exemplar:    %d in Littera, %d kommen mit, %d mit einem ausgenommenen Text",
+		b.InLittera, b.Exemplare, b.Ausgenommen)
+	log.Printf("  Hinweise (%d Werte, je Wert die Exemplare) — was eine Person nennt, nimmt littera-paket -kein-hinweis aus:",
+		len(b.Texte))
+	for _, z := range b.Texte {
 		log.Printf("    %5d  %s", z.Anzahl, z.Wert)
 	}
 }
@@ -335,6 +351,9 @@ func drucke(b littera.Bericht, s schalter) {
 			"Vermerk ohne Zuordnung %d, nicht in der Liste %d",
 			b.Bestand.EigentumLand, b.Bestand.EigentumSchultraeger, b.Bestand.EigentumSpende,
 			b.Bestand.VermerkOhneZuordnung, b.Bestand.VermerkUnbekannt)
+		log.Printf("           Eigentum aus der Erwerbungsart: Spende %d", b.Bestand.SpendeNachErwerbungsart)
+		log.Printf("           Hinweise an %d Exemplaren; an %d kam ein Text nicht mit (ausgenommen)",
+			b.Bestand.Hinweise, b.Bestand.HinweisAusgenommen)
 		log.Printf("           Fach aus der Signatur %d, aus den Schlagworten %d",
 			b.Bestand.FachAusSignatur, b.Bestand.FachAusSchlagworten)
 		druckeSchlagworte(b.Schlagworte)

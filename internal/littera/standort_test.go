@@ -202,10 +202,10 @@ func TestZaehleStandorte(t *testing.T) {
 		t.Errorf("eigen %d, vom Titel %d, Lernmittel nur nach Vermerk %d — erwartet 2, 3, 1",
 			b.ExemplareEigen, b.ExemplareVomTitel, b.LernmittelNurVermerk)
 	}
-	if !cmp.Equal(b.Vermerke, []Standortzahl{{"LMF", 2}, {"Schulseelsorge", 1}}) {
+	if !cmp.Equal(b.Vermerke, []Wertzahl{{"LMF", 2}, {"Schulseelsorge", 1}}) {
 		t.Errorf("Vermerke: %v", b.Vermerke)
 	}
-	if !cmp.Equal(b.Sonderstandorte, []Standortzahl{{"Lehrerschrank", 2}}) {
+	if !cmp.Equal(b.Sonderstandorte, []Wertzahl{{"Lehrerschrank", 2}}) {
 		t.Errorf("Sonderstandorte: %v", b.Sonderstandorte)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"log"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -282,16 +283,59 @@ func TestAusleihenOhneBestandOderPersonenHaeltVorDemSchreibenAn(t *testing.T) {
 	}
 }
 
-// bauePaket legt ein Paket ohne Zeilen an und liefert seinen Pfad.
+// Der Trockenlauf listet jeden Hinweis, der ankäme, und zählt die Spenden je Erwerbungsart: Einen
+// Namen im Freitext und eine vertippte Nummer sieht nur, wer die Liste liest. Was ausgenommen ist,
+// steht nicht in ihr.
+func TestTrockenlaufListetHinweiseUndSpenden(t *testing.T) {
+	var puffer bytes.Buffer
+	defer log.SetOutput(log.Writer())
+	log.SetOutput(&puffer)
+	exemplare := "Buchungsnummer,Titel,Erwerbungsart,AusleihText,Bemerkung\n" +
+		"1,1,901,\"1 CD\",\n2,1,902,\"1 CD\",\n3,1,,,\"verliehen an Erika Muster\"\n"
+	pfad := bauePaketMit(t, "probe", littera.PaketAngaben{
+		Spenden: []string{"901", "99"}, Hinweise: true, KeinHinweis: []string{"verliehen an"},
+	}, map[string][]byte{"exemplar.csv": []byte(exemplare)})
+	t.Setenv(passwortVariable, "probe")
+	ab, err := schalter{paket: pfad}.lesePaket()
+	if err != nil {
+		t.Fatalf("lesePaket: %v", err)
+	}
+
+	trockenlauf(ab)
+
+	ausgabe := puffer.String()
+	for _, zeile := range []string{
+		"Spende nach der Erwerbungsart 901: 1 Exemplare ohne Eigentumsvermerk",
+		"Spende nach der Erwerbungsart 99: 0 Exemplare ohne Eigentumsvermerk",
+		"Hinweise am Exemplar:    3 in Littera, 2 kommen mit, 1 mit einem ausgenommenen Text",
+		"Hinweise (1 Werte", "    2  1 CD",
+	} {
+		if !strings.Contains(ausgabe, zeile) {
+			t.Errorf("im Trockenlauf fehlt %q, log: %s", zeile, ausgabe)
+		}
+	}
+	if strings.Contains(ausgabe, "Erika Muster") {
+		t.Errorf("der Trockenlauf nennt den ausgenommenen Hinweis, log: %s", ausgabe)
+	}
+}
+
+// bauePaket legt ein Paket mit einem Titel ohne Exemplar an und liefert seinen Pfad.
 func bauePaket(t *testing.T, passwort string) string {
+	t.Helper()
+	return bauePaketMit(t, passwort, littera.PaketAngaben{}, nil)
+}
+
+// bauePaketMit legt ein Paket mit den Angaben und den genannten Tabellen an; die übrigen sind leer.
+func bauePaketMit(t *testing.T, passwort string, angaben littera.PaketAngaben, eigene map[string][]byte) string {
 	t.Helper()
 	tabellen := map[string][]byte{}
 	for _, q := range littera.Quelltabellen() {
 		tabellen[q.Datei()] = []byte("Buchungsnummer\n")
 	}
 	tabellen["titel.csv"] = []byte("Buchungsnummer,Haupttitel\n1,\"Ein Buch\"\n")
-	datei, err := littera.BauePaket(littera.PaketInhalt{
-		Angaben: littera.PaketAngaben{Erstellt: time.Now()}, Tabellen: tabellen}, passwort)
+	maps.Copy(tabellen, eigene)
+	angaben.Erstellt = time.Now()
+	datei, err := littera.BauePaket(littera.PaketInhalt{Angaben: angaben, Tabellen: tabellen}, passwort)
 	if err != nil {
 		t.Fatalf("BauePaket: %v", err)
 	}

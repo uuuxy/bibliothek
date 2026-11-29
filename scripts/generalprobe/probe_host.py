@@ -8,6 +8,7 @@ Gibt nie einen Namen aus: nur Nummern, Zählungen und Gruppenbezeichnungen.
   leerraum   VERZ                         Titel mit zwei Leerzeichen in Folge oder geschütztem Leerzeichen
   auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in Littera
   anschrift  VERZ DBLISTE                 Schüler, deren Anschrift in der Datenbank anders steht als in Littera
+  exemplar   VERZ DBLISTE                 Exemplare, deren Hinweis oder Eigentum anders steht als in Littera
 """
 import csv
 import json
@@ -118,6 +119,49 @@ def anschrift(verz, db_liste):
     print(abweichend, len(in_db), sum(1 for s in in_db if s["strasse"]))
 
 
+def hinweis_aus(zeile, angaben):
+    """Der Hinweis, den ein Exemplar tragen muss: Rückgabehinweis, Ausleihtext und Bemerkung, ohne die
+    ausgenommenen und ohne das, was ganz in einem anderen steht."""
+    if not angaben.get("hinweise"):
+        return ""
+    texte = [" ".join((zeile.get(s) or "").split()) for s in ("Rückgabehinweis", "AusleihText", "Bemerkung")]
+    stellen = [s.lower() for s in angaben.get("kein_hinweis") or []]
+    texte = [t for t in texte if t and not any(s in t.lower() for s in stellen)]
+    bleibt = []
+    for t in sorted(texte, key=len, reverse=True):
+        if not any(t.lower() in b.lower() for b in bleibt):
+            bleibt.append(t)
+    return "; ".join(t for i, t in enumerate(texte) if t in bleibt and t not in texte[:i])
+
+
+def exemplar(verz, db_liste):
+    """Vergleicht je Exemplar der Datenbank den Hinweis mit Litteras Spalten und, wo Littera keinen
+    Eigentumsvermerk führt, das Eigentum mit der Erwerbungsart. Vor dem Hinweis kann in der Notiz der
+    Grund einer Sperre stehen („In Littera: …; …“). Gibt aus: Abweichungen, verglichene Exemplare,
+    Exemplare mit Hinweis, Exemplare, die die Erwerbungsart zur Spende macht."""
+    angaben = json.load(open(verz + "/paket.json", encoding="utf-8"))
+    spenden = set(angaben.get("spenden") or [])
+    with open(verz + "/exemplar.csv", encoding="utf-8", newline="") as f:
+        soll = {(z.get("Buchungsnummer") or "").strip(): z for z in csv.DictReader(f)}
+    abweichend = verglichen = mit_hinweis = gespendet = 0
+    for z in open(db_liste, encoding="utf-8"):
+        if not z.strip():
+            continue
+        e, verglichen = json.loads(z), verglichen + 1
+        quelle = soll[e["id"]]
+        hinweis = hinweis_aus(quelle, angaben)
+        notiz = e["notiz"]
+        if notiz.startswith("In Littera"):
+            notiz = notiz.partition("; ")[2]
+        spende = (quelle.get("Erwerbungsart") or "").strip() in spenden
+        ohne_vermerk = not (quelle.get("Eigentumsvermerk") or "").strip()
+        mit_hinweis += bool(hinweis)
+        gespendet += spende and ohne_vermerk
+        abweichend += notiz != hinweis or e["hinweis"] != hinweis or (
+            ohne_vermerk and e["eigentum"] != ("spende" if spende else ""))
+    print(abweichend, verglichen, mit_hinweis, gespendet)
+
+
 if __name__ == "__main__":
     befehl, argumente = sys.argv[1], sys.argv[2:]
     {"zeilen": lambda: zeilen(*argumente),
@@ -125,4 +169,5 @@ if __name__ == "__main__":
      "protokoll": lambda: protokoll(*argumente),
      "leerraum": lambda: leerraum(*argumente),
      "auflage": lambda: auflage(*argumente),
-     "anschrift": lambda: anschrift(*argumente)}[befehl]()
+     "anschrift": lambda: anschrift(*argumente),
+     "exemplar": lambda: exemplar(*argumente)}[befehl]()

@@ -77,6 +77,42 @@ func vermerkSchluessel(vermerk string) string {
 	return strings.ToLower(strings.Join(strings.Fields(vermerk), " "))
 }
 
+// eigentumsangabe ist, was Littera über das Eigentum eines Exemplars sagt.
+type eigentumsangabe struct {
+	vermerkZuordnung
+	// Bekannt ist falsch bei einem Vermerk, der in keiner Liste steht; von ihm kommt nichts mit.
+	Bekannt bool
+	// Gespendet heißt: Das Eigentum kommt aus der Erwerbungsart.
+	Gespendet bool
+}
+
+// eigentumVon liest das Eigentum eines Exemplars: aus dem Vermerk und, wo keiner steht, aus der
+// Erwerbungsart. Ein Vermerk geht vor, auch ein unbekannter oder einer ohne Topf: Er nennt den
+// Eigentümer, die Erwerbungsart nur, wie das Buch ins Haus kam.
+func (ab *Altbestand) eigentumVon(e Exemplar) eigentumsangabe {
+	vermerk, bekannt := ab.Vermerke.zuordnung(e.Eigentumsvermerk)
+	angabe := eigentumsangabe{vermerkZuordnung: vermerk, Bekannt: bekannt}
+	if vermerkSchluessel(e.Eigentumsvermerk) == "" && ab.spenden[e.Erwerbungsart] {
+		angabe.Eigentum, angabe.Gespendet = mitteltopf.Spende, true
+	}
+	return angabe
+}
+
+// ZaehleSpenden zählt je Erwerbungsart, die als Spende genannt ist, die Exemplare, die dadurch ihr
+// Eigentum bekommen. Eine Nummer ohne Exemplar steht mit 0 da: Sie ist vertippt.
+func ZaehleSpenden(ab *Altbestand) []Wertzahl {
+	zahlen := make(map[string]int, len(ab.spenden))
+	for nummer := range ab.spenden {
+		zahlen[nummer] = 0
+	}
+	for _, e := range ab.Exemplare {
+		if ab.eigentumVon(e).Gespendet {
+			zahlen[e.Erwerbungsart]++
+		}
+	}
+	return nachHaeufigkeit(zahlen)
+}
+
 // ZaehleUnbekannteVermerke zählt die Exemplare, deren Vermerk nicht mitkommt.
 func ZaehleUnbekannteVermerke(ab *Altbestand) int {
 	unbekannt := 0

@@ -71,6 +71,11 @@ type Exemplar struct {
 	// Status ist Litteras Nummer (Tabelle Stati): verfügbar, bestellt, nicht auffindbar … Was
 	// daraus wird, entscheidet zustandAus.
 	Status string
+	// Erwerbungsart ist Litteras Nummer dafür, wie das Exemplar in den Bestand kam. Die Nummern
+	// vergibt jede Schule selbst; welche eine Spende ist, nennt der Aufrufer (eigentumVon).
+	Erwerbungsart string
+	// Hinweise sind Litteras Texte am Exemplar. Welche mitkommen, entscheidet hinweisregel.
+	Hinweise []string
 }
 
 // leseTabelle liest die CSV einer Tabelle in Zeilen-Abbildungen (Spaltenname → Wert).
@@ -232,6 +237,8 @@ func leseExemplare(r io.Reader) ([]Exemplar, error) {
 			Eigentumsvermerk:  strings.TrimSpace(z["Eigentumsvermerk"]),
 			Sonderstandort:    strings.TrimSpace(z["Sonderstandort"]),
 			Status:            strings.TrimSpace(z["Status"]),
+			Erwerbungsart:     strings.TrimSpace(z["Erwerbungsart"]),
+			Hinweise:          hinweiseAus(z),
 		})
 	}
 	return exemplare, nil

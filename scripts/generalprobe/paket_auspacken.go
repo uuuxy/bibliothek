@@ -1,7 +1,8 @@
 //go:build ignore
 
-// paket_auspacken legt die Tabellen eines Pakets aus littera-paket als CSV ab. Die Generalprobe
-// liest sie unabhängig vom Code der Übernahme und hält das Ergebnis dagegen. Gebaut und gestartet
+// paket_auspacken legt die Tabellen eines Pakets aus littera-paket als CSV ab, dazu seine Angaben
+// (paket.json). Die Generalprobe liest beides unabhängig vom Code der Übernahme und hält das Ergebnis
+// dagegen. Gebaut und gestartet
 // von scripts/generalprobe/generalprobe.sh:
 //
 //	go build -o paket-auspacken scripts/generalprobe/paket_auspacken.go
@@ -49,23 +50,31 @@ func packeAus(paket, ziel string) error {
 	}
 	n := 0
 	for _, f := range archiv.File {
-		// Nur die Tabellen, unter ihrem bloßen Namen: Ein Pfad im Archiv führt nicht aus dem Ziel.
-		if path.Dir(f.Name) != "tabellen" {
+		// Nur die Tabellen und die Angaben, unter ihrem bloßen Namen: Ein Pfad im Archiv führt nicht
+		// aus dem Ziel.
+		tabelle := path.Dir(f.Name) == "tabellen"
+		if !tabelle && f.Name != "paket.json" {
 			continue
 		}
-		r, err := f.Open()
-		if err != nil {
+		if err := legeAb(f, ziel); err != nil {
 			return err
 		}
-		inhalt, err := io.ReadAll(r)
-		if err != nil {
-			return err
+		if tabelle {
+			n++
 		}
-		if err := os.WriteFile(filepath.Join(ziel, path.Base(f.Name)), inhalt, 0o600); err != nil {
-			return err
-		}
-		n++
 	}
 	fmt.Printf("%d Tabellen\n", n)
 	return nil
+}
+
+func legeAb(f *zip.File, ziel string) error {
+	r, err := f.Open()
+	if err != nil {
+		return err
+	}
+	inhalt, err := io.ReadAll(r)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(ziel, path.Base(f.Name)), inhalt, 0o600)
 }

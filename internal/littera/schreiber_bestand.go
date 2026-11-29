@@ -42,6 +42,12 @@ type BestandBericht struct {
 	// Zuordnung tragen und wie viele einen unbekannten. Die
 	// letzten stehen einzeln im Protokoll, mit Exemplarnummer und ohne den Wortlaut.
 	EigentumLand, EigentumSchultraeger, EigentumSpende, VermerkOhneZuordnung, VermerkUnbekannt int
+	// SpendeNachErwerbungsart zählt die Exemplare ohne Vermerk, die Littera als Spende führt.
+	SpendeNachErwerbungsart int
+
+	// Hinweise zählt die geschriebenen Exemplare mit einem Hinweis aus Littera, HinweisAusgenommen die,
+	// von denen ein Text nicht mitkam (hinweis.go). Die letzten stehen einzeln im Protokoll.
+	Hinweise, HinweisAusgenommen int
 
 	// Woher das Fach der geschriebenen Titel kam: aus der Lernmittel-Signatur oder, wo sie
 	// keins nennt, aus den Schlagworten (lernmittelUndFach).
@@ -72,10 +78,11 @@ const sqlTitelEinfuegen = `
 // ganz unter „Fehlende Etiketten“. Ausnahme ist eine neu vergebene Nummer (klaereBarcodes,
 // ohneEtikett): Die trägt kein Etikett.
 //
-// eigentum ($8): aus dem Littera-Vermerk, NULL ohne Zuordnung (eigentum.go).
+// eigentum ($8): aus dem Littera-Vermerk oder der Erwerbungsart, NULL ohne Zuordnung (eigentum.go).
 // eigentum_quelle ist dann 'littera'; die Datenbank verlangt beide oder keins.
 // standort ($9): Sonderstandort des Exemplars oder Vermerk am Titel, NULL ohne.
-// ist_ausleihbar, bestellstatus und zustand_notiz ($10 bis $12): der Zustand nach Litteras Status.
+// ist_ausleihbar, bestellstatus und zustand_notiz ($10 bis $12): der Zustand nach Litteras Status, in
+// der Notiz dazu der Hinweis (hinweis.go).
 const sqlExemplarEinfuegen = `
 	INSERT INTO buecher_exemplare
 		(titel_id, barcode_id, erworben_am, einkaufspreis,
@@ -235,6 +242,7 @@ func (l *bestandslauf) verarbeiteTitel(ctx context.Context, tx pgx.Tx, t Titel) 
 		l.bericht.FachAusSignatur++
 	}
 	l.bucheVermerke(l.exemplareJeTitel[t.ID])
+	l.bucheHinweise(l.exemplareJeTitel[t.ID])
 	l.bucheStandorte(t.ID)
 	l.bucheZustaende(t.ID)
 	return nil
@@ -279,20 +287,38 @@ func (l *bestandslauf) bucheStandorte(titelID string) {
 // kann einen Personennamen tragen; das Protokoll soll ihn nicht weitertragen.
 func (l *bestandslauf) bucheVermerke(exemplare []Exemplar) {
 	for _, e := range exemplare {
-		vermerk, bekannt := l.ab.Vermerke.zuordnung(e.Eigentumsvermerk)
+		angabe := l.ab.eigentumVon(e)
 		switch {
-		case !bekannt:
+		case !angabe.Bekannt:
 			l.bericht.VermerkUnbekannt++
 			l.s.prot.Warnung(e.ID, e.Exemplarnummer,
 				"Eigentumsvermerk unbekannt; nicht übernommen, in Littera nachsehen")
-		case vermerk.Eigentum == mitteltopf.Land:
+		case angabe.Gespendet:
+			l.bericht.SpendeNachErwerbungsart++
+		case angabe.Eigentum == mitteltopf.Land:
 			l.bericht.EigentumLand++
-		case vermerk.Eigentum == mitteltopf.Schultraeger:
+		case angabe.Eigentum == mitteltopf.Schultraeger:
 			l.bericht.EigentumSchultraeger++
-		case vermerk.Eigentum == mitteltopf.Spende:
+		case angabe.Eigentum == mitteltopf.Spende:
 			l.bericht.EigentumSpende++
-		case vermerk.Wortlaut != "":
+		case angabe.Wortlaut != "":
 			l.bericht.VermerkOhneZuordnung++
+		}
+	}
+}
+
+// bucheHinweise zählt die Hinweise eines übernommenen Titels und meldet jedes Exemplar, von dem ein
+// Text nicht mitkam: mit der Exemplarnummer und ohne Wortlaut, wie beim Eigentumsvermerk.
+func (l *bestandslauf) bucheHinweise(exemplare []Exemplar) {
+	for _, e := range exemplare {
+		hinweis, ausgenommen := l.ab.hinweise.hinweisVon(e)
+		if hinweis != "" {
+			l.bericht.Hinweise++
+		}
+		if ausgenommen {
+			l.bericht.HinweisAusgenommen++
+			l.s.prot.Warnung(e.ID, e.Exemplarnummer,
+				"Hinweis ausgenommen; nicht übernommen, in Littera nachsehen")
 		}
 	}
 }
@@ -376,8 +402,9 @@ func (l *bestandslauf) reiheExemplarEin(batch *pgx.Batch, titelID string, e Exem
 	}
 	zustand := zustandAus(e.Status, l.ab.Verliehen[e.ID])
 	// Nur ein bekannter Vermerk kommt mit; einen unbekannten meldet verarbeiteTitel.
-	vermerk, _ := l.ab.Vermerke.zuordnung(e.Eigentumsvermerk)
-	eigenschaften, err := exemplarEigenschaften(e, vermerk.Wortlaut, zustand)
+	angabe := l.ab.eigentumVon(e)
+	hinweis, _ := l.ab.hinweise.hinweisVon(e)
+	eigenschaften, err := exemplarEigenschaften(e, angabe.Wortlaut, hinweis, zustand)
 	if err != nil {
 		return err
 	}
@@ -390,16 +417,16 @@ func (l *bestandslauf) reiheExemplarEin(batch *pgx.Batch, titelID string, e Exem
 		erworbenAm(e, l.s.opt.Jetzt), e.Preis, eigenschaften, l.s.opt.Jetzt,
 		// Ein bestelltes Buch ist noch nicht da und trägt kein Etikett.
 		!l.ohneEtikett[e.ID] && !zustand.Bestellt,
-		vermerk.Eigentum,
+		angabe.Eigentum,
 		uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: l.s.prot, QuellID: e.ID,
 			Kennung: e.Exemplarnummer, Feld: "standort", Wert: standort, Max: uebernahme.MaxFreitext}),
-		!zustand.Bestellt && !zustand.Gesperrt, bestellstatus, zustand.Notiz)
+		!zustand.Bestellt && !zustand.Gesperrt, bestellstatus, notizAus(zustand.Notiz, hinweis))
 	return nil
 }
 
 // exemplarEigenschaften sind die Angaben zur Herkunft eines Exemplars. Der Status steht nur dabei,
 // wo er einen besonderen Zustand ergab.
-func exemplarEigenschaften(e Exemplar, vermerk string, zustand exemplarzustand) (string, error) {
+func exemplarEigenschaften(e Exemplar, vermerk, hinweis string, zustand exemplarzustand) (string, error) {
 	werte := map[string]string{
 		"quelle":                   "littera",
 		"littera_id":               e.ID,
@@ -407,6 +434,7 @@ func exemplarEigenschaften(e Exemplar, vermerk string, zustand exemplarzustand) 
 		"littera_signatur":         e.Signatur,
 		"littera_exemplarnr":       e.Exemplarnummer,
 		"littera_eigentumsvermerk": vermerk,
+		"littera_hinweis":          hinweis,
 	}
 	if zustand.Notiz != "" {
 		werte["littera_status"] = e.Status

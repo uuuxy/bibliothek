@@ -141,6 +141,14 @@ anschriften="$(python3 "$HIER/probe_host.py" anschrift "$ARBEIT/export" "$ARBEIT
 read -r abweichend verglichen mit_strasse <<<"$anschriften"
 pruefe "$abweichend von $verglichen" "0 von $(zahl schueler)" \
 	"die Anschrift steht an jedem Schüler wie in Littera ($mit_strasse mit Straße)"
+# Hinweis und Spende, wie das Paket sie entscheidet; verglichen wird je Exemplar.
+sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'littera_id', 'notiz', coalesce(zustand_notiz, ''),
+	'hinweis', coalesce(erweiterte_eigenschaften->>'littera_hinweis', ''), 'eigentum', coalesce(eigentum, ''))
+	FROM buecher_exemplare" >"$ARBEIT/exemplare.txt"
+exemplare="$(python3 "$HIER/probe_host.py" exemplar "$ARBEIT/export" "$ARBEIT/exemplare.txt")" || abbruch "Vergleich der Exemplare scheiterte"
+read -r abweichend verglichen mit_hinweis gespendet <<<"$exemplare"
+pruefe "$abweichend von $verglichen" "0 von $(zahl exemplare)" \
+	"Hinweis und Spende stehen an jedem Exemplar wie in Littera ($mit_hinweis mit Hinweis, $gespendet als Spende)"
 echo "  Protokoll nach Grund (ohne Werte):"
 python3 "$HIER/probe_host.py" protokoll "$ARBEIT/probe/protokoll.txt"
 echo "  In der Datenbank: $(sql "SELECT count(*) || ' Titel, ' || (SELECT count(*) FROM buecher_exemplare) || ' Exemplare, ' ||
