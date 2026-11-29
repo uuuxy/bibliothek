@@ -37,8 +37,9 @@ type AltdatenBericht struct {
 	AbgleichOK          bool
 }
 
-// lesernummerImText ist die Nummer eines Lesers im Text des Protokolls („… an Leser 123“, „LNr: 123“).
-var lesernummerImText = regexp.MustCompile(`((?:Leser|LNr)\s*:?\s*)\d+`)
+// lesernummerImText ist die Nummer eines Lesers im Text des Protokolls: „… an Leser 123“, „LNr: 123“ und
+// von einer englischen Oberfläche „from reader 123“, „R-No:123“, „Change; No.: 123“, „Del-No. 123“.
+var lesernummerImText = regexp.MustCompile(`((?:Leser|LNr|[Rr]eader|R-No|; No\.|Del-No\.)\s*:?\s*)\d+`)
 
 type altdatenlauf struct {
 	s        *schreiber
@@ -143,7 +144,7 @@ func (l *altdatenlauf) nimmLeserzeile(t Quelltabelle, kopf, satz []string) bool 
 	}
 	weg := slices.Concat(GeheimeSpalten(), bedienspalten, t.Ohne)
 	if t.Name == tabelleLeser {
-		weg = append(weg, l.spaltenMitFeld(l.leser[leserID])...)
+		weg = append(weg, spaltenMitFeld(l.leser[leserID], l.personen.Zielleser[leserID])...)
 	} else {
 		weg = append(weg, t.Leser)
 	}
@@ -166,13 +167,13 @@ const tabelleLeser = "Leser"
 
 // spaltenMitFeld sind die Spalten, deren Wert an der Person ein Feld hat. Sie stehen nicht noch einmal in
 // den Altdaten: Wer ein Feld berichtigt oder leert, soll den alten Wert nicht ein zweites Mal finden.
-func (l *altdatenlauf) spaltenMitFeld(p Leser) []string {
+func spaltenMitFeld(p Leser, ziel Zielleser) []string {
 	spalten := []string{"Vorname", "Nachname", "Geburtsdatum", "Telefon", "Mobiltelefon", "Bemerkung", "Info", "Info2", "Info3"}
 	schueler := leserart.IstSchueler(p.Art.zielArt())
 	if schueler {
 		spalten = append(spalten, "Adresse", "PLZ", "Ort")
 	}
-	if istMailadresse(kleinOhneRand(p.EMail)) {
+	if ziel.mitMail {
 		spalten = append(spalten, "eMail")
 	}
 	if schueler && p.Sperrgrund != "" {

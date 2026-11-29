@@ -337,3 +337,16 @@ func TestLeereLeserOhneAusleiheFallenWeg(t *testing.T) {
 		}
 	}
 }
+
+// Ein Gruppenname ohne Obergruppe ist nur dann eine Klasse, wenn er Jahrgang und Zweig nennt oder zur
+// Einführungsphase oder einer Inklusionsklasse gehört; „2. Kraft" ist keine.
+func TestIstKlassenname(t *testing.T) {
+	for name, want := range map[string]bool{
+		"07H1": true, "09r2": true, " 10G4 ": true, "13T8": true, "05F1": true, "10 R2": true, "ET8": true, "etx": true, "ET WEG": true,
+		"IKL1": true, "A/IKL1": true, "13": false, "07X1": false, "04NEU": false, "2. Kraft": false, "ET": false, "Lehrer": false, "": false,
+	} {
+		if got := istKlassenname(name); got != want {
+			t.Errorf("istKlassenname(%q) = %t, erwartet %t", name, got, want)
+		}
+	}
+}

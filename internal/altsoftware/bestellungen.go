@@ -45,10 +45,11 @@ func leseBestellungen(r io.Reader, lieferanten map[string]string) ([]Bestellung,
 	var bestellungen []Bestellung
 	for _, z := range zeilen {
 		bestellt, ok := datumAus(z["BestellDatum"])
-		if !ok {
+		id := strings.TrimSpace(z["Buchungsnummer"])
+		if !ok || id == "" {
 			continue
 		}
-		b := Bestellung{ID: strings.TrimSpace(z["Buchungsnummer"]), Bestellt: bestellt,
+		b := Bestellung{ID: id, Bestellt: bestellt,
 			Lieferant: lieferanten[strings.TrimSpace(z["LieferantenId"])]}
 		b.leseDokument(z["DirekterwerbOrderDocument"])
 		if b.Lieferant == "" {
@@ -90,12 +91,20 @@ func (b *Bestellung) nimmElement(e xml.StartElement) {
 		menge, _ := strconv.Atoi(werte["menge"]) //nolint:errcheck // unlesbar ist 0, der Schreiber zählt dann die Exemplare
 		b.Positionen = append(b.Positionen, Bestellposition{
 			Titel: repository.TiteltextNormalform(freitext(werte["haupttitel"])), ISBN: werte["isbn"],
-			Menge: menge, Preis: preisAus(werte["preis"]),
+			Menge: menge, Preis: nachRabatt(preisAus(werte["preis"]), preisAus(werte["rabatt"])),
 		})
 	case "Ex":
-		if n := len(b.Positionen); n > 0 {
+		if n := len(b.Positionen); n > 0 && werte["en"] != "" {
 			p := &b.Positionen[n-1]
 			p.Exemplare = append(p.Exemplare, werte["en"])
 		}
 	}
+}
+
+// nachRabatt ist der Preis, den die Schule zahlt. Das Dokument nennt je Position den Ladenpreis und den
+// Rabatt in Prozent; seine Summe und der Preis am Exemplar sind schon gemindert. Der Rabatt ist gelesen wie
+// ein Betrag, also in Hundertsteln.
+func nachRabatt(preis, rabatt betrag.Cent) betrag.Cent {
+	const ganz = 100_00
+	return (preis*(ganz-rabatt) + ganz/2) / ganz
 }

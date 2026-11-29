@@ -150,3 +150,25 @@ func TestPruefungHaeltDenLaufAn(t *testing.T) {
 		t.Errorf("der angehaltene Lauf hat %v Zeilen geschrieben, erwartet keine", n)
 	}
 }
+
+// Während des Laufs sucht die Datenbank jede Zeile über einen Index, auch wenn sie die Tabellen nach dem
+// Probelauf für leer hält. Danach plant die Verbindung wieder wie vorher.
+func TestLaufPlantUeberIndexe(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	ctx := context.Background()
+	var waehrend, danach string
+	lauf := testLauf(t)
+	lauf.Pruefe = func(ctx context.Context, q repository.Datenbank) error {
+		return q.QueryRow(ctx, `SHOW enable_seqscan`).Scan(&waehrend)
+	}
+	if bericht, err := lauf.FuehreAus(ctx, pool, laufAltbestand()); err != nil || !bericht.IstVollstaendig() {
+		t.Fatalf("Lauf: %v, vollständig %v", err, bericht.IstVollstaendig())
+	}
+	if err := pool.QueryRow(ctx, `SHOW enable_seqscan`).Scan(&danach); err != nil {
+		t.Fatal(err)
+	}
+	if waehrend != "off" || danach != "on" {
+		t.Errorf("enable_seqscan während des Laufs %s, danach %s; erwartet off, on", waehrend, danach)
+	}
+}

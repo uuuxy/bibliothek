@@ -31,5 +31,11 @@ func TestDSGVOHerkunft_NenntDieUebernahme(t *testing.T) {
 		if !strings.Contains(va.Herkunft, "Übernahme aus dem bisherigen Bibliotheksprogramm") {
 			t.Errorf("%s: Herkunft nennt die Übernahme nicht: %q", art, va.Herkunft)
 		}
+		// Was sie mitbringt, steht ganz da: Die Auskunft nennt die Herkunft jeder Angabe.
+		for _, angabe := range []string{"Ausweisnummer", "Geburtsdatum", "Telefon", "E-Mail", "Bemerkung", "Foto", "Ausleihen", "allen weiteren Angaben"} {
+			if !strings.Contains(va.Herkunft, angabe) {
+				t.Errorf("%s: Herkunft nennt %s nicht: %q", art, angabe, va.Herkunft)
+			}
+		}
 	}
 }
