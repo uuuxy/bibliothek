@@ -68,6 +68,7 @@ type Ausleihe struct {
 	RueckgabeAm    time.Time // IstRückgabedatum — nur gesetzt, wenn zurückgegeben
 	Zurueckgegeben bool
 	Mahnungen      int
+	LetzteMahnung  time.Time // leer, wenn nie gemahnt wurde
 }
 
 // istOffen sagt, ob das Buch noch beim Leser ist.
@@ -106,6 +107,7 @@ func leseAusleihen(r io.Reader) ([]Ausleihe, error) {
 		}
 		a.AusgeliehenAm, _ = datumAus(z["Verleihdatum"])
 		a.Frist, _ = datumAus(z["Rückgabedatum"])
+		a.LetzteMahnung, _ = datumAus(z["LetzteMahnung"])
 		if r, ok := datumAus(z["IstRückgabedatum"]); ok {
 			a.RueckgabeAm = r
 		}

@@ -29,8 +29,8 @@ const sqlAusleiheEinfuegen = `
 	INSERT INTO ausleihen
 		(exemplar_id, schueler_id,
 		 ausgeliehen_am, rueckgabe_frist, rueckgabe_am,
-		 ist_handapparat, mahnstufe, erfasst_am)
-	VALUES ($1,$2,$3,$4,$5,$6,$7,$3)`
+		 ist_handapparat, mahnstufe, erfasst_am, letztes_mahndatum)
+	VALUES ($1,$2,$3,$4,$5,$6,$7,$3,$8)`
 
 // schreibeAusleihen überträgt die Ausleihen.
 //
@@ -225,11 +225,19 @@ func (l *ausleihlauf) schreibeAusleihe(ctx context.Context, tx pgx.Tx, a buchbar
 		a.RueckgabeAm,
 		!person.IstSchueler,
 		a.Mahnungen,
+		zeitOderNil(a.LetzteMahnung),
 	)
 	if err != nil {
 		return fmt.Errorf("bei der Ausleihe von Exemplar %s: %w", a.ExemplarID, err)
 	}
 	return nil
+}
+
+func zeitOderNil(t time.Time) *time.Time {
+	if t.IsZero() {
+		return nil
+	}
+	return &t
 }
 
 // frist liefert die Rückgabefrist. ausleihen.rueckgabe_frist ist NOT NULL; im Altbestand

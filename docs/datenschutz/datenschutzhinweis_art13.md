@@ -33,7 +33,7 @@ gespeichert; Rechtsgrundlage: Einwilligung (gesondertes Formular)."]
 
 **Woher die Daten stammen.** Aus der Schülerliste der Schule (LUSD), aus dem
 Ausleihvorgang selbst und, einmalig bei der Umstellung, aus dem bisherigen
-Bibliotheksprogramm (Name, Klasse, Ausweisnummer, Geburtsdatum).
+Bibliotheksprogramm (Name, Klasse, Ausweisnummer, Geburtsdatum, Anschrift).
 
 **Wer die Daten sieht.** Das Bibliothekspersonal der Schule; Helferinnen und Helfer an der
 Ausleihtheke sehen nur Name, Klasse und ob eine Ausleihsperre besteht. Die

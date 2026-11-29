@@ -34,7 +34,7 @@ func dsgvoVerarbeitungsangaben(lesehistorieTage, lernmittelTage, karenzTage, pro
 		Empfaenger: "Keine Übermittlung an Dritte; Verarbeitung durch das Bibliothekspersonal der Schule. Klassenleitungen erhalten die Liste überfälliger Medien ihrer Klasse. Helfer an der Theke sehen nur Name, Klasse und Sperrstatus.",
 		Speicherdauer: "Ausleihvorgänge bleiben der Person zugeordnet: Schülerbücherei " + frist(lesehistorieTage) + ", Lernmittel " + frist(lernmittelTage) + "; danach automatisch getrennt. " +
 			"Bearbeitende Person einer Ausleihe nach 14 Tagen entfernt. Schülerdatensatz nach dem Abgang: solange eine Ausleihe offen oder ein Schadensfall unbezahlt ist, bleibt er erhalten; danach wird er " + karenz + " anonymisiert und ab dem 30. Januar des Folgejahres endgültig gelöscht. Ein gelöschter Schülerdatensatz liegt 180 Tage im Papierkorb und wird danach endgültig gelöscht, solange keine Ausleihe und keine unbezahlte Forderung offen ist. Protokolle " + fmt.Sprintf("%d", protokollMonate) + " Monate. " + dsgvoSicherungen,
-		Herkunft:          "Stammdaten aus der Lehrer- und Schülerdatenbank (LUSD) der Schule per Export und Import, Übernahme aus dem bisherigen Bibliotheksprogramm mit Name, Klasse, Ausweisnummer und Geburtsdatum oder Erfassung von Hand durch das Bibliotheksteam",
+		Herkunft:          "Stammdaten aus der Lehrer- und Schülerdatenbank (LUSD) der Schule per Export und Import, Übernahme aus dem bisherigen Bibliotheksprogramm mit Name, Klasse, Ausweisnummer, Geburtsdatum und Anschrift oder Erfassung von Hand durch das Bibliotheksteam",
 		Betroffenenrechte: dsgvoBetroffenenrechte,
 	}
 }
