@@ -5,7 +5,7 @@ import { ladeSchlagwortVorschlaege } from './schlagworte.js';
  * die Treffer über alle Wörter (GET /api/schlagworte?suche=). Ein Baustein für beide Felder,
  * die Schlagworte entgegennehmen, Buchformular und Bestellkorb.
  *
- * Über alle Wörter, nicht nur die häufigsten: Mit den rund 13.000 Littera-Wörtern deckten
+ * Über alle Wörter, nicht nur die häufigsten: Mit den Wörtern aus Littera deckten
  * die 500 häufigsten nur gut die Hälfte der Zuordnungen ab, und wer „Pilz" tippt, sähe das
  * vorhandene „Pilze" nicht und legte ein zweites Wort an. Dasselbe Muster wie die Suche der
  * Pflegeseite

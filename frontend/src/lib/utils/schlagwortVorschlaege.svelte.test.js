@@ -5,7 +5,7 @@ import { apiFetch } from '../apiFetch.js';
 vi.mock('../apiFetch.js', () => ({ apiFetch: vi.fn(), apiPut: vi.fn() }));
 
 // Die Vorschläge der Schlagwort-Felder fragen seit dem 30.09.2026 beim Tippen den Server
-// (Rasterdurchgang): Mit den Littera-Wörtern lagen 12.724 von 13.224 jenseits der 500
+// (Rasterdurchgang): Mit den Littera-Wörtern lagen die meisten jenseits der 500
 // häufigsten, die das Feld bis dahin nur kannte.
 
 /** @param {string} wort @param {number} [titel] */

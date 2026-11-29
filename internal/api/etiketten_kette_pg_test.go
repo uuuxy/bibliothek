@@ -233,7 +233,7 @@ func sendeJSON(t *testing.T, handler http.HandlerFunc, pfad string, body map[str
 // Der Zähler muss dieselben Filter verstehen wie die Liste.
 //
 // Die Liste ist bei 300 Zeilen gedeckelt, und die Fußzeile nennt beide Zahlen („300 von
-// 30.674"); dafür muss der Zähler dieselbe Menge zählen, die die Liste zeigt. Verstünde er
+// 20.000"); dafür muss der Zähler dieselbe Menge zählen, die die Liste zeigt. Verstünde er
 // status/q nicht, stünde unter einer gefilterten Liste die Zahl des ungefilterten Bestands, eine
 // Angabe, die schlimmer ist als gar keine, weil sie glaubwürdig aussieht.
 func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {

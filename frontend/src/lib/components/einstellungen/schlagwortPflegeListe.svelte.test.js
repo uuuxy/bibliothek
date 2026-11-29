@@ -10,7 +10,7 @@ vi.mock('../../apiFetch.js', () => ({ apiGet: vi.fn() }));
 /** @param {string} wort @param {number} treffer */
 const antwort = (wort, treffer = 1) => ({
 	zeilen: [{ id: wort, wort, titel: 1, verweise: [], ist_filter: false }],
-	gesamt: 13207,
+	gesamt: 12345,
 	verweise: 0,
 	filter: 0,
 	treffer
@@ -24,7 +24,7 @@ describe('erzeugeSchlagwortPflegeListe', () => {
 	afterEach(() => vi.useRealTimers());
 
 	it('fragt ohne Suche die ganze Liste an und mit Suche den kodierten Text', async () => {
-		vi.mocked(apiGet).mockResolvedValue(antwort('Fantasy', 13207));
+		vi.mocked(apiGet).mockResolvedValue(antwort('Fantasy', 12345));
 		const liste = erzeugeSchlagwortPflegeListe();
 		await liste.lade();
 		expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege');
@@ -59,7 +59,7 @@ describe('erzeugeSchlagwortPflegeListe', () => {
 		const alt = liste.lade();
 		liste.suche = 'zwerg';
 		await liste.lade();
-		alteFertig(antwort('Aal', 13207));
+		alteFertig(antwort('Aal', 12345));
 		await alt;
 		expect(liste.liste?.zeilen[0].wort).toBe('Zwergpinguin');
 	});

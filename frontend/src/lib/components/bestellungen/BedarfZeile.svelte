@@ -31,7 +31,7 @@
 <li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 @3xl:flex-nowrap">
 	<!-- Cover IN der Zeile, zugleich Auslöser der Großansicht (so sieht CoverVorschau es
 	     über `children` vor). Frühere Gegengründe gemessen widerlegt: `loading="lazy"`
-	     erspart die 247 Requests, 5.724 von 8.706 Titeln ohne Exemplar haben ein Cover. -->
+	     erspart die Requests, und die meisten Titel ohne Exemplar haben ein Cover. -->
 	<span class="w-7 shrink-0 self-start @3xl:self-center">
 		<CoverVorschau isbn={r.isbn || ''} coverUrl={r.cover_url || ''} titel={r.titel}>
 			<BuchCover coverUrl={r.cover_url || ''} isbn={r.isbn || ''} titel={r.titel} dekorativ />

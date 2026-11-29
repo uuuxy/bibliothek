@@ -44,22 +44,22 @@ describe('SchlagworteKategorie', () => {
 			return pfad.includes('suche=')
 				? {
 						zeilen: [zeile('Zwergpinguin', { ist_filter: true })],
-						gesamt: 13207,
+						gesamt: 12345,
 						verweise: 0,
 						filter: 1,
 						treffer: 1
 					}
 				: {
 						zeilen: Array.from({ length: 200 }, (_, i) => zeile(`Wort ${i}`)),
-						gesamt: 13207,
+						gesamt: 12345,
 						verweise: 0,
 						filter: 1,
-						treffer: 13207
+						treffer: 12345
 					};
 		});
 		const screen = render(SchlagworteKategorie);
-		await waitFor(() => expect(screen.container.textContent).toMatch(/200 von 13207 angezeigt/));
-		expect(screen.container.textContent).toMatch(/13207 Schlagworte · 1 als Filter im Portal/);
+		await waitFor(() => expect(screen.container.textContent).toMatch(/200 von 12345 angezeigt/));
+		expect(screen.container.textContent).toMatch(/12345 Schlagworte · 1 als Filter im Portal/);
 
 		await fireEvent.input(screen.getByLabelText('Schlagwort suchen'), {
 			target: { value: 'zwerg' }
