@@ -81,7 +81,8 @@ export class LitteraPaket {
 		} finally {
 			this.sendet = false;
 		}
-		if (this.stand?.laeuft) await this.lade();
+		// Die Antwort sagt nur, dass der Lauf begann; er kann schon zu Ende sein.
+		await this.lade();
 	}
 
 	#halteAn() {

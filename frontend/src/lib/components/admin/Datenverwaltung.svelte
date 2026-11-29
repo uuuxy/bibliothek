@@ -28,6 +28,15 @@
 		darfUebernehmen && (uebernahme.sichtbar || uebernahme.nichtGeladen)
 	);
 
+	// Der Satz nennt, was die Karte diesem Konto anbietet.
+	const importBeitext = $derived(
+		!darfKatalog
+			? 'Übernimmt die Daten aus Littera'
+			: uebernahme.sichtbar
+				? 'Übernimmt die Daten aus Littera oder legt neue Titel und Exemplare aus einer Tabelle an'
+				: 'Legt neue Titel und Exemplare aus einer Tabelle an'
+	);
+
 	onMount(() => {
 		if (darfUebernehmen) uebernahme.lade();
 		return () => uebernahme.beende();
@@ -114,14 +123,7 @@
 <div class="space-y-8">
 	<div class="grid grid-cols-1 gap-8">
 		{#if darfKatalog || zeigtUebernahme}
-			{@render adminCard(
-				'Daten importieren',
-				uebernahme.sichtbar
-					? 'Übernimmt die Daten aus Littera oder legt neue Titel und Exemplare aus einer Tabelle an'
-					: 'Legt neue Titel und Exemplare aus einer Tabelle an',
-				'upload',
-				importContent
-			)}
+			{@render adminCard('Daten importieren', importBeitext, 'upload', importContent)}
 		{/if}
 		{#if darfKatalog}
 			{@render adminCard(

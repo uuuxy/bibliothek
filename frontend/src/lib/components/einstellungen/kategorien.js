@@ -107,8 +107,9 @@ export const KATEGORIEN = [
 		titel: 'Datenverwaltung',
 		kurz: 'Import, Export, Offline-Sicherungen',
 		icon: 'database',
-		// Listenimport und Export → edit_books; die Offline-Sicherungen auch ohne.
-		rechte: ['manage_inventory', 'edit_books']
+		// Listenimport und Export → edit_books, die Übernahme aus Littera → manage_settings. Die
+		// Offline-Sicherungen zeigt die Seite jedem, der sie öffnet.
+		rechte: ['manage_inventory', 'edit_books', 'manage_settings']
 	},
 	{
 		// Eine eigene Kategorie der Einstellungen, nicht in der Datenverwaltung vergraben. Der

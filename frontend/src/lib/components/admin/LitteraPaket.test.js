@@ -214,6 +214,19 @@ describe('LitteraPaket: erst der Probelauf, dann die Übernahme', () => {
 		expect(screen.queryByRole('button', { name: 'Jetzt übernehmen' })).toBeNull();
 		expect(screen.queryByText('321 Schüler und 12 im Kollegium')).toBeNull();
 	});
+
+	// Hält der Lauf sofort an, ist er zu Ende, bevor die Antwort auf den Start hinausgeht.
+	it('zeigt das Ergebnis auch, wenn der Lauf schon vor der Antwort zu Ende war', async () => {
+		const screen = await seite();
+		await waehleDatei(screen, 'Uebernahme.littera');
+		await tippePasswort(screen, 'geheim');
+		antwortAufPost = serverAntwort(202, { ...laeuft, laeuft: false, schritt: '' });
+		staende = [fertig()];
+		await fireEvent.click(knopf(screen, 'Probelauf starten'));
+		await vi.advanceTimersByTimeAsync(0);
+		expect(screen.getByText('321 Schüler und 12 im Kollegium')).toBeTruthy();
+		expect(knopf(screen, 'Jetzt übernehmen')).toBeTruthy();
+	});
 });
 
 describe('LitteraPaket: was dazwischenkommt', () => {

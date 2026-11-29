@@ -9,6 +9,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { serverAntwort } from '../../serverAntwort.js';
+import { sichtbareKategorien } from '../einstellungen/kategorien.js';
 import Datenverwaltung from './Datenverwaltung.svelte';
 
 const ohneLauf = { laeuft: false, probelauf: false, schritt: '', ergebnis: null };
@@ -122,5 +123,43 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 		const vorher = vi.mocked(apiFetch).mock.calls.length;
 		await vi.advanceTimersByTimeAsync(10_000);
 		expect(vi.mocked(apiFetch).mock.calls.length).toBe(vorher);
+	});
+});
+
+// Wer eines der Werkzeuge benutzen darf, erreicht die Seite, und der Satz der Karte nennt nur, was sie ihm
+// anbietet.
+describe('Datenverwaltung: Rechte', () => {
+	it.each([
+		[['manage_settings'], true],
+		[['edit_books'], true],
+		[['manage_inventory'], true],
+		[['view_students'], false]
+	])('%s öffnet die Kategorie: %s', (permissions, oeffnet) => {
+		const ids = sichtbareKategorien({ rolle: 'probe', permissions }).map((k) => k.id);
+		expect(ids.includes('daten')).toBe(oeffnet);
+	});
+
+	it.each([
+		['nur die Übernahme', ['manage_settings'], leer, 'Übernimmt die Daten aus Littera'],
+		[
+			'nur die Übernahme, Stand unbekannt',
+			['manage_settings'],
+			null,
+			'Übernimmt die Daten aus Littera'
+		],
+		['nur die Tabelle', ['edit_books'], leer, nurTabelle],
+		[
+			'beides',
+			['manage_settings', 'edit_books'],
+			leer,
+			'Übernimmt die Daten aus Littera oder legt neue Titel und Exemplare aus einer Tabelle an'
+		]
+	])('%s', async (_name, rechte, stand, satz) => {
+		melde(rechte);
+		vi.mocked(apiFetch).mockImplementation(async () =>
+			stand ? serverAntwort(200, stand) : serverAntwort(500, { error: 'Fehler' })
+		);
+		const screen = await seite();
+		expect(screen.getByText(satz)).toBeTruthy();
 	});
 });
