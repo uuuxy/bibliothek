@@ -82,6 +82,9 @@ type NachbuchErgebnis struct {
 	Schranke        error
 	Gebucht         *AusleihErgebnis // bei ausgeliehen, umgebucht, bereits_ausgeliehen, zurueckgegeben
 	AufsichtHinweis string           // das Buch stand auf einem Bescheid bei der Aufsicht
+	// ZurueckgenommenBei ist der Leser, bei dem das Buch vor der neuen Ausleihe zurückgenommen wurde,
+	// auch wenn diese dann scheitert (nicht_gebucht): Seine Akte hat sich geändert.
+	ZurueckgenommenBei *string
 }
 
 // nachbuchLage ist der gesperrte Zustand eines Eintrags in seiner Transaktion.
