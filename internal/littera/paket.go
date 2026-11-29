@@ -27,9 +27,9 @@ const (
 	paketTabellen = "tabellen"
 	paketFotos    = "fotos"
 	paketAngaben  = "paket.json"
-	// Fassung 2 trägt jede Tabelle. Ein älteres Programm nähme nur einen Teil davon und soll sie
-	// deshalb abweisen; ein Paket der Fassung 1 ist selbst nur ein Teil.
-	paketFassung = 2
+	// Fassung 3 trägt jede Tabelle, auch den letzten Etikettendruck. Ein älteres Programm nähme nur
+	// einen Teil davon und soll sie deshalb abweisen; ein Paket davor ist selbst nur ein Teil.
+	paketFassung = 3
 )
 
 // ErrKeinPaket heißt: Die Datei ist kein Paket der Übernahme.
