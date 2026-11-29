@@ -32,6 +32,10 @@
 	 */
 	const { side, leser, barcodeType, timestamp = 0, platzhalter = false } = $props();
 
+	const fotoQuelle = $derived(leser?.foto_url ? `${leser.foto_url}?t=${timestamp}` : '');
+	/** Die Adresse, die kein Bild lieferte. Ein neues Foto und der nächste Leser haben eine andere. */
+	let fotoOhneBild = $state('');
+
 	/** Sichtbare Elemente der Seite, aufsteigend nach zIndex (höhere Ebenen zuletzt). */
 	const elements = $derived(
 		(side === 'front' ? idStore.front.elements : idStore.back.elements)
@@ -110,14 +114,14 @@
 			style="left: {el.x}mm; top: {el.y}mm; width: {el.width}mm; height: {el.height}mm; z-index: {el.zIndex};"
 		>
 			{#if leser.foto_url}
-				<img
-					src="{leser.foto_url}?t={timestamp}"
-					onerror={(e) => {
-						/** @type {any} */ (e.currentTarget).style.display = 'none';
-					}}
-					class="w-full h-full object-cover"
-					alt="Passbild"
-				/>
+				{#if fotoQuelle !== fotoOhneBild}
+					<img
+						src={fotoQuelle}
+						onerror={() => (fotoOhneBild = fotoQuelle)}
+						class="w-full h-full object-cover"
+						alt="Passbild"
+					/>
+				{/if}
 			{:else if platzhalter}
 				{@render leerstelle('PASSBILD')}
 			{/if}

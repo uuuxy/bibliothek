@@ -156,6 +156,45 @@ describe('Betragsvorschlag im Melde-Dialog', () => {
 		expect(onSubmit).toHaveBeenCalledWith('Verloren', 12.5, 'nicht_zurueckgegeben');
 	});
 
+	// Scheitert der Vorschlag, hat niemand die 0 gewählt: Das Feld ist leer, und ein Klick legt keine
+	// Forderung über 0 € an. Ein getippter Betrag bleibt, auch eine 0.
+	it('meldet nach einem gescheiterten Vorschlag nichts, bis ein Betrag dasteht', async () => {
+		vi.mocked(apiFetch).mockImplementation(() => Promise.reject(new Error('Netz weg')));
+		const onSubmit = vi.fn();
+		const screen = render(SchadenMeldenDialog, { ausleihe: buch, onCancel: vi.fn(), onSubmit });
+		await screen.findByText(/Vorschlag konnte nicht berechnet werden/);
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText(/Ersatzbetrag/));
+		expect(feld.value).toBe('');
+		expect(feld.getAttribute('aria-invalid'), 'vor dem Klick').not.toBe('true');
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Melden' }));
+		expect(onSubmit).not.toHaveBeenCalled();
+		expect(screen.getByText('Bitte den Ersatzbetrag eintragen')).toBeTruthy();
+
+		await fireEvent.input(feld, { target: { value: '0' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Melden' }));
+		expect(onSubmit).toHaveBeenCalledWith('Verloren', 0, 'nicht_zurueckgegeben');
+	});
+
+	it('lässt einen schon getippten Betrag stehen, wenn der Vorschlag danach scheitert', async () => {
+		/** @type {(e: Error) => void} */
+		let scheitere = () => {};
+		vi.mocked(apiFetch).mockImplementation(
+			() => /** @type {any} */ (new Promise((_, nein) => (scheitere = nein)))
+		);
+		const screen = render(SchadenMeldenDialog, {
+			ausleihe: buch,
+			onCancel: vi.fn(),
+			onSubmit: vi.fn()
+		});
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText(/Ersatzbetrag/));
+		feld.focus();
+		await fireEvent.input(feld, { target: { value: '12.5' } });
+		scheitere(new Error('Netz weg'));
+		await screen.findByText(/Vorschlag konnte nicht berechnet werden/);
+		expect(feld.value).toBe('12.5');
+	});
+
 	it('meldet nicht mit leerem Betrag oder einem ohne Zahl: Der Server läse 0 €', async () => {
 		serverLiefert({ betrag: 24.9, herleitung: 'Kaufpreis', ist_lernmittel: true });
 		const onSubmit = vi.fn();

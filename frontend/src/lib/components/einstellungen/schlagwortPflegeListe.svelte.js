@@ -61,6 +61,13 @@ export function erzeugeSchlagwortPflegeListe() {
 			suche = wert;
 		},
 		lade,
+		/** Vergisst die Suche: Der nächste Dialog beginnt ohne die Treffer des vorigen. */
+		leere() {
+			clearTimeout(timer);
+			laufNr++;
+			liste = null;
+			sucht = false;
+		},
 		// 300 ms wie in der Leserdatei und Mein Portal; die Theke wartet kürzer.
 		angestossen() {
 			clearTimeout(timer);

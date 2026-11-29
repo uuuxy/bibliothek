@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent } from '@testing-library/svelte';
 import Kartenseite from './Kartenseite.svelte';
 import { idStore } from './idDesignerStore.svelte.js';
 import { strichcodeBildOptionenFuerElement } from '../utils/strichcodeBild.js';
@@ -162,5 +162,44 @@ describe('Kartenseite: Strichcode folgt dem Element', () => {
 		const img = /** @type {HTMLImageElement} */ (container.querySelector('img[alt="Barcode"]'));
 		expect(img.className).not.toMatch(/h-\[\d+mm\]/);
 		expect(img.className).toContain('max-h-full');
+	});
+});
+
+// Ein Bild, das nicht lud, gilt nur für seine Adresse: Nach einem neuen Foto und beim nächsten Leser muss es
+// auf dem Ausweis stehen, obwohl die Akte dieselbe Karte weiterzeichnet.
+describe('Kartenseite: Passbild nach einem Ladefehler', () => {
+	/** @param {string} foto_url @param {number} timestamp */
+	const props = (foto_url, timestamp) => ({
+		side: /** @type {const} */ ('front'),
+		barcodeType: /** @type {const} */ ('code39'),
+		leser: { ...SCHUELER_OHNE_FOTO, foto_url },
+		timestamp
+	});
+	/** @param {any} screen */
+	const bild = (screen) => screen.container.querySelector('img[alt="Passbild"]');
+
+	it('zeigt das neue Foto und das des nächsten Lesers', async () => {
+		const screen = render(Kartenseite, { props: props('/api/schueler/1/photo', 1) });
+		expect(bild(screen)?.getAttribute('src')).toBe('/api/schueler/1/photo?t=1');
+		await fireEvent.error(bild(screen));
+		expect(bild(screen)).toBeNull();
+
+		await screen.rerender(props('/api/schueler/1/photo', 2));
+		expect(bild(screen)?.getAttribute('src')).toBe('/api/schueler/1/photo?t=2');
+		expect(bild(screen)?.style.display).not.toBe('none');
+		await fireEvent.error(bild(screen));
+
+		await screen.rerender(props('/api/schueler/2/photo', 2));
+		expect(bild(screen)?.getAttribute('src')).toBe('/api/schueler/2/photo?t=2');
+		expect(bild(screen)?.style.display).not.toBe('none');
+	});
+
+	it('zeigt auch auf dem Testdruck nach einem Ladefehler keinen Rahmen', async () => {
+		const screen = render(Kartenseite, {
+			props: { ...props('/api/schueler/1/photo', 1), platzhalter: true }
+		});
+		await fireEvent.error(bild(screen));
+		expect(bild(screen)).toBeNull();
+		expect(screen.queryByText('PASSBILD')).toBeNull();
 	});
 });

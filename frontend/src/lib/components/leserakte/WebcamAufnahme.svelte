@@ -30,19 +30,20 @@
 	// zeigt; bis die Kamera sie nennt, gilt das angefragte Breitbild.
 	let bildform = $state(16 / 9);
 	const hochkant = $derived(bildform < PASSBILD_BILDFORM);
+	// Das erste Bild ist da. Vorher gibt es nichts aufzunehmen, der Server bekäme ein leeres Foto.
+	let bildDa = $state(false);
 
 	// Jeder Halt zählt weiter: Kommt die Kamera eines Starts erst danach, hält er sie gleich an.
 	let lauf = 0;
 
 	function leseBildform() {
-		if (videoEl?.videoWidth && videoEl.videoHeight) {
-			bildform = videoEl.videoWidth / videoEl.videoHeight;
-		}
+		const { videoWidth: breite = 0, videoHeight: hoehe = 0 } = videoEl ?? {};
+		bildDa = breite > 0 && hoehe > 0;
+		if (bildDa) bildform = breite / hoehe;
 	}
 
 	async function starteKamera() {
-		// „Erneut versuchen" nach einem gescheiterten Speichern: Der Strom davon läuft noch, und
-		// ohne Halt bliebe seine Kamera auch nach dem Schließen an.
+		// Ein Strom, der noch liefe, bliebe sonst auch nach dem Schließen an.
 		stoppeKamera();
 		const meiner = lauf;
 		try {
@@ -67,7 +68,7 @@
 	}
 
 	async function nehmeFotoAuf() {
-		if (!videoEl || !stream || isCapturing) return;
+		if (!videoEl || !stream || !bildDa || isCapturing) return;
 		isCapturing = true;
 
 		try {
@@ -77,9 +78,7 @@
 			canvas.height = a.hoehe;
 			const ctx = canvas.getContext('2d');
 
-			// Fehlender 2D-Kontext war vorher der einzige Weg, der still endete: kein Foto,
-			// keine Meldung, Knopf für immer grau. Lieber eine Fehlermeldung mit
-			// „Erneut versuchen" als ein Dialog, in dem nichts mehr passiert.
+			// Lieber eine Fehlermeldung mit „Erneut versuchen" als ein Dialog, in dem nichts mehr passiert.
 			if (!ctx) {
 				throw new Error('Zeichenfläche nicht verfügbar');
 			}
@@ -102,6 +101,8 @@
 			onCapture(daten.url);
 		} catch (err) {
 			const fehler = /** @type {any} */ (err);
+			// Die Meldung steht anstelle des Suchers; dahinter liefe die Kamera sonst weiter.
+			stoppeKamera();
 			kameraFehler = 'Aufnahme fehlgeschlagen: ' + fehler.message;
 		} finally {
 			// Auch im Erfolgsfall zurücksetzen. Heute schließt der Aufrufer das Overlay
@@ -113,12 +114,9 @@
 
 	function stoppeKamera() {
 		lauf++;
-		if (stream) {
-			for (const track of stream.getTracks()) {
-				track.stop();
-			}
-			stream = null;
-		}
+		bildDa = false;
+		for (const track of stream?.getTracks() ?? []) track.stop();
+		stream = null;
 	}
 
 	onMount(() => {
@@ -185,7 +183,7 @@
 				<p class="text-sm text-on-surface-variant">
 					Gespeichert wird der helle Ausschnitt im Hochformat 4:5
 				</p>
-				<Button onclick={nehmeFotoAuf} disabled={isCapturing} class="shrink-0">
+				<Button onclick={nehmeFotoAuf} disabled={isCapturing || !bildDa} class="shrink-0">
 					{#if isCapturing}
 						<Ladekreis size="sm" farbe="aktuell" />
 						Wird gespeichert …

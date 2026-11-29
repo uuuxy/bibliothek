@@ -10,9 +10,9 @@ import { apiClient } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
 import WebcamAufnahme from './WebcamAufnahme.svelte';
 
-// Scheiterte das Speichern des Passbilds, holte „Erneut versuchen" eine zweite Kamera, ohne die
-// erste anzuhalten. Die erste lief danach weiter, auch nach dem Schließen des Dialogs, in
-// Chromium, Firefox und WebKit.
+// Scheitert das Speichern des Passbilds, holt „Erneut versuchen" eine zweite Kamera. Die erste muss
+// davor angehalten sein: Sonst liefe sie weiter, auch nach dem Schließen des Dialogs, in Chromium,
+// Firefox und WebKit.
 describe('Passbild: der zweite Versuch nach einem gescheiterten Speichern', () => {
 	/** @type {{ stop: import('vitest').Mock }[]} */
 	let spuren;
@@ -43,6 +43,14 @@ describe('Passbild: der zweite Versuch nach einem gescheiterten Speichern', () =
 		vi.restoreAllMocks();
 	});
 
+	/** Das erste Bild der Kamera; vorher nimmt der Dialog nichts auf. */
+	async function erstesBild() {
+		const video = /** @type {HTMLVideoElement} */ (document.querySelector('video'));
+		Object.defineProperty(video, 'videoWidth', { configurable: true, value: 1920 });
+		Object.defineProperty(video, 'videoHeight', { configurable: true, value: 1080 });
+		await fireEvent(video, new Event('loadedmetadata'));
+	}
+
 	it('hält die erste Kamera an, bevor es die zweite holt', async () => {
 		vi.mocked(apiClient.post)
 			.mockRejectedValueOnce(new Error('Keine Verbindung zum Server'))
@@ -52,15 +60,18 @@ describe('Passbild: der zweite Versuch nach einem gescheiterten Speichern', () =
 			props: { leserKennung: 's1', onCapture, onClose: vi.fn() }
 		});
 		await vi.advanceTimersByTimeAsync(50);
+		await erstesBild();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Foto aufnehmen' }));
 		await vi.advanceTimersByTimeAsync(50);
 		expect(screen.getByText('Aufnahme fehlgeschlagen: Keine Verbindung zum Server')).toBeTruthy();
+		expect(spuren[0].stop, 'hinter der Meldung läuft die Kamera weiter').toHaveBeenCalled();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 		await vi.advanceTimersByTimeAsync(50);
 		expect(kamera).toHaveBeenCalledTimes(2);
 		expect(spuren[0].stop, 'die erste Kamera läuft neben der zweiten weiter').toHaveBeenCalled();
+		await erstesBild();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Foto aufnehmen' }));
 		await vi.advanceTimersByTimeAsync(50);

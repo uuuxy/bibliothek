@@ -54,7 +54,8 @@ async function oeffneAufnahme(page) {
 	await oeffneSchuelerProfil(page, vorname);
 	await page.getByRole('button', { name: 'Passbild mit Webcam aufnehmen' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Passbild aufnehmen' });
-	await expect(dialog.getByRole('button', { name: 'Foto aufnehmen' })).toBeVisible();
+	// Bis zum ersten Bild ist die Aufnahme gesperrt; ein gesperrter Knopf nähme keinen Fokus an.
+	await expect(dialog.getByRole('button', { name: 'Foto aufnehmen' })).toBeEnabled();
 	return { dialog, uploads, aufraeumen };
 }
 

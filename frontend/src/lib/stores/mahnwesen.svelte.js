@@ -87,10 +87,10 @@ function erzeugeMahnwesen() {
 
 	let laufNr = 0;
 	/**
-	 * Lädt die Liste. Eine überholte Antwort gilt nur, solange noch nichts dasteht (scheitert der
-	 * neuere Abruf, wäre sonst nichts überfällig); danach überschriebe sie den neueren Stand. still:
-	 * das Nachladen nach einer Rückgabe an einem anderen Platz; es behält die Auswahl, soweit die
-	 * Kinder noch dastehen, zeigt keinen Ladekreis und meldet ein Scheitern mit false (neuer Versuch).
+	 * Lädt die Liste. Eine überholte Antwort gilt nur, solange noch nichts dasteht; danach überschriebe
+	 * sie den neueren Stand. still: das Nachladen nach einer Rückgabe an einem anderen Platz; es behält
+	 * die Auswahl, soweit die Kinder noch dastehen, zeigt keinen Ladekreis und meldet ein Scheitern mit
+	 * false (neuer Versuch). Steht noch nichts da, zeigt auch es den Fehler: Leer hieße „keine“.
 	 * @param {{ still?: boolean }} [art]
 	 */
 	async function lade({ still = false } = {}) {
@@ -111,7 +111,7 @@ function erzeugeMahnwesen() {
 			for (const id of gewaehlteKennungen) if (!still || !da.has(id)) gewaehlteKennungen.delete(id);
 			return true;
 		} catch (e) {
-			if (lauf === laufNr && !still) fehler = fehlertext(e);
+			if (lauf === laufNr && (!still || !daten)) fehler = fehlertext(e);
 			return false;
 		} finally {
 			if (lauf === laufNr) laedt = false;

@@ -35,15 +35,24 @@
 	/** @type {{ auftrag: { art: 'umbenennen' | 'zusammenfuehren' | 'verweis', zeile: any } | null, onclose: () => void, onfertig: () => Promise<void> }} */
 	let { auftrag, onclose, onfertig } = $props();
 
-	// Die Wörter, die zur Eingabe passen — nur beim Zusammenführen gebraucht.
+	// Die Wörter, die zur Eingabe passen — nur beim Zusammenführen gebraucht. Ein Verweis ist kein Ziel,
+	// das Wort selbst auch nicht.
 	const kandidaten = erzeugeSchlagwortPflegeListe();
-	const gefunden = $derived(kandidaten.liste?.zeilen ?? []);
+	const gefunden = $derived(
+		(kandidaten.liste?.zeilen ?? []).filter(
+			(/** @type {any} */ z) => z.id !== auftrag?.zeile.id && !z.verweis_auf_id
+		)
+	);
 	/** @param {Event} e */
 	function sucheZiel(e) {
 		if (auftrag?.art !== 'zusammenfuehren') return;
 		kandidaten.suche = /** @type {HTMLInputElement} */ (e.currentTarget).value;
 		kandidaten.angestossen();
 	}
+
+	$effect.pre(() => {
+		if (auftrag) kandidaten.leere();
+	});
 
 	let laeuft = $state(false);
 	let verlangt = $state(false);
@@ -59,9 +68,7 @@
 	const wahl = $derived(auftrag ? verweisWahl(auftrag.art, auftrag.zeile) : false);
 	const ziel = $derived(
 		auftrag?.art === 'zusammenfuehren'
-			? gefunden.find(
-					(z) => z.id !== auftrag.zeile.id && z.wort.toLowerCase() === neu.toLowerCase()
-				)
+			? gefunden.find((z) => z.wort.toLowerCase() === neu.toLowerCase())
 			: undefined
 	);
 	const gueltig = $derived(neu !== '' && (auftrag?.art !== 'zusammenfuehren' || Boolean(ziel)));
@@ -159,9 +166,7 @@
 		ungueltig={fehler !== ''}
 		hint={fehler || hinweis}
 		vorschlaege={auftrag?.art === 'zusammenfuehren'
-			? gefunden
-					.filter((z) => z.id !== auftrag?.zeile.id && !z.verweis_auf_id)
-					.map((z) => ({ wert: z.wort, zusatz: `${z.titel} Titel` }))
+			? gefunden.map((z) => ({ wert: z.wort, zusatz: `${z.titel} Titel` }))
 			: []}
 		oninput={sucheZiel}
 	/>
