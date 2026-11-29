@@ -101,6 +101,10 @@ func antworteLernmittelEtiketten(w http.ResponseWriter, etiketten []buchetikett.
 // vom Titel (buchetikett.ErgaenzeServerfelder); ohne sie bliebe das Etikett leer. Die Tür lehnt
 // dann den ganzen Auftrag ab und nennt die Barcodes, statt sie still auszulassen.
 func antworteSignaturEtiketten(w http.ResponseWriter, startposition int, etiketten []buchetikett.Etikett) {
+	if fehler := pruefeBogenParameter(pdf.SignaturBogen, &startposition); fehler != nil {
+		apierrors.AntworteFehler(w, http.StatusBadRequest, fehler)
+		return
+	}
 	var ohne []string
 	aufschriften := make([][]string, 0, len(etiketten))
 	for _, e := range etiketten {

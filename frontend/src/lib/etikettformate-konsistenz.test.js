@@ -120,14 +120,14 @@ describe('Etikettenformate: Go-Liste und Oberfläche', () => {
 	});
 
 	it('das Signaturetikett heißt wie beim Server und liegt im Raster der kleinen Barcodes', () => {
-		// Die Tür erkennt es an pdf.SignaturEtikettFormat und druckt es auf pdf.signaturBogen; Vorschau
+		// Die Tür erkennt es an pdf.SignaturEtikettFormat und druckt es auf pdf.SignaturBogen; Vorschau
 		// und Startposition zählen mit dem Raster aus dieser Datei.
 		const goSignatur = readFileSync(
 			join(repoRoot, 'internal', 'pdf', 'etikett_signatur.go'),
 			'utf8'
 		);
 		expect(goSignatur).toContain(`SignaturEtikettFormat = "${SIGNATUR_ETIKETT.value}"`);
-		expect(goSignatur).toContain('signaturBogen = "standard_52"');
+		expect(goSignatur).toContain('SignaturBogen = "standard_52"');
 		const klein = goFormate.find((f) => f.id === 'standard_52');
 		expect([SIGNATUR_ETIKETT.spalten, SIGNATUR_ETIKETT.zeilen]).toEqual([klein?.cols, klein?.rows]);
 		expect(startfeldAufBogen(30, SIGNATUR_ETIKETT.value)).toBe(30);

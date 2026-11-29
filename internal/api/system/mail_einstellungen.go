@@ -110,7 +110,7 @@ func leseMailEinstellungen(w http.ResponseWriter, r *http.Request) (mailEinstell
 
 	// Ohne Server nähme der Versand still die Umgebung statt dieser Einstellung, und Port,
 	// Benutzer und Absender wären verloren.
-	req.SMTPHost = strings.TrimSpace(req.SMTPHost)
+	req.SMTPHost, req.SMTPBenutzer = strings.TrimSpace(req.SMTPHost), strings.TrimSpace(req.SMTPBenutzer)
 	if req.SMTPHost == "" {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte das Feld „SMTP Host“ ausfüllen", nil)
 		return req, false
@@ -215,7 +215,8 @@ func pruefePasswortZumNeuenServer(ctx context.Context, w http.ResponseWriter, ma
 	if strings.EqualFold(strings.TrimSpace(konfig.SMTPHost), req.SMTPHost) {
 		return true
 	}
-	if len(konfig.SMTPPasswortVerschluesselt) > 0 && req.SMTPPasswort == "" {
+	// Ohne Benutzer fällt das Passwort mit diesem Speichern weg (Schreibe).
+	if len(konfig.SMTPPasswortVerschluesselt) > 0 && req.SMTPBenutzer != "" && req.SMTPPasswort == "" {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungPasswortZumNeuenServer, nil)
 		return false
 	}

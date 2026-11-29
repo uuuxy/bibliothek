@@ -265,6 +265,10 @@ func TestMahnbrief_HalbeAnschriftNenntDenVermerk(t *testing.T) {
 	nurOrt.PLZ, nurOrt.Ort = "61169", "Friedberg"
 	pruefeBlatt(t, erzeugeElternMahnbrief(t, nurOrt), []string{"Keine Adresse hinterlegt"}, []string{"61169 Friedberg"})
 
+	nurNummer := testMahnbriefEmpfaenger()
+	nurNummer.Hausnummer, nurNummer.PLZ, nurNummer.Ort = "5", "12345", "Musterstadt"
+	pruefeBlatt(t, erzeugeElternMahnbrief(t, nurNummer), []string{"Keine Adresse hinterlegt"}, []string{"12345 Musterstadt"})
+
 	nurStrasse := testMahnbriefEmpfaenger()
 	nurStrasse.Strasse = "Blumenweg"
 	pruefeBlatt(t, erzeugeElternMahnbrief(t, nurStrasse), []string{"Keine Adresse hinterlegt"}, []string{"Blumenweg"})

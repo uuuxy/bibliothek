@@ -834,3 +834,34 @@ func TestZusammenfuehren_ZweiKontenBrichtAb(t *testing.T) {
 		t.Errorf("das Konto der Quelle hängt nicht mehr an ihr (%d)", n)
 	}
 }
+
+// Der Name der führenden Seite gilt auch am Konto, gleich auf welcher Seite es hing: Sonst hieße dieselbe
+// Person an der Theke anders als in der Benutzerverwaltung.
+func TestZusammenfuehren_KontoBekommtDenNamen(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	for _, kontoAm := range []string{"quelle", "ziel"} {
+		testdaten.LeereBestandsdaten(t, pool)
+		konto := testdaten.LegeKontoAn(t, pool, "H.", "Ledig", "h.ledig-"+kontoAm+"@test.invalid", "kollegium", true)
+		var mitKonto string
+		if err := pool.QueryRow(ctx, `SELECT leser_id::text FROM benutzer WHERE id = $1`, konto).Scan(&mitKonto); err != nil {
+			t.Fatal(err)
+		}
+		ohneKonto := testdaten.LegeLeserAn(t, pool, "ZF-N-"+kontoAm, "Hanna", "Verheiratet", "lehrkraft")
+		auftrag := repository.ZusammenfuehrenAuftrag{ZielID: ohneKonto, QuelleID: mitKonto}
+		if kontoAm == "ziel" {
+			auftrag = repository.ZusammenfuehrenAuftrag{ZielID: mitKonto, QuelleID: ohneKonto}
+		}
+		if _, err := repository.FuehreLeserZusammen(ctx, pool, auftrag); err != nil {
+			t.Fatalf("Konto am %s: %v", kontoAm, err)
+		}
+		var leser, amKonto string
+		if err := pool.QueryRow(ctx, `SELECT concat_ws(' ', l.vorname, l.nachname), concat_ws(' ', b.vorname, b.nachname)
+			FROM benutzer b JOIN leser l ON l.id = b.leser_id WHERE b.id = $1`, konto).Scan(&leser, &amKonto); err != nil {
+			t.Fatal(err)
+		}
+		if leser != amKonto {
+			t.Errorf("Konto am %s: an der Leserzeile %q, am Konto %q", kontoAm, leser, amKonto)
+		}
+	}
+}

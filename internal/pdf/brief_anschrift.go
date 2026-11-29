@@ -15,3 +15,13 @@ func briefAnschrift(kopf []string, strasse, plz, ort string) []string {
 	}
 	return append(zeilen, strasse, strings.TrimSpace(plz+" "+ort))
 }
+
+// StrasseMitNummer ist die Straße mit ihrer Hausnummer, leer ohne Straße: Eine Nummer allein ist keine
+// Anschrift.
+func StrasseMitNummer(strasse, hausnummer string) string {
+	strasse = strings.TrimSpace(strasse)
+	if strasse == "" {
+		return ""
+	}
+	return strings.TrimSpace(strasse + " " + strings.TrimSpace(hausnummer))
+}

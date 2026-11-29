@@ -73,7 +73,9 @@ func (a *MailEinstellungsAbfragen) Lade(ctx context.Context) (*MailEinstellungen
 }
 
 // Schreibe schreibt die Mail-Einstellungen. Ein Passwort wird verschlüsselt gespeichert; ein
-// leeres lässt das gespeicherte stehen, damit die Maske es nicht zurückschicken muss.
+// leeres lässt das gespeicherte stehen, damit die Maske es nicht zurückschicken muss. Ohne Benutzer
+// fällt das gespeicherte weg: Angemeldet wird dann nicht, und beim nächsten Serverwechsel verlangte das
+// Programm ein Passwort für einen Zugang, den es nicht mehr gibt (wie SchreibePortalAbsender).
 func (a *MailEinstellungsAbfragen) Schreibe(ctx context.Context, host, port, benutzer, passwort, absender string) error {
 	if passwort != "" {
 		verschluesselt, err := crypto.Verschluessele([]byte(passwort))
@@ -103,6 +105,8 @@ func (a *MailEinstellungsAbfragen) Schreibe(ctx context.Context, host, port, ben
 			smtp_host = EXCLUDED.smtp_host,
 			smtp_port = EXCLUDED.smtp_port,
 			smtp_user = EXCLUDED.smtp_user,
+			smtp_password_encrypted = CASE WHEN EXCLUDED.smtp_user = '' THEN NULL
+				ELSE mail_settings_config.smtp_password_encrypted END,
 			sender_email = EXCLUDED.sender_email
 	`, host, port, benutzer, absender)
 

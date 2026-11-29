@@ -13,8 +13,8 @@ import (
 // (Standard 52, 48,3 × 21,2 mm), den die Schule für ihre Etiketten hat.
 const SignaturEtikettFormat = "signatur_52"
 
-// signaturBogen ist der Bogen, auf dem die Signaturetiketten stehen.
-const signaturBogen = "standard_52"
+// SignaturBogen ist der Bogen, auf dem die Signaturetiketten stehen.
+const SignaturBogen = "standard_52"
 
 const (
 	signaturSchriftGross = 18.0 // pt, solange die längste Zeile in die Breite passt
@@ -28,7 +28,7 @@ const (
 // nennt je Etikett seine Zeilen (repository.SignaturZeilen). startPosition zählt ab 1 und
 // überspringt wie bei den Buch-Etiketten die abgezogenen Felder.
 func ErzeugeSignaturEtiketten(startPosition int, aufschriften [][]string) *gofpdf.Fpdf {
-	format, _ := FindeEtikettFormat(signaturBogen)
+	format, _ := FindeEtikettFormat(SignaturBogen)
 
 	pdf := pdfzeichen.NewDokument()
 	pdf.SetMargins(format.RandLinks, format.RandOben, format.RandLinks)

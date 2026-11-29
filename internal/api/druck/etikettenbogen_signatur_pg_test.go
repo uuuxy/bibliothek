@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -27,12 +28,13 @@ func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 	ohneSignatur := testdaten.LegeTitelAn(t, pool, "Die Brüder Löwenherz")
 	testdaten.LegeExemplarAn(t, pool, ohneSignatur, "B-SIG-2", true, "")
 
-	drucke := func(items string) *httptest.ResponseRecorder {
-		payload := `{"formatId": "signatur_52", "startPosition": 1, "isQR": false, "items": [` + items + `]}`
+	ab := func(startposition int, items string) *httptest.ResponseRecorder {
+		payload := `{"formatId": "signatur_52", "startPosition": ` + strconv.Itoa(startposition) + `, "isQR": false, "items": [` + items + `]}`
 		rec := httptest.NewRecorder()
 		srv.Etikettenbogen()(rec, httptest.NewRequest(http.MethodPost, "/api/print/labels", strings.NewReader(payload)))
 		return rec
 	}
+	drucke := func(items string) *httptest.ResponseRecorder { return ab(1, items) }
 	const mitEtikett = `{"BarcodeID": "B-SIG-1", "Titel": "Tintenherz", "Autor": "Funke, Cornelia"}`
 	const ohneEtikett = `{"BarcodeID": "B-SIG-2", "Titel": "Die Brüder Löwenherz", "Autor": ""}`
 
@@ -45,6 +47,15 @@ func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 		slices.Sort(texte)
 		if strings.Join(texte, "|") != "Fun|Sk" {
 			t.Errorf("Texte auf dem Bogen %q, erwartet nur „Sk“ und „Fun“", texte)
+		}
+	})
+
+	// Hinter dem letzten Platz begänne der Bogen mit einer leeren Seite, davor still am Anfang.
+	t.Run("die Startposition liegt auf dem Bogen", func(t *testing.T) {
+		for startposition, status := range map[int]int{-3: http.StatusBadRequest, 0: http.StatusOK, 52: http.StatusOK, 53: http.StatusBadRequest, 55: http.StatusBadRequest} {
+			if rec := ab(startposition, mitEtikett); rec.Code != status {
+				t.Errorf("Startposition %d: Status %d, erwartet %d", startposition, rec.Code, status)
+			}
 		}
 	})
 

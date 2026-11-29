@@ -22,7 +22,7 @@ func signaturBogen1(t *testing.T, zeilen []string) []etikettStueck {
 // Strichcode und ohne Nummer. Kein Text reicht näher als einen Millimeter an die Ober- oder
 // Unterkante, und die Zeilen liegen nicht übereinander.
 func TestSignaturEtikett_ZeilenAufDemEtikett(t *testing.T) {
-	f := etikettFormate[signaturBogen]
+	f := etikettFormate[SignaturBogen]
 	oben, unten := f.RandOben, f.RandOben+f.Hoehe
 	for _, zeilen := range [][]string{
 		{"Sk", "Bie"},
@@ -59,7 +59,7 @@ func TestSignaturEtikett_ZeilenAufDemEtikett(t *testing.T) {
 // Eine lange Regaladresse wird kleiner gesetzt, bis sie in die Breite passt, statt auf das
 // Nachbaretikett zu laufen; eine kurze steht in der großen Schrift.
 func TestSignaturEtikett_SchriftPasstSichDerBreiteAn(t *testing.T) {
-	f := etikettFormate[signaturBogen]
+	f := etikettFormate[SignaturBogen]
 	for _, fall := range []struct {
 		zeilen      []string
 		laengste    string

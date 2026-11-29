@@ -259,7 +259,7 @@ func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {
 			SELECT t.id, 'ZM-FERTIG-' || g, true, CURRENT_DATE FROM t, generate_series(1, 2) AS g
 		)
 		INSERT INTO buecher_exemplare (titel_id, barcode_id, etikett_gedruckt, erworben_am)
-		SELECT f.id, 'ZM-FREMD-1', false, CURRENT_DATE FROM f
+		SELECT f.id, nummer, false, CURRENT_DATE FROM f, unnest(ARRAY['ZM-FREMD-1', '76887']) AS nummer
 	`); err != nil {
 		t.Fatalf("Seed: %v", err)
 	}
@@ -273,6 +273,8 @@ func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {
 		{"erledigt mit Marke", "?q=ZAEHLERMARKE&status=erledigt", 2},
 		{"alle mit Marke", "?q=ZAEHLERMARKE&status=alle", 5},
 		{"offen ueber Barcode", "?q=ZM-FREMD", 1},
+		// Der Aufdruck nennt 76887, der Scanner liefert die EAN-13.
+		{"offen ueber den Scan eines Littera-Etiketts", "?q=7688700012351", 1},
 		// Die Titelsuche des Programms: jedes Wort für sich, die Reihenfolge zählt nicht.
 		{"Titel Wort fuer Wort", "?q=titel+zaehlermarke", 3},
 	}
@@ -302,7 +304,7 @@ func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {
 
 // Liste und Zähler suchen den Titel mit der Titelsuche des Programms. Die Datenbank
 // speichert Titeltexte mit einem Leerzeichen zwischen den Wörtern (Migration 160), und beide
-// lesen den Suchtext in derselben Form (etikettenSuchtext): Wer den Titel tippt, wie er in
+// lesen den Suchtext in derselben Form (etikettenSuche): Wer den Titel tippt, wie er in
 // Littera stand, findet seine Etiketten trotzdem.
 func TestEtikettenkette_LeerraumInFolgeTrenntSuchtextUndTitelNicht(t *testing.T) {
 	pool := pgtest.Pool(t)

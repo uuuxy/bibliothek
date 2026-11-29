@@ -127,3 +127,30 @@ func TestMailEinstellungen_OhneSchluesselWirdNichtsGespeichert(t *testing.T) {
 			stand.SMTPHost, stand.SMTPPasswortVerschluesselt != nil)
 	}
 }
+
+// Ohne Benutzer wird nicht angemeldet; das gespeicherte Passwort fällt dann weg und kehrt mit einem
+// Benutzer nicht zurück. Mit Benutzer lässt ein leeres Passwort das gespeicherte stehen.
+func TestMailEinstellungen_OhneBenutzerOhnePasswort(t *testing.T) {
+	t.Setenv(crypto.SchluesselVariable, testSchluessel)
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	repo := NewMailEinstellungsAbfragen(pool)
+	setzeMailZeileZurueck(t, ctx, repo)
+	t.Cleanup(func() { setzeMailZeileZurueck(t, context.Background(), repo) })
+
+	for _, s := range []struct {
+		benutzer, passwort string
+		gespeichert        bool
+	}{{"bibliothek", "geheim", true}, {"bibliothek", "", true}, {"", "", false}, {"bibliothek", "", false}, {"bibliothek", "neu", true}} {
+		if err := repo.Schreibe(ctx, "smtp.schule.example", "587", s.benutzer, s.passwort, "bibliothek@schule.example"); err != nil {
+			t.Fatalf("speichern: %v", err)
+		}
+		stand, err := repo.Lade(ctx)
+		if err != nil {
+			t.Fatalf("lesen: %v", err)
+		}
+		if da := len(stand.SMTPPasswortVerschluesselt) > 0; da != s.gespeichert {
+			t.Errorf("Benutzer %q, Passwort %q: gespeichert %t, erwartet %t", s.benutzer, s.passwort, da, s.gespeichert)
+		}
+	}
+}
