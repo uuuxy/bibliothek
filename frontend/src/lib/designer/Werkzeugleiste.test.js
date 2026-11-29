@@ -1,7 +1,12 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
+
+vi.mock('./kartenBild.js', () => ({ leseKartenBild: vi.fn() }));
+
 import Werkzeugleiste from './Werkzeugleiste.svelte';
 import { idStore, resetDesign } from './idDesignerStore.svelte.js';
+import { leseKartenBild } from './kartenBild.js';
+import { snackbars } from '../stores/snackbars.svelte.js';
 
 const leer = () => {};
 
@@ -36,5 +41,46 @@ describe('Werkzeugleiste: Karten-Hintergrund', () => {
 
 		expect(idStore.back.theme).toBe('smaragd');
 		expect(idStore.front.theme).toBe(vorn);
+	});
+});
+
+// Je Datei eine Meldung: Die letzte ersetzt die übrigen, und welche Bilder noch fehlen, erführe niemand.
+describe('Werkzeugleiste: Bilder', () => {
+	it('sagt nichts, wenn alle ankommen', async () => {
+		resetDesign();
+		const meldung = vi.spyOn(snackbars, 'addToast');
+		meldung.mockClear();
+		vi.mocked(leseKartenBild).mockResolvedValue('data:image/png;base64,AA==');
+		const screen = leiste('front');
+		const feld = /** @type {HTMLInputElement} */ (
+			screen.container.querySelector('input[type="file"]')
+		);
+		const vorher = idStore.front.elements.length;
+		Object.defineProperty(feld, 'files', { value: [new File(['x'], 'gut.png')] });
+		await fireEvent.change(feld);
+		await vi.waitFor(() => expect(idStore.front.elements.length).toBe(vorher + 1));
+		expect(meldung).not.toHaveBeenCalled();
+	});
+
+	it('nennt jedes Bild, das nicht ankam, in einer Meldung', async () => {
+		resetDesign();
+		const meldung = vi.spyOn(snackbars, 'addToast');
+		vi.mocked(leseKartenBild).mockImplementation(async (/** @type {File} */ datei) => {
+			if (datei.name === 'gut.png') return 'data:image/png;base64,AA==';
+			throw new Error(`${datei.name} ist zu groß`);
+		});
+		const screen = leiste('front');
+		const feld = /** @type {HTMLInputElement} */ (
+			screen.container.querySelector('input[type="file"]')
+		);
+		const vorher = idStore.front.elements.length;
+		Object.defineProperty(feld, 'files', {
+			value: ['eins.png', 'gut.png', 'zwei.png'].map((name) => new File(['x'], name))
+		});
+		await fireEvent.change(feld);
+		await vi.waitFor(() => expect(meldung).toHaveBeenCalled());
+		expect(meldung).toHaveBeenCalledOnce();
+		expect(meldung).toHaveBeenCalledWith('eins.png ist zu groß · zwei.png ist zu groß', 'error');
+		expect(idStore.front.elements.length).toBe(vorher + 1);
 	});
 });

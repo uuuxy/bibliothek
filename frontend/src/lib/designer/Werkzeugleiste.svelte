@@ -76,10 +76,13 @@
 		const gelesen = await Promise.allSettled(Array.from(files).map(leseKartenBild));
 		/** @type {string[]} */
 		const bildDaten = [];
+		/** @type {string[]} */
+		const fehler = [];
 		for (const g of gelesen) {
 			if (g.status === 'fulfilled') bildDaten.push(g.value);
-			else snackbars.addToast(fehlertext(g.reason), 'error');
+			else fehler.push(fehlertext(g.reason));
 		}
+		if (fehler.length > 0) snackbars.addToast(fehler.join(' · '), 'error');
 		if (bildDaten.length > 0) fuegeBilderHinzu(side, bildDaten);
 		// Leeren, damit sich dieselbe Datei noch einmal wählen lässt.
 		feld.value = '';

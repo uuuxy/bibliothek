@@ -31,6 +31,28 @@ describe('Fehlbestand: als gefunden verbuchen', () => {
 		);
 	});
 
+	// Zwei Meldungen hintereinander: Die zweite ersetzt die erste, und vom Betrag erführe niemand.
+	it('sagt Betrag und Hinweis in einer Meldung', async () => {
+		vi.mocked(meldeVerlustGefunden).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				data: {
+					stornierte_forderungen: 1,
+					stornierter_betrag: 5,
+					hinweis: 'Der Bescheid 7 liegt schon bei der Aufsicht'
+				}
+			})
+		);
+
+		await useFehlbestand().fehlbestandGefunden('ex-1');
+
+		expect(snackbars.addToast).toHaveBeenCalledOnce();
+		expect(snackbars.addToast).toHaveBeenCalledWith(
+			'Als gefunden verbucht, das Exemplar ist wieder verfügbar. Die Forderung über 5,00\u00a0€ wurde storniert. Der Bescheid 7 liegt schon bei der Aufsicht.',
+			'warning'
+		);
+	});
+
 	it('nennt ohne stornierte Forderung keinen Betrag', async () => {
 		vi.mocked(meldeVerlustGefunden).mockResolvedValue(
 			/** @type {any} */ ({ ok: true, data: { stornierte_forderungen: 0 } })

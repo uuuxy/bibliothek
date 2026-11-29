@@ -183,6 +183,37 @@ describe('Offline-Band', () => {
 		);
 	});
 
+	it('sagt nichts zu einer Sicherung ohne Vorgänge', async () => {
+		sync.wartendeAnzahl = 1;
+		vi.mocked(snackbars.addToast).mockClear();
+		sync.importiereWarteschlange.mockResolvedValueOnce(0);
+		const { container } = render(OfflineAnzeige, {});
+		const feld = /** @type {HTMLInputElement} */ (container.querySelector('input[type="file"]'));
+		await fireEvent.change(feld, { target: { files: [new File(['{}'], 'leer.json')] } });
+		await new Promise((r) => setTimeout(r, 0));
+		expect(snackbars.addToast).not.toHaveBeenCalled();
+	});
+
+	// Zwei Meldungen hintereinander: Die zweite ersetzt die erste, und was ankam, erführe niemand.
+	it('sagt in einer Meldung, was ankam und welche Datei scheiterte', async () => {
+		sync.wartendeAnzahl = 1;
+		vi.mocked(snackbars.addToast).mockClear();
+		sync.importiereWarteschlange.mockResolvedValueOnce(3);
+		sync.importiereWarteschlange.mockRejectedValueOnce(new Error('kaputt'));
+		const { container } = render(OfflineAnzeige, {});
+		const feld = /** @type {HTMLInputElement} */ (container.querySelector('input[type="file"]'));
+		Object.defineProperty(feld, 'files', {
+			value: [new File(['{}'], 'gut.json'), new File(['x'], 'schlecht.json')]
+		});
+		await fireEvent.change(feld);
+		await vi.waitFor(() => expect(snackbars.addToast).toHaveBeenCalled());
+		expect(snackbars.addToast).toHaveBeenCalledOnce();
+		expect(snackbars.addToast).toHaveBeenCalledWith(
+			'3 Vorgänge aus 1 Datei übernommen. Die Übertragung läuft. schlecht.json: kaputt.',
+			'error'
+		);
+	});
+
 	it('zeigt gar nichts, wenn alles in Ordnung ist', () => {
 		const screen = render(OfflineAnzeige, {});
 		expect(screen.container.querySelector('div')).toBeNull();
