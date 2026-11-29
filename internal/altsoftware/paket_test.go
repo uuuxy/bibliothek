@@ -175,8 +175,8 @@ func TestOeffnePaketLehntFremdeFassungAb(t *testing.T) {
 		dateien map[string]string
 		want    error
 	}{
-		"Fassung 1":      {map[string]string{paketAngaben: `{"fassung": 1}`}, ErrPaketFassung},
-		"Fassung 3":      {map[string]string{paketAngaben: `{"fassung": 3}`}, ErrPaketFassung},
+		"Fassung 2":      {map[string]string{paketAngaben: `{"fassung": 2}`}, ErrPaketFassung},
+		"Fassung 4":      {map[string]string{paketAngaben: `{"fassung": 4}`}, ErrPaketFassung},
 		"ohne Angaben":   {map[string]string{"irgendwas.txt": "x"}, ErrKeinPaket},
 		"Angaben kaputt": {map[string]string{paketAngaben: `{"fassung": `}, ErrKeinPaket},
 	} {
