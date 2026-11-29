@@ -269,12 +269,28 @@ func TestGruppenzuordnungGiltVorJederRegel(t *testing.T) {
 	}
 }
 
+// Die Schalter des Werkzeugs: Ein Eintrag ohne Gleichheitszeichen oder ohne Gruppe hält an.
+func TestLeseGruppenzuordnung(t *testing.T) {
+	zuordnung, err := LeseGruppenzuordnung([]string{" Gruppe ohne Art = Schüler ", "U1=Lehrer"})
+	if err != nil {
+		t.Fatalf("LeseGruppenzuordnung: %v", err)
+	}
+	if len(zuordnung) != 2 || zuordnung["Gruppe ohne Art"] != "Schüler" || zuordnung["U1"] != "Lehrer" {
+		t.Errorf("Zuordnung = %v, erwartet beide Einträge ohne Leerraum am Rand", zuordnung)
+	}
+	for _, eintrag := range []string{"ohne Zeichen", "=Schüler", "   =Schüler", "Gruppe=Kinder"} {
+		if z, err := LeseGruppenzuordnung([]string{eintrag}); err == nil {
+			t.Errorf("%q gilt als %v, erwartet einen Fehler", eintrag, z)
+		}
+	}
+}
+
 func TestSperrgrundAus(t *testing.T) {
 	faelle := []struct{ am, begruendung, erwartet string }{
 		{"03/12/24 10:15:00", " Ausweis  verloren\n", "In Littera gesperrt am 12.03.2024: Ausweis verloren"},
 		{"03/12/24 10:15:00", "", "In Littera gesperrt am 12.03.2024"},
 		// Eine Begründung ohne Sperrdatum sperrt niemanden.
-		{"", "Hat 5 ausständige Hörbücher", ""},
+		{"", "Nur eine Begründung", ""},
 	}
 	for _, f := range faelle {
 		if got := sperrgrundAus(f.am, f.begruendung); got != f.erwartet {

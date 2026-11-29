@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"slices"
 	"testing"
 	"time"
 
@@ -20,10 +21,14 @@ const probePasswort = "probe-passwort-des-pakets"
 func probePaket(t *testing.T) PaketInhalt {
 	t.Helper()
 	dateien := schreibeExport(t, map[string]string{
-		dateiTitel:    "Buchungsnummer,Haupttitel\n17,\"Ein Buch\"\n",
-		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Sonderstandort,Eigentumsvermerk\n1,17,101,\"Kein Standort\",\"Musterkreis\"\n2,17,102,\"Regal 1\",\"\"\n",
-		dateiLeser:    "Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe\n5,2001,\"Anna\",\"Probe\",30\n",
-		dateiLeserUG:  "Buchungsnummer,KurzBez,Untergruppe\n30,\"Probe\",\"Probegruppe\"\n",
+		dateiTitel:            "Buchungsnummer,Haupttitel\n17,\"Ein Buch\"\n",
+		dateiExemplar:         "Buchungsnummer,Titel,Exemplarnummer,Sonderstandort,Eigentumsvermerk\n1,17,101,\"Kein Standort\",\"Musterkreis\"\n2,17,102,\"Regal 1\",\"\"\n",
+		dateiLeser:            "Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe\n5,2001,\"Anna\",\"Probe\",30\n",
+		dateiLeserUG:          "Buchungsnummer,KurzBez,Untergruppe\n30,\"Probe\",\"Probegruppe\"\n",
+		dateiSchlagworte:      "Buchungsnummer,SuchWort\n11,\"Meer\"\n",
+		dateiSchlagZuord:      "Buchungsnummer,Titel,Schlagwort\n1,17,11\n",
+		dateiInteressenkreise: "Buchungsnummer,Interessenskreis\n21,\"Abenteuer\"\n",
+		dateiIntZuMed:         "Buchungsnummer,Titel,Interessenskreis\n1,17,21\n",
 	})
 	inhalt := PaketInhalt{
 		Angaben: PaketAngaben{Erstellt: time.Date(2026, 11, 28, 20, 0, 0, 0, time.UTC),
@@ -81,6 +86,10 @@ func TestPaketHinUndZurueck(t *testing.T) {
 	}
 	if ab.Leser[0].Art != ArtSchueler {
 		t.Errorf("Art des Lesers = %d, erwartet Schüler nach der Zuordnung des Pakets", ab.Leser[0].Art)
+	}
+	if !slices.Equal(ab.Schlagworte.JeTitel["17"], []string{"Meer"}) || !slices.Equal(ab.Interessenkreise.JeTitel["17"], []string{"Abenteuer"}) {
+		t.Errorf("Schlagworte %v und Interessenkreise %v, erwartet je das Wort des Titels 17",
+			ab.Schlagworte.JeTitel, ab.Interessenkreise.JeTitel)
 	}
 	foto, err := fs.ReadFile(ab.Fotos, "5.webp")
 	if err != nil || !bytes.Equal(foto, probeFoto("anna").Data) {
