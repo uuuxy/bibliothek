@@ -21,8 +21,9 @@ const probePasswort = "probe-passwort-des-pakets"
 func probePaket(t *testing.T) PaketInhalt {
 	t.Helper()
 	dateien := schreibeExport(t, map[string]string{
-		dateiTitel:            "Buchungsnummer,Haupttitel\n17,\"Ein Buch\"\n",
-		dateiExemplar:         "Buchungsnummer,Titel,Exemplarnummer,Sonderstandort,Eigentumsvermerk\n1,17,101,\"Kein Standort\",\"Musterkreis\"\n2,17,102,\"Regal 1\",\"\"\n",
+		dateiTitel: "Buchungsnummer,Haupttitel\n17,\"Ein Buch\"\n",
+		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Sonderstandort,Eigentumsvermerk,Erwerbungsart,AusleihText,Bemerkung\n" +
+			"1,17,101,\"Kein Standort\",\"Musterkreis\",901,\"1 CD\",\"\"\n2,17,102,\"Regal 1\",\"\",901,\"\",\"von Anna Probe\"\n",
 		dateiLeser:            "Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe\n5,2001,\"Anna\",\"Probe\",30\n",
 		dateiLeserUG:          "Buchungsnummer,KurzBez,Untergruppe\n30,\"Probe\",\"Probegruppe\"\n",
 		dateiSchlagworte:      "Buchungsnummer,SuchWort\n11,\"Meer\"\n",
@@ -33,7 +34,8 @@ func probePaket(t *testing.T) PaketInhalt {
 	inhalt := PaketInhalt{
 		Angaben: PaketAngaben{Erstellt: time.Date(2026, 11, 28, 20, 0, 0, 0, time.UTC),
 			KeinStandort: []string{"Kein Standort"}, Gruppen: Gruppenzuordnung{"Probegruppe": "Schüler"},
-			Vermerke: Vermerkzuordnung{"Musterkreis": "schultraeger"}},
+			Vermerke: Vermerkzuordnung{"Musterkreis": "schultraeger"},
+			Spenden:  []string{"901"}, Hinweise: true, KeinHinweis: []string{"Probe"}},
 		Tabellen: map[string][]byte{}, Fotos: map[string][]byte{"5": probeFoto("anna").Data},
 	}
 	namen, err := fs.Glob(dateien, "*.csv")
@@ -83,6 +85,12 @@ func TestPaketHinUndZurueck(t *testing.T) {
 	}
 	if n := ZaehleUnbekannteVermerke(ab); n != 0 {
 		t.Errorf("%d Eigentumsvermerke unbekannt, erwartet keinen nach der Zuordnung des Pakets", n)
+	}
+	if a, b := ab.eigentumVon(ab.Exemplare[0]), ab.eigentumVon(ab.Exemplare[1]); a.Gespendet || !b.Gespendet {
+		t.Errorf("Spende = %v und %v, erwartet nur das Exemplar ohne Vermerk", a.Gespendet, b.Gespendet)
+	}
+	if b := ZaehleHinweise(ab); b.Exemplare != 1 || b.Ausgenommen != 1 {
+		t.Errorf("Hinweise = %d mit, %d ausgenommen, erwartet je 1 nach der Entscheidung des Pakets", b.Exemplare, b.Ausgenommen)
 	}
 	if ab.Leser[0].Art != ArtSchueler {
 		t.Errorf("Art des Lesers = %d, erwartet Schüler nach der Zuordnung des Pakets", ab.Leser[0].Art)

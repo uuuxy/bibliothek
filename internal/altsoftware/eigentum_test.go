@@ -99,6 +99,52 @@ func TestZaehleUnbekannteVermerke(t *testing.T) {
 	}
 }
 
+// Wo ein Vermerk steht, gilt er, auch ohne Topf und auch unbekannt; nur ohne Vermerk macht die
+// Erwerbungsart ein Exemplar zur Spende.
+func TestEigentumVon(t *testing.T) {
+	ab := &Altbestand{Vermerke: Vermerkzuordnung{"Musterkreis": mitteltopf.Schultraeger, "Erika-Muster-Schule": ""},
+		spenden: map[string]bool{"901": true}}
+	for _, f := range []struct {
+		vermerk, erwerbungsart string
+		eigentum               string
+		bekannt, gespendet     bool
+	}{
+		{"", "901", mitteltopf.Spende, true, true},
+		{"  ", "901", mitteltopf.Spende, true, true},
+		{"", "902", "", true, false},
+		{"", "", "", true, false},
+		{"", "90", "", true, false},
+		{"Land Hessen", "901", mitteltopf.Land, true, false},
+		{"Musterkreis", "901", mitteltopf.Schultraeger, true, false},
+		{"Förderverein", "902", mitteltopf.Spende, true, false},
+		{"Erika-Muster-Schule", "901", "", true, false},
+		{"Erika Mustermann", "901", "", false, false},
+	} {
+		got := ab.eigentumVon(Exemplar{Eigentumsvermerk: f.vermerk, Erwerbungsart: f.erwerbungsart})
+		if got.Eigentum != f.eigentum || got.Bekannt != f.bekannt || got.Gespendet != f.gespendet {
+			t.Errorf("eigentumVon(%q, %q) = %+v, erwartet %q, bekannt %v, gespendet %v",
+				f.vermerk, f.erwerbungsart, got, f.eigentum, f.bekannt, f.gespendet)
+		}
+	}
+	if got := (&Altbestand{}).eigentumVon(Exemplar{Erwerbungsart: "901"}); got.Gespendet || got.Eigentum != "" {
+		t.Errorf("eigentumVon ohne Entscheidung = %+v, erwartet keine Spende", got)
+	}
+}
+
+// Eine vertippte Nummer steht mit 0 da, statt still nichts zu bewirken.
+func TestZaehleSpenden(t *testing.T) {
+	ab := &Altbestand{spenden: map[string]bool{"901": true, "902": true, "99": true}, Exemplare: []Exemplar{
+		{Erwerbungsart: "901"}, {Erwerbungsart: "901"}, {Erwerbungsart: "902"}, {Erwerbungsart: "903"},
+		{Erwerbungsart: "901", Eigentumsvermerk: "Land Hessen"}, {},
+	}}
+	if diff := cmp.Diff([]Wertzahl{{"901", 2}, {"902", 1}, {"99", 0}}, ZaehleSpenden(ab)); diff != "" {
+		t.Errorf("ZaehleSpenden (-erwartet +ist):\n%s", diff)
+	}
+	if got := ZaehleSpenden(&Altbestand{Exemplare: ab.Exemplare}); len(got) != 0 {
+		t.Errorf("ZaehleSpenden ohne Entscheidung = %v, erwartet keine", got)
+	}
+}
+
 func TestLeseExemplare_Eigentumsvermerk(t *testing.T) {
 	const csv = `Buchungsnummer,Titel,Barcode,Sig1,Sig2,Eigentumsvermerk
 1,2,"B-1","Ga","Bos"," Land Hessen "

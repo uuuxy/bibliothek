@@ -114,8 +114,8 @@ func hatLernmittelVermerk(vermerke []string) bool {
 	return false
 }
 
-// Standortzahl ist ein Wert mit der Zahl der Titel oder Exemplare, die ihn tragen.
-type Standortzahl struct {
+// Wertzahl ist ein Wert mit der Zahl der Titel oder Exemplare, die ihn tragen.
+type Wertzahl struct {
 	Wert   string
 	Anzahl int
 }
@@ -124,11 +124,11 @@ type Standortzahl struct {
 // und die Sonderstandorte der Exemplare, je häufigster Wert zuerst. Wer die Liste liest,
 // sieht, was kein Standort ist, und nimmt es mit -kein-standort aus.
 type StandortBilanz struct {
-	Vermerke             []Standortzahl // je Vermerk: Titel
-	Sonderstandorte      []Standortzahl // je Wert: Exemplare
-	ExemplareEigen       int            // Exemplare mit eigenem Sonderstandort
-	ExemplareVomTitel    int            // Exemplare, die den Vermerk ihres Titels bekommen
-	LernmittelNurVermerk int            // Titel, die nur der Vermerk zum Lernmittel macht
+	Vermerke             []Wertzahl // je Vermerk: Titel
+	Sonderstandorte      []Wertzahl // je Wert: Exemplare
+	ExemplareEigen       int        // Exemplare mit eigenem Sonderstandort
+	ExemplareVomTitel    int        // Exemplare, die den Vermerk ihres Titels bekommen
+	LernmittelNurVermerk int        // Titel, die nur der Vermerk zum Lernmittel macht
 }
 
 // ZaehleStandorte rechnet die StandortBilanz aus dem gelesenen Altbestand.
@@ -157,10 +157,10 @@ func ZaehleStandorte(ab *Altbestand) StandortBilanz {
 	return b
 }
 
-func nachHaeufigkeit(zahlen map[string]int) []Standortzahl {
-	liste := make([]Standortzahl, 0, len(zahlen))
+func nachHaeufigkeit(zahlen map[string]int) []Wertzahl {
+	liste := make([]Wertzahl, 0, len(zahlen))
 	for wert, n := range zahlen {
-		liste = append(liste, Standortzahl{Wert: wert, Anzahl: n})
+		liste = append(liste, Wertzahl{Wert: wert, Anzahl: n})
 	}
 	sort.Slice(liste, func(i, j int) bool {
 		if liste[i].Anzahl != liste[j].Anzahl {

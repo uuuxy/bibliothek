@@ -36,6 +36,9 @@ type schalter struct {
 	keinStandort                 werteliste
 	gruppen                      werteliste
 	vermerke                     werteliste
+	spenden                      werteliste
+	hinweise                     bool
+	keinHinweis                  werteliste
 }
 
 // lesertabelle ist, was das Werkzeug aus der Tabelle Leser liest.
@@ -71,8 +74,28 @@ func leseSchalter() schalter {
 	flag.Var(&s.keinStandort, "kein-standort", "Wert, der kein Standort ist (mehrfach möglich)")
 	flag.Var(&s.gruppen, "gruppe", "Zuordnung „Untergruppe=Art“ für eine Lesergruppe ohne Art (mehrfach möglich)")
 	flag.Var(&s.vermerke, "vermerk", "Zuordnung „Eigentumsvermerk=Topf“ für einen Vermerk, den nur diese Schule führt: land, schultraeger, spende oder leer (mehrfach möglich)")
+	flag.Var(&s.spenden, "spende", "Nummer einer Erwerbungsart, die eine Spende ist (mehrfach möglich)")
+	flag.BoolVar(&s.hinweise, "hinweise", false, "die Hinweise am Exemplar mitnehmen (Rückgabehinweis, Ausleihtext, Bemerkung); vorher lesen, ob sie Personen nennen")
+	flag.Var(&s.keinHinweis, "kein-hinweis", "Textstelle; ein Hinweis, der sie enthält, kommt nicht mit (mehrfach möglich)")
 	flag.Parse()
 	return s
+}
+
+// angaben sind die Entscheidungen des Aufrufs, wie sie im Paket stehen.
+func (s schalter) angaben(erstellt time.Time) (altsoftware.PaketAngaben, error) {
+	gruppen, err := altsoftware.LeseGruppenzuordnung(s.gruppen)
+	if err != nil {
+		return altsoftware.PaketAngaben{}, err
+	}
+	vermerke, err := altsoftware.LeseVermerkzuordnung(s.vermerke)
+	if err != nil {
+		return altsoftware.PaketAngaben{}, err
+	}
+	a := altsoftware.PaketAngaben{
+		Erstellt: erstellt, KeinStandort: s.keinStandort, Gruppen: gruppen, Vermerke: vermerke,
+		Spenden: s.spenden, Hinweise: s.hinweise, KeinHinweis: s.keinHinweis,
+	}
+	return a, a.Pruefe()
 }
 
 func (s schalter) fuehreAus(ctx context.Context) error {
@@ -82,17 +105,11 @@ func (s schalter) fuehreAus(ctx context.Context) error {
 	if _, err := os.Stat(s.ziel); err == nil {
 		return fmt.Errorf("%s gibt es schon", s.ziel)
 	}
-	gruppen, err := altsoftware.LeseGruppenzuordnung(s.gruppen)
+	angaben, err := s.angaben(time.Now())
 	if err != nil {
 		return err
 	}
-	vermerke, err := altsoftware.LeseVermerkzuordnung(s.vermerke)
-	if err != nil {
-		return err
-	}
-	inhalt := altsoftware.PaketInhalt{Angaben: altsoftware.PaketAngaben{
-		Erstellt: time.Now(), KeinStandort: s.keinStandort, Gruppen: gruppen, Vermerke: vermerke,
-	}}
+	inhalt := altsoftware.PaketInhalt{Angaben: angaben}
 	mappe, err := os.Open(s.mappe) // #nosec G304 - Datei aus dem Aufruf
 	if err != nil {
 		return err
@@ -232,6 +249,12 @@ func (s schalter) schreibe(inhalt altsoftware.PaketInhalt) error {
 	if n := altsoftware.ZaehleUnbekannteVermerke(ab); n > 0 {
 		fmt.Printf("Eigentumsvermerke, die keiner kennt (kommen nicht mit, siehe -vermerk): %d\n", n)
 	}
+	for _, z := range altsoftware.ZaehleSpenden(ab) {
+		fmt.Printf("Spende nach der Erwerbungsart %s, ohne Eigentumsvermerk: %d Exemplare\n", z.Wert, z.Anzahl)
+	}
+	h := altsoftware.ZaehleHinweise(ab)
+	fmt.Printf("Hinweise am Exemplar: %d in Altsoftware, %d kommen mit (siehe -hinweise), %d mit einer ausgenommenen Textstelle\n",
+		h.InAltsoftware, h.Exemplare, h.Ausgenommen)
 	fmt.Printf("Inhalt: %d Titel, %d Exemplare, %d Leser, %d Ausleihen, %d Fotos\n",
 		len(ab.Titel), len(ab.Exemplare), len(ab.Leser), len(ab.Ausleihen), paket.Angaben.Fotos)
 	fmt.Printf("Paket: %s (%d MB)\nPasswort: %s\n", s.ziel, len(datei)>>20, passwort)
