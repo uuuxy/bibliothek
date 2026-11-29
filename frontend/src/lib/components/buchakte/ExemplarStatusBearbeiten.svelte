@@ -63,7 +63,10 @@
 		try {
 			const isAusleihbar = neuerStatus === 'Verfügbar';
 			const isAusgesondert = neuerStatus === 'Verloren' ? true : false;
-			const notiz = isAusleihbar ? '' : neueNotiz.trim();
+			// „Verfügbar" leert die Notiz, den Grund der Sperre. War das Exemplar schon verfügbar, ist
+			// sie ein Hinweis („1 CD"), den der Dialog nicht zeigt, und sie bleibt wie am Server.
+			const hinweis = bisher.ist_ausleihbar ? ex.zustand_notiz || '' : '';
+			const notiz = isAusleihbar ? hinweis : neueNotiz.trim();
 			/** @type {Record<string, any>} */
 			const koerper = {
 				ist_ausleihbar: isAusleihbar,

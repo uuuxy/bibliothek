@@ -128,6 +128,33 @@ describe('Status-Editor: der Status beim Öffnen', () => {
 		expect(koerper).toMatchObject({ ist_ausleihbar: true, ist_ausgesondert: false });
 	});
 
+	// Die Notiz eines verfügbaren Exemplars ist ein Hinweis („1 CD"), den der Dialog nicht zeigt. Wer
+	// nur den Wertverlust einträgt, löscht sie nicht; der Server hält dieselbe Regel.
+	it('lässt die Notiz stehen, wenn ein verfügbares Exemplar verfügbar bleibt', async () => {
+		const ex = { id: 'ex-6', ist_ausleihbar: true, ist_ausgesondert: false, zustand_notiz: '1 CD' };
+		const { koerper } = await oeffneUndSpeichere(ex);
+
+		expect(koerper).toMatchObject({ ist_ausleihbar: true, zustand_notiz: '1 CD' });
+		expect(ex.zustand_notiz).toBe('1 CD');
+	});
+
+	it('leert die Notiz, wenn ein gesperrtes Exemplar freigegeben wird', async () => {
+		const ex = {
+			id: 'ex-7',
+			ist_ausleihbar: false,
+			ist_ausgesondert: false,
+			zustand_notiz: 'in Reparatur'
+		};
+		const screen = render(ExemplarStatusBearbeiten, { props: { ex, onDone: () => {} } });
+		await fireEvent.click(screen.getByRole('combobox', { name: 'Status des Exemplars' }));
+		await fireEvent.click(screen.getByRole('option', { name: 'Verfügbar' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+		const [, koerper] = vi.mocked(apiClient.put).mock.calls[0];
+
+		expect(koerper).toMatchObject({ ist_ausleihbar: true, zustand_notiz: '' });
+		await vi.waitFor(() => expect(ex.zustand_notiz).toBe(''));
+	});
+
 	// Ohne den Stand beim Öffnen schriebe ein Dialog, der seit einer Schadensmeldung an einem
 	// anderen Platz offen stand, „Verfügbar" über die Aussonderung.
 	it('schickt den Status beim Öffnen mit, auch wenn ein anderer gewählt ist', async () => {
