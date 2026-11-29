@@ -28,8 +28,8 @@ type Quelltabelle struct {
 func (t Quelltabelle) Datei() string { return strings.ToLower(t.Name) + ".csv" }
 
 // Quelltabellen nennt die Tabellen, die eine Ausgabe aus Littera enthalten muss oder kann;
-// littera-paket legt genau sie ins Paket. Die Sichten und Arbeitstabellen (istSicht) fehlen: Ihre
-// Zeilen stehen in den Tabellen, aus denen Littera sie bildet.
+// littera-paket legt genau sie ins Paket. Die Sichten (sichten) fehlen: Ihre Zeilen stehen in den
+// Tabellen, aus denen Littera sie bildet.
 func Quelltabellen() []Quelltabelle {
 	return []Quelltabelle{
 		{Name: "Titel"}, {Name: "Exemplar", Ohne: []string{"LetztLeser", "Rückgabehinweis", "AusleihText", "Bemerkung"}}, {Name: "Verlag"}, {Name: "Medienart"},
@@ -46,6 +46,9 @@ func Quelltabellen() []Quelltabelle {
 
 		// Ab hier kommt jede Zeile in die Altdaten und sonst nirgendwohin.
 		{Name: "LeserSchueler", Freiwillig: true, Leser: "Lesernummer"},
+		// Der Etikettendruck führt Namen und Anschrift, wie sie beim letzten Druck waren.
+		{Name: "LeserEtkDaten", Freiwillig: true, Leser: "Buchungsnummer",
+			Freitext: []string{"Titel", "Vorname", "Nachname", "Adresse", "PLZ", "Ort", "Abs1", "Abs2"}},
 		{Name: "Leser_Akt", Freiwillig: true, Leser: "Leser"},
 		{Name: "Beleg", Freiwillig: true, Leser: "Leser"},
 		{Name: "Verrechnung", Freiwillig: true, Leser: "Leser", Freitext: []string{"Text"}},
@@ -65,14 +68,14 @@ func Quelltabellen() []Quelltabelle {
 	}
 }
 
-// sichten nennt die Tabellen der Mappe, die Littera aus anderen bildet oder nur zum Arbeiten braucht
-// (Suchfenster, Etikettendruck): Was in ihnen steht, kommt mit den Tabellen dahinter.
+// sichten nennt die Tabellen der Mappe, die Littera aus anderen bildet: Was in ihnen steht, kommt mit den
+// Tabellen dahinter.
 var sichten = []string{
 	"AbfrLeserSuche", "AbgangTest", "Beleg1", "BelegDaten", "ErgaenzungsblaetterTitelExemplarAnzahl",
 	"ExemplarAnzahlGesamt", "ExemplarAnzahlVerfuegbar", "GetExemplarNr", "GetExemplarnummer", "GetLeserNr",
-	"HTLeserSuche1", "Interessenskreisliste", "Leserdaten", "LeserEtkDaten", "Lesergebührengruppen",
-	"LeserNummerBuev", "Leser_Akt_Mit_Lg", "NichtErsteSystematiken", "PersonenMitVerweisen",
-	"SchlagworteMitVerweisen", "Schlagwortliste", "Systematikgruppen", "TitelPersonenZuordnung",
+	"HTLeserSuche1", "Interessenskreisliste", "Leserdaten", "Lesergebührengruppen", "LeserNummerBuev",
+	"Leser_Akt_Mit_Lg", "NichtErsteSystematiken", "PersonenMitVerweisen", "SchlagworteMitVerweisen",
+	"Schlagwortliste", "Systematikgruppen", "TitelPersonenZuordnung",
 }
 
 // OhnePlatz nennt die Tabellen einer Mappe, die weder ins Paket kommen noch eine Sicht sind. Eine

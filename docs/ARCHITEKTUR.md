@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 26.11.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 29.11.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -366,7 +366,7 @@ Die tragenden Entscheidungen in Kurzform; die ausführliche Fassung steht in
 
 ## 5. Bausteinsicht
 
-Stand: 16.11.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
+Stand: 29.11.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
 
 ---
 
@@ -797,7 +797,7 @@ Vollständig: `schema.sql` und [invarianten.md](invarianten.md).
 | `buecher_titel`                | Katalog mit `erweiterte_eigenschaften JSONB`                                      |
 | `buecher_exemplare`            | Das physische Stück (Barcode, Zustand, Standort, Ausleihbarkeit, letzte Bewegung) |
 | `geloeschte_exemplare`         | Was die Bestandsbücher von einem gelöschten Exemplar behalten, ohne Person; nur über `repository.loescheExemplareMitBuchzeile` und die Übernahme aus Littera |
-| `altdaten`                     | Tabellen aus Littera ohne eigenen Platz, zeilengetreu als CSV in Teilen, ohne Leser; was an einer Person hängt, steht in `leser.altdaten`. Nur die Übernahme schreibt sie |
+| `altdaten`                     | Tabellen aus Littera ohne eigenen Platz, zeilengetreu als CSV in Teilen, ohne Leser (Ausnahmen: SECURITY.md); was an einer Person hängt, steht in `leser.altdaten`. Nur die Übernahme schreibt sie |
 | `ausleihen`                    | Ausleihen; `exemplar_id` XOR `geraet_id`; aktiv = `rueckgabe_am IS NULL`          |
 | `leser`, `schueler` (Sicht)    | Alle Entleiher mit `art`; die Sicht filtert `art = 'schueler'` mit `WITH CHECK OPTION` (A10) |
 | `ausweisnummern_ausgeschieden` | Jede `A-`-Nummer, die eine Leserzeile verlassen hat, ohne Person (A13)            |

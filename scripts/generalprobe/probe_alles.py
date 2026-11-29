@@ -6,16 +6,18 @@ einen Namen aus: nur Zählungen und Tabellennamen.
   fehlende   VERZ                         Titel, auf die Exemplare zeigen und die es nicht gibt
   frueher    VERZ DBLISTE                 frühere Ausleihen, die anders stehen als in Littera
   abgang     VERZ DBLISTE                 ausgesonderte Bücher, die anders stehen als in Littera
-  bestellung VERZ DBLISTE                 Bestellungen, deren Datum, Wert oder Exemplare anders stehen
+  bestellung VERZ DBLISTE                 Bestellungen, deren Datum, Wert, Exemplare oder Positionen anders stehen
   altdaten   VERZ DBLISTE LESERLISTE      jede Zeile und Spalte jeder Tabelle
 """
 import csv
+import html
 import io
 import json
 import re
 import sys
 from collections import Counter, defaultdict
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 csv.field_size_limit(10**9)
@@ -61,15 +63,25 @@ def fehlende(verz):
 
 
 def frueher(verz, db_liste):
-    """Was in Verleih nicht steht, muss zurückgegeben da sein; ohne Rückgabedatum endet es mit der nächsten
-    Ausgabe desselben Buchs. Gibt aus: Abweichungen, Zeilen, davon ohne Leser."""
+    """Was in Verleih nicht steht, muss zurückgegeben da sein. Eine Zeile ohne Rückgabedatum, zu der es dasselbe
+    Buch am selben Tag beim selben Leser noch einmal gibt, ist dieselbe Ausleihe; jede andere endet mit der
+    nächsten Ausgabe desselben Buchs. Gibt aus: Abweichungen, Zeilen, davon ohne Leser."""
     verleih = tabelle(verz, "Verleih")
     laufend = {z["Buchungsnummer"].strip() for z in verleih}
     personen = {z["Buchungsnummer"].strip() for z in tabelle(verz, "Leser") if (z["Nachname"] + z["Vorname"]).strip()}
     ausgaben = defaultdict(list)
     for z in verleih:
         ausgaben[z["Exemplar"].strip()].append(tag(z["Verleihdatum"]))
-    zeilen = [z for z in tabelle(verz, "ExemplarHistorie") if z["Verleih"].strip() not in laufend]
+    def schluessel(z):
+        return z["Exemplar"].strip(), z["Leser"].strip(), tag(z["Verleihdatum"])
+    historie = [z for z in tabelle(verz, "ExemplarHistorie") if z["Verleih"].strip() not in laufend]
+    gefuehrt = {schluessel(z) for z in verleih} | {schluessel(z) for z in historie if tag(z["Rueckgabedatum"])}
+    zeilen = []
+    for z in historie:
+        if not tag(z["Rueckgabedatum"]) and schluessel(z) in gefuehrt:
+            continue
+        gefuehrt.add(schluessel(z))
+        zeilen.append(z)
     for z in zeilen:
         ausgaben[z["Exemplar"].strip()].append(tag(z["Verleihdatum"]))
     soll, ohne = Counter(), 0
@@ -102,24 +114,74 @@ def abgang(verz, db_liste):
     print(unterschied(soll, ist), summe(soll), nie)
 
 
+def betrag(text):
+    """Ein Betrag oder ein Rabatt, genau gerechnet; deutsch mit Tausenderpunkt oder mit Punkt als Komma."""
+    text = text.strip()
+    text = text.replace(".", "").replace(",", ".") if "," in text else text
+    return Decimal(text) if re.fullmatch(r"\d+(\.\d*)?", text) else Decimal(0)
+
+
+def sauber(text):
+    return " ".join(text.replace("¬", "").split())
+
+
+def positionen(dokument, exemplare, titelnamen):
+    """Die Zeilen einer Bestellung: Titel, ISBN, Menge, Preis nach Rabatt, Titelnummer in Littera. Eine Nummer im
+    Dokument meint nur ein Exemplar dieser Bestellung; was darin fehlt, füllt die Zeile seines Titels."""
+    titel_der = {z["Exemplarnummer"].strip(): z["Titel"].strip() for z in exemplare}
+    zeilen, genannt = [], set()
+    for art, attribute in re.findall(r"<(Position|Ex)\b([^<>]*)>", dokument):
+        a = {k: html.unescape(v).strip() for k, v in re.findall(r'(\w+)="([^"]*)"', attribute)}
+        if art == "Position":
+            preis = betrag(a.get("preis", "")) * (100 - betrag(a.get("rabatt", ""))) / 100
+            zeilen.append({"titel": sauber(a.get("haupttitel", "")) or "[ohne Titel]", "isbn": a.get("isbn", ""),
+                           "menge": int(a["menge"]) if a.get("menge", "").isdigit() else 0,
+                           "preis": preis.quantize(Decimal("0.01"), ROUND_HALF_UP), "nummer": "", "ex": 0, "neu": False})
+        elif zeilen and a.get("en"):
+            genannt.add(a["en"])
+            zeilen[-1]["ex"] += 1
+            zeilen[-1]["nummer"] = zeilen[-1]["nummer"] or titel_der.get(a["en"], "")
+    for z in zeilen:
+        z["menge"] = z["menge"] or z["ex"]
+    zeilen = [z for z in zeilen if z["menge"]]
+    for e in exemplare:
+        if e["Exemplarnummer"].strip() in genannt:
+            continue
+        nummer = e["Titel"].strip()
+        z = next((z for z in zeilen if z["nummer"] == nummer and (z["neu"] or nummer and z["ex"] < z["menge"])), None)
+        if z is None:
+            z = {"titel": titelnamen.get(nummer) or f"[ohne Titel, Littera {nummer}]", "isbn": "", "menge": 0,
+                 "preis": betrag(e["Preis"]).quantize(Decimal("0.01"), ROUND_HALF_UP), "nummer": nummer, "ex": 0, "neu": True}
+            zeilen.append(z)
+        z["ex"] += 1
+        z["menge"] = max(z["menge"], z["ex"])
+    return tuple(sorted((z["titel"], z["isbn"], z["menge"], str(z["preis"]), z["nummer"]) for z in zeilen))
+
+
 def bestellung(verz, db_liste):
-    """Gibt aus: Abweichungen, Bestellungen, Exemplare an einer Bestellung."""
-    je_bestellung = defaultdict(set)
+    """Gibt aus: Abweichungen, Bestellungen, Exemplare an einer Bestellung, Positionen."""
+    je_bestellung, zeilen_je = defaultdict(set), defaultdict(list)
     for z in tabelle(verz, "Exemplar"):
         if z["Status"].strip() != "10":
             je_bestellung[z["BestellungenMetaDataId"].strip()].add(z["Buchungsnummer"].strip())
-    soll, exemplare = Counter(), 0
+            zeilen_je[z["BestellungenMetaDataId"].strip()].append(z)
+    titelnamen = {z["Buchungsnummer"].strip(): sauber(z["Haupttitel"]) for z in tabelle(verz, "Titel")}
+    soll, exemplare, gesamt = Counter(), 0, 0
     for z in tabelle(verz, "BestellungenMetaData"):
         if not z["BestellDatum"].strip():
             continue
         dazu = je_bestellung[z["Buchungsnummer"].strip()]
         exemplare += len(dazu)
         wert = re.search(r'bestellwert="([^"]*)"', z["DirekterwerbOrderDocument"])
-        betrag = wert.group(1) if wert else "0"
-        betrag = float(betrag.replace(".", "").replace(",", ".") if "," in betrag else betrag)
-        soll[(tag(z["BestellDatum"]), f"{betrag:.2f}", " ".join(sorted(dazu)))] += 1
-    ist = Counter(tuple(json.loads(z)) for z in open(db_liste, encoding="utf-8") if z.strip())
-    print(unterschied(soll, ist), summe(soll), exemplare)
+        zeilen = positionen(z["DirekterwerbOrderDocument"], zeilen_je[z["Buchungsnummer"].strip()], titelnamen)
+        gesamt += len(zeilen)
+        soll[(tag(z["BestellDatum"]), f"{betrag(wert.group(1) if wert else '0'):.2f}", " ".join(sorted(dazu)), zeilen)] += 1
+    ist = Counter()
+    for z in open(db_liste, encoding="utf-8"):
+        if z.strip():
+            am, wert, dazu, zeilen = json.loads(z)
+            ist[(am, wert, dazu, tuple(sorted(tuple(p) for p in zeilen)))] += 1
+    print(unterschied(soll, ist), summe(soll), exemplare, gesamt)
 
 
 GEHEIM = {"Kennwort", "Passwort", "WorkstationKey", "DirekterwerbUsername", "DirekterwerbPassword", "Loginname",
@@ -128,8 +190,9 @@ BEDIENUNG = {"Zugriff_von", "Benutzer", "WinBenutzer", "GesperrtVon"}
 OHNE = {"exemplar": {"LetztLeser", "Rückgabehinweis", "AusleihText", "Bemerkung"}, "verleih": {"Leser"}, "exemplarhistorie": {"Leser", "LeserAnzeige"},
         "beleg_exemplare": {"Beleg"}}
 LESER = {"leser": "Buchungsnummer", "leserschueler": "Lesernummer", "leser_akt": "Leser", "beleg": "Leser",
-         "verrechnung": "Leser", "mahnhistorie": "Leser"}
-FREITEXT = {"verrechnung": {"Text"}, "mahnhistorie": {"Text"}}
+         "verrechnung": "Leser", "mahnhistorie": "Leser", "leseretkdaten": "Buchungsnummer"}
+FREITEXT = {"verrechnung": {"Text"}, "mahnhistorie": {"Text"},
+            "leseretkdaten": {"Titel", "Vorname", "Nachname", "Adresse", "PLZ", "Ort", "Abs1", "Abs2"}}
 VERKNUEPFT = {"fremdlesernummer", "fremdbarcode"}
 
 
@@ -138,12 +201,13 @@ def form(zeile, weg):
     return tuple(sorted((k, v.replace("\r\n", "\n")) for k, v in zeile.items() if v and k not in weg))
 
 
-def mit_feld(zeile, art):
-    """Die Spalten eines Lesers, deren Wert an seiner Zeile ein Feld hat."""
+def mit_feld(zeile, art, kontomail):
+    """Die Spalten eines Lesers, deren Wert an seiner Zeile oder an seinem Konto ein Feld hat."""
     spalten = {"Vorname", "Nachname", "Geburtsdatum", "Telefon", "Mobiltelefon", "Bemerkung", "Info", "Info2", "Info3"}
     if art == "schueler":
         spalten |= {"Adresse", "PLZ", "Ort"}
-    if re.fullmatch(r"[^@\s<>]+@[^@\s<>]+", zeile["eMail"].strip()):
+    mail = zeile["eMail"].strip()
+    if art == "schueler" and re.fullmatch(r"[^@\s<>]+@[^@\s<>]+", mail) or mail and mail.lower() == kontomail.lower():
         spalten.add("eMail")
     if art == "schueler" and zeile["GesperrtAm"].strip():
         spalten |= {"SperrenBegründung", "GesperrtAm"}
@@ -163,12 +227,12 @@ def altdaten(verz, db_liste, leser_liste):
             print(f"  {teil['tabelle']}: Teil {teil['teil']} zählt falsch", file=sys.stderr)
         for zeile in zeilen:
             ist[teil["tabelle"].lower()][form(zeile, set())] += 1
-    arten, an_leser = {}, defaultdict(Counter)
+    arten, mails, an_leser = {}, {}, defaultdict(Counter)
     for z in open(leser_liste, encoding="utf-8"):
         eintrag = json.loads(z)
         for person in eintrag["altdaten"]:
             nummer = person["Leser"][0]["Buchungsnummer"]
-            arten[nummer] = eintrag["art"]
+            arten[nummer], mails[nummer] = eintrag["art"], eintrag["mail"]
             for name, zeilen in person.items():
                 for zeile in zeilen:
                     an_leser[name.lower()][(nummer, form(zeile, set()))] += 1
@@ -183,9 +247,9 @@ def altdaten(verz, db_liste, leser_liste):
             gesamt += 1
             person = zeile.get(LESER.get(name, ""), "").strip()
             if name == "protokoll":
-                zeile["Taetigkeit"] = re.sub(r"((?:Leser|LNr)\s*:?\s*)\d+", r"\1", zeile["Taetigkeit"])
+                zeile["Taetigkeit"] = re.sub(r"((?:Leser|LNr|[Rr]eader|R-No|; No\.|Del-No\.)\s*:?\s*)\d+", r"\1", zeile["Taetigkeit"])
             if person in arten:
-                felder = mit_feld(zeile, arten[person]) if name == "leser" else {LESER[name]}
+                felder = mit_feld(zeile, arten[person], mails[person]) if name == "leser" else {LESER[name]}
                 soll_leser[(person, form(zeile, weg | felder))] += 1
             elif name != "leser":
                 soll_tabelle[form(zeile, weg | {LESER.get(name, "")} | FREITEXT.get(name, set()))] += 1

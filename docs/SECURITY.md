@@ -696,9 +696,11 @@ Beides steht in Anlage 1 der SchDSV (1.4 Anschrift, 1.14 E-Mail der Eltern).
 jedem etwa Geschlecht, Anmeldedatum und Ausleihen je Jahr. Sie stehen in der Auskunft und in keiner
 anderen Antwort, fallen mit der Anonymisierung und mit dem Löschen des Lesers und bleiben beim
 Zusammenführen an der Person. Was ein Feld hat, steht nicht noch einmal darin: Wer ein Feld berichtigt
-oder leert, findet den alten Wert nicht ein zweites Mal. Einzeln löschen lassen sie sich nur in der
+oder leert, findet den alten Wert nicht ein zweites Mal. Die Ausnahme ist `LeserEtkDaten`, der letzte
+Etikettendruck: Er nennt Namen und Anschrift von damals. Einzeln löschen lassen sie sich nur in der
 Datenbank: `UPDATE leser SET altdaten = NULL WHERE id = '…'`. Die Tabelle `altdaten` trägt keinen Leser; nur die
-Bestelldokumente darin nennen Adresse und Nachricht dessen, der bestellt hat.
+Bestelldokumente darin nennen Adresse und Nachricht dessen, der bestellt hat, und ein Freitext an einem
+ausgesonderten Buch kann einen Namen tragen.
 `bemerkung` ist Freitext über die Person: in der Akte, in der Auskunft, mit der Anonymisierung leer.
 
 **Was das System mit der Eltern-E-Mail tut:** Sie wird im Schülerprofil als `mailto:`-Link angezeigt

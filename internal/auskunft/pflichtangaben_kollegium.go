@@ -56,7 +56,7 @@ func dsgvoVerarbeitungsangabenKollegium(f FristWerte) Verarbeitungsangaben {
 			"Protokolle " + fmt.Sprintf("%d", f.ProtokollMonate) + " Monate. Leserdatensatz und Zugangskonto bis zum Ausscheiden; gelöscht werden sie von Hand durch die Schule, das Zugangskonto dabei sofort. " +
 			"Der gelöschte Leserdatensatz liegt 180 Tage im Papierkorb und wird danach automatisch endgültig gelöscht, solange keine Ausleihe und keine unbezahlte Forderung offen ist. " +
 			dsgvoSicherungen,
-		Herkunft:          "Anlage durch die Bibliothek oder die Verwaltung der Zugangskonten, die eigene Anmeldung mit der dienstlichen E-Mail-Adresse oder die Übernahme aus dem bisherigen Bibliotheksprogramm; Protokolleinträge entstehen bei der Arbeit im System",
+		Herkunft:          "Anlage durch die Bibliothek oder die Verwaltung der Zugangskonten, die eigene Anmeldung mit der dienstlichen E-Mail-Adresse oder die Übernahme aus dem bisherigen Bibliotheksprogramm mit Name, Ausweisnummer, Kürzel, Geburtsdatum, Telefon, E-Mail, Bemerkung, Foto, Ausleihen und allen weiteren Angaben, die dort standen; Protokolleinträge entstehen bei der Arbeit im System",
 		Betroffenenrechte: dsgvoBetroffenenrechte,
 	}
 }

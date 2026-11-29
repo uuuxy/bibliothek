@@ -11,10 +11,18 @@ import (
 // Verleih- und Rückgabedatum. Was noch verliehen ist, steht auch dort und kommt aus der Tabelle Verleih
 // (verleih.go); die Historie ergänzt nur, was es dort nicht mehr gibt.
 
+// ausleihtag ist, woran eine zweite Zeile derselben Ausleihe zu erkennen ist.
+type ausleihtag struct{ exemplar, leser, tag string }
+
+func (a Ausleihe) ausleihtag() ausleihtag {
+	return ausleihtag{a.ExemplarID, a.LeserID, a.AusgeliehenAm.Format(time.DateOnly)}
+}
+
 // leseHistorie liest die Tabelle ExemplarHistorie. laufende sind die Ausleihen der Tabelle Verleih.
 //
-// Eine Verlängerung legt in Littera eine neue Zeile an und lässt die alte ohne Rückgabedatum stehen.
-// Sie endet mit der nächsten Ausleihe desselben Buchs.
+// Littera führt manche Ausleihe zweimal: Neben der Zeile mit der Rückgabe oder der laufenden steht eine ohne
+// Rückgabedatum, mit demselben Buch, demselben Leser und demselben Tag. Sie ist keine eigene Ausleihe und
+// kommt nur in die Altdaten. Ohne eine solche andere Zeile endet sie mit der nächsten Ausgabe des Buchs.
 func leseHistorie(r io.Reader, laufende []Ausleihe) ([]Ausleihe, error) {
 	zeilen, err := leseTabelle(r)
 	if err != nil {
@@ -23,14 +31,14 @@ func leseHistorie(r io.Reader, laufende []Ausleihe) ([]Ausleihe, error) {
 	if err := spaltenDa(zeilen, "Buchungsnummer", "Exemplar", "Leser", "Verleih", "Verleihdatum", "Rueckgabedatum"); err != nil {
 		return nil, err
 	}
-	inVerleih := make(map[string]bool, len(laufende))
+	inVerleih, gefuehrt := make(map[string]bool, len(laufende)), make(map[ausleihtag]bool, len(zeilen))
 	ausgaben := map[string][]time.Time{}
 	for _, a := range laufende {
-		inVerleih[a.ID] = true
+		inVerleih[a.ID], gefuehrt[a.ausleihtag()] = true, true
 		ausgaben[a.ExemplarID] = append(ausgaben[a.ExemplarID], a.AusgeliehenAm)
 	}
 
-	var frueher []Ausleihe
+	alle := make([]Ausleihe, 0, len(zeilen))
 	for _, z := range zeilen {
 		am, datiert := datumAus(z["Verleihdatum"])
 		exemplar := strings.TrimSpace(z["Exemplar"])
@@ -42,22 +50,37 @@ func leseHistorie(r io.Reader, laufende []Ausleihe) ([]Ausleihe, error) {
 			LeserID: strings.TrimSpace(z["Leser"]), AusgeliehenAm: am, Zurueckgegeben: true, Frueher: true,
 		}
 		a.RueckgabeAm, _ = datumAus(z["Rueckgabedatum"])
-		ausgaben[exemplar] = append(ausgaben[exemplar], am)
+		gefuehrt[a.ausleihtag()] = gefuehrt[a.ausleihtag()] || a.hatRueckgabe()
+		alle = append(alle, a)
+	}
+	frueher := make([]Ausleihe, 0, len(alle))
+	for _, a := range alle {
+		if !a.hatRueckgabe() && gefuehrt[a.ausleihtag()] {
+			continue
+		}
+		gefuehrt[a.ausleihtag()] = true
+		ausgaben[a.ExemplarID] = append(ausgaben[a.ExemplarID], a.AusgeliehenAm)
 		frueher = append(frueher, a)
 	}
-	beendeVerlaengerte(frueher, ausgaben)
+	beendeOffene(frueher, ausgaben)
 	return frueher, nil
 }
 
-// beendeVerlaengerte setzt die Rückgabe der Ausleihen, die ohne sie stehen blieben: auf die nächste
-// Ausgabe desselben Buchs, sonst auf den Tag der eigenen.
-func beendeVerlaengerte(frueher []Ausleihe, ausgaben map[string][]time.Time) {
+// hatRueckgabe sagt, ob die Zeile eine Rückgabe nennt, die nicht vor der Ausgabe liegt. Ein fehlendes Datum
+// ist time.Time{} und liegt davor.
+func (a Ausleihe) hatRueckgabe() bool {
+	return !a.RueckgabeAm.Before(a.AusgeliehenAm)
+}
+
+// beendeOffene setzt die Rückgabe der Ausleihen, die ohne sie stehen blieben: auf die nächste Ausgabe
+// desselben Buchs, sonst auf den Tag der eigenen.
+func beendeOffene(frueher []Ausleihe, ausgaben map[string][]time.Time) {
 	for _, liste := range ausgaben {
 		slices.SortFunc(liste, func(a, b time.Time) int { return a.Compare(b) })
 	}
 	offen := map[string][]int{}
 	for i, a := range frueher {
-		if a.RueckgabeAm.IsZero() || a.RueckgabeAm.Before(a.AusgeliehenAm) {
+		if !a.hatRueckgabe() {
 			offen[a.ExemplarID] = append(offen[a.ExemplarID], i)
 		}
 	}

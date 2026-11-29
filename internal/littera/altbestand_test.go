@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"bibliothek/internal/repository"
 )
 
 // TestEchterAltbestand prüft die Zuordnung gegen den echten Littera-Export statt gegen
@@ -193,24 +195,23 @@ func pruefeLeserEinordnung(t *testing.T, basis string) []Leser {
 
 	// Das Abgangsjahr kommt aus der Klasse. Eine Klasse ohne Jahrgang („AUS" der Gruppe „Im
 	// Ausland") bekommt beim Schreiben das Jahr für Schüler ohne Klasse, mit Warnung
-	// (personenlauf.abgangsjahr). Eine Klasse mit Ziffer, aus der abgaengerJahr nichts ableitet,
-	// bekäme es still, und die Löschung griffe zur falschen Zeit.
-	const schuljahrEnde = 2027
+	// (personenlauf.abgangsjahr). Eine Klasse mit Ziffer, aus der sich nichts ableiten lässt, bekäme es
+	// still, und die Löschung griffe zur falschen Zeit.
 	ausKlasse, abschlussklassen := 0, 0
 	ohneJahrgang := map[string]int{}
 	for _, s := range schueler {
-		if _, ok := abgaengerJahr(s.Klasse, schuljahrEnde); !ok {
+		if _, _, ok := repository.AbschlussJahrgang(s.Klasse); !ok {
 			ohneJahrgang[s.Klasse]++
 			continue
 		}
 		ausKlasse++
-		if istAbschlussklasse(s.Klasse) {
+		if repository.IstAbschlussklasse(s.Klasse) {
 			abschlussklassen++
 		}
 	}
 	for klasse := range ohneJahrgang {
 		if strings.ContainsAny(klasse, "0123456789") {
-			t.Errorf("Klasse %q trägt einen Jahrgang, aber abgaengerJahr leitet keinen ab: Ihre Schüler bekämen das Jahr für Schüler ohne Klasse", klasse)
+			t.Errorf("Klasse %q trägt einen Jahrgang, aber es leitet sich keiner ab: Ihre Schüler bekämen das Jahr für Schüler ohne Klasse", klasse)
 		}
 	}
 	t.Logf("Abgangsjahr: %d aus der Klasse, davon %d in einer Abschlussklasse (9H/10R/13); ohne Jahrgang mit dem Jahr für Schüler ohne Klasse: %v",

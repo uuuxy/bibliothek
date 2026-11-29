@@ -1,6 +1,7 @@
 package littera
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -40,9 +41,8 @@ func (s *schreiber) schreibeBestellungen(ctx context.Context, ab *Altbestand, be
 	if err != nil {
 		return b, err
 	}
-	lauf := bestelllauf{s: s, bestand: bestand, bericht: &b, jeNummer: map[string]Exemplar{}, jeBestellung: map[string][]Exemplar{}, titel: ab.Titel}
+	lauf := bestelllauf{s: s, bestand: bestand, bericht: &b, jeBestellung: map[string][]Exemplar{}, titel: ab.Titel}
 	for _, e := range ab.Exemplare {
-		lauf.jeNummer[e.Exemplarnummer] = e
 		lauf.jeBestellung[e.BestellungNr] = append(lauf.jeBestellung[e.BestellungNr], e)
 	}
 	for _, bestellung := range ab.Bestellungen {
@@ -64,8 +64,17 @@ type bestelllauf struct {
 	bestand      BestandBericht
 	bericht      *BestellungBericht
 	titel        []Titel
-	jeNummer     map[string]Exemplar
 	jeBestellung map[string][]Exemplar
+}
+
+// bestellzeile ist eine Position, wie sie in die Bestellhistorie kommt.
+type bestellzeile struct {
+	Bestellposition
+	// titelID ist der Titel der Position in Littera, gefunden über eines ihrer Exemplare; leer, wenn keines
+	// mehr im Bestand ist.
+	titelID string
+	// ergaenzt heißt: Die Zeile steht nicht im Dokument, sie sammelt die Exemplare ihres Titels.
+	ergaenzt bool
 }
 
 func (l *bestelllauf) schreibe(ctx context.Context, b Bestellung) error {
@@ -85,7 +94,7 @@ func (l *bestelllauf) schreibe(ctx context.Context, b Bestellung) error {
 	}
 	l.bericht.Geschrieben++
 	for _, p := range positionen {
-		tag, err := l.s.db.Exec(ctx, sqlBestellpositionEinfuegen, id, uebernahme.Nullbar(l.titelDer(p)), p.Titel, p.ISBN, p.Menge, p.Preis)
+		tag, err := l.s.db.Exec(ctx, sqlBestellpositionEinfuegen, id, uebernahme.Nullbar(l.bestand.TitelIDs[p.titelID]), p.Titel, p.ISBN, p.Menge, p.Preis)
 		if err != nil {
 			return err
 		}
@@ -105,40 +114,56 @@ func (l *bestelllauf) schreibe(ctx context.Context, b Bestellung) error {
 	return nil
 }
 
-// positionen sind die Zeilen der Bestellung. Was an Exemplaren zu ihr gehört und in keiner Zeile steht
-// (leseDokument), bekommt eine Zeile je Titel; eine Zeile ohne lesbare Menge zählt ihre Exemplare.
-func (l *bestelllauf) positionen(b Bestellung) []Bestellposition {
+// hatPlatz sagt, ob ein Exemplar des Titels, das das Dokument nicht nennt, zu der Zeile gehört.
+func (z bestellzeile) hatPlatz(titelID string) bool {
+	return z.titelID == titelID && (z.ergaenzt || titelID != "" && len(z.Exemplare) < z.Menge)
+}
+
+// positionen sind die Zeilen der Bestellung. Eine Zeile ohne lesbare Menge zählt ihre Exemplare.
+//
+// Littera vergibt die Nummer eines ausgesonderten Buchs neu. Eine Nummer im Dokument meint deshalb nur ein
+// Exemplar, das an dieser Bestellung hängt.
+func (l *bestelllauf) positionen(b Bestellung) []bestellzeile {
+	titelDer := map[string]string{}
+	for _, e := range l.jeBestellung[b.ID] {
+		titelDer[e.Exemplarnummer] = e.TitelID
+	}
 	genannt := map[string]bool{}
-	var positionen []Bestellposition
+	var zeilen []bestellzeile
 	for _, p := range b.Positionen {
+		z := bestellzeile{Bestellposition: p}
 		for _, nummer := range p.Exemplare {
 			genannt[nummer] = true
+			z.titelID = cmp.Or(z.titelID, titelDer[nummer])
 		}
-		if p.Menge < 1 {
-			p.Menge = len(p.Exemplare)
+		z.Titel = cmp.Or(z.Titel, "[ohne Titel]")
+		if z.Menge < 1 {
+			z.Menge = len(z.Exemplare)
 		}
-		if p.Titel == "" {
-			p.Titel = "[ohne Titel]"
-		}
-		if p.Menge >= 1 {
-			positionen = append(positionen, p)
+		if z.Menge >= 1 {
+			zeilen = append(zeilen, z)
 		}
 	}
-	stelle := map[string]int{}
+	return l.ergaenze(zeilen, b, genannt)
+}
+
+// ergaenze legt die Exemplare dazu, die zur Bestellung gehören und in keiner Zeile stehen (leseDokument):
+// Sie füllen die Zeile ihres Titels bis zu deren Menge, der Rest bekommt eine Zeile je Titel.
+func (l *bestelllauf) ergaenze(zeilen []bestellzeile, b Bestellung, genannt map[string]bool) []bestellzeile {
 	for _, e := range l.jeBestellung[b.ID] {
 		if genannt[e.Exemplarnummer] {
 			continue
 		}
-		i, da := stelle[e.TitelID]
-		if !da {
-			i = len(positionen)
-			stelle[e.TitelID] = i
-			positionen = append(positionen, Bestellposition{Titel: l.titelname(e.TitelID), Preis: e.Preis})
+		i := slices.IndexFunc(zeilen, func(z bestellzeile) bool { return z.hatPlatz(e.TitelID) })
+		if i < 0 {
+			i = len(zeilen)
+			zeilen = append(zeilen, bestellzeile{titelID: e.TitelID, ergaenzt: true,
+				Bestellposition: Bestellposition{Titel: l.titelname(e.TitelID), Preis: e.Preis}})
 		}
-		positionen[i].Menge++
-		positionen[i].Exemplare = append(positionen[i].Exemplare, e.Exemplarnummer)
+		zeilen[i].Exemplare = append(zeilen[i].Exemplare, e.Exemplarnummer)
+		zeilen[i].Menge = max(zeilen[i].Menge, len(zeilen[i].Exemplare))
 	}
-	return positionen
+	return zeilen
 }
 
 func (l *bestelllauf) titelname(id string) string {
@@ -147,15 +172,4 @@ func (l *bestelllauf) titelname(id string) string {
 		return "[ohne Titel, Littera " + id + "]"
 	}
 	return l.titel[i].Haupttitel
-}
-
-// titelDer ist der übernommene Titel einer Position, gefunden über eines ihrer Exemplare; leer, wenn
-// keines mehr im Bestand ist.
-func (l *bestelllauf) titelDer(p Bestellposition) string {
-	for _, nummer := range p.Exemplare {
-		if e, ok := l.jeNummer[nummer]; ok {
-			return l.bestand.TitelIDs[e.TitelID]
-		}
-	}
-	return ""
 }

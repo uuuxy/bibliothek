@@ -101,7 +101,9 @@ Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `litte
 Nummern; als Wort kommen sie mit, wenn die Mappe die Tabellen `Reihe` und `Sprache` trägt.
 **Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt Litteras drei Info-Feldern, das
 Telefon ebenso, beim Kollegium dazu das Geburtsdatum. Die E-Mail eines Schülers kommt als die seiner
-Eltern. Telefon und E-Mail der Schüler darf die Schule nur mit Einwilligung führen (SchDSV, Anlage 1,
+Eltern, die einer Lehrkraft als Adresse ihres Kontos; was kein Feld findet (Praktikum, ein Konto mit anderer
+Adresse, eine schon vergebene, keine Adresse), bleibt in den Altdaten. Das Abgangsjahr rechnet dieselbe
+Regel wie Handanlage und LUSD-Import (`repository.AbgaengerJahrAm`). Telefon und E-Mail der Schüler darf die Schule nur mit Einwilligung führen (SchDSV, Anlage 1,
 1.5 und 1.15).
 **Kürzel und Konten:** Littera hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
 Lesers, sonst im zweiten Titel. Es wird die LDAP-Kennung ihres Kontos, und sie kann sich bei „Mein
@@ -114,8 +116,10 @@ Nachnamen, sonst an der E-Mail, sonst am Namen), bekommt Ausweis und Ausleihen a
 Rolle, Anmeldung und Adresse bleiben (`internal/littera/konten.go`). Passen zwei Konten gleich gut, steht
 die Person für sich, mit Warnung im Protokoll; zusammengeführt wird in der Akte.
 **Frühere Ausleihen:** Aus `ExemplarHistorie` kommt jede zurückgegebene Ausleihe mit Buch, Leser,
-Ausgabe und Rückgabe. Eine Zeile ohne Rückgabe ist in Littera eine verlängerte Ausleihe und endet mit der
-nächsten desselben Buchs. Eine Frist führt Littera dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
+Ausgabe und Rückgabe. Littera führt manche ein zweites Mal ohne Rückgabe (dasselbe Buch, derselbe Leser,
+derselbe Tag, auch zu einer noch laufenden); diese Zeile ist keine eigene Ausleihe und steht nur in den
+Altdaten. Jede andere ohne Rückgabe endet mit der nächsten Ausgabe desselben Buchs. Eine Frist führt
+Littera dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
 Leser es in Littera nicht mehr gibt, der kommt ohne Person. Danach gelten die Löschfristen des Programms
 (Einstellungen → Datenschutz & Sitzung): In der ersten Nacht trennt der Lauf der Lesehistorie, was älter
 ist, von der Person; soll sie bleiben, steht die Frist vor der Übernahme auf 0.
@@ -124,15 +128,19 @@ ist, von der Person; soll sie bleiben, steht die Frist vor der Übernahme auf 0.
 Programms und einem der vier Gründe (`littera.abgangsgrund`). Ohne Zugangsdatum steht es im Abgangsbuch,
 aber in keinem Zugangsbuch.
 **Bestellungen:** Aus `BestellungenMetaData` kommt jede Bestellung mit Bestelldatum in die
-Bestellhistorie (`herkunft = 'littera'`), ihre Exemplare hängen an ihr. Sie warten auf keine Bestätigung,
-und eine Mail geht nicht hinaus. Was keine Bestellung hat, behält seinen Lieferanten am Exemplar; das
+Bestellhistorie (`herkunft = 'littera'`), ihre Exemplare hängen an ihr. Der Einzelpreis ist der nach
+Rabatt, wie er in der Summe und am Exemplar steht; das Dokument nennt den Ladenpreis und die Prozente. Auf
+einen Titel zeigt eine Position nur über ein Exemplar derselben Bestellung, denn Littera vergibt die Nummer
+eines ausgesonderten Buchs neu. Bei einer großen Bestellung schneidet die Mappe das Dokument ab
+(32.767 Zeichen); die fehlenden Exemplare füllen die Zeile ihres Titels, der Rest bekommt eigene. Sie warten
+auf keine Bestätigung, und eine Mail geht nicht hinaus. Was keine Bestellung hat, behält seinen Lieferanten am Exemplar; das
 Zugangsbuch nennt ihn.
 **Altdaten:** Alles, wofür das Programm kein Feld hat, kommt zeilengetreu mit
 (`internal/littera/altdaten.go`): was an einer Person hängt, in `leser.altdaten` (Auskunft, Anonymisierung
 und Zusammenführen kennen die Spalte), alles andere als CSV in Teilen in die Tabelle `altdaten`. Dort
 steht kein Leser: Wer was ausgeliehen hat, steht an der Ausleihe, die Hinweise stehen am Exemplar, und wer
 in Littera gearbeitet hat, kommt nicht mit. Nur die Bestelldokumente nennen Adresse und Nachricht dessen,
-der bestellt hat. Die Oberfläche zeigt die Altdaten nicht; gelesen werden sie in der Datenbank
+der bestellt hat, und ein Freitext an einem ausgesonderten Buch kann einen Namen tragen. Die Oberfläche zeigt die Altdaten nicht; gelesen werden sie in der Datenbank
 (`SELECT inhalt FROM altdaten WHERE tabelle = 'Statistik' ORDER BY teil`).
 **Standorte:** Jedes Exemplar kommt mit seinem
 Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: am Exemplar

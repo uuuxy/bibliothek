@@ -36,12 +36,12 @@ Schalter richtig; der Schreibpfad ist dafür gebaut und geprüft.
 `Buchungsnummer` (Schlüssel) · `Haupttitel` → `titel` · `Untertitel` → `untertitel` ·
 `ISBN` → `isbn` · `Erscheinungsjahr` (Text!) · `Auflage` → `auflage` ·
 `Medienart` (Long → Nachschlagetabelle) ·
-`Verlag` (Long → Nachschlagetabelle, **kein Freitext**) · nicht übernommen, weil das Programm kein
-Feld dafür hat: `Annotation`, `Bemerkung`, `Fussnote`, `Ort`, `Umfang`, `Reihe`, `Sprache`, `Beigaben`,
-`Rueckgabehinweis`
+`Verlag` (Long → Nachschlagetabelle, **kein Freitext**) · ohne eigenes Feld, deshalb bei den Angaben zur
+Herkunft (`erweiterte_eigenschaften`, `littera_…`): `Annotation`, `Bemerkung`, `Fussnote`, `Ort`, `Umfang`,
+`Reihe`, `Sprache`, `Beigaben`, `Rueckgabehinweis` · jede weitere Spalte in den Altdaten
 
 **Systematik** (`Systematik_OG`, `Systematik_UG`, `Systematik_Zuordnung`): die Regalgruppen mit Kürzel
-und Namen, nicht übernommen. Das Kürzel ist der erste Teil der Signatur (`Sig1`), die Namen lassen
+und Namen; sie stehen in den Altdaten. Das Kürzel ist der erste Teil der Signatur (`Sig1`), die Namen lassen
 sich darüber nachtragen. Als Fächer taugen sie nicht: Die Systematik des Programms ist die Fachauswahl
 des Buchformulars.
 
@@ -54,7 +54,7 @@ Spaltenbreite von 50 Zeichen, mit Vermerk im Protokoll.
 Titel, Untertitel und Verfasser kommen ohne Litteras Nichtsortierzeichen: Aus „¬Die¬ schwarze
 Katze" wird „Die schwarze Katze" (`littera.ohneNichtsortierzeichen`). Das Zeichen steht an Titeln
 und an wenigen Verfassern, in den übrigen Tabellen der Übernahme nicht. Litteras Sortiertitel
-(`HaupttitelSort`) kommt nicht mit: Die Titelliste ordnet nach dem Titel, wie er dasteht.
+(`HaupttitelSort`) steht nur in den Altdaten: Die Titelliste ordnet nach dem Titel, wie er dasteht.
 
 Leerraum in Folge liest die Übernahme mit, wie er in Littera steht; die Datenbank speichert
 Titel, Untertitel, Autor und Verlag mit einem Leerzeichen zwischen den Wörtern
@@ -255,14 +255,14 @@ Druck. Sie kommen aus dem Etikettendruck „Barcode – Leser“ (SCRIPTS.md, Ab
 * **Medienart — erledigt** (`leseMedienarten`, gleiche Bauart wie `Verlag`).
 * **Leser — erledigt** (`leseLeser`, `leseLesergruppen`, `nurArt`): Einordnung nach
   `LeserArt`, Klasse aus `Leser_UG`.
-* **Abgangsjahr — erledigt** (`abgaengerJahr`, `istAbschlussklasse`). `schueler.abgaenger_jahr`
-  ist NOT NULL, Litteras `Abmeldedatum` aber nie gefüllt — der Wert wird
-  aus der Klasse gerechnet. Die Abschlussklassen sind **9H, 10R und 13**; die Regel ist
-  nicht neu erfunden, sondern aus `internal/repository/schuljahreswechsel.go` (`is_graduating`) übernommen,
-  damit Import und Schuljahreswechsel dieselbe Aussage treffen. Die Förderstufe rechnet
+* **Abgangsjahr — erledigt** (`repository.AbgaengerJahrAm`). `schueler.abgaenger_jahr`
+  ist NOT NULL, Litteras `Abmeldedatum` aber nie gefüllt — der Wert wird aus der Klasse gerechnet,
+  mit der Regel von Handanlage, LUSD-Import und Versetzung: Die Abschlussklassen sind **9H, 10R und 13**,
+  die Einführungsphase (`ET1`) zählt als Jahrgang 11. Die Förderstufe rechnet
   bewusst mit dem längsten Weg (13): Solange der Schüler da ist, steht das Jahr nur im
   Profil; als Ehemaligen markieren ihn Versetzung und LUSD-Import, und beide setzen dann das
-  tatsächliche Jahr — ein zu spätes kostet nichts, ein zu frühes stünde falsch in der Akte.
+  tatsächliche Jahr — ein zu spätes kostet nichts, ein zu frühes stünde falsch in der Akte. Wer
+  abgegangen ist, trägt das laufende Schuljahr.
   Eine Klasse ohne Jahrgang („AUS") bekommt das Jahr der Handanlage (Kalenderjahr + 5,
   `repository.AbgangsjahrOhneKlasse`) und eine Warnung im Protokoll.
 * **Ausleihen — erledigt** (`leseAusleihen`, `NurOffene`, `OhneExemplar`, `OhneFrist`).

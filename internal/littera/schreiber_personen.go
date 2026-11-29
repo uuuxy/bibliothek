@@ -6,6 +6,7 @@ import (
 	"net/mail"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"bibliothek/internal/pkg/leserart"
 	"bibliothek/internal/repository"
@@ -44,6 +45,8 @@ type Zielleser struct {
 	// kuerzel ist die Kennung, die ein neues bekam.
 	vorhanden, unklar bool
 	kuerzel           string
+	// mitMail: Die E-Mail aus Littera steht an der Person oder an ihrem Konto.
+	mitMail bool
 }
 
 // Der DSGVO-Rahmen dieses Imports, bewusst eng gefasst:
@@ -332,11 +335,12 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		geburtsdatum = &g
 	}
 
-	// lusd_id trägt die Herkunft: schueler hat keine JSONB-Spalte, und ohne eine
-	// wiedererkennbare Marke wäre nach dem Import nicht mehr feststellbar, welche Zeilen
-	// aus Littera stammen — die Wiederholungssperre in PruefeZielbestand hängt daran.
+	// lusd_id trägt die Herkunft: Ohne eine wiedererkennbare Marke wäre nach dem Import nicht mehr
+	// feststellbar, welche Zeilen aus Littera stammen — die Wiederholungssperre in PruefeZielbestand
+	// hängt daran.
 	herkunft := "littera:" + l.ID
 
+	adresse := p.elternMail(l)
 	var id string
 	err := tx.QueryRow(ctx, sqlSchuelerEinfuegen,
 		p.ausweis(l), p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
@@ -346,7 +350,7 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		p.kuerzeNullbar(l, "strasse", l.Strasse, uebernahme.MaxFreitext),
 		p.kuerzeNullbar(l, "plz", l.PLZ, uebernahme.MaxPLZ),
 		p.kuerzeNullbar(l, "ort", l.Ort, uebernahme.MaxFreitext),
-		p.telefon(l), p.elternMail(l), uebernahme.Nullbar(l.Bemerkung),
+		p.telefon(l), adresse, uebernahme.Nullbar(l.Bemerkung),
 	).Scan(&id)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("beim Schüler %s: %w", l.ID, err)
@@ -356,29 +360,26 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 			"Klasse „%s“ nennt keinen Jahrgang, Abgangsjahr %d eingesetzt wie bei der Handanlage; "+
 				"das richtige setzt der Abgang bei Versetzung oder LUSD-Import", l.Klasse, jahr))
 	}
-	return Zielleser{LeserID: id, IstSchueler: true}, nil
+	return Zielleser{LeserID: id, IstSchueler: true, mitMail: adresse != nil}, nil
 }
 
-// abgangsjahr rechnet das Abgangsjahr aus der Klasse.
+// abgangsjahr rechnet das Abgangsjahr aus der Klasse, wie das ganze Programm
+// (repository.AbgaengerJahrAm).
 //
-// Die Gruppe „Abgegangen" trägt als Klassenbezeichnung nur „Ab" — daraus ist nichts
-// abzuleiten. Für sie gilt das laufende Schuljahr: Sie sind bereits weg, ist_abgaenger sagt
+// Für die Gruppe „Abgegangen" gilt das laufende Schuljahr: Sie sind bereits weg, ist_abgaenger sagt
 // die Wahrheit, und das Jahr bestimmt nur noch, ab wann die Löschung greifen darf
 // (repository.praedikatAbgaengerLoeschung).
 //
-// Jede andere Klasse ohne Jahrgang („AUS" der Gruppe „Im Ausland") bekommt, was die
-// Anwendung dafür überall einsetzt, Handanlage wie LUSD-Import (repository.AbgangsjahrOhneKlasse),
-// und rueckfall=true für die Warnung. Ausgelassen fehlten der Schüler und seine Ausleihen; ein
-// Archivieren nach dem Abgangsjahr, das ein geschätztes Jahr gefährlich machte, gibt es nicht
-// (siehe AbgangsjahrOhneKlasse).
+// Eine Klasse ohne Jahrgang („AUS" der Gruppe „Im Ausland") bekommt, was das Programm dafür überall
+// einsetzt (repository.AbgangsjahrOhneKlasse), und rueckfall=true für die Warnung. Ausgelassen fehlten
+// der Schüler und seine Ausleihen; ein Archivieren nach dem Abgangsjahr, das ein geschätztes Jahr
+// gefährlich machte, gibt es nicht.
 func (p *personenlauf) abgangsjahr(l Leser) (jahr int, rueckfall bool) {
-	if jahr, ok := abgaengerJahr(l.Klasse, p.s.opt.SchuljahrEnde); ok {
-		return jahr, false
-	}
 	if l.Art == ArtAbgegangen {
 		return p.s.opt.SchuljahrEnde, false
 	}
-	return repository.AbgangsjahrOhneKlasse(p.s.opt.Jetzt), true
+	_, _, ok := repository.AbschlussJahrgang(l.Klasse)
+	return repository.AbgaengerJahrAm(l.Klasse, p.s.opt.Jetzt), !ok
 }
 
 func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser) (Zielleser, error) {
@@ -386,12 +387,15 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
-	ziel := Zielleser{LeserID: konto.LeserID, vorhanden: konto.LeserID != "", unklar: unklar, kuerzel: p.konten.kuerzel(l)}
+	ziel := Zielleser{LeserID: konto.LeserID, vorhanden: konto.LeserID != "", unklar: unklar, kuerzel: p.konten.kuerzel(l),
+		mitMail: konto.Email == kleinOhneRand(l.EMail)}
 	if !ziel.vorhanden {
+		adresse := p.mailadresse(l)
+		ziel.mitMail = adresse == kleinOhneRand(l.EMail)
 		err = tx.QueryRow(ctx, sqlKontoEinfuegen,
 			p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
 			p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
-			p.mailadresse(l), !p.s.opt.LehrkraefteInaktiv, p.s.opt.Jetzt, ziel.kuerzel,
+			adresse, !p.s.opt.LehrkraefteInaktiv, p.s.opt.Jetzt, ziel.kuerzel,
 		).Scan(&ziel.LeserID)
 		if err != nil {
 			return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
@@ -463,7 +467,7 @@ func (p *personenlauf) elternMail(l Leser) *string {
 		p.s.prot.Warnung(l.ID, l.Lesernummer, "die E-Mail ist keine Adresse; sie steht bei den Altdaten der Person")
 		return nil
 	}
-	return p.kuerzeNullbar(l, "eltern_email", adresse, uebernahme.MaxFreitext)
+	return &adresse
 }
 
 // schreibeOhneKonto legt Praktikum und Fachbereich als Leserzeile ohne Konto an. Ausweis und
@@ -564,16 +568,20 @@ func (p *personenlauf) istErsatzFrei(nummer string) bool {
 // Sammelkonten). Wer die Adresse braucht, findet sie in der Quelldatei neben der Lesernummer.
 func (p *personenlauf) mailadresse(l Leser) string {
 	echt := kleinOhneRand(l.EMail)
-	if echt != "" && !p.belegteMails[echt] {
+	if istMailadresse(echt) && !p.belegteMails[echt] {
 		p.belegteMails[echt] = true
 		return echt
 	}
 	ersatz := "littera-" + l.ID + platzhalterDomain
-	if echt != "" {
-		p.s.prot.Warnung(l.ID, l.Lesernummer, "E-Mail-Adresse bereits vergeben, Platzhalter "+ersatz+" eingesetzt")
-	} else {
+	switch {
+	case echt == "":
 		p.s.prot.Warnung(l.ID, "", "keine E-Mail im Altbestand, Platzhalter "+ersatz+
 			" eingesetzt (benutzer.email ist NOT NULL); vor dem ersten Mailversand nachtragen")
+	case istMailadresse(echt):
+		p.s.prot.Warnung(l.ID, l.Lesernummer, "E-Mail-Adresse bereits vergeben, Platzhalter "+ersatz+" eingesetzt")
+	default:
+		p.s.prot.Warnung(l.ID, l.Lesernummer, "die E-Mail ist keine Adresse; sie steht bei den Altdaten der Person, Platzhalter "+
+			ersatz+" eingesetzt")
 	}
 	p.belegteMails[ersatz] = true
 	return ersatz
@@ -587,10 +595,10 @@ func (p *personenlauf) kuerzeNullbar(l Leser, feld, wert string, grenze int) *st
 	return uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: p.s.prot, QuellID: l.ID, Kennung: l.Lesernummer, Feld: feld, Wert: wert, Max: grenze})
 }
 
-// istMailadresse sagt, ob der Text genau eine Adresse ist.
+// istMailadresse sagt, ob der Text genau eine Adresse ist und in die Spalte passt.
 func istMailadresse(adresse string) bool {
 	gelesen, err := mail.ParseAddress(adresse)
-	return err == nil && gelesen.Address == adresse
+	return err == nil && gelesen.Address == adresse && utf8.RuneCountInString(adresse) <= uebernahme.MaxFreitext
 }
 
 // kleinOhneRand bringt eine Adresse auf die Form, in der benutzer.email verglichen wird.

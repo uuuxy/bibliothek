@@ -8,16 +8,15 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-// Aus der Historie kommt, was die Tabelle Verleih nicht führt. Eine Zeile ohne Rückgabe ist eine
-// verlängerte Ausleihe: Sie endet mit der nächsten desselben Buchs, in der Historie oder in Verleih, und
-// ohne eine am Tag der Ausgabe.
+// Aus der Historie kommt, was die Tabelle Verleih nicht führt. Eine Zeile ohne Rückgabe endet mit der
+// nächsten Ausgabe desselben Buchs, in der Historie oder in Verleih, und ohne eine am Tag der eigenen.
 func TestLeseHistorie(t *testing.T) {
 	tag := func(monat, t int) time.Time { return time.Date(2024, time.Month(monat), t, 0, 0, 0, 0, time.UTC) }
 	laufende := []Ausleihe{{ID: "900", ExemplarID: "E1", LeserID: "L1", AusgeliehenAm: tag(9, 1)}}
 	frueher, err := leseHistorie(strings.NewReader("Buchungsnummer,Exemplar,Leser,Verleih,LeserAnzeige,Rueckgabedatum,Verleihdatum\n"+
 		"1,E1,L1,801,\"Muster Erika 12\",\"06/01/24 00:00:00\",\"05/01/24 00:00:00\"\n"+
-		"2,E1,L2,802,\"Muster Max 13\",,\"07/01/24 00:00:00\"\n"+ // verlängert, endet mit Nr. 3
-		"3,E1,L2,803,\"Muster Max 13\",,\"08/01/24 00:00:00\"\n"+ // verlängert, endet mit der laufenden
+		"2,E1,L2,802,\"Muster Max 13\",,\"07/01/24 00:00:00\"\n"+ // endet mit Nr. 3
+		"3,E1,L2,803,\"Muster Max 13\",,\"08/01/24 00:00:00\"\n"+ // endet mit der laufenden
 		"4,E1,L1,900,\"Muster Erika 12\",,\"09/01/24 00:00:00\"\n"+ // die laufende selbst
 		"5,E2,L9,804,\"Fremd Ida 14\",,\"03/01/24 00:00:00\"\n"+ // keine spätere
 		"6,E2,L9,805,\"Fremd Ida 14\",\"01/01/24 00:00:00\",\"02/01/24 00:00:00\"\n"+ // Rückgabe vor der Ausgabe
@@ -41,5 +40,34 @@ func TestLeseHistorie(t *testing.T) {
 	}
 	if _, err := leseHistorie(strings.NewReader("Buchungsnummer,Exemplar\n1,E1\n"), nil); err == nil {
 		t.Error("eine Historie ohne ihre Spalten ist lesbar")
+	}
+}
+
+// Littera führt manche Ausleihe ein zweites Mal ohne Rückgabe: dasselbe Buch, derselbe Leser, derselbe Tag.
+// Die zweite Zeile ist keine Ausleihe, gleich ob die andere zurückgegeben ist, noch läuft oder vor ihr steht.
+// Zwei mit Rückgabe sind zwei: Das Buch kam am selben Tag zurück und ging noch einmal hinaus.
+func TestLeseHistorieOhneDoppelteZeilen(t *testing.T) {
+	laufende := []Ausleihe{{ID: "900", ExemplarID: "E2", LeserID: "L1", AusgeliehenAm: time.Date(2024, 9, 1, 0, 0, 0, 0, time.UTC)}}
+	frueher, err := leseHistorie(strings.NewReader("Buchungsnummer,Exemplar,Leser,Verleih,Rueckgabedatum,Verleihdatum\n"+
+		"1,E1,L1,801,,\"05/01/24 00:00:00\"\n"+ // Nr. 2 ist dieselbe
+		"2,E1,L1,802,\"06/01/24 00:00:00\",\"05/01/24 00:00:00\"\n"+
+		"3,E2,L1,803,,\"09/01/24 00:00:00\"\n"+ // die laufende unter anderer Nummer
+		"4,E1,L2,804,,\"05/01/24 00:00:00\"\n"+ // anderer Leser
+		"5,E1,L1,805,,\"05/02/24 00:00:00\"\n"+ // anderer Tag
+		"6,E3,L1,806,,\"05/01/24 00:00:00\"\n"+ // anderes Buch
+		"7,E3,L1,807,,\"05/01/24 00:00:00\"\n"+ // Nr. 6 noch einmal
+		"8,E4,L1,808,\"05/01/24 00:00:00\",\"05/01/24 00:00:00\"\n"+
+		"9,E4,L1,809,\"06/01/24 00:00:00\",\"05/01/24 00:00:00\"\n"+
+		"10,E5,L1,810,\"04/01/24 00:00:00\",\"05/01/24 00:00:00\"\n"+ // Rückgabe vor der Ausgabe zählt nicht
+		"11,E5,L1,811,\"06/01/24 00:00:00\",\"05/01/24 00:00:00\"\n"), laufende)
+	if err != nil {
+		t.Fatalf("leseHistorie: %v", err)
+	}
+	var kennungen []string
+	for _, a := range frueher {
+		kennungen = append(kennungen, a.ID)
+	}
+	if diff := cmp.Diff([]string{"2", "4", "5", "6", "8", "9", "11"}, kennungen); diff != "" {
+		t.Errorf("frühere Ausleihen (-erwartet +ist):\n%s", diff)
 	}
 }

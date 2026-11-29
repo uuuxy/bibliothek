@@ -59,6 +59,9 @@ func (l Lauf) FuehreAus(ctx context.Context, pool repository.Datenbank, ab *Altb
 	if err := sperreUebernahme(ctx, tx); err != nil {
 		return Bericht{}, err
 	}
+	if err := planeUeberIndexe(ctx, tx); err != nil {
+		return Bericht{}, err
+	}
 	if l.Pruefe != nil {
 		if err := l.Pruefe(ctx, tx); err != nil {
 			return Bericht{}, err
@@ -89,6 +92,16 @@ func sperreUebernahme(ctx context.Context, tx pgx.Tx) error {
 	}
 	if !frei {
 		return ErrUebernahmeLaeuft
+	}
+	return nil
+}
+
+// planeUeberIndexe lässt die Datenbank während des Laufs jede Zeile über einen Index suchen. Hat sie die
+// Tabellen nach dem Probelauf aufgeräumt, hält sie sie auch dann noch für leer, wenn der Lauf sie füllt,
+// und läse sie für jedes Buch, jeden Fremdschlüssel und jedes Schlagwort von vorn bis hinten.
+func planeUeberIndexe(ctx context.Context, tx pgx.Tx) error {
+	if _, err := tx.Exec(ctx, `SET LOCAL enable_seqscan = off`); err != nil {
+		return fmt.Errorf("planung der datenbank: %w", err)
 	}
 	return nil
 }

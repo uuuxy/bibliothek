@@ -82,7 +82,6 @@ internal/smtptest/text.go: unreachable func: leseText
 # und braucht die echten Altdaten, die nicht im Repo liegen. Den EAN-13 selbst
 # liest seit dem 28.09.2026 etikettZiffern im Schreibpfad (über entschluessele,
 # deshalb steht das hier nicht mehr); barcodeInhalt bleibt die Gegenprobe.
-internal/littera/abgang.go: unreachable func: istAbschlussklasse
 internal/littera/barcode.go: unreachable func: barcodeInhalt
 internal/littera/barcode.go: unreachable func: entschluesseleZiffer
 internal/littera/leser.go: unreachable func: nurArt

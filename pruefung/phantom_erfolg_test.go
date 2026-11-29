@@ -78,6 +78,8 @@ var phantomBestand = map[string]int{
 	"internal/littera/schreiber_ausleihen.go:schreibeAusleihe": 1,
 	// ANALYZE nach der Übernahme: Die Anweisung meldet nie Zeilen.
 	"internal/littera/lauf.go:FuehreAus": 1,
+	// SET LOCAL meldet nie Zeilen.
+	"internal/littera/lauf.go:planeUeberIndexe": 1,
 	// Gerüst der Tests (nur von *_test.go eingebunden): advisory_lock, DROP SCHEMA und das Laden von
 	// schema.sql sind DDL und Aufbau; 0 Zeilen ist dort kein meldbarer Erfolg.
 	"internal/pgtest/pgtest.go:baueTestDB": 3,

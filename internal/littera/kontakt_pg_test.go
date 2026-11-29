@@ -85,3 +85,62 @@ func TestGeburtsdatumImKollegium(t *testing.T) {
 		}
 	}
 }
+
+// Die E-Mail steht entweder an der Person oder an ihrem Konto oder in den Altdaten, nie nirgends und nie
+// zweimal. Was keine Adresse ist oder nicht in die Spalte passt, wird keine Kontoadresse.
+func TestMailOhneFeldStehtInDenAltdaten(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, protokoll := testSchreiber(t, pool, nil)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `INSERT INTO benutzer (vorname, nachname, email, rolle) VALUES
+		('Vera', 'Vorhanden', 'vera@schule.example', 'kollegium'), ('Gerd', 'Gleich', 'Gerd@example.org', 'kollegium')`); err != nil {
+		t.Fatal(err)
+	}
+	mit := func(l Leser, vorname, nachname, mail string) Leser {
+		l.Vorname, l.Nachname, l.EMail = vorname, nachname, mail
+		return l
+	}
+	lang := strings.Repeat("a", 250) + "@example.org"
+	liste := []Leser{
+		mit(leser("1", "101", "07H1", ArtSchueler), "Kim", "Kind", "kind@example.org"),
+		mit(leser("2", "102", "07H1", ArtSchueler), "Lu", "Lang", lang),
+		mit(leser("3", "103", "", ArtLehrkraft), "Nora", "Neu", " Nora@Example.org "),
+		mit(leser("4", "104", "", ArtLehrkraft), "Kai", "Kaputt", "keine Adresse"),
+		mit(leser("5", "105", "", ArtLehrkraft), "Zoe", "Zweit", "nora@example.org"),
+		mit(leser("6", "106", "", ArtLehrkraft), "Vera", "Vorhanden", "vera@privat.example"),
+		mit(leser("7", "107", "", ArtLehrkraft), "Gerd", "Gleich", "gerd@example.org"),
+		mit(leser("8", "108", "", ArtPraktikum), "Pia", "Praktikum", "pia@example.org"),
+		mit(leser("9", "109", "", ArtLehrkraft), "Lena", "Laenge", lang),
+	}
+	zeilen := "Buchungsnummer,Lesernummer,eMail\n"
+	for _, l := range liste {
+		zeilen += l.ID + "," + l.Lesernummer + ",\"" + l.EMail + "\"\n"
+	}
+	ab := &Altbestand{Leser: liste, quelle: schreibeExport(t, map[string]string{dateiLeser: zeilen})}
+	bericht, err := s.schreibePersonen(ctx, ab)
+	if err != nil || bericht.Uebersprungen != 0 {
+		t.Fatalf("schreibePersonen: %v, übersprungen %d", err, bericht.Uebersprungen)
+	}
+	if altdaten, err := s.schreibeAltdaten(ctx, ab, bericht); err != nil || altdaten.Leser != len(liste) {
+		t.Fatalf("schreibeAltdaten: %v, %d Leser, erwartet %d", err, altdaten.Leser, len(liste))
+	}
+	for ausweis, want := range map[string]string{
+		"101": "kind@example.org||-", "102": "-||" + lang, "103": "-|nora@example.org|-", "104": "-|littera-4@littera.invalid|keine Adresse",
+		"105": "-|littera-5@littera.invalid|nora@example.org", "106": "-|vera@schule.example|vera@privat.example",
+		"107": "-|Gerd@example.org|-", "108": "-||pia@example.org", "109": "-|littera-9@littera.invalid|" + lang,
+	} {
+		var got string
+		if err := pool.QueryRow(ctx, `SELECT concat_ws('|', coalesce(l.eltern_email, '-'), coalesce(b.email, ''),
+			coalesce(l.altdaten->0->'Leser'->0->>'eMail', '-')) FROM leser l LEFT JOIN benutzer b ON b.leser_id = l.id WHERE l.barcode_id = $1`,
+			ausweis).Scan(&got); err != nil {
+			t.Fatalf("Ausweis %s: %v", ausweis, err)
+		}
+		if got != want {
+			t.Errorf("Ausweis %s: Feld, Konto, Altdaten = %q, erwartet %q", ausweis, got, want)
+		}
+	}
+	if n := strings.Count(protokoll(), "die E-Mail ist keine Adresse"); n != 3 {
+		t.Errorf("das Protokoll nennt %d unbrauchbare E-Mails, erwartet 3", n)
+	}
+}

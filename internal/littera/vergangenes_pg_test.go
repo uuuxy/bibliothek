@@ -21,13 +21,15 @@ func probeExport(t *testing.T) fs.FS {
 			"1,17,101,123,1,\"05/03/07 00:00:00\",39,7,5,12.5,\"Fremde Kraft\",\"von Wanda\",\"von Wanda\",\"von Wanda\"\n" +
 			"2,17,102,123,1,\"05/03/07 00:00:00\",40,7,0,,\n" +
 			"3,18,103,123,1,\"05/03/07 00:00:00\",39,7,0,,\n" +
-			"4,18,104,123,1,\"05/03/07 00:00:00\",40,0,0\n",
+			"4,18,104,123,1,\"05/03/07 00:00:00\",40,0,0\n" +
+			"5,18,999,123,1,\"05/03/08 00:00:00\",40,0,0\n",
 		dateiLeser: "Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe,Adresse,PLZ,Ort,Geburtsdatum,Telefon,eMail,Geschlecht,Kennwort,Zugriff_von,SperrenBegründung,GesperrtAm,GesperrtVon\n" +
 			"5,2001,\"Anna\",\"Probe\",30,\"Musterweg 1\",\"12345\",\"Musterstadt\",\"05/06/12 00:00:00\",\"06000 1\",\"anna@example.org\",1,\"geheim1\",\"Fremde Kraft\",\"Zettel\",,\n" +
 			"6,2002,\"Lea\",\"Lehrkraft\",31,\"Lehrerweg 2\",\"54321\",\"Lehrstadt\",\"05/06/70 00:00:00\",\"06000 2\",\"keine Adresse\",2,\"geheim2\",,,,\n" +
 			"7,2003,\"Gerd\",\"Gesperrt\",30,,,,,,,1,\"geheim3\",,\"Buch weg\",\"01/02/24 00:00:00\",\"Fremde Kraft\"\n" +
-			"8,2004,,,0,,,,,,,0,,,,,\n",
-		dateiLeserUG: "Buchungsnummer,KurzBez,Untergruppe\n30,\"07H1\",\"Schüler\"\n31,\"Le\",\"Lehrer\"\n",
+			"8,2004,,,0,,,,,,,0,,,,,\n" +
+			"9,2005,\"Paul\",\"Praktikum\",32,,,,,,\"fach@example.org\",1,,,,,\n",
+		dateiLeserUG: "Buchungsnummer,KurzBez,Untergruppe\n30,\"07H1\",\"Schüler\"\n31,\"Le\",\"Lehrer\"\n32,\"Pr\",\"Praktikant\"\n",
 		dateiVerleih: "Buchungsnummer,Exemplar,Leser,Verleihdatum,Rückgabedatum,Zurückgegeben,Verlängerung,Mahnungen\n" +
 			"900,1,5,\"09/01/24 00:00:00\",\"07/31/25 00:00:00\",0,2,0\n" +
 			"901,4,5,\"10/01/24 00:00:00\",\"07/31/25 00:00:00\",0,0,0\n" +
@@ -36,14 +38,15 @@ func probeExport(t *testing.T) fs.FS {
 			"1,1,5,801,\"Probe Anna 2001\",\"06/01/24 00:00:00\",\"05/01/24 00:00:00\"\n" +
 			"2,2,6,802,\"Lehrkraft Lea 2002\",\"06/02/24 00:00:00\",\"05/02/24 00:00:00\"\n" +
 			"3,2,99,803,\"Weg Wanda 1999\",\"03/02/24 00:00:00\",\"02/02/24 00:00:00\"\n" +
-			"4,1,5,900,\"Probe Anna 2001\",,\"09/01/24 00:00:00\"\n",
+			"4,1,5,900,\"Probe Anna 2001\",,\"09/01/24 00:00:00\"\n" +
+			"5,1,5,804,\"Probe Anna 2001\",,\"05/01/24 00:00:00\"\n",
 		dateiAbgang: "Buchungsnummer,Exemplarnummer,Abgangsdatum,Loeschbegruendung,Systematik,Haupttitel,Eigentumsvermerk,Status,Zugangsdatum,Bemerkung\n" +
 			"1,42,\"02/03/15 00:00:00\",\"Verlust\",\"LMF Deu 7\",\"Altes Buch\",,1,\"05/06/10 00:00:00\",\"Einband rot\"\n" +
 			"2,43,\"02/04/15 00:00:00\",,\"Ea\",\"Sehr altes Buch\",\"Förderverein\",0,,\n" +
 			"3,44,\"02/05/15 00:00:00\",\"falsch angelegt\",\"Ea\",\"Nie gekommen\",,3,,\n",
 		dateiLieferant: "Buchungsnummer,Name\n39,\"Buchhandlung Muster\"\n40,\"Verlag direkt\"\n",
 		dateiBestellungen: "Buchungsnummer,BestellDatum,LieferantenId,DirekterwerbOrderDocument\n" +
-			"7,\"03/04/07 00:00:00\",39,\"<Bestellung bestellwert=\"\"19.5\"\"><Position isbn=\"\"978-3-16\"\" haupttitel=\"\"Ein Buch\"\" preis=\"\"9.75\"\" menge=\"\"2\"\">" +
+			"7,\"03/04/07 00:00:00\",39,\"<Bestellung bestellwert=\"\"19.5\"\"><Position isbn=\"\"978-3-16\"\" haupttitel=\"\"Ein Buch\"\" preis=\"\"9.75\"\" rabatt=\"\"12\"\" menge=\"\"2\"\">" +
 			"<Exemplare><Ex en=\"\"999\"\"/><Ex en=\"\"101\"\"/></Exemplare></Position><Position haupttitel=\"\"\"\" menge=\"\"x\"\"><Exemplare><Ex en=\"\"103\"\"/></Exemplare></Position>" +
 			"<Position haupttitel=\"\"Leer\"\" menge=\"\"0\"\"/></Bestellung>\"\n" +
 			"8,,39,\n" +
@@ -58,7 +61,11 @@ func probeExport(t *testing.T) fs.FS {
 		"verrechnung.csv":         "Buchungsnummer,Leser,Betrag,Text\n1,5,2.5,\"Ersatz Atlas\"\n2,99,4,\"Ersatz für Wanda\"\n",
 		"mahnhistorie.csv":        "Buchungsnummer,Leser,Text\n1,99,\"Mahnung an Wanda\"\n",
 		"protokoll.csv": "Buchungsnummer,Modul,Benutzer,Taetigkeit,Zugriff_von\n" +
-			"1,VERLEIH,\"Fremde Kraft\",\"Verleih (Exemplar 1 an Leser 5)\",\"Fremde Kraft\"\n2,LESER,\"Fremde Kraft\",\"Änderung; LNr: 2001, BibNr: 123\",\n",
+			"1,VERLEIH,\"Fremde Kraft\",\"Verleih (Exemplar 1 an Leser 5)\",\"Fremde Kraft\"\n2,LESER,\"Fremde Kraft\",\"Änderung; LNr: 2001, BibNr: 123\",\n" +
+			"3,VERLEIH,,\"Return (copy 1 from reader 2001)\",\n4,LESER,,\"Change; No.: 2001, BibNr: 123\",\n" +
+			"5,LESER,,\"Reader no. Was changed; R-No:2001, BibNr: 123\",\n6,LESER,,\"Deletion; Del-No. 2001\",\n7,KATALOG,,\"Löschung; Nr.: 2001\",\n",
+		"leseretkdaten.csv": "Buchungsnummer,Titel,Vorname,Nachname,Adresse,PLZ,Ort,TerminalNr,Abs1,Abs2\n" +
+			"5,,\"Anna\",\"Vorher\",\"Altweg 3\",\"12345\",\"Musterstadt\",1,,\n99,,\"Wanda\",\"Weg\",\"Fortweg 4\",\"12345\",\"Wandadorf\",2,,\n",
 		"beleg_exemplare.csv":       "Buchungsnummer,Exemplar,Beleg,Datum\n1,1,77,\"05/01/24 00:00:00\"\n",
 		"registeredworkstation.csv": "Buchungsnummer,WinBenutzer,Computername,WorkstationKey\n1,\"fkraft\",\"THEKE\",\"schluessel\"\n",
 		"stati.csv":                 "Buchungsnummer,Status,Text\n",
@@ -134,7 +141,7 @@ func TestFruehereAusleihenKommenMit(t *testing.T) {
 }
 
 // Eine frühere Ausleihe, deren Buch nicht angekommen ist, steht als FEHLER im Protokoll, und der Lauf gilt
-// nicht als vollständig.
+// nicht als vollständig. Den Zahlen ist trotzdem zu trauen: Was als geschrieben gemeldet ist, steht da.
 func TestFruehereAusleiheOhneExemplar(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -151,8 +158,11 @@ func TestFruehereAusleiheOhneExemplar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("schreibeAusleihen: %v", err)
 	}
-	if b.Frueher != 1 || b.FrueherOhneLeser != 1 || b.AbgleichOK {
-		t.Errorf("Bericht = %d früher, %d ohne Leser, Abgleich %t; erwartet 1, 1, false", b.Frueher, b.FrueherOhneLeser, b.AbgleichOK)
+	if b.QuellFrueher != 2 || b.Frueher != 1 || b.FrueherOhneLeser != 1 || !b.AbgleichOK {
+		t.Errorf("Bericht = %d früher von %d, %d ohne Leser, Abgleich %t; erwartet 1 von 2, 1, true", b.Frueher, b.QuellFrueher, b.FrueherOhneLeser, b.AbgleichOK)
+	}
+	if n := s.prot.FehlerAnzahl(); n != 1 {
+		t.Errorf("%d Fehler, erwartet 1: Der Lauf gälte sonst als vollständig", n)
 	}
 	if text := protokoll(); !strings.Contains(text, "FEHLER") || !strings.Contains(text, "E77") {
 		t.Errorf("das Protokoll nennt das fehlende Exemplar nicht:\n%s", text)
@@ -212,12 +222,12 @@ func TestBestellungenKommenMit(t *testing.T) {
 	}
 	zeilen := texte(t, pool, `SELECT concat_ws('|', p.titel_name, p.isbn, p.menge, p.einzelpreis, coalesce(t.titel, '-'))
 		FROM bestellungen_positionen p LEFT JOIN buecher_titel t ON t.id = p.titel_id ORDER BY p.titel_name, p.menge`)
-	if diff := cmp.Diff([]string{"Ein Buch||1|0.00|Ein Buch", "Ein Buch|978-3-16|2|9.75|Ein Buch", "Weg||3|4.00|-", "[ohne Titel]||1|0.00|Dasselbe"}, zeilen); diff != "" {
+	if diff := cmp.Diff([]string{"Ein Buch||1|0.00|Ein Buch", "Ein Buch|978-3-16|2|8.58|Ein Buch", "Weg||3|4.00|-", "[ohne Titel]||1|0.00|Dasselbe"}, zeilen); diff != "" {
 		t.Errorf("Positionen (-erwartet +ist):\n%s", diff)
 	}
 	exemplare := texte(t, pool, `SELECT concat_ws('|', erweiterte_eigenschaften->>'littera_exemplarnr', bestellung_id IS NOT NULL,
 		coalesce(erweiterte_eigenschaften->>'littera_lieferant', '-')) FROM buecher_exemplare ORDER BY 1`)
-	if diff := cmp.Diff([]string{"101|t|Buchhandlung Muster", "102|t|Verlag direkt", "103|t|Buchhandlung Muster", "104|f|Verlag direkt"}, exemplare); diff != "" {
+	if diff := cmp.Diff([]string{"101|t|Buchhandlung Muster", "102|t|Verlag direkt", "103|t|Buchhandlung Muster", "104|f|Verlag direkt", "999|f|Verlag direkt"}, exemplare); diff != "" {
 		t.Errorf("Exemplare (-erwartet +ist):\n%s", diff)
 	}
 }
@@ -251,16 +261,20 @@ func TestAltdatenKommenMit(t *testing.T) {
 		teile[kopf] = inhalt
 	}
 	for kopf, want := range map[string]string{
-		"Exemplar:1:4": "Buchungsnummer,Titel,Exemplarnummer,Bibliotheksnummer,Status,Zugangsdatum,Lieferant,BestellungenMetaDataId,Listenpreis\n" +
+		"Exemplar:1:5": "Buchungsnummer,Titel,Exemplarnummer,Bibliotheksnummer,Status,Zugangsdatum,Lieferant,BestellungenMetaDataId,Listenpreis\n" +
 			"1,17,101,123,1,05/03/07 00:00:00,39,7,12.5\n2,17,102,123,1,05/03/07 00:00:00,40,7,\n" +
-			"3,18,103,123,1,05/03/07 00:00:00,39,7,\n4,18,104,123,1,05/03/07 00:00:00,40,0,\n",
+			"3,18,103,123,1,05/03/07 00:00:00,39,7,\n4,18,104,123,1,05/03/07 00:00:00,40,0,\n" +
+			"5,18,999,123,1,05/03/08 00:00:00,40,0,\n",
 		"Verleih:1:3": "Buchungsnummer,Exemplar,Verleihdatum,Rückgabedatum,Zurückgegeben,Verlängerung,Mahnungen\n" +
 			"900,1,09/01/24 00:00:00,07/31/25 00:00:00,0,2,0\n901,4,10/01/24 00:00:00,07/31/25 00:00:00,0,0,0\n" +
 			"902,4,11/01/24 00:00:00,07/31/25 00:00:00,0,0,0\n",
-		"Leser_Akt:1:1":             "Buchungsnummer,Jahr,Ausleihen\n3,2010,3\n",
-		"Verrechnung:1:1":           "Buchungsnummer,Betrag\n2,4\n",
-		"Mahnhistorie:1:1":          "Buchungsnummer\n1\n",
-		"Protokoll:1:2":             "Buchungsnummer,Modul,Taetigkeit\n1,VERLEIH,Verleih (Exemplar 1 an Leser )\n2,LESER,\"Änderung; LNr: , BibNr: 123\"\n",
+		"Leser_Akt:1:1":    "Buchungsnummer,Jahr,Ausleihen\n3,2010,3\n",
+		"Verrechnung:1:1":  "Buchungsnummer,Betrag\n2,4\n",
+		"Mahnhistorie:1:1": "Buchungsnummer\n1\n",
+		"Protokoll:1:7": "Buchungsnummer,Modul,Taetigkeit\n1,VERLEIH,Verleih (Exemplar 1 an Leser )\n2,LESER,\"Änderung; LNr: , BibNr: 123\"\n" +
+			"3,VERLEIH,Return (copy 1 from reader )\n4,LESER,\"Change; No.: , BibNr: 123\"\n" +
+			"5,LESER,\"Reader no. Was changed; R-No:, BibNr: 123\"\n6,LESER,Deletion; Del-No. \n7,KATALOG,Löschung; Nr.: 2001\n",
+		"LeserEtkDaten:1:1":         "TerminalNr\n2\n",
 		"Beleg_Exemplare:1:1":       "Buchungsnummer,Exemplar,Datum\n1,1,05/01/24 00:00:00\n",
 		"RegisteredWorkstation:1:1": "Buchungsnummer,Computername\n1,THEKE\n",
 	} {
@@ -269,7 +283,7 @@ func TestAltdatenKommenMit(t *testing.T) {
 		}
 	}
 	alles := strings.Join(texte(t, pool, `SELECT inhalt FROM altdaten`), "\n")
-	for _, person := range []string{"Anna", "Probe", "Lehrkraft", "Wanda", "Musterweg", "geheim", "Fremde Kraft", "fkraft", "schluessel", "Gerd"} {
+	for _, person := range []string{"Anna", "Probe", "Lehrkraft", "Wanda", "Musterweg", "Altweg", "Fortweg", "Wandadorf", "Vorher", "fach@", "geheim", "Fremde Kraft", "fkraft", "schluessel", "Gerd"} {
 		if strings.Contains(alles, person) {
 			t.Errorf("die Tabelle altdaten nennt %q", person)
 		}
@@ -280,8 +294,8 @@ func TestAltdatenKommenMit(t *testing.T) {
 		}
 	}
 
-	var anna, lea, gerd []map[string][]map[string]string
-	for nummer, ziel := range map[string]*[]map[string][]map[string]string{"2001": &anna, "2002": &lea, "2003": &gerd} {
+	var anna, lea, gerd, paul []map[string][]map[string]string
+	for nummer, ziel := range map[string]*[]map[string][]map[string]string{"2001": &anna, "2002": &lea, "2003": &gerd, "2005": &paul} {
 		var roh []byte
 		if err := pool.QueryRow(context.Background(), `SELECT altdaten FROM leser WHERE barcode_id = $1`, nummer).Scan(&roh); err != nil {
 			t.Fatalf("Leser %s: %v", nummer, err)
@@ -293,7 +307,8 @@ func TestAltdatenKommenMit(t *testing.T) {
 	// Was ein Feld hat, steht nicht noch einmal da: beim Schüler Anschrift und E-Mail, beim Gesperrten der
 	// Grund. Im Kollegium hat die Anschrift keins, und eine E-Mail, die keine ist, auch nicht.
 	if diff := cmp.Diff([]map[string][]map[string]string{{
-		"Leser": {{"Buchungsnummer": "5", "Lesernummer": "2001", "Lesergruppe": "30", "Geschlecht": "1", "SperrenBegründung": "Zettel"}},
+		"Leser":         {{"Buchungsnummer": "5", "Lesernummer": "2001", "Lesergruppe": "30", "Geschlecht": "1", "SperrenBegründung": "Zettel"}},
+		"LeserEtkDaten": {{"Vorname": "Anna", "Nachname": "Vorher", "Adresse": "Altweg 3", "PLZ": "12345", "Ort": "Musterstadt", "TerminalNr": "1"}},
 		"Leser_Akt": {{"Buchungsnummer": "1", "Jahr": "2023", "Ausleihen": "4"},
 			{"Buchungsnummer": "2", "Jahr": "2024", "Ausleihen": "7"}},
 		"Verrechnung": {{"Buchungsnummer": "1", "Betrag": "2.5", "Text": "Ersatz Atlas"}},
@@ -307,7 +322,12 @@ func TestAltdatenKommenMit(t *testing.T) {
 	if diff := cmp.Diff([]map[string][]map[string]string{{"Leser": {{"Buchungsnummer": "7", "Lesernummer": "2003", "Lesergruppe": "30", "Geschlecht": "1"}}}}, gerd); diff != "" {
 		t.Errorf("Altdaten des Gesperrten (-erwartet +ist):\n%s", diff)
 	}
-	if a := b.Altdaten; a.Tabellen != 26 || a.Leser != 3 || a.LeserZeile != 6 || a.OhnePerson != 4 || a.IstZeilen != a.Zeilen || a.IstLeser != 3 {
+	// Das Praktikum hat kein Konto und damit kein Feld für die E-Mail.
+	if diff := cmp.Diff([]map[string][]map[string]string{{"Leser": {{"Buchungsnummer": "9", "Lesernummer": "2005", "Lesergruppe": "32",
+		"eMail": "fach@example.org", "Geschlecht": "1"}}}}, paul); diff != "" {
+		t.Errorf("Altdaten des Praktikums (-erwartet +ist):\n%s", diff)
+	}
+	if a := b.Altdaten; a.Tabellen != 27 || a.Leser != 4 || a.LeserZeile != 8 || a.OhnePerson != 5 || a.IstZeilen != a.Zeilen || a.IstLeser != 4 {
 		t.Errorf("Bericht der Altdaten: %+v", a)
 	}
 }

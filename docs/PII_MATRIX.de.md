@@ -25,7 +25,7 @@ Das Antwort-Gate prüft auch den Kopf: Eine Antwort ab Stufe 1
 muss `Cache-Control: no-store` tragen, damit der Browser sie nicht ablegt
 (`pruefeKeinAblegen`), ebenso eine Route der Stufe 0, deren Adresse eine
 Personenkennung trägt (`adresseTraegtPersonendaten`, zurzeit `GET /api/barcode`).
-Stand: 26.11.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
+Stand: 29.11.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
 stichprobenartig am laufenden System belegt; neue und geänderte Routen sind danach am Code
 nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 
@@ -120,7 +120,7 @@ ausschließlich hinter `view_students`/`manage_students_admin`.
 | `POST /api/buecher/titel/{id}/neue-auflage`          | create_orders       | 0     | Titeldaten (Auflagen desselben Buchs mit Bestandszahlen, ohne Schüler-Join)                                                                                                                                    |
 | `GET /api/buecher/titel/suche`                       | view_books          | 0     | Titelsuche (KatalogAbfragen.FindeTitelUnscharf) für Bildschirme außerhalb der Theke; nur Titel                                                                                                                 |
 | `GET /api/buecher/exemplare/erkennen`                | view_books          | 0     | Exemplar zu einer Nummer für die Suche im Medienkatalog (service.ErkenneExemplar): Kennung, Titel, Barcode; ohne Ausweise                                                                                      |
-| `GET /api/buecher/titel/{id}/exemplare`              | view_books          | 0     | Exemplare ohne Schüler-Join, je Exemplar mit Standort (5.53) und Zustandsnotiz. Die Notiz ist Freitext der Bücherei; Hinweise aus Littera, die eine Person nennen, nimmt die Übernahme aus (SCRIPTS.md, Abschnitt 1)                                                                                                                                                   |
+| `GET /api/buecher/titel/{id}/exemplare`              | view_books          | 0     | Exemplare ohne Schüler-Join, je Exemplar mit Standort (5.53) und Zustandsnotiz. Die Notiz ist Freitext der Bücherei; ein Hinweis aus Littera kommt im Wortlaut mit und kann eine Person nennen (SCRIPTS.md, Abschnitt 1)                                                                                                                                                   |
 | `GET /api/lmf-termine`                               | Sitzung             | 0     | LMF-Plan: Datum, Stunde, Art, Klassennamen, Vermerk — kein Schülerbezug (Kollegium liest ihn im Portal)                                                                                                        |
 | `GET /api/lmf-termine/pdf`                           | Sitzung             | 0     | derselbe Plan als PDF (nur veröffentlichte Pläne, Migration 100)                                                                                                                                               |
 | `GET /api/lmf-termine/entwurf/pdf`                   | edit_books          | 0     | derselbe Plan als PDF samt unveröffentlichtem Entwurf — zur Abnahme durch die Schulleitung                                                                                                                     |

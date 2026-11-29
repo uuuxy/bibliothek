@@ -2,6 +2,7 @@ package littera
 
 import (
 	"context"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -179,6 +180,50 @@ func TestSchuelerOhneJahrgangBekommtDenRueckfall(t *testing.T) {
 	}
 	if text := protokoll(); !strings.Contains(text, "Klasse „AUS“ nennt keinen Jahrgang, Abgangsjahr 2031") {
 		t.Errorf("die Warnung muss Klasse und eingesetztes Jahr nennen:\n%s", text)
+	}
+}
+
+// Das Abgangsjahr rechnet dieselbe Regel wie bei Handanlage und LUSD-Import, auch für die Einführungsphase
+// und für Klassen ohne Zweig. Wer abgegangen ist, trägt das laufende Schuljahr, gleich welche Klasse.
+func TestAbgangsjahrWieImProgramm(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, protokoll := testSchreiber(t, pool, nil) // Stichtag 04.08.2026, Schuljahr 2026/27
+
+	faelle := []struct {
+		klasse string
+		art    LeserArt
+		want   int
+	}{
+		{"09H1", ArtSchueler, 2027}, {"07R2", ArtSchueler, 2030}, {"10G4", ArtSchueler, 2030}, {"05F1", ArtSchueler, 2035},
+		{"13T5", ArtSchueler, 2027}, {"ET1", ArtSchueler, 2029}, {"ETX", ArtSchueler, 2029}, {"13", ArtSchueler, 2027}, {"8a", ArtSchueler, 2032},
+		{"04NEU", ArtSchueler, 2036}, {"10H1", ArtSchueler, 2027}, {"IKL1", ArtSchueler, 2031},
+		{"Ab", ArtAbgegangen, 2027}, {"ET9abg", ArtAbgegangen, 2027}, {"07R2", ArtAbgegangen, 2027},
+	}
+	ab := &Altbestand{}
+	for i, f := range faelle {
+		ab.Leser = append(ab.Leser, leser(strconv.Itoa(i), strconv.Itoa(500+i), f.klasse, f.art))
+	}
+	if bericht, err := s.schreibePersonen(context.Background(), ab); err != nil || bericht.Schueler != len(faelle) {
+		t.Fatalf("schreibePersonen: %v, %d Schüler, erwartet %d", err, bericht.Schueler, len(faelle))
+	}
+	for i, f := range faelle {
+		var jahr int
+		if err := pool.QueryRow(context.Background(), `SELECT abgaenger_jahr FROM leser WHERE barcode_id = $1`,
+			strconv.Itoa(500+i)).Scan(&jahr); err != nil {
+			t.Fatal(err)
+		}
+		if jahr != f.want {
+			t.Errorf("Klasse %s (%v): Abgangsjahr %d, erwartet %d", f.klasse, f.art, jahr, f.want)
+		}
+		if f.art == ArtSchueler {
+			if soll := repository.AbgaengerJahrAm(f.klasse, s.opt.Jetzt); jahr != soll {
+				t.Errorf("Klasse %s: Abgangsjahr %d, das Programm rechnet %d", f.klasse, jahr, soll)
+			}
+		}
+	}
+	if n := strings.Count(protokoll(), "nennt keinen Jahrgang"); n != 1 {
+		t.Errorf("%d Klassen ohne Jahrgang gemeldet, erwartet nur IKL1", n)
 	}
 }
 

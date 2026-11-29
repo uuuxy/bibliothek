@@ -181,14 +181,18 @@ pruefe "$abweichend von $verglichen" "0 von $(zahl ausgesondert)" \
 	"jedes ausgesonderte Buch steht im Abgangsbuch wie in Littera ($nie nie eingetroffene nur in den Altdaten)"
 sql "SELECT json_build_array((b.bestelldatum AT TIME ZONE 'UTC')::date, b.gesamtbetrag::text, coalesce((SELECT string_agg(
 	e.erweiterte_eigenschaften->>'littera_id', ' ' ORDER BY e.erweiterte_eigenschaften->>'littera_id' COLLATE \"C\")
-	FROM buecher_exemplare e WHERE e.bestellung_id = b.id), '')) FROM bestellungen_verlauf b" >"$ARBEIT/bestellungen.txt"
+	FROM buecher_exemplare e WHERE e.bestellung_id = b.id), ''), (SELECT coalesce(json_agg(json_build_array(p.titel_name,
+	coalesce(p.isbn, ''), p.menge, p.einzelpreis::text, coalesce(t.erweiterte_eigenschaften->>'littera_id', ''))), '[]')
+	FROM bestellungen_positionen p LEFT JOIN buecher_titel t ON t.id = p.titel_id WHERE p.bestellung_id = b.id))
+	FROM bestellungen_verlauf b" >"$ARBEIT/bestellungen.txt"
 vergleich="$(alles bestellung "$ARBEIT/bestellungen.txt")" || abbruch "Vergleich der Bestellungen scheiterte"
-read -r abweichend verglichen exemplare <<<"$vergleich"
+read -r abweichend verglichen exemplare positionen <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl bestellungen)" \
-	"jede Bestellung steht mit Tag, Betrag und ihren Exemplaren da wie in Littera ($exemplare Exemplare)"
+	"jede Bestellung steht mit Tag, Betrag, Exemplaren und Positionen da wie in Littera ($exemplare Exemplare, $positionen Positionen)"
 sql "SELECT json_build_object('tabelle', tabelle, 'teil', teil, 'zeilen', zeilen, 'inhalt', inhalt) FROM altdaten ORDER BY tabelle, teil" \
 	>"$ARBEIT/altdaten.txt"
-sql "SELECT json_build_object('art', art, 'altdaten', altdaten) FROM leser WHERE altdaten IS NOT NULL" >"$ARBEIT/altdaten_leser.txt"
+sql "SELECT json_build_object('art', l.art, 'mail', coalesce(b.email, ''), 'altdaten', l.altdaten)
+	FROM leser l LEFT JOIN benutzer b ON b.leser_id = l.id WHERE l.altdaten IS NOT NULL" >"$ARBEIT/altdaten_leser.txt"
 vergleich="$(alles altdaten "$ARBEIT/altdaten.txt" "$ARBEIT/altdaten_leser.txt")" || abbruch "Vergleich der Altdaten scheiterte"
 read -r abweichend tabellen verglichen <<<"$vergleich"
 pruefe "$abweichend" 0 "jede Zeile und jede Spalte aller $tabellen Tabellen steht in der Datenbank ($verglichen Zeilen verglichen)"

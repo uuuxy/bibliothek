@@ -69,7 +69,7 @@ func (s *schreiber) schreibeAusleihen(
 		return bericht, fmt.Errorf("der Abgleich nach der Übernahme schlug fehl: %w", err)
 	}
 	bericht.IstAusleihen = nachher - vorher
-	bericht.AbgleichOK = bericht.IstAusleihen == bericht.Geschrieben+bericht.Frueher && bericht.Frueher == bericht.QuellFrueher
+	bericht.AbgleichOK = bericht.IstAusleihen == bericht.Geschrieben+bericht.Frueher
 	return bericht, nil
 }
 

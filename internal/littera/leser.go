@@ -265,9 +265,12 @@ func artAusObergruppe(bezeichnung string) LeserArt {
 	return ArtUnbekannt
 }
 
-// einfuehrungsphase und inklusionsklasse erkennen Klassen ohne Jahrgang im Namen: „ET8" ist eine
-// Klasse der Einführungsphase (Jahrgang 11), „IKL1" eine Inklusionsklasse; beide sind Schüler.
+// jahrgangMitZweig erkennt eine Klasse an Jahrgang und Zweig („07H1", „12T3"): Hauptschule, Realschule,
+// Gymnasium, Oberstufe (T) und Förderstufe. einfuehrungsphase und inklusionsklasse erkennen Klassen ohne
+// Jahrgang im Namen: „ET8" ist eine Klasse der Einführungsphase (Jahrgang 11), „IKL1" eine
+// Inklusionsklasse; beide sind Schüler.
 var (
+	jahrgangMitZweig  = regexp.MustCompile(`(?i)^\d+\s*[HRGTF]`)
 	einfuehrungsphase = regexp.MustCompile(`(?i)^ET(\d|X|\s|WEG)`)
 	inklusionsklasse  = regexp.MustCompile(`(?i)IKL`)
 )
@@ -277,15 +280,7 @@ var (
 // eine Klasse an, deren Obergruppe in Littera leer blieb („Undefinierte Obergruppe").
 func istKlassenname(untergruppe string) bool {
 	u := strings.TrimSpace(untergruppe)
-	if einfuehrungsphase.MatchString(u) || inklusionsklasse.MatchString(u) {
-		return true
-	}
-	treffer := klassenMuster.FindStringSubmatch(u)
-	if treffer == nil {
-		return false
-	}
-	_, ok := abschlussJahrgang(treffer[2])
-	return ok
+	return jahrgangMitZweig.MatchString(u) || einfuehrungsphase.MatchString(u) || inklusionsklasse.MatchString(u)
 }
 
 // artDerGruppe ordnet eine Lesergruppe einer Art zu, in dieser Reihenfolge: die Zuordnung des
