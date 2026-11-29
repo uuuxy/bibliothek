@@ -4,12 +4,11 @@
 	import { abonniereNeuladen } from '../../liveEvents.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
-	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import WareneingangTabelle from './WareneingangTabelle.svelte';
+	import WareneingangAbholfach from './WareneingangAbholfach.svelte';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
 	import Button from '../ui/Button.svelte';
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
-	import { anzahlText } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 
@@ -28,6 +27,16 @@
 	});
 
 	let laeuft = $state(false);
+	/** Was der letzte Klick einbuchte, bis die Ansicht wechselt. @type {any[]} */
+	let eingebucht = $state([]);
+	const insAbholfach = $derived(eingebucht.filter((e) => e.abholfach));
+
+	function fertig() {
+		const exemplare = eingebucht;
+		eingebucht = [];
+		onReceived(exemplare);
+	}
+
 	/** @type {string[]} */
 	let gewaehlteExemplare = $state([]);
 	/** @type {HTMLElement | undefined} */
@@ -68,22 +77,11 @@
 			const daten = await apiPost('/api/bestellungen/bulk-receive', {
 				exemplar_ids: gewaehlteExemplare
 			});
-			snackbars.addToast(
-				`${anzahlText(daten.received_count, 'Exemplar', 'Exemplare')} eingebucht`,
-				'success'
-			);
-			// Wartet jemand auf den Titel, geht das Exemplar wie bei einer Rückgabe an ihn; der Satz
-			// sagt, welches ins Abholfach gehört, damit es nicht ins Regal kommt.
-			for (const e of daten.received_items ?? []) {
-				if (e.abholfach) {
-					snackbars.addToast(
-						`Vorgemerkt für ${e.abholfach}: „${e.titel}“ ${e.barcode_id} ins Abholfach legen, nicht ins Regal`,
-						'warning'
-					);
-				}
-			}
 			gewaehlteExemplare = [];
-			onReceived(daten.received_items ?? []);
+			eingebucht = daten.received_items ?? [];
+			// Wartet jemand auf den Titel, geht das Exemplar wie bei einer Rückgabe an ihn. Die Ansicht
+			// wechselt erst, wenn jemand gelesen hat, welches ins Abholfach gehört.
+			if (insAbholfach.length === 0) fertig();
 		} catch {
 			// API handler shows error toast
 		} finally {
@@ -134,3 +132,5 @@
 		</AuswahlLeiste>
 	{/if}
 </div>
+
+<WareneingangAbholfach exemplare={insAbholfach} onverstanden={fertig} />
