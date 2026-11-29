@@ -149,8 +149,8 @@ zugeordnet wird in Littera selbst oder in `artAusUntergruppe`.
 
 Feldbelegung: Nachname, Vorname, Geburtsdatum und Adresse sind fast überall gefüllt, das
 Anmeldedatum zum Teil, **eMail so gut wie nie**, das Abmeldedatum nie. Die Mahnung per E-Mail hat
-aus dieser Quelle also praktisch keine Grundlage — `eltern_email` muss aus LUSD kommen, nicht aus
-Littera.
+aus dieser Quelle also praktisch keine Grundlage. Das Kürzel einer Lehrkraft steht in `Titel`, bei
+einzelnen in `Titel2`; wo beide sich unterscheiden, passt `Titel` zum Namen.
 
 **Lesernummern und Exemplarnummern** zählt Littera getrennt, beide ab 1: Jede Lesernummer ist
 zugleich eine Exemplarnummer. Littera unterscheidet an der Maske, in die gescannt wird, nicht an der Zahl. Frei gewordene
@@ -327,8 +327,9 @@ Lehrkraft des Jahrgangs 1968 käme als 2068 an. `geburtsdatumAus` holt jedes Dat
 
 ### Was NICHT übernommen wird
 
-Die E-Mail der Schüler. Das Programm führt an dieser Stelle die der Eltern, und wem die in Littera
-gehört, steht dort nicht. Die Anschrift kommt dagegen mit: Mahnung und Rechnung
+E-Mail und Telefon der Schüler, außer der Aufruf nennt sie (`-schueler-mail`, `-telefon`): Für die
+E-Mail führt das Programm die der Eltern, und wem die in Littera gehört, steht dort nicht; für beide
+verlangt die SchDSV eine Einwilligung. Die Anschrift kommt dagegen mit: Mahnung und Rechnung
 brauchen sie, nicht jeder Bericht der LUSD führt sie, und Ehemalige stehen in keinem. Straße und
 Hausnummer stehen in Littera in einem Feld und kommen so in die Straße. Eine Anschrift aus der LUSD
 ersetzt sie.

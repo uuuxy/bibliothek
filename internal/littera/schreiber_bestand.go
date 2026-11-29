@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"time"
 
 	"bibliothek/internal/pkg/lmf"
@@ -332,10 +333,9 @@ func (l *bestandslauf) schreibeTitel(
 	f := l.felder(t)
 	reservierteISBN = uebernahme.KlaereISBN(l.s.prot, t.ID, t.ISBN, l.isbns)
 
-	eigenschaften, err := jsonEigenschaften(map[string]string{
-		"quelle":     "littera",
-		"littera_id": t.ID,
-	})
+	angaben := map[string]string{"quelle": "littera", "littera_id": t.ID}
+	maps.Copy(angaben, t.Angaben)
+	eigenschaften, err := jsonEigenschaften(angaben)
 	if err != nil {
 		return "", nil, reservierteISBN, err
 	}

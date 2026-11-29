@@ -62,6 +62,8 @@ type Altbestand struct {
 	// am Exemplar mitkommen (hinweis.go).
 	spenden  map[string]bool
 	hinweise hinweisregel
+	// leserregel sagt, was am Leser nur auf ausdrückliche Angabe mitkommt (konten.go).
+	leserregel leserregel
 }
 
 // entscheidungen sind, was beim Bauen des Pakets über den Stand entschieden ist.
@@ -71,6 +73,7 @@ type entscheidungen struct {
 	Vermerke  Vermerkzuordnung
 	Spenden   map[string]bool
 	Hinweise  hinweisregel
+	Leser     leserregel
 }
 
 // Quelltabelle ist eine Tabelle aus Littera, die die Übernahme liest.
@@ -92,7 +95,7 @@ func Quelltabellen() []Quelltabelle {
 		{Name: "Schlagworte"}, {Name: "Schlag_zuord"}, {Name: "Verweise_Schlagworte"},
 		{Name: "Verweis_Zu_Schlagworte"}, {Name: "Interessenskreis"}, {Name: "IntZuMed"},
 		{Name: "FremdLeserNummer", Freiwillig: true}, {Name: "FremdBarcode", Freiwillig: true},
-		{Name: "Leser_OG", Freiwillig: true},
+		{Name: "Leser_OG", Freiwillig: true}, {Name: "Reihe", Freiwillig: true}, {Name: "Sprache", Freiwillig: true},
 	}
 }
 
@@ -124,6 +127,9 @@ const (
 	// Fehlen sie, läuft der Import mit den Littera-eigenen Nummern.
 	dateiFremdLeserNummer = "fremdlesernummer.csv"
 	dateiFremdBarcode     = "fremdbarcode.csv"
+	// Reihe und Sprache stehen am Titel als Nummer; ohne die Tabellen bleiben sie weg.
+	dateiReihe   = "reihe.csv"
+	dateiSprache = "sprache.csv"
 )
 
 // leseAltbestandMit liest alle Tabellen aus den CSVs des Pakets, nimmt aus, was kein Standort ist,
@@ -134,16 +140,21 @@ const (
 // sondern still „11" statt „Klett" in den Katalog schreiben — der Lauf soll dann
 // abbrechen, nicht mit halbem Ergebnis weitermachen.
 func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, error) {
-	ab := &Altbestand{Vermerke: entschieden.Vermerke, spenden: entschieden.Spenden, hinweise: entschieden.Hinweise}
+	ab := &Altbestand{Vermerke: entschieden.Vermerke, spenden: entschieden.Spenden, hinweise: entschieden.Hinweise,
+		leserregel: entschieden.Leser}
 	var err error
 
 	if ab.Titel, err = mitDatei(dateien, dateiTitel, leseTitel); err != nil {
+		return nil, err
+	}
+	if err = ergaenzeNachschlagewerte(dateien, ab.Titel); err != nil {
 		return nil, err
 	}
 	if ab.Exemplare, err = mitDatei(dateien, dateiExemplar, leseExemplare); err != nil {
 		return nil, err
 	}
 	ab.Exemplare, ab.ExemplareOhneTitel = trenneOhneTitel(ab.Exemplare, ab.Titel)
+	verteileTitelhinweise(ab.Titel, ab.Exemplare)
 	entschieden.Standorte.wendeStandortregelAn(ab.Exemplare)
 	if ab.Verlage, err = mitDatei(dateien, dateiVerlag, leseVerlage); err != nil {
 		return nil, err

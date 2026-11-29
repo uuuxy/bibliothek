@@ -7,7 +7,9 @@ Gibt nie einen Namen aus: nur Nummern, Zählungen und Gruppenbezeichnungen.
   protokoll  LOG                          Protokoll der Übernahme nach Schwere und Grund gezählt
   leerraum   VERZ                         Titel mit zwei Leerzeichen in Folge oder geschütztem Leerzeichen
   auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in Littera
-  anschrift  VERZ DBLISTE                 Schüler, deren Anschrift in der Datenbank anders steht als in Littera
+  leser      VERZ DBLISTE                 Leser, deren Anschrift, Telefon, E-Mail, Bemerkung oder Kürzel anders
+                                          steht als in Littera
+  titel      VERZ DBLISTE                 Titel, deren weitere Angaben anders stehen als in Littera
   exemplar   VERZ DBLISTE                 Exemplare, deren Hinweis oder Eigentum anders steht als in Littera
 """
 import csv
@@ -108,30 +110,113 @@ def auflage(verz, db_liste):
     print(abweichend, len(in_db), sum(1 for a in soll.values() if a))
 
 
-def anschrift(verz, db_liste):
-    """Vergleicht je Schüler der Datenbank Straße, PLZ und Ort mit Litteras Spalten. Gibt aus:
-    Abweichungen, verglichene Schüler, Schüler mit Straße in der Datenbank."""
-    with open(verz + "/leser.csv", encoding="utf-8", newline="") as f:
-        soll = {(z.get("Buchungsnummer") or "").strip(): [(z.get(s) or "").strip() for s in ("Adresse", "PLZ", "Ort")]
-                for z in csv.DictReader(f)}
-    in_db = [json.loads(z) for z in open(db_liste, encoding="utf-8") if z.strip()]
-    abweichend = sum(1 for s in in_db if [s["strasse"], s["plz"], s["ort"]] != soll.get(s["id"]))
-    print(abweichend, len(in_db), sum(1 for s in in_db if s["strasse"]))
+def saeubere(wert):
+    return " ".join((wert or "").split())
 
 
-def hinweis_aus(zeile, angaben):
-    """Der Hinweis, den ein Exemplar tragen muss: Rückgabehinweis, Ausleihtext und Bemerkung, ohne die
-    ausgenommenen und ohne das, was ganz in einem anderen steht."""
-    if not angaben.get("hinweise"):
-        return ""
-    texte = [" ".join((zeile.get(s) or "").split()) for s in ("Rückgabehinweis", "AusleihText", "Bemerkung")]
-    stellen = [s.lower() for s in angaben.get("kein_hinweis") or []]
-    texte = [t for t in texte if t and not any(s in t.lower() for s in stellen)]
+def verbunden(texte):
+    """Die Texte ohne die leeren und ohne das, was ganz in einem anderen steht, in ihrer Reihenfolge."""
+    texte = [t for t in texte if t and t != "0"]
     bleibt = []
     for t in sorted(texte, key=len, reverse=True):
         if not any(t.lower() in b.lower() for b in bleibt):
             bleibt.append(t)
     return "; ".join(t for i, t in enumerate(texte) if t in bleibt and t not in texte[:i])
+
+
+def kuerzel_aus(zeile):
+    """Das Kürzel: der Titel des Lesers, ohne ihn der zweite; zwei bis vier Buchstaben."""
+    for spalte in ("Titel", "Titel2"):
+        wert = (zeile.get(spalte) or "").strip()
+        if wert:
+            return wert if re.fullmatch(r"[A-Za-zÄÖÜäöüß]{2,4}", wert) else ""
+    return ""
+
+
+def leser(verz, db_liste):
+    """Vergleicht je Leser der Datenbank, was Littera über ihn führt; zugeordnet wird über die
+    Buchungsnummer (Schüler) oder die Karte (Kollegium). Das Kollegium führt weder Anschrift noch
+    Telefon. Gibt aus: Abweichungen, verglichene Leser, mit Straße, mit Telefon, mit E-Mail, mit
+    Bemerkung, mit Kürzel."""
+    angaben = json.load(open(verz + "/paket.json", encoding="utf-8"))
+    quelle = {}
+    with open(verz + "/leser.csv", encoding="utf-8", newline="") as f:
+        for z in csv.DictReader(f):
+            quelle[(z.get("Buchungsnummer") or "").strip()] = z
+    with open(verz + "/fremdlesernummer.csv", encoding="utf-8", newline="") as f:
+        karte = {z["FremdNummer"].strip(): z["Leser"].strip() for z in csv.DictReader(f)}
+    haeufig = Counter(kuerzel_aus(z).lower() for z in quelle.values())
+    zahlen = Counter()
+    for zeile in open(db_liste, encoding="utf-8"):
+        if not zeile.strip():
+            continue
+        ist = json.loads(zeile)
+        z = quelle[ist["id"] or karte[ist["ausweis"]]]
+        schueler = ist["art"] == "schueler"
+        mail = (z.get("eMail") or "").strip().lower()
+        kuerzel = kuerzel_aus(z)
+        soll = {
+            "strasse": saeubere(z.get("Adresse")) if schueler else "", "plz": (z.get("PLZ") or "").strip() if schueler else "",
+            "ort": saeubere(z.get("Ort")) if schueler else "",
+            "telefon": "; ".join(dict.fromkeys(
+                t for t in (saeubere(z.get(s)) for s in ("Telefon", "Mobiltelefon")) if t and t != "0")) if schueler and angaben.get("telefon") else "",
+            "email": mail if schueler and angaben.get("schueler_mail") else "",
+            "bemerkung": verbunden([saeubere(z.get(s)) for s in ("Bemerkung", "Info", "Info2", "Info3")]),
+            "kuerzel": kuerzel if angaben.get("kuerzel") and not schueler and ist["konto"] and haeufig[kuerzel.lower()] == 1 else "",
+        }
+        zahlen["verglichen"] += 1
+        zahlen["abweichend"] += any(saeubere(ist[k]) != saeubere(v) for k, v in soll.items())
+        for feld in soll:
+            zahlen[feld] += bool(ist[feld])
+    print(*(zahlen[k] for k in ("abweichend", "verglichen", "strasse", "telefon", "email", "bemerkung", "kuerzel")))
+
+
+TITELANGABEN = {
+    "Annotation": "littera_annotation", "Umfang": "littera_umfang", "Beigaben": "littera_beigaben",
+    "Illustrationsangaben": "littera_illustrationen", "Altersbeschraenkung": "littera_altersfreigabe",
+    "Reihenvermerk": "littera_reihenvermerk", "Ort": "littera_erscheinungsort", "Fussnote": "littera_fussnote",
+    "Bemerkung": "littera_bemerkung", "Rueckgabehinweis": "littera_hinweis", "DontWopac": "littera_nicht_im_webkatalog",
+}
+
+
+def titel(verz, db_liste):
+    """Vergleicht je Titel die Angaben, für die das Programm kein Feld hat, Reihe und Sprache als Wort.
+    Gibt aus: Abweichungen, verglichene Titel, Titel mit mindestens einer Angabe, mit Reihe."""
+    def namen(tabelle):
+        try:
+            with open(f"{verz}/{tabelle.lower()}.csv", encoding="utf-8", newline="") as f:
+                return {z["Buchungsnummer"].strip(): z[tabelle] for z in csv.DictReader(f)}
+        except FileNotFoundError:
+            return {}
+    nachschlagen = {"Reihe": namen("Reihe"), "Sprache": namen("Sprache")}
+    soll = {}
+    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+        for z in csv.DictReader(f):
+            werte = {ziel: (z.get(spalte) or "") for spalte, ziel in TITELANGABEN.items()}
+            for spalte, tabelle in nachschlagen.items():
+                werte["littera_" + spalte.lower()] = tabelle.get((z.get(spalte) or "").strip(), "")
+            werte = {k: saeubere(v.replace("¬", "")) for k, v in werte.items()}
+            soll[z["Buchungsnummer"].strip()] = {k: v for k, v in werte.items() if v and v != "0"}
+    abweichend = verglichen = mit = reihe = 0
+    for zeile in open(db_liste, encoding="utf-8"):
+        if not zeile.strip():
+            continue
+        eigen, verglichen = json.loads(zeile), verglichen + 1
+        ist = {k: saeubere(v) for k, v in eigen.items() if k.startswith("littera_") and k != "littera_id"}
+        abweichend += ist != soll[eigen["littera_id"]]
+        mit += bool(ist)
+        reihe += "littera_reihe" in ist
+    print(abweichend, verglichen, mit, reihe)
+
+
+def hinweis_aus(zeile, titelhinweis, angaben):
+    """Der Hinweis, den ein Exemplar tragen muss: Rückgabehinweis, Ausleihtext und Bemerkung, dahinter der
+    Hinweis am Titel, ohne die ausgenommenen und ohne das, was ganz in einem anderen steht."""
+    if not angaben.get("hinweise"):
+        return ""
+    texte = [saeubere(zeile.get(s)) for s in ("Rückgabehinweis", "AusleihText", "Bemerkung")] + [titelhinweis]
+    stellen = [s.lower() for s in angaben.get("kein_hinweis") or []]
+    return verbunden([t for t in texte if not any(s in t.lower() for s in stellen)])
 
 
 def exemplar(verz, db_liste):
@@ -143,13 +228,15 @@ def exemplar(verz, db_liste):
     spenden = set(angaben.get("spenden") or [])
     with open(verz + "/exemplar.csv", encoding="utf-8", newline="") as f:
         soll = {(z.get("Buchungsnummer") or "").strip(): z for z in csv.DictReader(f)}
+    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+        titelhinweise = {z["Buchungsnummer"].strip(): saeubere(z.get("Rueckgabehinweis")) for z in csv.DictReader(f)}
     abweichend = verglichen = mit_hinweis = gespendet = 0
     for z in open(db_liste, encoding="utf-8"):
         if not z.strip():
             continue
         e, verglichen = json.loads(z), verglichen + 1
         quelle = soll[e["id"]]
-        hinweis = hinweis_aus(quelle, angaben)
+        hinweis = hinweis_aus(quelle, titelhinweise.get(quelle["Titel"].strip(), ""), angaben)
         notiz = e["notiz"]
         if notiz.startswith("In Littera"):
             notiz = notiz.partition("; ")[2]
@@ -169,5 +256,6 @@ if __name__ == "__main__":
      "protokoll": lambda: protokoll(*argumente),
      "leerraum": lambda: leerraum(*argumente),
      "auflage": lambda: auflage(*argumente),
-     "anschrift": lambda: anschrift(*argumente),
+     "leser": lambda: leser(*argumente),
+     "titel": lambda: titel(*argumente),
      "exemplar": lambda: exemplar(*argumente)}[befehl]()

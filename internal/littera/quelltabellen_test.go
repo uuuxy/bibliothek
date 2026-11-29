@@ -15,13 +15,13 @@ func TestQuelltabellenDeckenDieDateienDerUebernahme(t *testing.T) {
 		dateiTitel, dateiExemplar, dateiVerlag, dateiMedienart, dateiPersonen, dateiPersonenZuordnung,
 		dateiLeser, dateiLeserUG, dateiLeserOG, dateiVerleih, dateiSchlagworte, dateiSchlagZuord,
 		dateiVerweiseSchlagworte, dateiVerweisZuSchlagworte, dateiInteressenkreise, dateiIntZuMed,
-		dateiFremdLeserNummer, dateiFremdBarcode,
+		dateiFremdLeserNummer, dateiFremdBarcode, dateiReihe, dateiSprache,
 	} {
 		if !slices.Contains(dateien, datei) {
 			t.Errorf("Quelltabellen nennen %s nicht", datei)
 		}
 	}
-	if len(dateien) != 18 {
-		t.Errorf("Quelltabellen = %d Tabellen, erwartet 18", len(dateien))
+	if len(dateien) != 20 {
+		t.Errorf("Quelltabellen = %d Tabellen, erwartet 20", len(dateien))
 	}
 }

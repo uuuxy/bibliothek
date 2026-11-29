@@ -1,10 +1,13 @@
 package main
 
 import (
+	"errors"
+	"slices"
 	"testing"
 	"time"
 
 	"bibliothek/internal/littera"
+	"bibliothek/internal/litteraexcel"
 
 	"github.com/google/go-cmp/cmp"
 )
@@ -15,13 +18,14 @@ func TestAngabenTragenDieEntscheidungenDesAufrufs(t *testing.T) {
 	s := schalter{
 		keinStandort: werteliste{"Hörbuch"}, gruppen: werteliste{"Probegruppe=Schüler"},
 		vermerke: werteliste{"Musterkreis=schultraeger"}, spenden: werteliste{"901", "902"},
-		hinweise: true, keinHinweis: werteliste{"verliehen an", "Frau "},
+		hinweise: true, keinHinweis: werteliste{"verliehen an", "Frau "}, kuerzel: true, schuelerMail: true, telefon: true,
 	}
 	want := littera.PaketAngaben{
 		Erstellt: erstellt, KeinStandort: []string{"Hörbuch"},
 		Gruppen:  littera.Gruppenzuordnung{"Probegruppe": "Schüler"},
 		Vermerke: littera.Vermerkzuordnung{"Musterkreis": "schultraeger"},
 		Spenden:  []string{"901", "902"}, Hinweise: true, KeinHinweis: []string{"verliehen an", "Frau "},
+		Kuerzel: true, SchuelerMail: true, Telefon: true,
 	}
 	got, err := s.angaben(erstellt)
 	if err != nil {
@@ -44,6 +48,36 @@ func TestAngabenLehnenFalscheSchalterAb(t *testing.T) {
 	} {
 		if _, err := s.angaben(time.Now()); err == nil {
 			t.Errorf("%s: angaben() ohne Fehler", name)
+		}
+	}
+}
+
+// probemappe trägt nur die genannten Tabellen.
+type probemappe struct {
+	name     string
+	tabellen []string
+}
+
+func (p probemappe) HatTabelle(name string) bool { return slices.Contains(p.tabellen, name) }
+
+func (p probemappe) Lese(name string) (litteraexcel.Tabelle, error) {
+	return litteraexcel.Tabelle{}, errors.New(p.name + ": " + name)
+}
+
+// Die Schule lieferte ihre Tabellen auf zwei Mappen verteilt. Steht eine in beiden, gilt die zuerst
+// genannte; fehlt sie in allen, meldet es die erste.
+func TestMappenLesenAusDerErstenMitDerTabelle(t *testing.T) {
+	m := mappen{probemappe{"eins", []string{"Titel", "Verleih"}}, probemappe{"zwei", []string{"Reihe", "Verleih"}}}
+	for tabelle, want := range map[string]string{
+		"Titel": "eins: Titel", "Reihe": "zwei: Reihe", "Verleih": "eins: Verleih", "Sprache": "eins: Sprache",
+	} {
+		if _, err := m.Lese(tabelle); err == nil || err.Error() != want {
+			t.Errorf("Lese(%s) = %v, erwartet %s", tabelle, err, want)
+		}
+	}
+	for tabelle, want := range map[string]bool{"Titel": true, "Reihe": true, "Sprache": false} {
+		if got := m.HatTabelle(tabelle); got != want {
+			t.Errorf("HatTabelle(%s) = %t, erwartet %t", tabelle, got, want)
 		}
 	}
 }

@@ -1,9 +1,13 @@
 package littera
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Die Hinweise am Exemplar. Littera führt drei Texte: Rückgabehinweis und Ausleihtext, die es an der
-// Theke zeigt („1 CD“, „Lösungsheft im Buch“), und die Bemerkung. Sie kommen in die Notiz des Exemplars
+// Theke zeigt („1 CD“, „Lösungsheft im Buch“), und die Bemerkung; dazu einen Rückgabehinweis am Titel,
+// der für jedes seiner Exemplare gilt. Sie kommen in die Notiz des Exemplars
 // (buecher_exemplare.zustand_notiz). Die Notiz leert das Programm, wenn ein gesperrtes oder verlorenes
 // Exemplar zurückkehrt; der Wortlaut steht deshalb auch bei den Angaben zur Herkunft.
 
@@ -16,6 +20,22 @@ func hinweiseAus(z map[string]string) []string {
 		}
 	}
 	return hinweise
+}
+
+// verteileTitelhinweise hängt den Hinweis eines Titels an jedes seiner Exemplare, hinter dessen
+// eigene: Am Titel führt das Programm keine Notiz.
+func verteileTitelhinweise(titel []Titel, exemplare []Exemplar) {
+	hinweise := make(map[string]string)
+	for _, t := range titel {
+		if t.Hinweis != "" {
+			hinweise[t.ID] = t.Hinweis
+		}
+	}
+	for i, e := range exemplare {
+		if hinweis := hinweise[e.TitelID]; hinweis != "" {
+			exemplare[i].Hinweise = append(slices.Clone(e.Hinweise), hinweis)
+		}
+	}
 }
 
 // hinweisregel sagt, welche Hinweise mitkommen. Ein Hinweis ist Freitext und kann eine Person nennen,

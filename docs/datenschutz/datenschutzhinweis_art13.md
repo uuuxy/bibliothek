@@ -26,6 +26,8 @@ Teil der schulischen Aufgabe; eine Einwilligung ist dafür nicht erforderlich.
 **Welche Daten.** Name, Vorname, Klasse, Geburtsdatum, Schüler-Kennnummer aus dem
 Schulverwaltungsprogramm (LUSD), eine interne Ausweisnummer; Anschrift und E-Mail-Adresse
 der Erziehungsberechtigten (für Briefe — das System verschickt keine E-Mails an Eltern);
+[Falls übernommen: „eine Telefonnummer, sofern Sie eingewilligt haben;“] Bemerkungen der Bücherei
+zum Konto Ihres Kindes (etwa „Laptop ausgeliehen“);
 die Ausleihvorgänge (Buch, Ausleih-, Fristen- und Rückgabedatum, Mahnungen); bei Verlust
 oder Beschädigung der Schadensfall mit Betrag.
 [Falls Schülerausweis mit Foto: „Das Lichtbild auf dem Schülerausweis wird verschlüsselt
@@ -33,7 +35,8 @@ gespeichert; Rechtsgrundlage: Einwilligung (gesondertes Formular)."]
 
 **Woher die Daten stammen.** Aus der Schülerliste der Schule (LUSD), aus dem
 Ausleihvorgang selbst und, einmalig bei der Umstellung, aus dem bisherigen
-Bibliotheksprogramm (Name, Klasse, Ausweisnummer, Geburtsdatum, Anschrift).
+Bibliotheksprogramm (Name, Klasse, Ausweisnummer, Geburtsdatum, Anschrift, Bemerkungen
+[falls übernommen: „, Telefonnummer und E-Mail-Adresse, sofern Sie eingewilligt haben“]).
 
 **Wer die Daten sieht.** Das Bibliothekspersonal der Schule; Helferinnen und Helfer an der
 Ausleihtheke sehen nur Name, Klasse und ob eine Ausleihsperre besteht. Die

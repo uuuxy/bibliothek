@@ -134,13 +134,24 @@ auflagen="$(python3 "$HIER/probe_host.py" auflage "$ARBEIT/export" "$ARBEIT/aufl
 read -r abweichend verglichen im_export <<<"$auflagen"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
 	"die Auflage steht an jedem Titel wie in Littera (im Paket: $im_export Titel mit Auflage)"
-# Mahnung und Rechnung brauchen die Anschrift; verglichen wird je Schüler, das Kollegium führt keine.
-sql "SELECT json_build_object('id', substr(lusd_id, 9), 'strasse', coalesce(strasse, ''), 'plz', coalesce(plz, ''), 'ort', coalesce(ort, ''))
-	FROM leser WHERE lusd_id LIKE 'littera:%'" >"$ARBEIT/anschriften.txt"
-anschriften="$(python3 "$HIER/probe_host.py" anschrift "$ARBEIT/export" "$ARBEIT/anschriften.txt")" || abbruch "Vergleich der Anschriften scheiterte"
-read -r abweichend verglichen mit_strasse <<<"$anschriften"
-pruefe "$abweichend von $verglichen" "0 von $(zahl schueler)" \
-	"die Anschrift steht an jedem Schüler wie in Littera ($mit_strasse mit Straße)"
+# Was Littera am Leser führt: Anschrift und Telefon für Mahnung und Rechnung (das Kollegium hat keine),
+# E-Mail, Bemerkung und das Kürzel, mit dem sich eine Lehrkraft anmeldet. Verglichen wird je Leser.
+sql "SELECT json_build_object('id', coalesce(substr(l.lusd_id, 9), ''), 'ausweis', coalesce(l.barcode_id, ''), 'art', l.art,
+	'strasse', coalesce(l.strasse, ''), 'plz', coalesce(l.plz, ''), 'ort', coalesce(l.ort, ''), 'telefon', coalesce(l.telefon, ''),
+	'email', coalesce(l.eltern_email, ''), 'bemerkung', coalesce(l.bemerkung, ''), 'kuerzel', coalesce(b.ldap_kennung, ''),
+	'konto', b.id IS NOT NULL)
+	FROM leser l LEFT JOIN benutzer b ON b.leser_id = l.id
+	WHERE b.email IS DISTINCT FROM 'probe-admin@test.local'" >"$ARBEIT/leser.txt"
+leser="$(python3 "$HIER/probe_host.py" leser "$ARBEIT/export" "$ARBEIT/leser.txt")" || abbruch "Vergleich der Leser scheiterte"
+read -r abweichend verglichen strasse telefon mail bemerkung kuerzel <<<"$leser"
+pruefe "$abweichend von $verglichen" "0 von $(($(zahl schueler) + $(zahl kollegium)))" \
+	"was Littera am Leser führt, steht an jedem (Straße $strasse, Telefon $telefon, E-Mail $mail, Bemerkung $bemerkung, Kürzel $kuerzel)"
+# Was Littera am Titel führt und wofür das Programm kein Feld hat.
+sql "SELECT erweiterte_eigenschaften FROM buecher_titel" >"$ARBEIT/titelangaben.txt"
+angaben="$(python3 "$HIER/probe_host.py" titel "$ARBEIT/export" "$ARBEIT/titelangaben.txt")" || abbruch "Vergleich der Titel scheiterte"
+read -r abweichend verglichen mit_angabe mit_reihe <<<"$angaben"
+pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
+	"die weiteren Angaben stehen an jedem Titel wie in Littera ($mit_angabe mit einer Angabe, $mit_reihe mit Reihe)"
 # Hinweis und Spende, wie das Paket sie entscheidet; verglichen wird je Exemplar.
 sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'littera_id', 'notiz', coalesce(zustand_notiz, ''),
 	'hinweis', coalesce(erweiterte_eigenschaften->>'littera_hinweis', ''), 'eigentum', coalesce(eigentum, ''))

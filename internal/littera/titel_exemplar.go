@@ -43,6 +43,11 @@ type Titel struct {
 	// Auflage ist die Auflagenbezeichnung, Freitext mit 50 Zeichen („2. Aufl.", „Sonderausg.").
 	// Ohne sie sind zwei Ausgaben desselben Buchs im Katalog nicht zu unterscheiden.
 	Auflage string
+	// Hinweis ist Litteras Rückgabehinweis am Titel; er gilt für jedes Exemplar (verteileTitelhinweise).
+	Hinweis string
+	// Angaben sind die übrigen Angaben zum Titel, für die das Programm kein Feld hat (titelangaben.go),
+	// Nummern die Schlüssel auf Reihe und Sprache, nach Spalte.
+	Angaben, Nummern map[string]string
 }
 
 // Exemplar ist ein physisches Stück aus der Littera-Tabelle `Exemplar`.
@@ -145,6 +150,9 @@ func leseTitel(r io.Reader) ([]Titel, error) {
 			MedienartID:      strings.TrimSpace(z["Medienart"]),
 			Erscheinungsjahr: jahrAus(z["Erscheinungsjahr"]),
 			Auflage:          strings.TrimSpace(z["Auflage"]),
+			Hinweis:          strings.Join(strings.Fields(z["Rueckgabehinweis"]), " "),
+			Angaben:          titelangabenAus(z),
+			Nummern:          map[string]string{"Reihe": strings.TrimSpace(z["Reihe"]), "Sprache": strings.TrimSpace(z["Sprache"])},
 		})
 	}
 	return titel, nil

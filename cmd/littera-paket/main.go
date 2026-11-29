@@ -32,13 +32,16 @@ import (
 )
 
 type schalter struct {
-	mappe, ausweise, fotos, ziel string
-	keinStandort                 werteliste
-	gruppen                      werteliste
-	vermerke                     werteliste
-	spenden                      werteliste
-	hinweise                     bool
-	keinHinweis                  werteliste
+	ausweise, fotos, ziel string
+	mappen                werteliste
+	keinStandort          werteliste
+	gruppen               werteliste
+	vermerke              werteliste
+	spenden               werteliste
+	hinweise              bool
+	keinHinweis           werteliste
+	kuerzel               bool
+	schuelerMail, telefon bool
 }
 
 // lesertabelle ist, was das Werkzeug aus der Tabelle Leser liest.
@@ -67,7 +70,7 @@ func main() {
 
 func leseSchalter() schalter {
 	var s schalter
-	flag.StringVar(&s.mappe, "mappe", "", "Excel-Mappe mit dem Datenmodell aus Littera")
+	flag.Var(&s.mappen, "mappe", "Excel-Mappe mit dem Datenmodell aus Littera (mehrfach möglich; steht eine Tabelle in zweien, gilt die zuerst genannte)")
 	flag.StringVar(&s.ausweise, "ausweise", "", "Etikettendruck „Barcode – Leser“ aller Leser (PDF)")
 	flag.StringVar(&s.fotos, "fotos", "", "gepackter Fotoordner aus Littera (ZIP); ohne ihn kommt das Paket ohne Fotos")
 	flag.StringVar(&s.ziel, "ziel", "Uebernahme"+littera.PaketEndung, "Datei, die entsteht")
@@ -77,6 +80,9 @@ func leseSchalter() schalter {
 	flag.Var(&s.spenden, "spende", "Nummer einer Erwerbungsart, die eine Spende ist (mehrfach möglich)")
 	flag.BoolVar(&s.hinweise, "hinweise", false, "die Hinweise am Exemplar mitnehmen (Rückgabehinweis, Ausleihtext, Bemerkung); vorher lesen, ob sie Personen nennen")
 	flag.Var(&s.keinHinweis, "kein-hinweis", "Textstelle; ein Hinweis, der sie enthält, kommt nicht mit (mehrfach möglich)")
+	flag.BoolVar(&s.kuerzel, "kuerzel", false, "die Kürzel der Lehrkräfte (Titel am Leser) als LDAP-Kennung mitnehmen; damit können sie sich anmelden")
+	flag.BoolVar(&s.schuelerMail, "schueler-mail", false, "die E-Mail der Schüler als Eltern-E-Mail mitnehmen; wem sie gehört, steht in Littera nicht (Einwilligung nötig)")
+	flag.BoolVar(&s.telefon, "telefon", false, "die Telefonnummern der Schüler mitnehmen (Einwilligung nötig)")
 	flag.Parse()
 	return s
 }
@@ -94,12 +100,13 @@ func (s schalter) angaben(erstellt time.Time) (littera.PaketAngaben, error) {
 	a := littera.PaketAngaben{
 		Erstellt: erstellt, KeinStandort: s.keinStandort, Gruppen: gruppen, Vermerke: vermerke,
 		Spenden: s.spenden, Hinweise: s.hinweise, KeinHinweis: s.keinHinweis,
+		Kuerzel: s.kuerzel, SchuelerMail: s.schuelerMail, Telefon: s.telefon,
 	}
 	return a, a.Pruefe()
 }
 
 func (s schalter) fuehreAus(ctx context.Context) error {
-	if s.mappe == "" || s.ausweise == "" {
+	if len(s.mappen) == 0 || s.ausweise == "" {
 		return errors.New("-mappe und -ausweise werden gebraucht")
 	}
 	if _, err := os.Stat(s.ziel); err == nil {
@@ -110,19 +117,11 @@ func (s schalter) fuehreAus(ctx context.Context) error {
 		return err
 	}
 	inhalt := littera.PaketInhalt{Angaben: angaben}
-	mappe, err := os.Open(s.mappe) // #nosec G304 - Datei aus dem Aufruf
+	modell, schliesse, err := oeffneMappen(s.mappen)
 	if err != nil {
 		return err
 	}
-	defer closeutil.Schliesse(mappe, "mappe")
-	stand, err := mappe.Stat()
-	if err != nil {
-		return err
-	}
-	modell, err := litteraexcel.Oeffne(mappe, stand.Size())
-	if err != nil {
-		return err
-	}
+	defer schliesse()
 	if inhalt.Tabellen, err = leseTabellen(modell); err != nil {
 		return err
 	}
@@ -139,8 +138,67 @@ func (s schalter) fuehreAus(ctx context.Context) error {
 	return s.schreibe(inhalt)
 }
 
+// datenmodell ist, was das Werkzeug aus einer Mappe liest.
+type datenmodell interface {
+	HatTabelle(name string) bool
+	Lese(name string) (litteraexcel.Tabelle, error)
+}
+
+// mappen sind die Excel-Mappen eines Aufrufs. Die Schule lieferte ihre Tabellen auf zwei verteilt.
+type mappen []datenmodell
+
+// oeffneMappen öffnet die genannten Mappen; schliesse gibt ihre Dateien frei.
+func oeffneMappen(pfade []string) (geoeffnet mappen, schliesse func(), err error) {
+	var dateien []*os.File
+	schliesse = func() {
+		for _, d := range dateien {
+			closeutil.Schliesse(d, "mappe")
+		}
+	}
+	for _, pfad := range pfade {
+		datei, err := os.Open(pfad) // #nosec G304 - Datei aus dem Aufruf
+		if err != nil {
+			schliesse()
+			return nil, nil, err
+		}
+		dateien = append(dateien, datei)
+		stand, err := datei.Stat()
+		if err != nil {
+			schliesse()
+			return nil, nil, err
+		}
+		mappe, err := litteraexcel.Oeffne(datei, stand.Size())
+		if err != nil {
+			schliesse()
+			return nil, nil, fmt.Errorf("%s: %w", pfad, err)
+		}
+		geoeffnet = append(geoeffnet, mappe)
+	}
+	return geoeffnet, schliesse, nil
+}
+
+// HatTabelle sagt, ob eine der Mappen die Tabelle trägt.
+func (m mappen) HatTabelle(name string) bool {
+	return m[m.stelle(name)].HatTabelle(name)
+}
+
+// Lese liest die Tabelle aus der ersten Mappe, die sie trägt.
+func (m mappen) Lese(name string) (litteraexcel.Tabelle, error) {
+	return m[m.stelle(name)].Lese(name)
+}
+
+// stelle ist die erste Mappe mit der Tabelle, sonst die zuerst genannte: Deren Meldung nennt, was fehlt.
+func (m mappen) stelle(name string) int {
+	for i, mappe := range m {
+		if mappe.HatTabelle(name) {
+			return i
+		}
+	}
+	return 0
+}
+
 // leseTabellen gibt jede Tabelle der Übernahme als CSV aus.
-func leseTabellen(modell *litteraexcel.Mappe) (map[string][]byte, error) {
+func leseTabellen(modell mappen) (map[string][]byte, error) {
 	tabellen := map[string][]byte{}
 	for _, t := range littera.Quelltabellen() {
 		if t.Freiwillig && !modell.HatTabelle(t.Name) {
@@ -162,7 +220,7 @@ func leseTabellen(modell *litteraexcel.Mappe) (map[string][]byte, error) {
 
 // trageAusweiseEin schreibt die Nummern aus dem Druck als FremdLeserNummer. Führt Littera dort
 // schon eigene, ist offen, welche Nummer auf der Karte steht, und das Werkzeug rät nicht.
-func (s schalter) trageAusweiseEin(ctx context.Context, modell *litteraexcel.Mappe, leser lesertabelle, tabellen map[string][]byte) error {
+func (s schalter) trageAusweiseEin(ctx context.Context, modell mappen, leser lesertabelle, tabellen map[string][]byte) error {
 	if modell.HatTabelle("FremdLeserNummer") {
 		fremd, err := modell.Lese("FremdLeserNummer")
 		if err != nil {
@@ -255,6 +313,11 @@ func (s schalter) schreibe(inhalt littera.PaketInhalt) error {
 	h := littera.ZaehleHinweise(ab)
 	fmt.Printf("Hinweise am Exemplar: %d in Littera, %d kommen mit (siehe -hinweise), %d mit einer ausgenommenen Textstelle\n",
 		h.InLittera, h.Exemplare, h.Ausgenommen)
+	l := littera.ZaehleLeserangaben(ab)
+	fmt.Printf("Leser: Telefon bei %d Schülern (siehe -telefon), E-Mail bei %d (siehe -schueler-mail), Bemerkung bei %d Lesern\n",
+		l.Telefon, l.SchuelerMail, l.Bemerkung)
+	fmt.Printf("Kürzel: %d werden zur Anmeldung, %d stehen bei mehr als einer Person und kommen nicht mit (siehe -kuerzel)\n",
+		l.Kuerzel, l.KuerzelMehrfach)
 	fmt.Printf("Inhalt: %d Titel, %d Exemplare, %d Leser, %d Ausleihen, %d Fotos\n",
 		len(ab.Titel), len(ab.Exemplare), len(ab.Leser), len(ab.Ausleihen), paket.Angaben.Fotos)
 	fmt.Printf("Paket: %s (%d MB)\nPasswort: %s\n", s.ziel, len(datei)>>20, passwort)

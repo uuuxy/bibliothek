@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -139,7 +140,52 @@ type Leser struct {
 	Strasse      string
 	PLZ          string
 	Ort          string
+	Telefon      string // Festnetz und Mobil (telefonAus)
+	Bemerkung    string // Bemerkung und Info-Felder in einem Text (bemerkungAus)
+	Kuerzel      string // Kürzel der Lehrkraft (kuerzelAus)
 	Sperrgrund   string // leer, wenn Littera den Leser nicht sperrt (sperrgrundAus)
+}
+
+// telefonAus ist die Nummer des Anschlusses, dahinter die mobile, wo Littera beide führt.
+func telefonAus(z map[string]string) string {
+	nummern := gefuellt(z, "Telefon", "Mobiltelefon")
+	return strings.Join(slices.Compact(nummern), "; ")
+}
+
+// bemerkungAus liest die Freitexte am Leser: die Bemerkung und die drei Info-Felder daneben.
+func bemerkungAus(z map[string]string) string {
+	return strings.Join(ohneWiederholung(gefuellt(z, "Bemerkung", "Info", "Info2", "Info3")), "; ")
+}
+
+// gefuellt sind die Werte der Spalten, die etwas tragen, mit einem Leerzeichen zwischen den Wörtern.
+// Eine 0 ist in diesen Spalten Litteras leerer Wert.
+func gefuellt(z map[string]string, spalten ...string) []string {
+	var werte []string
+	for _, spalte := range spalten {
+		if wert := strings.Join(strings.Fields(z[spalte]), " "); wert != "" && wert != "0" {
+			werte = append(werte, wert)
+		}
+	}
+	return werte
+}
+
+// kuerzelForm ist ein Kürzel, wie es die Schule vergibt; ein akademischer Titel steht in demselben
+// Feld und trägt einen Punkt.
+var kuerzelForm = regexp.MustCompile(`^[A-Za-zÄÖÜäöüß]{2,4}$`)
+
+// kuerzelAus ist das Kürzel einer Lehrkraft. Littera hat dafür kein Feld; die Schule führt es im
+// Titel des Lesers, bei einzelnen nur im zweiten Titel. Wo beide gefüllt sind und sich
+// unterscheiden, gehört der erste zur Person: Der zweite blieb bei einem Wechsel stehen.
+func kuerzelAus(z map[string]string) string {
+	for _, spalte := range []string{"Titel", "Titel2"} {
+		if k := strings.TrimSpace(z[spalte]); k != "" {
+			if kuerzelForm.MatchString(k) {
+				return k
+			}
+			return ""
+		}
+	}
+	return ""
 }
 
 // sperrgrundAus ist der Grund der Sperre, wie das Programm ihn an der Akte zeigt; leer, wenn
@@ -356,6 +402,9 @@ func leseLeser(r io.Reader, gruppen map[string]lesergruppe) ([]Leser, error) {
 			Strasse:      strings.TrimSpace(z["Adresse"]),
 			PLZ:          strings.TrimSpace(z["PLZ"]),
 			Ort:          strings.TrimSpace(z["Ort"]),
+			Telefon:      telefonAus(z),
+			Bemerkung:    bemerkungAus(z),
+			Kuerzel:      kuerzelAus(z),
 			Sperrgrund:   sperrgrundAus(z["GesperrtAm"], z["SperrenBegründung"]),
 		})
 	}

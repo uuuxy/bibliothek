@@ -87,14 +87,33 @@ eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt `littera-pak
 ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es ist. Ein Exemplar
 ohne Vermerk wird zur Spende, wenn seine Erwerbungsart eine ist: `littera-paket -spende 901` (mehrfach)
 nennt die Nummern aus Litteras Tabelle `sonderwerte`. Der Bericht zählt diese Spenden für sich.
-**Hinweise:** Rückgabehinweis, Ausleihtext und Bemerkung eines Exemplars kommen mit
-`littera-paket -hinweise` in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt sie unter „Zustand“,
-die Theke nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit
+**Hinweise:** Rückgabehinweis, Ausleihtext und Bemerkung eines Exemplars und der Rückgabehinweis seines
+Titels kommen mit `littera-paket -hinweise` in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt
+sie unter „Zustand“, die Theke nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit
 `view_books`. Deshalb vor dem endgültigen Bauen die Liste im Trockenlauf lesen und, was eine Person
 nennt, ausnehmen: `-kein-hinweis 'verliehen an'` (mehrfach) nimmt jeden Text aus, der diese Stelle
 enthält. Das Exemplar steht dann mit seiner Nummer und ohne Wortlaut im Protokoll. Ein gesperrtes oder
 verlorenes Exemplar verliert die Notiz, wenn es zurückkehrt; ein verfügbares behält sie, auch wenn
 jemand seinen Wertverlust einträgt.
+**Weitere Angaben am Titel:** Reihe, Sprache, Umfang, Annotation, Beigaben, Erscheinungsort, Fußnote und
+die übrigen Spalten, für die das Programm kein Feld hat, stehen nach der Übernahme unverändert bei der
+Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `littera_…`,
+`internal/littera/titelangaben.go`). Die Oberfläche zeigt sie nicht. Reihe und Sprache sind am Titel
+Nummern; als Wort kommen sie mit, wenn die Mappe die Tabellen `Reihe` und `Sprache` trägt.
+**Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt Litteras drei Info-Feldern. Drei
+Angaben kommen nur mit, wenn der Aufruf sie nennt: `-telefon` (die Nummern der Schüler),
+`-schueler-mail` (ihre E-Mail, als Eltern-E-Mail) und `-kuerzel` (siehe unten). Telefon und E-Mail darf
+die Schule nur mit Einwilligung führen (SchDSV, Anlage 1, 1.5 und 1.15). Das Kollegium führt beides
+nicht.
+**Kürzel und Konten:** Littera hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
+Lesers, sonst im zweiten Titel. Mit `-kuerzel` wird es die LDAP-Kennung ihres Kontos, und sie kann sich
+bei „Mein Portal“ anmelden. Ein Kürzel, das Littera bei zwei Personen führt oder das schon zu einem
+anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Littera führt auch Kürzel von
+Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in Littera ohne Kürzel
+steht, meldet sich sonst am Konto des Vorgängers an. Die Konten deshalb vor der ersten Anmeldung unter
+Benutzer & Rechte durchsehen. Wer am Server schon ein Konto hat (erkannt am Namen, an der E-Mail oder am
+Kürzel mit demselben Nachnamen), bekommt Ausweis und Ausleihen an dessen Leserzeile; Rolle, Anmeldung
+und Adresse bleiben (`internal/littera/konten.go`).
 **Standorte:** Jedes Exemplar kommt mit seinem
 Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: am Exemplar
 (`Sonderstandort`, etwa „Videoschrank") und am Titel, wo die Bibliothek ihn als dritten
@@ -184,10 +203,10 @@ mehr. Nummern aus Littera selbst (Lesernummer, Leserbarcode der Karte) betrifft 
 Sie sind keine A-Nummern.
 
 **Lehrkräfte** werden mit `aktiv = true` angelegt — die Ausweis-Abfrage der Omnibox
-filtert darauf, eine inaktive Lehrkraft wäre am Scanner unauffindbar. Den Login sperrt
-statt dessen die Adresse: Anmeldung geht ausschließlich über IMAP gegen den Schul-Mail-
-server, und `littera-1234@littera.invalid` gibt es dort nicht. `-lehrer-inaktiv` kehrt das
-um, macht die Karten aber wertlos.
+filtert darauf, eine inaktive Lehrkraft wäre am Scanner unauffindbar. Ohne Kürzel sperrt den
+Login die Adresse: Anmeldung geht dann nur über IMAP gegen den Schul-Mailserver, und
+`littera-1234@littera.invalid` gibt es dort nicht. `-lehrer-inaktiv` kehrt das um, macht die Karten
+aber wertlos.
 
 **Jeder Leser kommt an:** Praktikanten, Sekretariat, U-plus und die
 Sammelkonten der Fachbereiche ins Kollegium (Ausleihen als Dauerleihe, keine Mahnung), jeweils
@@ -244,15 +263,17 @@ aller Leser (PDF) und den gepackten Fotoordner, und baut daraus eine verschlüss
 ```bash
 go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Fotos.zip \
   -gruppe 'Gruppe ohne Art=Schüler' -vermerk 'Musterkreis=schultraeger' -kein-standort 'Hörbuch' \
-  -spende 901 -hinweise -kein-hinweis 'verliehen an' \
+  -spende 901 -hinweise -kein-hinweis 'verliehen an' -kuerzel -telefon -schueler-mail \
   -ziel Uebernahme.littera
 ```
 
 - **Wo:** am Arbeitsrechner, nicht am Server. Gebraucht werden `pdftotext`, `pdftoppm` (poppler) und
   `zbarimg` (zbar); der Etikettendruck dauert einige Minuten.
+- **Mehrere Mappen:** `-mappe` darf mehrfach stehen. Steht eine Tabelle in zweien, gilt die zuerst
+  genannte.
 - **Was entsteht:** die Tabellen als CSV, die Fotos als WebP, dazu die Entscheidungen des Laufs
-  (`-gruppe`, `-vermerk`, `-kein-standort`, `-spende`, `-hinweise`, `-kein-hinweis`). Wer die Datei
-  einspielt, trifft keine mehr. Verschlüsselt wie die Sicherungen (`internal/backupkrypto`).
+  (`-gruppe`, `-vermerk`, `-kein-standort`, `-spende`, `-hinweise`, `-kein-hinweis`, `-kuerzel`,
+  `-telefon`, `-schueler-mail`). Wer die Datei einspielt, trifft keine mehr. Verschlüsselt wie die Sicherungen (`internal/backupkrypto`).
 - **Das Passwort** nennt der Befehl am Ende, es steht nirgends sonst. Es geht auf einem anderen Weg
   zur Schule als die Datei.
 - **Ausweise:** Der Befehl hält an, wenn sich ein Etikett nicht eindeutig einem Strichcode zuordnen

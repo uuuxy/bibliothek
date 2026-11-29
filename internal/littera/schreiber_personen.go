@@ -3,6 +3,7 @@ package littera
 import (
 	"context"
 	"fmt"
+	"net/mail"
 	"strings"
 	"time"
 
@@ -22,6 +23,9 @@ type PersonenBericht struct {
 	Uebersprungen int // an einem Fehler gescheiterte
 	Gesperrt      int // Schüler, die Littera sperrt und die gesperrt ankommen
 	SperreKollege int // gesperrt in Littera, aber im Kollegium: das Programm sperrt Kollegen nicht
+	Vorhanden     int // im Kollegium, an ein Konto gehängt, das schon bestand (vorhandenesKonto)
+	Kuerzel       int // Konten, die ihr Kürzel als LDAP-Kennung bekamen
+	KuerzelOffen  int // Kürzel, die nicht mitkamen, weil sie nicht genau einer Person gehören
 
 	IstSchueler  int
 	IstKollegium int
@@ -36,6 +40,9 @@ type Zielleser struct {
 	LeserID string
 	// IstSchueler trennt nur noch die Zählung im Bericht und die Dauerleihe.
 	IstSchueler bool
+	// vorhanden: Das Konto der Person stand schon da. kuerzel ist die Kennung, die es bekam.
+	vorhanden bool
+	kuerzel   string
 }
 
 // Der DSGVO-Rahmen dieses Imports, bewusst eng gefasst:
@@ -48,15 +55,16 @@ type Zielleser struct {
 // Die Anschrift steht auf Mahnung und Rechnung. Bis zum ersten LUSD-Import ist Littera ihre einzige
 // Quelle, für Ehemalige bleibt sie es. Littera führt Straße und Hausnummer in einem Feld; sie
 // kommen so in die Straße, wie aus dem Bericht All_Inklusiv der LUSD, der sie später ersetzt.
-// Das Kollegium führt keine Anschrift (chk_leser_anschrift_nur_schueler).
+// Das Kollegium führt keine (chk_leser_anschrift_nur_schueler), auch kein Telefon.
 //
-// Nicht übernommen wird die E-Mail der Schüler: Das Programm führt an dieser Stelle die der
-// Eltern, und wem die in Littera gehört, steht dort nicht.
+// Telefon und E-Mail der Schüler kommen nur auf ausdrückliche Angabe mit (leserregel). Für die E-Mail
+// führt das Programm die der Eltern, und wem die in Littera gehört, steht dort nicht.
 const sqlSchuelerEinfuegen = `
 	INSERT INTO schueler
 		(barcode_id, vorname, nachname, klasse, geburtsdatum,
-		 abgaenger_jahr, ist_abgaenger, lusd_id, erstellt_am, strasse, plz, ort)
-	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+		 abgaenger_jahr, ist_abgaenger, lusd_id, erstellt_am, strasse, plz, ort,
+		 telefon, eltern_email, bemerkung)
+	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
 	RETURNING id`
 
 // benutzer.email ist NOT NULL UNIQUE, im Altbestand aber bei so gut wie allen Lehrkräften
@@ -72,21 +80,22 @@ const sqlSchuelerEinfuegen = `
 const platzhalterDomain = "@littera.invalid"
 
 // Das Konto trägt weder Ausweis noch Personenart; beides gehört zur Leserzeile, die der
-// Trigger trg_benutzer_hat_leserzeile mit anlegt und deren ID hier zurückkommt.
+// Trigger trg_benutzer_hat_leserzeile mit anlegt und deren ID hier zurückkommt. Mit einem Kürzel
+// meldet sich die Person am Verzeichnisdienst an, ohne am Mailserver.
 const sqlKontoEinfuegen = `
-	INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, erstellt_am)
-	VALUES ($1,$2,$3,'kollegium',$4,$5)
+	INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, erstellt_am, anmeldeverfahren, ldap_kennung)
+	VALUES ($1,$2,$3,'kollegium',$4,$5, CASE WHEN $6::text = '' THEN 'imap' ELSE 'ldap' END, NULLIF($6::text, ''))
 	RETURNING leser_id`
 
 const sqlLeserzeileNachtragen = `
-	UPDATE leser SET barcode_id = $1, art = $2 WHERE id = $3`
+	UPDATE leser SET barcode_id = COALESCE($1, barcode_id), art = $2, bemerkung = COALESCE(bemerkung, $4) WHERE id = $3`
 
 // Praktikum und Fachbereich bekommen kein Konto (leserart.HatKonto), nur die Leserzeile, an
 // der ihre Ausleihen hängen. Eine Platzhalter-Adresse brauchen sie nicht, weil sie sich nicht
 // anmelden.
 const sqlLeserOhneKontoEinfuegen = `
-	INSERT INTO leser (barcode_id, vorname, nachname, art, erstellt_am)
-	VALUES ($1,$2,$3,$4,$5)
+	INSERT INTO leser (barcode_id, vorname, nachname, art, erstellt_am, bemerkung)
+	VALUES ($1,$2,$3,$4,$5,$6)
 	RETURNING id`
 
 // schreibePersonen überträgt jeden Leser: Schüler (auch „Abgegangen" und „Im Ausland") in
@@ -114,11 +123,15 @@ func (s *schreiber) schreibePersonen(ctx context.Context, ab *Altbestand) (Perso
 	lauf := &personenlauf{s: s, bericht: &bericht,
 		belegteAusweise: map[string]bool{}, verbrauchteAusweise: map[string]bool{},
 		belegteMails: map[string]bool{}, buchBarcodes: map[string]bool{},
-		karten: ab.Ausweisnummern, mehrereKarten: map[string]bool{}}
+		karten: ab.Ausweisnummern, mehrereKarten: map[string]bool{},
+		konten: kontenlauf{mitKuerzel: ab.leserregel.Kuerzel}, regel: ab.leserregel}
 	for _, id := range ab.AusweisMehrfach {
 		lauf.mehrereKarten[id] = true
 	}
 	if err := lauf.belegeVor(ctx); err != nil {
+		return bericht, err
+	}
+	if err := lauf.konten.bereiteVor(ctx, s.db, ab.Leser); err != nil {
 		return bericht, err
 	}
 	if err := lauf.verarbeiteAlle(ctx, ab.Leser); err != nil {
@@ -130,8 +143,9 @@ func (s *schreiber) schreibePersonen(ctx context.Context, ab *Altbestand) (Perso
 		return bericht, fmt.Errorf("der Abgleich nach der Übernahme schlug fehl: %w", err)
 	}
 	bericht.IstSchueler, bericht.IstKollegium = nachherS-vorherS, nachherK-vorherK
+	// Wer an ein vorhandenes Konto gehängt ist, bringt keine Leserzeile mit: Sie stand schon da.
 	bericht.AbgleichOK = bericht.IstSchueler == bericht.Schueler &&
-		bericht.IstKollegium == bericht.Kollegium
+		bericht.IstKollegium == bericht.Kollegium-bericht.Vorhanden
 	return bericht, nil
 }
 
@@ -165,6 +179,9 @@ type personenlauf struct {
 	// mehrereKarten nennt die Leser, für die Littera mehr als eine Karte führt.
 	karten        map[string]string
 	mehrereKarten map[string]bool
+	// konten kennt die Konten, die schon bestanden, und vergibt die Kürzel (konten.go).
+	konten kontenlauf
+	regel  leserregel
 }
 
 // belegeVor liest die schon vergebenen Ausweisnummern und Adressen ein — dieselbe
@@ -259,6 +276,7 @@ func (p *personenlauf) verarbeitePerson(ctx context.Context, tx pgx.Tx, l Leser)
 		p.bericht.Schueler++
 	} else {
 		p.bericht.Kollegium++
+		p.bucheKonto(l, neu)
 	}
 	switch {
 	case l.Sperrgrund == "":
@@ -325,6 +343,7 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		p.kuerzeNullbar(l, "strasse", l.Strasse, uebernahme.MaxFreitext),
 		p.kuerzeNullbar(l, "plz", l.PLZ, uebernahme.MaxPLZ),
 		p.kuerzeNullbar(l, "ort", l.Ort, uebernahme.MaxFreitext),
+		p.telefon(l), p.elternMail(l), uebernahme.Nullbar(l.Bemerkung),
 	).Scan(&id)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("beim Schüler %s: %w", l.ID, err)
@@ -360,18 +379,23 @@ func (p *personenlauf) abgangsjahr(l Leser) (jahr int, rueckfall bool) {
 }
 
 func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser) (Zielleser, error) {
-	art := l.Art.zielArt()
-	var leserID string
-	err := tx.QueryRow(ctx, sqlKontoEinfuegen,
-		p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
-		p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
-		p.mailadresse(l), !p.s.opt.LehrkraefteInaktiv, p.s.opt.Jetzt,
-	).Scan(&leserID)
+	konto, err := p.konten.vorhandenes(ctx, tx, l)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
+	ziel := Zielleser{LeserID: konto.LeserID, vorhanden: konto.LeserID != "", kuerzel: p.konten.kuerzel(l)}
+	if !ziel.vorhanden {
+		err = tx.QueryRow(ctx, sqlKontoEinfuegen,
+			p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
+			p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
+			p.mailadresse(l), !p.s.opt.LehrkraefteInaktiv, p.s.opt.Jetzt, ziel.kuerzel,
+		).Scan(&ziel.LeserID)
+		if err != nil {
+			return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
+		}
+	}
 	tag, err := tx.Exec(ctx, sqlLeserzeileNachtragen,
-		uebernahme.Nullbar(p.ausweis(l)), art, leserID)
+		p.nummer(l, konto), l.Art.zielArt(), ziel.LeserID, uebernahme.Nullbar(l.Bemerkung))
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
@@ -381,7 +405,43 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 	if tag.RowsAffected() == 0 {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: die Leserzeile fehlt", l.ID)
 	}
-	return Zielleser{LeserID: leserID}, nil
+	return ziel, nil
+}
+
+// nummer ist die Ausweisnummer einer Lehrkraft, nil, wo die an ihrem Konto schon stimmt: Littera führt
+// keine, oder es ist dieselbe. Als eigene Nummer gälte sie sonst als vergeben, und die Person bekäme
+// eine Ersatznummer statt der auf ihrer Karte.
+func (p *personenlauf) nummer(l Leser, konto vorhandenesKonto) *string {
+	nummer := p.karten[l.ID]
+	if nummer == "" {
+		nummer = l.Lesernummer
+	}
+	if konto.LeserID != "" && (nummer == "" || nummer == konto.Ausweis) {
+		return nil
+	}
+	return uebernahme.Nullbar(p.ausweis(l))
+}
+
+// telefon sind die Nummern des Schülers, wenn das Paket sie mitnimmt.
+func (p *personenlauf) telefon(l Leser) *string {
+	if !p.regel.Telefon {
+		return nil
+	}
+	return p.kuerzeNullbar(l, "telefon", l.Telefon, uebernahme.MaxFreitext)
+}
+
+// elternMail ist die E-Mail des Schülers, wenn das Paket sie mitnimmt; was keine Adresse ist, bleibt
+// draußen.
+func (p *personenlauf) elternMail(l Leser) *string {
+	adresse := kleinOhneRand(l.EMail)
+	if !p.regel.SchuelerMail || adresse == "" {
+		return nil
+	}
+	if gelesen, err := mail.ParseAddress(adresse); err != nil || gelesen.Address != adresse {
+		p.s.prot.Warnung(l.ID, l.Lesernummer, "die E-Mail ist keine Adresse; nicht übernommen, in Littera nachsehen")
+		return nil
+	}
+	return p.kuerzeNullbar(l, "eltern_email", adresse, uebernahme.MaxFreitext)
 }
 
 // schreibeOhneKonto legt Praktikum und Fachbereich als Leserzeile ohne Konto an. Ausweis und
@@ -393,7 +453,7 @@ func (p *personenlauf) schreibeOhneKonto(ctx context.Context, tx pgx.Tx, l Leser
 		uebernahme.Nullbar(p.ausweis(l)),
 		p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
 		p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
-		l.Art.zielArt(), p.s.opt.Jetzt,
+		l.Art.zielArt(), p.s.opt.Jetzt, uebernahme.Nullbar(l.Bemerkung),
 	).Scan(&leserID)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("beim Konto %s: %w", l.ID, err)

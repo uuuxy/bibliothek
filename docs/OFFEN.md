@@ -133,8 +133,8 @@ Portal an sie kommen nie an. Der Abgleich (ARCHITEKTUR 8.10, Einstellungen → M
 Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den Namen.
 
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
-Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt; Littera
-kennt keine Kürzel, dort zählt nur der Name.
+Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
+die Übernahme aus Littera mit, wenn das Paket es so entscheidet (`littera-paket -kuerzel`).
 
 ### 5.204 Fokusring an scrollbaren Listen in Firefox
 
