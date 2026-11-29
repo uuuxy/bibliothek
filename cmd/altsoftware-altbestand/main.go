@@ -206,6 +206,9 @@ func trockenlauf(ab *altsoftware.Altbestand) {
 	log.Printf("  Sperren: %d Leser in Altsoftware gesperrt, davon %d im Kollegium (das Programm sperrt Kollegen nicht)",
 		gesperrt, gesperrtKollegium)
 	log.Printf("  Leer: %d Leser ohne Namen und ohne Ausleihe kommen nicht mit", ab.LeereLeser)
+	angaben := altsoftware.ZaehleLeserangaben(ab)
+	log.Printf("  Angaben: Telefon %d, E-Mail der Schüler %d, Bemerkung %d; Kürzel zur Anmeldung %d, nicht eindeutig %d",
+		angaben.Telefon, angaben.SchuelerMail, angaben.Bemerkung, angaben.Kuerzel, angaben.KuerzelMehrfach)
 	log.Printf("  Fotos: %d", altsoftware.ZaehleFotos(ab))
 
 	bekannt := make(map[string]bool, len(ab.Exemplare))
@@ -365,6 +368,8 @@ func drucke(b altsoftware.Bericht, s schalter) {
 			b.Personen.Schueler, b.Personen.Kollegium, b.Personen.Uebersprungen)
 		log.Printf("           gesperrt wie in Altsoftware %d; Sperre bei Kollegen nicht übernommen %d",
 			b.Personen.Gesperrt, b.Personen.SperreKollege)
+		log.Printf("           Konten: %d mit Kürzel zur Anmeldung, %d Kürzel nicht eindeutig; %d Personen an einem Konto, das schon bestand",
+			b.Personen.Kuerzel, b.Personen.KuerzelOffen, b.Personen.Vorhanden)
 		meldeAbgleich(b.Personen.AbgleichOK, fmt.Sprintf("%d Schüler / %d Kollegium tatsächlich neu",
 			b.Personen.IstSchueler, b.Personen.IstKollegium))
 		if b.Fotos.Quell > 0 {

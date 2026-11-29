@@ -57,6 +57,11 @@ type PaketAngaben struct {
 	// Textstellen enthält.
 	Hinweise    bool     `json:"hinweise,omitempty"`
 	KeinHinweis []string `json:"kein_hinweis,omitempty"`
+	// Kuerzel, SchuelerMail und Telefon nehmen mit, was nur auf ausdrückliche Angabe mitkommt
+	// (leserregel).
+	Kuerzel      bool `json:"kuerzel,omitempty"`
+	SchuelerMail bool `json:"schueler_mail,omitempty"`
+	Telefon      bool `json:"telefon,omitempty"`
 	// Fotos ist die Zahl der Fotos im Paket.
 	Fotos int `json:"fotos"`
 }
@@ -90,7 +95,8 @@ func (a PaketAngaben) entscheidungen() entscheidungen {
 		spenden[nummer] = true
 	}
 	return entscheidungen{Standorte: regel, Gruppen: a.Gruppen, Vermerke: a.Vermerke, Spenden: spenden,
-		Hinweise: hinweisregel{Mitnehmen: a.Hinweise, Ausgenommen: a.KeinHinweis}}
+		Hinweise: hinweisregel{Mitnehmen: a.Hinweise, Ausgenommen: a.KeinHinweis},
+		Leser:    leserregel{Kuerzel: a.Kuerzel, SchuelerMail: a.SchuelerMail, Telefon: a.Telefon}}
 }
 
 // PaketInhalt ist, was BauePaket verpackt: die Tabellen nach Dateiname, die Fotos nach der
