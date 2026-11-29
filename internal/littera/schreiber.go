@@ -43,11 +43,12 @@ type Optionen struct {
 // Das Schuljahr endet im Sommer: Ab August zählt bereits das nächste Kalenderjahr.
 // Dieselbe Auslegung wie im Versetzungslauf, am Kalendertag der Schule.
 func OptionenVorgabe(jetzt time.Time) Optionen {
-	schuljahrEnde := schulzeit.SchuljahrEnde(jetzt)
+	// Jetzt wird zum Zugangsdatum, wo Littera keins führt, und der Server läuft in UTC.
+	jetzt = jetzt.In(schulzeit.Zone())
 	return Optionen{
 		Barcodes:           BarcodeLittera,
 		BatchGroesse:       200,
-		SchuljahrEnde:      schuljahrEnde,
+		SchuljahrEnde:      schulzeit.SchuljahrEnde(jetzt),
 		LehrkraefteInaktiv: false,
 		Jetzt:              jetzt,
 	}

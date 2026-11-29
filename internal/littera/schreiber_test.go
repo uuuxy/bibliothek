@@ -26,6 +26,15 @@ func TestOptionenVorgabe(t *testing.T) {
 	}
 }
 
+// Wo Littera kein Zugangsdatum führt, gilt der Tag des Laufs, und zwar der der Schule: Der Server
+// läuft in UTC, dort ist um 0:30 Uhr noch der Tag davor.
+func TestOptionenVorgabeNimmtDenTagDerSchule(t *testing.T) {
+	opt := OptionenVorgabe(time.Date(2026, 7, 31, 22, 30, 0, 0, time.UTC))
+	if got := erworbenAm(Exemplar{}, opt.Jetzt).Format(time.DateOnly); got != "2026-08-01" {
+		t.Errorf("Zugang ohne Datum = %s, erwartet 2026-08-01 (0:30 Uhr in der Schule)", got)
+	}
+}
+
 // TestOptionenVorgabeSchuljahr: das Schuljahr endet im Sommer. Ab August zählt bereits
 // das nächste Kalenderjahr — dieselbe Auslegung wie im Versetzungslauf. Läge die Grenze
 // falsch, bekämen alle importierten Schüler ein um ein Jahr verschobenes Abgangsjahr. Die Grenze
