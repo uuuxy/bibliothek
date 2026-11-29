@@ -95,6 +95,7 @@ type zusammenfuehrenZeile struct {
 	id, barcode, vorname, nachname, klasse             string
 	geburtsdatum, eintritt                             *time.Time
 	strasse, hausnummer, plz, ort, elternEmail, lusdID *string
+	telefon, bemerkung                                 *string
 	bestaetigtAm                                       *time.Time
 	anonymisiert                                       bool
 	gesperrt, manuellGesperrt, abgaenger               bool
@@ -121,13 +122,13 @@ func ladeZusammenfuehrenZeile(ctx context.Context, tx pgx.Tx, id string) (*zusam
 	err := tx.QueryRow(ctx, `
 		SELECT id, COALESCE(barcode_id, ''), vorname, nachname, COALESCE(klasse, ''),
 		       geburtsdatum, schul_eintritt_am,
-		       strasse, hausnummer, plz, ort, eltern_email, lusd_id, lusd_bestaetigt_am,
+		       strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung, lusd_id, lusd_bestaetigt_am,
 		       anonymized_at IS NOT NULL,
 		       ist_gesperrt, COALESCE(is_manually_blocked, false), ist_abgaenger, block_reason,
 		       abgaenger_seit, COALESCE(abgaenger_jahr, 0), art
 		FROM leser WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`, id).Scan(
 		&z.id, &z.barcode, &z.vorname, &z.nachname, &z.klasse, &z.geburtsdatum, &z.eintritt,
-		&z.strasse, &z.hausnummer, &z.plz, &z.ort, &z.elternEmail, &z.lusdID, &z.bestaetigtAm,
+		&z.strasse, &z.hausnummer, &z.plz, &z.ort, &z.elternEmail, &z.telefon, &z.bemerkung, &z.lusdID, &z.bestaetigtAm,
 		&z.anonymisiert, &z.gesperrt, &z.manuellGesperrt, &z.abgaenger, &z.sperrgrund,
 		&z.abgaengerSeit, &z.abgaengerJahr, &z.art)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -169,6 +170,17 @@ func erster(a, b *string) *string {
 		return b
 	}
 	return nil
+}
+
+// beide hängt zwei Freitexte aneinander: Eine Bemerkung des zweiten Datensatzes hat kein Feld, das
+// sie füllen könnte, und ginge neben einer des ersten sonst verloren.
+func beide(a, b *string) *string {
+	x, y := erster(a, nil), erster(b, nil)
+	if x == nil || y == nil || strings.TrimSpace(*x) == strings.TrimSpace(*y) {
+		return erster(a, b)
+	}
+	text := strings.TrimSpace(*x) + "; " + strings.TrimSpace(*y)
+	return &text
 }
 
 func ersteZeit(a, b *time.Time) *time.Time {
@@ -506,6 +518,7 @@ func stammdatenSnapshot(z *zusammenfuehrenZeile) map[string]any {
 		"id": z.id, "barcode_id": z.barcode, "vorname": z.vorname, "nachname": z.nachname, "klasse": z.klasse,
 		"geburtsdatum": datum(z.geburtsdatum), "schul_eintritt_am": datum(z.eintritt),
 		"strasse": z.strasse, "hausnummer": z.hausnummer, "plz": z.plz, "ort": z.ort, "eltern_email": z.elternEmail,
+		"telefon": z.telefon, "bemerkung": z.bemerkung,
 		"lusd_id": z.lusdID, "lusd_bestaetigt_am": zeit(z.bestaetigtAm),
 		"ist_gesperrt": z.gesperrt, "is_manually_blocked": z.manuellGesperrt, "block_reason": z.sperrgrund,
 		"ist_abgaenger": z.abgaenger, "abgaenger_seit": zeit(z.abgaengerSeit), "abgaenger_jahr": z.abgaengerJahr,
@@ -542,6 +555,7 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 			strasse = $7, hausnummer = $8, plz = $9, ort = $10, eltern_email = $11,
 			lusd_id = $12, lusd_bestaetigt_am = $13,
 			abgaenger_jahr = CASE WHEN art = 'schueler' THEN $14::integer ELSE NULL END,
+			telefon = $17, bemerkung = $18,
 			ist_abgaenger = false, abgaenger_seit = NULL,
 			is_manually_blocked = COALESCE(is_manually_blocked, false) OR $15,
 			ist_gesperrt = CASE
@@ -567,7 +581,8 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 		erster(p.Fuehrend.strasse, p.Andere.strasse), erster(p.Fuehrend.hausnummer, p.Andere.hausnummer), erster(p.Fuehrend.plz, p.Andere.plz),
 		erster(p.Fuehrend.ort, p.Andere.ort), erster(p.Fuehrend.elternEmail, p.Andere.elternEmail),
 		erster(p.Fuehrend.lusdID, p.Andere.lusdID), ersteZeit(p.Fuehrend.bestaetigtAm, p.Andere.bestaetigtAm), p.AbgaengerJahr,
-		p.Quelle.manuellGesperrt, p.Quelle.sperrgrund)
+		p.Quelle.manuellGesperrt, p.Quelle.sperrgrund,
+		erster(p.Fuehrend.telefon, p.Andere.telefon), beide(p.Fuehrend.bemerkung, p.Andere.bemerkung))
 	if err != nil {
 		return fmt.Errorf("ziel schreiben: %w", err)
 	}

@@ -48,7 +48,8 @@ func TestLeserAendern_JedesFeldLandetInSeinerSpalte(t *testing.T) {
 	rec := aendereLeserUeberTuer(t, srv, id, `{"vorname":"Vorn","nachname":"Nachn","klasse":"07b",
 		"barcode_id":"FELD-NEU","abgaenger_jahr":2033,"geburtsdatum":"2012-03-04",
 		"strasse":"Strassenweg","hausnummer":"17c","plz":"60311","ort":"Ortsname",
-		"eltern_email":"eltern@example.org","lusd_id":"LUSD-4711"}`)
+		"eltern_email":"eltern@example.org","telefon":"06000 1234","bemerkung":"Braucht ein Etui",
+		"lusd_id":"LUSD-4711"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("PATCH gab %d: %s", rec.Code, rec.Body.String())
 	}
@@ -56,15 +57,17 @@ func TestLeserAendern_JedesFeldLandetInSeinerSpalte(t *testing.T) {
 	var ist struct {
 		vorname, nachname, klasse, barcode, geburtsdatum string
 		strasse, hausnummer, plz, ort, elternEmail, lusd string
+		telefon, bemerkung                               string
 		abgaengerJahr                                    int
 		aktualisiert                                     time.Time
 	}
 	if err := pool.QueryRow(ctx, `
 		SELECT vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum::text,
-		       strasse, hausnummer, plz, ort, eltern_email, lusd_id, aktualisiert_am
+		       strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung, lusd_id, aktualisiert_am
 		FROM leser WHERE id = $1`, id).Scan(
 		&ist.vorname, &ist.nachname, &ist.klasse, &ist.barcode, &ist.abgaengerJahr, &ist.geburtsdatum,
-		&ist.strasse, &ist.hausnummer, &ist.plz, &ist.ort, &ist.elternEmail, &ist.lusd, &ist.aktualisiert,
+		&ist.strasse, &ist.hausnummer, &ist.plz, &ist.ort, &ist.elternEmail,
+		&ist.telefon, &ist.bemerkung, &ist.lusd, &ist.aktualisiert,
 	); err != nil {
 		t.Fatalf("zurücklesen: %v", err)
 	}
@@ -80,6 +83,8 @@ func TestLeserAendern_JedesFeldLandetInSeinerSpalte(t *testing.T) {
 		{"plz", ist.plz, "60311"},
 		{"ort", ist.ort, "Ortsname"},
 		{"eltern_email", ist.elternEmail, "eltern@example.org"},
+		{"telefon", ist.telefon, "06000 1234"},
+		{"bemerkung", ist.bemerkung, "Braucht ein Etui"},
 		{"lusd_id", ist.lusd, "LUSD-4711"},
 	} {
 		if f.ist != f.soll {
@@ -106,22 +111,24 @@ func TestLeserAendern_LeererWertWirdNull(t *testing.T) {
 	var id string
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr,
-		                      strasse, hausnummer, plz, ort, eltern_email)
+		                      strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung)
 		VALUES ('Null','Probe','07a','NULL-1', 2030,
-		        'Hauptstr','12','60311','Frankfurt','eltern@example.org')
+		        'Hauptstr','12','60311','Frankfurt','eltern@example.org','06000 1234','Braucht ein Etui')
 		RETURNING id`).Scan(&id); err != nil {
 		t.Fatalf("Leser anlegen: %v", err)
 	}
 
-	rec := aendereLeserUeberTuer(t, srv, id, `{"strasse":"","hausnummer":"  ","plz":"","ort":" ","eltern_email":""}`)
+	rec := aendereLeserUeberTuer(t, srv, id, `{"strasse":"","hausnummer":"  ","plz":"","ort":" ","eltern_email":"",
+		"telefon":" ","bemerkung":""}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("PATCH gab %d: %s", rec.Code, rec.Body.String())
 	}
 
-	var strasse, hausnummer, plz, ort, elternEmail bool
+	var strasse, hausnummer, plz, ort, elternEmail, telefon, bemerkung bool
 	if err := pool.QueryRow(ctx, `
-		SELECT strasse IS NULL, hausnummer IS NULL, plz IS NULL, ort IS NULL, eltern_email IS NULL
-		FROM leser WHERE id = $1`, id).Scan(&strasse, &hausnummer, &plz, &ort, &elternEmail); err != nil {
+		SELECT strasse IS NULL, hausnummer IS NULL, plz IS NULL, ort IS NULL, eltern_email IS NULL,
+		       telefon IS NULL, bemerkung IS NULL
+		FROM leser WHERE id = $1`, id).Scan(&strasse, &hausnummer, &plz, &ort, &elternEmail, &telefon, &bemerkung); err != nil {
 		t.Fatalf("zurücklesen: %v", err)
 	}
 	for _, f := range []struct {
@@ -130,6 +137,8 @@ func TestLeserAendern_LeererWertWirdNull(t *testing.T) {
 	}{
 		{"strasse", strasse}, {"hausnummer", hausnummer}, {"plz", plz}, {"ort", ort},
 		{"eltern_email", elternEmail},
+		{"telefon", telefon},
+		{"bemerkung", bemerkung},
 	} {
 		if !f.istNull {
 			t.Errorf("%s ist nach dem Leeren nicht NULL", f.spalte)

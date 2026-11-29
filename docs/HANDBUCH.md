@@ -339,9 +339,9 @@ Die Leserdatei führt **alle, die Bücher bekommen können**, Schüler und Kolle
   über den ganzen Bestand (Name, Klasse, Ausweisnummer); Zeile anklicken → Akte.
 - **Akte**: _Ausleihen & Vormerkungen_, _Gebühren & Schäden_ und _Stammdaten & Adresse_; links
   stehen immer Konto-Status und _Offene Forderungen_. Für jeden dieselben Felder; im Kollegium sind
-  Klasse, Abgangsjahr und LUSD-Kennung verschlossen. Die Art lässt sich innerhalb des Kollegiums
-  umstellen (LiV → Lehrkraft), nicht über die Schüler-Grenze. Mit ungespeicherten Eingaben fragt die
-  Maske vor dem Schließen (_Bleiben_ / _Verwerfen_).
+  Klasse, Abgangsjahr, LUSD-Kennung, Anschrift und Telefon verschlossen. Die Art lässt sich innerhalb
+  des Kollegiums umstellen (LiV → Lehrkraft), nicht über die Schüler-Grenze. Mit ungespeicherten
+  Eingaben fragt die Maske vor dem Schließen (_Bleiben_ / _Verwerfen_).
 - **Dokumente** in der Akte: Ausweis, Kontoauszug, Ersatzforderung (nur bei einem Schüler mit
   offenem Schaden), DSGVO-Auskunft. Die Auskunft über einen Kollegen nennt auch sein Zugangskonto,
   seine Wünsche und Reservierungen, seine Klassenleitungen und die Vorgänge, die er bearbeitet hat,

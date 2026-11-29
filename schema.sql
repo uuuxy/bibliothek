@@ -193,6 +193,8 @@ CREATE TABLE leser (
     plz VARCHAR(20),
     ort VARCHAR(255),
     eltern_email VARCHAR(255),
+    telefon VARCHAR(255),                             -- nur am Schüler (chk_leser_anschrift_nur_schueler, Migration 188)
+    bemerkung TEXT,                                   -- Freitext der Bücherei über den Leser (Migration 188)
     erstellt_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     aktualisiert_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     is_manually_blocked BOOLEAN DEFAULT false,
@@ -231,12 +233,12 @@ CREATE TABLE leser (
         art = 'schueler'
         OR (ist_abgaenger = false AND anonymized_at IS NULL AND lusd_id IS NULL)
     ),
-    -- Migration 181: Anschrift und Eltern-E-Mail gehören dem Schüler; für das Kollegium führt
-    -- das Programm keine.
+    -- Migration 181: Anschrift, Eltern-E-Mail und Telefon gehören dem Schüler; für das Kollegium
+    -- führt das Programm keine.
     CONSTRAINT chk_leser_anschrift_nur_schueler CHECK (
         art = 'schueler'
         OR (strasse IS NULL AND hausnummer IS NULL AND plz IS NULL
-            AND ort IS NULL AND eltern_email IS NULL)
+            AND ort IS NULL AND eltern_email IS NULL AND telefon IS NULL)
     )
 );
 
@@ -2031,7 +2033,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('184_namenssuche_apostroph_und_festes_leerzeichen.sql'),
 ('185_geloeschte_exemplare_preis.sql'),
 ('186_titelsuche_suchtext.sql'),
-('187_mahnbrief_an_volljaehrige.sql')
+('187_mahnbrief_an_volljaehrige.sql'),
+('188_telefon_und_bemerkung_am_leser.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

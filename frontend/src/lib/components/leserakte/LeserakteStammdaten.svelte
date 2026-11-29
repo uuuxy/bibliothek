@@ -92,6 +92,24 @@
 					<p class="text-on-surface-variant italic text-sm">Keine E-Mail hinterlegt</p>
 				{/if}
 			</div>
+			<div>
+				<p class="text-xs font-medium text-on-surface-variant mb-1">Telefon</p>
+				{#if leser.telefon}
+					<p class="text-on-surface text-body-large-emphasized">{leser.telefon}</p>
+				{:else}
+					<p class="text-on-surface-variant italic text-sm">Kein Telefon hinterlegt</p>
+				{/if}
+			</div>
+			<div>
+				<p class="text-xs font-medium text-on-surface-variant mb-1">Bemerkung</p>
+				{#if leser.bemerkung}
+					<p class="text-on-surface text-body-large-emphasized whitespace-pre-line">
+						{leser.bemerkung}
+					</p>
+				{:else}
+					<p class="text-on-surface-variant italic text-sm">Keine Bemerkung hinterlegt</p>
+				{/if}
+			</div>
 		</div>
 	</div>
 

@@ -57,6 +57,8 @@ var protokollAngaben = []ProtokollAngabe{
 	{"plz", "PLZ", ProtokollText},
 	{"ort", "Ort", ProtokollText},
 	{"eltern_email", "Eltern-E-Mail", ProtokollText},
+	{"telefon", "Telefon", ProtokollText},
+	{"bemerkung", "Bemerkung", ProtokollText},
 	{"email", "E-Mail-Adresse", ProtokollText},
 	{"ldap_kennung", "LDAP-Kennung", ProtokollText},
 	{"anmeldeverfahren", "Anmeldung über", ProtokollText},

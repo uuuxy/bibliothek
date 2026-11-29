@@ -689,6 +689,11 @@ Adressspalten (`strasse`, `hausnummer`, `plz`, `ort`) und `eltern_email` sind **
 vorhanden**, weil die Daten fachlich nötig sind.
 Beides steht in Anlage 1 der SchDSV (1.4 Anschrift, 1.14 E-Mail der Eltern).
 
+`telefon` ist nur am Schüler gefüllt und kommt allein aus Littera oder von Hand; Anlage 1 erlaubt es nur
+mit Einwilligung (1.5 und 1.15), deshalb nimmt die Übernahme es nur auf ausdrückliche Angabe mit
+(`littera-paket -telefon`). Das Programm zeigt die Nummer in der Akte und tut sonst nichts mit ihr.
+`bemerkung` ist Freitext über die Person: in der Akte, in der Auskunft, mit der Anonymisierung leer.
+
 **Was das System mit der Eltern-E-Mail tut:** Sie wird im Schülerprofil als `mailto:`-Link angezeigt
 (`LeserakteStammdaten.svelte`), im Mahnwesen als Hinweis-Symbol „Eltern-Mail
 vorhanden" geführt, und die Vorlage `MAHNUNG_ELTERN` füllt den **gedruckten**
@@ -699,8 +704,8 @@ für erforderliche Schulkommunikation, und der gedruckte Brief plus Klassenleitu
 das Mahnwesen ab. Wer eine Eltern-Mahnmail einführt, ergänzt das VVT und den
 Datenschutzhinweis **vorher**.
 
-**Berichtigung und Löschung einzelner Felder:** Anschrift und Eltern-E-Mail lassen sich im
-Schülerprofil einzeln leeren — das schreibt NULL in die Spalte. Belegt durch `internal/api/leser/schueler_feld_leeren_pg_test.go` (gegen echtes
+**Berichtigung und Löschung einzelner Felder:** Anschrift, Eltern-E-Mail, Telefon und Bemerkung lassen
+sich im Schülerprofil einzeln leeren — das schreibt NULL in die Spalte. Belegt durch `internal/api/leser/schueler_feld_leeren_pg_test.go` (gegen echtes
 PostgreSQL, in beide Richtungen: löschbar ist, was löschbar sein darf — Vor-/Nachname,
 Klasse und Ausweisnummer werden mit 400 abgelehnt, `geburtsdatum` bleibt als Schlüssel
 des LUSD-Abgleichs unlöschbar).

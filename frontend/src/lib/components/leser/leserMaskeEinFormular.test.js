@@ -31,13 +31,15 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 		plz: '',
 		ort: '',
 		eltern_email: '',
+		telefon: '',
+		bemerkung: '',
 		email: ''
 	});
 
 	/** Die ids der verschlossenen Felder, sortiert. @param {string} art @returns {string[]} */
 	function verschlossen(art) {
 		const screen = render(LeserakteFelder, { eingaben: formular(art) });
-		return [...screen.container.querySelectorAll('input, [role="combobox"]')]
+		return [...screen.container.querySelectorAll('input, textarea, [role="combobox"]')]
 			.filter((e) => /** @type {HTMLInputElement} */ (e).disabled)
 			.map((e) => e.id)
 			.sort();
@@ -47,7 +49,7 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 	function felderVon(art) {
 		const screen = render(LeserakteFelder, { eingaben: formular(art) });
 		// Seit dem 30.09.2026 ist die Klasse ein Auswahlfeld (Knopf mit role="combobox").
-		return [...screen.container.querySelectorAll('input, [role="combobox"]')]
+		return [...screen.container.querySelectorAll('input, textarea, [role="combobox"]')]
 			.map((e) => e.id || e.getAttribute('value') || '')
 			.filter(Boolean);
 	}
@@ -74,7 +76,7 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 	//                        Falle, in die seine SCHUL-Adresse wandert: Bis zum 16.09.2026
 	//                        war es das einzige E-Mail-Feld der Maske, mit dem Platzhalter
 	//                        „eltern@schule.de", auch in der Akte einer Lehrkraft.
-	//   strasse/hausnummer/plz/ort — für das Kollegium führt das Programm keine Anschrift
+	//   strasse/hausnummer/plz/ort, telefon — für das Kollegium führt das Programm keine Anschrift
 	//                        (chk_leser_anschrift_nur_schueler).
 	// Verschlossen heisst hier disabled: sichtbar an derselben Stelle, aber nicht zu füllen.
 	const VERSCHLOSSEN_IM_KOLLEGIUM = [
@@ -85,9 +87,10 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 		'lusd_id',
 		'ort',
 		'plz',
-		'strasse'
+		'strasse',
+		'telefon'
 	];
-	it('verschliesst dem Kollegen Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-Adresse — mehr nicht', () => {
+	it('verschliesst dem Kollegen Klasse, Abgangsjahr, LUSD-ID, Anschrift, Eltern-Adresse und Telefon — mehr nicht', () => {
 		expect(verschlossen('lehrkraft')).toEqual(VERSCHLOSSEN_IM_KOLLEGIUM);
 	});
 

@@ -102,6 +102,8 @@ func dsgvoStammdatenAbschnitt(p *gofpdf.Fpdf, tr func(string) string, st *Stammd
 	dsgvoZeile(p, tr, "Straße und Hausnummer", strings.TrimSpace(st.Strasse+" "+st.Hausnummer))
 	dsgvoZeile(p, tr, "PLZ und Ort", strings.TrimSpace(st.Plz+" "+st.Ort))
 	dsgvoZeile(p, tr, "Eltern-E-Mail", st.ElternEmail)
+	dsgvoZeile(p, tr, "Telefon", st.Telefon)
+	dsgvoZeile(p, tr, "Bemerkung", st.Bemerkung)
 	dsgvoZeile(p, tr, "Gesperrt", dsgvoJaNein(st.IstGesperrt))
 	dsgvoZeile(p, tr, "Manuell gesperrt", dsgvoJaNein(st.IstVonHandGesperrt))
 	dsgvoZeile(p, tr, "Sperrgrund", dsgvoTextOderStrich(st.Sperrgrund))

@@ -38,7 +38,7 @@ func erwarteStammdaten(mock pgxmock.PgxPoolIface) {
 		WillReturnRows(pgxmock.NewRows([]string{
 			"id", "barcode_id", "vorname", "nachname", "klasse", "geburtsdatum",
 			"abgaenger_jahr", "ist_gesperrt", "ist_abgaenger", "lusd_id",
-			"strasse", "hausnummer", "plz", "ort", "eltern_email",
+			"strasse", "hausnummer", "plz", "ort", "eltern_email", "telefon", "bemerkung",
 			"is_manually_blocked", "block_reason", "erstellt_am", "aktualisiert_am", "deleted_at",
 			// Migration 137: die zweite Uhr der Karenz — der letzte abgeschlossene Vorgang.
 			"schul_eintritt_am", "abgaenger_seit", "letzter_vorgang_am",
@@ -48,7 +48,7 @@ func erwarteStammdaten(mock pgxmock.PgxPoolIface) {
 		}).AddRow(
 			dsgvoTestID, "S-0042", "Max", "Muster", "07B", &geb,
 			2029, false, false, (*string)(nil),
-			"Reisstraße", "1", "61169", "Friedberg", "eltern@example.org",
+			"Reisstraße", "1", "61169", "Friedberg", "eltern@example.org", "06000 1234", "Leiht sich den Laptop der Klasse",
 			false, (*string)(nil), now, now, (*time.Time)(nil),
 			(*string)(nil), (*time.Time)(nil), &now,
 			&now, (*time.Time)(nil),

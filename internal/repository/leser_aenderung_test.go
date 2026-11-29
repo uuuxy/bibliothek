@@ -63,13 +63,13 @@ func TestLeserAenderung_AnweisungUndWerte(t *testing.T) {
 	const soll = "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP" +
 		", vorname = $1, nachname = $2, barcode_id = $3, klasse = $4, abgaenger_jahr = $5" +
 		", geburtsdatum = $6, strasse = $7, hausnummer = $8, plz = $9, ort = $10" +
-		", eltern_email = $11, lusd_id = $12, art = $13 WHERE id = $14"
+		", eltern_email = $11, telefon = $12, bemerkung = $13, lusd_id = $14, art = $15 WHERE id = $16"
 	if query != soll {
 		t.Errorf("Anweisung:\n ist  %s\n soll %s", query, soll)
 	}
 	sollWerte := []any{"wert-Vorname", "wert-Nachname", "wert-Ausweisnummer", "wert-Klasse", 2031,
 		a.Geburtsdatum, "wert-Strasse", "wert-Hausnummer", "wert-Plz", "wert-Ort",
-		"wert-ElternEmail", "wert-LUSDID", "wert-Art", "die-kennung"}
+		"wert-ElternEmail", "wert-Telefon", "wert-Bemerkung", "wert-LUSDID", "wert-Art", "die-kennung"}
 	if !cmp.Equal(args, sollWerte) {
 		t.Errorf("Werte:\n ist  %#v\n soll %#v", args, sollWerte)
 	}
