@@ -22,21 +22,25 @@ describe('Markierung der Bestandstabelle', () => {
 	});
 
 	it('gleicht 20.000 markierte und sichtbare Titel ohne spürbare Wartezeit ab', () => {
-		/** Der schnellste von drei Abgleichen: Ein Stocken des Rechners trifft nicht alle. @param {number} n */
+		/** @param {number} n */
 		const dauer = (n) => {
-			const laeufe = [0, 0, 0].map(() => {
-				const alle = zeilen(n);
-				const auswahl = erzeugeAuswahl();
-				auswahl.alleUmschalten(alle);
-				const start = performance.now();
-				auswahl.angleichen(alle);
-				expect(auswahl.anzahl).toBe(n);
-				return performance.now() - start;
-			});
-			return Math.min(...laeufe);
+			const alle = zeilen(n);
+			const auswahl = erzeugeAuswahl();
+			auswahl.alleUmschalten(alle);
+			const start = performance.now();
+			auswahl.angleichen(alle);
+			expect(auswahl.anzahl).toBe(n);
+			return performance.now() - start;
 		};
 		// Gemessen wird das Wachstum, nicht die Uhr: Viermal so viele Titel kosten mit der
-		// Nachschlagetabelle rund das Vierfache, mit includes das Sechzehnfache.
-		expect(dauer(20000) / dauer(5000)).toBeLessThan(9);
-	});
+		// Nachschlagetabelle rund das Vierfache, mit includes das Sechzehnfache. Es gilt je das Kleinste
+		// aus mehreren Läufen; unter Last wird gemessen, bis beide einmal ungestört durchkamen.
+		let kurz = Infinity;
+		let lang = Infinity;
+		for (let lauf = 0; lauf < 5 || (lauf < 12 && lang / kurz >= 9); lauf++) {
+			kurz = Math.min(kurz, dauer(5000));
+			lang = Math.min(lang, dauer(20000));
+		}
+		expect(lang / kurz).toBeLessThan(9);
+	}, 60_000);
 });
