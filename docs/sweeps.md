@@ -610,7 +610,10 @@ geschrieben.
    dann ein bis zwei Sekunden statt einer halben Minute. Unter Last ist eine Zeitüberschreitung kein Erkennen: Sie zählt erst, wenn sie
    bei ruhigem Rechner mit längerer Grenze wiederkehrt oder `pg_stat_activity` zeigt, dass der Test
    auf eine Sperre seiner eigenen offenen Transaktion wartet. Ein Rückbau, der eine Schleife über `await`
-   nicht enden lässt, hält Vitest ganz an; er zählt als erkannt. Welche Specs eine Zeile ausführen,
+   nicht enden lässt, hält Vitest ganz an; er zählt als erkannt. In Go kann eine endlose Schleife den
+   Speicher füllen: Zwei Proben in `ordnung.go` belegten 19 GB, und der Rechner stürzte ab, lange vor
+   der Zeitgrenze. Jede Probe braucht eine Speichergrenze am Testprozess, gemessen samt komprimierter
+   Seiten, und eine eigene Prozessgruppe: Wird nur `go` beendet, läuft der Testprozess weiter. Welche Specs eine Zeile ausführen,
    misst ein Lauf der Suite am Entwicklungsserver mit der Abdeckung je Test, über die Quellkarte
    jedes Moduls auf Zeilen umgerechnet: Geladen wird fast jedes Modul in fast jeder Spec. Ein neues
    Dokument verwirft die Messung des alten, darum vor jedem `goto` und `reload` sichern; die Zeile
