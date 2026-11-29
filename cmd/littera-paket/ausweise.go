@@ -53,9 +53,20 @@ type ausweisbilanz struct {
 	Ungenutzt     int // Strichcodes, zu denen keine Lesernummer gehört
 }
 
-// vollstaendig sagt, ob jedes Etikett und jeder Strichcode seinen Partner fand.
+// vollstaendig sagt, ob jedes Etikett und jeder Strichcode seinen Partner fand und keine zwei Leser
+// denselben tragen.
 func (b *ausweisbilanz) vollstaendig() bool {
-	return b.OhneCode == 0 && b.Mehrdeutig == 0 && b.Ungenutzt == 0 && len(b.Nummern) > 0
+	return b.OhneCode == 0 && b.Mehrdeutig == 0 && b.Ungenutzt == 0 && b.doppelt() == 0 && len(b.Nummern) > 0
+}
+
+// doppelt zählt die Leser, deren Strichcode schon ein anderer Leser trägt: Dann fehlte auf der Seite
+// der eigene, und der nächste darüber gehört einem anderen Etikett.
+func (b *ausweisbilanz) doppelt() int {
+	verschieden := make(map[string]bool, len(b.Nummern))
+	for _, strichcode := range b.Nummern {
+		verschieden[strichcode] = true
+	}
+	return len(b.Nummern) - len(verschieden)
 }
 
 // leseAusweise liest den Etikettendruck mit pdftotext, pdftoppm und zbarimg. Die gezeichneten

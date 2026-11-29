@@ -160,8 +160,9 @@ func (s schalter) trageAusweiseEin(ctx context.Context, modell *litteraexcel.Map
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Ausweise: %d auf %d Seiten; ohne Strichcode %d, mehrdeutig %d, Strichcodes ohne Leser %d\n",
-		len(druck.Nummern), druck.Seiten, druck.OhneCode, druck.Mehrdeutig, druck.Ungenutzt)
+	fmt.Printf("Ausweise: %d auf %d Seiten; ohne Strichcode %d, mehrdeutig %d, Strichcodes ohne Leser %d, "+
+		"Leser mit dem Strichcode eines anderen %d\n",
+		len(druck.Nummern), druck.Seiten, druck.OhneCode, druck.Mehrdeutig, druck.Ungenutzt, druck.doppelt())
 	if !druck.vollstaendig() {
 		return errors.New("der Druck lässt sich nicht eindeutig lesen")
 	}

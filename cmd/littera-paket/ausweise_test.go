@@ -88,6 +88,20 @@ func TestOrdneZuNenntWasNichtPasst(t *testing.T) {
 	}
 }
 
+// Ist der Strichcode eines Etiketts unlesbar und steht in seiner Spalte ein anderes darüber, bekäme
+// das Kind die Nummer des anderen: Das Werkzeug hält an, statt zwei Lesern eine Karte zu geben.
+func TestOrdneZuMeldetEinenStrichcodeAnZweiLesern(t *testing.T) {
+	woerter, codes := liesProbe(t)
+	b := ausweisbilanz{Nummern: map[string]string{}}
+	b.ordneZu(woerter, codes[1:]) // ohne den Strichcode von 103, dem zweiten Etikett der ersten Spalte
+	if b.Nummern["103"] != b.Nummern["101"] {
+		t.Fatalf("Nummern = %v, erwartet derselbe Strichcode an 101 und 103", b.Nummern)
+	}
+	if b.doppelt() != 1 || b.vollstaendig() {
+		t.Errorf("doppelt = %d, vollständig %v, erwartet 1 und false", b.doppelt(), b.vollstaendig())
+	}
+}
+
 // Dieselbe Lesernummer mit einem zweiten Strichcode ist ein Widerspruch, kein Ersatz.
 func TestOrdneZuMeldetZweiCodesEinerNummer(t *testing.T) {
 	woerter, codes := liesProbe(t)

@@ -245,7 +245,8 @@ go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Foto
 - **Das Passwort** nennt der Befehl am Ende, es steht nirgends sonst. Es geht auf einem anderen Weg
   zur Schule als die Datei.
 - **Ausweise:** Der Befehl hält an, wenn sich ein Etikett nicht eindeutig einem Strichcode zuordnen
-  lässt oder `FremdLeserNummer` in Littera schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
+  lässt, wenn zwei Leser denselben bekämen (der eigene war unlesbar, der nächste darüber gehört einem
+  anderen Kind) oder wenn `FremdLeserNummer` in Littera schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
   ohne Fotos.
 - **Prüfung:** Vor dem Schreiben öffnet er das Paket wieder und liest es wie die Übernahme;
   Lesergruppen ohne Art halten ihn an, unbekannte Eigentumsvermerke zählt er.
