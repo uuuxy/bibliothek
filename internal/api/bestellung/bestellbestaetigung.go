@@ -109,15 +109,15 @@ func (t *Tueren) trageBestaetigungNach(w http.ResponseWriter, r *http.Request) {
 func (t *Tueren) bestaetigeBestellung(ctx context.Context, bestellungID, groesse, format, durch string) (bereits bool, err error) {
 	bereits, err = repository.BestaetigeBestellung(ctx, t.DB.Pool, bestellungID, groesse, format, durch)
 	if err == nil && !bereits {
-		t.meldeBestaetigung()
+		t.meldeBestellstand()
 	}
 	return bereits, err
 }
 
-// meldeBestaetigung sagt allen offenen Ansichten, dass sie ihre Bestellungen neu holen sollen. Das
-// Signal trägt keine Daten: Auf der Leitung hängen auch Sitzungen des Kollegiums, und jede Ansicht
+// meldeBestellstand sagt allen offenen Ansichten, dass sie ihre Bestellungen und den Wareneingang neu
+// holen sollen. Das Signal trägt keine Daten: Auf der Leitung hängen auch Sitzungen des Kollegiums, und jede Ansicht
 // fragt danach ihren eigenen Endpunkt.
-func (t *Tueren) meldeBestaetigung() {
+func (t *Tueren) meldeBestellstand() {
 	if t.Broker != nil {
 		t.Broker.Verteile("bestellstand", "{}")
 	}

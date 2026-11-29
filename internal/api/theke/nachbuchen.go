@@ -203,9 +203,13 @@ func (t *Tueren) bucheEintragNach(ctx context.Context, dienst nachbuchung, e nac
 		// einer Person kommen, die ihn nicht lesen darf.
 		out.Grund = service.MeldungAus(ohneSperrgrund(erg.Schranke, false))
 	}
+	// Die übrigen Arbeitsplätze erfahren es wie nach einer Buchung an der Theke, die Rücknahme beim
+	// Vorbesitzer auch dann, wenn die Ausleihe danach scheitert.
+	if erg.ZurueckgenommenBei != nil {
+		t.SendeThekenEreignis("fremdrueckgabe", *erg.ZurueckgenommenBei)
+	}
 	if erg.Gebucht != nil {
 		out.Daten = zurEingabeAntwort(service.OmniboxErgebnisAus(erg.Gebucht))
-		// Die übrigen Arbeitsplätze erfahren es wie nach einer Buchung an der Theke.
 		t.sendeThekenEreignis(*out.Daten)
 	}
 	t.legeNachbuchErgebnisAb(ctx, out)

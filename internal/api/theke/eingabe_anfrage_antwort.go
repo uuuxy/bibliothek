@@ -82,7 +82,8 @@ func (t *Tueren) sendeThekenEreignis(antwort eingabeAntwort) {
 		leserID = antwort.Leser.ID
 	}
 	art := antwort.Art
-	if antwort.Fremdrueckgabe {
+	// Eine Ausleihe bleibt eine, auch wenn das Buch dafür vorher bei jemand anderem zurückkam.
+	if art == "rueckgabe" && antwort.Fremdrueckgabe {
 		art = "fremdrueckgabe"
 	}
 	t.SendeThekenEreignis(art, leserID)

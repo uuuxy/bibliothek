@@ -1249,7 +1249,7 @@ Der Rückweg steht in [resilience_and_recovery.md](resilience_and_recovery.md).
 
 ## 8. Querschnittliche Konzepte
 
-Stand: 16.11.2026
+Stand: 29.11.2026
 
 Was hier steht, gilt quer über alle Bausteine; wer es anfasst, ändert das System an vielen
 Stellen zugleich.
@@ -1462,7 +1462,8 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
 #### SSE
 
 - Nach dem Commit schickt eine Tür ein Ereignis, wenn andere Arbeitsplätze etwas anderes zeigen
-  müssten: `action`, `lmf-plan`, `sitzungsfristen`, `nachbuch-meldungen`, `bestellstand`.
+  müssten: `action`, `lmf-plan`, `sitzungsfristen`, `nachbuch-meldungen`, `bestellstand`. Ändern sich
+  zwei Akten, sind es zwei Ereignisse (Umbuchung beim Nachbuchen: Vorbesitzer und neuer Leser).
   `action` nennt weder Namen noch Buch; die Kennung des Lesers sieht nur, wer `perform_actions`
   oder `view_students` hat (`sse.VerteileNachVertrauen`, `tuer.SiehtLeserKennung`; gefragt beim
   Aufbau und nach jedem Stück des Stroms).

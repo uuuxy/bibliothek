@@ -127,7 +127,8 @@ func (d *AusleihDienst) bucheAusleiheNach(ctx context.Context, tx pgx.Tx, l *nac
 		erg.Frist = &ausleihe.RueckgabeFrist
 		erg.AusleiheID = &ausleihe.ID
 	}
-	return &NachbuchErgebnis{Ergebnis: ergebnis, Gebucht: erg, AufsichtHinweis: l.befund.AufsichtHinweis()}, nil
+	return &NachbuchErgebnis{Ergebnis: ergebnis, Gebucht: erg, AufsichtHinweis: l.befund.AufsichtHinweis(),
+		ZurueckgenommenBei: l.vorbesitzerID()}, nil
 }
 
 // bucheEigeneAusleiheNach: Das Buch liegt schon bei der Person des Eintrags. Lag es schon vor dem
@@ -233,7 +234,17 @@ func (d *AusleihDienst) weiseImSavepointAb(ctx context.Context, tx, sp pgx.Tx, l
 	abweisung.Grund = grund
 	abweisung.Schranke = schranke
 	abweisung.AufsichtHinweis = hinweis
+	abweisung.ZurueckgenommenBei = l.vorbesitzerID()
 	return abweisung, nil
+}
+
+// vorbesitzerID ist der Leser, dessen Ausleihe vor der neuen endet; nil, wenn das Buch frei war oder die
+// Ausleihe von ihrem Leser getrennt ist.
+func (l *nachbuchLage) vorbesitzerID() *string {
+	if l.offeneAusleihe == nil {
+		return nil
+	}
+	return l.offeneAusleihe.SchuelerID
 }
 
 // errScanVeraltet meldet, dass die Rückgabe vor der Ausleihe läge (check_return_date).

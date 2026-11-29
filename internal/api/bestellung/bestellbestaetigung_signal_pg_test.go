@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"bibliothek/internal/api/tuer"
@@ -87,5 +88,55 @@ func TestBestaetigung_KeinSignalWennDasSchreibenScheitert(t *testing.T) {
 	}
 	if n := signale("bestellstand"); n != 0 {
 		t.Errorf("%d Signale nach dem gescheiterten Schreiben, erwartet 0", n)
+	}
+}
+
+// Eine eingebuchte Lieferung fällt an den übrigen Arbeitsplätzen aus der Liste. Wo nichts eingebucht ist,
+// bleibt das Signal aus.
+func TestWareneingang_SignalNurNachDemEinbuchen(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	broker, signale := tuertest.BeobachteLeitung(t)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}, Broker: broker}}
+
+	exemplar := testdaten.LegeExemplarImZulaufAn(t, pool, testdaten.LegeTitelAn(t, pool, "Signal-Titel"), "SIG-1")
+	for _, s := range []struct {
+		name, rumpf     string
+		status, signale int
+	}{
+		{"ohne Exemplare", `{"exemplar_ids":[]}`, http.StatusBadRequest, 0},
+		{"eingebucht", `{"exemplar_ids":["` + exemplar + `"]}`, http.StatusOK, 1},
+		{"schon eingebucht", `{"exemplar_ids":["` + exemplar + `"]}`, http.StatusNotFound, 0},
+	} {
+		rec := httptest.NewRecorder()
+		srv.WareneingangBuchen()(rec, httptest.NewRequest(http.MethodPost, "/api/bestellungen/bulk-receive", strings.NewReader(s.rumpf)))
+		if rec.Code != s.status {
+			t.Fatalf("%s: Status %d, erwartet %d: %s", s.name, rec.Code, s.status, rec.Body.String())
+		}
+		if n := signale("bestellstand"); n != s.signale {
+			t.Errorf("%s: %d Signale, erwartet %d", s.name, n, s.signale)
+		}
+	}
+}
+
+// Eine neue Bestellung steht sofort im Wareneingang der übrigen Arbeitsplätze; eine abgewiesene ruft nicht.
+func TestBestellung_SignalNurNachDemAnlegen(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	broker, signale := tuertest.BeobachteLeitung(t)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}, Broker: broker}}
+	lieferant, titel := testdaten.LegeLieferantAn(t, pool, "Signalbuch", false), testdaten.LegeTitelAn(t, pool, "Signal-Titel")
+
+	if rec := bestelleMitTopf(t, srv, lieferant, titel, ""); rec.Code != http.StatusBadRequest {
+		t.Fatalf("ohne Topf: Status %d, erwartet 400", rec.Code)
+	}
+	if n := signale("bestellstand"); n != 0 {
+		t.Errorf("abgewiesene Bestellung: %d Signale, erwartet 0", n)
+	}
+	if rec := bestelleMitTopf(t, srv, lieferant, titel, "land"); rec.Code != http.StatusOK {
+		t.Fatalf("Bestellung: Status %d: %s", rec.Code, rec.Body.String())
+	}
+	if n := signale("bestellstand"); n != 1 {
+		t.Errorf("neue Bestellung: %d Signale, erwartet 1", n)
 	}
 }

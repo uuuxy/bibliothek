@@ -41,3 +41,35 @@ func TestNachbuchen_RundrufWieAnDerTheke(t *testing.T) {
 		t.Errorf("Wiederholung mit demselben Schlüssel: Rundrufe %q — erwartet keinen", rundrufe)
 	}
 }
+
+// Lag das Buch bei jemand anderem, ändern sich zwei Akten: die des Vorbesitzers und die des neuen Lesers.
+// Scheitert die neue Ausleihe, bleibt die Rücknahme, und der Rundruf nennt den Vorbesitzer.
+func TestNachbuchen_RundrufNenntDenVorbesitzer(t *testing.T) {
+	w := baueNachbuchWelt(t)
+	broker, rundrufeNach := hoereRundrufe(t)
+	w.srv.Broker = broker
+
+	start := time.Now().Add(-5 * time.Minute)
+	ruft := func(rundrufe []string, i int, ereignis, leser string) bool {
+		return len(rundrufe) > i && strings.Contains(rundrufe[i], `"event":"`+ereignis+`"`) && strings.Contains(rundrufe[i], `"student_id":"`+leser+`"`)
+	}
+	rundrufeNach(func() { w.nachbuchen(t, w.eintrag(uuid.NewString(), "ausleihe", &w.anna, start)) })
+
+	var ergebnis string
+	rundrufe := rundrufeNach(func() {
+		ergebnis = w.nachbuchen(t, w.eintrag(uuid.NewString(), "ausleihe", &w.ben, start.Add(time.Minute)))[0].Ergebnis
+	})
+	if ergebnis != "umgebucht" || len(rundrufe) != 2 || !ruft(rundrufe, 0, "fremdrueckgabe", w.anna) || !ruft(rundrufe, 1, "ausleihe", w.ben) {
+		t.Errorf("Umbuchung: %q mit Rundrufen %q — erwartet die Rückgabe bei Anna und die Ausleihe an Ben", ergebnis, rundrufe)
+	}
+
+	if _, err := w.pool.Exec(t.Context(), `UPDATE leser SET ist_gesperrt = true, is_manually_blocked = true, block_reason = 'Probe' WHERE id = $1`, w.anna); err != nil {
+		t.Fatal(err)
+	}
+	rundrufe = rundrufeNach(func() {
+		ergebnis = w.nachbuchen(t, w.eintrag(uuid.NewString(), "ausleihe", &w.anna, start.Add(2*time.Minute)))[0].Ergebnis
+	})
+	if ergebnis != "nicht_gebucht" || len(rundrufe) != 1 || !ruft(rundrufe, 0, "fremdrueckgabe", w.ben) {
+		t.Errorf("gesperrte Anna: %q mit Rundrufen %q — erwartet nur die Rückgabe bei Ben", ergebnis, rundrufe)
+	}
+}

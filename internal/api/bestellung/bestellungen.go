@@ -104,6 +104,9 @@ func (t *Tueren) legeBestellungAn(w http.ResponseWriter, r *http.Request, bestel
 		return
 	}
 
+	// Zuletzt, mit dem Stand der Mail.
+	defer t.meldeBestellstand()
+
 	if !t.Post().IstKonfiguriert(ctx) {
 		slog.Warn("Kein (echter) SMTP-Server hinterlegt. E-Mail-Versand übersprungen, die Bestellung ist gespeichert.")
 		t.merkeBestellmailGescheitert(ctx, res.BestellungID)
@@ -282,6 +285,8 @@ func (t *Tueren) WareneingangBuchen() http.HandlerFunc {
 			return
 		}
 
+		// Ein anderer Arbeitsplatz hätte die Lieferung sonst weiter in der Liste.
+		t.meldeBestellstand()
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":         "success",
 			"received_count": len(eingebucht),
