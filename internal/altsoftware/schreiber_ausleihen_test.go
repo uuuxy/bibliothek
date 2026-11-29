@@ -214,7 +214,7 @@ func TestAussortieren(t *testing.T) {
 		{ID: "A1", ExemplarID: "E1", LeserID: "L3", AusgeliehenAm: start, Frist: start.AddDate(0, 0, 10)},
 		// Wird übernommen
 		{ID: "A2", ExemplarID: "E1", LeserID: "L1", AusgeliehenAm: start.AddDate(0, 0, 1), Frist: start.AddDate(0, 0, 10)},
-		// Wird aussortiert als Doppelbelegung (älter als A2)
+		// Wird als Doppelbelegung beendet (älter als A2)
 		{ID: "A3", ExemplarID: "E1", LeserID: "L2", AusgeliehenAm: start, Frist: start.AddDate(0, 0, 10)},
 		// Wird aussortiert, da Exemplar fehlt
 		{ID: "A4", ExemplarID: "E3", LeserID: "L2", AusgeliehenAm: start, Frist: start.AddDate(0, 0, 10)},
@@ -222,10 +222,10 @@ func TestAussortieren(t *testing.T) {
 
 	ergebnis := l.aussortieren(ausleihen)
 
-	if len(ergebnis) != 1 {
-		t.Errorf("len(ergebnis) = %d, erwartet 1 buchbare Ausleihe", len(ergebnis))
-	} else if ergebnis[0].ID != "A2" {
-		t.Errorf("ergebnis[0].ID = %s, erwartet Ausleihe A2", ergebnis[0].ID)
+	if len(ergebnis) != 2 {
+		t.Errorf("len(ergebnis) = %d, erwartet 2 buchbare Ausleihen", len(ergebnis))
+	} else if a, b := ergebnis[0], ergebnis[1]; a.ID != "A2" || !a.istOffen() || b.ID != "A3" || b.istOffen() || !b.RueckgabeAm.Equal(a.AusgeliehenAm) {
+		t.Errorf("aussortieren() = %+v und %+v, erwartet A2 offen und A3 bis zum Beginn von A2", a, b)
 	}
 
 	if l.bericht.OhneLeser != 1 {

@@ -13,6 +13,7 @@ func TestErgebnisAus(t *testing.T) {
 	gut := Bericht{Warnungen: 2}
 	gut.Bestand.AbgleichOK, gut.Schlagworte.AbgleichOK, gut.Personen.AbgleichOK = true, true, true
 	gut.Ausleihen.AbgleichOK, gut.Fotos.AbgleichOK = true, true
+	gut.Ausgesondert.AbgleichOK, gut.Bestellungen.AbgleichOK, gut.Altdaten.AbgleichOK = true, true, true
 
 	abgebrochen := gut
 	abgebrochen.Abbruch = errors.New("beim Bestand: verbindung weg")
@@ -22,6 +23,10 @@ func TestErgebnisAus(t *testing.T) {
 	ohneAbgleich.Personen.AbgleichOK = false
 	ohneFotos := gut
 	ohneFotos.Fotos.AbgleichOK = false
+	ohneAbgaenge, ohneBestellungen, ohneAltdaten := gut, gut, gut
+	ohneAbgaenge.Ausgesondert.AbgleichOK = false
+	ohneBestellungen.Bestellungen.AbgleichOK = false
+	ohneAltdaten.Altdaten.AbgleichOK = false
 
 	faelle := []struct {
 		name string
@@ -33,6 +38,9 @@ func TestErgebnisAus(t *testing.T) {
 		{"mit Fehler", mitFehler, Ergebnis{Zeitpunkt: zeit, Fehler: 1, Warnungen: 2, Protokoll: "p.log"}},
 		{"Abgleich fehlgeschlagen", ohneAbgleich, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
 		{"Fotos fehlen", ohneFotos, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
+		{"ausgesonderte Bücher fehlen", ohneAbgaenge, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
+		{"Bestellungen fehlen", ohneBestellungen, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
+		{"Altdaten fehlen", ohneAltdaten, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
 	}
 	for _, fall := range faelle {
 		if got := ErgebnisAus(fall.b, zeit, "p.log"); got != fall.will {

@@ -30,7 +30,7 @@ func leereAlles(t *testing.T, pool *pgxpool.Pool) {
 	t.Helper()
 	_, err := pool.Exec(context.Background(),
 		`TRUNCATE ausleihen, buecher_exemplare, buecher_titel, leser, benutzer, ausweisnummern_ausgeschieden,
-		          schlagworte
+		          schlagworte, geloeschte_exemplare, bestellungen_verlauf, altdaten
 		 RESTART IDENTITY CASCADE`)
 	if err != nil {
 		t.Fatalf("Tabellen konnten nicht geleert werden: %v", err)

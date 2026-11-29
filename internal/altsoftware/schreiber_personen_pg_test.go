@@ -480,8 +480,8 @@ func TestGeburtsdatumLandetNichtInDerZukunft(t *testing.T) {
 
 // TestAnschriftDerSchuelerKommtMit: Mahnung und Rechnung brauchen sie, und bis zum ersten
 // LUSD-Import hat das Programm keine andere Quelle; für Ehemalige kommt auch danach keine. Die
-// E-Mail kommt nicht mit, und eine Lehrkraft führt keine Anschrift: Trüge ihre Zeile eine, lehnte
-// die Datenbank sie ab.
+// E-Mail kommt als die der Eltern, und eine Lehrkraft führt keine Anschrift: Trüge ihre Zeile eine,
+// lehnte die Datenbank sie ab.
 func TestAnschriftDerSchuelerKommtMit(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -502,7 +502,7 @@ func TestAnschriftDerSchuelerKommtMit(t *testing.T) {
 		t.Fatalf("schreibePersonen: %v, übersprungen %d", err, bericht.Uebersprungen)
 	}
 	for id, soll := range map[string]string{
-		"1": "Musterstr. 1a|12345|Musterdorf||", "2": "Musterstr. 1a|12345|Musterdorf||", "3": "||||",
+		"1": "Musterstr. 1a|12345|Musterdorf||1@example.org", "2": "Musterstr. 1a|12345|Musterdorf||2@example.org", "3": "||||",
 	} {
 		var ist string
 		if err := pool.QueryRow(context.Background(), `SELECT concat_ws('|', coalesce(strasse, ''), coalesce(plz, ''),

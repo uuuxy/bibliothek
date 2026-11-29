@@ -72,7 +72,7 @@ func LadeZugangsbuch(ctx context.Context, q Datenbank, von, bis time.Time) (Zuga
 		SELECT datum, barcode, titel, signatur, lieferant, topf FROM (
 			SELECT e.zugang_am AS datum, e.barcode_id AS barcode, t.titel AS titel,
 			       COALESCE(t.signatur, '') AS signatur,
-			       COALESCE(bv_topf.lieferant_name, '') AS lieferant,
+			       `+exemplarLieferantSQL+` AS lieferant,
 			       COALESCE(`+exemplarTopfBelegtSQL+`, '') AS topf
 			FROM buecher_exemplare e
 			JOIN buecher_titel t ON t.id = e.titel_id

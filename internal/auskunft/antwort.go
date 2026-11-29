@@ -17,30 +17,33 @@ import (
 // stehen in der Reihenfolge von repository.DSGVOStammdatenZeile, sonst greift die Typumwandlung
 // der Tür nicht.
 type Stammdaten struct {
-	ID                 string     `json:"id"`
-	BarcodeID          string     `json:"barcode_id"`
-	Vorname            string     `json:"vorname"`
-	Nachname           string     `json:"nachname"`
-	Klasse             string     `json:"klasse"`
-	Geburtsdatum       *string    `json:"geburtsdatum"`
-	AbgaengerJahr      int        `json:"abgaenger_jahr"`
-	IstGesperrt        bool       `json:"ist_gesperrt"`
-	IstAbgaenger       bool       `json:"ist_abgaenger"`
-	LUSDID             *string    `json:"lusd_id"`
-	Strasse            string     `json:"strasse"`
-	Hausnummer         string     `json:"hausnummer"`
-	Plz                string     `json:"plz"`
-	Ort                string     `json:"ort"`
-	ElternEmail        string     `json:"eltern_email"`
-	Telefon            string     `json:"telefon"`
-	Bemerkung          string     `json:"bemerkung"`
-	IstVonHandGesperrt bool       `json:"manuell_gesperrt"`
-	Sperrgrund         *string    `json:"sperrgrund"`
-	ErstelltAm         time.Time  `json:"erfasst_am"`
-	AktualisiertAm     time.Time  `json:"zuletzt_aktualisiert_am"`
-	GeloeschtAm        *time.Time `json:"geloescht_am"`
-	SchulEintrittAm    *string    `json:"schul_eintritt_am"`
-	AbgaengerSeit      *time.Time `json:"abgaenger_seit"`
+	ID            string  `json:"id"`
+	BarcodeID     string  `json:"barcode_id"`
+	Vorname       string  `json:"vorname"`
+	Nachname      string  `json:"nachname"`
+	Klasse        string  `json:"klasse"`
+	Geburtsdatum  *string `json:"geburtsdatum"`
+	AbgaengerJahr int     `json:"abgaenger_jahr"`
+	IstGesperrt   bool    `json:"ist_gesperrt"`
+	IstAbgaenger  bool    `json:"ist_abgaenger"`
+	LUSDID        *string `json:"lusd_id"`
+	Strasse       string  `json:"strasse"`
+	Hausnummer    string  `json:"hausnummer"`
+	Plz           string  `json:"plz"`
+	Ort           string  `json:"ort"`
+	ElternEmail   string  `json:"eltern_email"`
+	Telefon       string  `json:"telefon"`
+	Bemerkung     string  `json:"bemerkung"`
+	// Altdaten sind die Angaben aus der Altsoftware, für die es kein Feld gibt: eine Liste von
+	// Objekten, je Tabelle ihre Zeilen.
+	Altdaten           json.RawMessage `json:"altdaten"`
+	IstVonHandGesperrt bool            `json:"manuell_gesperrt"`
+	Sperrgrund         *string         `json:"sperrgrund"`
+	ErstelltAm         time.Time       `json:"erfasst_am"`
+	AktualisiertAm     time.Time       `json:"zuletzt_aktualisiert_am"`
+	GeloeschtAm        *time.Time      `json:"geloescht_am"`
+	SchulEintrittAm    *string         `json:"schul_eintritt_am"`
+	AbgaengerSeit      *time.Time      `json:"abgaenger_seit"`
 	// LetzterVorgangAm ist die zweite Uhr der Karenz neben AbgaengerSeit: Der Zeitpunkt bestimmt
 	// mit, wann die Daten der Person anonymisiert werden. Was ausgeliehen war, sagt er nicht.
 	LetzterVorgangAm *time.Time `json:"letzter_vorgang_am"`

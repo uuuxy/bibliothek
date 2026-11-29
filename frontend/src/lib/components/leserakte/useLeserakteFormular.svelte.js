@@ -5,9 +5,8 @@ import { nurGeaendertes } from '../../utils/geaendert.js';
 import { mitVereinheitlichterNummer } from '../../utils/scanEinordnen.js';
 
 /**
- * Klasse, Abgangsjahr, LUSD-ID, Anschrift, Eltern-E-Mail und Telefon gehören dem Schüler, die
- * Schul-Adresse dem Kollegium: Die Felder der anderen Seite gehen nicht mit, auch nicht leer.
- * Ein leerer String hieße am Server „räum das weg" und käme als 400 zurück.
+ * Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-E-Mail gehören dem Schüler, die Schul-Adresse dem
+ * Kollegium: Die Felder der anderen Seite gehen nicht mit; auch ein leeres käme als 400 zurück.
  * @param {any} daten Werte der Maske
  * @param {any} leser der geladene Leser
  * @param {boolean} hatKonto
@@ -28,7 +27,7 @@ function schulfelder(daten, leser, hatKonto) {
 
 	/** @type {Record<string, unknown>} */
 	const felder = { ...ausweis, lusd_id: daten.lusd_id, klasse: daten.klasse };
-	for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email', 'telefon'])
+	for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email'])
 		felder[feld] = daten[feld];
 	if (!(klasseGeaendert && !jahrAngefasst)) {
 		felder.abgaenger_jahr = daten.abgaenger_jahr ? Number.parseInt(daten.abgaenger_jahr, 10) : null;
@@ -52,6 +51,7 @@ function nutzlast(daten, leser, hatKonto) {
 		nachname: daten.nachname,
 		art: daten.art,
 		geburtsdatum: daten.geburtsdatum || (istKollegium({ art: daten.art }) ? '' : null),
+		telefon: daten.telefon,
 		bemerkung: daten.bemerkung,
 		...schulfelder(daten, leser, hatKonto)
 	};

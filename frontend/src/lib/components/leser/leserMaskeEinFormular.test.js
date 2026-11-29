@@ -76,7 +76,7 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 	//                        Falle, in die seine SCHUL-Adresse wandert: Bis zum 16.09.2026
 	//                        war es das einzige E-Mail-Feld der Maske, mit dem Platzhalter
 	//                        „eltern@schule.de", auch in der Akte einer Lehrkraft.
-	//   strasse/hausnummer/plz/ort, telefon — für das Kollegium führt das Programm keine Anschrift
+	//   strasse/hausnummer/plz/ort — für das Kollegium führt das Programm keine Anschrift
 	//                        (chk_leser_anschrift_nur_schueler).
 	// Verschlossen heisst hier disabled: sichtbar an derselben Stelle, aber nicht zu füllen.
 	const VERSCHLOSSEN_IM_KOLLEGIUM = [
@@ -87,10 +87,9 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 		'lusd_id',
 		'ort',
 		'plz',
-		'strasse',
-		'telefon'
+		'strasse'
 	];
-	it('verschliesst dem Kollegen Klasse, Abgangsjahr, LUSD-ID, Anschrift, Eltern-Adresse und Telefon — mehr nicht', () => {
+	it('verschliesst dem Kollegen Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-Adresse — mehr nicht', () => {
 		expect(verschlossen('lehrkraft')).toEqual(VERSCHLOSSEN_IM_KOLLEGIUM);
 	});
 

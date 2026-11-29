@@ -80,6 +80,19 @@ func TestMappeLiestEineTabelle(t *testing.T) {
 		tabelle.Text(0, "Haupttitel") != "Über „Öl“" || tabelle.Text(0, "Gibtesnicht") != "" {
 		t.Errorf("Text und Zeilen lesen andere Felder als SchreibeCSV")
 	}
+
+	// Eine Spalte, die nicht mitkommen soll, fehlt in der Kopfzeile und in jeder Zeile, auch die erste.
+	csv.Reset()
+	if err := tabelle.SchreibeCSV(&csv, "Buchungsnummer", "Haupttitel", "Gibtesnicht"); err != nil {
+		t.Fatalf("SchreibeCSV ohne zwei Spalten: %v", err)
+	}
+	want := "Zugangsdatum,Preis,Neu,Bemerkung\n,7.95,0,\n10/28/95 12:00:01,7.96,0,\n11/30/26 12:00:00,7.95,1,\n"
+	if diff := cmp.Diff(want, csv.String()); diff != "" {
+		t.Errorf("SchreibeCSV ohne zwei Spalten (-erwartet +ist):\n%s", diff)
+	}
+	if namen := m.Tabellen(); !slices.Equal(namen, []string{"Leser_UG", "Titel"}) {
+		t.Errorf("Tabellen = %q, erwartet Leser_UG und Titel", namen)
+	}
 }
 
 func TestMappeNenntFehlendes(t *testing.T) {

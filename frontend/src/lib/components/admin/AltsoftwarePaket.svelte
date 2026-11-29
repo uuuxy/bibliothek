@@ -1,6 +1,6 @@
 <!--
   @component AltsoftwarePaket
-  Die Übernahme aus Altsoftware: die eine verschlüsselte Datei mit Büchern, Lesern, Fotos und Ausleihen.
+  Die Übernahme aus Altsoftware: die eine verschlüsselte Datei mit allem, was Altsoftware führt.
   Erst der Probelauf, der nichts schreibt und zeigt, was ankäme, dann die Übernahme derselben Datei.
   Zustand und Nachfragen in altsoftwarePaket.svelte.js, Texte in altsoftwarePaketText.js. Ob der Bereich
   steht, entscheidet die Seite (Datenverwaltung).

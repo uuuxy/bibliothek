@@ -392,18 +392,18 @@ func (t *Tueren) pruefeUndSetzeLUSDID(ctx context.Context, w http.ResponseWriter
 	return neu, true
 }
 
-// meldungNurSchuelerHatAnschrift weist Anschrift, Eltern-E-Mail und Telefon an einem Kollegen ab.
-const meldungNurSchuelerHatAnschrift = "Nur ein Schüler hat eine Anschrift, eine Eltern-E-Mail und ein Telefon. Für das Kollegium führt das Programm keine."
+// meldungNurSchuelerHatAnschrift weist Anschrift und Eltern-E-Mail an einem Kollegen ab.
+const meldungNurSchuelerHatAnschrift = "Nur ein Schüler hat eine Anschrift und eine Eltern-E-Mail. Für das Kollegium führt das Programm keine."
 
-// pruefeSchuelerfelder weist Klasse, Abgangsjahr, LUSD-ID, Anschrift, Eltern-E-Mail und Telefon an
-// einem Leser ab, der kein Schüler ist; die Anlage tut es für die Klasse ebenso. Mit einer Klasse stünde
+// pruefeSchuelerfelder weist Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-E-Mail an einem
+// Leser ab, der kein Schüler ist; die Anlage tut es für die Klasse ebenso. Mit einer Klasse stünde
 // ein Kollege in Klassenlisten; eine LUSD-ID verletzte chk_leser_nur_schueler_werden_abgaenger und
 // eine Anschrift chk_leser_anschrift_nur_schueler, beide kämen als 500 zurück. Die Akte schickt die
 // Felder bei einem Kollegen nicht mit (schulfelder in useLeserakteFormular.svelte.js). Gelesen
 // wird die Art aus der Datenbank: Über die Grenze zum Schüler wechselt sie nicht (pruefeUndSetzeArt).
 func (t *Tueren) pruefeSchuelerfelder(ctx context.Context, w http.ResponseWriter, id string, req *leserAendernAnfrage) bool {
 	anschrift := req.Strasse != nil || req.Hausnummer != nil || req.Plz != nil || req.Ort != nil ||
-		req.ElternEmail != nil || req.Telefon != nil
+		req.ElternEmail != nil
 	if req.Klasse == nil && req.AbgaengerJahr == nil && req.LUSDID == nil && !anschrift {
 		return true
 	}

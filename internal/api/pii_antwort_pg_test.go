@@ -70,7 +70,7 @@ import (
 var kanarienJeStufe = map[int][]string{
 	1: {"Pruefkanari", "Zugvogel", "Vogelbeere", "SBK-KANARI-1", "SBK-KANARI-2"},
 	2: {"Kanarigrund", "LUSD-KANARI-7", "Kanarischaden", "2013-07-19", "19.07.2013"},
-	3: {"Kanariweg", "Kanaristadt", "kanari-eltern@example.org", "0600-KANARI-TEL", "Kanaribemerkung"},
+	3: {"Kanariweg", "Kanaristadt", "kanari-eltern@example.org", "0600-KANARI-TEL", "Kanaribemerkung", "Kanarialtweg 8"},
 }
 
 // verboteneKanarien liefert alle Werte oberhalb der dokumentierten Stufe.
@@ -118,10 +118,11 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr,
 		                      geburtsdatum, lusd_id, is_manually_blocked, block_reason,
-		                      strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung)
+		                      strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung, altdaten)
 		VALUES ('SBK-KANARI-1', 'Pruefkanari', 'Vogelbeere', '05A', 2031,
 		        '2013-07-19', 'LUSD-KANARI-7', true, 'Kanarigrund Zahlung offen',
-		        'Kanariweg', '7', '61169', 'Kanaristadt', 'kanari-eltern@example.org', '0600-KANARI-TEL', 'Kanaribemerkung')
+		        'Kanariweg', '7', '61169', 'Kanaristadt', 'kanari-eltern@example.org', '0600-KANARI-TEL', 'Kanaribemerkung',
+		        '[{"Leser":[{"Adresse":"Kanarialtweg 8"}]}]')
 		RETURNING id`).Scan(&w.schuelerID); err != nil {
 		t.Fatalf("Schüler anlegen: %v", err)
 	}
@@ -278,7 +279,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		// routen_leser.go
 		"GET /api/schueler":                     {URL: "/api/schueler", Positiv: []string{"Vogelbeere"}},
 		"GET /api/schueler/{id}":                {URL: "/api/schueler/" + w.schuelerID, Positiv: []string{"Kanariweg", "kanari-eltern@example.org", "0600-KANARI-TEL", "Kanaribemerkung"}},
-		"GET /api/schueler/{id}/dsgvo-auskunft": {URL: "/api/schueler/" + w.schuelerID + "/dsgvo-auskunft", Positiv: []string{"Kanariweg"}},
+		"GET /api/schueler/{id}/dsgvo-auskunft": {URL: "/api/schueler/" + w.schuelerID + "/dsgvo-auskunft", Positiv: []string{"Kanariweg", "Kanarialtweg 8"}},
 		// Kandidatensuche fürs Zusammenführen: sucht über alle Schüler außer {id} selbst.
 		// Aufruf vom Abgänger Zugvogel aus, damit der Kanarienvogel mit Adresse/Grund/
 		// Geburtsdatum (Pruefkanari) im Treffer liegt — von seiner eigenen Akte aus wäre er
@@ -809,7 +810,7 @@ func TestPIIAntwortenHaltenIhreStufe_LesendePosts(t *testing.T) {
 // Vergleich reißen.
 func TestPIIAntwortPruefungErkenntVerstoss(t *testing.T) {
 	for _, verboten := range verboteneKanarien(0) {
-		if !strings.Contains((`{"schueler":[{"strasse":"Kanariweg","ort":"Kanaristadt","eltern":"kanari-eltern@example.org","telefon":"0600-KANARI-TEL","bemerkung":"Kanaribemerkung","grund":"Kanarigrund","lusd":"LUSD-KANARI-7","geb":"2013-07-19","gebDe":"19.07.2013","schaden":"Kanarischaden","name":"Pruefkanari Zugvogel Vogelbeere","bc":"SBK-KANARI-1 SBK-KANARI-2"}]}`), verboten) {
+		if !strings.Contains((`{"schueler":[{"strasse":"Kanariweg","ort":"Kanaristadt","eltern":"kanari-eltern@example.org","telefon":"0600-KANARI-TEL","bemerkung":"Kanaribemerkung","altdaten":"Kanarialtweg 8","grund":"Kanarigrund","lusd":"LUSD-KANARI-7","geb":"2013-07-19","gebDe":"19.07.2013","schaden":"Kanarischaden","name":"Pruefkanari Zugvogel Vogelbeere","bc":"SBK-KANARI-1 SBK-KANARI-2"}]}`), verboten) {
 			t.Errorf("Kanarie %q würde in einer JSON-Antwort nicht erkannt — Suchlogik prüfen", verboten)
 		}
 	}

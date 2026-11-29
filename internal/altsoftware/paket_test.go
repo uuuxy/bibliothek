@@ -37,8 +37,7 @@ func probePaket(t *testing.T) PaketInhalt {
 		Angaben: PaketAngaben{Erstellt: time.Date(2026, 11, 28, 20, 0, 0, 0, time.UTC),
 			KeinStandort: []string{"Kein Standort"}, Gruppen: Gruppenzuordnung{"Probegruppe": "Schüler"},
 			Vermerke: Vermerkzuordnung{"Musterkreis": "schultraeger"},
-			Spenden:  []string{"901"}, Hinweise: true, KeinHinweis: []string{"Probe"},
-			Kuerzel: true, SchuelerMail: true, Telefon: true},
+			Spenden:  []string{"901"}},
 		Tabellen: map[string][]byte{}, Fotos: map[string][]byte{"5": probeFoto("anna").Data},
 	}
 	namen, err := fs.Glob(dateien, "*.csv")
@@ -92,8 +91,8 @@ func TestPaketHinUndZurueck(t *testing.T) {
 	if a, b := ab.eigentumVon(ab.Exemplare[0]), ab.eigentumVon(ab.Exemplare[1]); a.Gespendet || !b.Gespendet {
 		t.Errorf("Spende = %v und %v, erwartet nur das Exemplar ohne Vermerk", a.Gespendet, b.Gespendet)
 	}
-	if b := ZaehleHinweise(ab); b.Exemplare != 2 || b.Ausgenommen != 1 {
-		t.Errorf("Hinweise = %d mit, %d ausgenommen, erwartet 2 und 1 nach der Entscheidung des Pakets", b.Exemplare, b.Ausgenommen)
+	if b := ZaehleHinweise(ab); b.Exemplare != 2 {
+		t.Errorf("Hinweise an %d Exemplaren, erwartet 2", b.Exemplare)
 	}
 	// Der Hinweis am Titel steht an jedem Exemplar, seine übrigen Angaben stehen am Titel.
 	if diff := cmp.Diff([][]string{{"1 CD", "neu 2001"}, {"von Anna Probe", "neu 2001"}},
@@ -106,9 +105,6 @@ func TestPaketHinUndZurueck(t *testing.T) {
 	}
 	if l := ab.Leser[0]; l.Telefon != "06000 1234" || l.Bemerkung != "Laptop" || l.Kuerzel != "PRO" {
 		t.Errorf("Leser = Telefon %q, Bemerkung %q, Kürzel %q", l.Telefon, l.Bemerkung, l.Kuerzel)
-	}
-	if want := (leserregel{Kuerzel: true, SchuelerMail: true, Telefon: true}); ab.leserregel != want {
-		t.Errorf("Regel der Leser = %+v, erwartet %+v", ab.leserregel, want)
 	}
 	if ab.Leser[0].Art != ArtSchueler {
 		t.Errorf("Art des Lesers = %d, erwartet Schüler nach der Zuordnung des Pakets", ab.Leser[0].Art)
@@ -172,17 +168,21 @@ func TestOeffnePaketNenntWasNichtPasst(t *testing.T) {
 	}
 }
 
-// Ein Paket einer anderen Fassung liest das Programm nicht mit dem Wissen von heute, und ein Archiv
+// Ein Paket einer anderen Fassung trägt mehr oder weniger, als das Programm einspielt, und ein Archiv
 // ohne Angaben ist kein Paket.
 func TestOeffnePaketLehntFremdeFassungAb(t *testing.T) {
-	for name, dateien := range map[string]map[string]string{
-		"Fassung 2":      {paketAngaben: `{"fassung": 2}`},
-		"ohne Angaben":   {"irgendwas.txt": "x"},
-		"Angaben kaputt": {paketAngaben: `{"fassung": `},
+	for name, f := range map[string]struct {
+		dateien map[string]string
+		want    error
+	}{
+		"Fassung 1":      {map[string]string{paketAngaben: `{"fassung": 1}`}, ErrPaketFassung},
+		"Fassung 3":      {map[string]string{paketAngaben: `{"fassung": 3}`}, ErrPaketFassung},
+		"ohne Angaben":   {map[string]string{"irgendwas.txt": "x"}, ErrKeinPaket},
+		"Angaben kaputt": {map[string]string{paketAngaben: `{"fassung": `}, ErrKeinPaket},
 	} {
 		var puffer bytes.Buffer
 		archiv := zip.NewWriter(&puffer)
-		for datei, inhalt := range dateien {
+		for datei, inhalt := range f.dateien {
 			w, err := archiv.Create(datei)
 			if err != nil {
 				t.Fatalf("Archiv bauen: %v", err)
@@ -198,8 +198,8 @@ func TestOeffnePaketLehntFremdeFassungAb(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Verschluessele: %v", err)
 		}
-		if _, err := OeffnePaket(datei, probePasswort); !errors.Is(err, ErrKeinPaket) {
-			t.Errorf("OeffnePaket(%s) = %v, erwartet ErrKeinPaket", name, err)
+		if _, err := OeffnePaket(datei, probePasswort); !errors.Is(err, f.want) {
+			t.Errorf("OeffnePaket(%s) = %v, erwartet %v", name, err, f.want)
 		}
 	}
 }

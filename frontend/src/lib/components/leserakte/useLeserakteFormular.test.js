@@ -235,7 +235,6 @@ describe('useLeserakteFormular.save', () => {
 			hook.eingaben.plz = '12345';
 			hook.eingaben.ort = 'Beispielhausen';
 			hook.eingaben.eltern_email = 'privat@example.org';
-			hook.eingaben.telefon = '06000 1234';
 			hook.eingaben.vorname = 'Katja';
 			await hook.speichere();
 
@@ -243,15 +242,19 @@ describe('useLeserakteFormular.save', () => {
 			expect(payload).toEqual({ vorname: 'Katja' });
 		});
 
-		// Die Bemerkung gehört jedem Leser, auch dem Kollegen.
-		it('schickt die Bemerkung auch beim Kollegen mit', async () => {
+		// Telefon und Bemerkung gehören jedem Leser, auch dem Kollegen.
+		it('schickt Telefon und Bemerkung auch beim Kollegen mit', async () => {
 			patchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true }));
 			const hook = baueKollegenFormular();
+			hook.eingaben.telefon = '06000 1234';
 			hook.eingaben.bemerkung = 'Hat den Schlüssel zum Regal 4';
 			await hook.speichere();
 
 			const [, payload] = patchMock.mock.calls[0];
-			expect(payload).toEqual({ bemerkung: 'Hat den Schlüssel zum Regal 4' });
+			expect(payload).toEqual({
+				telefon: '06000 1234',
+				bemerkung: 'Hat den Schlüssel zum Regal 4'
+			});
 		});
 
 		// UMGEKEHRT am 16.09.2026 (abends), nach der Blick auf die fertige Maske: Bis

@@ -115,6 +115,10 @@ type Bericht struct {
 	Personen    PersonenBericht
 	Ausleihen   AusleihBericht
 	Fotos       FotoBericht
+	// Was nicht mehr läuft oder nicht mehr im Bestand ist, und der Rest.
+	Ausgesondert AusgesondertBericht
+	Bestellungen BestellungBericht
+	Altdaten     AltdatenBericht
 
 	Warnungen int
 	Fehler    int
@@ -124,7 +128,8 @@ type Bericht struct {
 // IstVollstaendig sagt, ob jeder Quelldatensatz angekommen ist.
 func (b Bericht) IstVollstaendig() bool {
 	return b.Abbruch == nil && b.Fehler == 0 && b.Bestand.AbgleichOK && b.Schlagworte.AbgleichOK &&
-		b.Personen.AbgleichOK && b.Ausleihen.AbgleichOK && b.Fotos.AbgleichOK
+		b.Personen.AbgleichOK && b.Ausleihen.AbgleichOK && b.Fotos.AbgleichOK &&
+		b.Ausgesondert.AbgleichOK && b.Bestellungen.AbgleichOK && b.Altdaten.AbgleichOK
 }
 
 // zaehle liest einen einzelnen Zählwert.

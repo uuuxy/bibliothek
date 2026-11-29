@@ -69,6 +69,8 @@ type Ausleihe struct {
 	Zurueckgegeben bool
 	Mahnungen      int
 	LetzteMahnung  time.Time // leer, wenn nie gemahnt wurde
+	// Frueher heißt: aus der Historie, zurückgegeben und ohne Frist (historie.go).
+	Frueher bool
 }
 
 // istOffen sagt, ob das Buch noch beim Leser ist.

@@ -35,6 +35,7 @@ type DSGVOStammdatenZeile struct {
 	ElternEmail        string
 	Telefon            string
 	Bemerkung          string
+	Altdaten           json.RawMessage
 	IstVonHandGesperrt bool
 	Sperrgrund         *string
 	ErstelltAm         time.Time
@@ -65,7 +66,7 @@ const DSGVOStammdatenSQL = `
 		       COALESCE(strasse, '') AS strasse, COALESCE(hausnummer, '') AS hausnummer,
 		       COALESCE(plz, '') AS plz, COALESCE(ort, '') AS ort,
 		       COALESCE(eltern_email, '') AS eltern_email,
-		       COALESCE(telefon, '') AS telefon, COALESCE(bemerkung, '') AS bemerkung,
+		       COALESCE(telefon, '') AS telefon, COALESCE(bemerkung, '') AS bemerkung, altdaten,
 		       is_manually_blocked, block_reason,
 		       erstellt_am, aktualisiert_am, deleted_at,
 		       schul_eintritt_am::text, abgaenger_seit, letzter_vorgang_am,
@@ -81,7 +82,7 @@ func LadeDSGVOStammdaten(ctx context.Context, q Datenbank, id string) (*DSGVOSta
 	err := q.QueryRow(ctx, DSGVOStammdatenSQL, id).Scan(
 		&st.ID, &st.BarcodeID, &st.Vorname, &st.Nachname, &st.Klasse, &st.Geburtsdatum,
 		&st.AbgaengerJahr, &st.IstGesperrt, &st.IstAbgaenger, &st.LUSDID,
-		&st.Strasse, &st.Hausnummer, &st.Plz, &st.Ort, &st.ElternEmail, &st.Telefon, &st.Bemerkung,
+		&st.Strasse, &st.Hausnummer, &st.Plz, &st.Ort, &st.ElternEmail, &st.Telefon, &st.Bemerkung, &st.Altdaten,
 		&st.IstVonHandGesperrt, &st.Sperrgrund,
 		&st.ErstelltAm, &st.AktualisiertAm, &st.GeloeschtAm,
 		&st.SchulEintrittAm, &st.AbgaengerSeit, &st.LetzterVorgangAm,
