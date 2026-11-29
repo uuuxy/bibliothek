@@ -161,3 +161,28 @@ it('der Fehler eines überholten Abrufs erscheint nicht', async () => {
 	expect(mahnwesenStore.fehler).toBe(null);
 	expect(ids()).toEqual(['s1']);
 });
+
+// Der Store lebt weiter, und sein Stand aus den Tests davor auch; ein neuer hat noch nichts geladen. Scheitert
+// dann das erste Laden und ein stilles dazwischen, hieße eine leere Liste ohne Fehler „nichts überfällig“.
+it('scheitern das erste Laden und ein stilles dazwischen, steht ein Fehler da', async () => {
+	vi.resetModules();
+	const frisch = (await import('./mahnwesen.svelte.js')).mahnwesenStore;
+	const fetchFrisch = /** @type {any} */ ((await import('../apiFetch.js')).apiFetch);
+	/** @type {Array<(e: Error) => void>} */
+	const scheitere = [];
+	fetchFrisch.mockImplementation(() => new Promise((_, nein) => scheitere.push(nein)));
+	const erster = frisch.lade();
+	const still = frisch.lade({ still: true });
+	for (const nein of scheitere) nein(new Error('Netz weg'));
+	expect(await erster).toBe(false);
+	expect(await still).toBe(false);
+	expect(frisch.laedt).toBe(false);
+	expect(frisch.fehler).toContain('Netz weg');
+
+	// Steht die Liste da, bleibt ein stilles Scheitern still.
+	fetchFrisch.mockResolvedValueOnce({ ok: true, json: async () => liste(['s1']) });
+	expect(await frisch.lade()).toBe(true);
+	fetchFrisch.mockRejectedValueOnce(new Error('Netz weg'));
+	expect(await frisch.lade({ still: true })).toBe(false);
+	expect(frisch.fehler).toBe(null);
+});

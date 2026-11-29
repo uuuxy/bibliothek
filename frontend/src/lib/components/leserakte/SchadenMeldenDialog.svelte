@@ -32,10 +32,10 @@
 	// Startwert 0, kein fester Betrag: Der Server rechnet den Vorschlag am Buch und sagt dazu,
 	// wie er entstanden ist. Bis seine Antwort da ist, steht hier lieber 0 als eine Zahl, die
 	// gleich wegspringt.
-	let schadensbetrag = $state(0);
+	let schadensbetrag = $state(/** @type {number | null} */ (0));
 	// Leer oder keine Zahl hieße beim Server 0 €, also „ohne Forderung“, ohne dass es jemand wählte.
 	const betragFehlt = $derived(
-		!ohneForderung && !(Number.isFinite(schadensbetrag) && schadensbetrag >= 0)
+		!ohneForderung && !(Number.isFinite(schadensbetrag) && Number(schadensbetrag) >= 0)
 	);
 	// Hat jemand den Betrag selbst eingetragen? Dann bleibt er stehen, auch wenn der Vorschlag
 	// erst danach eintrifft — sonst entstünde die Forderung über den Vorschlag statt den Betrag.
@@ -86,8 +86,9 @@
 			.catch((e) => {
 				if (abgebrochen) return;
 				vorschlagLaeuft = false;
-				// Kein stilles 0,00 €: Wer hier nichts liest, hielte den Startwert für
-				// einen berechneten Vorschlag. Der Grund steht dabei, etwa „Keine Verbindung zum Server".
+				// Ohne Vorschlag bleibt das Feld leer: Den Startwert 0 hat niemand gewählt, und „Melden"
+				// legte eine Forderung über 0 € an. Der Grund steht dabei, etwa „Keine Verbindung zum Server".
+				if (!vonHand) schadensbetrag = null;
 				herleitung = `Vorschlag konnte nicht berechnet werden: ${fehlertext(e).replace(/\.$/, '')}. Bitte Betrag selbst eintragen.`;
 			});
 
@@ -103,7 +104,7 @@
 			document.getElementById(!grund.trim() ? 'damage-reason' : 'damage-amount')?.focus();
 			return;
 		}
-		onSubmit(grund, ohneForderung ? 0 : schadensbetrag, art);
+		onSubmit(grund, ohneForderung ? 0 : Number(schadensbetrag), art);
 	}
 </script>
 

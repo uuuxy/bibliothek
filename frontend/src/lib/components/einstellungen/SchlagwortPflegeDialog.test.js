@@ -81,6 +81,108 @@ describe('SchlagwortPflegeDialog', () => {
 		);
 	});
 
+	// Die Liste bietet einen Verweis nicht an; wer ihn tippt, erfährt es am Feld und nicht erst vom Server.
+	it('nimmt einen Verweis nicht als Ziel', async () => {
+		vi.mocked(apiGet).mockResolvedValueOnce({
+			zeilen: [{ id: 's2', wort: 'Fantasie', titel: 0, verweise: [], verweis_auf_id: 's3' }]
+		});
+		const { getByLabelText, getByRole, getByText } = dialog('zusammenfuehren');
+		await fireEvent.input(getByLabelText('Mit Schlagwort*'), { target: { value: 'Fantasie' } });
+		const knopf = /** @type {HTMLButtonElement} */ (
+			getByRole('button', { name: 'Zusammenführen' })
+		);
+		await waitFor(() => expect(knopf.disabled).toBe(false));
+		await fireEvent.click(knopf);
+		expect(
+			getByText('Kein Schlagwort mit dieser Schreibweise, bitte eines aus der Liste wählen')
+		).toBeTruthy();
+		expect(apiPost).not.toHaveBeenCalled();
+	});
+
+	it('nimmt das Wort nicht selbst als Ziel', async () => {
+		vi.mocked(apiGet).mockResolvedValueOnce({
+			zeilen: [{ id: 's1', wort: 'Alt', titel: 3, verweise: [] }]
+		});
+		const { getByLabelText, getByRole, getByText } = dialog('zusammenfuehren');
+		await fireEvent.input(getByLabelText('Mit Schlagwort*'), { target: { value: 'Alt' } });
+		const knopf = /** @type {HTMLButtonElement} */ (
+			getByRole('button', { name: 'Zusammenführen' })
+		);
+		await waitFor(() => expect(knopf.disabled).toBe(false));
+		await fireEvent.click(knopf);
+		expect(
+			getByText('Kein Schlagwort mit dieser Schreibweise, bitte eines aus der Liste wählen')
+		).toBeTruthy();
+		expect(apiPost).not.toHaveBeenCalled();
+	});
+
+	// Dieselbe Komponente bedient das nächste Wort: Was die Suche zum vorigen fand, noch sucht oder später
+	// findet, gilt dafür nicht.
+	describe('beim nächsten Wort', () => {
+		/** @param {any} screen */
+		async function naechstesWort(screen) {
+			await screen.rerender({ auftrag: null });
+			await screen.rerender({
+				auftrag: {
+					art: 'zusammenfuehren',
+					zeile: { id: 's9', wort: 'Neu', titel: 1, verweise: [] }
+				}
+			});
+		}
+		/** @param {any} screen */
+		const feld = (screen) =>
+			/** @type {HTMLInputElement} */ (screen.getByLabelText('Mit Schlagwort*'));
+		/** @param {any} screen */
+		const knopf = (screen) =>
+			/** @type {HTMLButtonElement} */ (screen.getByRole('button', { name: 'Zusammenführen' }));
+		const krimi = { zeilen: [{ id: 's2', wort: 'Krimi', titel: 4, verweise: [] }] };
+
+		it('gelten die Treffer des vorigen nicht', async () => {
+			vi.mocked(apiGet).mockResolvedValueOnce(krimi);
+			const screen = dialog('zusammenfuehren');
+			await fireEvent.input(feld(screen), { target: { value: 'Krimi' } });
+			await waitFor(() => expect(knopf(screen).disabled).toBe(false));
+
+			await naechstesWort(screen);
+			await fireEvent.focus(feld(screen));
+			await fireEvent.keyDown(feld(screen), { key: 'ArrowDown' });
+			expect(screen.queryByRole('option', { name: /Krimi/ })).toBeNull();
+		});
+
+		it('sperrt die Suche zum vorigen den Knopf nicht, und ihre Antwort kommt nicht mehr an', async () => {
+			/** @type {(v: any) => void} */
+			let antworte = () => {};
+			vi.mocked(apiGet).mockImplementationOnce(
+				() => /** @type {any} */ (new Promise((ja) => (antworte = ja)))
+			);
+			const screen = dialog('zusammenfuehren');
+			await fireEvent.input(feld(screen), { target: { value: 'Krimi' } });
+			await waitFor(() => expect(apiGet).toHaveBeenCalled());
+			expect(knopf(screen).disabled).toBe(true);
+
+			await naechstesWort(screen);
+			expect(knopf(screen).disabled).toBe(false);
+			antworte(krimi);
+			await new Promise((r) => setTimeout(r, 0));
+			await fireEvent.focus(feld(screen));
+			await fireEvent.keyDown(feld(screen), { key: 'ArrowDown' });
+			expect(screen.queryByRole('option', { name: /Krimi/ })).toBeNull();
+		});
+
+		it('fragt der Server nicht mehr nach dem, was im vorigen getippt war', async () => {
+			vi.useFakeTimers();
+			try {
+				const screen = dialog('zusammenfuehren');
+				await fireEvent.input(feld(screen), { target: { value: 'Krimi' } });
+				await naechstesWort(screen);
+				await vi.advanceTimersByTimeAsync(1000);
+				expect(apiGet).not.toHaveBeenCalled();
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+	});
+
 	it('benennt über die Tür des Worts um', async () => {
 		const { getByLabelText, getByRole } = dialog('umbenennen');
 		await fireEvent.input(getByLabelText('Neue Schreibweise*'), { target: { value: 'Neu' } });
