@@ -40,9 +40,10 @@ type Zielleser struct {
 	LeserID string
 	// IstSchueler trennt nur noch die Zählung im Bericht und die Dauerleihe.
 	IstSchueler bool
-	// vorhanden: Das Konto der Person stand schon da. kuerzel ist die Kennung, die es bekam.
-	vorhanden bool
-	kuerzel   string
+	// vorhanden: Das Konto der Person stand schon da; unklar: welches, war nicht zu entscheiden.
+	// kuerzel ist die Kennung, die ein neues bekam.
+	vorhanden, unklar bool
+	kuerzel           string
 }
 
 // Der DSGVO-Rahmen dieses Imports, bewusst eng gefasst:
@@ -379,11 +380,11 @@ func (p *personenlauf) abgangsjahr(l Leser) (jahr int, rueckfall bool) {
 }
 
 func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser) (Zielleser, error) {
-	konto, err := p.konten.vorhandenes(ctx, tx, l)
+	konto, unklar, err := p.konten.vorhandenes(ctx, tx, l)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
-	ziel := Zielleser{LeserID: konto.LeserID, vorhanden: konto.LeserID != "", kuerzel: p.konten.kuerzel(l)}
+	ziel := Zielleser{LeserID: konto.LeserID, vorhanden: konto.LeserID != "", unklar: unklar, kuerzel: p.konten.kuerzel(l)}
 	if !ziel.vorhanden {
 		err = tx.QueryRow(ctx, sqlKontoEinfuegen,
 			p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),

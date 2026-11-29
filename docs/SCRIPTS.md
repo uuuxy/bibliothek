@@ -111,9 +111,10 @@ bei „Mein Portal“ anmelden. Ein Kürzel, das Littera bei zwei Personen führ
 anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Littera führt auch Kürzel von
 Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in Littera ohne Kürzel
 steht, meldet sich sonst am Konto des Vorgängers an. Die Konten deshalb vor der ersten Anmeldung unter
-Benutzer & Rechte durchsehen. Wer am Server schon ein Konto hat (erkannt am Namen, an der E-Mail oder am
-Kürzel mit demselben Nachnamen), bekommt Ausweis und Ausleihen an dessen Leserzeile; Rolle, Anmeldung
-und Adresse bleiben (`internal/littera/konten.go`).
+Benutzer & Rechte durchsehen. Wer am Server schon ein Konto hat (erkannt am Kürzel mit demselben
+Nachnamen, sonst an der E-Mail, sonst am Namen), bekommt Ausweis und Ausleihen an dessen Leserzeile;
+Rolle, Anmeldung und Adresse bleiben (`internal/littera/konten.go`). Passen zwei Konten gleich gut, steht
+die Person für sich, mit Warnung im Protokoll; zusammengeführt wird in der Akte.
 **Standorte:** Jedes Exemplar kommt mit seinem
 Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: am Exemplar
 (`Sonderstandort`, etwa „Videoschrank") und am Titel, wo die Bibliothek ihn als dritten

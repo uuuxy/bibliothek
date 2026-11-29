@@ -149,6 +149,10 @@ func TestVorhandenesKontoBekommtDiePerson(t *testing.T) {
 	if n := strings.Count(protokoll(), "das Konto besteht schon"); n != 3 {
 		t.Errorf("das Protokoll nennt %d vorhandene Konten, erwartet 3", n)
 	}
+	// Zwei gleiche Namen am Server und dasselbe Konto ein zweites Mal.
+	if n := strings.Count(protokoll(), "nicht eindeutig; sie steht für sich"); n != 2 {
+		t.Errorf("das Protokoll nennt %d unklare Personen, erwartet 2", n)
+	}
 }
 
 // Zwei gleichnamige Lehrkräfte sind zwei Personen, solange es nur Littera sagt: Die zweite hängt nicht
@@ -229,6 +233,51 @@ func TestZaehleLeserangaben(t *testing.T) {
 	}
 	if got, want := ZaehleLeserangaben(&Altbestand{Leser: alle}), (LeserBilanz{Bemerkung: 1}); got != want {
 		t.Errorf("ohne die Entscheidungen = %+v, erwartet %+v", got, want)
+	}
+}
+
+// Hat eine Person zwei Konten, etwa ein eingerichtetes und eines aus der Selbstanmeldung, gilt das
+// sicherer erkannte: Kürzel vor E-Mail vor Name. Passen zwei gleich gut, steht sie für sich, und das
+// Protokoll sagt es.
+func TestVonZweiKontenGiltDasSichere(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, protokoll := testSchreiber(t, pool, nil)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `INSERT INTO benutzer (vorname, nachname, email, rolle, anmeldeverfahren, ldap_kennung) VALUES
+		('Kai', 'Kürzel', 'kai@example.org', 'admin', 'ldap', 'KAI'),
+		('K.', 'Kürzel', 'kai.k@example.org', 'kollegium', 'imap', NULL),
+		('Mo', 'Mail', 'mo@example.org', 'mitarbeiter', 'imap', NULL),
+		('Mona', 'Mail', 'mona@example.org', 'kollegium', 'imap', NULL),
+		('Zora', 'Zwei', 'zora1@example.org', 'kollegium', 'imap', NULL),
+		('Zora', 'Zwei', 'zora2@example.org', 'kollegium', 'imap', NULL)`); err != nil {
+		t.Fatal(err)
+	}
+	mitMail := func(l Leser, mail string) Leser {
+		l.EMail = mail
+		return l
+	}
+	bericht, err := s.schreibePersonen(ctx, &Altbestand{leserregel: leserregel{Kuerzel: true}, Leser: []Leser{
+		mitMail(lehrkraft("1", "Kai", "Kürzel", "KAI"), "kai.k@example.org"), // Kürzel und Name hier, E-Mail dort
+		mitMail(lehrkraft("2", "Mona", "Mail", ""), "mo@example.org"),        // E-Mail hier, Name dort
+		lehrkraft("3", "Zora", "Zwei", ""),                                   // zweimal der Name
+	}})
+	if err != nil {
+		t.Fatalf("schreibePersonen: %v", err)
+	}
+	if bericht.Vorhanden != 2 || bericht.IstKollegium != 1 || !bericht.AbgleichOK {
+		t.Errorf("an vorhandenen Konten %d, neue Leserzeilen %d, Abgleich %t; erwartet 2, 1, true",
+			bericht.Vorhanden, bericht.IstKollegium, bericht.AbgleichOK)
+	}
+	for email, soll := range map[string]string{"kai@example.org": "L1", "mo@example.org": "L2"} {
+		var ist string
+		if err := pool.QueryRow(ctx, `SELECT l.barcode_id FROM benutzer b JOIN leser l ON l.id = b.leser_id WHERE b.email = $1`,
+			email).Scan(&ist); err != nil || ist != soll {
+			t.Errorf("Ausweis am Konto %s = %s (%v), erwartet %s", email, ist, err, soll)
+		}
+	}
+	if n := strings.Count(protokoll(), "nicht eindeutig; sie steht für sich"); n != 1 {
+		t.Errorf("das Protokoll nennt %d unklare Personen, erwartet 1", n)
 	}
 }
 
