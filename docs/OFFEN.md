@@ -165,10 +165,12 @@ Wegwerf-Datenbank durchgegangen, im Browser über die Seite; Theke, Mahnbriefe, 
 Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, steht in
 [littera_schema_befund.md](littera_schema_befund.md).
 
-1. Am Schulserver das Paket einspielen. Vorher die Programmfassung mit der Seite einspielen, die
-   Datenbank neu anlegen und das Paket aus frischen Quellen bauen (Excel-Mappe, Etikettendruck und
-   Fotos vom selben Tag), die Hinweise vorher im Trockenlauf auf Personen lesen
-   ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1). Vor der Übernahme die Karenzzeit für Ehemalige einstellen
+1. Am Schulserver das Paket einspielen. Vorher die Programmfassung mit der Seite einspielen und, falls
+   dort schon Bücher oder Leser stehen, `scripts/bestand_leeren.sql` ausführen: Konten und
+   Einstellungen bleiben ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). Das Paket aus frischen Quellen
+   bauen (Excel-Mappe, Etikettendruck und Fotos vom selben Tag). Nach der Übernahme, bevor sich das
+   Kollegium anmeldet, die Kürzel ausgeschiedener Lehrkräfte unter Benutzer & Rechte durchsehen. Vor der
+   Übernahme die Karenzzeit für Ehemalige einstellen
    (Einstellungen → Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt, den
    anonymisiert das Programm sonst 90 Tage danach, und es soll nichts gelöscht werden. Die Frist legt
    die Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).

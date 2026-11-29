@@ -712,13 +712,26 @@ Datenverwaltung → Übernahme aus Littera:
 3. „Jetzt übernehmen“. Die Übernahme ist eine Transaktion: Entweder kommt alles an oder nichts.
    Danach kommt der LUSD-Import.
 
-Stehen schon Bücher, Schüler oder Ausleihen im Programm, hält es an und nennt die Zahlen. Das Recht
-dafür ist `manage_settings`, ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server
-bleibt nichts davon liegen.
+Den Bereich zeigt das Programm nur, solange es leer ist. Konten stören nicht: Wer eins hat, bekommt
+Ausweis und Ausleihen an dessen Leserzeile, Rolle und Anmeldung bleiben. Das Recht dafür ist
+`manage_settings`, ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server bleibt nichts
+davon liegen. Die Buchcover lädt das Programm danach selbst nach (Abschnitt 6).
 
-**Noch einmal von vorn**, etwa mit einem neueren Paket: Die Datenbank wird neu angelegt, nicht
-aufgeräumt. Das löscht alles, was im Programm steht, auch Konten und Einstellungen; Uploads und
-Sicherungen bleiben.
+**Stehen schon Bücher, Schüler oder Ausleihen im Programm**, etwa aus der Erprobung oder einer früheren
+Übernahme, nimmt `scripts/bestand_leeren.sql` sie heraus. Konten samt Ausweis, Rechte, Einstellungen,
+Lieferanten, Bestellungen, Geräte, Klassen und LMF-Pläne bleiben. Im Programmverzeichnis des Servers:
+
+```bash
+# 1. Vorschau: zeigt je Tabelle, was fällt und was bleibt, und schreibt nichts.
+docker exec -i bibliothek-db sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1' < scripts/bestand_leeren.sql
+# 2. Sicherung, der einzige Rückweg.
+./scripts/backup.sh
+# 3. Ausführen. Die letzte Zeile heißt COMMIT.
+docker exec -i bibliothek-db sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1 -v ausfuehren=ja' < scripts/bestand_leeren.sql
+```
+
+**Ganz von vorn:** Die Datenbank wird neu angelegt. Das löscht alles, was im Programm steht, auch
+Konten und Einstellungen; Uploads und Sicherungen bleiben.
 
 ```bash
 docker compose down

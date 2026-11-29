@@ -170,33 +170,15 @@ gekürztes Feld) getrennt von Ausfällen protokolliert nach `littera_import.log`
 wird die gemeldete Zahl gegen den tatsächlichen Zeilenzuwachs gehalten. Zwei Läufe zugleich hält
 eine Sperre der Datenbank auseinander.
 
-**Wiederholung:** Ein zweiter Lauf wird abgelehnt — es gibt keinen natürlichen Schlüssel,
-an dem Postgres die Dublette erkennen könnte. Zum Aufräumen:
+**Wiederholung:** Ein zweiter Lauf wird abgelehnt — es gibt keinen natürlichen Schlüssel, an dem
+Postgres die Dublette erkennen könnte. Geleert wird mit `scripts/bestand_leeren.sql` (Abschnitt 5): Es
+nimmt Bücher, Leser, Fotos und Ausleihen und lässt Konten samt Ausweis, Rechte und Einstellungen stehen.
+Wer ein Konto behält, bekommt beim nächsten Lauf seine Ausleihen an dessen Leserzeile zurück. Der andere
+Weg ist eine neu angelegte Datenbank (entschieden am 28.09.2026, [DEPLOYMENT.md](DEPLOYMENT.md),
+Abschnitt 9); sie verliert auch Konten und Einstellungen.
 
-```sql
-DELETE FROM ausleihen a USING buecher_exemplare e
-  WHERE a.exemplar_id = e.id AND e.erweiterte_eigenschaften ? 'littera_id';
-DELETE FROM buecher_exemplare WHERE erweiterte_eigenschaften ? 'littera_id';
-DELETE FROM buecher_titel     WHERE erweiterte_eigenschaften ? 'littera_id';
-DELETE FROM ausleihen WHERE schueler_id IN (SELECT id FROM schueler WHERE lusd_id LIKE 'littera:%');
-DELETE FROM schueler  WHERE lusd_id LIKE 'littera:%';
-DELETE FROM benutzer  WHERE rolle = 'kollegium' AND email LIKE '%@littera.invalid';
-```
-
-> Die Rolle heißt `kollegium` (Migration 069). Ein Vergleich mit einem Enum-Wert, den es
-> nicht gibt (`rolle = 'lehrer'`), bricht in Postgres die ganze Anweisung ab, nicht nur den
-> Treffer: `ERROR: invalid input value for enum benutzer_rolle: "lehrer"`. Die Anweisungen
-> davor laufen trotzdem durch; der Block räumte dann alles auf **außer** den
-> Littera-Lehrkraftkonten und endete mit einem Fehler, der nach „nichts passiert" aussieht.
-
-**Lehrkräfte räumt der Block nicht vollständig auf:** Er löscht ihre Konten, ihre Leserzeilen
-bleiben mit der Ausweisnummer stehen; eine Lehrkraft, die in Littera eine echte Adresse hat,
-trifft er gar nicht. Für den Echtbetrieb ist deshalb am 28.09.2026 entschieden: Die Übernahme
-läuft am Schulserver auf einer neu angelegten Datenbank, und muss sie wiederholt werden, wird
-die Datenbank neu angelegt statt aufgeräumt. Der Block bleibt für eine Test-Datenbank.
-
-**Ersatznummern nach dem Aufräumen:** Wer keine verwendbare Ausweisnummer mitbringt, bekommt
-`A-<Littera-Kennung>`. Das Aufräumen löscht die Zeilen der Schüler, und eine gelöschte A-Nummer
+**Ersatznummern nach dem Leeren:** Wer keine verwendbare Ausweisnummer mitbringt, bekommt
+`A-<Littera-Kennung>`. Das Leeren löscht die Zeile der Person, und eine gelöschte A-Nummer
 vergibt das Programm nicht noch einmal (Migration 146) — der zweite Lauf gibt diesen Personen
 `A-<Littera-Kennung>-2`. Karten, die nach dem ersten Lauf gedruckt wurden, gelten dann nicht
 mehr. Nummern aus Littera selbst (Lesernummer, Leserbarcode der Karte) betrifft das nicht:
@@ -539,6 +521,7 @@ desselben Projekts, und ein neues meldet OK, ohne etwas geprüft zu haben.
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `seed_demo.sql`                   | Realistischer Demo-Datensatz für Pilot und Schulung.                                                                                                                                                                                                                                                                                                                  | Nur auf Test-/Demo-Datenbanken.                                                                                                                                                                                                                                                               |
 | `entferne_demo_daten.sql`         | Entfernt den Datensatz aus `seed_demo.sql` von einem benutzten System: Schüler `DEMO-S-*`, Exemplare `DEMO-B-*` samt Ausleihen, Schäden, Bescheiden, Inventur-Verlusten und Protokollzeilen. Die Vorschau listet jede Verflechtung mit echten Daten einzeln (echtes Exemplar an Demo-Schüler verliehen, echter Schüler mit Demo-Exemplar in der Historie, Abholfach). | **Löscht Daten.** Vorher Backup. Ohne Schalter nur Vorschau (endet mit `ROLLBACK`); zum Löschen `-v ausfuehren=ja` (endet mit `COMMIT`). Den Block am Anfang von `seed_demo.sql` dafür nicht nehmen: Er bricht an Schäden ab und lässt Bescheide und Verluste ohne Bezug stehen.              |
+| `bestand_leeren.sql`              | Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt Konten samt Ausweis, Rechte, Einstellungen, Mail, Lieferanten, Bestellungen, Geräte, Klassen und LMF-Pläne stehen; danach läuft die Übernahme aus Littera. Es hält an, wenn Schadensfälle oder Bescheide da sind oder eine Tabelle, die es nicht kennt. Test: `internal/littera/bestand_leeren_pg_test.go`.| **Löscht Daten.** Vorher Sicherung; ohne `-v ausfuehren=ja` nur Vorschau.                                                                                                                                                                                                                     |
 | `signatur_report.sql`             | Report zur Signatur-Harmonisierung nach Littera-Import (Migration 038).                                                                                                                                                                                                                                                                                               | Nur lesend.                                                                                                                                                                                                                                                                                   |
 | `e2e_altlasten.sql`               | Entfernt den Bestands-Bodensatz der E2E-Suite (Titel, die mit `E2E ` oder `E2E-` beginnen, deren Exemplare und Ausleihen). Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja`.                                                                                                                                                                                                   | **Löscht Daten.** Vorher Backup. Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja` an den psql-Aufruf hängen. Die letzte Ausgabezeile sagt, was passiert ist.                                                                                                                        |
 
