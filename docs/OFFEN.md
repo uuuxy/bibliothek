@@ -87,7 +87,7 @@ Nur, was kein Test leisten kann.
 - [x] Den Weg über die `littera.mdb` entfernen.
 - [x] Leserakte: Cover der Ausleihen so groß, dass man das Buch erkennt, und die Zahl der Ausleihen
   rechts neben die Reiter.
-- [ ] Anmeldung: den Fokus ohne Verzögerung setzen; heute stört er zufällig die Browser-Tests. (5.213)
+- [x] Anmeldung: den Fokus ohne Verzögerung setzen; heute stört er zufällig die Browser-Tests. (5.213)
 - [x] Fünf Vorschläge zur Vereinheitlichung am Code prüfen und das Ergebnis vorlegen. (5.214)
 - [ ] Verwaltungsprotokoll: entscheiden, ob auch die 23 Aktionen ohne Adresse des Arbeitsplatzes sie
   bekommen; FACHKONZEPT 10 und das Verzeichnis sagen sie für alle zu. (5.216)
@@ -141,14 +141,6 @@ Gemessen hat es `frontend/e2e/zustaende.spec.js` in Firefox an der Signaturliste
 (`frontend/src/lib/components/signaturen/Signaturen.svelte`, `ul.overflow-y-auto`); die übrigen
 Seiten waren ohne Abweichung. Abhilfe wäre eine Regel, die scrollbaren Bereichen den Ring der
 Knöpfe gibt; sie ist sichtbar und kommt deshalb nur auf Auftrag.
-
-### 5.213 Anmeldung: der Fokus kommt 50 ms zu spät
-
-`frontend/src/lib/components/auth/Anmeldung.svelte` setzt den Fokus 50 ms nach dem Aufbau auf das
-E-Mail-Feld. Füllt ein Skript beide Felder schneller aus, springt der Fokus mitten in der Eingabe
-zurück, und das Passwort landet im E-Mail-Feld (gemessen: ein Lauf von vierzig). Wer tippt, ist
-langsamer; betroffen sind die Browser-Tests, die dann zufällig scheitern. Abhilfe: den Fokus beim
-Aufbau setzen statt nach einer Zeit, danach die Anmeldung vierzigmal ohne Pause durchlaufen.
 
 ### 5.216 Adresse des Arbeitsplatzes im Verwaltungsprotokoll
 
