@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 29.11.2026
+Stand: 30.11.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -88,6 +88,7 @@ Nur, was kein Test leisten kann.
 - [x] Leserakte: Cover der Ausleihen so groß, dass man das Buch erkennt, und die Zahl der Ausleihen
   rechts neben die Reiter.
 - [ ] Anmeldung: den Fokus ohne Verzögerung setzen; heute stört er zufällig die Browser-Tests. (5.213)
+- [ ] Fünf Vorschläge zur Vereinheitlichung am Code prüfen und das Ergebnis vorlegen. (5.214)
 - [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
   Firefox statt des M3-Rings; nur auf Auftrag, vorher Bild. (5.204)
 - [x] Mahnbrief bei volljährigen Schülern: Er geht an „Eltern von …“, Bescheid und
@@ -145,6 +146,15 @@ E-Mail-Feld. Füllt ein Skript beide Felder schneller aus, springt der Fokus mit
 zurück, und das Passwort landet im E-Mail-Feld (gemessen: ein Lauf von vierzig). Wer tippt, ist
 langsamer; betroffen sind die Browser-Tests, die dann zufällig scheitern. Abhilfe: den Fokus beim
 Aufbau setzen statt nach einer Zeit, danach die Anmeldung vierzigmal ohne Pause durchlaufen.
+
+### 5.214 Vorschläge zur Vereinheitlichung prüfen
+
+Vorgeschlagen ist, sechs Dinge programmweit auf einen Weg zu bringen: Live-Signale, die Sicht
+`schueler` mit dem Papierkorb, Fehlerantworten über `apierrors.MitFehlerantwort`, Einträge im
+Verwaltungsprotokoll, HTTP-Aufrufe der Oberfläche und Abfragen im Router. Die Live-Signale hält
+inzwischen `pruefung/live_signal_ratsche_test.go`; die übrigen fünf sind nicht geprüft. Nächster
+Schritt: je Vorschlag die genannten Stellen nachlesen, zählen, was heute schadet, und den Aufwand
+nennen. Gebaut wird nur auf Auftrag.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
