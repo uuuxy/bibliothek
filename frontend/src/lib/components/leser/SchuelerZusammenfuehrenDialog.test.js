@@ -124,7 +124,7 @@ describe('SchuelerZusammenfuehrenDialog: welcher Datensatz bleibt', () => {
 		expect(apiClient.post).toHaveBeenCalledWith('/api/schueler/quelle/zusammenfuehren', {
 			quelle_id: 'k2'
 		});
-		expect(onMerged).toHaveBeenCalledWith('neue-akte');
+		expect(onMerged).toHaveBeenCalledWith('neue-akte', 'quelle');
 	});
 
 	it('schickt den anderen Datensatz als Ziel, wenn der bleibt', async () => {

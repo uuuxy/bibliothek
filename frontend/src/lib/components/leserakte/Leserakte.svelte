@@ -136,12 +136,14 @@
 							onChanged={() => st.ladeNeu()}
 						/>
 					{:else if st.aktiverReiter === 'stammdaten'}
+						<!-- Wer inzwischen einen anderen Leser geöffnet hat, bleibt dort. Die Akte sagt das nicht:
+						     Die Meldung zum eigenen Zusammenführen kann sie schon geschlossen haben. -->
 						<LeserakteStammdaten
 							leser={st.akte}
 							darfBearbeiten={rechte.bearbeiten}
 							darfZusammenfuehren={rechte.zusammenfuehren}
 							onEdit={() => (st.bearbeitenOffen = true)}
-							onMerged={(id) => (st.ladeAkte(id), onMerged?.(id))}
+							onMerged={(ziel, von) => leser?.id === von && (st.ladeAkte(ziel), onMerged?.(ziel))}
 						/>
 
 						<!-- Gefahrenzone am unteren Ende des Stammdaten-Reiters, auch beim Kollegium -->
@@ -178,6 +180,7 @@
 		leser={{ ...st.akte, ausweis_gueltig_bis: gueltigBisEffektiv }}
 		timestamp={st.fotoStand}
 	/>
+	<AusleihQuittung leser={st.akte} />
 {/if}
 
 <LeserLoeschenDialog
@@ -197,7 +200,3 @@
 {/if}
 
 <LeserSperreDialog bind:open={st.sperreOffen} leser={st.akte} onsuccess={st.nachSperre} />
-
-{#if st.akte}
-	<AusleihQuittung leser={st.akte} />
-{/if}

@@ -9,7 +9,7 @@
 	import Button from '../ui/Button.svelte';
 	import SchuelerZusammenfuehrenDialog from './SchuelerZusammenfuehrenDialog.svelte';
 
-	/** @type {{ leser: any, onMerged: (zielId: string) => void }} */
+	/** @type {{ leser: any, onMerged: (zielId: string, vonId: string) => void }} */
 	let { leser, onMerged } = $props();
 
 	let offen = $state(false);

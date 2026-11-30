@@ -4,10 +4,11 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 // leseApiFehler bleibt echt (ARCHITEKTUR.md 8.14).
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
-	apiFetch: vi.fn()
+	apiFetch: vi.fn(),
+	apiClient: { post: vi.fn() }
 }));
 
-import { apiFetch } from '../../apiFetch.js';
+import { apiFetch, apiClient } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import Leserakte from './Leserakte.svelte';
@@ -109,5 +110,76 @@ describe('Leserakte: Neuladen, während der nächste Leser lädt', () => {
 		await neu;
 		await waitFor(() => expect(screen.getAllByText('Kind B').length).toBeGreaterThan(0));
 		expect(screen.queryByText('Kind A'), 'die Akte des vorigen Lesers').toBeNull();
+	});
+});
+
+// Wer aus der Akte zusammenführt, die dabei aufgeht, hört die Meldung dazu selbst: Sein Platz lädt die Akte
+// still neu und findet den Leser nicht mehr. Kommt das vor der Antwort an, gehört er trotzdem zur
+// verbliebenen Akte; nur wer inzwischen einen anderen Leser geöffnet hat, bleibt dort.
+describe('Leserakte: Zusammenführen und die eigene Meldung', () => {
+	/** Die Akte von A mit offenem Dialog, in dem B bleibt; gib() lässt die Antwort kommen. */
+	async function fuehreInBZusammen() {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		let aIstWeg = false;
+		/** @type {() => void} */
+		let gib = () => {};
+		apiFetchMock.mockImplementation(async (url, optionen) => {
+			const u = String(url);
+			if (u.includes('zusammenfuehren-kandidaten'))
+				return serverAntwort(200, [
+					{ id: 'B', vorname: 'Kind', nachname: 'B', klasse: '05A', barcode_id: 'S-B' }
+				]);
+			if (optionen?.method === 'POST') throw new Error(`unerwartet ${u}`);
+			const id = /schueler\/([ABC])$/.exec(u)?.[1];
+			if (!id) return serverAntwort(200, []);
+			if (id === 'A' && aIstWeg) return serverAntwort(404, { error: 'Leser nicht gefunden' });
+			return serverAntwort(200, {
+				id,
+				vorname: 'Kind',
+				nachname: id,
+				klasse: '05A',
+				art: 'schueler'
+			});
+		});
+		vi.mocked(apiClient.post).mockImplementation(() => {
+			aIstWeg = true;
+			const erg = { ziel_id: 'B', vorname: 'Kind', nachname: 'B', ausleihen: 1, schaeden: 0 };
+			return new Promise((ja) => (gib = () => ja(serverAntwort(200, { ...erg, vormerkungen: 0 }))));
+		});
+		const onMerged = vi.fn();
+		const props = { leser: { id: 'A' }, onDeselect: vi.fn(), startReiter: 'stammdaten', onMerged };
+		const ansicht = render(Leserakte, /** @type {any} */ (props));
+		await fireEvent.click(
+			await screen.findByRole('button', { name: 'Mit anderem Datensatz zusammenführen' })
+		);
+		await fireEvent.input(screen.getByLabelText('Anderen Datensatz suchen'), {
+			target: { value: 'Kind B' }
+		});
+		await fireEvent.click(await screen.findByRole('button', { name: /Kind B/ }));
+		await fireEvent.click(screen.getByRole('radio', { name: 'Kind B, Ausweis S-B' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Zusammenführen' }));
+		expect(apiClient.post).toHaveBeenCalledOnce();
+		return { ansicht, onMerged, gib: () => gib() };
+	}
+
+	it('folgt der verbliebenen Akte, auch wenn die eigene schon weg ist', async () => {
+		const { ansicht, onMerged, gib } = await fuehreInBZusammen();
+		await /** @type {any} */ (ansicht.component).ladeNeu({ still: true });
+		await screen.findByText('Leser nicht gefunden');
+
+		gib();
+		await waitFor(() => expect(onMerged).toHaveBeenCalledWith('B'));
+		await waitFor(() => expect(screen.getAllByText('Kind B').length).toBeGreaterThan(0));
+	});
+
+	it('wer inzwischen einen anderen Leser geöffnet hat, bleibt dort', async () => {
+		const { ansicht, onMerged, gib } = await fuehreInBZusammen();
+		await ansicht.rerender({ leser: { id: 'C' } });
+		await waitFor(() => expect(screen.getAllByText('Kind C').length).toBeGreaterThan(0));
+
+		gib();
+		await new Promise((r) => setTimeout(r, 20));
+		expect(onMerged).not.toHaveBeenCalled();
+		expect(screen.getAllByText('Kind C').length).toBeGreaterThan(0);
 	});
 });
