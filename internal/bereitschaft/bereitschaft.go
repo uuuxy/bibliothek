@@ -101,6 +101,8 @@ type Lage struct {
 
 	// Aktive Admin-Konten („Name (Mail)"). nil: nicht lesbar.
 	AdminKonten []string
+	// AdminErreichbar zählt die darunter, an deren Adresse eine Mail geht (repository.IstZustellbar).
+	AdminErreichbar int
 
 	// AlarmEmpfaenger ist die Einstellung alarm_empfaenger (repository.LeseAlarmEmpfaenger). Leer gehen
 	// die Kritisch-Alarme an alle aktiven Admin-Konten.

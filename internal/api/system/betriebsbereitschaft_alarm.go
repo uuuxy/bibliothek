@@ -293,6 +293,9 @@ func waehleAlarmEmpfaenger(konfiguriert string, admins []repository.AdminKonto) 
 
 	namen := make([]string, 0, len(admins))
 	for _, a := range admins {
+		if !repository.IstZustellbar(a.Email) {
+			continue
+		}
 		an = append(an, a.Email)
 		namen = append(namen, a.Name+" ("+a.Email+")")
 	}

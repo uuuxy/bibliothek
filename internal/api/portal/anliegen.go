@@ -184,7 +184,7 @@ func (t *Tueren) erledigeAnliegen(w http.ResponseWriter, r *http.Request) {
 // sendeAnliegenErledigtMail benachrichtigt, wer das Anliegen gestellt hat, und nennt, was aus
 // dem Versand wurde. Ohne Adresse am Konto geht keine Mail.
 func (t *Tueren) sendeAnliegenErledigtMail(ctx context.Context, erledigt *repository.AnliegenErledigt) string {
-	if erledigt.AnfragendeMail == nil || *erledigt.AnfragendeMail == "" {
+	if erledigt.AnfragendeMail == nil || !repository.IstZustellbar(*erledigt.AnfragendeMail) {
 		return mailStatusKeineAdresse
 	}
 	betreff := fmt.Sprintf("Ihr Wunsch ist erledigt: %s", erledigt.TitelText)

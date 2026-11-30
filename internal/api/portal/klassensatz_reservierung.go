@@ -199,7 +199,7 @@ func (t *Tueren) KlassensatzReservierungErledigen() http.HandlerFunc {
 		// Ausgang, und die Oberfläche bittet dann, die Lehrkraft selbst zu benachrichtigen.
 		// Ohne Adresse am Konto geht keine Mail.
 		mailStatus := mailStatusKeineAdresse
-		if erledigt.AnfragendeMail != nil && *erledigt.AnfragendeMail != "" {
+		if erledigt.AnfragendeMail != nil && repository.IstZustellbar(*erledigt.AnfragendeMail) {
 			mailStatus = mailStatusVersendet
 			if err := t.Post().Sende(r.Context(), mailservice.Nachricht{
 				An:      *erledigt.AnfragendeMail,
