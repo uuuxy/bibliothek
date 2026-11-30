@@ -50,7 +50,7 @@
 	onMount(lade);
 
 	async function speichere() {
-		if (sendet || !auftrag) return;
+		if (!auftrag) return;
 		sendet = true;
 		try {
 			const daten = { bezeichnung: name.trim() };

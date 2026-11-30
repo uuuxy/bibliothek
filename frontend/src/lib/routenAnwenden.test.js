@@ -27,4 +27,10 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		applyPathToState('/signaturen');
 		expect(appState.katalogReiter).toBe('admin');
 	});
+
+	it('wer den Medienkatalog verlassen hat, beginnt dort vorn', () => {
+		Object.assign(appState, { katalogReiter: 'signaturen', katalogSignatur: 'Kri' });
+		beginneKatalogVorn();
+		expect([appState.katalogReiter, appState.katalogSignatur]).toEqual(['catalog', '']);
+	});
 });

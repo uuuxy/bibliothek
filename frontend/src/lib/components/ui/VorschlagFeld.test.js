@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import VorschlagFeld from './VorschlagFeld.svelte';
+import * as geometrie from './selectGeometrie.js';
+
+vi.mock('./selectGeometrie.js', { spy: true });
 
 // Ein Textfeld mit Vorschlägen aus dem Bestand (Signatur, Standort, Ziel beim Zusammenführen).
 // Geprüft wird, was die Liste des Browsers vorher von allein leistete: freie Eingabe, Enter an
@@ -207,6 +210,20 @@ describe('VorschlagFeld', () => {
 
 			await tippe(eingabe, 's');
 			expect(screen.getByRole('presentation').textContent).toContain('„S“ anlegen');
+			// Das Plus steht nur an ihr.
+			expect(
+				screen.getAllByRole('option').map((o) => !!o.querySelector('[data-icon="add"]'))
+			).toEqual([false, false, false, true]);
+		});
+
+		// Die Trennlinie gehört zur Höhe, nach der sich die Lage der Liste richtet.
+		it('rechnet die Trennlinie in die Höhe der Liste ein', async () => {
+			const box = vi.spyOn(geometrie, 'berechneBox');
+			const { eingabe } = feld({ neu: anlegen });
+			await tippe(eingabe, 's');
+			expect(box).toHaveBeenLastCalledWith(eingabe, 4, true);
+			await tippe(eingabe, 'xyz');
+			expect(box).toHaveBeenLastCalledWith(eingabe, 1, false);
 		});
 
 		it('zeigt zu ihr keine Vorschau', async () => {

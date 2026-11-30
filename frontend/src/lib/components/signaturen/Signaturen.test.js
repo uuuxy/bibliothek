@@ -181,6 +181,56 @@ describe('Signaturen', () => {
 		expect(snackbars.addToast).toHaveBeenCalledWith('Signatur gelöscht', 'success');
 	});
 
+	it('schickt ein Kürzel mit Sonderzeichen ganz, und beim Löschen ruhen die Knöpfe', async () => {
+		/** @type {() => void} */
+		let fertig = () => {};
+		vi.mocked(apiDelete).mockImplementation(
+			() => new Promise((weiter) => (fertig = () => weiter(null)))
+		);
+		liste = [Kri, { signatur: 'Film/Dok & Co', name: 'Film', titel: 0, exemplare: 0 }];
+		await oeffne();
+		await fireEvent.click(zeile('Film/Dok'));
+		const loeschen = /** @type {HTMLButtonElement} */ (knopf('„Film/Dok & Co“ löschen'));
+		await fireEvent.click(loeschen);
+		await waitFor(() =>
+			expect(apiDelete).toHaveBeenCalledWith('/api/signaturen?signatur=Film%2FDok%20%26%20Co')
+		);
+		expect(loeschen.disabled).toBe(true);
+		fertig();
+		await waitFor(() => expect(loeschen.disabled).toBe(false));
+	});
+
+	it('zeigt beim ersten Laden, dass es lädt, und nicht „0 Signaturen“', async () => {
+		/** @type {(wert: any) => void} */
+		let kommt = () => {};
+		vi.mocked(apiGet).mockImplementation(() => new Promise((weiter) => (kommt = weiter)));
+		render(Signaturen);
+		expect(screen.getByLabelText('Signaturen laden')).toBeTruthy();
+		expect(screen.queryByRole('heading', { name: /Signaturen/ })).toBeNull();
+		kommt([Kri]);
+		expect(await screen.findByRole('heading', { name: '1 Signatur' })).toBeTruthy();
+	});
+
+	// Wer schnell zwei Signaturen nacheinander anklickt, sieht die Bücher der zweiten, auch wenn die
+	// Antwort auf die erste später kommt.
+	it('lässt eine verspätete Antwort nicht stehen', async () => {
+		/** @type {Record<string, (wert: any) => void>} */
+		const offen = {};
+		vi.mocked(apiGet).mockImplementation((/** @type {string} */ pfad) =>
+			pfad === '/api/signaturen'
+				? Promise.resolve(liste)
+				: new Promise((weiter) => (offen[pfad.split('=')[1]] = weiter))
+		);
+		await oeffne();
+		await fireEvent.click(zeile('Krimi'));
+		await fireEvent.click(zeile('LMF Deu 7'));
+		offen['LMF%20Deu%207']({ buecher: [{ ...BUCH, titel: 'Deutschbuch' }], gekappt: false });
+		expect(await rechts().findByRole('button', { name: 'Deutschbuch' })).toBeTruthy();
+		offen.Kri({ buecher: [BUCH], gekappt: false });
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(rechts().queryByRole('button', { name: 'Der Fall' })).toBeNull();
+	});
+
 	it('löscht nichts, wenn die Rückfrage verneint wird', async () => {
 		vi.mocked(loeschenBestaetigen).mockResolvedValue(false);
 		await oeffne();

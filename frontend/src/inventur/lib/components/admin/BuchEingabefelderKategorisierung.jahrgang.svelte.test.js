@@ -94,3 +94,18 @@ describe('Buchmaske: der Jahrgang', () => {
 		expect(m.bis().value).toBe('');
 	});
 });
+
+// Das Kürzel eines Fachs sieht niemand mehr; zur Wahl steht sein Name.
+describe('Buchmaske: das Fach', () => {
+	it('bietet die Fächer mit ihrem Namen an', async () => {
+		const { container, getAllByRole } = render(BuchEingabefelderKategorisierung, {
+			formular: { ...leeresBuchFormular() },
+			systematikListe: [{ id: 'f1', kuerzel: 'KL', bezeichnung: 'Klimakunde' }]
+		});
+		await fireEvent.click(/** @type {Element} */ (container.querySelector('#buch-fach')));
+		expect(getAllByRole('option').map((o) => o.textContent?.trim())).toEqual([
+			'Kein Fach',
+			'Klimakunde'
+		]);
+	});
+});

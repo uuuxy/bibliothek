@@ -237,7 +237,8 @@ test('Signaturen bei 1280 px: die Bücher passen neben die Liste', async ({ page
 		await expect(
 			page.getByText(`E2E-Regal-${s} Naturwissenschaften`, { exact: false })
 		).toBeVisible();
-		await page.getByLabel('Signatur suchen').fill(`E2E Z ${s}`);
+		// Nach dem Namen, nicht nach „Z“: Jedes Wort zählt für sich, und die Kennung kann ein z tragen.
+		await page.getByLabel('Signatur suchen').fill(`Zeile ${s}`);
 		await expect(page.locator('main li button')).toHaveCount(40);
 
 		const mass = await page.evaluate(() => {
