@@ -30,13 +30,9 @@ func bestimmeUeberlappung(aArt string, a InventurBereich, bArt string, b Inventu
 	if aArt == "global" || bArt == "global" {
 		return ueberlapptImmer
 	}
-	// Zwei Signaturen überlappen, wenn die eine im Regalbereich der anderen liegt, mit der Grenze am
-	// Leerzeichen wie beim Scannen (signaturPraefixBedingung): „BIB" enthält „BIB Deu", „S" nicht „SC".
+	// Zwei Signaturen überlappen, wenn die eine im Bereich der anderen liegt.
 	if aArt == "signature" && bArt == "signature" {
-		as := strings.ToLower(strings.TrimSpace(zeigerText(a.Signatur)))
-		bs := strings.ToLower(strings.TrimSpace(zeigerText(b.Signatur)))
-		if as != "" && bs != "" &&
-			(as == bs || strings.HasPrefix(as, bs+" ") || strings.HasPrefix(bs, as+" ")) {
+		if a.hatSignatur(b) || b.hatSignatur(a) {
 			return ueberlapptImmer
 		}
 		return ueberlapptNie
@@ -50,6 +46,19 @@ func bestimmeUeberlappung(aArt string, a InventurBereich, bArt string, b Inventu
 		return ueberlapptNie
 	}
 	return ueberlapptJeNachBestand
+}
+
+// hatSignatur sagt, ob die Signatur des anderen Bereichs in diesem liegt, mit derselben Grenze wie
+// beim Scannen (InventurBereich.dimensionen): am Leerzeichen („BIB" hat „BIB Deu", „S" nicht „SC"), bei
+// Genau erst vor dem Kürzel („Eng" hat „Eng / Bie", nicht „Eng 3").
+func (s InventurBereich) hatSignatur(andere InventurBereich) bool {
+	eigene := strings.ToLower(strings.TrimSpace(zeigerText(s.Signatur)))
+	fremde := strings.ToLower(strings.TrimSpace(zeigerText(andere.Signatur)))
+	grenze := " "
+	if s.Genau {
+		grenze = SignaturTrenner
+	}
+	return eigene != "" && fremde != "" && (fremde == eigene || strings.HasPrefix(fremde, eigene+grenze))
 }
 
 func istFachVereinbar(a, b *string) bool {
@@ -127,7 +136,7 @@ type offenerLauf struct {
 // ladeBereicheOffenerLaeufe liest die Läufe ohne Abschluss ganz ein.
 func ladeBereicheOffenerLaeufe(ctx context.Context, tx pgx.Tx) ([]offenerLauf, error) {
 	rows, err := tx.Query(ctx, `
-		SELECT scope_type, scope_signatur, scope_subject, scope_grade, scope_label
+		SELECT scope_type, scope_signatur, scope_genau, scope_subject, scope_grade, scope_label
 		FROM inventur_sessions WHERE abgeschlossen_am IS NULL`)
 	if err != nil {
 		return nil, fmt.Errorf("offene sessions lesen fehlgeschlagen: %w", err)
@@ -137,7 +146,7 @@ func ladeBereicheOffenerLaeufe(ctx context.Context, tx pgx.Tx) ([]offenerLauf, e
 	var offene []offenerLauf
 	for rows.Next() {
 		var o offenerLauf
-		if err := rows.Scan(&o.art, &o.bereich.Signatur, &o.bereich.Fach, &o.bereich.Jahrgang, &o.bezeichnung); err != nil {
+		if err := rows.Scan(&o.art, &o.bereich.Signatur, &o.bereich.Genau, &o.bereich.Fach, &o.bereich.Jahrgang, &o.bezeichnung); err != nil {
 			return nil, fmt.Errorf("offene session lesen fehlgeschlagen: %w", err)
 		}
 		offene = append(offene, o)

@@ -33,6 +33,11 @@ func TestInventurBereicheUeberlappen(t *testing.T) {
 		{"signatur anders geschrieben", "signature", InventurBereich{Signatur: sp("BIB Deu")}, "signature", InventurBereich{Signatur: sp("bib deu")}, ueberlapptImmer},
 		{"signatur nachbaradresse", "signature", InventurBereich{Signatur: sp("BIB Deu")}, "signature", InventurBereich{Signatur: sp("BIB DeuX")}, ueberlapptNie},
 		{"signatur nachbaradresse umgekehrt", "signature", InventurBereich{Signatur: sp("SC")}, "signature", InventurBereich{Signatur: sp("S")}, ueberlapptNie},
+		{"vorhandene signatur neben der längeren", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("Eng 3"), Genau: true}, ueberlapptNie},
+		{"vorhandene signatur neben dem anfang der längeren", "signature", InventurBereich{Signatur: sp("Eng 3")}, "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, ueberlapptNie},
+		{"vorhandene signatur neben ihrer aufschrift", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("eng / Bie")}, ueberlapptImmer},
+		{"vorhandene signatur im anfang", "signature", InventurBereich{Signatur: sp("LMF Deu 7"), Genau: true}, "signature", InventurBereich{Signatur: sp("LMF")}, ueberlapptImmer},
+		{"vorhandene signatur zweimal", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("ENG"), Genau: true}, ueberlapptImmer},
 		{"filter gleiches fach alle klassen vs eine", "filter", InventurBereich{Fach: sp("Deutsch")}, "filter", InventurBereich{Fach: sp("Deutsch"), Jahrgang: ip(5)}, ueberlapptImmer},
 		{"filter fach disjunkt", "filter", InventurBereich{Fach: sp("Deutsch")}, "filter", InventurBereich{Fach: sp("Mathe")}, ueberlapptNie},
 		{"filter klasse disjunkt", "filter", InventurBereich{Jahrgang: ip(5)}, "filter", InventurBereich{Jahrgang: ip(6)}, ueberlapptNie},
@@ -59,6 +64,7 @@ func TestInventurBereicheUeberlappen_WieDasRegal(t *testing.T) {
 	adressen := []string{"S", "SC", "S 1", "SC 1", "BIB", "BIB Deu", "BIB DeuX", "BIB Deu 5", "BIBO"}
 	for _, adresse := range adressen {
 		legeSignaturMitExemplarenAn(t, pool, adresse, 1)
+		legeSignaturMitExemplarenAn(t, pool, adresse+SignaturTrenner+"Abc", 1)
 	}
 	tx, err := pool.Begin(ctx)
 	if err != nil {
@@ -67,18 +73,22 @@ func TestInventurBereicheUeberlappen_WieDasRegal(t *testing.T) {
 	defer db.Verwerfe(ctx, tx)
 
 	gemeinsame := 0
+	var bereiche []InventurBereich
 	for _, a := range adressen {
-		for _, b := range adressen {
-			bereichA, bereichB := InventurBereich{Signatur: sp(a)}, InventurBereich{Signatur: sp(b)}
-			imRegal, err := hatGemeinsamenBestand(ctx, tx, bereichA, bereichB)
+		bereiche = append(bereiche, InventurBereich{Signatur: sp(a)}, InventurBereich{Signatur: sp(a), Genau: true})
+	}
+	for _, a := range bereiche {
+		for _, b := range bereiche {
+			imRegal, err := hatGemeinsamenBestand(ctx, tx, a, b)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if imRegal && a != b {
+			if imRegal && !a.Genau && !b.Genau && *a.Signatur != *b.Signatur {
 				gemeinsame++
 			}
-			if got := bestimmeUeberlappung("signature", bereichA, "signature", bereichB) == ueberlapptImmer; got != imRegal {
-				t.Errorf("%q und %q: schließen einander aus = %v, gemeinsames Buch = %v", a, b, got, imRegal)
+			if got := bestimmeUeberlappung("signature", a, "signature", b) == ueberlapptImmer; got != imRegal {
+				t.Errorf("%q (genau %v) und %q (genau %v): schließen einander aus = %v, gemeinsames Buch = %v",
+					*a.Signatur, a.Genau, *b.Signatur, b.Genau, got, imRegal)
 			}
 		}
 	}

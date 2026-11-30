@@ -36,7 +36,7 @@ var bestandVorgeschichte = map[string]struct {
 }{
 	"docs/ARCHITEKTUR.md":             {13, "Entscheidungen der ADR, Messungen mit Tag, der Stand einzelner Abschnitte"},
 	"docs/FACHKONZEPT.md":             {51, "Entscheidungen, darunter die verworfenen Vorschläge in §20, und Messungen"},
-	"docs/altsoftware_schema_befund.md":   {5, "Zählungen an den Sicherungen und Exporten von Altsoftware, Entscheidungen"},
+	"docs/altsoftware_schema_befund.md":   {6, "Zählungen an den Sicherungen und Exporten von Altsoftware, Entscheidungen"},
 	"docs/sweeps.md":                  {13, "Durchsichten über den Bestand und Messungen mit Tag"},
 	"docs/PFLEGEKONZEPT.md":           {11, "Entscheidungen der Schule, die Messungen in Abschnitt 6"},
 	"docs/invarianten.md":             {11, "Entscheidungen und Messungen zu einzelnen Invarianten"},

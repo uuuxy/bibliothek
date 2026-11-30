@@ -24,6 +24,14 @@ func sqlAlleSignaturen() string {
 		UNION SELECT signatur FROM signatur_namen`
 }
 
+// gibtEsSignatur sagt, ob es die Signatur gibt: an einem Titel oder angelegt.
+func gibtEsSignatur(ctx context.Context, db Datenbank, signatur string) (bool, error) {
+	var da bool
+	err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM (`+sqlAlleSignaturen()+`) s WHERE s.signatur = btrim($1))`,
+		signatur).Scan(&da)
+	return da, err
+}
+
 // LegeSignaturAn legt eine Signatur mit ihrem Namen an, bevor das erste Buch sie trägt.
 func LegeSignaturAn(ctx context.Context, db Datenbank, signatur, name string) error {
 	tag, err := db.Exec(ctx, `

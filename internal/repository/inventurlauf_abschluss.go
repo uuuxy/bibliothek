@@ -13,13 +13,13 @@ import (
 func (a *InventurAbfragen) SperreLaufFuerAbschluss(ctx context.Context, id string) (*Inventurlauf, error) {
 	var s Inventurlauf
 	err := a.db.QueryRow(ctx, `
-		SELECT id, scope_type, scope_signatur, scope_subject, scope_grade, scope_label,
+		SELECT id, scope_type, scope_signatur, scope_genau, scope_subject, scope_grade, scope_label,
 		       gestartet_von::text, gestartet_am::text,
 		       (SELECT count(*) FROM inventur_erfassungen WHERE session_id = $1)
 		FROM inventur_sessions
 		WHERE id = $1 AND abgeschlossen_am IS NULL
 		FOR UPDATE
-	`, id).Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
+	`, id).Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Genau, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
 		&s.GestartetVon, &s.GestartetAm, &s.Erfasst)
 	if err != nil {
 		return nil, err

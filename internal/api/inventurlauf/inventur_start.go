@@ -12,12 +12,12 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// startAnfrage nennt den Bereich einer neuen Inventur: den ganzen Bestand, ein Regal über den
-// Anfang der Signatur oder Fach und Klasse.
+// startAnfrage nennt den Bereich einer neuen Inventur: den ganzen Bestand, eine Signatur oder
+// Fach und Klasse.
 type startAnfrage struct {
 	Art string `json:"type"` // "global" | "signature" | "filter"
-	// Signatur ist bei "signature" der Anfang von buecher_titel.signatur, also eine
-	// Regaladresse: "BIB Deu" erfasst auch "BIB Deu 5 KRÜ".
+	// Signatur ist bei "signature" eine Signatur, die es gibt, oder der Anfang aller, die der Lauf
+	// erfassen soll (repository.InventurBereich.Genau).
 	Signatur *string `json:"signatur,omitempty"`
 	Fach     *string `json:"subject,omitempty"` // bei "filter": Fach (buecher_titel.subject)
 	Jahrgang *int    `json:"grade,omitempty"`   // bei "filter": Klasse (Jahrgangsbereich enthält)
