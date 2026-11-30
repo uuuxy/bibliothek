@@ -24,14 +24,47 @@ describe('signaturMitKuerzel', () => {
 		['Sk', 'Fahlbusch, Erwin (Hg.)', 'Sk / Fah'],
 		['Sk', 'Li, Wei', 'Sk / Li']
 	])('%s mit %s ergibt %s', (regal, autor, erwartet) => {
-		expect(signaturMitKuerzel(regal, autor)).toBe(erwartet);
+		expect(signaturMitKuerzel(regal, autor, '')).toBe(erwartet);
 	});
 
-	// Ohne „Nachname, Vorname" ist nicht zu erkennen, welches Wort der Nachname ist.
-	it.each([['Hans Bieber'], ['hrsg. von Peter Wicke'], [', Hans'], [''], [null], [undefined]])(
+	// Ohne „Nachname, Vorname" ist nicht zu erkennen, welches Wort der Nachname ist. Der Titel
+	// springt nicht ein: Das Buch hat einen Autor.
+	it.each([['Hans Bieber'], ['hrsg. von Peter Wicke'], [', Hans'], ['1, 2']])(
 		'lässt die Regaladresse bei %s allein',
 		(autor) => {
-			expect(signaturMitKuerzel('Sk', autor)).toBe('Sk');
+			expect(signaturMitKuerzel('Sk', autor, 'Faust')).toBe('Sk');
+		}
+	);
+
+	// Ein Buch ohne Autor bekommt die ersten drei Buchstaben oder Ziffern des Titels, ohne Artikel
+	// am Anfang, der erste groß; so steht es an den Büchern aus Littera.
+	it.each([
+		['Musteratlas der Welt', 'Mus'],
+		['Der kleine Garten', 'Kle'],
+		['Das Wetterbuch', 'Wet'],
+		['des Kaisers Bart', 'Kai'],
+		['The Example Dictionary', 'Exa'],
+		['A Sample Story', 'Sam'],
+		['L’Exemple', 'LEx'],
+		['beispiel plus', 'Bei'],
+		['öde Zeiten', 'Öde'],
+		['¡Hola! ¡Ejemplo!', 'Hol'],
+		['2001', '200'],
+		['7. Beispiel', '7Be'],
+		['Derby', 'Der'],
+		['Die', 'Die'],
+		['Die …', 'Die'],
+		['Er', 'Er']
+	])('nimmt ohne Autor den Titel: „%s“ ergibt „%s“', (titel, kuerzel) => {
+		expect(signaturMitKuerzel('Mag', '', titel)).toBe(`Mag / ${kuerzel}`);
+		expect(signaturMitKuerzel('Mag', '  ', `  ${titel}`)).toBe(`Mag / ${kuerzel}`);
+		expect(signaturMitKuerzel('Mag', null, titel)).toBe(`Mag / ${kuerzel}`);
+	});
+
+	it.each([[''], ['…'], [null], [undefined]])(
+		'lässt die Regaladresse ohne Autor und bei Titel „%s“ allein',
+		(titel) => {
+			expect(signaturMitKuerzel('Mag', '', titel)).toBe('Mag');
 		}
 	);
 });

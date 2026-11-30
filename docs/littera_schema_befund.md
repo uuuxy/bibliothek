@@ -216,7 +216,9 @@ bietet das Feld die Regaladressen an, die an den Titeln des Bestands stehen (`GE
 aus der Gattung der DNB wird keine gebildet. Wer eine Regaladresse wählt, bekommt wie in Littera
 die ersten drei Buchstaben des Nachnamens dazu („Sk / Bie", `signaturMitKuerzel`), schon beim
 Bestellen, und kann die Aufschrift danach ändern. Den Nachnamen liest das Feld nur aus der Form
-„Nachname, Vorname"; sonst bleibt es bei der Regaladresse. Ein Fach
+„Nachname, Vorname"; sonst bleibt es bei der Regaladresse: Littera nimmt dort mal den Namen, mal den
+Titel. Ein Buch ohne Autor bekommt die ersten drei Buchstaben oder Ziffern des Titels, ohne Artikel am
+Anfang (die, die Littera in `HaupttitelSort` übergeht), der erste groß. Ein Fach
 liest die Übernahme nur aus einer Lernmittel-Signatur (`lmf.Zerlege`), sonst aus den
 Schlagworten.
 

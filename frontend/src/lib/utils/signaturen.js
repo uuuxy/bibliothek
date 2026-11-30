@@ -32,18 +32,38 @@ const SIGNATUR_TRENNER = ' / ';
  * Die Aufschrift zu einer gewählten Regaladresse, wie Littera sie in der Vorgabe bildet: dazu
  * die ersten drei Buchstaben des Nachnamens („LMF Deu 7 / Bie", „Sk / McC"). Den Nachnamen
  * liest sie nur aus der Form „Nachname, Vorname", die DNB und Littera schreiben; ohne Komma
- * bleibt es bei der Regaladresse, das Kürzel tippt dann jemand dazu.
+ * bleibt es bei der Regaladresse, das Kürzel tippt dann jemand dazu. Ein Buch ohne Autor
+ * bekommt die ersten drei Zeichen des Titels.
  * @param {string} regaladresse
  * @param {string | null | undefined} autor
+ * @param {string | null | undefined} titel
  * @returns {string}
  */
-export function signaturMitKuerzel(regaladresse, autor) {
-	const komma = (autor ?? '').indexOf(',');
-	const buchstaben = komma > 0 ? (autor?.slice(0, komma).match(/\p{L}/gu) ?? []) : [];
-	if (buchstaben.length === 0) {
-		return regaladresse;
-	}
-	return regaladresse + SIGNATUR_TRENNER + buchstaben.slice(0, 3).join('');
+export function signaturMitKuerzel(regaladresse, autor, titel) {
+	const nachname = autor?.trim().match(/^([^,]+),/)?.[1] ?? '';
+	const kuerzel = autor?.trim()
+		? (nachname.match(/\p{L}/gu) ?? []).slice(0, 3).join('')
+		: kuerzelAusTitel(titel ?? '');
+	return kuerzel ? regaladresse + SIGNATUR_TRENNER + kuerzel : regaladresse;
+}
+
+/** Artikel, die Littera am Anfang eines Titels übergeht (gelesen an seinem HaupttitelSort). */
+const ARTIKEL =
+	/^(der|die|das|des|ein|eine|the|an|a|les|le|la|une|un|el|los|las|una)\s+(?=.*[\p{L}\p{N}])/iu;
+
+/**
+ * Die ersten drei Buchstaben oder Ziffern eines Titels, der erste groß: „Der kleine Garten" wird
+ * „Kle", „2001" wird „200".
+ * @param {string} titel
+ */
+function kuerzelAusTitel(titel) {
+	const zeichen =
+		titel
+			.trim()
+			.replace(ARTIKEL, '')
+			.match(/[\p{L}\p{N}]/gu) ?? [];
+	const kuerzel = zeichen.slice(0, 3).join('');
+	return kuerzel.charAt(0).toLocaleUpperCase('de') + kuerzel.slice(1);
 }
 
 /** Je Signatur eine Anfrage in LEBENSDAUER_MS: Wer im Menü auf und ab fährt, zeigt mehrmals auf
