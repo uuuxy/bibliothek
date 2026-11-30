@@ -74,42 +74,28 @@ func (a *MailEinstellungsAbfragen) Lade(ctx context.Context) (*MailEinstellungen
 
 // Schreibe schreibt die Mail-Einstellungen. Ein Passwort wird verschlüsselt gespeichert; ein
 // leeres lässt das gespeicherte stehen, damit die Maske es nicht zurückschicken muss. Ohne Benutzer
-// fällt das gespeicherte weg: Angemeldet wird dann nicht, und beim nächsten Serverwechsel verlangte das
-// Programm ein Passwort für einen Zugang, den es nicht mehr gibt (wie SchreibePortalAbsender).
+// bleibt keines, auch kein getipptes: Angemeldet wird dann nicht, und beim nächsten Serverwechsel
+// verlangte das Programm ein Passwort für einen Zugang, den es nicht mehr gibt (wie SchreibePortalAbsender).
 func (a *MailEinstellungsAbfragen) Schreibe(ctx context.Context, host, port, benutzer, passwort, absender string) error {
+	var verschluesselt []byte // nil wird NULL, und COALESCE behält das gespeicherte Passwort
 	if passwort != "" {
-		verschluesselt, err := crypto.Verschluessele([]byte(passwort))
+		var err error
+		verschluesselt, err = crypto.Verschluessele([]byte(passwort))
 		if err != nil {
 			return fmt.Errorf("fehler beim Verschlüsseln des Passworts: %w", err)
 		}
-
-		_, err = a.pool.Exec(ctx, `
-			INSERT INTO mail_settings_config (id, smtp_host, smtp_port, smtp_user, smtp_password_encrypted, sender_email)
-			VALUES (1, $1, $2, $3, $4, $5)
-			ON CONFLICT (id) DO UPDATE SET
-				smtp_host = EXCLUDED.smtp_host,
-				smtp_port = EXCLUDED.smtp_port,
-				smtp_user = EXCLUDED.smtp_user,
-				smtp_password_encrypted = EXCLUDED.smtp_password_encrypted,
-				sender_email = EXCLUDED.sender_email
-		`, host, port, benutzer, verschluesselt, absender)
-
-		return err
 	}
-
-	// Ohne Passwort bleibt die Spalte aus der Anweisung heraus.
 	_, err := a.pool.Exec(ctx, `
-		INSERT INTO mail_settings_config (id, smtp_host, smtp_port, smtp_user, sender_email)
-		VALUES (1, $1, $2, $3, $4)
+		INSERT INTO mail_settings_config AS m (id, smtp_host, smtp_port, smtp_user, smtp_password_encrypted, sender_email)
+		VALUES (1, $1, $2, $3::text, CASE WHEN $3::text <> '' THEN $4::bytea END, $5)
 		ON CONFLICT (id) DO UPDATE SET
 			smtp_host = EXCLUDED.smtp_host,
 			smtp_port = EXCLUDED.smtp_port,
 			smtp_user = EXCLUDED.smtp_user,
 			smtp_password_encrypted = CASE WHEN EXCLUDED.smtp_user = '' THEN NULL
-				ELSE mail_settings_config.smtp_password_encrypted END,
+				ELSE COALESCE(EXCLUDED.smtp_password_encrypted, m.smtp_password_encrypted) END,
 			sender_email = EXCLUDED.sender_email
-	`, host, port, benutzer, absender)
-
+	`, host, port, benutzer, verschluesselt, absender)
 	return err
 }
 

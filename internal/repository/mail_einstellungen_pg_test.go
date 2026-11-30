@@ -141,7 +141,11 @@ func TestMailEinstellungen_OhneBenutzerOhnePasswort(t *testing.T) {
 	for _, s := range []struct {
 		benutzer, passwort string
 		gespeichert        bool
-	}{{"bibliothek", "geheim", true}, {"bibliothek", "", true}, {"", "", false}, {"bibliothek", "", false}, {"bibliothek", "neu", true}} {
+	}{
+		{"bibliothek", "geheim", true}, {"bibliothek", "", true}, {"", "", false}, {"bibliothek", "", false}, {"bibliothek", "neu", true},
+		// Der Browser füllt das Passwortfeld, der Benutzername ist geleert.
+		{"", "vom Browser", false}, {"bibliothek", "", false},
+	} {
 		if err := repo.Schreibe(ctx, "smtp.schule.example", "587", s.benutzer, s.passwort, "bibliothek@schule.example"); err != nil {
 			t.Fatalf("speichern: %v", err)
 		}
@@ -152,5 +156,16 @@ func TestMailEinstellungen_OhneBenutzerOhnePasswort(t *testing.T) {
 		if da := len(stand.SMTPPasswortVerschluesselt) > 0; da != s.gespeichert {
 			t.Errorf("Benutzer %q, Passwort %q: gespeichert %t, erwartet %t", s.benutzer, s.passwort, da, s.gespeichert)
 		}
+	}
+
+	// Auch wenn die Zeile fehlt und mit dem Speichern entsteht.
+	if _, err := pool.Exec(ctx, `DELETE FROM mail_settings_config`); err != nil {
+		t.Fatalf("Zeile entfernen: %v", err)
+	}
+	if err := repo.Schreibe(ctx, "smtp.schule.example", "587", "", "geheim", "bibliothek@schule.example"); err != nil {
+		t.Fatalf("speichern: %v", err)
+	}
+	if stand, err := repo.Lade(ctx); err != nil || len(stand.SMTPPasswortVerschluesselt) > 0 {
+		t.Errorf("neue Zeile ohne Benutzer: %v, Passwort gespeichert, erwartet keines", err)
 	}
 }

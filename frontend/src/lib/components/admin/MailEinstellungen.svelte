@@ -88,8 +88,13 @@
 				}
 			});
 			snackbars.addToast('Mail-Konfiguration gespeichert', 'success');
-			if (password !== '') hasPassword = true;
-			if (portalPassword !== '') portalHasPassword = true;
+			// Wie am Server: Ohne Benutzernamen bleibt kein Passwort, beim zweiten Absender auch nicht
+			// ohne Adresse.
+			hasPassword = benutzername.trim() !== '' && (hasPassword || password !== '');
+			portalHasPassword =
+				portalSender.trim() !== '' &&
+				portalBenutzername.trim() !== '' &&
+				(portalHasPassword || portalPassword !== '');
 			password = '';
 			portalPassword = '';
 			portalGespeichert = portalSender.trim() !== '';
