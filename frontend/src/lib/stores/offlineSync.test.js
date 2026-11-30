@@ -579,6 +579,67 @@ describe('offlineSync: der Wortlaut der Meldung', () => {
 		expect(meldungen).toEqual([[`Offline-Scan „B-1“: ${AUFGABE} ${HAND}`, 'error']]);
 	});
 
+	// Am Netz zeigt die Theke dafür einen Hinweis, der das Scanfeld sperrt; hier liegt das Buch schon auf dem
+	// Wagen. „bereits_gebucht“ ist die Antwort des Online-Versands, die nie ankam: Auch sie sagte es niemandem.
+	it.each([
+		[
+			'zurueckgegeben',
+			{ type: 'rueckgabe', has_vormerkung: true, vormerkung_user: 'Ben Zweiter, 07B' },
+			'Vorgemerkt für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen.'
+		],
+		[
+			'bereits_gebucht',
+			{ type: 'rueckgabe', has_vormerkung: true },
+			'Vorgemerkt: nicht ins Regal stellen, ins Abholfach legen.'
+		],
+		[
+			'ausgeliehen',
+			{ type: 'ausleihe', regalfreigabe_barcode: 'B-2' },
+			'Reserviertes Exemplar B-2 zurück ins Regal räumen.'
+		],
+		[
+			'umgebucht',
+			{
+				type: 'ausleihe',
+				regalfreigabe_barcode: 'B-2',
+				abholfach_jetzt_fuer: 'Anna Erste, 07B'
+			},
+			'lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen; „B-1“: Reserviertes Exemplar B-2 bleibt im Abholfach, jetzt für Anna Erste, 07B.'
+		],
+		['bereits_gebucht', { type: 'rueckgabe', aufsicht_informieren: AUFGABE }, AUFGABE]
+	])('nach „%s“ sagt die Meldung, was zu tun ist: %j', async (ergebnis, daten, text) => {
+		const eintrag = daten.type === 'ausleihe' ? ausleihe('B-1', 'schueler-7') : rueckgabe('B-1');
+		const meldungen = await meldungenNach(eintrag, { ergebnis, daten });
+
+		const kopf = ergebnis === 'umgebucht' ? '2 Offline-Scans brauchen Prüfung: ' : 'Offline-Scan ';
+		expect(meldungen).toEqual([[`${kopf}„B-1“: ${text} ${HAND}`, 'error']]);
+	});
+
+	it('sagt nach einer abgewiesenen Ausleihe, für wen das Buch ins Abholfach gehört', async () => {
+		const meldungen = await meldungenNach(ausleihe('B-1', 'schueler-7'), {
+			ergebnis: 'nicht_gebucht',
+			grund: 'gesperrt',
+			abholfach_fuer: 'Ben Zweiter, 07B'
+		});
+
+		expect(meldungen).toEqual([
+			[
+				`2 Offline-Scans brauchen Prüfung: „B-1“: nicht gebucht, Grund: gesperrt; „B-1“: Vorgemerkt für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen. ${HAND}`,
+				'error'
+			]
+		]);
+	});
+
+	// Das vorgemerkte Buch hat der mitgenommen, für den es bereitlag.
+	it('meldet bei einer Ausleihe keine Vormerkung', async () => {
+		const meldungen = await meldungenNach(ausleihe('B-1', 'schueler-7'), {
+			ergebnis: 'ausgeliehen',
+			daten: { type: 'ausleihe', has_vormerkung: true, vormerkung_user: 'Ben Zweiter, 07B' }
+		});
+
+		expect(meldungen).toEqual([]);
+	});
+
 	it('stellt die offene Aufgabe hinter die Meldung zum selben Scan', async () => {
 		const meldungen = await meldungenNach(rueckgabe('B-2'), {
 			ergebnis: 'nicht_gebucht',

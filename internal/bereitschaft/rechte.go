@@ -45,14 +45,16 @@ func pruefeAdminKonten(l Lage) Befund {
 // meldeAlarmAnNiemanden warnt vor Einträgen, die der Versand verwirft, und davor, dass der Alarm niemanden
 // erreicht: Konten aus Littera ohne E-Mail tragen eine Adresse, die es nicht gibt.
 func meldeAlarmAnNiemanden(b *Befund, keineAdresse []string, erreichtJemanden bool) {
-	if len(keineAdresse) > 0 {
+	warne := func(satz string) {
 		b.Stufe = StufeWarnung
-		b.Befund += " Keine Mailadresse unter den Alarm-Empfängern: " + strings.Join(keineAdresse, ", ") + "."
+		b.Befund += " " + satz + "."
+	}
+	if len(keineAdresse) > 0 {
+		warne("Keine Mailadresse unter den Alarm-Empfängern: " + strings.Join(keineAdresse, ", "))
 		b.Folge = "Dorthin geht keine Alarm-Mail"
 	}
 	if !erreichtJemanden {
-		b.Stufe = StufeWarnung
-		b.Befund += " Kein Admin-Konto hat eine Adresse, an die eine Mail geht."
+		warne("Kein Admin-Konto hat eine Adresse, an die eine Mail geht")
 		b.Folge = "Die Alarm-Mail erreicht niemanden"
 	}
 	if b.Stufe == StufeWarnung {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"bibliothek/internal/api/tuer"
@@ -78,6 +79,9 @@ type nachbuchErgebnis struct {
 	// AufsichtInformieren: Das Buch stand auf einem Bescheid, der schon bei der
 	// Schulaufsicht liegt — eigenes Feld, weil das eine Aufgabe ist, keine Meldung.
 	AufsichtInformieren string `json:"aufsicht_informieren,omitempty"`
+	// AbholfachFuer nennt bei nicht_gebucht, für wen das Buch ins Abholfach gehört: Beim Vorbesitzer
+	// ist es zurück, und ein anderer wartet darauf.
+	AbholfachFuer string `json:"abholfach_fuer,omitempty"`
 }
 
 // nachbuchAntwort ist die Antwort auf eine Portion.
@@ -180,6 +184,7 @@ func (t *Tueren) bucheEintragNach(ctx context.Context, dienst nachbuchung, e nac
 	if lage.antwort != nil {
 		fertig := *lage.antwort
 		fertig.Schluessel = e.Schluessel
+		t.meldeBereitsGebucht(ctx, e, fertig, absender.uhrVersatz)
 		return fertig
 	}
 	erg, err := dienst.BucheNach(ctx, service.NachbuchEintrag{
@@ -195,7 +200,7 @@ func (t *Tueren) bucheEintragNach(ctx context.Context, dienst nachbuchung, e nac
 	}
 	out := nachbuchErgebnis{
 		Schluessel: e.Schluessel, Ergebnis: erg.Ergebnis, Grund: erg.Grund,
-		AufsichtInformieren: erg.AufsichtHinweis,
+		AufsichtInformieren: erg.AufsichtHinweis, AbholfachFuer: erg.AbholfachFuer,
 	}
 	if erg.Schranke != nil {
 		// Abgelegt wird der Grund ohne den Freitext der Sperre, gleich wer die Portion schickt:
@@ -218,6 +223,32 @@ func (t *Tueren) bucheEintragNach(ctx context.Context, dienst nachbuchung, e nac
 		out.Grund = service.MeldungAus(ohneSperrgrund(erg.Schranke, absender.darfSperrgrundSehen))
 	}
 	return out
+}
+
+// meldeBereitsGebucht hält fest, was nach einer Buchung am Netz noch zu tun ist: Ihre Antwort kam nicht
+// an, die Theke hat es niemandem gesagt. Scheitert das Schreiben, bleibt die Zeile im Log; der Eintrag ist
+// gebucht und verlässt den Rechner.
+func (t *Tueren) meldeBereitsGebucht(ctx context.Context, e nachbuchEintrag, erg nachbuchErgebnis, uhrVersatz time.Duration) {
+	if erg.Ergebnis != nachbuchBereitsGebucht || erg.Daten == nil {
+		return
+	}
+	d := erg.Daten
+	aufgabe := service.AbholfachAufgabe(d.HatVormerkung, d.RegalfreigabeBarcode, d.AbholfachJetztFuer != "")
+	grund := strings.TrimSpace(aufgabe + " " + d.AufsichtInformieren)
+	if grund == "" {
+		return
+	}
+	m := repository.NachbuchMeldungEingabe{IdempotenzSchluessel: e.Schluessel, Barcode: e.Barcode,
+		Ergebnis: repository.NachbuchZurueckgegeben, Grund: grund, GescanntAm: e.GescanntAm.Add(uhrVersatz)}
+	if d.Art == "ausleihe" {
+		m.Ergebnis = repository.NachbuchAusgeliehen
+	}
+	if d.Exemplar != nil {
+		m.ExemplarID = &d.Exemplar.ID
+	}
+	if err := repository.SchreibeNachbuchMeldung(ctx, t.DB.Pool, m); err != nil {
+		slog.Error("nachbuchen: Meldung zu einer Buchung am Netz nicht geschrieben", "schluessel", e.Schluessel, "fehler", err)
+	}
 }
 
 // zaehleMeldungen liefert die Zahl der offenen Nachbuch-Meldungen. Der zweite Wert ist

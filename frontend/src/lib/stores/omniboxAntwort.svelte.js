@@ -6,6 +6,7 @@
 import { spieleErfolgston, spieleFehlerton } from '../utils/audio.js';
 import { verbindeSaetze } from '../utils/format.js';
 import { ausgabeHinweiseAus, ohneExemplar } from '../utils/ausgabeHinweise.js';
+import { regalfreigabeSatz } from '../utils/abholfach.js';
 
 // Name des Vorbesitzers bei einer Fremdrückgabe, ob Schüler oder Kollege.
 function formatVorbesitzerName(daten) {
@@ -140,14 +141,8 @@ export function erzeugeOmniboxAntwort({
 		melde(
 			`„${daten.book?.titel ?? daten.geraet?.modellname}" ausgeliehen an ${leseLeser()?.vorname}`
 		);
-		// Der Schüler hatte ein anderes Exemplar reserviert und eines aus dem Regal genommen: Das
-		// muss zurück ins Regal; wartet ein anderer, hat der Server es ihm zugeteilt.
-		if (daten.regalfreigabe_barcode) {
-			const wohin = daten.abholfach_jetzt_fuer
-				? `bleibt im Abholfach, jetzt für ${daten.abholfach_jetzt_fuer}`
-				: 'zurück ins Regal räumen';
-			melde(`Hinweis: Reserviertes Exemplar ${daten.regalfreigabe_barcode} ${wohin}`, 'warning');
-		}
+		const freigabe = regalfreigabeSatz(daten);
+		if (freigabe) melde(`Hinweis: ${freigabe}`, 'warning');
 		// Das Exemplar war abgeschrieben und ist beim Scan zurückgeholt worden (die
 		// Ausleihe folgte im selben Zug): Was dabei mit der Forderung geschah, gehört
 		// gesagt — sonst sieht die Theke nur „ausgeliehen".

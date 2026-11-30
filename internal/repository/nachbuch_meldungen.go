@@ -22,9 +22,10 @@ const (
 	NachbuchVeraltet           = "veraltet"
 )
 
-// NachbuchMeldungEingabe ist, was das Nachbuchen je Abweichung festhält. Jede Abweichung vom
-// Scan ohne Netz (umgebucht, nur reaktiviert, nicht gebucht, veraltet) bleibt mit Barcode,
-// Grund und Beteiligten stehen, bis jemand aus der Bibliothek sie quittiert.
+// NachbuchMeldungEingabe ist, was das Nachbuchen festhält: jede Abweichung vom Scan ohne Netz
+// (umgebucht, nur reaktiviert, nicht gebucht, veraltet) und bei einer gebuchten Wirkung, was noch
+// zu tun ist (Abholfach, Aufsicht). Es bleibt mit Barcode, Grund und Beteiligten stehen, bis
+// jemand aus der Bibliothek es quittiert.
 type NachbuchMeldungEingabe struct {
 	IdempotenzSchluessel  string
 	ExemplarID            *string

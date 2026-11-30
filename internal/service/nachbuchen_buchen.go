@@ -33,6 +33,9 @@ func (d *AusleihDienst) bucheRueckgabeNach(ctx context.Context, tx pgx.Tx, l *na
 	if err != nil {
 		return nil, err
 	}
+	if err := d.meldeNachbuchung(ctx, tx, l, repository.NachbuchZurueckgegeben, nil, erg.abholfachAufgabe()); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
 	}
@@ -106,14 +109,17 @@ func (d *AusleihDienst) bucheAusleiheNach(ctx context.Context, tx pgx.Tx, l *nac
 		return abweisung, err
 	}
 
-	ergebnis := repository.NachbuchAusgeliehen
+	// Ausgeliehen hat es, für wen die Rückgabe es bereitstellte: Jeden anderen hält
+	// pruefeVormerkungKonflikt auf.
+	erg.HatVormerkung, erg.VormerkungTitel, erg.VorgemerktFuer = false, "", ""
+
+	ergebnis, umbuchung := repository.NachbuchAusgeliehen, ""
 	if vorbesitzer != nil {
-		ergebnis = repository.NachbuchUmgebucht
-		m := d.baueMeldung(l, ergebnis, "lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen")
-		m.VorbesitzerSchuelerID = &vorbesitzer.ID
-		if err := repository.SchreibeNachbuchMeldung(ctx, tx, m); err != nil {
-			return nil, err
-		}
+		ergebnis, umbuchung = repository.NachbuchUmgebucht, "lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen"
+	}
+	err = d.meldeNachbuchung(ctx, tx, l, ergebnis, vorbesitzer, umbuchung, erg.abholfachAufgabe(), l.befund.AufsichtHinweis())
+	if err != nil {
+		return nil, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
@@ -175,7 +181,7 @@ func (d *AusleihDienst) leiheImSavepointAus(ctx context.Context, tx pgx.Tx, l *n
 		if !errors.Is(err, ErrGesperrt) && !errors.Is(err, ErrKonflikt) {
 			return nil, nil, err
 		}
-		abweisung, abwErr := d.weiseImSavepointAb(ctx, tx, sp, l, MeldungAus(err), err)
+		abweisung, abwErr := d.weiseImSavepointAb(ctx, tx, sp, l, erg, MeldungAus(err), err)
 		return nil, abweisung, abwErr
 	}
 
@@ -188,7 +194,7 @@ func (d *AusleihDienst) leiheImSavepointAus(ctx context.Context, tx pgx.Tx, l *n
 		Zeitpunkt:      &l.gescannt,
 	})
 	if errors.Is(err, repository.ErrAusleiheKonflikt) {
-		abweisung, abwErr := d.weiseImSavepointAb(ctx, tx, sp, l, "Exemplar wurde soeben an einem anderen Arbeitsplatz verbucht", nil)
+		abweisung, abwErr := d.weiseImSavepointAb(ctx, tx, sp, l, erg, "Exemplar wurde soeben an einem anderen Arbeitsplatz verbucht", nil)
 		return nil, abweisung, abwErr
 	}
 	if err != nil {
@@ -214,8 +220,9 @@ func (d *AusleihDienst) leiheImSavepointAus(ctx context.Context, tx pgx.Tx, l *n
 //
 // Auch das Zurückholen eines abgeschriebenen Buchs vor dem Savepoint bleibt. Stand es auf einem
 // Bescheid, der schon bei der Aufsicht liegt, gehört der Hinweis darauf in Antwort und Meldung,
-// wie bei einer gelungenen Ausleihe.
-func (d *AusleihDienst) weiseImSavepointAb(ctx context.Context, tx, sp pgx.Tx, l *nachbuchLage, grund string, schranke error) (*NachbuchErgebnis, error) {
+// wie bei einer gelungenen Ausleihe. Ebenso, dass die Rücknahme das Buch für jemanden
+// bereitgestellt hat.
+func (d *AusleihDienst) weiseImSavepointAb(ctx context.Context, tx, sp pgx.Tx, l *nachbuchLage, erg *AusleihErgebnis, grund string, schranke error) (*NachbuchErgebnis, error) {
 	if err := sp.Rollback(ctx); err != nil {
 		return nil, err
 	}
@@ -223,17 +230,14 @@ func (d *AusleihDienst) weiseImSavepointAb(ctx context.Context, tx, sp pgx.Tx, l
 		return nil, err
 	}
 	hinweis := l.befund.AufsichtHinweis()
-	meldungsGrund := grund
-	if hinweis != "" {
-		meldungsGrund = strings.TrimSuffix(grund, ".") + ". " + hinweis
-	}
-	abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, meldungsGrund)
+	abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, verbindeSaetze(grund, erg.abholfachAufgabe(), hinweis))
 	if err != nil {
 		return nil, err
 	}
 	abweisung.Grund = grund
 	abweisung.Schranke = schranke
 	abweisung.AufsichtHinweis = hinweis
+	abweisung.AbholfachFuer = erg.VorgemerktFuer
 	abweisung.ZurueckgenommenBei = l.vorbesitzerID()
 	return abweisung, nil
 }
@@ -245,6 +249,55 @@ func (l *nachbuchLage) vorbesitzerID() *string {
 		return nil
 	}
 	return l.offeneAusleihe.SchuelerID
+}
+
+// abholfachAufgabe ist die Aufgabe einer Buchung (AbholfachAufgabe).
+func (e *AusleihErgebnis) abholfachAufgabe() string {
+	return AbholfachAufgabe(e.HatVormerkung, e.RegalfreigabeBarcode, e.AbholfachJetztFuer != "")
+}
+
+// AbholfachAufgabe sagt für die Meldung, was nach einer Buchung mit dem Abholfach zu tun ist, leer ohne.
+// Namen nennt sie nicht: Die Meldung bleibt stehen, bis jemand sie quittiert, auch wenn die Person dann
+// gelöscht ist. bleibtImFach heißt: Das reservierte Exemplar bekam der Nächste in der Warteschlange.
+func AbholfachAufgabe(hatVormerkung bool, regalfreigabeBarcode string, bleibtImFach bool) string {
+	switch {
+	case hatVormerkung:
+		return "Vorgemerkt: nicht ins Regal stellen, ins Abholfach legen."
+	case regalfreigabeBarcode == "":
+		return ""
+	case bleibtImFach:
+		return "Das reservierte Exemplar " + regalfreigabeBarcode + " bleibt im Abholfach, jetzt für den Nächsten in der Warteschlange."
+	}
+	return "Das reservierte Exemplar " + regalfreigabeBarcode + " muss zurück ins Regal."
+}
+
+// meldeNachbuchung hält fest, was bei einer gebuchten Wirkung anders lief als beim Scan oder noch zu tun
+// ist, in der Transaktion des Eintrags; ohne beides schreibt sie nichts.
+func (d *AusleihDienst) meldeNachbuchung(ctx context.Context, tx pgx.Tx, l *nachbuchLage, ergebnis string, vorbesitzer *repository.Leser, saetze ...string) error {
+	grund := verbindeSaetze(saetze...)
+	if grund == "" {
+		return nil
+	}
+	m := d.baueMeldung(l, ergebnis, grund)
+	if vorbesitzer != nil {
+		m.VorbesitzerSchuelerID = &vorbesitzer.ID
+	}
+	return repository.SchreibeNachbuchMeldung(ctx, tx, m)
+}
+
+// verbindeSaetze hängt die gefüllten Sätze mit einem Punkt aneinander.
+func verbindeSaetze(saetze ...string) string {
+	text := ""
+	for _, satz := range saetze {
+		switch {
+		case satz == "":
+		case text == "":
+			text = satz
+		default:
+			text = strings.TrimSuffix(text, ".") + ". " + satz
+		}
+	}
+	return text
 }
 
 // errScanVeraltet meldet, dass die Rückgabe vor der Ausleihe läge (check_return_date).

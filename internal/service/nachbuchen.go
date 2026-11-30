@@ -85,6 +85,8 @@ type NachbuchErgebnis struct {
 	// ZurueckgenommenBei ist der Leser, bei dem das Buch vor der neuen Ausleihe zurückgenommen wurde,
 	// auch wenn diese dann scheitert (nicht_gebucht): Seine Akte hat sich geändert.
 	ZurueckgenommenBei *string
+	// AbholfachFuer nennt bei nicht_gebucht, für wen die Rücknahme das Buch bereitgestellt hat.
+	AbholfachFuer string
 }
 
 // nachbuchLage ist der gesperrte Zustand eines Eintrags in seiner Transaktion.

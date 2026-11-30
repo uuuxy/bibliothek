@@ -11,6 +11,7 @@ import { melde } from '../../inventur/lib/store.svelte.js';
 import { netzLage } from './netzLage.svelte.js';
 import { anzahlText, verbindeSaetze } from '../utils/format.js';
 import { exportiereWarteschlange } from './offlineSicherung.js';
+import { zuPruefendeFuer } from './offlinePruefung.js';
 
 // Endgueltige Ergebnisse: Der Eintrag ist erledigt und fliegt aus der Warteschlange.
 // „wiederholen" ist das einzige, das NICHT endgueltig ist (Server nicht erreichbar, oder
@@ -25,62 +26,6 @@ const NACHBUCH_ENDGUELTIG = new Set([
 	'veraltet',
 	'bereits_gebucht'
 ]);
-
-/** @type {Record<string, string>} */
-const TYPNAME = { ausleihe: 'Ausleihe', rueckgabe: 'Rückgabe' };
-/** @param {string | undefined} typ */
-const nenne = (typ) => TYPNAME[typ ?? ''] ?? (typ ? `„${typ}“` : 'nichts');
-
-// Gemeldet wird, was ein Mensch wissen muss:
-//   - `nicht_gebucht` und `veraltet` tragen ihren Grund; ohne die Meldung erfaehrt niemand,
-//     dass vier von achtzehn Rueckgaben abgelehnt wurden, und die Ausleihen laufen ins
-//     Mahnwesen bis zur Rechnung an die Eltern.
-//   - `umgebucht` heisst: Das Buch lag bei jemand anderem, wurde dort zurueckgenommen und
-//     neu ausgeliehen. Ein Buch hat die Person gewechselt — das gehoert gesagt, auch wenn
-//     der Server es zusaetzlich in seiner Meldungsliste festhaelt.
-//   - Weicht die gebuchte Wirkung von der Absicht des Scans ab, wird das gemeldet. Derselbe
-//     Typvergleich gilt auch fuer `bereits_gebucht`: Das ist die Wirkung des Online-Versands,
-//     der damals durchkam, ohne dass die Theke die Antwort noch sah. Keine Abweichung ist
-//     die Rueckgabe eines Scans mit Person: Das Buch lag schon auf ihrem Konto, und am Netz
-//     haette derselbe Scan es ebenso zurueckgenommen.
-//   - `aufsicht_informieren` ist keine Meldung, sondern eine Aufgabe: Das Buch stand auf
-//     einem Bescheid, der schon bei der Schulaufsicht liegt.
-/**
- * @param {import('./offlineWarteschlange.js').OfflineEintrag} posten
- * @param {any} erg das endgültige Ergebnis des Servers zu diesem Eintrag
- * @returns {{ barcode: string, meldung: string }[]}
- */
-function zuPruefendeFuer(posten, erg) {
-	/** @type {{ barcode: string, meldung: string }[]} */
-	const pruefen = [];
-	if (erg.ergebnis === 'nicht_gebucht' || erg.ergebnis === 'veraltet') {
-		pruefen.push({
-			barcode: posten.barcode,
-			meldung: erg.grund ? `nicht gebucht, Grund: ${erg.grund}` : 'nicht gebucht'
-		});
-	} else if (erg.ergebnis === 'umgebucht') {
-		pruefen.push({
-			barcode: posten.barcode,
-			meldung: 'lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen'
-		});
-	} else {
-		const gebucht = erg.daten?.type;
-		const mitPerson = Boolean(posten.leser_id || posten.ausweis_barcode);
-		const wieAmNetz = posten.art === 'ausleihe' && gebucht === 'rueckgabe' && mitPerson;
-		if (gebucht && gebucht !== posten.art && !wieAmNetz) {
-			pruefen.push({
-				barcode: posten.barcode,
-				meldung: `als ${nenne(posten.art)} gescannt, der Server buchte ${nenne(gebucht)}`
-			});
-		}
-	}
-
-	if (erg.aufsicht_informieren) {
-		pruefen.push({ barcode: posten.barcode, meldung: erg.aufsicht_informieren });
-	}
-
-	return pruefen;
-}
 
 // Erledigt ist nur, was der Server entschieden hat. Acht der neun Antworten der Nachbuch-Tür
 // sind endgültig (gebucht, umgebucht, schon dagewesen, abgelehnt): Der Eintrag gehört aus der
