@@ -398,8 +398,7 @@ class BestellStore {
 	}
 
 	/**
-	 * Holt den DNB-Ladenpreis zu einer ISBN nach und traegt ihn nach, falls im Warenkorb
-	 * noch kein Preis steht.
+	 * Holt den DNB-Ladenpreis zu einer ISBN und trägt ihn ein, falls im Warenkorb noch keiner steht.
 	 *
 	 * Nutzt die vorhandene Bestellsuche: Sie fragt zu einer ISBN ohnehin die DNB ab und liefert
 	 * preis_vorschlag mit; ein zweiter Endpunkt antwortete früher oder später anders.
@@ -412,7 +411,8 @@ class BestellStore {
 		if (!isbn || !this.preiseErfassen) return;
 		try {
 			const antwort = await apiClient.post('/api/bestellungen/suche', { query: isbn });
-			const treffer = antwort.ok ? ((await antwort.json()) ?? []) : [];
+			if (!antwort.ok) return;
+			const treffer = (await antwort.json()) ?? [];
 			const vorschlag = Number(
 				treffer.find((/** @type {any} */ t) => t.preis_vorschlag > 0)?.preis_vorschlag
 			);
