@@ -255,6 +255,32 @@ func TestRueckkehrEinesAbgerechnetenBuches(t *testing.T) {
 	if !strings.Contains(meldungsGrund, "Schulaufsicht") {
 		t.Errorf("die Meldung des Nachbuchens nennt die Aufsicht nicht: %q", meldungsGrund)
 	}
+
+	// ── Ohne Netz nachgebucht, die neue Ausleihe gelingt ─────────────────────────
+	// Die Antwort des Nachbuchens ist nach wenigen Sekunden vom Bildschirm; die Aufgabe bleibt als Meldung.
+	if _, err := pool.Exec(ctx, `UPDATE leser SET is_manually_blocked = false, block_reason = NULL WHERE id = $1`, schuelerID); err != nil {
+		t.Fatalf("Sperre aufheben: %v", err)
+	}
+	barcodeGelungen := "B-RUECK-E-" + suffix
+	if err := bescheidRepo.Uebergebe(ctx, abgerechnet(t, barcodeGelungen, time.Now().AddDate(0, 0, -1))); err != nil {
+		t.Fatalf("Übergabe an die Schulaufsicht: %v", err)
+	}
+	schluesselGelungen := uuid.NewString()
+	gelungen, err := NewNachbuchDienst(pool, studentRepo, bookRepo, loanRepo, auditRepo).BucheNach(ctx, NachbuchEintrag{
+		Schluessel: schluesselGelungen, Absicht: NachbuchAbsichtAusleihe, Barcode: barcodeGelungen,
+		GescanntAm: time.Now(), LeserID: &schuelerID, BearbeiterID: mitarbeiterID,
+	})
+	if err != nil || gelungen.Ergebnis != repository.NachbuchAusgeliehen {
+		t.Fatalf("Nachbuchen: %v %+v, erwartet ausgeliehen", err, gelungen)
+	}
+	var ergebnis string
+	if err := pool.QueryRow(ctx, `SELECT ergebnis, coalesce(grund, '') FROM nachbuch_meldungen WHERE idempotency_key = $1`,
+		schluesselGelungen).Scan(&ergebnis, &meldungsGrund); err != nil {
+		t.Fatalf("Meldung lesen: %v", err)
+	}
+	if ergebnis != repository.NachbuchAusgeliehen || meldungsGrund != gelungen.AufsichtHinweis || gelungen.AufsichtHinweis == "" {
+		t.Errorf("Meldung %q mit Grund %q, erwartet ausgeliehen und den Hinweis auf die Aufsicht %q", ergebnis, meldungsGrund, gelungen.AufsichtHinweis)
+	}
 }
 
 // Ein gesperrtes Exemplar, das nicht ausgesondert ist, holt der Scan genauso zurück wie ein

@@ -1238,7 +1238,11 @@ Person selbst, nimmt er es zurück wie am Netz (der Rechner schickt mit, wie lan
 der Theke stand); eine Rückgabe hinter einer neueren Buchung weist er ab. Gebucht wird mit dem Scan-Zeitpunkt (höchstens der Serverzeit), und jeder
 Schlüssel genau einmal.
 
-**Meldungen.** Jede Abweichung vom Scan hält der Server fest. An der Theke steht
+**Meldungen.** Jede Abweichung vom Scan hält der Server fest, und bei einer gebuchten Wirkung, was
+noch zu tun ist: das Buch ins Abholfach legen, ein reserviertes zurück ins Regal, die Aufsicht
+informieren. Am Netz sagt es die Theke beim Scan; ohne Netz, und wenn die Antwort einer Buchung am
+Netz nicht ankam, sagt es nur diese Meldung. Sie nennt nicht, für wen das Buch ist: Sie bleibt stehen,
+auch wenn die Person gelöscht wird. An der Theke steht
 dafür am Band ein Knopf mit der Zahl der offenen Meldungen; dahinter die Liste mit Zeitpunkt,
 Buch, Person, Ergebnis und Grund, quittierbar mit „Erledigt". Die Zahl gehört jeder Theken-Rolle
 (`perform_actions`), die Liste verlangt `view_students` — sie nennt Namen und Klassen. Offene

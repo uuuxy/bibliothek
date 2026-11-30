@@ -29,8 +29,9 @@
 		() => inhalt
 	);
 
-	/** Die sieben Ergebniswörter der Tür in der Sprache der Theke. */
+	/** Die Ergebniswörter der Tür in der Sprache der Theke. */
 	const WORT = {
+		ausgeliehen: 'ausgeliehen',
 		umgebucht: 'lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen',
 		nur_reaktiviert: 'Buch war abgeschrieben und ist wieder im Umlauf',
 		nicht_gebucht: 'nicht gebucht',
@@ -57,8 +58,8 @@
 	{/snippet}
 	<div bind:this={inhalt} tabindex="-1" class="p-4 outline-none">
 		<p class="mb-3 text-sm text-on-surface-variant">
-			Hier steht, was beim Nachbuchen der ohne Netz gescannten Vorgänge anders lief als beim Scan.
-			„Erledigt" heißt: angesehen und in Ordnung gebracht.
+			Hier steht, was beim Nachbuchen der ohne Netz gescannten Vorgänge anders lief als beim Scan
+			oder noch zu tun ist. „Erledigt" heißt: angesehen und in Ordnung gebracht.
 		</p>
 
 		<div class="mb-3">
