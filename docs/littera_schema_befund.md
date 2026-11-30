@@ -179,9 +179,12 @@ Zusammen ergibt das die Aufschrift vom Buchrücken: `LMF Deu 7 / Bie`.
 
 Zwei Folgerungen:
 
-1. **Die Präfix-Auslegung aus Migration 060 passt zu den echten Daten.** `Sig1` ist
-   hierarchisch am Leerzeichen aufgebaut (`LMF` → `LMF Bio` → `LMF Bio 11`), genau die
-   Grenze, nach der `repository.signaturPraefixBedingung` schneidet.
+1. **Gleich anfangen heißt nicht zusammengehören.** `Sig1` ist das Kürzel einer Untergruppe, und
+   zwei Gruppen können gleich beginnen, ohne etwas miteinander zu tun zu haben (`Eng`, `Eng 3`). Eine
+   Signatur, die es gibt, meint deshalb nur sich: in der Liste, beim Öffnen und als Bereich einer
+   Inventur (`repository.InventurBereich.Genau`, entschieden am 30.11.2026). Was es als Signatur nicht
+   gibt (`LMF`), meint in der Inventur alle, die so beginnen; die Grenze ist das Leerzeichen
+   (`repository.signaturPraefixBedingung`).
 
 2. **Unser `buecher_titel.signatur` liegt am Titel — Littera am Exemplar.** Bei weniger als einem
    Prozent der Titel mit Signatur unterscheiden sich die Exemplar-Signaturen untereinander (den

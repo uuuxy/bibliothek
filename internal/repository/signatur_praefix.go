@@ -15,10 +15,10 @@ import (
 // Bewusst kein LIKE: Dann müssten %, _ und \ im Signaturtext maskiert werden, und genau
 // das vergisst man einmal.
 //
-// Diese Funktion ist geteilt, weil zwei Stellen dasselbe meinen müssen: der Inventur-Scope
-// (was wird gezählt und beim Abschluss als Verlust gebucht) und die Regalansicht (was
-// bekommt man angezeigt). Liefen sie auseinander, würde man etwas anderes inventarisieren,
-// als die Liste zeigt — und der Unterschied fiele erst beim Fehlbestand auf.
+// Sie gilt für eine Eingabe, die es als Signatur nicht gibt („LMF"): Dann erfasst eine Inventur
+// alle, die so beginnen. Eine vorhandene Signatur meint nur sich, in der Liste, beim Öffnen und als
+// Bereich einer Inventur (InventurBereich.Genau): In Litteras Systematik sind „Eng" und „Eng 3" zwei
+// Gruppen, die nur gleich anfangen.
 //
 // spalte ist der qualifizierte Spaltenname (z. B. "t.signatur"); platzhalter die Nummer
 // des Bind-Parameters, der den Bereich trägt. Der Platzhalter kommt mehrfach vor, das

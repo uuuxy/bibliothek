@@ -19,13 +19,13 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// TestSignaturBereich_PraefixMitGrenze prüft am Verhalten, dass der Bereich einer Inventur nach
+// TestSignaturBereich_AnfangMitGrenze prüft am Verhalten, dass der Bereich einer Inventur nach
 // Signatur die richtigen Bücher trifft und die falschen nicht. Ein Bereich, der nichts trifft,
 // fällt sonst nicht auf: Die Inventur startet, meldet „0 erwartet" und schließt ohne Befund ab.
 //
-// Die Signatur wirkt als Anfang mit Grenze am Leerzeichen: „BIB Deu" meint das Regal samt
-// Unterfächern, „BIB De" ist eine andere Adresse und darf nicht hineinreichen.
-func TestSignaturBereich_PraefixMitGrenze(t *testing.T) {
+// Eine Eingabe, die es als Signatur nicht gibt, ist ein Anfang mit Grenze am Leerzeichen: „LMF"
+// meint jede Signatur, die so beginnt, „LM" ist eine andere Adresse und darf nicht hineinreichen.
+func TestSignaturBereich_AnfangMitGrenze(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
 	testdaten.LeereBestandsdaten(t, pool)
@@ -33,18 +33,18 @@ func TestSignaturBereich_PraefixMitGrenze(t *testing.T) {
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano())
 	basis := "BIB Deu " + suffix
 
-	// Im Regal: die Signatur selbst und ein Unterfach darunter.
-	exGenau := testdaten.LegeExemplarMitSignaturAn(t, pool, basis, "SIG-GENAU-"+suffix)
+	// Darin: zwei Signaturen, die so beginnen.
+	exGenau := testdaten.LegeExemplarMitSignaturAn(t, pool, basis+" 4", "SIG-GENAU-"+suffix)
 	exUnter := testdaten.LegeExemplarMitSignaturAn(t, pool, basis+" 5 KRUE", "SIG-UNTER-"+suffix)
-	// Nicht im Regal: gleiche Zeichenfolge, aber ohne Grenze am Leerzeichen.
+	// Nicht darin: gleiche Zeichenfolge, aber ohne Grenze am Leerzeichen.
 	exNachbar := testdaten.LegeExemplarMitSignaturAn(t, pool, basis+"X", "SIG-NACHBAR-"+suffix)
-	// Nicht im Regal: eine völlig andere Signatur.
+	// Nicht darin: eine völlig andere Signatur.
 	exFremd := testdaten.LegeExemplarMitSignaturAn(t, pool, "LMF Mat "+suffix, "SIG-FREMD-"+suffix)
 
 	invRepo := repository.NewInventurAbfragen(pool)
 	scope := repository.InventurBereich{Signatur: &basis}
 
-	// Gezählt wird, was ein Lauf über das Regal erwartet; verworfen bucht er nichts.
+	// Gezählt wird, was ein Lauf darüber erwartet; verworfen bucht er nichts.
 	lauf, err := invRepo.LegeLaufAn(ctx, "signature", scope, basis, "")
 	if err != nil {
 		t.Fatalf("LegeLaufAn: %v", err)
@@ -54,12 +54,15 @@ func TestSignaturBereich_PraefixMitGrenze(t *testing.T) {
 			t.Errorf("VerwerfeLauf: %v", err)
 		}
 	})
-	stand, err := invRepo.ZaehleStand(ctx, lauf.ID, scope)
+	if lauf.Genau {
+		t.Fatalf("Scope %q gilt als vorhandene Signatur", basis)
+	}
+	stand, err := invRepo.ZaehleStand(ctx, lauf.ID, lauf.Bereich())
 	if err != nil {
 		t.Fatalf("ZaehleStand: %v", err)
 	}
 	if stand.Erwartet != 2 {
-		t.Errorf("Scope %q = %d, erwartet 2 Exemplare (genau + Unterfach)", basis, stand.Erwartet)
+		t.Errorf("Scope %q = %d, erwartet 2 Exemplare", basis, stand.Erwartet)
 	}
 
 	imScope := map[string]bool{exGenau: true, exUnter: true, exNachbar: false, exFremd: false}

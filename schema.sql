@@ -2041,7 +2041,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('187_mahnbrief_an_volljaehrige.sql'),
 ('188_telefon_und_bemerkung_am_leser.sql'),
 ('189_alles_aus_littera.sql'),
-('190_signatur_namen.sql')
+('190_signatur_namen.sql'),
+('191_inventur_signatur_genau.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2150,15 +2151,16 @@ END $$;
 -- session-gebundenen Fortschritt; damit ist Parallelbetrieb ohne gegenseitiges
 -- Überschreiben möglich.
 --
--- Der Signatur-Scope ist ein PRÄFIX von buecher_titel.signatur (Migration 060),
--- kein Fremdschlüssel: Eine Signatur ist eine Regaladresse, eine kürzere Adresse
--- meint einen größeren Regalbereich. Die frühere Tabelle `signatures` samt
+-- Der Signatur-Scope ist Text, kein Fremdschlüssel (Migration 060): eine Regaladresse, die es
+-- gibt (scope_genau), sonst der Anfang aller, die er erfasst. Die frühere Tabelle `signatures` samt
 -- buecher_titel.signature_id ist entfallen — sie wurde nie gepflegt und ließ die
 -- Signatur-Inventur ins Leere laufen.
 CREATE TABLE IF NOT EXISTS inventur_sessions (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     scope_type        VARCHAR(20) NOT NULL,
-    scope_signatur    TEXT,                             -- 'signature'-Scope: Präfix von buecher_titel.signatur
+    scope_signatur    TEXT,                             -- 'signature'-Scope: Regaladresse oder Anfang davon
+    -- Nur die Bücher dieser Regaladresse, nicht die der längeren (Migration 191); beim Start bestimmt.
+    scope_genau       BOOLEAN NOT NULL DEFAULT false,
     scope_subject     TEXT,                             -- 'filter'-Scope: Fach (buecher_titel.subject)
     scope_grade       SMALLINT,                         -- 'filter'-Scope: Klasse (jahrgang_von..bis enthält)
     scope_label       VARCHAR(255) NOT NULL DEFAULT '',

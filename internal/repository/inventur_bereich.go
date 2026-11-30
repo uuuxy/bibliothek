@@ -2,6 +2,7 @@ package repository
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -12,8 +13,11 @@ import (
 // Der Typ und seine Bedingungen sind die eine Quelle für „im Bereich": Zählung, Scan-Warnung
 // und Verlustbuchung leiten sich daraus ab, damit die drei nicht auseinanderlaufen.
 type InventurBereich struct {
-	// Signatur ist ein Präfix von buecher_titel.signatur, kein Fremdschlüssel.
+	// Signatur ist eine Regaladresse oder der Anfang davon, kein Fremdschlüssel.
 	Signatur *string
+	// Genau heißt: nur die Bücher dieser Signatur. Bestimmt wird es beim Start (LegeLaufAn): „Eng“ gibt
+	// es als Signatur und meint nicht auch „Eng 3“; „LMF“ gibt es nicht und meint alle, die so beginnen.
+	Genau    bool
 	Fach     *string
 	Jahrgang *int
 }
@@ -25,7 +29,11 @@ func (s InventurBereich) dimensionen(start int) ([]string, []any) {
 	var args []any
 	platz := start
 	if s.Signatur != nil {
-		bedingungen = append(bedingungen, signaturPraefixBedingung("t.signatur", platz))
+		bedingung := signaturPraefixBedingung("t.signatur", platz)
+		if s.Genau {
+			bedingung = sqlSignaturRegaladresse("t.signatur") + " = btrim($" + strconv.Itoa(platz) + ")"
+		}
+		bedingungen = append(bedingungen, bedingung)
 		args = append(args, *s.Signatur)
 		platz++
 	}

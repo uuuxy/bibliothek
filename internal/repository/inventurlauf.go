@@ -29,7 +29,8 @@ const inventurStartSperre int64 = 749_2026
 type Inventurlauf struct {
 	ID           string
 	BereichArt   string  // "global" | "signature" | "filter"
-	Signatur     *string // Art "signature": Präfix von buecher_titel.signatur
+	Signatur     *string // Art "signature": Regaladresse oder Anfang davon
+	Genau        bool    // Art "signature": nur diese Regaladresse (InventurBereich.Genau)
 	Fach         *string // Art "filter": Fach
 	Jahrgang     *int    // Art "filter": Jahrgang
 	Bezeichnung  string
@@ -45,7 +46,7 @@ type Inventurlauf struct {
 // Bereich leitet aus den gespeicherten Feldern den InventurBereich ab, die eine Quelle für
 // Zählung, Scan-Warnung und Verlustbuchung (inventur_bereich.go).
 func (s Inventurlauf) Bereich() InventurBereich {
-	return InventurBereich{Signatur: s.Signatur, Fach: s.Fach, Jahrgang: s.Jahrgang}
+	return InventurBereich{Signatur: s.Signatur, Genau: s.Genau, Fach: s.Fach, Jahrgang: s.Jahrgang}
 }
 
 // LegeLaufAn legt einen neuen Lauf an. Ein partieller Unique-Index verhindert einen zweiten
@@ -68,6 +69,13 @@ func (a *InventurAbfragen) LegeLaufAn(ctx context.Context, bereichArt string, be
 		return nil, fmt.Errorf("inventur-start sperren fehlgeschlagen: %w", err)
 	}
 
+	// Eine Signatur, die es gibt, meint nur sich; jede andere Eingabe ist ein Anfang.
+	if bereich.Signatur != nil {
+		if bereich.Genau, err = gibtEsSignatur(ctx, tx, *bereich.Signatur); err != nil {
+			return nil, fmt.Errorf("signatur nachschlagen fehlgeschlagen: %w", err)
+		}
+	}
+
 	// Gegen alle offenen Läufe prüfen; gleiche Bereiche fängt zusätzlich der Unique-Index beim
 	// INSERT.
 	if kollision, err := a.findeUeberlappendenLauf(ctx, tx, bereichArt, bereich); err != nil {
@@ -78,11 +86,11 @@ func (a *InventurAbfragen) LegeLaufAn(ctx context.Context, bereichArt string, be
 
 	var s Inventurlauf
 	err = tx.QueryRow(ctx, `
-		INSERT INTO inventur_sessions (scope_type, scope_signatur, scope_subject, scope_grade, scope_label, gestartet_von)
-		VALUES ($1, $2, $3, $4, $5, $6)
-		RETURNING id, scope_type, scope_signatur, scope_subject, scope_grade, scope_label, gestartet_am::text
-	`, bereichArt, bereich.Signatur, bereich.Fach, bereich.Jahrgang, bezeichnung, benutzerPtr).
-		Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Fach, &s.Jahrgang, &s.Bezeichnung, &s.GestartetAm)
+		INSERT INTO inventur_sessions (scope_type, scope_signatur, scope_genau, scope_subject, scope_grade, scope_label, gestartet_von)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
+		RETURNING id, scope_type, scope_signatur, scope_genau, scope_subject, scope_grade, scope_label, gestartet_am::text
+	`, bereichArt, bereich.Signatur, bereich.Genau, bereich.Fach, bereich.Jahrgang, bezeichnung, benutzerPtr).
+		Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Genau, &s.Fach, &s.Jahrgang, &s.Bezeichnung, &s.GestartetAm)
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
@@ -131,12 +139,12 @@ func (a *InventurAbfragen) ZaehleStand(ctx context.Context, laufID string, berei
 func (a *InventurAbfragen) LadeLauf(ctx context.Context, id string) (*Inventurlauf, error) {
 	var s Inventurlauf
 	err := a.db.QueryRow(ctx, `
-		SELECT id, scope_type, scope_signatur, scope_subject, scope_grade, scope_label,
+		SELECT id, scope_type, scope_signatur, scope_genau, scope_subject, scope_grade, scope_label,
 		       gestartet_von::text, gestartet_am::text,
 		       (SELECT count(*) FROM inventur_erfassungen WHERE session_id = $1)
 		FROM inventur_sessions
 		WHERE id = $1 AND abgeschlossen_am IS NULL
-	`, id).Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
+	`, id).Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Genau, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
 		&s.GestartetVon, &s.GestartetAm, &s.Erfasst)
 	if err != nil {
 		return nil, err
@@ -183,7 +191,7 @@ func (a *InventurAbfragen) LadeAbgeschlosseneLaeufe(ctx context.Context, vor *La
 	// herauskommen.
 	rows, err := a.db.Query(ctx, `
 		WITH aeltere AS (
-			SELECT id, scope_type, scope_signatur, scope_subject, scope_grade, scope_label,
+			SELECT id, scope_type, scope_signatur, scope_genau, scope_subject, scope_grade, scope_label,
 			       gestartet_von, gestartet_am, abgeschlossen_am, erfasst_gemeldet, verworfen
 			FROM inventur_sessions
 			WHERE abgeschlossen_am IS NOT NULL
@@ -191,7 +199,7 @@ func (a *InventurAbfragen) LadeAbgeschlosseneLaeufe(ctx context.Context, vor *La
 		), limited_sessions AS (
 			SELECT * FROM aeltere ORDER BY abgeschlossen_am DESC, id DESC LIMIT $1
 		)
-		SELECT s.id, s.scope_type, s.scope_signatur, s.scope_subject, s.scope_grade, s.scope_label,
+		SELECT s.id, s.scope_type, s.scope_signatur, s.scope_genau, s.scope_subject, s.scope_grade, s.scope_label,
 		       s.gestartet_von::text, s.gestartet_am::text, s.abgeschlossen_am::text, s.abgeschlossen_am,
 		       COALESCE(e.count, 0),
 		       COALESCE(v.count, 0),
@@ -214,7 +222,7 @@ func (a *InventurAbfragen) LadeAbgeschlosseneLaeufe(ctx context.Context, vor *La
 	var letzte LaufMarke
 	for rows.Next() {
 		var s Inventurlauf
-		if err := rows.Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
+		if err := rows.Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Genau, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
 			&s.GestartetVon, &s.GestartetAm, &s.AbgeschlossenAm, &letzte.AbgeschlossenAm,
 			&s.Erfasst, &s.Verluste, &s.Verworfen, &seite.Weitere); err != nil {
 			return AbgeschlosseneSeite{}, fmt.Errorf("session-zeile unlesbar: %w", err)
@@ -236,7 +244,7 @@ func (a *InventurAbfragen) LadeAbgeschlosseneLaeufe(ctx context.Context, vor *La
 // wenige (idx_inv_session_offen_*).
 func (a *InventurAbfragen) LadeOffeneLaeufe(ctx context.Context) ([]Inventurlauf, error) {
 	rows, err := a.db.Query(ctx, `
-		SELECT s.id, s.scope_type, s.scope_signatur, s.scope_subject, s.scope_grade, s.scope_label,
+		SELECT s.id, s.scope_type, s.scope_signatur, s.scope_genau, s.scope_subject, s.scope_grade, s.scope_label,
 		       s.gestartet_von::text, s.gestartet_am::text
 		FROM inventur_sessions s
 		WHERE s.abgeschlossen_am IS NULL
@@ -250,7 +258,7 @@ func (a *InventurAbfragen) LadeOffeneLaeufe(ctx context.Context) ([]Inventurlauf
 	laeufe := make([]Inventurlauf, 0)
 	for rows.Next() {
 		var s Inventurlauf
-		if err := rows.Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
+		if err := rows.Scan(&s.ID, &s.BereichArt, &s.Signatur, &s.Genau, &s.Fach, &s.Jahrgang, &s.Bezeichnung,
 			&s.GestartetVon, &s.GestartetAm); err != nil {
 			return nil, fmt.Errorf("session-zeile unlesbar: %w", err)
 		}

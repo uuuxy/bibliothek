@@ -75,7 +75,8 @@ type titelUnterSignaturAntwort struct {
 }
 
 // TitelUnterSignatur liefert die Titel unter einer Signatur, in der Reihenfolge, in der sie stehen:
-// genau die, die Signaturen zu ihr zählt.
+// genau die, die Signaturen zu ihr zählt und die eine Inventur dieser Signatur erwartet
+// (repository.InventurBereich.Genau).
 //
 // Wahlweise: ?limit= senkt die Grenze von 500, ?nur_mit_cover=true lässt Titel ohne gespeichertes
 // Cover weg. Beides braucht die Vorschau am Vorschlagsmenü der Signatur, die zwei Cover zeigt.
