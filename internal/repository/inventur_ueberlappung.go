@@ -30,12 +30,13 @@ func bestimmeUeberlappung(aArt string, a InventurBereich, bArt string, b Inventu
 	if aArt == "global" || bArt == "global" {
 		return ueberlapptImmer
 	}
-	// Zwei Signaturen überlappen, wenn eine Präfix der anderen ist, ohne Rücksicht auf Groß-
-	// und Kleinschreibung wie beim Scannen: „BIB" enthält „BIB Deu".
+	// Zwei Signaturen überlappen, wenn die eine im Regalbereich der anderen liegt, mit der Grenze am
+	// Leerzeichen wie beim Scannen (signaturPraefixBedingung): „BIB" enthält „BIB Deu", „S" nicht „SC".
 	if aArt == "signature" && bArt == "signature" {
 		as := strings.ToLower(strings.TrimSpace(zeigerText(a.Signatur)))
 		bs := strings.ToLower(strings.TrimSpace(zeigerText(b.Signatur)))
-		if as != "" && bs != "" && (strings.HasPrefix(as, bs) || strings.HasPrefix(bs, as)) {
+		if as != "" && bs != "" &&
+			(as == bs || strings.HasPrefix(as, bs+" ") || strings.HasPrefix(bs, as+" ")) {
 			return ueberlapptImmer
 		}
 		return ueberlapptNie
