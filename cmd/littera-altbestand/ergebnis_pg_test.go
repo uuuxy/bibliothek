@@ -44,6 +44,7 @@ func TestLegeErgebnisAb(t *testing.T) {
 
 	gut := littera.Bericht{Warnungen: 2}
 	gut.Bestand.AbgleichOK, gut.Schlagworte.AbgleichOK, gut.Personen.AbgleichOK = true, true, true
+	gut.Signaturen.AbgleichOK = true
 	gut.Ausleihen.AbgleichOK, gut.Fotos.AbgleichOK = true, true
 	gut.Ausgesondert.AbgleichOK, gut.Bestellungen.AbgleichOK, gut.Altdaten.AbgleichOK = true, true, true
 	legeErgebnisAb(pool, gut)

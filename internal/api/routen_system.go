@@ -101,12 +101,16 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	// Recht. Buch-Etiketten zeichnet der Server selbst (POST /api/print/labels).
 	mux.Handle("GET /api/barcode", s.verlangeRecht("view_students")(s.druck().BarcodeBild()))
 
-	// Signaturen, abgeleitet aus buecher_titel.signatur, nicht aus einer eigenen Tabelle. Die Liste
-	// trägt keine Schülerdaten, und gewählt wird die Signatur mit verschiedenen Rechten: im Regal
+	// Signaturen, abgeleitet aus buecher_titel.signatur, dazu ihre Namen. Die Liste trägt keine
+	// Schülerdaten, und gewählt wird die Signatur mit verschiedenen Rechten: im Medienkatalog
 	// (view_books), in der Buchmaske (edit_books), bei der Bestellung (create_orders) und beim
 	// Start einer Inventur (manage_inventory). Hinge sie an einem davon, blieben die anderen leer.
 	mux.Handle("GET /api/signaturen", s.VerlangeAnmeldung()(s.katalog().Signaturen()))
 	mux.Handle("GET /api/signaturen/buecher", s.verlangeRecht("view_books")(s.katalog().TitelUnterSignatur()))
+	// Der Name einer Signatur und eine, die noch kein Buch trägt: edit_books wie die Fächer.
+	mux.Handle("POST /api/signaturen", s.verlangeRecht("edit_books")(s.katalog().SignaturAnlegen()))
+	mux.Handle("PUT /api/signaturen", s.verlangeRecht("edit_books")(s.katalog().SignaturBenennen()))
+	mux.Handle("DELETE /api/signaturen", s.verlangeRecht("edit_books")(s.katalog().SignaturLoeschen()))
 	// Schlagworte: die Vorschlagsliste der Eingabefelder, aus dem Bestand.
 	mux.Handle("GET /api/schlagworte", s.verlangeRecht("view_books")(s.katalog().SchlagwortVorschlaege()))
 	// Der Vorschlag aus der DNB zu einer ISBN: für das Buchformular

@@ -357,6 +357,7 @@ func drucke(b littera.Bericht, s schalter) {
 		log.Printf("           Fach aus der Signatur %d, aus den Schlagworten %d",
 			b.Bestand.FachAusSignatur, b.Bestand.FachAusSchlagworten)
 		druckeSchlagworte(b.Schlagworte)
+		druckeSignaturen(b.Signaturen)
 	}
 	if s.personen {
 		log.Printf("Personen   Quelle %6d Leser, dazu %d ohne Namen und ohne Ausleihe (nicht übernommen)",
@@ -418,6 +419,12 @@ func druckeSchlagworte(sw littera.SchlagwortBericht) {
 		sw.Gekuerzt, sw.Uebersprungen)
 	meldeAbgleich(sw.AbgleichOK, fmt.Sprintf("%d Zuordnungen / %d Wörter tatsächlich neu", sw.IstZuordnungen, sw.IstWoerter))
 	log.Printf("           Verweise %d von %d; %d ohne Ziel oder selbst Schlagwort", sw.Verweise, sw.QuellVerweise, sw.VerweiseOffen)
+}
+
+// druckeSignaturen ist der Abschnitt der Namen der Signaturen im Bericht.
+func druckeSignaturen(s littera.SignaturBericht) {
+	log.Printf("Signaturen Quelle %6d mit Namen", s.Namen)
+	meldeAbgleich(s.AbgleichOK, fmt.Sprintf("%d Namen geschrieben", s.Geschrieben))
 }
 
 // druckeVergangenes ist der Abschnitt über alles, was nicht mehr läuft oder nicht mehr im Bestand ist.

@@ -40,10 +40,12 @@ Schalter richtig; der Schreibpfad ist dafür gebaut und geprüft.
 Herkunft (`erweiterte_eigenschaften`, `littera_…`): `Annotation`, `Bemerkung`, `Fussnote`, `Ort`, `Umfang`,
 `Reihe`, `Sprache`, `Beigaben`, `Rueckgabehinweis` · jede weitere Spalte in den Altdaten
 
-**Systematik** (`Systematik_OG`, `Systematik_UG`, `Systematik_Zuordnung`): die Regalgruppen mit Kürzel
-und Namen; sie stehen in den Altdaten. Das Kürzel ist der erste Teil der Signatur (`Sig1`), die Namen lassen
-sich darüber nachtragen. Als Fächer taugen sie nicht: Die Systematik des Programms ist die Fachauswahl
-des Buchformulars.
+**Systematik** (`Systematik_OG`, `Systematik_UG`, `Systematik_Zuordnung`): die Gruppen mit Kürzel und
+Namen. Das Kürzel einer Untergruppe ist der erste Teil der Signatur (`Sig1`); an Obergruppen hängt kein
+Buch. Die Übernahme schreibt Kürzel und Namen der Untergruppen als Namen der Signaturen
+(`signatur_namen`, `internal/littera/schreiber_signaturen.go`). Wo sie vorher lief, trägt Migration 190
+sie aus den Altdaten nach; beide kommen auf dasselbe (`schreiber_signaturen_pg_test.go`). Als Fächer
+taugen die Gruppen nicht: Die Fächer des Programms sind die Auswahl im Buchformular.
 
 **Auflage** (Text 50): Litteras Feld, wie es dasteht; keine Angabe ist länger als 50 Zeichen. Eine
 Bücherei kann darin dreierlei führen: die Auflagenbezeichnung („2. Aufl.", „Sonderausg."), bei

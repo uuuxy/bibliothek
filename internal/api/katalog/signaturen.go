@@ -11,21 +11,22 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// regalansichtGrenze kappt die Regalansicht. Ohne Grenze lieferte eine kurze Signatur („BIB")
-// den halben Bestand in einer Antwort. Die Kappung wird gemeldet, nicht verschwiegen.
+// regalansichtGrenze kappt die Ansicht einer Signatur, damit eine große nicht Tausende Titel in
+// einer Antwort liefert. Die Kappung wird gemeldet, nicht verschwiegen.
 const regalansichtGrenze = 500
 
-// signaturGruppe ist eine im Bestand vorkommende Regaladresse samt Umfang.
+// signaturGruppe ist eine Regaladresse samt Namen und Umfang.
 type signaturGruppe struct {
 	Signatur  string `json:"signatur"`
+	Name      string `json:"name"`
 	Titel     int    `json:"titel"`
 	Exemplare int    `json:"exemplare"`
 }
 
-// Signaturen liefert die im Bestand vorkommenden Regaladressen mit Umfang.
+// Signaturen liefert die Regaladressen mit Namen und Umfang.
 //
-// Die Liste wird aus buecher_titel.signatur abgeleitet, nicht aus einer eigenen Tabelle: Eine
-// zweite Liste kennte Namen, die an keinem Buch hängen, und kennte die Signaturen der Bücher
+// Welche es gibt, sagt buecher_titel.signatur; signatur_namen ergänzt, was sie bedeuten, und die
+// angelegten, die noch kein Buch trägt. Eine eigene Tabelle aller Signaturen kennte die der Bücher
 // nicht.
 //
 // Zusammengefasst wird nach der Regaladresse (repository.sqlSignaturRegaladresse): „LMF Deu 7
@@ -53,7 +54,7 @@ func (t *Tueren) Signaturen() http.HandlerFunc {
 	})
 }
 
-// signaturTitel ist eine Zeile der Regalansicht.
+// signaturTitel ist ein Titel unter einer Signatur.
 type signaturTitel struct {
 	TitelID   string `json:"titel_id"`
 	Signatur  string `json:"signatur"`
@@ -65,7 +66,7 @@ type signaturTitel struct {
 	Verliehen int    `json:"verliehen"`
 }
 
-// titelUnterSignaturAntwort ist die Regalansicht zu einer Signatur.
+// titelUnterSignaturAntwort sind die Titel unter einer Signatur.
 type titelUnterSignaturAntwort struct {
 	Signatur string          `json:"signatur"`
 	Titel    []signaturTitel `json:"buecher"`
@@ -73,12 +74,8 @@ type titelUnterSignaturAntwort struct {
 	Gekappt  bool            `json:"gekappt"`
 }
 
-// TitelUnterSignatur liefert die Titel unter einer Signatur, in der Reihenfolge des Regals.
-//
-// Die Signatur gilt als Anfang. Die Bedingung kommt aus repository.signaturPraefixBedingung,
-// derselben Funktion, aus der der Bereich einer Inventur entsteht; zwei Kopien liefen
-// auseinander, und der Unterschied fiele erst auf, wenn eine Inventur andere Bücher bucht, als
-// die Regalansicht zeigt.
+// TitelUnterSignatur liefert die Titel unter einer Signatur, in der Reihenfolge, in der sie stehen:
+// genau die, die Signaturen zu ihr zählt.
 //
 // Wahlweise: ?limit= senkt die Grenze von 500, ?nur_mit_cover=true lässt Titel ohne gespeichertes
 // Cover weg. Beides braucht die Vorschau am Vorschlagsmenü der Signatur, die zwei Cover zeigt.

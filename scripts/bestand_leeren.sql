@@ -38,6 +38,7 @@ CREATE TEMP TABLE einordnung (tabelle text PRIMARY KEY, was text NOT NULL) ON CO
 INSERT INTO einordnung VALUES
     ('buecher_titel', 'fällt'), ('buecher_exemplare', 'fällt'), ('ausleihen', 'fällt'), ('schueler_fotos', 'fällt'),
     ('schlagworte', 'fällt'), ('titel_schlagworte', 'fällt'), ('werke', 'fällt'), ('geloeschte_exemplare', 'fällt'), ('altdaten', 'fällt'),
+    ('signatur_namen', 'fällt'),
     ('vormerkungen', 'fällt'), ('klassensatz_reservierungen', 'fällt'), ('class_books', 'fällt'),
     ('lehrer_anliegen', 'fällt'), ('nachbuch_meldungen', 'fällt'),
     ('inventur_sessions', 'fällt'), ('inventur_erfassungen', 'fällt'), ('inventur_verluste', 'fällt'),
@@ -106,6 +107,7 @@ DELETE FROM werke;
 DELETE FROM geloeschte_exemplare;
 DELETE FROM bestellungen_verlauf WHERE herkunft = 'littera';
 DELETE FROM altdaten;
+DELETE FROM signatur_namen;
 DELETE FROM schueler_fotos;
 DELETE FROM benutzer
  WHERE rolle = 'kollegium' AND email LIKE 'littera-%@littera.invalid' AND ldap_kennung IS NULL;

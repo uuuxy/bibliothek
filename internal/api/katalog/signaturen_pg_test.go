@@ -75,9 +75,8 @@ func TestSignaturBereich_PraefixMitGrenze(t *testing.T) {
 }
 
 // TestSignaturenEndpunkte belegt die beiden Türen am echten Bestand: Die Liste der Signaturen
-// kommt aus buecher_titel.signatur, und die Regalansicht liest dieselbe Grenze am Anfang wie der
-// Bereich einer Inventur. Liefen die beiden auseinander, zählte die Inventur etwas anderes, als
-// die Liste anzeigt.
+// kommt aus buecher_titel.signatur, und eine Signatur zeigt genau die Titel, die die Liste zu ihr
+// zählt. In Litteras Systematik sind „Eng" und „Eng 3" zwei Gruppen, die nur gleich anfangen.
 func TestSignaturenEndpunkte(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -110,7 +109,7 @@ func TestSignaturenEndpunkte(t *testing.T) {
 		}
 	}
 
-	// 2) Regalansicht: Der Anfang trifft Basis und Unterfach, aber nicht den Nachbarn ohne Grenze.
+	// 2) Die Titel einer Signatur: weder die der längeren Adresse noch die des Nachbarn.
 	rec = httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/api/signaturen/buecher?signatur="+url.QueryEscape(basis), nil)
 	srv.TitelUnterSignatur().ServeHTTP(rec, req)
@@ -121,20 +120,11 @@ func TestSignaturenEndpunkte(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &regal); err != nil {
 		t.Fatalf("Regalansicht unlesbar: %v", err)
 	}
-	if len(regal.Titel) != 2 {
-		t.Fatalf("Regal %q = %d, erwartet 2 Titel (Basis + Unterfach)", basis, len(regal.Titel))
-	}
-	for _, b := range regal.Titel {
-		if b.Signatur == basis+"X" {
-			t.Errorf("Nachbarsignatur %q darf nicht im Regal %q stehen", b.Signatur, basis)
-		}
-	}
-	// Reihenfolge des Regals: danach läuft man das Regal ab.
-	if regal.Titel[0].Signatur != basis {
-		t.Errorf("Regal nicht nach Signatur sortiert: erste Zeile %q", regal.Titel[0].Signatur)
+	if len(regal.Titel) != 1 || regal.Titel[0].Signatur != basis {
+		t.Fatalf("Signatur %q zeigt %+v, erwartet nur ihren eigenen Titel", basis, regal.Titel)
 	}
 
-	// 3) Eine leere Signatur wird abgewiesen; sie wäre der Anfang von allem.
+	// 3) Eine leere Signatur wird abgewiesen.
 	rec = httptest.NewRecorder()
 	srv.TitelUnterSignatur().ServeHTTP(rec,
 		httptest.NewRequest(http.MethodGet, "/api/signaturen/buecher?signatur=%20", nil))
@@ -222,12 +212,12 @@ func TestTitelUnterSignatur_NurMitCoverUndLimit(t *testing.T) {
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano())
 	basis := "BIB Cover " + suffix
 	// Im Regal zuerst der Titel ohne Cover: Fehlte der Filter, stünde er vorn in der Antwort.
-	for i, signatur := range []string{basis + " 1", basis + " 2", basis + " 3"} {
+	for i, signatur := range []string{basis + " / 1", basis + " / 2", basis + " / 3"} {
 		testdaten.LegeExemplarMitSignaturAn(t, pool, signatur, fmt.Sprintf("SIGC-%d-%s", i, suffix))
 	}
 	if _, err := pool.Exec(context.Background(),
 		`UPDATE buecher_titel SET cover_url = '/uploads/cover_' || id || '.webp' WHERE signatur IN ($1, $2)`,
-		basis+" 2", basis+" 3"); err != nil {
+		basis+" / 2", basis+" / 3"); err != nil {
 		t.Fatalf("Cover setzen: %v", err)
 	}
 
@@ -266,12 +256,12 @@ func TestTitelUnterSignatur_NurMitCoverUndLimit(t *testing.T) {
 
 	// Nur mit Cover und höchstens einer: der erste Titel mit Bild, die Kappung wird angesagt.
 	eins := frage("&nur_mit_cover=true&limit=1")
-	if signaturen(eins) != basis+" 2" || !eins.Gekappt {
-		t.Errorf("nur_mit_cover, limit=1: %q, gekappt %v; erwartet %q, gekappt", signaturen(eins), eins.Gekappt, basis+" 2")
+	if signaturen(eins) != basis+" / 2" || !eins.Gekappt {
+		t.Errorf("nur_mit_cover, limit=1: %q, gekappt %v; erwartet %q, gekappt", signaturen(eins), eins.Gekappt, basis+" / 2")
 	}
 
 	// Nur mit Cover ohne Grenze: beide mit Bild.
-	if beide := frage("&nur_mit_cover=true"); signaturen(beide) != basis+" 2 | "+basis+" 3" || beide.Gekappt {
+	if beide := frage("&nur_mit_cover=true"); signaturen(beide) != basis+" / 2 | "+basis+" / 3" || beide.Gekappt {
 		t.Errorf("nur_mit_cover: %q, gekappt %v; erwartet die beiden Titel mit Cover", signaturen(beide), beide.Gekappt)
 	}
 

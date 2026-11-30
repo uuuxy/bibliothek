@@ -520,7 +520,8 @@ selbst festhält:
 - Katalog: Titel anlegen und ändern, Signatur, Lernmittel, Schlagworte am Titel, Auflagen
   zusammenlegen und lösen, Cover, den Barcode eines Exemplars ändern, ein Schlagwort umbenennen
   oder als Filter setzen, eine Systematik anlegen, ändern oder löschen (gelöscht wird nur eine,
-  an der kein Titel hängt), Listenimport.
+  an der kein Titel hängt), eine Signatur anlegen, benennen oder löschen (gelöscht wird nur eine,
+  die kein Titel trägt), Listenimport.
 - Inventur: beginnen (die Inventur trägt, wer sie begonnen hat), scannen, abbrechen (verwirft
   die Zählung, bucht nichts ab).
 - Druck und Etiketten: Etiketten, Ausweise, Mahnbriefe, das Layout der Ausweise.

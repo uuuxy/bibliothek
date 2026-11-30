@@ -1,6 +1,6 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-11-28. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-11-30. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (230)
+## Alle registrierten Routen (233)
 
 - `/`
 - `/favicon.ico`
@@ -31,6 +31,7 @@
 - `DELETE /api/lmf-plan/{art}`
 - `DELETE /api/schueler/deleted/{id}`
 - `DELETE /api/schueler/{id}`
+- `DELETE /api/signaturen`
 - `DELETE /api/systematics/{id}`
 - `DELETE /api/vormerkungen/{id}`
 - `GET /api/abgaenger`
@@ -216,6 +217,7 @@
 - `POST /api/schueler/{id}/photo`
 - `POST /api/schueler/{id}/restore`
 - `POST /api/schueler/{id}/zusammenfuehren`
+- `POST /api/signaturen`
 - `POST /api/students/promote`
 - `POST /api/systematics`
 - `POST /api/vormerkungen`
@@ -246,4 +248,5 @@
 - `PUT /api/reservierungen/klassensatz/{id}/erledigen`
 - `PUT /api/schlagworte/{id}/filter`
 - `PUT /api/schlagworte/{id}/wort`
+- `PUT /api/signaturen`
 - `PUT /api/systematics/{id}`

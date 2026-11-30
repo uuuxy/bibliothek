@@ -2040,7 +2040,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('186_titelsuche_suchtext.sql'),
 ('187_mahnbrief_an_volljaehrige.sql'),
 ('188_telefon_und_bemerkung_am_leser.sql'),
-('189_alles_aus_littera.sql')
+('189_alles_aus_littera.sql'),
+('190_signatur_namen.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2380,4 +2381,15 @@ CREATE TABLE IF NOT EXISTS altdaten (
     inhalt TEXT NOT NULL,
     uebernommen_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     CONSTRAINT uniq_altdaten_teil UNIQUE (tabelle, teil)
+);
+
+-- Migration 190: Was eine Regaladresse bedeutet („Kri“ heißt „Krimi“). Welche Signaturen es gibt,
+-- sagen die Titel; ein Eintrag ohne Titel ist angelegt, bevor das erste Buch die Signatur trägt.
+CREATE TABLE IF NOT EXISTS signatur_namen (
+    -- Die Regaladresse, der Teil der Aufschrift vor „ / “.
+    signatur TEXT PRIMARY KEY
+        CONSTRAINT chk_signatur_namen_signatur
+        CHECK (signatur = btrim(signatur) AND signatur <> '' AND position(' / ' IN signatur) = 0),
+    name TEXT NOT NULL
+        CONSTRAINT chk_signatur_namen_name CHECK (name = btrim(name) AND name <> '')
 );

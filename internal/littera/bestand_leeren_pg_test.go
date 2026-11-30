@@ -52,6 +52,7 @@ func belegtesProgramm(t *testing.T, pool *pgxpool.Pool) {
 		`INSERT INTO audit_log (tabelle, aktion, datensatz_id) SELECT 'benutzer', 'UPDATE', id FROM benutzer WHERE rolle = 'admin'`,
 		`INSERT INTO bestellungen_verlauf (lieferant_name, lieferant_email, herkunft) VALUES ('Aus Littera', '', 'littera'), ('Selbst bestellt', '', NULL)`,
 		`INSERT INTO altdaten (tabelle, teil, zeilen, inhalt) VALUES ('Statistik', 1, 1, 'a')`,
+		`INSERT INTO signatur_namen (signatur, name) VALUES ('Kri', 'Krimi')`,
 		`UPDATE leser SET altdaten = '[]' WHERE id IN (SELECT leser_id FROM benutzer WHERE ldap_kennung = 'KAR')`,
 		`INSERT INTO audit_logs (aktion, details) VALUES ('LESER_GESPERRT', '{"schueler_id": "x"}'), ('USER_CREATE', '{"ziel_id": "y"}')`,
 	} {
@@ -77,6 +78,7 @@ func stand(t *testing.T, pool *pgxpool.Pool) map[string]int {
 		"ergebnis":       `SELECT count(*) FROM system_einstellungen WHERE schluessel = '` + ErgebnisSchluessel + `'`,
 		"rechte":         `SELECT count(*) FROM role_permissions`,
 		"bestellungen":   `SELECT count(*) FROM bestellungen_verlauf`,
+		"signaturnamen":  `SELECT count(*) FROM signatur_namen`,
 		"altdaten":       `SELECT (SELECT count(*) FROM altdaten) + (SELECT count(*) FROM leser WHERE altdaten IS NOT NULL)`,
 		"protokoll":      `SELECT count(*) FROM audit_log`,
 		"protokoll_verw": `SELECT count(*) FROM audit_logs`,
@@ -94,7 +96,8 @@ func TestBestandLeeren(t *testing.T) {
 	ctx := context.Background()
 	vorher := stand(t, pool)
 	if vorher["titel"] != 2 || vorher["ausleihen"] != 2 || vorher["platzhalter"] != 1 || vorher["protokoll"] != 2 ||
-		vorher["bestellungen"] != 2 || vorher["altdaten"] != 2 || vorher["ergebnis"] != 1 {
+		vorher["bestellungen"] != 2 || vorher["altdaten"] != 2 || vorher["ergebnis"] != 1 ||
+		vorher["signaturnamen"] != 1 {
 		t.Fatalf("der Aufbau trägt nicht, was geleert werden soll: %v", vorher)
 	}
 
@@ -112,7 +115,7 @@ func TestBestandLeeren(t *testing.T) {
 	soll := map[string]int{
 		"titel": 0, "exemplare": 0, "ausleihen": 0, "leser": 2, "konten": 2, "admin": 1, "kuerzel": 1, "platzhalter": 0,
 		"lieferanten": vorher["lieferanten"], "schulname": 1, "rechte": vorher["rechte"], "protokoll": 1, "protokoll_verw": 1,
-		"bestellungen": 1, "altdaten": 0, "ergebnis": 0,
+		"bestellungen": 1, "altdaten": 0, "ergebnis": 0, "signaturnamen": 0,
 	}
 	if diff := cmp.Diff(soll, stand(t, pool)); diff != "" {
 		t.Errorf("nach dem Leeren (-erwartet +ist):\n%s", diff)

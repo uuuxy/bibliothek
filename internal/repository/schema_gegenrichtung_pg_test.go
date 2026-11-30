@@ -395,6 +395,11 @@ var checkBedingungenBestand = []string{
 	// (littera.schreibeAltdaten); sie zählt die Teile ab 1 und legt keinen ohne Zeilen an. Es liest sie
 	// kein Weg des Programms.
 	"chk_altdaten_tabelle", "chk_altdaten_teil", "chk_altdaten_zeilen",
+	// Migration 190: die Form der Signatur und ihres Namens. Frage 12: Es schreiben die Tür
+	// (katalog.signaturAnfrage nimmt den Rand weg und prüft leer und Trenner) und die Übernahme
+	// (littera.signaturNamenAus ebenso). Scheitert eine Bedingung doch, antwortet die Tür mit 500, und
+	// die Übernahme hält an, statt eine Signatur anzulegen, die keine Regaladresse ist.
+	"chk_signatur_namen_signatur", "chk_signatur_namen_name",
 }
 
 // Trigger ändern Daten, ohne dass eine Zeile Go-Code davon weiß. Hier stehen drei Sorten:

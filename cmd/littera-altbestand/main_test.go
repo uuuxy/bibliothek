@@ -25,6 +25,7 @@ func TestRueckgabewert(t *testing.T) {
 			bericht: littera.Bericht{
 				Bestand:      littera.BestandBericht{AbgleichOK: true},
 				Schlagworte:  littera.SchlagwortBericht{AbgleichOK: true},
+				Signaturen:   littera.SignaturBericht{AbgleichOK: true},
 				Personen:     littera.PersonenBericht{AbgleichOK: true},
 				Ausleihen:    littera.AusleihBericht{AbgleichOK: true},
 				Fotos:        littera.FotoBericht{AbgleichOK: true},

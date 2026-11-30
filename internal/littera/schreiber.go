@@ -112,6 +112,7 @@ func PruefeZielbestand(ctx context.Context, db repository.Datenbank) error {
 type Bericht struct {
 	Bestand     BestandBericht
 	Schlagworte SchlagwortBericht
+	Signaturen  SignaturBericht
 	Personen    PersonenBericht
 	Ausleihen   AusleihBericht
 	Fotos       FotoBericht
@@ -128,7 +129,7 @@ type Bericht struct {
 // IstVollstaendig sagt, ob jeder Quelldatensatz angekommen ist.
 func (b Bericht) IstVollstaendig() bool {
 	return b.Abbruch == nil && b.Fehler == 0 && b.Bestand.AbgleichOK && b.Schlagworte.AbgleichOK &&
-		b.Personen.AbgleichOK && b.Ausleihen.AbgleichOK && b.Fotos.AbgleichOK &&
+		b.Signaturen.AbgleichOK && b.Personen.AbgleichOK && b.Ausleihen.AbgleichOK && b.Fotos.AbgleichOK &&
 		b.Ausgesondert.AbgleichOK && b.Bestellungen.AbgleichOK && b.Altdaten.AbgleichOK
 }
 
