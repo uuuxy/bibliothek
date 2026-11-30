@@ -49,6 +49,7 @@ var (
 	ErrAusleiheInzwischenZurueck = errors.New("ausleihe inzwischen zurückgegeben")
 	ErrAusleiheSchonGemeldet     = errors.New("ausleihe hat schon eine forderung")
 	ErrAusleiheFremd             = errors.New("ausleihe gehört nicht zu diesem schüler")
+	ErrAusleiheWeg               = errors.New("ausleihe gibt es nicht mehr")
 )
 
 // LadeUeberfaelligeAusleihen liest die überfälligen Bücher eines Kindes ohne offene Forderung,

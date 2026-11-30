@@ -14,8 +14,8 @@ import (
 
 // schadensMeldung bucht einen Verlust oder Schaden an einer Ausleihe und liefert die ID des
 // Schadensfalls und den Leser (repository.SchadensAbfragen). Hat sich die Lage geändert, seit die
-// Akte offen steht, liefert es repository.ErrExemplarNeuVerliehen oder
-// repository.ErrAusleiheInzwischenZurueck.
+// Akte offen steht, liefert es repository.ErrExemplarNeuVerliehen,
+// repository.ErrAusleiheInzwischenZurueck oder repository.ErrAusleiheWeg.
 type schadensMeldung interface {
 	Melde(ctx context.Context, ausleiheID, bearbeiterID, beschreibung string, art repository.SchadensArt, hoehe betrag.Cent) (schadensID, leserID string, err error)
 }
@@ -58,7 +58,7 @@ func (t *Tueren) SchadenMelden(schadensAbfragen schadensMeldung) http.HandlerFun
 
 		schadensID, leserID, err := schadensAbfragen.Melde(r.Context(), req.AusleiheID, claims.KontoID, req.Beschreibung, art, req.Betrag)
 		if err != nil {
-			// Inzwischen neu verliehen oder zurückgegeben: ein Konflikt (409), kein
+			// Inzwischen neu verliehen, zurückgegeben oder gelöscht: ein Konflikt (409), kein
 			// Serverfehler. Die Akte zeigt einen Stand, den es nicht mehr gibt.
 			if meldung, ok := meldungZuGeaenderterLage(err); ok {
 				return apierrors.Conflict(meldung, err)

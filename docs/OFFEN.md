@@ -91,7 +91,7 @@ Nur, was kein Test leisten kann.
 - [x] Fünf Vorschläge zur Vereinheitlichung am Code prüfen und das Ergebnis vorlegen. (5.214)
 - [ ] Verwaltungsprotokoll: entscheiden, ob auch die 23 Aktionen ohne Adresse des Arbeitsplatzes sie
   bekommen; FACHKONZEPT 10 und das Verzeichnis sagen sie für alle zu. (5.216)
-- [ ] „Verlust oder Schaden melden“ zu einer Ausleihe, die es nicht mehr gibt, antwortet mit 500. (5.215)
+- [x] „Verlust oder Schaden melden“ zu einer Ausleihe, die es nicht mehr gibt, antwortet mit 500. (5.215)
 - [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
   Firefox statt des M3-Rings; nur auf Auftrag, vorher Bild. (5.204)
 - [x] Mahnbrief bei volljährigen Schülern: Er geht an „Eltern von …“, Bescheid und
@@ -149,14 +149,6 @@ E-Mail-Feld. Füllt ein Skript beide Felder schneller aus, springt der Fokus mit
 zurück, und das Passwort landet im E-Mail-Feld (gemessen: ein Lauf von vierzig). Wer tippt, ist
 langsamer; betroffen sind die Browser-Tests, die dann zufällig scheitern. Abhilfe: den Fokus beim
 Aufbau setzen statt nach einer Zeit, danach die Anmeldung vierzigmal ohne Pause durchlaufen.
-
-### 5.215 Schaden melden, nachdem die Ausleihe weg ist
-
-Löscht ein anderer Platz den Titel samt Ausleihe, während der Dialog offen ist, findet
-`SchadensAbfragen.Melde` keine Zeile, und die Tür antwortet mit 500 statt mit einem Konflikt, der
-sagt, was los ist (`internal/api/schaden/schaden_melden.go`; der Fall steht in
-`internal/api/rundruf_laufende_ausleihe_pg_test.go`). Nichts wird falsch gebucht; der Mensch liest
-„Ein interner Serverfehler ist aufgetreten“. Abhilfe: `pgx.ErrNoRows` als 409 mit einem Satz.
 
 ### 5.216 Adresse des Arbeitsplatzes im Verwaltungsprotokoll
 

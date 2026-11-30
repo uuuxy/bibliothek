@@ -208,6 +208,8 @@ func meldungZuGeaenderterLage(err error) (meldung string, ok bool) {
 		return "Ein gewähltes Buch ist inzwischen zurückgegeben. Bitte den Dialog neu öffnen.", true
 	case errors.Is(err, repository.ErrAusleiheSchonGemeldet):
 		return "Für ein gewähltes Buch ist schon eine Forderung erfasst. Bitte den Dialog neu öffnen.", true
+	case errors.Is(err, repository.ErrAusleiheWeg):
+		return "Diese Ausleihe gibt es nicht mehr. Bitte die Akte neu laden.", true
 	case errors.Is(err, repository.ErrAusleiheFremd):
 		return "Ein gewähltes Buch ist nicht an dieses Kind ausgeliehen", true
 	case errors.Is(err, repository.ErrAusleiheOhneBuch):
