@@ -86,7 +86,9 @@
 	   Listen-, Menü- und Auswahlzeile („inward"). Textfelder zeigen den Fokus an ihrem Rahmen
 	   (outlined text field: focus-outline primary, 2 px) und tragen keinen Ring. Flächen mit
 	   tabindex="-1" (Dialog, Hauptbereich) sind kein Bedienelement: „Focus states aren't inherited
-	   by … Dialogs". Gate: e2e/zustaende.spec.js. */
+	   by … Dialogs". Ein scrollbarer Bereich ohne tabindex ist von sich aus ein Tab-Halt (in Firefox
+	   immer, in Chromium, wenn nichts darin den Fokus nimmt); sein Ring liegt innen, außen schnitte
+	   ihn der Rand der Seite ab. Gate: e2e/zustaende.spec.js. */
 	:where(
 		a[href],
 		button,
@@ -113,7 +115,8 @@
 		[role='option'],
 		[role='row'],
 		tr,
-		li
+		li,
+		:not(a, button, summary, input, textarea, select, iframe, [tabindex], [contenteditable])
 	):focus-visible {
 		outline: 3px solid var(--color-secondary);
 		outline-offset: -3px;

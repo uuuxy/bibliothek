@@ -2,7 +2,8 @@
 //
 // - Tastaturfokus: M3, States: „When an element is tabbed to, it appears in its focused state with
 //   a ring-like keyboard focus indicator." Die Form ist Googles md-focus-ring (material-web): 3 px
-//   in secondary, 2 px außerhalb; innen („inward") bei Reiter, Listen-, Menü- und Auswahlzeile.
+//   in secondary, 2 px außerhalb; innen („inward") bei Reiter, Listen-, Menü- und Auswahlzeile und
+//   an einem scrollbaren Bereich, den der Browser von sich aus zum Tab-Halt macht.
 //   Ein Textfeld trägt keinen Ring, sein Rahmen wird primary (outlined text field).
 // - Zeigen: eine Schicht in der Farbe des Inhalts mit 8 % („Hover +8% opacity"), beim Textfeld
 //   der Rahmen in on-surface (hover-outline-color); gesperrt keine Schicht.
@@ -40,7 +41,10 @@ function messeFokus() {
 	const innen =
 		/^(tab|menuitem|menuitemradio|menuitemcheckbox|option|row)$/.test(rolle) ||
 		el.tagName === 'TR' ||
-		el.tagName === 'LI';
+		el.tagName === 'LI' ||
+		!el.matches(
+			'a, button, summary, input, textarea, select, iframe, [tabindex], [contenteditable]'
+		);
 	let rahmenPrimary = false;
 	for (let x = /** @type {Element | null} */ (el), i = 0; x && i < 4; x = x.parentElement, i++)
 		if (getComputedStyle(x).borderTopColor === primary) rahmenPrimary = true;
@@ -113,6 +117,34 @@ test('Tastaturfokus wie Googles md-focus-ring auf jeder Seite', async ({ page })
 	expect(textfelder, 'kaum Textfelder gemessen').toBeGreaterThan(10);
 	expect(innen, 'keine Zeile mit innerem Ring gemessen').toBeGreaterThan(0);
 	expect(abweichungen, 'Fokus anders als md-focus-ring (material-web)').toEqual([]);
+});
+
+// Chromium hält an einem scrollbaren Bereich nur, wenn nichts darin den Fokus nimmt, Firefox immer;
+// an der Liste der Signaturen stand dort der Rahmen des Browsers statt des Rings.
+test('Ein scrollbarer Bereich trägt den Ring des Programms, innen', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await expect(page.locator('#login-email')).toBeVisible();
+	await page.evaluate(() => {
+		document.body.insertAdjacentHTML(
+			'afterbegin',
+			'<ul id="rollt" style="height:40px;overflow:auto"><li style="height:400px">Zeile</li></ul>'
+		);
+		document.body.tabIndex = -1;
+		document.body.focus();
+	});
+	await page.keyboard.press('Tab');
+	await expect(page.locator('#rollt')).toBeFocused();
+	const { stil, breite, abstand, farbeOk, innen } = /** @type {any} */ (
+		await page.evaluate(messeFokus)
+	);
+	expect({ stil, breite, abstand, farbeOk, innen }).toEqual({
+		stil: 'solid',
+		breite: '3px',
+		abstand: '-3px',
+		farbeOk: true,
+		innen: true
+	});
 });
 
 /** Liest die Schicht (::after) eines Elements. Läuft im Browser. @param {Element} el */
