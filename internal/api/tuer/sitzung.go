@@ -43,10 +43,17 @@ func (b *Basis) PruefeSitzung(r *http.Request) (*auth.Claims, int, error) {
 
 // IstSitzungGueltig sagt einer Antwort ohne Ende wie der Live-Leitung, ob die Anmeldung noch gilt,
 // mit der sie begann: abgemeldet, gesperrt oder ohne aktives Konto heißt nein. Ein Aussetzer der
-// Datenbank (503) sagt über die Anmeldung nichts; die Antwort läuft dann weiter.
+// Datenbank (503) sagt über die Anmeldung nichts; die Antwort läuft dann weiter. Gilt die Anmeldung,
+// trägt r danach die Rolle von jetzt: Nach ihr fragt die Leitung, was das Konto sehen darf.
 func (b *Basis) IstSitzungGueltig(r *http.Request) bool {
-	_, status, err := b.PruefeSitzung(r)
-	return err == nil || status == http.StatusServiceUnavailable
+	frisch, status, err := b.PruefeSitzung(r)
+	if err != nil {
+		return status == http.StatusServiceUnavailable
+	}
+	if vomAufbau, ok := auth.ClaimsAusKontext(r.Context()); ok {
+		vomAufbau.Rolle = frisch.Rolle
+	}
+	return true
 }
 
 // sendeSitzungsfehler schickt den Fehler aus PruefeSitzung an den Client: einen Satz der
