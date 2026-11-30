@@ -32,11 +32,11 @@ func HatLeserUnbezahlteForderungen(ctx context.Context, db Datenbank, id string)
 	return offen, err
 }
 
-// LadeLUSDIDDesLesers liest die LUSD-ID eines Lesers, leer wenn keine gesetzt ist; pgx.ErrNoRows,
+// LadeLUSDIDDesLesers liest die LUSD-ID eines Lesers, leer wenn keine gesetzt ist (sqlLUSDID); pgx.ErrNoRows,
 // wenn es den Leser nicht gibt.
 func LadeLUSDIDDesLesers(ctx context.Context, db Datenbank, id string) (string, error) {
 	var lusdID string
-	err := db.QueryRow(ctx, "SELECT COALESCE(lusd_id, '') FROM leser WHERE id = $1", id).Scan(&lusdID)
+	err := db.QueryRow(ctx, "SELECT COALESCE("+sqlLUSDID+", '') FROM leser WHERE id = $1", id).Scan(&lusdID)
 	return lusdID, err
 }
 

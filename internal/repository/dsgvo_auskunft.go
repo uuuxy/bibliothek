@@ -62,7 +62,7 @@ const DSGVOStammdatenSQL = `
 		SELECT id, COALESCE(barcode_id, '') AS barcode_id, vorname, nachname,
 		       COALESCE(klasse, '') AS klasse, geburtsdatum::text,
 		       COALESCE(abgaenger_jahr, 0) AS abgaenger_jahr,
-		       ist_gesperrt, ist_abgaenger, lusd_id,
+		       ist_gesperrt, ist_abgaenger, ` + sqlLUSDID + ` AS lusd_id,
 		       COALESCE(strasse, '') AS strasse, COALESCE(hausnummer, '') AS hausnummer,
 		       COALESCE(plz, '') AS plz, COALESCE(ort, '') AS ort,
 		       COALESCE(eltern_email, '') AS eltern_email,
