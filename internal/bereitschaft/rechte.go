@@ -47,7 +47,7 @@ func pruefeAdminKonten(l Lage) Befund {
 func meldeAlarmAnNiemanden(b *Befund, keineAdresse []string, erreichtJemanden bool) {
 	warne := func(satz string) {
 		b.Stufe = StufeWarnung
-		b.Befund += " " + satz + "."
+		b.Befund = fmt.Sprintf("%s. %s.", strings.TrimSuffix(b.Befund, "."), satz)
 	}
 	if len(keineAdresse) > 0 {
 		warne("Keine Mailadresse unter den Alarm-Empfängern: " + strings.Join(keineAdresse, ", "))
