@@ -115,7 +115,7 @@ func TestLaufendeAusleihe_JedeAenderungGehtAnAlleArbeitsplaetze(t *testing.T) {
 		{"Schaden melden", "POST", "/api/damage/report",
 			`{"loan_id":"` + mathe + `","beschreibung":"nass","art":"beschaedigt","betrag":5}`, http.StatusOK, nurAnna},
 		{"Schaden melden, unbekannte Ausleihe", "POST", "/api/damage/report",
-			`{"loan_id":"` + anna + `","beschreibung":"nass","art":"beschaedigt","betrag":5}`, http.StatusInternalServerError, keine},
+			`{"loan_id":"` + anna + `","beschreibung":"nass","art":"beschaedigt","betrag":5}`, http.StatusConflict, keine},
 		{"Titel löschen, verliehenes nicht bestätigt", "DELETE", "/api/books", loesche(bleibt, ""), http.StatusOK, keine},
 		{"Titel ohne verliehenes löschen", "DELETE", "/api/books", loesche(unverliehen, ""), http.StatusOK, keine},
 		{"Titel mit verliehenem löschen", "DELETE", "/api/books", loesche(geloescht, `"`+exemplar+`"`), http.StatusOK, alle},

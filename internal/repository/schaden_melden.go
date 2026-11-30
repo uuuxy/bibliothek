@@ -141,7 +141,8 @@ type schadensAusleihe struct {
 // Schadensfall des ersten. Schuldner und Exemplar stehen an der Ausleihe, nicht in der
 // Anfrage; mit einer fremden Kennung träfe die Forderung sonst ein unbeteiligtes Kind und die
 // Aussonderung ein Exemplar, das nie verliehen war. Eine Ausleihe ohne Buch ist eine
-// Geräteausleihe und bekommt ErrAusleiheOhneBuch.
+// Geräteausleihe und bekommt ErrAusleiheOhneBuch. ErrAusleiheWeg heißt, dass ein anderer Platz
+// den Titel samt Ausleihe gelöscht hat, während der Dialog offen stand.
 //
 // Ein Kollege bekommt keine Forderung: Der Bescheid ist ein Schreiben an
 // Erziehungsberechtigte, und über den Ersatz einer Lehrkraft entscheidet die Schulleitung.
@@ -149,15 +150,19 @@ type schadensAusleihe struct {
 func ladeSchadensAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (schadensAusleihe, error) {
 	var a schadensAusleihe
 	var exemplarID, geraetID *string
-	if err := tx.QueryRow(ctx, `
+	err := tx.QueryRow(ctx, `
 		SELECT a.schueler_id, a.exemplar_id::text, a.geraet_id::text, a.rueckgabe_am IS NOT NULL,
 		       COALESCE(e.ist_ausgesondert, NOT g.ist_ausleihbar, false)
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON e.id = a.exemplar_id
 		LEFT JOIN geraete g ON g.id = a.geraet_id
 		WHERE a.id = $1 FOR UPDATE OF a`, meldung.ausleiheID,
-	).Scan(&a.schuelerID, &exemplarID, &geraetID, &a.zurueck, &a.stillgelegt); err != nil {
-		return a, err // pgx.ErrNoRows: Ausleihe existiert nicht
+	).Scan(&a.schuelerID, &exemplarID, &geraetID, &a.zurueck, &a.stillgelegt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return a, ErrAusleiheWeg
+	}
+	if err != nil {
+		return a, err
 	}
 	switch {
 	case exemplarID != nil:

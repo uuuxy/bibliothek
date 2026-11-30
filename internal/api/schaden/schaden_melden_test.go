@@ -37,6 +37,8 @@ func TestSchadenMelden_Meldungen(t *testing.T) {
 			"Exemplar wurde zwischenzeitlich neu ausgeliehen. Bitte den Vorgang neu laden."},
 		{"inzwischen zurück", repository.ErrAusleiheInzwischenZurueck, http.StatusConflict,
 			"Ein gewähltes Buch ist inzwischen zurückgegeben. Bitte den Dialog neu öffnen."},
+		{"gelöscht", repository.ErrAusleiheWeg, http.StatusConflict,
+			"Diese Ausleihe gibt es nicht mehr. Bitte die Akte neu laden."},
 		{"Geräteausleihe", repository.ErrAusleiheOhneBuch, http.StatusConflict,
 			"Verlust und Schaden lassen sich hier nur für ein ausgeliehenes Buch buchen, nicht für ein Gerät"},
 		{"Störung", errors.New("verbindung abgerissen"), http.StatusInternalServerError,
