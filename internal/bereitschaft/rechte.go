@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/repository"
 )
 
 // pruefeAdminKonten zeigt, wer Vollzugriff hat und die Alarm-Mails erhält, damit ein
@@ -30,11 +31,18 @@ func pruefeAdminKonten(l Lage) Befund {
 		if len(l.AdminKonten) == 1 {
 			konten, ziel = "Admin-Konto", "Die Kritisch-Alarme gehen an dieses Konto"
 		}
-		if strings.TrimSpace(l.AlarmEmpfaenger) != "" {
-			ziel = "Die Kritisch-Alarme gehen an die konfigurierten Empfänger: " + l.AlarmEmpfaenger
+		adressen, keineAdresse := repository.LeseAlarmEmpfaenger(l.AlarmEmpfaenger)
+		if len(adressen) > 0 {
+			ziel = "Die Kritisch-Alarme gehen an die konfigurierten Empfänger: " + strings.Join(adressen, ", ")
 		}
 		b.Befund = fmt.Sprintf("%d %s mit Vollzugriff: %s. %s.",
 			len(l.AdminKonten), konten, strings.Join(l.AdminKonten, "; "), ziel)
+		if len(keineAdresse) > 0 {
+			b.Stufe = StufeWarnung
+			b.Befund += " Keine Mailadresse unter den Alarm-Empfängern: " + strings.Join(keineAdresse, ", ") + "."
+			b.Folge = "Dorthin geht keine Alarm-Mail"
+			b.Abhilfe = "Unter Einstellungen → Erreichbarkeit & Alarme die Alarm-Empfänger berichtigen"
+		}
 	}
 	return b
 }

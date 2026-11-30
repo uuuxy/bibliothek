@@ -68,7 +68,7 @@ func (t *Tueren) schreibeEinstellungen(w http.ResponseWriter, r *http.Request, e
 	if err := req.PruefeZahlen(); err != nil {
 		return einstellungAbgelehnt(err)
 	}
-	if err := normalisiereLernmittelAngaben(&req); err != nil {
+	if err := normalisiereAngaben(&req); err != nil {
 		return einstellungAbgelehnt(err)
 	}
 
@@ -89,9 +89,10 @@ func (t *Tueren) schreibeEinstellungen(w http.ResponseWriter, r *http.Request, e
 	return nil
 }
 
-// normalisiereLernmittelAngaben bringt Sommerferien und Eingangsjahrgänge in Normalform. An ihnen hängt jede Lernmittel-Frist: Unlesbares wird nicht gespeichert, statt
-// beim Lesen still auf die Vorgabe zurückzufallen.
-func normalisiereLernmittelAngaben(req *repository.EinstellungenPatch) error {
+// normalisiereAngaben bringt Sommerferien, Eingangsjahrgänge und Alarm-Empfänger in Normalform. An den
+// ersten hängt jede Lernmittel-Frist, an den letzten, ob ein Alarm jemanden erreicht: Unlesbares wird nicht
+// gespeichert, statt beim Lesen still auf die Vorgabe zurückzufallen.
+func normalisiereAngaben(req *repository.EinstellungenPatch) error {
 	if req.Sommerferien != nil {
 		norm, err := lmfplan.NormalisiereSommerferien(*req.Sommerferien)
 		if err != nil {
@@ -105,6 +106,13 @@ func normalisiereLernmittelAngaben(req *repository.EinstellungenPatch) error {
 			return err
 		}
 		req.LMFEingangsjahrgaenge = &norm
+	}
+	if req.AlarmEmpfaenger != nil {
+		norm, err := repository.NormalisiereAlarmEmpfaenger(*req.AlarmEmpfaenger)
+		if err != nil {
+			return err
+		}
+		req.AlarmEmpfaenger = &norm
 	}
 	return nil
 }

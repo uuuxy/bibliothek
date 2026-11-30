@@ -102,7 +102,7 @@ type Lage struct {
 	// Aktive Admin-Konten („Name (Mail)"). nil: nicht lesbar.
 	AdminKonten []string
 
-	// AlarmEmpfaenger ist die Einstellung alarm_empfaenger, durch Komma getrennt. Leer gehen
+	// AlarmEmpfaenger ist die Einstellung alarm_empfaenger (repository.LeseAlarmEmpfaenger). Leer gehen
 	// die Kritisch-Alarme an alle aktiven Admin-Konten.
 	AlarmEmpfaenger string
 	// AlarmWarnungen ist die Einstellung alarm_warnungen: Die Mail nennt dann auch Warnungen.

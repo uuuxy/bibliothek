@@ -40,7 +40,8 @@ func TestEinstellungenSpeichern_NormalformUndProtokoll(t *testing.T) {
 		return w
 	}
 	// Die Werte liegen in einer Tabelle, die kein Test leert: Der Stand davor kommt zurück.
-	vorher := map[string]string{"sommerferien": wert("sommerferien"), "lmf_eingangsjahrgaenge": wert("lmf_eingangsjahrgaenge")}
+	vorher := map[string]string{"sommerferien": wert("sommerferien"), "lmf_eingangsjahrgaenge": wert("lmf_eingangsjahrgaenge"),
+		"alarm_empfaenger": wert("alarm_empfaenger")}
 	t.Cleanup(func() {
 		for schluessel, alt := range vorher {
 			if _, err := pool.Exec(context.Background(), `DELETE FROM system_einstellungen WHERE schluessel = $1`, schluessel); err != nil {
@@ -91,7 +92,7 @@ func TestEinstellungenSpeichern_NormalformUndProtokoll(t *testing.T) {
 		t.Fatalf("%d Protokolleinträge nach drei Ablehnungen", n)
 	}
 
-	rec := speichere(`{"sommerferien":" [ {\"jahr\":2032,\"von\":\"2032-07-05\",\"bis\":\"2032-08-13\"}, {\"jahr\":2031,\"von\":\"2031-07-07\",\"bis\":\"2031-08-15\"} ] ","lmf_eingangsjahrgaenge":" 7 ; 05 "}`)
+	rec := speichere(`{"sommerferien":" [ {\"jahr\":2032,\"von\":\"2032-07-05\",\"bis\":\"2032-08-13\"}, {\"jahr\":2031,\"von\":\"2031-07-07\",\"bis\":\"2031-08-15\"} ] ","lmf_eingangsjahrgaenge":" 7 ; 05 ","alarm_empfaenger":" it@schule.example;leitung@schule.example "}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("gültige Angaben: Status %d, erwartet 200: %s", rec.Code, rec.Body.String())
 	}
@@ -101,6 +102,9 @@ func TestEinstellungenSpeichern_NormalformUndProtokoll(t *testing.T) {
 	}
 	if got := wert("lmf_eingangsjahrgaenge"); got != "5, 7" {
 		t.Errorf("Eingangsjahrgänge gespeichert als %q, erwartet %q", got, "5, 7")
+	}
+	if got := wert("alarm_empfaenger"); got != "it@schule.example, leitung@schule.example" {
+		t.Errorf("Alarm-Empfänger gespeichert als %q, erwartet mit Komma getrennt", got)
 	}
 	if n := pgtest.ZaehleZeilen(t, pool, `
 		SELECT count(*) FROM audit_logs

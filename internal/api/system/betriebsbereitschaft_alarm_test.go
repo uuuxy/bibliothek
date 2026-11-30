@@ -6,6 +6,8 @@ import (
 
 	"bibliothek/internal/bereitschaft"
 	"bibliothek/internal/repository"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 // Der Alarm-Formatter als reine Funktion: Kritisches kommt mit allen vier Angaben
@@ -218,6 +220,19 @@ func TestWaehleAlarmEmpfaenger(t *testing.T) {
 			t.Errorf("Beschreibung unvollständig: %q", beschreibung)
 		}
 	})
+
+	// Der Versand nimmt je Mail eine Adresse an: Ungetrennt käme der Alarm bei niemandem an.
+	for _, verteiler := range []string{"it@schule.de; leitung@schule.de", "it@schule.de leitung@schule.de", "it@schule.de, leitung, leitung@schule.de"} {
+		t.Run(verteiler, func(t *testing.T) {
+			an, beschreibung := waehleAlarmEmpfaenger(verteiler, admins)
+			if diff := cmp.Diff([]string{"it@schule.de", "leitung@schule.de"}, an); diff != "" {
+				t.Errorf("waehleAlarmEmpfaenger (-erwartet +ist):\n%s", diff)
+			}
+			if want := "die konfigurierten Alarm-Empfänger: it@schule.de; leitung@schule.de"; beschreibung != want {
+				t.Errorf("waehleAlarmEmpfaenger: Beschreibung %q, erwartet %q", beschreibung, want)
+			}
+		})
+	}
 
 	t.Run("nur Müll ohne At -> Rückfall statt stummem Verteiler", func(t *testing.T) {
 		an, _ := waehleAlarmEmpfaenger("kaputt, nochkaputter", admins)

@@ -345,6 +345,21 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			enthaelt: "Kein aktives Admin-Konto",
 		},
 		{
+			// Den Eintrag verwirft der Versand; ohne eine gültige Adresse geht der Alarm an alle Admins.
+			name:     "Alarm-Empfänger ohne Adresse",
+			aendere:  func(l *Lage) { l.AlarmEmpfaenger = "it, leitung" },
+			bereich:  "Admin-Konten",
+			stufe:    StufeWarnung,
+			enthaelt: "Die Kritisch-Alarme gehen an dieses Konto. Keine Mailadresse unter den Alarm-Empfängern: it, leitung.",
+		},
+		{
+			name:     "ein Alarm-Empfänger ohne Adresse",
+			aendere:  func(l *Lage) { l.AlarmEmpfaenger = "it.schule.example; leitung@schule.example" },
+			bereich:  "Admin-Konten",
+			stufe:    StufeWarnung,
+			enthaelt: "die konfigurierten Empfänger: leitung@schule.example. Keine Mailadresse unter den Alarm-Empfängern: it.schule.example.",
+		},
+		{
 			name:     "Live-Rechte nicht lesbar",
 			aendere:  func(l *Lage) { l.RechteLive = nil },
 			bereich:  "Rechte-Vorgabe",
@@ -542,5 +557,14 @@ func TestPruefe_JederBereichKommtEinmalVor(t *testing.T) {
 	}
 	if len(gesehen) < 20 {
 		t.Fatalf("nur %d Bereiche geprüft, die Selbstprüfung hat 21", len(gesehen))
+	}
+}
+
+// Ein Verteiler mit Strichpunkt, wie ein Mailprogramm ihn schreibt, gilt: Die Seite nennt jede Adresse.
+func TestAlarmEmpfaengerMitStrichpunkt(t *testing.T) {
+	b := pruefeAdminKonten(Lage{AdminKonten: []string{"A (a@schule.example)"}, AlarmEmpfaenger: "it@schule.example; leitung@schule.example"})
+	want := "1 Admin-Konto mit Vollzugriff: A (a@schule.example). Die Kritisch-Alarme gehen an die konfigurierten Empfänger: it@schule.example, leitung@schule.example."
+	if b.Stufe != StufeOK || b.Befund != want || b.Folge != "" || b.Abhilfe != "" {
+		t.Errorf("pruefeAdminKonten = %+v, erwartet ok und %q", b, want)
 	}
 }
