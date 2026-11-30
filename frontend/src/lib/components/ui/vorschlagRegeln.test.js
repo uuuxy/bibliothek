@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { passendeVorschlaege, vorschlagTaste } from './vorschlagRegeln.js';
+import { passendeVorschlaege, vorschlagTaste, zeileZuVorschlag } from './vorschlagRegeln.js';
 
 const werte = (/** @type {{ wert: string }[]} */ liste) => liste.map((v) => v.wert);
 
@@ -30,6 +30,44 @@ describe('passendeVorschlaege', () => {
 
 	it('gibt ohne Treffer eine leere Liste zurück', () => {
 		expect(passendeVorschlaege(signaturen, 'xyz')).toEqual([]);
+	});
+
+	it('sucht in der Zeile, wo sie mehr sagt als der Wert, die mit dem Text beginnen zuerst', () => {
+		const benannt = [
+			{ wert: 'Nat', text: 'Nat · Wind und Wetter' },
+			{ wert: 'Kri', text: 'Kri · Krimi' },
+			{ wert: 'Wi', text: 'Wi · Wirtschaft' }
+		];
+		expect(werte(passendeVorschlaege(benannt, 'krimi'))).toEqual(['Kri']);
+		expect(werte(passendeVorschlaege(benannt, 'wi'))).toEqual(['Wi', 'Nat']);
+		expect(werte(passendeVorschlaege(benannt, 'kri'))).toEqual(['Kri']);
+	});
+
+	it('hängt die Zeile, die anlegt, hinten an, auch wenn sonst nichts passt', () => {
+		expect(passendeVorschlaege(signaturen, 'sdk', 'Anlegen')).toEqual([
+			{ wert: 'Sdk 2' },
+			{ wert: '', text: 'Anlegen' }
+		]);
+		expect(passendeVorschlaege(signaturen, 'xyz', 'Anlegen')).toEqual([
+			{ wert: '', text: 'Anlegen' }
+		]);
+	});
+});
+
+describe('zeileZuVorschlag', () => {
+	it('zeigt den Text, sonst den Wert, und kennzeichnet die Zeile, die anlegt', () => {
+		expect(zeileZuVorschlag({ wert: 'Kri', text: 'Kri · Krimi', zusatz: '3 Titel' })).toEqual({
+			value: 'Kri',
+			label: 'Kri · Krimi',
+			zusatz: '3 Titel',
+			neu: false
+		});
+		expect(zeileZuVorschlag({ wert: 'Sk' }).label).toBe('Sk');
+		expect(zeileZuVorschlag({ wert: '', text: 'Anlegen' })).toMatchObject({
+			value: '',
+			label: 'Anlegen',
+			neu: true
+		});
 	});
 });
 

@@ -5,26 +5,26 @@
      from a long list.“ Getippt werden darf auch, was die Liste nicht kennt („Some variations can
      accept user-entered input“, material-components-android, Exposed dropdown menu).
 
-     Kein <datalist>, weil dessen Liste der Browser zeichnet: Systemschrift, keine Höchsthöhe,
-     eine lange Liste setzt Chrome neben das Feld über die Seite. Kein Feld oder Select, weil
-     Feld an der 200-Zeilen-Marke steht und Select nur aus der Liste wählt. -->
+     Kein <datalist>: Seine Liste zeichnet der Browser, in Systemschrift und ohne Höchsthöhe, und
+     Chrome setzt eine lange neben das Feld über die Seite. Kein Select: Es wählt nur aus der Liste. -->
 <script>
 	import Icon from './Icon.svelte';
 	import Feld from './Feld.svelte';
 	import SelectListe from './SelectListe.svelte';
 	import { berechneBox } from './selectGeometrie.js';
 	import { folgeLage } from './lageFolgen.js';
-	import { passendeVorschlaege, vorschlagTaste } from './vorschlagRegeln.js';
+	import { passendeVorschlaege, vorschlagTaste, zeileZuVorschlag } from './vorschlagRegeln.js';
 
 	/**
-	 * vorschlaege: die Werte zur Wahl; `zusatz` steht rechts im Eintrag (etwa „21 Titel“).
+	 * vorschlaege: die Werte zur Wahl. neu: die letzte Zeile der Liste, sie legt an, was getippt ist.
 	 * onwaehlen: meldet eine Wahl aus der Liste (ChipFeld macht daraus sofort einen Chip). vorschau
 	 * zeichnet, was hinter dem markierten Wert steht, neben der Liste (ui/MenueVorschau).
 	 * onkeydown bekommt nur Tasten, die die Liste nicht verbraucht hat. Alles Weitere (etikett,
 	 * hint, placeholder, required …) geht an Feld.
 	 * @type {{
 	 *   value?: string | null,
-	 *   vorschlaege?: Array<{ wert: string, zusatz?: string }>,
+	 *   vorschlaege?: import('./vorschlagRegeln.js').Vorschlag[],
+	 *   neu?: { text: string, tat: () => void },
 	 *   element?: HTMLInputElement,
 	 *   vorschau?: import('svelte').Snippet<[string]>,
 	 *   onwaehlen?: (wert: string) => void,
@@ -36,6 +36,7 @@
 	let {
 		value = $bindable(),
 		vorschlaege = [],
+		neu = undefined,
 		element = $bindable(),
 		id = undefined,
 		disabled = false,
@@ -61,7 +62,7 @@
 	let aktiv = $state(-1);
 	let box = $state({ left: 0, top: 0, breite: 0 });
 
-	const treffer = $derived(passendeVorschlaege(vorschlaege, value ?? ''));
+	const treffer = $derived(passendeVorschlaege(vorschlaege, value ?? '', neu?.text));
 	const sichtbar = $derived(
 		!disabled &&
 			treffer.length > 0 &&
@@ -79,7 +80,7 @@
 		return folgeLage(
 			() => element,
 			() => {
-				if (element) box = berechneBox(element, treffer.length);
+				if (element) box = berechneBox(element, treffer.length, !!neu && treffer.length > 1);
 			}
 		);
 	});
@@ -93,8 +94,9 @@
 	function waehlen(i) {
 		const v = treffer[i];
 		if (!v) return;
-		value = v.wert;
 		schliessen();
+		if (v.wert === '') return neu?.tat();
+		value = v.wert;
 		element?.focus();
 		onwaehlen?.(v.wert);
 	}
@@ -160,8 +162,8 @@
 	{...rest}
 >
 	{#snippet nachlaufend()}
-		<!-- M3, Text fields: „A dropdown arrow indicates that a text field has a nested selection
-		     component.“ Er zeigt die Liste auch ohne Tippen; der Fokus bleibt dabei im Feld. -->
+		<!-- M3, Text fields: „A dropdown arrow indicates … a nested selection component.“ Er zeigt
+		     die Liste auch ohne Tippen; der Fokus bleibt dabei im Feld. -->
 		{#if vorschlaege.length && !disabled}
 			<button
 				type="button"
@@ -184,7 +186,7 @@
 
 {#if sichtbar}
 	<SelectListe
-		options={treffer.map((v) => ({ value: v.wert, label: v.wert, zusatz: v.zusatz }))}
+		options={treffer.map(zeileZuVorschlag)}
 		value={value ?? ''}
 		{aktiv}
 		{box}

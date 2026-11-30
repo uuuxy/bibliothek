@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, waitFor, fireEvent } from '@testing-library/svelte';
 
-vi.mock('../../../../lib/utils/signaturen.js', () => ({
+vi.mock('../../../../lib/utils/signaturen.js', async (original) => ({
+	.../** @type {any} */ (await original()),
 	ladeSignaturen: vi.fn(async () => [
-		{ signatur: 'Ma', titel: 3 },
-		{ signatur: 'De', titel: 9 }
+		{ signatur: 'Ma', name: 'Mathematik', titel: 3 },
+		{ signatur: 'De', name: '', titel: 9 }
 	])
 }));
 
@@ -21,6 +22,6 @@ describe('SignaturFeld', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Vorschläge zeigen' }));
 		expect(
 			screen.getAllByRole('option').map((o) => o.textContent?.replace(/\s+/g, ' ').trim())
-		).toEqual(['Ma 3 Titel', 'De 9 Titel']);
+		).toEqual(['Ma · Mathematik 3 Titel', 'De 9 Titel']);
 	});
 });

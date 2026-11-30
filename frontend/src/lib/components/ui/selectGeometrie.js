@@ -10,13 +10,18 @@ export const ZEILE = 48;
 /** Höchsthöhe der Liste in px — darüber wird gescrollt (max-h-80). */
 export const LISTE_MAX = 320;
 
+/** Was die Trennlinie vor der letzten Zeile dazunimmt: 1 px und je 8 px darüber und darunter. */
+export const TRENNLINIE = 17;
+
 /**
  * @param {HTMLElement} ausloeser
  * @param {number} anzahl Zahl der Einträge
+ * @param {boolean} [mitLinie] vor dem letzten Eintrag steht eine Trennlinie
  * @returns {{ left: number, top: number, breite: number }}
  */
-export function berechneBox(ausloeser, anzahl) {
-	return lageUnter(ausloeser, Math.min(LISTE_MAX, anzahl * ZEILE + 16));
+export function berechneBox(ausloeser, anzahl, mitLinie = false) {
+	const hoehe = anzahl * ZEILE + 16 + (mitLinie ? TRENNLINIE : 0);
+	return lageUnter(ausloeser, Math.min(LISTE_MAX, hoehe));
 }
 
 /**

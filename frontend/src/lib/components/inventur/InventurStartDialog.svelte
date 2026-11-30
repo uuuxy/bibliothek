@@ -17,6 +17,8 @@
 	import Radio from '../ui/Radio.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
+	import { signaturVorschlaege } from '../../utils/signaturen.js';
+	import { anzahlText } from '../../utils/format.js';
 
 	const KLASSEN = [
 		{ value: '', label: 'Alle Klassen' },
@@ -108,9 +110,8 @@
 				in:slide={{ duration: 250, easing: standardDecelerate }}
 				out:slide={{ duration: 200, easing: standardAccelerate }}
 			>
-				<!-- Freie Eingabe mit Vorschlagsliste: Die Signatur wird als Präfix gelesen,
-				     „LMF Deu 7" erfasst also auch „LMF Deu 7 / Bie". Eine reine Auswahlliste
-				     könnte nur vorhandene Werte anbieten und damit kein ganzes Regal. -->
+				<!-- Freie Eingabe mit Vorschlagsliste: Was es als Signatur nicht gibt („LMF"), meint
+				     alle, die so beginnen. Eine reine Auswahlliste böte nur die vorhandenen an. -->
 				<Pflichthinweis />
 				<VorschlagFeld
 					id="inv-signatur"
@@ -118,14 +119,14 @@
 					aria-required="true"
 					ungueltig={verlangt && signaturFehlt}
 					bind:value={ablauf.gewaehlteSignatur}
-					vorschlaege={ablauf.signaturen.map((s) => ({
-						wert: s.signatur,
-						zusatz: `${s.exemplare} ${s.exemplare === 1 ? 'Exemplar' : 'Exemplare'}`
-					}))}
+					vorschlaege={signaturVorschlaege(
+						ablauf.signaturen.filter((s) => s.exemplare > 0),
+						(s) => anzahlText(s.exemplare, 'Exemplar', 'Exemplare')
+					)}
 					placeholder="z. B. LMF Deu 7"
 					hint={verlangt && signaturFehlt
 						? 'Bitte die Signatur eintragen'
-						: 'Erfasst alles, was mit dieser Signatur beginnt, „LMF Deu 7“ also auch „LMF Deu 7 / Bie“'}
+						: 'Eine Signatur zählt ihre Bücher, ein Anfang wie „LMF“ alle, die so beginnen'}
 				>
 					{#snippet vorschau(/** @type {string} */ wert)}
 						<SignaturCoverVorschau signatur={wert} />

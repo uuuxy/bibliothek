@@ -23,6 +23,12 @@ describe('berechneBox', () => {
 		expect(berechneBox(feld(500), 3).top).toBe(500 - 160 - 4);
 	});
 
+	it('rechnet die Trennlinie vor dem letzten Eintrag mit', () => {
+		// Drei Einträge sind 160 px hoch, mit Linie 177 px; unter dem Feld bleiben 174 px.
+		expect(berechneBox(feld(390), 3).top).toBe(430);
+		expect(berechneBox(feld(390), 3, true).top).toBe(390 - 177 - 4);
+	});
+
 	it('rückt ins Fenster, wenn die Liste weder darunter noch darüber passt', () => {
 		// Zehn Einträge: 320 px. Unter dem Feld 314 px, darüber 250 px. Nach unten geöffnet lag
 		// der letzte Eintrag 10 px unter dem Fensterrand.

@@ -4,31 +4,45 @@
  *  Taste tut, geht leicht still kaputt und ist ohne gerendertes Bauteil prüfbar. */
 
 /**
- * Die Vorschläge zum getippten Text: erst die, die mit ihm beginnen, dann die, die ihn
+ * Ein Vorschlag: sein Wert, der Text der Zeile, wo er mehr sagt als der Wert („Kri · Krimi"), und
+ * was rechts in der Zeile steht. Der leere Wert gehört der Zeile, die anlegt (siehe `neu`).
+ * @typedef {{ wert: string, text?: string, zusatz?: string }} Vorschlag
+ */
+
+/**
+ * Die Vorschläge zum getippten Text: erst die, deren Zeile mit ihm beginnt, dann die, die ihn
  * enthalten, jeweils in der Reihenfolge des Aufrufers. Groß- und Kleinschreibung zählt nicht,
  * ein leerer Text lässt alle stehen. Jeder Wert kommt nur einmal vor, weil die Liste ihre
- * Zeilen nach ihm schlüsselt.
- * @template {{ wert: string }} V
- * @param {V[]} vorschlaege
+ * Zeilen nach ihm schlüsselt. `neu` ist der Text der letzten Zeile, die anlegt, was getippt ist.
+ * @param {Vorschlag[]} vorschlaege
  * @param {string} text
- * @returns {V[]}
+ * @param {string} [neu]
+ * @returns {Vorschlag[]}
  */
-export function passendeVorschlaege(vorschlaege, text) {
+export function passendeVorschlaege(vorschlaege, text, neu = '') {
 	const gesucht = text.trim().toLocaleLowerCase('de');
 	const gesehen = new Set();
-	/** @type {V[]} */
+	/** @type {Vorschlag[]} */
 	const vorn = [];
-	/** @type {V[]} */
+	/** @type {Vorschlag[]} */
 	const dahinter = [];
 	for (const v of vorschlaege) {
 		if (gesehen.has(v.wert)) continue;
 		gesehen.add(v.wert);
-		const wert = v.wert.toLocaleLowerCase('de');
-		if (wert.startsWith(gesucht)) vorn.push(v);
-		else if (wert.includes(gesucht)) dahinter.push(v);
+		const zeile = (v.text ?? v.wert).toLocaleLowerCase('de');
+		if (zeile.startsWith(gesucht)) vorn.push(v);
+		else if (zeile.includes(gesucht)) dahinter.push(v);
 	}
-	return [...vorn, ...dahinter];
+	return [...vorn, ...dahinter, ...(neu ? [{ wert: '', text: neu }] : [])];
 }
+
+/** Die Zeile der Liste zu einem Vorschlag (SelectListe). @param {Vorschlag} v */
+export const zeileZuVorschlag = (v) => ({
+	value: v.wert,
+	label: v.text ?? v.wert,
+	zusatz: v.zusatz,
+	neu: v.wert === ''
+});
 
 /**
  * @typedef {{
