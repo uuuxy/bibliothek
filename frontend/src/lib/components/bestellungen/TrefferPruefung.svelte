@@ -132,7 +132,7 @@
 			id="stagedSignaturInput"
 			bind:value={signatur}
 			vorschlaege={vorhandene.map((s) => ({ wert: s.signatur, zusatz: `${s.titel} Titel` }))}
-			onwaehlen={(wert) => (signatur = signaturMitKuerzel(wert, treffer.autor))}
+			onwaehlen={(wert) => (signatur = signaturMitKuerzel(wert, treffer.autor, treffer.titel))}
 			placeholder="Regaladresse wählen"
 			feld="font-medium"
 		>

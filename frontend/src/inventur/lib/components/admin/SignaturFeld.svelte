@@ -41,7 +41,7 @@
 	aria-required={pflicht || undefined}
 	bind:value={formular.signatur}
 	vorschlaege={vorhandene.map((s) => ({ wert: s.signatur, zusatz: `${s.titel} Titel` }))}
-	onwaehlen={(wert) => (formular.signatur = signaturMitKuerzel(wert, formular.author))}
+	onwaehlen={(wert) => (formular.signatur = signaturMitKuerzel(wert, formular.author, formular.title))}
 	placeholder={beispiele ? `z. B. ${beispiele}` : 'Signatur des Regals'}
 	required={pflicht}
 	ungueltig={fehlt}
