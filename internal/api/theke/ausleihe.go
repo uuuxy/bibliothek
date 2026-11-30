@@ -119,7 +119,7 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 		return
 	}
 
-	_, gesetzteFrist, err := repository.VerlaengereAusleihe(ctx, tx, ausleiheID, neueFrist)
+	leserID, gesetzteFrist, err := repository.VerlaengereAusleihe(ctx, tx, ausleiheID, neueFrist)
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("einzel-verlängerung: %w", err))
 		return
@@ -128,6 +128,7 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("abschluss der einzel-verlängerung: %w", err))
 		return
 	}
+	t.MeldeAusleihAenderung(leserID)
 	t.protokolliereUeberfaelligVerlaengert(ctx, ausleiheID, alteFrist, gesetzteFrist, jetzt)
 
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{
@@ -259,7 +260,7 @@ func (t *Tueren) setzeAusleihFrist(w http.ResponseWriter, r *http.Request, proto
 		return
 	}
 
-	id, gesetzteFrist, err := repository.SetzeAusleihFrist(ctx, t.DB.Pool, ausleiheID, neuesDatum)
+	leserID, gesetzteFrist, err := repository.SetzeAusleihFrist(ctx, t.DB.Pool, ausleiheID, neuesDatum)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungAusleiheNichtGefunden, nil)
@@ -275,11 +276,13 @@ func (t *Tueren) setzeAusleihFrist(w http.ResponseWriter, r *http.Request, proto
 		return
 	}
 
+	t.MeldeAusleihAenderung(leserID)
+
 	// Eine von Hand gesetzte Frist ist ein Eingriff in eine Sanktion (Mahnfristen, Sperre durch
 	// das Programm); sie gehört ins Protokoll wie das Übergehen beim Ausleihen (OVERRIDE_BLOCK).
 	// Der Eingriff gilt auch, wenn das Protokoll klemmt; der Fehlversuch steht dann im Log.
 	if protokollFehler := protokollAbfragen.ProtokolliereAdminAktion(ctx, claims.KontoID, "FRIST_OVERRIDE", "", map[string]any{
-		"ausleihe_id": id,
+		"ausleihe_id": ausleiheID,
 		"neue_frist":  gesetzteFrist.Format(time.RFC3339),
 	}); protokollFehler != nil {
 		slog.Error("Audit für Frist-Überschreibung fehlgeschlagen", "fehler", protokollFehler)

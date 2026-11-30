@@ -11,10 +11,14 @@ package lernmittel
 // aus, was der Empfänger nicht ohnehin abrufen darf.
 
 // meldeLMFPlanGeaendert sagt allen offenen Ansichten, dass sie den Plan neu holen
-// sollen. Aufrufen nach dem erfolgreichen Schreiben: ein Signal auf einen Schreibweg,
-// der noch scheitern kann, schickte alle Ansichten auf den alten Stand zurück.
-func (t *Tueren) meldeLMFPlanGeaendert() {
+// sollen, und wenn er Fristen bewegt hat, auch Akten und Mahnliste. Aufrufen nach dem
+// erfolgreichen Schreiben: ein Signal auf einen Schreibweg, der noch scheitern kann,
+// schickte alle Ansichten auf den alten Stand zurück.
+func (t *Tueren) meldeLMFPlanGeaendert(fristenAngepasst int64) {
 	if t.Broker != nil {
 		t.Broker.Verteile("lmf-plan", "{}")
+	}
+	if fristenAngepasst > 0 {
+		t.MeldeAusleihAenderung("")
 	}
 }

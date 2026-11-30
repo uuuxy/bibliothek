@@ -20,8 +20,8 @@ type meldeAttrappe struct {
 	err error
 }
 
-func (a meldeAttrappe) Melde(context.Context, string, string, string, repository.SchadensArt, betrag.Cent) (string, error) {
-	return "", a.err
+func (a meldeAttrappe) Melde(context.Context, string, string, string, repository.SchadensArt, betrag.Cent) (string, string, error) {
+	return "", "", a.err
 }
 
 // Hat sich die Lage geändert, während die Akte offen stand, antwortet die Tür mit 409 und dem
@@ -65,9 +65,9 @@ func TestSchadenMelden_Meldungen(t *testing.T) {
 // zaehlendeMeldung zählt die Aufrufe von Melde und nimmt jeden Betrag an.
 type zaehlendeMeldung struct{ aufrufe *int }
 
-func (a zaehlendeMeldung) Melde(context.Context, string, string, string, repository.SchadensArt, betrag.Cent) (string, error) {
+func (a zaehlendeMeldung) Melde(context.Context, string, string, string, repository.SchadensArt, betrag.Cent) (string, string, error) {
 	*a.aufrufe++
-	return "s-1", nil
+	return "s-1", "l-1", nil
 }
 
 // Ein negativer Betrag scheiterte erst an check_positive_amount, als 500 ohne Grund. 0 € bleibt

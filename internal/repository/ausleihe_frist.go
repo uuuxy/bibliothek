@@ -43,18 +43,19 @@ func LadeFristDerOffenenAusleihe(ctx context.Context, db Datenbank, ausleiheID s
 
 // VerlaengereAusleihe setzt die neue Frist einer offenen Ausleihe und beginnt die Mahnfolge
 // neu: Sonst überspränge dasselbe Buch beim nächsten Überziehen die erste Mahnstufe. Liefert
-// Kennung und gespeicherte Frist; pgx.ErrNoRows, wenn die Ausleihe nicht mehr offen ist.
-func VerlaengereAusleihe(ctx context.Context, db Datenbank, ausleiheID string, neueFrist time.Time) (id string, frist time.Time, err error) {
+// den Leser (leer, wenn sie von ihm getrennt ist) und die gespeicherte Frist; pgx.ErrNoRows, wenn die
+// Ausleihe nicht mehr offen ist.
+func VerlaengereAusleihe(ctx context.Context, db Datenbank, ausleiheID string, neueFrist time.Time) (leserID string, frist time.Time, err error) {
 	q := `
 			UPDATE ausleihen
 			SET rueckgabe_frist = $2,
 			    mahnstufe = 0,
 			    letztes_mahndatum = NULL
 			WHERE id = $1 AND rueckgabe_am IS NULL
-			RETURNING id, rueckgabe_frist
+			RETURNING coalesce(schueler_id::text, ''), rueckgabe_frist
 		`
-	err = db.QueryRow(ctx, q, ausleiheID, neueFrist).Scan(&id, &frist)
-	return id, frist, err
+	err = db.QueryRow(ctx, q, ausleiheID, neueFrist).Scan(&leserID, &frist)
+	return leserID, frist, err
 }
 
 // FristVorDerAusleihe heißt: Die Frist von Hand läge vor dem Zeitpunkt der Ausleihe.
@@ -66,12 +67,12 @@ func (e *FristVorDerAusleihe) Error() string {
 	return "frist vor der ausleihe vom " + e.Ausgeliehen.Format(time.RFC3339)
 }
 
-// SetzeAusleihFrist setzt die Frist einer offenen Ausleihe von Hand und liefert Kennung und
-// gespeicherte Frist; pgx.ErrNoRows, wenn die Ausleihe nicht mehr offen ist, und
-// *FristVorDerAusleihe für ein Datum vor der Ausleihe. Ein vorgezogenes Datum (Rückruf) lässt die
+// SetzeAusleihFrist setzt die Frist einer offenen Ausleihe von Hand und liefert den Leser wie
+// VerlaengereAusleihe und die gespeicherte Frist; pgx.ErrNoRows, wenn die Ausleihe nicht mehr offen ist,
+// und *FristVorDerAusleihe für ein Datum vor der Ausleihe. Ein vorgezogenes Datum (Rückruf) lässt die
 // Mahnstufe unberührt; eine neue Frist in der Zukunft macht die Ausleihe wie bei der Verlängerung
 // wieder „nicht überfällig" und beginnt die Mahnfolge neu.
-func SetzeAusleihFrist(ctx context.Context, db Datenbank, ausleiheID string, neueFrist time.Time) (id string, frist time.Time, err error) {
+func SetzeAusleihFrist(ctx context.Context, db Datenbank, ausleiheID string, neueFrist time.Time) (leserID string, frist time.Time, err error) {
 	var ausgeliehen time.Time
 	if err := db.QueryRow(ctx, `SELECT ausgeliehen_am FROM ausleihen WHERE id = $1 AND rueckgabe_am IS NULL`,
 		ausleiheID).Scan(&ausgeliehen); err != nil {
@@ -86,10 +87,10 @@ func SetzeAusleihFrist(ctx context.Context, db Datenbank, ausleiheID string, neu
 			    mahnstufe = CASE WHEN $1 > CURRENT_TIMESTAMP THEN 0 ELSE mahnstufe END,
 			    letztes_mahndatum = CASE WHEN $1 > CURRENT_TIMESTAMP THEN NULL ELSE letztes_mahndatum END
 			WHERE id = $2 AND rueckgabe_am IS NULL
-			RETURNING id, rueckgabe_frist
+			RETURNING coalesce(schueler_id::text, ''), rueckgabe_frist
 		`
-	err = db.QueryRow(ctx, q, neueFrist, ausleiheID).Scan(&id, &frist)
-	return id, frist, err
+	err = db.QueryRow(ctx, q, neueFrist, ausleiheID).Scan(&leserID, &frist)
+	return leserID, frist, err
 }
 
 // VerlaengereLernmittelDerKlasse setzt die Frist der offenen Lernmittel-Ausleihen einer Klasse

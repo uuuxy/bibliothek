@@ -82,7 +82,7 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 	geaendert := von != req.Mittel
 	if geaendert {
 		t.protokolliereMittelKorrektur(r, id, von, req.Mittel, grund)
-		t.meldeBestellstand()
+		t.MeldeBestellstand()
 	}
 
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{

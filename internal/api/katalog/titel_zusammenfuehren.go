@@ -53,6 +53,9 @@ func (t *Tueren) FuehreTitelZusammen(protokollAbfragen *repository.ProtokollAbfr
 		if err != nil {
 			return err
 		}
+		if erg.Bestellpositionen > 0 {
+			t.MeldeBestellstand()
+		}
 		// Das Protokoll der Verwaltung nennt, welcher Titel in welchem aufging; den Rückweg mit
 		// allen gewanderten Zeilen schreibt die Transaktion in audit_log.
 		if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {

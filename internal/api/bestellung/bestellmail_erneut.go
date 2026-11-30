@@ -49,7 +49,7 @@ func (t *Tueren) sendeBestellmailErneut(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	// Auch nach einem gescheiterten Versuch steht ein neuer Zeitpunkt an der Bestellung.
-	defer t.meldeBestellstand()
+	defer t.MeldeBestellstand()
 
 	if !t.Post().IstKonfiguriert(ctx) {
 		t.merkeBestellmailGescheitert(ctx, id)
@@ -116,7 +116,7 @@ func (t *Tueren) BestellmailVermerkNehmen() http.HandlerFunc {
 		}
 
 		t.ProtokolliereVerwaltung(ctx, aktionBestellmailVermerkEntfernt, map[string]any{"bestellung_id": id})
-		t.meldeBestellstand()
+		t.MeldeBestellstand()
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":  "success",
 			"message": "Der Hinweis ist entfernt. Die Bestellung wurde nicht noch einmal gesendet.",

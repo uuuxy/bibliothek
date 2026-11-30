@@ -61,6 +61,9 @@ func (t *Tueren) MarkierteTitelLoeschen() http.HandlerFunc {
 		case fehler != nil:
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusInternalServerError, "Interner Serverfehler beim Löschen der Bücher", fmt.Errorf("markierte titel löschen: %w", fehler))
 		default:
+			if ergebnis.LaufendeAusleihen > 0 {
+				t.MeldeAusleihAenderung("")
+			}
 			tuer.AntworteJSON(antwort, http.StatusOK, ergebnis)
 		}
 	}

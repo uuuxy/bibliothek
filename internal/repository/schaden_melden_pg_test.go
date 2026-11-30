@@ -23,7 +23,7 @@ func TestSchadenMelden_NichtZurueckgegebenIstVerlust(t *testing.T) {
 	bearbeiter := legeBearbeiterAn(t, pool)
 	loan := legeAusleiheAn(t, pool, copyID, schueler, bearbeiter)
 
-	if _, err := repo.Melde(ctx, loan, bearbeiter, "nicht zurückgegeben", SchadensArtNichtZurueck, 0); err != nil {
+	if _, _, err := repo.Melde(ctx, loan, bearbeiter, "nicht zurückgegeben", SchadensArtNichtZurueck, 0); err != nil {
 		t.Fatalf("Verlust melden: %v", err)
 	}
 	if grund := aussonderungsGrund(t, pool, copyID); grund != "VERLUST" {
@@ -50,7 +50,7 @@ func TestMarkiereVerlustAlsGefunden_BeendetForderung(t *testing.T) {
 	schueler := legeSchuelerAn(t, pool, "FF-A", "Emil", "9c")
 	bearbeiter := legeBearbeiterAn(t, pool)
 	loan := legeAusleiheAn(t, pool, copyID, schueler, bearbeiter)
-	schadensID, err := NewSchadensAbfragen(pool).Melde(ctx, loan, bearbeiter, "nicht zurückgegeben", SchadensArtNichtZurueck, 1850)
+	schadensID, _, err := NewSchadensAbfragen(pool).Melde(ctx, loan, bearbeiter, "nicht zurückgegeben", SchadensArtNichtZurueck, 1850)
 	if err != nil {
 		t.Fatalf("Verlust melden: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestSchadenMelden_KollegeOhneForderung(t *testing.T) {
 	bearbeiter := legeBearbeiterAn(t, pool)
 	loan := legeAusleiheAn(t, pool, copyID, kollege, bearbeiter)
 
-	schadensID, err := NewSchadensAbfragen(pool).Melde(ctx, loan, bearbeiter,
+	schadensID, _, err := NewSchadensAbfragen(pool).Melde(ctx, loan, bearbeiter,
 		"nicht zurückgegeben", SchadensArtNichtZurueck, 1500)
 	if err != nil {
 		t.Fatalf("Verlust melden: %v", err)
@@ -174,12 +174,12 @@ func TestSchadenMelden_KollegeZweiterKlickVerschiebtNichts(t *testing.T) {
 				return rueckgabe, notiz, eintraege
 			}
 
-			if _, err := repo.Melde(ctx, loan, bearbeiter, "Wasserschaden", art, 0); err != nil {
+			if _, _, err := repo.Melde(ctx, loan, bearbeiter, "Wasserschaden", art, 0); err != nil {
 				t.Fatalf("erste Meldung: %v", err)
 			}
 			ersteRueckgabe, ersteNotiz, _ := stand()
 
-			if _, err := repo.Melde(ctx, loan, bearbeiter, "Kaffeefleck", art, 0); err != nil {
+			if _, _, err := repo.Melde(ctx, loan, bearbeiter, "Kaffeefleck", art, 0); err != nil {
 				t.Fatalf("zweite Meldung: %v", err)
 			}
 			rueckgabe, notiz, eintraege := stand()

@@ -67,14 +67,14 @@ func (b *Basis) Jetzt() time.Time {
 	return schulzeit.Jetzt()
 }
 
-// thekenEreignis ist die Meldung „action" der Live-Leitung nach einer Ausleihe oder Rückgabe.
+// thekenEreignis ist die Meldung „action" der Live-Leitung: An einer laufenden Ausleihe hat sich etwas geändert.
 // Jedes angemeldete Konto bekommt sie, auch das Kollegium; sie trägt deshalb keinen Namen und
 // kein Buch. Die Kennung des Lesers steht nur in der Fassung für Konten, die an der Theke buchen
 // oder Leser einsehen dürfen (SiehtLeserKennung in rechte.go): Omnibox.svelte lädt damit die offene Akte neu.
 // Wer nur „Mein Portal" sieht, läse sonst mit, wann welches Kind ausleiht. Mit Titel oder Nummer
 // des Buchs ergäbe die Kennung eine Lesehistorie neben der befristeten.
 type thekenEreignis struct {
-	Art       string `json:"event"` // "ausleihe", "rueckgabe", "fremdrueckgabe"
+	Art       string `json:"event"` // "ausleihe", "rueckgabe", "fremdrueckgabe", "aenderung"
 	LeserID   string `json:"student_id,omitempty"`
 	Zeitpunkt int64  `json:"timestamp"`
 }
@@ -83,6 +83,9 @@ type thekenEreignis struct {
 // Live-Leitung, damit die übrigen Arbeitsplätze die offene Akte neu laden. Theke und Inventur
 // buchen beide zurück und melden es hier, in derselben Form.
 func (b *Basis) SendeThekenEreignis(art, leserID string) {
+	if b.Broker == nil {
+		return
+	}
 	jetzt := time.Now().Unix()
 	mitLeser, err := json.Marshal(thekenEreignis{Art: art, LeserID: leserID, Zeitpunkt: jetzt})
 	if err != nil {
@@ -93,6 +96,23 @@ func (b *Basis) SendeThekenEreignis(art, leserID string) {
 		return
 	}
 	b.Broker.VerteileNachVertrauen("action", string(mitLeser), string(ohneLeser))
+}
+
+// MeldeAusleihAenderung sagt den übrigen Arbeitsplätzen, dass sich an laufenden Ausleihen etwas geändert
+// hat, das weder Ausleihe noch Rückgabe ist: Frist, Mahnstufe, Verlust, Leser, Titel. Eine Meldung je
+// Vorgang, nach dem Commit. leserID nennt den Betroffenen; leer sind es mehrere, und jede offene Akte
+// lädt neu.
+func (b *Basis) MeldeAusleihAenderung(leserID string) {
+	b.SendeThekenEreignis("aenderung", leserID)
+}
+
+// MeldeBestellstand sagt allen offenen Ansichten, dass sie ihre Bestellungen und den Wareneingang neu
+// holen sollen. Das Signal trägt keine Daten: Auf der Leitung hängen auch Sitzungen des Kollegiums, und jede
+// Ansicht fragt danach ihren eigenen Endpunkt.
+func (b *Basis) MeldeBestellstand() {
+	if b.Broker != nil {
+		b.Broker.Verteile("bestellstand", "{}")
+	}
 }
 
 // Datumsformate (Go-Referenzzeit "Mon Jan 2 15:04:05 MST 2006").

@@ -81,6 +81,7 @@ func (t *Tueren) LernmittelDerKlasseVerlaengern() http.HandlerFunc {
 		// Wie bei der Frist einer einzelnen Ausleihe (FRIST_OVERRIDE): Wer die Fristen einer
 		// ganzen Klasse verschiebt, steht im Protokoll. Bewegt sich keine Frist, steht nichts.
 		if angepasst > 0 {
+			t.MeldeAusleihAenderung("")
 			t.ProtokolliereVerwaltung(ctx, tuer.AktionFristKlasseGeaendert, map[string]any{
 				"klasse":            req.Klasse,
 				"neue_frist":        frist.Format(time.RFC3339),

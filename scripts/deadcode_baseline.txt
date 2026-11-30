@@ -157,8 +157,10 @@ internal/testweg/lesefehler.go: unreachable func: PoolMitLesefehler.Query
 # über den ganzen Router, die im Ordner eines Themas stehen. Wird
 # ausschließlich von *_test.go importiert.
 internal/tuertest/leitung.go: unreachable func: BeobachteLeitung
+internal/tuertest/leitung.go: unreachable func: HoereRundrufe
 internal/tuertest/leitung.go: unreachable func: leseEreignisse
 internal/tuertest/leitung.go: unreachable func: naechstesEreignis
+internal/tuertest/leitung.go: unreachable func: oeffneLeitung
 internal/tuertest/leitung.go: unreachable func: oeffneStrom
 internal/tuertest/tuertest.go: unreachable func: MitCSRF
 internal/tuertest/tuertest.go: unreachable func: JSONPost

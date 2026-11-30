@@ -31,7 +31,7 @@ func TestSchadenMelden_InzwischenNeuVerliehen(t *testing.T) {
 	legeAusleiheAn(t, pool, copyID, schuelerB, bearbeiter)
 
 	// Der verspätete Klick auf „Schaden melden" nennt die alte Ausleihe.
-	_, err := repo.Melde(ctx, alteLoan, bearbeiter, "Kaffeefleck", SchadensArtBeschaedigt, 500)
+	_, _, err := repo.Melde(ctx, alteLoan, bearbeiter, "Kaffeefleck", SchadensArtBeschaedigt, 500)
 	if !errors.Is(err, ErrExemplarNeuVerliehen) {
 		t.Fatalf("repo.Melde(…) = %v, erwartet ErrExemplarNeuVerliehen", err)
 	}
@@ -106,7 +106,7 @@ func TestSchadenMelden_GleichzeitigeAusleiheGehtVor(t *testing.T) {
 
 			fertig := make(chan error, 1)
 			go func() {
-				_, err := repo.Melde(ctx, alte, bearbeiter, "Riss im Einband", SchadensArtBeschaedigt, 500)
+				_, _, err := repo.Melde(ctx, alte, bearbeiter, "Riss im Einband", SchadensArtBeschaedigt, 500)
 				fertig <- err
 			}()
 			ueberschneidung(t, pool, theke, fertig)
@@ -142,7 +142,7 @@ func TestSchadenMelden_Normalfall(t *testing.T) {
 	bearbeiter := legeBearbeiterAn(t, pool)
 	loan := legeAusleiheAn(t, pool, copyID, schueler, bearbeiter)
 
-	schadensID, err := repo.Melde(ctx, loan, bearbeiter, "Riss im Einband", SchadensArtBeschaedigt, 300)
+	schadensID, _, err := repo.Melde(ctx, loan, bearbeiter, "Riss im Einband", SchadensArtBeschaedigt, 300)
 	if err != nil {
 		t.Fatalf("regulärer Schaden abgelehnt: %v", err)
 	}
@@ -173,11 +173,11 @@ func TestSchadenMelden_Idempotent(t *testing.T) {
 	bearbeiter := legeBearbeiterAn(t, pool)
 	loan := legeAusleiheAn(t, pool, copyID, schueler, bearbeiter)
 
-	id1, err := repo.Melde(ctx, loan, bearbeiter, "Wasserschaden", SchadensArtBeschaedigt, 750)
+	id1, _, err := repo.Melde(ctx, loan, bearbeiter, "Wasserschaden", SchadensArtBeschaedigt, 750)
 	if err != nil {
 		t.Fatalf("erster Report abgelehnt: %v", err)
 	}
-	id2, err := repo.Melde(ctx, loan, bearbeiter, "Wasserschaden", SchadensArtBeschaedigt, 750)
+	id2, _, err := repo.Melde(ctx, loan, bearbeiter, "Wasserschaden", SchadensArtBeschaedigt, 750)
 	if err != nil {
 		t.Fatalf("zweiter Report (Doppelklick) abgelehnt: %v", err)
 	}
@@ -243,7 +243,7 @@ func TestSchadenMelden_SchuldnerAusAusleihe(t *testing.T) {
 
 	loan := legeAusleiheAn(t, pool, copyID, echterSchuldner, bearbeiter)
 
-	schadensID, err := repo.Melde(ctx, loan, bearbeiter, "Riss", SchadensArtBeschaedigt, 400)
+	schadensID, _, err := repo.Melde(ctx, loan, bearbeiter, "Riss", SchadensArtBeschaedigt, 400)
 	if err != nil {
 		t.Fatalf("Melde: %v", err)
 	}
@@ -275,7 +275,7 @@ func TestSchadenMelden_AusleiheInzwischenZurueck(t *testing.T) {
 	loan := legeAusleiheAn(t, pool, copyID, schueler, bearbeiter)
 	bucheRueckgabe(t, pool, loan)
 
-	_, err := NewSchadensAbfragen(pool).Melde(ctx, loan, bearbeiter,
+	_, _, err := NewSchadensAbfragen(pool).Melde(ctx, loan, bearbeiter,
 		"nicht zurückgegeben", SchadensArtNichtZurueck, 1200)
 	if !errors.Is(err, ErrAusleiheInzwischenZurueck) {
 		t.Fatalf("NewSchadensAbfragen(pool).Melde(…) = %v, erwartet ErrAusleiheInzwischenZurueck", err)
@@ -312,7 +312,7 @@ func TestSchadenMelden_AusgesondertesExemplarBelastetDasKind(t *testing.T) {
 		t.Fatalf("aussondern: %v", err)
 	}
 
-	schadensID, err := repo.Melde(ctx, loan, bearbeiter, "Seiten fehlen", SchadensArtBeschaedigt, 300)
+	schadensID, _, err := repo.Melde(ctx, loan, bearbeiter, "Seiten fehlen", SchadensArtBeschaedigt, 300)
 	if err != nil {
 		t.Fatalf("Melde: %v", err)
 	}

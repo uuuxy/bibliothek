@@ -99,14 +99,16 @@ var ErrAusleiheOhneBuch = errors.New("ausleihe ohne buch")
 // Melde bucht einen Verlust oder Schaden an einer Ausleihe in eigener Transaktion, für
 // „Verlust oder Schaden melden" in der Akte. Schuldner und Exemplar nimmt es nicht entgegen: Beide
 // stehen an der Ausleihe. Den Rumpf (meldeSchaden) ruft auch der Bescheid, in seiner Transaktion.
-func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, beschreibung string, art SchadensArt, hoehe betrag.Cent) (string, error) {
+// Geliefert werden der Schadensfall (leer ohne Forderung) und der Leser der Ausleihe (leer, wenn sie von
+// ihm getrennt ist).
+func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, beschreibung string, art SchadensArt, hoehe betrag.Cent) (schadensID, leserID string, err error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	defer db.Verwerfe(ctx, tx)
 
-	schadensID, err := meldeSchaden(ctx, tx, schadensMeldung{
+	schadensID, err = meldeSchaden(ctx, tx, schadensMeldung{
 		ausleiheID:   ausleiheID,
 		bearbeiterID: bearbeiterID,
 		beschreibung: beschreibung,
@@ -115,10 +117,14 @@ func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, 
 		weg:          AussonderungsWegSchaden,
 	})
 	if err != nil {
-		return "", err
+		return "", "", err
+	}
+	if err := tx.QueryRow(ctx, `SELECT coalesce(schueler_id::text, '') FROM ausleihen WHERE id = $1`,
+		ausleiheID).Scan(&leserID); err != nil {
+		return "", "", err
 	}
 	if err := tx.Commit(ctx); err != nil {
-		return "", err
+		return "", "", err
 	}
-	return schadensID, nil
+	return schadensID, leserID, nil
 }

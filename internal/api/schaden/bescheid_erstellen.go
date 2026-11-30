@@ -102,6 +102,7 @@ func (t *Tueren) erstelleBescheid(w http.ResponseWriter, r *http.Request, besche
 		return apierrors.Internal("Bescheid konnte nicht erstellt werden", err)
 	}
 
+	t.MeldeAusleihAenderung(id)
 	protokolliereBescheid(ctx, t, protokollAbfragen, aktionBescheidErstellt, map[string]any{
 		"bescheid_id":    bescheid.ID,
 		"schueler_id":    id,

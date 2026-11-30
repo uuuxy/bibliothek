@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"bibliothek/internal/tuertest"
+
 	"github.com/google/uuid"
 )
 
@@ -13,7 +15,7 @@ import (
 // lädt seine Akte an den übrigen Arbeitsplätzen nach. Beim Buch ist es ebenso.
 func TestGeraeteRueckgabe_RundrufNenntDenAusleiher(t *testing.T) {
 	w := baueNachbuchWelt(t)
-	broker, rundrufeNach := hoereRundrufe(t)
+	broker, rundrufeNach := tuertest.HoereRundrufe(t)
 	w.srv.Broker = broker
 	ctx := context.Background()
 	for _, f := range []struct{ name, geraet, offen, ereignis string }{

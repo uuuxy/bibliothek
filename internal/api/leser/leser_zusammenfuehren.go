@@ -64,6 +64,10 @@ func (t *Tueren) LeserZusammenfuehren(protokollAbfragen *repository.ProtokollAbf
 			return apierrors.Internal("Zusammenführen fehlgeschlagen", err)
 		}
 
+		// Zwei Akten ändern sich: Die eine hat die Ausleihen der anderen, und die gibt es nicht mehr.
+		t.MeldeAusleihAenderung(erg.ZielID)
+		t.MeldeAusleihAenderung(rumpf.QuelleID)
+
 		// Protokoll der Verwaltung (audit_logs): welcher Datensatz in welchem aufging, samt
 		// Barcodes. Der Rückweg (Stammdaten der Quelle, gewanderte Zeilen) steht in audit_log am
 		// Ziel, geschrieben in der Transaktion (repository.schreibeRueckwegEintrag).

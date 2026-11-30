@@ -20,6 +20,44 @@ import (
 // Schritt nichts sendet, ohne auf Stille zu warten.
 func BeobachteLeitung(t *testing.T) (broker *sse.Broker, zaehleBisMarke func(ereignis string) int) {
 	t.Helper()
+	broker, bisMarke := oeffneLeitung(t)
+	return broker, func(gesucht string) int {
+		t.Helper()
+		n := 0
+		for _, e := range bisMarke(t) {
+			if e.name == gesucht {
+				n++
+			}
+		}
+		return n
+	}
+}
+
+// HoereRundrufe öffnet an einem neuen Broker einen Strom und hört an ihm zu wie ein Arbeitsplatz. Die
+// gelieferte Funktion führt einen Vorgang aus und liefert die Meldungen „action", die er sendet.
+func HoereRundrufe(t *testing.T) (broker *sse.Broker, rundrufeNach func(vorgang func()) []string) {
+	t.Helper()
+	broker, bisMarke := oeffneLeitung(t)
+	return broker, func(vorgang func()) []string {
+		t.Helper()
+		vorgang()
+		var rundrufe []string
+		for _, e := range bisMarke(t) {
+			if e.name == "action" {
+				rundrufe = append(rundrufe, e.daten)
+			}
+		}
+		return rundrufe
+	}
+}
+
+// ereignis ist eine Meldung der Leitung.
+type ereignis struct{ name, daten string }
+
+// oeffneLeitung öffnet an einem neuen Broker einen Strom. Die gelieferte Funktion schickt eine Marke
+// über die Leitung und liefert, was seit der vorigen davor ankam.
+func oeffneLeitung(t *testing.T) (broker *sse.Broker, bisMarke func(t *testing.T) []ereignis) {
+	t.Helper()
 	broker = sse.NewBroker()
 	ctx, cancel := context.WithCancel(context.Background())
 	go broker.FuehreAus(ctx)
@@ -41,24 +79,23 @@ func BeobachteLeitung(t *testing.T) (broker *sse.Broker, zaehleBisMarke func(ere
 	})
 
 	ereignisse := leseEreignisse(antwort.Body)
-	if e := naechstesEreignis(t, ereignisse); e != "connected" {
-		t.Fatalf("erstes Ereignis = %q, erwartet connected", e)
+	if e := naechstesEreignis(t, ereignisse); e.name != "connected" {
+		t.Fatalf("erstes Ereignis = %q, erwartet connected", e.name)
 	}
 
 	marken := 0
-	return broker, func(ereignis string) int {
+	return broker, func(t *testing.T) []ereignis {
 		t.Helper()
 		marken++
 		marke := fmt.Sprintf("marke-%d", marken)
 		broker.Verteile(marke, "{}")
-		n := 0
+		var davor []ereignis
 		for {
-			switch naechstesEreignis(t, ereignisse) {
-			case marke:
-				return n
-			case ereignis:
-				n++
+			e := naechstesEreignis(t, ereignisse)
+			if e.name == marke {
+				return davor
 			}
+			davor = append(davor, e)
 		}
 	}
 }
@@ -77,14 +114,18 @@ func oeffneStrom(ctx context.Context, t *testing.T, adresse string) *http.Respon
 	return antwort
 }
 
-// leseEreignisse liefert die Namen der Ereignisse auf dem Strom, bis er endet.
-func leseEreignisse(strom io.Reader) <-chan string {
-	ereignisse := make(chan string, 32)
+// leseEreignisse liefert die Ereignisse auf dem Strom, bis er endet.
+func leseEreignisse(strom io.Reader) <-chan ereignis {
+	ereignisse := make(chan ereignis, 32)
 	go func() {
 		zeilen := bufio.NewScanner(strom)
+		name := ""
 		for zeilen.Scan() {
-			if z := zeilen.Text(); strings.HasPrefix(z, "event: ") {
-				ereignisse <- strings.TrimPrefix(z, "event: ")
+			switch z := zeilen.Text(); {
+			case strings.HasPrefix(z, "event: "):
+				name = strings.TrimPrefix(z, "event: ")
+			case strings.HasPrefix(z, "data: "):
+				ereignisse <- ereignis{name, strings.TrimPrefix(z, "data: ")}
 			}
 		}
 	}()
@@ -92,13 +133,13 @@ func leseEreignisse(strom io.Reader) <-chan string {
 }
 
 // naechstesEreignis wartet höchstens drei Sekunden auf das nächste Ereignis.
-func naechstesEreignis(t *testing.T, ereignisse <-chan string) string {
+func naechstesEreignis(t *testing.T, ereignisse <-chan ereignis) ereignis {
 	t.Helper()
 	select {
 	case e := <-ereignisse:
 		return e
 	case <-time.After(3 * time.Second):
 		t.Fatal("kein Ereignis auf der Leitung innerhalb von 3 s")
-		return ""
+		return ereignis{}
 	}
 }
