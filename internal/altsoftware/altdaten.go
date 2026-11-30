@@ -12,8 +12,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-
-	"bibliothek/internal/pkg/leserart"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -49,6 +48,36 @@ type altdatenlauf struct {
 	// jeLeser sammelt Leser → Tabelle → Zeilen.
 	jeLeser map[string]map[string][]map[string]string
 	leser   map[string]Leser
+	// stand ist je Leser, was nach der Übernahme an ihm und seinem Konto steht.
+	stand map[string]leserstand
+}
+
+// leserstand sind die Felder einer Person, die eine Spalte der Tabelle Leser aufnehmen.
+type leserstand struct {
+	ID, Vorname, Nachname, Geburtsdatum, Telefon, Bemerkung, Strasse, PLZ, Ort, Email, Sperrgrund string
+}
+
+const sqlLeserstand = `
+	SELECT l.id::text, l.vorname, l.nachname, coalesce(l.geburtsdatum::text, ''), coalesce(l.telefon, ''),
+		coalesce(l.bemerkung, ''), coalesce(l.strasse, ''), coalesce(l.plz, ''), coalesce(l.ort, ''),
+		lower(coalesce(b.email, l.eltern_email, '')), coalesce(l.block_reason, '')
+	FROM leser l LEFT JOIN benutzer b ON b.leser_id = l.id`
+
+// ladeStand liest die Personen zurück: Was an ihnen steht, entscheidet, was in die Altdaten gehört.
+func (l *altdatenlauf) ladeStand(ctx context.Context) error {
+	rows, err := l.s.db.Query(ctx, sqlLeserstand)
+	if err != nil {
+		return fmt.Errorf("konnte die übernommenen Personen nicht lesen: %w", err)
+	}
+	personen, err := pgx.CollectRows(rows, pgx.RowToStructByPos[leserstand])
+	if err != nil {
+		return fmt.Errorf("konnte die übernommenen Personen nicht lesen: %w", err)
+	}
+	l.stand = make(map[string]leserstand, len(personen))
+	for _, p := range personen {
+		l.stand[p.ID] = p
+	}
+	return nil
 }
 
 // schreibeAltdaten überträgt die Altdaten. Ein Altbestand ohne Paket hat keine.
@@ -62,6 +91,9 @@ func (s *schreiber) schreibeAltdaten(ctx context.Context, ab *Altbestand, person
 		jeLeser: map[string]map[string][]map[string]string{}, leser: make(map[string]Leser, len(ab.Leser))}
 	for _, l := range ab.Leser {
 		lauf.leser[l.ID] = l
+	}
+	if err := lauf.ladeStand(ctx); err != nil {
+		return b, err
 	}
 	for _, t := range Quelltabellen() {
 		if t.Verknuepft || !istVorhanden(ab.quelle, t.Datei()) {
@@ -138,13 +170,14 @@ func (l *altdatenlauf) nimmLeserzeile(t Quelltabelle, kopf, satz []string) bool 
 		return false
 	}
 	leserID := strings.TrimSpace(satz[spalte])
-	if _, da := l.personen.Zielleser[leserID]; !da {
+	ziel, da := l.personen.Zielleser[leserID]
+	if !da {
 		l.bericht.OhnePerson++
 		return t.Name == tabelleLeser
 	}
 	weg := slices.Concat(GeheimeSpalten(), bedienspalten, t.Ohne)
 	if t.Name == tabelleLeser {
-		weg = append(weg, spaltenMitFeld(l.leser[leserID], l.personen.Zielleser[leserID])...)
+		weg = append(weg, l.spaltenMitFeld(l.leser[leserID], l.stand[ziel.LeserID])...)
 	} else {
 		weg = append(weg, t.Leser)
 	}
@@ -165,18 +198,34 @@ func (l *altdatenlauf) nimmLeserzeile(t Quelltabelle, kopf, satz []string) bool 
 // tabelleLeser ist die Tabelle, aus der die Personen selbst kommen.
 const tabelleLeser = "Leser"
 
-// spaltenMitFeld sind die Spalten, deren Wert an der Person ein Feld hat. Sie stehen nicht noch einmal in
-// den Altdaten: Wer ein Feld berichtigt oder leert, soll den alten Wert nicht ein zweites Mal finden.
-func spaltenMitFeld(p Leser, ziel Zielleser) []string {
-	spalten := []string{"Vorname", "Nachname", "Geburtsdatum", "Telefon", "Mobiltelefon", "Bemerkung", "Info", "Info2", "Info3"}
-	schueler := leserart.IstSchueler(p.Art.zielArt())
-	if schueler {
-		spalten = append(spalten, "Adresse", "PLZ", "Ort")
+// spaltenMitFeld sind die Spalten, deren Wert an der Person oder ihrem Konto steht. Sie stehen nicht noch
+// einmal in den Altdaten: Wer ein Feld berichtigt oder leert, soll den alten Wert nicht ein zweites Mal
+// finden. Was dort nicht ankam, etwa weil das Konto schon etwas anderes trug, bleibt in den Altdaten.
+func (l *altdatenlauf) spaltenMitFeld(p Leser, stand leserstand) []string {
+	geboren := p.Geburtsdatum
+	if tag, ok := geburtsdatumAus(p.Geburtsdatum, l.s.opt.Jetzt); ok {
+		geboren = tag.Format(time.DateOnly)
 	}
-	if ziel.mitMail {
-		spalten = append(spalten, "eMail")
+	var spalten []string
+	for _, feld := range []struct {
+		quelle, stand string
+		spalten       []string
+	}{
+		{p.Vorname, stand.Vorname, []string{"Vorname"}},
+		{p.Nachname, stand.Nachname, []string{"Nachname"}},
+		{geboren, stand.Geburtsdatum, []string{"Geburtsdatum"}},
+		{p.Telefon, stand.Telefon, []string{"Telefon", "Mobiltelefon"}},
+		{p.Bemerkung, stand.Bemerkung, []string{"Bemerkung", "Info", "Info2", "Info3"}},
+		{p.Strasse, stand.Strasse, []string{"Adresse"}},
+		{p.PLZ, stand.PLZ, []string{"PLZ"}},
+		{p.Ort, stand.Ort, []string{"Ort"}},
+		{kleinOhneRand(p.EMail), stand.Email, []string{"eMail"}},
+	} {
+		if feld.quelle == "" || feld.quelle == feld.stand {
+			spalten = append(spalten, feld.spalten...)
+		}
 	}
-	if schueler && p.Sperrgrund != "" {
+	if p.Sperrgrund != "" && p.Sperrgrund == stand.Sperrgrund {
 		spalten = append(spalten, "SperrenBegründung", "GesperrtAm")
 	}
 	return spalten

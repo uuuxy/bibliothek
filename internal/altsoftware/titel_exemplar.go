@@ -25,6 +25,7 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"time"
 
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
@@ -84,6 +85,8 @@ type Exemplar struct {
 	// LieferantNr zeigt auf die Tabelle Lieferant, BestellungNr auf BestellungenMetaData; Lieferant ist
 	// der Name dazu.
 	LieferantNr, Lieferant, BestellungNr string
+	// LetztVon und LetztBis sind Ausgabe und Rückgabe der letzten abgeschlossenen Ausleihe, leer ohne.
+	LetztVon, LetztBis time.Time
 }
 
 // leseTabelle liest die CSV einer Tabelle in Zeilen-Abbildungen (Spaltenname → Wert).
@@ -234,6 +237,8 @@ func leseExemplare(r io.Reader) ([]Exemplar, error) {
 		if id == "" {
 			continue // ohne Schlüssel lässt sich kein Exemplar zuordnen
 		}
+		letztVon, _ := datumAus(z["LetztVerlVon"])
+		letztBis, _ := datumAus(z["LetztVerlBis"])
 		// Ein Exemplar ohne Titel bleibt stehen: ergaenzeFehlendeTitel legt ihm einen an.
 		exemplare = append(exemplare, Exemplar{
 			ID:                id,
@@ -251,6 +256,8 @@ func leseExemplare(r io.Reader) ([]Exemplar, error) {
 			Hinweise:          hinweiseAus(z),
 			LieferantNr:       strings.TrimSpace(z["Lieferant"]),
 			BestellungNr:      strings.TrimSpace(z["BestellungenMetaDataId"]),
+			LetztVon:          letztVon,
+			LetztBis:          letztBis,
 		})
 	}
 	return exemplare, nil
