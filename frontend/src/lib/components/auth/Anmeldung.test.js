@@ -88,6 +88,21 @@ describe('Anmeldung: Domain der Schule', () => {
 		expect(beschreibung(feld)).toBe('Bitte deinen Namen oder deine Schul-E-Mail eintragen');
 	});
 
+	// Die Antwort kommt, während jemand schon tippt. Der Wechsel des Feldtyps setzt den Cursor an den
+	// Anfang; aus „anna“ würde „naan“.
+	it('lässt den Cursor am Ende, wenn die Antwort beim Tippen kommt', async () => {
+		/** @type {(antwort: Response) => void} */
+		let antworte = () => {};
+		globalThis.fetch = vi.fn(() => new Promise((fertig) => (antworte = fertig)));
+		const k = render(Anmeldung);
+		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('E-Mail'));
+		await fireEvent.input(feld, { target: { value: 'an' } });
+		antworte(new Response(JSON.stringify({ domain: 'schule.example', ldap: false })));
+		await k.findByLabelText('Name oder E-Mail');
+		expect(document.activeElement).toBe(feld);
+		expect([feld.type, feld.selectionStart, feld.selectionEnd]).toEqual(['text', 2, 2]);
+	});
+
 	it('bleibt ohne Domain bei der vollen Adresse', async () => {
 		serverNennt({ domain: '', ldap: false });
 		const k = render(Anmeldung);

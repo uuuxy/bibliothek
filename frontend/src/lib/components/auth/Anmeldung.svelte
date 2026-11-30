@@ -63,6 +63,14 @@
 		document.getElementById('login-email')?.focus();
 		ladeDomain();
 	});
+
+	// Wird das Feld vom Typ email zum Typ text, setzt der Browser den Cursor an den Anfang (HTML
+	// Standard, „type“): Wer schon tippt, schriebe vor seinem Text weiter.
+	$effect(() => {
+		const feld = document.activeElement;
+		if (!freiesFeld || !(feld instanceof HTMLInputElement) || feld.id !== 'login-email') return;
+		feld.setSelectionRange(feld.value.length, feld.value.length);
+	});
 </script>
 
 <main class="min-h-screen flex items-center justify-center p-6 bg-surface">
