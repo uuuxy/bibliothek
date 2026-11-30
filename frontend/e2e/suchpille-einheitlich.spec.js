@@ -421,7 +421,7 @@ const STARTLINIE = [
 	{ name: 'Mein Portal', pfad: '/kollegium-portal', id: 'portal-suchfeld', reiter: true },
 	{ name: 'Benutzer & Rechte', pfad: '/berechtigungen', id: 'benutzer-suchfeld', reiter: true },
 	{ name: 'Klassensätze', pfad: '/schulklassen', id: 'klassensaetze-suchfeld', reiter: false },
-	{ name: 'Signaturen', pfad: '/signaturen', id: 'signaturen-suchfeld', reiter: false },
+	{ name: 'Signaturen', pfad: '/signaturen', id: 'signaturen-suchfeld', reiter: true },
 	{ name: 'Abgänger', pfad: '/abgaenger', id: 'abgaenger-suchfeld', reiter: false }
 ];
 

@@ -6,6 +6,7 @@
 export const SEITEN = /** @type {const} */ ([
 	['Ausleihe', '/kiosk'],
 	['Medienkatalog', '/medienkatalog'],
+	// Ein Reiter des Medienkatalogs; der alte Link führt hinein.
 	['Signaturen', '/signaturen'],
 	['Druck-Center', '/druck-center'],
 	['Klassensätze', '/schulklassen'],

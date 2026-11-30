@@ -52,9 +52,8 @@ var phantomBestand = map[string]int{
 	"internal/repository/leser_aenderung.go:schreibeNamenAnsKonto": 1,
 	// Räumt den bisherigen Hauptlieferanten; null Zeilen heißt, es gab keinen.
 	"internal/repository/lieferanten_pflege.go:SetzeHauptlieferant": 1,
-	// Sachgruppe ändern und löschen: Die Tür liest die Zeile unmittelbar davor und antwortet
-	// 404, wenn es sie nicht gibt. Laufende Inventuren umstellen: null Zeilen ist der Normalfall.
-	"internal/repository/systematik.go:AendereSachgruppe":              1,
+	// Sachgruppe löschen: Die Tür liest die Zeile unmittelbar davor und antwortet 404, wenn es sie
+	// nicht gibt. Laufende Inventuren umstellen: null Zeilen ist der Normalfall.
 	"internal/repository/systematik.go:BenenneFachOffenerInventurenUm": 1,
 	"internal/repository/systematik.go:LoescheSachgruppe":              1,
 	// Sperrliste der Token: Null Zeilen beim Widerruf heißt, dasselbe Token ist schon
@@ -114,7 +113,6 @@ var phantomBestand = map[string]int{
 	// nimmt.
 	"internal/repository/titel_loeschen_wartende.go:ProtokolliereWartendeBezuege": 1,
 	"internal/repository/titel_aendern.go:gleicheExemplareAn":                     1,
-	"internal/repository/systematik_sicherung.go:registriereFach":                 1,
 	// Räumt die Fotos aller anonymisierten Schüler; null Zeilen ist der Normalfall.
 	"internal/repository/nachtlauf.go:LoescheFotosAnonymisierterSchueler": 1,
 	"internal/jobs/restore_probe.go:probeJuengsteSicherung":               3,

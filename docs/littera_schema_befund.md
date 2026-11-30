@@ -198,12 +198,12 @@ Zwei Folgerungen:
 Nach der Übernahme stehen an den Titeln viele verschiedene Aufschriften mit wenigen Regaladressen;
 die meisten Aufschriften gehören zu genau einem Titel.
 
-**Liste und Vorschläge nennen die Regaladresse** (entschieden am 07.10.2026). Die
-Seite „Signaturen", die Vorschläge im Feld „Signatur" (Buchformular, Bestellkorb) und die
-Auswahl der Inventur lesen `GET /api/signaturen`; die Liste fasst nach dem Teil vor dem ersten
+**Liste und Vorschläge nennen die Regaladresse** (entschieden am 07.10.2026) und ihren Namen. Der
+Reiter „Signaturen" im Medienkatalog, die Vorschläge im Feld „Signatur" (Buchformular, Bestellkorb) und
+die Auswahl der Inventur lesen `GET /api/signaturen`; die Liste fasst nach dem Teil vor dem ersten
 „ / " zusammen (`repository.sqlSignaturRegaladresse`, der Trenner ist
 `repository.SignaturTrenner`, mit dem `SignaturAus` die Aufschrift zusammensetzt). Am Titel
-bleibt die ganze Aufschrift, die Regalansicht zeigt sie. Littera baut die zweite Zeile in der
+bleibt die ganze Aufschrift, die Bücher der Signatur zeigen sie. Littera baut die zweite Zeile in der
 Vorgabe aus den „3 Anfangsbuchstaben des Verfassers" (Handbuch, „Generierung der Signatur"), und
 `Sig2` trägt fast immer genau drei Zeichen. `Sig1` enthält den Trenner nie, `Sig2` manchmal („PoWi /
 Ich"): Geteilt wird deshalb am ersten. Ein Schrägstrich ohne Leerzeichen in `Sig1` („Pa/KL",
@@ -212,8 +212,8 @@ Ich"): Geteilt wird deshalb am ersten. Ein Schrägstrich ohne Leerzeichen in `Si
 **Die Regaladresse kommt aus dem Bestand, das Kürzel aus dem Verfasser** (entschieden am
 23.11.2026): Die Signatur klebt am Buch, und nach ihr steht es im Regal. Für einen neuen Titel
 bietet das Feld die Regaladressen an, die an den Titeln des Bestands stehen (`GET
-/api/signaturen`, im Buchformular und im Bestellkorb über `frontend/src/lib/utils/signaturen.js`);
-aus der Gattung der DNB wird keine gebildet. Wer eine Regaladresse wählt, bekommt wie in Littera
+/api/signaturen`, im Buchformular und im Bestellkorb über `SignaturWahl.svelte`), und legt eine an, die
+es noch nicht gibt; aus der Gattung der DNB wird keine gebildet. Wer eine Regaladresse wählt, bekommt wie in Littera
 die ersten drei Buchstaben des Nachnamens dazu („Sk / Bie", `signaturMitKuerzel`), schon beim
 Bestellen, und kann die Aufschrift danach ändern. Den Nachnamen liest das Feld nur aus der Form
 „Nachname, Vorname"; sonst bleibt es bei der Regaladresse: Littera nimmt dort mal den Namen, mal den

@@ -4,12 +4,12 @@ import "context"
 
 // SystematikKategorie ist eine Sachgruppe der Systematik.
 type SystematikKategorie struct {
-	ID, Kuerzel, Bezeichnung string
+	ID, Bezeichnung string
 }
 
 // LadeSystematikKategorien liefert alle Sachgruppen nach ihrer Bezeichnung geordnet.
 func LadeSystematikKategorien(ctx context.Context, db Datenbank) ([]SystematikKategorie, error) {
-	rows, err := db.Query(ctx, "SELECT id, kuerzel, bezeichnung FROM systematik_kategorien ORDER BY bezeichnung COLLATE deutsch ASC")
+	rows, err := db.Query(ctx, "SELECT id, bezeichnung FROM systematik_kategorien ORDER BY bezeichnung COLLATE deutsch ASC")
 	if err != nil {
 		return nil, err
 	}
@@ -18,7 +18,7 @@ func LadeSystematikKategorien(ctx context.Context, db Datenbank) ([]SystematikKa
 	var kategorien []SystematikKategorie
 	for rows.Next() {
 		var k SystematikKategorie
-		if err := rows.Scan(&k.ID, &k.Kuerzel, &k.Bezeichnung); err != nil {
+		if err := rows.Scan(&k.ID, &k.Bezeichnung); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		kategorien = append(kategorien, k)

@@ -1,33 +1,45 @@
+<!-- @component Signaturen — der Reiter „Signaturen“ im Medienkatalog: links jede Signatur mit ihrem
+     Namen und der Zahl ihrer Titel, rechts die Bücher der gewählten (M3 Canonical layouts,
+     List-detail). Wer edit_books hat, legt hier an, benennt und löscht. -->
 <script>
 	import { onMount } from 'svelte';
-	import { apiGet } from '../../apiFetch.js';
+	import { apiDelete, apiGet } from '../../apiFetch.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
+	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { hatRecht } from '../../menue.js';
-	import SignaturRegal from './SignaturRegal.svelte';
-	import SystematikVerwaltung from './SystematikVerwaltung.svelte';
-	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
-	import Suchpille from '../ui/Suchpille.svelte';
-	import Ladekreis from '../ui/Ladekreis.svelte';
-	import LadeFehler from '../ui/LadeFehler.svelte';
+	import { resthoehe } from '../../actions/resthoehe.js';
+	import { anzahlText } from '../../utils/format.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { passtZurSuche } from '../../utils/suchnorm.js';
+	import Button from '../ui/Button.svelte';
+	import Icon from '../ui/Icon.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
+	import LadeFehler from '../ui/LadeFehler.svelte';
+	import Suchpille from '../ui/Suchpille.svelte';
+	import SignaturDialog from './SignaturDialog.svelte';
+	import SignaturRegal from './SignaturRegal.svelte';
 
-	let signaturen = $state(/** @type {any[]} */ ([]));
+	let signaturen = $state.raw(/** @type {import('../../utils/signaturen.js').Signatur[]} */ ([]));
 	let laedt = $state(true);
 	let ladefehler = $state('');
 	let suche = $state('');
-	let gewaehlt = $state('');
+	let loescht = $state(false);
+	/** @type {import('svelte').ComponentProps<typeof SignaturDialog>['auftrag']} */
+	let auftrag = $state(null);
 
 	const darfPflegen = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	// Dieselbe Regel wie die übrigen Listen und die Titelsuche im Katalog: jedes Wort für sich, in
+	// beliebiger Folge, über Kürzel und Namen.
+	const gefiltert = $derived(
+		signaturen.filter((s) => passtZurSuche(suche, `${s.signatur} ${s.name}`))
+	);
+	const gewaehlt = $derived(signaturen.find((s) => s.signatur === appState.katalogSignatur));
 
-	// Dieselbe Regel wie die übrigen Listen und die Titelsuche im Katalog, die die Signatur ebenso
-	// durchsucht: jedes Wort für sich, in beliebiger Folge.
-	const gefiltert = $derived(signaturen.filter((s) => passtZurSuche(suche, s.signatur)));
-
-	// Kommen die Signaturen nicht, steht der Grund da: „Noch kein Buch trägt eine Signatur" hieße,
-	// es gebe keine.
-	async function ladeSignaturen() {
-		laedt = true;
+	// Kommen die Signaturen nicht, steht der Grund da statt einer leeren Liste. Der Ladekreis steht
+	// nur beim ersten Laden: Nach einer Änderung bleibt die Liste stehen.
+	async function lade() {
 		ladefehler = '';
 		try {
 			signaturen = (await apiGet('/api/signaturen')) || [];
@@ -37,72 +49,116 @@
 			laedt = false;
 		}
 	}
+	onMount(lade);
 
-	onMount(ladeSignaturen);
+	/** Nach dem Anlegen steht die neue gewählt in der Liste, auch wenn die Suche sie ausließe. @param {string} signatur */
+	async function uebernimm(signatur) {
+		if (auftrag?.art === 'anlegen') {
+			suche = '';
+			appState.katalogSignatur = signatur;
+		}
+		auftrag = null;
+		await lade();
+	}
+
+	/** @param {string} signatur */
+	async function loesche(signatur) {
+		if (loescht || !(await loeschenBestaetigen(`Signatur „${signatur}“ löschen?`))) return;
+		loescht = true;
+		try {
+			await apiDelete(`/api/signaturen?signatur=${encodeURIComponent(signatur)}`);
+			snackbars.addToast('Signatur gelöscht', 'success');
+			await lade();
+		} catch {
+			/* Meldung kam bereits aus apiDelete, etwa „steht noch an Büchern“. */
+		} finally {
+			loescht = false;
+		}
+	}
+
+	/** Die gewählte Zeile ins Bild, etwa nach dem Rückweg aus der Buchakte. @param {HTMLElement} zeile */
+	const insBild = (zeile) => zeile.scrollIntoView?.({ block: 'nearest' });
 </script>
 
-<Seitenrahmen>
-	<!-- Zwei Bereiche, keine zwei Kästen: links die Liste, rechts das Regal dazu — in M3 ein
-	     „supporting pane". Getrennt wird durch eine Haarlinie, senkrecht sobald Platz ist,
-	     sonst waagerecht; ein Rahmen mit Radius machte daraus zwei schwebende Objekte. -->
-	<!-- Die Suche steht über beiden Hälften: Sie ist die eine Suche der Seite und hat
-	     dieselbe Breite und Kante wie überall sonst. Der Erklärsatz steht unter dem Feld
-	     (in M3 der „supporting text"), damit die Pille auf der Startlinie bleibt. -->
-	<div class="flex flex-col gap-2">
-		<Suchpille
-			id="signaturen-suchfeld"
-			bind:wert={suche}
-			etikett="Signatur suchen"
-			platzhalter="Signatur suchen"
-		/>
-		<p class="text-sm text-on-surface-variant">
-			Die Signatur ist die Regaladresse auf dem Buchrücken. Sie wird als Präfix gelesen: „LMF Deu 7“
-			meint das ganze Regal, „LMF Deu 7 / Bie“ ein einzelnes Buch darin.
-		</p>
-	</div>
+<div class="flex flex-col gap-4 pt-4">
+	<Suchpille
+		id="signaturen-suchfeld"
+		bind:wert={suche}
+		etikett="Signatur suchen"
+		platzhalter="Signatur oder Name, zum Beispiel Krimi …"
+	/>
 
-	<div
-		class="grid divide-y divide-outline-variant lg:grid-cols-[20rem_minmax(0,1fr)] lg:divide-x lg:divide-y-0"
-	>
-		<section class="space-y-3 pb-6 lg:pr-6 lg:pb-0">
-			{#if laedt}
-				<div class="flex justify-center py-6"><Ladekreis etikett="Signaturen laden" /></div>
-			{:else if ladefehler}
-				<LadeFehler titel="Signaturen nicht geladen" text={ladefehler} onerneut={ladeSignaturen} />
-			{:else if signaturen.length === 0}
-				<p class="text-sm text-on-surface-variant">
-					Noch kein Buch trägt eine Signatur. Sie entsteht am Buch selbst, im Buchformular oder beim
-					Bestellen.
-				</p>
-			{:else if gefiltert.length === 0}
-				<p class="text-sm text-on-surface-variant">Keine Signatur passt zu „{suche}“</p>
-			{:else}
-				<ul class="max-h-112 overflow-y-auto -mx-1">
-					{#each gefiltert as sig (sig.signatur)}
+	{#if laedt}
+		<div class="flex justify-center py-6"><Ladekreis etikett="Signaturen laden" /></div>
+	{:else if ladefehler && signaturen.length === 0}
+		<LadeFehler titel="Signaturen nicht geladen" text={ladefehler} onerneut={lade} />
+	{:else}
+		<div class="flex flex-wrap items-center gap-2 sm:gap-3">
+			<h2 class="shrink-0 text-lg text-on-surface">
+				{anzahlText(signaturen.length, 'Signatur', 'Signaturen')}
+			</h2>
+			{#if darfPflegen}
+				<Button onclick={() => (auftrag = { art: 'anlegen' })}>
+					<Icon name="add" />
+					Signatur anlegen
+				</Button>
+			{/if}
+		</div>
+
+		<!-- Zwei Bereiche, getrennt durch eine Haarlinie: senkrecht, sobald Platz ist, sonst
+		     waagerecht. Nebeneinander rollt jeder für sich bis zum Rand der Seite. -->
+		<div
+			class="grid divide-y divide-outline-variant border-t border-outline-variant lg:grid-cols-[minmax(20rem,2fr)_minmax(0,3fr)] lg:divide-x lg:divide-y-0"
+		>
+			<div class="py-2 lg:pr-4">
+				{#if gefiltert.length === 0}
+					<p class="px-3 py-2 text-sm text-on-surface-variant">
+						{suche ? `Keine Signatur passt zu „${suche}“` : 'Noch keine Signatur'}
+					</p>
+				{/if}
+				<ul use:resthoehe class="max-h-112 overflow-y-auto lg:max-h-(--resthoehe)">
+					{#each gefiltert as s (s.signatur)}
+						{@const aktiv = s.signatur === appState.katalogSignatur}
 						<li>
 							<button
 								type="button"
-								onclick={() => (gewaehlt = sig.signatur)}
-								class="w-full text-left px-3 py-2 rounded-2xl flex items-baseline justify-between gap-2 transition-colors {gewaehlt ===
-								sig.signatur
+								aria-current={aktiv || undefined}
+								onclick={() => (appState.katalogSignatur = s.signatur)}
+								class="m3-state flex h-12 w-full cursor-pointer items-center gap-4 rounded-2xl px-3 text-left {aktiv
 									? 'bg-secondary-container text-on-secondary-container'
 									: 'text-on-surface'}"
+								{@attach aktiv && insBild}
 							>
-								<span class="font-mono text-sm truncate">{sig.signatur}</span>
-								<span class="text-sm text-on-surface-variant shrink-0">{sig.exemplare}</span>
+								<!-- Wie das Etikett am Buchrücken; in der Breite haben zehn Zeichen Platz. -->
+								<span
+									class="w-26 shrink-0 truncate rounded-sm border border-outline-variant bg-surface-container-lowest px-1.5 py-1 text-center font-mono text-sm text-on-surface"
+								>
+									{s.signatur}
+								</span>
+								<span class="min-w-0 flex-1 truncate text-base" data-tip={s.name || undefined}>
+									{s.name || 'Ohne Namen'}
+								</span>
+								<span class="shrink-0 text-label-small text-on-surface-variant">
+									{anzahlText(s.titel, 'Titel', 'Titel')}
+								</span>
 							</button>
 						</li>
 					{/each}
 				</ul>
-			{/if}
-		</section>
+			</div>
 
-		<section class="min-h-48 pt-6 lg:pt-0 lg:pl-6">
-			<SignaturRegal signatur={gewaehlt} />
-		</section>
-	</div>
-
-	{#if darfPflegen}
-		<SystematikVerwaltung onChanged={ladeSignaturen} />
+			<SignaturRegal
+				gruppe={gewaehlt}
+				gesperrt={loescht}
+				onbenennen={darfPflegen && gewaehlt
+					? () => (auftrag = { art: 'benennen', ...gewaehlt })
+					: undefined}
+				onloeschen={darfPflegen && gewaehlt?.titel === 0
+					? () => loesche(gewaehlt.signatur)
+					: undefined}
+			/>
+		</div>
 	{/if}
-</Seitenrahmen>
+</div>
+
+<SignaturDialog {auftrag} onclose={() => (auftrag = null)} onfertig={uebernimm} />

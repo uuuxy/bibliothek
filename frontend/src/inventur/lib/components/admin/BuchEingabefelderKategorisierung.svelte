@@ -20,7 +20,7 @@
 		{ value: '', label: 'Kein Fach' },
 		...systematikListe.map((/** @type {any} */ s) => ({
 			value: s.bezeichnung,
-			label: `${s.kuerzel} - ${s.bezeichnung}`
+			label: s.bezeichnung
 		}))
 	]);
 	// Der Schulzweig steht nur am Lernmittel: Der Portal-Reiter der Schulbücher filtert nach

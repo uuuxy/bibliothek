@@ -1,16 +1,28 @@
 package repository
 
-import "context"
+import (
+	"context"
+	"errors"
 
-// LegeSachgruppeAn legt eine Sachgruppe an und liefert ihre Kennung. Ein vergebenes Kürzel und
-// eine vergebene Bezeichnung lehnt die Datenbank ab.
-func LegeSachgruppeAn(ctx context.Context, db Datenbank, kuerzel, bezeichnung string) (string, error) {
+	"github.com/jackc/pgx/v5"
+)
+
+// ErrSachgruppeVorhanden meldet, dass es das Fach schon gibt, auch in anderer Groß- und
+// Kleinschreibung.
+var ErrSachgruppeVorhanden = errors.New("fach gibt es schon")
+
+// LegeSachgruppeAn legt eine Sachgruppe an und liefert ihre Kennung.
+func LegeSachgruppeAn(ctx context.Context, db Datenbank, bezeichnung string) (string, error) {
+	neu, err := registriereFach(ctx, db, bezeichnung)
+	if err != nil {
+		return "", err
+	}
+	if !neu {
+		return "", ErrSachgruppeVorhanden
+	}
 	var id string
-	err := db.QueryRow(ctx, `
-			INSERT INTO systematik_kategorien (kuerzel, bezeichnung)
-			VALUES ($1, $2)
-			RETURNING id::text
-		`, kuerzel, bezeichnung).Scan(&id)
+	err = db.QueryRow(ctx,
+		`SELECT id::text FROM systematik_kategorien WHERE bezeichnung = $1`, bezeichnung).Scan(&id)
 	return id, err
 }
 
@@ -42,14 +54,15 @@ func ZaehleTitelMitFach(ctx context.Context, db Datenbank, bezeichnung string) (
 	return anzahl, err
 }
 
-// AendereSachgruppe setzt Kürzel und Bezeichnung einer Sachgruppe. Die Titel zieht der
-// Fremdschlüssel mit, die Signaturen bleiben stehen.
-func AendereSachgruppe(ctx context.Context, db Datenbank, id, kuerzel, bezeichnung string) error {
-	_, err := db.Exec(ctx, `
-		UPDATE systematik_kategorien
-		SET kuerzel = $2, bezeichnung = $3
-		WHERE id = $1::uuid
-	`, id, kuerzel, bezeichnung)
+// BenenneSachgruppeUm setzt die Bezeichnung einer Sachgruppe; pgx.ErrNoRows, wenn es die Kennung
+// nicht gibt. Die Titel zieht der Fremdschlüssel mit; eine Bezeichnung, die es schon gibt, lehnt
+// die Datenbank ab.
+func BenenneSachgruppeUm(ctx context.Context, db Datenbank, id, bezeichnung string) error {
+	tag, err := db.Exec(ctx,
+		`UPDATE systematik_kategorien SET bezeichnung = $2 WHERE id = $1::uuid`, id, bezeichnung)
+	if err == nil && tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
 	return err
 }
 

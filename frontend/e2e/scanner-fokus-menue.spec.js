@@ -116,7 +116,7 @@ test('Handscanner: mit geladenem Schüler aus einem anderen Bereich zurück zur 
 	await scanne(page, schueler);
 	await expect(page.getByText(nachname).first()).toBeVisible();
 
-	const anderesZiel = page.getByRole('button', { name: 'Signaturen', exact: true });
+	const anderesZiel = page.getByRole('button', { name: 'Klassensätze', exact: true });
 	await anderesZiel.click();
 	await expect(anderesZiel).toHaveAttribute('aria-current', 'page');
 

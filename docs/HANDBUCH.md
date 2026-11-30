@@ -12,7 +12,7 @@ im [Fachkonzept](FACHKONZEPT.md); dort verweisen die §-Angaben hin.
   dem @; den Rest ergänzt das Programm. Wer kein Konto hat, kann sich mit dem Postfach selbst
   anmelden und wird von der Bibliothek freigeschaltet (→ Benutzer & Rechte).
 - **Jede Rolle sieht nur ihren Teil.** Lehrkräfte sehen nur _Mein Portal_, Helfer die Theke
-  ohne Leserakten und lesend den Bestand (Medienkatalog, Signaturen, Klassensätze,
+  ohne Leserakten und lesend den Bestand (Medienkatalog, Klassensätze,
   Bestandsbücher), Mitarbeitende den Thekenbetrieb, Admins alles.
 
 ---
@@ -208,19 +208,21 @@ falsches Passwort („Scan erkannt“).
 - **Titel ohne Exemplar** stehen in keinem Katalog und keiner Trefferliste (ein bestelltes Exemplar
   zählt schon). In der Titel-Verwaltung zeigt sie der Umschalter _Mit Exemplaren | Ohne Exemplare_:
   Dort bekommt so ein Titel Exemplare, oder er wird gelöscht.
+- **Signaturen**: links jede Signatur mit ihrem Namen und der Zahl ihrer Titel, rechts die Bücher der
+  gewählten; ein Klick auf den Titel öffnet seine Akte, und der Weg zurück führt wieder hierher. Die
+  Suche liest Kürzel und Namen. Trägt ein Buch eine zweiteilige Aufschrift („LMF Deu 7 / Bie“), gehört
+  es zum Teil vor dem Schrägstrich. Die Namen kommen aus Littera mit. _Signatur anlegen_ fragt nach
+  Kürzel und Name; der Stift benennt um, das Kürzel bleibt, es klebt am Buch. Löschen lässt sich eine
+  Signatur, die kein Buch trägt.
+- **Das Feld _Signatur_** am Buch und bei der Bestellung schlägt die Signaturen mit ihrem Namen vor und
+  zeigt neben dem Vorschlag bis zu zwei Cover. Gibt es das getippte Wort noch nicht, legt die letzte
+  Zeile es an (_„Klima“ als neue Signatur anlegen_; Recht „Medienkatalog bearbeiten“). Gewählt kommen
+  die ersten drei Buchstaben des Nachnamens dazu („Kri / Bie“), bei einem Buch ohne Autor die des
+  Titels ohne Artikel am Anfang; das Feld bleibt änderbar. (§13)
+- **Fächer**: die Auswahl für das Fach am Buch; Inventur und Statistik filtern danach. Anlegen,
+  umbenennen (der neue Name geht an allen Büchern mit), löschen, solange kein Buch es trägt.
 - **Geräte**: anlegen mit Modell, Seriennummer, Barcode `G-…` und Zubehör-Checkliste. Der Barcode
   bleibt fest, er klebt am Gerät; das Übrige lässt sich ändern.
-
-## Signaturen
-
-Die Systematik (Kürzel + Bezeichnung, z. B. _Jug_ – Jugendliteratur) pflegen und Regale per
-Präfixsuche durchsehen („Jug" findet „Jug Her", „Jug Pre" …). Trägt ein Buch eine zweiteilige
-Aufschrift wie „LMF Deu 7 / Bie" — so kommen die Signaturen aus Littera —, fasst die Liste
-nach dem Teil vor „ / " zusammen; am Titel und im Regal steht die ganze Aufschrift. Dasselbe
-gilt für die Vorschläge im Feld _Signatur_ und für die Auswahl der Inventur. Wer dort auf einen
-Vorschlag zeigt, sieht daneben bis zu zwei Cover von Titeln unter dieser Signatur. Wer einen
-Vorschlag wählt, bekommt die ersten drei Buchstaben des Nachnamens dazu („Sk / Bie“), im
-Bestellfenster wie beim Anlegen; das Feld bleibt änderbar. (§13)
 
 ## Druck-Center
 
@@ -661,7 +663,7 @@ das Browser-Gate misst (§19): Das erste **Tab** auf jeder Seite landet auf „Z
 springen" (überspringt die Seitenleiste), **Tab** wandert durch Felder und Knöpfe,
 **Enter/Leertaste** löst aus, **Escape** schließt den obersten Dialog und gibt den Fokus an
 die Stelle zurück, von der er kam. In Listen öffnet der **Name** (Schüler) beziehungsweise
-der **Titel** (Buch, Signaturen-Regal) die Akte. In Listen mit Kästchen wählt **Strg+A**
+der **Titel** (Buch, Reiter Signaturen) die Akte. In Listen mit Kästchen wählt **Strg+A**
 (Mac: **Cmd+A**) alle Zeilen und **Umschalt+Klick** alle Zeilen bis zum zuletzt geklickten
 Kästchen; in einem Textfeld markiert Strg+A weiter den Text.
 Wer im Betriebssystem „Bewegung reduzieren" eingestellt hat, sieht keine Ein- und

@@ -694,7 +694,8 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   Container-Lauscher hängen mit `on` aus `svelte/events`.
 - Vorschläge zeigt `ui/VorschlagFeld`, nicht `<datalist>`: die Liste von `ui/Select` unter dem Feld,
   höchstens 320 px; bei leerem Feld bleibt sie zu, bis jemand tippt, Pfeil abwärts drückt oder den Pfeil
-  im Feld anklickt; Escape schließt zuerst die Liste. Am Menü der Signatur
+  im Feld anklickt; Escape schließt zuerst die Liste. Mit `neu` steht am Ende hinter einer Trennlinie die
+  Zeile, die anlegt, was getippt ist; sie bleibt beim Rollen stehen (`signaturen/SignaturWahl`). Am Menü der Signatur
   zeigt `ui/MenueVorschau` bis zu zwei Cover wie ein Untermenü nach 400 ms
   (`VorschlagFeld.test.js`, `ChipFeld.test.js`, `frontend/e2e/signatur-cover-vorschau.spec.js`).
 - Jede Liste mit Kästchen trägt `use:mehrfachauswahl` (Umschalt+Klick, Strg/Cmd+A;
@@ -2428,11 +2429,11 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Nachbuchen             | Einbuchen offline erfasster Scans                                           | `internal/api/theke/nachbuchen.go`                      |
 | Omnibox                | Das eine Eingabefeld der Theke                                              | `internal/service/omnibox.go`, `components/omnibox/Omnibox.svelte` |
 | OPAC                   | Der öffentliche Katalog `/katalog`                                          | `internal/api/portal/opac.go`                           |
-| Regaladresse, Signatur | Teil der Signatur vor „ / “; Ordnungsbegriff im Regal                       | `internal/repository/signatur_praefix.go`               |
+| Regaladresse, Signatur | Teil der Aufschrift vor „ / “; trägt einen Namen („Kri“ heißt „Krimi“)      | `internal/repository/signatur_praefix.go`, `signatur_namen` |
 | Schlagwort, Verweis    | Freies Wort am Titel; eine Schreibweise, die auf ein Schlagwort umleitet    | `schlagworte`, `schlagworte.verweis_auf`                |
 | Schnellrückgabe        | Theke nimmt nur zurück, bis ein Ausweis kommt                               | `OmniboxSchnellrueckgabe.svelte`                        |
 | Standort               | Wo ein Exemplar abweichend steht                                            | `buecher_exemplare.standort`                            |
-| Systematik             | Die Fächer mit Kürzel, aus denen die Signatur entsteht; im Code auch „Sachgruppe“ | `internal/api/katalog/systematik.go`                    |
+| Systematik             | In Littera die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `internal/api/katalog/systematik.go`                    |
 | Theke                  | Der Arbeitsplatz mit Scanner; im Code und in der Adresse „kiosk“            | `components/omnibox/Omnibox.svelte`, `stores/thekeLeeren.js`                     |
 | Vormerkung             | Reservierung durch einen Leser, rückt nach                                  | `vormerkungen`, `internal/repository/vormerkung_nachruecken.go`                                          |
 | Zugangsbuch            | Eingegangene Bücher je Halbjahr mit Lieferant                               | `internal/api/katalog/bestandsbuch.go`                  |

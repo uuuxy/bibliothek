@@ -475,6 +475,13 @@ function woertlich(text) {
 }
 
 /**
+ * Adressen, die mit Absicht woanders landen: Der alte Link der Signaturen führt in ihren Reiter im
+ * Medienkatalog.
+ * @type {Record<string, string>}
+ */
+const UMLEITUNGEN = { '/signaturen': '/medienkatalog' };
+
+/**
  * Navigiert und stellt sicher, dass die Anwendung wirklich DORT gelandet ist.
  *
  * `page.goto()` allein reicht nicht: Auf einen unbekannten Pfad antwortet diese SPA nicht
@@ -498,7 +505,7 @@ export async function gehZu(page, pfad) {
 		page,
 		`„${pfad}" hat nicht gehalten — die Anwendung ist woandershin gesprungen. ` +
 			`Unbekannte Pfade landen still auf /kiosk; vermutlich wurde eine Route umbenannt.`
-	).toHaveURL(new RegExp(`${woertlich(pfad)}$`));
+	).toHaveURL(new RegExp(`${woertlich(UMLEITUNGEN[pfad] ?? pfad)}$`));
 }
 
 /**

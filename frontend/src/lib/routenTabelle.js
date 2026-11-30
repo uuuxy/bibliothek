@@ -23,7 +23,6 @@ export const pfadJeBildschirm = {
 	bestellberichte: '/bestellberichte',
 	media_catalog: '/medienkatalog',
 	bestandsbuecher: '/bestandsbuecher',
-	signaturen: '/signaturen',
 	graduates: '/abgaenger',
 	schuljahr: '/schuljahr',
 	stats: '/statistiken',

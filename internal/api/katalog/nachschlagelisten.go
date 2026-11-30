@@ -21,12 +21,11 @@ func (t *Tueren) Systematik() http.HandlerFunc {
 
 		type sachgruppe struct {
 			ID          string `json:"id"`
-			Kuerzel     string `json:"kuerzel"`
 			Bezeichnung string `json:"bezeichnung"`
 		}
 		var sachgruppen []sachgruppe
 		for _, k := range kategorien {
-			sachgruppen = append(sachgruppen, sachgruppe{ID: k.ID, Kuerzel: k.Kuerzel, Bezeichnung: k.Bezeichnung})
+			sachgruppen = append(sachgruppen, sachgruppe(k))
 		}
 
 		tuer.AntworteJSON(w, http.StatusOK, sachgruppen)
