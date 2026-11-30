@@ -34,12 +34,12 @@ func TestTitelAbfragen_LadeTitelListe(t *testing.T) {
 			WithArgs("Math", 50000, "algebra").
 			WillReturnRows(pgxmock.NewRows([]string{
 				"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "ist_lernmittel",
-				"verfuegbar", "gesamt", "im_zulauf", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis",
+				"verfuegbar", "gesamt", "verliehen", "im_zulauf", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis",
 				"untertitel", "verlag", "erscheinungsjahr", "erweiterte_eigenschaften", "auflage",
 				"listenpreis", "mehrjahresband", "werk_id", "werk_rang",
 			}).AddRow(
 				"book-1", "123", "Algebra", "Smith", "SIG-1", "url", "Math", "A", false,
-				2, 3, 0, &zuletztGezaehlt, 1, "Buch", 5, 6,
+				2, 3, 1, 0, &zuletztGezaehlt, 1, "Buch", 5, 6,
 				"", "", 2020, map[string]any{}, "4. Aufl. 2023", nil, false, "werk-1", 2,
 			))
 		mock.ExpectQuery(`SELECT tsw.titel_id.+FROM schlagworte sw`).
@@ -286,12 +286,12 @@ func TestTitelAbfragen_LadeTitelNachIDs(t *testing.T) {
 			WithArgs(ids).
 			WillReturnRows(pgxmock.NewRows([]string{
 				"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "ist_lernmittel",
-				"verfuegbar", "gesamt", "im_zulauf", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis",
+				"verfuegbar", "gesamt", "verliehen", "im_zulauf", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis",
 				"untertitel", "verlag", "erscheinungsjahr", "erweiterte_eigenschaften", "auflage",
 				"listenpreis", "mehrjahresband", "werk_id", "werk_rang",
 			}).AddRow(
 				"book-1", "123", "Algebra", "Smith", "SIG-1", "url", "Math", "A", false,
-				2, 3, 0, &zuletztGezaehlt, 1, "Buch", 5, 6,
+				2, 3, 1, 0, &zuletztGezaehlt, 1, "Buch", 5, 6,
 				"", "", 2020, map[string]any{}, "4. Aufl. 2023", nil, false, "", 0,
 			))
 

@@ -45,6 +45,20 @@ describe('baueListenDruckHtml', () => {
 	});
 });
 
+describe('baueListenDruckHtml: Zwischenüberschrift', () => {
+	it('steht über die ganze Breite und wird maskiert', () => {
+		const html = baueListenDruckHtml({
+			ueberschrift: 'Liste',
+			meta: '',
+			spalten: ['A', 'B', 'C'],
+			zeilen: [{ gruppe: 'Kri · Krimi' }, ['eins', 'zwei', 'drei'], { gruppe: NUTZLAST }]
+		});
+		expect(html).toContain('<tr class="gruppe"><th colspan="3">Kri · Krimi</th></tr>');
+		expect(html).toContain('<tr><td>eins</td><td>zwei</td><td>drei</td></tr>');
+		expect(html).not.toContain('<img');
+	});
+});
+
 describe('druckeDokument', () => {
 	it('meldet false, wenn der Browser das Fenster nicht öffnet', () => {
 		vi.spyOn(window, 'open').mockReturnValue(null);

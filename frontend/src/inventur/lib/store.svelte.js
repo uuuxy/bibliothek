@@ -1,4 +1,5 @@
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
+import { leereAuswahl } from './buecherAuswahl.svelte.js';
 
 /** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSignatur: string }} */
 export const appState = $state({
@@ -21,6 +22,7 @@ export const appState = $state({
 export function beginneKatalogVorn() {
 	appState.katalogReiter = 'catalog';
 	appState.katalogSignatur = '';
+	leereAuswahl();
 }
 
 /**

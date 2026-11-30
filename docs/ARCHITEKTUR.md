@@ -2342,7 +2342,8 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Lange Listen und schmale Fenster:** In „Titel bearbeiten“ gibt es keine Suche in den
   Exemplaren; unter 1066 px wird der Titel in der Leserakte schmal; Autor und Nummer stehen dort nur
   in der Sprechblase. Anlass: Tablet oder Fenster unter 1280 px.
-- **Schmale Breiten:** `ui/AuswahlLeiste` hat kein Überlaufmenü.
+- **Schmale Breiten:** `ui/AuswahlLeiste` hat kein Überlaufmenü. Die Bücherliste lässt unter 576 px
+  Spaltenbreite „Alle auswählen“ und unter 384 px die Beschriftung des Druckknopfs weg.
 - **Die Ausleih-Quittung der Leserakte** erscheint nur beim Druck über den Browser.
 - **Browser-Gates** öffnen die Planer-Dialoge nicht, messen nur wenige gefüllte Zustände, kein
   Screenreader-Durchgang, und der Ausweis-Designer geht nur per Maus; ob eine Erklärung zur

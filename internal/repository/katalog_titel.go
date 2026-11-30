@@ -22,6 +22,7 @@ type KatalogTitel struct {
 	Bestand         int     `json:"stock" db:"stock"`
 	Verfuegbar      int     `json:"verfuegbar"`
 	Gesamt          int     `json:"gesamt"`
+	Verliehen       int     `json:"verliehen"`
 	ImZulauf        int     `json:"imZulauf"` // bestellt, noch nicht eingetroffen (SQLBestandImZulauf)
 	ZuletztGezaehlt *string `json:"lastCounted" db:"last_counted"`
 	Reihenfolge     int     `json:"sortOrder" db:"sort_order"`

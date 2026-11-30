@@ -4,10 +4,16 @@
      translucent scrim or bounding shape beneath the text or icon to help ensure proper
      contrast"). Der Titel liegt deshalb beim Zeigen auf einer Fläche im Surface-Ton, die im
      hellen wie im dunklen Design zum Text passt, und die Chips sind deckend. Ohne Bild trägt
-     der Platzhalter von BuchCover Fach, Jahrgang und Titel. -->
+     der Platzhalter von BuchCover Fach, Jahrgang und Titel.
+
+     Mit onwaehlen steht oben rechts das Kästchen (material-components-android, Card:
+     checkedIconGravity TOP_END, Abstand 8 dp). M3, Selection: „When selection is secondary,
+     checkboxes … are displayed: As a single checkbox for that item on hover. For all items after
+     one item is selected“. Läuft die Auswahl, ist das ganze Cover sein Etikett. -->
 <script>
 	import BuchCover from '../../../lib/components/ui/BuchCover.svelte';
 	import StatusChip from '../../../lib/components/ui/StatusChip.svelte';
+	import Kaestchen from '../../../lib/components/ui/Kaestchen.svelte';
 	import BestandChip from './BestandChip.svelte';
 	import CoverEinblendung from './CoverEinblendung.svelte';
 
@@ -23,7 +29,10 @@
 	 *   gesamt?: number,
 	 *   verfuegbar?: number,
 	 *   imZulauf?: number,
-	 *   signatur?: string
+	 *   signatur?: string,
+	 *   gewaehlt?: boolean,
+	 *   auswahlLaeuft?: boolean,
+	 *   onwaehlen?: () => void
 	 * }}
 	 */
 	let {
@@ -37,11 +46,14 @@
 		gesamt,
 		verfuegbar,
 		imZulauf,
-		signatur = ''
+		signatur = '',
+		gewaehlt = false,
+		auswahlLaeuft = false,
+		onwaehlen = undefined
 	} = $props();
 </script>
 
-<div class="group/cover relative">
+<div class="group/cover relative" data-waehlbar={onwaehlen ? '' : undefined}>
 	<!-- Der Knopf trägt die Semantik (Tastatur, Screenreader) mit dem Titel als Namen, die
 	     Überschrift macht die Kacheln für Hilfstechnik einzeln anspringbar. Einen eigenen
 	     Handler hat er nicht: Sein Klick steigt zur Kachel auf und öffnet dort die Akte, ein
@@ -57,6 +69,12 @@
 	     Bücher, und das sieht man sonst nirgends. -->
 	<CoverEinblendung {titel} {fach} zeilen={[auflage, aufschluesselung]} nummer={isbn} {nummerArt} />
 
+	{#if gewaehlt}
+		<div
+			class="pointer-events-none absolute inset-0 rounded-lg bg-primary/16 ring-2 ring-primary"
+		></div>
+	{/if}
+
 	<div class="absolute inset-x-2 bottom-2 flex items-center gap-2">
 		<BestandChip {gesamt} {verfuegbar} {imZulauf} />
 		{#if signatur}
@@ -65,4 +83,23 @@
 			</span>
 		{/if}
 	</div>
+
+	<!-- Unsichtbar nimmt das Kästchen keinen Finger an: Ohne Zeiger wäre es ein Knopf, den man
+	     nicht sieht. Der Klick bleibt hier, sonst öffnete die Kachel die Akte gleich mit. -->
+	{#if onwaehlen}
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<label
+			class="absolute top-0 right-0 {auswahlLaeuft
+				? 'size-full cursor-pointer'
+				: 'pointer-events-none opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 has-focus-visible:opacity-100'}"
+			onclick={(e) => e.stopPropagation()}
+		>
+			<span
+				class="absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-surface-container-lowest"
+			>
+				<Kaestchen checked={gewaehlt} onchange={onwaehlen} aria-label="{titel} auswählen" />
+			</span>
+		</label>
+	{/if}
 </div>

@@ -24,6 +24,19 @@ export async function ladeStandorte() {
 }
 
 /**
+ * Zählt gleiche Standorte zusammen.
+ *
+ * @param {StandortZahl[]} standorte
+ * @returns {StandortZahl[]}
+ */
+export function standorteZusammen(standorte) {
+	/** @type {Map<string, number>} */
+	const zahl = new Map();
+	for (const s of standorte) zahl.set(s.standort, (zahl.get(s.standort) ?? 0) + s.anzahl);
+	return [...zahl].map(([standort, anzahl]) => ({ standort, anzahl }));
+}
+
+/**
  * Zählt die Standorte der Exemplare eines Titels für den Kopf der Buchakte. Gezählt wird wie
  * in der Titel-Verwaltung (repository.ladeStandorteDerTitel): nur Exemplare im Bestand, die der
  * Server mit `im_bestand` kennzeichnet.
@@ -32,13 +45,11 @@ export async function ladeStandorte() {
  * @returns {StandortZahl[]}
  */
 export function standorteAusExemplaren(exemplare) {
-	/** @type {Map<string, number>} */
-	const zahl = new Map();
-	for (const ex of exemplare ?? []) {
-		if (!ex.im_bestand || !ex.standort) continue;
-		zahl.set(ex.standort, (zahl.get(ex.standort) ?? 0) + 1);
-	}
-	return [...zahl].map(([standort, anzahl]) => ({ standort, anzahl }));
+	return standorteZusammen(
+		(exemplare ?? []).flatMap((ex) =>
+			ex.im_bestand && ex.standort ? [{ standort: ex.standort, anzahl: 1 }] : []
+		)
+	);
 }
 
 /**

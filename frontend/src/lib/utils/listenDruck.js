@@ -1,6 +1,6 @@
 // utils/listenDruck.js
 // Gerüst und Fenster für den Ausdruck einer Liste (Ausleiher eines Titels, Mahnliste,
-// Fehlbestand einer Inventur).
+// Fehlbestand einer Inventur, Bücherliste).
 //
 // Das Gerüst nimmt nur Text entgegen und maskiert jede Einsetzstelle selbst. Ein Aufrufer
 // kann die Maskierung so nicht vergessen, und eine neue Spalte ist von selbst geschützt.
@@ -20,9 +20,14 @@ const STIL = `
   .overdue { color: #e11d48; font-weight: bold; }
   .mono { font-family: monospace; }
   .schmal { width: 1%; white-space: nowrap; }
+  .gruppe { break-after: avoid; }
+  .gruppe th { background: none; color: #1e293b; font-size: 0.875rem; padding-top: 0.9rem; }
   .kaestchen::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; border: 1px solid #475569; border-radius: 2px; vertical-align: middle; }
   @media print { @page { margin: 1cm; } }
 `;
+
+/** So ordnet eine gedruckte Liste: deutsch, Zahlen nach ihrem Wert (9A vor 10R). */
+export const ORDNUNG = new Intl.Collator('de', { numeric: true });
 
 /** Die Meldung, wenn der Browser das Druckfenster nicht öffnet. */
 export const FENSTER_BLOCKIERT = 'Bitte erlaube Popups, um die Liste zu drucken';
@@ -47,19 +52,29 @@ function zelleHtml(zelle, marke, spaltenKlasse = '') {
 }
 
 /**
- * @param {{ ueberschrift: string, meta: string, spalten: Zelle[], zeilen: Zelle[][] }} liste
+ * @typedef {Zelle[] | { gruppe: string }} Zeile
+ *   `gruppe` ist eine Zwischenüberschrift über die ganze Breite.
+ */
+
+/** @param {Zeile} zeile @param {Zelle[]} spalten */
+function zeileHtml(zeile, spalten) {
+	if (!Array.isArray(zeile)) {
+		return `
+      <tr class="gruppe"><th colspan="${spalten.length}">${escapeHtml(zeile.gruppe)}</th></tr>`;
+	}
+	return `
+      <tr>${zeile.map((z, i) => zelleHtml(z, 'td', klasseVon(spalten[i] ?? ''))).join('')}</tr>`;
+}
+
+/**
+ * @param {{ ueberschrift: string, meta: string, spalten: Zelle[], zeilen: Zeile[] }} liste
  *   Überschrift und Fenstertitel sind ein Text; `meta` ist die Zeile darunter.
  * @returns {string} Vollständiges HTML-Dokument
  */
 export function baueListenDruckHtml({ ueberschrift, meta, spalten, zeilen }) {
 	const titel = escapeHtml(ueberschrift);
 	const kopf = spalten.map((s) => zelleHtml(s, 'th')).join('');
-	const rumpf = zeilen
-		.map(
-			(zeile) => `
-      <tr>${zeile.map((z, i) => zelleHtml(z, 'td', klasseVon(spalten[i] ?? ''))).join('')}</tr>`
-		)
-		.join('');
+	const rumpf = zeilen.map((zeile) => zeileHtml(zeile, spalten)).join('');
 
 	return `<!DOCTYPE html>
 <html>

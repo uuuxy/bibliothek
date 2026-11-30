@@ -2,11 +2,13 @@
 	/** Fläche, Rand und Schrift des Platzhalters im Maß `kachel`. Die Einblendung der Kacheln
 	 *  (CoverEinblendung) setzt Fach und Titel in denselben Klassen und deckt den Platzhalter
 	 *  damit genau; stünden sie zweimal da, liefen sie auseinander. Lange Wörter brechen um,
-	 *  denn ohne Bild ist der Platzhalter die einzige Stelle, an der der Titel sichtbar steht. */
+	 *  denn ohne Bild ist der Platzhalter die einzige Stelle, an der der Titel sichtbar steht.
+	 *  An einer Kachel zum Ankreuzen (BuchKarteCover) bleibt neben beiden Platz für das Kästchen. */
 	export const PLATZHALTER = {
 		flaeche: 'bg-surface-container-highest p-5',
-		fach: 'text-label-medium wrap-break-word text-on-surface-variant',
-		titel: 'mt-1.5 text-title-small leading-snug wrap-break-word text-on-surface'
+		fach: 'text-label-medium wrap-break-word text-on-surface-variant in-data-waehlbar:pr-8',
+		titel:
+			'mt-1.5 text-title-small leading-snug wrap-break-word text-on-surface in-data-waehlbar:pr-8'
 	};
 </script>
 

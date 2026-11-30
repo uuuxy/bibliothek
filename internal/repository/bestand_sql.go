@@ -47,6 +47,10 @@ const (
 	sqlFilterVerfuegbar = `COUNT(e.id) FILTER (WHERE e.ist_ausleihbar = true AND e.ist_ausgesondert = false
 		AND a.id IS NULL AND ` + sqlExemplarNichtImAbholfach + `)`
 
+	// sqlFilterVerliehen zählt in denselben Abfragen die verliehenen. Kein freies Exemplar heißt
+	// nicht verliehen: Die übrigen können gesperrt sein oder im Abholfach liegen.
+	sqlFilterVerliehen = `COUNT(e.id) FILTER (WHERE e.ist_ausgesondert = false AND a.id IS NOT NULL)`
+
 	// SQLBestandImZulauf zählt die bestellten, noch nicht eingetroffenen Exemplare.
 	// Dieselbe Grenze wie SQLBestandGesamt, nur die andere Seite von bestellstatus: Beide
 	// zusammen sind alle nicht ausgesonderten Exemplare (sqlTitelHatExemplar).
