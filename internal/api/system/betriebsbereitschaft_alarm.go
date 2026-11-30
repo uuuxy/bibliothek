@@ -281,18 +281,12 @@ func schreibeAlarmTeil(sb *strings.Builder, zeichen string, b bereitschaft.Befun
 }
 
 // waehleAlarmEmpfaenger bestimmt, wohin die kritischen Alarme gehen: Ist in den
-// Einstellungen alarm_empfaenger gesetzt (Adressen mit Komma getrennt), gehen sie genau
-// dorthin, sonst an alle aktiven Admin-Konten. Der Rückfall ist Absicht: Ein Alarm, der
-// niemanden erreicht, ist keiner. Einträge ohne "@" fallen weg, damit ein Tippfehler den
-// Verteiler nicht leert, solange gültige Adressen übrig sind; ohne gültige greift der
-// Rückfall.
+// Einstellungen alarm_empfaenger gesetzt, gehen sie genau dorthin, sonst an alle aktiven
+// Admin-Konten. Der Rückfall ist Absicht: Ein Alarm, der niemanden erreicht, ist keiner. Was
+// keine Adresse ist, fällt weg, damit ein Tippfehler den Verteiler nicht leert, solange
+// gültige Adressen übrig sind; ohne gültige greift der Rückfall.
 func waehleAlarmEmpfaenger(konfiguriert string, admins []repository.AdminKonto) (an []string, beschreibung string) {
-	for _, teil := range strings.Split(konfiguriert, ",") {
-		adresse := strings.TrimSpace(teil)
-		if strings.Contains(adresse, "@") {
-			an = append(an, adresse)
-		}
-	}
+	an, _ = repository.LeseAlarmEmpfaenger(konfiguriert)
 	if len(an) > 0 {
 		return an, "die konfigurierten Alarm-Empfänger: " + strings.Join(an, "; ")
 	}
