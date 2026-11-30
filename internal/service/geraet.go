@@ -246,9 +246,10 @@ func (d *GeraeteDienst) gibGeraetZurueck(ctx context.Context, tx pgx.Tx, g *repo
 	if err != nil {
 		return nil, err
 	}
-	// Ohne geöffneten Leser ist es eine gewöhnliche Rückgabe wie beim Buch (NimmZurueck): Die
-	// Antwort nennt den Ausleiher, damit die Schnellrückgabe sagen kann, bei wem das Gerät war.
-	if leser == nil && offeneAusleihe.SchuelerID != nil {
+	// Leser ist wie beim Buch der, dessen Ausleihe endet, gleich wer geöffnet ist: Die
+	// Schnellrückgabe sagt, bei wem das Gerät war, und der Rundruf lädt seine Akte an den übrigen
+	// Arbeitsplätzen neu.
+	if offeneAusleihe.SchuelerID != nil {
 		if erg.Leser, err = d.leserAbfragen.Finde(ctx, *offeneAusleihe.SchuelerID); err != nil {
 			return nil, err
 		}
