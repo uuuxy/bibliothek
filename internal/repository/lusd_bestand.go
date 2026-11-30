@@ -15,10 +15,22 @@ import (
 // Import als Abgänger da (seine Marke steht nie in der CSV) und würde anonymisiert.
 const litteraHerkunftPraefix = "littera:"
 
+// sqlLUSDID ist die LUSD-ID einer Leserzeile, NULL ohne eine. Gelesen wird sie nur so, wo sie jemand sieht
+// oder nachträgt; die Herkunftsmarke gälte dort als Verknüpfung mit der LUSD.
+const sqlLUSDID = `CASE WHEN lusd_id NOT LIKE '` + litteraHerkunftPraefix + `%' THEN lusd_id END`
+
+// EchteLUSDID ist der Wert einer lusd_id als LUSD-ID, leer, wo er eine Littera-Herkunftsmarke ist.
+func EchteLUSDID(wert string) string {
+	if strings.HasPrefix(wert, litteraHerkunftPraefix) {
+		return ""
+	}
+	return wert
+}
+
 // hatEchteLUSDID sagt, ob ein lusd_id-Wert eine LUSD-Kennung ist (gesetzt und keine
 // Littera-Herkunftsmarke).
 func hatEchteLUSDID(lusdID *string) bool {
-	return lusdID != nil && *lusdID != "" && !strings.HasPrefix(*lusdID, litteraHerkunftPraefix)
+	return lusdID != nil && EchteLUSDID(*lusdID) != ""
 }
 
 // LUSDSchluessel normalisiert Vorname, Nachname und Geburtsdatum zu einem

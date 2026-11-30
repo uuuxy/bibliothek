@@ -172,6 +172,15 @@ func erster(a, b *string) *string {
 	return nil
 }
 
+// ersteLUSDID ist die LUSD-ID zweier Datensätze. Eine Herkunftsmarke aus Littera verdrängt sie nicht, auch wenn
+// ihr Datensatz führt: Der andere wird gelöscht, und der nächste LUSD-Import fände die Person nicht mehr.
+func ersteLUSDID(a, b *string) *string {
+	if !hatEchteLUSDID(a) && hatEchteLUSDID(b) {
+		return b
+	}
+	return erster(a, b)
+}
+
 // beide hängt zwei Freitexte aneinander: Eine Bemerkung des zweiten Datensatzes hat kein Feld, das
 // sie füllen könnte, und ginge neben einer des ersten sonst verloren.
 func beide(a, b *string) *string {
@@ -582,7 +591,7 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 		ersteZeit(p.Fuehrend.geburtsdatum, p.Andere.geburtsdatum), ersteZeit(p.Fuehrend.eintritt, p.Andere.eintritt),
 		erster(p.Fuehrend.strasse, p.Andere.strasse), erster(p.Fuehrend.hausnummer, p.Andere.hausnummer), erster(p.Fuehrend.plz, p.Andere.plz),
 		erster(p.Fuehrend.ort, p.Andere.ort), erster(p.Fuehrend.elternEmail, p.Andere.elternEmail),
-		erster(p.Fuehrend.lusdID, p.Andere.lusdID), ersteZeit(p.Fuehrend.bestaetigtAm, p.Andere.bestaetigtAm), p.AbgaengerJahr,
+		ersteLUSDID(p.Fuehrend.lusdID, p.Andere.lusdID), ersteZeit(p.Fuehrend.bestaetigtAm, p.Andere.bestaetigtAm), p.AbgaengerJahr,
 		p.Quelle.manuellGesperrt, p.Quelle.sperrgrund,
 		erster(p.Fuehrend.telefon, p.Andere.telefon), beide(p.Fuehrend.bemerkung, p.Andere.bemerkung),
 		p.Fuehrend.altdaten, p.Andere.altdaten)

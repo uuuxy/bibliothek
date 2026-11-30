@@ -1,6 +1,7 @@
 package repository_test
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"strings"
@@ -862,6 +863,89 @@ func TestZusammenfuehren_KontoBekommtDenNamen(t *testing.T) {
 		}
 		if leser != amKonto {
 			t.Errorf("Konto am %s: an der Leserzeile %q, am Konto %q", kontoAm, leser, amKonto)
+		}
+	}
+}
+
+// Eine LUSD-ID geht vor Litteras Herkunftsmarke, gleich auf welcher Seite sie steht und wer führt: Die
+// Quelle fällt weg, und an der Marke erkennt der nächste LUSD-Import niemanden.
+func TestZusammenfuehren_LUSDIDGehtVorDerHerkunftsmarke(t *testing.T) {
+	pool := pgtest.Pool(t)
+	text := func(s string) *string { return &s }
+	for _, f := range []struct {
+		name         string
+		ziel, quelle *string
+		quelleFuehrt bool
+		want         string
+	}{
+		{"Marke führt, ID an der Quelle", text("littera:4711"), text("987654"), false, "987654"},
+		{"Marke führt, ID am Ziel", text("987654"), text("littera:4711"), true, "987654"},
+		{"ID führt, Marke an der Quelle", text("987654"), text("littera:4711"), false, "987654"},
+		{"zwei Marken", text("littera:1"), text("littera:2"), true, "littera:2"},
+		{"Marke und nichts", nil, text("littera:2"), false, "littera:2"},
+		{"zwei IDs", text("111"), text("222"), true, "222"},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			testdaten.LeereBestandsdaten(t, pool)
+			ctx := context.Background()
+			ids := map[string]string{}
+			for name, lusdID := range map[string]*string{"Ziel": f.ziel, "Quelle": f.quelle} {
+				var id string
+				if err := pool.QueryRow(ctx, `INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, lusd_id, lusd_bestaetigt_am)
+					VALUES ($1, 'Muster', '07A', $2, 2031, $3, CASE WHEN $4 THEN now() END) RETURNING id`,
+					name, "ZF-"+name, lusdID, f.quelleFuehrt == (name == "Quelle")).Scan(&id); err != nil {
+					t.Fatal(err)
+				}
+				ids[name] = id
+			}
+			erg, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: ids["Ziel"], QuelleID: ids["Quelle"]})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if fuehrt := erg.Vorname == "Quelle"; fuehrt != f.quelleFuehrt {
+				t.Fatalf("es führt die Quelle: %t, erwartet %t", fuehrt, f.quelleFuehrt)
+			}
+			var got string
+			if err := pool.QueryRow(ctx, `SELECT COALESCE(lusd_id, '') FROM schueler WHERE id = $1`, ids["Ziel"]).Scan(&got); err != nil {
+				t.Fatal(err)
+			}
+			if got != f.want {
+				t.Errorf("lusd_id = %q, erwartet %q", got, f.want)
+			}
+		})
+	}
+}
+
+// Litteras Herkunftsmarke steht in der Spalte lusd_id, ist aber keine LUSD-ID: Keine Abfrage, die den Leser
+// zeigt, gibt sie als solche aus.
+func TestHerkunftsmarkeIstKeineLUSDID(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	for _, f := range []struct{ ausweis, lusdID, want string }{
+		{"HM-1", "littera:4711", "-"}, {"HM-2", "987654", "987654"}, {"HM-3", "", "-"},
+	} {
+		var id string
+		if err := pool.QueryRow(ctx, `INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, lusd_id)
+			VALUES ('Max', 'Muster', '07A', $1, 2031, NULLIF($2, '')) RETURNING id`, f.ausweis, f.lusdID).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		oder := func(s *string) string {
+			if s == nil {
+				return "-"
+			}
+			return *s
+		}
+		leser, err := repository.NewLeserAbfragen(pool).Finde(ctx, id)
+		if err != nil || oder(leser.LUSDID) != f.want {
+			t.Errorf("Finde(%q).LUSDID = %s, %v, erwartet %s", f.lusdID, oder(leser.LUSDID), err, f.want)
+		}
+		auskunft, err := repository.LadeDSGVOStammdaten(ctx, pool, id)
+		if err != nil || oder(auskunft.LUSDID) != f.want {
+			t.Errorf("LadeDSGVOStammdaten(%q).LUSDID = %s, %v, erwartet %s", f.lusdID, oder(auskunft.LUSDID), err, f.want)
+		}
+		einzeln, err := repository.LadeLUSDIDDesLesers(ctx, pool, id)
+		if err != nil || cmp.Or(einzeln, "-") != f.want {
+			t.Errorf("LadeLUSDIDDesLesers(%q) = %q, %v, erwartet %s", f.lusdID, einzeln, err, f.want)
 		}
 	}
 }

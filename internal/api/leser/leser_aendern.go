@@ -342,8 +342,9 @@ func (t *Tueren) protokolliereNachtraege(r *http.Request, protokollAbfragen *rep
 // pruefeUndSetzeLUSDID trägt die LUSD-ID kontrolliert nach. Die LUSD-ID ist der
 // einzige Zuordnungsschlüssel des Landesabgleichs (kein Adress-/Geburtsdatum-Fallback
 // im Import); wer sie roh überschreibt, kann still die falsche Identität verknüpfen.
-// Regeln: nur nachtragbar, wenn bisher leer (Waise adoptieren) — ein bestehender Wert
-// wird nicht überschrieben und nicht geleert; der neue Wert muss eindeutig sein. Der
+// Regeln: nur nachtragbar, wenn bisher leer (Waise adoptieren; Litteras Herkunftsmarke gilt
+// als leer) — ein bestehender Wert wird nicht überschrieben und nicht geleert; der neue Wert
+// muss eindeutig sein. Der
 // automatische Gegenpart ist die Zuordnung im Import (Name und Geburtsdatum).
 //
 // Rückgabe: (nachgetragenerWert, ok). nachgetragenerWert != "" gehört ins Protokoll. Ohne
@@ -352,7 +353,7 @@ func (t *Tueren) pruefeUndSetzeLUSDID(ctx context.Context, w http.ResponseWriter
 	if angefragteLUSDID == nil {
 		return "", true
 	}
-	neu := strings.TrimSpace(*angefragteLUSDID)
+	neu := repository.EchteLUSDID(strings.TrimSpace(*angefragteLUSDID))
 
 	aktuell, err := repository.LadeLUSDIDDesLesers(ctx, t.DB.Pool, id)
 	if err != nil {

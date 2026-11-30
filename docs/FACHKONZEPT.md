@@ -402,6 +402,8 @@ was dort fehlt:
   Import ab, statt still zu überspringen. Bestandsschüler ohne Geburtsdatum meldet die Vorschau als
   „nicht abgleichbar“. Im ID-Modus übernimmt der Import Bestandsschüler ohne ID (Handanlage und
   Littera-Übernahme, `lusd_id='littera:…'`) über Name und Geburtsdatum, statt sie zu verdoppeln.
+  Die Marke ist keine LUSD-ID: Akte, Suche und Auskunft zeigen sie nicht, die Akte lässt die
+  richtige nachtragen, und beim Zusammenführen geht eine LUSD-ID vor (`repository.sqlLUSDID`).
   Blätter ohne Kopfzeile (Deckblatt) überspringt er, die Spaltenfolge darf je Blatt abweichen.
 - **Klassen-Vokabular:** Jede Klasse steht genau einmal in `klassen`; Schüler, Bücherlisten,
   Klassenleitungen und LMF-Termine verweisen darauf, Schreibvarianten („5 a“, „05A“) laufen per
