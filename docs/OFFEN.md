@@ -92,7 +92,7 @@ Nur, was kein Test leisten kann.
 - [x] Verwaltungsprotokoll: entscheiden, ob auch die 23 Aktionen ohne Adresse des Arbeitsplatzes sie
   bekommen; FACHKONZEPT 10 und das Verzeichnis sagen sie für alle zu. (5.216)
 - [x] „Verlust oder Schaden melden“ zu einer Ausleihe, die es nicht mehr gibt, antwortet mit 500. (5.215)
-- [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
+- [x] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
   Firefox statt des M3-Rings; nur auf Auftrag, vorher Bild. (5.204)
 - [x] Mahnbrief bei volljährigen Schülern: Er geht an „Eltern von …“, Bescheid und
   Ersatzforderung sprechen Volljährige selbst an.
@@ -131,16 +131,6 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
 die Übernahme aus Littera mit.
-
-### 5.204 Fokusring an scrollbaren Listen in Firefox
-
-Firefox macht einen scrollbaren Bereich von sich aus zum Tab-Halt, auch wenn er Knöpfe enthält;
-Chromium tut das nicht. Für ein `ul` ohne `tabindex` greift keine Regel des Fokusrings in
-`frontend/src/styles/komponenten.css`, also zeichnet Firefox seinen eigenen Ring ohne Abstand.
-Gemessen hat es `frontend/e2e/zustaende.spec.js` in Firefox an der Signaturliste
-(`frontend/src/lib/components/signaturen/Signaturen.svelte`, `ul.overflow-y-auto`); die übrigen
-Seiten waren ohne Abweichung. Abhilfe wäre eine Regel, die scrollbaren Bereichen den Ring der
-Knöpfe gibt; sie ist sichtbar und kommt deshalb nur auf Auftrag.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
