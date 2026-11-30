@@ -13,7 +13,7 @@
 	import { omniboxStore } from '../../stores/omnibox.svelte.js';
 	import { thekenTasten } from './scanOhneFokus.js';
 	import { escapeAnDerTheke } from './thekeEscape.js';
-	import { ladeAkteBeiBuchung } from '../leserakte/leserakteLive.js';
+	import { ladeAkteBeiAenderung } from '../leserakte/leserakteLive.js';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 
 	let { onSelectBook } = $props();
@@ -46,9 +46,9 @@
 	// Live-Aktualisierung des Schülerprofils: nur abonnieren, nicht verbinden. Die Leitung gehört
 	// der Sitzung (liveEvents.js, aufgebaut vom Auth-Store).
 	onMount(() =>
-		ladeAkteBeiBuchung(
+		ladeAkteBeiAenderung(
 			() => omniboxStore.aktiverLeser?.id,
-			() => leserakte?.ladeNeu()
+			() => leserakte?.ladeNeu({ still: true })
 		)
 	);
 

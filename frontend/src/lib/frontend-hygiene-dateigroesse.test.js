@@ -13,7 +13,7 @@ import { srcRoot, relPfad, sammleQuelldateien } from './hygiene-quellen.js';
 const BESTAND = {
 	'src/inventur/lib/components/admin/KlassenUebersicht.svelte': 209,
 	'src/lib/components/statistik/Statistik.svelte': 328,
-	'src/lib/components/leserakte/Leserakte.svelte': 207,
+	'src/lib/components/leserakte/Leserakte.svelte': 203,
 	'src/lib/components/benutzer/Konten.svelte': 205,
 	'src/lib/components/etiketten/EtikettenNachdruck.svelte': 342,
 	'src/lib/components/statistik/StatistikVerlauf.svelte': 236,
@@ -32,7 +32,7 @@ const BESTAND = {
 	'src/lib/stores/offlineSync.svelte.js': 313,
 	'src/lib/stores/omnibox.svelte.js': 412,
 	'src/lib/components/inventur/useInventur.svelte.js': 232,
-	'src/lib/components/leserakte/useLeserakte.svelte.js': 294
+	'src/lib/components/leserakte/useLeserakte.svelte.js': 293
 };
 
 describe('Dateigröße: höchstens 200 Zeilen je Komponente und JS-Modul', () => {

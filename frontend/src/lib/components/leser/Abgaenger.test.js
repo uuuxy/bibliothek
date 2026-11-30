@@ -14,7 +14,7 @@ vi.mock('../../liveEvents.js', () => ({
 	abonniereNeuladen: (
 		/** @type {string} */ name,
 		/** @type {() => any} */ holeNeu,
-		/** @type {(e: any) => boolean} */ gilt
+		/** @type {(e: any) => boolean} */ gilt = () => true
 	) => {
 		/** @type {[string, (e: any) => any][]} */
 		const zuhoerer = [
@@ -67,35 +67,19 @@ describe('Abgaenger: die Liste bleibt aktuell', () => {
 		for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
 	});
 
-	it('holt die Liste nach einer Rückgabe und beim Aufbau der Leitung neu, sonst nicht', async () => {
+	// Die Liste zeigt, was ein Abgänger noch hat und was davon überfällig ist: Auch eine Ausleihe, eine
+	// Verlängerung oder ein gemeldeter Verlust ändert sie.
+	it('holt die Liste nach jeder Änderung an einer Ausleihe und beim Aufbau der Leitung neu', async () => {
 		render(Abgaenger);
 		await waitFor(() => expect(abrufe()).toBe(1));
 
-		leitung.sende('action', { event: 'rueckgabe' });
-		expect(abrufe()).toBe(2);
-		leitung.sende('action', { event: 'fremdrueckgabe' });
-		expect(abrufe()).toBe(3);
-		leitung.sende('action', { event: 'ausleihe' });
-		expect(abrufe()).toBe(3);
+		for (const [i, event] of ['ausleihe', 'rueckgabe', 'fremdrueckgabe', 'aenderung'].entries()) {
+			leitung.sende('action', { event });
+			expect(abrufe(), event).toBe(i + 2);
+		}
 
 		leitung.sende('connected');
-		expect(abrufe()).toBe(4);
-	});
-
-	it('eine unlesbare Meldung löst kein Laden aus', async () => {
-		const fehler = vi.spyOn(console, 'error').mockImplementation(() => {});
-		try {
-			render(Abgaenger);
-			await waitFor(() => expect(abrufe()).toBe(1));
-
-			const data = '{kaputt';
-			for (const h of leitung.hoerer.get('action') ?? []) h({ data });
-
-			expect(abrufe()).toBe(1);
-			expect(fehler).toHaveBeenCalled();
-		} finally {
-			fehler.mockRestore();
-		}
+		expect(abrufe()).toBe(6);
 	});
 
 	it('hört nach dem Verlassen auf keine der beiden Meldungen mehr', async () => {

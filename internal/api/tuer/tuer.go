@@ -70,7 +70,8 @@ func (b *Basis) Jetzt() time.Time {
 // thekenEreignis ist die Meldung „action" der Live-Leitung: An einer laufenden Ausleihe hat sich etwas geändert.
 // Jedes angemeldete Konto bekommt sie, auch das Kollegium; sie trägt deshalb keinen Namen und
 // kein Buch. Die Kennung des Lesers steht nur in der Fassung für Konten, die an der Theke buchen
-// oder Leser einsehen dürfen (SiehtLeserKennung in rechte.go): Omnibox.svelte lädt damit die offene Akte neu.
+// oder Leser einsehen dürfen (SiehtLeserKennung in rechte.go): Theke und Leserdatei laden damit die offene
+// Akte neu (leserakteLive.js).
 // Wer nur „Mein Portal" sieht, läse sonst mit, wann welches Kind ausleiht. Mit Titel oder Nummer
 // des Buchs ergäbe die Kennung eine Lesehistorie neben der befristeten.
 type thekenEreignis struct {

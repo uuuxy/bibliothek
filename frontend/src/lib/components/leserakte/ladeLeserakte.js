@@ -10,10 +10,10 @@ const LISTEN = ['Vormerkungen', 'Gebühren', 'Bescheide'];
 
 /**
  * Holt Stammdaten, Vormerkungen, Gebühren und Bescheide eines Lesers. Jeder Teil steht für sich:
- * Fehlt eine Liste, steht die Akte trotzdem da, und die Liste ist mit dem Grund vermerkt
+ * Fehlt eine Liste, steht die Akte trotzdem da, und die Liste ist null und mit dem Grund vermerkt
  * (utils/aktenTeile.js). Bei einer Liste heißt 403 nur, sie nicht zu zeigen: Ein Recht kann
- * entzogen sein, seit die Anmeldung läuft. Das Ergebnis kommt erst, wenn alle vier Körper gelesen
- * sind.
+ * entzogen sein, seit die Anmeldung läuft. Bei der Akte heißt 403 wie 404, dass sie weg ist. Das
+ * Ergebnis kommt erst, wenn alle vier Körper gelesen sind.
  * @param {string} id
  */
 export async function ladeLeserakte(id) {
@@ -34,9 +34,10 @@ export async function ladeLeserakte(id) {
 	]);
 	return {
 		akte: akte.wert,
+		weg: profil.status === 'fulfilled' && [403, 404].includes(profil.value.status),
 		ladefehler: akte.grund,
-		/** @type {any[][]} */
-		listen: teile.map((t) => t.wert || []),
+		/** @type {(any[] | null)[]} */
+		listen: teile.map((t) => (t.grund ? null : t.wert || [])),
 		fehlendeListen: LISTEN.flatMap((name, i) =>
 			teile[i].grund ? [{ name, grund: teile[i].grund }] : []
 		)

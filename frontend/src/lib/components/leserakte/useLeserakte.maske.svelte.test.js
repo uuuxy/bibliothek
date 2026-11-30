@@ -53,6 +53,23 @@ describe('Akte mit offener Maske „Stammdaten bearbeiten"', () => {
 		expect(apiFetch).not.toHaveBeenCalled();
 	});
 
+	// Das Laden begann vor dem Öffnen der Maske und kommt danach an, etwa auf eine Meldung der Leitung.
+	it('was unter der geöffneten Maske ankommt, wartet bis „Zurück“', async () => {
+		const st = useLeserakte();
+		await st.ladeAkte('A');
+		const vorher = st.akte;
+		const unterwegs = st.ladeAkte('A');
+		st.bearbeitenOffen = true;
+		await unterwegs;
+		expect(st.akte, 'die Maske steht auf derselben Akte').toBe(vorher);
+		expect(st.laedt).toBe(false);
+
+		vi.mocked(apiFetch).mockClear();
+		st.schliesseBearbeiten();
+		await vi.waitFor(() => expect(st.akte).not.toBe(vorher));
+		expect(apiFetch).toHaveBeenCalledTimes(4);
+	});
+
 	it('ein anderer Leser lädt sofort', async () => {
 		const st = await offeneMaske();
 		await st.ladeAkte('B');

@@ -37,8 +37,8 @@
 		}
 	});
 
-	// Eine Rückgabe an einem anderen Platz nimmt ein Buch aus der Liste; ohne Nachladen stünde es
-	// hier weiter als überfällig. Eine Ausleihe macht nichts überfällig und lädt nicht nach.
+	// Rückgabe, Verlängerung, Verlust und Mahnung an einem anderen Platz ändern die Liste; ohne
+	// Nachladen stünde hier der alte Stand. Eine Ausleihe macht nichts überfällig und lädt nicht nach.
 	onMount(() =>
 		abonniereNeuladen(
 			'action',

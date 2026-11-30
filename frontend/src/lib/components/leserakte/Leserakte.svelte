@@ -55,7 +55,7 @@
 		st.ladeAkte(leser.id);
 	});
 
-	export const ladeNeu = () => st.ladeAkte(st.akte?.id ?? leser?.id);
+	export const ladeNeu = st.ladeNeu;
 
 	// Vom Bediener gesetztes Ablaufjahr für genau diesen Ausdruck; null = Vorschlag des Servers.
 	// Nicht gespeichert, beim Wechsel des Lesers fällt es zurück.
@@ -123,7 +123,7 @@
 							fehlendeListen={st.fehlendeListen.filter((l) => l.name === 'Vormerkungen')}
 							{onReturnClick}
 							onDamageClick={rechte.bearbeiten ? st.oeffneSchaden : undefined}
-							onChanged={() => st.ladeAkte(st.akte.id)}
+							onChanged={() => st.ladeNeu()}
 							{rightTop}
 						/>
 					{:else if st.aktiverReiter === 'gebuehren'}
@@ -133,7 +133,7 @@
 							bescheide={st.bescheide}
 							fehlendeListen={st.fehlendeListen.filter((l) => l.name !== 'Vormerkungen')}
 							darfBearbeiten={rechte.forderungen}
-							onChanged={() => st.ladeAkte(st.akte.id)}
+							onChanged={() => st.ladeNeu()}
 						/>
 					{:else if st.aktiverReiter === 'stammdaten'}
 						<LeserakteStammdaten
@@ -153,24 +153,20 @@
 			</div>
 		</div>
 	{:else}
-		<LeserBearbeiten
-			leser={st.akte}
-			onClose={st.schliesseBearbeiten}
-			onSave={() => st.nachBearbeiten(st.akte.id)}
-		/>
+		<LeserBearbeiten leser={st.akte} onClose={st.schliesseBearbeiten} onSave={st.nachBearbeiten} />
 	{/if}
 {:else}
 	<LadeFehler
-		onerneut={ladeNeu}
+		onerneut={() => ladeNeu()}
 		titel="Akte nicht geladen"
 		text={st.ladefehler || 'Die Daten dieses Lesers konnten nicht abgerufen werden'}
 	/>
 {/if}
 
-{#if st.kameraOffen}
+{#if st.kameraOffen && st.akte}
 	<WebcamAufnahme
 		leserKennung={st.akte.id}
-		onCapture={() => st.nachFoto(st.akte.id)}
+		onCapture={st.nachFoto}
 		onClose={() => (st.kameraOffen = false)}
 	/>
 {/if}

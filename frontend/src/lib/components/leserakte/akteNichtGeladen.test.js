@@ -85,3 +85,29 @@ describe('Leserakte: Ablaufjahr beim Wechsel des Lesers', () => {
 		await waitFor(() => expect(jahr().value).toBe('2027'));
 	});
 });
+
+// Ein Handscanner wartet nicht: Ausweis, Buch, Buch, und die Akte des nächsten Lesers lädt noch, wenn die
+// erste Buchung sie neu lädt. Käme dabei der vorige Leser zurück, stünde seine Akte da, und die nächsten
+// Scans gingen an den neuen.
+describe('Leserakte: Neuladen, während der nächste Leser lädt', () => {
+	it('lädt den neuen Leser und holt den vorigen nicht zurück', async () => {
+		/** @type {() => void} */
+		let gibB = () => {};
+		const bKam = new Promise((ja) => (gibB = () => ja(undefined)));
+		apiFetchMock.mockImplementation(async (url) => {
+			const id = /schueler\/([AB])$/.exec(String(url))?.[1];
+			if (!id) return serverAntwort(200, []);
+			if (id === 'B') await bKam;
+			return serverAntwort(200, { id, vorname: 'Kind', nachname: id, klasse: '05A' });
+		});
+		const ansicht = render(Leserakte, { leser: { id: 'A' }, onDeselect: vi.fn() });
+		await waitFor(() => expect(screen.getAllByText('Kind A').length).toBeGreaterThan(0));
+
+		await ansicht.rerender({ leser: { id: 'B' } });
+		const neu = /** @type {any} */ (ansicht.component).ladeNeu();
+		gibB();
+		await neu;
+		await waitFor(() => expect(screen.getAllByText('Kind B').length).toBeGreaterThan(0));
+		expect(screen.queryByText('Kind A'), 'die Akte des vorigen Lesers').toBeNull();
+	});
+});

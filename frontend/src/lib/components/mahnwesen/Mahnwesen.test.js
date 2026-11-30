@@ -46,9 +46,9 @@ describe('Mahnwesen', () => {
 		await vi.waitFor(() => expect(apiGet).toHaveBeenCalledWith('/api/bescheide'));
 	});
 
-	// Ein zurückgegebenes Buch stünde sonst weiter als überfällig da. Warten an diesem Platz
-	// Vorgänge ohne Netz, steht die Liste nicht da; sie lädt, wenn sie übertragen sind.
-	it('lädt nach einer Rückgabe an einem anderen Platz still nach, nach einer Ausleihe nicht', () => {
+	// Ein zurückgegebenes oder verlängertes Buch stünde sonst weiter als überfällig da. Warten an diesem
+	// Platz Vorgänge ohne Netz, steht die Liste nicht da; sie lädt, wenn sie übertragen sind.
+	it('lädt nach einer Änderung an einem anderen Platz still nach, nach einer Ausleihe nicht', () => {
 		const lade = vi.spyOn(mahnwesenStore, 'lade').mockResolvedValue(true);
 		const wartend = vi.spyOn(offlineSync, 'wartendeAnzahl', 'get').mockReturnValue(0);
 		render(Mahnwesen);
@@ -56,7 +56,8 @@ describe('Mahnwesen', () => {
 			const data = JSON.stringify({ event });
 			return { data };
 		};
-		expect(leitung.gilt(meldung('rueckgabe'))).toBe(true);
+		for (const event of ['rueckgabe', 'fremdrueckgabe', 'aenderung'])
+			expect(leitung.gilt(meldung(event)), event).toBe(true);
 		expect(leitung.gilt(meldung('ausleihe'))).toBe(false);
 
 		lade.mockClear();
