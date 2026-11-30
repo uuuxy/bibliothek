@@ -10,7 +10,6 @@
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { apiPost, apiPut } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { signaturMitKuerzel } from '../../utils/signaturen.js';
 
 	/**
@@ -74,29 +73,26 @@
 	onbestaetigen={speichern}
 >
 	<Pflichthinweis />
-	<!-- Ein Scan in ein offenes Feld wäre sonst das Kürzel oder der Name. -->
-	<div class="space-y-4" use:scanSchutz={() => {}}>
-		{#if !benennen}
-			<Feld
-				id="signatur-kuerzel"
-				etikett="Kürzel"
-				aria-required="true"
-				maxlength={50}
-				bind:value={kuerzel}
-				ungueltig={verlangt && ohneKuerzel}
-				hint={verlangt && ohneKuerzel ? 'Bitte ein Kürzel eintragen' : aufschrift}
-			/>
-		{/if}
+	{#if !benennen}
 		<Feld
-			id="signatur-name"
-			etikett="Name"
+			id="signatur-kuerzel"
+			etikett="Kürzel"
 			aria-required="true"
-			maxlength={100}
-			bind:value={name}
-			ungueltig={verlangt && ohneName}
-			hint={verlangt && ohneName
-				? 'Bitte einen Namen eintragen'
-				: 'Wofür das Kürzel steht, zum Beispiel Krimi'}
+			maxlength={50}
+			bind:value={kuerzel}
+			ungueltig={verlangt && ohneKuerzel}
+			hint={verlangt && ohneKuerzel ? 'Bitte ein Kürzel eintragen' : aufschrift}
 		/>
-	</div>
+	{/if}
+	<Feld
+		id="signatur-name"
+		etikett="Name"
+		aria-required="true"
+		maxlength={100}
+		bind:value={name}
+		ungueltig={verlangt && ohneName}
+		hint={verlangt && ohneName
+			? 'Bitte einen Namen eintragen'
+			: 'Wofür das Kürzel steht, zum Beispiel Krimi'}
+	/>
 </EingabeDialog>
