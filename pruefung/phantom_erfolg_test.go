@@ -169,7 +169,7 @@ var phantomBestand = map[string]int{
 	"internal/repository/inventur_verluste.go:LoescheVerlusteEndgueltig":  2,
 	"internal/repository/inventur_verluste.go:MarkiereVerlustAlsGefunden": 1,
 	"internal/repository/protokoll.go:schreibeProtokollEintrag":           1,
-	"internal/repository/mail_einstellungen.go:Schreibe":                  2,
+	"internal/repository/mail_einstellungen.go:Schreibe":                  1,
 	"internal/repository/einstellungen.go:Schreibe":                       1,
 	// Prüfhilfen der Tests: Sie legen Zeilen an, leeren Tabellen oder räumen auf. Eine Anweisung,
 	// die dort keine Zeile trifft, meldet niemandem einen Erfolg.
