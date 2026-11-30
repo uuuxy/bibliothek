@@ -45,6 +45,8 @@ func belegtesProgramm(t *testing.T, pool *pgxpool.Pool) {
 		`INSERT INTO benutzer (vorname, nachname, email, rolle) VALUES ('Ada', 'Admin', 'ada@example.org', 'admin')`,
 		`INSERT INTO system_einstellungen (schluessel, wert) VALUES ('schule_name', 'Musterschule')
 			ON CONFLICT (schluessel) DO UPDATE SET wert = EXCLUDED.wert`,
+		`INSERT INTO system_einstellungen (schluessel, wert) VALUES ('` + ErgebnisSchluessel + `', '{"abgebrochen": true}')
+			ON CONFLICT (schluessel) DO UPDATE SET wert = EXCLUDED.wert`,
 		`INSERT INTO lieferanten (name, email, kundennummer) VALUES ('Buchhandlung Muster', 'bestellung@example.org', 'K-1')`,
 		`INSERT INTO audit_log (tabelle, aktion, datensatz_id, details) SELECT 'ausleihen', 'DELETE', id, '{"schueler_id": "x"}' FROM ausleihen LIMIT 1`,
 		`INSERT INTO audit_log (tabelle, aktion, datensatz_id) SELECT 'benutzer', 'UPDATE', id FROM benutzer WHERE rolle = 'admin'`,
@@ -72,6 +74,7 @@ func stand(t *testing.T, pool *pgxpool.Pool) map[string]int {
 		"platzhalter":    `SELECT count(*) FROM benutzer WHERE email LIKE 'littera-%' AND ldap_kennung IS NULL`,
 		"lieferanten":    `SELECT count(*) FROM lieferanten`,
 		"schulname":      `SELECT count(*) FROM system_einstellungen WHERE schluessel = 'schule_name' AND wert = 'Musterschule'`,
+		"ergebnis":       `SELECT count(*) FROM system_einstellungen WHERE schluessel = '` + ErgebnisSchluessel + `'`,
 		"rechte":         `SELECT count(*) FROM role_permissions`,
 		"bestellungen":   `SELECT count(*) FROM bestellungen_verlauf`,
 		"altdaten":       `SELECT (SELECT count(*) FROM altdaten) + (SELECT count(*) FROM leser WHERE altdaten IS NOT NULL)`,
@@ -91,7 +94,7 @@ func TestBestandLeeren(t *testing.T) {
 	ctx := context.Background()
 	vorher := stand(t, pool)
 	if vorher["titel"] != 2 || vorher["ausleihen"] != 2 || vorher["platzhalter"] != 1 || vorher["protokoll"] != 2 ||
-		vorher["bestellungen"] != 2 || vorher["altdaten"] != 2 {
+		vorher["bestellungen"] != 2 || vorher["altdaten"] != 2 || vorher["ergebnis"] != 1 {
 		t.Fatalf("der Aufbau trägt nicht, was geleert werden soll: %v", vorher)
 	}
 
@@ -109,7 +112,7 @@ func TestBestandLeeren(t *testing.T) {
 	soll := map[string]int{
 		"titel": 0, "exemplare": 0, "ausleihen": 0, "leser": 2, "konten": 2, "admin": 1, "kuerzel": 1, "platzhalter": 0,
 		"lieferanten": vorher["lieferanten"], "schulname": 1, "rechte": vorher["rechte"], "protokoll": 1, "protokoll_verw": 1,
-		"bestellungen": 1, "altdaten": 0,
+		"bestellungen": 1, "altdaten": 0, "ergebnis": 0,
 	}
 	if diff := cmp.Diff(soll, stand(t, pool)); diff != "" {
 		t.Errorf("nach dem Leeren (-erwartet +ist):\n%s", diff)

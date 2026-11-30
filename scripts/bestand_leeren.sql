@@ -44,7 +44,7 @@ INSERT INTO einordnung VALUES
     ('schadensfaelle', 'fällt'), ('schadensersatz_bescheide', 'fällt'),
     ('leser', 'bleibt am Konto'), ('benutzer', 'bleibt außer Platzhaltern aus Littera'),
     ('audit_log', 'bleibt zu Konten'), ('audit_logs', 'bleibt ohne Leser'),
-    ('role_permissions', 'bleibt'), ('system_einstellungen', 'bleibt'), ('mail_settings_config', 'bleibt'),
+    ('role_permissions', 'bleibt'), ('system_einstellungen', 'bleibt außer dem Ergebnis der Übernahme'), ('mail_settings_config', 'bleibt'),
     ('mail_vorlagen', 'bleibt'), ('lieferanten', 'bleibt'), ('bestellungen_verlauf', 'bleibt außer denen aus Littera'),
     ('bestellungen_positionen', 'bleibt außer denen aus Littera'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
     ('klassen_lehrer_mapping', 'bleibt'), ('lmf_plaene', 'bleibt'), ('lmf_termine', 'bleibt'),
@@ -111,6 +111,8 @@ DELETE FROM benutzer
  WHERE rolle = 'kollegium' AND email LIKE 'littera-%@littera.invalid' AND ldap_kennung IS NULL;
 DELETE FROM leser l WHERE NOT EXISTS (SELECT 1 FROM benutzer b WHERE b.leser_id = l.id);
 UPDATE leser SET altdaten = NULL WHERE altdaten IS NOT NULL;
+-- Sonst meldete die Betriebsbereitschaft weiter eine Übernahme, deren Daten es nicht mehr gibt.
+DELETE FROM system_einstellungen WHERE schluessel = 'littera_uebernahme_ergebnis';
 -- Das Protokoll über Leser und Bücher, die es nicht mehr gibt, trägt deren Daten weiter.
 DELETE FROM audit_log WHERE tabelle <> 'benutzer';
 DELETE FROM audit_logs WHERE details ?| ARRAY['schueler_id', 'exemplar_id', 'titel_id'];
