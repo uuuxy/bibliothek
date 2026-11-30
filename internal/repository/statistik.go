@@ -176,7 +176,7 @@ func LadeRenner(ctx context.Context, db Datenbank, ausleihenFilter, typFilter st
 		JOIN ausleihen a ON e.id = a.exemplar_id
 		WHERE 1=1 %s %s
 		GROUP BY t.id, t.titel, t.autor, t.isbn, t.cover_url, t.subject, t.signatur, t.erscheinungsjahr
-		ORDER BY count DESC
+		ORDER BY count DESC, t.titel COLLATE deutsch ASC, t.id
 		LIMIT %d
 	`, ausleihenFilter, typFilter, limit)
 	rows, err := db.Query(ctx, q)
@@ -198,8 +198,8 @@ func LadeRenner(ctx context.Context, db Datenbank, ausleihenFilter, typFilter st
 }
 
 // LadeLadenhueter liefert die Ladenhüter: entweder seit >2 Jahren nicht mehr
-// ausgeliehen, oder noch nie ausgeliehen und bereits seit >2 Jahren im Bestand. Der
-// Bestandsalter-Filter (MIN(e.erstellt_am)) verhindert, dass frisch gekaufte Neuzugänge
+// ausgeliehen, oder noch nie ausgeliehen und bereits seit >2 Jahren im Bestand. Das Alter
+// (MIN(e.zugang_am)) verhindert, dass frisch gekaufte Neuzugänge
 // — nie ausgeliehen, weil brandneu — sofort auf der Aussonderungsliste landen und
 // versehentlich entsorgt werden. Ein Titel ohne Exemplar im Bestand ist schon ausgesondert, und
 // einer mit offener Ausleihe ist in Gebrauch, auch wenn sie älter als zwei Jahre ist
@@ -220,10 +220,10 @@ func LadeLadenhueter(ctx context.Context, db Datenbank, typFilter string, limit 
 		HAVING count(e.id) FILTER (WHERE %s) > 0
 		   AND NOT coalesce(bool_or(a.id IS NOT NULL AND a.rueckgabe_am IS NULL), false)
 		   AND (MAX(a.ausgeliehen_am) < NOW() - INTERVAL '2 years'
-		        OR (MAX(a.ausgeliehen_am) IS NULL AND MIN(e.erstellt_am) < NOW() - INTERVAL '2 years'))
-		ORDER BY last_loan ASC NULLS FIRST
+		        OR (MAX(a.ausgeliehen_am) IS NULL AND MIN(e.zugang_am) < %s - INTERVAL '2 years'))
+		ORDER BY last_loan ASC NULLS FIRST, MIN(e.zugang_am) ASC, t.titel COLLATE deutsch ASC, t.id
 		LIMIT %d
-	`, typFilter, SQLExemplarImBestand, limit)
+	`, typFilter, SQLExemplarImBestand, schulzeit.SQLHeute, limit)
 	rows, err := db.Query(ctx, q)
 	if err != nil {
 		return nil, err
