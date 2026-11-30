@@ -47,7 +47,7 @@
 	});
 
 	async function speichern() {
-		if (sendet || !auftrag) return;
+		if (!auftrag) return;
 		const daten = { signatur: benennen?.signatur ?? kuerzel.trim(), name: name.trim() };
 		const lauf = anfrage.beginne();
 		sendet = true;

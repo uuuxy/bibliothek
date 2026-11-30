@@ -131,6 +131,22 @@ describe('TrefferPruefung: die Signatur kommt aus dem Bestand', () => {
 		expect(apiFetch).toHaveBeenCalledWith('/api/signaturen');
 	});
 
+	it('nimmt bei einem Buch ohne Autor das Kürzel aus dem Titel', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => [{ signatur: 'Kri', titel: 3, exemplare: 4 }]
+			})
+		);
+		const screen = fenster({ ...titel, titel: 'Das Wetterbuch', autor: '', signatur: '' });
+		const feld = /** @type {HTMLInputElement} */ (
+			await screen.findByRole('combobox', { name: /Signatur/ })
+		);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Vorschläge zeigen' }));
+		await fireEvent.click(screen.getByRole('option', { name: /Kri/ }));
+		expect(feld.value).toBe('Kri / Wet');
+	});
+
 	// Wie in Littera: Zur gewählten Regaladresse kommt das Kürzel aus dem Nachnamen, und das
 	// Feld bleibt schon beim Bestellen änderbar.
 	it('hängt an die gewählte Regaladresse das Kürzel des Verfassers und lässt es ändern', async () => {

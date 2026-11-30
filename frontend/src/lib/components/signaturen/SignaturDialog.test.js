@@ -41,6 +41,33 @@ describe('SignaturDialog: anlegen', () => {
 		expect(apiPost).not.toHaveBeenCalled();
 	});
 
+	it('schickt auch mit Namen nichts ab, solange das Kürzel fehlt', async () => {
+		oeffne({ art: 'anlegen' });
+		await trage(/^Name/, 'Krimi');
+		await fireEvent.click(knopf('Anlegen'));
+		expect(screen.getByText('Bitte ein Kürzel eintragen')).toBeTruthy();
+		expect(apiPost).not.toHaveBeenCalled();
+	});
+
+	// Ein Handscanner tippt in das Feld mit dem Fokus und endet mit Enter; im Dialog legte das eine
+	// Signatur mit der Nummer des Buchs an.
+	it('nimmt einen Scan ins offene Feld nicht als Namen', async () => {
+		oeffne({ art: 'anlegen', kuerzel: 'Kri' });
+		const name = feld(/^Name/);
+		const druecke = (/** @type {string} */ key, /** @type {number} */ zeit) => {
+			const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+			Object.defineProperty(e, 'timeStamp', { value: zeit });
+			name.dispatchEvent(e);
+			return e;
+		};
+		for (const [i, key] of [...'B-00123'].entries()) {
+			druecke(key, 1000 + i * 5);
+			await fireEvent.input(name, { target: { value: name.value + key } });
+		}
+		expect(druecke('Enter', 1040).defaultPrevented).toBe(true);
+		expect(name.value).toBe('');
+	});
+
 	it('zeigt ohne Buch ein Beispiel für den Buchrücken', async () => {
 		oeffne({ art: 'anlegen' });
 		expect(screen.getByText('Auf dem Buchrücken steht dann zum Beispiel „Kri / Mül“')).toBeTruthy();

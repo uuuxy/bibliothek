@@ -144,8 +144,9 @@ describe('Fächer', () => {
 		expect(apiDelete).toHaveBeenCalledTimes(1);
 		expect(loeschen.disabled).toBe(true);
 
+		vi.mocked(apiGet).mockResolvedValue([]);
 		fertig();
-		await waitFor(() => expect(loeschen.disabled).toBe(false));
+		expect(await screen.findByText('Noch kein Fach angelegt')).toBeTruthy();
 		expect(snackbars.addToast).toHaveBeenCalledWith('Fach gelöscht', 'success');
 	});
 

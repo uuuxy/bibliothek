@@ -24,4 +24,15 @@ describe('SignaturFeld', () => {
 			screen.getAllByRole('option').map((o) => o.textContent?.replace(/\s+/g, ' ').trim())
 		).toEqual(['Ma · Mathematik 3 Titel', 'De 9 Titel']);
 	});
+
+	it.each([
+		['Bieber, Hans', 'Ma / Bie'],
+		['', 'Ma / Wet']
+	])('setzt beim Wählen das Kürzel des Buchs dazu (Autor „%s“)', async (author, aufschrift) => {
+		const formular = { signatur: '', author, title: 'Das Wetterbuch' };
+		const screen = render(SignaturFeld, { formular });
+		await fireEvent.click(await screen.findByRole('button', { name: 'Vorschläge zeigen' }));
+		await fireEvent.click(screen.getByRole('option', { name: /Ma · Mathematik/ }));
+		expect(formular.signatur).toBe(aufschrift);
+	});
 });

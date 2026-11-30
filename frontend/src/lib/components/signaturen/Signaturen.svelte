@@ -138,7 +138,7 @@
 								<span class="min-w-0 flex-1 truncate text-base" data-tip={s.name || undefined}>
 									{s.name || 'Ohne Namen'}
 								</span>
-								<span class="shrink-0 text-label-small text-on-surface-variant">
+								<span class="shrink-0 text-sm text-on-surface-variant">
 									{anzahlText(s.titel, 'Titel', 'Titel')}
 								</span>
 							</button>
