@@ -152,11 +152,11 @@ describe('bestellStore.addToCart', () => {
 	it('holt den fehlenden Vorschlag nach, nur wenn Preise erfasst werden', async () => {
 		const suche = (/** @type {string} */ isbn) =>
 			vi
-				.mocked(apiPost)
+				.mocked(apiClient.post)
 				.mock.calls.filter(
 					(c) => c[0] === '/api/bestellungen/suche' && /** @type {any} */ (c[1]).query === isbn
 				);
-		vi.mocked(apiPost).mockResolvedValue([{ preis_vorschlag: 12 }]);
+		vi.mocked(apiClient.post).mockResolvedValue(suchAntwort([{ preis_vorschlag: 12 }]));
 
 		bestellStore.preiseErfassen = true;
 		bestellStore.addToCart({ id: 'pv1', titel: 'Atlas', autor: 'K', isbn: '978-61' });
@@ -167,9 +167,9 @@ describe('bestellStore.addToCart', () => {
 		bestellStore.preiseErfassen = false;
 		bestellStore.addToCart({ id: 'pv2', titel: 'Atlas', autor: 'K', isbn: '978-62' });
 		bestellStore.preiseErfassen = true;
+		expect(suche('978-61')).toHaveLength(1);
 		expect(suche('978-62')).toEqual([]);
-		vi.mocked(apiPost).mockReset();
-		vi.mocked(apiPost).mockResolvedValue({});
+		vi.mocked(apiClient.post).mockReset();
 	});
 
 	it('ohne Vorschlag bleibt der Preis bei 0', () => {
@@ -724,11 +724,13 @@ describe('bestellStore: später Preisvorschlag', () => {
 		bestellStore.preiseErfassen = true;
 		/** @type {(treffer: any[]) => void} */
 		let antworte = () => {};
-		apiPostMock.mockImplementationOnce(() => new Promise((fertig) => (antworte = fertig)));
+		vi.mocked(apiClient.post).mockImplementationOnce(
+			() => new Promise((fertig) => (antworte = (treffer) => fertig(suchAntwort(treffer))))
+		);
 		bestellStore.addToCart({ id: 't1', titel: 'Faust', autor: 'G', isbn: '978-1' });
 		bestellStore.cart[0].preis = getippt;
 		antworte([{ preis_vorschlag: 19.9 }]);
-		await vi.waitFor(() => expect(apiPostMock).toHaveBeenCalled());
+		await vi.waitFor(() => expect(apiClient.post).toHaveBeenCalled());
 		await new Promise((fertig) => setTimeout(fertig, 0));
 		return bestellStore.cart[0].preis;
 	}
