@@ -138,6 +138,9 @@ func rechteKlassenUndAdminsInDieLage(ctx context.Context, zustandAbfragen *repos
 		lage.AdminKonten = make([]string, 0, len(admins))
 		for _, a := range admins {
 			lage.AdminKonten = append(lage.AdminKonten, a.Name+" ("+a.Email+")")
+			if repository.IstZustellbar(a.Email) {
+				lage.AdminErreichbar++
+			}
 		}
 	}
 }

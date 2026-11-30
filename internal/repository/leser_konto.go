@@ -81,12 +81,15 @@ func LadeKontoZugang(ctx context.Context, pool db.Pool, leserID string) (email s
 
 // IstZugangskonto sagt, ob sich mit einem Konto jemand anmeldet. Am Verzeichnisdienst zählt die
 // LDAP-Kennung, gleich welche Adresse das Konto trägt. Am Mailserver der Schule zählt die
-// Adresse; eine leere und die Ersatzadresse der Littera-Übernahme (PlatzhalterDomain) gibt es
-// dort nicht.
+// Adresse.
 func IstZugangskonto(email, ldapKennung string) bool {
-	if strings.TrimSpace(ldapKennung) != "" {
-		return true
-	}
+	return strings.TrimSpace(ldapKennung) != "" || IstZustellbar(email)
+}
+
+// IstZustellbar sagt, ob es die Adresse eines Kontos gibt: Eine leere und die Ersatzadresse der
+// Littera-Übernahme (PlatzhalterDomain) gibt es nirgends. Ein Mailserver, der weiterleitet, nimmt
+// sie trotzdem an.
+func IstZustellbar(email string) bool {
 	adresse := strings.ToLower(strings.TrimSpace(email))
 	return adresse != "" && !strings.HasSuffix(adresse, PlatzhalterDomain)
 }

@@ -234,6 +234,15 @@ func TestWaehleAlarmEmpfaenger(t *testing.T) {
 		})
 	}
 
+	// Ein Admin aus Littera ohne E-Mail trägt eine Adresse, die es nicht gibt.
+	t.Run("Ersatzadresse aus Littera fällt weg", func(t *testing.T) {
+		mitErsatz := append([]repository.AdminKonto{{Name: "Lea Littera", Email: "Littera-42@littera.invalid"}}, admins[0])
+		an, beschreibung := waehleAlarmEmpfaenger("", mitErsatz)
+		if len(an) != 1 || an[0] != "nberger@musterschule.example" || strings.Contains(beschreibung, "Lea") {
+			t.Errorf("waehleAlarmEmpfaenger = %v, %q, erwartet nur Nina Berger", an, beschreibung)
+		}
+	})
+
 	t.Run("nur Müll ohne At -> Rückfall statt stummem Verteiler", func(t *testing.T) {
 		an, _ := waehleAlarmEmpfaenger("kaputt, nochkaputter", admins)
 		if len(an) != 2 || an[0] != "nberger@musterschule.example" {

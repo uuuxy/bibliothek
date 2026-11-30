@@ -43,6 +43,7 @@ func lageEingerichtet() Lage {
 		BeispielLieferanten: []string{},
 		RechteLive:          rechteWieVorgabe(),
 		AdminKonten:         []string{"Nina Berger (nberger@musterschule.example)"},
+		AdminErreichbar:     1,
 		// Klassen: erhoben und leer, also alles verbunden.
 		KlassenOhneLehrkraft:  []string{},
 		VerwaisteZuordnungen:  []string{},
@@ -360,6 +361,14 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			enthaelt: "die konfigurierten Empfänger: leitung@schule.example. Keine Mailadresse unter den Alarm-Empfängern: it.schule.example.",
 		},
 		{
+			// Konten aus Littera ohne E-Mail tragen eine Adresse, die es nicht gibt.
+			name:     "kein Admin hat eine Adresse",
+			aendere:  func(l *Lage) { l.AdminErreichbar = 0 },
+			bereich:  "Admin-Konten",
+			stufe:    StufeWarnung,
+			enthaelt: "Kein Admin-Konto hat eine Adresse, an die eine Mail geht.",
+		},
+		{
 			name:     "Live-Rechte nicht lesbar",
 			aendere:  func(l *Lage) { l.RechteLive = nil },
 			bereich:  "Rechte-Vorgabe",
@@ -562,9 +571,17 @@ func TestPruefe_JederBereichKommtEinmalVor(t *testing.T) {
 
 // Ein Verteiler mit Strichpunkt, wie ein Mailprogramm ihn schreibt, gilt: Die Seite nennt jede Adresse.
 func TestAlarmEmpfaengerMitStrichpunkt(t *testing.T) {
-	b := pruefeAdminKonten(Lage{AdminKonten: []string{"A (a@schule.example)"}, AlarmEmpfaenger: "it@schule.example; leitung@schule.example"})
+	b := pruefeAdminKonten(Lage{AdminKonten: []string{"A (a@schule.example)"}, AdminErreichbar: 1, AlarmEmpfaenger: "it@schule.example; leitung@schule.example"})
 	want := "1 Admin-Konto mit Vollzugriff: A (a@schule.example). Die Kritisch-Alarme gehen an die konfigurierten Empfänger: it@schule.example, leitung@schule.example."
 	if b.Stufe != StufeOK || b.Befund != want || b.Folge != "" || b.Abhilfe != "" {
 		t.Errorf("pruefeAdminKonten = %+v, erwartet ok und %q", b, want)
+	}
+}
+
+// Mit einem Verteiler braucht kein Admin eine eigene Adresse.
+func TestAlarmEmpfaengerErsetzenDieAdresseDerAdmins(t *testing.T) {
+	b := pruefeAdminKonten(Lage{AdminKonten: []string{"A (littera-1@littera.invalid)"}, AlarmEmpfaenger: "it@schule.example"})
+	if b.Stufe != StufeOK {
+		t.Errorf("pruefeAdminKonten = %+v, erwartet ok", b)
 	}
 }

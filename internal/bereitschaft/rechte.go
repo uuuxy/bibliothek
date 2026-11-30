@@ -37,14 +37,27 @@ func pruefeAdminKonten(l Lage) Befund {
 		}
 		b.Befund = fmt.Sprintf("%d %s mit Vollzugriff: %s. %s.",
 			len(l.AdminKonten), konten, strings.Join(l.AdminKonten, "; "), ziel)
-		if len(keineAdresse) > 0 {
-			b.Stufe = StufeWarnung
-			b.Befund += " Keine Mailadresse unter den Alarm-Empfängern: " + strings.Join(keineAdresse, ", ") + "."
-			b.Folge = "Dorthin geht keine Alarm-Mail"
-			b.Abhilfe = "Unter Einstellungen → Erreichbarkeit & Alarme die Alarm-Empfänger berichtigen"
-		}
+		meldeAlarmAnNiemanden(&b, keineAdresse, len(adressen) > 0 || l.AdminErreichbar > 0)
 	}
 	return b
+}
+
+// meldeAlarmAnNiemanden warnt vor Einträgen, die der Versand verwirft, und davor, dass der Alarm niemanden
+// erreicht: Konten aus Littera ohne E-Mail tragen eine Adresse, die es nicht gibt.
+func meldeAlarmAnNiemanden(b *Befund, keineAdresse []string, erreichtJemanden bool) {
+	if len(keineAdresse) > 0 {
+		b.Stufe = StufeWarnung
+		b.Befund += " Keine Mailadresse unter den Alarm-Empfängern: " + strings.Join(keineAdresse, ", ") + "."
+		b.Folge = "Dorthin geht keine Alarm-Mail"
+	}
+	if !erreichtJemanden {
+		b.Stufe = StufeWarnung
+		b.Befund += " Kein Admin-Konto hat eine Adresse, an die eine Mail geht."
+		b.Folge = "Die Alarm-Mail erreicht niemanden"
+	}
+	if b.Stufe == StufeWarnung {
+		b.Abhilfe = "Unter Einstellungen → Erreichbarkeit & Alarme die Alarm-Empfänger eintragen oder berichtigen"
+	}
 }
 
 // pruefeRechteVorgabe vergleicht die Rechte in der Datenbank mit der Vorgabe im Code
