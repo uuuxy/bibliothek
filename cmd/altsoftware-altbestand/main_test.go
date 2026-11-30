@@ -25,6 +25,7 @@ func TestRueckgabewert(t *testing.T) {
 			bericht: altsoftware.Bericht{
 				Bestand:      altsoftware.BestandBericht{AbgleichOK: true},
 				Schlagworte:  altsoftware.SchlagwortBericht{AbgleichOK: true},
+				Signaturen:   altsoftware.SignaturBericht{AbgleichOK: true},
 				Personen:     altsoftware.PersonenBericht{AbgleichOK: true},
 				Ausleihen:    altsoftware.AusleihBericht{AbgleichOK: true},
 				Fotos:        altsoftware.FotoBericht{AbgleichOK: true},

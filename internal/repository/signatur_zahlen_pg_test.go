@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Die Regalansicht zeigt je Titel, wie viele Exemplare im Bestand sind und wie viele davon gerade
+// Die Ansicht einer Signatur zeigt je Titel, wie viele Exemplare im Bestand sind und wie viele davon gerade
 // verliehen. Ein ausgesondertes Exemplar zählt nicht, eine zurückgegebene Ausleihe auch nicht.
 func TestLadeTitelUnterSignatur_ZaehltBestandUndVerliehene(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -34,7 +34,7 @@ func TestLadeTitelUnterSignatur_ZaehltBestandUndVerliehene(t *testing.T) {
 		t.Fatalf("Exemplar aussondern: %v", err)
 	}
 
-	zeilen, err := repository.LadeTitelUnterSignatur(ctx, pool, "REG Zahl", 10, false)
+	zeilen, err := repository.LadeTitelUnterSignatur(ctx, pool, "REG Zahl 1", 10, false)
 	if err != nil {
 		t.Fatalf("LadeTitelUnterSignatur: %v", err)
 	}

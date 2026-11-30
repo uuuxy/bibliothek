@@ -5,26 +5,31 @@ import (
 	"fmt"
 )
 
-// SignaturGruppe ist eine Regaladresse mit der Zahl ihrer Titel und Exemplare.
+// SignaturGruppe ist eine Regaladresse mit ihrem Namen und der Zahl ihrer Titel und Exemplare.
 type SignaturGruppe struct {
 	Signatur  string
+	Name      string // leer, wenn niemand einen eingetragen hat
 	Titel     int
 	Exemplare int
 }
 
-// LadeSignaturGruppen liefert die Regaladressen, die an Titeln vorkommen, mit ihrem Umfang.
-// Ausgesonderte Exemplare zählen nicht mit.
+// LadeSignaturGruppen liefert die Regaladressen mit Namen und Umfang: die der Titel und die
+// angelegten, die noch kein Titel trägt. Ausgesonderte Exemplare zählen nicht mit.
 func LadeSignaturGruppen(ctx context.Context, db Datenbank) ([]SignaturGruppe, error) {
 	regal := sqlSignaturRegaladresse("t.signatur")
 	rows, err := db.Query(ctx, `
-			SELECT `+regal+` AS signatur,
-			       count(DISTINCT t.id) AS titel,
-			       count(e.id) FILTER (WHERE e.ist_ausgesondert = false) AS exemplare
-			FROM buecher_titel t
-			LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
-			WHERE COALESCE(btrim(t.signatur), '') <> ''
-			GROUP BY `+regal+`
-			ORDER BY `+regal+` COLLATE deutsch
+			WITH am_titel AS (
+				SELECT `+regal+` AS signatur,
+				       count(DISTINCT t.id) AS titel,
+				       count(e.id) FILTER (WHERE e.ist_ausgesondert = false) AS exemplare
+				FROM buecher_titel t
+				LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
+				WHERE COALESCE(btrim(t.signatur), '') <> ''
+				GROUP BY `+regal+`
+			)
+			SELECT signatur, COALESCE(n.name, ''), COALESCE(a.titel, 0), COALESCE(a.exemplare, 0)
+			FROM am_titel a FULL JOIN signatur_namen n USING (signatur)
+			ORDER BY signatur COLLATE deutsch
 		`)
 	if err != nil {
 		return nil, err
@@ -34,7 +39,7 @@ func LadeSignaturGruppen(ctx context.Context, db Datenbank) ([]SignaturGruppe, e
 	gruppen := []SignaturGruppe{}
 	for rows.Next() {
 		var g SignaturGruppe
-		if err := rows.Scan(&g.Signatur, &g.Titel, &g.Exemplare); err != nil {
+		if err := rows.Scan(&g.Signatur, &g.Name, &g.Titel, &g.Exemplare); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		gruppen = append(gruppen, g)
@@ -55,10 +60,10 @@ type SignaturTitel struct {
 	Verliehen int
 }
 
-// LadeTitelUnterSignatur liefert die Titel, deren Signatur mit dem Präfix beginnt, in der
-// Reihenfolge des Regals und höchstens limit Zeilen. Das Prädikat ist signaturPraefixBedingung,
-// dasselbe wie beim Bereich einer Inventur. nurMitCover lässt Titel ohne gespeichertes Cover weg:
-// Die Vorschau am Vorschlagsmenü will zwei Bilder, und ein Drittel der Titel hat keins.
+// LadeTitelUnterSignatur liefert die Titel mit dieser Regaladresse, in der Reihenfolge, in der sie
+// stehen, und höchstens limit Zeilen. Eine kürzere Adresse nimmt die längeren nicht mit: „Eng“ und
+// „Eng 3“ sind zwei Signaturen, die nur gleich anfangen. nurMitCover lässt Titel ohne gespeichertes
+// Cover weg: Die Vorschau am Vorschlagsmenü will zwei Bilder, und ein Drittel der Titel hat keins.
 func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, limit int, nurMitCover bool) ([]SignaturTitel, error) {
 	rows, err := db.Query(ctx, fmt.Sprintf(`
 			SELECT t.id::text,
@@ -75,12 +80,12 @@ func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, 
 			       ) AS verliehen
 			FROM buecher_titel t
 			LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
-			WHERE %s
+			WHERE %s = btrim($1)
 			  AND (NOT $3 OR %s)
 			GROUP BY t.id, t.signatur, t.titel, t.autor, t.isbn, t.cover_url
 			ORDER BY btrim(t.signatur) COLLATE deutsch, t.titel COLLATE deutsch
 			LIMIT $2
-		`, signaturPraefixBedingung("t.signatur", 1), sqlHatCover("t.cover_url")), signatur, limit, nurMitCover)
+		`, sqlSignaturRegaladresse("t.signatur"), sqlHatCover("t.cover_url")), signatur, limit, nurMitCover)
 	if err != nil {
 		return nil, err
 	}

@@ -12,6 +12,7 @@ func TestErgebnisAus(t *testing.T) {
 	zeit := time.Date(2027, 1, 18, 12, 0, 0, 0, time.UTC)
 	gut := Bericht{Warnungen: 2}
 	gut.Bestand.AbgleichOK, gut.Schlagworte.AbgleichOK, gut.Personen.AbgleichOK = true, true, true
+	gut.Signaturen.AbgleichOK = true
 	gut.Ausleihen.AbgleichOK, gut.Fotos.AbgleichOK = true, true
 	gut.Ausgesondert.AbgleichOK, gut.Bestellungen.AbgleichOK, gut.Altdaten.AbgleichOK = true, true, true
 
@@ -27,6 +28,8 @@ func TestErgebnisAus(t *testing.T) {
 	ohneAbgaenge.Ausgesondert.AbgleichOK = false
 	ohneBestellungen.Bestellungen.AbgleichOK = false
 	ohneAltdaten.Altdaten.AbgleichOK = false
+	ohneSignaturen := gut
+	ohneSignaturen.Signaturen.AbgleichOK = false
 
 	faelle := []struct {
 		name string
@@ -41,6 +44,7 @@ func TestErgebnisAus(t *testing.T) {
 		{"ausgesonderte Bücher fehlen", ohneAbgaenge, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
 		{"Bestellungen fehlen", ohneBestellungen, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
 		{"Altdaten fehlen", ohneAltdaten, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
+		{"Namen der Signaturen fehlen", ohneSignaturen, Ergebnis{Zeitpunkt: zeit, Warnungen: 2, Protokoll: "p.log"}},
 	}
 	for _, fall := range faelle {
 		if got := ErgebnisAus(fall.b, zeit, "p.log"); got != fall.will {

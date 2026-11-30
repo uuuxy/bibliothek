@@ -122,7 +122,7 @@ func (l Lauf) beginne(schritt string) {
 // zwingend: Ausleihen brauchen die Kennungen aus Bestand und Personen, Fotos die der Personen.
 func (l Lauf) schreibeTeile(ctx context.Context, s *schreiber, ab *Altbestand) Bericht {
 	var b Bericht
-	b.Bestand.AbgleichOK, b.Schlagworte.AbgleichOK = true, true
+	b.Bestand.AbgleichOK, b.Schlagworte.AbgleichOK, b.Signaturen.AbgleichOK = true, true, true
 	b.Personen.AbgleichOK, b.Ausleihen.AbgleichOK, b.Fotos.AbgleichOK = true, true, true
 	b.Ausgesondert.AbgleichOK, b.Bestellungen.AbgleichOK, b.Altdaten.AbgleichOK = true, true, true
 
@@ -180,8 +180,8 @@ func (l Lauf) schreibeVergangenes(ctx context.Context, s *schreiber, ab *Altbest
 	return nil
 }
 
-// schreibeBestand überträgt Titel und Exemplare und danach die Schlagworte: Sie gehören zum
-// Bestand und brauchen die Titel.
+// schreibeBestand überträgt Titel und Exemplare und danach die Schlagworte und die Namen der
+// Signaturen: Sie gehören zum Bestand und brauchen die Titel.
 func (l Lauf) schreibeBestand(ctx context.Context, s *schreiber, ab *Altbestand, b *Bericht) error {
 	l.beginne("Titel und Exemplare")
 	l.melde("Übernehme Bestand: %d Titel …", len(ab.Titel))
@@ -199,6 +199,12 @@ func (l Lauf) schreibeBestand(ctx context.Context, s *schreiber, ab *Altbestand,
 		return fmt.Errorf("bei den Schlagworten: %w", err)
 	}
 	l.melde("  → %d Zuordnungen an %d Titeln", b.Schlagworte.Zuordnungen, b.Schlagworte.Titel)
+
+	l.beginne("Signaturen")
+	if b.Signaturen, err = s.schreibeSignaturNamen(ctx, ab); err != nil {
+		return fmt.Errorf("bei den Signaturen: %w", err)
+	}
+	l.melde("  → %d Signaturen mit Namen", b.Signaturen.Namen)
 	return nil
 }
 
