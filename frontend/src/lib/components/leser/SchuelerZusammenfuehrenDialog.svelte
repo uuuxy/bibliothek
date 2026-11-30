@@ -15,7 +15,7 @@
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 
-	/** @type {{ open: boolean, leser: any, onMerged: (zielId: string) => void }} */
+	/** @type {{ open: boolean, leser: any, onMerged: (zielId: string, vonId: string) => void }} */
 	let { open = $bindable(false), leser, onMerged } = $props();
 
 	/** @type {any | null} */
@@ -69,8 +69,7 @@
 				'success'
 			);
 			if (lauf.nochOffen()) open = false;
-			// Wer inzwischen einen anderen Leser geöffnet hat, bleibt dort.
-			if (leser?.id === von) onMerged(erg.ziel_id);
+			onMerged(erg.ziel_id, von);
 		} catch {
 			lauf.fehler('Netzwerkfehler beim Zusammenführen', zeigeFehler);
 		} finally {

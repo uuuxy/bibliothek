@@ -5,7 +5,7 @@
 	 *   darfBearbeiten?: boolean,
 	 *   darfZusammenfuehren?: boolean,
 	 *   onEdit: () => void,
-	 *   onMerged?: (zielId: string) => void
+	 *   onMerged?: (zielId: string, vonId: string) => void
 	 * }}
 	 */
 	let {
