@@ -103,8 +103,9 @@
 				</Button>
 				<span
 					class="min-w-6 px-2 text-center text-body-medium-emphasized text-on-surface tabular-nums"
-					>{position.menge}</span
 				>
+					{position.menge}
+				</span>
 				<Button
 					variant="symbol"
 					size="sm"

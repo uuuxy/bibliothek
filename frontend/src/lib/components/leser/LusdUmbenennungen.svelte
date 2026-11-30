@@ -78,33 +78,36 @@
 						{/if}
 						<span class="min-w-0 flex-1 space-y-0.5">
 							<span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-								<span class="text-on-surface text-body-small-emphasized"
-									>{p.alt_vorname}
+								<span class="text-on-surface text-body-small-emphasized">
+									{p.alt_vorname}
 									{p.alt_nachname}
-									<span class="font-mono text-on-surface-variant">{p.alt_klasse}</span></span
-								>
+									<span class="font-mono text-on-surface-variant">{p.alt_klasse}</span>
+								</span>
 								<Icon name="arrow_forward" groesse={18} class="text-on-surface-variant" />
-								<span class="text-on-surface text-body-small-emphasized"
-									>{p.neu_vorname}
+								<span class="text-on-surface text-body-small-emphasized">
+									{p.neu_vorname}
 									{p.neu_nachname}
-									<span class="font-mono text-on-surface-variant">{p.neu_klasse}</span></span
-								>
+									<span class="font-mono text-on-surface-variant">{p.neu_klasse}</span>
+								</span>
 								{#if p.sicher}
 									<span
 										class="rounded-full bg-primary-container text-on-primary-container px-2 py-0.5 text-label-small"
-										>sicher</span
 									>
+										sicher
+									</span>
 								{:else}
 									<span
 										class="rounded-full bg-surface-container-high text-on-surface-variant px-2 py-0.5 text-label-small"
-										>vermutlich</span
 									>
+										vermutlich
+									</span>
 								{/if}
 								{#if p.war_abgaenger}
 									<span
 										class="rounded-full bg-surface-container-high text-on-surface-variant px-2 py-0.5 text-label-small"
-										>bereits ehemalig</span
 									>
+										bereits ehemalig
+									</span>
 								{/if}
 								{#if abgeschlossen && p.bestaetigt}
 									<span class="text-primary text-body-small-emphasized">bestätigt</span>

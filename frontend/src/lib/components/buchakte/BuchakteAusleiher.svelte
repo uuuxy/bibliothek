@@ -60,9 +60,9 @@
 			klasse="flex-1 max-w-xs"
 		/>
 		{#if gefilterteAusleiher.length !== ausleiher.length}
-			<span class="text-xs text-on-surface-variant self-center"
-				>{gefilterteAusleiher.length} von {ausleiher.length}</span
-			>
+			<span class="text-xs text-on-surface-variant self-center">
+				{gefilterteAusleiher.length} von {ausleiher.length}
+			</span>
 		{/if}
 		<div class="flex-1"></div>
 		<Button variant="secondary" onclick={druckeAusleiher}>

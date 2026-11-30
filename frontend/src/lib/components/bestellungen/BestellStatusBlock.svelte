@@ -167,9 +167,9 @@
 		<div
 			class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant px-4 py-2"
 		>
-			<span class="text-xs text-on-surface-variant"
-				>Hat der Händler anders zugesagt? Hier nachtragen:</span
-			>
+			<span class="text-xs text-on-surface-variant">
+				Hat der Händler anders zugesagt? Hier nachtragen:
+			</span>
 			<div class="flex items-center gap-1">
 				<Button variant="ghost" size="sm" disabled={laeuft} onclick={() => nachtragen('klein')}>
 					Kleine Etiketten

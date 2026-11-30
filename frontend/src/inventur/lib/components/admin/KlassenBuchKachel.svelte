@@ -99,9 +99,9 @@
 		<!-- Ein Buch in mehreren Auflagen (Portal „Schulbücher"):
 			     Die Zahlen darüber sind die Summe; hier steht, woraus sie besteht — wie auf der
 			     Kachel des Medienkatalogs. -->
-		<span class="text-xs text-on-surface-variant" data-testid="schulbuch-auflagen"
-			>{auflagenAufschluesselung(titel.auflagenBestand)}</span
-		>
+		<span class="text-xs text-on-surface-variant" data-testid="schulbuch-auflagen">
+			{auflagenAufschluesselung(titel.auflagenBestand)}
+		</span>
 	{/if}
 	{#if titel.quelle === 'ausleihe'}
 		<!-- Live aus den Ausleihen abgeleitet, nicht gespeichert: Mehr als die Hälfte der

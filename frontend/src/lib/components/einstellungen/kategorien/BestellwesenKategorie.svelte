@@ -70,9 +70,9 @@
 		<div class="flex items-start justify-between gap-4">
 			<div class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-on-surface">Bestellbedarf-Warnung</span>
-				<span class="text-sm text-on-surface-variant"
-					>Meldet Schulbücher, deren Bestand nicht für die Kinder im nächsten Schuljahr reicht</span
-				>
+				<span class="text-sm text-on-surface-variant">
+					Meldet Schulbücher, deren Bestand nicht für die Kinder im nächsten Schuljahr reicht
+				</span>
 			</div>
 			<Switch bind:checked={warnungAktiv} etikett="Bestellbedarf-Warnung umschalten" />
 		</div>
@@ -80,9 +80,9 @@
 		<div class="flex items-start justify-between gap-4 border-t border-outline-variant pt-6">
 			<div class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-on-surface">Preise erfassen</span>
-				<span class="text-sm text-on-surface-variant"
-					>Aus: Bestellhistorie und Berichte zählen Exemplare statt Euro</span
-				>
+				<span class="text-sm text-on-surface-variant">
+					Aus: Bestellhistorie und Berichte zählen Exemplare statt Euro
+				</span>
 			</div>
 			<Switch bind:checked={preiseErfassen} etikett="Preise im Bestellwesen umschalten" />
 		</div>

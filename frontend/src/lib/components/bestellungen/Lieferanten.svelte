@@ -124,9 +124,9 @@
 			     den Bestelllink. Drei Haken erlaubten den Bestelllink ohne Bekleben (Migration 066). -->
 			<div class="flex items-start justify-between gap-4 border-t border-outline-variant pt-4">
 				<label for="ist-hauptlieferant" class="cursor-pointer text-sm">
-					<span class="block text-on-surface text-body-medium-emphasized"
-						>Hauptlieferant der Schule</span
-					>
+					<span class="block text-on-surface text-body-medium-emphasized">
+						Hauptlieferant der Schule
+					</span>
 					<span class="mt-0.5 block text-xs text-on-surface-variant">
 						Beim Bestellen vorausgewählt. Bekommt statt der reinen Bestellmail einen Link: wählt
 						darüber große oder kleine Etiketten, beklebt die Bücher selbst und bestätigt damit die

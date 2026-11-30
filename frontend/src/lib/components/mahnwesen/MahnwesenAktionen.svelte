@@ -67,9 +67,9 @@
 	>
 		<Icon name="close" />
 	</Button>
-	<span class="text-body-medium-emphasized text-on-surface"
-		>{mahnwesenStore.gewaehlteKennungen.size} ausgewählt</span
-	>
+	<span class="text-body-medium-emphasized text-on-surface">
+		{mahnwesenStore.gewaehlteKennungen.size} ausgewählt
+	</span>
 	<!-- Der Druck zählt die Mahnung: nur mit dem Recht der Route dahinter (create_orders). -->
 	{#if darfMahnen}
 		<Button onclick={mahnwesenStore.druckeGewaehlteMahnungen} disabled={mahnwesenStore.drucktPdf}>

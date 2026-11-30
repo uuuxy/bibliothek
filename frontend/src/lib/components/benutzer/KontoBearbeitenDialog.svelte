@@ -75,9 +75,9 @@
 		/>
 		{#each AUSWAHLEN as auswahl (auswahl.id)}
 			<div class="space-y-1.5">
-				<label for={auswahl.id} class="block text-sm font-medium text-on-surface-variant"
-					>{auswahl.label}</label
-				>
+				<label for={auswahl.id} class="block text-sm font-medium text-on-surface-variant">
+					{auswahl.label}
+				</label>
 				<Select id={auswahl.id} bind:value={formular[auswahl.id]} options={auswahl.options} />
 			</div>
 		{/each}

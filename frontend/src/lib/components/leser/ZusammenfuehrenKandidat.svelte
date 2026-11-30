@@ -43,9 +43,9 @@
 			<span class="font-mono">{kandidat.barcode_id}</span>
 			{#if kandidat.geburtsdatum}<span>geb. {datum(kandidat.geburtsdatum)}</span>{/if}
 			{#if kandidat.ist_abgaenger}<span class="text-body-small-emphasized">ehemalig</span>{/if}
-			{#if ausleiheGesperrt(kandidat)}<span class="text-error text-body-small-emphasized"
-					>gesperrt</span
-				>{/if}
+			{#if ausleiheGesperrt(kandidat)}<span class="text-error text-body-small-emphasized">
+					gesperrt
+				</span>{/if}
 			{#if offene > 0}<span>{offene} offene {offene === 1 ? 'Ausleihe' : 'Ausleihen'}</span>{/if}
 		</p>
 	</div>

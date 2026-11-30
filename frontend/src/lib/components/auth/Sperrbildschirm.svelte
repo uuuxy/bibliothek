@@ -93,9 +93,9 @@
 				<p class="text-sm text-on-surface-variant">Was nicht gespeichert ist, bleibt erhalten</p>
 			{/if}
 			<p class="text-xs text-on-surface-variant">
-				Angemeldet als <span class="text-on-surface text-body-small-emphasized"
-					>{authStore.currentUser?.email}</span
-				>
+				Angemeldet als <span class="text-on-surface text-body-small-emphasized">
+					{authStore.currentUser?.email}
+				</span>
 			</p>
 		</div>
 		<Feld

@@ -42,9 +42,9 @@
 			<div>
 				<p class="mb-1.5 text-body-medium-emphasized text-on-surface">
 					{g.titel}
-					<span class="ml-1 font-normal text-on-surface-variant"
-						>· {anzahlText(g.stuecke.length, 'Exemplar', 'Exemplare')}</span
-					>
+					<span class="ml-1 font-normal text-on-surface-variant">
+						· {anzahlText(g.stuecke.length, 'Exemplar', 'Exemplare')}
+					</span>
 				</p>
 				<ul class="flex flex-wrap gap-1.5">
 					{#each g.stuecke as e (e.barcode_id)}

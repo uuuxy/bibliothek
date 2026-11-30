@@ -108,11 +108,9 @@
 		{#if paket.laeuft}
 			<p role="status" class="flex items-center gap-3 text-sm text-on-surface-variant">
 				<Ladekreis etikett="Übernahme aus Littera läuft" />
-				<span
-					>{paket.sendet || !paket.stand
-						? 'Die Datei wird hochgeladen'
-						: laufText(paket.stand)}</span
-				>
+				<span>
+					{paket.sendet || !paket.stand ? 'Die Datei wird hochgeladen' : laufText(paket.stand)}
+				</span>
 			</p>
 		{:else if paket.fehler || ergebnis?.meldung}
 			<div

@@ -127,9 +127,9 @@
 		<div class="flex items-start justify-between gap-4">
 			<div class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-on-surface">Ferien-Leseclub</span>
-				<span class="text-sm text-on-surface-variant"
-					>Alle neuen Ausleihen laufen bis zum Ferienende statt bis zur Regelfrist</span
-				>
+				<span class="text-sm text-on-surface-variant">
+					Alle neuen Ausleihen laufen bis zum Ferienende statt bis zur Regelfrist
+				</span>
 			</div>
 			<Switch bind:checked={leseclubAktiv} etikett="Ferien-Leseclub umschalten" />
 		</div>

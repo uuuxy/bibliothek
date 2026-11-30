@@ -141,9 +141,9 @@
 				class="max-w-full max-h-full object-contain"
 				alt="Barcode"
 			/>
-			<span class="font-bold mt-0.5 text-[6.5pt] tracking-widest" style="color: {NUMMER_FARBE};"
-				>{leser.barcode_id}</span
-			>
+			<span class="font-bold mt-0.5 text-[6.5pt] tracking-widest" style="color: {NUMMER_FARBE};">
+				{leser.barcode_id}
+			</span>
 		</div>
 	{/if}
 {/snippet}

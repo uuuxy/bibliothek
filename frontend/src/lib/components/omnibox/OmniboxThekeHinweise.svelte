@@ -29,12 +29,12 @@
 		class="bg-warning-container text-on-warning-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 p-3 text-xs"
 	>
 		<Icon name="warning" />
-		<span
-			>Fremdrückgabe: Buch war auf {omniboxStore.letzteFremdrueckgabe.vorbesitzerName} verbucht und wurde
+		<span>
+			Fremdrückgabe: Buch war auf {omniboxStore.letzteFremdrueckgabe.vorbesitzerName} verbucht und wurde
 			dort zurückgegeben und
 			<strong class="font-medium">nicht auf {omniboxStore.aktiverLeser.vorname} gebucht</strong>.
-			Erneut scannen, um es auszuleihen.</span
-		>
+			Erneut scannen, um es auszuleihen.
+		</span>
 	</div>
 {/if}
 

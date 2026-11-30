@@ -91,9 +91,9 @@
 
 		<!-- Visibility -->
 		<div class="flex items-center justify-between">
-			<label for="designer-element-sichtbar" class="text-sm font-medium text-on-surface-variant"
-				>Sichtbar</label
-			>
+			<label for="designer-element-sichtbar" class="text-sm font-medium text-on-surface-variant">
+				Sichtbar
+			</label>
 			<Switch id="designer-element-sichtbar" bind:checked={el.show} />
 		</div>
 
@@ -139,18 +139,16 @@
 		<!-- Z-Index -->
 		<div class="flex items-center gap-2 pt-2 border-t border-outline-variant">
 			<span class="text-xs font-medium text-on-surface-variant flex-1">Ebene {el.zIndex}</span>
-			<button
-				onclick={() => bringForward(side, el.id)}
-				class="icon-btn text-label-small bg-surface-container text-on-surface"
-				data-tip="Nach vorne"
-				aria-label="Ebene nach vorne verschieben">▲</button
-			>
-			<button
-				onclick={() => sendBackward(side, el.id)}
-				class="icon-btn text-label-small bg-surface-container text-on-surface"
-				data-tip="Nach hinten"
-				aria-label="Ebene nach hinten verschieben">▼</button
-			>
+			{#each [{ zeichen: '▲', richtung: 'vorne', schiebe: bringForward }, { zeichen: '▼', richtung: 'hinten', schiebe: sendBackward }] as k (k.richtung)}
+				<button
+					onclick={() => k.schiebe(side, el.id)}
+					class="icon-btn text-label-small bg-surface-container text-on-surface"
+					data-tip="Nach {k.richtung}"
+					aria-label="Ebene nach {k.richtung} verschieben"
+				>
+					{k.zeichen}
+				</button>
+			{/each}
 		</div>
 
 		{#if isTextType && el.style}

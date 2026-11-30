@@ -110,9 +110,9 @@
 		<div class="flex flex-col gap-1">
 			<span class="text-sm font-medium text-on-surface">Immer mit dem Einkaufspreis rechnen</span>
 			<!-- EIN Satz wie in den Nachbarkategorien; das Ausführliche steht unter „Mehr". -->
-			<span class="text-sm text-on-surface-variant"
-				>Aus: der heutige Listenpreis, wie es die Arbeitshilfe verlangt</span
-			>
+			<span class="text-sm text-on-surface-variant">
+				Aus: der heutige Listenpreis, wie es die Arbeitshilfe verlangt
+			</span>
 		</div>
 		<Switch bind:checked={immerKaufpreis} etikett="Berechnungsgrundlage umschalten" />
 	</div>

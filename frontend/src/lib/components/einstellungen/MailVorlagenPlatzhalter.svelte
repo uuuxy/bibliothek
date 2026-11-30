@@ -31,8 +31,9 @@
 				{#each info.platzhalter as p (p)}
 					<code
 						class="bg-surface-container mt-1 mr-1 inline-block rounded px-1.5 py-0.5 text-on-surface"
-						>{p}</code
 					>
+						{p}
+					</code>
 				{/each}
 			</p>
 		</div>

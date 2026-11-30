@@ -64,8 +64,9 @@
 {#snippet nachlaufend()}
 	<span
 		class="shrink-0 whitespace-nowrap rounded-full bg-on-surface/5 px-3 py-1 text-label-medium text-on-surface-variant"
-		>{gefilterteTitel.length} Treffer</span
 	>
+		{gefilterteTitel.length} Treffer
+	</span>
 {/snippet}
 
 <div
@@ -111,8 +112,9 @@
 					{#if book.subject}
 						<span
 							class="px-2.5 py-0.5 bg-primary-container text-on-primary-container text-label-medium rounded-lg"
-							>{book.subject}</span
 						>
+							{book.subject}
+						</span>
 					{/if}
 					{#if jahrgang}
 						<span

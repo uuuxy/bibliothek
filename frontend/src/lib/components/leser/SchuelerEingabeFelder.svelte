@@ -53,9 +53,9 @@
 />
 
 <div class="grid gap-y-1.5">
-	<label for="schueler-klasse" class="text-sm font-medium text-on-surface-variant"
-		>Klasse<span aria-hidden="true">*</span></label
-	>
+	<label for="schueler-klasse" class="text-sm font-medium text-on-surface-variant">
+		Klasse<span aria-hidden="true">*</span>
+	</label>
 	<Select
 		id="schueler-klasse"
 		bind:value={klasse}

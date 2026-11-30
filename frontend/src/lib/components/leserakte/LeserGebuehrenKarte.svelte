@@ -103,25 +103,26 @@
 							{f.titel || f.beschreibung}
 						</h4>
 						<div class="flex flex-wrap items-center gap-2 text-body-small-emphasized">
-							<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant"
-								>{euro(f.betrag)}</span
-							>
-							<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant"
-								>{formatDatum(f.erstellt_am)}</span
-							>
+							<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">
+								{euro(f.betrag)}
+							</span>
+							<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">
+								{formatDatum(f.erstellt_am)}
+							</span>
 							{#if f.storniert_am}
 								<span
 									class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container"
-									>storniert</span
 								>
+									storniert
+								</span>
 							{:else if f.ist_bezahlt}
-								<span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container"
-									>bezahlt</span
-								>
+								<span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container">
+									bezahlt
+								</span>
 							{:else}
-								<span class="px-2 py-0.5 rounded-md bg-error-container text-on-error-container"
-									>offen</span
-								>
+								<span class="px-2 py-0.5 rounded-md bg-error-container text-on-error-container">
+									offen
+								</span>
 							{/if}
 						</div>
 						{#if f.titel}

@@ -11,9 +11,9 @@
      breit werden. Mit den früheren 128, 80 und 16 wären es 992, das zehnte Cover rutschte in eine
      zweite Zeile. -->
 <div class="flex flex-col items-center gap-8 w-full">
-	<span class="text-sm font-medium text-primary"
-		><Icon name="auto_awesome" imText /> Neu eingetroffen</span
-	>
+	<span class="text-sm font-medium text-primary">
+		<Icon name="auto_awesome" imText /> Neu eingetroffen
+	</span>
 	{#if titel.length > 0}
 		<div class="flex gap-3 items-end justify-center flex-wrap">
 			{#each titel as book, i (i)}

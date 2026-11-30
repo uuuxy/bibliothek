@@ -47,9 +47,9 @@
 			<div class="space-y-3">
 				<!-- Autocomplete search -->
 				<div class="space-y-1.5">
-					<span class="block text-xs font-medium text-on-surface-variant"
-						>Titel im Katalog suchen</span
-					>
+					<span class="block text-xs font-medium text-on-surface-variant">
+						Titel im Katalog suchen
+					</span>
 					<!-- Suchfeld-Rolle (Autocomplete), Spinner im nachlaufend-Snippet. -->
 					<Suchfeld
 						bind:wert={etikettenStore.suche}
@@ -75,9 +75,9 @@
 										class="flex w-full cursor-pointer flex-col gap-0.5 px-3.5 py-2.5 text-left"
 									>
 										<span class="text-body-small-emphasized text-on-surface">{r.titel}</span>
-										<span class="text-label-small text-on-surface-variant"
-											>{r.autor || 'Unbekannt'} · {r.verlag || 'Kein Verlag'}</span
-										>
+										<span class="text-label-small text-on-surface-variant">
+											{r.autor || 'Unbekannt'} · {r.verlag || 'Kein Verlag'}
+										</span>
 									</button>
 								{/each}
 							</div>
@@ -107,9 +107,9 @@
 							aria-label="Aus Klasse laden"
 						/>
 						{#if etikettenStore.klassenFehler}
-							<span role="alert" class="text-xs text-error"
-								>{klassenLadefehler(etikettenStore.klassenFehler)}</span
-							>
+							<span role="alert" class="text-xs text-error">
+								{klassenLadefehler(etikettenStore.klassenFehler)}
+							</span>
 						{/if}
 					</div>
 

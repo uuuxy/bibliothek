@@ -70,9 +70,9 @@
 					: 'Erster Schultag nach den Sommerferien'}
 		/>
 		<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
-			<label for="lmf-plan-anker-stunde" class="text-sm font-medium text-on-surface-variant"
-				>{ende ? 'Ende am letzten Tag' : 'Beginn am ersten Tag'}</label
-			>
+			<label for="lmf-plan-anker-stunde" class="text-sm font-medium text-on-surface-variant">
+				{ende ? 'Ende am letzten Tag' : 'Beginn am ersten Tag'}
+			</label>
 			<Select
 				id="lmf-plan-anker-stunde"
 				bind:value={entwurf[stundeFeld]}
@@ -80,9 +80,9 @@
 			/>
 		</div>
 		<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
-			<label for="lmf-plan-stunden" class="text-sm font-medium text-on-surface-variant"
-				>Stunden je Tag</label
-			>
+			<label for="lmf-plan-stunden" class="text-sm font-medium text-on-surface-variant">
+				Stunden je Tag
+			</label>
 			<Select
 				id="lmf-plan-stunden"
 				bind:value={entwurf.stunden_je_tag}

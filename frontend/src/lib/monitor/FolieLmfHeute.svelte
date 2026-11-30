@@ -76,14 +76,18 @@
 					<span
 						class="flex shrink-0 items-center justify-center rounded-full bg-primary-container text-title-medium text-on-primary-container {dicht
 							? 'size-8'
-							: 'size-10'}">{t.stunde}</span
+							: 'size-10'}"
 					>
+						{t.stunde}
+					</span>
 					{#if t.klassen.length > 0}
 						<span
 							class="min-w-0 flex-1 truncate text-on-surface {dicht
 								? 'text-headline-small-emphasized'
-								: 'text-display-small-emphasized'}">{t.klassen.join(', ')}</span
+								: 'text-display-small-emphasized'}"
 						>
+							{t.klassen.join(', ')}
+						</span>
 						{#if t.vermerk}
 							<span class="max-w-1/2 truncate text-lg text-on-surface-variant">{t.vermerk}</span>
 						{/if}
@@ -91,8 +95,10 @@
 						<span
 							class="min-w-0 flex-1 truncate text-on-surface-variant {dicht
 								? 'text-xl'
-								: 'text-4xl'}">{t.vermerk}</span
+								: 'text-4xl'}"
 						>
+							{t.vermerk}
+						</span>
 					{/if}
 				</li>
 			{/each}

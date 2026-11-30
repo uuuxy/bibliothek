@@ -182,9 +182,9 @@
 
 {#if etikett}
 	<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5 {className}">
-		<label for={feldId} class="text-sm font-medium {farbe}"
-			>{etikett}{#if stern}<span aria-hidden="true">*</span>{/if}</label
-		>
+		<label for={feldId} class="text-sm font-medium {farbe}">
+			{etikett}{#if stern}<span aria-hidden="true">*</span>{/if}
+		</label>
 		{@render eingabe()}
 		{#if hint}
 			<span id={hinweisId} class="text-xs {farbe}">{hint}</span>

@@ -151,8 +151,10 @@
 								<span
 									class="block text-body-medium-emphasized {istGefunden
 										? 'text-on-surface-variant line-through'
-										: 'text-on-surface'}">{e.titel}</span
+										: 'text-on-surface'}"
 								>
+									{e.titel}
+								</span>
 								{#if e.autor}
 									<span class="block text-sm text-on-surface-variant">{e.autor}</span>
 								{/if}
@@ -170,12 +172,13 @@
 									/>
 								{:else}
 									<span
+										role="img"
 										class="text-sm text-on-surface-variant"
 										data-tip="Bereits endgültig gelöscht"
-										><span aria-hidden="true">–</span><span class="sr-only"
-											>Bereits endgültig gelöscht</span
-										></span
+										aria-label="Bereits endgültig gelöscht"
 									>
+										–
+									</span>
 								{/if}
 							</td>
 						</tr>

@@ -39,9 +39,9 @@
 >
 	<span class="truncate font-medium">{leser.vorname} {leser.nachname}</span>
 	<span class="text-sm truncate text-on-surface-variant">{mitte}</span>
-	<span class="text-sm truncate text-on-surface-variant {leser.barcode_id ? '' : 'italic'}"
-		>{ausweis}</span
-	>
+	<span class="text-sm truncate text-on-surface-variant {leser.barcode_id ? '' : 'italic'}">
+		{ausweis}
+	</span>
 	<!-- Leere vierte Spalte: Sie gehört den Büchern, dort steht der Bestand. Ohne sie wären
 	     die Spalten der beiden Gruppen um 10rem gegeneinander versetzt; das Raster ist der
 	     Grund, warum man hier untereinander lesen kann. -->

@@ -51,8 +51,10 @@
 		<span
 			class="text-sm truncate justify-self-start {ohneBestand
 				? 'rounded-sm bg-error-container px-2 py-0.5 text-on-error-container'
-				: 'text-on-surface-variant'}">{satz}</span
+				: 'text-on-surface-variant'}"
 		>
+			{satz}
+		</span>
 	{:else}
 		<span></span>
 	{/if}
