@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -35,6 +36,19 @@ func rufeSchuljahreswechsel(t *testing.T, s *Tueren, body string) *httptest.Resp
 	return rec
 }
 
+// abgaenger liefert n Kennungen, wie die Versetzung sie für die Abschlussklassen nennt.
+func abgaenger(n int) []string {
+	return slices.Repeat([]string{"00000000-0000-4000-8000-000000000001"}, n)
+}
+
+// erwarteVormerkungenDerAbgaenger: Nach der Versetzung enden die Vormerkungen der n Abgänger; keine
+// hatte etwas im Abholfach.
+func erwarteVormerkungenDerAbgaenger(mock pgxmock.PgxPoolIface, n int) {
+	mock.ExpectQuery(`DELETE FROM vormerkungen`).
+		WithArgs(abgaenger(n)).
+		WillReturnRows(pgxmock.NewRows([]string{"bereitgestellt_exemplar_id", "titel_id"}))
+}
+
 func TestSchuljahreswechsel_VerlangtBestaetigung(t *testing.T) {
 	s, mock := schuljahreswechselTueren(t)
 
@@ -62,7 +76,8 @@ func TestSchuljahreswechsel_ProbelaufRolltZurueckOhneProtokoll(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"klasse"}).AddRow("14A"))
 	mock.ExpectQuery(`WITH parsed AS`).
 		WithArgs(pgxmock.AnyArg()). // Zone für abgaenger_jahr (schulzeit)
-		WillReturnRows(pgxmock.NewRows([]string{"versetzt", "abgaenger"}).AddRow(120, 25))
+		WillReturnRows(pgxmock.NewRows([]string{"versetzt", "abgaenger"}).AddRow(120, abgaenger(25)))
+	erwarteVormerkungenDerAbgaenger(mock, 25)
 	// Die Klassenlehrer-Zuordnung wandert mit; auch die Vorschau rechnet sie
 	// durch (und rollt sie zurück).
 	mock.ExpectQuery(`FROM klassen_lehrer_mapping`).
@@ -134,7 +149,8 @@ func TestSchuljahreswechsel_EchterLaufSchreibtProtokoll(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"klasse"}))
 	mock.ExpectQuery(`WITH parsed AS`).
 		WithArgs(pgxmock.AnyArg()). // Zone für abgaenger_jahr (schulzeit)
-		WillReturnRows(pgxmock.NewRows([]string{"versetzt", "abgaenger"}).AddRow(300, 42))
+		WillReturnRows(pgxmock.NewRows([]string{"versetzt", "abgaenger"}).AddRow(300, abgaenger(42)))
+	erwarteVormerkungenDerAbgaenger(mock, 42)
 	mock.ExpectQuery(`FROM klassen_lehrer_mapping`).
 		WillReturnRows(pgxmock.NewRows([]string{"klasse", "neue_klasse", "abschluss"}))
 	mock.ExpectExec(`INSERT INTO audit_logs`).

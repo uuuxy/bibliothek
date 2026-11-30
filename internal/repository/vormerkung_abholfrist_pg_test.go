@@ -168,7 +168,7 @@ func TestAbholfrist_SpurenTilgung(t *testing.T) {
 	resetInventurDaten(t, pool)
 	_, nora, nils := abholLage(t, pool, "AFT")
 	vorher := time.Now()
-	if _, err := loescheVormerkungenUndRueckeNach(context.Background(), pool, []string{nora}); err != nil {
+	if _, err := LoescheVormerkungenUndRueckeNach(context.Background(), pool, []string{nora}); err != nil {
 		t.Fatalf("Tilgung: %v", err)
 	}
 	nachher := time.Now()

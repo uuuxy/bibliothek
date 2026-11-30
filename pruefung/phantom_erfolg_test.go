@@ -35,15 +35,14 @@ var phantomBestand = map[string]int{
 	"internal/repository/dsgvo_auskunft.go:ProtokolliereDSGVOAuskunft": 1,
 	// Die Anweisungen des LUSD-Imports: die Sperre des Laufs (kein Schreibvorgang), Adoption
 	// und Aktualisierung (null Zeilen heißt, der Schutz der Bedingung hat gegriffen, der Lauf
-	// geht weiter), Neuanlage (INSERT), wartende Vormerkungen (null ist der Normalfall),
-	// Sperre und Anonymisierung eines Abgängers aus dem eben gelesenen Bestand.
-	"internal/repository/lusd_import.go:SperreLUSDImport":            1,
-	"internal/repository/lusd_import.go:AdoptiereLUSDWaise":          1,
-	"internal/repository/lusd_import.go:AendereLUSDBestand":          1,
-	"internal/repository/lusd_import.go:AnonymisiereAbgaenger":       2,
-	"internal/repository/lusd_import.go:LoescheWartendeVormerkungen": 1,
-	"internal/repository/lusd_import.go:LegeLUSDSchuelerAn":          1,
-	"internal/repository/lusd_import.go:SperreAbgaenger":             1,
+	// geht weiter), Neuanlage (INSERT), Sperre und Anonymisierung eines Abgängers aus dem eben
+	// gelesenen Bestand.
+	"internal/repository/lusd_import.go:SperreLUSDImport":      1,
+	"internal/repository/lusd_import.go:AdoptiereLUSDWaise":    1,
+	"internal/repository/lusd_import.go:AendereLUSDBestand":    1,
+	"internal/repository/lusd_import.go:AnonymisiereAbgaenger": 2,
+	"internal/repository/lusd_import.go:LegeLUSDSchuelerAn":    1,
+	"internal/repository/lusd_import.go:SperreAbgaenger":       1,
 	// Schuljahreswechsel: die Sperre des Laufs (kein Schreibvorgang) und das Umhängen einer
 	// Klassenleitung, deren Zeile die Transaktion unmittelbar davor gelesen hat.
 	"internal/repository/schuljahreswechsel.go:SperreSchuljahreswechsel": 1,

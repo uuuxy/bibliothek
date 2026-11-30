@@ -196,16 +196,6 @@ func AendereLUSDBestand(ctx context.Context, tx pgx.Tx, zeilen []LUSDAktualisier
 	return nil
 }
 
-// LoescheWartendeVormerkungen löscht die wartenden Vormerkungen der genannten Schüler. Wer die
-// Schule verlässt, holt kein reserviertes Buch mehr ab; seine Vormerkung hielte den Titel für
-// die anderen besetzt.
-func LoescheWartendeVormerkungen(ctx context.Context, tx pgx.Tx, schuelerIDs []string) error {
-	_, err := tx.Exec(ctx,
-		"DELETE FROM vormerkungen WHERE schueler_id = ANY($1) AND status = 'wartend'", schuelerIDs,
-	)
-	return err
-}
-
 // ZaehleOffeneAusleihenJeSchueler zählt je Schüler die nicht zurückgegebenen Ausleihen.
 func ZaehleOffeneAusleihenJeSchueler(ctx context.Context, tx pgx.Tx, schuelerIDs []string) (map[string]int, error) {
 	return zaehleJeSchueler(ctx, tx, "SELECT schueler_id, COUNT(*) FROM ausleihen WHERE schueler_id = ANY($1) AND rueckgabe_am IS NULL GROUP BY schueler_id", schuelerIDs)

@@ -134,8 +134,9 @@ func NewVormerkungsAbfragen(db db.Pool) *VormerkungsAbfragen {
 // Helfer-Rolle vergeben ist. Der Filter ist deshalb Pflicht.
 var ErrVormerkungFilterFehlt = errors.New("vormerkungen ohne titel und ohne schüler")
 
-// LadeListe liefert die Vormerkungen eines Titels oder eines Schülers, die ältesten zuerst.
-// Ohne einen der beiden Filter liefert es ErrVormerkungFilterFehlt.
+// LadeListe liefert die Vormerkungen eines Titels oder eines Schülers, die ältesten zuerst. Am
+// Titel fehlt, wer im Papierkorb liegt: Er wird nicht bedient, bis er zurückkommt. Ohne einen der
+// beiden Filter liefert es ErrVormerkungFilterFehlt.
 func (a *VormerkungsAbfragen) LadeListe(ctx context.Context, titelID, schuelerID string) ([]Vormerkung, error) {
 	var rows pgx.Rows
 	var err error
@@ -148,7 +149,7 @@ func (a *VormerkungsAbfragen) LadeListe(ctx context.Context, titelID, schuelerID
 			FROM vormerkungen v
 			JOIN buecher_titel bt ON bt.id = v.titel_id
 			LEFT JOIN schueler s ON s.id = v.schueler_id
-			WHERE v.titel_id = $1
+			WHERE v.titel_id = $1 AND s.deleted_at IS NULL
 			ORDER BY v.erstellt_am ASC
 		`, titelID)
 	} else if schuelerID != "" {
