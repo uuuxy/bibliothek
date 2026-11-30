@@ -4,8 +4,7 @@
   und Menü, darunter die Tage, unten Abbrechen und OK. Rollen und Tastatur wie in Googles Angular
   Material (datepicker): ein Dialog mit einem Raster (role="grid", aus <div>, weil Tabellen hier
   aus ui/Tabelle kommen); Pfeile, Pos1, Ende, Bild auf und ab, mit Umschalt oder Alt ein Jahr.
-  Enter übernimmt den Tag, M3 (Date pickers, Accessibility): „Closes the calendar and saves the
-  selected date“.
+  Enter übernimmt den Tag, M3 (Date pickers): „Closes the calendar and saves the selected date“.
 -->
 <script>
 	import { onMount, tick, untrack } from 'svelte';
@@ -19,9 +18,8 @@
 	 *   ausloeser: HTMLElement | undefined, onuebernehmen: (iso: string) => void,
 	 *   onschliessen: (zurueck: boolean) => void }} */
 	let { wert, box, kennung, ausloeser, onuebernehmen, onschliessen } = $props();
-
 	const heute = localISO(new Date());
-	// Der Kalender beginnt bei dem Wert, mit dem er aufgeht; er geht für jedes Öffnen neu auf.
+	// Der Kalender geht für jedes Öffnen neu auf und beginnt bei dem Wert von dann.
 	const anfang = untrack(() => wert);
 	let gewaehlt = $state(anfang);
 	let fokus = $state(anfang || heute);
@@ -175,8 +173,10 @@
 								aria-label={langesDatum(tag)}
 								aria-current={imMonat && tag === heute ? 'date' : undefined}
 								class="relative size-10 rounded-full text-base {farbe(tag, imMonat)}"
-								onclick={() => (gewaehlt = fokus = tag)}>{Number(tag.slice(8))}</button
+								onclick={() => (gewaehlt = fokus = tag)}
 							>
+								{Number(tag.slice(8))}
+							</button>
 						</div>
 					{/each}
 				</div>

@@ -22,11 +22,11 @@
 
 <div class="flex flex-col items-center justify-center py-12 text-center gap-3">
 	<Icon name={symbol} groesse={40} class="text-outline-variant" />
-	<span class="text-sm text-on-surface-variant"
-		>{gesperrt
+	<span class="text-sm text-on-surface-variant">
+		{gesperrt
 			? 'Das Design ändern kann, wer die Einstellungen verwalten darf. Ansehen und Testdruck gehen auch so.'
-			: 'Element auf der Karte anklicken'}</span
-	>
+			: 'Element auf der Karte anklicken'}
+	</span>
 </div>
 {#if !gesperrt && elemente.length > 0}
 	<div class="border-t border-outline-variant pt-4" data-testid="designer-elemente">
@@ -35,9 +35,9 @@
 		</span>
 		{#each elemente as e (e.id)}
 			<div class="flex min-h-12 items-center justify-between gap-3">
-				<label for="{eigen}-{e.id}" class="min-w-0 wrap-break-word text-sm text-on-surface"
-					>{elementName(e)}</label
-				>
+				<label for="{eigen}-{e.id}" class="min-w-0 wrap-break-word text-sm text-on-surface">
+					{elementName(e)}
+				</label>
 				<Switch id="{eigen}-{e.id}" bind:checked={e.show} />
 			</div>
 		{/each}

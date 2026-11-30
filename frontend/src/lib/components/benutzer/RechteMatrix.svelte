@@ -32,9 +32,9 @@
 	{@const isUpdating = updatingKeys[`${roleKey}-${item.key}`]}
 	{@const wert = rechteJeRolle[roleKey]?.[item.key] ?? false}
 	<div class="flex items-center gap-3">
-		<span class="text-body-small-emphasized text-on-surface-variant tracking-wider w-24 text-right"
-			>{roleLabel}</span
-		>
+		<span class="text-body-small-emphasized text-on-surface-variant tracking-wider w-24 text-right">
+			{roleLabel}
+		</span>
 		{#key isUpdating}
 			<Switch
 				checked={wert}
@@ -64,9 +64,9 @@
 				{#each cat.items as item, _i (_i)}
 					<div class="py-6 px-1 flex flex-col md:flex-row md:items-center justify-between gap-4">
 						<div class="max-w-xl space-y-1">
-							<span class="text-on-surface text-body-large-emphasized tracking-tight"
-								>{item.label}</span
-							>
+							<span class="text-on-surface text-body-large-emphasized tracking-tight">
+								{item.label}
+							</span>
 							<p class="text-sm text-on-surface-variant leading-relaxed font-medium">{item.desc}</p>
 						</div>
 
@@ -75,8 +75,9 @@
 							<div class="flex items-center gap-3">
 								<span
 									class="text-body-small-emphasized text-on-surface-variant tracking-wider w-24 text-right"
-									>ADMIN</span
 								>
+									ADMIN
+								</span>
 								<Switch checked disabled etikett="Administrator hat immer alle Rechte" />
 							</div>
 

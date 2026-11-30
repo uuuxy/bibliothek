@@ -160,9 +160,9 @@
 					</div>
 					<div class="shrink-0 text-right">
 						{#if kind === 'renner'}
-							<span class="text-body-medium-emphasized text-on-surface tabular-nums"
-								>{row.count}×</span
-							>
+							<span class="text-body-medium-emphasized text-on-surface tabular-nums">
+								{row.count}×
+							</span>
 							<span class="block text-body-small-emphasized text-on-surface-variant">geliehen</span>
 						{:else}
 							<span class="text-body-small-emphasized text-warning">{row.letzte_aus}</span>

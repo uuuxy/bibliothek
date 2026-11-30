@@ -45,9 +45,9 @@
 <!-- Der Lieferant steht in der Zusammenfassung, neben dem Knopf, der an ihn bestellt. -->
 <div class="max-w-maske">
 	<div class="space-y-1.5 relative">
-		<label for="book" class="block text-sm font-medium text-on-surface-variant"
-			>Titel suchen &amp; hinzufügen</label
-		>
+		<label for="book" class="block text-sm font-medium text-on-surface-variant">
+			Titel suchen &amp; hinzufügen
+		</label>
 		<Suchfeld
 			kamera
 			onscan={(code) => scanUebernehmen(code, bestellStore, waehleTitel)}

@@ -86,8 +86,10 @@
 					     Felder der Mail (weitere Empfänger, Betreff, Text). -->
 					<a
 						href="mailto:{encodeURIComponent(leser.eltern_email).replaceAll('%40', '@')}"
-						class="text-primary hover:underline text-body-large-emphasized">{leser.eltern_email}</a
+						class="text-primary hover:underline text-body-large-emphasized"
 					>
+						{leser.eltern_email}
+					</a>
 				{:else}
 					<p class="text-on-surface-variant italic text-sm">Keine E-Mail hinterlegt</p>
 				{/if}

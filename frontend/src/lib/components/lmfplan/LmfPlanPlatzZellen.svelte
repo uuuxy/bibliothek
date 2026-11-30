@@ -71,8 +71,10 @@
 			class={ZELLE}
 			data-tip="Datum und Stunde festlegen"
 			aria-label="Wochentag Zeile {i + 1}: {wochentag(platz.datum)}, festlegen"
-			onclick={() => festlegen('datum')}>{wochentag(platz.datum)}</button
+			onclick={() => festlegen('datum')}
 		>
+			{wochentag(platz.datum)}
+		</button>
 	</td>
 	<td class="tabular-nums">
 		<button
@@ -80,8 +82,10 @@
 			class={ZELLE}
 			data-tip="Datum und Stunde festlegen"
 			aria-label="Datum Zeile {i + 1}: {datumKurz(platz.datum)}, festlegen"
-			onclick={() => festlegen('datum')}>{datumKurz(platz.datum)}</button
+			onclick={() => festlegen('datum')}
 		>
+			{datumKurz(platz.datum)}
+		</button>
 	</td>
 	<td>
 		<button
@@ -89,8 +93,10 @@
 			class={ZELLE}
 			data-tip="Datum und Stunde festlegen"
 			aria-label="Stunde Zeile {i + 1}: {stundeText(platz.stunde)}, festlegen"
-			onclick={() => festlegen('stunde')}>{stundeText(platz.stunde)}</button
+			onclick={() => festlegen('stunde')}
 		>
+			{stundeText(platz.stunde)}
+		</button>
 	</td>
 {:else}
 	<td></td>

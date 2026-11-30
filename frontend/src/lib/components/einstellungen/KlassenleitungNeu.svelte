@@ -62,9 +62,9 @@
 	<div class="flex flex-col md:flex-row items-end gap-4">
 		<div class="w-full md:w-32">
 			<div class="grid gap-y-1.5">
-				<label for="routing-klasse" class="text-sm font-medium text-on-surface-variant"
-					>Klasse</label
-				>
+				<label for="routing-klasse" class="text-sm font-medium text-on-surface-variant">
+					Klasse
+				</label>
 				<Select
 					id="routing-klasse"
 					bind:value={klasse}

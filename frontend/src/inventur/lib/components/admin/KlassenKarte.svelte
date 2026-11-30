@@ -63,10 +63,10 @@
 				name="expand_more"
 				class="text-on-surface-variant transition-transform {offen ? '' : '-rotate-90'}"
 			/>
-			<span class={zaehlerChip}
-				>{group.books.length}
-				{group.books.length === 1 ? 'Buch' : 'Bücher'}</span
-			>
+			<span class={zaehlerChip}>
+				{group.books.length}
+				{group.books.length === 1 ? 'Buch' : 'Bücher'}
+			</span>
 			<span class={zeilenTitel}>{group.className}</span>
 		</button>
 

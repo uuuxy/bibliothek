@@ -30,9 +30,9 @@
 				<li class="flex items-start justify-between gap-4 py-2.5">
 					<div class="min-w-0 flex-1">
 						<p class="truncate text-sm text-on-surface">
-							<span class="text-body-medium-emphasized"
-								>{a.art === 'wunsch' ? 'Wunsch' : 'Meldung'}:</span
-							>
+							<span class="text-body-medium-emphasized">
+								{a.art === 'wunsch' ? 'Wunsch' : 'Meldung'}:
+							</span>
 							{a.titel_text}
 							{#if a.klasse}<span class="text-on-surface-variant">· {a.klasse}</span>{/if}
 						</p>

@@ -132,9 +132,9 @@
 									data-tip={schueler.medien.map((m) => m.titel).join(', ')}
 								>
 									{schueler.medien.length}
-									{schueler.medien.length === 1 ? 'Ausleihe' : 'Ausleihen'}<span class="sr-only"
-										>: {schueler.medien.map((m) => m.titel).join(', ')}</span
-									>
+									{schueler.medien.length === 1 ? 'Ausleihe' : 'Ausleihen'}<span class="sr-only">
+										: {schueler.medien.map((m) => m.titel).join(', ')}
+									</span>
 								</span>
 							</td>
 							<!-- Oben steht, was hinausging: wie oft und wann zuletzt ein Mahnbrief

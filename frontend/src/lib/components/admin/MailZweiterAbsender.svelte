@@ -44,12 +44,12 @@
 	class="flex flex-col gap-6 border-t border-outline-variant pt-6"
 >
 	<div class="flex flex-col gap-1">
-		<span id="mail-zweiter-absender" class="text-sm font-medium text-on-surface"
-			>Zweiter Absender</span
-		>
-		<span class="text-sm text-on-surface-variant"
-			>Die angehakten Mails gehen über diesen Absender, alle anderen über den Postausgang darüber</span
-		>
+		<span id="mail-zweiter-absender" class="text-sm font-medium text-on-surface">
+			Zweiter Absender
+		</span>
+		<span class="text-sm text-on-surface-variant">
+			Die angehakten Mails gehen über diesen Absender, alle anderen über den Postausgang darüber
+		</span>
 	</div>
 	<div class="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
 		<Feld
@@ -78,9 +78,9 @@
 	<!-- Jede Zeile 48 px hoch: M3 nennt 48 × 48 px als Trefferfläche eines Kästchens, und die
 	     runden Flächen der Nachbarn dürfen sich nicht überlappen. -->
 	<div role="group" aria-labelledby="mail-zweiter-fuer" class="flex flex-col">
-		<span id="mail-zweiter-fuer" class="text-sm text-on-surface-variant"
-			>Über diesen Absender gehen</span
-		>
+		<span id="mail-zweiter-fuer" class="text-sm text-on-surface-variant">
+			Über diesen Absender gehen
+		</span>
 		{#each arten as art (art)}
 			<Kaestchen
 				class="min-h-12"

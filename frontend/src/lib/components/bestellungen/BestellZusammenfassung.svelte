@@ -27,9 +27,9 @@
 	</h2>
 	<div class="pt-5 space-y-5">
 		<div class="space-y-1.5">
-			<label for="supplier" class="block text-sm font-medium text-on-surface-variant"
-				>Lieferant</label
-			>
+			<label for="supplier" class="block text-sm font-medium text-on-surface-variant">
+				Lieferant
+			</label>
 			<!-- Wie in den Bestellberichten: Kam die Liste nicht, wäre „Kein Lieferant angelegt" eine
 			     falsche Auskunft. -->
 			{#if bestellStore.nichtGeladen.lieferanten && bestellStore.suppliers.length === 0}
@@ -74,13 +74,14 @@
 			<div class="flex items-center justify-between">
 				{#if bestellStore.preiseErfassen}
 					<span class="text-body-medium-emphasized text-on-surface-variant">Gesamt</span>
-					<span class="text-xl font-bold text-on-surface tabular-nums"
-						>{formatEuro(bestellStore.total)}</span
-					>
+					<span class="text-xl font-bold text-on-surface tabular-nums">
+						{formatEuro(bestellStore.total)}
+					</span>
 				{:else}
 					<span class="text-body-medium-emphasized text-on-surface-variant">Exemplare</span>
-					<span class="text-xl font-bold text-on-surface tabular-nums">{bestellStore.totalQty}</span
-					>
+					<span class="text-xl font-bold text-on-surface tabular-nums">
+						{bestellStore.totalQty}
+					</span>
 				{/if}
 			</div>
 			<Kaestchen bind:checked={bestellStore.attachBarcodes} etikett="Barcodes mitschicken" />

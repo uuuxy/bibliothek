@@ -32,9 +32,10 @@
 			class="bg-surface-container-highest text-on-surface-variant flex h-8 w-8 cursor-default items-center justify-center rounded-full text-label-medium"
 			data-tip="{benutzer?.vorname} {benutzer?.nachname} · {rollenName(benutzer?.rolle)}"
 		>
-			<span aria-hidden="true">{initialen}</span><span class="sr-only"
-				>{benutzer?.vorname} {benutzer?.nachname} · {rollenName(benutzer?.rolle)}</span
-			>
+			<span aria-hidden="true">{initialen}</span><span class="sr-only">
+				{benutzer?.vorname}
+				{benutzer?.nachname} · {rollenName(benutzer?.rolle)}
+			</span>
 		</div>
 		<button
 			onclick={onLogout}

@@ -107,8 +107,9 @@
 					>
 						Tippe zur Bestätigung den Namen ein: <span
 							class="font-mono text-error select-none bg-error-container/40 px-1 py-0.5 rounded"
-							>{expectedConfirmText}</span
 						>
+							{expectedConfirmText}
+						</span>
 					</label>
 					<Feld
 						id="confirm-name"
@@ -127,9 +128,9 @@
 					</div>
 				{/if}
 				<div class="mt-6 flex flex-col-reverse sm:flex-row justify-end gap-2">
-					<Button variant="secondary" size="lg" onclick={schliesse} class="w-full sm:w-auto"
-						>Abbrechen</Button
-					>
+					<Button variant="secondary" size="lg" onclick={schliesse} class="w-full sm:w-auto">
+						Abbrechen
+					</Button>
 					<Button
 						variant="danger-solid"
 						size="lg"

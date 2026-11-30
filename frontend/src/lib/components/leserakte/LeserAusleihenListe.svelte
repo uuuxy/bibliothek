@@ -127,9 +127,9 @@
 								<!-- Die Sprechblase ist für Vorleseprogramme stumm; die Nummer steht hier nur,
 								     solange ihre Spalte fehlt. -->
 								<span class="sr-only">
-									{#if book.autor}, {book.autor}{/if}<span class="@4xl:hidden"
-										>, Barcode {book.barcode_id}</span
-									>
+									{#if book.autor}, {book.autor}{/if}<span class="@4xl:hidden">
+										, Barcode {book.barcode_id}
+									</span>
 								</span>
 								<!-- Lernmittel kommt aus dem Feld (Migration 093), nicht aus dem Titeltext. -->
 								{#if book.ist_lernmittel}
@@ -139,9 +139,9 @@
 						</div>
 					</td>
 					<td class="hidden whitespace-nowrap tabular-nums @4xl:table-cell">{book.barcode_id}</td>
-					<td class="whitespace-nowrap"
-						><AusleiheRueckgabe ausleihe={book} {ueberfaellig} darfAendern={darfFristAendern} /></td
-					>
+					<td class="whitespace-nowrap">
+						<AusleiheRueckgabe ausleihe={book} {ueberfaellig} darfAendern={darfFristAendern} />
+					</td>
 					<!-- Symbole ohne Text: Die Spalte bleibt schmal, die Sprechblase nennt die Aktion,
 					     und nach dem Klick sagt die Meldung, was geschehen ist. -->
 					<td class="text-right whitespace-nowrap">

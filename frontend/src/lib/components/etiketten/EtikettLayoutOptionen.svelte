@@ -43,9 +43,9 @@
 
 		{#if !grossesEtikett}
 			<div class="space-y-1.5">
-				<span class="text-xs font-medium text-on-surface-variant block"
-					>Startposition auf dem A4-Bogen</span
-				>
+				<span class="text-xs font-medium text-on-surface-variant block">
+					Startposition auf dem A4-Bogen
+				</span>
 				<div class="flex items-center gap-2">
 					<Feld
 						type="number"
@@ -55,9 +55,9 @@
 						aria-label="Startposition auf dem A4-Bogen"
 						feld="w-24"
 					/>
-					<span class="text-label-small text-on-surface-variant"
-						>max. {etikettenStore.felderJeBogen}</span
-					>
+					<span class="text-label-small text-on-surface-variant">
+						max. {etikettenStore.felderJeBogen}
+					</span>
 				</div>
 				<p class="text-xs text-on-surface-variant mt-1">
 					Für angebrochene Bögen: Gibt an, auf welchem Feld der Druck starten soll

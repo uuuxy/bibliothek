@@ -93,10 +93,10 @@
 			{#each MITTEL_REIHENFOLGE as m (m)}
 				<label class="flex items-center gap-3 text-sm text-on-surface">
 					<Radio bind:group={gewaehlt} value={m} aria-label={mittelBeschriftung(m)} />
-					<span
-						>{MITTEL[m].label}
-						<span class="text-on-surface-variant">· {MITTEL[m].traeger}</span></span
-					>
+					<span>
+						{MITTEL[m].label}
+						<span class="text-on-surface-variant">· {MITTEL[m].traeger}</span>
+					</span>
 				</label>
 			{/each}
 		</fieldset>

@@ -189,8 +189,8 @@
 {#if showControls}
 	<div class="mt-4 flex gap-3 justify-center">
 		<Button size="lg" onclick={startScanner} disabled={scanning} class="px-5">Starten</Button>
-		<Button size="lg" variant="secondary" onclick={stopScanner} disabled={!scanning} class="px-5"
-			>Stoppen</Button
-		>
+		<Button size="lg" variant="secondary" onclick={stopScanner} disabled={!scanning} class="px-5">
+			Stoppen
+		</Button>
 	</div>
 {/if}

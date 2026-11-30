@@ -84,9 +84,9 @@
 	<div class="h-full flex flex-col">
 		<h3 class="text-title-medium text-on-surface-variant">Überfällige Ausleihen</h3>
 		<div class="flex items-baseline gap-2 mt-2">
-			<span class="text-4xl font-light text-on-surface tabular-nums leading-none"
-				>{formatZahl(uebersicht.total_overdue)}</span
-			>
+			<span class="text-4xl font-light text-on-surface tabular-nums leading-none">
+				{formatZahl(uebersicht.total_overdue)}
+			</span>
 			{#if quote !== null && hatMahnungen}
 				<span class="text-xs text-on-surface-variant">≈ {quote} % der laufenden Ausleihen</span>
 			{/if}
@@ -95,9 +95,9 @@
 		{#if hatMahnungen}
 			<div class="flex items-baseline justify-between gap-2 mt-5 mb-2.5">
 				<h4 class="text-xs font-medium text-on-surface-variant">Verteilung nach Dauer</h4>
-				<span class="shrink-0 text-xs text-on-surface-variant"
-					>längste: {anzahlText(uebersicht.max_tage_overdue, 'Tag', 'Tage')}</span
-				>
+				<span class="shrink-0 text-xs text-on-surface-variant">
+					längste: {anzahlText(uebersicht.max_tage_overdue, 'Tag', 'Tage')}
+				</span>
 			</div>
 			<!-- 2 Spalten fix (nicht viewport-abhängig): die Card ist immer schmal. -->
 			<div class="grid grid-cols-2 gap-x-4 gap-y-2.5 min-h-0 overflow-y-auto">
@@ -105,12 +105,12 @@
 					{@const alt = bucket.label === 'über 60 Tage' && bucket.count > 0}
 					<div>
 						<div class="flex items-baseline justify-between gap-2 mb-1.5">
-							<span class="text-xs font-medium text-on-surface-variant truncate"
-								>{bucket.label}</span
-							>
-							<span class="text-body-medium-emphasized tabular-nums text-on-surface"
-								>{bucket.count}</span
-							>
+							<span class="text-xs font-medium text-on-surface-variant truncate">
+								{bucket.label}
+							</span>
+							<span class="text-body-medium-emphasized tabular-nums text-on-surface">
+								{bucket.count}
+							</span>
 						</div>
 						<!-- Grau; nur die längst-überfällige Gruppe steht in der Warnrolle. -->
 						<div class="h-1.5 w-full rounded-full bg-surface-container-highest overflow-hidden">

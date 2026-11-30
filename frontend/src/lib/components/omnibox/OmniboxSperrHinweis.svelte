@@ -132,8 +132,10 @@
 					size="lg"
 					bind:element={abbruchKnopf}
 					onclick={schliessen}
-					class="mt-2 w-full sm:w-auto">Abbrechen</Button
+					class="mt-2 w-full sm:w-auto"
 				>
+					Abbrechen
+				</Button>
 			</div>
 		</div>
 	</div>

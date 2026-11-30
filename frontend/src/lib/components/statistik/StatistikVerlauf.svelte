@@ -21,11 +21,9 @@
 	/** @param {string} ym  "2026-07" → "2026" */
 	const jahr = (ym) => ym.split('-')[0];
 
-	// Der Chart füllt die feste Höhe seiner Bento-Card. Damit er dabei weder verzerrt noch
-	// letterboxed wird, ist die viewBox nicht fix, sondern = gemessene Containergröße:
-	// 1 viewBox-Einheit == 1 CSS-Pixel. Nebeneffekt (und eigentlicher Grund): Achsen-Labels
-	// bleiben lesbar. Mit fixer viewBox von 1440 skalierte 11px Schrift auf einem 690px
-	// breiten Container auf ~5px herunter.
+	// Die viewBox ist die gemessene Containergröße, 1 Einheit = 1 CSS-Pixel: Der Chart füllt die
+	// feste Höhe seiner Card unverzerrt, und die Achsen bleiben lesbar. Mit fester viewBox von 1440
+	// schrumpfte 11-px-Schrift in einem 690 px breiten Container auf rund 5 px.
 	let boxW = $state(0);
 	let boxH = $state(0);
 	// Fallback bis zur ersten Messung — verhindert Division durch 0 (NaN-Pfade).
@@ -141,7 +139,6 @@
 				onmousemove={onMove}
 				onmouseleave={() => (hoverIdx = -1)}
 			>
-				<!-- Y-Gridlines + Ticks (recessiv) -->
 				{#each yTicks as t, _i (_i)}
 					<line
 						x1={M.left}
@@ -157,12 +154,13 @@
 						text-anchor="end"
 						dominant-baseline="middle"
 						class="fill-on-surface-variant"
-						style="font-size:11px; font-variant-numeric:tabular-nums">{formatZahl(t.val)}</text
+						style="font-size:11px; font-variant-numeric:tabular-nums"
 					>
+						{formatZahl(t.val)}
+					</text>
 				{/each}
 
 				{#each groups as g, _i (_i)}
-					<!-- Hover-Highlight des aktiven Monats -->
 					{#if hoverIdx === g.i}
 						<rect
 							x={g.groupX}
@@ -179,8 +177,10 @@
 						y={baselineY + 16}
 						text-anchor="middle"
 						class="fill-on-surface-variant"
-						style="font-size:11px">{monatKurz(g.monat)}</text
+						style="font-size:11px"
 					>
+						{monatKurz(g.monat)}
+					</text>
 				{/each}
 
 				<line

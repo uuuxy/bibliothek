@@ -79,23 +79,23 @@
 <div
 	class="md:col-span-5 flex flex-col items-center justify-start rounded-xl bg-surface-container p-6"
 >
-	<span class="text-xs text-on-surface-variant font-medium mb-4"
-		>A4 Etiketten-Vorschau · {format.kurz}</span
-	>
+	<span class="text-xs text-on-surface-variant font-medium mb-4">
+		A4 Etiketten-Vorschau · {format.kurz}
+	</span>
 
 	{#if !etikettenStore.gewaehlterTitel && (druckWarteschlange.copies?.length ?? 0) === 0}
 		<div class="grow flex flex-col items-center justify-center text-on-surface-variant py-12">
 			<span>Kein Buch ausgewählt</span>
-			<span class="mt-1 text-xs text-on-surface-variant"
-				>Suche links einen Titel, dann erscheint hier die Vorschau</span
-			>
+			<span class="mt-1 text-xs text-on-surface-variant">
+				Suche links einen Titel, dann erscheint hier die Vorschau
+			</span>
 		</div>
 	{:else if etikettenStore.bogen.length === 0}
 		<div class="grow flex flex-col items-center justify-center text-on-surface-variant py-12">
 			<span>Keine Etiketten gewählt</span>
-			<span class="mt-1 text-xs text-on-surface-variant"
-				>Wähle mindestens ein Exemplar oder erhöhe die Menge</span
-			>
+			<span class="mt-1 text-xs text-on-surface-variant">
+				Wähle mindestens ein Exemplar oder erhöhe die Menge
+			</span>
 		</div>
 	{:else}
 		<div class="flex w-full justify-center">

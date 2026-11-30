@@ -96,9 +96,10 @@
 
 	<div class="px-6 py-6 text-on-surface-variant space-y-4">
 		<p class="text-sm font-medium leading-relaxed">
-			<span class="text-on-surface text-body-medium-emphasized"
-				>{leser?.vorname} {leser?.nachname}</span
-			>
+			<span class="text-on-surface text-body-medium-emphasized">
+				{leser?.vorname}
+				{leser?.nachname}
+			</span>
 			{gesperrt
 				? 'kann danach wieder ausleihen.'
 				: 'kann danach nichts ausleihen, bis die Sperre aufgehoben ist.'}

@@ -65,8 +65,9 @@
 			size="sm"
 			onclick={() => (eingabe = abgangsjahrAm(leser.klasse, new Date()))}
 			data-tip="Automatisch aus Klasse berechnen"
-			><Icon name="restart_alt" groesse={18} /> Neu berechnen</Button
 		>
+			<Icon name="restart_alt" groesse={18} /> Neu berechnen
+		</Button>
 		<Button size="sm" onclick={speichere} disabled={speichert}>
 			{speichert ? '…' : 'Speichern'}
 		</Button>
@@ -75,8 +76,10 @@
 			size="sm"
 			aria-label="Abbrechen"
 			data-tip="Abbrechen"
-			onclick={() => (bearbeiten = false)}>✕</Button
+			onclick={() => (bearbeiten = false)}
 		>
+			✕
+		</Button>
 	</div>
 	{#if fehler}<p role="alert" class="text-xs text-error mt-1">{fehler}</p>{/if}
 {:else if darfBearbeiten}

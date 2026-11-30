@@ -118,9 +118,9 @@
 	<div class="mt-6 flex items-start justify-between gap-4 border-t border-outline-variant pt-6">
 		<div class="flex flex-col gap-1">
 			<span class="text-sm font-medium text-on-surface">Auch Warnungen mailen</span>
-			<span class="text-sm text-on-surface-variant"
-				>Die tägliche Alarm-Mail nennt dann auch Warnungen, nicht nur Fehler</span
-			>
+			<span class="text-sm text-on-surface-variant">
+				Die tägliche Alarm-Mail nennt dann auch Warnungen, nicht nur Fehler
+			</span>
 		</div>
 		<Switch bind:checked={alarmWarnungen} etikett="Warnungen mailen umschalten" />
 	</div>

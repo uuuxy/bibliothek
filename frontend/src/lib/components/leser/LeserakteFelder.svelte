@@ -104,9 +104,9 @@
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 		<!-- Wie ui/Feld mit Beschriftung: drei Zeilen im Subgrid, damit die Nachbarn fluchten. -->
 		<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
-			<label for="klasse" class="text-sm font-medium text-on-surface-variant"
-				>Klasse{#if pflicht}<span aria-hidden="true">*</span>{/if}</label
-			>
+			<label for="klasse" class="text-sm font-medium text-on-surface-variant">
+				Klasse{#if pflicht}<span aria-hidden="true">*</span>{/if}
+			</label>
 			<Select
 				id="klasse"
 				bind:value={eingaben.klasse}

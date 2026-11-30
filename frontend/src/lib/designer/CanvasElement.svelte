@@ -84,9 +84,9 @@
 			{#if el.content}
 				<img src={el.content} class="w-full h-full object-contain pointer-events-none" alt="" />
 			{:else}
-				<span class="text-[5px] text-on-surface-variant font-bold pointer-events-none"
-					>{el.type === 'logo' ? 'LOGO' : 'BILD'}</span
-				>
+				<span class="text-[5px] text-on-surface-variant font-bold pointer-events-none">
+					{el.type === 'logo' ? 'LOGO' : 'BILD'}
+				</span>
 			{/if}
 		</div>
 	{:else if isPhoto}
@@ -112,8 +112,10 @@
 				/>
 				<span
 					class="font-bold text-[6.5pt] tracking-widest pointer-events-none"
-					style="color: {NUMMER_FARBE};">{leser.barcode_id}</span
+					style="color: {NUMMER_FARBE};"
 				>
+					{leser.barcode_id}
+				</span>
 			{:else}
 				<div class="text-[5px] text-on-surface-variant font-bold">BARCODE</div>
 			{/if}

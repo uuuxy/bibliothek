@@ -77,13 +77,17 @@
 			<button
 				onclick={() => onSave(aenderung())}
 				aria-label="Änderungen für Lieferant {s.name} speichern"
-				class="text-primary cursor-pointer text-label-large mr-3">Speichern</button
+				class="text-primary cursor-pointer text-label-large mr-3"
 			>
+				Speichern
+			</button>
 			<button
 				onclick={onCancel}
 				aria-label="Änderungen für Lieferant {s.name} abbrechen"
-				class="text-on-surface-variant cursor-pointer text-sm">Abbrechen</button
+				class="text-on-surface-variant cursor-pointer text-sm"
 			>
+				Abbrechen
+			</button>
 		</td>
 	</tr>
 {:else}
@@ -91,16 +95,19 @@
 		<td>
 			<span
 				class="block max-w-52 truncate text-on-surface text-body-medium-emphasized"
-				data-tip={s.name}>{s.name}</span
+				data-tip={s.name}
 			>
+				{s.name}
+			</span>
 			<!-- Nur die Abweichung wird benannt: „Bestellmail" in jeder Zeile wäre
 			     Rauschen. Auffallen soll die eine Zeile, die anders ist. -->
 			{#if s.ist_hauptlieferant}
 				<span
 					class="block text-body-small-emphasized text-on-surface"
 					data-tip="Vorausgewählt beim Bestellen, bekommt den Bestelllink, wählt dort die Etikettengröße, bestätigt und beklebt die Bücher selbst"
-					>Hauptlieferant</span
 				>
+					Hauptlieferant
+				</span>
 			{:else}
 				<span class="block text-xs text-on-surface-variant">nur Bestellmail</span>
 			{/if}

@@ -123,9 +123,9 @@
 								onclick={() => (anderer = t)}
 							>
 								<span class="block truncate text-sm">{t.title}</span>
-								<span class="block truncate text-xs text-on-surface-variant"
-									>{t.isbn || 'ohne ISBN'} · {exemplare(t.gesamt)}</span
-								>
+								<span class="block truncate text-xs text-on-surface-variant">
+									{t.isbn || 'ohne ISBN'} · {exemplare(t.gesamt)}
+								</span>
 							</button>
 						</li>
 					{/each}

@@ -96,15 +96,17 @@
 				</div>
 			{/if}
 			<div class="flex justify-end gap-2 pt-2">
-				<Button variant="ghost" bind:element={abbruchKnopf} onclick={() => antworten(false)}
-					>{frage.abbruch}</Button
-				>
+				<Button variant="ghost" bind:element={abbruchKnopf} onclick={() => antworten(false)}>
+					{frage.abbruch}
+				</Button>
 				<Button
 					variant={frage.gefaehrlich ? 'danger-solid' : 'primary'}
 					bind:element={aktionKnopf}
 					disabled={gesperrt}
-					onclick={() => antworten(true)}>{aktion}</Button
+					onclick={() => antworten(true)}
 				>
+					{aktion}
+				</Button>
 			</div>
 		</div>
 	</Dialog>

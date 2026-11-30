@@ -157,8 +157,9 @@
 
 	<div class="flex items-center justify-between gap-3">
 		<div class="flex items-center gap-2">
-			<label for="stagedMengeInput" class="text-sm font-medium text-on-surface-variant">Menge</label
-			>
+			<label for="stagedMengeInput" class="text-sm font-medium text-on-surface-variant">
+				Menge
+			</label>
 			<Feld
 				id="stagedMengeInput"
 				type="number"

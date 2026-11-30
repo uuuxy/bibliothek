@@ -20,8 +20,9 @@
 		{#if bestellStore.cart.length}
 			<span
 				class="text-label-medium text-on-surface-variant bg-surface-container rounded-full px-2 py-0.5 tabular-nums"
-				>{anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare')}</span
 			>
+				{anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare')}
+			</span>
 		{/if}
 	</div>
 

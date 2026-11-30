@@ -63,9 +63,9 @@
 		<IsbnFeld bind:formular bind:wirdGescannt {abfrage} />
 		<!-- Wie ui/Feld mit Beschriftung: drei Zeilen im Subgrid, damit die Nachbarn fluchten. -->
 		<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
-			<label for="buch-medientyp" class="text-sm font-medium text-on-surface-variant"
-				>Medientyp</label
-			>
+			<label for="buch-medientyp" class="text-sm font-medium text-on-surface-variant">
+				Medientyp
+			</label>
 			<Select id="buch-medientyp" bind:value={formular.medientyp} options={medientypOptionen} />
 		</div>
 	</div>

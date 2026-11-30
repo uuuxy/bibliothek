@@ -48,9 +48,9 @@
 							{r.titel || 'Titel nicht mehr im Katalog'}
 							<span class="text-on-surface-variant">· Klasse {r.klasse}</span>
 						</span>
-						<span class="shrink-0 text-on-surface-variant"
-							>{r.anzahl} Stück · seit {r.erstellt_am}</span
-						>
+						<span class="shrink-0 text-on-surface-variant">
+							{r.anzahl} Stück · seit {r.erstellt_am}
+						</span>
 					</li>
 				{/each}
 			</ul>

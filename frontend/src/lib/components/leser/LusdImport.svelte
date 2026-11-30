@@ -136,20 +136,20 @@
 					<p class="text-xs text-on-surface-variant mt-0.5">{section.hint}</p>
 				</div>
 			</div>
-			<span class="text-lg font-black tabular-nums shrink-0 ml-4 {section.valueClass}"
-				>{section.items.length}</span
-			>
+			<span class="text-lg font-black tabular-nums shrink-0 ml-4 {section.valueClass}">
+				{section.items.length}
+			</span>
 		</summary>
 		<ul class="pb-2">
 			{#each section.items as item (item.id)}
 				<li class="py-2 pl-5 flex items-center justify-between gap-3 text-xs">
-					<span class="text-on-surface truncate text-body-small-emphasized"
-						>{item.vorname} {item.nachname}</span
-					><span class="text-on-surface-variant font-mono shrink-0"
-						>{item.alte_klasse && item.neue_klasse
+					<span class="text-on-surface truncate text-body-small-emphasized">
+						{`${item.vorname} ${item.nachname}`}
+					</span><span class="text-on-surface-variant font-mono shrink-0">
+						{item.alte_klasse && item.neue_klasse
 							? `${item.alte_klasse} → ${item.neue_klasse}`
-							: item.neue_klasse || item.alte_klasse || '–'}</span
-					>
+							: item.neue_klasse || item.alte_klasse || '–'}
+					</span>
 				</li>
 			{/each}
 		</ul>
@@ -262,11 +262,11 @@
 					<div
 						class="flex items-center gap-2 rounded-xl bg-warning-container px-4 py-3 text-sm text-on-warning-container"
 					>
-						<Icon name="warning" /><span
-							>Auffällig viele Ehemalige: {probeErgebnis.graduates.length} von {probeErgebnis.active_db_students}
+						<Icon name="warning" /><span>
+							Auffällig viele Ehemalige: {probeErgebnis.graduates.length} von {probeErgebnis.active_db_students}
 							aktiven Schülern. Datei vor dem Import genau prüfen. Der Import verlangt dafür eine zusätzliche
-							Bestätigung.</span
-						>
+							Bestätigung.
+						</span>
 					</div>
 				{/if}
 

@@ -40,8 +40,10 @@
 	     Schrift label-large-Äquivalent (text-sm/500), damit auch „10g1" in den Kreis passt. -->
 	<span
 		class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary-container text-label-large text-on-secondary-container"
-		aria-label="Klasse {klasse}">{klasse}</span
+		aria-label="Klasse {klasse}"
 	>
+		{klasse}
+	</span>
 	<div class="min-w-0 flex-1">
 		<p class="flex items-center gap-2 text-body-large-emphasized text-on-surface">
 			<span class="truncate">{titel}</span>

@@ -43,9 +43,9 @@
 		<span class="text-body-small-emphasized">Zustand:</span>
 		{notiz}
 		{#if prozent > 0}
-			<span class="text-on-surface text-body-small-emphasized"
-				>{notiz ? '· ' : ''}{prozent} % Wertverlust</span
-			>
+			<span class="text-on-surface text-body-small-emphasized">
+				{notiz ? '· ' : ''}{prozent} % Wertverlust
+			</span>
 		{/if}
 	</p>
 {/if}

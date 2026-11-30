@@ -53,8 +53,10 @@
 							{#if spalte.feld === 'barcodes'}
 								<!-- Ein Barcode bricht nicht an seinem Bindestrich um, nur zwischen zweien. -->
 								{#each zeile.barcodes.split(', ') as teil, k (k)}{k > 0 ? ', ' : ''}<span
-										class="whitespace-nowrap">{teil}</span
-									>{/each}
+										class="whitespace-nowrap"
+									>
+										{teil}
+									</span>{/each}
 							{:else}
 								{spalte.feld === 'datum' ? formatDatum(zeile.datum) : zeile[spalte.feld]}
 							{/if}

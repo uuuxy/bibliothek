@@ -38,9 +38,11 @@
 			<Icon name={k.icon} gefuellt={gewaehlt} />
 			<span class="flex min-w-0 flex-col">
 				<span class="truncate text-sm font-medium">{k.titel}</span>
-				<span class="text-sm {gewaehlt ? 'text-on-secondary-container' : 'text-on-surface-variant'}"
-					>{k.kurz}</span
+				<span
+					class="text-sm {gewaehlt ? 'text-on-secondary-container' : 'text-on-surface-variant'}"
 				>
+					{k.kurz}
+				</span>
 			</span>
 		</button>
 	{/each}

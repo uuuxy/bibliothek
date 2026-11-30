@@ -54,10 +54,10 @@
 	<div class="flex items-start justify-between gap-4">
 		<div class="flex flex-col gap-1">
 			<span class="text-sm font-medium text-on-surface">Jede Nacht selbst sichern</span>
-			<span class="text-sm text-on-surface-variant"
-				>Verschlüsselt und mit wöchentlicher Probe; einschalten, wenn der Server der Schule nicht
-				selbst gesichert wird</span
-			>
+			<span class="text-sm text-on-surface-variant">
+				Verschlüsselt und mit wöchentlicher Probe; einschalten, wenn der Server der Schule nicht
+				selbst gesichert wird
+			</span>
 		</div>
 		<Switch bind:checked={gesichert} etikett="Nächtliche Sicherung umschalten" />
 	</div>

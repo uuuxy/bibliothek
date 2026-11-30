@@ -156,8 +156,9 @@
 			<button
 				onclick={onBack}
 				class="text-primary text-body-medium-emphasized hover:underline cursor-pointer"
-				>Zurück zum Katalog</button
 			>
+				Zurück zum Katalog
+			</button>
 		</div>
 	{/if}
 </Seitenrahmen>

@@ -67,8 +67,10 @@
 					? 'bg-secondary-container text-on-secondary-container'
 					: 'bg-surface-container text-on-surface-variant'}"
 				data-tip={a.name}
-				aria-label={a.name}>{a.zeichen}</button
+				aria-label={a.name}
 			>
+				{a.zeichen}
+			</button>
 		{/each}
 	</div>
 

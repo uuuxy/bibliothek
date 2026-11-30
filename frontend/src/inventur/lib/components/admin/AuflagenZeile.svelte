@@ -31,12 +31,14 @@
 	<div class="min-w-0 flex-1">
 		<p class="truncate text-sm text-on-surface">
 			{auflagenBeschriftung({ auflage, erscheinungsjahr })}{#if diese}<span
-					class="text-on-surface-variant">{DIESE_AUFLAGE}</span
-				>{/if}
+					class="text-on-surface-variant"
+				>
+					{DIESE_AUFLAGE}
+				</span>{/if}
 		</p>
 		<p class="truncate text-xs text-on-surface-variant">{zusatz}</p>
 	</div>
-	<span class="shrink-0 text-sm tabular-nums text-on-surface-variant"
-		>{bestandSatz(gesamt, verfuegbar, imZulauf)}</span
-	>
+	<span class="shrink-0 text-sm tabular-nums text-on-surface-variant">
+		{bestandSatz(gesamt, verfuegbar, imZulauf)}
+	</span>
 </div>

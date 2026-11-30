@@ -96,8 +96,9 @@
 					<img src={logoUrl} alt="" class="animate-fade-in h-10 w-10 shrink-0 object-contain" />
 					<span
 						class="text-on-surface animate-fade-in whitespace-nowrap text-xl font-bold tracking-tight"
-						>Bibliosys</span
 					>
+						Bibliosys
+					</span>
 				{/if}
 			</div>
 

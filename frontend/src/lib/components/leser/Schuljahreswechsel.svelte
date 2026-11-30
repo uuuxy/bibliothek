@@ -97,9 +97,9 @@
 					<p class="text-body-medium-emphasized text-on-surface">{row.label}</p>
 					<p class="text-xs text-on-surface-variant mt-0.5">{row.hint}</p>
 				</div>
-				<span class="text-lg font-black tabular-nums shrink-0 ml-4 {row.valueClass}"
-					>{row.value}</span
-				>
+				<span class="text-lg font-black tabular-nums shrink-0 ml-4 {row.valueClass}">
+					{row.value}
+				</span>
 			</li>
 		{/each}
 	</ul>
@@ -158,11 +158,11 @@
 			class="flex items-start gap-2 rounded-xl bg-warning-container px-4 py-3 text-sm text-on-warning-container"
 		>
 			<Icon name="warning" />
-			<span
-				>Dieser Vorgang ist <strong>irreversibel</strong> und betrifft alle aktiven Schüler gleichzeitig.
+			<span>
+				Dieser Vorgang ist <strong>irreversibel</strong> und betrifft alle aktiven Schüler gleichzeitig.
 				Es gibt keinen automatischen Rückweg, nur ein erneuter LUSD-Import kann einzelne Datensätze danach
-				noch korrigieren.</span
-			>
+				noch korrigieren.
+			</span>
 		</div>
 
 		{#if !awaitingConfirmation}
@@ -174,8 +174,9 @@
 			</div>
 		{:else}
 			<div class="flex justify-end gap-3">
-				<Button variant="secondary" onclick={() => (awaitingConfirmation = false)}>Abbrechen</Button
-				>
+				<Button variant="secondary" onclick={() => (awaitingConfirmation = false)}>
+					Abbrechen
+				</Button>
 				<Button variant="danger-solid" onclick={executePromotion} disabled={laedt}>
 					{#if laedt}
 						<Ladekreis size="sm" farbe="aktuell" /> Wird ausgeführt …

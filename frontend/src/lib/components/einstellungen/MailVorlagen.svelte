@@ -133,8 +133,10 @@
 						<span
 							class="truncate text-sm {gewaehlt
 								? 'text-on-secondary-container'
-								: 'text-on-surface-variant'}">{t.betreff}</span
+								: 'text-on-surface-variant'}"
 						>
+							{t.betreff}
+						</span>
 					</button>
 				{/each}
 			{/if}

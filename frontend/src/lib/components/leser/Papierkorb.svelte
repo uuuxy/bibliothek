@@ -60,9 +60,9 @@
 		     falsche Auskunft über gelöschte Schülerdaten. -->
 		<div class="py-16 flex flex-col items-center justify-center space-y-2 px-6 text-center">
 			<Icon name="remove_moderator" groesse={40} class="text-error" />
-			<span role="alert" class="text-body-medium-emphasized text-error"
-				>{papierkorb.ladefehler}</span
-			>
+			<span role="alert" class="text-body-medium-emphasized text-error">
+				{papierkorb.ladefehler}
+			</span>
 			<button
 				onclick={() => papierkorb.laden()}
 				class="text-body-medium-emphasized text-primary underline cursor-pointer"
@@ -134,11 +134,11 @@
 										>
 											<Icon name="remove_moderator" />
 											anonymisiert (DSGVO)
-											<span class="sr-only"
-												>Der nächtliche DSGVO-Lauf hat Name, Adresse und Geburtsdatum getilgt. Diese
+											<span class="sr-only">
+												Der nächtliche DSGVO-Lauf hat Name, Adresse und Geburtsdatum getilgt. Diese
 												Zeile lässt sich nicht mehr wiederherstellen und wird nach 180 Tagen im
-												Papierkorb endgültig gelöscht.</span
-											>
+												Papierkorb endgültig gelöscht.
+											</span>
 										</span>
 									{:else}
 										<!-- Gesperrt mit Ladekreis, solange die Anfrage läuft, wie „Verlängern" in der

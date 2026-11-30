@@ -141,9 +141,9 @@
 				class="grid grid-cols-2 gap-3"
 			>
 				<div class="space-y-1.5">
-					<label for="inventur-fach" class="block text-sm font-medium text-on-surface-variant"
-						>Fach</label
-					>
+					<label for="inventur-fach" class="block text-sm font-medium text-on-surface-variant">
+						Fach
+					</label>
 					<Select
 						id="inventur-fach"
 						bind:value={ablauf.gewaehltesFach}
@@ -154,9 +154,9 @@
 					/>
 				</div>
 				<div class="space-y-1.5">
-					<label for="inventur-klasse" class="block text-sm font-medium text-on-surface-variant"
-						>Klasse</label
-					>
+					<label for="inventur-klasse" class="block text-sm font-medium text-on-surface-variant">
+						Klasse
+					</label>
 					<Select id="inventur-klasse" bind:value={ablauf.gewaehlterJahrgang} options={KLASSEN} />
 				</div>
 			</div>
