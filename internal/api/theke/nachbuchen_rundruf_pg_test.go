@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/tuertest"
+
 	"github.com/google/uuid"
 )
 
@@ -14,7 +16,7 @@ import (
 // mit demselben Schlüssel bucht nichts und ruft nicht.
 func TestNachbuchen_RundrufWieAnDerTheke(t *testing.T) {
 	w := baueNachbuchWelt(t)
-	broker, rundrufeNach := hoereRundrufe(t)
+	broker, rundrufeNach := tuertest.HoereRundrufe(t)
 	w.srv.Broker = broker
 
 	start := time.Now().Add(-5 * time.Minute)
@@ -46,7 +48,7 @@ func TestNachbuchen_RundrufWieAnDerTheke(t *testing.T) {
 // Scheitert die neue Ausleihe, bleibt die Rücknahme, und der Rundruf nennt den Vorbesitzer.
 func TestNachbuchen_RundrufNenntDenVorbesitzer(t *testing.T) {
 	w := baueNachbuchWelt(t)
-	broker, rundrufeNach := hoereRundrufe(t)
+	broker, rundrufeNach := tuertest.HoereRundrufe(t)
 	w.srv.Broker = broker
 
 	start := time.Now().Add(-5 * time.Minute)

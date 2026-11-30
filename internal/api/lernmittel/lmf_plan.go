@@ -332,7 +332,7 @@ func (t *Tueren) LMFPlanSchreiben() http.HandlerFunc {
 		// Das Signal beschreibt einen neuen Stand: Es kommt erst nach dem Schreiben, bei der
 		// Vorschau gar nicht.
 		if !antwort.Vorschau {
-			t.meldeLMFPlanGeaendert()
+			t.meldeLMFPlanGeaendert(antwort.FristenAngepasst)
 		}
 		tuer.AntworteJSON(w, http.StatusOK, antwort)
 		return nil
@@ -440,7 +440,7 @@ func (t *Tueren) LMFPlanVerwerfen() http.HandlerFunc {
 		if err != nil {
 			return err
 		}
-		t.meldeLMFPlanGeaendert()
+		t.meldeLMFPlanGeaendert(angepasst)
 		tuer.AntworteJSON(w, http.StatusOK, map[string]int64{"fristen_angepasst": angepasst})
 		return nil
 	})

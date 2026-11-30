@@ -13,11 +13,11 @@ import (
 )
 
 // schadensMeldung bucht einen Verlust oder Schaden an einer Ausleihe und liefert die ID des
-// Schadensfalls (repository.SchadensAbfragen). Hat sich die Lage geändert, seit die Akte offen
-// steht, liefert es repository.ErrExemplarNeuVerliehen oder
+// Schadensfalls und den Leser (repository.SchadensAbfragen). Hat sich die Lage geändert, seit die
+// Akte offen steht, liefert es repository.ErrExemplarNeuVerliehen oder
 // repository.ErrAusleiheInzwischenZurueck.
 type schadensMeldung interface {
-	Melde(ctx context.Context, ausleiheID, bearbeiterID, beschreibung string, art repository.SchadensArt, hoehe betrag.Cent) (string, error)
+	Melde(ctx context.Context, ausleiheID, bearbeiterID, beschreibung string, art repository.SchadensArt, hoehe betrag.Cent) (schadensID, leserID string, err error)
 }
 
 // SchadenMelden meldet einen Verlust oder Schaden (POST /api/damage/report): Das Exemplar wird
@@ -56,7 +56,7 @@ func (t *Tueren) SchadenMelden(schadensAbfragen schadensMeldung) http.HandlerFun
 			return apierrors.BadRequest("Der Betrag darf nicht negativ sein", errors.New("betrag negativ"))
 		}
 
-		schadensID, err := schadensAbfragen.Melde(r.Context(), req.AusleiheID, claims.KontoID, req.Beschreibung, art, req.Betrag)
+		schadensID, leserID, err := schadensAbfragen.Melde(r.Context(), req.AusleiheID, claims.KontoID, req.Beschreibung, art, req.Betrag)
 		if err != nil {
 			// Inzwischen neu verliehen oder zurückgegeben: ein Konflikt (409), kein
 			// Serverfehler. Die Akte zeigt einen Stand, den es nicht mehr gibt.
@@ -65,6 +65,7 @@ func (t *Tueren) SchadenMelden(schadensAbfragen schadensMeldung) http.HandlerFun
 			}
 			return apierrors.Internal("Fehler beim Melden des Schadens", err)
 		}
+		t.MeldeAusleihAenderung(leserID)
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]string{"status": "ok", "schadens_id": schadensID})
 		return nil

@@ -67,7 +67,7 @@ func (t *Tueren) aenderePositionspreis(w http.ResponseWriter, r *http.Request) {
 			"bestellung_id": bestellungID, "position_id": positionID, "titel": titel, "von": alt, "nach": preis,
 			"exemplare": exemplare,
 		})
-		t.meldeBestellstand()
+		t.MeldeBestellstand()
 	}
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{"einzelpreis": preis, "von": alt})
 }

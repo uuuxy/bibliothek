@@ -134,6 +134,9 @@ func (t *Tueren) erzeugeMahnbriefe(ctx context.Context, w http.ResponseWriter, a
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("fehler beim commit der transaktion: %w", err))
 		return nil, false
 	}
+	if gezaehlt > 0 {
+		t.MeldeAusleihAenderung("")
+	}
 	return pdfDaten, true
 }
 

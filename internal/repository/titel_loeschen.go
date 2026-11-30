@@ -35,6 +35,8 @@ type TitelLoeschergebnis struct {
 	// Exemplare im Haus sind mit dem Grund ausgesondert; der Titel bleibt, bis die verliehenen
 	// zurück sind.
 	Geblieben []string `json:"geblieben"`
+	// LaufendeAusleihen zählt die laufenden Ausleihen, die mit den Titeln fielen.
+	LaufendeAusleihen int `json:"-"`
 }
 
 // LoescheTitel löscht Titel samt allem, was an ihnen hängt: Schadensfälle, Ausleihen, Exemplare,
@@ -80,7 +82,7 @@ func (a *TitelAbfragen) LoescheTitel(ctx context.Context, auftrag TitelLoeschauf
 	if err := sondereExemplareImHausAus(ctx, tx, kennungenDer(bleiben), auftrag.Grund, auftrag.BearbeiterID); err != nil {
 		return ergebnis, err
 	}
-	cover, err := loescheGanzeTitel(ctx, tx, ganz, auftrag)
+	cover, laufende, err := loescheGanzeTitel(ctx, tx, ganz, auftrag)
 	if err != nil {
 		return ergebnis, err
 	}
@@ -92,6 +94,7 @@ func (a *TitelAbfragen) LoescheTitel(ctx context.Context, auftrag TitelLoeschauf
 	loescheCoverDateien(cover)
 	ergebnis.Geloescht = kennungenDer(ganz)
 	ergebnis.Geblieben = kennungenDer(bleiben)
+	ergebnis.LaufendeAusleihen = laufende
 	return ergebnis, nil
 }
 
@@ -167,62 +170,63 @@ func sondereExemplareImHausAus(ctx context.Context, tx pgx.Tx, titelIDs []string
 }
 
 // loescheGanzeTitel löscht die Titel, deren verliehene Exemplare bestätigt sind, und liefert die
-// lokalen Cover, die nach dem Commit von der Platte gehen.
-func loescheGanzeTitel(ctx context.Context, tx pgx.Tx, titel []titelVorDemLoeschen, auftrag TitelLoeschauftrag) ([]string, error) {
+// lokalen Cover, die nach dem Commit von der Platte gehen, und die Zahl der laufenden Ausleihen, die
+// dabei fielen.
+func loescheGanzeTitel(ctx context.Context, tx pgx.Tx, titel []titelVorDemLoeschen, auftrag TitelLoeschauftrag) (cover []string, laufende int, err error) {
 	if len(titel) == 0 {
-		return nil, nil
+		return nil, 0, nil
 	}
 	ids := kennungenDer(titel)
 	// Bücher in mehreren Auflagen: Ihre Werke müssen danach noch stimmen.
 	werke, err := ladeWerkeDerTitel(ctx, tx, ids)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	// Vormerkungen, Reservierungen und Zuordnungen von Klassensätzen fallen über ON DELETE CASCADE
 	// mit dem Titel; die DDL sagt das, der Code soll es auch sagen. Vorher lesen, danach ist es
 	// weg.
 	wartende, err := ladeWartendeBezuege(ctx, tx, ids)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	cover, err := ladeLokaleCoverNurDieserTitel(ctx, tx, ids)
+	cover, err = ladeLokaleCoverNurDieserTitel(ctx, tx, ids)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	// Die Reihenfolge Schadensfall, Ausleihe, Exemplar, Titel erzwingen die RESTRICT-FKs. Die
 	// beiden ersten Löschbefehle liefern ihre Spur gleich mit (RETURNING): die unbezahlten
 	// Forderungen und die laufenden Ausleihen, genau die Zeilen, die fallen.
 	offeneSchaeden, err := loescheSchaedenMitSpur(ctx, tx, ids)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	offene, err := loescheAusleihenMitSpur(ctx, tx, ids)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	if err := pruefeVerlieheneBestaetigt(offene, auftrag.Verliehene); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	// Die Exemplare vor ihren Titeln: Über den CASCADE des Titels fielen sie ohne ihre Zeile in
 	// den Bestandsbüchern.
 	if _, err := loescheExemplareMitBuchzeile(ctx, tx, exemplareNachTitel, ids, auftrag.Grund); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	geloescht, err := tx.Exec(ctx, `DELETE FROM buecher_titel WHERE id = ANY($1::uuid[])`, ids)
 	if err != nil {
-		return nil, fmt.Errorf("bücher konnten nicht gelöscht werden: %w", err)
+		return nil, 0, fmt.Errorf("bücher konnten nicht gelöscht werden: %w", err)
 	}
 	if geloescht.RowsAffected() == 0 {
-		return nil, ErrTitelNichtGefunden
+		return nil, 0, ErrTitelNichtGefunden
 	}
 	if err := raeumeWerkeAuf(ctx, tx, werke); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	// In derselben Transaktion: entweder die Löschung und ihre Spur oder keins von beidem.
 	if err := protokolliereWasMitDenTitelnFiel(ctx, tx, offeneSchaeden, wartende, offene, titel, auftrag.BearbeiterID); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	return cover, nil
+	return cover, len(offene), nil
 }
 
 // pruefeVerlieheneBestaetigt lehnt ab, wenn das Löschen eine laufende Ausleihe abräumen würde,

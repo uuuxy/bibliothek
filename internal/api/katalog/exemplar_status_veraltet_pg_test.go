@@ -39,7 +39,7 @@ func TestExemplarStatus_LehntAbWennEinAndererPlatzInzwischenAusgesondertHat(t *t
 	}
 
 	// Der andere Platz meldet den Schaden; das Exemplar wird ausgesondert.
-	if _, err := repository.NewSchadensAbfragen(pool).Melde(ctx, ausleiheID, bearbeiter, "Wasserschaden",
+	if _, _, err := repository.NewSchadensAbfragen(pool).Melde(ctx, ausleiheID, bearbeiter, "Wasserschaden",
 		repository.SchadensArtBeschaedigt, 1200); err != nil {
 		t.Fatalf("Schaden melden: %v", err)
 	}
