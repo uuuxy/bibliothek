@@ -33,8 +33,7 @@ export function useLeserakte() {
 	let rechnungLaedt = $state(false);
 	let kontoauszugLaedt = $state(false);
 
-	// Sequenznummer wie im bestellStore: Zwei Akten kurz hintereinander geöffnet, und die
-	// langsamere Antwort gewinnt. `laufNr` verwirft, was überholt wurde.
+	// Sequenznummer wie im bestellStore: Was ein jüngeres Laden überholt hat, wird verworfen.
 	let laufNr = 0;
 
 	// Solange „Stammdaten bearbeiten" offen ist, lädt die Akte desselben Lesers nicht neu (Scan,
@@ -42,37 +41,40 @@ export function useLeserakte() {
 	// Gelesen ohne Abhängigkeit: Der $effect der Leserakte, der ladeAkte ruft, schlösse die Maske
 	// sonst bei jedem Öffnen wieder (schliesseAlleBlaetter).
 	let nachladen = false;
+	const wartetAufMaske = (id) => untrack(() => (nachladen = bearbeitenOffen && id === akte?.id));
 
-	async function ladeAkte(studentId) {
-		if (!studentId) return;
-		if (untrack(() => bearbeitenOffen && studentId === akte?.id)) {
-			nachladen = true;
-			return;
-		}
-		nachladen = false;
+	// Wer neu lädt, meint den zuletzt geöffneten Leser, auch wenn er noch lädt. Zu sehen ist dann der
+	// vorige; käme er zurück, gingen die nächsten Scans unter seiner Akte an den neuen.
+	let geoeffnet = '';
+	const ladeNeu = (optionen = {}) => ladeAkte(geoeffnet, optionen);
+
+	// Still lädt die Live-Leitung: Was nicht kommt, bleibt stehen, sonst verlöre jemand, was er in
+	// einem Dialog über der Akte eingibt. Nach einem eigenen Scan gilt das nicht, auch wenn ein stilles
+	// Laden ihn überholt: Die alte Akte sähe aus, als wäre nichts gebucht. Liefert, ob alles kam.
+	let lautUnterwegs = false;
+
+	async function ladeAkte(studentId, { still = false } = {}) {
+		if (!studentId || wartetAufMaske(studentId)) return true;
+		geoeffnet = studentId;
 		const meine = ++laufNr;
 		// Derselbe Leser lädt nach jedem Scan neu; seine Akte bleibt dabei stehen, statt zu blinken.
-		if (untrack(() => akte?.id !== studentId)) laedt = true;
-		try {
-			const neu = await ladeLeserakte(studentId);
-			if (meine !== laufNr) return;
-			// Jeder der vier Teile wird zugewiesen, auch ein gescheiterter (wie useBuchakte): Sonst
-			// stünden Teile des vorher geöffneten Lesers da, und „Zahlung verbucht" schriebe auf
-			// dessen Schadensfall.
-			akte = neu.akte;
-			ladefehler = neu.ladefehler;
-			[vormerkungen, gebuehren, bescheide] = neu.listen;
-			fehlendeListen = neu.fehlendeListen;
-		} catch (err) {
-			// Eine Antwort, deren Körper sich nicht lesen ließ.
-			if (meine !== laufNr) return;
-			console.error('Fehler beim Laden des Schüler-Profils:', err);
-			[akte, vormerkungen, gebuehren, bescheide] = [null, [], [], []];
-			ladefehler = fehlertext(err);
-			fehlendeListen = [];
-		} finally {
-			if (meine === laufNr) laedt = false;
-		}
+		const steht = untrack(() => akte?.id === studentId);
+		if (!steht) laedt = true;
+		lautUnterwegs ||= !still || !steht;
+		const neu = await ladeLeserakte(studentId);
+		if (meine !== laufNr) return true;
+		const behalte = !lautUnterwegs;
+		[laedt, lautUnterwegs] = [false, false];
+		if (wartetAufMaske(studentId)) return true;
+		// Laut wird jeder der vier Teile zugewiesen, auch ein gescheiterter (wie useBuchakte): Sonst stünden
+		// Teile des vorher geöffneten Lesers da, und „Zahlung verbucht" schriebe auf dessen Schadensfall.
+		if (neu.akte || neu.weg || !behalte) [akte, ladefehler] = [neu.akte, neu.ladefehler];
+		if (!akte) schliesseAlleBlaetter();
+		const alt = behalte ? [vormerkungen, gebuehren, bescheide] : [[], [], []];
+		[vormerkungen, gebuehren, bescheide] = alt.map((liste, i) => neu.listen[i] ?? liste);
+		const fehlte = fehlendeListen.map((l) => l.name);
+		fehlendeListen = neu.fehlendeListen.filter((l) => !behalte || fehlte.includes(l.name));
+		return neu.weg || (!!neu.akte && neu.fehlendeListen.length === 0);
 	}
 
 	// Alles, was über einem Leser offen stehen kann, beim Wechsel schließen; wer ein weiteres
@@ -93,20 +95,20 @@ export function useLeserakte() {
 		onDeselect?.();
 	}
 
-	function nachBearbeiten(studentId) {
+	function nachBearbeiten() {
 		bearbeitenOffen = false;
-		ladeAkte(studentId);
+		ladeNeu();
 	}
 
 	function schliesseBearbeiten() {
 		bearbeitenOffen = false;
-		if (nachladen) ladeAkte(akte?.id);
+		if (nachladen) ladeNeu();
 	}
 
-	function nachFoto(studentId) {
+	function nachFoto() {
 		fotoStand = Date.now();
 		kameraOffen = false;
-		ladeAkte(studentId);
+		ladeNeu();
 	}
 
 	async function zeigeRechnung() {
@@ -145,10 +147,8 @@ export function useLeserakte() {
 		}
 	}
 
-	// Der Dialog bekommt die Daten der Ausleihe und die Auskunft, ob eine Forderung
-	// entsteht: Bei einem Kollegen entsteht keine (Begründung in
-	// internal/repository/schaden_melden.go). Der Server entscheidet das selbst; hier steht es, damit
-	// der Dialog nicht nach einem Betrag fragt, den niemand fordern wird.
+	// Bei einem Kollegen entsteht keine Forderung (internal/repository/schaden_melden.go). Der Server
+	// entscheidet das selbst; hier steht es, damit der Dialog nicht nach einem Betrag fragt.
 	function oeffneSchaden(book) {
 		schadenExemplar = { ...book, ohneForderung: istKollegium(akte) };
 		schadenOffen = true;
@@ -174,7 +174,7 @@ export function useLeserakte() {
 				// Der Bescheid ist ein eigener Schritt: „Bescheid erstellen" an der Gebühren-Karte.
 				snackbars.addToast(schadenGebuchtSatz(exemplar, art), 'success');
 				if (schadenExemplar === exemplar) schadenOffen = false;
-				if (akte?.id === studentId) ladeAkte(studentId);
+				if (geoeffnet === studentId) ladeNeu();
 			} else {
 				snackbars.addToast(await leseApiFehler(res, 'Fehler beim Melden'), 'error');
 			}
@@ -192,11 +192,9 @@ export function useLeserakte() {
 			// meldet (Aufheben nimmt auch die der Ehemaligen weg), ohne eigene Formel (sperrStatus.js).
 			akte.is_manually_blocked = updated.is_manually_blocked;
 			akte.ist_gesperrt = updated.ist_gesperrt;
-			// Dann die eine Wahrheit vom Server holen, wie nach Bearbeiten und Foto: Der Sperrgrund
-			// steht nicht in der Antwort auf das Sperren (Stufe 1 hinter edit_students, der Grund
-			// Stufe 2 hinter view_students), und die Behalten/Löschen-Logik des Servers hier
-			// nachzubauen wäre eine zweite Wahrheitsquelle.
-			ladeAkte(akte.id);
+			// Dann wie nach Bearbeiten und Foto neu laden: Den Sperrgrund trägt die Antwort auf das
+			// Sperren nicht (er steht hinter view_students, das Sperren hinter edit_students).
+			ladeNeu();
 		}
 	}
 
@@ -280,6 +278,7 @@ export function useLeserakte() {
 			return kontoauszugLaedt;
 		},
 		ladeAkte,
+		ladeNeu,
 		schliesseAlleBlaetter,
 		nachLoeschen,
 		nachBearbeiten,

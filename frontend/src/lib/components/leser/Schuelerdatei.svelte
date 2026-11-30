@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Leserakte from '../leserakte/Leserakte.svelte';
-	import { ladeAkteBeiBuchung } from '../leserakte/leserakteLive.js';
+	import { ladeAkteBeiAenderung } from '../leserakte/leserakteLive.js';
 	import LeserAnlegenDialog from './LeserAnlegenDialog.svelte';
 	import EhemaligeListe from './EhemaligeListe.svelte';
 	import AktiveLeserListe from './AktiveLeserListe.svelte';
@@ -28,11 +28,11 @@
 
 	let geoeffneterLeser = $state(/** @type {any} */ (null));
 	let leserakte = $state(/** @type {any} */ (null));
-	// Eine Ausleihe oder Rückgabe an der Theke zeigt sich in der hier offenen Akte sofort.
+	// Was an der Theke oder im Mahnwesen geschieht, zeigt sich in der hier offenen Akte sofort.
 	onMount(() =>
-		ladeAkteBeiBuchung(
+		ladeAkteBeiAenderung(
 			() => geoeffneterLeser?.id,
-			() => leserakte?.ladeNeu()
+			() => leserakte?.ladeNeu({ still: true })
 		)
 	);
 

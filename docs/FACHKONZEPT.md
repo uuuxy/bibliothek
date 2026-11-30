@@ -157,6 +157,26 @@ Papierkorbs, nicht anonymisiert, ohne Sperre von Hand — die Sperre der Ehemali
 Schulbuch nicht, §2.2 —; nur Lernmittel, nur Fristen im Schuljahr des Termins, Mahnstufe zurück).
 Ausgabe-Pläne setzen keine Frist. PUT/DELETE melden `fristen_angepasst`.
 
+### 2.4. Derselbe Stand an allen Arbeitsplätzen
+
+Jede Änderung an einer laufenden Ausleihe geht sofort an alle Arbeitsplätze: Ausleihe und Rückgabe
+(Theke, Nachbuchen, Inventur, Buch und Gerät), Verlängerung, Frist von Hand, Verlängerung einer Klasse,
+Fristen aus dem LMF-Plan, Verlust oder Schaden, Bescheid, Mahndruck, das Zusammenführen zweier Leser
+und das Löschen eines Titels mit verliehenen Büchern. Gemeldet wird je Vorgang einmal, auch wenn er
+dreißig Bücher trifft, und nur, wenn sich etwas geändert hat. Die Meldung nennt weder Namen noch Buch.
+
+- **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste und die Abgängerliste;
+  die Mahnliste nicht nach einer Ausleihe, sie macht nichts überfällig. Nennt die Meldung einen Leser,
+  lädt nur seine Akte; trifft der Vorgang mehrere (Klasse, Plan, Mahndruck, Titel), jede offene.
+  Katalog und Buchakte laden nicht nach: Die Meldung müsste das Buch nennen, und mit der Kennung des
+  Lesers ergäbe das eine Lesehistorie neben der befristeten.
+- **Niemand verliert eine Eingabe:** „Stammdaten bearbeiten“ hält das Nachladen an, bis die Maske
+  zugeht; offene Dialoge und Häkchen bleiben. Akte und Mahnliste laden still nach: Scheitert es, bleibt
+  der alte Stand ohne Meldung stehen, und die Leitung holt ihn nach. Gibt es den Leser nicht mehr oder
+  fehlt das Recht, geht seine Akte mit allem zu, was darüber offen ist.
+- **Nach einem eigenen Scan** gilt das Stehenlassen nicht: Scheitert das Laden dann, nennt die Akte den
+  Fehler. Die alte sähe aus, als wäre nichts gebucht.
+
 ## 3. Mahnwesen
 
 Das Mahnwesen kennt eine Frage: Welche offenen Bücher von Schülern sind über die Frist
@@ -1373,7 +1393,6 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | **Nachbau des Littera-Etiketts beim Nachdruck** | 30.09.2026 (`bb5e3104`) | Der Scanwert ist derselbe, und Bildschirm und Mahnliste zeigen die 13 Ziffern. Nachgedruckt wird das Etikett dieses Programms (§9) |
 | **Reihe neuer Nummern ohne Exemplar im Druck-Center** („Neue Barcodes" ab einer Start-Ziffer, auch aus `barcode_seq` gezogen) | 22.10.2026 | Jede Nummer entsteht mit ihrem Exemplar: bei der Bestellung (§7), in der Maske des Titels und bei der Übernahme aus Littera. Eine Nummer, die nur auf Papier steht, gehört keinem Exemplar, und eine Bestellung könnte sie ein zweites Mal vergeben |
 | **Seitenzahlen, die über alle Ausdrucke des Zugangsbuchs weiterlaufen** („fortlaufend paginiert" im Leitfaden Lernmittelfreiheit, 11.5) | 29.10.2026 | Jeder Ausdruck steht für sich |
-| **Meldung an die übrigen Arbeitsplätze nach einer Schadensmeldung oder einem Bescheid** | `5383c92eb` | Beides ist selten; die Bescheide lädt das Mahnwesen bei jedem Besuch neu. Die Meldung geht nach Ausleihe und Rückgabe an der Theke, für Bücher und Geräte, nach dem Nachbuchen und nach der Rückgabe in der Inventur; eine Schadensmeldung, die eine Ausleihe beendet, meldet sich nicht |
 | **Sprung zum heutigen Tag im LMF-Plan von Mein Portal** | 28.11.2026 | Nach dem Sprung stünden Reiter, Überschrift, Spaltenköpfe und „Als PDF“ über dem Bild, und eine haftende Leiste ist hier nicht gewollt. Gebraucht würde er nur an wenigen Ausgabe- und Tauschtagen; der Plan ist nach Datum sortiert, und die Zeilen von heute sind farbig hinterlegt. Auch kein Knopf „Heute“ |
 
 An anderer Stelle beschrieben, weil die Entscheidung dort zum Ablauf gehört: keine

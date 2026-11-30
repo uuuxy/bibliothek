@@ -141,10 +141,10 @@
 	onMount(() => {
 		ladeListe();
 
-		// Live-Abgleich über die gemeinsame Leitung (liveEvents.js): Wird an einem anderen
-		// Arbeitsplatz ein Buch zurückgegeben, muss der Abgänger hier von selbst aus der Liste
-		// fallen.
-		return abonniereNeuladen('action', ladeListe, dienst.istRueckgabe);
+		// Live-Abgleich über die gemeinsame Leitung (liveEvents.js): Wird an einem anderen Arbeitsplatz
+		// ein Buch zurückgegeben, muss der Abgänger hier von selbst aus der Liste fallen. Auch jede
+		// andere Meldung ändert, was er noch hat oder was davon überfällig ist.
+		return abonniereNeuladen('action', ladeListe);
 	});
 </script>
 

@@ -1464,18 +1464,24 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
 - Nach dem Commit schickt eine Tür ein Ereignis, wenn andere Arbeitsplätze etwas anderes zeigen
   müssten: `action`, `lmf-plan`, `sitzungsfristen`, `nachbuch-meldungen`, `bestellstand`. Ändern sich
   zwei Akten, sind es zwei Ereignisse (Umbuchung beim Nachbuchen: Vorbesitzer und neuer Leser).
-  `action` nennt weder Namen noch Buch; die Kennung des Lesers sieht nur, wer `perform_actions`
-  oder `view_students` hat (`sse.VerteileNachVertrauen`, `tuer.SiehtLeserKennung`; gefragt beim
-  Aufbau und nach jedem Stück des Stroms).
+  `action` nennt die Art (`ausleihe`, `rueckgabe`, `fremdrueckgabe`, `aenderung`) und den Leser, weder
+  Namen noch Buch; eine `aenderung` ohne Leser trifft mehrere. Die Kennung sieht nur, wer
+  `perform_actions` oder `view_students` hat (`sse.VerteileNachVertrauen`, `tuer.SiehtLeserKennung`;
+  gefragt beim Aufbau und nach jedem Stück des Stroms).
+- Dass jede Route, die an `ausleihen` oder an Bestellungen schreibt, es meldet, hält
+  `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was gemeldet wird und wer nachlädt, steht
+  im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
   der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf.
 - Was während einer Unterbrechung geschah, kommt nicht nach: Eine Ansicht, die auf ein Signal nur
   neu holt, abonniert mit `abonniereNeuladen`, das bei jedem Aufbau und nach einem gescheiterten
   Holen mit wachsendem Abstand nachholt.
-- Regeln fürs Nachladen während der Arbeit: Es gilt die jüngste Anfrage; scheitert nur das
-  Auffrischen, bleibt der Inhalt; Zeilen hängen an ihrer Kennung; verschwindet der Fokus, fängt
-  ihn `ui/fokusAuffangen.svelte.js` auf; eine Vorbelegung aus einem Prop liest ihn mit `untrack`;
-  ein Abo in einem Store endet mit der Anmeldung (`starteHintergrundAbrufe`).
+- Regeln fürs Nachladen während der Arbeit: Es gilt die jüngste Anfrage, und sie meint, was zuletzt
+  geöffnet wurde, nicht was noch zu sehen ist; scheitert nur das Auffrischen, bleibt der Inhalt; ein
+  stilles Laden, das ein eigenes überholt, gilt als eigenes; Zeilen hängen an ihrer Kennung;
+  verschwindet der Fokus, fängt ihn `ui/fokusAuffangen.svelte.js` auf; eine Vorbelegung aus einem
+  Prop liest ihn mit `untrack`; ein Abo in einem Store endet mit der Anmeldung
+  (`starteHintergrundAbrufe`).
 
 #### Offline
 

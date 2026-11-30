@@ -23,6 +23,20 @@ describe('leseTeil', () => {
 		});
 		expect(teil).toEqual({ wert: null, grund: 'Keine Verbindung zum Server' });
 	});
+
+	// Reißt die Verbindung ab, nachdem die Antwort begonnen hat, ist ihr Körper nicht zu lesen. Die Akte eines
+	// Titels lud dann für immer.
+	it('liefert bei einem unlesbaren Körper den Grund, statt zu werfen', async () => {
+		const value = /** @type {any} */ ({
+			ok: true,
+			status: 200,
+			json: () => Promise.reject(new TypeError('network error'))
+		});
+		expect(await leseTeil({ status: 'fulfilled', value })).toEqual({
+			wert: null,
+			grund: 'network error'
+		});
+	});
 });
 
 describe('nenneFehlende', () => {

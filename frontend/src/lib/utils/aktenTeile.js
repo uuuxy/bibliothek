@@ -6,14 +6,19 @@ import { leseApiFehler } from '../apiFetch.js';
 import { fehlertext } from './fehlertext.js';
 
 /**
- * Ein Teil einer Akte aus seiner Antwort: der Wert oder der Grund, warum er fehlt.
+ * Ein Teil einer Akte aus seiner Antwort: der Wert oder der Grund, warum er fehlt. Ein Körper, der
+ * sich nicht lesen lässt, ist eine Antwort, die nicht kam.
  * @param {PromiseSettledResult<Response>} ergebnis
  * @returns {Promise<{ wert: any, grund: string }>} grund leer, wenn der Teil kam
  */
 export async function leseTeil(ergebnis) {
 	if (ergebnis.status === 'rejected') return { wert: null, grund: fehlertext(ergebnis.reason) };
 	if (!ergebnis.value.ok) return { wert: null, grund: await leseApiFehler(ergebnis.value) };
-	return { wert: await ergebnis.value.json(), grund: '' };
+	try {
+		return { wert: await ergebnis.value.json(), grund: '' };
+	} catch (err) {
+		return { wert: null, grund: fehlertext(err) };
+	}
 }
 
 /**
