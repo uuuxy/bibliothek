@@ -458,11 +458,11 @@ Gemessen am 31.10.2026 am Go-Code ohne Tests: 612 Dateien, 2.770 Funktionen.
 ### 7.1 Quelldokumente
 
 Sie liegen nicht im Repository, weil es öffentlich ist; das Handbuch ist zudem
-urheberrechtlich geschützt, die Sicherung enthält Personendaten. Ort auf dem Blatt.
+urheberrechtlich geschützt, die Quellen des Pakets enthalten Personendaten. Ort auf dem Blatt.
 
 - das Handbuch des bisherigen Bibliotheksprogramms Littera
 - die Quellen des Pakets: Excel-Mappe, Etikettendruck und Fotoordner ([SCRIPTS.md](SCRIPTS.md),
-  Abschnitt 1a); dazu die alte Sicherung `littera_sav.mdb`
+  Abschnitt 1a); die alte Sicherung `littera_sav.mdb` ist wegen ihrer Personendaten gelöscht
 - die Arbeitshilfe zu Mahnschreiben (Erlass vom 17.12.2014, Az. 674.100.002-00178)
 - die Anforderungsliste zum Mahnverfahren („Ablauf Mahnverfahren"); abgeglichen in
   [mittel_konzept.md](mittel_konzept.md) Abschnitt 3

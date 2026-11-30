@@ -7,7 +7,7 @@
 
 | Datei | Inhalt |
 |---|---|
-| `littera_sav.mdb` | MS Access, 191 Tabellen: die Sicherung mit den Daten |
+| `littera_sav.mdb` | MS Access, 191 Tabellen: die Sicherung mit den Daten; wegen der Personendaten gelöscht |
 | `littera.mdb`, `littera_bak.mdb` | MS Access, nur das Schema; die Kerntabellen sind leer |
 | `ressourcen.mdb` | Ressourcen und Stammwerte |
 | Excel-Mappe mit Datenmodell | die Tabellen einer Installation mit SQL Server ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1a) |
