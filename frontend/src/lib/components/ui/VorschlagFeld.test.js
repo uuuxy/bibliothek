@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import VorschlagFeld from './VorschlagFeld.svelte';
@@ -160,6 +160,70 @@ describe('VorschlagFeld', () => {
 		expect(screen.getByRole('listbox')).toBeTruthy();
 		await screen.rerender({ value: '' });
 		expect(screen.queryByRole('listbox')).toBeNull();
+	});
+
+	// Die letzte Zeile legt an, was getippt ist (SignaturWahl). Sie ist kein Wert: Gewählt ruft sie
+	// den Aufrufer, und im Feld steht weiter der getippte Text.
+	describe('mit einer Zeile, die anlegt', () => {
+		const anlegen = { text: '„S“ anlegen', tat: vi.fn() };
+		beforeEach(() => {
+			anlegen.tat.mockReset();
+		});
+
+		it('steht am Ende und ruft beim Klick den Aufrufer, ohne das Feld zu ändern', async () => {
+			const onwaehlen = vi.fn();
+			const { screen, eingabe } = feld({ neu: anlegen, onwaehlen });
+			await tippe(eingabe, 's');
+			expect(zeilen(screen)).toEqual([
+				'Sd 21 Titel',
+				'Sdk 2 4 Titel',
+				'Wsd 1 Titel',
+				'„S“ anlegen'
+			]);
+
+			await fireEvent.click(screen.getByRole('option', { name: '„S“ anlegen' }));
+			expect(anlegen.tat).toHaveBeenCalledTimes(1);
+			expect(onwaehlen).not.toHaveBeenCalled();
+			expect(eingabe.value).toBe('s');
+			expect(screen.queryByRole('listbox')).toBeNull();
+		});
+
+		it('ist mit Pfeil aufwärts und Enter zu erreichen; Enter ohne Markierung geht ans Formular', async () => {
+			const { eingabe } = feld({ neu: anlegen });
+			await tippe(eingabe, 's');
+			expect(await fireEvent.keyDown(eingabe, { key: 'Enter' })).toBe(true);
+			expect(anlegen.tat).not.toHaveBeenCalled();
+
+			await fireEvent.keyDown(eingabe, { key: 'ArrowUp' });
+			expect(await fireEvent.keyDown(eingabe, { key: 'Enter' })).toBe(false);
+			expect(anlegen.tat).toHaveBeenCalledTimes(1);
+		});
+
+		it('steht auch ohne einen passenden Vorschlag da, dann ohne Trennlinie', async () => {
+			const { screen, eingabe } = feld({ neu: anlegen });
+			await tippe(eingabe, 'xyz');
+			expect(zeilen(screen)).toEqual(['„S“ anlegen']);
+			expect(screen.queryByRole('presentation')).toBeNull();
+
+			await tippe(eingabe, 's');
+			expect(screen.getByRole('presentation').textContent).toContain('„S“ anlegen');
+		});
+
+		it('zeigt zu ihr keine Vorschau', async () => {
+			vi.useFakeTimers();
+			try {
+				const vorschau = createRawSnippet((/** @type {() => string} */ wert) => ({
+					render: () => `<p data-testid="vorschau">${wert()}</p>`
+				}));
+				const { screen, eingabe } = feld({ neu: anlegen, vorschau });
+				await tippe(eingabe, 's');
+				await fireEvent.keyDown(eingabe, { key: 'ArrowUp' });
+				await vi.advanceTimersByTimeAsync(500);
+				expect(screen.queryByTestId('vorschau')).toBeNull();
+			} finally {
+				vi.useRealTimers();
+			}
+		});
 	});
 
 	// Die Vorschau (Cover unter einer Signatur) geht auf wie ein Untermenü in material-web: nach

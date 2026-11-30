@@ -9,7 +9,6 @@
      Eigene Datei, seit BestellSuche mit dem Fenster über der 200-Zeilen-Marke lag. -->
 <script>
 	import { apiPut } from '../../apiFetch.js';
-	import { ladeSignaturen, signaturMitKuerzel } from '../../utils/signaturen.js';
 	import TrefferPruefungSchlagworte from './TrefferPruefungSchlagworte.svelte';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
@@ -17,8 +16,7 @@
 	import Button from '../ui/Button.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import Feld from '../ui/Feld.svelte';
-	import VorschlagFeld from '../ui/VorschlagFeld.svelte';
-	import SignaturCoverVorschau from '../signaturen/SignaturCoverVorschau.svelte';
+	import SignaturWahl from '../signaturen/SignaturWahl.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import { untrack } from 'svelte';
 
@@ -41,20 +39,6 @@
 	// unangetasteten Vorschlag noch für eine bereits vorhandene Angabe).
 	const signaturBeiStart = untrack(() => treffer.signatur ?? '');
 
-	// Die Signaturen der Schülerbücherei sind die Littera-Codes am Regal. Sie kommen aus
-	// dem Bestand (GET /api/signaturen), nicht aus der DNB-Kategorie: Die schlüge „BIB
-	// Jugendbuch" vor, ein Wort, das in keinem Regal steht.
-	/** @type {{ signatur: string, titel: number }[]} */
-	let vorhandene = $state([]);
-	$effect(() => {
-		let abgebrochen = false;
-		ladeSignaturen().then((liste) => {
-			if (!abgebrochen) vorhandene = liste;
-		});
-		return () => {
-			abgebrochen = true;
-		};
-	});
 	/** @type {{ speichereWennGeaendert: () => Promise<void> } | undefined} */
 	let schlagwortTeil = $state();
 	const lernmittelBeiStart = untrack(() => Boolean(treffer.ist_lernmittel));
@@ -128,18 +112,14 @@
 				<span class="text-primary font-normal">bitte eintragen</span>
 			{/if}
 		</label>
-		<VorschlagFeld
+		<SignaturWahl
 			id="stagedSignaturInput"
 			bind:value={signatur}
-			vorschlaege={vorhandene.map((s) => ({ wert: s.signatur, zusatz: `${s.titel} Titel` }))}
-			onwaehlen={(wert) => (signatur = signaturMitKuerzel(wert, treffer.autor, treffer.titel))}
-			placeholder="Regaladresse wählen"
+			autor={treffer.autor}
+			titel={treffer.titel}
+			placeholder="Signatur suchen"
 			feld="font-medium"
-		>
-			{#snippet vorschau(/** @type {string} */ wert)}
-				<SignaturCoverVorschau signatur={wert} />
-			{/snippet}
-		</VorschlagFeld>
+		/>
 	</div>
 
 	<TrefferPruefungSchlagworte

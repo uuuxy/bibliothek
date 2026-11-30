@@ -60,6 +60,26 @@ describe('InventurStartDialog: fehlende Angaben', () => {
 			}
 		});
 
+	// Vorgeschlagen wird mit Namen und nur, was Bücher hat: Eine angelegte Signatur ohne Exemplar
+	// zählte nichts. Was ein Anfang meint, steht darunter.
+	it('schlägt die Signaturen mit Exemplaren vor, mit ihrem Namen', async () => {
+		const k = oeffne({
+			bereichArt: 'signature',
+			signaturen: [
+				{ signatur: 'Kri', name: 'Krimi', titel: 12, exemplare: 20 },
+				{ signatur: 'Klima', name: 'Klima und Umwelt', titel: 0, exemplare: 0 },
+				{ signatur: 'LMF Deu 7', name: '', titel: 1, exemplare: 1 }
+			]
+		});
+		await fireEvent.click(k.getByRole('button', { name: 'Vorschläge zeigen' }));
+		expect(k.getAllByRole('option').map((o) => o.textContent?.replace(/\s+/g, ' ').trim())).toEqual(
+			['Kri · Krimi 20 Exemplare', 'LMF Deu 7 1 Exemplar']
+		);
+		expect(
+			k.getByText('Eine Signatur zählt ihre Bücher, ein Anfang wie „LMF“ alle, die so beginnen')
+		).toBeTruthy();
+	});
+
 	// Eine fehlende Signatur ist ein leeres Feld: Der Klick nennt sie dort und startet nichts.
 	it('nennt eine fehlende Signatur beim Klick am Feld', async () => {
 		const onStart = vi.fn();

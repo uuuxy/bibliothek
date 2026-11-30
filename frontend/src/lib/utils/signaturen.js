@@ -1,8 +1,14 @@
 import { apiFetch } from '../apiFetch.js';
 
 /**
- * Die im Bestand vorkommenden Signaturen — die Regaladressen der Schülerbücherei und der
- * Lernmittel, wie sie aus Littera übernommen wurden („Sk", „JF", „MANGA", „LMF Deu 7").
+ * Eine Signatur mit ihrem Namen („Kri" heißt „Krimi"; leer, wenn niemand einen eingetragen hat) und
+ * der Zahl ihrer Titel und Exemplare. Ohne Titel ist sie angelegt, aber noch an keinem Buch.
+ * @typedef {{ signatur: string, name: string, titel: number, exemplare: number }} Signatur
+ */
+
+/**
+ * Die Signaturen der Schülerbücherei und der Lernmittel, wie sie aus Littera übernommen wurden
+ * („Sk", „JF", „MANGA", „LMF Deu 7"), und die angelegten, die noch kein Buch trägt.
  *
  * Ein Abruf für alle Felder, die eine Signatur entgegennehmen (Buchformular, Bestellkorb),
  * aus dem Bestand: Ein Vorschlag wie „BIB {Kategorie}" wäre ein zweites Vokabular neben dem,
@@ -11,7 +17,7 @@ import { apiFetch } from '../apiFetch.js';
  * Antwortet der Server nicht, bleibt die Liste leer: Das Feld nimmt weiter freien Text an,
  * es fehlen nur die Vorschläge.
  *
- * @returns {Promise<{ signatur: string, titel: number, exemplare: number }[]>}
+ * @returns {Promise<Signatur[]>}
  */
 export async function ladeSignaturen() {
 	try {
@@ -25,8 +31,32 @@ export async function ladeSignaturen() {
 	}
 }
 
+/** „Kri · Krimi"; ohne Namen die Signatur allein. @param {{ signatur: string, name?: string }} s */
+export const signaturMitName = (s) => (s.name ? `${s.signatur} · ${s.name}` : s.signatur);
+
+/**
+ * Die Vorschläge für ein Feld, das eine Signatur annimmt; gesucht wird auch im Namen.
+ * @param {Signatur[]} signaturen
+ * @param {(s: Signatur) => string} [zusatz] was rechts in der Zeile steht
+ */
+export const signaturVorschlaege = (signaturen, zusatz = (s) => `${s.titel} Titel`) =>
+	signaturen.map((s) => ({ wert: s.signatur, text: signaturMitName(s), zusatz: zusatz(s) }));
+
 /** Trennt Regaladresse und Kürzel in der Aufschrift, wie am Server (repository.SignaturTrenner). */
 const SIGNATUR_TRENNER = ' / ';
+
+/**
+ * Die Regaladresse einer Eingabe, wenn es sie noch nicht gibt, sonst leer. Solange die Liste nicht
+ * da ist, gilt keine als neu.
+ * @param {string | null | undefined} eingabe
+ * @param {Signatur[]} vorhandene
+ */
+export function neueRegaladresse(eingabe, vorhandene) {
+	const regaladresse = (eingabe ?? '').trim().split(SIGNATUR_TRENNER)[0].trim();
+	const klein = regaladresse.toLocaleLowerCase('de');
+	const gibtEs = vorhandene.some((s) => s.signatur.toLocaleLowerCase('de') === klein);
+	return vorhandene.length === 0 || gibtEs ? '' : regaladresse;
+}
 
 /**
  * Die Aufschrift zu einer gewählten Regaladresse, wie Littera sie in der Vorgabe bildet: dazu
