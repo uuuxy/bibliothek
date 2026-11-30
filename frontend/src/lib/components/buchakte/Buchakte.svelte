@@ -29,9 +29,10 @@
 	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
 	// Eine Zahl, die niemand kennt, steht nicht am Reiter: Scheitert der Abruf einer Liste, wäre
 	// eine 0 eine Aussage über den Bestand, die niemand geprüft hat.
+	/** @param {string} name */
+	const fehlt = (name) => akte.fehlendeListen.some((l) => l.name === name);
 	/** @param {string} name @param {number} anzahl */
-	const zaehler = (name, anzahl) =>
-		akte.fehlendeListen.some((l) => l.name === name) ? undefined : anzahl;
+	const zaehler = (name, anzahl) => (fehlt(name) ? undefined : anzahl);
 	// „Exemplare" zählt den Bestand wie „1 von 2 verfügbar" im Kopf; bestellte und
 	// ausgesonderte stehen im Reiter mit ihrem Wort an der Karte.
 	const reiter = $derived([
@@ -98,7 +99,7 @@
 		<BuchakteKopf
 			titel={akte.buch}
 			ausleiher={akte.darfPersonen ? akte.ausleiher : undefined}
-			exemplare={akte.exemplare}
+			exemplare={fehlt('Exemplare') ? undefined : akte.exemplare}
 			onEdit={darfBearbeiten ? akte.bearbeiteTitel : undefined}
 			onDelete={darfLoeschen ? () => akte.loescheTitel(melde, onBack) : undefined}
 		/>

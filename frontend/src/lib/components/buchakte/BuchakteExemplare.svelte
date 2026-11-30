@@ -9,7 +9,6 @@
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import ExemplarKarte from './ExemplarKarte.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
-	import { exemplarZahlen } from './exemplarStatus.js';
 	import ExemplarEigentumDialog from './ExemplarEigentumDialog.svelte';
 	import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
@@ -78,13 +77,6 @@
 		try {
 			await loescheExemplarMitGrund(ex.id, grund);
 			exemplare = exemplare.filter((e) => e.id !== ex.id);
-			// Den Kopf aus der Liste nachführen, nach der Grenze der Karten: Ein bestelltes
-			// Exemplar stand nie im Bestand, sein Löschen ändert „1 von 2 verfügbar" nicht.
-			if (titel) {
-				const zahlen = exemplarZahlen(exemplare);
-				titel.gesamt = zahlen.bestand;
-				if (titel.verfuegbar !== undefined) titel.verfuegbar = zahlen.verfuegbar;
-			}
 			melde('Exemplar erfolgreich gelöscht', 'success');
 		} catch (e) {
 			melde(fehlertext(e), 'error');

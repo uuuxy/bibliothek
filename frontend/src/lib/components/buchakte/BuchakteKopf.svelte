@@ -5,7 +5,7 @@
      rechts mit Luft.
 
      Der Standort steht am Exemplar: Die Zeile nennt die Standorte der Exemplare im Bestand
-     mit ihrer Zahl, gezählt aus den Karten des Reiters „Exemplare". -->
+     mit ihrer Zahl, gezählt aus den Karten des Reiters „Exemplare", wie die Zahlenreihe. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
@@ -21,7 +21,7 @@
 	 * @property {any} titel
 	 * @property {any[]} [ausleiher] fehlt, wenn das Konto Ausleiher nicht sehen darf; „0" wäre dann
 	 *   eine Aussage über den Bestand, die niemand geprüft hat
-	 * @property {any[]} exemplare
+	 * @property {any[]} [exemplare] fehlt, wenn die Liste nicht kam; dann gelten die Zahlen des Titels
 	 * @property {(() => void) | undefined} [onEdit] nur mit edit_books
 	 * @property {(() => Promise<unknown> | void) | undefined} [onDelete] nur mit delete_books
 	 */
@@ -30,7 +30,7 @@
 	let {
 		titel,
 		ausleiher = undefined,
-		exemplare,
+		exemplare = undefined,
 		onEdit = undefined,
 		onDelete = undefined
 	} = $props();
@@ -54,9 +54,14 @@
 		titel.medientyp === 'CD' || titel.medientyp === 'DVD' ? 'EAN' : 'ISBN'
 	);
 	const signatur = $derived(titel.signatur || '');
-	const standort = $derived(standortZeile(standorteAusExemplaren(exemplare)));
-	// Den Bestand nennt „1 von 2 verfügbar"; daneben steht nur, was diese Zahl nicht sagt.
-	const bestellt = $derived(exemplarZahlen(exemplare).bestellt);
+	const standort = $derived(standortZeile(standorteAusExemplaren(exemplare ?? [])));
+	// Den Bestand nennt „1 von 2 verfügbar"; daneben steht nur, was diese Zahl nicht sagt. Gezählt wird
+	// an den Karten, sonst bliebe die Zahl stehen, wenn sich an einer etwas ändert.
+	const zahlen = $derived(
+		exemplare
+			? exemplarZahlen(exemplare)
+			: { bestand: titel.gesamt ?? 0, verfuegbar: titel.verfuegbar ?? 0, bestellt: 0 }
+	);
 </script>
 
 <div class="flex flex-col-reverse gap-8 sm:flex-row sm:items-start">
@@ -91,7 +96,7 @@
 		<dl class="mt-6 flex divide-x divide-outline-variant">
 			<div class="pr-6">
 				<dd class="text-lg font-semibold tabular-nums text-on-surface">
-					{titel.verfuegbar ?? 0} von {titel.gesamt ?? 0}
+					{zahlen.verfuegbar} von {zahlen.bestand}
 				</dd>
 				<dt class="text-xs text-on-surface-variant">verfügbar</dt>
 			</div>
@@ -101,9 +106,9 @@
 					<dt class="text-xs text-on-surface-variant">Ausleiher</dt>
 				</div>
 			{/if}
-			{#if bestellt > 0}
+			{#if zahlen.bestellt > 0}
 				<div class="pl-6">
-					<dd class="text-lg font-semibold tabular-nums text-on-surface">{bestellt}</dd>
+					<dd class="text-lg font-semibold tabular-nums text-on-surface">{zahlen.bestellt}</dd>
 					<dt class="text-xs text-on-surface-variant">bestellt</dt>
 				</div>
 			{/if}
