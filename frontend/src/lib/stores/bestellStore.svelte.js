@@ -401,20 +401,20 @@ class BestellStore {
 	 * Holt den DNB-Ladenpreis zu einer ISBN nach und traegt ihn nach, falls im Warenkorb
 	 * noch kein Preis steht.
 	 *
-	 * Nutzt die vorhandene Bestellsuche: Sie fragt fuer eine ISBN ohnehin die DNB ab und
-	 * liefert preis_vorschlag mit. Ein zweiter Endpunkt fuer dieselbe Auskunft waere eine
-	 * Dopplung, die frueher oder spaeter anders antwortet als die erste.
+	 * Nutzt die vorhandene Bestellsuche: Sie fragt zu einer ISBN ohnehin die DNB ab und liefert
+	 * preis_vorschlag mit; ein zweiter Endpunkt antwortete früher oder später anders.
 	 *
-	 * Still im Fehlerfall: Ein fehlender Vorschlag ist kein Problem, das den Benutzer
-	 * etwas angeht — er tippt den Preis dann wie bisher selbst.
+	 * Still im Fehlerfall, deshalb die rohe Antwort statt apiPost: Wer keinen Vorschlag
+	 * bekommt, tippt den Preis wie bisher selbst.
 	 * @param {string} key @param {string} isbn
 	 */
 	async #ladePreisvorschlag(key, isbn) {
 		if (!isbn || !this.preiseErfassen) return;
 		try {
-			const treffer = await apiPost('/api/bestellungen/suche', { query: isbn });
+			const antwort = await apiClient.post('/api/bestellungen/suche', { query: isbn });
+			const treffer = antwort.ok ? ((await antwort.json()) ?? []) : [];
 			const vorschlag = Number(
-				(treffer || []).find((/** @type {any} */ t) => t.preis_vorschlag > 0)?.preis_vorschlag
+				treffer.find((/** @type {any} */ t) => t.preis_vorschlag > 0)?.preis_vorschlag
 			);
 			if (!vorschlag) return;
 			const pos = this.cart.find((i) => i.id === key);
