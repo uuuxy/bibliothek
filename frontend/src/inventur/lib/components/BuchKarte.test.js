@@ -44,6 +44,53 @@ describe('BuchKarte — wohin die Klicks gehen', () => {
 	});
 });
 
+// Ankreuzen für die Bücherliste. M3, Selection: ein Kästchen beim Zeigen, nach dem ersten an allen;
+// läuft die Auswahl, kreuzt ein Klick auf das Cover an. Ein Klick aufs Kästchen öffnet nie die Akte.
+describe('BuchKarte — ankreuzen', () => {
+	const dazu = (/** @type {any} */ felder = {}) => {
+		const akte = vi.fn();
+		const waehlen = vi.fn();
+		const bild = render(BuchKarte, { titel: buch, onclick: akte, onwaehlen: waehlen, ...felder });
+		return { akte, waehlen, ...bild };
+	};
+
+	it('das Kästchen wählt aus, ohne die Akte zu öffnen', async () => {
+		const { akte, waehlen, getByRole } = dazu();
+		await fireEvent.click(getByRole('checkbox', { name: `${buch.title} auswählen` }));
+		expect(waehlen).toHaveBeenCalledTimes(1);
+		expect(akte).not.toHaveBeenCalled();
+	});
+
+	it('läuft die Auswahl, ist das Cover das Etikett des Kästchens', async () => {
+		const { akte, waehlen, container } = dazu({ auswahlLaeuft: true });
+		const etikett = /** @type {Element} */ (container.querySelector('label'));
+		expect(etikett.className).toContain('size-full');
+		await fireEvent.click(etikett);
+		expect(waehlen).toHaveBeenCalledTimes(1);
+		expect(akte).not.toHaveBeenCalled();
+	});
+
+	it('unsichtbar nimmt das Kästchen keinen Finger an und deckt das Cover nicht', () => {
+		const ruhend = dazu().container.querySelector('label');
+		expect(ruhend?.className).toMatch(/\bpointer-events-none\b.*\bopacity-0\b/);
+		expect(ruhend?.className).not.toContain('size-full');
+	});
+
+	it('gewählt ist das Kästchen angekreuzt, und das Cover trägt Ring und Tönung', () => {
+		const { getByRole, container } = dazu({ gewaehlt: true, auswahlLaeuft: true });
+		const kaestchen = /** @type {HTMLInputElement} */ (getByRole('checkbox'));
+		expect(kaestchen.checked).toBe(true);
+		expect(container.querySelector('.ring-primary')).not.toBeNull();
+	});
+
+	it('ohne onwaehlen gibt es weder Kästchen noch Platz dafür', () => {
+		const { container, queryByRole } = render(BuchKarte, { titel: buch });
+		expect(queryByRole('checkbox')).toBeNull();
+		expect(container.querySelector('[data-waehlbar]')).toBeNull();
+		expect(container.querySelector('.ring-primary')).toBeNull();
+	});
+});
+
 // Ein Buch in mehreren Auflagen: Die Kachel zählt die Summe
 // (book.buch, aus buecherJeBuch) und sagt darunter, woraus sie besteht.
 describe('BuchKarte — ein Buch in mehreren Auflagen', () => {

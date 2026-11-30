@@ -97,7 +97,7 @@ func lernmittelFilterSQL(suche string, start int) (string, []any) {
 
 const lernmittelZaehlung = `
 	COUNT(e.id) FILTER (WHERE e.ist_ausgesondert = false AND e.bestellstatus IS NULL) AS gesamt,
-	COUNT(e.id) FILTER (WHERE e.ist_ausgesondert = false AND a.id IS NOT NULL) AS verliehen,
+	` + sqlFilterVerliehen + ` AS verliehen,
 	` + sqlFilterVerfuegbar + ` AS verfuegbar,
 	` + sqlFilterImZulauf + ` AS im_zulauf`
 

@@ -840,6 +840,20 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   er in der Buchakte für die markierten Exemplare, ohne Pflicht-Grund, weil er auf keine Rechnung und
   kein Papier wirkt; alter und neuer Wert stehen im Protokoll (`internal/repository/exemplar_standort.go`).
   Die Bestandsliste nennt ihn je Exemplar. Bedienung: [HANDBUCH.md](HANDBUCH.md).
+- **Bücherliste:** In „Suche & Filter“ angekreuzte Bücher kommen als Liste aufs Papier, nach Signatur
+  geordnet, mit ihrem Namen als Zwischenüberschrift. Gedruckt wird im Browser aus der geladenen
+  Katalogliste (`utils/buecherlisteDruck.js`, Gerüst `utils/listenDruck.js` wie Mahnliste und
+  Fehlbestand), dieselben Zahlen wie auf den Kacheln. Ein Buch in mehreren Auflagen ist ein Kreuz und
+  eine Zeile; tragen die Auflagen verschiedene Signaturen, steht es an jeder.
+  _verliehen_ steht nur, wenn ein Exemplar verliehen ist (`verliehen` in `GET /api/books`): Ein Titel,
+  dessen Exemplare gesperrt sind oder im Abholfach liegen, hat ebenso wenig ein freies, und auf seine
+  Rückgabe wartet man vergeblich; er heißt _nicht ausleihbar_. Verteilen sich die Exemplare auf mehrere
+  Plätze, nennt der Standort die Zahlen. Die Auswahl steht in `inventur/lib/buecherAuswahl.svelte.js`:
+  Sie überlebt eine andere Suche und einen anderen Reiter, aber nicht das Verlassen des Medienkatalogs.
+  In die Überschrift kommen die Suchtexte, unter denen angekreuzt wurde; eine Nummer (Barcode, ISBN) ist
+  kein Thema. Belegt: `buecherlisteDruck.test.js`, `buecherAuswahl.test.js`,
+  `KatalogSuche.buecherliste.test.js`, `frontend/e2e/buecherliste.spec.js`,
+  `internal/repository/titel_liste_verliehen_pg_test.go`.
 - **Titel ändern: nur die genannten Felder:** `PUT /api/books/{id}` schreibt am Titel nur die Felder, die die Anfrage nennt; ein Feld, das fehlt, bleibt, wie es ist (`titelFelder` und `sqlTitelAendern` in `internal/repository/titel_aendern.go`, `leseAenderung`). Die Maske schickt nur, was geändert wurde. Haben zwei Plätze denselben Titel offen, überschreibt keiner, was er nicht angefasst hat; ändern beide dasselbe Feld, gilt der spätere Eintrag (§20). Ein neues Feld am Titel braucht einen Eintrag in `titelFelder`. Belegt: `internal/repository/titel_aendern_test.go`, `frontend/e2e/buchmaske-zwei-plaetze.spec.js`.
 - **Schlagworte:** frei eintragbar, mehrere je Titel, mit Vorschlägen aus dem Bestand (beim Öffnen
   die 500 häufigsten, beim Tippen die Treffer über alle Wörter). Buchformular und Bestellkorb schreiben

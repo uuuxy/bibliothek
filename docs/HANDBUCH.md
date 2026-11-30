@@ -149,6 +149,13 @@ falsches Passwort („Scan erkannt“).
   eingetragen ist), auch in der Titel-Verwaltung, im öffentlichen Katalog und in _Mein Portal_.
   Sortiert wird nach dem Titel: Umlaute beim Grundbuchstaben, Zahlen nach ihrer Größe („Mathe 5“ vor
   „Mathe 10“), ein Artikel zählt mit („Die Räuber“ unter D).
+- **Bücherliste** (in _Suche & Filter_): Bücher ankreuzen und drucken, etwa für eine Recherche zu
+  einem Thema. Beim Zeigen auf ein Cover erscheint oben rechts ein Kästchen, am Tablet wählt ein
+  langer Druck aus; nach dem ersten steht es an allen, und ein Klick kreuzt an, statt die Akte zu
+  öffnen. Die Kreuze bleiben, wenn Sie etwas anderes suchen; _Alle … auswählen_ meint alle Treffer der
+  Suche, das X hebt die Auswahl auf. _Liste drucken_ ordnet nach Signatur und nennt je Buch Titel,
+  Autor, den Standort, wenn es nicht an seinem Platz nach der Signatur steht, und ob es zurzeit da,
+  verliehen oder nicht ausleihbar ist. Über der Liste stehen die Suchwörter (§13).
 - **Buchakte** (Klick auf eine Karte): Exemplare mit Status, Ausleiher, Vormerkungen (Warteliste mit
   Schüler-Suche; vormerken geht nur, wenn kein Exemplar frei im Regal steht), Historie; beim Kollegium steht statt der Klasse die Art („Lehrkraft“,
   „Fachbereich“). Das Drucksymbol an einem Exemplar legt sein Etikett ins Druck-Center. Je Exemplar

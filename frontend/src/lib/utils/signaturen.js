@@ -46,16 +46,31 @@ export const signaturVorschlaege = (signaturen, zusatz = (s) => `${s.titel} Tite
 const SIGNATUR_TRENNER = ' / ';
 
 /**
+ * Die Regaladresse einer Aufschrift: „Kri" aus „Kri / Bie".
+ * @param {string | null | undefined} aufschrift
+ */
+export const regaladresseVon = (aufschrift) =>
+	(aufschrift ?? '').trim().split(SIGNATUR_TRENNER)[0].trim();
+
+/**
+ * Die Signatur der Liste zu einer Regaladresse; Groß und Klein zählen nicht.
+ * @param {string} regaladresse
+ * @param {Signatur[]} vorhandene
+ */
+export function signaturZu(regaladresse, vorhandene) {
+	const klein = regaladresse.toLocaleLowerCase('de');
+	return vorhandene.find((s) => s.signatur.toLocaleLowerCase('de') === klein);
+}
+
+/**
  * Die Regaladresse einer Eingabe, wenn es sie noch nicht gibt, sonst leer. Solange die Liste nicht
  * da ist, gilt keine als neu.
  * @param {string | null | undefined} eingabe
  * @param {Signatur[]} vorhandene
  */
 export function neueRegaladresse(eingabe, vorhandene) {
-	const regaladresse = (eingabe ?? '').trim().split(SIGNATUR_TRENNER)[0].trim();
-	const klein = regaladresse.toLocaleLowerCase('de');
-	const gibtEs = vorhandene.some((s) => s.signatur.toLocaleLowerCase('de') === klein);
-	return vorhandene.length === 0 || gibtEs ? '' : regaladresse;
+	const regaladresse = regaladresseVon(eingabe);
+	return vorhandene.length === 0 || signaturZu(regaladresse, vorhandene) ? '' : regaladresse;
 }
 
 /**

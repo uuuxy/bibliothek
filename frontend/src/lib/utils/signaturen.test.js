@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ladeCoverZurSignatur, signaturMitKuerzel } from './signaturen.js';
+import {
+	ladeCoverZurSignatur,
+	neueRegaladresse,
+	regaladresseVon,
+	signaturMitKuerzel,
+	signaturZu
+} from './signaturen.js';
 import { apiFetch } from '../apiFetch.js';
 
 vi.mock('../apiFetch.js', async (importOriginal) => ({
@@ -9,6 +15,31 @@ vi.mock('../apiFetch.js', async (importOriginal) => ({
 
 beforeEach(() => {
 	vi.mocked(apiFetch).mockReset();
+});
+
+// Geteilt wird am ersten Trenner wie am Server (repository.sqlSignaturRegaladresse); ein
+// Schrägstrich ohne Leerzeichen gehört zur Regaladresse.
+describe('Regaladresse einer Aufschrift', () => {
+	it.each([
+		['Kri / Bie', 'Kri'],
+		['  LMF Deu 7 / Bie ', 'LMF Deu 7'],
+		['Film/Dok / Mus', 'Film/Dok'],
+		['Kri / Bie / 2', 'Kri'],
+		['Kri', 'Kri'],
+		['', ''],
+		[null, '']
+	])('%s gehört zu %s', (aufschrift, regaladresse) => {
+		expect(regaladresseVon(aufschrift)).toBe(regaladresse);
+	});
+
+	it('findet die Signatur der Liste, Groß und Klein zählen nicht', () => {
+		const liste = [{ signatur: 'Kri', name: 'Krimi', titel: 1, exemplare: 1 }];
+		expect(signaturZu('KRI', liste)?.name).toBe('Krimi');
+		expect(signaturZu('Kri 2', liste)).toBeUndefined();
+		expect(neueRegaladresse('kri / Bie', liste)).toBe('');
+		expect(neueRegaladresse('Klima / Bie', liste)).toBe('Klima');
+		expect(neueRegaladresse('Klima', [])).toBe('');
+	});
 });
 
 // Littera bildet die zweite Zeile der Signatur in der Vorgabe aus den ersten drei Buchstaben

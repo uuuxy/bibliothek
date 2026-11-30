@@ -5,6 +5,8 @@
      Zwei Zeilen: das Cover mit Titel, Bestand und Signatur (BuchKarteCover), darunter die
      Fußzeile mit Prüfdatum und Stift in fester Höhe, damit alle Kacheln einer Reihe gleich hoch
      sind. Die ISBN steht in der Einblendung auf dem Cover; kopiert wird sie in der Akte.
+     Mit onwaehlen lässt sich die Kachel ankreuzen: mit dem Kästchen auf dem Cover, am Tablet mit
+     einem langen Druck (langerDruck).
      Fach-, Klassen- und Zweig-Chips fehlen mit Absicht, das Suchfeld findet sie. Der Autor
      interessiert im Schulkatalog nicht. Ein Buch in mehreren Auflagen zählt die Summe; die
      Einblendung auf dem Cover sagt, woraus sie besteht (startseiten_api.js, buecherJeBuch). -->
@@ -25,6 +27,7 @@
 	import BuchKarteCover from './BuchKarteCover.svelte';
 	import { formatDatum, jahrgangSpanne } from '../../../lib/utils/format.js';
 	import { auflagenAufschluesselung } from '../../../lib/utils/auflagenText.js';
+	import { langerDruck } from '../../../lib/actions/langerDruck.js';
 	import Icon from '../../../lib/components/ui/Icon.svelte';
 
 	/**
@@ -48,10 +51,13 @@
 	 *     buch?: { gesamt: number, verfuegbar: number, imZulauf: number, auflagen: any[] }
 	 *   },
 	 *   onclick?: (event: Event) => void,
+	 *   gewaehlt?: boolean,
+	 *   auswahlLaeuft?: boolean,
+	 *   onwaehlen?: () => void,
 	 *   onEditClick?: () => void
 	 * }}
 	 */
-	let { titel, onclick, onEditClick } = $props();
+	let { titel, onclick, gewaehlt, auswahlLaeuft, onwaehlen, onEditClick } = $props();
 
 	const nummerArt = $derived(
 		titel.medientyp === 'CD' || titel.medientyp === 'DVD' ? 'EAN' : 'ISBN'
@@ -74,7 +80,14 @@
      darunter. Der Stift stoppt die Weitergabe: Er öffnet nicht auch die Akte (BuchKarte.test.js). -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
-<div class="group h-full cursor-pointer {KACHEL} text-on-surface" data-kachel {onclick}>
+<div
+	class="group h-full cursor-pointer {KACHEL} text-on-surface {onwaehlen
+		? 'select-none [-webkit-touch-callout:none]'
+		: ''}"
+	data-kachel
+	{onclick}
+	use:langerDruck={onwaehlen}
+>
 	<BuchKarteCover
 		titel={titel.title}
 		coverUrl={titel.coverUrl}
@@ -87,6 +100,9 @@
 		verfuegbar={zahlen.verfuegbar}
 		imZulauf={zahlen.imZulauf}
 		signatur={titel.signatur}
+		{gewaehlt}
+		{auswahlLaeuft}
+		{onwaehlen}
 	/>
 
 	<div class="flex h-9 items-center gap-2 pl-1 text-xs text-on-surface-variant">

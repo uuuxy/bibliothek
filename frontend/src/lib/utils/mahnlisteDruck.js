@@ -3,12 +3,9 @@
 // Klasse und Name. Gedruckt wird, was Reiter, Klassenfilter und Suche gerade zeigen; das
 // Blatt zählt keine Mahnung.
 
-import { baueListenDruckHtml } from './listenDruck.js';
+import { baueListenDruckHtml, ORDNUNG } from './listenDruck.js';
 import { formatDatum, anzahlText } from './format.js';
 import { ANSICHTEN, gemahntSatz } from '../components/mahnwesen/mahnungen.js';
-
-// Zahlen in der Klasse zählen als Zahl: 9A steht vor 10R.
-const ORDNUNG = new Intl.Collator('de', { numeric: true });
 
 /**
  * @param {any[]} kinder Zeilen der Mahnliste, bereits gefiltert

@@ -3,7 +3,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../apiFetch.js', () => ({ apiFetch: vi.fn() }));
 
 import { apiFetch } from '../apiFetch.js';
-import { ladeStandorte, standorteAusExemplaren, standortZeile } from './standorte.js';
+import {
+	ladeStandorte,
+	standorteAusExemplaren,
+	standorteZusammen,
+	standortZeile
+} from './standorte.js';
 
 // Der Standort steht am Exemplar. Kopf der Buchakte und Titel-Verwaltung
 // nennen die Standorte eines Titels in derselben Zeile; der Kopf zählt sie aus den Karten, die
@@ -35,6 +40,21 @@ describe('standorteAusExemplaren', () => {
 	it('liefert ohne Exemplare eine leere Liste', () => {
 		expect(standorteAusExemplaren([])).toEqual([]);
 		expect(standorteAusExemplaren(/** @type {any} */ (null))).toEqual([]);
+	});
+});
+
+describe('standorteZusammen', () => {
+	it('zählt gleiche Standorte zusammen, in der Reihenfolge ihres ersten Vorkommens', () => {
+		expect(
+			standorteZusammen([
+				{ standort: 'Regal 10', anzahl: 1 },
+				{ standort: 'Lehrerschrank', anzahl: 2 },
+				{ standort: 'Regal 10', anzahl: 3 }
+			])
+		).toEqual([
+			{ standort: 'Regal 10', anzahl: 4 },
+			{ standort: 'Lehrerschrank', anzahl: 2 }
+		]);
 	});
 });
 

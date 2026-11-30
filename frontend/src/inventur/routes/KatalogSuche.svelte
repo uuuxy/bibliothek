@@ -4,11 +4,14 @@
 	Suchfeld und Cover-Raster der Buch-Suche. Nach der Jahrgangsspanne gruppiert sie nicht:
 	Fast jeder Titel trägt die Vorgabe des Imports (5–10), alle lägen in einer Gruppe. Welche
 	Klasse welche Bücher hat, steht unter Bibliothek → Klassensätze.
+
+	Angekreuzte Bücher druckt die Leiste unten als Liste (BuecherlisteLeiste).
 -->
 <script>
 	import { onMount } from 'svelte';
 	import { appState } from '$lib/store.svelte.js';
 	import BuchRasterStartseite from '$lib/components/BuchRasterStartseite.svelte';
+	import BuecherlisteLeiste from '$lib/components/BuecherlisteLeiste.svelte';
 	import StartseitenFilter from '$lib/components/StartseitenFilter.svelte';
 	import SuchZustand from '../../lib/components/ui/SuchZustand.svelte';
 	import LadeFehler from '../../lib/components/ui/LadeFehler.svelte';
@@ -17,6 +20,7 @@
 	import { hatRecht } from '../../lib/menue.js';
 	import { authStore } from '../../lib/stores/authStore.svelte.js';
 	import { buecherLaden, buecherSuchen, buecherJeBuch } from '$lib/startseiten_api.js';
+	import { gewaehlteBuecher, schalteAuswahlUm, waehleAlle } from '$lib/buecherAuswahl.svelte.js';
 	import {
 		erzeugeExemplarFrage,
 		hinweisOhneTreffer,
@@ -69,6 +73,17 @@
 		displayLimit = 50;
 	});
 
+	const gewaehlt = $derived(gewaehlteBuecher(buecher));
+	// Ein gescanntes Exemplar ist kein Suchwort für die Überschrift der Liste.
+	const suchwort = $derived(exemplar.titelId ? '' : suche.trim());
+
+	/** Solange etwas angekreuzt ist, kreuzt ein Klick an, statt die Akte zu öffnen. M3, Selection:
+	 *  „To select additional items, tap each of them.“ @param {any} book */
+	function beiKlick(book) {
+		if (gewaehlt.length > 0) schalteAuswahlUm(book, suchwort);
+		else navigateToDetail(book);
+	}
+
 	onMount(() => {
 		ladeDaten();
 	});
@@ -111,7 +126,9 @@
 		{/if}
 		<BuchRasterStartseite
 			titelListe={sichtbareTitel}
-			onBookClick={(book) => navigateToDetail(book)}
+			onBookClick={beiKlick}
+			onwaehlen={(book) => schalteAuswahlUm(book, suchwort)}
+			auswahlLaeuft={gewaehlt.length > 0}
 			onEditClick={darfBearbeiten
 				? (book) => {
 						// Die Titel-Verwaltung holt den Titel und öffnet die Maske
@@ -128,6 +145,15 @@
 					Mehr laden, noch {gefilterteTitel.length - displayLimit} übrig
 				</Button>
 			</div>
+		{/if}
+		<!-- Letztes Kind der Spalte: Die Leiste klebt unten unter den Kacheln. „Alle“ gibt es nur zu
+		     einer Suche, ohne sie wäre es der ganze Katalog. -->
+		{#if gewaehlt.length > 0}
+			<BuecherlisteLeiste
+				buecher={gewaehlt}
+				treffer={suche.trim() ? gefilterteTitel : []}
+				onalle={() => waehleAlle(gefilterteTitel, suchwort)}
+			/>
 		{/if}
 	</div>
 </div>

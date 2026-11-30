@@ -14,8 +14,10 @@
      mittig unter ihre Liste. `fixed` zentrierte sie über dem Fenster, auf der Pflegeseite der
      Schlagworte also über der Kategorienliste.
 
-     Die Aktionen kommen als children; das X hebt die Markierung auf. Die Meldungen der Anwendung
-     stehen über der Leiste, wenn sie unten ankommt (use:meldungenWeichenAus). -->
+     Die Aktionen kommen als children; das X hebt die Markierung auf. Sie richten sich nach der
+     Breite der Spalte (@container), M3 Toolbars: „Floating toolbars shouldn’t exceed the edge of the
+     window or pane“. Die Meldungen der Anwendung stehen über der Leiste, wenn sie unten ankommt
+     (use:meldungenWeichenAus). -->
 <script>
 	import Icon from './Icon.svelte';
 	import Button from './Button.svelte';
@@ -31,7 +33,7 @@
 </script>
 
 <div
-	class="no-print pointer-events-none sticky bottom-4 z-40 flex justify-center"
+	class="no-print pointer-events-none @container sticky bottom-4 z-40 flex justify-center"
 	role="region"
 	aria-label={beschriftung}
 >
