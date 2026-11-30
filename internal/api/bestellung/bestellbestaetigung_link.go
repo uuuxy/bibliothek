@@ -63,6 +63,7 @@ func (t *Tueren) BestaetigungsLinkErneuern() http.HandlerFunc {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
 		}
+		t.meldeBestellstand()
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"link":        bestelllink.Adresse(basis, token),

@@ -78,10 +78,14 @@ func MerkeBestellmailGescheitert(ctx context.Context, pool db.Pool, bestellungID
 // Arbeitsplatz finden keinen Vermerk mehr und bekommen ErrBestellmailNichtOffen, die Mail
 // geht nicht doppelt an den Lieferanten. Scheitert der Versand danach, setzt
 // MerkeBestellmailGescheitert den Vermerk wieder. pgx.ErrNoRows, wenn es die Bestellung
-// nicht gibt.
+// nicht gibt. Die Positionen kommen zuerst: Scheitert ihr Lesen, behält die Bestellung den Vermerk.
 func BeanspruchBestellmail(ctx context.Context, pool db.Pool, bestellungID string) (*BestellmailAuftrag, error) {
-	var a BestellmailAuftrag
-	err := pool.QueryRow(ctx, `
+	positionen, err := ladeBestellmailPositionen(ctx, pool, bestellungID)
+	if err != nil {
+		return nil, err
+	}
+	a := BestellmailAuftrag{Positionen: positionen}
+	err = pool.QueryRow(ctx, `
 		UPDATE bestellungen_verlauf ziel
 		   SET mail_gescheitert_am = NULL
 		  FROM (SELECT b.id, COALESCE(l.email, b.lieferant_email) AS empfaenger
@@ -95,10 +99,6 @@ func BeanspruchBestellmail(ctx context.Context, pool db.Pool, bestellungID strin
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, deuteBestellmailNichtOffen(ctx, pool, bestellungID)
 	}
-	if err != nil {
-		return nil, err
-	}
-	a.Positionen, err = ladeBestellmailPositionen(ctx, pool, bestellungID)
 	if err != nil {
 		return nil, err
 	}
