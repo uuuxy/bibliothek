@@ -120,9 +120,10 @@ func stempleFreigabe(ctx context.Context, db SpurenDatenbank, exemplarID string,
 	return nil
 }
 
-// loescheVormerkungenUndRueckeNach ist der Schritt der Vormerkungen in der Tilgung der Spuren:
-// Es löscht alle Vormerkungen der genannten Schüler (die Notiz ist personenbezogen) und lässt
-// für jedes dabei frei werdende Exemplar die Warteschlange nachrücken. Geliefert wird die Zahl
+// LoescheVormerkungenUndRueckeNach löscht alle Vormerkungen der genannten Schüler und lässt für
+// jedes dabei frei werdende Exemplar die Warteschlange nachrücken. Zwei Anlässe: der Abgang, im
+// LUSD-Import wie beim Schuljahreswechsel (wer die Schule verlässt, holt kein vorgemerktes Buch
+// mehr ab), und die Tilgung der Spuren (die Notiz ist personenbezogen). Geliefert wird die Zahl
 // der gelöschten Zeilen; der nächtliche Lauf weist sie als bereinigt aus.
 //
 // Erst löschen, dann bedienen: So ist der nächste Wartende nie ein Kind, dessen Vormerkung
@@ -131,7 +132,7 @@ func stempleFreigabe(ctx context.Context, db SpurenDatenbank, exemplarID string,
 //
 // Die Abholfrist des Nachrückenden zählt ab jetzt: Die Tilgung ist ein Schritt der Liste
 // spurTilgungen und hat keine eigene Uhr.
-func loescheVormerkungenUndRueckeNach(ctx context.Context, db SpurenDatenbank, schuelerIDs []string) (int64, error) {
+func LoescheVormerkungenUndRueckeNach(ctx context.Context, db SpurenDatenbank, schuelerIDs []string) (int64, error) {
 	rows, err := db.Query(ctx, `
 		DELETE FROM vormerkungen WHERE schueler_id = ANY($1::uuid[])
 		RETURNING bereitgestellt_exemplar_id, titel_id`, schuelerIDs)
@@ -145,6 +146,30 @@ func loescheVormerkungenUndRueckeNach(ctx context.Context, db SpurenDatenbank, s
 	// Erst nach dem Schließen von rows weiterschreiben; solange es offen ist, ist die
 	// Verbindung belegt.
 	return int64(len(freigaben)), rueckeNach(ctx, db, freigaben, time.Now())
+}
+
+// gibAbholfachFrei nimmt dem Leser, was für ihn im Abholfach liegt, und lässt den Nächsten
+// nachrücken. Seine Vormerkung geht zurück auf wartend und behält ihren Platz in der Schlange.
+// Gesperrt werden alle seine Vormerkungen: Eine, der eine Rückgabe gerade ein Exemplar zuteilt,
+// sähe sonst noch wartend aus.
+func gibAbholfachFrei(ctx context.Context, db SpurenDatenbank, leserID string) error {
+	rows, err := db.Query(ctx, `
+		WITH seine AS (
+			SELECT id, bereitgestellt_exemplar_id, titel_id FROM vormerkungen
+			WHERE schueler_id = $1
+			FOR UPDATE)
+		UPDATE vormerkungen v
+		SET status = 'wartend', bereitgestellt_exemplar_id = NULL, bereitgestellt_bis = NULL
+		FROM seine WHERE v.id = seine.id
+		RETURNING seine.bereitgestellt_exemplar_id, seine.titel_id`, leserID)
+	if err != nil {
+		return err
+	}
+	freigaben, err := sammleFreigaben(rows)
+	if err != nil {
+		return err
+	}
+	return rueckeNach(ctx, db, freigaben, time.Now())
 }
 
 // rueckeNach teilt jedes frei gewordene Exemplar dem Nächsten in der Warteschlange seines Titels

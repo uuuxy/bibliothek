@@ -150,9 +150,9 @@ func behandleAbgaenger(ctx context.Context, tx pgx.Tx, abgaengerIDs []string, ka
 		return nil
 	}
 
-	// Wartende Vormerkungen zuerst: Sie hielten begehrte Titel für die anderen besetzt.
-	if err := repository.LoescheWartendeVormerkungen(ctx, tx, abgaengerIDs); err != nil {
-		return err
+	// Vormerkungen zuerst: Sie hielten begehrte Titel und das Abholfach für die anderen besetzt.
+	if _, err := repository.LoescheVormerkungenUndRueckeNach(ctx, tx, abgaengerIDs); err != nil {
+		return fmt.Errorf("vormerkungen der abgänger: %w", err)
 	}
 
 	offeneAusleihen, err := repository.ZaehleOffeneAusleihenJeSchueler(ctx, tx, abgaengerIDs)

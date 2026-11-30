@@ -12,9 +12,9 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// LegeLeserInPapierkorb legt einen Leser in den Papierkorb: deleted_at wird gesetzt und der
-// Leser gesperrt. Seine Daten bleiben, damit sich ein versehentliches Löschen zurücknehmen
-// lässt; endgültig löscht LoescheLeserEndgueltig.
+// LegeLeserInPapierkorb legt einen Leser in den Papierkorb: deleted_at wird gesetzt, der Leser
+// gesperrt, und was für ihn im Abholfach liegt, bekommt der Nächste. Seine Daten bleiben, damit
+// sich ein versehentliches Löschen zurücknehmen lässt; endgültig löscht LoescheLeserEndgueltig.
 //
 // Die Tür ruft es mit der ID des Bearbeiters; ohne ID nennt der Eintrag SYSTEM.
 //
@@ -67,6 +67,11 @@ func (a *LeserAbfragen) LegeLeserInPapierkorb(ctx context.Context, leserID strin
 	}
 	if tag.RowsAffected() == 0 {
 		return fmt.Errorf("%w: %s", ErrLeserNichtGefunden, leserID)
+	}
+
+	// Nach der Sperre: So ist der Nächste, der das Exemplar bekommt, nie der Leser selbst.
+	if err := gibAbholfachFrei(ctx, tx, leserID); err != nil {
+		return fmt.Errorf("abholfach freigeben: %w", err)
 	}
 
 	// Beim Kollegium geht das Konto mit. Es bleibt nicht abgeschaltet stehen, weil die Adresse

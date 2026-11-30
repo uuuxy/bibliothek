@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"bibliothek/internal/pkg/schulzeit"
@@ -117,20 +118,27 @@ var sqlVersetzeSchueler = `
 			aktualisiert_am = CURRENT_TIMESTAMP
 		FROM calculated c
 		WHERE s.id = c.id
-		RETURNING c.is_graduating
+		RETURNING s.id, c.is_graduating
 	)
 	SELECT
 		COUNT(*) FILTER (WHERE is_graduating = false) AS versetzt,
-		COUNT(*) FILTER (WHERE is_graduating = true) AS abgaenger
+		COALESCE(array_agg(id::text) FILTER (WHERE is_graduating), '{}') AS abgaenger
 	FROM updated;
 `
 
 // VersetzeSchueler zählt die Klasse jedes aktiven Schülers, deren Name mit einem Jahrgang von 1
-// bis 13 beginnt, um eine Stufe hoch, macht die Abschlussklassen zu Abgängern und liefert beide Zahlen. zone
-// ist die Zeitzone der Schule; in ihr wird das Abgangsjahr bestimmt.
+// bis 13 beginnt, um eine Stufe hoch, macht die Abschlussklassen zu Abgängern und liefert beide Zahlen.
+// Die Vormerkungen der Abgänger enden wie im LUSD-Import. zone ist die Zeitzone der Schule; in ihr wird
+// das Abgangsjahr bestimmt.
 func VersetzeSchueler(ctx context.Context, db Datenbank, zone string) (versetzt, abgaenger int, err error) {
-	err = db.QueryRow(ctx, sqlVersetzeSchueler, zone).Scan(&versetzt, &abgaenger)
-	return versetzt, abgaenger, err
+	var abgaengerIDs []string
+	if err := db.QueryRow(ctx, sqlVersetzeSchueler, zone).Scan(&versetzt, &abgaengerIDs); err != nil {
+		return 0, 0, err
+	}
+	if _, err := LoescheVormerkungenUndRueckeNach(ctx, db, abgaengerIDs); err != nil {
+		return 0, 0, fmt.Errorf("vormerkungen der abgänger: %w", err)
+	}
+	return versetzt, len(abgaengerIDs), nil
 }
 
 // LadeKlassenAusserhalbDerVersetzung nennt die Klassen aktiver Schüler, die mit keinem Jahrgang
