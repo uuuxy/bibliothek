@@ -10,7 +10,6 @@
 	import VorschlagFeld from '../ui/VorschlagFeld.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { apiPut } from '../../apiFetch.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { ladeStandorte } from '../../utils/standorte.js';
 	import { anzahlText } from '../../utils/format.js';
@@ -85,16 +84,13 @@
 	onbestaetigen={speichern}
 >
 	<p class="text-sm text-on-surface-variant">Gilt für {exemplare(anzahl)}</p>
-	<!-- Ein Scan in das offene Feld wäre sonst der Standort der markierten Exemplare. -->
-	<div use:scanSchutz={() => {}}>
-		<VorschlagFeld
-			etikett="Standort"
-			bind:value={standort}
-			vorschlaege={vorhandene.map((s) => ({ wert: s.standort, zusatz: exemplare(s.anzahl) }))}
-			disabled={entfernen}
-			ungueltig={fehlt}
-			hint={fehlt ? 'Bitte einen Standort eintragen oder „Standort entfernen“ wählen' : ''}
-		/>
-	</div>
+	<VorschlagFeld
+		etikett="Standort"
+		bind:value={standort}
+		vorschlaege={vorhandene.map((s) => ({ wert: s.standort, zusatz: exemplare(s.anzahl) }))}
+		disabled={entfernen}
+		ungueltig={fehlt}
+		hint={fehlt ? 'Bitte einen Standort eintragen oder „Standort entfernen“ wählen' : ''}
+	/>
 	<Kaestchen bind:checked={entfernen} etikett="Standort entfernen" />
 </EingabeDialog>

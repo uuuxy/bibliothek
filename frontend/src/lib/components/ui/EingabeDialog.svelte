@@ -3,8 +3,8 @@
      das Umbenennen eines Schlagworts. M3 sieht für eine Eingabe, die ein- bis zweimal im Jahr
      vorkommt, einen Dialog vor („Dialogs … ask for a decision", Formulare dagegen für das,
      was man ständig ausfüllt).
-     Ein Formular: Enter bestätigt, Escape und „Abbrechen" schließen (Dialog.svelte trägt
-     escapeSchliesst). Der Fokus liegt beim Öffnen im ersten Feld. Die Aktion bleibt bedienbar:
+     Ein Formular: Enter bestätigt, das eines Scans nicht; Escape und „Abbrechen" schließen
+     (Dialog.svelte trägt escapeSchliesst). Der Fokus liegt beim Öffnen im ersten Feld. Die Aktion bleibt bedienbar:
      Ist die Eingabe nicht gültig, setzt der Klick verlangt, und das Feld nennt den Grund, wie
      in BuchFormular (M3 Dialogs: „Errors about the dialog fields should always appear inline
      where they occur"). Gesperrt ist sie nur, solange keine Wahl getroffen ist oder gesendet
@@ -14,6 +14,7 @@
 	import { tick } from 'svelte';
 	import Dialog from './Dialog.svelte';
 	import Button from './Button.svelte';
+	import { scanSchutz } from '../../utils/scanErkennung.js';
 
 	/** @type {{ open: boolean, titel: string, aktion: string, gueltig: boolean, gesperrt?: boolean, verlangt?: boolean, onclose: () => void, onbestaetigen: () => void, children: import('svelte').Snippet }} */
 	let {
@@ -54,7 +55,8 @@
 </script>
 
 <Dialog {open} {onclose} size="sm" beschriftetDurch={titelId}>
-	<form bind:this={formular} onsubmit={absenden} class="space-y-6 p-6">
+	<!-- Ein Scan in ein offenes Feld wäre sonst die Eingabe und sein Enter die Bestätigung. -->
+	<form bind:this={formular} onsubmit={absenden} use:scanSchutz={() => {}} class="space-y-6 p-6">
 		<h2 id={titelId} class="dialog-titel">{titel}</h2>
 		<div class="space-y-4">
 			{@render children()}

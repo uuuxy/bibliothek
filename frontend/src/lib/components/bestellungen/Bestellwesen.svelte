@@ -110,7 +110,7 @@
 			     Supporting pane: der Hauptbereich „occupies the majority of the window (typically
 			     about two-thirds)", der Nebenbereich daneben „Fixed (360 dp)"; ab xl 412 dp, die
 			     zweite Breite, die M3 für feste Bereiche nennt. Getrennt durch die senkrechte Linie
-			     wie auf der Signaturen-Seite; der Abstand entsteht aus der Polsterung beiderseits. -->
+			     wie im Reiter „Signaturen“; der Abstand entsteht aus der Polsterung beiderseits. -->
 			<div class="flex flex-col gap-y-6 lg:flex-row lg:items-start">
 				<div class="min-w-0 lg:flex-1 lg:pr-6">
 					<BestellEntwurf />
