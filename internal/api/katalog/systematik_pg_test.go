@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -16,9 +17,9 @@ import (
 )
 
 // systematikAnlegen ruft die Tür SachgruppeAnlegen und liefert den Recorder und die neue Kennung.
-func systematikAnlegen(t *testing.T, srv *Tueren, kuerzel, bezeichnung string) (*httptest.ResponseRecorder, string) {
+func systematikAnlegen(t *testing.T, srv *Tueren, bezeichnung string) (*httptest.ResponseRecorder, string) {
 	t.Helper()
-	koerper, err := json.Marshal(map[string]string{"kuerzel": kuerzel, "bezeichnung": bezeichnung})
+	koerper, err := json.Marshal(map[string]string{"bezeichnung": bezeichnung})
 	if err != nil {
 		t.Fatalf("Anfrage kodieren: %v", err)
 	}
@@ -34,53 +35,47 @@ func systematikAnlegen(t *testing.T, srv *Tueren, kuerzel, bezeichnung string) (
 	return rec, antwort["id"]
 }
 
-// TestSachgruppeAnlegen: Das Vokabular, aus dem das Buchformular die Signatur vorschlägt, lässt
-// sich über die Tür füllen; der Vorschlag hängt davon ab.
+// TestSachgruppeAnlegen: Ein Fach braucht nur seinen Namen. Das Kürzel, das die Spalte verlangt,
+// bildet das Programm; zwei Fächer, deren Kürzel gleich wäre, gibt es nebeneinander.
 func TestSachgruppeAnlegen(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	// Bezeichnung mit Anhang: Sie ist eindeutig, auch ohne Rücksicht auf Groß- und
-	// Kleinschreibung (Migration 078), und andere Testpakete legen in derselben Datenbank schon
-	// „Deutsch" an.
+	// Mit Anhang: Die Bezeichnung ist eindeutig, auch ohne Rücksicht auf Groß- und Kleinschreibung
+	// (Migration 078), und andere Testpakete legen in derselben Datenbank schon „Deutsch" an.
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano()%100000)
-	kuerzel := "Deu" + suffix
-	bezeichnung := "Deutsch" + suffix
+	bezeichnung := "Klimakunde " + suffix
+	ohneLuecken := "DeutschAlsFremdsprache" + suffix
 	t.Cleanup(func() {
-		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE kuerzel LIKE 'Deu%'`)
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE bezeichnung IN ($1, $2)`, bezeichnung, ohneLuecken)
 	})
 
-	rec, id := systematikAnlegen(t, srv, "  "+kuerzel+"  ", "  "+bezeichnung+"  ")
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("Anlegen: Status %d, Koerper %s", rec.Code, rec.Body.String())
+	rec, id := systematikAnlegen(t, srv, "  "+bezeichnung+"  ")
+	if rec.Code != http.StatusCreated || id == "" {
+		t.Fatalf("Anlegen: Status %d, Kennung %q, Körper %s", rec.Code, id, rec.Body.String())
 	}
-	if id == "" {
-		t.Fatal("keine ID zurueckgegeben")
-	}
-
-	// Ohne Leerzeichen am Rand gespeichert: Ein Kürzel mit Leerzeichen am Rand landete sonst als
-	// Anfang der Signatur am Buchrücken und passte zu keinem Regalbereich mehr.
-	var gespeichert string
+	var gespeichert, kuerzel string
 	if err := pool.QueryRow(ctx,
-		`SELECT kuerzel FROM systematik_kategorien WHERE id = $1::uuid`, id).Scan(&gespeichert); err != nil {
-		t.Fatalf("Kuerzel lesen: %v", err)
+		`SELECT bezeichnung, kuerzel FROM systematik_kategorien WHERE id = $1::uuid`, id).Scan(&gespeichert, &kuerzel); err != nil {
+		t.Fatalf("Fach lesen: %v", err)
 	}
-	if gespeichert != kuerzel {
-		t.Errorf("Kuerzel nicht getrimmt gespeichert: %q", gespeichert)
-	}
-
-	// Doppeltes Kürzel: 409, nicht 500.
-	rec, _ = systematikAnlegen(t, srv, kuerzel, "Deutsch nochmal")
-	if rec.Code != http.StatusConflict {
-		t.Errorf("doppeltes Kuerzel = %d, erwartet 409", rec.Code)
+	if gespeichert != bezeichnung || kuerzel != "DeutschalsFremdsprache"+suffix {
+		t.Errorf("gespeichert: %q mit Kürzel %q", gespeichert, kuerzel)
 	}
 
-	// Kürzel mit Leerzeichen: 400. Die Signatur wird am Leerzeichen in Regalbereiche
-	// geschnitten; ein Kürzel mit Leerzeichen zerlegte genau diese Grenze.
-	rec, _ = systematikAnlegen(t, srv, "Deu Neu", "Kaputt")
-	if rec.Code != http.StatusBadRequest {
-		t.Errorf("Kuerzel mit Leerzeichen = %d, erwartet 400", rec.Code)
+	for name, f := range map[string]struct {
+		bezeichnung string
+		status      int
+	}{
+		"doppelt":                       {bezeichnung, http.StatusConflict},
+		"doppelt, anders geschrieben":   {strings.ToUpper(bezeichnung), http.StatusConflict},
+		"ohne Namen":                    {"   ", http.StatusBadRequest},
+		"gleiches Kürzel, anderer Name": {ohneLuecken, http.StatusCreated},
+	} {
+		if rec, _ := systematikAnlegen(t, srv, f.bezeichnung); rec.Code != f.status {
+			t.Errorf("%s: Status %d, erwartet %d: %s", name, rec.Code, f.status, rec.Body.String())
+		}
 	}
 }
 
@@ -96,7 +91,7 @@ func TestSachgruppeLoeschenGeschuetzt(t *testing.T) {
 
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano()%100000)
 	bezeichnung := "Erdkunde" + suffix
-	_, id := systematikAnlegen(t, srv, "Ek"+suffix, bezeichnung)
+	_, id := systematikAnlegen(t, srv, bezeichnung)
 	if id == "" {
 		t.Fatal("Sachgruppe konnte nicht angelegt werden")
 	}
@@ -148,8 +143,7 @@ func TestSachgruppeLoeschenGeschuetzt(t *testing.T) {
 
 // TestSachgruppeAendern_ZiehtTitelMit: Wird eine Sachgruppe umbenannt, wandert die neue
 // Bezeichnung auf die Titel (buecher_titel.subject); sonst blieben sie still auf dem alten
-// Fachnamen und fielen aus der Auswahl der Fächer. Die Signatur (Kürzel am Buchrücken) bleibt
-// unberührt.
+// Fachnamen und fielen aus der Auswahl der Fächer. Die Signatur am Buchrücken bleibt unberührt.
 func TestSachgruppeAendern_ZiehtTitelMit(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
@@ -158,7 +152,7 @@ func TestSachgruppeAendern_ZiehtTitelMit(t *testing.T) {
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano()%100000)
 	alt := "Biologie" + suffix
 	neu := "Naturwissenschaften" + suffix
-	_, id := systematikAnlegen(t, srv, "Bio"+suffix, alt)
+	_, id := systematikAnlegen(t, srv, alt)
 	if id == "" {
 		t.Fatal("Sachgruppe konnte nicht angelegt werden")
 	}
@@ -186,8 +180,8 @@ func TestSachgruppeAendern_ZiehtTitelMit(t *testing.T) {
 		t.Fatalf("Titel anlegen: %v", err)
 	}
 
-	// Umbenennen (Kürzel unverändert, nur Bezeichnung).
-	koerper, err := json.Marshal(map[string]string{"kuerzel": "Bio" + suffix, "bezeichnung": neu})
+	// Umbenennen.
+	koerper, err := json.Marshal(map[string]string{"bezeichnung": neu})
 	if err != nil {
 		t.Fatalf("Anfrage kodieren: %v", err)
 	}
@@ -247,18 +241,18 @@ func TestSachgruppeAendern_UnbekanntUndDoppelt(t *testing.T) {
 
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano()%100000)
 	t.Cleanup(func() {
-		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE kuerzel LIKE 'Dop%'`)
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE bezeichnung LIKE 'Doppelt %'`)
 	})
-	if rec, _ := systematikAnlegen(t, srv, "DopA"+suffix, "Doppelt A "+suffix); rec.Code != http.StatusCreated {
+	if rec, _ := systematikAnlegen(t, srv, "Doppelt A "+suffix); rec.Code != http.StatusCreated {
 		t.Fatalf("erste Sachgruppe: Status %d, %s", rec.Code, rec.Body.String())
 	}
-	rec, zweite := systematikAnlegen(t, srv, "DopB"+suffix, "Doppelt B "+suffix)
+	rec, zweite := systematikAnlegen(t, srv, "Doppelt B "+suffix)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("zweite Sachgruppe: Status %d, %s", rec.Code, rec.Body.String())
 	}
-	aendere := func(id, kuerzel, bezeichnung string) *httptest.ResponseRecorder {
+	aendere := func(id, bezeichnung string) *httptest.ResponseRecorder {
 		t.Helper()
-		koerper, err := json.Marshal(map[string]string{"kuerzel": kuerzel, "bezeichnung": bezeichnung})
+		koerper, err := json.Marshal(map[string]string{"bezeichnung": bezeichnung})
 		if err != nil {
 			t.Fatalf("Anfrage kodieren: %v", err)
 		}
@@ -269,10 +263,10 @@ func TestSachgruppeAendern_UnbekanntUndDoppelt(t *testing.T) {
 		return rec
 	}
 
-	if rec := aendere("00000000-0000-0000-0000-00000000dead", "DopC"+suffix, "Doppelt C "+suffix); rec.Code != http.StatusNotFound {
+	if rec := aendere("00000000-0000-0000-0000-00000000dead", "Doppelt C "+suffix); rec.Code != http.StatusNotFound {
 		t.Errorf("unbekannte Sachgruppe: Status %d, erwartet 404: %s", rec.Code, rec.Body.String())
 	}
-	if rec := aendere(zweite, "DopB"+suffix, "Doppelt A "+suffix); rec.Code != http.StatusConflict {
+	if rec := aendere(zweite, "doppelt a "+suffix); rec.Code != http.StatusConflict {
 		t.Errorf("schon vergebene Bezeichnung: Status %d, erwartet 409: %s", rec.Code, rec.Body.String())
 	}
 	var bezeichnung string

@@ -64,19 +64,18 @@ func sichereEinFach(ctx context.Context, db fachSchreiber, fach string) (string,
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return "", fmt.Errorf("fach %q nachschlagen fehlgeschlagen: %w", fach, err)
 		}
-		if err := registriereFach(ctx, db, fach); err != nil {
+		if _, err := registriereFach(ctx, db, fach); err != nil {
 			return "", fmt.Errorf("fach %q registrieren fehlgeschlagen: %w", fach, err)
 		}
 	}
 	return "", fmt.Errorf("fach %q nach registrierung nicht auffindbar", fach)
 }
 
-// registriereFach legt das Fach als Sachgruppe an. Kürzel-Kandidat ist die Bezeichnung
-// ohne Leerzeichen (Kürzel bilden Signatur-Vorschläge und dürfen keine tragen, siehe
-// sachgruppeAnfrage.pruefe in internal/api/katalog); kollidiert er mit einem bestehenden Kürzel,
-// entscheidet ein Hash-Suffix. Der Konflikt auf lower(bezeichnung) ist dagegen das
-// benigne Rennen zweier Importe — DO NOTHING, der Aufrufer liest danach den Gewinner.
-func registriereFach(ctx context.Context, db fachSchreiber, fach string) error {
+// registriereFach legt das Fach als Sachgruppe an und sagt, ob es neu ist. Das Kürzel zeigt niemand;
+// die Spalte verlangt nur, dass es eindeutig ist. Kandidat ist die Bezeichnung ohne Leerzeichen;
+// kollidiert er mit einem bestehenden Kürzel, entscheidet ein Hash-Suffix. Der Konflikt auf
+// lower(bezeichnung) heißt: Das Fach gibt es schon, etwa vom anderen zweier Importe.
+func registriereFach(ctx context.Context, db fachSchreiber, fach string) (bool, error) {
 	// ON CONFLICT ohne Ziel übergeht auch ein besetztes Kürzel, statt zu scheitern: Ein Fehler
 	// bräche die Transaktion der Importe ab, und der zweite Versuch mit Endung käme nie an (25P02).
 	const einfuegen = `
@@ -87,7 +86,7 @@ func registriereFach(ctx context.Context, db fachSchreiber, fach string) error {
 	kuerzel := kuerzeRunen(strings.ReplaceAll(fach, " ", ""), 50)
 	tag, err := db.Exec(ctx, einfuegen, kuerzel, fach)
 	if err != nil || tag.RowsAffected() == 1 {
-		return err
+		return err == nil, err
 	}
 
 	// Nichts angelegt: Das Kürzel ist besetzt, oder die Bezeichnung gibt es schon. Im zweiten
@@ -95,8 +94,8 @@ func registriereFach(ctx context.Context, db fachSchreiber, fach string) error {
 	h := sha256.Sum256([]byte(strings.ToLower(fach)))
 	suffix := fmt.Sprintf("~%x", h[:4]) // "~" + 8 Hex-Zeichen
 	kuerzel = kuerzeRunen(kuerzel, 50-len(suffix)) + suffix
-	_, err = db.Exec(ctx, einfuegen, kuerzel, fach)
-	return err
+	tag, err = db.Exec(ctx, einfuegen, kuerzel, fach)
+	return err == nil && tag.RowsAffected() == 1, err
 }
 
 // kuerzeRunen kappt auf grenze Zeichen (nicht Bytes — VARCHAR zählt Zeichen, und ein

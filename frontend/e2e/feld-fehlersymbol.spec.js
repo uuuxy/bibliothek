@@ -70,40 +70,23 @@ async function symbolStehtVorKnoepfen(feld, knoepfe, vorher, wo) {
 	}).toPass({ timeout: 5000 });
 }
 
-test('Signaturen: Symbol im Formular und in der Tabelle; wer tippt, bleibt im Feld', async ({
-	page
-}) => {
-	seedSQL(
-		`INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ('F${s}', 'Fehlersymbol ${s}');`
-	);
-	try {
-		await uiLogin(page);
-		await gehZu(page, '/signaturen');
-		const kuerzel = page.locator('#sys-kuerzel');
-		await page.getByRole('button', { name: 'Anlegen' }).click();
-		await expect(kuerzel).toHaveAttribute('aria-invalid', 'true');
-		await symbolStehtImFeld(kuerzel, 'Kürzel');
-		await symbolStehtImFeld(page.locator('#sys-bezeichnung'), 'Bezeichnung');
+test('Signatur anlegen: Symbol in beiden Feldern; wer tippt, bleibt im Feld', async ({ page }) => {
+	await uiLogin(page);
+	await gehZu(page, '/signaturen');
+	await page.getByRole('button', { name: 'Signatur anlegen' }).click();
+	const kuerzel = page.locator('#signatur-kuerzel');
+	await page.getByRole('button', { name: 'Anlegen', exact: true }).click();
+	await expect(kuerzel).toHaveAttribute('aria-invalid', 'true');
+	await symbolStehtImFeld(kuerzel, 'Kürzel');
+	await symbolStehtImFeld(page.locator('#signatur-name'), 'Name');
 
-		// Der Fehler geht mit dem ersten Zeichen; das Feld wird dabei nicht neu gebaut.
-		await expect(kuerzel).toBeFocused();
-		await page.keyboard.type('Fs');
-		await expect(kuerzel).not.toHaveAttribute('aria-invalid');
-		await expect(kuerzel).toHaveValue('Fs');
-		await expect(kuerzel).toBeFocused();
-		expect((await miss(kuerzel)).symbol).toBeNull();
-
-		// In der Tabelle ist das Feld 96 px breit; die Zelle ist breiter.
-		const zeile = page.getByRole('row').filter({ hasText: `Fehlersymbol ${s}` });
-		await zeile.getByRole('button', { name: 'Bearbeiten' }).click();
-		const tabellenKuerzel = page.locator('#sys-aendern-kuerzel');
-		await tabellenKuerzel.fill('');
-		await page.getByRole('button', { name: 'Speichern', exact: true }).click();
-		await expect(tabellenKuerzel).toHaveAttribute('aria-invalid', 'true');
-		await symbolStehtImFeld(tabellenKuerzel, 'Kürzel in der Tabelle');
-	} finally {
-		seedSQL(`DELETE FROM systematik_kategorien WHERE kuerzel = 'F${s}';`);
-	}
+	// Der Fehler geht mit dem ersten Zeichen; das Feld wird dabei nicht neu gebaut.
+	await expect(kuerzel).toBeFocused();
+	await page.keyboard.type('Fs');
+	await expect(kuerzel).not.toHaveAttribute('aria-invalid');
+	await expect(kuerzel).toHaveValue('Fs');
+	await expect(kuerzel).toBeFocused();
+	expect((await miss(kuerzel)).symbol).toBeNull();
 });
 
 test('Buchmaske: Das Symbol steht vor den Knöpfen der ISBN, die Knöpfe bleiben stehen', async ({

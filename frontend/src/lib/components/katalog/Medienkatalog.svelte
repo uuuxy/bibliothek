@@ -4,48 +4,51 @@
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import GeraeteVerwaltung from './GeraeteVerwaltung.svelte';
+	import Signaturen from '../signaturen/Signaturen.svelte';
+	import Faecher from './Faecher.svelte';
 	import Reiter from '../ui/Reiter.svelte';
 	import { darfVerwerfen } from '../../stores/verlassenSchutz.svelte.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
+	import { hatRecht } from '../../menue.js';
 
-	// Wer mit einem Titel zum Bearbeiten kommt, beginnt in der Titel-Verwaltung: Der Katalog
-	// stünde sonst einen Takt lang da und lüde dabei seine ganze Liste.
-	let aktiverReiter = $state(appState.requestAdminView ? 'admin' : 'catalog'); // "catalog" | "admin" | "geraete"
-
-	$effect(() => {
-		if (appState.requestAdminView) {
-			aktiverReiter = 'admin';
-			appState.requestAdminView = false;
-		}
-	});
+	// Die Fächer sind nur zum Pflegen da; gewählt werden sie am Buch.
+	const darfPflegen = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	const reiter = $derived([
+		{ id: 'catalog', label: 'Suche & Filter' },
+		{ id: 'admin', label: 'Titel-Verwaltung' },
+		{ id: 'signaturen', label: 'Signaturen' },
+		...(darfPflegen ? [{ id: 'faecher', label: 'Fächer' }] : []),
+		{ id: 'geraete', label: 'Geräte' }
+	]);
 
 	// Ein anderer Reiter baut die Titel-Verwaltung ab. Ungespeichertes ihrer Maske fragt vorher,
 	// über denselben Wächter wie der Wechsel der Seite (uiStore.verlassenSperre).
 	/** @param {string} id */
 	async function waehleReiter(id) {
-		if (id === aktiverReiter || !(await darfVerwerfen())) return;
-		aktiverReiter = id;
+		if (id === appState.katalogReiter || !(await darfVerwerfen())) return;
+		appState.katalogReiter = id;
 	}
 </script>
 
 <Seitenrahmen>
 	<Reiter
 		etikett="Medienkatalog Navigation"
-		aktiv={aktiverReiter}
+		aktiv={appState.katalogReiter}
 		onwahl={waehleReiter}
-		reiter={[
-			{ id: 'catalog', label: 'Suche & Filter' },
-			{ id: 'admin', label: 'Titel-Verwaltung' },
-			{ id: 'geraete', label: 'Geräte' }
-		]}
+		{reiter}
 	/>
 
 	<!-- Content -->
 	<div class="w-full">
-		{#if aktiverReiter === 'catalog'}
+		{#if appState.katalogReiter === 'catalog'}
 			<KatalogSuche />
-		{:else if aktiverReiter === 'admin'}
+		{:else if appState.katalogReiter === 'admin'}
 			<TitelVerwaltung />
-		{:else if aktiverReiter === 'geraete'}
+		{:else if appState.katalogReiter === 'signaturen'}
+			<Signaturen />
+		{:else if appState.katalogReiter === 'faecher'}
+			<Faecher />
+		{:else if appState.katalogReiter === 'geraete'}
 			<GeraeteVerwaltung />
 		{/if}
 	</div>

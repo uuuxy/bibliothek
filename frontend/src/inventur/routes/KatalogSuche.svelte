@@ -118,7 +118,7 @@
 						// (TitelVerwaltung: appState.bookToEdit) — unabhängig davon, ob sie in
 						// dieser Sitzung schon einmal offen war.
 						appState.bookToEdit = book;
-						appState.requestAdminView = true;
+						appState.katalogReiter = 'admin';
 					}
 				: undefined}
 		/>

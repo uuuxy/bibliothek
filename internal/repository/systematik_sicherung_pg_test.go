@@ -2,8 +2,11 @@ package repository_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5"
 
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
@@ -59,5 +62,34 @@ func TestStelleFaecherSicher_KuerzelBesetztInDerTransaktion(t *testing.T) {
 	}
 	if !strings.HasPrefix(kuerzel, "Kollisionsprobe~") {
 		t.Errorf("Kürzel des neuen Fachs = %q, erwartet „Kollisionsprobe~“ mit Endung", kuerzel)
+	}
+}
+
+// Ein anderer Platz kann das Fach löschen, während hier sein neuer Name ankommt. Das ist kein Erfolg:
+// Wer umbenennt, erfährt, dass es das Fach nicht mehr gibt.
+func TestBenenneSachgruppeUm_UnbekannteKennung(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	id, err := repository.LegeSachgruppeAn(ctx, pool, "Umbenennprobe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE bezeichnung LIKE 'Umbenennprobe%'`)
+	})
+	if err := repository.BenenneSachgruppeUm(ctx, pool, id, "Umbenennprobe neu"); err != nil {
+		t.Errorf("vorhandenes Fach: %v", err)
+	}
+	if err := repository.LoescheSachgruppe(ctx, pool, id); err != nil {
+		t.Fatal(err)
+	}
+	if err := repository.BenenneSachgruppeUm(ctx, pool, id, "Umbenennprobe wieder"); !errors.Is(err, pgx.ErrNoRows) {
+		t.Errorf("gelöschtes Fach: %v, erwartet pgx.ErrNoRows", err)
+	}
+	if _, err := repository.LegeSachgruppeAn(ctx, pool, "Umbenennprobe"); err != nil {
+		t.Errorf("noch einmal anlegen: %v", err)
+	}
+	if _, err := repository.LegeSachgruppeAn(ctx, pool, "umbenennprobe"); !errors.Is(err, repository.ErrSachgruppeVorhanden) {
+		t.Errorf("dasselbe Fach, klein geschrieben: %v, erwartet ErrSachgruppeVorhanden", err)
 	}
 }

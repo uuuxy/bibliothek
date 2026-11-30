@@ -21,7 +21,14 @@ import { beobachteDatenanfragen, warteAufInhalt, pruefeNichtZuFruehGemessen } fr
 // müsste man die Deckung zusammenrechnen, und ein geratener Wert wäre schlimmer als kein
 // Wert — er würde entweder Fehlalarm schlagen oder echte Fälle verstecken. Die Zahl der
 // übersprungenen Knoten steht in der Ausgabe, damit die Lücke sichtbar bleibt.
-const SEITEN = ['Mahnwesen', 'Medienkatalog', 'Leserdatei', 'Bestellungen', 'Signaturen'];
+/** Menüpunkt, dazu ein Reiter darin. @type {[string, string?][]} */
+const SEITEN = [
+	['Mahnwesen'],
+	['Medienkatalog'],
+	['Leserdatei'],
+	['Bestellungen'],
+	['Medienkatalog', 'Signaturen']
+];
 
 // Der Test bringt seinen Bestellbedarf selbst mit (wie bestellung-erreichbar.spec.js):
 // Die Liveness-Schwelle unten (> 300 Textknoten) hing sonst an Daten, die ANDERE Tests
@@ -62,14 +69,16 @@ test('Text erfüllt den WCAG-AA-Mindestkontrast', async ({ page }) => {
 	let geprueft = 0;
 	let uebersprungen = 0;
 
-	for (const seite of SEITEN) {
+	for (const [menue, reiter] of SEITEN) {
+		const seite = reiter ?? menue;
 		// Ohne Wächter „wenn vorhanden": Fehlt ein Menüpunkt, fehlt eine Messung, und der
 		// Test wird rot statt die Seite zu überspringen.
-		const ziel = menuepunkt(page, seite);
+		const ziel = menuepunkt(page, menue);
 		await ziel.click();
 		// Auf den Navigationszustand warten, nicht auf eine Zeitspanne: Die Seite muss
 		// wirklich stehen, sonst misst der Test den vorigen Bildschirm.
 		await expect(ziel).toHaveAttribute('aria-current', 'page');
+		if (reiter) await page.getByRole('tab', { name: reiter }).click();
 		await page.locator('main').first().waitFor();
 		const gemessen = await warteAufInhalt(anfragen, zaehle);
 

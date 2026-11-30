@@ -115,7 +115,7 @@ func TestSachgruppeAendern_ZiehtOffeneInventurMit(t *testing.T) {
 
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano()%1000000)
 	alt, neu := "Physik"+suffix, "Astrophysik"+suffix
-	_, id := systematikAnlegen(t, srv, "Phy"+suffix, alt)
+	_, id := systematikAnlegen(t, srv, alt)
 	if id == "" {
 		t.Fatal("Sachgruppe konnte nicht angelegt werden")
 	}
@@ -136,7 +136,7 @@ func TestSachgruppeAendern_ZiehtOffeneInventurMit(t *testing.T) {
 		t.Fatalf("abgeschlossene Session anlegen: %v", err)
 	}
 
-	koerper, err := json.Marshal(map[string]string{"kuerzel": "Phy" + suffix, "bezeichnung": neu})
+	koerper, err := json.Marshal(map[string]string{"bezeichnung": neu})
 	if err != nil {
 		t.Fatalf("Anfrage kodieren: %v", err)
 	}

@@ -1,6 +1,6 @@
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, requestAdminView: boolean }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSignatur: string }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -11,8 +11,17 @@ export const appState = $state({
 	adminAuthenticated: false,
 	triggerStudentScan: '',
 	bookToEdit: null,
-	requestAdminView: false
+	// Der Reiter des Medienkatalogs und die dort gewählte Signatur: Der Weg zurück aus der Buchakte
+	// führt wieder dorthin.
+	katalogReiter: 'catalog',
+	katalogSignatur: ''
 });
+
+/** Wer den Medienkatalog verlassen hat, beginnt dort das nächste Mal vorn. */
+export function beginneKatalogVorn() {
+	appState.katalogReiter = 'catalog';
+	appState.katalogSignatur = '';
+}
 
 /**
  * Delegiert an das globale Toast-System der Haupt-App (SnackbarAnzeige in

@@ -26,7 +26,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn()
 }));
 vi.mock('../../../inventur/lib/store.svelte.js', () => ({
-	appState: { selectedBook: null, bookToEdit: null, requestAdminView: false, activeBookId: null },
+	appState: { selectedBook: null, bookToEdit: null, katalogReiter: 'catalog', activeBookId: null },
 	melde: vi.fn()
 }));
 vi.mock('../../stores/uiStore.svelte.js', () => ({ uiStore: { activeTab: 'book_detail' } }));

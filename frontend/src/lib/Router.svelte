@@ -2,7 +2,7 @@
 	import { authStore } from './stores/authStore.svelte.js';
 	import { uiStore } from './stores/uiStore.svelte.js';
 	import { leerlaufSperre } from './stores/leerlaufSperre.svelte.js';
-	import { appState } from '../inventur/lib/store.svelte.js';
+	import { appState, beginneKatalogVorn } from '../inventur/lib/store.svelte.js';
 	import { erlaubteBildschirme, bildschirmGesperrt } from './menue.js';
 	import { escapeGehoertJemandAnderem } from './escapeRegel.js';
 
@@ -14,7 +14,6 @@
 	import Medienkatalog from './components/katalog/Medienkatalog.svelte';
 	import Bestandsbuecher from './components/bestand/Bestandsbuecher.svelte';
 	import BestellBerichte from './components/bestellungen/BestellBerichte.svelte';
-	import Signaturen from './components/signaturen/Signaturen.svelte';
 	import Statistik from './components/statistik/Statistik.svelte';
 	import Schuelerdatei from './components/leser/Schuelerdatei.svelte';
 	import Schulklassen from './components/leser/Schulklassen.svelte';
@@ -62,6 +61,9 @@
 			if (bildschirmGesperrt(uiStore.activeTab, erlaubt)) {
 				uiStore.activeTab = [...erlaubt][0] ?? 'kiosk';
 			}
+
+			// Aus der Buchakte zurück steht der Katalog, wie er war; von anderswo beginnt er vorn.
+			if (!['media_catalog', 'book_detail'].includes(uiStore.activeTab)) beginneKatalogVorn();
 
 			const targetPath = currentTargetPath();
 			if (targetPath && path !== targetPath) {
@@ -128,8 +130,6 @@
 		<BestellBerichte />
 	{:else if uiStore.activeTab === 'bestandsbuecher'}
 		<div class="w-full animate-fade-in"><Bestandsbuecher /></div>
-	{:else if uiStore.activeTab === 'signaturen'}
-		<div class="w-full animate-fade-in"><Signaturen /></div>
 	{:else if uiStore.activeTab === 'inventory'}
 		<div class="w-full animate-fade-in"><Inventur /></div>
 	{:else if uiStore.activeTab === 'students_dir'}

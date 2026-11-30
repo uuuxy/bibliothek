@@ -118,7 +118,6 @@ export const menueGruppen = [
 		name: 'Bibliothek',
 		items: [
 			{ id: 'media_catalog', label: 'Medienkatalog', icon: 'catalog', permission: 'view_books' },
-			{ id: 'signaturen', label: 'Signaturen', icon: 'book', permission: 'view_books' },
 			{ id: 'druck-center', label: 'Druck-Center', icon: 'printer', permissions: DRUCK_RECHTE },
 			{
 				// view_books, nicht manage_users: Wer den Bestand sehen darf, sieht auch die

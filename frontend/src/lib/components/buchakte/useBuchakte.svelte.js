@@ -132,7 +132,7 @@ export function useBuchakte() {
 	function bearbeiteTitel() {
 		if (!buch) return;
 		appState.bookToEdit = buch;
-		appState.requestAdminView = true;
+		appState.katalogReiter = 'admin';
 		uiStore.activeTab = 'media_catalog';
 		appState.activeBookId = null;
 	}
