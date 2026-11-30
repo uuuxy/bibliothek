@@ -51,9 +51,11 @@ func (v *Verbindung) UebernimmMailKonfig(ctx context.Context) error {
 		return nil
 	}
 
+	// Ohne Benutzer gehört ein Passwort zu keinem Zugang, wie beim Speichern in der Oberfläche.
+	umgebungBenutzer := strings.TrimSpace(os.Getenv("SMTP_USER"))
 	passwort := os.Getenv("SMTP_PASSWORD")
 	var verschluesselt []byte
-	if passwort != "" {
+	if passwort != "" && umgebungBenutzer != "" {
 		verschluesselt, err = crypto.Verschluessele([]byte(passwort))
 		if err != nil {
 			return err
@@ -66,7 +68,7 @@ func (v *Verbindung) UebernimmMailKonfig(ctx context.Context) error {
 	}
 	absender := strings.TrimSpace(os.Getenv("SMTP_FROM"))
 	if absender == "" {
-		absender = strings.TrimSpace(os.Getenv("SMTP_USER"))
+		absender = umgebungBenutzer
 	}
 
 	tag, err := v.Pool.Exec(ctx, `
@@ -75,7 +77,7 @@ func (v *Verbindung) UebernimmMailKonfig(ctx context.Context) error {
 		    smtp_password_encrypted = COALESCE($4, smtp_password_encrypted),
 		    sender_email = COALESCE(NULLIF($5, ''), sender_email)
 		WHERE id = 1
-	`, umgebungHost, umgebungPort, os.Getenv("SMTP_USER"), verschluesselt, absender)
+	`, umgebungHost, umgebungPort, umgebungBenutzer, verschluesselt, absender)
 	if err != nil {
 		return err
 	}

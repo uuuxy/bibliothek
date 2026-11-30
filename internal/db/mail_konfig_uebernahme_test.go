@@ -53,6 +53,31 @@ func TestUebernimmMailKonfig_UmgebungBeiUnangetasteterVorgabe(t *testing.T) {
 	}
 }
 
+// Ohne Benutzer wird nicht angemeldet; ein Passwort daneben gehört zu keinem Zugang und bleibt weg, wie
+// beim Speichern in der Oberfläche (repository.MailEinstellungsAbfragen.Schreibe).
+func TestUebernimmMailKonfig_OhneBenutzerOhnePasswort(t *testing.T) {
+	t.Setenv("APP_ENCRYPTION_KEY", testSchluessel)
+	t.Setenv("SMTP_HOST", "relay.schule.de")
+	t.Setenv("SMTP_PORT", "25")
+	t.Setenv("SMTP_USER", "  ")
+	t.Setenv("SMTP_PASSWORD", "geheim123")
+	t.Setenv("SMTP_FROM", "bibliothek@schule.de")
+
+	database, mock := uebernahmePool(t)
+	mock.ExpectQuery(`SELECT smtp_host`).
+		WillReturnRows(gespeicherteZeile(schemaVorgabeHost, schemaVorgabePort, "", nil))
+	mock.ExpectExec(`UPDATE mail_settings_config`).
+		WithArgs("relay.schule.de", "25", "", []byte(nil), "bibliothek@schule.de").
+		WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+
+	if err := database.UebernimmMailKonfig(context.Background()); err != nil {
+		t.Fatalf("UebernimmMailKonfig: %v", err)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("Übernahme ist nicht passiert: %v", err)
+	}
+}
+
 // Ist in der Oberfläche gespeichert, gilt diese Eingabe; sonst überschriebe jedes Update die
 // Konfiguration der Schule.
 func TestUebernimmMailKonfig_LaesstGespeicherteKonfigurationInRuhe(t *testing.T) {
