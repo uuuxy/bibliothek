@@ -45,8 +45,8 @@ func TestSachgruppeAnlegen(t *testing.T) {
 	// Mit Anhang: Die Bezeichnung ist eindeutig, auch ohne Rücksicht auf Groß- und Kleinschreibung
 	// (Migration 078), und andere Testpakete legen in derselben Datenbank schon „Deutsch" an.
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano()%100000)
-	bezeichnung := "Klimakunde " + suffix
-	ohneLuecken := "DeutschAlsFremdsprache" + suffix
+	bezeichnung := "Kochen im Garten " + suffix
+	ohneLuecken := "KochenimGarten" + suffix
 	t.Cleanup(func() {
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE bezeichnung IN ($1, $2)`, bezeichnung, ohneLuecken)
 	})
@@ -60,7 +60,7 @@ func TestSachgruppeAnlegen(t *testing.T) {
 		`SELECT bezeichnung, kuerzel FROM systematik_kategorien WHERE id = $1::uuid`, id).Scan(&gespeichert, &kuerzel); err != nil {
 		t.Fatalf("Fach lesen: %v", err)
 	}
-	if gespeichert != bezeichnung || kuerzel != "DeutschalsFremdsprache"+suffix {
+	if gespeichert != bezeichnung || kuerzel != ohneLuecken {
 		t.Errorf("gespeichert: %q mit Kürzel %q", gespeichert, kuerzel)
 	}
 
