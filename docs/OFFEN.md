@@ -88,7 +88,10 @@ Nur, was kein Test leisten kann.
 - [x] Leserakte: Cover der Ausleihen so groß, dass man das Buch erkennt, und die Zahl der Ausleihen
   rechts neben die Reiter.
 - [ ] Anmeldung: den Fokus ohne Verzögerung setzen; heute stört er zufällig die Browser-Tests. (5.213)
-- [ ] Fünf Vorschläge zur Vereinheitlichung am Code prüfen und das Ergebnis vorlegen. (5.214)
+- [x] Fünf Vorschläge zur Vereinheitlichung am Code prüfen und das Ergebnis vorlegen. (5.214)
+- [ ] Verwaltungsprotokoll: entscheiden, ob auch die 23 Aktionen ohne Adresse des Arbeitsplatzes sie
+  bekommen; FACHKONZEPT 10 und das Verzeichnis sagen sie für alle zu. (5.216)
+- [ ] „Verlust oder Schaden melden“ zu einer Ausleihe, die es nicht mehr gibt, antwortet mit 500. (5.215)
 - [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
   Firefox statt des M3-Rings; nur auf Auftrag, vorher Bild. (5.204)
 - [x] Mahnbrief bei volljährigen Schülern: Er geht an „Eltern von …“, Bescheid und
@@ -147,14 +150,24 @@ zurück, und das Passwort landet im E-Mail-Feld (gemessen: ein Lauf von vierzig)
 langsamer; betroffen sind die Browser-Tests, die dann zufällig scheitern. Abhilfe: den Fokus beim
 Aufbau setzen statt nach einer Zeit, danach die Anmeldung vierzigmal ohne Pause durchlaufen.
 
-### 5.214 Vorschläge zur Vereinheitlichung prüfen
+### 5.215 Schaden melden, nachdem die Ausleihe weg ist
 
-Vorgeschlagen ist, sechs Dinge programmweit auf einen Weg zu bringen: Live-Signale, die Sicht
-`schueler` mit dem Papierkorb, Fehlerantworten über `apierrors.MitFehlerantwort`, Einträge im
-Verwaltungsprotokoll, HTTP-Aufrufe der Oberfläche und Abfragen im Router. Die Live-Signale hält
-inzwischen `pruefung/live_signal_ratsche_test.go`; die übrigen fünf sind nicht geprüft. Nächster
-Schritt: je Vorschlag die genannten Stellen nachlesen, zählen, was heute schadet, und den Aufwand
-nennen. Gebaut wird nur auf Auftrag.
+Löscht ein anderer Platz den Titel samt Ausleihe, während der Dialog offen ist, findet
+`SchadensAbfragen.Melde` keine Zeile, und die Tür antwortet mit 500 statt mit einem Konflikt, der
+sagt, was los ist (`internal/api/schaden/schaden_melden.go`; der Fall steht in
+`internal/api/rundruf_laufende_ausleihe_pg_test.go`). Nichts wird falsch gebucht; der Mensch liest
+„Ein interner Serverfehler ist aufgetreten“. Abhilfe: `pgx.ErrNoRows` als 409 mit einem Satz.
+
+### 5.216 Adresse des Arbeitsplatzes im Verwaltungsprotokoll
+
+Für `audit_logs` gibt es drei Schreibwege (`tuer.ProtokolliereVerwaltung`, `tuer.SchreibeAdminProtokoll`,
+`ProtokollAbfragen.ProtokolliereAdminAktion`), und ob die Adresse mitgeht, hängt am Weg. Von 45 Aktionen
+tragen 22 sie, 23 nicht, darunter „Recht geändert“, „Benutzer angelegt“, „Benutzer geändert“,
+„Einstellungen geändert“, „Mail-Einstellungen geändert“ und „Frist von Hand gesetzt“; die Spalte zeigt
+dort „–“. [FACHKONZEPT.md](FACHKONZEPT.md) 10 und
+[datenschutz/vvt_entwurf.md](datenschutz/vvt_entwurf.md) sagen sie für jede administrative Aktion zu.
+Entweder bekommen alle sie (die Adresse reist im Kontext der Anfrage, und ein Schreibweg genügt; der
+nächtliche Adressabgleich hat keine), oder die zwei Dokumente nennen, welche sie tragen.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
