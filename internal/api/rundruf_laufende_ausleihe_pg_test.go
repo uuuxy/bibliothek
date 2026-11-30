@@ -68,13 +68,19 @@ func TestLaufendeAusleihe_JedeAenderungGehtAnAlleArbeitsplaetze(t *testing.T) {
 
 	anna := testdaten.LegeSchuelerAn(t, pool, "RR-ANNA", "Anna", "8G2")
 	doppelt := testdaten.LegeSchuelerAn(t, pool, "RR-DOPPELT", "Annadoppelt", "8G2")
+	// Vor denen von Anna: Wer den Leser an der falschen Ausleihe liest, nennt dann Annadoppelt.
+	legeVerliehenesLernmittelAn(t, pool, doppelt, "Beim Doppel", 10)
 	_, _, deutsch := legeVerliehenesLernmittelAn(t, pool, anna, "Deutsch", 10)
 	_, _, mathe := legeVerliehenesLernmittelAn(t, pool, anna, "Mathe", 10)
 	_, _, physik := legeVerliehenesLernmittelAn(t, pool, anna, "Physik", -20)
 	_, _, chemie := legeVerliehenesLernmittelAn(t, pool, anna, "Chemie", -20)
 	geloescht, exemplar, _ := legeVerliehenesLernmittelAn(t, pool, anna, "Wird gelöscht", 10)
 	bleibt, _, _ := legeVerliehenesLernmittelAn(t, pool, anna, "Bleibt", 10)
-	legeVerliehenesLernmittelAn(t, pool, doppelt, "Beim Doppel", 10)
+	// Eine Ausleihe ohne Leser: Die Meldung nennt keinen und gilt allen.
+	_, _, ohneLeser := legeVerliehenesLernmittelAn(t, pool, anna, "Ohne Leser", 10)
+	if _, err := pool.Exec(t.Context(), `UPDATE ausleihen SET schueler_id = NULL WHERE id = $1`, ohneLeser); err != nil {
+		t.Fatal(err)
+	}
 	unverliehen := testdaten.LegeTitelAn(t, pool, "Unverliehen")
 	testdaten.LegeExemplarAn(t, pool, unverliehen, "RR-FREI", true, "")
 
@@ -97,6 +103,11 @@ func TestLaufendeAusleihe_JedeAenderungGehtAnAlleArbeitsplaetze(t *testing.T) {
 			`{"faellig_am":"` + tag(5) + `"}`, http.StatusOK, nurAnna},
 		{"Frist vor der Ausleihe", "PATCH", "/api/admin/ausleihen/" + deutsch + "/faelligkeit",
 			`{"faellig_am":"` + tag(-200) + `"}`, http.StatusBadRequest, keine},
+		{"verlängern, ohne Leser", "POST", "/api/ausleihen/" + ohneLeser + "/verlaengern", `{}`, http.StatusOK, alle},
+		{"Frist von Hand, ohne Leser", "PATCH", "/api/admin/ausleihen/" + ohneLeser + "/faelligkeit",
+			`{"faellig_am":"` + tag(5) + `"}`, http.StatusOK, alle},
+		{"Schaden melden, ohne Leser", "POST", "/api/damage/report",
+			`{"loan_id":"` + ohneLeser + `","beschreibung":"nass","art":"beschaedigt","betrag":0}`, http.StatusOK, alle},
 		{"Klasse verlängern", "POST", "/api/ausleihen/global-extend-lmf",
 			`{"klasse":"8G2","neues_rueckgabe_datum":"` + tag(40) + `"}`, http.StatusOK, alle},
 		{"Klasse verlängern, nichts zu tun", "POST", "/api/ausleihen/global-extend-lmf",
