@@ -206,7 +206,10 @@ describe('useBuchakte.ladeAlles', () => {
 		const quelle = ohneKommentare(
 			readFileSync(join(srcRoot, 'lib', 'components', 'buchakte', 'Buchakte.svelte'), 'utf8')
 		);
-		expect(quelle).toMatch(/fehlendeListen\.some\(\(l\) => l\.name === name\)\s*\?\s*undefined/);
+		expect(quelle).toMatch(
+			/fehlt = \(name\) => akte\.fehlendeListen\.some\(\(l\) => l\.name === name\)/
+		);
+		expect(quelle).toMatch(/fehlt\(name\)\s*\?\s*undefined/);
 	});
 });
 
