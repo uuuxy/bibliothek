@@ -708,6 +708,7 @@ Durchgang mit einem Screenreader hat nicht stattgefunden.
     einspielen schadet nicht.
 - **Nach einem Netzausfall: „x Buchungen aus dem Nachbuchen brauchen einen Blick"** → Der Server hat beim Nachbuchen
   etwas anders gebucht, als es gescannt wurde — das Buch lag bei jemand anderem, oder eine
-  Rückgabe kam zu spät. Öffne **Meldungen**, sieh die Zeilen durch und setze jede mit „Erledigt"
+  Rückgabe kam zu spät —, oder es ist noch etwas zu tun: ein vorgemerktes Buch gehört ins Abholfach,
+  ein reserviertes zurück ins Regal. Öffne **Meldungen**, sieh die Zeilen durch und setze jede mit „Erledigt"
   ab, um die du dich gekümmert hast. Steht der Knopf nicht da, fehlt das Recht, Schülerdaten zu
   sehen — dann bitte die Bibliothek ansprechen.
