@@ -126,9 +126,9 @@ describe('Anmeldung: der Grund einer Ablehnung', () => {
 	});
 });
 
-// Der Fokus ins E-Mail-Feld kommt 50 ms nach dem Aufbau. Ein Zeitgeber, der den Abbau überlebt,
-// griff in der CI nach dem Ende der Testdatei auf `document` zu, das es dann nicht mehr gab.
-describe('Anmeldung: Abbau', () => {
+// Der Fokus steht sofort im E-Mail-Feld. Käme er erst nach einer Zeit, spränge er mitten in der
+// Eingabe zurück, und das Passwort landete im E-Mail-Feld.
+describe('Anmeldung: Fokus', () => {
 	const fetchVorher = globalThis.fetch;
 
 	beforeEach(() => {
@@ -141,12 +141,13 @@ describe('Anmeldung: Abbau', () => {
 		globalThis.fetch = fetchVorher;
 	});
 
-	it('räumt den Zeitgeber für den Fokus ab', () => {
+	it('steht nach dem Aufbau im E-Mail-Feld und springt später nicht zurück', () => {
 		const k = render(Anmeldung);
-		const suche = vi.spyOn(document, 'getElementById');
-		k.unmount();
-		vi.advanceTimersByTime(100);
-		expect(suche).not.toHaveBeenCalledWith('login-email');
-		suche.mockRestore();
+		const email = k.container.querySelector('#login-email');
+		const passwort = /** @type {HTMLElement} */ (k.container.querySelector('#login-password'));
+		expect(document.activeElement).toBe(email);
+		passwort.focus();
+		vi.advanceTimersByTime(1000);
+		expect(document.activeElement).toBe(passwort);
 	});
 });

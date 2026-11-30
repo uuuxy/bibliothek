@@ -57,11 +57,11 @@
 		authStore.handleLogin(e, undefined);
 	}
 
-	// Der Zeitgeber geht mit der Seite: Feuerte er nach dem Abbau, griffe er ins Leere.
+	// Sofort und nicht nach einer Zeit: Wer in der Zwischenzeit schon im Passwortfeld steht, tippte
+	// sein Passwort sonst in das E-Mail-Feld.
 	$effect(() => {
-		const fokus = setTimeout(() => document.getElementById('login-email')?.focus(), 50);
+		document.getElementById('login-email')?.focus();
 		ladeDomain();
-		return () => clearTimeout(fokus);
 	});
 </script>
 
