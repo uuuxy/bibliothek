@@ -107,7 +107,7 @@ func NewMonitorAbfragen(pool db.Pool) *MonitorAbfragen {
 }
 
 // LadeFolien liefert die Folien zum Zeitpunkt jetzt. Fehlt ein „Buch des Monats", weil im
-// Fenster niemand gelesen hat, steht dort der zuletzt angelegte Titel mit Cover, derselbe, der
+// Fenster niemand gelesen hat, steht dort der zuletzt eingetroffene Titel mit Cover, derselbe, der
 // „Neu eingetroffen" anführt.
 func (a *MonitorAbfragen) LadeFolien(ctx context.Context, jetzt time.Time) (MonitorFolien, error) {
 	folien := MonitorFolien{NeuEingetroffen: []MonitorTitel{}, Beliebt: []MonitorTitel{}}
@@ -197,14 +197,16 @@ func (a *MonitorAbfragen) ladeMeistgelesene(ctx context.Context, tage, anzahl in
 		LIMIT $2::int`, tage, anzahl)
 }
 
-// ladeNeuEingetroffene liefert die zuletzt angelegten Titel mit Cover.
+// ladeNeuEingetroffene liefert die Titel mit Cover, deren erstes Exemplar zuletzt ins Haus kam. Der Tag, an dem
+// ein Titel angelegt wurde, sagt das nicht: Die Übernahme aus Littera legt alle am selben Tag an.
 func (a *MonitorAbfragen) ladeNeuEingetroffene(ctx context.Context, anzahl int) ([]MonitorTitel, error) {
 	return a.ladeTitelListe(ctx, `
 		SELECT `+monitorSpalten+`
 		FROM buecher_titel bt
+		CROSS JOIN LATERAL (SELECT MIN(ze.zugang_am) AS am FROM buecher_exemplare ze WHERE ze.titel_id = bt.id) zugang
 		WHERE `+monitorMitCover()+`
 		  AND `+OeffentlichSichtbar("bt")+`
-		ORDER BY bt.erstellt_am DESC, bt.titel COLLATE deutsch ASC
+		ORDER BY zugang.am DESC, bt.erstellt_am DESC, bt.titel COLLATE deutsch ASC
 		LIMIT $1::int`, anzahl)
 }
 

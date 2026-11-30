@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"bibliothek/internal/pgtest"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 // Ladenhüter sind Kandidaten zum Aussondern. Ein Titel, dessen Exemplare alle ausgesondert sind,
@@ -85,5 +87,37 @@ func TestLadenhueter_NurWasImRegalSteht(t *testing.T) {
 	}
 	if drin[inGebrauch] {
 		t.Error("ein Titel, dessen Exemplar verliehen ist, steht auf der Liste")
+	}
+}
+
+// Wie alt ein nie ausgeliehener Titel ist, sagt sein Zugang: Die Übernahme aus Littera legt alle Zeilen am
+// selben Tag an, und ein vor Jahren bestelltes Buch kann heute gekommen sein. Nach dem Zugang ist die Liste
+// auch geordnet, sonst zeigte sie unter tausend nie ausgeliehenen Titeln zufällige.
+func TestLadenhueter_ZaehltAbDemZugang(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	titel := func(name, spalten, werte string) {
+		t.Helper()
+		if _, err := pool.Exec(ctx, `WITH t AS (INSERT INTO buecher_titel (titel, autor, medientyp) VALUES ($1, 'A', 'Buch') RETURNING id)
+			INSERT INTO buecher_exemplare (titel_id, barcode_id, `+spalten+`) SELECT id, 'B-' || $1, `+werte+` FROM t`, name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	titel("Aal", "erstellt_am, erworben_am", "now(), current_date - interval '3 years'")
+	titel("Beta", "erstellt_am, erworben_am", "now(), current_date - interval '9 years'")
+	titel("Alpha", "erstellt_am, erworben_am", "now(), current_date - interval '9 years'")
+	titel("Heute gekommen", "erstellt_am, erworben_am, zugang_am", "now() - interval '3 years', current_date - interval '3 years', current_date")
+	titel("Im Zulauf", "erstellt_am, erworben_am, ist_ausleihbar, bestellstatus", "now() - interval '3 years', current_date - interval '3 years', false, 'im_zulauf'")
+
+	liste, err := LadeLadenhueter(ctx, pool, "", 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := []string{}
+	for _, l := range liste {
+		got = append(got, l.Titel+": "+l.LetzteAusleihe)
+	}
+	if diff := cmp.Diff([]string{"Alpha: Nie ausgeliehen", "Beta: Nie ausgeliehen", "Aal: Nie ausgeliehen"}, got); diff != "" {
+		t.Errorf("LadeLadenhueter (-erwartet +ist):\n%s", diff)
 	}
 }

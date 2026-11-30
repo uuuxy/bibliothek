@@ -140,13 +140,13 @@ func TestLadenhueter_NeuzugangIstKeiner(t *testing.T) {
 
 	altTid := testdaten.LegeTitelAn(t, pool, "Uralt nie ausgeliehen")
 	if _, err := pool.Exec(ctx,
-		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, erstellt_am)
+		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, erworben_am)
 		 VALUES ($1, 'BC-OLD', true, now() - INTERVAL '3 years')`, altTid); err != nil {
 		t.Fatalf("altes Exemplar: %v", err)
 	}
 	neuTid := testdaten.LegeTitelAn(t, pool, "Frischer Neuzugang")
 	if _, err := pool.Exec(ctx,
-		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, erstellt_am)
+		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, erworben_am)
 		 VALUES ($1, 'BC-NEW', true, now())`, neuTid); err != nil {
 		t.Fatalf("neues Exemplar: %v", err)
 	}

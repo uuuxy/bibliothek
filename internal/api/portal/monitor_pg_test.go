@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/testdaten"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -175,6 +176,39 @@ func TestMonitor_ZaehltAuchVomLeserGetrennteAusleihen(t *testing.T) {
 	}
 	if erwartet := []string{"Der Renner", "Der Lieger"}; fmt.Sprint(beliebt) != fmt.Sprint(erwartet) {
 		t.Errorf("Beliebt = %v, erwartet %v", beliebt, erwartet)
+	}
+}
+
+// Neu ist, was zuletzt ins Haus kam, nicht, was zuletzt angelegt wurde: Die Übernahme aus Littera legt alle
+// Titel am selben Tag an, und ein nachgekauftes Exemplar macht einen alten Titel nicht neu.
+func TestMonitor_NeuIstWasZuletztInsHausKam(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	titel := func(name string, angelegtVor int, zugangVor ...int) {
+		t.Helper()
+		id := testdaten.LegeTitelMitCoverUndAlterAn(t, pool, name, "Jug "+name, true, angelegtVor)
+		for i, tage := range zugangVor {
+			exemplar := testdaten.LegeExemplarAn(t, pool, id, fmt.Sprintf("NEU-%s-%d", name, i), true, "")
+			if _, err := pool.Exec(context.Background(),
+				`UPDATE buecher_exemplare SET zugang_am = current_date - $2::int WHERE id = $1`, exemplar, tage); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	titel("Alt", 0, 3000)
+	titel("Nachgekauft", 0, 2000, 1)
+	titel("Mittel", 0, 400)
+	titel("Lange bestellt", 500, 5)
+	titel("Am selben Tag spaeter angelegt", 1, 10)
+	titel("Am selben Tag", 2, 10)
+
+	var got []string
+	for _, n := range leseMonitorAntwort(t, pool).NeuEingetroffen {
+		got = append(got, n.Titel)
+	}
+	want := []string{"Lange bestellt", "Am selben Tag spaeter angelegt", "Am selben Tag", "Mittel", "Nachgekauft", "Alt"}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("Neu eingetroffen (-erwartet +ist):\n%s", diff)
 	}
 }
 
