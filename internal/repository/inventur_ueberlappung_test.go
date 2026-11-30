@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"testing"
+
+	"bibliothek/internal/db"
 )
 
 func sp(s string) *string { return &s }
@@ -28,6 +30,9 @@ func TestInventurBereicheUeberlappen(t *testing.T) {
 		{"signatur präfix enthalten", "signature", InventurBereich{Signatur: sp("BIB")}, "signature", InventurBereich{Signatur: sp("BIB Deu")}, ueberlapptImmer},
 		{"signatur präfix umgekehrt", "signature", InventurBereich{Signatur: sp("BIB Deu")}, "signature", InventurBereich{Signatur: sp("bib")}, ueberlapptImmer},
 		{"signatur disjunkt", "signature", InventurBereich{Signatur: sp("BIB Deu")}, "signature", InventurBereich{Signatur: sp("BIB Mat")}, ueberlapptNie},
+		{"signatur anders geschrieben", "signature", InventurBereich{Signatur: sp("BIB Deu")}, "signature", InventurBereich{Signatur: sp("bib deu")}, ueberlapptImmer},
+		{"signatur nachbaradresse", "signature", InventurBereich{Signatur: sp("BIB Deu")}, "signature", InventurBereich{Signatur: sp("BIB DeuX")}, ueberlapptNie},
+		{"signatur nachbaradresse umgekehrt", "signature", InventurBereich{Signatur: sp("SC")}, "signature", InventurBereich{Signatur: sp("S")}, ueberlapptNie},
 		{"filter gleiches fach alle klassen vs eine", "filter", InventurBereich{Fach: sp("Deutsch")}, "filter", InventurBereich{Fach: sp("Deutsch"), Jahrgang: ip(5)}, ueberlapptImmer},
 		{"filter fach disjunkt", "filter", InventurBereich{Fach: sp("Deutsch")}, "filter", InventurBereich{Fach: sp("Mathe")}, ueberlapptNie},
 		{"filter klasse disjunkt", "filter", InventurBereich{Jahrgang: ip(5)}, "filter", InventurBereich{Jahrgang: ip(6)}, ueberlapptNie},
@@ -42,6 +47,44 @@ func TestInventurBereicheUeberlappen(t *testing.T) {
 				t.Errorf("überlappt=%v, erwartet %v", got, f.erwartet)
 			}
 		})
+	}
+}
+
+// Der Vergleich an den Feldern und das SQL des Scans ziehen dieselbe Grenze: Je Regaladresse steht ein
+// Buch da, und zwei Läufe schließen einander genau dann aus, wenn ein Buch in beiden läge.
+func TestInventurBereicheUeberlappen_WieDasRegal(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+	adressen := []string{"S", "SC", "S 1", "SC 1", "BIB", "BIB Deu", "BIB DeuX", "BIB Deu 5", "BIBO"}
+	for _, adresse := range adressen {
+		legeSignaturMitExemplarenAn(t, pool, adresse, 1)
+	}
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Verwerfe(ctx, tx)
+
+	gemeinsame := 0
+	for _, a := range adressen {
+		for _, b := range adressen {
+			bereichA, bereichB := InventurBereich{Signatur: sp(a)}, InventurBereich{Signatur: sp(b)}
+			imRegal, err := hatGemeinsamenBestand(ctx, tx, bereichA, bereichB)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if imRegal && a != b {
+				gemeinsame++
+			}
+			if got := bestimmeUeberlappung("signature", bereichA, "signature", bereichB) == ueberlapptImmer; got != imRegal {
+				t.Errorf("%q und %q: schließen einander aus = %v, gemeinsames Buch = %v", a, b, got, imRegal)
+			}
+		}
+	}
+	// „S" mit „S 1", „SC" mit „SC 1", „BIB" mit drei, „BIB Deu" mit „BIB Deu 5", je in beiden Richtungen.
+	if gemeinsame != 12 {
+		t.Errorf("%d Paare mit gemeinsamem Buch, erwartet 12: Der Vergleich prüft nichts mehr", gemeinsame)
 	}
 }
 
