@@ -24,7 +24,8 @@ test('die Vorschlagsliste folgt dem Feld, wenn es ohne Bildlauf rückt', async (
 	await page.getByRole('button', { name: 'Titel anlegen' }).first().click();
 	const feld = page.locator('#buch-signatur');
 	await feld.fill(SIGNATUR);
-	await expect(page.getByRole('option')).toHaveCount(2);
+	// Die zwei Signaturen und die Zeile, die anlegt, was getippt ist.
+	await expect(page.getByRole('option')).toHaveCount(3);
 
 	// Abstand zwischen Feld und Liste: 4 px darunter oder, fehlt unten der Platz, 4 px darüber
 	// (selectGeometrie).
