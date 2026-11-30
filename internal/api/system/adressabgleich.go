@@ -12,7 +12,6 @@ import (
 	"bibliothek/internal/adressabgleich"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
-	"bibliothek/internal/auth"
 	"bibliothek/internal/repository"
 )
 
@@ -151,20 +150,11 @@ func meldungWebmailAdresse(err error) string {
 }
 
 func (t *Tueren) protokolliereWebmailZugang(ctx context.Context, req adressabgleichZugangAnfrage) {
-	claims, ok := auth.ClaimsAusKontext(ctx)
-	if !ok {
-		return
-	}
-	details, err := json.Marshal(map[string]any{
+	t.ProtokolliereVerwaltung(ctx, "UPDATE_WEBMAIL_ZUGANG", map[string]any{
 		"webmail_adresse":  req.Adresse,
 		"webmail_benutzer": req.Benutzer,
 		"password_changed": req.Passwort != "",
 	})
-	if err != nil {
-		slog.Error("audit: Details zum Webmail-Zugang nicht serialisierbar", "fehler", err)
-		return
-	}
-	t.SchreibeAdminProtokoll(ctx, claims.KontoID, "UPDATE_WEBMAIL_ZUGANG", "", string(details))
 }
 
 // ladeAdressabgleichStand liest den letzten Lauf; nil, wenn es noch keinen gab oder er nicht

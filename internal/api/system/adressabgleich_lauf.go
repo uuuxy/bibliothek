@@ -229,7 +229,7 @@ func (t *Tueren) trageAdressenEin(ctx context.Context, uebernahmen []adressabgle
 			slog.Error("audit: Details der Übernahme nicht serialisierbar", "fehler", err)
 			continue
 		}
-		t.SchreibeAdminProtokoll(ctx, adminID, "ADRESSE_AUS_WEBMAIL", "", string(details))
+		t.SchreibeAdminProtokoll(ctx, adminID, "ADRESSE_AUS_WEBMAIL", string(details))
 	}
 }
 

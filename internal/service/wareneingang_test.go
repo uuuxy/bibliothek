@@ -40,7 +40,6 @@ func TestBucheWareneingang_NenntEtikettStandJeExemplar(t *testing.T) {
 	items, err := BucheWareneingang(t.Context(), mock, repository.NewProtokollAbfragen(mock), WareneingangAngaben{
 		ExemplarIDs:  ids,
 		BearbeiterID: "admin-1",
-		IPAdresse:    "127.0.0.1",
 	})
 	if err != nil {
 		t.Fatalf("unerwarteter Fehler: %v", err)
@@ -79,7 +78,6 @@ func TestBucheWareneingang_OhnePassendeExemplareEinFehler(t *testing.T) {
 	items, err := BucheWareneingang(t.Context(), mock, repository.NewProtokollAbfragen(mock), WareneingangAngaben{
 		ExemplarIDs:  ids,
 		BearbeiterID: "admin-1",
-		IPAdresse:    "127.0.0.1",
 	})
 	if err == nil {
 		t.Fatalf("BucheWareneingang(…) = Items: %+v, erwartet Fehler bei leerem Ergebnis", items)

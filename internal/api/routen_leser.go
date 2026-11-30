@@ -33,7 +33,7 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	// Zusammenführen zweier Datensätze (umbenannt ohne Schüler-ID, Dublette aus Handanlage und
 	// Import): das Recht der Verwaltung wie beim endgültigen Löschen, weil es nicht umkehrbar ist
 	// und in die Identität eingreift.
-	mux.Handle("POST /api/schueler/{id}/zusammenfuehren", s.verlangeRecht("merge_students")(s.leser().LeserZusammenfuehren(protokollAbfragen)))
+	mux.Handle("POST /api/schueler/{id}/zusammenfuehren", s.verlangeRecht("merge_students")(s.leser().LeserZusammenfuehren()))
 	mux.Handle("GET /api/schueler/{id}/zusammenfuehren-kandidaten", s.verlangeRecht("merge_students")(s.leser().Zusammenfuehrungskandidaten()))
 
 	// Papierkorb
@@ -86,7 +86,6 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	mux.Handle("POST /api/damage/report", s.verlangeRecht("edit_students")(s.schaden().SchadenMelden(schadensAbfragen)))
 	// Gebühren-Erledigung: Lesen wie die Akte (view_students), Erledigen mit manage_claims; die
 	// Begründung steht im Kopf von internal/api/schaden/forderung_erledigen.go.
-	protokollDerBescheide := repository.NewProtokollAbfragen(s.DB.Pool)
 	mux.Handle("GET /api/schueler/{id}/schadensfaelle", s.verlangeRecht("view_students")(s.schaden().SchadensfaelleDesSchuelers(schadensAbfragen)))
 
 	// ── Bescheide über Schadensersatz ──
@@ -101,11 +100,11 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	// wer die Forderung anlegen darf, darf auch den Vorschlag dafür sehen.
 	mux.Handle("GET /api/buecher/exemplare/{id}/ersatzwert-vorschlag", s.verlangeRecht("edit_students")(s.schaden().ErsatzwertVorschlag(bescheidAbfragen)))
 	mux.Handle("GET /api/schueler/{id}/bescheide", s.verlangeRecht("view_students")(s.schaden().BescheideDesSchuelers(bescheidAbfragen)))
-	mux.Handle("POST /api/schueler/{id}/bescheide", s.verlangeRecht("manage_claims")(s.schaden().BescheidErstellen(bescheidAbfragen, protokollDerBescheide)))
+	mux.Handle("POST /api/schueler/{id}/bescheide", s.verlangeRecht("manage_claims")(s.schaden().BescheidErstellen(bescheidAbfragen)))
 	mux.Handle("GET /api/bescheide", s.verlangeRecht("view_students")(s.schaden().Bescheide(bescheidAbfragen)))
 	mux.Handle("GET /api/bescheide/ausstehend", s.verlangeRecht("view_students")(s.schaden().BescheideAusstehend(bescheidAbfragen)))
 	mux.Handle("GET /api/bescheide/{id}/pdf", s.verlangeRecht("view_students")(s.schaden().BescheidPDF(bescheidAbfragen)))
-	mux.Handle("POST /api/bescheide/{id}/uebergeben", s.verlangeRecht("manage_claims")(s.schaden().BescheidUebergeben(bescheidAbfragen, protokollDerBescheide)))
+	mux.Handle("POST /api/bescheide/{id}/uebergeben", s.verlangeRecht("manage_claims")(s.schaden().BescheidUebergeben(bescheidAbfragen)))
 	mux.Handle("POST /api/schadensfaelle/{id}/bezahlt", s.verlangeRecht("manage_claims")(s.schaden().ZahlungVerbuchen(schadensAbfragen)))
 	mux.Handle("POST /api/schadensfaelle/{id}/storno", s.verlangeRecht("manage_claims")(s.schaden().ForderungStornieren(schadensAbfragen)))
 

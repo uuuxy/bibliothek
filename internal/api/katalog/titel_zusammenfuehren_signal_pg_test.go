@@ -7,7 +7,6 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
-	"bibliothek/internal/repository"
 	"bibliothek/internal/testdaten"
 	"bibliothek/internal/tuertest"
 )
@@ -34,7 +33,7 @@ func TestTitelZusammenfuehren_SignalNurMitBestellung(t *testing.T) {
 		{"ohne Bestellung", http.MethodPost, unbestellt, http.StatusOK, 0},
 		{"mit Bestellung", http.MethodPost, bestellt, http.StatusOK, 1},
 	} {
-		tuerDerProbe, rumpf := srv.FuehreTitelZusammen(repository.NewProtokollAbfragen(pool)), `{"quelle_id":"`+s.quelle+`"}`
+		tuerDerProbe, rumpf := srv.FuehreTitelZusammen(), `{"quelle_id":"`+s.quelle+`"}`
 		if s.methode == http.MethodGet {
 			tuerDerProbe, rumpf = srv.TitelZusammenfuehrungVorschau(), ""
 		}

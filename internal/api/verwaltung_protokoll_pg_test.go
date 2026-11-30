@@ -17,7 +17,7 @@ import (
 
 // Vier Türen der Verwaltung ändern, wohin Mahnlisten und Bestellungen gehen, was in den Mails
 // steht und wann eine Klasse ihre Schulbücher abgibt. Wer es geändert hat, steht im Protokoll:
-// Bearbeiter, Zeit und Gegenstand. Die Mailadresse selbst steht nicht darin, sie bliebe bis
+// Bearbeiter, Arbeitsplatz, Zeit und Gegenstand. Die Mailadresse selbst steht nicht darin, sie bliebe bis
 // zur Aufbewahrungsfrist des Protokolls, auch wenn die Lehrkraft die Schule verlassen hat.
 // Eine Anfrage, die nichts ändert, und eine abgelehnte schreiben keinen Eintrag.
 func TestVerwaltung_AenderungStehtImProtokoll(t *testing.T) {
@@ -44,18 +44,18 @@ func TestVerwaltung_AenderungStehtImProtokoll(t *testing.T) {
 		t.Helper()
 		return pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_logs WHERE aktion = $1`, aktion)
 	}
-	// letzter liest den jüngsten Eintrag der Aktion und prüft den Bearbeiter.
+	// letzter liest den jüngsten Eintrag der Aktion und prüft Bearbeiter und Adresse des Arbeitsplatzes.
 	letzter := func(t *testing.T, aktion string) map[string]any {
 		t.Helper()
-		var wer string
+		var wer, ip string
 		var roh []byte
 		if err := pool.QueryRow(ctx, `
-			SELECT coalesce(admin_id::text, ''), details FROM audit_logs
-			WHERE aktion = $1 ORDER BY zeitstempel DESC, id DESC LIMIT 1`, aktion).Scan(&wer, &roh); err != nil {
+			SELECT coalesce(admin_id::text, ''), coalesce(ip_adresse, ''), details FROM audit_logs
+			WHERE aktion = $1 ORDER BY zeitstempel DESC, id DESC LIMIT 1`, aktion).Scan(&wer, &ip, &roh); err != nil {
 			t.Fatalf("%s: kein Eintrag im Protokoll: %v", aktion, err)
 		}
-		if wer != adminID {
-			t.Errorf("%s: Bearbeiter %q, erwartet %q", aktion, wer, adminID)
+		if wer != adminID || ip == "" {
+			t.Errorf("%s: Bearbeiter %q, Adresse %q; erwartet %q und eine Adresse", aktion, wer, ip, adminID)
 		}
 		details := map[string]any{}
 		if err := json.Unmarshal(roh, &details); err != nil {
@@ -276,18 +276,18 @@ func TestSchlagwortPflege_UnumkehrbaresStehtImProtokoll(t *testing.T) {
 		}
 		return id
 	}
-	// letzter liest den jüngsten Eintrag der Aktion und prüft den Bearbeiter.
+	// letzter liest den jüngsten Eintrag der Aktion und prüft Bearbeiter und Adresse des Arbeitsplatzes.
 	letzter := func(t *testing.T, aktion string) map[string]any {
 		t.Helper()
-		var wer string
+		var wer, ip string
 		var roh []byte
 		if err := pool.QueryRow(ctx, `
-			SELECT coalesce(admin_id::text, ''), details FROM audit_logs
-			WHERE aktion = $1 ORDER BY zeitstempel DESC, id DESC LIMIT 1`, aktion).Scan(&wer, &roh); err != nil {
+			SELECT coalesce(admin_id::text, ''), coalesce(ip_adresse, ''), details FROM audit_logs
+			WHERE aktion = $1 ORDER BY zeitstempel DESC, id DESC LIMIT 1`, aktion).Scan(&wer, &ip, &roh); err != nil {
 			t.Fatalf("%s: kein Eintrag im Protokoll: %v", aktion, err)
 		}
-		if wer != adminID {
-			t.Errorf("%s: Bearbeiter %q, erwartet %q", aktion, wer, adminID)
+		if wer != adminID || ip == "" {
+			t.Errorf("%s: Bearbeiter %q, Adresse %q; erwartet %q und eine Adresse", aktion, wer, ip, adminID)
 		}
 		details := map[string]any{}
 		if err := json.Unmarshal(roh, &details); err != nil {

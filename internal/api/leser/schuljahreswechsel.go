@@ -10,7 +10,6 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/db"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 
@@ -122,7 +121,7 @@ func (t *Tueren) fuehreSchuljahreswechselAus(ctx context.Context, w http.Respons
 	}
 
 	if !anfrage.Probelauf {
-		if !t.finalisiereSchuljahreswechsel(ctx, tx, w, r, kontoID, antwort.Versetzt, antwort.Archiviert) {
+		if !t.finalisiereSchuljahreswechsel(ctx, tx, w, kontoID, antwort.Versetzt, antwort.Archiviert) {
 			return antwort, false
 		}
 	}
@@ -219,8 +218,8 @@ func pruefeDoppellaufSchutz(ctx context.Context, tx pgx.Tx, w http.ResponseWrite
 // finalisiereSchuljahreswechsel schreibt den Eintrag im Protokoll atomar mit dem Lauf (er
 // trägt zugleich den Doppellauf-Schutz) und committet die Transaktion. ok=false: die
 // Fehlerantwort wurde bereits geschrieben.
-func (t *Tueren) finalisiereSchuljahreswechsel(ctx context.Context, tx pgx.Tx, w http.ResponseWriter, r *http.Request, kontoID string, versetzt, archiviert int) bool {
-	if err := repository.SchreibeAdminProtokoll(ctx, tx, kontoID, repository.AktionSchuljahreswechsel, clientip.AusAnfrage(r),
+func (t *Tueren) finalisiereSchuljahreswechsel(ctx context.Context, tx pgx.Tx, w http.ResponseWriter, kontoID string, versetzt, archiviert int) bool {
+	if err := repository.SchreibeAdminProtokoll(ctx, tx, kontoID, repository.AktionSchuljahreswechsel,
 		fmt.Sprintf(`{"versetzt": %d, "abgaenger": %d}`, versetzt, archiviert)); err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return false

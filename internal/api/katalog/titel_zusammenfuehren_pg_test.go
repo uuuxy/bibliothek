@@ -25,7 +25,6 @@ func TestTitelZusammenfuehren_Tuer(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-	protokoll := repository.NewProtokollAbfragen(pool)
 	bearbeiter := testdaten.LegeBearbeiterAn(t, pool)
 	titel := func(name, isbn string) string {
 		t.Helper()
@@ -61,7 +60,7 @@ func TestTitelZusammenfuehren_Tuer(t *testing.T) {
 		if methode == http.MethodGet {
 			srv.TitelZusammenfuehrungVorschau()(rec, req)
 		} else {
-			srv.FuehreTitelZusammen(protokoll)(rec, req)
+			srv.FuehreTitelZusammen()(rec, req)
 		}
 		return rec.Code, rec.Body.String()
 	}

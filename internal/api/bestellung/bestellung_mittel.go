@@ -2,14 +2,11 @@ package bestellung
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 	"strings"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
-	"bibliothek/internal/auth"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
 
@@ -81,7 +78,9 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 	}
 	geaendert := von != req.Mittel
 	if geaendert {
-		t.protokolliereMittelKorrektur(r, id, von, req.Mittel, grund)
+		t.ProtokolliereVerwaltung(r.Context(), aktionBestellungMittelKorrigiert, map[string]any{
+			"bestellung_id": id, "von": von, "nach": req.Mittel, "grund": grund,
+		})
 		t.MeldeBestellstand()
 	}
 
@@ -91,22 +90,4 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 		"von":       von,
 		"geaendert": geaendert,
 	})
-}
-
-// protokolliereMittelKorrektur protokolliert die Korrektur, nach demselben Muster wie der
-// LMF-Plan (internal/api/lernmittel/lmf_plan_protokoll.go): Ohne Anmeldung oder ohne Datenbank gibt es
-// nichts zu schreiben.
-func (t *Tueren) protokolliereMittelKorrektur(r *http.Request, bestellungID, von, nach, grund string) {
-	claims, ok := auth.ClaimsAusKontext(r.Context())
-	if !ok {
-		return
-	}
-	if t.DB == nil || t.DB.Pool == nil {
-		return
-	}
-	details := map[string]any{"bestellung_id": bestellungID, "von": von, "nach": nach, "grund": grund}
-	if err := repository.NewProtokollAbfragen(t.DB.Pool).
-		ProtokolliereAdminAktion(r.Context(), claims.KontoID, aktionBestellungMittelKorrigiert, clientip.AusAnfrage(r), details); err != nil {
-		slog.Error("Audit fehlgeschlagen", "aktion", aktionBestellungMittelKorrigiert, "fehler", err)
-	}
 }

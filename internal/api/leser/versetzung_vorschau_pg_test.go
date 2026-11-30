@@ -46,7 +46,7 @@ func TestVersetzung_VorschauWartetAufLaufendenWechsel(t *testing.T) {
 	if err := repository.SperreSchuljahreswechsel(ctx, lauf); err != nil {
 		t.Fatalf("Sperre: %v", err)
 	}
-	if err := repository.SchreibeAdminProtokoll(ctx, lauf, adminID, repository.AktionSchuljahreswechsel, "",
+	if err := repository.SchreibeAdminProtokoll(ctx, lauf, adminID, repository.AktionSchuljahreswechsel,
 		`{"versetzt": 0, "abgaenger": 0}`); err != nil {
 		t.Fatalf("Eintrag des Laufs: %v", err)
 	}

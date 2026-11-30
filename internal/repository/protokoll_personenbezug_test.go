@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 // Jeder Schlüssel neben der Kennung eines Lesers ist
@@ -97,6 +99,11 @@ type leserkennungStelle struct {
 
 var jsonSchluessel = regexp.MustCompile(`"([A-Za-z0-9_]+)"\s*:`)
 
+// jsonMitSchluessel erkennt einen JSON-Text mit dem Schlüssel.
+func jsonMitSchluessel(schluessel string) *regexp.Regexp {
+	return regexp.MustCompile(`"` + schluessel + `"\s*:`)
+}
+
 // sammleLeserkennungStellen sammelt jede Map mit der Kennung eines Lesers.
 func sammleLeserkennungStellen(t *testing.T) []leserkennungStelle {
 	t.Helper()
@@ -107,7 +114,7 @@ func sammleLeserkennungStellen(t *testing.T) []leserkennungStelle {
 // merkmal.
 func sammleStellenMit(t *testing.T, merkmal string) []leserkennungStelle {
 	t.Helper()
-	jsonMitMerkmal := regexp.MustCompile(`"` + merkmal + `"\s*:`)
+	jsonMitMerkmal := jsonMitSchluessel(merkmal)
 	wurzel := filepath.Join("..", "..")
 	var stellen []leserkennungStelle
 	fset := token.NewFileSet()
@@ -282,19 +289,41 @@ func getilgtSchluessel() map[string]bool {
 	return getilgt
 }
 
+// Ein Eintrag, dessen Details jemand als JSON-Text zusammensetzt, entgeht dem Gate nicht.
+func TestProtokollPersonenbezug_ErkenntJSONText(t *testing.T) {
+	const quelle = "package p\n\nfunc f(id string) string {\n\treturn `{\"schueler_id\":\"` + id + `\"}`\n}\n" +
+		"func g(id string) string {\n\treturn fmt.Sprintf(`{\"schueler_id\":\"%s\",\"nachname\":\"%s\"}`, id, id)\n}\n"
+	datei, err := parser.ParseFile(token.NewFileSet(), "probe.go", quelle, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var gefunden [][]string
+	for _, decl := range datei.Decls {
+		for _, s := range stellenIn(t, "probe.go", decl, "schueler_id", jsonMitSchluessel("schueler_id")) {
+			if s.art == "JSON" {
+				gefunden = append(gefunden, s.schluessel)
+			}
+		}
+	}
+	if diff := cmp.Diff([][]string{{"schueler_id"}, {"schueler_id", "nachname"}}, gefunden); diff != "" {
+		t.Errorf("Schlüssel der JSON-Texte (-erwartet +ist):\n%s", diff)
+	}
+}
+
 func TestProtokollPersonenbezug_JederSchluesselNebenDerLeserkennungIstEingeordnet(t *testing.T) {
 	stellen := sammleLeserkennungStellen(t)
 	getilgt := getilgtSchluessel()
 
 	// Nicht-leer je Form: Fällt ein Zweig des Detektors aus, bliebe das Gate für diese Form
-	// still grün. Gefunden und gegen die Durchsicht von Hand gehalten: 6 Literale,
-	// 5 Index-Zuweisungen, 3 JSON-Texte. Die Untergrenzen liegen darunter, damit ein Umbau
-	// einer Stelle das Gate nicht rot macht.
+	// still grün. Gefunden und gegen die Durchsicht von Hand gehalten: 9 Literale und
+	// 5 Index-Zuweisungen. Die Untergrenzen liegen darunter, damit ein Umbau einer Stelle das
+	// Gate nicht rot macht. Einen JSON-Text mit schueler_id baut keine Stelle; dass der Detektor
+	// ihn sähe, prüft TestProtokollPersonenbezug_ErkenntJSONText.
 	jeArt := map[string]int{}
 	for _, s := range stellen {
 		jeArt[s.art]++
 	}
-	for art, mindestens := range map[string]int{"Literal": 4, "Index": 3, "JSON": 2} {
+	for art, mindestens := range map[string]int{"Literal": 4, "Index": 3} {
 		if jeArt[art] < mindestens {
 			t.Errorf("nur %d Stellen der Form %s gefunden, erwartet mindestens %d — der Detektor sieht diese Form nicht mehr",
 				jeArt[art], art, mindestens)

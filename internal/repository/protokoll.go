@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/clientip"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -43,7 +44,7 @@ type protokollEintrag struct {
 
 // ProtokolliereAdminAktion schreibt einen Eintrag ins Protokoll der Verwaltung (audit_logs).
 // Details, die sich nicht als JSON schreiben lassen, stehen als leeres Objekt im Eintrag.
-func (a *ProtokollAbfragen) ProtokolliereAdminAktion(ctx context.Context, adminID string, aktion string, ip string, details map[string]any) error {
+func (a *ProtokollAbfragen) ProtokolliereAdminAktion(ctx context.Context, adminID string, aktion string, details map[string]any) error {
 	var detailsJSON []byte
 	if details != nil {
 		var err error
@@ -54,18 +55,19 @@ func (a *ProtokollAbfragen) ProtokolliereAdminAktion(ctx context.Context, adminI
 	} else {
 		detailsJSON = []byte("{}")
 	}
-	return SchreibeAdminProtokoll(ctx, a.db, adminID, aktion, ip, string(detailsJSON))
+	return SchreibeAdminProtokoll(ctx, a.db, adminID, aktion, string(detailsJSON))
 }
 
 // SchreibeAdminProtokoll schreibt einen Eintrag in audit_logs, dessen Details als JSON-Text
-// vorliegen; ProtokolliereAdminAktion nimmt sie als Tabelle und geht denselben Weg. Ein leerer
+// vorliegen; ProtokolliereAdminAktion nimmt sie als Tabelle und geht denselben Weg. Die Adresse des
+// Arbeitsplatzes kommt aus dem Kontext der Anfrage, damit kein Aufrufer sie vergisst. Ein leerer
 // Bearbeiter und eine leere Adresse stehen als NULL in der Zeile.
-func SchreibeAdminProtokoll(ctx context.Context, q Datenbank, adminID, aktion, ip, details string) error {
+func SchreibeAdminProtokoll(ctx context.Context, q Datenbank, adminID, aktion, details string) error {
 	query := `
 		INSERT INTO audit_logs (admin_id, aktion, details, ip_adresse, zeitstempel)
 		VALUES ($1, $2, $3::jsonb, $4, CURRENT_TIMESTAMP)
 	`
-	_, err := q.Exec(ctx, query, leerAlsNull(adminID), aktion, details, leerAlsNull(ip))
+	_, err := q.Exec(ctx, query, leerAlsNull(adminID), aktion, details, leerAlsNull(clientip.AusKontext(ctx)))
 	return err
 }
 

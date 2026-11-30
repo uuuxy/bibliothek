@@ -85,7 +85,7 @@ func TestBestellstatus_JederAusgangRaeumt(t *testing.T) {
 		}
 	}
 	if _, err := service.BucheWareneingang(ctx, pool, repository.NewProtokollAbfragen(pool), service.WareneingangAngaben{
-		ExemplarIDs: []string{weg}, BearbeiterID: testdaten.LegeBearbeiterAn(t, pool), IPAdresse: "",
+		ExemplarIDs: []string{weg}, BearbeiterID: testdaten.LegeBearbeiterAn(t, pool),
 	}); err != nil {
 		t.Logf("Wareneingang meldet: %v", err)
 	}

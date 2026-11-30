@@ -2,13 +2,11 @@ package katalog
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/repository"
 )
 
@@ -43,7 +41,7 @@ func (t *Tueren) TitelZusammenfuehrungVorschau() http.HandlerFunc {
 
 // FuehreTitelZusammen bedient POST /api/buecher/titel/{id}/zusammenfuehren: {id} bleibt,
 // quelle_id geht darin auf.
-func (t *Tueren) FuehreTitelZusammen(protokollAbfragen *repository.ProtokollAbfragen) http.HandlerFunc {
+func (t *Tueren) FuehreTitelZusammen() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
 		var rumpf titelZusammenfuehrenAnfrage
 		if !tuer.LeseAnfrage(w, r, &rumpf) {
@@ -58,17 +56,13 @@ func (t *Tueren) FuehreTitelZusammen(protokollAbfragen *repository.ProtokollAbfr
 		}
 		// Das Protokoll der Verwaltung nennt, welcher Titel in welchem aufging; den Rückweg mit
 		// allen gewanderten Zeilen schreibt die Transaktion in audit_log.
-		if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
-			if err := protokollAbfragen.ProtokolliereAdminAktion(r.Context(), claims.KontoID, "TITEL_ZUSAMMENGEFUEHRT", clientip.AusAnfrage(r), map[string]any{
-				"titel_id":         erg.TitelID,
-				"titel":            erg.Titel,
-				"aufgeloest_id":    erg.QuelleID,
-				"aufgeloest_titel": erg.QuelleTitel,
-				"exemplare":        erg.Exemplare,
-			}); err != nil {
-				slog.Error("Titel zusammenführen: Eintrag im Protokoll der Verwaltung fehlgeschlagen", "fehler", err)
-			}
-		}
+		t.ProtokolliereVerwaltung(r.Context(), "TITEL_ZUSAMMENGEFUEHRT", map[string]any{
+			"titel_id":         erg.TitelID,
+			"titel":            erg.Titel,
+			"aufgeloest_id":    erg.QuelleID,
+			"aufgeloest_titel": erg.QuelleTitel,
+			"exemplare":        erg.Exemplare,
+		})
 		tuer.AntworteJSON(w, http.StatusOK, erg)
 		return nil
 	})

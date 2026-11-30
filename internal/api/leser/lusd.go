@@ -12,9 +12,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
-	"bibliothek/internal/auth"
 	"bibliothek/internal/lusd"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/pkg/csvutil"
 	"bibliothek/internal/repository"
@@ -219,11 +217,10 @@ func zaehleBestaetigte(paare []lusd.VorschauUmbenennung) int {
 // protokolliereLUSDImport schreibt den übernehmenden Lauf ins Protokoll der Verwaltung:
 // Modus, Zähler je Kategorie und ob der Massenabgang bestätigt wurde. Ohne Namen.
 func (t *Tueren) protokolliereLUSDImport(r *http.Request, res *lusd.Vorschau, massenabgangBestaetigt bool) {
-	claims, ok := auth.ClaimsAusKontext(r.Context())
-	if !ok || t.DB == nil || t.DB.Pool == nil || res == nil {
+	if res == nil {
 		return
 	}
-	details := map[string]any{
+	t.ProtokolliereVerwaltung(r.Context(), "LUSD_IMPORT", map[string]any{
 		"modus":                    res.Modus,
 		"zeilen":                   res.ZeilenInDatei,
 		"neu":                      len(res.Neuzugaenge),
@@ -238,9 +235,5 @@ func (t *Tueren) protokolliereLUSDImport(r *http.Request, res *lusd.Vorschau, ma
 		"umbenennungen_bestaetigt": zaehleBestaetigte(res.Umbenennungen),
 		"karenz_tage":              res.KarenzTage,
 		"massenabgang_bestaetigt":  massenabgangBestaetigt,
-	}
-	if err := repository.NewProtokollAbfragen(t.DB.Pool).
-		ProtokolliereAdminAktion(r.Context(), claims.KontoID, "LUSD_IMPORT", clientip.AusAnfrage(r), details); err != nil {
-		slog.Error("LUSD-Import: Audit-Eintrag fehlgeschlagen", "fehler", err)
-	}
+	})
 }

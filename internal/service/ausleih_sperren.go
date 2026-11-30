@@ -156,7 +156,7 @@ const aktionUebergehen = "override-block"
 // Ausleihlimit und Vormerkung abweisen — dann ist nichts übergangen worden.
 func protokolliereUebergangen(ctx context.Context, protokoll adminProtokoll, bearbeiterID, leserID string, uebergangen []string) {
 	for _, grund := range uebergangen {
-		meldeProtokollFehler(aktionUebergehen, protokoll.ProtokolliereAdminAktion(ctx, bearbeiterID, "OVERRIDE_BLOCK", "", map[string]any{
+		meldeProtokollFehler(aktionUebergehen, protokoll.ProtokolliereAdminAktion(ctx, bearbeiterID, "OVERRIDE_BLOCK", map[string]any{
 			"schueler_id": leserID,
 			"reason":      grund,
 		}))

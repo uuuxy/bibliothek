@@ -10,7 +10,6 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/db"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/httpresp"
 	"bibliothek/internal/pkg/leserart"
 	"bibliothek/internal/repository"
@@ -140,7 +139,7 @@ func protokolliereSperre(r *http.Request, protokollAbfragen *repository.Protokol
 			"vom_programm": alt.VomProgramm,
 		}
 	}
-	if err := protokollAbfragen.ProtokolliereAdminAktion(r.Context(), bearbeiterID, aktion, clientip.AusAnfrage(r), details); err != nil {
+	if err := protokollAbfragen.ProtokolliereAdminAktion(r.Context(), bearbeiterID, aktion, details); err != nil {
 		slog.Error("Audit fehlgeschlagen", "aktion", aktion, "fehler", err)
 	}
 }

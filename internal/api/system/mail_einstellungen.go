@@ -2,9 +2,7 @@ package system
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"log/slog"
 	"net/http"
 	"net/mail"
 	"slices"
@@ -12,7 +10,6 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
-	"bibliothek/internal/auth"
 	"bibliothek/internal/mailservice"
 	"bibliothek/internal/repository"
 )
@@ -246,10 +243,6 @@ func schreibeMailEinstellungen(ctx context.Context, mailAbfragen *repository.Mai
 // protokolliereMailEinstellungen schreibt das Speichern ins Protokoll der Verwaltung. Die
 // Passwörter stehen nicht darin, nur ob eines geändert wurde.
 func (t *Tueren) protokolliereMailEinstellungen(ctx context.Context, req mailEinstellungenAnfrage) {
-	claims, ok := auth.ClaimsAusKontext(ctx)
-	if !ok {
-		return
-	}
 	eintrag := map[string]any{
 		"smtp_host":        req.SMTPHost,
 		"smtp_port":        req.SMTPPort,
@@ -265,12 +258,7 @@ func (t *Tueren) protokolliereMailEinstellungen(ctx context.Context, req mailEin
 			eintrag["portal_fuer"] = req.Portal.Fuer
 		}
 	}
-	details, err := json.Marshal(eintrag)
-	if err != nil {
-		slog.Error("audit: Mail-Settings-Details konnten nicht serialisiert werden", "fehler", err)
-		return
-	}
-	t.SchreibeAdminProtokoll(ctx, claims.KontoID, "UPDATE_MAIL_SETTINGS", "", string(details))
+	t.ProtokolliereVerwaltung(ctx, "UPDATE_MAIL_SETTINGS", eintrag)
 }
 
 // TestmailSenden sendet eine Test-E-Mail mit der aktuellen Konfiguration

@@ -166,20 +166,19 @@ func TestSelbstanmeldung_LegtAnAberLaesstNichtRein(t *testing.T) {
 	}
 	// Der Eintrag nennt das Konto als Ziel, dazu Adresse, Rolle und dass es noch nicht
 	// freigeschaltet ist: Daran findet ihn die Auskunft, auch nachdem das Konto gelöscht ist.
-	// Eine IP-Adresse trägt er nicht.
-	var zielIstKonto, ohneIP bool
+	var zielIstKonto bool
 	var mailImEintrag, rolleImEintrag, aktivImEintrag string
 	if err := pool.QueryRow(ctx, `
 		SELECT coalesce(a.details->>'ziel_id' = b.id::text, false), coalesce(a.details->>'email', ''),
-		       coalesce(a.details->>'rolle', ''), coalesce(a.details->>'aktiv', ''), a.ip_adresse IS NULL
+		       coalesce(a.details->>'rolle', ''), coalesce(a.details->>'aktiv', '')
 		FROM audit_logs a JOIN benutzer b ON b.id = a.admin_id
 		WHERE a.aktion = 'SELBSTANMELDUNG' AND LOWER(b.email) = $1
-	`, email).Scan(&zielIstKonto, &mailImEintrag, &rolleImEintrag, &aktivImEintrag, &ohneIP); err != nil {
+	`, email).Scan(&zielIstKonto, &mailImEintrag, &rolleImEintrag, &aktivImEintrag); err != nil {
 		t.Fatalf("Inhalt des Audit-Eintrags lesen: %v", err)
 	}
-	if !zielIstKonto || mailImEintrag != email || rolleImEintrag != "kollegium" || aktivImEintrag != "false" || !ohneIP {
-		t.Errorf("Audit-Eintrag: Ziel ist das Konto %v, Adresse %q, Rolle %q, aktiv %q, ohne IP %v",
-			zielIstKonto, mailImEintrag, rolleImEintrag, aktivImEintrag, ohneIP)
+	if !zielIstKonto || mailImEintrag != email || rolleImEintrag != "kollegium" || aktivImEintrag != "false" {
+		t.Errorf("Audit-Eintrag: Ziel ist das Konto %v, Adresse %q, Rolle %q, aktiv %q",
+			zielIstKonto, mailImEintrag, rolleImEintrag, aktivImEintrag)
 	}
 
 	// 3. Zweiter Versuch, noch nicht freigeschaltet: weiter kein Zugang, dieselbe Meldung wie beim

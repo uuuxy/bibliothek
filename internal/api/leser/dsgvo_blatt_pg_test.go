@@ -77,7 +77,7 @@ func TestDSGVOBlatt_ProtokollzeilenInWorten(t *testing.T) {
 	anfrage := httptest.NewRequest("POST", "/api/schueler/"+sid+"/sperre", nil)
 	protokolliereSperre(anfrage, auditRepo, bearbeiter, sid, true, "Blatt-Sperrgrund", repository.LeserSperrStand{})
 	protokolliereSperre(anfrage, auditRepo, bearbeiter, sid, false, "", repository.LeserSperrStand{VonHand: true, Grund: "Blatt-Sperrgrund"})
-	if err := auditRepo.ProtokolliereAdminAktion(ctx, bearbeiter, "LUSD_ID_NACHGETRAGEN", "127.0.0.1", map[string]any{
+	if err := auditRepo.ProtokolliereAdminAktion(ctx, bearbeiter, "LUSD_ID_NACHGETRAGEN", map[string]any{
 		"schueler_id": sid, "lusd_id": "BLATT-LUSD-4711",
 	}); err != nil {
 		t.Fatalf("ProtokolliereAdminAktion: %v", err)

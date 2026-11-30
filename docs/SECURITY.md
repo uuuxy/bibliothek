@@ -104,7 +104,9 @@ dann zählt der **rechteste** Eintrag — der, den Caddy selbst angehängt hat.
 Den Ermittler mit diesen Netzen legt der Server an (`api.ServerKonfig`) und setzt seine
 Middleware an den Anfang der Kette (`baueKette` in `internal/api/router.go`); `clientip.AusAnfrage` liest
 die Adresse danach aus dem Kontext der Anfrage. Wer an der Kette vorbei fragt, bekommt nur
-Loopback als vertrauten Proxy. Gate: `TestServer_BremseSiehtDenBrowserHinterDemProxy` (rot
+Loopback als vertrauten Proxy. Das Protokoll der Verwaltung nimmt sie aus demselben Kontext
+(`clientip.AusKontext` in `repository.SchreibeAdminProtokoll`): Jeder Eintrag aus einer Anfrage trägt
+sie, ohne dass eine Tür sie übergibt; ein nächtlicher Lauf hat keine. Gate: `TestServer_BremseSiehtDenBrowserHinterDemProxy` (rot
 gesehen ohne das Glied und ohne die Netze aus der Konfiguration).
 
 Einen Eintrag, der weder Netz noch Adresse ist, übergeht der Ermittler, damit ein Tippfehler den

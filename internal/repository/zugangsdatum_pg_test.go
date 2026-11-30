@@ -53,7 +53,7 @@ func TestZugangsdatum_ErstBeimEintreffen(t *testing.T) {
 	// 2. Tür „Wareneingang": Der Zugang ist der Tag der Lieferung.
 	geliefert := testdaten.LegeExemplarImZulaufAn(t, pool, titelID, "ZDT-WARENEINGANG")
 	if _, err := service.BucheWareneingang(ctx, pool, repository.NewProtokollAbfragen(pool), service.WareneingangAngaben{
-		ExemplarIDs: []string{geliefert}, BearbeiterID: "", IPAdresse: "",
+		ExemplarIDs: []string{geliefert}, BearbeiterID: "",
 	}); err != nil {
 		t.Fatalf("Wareneingang: %v", err)
 	}

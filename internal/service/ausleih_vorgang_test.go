@@ -33,7 +33,7 @@ type protokollAttrappe struct {
 	adminAktionen int
 }
 
-func (m *protokollAttrappe) ProtokolliereAdminAktion(ctx context.Context, adminID, aktion, ip string, details map[string]any) error {
+func (m *protokollAttrappe) ProtokolliereAdminAktion(ctx context.Context, adminID, aktion string, details map[string]any) error {
 	m.adminAktionen++
 	return nil
 }

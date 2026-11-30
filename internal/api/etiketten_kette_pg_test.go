@@ -88,7 +88,6 @@ func wareneingang(t *testing.T, pool *pgxpool.Pool) []service.EingebuchtesExempl
 	items, err := service.BucheWareneingang(ctx, pool, repository.NewProtokollAbfragen(pool), service.WareneingangAngaben{
 		ExemplarIDs:  ids,
 		BearbeiterID: "",
-		IPAdresse:    "127.0.0.1",
 	})
 	if err != nil {
 		t.Fatalf("Wareneingang: %v", err)
