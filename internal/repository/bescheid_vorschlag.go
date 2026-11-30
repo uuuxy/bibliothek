@@ -40,8 +40,8 @@ type OffeneForderung struct {
 	Topf string
 	// SchuljahreMitAusleihe und SchuljahreImBestand sind die beiden Größen für das Verleihjahr,
 	// beide in Schuljahren: in wie vielen das Exemplar ausgeliehen war und wie viele seit
-	// seiner Beschaffung liegen. Beide sind unvollständig (der Altbestand kam ohne
-	// Ausleihhistorie); ersatzwert.Verleihjahr rechnet deshalb mit dem Maximum. Mit der Zahl
+	// seiner Beschaffung liegen. Beide sind unvollständig (die Historie des Altbestands reicht
+	// nicht bis zum Kauf); ersatzwert.Verleihjahr rechnet deshalb mit dem Maximum. Mit der Zahl
 	// der Ausleihen statt der Schuljahre ergäben sechs Ausleihen in einem Schuljahr das sechste
 	// Verleihjahr.
 	SchuljahreMitAusleihe int

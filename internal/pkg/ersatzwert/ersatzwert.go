@@ -217,9 +217,9 @@ func anteil(preis betrag.Cent, prozent, abschlag int) betrag.Cent {
 // Verleihjahr leitet das Verleihjahr aus den zwei Größen ab, die das Programm kennt: der Zahl
 // der Schuljahre, in denen das Exemplar ausgeliehen war, und seinem Alter im Bestand.
 //
-// Es gilt die größere, weil beide unvollständig sind: Aus dem Altbestand kamen nur die offenen
-// Ausleihen mit, die Historie eines 2019 gekauften Buchs fehlt also, und sein Alter verrät,
-// dass es nicht im ersten Verleihjahr ist. Umgekehrt kann ein junges Buch in einem Jahr
+// Es gilt die größere, weil beide unvollständig sind: Die Historie des Altbestands reicht nicht
+// bis zum Kauf zurück, die ersten Jahre eines 2019 gekauften Buchs fehlen also, und sein Alter
+// verrät, dass es nicht im ersten Verleihjahr ist. Umgekehrt kann ein junges Buch in einem Jahr
 // mehrfach verliehen worden sein.
 func Verleihjahr(schuljahreMitAusleihe, jahreImBestand int) int {
 	jahr := schuljahreMitAusleihe
