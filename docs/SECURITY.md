@@ -52,7 +52,9 @@ endet, sobald die Anmeldung abgemeldet, gesperrt oder über der Höchstdauer ist
 nicht mehr aktiv. Ein Strom, den jemand mit einem kopierten Token geöffnet hat, läuft so
 höchstens 15 Sekunden darüber hinaus. Ein Aussetzer der Datenbank (503) beendet ihn nicht: Ohne
 Datenbank gibt es keine Buchung, die er melden könnte, und jede Theke zeigte sonst „Keine
-Verbindung". Gates: `internal/sse/sse_test.go`, `internal/api/leitung_endet_mit_der_anmeldung_pg_test.go`,
+Verbindung". Wechselt die Rolle des Kontos, sieht der offene Strom ab dem nächsten Lebenszeichen,
+was die neue Rolle darf. Gates: `internal/sse/sse_test.go`,
+`internal/api/leitung_endet_mit_der_anmeldung_pg_test.go`, `internal/api/tuer/sitzung_rolle_pg_test.go`,
 `frontend/e2e/leitung-endet-mit-der-anmeldung.spec.js`. Eine neue
 Anmeldung prüft allein der Mailserver; ist er nicht erreichbar, kann sich niemand neu anmelden
 (entschieden am 05.10.2026).
