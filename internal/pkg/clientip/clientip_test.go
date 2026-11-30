@@ -1,6 +1,7 @@
 package clientip
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -153,6 +154,24 @@ func TestAusAnfrage_LiestDieAdresseDerMiddleware(t *testing.T) {
 	}))
 	if adresse != "198.51.100.7" {
 		t.Errorf("AusAnfrage hinter der Middleware = %q, erwartet 198.51.100.7", adresse)
+	}
+}
+
+// Das Protokoll liest die Adresse aus dem Kontext, auch wenn die Arbeit die Anfrage überlebt (ein
+// Versand an viele Klassen, die Übernahme aus Littera). Ohne Anfrage gibt es keine.
+func TestAusKontext(t *testing.T) {
+	var inDerAnfrage, danach string
+	tuer := NewErmittler(nil).Middleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		inDerAnfrage = AusKontext(r.Context())
+		danach = AusKontext(context.WithoutCancel(r.Context()))
+	}))
+
+	tuer.ServeHTTP(httptest.NewRecorder(), anfrage("192.168.1.50:5000", nil))
+	if inDerAnfrage != "192.168.1.50" || danach != "192.168.1.50" {
+		t.Errorf("AusKontext = %q, nach der Anfrage %q; erwartet beide Male 192.168.1.50", inDerAnfrage, danach)
+	}
+	if adresse := AusKontext(t.Context()); adresse != "" {
+		t.Errorf("AusKontext ohne Anfrage = %q, erwartet keine", adresse)
 	}
 }
 

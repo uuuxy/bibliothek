@@ -13,7 +13,8 @@
 // Adresse und nicht die des Clients.
 //
 // Der Server legt einen Ermittler mit den vertrauten Netzen an und setzt seine Middleware an
-// den Anfang der Kette; jede Tür liest die Adresse danach mit AusAnfrage.
+// den Anfang der Kette; jede Tür liest die Adresse danach mit AusAnfrage, das Protokoll der
+// Verwaltung mit AusKontext.
 package clientip
 
 import (
@@ -96,11 +97,20 @@ type adresseSchluessel struct{}
 // Middleware eines Ermittlers abgelegt hat. Kam die Anfrage an keiner vorbei, glaubt sie nur
 // einem Proxy auf Loopback.
 func AusAnfrage(r *http.Request) string {
-	if adresse, ok := r.Context().Value(adresseSchluessel{}).(string); ok {
+	if adresse := AusKontext(r.Context()); adresse != "" {
 		return adresse
 	}
 	var nurLoopback Ermittler
 	return nurLoopback.ausAnfrage(r)
+}
+
+// AusKontext liefert die Adresse des Clients zum Kontext einer Anfrage. Leer ist sie, wo keine
+// Anfrage dahintersteht, etwa in einem nächtlichen Lauf.
+func AusKontext(ctx context.Context) string {
+	if adresse, ok := ctx.Value(adresseSchluessel{}).(string); ok {
+		return adresse
+	}
+	return ""
 }
 
 // ausAnfrage liefert die Adresse des Clients ohne Port.

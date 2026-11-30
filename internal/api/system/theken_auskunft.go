@@ -21,7 +21,6 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/leserart"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
@@ -139,7 +138,7 @@ func (t *Tueren) gibThekenAuskunft(w http.ResponseWriter, r *http.Request, proto
 		return
 	}
 	if err := protokollAbfragen.ProtokolliereAdminAktion(r.Context(), claims.KontoID, "TRESEN_AUSKUNFT",
-		clientip.AusAnfrage(r), map[string]any{
+		map[string]any{
 			"barcode":            barcode,
 			"treffer_exemplare":  len(exemplare),
 			"treffer_ereignisse": len(ereignisse),

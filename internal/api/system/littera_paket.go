@@ -11,7 +11,6 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/littera"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/service"
 )
@@ -150,7 +149,7 @@ func (t *Tueren) LitteraPaketEinspielen(dienst *service.UebernahmeDienst) http.H
 			return
 		}
 		auftrag := service.UebernahmeAuftrag{Datei: datei, Passwort: passwort,
-			Probelauf: r.FormValue("probelauf") != "false", IPAdresse: clientip.AusAnfrage(r)}
+			Probelauf: r.FormValue("probelauf") != "false"}
 		if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
 			auftrag.KontoID = claims.KontoID
 		}

@@ -40,7 +40,7 @@ func bescheidErstellenUeberTuer(t *testing.T, srv *Tueren, pool *pgxpool.Pool, s
 	req = req.WithContext(context.WithValue(req.Context(), auth.ClaimsSchluessel,
 		&auth.Claims{KontoID: testdaten.LegeBearbeiterAn(t, pool), Rolle: auth.RolleAdmin}))
 	rec := httptest.NewRecorder()
-	srv.BescheidErstellen(repository.NewBescheidAbfragen(pool), repository.NewProtokollAbfragen(pool))(rec, req)
+	srv.BescheidErstellen(repository.NewBescheidAbfragen(pool))(rec, req)
 	return rec
 }
 
@@ -341,7 +341,7 @@ func TestBescheidUebergabe_ErstNachFristUndNurEinmal(t *testing.T) {
 		req = req.WithContext(context.WithValue(req.Context(), auth.ClaimsSchluessel,
 			&auth.Claims{KontoID: testdaten.LegeBearbeiterAn(t, pool), Rolle: auth.RolleAdmin}))
 		rec := httptest.NewRecorder()
-		srv.BescheidUebergeben(repo, repository.NewProtokollAbfragen(pool))(rec, req)
+		srv.BescheidUebergeben(repo)(rec, req)
 		return rec
 	}
 	if rec := uebergeben(); rec.Code != http.StatusConflict {

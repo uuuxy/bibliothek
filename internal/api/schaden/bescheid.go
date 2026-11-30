@@ -3,13 +3,11 @@ package schaden
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/repository"
 
 	"github.com/jackc/pgx/v5"
@@ -48,18 +46,6 @@ func bescheidAkteur(ctx context.Context) string {
 		return claims.KontoID
 	}
 	return ""
-}
-
-// protokolliereBescheid protokolliert einen Eingriff. Dasselbe Muster wie der LMF-Plan: ohne
-// Anmeldung oder ohne Datenbank gibt es nichts zu schreiben.
-func protokolliereBescheid(ctx context.Context, t *Tueren, protokollAbfragen *repository.ProtokollAbfragen, aktion string, details map[string]any, ip string) {
-	claims, ok := auth.ClaimsAusKontext(ctx)
-	if !ok || t.DB == nil || t.DB.Pool == nil || protokollAbfragen == nil {
-		return
-	}
-	if err := protokollAbfragen.ProtokolliereAdminAktion(ctx, claims.KontoID, aktion, ip, details); err != nil {
-		slog.Error("Audit fehlgeschlagen", "aktion", aktion, "fehler", err)
-	}
 }
 
 // bescheidListe liefert die Bescheide, die mit abgelaufener Frist zuerst, danach die neuesten;
@@ -101,7 +87,7 @@ func (t *Tueren) BescheideDesSchuelers(bescheidAbfragen *repository.BescheidAbfr
 //
 // Kein Cron: Die Übergabe ist eine Handlung des Sekretariats (Original und Buchungsbeleg
 // gehen aus dem Haus). Eine Automatik über Nacht wäre eine stille Zustandsänderung.
-func (t *Tueren) BescheidUebergeben(bescheidAbfragen *repository.BescheidAbfragen, protokollAbfragen *repository.ProtokollAbfragen) http.HandlerFunc {
+func (t *Tueren) BescheidUebergeben(bescheidAbfragen *repository.BescheidAbfragen) http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
 		id := r.PathValue("id")
 		if id == "" {
@@ -119,7 +105,7 @@ func (t *Tueren) BescheidUebergeben(bescheidAbfragen *repository.BescheidAbfrage
 			return apierrors.Internal("Übergabe konnte nicht gebucht werden", err)
 		}
 
-		protokolliereBescheid(ctx, t, protokollAbfragen, aktionBescheidUebergeben, map[string]any{"bescheid_id": id}, clientip.AusAnfrage(r))
+		t.ProtokolliereVerwaltung(ctx, aktionBescheidUebergeben, map[string]any{"bescheid_id": id})
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{"id": id, "status": "uebergeben"})
 		return nil
 	})

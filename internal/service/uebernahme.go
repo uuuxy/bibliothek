@@ -77,14 +77,13 @@ type UebernahmeErgebnis struct {
 	Protokoll  string
 }
 
-// UebernahmeAuftrag ist ein Paket, das eingespielt werden soll. Konto und Adresse stehen danach im
-// Protokoll der Verwaltung.
+// UebernahmeAuftrag ist ein Paket, das eingespielt werden soll. Das Konto steht danach im Protokoll
+// der Verwaltung.
 type UebernahmeAuftrag struct {
 	Datei      []byte
 	Passwort   string
 	Probelauf  bool
 	KontoID    string
-	IPAdresse  string
 	Pruefsumme [sha256.Size]byte
 }
 
@@ -253,7 +252,7 @@ func (d *UebernahmeDienst) halteFest(ctx context.Context, auftrag UebernahmeAuft
 		slog.Error("Littera-Übernahme: Eintrag im Protokoll nicht geschrieben", "fehler", err)
 		return
 	}
-	if err := repository.SchreibeAdminProtokoll(ctx, d.pool, auftrag.KontoID, uebernahmeAktion, auftrag.IPAdresse, string(details)); err != nil {
+	if err := repository.SchreibeAdminProtokoll(ctx, d.pool, auftrag.KontoID, uebernahmeAktion, string(details)); err != nil {
 		slog.Error("Littera-Übernahme: Eintrag im Protokoll nicht geschrieben", "fehler", err)
 	}
 }

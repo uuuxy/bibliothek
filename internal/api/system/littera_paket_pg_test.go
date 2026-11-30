@@ -297,8 +297,8 @@ func TestLitteraPaket_UeberDieTuer(t *testing.T) {
 		t.Error("die Übernahme legt kein Ergebnis für die Selbstprüfung ab")
 	}
 	if n := pgtest.ZaehleZeilen(t, pool,
-		`SELECT count(*) FROM audit_logs WHERE aktion = 'LITTERA_IMPORT' AND admin_id = $1`, adminID); n != 1 {
-		t.Errorf("%d Einträge im Protokoll der Verwaltung, erwartet 1", n)
+		`SELECT count(*) FROM audit_logs WHERE aktion = 'LITTERA_IMPORT' AND admin_id = $1 AND ip_adresse <> ''`, adminID); n != 1 {
+		t.Errorf("%d Einträge im Protokoll der Verwaltung mit Bearbeiter und Adresse, erwartet 1", n)
 	}
 
 	// Das Foto kommt an der Tür heraus, an der die Theke es holt, über die Nummer der Karte.

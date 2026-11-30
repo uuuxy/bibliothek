@@ -16,7 +16,6 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/mailservice"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/repository"
 )
 
@@ -392,5 +391,5 @@ func (t *Tueren) protokolliereKlassenVersand(r *http.Request, aktion string, det
 	// (WithoutCancel behält die Werte).
 	ctx, abbruch := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
 	defer abbruch()
-	t.SchreibeAdminProtokoll(ctx, claims.KontoID, aktion, clientip.AusAnfrage(r), string(inhalt))
+	t.SchreibeAdminProtokoll(ctx, claims.KontoID, aktion, string(inhalt))
 }

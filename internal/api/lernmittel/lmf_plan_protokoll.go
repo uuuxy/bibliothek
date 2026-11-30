@@ -12,14 +12,7 @@ package lernmittel
 // tausendfache Fassung desselben Eingriffs gehört ebenso hinein. Ein klemmendes Protokoll bricht
 // den Vorgang nicht ab, der Fehlversuch steht im Log des Servers.
 
-import (
-	"log/slog"
-	"net/http"
-
-	"bibliothek/internal/auth"
-	"bibliothek/internal/pkg/clientip"
-	"bibliothek/internal/repository"
-)
+import "net/http"
 
 const (
 	aktionLMFPlanVeroeffentlicht = "LMF_PLAN_VEROEFFENTLICHT"
@@ -30,17 +23,5 @@ const (
 // protokolliereLMFPlan protokolliert einen Eingriff am Plan samt der Zahl der Ausleihen,
 // deren Frist er bewegt hat.
 func (t *Tueren) protokolliereLMFPlan(r *http.Request, aktion, art string, planID string, fristen int64) {
-	claims, ok := auth.ClaimsAusKontext(r.Context())
-	if !ok {
-		return
-	}
-	// Türen ohne Datenbank (Testkonstruktion mit leerer Basis): nichts zu schreiben.
-	if t.DB == nil || t.DB.Pool == nil {
-		return
-	}
-	details := map[string]any{"art": art, "plan_id": planID, "fristen_angepasst": fristen}
-	if err := repository.NewProtokollAbfragen(t.DB.Pool).
-		ProtokolliereAdminAktion(r.Context(), claims.KontoID, aktion, clientip.AusAnfrage(r), details); err != nil {
-		slog.Error("LMF-Plan-Audit fehlgeschlagen", "aktion", aktion, "fehler", err)
-	}
+	t.ProtokolliereVerwaltung(r.Context(), aktion, map[string]any{"art": art, "plan_id": planID, "fristen_angepasst": fristen})
 }

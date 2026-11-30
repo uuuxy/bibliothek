@@ -12,10 +12,10 @@ import (
 
 // Vier Türen hinterlassen einen Eintrag im Protokoll der Verwaltung: Leser in den Papierkorb,
 // zurückholen, endgültig löschen, und die Mail-Einstellungen speichern. Der Eintrag nennt den
-// Bearbeiter. Bei den drei Türen der Leserdatei steht der Leser unter dem Schlüssel
-// schueler_id, an dem Auskunft, Tilgung und das Einspielen einer Sicherung
-// (docs/resilience_and_recovery.md, Schritt 5b) ihn finden, und dazu die Adresse des
-// Aufrufers; die Mail-Einstellungen speichern keine Adresse und kein Passwort.
+// Bearbeiter und die Adresse des Aufrufers. Bei den drei Türen der Leserdatei steht der Leser unter
+// dem Schlüssel schueler_id, an dem Auskunft, Tilgung und das Einspielen einer Sicherung
+// (docs/resilience_and_recovery.md, Schritt 5b) ihn finden; die Mail-Einstellungen speichern kein
+// Passwort.
 func TestVerwaltung_LeserUndMailEinstellungenStehenImProtokoll(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -26,10 +26,10 @@ func TestVerwaltung_LeserUndMailEinstellungenStehenImProtokoll(t *testing.T) {
 			('DELETE_STUDENT', 'RESTORE_STUDENT', 'PURGE_STUDENT', 'UPDATE_MAIL_SETTINGS')`)
 	})
 
-	// eintrag liest den jüngsten Eintrag der Aktion: Bearbeiter, Details und Adresse.
-	eintrag := func(t *testing.T, aktion string) (details map[string]any, ip string) {
+	// eintrag liest den jüngsten Eintrag der Aktion und prüft Bearbeiter und Adresse.
+	eintrag := func(t *testing.T, aktion string) (details map[string]any) {
 		t.Helper()
-		var wer string
+		var wer, ip string
 		var roh []byte
 		if err := pool.QueryRow(ctx, `
 			SELECT coalesce(admin_id::text, ''), details, coalesce(ip_adresse, '') FROM audit_logs
@@ -39,11 +39,14 @@ func TestVerwaltung_LeserUndMailEinstellungenStehenImProtokoll(t *testing.T) {
 		if wer != adminID {
 			t.Errorf("%s: Bearbeiter %q, erwartet %q", aktion, wer, adminID)
 		}
+		if ip == "" {
+			t.Errorf("%s: Eintrag ohne Adresse des Aufrufers", aktion)
+		}
 		details = map[string]any{}
 		if err := json.Unmarshal(roh, &details); err != nil {
 			t.Fatalf("%s: Details unlesbar: %v", aktion, err)
 		}
-		return details, ip
+		return details
 	}
 	erwarteStatus := func(t *testing.T, was string, ist, soll int, rumpf string) {
 		t.Helper()
@@ -54,16 +57,11 @@ func TestVerwaltung_LeserUndMailEinstellungenStehenImProtokoll(t *testing.T) {
 
 	t.Run("Leserdatei", func(t *testing.T) {
 		id := testdaten.LegeSchuelerAn(t, pool, "A-91001", "Protokoll", "07A")
-		// leserEintrag prüft, dass der jüngste Eintrag der Aktion diesen Leser und eine Adresse
-		// nennt.
+		// leserEintrag prüft, dass der jüngste Eintrag der Aktion diesen Leser nennt.
 		leserEintrag := func(t *testing.T, aktion string) {
 			t.Helper()
-			details, ip := eintrag(t, aktion)
-			if details["schueler_id"] != id {
+			if details := eintrag(t, aktion); details["schueler_id"] != id {
 				t.Errorf("%s: Eintrag nennt den Leser %v, erwartet %q", aktion, details["schueler_id"], id)
-			}
-			if ip == "" {
-				t.Errorf("%s: Eintrag ohne Adresse des Aufrufers", aktion)
 			}
 		}
 
@@ -100,15 +98,12 @@ func TestVerwaltung_LeserUndMailEinstellungenStehenImProtokoll(t *testing.T) {
 			`{"smtp_host":"mail.protokoll.invalid","smtp_port":"587","smtp_user":"probe","smtp_password":"","sender_email":"probe@protokoll.invalid"}`)
 		erwarteStatus(t, "Mail-Einstellungen speichern", rec.Code, http.StatusOK, rec.Body.String())
 
-		details, ip := eintrag(t, "UPDATE_MAIL_SETTINGS")
+		details := eintrag(t, "UPDATE_MAIL_SETTINGS")
 		if details["smtp_host"] != "mail.protokoll.invalid" || details["password_changed"] != false {
 			t.Errorf("Eintrag der Mail-Einstellungen: %v", details)
 		}
 		if _, steht := details["smtp_password"]; steht {
 			t.Errorf("der Eintrag trägt ein Passwort-Feld: %v", details)
-		}
-		if ip != "" {
-			t.Errorf("der Eintrag der Mail-Einstellungen speichert eine Adresse: %q", ip)
 		}
 	})
 }

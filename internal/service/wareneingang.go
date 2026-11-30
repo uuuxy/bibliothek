@@ -25,12 +25,11 @@ type EingebuchtesExemplar struct {
 var ErrNichtsEinzubuchen = errors.New("keine zu aktualisierenden Exemplare gefunden (bereits freigegeben?)")
 
 // WareneingangAngaben sind die Angaben eines Wareneingangs. parameter_strukturen_test.go
-// verlangt, dass jedes Literal jedes Feld setzt: Ohne Bearbeiter oder IP-Adresse stünde der
-// Eintrag im Protokoll ohne sie.
+// verlangt, dass jedes Literal jedes Feld setzt: Ohne Bearbeiter stünde der Eintrag im Protokoll
+// ohne ihn.
 type WareneingangAngaben struct {
 	ExemplarIDs  []string
 	BearbeiterID string
-	IPAdresse    string
 }
 
 // BucheWareneingang bucht die genannten Exemplare aus dem Zulauf ein und schreibt einen Eintrag
@@ -59,7 +58,7 @@ func BucheWareneingang(ctx context.Context, pool db.Pool, protokollAbfragen *rep
 		exemplare = append(exemplare, EingebuchtesExemplar(e))
 	}
 
-	meldeProtokollFehler("wareneingang-bulk", protokollAbfragen.ProtokolliereAdminAktion(ctx, angaben.BearbeiterID, "BULK_RECEIVE_ITEMS", angaben.IPAdresse, map[string]any{
+	meldeProtokollFehler("wareneingang-bulk", protokollAbfragen.ProtokolliereAdminAktion(ctx, angaben.BearbeiterID, "BULK_RECEIVE_ITEMS", map[string]any{
 		"received_count": len(exemplare),
 		"message":        "Wareneingang als Massen-Freigabe gebucht",
 	}))

@@ -115,7 +115,6 @@ func TestExemplarnummern_VonDerBestellungBisZumScan(t *testing.T) {
 	if _, err := service.BucheWareneingang(ctx, pool, repository.NewProtokollAbfragen(pool), service.WareneingangAngaben{
 		ExemplarIDs:  ids,
 		BearbeiterID: "",
-		IPAdresse:    "127.0.0.1",
 	}); err != nil {
 		t.Fatalf("Wareneingang: %v", err)
 	}

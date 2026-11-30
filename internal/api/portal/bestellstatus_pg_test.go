@@ -63,7 +63,6 @@ func TestBestellstatusSpalteStattNotizMagie(t *testing.T) {
 	if _, err := service.BucheWareneingang(ctx, pool, auditRepo, service.WareneingangAngaben{
 		ExemplarIDs:  []string{exemplarID},
 		BearbeiterID: "00000000-0000-0000-0000-000000000001",
-		IPAdresse:    "",
 	}); err != nil {
 		t.Fatalf("Wareneingang: %v", err)
 	}

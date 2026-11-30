@@ -10,7 +10,6 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/pkg/betrag"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -36,15 +35,15 @@ type bescheidErstellenAnfrage struct {
 }
 
 // BescheidErstellen schreibt den Bescheid und liefert ihn zurück.
-func (t *Tueren) BescheidErstellen(bescheidAbfragen *repository.BescheidAbfragen, protokollAbfragen *repository.ProtokollAbfragen) http.HandlerFunc {
+func (t *Tueren) BescheidErstellen(bescheidAbfragen *repository.BescheidAbfragen) http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
-		return t.erstelleBescheid(w, r, bescheidAbfragen, protokollAbfragen)
+		return t.erstelleBescheid(w, r, bescheidAbfragen)
 	})
 }
 
 // erstelleBescheid prüft die Anfrage und die Pflichtangaben, schreibt den Bescheid und
 // protokolliert ihn.
-func (t *Tueren) erstelleBescheid(w http.ResponseWriter, r *http.Request, bescheidAbfragen *repository.BescheidAbfragen, protokollAbfragen *repository.ProtokollAbfragen) error {
+func (t *Tueren) erstelleBescheid(w http.ResponseWriter, r *http.Request, bescheidAbfragen *repository.BescheidAbfragen) error {
 	id := r.PathValue("id")
 	var req bescheidErstellenAnfrage
 	if id == "" {
@@ -103,14 +102,14 @@ func (t *Tueren) erstelleBescheid(w http.ResponseWriter, r *http.Request, besche
 	}
 
 	t.MeldeAusleihAenderung(id)
-	protokolliereBescheid(ctx, t, protokollAbfragen, aktionBescheidErstellt, map[string]any{
+	t.ProtokolliereVerwaltung(ctx, aktionBescheidErstellt, map[string]any{
 		"bescheid_id":    bescheid.ID,
 		"schueler_id":    id,
 		"referenznummer": bescheid.Referenznummer,
 		"mittel":         bescheid.Mittel,
 		"gesamtbetrag":   bescheid.Gesamtbetrag,
 		"positionen":     bescheid.AnzahlPositionen,
-	}, clientip.AusAnfrage(r))
+	})
 
 	tuer.AntworteJSON(w, http.StatusCreated, bescheid)
 	return nil

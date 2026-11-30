@@ -9,7 +9,6 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/repository"
 
 	"github.com/jackc/pgx/v5"
@@ -109,10 +108,7 @@ func (t *Tueren) LeserWiederherstellen() http.HandlerFunc {
 			return
 		}
 
-		// Das Wiederherstellen ins Protokoll, wenn jemand angemeldet ist.
-		if claims, ok := auth.ClaimsAusKontext(ctx); ok {
-			t.SchreibeAdminProtokoll(ctx, claims.KontoID, "RESTORE_STUDENT", clientip.AusAnfrage(r), `{"schueler_id":"`+id+`"}`)
-		}
+		t.ProtokolliereVerwaltung(ctx, "RESTORE_STUDENT", map[string]any{"schueler_id": id})
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":  "success",
@@ -188,7 +184,7 @@ func (t *Tueren) LeserEndgueltigLoeschen(leserAbfragen *repository.LeserAbfragen
 			return
 		}
 
-		t.SchreibeAdminProtokoll(ctx, claims.KontoID, "PURGE_STUDENT", clientip.AusAnfrage(r), `{"schueler_id":"`+id+`"}`)
+		t.ProtokolliereVerwaltung(ctx, "PURGE_STUDENT", map[string]any{"schueler_id": id})
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":  "success",

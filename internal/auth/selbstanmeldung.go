@@ -152,7 +152,7 @@ func legeZugangsanfrageAn(ctx context.Context, pool db.Pool, email string) (anme
 	if err != nil {
 		details = []byte("{}")
 	}
-	if err := repository.SchreibeAdminProtokoll(ctx, pool, konto.id, "SELBSTANMELDUNG", "", string(details)); err != nil {
+	if err := repository.SchreibeAdminProtokoll(ctx, pool, konto.id, "SELBSTANMELDUNG", string(details)); err != nil {
 		slog.Error("Selbstanmeldung: Audit-Zeile konnte nicht geschrieben werden", "fehler", err)
 	}
 	return konto, nil

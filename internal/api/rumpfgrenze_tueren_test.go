@@ -22,7 +22,7 @@ func TestRumpfUeberDerGrenzeIst413VorDerDatenbank(t *testing.T) {
 		{"Exemplar aussondern", http.MethodDelete, "/api/buecher/exemplare/" + kennung,
 			mitAnmeldung(mitKennungImPfad(s.katalog().ExemplarAussondern(nil), kennung))},
 		{"Leser zusammenführen", http.MethodPost, "/api/schueler/" + kennung + "/zusammenfuehren",
-			mitAnmeldung(mitKennungImPfad(s.leser().LeserZusammenfuehren(nil), kennung))},
+			mitAnmeldung(mitKennungImPfad(s.leser().LeserZusammenfuehren(), kennung))},
 		{"Schuljahreswechsel", http.MethodPost, "/api/schuljahreswechsel", mitAnmeldung(s.leser().Schuljahreswechsel())},
 		{"Klassensätze ändern", http.MethodPut, "/api/klassensaetze", mitAnmeldung(s.katalog().KlassensaetzeAendern())},
 		{"Klassensätze zuordnen", http.MethodPost, "/api/klassensaetze", mitAnmeldung(s.katalog().KlassensaetzeZuordnen())},

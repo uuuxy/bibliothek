@@ -2,14 +2,12 @@ package leser
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 	"strings"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/kennung"
 	"bibliothek/internal/repository"
 )
@@ -27,7 +25,7 @@ type leserZusammenfuehrenAnfrage struct {
 
 // LeserZusammenfuehren bedient POST /api/schueler/{id}/zusammenfuehren — {id}
 // bleibt, quelle_id geht darin auf.
-func (t *Tueren) LeserZusammenfuehren(protokollAbfragen *repository.ProtokollAbfragen) http.HandlerFunc {
+func (t *Tueren) LeserZusammenfuehren() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
 		zielID := r.PathValue("id")
 		var rumpf leserZusammenfuehrenAnfrage
@@ -72,19 +70,15 @@ func (t *Tueren) LeserZusammenfuehren(protokollAbfragen *repository.ProtokollAbf
 		// Barcodes. Der Rückweg (Stammdaten der Quelle, gewanderte Zeilen) steht in audit_log am
 		// Ziel, geschrieben in der Transaktion (repository.schreibeRueckwegEintrag).
 		// Schlüssel `schueler_id` für den verbliebenen (Vokabular der Auskunft/Tilgung).
-		if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
-			if err := protokollAbfragen.ProtokolliereAdminAktion(r.Context(), claims.KontoID, "SCHUELER_ZUSAMMENGEFUEHRT", clientip.AusAnfrage(r), map[string]any{
-				"schueler_id":        erg.ZielID,
-				"barcode":            erg.BarcodeID,
-				"aufgeloest_id":      rumpf.QuelleID,
-				"aufgeloest_barcode": erg.QuelleBarcode,
-				"ausleihen":          erg.Ausleihen,
-				"schaeden":           erg.Schaeden,
-				"vormerkungen":       erg.Vormerkungen,
-			}); err != nil {
-				slog.Error("Zusammenführen: Audit-Eintrag fehlgeschlagen", "fehler", err)
-			}
-		}
+		t.ProtokolliereVerwaltung(r.Context(), "SCHUELER_ZUSAMMENGEFUEHRT", map[string]any{
+			"schueler_id":        erg.ZielID,
+			"barcode":            erg.BarcodeID,
+			"aufgeloest_id":      rumpf.QuelleID,
+			"aufgeloest_barcode": erg.QuelleBarcode,
+			"ausleihen":          erg.Ausleihen,
+			"schaeden":           erg.Schaeden,
+			"vormerkungen":       erg.Vormerkungen,
+		})
 		tuer.AntworteJSON(w, http.StatusOK, erg)
 		return nil
 	})

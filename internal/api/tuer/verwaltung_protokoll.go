@@ -42,7 +42,7 @@ func (b *Basis) ProtokolliereVerwaltung(ctx context.Context, aktion string, deta
 		return
 	}
 	if err := repository.NewProtokollAbfragen(b.DB.Pool).
-		ProtokolliereAdminAktion(ctx, claims.KontoID, aktion, "", details); err != nil {
+		ProtokolliereAdminAktion(ctx, claims.KontoID, aktion, details); err != nil {
 		slog.Error("Protokoll fehlgeschlagen", "aktion", aktion, "fehler", err)
 	}
 }
@@ -72,11 +72,10 @@ type KontoAnlage struct {
 	Anmeldeverfahren, LDAPKennung string
 }
 
-// SchreibeAdminProtokoll schreibt einen Eintrag, dessen Details als JSON-Text vorliegen, mit
-// der Adresse des Aufrufers oder ohne. Der Vorgang gilt auch, wenn das Protokoll klemmt; der
-// Fehlversuch steht im Server-Log.
-func (b *Basis) SchreibeAdminProtokoll(ctx context.Context, adminID, aktion, ip, details string) {
-	if err := repository.SchreibeAdminProtokoll(ctx, b.DB.Pool, adminID, aktion, ip, details); err != nil {
+// SchreibeAdminProtokoll schreibt einen Eintrag, dessen Details als JSON-Text vorliegen. Der
+// Vorgang gilt auch, wenn das Protokoll klemmt; der Fehlversuch steht im Server-Log.
+func (b *Basis) SchreibeAdminProtokoll(ctx context.Context, adminID, aktion, details string) {
+	if err := repository.SchreibeAdminProtokoll(ctx, b.DB.Pool, adminID, aktion, details); err != nil {
 		slog.Error("audit/idempotenz: schreibvorgang fehlgeschlagen", "fehler", err)
 	}
 }

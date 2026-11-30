@@ -89,7 +89,7 @@ Nur, was kein Test leisten kann.
   rechts neben die Reiter.
 - [x] Anmeldung: den Fokus ohne Verzögerung setzen; heute stört er zufällig die Browser-Tests. (5.213)
 - [x] Fünf Vorschläge zur Vereinheitlichung am Code prüfen und das Ergebnis vorlegen. (5.214)
-- [ ] Verwaltungsprotokoll: entscheiden, ob auch die 23 Aktionen ohne Adresse des Arbeitsplatzes sie
+- [x] Verwaltungsprotokoll: entscheiden, ob auch die 23 Aktionen ohne Adresse des Arbeitsplatzes sie
   bekommen; FACHKONZEPT 10 und das Verzeichnis sagen sie für alle zu. (5.216)
 - [x] „Verlust oder Schaden melden“ zu einer Ausleihe, die es nicht mehr gibt, antwortet mit 500. (5.215)
 - [ ] Firefox: Die scrollbare Liste auf „Signaturen“ bekommt beim Tabben den Fokusring von
@@ -141,17 +141,6 @@ Gemessen hat es `frontend/e2e/zustaende.spec.js` in Firefox an der Signaturliste
 (`frontend/src/lib/components/signaturen/Signaturen.svelte`, `ul.overflow-y-auto`); die übrigen
 Seiten waren ohne Abweichung. Abhilfe wäre eine Regel, die scrollbaren Bereichen den Ring der
 Knöpfe gibt; sie ist sichtbar und kommt deshalb nur auf Auftrag.
-
-### 5.216 Adresse des Arbeitsplatzes im Verwaltungsprotokoll
-
-Für `audit_logs` gibt es drei Schreibwege (`tuer.ProtokolliereVerwaltung`, `tuer.SchreibeAdminProtokoll`,
-`ProtokollAbfragen.ProtokolliereAdminAktion`), und ob die Adresse mitgeht, hängt am Weg. Von 45 Aktionen
-tragen 22 sie, 23 nicht, darunter „Recht geändert“, „Benutzer angelegt“, „Benutzer geändert“,
-„Einstellungen geändert“, „Mail-Einstellungen geändert“ und „Frist von Hand gesetzt“; die Spalte zeigt
-dort „–“. [FACHKONZEPT.md](FACHKONZEPT.md) 10 und
-[datenschutz/vvt_entwurf.md](datenschutz/vvt_entwurf.md) sagen sie für jede administrative Aktion zu.
-Entweder bekommen alle sie (die Adresse reist im Kontext der Anfrage, und ein Schreibweg genügt; der
-nächtliche Adressabgleich hat keine), oder die zwei Dokumente nennen, welche sie tragen.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

@@ -13,7 +13,6 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/db"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/httpresp"
 	"bibliothek/internal/pkg/leserart"
 	"bibliothek/internal/repository"
@@ -160,8 +159,7 @@ func (t *Tueren) LeserLoeschen(leserAbfragen *repository.LeserAbfragen) http.Han
 		// Protokoll der Verwaltung
 		// Schlüssel `schueler_id` wie überall: Auskunft und Tilgung fragen genau diesen
 		// Schlüssel ab (Migration 091 hat die alte `student_id`-Form umgeschlüsselt).
-		details := fmt.Sprintf(`{"schueler_id":"%s"}`, id)
-		t.SchreibeAdminProtokoll(ctx, claims.KontoID, "DELETE_STUDENT", clientip.AusAnfrage(r), details)
+		t.ProtokolliereVerwaltung(ctx, "DELETE_STUDENT", map[string]any{"schueler_id": id})
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status": "success",
@@ -321,7 +319,7 @@ func (t *Tueren) protokolliereNachtraege(r *http.Request, protokollAbfragen *rep
 	if kontoID != "" {
 		// ziel_id ist die Kennung des Kontos: Daran findet die Auskunft den Eintrag beim Konto,
 		// auch nachdem es gelöscht ist. Mit dem Leser fällt sie wieder (Tilgung).
-		if protokollFehler := protokollAbfragen.ProtokolliereAdminAktion(ctx, claims.KontoID, "KOLLEGIUMSKONTO_NACHGETRAGEN", clientip.AusAnfrage(r), map[string]any{
+		if protokollFehler := protokollAbfragen.ProtokolliereAdminAktion(ctx, claims.KontoID, "KOLLEGIUMSKONTO_NACHGETRAGEN", map[string]any{
 			"schueler_id": id,
 			"ziel_id":     kontoID,
 		}); protokollFehler != nil {
@@ -330,7 +328,7 @@ func (t *Tueren) protokolliereNachtraege(r *http.Request, protokollAbfragen *rep
 	}
 
 	if a.lusdNachgetragen != "" {
-		if protokollFehler := protokollAbfragen.ProtokolliereAdminAktion(ctx, claims.KontoID, "LUSD_ID_NACHGETRAGEN", clientip.AusAnfrage(r), map[string]any{
+		if protokollFehler := protokollAbfragen.ProtokolliereAdminAktion(ctx, claims.KontoID, "LUSD_ID_NACHGETRAGEN", map[string]any{
 			"schueler_id": id,
 			"lusd_id":     a.lusdNachgetragen,
 		}); protokollFehler != nil {

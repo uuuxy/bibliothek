@@ -2,14 +2,11 @@ package bestellung
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
-	"bibliothek/internal/auth"
 	"bibliothek/internal/pkg/betrag"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 
@@ -63,24 +60,11 @@ func (t *Tueren) aenderePositionspreis(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if alt != preis {
-		t.protokollierePositionspreis(r, map[string]any{
+		t.ProtokolliereVerwaltung(r.Context(), aktionBestellpreisGeaendert, map[string]any{
 			"bestellung_id": bestellungID, "position_id": positionID, "titel": titel, "von": alt, "nach": preis,
 			"exemplare": exemplare,
 		})
 		t.MeldeBestellstand()
 	}
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{"einzelpreis": preis, "von": alt})
-}
-
-// protokollierePositionspreis schreibt die Änderung ins Protokoll der Verwaltung, wie die
-// Korrektur des Topfs; ohne Anmeldung gibt es nichts zu schreiben.
-func (t *Tueren) protokollierePositionspreis(r *http.Request, details map[string]any) {
-	claims, ok := auth.ClaimsAusKontext(r.Context())
-	if !ok {
-		return
-	}
-	if err := repository.NewProtokollAbfragen(t.DB.Pool).
-		ProtokolliereAdminAktion(r.Context(), claims.KontoID, aktionBestellpreisGeaendert, clientip.AusAnfrage(r), details); err != nil {
-		slog.Error("Audit fehlgeschlagen", "aktion", aktionBestellpreisGeaendert, "fehler", err)
-	}
 }

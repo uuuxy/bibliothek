@@ -12,7 +12,6 @@ import (
 	"bibliothek/internal/auth"
 	"bibliothek/internal/katalogdienste"
 	"bibliothek/internal/pkg/betrag"
-	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
@@ -273,7 +272,6 @@ func (t *Tueren) WareneingangBuchen() http.HandlerFunc {
 		eingebucht, err := service.BucheWareneingang(ctx, t.DB.Pool, protokollAbfragen, service.WareneingangAngaben{
 			ExemplarIDs:  req.ExemplarIDs,
 			BearbeiterID: bearbeiterID,
-			IPAdresse:    clientip.AusAnfrage(r),
 		})
 		if err != nil {
 			if errors.Is(err, service.ErrNichtsEinzubuchen) {

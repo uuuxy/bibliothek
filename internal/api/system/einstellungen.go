@@ -136,8 +136,7 @@ func einstellungAbgelehnt(err error) error {
 	return apierrors.Internal("Fehler beim Speichern der Einstellungen", err)
 }
 
-// protokolliereEinstellungen schreibt den gespeicherten Patch ins Protokoll; die IP-Adresse
-// wird nicht gespeichert.
+// protokolliereEinstellungen schreibt den gespeicherten Patch ins Protokoll.
 func (t *Tueren) protokolliereEinstellungen(r *http.Request, req repository.EinstellungenPatch) {
 	claims, ok := auth.ClaimsAusKontext(r.Context())
 	if !ok {
@@ -148,7 +147,7 @@ func (t *Tueren) protokolliereEinstellungen(r *http.Request, req repository.Eins
 		slog.Error("audit: Settings-Details konnten nicht serialisiert werden", "fehler", merr)
 		return
 	}
-	t.SchreibeAdminProtokoll(r.Context(), claims.KontoID, "UPDATE_SETTINGS", "", string(details))
+	t.SchreibeAdminProtokoll(r.Context(), claims.KontoID, "UPDATE_SETTINGS", string(details))
 }
 
 // sitzungsEinstellungen sind die zwei Fristen, nach denen die Oberfläche ohne Eingabe handelt:

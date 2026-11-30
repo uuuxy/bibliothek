@@ -71,7 +71,7 @@ type ausleihPflege interface {
 // (repository.ProtokollAbfragen).
 type adminProtokoll interface {
 	// ProtokolliereAdminAktion schreibt einen Eintrag ins Protokoll der Verwaltung (audit_logs).
-	ProtokolliereAdminAktion(ctx context.Context, adminID string, aktion string, ip string, details map[string]any) error
+	ProtokolliereAdminAktion(ctx context.Context, adminID string, aktion string, details map[string]any) error
 }
 
 // buchungsProtokoll schreibt die Spur einer Ausleihe oder Rückgabe, Bücher wie Geräte, und das

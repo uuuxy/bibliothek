@@ -200,7 +200,7 @@ func TestZugangsbuch_ZulaufIstKeinZugang(t *testing.T) {
 	geliefert := bestellt("ZUL-GELIEFERT")
 
 	if _, err := service.BucheWareneingang(ctx, pool, repository.NewProtokollAbfragen(pool), service.WareneingangAngaben{
-		ExemplarIDs: []string{geliefert}, BearbeiterID: "", IPAdresse: "",
+		ExemplarIDs: []string{geliefert}, BearbeiterID: "",
 	}); err != nil {
 		t.Fatalf("Wareneingang: %v", err)
 	}
