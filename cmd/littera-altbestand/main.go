@@ -371,8 +371,8 @@ func drucke(b littera.Bericht, s schalter) {
 			b.Personen.IstSchueler, b.Personen.IstKollegium))
 		if b.Fotos.Quell > 0 {
 			log.Printf("Fotos      Quelle %6d", b.Fotos.Quell)
-			log.Printf("           geschrieben %6d; ohne Leser %d, kein Bild %d, Fehler %d",
-				b.Fotos.Geschrieben, b.Fotos.OhneLeser, b.Fotos.Unlesbar, b.Fotos.Uebersprungen)
+			log.Printf("           geschrieben %6d; am Konto schon eins %d, ohne Leser %d, kein Bild %d, Fehler %d",
+				b.Fotos.Geschrieben, b.Fotos.Vorhanden, b.Fotos.OhneLeser, b.Fotos.Unlesbar, b.Fotos.Uebersprungen)
 			meldeAbgleich(b.Fotos.AbgleichOK, fmt.Sprintf("%d Fotos tatsächlich neu", b.Fotos.IstFotos))
 		}
 	}

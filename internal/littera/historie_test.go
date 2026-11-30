@@ -71,3 +71,51 @@ func TestLeseHistorieOhneDoppelteZeilen(t *testing.T) {
 		t.Errorf("frühere Ausleihen (-erwartet +ist):\n%s", diff)
 	}
 }
+
+// Die Historie beginnt spät. Was davor war, steht nur am Exemplar: Tag und Rückgabe der letzten Ausleihe. Sie
+// kommt ohne Person mit, wenn keine andere desselben Buchs so jung ist.
+func TestLetzteAusleihenStehenAmExemplar(t *testing.T) {
+	tag := func(jahr, monat, t int) time.Time { return time.Date(jahr, time.Month(monat), t, 0, 0, 0, 0, time.UTC) }
+	exemplare, err := leseExemplare(strings.NewReader("Buchungsnummer,Titel,LetztVerlVon,LetztVerlBis\n" +
+		"E1,1,\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n" +
+		"E2,1,\"03/01/15 00:00:00\",\"02/01/15 00:00:00\"\n" + // Rückgabe vor der Ausgabe
+		"E3,1,\"03/01/15 00:00:00\",\n" + // ohne Rückgabe
+		"E4,1,,\"04/01/15 00:00:00\"\n" + // nie ausgeliehen
+		"E5,1,\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n" + // dieselbe steht in der Historie
+		"E6,1,\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n" + // läuft gerade
+		"E7,1,\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n" + // die Historie nennt nur eine ältere
+		"E8,1,\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n")) // die Historie nennt eine jüngere, danach eine ältere
+	if err != nil {
+		t.Fatalf("leseExemplare: %v", err)
+	}
+	got := letzteAusleihen(&Altbestand{Exemplare: exemplare,
+		Ausleihen: []Ausleihe{{ID: "900", ExemplarID: "E6", LeserID: "L1", AusgeliehenAm: tag(2024, 9, 1)}},
+		Frueher: []Ausleihe{{ID: "1", ExemplarID: "E5", LeserID: "L1", AusgeliehenAm: tag(2015, 3, 1).Add(9 * time.Hour)},
+			{ID: "2", ExemplarID: "E7", LeserID: "L1", AusgeliehenAm: tag(2015, 2, 28).Add(9 * time.Hour)},
+			{ID: "3", ExemplarID: "E8", LeserID: "L1", AusgeliehenAm: tag(2016, 1, 1)},
+			{ID: "4", ExemplarID: "E8", LeserID: "L1", AusgeliehenAm: tag(2010, 1, 1)}}})
+	letzte := func(exemplar string, bis time.Time) Ausleihe {
+		return Ausleihe{ID: exemplar, ExemplarID: exemplar, AusgeliehenAm: tag(2015, 3, 1), RueckgabeAm: bis, Zurueckgegeben: true, Frueher: true}
+	}
+	want := []Ausleihe{letzte("E1", tag(2015, 4, 1)), letzte("E2", tag(2015, 3, 1)), letzte("E3", tag(2015, 3, 1)), letzte("E7", tag(2015, 4, 1))}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("letzteAusleihen (-erwartet +ist):\n%s", diff)
+	}
+}
+
+// Ein Exemplar, das nur als Bedarf erfasst ist, kommt nicht mit, und seine letzte Ausleihe auch nicht: Sie
+// fände ihr Buch nicht und machte den Lauf unvollständig.
+func TestLetzteAusleiheEinesBedarfsFehlt(t *testing.T) {
+	ab, err := leseAltbestandMit(schreibeExport(t, map[string]string{
+		dateiTitel: "Buchungsnummer,Haupttitel\n1,\"Ein Buch\"\n",
+		dateiExemplar: "Buchungsnummer,Titel,Status,LetztVerlVon,LetztVerlBis\n" +
+			"E1,1," + statusBedarfErfasst + ",\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n" +
+			"E2,1,1,\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n",
+	}), entscheidungen{})
+	if err != nil {
+		t.Fatalf("leseAltbestandMit: %v", err)
+	}
+	if ab.NurBedarf != 1 || len(ab.Frueher) != 1 || ab.Frueher[0].ExemplarID != "E2" {
+		t.Errorf("leseAltbestandMit: %d nur als Bedarf, frühere Ausleihen %+v, erwartet 1 und die von E2", ab.NurBedarf, ab.Frueher)
+	}
+}

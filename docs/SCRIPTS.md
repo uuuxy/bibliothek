@@ -101,8 +101,10 @@ Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `litte
 Nummern; als Wort kommen sie mit, wenn die Mappe die Tabellen `Reihe` und `Sprache` trägt.
 **Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt Litteras drei Info-Feldern, das
 Telefon ebenso, beim Kollegium dazu das Geburtsdatum. Die E-Mail eines Schülers kommt als die seiner
-Eltern, die einer Lehrkraft als Adresse ihres Kontos; was kein Feld findet (Praktikum, ein Konto mit anderer
-Adresse, eine schon vergebene, keine Adresse), bleibt in den Altdaten. Das Abgangsjahr rechnet dieselbe
+Eltern, die einer Lehrkraft als Adresse ihres Kontos; was kein Feld findet (Praktikum, eine schon vergebene
+Adresse, keine Adresse), bleibt in den Altdaten. Ebenso, was an einem Konto, das schon bestand, anders steht
+(Name, Telefon, Bemerkung, Geburtsdatum, Adresse) oder nicht in die Spalte passt: Die Altdaten entscheiden
+an der geschriebenen Zeile, was fehlt (`littera.ladeStand`). Das Abgangsjahr rechnet dieselbe
 Regel wie Handanlage und LUSD-Import (`repository.AbgaengerJahrAm`). Telefon und E-Mail der Schüler darf die Schule nur mit Einwilligung führen (SchDSV, Anlage 1,
 1.5 und 1.15).
 **Kürzel und Konten:** Littera hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
@@ -113,14 +115,17 @@ Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in 
 steht, meldet sich sonst am Konto des Vorgängers an. Die Konten deshalb vor der ersten Anmeldung unter
 Benutzer & Rechte durchsehen. Wer am Server schon ein Konto hat (erkannt am Kürzel mit demselben
 Nachnamen, sonst an der E-Mail, sonst am Namen), bekommt Ausweis und Ausleihen an dessen Leserzeile;
-Rolle, Anmeldung und Adresse bleiben (`internal/littera/konten.go`). Passen zwei Konten gleich gut, steht
+Rolle, Anmeldung, Adresse und ein Foto, das dort schon steht, bleiben (`internal/littera/konten.go`,
+`fotos.go`). Passen zwei Konten gleich gut, steht
 die Person für sich, mit Warnung im Protokoll; zusammengeführt wird in der Akte.
 **Frühere Ausleihen:** Aus `ExemplarHistorie` kommt jede zurückgegebene Ausleihe mit Buch, Leser,
 Ausgabe und Rückgabe. Littera führt manche ein zweites Mal ohne Rückgabe (dasselbe Buch, derselbe Leser,
 derselbe Tag, auch zu einer noch laufenden); diese Zeile ist keine eigene Ausleihe und steht nur in den
 Altdaten. Jede andere ohne Rückgabe endet mit der nächsten Ausgabe desselben Buchs. Eine Frist führt
 Littera dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
-Leser es in Littera nicht mehr gibt, der kommt ohne Person. Danach gelten die Löschfristen des Programms
+Leser es in Littera nicht mehr gibt, der kommt ohne Person. Die Historie beginnt spät; was davor war,
+steht nur am Exemplar (`LetztVerlVon`, `LetztVerlBis`). Diese letzte Ausleihe kommt ohne Person mit, wo
+keine andere desselben Buchs so jung ist, sonst gälte das Buch als nie ausgeliehen. Danach gelten die Löschfristen des Programms
 (Einstellungen → Datenschutz & Sitzung): In der ersten Nacht trennt der Lauf der Lesehistorie, was älter
 ist, von der Person; soll sie bleiben, steht die Frist vor der Übernahme auf 0.
 **Ausgesonderte Bücher:** Aus `Abgang` kommt jedes Buch, das im Bestand war, in die Bestandsbücher

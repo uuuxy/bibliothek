@@ -172,7 +172,7 @@ sql "WITH nummern AS MATERIALIZED (SELECT id, altdaten->0->'Leser'->0->>'Buchung
 vergleich="$(alles frueher "$ARBEIT/frueher.txt")" || abbruch "Vergleich der früheren Ausleihen scheiterte"
 read -r abweichend verglichen ohne_leser <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl ausleihen_frueher)" \
-	"jede frühere Ausleihe steht mit Buch, Leser und beiden Daten da wie in Littera ($ohne_leser ohne Leser, den gibt es in Littera nicht mehr)"
+	"jede frühere Ausleihe steht mit Buch, Leser und beiden Daten da wie in Littera ($ohne_leser ohne Leser: Den gibt es in Littera nicht mehr, oder sie steht nur am Exemplar)"
 sql "SELECT json_build_array(barcode, titel, signatur, coalesce(zugang_am::text, ''), (abgang_am AT TIME ZONE 'UTC')::date)
 	FROM geloeschte_exemplare" >"$ARBEIT/abgang.txt"
 vergleich="$(alles abgang "$ARBEIT/abgang.txt")" || abbruch "Vergleich der ausgesonderten Bücher scheiterte"
@@ -191,7 +191,10 @@ pruefe "$abweichend von $verglichen" "0 von $(zahl bestellungen)" \
 	"jede Bestellung steht mit Tag, Betrag, Exemplaren und Positionen da wie in Littera ($exemplare Exemplare, $positionen Positionen)"
 sql "SELECT json_build_object('tabelle', tabelle, 'teil', teil, 'zeilen', zeilen, 'inhalt', inhalt) FROM altdaten ORDER BY tabelle, teil" \
 	>"$ARBEIT/altdaten.txt"
-sql "SELECT json_build_object('art', l.art, 'mail', coalesce(b.email, ''), 'altdaten', l.altdaten)
+sql "SELECT json_build_object('art', l.art, 'mail', lower(coalesce(b.email, l.eltern_email, '')), 'vorname', l.vorname,
+	'nachname', l.nachname, 'geburtsdatum', coalesce(l.geburtsdatum::text, ''), 'telefon', coalesce(l.telefon, ''),
+	'bemerkung', coalesce(l.bemerkung, ''), 'strasse', coalesce(l.strasse, ''), 'plz', coalesce(l.plz, ''),
+	'ort', coalesce(l.ort, ''), 'altdaten', l.altdaten)
 	FROM leser l LEFT JOIN benutzer b ON b.leser_id = l.id WHERE l.altdaten IS NOT NULL" >"$ARBEIT/altdaten_leser.txt"
 vergleich="$(alles altdaten "$ARBEIT/altdaten.txt" "$ARBEIT/altdaten_leser.txt")" || abbruch "Vergleich der Altdaten scheiterte"
 read -r abweichend tabellen verglichen <<<"$vergleich"

@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 // Telefon und Bemerkung kommen an jedem Leser mit, die E-Mail der Schüler als die der Eltern, das
@@ -142,5 +144,61 @@ func TestMailOhneFeldStehtInDenAltdaten(t *testing.T) {
 	}
 	if n := strings.Count(protokoll(), "die E-Mail ist keine Adresse"); n != 3 {
 		t.Errorf("das Protokoll nennt %d unbrauchbare E-Mails, erwartet 3", n)
+	}
+}
+
+// Was an einem vorhandenen Konto anders steht, was in kein Feld passt oder kein Feld bekam, steht in den
+// Altdaten der Person; was ankam, steht nur an ihr.
+func TestWasKeinFeldBekamStehtInDenAltdaten(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, _ := testSchreiber(t, pool, nil)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `INSERT INTO benutzer (vorname, nachname, email, rolle, anmeldeverfahren, ldap_kennung) VALUES
+		('Vera', 'Vorhanden', 'vera@schule.example', 'kollegium', 'imap', NULL), ('Johann', 'Müller', 'jm@schule.example', 'kollegium', 'ldap', 'MUE'),
+		('Nina', 'Nochleer', 'nina@schule.example', 'kollegium', 'imap', NULL),
+		('Olga', 'Ohne', 'olga@schule.example', 'kollegium', 'imap', NULL)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE leser SET telefon = '06000 1111', bemerkung = 'Alt', geburtsdatum = '1970-01-02'
+		WHERE nachname IN ('Vorhanden', 'Ohne')`); err != nil {
+		t.Fatal(err)
+	}
+	langerVorname, langeStrasse := strings.Repeat("V", 101), strings.Repeat("S", 256)
+	// Eine 0 ist Litteras leerer Wert: Sie fehlt niemandem.
+	zeilen := "Buchungsnummer,Lesernummer,Vorname,Nachname,Titel,Lesergruppe,Geburtsdatum,Telefon,Mobiltelefon,Bemerkung,Info,Adresse,PLZ,Ort,GesperrtAm\n" +
+		"1,101,Vera,Vorhanden,,31,03/04/68 00:00:00,06000 9999,0170 1,Schlüssel Nr. 4,Info,Weg 1,12345,Ort,\n" +
+		"2,102,Eva,Eins,,31,03/04/68 00:00:00,06000 2,0,Laptop,,,,,\n" +
+		"3,103,Eva,Eins,,31,03/04/68 00:00:00,,,,,,,,\n" +
+		"4,104,Hans,Mueller,MUE,31,,,,,,,,,\n" +
+		"5,105,Nina,Nochleer,,31,03/04/75 00:00:00,06000 5,0170 5,Neu,Info,,,,\n" +
+		"6,106,Kim,Kind,,30,kein Datum,06000 6,,Brille,,Weg 6,12345,Ort,\n" +
+		"7,107," + langerVorname + ",Kind,,30,05/06/12 00:00:00,,,,," + langeStrasse + ",12345,Ort,\n" +
+		"8,108,Olga,Ohne,,31,,0,0,0,0,,,,\n" +
+		"9,109,Gerd,Gesperrt,,31,,,,,,,,,01/02/24 00:00:00\n"
+	ab, err := leseAltbestandMit(schreibeExport(t, map[string]string{dateiLeser: zeilen,
+		dateiLeserUG: "Buchungsnummer,KurzBez,Untergruppe\n30,\"07H1\",\"Schüler\"\n31,\"Le\",\"Lehrer\"\n"}), entscheidungen{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bericht, err := s.schreibePersonen(ctx, ab)
+	if err != nil || bericht.Uebersprungen != 0 || bericht.Vorhanden != 4 {
+		t.Fatalf("schreibePersonen: %v, übersprungen %d, vorhandene Konten %d, erwartet 4", err, bericht.Uebersprungen, bericht.Vorhanden)
+	}
+	if _, err := s.schreibeAltdaten(ctx, ab, bericht); err != nil {
+		t.Fatal(err)
+	}
+	const angaben = `(SELECT string_agg(k || '=' || left(a->>k, 16), ', ' ORDER BY k) FROM jsonb_object_keys(a) k
+		WHERE k NOT IN ('Buchungsnummer', 'Lesernummer', 'Lesergruppe', 'Titel'))`
+	want := []string{
+		"101: Adresse=Weg 1, Bemerkung=Schlüssel Nr. 4, Geburtsdatum=03/04/68 00:00:0, Info=Info, Mobiltelefon=0170 1, Ort=Ort, PLZ=12345, Telefon=06000 9999",
+		"102: -", "103: Geburtsdatum=03/04/68 00:00:0", "104: Nachname=Mueller, Vorname=Hans", "105: -",
+		"106: Geburtsdatum=kein Datum", "107: Adresse=SSSSSSSSSSSSSSSS, Vorname=VVVVVVVVVVVVVVVV",
+		"108: -", "109: GesperrtAm=01/02/24 00:00:0",
+	}
+	got := texte(t, pool, `SELECT barcode_id || ': ' || coalesce(`+angaben+`, '-')
+		FROM (SELECT barcode_id, altdaten->0->'Leser'->0 AS a FROM leser) z WHERE a IS NOT NULL ORDER BY barcode_id`)
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("Altdaten der Leser (-erwartet +ist):\n%s", diff)
 	}
 }

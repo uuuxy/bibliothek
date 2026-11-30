@@ -104,8 +104,8 @@ func nachOderGleich(ausgabe, genannt time.Time) int {
 	return -1
 }
 
-// FruehereOhneLeser zählt die früheren Ausleihen, deren Leser es in Littera nicht mehr gibt. Sie kommen
-// ohne Person an, wie nach der Tilgung der Lesehistorie.
+// FruehereOhneLeser zählt die früheren Ausleihen, deren Leser es in Littera nicht mehr gibt oder die nur am
+// Exemplar stehen. Sie kommen ohne Person an, wie nach der Tilgung der Lesehistorie.
 func FruehereOhneLeser(ab *Altbestand) int {
 	bekannt := make(map[string]bool, len(ab.Leser))
 	for _, l := range ab.Leser {
@@ -118,4 +118,25 @@ func FruehereOhneLeser(ab *Altbestand) int {
 		}
 	}
 	return ohne
+}
+
+// letzteAusleihen sind die Ausleihen, die Littera nur noch am Exemplar führt: Die Historie beginnt spät, und
+// ohne sie gälte ein früher verliehenes Buch als nie ausgeliehen. Wer es hatte, kommt nicht mit.
+func letzteAusleihen(ab *Altbestand) []Ausleihe {
+	juengste := make(map[string]string, len(ab.Exemplare))
+	for _, a := range slices.Concat(ab.Ausleihen, ab.Frueher) {
+		juengste[a.ExemplarID] = max(juengste[a.ExemplarID], a.AusgeliehenAm.Format(time.DateOnly))
+	}
+	var letzte []Ausleihe
+	for _, e := range ab.Exemplare {
+		if e.LetztVon.IsZero() || e.LetztVon.Format(time.DateOnly) <= juengste[e.ID] {
+			continue
+		}
+		a := Ausleihe{ID: e.ID, ExemplarID: e.ID, AusgeliehenAm: e.LetztVon, RueckgabeAm: e.LetztBis, Zurueckgegeben: true, Frueher: true}
+		if !a.hatRueckgabe() {
+			a.RueckgabeAm = a.AusgeliehenAm
+		}
+		letzte = append(letzte, a)
+	}
+	return letzte
 }

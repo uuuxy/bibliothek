@@ -65,7 +65,8 @@ def fehlende(verz):
 def frueher(verz, db_liste):
     """Was in Verleih nicht steht, muss zurückgegeben da sein. Eine Zeile ohne Rückgabedatum, zu der es dasselbe
     Buch am selben Tag beim selben Leser noch einmal gibt, ist dieselbe Ausleihe; jede andere endet mit der
-    nächsten Ausgabe desselben Buchs. Gibt aus: Abweichungen, Zeilen, davon ohne Leser."""
+    nächsten Ausgabe desselben Buchs. Dazu die letzte Ausleihe, die nur am Exemplar steht. Gibt aus: Abweichungen,
+    Zeilen, davon ohne Leser."""
     verleih = tabelle(verz, "Verleih")
     laufend = {z["Buchungsnummer"].strip() for z in verleih}
     personen = {z["Buchungsnummer"].strip() for z in tabelle(verz, "Leser") if (z["Nachname"] + z["Vorname"]).strip()}
@@ -92,6 +93,12 @@ def frueher(verz, db_liste):
         person = z["Leser"].strip()
         ohne += person not in personen
         soll[(exemplar, am, bis, person if person in personen else "")] += 1
+    offen = {z["Exemplar"].strip() for z in verleih if z["Zurückgegeben"].strip().lower() not in ("1", "true", "-1")}
+    for z in tabelle(verz, "Exemplar"):
+        exemplar, am = z["Buchungsnummer"].strip(), tag(z.get("LetztVerlVon"))
+        if am and am > max(ausgaben[exemplar], default="") and (z["Status"].strip() != "10" or exemplar in offen):
+            soll[(exemplar, am, max(am, tag(z.get("LetztVerlBis"))), "")] += 1
+            ohne += 1
     ist = Counter(tuple(json.loads(z)) for z in open(db_liste, encoding="utf-8") if z.strip())
     print(unterschied(soll, ist), summe(soll), ohne)
 
@@ -201,15 +208,29 @@ def form(zeile, weg):
     return tuple(sorted((k, v.replace("\r\n", "\n")) for k, v in zeile.items() if v and k not in weg))
 
 
-def mit_feld(zeile, art, kontomail):
-    """Die Spalten eines Lesers, deren Wert an seiner Zeile oder an seinem Konto ein Feld hat."""
-    spalten = {"Vorname", "Nachname", "Geburtsdatum", "Telefon", "Mobiltelefon", "Bemerkung", "Info", "Info2", "Info3"}
-    if art == "schueler":
-        spalten |= {"Adresse", "PLZ", "Ort"}
-    mail = zeile["eMail"].strip()
-    if art == "schueler" and re.fullmatch(r"[^@\s<>]+@[^@\s<>]+", mail) or mail and mail.lower() == kontomail.lower():
-        spalten.add("eMail")
-    if art == "schueler" and zeile["GesperrtAm"].strip():
+def geboren(wert):
+    """Ein Geburtstag liegt in der Vergangenheit; Littera nennt das Jahr mit zwei Ziffern."""
+    t = tag(wert)
+    return f"{int(t[:4]) - 100}{t[4:]}" if t > date.today().isoformat() else t
+
+
+# Feld der Person → die Spalten, deren Werte darin zusammenkommen.
+FELDER = {"vorname": ["Vorname"], "nachname": ["Nachname"], "telefon": ["Telefon", "Mobiltelefon"], "strasse": ["Adresse"],
+          "bemerkung": ["Bemerkung", "Info", "Info2", "Info3"], "plz": ["PLZ"], "ort": ["Ort"], "mail": ["eMail"]}
+
+
+def mit_feld(zeile, person):
+    """Die Spalten eines Lesers, deren Wert an seiner Zeile oder an seinem Konto steht."""
+    spalten = set()
+    for feld, namen in FELDER.items():
+        werte = [" ".join(zeile.get(n, "").split()) for n in namen]
+        if feld == "mail":
+            werte = [w.lower() for w in werte]
+        if all(w in ("", "0") or w in " ".join(person[feld].split()) for w in werte):
+            spalten.update(namen)
+    if not zeile["Geburtsdatum"].strip() or person["geburtsdatum"] and geboren(zeile["Geburtsdatum"]) == person["geburtsdatum"]:
+        spalten.add("Geburtsdatum")
+    if person["art"] == "schueler" and zeile["GesperrtAm"].strip():
         spalten |= {"SperrenBegründung", "GesperrtAm"}
     return spalten
 
@@ -227,12 +248,12 @@ def altdaten(verz, db_liste, leser_liste):
             print(f"  {teil['tabelle']}: Teil {teil['teil']} zählt falsch", file=sys.stderr)
         for zeile in zeilen:
             ist[teil["tabelle"].lower()][form(zeile, set())] += 1
-    arten, mails, an_leser = {}, {}, defaultdict(Counter)
+    personen, an_leser = {}, defaultdict(Counter)
     for z in open(leser_liste, encoding="utf-8"):
         eintrag = json.loads(z)
         for person in eintrag["altdaten"]:
             nummer = person["Leser"][0]["Buchungsnummer"]
-            arten[nummer], mails[nummer] = eintrag["art"], eintrag["mail"]
+            personen[nummer] = eintrag
             for name, zeilen in person.items():
                 for zeile in zeilen:
                     an_leser[name.lower()][(nummer, form(zeile, set()))] += 1
@@ -248,8 +269,8 @@ def altdaten(verz, db_liste, leser_liste):
             person = zeile.get(LESER.get(name, ""), "").strip()
             if name == "protokoll":
                 zeile["Taetigkeit"] = re.sub(r"((?:Leser|LNr|[Rr]eader|R-No|; No\.|Del-No\.)\s*:?\s*)\d+", r"\1", zeile["Taetigkeit"])
-            if person in arten:
-                felder = mit_feld(zeile, arten[person], mails[person]) if name == "leser" else {LESER[name]}
+            if person in personen:
+                felder = mit_feld(zeile, personen[person]) if name == "leser" else {LESER[name]}
                 soll_leser[(person, form(zeile, weg | felder))] += 1
             elif name != "leser":
                 soll_tabelle[form(zeile, weg | {LESER.get(name, "")} | FREITEXT.get(name, set()))] += 1

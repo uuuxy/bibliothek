@@ -23,7 +23,7 @@ type Altbestand struct {
 	Verliehen map[string]bool
 	Leser     []Leser
 	Ausleihen []Ausleihe
-	// Frueher sind die zurückgegebenen Ausleihen aus Litteras Historie (historie.go).
+	// Frueher sind die zurückgegebenen Ausleihen aus Litteras Historie und vom Exemplar (historie.go).
 	Frueher []Ausleihe
 	// Ausgesondert sind die Bücher, die nicht mehr im Bestand sind (ausgesondert.go), Bestellungen die
 	// Bestellungen, aus denen Exemplare kamen (bestellungen.go).
@@ -164,6 +164,7 @@ func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, 
 	ab.Signaturen, ab.SignaturAbweichend = signaturJeTitel(ab.Exemplare)
 	ab.Verliehen = verlieheneExemplare(ab.Ausleihen)
 	ab.Exemplare, ab.NurBedarf = trenneBedarf(ab.Exemplare, ab.Verliehen)
+	ab.Frueher = append(ab.Frueher, letzteAusleihen(ab)...)
 	return ab, nil
 }
 

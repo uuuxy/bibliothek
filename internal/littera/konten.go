@@ -85,7 +85,7 @@ func (k *kontenlauf) istOffen(l Leser) bool {
 // zuerst: am Kürzel, an der E-Mail, am Namen. Am Kürzel nur mit demselben Nachnamen, denn die Schule
 // vergibt ein Kürzel nach dem Weggang neu, und Littera führt das alte weiter.
 const sqlVorhandenesKonto = `
-	SELECT l.id::text, coalesce(l.barcode_id, ''), lower(b.email), t.rang
+	SELECT l.id::text, coalesce(l.barcode_id, ''), t.rang
 	FROM benutzer b JOIN leser l ON l.id = b.leser_id AND l.deleted_at IS NULL
 	CROSS JOIN LATERAL (SELECT CASE
 		WHEN $5 <> '' AND lower(b.ldap_kennung) = lower($5) AND suchnorm(b.nachname) = suchnorm($3) THEN 1
@@ -96,11 +96,11 @@ const sqlVorhandenesKonto = `
 	ORDER BY t.rang
 	LIMIT 2`
 
-// vorhandenesKonto ist die Leserzeile eines Kontos, das schon bestand, mit seinem Ausweis und der Adresse
-// des Kontos. Rang sagt, woran es erkannt ist (sqlVorhandenesKonto).
+// vorhandenesKonto ist die Leserzeile eines Kontos, das schon bestand, mit seinem Ausweis. Rang sagt, woran
+// es erkannt ist (sqlVorhandenesKonto).
 type vorhandenesKonto struct {
-	LeserID, Ausweis, Email string
-	Rang                    int
+	LeserID, Ausweis string
+	Rang             int
 }
 
 // vorhandenes ist das Konto, das die Person schon hat, leer ohne. Hat sie zwei, gilt das sicherer
@@ -133,7 +133,8 @@ func (p *personenlauf) bucheKonto(l Leser, neu Zielleser) {
 		p.konten.verbraucht[neu.LeserID] = true
 		p.bericht.Vorhanden++
 		p.s.prot.Warnung(l.ID, l.Lesernummer,
-			"das Konto besteht schon und bleibt, wie es ist; Ausweis und Ausleihen aus Littera hängen an seiner Leserzeile")
+			"das Konto besteht schon und bleibt, wie es ist; Ausweis und Ausleihen aus Littera hängen an seiner Leserzeile, "+
+				"was dort anders steht, bei den Altdaten der Person")
 	case neu.kuerzel != "":
 		p.bericht.Kuerzel++
 	case p.konten.istOffen(l):

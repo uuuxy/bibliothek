@@ -45,8 +45,6 @@ type Zielleser struct {
 	// kuerzel ist die Kennung, die ein neues bekam.
 	vorhanden, unklar bool
 	kuerzel           string
-	// mitMail: Die E-Mail aus Littera steht an der Person oder an ihrem Konto.
-	mitMail bool
 }
 
 // Der DSGVO-Rahmen dieses Imports, bewusst eng gefasst:
@@ -340,7 +338,6 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 	// hängt daran.
 	herkunft := "littera:" + l.ID
 
-	adresse := p.elternMail(l)
 	var id string
 	err := tx.QueryRow(ctx, sqlSchuelerEinfuegen,
 		p.ausweis(l), p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
@@ -350,7 +347,7 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		p.kuerzeNullbar(l, "strasse", l.Strasse, uebernahme.MaxFreitext),
 		p.kuerzeNullbar(l, "plz", l.PLZ, uebernahme.MaxPLZ),
 		p.kuerzeNullbar(l, "ort", l.Ort, uebernahme.MaxFreitext),
-		p.telefon(l), adresse, uebernahme.Nullbar(l.Bemerkung),
+		p.telefon(l), p.elternMail(l), uebernahme.Nullbar(l.Bemerkung),
 	).Scan(&id)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("beim Schüler %s: %w", l.ID, err)
@@ -360,7 +357,7 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 			"Klasse „%s“ nennt keinen Jahrgang, Abgangsjahr %d eingesetzt wie bei der Handanlage; "+
 				"das richtige setzt der Abgang bei Versetzung oder LUSD-Import", l.Klasse, jahr))
 	}
-	return Zielleser{LeserID: id, IstSchueler: true, mitMail: adresse != nil}, nil
+	return Zielleser{LeserID: id, IstSchueler: true}, nil
 }
 
 // abgangsjahr rechnet das Abgangsjahr aus der Klasse, wie das ganze Programm
@@ -387,15 +384,12 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
-	ziel := Zielleser{LeserID: konto.LeserID, vorhanden: konto.LeserID != "", unklar: unklar, kuerzel: p.konten.kuerzel(l),
-		mitMail: konto.Email == kleinOhneRand(l.EMail)}
+	ziel := Zielleser{LeserID: konto.LeserID, vorhanden: konto.LeserID != "", unklar: unklar, kuerzel: p.konten.kuerzel(l)}
 	if !ziel.vorhanden {
-		adresse := p.mailadresse(l)
-		ziel.mitMail = adresse == kleinOhneRand(l.EMail)
 		err = tx.QueryRow(ctx, sqlKontoEinfuegen,
 			p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
 			p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
-			adresse, !p.s.opt.LehrkraefteInaktiv, p.s.opt.Jetzt, ziel.kuerzel,
+			p.mailadresse(l), !p.s.opt.LehrkraefteInaktiv, p.s.opt.Jetzt, ziel.kuerzel,
 		).Scan(&ziel.LeserID)
 		if err != nil {
 			return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)

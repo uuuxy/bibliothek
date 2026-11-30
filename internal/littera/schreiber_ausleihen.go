@@ -20,8 +20,8 @@ type AusleihBericht struct {
 	Doppelbelegung  int // zweite offene Ausleihe desselben Exemplars, beendet mit der jüngeren
 	Uebersprungen   int // an einem Schreibfehler gescheitert
 	FristVorAusgabe int
-	// Frueher zählt die zurückgegebenen Ausleihen der Historie, FrueherOhneLeser die darunter, deren
-	// Leser es nicht mehr gibt; beide nicht in QuellAusleihen und Geschrieben.
+	// Frueher zählt die zurückgegebenen Ausleihen der Historie und vom Exemplar, FrueherOhneLeser die
+	// darunter, die ohne Person ankommen; beide nicht in QuellAusleihen und Geschrieben.
 	QuellFrueher, Frueher, FrueherOhneLeser int
 
 	IstAusleihen int

@@ -17,10 +17,10 @@ func probeExport(t *testing.T) fs.FS {
 	t.Helper()
 	return schreibeExport(t, map[string]string{
 		dateiTitel: "Buchungsnummer,Haupttitel,ISBN,Bemerkung\n17,\"Ein Buch\",\"978-3-16-148410-0\",\n18,\"Dasselbe\",\"9783161484100\",\n",
-		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Bibliotheksnummer,Status,Zugangsdatum,Lieferant,BestellungenMetaDataId,LetztLeser,Listenpreis,Zugriff_von,Bemerkung,AusleihText,Rückgabehinweis\n" +
-			"1,17,101,123,1,\"05/03/07 00:00:00\",39,7,5,12.5,\"Fremde Kraft\",\"von Wanda\",\"von Wanda\",\"von Wanda\"\n" +
+		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Bibliotheksnummer,Status,Zugangsdatum,Lieferant,BestellungenMetaDataId,LetztLeser,Listenpreis,Zugriff_von,Bemerkung,AusleihText,Rückgabehinweis,LetztVerlVon,LetztVerlBis\n" +
+			"1,17,101,123,1,\"05/03/07 00:00:00\",39,7,5,12.5,\"Fremde Kraft\",\"von Wanda\",\"von Wanda\",\"von Wanda\",\"05/01/24 00:00:00\",\"06/01/24 00:00:00\"\n" +
 			"2,17,102,123,1,\"05/03/07 00:00:00\",40,7,0,,\n" +
-			"3,18,103,123,1,\"05/03/07 00:00:00\",39,7,0,,\n" +
+			"3,18,103,123,1,\"05/03/07 00:00:00\",39,7,99,,,,,,\"03/01/15 00:00:00\",\"04/01/15 00:00:00\"\n" +
 			"4,18,104,123,1,\"05/03/07 00:00:00\",40,0,0\n" +
 			"5,18,999,123,1,\"05/03/08 00:00:00\",40,0,0\n",
 		dateiLeser: "Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe,Adresse,PLZ,Ort,Geburtsdatum,Telefon,eMail,Geschlecht,Kennwort,Zugriff_von,SperrenBegründung,GesperrtAm,GesperrtVon\n" +
@@ -114,18 +114,18 @@ func texte(t *testing.T, pool *pgxpool.Pool, sql string) []string {
 }
 
 // Die früheren Ausleihen kommen zurückgegeben an, beim Kollegium als Dauerleihe und ohne Person, wo es den
-// Leser nicht mehr gibt. Von zwei offenen Ausleihen desselben Buchs endet die ältere mit der jüngeren.
+// Leser nicht mehr gibt oder die Ausleihe nur am Exemplar steht. Von zwei offenen Ausleihen desselben Buchs endet die ältere mit der jüngeren.
 func TestFruehereAusleihenKommenMit(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	b := probeUebernahme(t, pool)
 
 	a := b.Ausleihen
-	if a.Geschrieben != 3 || a.Doppelbelegung != 1 || a.QuellFrueher != 3 || a.Frueher != 3 || a.FrueherOhneLeser != 1 || a.IstAusleihen != 6 {
+	if a.Geschrieben != 3 || a.Doppelbelegung != 1 || a.QuellFrueher != 4 || a.Frueher != 4 || a.FrueherOhneLeser != 2 || a.IstAusleihen != 7 {
 		t.Errorf("Bericht der Ausleihen: %+v", a)
 	}
 	want := []string{
-		"2024-02-02|2024-03-02|2024-03-02|-|f", "2024-05-01|2024-06-01|2024-06-01|2001|f",
+		"2015-03-01|2015-04-01|2015-04-01|-|f", "2024-02-02|2024-03-02|2024-03-02|-|f", "2024-05-01|2024-06-01|2024-06-01|2001|f",
 		"2024-05-02|2024-06-02|2024-06-02|2002|t", "2024-09-01|2025-07-31|-|2001|f",
 		"2024-10-01|2025-07-31|2024-11-01|2001|f", "2024-11-01|2025-07-31|-|2002|t",
 	}
@@ -261,10 +261,10 @@ func TestAltdatenKommenMit(t *testing.T) {
 		teile[kopf] = inhalt
 	}
 	for kopf, want := range map[string]string{
-		"Exemplar:1:5": "Buchungsnummer,Titel,Exemplarnummer,Bibliotheksnummer,Status,Zugangsdatum,Lieferant,BestellungenMetaDataId,Listenpreis\n" +
-			"1,17,101,123,1,05/03/07 00:00:00,39,7,12.5\n2,17,102,123,1,05/03/07 00:00:00,40,7,\n" +
-			"3,18,103,123,1,05/03/07 00:00:00,39,7,\n4,18,104,123,1,05/03/07 00:00:00,40,0,\n" +
-			"5,18,999,123,1,05/03/08 00:00:00,40,0,\n",
+		"Exemplar:1:5": "Buchungsnummer,Titel,Exemplarnummer,Bibliotheksnummer,Status,Zugangsdatum,Lieferant,BestellungenMetaDataId,Listenpreis,LetztVerlVon,LetztVerlBis\n" +
+			"1,17,101,123,1,05/03/07 00:00:00,39,7,12.5,05/01/24 00:00:00,06/01/24 00:00:00\n2,17,102,123,1,05/03/07 00:00:00,40,7,,,\n" +
+			"3,18,103,123,1,05/03/07 00:00:00,39,7,,03/01/15 00:00:00,04/01/15 00:00:00\n4,18,104,123,1,05/03/07 00:00:00,40,0,,,\n" +
+			"5,18,999,123,1,05/03/08 00:00:00,40,0,,,\n",
 		"Verleih:1:3": "Buchungsnummer,Exemplar,Verleihdatum,Rückgabedatum,Zurückgegeben,Verlängerung,Mahnungen\n" +
 			"900,1,09/01/24 00:00:00,07/31/25 00:00:00,0,2,0\n901,4,10/01/24 00:00:00,07/31/25 00:00:00,0,0,0\n" +
 			"902,4,11/01/24 00:00:00,07/31/25 00:00:00,0,0,0\n",
@@ -338,8 +338,8 @@ func TestUebernahmeFrischtDieStatistikAuf(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	probeUebernahme(t, pool)
-	if n := zaehle(t, pool, `SELECT reltuples::int FROM pg_class WHERE oid = 'ausleihen'::regclass`); n != 6 {
-		t.Errorf("die Statistik zählt %d Ausleihen, erwartet 6", n)
+	if n := zaehle(t, pool, `SELECT reltuples::int FROM pg_class WHERE oid = 'ausleihen'::regclass`); n != 7 {
+		t.Errorf("die Statistik zählt %d Ausleihen, erwartet 7", n)
 	}
 }
 
