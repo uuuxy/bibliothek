@@ -22,7 +22,9 @@ import (
 	"time"
 
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 	"bibliothek/internal/sse"
+	"bibliothek/internal/tuertest"
 
 	"github.com/google/uuid"
 )
@@ -137,4 +139,50 @@ func TestNachbuchMeldungen_SSESignalBeiAenderung(t *testing.T) {
 	// die dieselbe ist.
 	w.nachbuchenMit(t, w.nachbuch, w.eintrag(schluessel, "ausleihe", &w.ben, time.Now()))
 	stillFuer(500*time.Millisecond, "zweites Nachbuchen mit demselben Schlüssel")
+}
+
+// quittiertDabei bucht nach, nachdem ein anderer Arbeitsplatz eine Meldung quittiert hat.
+type quittiertDabei struct {
+	nachbuchung
+	quittiere func()
+}
+
+func (q quittiertDabei) BucheNach(ctx context.Context, e service.NachbuchEintrag) (*service.NachbuchErgebnis, error) {
+	q.quittiere()
+	return q.nachbuchung.BucheNach(ctx, e)
+}
+
+// Quittiert während der Portion ein anderer Platz eine alte Meldung, ist danach dieselbe Zahl
+// offen wie davor. Die neue Meldung muss trotzdem auf die Bänder.
+func TestNachbuchMeldungen_SSESignalAuchBeiGleicherZahl(t *testing.T) {
+	w := baueNachbuchWelt(t)
+	ctx := context.Background()
+	broker, zaehleBisMarke := tuertest.BeobachteLeitung(t)
+	w.srv.Broker = broker
+
+	if code, _ := w.onlineScan(t, uuid.NewString(), w.anna); code != http.StatusOK {
+		t.Fatalf("Online-Ausleihe an Anna: Status %d", code)
+	}
+	w.nachbuchen(t, w.eintrag(uuid.NewString(), "ausleihe", &w.ben, time.Now()))
+	if n := zaehleBisMarke("nachbuch-meldungen"); n != 1 {
+		t.Fatalf("%d Ereignisse nach der ersten Umbuchung, erwartet 1", n)
+	}
+
+	neu := uuid.NewString()
+	w.nachbuchenMit(t, quittiertDabei{w.nachbuch, func() {
+		liste, err := repository.LadeNachbuchMeldungen(ctx, w.pool, false)
+		if err != nil || len(liste) != 1 {
+			t.Fatalf("eine offene Meldung erwartet (err=%v, %d Zeilen)", err, len(liste))
+		}
+		if err := repository.QuittiereNachbuchMeldung(ctx, w.pool, liste[0].ID, w.bearbeiter); err != nil {
+			t.Fatalf("Quittieren: %v", err)
+		}
+	}}, w.eintrag(neu, "ausleihe", &w.anna, time.Now()))
+
+	if n := w.meldungen(t, neu); n != 1 {
+		t.Fatalf("%d Meldungen zur zweiten Umbuchung, erwartet 1", n)
+	}
+	if n := zaehleBisMarke("nachbuch-meldungen"); n != 1 {
+		t.Errorf("%d Ereignisse nach der zweiten Umbuchung, erwartet 1: Die neue Meldung stünde auf keinem Band", n)
+	}
 }
