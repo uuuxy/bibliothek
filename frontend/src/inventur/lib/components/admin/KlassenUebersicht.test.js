@@ -60,6 +60,29 @@ describe('KlassenUebersicht', () => {
 		expect(angefragt.some((u) => u.includes('/api/admin/class-books'))).toBe(false);
 	});
 
+	// Das Feld öffnet seine Liste beim Anklicken; die Klassen können dann noch unterwegs sein.
+	it('sagt „Keine Klasse gefunden“ erst, wenn die Klassen da sind, und nicht nach einem Fehler', async () => {
+		alsBenutzerMit(['view_books']);
+		let liefere = /** @type {(antwort: any) => void} */ (() => {});
+		vi.mocked(apiFetch).mockReturnValueOnce(new Promise((fertig) => (liefere = fertig)));
+		const screen = render(KlassenUebersicht);
+		const feld = screen.getByLabelText('Klasse suchen');
+
+		await fireEvent.focus(feld);
+		expect(screen.queryByText('Keine Klasse gefunden')).toBeNull();
+		liefere({ ok: true, json: async () => GRUPPEN });
+		await screen.findByRole('button', { name: 'Klasse 09z1' });
+		await fireEvent.input(feld, { target: { value: '13' } });
+		expect((await screen.findAllByText('Keine Klasse gefunden')).length).toBeGreaterThan(0);
+		screen.unmount();
+
+		vi.mocked(apiFetch).mockRejectedValueOnce(new Error('Netz weg'));
+		const gescheitert = render(KlassenUebersicht);
+		await gescheitert.findByText('Klassensätze nicht geladen');
+		await fireEvent.focus(gescheitert.getByLabelText('Klasse suchen'));
+		expect(gescheitert.queryByText('Keine Klasse gefunden')).toBeNull();
+	});
+
 	it('zeigt ohne edit_books die Klassensätze, aber keine Verwaltungsknöpfe', async () => {
 		alsBenutzerMit(['view_books']);
 		const screen = render(KlassenUebersicht);

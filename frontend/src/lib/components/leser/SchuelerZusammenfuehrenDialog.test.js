@@ -161,6 +161,18 @@ describe('SchuelerZusammenfuehrenDialog: Kandidatensuche', () => {
 		expect(screen.queryByText(/Falsch/)).toBeNull();
 	});
 
+	it('sagt „Kein anderer Datensatz gefunden“ erst, wenn der Server geantwortet hat', async () => {
+		const spaet = offen();
+		vi.mocked(apiFetch).mockReturnValueOnce(/** @type {any} */ (spaet.promise));
+		const screen = oeffne();
+
+		await tippe(screen, 'Al');
+		expect(screen.queryByText('Kein anderer Datensatz gefunden')).toBeNull();
+		spaet.einloesen(antwort([]));
+		await stillhalten();
+		expect(screen.getByText('Kein anderer Datensatz gefunden')).toBeTruthy();
+	});
+
 	it('zeigt einen Serverfehler als Fehler — nicht als „Kein anderer Datensatz gefunden“', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: false, status: 500 }));
 		const screen = oeffne();

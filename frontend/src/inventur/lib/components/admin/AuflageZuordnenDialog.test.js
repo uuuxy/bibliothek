@@ -55,6 +55,19 @@ afterEach(() => {
 });
 
 describe('AuflageZuordnenDialog', () => {
+	it('sagt „Kein Lernmittel gefunden“ erst, wenn der Server geantwortet hat', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (buecher([])));
+		const screen = render(AuflageZuordnenDialog, {
+			props: { open: true, titelId: 'alt', bekannte: ['alt'], onZugeordnet: vi.fn() }
+		});
+		await fireEvent.input(screen.getByLabelText('Andere Auflage suchen'), {
+			target: { value: 'Mathe' }
+		});
+		expect(screen.queryByText('Kein Lernmittel gefunden')).toBeNull();
+		await vi.advanceTimersByTimeAsync(250);
+		expect(screen.getByText('Kein Lernmittel gefunden')).toBeTruthy();
+	});
+
 	it('sperrt „Zuordnen" bis zur Wahl, „Abbrechen" nie', async () => {
 		vi.mocked(apiFetch)
 			.mockResolvedValueOnce(/** @type {any} */ (buecher([treffer])))

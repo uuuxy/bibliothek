@@ -144,6 +144,24 @@ describe('BuchakteVormerkungen', () => {
 		expect(screen.queryByText('Keine Schüler gefunden')).toBeNull();
 	});
 
+	// Vor der Antwort hat niemand gesucht: „Keine Schüler gefunden" hieße, es gebe den Schüler nicht.
+	it('sagt „Keine Schüler gefunden“ erst nach der Suche, und nicht zu einem neuen Text', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(antwort([]));
+		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		const nichts = () => screen.queryByText('Keine Schüler gefunden');
+		/** @param {string} value */
+		const tippe = (value) =>
+			fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value } });
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await tippe('Ida');
+		expect(nichts()).toBeNull();
+		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+		expect(await screen.findByText('Keine Schüler gefunden')).toBeTruthy();
+		await tippe('Ida Imker');
+		expect(nichts()).toBeNull();
+	});
+
 	it('schreibt das Datum der Vormerkung als TT.MM.JJJJ', () => {
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [VORMERKUNG],

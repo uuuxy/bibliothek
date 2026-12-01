@@ -14,7 +14,7 @@
 	 * @type {{
 	 *   klassenSuche: string,
 	 *   isKlasseDropdownOpen: boolean,
-	 *   klassen: string[],
+	 *   klassen: string[] | null,
 	 *   onSelectKlasse?: (klasse: string) => void,
 	 *   class?: string
 	 * }}
@@ -22,7 +22,8 @@
 	let {
 		klassenSuche = $bindable(''),
 		isKlasseDropdownOpen = $bindable(false),
-		klassen = [],
+		// null, solange die Klassen nicht da sind: Dann weiß das Feld nicht, ob es die gesuchte gibt.
+		klassen = null,
 		onSelectKlasse,
 		class: className = ''
 	} = $props();
@@ -47,7 +48,7 @@
 				/>
 			{/snippet}
 		</Suchpille>
-		{#if isKlasseDropdownOpen && klassen.length > 0}
+		{#if isKlasseDropdownOpen && klassen?.length}
 			<ul
 				class="absolute z-10 w-full mt-1.5 bg-surface-container rounded-sm shadow-level2 max-h-60 overflow-y-auto py-1"
 			>
@@ -63,7 +64,7 @@
 					</li>
 				{/each}
 			</ul>
-		{:else if isKlasseDropdownOpen && klassen.length === 0}
+		{:else if isKlasseDropdownOpen && klassen}
 			<div
 				class="absolute z-10 w-full mt-1.5 bg-surface-container rounded-sm shadow-level2 py-4 px-5 text-on-surface-variant text-center text-sm"
 			>

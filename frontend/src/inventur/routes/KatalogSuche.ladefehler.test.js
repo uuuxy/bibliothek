@@ -36,6 +36,21 @@ describe('Medienkatalog: der Katalog lädt nicht', () => {
 		expect(screen.queryByText('Keine Titel gefunden')).toBeNull();
 	});
 
+	// Wer gleich nach dem Öffnen tippt oder scannt, ist schneller als die Liste.
+	it('sagt „Keine Titel gefunden“ erst, wenn der Katalog da ist', async () => {
+		let liefere = /** @type {(liste: any[]) => void} */ (() => {});
+		vi.mocked(buecherLaden).mockReturnValueOnce(new Promise((fertig) => (liefere = fertig)));
+		render(Katalogseite);
+
+		await fireEvent.input(await screen.findByLabelText(/Suchen nach Titel/), {
+			target: { value: 'Raumschiff' }
+		});
+		expect(screen.queryByText('Keine Titel gefunden')).toBeNull();
+
+		liefere([BUCH]);
+		expect(await screen.findByText('Keine Titel gefunden')).toBeTruthy();
+	});
+
 	it('lädt auf „Erneut versuchen" und zeigt dann den Katalog', async () => {
 		vi.mocked(buecherLaden)
 			.mockRejectedValueOnce(new Error('Ein interner Serverfehler ist aufgetreten'))

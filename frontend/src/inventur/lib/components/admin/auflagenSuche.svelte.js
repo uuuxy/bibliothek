@@ -22,6 +22,8 @@ export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
 	/** @type {any[]} */
 	let treffer = $state([]);
 	let fehler = $state('');
+	// Wozu die Liste gehört. Steht im Feld schon etwas anderes, ist danach noch nicht gesucht.
+	let gesucht = $state('');
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let timer;
 	let nr = 0;
@@ -32,6 +34,7 @@ export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
 		if (q.length < 2) {
 			treffer = [];
 			fehler = '';
+			gesucht = '';
 			return;
 		}
 		const pfad = `/api/books?q=${encodeURIComponent(q)}`;
@@ -45,9 +48,11 @@ export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
 			if (meine !== nr) return;
 			treffer = liste;
 			fehler = meldung;
+			gesucht = meldung ? '' : q;
 		} catch {
 			if (meine !== nr) return;
 			treffer = [];
+			gesucht = '';
 			fehler = 'Netzwerkfehler: Die Suche hat den Server nicht erreicht';
 		}
 	}
@@ -65,6 +70,10 @@ export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
 		get fehler() {
 			return fehler;
 		},
+		/** Der Server hat zu dem geantwortet, was im Feld steht, und nichts gefunden. */
+		get ohneTreffer() {
+			return gesucht !== '' && gesucht === suche.trim() && treffer.length === 0;
+		},
 		tippen() {
 			clearTimeout(timer);
 			timer = setTimeout(suchen, 250);
@@ -75,6 +84,7 @@ export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
 			suche = '';
 			treffer = [];
 			fehler = '';
+			gesucht = '';
 		}
 	});
 }
