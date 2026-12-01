@@ -142,7 +142,7 @@
 		<!-- Unverändert dieselbe Komponente wie in der Historie: Der Bestätigungs-Ablauf
 		     gehört an EINE Stelle. -->
 		{#if bestellung.mit_bestaetigung}
-			<BestellStatusBlock b={bestellung} onAktualisieren={laden} />
+			<BestellStatusBlock b={bestellung} darfAendern={darfKorrigieren} onAktualisieren={laden} />
 		{/if}
 
 		<BestellMittelDialog

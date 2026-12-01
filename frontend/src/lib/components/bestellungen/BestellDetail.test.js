@@ -54,6 +54,22 @@ async function geoeffnet() {
 	return screen;
 }
 
+// Link erzeugen und Nachtragen verlangen am Server create_orders; wer nur ansehen darf, sieht den Stand.
+describe('BestellDetail: die Knöpfe der Bestätigung', () => {
+	const KNOEPFE = ['Neuen Link erzeugen', 'Kleine Etiketten', 'Große Etiketten'];
+	it.each([
+		['mit dem Recht zu bestellen stehen sie da', ['view_orders', 'create_orders'], KNOEPFE],
+		['ohne es fehlen sie', ['view_orders'], []]
+	])('%s', async (_name, permissions, erwartet) => {
+		holen.mockResolvedValue(WARTET);
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		const screen = await geoeffnet();
+		expect(screen.getByText(/Der Bestätigungs-Link ging mit der Bestellmail raus/)).toBeTruthy();
+		expect(KNOEPFE.filter((name) => screen.queryByRole('button', { name }))).toEqual(erwartet);
+		expect(!!screen.queryByText(/Hier nachtragen/)).toBe(erwartet.length > 0);
+	});
+});
+
 // Die geöffnete Bestellung holt ihren Stand neu, wenn ein Händler bestätigt. Dabei steht vielleicht
 // gerade ein Link da, der nur einmal zu sehen ist, oder ein getippter Grund: Beides überlebt das.
 describe('BestellDetail: der Stand kommt, während die Bestellung offen ist', () => {
