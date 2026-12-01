@@ -15,7 +15,8 @@ const sqlWartenderDarfAbholen = `s.deleted_at IS NULL AND s.ist_gesperrt = false
 
 // bedieneNaechstenWartenden teilt ein frei gewordenes Exemplar dem nächsten wartenden Schüler
 // desselben Titels zu, der abholen darf (neue Abholfrist ab jetzt, BestimmeAbholfrist), aber
-// nur, wenn das Exemplar noch frei ist: nicht ausgeliehen, gesperrt oder ausgesondert.
+// nur, wenn das Exemplar noch frei ist: nicht ausgeliehen, gesperrt, ausgesondert oder schon für
+// jemanden bereitgelegt.
 // Verschwindet eine Vormerkung, für die schon ein Exemplar bereitlag, bliebe der Nächste sonst
 // für immer wartend, während das Buch im Regal steht. Das Exemplar verlässt dabei das Abholfach
 // (stempleFreigabe).
@@ -48,6 +49,8 @@ func bedieneNaechstenWartenden(ctx context.Context, db SpurenDatenbank, exemplar
 			SELECT 1 FROM buecher_exemplare e
 			WHERE e.id = $1 AND e.ist_ausleihbar = true AND e.ist_ausgesondert = false
 			  AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = $1 AND a.rueckgabe_am IS NULL)
+			  AND NOT EXISTS (SELECT 1 FROM vormerkungen b
+			                  WHERE b.bereitgestellt_exemplar_id = $1 AND b.status = 'abholbereit')
 		)`, exemplarID, titelID, frist)
 	if err != nil {
 		return false, err
