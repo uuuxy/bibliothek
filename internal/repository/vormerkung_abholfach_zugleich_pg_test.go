@@ -176,3 +176,37 @@ func TestAbholfach_AbholungVerklemmtSichNichtMitDerFreigabe(t *testing.T) {
 		})
 	}
 }
+
+// Mia hat beide Titel vorgemerkt, und für beide liegt ein Exemplar bereit. Das Zusammenführen löscht die
+// jüngere Vormerkung, während Mia ihr Exemplar abholt.
+func TestFuehreTitelZusammen_VerklemmtSichNichtMitDerAbholung(t *testing.T) {
+	f := legeAbholfachFallAn(t, "9a", "9a")
+	ctx := t.Context()
+	var zwilling string
+	if err := f.pool.QueryRow(ctx, `
+		WITH t AS (INSERT INTO buecher_titel (titel) VALUES ('Zwilling') RETURNING id),
+		     e AS (INSERT INTO buecher_exemplare (titel_id, barcode_id) SELECT id, 'AB-Z' FROM t RETURNING id, titel_id)
+		INSERT INTO vormerkungen (titel_id, schueler_id, status, bereitgestellt_exemplar_id, bereitgestellt_bis, erstellt_am)
+		SELECT titel_id, $1, 'abholbereit', id, now() + interval '3 days', now() - interval '9 days' FROM e
+		RETURNING titel_id::text`, f.mia).Scan(&zwilling); err != nil {
+		t.Fatal(err)
+	}
+	theke := verleiheOhneFestschreiben(t, f.pool, stempelFall{f.exemplar, f.mia, f.bearbeiter})
+	defer db.Verwerfe(context.Background(), theke)
+
+	fertig := make(chan error, 1)
+	go func() {
+		_, err := FuehreTitelZusammen(ctx, f.pool, TitelZusammenfuehrenAuftrag{ZielID: zwilling, QuelleID: f.titel, BearbeiterID: f.bearbeiter})
+		fertig <- err
+	}()
+	ueberschneidung(t, f.pool, theke, fertig)
+	if _, err := LoescheErfuellteVormerkung(ctx, theke, f.titel, f.mia); err != nil {
+		t.Fatalf("die Theke räumt Mias Vormerkung ab: %v", err)
+	}
+	if err := theke.Commit(ctx); err != nil {
+		t.Fatalf("Theke festschreiben: %v", err)
+	}
+	if err := wartet(t, fertig); err != nil {
+		t.Errorf("Zusammenführen: %v", err)
+	}
+}

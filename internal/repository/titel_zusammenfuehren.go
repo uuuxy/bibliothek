@@ -218,7 +218,10 @@ func loescheQuelle(ctx context.Context, tx pgx.Tx, zielID, quelleID string) erro
 func verschiebeTitelZeilen(ctx context.Context, tx pgx.Tx, ziel, quelle string) (*gewanderteZeilen, error) {
 	g := &gewanderteZeilen{}
 	var freigaben []freigewordenesExemplar
-	var err error
+	err := sperreAbholfach(ctx, tx, `titel_id IN ($1, $2)`, ziel, quelle)
+	if err != nil {
+		return nil, err
+	}
 	if g.VormerkungenDoppelt, freigaben, err = loescheDoppelteVormerkungen(ctx, tx, `
 		WITH paar AS (
 			SELECT v.id, v.titel_id, v.schueler_id, v.erstellt_am,
