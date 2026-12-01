@@ -56,6 +56,9 @@
 		if (authStore.isLoggedIn && authStore.currentUser) {
 			const path = window.location.pathname;
 			const erlaubt = erlaubteBildschirme(authStore.currentUser);
+			// Eine Adresse, die keinen Bildschirm zeigt („/“, alt, gesperrt), bleibt nicht im Verlauf:
+			// „Zurück“ führte auf sie und von dort wieder hierher.
+			let ersetzt = !uiStore.isInitialRouteMatched;
 
 			if (!uiStore.isInitialRouteMatched && path !== '/') {
 				applyPathToState(path);
@@ -68,6 +71,7 @@
 			// pflegt ihre Rechte in menue.js und hier gar nichts.
 			if (bildschirmGesperrt(uiStore.activeTab, erlaubt)) {
 				uiStore.activeTab = [...erlaubt][0] ?? 'kiosk';
+				ersetzt = true;
 			}
 
 			// Aus der Buchakte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn.
@@ -80,7 +84,7 @@
 
 			const targetPath = currentTargetPath();
 			if (targetPath && path !== targetPath) {
-				window.history.pushState(null, '', targetPath);
+				window.history[ersetzt ? 'replaceState' : 'pushState'](null, '', targetPath);
 			}
 		}
 	});
