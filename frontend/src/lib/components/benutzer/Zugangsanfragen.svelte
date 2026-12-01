@@ -92,12 +92,11 @@
 
 	const dubletten = $derived([...trefferAusListe, ...ohneKonto]);
 
-	// Die Suche braucht das Recht merge_students. Wer es nicht hat (eine Leitung etwa),
-	// bekommt 403 — dann bleibt die Zusatzzeile einfach aus. Eine Fehlermeldung an dieser
-	// Stelle wäre Lärm über ein Recht, das mit dem Freischalten nichts zu tun hat.
+	// Die Suche braucht das Recht merge_students, sonst lehnt der Server sie mit 403 ab. Wer es
+	// nicht hat (eine Leitung etwa), fragt deshalb nicht und sieht nur, was in `konten` steht.
 	$effect(() => {
 		const offen = anfragen;
-		if (offen.length === 0) {
+		if (offen.length === 0 || !darfZuordnen) {
 			ohneKonto = [];
 			return;
 		}
