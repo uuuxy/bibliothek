@@ -162,6 +162,30 @@ describe('BuchakteVormerkungen', () => {
 		expect(nichts()).toBeNull();
 	});
 
+	// Der Knopf ist gesperrt, solange gesucht wird, Enter im Feld nicht.
+	it('eine ältere Antwort überschreibt die jüngere Suche nicht', async () => {
+		/** @type {Record<string, (antwort: any) => void>} */
+		const offen = {};
+		vi.mocked(apiFetch).mockImplementation(
+			(adresse) =>
+				new Promise((fertig) => (offen[String(adresse).split('q=')[1].split('&')[0]] = fertig))
+		);
+		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		const feld = screen.getByLabelText('Schüler suchen');
+		for (const wort of ['Meier', 'Schulz']) {
+			await fireEvent.input(feld, { target: { value: wort } });
+			await fireEvent.keyDown(feld, { key: 'Enter' });
+		}
+		offen.Schulz(
+			antwort([{ id: 's2', vorname: 'Uwe', nachname: 'Schulz', klasse: '07A', barcode_id: 'A-2' }])
+		);
+		await screen.findByRole('button', { name: 'Auswählen' });
+		offen.Meier(antwort([]));
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(screen.getByRole('button', { name: 'Auswählen' })).toBeTruthy();
+	});
+
 	it('schreibt das Datum der Vormerkung als TT.MM.JJJJ', () => {
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [VORMERKUNG],
