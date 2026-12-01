@@ -14,8 +14,8 @@
 	 * @type {{
 	 *   positionen: any[],
 	 *   euro: (n: number) => string,
-	 *   onNachdruck: (pos: any) => void,
-	 *   onTitel: (pos: any) => void,
+	 *   onNachdruck?: (pos: any) => void,
+	 *   onTitel?: (pos: any) => void,
 	 *   darfPreis?: boolean,
 	 *   onPreis?: (pos: any) => void
 	 * }}
@@ -54,7 +54,7 @@
 						     der Nachdruck nur bei offenen Etiketten. Ein Verweis ins Leere entwertet alle
 						     anderen gleich mit. 16 px Abstand, damit sich die Trefferflächen nicht
 						     berühren. -->
-						{#if p.etiketten_offen > 0}
+						{#if p.etiketten_offen > 0 && onNachdruck}
 							<button
 								type="button"
 								onclick={() => onNachdruck(p)}
@@ -74,7 +74,7 @@
 								{p.etiketten_offen}
 							</button>
 						{/if}
-						{#if p.titel_id}
+						{#if p.titel_id && onTitel}
 							<button
 								type="button"
 								onclick={() => onTitel(p)}

@@ -291,3 +291,33 @@ describe('BestellDetail: der Stand kommt, während die Bestellung offen ist', ()
 		expect(leitung.hoerer.get('bestellstand')?.size).toBe(0);
 	});
 });
+
+// Beide Knöpfe führen auf eine andere Seite. Ohne deren Recht sprang der Klick zur Theke.
+describe('BestellDetail: ein Sprung steht nur mit dem Recht der Seite da', () => {
+	it.each([
+		[['view_orders'], []],
+		[['view_orders', 'edit_books'], ['1 Etikett für Titel A nachdrucken']],
+		[['view_orders', 'view_books'], ['Titelsatz von Titel A öffnen']]
+	])('mit %j', async (permissions, erwartet) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		holen.mockResolvedValue({
+			...WARTET,
+			positionen: [
+				{
+					id: 'p1',
+					titel_id: 't1',
+					titel_name: 'Titel A',
+					menge: 1,
+					einzelpreis: 0,
+					gesamtpreis: 0,
+					etiketten_offen: 1
+				}
+			]
+		});
+		const screen = await geoeffnet();
+
+		expect(screen.getByText('Titel A')).toBeTruthy();
+		const alle = ['1 Etikett für Titel A nachdrucken', 'Titelsatz von Titel A öffnen'];
+		expect(alle.filter((name) => screen.queryByRole('button', { name }))).toEqual(erwartet);
+	});
+});

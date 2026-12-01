@@ -20,7 +20,7 @@
 	import Menue from '../ui/Menue.svelte';
 	import { auflagenAufschluesselung } from '../../utils/auflagenText.js';
 
-	/** @type {{ r: any, onAddToCart: (r: any, menge: number) => void, onNeueAuflage?: (r: any) => void }} */
+	/** @type {{ r: any, onAddToCart?: (r: any, menge: number) => void, onNeueAuflage?: (r: any) => void }} */
 	let { r, onAddToCart, onNeueAuflage } = $props();
 
 	// Material 3, Menus: „Use menus in situations that need extra actions, like: Overflow menus" —
@@ -67,10 +67,12 @@
 		     important, but aren't the primary action"; das Symbol „on the leading side". Der Name
 		     beginnt mit dem sichtbaren Text, der Titel dahinter unterscheidet die Zeilen. -->
 		<div class="{SPALTEN.knopf} flex justify-end">
-			<Button variant="secondary" data-hinzufuegen onclick={() => onAddToCart(r, r.fehlen)}>
-				<Icon name="add" />
-				{r.fehlen} hinzufügen<span class="sr-only">: {r.titel}</span>
-			</Button>
+			{#if onAddToCart}
+				<Button variant="secondary" data-hinzufuegen onclick={() => onAddToCart(r, r.fehlen)}>
+					<Icon name="add" />
+					{r.fehlen} hinzufügen<span class="sr-only">: {r.titel}</span>
+				</Button>
+			{/if}
 		</div>
 	</div>
 
