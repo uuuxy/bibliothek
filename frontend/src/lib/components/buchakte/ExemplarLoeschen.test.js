@@ -60,6 +60,29 @@ describe('Buchakte: markierte Exemplare löschen', () => {
 		expect(screen.queryByLabelText('Exemplar B-1 auswählen')).toBeNull();
 		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
 	});
+
+	// Sonst blieb die Leiste stehen, und „Löschen“ fragte nach der internen Kennung des gelöschten.
+	it('ein einzeln gelöschtes Exemplar ist nicht mehr markiert', async () => {
+		const exemplare = ['e1', 'e3'].map((id) => ({
+			id,
+			barcode_id: `B-${id}`,
+			ist_ausleihbar: true,
+			ist_verfuegbar: true,
+			im_bestand: true
+		}));
+		const screen = render(BuchakteExemplare, {
+			props: { exemplare, titel: { id: 't-1', title: 'Momo' }, ladeAlles: () => {} }
+		});
+		await fireEvent.click(screen.getByLabelText('Exemplar B-e1 auswählen'));
+		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
+
+		await fireEvent.click(screen.getAllByRole('button', { name: 'Exemplar löschen' })[0]);
+		await waitFor(() => expect(screen.queryByLabelText('Exemplar B-e1 auswählen')).toBeNull());
+		expect(screen.queryByText('1 ausgewählt')).toBeNull();
+
+		await fireEvent.click(screen.getByLabelText('Exemplar B-e3 auswählen'));
+		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
+	});
 });
 
 // Ein zweiter Auftrag vor der Antwort schickte ein zweites DELETE: Nach „Exemplar erfolgreich
