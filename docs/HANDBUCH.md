@@ -88,7 +88,9 @@ Akte ungespeicherte Stammdaten, fragt die Theke vorher (_Verwerfen und weiter_).
   die Eingaben in der Maske speichern oder verwerfen, dann erneut scannen.“); ein Scan in ein Feld
   der Maske landet in diesem Feld;
 - was nach einem Scan gescannt wurde, der nicht glatt durchging (Fehler, Rückfrage, Hinweis): Die
-  Nummern stehen rot unter dem Scanfeld („Gescannt und NICHT gebucht, bitte erneut scannen: …“).
+  Nummern stehen rot unter dem Scanfeld („Gescannt und NICHT gebucht, bitte erneut scannen: …“) und
+  bleiben dort mit dem Grund, bis jede noch einmal gescannt ist. Kommt vorher ein anderer Ausweis oder
+  wird die Akte geschlossen (auch mit Escape), gehen sie weg.
   Sonst bucht die Theke schnelle Scans der Reihe nach, auch bevor der vorige beantwortet ist, und
   dieselbe Nummer zweimal hintereinander zählt einmal.
 

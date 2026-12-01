@@ -348,7 +348,7 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		expect(theke.rueckmeldung.fehler).toBe(genannt(['B-2']));
 	});
 
-	it('nennt die Nummern, bis der nächste Scan kommt; der Grund verschwindet wie jede Meldung', async () => {
+	it('nennt die Nummern mit dem Grund, bis sie nachgescannt sind, auch nach einer Stunde', async () => {
 		vi.useFakeTimers();
 		const theke = neueTheke();
 		theke.aktiverLeser = TOM;
@@ -358,14 +358,13 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		scanne(theke, 'B-1');
 		ausweis.beantworte(ablehnung('Ausweis A-9 ist nicht registriert', 404));
 		await laeuft;
-		expect(theke.rueckmeldung.fehler).toContain('Fehler: Ausweis A-9 ist nicht registriert');
+		const stehtDa = `Fehler: Ausweis A-9 ist nicht registriert · ${genannt(['B-1'])}`;
+		expect(theke.rueckmeldung.fehler).toBe(stehtDa);
 
-		await vi.advanceTimersByTimeAsync(6000);
-		expect(theke.rueckmeldung.fehler, 'die Rückfrage davor kann länger offen sein').toBe(
-			genannt(['B-1'])
+		await vi.advanceTimersByTimeAsync(3_600_000);
+		expect(theke.rueckmeldung.fehler, 'ohne den Grund ist das Konto davor nicht zu sehen').toBe(
+			stehtDa
 		);
-		await vi.advanceTimersByTimeAsync(60_000);
-		expect(theke.rueckmeldung.fehler).toBe(genannt(['B-1']));
 
 		vi.mocked(apiClient.post).mockResolvedValue(AUSLEIHE);
 		await scanne(theke, 'B-1');
@@ -388,6 +387,171 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		vi.mocked(apiClient.post).mockResolvedValue(AUSLEIHE);
 		await scanne(theke, 'B-2');
 		expect(gebuchteNummern()).toEqual(['B-2']);
+	});
+});
+
+// Nachgescannt bucht ein Buch auf das Konto, das gerade offen ist. Die Nummern dürfen also weder
+// vor dem Nachscannen verschwinden noch am nächsten Konto stehen bleiben.
+describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Konto wechselt', () => {
+	const GRUND = 'Fehler: B-1 ist unbekannt';
+	/** @param {any} leser */
+	const ausweis = (leser) => antwort({ type: 'student', student: leser });
+	/** Das Banner mit dem Grund und diesen Nummern. @param {...string} nummern */
+	const banner = (...nummern) =>
+		`${GRUND} · Gescannt und NICHT gebucht, bitte erneut scannen: ${nummern.map((n) => `„${n}“`).join(', ')}`;
+
+	/** B-1 scheitert, was dahinter gescannt wurde, steht im Banner. @param {any} leser @param {...string} dahinter */
+	async function thekeMitNummern(leser, ...dahinter) {
+		const theke = neueTheke();
+		theke.aktiverLeser = leser;
+		const buch = haltendeBuchung();
+		const laeuft = scanne(theke, 'B-1');
+		for (const nummer of dahinter) scanne(theke, nummer);
+		buch.beantworte(ablehnung('B-1 ist unbekannt', 404));
+		await laeuft;
+		expect(theke.rueckmeldung.fehler).toBe(banner(...dahinter));
+		vi.mocked(apiClient.post).mockResolvedValue(AUSLEIHE);
+		return theke;
+	}
+
+	it('ein anderes Buch nimmt keine weg, das nachgescannte nur sich selbst', async () => {
+		const theke = await thekeMitNummern(MIA, 'B-2', 'B-3');
+		await scanne(theke, 'B-9');
+		expect(theke.rueckmeldung.fehler).toBe(banner('B-2', 'B-3'));
+		await scanne(theke, 'B-2');
+		expect(theke.rueckmeldung.fehler).toBe(banner('B-3'));
+		await scanne(theke, 'B-3');
+		expect(theke.rueckmeldung.fehler).toBe('');
+	});
+
+	it('die nachgescannte geht beim Scan, nicht erst nach der Antwort', async () => {
+		const theke = await thekeMitNummern(MIA, 'B-2', 'B-3');
+		const buch = haltendeBuchung();
+		const laeuft = scanne(theke, 'B-2');
+		expect(theke.rueckmeldung.fehler, 'gebucht und noch genannt gäbe er das Buch zurück').toBe(
+			banner('B-3')
+		);
+		buch.beantworte(AUSLEIHE);
+		await laeuft;
+	});
+
+	it('ein anderer Ausweis nimmt sie mit, derselbe nicht', async () => {
+		const theke = await thekeMitNummern(MIA, 'B-2');
+		vi.mocked(apiClient.post).mockResolvedValue(ausweis(MIA));
+		await scanne(theke, 'A-1');
+		expect(theke.rueckmeldung.fehler).toBe(banner('B-2'));
+
+		vi.mocked(apiClient.post).mockResolvedValue(ausweis(TOM));
+		await scanne(theke, 'A-2');
+		expect(theke.aktiverLeser?.id).toBe(TOM.id);
+		expect(theke.rueckmeldung.fehler, 'Mias Buch ginge an Tom').toBe('');
+	});
+
+	it('ein Ausweis aus der Liste lässt stehen, was nach ihm gescannt wurde', async () => {
+		const theke = await thekeMitNummern(MIA, 'B-2', 'A-2', 'B-3');
+		vi.mocked(apiClient.post).mockResolvedValue(ausweis(TOM));
+		await scanne(theke, 'A-2');
+		expect(theke.rueckmeldung.fehler, 'B-2 war für Mia, B-3 ist für Tom').toBe(banner('B-3'));
+	});
+
+	it.each([
+		['der Ausweis', ausweis(MIA)],
+		['die Rückgabe, die das Konto öffnet', RUECKGABE]
+	])('war kein Konto offen, lässt %s sie stehen', async (_name, kontoGehtAuf) => {
+		const theke = await thekeMitNummern(null, 'B-2');
+		vi.mocked(apiClient.post).mockResolvedValue(kontoGehtAuf);
+		await scanne(theke, 'X-1');
+		expect(theke.aktiverLeser?.id).toBe(MIA.id);
+		expect(theke.rueckmeldung.fehler).toBe(banner('B-2'));
+	});
+
+	it.each([[true], [false]])('die Schnellrückgabe umschalten (%s) nimmt sie mit', async (an) => {
+		const theke = await thekeMitNummern(MIA, 'B-2');
+		theke.schalteSchnellrueckgabe(an);
+		expect(theke.rueckmeldung.fehler).toBe('');
+	});
+
+	it('Escape nimmt die alten mit und nennt, was es selbst verwirft', async () => {
+		const theke = await thekeMitNummern(MIA, 'B-2');
+		const laufend = haltendeBuchung();
+		const laeuft = scanne(theke, 'A-2');
+		scanne(theke, 'B-2');
+		theke.escapeGedrueckt();
+		theke.aktiverLeser = null;
+		const verworfen = 'Gescannt und NICHT gebucht, bitte erneut scannen: „B-2“';
+		expect(theke.rueckmeldung.fehler).toBe(verworfen);
+
+		laufend.beantworte(ausweis(TOM));
+		await laeuft;
+		expect(theke.aktiverLeser?.id).toBe(TOM.id);
+		expect(theke.rueckmeldung.fehler, 'die Antwort nähme B-2 gleich wieder weg').toBe(verworfen);
+	});
+
+	it('eine Nummer, die wieder wartete, steht nur einmal da', async () => {
+		const theke = await thekeMitNummern(MIA, 'B-2', 'B-3');
+		const buch = haltendeBuchung();
+		const laeuft = scanne(theke, 'B-2');
+		scanne(theke, 'B-3');
+		buch.beantworte(ablehnung('B-2 ist gesperrt'));
+		await laeuft;
+		expect(theke.rueckmeldung.fehler).toBe(
+			'Fehler: B-2 ist gesperrt · Gescannt und NICHT gebucht, bitte erneut scannen: „B-3“'
+		);
+	});
+
+	it('eine Nummer, die im Wechsel wieder verworfen wird, bleibt genannt', async () => {
+		const theke = await thekeMitNummern(MIA, 'B-2');
+		const laufend = haltendeBuchung();
+		const laeuft = scanne(theke, 'A-2');
+		scanne(theke, 'B-2');
+		// Während der Ausweis unterwegs ist, hält Ungespeichertes die Reihe an.
+		uiStore.verlassenSperre = () => true;
+		laufend.beantworte(ausweis(TOM));
+		await laeuft;
+		uiStore.verlassenSperre = null;
+		expect(theke.rueckmeldung.fehler).toContain('bitte erneut scannen: „B-2“');
+	});
+
+	describe('ohne Netz', () => {
+		const netzWeg = () =>
+			vi.mocked(apiClient.post).mockRejectedValue(new TypeError('Failed to fetch'));
+
+		it('nimmt ein anderer gemerkter Ausweis sie mit, derselbe nicht', async () => {
+			const theke = neueTheke();
+			theke.offlineAusweis = 'A-10001';
+			theke.rueckmeldung.nenneNichtGebucht(['B-2']);
+			netzWeg();
+			await scanne(theke, 'A-10001');
+			expect(theke.rueckmeldung.fehler).toContain('erneut scannen: „B-2“');
+			await scanne(theke, 'A-10002');
+			expect(theke.offlineAusweis).toBe('A-10002');
+			expect(theke.rueckmeldung.fehler).toBe('');
+		});
+
+		it('nimmt ein gemerkter Ausweis die Nummern des geladenen Lesers mit', async () => {
+			const theke = await thekeMitNummern(MIA, 'B-2');
+			netzWeg();
+			await scanne(theke, 'A-10002');
+			expect(theke.aktiverLeser).toBeNull();
+			expect(theke.rueckmeldung.fehler).toBe('');
+		});
+
+		it('nimmt ein unklarer Scan, der das Konto schließt, sie mit', async () => {
+			const theke = await thekeMitNummern(MIA, 'B-2');
+			netzWeg();
+			await scanne(theke, 'XYZ-7');
+			expect(theke.aktiverLeser).toBeNull();
+			expect(theke.rueckmeldung.fehler).not.toContain('B-2');
+		});
+
+		it('bleiben sie, wenn nur der gemerkte Ausweis aufgelöst wird', async () => {
+			const theke = await thekeMitNummern(null, 'B-2');
+			theke.offlineAusweis = 'A-10001';
+			vi.mocked(apiClient.post).mockResolvedValueOnce(ausweis(MIA));
+			await scanne(theke, 'B-9');
+			expect(theke.aktiverLeser?.id).toBe(MIA.id);
+			expect(theke.rueckmeldung.fehler).toBe(banner('B-2'));
+		});
 	});
 });
 

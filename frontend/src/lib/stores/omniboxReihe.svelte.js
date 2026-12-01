@@ -119,8 +119,8 @@ export function erzeugeOmniboxReihe({
 		}
 	}
 
-	// Die wartenden Scans werden nicht gebucht. Das Banner nennt sie, bis der nächste Scan
-	// kommt; der Ton sagt es dem, der nicht hinsieht.
+	// Die wartenden Scans werden nicht gebucht. Das Banner nennt sie, bis sie nachgescannt
+	// sind oder das Konto wechselt; der Ton sagt es dem, der nicht hinsieht.
 	function verwirfWartende() {
 		if (wartend.length === 0) return;
 		const nummern = wartend.splice(0).map((w) => w.q);

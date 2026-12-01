@@ -214,6 +214,55 @@ test('Nach einem gescheiterten Scan wird das eingereihte Buch nicht gebucht und 
 	}
 });
 
+// Vorher nahm jeder Scan die Nummern mit: Das genannte Buch ging ungebucht mit, oder es blieb nach
+// der Rückgabe verliehen und wurde angemahnt.
+test('gescheiterter Scan: das genannte Buch steht da, bis es nachgescannt ist oder das Konto wechselt', async ({
+	page
+}) => {
+	const { s, anna, ben, buch } = await theke(page);
+	/** @param {string} nummer */
+	const genannt = (nummer) =>
+		page.getByText(
+			new RegExp(`Fehler: .* · Gescannt und NICHT gebucht, bitte erneut scannen: „${nummer}“`)
+		);
+	/** Eine unbekannte Nummer, deren Antwort spät kommt, und dahinter das Buch. @param {string} nummer */
+	const scheitertVor = async (nummer) => {
+		await page.unroute('**/api/action');
+		await ersteAntwortKommtSpaet(page);
+		await scanneWieScanner(page, `B-RZ${s}`);
+		await scanneWieScanner(page, nummer);
+		await expect(genannt(nummer)).toBeVisible({ timeout: 10_000 });
+	};
+	try {
+		await scanneWieScanner(page, anna);
+		await expect(page.getByRole('heading', { name: new RegExp(`Anna.*Reihe-${s}`) })).toBeVisible();
+		await expect.poll(() => fokus(page)).toBe('omnibox-input');
+
+		await scheitertVor(buch.p);
+		await scanneWieScanner(page, buch.q);
+		await expect.poll(() => verliehenAn(buch.q)).toBe(anna);
+		// Länger als die 6 s, nach denen eine Meldung sonst verschwindet.
+		await page.waitForTimeout(6500);
+		await expect(genannt(buch.p), 'das nächste Buch nimmt die Nummer nicht weg').toBeVisible();
+
+		await scanneWieScanner(page, buch.p);
+		await expect.poll(() => verliehenAn(buch.p)).toBe(anna);
+		await expect(genannt(buch.p)).toBeHidden();
+
+		await scheitertVor(buch.x);
+		await scanneWieScanner(page, ben);
+		await expect(page.getByRole('heading', { name: new RegExp(`Ben.*Reihe-${s}`) })).toBeVisible();
+		await expect(genannt(buch.x), 'Annas Buch stünde an Bens Konto').toBeHidden();
+		expect(verliehenAn(buch.x), 'gebucht ist es nicht').toBe(anna);
+
+		await scheitertVor(buch.y);
+		await page.keyboard.press('Escape');
+		await expect(genannt(buch.y)).toBeHidden();
+	} finally {
+		raeumeAuf(s);
+	}
+});
+
 test('Ein Scan bei offener Rückfrage lässt sie stehen und wird nicht gebucht', async ({ page }) => {
 	const { s, ben, buch } = await theke(page);
 	try {

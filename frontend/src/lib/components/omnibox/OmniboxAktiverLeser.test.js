@@ -53,6 +53,18 @@ afterEach(() => {
 // Die Akte steht hinter view_students, die Theke hängt an perform_actions. Der Helfer bekam bei
 // jedem Scan „Akte nicht geladen" mit einem Knopf „Erneut versuchen", der nie etwas ändern konnte.
 describe('Der geladene Leser an der Theke', () => {
+	it('nimmt beim Schließen die Nummern nicht gebuchter Scans mit', async () => {
+		melde(['perform_actions']);
+		const screen = render(OmniboxAktiverLeser);
+		omniboxStore.rueckmeldung.nenneNichtGebucht(['B-2']);
+		await fireEvent.click(screen.getByRole('button', { name: 'Leser schließen' }));
+		expect(omniboxStore.aktiverLeser).toBeNull();
+		expect(
+			omniboxStore.rueckmeldung.fehler,
+			'am nächsten Konto ginge B-2 an das falsche Kind'
+		).toBe('');
+	});
+
 	it('zeigt ohne view_students, was der Scan trägt, und fragt den Server nichts', () => {
 		melde(['perform_actions', 'view_books']);
 		const screen = render(OmniboxAktiverLeser);
