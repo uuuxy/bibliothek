@@ -120,6 +120,8 @@ class UIStore {
 	 * noch einmal von Hand durchsuchen zu lassen, obwohl das Programm den Titel kennt.
 	 */
 	requestedEtikettenFilter = $state(/** @type {string | null} */ (null));
+	/** Angeforderter Reiter der Berichte, gleiche Mechanik: ein alter Link auf eines der Blätter. */
+	requestedBerichteReiter = $state(/** @type {string | null} */ (null));
 
 	async fetchPendingReservierungen() {
 		try {

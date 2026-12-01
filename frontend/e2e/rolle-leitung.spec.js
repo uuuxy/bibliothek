@@ -32,8 +32,8 @@ test.describe('Rolle Leitung', () => {
 		await expect(menuepunkt(page, 'Mahnwesen')).toBeVisible();
 		await expect(menuepunkt(page, 'Medienkatalog')).toBeVisible();
 
-		// „Statistiken" steht seit dem 17.09.2026 in der Sektion „Berichte" und ist damit
-		// OHNE Aufklappen sichtbar — deshalb steht die Prüfung vor dem Klick auf „System".
+		// „Statistiken" steht unter „Verwaltung" und ist ohne Aufklappen sichtbar; die Prüfung
+		// steht deshalb vor dem Klick auf „System".
 		await expect(menuepunkt(page, 'Statistiken')).toBeVisible();
 
 		// Die Gruppe „System" ist zugeklappt (so gebaut) — dort stehen die übrigen Punkte,

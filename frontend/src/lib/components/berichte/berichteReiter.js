@@ -1,0 +1,14 @@
+// Die Reiter von „Berichte“ mit dem Recht ihrer Routen. Der Menüpunkt ist ein Sammelpunkt über
+// ihnen (menue.js): Hinge er an einem der Rechte, verlöre, wer nur das andere hat, seine Tür.
+
+/** @type {{ id: string, label: string, recht: string }[]} */
+export const BERICHTE_REITER = [
+	// GET /api/bestand/zugangsbuch, GET /api/bestand/abgangsbuch
+	{ id: 'zugangsbuch', label: 'Zugangsbuch', recht: 'view_books' },
+	{ id: 'abgangsbuch', label: 'Abgangsbuch', recht: 'view_books' },
+	// GET /api/bestellhistorie/bericht
+	{ id: 'bestellberichte', label: 'Bestellberichte', recht: 'view_orders' }
+];
+
+/** Eines davon öffnet den Menüpunkt, denn jedes öffnet mindestens einen Reiter. */
+export const BERICHTE_RECHTE = [...new Set(BERICHTE_REITER.map((r) => r.recht))];

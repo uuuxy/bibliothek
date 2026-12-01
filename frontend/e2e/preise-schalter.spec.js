@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, uniqueSuffix, menuepunkt } from './helpers.js';
+import { uiLogin, seedSQL, uniqueSuffix, menuepunkt, oeffneBestellberichte } from './helpers.js';
 
 // Der Schalter "Preise im Bestellwesen" (Einstellungen → Bestellwesen).
 //
@@ -58,7 +58,7 @@ test('Preise aus: Warenkorb, Historie und Berichte zeigen Mengen statt Geld', as
 
 	// Berichte: "Lieferantenabrechnung" waere ohne Preise schlicht falsch — abgerechnet
 	// wird nichts.
-	await menuepunkt(page, 'Bestellberichte').click();
+	await oeffneBestellberichte(page);
 	await expect(page.getByText('Lieferantenübersicht')).toBeVisible();
 	await expect(page.getByText('Lieferantenabrechnung')).toHaveCount(0);
 

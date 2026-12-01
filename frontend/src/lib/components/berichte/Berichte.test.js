@@ -1,0 +1,126 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+
+const { gerufen } = vi.hoisted(() => ({ gerufen: /** @type {string[]} */ ([]) }));
+
+// Beide Türen, durch die der Bildschirm lädt: die Bücher über apiFetch, Lieferanten und
+// Preis-Schalter über apiGet.
+vi.mock('../../apiFetch.js', async (original) => ({
+	.../** @type {any} */ (await original()),
+	apiFetch: vi.fn(async (/** @type {string} */ url) => {
+		gerufen.push(url);
+		return {
+			ok: true,
+			json: async () => ({ von: '2026-03-16', bis: '2026-09-15', abschnitte: [], gesamt: 0 })
+		};
+	}),
+	apiGet: vi.fn(async (/** @type {string} */ url) => {
+		gerufen.push(url);
+		return url.startsWith('/api/lieferanten') ? [] : { preise_erfassen: true };
+	})
+}));
+
+import { authStore } from '../../stores/authStore.svelte.js';
+import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
+import Berichte from './Berichte.svelte';
+
+/** @param {string[]} permissions */
+const meldeAn = (permissions) => {
+	authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+};
+const reiter = () => screen.getAllByRole('tab').map((r) => r.textContent?.trim());
+const gewaehlt = () =>
+	screen
+		.getAllByRole('tab')
+		.filter((r) => r.getAttribute('aria-selected') === 'true')
+		.map((r) => r.textContent?.trim());
+/** @param {string} name */
+const waehle = (name) => fireEvent.click(screen.getByRole('tab', { name }));
+const druckAdresse = () => screen.getByRole('link', { name: /Ausdrucken/ }).getAttribute('href');
+
+describe('Berichte', () => {
+	const vorher = authStore.currentUser;
+	beforeEach(() => {
+		gerufen.length = 0;
+		uiStore.requestedBerichteReiter = null;
+		meldeAn(['view_books', 'view_orders']);
+	});
+	afterEach(() => {
+		uiStore.requestedBerichteReiter = null;
+		authStore.currentUser = vorher;
+	});
+
+	it('trägt drei Reiter und beginnt mit dem Zugangsbuch', async () => {
+		render(Berichte);
+		expect(screen.getByRole('tablist', { name: 'Berichte' })).toBeTruthy();
+		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch', 'Bestellberichte']);
+		expect(gewaehlt()).toEqual(['Zugangsbuch']);
+		await waitFor(() => expect(gerufen).toContain('/api/bestand/zugangsbuch'));
+		expect(druckAdresse()).toMatch(/^\/api\/bestand\/zugangsbuch\/pdf/);
+	});
+
+	it('zeigt je Reiter das Blatt, das er nennt', async () => {
+		render(Berichte);
+		await waehle('Abgangsbuch');
+		expect(gewaehlt()).toEqual(['Abgangsbuch']);
+		await waitFor(() => expect(gerufen).toContain('/api/bestand/abgangsbuch'));
+		expect(druckAdresse()).toMatch(/^\/api\/bestand\/abgangsbuch\/pdf/);
+		expect(screen.queryByText('Bestellbericht erstellen')).toBeNull();
+
+		await waehle('Bestellberichte');
+		expect(gewaehlt()).toEqual(['Bestellberichte']);
+		expect(screen.getByText('Bestellbericht erstellen')).toBeTruthy();
+		expect(screen.queryByRole('link', { name: /Ausdrucken/ })).toBeNull();
+	});
+
+	// Der Server gibt die Bestellberichte nur mit view_orders her, die Bücher nur mit view_books; ein
+	// Reiter ohne sein Recht erntete 403 (frontend/e2e/rundgang-rechte.spec.js).
+	it('ohne view_orders stehen nur die zwei Bücher da, wie beim Helfer ab Werk', () => {
+		meldeAn(['view_books']);
+		render(Berichte);
+		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch']);
+	});
+
+	it('ohne view_books stehen nur die Bestellberichte da, und kein Buch lädt', async () => {
+		meldeAn(['view_orders']);
+		const lade = vi.spyOn(bestellStore, 'loadSuppliers').mockResolvedValue(true);
+		render(Berichte);
+		expect(reiter()).toEqual(['Bestellberichte']);
+		expect(gewaehlt()).toEqual(['Bestellberichte']);
+		await waitFor(() => expect(lade).toHaveBeenCalled());
+		expect(gerufen.filter((url) => url.startsWith('/api/bestand/'))).toEqual([]);
+		lade.mockRestore();
+	});
+
+	it('öffnet den angeforderten Reiter einmal, der nächste Aufruf beginnt vorn', async () => {
+		uiStore.requestedBerichteReiter = 'bestellberichte';
+		const { unmount } = render(Berichte);
+		await waitFor(() => expect(gewaehlt()).toEqual(['Bestellberichte']));
+		expect(uiStore.requestedBerichteReiter).toBeNull();
+		// Das Zugangsbuch lädt davor nicht: Es kann Zehntausende Zeilen lang sein.
+		expect(gerufen.filter((url) => url.startsWith('/api/bestand/'))).toEqual([]);
+		unmount();
+
+		render(Berichte);
+		expect(gewaehlt()).toEqual(['Zugangsbuch']);
+	});
+
+	// Die Zurück-Taste des Browsers führt auf die alte Adresse, während die Seite offen ist.
+	it('wechselt auf einen Reiter, der bei offener Seite angefordert wird', async () => {
+		render(Berichte);
+		expect(gewaehlt()).toEqual(['Zugangsbuch']);
+		uiStore.requestedBerichteReiter = 'bestellberichte';
+		await waitFor(() => expect(gewaehlt()).toEqual(['Bestellberichte']));
+		expect(uiStore.requestedBerichteReiter).toBeNull();
+	});
+
+	// Ein alter Link auf die Bestellberichte, aber ohne ihr Recht: Es öffnet, was da ist.
+	it('ein angeforderter Reiter ohne sein Recht öffnet den ersten erlaubten', async () => {
+		meldeAn(['view_books']);
+		uiStore.requestedBerichteReiter = 'bestellberichte';
+		render(Berichte);
+		await waitFor(() => expect(uiStore.requestedBerichteReiter).toBeNull());
+		expect(gewaehlt()).toEqual(['Zugangsbuch']);
+	});
+});

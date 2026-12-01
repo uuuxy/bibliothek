@@ -68,7 +68,7 @@ export function thekeLeeren() {
  * Beim Abmelden auch, was der Inaktivitäts-Wächter stehen lässt, weil hinter ihm dieselbe Person
  * weiterarbeitet. Diese Speicher überleben das Abmelden wie die der Theke: Mahnliste und Bescheide
  * nennen Namen, im Medienkatalog stünde der Nächste im Reiter und vor den Kreuzen des Vorigen, unter
- * „Systematik & Schlagworte“ bei dessen Signatur.
+ * „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf dem Reiter seines alten Links.
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
@@ -76,4 +76,5 @@ export function leereBeimAbmelden() {
 	bescheideStore.verwirf();
 	beginneKatalogVorn();
 	beginneSystematikVorn();
+	uiStore.requestedBerichteReiter = null;
 }

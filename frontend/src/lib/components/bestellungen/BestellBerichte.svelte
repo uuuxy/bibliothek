@@ -1,10 +1,6 @@
-<!-- @component Bestellberichte — Monat, Jahr und Lieferant als Blatt zum Abheften.
-
-     Ein eigener Bildschirm unter „Berichte", kein Reiter im Bestellwesen. Die Trennlinie:
-     Unter „Berichte" steht, was ein Blatt für jemand anderen erzeugt und dabei nichts ändert
-     (Bestandsbücher, Statistiken, diese drei); bei seinem Vorgang bleibt, was eine
-     Folgeaktion hat, der Fehlbestandsbericht mit „Gefunden" und Löschen in der Inventur, die
-     Mahnungen im Mahnwesen. Recht view_orders wie die Route (/api/bestellhistorie/bericht).
+<!-- @component Bestellberichte — Monat, Jahr und Lieferant als Blatt zum Abheften, ein Reiter von
+     „Berichte“ (components/berichte/Berichte.svelte). Recht view_orders wie die Route
+     (/api/bestellhistorie/bericht).
 
      Die Ansicht lädt ihre beiden Angaben selbst, weil sie nicht im Bestellwesen hängt: die
      Lieferantenliste und den Schalter „Preise im Bestellwesen". Beides steht
@@ -16,7 +12,6 @@
 	import { berichtOptionen as optionen, berichtURL, monatIstGueltig } from './bestellberichte.js';
 	import { MITTEL_REIHENFOLGE, mittelBeschriftung } from './mittel.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
-	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import Select from '../ui/Select.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Feld from '../ui/Feld.svelte';
@@ -85,95 +80,93 @@
 	);
 </script>
 
-<Seitenrahmen>
-	<div class="max-w-3xl space-y-8 overflow-y-auto">
-		<!-- Berichtstyp: flache Liste, kein Kachel-Design -->
-		<section class="space-y-3">
-			<div class="border-b border-outline-variant pb-3">
-				<h2 class="text-title-medium text-on-surface">Bestellbericht erstellen</h2>
-			</div>
-			<div class="divide-y divide-outline-variant">
-				{#each berichtOptionen as opt, _i (_i)}
-					<label
-						class="m3-state flex items-start gap-3 py-3 pl-3 border-l-2 cursor-pointer {typ ===
-						opt.value
-							? 'border-primary'
-							: 'border-transparent'}"
-					>
-						<Radio bind:group={typ} value={opt.value} />
-						<div>
-							<div class="text-body-medium-emphasized text-on-surface">{opt.label}</div>
-							<div class="text-xs text-on-surface-variant">{opt.desc}</div>
-						</div>
-					</label>
-				{/each}
-			</div>
-		</section>
+<div class="max-w-3xl space-y-8 overflow-y-auto py-6">
+	<!-- Berichtstyp: flache Liste, kein Kachel-Design -->
+	<section class="space-y-3">
+		<div class="border-b border-outline-variant pb-3">
+			<h2 class="text-title-medium text-on-surface">Bestellbericht erstellen</h2>
+		</div>
+		<div class="divide-y divide-outline-variant">
+			{#each berichtOptionen as opt, _i (_i)}
+				<label
+					class="m3-state flex items-start gap-3 py-3 pl-3 border-l-2 cursor-pointer {typ ===
+					opt.value
+						? 'border-primary'
+						: 'border-transparent'}"
+				>
+					<Radio bind:group={typ} value={opt.value} />
+					<div>
+						<div class="text-body-medium-emphasized text-on-surface">{opt.label}</div>
+						<div class="text-xs text-on-surface-variant">{opt.desc}</div>
+					</div>
+				</label>
+			{/each}
+		</div>
+	</section>
 
-		<!-- Parameter -->
-		<section class="max-w-maske space-y-4">
-			<p class="text-sm font-medium text-on-surface">Parameter</p>
+	<!-- Parameter -->
+	<section class="max-w-maske space-y-4">
+		<p class="text-sm font-medium text-on-surface">Parameter</p>
 
+		<div class="space-y-1.5">
+			<label class="block text-sm font-medium text-on-surface" for="mittel">Mittelherkunft</label>
+			<Select id="mittel" bind:value={mittel} options={mittelOptionen} />
+		</div>
+
+		{#if typ === 'monat'}
+			<Feld
+				id="monat"
+				etikett="Monat"
+				type="month"
+				bind:value={monatJahr}
+				ungueltig={monatUngueltig}
+				hint={monatUngueltig ? 'Monat als Jahr und Monat eingeben, zum Beispiel 2026-10' : ''}
+			/>
+		{:else if typ === 'jahr'}
 			<div class="space-y-1.5">
-				<label class="block text-sm font-medium text-on-surface" for="mittel">Mittelherkunft</label>
-				<Select id="mittel" bind:value={mittel} options={mittelOptionen} />
-			</div>
-
-			{#if typ === 'monat'}
-				<Feld
-					id="monat"
-					etikett="Monat"
-					type="month"
-					bind:value={monatJahr}
-					ungueltig={monatUngueltig}
-					hint={monatUngueltig ? 'Monat als Jahr und Monat eingeben, zum Beispiel 2026-10' : ''}
+				<label class="block text-sm font-medium text-on-surface" for="jahr">Jahr</label>
+				<Select
+					id="jahr"
+					bind:value={jahr}
+					options={yearOptions.map((/** @type {any} */ y) => ({ value: y, label: String(y) }))}
 				/>
-			{:else if typ === 'jahr'}
-				<div class="space-y-1.5">
-					<label class="block text-sm font-medium text-on-surface" for="jahr">Jahr</label>
+			</div>
+		{:else}
+			<div class="space-y-1.5">
+				<label class="block text-sm font-medium text-on-surface" for="lieferant">Lieferant</label>
+				{#if bestellStore.nichtGeladen.lieferanten && suppliers.length === 0}
+					<LadeFehler knapp titel="Lieferanten nicht geladen" />
+				{:else if suppliers.length === 0}
+					<p class="text-sm text-on-surface-variant italic">Keine Lieferanten vorhanden</p>
+				{:else}
 					<Select
-						id="jahr"
-						bind:value={jahr}
-						options={yearOptions.map((/** @type {any} */ y) => ({ value: y, label: String(y) }))}
+						id="lieferant"
+						bind:value={lieferantId}
+						options={suppliers.map((/** @type {any} */ s) => ({ value: s.id, label: s.name }))}
 					/>
-				</div>
-			{:else}
-				<div class="space-y-1.5">
-					<label class="block text-sm font-medium text-on-surface" for="lieferant">Lieferant</label>
-					{#if bestellStore.nichtGeladen.lieferanten && suppliers.length === 0}
-						<LadeFehler knapp titel="Lieferanten nicht geladen" />
-					{:else if suppliers.length === 0}
-						<p class="text-sm text-on-surface-variant italic">Keine Lieferanten vorhanden</p>
-					{:else}
-						<Select
-							id="lieferant"
-							bind:value={lieferantId}
-							options={suppliers.map((/** @type {any} */ s) => ({ value: s.id, label: s.name }))}
-						/>
-					{/if}
-				</div>
-				<div class="grid grid-cols-2 gap-4">
-					<Datumsfeld id="von" etikett="Von" bind:value={vonDatum} ungueltig={rangeInvalid} />
-					<Datumsfeld
-						id="bis"
-						etikett="Bis"
-						bind:value={bisDatum}
-						ungueltig={rangeInvalid}
-						hint={rangeInvalid ? 'Das Von-Datum liegt nach dem Bis-Datum' : ''}
-					/>
-				</div>
-			{/if}
-		</section>
+				{/if}
+			</div>
+			<div class="grid grid-cols-2 gap-4">
+				<Datumsfeld id="von" etikett="Von" bind:value={vonDatum} ungueltig={rangeInvalid} />
+				<Datumsfeld
+					id="bis"
+					etikett="Bis"
+					bind:value={bisDatum}
+					ungueltig={rangeInvalid}
+					hint={rangeInvalid ? 'Das Von-Datum liegt nach dem Bis-Datum' : ''}
+				/>
+			</div>
+		{/if}
+	</section>
 
-		<!-- Download -->
-		<section class="space-y-3">
-			<Button href={downloadURL} disabled={!canDownload} target="_blank" rel="noopener">
-				<Icon name="print" />
-				Als PDF
-			</Button>
-			<p class="text-xs text-on-surface-variant">
-				Das PDF öffnet sich im Browser, von dort ausdrucken oder als Datei speichern
-			</p>
-		</section>
-	</div>
-</Seitenrahmen>
+	<!-- Download -->
+	<section class="space-y-3">
+		<Button href={downloadURL} disabled={!canDownload} target="_blank" rel="noopener">
+			<Icon name="print" />
+			Als PDF
+		</Button>
+		<p class="text-xs text-on-surface-variant">
+			Das PDF öffnet sich im Browser, von dort ausdrucken oder als Datei speichern
+		</p>
+	</section>
+</div>

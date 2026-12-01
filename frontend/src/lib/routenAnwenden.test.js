@@ -49,3 +49,30 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		expect(appState.katalogReiter).toBe('admin');
 	});
 });
+
+// Bestandsbücher und Bestellberichte hatten eine eigene Seite. Ein Lesezeichen führt auf ihren Reiter
+// unter „Berichte“, statt an die Theke.
+describe('Adresse → Bildschirm: Berichte', () => {
+	const zuruecksetzen = () => {
+		uiStore.activeTab = 'kiosk';
+		uiStore.requestedBerichteReiter = null;
+	};
+	beforeEach(zuruecksetzen);
+	afterEach(zuruecksetzen);
+
+	it.each([
+		['/bestandsbuecher', 'zugangsbuch'],
+		['/bestellberichte', 'bestellberichte']
+	])('%s öffnet „Berichte“ mit dem Reiter %s', (adresse, reiter) => {
+		applyPathToState(adresse);
+		expect(uiStore.activeTab).toBe('berichte');
+		expect(uiStore.requestedBerichteReiter).toBe(reiter);
+		expect(currentTargetPath()).toBe('/berichte');
+	});
+
+	it('die eigene Adresse fordert keinen Reiter an', () => {
+		applyPathToState('/berichte');
+		expect(uiStore.activeTab).toBe('berichte');
+		expect(uiStore.requestedBerichteReiter).toBeNull();
+	});
+});

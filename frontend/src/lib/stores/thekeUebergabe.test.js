@@ -69,17 +69,20 @@ describe('Theken-Übergabe', () => {
 		appState.katalogReiter = 'admin';
 		appState.systematikReiter = 'faecher';
 		appState.systematikSignatur = 'Kri';
+		uiStore.requestedBerichteReiter = 'bestellberichte';
 		schalteAuswahlUm(buch, 'Wetter');
 
 		leerlaufSperre.thekeLeeren();
 		expect(namen()).toHaveLength(3);
 		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
 		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['faecher', 'Kri']);
+		expect(uiStore.requestedBerichteReiter).toBe('bestellberichte');
 
 		authStore.handleLogout();
 		expect(namen()).toEqual([]);
 		expect(appState.katalogReiter).toBe('catalog');
 		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['signaturen', '']);
+		expect(uiStore.requestedBerichteReiter).toBeNull();
 		expect(istGewaehlt(buch)).toBe(false);
 	});
 

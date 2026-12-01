@@ -1,3 +1,4 @@
+import { BERICHTE_RECHTE } from './components/berichte/berichteReiter.js';
 import { DRUCK_RECHTE } from './components/etiketten/druckCenterReiter.js';
 import { HILFE_RECHTE } from './components/hilfe/hilfeRechte.js';
 import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
@@ -143,47 +144,12 @@ export const menueGruppen = [
 			},
 			{ id: 'graduates', label: 'Abgänger', icon: 'academic-cap', permission: 'view_graduates' },
 			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permission: 'view_orders' },
-			{ id: 'inventory', label: 'Inventur', icon: 'clipboard', permission: 'inventory_scan' }
-		]
-	},
-	{
-		// Eine eigene Sektion: Im Sammeltopf „System", der beim Laden zugeklappt ist
-		// (Seitenleiste.svelte), sähe niemand einen Nachweis oder eine Zahl, ohne erst eine
-		// Gruppe aufzuklappen, deren Name nichts davon ankündigt. M3 nennt genau dieses
-		// Mittel: „Short subhead section labels can help group related destinations in the
-		// navigation drawer" (Navigation drawer, Guidelines).
-		//
-		// Unter „Berichte" steht, was ein Blatt für jemand anderen erzeugt und dabei nichts
-		// ändert. Bei seinem Vorgang bleibt, was eine Folgeaktion hat: der
-		// Fehlbestandsbericht (Knöpfe „Gefunden" und Löschen) in der Inventur, die Mahnungen
-		// im Mahnwesen.
-		name: 'Berichte',
-		items: [
+			{ id: 'inventory', label: 'Inventur', icon: 'clipboard', permission: 'inventory_scan' },
+			// Statistiken und Berichte stehen hier und nicht unter „System“: Die Gruppe ist beim Laden
+			// zugeklappt (Seitenleiste.svelte), und ihr Name kündigt weder Zahl noch Nachweis an.
 			{ id: 'stats', label: 'Statistiken', icon: 'chart-bar', permission: 'view_stats' },
-			{
-				// Zugangs- und Abgangsbuch, ein Punkt: ein Nachweis zum Stichtag (15.3./15.9.),
-				// den jemand ausdruckt und abheftet. Als Reiter im Medienkatalog stünden sie der
-				// täglichen Arbeit im Weg.
-				//
-				// Recht: view_books wie der übrige Blick auf den Bestand — die vier Türen
-				// dahinter verlangen dasselbe (internal/api/routen_katalog.go), und ein Menüpunkt, der
-				// enger ist als seine Route, schützt nichts: Die Adresse bleibt offen. Wer den
-				// Nachweis wirklich auf das Sekretariat begrenzen will, hängt beide Seiten auf
-				// manage_inventory um (Helfer und Kollegium haben es ab Werk nicht, internal/db/rechte_vorgabe.go).
-				id: 'bestandsbuecher',
-				label: 'Bestandsbücher',
-				icon: 'book-marked',
-				permission: 'view_books'
-			},
-			{
-				// Monats-, Jahresbericht und Lieferantenabrechnung. view_orders wie die Route
-				// dahinter (/api/bestellhistorie/bericht): Wer
-				// keine Bestellungen sehen darf, sieht hier zwei Einträge statt drei.
-				id: 'bestellberichte',
-				label: 'Bestellberichte',
-				icon: 'file-text',
-				permission: 'view_orders'
-			}
+			// Was ein Blatt zum Ausdrucken erzeugt: Zugangsbuch, Abgangsbuch, Bestellberichte.
+			{ id: 'berichte', label: 'Berichte', icon: 'file-text', permissions: BERICHTE_RECHTE }
 		]
 	},
 	{

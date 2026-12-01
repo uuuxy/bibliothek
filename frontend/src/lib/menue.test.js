@@ -3,7 +3,14 @@ import { ALLE_KATEGORIE_RECHTE } from './components/einstellungen/kategorien.js'
 import { DRUCK_CENTER_REITER } from './components/etiketten/druckCenterReiter.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { darfSehen, erlaubteBildschirme, menueGruppen, bildschirmGesperrt } from './menue.js';
+import { BERICHTE_REITER } from './components/berichte/berichteReiter.js';
+import {
+	darfSehen,
+	erlaubteBildschirme,
+	hatRecht,
+	menueGruppen,
+	bildschirmGesperrt
+} from './menue.js';
 
 /**
  * Liest die geseedeten Rechte einer Rolle aus internal/db/rechte_vorgabe.go.
@@ -206,51 +213,46 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(bildschirmGesperrt('stats_detail', erlaubtHelfer), 'stats_detail/helfer').toBe(true);
 	});
 
-	it('stellt Statistiken und Bestandsbücher in die Sektion „Berichte", nicht in den System-Topf', () => {
-		// Beide standen bis zum 17.09.2026 unter „System" — einer Gruppe, die beim Laden
-		// zugeklappt ist (Seitenleiste.svelte). Wer einen Nachweis oder eine Zahl suchte, sah
-		// nichts und musste erst eine Gruppe aufklappen, deren Name nichts davon nennt.
-		//
-		// Der Test prüft die Sektion UND das Recht: Ein späterer Umzug soll nicht
-		// unbemerkt auch die Tür verschieben. Die Bestandsbücher hängen an view_books wie
-		// ihre vier Routen (internal/api/routen_katalog.go); die Helfer haben view_orders ab Werk
-		// NICHT, ein Platz im Bestellwesen hätte sie ausgesperrt.
-		const gruppe = (/** @type {string} */ id) =>
-			menueGruppen.find((g) => g.items.some((i) => i.id === id))?.name;
-		expect(gruppe('stats')).toBe('Berichte');
-		expect(gruppe('bestandsbuecher')).toBe('Berichte');
-		expect(gruppe('system-logs')).toBe('System');
-
-		expect(gruppe('bestellberichte')).toBe('Berichte');
-
-		const punkt = (/** @type {string} */ id) => allePunkte.find((i) => i.id === id);
-		expect(punkt('stats')?.permission).toBe('view_stats');
-		expect(punkt('bestandsbuecher')?.permission).toBe('view_books');
-		expect(punkt('bestellberichte')?.permission).toBe('view_orders');
-
-		// Der Helfer sieht den Bestandsnachweis (view_books ab Werk), die Bestellberichte
-		// nicht (view_orders ab Werk nicht). Zwei Einträge statt drei — genau dafür hängt
-		// jeder Punkt an seinem eigenen Recht und die Sektion an keinem.
-		const bestandsbuecher = punkt('bestandsbuecher');
-		const bestellberichte = punkt('bestellberichte');
-		if (!bestandsbuecher || !bestellberichte)
-			throw new Error('Menüpunkt fehlt — Test läuft ins Leere');
-		expect(darfSehen(bestandsbuecher, helfer), 'Helfer sieht die Bestandsbücher').toBe(true);
-		expect(darfSehen(bestellberichte, helfer), 'Helfer sieht die Bestellberichte NICHT').toBe(
-			false
-		);
+	it('stellt Statistiken und Berichte ans Ende von „Verwaltung“, nicht in den System-Topf', () => {
+		// „System“ ist beim Laden zugeklappt (Seitenleiste.svelte): Wer einen Nachweis oder eine Zahl
+		// suchte, sähe nichts und müsste eine Gruppe aufklappen, deren Name nichts davon nennt.
+		const verwaltung = menueGruppen.find((g) => g.name === 'Verwaltung');
+		expect(verwaltung?.items.slice(-2).map((i) => [i.id, i.label])).toEqual([
+			['stats', 'Statistiken'],
+			['berichte', 'Berichte']
+		]);
+		expect(allePunkte.find((i) => i.id === 'stats')?.permission).toBe('view_stats');
+		// Eine Überschrift „Berichte“ über dem Punkt „Berichte“ wären zwei Orte mit einem Namen.
+		expect(menueGruppen.filter((g) => g.name === 'Berichte')).toEqual([]);
+		expect(allePunkte.filter((i) => i.label === 'Berichte')).toHaveLength(1);
 	});
 
-	it('führt die Bestellberichte an EINER Stelle — als Bildschirm, nicht zusätzlich als Reiter', () => {
-		// Es gab zwei Orte namens „Berichte": die Sektion in der Seitenleiste und einen
-		// Reiter im Bestellwesen. Der Reiter ist am 17.09.2026 entfallen, der Bildschirm
-		// hat ihn abgelöst — beides nebeneinander wären zwei Türen zur selben Ansicht,
-		// und die zweite kennt die Regeln der ersten nicht.
-		//
-		// M3 zu Reitern: „As a set, all tabs are unified by a shared topic" (Tabs,
-		// Guidelines). Die Leiste trägt das Etikett „Bereiche des Bestellwesens"; ein
-		// Berichtsreiter darin hätte kein gemeinsames Thema mit Bestellen, Wareneingang
-		// und Historie.
+	it('zeigt „Berichte“ genau dann, wenn einer seiner Reiter aufgeht', () => {
+		// Die Bücher hängen an view_books wie ihre vier Routen (internal/api/routen_katalog.go), die
+		// Bestellberichte an view_orders wie ihre: über alle Verteilungen der beiden Rechte geprüft.
+		const berichte = allePunkte.find((i) => i.id === 'berichte');
+		if (!berichte) throw new Error('Menüpunkt berichte fehlt — Test läuft ins Leere');
+		expect(BERICHTE_REITER.map((r) => [r.id, r.recht])).toEqual([
+			['zugangsbuch', 'view_books'],
+			['abgangsbuch', 'view_books'],
+			['bestellberichte', 'view_orders']
+		]);
+		for (const rechte of [[], ['view_books'], ['view_orders'], ['view_books', 'view_orders']]) {
+			const reiterAuf = BERICHTE_REITER.some((r) => rechte.includes(r.recht));
+			const nutzer = { rolle: 'mitarbeiter', permissions: rechte };
+			expect(darfSehen(berichte, nutzer), rechte.join(', ') || 'ohne Recht').toBe(reiterAuf);
+		}
+		// Der Helfer ab Werk hat view_books und nicht view_orders: Er behält den Bestandsnachweis.
+		expect(darfSehen(berichte, helfer), 'Helfer').toBe(true);
+		expect(hatRecht(helfer, 'view_orders'), 'Helfer ohne Bestellberichte').toBe(false);
+		expect(darfSehen(berichte, kollegium), 'Kollegium').toBe(false);
+	});
+
+	it('führt die Bestellberichte an EINER Stelle: unter „Berichte“, nicht zusätzlich im Bestellwesen', () => {
+		// M3 zu Reitern: „As a set, all tabs are unified by a shared topic" (Tabs, Guidelines). Die
+		// Leiste im Bestellwesen trägt das Etikett „Bereiche des Bestellwesens"; ein Berichtsreiter
+		// darin hätte kein gemeinsames Thema mit Bestellen, Wareneingang und Historie, und zwei Türen
+		// zur selben Ansicht kennen nicht dieselben Regeln.
 		let verzeichnis = process.cwd();
 		while (
 			!existsSync(resolve(verzeichnis, 'src/lib/components/bestellungen/Bestellwesen.svelte'))
@@ -271,7 +273,7 @@ describe('Menü-Sichtbarkeit', () => {
 
 		expect(quelle).not.toMatch(/id: 'berichte'/);
 		expect(quelle).not.toMatch(/BestellBerichte/);
-		expect(menueGruppen.filter((g) => g.name === 'Berichte')).toHaveLength(1);
+		expect(allePunkte.filter((i) => i.id === 'bestellberichte')).toEqual([]);
 	});
 
 	it('lässt ohne Anmeldung nichts durch', () => {

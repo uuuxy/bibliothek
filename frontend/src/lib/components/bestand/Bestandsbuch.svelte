@@ -101,7 +101,6 @@
 	onMount(laden);
 </script>
 
-<!-- Das Symbol des Menüpunkts „Bestandsbücher". -->
 {#snippet nichts()}
 	<SuchZustand symbol="book" titel="Kein {wortSingular} in diesem Zeitraum" />
 {/snippet}

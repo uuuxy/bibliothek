@@ -81,7 +81,7 @@
 		<h2 id="eigentum-dialog-titel" class="dialog-titel">Eigentum ändern</h2>
 		<p class="text-sm leading-relaxed text-on-surface-variant">
 			Gilt für {anzahl}
-			{anzahl === 1 ? 'Exemplar' : 'Exemplare'}. Wirkt auf Etikett, Bestandsbücher und
+			{anzahl === 1 ? 'Exemplar' : 'Exemplare'}. Wirkt auf Etikett, Zugangsbuch, Abgangsbuch und
 			Schadensersatz. Die Änderung wird mit Grund protokolliert.
 		</p>
 		<Pflichthinweis />
