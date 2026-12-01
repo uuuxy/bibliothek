@@ -35,7 +35,7 @@
 - Element löschen: Das Symbol am gewählten Element. {manage_settings}
 - Testdruck Vorderseite: Druckt eine Musterkarte. Beim Etikettenbogen heißt der Knopf „Muster-Etikett drucken“.
 - Standardwerte wiederherstellen: Setzt das Design zurück, nach einer Rückfrage. {manage_settings}
-- Erneut speichern: Wenn das Speichern nicht geklappt hat.
+- Erneut speichern: Wenn das Speichern nicht geklappt hat. {manage_settings}
 = Kartendrucker, Etikettenbogen: Womit gedruckt wird. Beim Bogen dazu das Etikettenformat.
 = Barcode-Typ: Strichcode oder QR-Code.
 = Karten-Hintergrund: Die Farbe der Karte.

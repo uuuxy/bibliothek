@@ -172,7 +172,7 @@
 3. Scanne die Bücher. Unten steht: „Offline: Aktion für … gespeichert“.
 4. Oben steht, wie viele Vorgänge warten. Ist die Verbindung zurück, bucht das Programm sie von selbst.
 - Sicherung speichern: Nur wenn der Rechner aus muss, bevor die Verbindung zurück ist. Legt eine Datei ab.
-- Sicherung einspielen: Holt so eine Datei zurück („Sicherung eines anderen Rechners übernehmen“). Ist oben kein Band: Einstellungen › Datenverwaltung. Zweimal schadet nicht.
+- Sicherung einspielen: Holt so eine Datei zurück („Sicherung eines anderen Rechners übernehmen“). Zweimal schadet nicht. Ist oben kein Band, geht es unter Einstellungen › Datenverwaltung, wenn du sie öffnen darfst.
 ! Ein Buch kommt zurück: Drück vorher Escape. Sonst geht es an den Leser, dessen Ausweis du zuletzt gescannt hast.
 ! … ist ohne Netz nicht eindeutig: Das Programm kennt die Nummer nicht. Dieser Scan ist nicht gebucht. Schreib ihn auf.
 ! Geräte lassen sich ohne Netz nicht ausgeben oder zurücknehmen: Schreib es auf und scanne das Gerät später.
