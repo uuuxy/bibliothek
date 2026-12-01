@@ -18,8 +18,11 @@
 	import Button from '../ui/Button.svelte';
 	import { untrack } from 'svelte';
 
-	/** @type {{ titelId: string | null, onBack: () => void }} */
-	let { titelId, onBack } = $props();
+	/**
+	 * zurueck: wohin der Pfeil führt, hinter „Zurück“.
+	 * @type {{ titelId: string | null, onBack: () => void, zurueck?: string }}
+	 */
+	let { titelId, onBack, zurueck = 'zum Katalog' } = $props();
 
 	const akte = useBuchakte();
 
@@ -83,8 +86,8 @@
 		<Button
 			variant="symbol"
 			class="-ml-1.5"
-			aria-label="Zurück zum Katalog"
-			data-tip="Zurück zum Katalog"
+			aria-label="Zurück {zurueck}"
+			data-tip="Zurück {zurueck}"
 			onclick={onBack}
 		>
 			<Icon name="arrow_back" />
@@ -157,7 +160,7 @@
 				onclick={onBack}
 				class="text-primary text-body-medium-emphasized hover:underline cursor-pointer"
 			>
-				Zurück zum Katalog
+				Zurück {zurueck}
 			</button>
 		</div>
 	{/if}

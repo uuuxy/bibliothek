@@ -22,7 +22,6 @@
 	import BestellwesenKategorie from './kategorien/BestellwesenKategorie.svelte';
 	import SchadensersatzKategorie from './kategorien/SchadensersatzKategorie.svelte';
 	import LieferantenKategorie from './kategorien/LieferantenKategorie.svelte';
-	import SchlagworteKategorie from './kategorien/SchlagworteKategorie.svelte';
 	import DatenschutzKategorie from './kategorien/DatenschutzKategorie.svelte';
 	import ErreichbarkeitKategorie from './kategorien/ErreichbarkeitKategorie.svelte';
 	import MailKategorie from './kategorien/MailKategorie.svelte';
@@ -54,8 +53,6 @@
 		<BestellwesenKategorie {daten} {onSaved} />
 	{:else if aktiv === 'lieferanten' && sichtbar.has('lieferanten')}
 		<LieferantenKategorie />
-	{:else if aktiv === 'schlagworte' && sichtbar.has('schlagworte')}
-		<SchlagworteKategorie />
 	{:else if aktiv === 'schadensersatz' && sichtbar.has('schadensersatz')}
 		<SchadensersatzKategorie {daten} {onSaved} />
 	{:else if aktiv === 'datenschutz'}

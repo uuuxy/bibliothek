@@ -15,11 +15,10 @@ vi.mock('../../stores/bestaetigung.svelte.js', async (original) => ({
 }));
 
 import { apiDelete, apiGet, apiPost, apiPut } from '../../apiFetch.js';
-import { authStore } from '../../stores/authStore.svelte.js';
 import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
-import { appState, beginneKatalogVorn } from '../../../inventur/lib/store.svelte.js';
+import { appState, beginneSystematikVorn } from '../../../inventur/lib/store.svelte.js';
 import Signaturen from './Signaturen.svelte';
 
 const Kri = { signatur: 'Kri', name: 'Krimi', titel: 12, exemplare: 20 };
@@ -55,25 +54,17 @@ async function oeffne() {
 // Der Reiter „Signaturen“: links die Signaturen mit Namen, rechts die Bücher der gewählten. Welche
 // gewählt ist, steht in appState, damit der Weg zurück aus der Buchakte wieder dort landet.
 describe('Signaturen', () => {
-	const vorher = authStore.currentUser;
 	beforeEach(() => {
 		vi.clearAllMocks();
-		beginneKatalogVorn();
+		beginneSystematikVorn();
 		liste = [KLIMA, Kri, OHNE_NAMEN];
 		antwort = { buecher: [BUCH], gekappt: false };
 		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ pfad) =>
 			pfad === '/api/signaturen' ? liste : antwort
 		);
 		vi.mocked(loeschenBestaetigen).mockResolvedValue(true);
-		authStore.currentUser = /** @type {any} */ ({
-			rolle: 'mitarbeiter',
-			permissions: ['view_books', 'edit_books']
-		});
 	});
-	afterEach(() => {
-		authStore.currentUser = vorher;
-		beginneKatalogVorn();
-	});
+	afterEach(beginneSystematikVorn);
 
 	it('zeigt je Zeile Kürzel, Name und Zahl der Titel', async () => {
 		await oeffne();
@@ -108,7 +99,7 @@ describe('Signaturen', () => {
 
 	// Der Weg zurück aus der Buchakte baut den Reiter neu auf; die Wahl steht noch.
 	it('beginnt mit der Signatur, die vorher gewählt war', async () => {
-		appState.katalogSignatur = 'Kri';
+		appState.systematikSignatur = 'Kri';
 		await oeffne();
 		expect(zeile('Krimi').getAttribute('aria-current')).toBe('true');
 		expect(await rechts().findByRole('button', { name: 'Der Fall' })).toBeTruthy();
@@ -237,14 +228,5 @@ describe('Signaturen', () => {
 		await fireEvent.click(zeile('Klima'));
 		await fireEvent.click(/** @type {HTMLElement} */ (knopf('„Klima“ löschen')));
 		expect(apiDelete).not.toHaveBeenCalled();
-	});
-
-	it('zeigt ohne edit_books nur an', async () => {
-		authStore.currentUser = /** @type {any} */ ({ rolle: 'helfer', permissions: ['view_books'] });
-		await oeffne();
-		expect(knopf('Signatur anlegen')).toBeNull();
-		await fireEvent.click(zeile('Klima'));
-		expect(knopf('„Klima“ umbenennen')).toBeNull();
-		expect(knopf('„Klima“ löschen')).toBeNull();
 	});
 });

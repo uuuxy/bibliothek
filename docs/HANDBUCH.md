@@ -145,7 +145,7 @@ falsches Passwort („Scan erkannt“).
   für das Fach und eine ein- oder zweistellige Zahl für den Jahrgang („mathe 7“); Umlaute zählen nicht
   („rauber“ findet „Die Räuber“). Wo sonst Titel gesucht werden, gilt dieselbe Regel (_Suchen_). Ein Barcode, gescannt oder getippt, zeigt den Titel des
   Exemplars, auch über das alte Littera-Etikett und eine lange LMF-Nummer. Ein Verweis findet sein
-  Schlagwort („Tierfantasy“ findet „Fantasy“, wenn es unter _Einstellungen → Schlagworte_ so
+  Schlagwort („Tierfantasy“ findet „Fantasy“, wenn es unter _System → Systematik & Schlagworte_ so
   eingetragen ist), auch in der Titel-Verwaltung, im öffentlichen Katalog und in _Mein Portal_.
   Sortiert wird nach dem Titel: Umlaute beim Grundbuchstaben, Zahlen nach ihrer Größe („Mathe 5“ vor
   „Mathe 10“), ein Artikel zählt mit („Die Räuber“ unter D).
@@ -215,19 +215,11 @@ falsches Passwort („Scan erkannt“).
 - **Titel ohne Exemplar** stehen in keinem Katalog und keiner Trefferliste (ein bestelltes Exemplar
   zählt schon). In der Titel-Verwaltung zeigt sie der Umschalter _Mit Exemplaren | Ohne Exemplare_:
   Dort bekommt so ein Titel Exemplare, oder er wird gelöscht.
-- **Signaturen**: links jede Signatur mit ihrem Namen und der Zahl ihrer Titel, rechts die Bücher der
-  gewählten; ein Klick auf den Titel öffnet seine Akte, und der Weg zurück führt wieder hierher. Die
-  Suche liest Kürzel und Namen. Trägt ein Buch eine zweiteilige Aufschrift („LMF Deu 7 / Bie“), gehört
-  es zum Teil vor dem Schrägstrich. Die Namen kommen aus Littera mit. _Signatur anlegen_ fragt nach
-  Kürzel und Name; der Stift benennt um, das Kürzel bleibt, es klebt am Buch. Löschen lässt sich eine
-  Signatur, die kein Buch trägt.
 - **Das Feld _Signatur_** am Buch und bei der Bestellung schlägt die Signaturen mit ihrem Namen vor und
   zeigt neben dem Vorschlag bis zu zwei Cover. Gibt es das getippte Wort noch nicht, legt die letzte
   Zeile es an (_„Klima“ als neue Signatur anlegen_; Recht „Medienkatalog bearbeiten“). Gewählt kommen
   die ersten drei Buchstaben des Nachnamens dazu („Kri / Bie“), bei einem Buch ohne Autor die des
   Titels ohne Artikel am Anfang; das Feld bleibt änderbar. (§13)
-- **Fächer**: die Auswahl für das Fach am Buch; Inventur und Statistik filtern danach. Anlegen,
-  umbenennen (der neue Name geht an allen Büchern mit), löschen, solange kein Buch es trägt.
 - **Geräte**: anlegen mit Modell, Seriennummer, Barcode `G-…` und Zubehör-Checkliste. Der Barcode
   bleibt fest, er klebt am Gerät; das Übrige lässt sich ändern.
 
@@ -578,6 +570,26 @@ längst gelöscht — die Barcode-Suche zeigt, was das Protokoll dazu noch weiß
 letzte Ausleihen), auch wenn der Titel komplett gelöscht wurde. Jede Abfrage wird
 selbst protokolliert; nach DSGVO-Tilgung zeigt auch dieser Weg nichts mehr. (§10)
 
+## Systematik & Schlagworte
+
+Die drei Listen hinter den Feldern am Buch, unter _System_ für alle mit dem Recht „Medienkatalog
+bearbeiten“; Signaturen und Fächer zusammen mit „Medienkatalog anzeigen“. Im Alltag braucht man sie
+kaum: Eine neue Signatur entsteht im Feld am Buch oder bei der Bestellung, ein Schlagwort beim
+Eintragen, und die Bücher einer Signatur findet _Suche & Filter_. (§13)
+
+- **Signaturen**: links jede Signatur mit ihrem Namen und der Zahl ihrer Titel, rechts die Bücher der
+  gewählten; ein Klick auf den Titel öffnet seine Akte, und der Weg zurück führt wieder hierher. Die
+  Suche liest Kürzel und Namen. Trägt ein Buch eine zweiteilige Aufschrift („LMF Deu 7 / Bie“), gehört
+  es zum Teil vor dem Schrägstrich. Die Namen kommen aus Littera mit. _Signatur anlegen_ fragt nach
+  Kürzel und Name; der Stift benennt um, das Kürzel bleibt, es klebt am Buch. Löschen lässt sich eine
+  Signatur, die kein Buch trägt.
+- **Fächer**: die Auswahl für das Fach am Buch; Inventur und Statistik filtern danach. Anlegen,
+  umbenennen (der neue Name geht an allen Büchern mit), löschen, solange kein Buch es trägt.
+- **Schlagworte**: jedes Wort mit der Zahl seiner Titel. Umbenennen, zusammenführen und löschen (auch
+  mehrere: vorn auswählen, unten „Löschen“), Verweise für andere Schreibweisen („Tierfantasy“ →
+  „Fantasy“), Filter-Markierung fürs Portal; die Suche zeigt höchstens 200 Treffer und nennt, wie viele
+  es sind. Was ein Verweis und ein Filter tut, steht hinter _Mehr zu Verweisen und Filtern_.
+
 ## Benutzer & Rechte
 
 Reiter **Benutzer** (anlegen, bearbeiten, deaktivieren; **Zugangsanfragen** aus der Selbstanmeldung
@@ -597,7 +609,7 @@ _Leserdatei_; der Zugang geht dabei mit.
 
 **Vier Rollen: Admin, Leitung, Mitarbeit, Helfer.** Die Leitung darf alles außer Benutzer & Rechte
 und den Einstellungen, die „Einstellungen verwalten“ verlangen; unter _Einstellungen_ bedient sie LUSD
-& Versetzung, Datenverwaltung, LMF-Aktionen, Lieferanten und Schlagworte. Der Grund: Wer Konten
+& Versetzung, Datenverwaltung, LMF-Aktionen und Lieferanten. Der Grund: Wer Konten
 ändert, ändert E-Mail-Adressen, und die Adresse ist die Anmeldung. **Kollegium steht nicht in der
 Matrix:** Es ist der Ausgangszustand jeder Lehrkraft, die sich über „Mein Portal“ selbst anmeldet und
 freigeschaltet wird; wer mehr können soll, bekommt eine der vier Rollen (§12).
@@ -609,7 +621,7 @@ lassen sie sich getrennt vergeben, etwa Schäden melden ohne Forderungen erlasse
 
 ## Einstellungen
 
-17 Kategorien, jede einzeln speicherbar (§17):
+16 Kategorien, jede einzeln speicherbar (§17):
 
 | Kategorie               | Wofür                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -619,7 +631,6 @@ lassen sie sich getrennt vergeben, etwa Schäden melden ohne Forderungen erlasse
 | Klassenleitungen        | Klasse → Klassenleitung (Empfänger für Mahnlauf und Abgänger-Kontoauszüge)                                                                                                                                                                                                                                                                                                                    |
 | Bestellwesen            | Bedarfswarnung, Preise erfassen, Gültigkeit des Bestätigungs-Links                                                                                                                                                                                                                                                                                                                            |
 | Lieferanten             | Händler, Kundennummern, genau ein Hauptlieferant                                                                                                                                                                                                                                                                                                                                              |
-| Schlagworte             | Wörter umbenennen, zusammenführen und löschen (auch mehrere: vorn auswählen, unten „Löschen“), Verweise für andere Schreibweisen („Tierfantasy“ → „Fantasy“), Filter-Markierung fürs Portal; die Suche zeigt höchstens 200 Treffer und nennt, wie viele es sind |
 | Schadensersatz          | Angaben für den Schadensersatz-Bescheid: Schulamtsbereich und Schulnummer (Teil der Referenznummer), Aufsicht, Schulleitung, Geschäftszeichen, Zahlstelle und Bankverbindung, Zahlungsfrist (Vorgabe 28 Tage); **„Immer mit dem Einkaufspreis rechnen"** — aus gilt der heutige Listenpreis (so verlangt es die Arbeitshilfe), an immer der Preis, den die Schule damals bezahlt hat                                                                                                                                                                                 |
 | Datenschutz & Sitzung   | Löschfristen, Karenzzeit für Ehemalige, Theke leeren, Sperrbildschirm                                                                                                                                                                                                                                                                                                                              |
 | Erreichbarkeit & Alarme | öffentliche Adresse (Basis für Bestätigungs-Link, Katalog, Monitor), Alarm-Empfänger, Schalter „Auch Warnungen mailen“                                                                                                                                                                                                                                                                        |

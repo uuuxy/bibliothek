@@ -27,7 +27,8 @@ const SEITEN = [
 	['Medienkatalog'],
 	['Leserdatei'],
 	['Bestellungen'],
-	['Medienkatalog', 'Signaturen']
+	['Systematik & Schlagworte', 'Signaturen'],
+	['Systematik & Schlagworte', 'Schlagworte']
 ];
 
 // Der Test bringt seinen Bestellbedarf selbst mit (wie bestellung-erreichbar.spec.js):
@@ -69,6 +70,8 @@ test('Text erfüllt den WCAG-AA-Mindestkontrast', async ({ page }) => {
 	let geprueft = 0;
 	let uebersprungen = 0;
 
+	// Die Gruppe „System“ ist zu, bis jemand sie aufklappt.
+	await page.getByRole('button', { name: 'System', exact: true }).click();
 	for (const [menue, reiter] of SEITEN) {
 		const seite = reiter ?? menue;
 		// Ohne Wächter „wenn vorhanden": Fehlt ein Menüpunkt, fehlt eine Messung, und der

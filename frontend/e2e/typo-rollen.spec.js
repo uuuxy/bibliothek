@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, uniqueSuffix } from './helpers.js';
+import { uiLogin, oeffneSystematik, seedSQL, uniqueSuffix } from './helpers.js';
 import { beobachteDatenanfragen, warteAufInhalt, pruefeNichtZuFruehGemessen } from './messhilfe.js';
 
 // Gate aus dem M3-Typografie-Audit vom 25.08.2026 (Bericht aufgelöst, Historie in git log):
@@ -141,7 +141,14 @@ test('Lesetext liegt auf der M3-Skala (td 14, th 14, Knopf 14, h2/h3 16, Gewicht
 				await page.getByRole('tab', { name: 'Titel-Verwaltung' }).click();
 			}
 		},
-		{ name: 'Signaturen', oeffne: () => page.goto('/signaturen') },
+		{
+			name: 'Systematik & Schlagworte › Signaturen',
+			oeffne: () => oeffneSystematik(page, 'Signaturen')
+		},
+		{
+			name: 'Systematik & Schlagworte › Schlagworte',
+			oeffne: () => oeffneSystematik(page, 'Schlagworte')
+		},
 		{ name: 'Druck-Center', oeffne: () => page.goto('/druck-center') },
 		{
 			name: 'Druck-Center › Fehlende Etiketten',

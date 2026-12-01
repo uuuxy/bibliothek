@@ -4,8 +4,8 @@ import { apiGet } from '../../apiFetch.js';
  * Die Liste der Schlagwort-Pflege: GET /api/schlagworte/pflege?suche=… Gesucht wird am
  * Server über alle Wörter und Verweise; die Antwort bringt höchstens 200 Zeilen und die
  * Zahlen dazu (gesamt, verweise, filter, treffer). Genutzt von der Pflegeseite
- * (SchlagworteKategorie) und von der Wortsuche im Zusammenführen-Dialog
- * (SchlagwortPflegeDialog) — eine Suche, eine Regel.
+ * (Schlagworte) und von der Wortsuche im Zusammenführen-Dialog (SchlagwortPflegeDialog) — eine
+ * Suche, eine Regel.
  *
  * Am Server, nicht im Browser: Littera bringt tausende Wörter mit, und eine Suche nur in den
  * ersten Tausend fände die übrigen weder, noch ließen sie sich als Filter markieren.

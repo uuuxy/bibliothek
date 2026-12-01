@@ -22,7 +22,7 @@ import {
 /** Knöpfe, die so aussehen dürfen, je Datei, Tag, Symbol und Text, mit Grund. */
 const AUSNAHMEN = {
 	// Die Aktion des Leerzustands „Buch nicht gefunden“ steht unter der Meldung, nicht oben.
-	'src/lib/components/buchakte/Buchakte.svelte: button: Zurück zum Katalog': 'Leerzustand'
+	'src/lib/components/buchakte/Buchakte.svelte: button: Zurück {zurueck}': 'Leerzustand'
 };
 
 /** @param {string} inhalt */

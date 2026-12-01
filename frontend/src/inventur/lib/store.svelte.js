@@ -1,7 +1,7 @@
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSignatur: string }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, systematikReiter: string, systematikSignatur: string }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -12,17 +12,23 @@ export const appState = $state({
 	adminAuthenticated: false,
 	triggerStudentScan: '',
 	bookToEdit: null,
-	// Der Reiter des Medienkatalogs und die dort gewählte Signatur: Der Weg zurück aus der Buchakte
-	// führt wieder dorthin.
+	// Der Reiter des Medienkatalogs, der Reiter von „Systematik & Schlagworte“ und die dort gewählte
+	// Signatur: Der Weg zurück aus der Buchakte führt wieder dorthin.
 	katalogReiter: 'catalog',
-	katalogSignatur: ''
+	systematikReiter: 'signaturen',
+	systematikSignatur: ''
 });
 
 /** Wer den Medienkatalog verlassen hat, beginnt dort das nächste Mal vorn. */
 export function beginneKatalogVorn() {
 	appState.katalogReiter = 'catalog';
-	appState.katalogSignatur = '';
 	leereAuswahl();
+}
+
+/** Dasselbe für „Systematik & Schlagworte“. */
+export function beginneSystematikVorn() {
+	appState.systematikReiter = 'signaturen';
+	appState.systematikSignatur = '';
 }
 
 /**

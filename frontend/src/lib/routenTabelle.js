@@ -25,6 +25,7 @@ export const pfadJeBildschirm = {
 	bestandsbuecher: '/bestandsbuecher',
 	graduates: '/abgaenger',
 	schuljahr: '/schuljahr',
+	systematik: '/systematik',
 	stats: '/statistiken',
 	mahnwesen: '/mahnwesen',
 	kollegium_portal: '/kollegium-portal',

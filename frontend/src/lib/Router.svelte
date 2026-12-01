@@ -2,7 +2,11 @@
 	import { authStore } from './stores/authStore.svelte.js';
 	import { uiStore } from './stores/uiStore.svelte.js';
 	import { leerlaufSperre } from './stores/leerlaufSperre.svelte.js';
-	import { appState, beginneKatalogVorn } from '../inventur/lib/store.svelte.js';
+	import {
+		appState,
+		beginneKatalogVorn,
+		beginneSystematikVorn
+	} from '../inventur/lib/store.svelte.js';
 	import { erlaubteBildschirme, bildschirmGesperrt } from './menue.js';
 	import { escapeGehoertJemandAnderem } from './escapeRegel.js';
 
@@ -25,6 +29,7 @@
 	import SystemLogs from './components/system/SystemLogs.svelte';
 	import Abgaenger from './components/leser/Abgaenger.svelte';
 	import LmfPlan from './components/lmfplan/LmfPlan.svelte';
+	import Systematik from './components/systematik/Systematik.svelte';
 	import RouteFallback from './components/layout/RouteFallback.svelte';
 	import { applyPathToState, currentTargetPath } from './routenAnwenden.js';
 
@@ -42,6 +47,9 @@
 		appState.activeBookId = book.id;
 		uiStore.activeTab = 'book_detail';
 	}
+
+	// Woher die Buchakte geöffnet wurde: Der Pfeil führt dorthin zurück.
+	let akteAus = $state('media_catalog');
 
 	// Routing effects
 	$effect(() => {
@@ -62,8 +70,13 @@
 				uiStore.activeTab = [...erlaubt][0] ?? 'kiosk';
 			}
 
-			// Aus der Buchakte zurück steht der Katalog, wie er war; von anderswo beginnt er vorn.
-			if (!['media_catalog', 'book_detail'].includes(uiStore.activeTab)) beginneKatalogVorn();
+			// Aus der Buchakte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn.
+			const offen = uiStore.activeTab;
+			if (offen !== 'book_detail') {
+				akteAus = offen === 'systematik' ? 'systematik' : 'media_catalog';
+				if (offen !== 'media_catalog') beginneKatalogVorn();
+				if (offen !== 'systematik') beginneSystematikVorn();
+			}
 
 			const targetPath = currentTargetPath();
 			if (targetPath && path !== targetPath) {
@@ -140,6 +153,8 @@
 		<div class="w-full animate-fade-in"><Abgaenger /></div>
 	{:else if uiStore.activeTab === 'schuljahr'}
 		<div class="w-full animate-fade-in"><LmfPlan /></div>
+	{:else if uiStore.activeTab === 'systematik'}
+		<div class="w-full animate-fade-in"><Systematik /></div>
 	{:else if uiStore.activeTab === 'mahnwesen'}
 		<div class="w-full animate-fade-in"><Mahnwesen /></div>
 	{:else if uiStore.activeTab === 'kollegium_portal'}
@@ -152,8 +167,9 @@
 		<div class="w-full animate-fade-in">
 			<Buchakte
 				titelId={appState.activeBookId}
+				zurueck={akteAus === 'systematik' ? 'zu den Signaturen' : undefined}
 				onBack={() => {
-					uiStore.activeTab = 'media_catalog';
+					uiStore.activeTab = akteAus;
 					appState.activeBookId = null;
 				}}
 			/>

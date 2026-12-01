@@ -2438,7 +2438,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Schlagwort, Verweis    | Freies Wort am Titel; eine Schreibweise, die auf ein Schlagwort umleitet    | `schlagworte`, `schlagworte.verweis_auf`                |
 | Schnellrückgabe        | Theke nimmt nur zurück, bis ein Ausweis kommt                               | `OmniboxSchnellrueckgabe.svelte`                        |
 | Standort               | Wo ein Exemplar abweichend steht                                            | `buecher_exemplare.standort`                            |
-| Systematik             | In Littera die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `internal/api/katalog/systematik.go`                    |
+| Systematik             | Im Menü Signaturen und Fächer; in Littera die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `components/systematik/Systematik.svelte`, `internal/api/katalog/systematik.go` |
 | Theke                  | Der Arbeitsplatz mit Scanner; im Code und in der Adresse „kiosk“            | `components/omnibox/Omnibox.svelte`, `stores/thekeLeeren.js`                     |
 | Vormerkung             | Reservierung durch einen Leser, rückt nach                                  | `vormerkungen`, `internal/repository/vormerkung_nachruecken.go`                                          |
 | Zugangsbuch            | Eingegangene Bücher je Halbjahr mit Lieferant                               | `internal/api/katalog/bestandsbuch.go`                  |

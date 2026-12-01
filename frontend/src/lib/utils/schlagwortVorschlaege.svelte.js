@@ -9,7 +9,7 @@ import { ladeSchlagwortVorschlaege } from './schlagworte.js';
  * die 500 häufigsten nur gut die Hälfte der Zuordnungen ab, und wer „Pilz" tippt, sähe das
  * vorhandene „Pilze" nicht und legte ein zweites Wort an. Dasselbe Muster wie die Suche der
  * Pflegeseite
- * (einstellungen/schlagwortPflegeListe.svelte.js): 300 ms nach dem Tippen, nur die jüngste Antwort
+ * (systematik/schlagwortPflegeListe.svelte.js): 300 ms nach dem Tippen, nur die jüngste Antwort
  * schreibt. Ein leeres Feld holt wieder die häufigsten.
  *
  * Antwortet der Server nicht, bleibt die bisherige Liste stehen: Das Feld nimmt weiter freien

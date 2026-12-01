@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
-import SchlagworteKategorie from './SchlagworteKategorie.svelte';
-import { apiGet } from '../../../apiFetch.js';
+import Schlagworte from './Schlagworte.svelte';
+import { apiGet } from '../../apiFetch.js';
 
-vi.mock('../../../apiFetch.js', () => ({ apiGet: vi.fn(), apiPut: vi.fn(), apiPost: vi.fn() }));
+vi.mock('../../apiFetch.js', () => ({ apiGet: vi.fn(), apiPut: vi.fn(), apiPost: vi.fn() }));
 
 // Die Pflegeseite sucht seit dem 30.09.2026 am Server über alle Wörter (docs/OFFEN.md 4.20).
 // Bis dahin lud sie die ersten 5.000 in alphabetischer Folge und suchte im Browser nur
@@ -19,7 +19,7 @@ const zeile = (wort, extra = {}) => ({
 	...extra
 });
 
-describe('SchlagworteKategorie', () => {
+describe('Schlagworte', () => {
 	// Als Block: Gäbe der Schritt die Mock-Funktion zurück, riefe Vitest sie nach dem Test als
 	// Aufräum-Schritt auf — ohne Pfad.
 	beforeEach(() => {
@@ -30,7 +30,7 @@ describe('SchlagworteKategorie', () => {
 	// Formularen, die hier keine sind.
 	it('nennt beim Ladefehler die Schlagworte und lädt neu', async () => {
 		vi.mocked(apiGet).mockRejectedValueOnce(new Error('weg')).mockResolvedValue([]);
-		const screen = render(SchlagworteKategorie);
+		const screen = render(Schlagworte);
 		expect(await screen.findByText('Schlagworte nicht geladen')).toBeTruthy();
 		expect(screen.queryByText('Einstellungen nicht geladen')).toBeNull();
 
@@ -57,9 +57,10 @@ describe('SchlagworteKategorie', () => {
 						treffer: 12345
 					};
 		});
-		const screen = render(SchlagworteKategorie);
+		const screen = render(Schlagworte);
 		await waitFor(() => expect(screen.container.textContent).toMatch(/200 von 12345 angezeigt/));
-		expect(screen.container.textContent).toMatch(/12345 Schlagworte · 1 als Filter im Portal/);
+		expect(screen.getByRole('heading', { name: '12.345 Schlagworte' })).toBeTruthy();
+		expect(screen.getByText('1 als Filter im Portal')).toBeTruthy();
 
 		await fireEvent.input(screen.getByLabelText('Schlagwort suchen'), {
 			target: { value: 'zwerg' }

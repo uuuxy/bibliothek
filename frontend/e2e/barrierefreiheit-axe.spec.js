@@ -31,11 +31,13 @@ const OEFFENTLICH = [
 	['Katalog', '/katalog']
 ];
 
-/** Jede interne Hauptansicht (Router.svelte, pfadJeBildschirm). */
+/**
+ * Jede interne Hauptansicht (Router.svelte, pfadJeBildschirm), dazu Reiter mit eigenem Inhalt.
+ * @type {[name: string, pfad: string, reiter?: string][]}
+ */
 const INTERN = [
 	['Ausleihe', '/kiosk'],
 	['Medienkatalog', '/medienkatalog'],
-	['Signaturen', '/signaturen'],
 	['Druck-Center', '/druck-center'],
 	['Klassensätze', '/schulklassen'],
 	['Leserdatei', '/schuelerdatei'],
@@ -46,6 +48,9 @@ const INTERN = [
 	['Statistiken', '/statistiken'],
 	['System-Logs', '/system-logs'],
 	['Schuljahreswechsel', '/schuljahr'],
+	['Systematik & Schlagworte', '/systematik'],
+	['Systematik & Schlagworte › Fächer', '/systematik', 'Fächer'],
+	['Systematik & Schlagworte › Schlagworte', '/systematik', 'Schlagworte'],
 	['Benutzer & Rechte', '/berechtigungen'],
 	['Einstellungen', '/einstellungen'],
 	['Mein Portal', '/kollegium-portal']
@@ -99,14 +104,16 @@ async function zurRuhe(page) {
  * @param {string} pfad
  * @param {boolean} intern
  * @param {string | null | undefined} farbschema
+ * @param {string} [reiter]
  */
-async function pruefeSeite(page, name, pfad, intern, farbschema) {
+async function pruefeSeite(page, name, pfad, intern, farbschema, reiter) {
 	if (intern) {
 		// Der Scan liest die ganze Seite. Das Mahnwesen listet jede überfällige Ausleihe; an einer
 		// gewachsenen Entwicklungsdatenbank braucht er dort mehr als die 30 s der Vorgabe.
 		test.setTimeout(90_000);
 		await uiLogin(page);
 		await gehZu(page, pfad);
+		if (reiter) await page.getByRole('tab', { name: reiter }).click();
 	} else {
 		await page.goto(pfad);
 	}
@@ -161,9 +168,9 @@ test.describe('axe: keine WCAG-A/AA-Verstöße', () => {
 		);
 		expect(befunde, `Monitor, Folien: ${[...gesehen].join(', ')}`).toEqual([]);
 	});
-	for (const [name, pfad] of INTERN) {
+	for (const [name, pfad, reiter] of INTERN) {
 		test(`intern · ${name}`, ({ page, colorScheme }) =>
-			pruefeSeite(page, name, pfad, true, colorScheme));
+			pruefeSeite(page, name, pfad, true, colorScheme, reiter));
 	}
 });
 
@@ -176,9 +183,9 @@ test.describe('axe: keine WCAG-A/AA-Verstöße im dunklen Schema', () => {
 		test(`öffentlich · ${name}`, ({ page, colorScheme }) =>
 			pruefeSeite(page, name, pfad, false, colorScheme));
 	}
-	for (const [name, pfad] of INTERN) {
+	for (const [name, pfad, reiter] of INTERN) {
 		test(`intern · ${name}`, ({ page, colorScheme }) =>
-			pruefeSeite(page, name, pfad, true, colorScheme));
+			pruefeSeite(page, name, pfad, true, colorScheme, reiter));
 	}
 });
 
@@ -263,7 +270,8 @@ test('Gerüst: ein <main>, eine Überschrift, Skip-Link als erstes Fokusziel', a
 	await uiLogin(page);
 	/** @type {string[]} */
 	const befunde = [];
-	for (const [name, pfad] of INTERN) {
+	// Ein Reiter steht im selben Gerüst wie seine Seite.
+	for (const [name, pfad] of INTERN.filter(([, , reiter]) => !reiter)) {
 		await gehZu(page, pfad);
 		await zurRuhe(page);
 		const mains = await page.locator('main').count();

@@ -199,7 +199,7 @@ Nach der Übernahme stehen an den Titeln viele verschiedene Aufschriften mit wen
 die meisten Aufschriften gehören zu genau einem Titel.
 
 **Liste und Vorschläge nennen die Regaladresse** (entschieden am 07.10.2026) und ihren Namen. Der
-Reiter „Signaturen" im Medienkatalog, die Vorschläge im Feld „Signatur" (Buchformular, Bestellkorb) und
+Reiter „Signaturen" (Systematik & Schlagworte), die Vorschläge im Feld „Signatur" (Buchformular, Bestellkorb) und
 die Auswahl der Inventur lesen `GET /api/signaturen`; die Liste fasst nach dem Teil vor dem ersten
 „ / " zusammen (`repository.sqlSignaturRegaladresse`, der Trenner ist
 `repository.SignaturTrenner`, mit dem `SignaturAus` die Aufschrift zusammensetzt). Am Titel

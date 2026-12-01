@@ -118,7 +118,7 @@ test('Bücher ankreuzen und als Liste drucken, nach Signatur geordnet', async ({
 	await blatt.close();
 
 	// Über einen anderen Reiter und zurück bleiben die Kreuze, über eine andere Seite nicht.
-	await page.getByRole('tab', { name: 'Signaturen' }).click();
+	await page.getByRole('tab', { name: 'Geräte' }).click();
 	await page.getByRole('tab', { name: 'Suche & Filter' }).click();
 	await expect(leiste(page)).toContainText('3 ausgewählt');
 	await leiste(page).getByRole('button', { name: 'Auswahl aufheben' }).click();

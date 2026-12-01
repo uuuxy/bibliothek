@@ -1,12 +1,5 @@
 import { test, expect } from '@playwright/test';
-import {
-	uiLogin,
-	seedSQL,
-	querySQL,
-	gehZu,
-	einstellungsKategorie,
-	uniqueSuffix
-} from './helpers.js';
+import { uiLogin, seedSQL, querySQL, oeffneSystematik, uniqueSuffix } from './helpers.js';
 
 // Mehrere Schlagworte auf einmal löschen (docs/OFFEN.md 4.20, wie Littera „Datenbearbeitung")
 // über den Klickpfad bis in die Datenbank: markieren, die Leiste unten löscht, die Rückfrage
@@ -32,8 +25,7 @@ test('Schlagwort-Pflege: mehrere Wörter auf einmal löschen', async ({ page }) 
 
 	try {
 		await uiLogin(page);
-		await gehZu(page, '/einstellungen');
-		await einstellungsKategorie(page, 'Schlagworte').click();
+		await oeffneSystematik(page, 'Schlagworte');
 		await page.getByRole('searchbox', { name: 'Schlagwort suchen' }).fill(s);
 		await expect(page.getByRole('cell', { name: muehle, exact: true })).toBeVisible({
 			timeout: 15000
@@ -58,7 +50,7 @@ test('Schlagwort-Pflege: mehrere Wörter auf einmal löschen', async ({ page }) 
 
 		// Die Symbole erklären sich mit der Blase der Anwendung (data-tip), nicht mit dem
 		// Tooltip des Browsers. Das Gate icon-tooltips sieht beide nicht: Es markiert nichts,
-		// und es öffnet die Kategorie Schlagworte nicht.
+		// und es öffnet den Reiter Schlagworte nicht.
 		const blase = page.locator('[data-tooltip-blase]');
 		await leiste.getByRole('button', { name: 'Auswahl aufheben' }).hover();
 		await expect(blase).toHaveText('Auswahl aufheben');

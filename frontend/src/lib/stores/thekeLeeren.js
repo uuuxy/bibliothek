@@ -9,7 +9,7 @@
 // Zwei Kopien dieser Liste wären die schlechtere Lösung: Dann räumt die eine Stelle künftig
 // ein Feld ab, das die andere stehen lässt.
 
-import { beginneKatalogVorn } from '../../inventur/lib/store.svelte.js';
+import { beginneKatalogVorn, beginneSystematikVorn } from '../../inventur/lib/store.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
 import { nachbuchMeldungen } from './nachbuchMeldungen.svelte.js';
@@ -67,11 +67,13 @@ export function thekeLeeren() {
 /**
  * Beim Abmelden auch, was der Inaktivitäts-Wächter stehen lässt, weil hinter ihm dieselbe Person
  * weiterarbeitet. Diese Speicher überleben das Abmelden wie die der Theke: Mahnliste und Bescheide
- * nennen Namen, und im Medienkatalog stünde der Nächste im Reiter und vor den Kreuzen des Vorigen.
+ * nennen Namen, im Medienkatalog stünde der Nächste im Reiter und vor den Kreuzen des Vorigen, unter
+ * „Systematik & Schlagworte“ bei dessen Signatur.
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
 	mahnwesenStore.verwirf();
 	bescheideStore.verwirf();
 	beginneKatalogVorn();
+	beginneSystematikVorn();
 }

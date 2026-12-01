@@ -475,11 +475,11 @@ function woertlich(text) {
 }
 
 /**
- * Adressen, die mit Absicht woanders landen: Der alte Link der Signaturen führt in ihren Reiter im
- * Medienkatalog.
+ * Adressen, die mit Absicht woanders landen: Der alte Link der Signaturen führt in ihren Reiter
+ * unter „Systematik & Schlagworte“.
  * @type {Record<string, string>}
  */
-const UMLEITUNGEN = { '/signaturen': '/medienkatalog' };
+const UMLEITUNGEN = { '/signaturen': '/systematik' };
 
 /**
  * Navigiert und stellt sicher, dass die Anwendung wirklich DORT gelandet ist.
@@ -506,6 +506,19 @@ export async function gehZu(page, pfad) {
 		`„${pfad}" hat nicht gehalten — die Anwendung ist woandershin gesprungen. ` +
 			`Unbekannte Pfade landen still auf /kiosk; vermutlich wurde eine Route umbenannt.`
 	).toHaveURL(new RegExp(`${woertlich(UMLEITUNGEN[pfad] ?? pfad)}$`));
+}
+
+/**
+ * Öffnet einen Reiter von „Systematik & Schlagworte“.
+ * @param {import('@playwright/test').Page} page
+ * @param {'Signaturen' | 'Fächer' | 'Schlagworte'} reiter
+ */
+export async function oeffneSystematik(page, reiter) {
+	const { expect } = await import('@playwright/test');
+	await gehZu(page, '/systematik');
+	const ziel = page.getByRole('tab', { name: reiter });
+	await ziel.click();
+	await expect(ziel).toHaveAttribute('aria-selected', 'true');
 }
 
 /**

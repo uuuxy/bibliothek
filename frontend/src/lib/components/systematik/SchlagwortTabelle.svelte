@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * @component SchlagwortTabelle
-	 * Die Zeilen der Schlagwort-Pflege (SchlagworteKategorie): Wort mit Verweisen, Titelzahl,
+	 * Die Zeilen der Schlagwort-Pflege (Schlagworte): Wort mit Verweisen, Titelzahl,
 	 * Filter-Schalter, Menü — und vorn das Kästchen zum Markieren, für das Löschen mehrerer
 	 * Wörter auf einmal (docs/OFFEN.md 4.20, wie Littera „Datenbearbeitung").
 	 *

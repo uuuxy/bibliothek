@@ -72,7 +72,7 @@ async function symbolStehtVorKnoepfen(feld, knoepfe, vorher, wo) {
 
 test('Signatur anlegen: Symbol in beiden Feldern; wer tippt, bleibt im Feld', async ({ page }) => {
 	await uiLogin(page);
-	await gehZu(page, '/signaturen');
+	await gehZu(page, '/systematik');
 	await page.getByRole('button', { name: 'Signatur anlegen' }).click();
 	const kuerzel = page.locator('#signatur-kuerzel');
 	await page.getByRole('button', { name: 'Anlegen', exact: true }).click();

@@ -33,6 +33,7 @@
 		'file-text': 'description',
 		shield: 'verified_user',
 		key: 'key',
+		label: 'label',
 		cog: 'settings'
 	};
 

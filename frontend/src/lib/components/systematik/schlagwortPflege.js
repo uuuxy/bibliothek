@@ -2,7 +2,7 @@ import { anzahlText, verbindeSaetze } from '../../utils/format.js';
 
 // Die Regeln der Pflegeseite, die nicht im Server stehen, sondern in der Anzeige: was das
 // Menü einer Zeile anbietet, was die Löschen-Rückfrage sagt, die Zählzeile
-// (SchlagworteKategorie) und was der Dialog zeigt (SchlagwortPflegeDialog).
+// (Schlagworte) und was der Dialog zeigt (SchlagwortPflegeDialog).
 
 /** @typedef {{ id: string, wort: string, titel: number, verweis_auf_id?: string, verweis_auf?: string, verweise: string[], ist_filter: boolean }} SchlagwortZeile */
 
@@ -50,18 +50,13 @@ function verweisFolge(anzahl) {
 }
 
 /**
- * Die Zählzeile über der Liste: Wörter und Verweise getrennt, denn gesamt ist jede Zeile
- * der Tabelle schlagworte, auch ein Verweis.
- * @param {{ gesamt: number, verweise: number }} liste
- * @param {number} filter - wie viele Wörter als Filter markiert sind
+ * Die Zählzeile unter der Zahl der Wörter. Die Verweise stehen für sich: gesamt ist jede Zeile der
+ * Tabelle schlagworte, auch ein Verweis.
+ * @param {{ verweise: number, filter: number }} liste
  */
-export function zaehlSatz(liste, filter) {
-	const woerter = liste.gesamt - liste.verweise;
-	const teile = [`${woerter} ${woerter === 1 ? 'Schlagwort' : 'Schlagworte'}`];
-	if (liste.verweise > 0)
-		teile.push(`${liste.verweise} ${liste.verweise === 1 ? 'Verweis' : 'Verweise'}`);
-	teile.push(`${filter} als Filter im Portal`);
-	return teile.join(' · ');
+export function zaehlSatz({ verweise, filter }) {
+	const teile = verweise > 0 ? [anzahlText(verweise, 'Verweis', 'Verweise')] : [];
+	return [...teile, `${filter} als Filter im Portal`].join(' · ');
 }
 
 /**

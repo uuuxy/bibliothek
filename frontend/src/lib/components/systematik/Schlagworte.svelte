@@ -1,33 +1,29 @@
+<!-- @component Schlagworte — der Reiter „Schlagworte“ unter „Systematik & Schlagworte“. Eine freie
+     Liste bleibt wie in Littera durch Pflege brauchbar: Jede Zeile ist ein Wort mit seiner Titelzahl
+     (SchlagwortTabelle); Umbenennen, Zusammenführen und Verweis anlegen öffnen einen Dialog
+     (SchlagwortPflegeDialog), Löschen fragt mit der Zahl der Titel nach, der Schalter setzt die
+     Filter-Markierung für das Portal. Markierte Zeilen löscht die AuswahlLeiste auf einmal, über
+     dieselbe Tür wie das Löschen aus dem Menü. Die Regeln (kein Verweis als Filter, keine Kette …)
+     stehen im Server; die Seite bietet nur an, was dort erlaubt ist. -->
 <script>
-	/**
-	 * @component SchlagworteKategorie
-	 * Die Pflegeseite der Schlagworte (docs/OFFEN.md 4.20, Stufe 1; Server seit Migration 143).
-	 * Eine freie Liste bleibt wie in Littera durch Pflege brauchbar: Jede Zeile ist ein Wort mit
-	 * seiner Titelzahl (SchlagwortTabelle); Umbenennen, Zusammenführen und Verweis anlegen öffnen
-	 * einen Dialog (SchlagwortPflegeDialog), Löschen fragt mit der Zahl der Titel nach, der
-	 * Schalter setzt die Filter-Markierung für das Portal. Markierte Zeilen löscht die
-	 * AuswahlLeiste auf einmal — dieselbe Tür wie das Löschen aus dem Menü. Die Regeln (kein
-	 * Verweis als Filter, keine Kette …) stehen im Server; die Seite bietet nur an, was dort
-	 * erlaubt ist.
-	 */
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import Icon from '../../ui/Icon.svelte';
-	import { apiPut, apiPost } from '../../../apiFetch.js';
-	import { snackbars } from '../../../stores/snackbars.svelte.js';
-	import { loeschenBestaetigen } from '../../../stores/bestaetigung.svelte.js';
-	import KategorieRahmen from '../KategorieRahmen.svelte';
-	import SchlagwortPflegeDialog from '../SchlagwortPflegeDialog.svelte';
-	import SchlagwortTabelle from '../SchlagwortTabelle.svelte';
-	import { loeschFrage, loeschErgebnis, zaehlSatz } from '../schlagwortPflege.js';
-	import { erzeugeSchlagwortPflegeListe } from '../schlagwortPflegeListe.svelte.js';
-	import Suchfeld from '../../ui/Suchfeld.svelte';
-	import AuswahlLeiste from '../../ui/AuswahlLeiste.svelte';
-	import Button from '../../ui/Button.svelte';
-	import Ladekreis from '../../ui/Ladekreis.svelte';
-	import LadeFehler from '../../ui/LadeFehler.svelte';
+	import { apiPut, apiPost } from '../../apiFetch.js';
+	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
+	import { anzahlText } from '../../utils/format.js';
+	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
+	import Button from '../ui/Button.svelte';
+	import Icon from '../ui/Icon.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
+	import LadeFehler from '../ui/LadeFehler.svelte';
+	import Suchpille from '../ui/Suchpille.svelte';
+	import SchlagwortPflegeDialog from './SchlagwortPflegeDialog.svelte';
+	import SchlagwortTabelle from './SchlagwortTabelle.svelte';
+	import { loeschFrage, loeschErgebnis, zaehlSatz } from './schlagwortPflege.js';
+	import { erzeugeSchlagwortPflegeListe } from './schlagwortPflegeListe.svelte.js';
 
-	/** @typedef {import('../schlagwortPflege.js').SchlagwortZeile} Zeile */
+	/** @typedef {import('./schlagwortPflege.js').SchlagwortZeile} Zeile */
 
 	// Gesucht wird am Server über alle Wörter (schlagwortPflegeListe.svelte.js); die
 	// Antwort bringt höchstens 200 Zeilen und sagt, wie viele zur Suche passen.
@@ -91,22 +87,14 @@
 	}
 </script>
 
-<KategorieRahmen
-	titel="Schlagworte"
-	kurz="Die Wörter am Titel: umbenennen, zusammenführen, Schreibweisen umleiten und die Filter im Portal wählen"
->
-	{#snippet mehr()}
-		<p>
-			Ein Verweis leitet eine Schreibweise auf ein Wort: Wer am Titel „Tierfantasy“ einträgt,
-			bekommt „Fantasy“. Umbenennen und Zusammenführen lassen die alte Schreibweise als Verweis
-			stehen; wer das nicht will, wählt es im Dialog ab.
-		</p>
-		<p>
-			Die als Filter markierten Wörter stehen in „Mein Portal“ unter „Reservieren & Melden“ als
-			Filter, sobald ein Titel mit dem Wort im öffentlichen Katalog steht. Lernmittel stehen dort
-			nicht. Gesucht wird über alle Wörter und Verweise, markiert oder nicht.
-		</p>
-	{/snippet}
+<div class="flex flex-col gap-4 pt-4">
+	<Suchpille
+		id="schlagworte-suchfeld"
+		bind:wert={pflege.suche}
+		oninput={pflege.angestossen}
+		etikett="Schlagwort suchen"
+		platzhalter="Schlagwort suchen …"
+	/>
 
 	{#if pflege.ladeFehler}
 		<LadeFehler
@@ -121,18 +109,34 @@
 			Noch keine Schlagworte. Sie entstehen am Titel, im Buchformular und beim Bestellen.
 		</p>
 	{:else}
-		<div class="flex flex-col gap-4">
-			<div class="flex flex-wrap items-center gap-4">
-				<Suchfeld
-					bind:wert={pflege.suche}
-					oninput={pflege.angestossen}
-					platzhalter="Schlagwort suchen …"
-					etikett="Schlagwort suchen"
-					klasse="w-72"
-				/>
-				<p class="text-sm text-on-surface-variant">
-					{zaehlSatz(liste, liste.filter)}
-				</p>
+		<!-- Die Leiste der Markierung gehört mittig unter die Tabelle: beide in derselben Spalte. -->
+		<div class="flex w-full max-w-4xl flex-col gap-4">
+			<div class="flex flex-col gap-1">
+				<!-- So hoch wie die Zeile mit dem Knopf im Reiter „Signaturen“. -->
+				<h2 class="flex min-h-9 items-center text-lg text-on-surface">
+					{anzahlText(liste.gesamt - liste.verweise, 'Schlagwort', 'Schlagworte')}
+				</h2>
+				<p class="text-sm text-on-surface-variant">{zaehlSatz(liste)}</p>
+				<details class="group text-sm">
+					<summary
+						class="w-fit cursor-pointer list-none text-label-large text-primary hover:underline"
+					>
+						<span class="group-open:hidden">Mehr zu Verweisen und Filtern</span>
+						<span class="hidden group-open:inline">Weniger</span>
+					</summary>
+					<div class="mt-2 flex flex-col gap-2 text-on-surface-variant">
+						<p>
+							Ein Verweis leitet eine Schreibweise auf ein Wort: Wer am Titel „Tierfantasy“
+							einträgt, bekommt „Fantasy“. Umbenennen und Zusammenführen lassen die alte
+							Schreibweise als Verweis stehen; wer das nicht will, wählt es im Dialog ab.
+						</p>
+						<p>
+							Die als Filter markierten Wörter stehen in „Mein Portal“ unter „Reservieren & Melden“
+							als Filter, sobald ein Titel mit dem Wort im öffentlichen Katalog steht. Lernmittel
+							stehen dort nicht. Gesucht wird über alle Wörter und Verweise, markiert oder nicht.
+						</p>
+					</div>
+				</details>
 			</div>
 
 			<SchlagwortTabelle
@@ -165,6 +169,6 @@
 			{/if}
 		</div>
 	{/if}
-</KategorieRahmen>
+</div>
 
 <SchlagwortPflegeDialog {auftrag} onclose={() => (auftrag = null)} onfertig={pflege.lade} />
