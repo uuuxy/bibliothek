@@ -86,7 +86,7 @@ Das System unterscheidet zwischen verschiedenen Medien und Leihertypen:
   - **Kollegen** werden nie gesperrt (entschieden am 16.09.2026, bestätigt am 24.09.2026): keine Frist, keine Forderung, und der Knopf in ihrer Akte ist verschlossen. Eine ältere Sperre an ihrem Konto zählt nicht.
   - **Anonymisierte Datensätze** bekommen nichts, auch kein Schulbuch; ihre Sperre lässt sich nicht aufheben.
 - **Protokoll:** Sperren und Aufheben stehen im Protokoll (`LESER_GESPERRT`, `LESER_ENTSPERRT`, mit dem Grund, der galt), das Übergehen eines Hinweises auch (`OVERRIDE_BLOCK`) — erst wenn die Ausleihe steht; weist danach noch das Ausleihlimit ab, steht dort nichts.
-- **Den Sperrgrund** sieht an der Theke nur, wer `view_students` hat; sonst steht dort „Bitte an die Bibliotheksleitung wenden." (`ohneSperrgrund` in `internal/api/theke/eingabe.go`). Dasselbe gilt für die Antwort des Nachbuchens (`internal/api/theke/nachbuchen.go`); unter dem Schlüssel des Eintrags liegt das Ergebnis immer ohne den Freitext, weil eine wiederholte Portion unter einer anderen Anmeldung kommen kann. Die Nachbuch-Meldung trägt den vollen Grund und liegt hinter `view_students`.
+- **Den Sperrgrund** sieht an der Theke nur, wer `view_students` hat; sonst steht dort „Bitte an die Bibliotheksleitung wenden." (`ohneSperrgrund` in `internal/api/theke/eingabe.go`). Dasselbe gilt für die Antwort des Nachbuchens (`internal/api/theke/nachbuchen.go`); unter dem Schlüssel des Eintrags liegt das Ergebnis immer ohne den Freitext, weil eine wiederholte Portion unter einer anderen Anmeldung kommen kann. Die Nachbuch-Meldung nennt die Sperre ohne den Freitext (`meldungOhnePerson`): Sie überlebt die Löschung der Person, und den Grund liest, wer `view_students` hat, in deren Akte.
 - **Die Anzeige „gesperrt"** in Leserdatei und Akte folgt demselben Paar wie die Theke: Sperre von Hand oder Sperre des Programms, beim Kollegium nie (`ausleiheGesperrt` in `frontend/src/lib/components/leser/sperrStatus.js`). Gate: `frontend/e2e/sperrstatus-eine-wahrheit.spec.js`.
 
 ---
@@ -1283,8 +1283,8 @@ Schlüssel genau einmal.
 **Meldungen.** Jede Abweichung vom Scan hält der Server fest, und bei einer gebuchten Wirkung, was
 noch zu tun ist: das Buch ins Abholfach legen, ein reserviertes zurück ins Regal, die Aufsicht
 informieren. Am Netz sagt es die Theke beim Scan; ohne Netz, und wenn die Antwort einer Buchung am
-Netz nicht ankam, sagt es nur diese Meldung. Sie nennt nicht, für wen das Buch ist: Sie bleibt stehen,
-auch wenn die Person gelöscht wird. An der Theke steht
+Netz nicht ankam, sagt es nur diese Meldung. Sie nennt nicht, für wen das Buch ist, und bei einer
+Sperre nicht den Grund: Sie bleibt stehen, auch wenn die Person gelöscht wird. An der Theke steht
 dafür am Band ein Knopf mit der Zahl der offenen Meldungen; dahinter die Liste mit Zeitpunkt,
 Buch, Person, Ergebnis und Grund, quittierbar mit „Erledigt". Die Zahl gehört jeder Theken-Rolle
 (`perform_actions`), die Liste verlangt `view_students` — sie nennt Namen und Klassen. Offene

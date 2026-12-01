@@ -78,7 +78,8 @@ type NachbuchErgebnis struct {
 	Grund    string
 	// Schranke ist bei nicht_gebucht der Fehler der Schranke, an der die Ausleihe scheiterte.
 	// Grund trägt seinen vollen Text, auch den Freitext einer Sperre (SperrgrundFehler); die Tür
-	// kürzt ihn daran für Aufrufer ohne view_students. Die Meldung behält den vollen Grund.
+	// kürzt ihn daran für Aufrufer ohne view_students. Die Meldung nennt weder Freitext noch Namen
+	// (meldungOhnePerson).
 	Schranke        error
 	Gebucht         *AusleihErgebnis // bei ausgeliehen, umgebucht, bereits_ausgeliehen, zurueckgegeben
 	AufsichtHinweis string           // das Buch stand auf einem Bescheid bei der Aufsicht

@@ -222,6 +222,9 @@ func (d *AusleihDienst) leiheImSavepointAus(ctx context.Context, tx pgx.Tx, l *n
 // Bescheid, der schon bei der Aufsicht liegt, gehört der Hinweis darauf in Antwort und Meldung,
 // wie bei einer gelungenen Ausleihe. Ebenso, dass die Rücknahme das Buch für jemanden
 // bereitgestellt hat.
+//
+// Die Antwort trägt den vollen Grund, die Meldung den ohne Person: Sie bleibt stehen, auch wenn die
+// Person gelöscht wird, deren Name oder Sperrgrund darin stünde.
 func (d *AusleihDienst) weiseImSavepointAb(ctx context.Context, tx, sp pgx.Tx, l *nachbuchLage, erg *AusleihErgebnis, grund string, schranke error) (*NachbuchErgebnis, error) {
 	if err := sp.Rollback(ctx); err != nil {
 		return nil, err
@@ -230,7 +233,11 @@ func (d *AusleihDienst) weiseImSavepointAb(ctx context.Context, tx, sp pgx.Tx, l
 		return nil, err
 	}
 	hinweis := l.befund.AufsichtHinweis()
-	abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, verbindeSaetze(grund, erg.abholfachAufgabe(), hinweis))
+	gemeldet := grund
+	if schranke != nil {
+		gemeldet = meldungOhnePerson(schranke)
+	}
+	abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, verbindeSaetze(gemeldet, erg.abholfachAufgabe(), hinweis))
 	if err != nil {
 		return nil, err
 	}
