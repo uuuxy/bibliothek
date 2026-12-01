@@ -25,7 +25,7 @@
 
 	async function drucken() {
 		const html = baueBuecherlisteDruckHtml(buecher, {
-			suchwoerter: suchwoerterDerAuswahl(),
+			suchwoerter: suchwoerterDerAuswahl(buecher),
 			signaturen: await namen
 		});
 		if (!druckeDokument(html)) melde(FENSTER_BLOCKIERT, 'warning');
