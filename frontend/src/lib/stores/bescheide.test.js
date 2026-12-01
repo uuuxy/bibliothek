@@ -65,6 +65,50 @@ describe('bescheideStore', () => {
 		expect(bescheideStore.beiDerSchule).toBe(3);
 	});
 
+	const zweiListen = async (/** @type {string} */ url) =>
+		url === '/api/bescheide/ausstehend'
+			? [{ schueler_id: 's1' }]
+			: [{ id: 'b1', status: 'offen', frist_abgelaufen: false }];
+	const stand = () => ({
+		liste: bescheideStore.liste.length,
+		ausstehend: bescheideStore.ausstehend.length,
+		geladen: bescheideStore.geladen
+	});
+	const LEER = { liste: 0, ausstehend: 0, geladen: false };
+
+	// Wird das Recht view_students während der Sitzung entzogen, nennen die alten Listen weiter Namen.
+	it('ohne Recht gehen auch die alten Listen', async () => {
+		apiGetMock.mockImplementation(zweiListen);
+		await bescheideStore.lade();
+		expect(stand()).toEqual({ liste: 1, ausstehend: 1, geladen: true });
+
+		apiGetMock.mockRejectedValue(
+			Object.assign(new Error('Keine Berechtigung'), { handled: true, status: 403 })
+		);
+		await bescheideStore.lade();
+		expect(stand()).toEqual(LEER);
+		expect(bescheideStore.ladefehler).toBe('Keine Berechtigung');
+	});
+
+	// Der Store überlebt das Abmelden; eine Antwort, die noch unterwegs ist, füllte ihn wieder.
+	it('verwirf leert die Listen, auch gegen eine Antwort, die noch unterwegs ist', async () => {
+		apiGetMock.mockImplementation(zweiListen);
+		await bescheideStore.lade();
+		/** @type {(() => void)[]} */
+		const antworte = [];
+		apiGetMock.mockImplementation(
+			(url) => new Promise((fertig) => antworte.push(() => fertig(zweiListen(url))))
+		);
+		const unterwegs = bescheideStore.lade();
+		bescheideStore.verwirf();
+		expect(stand()).toEqual(LEER);
+		for (const a of antworte) a();
+		await unterwegs;
+		expect(stand()).toEqual(LEER);
+		expect(bescheideStore.laedt).toBe(false);
+		expect(bescheideStore.ladefehler).toBe('');
+	});
+
 	it('merkt sich den Grund, wenn ein Abruf scheitert, und vergisst ihn beim nächsten Erfolg', async () => {
 		apiGetMock.mockRejectedValue(new Error('Die Datenbank antwortet nicht'));
 		await bescheideStore.lade();

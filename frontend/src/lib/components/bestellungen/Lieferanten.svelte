@@ -154,9 +154,8 @@
 
 	<!-- min-w-0 + eigener Scrollbereich: Ohne beides schiebt ein langer Lieferantenname die
 	     Tabelle über ihre Rasterzelle hinaus (Raster-Kinder haben min-width:auto und
-	     schrumpfen nicht unter ihren Inhalt). Gemessen bei 1700 px Fensterbreite: Tabelle
-	     1072 px in einer 909-px-Zelle, "Bearbeiten" landete bei 1760 px — ausserhalb des
-	     Fensters und damit unerreichbar. Die Spalte war da, nur nicht anklickbar. -->
+	     schrumpfen nicht unter ihren Inhalt). Bei 1700 px Fensterbreite stand die Tabelle mit
+	     1072 px in einer 909-px-Zelle, und "Bearbeiten" lag außerhalb des Fensters. -->
 	<div class="space-y-4 min-w-0">
 		<h2 class="text-title-medium text-on-surface border-b border-outline-variant pb-3">
 			Aktive Lieferanten

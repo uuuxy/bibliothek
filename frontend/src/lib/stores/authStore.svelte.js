@@ -3,7 +3,7 @@ import { apiFetch, leseApiFehler, registriereSitzungAbgelaufenHandler } from '..
 import { fehlertext } from '../utils/fehlertext.js';
 import { abonniere, trenne, verbinde } from '../liveEvents.js';
 import { hatRecht } from '../menue.js';
-import { thekeLeeren } from './thekeLeeren.js';
+import { leereBeimAbmelden } from './thekeLeeren.js';
 import { snackbars } from './snackbars.svelte.js';
 
 // Boot-Restore gegen einen Datenbank-Aussetzer: dreimal fragen, 2 s auseinander. Die
@@ -329,11 +329,10 @@ class AuthStore {
 		this.loginError = null;
 		appState.adminAuthenticated = false;
 		this.stopSessionRefresh();
-		// Theke leeren: Die Omnibox-Stores sind Modul-Singletons und überleben das Abmelden.
-		// Ohne diese Zeile sähe der nächste Bediener nach seiner Anmeldung weiter das
-		// Schülerprofil des vorigen, mit Ausleihen, Sperren und Mahnstufen. Dieselbe Liste wie
-		// beim Inaktivitäts-Wächter.
-		thekeLeeren();
+		// Die Stores sind Modul-Singletons und überleben das Abmelden. Ohne diese Zeile sähe der
+		// nächste Bediener nach seiner Anmeldung weiter das Schülerprofil des vorigen, mit
+		// Ausleihen, Sperren und Mahnstufen, und dessen Mahnliste.
+		leereBeimAbmelden();
 		// Verbindung UND jeden geplanten Wiederaufbau beenden: Nach der Abmeldung
 		// antwortet /events nur noch mit 401, und ein weiterlaufender Wiederaufbau
 		// klopfte im Hintergrund weiter an.

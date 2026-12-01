@@ -58,11 +58,27 @@ class BescheideStore {
 			this.geladen = true;
 		} catch (e) {
 			if (meiner !== this.#lauf) return;
-			// Die Listen bleiben stehen, statt leer zu behaupten, es gäbe nichts.
+			// Die Listen bleiben stehen, statt leer zu behaupten, es gäbe nichts. Ohne das Recht gehen
+			// sie: Sie nennen Namen.
+			if (/** @type {any} */ (e).status === 403) this.#leere();
 			this.ladefehler = fehlertext(e);
 		} finally {
 			if (meiner === this.#lauf) this.laedt = false;
 		}
+	}
+
+	#leere() {
+		this.liste = [];
+		this.ausstehend = [];
+		this.geladen = false;
+	}
+
+	/** Beim Abmelden; eine Antwort, die noch unterwegs ist, gilt nicht mehr. */
+	verwirf() {
+		this.#lauf++;
+		this.#leere();
+		this.laedt = false;
+		this.ladefehler = '';
 	}
 
 	/** @param {string} id */

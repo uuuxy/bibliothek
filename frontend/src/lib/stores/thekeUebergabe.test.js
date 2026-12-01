@@ -11,6 +11,10 @@ import { omniboxStore } from './omnibox.svelte.js';
 afterEach(() => omniboxStore.stoppeZeitgeber());
 
 import { uiStore } from './uiStore.svelte.js';
+import { mahnwesenStore } from './mahnwesen.svelte.js';
+import { bescheideStore } from './bescheide.svelte.js';
+import { appState } from '../../inventur/lib/store.svelte.js';
+import { istGewaehlt, schalteAuswahlUm } from '../../inventur/lib/buecherAuswahl.svelte.js';
 
 // Der Bedienerwechsel an der Theke.
 //
@@ -38,6 +42,43 @@ describe('Theken-Übergabe', () => {
 		expect(omniboxStore.sperrHinweis, 'Sperrgrund (PII) überlebt das Abmelden').toBeNull();
 		expect(omniboxStore.eingabe).toBe('');
 		expect(uiStore.requestedStudentId).toBeNull();
+	});
+
+	// Die Speicher hinter Mahnwesen und Medienkatalog überleben das Abmelden wie die der Theke. Hinter
+	// dem Inaktivitäts-Wächter arbeitet dieselbe Person weiter, dort bleiben sie.
+	it('Abmelden leert auch Mahnliste, Bescheide und den Medienkatalog', async () => {
+		const kind = { schueler_id: 's1', name: 'Mia Muster', klasse: '05A', medien: [] };
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (url) =>
+				Response.json(
+					String(url).includes('mahnwesen')
+						? { klassen: [{ klasse: '05A', schueler: [kind] }] }
+						: [{ id: 'b1', schueler_id: 's1', schueler_name: 'Mia Muster', status: 'offen' }]
+				)
+			)
+		);
+		const namen = () => [
+			...mahnwesenStore.gefilterteSchueler,
+			...bescheideStore.liste,
+			...bescheideStore.ausstehend
+		];
+		const buch = { id: 'b1' };
+		await mahnwesenStore.lade();
+		await bescheideStore.lade();
+		appState.katalogReiter = 'faecher';
+		appState.katalogSignatur = 'Kri';
+		schalteAuswahlUm(buch, 'Wetter');
+
+		leerlaufSperre.thekeLeeren();
+		expect(namen()).toHaveLength(3);
+		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['faecher', true]);
+
+		authStore.handleLogout();
+		expect(namen()).toEqual([]);
+		expect(appState.katalogReiter).toBe('catalog');
+		expect(appState.katalogSignatur).toBe('');
+		expect(istGewaehlt(buch)).toBe(false);
 	});
 
 	it('der Inaktivitäts-Wächter räumt dieselbe Liste', () => {

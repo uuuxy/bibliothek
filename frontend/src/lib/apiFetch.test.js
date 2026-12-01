@@ -247,6 +247,7 @@ describe('apiGet, apiPost, apiPut und apiDelete melden jeden Fehler', () => {
 			const fehler = await rufe().catch((/** @type {any} */ e) => e);
 			expect(fehler.message).toBe(text);
 			expect(fehler.handled).toBe(true);
+			expect(fehler.status).toBeUndefined();
 			expect(meldung).toHaveBeenLastCalledWith(text, 'error');
 		}
 	});
@@ -259,6 +260,8 @@ describe('apiGet, apiPost, apiPut und apiDelete melden jeden Fehler', () => {
 		const fehler = await rufe().catch((/** @type {any} */ e) => e);
 		expect(fehler.message).toBe('Der Bescheid ist nicht mehr offen');
 		expect(fehler.handled).toBe(true);
+		// Am Status unterscheidet ein Aufrufer ein fehlendes Recht von einer Störung.
+		expect(fehler.status).toBe(409);
 		expect(meldung).toHaveBeenCalledWith('Der Bescheid ist nicht mehr offen', 'error');
 	});
 
