@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"testing"
 	"time"
 
@@ -367,7 +366,8 @@ func TestBucheNach_AntwortNenntAusleiheUndFrist(t *testing.T) {
 
 // Die Schranken des Online-Scans gelten auch beim Nachbuchen, und die Meldung nennt, woran es
 // lag: an der Sperre des Lesers oder an der Vormerkung eines anderen. Beides ist eine
-// Abweisung, keine Störung.
+// Abweisung, keine Störung. Den Freitext der Sperre und den Namen dessen, für den das Buch
+// bereitliegt, nennt nur die Antwort: Die Meldung überlebt die Löschung beider Personen.
 func TestBucheNach_AbweisungNenntDieSchranke(t *testing.T) {
 	ctx := context.Background()
 
@@ -376,11 +376,12 @@ func TestBucheNach_AbweisungNenntDieSchranke(t *testing.T) {
 	if err != nil || erg.Ergebnis != repository.NachbuchNichtGebucht {
 		t.Fatalf("gesperrter Leser: %v %+v", err, erg)
 	}
-	if !strings.Contains(erg.Grund, "gesperrt") {
-		t.Errorf("gesperrter Leser: der Grund %q nennt die Sperre nicht", erg.Grund)
+	const gesperrt = "Die Ausleihe ist gesperrt"
+	if want := gesperrt + ": Testsperre"; erg.Grund != want {
+		t.Errorf("gesperrter Leser: Antwort nennt %q, erwartet %q", erg.Grund, want)
 	}
-	if got := sperre.meldungsGrund(t, repository.NachbuchNichtGebucht); got != erg.Grund || got == "" {
-		t.Errorf("Meldung nennt %q, die Antwort %q", got, erg.Grund)
+	if got := sperre.meldungsGrund(t, repository.NachbuchNichtGebucht); got != gesperrt {
+		t.Errorf("gesperrter Leser: Meldung nennt %q, erwartet %q", got, gesperrt)
 	}
 
 	vorgemerkt := nbAufbau(t)
@@ -398,7 +399,8 @@ func TestBucheNach_AbweisungNenntDieSchranke(t *testing.T) {
 	if n, _ := vorgemerkt.offeneAusleihen(t); n != 0 {
 		t.Errorf("%d offene Ausleihen trotz fremder Vormerkung", n)
 	}
-	if got := vorgemerkt.meldungsGrund(t, repository.NachbuchNichtGebucht); got != reserviert {
-		t.Errorf("Meldung nennt %q", got)
+	const ohneNamen = "Achtung: dieses Exemplar ist noch für jemand anderen reserviert"
+	if got := vorgemerkt.meldungsGrund(t, repository.NachbuchNichtGebucht); got != ohneNamen {
+		t.Errorf("fremde Vormerkung: Meldung nennt %q, erwartet %q", got, ohneNamen)
 	}
 }

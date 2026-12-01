@@ -35,6 +35,8 @@ func meldung(art error, format string, args ...any) error {
 type meldungsfehler struct {
 	art  error
 	satz string
+	// ohnePerson ist der Satz ohne den Namen, den satz nennt; leer, wenn satz keinen nennt.
+	ohnePerson string
 }
 
 func (e *meldungsfehler) Error() string { return e.art.Error() + ": " + e.satz }
@@ -82,4 +84,19 @@ func MeldungAus(err error) string {
 		return meldungGesperrt
 	}
 	return err.Error()
+}
+
+// meldungOhnePerson ist MeldungAus ohne das, was einer Person gehört: den Namen, für den ein Buch
+// bereitliegt, und den Freitext einer Sperre. Sie schreibt die Texte, die stehen bleiben, wenn die
+// Person gelöscht wird (nachbuch_meldungen).
+func meldungOhnePerson(err error) string {
+	var m *meldungsfehler
+	if errors.As(err, &m) && m.ohnePerson != "" {
+		return m.ohnePerson
+	}
+	var mit *SperrgrundFehler
+	if errors.As(err, &mit) {
+		return MeldungAus(mit.Kern)
+	}
+	return MeldungAus(err)
 }

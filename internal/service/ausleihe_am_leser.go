@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 
 	"bibliothek/internal/db"
 	"bibliothek/internal/repository"
@@ -81,7 +82,9 @@ func (d *AusleihDienst) pruefeVormerkungKonflikt(ctx context.Context, tx pgx.Tx,
 		return err
 	}
 	if bereit && (!vorgang.istSchueler() || vorgang.leserID != reserviert.LeserID) {
-		return meldung(ErrKonflikt, "Achtung: dieses Exemplar ist noch für %s %s reserviert", reserviert.Vorname, reserviert.Nachname)
+		return &meldungsfehler{art: ErrKonflikt,
+			satz:       fmt.Sprintf("Achtung: dieses Exemplar ist noch für %s %s reserviert", reserviert.Vorname, reserviert.Nachname),
+			ohnePerson: "Achtung: dieses Exemplar ist noch für jemand anderen reserviert"}
 	}
 	return nil
 }

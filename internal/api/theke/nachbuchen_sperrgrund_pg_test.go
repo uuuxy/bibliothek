@@ -17,8 +17,9 @@ import (
 
 // Der Freitext einer Sperre (schueler.block_reason) erreicht auch über die Nachbuch-Tür nur, wer
 // view_students hat — wie an der Online-Theke (ohneSperrgrund) und bei der Verlängerung. Die
-// Tür selbst steht hinter perform_actions, das auch ein Helfer hat; die Meldung mit dem vollen
-// Grund liegt hinter view_students. Der Helfer erfährt, dass gesperrt ist, nicht warum.
+// Tür selbst steht hinter perform_actions, das auch ein Helfer hat. Der Helfer erfährt, dass
+// gesperrt ist, nicht warum. Die Meldung trägt den Freitext nicht: Sie überlebt die Löschung der
+// Person, und wer view_students hat, liest ihn in deren Akte.
 func TestNachbuchen_SperrgrundNurMitRechtSchuelerdateiAnzeigen(t *testing.T) {
 	w := baueNachbuchWelt(t)
 	// Der Helfer darf an die Tür (perform_actions), aber keine Schülerdaten ansehen.
@@ -69,15 +70,15 @@ func TestNachbuchen_SperrgrundNurMitRechtSchuelerdateiAnzeigen(t *testing.T) {
 		t.Errorf("Admin: %+v — wer view_students hat, liest den Grund", admin)
 	}
 
-	// Die Meldung liegt hinter view_students und trägt den vollen Grund, auch die des Helfers.
-	var mitGrund int
+	var meldungen, ohneFreitext int
 	if err := w.pool.QueryRow(ctx, `
-		SELECT count(*) FROM nachbuch_meldungen WHERE barcode = $1 AND ergebnis = 'nicht_gebucht' AND position($2 in grund) > 0`,
-		w.code, grund).Scan(&mitGrund); err != nil {
+		SELECT count(*), count(*) FILTER (WHERE grund = 'Die Ausleihe ist gesperrt: Manuelle Sperre')
+		FROM nachbuch_meldungen WHERE barcode = $1 AND ergebnis = 'nicht_gebucht'`,
+		w.code).Scan(&meldungen, &ohneFreitext); err != nil {
 		t.Fatalf("Meldungen lesen: %v", err)
 	}
-	if mitGrund != 2 {
-		t.Errorf("%d Meldungen mit dem vollen Grund, erwartet 2", mitGrund)
+	if meldungen != 2 || ohneFreitext != 2 {
+		t.Errorf("%d Meldungen, %d davon mit der Sperre ohne Freitext; erwartet 2 und 2", meldungen, ohneFreitext)
 	}
 }
 
