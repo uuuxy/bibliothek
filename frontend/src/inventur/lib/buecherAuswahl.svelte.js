@@ -44,6 +44,13 @@ export function gewaehlteBuecher(alle) {
 	);
 }
 
-/** Die Suchwörter über der Liste. Eine Nummer (Barcode, ISBN) ist kein Thema. */
-export const suchwoerterDerAuswahl = () =>
-	[...gewaehlt.values()].filter((w, i, alle) => alle.indexOf(w) === i && /\p{L}{2}/u.test(w));
+/**
+ * Die Suchwörter über der Liste, in der Reihenfolge des Ankreuzens. Das Wort eines Buchs, das
+ * inzwischen gelöscht ist, gilt nicht mehr; eine Nummer (Barcode, ISBN) ist kein Thema.
+ * @param {any[][]} buecher die angekreuzten Bücher (gewaehlteBuecher)
+ */
+export function suchwoerterDerAuswahl(buecher) {
+	const da = buecher.map(([titel]) => kennung(titel));
+	const woerter = [...gewaehlt].filter(([id]) => da.includes(id)).map(([, wort]) => wort);
+	return woerter.filter((w, i, alle) => alle.indexOf(w) === i && /\p{L}{2}/u.test(w));
+}

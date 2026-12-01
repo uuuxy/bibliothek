@@ -41,12 +41,23 @@ describe('buecherAuswahl', () => {
 		expect(gewaehlteBuecher([klima])).toEqual([[klima]]);
 	});
 
+	const suchwoerter = (alle = katalog) => suchwoerterDerAuswahl(gewaehlteBuecher(alle));
+
 	it('nennt die Suchwörter, unter denen noch etwas angekreuzt ist, je einmal', () => {
 		schalteAuswahlUm(faust, 'Drama');
 		waehleAlle([faust, klima, neu], 'Wetter');
-		expect(suchwoerterDerAuswahl()).toEqual(['Drama', 'Wetter']);
+		expect(suchwoerter()).toEqual(['Drama', 'Wetter']);
 		schalteAuswahlUm(faust, 'Wetter');
-		expect(suchwoerterDerAuswahl()).toEqual(['Wetter']);
+		expect(suchwoerter()).toEqual(['Wetter']);
+	});
+
+	// Ein anderer Platz löscht das Buch oder führt es zusammen: Es steht nicht mehr in der Liste, und
+	// sein Suchwort stünde sonst über Büchern, die niemand so gesucht hat.
+	it('das Suchwort eines inzwischen gelöschten Buchs steht nicht mehr in der Überschrift', () => {
+		schalteAuswahlUm(faust, 'Drama');
+		schalteAuswahlUm(alt, 'Wetter');
+		expect(suchwoerter([neu, klima])).toEqual(['Wetter']);
+		expect(suchwoerter([klima])).toEqual([]);
 	});
 
 	it.each([[''], ['7'], ['978-3-12-000001-4'], ['312000001X'], ['B-00123']])(
@@ -54,7 +65,7 @@ describe('buecherAuswahl', () => {
 		(suchtext) => {
 			schalteAuswahlUm(faust, suchtext);
 			schalteAuswahlUm(klima, 'Klasse 7');
-			expect(suchwoerterDerAuswahl()).toEqual(['Klasse 7']);
+			expect(suchwoerter()).toEqual(['Klasse 7']);
 		}
 	);
 
