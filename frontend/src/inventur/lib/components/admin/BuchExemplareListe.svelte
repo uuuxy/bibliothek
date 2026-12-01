@@ -16,8 +16,13 @@
 	import { exemplarStatus } from '../../../../lib/components/buchakte/exemplarStatus.js';
 	import BuchEingabefelderInventar from './BuchEingabefelderInventar.svelte';
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
+	import { hatRecht } from '../../../../lib/menue.js';
+	import { authStore } from '../../../../lib/stores/authStore.svelte.js';
 
 	let { formular = $bindable() } = $props();
+
+	// Die Maske öffnet mit edit_books, das Löschen eines Exemplars verlangt delete_books.
+	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
 
 	// Der Abschnitt „Exemplare": die Zahl im Feld „Aktueller Bestand" und darunter die Liste,
 	// die denselben Bestand zeigt. Das Feld legt beim Speichern Exemplare an oder sondert aus;
@@ -140,21 +145,23 @@
 									</span>
 								{/if}
 							</div>
-							<Button
-								variant="symbol"
-								size="sm"
-								loeschen
-								data-tip="Exemplar löschen"
-								aria-label="Exemplar löschen"
-								onclick={() => loescheExemplar(ex)}
-								disabled={loescht.has(ex.id)}
-							>
-								{#if loescht.has(ex.id)}
-									<Ladekreis size="sm" farbe="aktuell" />
-								{:else}
-									<Icon name="delete" />
-								{/if}
-							</Button>
+							{#if darfLoeschen}
+								<Button
+									variant="symbol"
+									size="sm"
+									loeschen
+									data-tip="Exemplar löschen"
+									aria-label="Exemplar löschen"
+									onclick={() => loescheExemplar(ex)}
+									disabled={loescht.has(ex.id)}
+								>
+									{#if loescht.has(ex.id)}
+										<Ladekreis size="sm" farbe="aktuell" />
+									{:else}
+										<Icon name="delete" />
+									{/if}
+								</Button>
+							{/if}
 						</div>
 					{/each}
 				</div>

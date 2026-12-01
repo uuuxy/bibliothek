@@ -7,6 +7,7 @@ import { appState } from '$lib/store.svelte.js';
 import { bestaetigen } from '../../../lib/stores/bestaetigung.svelte.js';
 import { loescheTitelMitRueckfrage } from '../../../lib/components/buchakte/titelLoeschen.js';
 import { snackbars } from '../../../lib/stores/snackbars.svelte.js';
+import { authStore } from '../../../lib/stores/authStore.svelte.js';
 
 vi.mock('$lib/admin_api.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -24,6 +25,9 @@ vi.mock('../../../lib/components/buchakte/titelLoeschen.js', async (importOrigin
 }));
 
 const TITEL = { id: 't1', title: 'Mathe 9', author: 'Autor', isbn: '', verfuegbar: 1, gesamt: 1 };
+
+beforeEach(() => (authStore.currentUser = /** @type {any} */ ({ rolle: 'admin' })));
+afterEach(() => (authStore.currentUser = null));
 
 // Scheitert das Laden der Liste, nennt die Seite den Grund. Eine leere Tabelle sagte sonst
 // „Keine Titel gefunden".

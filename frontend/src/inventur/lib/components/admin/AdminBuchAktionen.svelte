@@ -15,16 +15,10 @@
 	} from '../../buch_speichern.js';
 	import { frageVorhandenenOeffnen, speichereMitFrage } from '../../buch_vorhanden.js';
 	import { uebernimmGespeichert } from '../../buch_felder.js';
-	import { hatRecht } from '../../../../lib/menue.js';
-	import { authStore } from '../../../../lib/stores/authStore.svelte.js';
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
 	import { verkleinereBild } from '../../../../lib/utils/bildVerkleinern.js';
 
 	let { titelListe = $bindable(), istBearbeitung = $bindable(), formular = $bindable() } = $props();
-
-	export function darfLoeschen() {
-		return hatRecht(authStore.currentUser, 'delete_books');
-	}
 
 	/** Löschen aus der Maske: derselbe Dialog wie in der Buchakte (titelLoeschen.js). */
 	export async function titelLoeschen() {

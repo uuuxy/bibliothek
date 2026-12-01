@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 
 // leseApiFehler bleibt echt (ARCHITEKTUR.md 8.14).
@@ -15,6 +15,7 @@ import { apiFetch } from '../../../../lib/apiFetch.js';
 import { loeschenMitGrund } from '../../../../lib/stores/bestaetigung.svelte.js';
 import BuchExemplareListe from './BuchExemplareListe.svelte';
 import { serverAntwort } from '../../../../lib/serverAntwort.js';
+import { authStore } from '../../../../lib/stores/authStore.svelte.js';
 
 /** @param {any} koerper */
 const antwort = (koerper) => /** @type {any} */ ({ ok: true, json: async () => koerper });
@@ -29,7 +30,11 @@ const exemplar = (nummer, zusatz = {}) => ({
 	...zusatz
 });
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+	vi.clearAllMocks();
+	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+});
+afterEach(() => (authStore.currentUser = null));
 
 // GET /api/buecher/titel/{id}/exemplare antwortet mit dem nackten Array (AntworteJSON,
 // internal/api/katalog/titel_exemplare.go) — so lesen es die Buchakte (useBuchakte) und das Druck-Center
@@ -150,6 +155,19 @@ describe('BuchExemplareListe', () => {
 // gelöscht" stand „Exemplar nicht gefunden oder schon ausgebucht", in Chromium, Firefox und
 // WebKit.
 describe('BuchExemplareListe: Exemplar löschen', () => {
+	// Die Maske öffnet mit edit_books; DELETE /api/buecher/exemplare/{id} verlangt delete_books.
+	it('steht ohne delete_books an keinem Exemplar', async () => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['view_books', 'edit_books']
+		});
+		vi.mocked(apiFetch).mockResolvedValue(antwort([exemplar('1')]));
+		const screen = render(BuchExemplareListe, { formular: { id: 't-1', stock: 1 } });
+
+		expect(await screen.findByText('B-1')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Exemplar löschen' })).toBeNull();
+	});
+
 	it('schickt kein zweites DELETE, solange das erste läuft', async () => {
 		/** @type {(antwort: any) => void} */
 		let liefere = () => {};

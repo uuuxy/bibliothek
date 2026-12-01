@@ -195,6 +195,8 @@ falsches Passwort („Scan erkannt“).
   nennt der Dialog mit Leser: Sie bleiben beim Leser und der Titel, bis sie zurück sind, außer man
   kreuzt _Auch diese … Exemplare löschen_ an. Ein einzelnes Exemplar löschen Sie in der Buchakte;
   ein verlorenes verliehenes Buch melden Sie in der Leserakte (_Verlust oder Schaden melden_) (§13).
+  Wer Titel nicht ändern oder löschen darf, sieht in der Titel-Verwaltung die Liste ohne diese
+  Knöpfe; ein Klick auf den Titel öffnet die Buchakte.
 - **Auflagen** (bei Lernmitteln): Eine neue Auflage ist ein eigener Titel mit eigener ISBN, denn die
   Seitenzahlen sind andere. _Andere Auflage zuordnen_ fasst Auflagen zusammen (findet auch Titel
   ohne Exemplar); das Symbol am Ende einer Zeile löst eine wieder. In _Suche & Filter_ ist ein so

@@ -9,15 +9,16 @@
 	import { mehrfachauswahl } from '../../../../lib/actions/mehrfachauswahl.js';
 
 	/**
+	 * Eine Aktion, zu der das Recht fehlt, kommt nicht mit (TitelVerwaltung) und steht nicht da.
 	 * @type {{
 	 *   titelListe: any[],
 	 *   laedt: boolean,
 	 *   sichtLaedt?: boolean,
 	 *   onOpenDetail: (book: any) => void,
-	 *   onCreateNew: () => void,
-	 *   onDelete: (ids: string[]) => Promise<void> | void,
-	 *   onAssignClass: (ids: string[]) => void,
-	 *   onRetryCovers: () => void
+	 *   onCreateNew?: () => void,
+	 *   onDelete?: (ids: string[]) => Promise<void> | void,
+	 *   onAssignClass?: (ids: string[]) => void,
+	 *   onRetryCovers?: () => void
 	 * }}
 	 */
 	let {
@@ -37,6 +38,10 @@
 	const auswahl = erzeugeAuswahl();
 	$effect(() => auswahl.angleichen(sichtLaedt ? [] : titelListe));
 
+	// Ein Kästchen wählt, womit danach etwas geschieht (M3, Lists: „Selection lets users choose
+	// specific items to act on“). Ohne Aktion für markierte Titel gibt es keins.
+	const waehlbar = $derived(Boolean(onDelete || onAssignClass));
+
 	// Performance: Begrenzung der gerenderten DOM-Elemente
 	let maxVisible = $state(50);
 
@@ -45,7 +50,7 @@
 	// läuft, geht kein zweiter Auftrag hinaus.
 	let loescht = $state(false);
 	async function loesche() {
-		if (loescht) return;
+		if (loescht || !onDelete) return;
 		loescht = true;
 		try {
 			await onDelete(auswahl.ids);
@@ -57,7 +62,7 @@
 	function ordneKlasseZu() {
 		// Auswahl bleibt bestehen, bis der Dialog abgeschlossen/abgebrochen ist —
 		// der Picker hält die IDs bereits über seine Prop.
-		onAssignClass(auswahl.ids);
+		onAssignClass?.(auswahl.ids);
 	}
 </script>
 
@@ -67,8 +72,8 @@
 		{sichtLaedt}
 		anzahlGewaehlt={auswahl.anzahl}
 		{loescht}
-		onDelete={loesche}
-		onAssignClass={ordneKlasseZu}
+		onDelete={onDelete && loesche}
+		onAssignClass={onAssignClass && ordneKlasseZu}
 		{onCreateNew}
 		{onRetryCovers}
 	/>
@@ -80,15 +85,17 @@
 			<Tabelle beschriftung="Titel im Bestand">
 				<thead class="font-medium">
 					<tr>
-						<th class="w-10">
-							<Kaestchen
-								data-auswahl-alle
-								aria-label="Alle Bücher auswählen"
-								checked={auswahl.alleGewaehlt(titelListe)}
-								indeterminate={auswahl.anzahl > 0 && !auswahl.alleGewaehlt(titelListe)}
-								onclick={() => auswahl.alleUmschalten(titelListe)}
-							/>
-						</th>
+						{#if waehlbar}
+							<th class="w-10">
+								<Kaestchen
+									data-auswahl-alle
+									aria-label="Alle Bücher auswählen"
+									checked={auswahl.alleGewaehlt(titelListe)}
+									indeterminate={auswahl.anzahl > 0 && !auswahl.alleGewaehlt(titelListe)}
+									onclick={() => auswahl.alleUmschalten(titelListe)}
+								/>
+							</th>
+						{/if}
 						<th class="w-20">Cover</th>
 						<th>Titel</th>
 						<th>Fach</th>
@@ -108,13 +115,13 @@
 							titel={book}
 							gewaehlt={auswahl.enthaelt(book.id)}
 							{onOpenDetail}
-							onToggleSelect={(id) => auswahl.umschalten(id)}
+							onToggleSelect={waehlbar ? (id) => auswahl.umschalten(id) : undefined}
 						/>
 					{/each}
 
 					{#if titelListe.length === 0 && !laedt}
 						<tr>
-							<td colspan="10" class="text-center">Keine Titel gefunden</td>
+							<td colspan={waehlbar ? 10 : 9} class="text-center">Keine Titel gefunden</td>
 						</tr>
 					{/if}
 				</tbody>
