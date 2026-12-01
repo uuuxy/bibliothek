@@ -183,6 +183,10 @@ func (d *GeraeteDienst) leiheGeraetAus(ctx context.Context, tx pgx.Tx, g *reposi
 		return nil, meldung(ErrUngueltigerZustand, "Bitte scannen Sie zuerst einen Ausweis")
 	}
 
+	if err := sperreAktivenLeser(ctx, tx, leser.ID); err != nil {
+		return nil, err
+	}
+
 	// Wer kein Schüler ist, bekommt das Gerät als Dauerleihe, dieselbe Regel wie beim Buch
 	// (legeAusleiheAn).
 	dauerleihe := !leserart.IstSchueler(leser.Art)

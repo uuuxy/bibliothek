@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"bibliothek/internal/db"
@@ -10,15 +11,25 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// zaehleAktiveSchuelerAusleihen sperrt die Zeile des Schülers (FOR UPDATE), damit zwei
-// gleichzeitige Ausleihen das Limit nicht gemeinsam überschreiten, und zählt seine Ausleihen
-// außer den Lernmitteln. Für alle anderen Leser ist das Ergebnis 0.
+// sperreAktivenLeser sperrt die Zeile des Lesers. Gelesen wurde er vor der Transaktion; liegt er
+// inzwischen im Papierkorb, entsteht keine Ausleihe.
+func sperreAktivenLeser(ctx context.Context, tx pgx.Tx, leserID string) error {
+	err := repository.SperreLeserzeile(ctx, tx, leserID)
+	if errors.Is(err, repository.ErrLeserNichtGefunden) {
+		return meldung(ErrNichtGefunden, "Aktiver Leser nicht gefunden")
+	}
+	return err
+}
+
+// zaehleAktiveSchuelerAusleihen sperrt die Zeile des Lesers (FOR UPDATE), damit zwei
+// gleichzeitige Ausleihen das Limit nicht gemeinsam überschreiten, und zählt die Ausleihen eines
+// Schülers außer den Lernmitteln. Für alle anderen Leser ist das Ergebnis 0.
 func (d *AusleihDienst) zaehleAktiveSchuelerAusleihen(ctx context.Context, tx pgx.Tx, vorgang *ausleihVorgang) (int, error) {
+	if err := sperreAktivenLeser(ctx, tx, vorgang.leserID); err != nil {
+		return 0, err
+	}
 	if !vorgang.istSchueler() {
 		return 0, nil
-	}
-	if err := repository.SperreLeserzeile(ctx, tx, vorgang.leserID); err != nil {
-		return 0, err
 	}
 	// Lernmittel zählen nicht ins Limit.
 	return repository.ZaehleOffeneBuechereiAusleihen(ctx, tx, vorgang.leserID)

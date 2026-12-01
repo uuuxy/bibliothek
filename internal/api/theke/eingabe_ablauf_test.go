@@ -52,7 +52,7 @@ func TestAusleiheAnDerTheke(t *testing.T) {
 	mock.ExpectBeginTx(pgx.TxOptions{IsoLevel: pgx.ReadCommitted, AccessMode: pgx.ReadWrite})
 
 	// Die Zeile des Lesers wird gesperrt.
-	mock.ExpectExec("SELECT id FROM leser WHERE id = \\$1 FOR UPDATE").
+	mock.ExpectExec("SELECT id FROM leser WHERE id = \\$1 AND deleted_at IS NULL FOR UPDATE").
 		WithArgs(studentID).
 		WillReturnResult(pgxmock.NewResult("SELECT", 1))
 

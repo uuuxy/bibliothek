@@ -15,9 +15,13 @@ import (
 
 // SperreLeserzeile sperrt die Zeile des Lesers bis zum Ende der Transaktion. Zwei Buchungen
 // für denselben Leser laufen so nacheinander, und das Ausleihlimit zählt keine Ausleihe, die
-// eine andere Transaktion gerade schreibt.
+// eine andere Transaktion gerade schreibt. ErrLeserNichtGefunden heißt: Er liegt im Papierkorb. Das
+// Löschen hält dieselbe Zeile; wer darauf gewartet hat, hat den Leser vorher noch gesehen.
 func SperreLeserzeile(ctx context.Context, tx pgx.Tx, leserID string) error {
-	_, err := tx.Exec(ctx, "SELECT id FROM leser WHERE id = $1 FOR UPDATE", leserID)
+	tag, err := tx.Exec(ctx, "SELECT id FROM leser WHERE id = $1 AND deleted_at IS NULL FOR UPDATE", leserID)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrLeserNichtGefunden
+	}
 	return err
 }
 

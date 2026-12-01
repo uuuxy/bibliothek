@@ -123,10 +123,13 @@ func (d *AusleihDienst) bucheNach(ctx context.Context, eintrag NachbuchEintrag) 
 	defer db.Verwerfe(ctx, tx)
 
 	// Sperren: Leser, dann die Ausleihe des Exemplars, dann das Exemplar.
-	if l.leser != nil {
-		if err := repository.SperreLeserzeile(ctx, tx, l.leser.ID); err != nil {
-			return nil, err
-		}
+	err = sperreNachbuchLeser(ctx, tx, l)
+	if errors.Is(err, ErrNichtGefunden) {
+		db.Verwerfe(ctx, tx)
+		return d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, MeldungAus(err))
+	}
+	if err != nil {
+		return nil, err
 	}
 	if l.offeneAusleihe, err = d.ausleihAbfragen.SperreOffene(ctx, tx, l.exemplar.ID); err != nil {
 		return nil, err
@@ -157,6 +160,19 @@ func (d *AusleihDienst) bucheNach(ctx context.Context, eintrag NachbuchEintrag) 
 		return d.bucheRueckgabeNach(ctx, tx, l)
 	}
 	return d.bucheAusleiheNach(ctx, tx, l)
+}
+
+// sperreNachbuchLeser sperrt die Zeile der Person des Eintrags. Liegt sie inzwischen im Papierkorb,
+// ist eine Ausleihe ErrNichtGefunden; eine Rückgabe gilt trotzdem.
+func sperreNachbuchLeser(ctx context.Context, tx pgx.Tx, l *nachbuchLage) error {
+	if l.leser == nil {
+		return nil
+	}
+	err := sperreAktivenLeser(ctx, tx, l.leser.ID)
+	if errors.Is(err, ErrNichtGefunden) && l.eintrag.Absicht == NachbuchAbsichtRueckgabe {
+		return nil
+	}
+	return err
 }
 
 // loeseNachbuchEintrag prüft die Absicht, bestimmt den Scan-Zeitpunkt und löst Buch und Person
