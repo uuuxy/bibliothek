@@ -536,6 +536,17 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 			expect(theke.rueckmeldung.fehler).toBe('');
 		});
 
+		// Das Netz fiel weg, nachdem Mias Konto geladen war.
+		it('lässt ihr eigener Ausweis die Nummern des geladenen Lesers stehen', async () => {
+			const theke = await thekeMitNummern({ ...MIA, barcode_id: 'A-10001' }, 'B-2');
+			netzWeg();
+			await scanne(theke, 'A-10001');
+			expect(theke.offlineAusweis).toBe('A-10001');
+			expect(theke.rueckmeldung.fehler).toContain('erneut scannen: „B-2“');
+			await scanne(theke, 'A-10002');
+			expect(theke.rueckmeldung.fehler).toBe('');
+		});
+
 		it('nimmt ein unklarer Scan, der das Konto schließt, sie mit', async () => {
 			const theke = await thekeMitNummern(MIA, 'B-2');
 			netzWeg();
