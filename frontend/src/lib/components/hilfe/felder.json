@@ -1,0 +1,255 @@
+{
+	"Titel bearbeiten: Angaben zum Buch": {
+		"bild": {
+			"name": "f-angaben",
+			"b": 582,
+			"h": 790
+		},
+		"stellen": {
+			"ISBN": {
+				"x": 3.09,
+				"y": 9.36,
+				"b": 45.7,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Medientyp": {
+				"x": 51.54,
+				"y": 9.36,
+				"b": 45.7,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Titel": {
+				"x": 3.09,
+				"y": 21.14,
+				"b": 94.16,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Untertitel": {
+				"x": 3.09,
+				"y": 31.51,
+				"b": 94.16,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Autor": {
+				"x": 3.09,
+				"y": 41.91,
+				"b": 94.16,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Verlag": {
+				"x": 3.09,
+				"y": 52.28,
+				"b": 45.7,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Erscheinungsjahr": {
+				"x": 51.54,
+				"y": 52.28,
+				"b": 45.7,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Auflage": {
+				"x": 3.09,
+				"y": 64.04,
+				"b": 45.7,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Listenpreis": {
+				"x": 51.54,
+				"y": 64.04,
+				"b": 45.7,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Schlagworte": {
+				"x": 3.09,
+				"y": 81.26,
+				"b": 94.16,
+				"h": 4.57,
+				"ecke": "rechts"
+			},
+			"Daten aus dem Internet aktualisieren": {
+				"x": 32.99,
+				"y": 9.63,
+				"b": 5.49,
+				"h": 4.04,
+				"ecke": "unten"
+			},
+			"ISBN scannen": {
+				"x": 41.24,
+				"y": 9.63,
+				"b": 5.49,
+				"h": 4.04,
+				"ecke": "unten"
+			},
+			"Vorschläge aus der DNB holen": {
+				"x": 3.09,
+				"y": 94.68,
+				"b": 37.55,
+				"h": 4.04,
+				"ecke": "rechts"
+			}
+		}
+	},
+	"Titel bearbeiten: An der Schule": {
+		"bild": {
+			"name": "f-schule",
+			"b": 582,
+			"h": 660
+		},
+		"stellen": {
+			"Bibliothek oder Lernmittel": {
+				"x": 3.09,
+				"y": 7.87,
+				"b": 42.94,
+				"h": 5.46,
+				"ecke": "rechts"
+			},
+			"Signatur": {
+				"x": 3.09,
+				"y": 26.07,
+				"b": 45.7,
+				"h": 5.46,
+				"ecke": "rechts"
+			},
+			"Fach": {
+				"x": 3.09,
+				"y": 44.25,
+				"b": 45.7,
+				"h": 5.46,
+				"ecke": "rechts"
+			},
+			"Schulzweig": {
+				"x": 51.54,
+				"y": 44.25,
+				"b": 45.7,
+				"h": 5.46,
+				"ecke": "rechts"
+			},
+			"Jahrgang von": {
+				"x": 3.09,
+				"y": 62.42,
+				"b": 45.7,
+				"h": 5.46,
+				"ecke": "rechts"
+			},
+			"bis Jahrgang": {
+				"x": 51.54,
+				"y": 62.42,
+				"b": 45.7,
+				"h": 5.46,
+				"ecke": "rechts"
+			},
+			"Mehrjahresband": {
+				"x": 1.2,
+				"y": 71.06,
+				"b": 6.87,
+				"h": 6.06,
+				"ecke": "rechts"
+			},
+			"Andere Auflage zuordnen": {
+				"x": 3.09,
+				"y": 88.35,
+				"b": 38.32,
+				"h": 5.46,
+				"ecke": "rechts"
+			}
+		}
+	},
+	"Titel bearbeiten: Bild und Knöpfe": {
+		"bild": {
+			"name": "f-knoepfe",
+			"b": 866,
+			"h": 740
+		},
+		"stellen": {
+			"Cover ändern": {
+				"x": 68.88,
+				"y": 65.54,
+				"b": 12.75,
+				"h": 4.32,
+				"ecke": "rechts"
+			},
+			"Cover neu holen": {
+				"x": 82.1,
+				"y": 65.54,
+				"b": 14.82,
+				"h": 4.32,
+				"ecke": "rechts"
+			},
+			"Barcodes drucken": {
+				"x": 68.13,
+				"y": 74.34,
+				"b": 29.55,
+				"h": 4.87,
+				"ecke": "rechts"
+			},
+			"Zum Klassensatz hinzufügen": {
+				"x": 68.13,
+				"y": 80.27,
+				"b": 29.55,
+				"h": 4.87,
+				"ecke": "rechts"
+			},
+			"Mit anderem Titel zusammenführen": {
+				"x": 68.13,
+				"y": 86.2,
+				"b": 29.55,
+				"h": 4.87,
+				"ecke": "rechts"
+			},
+			"Titel löschen": {
+				"x": 68.13,
+				"y": 92.16,
+				"b": 29.55,
+				"h": 4.87,
+				"ecke": "rechts"
+			},
+			"Speichern": {
+				"x": 86.42,
+				"y": 1.95,
+				"b": 12.2,
+				"h": 4.87,
+				"ecke": "rechts"
+			}
+		}
+	},
+	"Titel bearbeiten: Exemplare": {
+		"bild": {
+			"name": "f-exemplare",
+			"b": 582,
+			"h": 266
+		},
+		"stellen": {
+			"Aktueller Bestand": {
+				"x": 3.09,
+				"y": 27.07,
+				"b": 45.7,
+				"h": 13.56,
+				"ecke": "rechts"
+			},
+			"Zähldatum": {
+				"x": 51.54,
+				"y": 27.07,
+				"b": 45.7,
+				"h": 13.56,
+				"ecke": "rechts"
+			},
+			"Exemplar löschen": {
+				"x": 89.52,
+				"y": 59.78,
+				"b": 5.49,
+				"h": 12.01,
+				"ecke": "rechts"
+			}
+		}
+	}
+}

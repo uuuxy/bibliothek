@@ -30,6 +30,7 @@
 	import Abgaenger from './components/leser/Abgaenger.svelte';
 	import LmfPlan from './components/lmfplan/LmfPlan.svelte';
 	import Systematik from './components/systematik/Systematik.svelte';
+	import Hilfe from './components/hilfe/Hilfe.svelte';
 	import RouteFallback from './components/layout/RouteFallback.svelte';
 	import { applyPathToState, currentTargetPath } from './routenAnwenden.js';
 
@@ -163,6 +164,8 @@
 		<div class="w-full animate-fade-in"><Berechtigungen /></div>
 	{:else if uiStore.activeTab === 'settings'}
 		<div class="w-full animate-fade-in"><Einstellungen /></div>
+	{:else if uiStore.activeTab === 'hilfe'}
+		<Hilfe />
 	{:else if uiStore.activeTab === 'book_detail'}
 		<div class="w-full animate-fade-in">
 			<Buchakte

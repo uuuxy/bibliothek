@@ -1,0 +1,129 @@
+/**
+ * @file hilfeInhalt.js
+ * Der Inhalt der Hilfe: je Kapitel eine Textdatei unter text/. Er steckt im Programm und kommt
+ * nicht vom Server, damit „Ohne Netz weiterarbeiten“ auch ohne Netz zu lesen ist.
+ */
+import ausleihe from './text/ausleihe.txt?raw';
+import medienkatalog from './text/medienkatalog.txt?raw';
+import { hatRecht } from '../../menue.js';
+
+/** @typedef {{ name: string, text: string, bild?: string, recht?: string, art: 'tun' | 'feld' }} Eintrag */
+/** @typedef {{ name?: string, text: string, bild?: string }} Hinweis */
+/**
+ * @typedef {Object} Blatt
+ * @property {string} id
+ * @property {string} titel
+ * @property {string[]} weg - Wo man es im Programm findet, von links nach rechts.
+ * @property {string} recht - „-“ für alle; „a+b“ beide Rechte, „a|b“ eines davon.
+ * @property {string} worte - Wörter, unter denen es jemand sucht.
+ * @property {string} satz
+ * @property {string} kopf - Überschrift über den Einträgen.
+ * @property {string} klick - Kennung der Klickstrecke, leer ohne.
+ * @property {string[]} schritte
+ * @property {Eintrag[]} eintraege
+ * @property {Hinweis[]} hinweise
+ */
+/** @typedef {{ id: string, titel: string, icon: import('../ui/iconNamen.js').IconName, kurz: string, blaetter: Blatt[] }} Kapitel */
+
+/** @param {string} rest „Text {recht} [bild name]“ */
+function zerlege(rest) {
+	const [, text, recht, bild] = rest.match(/^(.*?)(?: \{(\w+)\})?(?: \[bild ([\w-]+)\])?$/) ?? [];
+	return { text, ...(recht ? { recht } : {}), ...(bild ? { bild } : {}) };
+}
+
+/**
+ * Was eine Zeile mit dem Blatt macht, je Anfang der Zeile.
+ * @type {[RegExp, (blatt: Blatt, ...teile: string[]) => void][]}
+ */
+const ZEILEN = [
+	[/^> (.+)$/, (b, satz) => (b.satz = `${b.satz} ${satz}`.trim())],
+	[/^~ (.+)$/, (b, worte) => (b.worte = worte)],
+	[/^@ kopf (.+)$/, (b, kopf) => (b.kopf = kopf)],
+	[/^@ klick (\w+)$/, (b, klick) => (b.klick = klick)],
+	[/^@ karte \w+$/, () => {}],
+	[/^\d+\. (.+)$/, (b, schritt) => b.schritte.push(schritt)],
+	[
+		/^([-=]) (.+?): (.+)$/,
+		(b, art, name, rest) =>
+			b.eintraege.push({ art: art === '=' ? 'feld' : 'tun', name, ...zerlege(rest) })
+	],
+	[/^! (.+?): (.+)$/, (b, name, rest) => b.hinweise.push({ name, ...zerlege(rest) })],
+	[/^\* (.+)$/, (b, text) => b.hinweise.push({ text })]
+];
+
+/**
+ * Liest ein Kapitel. Kopf „# Titel | Bildschirm | Zeichen“, danach „> Satz“; jedes Blatt beginnt
+ * mit „## Titel | Weg | Recht“. Eine Zeile, die niemand versteht, bricht ab: Sie fehlte sonst still.
+ * @param {string} text
+ * @returns {Kapitel}
+ */
+export function liesKapitel(text) {
+	const [kopf, kurz, ...zeilen] = text.split('\n').filter((z) => z.trim());
+	const [, titel, id, icon] = kopf.match(/^# (.+) \| (.+) \| (.+)$/) ?? [];
+	if (!titel || !kurz?.startsWith('> ')) throw new Error(`Hilfe: Kopf nicht verstanden: ${kopf}`);
+	/** @type {Kapitel} */
+	const kapitel = { id, titel, icon: /** @type {any} */ (icon), kurz: kurz.slice(2), blaetter: [] };
+	for (const zeile of zeilen) {
+		const neu = zeile.match(/^## (.+) \| (.+) \| (.+)$/);
+		if (neu) {
+			const [, name, weg, recht] = neu;
+			kapitel.blaetter.push({
+				id: `${id}-${kapitel.blaetter.length}`,
+				titel: name,
+				weg: weg.split(' › '),
+				recht,
+				worte: '',
+				satz: '',
+				kopf: '',
+				klick: '',
+				schritte: [],
+				eintraege: [],
+				hinweise: []
+			});
+			continue;
+		}
+		const blatt = kapitel.blaetter.at(-1);
+		const regel = ZEILEN.find(([muster]) => muster.test(zeile));
+		if (!blatt || !regel) throw new Error(`Hilfe: Zeile nicht verstanden: ${zeile}`);
+		regel[1](blatt, ...(zeile.match(regel[0]) ?? []).slice(1));
+	}
+	return kapitel;
+}
+
+/** Alle Kapitel in der Reihenfolge der Seitenleiste. */
+export const KAPITEL = [ausleihe, medienkatalog].map(liesKapitel);
+
+/**
+ * @param {string} ausdruck „-“, „a“, „a+b“ oder „a|b“
+ * @param {any} benutzer
+ */
+export function darf(ausdruck, benutzer) {
+	if (ausdruck === '-') return !!benutzer;
+	return ausdruck
+		.split('+')
+		.every((teil) => teil.split('|').some((recht) => hatRecht(benutzer, recht)));
+}
+
+/**
+ * Was dieser Benutzer in der Hilfe findet: nur, was er im Programm auch tun darf.
+ * @param {any} benutzer
+ * @returns {Kapitel[]}
+ */
+export function sichtbareKapitel(benutzer) {
+	return KAPITEL.map((k) => ({
+		...k,
+		blaetter: k.blaetter
+			.filter((b) => darf(b.recht, benutzer))
+			.map((b) => ({
+				...b,
+				eintraege: b.eintraege.filter((e) => !e.recht || darf(e.recht, benutzer))
+			}))
+	})).filter((k) => k.blaetter.length > 0);
+}
+
+/**
+ * Eine Zeile unter dem Titel des Blatts in der Liste.
+ * @param {Blatt} b
+ */
+export const kurzfassung = (b) =>
+	b.satz || b.schritte[0] || b.eintraege.map((e) => e.name).join(', ');

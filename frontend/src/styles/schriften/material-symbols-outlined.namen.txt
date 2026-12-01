@@ -42,6 +42,7 @@ expand_more
 fact_check
 folder_open
 group
+help
 hide_image
 id_card
 image

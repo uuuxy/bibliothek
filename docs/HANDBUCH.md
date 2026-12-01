@@ -668,6 +668,13 @@ Lehrkräfte sehen genau diesen Bereich, mit vier Reitern (§12, Rolle Kollegium)
 
 ---
 
+## Hilfe
+
+**Hilfe** ist die letzte Zeile der Seitenleiste. Sie öffnet die Anleitung beim Kapitel der Seite, von der
+man kommt: Blätter zum Durchklicken mit Bildern, oben eine Suche. Jeder sieht nur die Blätter zu dem, was
+er darf. Gebucht wird dort nichts, auch ein Scan nicht. Zurück führt ein Klick auf den vorigen Menüpunkt;
+das Konto an der Theke ist dann noch offen. Beschrieben sind die Theke und das Bearbeiten eines Titels.
+
 ## Darstellung
 
 Unten in der Seitenleiste schaltet **Dunkles Design** das Programm an diesem Rechner dunkel und

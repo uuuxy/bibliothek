@@ -1,0 +1,806 @@
+{
+	"ausleihen": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["ausleihen-1", "ausleihen-2", "ausleihen-3", "ausleihen-4", "ausleihen-5"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s2": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			},
+			"s3": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Ausweis scannen", "unten"],
+			[1, 1, "s1", "Buch scannen", "unten"],
+			[1, 2, "s2", "Das steht dann da", "oben"],
+			[2, 3, "s3", "Nächsten Ausweis scannen", "unten"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Fertig. Jetzt ist Jonas dran."
+	},
+	"zuruecknehmen": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["zuruecknehmen-1", "zuruecknehmen-2", "zuruecknehmen-3", "zuruecknehmen-4"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 36.44,
+				"y": 86.67,
+				"b": 32.54,
+				"h": 9.7,
+				"rund": 4,
+				"blick": 52.71
+			},
+			"s2": {
+				"x": 30.08,
+				"y": 16.97,
+				"b": 3.05,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 31.61
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch scannen", "unten"],
+			[1, 1, "s1", "Das steht dann da", "oben"],
+			[2, 2, "s2", "Escape drücken oder hier klicken", "unten"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Fertig. Das Feld ist frei für das nächste Buch."
+	},
+	"ohneausweis": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["ohneausweis-1", "ohneausweis-2", "ohneausweis-3"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 7.54,
+				"y": 19.24,
+				"b": 60.85,
+				"h": 7.27,
+				"rund": 4,
+				"blick": 23.54
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Namen tippen", "unten"],
+			[1, 1, "s1", "Hier klicken", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Fertig. Die Akte ist offen, du kannst Bücher scannen."
+	},
+	"akteschliessen": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["akteschliessen-1", "akteschliessen-2"],
+		"stellen": {
+			"s0": {
+				"x": 30.08,
+				"y": 16.97,
+				"b": 3.05,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 31.61
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Hier klicken", "unten"],
+			[-1, 1, "", "", ""]
+		],
+		"ende": "Fertig. Die Theke ist leer."
+	},
+	"verlaengern": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["verlaengern-1", "verlaengern-2", "verlaengern-3", "verlaengern-4"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 85.76,
+				"y": 62.2,
+				"b": 2.71,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 87.12
+			},
+			"s2": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Ausweis scannen", "unten"],
+			[1, 1, "s1", "Hier klicken", "unten"],
+			[2, 2, "s2", "Das steht dann da", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Fertig. Das neue Datum steht in der Zeile."
+	},
+	"datum": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["datum-1", "datum-2", "datum-3", "datum-4", "datum-5"],
+		"stellen": {
+			"s0": {
+				"x": 80.34,
+				"y": 62.2,
+				"b": 2.71,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 81.69
+			},
+			"s1": {
+				"x": 56.53,
+				"y": 61.89,
+				"b": 13.56,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 63.31
+			},
+			"s2": {
+				"x": 77.12,
+				"y": 62.2,
+				"b": 2.71,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 78.47
+			},
+			"s3": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Hier klicken", "unten"],
+			[1, 1, "s1", "Neues Datum eintragen", "unten"],
+			[2, 2, "s2", "Hier klicken", "unten"],
+			[3, 3, "s3", "Das steht dann da", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Fertig. Das neue Datum steht in der Zeile."
+	},
+	"schaden": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["schaden-1", "schaden-2", "schaden-3", "schaden-4", "schaden-5", "schaden-6"],
+		"stellen": {
+			"s0": {
+				"x": 88.81,
+				"y": 62.2,
+				"b": 2.71,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 90.17
+			},
+			"s1": {
+				"x": 32.88,
+				"y": 46.21,
+				"b": 17.82,
+				"h": 3.64,
+				"rund": 4,
+				"blick": 41.79
+			},
+			"s2": {
+				"x": 33.05,
+				"y": 58.48,
+				"b": 33.9,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 50
+			},
+			"s3": {
+				"x": 33.05,
+				"y": 70.3,
+				"b": 33.9,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 50
+			},
+			"s4": {
+				"x": 60.08,
+				"y": 86.36,
+				"b": 6.87,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 63.51
+			},
+			"s5": {
+				"x": 36.44,
+				"y": 80.61,
+				"b": 32.54,
+				"h": 15.76,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Hier klicken", "unten"],
+			[1, 1, "s1", "Hier klicken", "oben"],
+			[2, 2, "s2", "Grund eintragen", "oben"],
+			[2, 3, "s3", "Betrag prüfen", "oben"],
+			[3, 3, "s4", "Hier klicken", "oben"],
+			[3, 4, "s5", "Das steht dann da", "oben"],
+			[-1, 5, "", "", ""]
+		],
+		"ende": "Fertig. Die Forderung steht unter „Gebühren & Schäden“."
+	},
+	"geraet": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["geraet-1", "geraet-2", "geraet-3", "geraet-4", "geraet-5"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s2": {
+				"x": 33.39,
+				"y": 46.97,
+				"b": 33.22,
+				"h": 12.73,
+				"rund": 4,
+				"blick": 50
+			},
+			"s3": {
+				"x": 50.61,
+				"y": 62.73,
+				"b": 15.66,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 58.44
+			},
+			"s4": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Ausweis scannen", "unten"],
+			[1, 1, "s1", "Gerät scannen", "unten"],
+			[2, 2, "s2", "Ist alles da?", "oben"],
+			[3, 2, "s3", "Hier klicken", "unten"],
+			[3, 3, "s4", "Das steht dann da", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Fertig. Das Gerät steht in der Liste."
+	},
+	"lehrkraft": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["lehrkraft-1", "lehrkraft-2", "lehrkraft-3", "lehrkraft-4"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s2": {
+				"x": 76.9,
+				"y": 44.17,
+				"b": 6.49,
+				"h": 4.24,
+				"rund": 4,
+				"blick": 80.15
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Ausweis scannen", "unten"],
+			[1, 1, "s1", "Buch scannen", "unten"],
+			[2, 2, "s2", "Keine Frist", "unten"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Fertig. Das Buch bleibt bei Karla Kreide, bis es zurückkommt."
+	},
+	"fremd": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["fremd-1", "fremd-2", "fremd-3", "fremd-4", "fremd-5"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 28.31,
+				"y": 14.55,
+				"b": 48.81,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 44.31
+			},
+			"s2": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s3": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch scannen", "unten"],
+			[0, 1, "s1", "Das steht dann da", "unten"],
+			[1, 2, "s2", "Dasselbe Buch noch einmal scannen", "unten"],
+			[1, 3, "s3", "Das steht dann da", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Fertig. Das Buch ist jetzt bei Mia."
+	},
+	"vorgemerkt": {
+		"b": 1180,
+		"h": 660,
+		"bilder": [
+			"vorgemerkt-1",
+			"vorgemerkt-2",
+			"vorgemerkt-3",
+			"vorgemerkt-4",
+			"vorgemerkt-5",
+			"vorgemerkt-6",
+			"vorgemerkt-7"
+		],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 31.02,
+				"y": 18.79,
+				"b": 37.97,
+				"h": 62.42,
+				"rund": 28,
+				"blick": 50
+			},
+			"s2": {
+				"x": 43.79,
+				"y": 69.7,
+				"b": 12.41,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 50
+			},
+			"s3": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s4": {
+				"x": 28.31,
+				"y": 14.55,
+				"b": 48.81,
+				"h": 6.67,
+				"rund": 4,
+				"blick": 44.31
+			},
+			"s5": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s6": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch scannen", "unten"],
+			[1, 1, "s1", "Für wen ist es?", "unten"],
+			[2, 1, "s2", "Hier klicken", "unten"],
+			[3, 2, "s3", "Noras Ausweis scannen", "unten"],
+			[3, 3, "s4", "Das steht dann da", "unten"],
+			[4, 4, "s5", "Buch scannen", "unten"],
+			[4, 5, "s6", "Das steht dann da", "oben"],
+			[-1, 6, "", "", ""]
+		],
+		"ende": "Fertig. Nora hat ihr Buch."
+	},
+	"blockiert": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["blockiert-1", "blockiert-2", "blockiert-3", "blockiert-4"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 31.02,
+				"y": 25.61,
+				"b": 37.97,
+				"h": 48.79,
+				"rund": 28,
+				"blick": 50
+			},
+			"s2": {
+				"x": 37.16,
+				"y": 61.06,
+				"b": 16.64,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 45.48
+			},
+			"s3": {
+				"x": 36.44,
+				"y": 86.67,
+				"b": 32.54,
+				"h": 9.7,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch scannen", "unten"],
+			[0, 1, "s1", "Lies den Grund", "unten"],
+			[1, 1, "s2", "Hier klicken", "unten"],
+			[2, 2, "s3", "Das steht dann da", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Fertig. Die Sperre ist weg, das Buch ist ausgeliehen."
+	},
+	"warnzeilen": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["warnzeilen-1", "warnzeilen-2", "warnzeilen-3", "warnzeilen-4", "warnzeilen-5"],
+		"stellen": {
+			"s0": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s1": {
+				"x": 28.31,
+				"y": 14.55,
+				"b": 48.81,
+				"h": 6.67,
+				"rund": 4,
+				"blick": 44.31
+			},
+			"s2": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s3": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch scannen", "unten"],
+			[0, 1, "s1", "Das steht dann da", "unten"],
+			[1, 2, "s2", "Dasselbe Buch noch einmal scannen", "unten"],
+			[1, 3, "s3", "Das steht dann da", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Fertig. Das Buch ist zurück, die Zeile ist weg."
+	},
+	"stapel": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["stapel-1", "stapel-2", "stapel-3", "stapel-4", "stapel-5"],
+		"stellen": {
+			"s0": {
+				"x": 69.49,
+				"y": 4.55,
+				"b": 14.2,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 76.59
+			},
+			"s1": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s2": {
+				"x": 36.44,
+				"y": 86.67,
+				"b": 32.54,
+				"h": 9.7,
+				"rund": 4,
+				"blick": 52.71
+			},
+			"s3": {
+				"x": 69.49,
+				"y": 4.55,
+				"b": 14.2,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 76.59
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Hier klicken", "unten"],
+			[1, 1, "s1", "Buch scannen", "unten"],
+			[1, 2, "s2", "Das steht dann da", "oben"],
+			[2, 3, "s3", "Hier klicken", "unten"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Fertig. Die Theke ist wieder wie am Anfang."
+	},
+	"ohnenetz": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["ohnenetz-1", "ohnenetz-2", "ohnenetz-3", "ohnenetz-4", "ohnenetz-5", "ohnenetz-6"],
+		"stellen": {
+			"s0": {
+				"x": 0,
+				"y": 0,
+				"b": 100,
+				"h": 6.82,
+				"rund": 4,
+				"blick": 16
+			},
+			"s1": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s2": {
+				"x": 36.44,
+				"y": 83.64,
+				"b": 32.54,
+				"h": 12.73,
+				"rund": 4,
+				"blick": 52.71
+			},
+			"s3": {
+				"x": 7.46,
+				"y": 3.64,
+				"b": 61.02,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 23.46
+			},
+			"s4": {
+				"x": 36.44,
+				"y": 87.88,
+				"b": 32.54,
+				"h": 8.48,
+				"rund": 4,
+				"blick": 52.71
+			},
+			"s5": {
+				"x": 0,
+				"y": 0,
+				"b": 100,
+				"h": 6.82,
+				"rund": 4,
+				"blick": 16
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Das steht oben", "unten"],
+			[1, 0, "s1", "Ausweis scannen", "unten"],
+			[1, 1, "s2", "Das steht dann da", "oben"],
+			[2, 2, "s3", "Buch scannen", "unten"],
+			[2, 3, "s4", "Das steht dann da", "oben"],
+			[3, 4, "s5", "Das steht oben", "unten"],
+			[-1, 5, "", "", ""]
+		],
+		"ende": "Fertig. Die Verbindung ist zurück, alles ist gebucht."
+	},
+	"nachbuchen": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["nachbuchen-1", "nachbuchen-2", "nachbuchen-3", "nachbuchen-4"],
+		"stellen": {
+			"s0": {
+				"x": 71.57,
+				"y": 0.91,
+				"b": 10.26,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 76.7
+			},
+			"s1": {
+				"x": 18.81,
+				"y": 53.98,
+				"b": 62.37,
+				"h": 20.68,
+				"rund": 4,
+				"blick": 34.81
+			},
+			"s2": {
+				"x": 73.49,
+				"y": 61.86,
+				"b": 6.34,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 76.66
+			},
+			"s3": {
+				"x": 77.8,
+				"y": 34.77,
+				"b": 2.71,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 79.15
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Hier klicken", "unten"],
+			[1, 1, "s1", "Buch, Person und was geschah", "oben"],
+			[2, 1, "s2", "Hier klicken", "unten"],
+			[3, 2, "s3", "Hier klicken", "unten"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Fertig. Das Band ist weg."
+	},
+	"titelweg": {
+		"titel": "So kommst du hin",
+		"b": 1180,
+		"h": 660,
+		"bilder": ["t1-menue", "t2-katalog", "t3-liste", "t4-formular"],
+		"stellen": {
+			"menue": {
+				"x": 1.02,
+				"y": 31.52,
+				"b": 18.9,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 12
+			},
+			"reiter": {
+				"x": 33.23,
+				"y": 3.64,
+				"b": 8.91,
+				"h": 4.85,
+				"rund": 6,
+				"blick": 38
+			},
+			"titel": {
+				"x": 35.15,
+				"y": 75.38,
+				"b": 5.52,
+				"h": 3.03,
+				"rund": 6,
+				"blick": 40
+			}
+		},
+		"schritte": [
+			"Klick links im Menü auf „Medienkatalog“.",
+			"Klick oben auf „Titel-Verwaltung“.",
+			"Klick auf den Titel."
+		],
+		"staende": [
+			[0, 0, "menue", "Hier klicken", "unten"],
+			[1, 1, "reiter", "Hier klicken", "unten"],
+			[2, 2, "titel", "Hier klicken", "unten"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Da bist du: „Titel bearbeiten“ ist offen."
+	}
+}

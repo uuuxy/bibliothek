@@ -34,7 +34,8 @@
 		shield: 'verified_user',
 		key: 'key',
 		label: 'label',
-		cog: 'settings'
+		cog: 'settings',
+		help: 'help'
 	};
 
 	const symbol = $derived(symbole[name]);

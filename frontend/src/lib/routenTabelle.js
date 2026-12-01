@@ -32,5 +32,16 @@ export const pfadJeBildschirm = {
 	'system-logs': '/system-logs',
 	berechtigungen: '/berechtigungen',
 	'druck-center': '/druck-center',
+	hilfe: '/hilfe',
 	kiosk: '/kiosk'
+};
+
+// Unteransichten ohne eigenen Menüpunkt erben die Regel ihrer Elternansicht. Ganz ohne
+// Prüfung öffneten sich /medienkatalog/buch/{id} und /statistiken/renner über die URL-Zeile
+// jedem angemeldeten Benutzer; Daten flössen keine (die Endpunkte antworten mit 403), aber
+// eine Lehrkraft landete auf einer leeren, defekt wirkenden Seite statt in ihrem Portal.
+/** @type {Record<string, string>} */
+export const unteransichtBrauchtBildschirm = {
+	book_detail: 'media_catalog',
+	stats_detail: 'stats'
 };

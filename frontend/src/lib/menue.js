@@ -1,4 +1,6 @@
 import { DRUCK_RECHTE } from './components/etiketten/druckCenterReiter.js';
+import { HILFE_RECHTE } from './components/hilfe/hilfeRechte.js';
+import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
 
 /**
  * @typedef {Object} MenuItem
@@ -55,16 +57,6 @@ export function darfSehen(item, currentUser) {
 
 	return !!item.permission && hatRecht(currentUser, item.permission);
 }
-
-// Unteransichten ohne eigenen Menüpunkt erben die Regel ihrer Elternansicht. Ganz ohne
-// Prüfung öffneten sich /medienkatalog/buch/{id} und /statistiken/renner über die URL-Zeile
-// jedem angemeldeten Benutzer; Daten flössen keine (die Endpunkte antworten mit 403), aber
-// eine Lehrkraft landete auf einer leeren, defekt wirkenden Seite statt in ihrem Portal.
-/** @type {Record<string, string>} */
-const unteransichtBrauchtBildschirm = {
-	book_detail: 'media_catalog',
-	stats_detail: 'stats'
-};
 
 /**
  * Die Tab-IDs, die dieser Benutzer laut Navigation öffnen darf.
@@ -258,5 +250,7 @@ export const menueGruppen = [
 				permission: 'create_reservations'
 			}
 		]
-	}
+	},
+	// Ganz unten und ohne Überschrift: M1, Help & feedback: „Place ‚Help‘ as the last item“.
+	{ name: '', items: [{ id: 'hilfe', label: 'Hilfe', icon: 'help', permissions: HILFE_RECHTE }] }
 ];
