@@ -5,8 +5,7 @@
 	import { melde } from '../../../inventur/lib/store.svelte.js';
 	import Icon from '../ui/Icon.svelte';
 	import AusleiheRueckgabe from './AusleiheRueckgabe.svelte';
-	import BuchCover from '../ui/BuchCover.svelte';
-	import CoverVorschau from '../ui/CoverVorschau.svelte';
+	import ZeilenBild from '../ui/ZeilenBild.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
@@ -87,34 +86,13 @@
 					     sich, statt die Tabelle zu weiten. -->
 					<td class="w-full max-w-0">
 						<div class="flex items-center gap-3">
-							<!-- Das Miniaturbild lässt die Zeile wiedererkennen und öffnet die Großansicht.
-							     Ein Gerät hat kein Cover: Es zeigt das Symbol der Geräteverwaltung in der
-							     Fläche des Covers, damit die Titel bündig bleiben (M3 Lists: „A leading icon
-							     should provide a quick visual cue that relates to the item's label text“). -->
-							{#if book.ist_geraet}
-								<span
-									class="flex h-14 aspect-2/3 shrink-0 items-center justify-center text-on-surface-variant"
-								>
-									<Icon name="devices" />
-								</span>
-							{:else}
-								<div class="flex shrink-0">
-									<CoverVorschau
-										isbn={book.isbn || ''}
-										coverUrl={book.cover_url || ''}
-										titel={book.titel}
-									>
-										<BuchCover
-											coverUrl={book.cover_url || ''}
-											isbn={book.isbn || ''}
-											titel={book.titel}
-											groesse="liste"
-											dekorativ
-											nurGespeichert
-										/>
-									</CoverVorschau>
-								</div>
-							{/if}
+							<!-- Ein Gerät hat kein Cover: Es zeigt das Symbol der Geräteverwaltung. -->
+							<ZeilenBild
+								titel={book.titel}
+								coverUrl={book.cover_url || ''}
+								isbn={book.isbn || ''}
+								symbol={book.ist_geraet ? 'devices' : ''}
+							/>
 							<!-- Abgeschnitten statt überlappend: Reicht die Breite nicht einmal für das
 							     Kennzeichen, ragt es nicht in die Spalte daneben. -->
 							<div class="flex min-w-0 items-center gap-3 overflow-hidden">
