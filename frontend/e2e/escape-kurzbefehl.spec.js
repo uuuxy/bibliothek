@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
 	uiLogin,
+	seedBenutzer,
 	seedSQL,
 	uniqueSuffix,
 	menuepunkt,
@@ -45,6 +46,27 @@ test('Escape außerhalb von Eingabefeldern führt weiter zur Ausleihe', async ({
 	await page.keyboard.press('Escape');
 
 	await expect(page.locator('#omnibox-input')).toBeVisible();
+});
+
+// Wer die Theke nicht hat, bleibt, wo er ist. Der Wechsel dorthin und zurück baute „Mein Portal“ neu
+// auf: Der offene Reiter war weg, und was in seinen Feldern stand.
+test('Escape lässt eine Lehrkraft in ihrem Reiter', async ({ page }) => {
+	const email = 'e2e-escape-kollegium@test.local';
+	seedBenutzer(email, 'kollegium');
+	await uiLogin(page, email);
+	const reiter = page.getByRole('tab', { name: 'Schulbücher' });
+	await reiter.click();
+	await expect(reiter).toHaveAttribute('aria-selected', 'true');
+
+	await page.locator('body').click({ position: { x: 5, y: 5 } });
+	await page.keyboard.press('Escape');
+	// Ein Seitenwechsel käme mit dem nächsten Bild; erst danach zählt, dass er ausblieb.
+	await page.evaluate(
+		() => new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)))
+	);
+
+	await expect(reiter).toHaveAttribute('aria-selected', 'true');
+	await expect(page).toHaveURL(/\/kollegium-portal$/);
 });
 
 // Nur Escape führt zur Ausleihe. Eine andere Taste außerhalb eines Feldes, etwa ein Zeichen des

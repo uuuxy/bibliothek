@@ -91,6 +91,8 @@
 		function beiTaste(e) {
 			if (e.key !== 'Escape' || uiStore.activeTab === 'kiosk') return;
 			if (escapeGehoertJemandAnderem(e)) return;
+			// Wer die Theke nicht hat, bleibt: Hin und zurück baute die Seite neu auf.
+			if (!erlaubteBildschirme(authStore.currentUser).has('kiosk')) return;
 			uiStore.activeTab = 'kiosk';
 		}
 		function beiVerlaufswechsel() {
