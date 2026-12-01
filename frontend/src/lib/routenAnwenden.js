@@ -30,6 +30,7 @@ export function applyPathToState(path) {
 	// Die Signaturen sind ein Reiter von „Systematik & Schlagworte“; ein alter Link führt dorthin.
 	if (path === '/signaturen') {
 		uiStore.activeTab = 'systematik';
+		appState.systematikReiter = 'signaturen';
 		return;
 	}
 	// Bestandsbücher und Bestellberichte sind Reiter von „Berichte“; ein alter Link führt dorthin.
