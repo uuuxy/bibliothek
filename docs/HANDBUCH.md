@@ -245,8 +245,8 @@ Printer“ (Datacard); „Microsoft XPS Document Writer“ schreibt nur eine Dat
 ## Klassensätze
 
 Welche Klasse hat welche Lektüre? Klasse suchen, _Klassensatz anlegen_: Bücher und Zielklasse
-wählen, speichern. Zur Wahl stehen die Klassen der Schüler und die mit einer Buchliste; neue Klassen
-kommen mit dem LUSD-Abgleich. Der Papierkorb an einer Klasse löscht nur ihre Buchliste.
+wählen, speichern. Zur Wahl stehen die Klassen der aktiven Schüler und die mit einer Buchliste; neue
+Klassen kommen mit dem LUSD-Abgleich. Der Papierkorb an einer Klasse löscht nur ihre Buchliste.
 Reservierungen aus dem Kollegium stehen im Bestellwesen (§4).
 
 Die Liste ergänzt sich von selbst: Hat mehr als die Hälfte einer Klasse (mindestens fünf Kinder)
