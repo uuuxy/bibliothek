@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 30.11.2026
+Stand: 01.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -103,6 +103,8 @@ Nur, was kein Test leisten kann.
   Testserver dieselben 693 Titel viermal am Tag.
 - [x] Gedankenstrich in PDF, Mail und Protokoll des Servers: dieselbe Regel wie in
   Oberfläche und Meldungen.
+- [ ] Hilfe: die übrigen Kapitel am Programm prüfen, bebildern und zuschalten; heute stehen darin
+  die Ausleihe und „Titel bearbeiten“. (5.217)
 
 ### Termin
 
@@ -131,6 +133,18 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
 die Übernahme aus Littera mit.
+
+### 5.217 Die übrigen Kapitel der Hilfe
+
+In der Hilfe stehen 17 Blätter zur Ausleihe und vier zu „Titel bearbeiten“. Für die übrigen Kapitel
+gibt es 118 Blätter als Entwurf; keins davon ist am Programm geprüft, und ungeprüft kommt keins
+hinein. Es fehlen unter anderem Mahnwesen, Leserdatei, Druck-Center, Bestellungen, Inventur,
+Berichte und Systematik & Schlagworte.
+
+Nächster Schritt: je Kapitel jeden Handgriff an einer Wegwerf-Instanz mit erfundenen Namen
+nachstellen ([SECURITY.md](SECURITY.md)) und dort die Bilder aufnehmen. Ein Kapitel heißt wie sein
+Menüpunkt (`hilfeInhalt.test.js`); die Entwürfe führen Signaturen und Fächer noch unter
+Medienkatalog, Schlagworte unter Einstellungen und die Blätter von „Berichte“ in zwei Kapiteln.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
