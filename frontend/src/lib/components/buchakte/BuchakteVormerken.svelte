@@ -32,20 +32,25 @@
 	/** @type {string | null} */
 	let legtAn = $state(null);
 
+	// Enter im Feld sucht auch, während eine Suche läuft: Nur die jüngste schreibt.
+	let suchNr = 0;
 	async function sucheLeser() {
+		const nr = ++suchNr;
 		treffer = [];
 		suchFehler = '';
 		gesucht = '';
 		const text = suche;
-		if (!text.trim()) return;
-		isSearching = true;
+		isSearching = !!text.trim();
+		if (!isSearching) return;
 		try {
-			treffer = await sucheSchuelerFuerVormerkung(text);
+			const gefunden = await sucheSchuelerFuerVormerkung(text);
+			if (nr !== suchNr) return;
+			treffer = gefunden;
 			gesucht = text;
 		} catch (e) {
-			suchFehler = fehlertext(e);
+			if (nr === suchNr) suchFehler = fehlertext(e);
 		} finally {
-			isSearching = false;
+			if (nr === suchNr) isSearching = false;
 		}
 	}
 
