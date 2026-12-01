@@ -25,6 +25,14 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		expect(currentTargetPath()).toBe('/systematik');
 	});
 
+	// „Zurück“ des Browsers auf das alte Lesezeichen, während ein anderer Reiter offen ist.
+	it('führt auch dann auf „Signaturen“, wenn dort ein anderer Reiter offen ist', () => {
+		applyPathToState('/signaturen');
+		appState.systematikReiter = 'schlagworte';
+		applyPathToState('/signaturen');
+		expect(appState.systematikReiter).toBe('signaturen');
+	});
+
 	it('die eigene Adresse führt auf denselben Bildschirm', () => {
 		applyPathToState('/systematik');
 		expect(uiStore.activeTab).toBe('systematik');
