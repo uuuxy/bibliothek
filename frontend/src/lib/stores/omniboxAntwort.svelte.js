@@ -27,6 +27,7 @@ function leserMitKlasse(leser) {
  * @param {{
  *   leseLeser: () => any,
  *   ladeLeser: (leser: any, abholbereit?: {titel: string, bereitgestellt_bis?: string}[]) => void,
+ *   nimmAusDemAbholfach: (titel: string) => void,
  *   leseSchnellrueckgabe: () => boolean,
  *   setzeFremdrueckgabe: (hinweis: {vorbesitzerName: string}) => void,
  *   leseAusgabeHinweise: () => import('../utils/ausgabeHinweise.js').AusgabeHinweis[],
@@ -42,6 +43,7 @@ function leserMitKlasse(leser) {
 export function erzeugeOmniboxAntwort({
 	leseLeser,
 	ladeLeser,
+	nimmAusDemAbholfach,
 	leseSchnellrueckgabe,
 	setzeFremdrueckgabe,
 	leseAusgabeHinweise,
@@ -134,6 +136,7 @@ export function erzeugeOmniboxAntwort({
 		// Fremdrückgabe, und eine Zeile über dem Konto sagt, was.
 		const neu = ausgabeHinweiseAus(daten, leseLeser()?.vorname);
 		setzeAusgabeHinweise([...ohneExemplar(leseAusgabeHinweise(), daten.book?.id), ...neu]);
+		nimmAusDemAbholfach(daten.book?.titel);
 		const mitHinweis = neu.length > 0;
 		leuchteBildschirm(mitHinweis ? 'warning' : 'success');
 		spieleErfolgston('ausleihe');

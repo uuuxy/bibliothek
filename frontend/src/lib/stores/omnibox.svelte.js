@@ -44,9 +44,8 @@ export function erzeugeOmniboxStore() {
 	// ein anderer Leser kommt: Beim Bücherstapel nähme sonst der nächste Scan sie nach einer Sekunde.
 	let ausgabeHinweise = $state(/** @type {any[]} */ ([]));
 	let vormerkungHinweis = $state(/** @type {{titel?: string, user?: string} | null} */ (null));
-	// Die abholbereiten Vormerkungen des geladenen Lesers, damit an der Theke ins Abholfach
-	// gegriffen wird, solange er davorsteht. Jeder Scan, der einen Leser lädt, überschreibt sie
-	// (?? []), sonst bliebe der Hinweis des vorigen stehen.
+	// Was für den geladenen Leser im Abholfach liegt. Jeder Scan, der einen Leser lädt, überschreibt
+	// es (?? []), sonst bliebe der Hinweis des vorigen stehen; die Ausleihe eines Titels nimmt ihn weg.
 	let abholbereit = $state(/** @type {{titel: string, bereitgestellt_bis?: string}[]} */ ([]));
 	/**
 	 * Geräte-Scan mit Zubehör: Der Server unterbricht mit type=geraet_check und
@@ -89,6 +88,7 @@ export function erzeugeOmniboxStore() {
 			aktiverLeser = leser;
 			abholbereit = fach ?? [];
 		},
+		nimmAusDemAbholfach: (titel) => (abholbereit = abholbereit.filter((v) => v.titel !== titel)),
 		leseSchnellrueckgabe: () => schnellrueckgabe,
 		setzeFremdrueckgabe: (hinweis) => (letzteFremdrueckgabe = hinweis),
 		leseAusgabeHinweise: () => ausgabeHinweise,

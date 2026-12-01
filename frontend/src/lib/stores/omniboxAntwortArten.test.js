@@ -90,6 +90,27 @@ describe('Theke: ein Leser wird geladen', () => {
 });
 
 describe('Theke: Ausleihe', () => {
+	// Bliebe der Titel stehen, suchte die Theke ein Buch im Abholfach, das das Kind schon hat.
+	it('nimmt den Titel aus dem Abholfach-Hinweis, der Rest bleibt', async () => {
+		const store = neuerStore();
+		const fach = [{ titel: 'Mathe 7' }, { titel: 'Momo' }];
+		await scanne(store, { type: 'student', student: IDA, abholbereit: fach });
+
+		await scanne(store, { type: 'ausleihe', book: { titel: 'Mathe 7' } });
+
+		expect(store.abholbereit).toEqual([{ titel: 'Momo' }]);
+	});
+
+	it('lässt das Abholfach bei einem anderen Buch und bei einem Gerät stehen', async () => {
+		const store = neuerStore();
+		await scanne(store, { type: 'student', student: IDA, abholbereit: [{ titel: 'Mathe 7' }] });
+
+		await scanne(store, { type: 'ausleihe', book: { titel: 'Momo' } });
+		await scanne(store, { type: 'ausleihe', geraet: { modellname: 'Tablet' } });
+
+		expect(store.abholbereit).toEqual([{ titel: 'Mathe 7' }]);
+	});
+
 	it('nennt Titel und Vornamen und lädt die Akte neu', async () => {
 		const store = neuerStore(IDA);
 
