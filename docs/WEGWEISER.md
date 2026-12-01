@@ -1,6 +1,6 @@
 # Wegweiser — wo steht was
 
-Stand: 25.10.2026
+Stand: 02.12.2026
 
 Eine Seite für den Einstieg in den Code: der Weg einer Anfrage, vom Menüpunkt zum Ordner und
 für häufige Änderungen die Stelle. Warum etwas so gebaut ist, steht in
@@ -38,12 +38,13 @@ die Beschreibung ihres Themas, die übrigen Dateien des Ordners je eine Sache.
 | Medienkatalog, Klassensätze             | `components/katalog/Medienkatalog.svelte`, `components/leser/Schulklassen.svelte`                                                                       | `internal/api/katalog/katalog.go`           |
 | Buchakte                                | `components/buchakte/Buchakte.svelte`                                                                                                                   | `internal/api/katalog/katalog.go`           |
 | Systematik & Schlagworte                | `components/systematik/Systematik.svelte`, `components/signaturen/Signaturen.svelte`                                                                    | `internal/api/katalog/katalog.go`           |
-| Berichte                                | `components/berichte/Berichte.svelte`, `components/bestand/Bestandsbuch.svelte`                                                                         | `internal/api/katalog/katalog.go`           |
+| Berichte: Zugangs- und Abgangsbuch      | `components/berichte/Berichte.svelte`, `components/bestand/Bestandsbuch.svelte`                                                                         | `internal/api/katalog/katalog.go`           |
+| Berichte: Bestellberichte               | `components/berichte/Berichte.svelte`, `components/bestellungen/BestellBerichte.svelte`                                                                 | `internal/api/bestellung/bestellung.go`     |
 | Druck-Center                            | `components/etiketten/DruckCenter.svelte`                                                                                                               | `internal/api/druck/druck.go`               |
 | Leserdatei, Leserakte                   | `components/leser/Schuelerdatei.svelte`, `components/leserakte/Leserakte.svelte`                                                                        | `internal/api/leser/leser.go`               |
 | Schaden, Forderung, Bescheid            | `components/leserakte/SchadenMeldenDialog.svelte`, `components/leserakte/LeserGebuehrenKarte.svelte`, `components/leserakte/LeserBescheideKarte.svelte` | `internal/api/schaden/schaden.go`           |
 | Mahnwesen, Abgänger                     | `components/mahnwesen/Mahnwesen.svelte`, `components/leser/Abgaenger.svelte`                                                                            | `internal/api/mahnwesen/mahnwesen.go`       |
-| Bestellungen, Bestellberichte           | `components/bestellungen/Bestellwesen.svelte`, `components/bestellungen/BestellBerichte.svelte`                                                         | `internal/api/bestellung/bestellung.go`     |
+| Bestellungen                            | `components/bestellungen/Bestellwesen.svelte`                                                                                                           | `internal/api/bestellung/bestellung.go`     |
 | Inventur                                | `components/inventur/Inventur.svelte`                                                                                                                   | `internal/api/inventurlauf/inventurlauf.go` |
 | Schuljahreswechsel (LMF-Plan)           | `components/lmfplan/LmfPlan.svelte`                                                                                                                     | `internal/api/lernmittel/lernmittel.go`     |
 | Benutzer & Rechte                       | `components/benutzer/Berechtigungen.svelte`                                                                                                             | `internal/api/benutzer/benutzer.go`         |
