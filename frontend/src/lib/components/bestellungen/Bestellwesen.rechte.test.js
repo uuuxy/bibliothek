@@ -1,0 +1,106 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/svelte';
+
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	apiGet: vi.fn(async () => []),
+	apiPost: vi.fn(),
+	apiFetch: vi.fn(async () => ({ ok: true, json: async () => ({}) }))
+}));
+
+import { apiGet, apiPost } from '../../apiFetch.js';
+import { authStore } from '../../stores/authStore.svelte.js';
+import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
+import Bestellwesen from './Bestellwesen.svelte';
+
+const FEHLT = {
+	id: 't1',
+	titel: 'Physik 8',
+	isbn: '9783120000033',
+	gesamt_bestand: 1,
+	bedarf: 2,
+	fehlen: 1
+};
+const LIEFERUNG = {
+	id: 'b1',
+	supplierName: 'Händler',
+	date: '30.09.2026',
+	mit_bestaetigung: true,
+	items: [
+		{ titel_id: 't1', titel: 'Titel A', isbn: '', cover_url: '', menge: 1, exemplar_ids: ['e1'] }
+	]
+};
+
+/** @param {string[]} permissions */
+function seiteMit(permissions) {
+	authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+	return render(Bestellwesen);
+}
+
+const vorher = authStore.currentUser;
+beforeEach(() => {
+	vi.mocked(apiGet).mockImplementation(async (url) => {
+		if (url === '/api/bestellungen')
+			return {
+				zeilen: [FEHLT],
+				kinder: 600,
+				kinder_mit_schulbuch: 540,
+				ausgeschaltet: false
+			};
+		return url === '/api/bestellungen/zulauf' ? [LIEFERUNG] : [];
+	});
+	bestellStore.cart = [];
+	for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
+});
+afterEach(() => {
+	authStore.currentUser = vorher;
+});
+
+// Die Seite geht mit view_orders auf. Titel anlegen, Signatur, Lernmittel und Bestellen verlangen am
+// Server create_orders: Ohne das Recht standen Suche, Warenkorb und „hinzufügen“ da, und der Klick
+// endete mit einer Ablehnung.
+describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
+	it('mit create_orders stehen Suche, Zusammenfassung und „hinzufügen“ da', async () => {
+		seiteMit(['view_orders', 'create_orders']);
+
+		expect(await screen.findByRole('button', { name: '1 hinzufügen: Physik 8' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Weitere Aktionen zu Physik 8' })).toBeTruthy();
+		expect(screen.getByLabelText('Titel suchen & hinzufügen')).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Zusammenfassung' })).toBeTruthy();
+	});
+
+	it('ohne create_orders steht der Bestellbedarf allein da, ohne Knöpfe zum Bestellen', async () => {
+		seiteMit(['view_orders']);
+
+		expect(await screen.findByText('Physik 8')).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'PDF-Bestellliste' })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /hinzufügen/ })).toBeNull();
+		expect(screen.queryByRole('button', { name: /Weitere Aktionen/ })).toBeNull();
+		expect(screen.queryByLabelText('Titel suchen & hinzufügen')).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Zusammenfassung' })).toBeNull();
+		expect(screen.queryByText('Warenkorb')).toBeNull();
+	});
+});
+
+// „Etiketten drucken“ öffnet im Druck-Center den Reiter „Buch-Etiketten“. Ohne dessen Rechte sprang
+// der Klick auf einen anderen Reiter oder zur Theke.
+describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
+	it.each([
+		['mit dem Recht auf die Etiketten', ['view_books', 'edit_books'], 'Etiketten drucken'],
+		['ohne das Recht auf die Etiketten', ['view_books'], undefined]
+	])('%s', async (_name, zusatz, aktion) => {
+		vi.mocked(apiPost).mockResolvedValue({
+			received_items: [{ id: 'e1', barcode_id: 'B-1', etikett_gedruckt: false }]
+		});
+		seiteMit(['view_orders', 'create_orders', ...zusatz]);
+		await fireEvent.click(await screen.findByRole('tab', { name: /^Wareneingang/ }));
+		await fireEvent.click(await screen.findByRole('checkbox', { name: 'Titel A auswählen' }));
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
+
+		await vi.waitFor(() => expect(snackbars.toasts).toHaveLength(1));
+		expect(snackbars.toasts[0].message).toContain('braucht noch ein Etikett');
+		expect(snackbars.toasts[0].aktion?.label).toBe(aktion);
+	});
+});

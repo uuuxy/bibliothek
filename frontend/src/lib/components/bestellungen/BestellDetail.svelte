@@ -26,6 +26,7 @@
 	import { mittelBeschriftung } from './mittel.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
+	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
 	import Icon from '../ui/Icon.svelte';
 	import { formatEuro, anzahlText, formatDatum } from '../../utils/format.js';
 
@@ -44,6 +45,11 @@
 	/** Die Position, deren Preis gerade geändert wird; null, solange der Dialog zu ist. */
 	let preisPosition = $state(/** @type {any} */ (null));
 	const darfKorrigieren = $derived(hatRecht(authStore.currentUser, 'create_orders'));
+	// Ein Sprung auf eine Seite ohne das Recht endete an der Theke.
+	const darfNachdruck = $derived(
+		rechteDesReiters('nachdruck').every((recht) => hatRecht(authStore.currentUser, recht))
+	);
+	const darfTitel = $derived(hatRecht(authStore.currentUser, 'view_books'));
 	/** @type {HTMLElement | undefined} */
 	let wurzel = $state();
 	// Der Block zur gescheiterten Mail verschwindet, wenn der Händler bestätigt.
@@ -152,8 +158,8 @@
 			<BestellDetailPositionen
 				positionen={bestellung.positionen}
 				euro={formatEuro}
-				onNachdruck={zumNachdruck}
-				onTitel={zumTitel}
+				onNachdruck={darfNachdruck ? zumNachdruck : undefined}
+				onTitel={darfTitel ? zumTitel : undefined}
 				darfPreis={darfKorrigieren}
 				onPreis={(p) => (preisPosition = p)}
 			/>

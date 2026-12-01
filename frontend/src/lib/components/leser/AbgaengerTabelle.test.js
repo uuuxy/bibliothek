@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, fireEvent } from '@testing-library/svelte';
 import AbgaengerTabelle from './AbgaengerTabelle.svelte';
+import { authStore } from '../../stores/authStore.svelte.js';
 
 // Drei Zustände, ein Bildschirmbereich. Der E2E-Test kann nur den Zustand sehen, den der
 // Kalender gerade hergibt (Saison Mai bis Juli) — hier stehen alle drei nebeneinander,
@@ -18,6 +19,31 @@ const zeile = {
 };
 
 describe('AbgaengerTabelle', () => {
+	beforeEach(() => (authStore.currentUser = /** @type {any} */ ({ rolle: 'admin' })));
+	afterEach(() => (authStore.currentUser = null));
+
+	// Die Liste geht mit view_graduates auf, die Akte mit view_students. Ohne das Recht sprang der
+	// Klick auf die Zeile zurück auf die Startseite.
+	it.each([
+		[['view_graduates'], false],
+		[['view_graduates', 'view_students'], true]
+	])('mit %j öffnet die Zeile die Akte: %s', async (permissions, oeffnet) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		const onProfil = vi.fn();
+		const { container, getByText, queryByRole } = render(AbgaengerTabelle, {
+			zeilen: [zeile],
+			leer: false,
+			fenster: saison,
+			onProfil
+		});
+
+		expect(Boolean(queryByRole('button', { name: /Anna Test/ }))).toBe(oeffnet);
+		expect(container.querySelector('tbody tr')?.hasAttribute('tabindex')).toBe(oeffnet);
+		await fireEvent.click(getByText('Anna Test'));
+		await fireEvent.keyDown(getByText('Anna Test'), { key: 'Enter' });
+		expect(onProfil).toHaveBeenCalledTimes(oeffnet ? 2 : 0);
+	});
+
 	// Eine Rückgabe am anderen Platz nimmt die Zeile heraus. Der Fokus rückt auf den Anfang des Inhalts
 	// und nicht auf die nächste Zeile: Ein Enter öffnete sonst die Akte eines anderen Kindes.
 	it('fällt die Zeile mit dem Fokus aus der Liste, rückt er auf den Anfang des Inhalts', async () => {

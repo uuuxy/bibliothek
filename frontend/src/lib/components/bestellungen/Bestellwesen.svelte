@@ -8,6 +8,7 @@
 
 	import BestellEntwurf from './BestellEntwurf.svelte';
 	import BestellZusammenfassung from './BestellZusammenfassung.svelte';
+	import Bestellbedarf from './Bestellbedarf.svelte';
 	import Wareneingang from './Wareneingang.svelte';
 	import BestellHistorie from './BestellHistorie.svelte';
 	import BestelllinkHinweis from './BestelllinkHinweis.svelte';
@@ -15,6 +16,17 @@
 	import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 	import AnliegenListe from './AnliegenListe.svelte';
 	import { resthoehe } from '../../actions/resthoehe.js';
+	import { hatRecht } from '../../menue.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
+	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
+
+	// Die Seite geht mit view_orders auf. Suchen, Warenkorb und Absenden laufen über Türen mit
+	// create_orders; wer nur ansehen darf, sieht den Bestellbedarf.
+	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
+	// Wer den Reiter „Buch-Etiketten“ nicht öffnen darf, landete mit dem Druck auf einer anderen Seite.
+	const darfEtiketten = $derived(
+		rechteDesReiters('labels').every((recht) => hatRecht(authStore.currentUser, recht))
+	);
 
 	let aktiverReiter = $state('bestellungen');
 
@@ -62,12 +74,14 @@
 			snackbars.addToast(
 				`Eingebucht. ${ohneEtikett.length} ${ohneEtikett.length === 1 ? 'Exemplar braucht' : 'Exemplare brauchen'} noch ein Etikett.`,
 				'success',
-				{
-					label: 'Etiketten drucken',
-					onClick: () => {
-						druckWarteschlange.copies = ohneEtikett;
-					}
-				}
+				darfEtiketten
+					? {
+							label: 'Etiketten drucken',
+							onClick: () => {
+								druckWarteschlange.copies = ohneEtikett;
+							}
+						}
+					: undefined
 			);
 		} else {
 			snackbars.addToast('Eingebucht.', 'success');
@@ -103,7 +117,9 @@
 		]}
 	/>
 
-	{#if aktiverReiter === 'bestellungen'}
+	{#if aktiverReiter === 'bestellungen' && !darfBestellen}
+		<Bestellbedarf vorschlaege={bestellStore.recommendations} />
+	{:else if aktiverReiter === 'bestellungen'}
 		{#key 'bestellungen'}
 			<!-- Aufteilung wie im Warenkorb des Google Store: breit die Bestellung mit dem
 			     Bestellbedarf darunter, daneben die Zusammenfassung. M3 Canonical layouts,

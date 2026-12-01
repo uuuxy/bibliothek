@@ -11,8 +11,15 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
 	import { ausleiheGesperrt } from './sperrStatus.js';
+	import { erlaubteBildschirme } from '../../menue.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
+
 	/** @type {{ zeilen: any[], leer: boolean, fenster: { offen: boolean, von: string, bis: string }, ladefehler?: string | null, onErneut?: () => void, onProfil: (student: any) => void }} */
 	let { zeilen, leer, fenster, ladefehler = null, onErneut = () => {}, onProfil } = $props();
+
+	// Die Liste geht mit view_graduates auf, die Akte mit view_students: Ohne das führte der Klick
+	// zurück auf die Startseite (wie „Im Mahnwesen bearbeiten“ der Statistik).
+	const akteOffen = $derived(erlaubteBildschirme(authStore.currentUser).has('students_dir'));
 
 	/** @type {HTMLElement | undefined} */
 	let liste = $state();
@@ -51,16 +58,18 @@
 			<tbody>
 				{#each zeilen as student (student.id)}
 					<tr
-						onclick={() => onProfil(student)}
-						onkeydown={(e) => {
-							if (e.key === 'Enter' || e.key === ' ') {
-								e.preventDefault();
-								onProfil(student);
-							}
-						}}
-						tabindex="0"
-						role="button"
-						class="cursor-pointer animate-slide-up"
+						onclick={akteOffen ? () => onProfil(student) : undefined}
+						onkeydown={akteOffen
+							? (e) => {
+									if (e.key === 'Enter' || e.key === ' ') {
+										e.preventDefault();
+										onProfil(student);
+									}
+								}
+							: undefined}
+						tabindex={akteOffen ? 0 : undefined}
+						role={akteOffen ? 'button' : undefined}
+						class="animate-slide-up {akteOffen ? 'cursor-pointer' : ''}"
 					>
 						<td>{student.klasse}</td>
 						<td class="font-medium">{student.vorname} {student.nachname}</td>
@@ -77,7 +86,9 @@
 							{#if ausleiheGesperrt(student)}
 								<span class="text-sm font-medium text-error">Sperre aktiv</span>
 							{/if}
-							<span class="sr-only">Profil anzeigen</span>
+							{#if akteOffen}
+								<span class="sr-only">Profil anzeigen</span>
+							{/if}
 						</td>
 					</tr>
 				{/each}

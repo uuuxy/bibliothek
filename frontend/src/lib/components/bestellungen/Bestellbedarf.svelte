@@ -13,6 +13,11 @@
 	import { offenerBedarf } from './bedarfFilter.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
+	/**
+	 * onAddToCart kommt nur mit dem Recht create_orders (Bestellwesen); ohne stehen „hinzufügen“ und
+	 * das Menü mit „Neue Auflage bestellen …“ nicht da.
+	 * @type {{ vorschlaege: any[], onAddToCart?: (titel: any, menge: any) => void }}
+	 */
 	let { vorschlaege, onAddToCart } = $props();
 	// Kam der Bedarf nicht, steht der Grund statt der leeren Liste da: „Kein Schulbuch fehlt" hieße,
 	// es sei nichts zu bestellen. Scheitert nur das Auffrischen, bleibt die Liste von vorhin stehen.
@@ -147,7 +152,11 @@
 		</div>
 		<ul class="divide-y divide-outline-variant">
 			{#each sichtbare as r (r.id)}
-				<BedarfZeile {r} {onAddToCart} onNeueAuflage={(z) => (neueAuflageFuer = z)} />
+				<BedarfZeile
+					{r}
+					{onAddToCart}
+					onNeueAuflage={onAddToCart ? (z) => (neueAuflageFuer = z) : undefined}
+				/>
 			{/each}
 		</ul>
 		{#if offene.length > maxVisible}
@@ -169,7 +178,7 @@
 		onbestellt={(titel) => {
 			const menge = neueAuflageFuer?.fehlen;
 			neueAuflageFuer = null;
-			onAddToCart(titel, menge);
+			onAddToCart?.(titel, menge);
 			bestellStore.loadRecommendations();
 		}}
 	/>
