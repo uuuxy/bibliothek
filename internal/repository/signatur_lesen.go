@@ -14,14 +14,15 @@ type SignaturGruppe struct {
 }
 
 // LadeSignaturGruppen liefert die Regaladressen mit Namen und Umfang: die der Titel und die
-// angelegten, die noch kein Titel trägt. Ausgesonderte Exemplare zählen nicht mit.
+// angelegten, die noch kein Titel trägt. Gezählt wird der Bestand, also weder ausgesonderte noch
+// bestellte Exemplare (SQLExemplarImBestand).
 func LadeSignaturGruppen(ctx context.Context, db Datenbank) ([]SignaturGruppe, error) {
 	regal := sqlSignaturRegaladresse("t.signatur")
 	rows, err := db.Query(ctx, `
 			WITH am_titel AS (
 				SELECT `+regal+` AS signatur,
 				       count(DISTINCT t.id) AS titel,
-				       count(e.id) FILTER (WHERE e.ist_ausgesondert = false) AS exemplare
+				       count(e.id) FILTER (WHERE `+SQLExemplarImBestand+`) AS exemplare
 				FROM buecher_titel t
 				LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
 				WHERE COALESCE(btrim(t.signatur), '') <> ''
@@ -47,8 +48,8 @@ func LadeSignaturGruppen(ctx context.Context, db Datenbank) ([]SignaturGruppe, e
 	return gruppen, rows.Err()
 }
 
-// SignaturTitel ist ein Titel der Regalansicht mit der Zahl seiner Exemplare und der davon
-// verliehenen.
+// SignaturTitel ist ein Titel der Regalansicht mit der Zahl seiner Exemplare im Bestand und der
+// davon verliehenen.
 type SignaturTitel struct {
 	TitelID   string
 	Signatur  string
@@ -72,20 +73,20 @@ func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, 
 			       COALESCE(t.autor, ''),
 			       COALESCE(t.isbn, ''),
 			       COALESCE(t.cover_url, ''),
-			       count(e.id) FILTER (WHERE e.ist_ausgesondert = false) AS exemplare,
+			       count(e.id) FILTER (WHERE %[1]s) AS exemplare,
 			       count(e.id) FILTER (
-			           WHERE e.ist_ausgesondert = false
+			           WHERE %[1]s
 			             AND EXISTS (SELECT 1 FROM ausleihen a
 			                         WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)
 			       ) AS verliehen
 			FROM buecher_titel t
 			LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
-			WHERE %s = btrim($1)
-			  AND (NOT $3 OR %s)
+			WHERE %[2]s = btrim($1)
+			  AND (NOT $3 OR %[3]s)
 			GROUP BY t.id, t.signatur, t.titel, t.autor, t.isbn, t.cover_url
 			ORDER BY btrim(t.signatur) COLLATE deutsch, t.titel COLLATE deutsch
 			LIMIT $2
-		`, sqlSignaturRegaladresse("t.signatur"), sqlHatCover("t.cover_url")), signatur, limit, nurMitCover)
+		`, SQLExemplarImBestand, sqlSignaturRegaladresse("t.signatur"), sqlHatCover("t.cover_url")), signatur, limit, nurMitCover)
 	if err != nil {
 		return nil, err
 	}
