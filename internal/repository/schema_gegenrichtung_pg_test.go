@@ -151,9 +151,9 @@ var fkAktionenBestand = []string{
 	"SET NULL  bestellungen_verlauf.lieferant_id -> lieferanten",
 	// Befragt: Elternteil ohne Löschweg (siehe CASCADE oben) — ruht.
 	"SET NULL  buecher_exemplare.bestellung_id -> bestellungen_verlauf",
-	// Befragt: Sauber. Der Lesepfad nimmt den Titel als *string (kein
+	// Befragt: Sauber. Der Lesepfad liest Kennung, ISBN und Cover mit COALESCE (kein
 	// NULL-Scan), und das Anliegen hält den Titeltext als eigene Abschrift
-	// (titel_text) — der Wunsch bleibt lesbar, wenn der Titel fällt (anliegen.go).
+	// (titel_text) — die Meldung bleibt lesbar, wenn der Titel fällt (anliegen.go).
 	"SET NULL  lehrer_anliegen.titel_id -> buecher_titel",
 	// Befragt: Genau dieser SET NULL machte die Forderung in der Rechnung
 	// unsichtbar, solange dort INNER JOIN stand.

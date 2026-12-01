@@ -252,6 +252,7 @@ describe('Problem melden im Portal', () => {
 		expect(gemeldet()).toEqual({
 			art: 'meldung',
 			titel_text: TITEL,
+			titel_id: 'titel-1',
 			klasse: '8G3',
 			kommentar: 'falsche Auflage'
 		});

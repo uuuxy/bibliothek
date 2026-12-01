@@ -25,8 +25,9 @@ describe('Problem melden', () => {
 		);
 	});
 
-	// Am Treffer ist das Buch gewählt: Sein Titel steht in der Meldung, nicht eine Eingabe.
-	it('schickt am Treffer den Titel des Buchs als Meldung', async () => {
+	// Am Treffer ist das Buch gewählt: Sein Titel steht in der Meldung, nicht eine Eingabe. Mit
+	// der Kennung zeigen die Listen das Cover.
+	it('schickt am Treffer den Titel des Buchs und seine Kennung als Meldung', async () => {
 		const nachSenden = vi.fn();
 		const meldung = erzeugeProblemMeldung(nachSenden);
 		meldung.oeffne('titel-1');
@@ -39,6 +40,7 @@ describe('Problem melden', () => {
 		expect(gesendet()).toEqual({
 			art: 'meldung',
 			titel_text: 'Markl Biologie 2',
+			titel_id: 'titel-1',
 			klasse: '8G3',
 			kommentar: 'falsche Auflage'
 		});
@@ -55,7 +57,7 @@ describe('Problem melden', () => {
 		meldung.form('titel-1').text = 'Seiten fehlen';
 
 		expect(await meldung.senden('titel-1', '  ')).toBe(true);
-		expect(gesendet().titel_text).toBe('Unbekannter Titel');
+		expect(gesendet()).toMatchObject({ titel_text: 'Unbekannter Titel', titel_id: 'titel-1' });
 	});
 
 	it('nimmt ohne Buch den Text aus „Worum geht es?"', async () => {
@@ -67,6 +69,8 @@ describe('Problem melden', () => {
 
 		expect(await meldung.senden(OHNE_BUCH)).toBe(true);
 		expect(gesendet().titel_text).toBe('die Bücher der 8G3');
+		// Kein Buch: Das Wort, unter dem das Formular geführt wird, ist keine Kennung.
+		expect(gesendet()).not.toHaveProperty('titel_id');
 	});
 
 	// Eine Meldung ohne Beschreibung nennt nur ein Buch; ohne Gegenstand nennt sie nichts.

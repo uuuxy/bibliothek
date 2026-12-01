@@ -94,6 +94,34 @@ func TestEigeneKlassensatzReservierungen_NotizUndZeitpunktKommenAn(t *testing.T)
 	}
 }
 
+// Beide Listen, die der Bibliothek und die eigene im Portal, nennen ISBN und Cover des Buchs unter
+// den Namen, die die Zeile der Oberfläche liest (ui/BuchZeile).
+func TestKlassensatzReservierungen_NennenDasBuch(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	lehrkraft := testdaten.LegeKollegiumskontoAn(t, pool, "eigene-buch@test.invalid")
+	titelID := testdaten.LegeTitelMitCoverUndAlterAn(t, pool, "Die Physiker", "Jug Due", true, 0)
+	if _, err := pool.Exec(ctx, `UPDATE buecher_titel SET isbn = '9783120000017' WHERE id = $1`, titelID); err != nil {
+		t.Fatalf("ISBN setzen: %v", err)
+	}
+	legeReservierungAn(t, pool, titelID, lehrkraft, "07B")
+
+	rec := httptest.NewRecorder()
+	srv.KlassensatzReservierungen()(rec, httptest.NewRequest(http.MethodGet, "/api/reservierungen/klassensatz", nil))
+	var bibliothek []map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &bibliothek); err != nil {
+		t.Fatalf("Antwort unlesbar: %v / %s", err, rec.Body.String())
+	}
+	for name, liste := range map[string][]map[string]any{
+		"Bibliothek": bibliothek, "Portal": eigeneReservierungen(t, srv, lehrkraft)} {
+		if len(liste) != 1 || liste[0]["isbn"] != "9783120000017" || liste[0]["cover_url"] != "https://cover.invalid/Die Physiker" {
+			t.Errorf("%s: %+v, erwartet eine Zeile mit ISBN und Cover", name, liste)
+		}
+	}
+}
+
 // eigeneReservierungen ruft die echte Tür mit der Sitzung der Lehrkraft auf.
 func eigeneReservierungen(t *testing.T, srv *Tueren, benutzerID string) []map[string]any {
 	t.Helper()

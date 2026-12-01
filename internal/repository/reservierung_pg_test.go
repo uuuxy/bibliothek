@@ -210,3 +210,52 @@ func TestZaehleTitelBestand_NurWasImBestandSteht(t *testing.T) {
 		t.Errorf("Bestand = %d, erwartet 2 (im Regal und gesperrt, ohne Bestellung und Aussonderung)", bestand)
 	}
 }
+
+// Die Liste der Bibliothek und die eigene im Portal zeigen das Cover des Buchs: Beide tragen die
+// Adresse und die ISBN, ohne die der Server ein Cover von außerhalb nicht ausliefert.
+func TestReservierungen_TragenCoverUndISBN(t *testing.T) {
+	pool := pgTestPool(t)
+	ctx := context.Background()
+	repo := NewReservierungsAbfragen(pool)
+	lehrkraft := legeEigenenBearbeiterAn(t, pool, "KSC-B")
+
+	const isbn, cover = "9783121500116", "https://covers.invalid/markl-1.jpg"
+	var mitCover, ohneCover string
+	if err := pool.QueryRow(ctx, `INSERT INTO buecher_titel (titel, isbn, cover_url)
+		VALUES ('KSC mit Cover', $1, $2) RETURNING id`, isbn, cover).Scan(&mitCover); err != nil {
+		t.Fatalf("Titel mit Cover: %v", err)
+	}
+	if err := pool.QueryRow(ctx, `INSERT INTO buecher_titel (titel)
+		VALUES ('KSC ohne Cover') RETURNING id`).Scan(&ohneCover); err != nil {
+		t.Fatalf("Titel ohne Cover: %v", err)
+	}
+	for _, titel := range []string{mitCover, ohneCover} {
+		if _, _, err := repo.LegeAn(ctx, titel, "8a", 1, nil, lehrkraft, nil); err != nil {
+			t.Fatalf("Reservierung: %v", err)
+		}
+	}
+
+	alle, err := repo.LadeAlle(ctx)
+	if err != nil {
+		t.Fatalf("LadeAlle: %v", err)
+	}
+	eigene, err := repo.LadeEigene(ctx, lehrkraft)
+	if err != nil {
+		t.Fatalf("LadeEigene: %v", err)
+	}
+	type buch struct{ isbn, cover string }
+	bibliothek, portal := map[string]buch{}, map[string]buch{}
+	for _, r := range alle {
+		bibliothek[r.TitelID] = buch{r.ISBN, r.CoverURL}
+	}
+	for _, r := range eigene {
+		portal[r.TitelID] = buch{r.ISBN, r.CoverURL}
+	}
+	for titel, erwartet := range map[string]buch{mitCover: {isbn, cover}, ohneCover: {}} {
+		for name, liste := range map[string]map[string]buch{"LadeAlle": bibliothek, "LadeEigene": portal} {
+			if got, da := liste[titel]; !da || got != erwartet {
+				t.Errorf("%s: %+v (in der Liste: %v), erwartet %+v", name, got, da, erwartet)
+			}
+		}
+	}
+}

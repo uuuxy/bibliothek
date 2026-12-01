@@ -10,8 +10,8 @@ export const OHNE_BUCH = 'ohne-buch';
  */
 
 /**
- * Formularzustand und Absenden von „Problem melden" — je Treffer ein Formular, dazu eines
- * ohne Buch (OHNE_BUCH). Der Zustand liegt hier und nicht in der Karte: Ändert sich die
+ * Formularzustand und Absenden von „Problem melden" — je Treffer ein Formular unter der Kennung
+ * des Titels, dazu eines ohne Buch (OHNE_BUCH). Der Zustand liegt hier und nicht in der Karte: Ändert sich die
  * Trefferliste, während jemand schreibt, hinge die Eingabe sonst an einer Karte, die es
  * nicht mehr gibt. Zustand in der Fabrik, kein Modul-Singleton — auf einem geteilten
  * Rechner darf die angefangene Meldung des vorigen Bedieners nicht in der nächsten Sitzung
@@ -61,8 +61,9 @@ export function erzeugeProblemMeldung(nachSenden) {
 		},
 
 		/**
-		 * Schickt die Meldung. Am Treffer ist `titel` das Buch; ohne Buch nennt das Feld
-		 * „Worum geht es?" den Gegenstand. Ohne Gegenstand oder Beschreibung geht nichts raus.
+		 * Schickt die Meldung. Am Treffer ist `titel` das Buch, seine Kennung geht mit; ohne Buch
+		 * nennt das Feld „Worum geht es?" den Gegenstand. Ohne Gegenstand oder Beschreibung geht
+		 * nichts raus.
 		 *
 		 * @param {string} key
 		 * @param {string} [titel]
@@ -84,6 +85,7 @@ export function erzeugeProblemMeldung(nachSenden) {
 					body: JSON.stringify({
 						art: 'meldung',
 						titel_text: titelText,
+						titel_id: titel === undefined ? undefined : key,
 						klasse: f.klasse.trim(),
 						kommentar: f.text.trim()
 					})
