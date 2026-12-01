@@ -12,7 +12,8 @@
 ~ scannen, zählen
 @ klick inventurscan
 1. Scanne jedes Buch im Regal in das Feld „Barcode scannen“. Oben steht, wie viele schon erfasst sind.
-* Ein verliehenes Buch im Regal bucht der Scan zurück.
+* Ein verliehenes Buch im Regal bucht der Scan zurück, wenn du die Theke bedienen darfst. Sonst steht nur ein Hinweis da.
+* Beim Abschluss bucht das Programm als Verlust, was im Bereich stehen musste und nicht gescannt ist. Verliehene Bücher und Bücher im Abholfach zählt es nicht mit.
 ## Inventur abschließen | Inventur › Inventur abschließen | inventory_scan+manage_inventory
 ~ fertig, Verlust, Fehlbestand
 @ klick inventurende

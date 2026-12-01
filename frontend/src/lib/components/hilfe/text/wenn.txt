@@ -28,4 +28,3 @@
 ~ E-Mail, nicht angekommen
 ! Mail nicht versendet: Öffne die Bestellung und klick auf „Erneut senden“.
 ! Die Mahnliste kommt bei niemandem an: Unter Einstellungen › Klassenleitungen fehlt die Lehrkraft der Klasse.
-! Rote Meldung „Kein Backup“: Klick auf „Betriebsbereitschaft öffnen“. Dort steht, was fehlt.

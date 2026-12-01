@@ -28,7 +28,7 @@
 = Schul-E-Mail: Pflicht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
 = Ausweisnummer: Leer lassen, dann vergibt das Programm eine.
 * Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“.
-* Eine Rolle bekommt die Person hier nicht, die vergibt der Administrator unter Benutzer & Rechte.
+* Eine Rolle bekommt die Person hier nicht, die vergibt man unter Benutzer & Rechte.
 ## Akte: Kopf | Leserdatei › Name anklicken | view_students
 ~ Leserakte, Schülerakte, Passbild, Foto
 @ karte aktekopf
