@@ -59,6 +59,8 @@
 	}
 
 	function onInput() {
+		// „Keine Titel gefunden“ gilt der Suche davor, nach der neuen Eingabe ist noch nicht gefragt.
+		if (ergebnisse.length === 0) laedt = searched;
 		clearTimeout(debounce);
 		debounce = setTimeout(starteSuche, 400);
 	}

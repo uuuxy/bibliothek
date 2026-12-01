@@ -173,3 +173,39 @@ describe('OpacSuche: Reihenfolge der Antworten', () => {
 		expect(screen.getByRole('heading', { name: 'Mathematik 7 Arbeitsheft' })).toBeTruthy();
 	});
 });
+
+// Zwischen Tippen und Anfrage liegen 400 ms. Der Satz der Suche davor stünde sonst zum neuen Wort da.
+describe('OpacSuche: „Keine Titel gefunden“', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	it('gilt der Suche davor und geht mit dem nächsten Tastendruck', async () => {
+		vi.useFakeTimers();
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => antwort(0, 0))
+		);
+		const screen = render(OpacSuche);
+		await suche(screen, 'Xyz');
+		expect(screen.getByText('Keine Titel gefunden')).toBeTruthy();
+
+		await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Mathe' } });
+		expect(screen.queryByText('Keine Titel gefunden')).toBeNull();
+		await vi.advanceTimersByTimeAsync(400);
+		expect(screen.getByText('Keine Titel gefunden')).toBeTruthy();
+	});
+
+	it('was gefunden ist, bleibt beim Weitertippen stehen', async () => {
+		vi.useFakeTimers();
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => antwort(1, 1))
+		);
+		const screen = render(OpacSuche);
+		await suche(screen, 'Buch');
+		await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Buch 1' } });
+		expect(screen.getByRole('heading', { name: 'Buch 0' })).toBeTruthy();
+	});
+});

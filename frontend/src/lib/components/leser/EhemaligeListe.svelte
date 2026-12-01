@@ -67,6 +67,8 @@
 	}
 
 	function sucheAngestossen() {
+		// Der Leerzustand gilt der Suche davor, nach der neuen Eingabe ist noch nicht gefragt.
+		if (zeilen.length === 0) laedt = true;
 		clearTimeout(timer);
 		timer = setTimeout(lade, 250);
 	}

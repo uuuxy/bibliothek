@@ -178,3 +178,17 @@ describe('EhemaligeListe', () => {
 		);
 	});
 });
+
+// Zwischen Tippen und Anfrage liegen 250 ms. Der Satz der Suche davor stünde sonst zum neuen Wort da.
+describe('EhemaligeListe: „Keine Ehemaligen gefunden“', () => {
+	it('gilt der Suche davor und geht mit dem nächsten Tastendruck', async () => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(antwort([]));
+		const seite = render(EhemaligeListe, { onSelect: () => {} });
+		await seite.findByText('Keine Ehemaligen im Archiv');
+
+		await fireEvent.input(seite.getByRole('searchbox'), { target: { value: 'Xyz' } });
+		expect(seite.queryByText(/Keine Ehemaligen/)).toBeNull();
+		expect(await seite.findByText('Keine Ehemaligen gefunden')).toBeTruthy();
+	});
+});

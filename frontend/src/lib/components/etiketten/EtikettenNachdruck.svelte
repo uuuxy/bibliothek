@@ -57,8 +57,7 @@
 	/** Barcodes der angehakten Zeilen. */
 	let gewaehlt = $state(/** @type {string[]} */ ([]));
 
-	// Laufende Nummer der Abfrage: Tippen in der Suche und ein Klick auf eine andere Stufe stoßen
-	// beide laden() an, und die langsamere Antwort überschriebe sonst die schnellere.
+	// Laufende Nummer der Abfrage: Die langsamere Antwort überschriebe sonst die schnellere.
 	let lauf = 0;
 
 	async function laden() {
@@ -108,6 +107,7 @@
 	});
 
 	function sucheAngestossen() {
+		if (offen.length === 0) laedt = true; // nach der neuen Eingabe ist noch nicht gefragt
 		clearTimeout(sucheTimer);
 		sucheTimer = setTimeout(laden, 300);
 	}
