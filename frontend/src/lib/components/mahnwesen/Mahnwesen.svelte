@@ -37,14 +37,18 @@
 		}
 	});
 
+	async function ladeStill() {
+		if (offlineSync.wartendeAnzahl > 0) return true;
+		const kam = await mahnwesenStore.lade({ still: true });
+		// Ist das Recht entzogen, ist die Liste leer; die Forderungen daneben verlangen dasselbe.
+		if (!mahnwesenStore.daten) await bescheideStore.lade();
+		return kam;
+	}
+
 	// Rückgabe, Verlängerung, Verlust und Mahnung an einem anderen Platz ändern die Liste; ohne
 	// Nachladen stünde hier der alte Stand. Eine Ausleihe macht nichts überfällig und lädt nicht nach.
 	onMount(() =>
-		abonniereNeuladen(
-			'action',
-			() => offlineSync.wartendeAnzahl > 0 || mahnwesenStore.lade({ still: true }),
-			(e) => JSON.parse(e.data).event !== 'ausleihe'
-		)
+		abonniereNeuladen('action', ladeStill, (e) => JSON.parse(e.data).event !== 'ausleihe')
 	);
 
 	// Die Zahl am Reiter „Schadensersatz" steht schon vor dem ersten Blick darauf — sonst

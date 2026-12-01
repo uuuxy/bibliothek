@@ -70,7 +70,10 @@
 			: [...ausgewaehlt, klasse];
 	}
 
-	const alleGewaehlt = $derived(klassen.length > 0 && ausgewaehlt.length === klassen.length);
+	// Fällt eine Klasse beim Nachladen weg, gilt sie auch nicht mehr als gewählt: Gezählt und
+	// verschickt wird, was dasteht.
+	const gewaehlt = $derived(klassen.filter((k) => ausgewaehlt.includes(k.klasse)));
+	const alleGewaehlt = $derived(klassen.length > 0 && gewaehlt.length === klassen.length);
 
 	// Eine vertippte Adresse würde den kompletten Lauf ins Leere schicken, ohne dass
 	// jemand es merkt — der Versand bleibt deshalb gesperrt, bis sie plausibel ist.
@@ -87,14 +90,12 @@
 			/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailGetrimmt)
 	);
 
-	const absendbar = $derived(ausgewaehlt.length > 0 && emailOk);
+	const absendbar = $derived(gewaehlt.length > 0 && emailOk);
 
 	/** @param {{ klasse: string, schueler?: unknown[] }} k */
 	const anzahlSchueler = (k) => k.schueler?.length ?? 0;
 
-	const ausgewaehlteSchueler = $derived(
-		klassen.filter((k) => ausgewaehlt.includes(k.klasse)).reduce((n, k) => n + anzahlSchueler(k), 0)
-	);
+	const ausgewaehlteSchueler = $derived(gewaehlt.reduce((n, k) => n + anzahlSchueler(k), 0));
 </script>
 
 <Dialog {open} {onclose} size="lg">
@@ -112,7 +113,7 @@
 					data-auswahl-alle
 					etikett="Alle auswählen"
 					checked={alleGewaehlt}
-					indeterminate={ausgewaehlt.length > 0 && !alleGewaehlt}
+					indeterminate={gewaehlt.length > 0 && !alleGewaehlt}
 					onchange={() => (ausgewaehlt = alleGewaehlt ? [] : klassen.map((k) => k.klasse))}
 				/>
 			</div>
@@ -161,7 +162,7 @@
 			<!-- Umfang in einer Zeile: „5 Klassen senden" allein verrät nicht, wie viele
 			     Menschen das betrifft. -->
 			<p class="text-xs text-on-surface-variant">
-				{ausgewaehlt.length} von {anzahlText(klassen.length, 'Klasse', 'Klassen')} · {ausgewaehlteSchueler}
+				{gewaehlt.length} von {anzahlText(klassen.length, 'Klasse', 'Klassen')} · {ausgewaehlteSchueler}
 				Schüler
 			</p>
 		</div>
@@ -183,11 +184,12 @@
 		<Button
 			{variant}
 			disabled={!absendbar}
-			onclick={() => onconfirm({ klassen: ausgewaehlt, overrideEmail: emailGetrimmt })}
+			onclick={() =>
+				onconfirm({ klassen: gewaehlt.map((k) => k.klasse), overrideEmail: emailGetrimmt })}
 		>
 			<Icon name="mail" />
-			{ausgewaehlt.length}
-			{ausgewaehlt.length === 1 ? 'Klasse' : 'Klassen'}
+			{gewaehlt.length}
+			{gewaehlt.length === 1 ? 'Klasse' : 'Klassen'}
 			{aktion}
 		</Button>
 	</div>

@@ -21,34 +21,34 @@
 		{ id: 'geraete', label: 'Geräte' }
 	]);
 
+	// Ein Reiter, der nicht dasteht, zeigt auch nichts: Die Fächer gehen mit dem Recht.
+	const aktiv = $derived(
+		reiter.some((r) => r.id === appState.katalogReiter) ? appState.katalogReiter : 'catalog'
+	);
+
 	// Ein anderer Reiter baut die Titel-Verwaltung ab. Ungespeichertes ihrer Maske fragt vorher,
 	// über denselben Wächter wie der Wechsel der Seite (uiStore.verlassenSperre).
 	/** @param {string} id */
 	async function waehleReiter(id) {
-		if (id === appState.katalogReiter || !(await darfVerwerfen())) return;
+		if (id === aktiv || !(await darfVerwerfen())) return;
 		appState.katalogReiter = id;
 	}
 </script>
 
 <Seitenrahmen>
-	<Reiter
-		etikett="Medienkatalog Navigation"
-		aktiv={appState.katalogReiter}
-		onwahl={waehleReiter}
-		{reiter}
-	/>
+	<Reiter etikett="Medienkatalog Navigation" {aktiv} onwahl={waehleReiter} {reiter} />
 
 	<!-- Content -->
 	<div class="w-full">
-		{#if appState.katalogReiter === 'catalog'}
+		{#if aktiv === 'catalog'}
 			<KatalogSuche />
-		{:else if appState.katalogReiter === 'admin'}
+		{:else if aktiv === 'admin'}
 			<TitelVerwaltung />
-		{:else if appState.katalogReiter === 'signaturen'}
+		{:else if aktiv === 'signaturen'}
 			<Signaturen />
-		{:else if appState.katalogReiter === 'faecher'}
+		{:else if aktiv === 'faecher'}
 			<Faecher />
-		{:else if appState.katalogReiter === 'geraete'}
+		{:else if aktiv === 'geraete'}
 			<GeraeteVerwaltung />
 		{/if}
 	</div>

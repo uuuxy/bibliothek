@@ -166,7 +166,8 @@ describe('Abgaenger: die Liste bleibt aktuell', () => {
 		vi.mocked(ladeAbgaenger).mockRejectedValueOnce(
 			Object.assign(new Error('Keine Berechtigung'), { status: 403 })
 		);
-		await holeNeuAuf('action', { event: 'rueckgabe' });
+		// true: Der nächste Versuch brächte dieselbe Antwort (docs/sweeps.md, „Signal ohne Nachholen“).
+		expect(await holeNeuAuf('action', { event: 'rueckgabe' })).toBe(true);
 
 		expect((await seite.findByRole('alert')).textContent).toContain('Keine Berechtigung');
 		expect(seite.queryByText('Mia Lange')).toBeNull();

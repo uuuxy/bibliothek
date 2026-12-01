@@ -200,14 +200,14 @@ export async function leseApiFehler(res, vorgabe) {
 // Markiert den Fehler als „dem Nutzer bereits gezeigt". Ohne das legen Aufrufer in ihrem
 // catch-Block gern noch einen generischen Toast („Fehler beim Speichern") obendrauf, der die
 // Meldung mit der Ursache verdeckt. Die Aufrufer der Hüllen darunter melden selbst nichts.
-/** @param {Error} err @returns {never} */
-function zeigeUndWirf(err) {
+/** @param {Error} err @param {number} [status] der Antwort @returns {never} */
+function zeigeUndWirf(err, status) {
 	snackbars.addToast(err.message, 'error');
-	throw Object.assign(err, { handled: true });
+	throw Object.assign(err, { handled: true, status });
 }
 
 async function werteAntwortAus(res) {
-	if (!res.ok) zeigeUndWirf(new Error(await leseApiFehler(res)));
+	if (!res.ok) zeigeUndWirf(new Error(await leseApiFehler(res)), res.status);
 	if (res.status === 204) return null;
 	const text = await res.text();
 	if (!text) return null;

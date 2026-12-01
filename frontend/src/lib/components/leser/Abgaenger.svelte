@@ -116,9 +116,10 @@
 			}
 			return true;
 		} catch (err) {
+			const ohneRecht = /** @type {any} */ (err)?.status === 403;
 			if (nr === ladeNr) {
 				// Ein fehlendes Recht ist kein gestörtes Auffrischen: Die Liste von vorhin nennt Namen.
-				if (/** @type {any} */ (err)?.status === 403) {
+				if (ohneRecht) {
 					alleAbgaenger = [];
 					geladen = false;
 				}
@@ -127,7 +128,7 @@
 				else
 					ladefehler = `Die Abgängerliste konnte nicht geladen werden: ${fehlertext(err)}. Ohne sie ist nicht zu sehen, wer noch Bücher hat.`;
 			}
-			return false;
+			return ohneRecht;
 		} finally {
 			if (nr === ladeNr) laedt = false;
 		}

@@ -22,7 +22,6 @@ function erzeugeMahnwesen() {
 	let fehler = $state(/** @type {string|null} */ (null));
 
 	// Filter und Auswahl
-	let offeneKlassen = /** @type {Set<string>} */ (new SvelteSet());
 	let gewaehlteKlasse = $state(''); // Klassenfilter (leer = alle)
 	let suche = $state(''); // Freitextsuche über Name, Klasse und Ausweisnummer
 
@@ -37,17 +36,6 @@ function erzeugeMahnwesen() {
 	let klassen = $derived(daten?.klassen ?? []);
 	// Die Gruppe der Ehemaligen ist keine Klasse; Versand und Klassendruck bieten sie nicht an.
 	let versandKlassen = $derived(klassen.filter((/** @type {any} */ k) => !k.ehemalige));
-	let ueberfaelligGesamt = $derived(
-		klassen.reduce(
-			(/** @type {number} */ sum, /** @type {any} */ k) =>
-				sum +
-				k.schueler.reduce(
-					(/** @type {number} */ s2, /** @type {any} */ sch) => s2 + sch.medien.length,
-					0
-				),
-			0
-		)
-	);
 
 	// $derived.by merkt die Listen selbst: Tabelle, Kopfzeile und Druck lesen sie oft je Darstellung.
 	let flatSchueler = $derived.by(() => {
@@ -86,44 +74,53 @@ function erzeugeMahnwesen() {
 	});
 
 	let laufNr = 0;
+	let gueltigAb = 0;
 	/**
 	 * Lädt die Liste. Eine überholte Antwort gilt nur, solange noch nichts dasteht; danach überschriebe
 	 * sie den neueren Stand. still: das Nachladen nach einer Rückgabe an einem anderen Platz; es behält
-	 * die Auswahl, soweit die Kinder noch dastehen, zeigt keinen Ladekreis und meldet ein Scheitern mit
-	 * false (neuer Versuch). Steht noch nichts da, zeigt auch es den Fehler: Leer hieße „keine“.
+	 * die Auswahl, soweit die Kinder in der Ansicht noch dastehen, zeigt keinen Ladekreis und meldet ein
+	 * Scheitern mit false (neuer Versuch). Steht noch nichts da, zeigt auch es den Fehler: Leer hieße
+	 * „keine“. Ein fehlendes Recht ist kein gestörtes Auffrischen: Die Liste von vorhin nennt Namen.
 	 * @param {{ still?: boolean }} [art]
 	 */
 	async function lade({ still = false } = {}) {
 		const lauf = ++laufNr;
 		if (!still) laedt = true;
+		let ohneRecht = false;
 		try {
 			const res = await apiFetch('/api/mahnwesen');
+			ohneRecht = res.status === 403;
 			if (!res.ok) throw new Error(await leseApiFehler(res, 'Fehler beim Laden'));
 			const neu = await res.json();
-			if (lauf !== laufNr && daten) return true;
+			if (lauf < gueltigAb || (lauf !== laufNr && daten)) return true;
 			daten = neu;
 			fehler = null;
-			const da = new Set(
-				neu.klassen.flatMap((/** @type {any} */ k) =>
-					k.schueler.map((/** @type {any} */ s) => s.schueler_id)
-				)
-			);
+			const da = new Set(gefilterteSchueler.map((/** @type {any} */ s) => s.schueler_id));
 			for (const id of gewaehlteKennungen) if (!still || !da.has(id)) gewaehlteKennungen.delete(id);
 			return true;
 		} catch (e) {
+			if (lauf === laufNr && ohneRecht) leere();
 			if (lauf === laufNr && (!still || !daten)) fehler = fehlertext(e);
-			return false;
+			return ohneRecht;
 		} finally {
 			if (lauf === laufNr) laedt = false;
 		}
 	}
 
-	/** @param {string} klasse */
-	function schalteKlasse(klasse) {
-		const s = new SvelteSet(offeneKlassen);
-		if (s.has(klasse)) s.delete(klasse);
-		else s.add(klasse);
-		offeneKlassen = s;
+	function leere() {
+		daten = null;
+		gewaehlteKennungen.clear();
+	}
+
+	/** Beim Abmelden: Der Nächste beginnt vorn, und eine Antwort, die noch unterwegs ist, gilt nicht. */
+	function verwirf() {
+		gueltigAb = ++laufNr;
+		leere();
+		fehler = null;
+		laedt = true;
+		stufenFilter = 'Alle';
+		gewaehlteKlasse = '';
+		suche = '';
 	}
 
 	// WICHTIG: gewaehlteKennungen ist ein reaktives SvelteSet, aber KEIN $state-Binding. Deshalb muss
@@ -159,9 +156,6 @@ function erzeugeMahnwesen() {
 		get fehler() {
 			return fehler;
 		},
-		get offeneKlassen() {
-			return offeneKlassen;
-		},
 		get gewaehlteKlasse() {
 			return gewaehlteKlasse;
 		},
@@ -183,9 +177,6 @@ function erzeugeMahnwesen() {
 		get versandKlassen() {
 			return versandKlassen;
 		},
-		get ueberfaelligGesamt() {
-			return ueberfaelligGesamt;
-		},
 		get stufenFilter() {
 			return stufenFilter;
 		},
@@ -201,7 +192,7 @@ function erzeugeMahnwesen() {
 		},
 
 		lade,
-		schalteKlasse,
+		verwirf,
 		schalteAuswahl,
 		waehleAlle,
 		waehleKeine,

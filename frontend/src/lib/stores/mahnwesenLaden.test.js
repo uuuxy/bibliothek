@@ -7,8 +7,8 @@ vi.mock('../apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn()
 }));
 
-/** @param {string[]} ids */
-const liste = (ids) => ({
+/** @param {string[]} ids @param {Record<string, number>} [tage] je Kind, sonst 5 */
+const liste = (ids, tage = {}) => ({
 	klassen: [
 		{
 			klasse: '07H2',
@@ -16,7 +16,9 @@ const liste = (ids) => ({
 				schueler_id: id,
 				name: `Kind ${id}`,
 				klasse: '07H2',
-				medien: [{ ausleihe_id: `a-${id}`, titel: 'Band', tage_ueberfaellig: 5, mahnstufe: 0 }]
+				medien: [
+					{ ausleihe_id: `a-${id}`, titel: 'Band', tage_ueberfaellig: tage[id] ?? 5, mahnstufe: 0 }
+				]
 			}))
 		}
 	]
@@ -97,6 +99,118 @@ it('das stille Nachladen behält die Auswahl der Kinder, die noch in der Liste s
 	});
 	await mahnwesenStore.lade();
 	expect([...mahnwesenStore.gewaehlteKennungen]).toEqual([]);
+});
+
+// Das älteste Buch eines markierten Kindes kommt an einem anderen Platz zurück: Das Kind wechselt die
+// Stufe und fällt aus dem Reiter. Unsichtbar markiert öffnete „Schadensersatz-Bescheid“ für es, und
+// „Alle auswählen“ zählte es mit.
+it('das stille Nachladen nimmt die Markierung von Kindern, die aus der Ansicht fallen', async () => {
+	const lang = { s1: 30, s2: 30 };
+	/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+		ok: true,
+		json: async () => liste(['s1', 's2'], lang)
+	});
+	await mahnwesenStore.lade();
+	mahnwesenStore.stufenFilter = mahnwesenStore.gefilterteSchueler[0].mahnstufe;
+	mahnwesenStore.schalteAuswahl('s1');
+	mahnwesenStore.schalteAuswahl('s2');
+
+	/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+		ok: true,
+		json: async () => liste(['s1', 's2'], { ...lang, s2: 2 })
+	});
+	expect(await mahnwesenStore.lade({ still: true })).toBe(true);
+	expect(ids()).toEqual(['s1']);
+	expect([...mahnwesenStore.gewaehlteKennungen]).toEqual(['s1']);
+	mahnwesenStore.stufenFilter = 'Alle';
+});
+
+const keinRecht = () => new Response('{"error":"Keine Berechtigung"}', { status: 403 });
+
+// Wird während der Sitzung das Recht view_students entzogen, nennt die Liste von vorhin weiter Namen.
+// Der nächste Versuch brächte dasselbe, deshalb true.
+it.each([{ still: true }, { still: false }])(
+	'ein entzogenes Recht nimmt die Liste und wird nicht nachgeholt (%o)',
+	async (art) => {
+		/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+			ok: true,
+			json: async () => liste(['s1'])
+		});
+		await mahnwesenStore.lade();
+		mahnwesenStore.schalteAuswahl('s1');
+		/** @type {any} */ (apiFetch).mockResolvedValueOnce(keinRecht());
+		expect(await mahnwesenStore.lade(art)).toBe(true);
+		expect(mahnwesenStore.daten).toBe(null);
+		expect(ids()).toEqual([]);
+		expect([...mahnwesenStore.gewaehlteKennungen]).toEqual([]);
+		expect(mahnwesenStore.fehler).toContain('Keine Berechtigung');
+		expect(mahnwesenStore.laedt).toBe(false);
+	}
+);
+
+it('die späte Ablehnung eines überholten Abrufs nimmt die neuere Liste nicht', async () => {
+	/** @type {(r: Response) => void} */
+	let gib = () => {};
+	const neu = spaeteAntwort();
+	/** @type {any} */ (apiFetch)
+		.mockReturnValueOnce(new Promise((r) => (gib = r)))
+		.mockReturnValueOnce(neu.versprechen);
+	const erster = mahnwesenStore.lade();
+	const zweiter = mahnwesenStore.lade();
+	neu.gib(['s1']);
+	await zweiter;
+	gib(keinRecht());
+	await erster;
+	expect(ids()).toEqual(['s1']);
+	expect(mahnwesenStore.fehler).toBe(null);
+});
+
+// Nach dem Abmelden gehört der Speicher dem Nächsten: keine Namen, keine Auswahl, keine Suche (ein
+// getippter Name), und eine Antwort, die noch unterwegs ist, füllt ihn nicht wieder.
+it('verwirf leert den Speicher, auch gegen eine Antwort, die noch unterwegs ist', async () => {
+	/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+		ok: true,
+		json: async () => liste(['s1'])
+	});
+	await mahnwesenStore.lade();
+	mahnwesenStore.suche = 'Kind';
+	mahnwesenStore.gewaehlteKlasse = '07H2';
+	mahnwesenStore.stufenFilter = 'Mahnung';
+	mahnwesenStore.schalteAuswahl('s1');
+	const spaet = spaeteAntwort();
+	/** @type {any} */ (apiFetch).mockReturnValueOnce(spaet.versprechen);
+	const unterwegs = mahnwesenStore.lade({ still: true });
+
+	mahnwesenStore.verwirf();
+	const leer = () => ({
+		daten: mahnwesenStore.daten,
+		auswahl: [...mahnwesenStore.gewaehlteKennungen],
+		suche: mahnwesenStore.suche,
+		klasse: mahnwesenStore.gewaehlteKlasse,
+		stufe: mahnwesenStore.stufenFilter,
+		fehler: mahnwesenStore.fehler,
+		laedt: mahnwesenStore.laedt
+	});
+	const VORN = {
+		daten: null,
+		auswahl: [],
+		suche: '',
+		klasse: '',
+		stufe: 'Alle',
+		fehler: null,
+		laedt: true
+	};
+	expect(leer()).toEqual(VORN);
+	spaet.gib(['s1']);
+	await unterwegs;
+	expect(leer()).toEqual(VORN);
+
+	/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+		ok: true,
+		json: async () => liste(['s2'])
+	});
+	await mahnwesenStore.lade();
+	expect(ids()).toEqual(['s2']);
 });
 
 // Scheitert das stille Nachladen, bleibt die Liste stehen und es kommt keine Fehlermeldung über

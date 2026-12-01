@@ -48,7 +48,7 @@ describe('Mahnwesen', () => {
 
 	// Ein zurückgegebenes oder verlängertes Buch stünde sonst weiter als überfällig da. Warten an diesem
 	// Platz Vorgänge ohne Netz, steht die Liste nicht da; sie lädt, wenn sie übertragen sind.
-	it('lädt nach einer Änderung an einem anderen Platz still nach, nach einer Ausleihe nicht', () => {
+	it('lädt nach einer Änderung an einem anderen Platz still nach, nach einer Ausleihe nicht', async () => {
 		const lade = vi.spyOn(mahnwesenStore, 'lade').mockResolvedValue(true);
 		const wartend = vi.spyOn(offlineSync, 'wartendeAnzahl', 'get').mockReturnValue(0);
 		render(Mahnwesen);
@@ -66,9 +66,38 @@ describe('Mahnwesen', () => {
 
 		lade.mockClear();
 		wartend.mockReturnValue(1);
-		expect(leitung.holeNeu(), 'kein Fehlschlag, also kein neuer Versuch').toBe(true);
+		expect(await leitung.holeNeu(), 'kein Fehlschlag, also kein neuer Versuch').toBe(true);
 		expect(lade).not.toHaveBeenCalled();
 		lade.mockRestore();
 		wartend.mockRestore();
+	});
+
+	// Das Recht view_students steht an beiden Listen der Seite. Wird es entzogen, während jemand im
+	// Reiter „Schadensersatz“ steht, blieben dort sonst Namen und Beträge stehen.
+	it('ist das Recht entzogen, gehen mit der Mahnliste auch die Forderungen', async () => {
+		const abgelehnt = () =>
+			Promise.reject(Object.assign(new Error('Keine Berechtigung'), { status: 403 }));
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ klassen: [] }) })
+		);
+		vi.mocked(apiGet).mockImplementation(async (url) =>
+			url === '/api/bescheide' ? [{ id: 'b1', status: 'offen' }] : [{ schueler_id: 's1' }]
+		);
+		render(Mahnwesen);
+		await vi.waitFor(() => expect(bescheideStore.beiDerSchule).toBe(2));
+		await vi.waitFor(() => expect(mahnwesenStore.laedt).toBe(false));
+
+		vi.mocked(apiGet).mockClear();
+		expect(await leitung.holeNeu()).toBe(true);
+		expect(apiGet, 'mit dem Recht bleibt es bei der Mahnliste').not.toHaveBeenCalled();
+
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ (new Response('{"error":"Keine Berechtigung"}', { status: 403 }))
+		);
+		vi.mocked(apiGet).mockImplementation(abgelehnt);
+		expect(await leitung.holeNeu(), 'ein fehlendes Recht wird nicht nachgeholt').toBe(true);
+		expect(mahnwesenStore.daten).toBe(null);
+		expect([...bescheideStore.liste, ...bescheideStore.ausstehend]).toEqual([]);
+		expect(bescheideStore.ladefehler).toContain('Keine Berechtigung');
 	});
 });
