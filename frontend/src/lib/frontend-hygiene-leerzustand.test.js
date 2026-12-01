@@ -85,9 +85,13 @@ const AUSNAHMEN = {
 		1,
 		'der Warenkorb im Browser, nichts geladen'
 	],
-	'src/lib/components/etiketten/EtikettVorschau.svelte': [
+	'src/lib/components/etiketten/EtikettEinstellungen.svelte': [
 		1,
-		'die gewählten Etiketten im Browser; den Ladefehler zeigt EtikettBarcodeSchritt'
+		'ohne Druckauftrag (im Browser, nichts geladen) steht hier die Titelwahl'
+	],
+	'src/lib/components/etiketten/EtikettVorschau.svelte': [
+		2,
+		'die gewählten Etiketten und der Druckauftrag im Browser; den Ladefehler zeigt EtikettBarcodeSchritt'
 	],
 	'src/lib/components/einstellungen/MailVorlagenPlatzhalter.svelte': [
 		1,
@@ -123,9 +127,17 @@ const AUSNAHMEN = {
 	]
 };
 
-/** Ist der Ausdruck `<x>.length`? @param {any} x */
-const laenge = (x) =>
-	x?.type === 'MemberExpression' && !x.computed && x.property?.name === 'length';
+/**
+ * Ist der Ausdruck `<x>.length`, auch als `<x>?.length` und `<x>?.length ?? 0`?
+ * @param {any} x
+ * @returns {boolean}
+ */
+function laenge(x) {
+	if (x?.type === 'ChainExpression') return laenge(x.expression);
+	if (x?.type === 'LogicalExpression' && x.operator === '??')
+		return x.right.value === 0 && laenge(x.left);
+	return x?.type === 'MemberExpression' && !x.computed && x.property?.name === 'length';
+}
 
 /** @typedef {{ leer: Set<string>, voll: Set<string> }} Namen abgeleitete Variablen, die fragen */
 /** @type {Namen} */
@@ -322,6 +334,10 @@ describe('Leerzustand nur nach der Prüfung des Ladefehlers', () => {
 			'{#if fehler}<p>{fehler}</p>{/if}\n{#if !liste.length}<p>Nichts da</p>{/if}',
 			'{#if offen && treffer.length == 0}<p>Keine Treffer</p>{/if}',
 			'{#if zeilen.length < 1}<p>Leer</p>{:else}<Tabelle />{/if}',
+			'{#if offen && treffer?.length}<Liste />{:else if offen && treffer}<p>Keine Treffer</p>{/if}',
+			'{#if !liste?.length}<p>Nichts da</p>{/if}',
+			'{#if (liste?.length ?? 0) === 0}<p>Nichts da</p>{/if}',
+			'{#if (liste?.length ?? 0) > 0}<Liste />{:else}<p>Nichts da</p>{/if}',
 			'{#if laedt}<Ladekreis />{:else}{#if m.liste.length === 0}<p>Nichts offen.</p>{/if}{/if}',
 			'{#if treffer.length > 0}<Liste />{:else if gesucht}<p>Keine Bücher gefunden</p>{/if}',
 			'{#if zeilen.length}<Tabelle />{:else}<p>Leer</p>{/if}',
@@ -341,6 +357,8 @@ describe('Leerzustand nur nach der Prüfung des Ladefehlers', () => {
 			'{#if !store.fehler}{#if liste.length === 0}<p>Nichts</p>{/if}{/if}',
 			'{#if fehlendeListen.length === 0 && gebuehren.length === 0}<p>Keine</p>{/if}',
 			'{#if klassen.length === 1}<p>Eine Klasse</p>{/if}',
+			'{#if klassen?.length === 1}<p>Eine Klasse</p>{/if}',
+			'{#if ladefehler}<LadeFehler />{:else if liste?.length}<Liste />{:else}<p>Nichts</p>{/if}',
 			'{#if ladefehler}<LadeFehler />{:else if treffer.length > 0}<Liste />{:else}<p>Keine</p>{/if}',
 			'{#if treffer.length > 0}<Liste />{:else if ladefehler}<LadeFehler />{:else}<p>Keine</p>{/if}',
 			'{#if fehler}<LadeFehler />{:else}{#each liste as x (x)}<p>{x}</p>{:else}<p>Nichts</p>{/each}{/if}',
