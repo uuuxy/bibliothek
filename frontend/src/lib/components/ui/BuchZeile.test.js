@@ -95,6 +95,14 @@ describe('BuchZeile: der Text', () => {
 		);
 	});
 
+	// Eine Meldung ohne Klasse und ohne Antwort trägt nur ihren Stand; ein leerer Text davor rückte
+	// ihn um den Abstand ein.
+	it('beginnt ohne Klasse und Text mit dem Stand', () => {
+		const zweite = zeile({ chip: { text: 'Offen' } }).container.querySelector('p + p');
+		expect(zweite?.children).toHaveLength(1);
+		expect(zweite?.firstElementChild?.hasAttribute('data-chip')).toBe(true);
+	});
+
 	it('zeigt ohne Art und Stand keinen Chip', () => {
 		expect(zeile({ klasse: '8G3' }).container.querySelector('[data-chip]')).toBeNull();
 	});

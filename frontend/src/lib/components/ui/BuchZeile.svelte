@@ -70,12 +70,15 @@
 				{#if art}<StatusChip text={art.text} ton={art.ton ?? 'neutral'} />{/if}
 			</p>
 			<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-surface-variant">
-				<span class="min-w-0 wrap-break-word">
-					{#if klasse}
-						<span class="text-body-medium-emphasized text-on-surface">Klasse {klasse}</span>
-					{/if}
-					{klasse && rest ? `· ${rest}` : rest}
-				</span>
+				<!-- Leer stünde der Text im Raster und rückte den Stand um den Abstand ein. -->
+				{#if klasse || rest}
+					<span class="min-w-0 wrap-break-word">
+						{#if klasse}
+							<span class="text-body-medium-emphasized text-on-surface">Klasse {klasse}</span>
+						{/if}
+						{klasse && rest ? `· ${rest}` : rest}
+					</span>
+				{/if}
 				{#if chip}<StatusChip
 						text={chip.text}
 						ton={chip.ton ?? 'neutral'}
