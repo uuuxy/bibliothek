@@ -66,7 +66,8 @@ export function erzeugeOmniboxRueckmeldung() {
 	/** @type {string[]} */
 	let nichtGebucht = [];
 	// Die Nummern, die vor dem laufenden Scan dran sind: Lädt er ein anderes Konto, gehören sie
-	// zu dem davor. Leer, wenn keines offen war.
+	// zu dem davor. Leer, wenn keines offen war oder der Scan sein eigener Ausweis ist, ohne Netz
+	// gemerkt oder am Netz geladen.
 	/** @type {string[]} */
 	let vorDemScan = [];
 
@@ -113,12 +114,14 @@ export function erzeugeOmniboxRueckmeldung() {
 
 	// Ein Scan beginnt, die Meldung des vorigen geht. Seine Nummer fällt schon hier weg, nicht erst
 	// nach der Antwort: Stünde sie nach der Buchung noch da, gäbe der nächste Scan das Buch zurück.
-	/** @param {string} nummer @param {boolean} kontoOffen */
-	function beginneScan(nummer, kontoOffen) {
+	/** @param {string} nummer @param {any} leser @param {string} gemerkterAusweis */
+	function beginneScan(nummer, leser, gemerkterAusweis) {
 		stoppeBannerUhr();
 		bannerMeldung = '';
 		const stelle = nichtGebucht.indexOf(nummer);
-		vorDemScan = kontoOffen ? nichtGebucht.slice(0, stelle < 0 ? undefined : stelle) : [];
+		const kontoOffen = !!(leser || gemerkterAusweis);
+		const bleibt = !kontoOffen || nummer === (gemerkterAusweis || leser.barcode_id);
+		vorDemScan = bleibt ? [] : nichtGebucht.slice(0, stelle < 0 ? undefined : stelle);
 		nichtGebucht = nichtGebucht.filter((n) => n !== nummer);
 		zeichneBanner();
 	}
