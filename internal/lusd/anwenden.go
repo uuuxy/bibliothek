@@ -150,7 +150,13 @@ func behandleAbgaenger(ctx context.Context, tx pgx.Tx, abgaengerIDs []string, ka
 		return nil
 	}
 
-	// Vormerkungen zuerst: Sie hielten begehrte Titel und das Abholfach für die anderen besetzt.
+	// Die Leser zuerst, wie an der Theke: Sonst hält diese den Leser und wartet auf sein Buch im
+	// Abholfach, der Abgleich umgekehrt. Auch kommt nach dem Zählen keine Ausleihe mehr dazu.
+	if err := repository.SperreLeserzeilen(ctx, tx, abgaengerIDs); err != nil {
+		return fmt.Errorf("abgänger sperren: %w", err)
+	}
+
+	// Danach die Vormerkungen: Sie hielten begehrte Titel und das Abholfach für die anderen besetzt.
 	if _, err := repository.LoescheVormerkungenUndRueckeNach(ctx, tx, abgaengerIDs); err != nil {
 		return fmt.Errorf("vormerkungen der abgänger: %w", err)
 	}

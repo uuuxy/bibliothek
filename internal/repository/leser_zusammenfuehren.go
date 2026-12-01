@@ -301,7 +301,10 @@ type gewanderteVorgaenge struct {
 func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, erg *ZusammenfuehrenErgebnis) (*gewanderteVorgaenge, error) {
 	g := &gewanderteVorgaenge{}
 	var freigaben []freigewordenesExemplar
-	var err error
+	err := sperreAbholfach(ctx, tx, `schueler_id IN ($1, $2)`, ziel, quelle)
+	if err != nil {
+		return nil, err
+	}
 	// Dublette auf denselben Titel: Es bleibt die weiter fortgeschrittene Vormerkung
 	// (abholbereit vor wartend), bei Gleichstand die ältere, dann die des Ziels — egal,
 	// auf welcher Seite sie steht. Sonst verlöre das Kind den bereitgestellten Platz. Lag auch

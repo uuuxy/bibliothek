@@ -169,6 +169,9 @@ func LoescheVormerkungenUndRueckeNach(ctx context.Context, db SpurenDatenbank, s
 // Gesperrt werden alle seine Vormerkungen: Eine, der eine Rückgabe gerade ein Exemplar zuteilt,
 // sähe sonst noch wartend aus.
 func gibAbholfachFrei(ctx context.Context, db SpurenDatenbank, leserID string) error {
+	if err := sperreAbholfach(ctx, db, `schueler_id = $1`, leserID); err != nil {
+		return err
+	}
 	rows, err := db.Query(ctx, `
 		WITH seine AS (
 			SELECT id, bereitgestellt_exemplar_id, titel_id FROM vormerkungen
