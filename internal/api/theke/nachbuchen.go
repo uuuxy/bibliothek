@@ -148,8 +148,9 @@ func (t *Tueren) bucheWarteschlangeNach(w http.ResponseWriter, r *http.Request, 
 	// Die Zahl vor dem Nachbuchen. Gemeldet wird hinterher an der Wirkung, nicht an
 	// einer Liste der Ergebnisse, die eine Meldung erzeugen: Welche das sind, weiß der
 	// Dienst, und eine zweite Liste hier wäre die zweite Wahrheitsquelle — sie stimmte
-	// genau bis zur nächsten Meldung, die jemand hinzufügt.
-	offenVorher, zaehlbar := t.zaehleMeldungen(ctx)
+	// genau bis zur nächsten Meldung, die jemand hinzufügt. Gezählt werden auch die quittierten:
+	// Quittiert ein anderer Platz währenddessen eine, bliebe die Zahl der offenen gleich.
+	vorher, zaehlbar := t.zaehleMeldungen(ctx)
 	absender := nachbuchAbsender{bearbeiterID: claims.KontoID, uhrVersatz: versatz, darfSperrgrundSehen: t.HatRecht(r, "view_students")}
 	for _, e := range req.Eintraege {
 		antwort.Ergebnisse = append(antwort.Ergebnisse, t.bucheEintragNach(ctx, nachbuchDienst, e, absender))
@@ -157,7 +158,7 @@ func (t *Tueren) bucheWarteschlangeNach(w http.ResponseWriter, r *http.Request, 
 	// Ein nachgebuchter Scan holt auch ein bestelltes Exemplar aus dem Zulauf; eine Meldung je Portion.
 	t.MeldeBestellstand()
 	if zaehlbar {
-		if offenNachher, ok := t.zaehleMeldungen(ctx); ok && offenNachher != offenVorher {
+		if nachher, ok := t.zaehleMeldungen(ctx); ok && nachher != vorher {
 			t.meldeMeldungsstand()
 		}
 	}
@@ -263,11 +264,11 @@ func (t *Tueren) meldeBereitsGebucht(ctx context.Context, e nachbuchEintrag, erg
 	}
 }
 
-// zaehleMeldungen liefert die Zahl der offenen Nachbuch-Meldungen. Der zweite Wert ist
+// zaehleMeldungen liefert die Zahl aller Nachbuch-Meldungen. Der zweite Wert ist
 // false, wenn sie sich nicht lesen ließ — dann wird nichts gemeldet, statt eine Änderung
 // zu behaupten. Der Zähler holt sich seinen Stand bei der nächsten Anmeldung ohnehin neu.
 func (t *Tueren) zaehleMeldungen(ctx context.Context) (int, bool) {
-	n, err := repository.ZaehleOffeneNachbuchMeldungen(ctx, t.DB.Pool)
+	n, err := repository.ZaehleNachbuchMeldungen(ctx, t.DB.Pool)
 	if err != nil {
 		slog.Error("nachbuchen: Meldungen nicht zählbar", "fehler", err)
 		return 0, false

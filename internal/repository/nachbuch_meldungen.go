@@ -144,3 +144,10 @@ func ZaehleOffeneNachbuchMeldungen(ctx context.Context, q Datenbank) (int, error
 	}
 	return n, err
 }
+
+// ZaehleNachbuchMeldungen zählt alle Meldungen, auch die quittierten.
+func ZaehleNachbuchMeldungen(ctx context.Context, q Datenbank) (int, error) {
+	var n int
+	err := q.QueryRow(ctx, `SELECT count(*) FROM nachbuch_meldungen`).Scan(&n)
+	return n, err
+}
