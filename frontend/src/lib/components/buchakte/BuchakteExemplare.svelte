@@ -22,10 +22,12 @@
 	let { exemplare = $bindable([]), titel, ladeAlles } = $props();
 
 	const gewaehlteExemplare = new SvelteSet();
+	// Was nicht mehr dasteht, hier oder an einem anderen Platz gelöscht, ist nicht mehr markiert.
+	const markiert = $derived(exemplare.map((e) => e.id).filter((id) => gewaehlteExemplare.has(id)));
 	// Exemplare, deren Löschen läuft. Ein zweiter Auftrag vor der Antwort schickte ein zweites
 	// DELETE, und nach dem Erfolg des ersten stand „Exemplar nicht gefunden oder schon ausgebucht".
 	const loescht = new SvelteSet();
-	const markierteLoeschen = $derived([...gewaehlteExemplare].every((id) => loescht.has(id)));
+	const markierteLoeschen = $derived(markiert.every((id) => loescht.has(id)));
 	// Auswahl/Löschen/Barcode/Status hängen an edit_books — nicht an der Rolle.
 	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
 	// Löschen hängt am Server an delete_books (routen_katalog.go) — die Leiste zeigt den Knopf
@@ -86,7 +88,7 @@
 	}
 
 	async function loescheGewaehlte() {
-		const ids = [...gewaehlteExemplare].filter((id) => !loescht.has(id));
+		const ids = markiert.filter((id) => !loescht.has(id));
 		if (ids.length === 0) return;
 		const barcodes = ids.map((id) => exemplare.find((e) => e.id === id)?.barcode_id ?? id);
 		const grund = await frageGrundFuerExemplare(barcodes);
@@ -145,13 +147,13 @@
 	</div>
 	<!-- M3 Selection/Toolbars: die gemeinsame schwebende Leiste unter der Liste, wie auf der
 	     Pflegeseite der Schlagworte. -->
-	{#if gewaehlteExemplare.size > 0 && darfBearbeiten}
+	{#if markiert.length > 0 && darfBearbeiten}
 		<AuswahlLeiste
-			satz="{gewaehlteExemplare.size} ausgewählt"
+			satz="{markiert.length} ausgewählt"
 			beschriftung="Aktionen für die ausgewählten Exemplare"
 			onleeren={() => gewaehlteExemplare.clear()}
 		>
-			{#if gewaehlteExemplare.size < exemplare.length}
+			{#if markiert.length < exemplare.length}
 				<Button variant="ghost" onclick={alleAuswaehlen}>Alle auswählen</Button>
 			{/if}
 			<!-- M3 Toolbars: „Avoid emphasizing more than one action at a time" — eine gefüllte
@@ -174,13 +176,13 @@
 
 <ExemplarEigentumDialog
 	open={eigentumOffen}
-	exemplarIds={Array.from(gewaehlteExemplare)}
+	exemplarIds={markiert}
 	onclose={() => (eigentumOffen = false)}
 	onGeaendert={nachAenderung}
 />
 <ExemplarStandortDialog
 	open={standortOffen}
-	exemplarIds={Array.from(gewaehlteExemplare)}
+	exemplarIds={markiert}
 	onclose={() => (standortOffen = false)}
 	onGeaendert={nachAenderung}
 />
