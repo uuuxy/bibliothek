@@ -1283,8 +1283,9 @@ Schlüssel genau einmal.
 **Meldungen.** Jede Abweichung vom Scan hält der Server fest, und bei einer gebuchten Wirkung, was
 noch zu tun ist: das Buch ins Abholfach legen, ein reserviertes zurück ins Regal, die Aufsicht
 informieren. Am Netz sagt es die Theke beim Scan; ohne Netz, und wenn die Antwort einer Buchung am
-Netz nicht ankam, sagt es nur diese Meldung. Sie nennt nicht, für wen das Buch ist, und bei einer
-Sperre nicht den Grund: Sie bleibt stehen, auch wenn die Person gelöscht wird. An der Theke steht
+Netz nicht ankam, sagt es nur diese Meldung, auch dass ein abgeschriebenes Buch am Netz nur zurückkam
+und die Ausleihe noch fehlt (dort leiht erst der nächste Scan aus). Sie nennt nicht, für wen das Buch
+ist, und bei einer Sperre nicht den Grund: Sie bleibt stehen, auch wenn die Person gelöscht wird. An der Theke steht
 dafür am Band ein Knopf mit der Zahl der offenen Meldungen; dahinter die Liste mit Zeitpunkt,
 Buch, Person, Ergebnis und Grund, quittierbar mit „Erledigt". Die Zahl gehört jeder Theken-Rolle
 (`perform_actions`), die Liste verlangt `view_students` — sie nennt Namen und Klassen. Offene

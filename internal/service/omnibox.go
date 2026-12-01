@@ -377,6 +377,7 @@ func (d *OmniboxDienst) versucheReaktivierung(ctx context.Context, exemplar *rep
 
 		erg.Meldung = rueckkehrMeldung(befund)
 		erg.AufsichtInformieren = aufsichtHinweis(befund)
+		erg.Exemplar = exemplar
 		erg.Art = "info"
 		return true, nil
 	}
