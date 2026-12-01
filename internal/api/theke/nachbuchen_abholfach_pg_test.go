@@ -91,8 +91,8 @@ func TestNachbuchen_UmbuchungAnDenVorgemerktenHatKeineAufgabe(t *testing.T) {
 	if erg.Ergebnis != "umgebucht" || erg.Daten.HatVormerkung || erg.Daten.VorgemerktFuer != "" || erg.AbholfachFuer != "" {
 		t.Errorf("Antwort %q mit Vormerkung %t für %q, erwartet umgebucht ohne Vormerkung", erg.Ergebnis, erg.Daten.HatVormerkung, erg.Daten.VorgemerktFuer)
 	}
-	if _, grund := w.grund(t, k); grund != "lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen" {
-		t.Errorf("Meldung mit Grund %q, erwartet nur die Umbuchung", grund)
+	if ergebnis, grund := w.grund(t, k); ergebnis != "umgebucht" || grund != "" {
+		t.Errorf("Meldung %q mit Grund %q, erwartet umgebucht ohne Grund", ergebnis, grund)
 	}
 	var vorher string
 	if err := w.pool.QueryRow(t.Context(), `SELECT coalesce(vorbesitzer_schueler_id::text, '') FROM nachbuch_meldungen

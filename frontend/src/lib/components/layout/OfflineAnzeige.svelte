@@ -36,8 +36,7 @@
 			ohneNetz ||
 			offlineSync.warteschlangeFehler ||
 			offlineSync.abgelehnt !== null ||
-			nachbuchMeldungen.offen > 0 ||
-			nachbuchMeldungen.geoeffnet
+			nachbuchMeldungen.offen > 0
 	);
 	// Rot wie der Warteschlangen-Fehler: Beide heißen „hier muss jemand etwas tun",
 	// während der Zähler allein nur „es läuft noch" heißt.

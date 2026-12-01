@@ -243,6 +243,14 @@ describe('Offline-Band', () => {
 		expect(screen.queryByText(/\d+ Meldung/)).toBeNull();
 	});
 
+	// Die Liste ist noch offen, das Band hat nichts mehr zu sagen: „Keine Verbindung" wäre falsch.
+	it('bleibt still, wenn in der offenen Liste die letzte Meldung erledigt ist', () => {
+		meldungen.geoeffnet = true;
+		const screen = render(OfflineAnzeige, {});
+		expect(screen.queryByText(/Keine Verbindung/)).toBeNull();
+		expect(screen.queryByRole('status')).toBeNull();
+	});
+
 	it('bleibt still, wenn nichts offen ist und die Verbindung steht', () => {
 		const screen = render(OfflineAnzeige, {});
 		expect(screen.container.querySelector('div')).toBeNull();
