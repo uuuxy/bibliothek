@@ -1,0 +1,35 @@
+# Inventur | inventory | fact_check
+> Bücher zählen: Was steht im Regal, was fehlt?
+## Inventur starten | Inventur › Inventur starten | inventory_scan+manage_inventory
+~ zählen, Bestandsaufnahme, Regal prüfen
+@ klick inventurstart
+1. Klick auf „Inventur starten“.
+2. Unter „Bereich der Inventur wählen“: „Komplette Bibliothek“, „Nur bestimmte Signatur“ oder „Nach Fach oder Klasse“.
+3. Klick auf „Starten“.
+= Signatur auswählen: Eine Signatur zählt ihre Bücher. Ein Anfang wie „LMF“ alle, die so beginnen.
+= Fach, Klasse: Für eine Teil-Inventur.
+## Bücher erfassen | Inventur | inventory_scan
+~ scannen, zählen
+@ klick inventurscan
+1. Scanne jedes Buch im Regal in das Feld „Barcode scannen“. Oben steht, wie viele schon erfasst sind.
+* Ein verliehenes Buch im Regal bucht der Scan zurück.
+## Inventur abschließen | Inventur › Inventur abschließen | inventory_scan+manage_inventory
+~ fertig, Verlust, Fehlbestand
+@ klick inventurende
+1. Klick auf „Inventur abschließen“.
+2. Lies die Zahl in der Rückfrage: So viele Bücher werden als Verlust gebucht.
+3. Bestätige.
+## Fehlbestand | Inventur › Frühere Inventuren › Fehlbestand | inventory_scan+manage_inventory
+~ fehlende Bücher, verloren, wiedergefunden
+@ karte fehlbestand
+- Als gefunden markieren: Das Kästchen holt ein Buch zurück in den Umlauf.
+- Liste drucken: Die fehlenden Bücher nach Signatur, zum Abhaken am Regal.
+- endgültig löschen: Entfernt die weiterhin fehlenden aus dem Katalog.
+- Fehlbestandsbericht schließen: Geht zurück.
+## Laufende und frühere Inventuren | Inventur | inventory_scan
+~ fortsetzen, verwerfen, löschen
+@ karte inventuren
+- Fortsetzen: Unter „Laufende Inventuren“. Macht mit einer weiter.
+- Verwerfen: Bricht ab. Es wird nichts gebucht. {manage_inventory}
+- Löschen: Im Menü einer früheren. Die Bücher bleiben als verloren gebucht. {manage_inventory}
+- Mehr laden: Zeigt ältere. {manage_inventory}

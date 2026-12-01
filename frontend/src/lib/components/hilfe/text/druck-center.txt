@@ -1,0 +1,54 @@
+# Druck-Center | druck-center | print
+> Etiketten für Bücher und Ausweise für Leser
+## Buch-Etiketten drucken | Druck-Center › Buch-Etiketten | view_books+edit_books
+~ Barcode drucken, Etikett, Aufkleber, Rückenetikett
+@ klick etiketten
+1. Such den Titel, oder wähl „Aus Klasse laden“ und „Buch aus Klasse“.
+2. Wähl die Exemplare.
+3. Wähl das Etikettenformat und die Startposition.
+4. Prüf rechts die Vorschau und klick auf „A4-Bogen drucken“.
+= Etikettenformat: Zweckform L4760, Avery 3475, Kleine Barcodes, Große Lernmittel-Etiketten (zum Ausschneiden) oder Signatur-Etiketten für den Buchrücken.
+= Startposition auf dem A4-Bogen: Für angebrochene Bögen: auf welchem Feld der Druck beginnt.
+= Barcode-Ausgabe: Strichcode (Code 128) oder QR-Code.
+! Bitte erlaube Popups, um das PDF zu öffnen: Der Browser hat das Fenster gesperrt. Erlaube es in der Adresszeile und klick noch einmal. Gedruckt ist nichts.
+## Fehlende Etiketten | Druck-Center › Fehlende Etiketten | edit_books
+~ Nachdruck, noch kein Etikett, offene Etiketten, Barcode fehlt, kein Barcode
+> Alle Exemplare ohne Etikett. Die Zahl steht am Reiter.
+@ karte fehlende
+1. Wähl die Exemplare.
+2. Klick auf „An den Druck übergeben“.
+- Offen, Erledigt, Alle: Welche Exemplare die Liste zeigt.
+- Exemplare filtern: Titel oder Nummer.
+- als erledigt vermerken: Das Etikett ist schon am Buch.
+- wieder als offen vermerken: Das Etikett fehlt doch, zum Beispiel nach einem Papierstau.
+- noch einmal drucken: Für schon erledigte.
+* Neue Bücher kommen von selbst auf die Liste. Bücher vom Hauptlieferanten nicht, er beklebt sie selbst.
+## Ausweis-Design | Druck-Center › Ausweis-Design | view_students
+~ Schülerausweis gestalten, Karte, Vorlage, Logo
+> Wie die Ausweiskarte aussieht. Gespeichert wird von selbst, für alle Arbeitsplätze. Ändern kann, wer die Einstellungen verwalten darf.
+@ karte design
+- Vorderseite, Rückseite: Welche Seite du siehst.
+- Vorlage wählen …: Fertige Entwürfe. {manage_settings}
+- + Text, + Fläche, + Bild: Setzt ein neues Element auf die Karte. {manage_settings}
+- Ziehen: Verschiebt ein Element. An den Ecken ziehen ändert die Größe. {manage_settings}
+- Sichtbar auf der Vorderseite: Schaltet ein Element ein oder aus, zum Beispiel Adresse, Logo oder Passbild. {manage_settings}
+- Element löschen: Das Symbol am gewählten Element. {manage_settings}
+- Testdruck Vorderseite: Druckt eine Musterkarte. Beim Etikettenbogen heißt der Knopf „Muster-Etikett drucken“.
+- Standardwerte wiederherstellen: Setzt das Design zurück, nach einer Rückfrage. {manage_settings}
+- Erneut speichern: Wenn das Speichern nicht geklappt hat.
+= Kartendrucker, Etikettenbogen: Womit gedruckt wird. Beim Bogen dazu das Etikettenformat.
+= Barcode-Typ: Strichcode oder QR-Code.
+= Karten-Hintergrund: Die Farbe der Karte.
+= Zoom: Wie groß du die Karte siehst.
+= Position & Größe: Breite und Höhe des Elements. „Ebene“ legt es nach vorn oder hinten.
+= Fläche: Farbe und runde Ecken.
+= Bild: Das Bild und „Proportionale Skalierung“.
+= Textformatierung: Inhalt, Schriftart, Größe, Farbe, Fett, Linksbündig, Zentriert, Rechtsbündig.
+* Die gestrichelte Linie: Bis dorthin druckt der Kartendrucker sicher. Wird sie rot, sagt der Satz darunter, warum.
+## Ausweise je Klasse | Druck-Center › Ausweise je Klasse | view_students
+~ Schülerausweise drucken, ganze Klasse
+@ klick ausweiseklasse
+1. Wähl die Klasse.
+2. Klick auf „Ausweise drucken“ oder „Etiketten drucken“.
+= Ab Feld: Auf welchem Feld des Bogens der Druck beginnt.
+* Die Zeile daneben nennt, wie vielen die Ausweisnummer fehlt. Sie werden nicht gedruckt.

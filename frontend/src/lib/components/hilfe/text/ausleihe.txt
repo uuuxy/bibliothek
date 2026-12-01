@@ -9,9 +9,13 @@
 ! Falsches Buch gescannt: Scanne es noch einmal. Dann ist es zurückgegeben.
 ! Ausweis … ist nicht registriert: Das Programm kennt die Nummer nicht. Such den Leser mit dem Namen.
 ! Buchexemplar-Barcode … wurde nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Buch zur Seite und frag nach. [bild balken-unbekannt]
-! Gescannt und NICHT gebucht: Vor diesen Büchern gab es einen Fehler. Scanne die genannten Nummern noch einmal. [bild balken-nichtgebucht]
+! Gescannt und NICHT gebucht: Vor diesen Büchern gab es einen Fehler, der Grund steht davor. Scanne die genannten Nummern noch einmal, bevor der nächste Ausweis kommt. [bild balken-nichtgebucht]
 ! Ausleihlimit von … Büchern überschritten: Der Leser hat schon so viele Bücher, wie erlaubt sind. Erst muss eines zurück. Schulbücher zählen nicht mit. [bild balken-limit]
-* Es klingt mit zwei Tönen abwärts. Die Frist rechnet das Programm.
+* Es klingt mit zwei Tönen abwärts.
+* Das Rückgabedatum rechnet das Programm: Bücher der Bücherei 21 Tage, CD und DVD 7 Tage, Geräte 14 Tage (einstellbar). Fällt der Tag auf ein Wochenende, einen Feiertag oder in die Ferien, gilt der nächste Schultag.
+* Ein Schulbuch gilt bis zum Donnerstag vor den Sommerferien, in der Oberstufe bis zum 31. Juli, ein Mehrjahresband entsprechend länger. Hat die Klasse einen Termin im veröffentlichten LMF-Plan, gilt der.
+* Hat der Büchertausch begonnen, gilt ein Schulbuch, das du ausgibst, schon für das nächste Schuljahr.
+* Abschlussklassen geben alles außer Schulbüchern spätestens am letzten Schultag vor den Sommerferien zurück.
 * Als Helfer siehst du vom Leser nur Bild, Name, Klasse und Konto-Status. Die Liste seiner Bücher siehst du nicht.
 ## Ein Buch zurücknehmen | Ausleihe | perform_actions
 ~ Rückgabe, abgeben, zurückgeben
@@ -71,7 +75,7 @@
 ! Das Rückgabedatum liegt vor dem Tag der Ausleihe: Wähl ein späteres Datum.
 * Es gilt genau der Tag, den du einträgst. Wochenenden und Ferien prüft das Programm hier nicht.
 * Zeigst du auf das Datum, steht da „Geliehen am …“, bei einem überfälligen Buch „Überfällig, geliehen am …“.
-## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | edit_students
+## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | view_students+edit_students
 ~ Buch verloren, Buch kaputt, Wasserschaden, beschädigt, Ersatz
 @ klick schaden
 1. Klick an der Buchzeile auf das rote Dreieck („Verlust oder Schaden melden“).
@@ -84,6 +88,7 @@
 ! Das Buch taucht wieder auf: Scanne es an der Theke. Dann ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
 * Die Ausleihe ist damit beendet, das Buch ist ausgesondert. Die Forderung steht unter „Gebühren & Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Brief an die Eltern ist ein eigener Schritt.
 * Bei Lehrkräften entsteht keine Forderung.
+* Den Ersatzbetrag rechnet das Programm: Ein Buch des Landes kostet im ersten Verleihjahr den vollen Preis, danach 80, 60, 40, 20 und ab dem sechsten 10 Prozent. Ein Buch der Schülerbücherei kostet den vollen Preis.
 ## Geräte ausgeben und zurücknehmen | Ausleihe | perform_actions
 ~ Laptop, Tablet, iPad, Beamer, Zubehör
 @ klick geraet
@@ -115,7 +120,7 @@
 ! Achtung, dieses Exemplar ist noch für … reserviert: Das Buch liegt für jemand anderen bereit. Es ist nicht ausgeliehen. Leg es zurück ins Abholfach.
 ! Reserviertes Exemplar … zurück ins Regal räumen: Das Kind hat ein anderes Exemplar bekommen. Das Buch aus dem Abholfach kommt ins Regal.
 ! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
-* Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag.
+* Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag. Holt es niemand ab, bekommt es von selbst der Nächste auf der Warteliste.
 ## Die Ausleihe ist blockiert | Ausleihe | perform_actions
 ~ gesperrt, Sperre, Ausleihe blockiert
 > Das rote Fenster sagt, warum: eine Sperre, eine offene Forderung oder zu viele überfällige Bücher.
@@ -128,6 +133,7 @@
 - Abbrechen: Es wird nichts ausgeliehen.
 ! Du siehst nur „Abbrechen“: Dir fehlt das Recht „Leser bearbeiten“. Frag die Bibliotheksleitung. [bild fenster-helfer]
 * Zurückgeben geht immer. Ein Schulbuch geht trotz offener Forderung hinaus, nur eine Sperre von Hand hält es an.
+* Überfällige Bücher sperren von selbst. Ab wie vielen Büchern und nach wie vielen Tagen, steht unter Einstellungen › Mahnwesen. Sind sie zurück, ist die Sperre weg.
 ## Die Warnzeilen bei Schulbüchern | Ausleihe | perform_actions
 ~ orange, zweimal, falsche Auflage, Klasse
 > Passt ein Schulbuch nicht zum Kind, blitzt die Theke orange, und über der Akte steht eine Zeile. Ausgeliehen ist das Buch trotzdem.
@@ -138,6 +144,8 @@
 ! … hat … jetzt zweimal: Das Kind hat dieses Buch schon. Nimm eines zurück. [bild zeile-doppelt]
 ! … eine andere Auflage als in der …: Die Seitenzahlen sind anders. Gib möglichst die Auflage der Klasse aus. [bild zeile-auflage]
 * Stimmt alles, scanne einfach weiter. Beim nächsten Leser ist die Zeile weg.
+* „… hat sonst niemand in der …“ kommt erst, wenn mehr als die Hälfte der Klasse ihre Schulbücher hat, mindestens fünf Kinder. In der Oberstufe kommt die Zeile nie.
+* Verglichen wird nur mit Schulbüchern für dasselbe Schuljahr. Beim Büchertausch stören die alten Bücher also nicht.
 ## Das Buch war bei jemand anderem | Ausleihe | perform_actions
 ~ Fremdrückgabe, falscher Leser
 > Eine Akte ist offen, das gescannte Buch steht aber bei einem anderen Leser.

@@ -1,0 +1,125 @@
+# Leserdatei | students_dir | group
+> Alle, die Bücher bekommen können: Schüler und Kollegium
+## Einen Leser finden | Leserdatei › Aktive Leser | view_students
+~ Schüler suchen, Lehrer suchen, Kartei
+@ karte leserliste
+- Leser suchen: Name, Klasse oder Ausweisnummer.
+- Nach Jahrgang filtern: Zeigt nur einen Jahrgang.
+- Nach Name sortieren, Nach Klasse sortieren, Nach Geliehene Bücher sortieren: Ein Klick auf den Kopf der Spalte.
+- Name: Ein Klick öffnet die Akte.
+* Am Stand siehst du: „Alles ok“, „Überfällig“ oder „Gesperrt“. „ohne Ausweis“ heißt, die Nummer fehlt.
+## Leser anlegen: Schüler | Leserdatei › Leser anlegen | view_students+create_students
+~ neuer Schüler, aufnehmen
+@ karte leseranlegen
+1. Klick auf „Leser anlegen“. Die „Art des Lesers“ steht schon auf Schüler.
+2. Füll die Felder aus und klick auf „Speichern“.
+= Art des Lesers: Schüler.
+= Vorname, Nachname: Pflicht.
+= Geburtsdatum: Pflicht. Daran erkennt der LUSD-Import den Schüler wieder.
+= Klasse: Pflicht.
+= Ausweisnummer: Leer lassen, dann vergibt das Programm eine.
+! Diese Person gibt es bereits: Such sie in der Leserdatei.
+## Leser anlegen: Kollegium | Leserdatei › Leser anlegen | view_students+create_students
+~ neue Lehrkraft, LiV, Praktikum, Sekretariat, U-plus, Fachbereich
+@ karte kollegiumanlegen
+1. Klick auf „Leser anlegen“ und wähl bei „Art des Lesers“: Lehrkraft, LiV, Praktikum, Sekretariat, U-plus oder Fachbereich.
+2. Füll die Felder aus und klick auf „Speichern“.
+= Vorname, Nachname: Pflicht.
+= Schul-E-Mail: Pflicht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
+= Ausweisnummer: Leer lassen, dann vergibt das Programm eine.
+* Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“.
+* Eine Rolle bekommt die Person hier nicht, die vergibt der Administrator unter Benutzer & Rechte.
+## Akte: Kopf | Leserdatei › Name anklicken | view_students
+~ Leserakte, Schülerakte, Passbild, Foto
+@ karte aktekopf
+- Passbild mit Webcam aufnehmen: Klick auf das Bild, dann „Foto aufnehmen“. {upload_photos}
+- Abgang: Das Jahr, in dem der Schüler geht. Ein Klick ändert es, „Neu berechnen“ rechnet es aus der Klasse. {edit_students}
+- Akte schließen: Das Kreuz.
+## Akte: Konto-Status und Sperre | Akte | view_students+edit_students
+~ sperren, entsperren, Ausleihsperre, Schüler sperren, Konto sperren
+> Zeigt „Aktiv“ oder „Gesperrt“ mit Grund, dazu „Offene Forderungen“. Bei Lehrkräften „Dauerleihe“.
+@ klick sperren
+1. Klick links in der Akte auf „Schüler sperren“.
+2. Trag den „Grund der Sperre“ ein. Er steht danach an der Theke.
+3. Klick auf „Bestätigen“.
+! Die Person soll wieder ausleihen: Klick auf „Sperre aufheben“ und bestätige. Das nimmt jede Sperre weg.
+* „Kollegen sperren“ ist bei Lehrkräften ausgeschaltet: Kollegen werden nicht gesperrt.
+## Akte: Dokumente drucken | Akte | view_students
+~ Ausweis drucken, Kontoauszug, Quittung, Auskunft, DSGVO
+@ karte dokumente
+- Ausweis drucken: Druckt die Karte.
+- Ausweisseiten wählen: „Beides“, „Nur Vorderseite“ oder „Nur Rückseite“.
+- Kontoauszug: Alle offenen Ausleihen auf einem Blatt (PDF).
+- Ersatzforderung: Nur wenn ein Schaden offen ist.
+- DSGVO-Auskunft: Alles, was über die Person gespeichert ist. Lies es durch, bevor du es aushändigst. {manage_students_admin}
+* Strg + P (Mac: Cmd + P) druckt die „Ausleih-Quittung“ mit den offenen Ausleihen.
+= Gültig bis: Das Jahr auf dem Ausweis, aus der Klasse gerechnet. Für einen Druck änderbar.
+! Ohne Ausweisnummer lässt sich keine Karte drucken: Trag sie unter „Stammdaten & Adresse“ ein.
+## Akte: Ausleihen & Vormerkungen | Akte › Ausleihen & Vormerkungen | view_students
+~ geliehene Bücher, was hat der Schüler
+> Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Vormerkungen.
+@ karte akteausleihen
+- Ausleihe verlängern: Um die übliche Leihfrist. {extend_loans}
+- Rückgabedatum ändern: Der Stift neben dem Datum. {extend_loans}
+- Verlust oder Schaden melden: Beendet die Ausleihe und legt eine Forderung an. {edit_students}
+- Buch zurückgeben, Gerät zurückgeben: Nur an der Theke. Das Symbol an der Zeile. {perform_actions}
+- Vormerkung löschen: Das Symbol an der Vormerkung. {manage_vormerkungen}
+## Akte: Gebühren & Schäden | Akte › Gebühren & Schäden | view_students
+~ Geld, bezahlen, Rechnung, Forderung, Bescheid
+> Offene, bezahlte und stornierte Forderungen, darunter die Bescheide.
+@ karte aktegebuehren
+- Bezahlt: Bucht die Forderung aus. {manage_claims}
+- Stornieren: Erlässt sie, nach der Frage „Gebühr wirklich stornieren?“. Verlangt einen „Stornierungsgrund“. {manage_claims}
+- Bescheid erstellen: Der Brief an die Eltern. {manage_claims}
+- Nachdruck: Druckt denselben Bescheid noch einmal.
+## Akte: Stammdaten & Adresse | Akte › Stammdaten & Adresse › Bearbeiten | view_students+edit_students
+~ Adresse ändern, Klasse ändern, Name ändern, Ausweisnummer
+> Drei Teile: „Persönliche Daten“, „Schuldaten“ und „Kontaktdaten“.
+@ karte stammdaten
+= Art des Lesers: Ein Schüler bleibt Schüler. Im Kollegium lässt sich die Art wechseln.
+= Vorname, Nachname: Wie im Ausweis.
+= Geburtsdatum: Daran erkennt der LUSD-Import wieder.
+= Klasse: Nur bei Schülern.
+= Abgangsjahr: Gehört zur Klasse.
+= LUSD-ID: Verknüpft den Schüler mit der LUSD. Danach nur noch über den Import änderbar.
+= Ausweisnummer: Ohne sie lässt sich keine Karte drucken.
+= Straße, Nr., PLZ, Ort: Für den Mahnbrief. Nur bei Schülern.
+= Schul-E-Mail: Im Kollegium entsteht damit der Zugang zu „Mein Portal“. Ein Schüler hat keinen.
+= Eltern E-Mail: E-Mail der Eltern.
+= Telefon: Bei Schülern das der Eltern.
+= Bemerkung: Nur für die Bibliothek.
+## Akte: Doppelter Datensatz | Akte › Stammdaten & Adresse › Mit anderem Datensatz zusammenführen | view_students+merge_students
+~ doppelt, zweimal, zusammenführen
+@ klick datensatz
+1. Such den anderen Datensatz. Beide stehen danach nebeneinander.
+2. Wähl unter „Welcher Datensatz bleibt?“ den, dessen Ausweis die Person in der Hand hat.
+3. Klick auf „Zusammenführen“. Das lässt sich nicht rückgängig machen.
+* Ausleihen, Gebühren, Vormerkungen und Foto wandern zum bleibenden Datensatz.
+## Akte: Löschen | Akte › Stammdaten & Adresse › Gefahrenzone | view_students+delete_students
+~ Schüler löschen, archivieren, entfernen
+@ klick leserloeschen
+1. Klick auf „Schüler archivieren oder löschen“ (bei Lehrkräften „Kollegen archivieren oder löschen“).
+2. Lies das Fenster („Schüler löschen“ oder „Kollegen löschen“) und tippe zur Bestätigung den Namen ein.
+3. Klick auf „In den Papierkorb“.
+! Löschen nicht möglich: Es sind noch Bücher oder Forderungen offen. Erst abschließen.
+## Ausweise für mehrere Leser | Leserdatei › Aktive Leser › Kästchen | view_students
+~ Ausweise drucken, Etiketten, Stapel
+@ klick ausweise
+1. Setz die Kästchen vorn.
+2. Klick unten auf „Ausweise drucken“. Ist im Ausweis-Design der Etikettenbogen eingestellt, heißt der Knopf „Etiketten drucken“.
+= Ab Feld: Nur beim Etikettenbogen. Auf welchem Feld der Druck beginnt.
+## Ehemalige | Leserdatei › Ehemalige | view_students
+~ Abgegangene, Archiv, frühere Schüler
+> Wer die Schule verlassen hat, steht hier bis zum Ende der Karenzzeit. Danach verschwindet der Name von selbst.
+@ karte ehemalige
+- Ehemalige suchen: Name oder Ausweisnummer.
+- Zeile: Ein Klick öffnet die Akte.
+* Offene Bücher der Ehemaligen stehen im Mahnwesen.
+* Wer im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
+## Papierkorb | Leserdatei › Papierkorb | view_students+delete_students
+~ gelöschte Leser, wiederherstellen
+> Gelöschte Leser. Nach 180 Tagen löscht das Programm sie endgültig.
+@ karte papierkorb
+- Wiederherstellen: Holt die Person zurück.
+- Endgültig löschen: Sofort und unwiderruflich. {manage_students_admin}
+! anonymisiert (DSGVO): Name und Adresse sind schon getilgt. Wiederherstellen geht nicht mehr.

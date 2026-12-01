@@ -1,0 +1,51 @@
+# Mahnwesen | mahnwesen | notifications
+> Wer Bücher zu spät hat und wer Geld schuldet
+## Wer ist überfällig? | Mahnwesen | view_students
+~ Mahnung, überfällig, zu spät, Mahnliste
+@ karte mahnliste
+- Alle: Jeder mit überfälligen Büchern.
+- Akut fällig: Bis 14 Tage überfällig.
+- Eskaliert: Länger als 14 Tage.
+- Schadensersatz: Wer Geld schuldet.
+- Schüler oder Klasse suchen: Name, Klasse oder Ausweis.
+- Nach Klasse filtern: Zeigt nur eine Klasse.
+- Name: Ein Klick öffnet die Akte.
+- Aktualisieren: Lädt die Liste neu.
+* „Keine Eltern-E-Mail hinterlegt“ steht als Symbol an der Zeile.
+* Von selbst mahnt das Programm niemanden. Es druckt und verschickt nur, was du auslöst.
+## Mahnliste drucken | Mahnwesen › Liste drucken | view_students
+~ Liste, Ausdruck
+> Druckt, was Reiter, Filter und Suche gerade zeigen. Zählt nicht als Mahnung.
+## Mahnbriefe drucken | Mahnwesen › Kästchen › Mahnbriefe drucken | view_students+send_dunning
+~ Brief an die Eltern, Mahnschreiben
+@ klick mahnbriefe
+1. Setz die Kästchen an den Kindern.
+2. Klick auf „Mahnbriefe drucken“.
+* Der Druck zählt als Mahnung, höchstens einmal am Tag je Buch. Wer 18 ist, bekommt den Brief selbst.
+## Alle anmahnen (Mail an Klassenleitungen) | Mahnwesen › Alle anmahnen | view_students+send_dunning
+~ Mahnlauf, Sammelmahnung, Klassenlehrer, E-Mail
+@ klick anmahnen
+1. Klick auf „Alle anmahnen“.
+2. Wähl die Klassen und prüf die Empfänger. Steht „keine E-Mail hinterlegt“ da, fehlt die Klassenleitung.
+3. Klick auf „… Klassen anmahnen“.
+= Alternative Empfänger-E-Mail: Schickt alles an diese Adresse. Leer gehen die Mails an die Klassenleitungen.
+* Jede Klassenleitung bekommt je Kind ein Blatt zum Austeilen. Wer welche Klasse hat: Einstellungen › Klassenleitungen.
+! Es läuft bereits ein Mahnlauf: Wart, bis der andere fertig ist.
+! Mahnwesen blockiert: An diesem Rechner warten noch Buchungen. Ist das Netz wieder da, ist es von selbst frei.
+## Schadensersatz | Mahnwesen › Schadensersatz | view_students
+~ Forderung, Bescheid, Ersatz, Verlust
+> Jeder Fall mit Nummer, Betrag, Frist, Stand und nächstem Schritt. Der Reiter zeigt, was als Nächstes zu tun ist.
+@ karte schadensliste
+- Bescheid erstellen: Der Brief fehlt noch. {manage_claims}
+- Nachdruck: Druckt denselben Brief noch einmal. „Angaben getilgt“ heißt, der Name ist nach der Frist gelöscht.
+- Übergeben: Die Frist ist abgelaufen, der Fall geht an die Aufsicht. {manage_claims}
+! Kein Bescheid des Landes: Bücher der Schülerbücherei und Geräte bekommen keinen. Bezahlt wird in der Akte.
+## Schadensersatz-Bescheid erstellen | Mahnwesen › Kästchen › Schadensersatz-Bescheid | view_students+manage_claims
+~ Bescheid, Brief, Rechnung an Eltern
+@ klick bescheid
+1. Wähl genau einen Schüler und klick auf „Schadensersatz-Bescheid“.
+2. Prüf die Bücher und Beträge. Das Kästchen „in den Bescheid aufnehmen“ wählt eine Zeile ab, der Betrag lässt sich ändern.
+3. Prüf die Zahlungsfrist.
+4. Klick auf „Bescheid erstellen“, dann „Brief öffnen“.
+* Überfällige Bücher werden dabei als Verlust gebucht. Kommt eines zurück, storniert die Theke die Forderung.
+! Es fehlen Angaben für den Bescheid: Trag sie unter Einstellungen › Schadensersatz ein.

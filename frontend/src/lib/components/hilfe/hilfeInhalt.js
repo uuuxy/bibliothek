@@ -3,9 +3,10 @@
  * Der Inhalt der Hilfe: je Kapitel eine Textdatei unter text/. Er steckt im Programm und kommt
  * nicht vom Server, damit „Ohne Netz weiterarbeiten“ auch ohne Netz zu lesen ist.
  */
-import ausleihe from './text/ausleihe.txt?raw';
-import medienkatalog from './text/medienkatalog.txt?raw';
 import { hatRecht } from '../../menue.js';
+
+/** @type {Record<string, string>} */
+const texte = import.meta.glob('./text/*.txt', { eager: true, query: '?raw', import: 'default' });
 
 /** @typedef {{ name: string, text: string, bild?: string, recht?: string, art: 'tun' | 'feld' }} Eintrag */
 /** @typedef {{ name?: string, text: string, bild?: string }} Hinweis */
@@ -19,6 +20,7 @@ import { hatRecht } from '../../menue.js';
  * @property {string} satz
  * @property {string} kopf - Überschrift über den Einträgen.
  * @property {string} klick - Kennung der Klickstrecke, leer ohne.
+ * @property {string} karte - Kennung des Bilds mit nummerierten Stellen, leer ohne.
  * @property {string[]} schritte
  * @property {Eintrag[]} eintraege
  * @property {Hinweis[]} hinweise
@@ -27,7 +29,8 @@ import { hatRecht } from '../../menue.js';
 
 /** @param {string} rest „Text {recht} [bild name]“ */
 function zerlege(rest) {
-	const [, text, recht, bild] = rest.match(/^(.*?)(?: \{(\w+)\})?(?: \[bild ([\w-]+)\])?$/) ?? [];
+	const [, text, recht, bild] =
+		rest.match(/^(.*?)(?: \{([\w+|]+)\})?(?: \[bild ([\w-]+)\])?$/) ?? [];
 	return { text, ...(recht ? { recht } : {}), ...(bild ? { bild } : {}) };
 }
 
@@ -40,7 +43,7 @@ const ZEILEN = [
 	[/^~ (.+)$/, (b, worte) => (b.worte = worte)],
 	[/^@ kopf (.+)$/, (b, kopf) => (b.kopf = kopf)],
 	[/^@ klick (\w+)$/, (b, klick) => (b.klick = klick)],
-	[/^@ karte \w+$/, () => {}],
+	[/^@ karte (\w+)$/, (b, karte) => (b.karte = karte)],
 	[/^\d+\. (.+)$/, (b, schritt) => b.schritte.push(schritt)],
 	[
 		/^([-=]) (.+?): (.+)$/,
@@ -76,6 +79,7 @@ export function liesKapitel(text) {
 				satz: '',
 				kopf: '',
 				klick: '',
+				karte: '',
 				schritte: [],
 				eintraege: [],
 				hinweise: []
@@ -90,8 +94,36 @@ export function liesKapitel(text) {
 	return kapitel;
 }
 
-/** Alle Kapitel in der Reihenfolge der Seitenleiste. */
-export const KAPITEL = [ausleihe, medienkatalog].map(liesKapitel);
+/**
+ * Die Dateien unter text/ in der Reihenfolge der Kapitel: erst, was überall gilt, dann wie in der
+ * Seitenleiste, zuletzt das Nachschlagen.
+ */
+const REIHENFOLGE = [
+	'erste-schritte',
+	'suchen',
+	'ausleihe',
+	'medienkatalog',
+	'druck-center',
+	'klassensaetze',
+	'leserdatei',
+	'mahnwesen',
+	'abgaenger',
+	'bestellungen',
+	'inventur',
+	'statistiken',
+	'berichte',
+	'system-logs',
+	'schuljahreswechsel',
+	'systematik',
+	'benutzer',
+	'einstellungen',
+	'portal',
+	'ohne-anmeldung',
+	'wenn',
+	'woerter'
+];
+
+export const KAPITEL = REIHENFOLGE.map((name) => liesKapitel(texte[`./text/${name}.txt`]));
 
 /**
  * @param {string} ausdruck „-“, „a“, „a+b“ oder „a|b“

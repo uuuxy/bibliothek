@@ -146,7 +146,8 @@ Kollegium“ grün. Eine Lehrkraft mit Schulpostfach, die **kein** Konto hat.
        (normale „Anmeldung fehlgeschlagen“).
 
 **Bestanden, wenn:** Die Lehrkraft ohne Zutun der Bibliothek einen Antrag erzeugt, die
-Bibliothek ihn ohne Suchen findet, und nach der Freischaltung nur das Portal sichtbar ist.
+Bibliothek ihn ohne Suchen findet, und nach der Freischaltung nur das Portal
+und die Hilfe sichtbar sind.
 
 ---
 

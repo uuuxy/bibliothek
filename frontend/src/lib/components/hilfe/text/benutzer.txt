@@ -1,0 +1,30 @@
+# Benutzer & Rechte | berechtigungen | key
+> Wer sich anmelden kann und wer was darf
+## Benutzer anlegen oder ändern | Benutzer & Rechte › Benutzer | manage_users
+~ Konto, Zugang, Mitarbeiter, freischalten
+@ karte benutzeranlegen
+1. Klick auf „Benutzer anlegen“ oder auf das Symbol „Bearbeiten“ („Benutzer bearbeiten“).
+2. Füll die Felder aus und klick auf „Speichern“.
+- Benutzer suchen: Name oder E-Mail.
+= Vorname, Nachname: Pflicht.
+= E-Mail Adresse: Daran erkennt die Anmeldung die Person.
+= Ausweisnummer: Leer lassen, dann vergibt das Programm die nächste. Die alte Karte gilt dann nicht mehr.
+= Benutzer-Rolle: Was die Rolle darf, steht im Reiter „Rollen & Rechte“.
+= Anmeldung über: Mailserver der Schule (IMAP) oder Verzeichnisdienst (LDAP).
+= LDAP-Kennung: Der Name, mit dem sich die Person im Schulnetz anmeldet.
+= Benutzerkonto ist aktiv: Aus heißt, die Person kommt nicht hinein.
+* Stand in der Liste: „Aktiv“, „Zugang beantragt“ oder „Inaktiv“.
+## Zugang freischalten | Benutzer & Rechte › Benutzer | manage_users
+~ Zugangsanfrage, beantragt, neue Lehrkraft
+@ klick freischalten
+1. Lies oben, wer wartet. Prüf die Person.
+2. Klick in ihrer Zeile auf „Bearbeiten“ und schalt „Benutzerkonto ist aktiv“ ein.
+3. Klick auf „Speichern“.
+- Das ist dieselbe Person: Verbindet die Anfrage mit einem Eintrag, den es schon gibt. {merge_students}
+## Benutzer löschen | Benutzer & Rechte › Benutzer › Löschen | manage_users
+~ Zugang entfernen
+> „Benutzer unwiderruflich löschen?“ fragt vorher. Löscht den Zugang, nicht die Person. Wer einen Ausweis hat, steht weiter in der Leserdatei.
+! Das eigene Konto lässt sich nicht löschen: Das muss jemand anderes tun.
+## Rollen & Rechte | Benutzer & Rechte › Rollen & Rechte | manage_users
+~ Recht vergeben, Schalter, Matrix
+> Je Recht ein Schalter für jede Rolle. Wirkt sofort. Ändern kann nur ein Admin. „Administrator hat immer alle Rechte“.

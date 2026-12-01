@@ -1,0 +1,29 @@
+# Klassensätze | schulklassen | id_card
+> Welche Klasse hat welche Bücher?
+## Klassensätze ansehen | Klassensätze | view_books
+~ Buchliste, Klassenliste, Lektüre
+@ karte klassen
+- Klasse suchen: Tipp die Klasse, zum Beispiel 5f1.
+- Klassen nach Zweig filtern: Zeigt nur einen Zweig oder „Nur Oberstufe“.
+- Sortierung: „Aufsteigend 5–13“ oder „Absteigend 13–5“.
+- Klasse: Ein Klick zeigt ihre Bücher.
+- bearbeiten: An der Kachel eines Buchs öffnet den Titel. Ohne das Recht steht dort „Angaben zeigen“.
+* „aus Ausleihen · … Leser“: Das Buch steht von selbst da, weil mehr als die Hälfte der Klasse es hat, mindestens fünf Kinder.
+* Das rechnet das Programm bei jedem Öffnen neu. Nach dem Büchertausch stehen die neuen Bücher da, nach der Versetzung stehen sie bei der neuen Klasse.
+* Was du selbst einträgst („Klassensatz anlegen“), bleibt beim Namen der Klasse, bis es jemand ändert.
+* „Auflagen in der Klasse“: Einige Kinder haben eine andere Auflage.
+## Klassensatz anlegen | Klassensätze › Klassensatz anlegen | view_books+edit_books
+~ Bücher einer Klasse zuweisen, Klassensatz
+@ klick klassensatz
+1. Klick auf „Klassensatz anlegen“.
+2. Wähl die Klassen unter „Zielklassen“.
+3. Such die Bücher und klick sie an.
+4. Prüf rechts die Auswahl. Das Kreuz an einem Buch nimmt es heraus.
+5. Klick auf „Speichern“.
+* Zur Wahl stehen die Klassen der aktiven Schüler und die mit einer Buchliste. Neue Klassen kommen mit dem LUSD-Abgleich.
+## Klassensatz ändern oder löschen | Klassensätze › Klasse | view_books+edit_books
+~ Buchliste ändern
+@ karte klassenaendern
+- Bücher verwalten: Ändert die Bücher einer Klasse.
+- Buchliste löschen: Löscht nur die Liste. Die Bücher bleiben.
+- Klasse entfernen: Nimmt im Fenster eine Zielklasse wieder heraus.

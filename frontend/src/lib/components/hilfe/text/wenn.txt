@@ -1,0 +1,31 @@
+# Was mache ich, wenn … | wenn | help
+> Meldungen und was dann zu tun ist
+## An der Theke | Ausleihe | perform_actions
+~ Meldung, Fehler, rot
+! Ausweis … ist nicht registriert: Die Nummer gibt es nicht. Such den Leser mit dem Namen.
+! Buchexemplar-Barcode … wurde nicht gefunden: Die Nummer gibt es nicht. Leg das Buch zur Seite und frag nach.
+! Dieses Buchexemplar ist aktuell nicht ausgeliehen: In der Schnellrückgabe: Es war nicht verliehen. Stell es ins Regal.
+! Ausleihlimit von … Büchern überschritten: Der Leser hat schon so viele Bücher, wie erlaubt sind.
+! Das Buch wurde eben ausgesondert, ein zweiter Scan reaktiviert es: Nur noch einmal scannen, wenn es wirklich zurück in den Bestand soll.
+! Gerät ist aktuell gesperrt: Es ist defekt gemeldet. Freigeben unter Medienkatalog › Geräte.
+! Gerät mit Barcode … nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Gerät zur Seite und frag nach.
+! Bitte scannen Sie zuerst einen Ausweis: Niemand hat das Gerät, und es ist keine Akte offen. Scanne erst den Ausweis.
+! Buch reaktiviert, die Forderung ist storniert: Ein verlorenes Buch ist wieder da. Du musst nichts tun.
+! Dieser Scan wird gerade gebucht: Wart einen Moment und scanne noch einmal.
+! Gescannt und NICHT gebucht: Die Nummern stehen rot unter dem Scanfeld, davor der Grund. Scanne jede noch einmal, bevor der nächste Ausweis kommt. Mit ihm gehen sie weg.
+! Nicht gebucht, erst die Eingaben in der Maske speichern oder verwerfen: In „Stammdaten bearbeiten“ ist etwas offen.
+## Beim Drucken | Druck-Center, Leserdatei, Mahnwesen | view_students|edit_books
+~ Drucker, PDF, Popup
+! Bitte erlaube Popups: Erlaube sie in der Adresszeile und klick noch einmal.
+! Nicht gedruckt, das Ausweis-Design ist nicht geladen: Klick noch einmal.
+! Der Kartendrucker druckt nichts: Wähl im Druckfenster „XPS Card Printer“, nicht „Microsoft XPS Document Writer“.
+## Wenn etwas nicht geladen ist | überall | -
+~ Fehler, leer, nicht geladen
+! … nicht geladen: Die Liste ist nicht leer, sie kam nicht an. Klick auf „Erneut versuchen“.
+! Ansicht nicht gefunden: Klick auf „Zur Startseite“.
+! Keine Verbindung: Arbeite an der Theke weiter (Kapitel Ausleihe, „Ohne Netz weiterarbeiten“).
+## Wenn eine Mail nicht ankommt | Bestellungen, Mahnwesen | view_orders|view_students
+~ E-Mail, nicht angekommen
+! Mail nicht versendet: Öffne die Bestellung und klick auf „Erneut senden“.
+! Die Mahnliste kommt bei niemandem an: Unter Einstellungen › Klassenleitungen fehlt die Lehrkraft der Klasse.
+! Rote Meldung „Kein Backup“: Klick auf „Betriebsbereitschaft öffnen“. Dort steht, was fehlt.

@@ -1,0 +1,28 @@
+# Wörter erklärt | woerter | library_books
+> Was die Wörter im Programm bedeuten
+## Wörter von A bis Z | überall | -
+~ Glossar, Begriffe, Bedeutung
+@ kopf Das bedeuten sie
+- Abholfach: Das Fach für vorgemerkte Bücher.
+- Barcode: Der Strichcode auf Buch oder Ausweis.
+- Bescheid: Der Brief an die Eltern über den Schadensersatz.
+- Buchakte: Die Seite zu einem Titel mit allen Exemplaren.
+- Cover: Das Bild vom Buch.
+- Dauerleihe: Ausleihe ohne Frist, für das Kollegium.
+- DNB: Deutsche Nationalbibliothek. Von dort holt das Programm Angaben zu Büchern.
+- Ehemalige: Wer die Schule verlassen hat.
+- Exemplar: Ein einzelnes Buch im Regal. Von einem Titel kann es viele geben.
+- Freihand: Der Bestand der Bücherei, ohne Schulbücher.
+- ISBN: Die Nummer, die jedes Buch vom Verlag hat.
+- Klassensatz: Ein Buch, so oft, dass es für eine Klasse reicht.
+- Kontoauszug: Das Blatt mit allen offenen Ausleihen eines Lesers.
+- Lernmittel: Ein Schulbuch, das die Schule fürs Schuljahr leiht (LMF, Lernmittelfreiheit).
+- Leser: Jeder, der ausleihen kann.
+- LUSD: Das Schulverwaltungsprogramm des Landes. Von dort kommen die Schüler.
+- Schlagwort: Ein Wort, das sagt, worum es im Buch geht.
+- Schulträger: Wer die Schülerbücherei bezahlt.
+- Signatur: Das Kürzel auf dem Buchrücken. Es sagt, wo das Buch steht.
+- Titel: Das Werk, zum Beispiel „Der Wald im Winter“. Dazu gehören die Exemplare.
+- Topf: Aus welchem Geld ein Buch bezahlt wird.
+- Verweis: Eine andere Schreibweise, die zum richtigen Schlagwort führt.
+- Vormerkung: Ein Leser wartet auf ein verliehenes Buch.

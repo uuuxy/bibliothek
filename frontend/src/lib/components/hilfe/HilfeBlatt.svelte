@@ -21,7 +21,7 @@
 	let { kapitel, blatt, onzurueck } = $props();
 
 	const strecke = $derived(/** @type {Record<string, any>} */ (strecken)[blatt.klick]);
-	const karte = $derived(/** @type {Record<string, any>} */ (felder)[blatt.titel]);
+	const karte = $derived(/** @type {Record<string, any>} */ (felder)[blatt.karte]);
 	const tun = $derived(blatt.eintraege.filter((e) => e.art === 'tun'));
 	const eintragen = $derived(blatt.eintraege.filter((e) => e.art === 'feld'));
 	const fragen = $derived(blatt.hinweise.filter((h) => h.name));
@@ -112,7 +112,9 @@
 
 	{#if karte}
 		<section>
-			<Abschnitt titel="Was du hier einstellen kannst" />
+			<Abschnitt
+				titel={eintragen.length > 0 ? 'Was du hier einstellen kannst' : 'Was du hier tun kannst'}
+			/>
 			<HilfeFelder {karte} eintraege={[...eintragen, ...tun]} />
 		</section>
 	{:else}

@@ -1,0 +1,16 @@
+# System-Logs | system-logs | verified_user
+> Was im Programm geschehen ist
+## Allgemeines Logbuch | System-Logs › Allgemeines Logbuch | audit_logs
+~ Protokoll, wer hat gebucht
+> Jede Buchung mit Zeit, Aktion, Bereich, Kennung und Bearbeiter.
+- Aktualisieren: Lädt neu.
+## Verwaltungsprotokoll | System-Logs › Verwaltungsprotokoll | audit_logs+manage_users
+~ wer hat geändert, Änderungen
+> Wer wann was geändert hat.
+- Aktualisieren: Lädt neu.
+## Theken-Auskunft | System-Logs › Theken-Auskunft | audit_logs+audit_details
+~ wem gehörte das Buch, gelöschtes Buch
+@ klick auskunft
+1. Scanne oder tipp unter „Wem gehörte dieses Buch?“ den Buch-Barcode.
+2. Klick auf „Nachschlagen“.
+* Zeigt, was noch über das Buch bekannt ist, auch wenn es gelöscht ist. Jeder Abruf wird protokolliert.

@@ -1,6 +1,88 @@
 # Medienkatalog | media_catalog | local_library
 > Alle Bücher: suchen, ansehen, anlegen, ändern
-## Titel bearbeiten: Angaben zum Buch | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+## Suche & Filter | Medienkatalog › Suche & Filter | view_books
+~ Katalog, Karten, Bücher ansehen
+> Jedes Buch ist eine Karte mit Bild, Signatur und der Zahl der verfügbaren Exemplare.
+@ karte katalog
+- Suche: Titel, Fach, Klasse, Autor oder die Nummer auf dem Buch.
+- Buch: Ein Klick öffnet die Buchakte. Zeigst du auf das Bild, erscheint es groß, mit Fach, Titel und ISBN.
+- Geprüft am: Der Tag, an dem zuletzt gezählt wurde.
+- Buch schnell bearbeiten: Der Stift öffnet „Titel bearbeiten“. {edit_books}
+- Kästchen am Bild: Wählt das Buch für die Bücherliste.
+- Liste drucken: Druckt die gewählten Bücher, nach Signatur geordnet. Die Leiste erscheint mit dem ersten Kästchen.
+- Mehr laden: Zeigt die nächsten Treffer.
+## Buchakte | Medienkatalog › Suche & Filter › Buch anklicken | view_books
+~ Buch ansehen, Details, Titel
+> Oben stehen Titel, Signatur, Standort und wie viele da, verliehen oder bestellt sind. Darunter vier Reiter.
+@ karte buchakte
+- Titel bearbeiten: Öffnet das Formular mit allen Angaben. {edit_books}
+- Titel löschen: Löscht den Titel mit seinen Exemplaren. {delete_books}
+- Zurück zum Katalog: Der Pfeil oben links.
+- ISBN: Ein Klick kopiert die Nummer.
+## Buchakte: Ausleiher | Buchakte › Ausleiher | view_books+view_students
+~ wer hat das Buch, verliehen an
+@ karte ausleiher
+- Nach Klasse filtern: Zeigt nur eine Klasse.
+- Nach Name filtern: Zeigt nur passende Namen.
+- Liste drucken: Druckt, wer das Buch hat.
+* „Überfällig“ steht an Büchern, deren Frist vorbei ist. „ohne Frist“ heißt Dauerleihe.
+## Buchakte: Exemplare | Buchakte › Exemplare | view_books
+~ einzelnes Buch, Barcode, Etikett, Zustand, Standort, Eigentum
+> Jede Zeile ist ein einzelnes Buch im Regal, mit Nummer, Stand, Eigentum und Ersatzwert.
+@ karte exemplarliste
+- Etikett im Druck-Center drucken: Legt das Etikett dieses Exemplars zum Drucken bereit. {edit_books}
+- Barcode scannen: Steht an einem Exemplar, das noch keine richtige Nummer hat. {edit_books}
+- Barcode zuweisen oder ändern: Scanne oder tipp die Nummer. „Interne ID generieren“ vergibt eine neue. {edit_books}
+- Status ändern: Verfügbar, Gesperrt oder Verloren, mit Notiz und Wertverlust. {edit_books}
+- Exemplar löschen: Löscht dieses eine Buch, mit Grund. {delete_books}
+- Alle auswählen: In der Leiste unten. Setzt das Kästchen an jedem Exemplar. {edit_books}
+- Standort ändern: Die Leiste unten erscheint mit dem ersten Kästchen. Für die gewählten Exemplare. „Standort entfernen“ löscht ihn. {edit_books}
+- Eigentum ändern: Land, Schulträger oder Vorgabe, mit Grund. {edit_books}
+- Löschen: Löscht die gewählten Exemplare. {delete_books}
+= Status: Verfügbar, Gesperrt (defekt oder reserviert) oder Verloren.
+= Notiz: Was mit dem Buch ist, zum Beispiel „Einband lose“.
+= Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
+= Standort: Nur wenn das Buch nicht an seinem Platz nach der Signatur steht.
+= Eigentum: Wem das Buch gehört, Land oder Schulträger. „Vorgabe aus Bestellung oder Titel“ heißt, das Programm entscheidet. Danach richten sich Etikett, Zugangsbuch, Abgangsbuch und Schadensersatz.
+= Grund der Änderung: Steht im Protokoll.
+= Ersatzwert heute: Was ein Ersatz kosten würde, mit Rechenweg.
+## Buchakte: Vormerkungen | Buchakte › Vormerkungen | view_books+manage_vormerkungen
+~ reservieren, Warteliste, vormerken
+@ klick vormerken
+1. Klick auf „Schüler vormerken“.
+2. Such den Schüler: Name oder Ausweisnummer, dann „Suchen“.
+3. Klick auf „Auswählen“.
+= Interne Notiz: Nur für die Bibliothek, zum Beispiel „braucht es für ein Referat“.
+- Vormerkung löschen: Das Symbol an der Zeile.
+! Ein Exemplar steht frei im Regal: Vormerken geht nur, wenn keines da ist. Leih das Buch gleich aus.
+! Die Suche nach Schülern braucht das Recht „Leserdatei anzeigen“: Frag die Leitung.
+## Buchakte: Historie | Buchakte › Historie | view_books+view_students
+~ frühere Ausleihen, wer hatte
+> Die letzten Ausleihen dieses Buchs, von wann bis wann.
+## Titel-Verwaltung | Medienkatalog › Titel-Verwaltung | view_books
+~ Titelliste, Tabelle, Bestand
+> Alle Titel als Liste: Bild, Titel, Fach, Jahrgang, Art, Standort, zuletzt geprüft, Bestand.
+@ karte titelverwaltung
+- Mit Exemplaren: Titel, von denen es Bücher gibt.
+- Ohne Exemplare: Titel ohne Buch. Hier bekommen sie Exemplare oder werden gelöscht.
+- Titel: Ein Klick öffnet „Titel bearbeiten“. {edit_books}
+- Titel anlegen: Öffnet ein leeres Formular. {edit_books}
+- Cover herunterladen: Holt Buchbilder, die noch im Internet liegen, auf den Server. {edit_books}
+- zum Klassensatz hinzufügen: Für die gewählten Titel. {edit_books}
+- löschen: Für die gewählten Titel. {delete_books}
+- Weitere Bücher laden: Zeigt die nächsten Zeilen.
+* Fehlende Buchbilder sucht das Programm alle sechs Stunden auch von selbst.
+## Titel anlegen | Medienkatalog › Titel-Verwaltung › Titel anlegen | view_books+edit_books
+~ neues Buch, Buch aufnehmen, katalogisieren, erfassen, ISBN
+@ klick titelanlegen
+1. Scanne oder tipp die ISBN. Das Programm holt die Angaben.
+2. Prüf sie.
+3. Wähl „Bibliothek“ oder „Lernmittel“ und trag die Signatur ein.
+4. Trag unter „Aktueller Bestand“ ein, wie viele Bücher es sind.
+5. Klick auf „Speichern“. Die Etiketten warten im Druck-Center unter „Fehlende Etiketten“.
+* Eine ISBN braucht es nicht (Zeitschrift, Spiel, altes Buch). Pflicht ist der Titel, bei einem Buch der Bibliothek auch die Signatur.
+! Ist es dasselbe Medium?: Es gibt schon einen gleichen Titel. „Titel öffnen“ zeigt ihn, „Anderes Medium“ legt einen neuen an.
+## Titel bearbeiten: Angaben zum Buch | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
 ~ Titelmaske, Formular, Felder, ändern, Buchdaten
 @ klick titelweg
 @ karte angaben
@@ -17,7 +99,7 @@
 - Daten aus dem Internet aktualisieren: Holt die Angaben zur ISBN neu.
 - ISBN scannen: Öffnet die Kamera.
 - Vorschläge aus der DNB holen: Zeigt Schlagworte der Deutschen Nationalbibliothek zum Anklicken. Neue stehen unter „Neue Schlagworte aus der DNB“.
-## Titel bearbeiten: An der Schule | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+## Titel bearbeiten: An der Schule | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
 ~ Lernmittel, Schulbuch, Bibliothek, Signatur, Fach, Jahrgang, Mehrjahresband, Auflage
 @ klick titelweg
 @ karte schule
@@ -30,7 +112,7 @@
 = Mehrjahresband: Das Buch bleibt über die ganze Spanne beim Kind.
 - Andere Auflage zuordnen: Fasst zwei Auflagen desselben Schulbuchs zusammen. Jede behält ISBN und Exemplare. Im Fenster: „Andere Auflage suchen“, anklicken, „Zuordnen“. „Andere wählen“ geht zurück zur Suche.
 - Aus den Auflagen lösen: Trennt sie wieder.
-## Titel bearbeiten: Bild und Knöpfe | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+## Titel bearbeiten: Bild und Knöpfe | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
 ~ Cover, Buchbild, Foto, Etikett drucken, zusammenführen
 @ klick titelweg
 @ karte knoepfe
@@ -41,7 +123,7 @@
 - Mit anderem Titel zusammenführen: Macht aus zwei Einträgen desselben Buchs einen. {delete_books}
 - Titel löschen: Mit Grund. {delete_books}
 - Speichern: Oben rechts. Schließen ist das Kreuz oben links.
-## Titel bearbeiten: Exemplare | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+## Titel bearbeiten: Exemplare | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
 ~ Bestand, Anzahl, Stückzahl, mehr Bücher
 @ klick titelweg
 @ karte exemplare
@@ -49,3 +131,30 @@
 = Zähldatum: Wann zuletzt gezählt wurde.
 - Exemplar löschen: Löscht ein einzelnes Buch aus der Liste. {delete_books}
 ! Ein anderer Platz hat den Bestand geändert: Das Speichern wird abgelehnt, der neue Stand steht da. Prüf ihn und speicher noch einmal.
+## Titel zusammenführen | Titel bearbeiten › Mit anderem Titel zusammenführen | view_books+edit_books+delete_books
+~ doppelt, zweimal im Katalog, Dublette
+@ klick titelzusammen
+1. Such den anderen Titel mit Namen oder ISBN und klick ihn an.
+2. Lies die Zeile „Danach“: Sie nennt die Zahl der Exemplare.
+3. Klick auf „Zusammenführen“.
+* Der Titel mit ISBN bleibt. Haben beide eine ISBN, sind es zwei Ausgaben: dann „Andere Auflage zuordnen“.
+## Titel löschen | Buchakte oder Titel bearbeiten › Titel löschen | view_books+delete_books
+~ aussondern, ausmustern, entfernen
+@ klick titelloeschen
+1. Klick auf „Titel löschen“.
+2. Wähl den Grund: Alter Bestand, Beschädigt, Verlust oder Falsch angelegt.
+3. Klick auf „Löschen“.
+* Verliehene Bücher nennt das Fenster mit Namen. Dann heißt der Knopf „… Exemplare löschen“, und die verliehenen bleiben, außer du kreuzt sie mit an.
+## Geräte | Medienkatalog › Geräte | view_books
+~ Laptop, Tablet, Beamer, defekt
+> Alle Geräte mit Nummer, Zubehör und Stand: im Schrank, verliehen, defekt oder gesperrt, verloren.
+@ karte geraete
+- Gerät anlegen: Öffnet die Felder für ein neues Gerät. {edit_books}
+- Gerät bearbeiten: Der Stift ändert die Angaben. Die Nummer bleibt. {edit_books}
+- Defekt melden: Das Gerät lässt sich nicht mehr ausleihen. {edit_books}
+- Wieder freigeben: Nach der Reparatur oder wenn es wieder auftaucht. {edit_books}
+= Modellname: Zum Beispiel iPad 9. Gen.
+= Barcode: Beginnt mit G-.
+= Seriennummer: Steht am Gerät.
+= Zubehör: Für die Checkliste an der Theke, mit Komma getrennt.
+= Zustandsnotiz: Zum Beispiel „Kratzer auf dem Display“.

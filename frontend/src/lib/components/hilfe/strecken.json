@@ -802,5 +802,1361 @@
 			[-1, 3, "", "", ""]
 		],
 		"ende": "Da bist du: „Titel bearbeiten“ ist offen."
+	},
+	"abhaken": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-abhaken-1", "s-abhaken-2", "s-abhaken-3", "s-abhaken-4"],
+		"stellen": {
+			"s0": {
+				"x": 87.31,
+				"y": 25.3,
+				"b": 10.54,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 92.58
+			},
+			"s1": {
+				"x": 7.17,
+				"y": 34.24,
+				"b": 65.7,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 23.17
+			},
+			"s2": {
+				"x": 82.78,
+				"y": 34.55,
+				"b": 15.07,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 90.31
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Abhaken", "unten"],
+			[1, 1, "s1", "Notiz", "unten"],
+			[2, 2, "s2", "Erledigt & Mail senden", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Die Meldung ist erledigt."
+	},
+	"abschliessen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-abschliessen-1", "s-abschliessen-2", "s-abschliessen-3", "s-abschliessen-4"],
+		"stellen": {
+			"s0": {
+				"x": 85.21,
+				"y": 29.24,
+				"b": 12.64,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 91.53
+			},
+			"s1": {
+				"x": 7.17,
+				"y": 38.18,
+				"b": 62.98,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 23.17
+			},
+			"s2": {
+				"x": 80.06,
+				"y": 38.48,
+				"b": 17.79,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 88.96
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Abschließen", "unten"],
+			[1, 1, "s1", "Notiz", "unten"],
+			[2, 2, "s2", "Abschließen & Mail senden", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Die Reservierung ist abgeschlossen."
+	},
+	"anmahnen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-anmahnen-1", "s-anmahnen-2", "s-anmahnen-3", "s-anmahnen-4"],
+		"stellen": {
+			"s0": {
+				"x": 83.81,
+				"y": 23.79,
+				"b": 14.04,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 90.83
+			},
+			"s1": {
+				"x": 26.43,
+				"y": 37.58,
+				"b": 41.4,
+				"h": 6.82,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s2": {
+				"x": 50.51,
+				"y": 76.67,
+				"b": 17.41,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 59.21
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Alle anmahnen", "unten"],
+			[1, 1, "s1", "Klassen und Empfänger prüfen", "unten"],
+			[2, 2, "s2", "Anmahnen", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Die Klassenleitung hat ihre Mail."
+	},
+	"anmelden": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["s-anmelden-1", "s-anmelden-2", "s-anmelden-3", "s-anmelden-4"],
+		"stellen": {
+			"s0": {
+				"x": 33.73,
+				"y": 51.52,
+				"b": 32.54,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 50
+			},
+			"s1": {
+				"x": 33.73,
+				"y": 66.67,
+				"b": 32.54,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 50
+			},
+			"s2": {
+				"x": 45.84,
+				"y": 75.76,
+				"b": 8.32,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 50
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Name oder Schul-E-Mail", "unten"],
+			[1, 1, "s1", "Passwort", "unten"],
+			[2, 2, "s2", "Anmelden", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Du bist angemeldet."
+	},
+	"auskunft": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-auskunft-1", "s-auskunft-2", "s-auskunft-3"],
+		"stellen": {
+			"s0": {
+				"x": 4.3,
+				"y": 29.85,
+				"b": 25.81,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 17.2
+			},
+			"s1": {
+				"x": 31.18,
+				"y": 29.85,
+				"b": 13.66,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 38.01
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Nummer scannen oder tippen", "unten"],
+			[1, 1, "s1", "Nachschlagen", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Darunter steht, was über das Buch bekannt ist."
+	},
+	"ausweise": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-ausweise-1", "s-ausweise-2", "s-ausweise-3"],
+		"stellen": {
+			"s0": {
+				"x": 2.6,
+				"y": 39.17,
+				"b": 3.58,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 4.39
+			},
+			"s1": {
+				"x": 45.71,
+				"y": 86.36,
+				"b": 15.94,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 53.67
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Kästchen setzen", "unten"],
+			[1, 1, "s1", "Ausweise drucken", "oben"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Das Druckfenster des Browsers öffnet sich."
+	},
+	"ausweiseklasse": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-ausweiseklasse-1", "s-ausweiseklasse-2", "s-ausweiseklasse-3"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 24.39,
+				"b": 17.2,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 10.75
+			},
+			"s1": {
+				"x": 2.15,
+				"y": 37.73,
+				"b": 15.94,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 10.12
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Klasse wählen", "unten"],
+			[1, 1, "s1", "Ausweise drucken", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Das Druckfenster des Browsers öffnet sich."
+	},
+	"bescheid": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-bescheid-1",
+			"s-bescheid-2",
+			"s-bescheid-3",
+			"s-bescheid-4",
+			"s-bescheid-5",
+			"s-bescheid-6"
+		],
+		"stellen": {
+			"s0": {
+				"x": 77.5,
+				"y": 23.79,
+				"b": 20.34,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 87.68
+			},
+			"s1": {
+				"x": 19.18,
+				"y": 51.21,
+				"b": 55.91,
+				"h": 12.73,
+				"rund": 4,
+				"blick": 35.18
+			},
+			"s2": {
+				"x": 19.18,
+				"y": 73.48,
+				"b": 15.77,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 27.06
+			},
+			"s3": {
+				"x": 61.55,
+				"y": 86.52,
+				"b": 13.54,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 68.32
+			},
+			"s4": {
+				"x": 54,
+				"y": 88.48,
+				"b": 7.47,
+				"h": 3.03,
+				"rund": 4,
+				"blick": 57.73
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Schadensersatz-Bescheid", "unten"],
+			[1, 1, "s1", "Bücher und Beträge prüfen", "oben"],
+			[2, 2, "s2", "Zahlungsfrist prüfen", "oben"],
+			[3, 3, "s3", "Bescheid erstellen", "oben"],
+			[3, 4, "s4", "Brief öffnen", "oben"],
+			[-1, 5, "", "", ""]
+		],
+		"ende": "Der Brief öffnet sich zum Drucken."
+	},
+	"bestellbericht": {
+		"b": 1116,
+		"h": 760,
+		"bilder": [
+			"s-bestellbericht-1",
+			"s-bestellbericht-2",
+			"s-bestellbericht-3",
+			"s-bestellbericht-4"
+		],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 20.26,
+				"b": 68.82,
+				"h": 8.03,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 2.15,
+				"y": 66.84,
+				"b": 63.08,
+				"h": 4.74,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s2": {
+				"x": 2.15,
+				"y": 75.79,
+				"b": 10.04,
+				"h": 4.74,
+				"rund": 999,
+				"blick": 7.17
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Bericht wählen", "unten"],
+			[1, 1, "s1", "Monat wählen", "oben"],
+			[2, 2, "s2", "Als PDF", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Das Blatt öffnet sich im Browser."
+	},
+	"bestellen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-bestellen-1",
+			"s-bestellen-2",
+			"s-bestellen-3",
+			"s-bestellen-4",
+			"s-bestellen-5",
+			"s-bestellen-6"
+		],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 26.06,
+				"b": 62.01,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 2.15,
+				"y": 38.48,
+				"b": 62.01,
+				"h": 9.7,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s2": {
+				"x": 13.59,
+				"y": 84.55,
+				"b": 49.05,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 29.59
+			},
+			"s3": {
+				"x": 68.55,
+				"y": 26.06,
+				"b": 29.3,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 83.2
+			},
+			"s4": {
+				"x": 68.55,
+				"y": 58.33,
+				"b": 21.9,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 79.5
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Titel suchen", "unten"],
+			[0, 1, "s1", "Auf den Titel klicken", "unten"],
+			[1, 2, "s2", "In den Warenkorb", "oben"],
+			[2, 3, "s3", "Lieferanten wählen", "unten"],
+			[3, 4, "s4", "Bestellung auslösen", "oben"],
+			[-1, 5, "", "", ""]
+		],
+		"ende": "Die Bestellung ist beim Händler."
+	},
+	"buecherliste": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-buecherliste-1", "s-buecherliste-2", "s-buecherliste-3", "s-buecherliste-4"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 14.7,
+				"b": 64.52,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 16.2,
+				"y": 26.21,
+				"b": 3.58,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 17.99
+			},
+			"s2": {
+				"x": 53.76,
+				"y": 80.03,
+				"b": 13.23,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 60.38
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Thema tippen", "unten"],
+			[1, 1, "s1", "Kästchen setzen", "unten"],
+			[2, 2, "s2", "Liste drucken", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Die Liste ist bereit zum Drucken, nach Signatur geordnet."
+	},
+	"datensatz": {
+		"b": 1116,
+		"h": 780,
+		"bilder": ["s-datensatz-1", "s-datensatz-2", "s-datensatz-3", "s-datensatz-4"],
+		"stellen": {
+			"s0": {
+				"x": 19.18,
+				"y": 63.49,
+				"b": 55.91,
+				"h": 4.62,
+				"rund": 4,
+				"blick": 35.18
+			},
+			"s1": {
+				"x": 19.18,
+				"y": 72.85,
+				"b": 55.91,
+				"h": 2.56,
+				"rund": 4,
+				"blick": 35.18
+			},
+			"s2": {
+				"x": 61.96,
+				"y": 85.16,
+				"b": 13.13,
+				"h": 4.62,
+				"rund": 999,
+				"blick": 68.52
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Anderen Datensatz suchen", "unten"],
+			[1, 1, "s1", "Wer bleibt?", "oben"],
+			[2, 2, "s2", "Zusammenführen", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Aus zwei Datensätzen ist einer geworden."
+	},
+	"etiketten": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-etiketten-1", "s-etiketten-2", "s-etiketten-3", "s-etiketten-4", "s-etiketten-5"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 28.33,
+				"b": 54.93,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 2.15,
+				"y": 69.39,
+				"b": 13.05,
+				"h": 3.03,
+				"rund": 4,
+				"blick": 8.68
+			},
+			"s2": {
+				"x": 2.15,
+				"y": 47.27,
+				"b": 54.93,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s3": {
+				"x": 81.05,
+				"y": 87.88,
+				"b": 16.8,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 89.45
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Titel suchen", "unten"],
+			[1, 1, "s1", "Exemplare wählen", "unten"],
+			[2, 2, "s2", "Format wählen", "oben"],
+			[3, 3, "s3", "A4-Bogen drucken", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Der Bogen öffnet sich als PDF zum Drucken."
+	},
+	"freischalten": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-freischalten-1",
+			"s-freischalten-2",
+			"s-freischalten-3",
+			"s-freischalten-4",
+			"s-freischalten-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 12.27,
+				"b": 95.7,
+				"h": 6.67,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 89.25,
+				"y": 85.23,
+				"b": 2.87,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 90.68
+			},
+			"s2": {
+				"x": 29.21,
+				"y": 81.14,
+				"b": 4.66,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 31.54
+			},
+			"s3": {
+				"x": 56.3,
+				"y": 90.53,
+				"b": 8.75,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 60.68
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Wer wartet?", "unten"],
+			[1, 1, "s1", "Bearbeiten", "oben"],
+			[1, 2, "s2", "Einschalten", "oben"],
+			[2, 3, "s3", "Speichern", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Die Person kann sich anmelden."
+	},
+	"inventurende": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-inventurende-1", "s-inventurende-2", "s-inventurende-3", "s-inventurende-4"],
+		"stellen": {
+			"s0": {
+				"x": 81.45,
+				"y": 44.39,
+				"b": 16.4,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 89.65
+			},
+			"s1": {
+				"x": 32.08,
+				"y": 43.92,
+				"b": 30.11,
+				"h": 10.34,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s2": {
+				"x": 41.99,
+				"y": 57.9,
+				"b": 20.19,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 52.09
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Inventur abschließen", "unten"],
+			[1, 1, "s1", "Zahl lesen", "unten"],
+			[2, 2, "s2", "Bestätigen", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Die Inventur ist abgeschlossen."
+	},
+	"inventurscan": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-inventurscan-1", "s-inventurscan-2"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 28.48,
+				"b": 64.52,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 18.15
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch scannen", "unten"],
+			[-1, 1, "", "", ""]
+		],
+		"ende": "Das Buch ist erfasst. Weiter mit dem nächsten."
+	},
+	"inventurstart": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-inventurstart-1",
+			"s-inventurstart-2",
+			"s-inventurstart-3",
+			"s-inventurstart-4",
+			"s-inventurstart-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 41.98,
+				"y": 41.82,
+				"b": 16.04,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 50
+			},
+			"s1": {
+				"x": 29.21,
+				"y": 49.3,
+				"b": 35.84,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s2": {
+				"x": 29.21,
+				"y": 60.81,
+				"b": 35.84,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s3": {
+				"x": 57.83,
+				"y": 75.66,
+				"b": 7.23,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 61.44
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Inventur starten", "unten"],
+			[1, 1, "s1", "Bereich wählen", "unten"],
+			[1, 2, "s2", "Signatur wählen", "oben"],
+			[2, 3, "s3", "Starten", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Die Inventur läuft. Jetzt kommen die Bücher."
+	},
+	"klassensatz": {
+		"b": 1180,
+		"h": 660,
+		"bilder": [
+			"s-klassensatz-1",
+			"s-klassensatz-2",
+			"s-klassensatz-3",
+			"s-klassensatz-4",
+			"s-klassensatz-5",
+			"s-klassensatz-6"
+		],
+		"stellen": {
+			"s0": {
+				"x": 41.36,
+				"y": 12.73,
+				"b": 16.37,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 49.54
+			},
+			"s1": {
+				"x": 7.71,
+				"y": 22.8,
+				"b": 16.27,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 15.85
+			},
+			"s2": {
+				"x": 25.62,
+				"y": 27.5,
+				"b": 15.88,
+				"h": 56.51,
+				"rund": 28,
+				"blick": 33.56
+			},
+			"s3": {
+				"x": 87.54,
+				"y": 27.5,
+				"b": 2.71,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 88.9
+			},
+			"s4": {
+				"x": 79.61,
+				"y": 83.56,
+				"b": 10.65,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 84.93
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Klassensatz anlegen", "unten"],
+			[1, 1, "s1", "Klasse wählen", "unten"],
+			[2, 2, "s2", "Buch anklicken", "unten"],
+			[3, 3, "s3", "Auswahl prüfen", "unten"],
+			[4, 4, "s4", "Speichern", "oben"],
+			[-1, 5, "", "", ""]
+		],
+		"ende": "Die Klasse hat ihre Buchliste."
+	},
+	"leserloeschen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-leserloeschen-1", "s-leserloeschen-2", "s-leserloeschen-3", "s-leserloeschen-4"],
+		"stellen": {
+			"s0": {
+				"x": 70.38,
+				"y": 80.45,
+				"b": 23.08,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 81.92
+			},
+			"s1": {
+				"x": 29.21,
+				"y": 54.72,
+				"b": 35.84,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s2": {
+				"x": 51.98,
+				"y": 63.81,
+				"b": 13.08,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 58.51
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Schüler archivieren oder löschen", "oben"],
+			[1, 1, "s1", "Namen eintippen", "oben"],
+			[2, 2, "s2", "In den Papierkorb", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Der Leser liegt im Papierkorb."
+	},
+	"lmfaktion": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-lmfaktion-1", "s-lmfaktion-2", "s-lmfaktion-3", "s-lmfaktion-4", "s-lmfaktion-5"],
+		"stellen": {
+			"s0": {
+				"x": 35.13,
+				"y": 43.56,
+				"b": 12.9,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 41.58
+			},
+			"s1": {
+				"x": 49.46,
+				"y": 40.23,
+				"b": 17.2,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 58.06
+			},
+			"s2": {
+				"x": 68.1,
+				"y": 43.56,
+				"b": 22.1,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 79.15
+			},
+			"s3": {
+				"x": 52.93,
+				"y": 58.6,
+				"b": 9.25,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 57.56
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Klasse wählen", "unten"],
+			[0, 1, "s1", "Datum eintragen", "unten"],
+			[1, 2, "s2", "Verlängern", "oben"],
+			[1, 3, "s3", "Bestätigen", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Alle Schulbücher der Klasse haben das neue Datum."
+	},
+	"mahnbriefe": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-mahnbriefe-1", "s-mahnbriefe-2", "s-mahnbriefe-3"],
+		"stellen": {
+			"s0": {
+				"x": 2.6,
+				"y": 47.65,
+				"b": 3.58,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 4.39
+			},
+			"s1": {
+				"x": 59.83,
+				"y": 23.79,
+				"b": 16.95,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 68.31
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Kästchen setzen", "unten"],
+			[1, 1, "s1", "Mahnbriefe drucken", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Je Kind öffnet sich ein Brief zum Drucken."
+	},
+	"planspeichern": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-planspeichern-1", "s-planspeichern-2", "s-planspeichern-3", "s-planspeichern-4"],
+		"stellen": {
+			"s0": {
+				"x": 86.36,
+				"y": 7.27,
+				"b": 11.49,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 92.11
+			},
+			"s1": {
+				"x": 27.71,
+				"y": 14.55,
+				"b": 14.3,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 34.86
+			},
+			"s2": {
+				"x": 50.39,
+				"y": 56.17,
+				"b": 11.8,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 56.29
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Plan speichern", "unten"],
+			[1, 1, "s1", "Veröffentlichen", "unten"],
+			[1, 2, "s2", "Bestätigen", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Das Kollegium sieht den Plan."
+	},
+	"problem": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-problem-1", "s-problem-2", "s-problem-3", "s-problem-4"],
+		"stellen": {
+			"s0": {
+				"x": 84.76,
+				"y": 34.7,
+				"b": 11.66,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 90.59
+			},
+			"s1": {
+				"x": 3.58,
+				"y": 81.97,
+				"b": 68.82,
+				"h": 9.62,
+				"rund": 4,
+				"blick": 19.58
+			},
+			"s2": {
+				"x": 63.65,
+				"y": 90.83,
+				"b": 8.75,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 68.03
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Problem melden", "oben"],
+			[1, 1, "s1", "Was stimmt nicht?", "unten"],
+			[2, 2, "s2", "Absenden", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Die Meldung ist bei der Bibliothek."
+	},
+	"reservieren": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-reservieren-1",
+			"s-reservieren-2",
+			"s-reservieren-3",
+			"s-reservieren-4",
+			"s-reservieren-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 14.7,
+				"b": 64.52,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 68.44,
+				"y": 34.7,
+				"b": 15.96,
+				"h": 4.85,
+				"rund": 999,
+				"blick": 76.42
+			},
+			"s2": {
+				"x": 3.58,
+				"y": 66.06,
+				"b": 45.7,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 19.58
+			},
+			"s3": {
+				"x": 84.4,
+				"y": 90.83,
+				"b": 12.02,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 90.41
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Titel suchen", "unten"],
+			[1, 1, "s1", "Klassensatz reservieren", "oben"],
+			[2, 2, "s2", "Klasse oder Kurs", "unten"],
+			[3, 3, "s3", "Anfrage senden", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Die Anfrage ist bei der Bibliothek."
+	},
+	"sperre": {
+		"b": 1180,
+		"h": 660,
+		"bilder": ["s-sperre-1", "s-sperre-2", "s-sperre-3"],
+		"stellen": {
+			"s0": {
+				"x": 36.53,
+				"y": 50.91,
+				"b": 26.95,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 50
+			},
+			"s1": {
+				"x": 45.64,
+				"y": 59.39,
+				"b": 8.73,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 50
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Passwort", "unten"],
+			[1, 1, "s1", "Entsperren", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Du bist wieder da, wo du warst."
+	},
+	"sperren": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-sperren-1", "s-sperren-2", "s-sperren-3", "s-sperren-4"],
+		"stellen": {
+			"s0": {
+				"x": 4.3,
+				"y": 76.52,
+				"b": 14.51,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 11.56
+			},
+			"s1": {
+				"x": 29.21,
+				"y": 52.8,
+				"b": 35.84,
+				"h": 9.62,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s2": {
+				"x": 55.89,
+				"y": 67.12,
+				"b": 9.16,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 60.47
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Schüler sperren", "unten"],
+			[1, 1, "s1", "Grund eintragen", "unten"],
+			[2, 2, "s2", "Bestätigen", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Das Konto ist gesperrt, der Grund steht in der Akte."
+	},
+	"suchesignatur": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-suchesignatur-1", "s-suchesignatur-2", "s-suchesignatur-3"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 14.7,
+				"b": 64.52,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 2.15,
+				"y": 33.64,
+				"b": 36.76,
+				"h": 7.27,
+				"rund": 16,
+				"blick": 20.53
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Kürzel oder Name", "unten"],
+			[1, 1, "s1", "Auf die Signatur klicken", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Rechts stehen die Bücher dieser Signatur."
+	},
+	"suchetheke": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-suchetheke-1", "s-suchetheke-2", "s-suchetheke-3"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 3.64,
+				"b": 64.52,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 2.24,
+				"y": 19.24,
+				"b": 64.34,
+				"h": 7.27,
+				"rund": 4,
+				"blick": 18.24
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Ein Wort tippen", "unten"],
+			[1, 1, "s1", "Auf das Buch klicken", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Die Buchakte ist offen."
+	},
+	"titelanlegen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-titelanlegen-1",
+			"s-titelanlegen-2",
+			"s-titelanlegen-3",
+			"s-titelanlegen-4",
+			"s-titelanlegen-5",
+			"s-titelanlegen-6"
+		],
+		"stellen": {
+			"s0": {
+				"x": 4.3,
+				"y": 36.21,
+				"b": 30.82,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 19.71
+			},
+			"s1": {
+				"x": 4.3,
+				"y": 50.3,
+				"b": 63.08,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 20.3
+			},
+			"s2": {
+				"x": 4.3,
+				"y": 47.27,
+				"b": 22.4,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 15.5
+			},
+			"s3": {
+				"x": 4.3,
+				"y": 81.52,
+				"b": 32.44,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 20.52
+			},
+			"s4": {
+				"x": 86.95,
+				"y": 5.08,
+				"b": 9.47,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 91.68
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "ISBN scannen oder tippen", "unten"],
+			[1, 1, "s1", "Angaben prüfen", "unten"],
+			[2, 2, "s2", "Bibliothek oder Lernmittel, dazu die Signatur", "unten"],
+			[3, 3, "s3", "Wie viele Bücher?", "oben"],
+			[4, 4, "s4", "Speichern", "unten"],
+			[-1, 5, "", "", ""]
+		],
+		"ende": "Der Titel steht im Katalog, die Etiketten warten im Druck-Center."
+	},
+	"titelloeschen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-titelloeschen-1", "s-titelloeschen-2", "s-titelloeschen-3", "s-titelloeschen-4"],
+		"stellen": {
+			"s0": {
+				"x": 17.71,
+				"y": 46.06,
+				"b": 12.88,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 24.15
+			},
+			"s1": {
+				"x": 32.08,
+				"y": 48.9,
+				"b": 7.81,
+				"h": 3.03,
+				"rund": 4,
+				"blick": 35.99
+			},
+			"s2": {
+				"x": 57.19,
+				"y": 66.48,
+				"b": 7.87,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 61.12
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Titel löschen", "unten"],
+			[1, 1, "s1", "Grund wählen", "oben"],
+			[2, 2, "s2", "Löschen", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Der Titel ist gelöscht."
+	},
+	"titelzusammen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-titelzusammen-1",
+			"s-titelzusammen-2",
+			"s-titelzusammen-3",
+			"s-titelzusammen-4",
+			"s-titelzusammen-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 19.18,
+				"y": 49.39,
+				"b": 55.91,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 35.18
+			},
+			"s1": {
+				"x": 19.27,
+				"y": 51.52,
+				"b": 55.73,
+				"h": 7.88,
+				"rund": 4,
+				"blick": 35.27
+			},
+			"s2": {
+				"x": 20.25,
+				"y": 57.73,
+				"b": 53.76,
+				"h": 3.03,
+				"rund": 4,
+				"blick": 36.25
+			},
+			"s3": {
+				"x": 61.96,
+				"y": 69.85,
+				"b": 13.13,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 68.52
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Anderen Titel suchen", "unten"],
+			[0, 1, "s1", "Anklicken", "oben"],
+			[1, 2, "s2", "„Danach“ lesen", "oben"],
+			[2, 3, "s3", "Zusammenführen", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Aus zwei Einträgen ist einer geworden."
+	},
+	"vormerken": {
+		"b": 1116,
+		"h": 780,
+		"bilder": ["s-vormerken-1", "s-vormerken-2", "s-vormerken-3", "s-vormerken-4"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 63.72,
+				"b": 16.25,
+				"h": 4.62,
+				"rund": 999,
+				"blick": 10.28
+			},
+			"s1": {
+				"x": 42,
+				"y": 77.44,
+				"b": 7.28,
+				"h": 4.62,
+				"rund": 999,
+				"blick": 45.64
+			},
+			"s2": {
+				"x": 86.23,
+				"y": 86.03,
+				"b": 8.57,
+				"h": 4.1,
+				"rund": 999,
+				"blick": 90.52
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Schüler vormerken", "unten"],
+			[1, 1, "s1", "Suchen", "unten"],
+			[2, 2, "s2", "Auswählen", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Das Kind steht auf der Warteliste."
+	},
+	"wareneingang": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-wareneingang-1", "s-wareneingang-2", "s-wareneingang-3", "s-wareneingang-4"],
+		"stellen": {
+			"s0": {
+				"x": 4.75,
+				"y": 45.91,
+				"b": 3.58,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 6.54
+			},
+			"s1": {
+				"x": 52.38,
+				"y": 63.33,
+				"b": 8.98,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 56.87
+			},
+			"s2": {
+				"x": 50.81,
+				"y": 85.45,
+				"b": 10.66,
+				"h": 3.03,
+				"rund": 4,
+				"blick": 56.14
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Kästchen setzen", "oben"],
+			[1, 1, "s1", "Einbuchen", "oben"],
+			[2, 2, "s2", "Etiketten drucken", "oben"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Die Bücher sind im Bestand, die Etiketten warten im Druck-Center."
 	}
 }
