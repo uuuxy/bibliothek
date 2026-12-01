@@ -93,8 +93,9 @@ export function erzeugeOmniboxOhneNetz({
 	async function speichereOfflineAktion(eintrag) {
 		const einordnung = ordneScanEin(eintrag.barcode, buchBarcodes.istBuch);
 		if (einordnung.art === 'ausweis') {
-			// Derselbe Ausweis noch einmal ist dasselbe Konto.
-			if (einordnung.nummer !== eintrag.ausweis_barcode) streicheVorDemScan();
+			// Derselbe Ausweis noch einmal ist dasselbe Konto, ohne Netz gemerkt oder am Netz geladen.
+			const konto = eintrag.ausweis_barcode ?? leseLeser()?.barcode_id;
+			if (einordnung.nummer !== konto) streicheVorDemScan();
 			merkeOfflineAusweis(einordnung.nummer);
 			return true;
 		}
