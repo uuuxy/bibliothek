@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"slices"
 
 	"bibliothek/internal/pkg/kennung"
 	"bibliothek/internal/repository"
@@ -20,7 +21,8 @@ import (
 //   - nichts: ein gewöhnlicher Offline-Scan — reservieren, buchen, Ergebnis ablegen;
 //   - eine Reservierung ohne Antwort: die Online-Buchung läuft noch — „wiederholen";
 //   - ein abgelegtes Ergebnis der Tür: eine wiederholte Portion — dieselbe Antwort, nichts neu;
-//   - eine Online-Ausleihe oder -Rückgabe: vollständig gebucht — „bereits_gebucht";
+//   - eine Online-Ausleihe oder -Rückgabe, oder der Online-Scan hat ein abgeschriebenes Buch
+//     zurückgeholt: vollständig gebucht — „bereits_gebucht";
 //   - eine Online-Fremdrückgabe zu einer Ausleihe: die Ausleihe fehlt noch — übernehmen und unter
 //     der Ausnahme des Wächters buchen;
 //   - alles andere (Fehlerantwort, Ausweis- oder Suchantwort): online wurde nichts gebucht —
@@ -87,14 +89,16 @@ func (t *Tueren) ergreifeNachbuchSchluessel(ctx context.Context, e nachbuchEintr
 	return nachbuchSchluesselLage{fremdrueckgabeVon: fremdrueckgabeVon, online: antwort}, nil
 }
 
-// onlineGebucht liest aus der Antwort des Online-Versands die gebuchte Ausleihe oder Rückgabe.
+// onlineGebucht liest aus der Antwort des Online-Versands die gebuchte Wirkung: eine Ausleihe, eine
+// Rückgabe oder die Rückkehr eines abgeschriebenen Buchs („info"). Wollte der Scan es ausleihen, fehlt
+// danach die Ausleihe wie am Netz, wo erst der nächste Scan ausleiht; das sagt meldeBereitsGebucht.
 // false bei einer Fehlerantwort und bei einer Ausweis- oder Suchantwort: Dort wurde nichts gebucht.
 func onlineGebucht(antwort *repository.IdempotenzAntwort) (eingabeAntwort, bool) {
 	if antwort.Status < http.StatusOK || antwort.Status >= http.StatusMultipleChoices {
 		return eingabeAntwort{}, false
 	}
 	var gebucht eingabeAntwort
-	if json.Unmarshal(antwort.Daten, &gebucht) != nil || (gebucht.Art != "ausleihe" && gebucht.Art != "rueckgabe") {
+	if json.Unmarshal(antwort.Daten, &gebucht) != nil || !slices.Contains([]string{"ausleihe", "rueckgabe", "info"}, gebucht.Art) {
 		return eingabeAntwort{}, false
 	}
 	return gebucht, true

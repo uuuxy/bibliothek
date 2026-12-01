@@ -19,6 +19,8 @@ const nenne = (typ) => TYPNAME[typ ?? ''] ?? (typ ? `„${typ}“` : 'nichts');
 //     der damals durchkam, ohne dass die Theke die Antwort noch sah. Keine Abweichung ist
 //     die Rueckgabe eines Scans mit Person: Das Buch lag schon auf ihrem Konto, und am Netz
 //     haette derselbe Scan es ebenso zurueckgenommen.
+//   - Hat der Online-Versand ein abgeschriebenes Buch nur zurückgeholt (`info`), fehlt einem Scan
+//     mit Person die Ausleihe; eine Rückgabe ist damit erledigt.
 //   - `offeneAufgaben` sind keine Meldungen, sondern Arbeit: Das Buch gehört ins Abholfach, ein
 //     reserviertes zurück ins Regal, oder es stand auf einem Bescheid, der schon bei der
 //     Schulaufsicht liegt.
@@ -44,7 +46,14 @@ export function zuPruefendeFuer(posten, erg) {
 		const gebucht = erg.daten?.type;
 		const mitPerson = Boolean(posten.leser_id || posten.ausweis_barcode);
 		const wieAmNetz = posten.art === 'ausleihe' && gebucht === 'rueckgabe' && mitPerson;
-		if (gebucht && gebucht !== posten.art && !wieAmNetz) {
+		if (gebucht === 'info') {
+			if (posten.art === 'ausleihe') {
+				pruefen.push({
+					barcode: posten.barcode,
+					meldung: 'war abgeschrieben und ist wieder im Umlauf, ausgeliehen ist es nicht'
+				});
+			}
+		} else if (gebucht && gebucht !== posten.art && !wieAmNetz) {
 			pruefen.push({
 				barcode: posten.barcode,
 				meldung: `als ${nenne(posten.art)} gescannt, der Server buchte ${nenne(gebucht)}`

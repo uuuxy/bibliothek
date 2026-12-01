@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"bibliothek/internal/api/tuer"
@@ -98,8 +97,9 @@ type nachbuchAntwort struct {
 const nachbuchWiederholen = "wiederholen"
 
 // nachbuchBereitsGebucht: Der Online-Versand unter demselben Schlüssel hat den Scan schon
-// vollständig gebucht, nur seine Antwort kam nicht an. Nichts wird gebucht, nichts gemeldet;
-// Daten trägt die online gebuchte Wirkung. Kein Wort der Meldungstabelle.
+// vollständig gebucht, nur seine Antwort kam nicht an. Nichts wird gebucht, gemeldet nur, was noch
+// zu tun ist (meldeBereitsGebucht); Daten trägt die online gebuchte Wirkung. Kein Wort der
+// Meldungstabelle.
 const nachbuchBereitsGebucht = "bereits_gebucht"
 
 // nachbuchung bucht einen Eintrag der Warteschlange nach (service.NachbuchDienst). Fachliche
@@ -235,15 +235,25 @@ func (t *Tueren) meldeBereitsGebucht(ctx context.Context, e nachbuchEintrag, erg
 		return
 	}
 	d := erg.Daten
-	aufgabe := service.AbholfachAufgabe(d.HatVormerkung, d.RegalfreigabeBarcode, d.AbholfachJetztFuer != "")
-	grund := strings.TrimSpace(aufgabe + " " + d.AufsichtInformieren)
-	if grund == "" {
-		return
-	}
 	m := repository.NachbuchMeldungEingabe{IdempotenzSchluessel: e.Schluessel, Barcode: e.Barcode,
-		Ergebnis: repository.NachbuchZurueckgegeben, Grund: grund, GescanntAm: e.GescanntAm.Add(uhrVersatz)}
-	if d.Art == "ausleihe" {
+		Ergebnis: repository.NachbuchZurueckgegeben, GescanntAm: e.GescanntAm.Add(uhrVersatz)}
+	aufgabe := service.AbholfachAufgabe(d.HatVormerkung, d.RegalfreigabeBarcode, d.AbholfachJetztFuer != "")
+	switch d.Art {
+	case "ausleihe":
 		m.Ergebnis = repository.NachbuchAusgeliehen
+	case "info":
+		// Die Person steht dabei: Das Buch ist bei ihr, ohne Ausleihe.
+		m.Ergebnis, aufgabe = repository.NachbuchNurReaktiviert, d.Meldung
+		if e.Absicht == service.NachbuchAbsichtAusleihe {
+			aufgabe = service.VerbindeSaetze(d.Meldung, "Ausgeliehen ist es nicht.")
+			m.AusweisText = e.AusweisBarcode
+			if e.LeserID != nil && *e.LeserID != "" {
+				m.AusleiherSchuelerID = e.LeserID
+			}
+		}
+	}
+	if m.Grund = service.VerbindeSaetze(aufgabe, d.AufsichtInformieren); m.Grund == "" {
+		return
 	}
 	if d.Exemplar != nil {
 		m.ExemplarID = &d.Exemplar.ID

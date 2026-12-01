@@ -237,7 +237,7 @@ func (d *AusleihDienst) weiseImSavepointAb(ctx context.Context, tx, sp pgx.Tx, l
 	if schranke != nil {
 		gemeldet = meldungOhnePerson(schranke)
 	}
-	abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, verbindeSaetze(gemeldet, erg.abholfachAufgabe(), hinweis))
+	abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, VerbindeSaetze(gemeldet, erg.abholfachAufgabe(), hinweis))
 	if err != nil {
 		return nil, err
 	}
@@ -281,7 +281,7 @@ func AbholfachAufgabe(hatVormerkung bool, regalfreigabeBarcode string, bleibtImF
 // meldeNachbuchung hält fest, was bei einer gebuchten Wirkung anders lief als beim Scan oder noch zu tun
 // ist, in der Transaktion des Eintrags; ohne beides schreibt sie nichts.
 func (d *AusleihDienst) meldeNachbuchung(ctx context.Context, tx pgx.Tx, l *nachbuchLage, ergebnis string, vorbesitzer *repository.Leser, saetze ...string) error {
-	grund := verbindeSaetze(saetze...)
+	grund := VerbindeSaetze(saetze...)
 	if grund == "" {
 		return nil
 	}
@@ -292,8 +292,8 @@ func (d *AusleihDienst) meldeNachbuchung(ctx context.Context, tx pgx.Tx, l *nach
 	return repository.SchreibeNachbuchMeldung(ctx, tx, m)
 }
 
-// verbindeSaetze hängt die gefüllten Sätze mit einem Punkt aneinander.
-func verbindeSaetze(saetze ...string) string {
+// VerbindeSaetze hängt die gefüllten Sätze mit einem Punkt aneinander.
+func VerbindeSaetze(saetze ...string) string {
 	text := ""
 	for _, satz := range saetze {
 		switch {
