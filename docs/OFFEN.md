@@ -108,6 +108,12 @@ Nur, was kein Test leisten kann.
   Knopf. (5.218)
 - [x] Einstellungen → Ausleihe & Fristen: Der Hinweis zum Ferien-Leseclub verschweigt, dass
   Schulbücher ausgenommen sind. (5.219)
+- [ ] Theke ohne Netz: Das Band oben verdeckt einen Teil des Scanfelds. (5.220)
+- [ ] „Ja, unwiderruflich abschließen“ und „Mit anderem Titel zusammenführen“ brechen auf zwei
+  Zeilen um. (5.221)
+- [ ] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
+- [ ] Die Skripte, mit denen die Bilder der Hilfe entstehen, ins Repository legen. (5.223)
+- [ ] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
 
 ### Termin
 
@@ -144,6 +150,43 @@ In „LMF-Verlängerung für eine Klasse“ steht das Feld „Neues Rückgabedat
 und unter dem Datumsfeld steht noch „TT.MM.JJJJ“. Dieselbe Form haben die Zeilen mit Datumsfeld in
 `Bestandsbuch.svelte` und `BescheidDialog.svelte`. Nächster Schritt: alle drei am Programm ansehen,
 ein Bild vorher und nachher zeigen, dann überall gleich ausrichten.
+
+### 5.220 Das Band verdeckt einen Teil des Scanfelds
+
+`OfflineAnzeige.svelte` liegt mit `fixed top-0` über der Seite und schiebt sie nicht nach unten. An der
+Theke verdeckt es den oberen Rand des Scanfelds. Google zum Banner (Material 2, Material 3 hat keins):
+„sharing the same elevation as screen content“, es schiebt den Inhalt also. Nächster Schritt: ein Bild
+vorher und nachher zeigen, dann auf Auftrag bauen. `use:resthoehe` misst aus der Oberkante und muss ein
+Band darüber sehen ([sweeps.md](sweeps.md), „Messung, die eine Änderung darüber nicht sieht“).
+
+### 5.221 Zwei Knöpfe brechen um
+
+„Ja, unwiderruflich abschließen“ (Rückfrage der Inventur, `useInventur.svelte.js`) und „Mit anderem
+Titel zusammenführen“ (Maske eines Titels, `TitelZusammenfuehren.svelte`). Google zu Knöpfen: „Don’t
+truncate or wrap label text“ und „ideally 1–3 words“ (M3 Buttons, Guidelines). Vorschlag:
+„Abschließen“ unter der Frage „Inventur abschließen?“ und „Zusammenführen“; das Fenster, das sich
+dann öffnet, heißt weiter „Mit anderem Titel zusammenführen“. Nächster Schritt: ein Bild vorher und
+nachher zeigen, dann auf Auftrag bauen.
+
+### 5.222 Die Linie der gewählten Art färbt die Trennlinie
+
+In `BestellBerichte.svelte` setzt die gewählte Zeile `border-primary`, die übrigen
+`border-transparent`. Beide färben alle vier Kanten, also auch die Trennlinie der Liste aus `divide-y`:
+Unter der gewählten Art ist sie blau, unter den übrigen unsichtbar. Vorschlag: nur die linke Kante
+färben (`border-l-primary`, `border-l-transparent`). Nächster Schritt: ein Bild vorher und nachher
+zeigen, dann auf Auftrag bauen.
+
+### 5.223 Aufnahmeskripte der Hilfe
+
+Die Bilder der Hilfe entstehen mit Skripten an einer Wegwerf-Instanz; die Skripte liegen nicht im
+Repository. Ändert sich eine Seite, ist ihr Bild nur mit ihnen gleich wieder aufzunehmen. Nächster
+Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
+
+### 5.224 Handbuch und Hilfe beschreiben dasselbe
+
+`HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
+Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
+auf das schrumpft, was in keinem Blatt steht.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
