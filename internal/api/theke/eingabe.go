@@ -260,6 +260,11 @@ func (t *Tueren) verarbeiteEingabe(w http.ResponseWriter, r *http.Request, omnib
 
 	// Nach Ausleihe und Rückgabe erfahren es die übrigen Arbeitsplätze über die Live-Leitung.
 	t.sendeThekenEreignis(*antwort)
+	// „info“ heißt, der Scan hat ein gesperrtes Exemplar zurückgeholt: Ein bestelltes ist damit
+	// aus dem Zulauf.
+	if antwort.Art == "info" {
+		t.MeldeBestellstand()
+	}
 
 	tuer.AntworteJSON(w, http.StatusOK, antwort)
 }

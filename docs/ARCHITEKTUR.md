@@ -1473,9 +1473,9 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
   Namen noch Buch; eine `aenderung` ohne Leser trifft mehrere. Die Kennung sieht nur, wer
   `perform_actions` oder `view_students` hat (`sse.VerteileNachVertrauen`, `tuer.SiehtLeserKennung`;
   gefragt beim Aufbau und nach jedem Stück des Stroms).
-- Dass jede Route, die an `ausleihen` oder an Bestellungen schreibt, es meldet, hält
-  `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was gemeldet wird und wer nachlädt, steht
-  im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4.
+- Dass jede Route, die an `ausleihen` oder an Bestellungen schreibt oder ein bestelltes Exemplar aus
+  dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
+  gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
   der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf.
 - Was während einer Unterbrechung geschah, kommt nicht nach: Eine Ansicht, die auf ein Signal nur

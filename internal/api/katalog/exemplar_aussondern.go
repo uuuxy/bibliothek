@@ -51,6 +51,8 @@ func (t *Tueren) ExemplarAussondern(katalogAbfragen *repository.KatalogAbfragen)
 			return
 		}
 
+		// Aussondern holt ein bestelltes Exemplar aus dem Zulauf.
+		t.MeldeBestellstand()
 		tuer.AntworteErfolg(w)
 	}
 }
