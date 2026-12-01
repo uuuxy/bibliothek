@@ -33,6 +33,7 @@ vi.mock('./buchBarcodes.svelte.js', () => ({
 
 import { apiClient } from '../apiFetch.js';
 import { spieleFehlerton } from '../utils/audio.js';
+import { snackbars } from './snackbars.svelte.js';
 import { erzeugeOmniboxStore } from './omnibox.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
 import { ladeWarteschlange, dequeueOfflineAction } from './offlineWarteschlange.js';
@@ -196,6 +197,18 @@ describe('Scan während der laufenden Buchung', () => {
 		expect(theke.scanfeldBereit(), 'gesperrt ginge der nächste Scan verloren').toBe(true);
 		buch.beantworte(RUECKGABE);
 		await laeuft;
+	});
+
+	// Die Antwort auf die laufende Ausleihe muss die Theke auch dann noch erreichen.
+	it('nennt in der Meldung den Leser, auch wenn sein Konto inzwischen zu ist', async () => {
+		const theke = neueTheke();
+		theke.aktiverLeser = MIA;
+		const buch = haltendeBuchung();
+		const laeuft = scanne(theke, 'B-1');
+		theke.aktiverLeser = null;
+		buch.beantworte(antwort({ type: 'ausleihe', book: BUCH, student: MIA }));
+		await laeuft;
+		expect(snackbars.addToast).toHaveBeenCalledWith('„Natura 2" ausgeliehen an Mia', 'success');
 	});
 
 	it('bleibt eine Reihe, auch wenn die Theke währenddessen neu geöffnet wird', async () => {

@@ -134,16 +134,15 @@ export function erzeugeOmniboxAntwort({
 		// Gebucht ist die Ausleihe in jedem Fall, deshalb ihr Ton. Hat das Kind das Buch schon, hat
 		// es sonst niemand in der Klasse oder ist es eine andere Auflage, blitzt es wie bei der
 		// Fremdrückgabe, und eine Zeile über dem Konto sagt, was.
-		const neu = ausgabeHinweiseAus(daten, leseLeser()?.vorname);
+		const vorname = (daten.student ?? leseLeser())?.vorname;
+		const neu = ausgabeHinweiseAus(daten, vorname);
 		setzeAusgabeHinweise([...ohneExemplar(leseAusgabeHinweise(), daten.book?.id), ...neu]);
 		nimmAusDemAbholfach(daten.book?.titel);
 		const mitHinweis = neu.length > 0;
 		leuchteBildschirm(mitHinweis ? 'warning' : 'success');
 		spieleErfolgston('ausleihe');
 		leuchteRand(mitHinweis ? 'orange' : 'green');
-		melde(
-			`„${daten.book?.titel ?? daten.geraet?.modellname}" ausgeliehen an ${leseLeser()?.vorname}`
-		);
+		melde(`„${daten.book?.titel ?? daten.geraet?.modellname}" ausgeliehen an ${vorname}`);
 		const freigabe = regalfreigabeSatz(daten);
 		if (freigabe) melde(`Hinweis: ${freigabe}`, 'warning');
 		// Das Exemplar war abgeschrieben und ist beim Scan zurückgeholt worden (die
