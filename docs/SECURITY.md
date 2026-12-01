@@ -955,6 +955,9 @@ hebt die strukturierte Ausgabe **und** diesen Schutz auf.
   verschiedenen Nummern in Ausweisform. Der Hook vor dem Push prüft jeden Commit für sich. Sie
   greift nur, wo die Hooks installiert sind: `--no-verify`, ein anderer Rechner und das Hochladen
   über die GitHub-Seite umgehen sie.
+- Bilder lässt die Sperre nur für die Hilfe zu (`frontend/src/lib/components/hilfe/bilder/`, WebP). Was
+  darauf zu sehen ist, prüft keiner der beiden Hooks: Bilder der Hilfe entstehen an einer
+  Wegwerf-Instanz mit erfundenen Namen, nie an einer Datenbank mit echten.
 - Namen von Personen und der Schule hält `scripts/git-hooks/nie-oeffentlich.pl` auf, in neuen
   Zeilen, neuen Dateinamen, Nachrichten von Commits und Tags und in Zweignamen. Die Wörter stehen in
   `.git/info/nie-oeffentlich`, außerhalb des Repositorys; fehlt die Liste, warnt der Hook und hält
