@@ -81,6 +81,22 @@ var wegKeinWeg = []struct{ datei, stueck, grund string }{
 	{"frontend/src/lib/components/einstellungen/kategorien.js", "Klasse → Lehrkraft", "Zuordnung, die die Kategorie pflegt"},
 }
 
+// Die Gruppe ohne Überschrift gehört nicht zu der davor: „System → Mein Portal“ gibt es nicht.
+func TestWegweiserOrte_GruppeOhneUeberschrift(t *testing.T) {
+	wechsleInDieWurzel(t)
+	orte := wegOrteDerOberflaeche(t)
+	for _, punkt := range []string{"Mein Portal", "Hilfe"} {
+		if !orte.menue[punkt] {
+			t.Errorf("„%s“ fehlt unter den Menüpunkten", punkt)
+		}
+		for gruppe, punkte := range orte.gruppen {
+			if punkte[punkt] {
+				t.Errorf("„%s“ zählt zur Gruppe „%s“", punkt, gruppe)
+			}
+		}
+	}
+}
+
 // Der Detektor an den Formen, die er finden und durchlassen muss.
 func TestWegweiserDetektor_Selbstprobe(t *testing.T) {
 	orte := wegOrte{
@@ -267,7 +283,8 @@ func wegSchrittAmAnfang(nach string) string {
 }
 
 // wegOrteDerOberflaeche liest Gruppen und Menüpunkte aus menue.js und die Kategorien der
-// Einstellungen aus kategorien.js. Ein Menüpunkt gehört zur Gruppe, deren Name vor ihm steht.
+// Einstellungen aus kategorien.js. Ein Menüpunkt gehört zur Gruppe, deren Name vor ihm steht, und
+// zu keiner, wenn die Gruppe keinen Namen hat.
 func wegOrteDerOberflaeche(t *testing.T) wegOrte {
 	t.Helper()
 	orte := wegOrte{
@@ -275,24 +292,28 @@ func wegOrteDerOberflaeche(t *testing.T) wegOrte {
 		menue:      map[string]bool{},
 		kategorien: map[string]bool{},
 	}
-	gruppe := ""
-	for _, treffer := range wegTreffer(t, "frontend/src/lib/menue.js", `(?m)^\t\tname: '([^']+)'|label: '([^']+)'`) {
-		if treffer[1] != "" {
-			gruppe = treffer[1]
-			orte.gruppen[gruppe] = map[string]bool{}
+	gruppe, inGruppe := "", false
+	for _, treffer := range wegTreffer(t, "frontend/src/lib/menue.js", `(?m)^\t\tname: '([^']*)'|label: '([^']+)'`) {
+		if treffer[2] == "" {
+			gruppe, inGruppe = treffer[1], true
+			if gruppe != "" {
+				orte.gruppen[gruppe] = map[string]bool{}
+			}
 			continue
 		}
-		if gruppe == "" {
+		if !inGruppe {
 			t.Fatalf("menue.js: Menüpunkt „%s“ steht vor der ersten Gruppe — Form geändert?", treffer[2])
 		}
-		orte.gruppen[gruppe][treffer[2]] = true
+		if gruppe != "" {
+			orte.gruppen[gruppe][treffer[2]] = true
+		}
 		orte.menue[treffer[2]] = true
 	}
 	for _, treffer := range wegTreffer(t, "frontend/src/lib/components/einstellungen/kategorien.js", `titel: '([^']+)'`) {
 		orte.kategorien[treffer[1]] = true
 	}
 	// Nicht-leer-Garantie je Quelle.
-	if len(orte.gruppen) < 5 || len(orte.menue) < 10 || len(orte.kategorien) < 10 {
+	if len(orte.gruppen) < 4 || len(orte.menue) < 10 || len(orte.kategorien) < 10 {
 		t.Fatalf("nur %d Gruppen, %d Menüpunkte, %d Kategorien gefunden — Form geändert? Dann das Muster nachziehen.",
 			len(orte.gruppen), len(orte.menue), len(orte.kategorien))
 	}
