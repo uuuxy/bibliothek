@@ -67,6 +67,10 @@
 			: []),
 		...(akte.darfPersonen ? [{ id: 'historie', label: 'Historie' }] : [])
 	]);
+	// Ein Reiter, der nicht dasteht, zeigt auch nichts: Das Recht kann beim Entsperren fehlen.
+	const aktiv = $derived(
+		reiter.some((r) => r.id === akte.aktiverReiter) ? akte.aktiverReiter : 'exemplare'
+	);
 
 	// Der Effekt hängt an genau einer Sache, der Titel-ID. untrack sorgt dafür, dass nichts,
 	// was ladeAlles unterwegs liest (appState.selectedBook, sein eigener Zustand), zum Auslöser
@@ -123,24 +127,24 @@
 			<Reiter
 				etikett="Bereiche der Buchakte"
 				{reiter}
-				aktiv={akte.aktiverReiter}
+				{aktiv}
 				onwahl={(id) => (akte.aktiverReiter = id)}
 			/>
 		{/if}
 
 		<!-- Tab Content -->
 		<div class="w-full">
-			{#if akte.aktiverReiter === 'ausleiher'}
+			{#if aktiv === 'ausleiher'}
 				<BuchakteAusleiher ausleiher={akte.ausleiher} titel={akte.buch} {onBack} />
-			{:else if akte.aktiverReiter === 'exemplare'}
+			{:else if aktiv === 'exemplare'}
 				<BuchakteExemplare
 					bind:exemplare={akte.exemplare}
 					titel={akte.buch}
 					ladeAlles={akte.ladeAlles}
 				/>
-			{:else if akte.aktiverReiter === 'historie'}
+			{:else if aktiv === 'historie'}
 				<BuchakteHistorie verlauf={akte.verlauf} />
-			{:else if akte.aktiverReiter === 'vormerkungen'}
+			{:else if aktiv === 'vormerkungen'}
 				<BuchakteVormerkungen bind:vormerkungen={akte.vormerkungen} titel={akte.buch} />
 			{/if}
 		</div>

@@ -24,7 +24,9 @@
 	const rechte = $derived(schuelerRechte(authStore.currentUser));
 	const reiterListe = $derived(schuelerdateiReiter(rechte));
 
-	let aktiverReiter = $state('active');
+	let wahl = $state('active');
+	// Ein Reiter, der nicht dasteht, zeigt auch nichts: Das Recht kann beim Entsperren fehlen.
+	const aktiverReiter = $derived(reiterListe.some((r) => r.id === wahl) ? wahl : 'active');
 
 	let geoeffneterLeser = $state(/** @type {any} */ (null));
 	let leserakte = $state(/** @type {any} */ (null));
@@ -104,7 +106,7 @@
 				etikett="Leserdatei"
 				reiter={reiterListe}
 				aktiv={aktiverReiter}
-				onwahl={(id) => (aktiverReiter = id)}
+				onwahl={(id) => (wahl = id)}
 			/>
 
 			<!-- Tab Content -->

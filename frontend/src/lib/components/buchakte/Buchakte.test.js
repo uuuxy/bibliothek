@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import Buchakte from './Buchakte.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { appState } from '../../../inventur/lib/store.svelte.js';
@@ -35,6 +36,27 @@ describe('Buchakte: Reiter', () => {
 		expect(historie.getAttribute('aria-selected')).toBe('true');
 		expect(screen.getByText('Noch keine Ausleihen')).toBeTruthy();
 	});
+});
+
+// Beim Entsperren gelten die Rechte von dann. Ausleiher und Historie nennen Personen.
+describe('Buchakte: Das Recht auf Personen fällt weg, während sie offen ist', () => {
+	it.each(['Ausleiher', 'Historie'])(
+		'„%s“ geht samt Inhalt, es stehen die Exemplare',
+		async (name) => {
+			const screen = render(Buchakte, { titelId: 'A', onBack: vi.fn() });
+			await fireEvent.click(await screen.findByRole('tab', { name }));
+			expect(screen.queryByText('Keine Exemplare')).toBeNull();
+
+			authStore.currentUser = /** @type {any} */ ({
+				rolle: 'mitarbeiter',
+				permissions: ['view_books', 'manage_vormerkungen']
+			});
+			await tick();
+			expect(screen.queryByRole('tab', { name })).toBeNull();
+			expect(screen.getByRole('tab', { name: 'Exemplare' }).ariaSelected).toBe('true');
+			expect(screen.getByText('Keine Exemplare')).toBeTruthy();
+		}
+	);
 });
 
 // Der Pfeil führt dorthin, wo die Akte geöffnet wurde, und sagt es.
