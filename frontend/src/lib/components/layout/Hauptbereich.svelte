@@ -18,6 +18,7 @@
      am Rand des Inhalts verlöre sonst den Teil seiner Trefferfläche, der über ihn hinausragt
      (e2e/icon-trefferflaechen.spec.js). -->
 <script>
+	import { beginntOben } from '../../actions/beginntOben.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { bildschirmTitel } from '../../menue.js';
 
@@ -30,6 +31,6 @@
 	tabindex="-1"
 	class="print-flow -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 outline-none sm:-mx-6 sm:px-6"
 >
-	<h1 class="sr-only">{bildschirmTitel(uiStore.activeTab)}</h1>
+	<h1 class="sr-only" use:beginntOben={uiStore.activeTab}>{bildschirmTitel(uiStore.activeTab)}</h1>
 	{@render children()}
 </main>

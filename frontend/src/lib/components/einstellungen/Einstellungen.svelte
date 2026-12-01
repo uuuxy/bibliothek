@@ -9,6 +9,7 @@
 	 * Menüeintrag wäre /betriebsbereitschaft für jeden Angemeldeten offen. Die Berechtigungen
 	 * sind ein eigener Menüpunkt, auf den die Drift-Warnung der Selbstprüfung zeigt.
 	 */
+	import { beginntOben } from '../../actions/beginntOben.js';
 	import { apiGet } from '../../apiFetch.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { onMount, untrack } from 'svelte';
@@ -100,7 +101,10 @@
 				<KategorieListe {kategorien} {aktiv} onwahl={waehle} />
 			</div>
 
-			<div class="min-w-0 flex-1 {detailOffen ? 'block' : 'hidden lg:block'}">
+			<div
+				use:beginntOben={aktiv}
+				class="min-w-0 flex-1 {detailOffen ? 'block' : 'hidden lg:block'}"
+			>
 				<div class="flex h-16 items-center lg:hidden">
 					<Button
 						variant="symbol"

@@ -7,6 +7,7 @@
 	import LadeFehler from '../../../lib/components/ui/LadeFehler.svelte';
 	import { appState, melde } from '$lib/store.svelte.js';
 	import { fehlertext } from '../../../lib/utils/fehlertext.js';
+	import { beginntOben } from '../../../lib/actions/beginntOben.js';
 	import Bestandstabelle from '$lib/components/admin/Bestandstabelle.svelte';
 	import BuchFormular from '$lib/components/admin/BuchFormular.svelte';
 	import AdminBuchAktionen from '$lib/components/admin/AdminBuchAktionen.svelte';
@@ -143,7 +144,7 @@
 	}
 </script>
 
-<div class="relative min-h-[calc(100vh-8rem)]">
+<div use:beginntOben={istBearbeitenModus} class="relative min-h-[calc(100vh-8rem)]">
 	{#if istBearbeitenModus}
 		<BuchFormular
 			bind:formular

@@ -85,7 +85,7 @@ function vorfahren(node, bereich) {
  * @param {HTMLElement} node
  * @returns {HTMLElement | null}
  */
-function scrollbereich(node) {
+export function scrollbereich(node) {
 	for (let e = node.parentElement; e; e = e.parentElement) {
 		if (/(auto|scroll)/.test(getComputedStyle(e).overflowY)) return e;
 	}
