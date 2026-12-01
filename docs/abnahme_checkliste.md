@@ -140,8 +140,8 @@ Kollegium“ grün. Eine Lehrkraft mit Schulpostfach, die **kein** Konto hat.
        Portal)“ und steht deshalb ganz oben. Name aus der Adresse geraten.
 3. [ ] Person prüfen (ist das wirklich eine Lehrkraft?), „Bearbeiten“ → „Benutzerkonto ist
        aktiv“ → Speichern. Die Zeile über der Tabelle verschwindet.
-4. [ ] Die Lehrkraft meldet sich erneut an — jetzt kommt sie hinein und sieht **genau einen**
-       Menüpunkt: „Mein Portal“. Keine Theke, keine Leserdatei.
+4. [ ] Die Lehrkraft meldet sich erneut an — jetzt kommt sie hinein und sieht **genau zwei**
+       Menüpunkte: „Mein Portal“ und „Hilfe“. Keine Theke, keine Leserdatei.
 5. [ ] Gegenprobe: Ein Postfach einer **fremden** Domain landet nicht in der Benutzerliste
        (normale „Anmeldung fehlgeschlagen“).
 
