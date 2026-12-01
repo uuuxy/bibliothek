@@ -236,10 +236,12 @@ func TestLadeVorgang_DatenbankfehlerBleibtFehler(t *testing.T) {
 // --- Aktive Ausleihen zählen (Basis fürs Limit) ---
 
 func TestZaehleAktiveAusleihen_NichtSchuelerZaehltNull(t *testing.T) {
-	// Für Lehrkräfte gilt kein Limit — es darf gar nicht gezählt werden.
+	// Für Lehrkräfte gilt kein Limit: Ihre Zeile wird gesperrt, gezählt wird nicht.
 	svc, _, mock := newVorgangDienst(t, nil)
 	defer mock.Close()
 	tx := beginneTx(t, mock)
+	mock.ExpectExec("SELECT id FROM leser WHERE id = \\$1 AND deleted_at IS NULL FOR UPDATE").
+		WithArgs("l1").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 
 	count, err := svc.zaehleAktiveSchuelerAusleihen(context.Background(), tx,
 		lehrkraftVorgang("l1"))
@@ -258,7 +260,7 @@ func TestZaehleAktiveAusleihen_SchuelerWirdGesperrtUndGezaehlt(t *testing.T) {
 	tx := beginneTx(t, mock)
 
 	// Row-Level-Lock gegen parallele Scans, dann Zählung ohne LMF-Titel.
-	mock.ExpectExec("SELECT id FROM leser WHERE id = \\$1 FOR UPDATE").
+	mock.ExpectExec("SELECT id FROM leser WHERE id = \\$1 AND deleted_at IS NULL FOR UPDATE").
 		WithArgs("s1").WillReturnResult(pgxmock.NewResult("SELECT", 1))
 	mock.ExpectQuery("SELECT COUNT").WithArgs("s1").
 		WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(3))

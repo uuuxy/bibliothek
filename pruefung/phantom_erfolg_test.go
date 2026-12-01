@@ -85,11 +85,8 @@ var phantomBestand = map[string]int{
 	// ist gelöscht; der Abgleich geht zum nächsten Titel.
 	"internal/repository/titel_cover.go:SetzeGefundenesCover": 1,
 	"internal/repository/titel_cover.go:SetzeCoverStatus":     1,
-	// Zeilensperre am Leser, bevor Scan und Nachbuchen buchen (Reihenfolge Leser, Ausleihe,
-	// Exemplar). Die Anweisung sperrt und schreibt nicht; dass es den Leser gibt, steht beim
-	// Aufrufer schon fest. Null Zeilen meldet hier niemand als Erfolg.
-	"internal/repository/ausleihe_zeilensperren.go:SperreLeserzeile": 1,
-	// Dieselbe Sperre für mehrere Leser, vor dem Zählen ihrer offenen Vorgänge (Abgang aus der LUSD).
+	// Zeilensperre an den Lesern vor dem Zählen ihrer offenen Vorgänge (Abgang aus der LUSD). Die
+	// Anweisung sperrt und schreibt nicht; null Zeilen meldet hier niemand als Erfolg.
 	"internal/repository/ausleihe_zeilensperren.go:SperreLeserzeilen": 1,
 	// Sperre der Exemplare vor einem Aussondern mit der Bedingung „nicht verliehen". Die
 	// Anweisung sperrt und schreibt nicht; null Zeilen heißt, kein Exemplar steht mehr im Bestand,
