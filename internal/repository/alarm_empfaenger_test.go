@@ -21,6 +21,7 @@ func TestAlarmEmpfaenger(t *testing.T) {
 		{" it@schule.example ,leitung@schule.example ", []string{"it@schule.example", "leitung@schule.example"}, nil, "it@schule.example, leitung@schule.example"},
 		{"it@schule.example; leitung@schule.example", []string{"it@schule.example", "leitung@schule.example"}, nil, "it@schule.example, leitung@schule.example"},
 		{"it@schule.example leitung@schule.example\nit@schule.example", []string{"it@schule.example", "leitung@schule.example"}, nil, "it@schule.example, leitung@schule.example"},
+		{"it@schule.example, IT@schule.example; it@SCHULE.example", []string{"it@schule.example"}, nil, "it@schule.example"},
 		{"it@schule.example, leitung", []string{"it@schule.example"}, []string{"leitung"}, ""},
 		{"it.schule.example", nil, []string{"it.schule.example"}, ""},
 		{"it@, @schule.example", nil, []string{"it@", "@schule.example"}, ""},
