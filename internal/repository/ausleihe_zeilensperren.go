@@ -21,6 +21,12 @@ func SperreLeserzeile(ctx context.Context, tx pgx.Tx, leserID string) error {
 	return err
 }
 
+// SperreLeserzeilen sperrt die Zeilen mehrerer Leser in der Reihenfolge ihrer Kennungen.
+func SperreLeserzeilen(ctx context.Context, tx pgx.Tx, leserIDs []string) error {
+	_, err := tx.Exec(ctx, "SELECT id FROM leser WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE", leserIDs)
+	return err
+}
+
 // ExemplarStand ist der Stand eines Exemplars, den Scan und Nachbuchen unter der Sperre lesen.
 type ExemplarStand struct {
 	Ausleihbar   bool
