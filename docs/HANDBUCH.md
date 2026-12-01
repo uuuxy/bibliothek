@@ -483,7 +483,9 @@ Fünf Reiter (§7):
   Exemplar vorgemerkt, sagt ein Dialog, für wen es ins Abholfach gehört und nicht ins Regal.
 - **Bestellhistorie** mit Filter _Mittelherkunft_ und Kennzahlen je Topf.
 - **Klassensatz-Reservierungen** (Warteschlange aus dem Kollegium; _Abschließen_ schickt die Bereit-Mail)
-  und **Meldungen** aus dem Portal (_Abhaken_ mit Notiz an die Lehrkraft).
+  und **Meldungen** aus dem Portal (_Abhaken_ mit Notiz an die Lehrkraft). Vorn steht das Cover, groß beim
+  Draufzeigen, daneben der Titel und darunter die Klasse. Ein Symbol statt des Covers heißt: Zur Meldung
+  ist kein Buch gespeichert (ohne Treffer der Suche gemeldet, oder der Titel ist gelöscht).
 
 **Wie der Bestellbedarf rechnet:** _Bestand / Bedarf_ je Zeile. Bestand sind alle nicht
 ausgesonderten Exemplare, auch verliehene und bestellte. Bedarf sind die Kinder, die das Buch im
@@ -640,7 +642,7 @@ Lehrkräfte sehen genau diesen Bereich, mit vier Reitern (§12, Rolle Kollegium)
   nicht eingetroffene („N bestellt“). Am Treffer stehen „Klassensatz reservieren“ (Klasse oder Kurs als
   Freitext, Anzahl, Datum) und „Problem melden“. Findet die Suche nichts, steht „Problem melden“ unter
   „Keine Titel gefunden“, das Gesuchte ist im Formular schon eingetragen. Solange nichts gesucht wird,
-  stehen unter dem Suchfeld die eigenen Reservierungen und Meldungen mit Stand und Antwort der
+  stehen unter dem Suchfeld die eigenen Reservierungen und Meldungen mit Cover, Stand und Antwort der
   Bibliothek. Die Schlagworte, die die Bibliothek als Filter markiert hat, stehen als Chips unter dem Suchfeld.
   Höchstens 50 Treffer, die Gesamtzahl steht darüber.
 - **Klassensätze** der eigenen Klassen.

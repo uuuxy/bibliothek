@@ -10,11 +10,12 @@
 	 * der Bibliothek („Bibliothek: …") steht hier dauerhaft und trägt auch, wenn die
 	 * Bereit-Mail scheitert. Die Warteschlange aller steht als Abzeichen an den Suchtreffern.
 	 *
-	 * @typedef {{ id: string, titel: string, klasse: string, anzahl: number,
-	 *   erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string,
+	 * @typedef {{ id: string, titel: string, isbn?: string, cover_url?: string, klasse: string,
+	 *   anzahl: number, erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string,
 	 *   erstellt_am: string }} MeineReservierung
 	 */
 
+	import BuchZeile from '../ui/BuchZeile.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 
 	/** @type {{ reservierungen: MeineReservierung[], ladefehler?: string, onerneut?: () => void }} */
@@ -43,15 +44,13 @@
 			<h2 class="text-title-medium text-on-surface">Deine Reservierungen</h2>
 			<ul class="divide-y divide-outline-variant">
 				{#each offene as r (r.id)}
-					<li class="flex items-center justify-between gap-4 py-2.5 text-sm">
-						<span class="min-w-0 flex-1 truncate text-on-surface">
-							{r.titel || 'Titel nicht mehr im Katalog'}
-							<span class="text-on-surface-variant">· Klasse {r.klasse}</span>
-						</span>
-						<span class="shrink-0 text-on-surface-variant">
-							{r.anzahl} Stück · seit {r.erstellt_am}
-						</span>
-					</li>
+					<BuchZeile
+						titel={r.titel || 'Titel nicht mehr im Katalog'}
+						coverUrl={r.cover_url}
+						isbn={r.isbn}
+						klasse={r.klasse}
+						neben="{r.anzahl} Stück · seit {r.erstellt_am}"
+					/>
 				{/each}
 			</ul>
 			<p class="text-xs text-on-surface-variant">
@@ -62,24 +61,14 @@
 			<h2 class="text-title-medium text-on-surface">Bereitgestellt</h2>
 			<ul class="divide-y divide-outline-variant">
 				{#each bereitgestellte as r (r.id)}
-					<li class="flex items-start justify-between gap-4 py-2.5 text-sm">
-						<div class="min-w-0 flex-1">
-							<p class="truncate text-on-surface">
-								{r.titel || 'Titel nicht mehr im Katalog'}
-								<span class="text-on-surface-variant">· Klasse {r.klasse}</span>
-							</p>
-							{#if r.erledigt_notiz}
-								<p class="mt-0.5 text-xs italic text-on-surface-variant">
-									Bibliothek: „{r.erledigt_notiz}"
-								</p>
-							{/if}
-						</div>
-						<span
-							class="shrink-0 inline-flex items-center rounded-full bg-secondary-container px-2 py-0.5 text-label-small text-on-secondary-container"
-						>
-							bereit{r.erledigt_am ? ` · ${r.erledigt_am}` : ''}
-						</span>
-					</li>
+					<BuchZeile
+						titel={r.titel || 'Titel nicht mehr im Katalog'}
+						coverUrl={r.cover_url}
+						isbn={r.isbn}
+						klasse={r.klasse}
+						neben={r.erledigt_notiz ? `Bibliothek: „${r.erledigt_notiz}"` : ''}
+						chip={{ text: r.erledigt_am ? `bereit · ${r.erledigt_am}` : 'bereit', ton: 'erfolg' }}
+					/>
 				{/each}
 			</ul>
 		{/if}

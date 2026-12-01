@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, fireEvent, waitFor } from '@testing-library/svelte';
+import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
@@ -99,6 +99,31 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 		expect(screen.queryByRole('button', { name: /Abschließen & Mail senden/ })).toBeNull();
 	});
 
+	// Die Notiz steht in der Bereit-Mail und danach in „Zuletzt bereitgestellt".
+	it('schickt die Notiz mit und zeigt sie in „Zuletzt bereitgestellt"', async () => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockImplementation(
+			/** @type {any} */ (
+				async (/** @type {string} */ url) => ({
+					ok: true,
+					status: 200,
+					json: async () => (String(url).endsWith('/erledigen') ? { mail: 'versendet' } : [ZEILE])
+				})
+			)
+		);
+		const screen = render(KlassensatzReservierungen);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Abschließen' }));
+		await fireEvent.input(screen.getByLabelText('Notiz für die Bereit-Mail an die Lehrkraft'), {
+			target: { value: ' 24 von 25 ' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Abschließen & Mail senden' }));
+
+		const ruf = vi.mocked(apiFetch).mock.calls.find(([url]) => String(url).endsWith('/erledigen'));
+		expect(JSON.parse(/** @type {any} */ (ruf?.[1]).body)).toEqual({ notiz: ' 24 von 25 ' });
+		expect(await screen.findByText(/Notiz: „24 von 25"/)).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Zuletzt bereitgestellt' })).toBeTruthy();
+	});
+
 	it('schließt die Rückfrage auch, wenn jemand anderes schon abgeschlossen hat', async () => {
 		const screen = await schliesseAb({ ok: false, status: 404, json: async () => ({}) });
 		expect(snackbars.addToast).toHaveBeenCalledWith(
@@ -106,6 +131,21 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 			'success'
 		);
 		expect(screen.queryByRole('button', { name: /Abschließen & Mail senden/ })).toBeNull();
+	});
+
+	it('schließt die Rückfrage mit „Abbrechen", ohne etwas zu schicken', async () => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, status: 200, json: async () => [ZEILE] })
+		);
+		const screen = render(KlassensatzReservierungen);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Abschließen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		expect(screen.queryByRole('button', { name: /Abschließen & Mail senden/ })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Abschließen' })).toBeTruthy();
+		expect(
+			vi.mocked(apiFetch).mock.calls.filter(([u]) => String(u).endsWith('/erledigen'))
+		).toEqual([]);
 	});
 
 	// Während die Antwort zur ersten Zeile unterwegs ist, kann schon die zweite gefragt sein. Die
@@ -137,6 +177,12 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 
 		const buttons = screen.getAllByRole('button', { name: 'Abschließen' });
 		await fireEvent.click(buttons[buttons.length - 1]);
+		expect(
+			/** @type {HTMLButtonElement} */ (
+				screen.getByRole('button', { name: /Abschließen & Mail senden/ })
+			).disabled,
+			'eine Mail nach der anderen'
+		).toBe(true);
 		antworte(antwort);
 
 		await waitFor(() => expect(snackbars.addToast).toHaveBeenCalled());
@@ -172,5 +218,74 @@ describe('KlassensatzReservierungen: ohne Recht zu bestellen', () => {
 		const screen = render(KlassensatzReservierungen);
 		expect(await screen.findByText('Natura 7')).toBeTruthy();
 		expect(screen.queryByRole('button', { name: 'Abschließen' })).toBeNull();
+	});
+});
+
+// Die Bibliothek holt die Bücher aus dem Regal: Vorn steht das Buch, gleich darunter die Klasse,
+// in der offenen Liste wie in „Zuletzt bereitgestellt".
+describe('KlassensatzReservierungen: das Buch der Reservierung', () => {
+	/** @param {Record<string, any>} felder */
+	async function zeile(felder) {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				status: 200,
+				json: async () => [
+					{
+						id: 'r1',
+						titel_name: 'Natura 7',
+						isbn: '9783120000001',
+						cover_url: 'https://c.invalid/n.jpg',
+						klasse: '07A',
+						anzahl: 25,
+						verfuegbar: 30,
+						angefordert_von: 'A. Beispiel',
+						erledigt: false,
+						erstellt_am: '01.12.2026',
+						...felder
+					}
+				]
+			})
+		);
+		const s = render(KlassensatzReservierungen);
+		const li = await s.findByRole('listitem');
+		return { li, text: li.textContent?.replace(/\s+/g, ' ').trim() };
+	}
+
+	it.each([
+		['offen', {}],
+		['bereitgestellt', { erledigt: true }]
+	])('zeigt das Cover: %s', async (_, felder) => {
+		const { li } = await zeile(felder);
+		expect(within(li).getByRole('button', { name: 'Cover von Natura 7 anzeigen' })).toBeTruthy();
+		expect(li.querySelector('img')?.getAttribute('src')).toBe(
+			'/api/images/cover?isbn=9783120000001&url=https%3A%2F%2Fc.invalid%2Fn.jpg'
+		);
+	});
+
+	it('nennt an der offenen Klasse, Person, Tag, Zitat, Bestand und Menge', async () => {
+		const { text } = await zeile({ notiz: 'bitte bis Montag' });
+		expect(text).toContain('Klasse 07A · A. Beispiel · 01.12.2026 · „bitte bis Montag"');
+		expect(text).toContain('30 verfügbar');
+		expect(text).toMatch(/25 ?Exemplare/);
+	});
+
+	it('nennt an der bereitgestellten Klasse, Tag, Notiz und Menge, ohne Aktion', async () => {
+		const { li, text } = await zeile({
+			anzahl: 1,
+			erledigt: true,
+			erledigt_am: '02.12.2026',
+			erledigt_notiz: '24 von 25'
+		});
+		expect(text).toContain('Klasse 07A · 02.12.2026 · Notiz: „24 von 25"');
+		expect(text).toMatch(/1 ?Exemplar$/);
+		expect(within(li).queryByRole('button', { name: 'Abschließen' })).toBeNull();
+	});
+
+	it('sagt ohne Tag und Notiz nur die Klasse', async () => {
+		const { text } = await zeile({ erledigt: true, titel_name: 'N' });
+		expect(text).toMatch(/Klasse 07A ?25 ?Exemplare$/);
 	});
 });

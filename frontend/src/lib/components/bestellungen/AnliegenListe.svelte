@@ -10,8 +10,8 @@
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Button from '../ui/Button.svelte';
-	import ArbeitsZeile from './ArbeitsZeile.svelte';
-	import Feld from '../ui/Feld.svelte';
+	import BuchZeile from '../ui/BuchZeile.svelte';
+	import NotizZeile from './NotizZeile.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import { formatDatum } from '../../utils/format.js';
@@ -22,7 +22,7 @@
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
 
-	/** @typedef {{ id: string, art: string, titel_text: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string }} Anliegen */
+	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string }} Anliegen */
 
 	/** @type {Anliegen[]} */
 	let anliegen = $state([]);
@@ -118,9 +118,12 @@
 </script>
 
 {#snippet anliegenRow(a)}
-	<ArbeitsZeile
-		klasse={a.klasse || '–'}
+	<BuchZeile
 		titel={a.titel_text}
+		coverUrl={a.cover_url}
+		isbn={a.isbn}
+		ohneBuch={!a.titel_id}
+		klasse={a.klasse}
 		neben={[a.von, formatDatum(a.erstellt_am)].filter(Boolean).join(' · ')}
 		notiz={a.kommentar ?? ''}
 		art={a.art === 'wunsch'
@@ -137,32 +140,17 @@
 				{/if}
 			{/if}
 		{/snippet}
-	</ArbeitsZeile>
+	</BuchZeile>
 	{#if confirmingId === a.id}
-		<!-- Die Notiz landet in der Mail an die Lehrkraft — ein Einzeiler wie
-		     „bestellt, kommt Anfang September" erspart die Rückfrage im Flur. -->
-		<li class="flex items-center gap-2 pb-3 pl-16">
-			<Feld
-				bind:value={notiz}
-				maxlength={500}
-				placeholder="Notiz für die Mail an die Lehrkraft"
-				aria-label="Notiz für die Mail an die Lehrkraft"
-				feld="flex-1"
-			/>
-			<Button variant="secondary" size="sm" onclick={() => (confirmingId = null)}>Abbrechen</Button>
-			<Button
-				variant="primary"
-				size="sm"
-				onclick={() => erledigen(a.id)}
-				disabled={completingId !== null}
-			>
-				{#if completingId === a.id}
-					<Ladekreis size="sm" farbe="aktuell" />
-				{:else}
-					Erledigt & Mail senden
-				{/if}
-			</Button>
-		</li>
+		<NotizZeile
+			bind:notiz
+			etikett="Notiz für die Mail an die Lehrkraft"
+			knopf="Erledigt & Mail senden"
+			laeuft={completingId === a.id}
+			gesperrt={completingId !== null}
+			onsenden={() => erledigen(a.id)}
+			onabbrechen={() => (confirmingId = null)}
+		/>
 	{/if}
 {/snippet}
 

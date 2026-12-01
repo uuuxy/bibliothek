@@ -106,7 +106,7 @@ rechnen identisches SQL.
 **Ablauf** (Bestellungen → Klassensatz-Reservierungen; Warteschlangen-Modell — reservieren
 sperrt keinen Bestand):
 
-1. [ ] Offene Reservierung erscheint in der Liste (Titel, Klasse, Anzahl, Anforderer **mit Namen**, „N verfügbar“).
+1. [ ] Offene Reservierung erscheint in der Liste (Cover, Titel, Klasse, Anzahl, Anforderer **mit Namen**, „N verfügbar“).
 2. [ ] Gegenprobe Warteschlange: eine zweite Reservierung desselben Titels anlegen — sie
        reiht sich **hinter** der ersten ein, und das Portal zeigt der zweiten Lehrkraft
        schon am Suchtreffer den Chip „… reserviert für …“ sowie „… vorgemerkt ·

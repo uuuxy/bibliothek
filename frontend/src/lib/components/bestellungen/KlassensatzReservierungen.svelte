@@ -16,9 +16,9 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import Button from '../ui/Button.svelte';
-	import Feld from '../ui/Feld.svelte';
-	import ArbeitsZeile from './ArbeitsZeile.svelte';
+	import BuchZeile from '../ui/BuchZeile.svelte';
 	import KlassensatzErledigte from './KlassensatzErledigte.svelte';
+	import NotizZeile from './NotizZeile.svelte';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Icon from '../ui/Icon.svelte';
 	import { hatRecht } from '../../menue.js';
@@ -28,7 +28,7 @@
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
 
-	/** @typedef {{ id: string, titel_name: string, klasse: string, anzahl: number, verfuegbar: number, notiz?: string, angefordert_von?: string, erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string, erstellt_am: string }} KlassensatzReservierung */
+	/** @typedef {{ id: string, titel_name: string, isbn?: string, cover_url?: string, klasse: string, anzahl: number, verfuegbar: number, notiz?: string, angefordert_von?: string, erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string, erstellt_am: string }} KlassensatzReservierung */
 
 	// Laden, Ladezustand und Ladefehler liegen in klassensatzListe.svelte.js (Größen-Ratsche).
 	const reservierungen = erzeugeKlassensatzListe();
@@ -107,9 +107,11 @@
 </script>
 
 {#snippet reservierungRow(r)}
-	<ArbeitsZeile
-		klasse={r.klasse}
+	<BuchZeile
 		titel={r.titel_name}
+		coverUrl={r.cover_url}
+		isbn={r.isbn}
+		klasse={r.klasse}
 		neben={[r.angefordert_von, r.erstellt_am].filter(Boolean).join(' · ')}
 		anzahl={r.anzahl}
 		notiz={r.notiz ?? ''}
@@ -133,32 +135,17 @@
 				{/if}
 			{/if}
 		{/snippet}
-	</ArbeitsZeile>
+	</BuchZeile>
 	{#if confirmingId === r.id}
-		<!-- Die Notiz landet in der Bereit-Mail — „24 von 30, Rest bei der 8a" oder
-		     „steht hinter der Theke, bitte bis Freitag" erspart die Rückfrage im Flur. -->
-		<li class="flex items-center gap-2 pb-3 pl-16">
-			<Feld
-				bind:value={notiz}
-				maxlength={500}
-				placeholder="Notiz für die Bereit-Mail an die Lehrkraft"
-				aria-label="Notiz für die Bereit-Mail an die Lehrkraft"
-				feld="flex-1"
-			/>
-			<Button variant="secondary" size="sm" onclick={cancelConfirm}>Abbrechen</Button>
-			<Button
-				variant="primary"
-				size="sm"
-				onclick={() => completeReservierung(r.id)}
-				disabled={completingId !== null}
-			>
-				{#if completingId === r.id}
-					<Ladekreis size="sm" farbe="aktuell" />
-				{:else}
-					Abschließen & Mail senden
-				{/if}
-			</Button>
-		</li>
+		<NotizZeile
+			bind:notiz
+			etikett="Notiz für die Bereit-Mail an die Lehrkraft"
+			knopf="Abschließen & Mail senden"
+			laeuft={completingId === r.id}
+			gesperrt={completingId !== null}
+			onsenden={() => completeReservierung(r.id)}
+			onabbrechen={cancelConfirm}
+		/>
 	{/if}
 {/snippet}
 

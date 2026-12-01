@@ -441,7 +441,7 @@ describe('Problem melden im Portal', () => {
 
 		expect(await screen.findByRole('heading', { name: 'Deine Reservierungen' })).toBeTruthy();
 		expect(await screen.findByRole('heading', { name: 'Deine Meldungen' })).toBeTruthy();
-		expect(screen.getByText('Markl Biologie 2')).toBeTruthy();
+		expect(screen.getByText('Meldung: Markl Biologie 2')).toBeTruthy();
 
 		await suche(screen);
 		expect(screen.queryByRole('heading', { name: 'Deine Meldungen' })).toBeNull();
