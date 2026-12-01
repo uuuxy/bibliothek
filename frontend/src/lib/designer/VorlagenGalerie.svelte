@@ -9,6 +9,7 @@
      ist sie nur noch Ausgangspunkt fürs freie Editieren. -->
 <script>
 	import Icon from '../components/ui/Icon.svelte';
+	import { escapeSchliesst } from '../components/ui/escapeSchliesst.js';
 	import { AUSWEIS_VORLAGEN } from './ausweisVorlagen.js';
 	import VorlageMiniatur from './VorlageMiniatur.svelte';
 
@@ -29,14 +30,6 @@
 <svelte:window
 	onpointerdown={(e) => {
 		if (offen && wurzel && !wurzel.contains(/** @type {Node} */ (e.target))) offen = false;
-	}}
-	onkeydown={(e) => {
-		if (e.key !== 'Escape' || !offen) return;
-		offen = false;
-		// Als verarbeitet markieren: Sonst schließt derselbe Tastendruck zusätzlich die ganze
-		// Ansicht (globaler Escape-Kurzbefehl in Router.svelte), die Galerie ginge zu, und der
-		// Designer spränge an die Theke. Wie in CoverVorschau.svelte.
-		e.preventDefault();
 	}}
 />
 
@@ -64,6 +57,7 @@
 		<div
 			role="dialog"
 			aria-label="Design-Vorlagen"
+			use:escapeSchliesst={() => (offen = false)}
 			class="absolute top-full left-0 z-50 mt-1 grid w-max max-w-[calc(100vw-4rem)] grid-cols-2 gap-1 rounded-sm bg-surface-container p-2 shadow-level2 sm:grid-cols-3 md:grid-cols-4"
 		>
 			{#each AUSWEIS_VORLAGEN as v (v.value)}

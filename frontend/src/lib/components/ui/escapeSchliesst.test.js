@@ -96,45 +96,57 @@ const KEIN_DIALOG = [
 	'src/lib/components/auth/Sperrbildschirm.svelte'
 ];
 
-// Zweite Form derselben Regel (Rasterdurchgang 06.09.2026): Ein Bauteil, das Escape
-// SELBST behandelt (`<svelte:window onkeydown>`), muss den Tastendruck auch als
-// verarbeitet melden — sonst schließt es sich und der globale Kurzbefehl in Router.svelte
-// springt zusätzlich an die Theke. Die Ratsche oben erkennt Overlays am `fixed inset-0`
-// und sah diese Form nicht; in ihrem blinden Winkel stand ein lebender Defekt
-// (designer/VorlagenGalerie.svelte). Regel 6 der Rot-Beweis-Battery: Selbstprobe über
-// ALLE Formen, nicht über die eine, die man gerade im Kopf hat.
+// Zweite Form derselben Regel: Ein Bauteil, das Escape am Fenster selbst behandelt
+// (`<svelte:window onkeydown>`), schließt sich, und der globale Kurzbefehl in Router.svelte
+// springt zusätzlich an die Theke. preventDefault hilft dort nicht: Der Router hört auf
+// demselben Ziel und ist als Erster eingehängt, er hat schon entschieden. Nur der Stapel von
+// escapeSchliesst sagt es ihm vorher.
 const ESCAPE_OHNE_ANSPRUCH = [
 	// Der globale Kurzbefehl selbst — er IST der Empfänger, er meldet nichts weiter.
 	'src/lib/Router.svelte'
 ];
 
-describe('Escape-Hygiene: wer die Taste nimmt, meldet sie als verarbeitet', () => {
-	it('jedes eigene Escape meldet preventDefault (oder steht begründet in der Liste)', () => {
+/**
+ * Nimmt das Bauteil Escape am Fenster, ohne es über escapeSchliesst anzumelden?
+ *
+ * Nur das FENSTER zählt hier. Ein Lauscher am Element (eine Tabellenzelle, ein Dialoginhalt)
+ * kann die Weitergabe stoppen, bevor sie das Fenster erreicht — `stopPropagation` reicht dort.
+ * Am Fenster selbst nützt es nichts. Ohne diese Verengung meldete die Ratsche
+ * LmfPlanKlassenZelle.svelte, die Escape korrekt an der Zelle abfängt.
+ *
+ * Sieht nicht: einen Lauscher in einem Modul (.js) und ein Escape, das anders geschrieben ist.
+ * @param {string} quelle
+ */
+function nimmtEscapeAmFenster(quelle) {
+	const q = ohneKommentare(quelle);
+	if (q.includes('escapeSchliesst') || !q.includes("'Escape'")) return false;
+	const fenster = q.match(/<svelte:window\b[\s\S]*?\/>/g) ?? [];
+	return (
+		fenster.some((m) => m.includes('onkeydown')) || q.includes("window.addEventListener('keydown'")
+	);
+}
+
+describe('Escape-Hygiene: wer die Taste am Fenster nimmt, meldet sich beim Stapel an', () => {
+	it('erkennt beide Schreibweisen, auch mit preventDefault, und lässt die übrigen in Ruhe', () => {
+		const handler = "(e) => { if (e.key !== 'Escape') return; offen = false; e.preventDefault(); }";
+		expect(nimmtEscapeAmFenster(`<svelte:window onkeydown={${handler}} />`)).toBe(true);
+		expect(
+			nimmtEscapeAmFenster(`<script>const f = ${handler};</script><svelte:window onkeydown={f} />`)
+		).toBe(true);
+		expect(nimmtEscapeAmFenster(`window.addEventListener('keydown', ${handler});`)).toBe(true);
+
+		expect(nimmtEscapeAmFenster(`<td onkeydown={${handler}}>`)).toBe(false);
+		expect(nimmtEscapeAmFenster("<svelte:window onpointerdown={f} /> 'Escape'")).toBe(false);
+		expect(
+			nimmtEscapeAmFenster(`<svelte:window onkeydown={${handler}} /><div use:escapeSchliesst={z}>`)
+		).toBe(false);
+		expect(nimmtEscapeAmFenster("<!-- 'Escape' --><svelte:window onkeydown={f} />")).toBe(false);
+	});
+
+	it('jedes eigene Escape läuft über escapeSchliesst (oder steht begründet in der Liste)', () => {
 		const ohne = sammleQuelldateien(srcRoot)
 			.filter((f) => f.endsWith('.svelte'))
-			.filter((f) => {
-				const q = ohneKommentare(readFileSync(f, 'utf8'));
-				if (q.includes('escapeSchliesst') || q.includes('escapeBelegen')) return false;
-				// Nur das FENSTER zählt hier. Ein Lauscher am Element (eine Tabellenzelle, ein
-				// Dialoginhalt) kann die Weitergabe stoppen, bevor sie das Fenster erreicht —
-				// `stopPropagation` reicht dort. Am Fenster selbst nützt es nichts: Der Router
-				// hört auf demselben Ziel, und `stopPropagation` hält Geschwister nicht auf.
-				// Ohne diese Verengung meldete die Ratsche LmfPlanKlassenZelle.svelte, die
-				// Escape korrekt an der Zelle abfängt (Selbstprobe 06.09.2026).
-				const fenster = /<svelte:window\b[\s\S]*?\/>/g;
-				if (
-					[...q.matchAll(fenster)].some(
-						(m) => m[0].includes("'Escape'") && !m[0].includes('preventDefault')
-					)
-				)
-					return true;
-				// Zweite Schreibweise desselben Anspruchs: ein Lauscher von Hand am Fenster.
-				return (
-					q.includes("window.addEventListener('keydown'") &&
-					q.includes("'Escape'") &&
-					!q.includes('preventDefault')
-				);
-			})
+			.filter((f) => nimmtEscapeAmFenster(readFileSync(f, 'utf8')))
 			.map(relPfad)
 			.sort();
 
@@ -142,9 +154,9 @@ describe('Escape-Hygiene: wer die Taste nimmt, meldet sie als verarbeitet', () =
 
 		expect(
 			neu,
-			'Dieses Bauteil nimmt Escape, meldet es aber nicht als verarbeitet — der globale ' +
-				'Kurzbefehl feuert zusätzlich und die Ansicht springt an die Theke. ' +
-				'`e.preventDefault()` nach dem Schließen (Vorbild: ui/CoverVorschau.svelte).\n' +
+			'Dieses Bauteil nimmt Escape am Fenster, ohne sich anzumelden — der globale Kurzbefehl ' +
+				'feuert zusätzlich, und die Ansicht springt an die Theke. `use:escapeSchliesst` an das ' +
+				'Overlay (Vorbild: designer/VorlagenGalerie.svelte).\n' +
 				neu.join('\n')
 		).toEqual([]);
 

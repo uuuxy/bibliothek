@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, uniqueSuffix, menuepunkt } from './helpers.js';
+import { uiLogin, seedSQL, uniqueSuffix, menuepunkt, gehZu } from './helpers.js';
 
 // Escape bringt von überall zurück an die Theke. Der Kurzbefehl galt bedingungslos —
 // und machte damit die Berichte unbenutzbar: Die Ansicht besteht aus Monats-, Jahres- und
@@ -85,4 +85,27 @@ test('Escape in einem offenen Menü schliesst nur das Menü', async ({ page }) =
 
 	// Das Profil steht noch — nur das Menü ist zu.
 	await expect(page.getByRole('heading', { name: new RegExp(`Escmenue${s}`) })).toBeVisible();
+});
+
+// Was offen über der Ansicht liegt, nimmt die Taste für sich: Escape schließt nur die Galerie der
+// Vorlagen, und der Designer bleibt. Der Router hört als Erster auf das Fenster; ein preventDefault
+// in der Galerie käme danach (escapeSchliesst).
+test('Escape schließt die Vorlagen-Galerie, der Designer bleibt offen', async ({ page }) => {
+	await uiLogin(page);
+	await gehZu(page, '/druck-center');
+	await page.getByRole('tab', { name: 'Ausweis-Design' }).click();
+	const knopf = page.getByRole('button', { name: /Vorlage wählen/ });
+	await knopf.click();
+	const galerie = page.getByRole('dialog', { name: 'Design-Vorlagen' });
+	await expect(galerie).toBeVisible();
+
+	await page.keyboard.press('Escape');
+
+	await expect(galerie).toHaveCount(0);
+	// Ein Seitenwechsel käme mit dem nächsten Bild; erst danach zählt, dass er ausblieb.
+	await page.evaluate(
+		() => new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)))
+	);
+	await expect(knopf).toBeVisible();
+	await expect(page).toHaveURL(/\/druck-center$/);
 });

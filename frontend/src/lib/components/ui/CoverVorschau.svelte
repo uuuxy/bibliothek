@@ -14,6 +14,7 @@
         beim Bestandsabgleich im Raum wäre das Feature sonst nicht erreichbar. -->
 <script>
 	import { coverSrc } from '../../utils/coverSrc.js';
+	import { escapeSchliesst } from './escapeSchliesst.js';
 	import Ladekreis from './Ladekreis.svelte';
 	import Icon from './Icon.svelte';
 
@@ -28,6 +29,8 @@
 	const quelle = $derived(coverSrc(coverUrl, isbn));
 
 	let offen = $state(false);
+	/** Mit Klick oder Taste geöffnet und nicht nur beim Zeigen. */
+	let gehalten = $state(false);
 	/** ungeprueft → laedt → da | keins. Bleibt nach dem ersten Versuch erhalten,
 	 *  damit erneutes Zeigen sofort das Ergebnis kennt. */
 	let status = $state(/** @type {'ungeprueft' | 'laedt' | 'da' | 'keins'} */ ('ungeprueft'));
@@ -63,7 +66,9 @@
 
 	/** @param {PointerEvent} e */
 	function zeigen(e) {
-		if (e.pointerType === 'mouse') oeffnen();
+		if (e.pointerType !== 'mouse') return;
+		if (!offen) gehalten = false;
+		oeffnen();
 	}
 
 	/** @param {PointerEvent} e */
@@ -82,17 +87,24 @@
 	 */
 	function umschalten(e) {
 		if (e.detail !== 0 && letzterZeiger === 'mouse') return;
+		gehalten = !offen;
 		if (offen) offen = false;
 		else oeffnen();
 	}
+
+	// Dem geöffneten Bild gehört Escape: Es schließt nur das Bild, sonst spränge dieselbe Taste an
+	// die Theke. Beim bloßen Zeigen gehört sie weiter auch der Ansicht: An der Theke ruht der
+	// Zeiger leicht auf einem Cover.
+	$effect(() => {
+		if (!offen || !gehalten || !trigger) return;
+		return escapeSchliesst(trigger, () => (offen = false)).destroy;
+	});
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
-		if (e.key !== 'Escape' || !offen) return;
+		if (e.key !== 'Escape' || !offen || gehalten) return;
 		offen = false;
-		// Als verarbeitet markieren: Sonst schliesst derselbe Tastendruck zusätzlich die
-		// ganze Ansicht (globaler Escape-Kurzbefehl in Router.svelte).
 		e.preventDefault();
 	}}
 />
