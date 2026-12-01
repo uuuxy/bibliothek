@@ -105,6 +105,7 @@
 ## Sicherung | Einstellungen › Sicherung | manage_settings
 ~ Backup, Datensicherung
 = Jede Nacht selbst sichern: Einschalten, wenn der Server der Schule nicht selbst gesichert wird.
+! Noch kein Backup vorhanden, Seit … kein Backup: Der Hinweis steht oben auf jeder Seite. Klick auf „Betriebsbereitschaft öffnen“. Dort steht, was zu tun ist.
 * Ist sie an, prüft das Programm jeden Sonntag, ob sich die Sicherung wieder einspielen lässt.
 ## Betriebsbereitschaft | Einstellungen › Betriebsbereitschaft | manage_settings
 ~ Prüfung, was fehlt, Selbstprüfung
