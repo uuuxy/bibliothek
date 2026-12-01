@@ -4,10 +4,10 @@ import { uiLogin, seedSQL, querySQL, ADMIN_PASSWORD, menuepunkt } from './helper
 // Der ganze Weg einer Lehrkraft OHNE Konto (26.08.2026). Bis dahin war jedes Glied
 // einzeln getestet (PG-Test für die Anlage, Unit-Test für die Meldung), aber nie die
 // Kette: Erster Login → „Zugang beantragt" → die Bibliothek SIEHT den Antrag →
-// Freischalten → die Lehrkraft kommt herein und sieht NUR „Mein Portal".
+// Freischalten → die Lehrkraft kommt herein und sieht nur „Mein Portal“ und „Hilfe“.
 //
 // Braucht SELBSTANMELDUNG_DOMAIN=test.local im lokalen Stack (docker-compose.local.yml).
-test('Selbstanmeldung: Antrag → sichtbar → freigeschaltet → nur Mein Portal', async ({ page }) => {
+test('Selbstanmeldung: Antrag → sichtbar → freigeschaltet → Portal und Hilfe', async ({ page }) => {
 	const s = Date.now().toString(36);
 	const EMAIL = `erika.selbst${s}@test.local`;
 	// Auch Leichen früherer Läufe: Die Zeile über der Tabelle zählt ALLE offenen Anträge.
@@ -64,11 +64,12 @@ test('Selbstanmeldung: Antrag → sichtbar → freigeschaltet → nur Mein Porta
 	await expect(page.getByRole('status').filter({ hasText: 'Zugangsanfrage' })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Abmelden' }).click();
 
-	// 3. Die Lehrkraft kommt herein — und sieht genau einen Menüpunkt.
+	// 3. Die Lehrkraft kommt herein und sieht nur ihr Portal und die Hilfe.
 	await uiLogin(page, EMAIL);
 	const punkte = page.locator('nav [title]');
-	await expect(punkte).toHaveCount(1);
+	await expect(punkte).toHaveCount(2);
 	await expect(punkte.first()).toHaveAttribute('title', 'Mein Portal');
+	await expect(punkte.last()).toHaveAttribute('title', 'Hilfe');
 	await expect(
 		page.getByRole('searchbox', { name: 'Titel für einen Klassensatz suchen' })
 	).toBeVisible();

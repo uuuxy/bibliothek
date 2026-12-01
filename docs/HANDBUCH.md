@@ -11,7 +11,7 @@ im [Fachkonzept](FACHKONZEPT.md); dort verweisen die §-Angaben hin.
   Passwort des Schulnetzes (LDAP). Ist die Domain der Schule eingerichtet, genügt der Name vor
   dem @; den Rest ergänzt das Programm. Wer kein Konto hat, kann sich mit dem Postfach selbst
   anmelden und wird von der Bibliothek freigeschaltet (→ Benutzer & Rechte).
-- **Jede Rolle sieht nur ihren Teil.** Lehrkräfte sehen nur _Mein Portal_, Helfer die Theke
+- **Jede Rolle sieht nur ihren Teil**, dazu die _Hilfe_. Lehrkräfte sehen _Mein Portal_, Helfer die Theke
   ohne Leserakten und lesend den Bestand (Medienkatalog, Klassensätze, Zugangs- und
   Abgangsbuch), Mitarbeitende den Thekenbetrieb, Admins alles.
 
