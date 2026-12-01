@@ -17,6 +17,7 @@ type Reservierung struct {
 	ID             string  `json:"id"`
 	TitelID        string  `json:"titel_id"`
 	TitelName      string  `json:"titel_name"`
+	ISBN           string  `json:"isbn,omitempty"`
 	CoverURL       string  `json:"cover_url,omitempty"`
 	Klasse         string  `json:"klasse"`
 	Anzahl         int     `json:"anzahl"`
@@ -116,7 +117,7 @@ func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context) ([]Reservierung, e
 	// einmal. Gemessen an 2.000 Reservierungen über 252 Titel: 17 ms statt 98 ms, 252 statt
 	// 2.000 Zählungen.
 	rows, err := a.db.Query(ctx, `
-		SELECT r.id, r.titel_id, t.titel, coalesce(t.cover_url,''),
+		SELECT r.id, r.titel_id, t.titel, coalesce(t.isbn,''), coalesce(t.cover_url,''),
 		       r.klasse, r.anzahl, r.notiz, r.erledigt, r.erstellt_am,
 		       CASE WHEN b.id IS NULL THEN NULL
 		            ELSE btrim(b.vorname || ' ' || b.nachname) END AS angefordert_von,
@@ -148,7 +149,7 @@ func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context) ([]Reservierung, e
 		var t time.Time
 		var erledigtAm *time.Time // NULL bei alten Reservierungen ohne Zeitpunkt
 		if err := rows.Scan(
-			&r.ID, &r.TitelID, &r.TitelName, &r.CoverURL,
+			&r.ID, &r.TitelID, &r.TitelName, &r.ISBN, &r.CoverURL,
 			&r.Klasse, &r.Anzahl, &r.Notiz, &r.Erledigt, &t, &r.AngefordertVon, &r.Verfuegbar,
 			&r.ErledigtNotiz, &erledigtAm,
 		); err != nil {
@@ -203,6 +204,8 @@ type EigeneReservierung struct {
 	ID            string `json:"id"`
 	TitelID       string `json:"titel_id"`
 	Titel         string `json:"titel"`
+	ISBN          string `json:"isbn,omitempty"`
+	CoverURL      string `json:"cover_url,omitempty"`
 	Klasse        string `json:"klasse"`
 	Anzahl        int    `json:"anzahl"`
 	Notiz         string `json:"notiz,omitempty"`
@@ -217,8 +220,8 @@ type EigeneReservierung struct {
 // draußen. Offene zuerst, dann die neuesten, höchstens 50.
 func (a *ReservierungsAbfragen) LadeEigene(ctx context.Context, benutzerID string) ([]EigeneReservierung, error) {
 	rows, err := a.db.Query(ctx, `
-		SELECT k.id, k.titel_id, COALESCE(t.titel, ''), k.klasse, k.anzahl,
-		       COALESCE(k.notiz, ''), k.erledigt, k.erledigt_notiz, k.erledigt_am, k.erstellt_am
+		SELECT k.id, k.titel_id, COALESCE(t.titel, ''), COALESCE(t.isbn, ''), COALESCE(t.cover_url, ''),
+		       k.klasse, k.anzahl, COALESCE(k.notiz, ''), k.erledigt, k.erledigt_notiz, k.erledigt_am, k.erstellt_am
 		FROM klassensatz_reservierungen k
 		LEFT JOIN buecher_titel t ON t.id = k.titel_id
 		WHERE k.angefordert_von = $1
@@ -235,8 +238,8 @@ func (a *ReservierungsAbfragen) LadeEigene(ctx context.Context, benutzerID strin
 		var m EigeneReservierung
 		var erstellt time.Time
 		var erledigtAm *time.Time
-		if err := rows.Scan(&m.ID, &m.TitelID, &m.Titel, &m.Klasse, &m.Anzahl,
-			&m.Notiz, &m.Erledigt, &m.ErledigtNotiz, &erledigtAm, &erstellt); err != nil {
+		if err := rows.Scan(&m.ID, &m.TitelID, &m.Titel, &m.ISBN, &m.CoverURL,
+			&m.Klasse, &m.Anzahl, &m.Notiz, &m.Erledigt, &m.ErledigtNotiz, &erledigtAm, &erstellt); err != nil {
 			return nil, err
 		}
 		m.ErstelltAm = erstellt.In(schulzeit.Zone()).Format(datumsformat)

@@ -34,13 +34,14 @@ const (
 
 // anliegenAnfrage ist die Eingabe der Lehrkraft im Kollegiums-Portal.
 //
-// Freitext: Am Treffer gemeldet, steht der Titel des Buchs im Text; ohne Buch nennt die
-// Lehrkraft selbst, worum es geht. Die Spalten titel_id und isbn in lehrer_anliegen füllt
-// die Tür nicht — eine Tür, die Felder annimmt, die kein Formular schickt, sieht aus wie
-// eine Funktion.
+// Am Treffer gemeldet, steht der Titel des Buchs im Text und seine Kennung in TitelID: Daran
+// hängt das Cover in den Listen. Ohne Buch nennt die Lehrkraft selbst, worum es geht. Die
+// Spalte isbn in lehrer_anliegen füllt die Tür nicht — eine Tür, die Felder annimmt, die kein
+// Formular schickt, sieht aus wie eine Funktion.
 type anliegenAnfrage struct {
 	Art       string `json:"art" validate:"required"`
 	TitelText string `json:"titel_text" validate:"required"`
+	TitelID   string `json:"titel_id,omitempty" validate:"omitempty,uuid_oder_leer"`
 	Klasse    string `json:"klasse,omitempty"`
 	Kommentar string `json:"kommentar,omitempty"`
 }
@@ -83,6 +84,7 @@ func (t *Tueren) AnliegenAnlegen() http.HandlerFunc {
 		id, err := abfragen.LegeAn(r.Context(), repository.NeuesAnliegen{
 			Art:            req.Art,
 			TitelText:      req.TitelText,
+			TitelID:        req.TitelID,
 			Klasse:         req.Klasse,
 			Kommentar:      req.Kommentar,
 			AngefordertVon: claims.KontoID,

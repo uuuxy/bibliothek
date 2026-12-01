@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, querySQL, uniqueSuffix, menuepunkt } from './helpers.js';
 
 // Portal, „Problem melden": Am Treffer der Suche ist das Buch gewählt, sein Titel steht in
-// der Meldung. Ohne Buch steht der Knopf, wenn die Suche nichts findet, und das Formular fragt,
+// der Meldung, und sie trägt das Buch (ui/BuchZeile zeigt sein Cover). Ohne Buch steht der Knopf, wenn die Suche nichts findet, und das Formular fragt,
 // worum es geht. Einen Buchwunsch und einen Reiter „Meine Anliegen" gibt es nicht mehr; in der Liste
 // der Bibliothek steht die Meldung über einem älteren Wunsch.
 const LEHRER = 'e2e-anliegen-lehrer@test.local';
@@ -50,10 +50,11 @@ test.describe.serial('Portal: Problem melden', () => {
 		await expect
 			.poll(() =>
 				querySQL(
-					`SELECT art || '|' || titel_text || '|' || klasse FROM lehrer_anliegen WHERE kommentar = '${BESCHREIBUNG}'`
+					`SELECT a.art || '|' || a.titel_text || '|' || a.klasse || '|' || coalesce(t.isbn, 'ohne Buch')
+					 FROM lehrer_anliegen a LEFT JOIN buecher_titel t ON t.id = a.titel_id WHERE a.kommentar = '${BESCHREIBUNG}'`
 				)
 			)
-			.toBe(`meldung|${TITEL}|8G3`);
+			.toBe(`meldung|${TITEL}|8G3|978an${s}`);
 		// Das Formular ist zu, der Fokus steht wieder auf dem Knopf am Treffer.
 		await expect(absenden).toHaveCount(0);
 		await expect(melden).toBeFocused();
@@ -107,10 +108,10 @@ test.describe.serial('Portal: Problem melden', () => {
 		await expect
 			.poll(() =>
 				querySQL(
-					`SELECT art || '|' || kommentar FROM lehrer_anliegen WHERE titel_text = '${OHNE_BUCH}'`
+					`SELECT art || '|' || kommentar || '|' || coalesce(titel_id::text, 'ohne Buch') FROM lehrer_anliegen WHERE titel_text = '${OHNE_BUCH}'`
 				)
 			)
-			.toBe('meldung|drei fehlen');
+			.toBe('meldung|drei fehlen|ohne Buch');
 		// Nach dem Absenden ist das Formular zu, und der Knopf hat den Fokus. Ohne Suche steht
 		// die Meldung unter „Deine Meldungen".
 		await expect(knopf).toBeFocused();

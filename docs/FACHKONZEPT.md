@@ -285,8 +285,9 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   sein Titel steht in der Meldung; dazu Klasse/Kurs und was nicht stimmt. Findet die
   Suche nichts, steht „Problem melden" ohne Buch unter „Keine Titel gefunden"; dort nennt die
   Lehrkraft selbst, worum es geht, und was im Suchfeld steht, ist als Vorgabe eingetragen. Die
-  Beschreibung ist Pflicht, im Formular und am Server (`internal/api/portal/anliegen.go`). Gespeichert wird
-  Text, kein Verweis auf einen Titel.
+  Beschreibung ist Pflicht, im Formular und am Server (`internal/api/portal/anliegen.go`). Am Treffer
+  gemeldet, trägt die Meldung außer dem Text den Titel (`lehrer_anliegen.titel_id`). Gibt es ihn beim
+  Absenden oder später nicht mehr, bleibt die Meldung mit ihrem Text.
 - **Einen Buchwunsch gibt es nicht.** Gemeint wäre damit in aller
   Regel eine Reservierung („Markl 2 für die 8G3"); sie geht über die Suche (§4.2), die auch
   Lernmittel und bestellte Titel findet. `POST /api/anliegen` nimmt nur Meldungen an.

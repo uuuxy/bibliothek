@@ -18,11 +18,10 @@ import (
 )
 
 // Die Annahme-Tür für Meldungen nimmt, was das Formular im Kollegiums-Portal schickt — Art,
-// Text, Klasse, Beschreibung — und nichts darüber hinaus.
+// Text, Klasse, Beschreibung und am Treffer das Buch — und nichts darüber hinaus.
 //
-// Der Test schickt `titel_id` und `isbn` trotzdem mit, und zwar mit Werten, die eine Tür mit
-// diesen Feldern annähme: eine echte Titel-Kennung (der Fremdschlüssel hielte) und eine ISBN.
-// Landen beide in der Zeile, ist er rot.
+// Der Test schickt `isbn` trotzdem mit, mit einem Wert, den eine Tür mit diesem Feld annähme.
+// Landet sie in der Zeile, ist er rot.
 func TestAnliegenAnlegen_NimmtNurDieFelderDesFormulars(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
@@ -65,16 +64,15 @@ func TestAnliegenAnlegen_NimmtNurDieFelderDesFormulars(t *testing.T) {
 		t.Fatalf("Antwort ohne id: %v — %s", err, rec.Body.String())
 	}
 
-	var ohneTitel bool
-	var isbn, titelText, klasse, kommentar string
+	var buch, isbn, titelText, klasse, kommentar string
 	if err := pool.QueryRow(ctx, `
-		SELECT titel_id IS NULL, isbn, titel_text, klasse, kommentar
+		SELECT COALESCE(titel_id::text, ''), isbn, titel_text, klasse, kommentar
 		FROM lehrer_anliegen WHERE id = $1`, antwort["id"]).
-		Scan(&ohneTitel, &isbn, &titelText, &klasse, &kommentar); err != nil {
+		Scan(&buch, &isbn, &titelText, &klasse, &kommentar); err != nil {
 		t.Fatalf("Zeile lesen: %v", err)
 	}
-	if !ohneTitel {
-		t.Errorf("titel_id wurde geschrieben — die Tür nimmt wieder eine Titel-Kennung an")
+	if buch != titelID {
+		t.Errorf("titel_id = %q, erwartet %q: Die Meldung hat ihr Buch verloren", buch, titelID)
 	}
 	if isbn != "" {
 		t.Errorf("isbn = %q, erwartet leer — die Tür nimmt wieder eine ISBN an", isbn)
@@ -117,6 +115,7 @@ func TestAnliegenAnlegen_NimmtNurMeldungenMitBeschreibung(t *testing.T) {
 		"ein Wunsch":                       `{"art":"wunsch","titel_text":"Markl Biologie 2","klasse":"8G3","kommentar":"bitte zum Halbjahr"}`,
 		"eine Meldung ohne Beschreibung":   `{"art":"meldung","titel_text":"Markl Biologie 2","klasse":"8G3"}`,
 		"eine Meldung nur mit Leerzeichen": `{"art":"meldung","titel_text":"Markl Biologie 2","kommentar":"   "}`,
+		"ein Buch ohne gültige Kennung":    `{"art":"meldung","titel_text":"Markl Biologie 2","kommentar":"falsche Auflage","titel_id":"markl-2"}`,
 	}
 	for name, rumpf := range abgelehnt {
 		if rec := sende(rumpf); rec.Code != http.StatusBadRequest {
@@ -138,4 +137,91 @@ func TestAnliegenAnlegen_NimmtNurMeldungenMitBeschreibung(t *testing.T) {
 	if art != "meldung" || kommentar != "falsche Auflage bekommen" {
 		t.Errorf("angelegt: art=%q kommentar=%q", art, kommentar)
 	}
+}
+
+// Eine Meldung am Buch trägt in beiden Listen, der eigenen im Portal und der offenen der
+// Bibliothek, Kennung, ISBN und Cover des Titels. Eine Meldung ohne Buch trägt nichts davon, ein
+// Titel, den es beim Absenden nicht mehr gibt, hält sie nicht auf, und fällt der Titel später,
+// bleibt sie mit ihrem Text stehen.
+func TestAnliegen_ListenTragenDasBuch(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	srv := &portal.Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	lehrkraftID := testdaten.LegeKollegiumskontoAn(t, pool, "anliegen-buch@test.invalid")
+	if _, err := pool.Exec(ctx, `DELETE FROM lehrer_anliegen`); err != nil {
+		t.Fatal(err)
+	}
+	var titelID string
+	if err := pool.QueryRow(ctx, `
+		INSERT INTO buecher_titel (titel, isbn, cover_url)
+		VALUES ('Markl Biologie 2', '9783121500109', '/uploads/covers/markl.webp') RETURNING id`).Scan(&titelID); err != nil {
+		t.Fatalf("Titel anlegen: %v", err)
+	}
+
+	mitSitzung := func(methode, pfad, rumpf string) *http.Request {
+		req := httptest.NewRequest(methode, pfad, strings.NewReader(rumpf))
+		return req.WithContext(context.WithValue(req.Context(), auth.ClaimsSchluessel,
+			&auth.Claims{KontoID: lehrkraftID}))
+	}
+	melde := func(text, buch string) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		srv.AnliegenAnlegen()(rec, mitSitzung(http.MethodPost, "/api/anliegen",
+			`{"art":"meldung","titel_text":"`+text+`","kommentar":"stimmt nicht"`+buch+`}`))
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("%s: HTTP %d statt 201 — %s", text, rec.Code, rec.Body.String())
+		}
+	}
+	// liste liefert je Titeltext die Zeile einer der beiden Listen.
+	liste := func(tuer http.HandlerFunc) map[string]map[string]any {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		tuer(rec, mitSitzung(http.MethodGet, "/api/anliegen", ""))
+		var zeilen []map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &zeilen); err != nil {
+			t.Fatalf("Antwort unlesbar: %v — %s", err, rec.Body.String())
+		}
+		nachText := map[string]map[string]any{}
+		for _, z := range zeilen {
+			text, istString := z["titel_text"].(string)
+			if !istString {
+				t.Fatalf("Zeile ohne titel_text: %+v", z)
+			}
+			nachText[text] = z
+		}
+		return nachText
+	}
+	// buchAn prüft in beiden Listen, welches Buch die Zeile trägt; nil heißt keines.
+	buchAn := func(lage, text string, erwartet map[string]any) {
+		t.Helper()
+		for name, tuer := range map[string]http.HandlerFunc{"eigene": srv.EigeneAnliegen(), "offene": srv.OffeneAnliegen()} {
+			zeile, da := liste(tuer)[text]
+			if !da {
+				t.Errorf("%s, %s: die Meldung %q fehlt", lage, name, text)
+				continue
+			}
+			for _, feld := range []string{"titel_id", "isbn", "cover_url"} {
+				if zeile[feld] != erwartet[feld] {
+					t.Errorf("%s, %s: %s von %q = %v, erwartet %v", lage, name, feld, text, zeile[feld], erwartet[feld])
+				}
+			}
+		}
+	}
+
+	melde("Markl Biologie 2", `,"titel_id":"`+titelID+`"`)
+	melde("Beamer in Raum 12", "")
+	melde("leere Kennung", `,"titel_id":""`)
+	melde("gerade gelöschter Titel", `,"titel_id":"6f1c1f0e-6f53-4a7e-9d0a-0d2b7f6f7a11"`)
+
+	buchAn("am Buch", "Markl Biologie 2", map[string]any{
+		"titel_id": titelID, "isbn": "9783121500109", "cover_url": "/uploads/covers/markl.webp"})
+	for _, text := range []string{"Beamer in Raum 12", "leere Kennung", "gerade gelöschter Titel"} {
+		buchAn("ohne Buch", text, nil)
+	}
+
+	if _, err := pool.Exec(ctx, `DELETE FROM buecher_titel WHERE id = $1`, titelID); err != nil {
+		t.Fatalf("Titel löschen: %v", err)
+	}
+	buchAn("nach dem Löschen des Titels", "Markl Biologie 2", nil)
 }
