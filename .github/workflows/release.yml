@@ -31,6 +31,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # Das Schreibrecht des Laufs bleibt nicht in der Git-Konfiguration liegen.
+          persist-credentials: false
 
       # Ein Tag ist ein Veröffentlichungskanal: Ohne Wächter erzeugte jeder Tag auf irgendeinen
       # Commit (Feature-Branch, roter Stand) sofort ein öffentliches Release. Drei Wächter:

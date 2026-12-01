@@ -41,6 +41,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # Das Schreibrecht des Laufs bleibt nicht in der Git-Konfiguration liegen.
+          persist-credentials: false
 
       # Versioniertes Image nur für ein striktes v-Tag auf main, dessen CI grün ist (wie
       # release.yml): Ein Image mit Versionsnummer sagt „geprüft" — dann soll es auch

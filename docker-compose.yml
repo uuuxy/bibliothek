@@ -17,6 +17,9 @@ services:
     # schlägt die Restore-Probe sonntags Alarm. Ein Major-Wechsel geht nur per Dump/Restore.
     image: postgres:18-alpine
     container_name: bibliothek-db
+    # Kein Prozess im Container kommt über ein setuid-Programm an mehr Rechte, als er beim Start hat.
+    security_opt: &keine_neuen_rechte
+      - no-new-privileges:true
     # Nur im eigenen Netz: Am gemeinsamen Netz caddy_global_net erreichte jeder andere Container
     # den Port der Datenbank, und ihn hielte allein das Passwort auf.
     networks:
@@ -61,6 +64,7 @@ services:
         # Fehlt die Variable, bleibt der Wert leer — ein Build von Hand geht weiterhin.
         GIT_COMMIT: ${GIT_COMMIT:-}
     container_name: bibliothek-backend
+    security_opt: *keine_neuen_rechte
     ports:
       # Nur an localhost binden: Caddy erreicht das Backend über das Docker-Netz
       # (bibliothek-backend:8083), nicht über diesen Host-Port. 0.0.0.0-Binding
