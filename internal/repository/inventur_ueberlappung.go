@@ -50,15 +50,22 @@ func bestimmeUeberlappung(aArt string, a InventurBereich, bArt string, b Inventu
 
 // hatSignatur sagt, ob die Signatur des anderen Bereichs in diesem liegt, mit derselben Grenze wie
 // beim Scannen (InventurBereich.dimensionen): am Leerzeichen („BIB" hat „BIB Deu", „S" nicht „SC"), bei
-// Genau erst vor dem Kürzel („Eng" hat „Eng / Bie", nicht „Eng 3").
+// Genau erst vor dem Kürzel („Eng" hat „Eng / Bie", nicht „Eng 3"). Das Leerzeichen hinter der fremden
+// Signatur macht den Trenner ganz, wenn jemand sie vor dem Kürzel abbricht: „Eng" hat auch „Eng /".
+// Zwei vorhandene Signaturen haben kein Buch gemeinsam, es sei denn, sie sind dieselbe.
 func (s InventurBereich) hatSignatur(andere InventurBereich) bool {
 	eigene := strings.ToLower(strings.TrimSpace(zeigerText(s.Signatur)))
 	fremde := strings.ToLower(strings.TrimSpace(zeigerText(andere.Signatur)))
-	grenze := " "
-	if s.Genau {
-		grenze = SignaturTrenner
+	if eigene == "" || fremde == "" {
+		return false
 	}
-	return eigene != "" && fremde != "" && (fremde == eigene || strings.HasPrefix(fremde, eigene+grenze))
+	if eigene == fremde {
+		return true
+	}
+	if s.Genau {
+		return !andere.Genau && strings.HasPrefix(fremde+" ", eigene+SignaturTrenner)
+	}
+	return strings.HasPrefix(fremde, eigene+" ")
 }
 
 func istFachVereinbar(a, b *string) bool {

@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"bibliothek/internal/db"
@@ -36,6 +37,9 @@ func TestInventurBereicheUeberlappen(t *testing.T) {
 		{"vorhandene signatur neben der längeren", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("Eng 3"), Genau: true}, ueberlapptNie},
 		{"vorhandene signatur neben dem anfang der längeren", "signature", InventurBereich{Signatur: sp("Eng 3")}, "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, ueberlapptNie},
 		{"vorhandene signatur neben ihrer aufschrift", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("eng / Bie")}, ueberlapptImmer},
+		{"vorhandene signatur neben ihrer abgebrochenen aufschrift", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("Eng /")}, ueberlapptImmer},
+		{"vorhandene signatur neben der abgebrochenen aufschrift der längeren", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("Eng 3 /")}, ueberlapptNie},
+		{"zwei vorhandene signaturen, eine mit strich am ende", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("Eng /"), Genau: true}, ueberlapptNie},
 		{"vorhandene signatur im anfang", "signature", InventurBereich{Signatur: sp("LMF Deu 7"), Genau: true}, "signature", InventurBereich{Signatur: sp("LMF")}, ueberlapptImmer},
 		{"vorhandene signatur zweimal", "signature", InventurBereich{Signatur: sp("Eng"), Genau: true}, "signature", InventurBereich{Signatur: sp("ENG"), Genau: true}, ueberlapptImmer},
 		{"filter gleiches fach alle klassen vs eine", "filter", InventurBereich{Fach: sp("Deutsch")}, "filter", InventurBereich{Fach: sp("Deutsch"), Jahrgang: ip(5)}, ueberlapptImmer},
@@ -72,10 +76,12 @@ func TestInventurBereicheUeberlappen_WieDasRegal(t *testing.T) {
 	}
 	defer db.Verwerfe(ctx, tx)
 
-	gemeinsame := 0
+	gemeinsame, abgebrochene := 0, 0
 	var bereiche []InventurBereich
 	for _, a := range adressen {
-		bereiche = append(bereiche, InventurBereich{Signatur: sp(a)}, InventurBereich{Signatur: sp(a), Genau: true})
+		// Vor dem Kürzel abgebrochen („S /“) ist die Eingabe keine Signatur, sondern ein Anfang.
+		bereiche = append(bereiche, InventurBereich{Signatur: sp(a)}, InventurBereich{Signatur: sp(a), Genau: true},
+			InventurBereich{Signatur: sp(a + " /")})
 	}
 	for _, a := range bereiche {
 		for _, b := range bereiche {
@@ -83,7 +89,11 @@ func TestInventurBereicheUeberlappen_WieDasRegal(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if imRegal && !a.Genau && !b.Genau && *a.Signatur != *b.Signatur {
+			switch {
+			case !imRegal || *a.Signatur == *b.Signatur:
+			case strings.HasSuffix(*a.Signatur, "/") || strings.HasSuffix(*b.Signatur, "/"):
+				abgebrochene++
+			case !a.Genau && !b.Genau:
 				gemeinsame++
 			}
 			if got := bestimmeUeberlappung("signature", a, "signature", b) == ueberlapptImmer; got != imRegal {
@@ -95,6 +105,11 @@ func TestInventurBereicheUeberlappen_WieDasRegal(t *testing.T) {
 	// „S" mit „S 1", „SC" mit „SC 1", „BIB" mit drei, „BIB Deu" mit „BIB Deu 5", je in beiden Richtungen.
 	if gemeinsame != 12 {
 		t.Errorf("%d Paare mit gemeinsamem Buch, erwartet 12: Der Vergleich prüft nichts mehr", gemeinsame)
+	}
+	// Je Adresse „S /" mit „S" (genau und als Anfang), dazu die sechs Anfänge, die eine längere Adresse
+	// haben, je in beiden Richtungen.
+	if abgebrochene != 48 {
+		t.Errorf("%d Paare mit einer abgebrochenen Signatur, erwartet 48: Der Vergleich prüft nichts mehr", abgebrochene)
 	}
 }
 
