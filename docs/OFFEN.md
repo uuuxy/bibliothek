@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 01.12.2026
+Stand: 02.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -100,7 +100,7 @@ Nur, was kein Test leisten kann.
 - [x] Medienkatalog: Die Titelliste bleibt, wie sie ist, auch das Neuladen beim Wechsel des
   Reiters; festgehalten in ARCHITEKTUR 11.5. (5.207)
 - [x] Cover-Abgleich: eine ISBN, die kein Dienst kennt, nicht bei jedem Lauf neu fragen; am
-  Testserver dieselben 693 Titel viermal am Tag.
+  Testserver waren es viermal am Tag dieselben Titel.
 - [x] Gedankenstrich in PDF, Mail und Protokoll des Servers: dieselbe Regel wie in
   Oberfläche und Meldungen.
 - [x] Hilfe: die übrigen Kapitel am Programm prüfen, bebildern und zuschalten. (5.217)
@@ -114,6 +114,13 @@ Nur, was kein Test leisten kann.
 - [ ] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
 - [ ] Die Skripte, mit denen die Bilder der Hilfe entstehen, ins Repository legen. (5.223)
 - [ ] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
+- [ ] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
+- [ ] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
+- [ ] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
+- [ ] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
+- [ ] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
+- [ ] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
+- [ ] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
 
 ### Termin
 
@@ -187,6 +194,69 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
+
+### 5.225 Ausweis unterwegs, wenn jemand Escape drückt
+
+Ist ein Ausweis gescannt und die Antwort noch nicht da, schließen Escape, „Akte schließen“ und die
+Schnellrückgabe nur das Konto davor. Die Antwort öffnet danach das gescannte; kommt keine, wird der
+Ausweis ohne Netz gemerkt. Das nächste Buch ginge an ihn. Bei gewöhnlicher Antwortzeit kommt Escape nicht
+dazwischen, bei hängendem Server schon. Entschieden ist (Commit 49ffa173e), dass die Antwort auf ein Buch
+die Theke auch nach Escape erreicht: Sonst scannte man es noch einmal. Vorschlag: nur den Ausweis
+verwerfen, wie beim Leeren der Theke (`omniboxBuchung.svelte.js`); die Prüfung „Escape nimmt die alten
+mit …“ (`omniboxScanReihe.test.js`) hält heute das Gegenteil fest. Nächster Schritt: entscheiden.
+
+### 5.226 Theken-Auskunft zu einem bestellten Buch
+
+`FindeThekenExemplare` kennt nur ausgesondert und im Bestand. Ein bestelltes Exemplar hat seine Nummer
+schon und steht grün als „Im Bestand“ da; die Buchakte nennt es „Bestellt“ (`exemplarStatus.js`).
+Vorschlag: dasselbe Wort im neutralen Ton. Nächster Schritt: auf Auftrag bauen.
+
+### 5.227 Zwei Stellen setzen „Medienkatalog anzeigen“ voraus
+
+Es trifft nur Konten, deren Rechte jemand einzeln vergibt; ab Werk hat jede Rolle mit „Bestellungen
+verwalten“ oder „Medienkatalog bearbeiten“ auch `view_books`.
+
+- Bestellungen: Das Fenster zu einem Treffer fragt die Schlagworte ab und bekommt zweimal 403; das Feld ist
+  gesperrt und sagt „Konnten nicht geladen werden“ (`TrefferPruefungSchlagworte.svelte`). Vorschlag: ohne
+  das Recht nicht fragen und das Feld weglassen.
+- Druck-Center → Fehlende Etiketten: „an den Druck übergeben“ und „noch einmal drucken“ melden Erfolg, aber
+  den Reiter „Buch-Etiketten“ gibt es für das Konto nicht (`EtikettenNachdruck.svelte`). Vorschlag: beide
+  Knöpfe nur mit den Rechten des Reiters, wie in Buchakte, Buchmaske und Bestellungen.
+
+Nächster Schritt: auf Auftrag bauen.
+
+### 5.228 Bestellsuche ohne Treffer
+
+„Titel suchen & hinzufügen“ zeigt nach einer Suche ohne Treffer nichts (`BestellSuche.svelte`); ob nichts
+gefunden wurde oder die Suche abbrach, ist nicht zu sehen. Die übrigen Titelsuchen sagen es. Vorschlag:
+„Kein Titel gefunden“ in der Liste unter dem Feld. Nächster Schritt: ein Bild zeigen, dann auf Auftrag
+bauen.
+
+### 5.229 Zettel der Hilfe im schmalen Fenster
+
+Ein Zettel bricht nicht um (`whitespace-nowrap`, `HilfeStrecke.svelte`) und wird am Rand des Bilds
+abgeschnitten, wenn er breiter ist. Gemessen am 02.12.2026 über alle 180 Zettel: bei 400 px ragt einer um
+11 px hinaus („Bibliothek oder Lernmittel, dazu die Signatur“, Blatt „Titel anlegen“), bei 360 px um 51 px
+und zwei weitere um 1 px, bei 320 px sind es sieben. Vorschlag: höchstens so breit wie das Bild, darin
+umbrechen; an breiteren Fenstern ändert sich nichts. Nächster Schritt: auf Auftrag.
+
+### 5.230 Konto ganz ohne Recht
+
+Nimmt jemand einer Rolle alle Rechte, fehlt auch „Hilfe“ (`HILFE_RECHTE` verlangt mindestens eines), und das
+Konto beginnt an der Theke, die es nicht hat. Ein Konto, dessen Rechte keine eigene Seite öffnen, soll in
+der Hilfe beginnen. Vorschlag: „Hilfe“ für jedes angemeldete Konto. Nächster Schritt: entscheiden.
+
+### 5.231 Zwei Hinweise in den Einstellungen
+
+- Ausleihe & Fristen: Die Zeile am Schalter „Ferien-Leseclub“ nennt nur die Schulbücher, der Text hinter
+  „Mehr“ auch, was Abgänger leihen. Vorschlag: „Neue Ausleihen, außer Schulbüchern und allem, was Abgänger
+  leihen, laufen bis zum Ferienende statt bis zur Regelfrist“.
+- Mahnwesen: „Geräte und Dauerleihen wie Laptops sind ausgenommen“ gilt nur dem Zählen. Die Sperre trifft
+  auch das Ausleihen eines Geräts, aber keine Schulbücher und keine Lehrkräfte (`pruefeAusleihSperren`).
+  Vorschlag: „Geräte und Dauerleihen wie Laptops zählen nicht mit. Schulbücher und Lehrkräfte sind von der
+  Sperre ausgenommen.“
+
+Nächster Schritt: auf Auftrag.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
