@@ -14,7 +14,7 @@
 	import Icon from '../ui/Icon.svelte';
 	import { formatDatum, verbindeSaetze } from '../../utils/format.js';
 
-	let { b, onAktualisieren } = $props();
+	let { b, darfAendern, onAktualisieren } = $props();
 
 	/** @type {HTMLElement | undefined} */
 	let warteKasten = $state();
@@ -135,9 +135,11 @@
 					<p class="mt-0.5 text-xs text-on-surface-variant">{linkSatz}</p>
 				</div>
 			</div>
-			<Button variant="secondary" size="sm" disabled={laeuft} onclick={linkErzeugen}>
-				{b.link_aktiv ? 'Neuen Link erzeugen' : 'Link erzeugen'}
-			</Button>
+			{#if darfAendern}
+				<Button variant="secondary" size="sm" disabled={laeuft} onclick={linkErzeugen}>
+					{b.link_aktiv ? 'Neuen Link erzeugen' : 'Link erzeugen'}
+				</Button>
+			{/if}
 		</div>
 
 		{#if neuerLink}
@@ -164,20 +166,22 @@
 
 		<!-- Zweite Ebene, bewusst leiser: Seit der Lieferant selbst bestätigt, ist der
 		     Nachtrag nur noch für den Sonderfall da (telefonische Zusage). -->
-		<div
-			class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant px-4 py-2"
-		>
-			<span class="text-xs text-on-surface-variant">
-				Hat der Händler anders zugesagt? Hier nachtragen:
-			</span>
-			<div class="flex items-center gap-1">
-				<Button variant="ghost" size="sm" disabled={laeuft} onclick={() => nachtragen('klein')}>
-					Kleine Etiketten
-				</Button>
-				<Button variant="ghost" size="sm" disabled={laeuft} onclick={() => nachtragen('gross')}>
-					Große Etiketten
-				</Button>
+		{#if darfAendern}
+			<div
+				class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant px-4 py-2"
+			>
+				<span class="text-xs text-on-surface-variant">
+					Hat der Händler anders zugesagt? Hier nachtragen:
+				</span>
+				<div class="flex items-center gap-1">
+					<Button variant="ghost" size="sm" disabled={laeuft} onclick={() => nachtragen('klein')}>
+						Kleine Etiketten
+					</Button>
+					<Button variant="ghost" size="sm" disabled={laeuft} onclick={() => nachtragen('gross')}>
+						Große Etiketten
+					</Button>
+				</div>
 			</div>
-		</div>
+		{/if}
 	</div>
 {/if}
