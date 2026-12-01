@@ -71,3 +71,30 @@ func TestLadeAbholbereiteTitel_HoechstensFuenfNachAbholfrist(t *testing.T) {
 		t.Errorf("Buch ohne Frist: %+v, Fehler %v; erwartet es an zweiter Stelle", zwei, err)
 	}
 }
+
+// Nach der Abholfrist darf das Buch an jemand anderen gehen. Bis der stündliche Lauf Mias Vormerkung
+// abräumt, schickte der Hinweis die Theke sonst nach einem Buch ins Abholfach, das verliehen ist.
+func TestLadeAbholbereiteTitel_NenntKeinVerliehenesExemplar(t *testing.T) {
+	f := legeAbholfachFallAn(t, "9a", "9a")
+	f.miasFristIstUm(t)
+	nennt := func() int {
+		t.Helper()
+		buecher, err := LadeAbholbereiteTitel(t.Context(), f.pool, f.mia)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(buecher)
+	}
+	if n := nennt(); n != 1 {
+		t.Errorf("solange es im Fach liegt: %d Bücher genannt, erwartet 1", n)
+	}
+
+	clara := legeSchuelerAn(t, f.pool, "AB-4", "Clara", "8b")
+	theke := verleiheOhneFestschreiben(t, f.pool, stempelFall{f.exemplar, clara, f.bearbeiter})
+	if err := theke.Commit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if n := nennt(); n != 0 {
+		t.Errorf("verliehen: %d Bücher genannt, erwartet 0", n)
+	}
+}

@@ -121,6 +121,21 @@ func TestLasseAbgelaufeneVerfallen(t *testing.T) {
 
 // Eine abholbereite Vormerkung, deren Abholfrist noch läuft, übersteht den Lauf: Gelöscht wird
 // nur, was abholbereit und zugleich abgelaufen ist.
+// Nach Mias Frist ging das Buch an jemand anderen und kam vor dem stündlichen Lauf zurück; die Rückgabe
+// hat es für Tom bereitgelegt. Der Lauf räumt Mias Vormerkung ab und legt es nicht auch noch für Ben hin.
+func TestLasseAbgelaufeneVerfallen_LegtEinExemplarNichtFuerZweiBereit(t *testing.T) {
+	f := legeAbholfachFallAn(t, "9a", "9a")
+	f.miasFristIstUm(t)
+	if _, err := f.pool.Exec(t.Context(), `UPDATE vormerkungen SET status = 'abholbereit', bereitgestellt_exemplar_id = $1,
+		bereitgestellt_bis = now() + interval '3 days' WHERE schueler_id = $2`, f.exemplar, f.tom); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.lauf(t.Context(), 1, 0); err != nil {
+		t.Errorf("Lauf: %v", err)
+	}
+	f.pruefe(t, "keine", "abholbereit+f", "wartend")
+}
+
 func TestLasseAbgelaufeneVerfallen_FristLaeuftNoch(t *testing.T) {
 	pool := pgTestPool(t)
 	resetInventurDaten(t, pool)
