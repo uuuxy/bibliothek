@@ -1,12 +1,5 @@
 import { test, expect } from '@playwright/test';
-import {
-	uiLogin,
-	seedSQL,
-	querySQL,
-	gehZu,
-	einstellungsKategorie,
-	uniqueSuffix
-} from './helpers.js';
+import { uiLogin, seedSQL, querySQL, oeffneSystematik, uniqueSuffix } from './helpers.js';
 
 // Die Pflegeseite der Schlagworte (docs/OFFEN.md 4.20, Migration 143) über den Klickpfad bis in
 // die Datenbank: umbenennen, zusammenführen, Verweis anlegen, Filter setzen, löschen. Die
@@ -64,8 +57,7 @@ test('Schlagwort-Pflege: umbenennen, zusammenführen, Verweis, Filter, löschen'
 
 	try {
 		await uiLogin(page);
-		await gehZu(page, '/einstellungen');
-		await einstellungsKategorie(page, 'Schlagworte').click();
+		await oeffneSystematik(page, 'Schlagworte');
 		await page.getByRole('searchbox', { name: 'Schlagwort suchen' }).fill(s);
 		await expect(page.getByRole('cell', { name: krimi, exact: true })).toBeVisible({
 			timeout: 15000

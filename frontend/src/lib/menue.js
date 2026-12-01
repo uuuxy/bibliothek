@@ -201,22 +201,24 @@ export const menueGruppen = [
 			{
 				// „Schuljahreswechsel" = der LMF-Plan: Rückgabe- und Ausgabetermine je Klasse, ein-
 				// bis zweimal im Jahr gebraucht, deshalb unter System und nicht dauerhaft im
-				// Bibliotheks-Menü. Abgänger stehen unter Verwaltung, der LUSD-Import in den
-				// Einstellungen. edit_books wie die übrige Lernmittel-Pflege; das Kollegium liest
-				// den Plan im Portal.
+				// Bibliotheks-Menü. edit_books wie die übrige Lernmittel-Pflege; das Kollegium
+				// liest den Plan im Portal.
 				id: 'schuljahr',
 				label: 'Schuljahreswechsel',
 				icon: 'calendar',
 				permission: 'edit_books'
 			},
-			// Die LMF-Aktionen sind kein eigener Punkt, sondern eine Kategorie der Einstellungen:
-			// Die Massenverlängerung wird fast nie gebraucht, weil der LUSD-Import maßgebend ist.
 			{
-				// Ein eigener Punkt, nicht ein Reiter der Einstellungen: Die Rechte-Verwaltung
-				// ist der Ort, auf den die Drift-Warnung der Betriebsbereitschaft zeigt. Kein
-				// roles: ['admin']: Ein Rollen-Pin neben dem Recht machte das Recht zum Schalter
-				// ohne Wirkung. Die Rechte sind fein genug geteilt (manage_users /
-				// manage_settings / manage_students_admin).
+				// Drei Listen, ein paar Mal im Jahr gepflegt; was ihre Reiter verlangen: Systematik.svelte.
+				id: 'systematik',
+				label: 'Systematik & Schlagworte',
+				icon: 'label',
+				permission: 'edit_books'
+			},
+			{
+				// Ein eigener Punkt, nicht ein Reiter der Einstellungen: Auf die Rechte-Verwaltung
+				// zeigt die Drift-Warnung der Betriebsbereitschaft. Kein roles: ['admin']: Ein
+				// Rollen-Pin neben dem Recht machte das Recht zum Schalter ohne Wirkung.
 				id: 'berechtigungen',
 				label: 'Benutzer & Rechte',
 				icon: 'key',
@@ -224,11 +226,9 @@ export const menueGruppen = [
 			},
 			{
 				// Ein Sammelpunkt: Die Kategorien dahinter hängen an verschiedenen Rechten
-				// (kategorien.js) — Schule/Fristen/Mail an manage_settings, LMF-Aktionen an
-				// extend_loans, Schlagworte an edit_books, Datenverwaltung an manage_inventory,
-				// LUSD & Versetzung an import_students/manage_students_admin. Öffnete nur
-				// manage_settings die Tür, hätten Mitarbeiter mit import_students oder manage_inventory
-				// Rechte ohne Tür; die Liste spiegelt deshalb kategorien.js (Gate: menue.test.js).
+				// (kategorien.js), etwa LMF-Aktionen an extend_loans. Öffnete nur manage_settings die
+				// Tür, hätten Mitarbeiter mit import_students oder manage_inventory Rechte ohne Tür;
+				// die Liste spiegelt deshalb kategorien.js (Gate: menue.test.js).
 				id: 'settings',
 				label: 'Einstellungen',
 				icon: 'cog',

@@ -46,7 +46,7 @@ describe('Theken-Übergabe', () => {
 
 	// Die Speicher hinter Mahnwesen und Medienkatalog überleben das Abmelden wie die der Theke. Hinter
 	// dem Inaktivitäts-Wächter arbeitet dieselbe Person weiter, dort bleiben sie.
-	it('Abmelden leert auch Mahnliste, Bescheide und den Medienkatalog', async () => {
+	it('Abmelden leert auch Mahnliste, Bescheide, Medienkatalog und Systematik', async () => {
 		const kind = { schueler_id: 's1', name: 'Mia Muster', klasse: '05A', medien: [] };
 		vi.stubGlobal(
 			'fetch',
@@ -66,18 +66,20 @@ describe('Theken-Übergabe', () => {
 		const buch = { id: 'b1' };
 		await mahnwesenStore.lade();
 		await bescheideStore.lade();
-		appState.katalogReiter = 'faecher';
-		appState.katalogSignatur = 'Kri';
+		appState.katalogReiter = 'admin';
+		appState.systematikReiter = 'faecher';
+		appState.systematikSignatur = 'Kri';
 		schalteAuswahlUm(buch, 'Wetter');
 
 		leerlaufSperre.thekeLeeren();
 		expect(namen()).toHaveLength(3);
-		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['faecher', true]);
+		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
+		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['faecher', 'Kri']);
 
 		authStore.handleLogout();
 		expect(namen()).toEqual([]);
 		expect(appState.katalogReiter).toBe('catalog');
-		expect(appState.katalogSignatur).toBe('');
+		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['signaturen', '']);
 		expect(istGewaehlt(buch)).toBe(false);
 	});
 

@@ -37,6 +37,35 @@ describe('Buchakte: Reiter', () => {
 	});
 });
 
+// Der Pfeil führt dorthin, wo die Akte geöffnet wurde, und sagt es.
+describe('Buchakte: der Weg zurück', () => {
+	it.each([
+		[undefined, 'Zurück zum Katalog'],
+		['zu den Signaturen', 'Zurück zu den Signaturen']
+	])('nennt sein Ziel (%s)', async (zurueck, name) => {
+		const onBack = vi.fn();
+		const screen = render(Buchakte, { titelId: 'A', onBack, zurueck });
+		const pfeil = await screen.findByRole('button', { name });
+		expect(pfeil.getAttribute('data-tip')).toBe(name);
+		await fireEvent.click(pfeil);
+		expect(onBack).toHaveBeenCalledOnce();
+	});
+
+	it('nennt es auch, wenn es das Buch nicht gibt', async () => {
+		appState.selectedBook = null;
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: false, status: 404, json: async () => ({}) })
+		);
+		const screen = render(Buchakte, {
+			titelId: 'B',
+			onBack: vi.fn(),
+			zurueck: 'zu den Signaturen'
+		});
+		await screen.findByText('Buch nicht gefunden');
+		expect(screen.getAllByRole('button', { name: 'Zurück zu den Signaturen' })).toHaveLength(2);
+	});
+});
+
 // Ein Helfer sieht die Exemplare: „habt ihr Band 3 noch da?". Ausleiher nennen Personen.
 describe('Buchakte: ohne das Recht auf Personen', () => {
 	it('zeigt keine Reiter, keinen Zähler der Ausleiher und keine Meldung', async () => {

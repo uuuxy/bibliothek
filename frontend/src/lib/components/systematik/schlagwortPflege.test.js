@@ -53,14 +53,12 @@ describe('Schlagwort-Pflege: Anzeige-Regeln', () => {
 		);
 	});
 
-	it('zählt Wörter und Verweise getrennt', () => {
-		expect(zaehlSatz({ gesamt: 12, verweise: 3 }, 2)).toBe(
-			'9 Schlagworte · 3 Verweise · 2 als Filter im Portal'
+	it('zählt Verweise und Filter; ohne Verweis stehen nur die Filter da', () => {
+		expect(zaehlSatz({ verweise: 1300, filter: 2 })).toBe(
+			'1.300 Verweise · 2 als Filter im Portal'
 		);
-		expect(zaehlSatz({ gesamt: 2, verweise: 1 }, 0)).toBe(
-			'1 Schlagwort · 1 Verweis · 0 als Filter im Portal'
-		);
-		expect(zaehlSatz({ gesamt: 5, verweise: 0 }, 1)).toBe('5 Schlagworte · 1 als Filter im Portal');
+		expect(zaehlSatz({ verweise: 1, filter: 0 })).toBe('1 Verweis · 0 als Filter im Portal');
+		expect(zaehlSatz({ verweise: 0, filter: 1 })).toBe('1 als Filter im Portal');
 	});
 
 	it('bietet „als Verweis behalten" beim Zusammenführen und am Wort an, nicht am Verweis', () => {

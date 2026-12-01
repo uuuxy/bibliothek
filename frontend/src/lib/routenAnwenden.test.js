@@ -1,36 +1,51 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { applyPathToState, currentTargetPath } from './routenAnwenden.js';
 import { uiStore } from './stores/uiStore.svelte.js';
-import { appState, beginneKatalogVorn } from '../inventur/lib/store.svelte.js';
+import {
+	appState,
+	beginneKatalogVorn,
+	beginneSystematikVorn
+} from '../inventur/lib/store.svelte.js';
 
 // Die Signaturen hatten einmal eine eigene Seite. Ein alter Link oder ein Lesezeichen führt in den
-// Reiter des Medienkatalogs, statt an die Theke.
+// Reiter unter „Systematik & Schlagworte“, statt an die Theke.
 describe('Adresse → Bildschirm: /signaturen', () => {
 	const zuruecksetzen = () => {
 		beginneKatalogVorn();
+		beginneSystematikVorn();
 		uiStore.activeTab = 'kiosk';
 	};
 	beforeEach(zuruecksetzen);
 	afterEach(zuruecksetzen);
 
-	it('öffnet den Reiter im Medienkatalog', () => {
+	it('öffnet „Systematik & Schlagworte“, und dort beginnt der Reiter „Signaturen“', () => {
 		applyPathToState('/signaturen');
-		expect(uiStore.activeTab).toBe('media_catalog');
-		expect(appState.katalogReiter).toBe('signaturen');
-		expect(currentTargetPath()).toBe('/medienkatalog');
+		expect(uiStore.activeTab).toBe('systematik');
+		expect(appState.systematikReiter).toBe('signaturen');
+		expect(currentTargetPath()).toBe('/systematik');
 	});
 
-	// Steht der Katalog schon offen, nähme der Wechsel eine Maske mit ungespeicherten Eingaben mit.
-	it('lässt den offenen Medienkatalog stehen', () => {
-		uiStore.activeTab = 'media_catalog';
-		appState.katalogReiter = 'admin';
-		applyPathToState('/signaturen');
-		expect(appState.katalogReiter).toBe('admin');
+	it('die eigene Adresse führt auf denselben Bildschirm', () => {
+		applyPathToState('/systematik');
+		expect(uiStore.activeTab).toBe('systematik');
 	});
 
-	it('wer den Medienkatalog verlassen hat, beginnt dort vorn', () => {
-		Object.assign(appState, { katalogReiter: 'signaturen', katalogSignatur: 'Kri' });
+	it('wer eine der beiden Seiten verlassen hat, beginnt dort vorn; die andere bleibt', () => {
+		Object.assign(appState, {
+			katalogReiter: 'admin',
+			systematikReiter: 'schlagworte',
+			systematikSignatur: 'Kri'
+		});
 		beginneKatalogVorn();
-		expect([appState.katalogReiter, appState.katalogSignatur]).toEqual(['catalog', '']);
+		expect(appState.katalogReiter).toBe('catalog');
+		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual([
+			'schlagworte',
+			'Kri'
+		]);
+
+		appState.katalogReiter = 'admin';
+		beginneSystematikVorn();
+		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['signaturen', '']);
+		expect(appState.katalogReiter).toBe('admin');
 	});
 });

@@ -16,7 +16,10 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu } from './helpers.js';
 
-/** Die Bildschirme, auf denen eine Suchpille steht. */
+/**
+ * Die Bildschirme, auf denen eine Suchpille steht; `oeffne` nennt den Reiter, in dem sie steht.
+ * @type {{ name: string, pfad: string, id: string, oeffne?: string }[]}
+ */
 const PILLEN = [
 	{ name: 'Kiosk (Omnibox)', pfad: '/kiosk', id: 'omnibox-input' },
 	{ name: 'Medienkatalog', pfad: '/medienkatalog', id: 'katalog-suchfeld' },
@@ -28,7 +31,8 @@ const PILLEN = [
 	{ name: 'Mahnwesen', pfad: '/mahnwesen', id: 'mahnwesen-suchfeld' },
 	{ name: 'Klassensätze', pfad: '/schulklassen', id: 'klassensaetze-suchfeld' },
 	{ name: 'Benutzer & Rechte', pfad: '/berechtigungen', id: 'benutzer-suchfeld' },
-	{ name: 'Signaturen', pfad: '/signaturen', id: 'signaturen-suchfeld' },
+	{ name: 'Signaturen', pfad: '/systematik', id: 'signaturen-suchfeld' },
+	{ name: 'Schlagworte', pfad: '/systematik', id: 'schlagworte-suchfeld', oeffne: 'Schlagworte' },
 	{ name: 'Abgänger', pfad: '/abgaenger', id: 'abgaenger-suchfeld' }
 ];
 
@@ -129,8 +133,9 @@ test('Jede Suchpille hat dieselben Maße, Farben und Schriftgröße', async ({ p
 
 	/** @type {{name: string, werte: any}[]} */
 	const gemessen = [];
-	for (const { name, pfad, id } of PILLEN) {
+	for (const { name, pfad, id, oeffne } of PILLEN) {
 		await page.goto(pfad);
+		if (oeffne) await page.getByRole('tab', { name: oeffne }).click();
 		await page.locator(`#${id}`).waitFor();
 		const werte = await fokussiertMessen(page, id);
 		expect(werte, `${name}: Pille nicht messbar`).not.toBeNull();
@@ -229,8 +234,9 @@ test('Der Fokusrahmen jeder Suchpille ist an allen vier Seiten ganz zu sehen', a
 	/** @type {string[]} */
 	const abgeschnitten = [];
 	let gemessen = 0;
-	const messe = async (/** @type {{ name: string, pfad: string, id: string }} */ pille) => {
+	const messe = async (/** @type {(typeof PILLEN)[number]} */ pille) => {
 		await page.goto(pille.pfad);
+		if (pille.oeffne) await page.getByRole('tab', { name: pille.oeffne }).click();
 		await page.locator(`#${pille.id}`).waitFor();
 		await fokussiertMessen(page, pille.id);
 		// Ohne diese Zusage wäre der Test auch grün, wenn der Ring ganz fehlte. Der Ring
@@ -302,7 +308,7 @@ test('Im Ruhezustand sind die Pillen gefüllt und randlos — nicht dauerhaft im
 	// stumm wird, messen hier jetzt zwei Seiten, deren Pille weiterhin ruht.
 	const RUHIG = [
 		{ name: 'Mahnwesen', pfad: '/mahnwesen', id: 'mahnwesen-suchfeld' },
-		{ name: 'Signaturen', pfad: '/signaturen', id: 'signaturen-suchfeld' }
+		{ name: 'Signaturen', pfad: '/systematik', id: 'signaturen-suchfeld' }
 	];
 
 	for (const { name, pfad, id } of RUHIG) {
@@ -421,7 +427,14 @@ const STARTLINIE = [
 	{ name: 'Mein Portal', pfad: '/kollegium-portal', id: 'portal-suchfeld', reiter: true },
 	{ name: 'Benutzer & Rechte', pfad: '/berechtigungen', id: 'benutzer-suchfeld', reiter: true },
 	{ name: 'Klassensätze', pfad: '/schulklassen', id: 'klassensaetze-suchfeld', reiter: false },
-	{ name: 'Signaturen', pfad: '/signaturen', id: 'signaturen-suchfeld', reiter: true },
+	{ name: 'Signaturen', pfad: '/systematik', id: 'signaturen-suchfeld', reiter: true },
+	{
+		name: 'Schlagworte',
+		pfad: '/systematik',
+		id: 'schlagworte-suchfeld',
+		reiter: true,
+		oeffne: 'Schlagworte'
+	},
 	{ name: 'Abgänger', pfad: '/abgaenger', id: 'abgaenger-suchfeld', reiter: false }
 ];
 
@@ -492,8 +505,9 @@ test('Die Suchpille beginnt auf jeder Seite an derselben Startlinie', async ({ p
 
 	/** @type {{name: string, reiter: boolean, werte: any}[]} */
 	const gemessen = [];
-	for (const { name, pfad, id, reiter } of STARTLINIE) {
+	for (const { name, pfad, id, reiter, oeffne } of STARTLINIE) {
 		await gehZu(page, pfad);
+		if (oeffne) await page.getByRole('tab', { name: oeffne }).click();
 		await page.locator(`#${id}`).waitFor();
 		// Die Reiter des Mahnwesens kommen erst mit den Daten; vorher stünde die Pille zu hoch.
 		if (reiter) await page.locator('main [role=tablist]').first().waitFor();

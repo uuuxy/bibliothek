@@ -27,11 +27,9 @@ export function applyPathToState(path) {
 		uiStore.statsDetailKind = /** @type {'renner'|'ladenhueter'} */ (statistikArt);
 		return;
 	}
-	// Die Signaturen sind ein Reiter des Medienkatalogs; ein alter Link führt dorthin. Steht der
-	// Katalog schon offen, bleibt er, wie er ist: Der Wechsel nähme eine offene Maske mit.
+	// Die Signaturen sind ein Reiter von „Systematik & Schlagworte“; ein alter Link führt dorthin.
 	if (path === '/signaturen') {
-		if (uiStore.activeTab !== 'media_catalog') appState.katalogReiter = 'signaturen';
-		uiStore.activeTab = 'media_catalog';
+		uiStore.activeTab = 'systematik';
 		return;
 	}
 	const passenderBildschirm = Object.keys(pfadJeBildschirm).find(

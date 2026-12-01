@@ -1,6 +1,6 @@
-<!-- @component Faecher — der Reiter „Fächer“ im Medienkatalog: die Auswahl, aus der das Buchformular
-     das Fach eines Titels nimmt; Inventur und Statistik filtern danach. Im Code heißen sie
-     Sachgruppen (/api/systematics). -->
+<!-- @component Faecher — der Reiter „Fächer“ unter „Systematik & Schlagworte“: die Auswahl, aus der
+     das Buchformular das Fach eines Titels nimmt; Inventur und Statistik filtern danach. Im Code
+     heißen sie Sachgruppen (/api/systematics). -->
 <script>
 	import { onMount } from 'svelte';
 	// apiPost, apiPut und apiDelete werfen im Fehlerfall und haben die Meldung des Servers dann schon

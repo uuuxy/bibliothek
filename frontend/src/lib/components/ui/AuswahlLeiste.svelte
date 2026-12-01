@@ -11,8 +11,7 @@
      scrollt dabei durch die Liste, und ein Knopf oben wäre nach der dritten Zeile aus dem Bild.
      `sticky`, nicht `fixed`, und als letztes Kind der Spalte, die die Liste trägt: M3
      „Floating toolbars shouldn't exceed the edge of the window or pane", die Leiste gehört
-     mittig unter ihre Liste. `fixed` zentrierte sie über dem Fenster, auf der Pflegeseite der
-     Schlagworte also über der Kategorienliste.
+     mittig unter ihre Liste. `fixed` zentrierte sie über dem Fenster, also auch über der Navigation.
 
      Die Aktionen kommen als children; das X hebt die Markierung auf. Sie richten sich nach der
      Breite der Spalte (@container), M3 Toolbars: „Floating toolbars shouldn’t exceed the edge of the

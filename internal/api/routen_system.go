@@ -102,8 +102,8 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	mux.Handle("GET /api/barcode", s.verlangeRecht("view_students")(s.druck().BarcodeBild()))
 
 	// Signaturen, abgeleitet aus buecher_titel.signatur, dazu ihre Namen. Die Liste trägt keine
-	// Schülerdaten, und gewählt wird die Signatur mit verschiedenen Rechten: im Medienkatalog
-	// (view_books), in der Buchmaske (edit_books), bei der Bestellung (create_orders) und beim
+	// Schülerdaten, und gewählt wird die Signatur mit verschiedenen Rechten: in der Buchmaske und
+	// unter „Systematik & Schlagworte“ (edit_books), bei der Bestellung (create_orders) und beim
 	// Start einer Inventur (manage_inventory). Hinge sie an einem davon, blieben die anderen leer.
 	mux.Handle("GET /api/signaturen", s.VerlangeAnmeldung()(s.katalog().Signaturen()))
 	mux.Handle("GET /api/signaturen/buecher", s.verlangeRecht("view_books")(s.katalog().TitelUnterSignatur()))

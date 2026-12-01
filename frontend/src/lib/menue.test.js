@@ -127,6 +127,19 @@ describe('Menü-Sichtbarkeit', () => {
 		);
 	});
 
+	it('stellt „Systematik & Schlagworte“ unter System an edit_books', () => {
+		// Die Listen darin sind zum Pflegen da; ihre Türen verlangen edit_books. Wer Bücher nur
+		// ansehen darf, findet sie über „Suche & Filter“ und hat den Punkt nicht im Menü.
+		const system = menueGruppen.find((g) => g.name === 'System');
+		const punkt = system?.items.find((i) => i.id === 'systematik');
+		if (!punkt) throw new Error('Menüpunkt systematik fehlt — Test läuft ins Leere');
+		expect(punkt.label).toBe('Systematik & Schlagworte');
+		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['edit_books'] })).toBe(true);
+		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['view_books'] })).toBe(false);
+		expect(darfSehen(punkt, helfer), 'Helfer').toBe(false);
+		expect(bildschirmGesperrt('systematik', erlaubteBildschirme(helfer))).toBe(true);
+	});
+
 	it('nennt am Menüpunkt „Einstellungen" genau die Rechte der Kategorien', () => {
 		// Zwei Listen, die dasselbe meinen: die Türliste am Menüpunkt und die Rechte in
 		// kategorien.js. Laufen sie auseinander, gibt es entweder ein Recht ohne Tür

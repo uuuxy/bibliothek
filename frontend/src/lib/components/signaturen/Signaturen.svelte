@@ -1,14 +1,12 @@
-<!-- @component Signaturen — der Reiter „Signaturen“ im Medienkatalog: links jede Signatur mit ihrem
-     Namen und der Zahl ihrer Titel, rechts die Bücher der gewählten (M3 Canonical layouts,
-     List-detail). Wer edit_books hat, legt hier an, benennt und löscht. -->
+<!-- @component Signaturen — der Reiter „Signaturen“ unter „Systematik & Schlagworte“: links jede
+     Signatur mit ihrem Namen und der Zahl ihrer Titel, rechts die Bücher der gewählten (M3 Canonical
+     layouts, List-detail). -->
 <script>
 	import { onMount } from 'svelte';
 	import { apiDelete, apiGet } from '../../apiFetch.js';
-	import { authStore } from '../../stores/authStore.svelte.js';
 	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
-	import { hatRecht } from '../../menue.js';
 	import { resthoehe } from '../../actions/resthoehe.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
@@ -29,13 +27,12 @@
 	/** @type {import('svelte').ComponentProps<typeof SignaturDialog>['auftrag']} */
 	let auftrag = $state(null);
 
-	const darfPflegen = $derived(hatRecht(authStore.currentUser, 'edit_books'));
 	// Dieselbe Regel wie die übrigen Listen und die Titelsuche im Katalog: jedes Wort für sich, in
 	// beliebiger Folge, über Kürzel und Namen.
 	const gefiltert = $derived(
 		signaturen.filter((s) => passtZurSuche(suche, `${s.signatur} ${s.name}`))
 	);
-	const gewaehlt = $derived(signaturen.find((s) => s.signatur === appState.katalogSignatur));
+	const gewaehlt = $derived(signaturen.find((s) => s.signatur === appState.systematikSignatur));
 
 	// Kommen die Signaturen nicht, steht der Grund da statt einer leeren Liste. Der Ladekreis steht
 	// nur beim ersten Laden: Nach einer Änderung bleibt die Liste stehen.
@@ -55,7 +52,7 @@
 	async function uebernimm(signatur) {
 		if (auftrag?.art === 'anlegen') {
 			suche = '';
-			appState.katalogSignatur = signatur;
+			appState.systematikSignatur = signatur;
 		}
 		auftrag = null;
 		await lade();
@@ -97,12 +94,10 @@
 			<h2 class="shrink-0 text-lg text-on-surface">
 				{anzahlText(signaturen.length, 'Signatur', 'Signaturen')}
 			</h2>
-			{#if darfPflegen}
-				<Button onclick={() => (auftrag = { art: 'anlegen' })}>
-					<Icon name="add" />
-					Signatur anlegen
-				</Button>
-			{/if}
+			<Button onclick={() => (auftrag = { art: 'anlegen' })}>
+				<Icon name="add" />
+				Signatur anlegen
+			</Button>
 		</div>
 
 		<!-- Zwei Bereiche, getrennt durch eine Haarlinie: senkrecht, sobald Platz ist, sonst
@@ -118,12 +113,12 @@
 				{/if}
 				<ul use:resthoehe class="max-h-112 overflow-y-auto lg:max-h-(--resthoehe)">
 					{#each gefiltert as s (s.signatur)}
-						{@const aktiv = s.signatur === appState.katalogSignatur}
+						{@const aktiv = s.signatur === appState.systematikSignatur}
 						<li>
 							<button
 								type="button"
 								aria-current={aktiv || undefined}
-								onclick={() => (appState.katalogSignatur = s.signatur)}
+								onclick={() => (appState.systematikSignatur = s.signatur)}
 								class="m3-state flex h-12 w-full cursor-pointer items-center gap-4 rounded-2xl px-3 text-left {aktiv
 									? 'bg-secondary-container text-on-secondary-container'
 									: 'text-on-surface'}"
@@ -150,12 +145,8 @@
 			<SignaturRegal
 				gruppe={gewaehlt}
 				gesperrt={loescht}
-				onbenennen={darfPflegen && gewaehlt
-					? () => (auftrag = { art: 'benennen', ...gewaehlt })
-					: undefined}
-				onloeschen={darfPflegen && gewaehlt?.titel === 0
-					? () => loesche(gewaehlt.signatur)
-					: undefined}
+				onbenennen={gewaehlt ? () => (auftrag = { art: 'benennen', ...gewaehlt }) : undefined}
+				onloeschen={gewaehlt?.titel === 0 ? () => loesche(gewaehlt.signatur) : undefined}
 			/>
 		</div>
 	{/if}

@@ -9,7 +9,14 @@
 // der Navigation, in jeder Kategorie der Einstellungen, in „Stammdaten bearbeiten" und in der
 // Buchmaske.
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu, einstellungsKategorie, seedSQL, uniqueSuffix } from './helpers.js';
+import {
+	uiLogin,
+	gehZu,
+	einstellungsKategorie,
+	oeffneSystematik,
+	seedSQL,
+	uniqueSuffix
+} from './helpers.js';
 import { SEITEN } from './seiten.js';
 import { beobachteDatenanfragen, warteAufInhalt } from './messhilfe.js';
 
@@ -89,6 +96,10 @@ for (const fenster of [
 				await gehZu(page, pfad);
 				await pruefe(seite);
 			}
+
+			await oeffneSystematik(page, 'Schlagworte');
+			await page.getByRole('searchbox', { name: 'Schlagwort suchen' }).waitFor();
+			await pruefe('Systematik & Schlagworte → Schlagworte');
 
 			await gehZu(page, '/einstellungen');
 			const kategorien = page.getByRole('navigation', { name: 'Einstellungs-Kategorien' });

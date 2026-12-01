@@ -54,15 +54,6 @@ export const KATEGORIEN = [
 		rechte: ['create_orders']
 	},
 	{
-		// Pflege der Schlagworte am Titel (docs/OFFEN.md 4.20, Migration 143). Recht wie die
-		// Türen /api/schlagworte/* in routen_system.go: edit_books, wie die Systematik.
-		id: 'schlagworte',
-		titel: 'Schlagworte',
-		kurz: 'Umbenennen, zusammenführen, Verweise, Filter',
-		icon: 'label',
-		rechte: ['edit_books']
-	},
-	{
 		// Angaben für den Schadensersatz-Bescheid (Migration 110). Kein eigenes Recht:
 		// Das sind Schulstammdaten wie Name und Anschrift (Kategorie „Schule"), also
 		// manage_settings. Wer einen Bescheid ERSTELLEN darf, ist eine andere Frage — die

@@ -6,8 +6,6 @@
 export const SEITEN = /** @type {const} */ ([
 	['Ausleihe', '/kiosk'],
 	['Medienkatalog', '/medienkatalog'],
-	// Ein Reiter des Medienkatalogs; der alte Link führt hinein.
-	['Signaturen', '/signaturen'],
 	['Druck-Center', '/druck-center'],
 	['Klassensätze', '/schulklassen'],
 	['Leserdatei', '/schuelerdatei'],
@@ -19,6 +17,7 @@ export const SEITEN = /** @type {const} */ ([
 	['Bestellberichte', '/bestellberichte'],
 	['System-Logs', '/system-logs'],
 	['Schuljahreswechsel', '/schuljahr'],
+	['Systematik & Schlagworte', '/systematik'],
 	['Benutzer & Rechte', '/berechtigungen'],
 	['Einstellungen', '/einstellungen'],
 	['Mein Portal', '/kollegium-portal']

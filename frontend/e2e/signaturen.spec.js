@@ -1,17 +1,24 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, querySQL, uniqueSuffix, gehZu, menuepunkt } from './helpers.js';
+import {
+	uiLogin,
+	seedSQL,
+	querySQL,
+	uniqueSuffix,
+	gehZu,
+	menuepunkt,
+	oeffneSystematik
+} from './helpers.js';
 
-// Signaturen und Fächer sind Reiter des Medienkatalogs. Eine Signatur zeigt genau ihre Bücher:
-// „Eng“ und „Eng 3“ sind zwei, die nur gleich anfangen.
+// Signaturen und Fächer sind Reiter von „Systematik & Schlagworte“. Eine Signatur zeigt genau ihre
+// Bücher: „Eng“ und „Eng 3“ sind zwei, die nur gleich anfangen.
 
 /** Der Bereich rechts. @param {import('@playwright/test').Page} page */
 const rechts = (page) => page.getByRole('region', { name: 'Bücher der Signatur' });
 
-/** Öffnet den Reiter über das Menü. @param {import('@playwright/test').Page} page @param {string} name */
-async function oeffneReiter(page, name) {
+/** Öffnet die Titel-Verwaltung über das Menü. @param {import('@playwright/test').Page} page */
+async function oeffneTitelVerwaltung(page) {
 	await menuepunkt(page, 'Medienkatalog').click();
-	await page.getByRole('tab', { name }).click();
-	await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+	await page.getByRole('tab', { name: 'Titel-Verwaltung' }).click();
 }
 
 test('Signaturen: genau die Bücher der Signatur; aus der Akte zurück in den Reiter', async ({
@@ -26,9 +33,14 @@ test('Signaturen: genau die Bücher der Signatur; aus der Akte zurück in den Re
                 ('E2E-Sig-Unter-${s}',   'Autor B', '${basis} 5 / Aut'),
                 ('E2E-Sig-Nachbar-${s}', 'Autor C', '${basis}X');
             INSERT INTO signatur_namen (signatur, name) VALUES ('${basis}', 'Beispielregal ${s}');
+            INSERT INTO buecher_exemplare (titel_id, barcode_id)
+                SELECT id, 'E2E-SIG-${s}' FROM buecher_titel WHERE titel = 'E2E-Sig-Basis-${s}';
         `);
 		await uiLogin(page);
-		await oeffneReiter(page, 'Signaturen');
+		// Über das Menü: „System“ aufklappen, dann der Punkt. Er beginnt mit den Signaturen.
+		await page.getByRole('button', { name: 'System', exact: true }).click();
+		await menuepunkt(page, 'Systematik & Schlagworte').click();
+		await expect(page).toHaveURL(/\/systematik$/);
 
 		// Gesucht wird auch im Namen.
 		await page.getByLabel('Signatur suchen').fill(`beispielregal ${s}`);
@@ -45,7 +57,7 @@ test('Signaturen: genau die Bücher der Signatur; aus der Akte zurück in den Re
 		await rechts(page)
 			.getByRole('button', { name: `E2E-Sig-Basis-${s}` })
 			.click();
-		await page.getByRole('button', { name: 'Zurück zum Katalog' }).click();
+		await page.getByRole('button', { name: 'Zurück zu den Signaturen' }).click();
 		await expect(page.getByRole('tab', { name: 'Signaturen' })).toHaveAttribute(
 			'aria-selected',
 			'true'
@@ -62,17 +74,29 @@ test('Signaturen: genau die Bücher der Signatur; aus der Akte zurück in den Re
 		await page.goBack();
 		await expect(rechts(page).getByText(`E2E-Sig-Basis-${s}`)).toBeVisible();
 
-		// Wer den Katalog verlässt, beginnt dort das nächste Mal vorn.
+		// Über einen anderen Reiter und zurück bleibt die Wahl; wer die Seite verlässt, beginnt vorn.
+		await page.getByRole('tab', { name: 'Schlagworte' }).click();
+		await page.getByRole('tab', { name: 'Signaturen' }).click();
+		await expect(zeile).toHaveAttribute('aria-current', 'true');
+		await page.getByRole('tab', { name: 'Schlagworte' }).click();
 		await menuepunkt(page, 'Klassensätze').click();
-		await menuepunkt(page, 'Medienkatalog').click();
-		await expect(page.getByRole('tab', { name: 'Suche & Filter' })).toHaveAttribute(
+		await menuepunkt(page, 'Systematik & Schlagworte').click();
+		await expect(page.getByRole('tab', { name: 'Signaturen' })).toHaveAttribute(
 			'aria-selected',
 			'true'
 		);
-		await page.getByRole('tab', { name: 'Signaturen' }).click();
 		await expect(rechts(page).getByText('Wähle links eine Signatur')).toBeVisible();
+
+		// Aus dem Katalog geöffnet, führt der Pfeil der Akte in den Katalog.
+		await menuepunkt(page, 'Medienkatalog').click();
+		await page.locator('#katalog-suchfeld').fill(`E2E-Sig-Basis-${s}`);
+		await page.getByRole('button', { name: `E2E-Sig-Basis-${s}`, exact: true }).click();
+		await expect(page).toHaveURL(/\/medienkatalog\/buch\//);
+		await page.getByRole('button', { name: 'Zurück zum Katalog' }).click();
+		await expect(page).toHaveURL(/\/medienkatalog$/);
 	} finally {
 		seedSQL(`
+            DELETE FROM buecher_exemplare WHERE barcode_id = 'E2E-SIG-${s}';
             DELETE FROM buecher_titel WHERE titel LIKE 'E2E-Sig-%-${s}';
             DELETE FROM signatur_namen WHERE signatur LIKE '${basis}%';
         `);
@@ -85,7 +109,7 @@ test('Signaturen: anlegen, umbenennen, löschen', async ({ page }) => {
 	const name = () => querySQL(`SELECT name FROM signatur_namen WHERE signatur = '${kuerzel}'`);
 	try {
 		await uiLogin(page);
-		await oeffneReiter(page, 'Signaturen');
+		await oeffneSystematik(page, 'Signaturen');
 		await page.getByRole('button', { name: 'Signatur anlegen' }).click();
 		await page.locator('#signatur-kuerzel').fill(kuerzel);
 		await expect(
@@ -132,7 +156,7 @@ test('Buchmaske: eine neue Signatur im Feld anlegen', async ({ page }) => {
 		// Ohne eine vorhandene gilt keine als neu: Die Liste könnte auch nicht geladen sein.
 		seedSQL(`INSERT INTO signatur_namen (signatur, name) VALUES ('${kuerzel}X', 'Vorhanden');`);
 		await uiLogin(page);
-		await oeffneReiter(page, 'Titel-Verwaltung');
+		await oeffneTitelVerwaltung(page);
 		await page.getByRole('button', { name: 'Titel anlegen' }).first().click();
 		await page.getByRole('textbox', { name: /^Titel/ }).fill('Der kleine Garten');
 		const feld = page.locator('#buch-signatur');
@@ -169,7 +193,7 @@ test('Fächer: anlegen, umbenennen, löschen; am Buch steht nur der Name', async
 		querySQL(`SELECT id FROM systematik_kategorien WHERE bezeichnung = '${fach}'`);
 	try {
 		await uiLogin(page);
-		await oeffneReiter(page, 'Fächer');
+		await oeffneSystematik(page, 'Fächer');
 		await page.getByRole('button', { name: 'Fach anlegen' }).click();
 		await page.locator('#fach-name').fill(fach);
 		await page.getByRole('button', { name: 'Anlegen', exact: true }).click();
@@ -186,7 +210,7 @@ test('Fächer: anlegen, umbenennen, löschen; am Buch steht nur der Name', async
 		);
 
 		// Am Buch steht in der Auswahl nur der Name.
-		await page.getByRole('tab', { name: 'Titel-Verwaltung' }).click();
+		await oeffneTitelVerwaltung(page);
 		await page.getByRole('button', { name: 'Titel anlegen' }).first().click();
 		await page.getByRole('combobox', { name: 'Fach' }).click();
 		await expect(page.getByRole('option', { name: `${fach} neu`, exact: true })).toBeVisible();
@@ -194,7 +218,7 @@ test('Fächer: anlegen, umbenennen, löschen; am Buch steht nur der Name', async
 		await page.locator('main').getByRole('button', { name: 'Schließen', exact: true }).click();
 
 		// Solange ein Buch es trägt, bleibt es.
-		await page.getByRole('tab', { name: 'Fächer' }).click();
+		await oeffneSystematik(page, 'Fächer');
 		const loeschen = page.getByRole('button', { name: `„${fach} neu“ löschen` });
 		const bestaetigen = page.getByRole('dialog').getByRole('button', { name: 'Löschen' });
 		await loeschen.click();
@@ -231,6 +255,7 @@ test('Signaturen bei 1280 px: die Bücher passen neben die Liste', async ({ page
         `);
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await uiLogin(page);
+		// Der alte Link der Signaturen führt in ihren Reiter.
 		await gehZu(page, '/signaturen');
 		await page.getByLabel('Signatur suchen').fill(basis);
 		await page.getByRole('button', { name: new RegExp(`^${basis}`) }).click();

@@ -61,12 +61,12 @@ export const rechteBeschreibungen = [
 			{
 				key: 'view_books',
 				label: 'Medienkatalog anzeigen',
-				desc: 'Titel, Exemplare, Signaturen und Geräte einsehen; Buch-Etiketten drucken, im Druck-Center zusammen mit „Medienkatalog bearbeiten“; Schulklassen-Übersicht'
+				desc: 'Titel, Exemplare und Geräte einsehen; Buch-Etiketten drucken, im Druck-Center zusammen mit „Medienkatalog bearbeiten“; Schulklassen-Übersicht'
 			},
 			{
 				key: 'edit_books',
 				label: 'Medienkatalog bearbeiten',
-				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus, Geräte, Signaturen und Fächer pflegen; den LMF-Plan pflegen und veröffentlichen, wobei ein Rückgabe-Plan die Fristen der Lernmittel setzt'
+				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus, Geräte, Signaturen, Fächer und Schlagworte pflegen, Signaturen und Fächer zusammen mit „Medienkatalog anzeigen“; den LMF-Plan pflegen und veröffentlichen, wobei ein Rückgabe-Plan die Fristen der Lernmittel setzt'
 			},
 			{
 				key: 'delete_books',
