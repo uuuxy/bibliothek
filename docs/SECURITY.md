@@ -449,6 +449,11 @@ Compose-Datei vier Werte:
 
 Zwei Schranken greifen: Compose verlangt die Werte, der Server lehnt die bekannten ab.
 
+**Was die Container nicht können.** Beide Dienste laufen mit `no-new-privileges`: Kein Prozess kommt über
+ein setuid-Programm an mehr Rechte, als er beim Start hat. Das Backend läuft als `appuser`, Postgres gibt
+die Root-Rechte selbst ab. Die zwei Läufe mit Schreibrecht (`docker-publish.yml`, `release.yml`) lassen ihr
+Token nicht in der Git-Konfiguration liegen (`persist-credentials: false`).
+
 > **Wenn der Stack deshalb nicht startet:** Fehlt einer der beiden Werte in der `.env`,
 > bricht `./update.sh` an `${…:?}` ab. Schlimmer als der Abbruch wäre
 > der naheliegende „Fix", einfach neue Schlüssel zu erzeugen: Mit einem neuen
