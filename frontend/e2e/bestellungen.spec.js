@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, uniqueSuffix, einstellungsKategorie } from './helpers.js';
+import { uiLogin, uniqueSuffix, einstellungsKategorie, oeffneBestellberichte } from './helpers.js';
 
 // Smoke-Flow Bestellwesen: Lieferant über die UI anlegen → erscheint in der
 // Verwaltung → Berichte-Tab validiert Datumsbereiche (Zeitzonen-Fix-Umfeld).
@@ -19,10 +19,9 @@ test('Lieferant anlegen und Berichte-Validierung', async ({ page }) => {
 	// Der neue Lieferant erscheint in der Verwaltung
 	await expect(page.getByText(name)).toBeVisible();
 
-	// Bestellberichte: Lieferantenabrechnung wählen. Seit dem 17.09.2026 ein eigener
-	// Bildschirm unter „Berichte"; die Lieferanten wohnen seit ihrem Umzug in den
+	// Bestellberichte: Lieferantenabrechnung wählen. Die Lieferanten stehen in den
 	// Einstellungen.
-	await page.goto('/bestellberichte');
+	await oeffneBestellberichte(page);
 	await page.getByRole('radio').nth(2).check();
 
 	// Frei ein Link, gesperrt ein gesperrter Knopf (ui/Button mit href).

@@ -16,8 +16,7 @@
 	import Bestellwesen from './components/bestellungen/Bestellwesen.svelte';
 	import Inventur from './components/inventur/Inventur.svelte';
 	import Medienkatalog from './components/katalog/Medienkatalog.svelte';
-	import Bestandsbuecher from './components/bestand/Bestandsbuecher.svelte';
-	import BestellBerichte from './components/bestellungen/BestellBerichte.svelte';
+	import Berichte from './components/berichte/Berichte.svelte';
 	import Statistik from './components/statistik/Statistik.svelte';
 	import Schuelerdatei from './components/leser/Schuelerdatei.svelte';
 	import Schulklassen from './components/leser/Schulklassen.svelte';
@@ -140,10 +139,8 @@
 		<div class="w-full animate-fade-in h-full"><DruckCenter /></div>
 	{:else if uiStore.activeTab === 'media_catalog'}
 		<div class="w-full animate-fade-in"><Medienkatalog /></div>
-	{:else if uiStore.activeTab === 'bestellberichte'}
-		<BestellBerichte />
-	{:else if uiStore.activeTab === 'bestandsbuecher'}
-		<div class="w-full animate-fade-in"><Bestandsbuecher /></div>
+	{:else if uiStore.activeTab === 'berichte'}
+		<div class="w-full animate-fade-in"><Berichte /></div>
 	{:else if uiStore.activeTab === 'inventory'}
 		<div class="w-full animate-fade-in"><Inventur /></div>
 	{:else if uiStore.activeTab === 'students_dir'}

@@ -186,7 +186,7 @@
 			{#if gekappt}
 				<p class="text-sm text-on-surface-variant">
 					{bestellungen.length} von {anzahlText(gesamtImBlick, 'Bestellung', 'Bestellungen')}, die
-					neuesten zuerst. Ältere stehen in den Bestellberichten.
+					neuesten zuerst. Ältere stehen unter Berichte → Bestellberichte.
 				</p>
 			{/if}
 			<BestellHistorieTabelle {bestellungen} euro={formatEuro} {datum} onOeffnen={oeffne} />

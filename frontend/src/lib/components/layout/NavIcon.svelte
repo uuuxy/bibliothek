@@ -26,10 +26,8 @@
 		clipboard: 'fact_check',
 		clock: 'schedule',
 		'chart-bar': 'bar_chart',
-		// Bestandsbücher (Zugang/Abgang) — ein Nachweis zum Abheften, kein Katalog.
-		'book-marked': 'book',
-		// Bestellberichte — das Blatt selbst. NICHT 'clipboard' (ClipboardCheck): Das trägt
-		// die Inventur, und zwei Ziele mit demselben Symbol unterscheidet niemand.
+		// Berichte: das Blatt selbst. 'clipboard' trägt die Inventur, und zwei Ziele mit demselben
+		// Symbol unterscheidet niemand.
 		'file-text': 'description',
 		shield: 'verified_user',
 		key: 'key',

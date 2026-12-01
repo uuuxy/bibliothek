@@ -305,7 +305,7 @@ des Schulträgers (Schülerbücherei) beschafft wird.
   bekäme ohne Frage kein `ist_lernmittel` — ein neues Schulbuch entstünde als Bücherei-Titel
   und bliebe es (Frist, Katalog, Löschfrist, Bestellbedarf lesen die Spalte).
 - Der Wareneingang hängt an `buecher_exemplare.bestellung_id` (Migration 063); daraus
-  entsteht das Zugangsbuch (Berichte → „Bestandsbücher", Reiter Zugangsbuch und
+  entsteht das Zugangsbuch (Menüpunkt „Berichte“, Reiter Zugangsbuch und
   Abgangsbuch, je Halbjahr und Topf; FACHKONZEPT.md Abschnitt 13).
 
 ### 7.3 Was gebaut ist

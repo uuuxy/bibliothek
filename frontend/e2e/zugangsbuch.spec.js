@@ -32,8 +32,7 @@ test('Zugangsbuch: Zugänge des Halbjahres nach Topf, Lieferant dabei — und al
 
 	try {
 		await uiLogin(page);
-		// Der Menüpunkt steht unter „Berichte → Bestandsbücher".
-		await gehZu(page, '/bestandsbuecher');
+		await gehZu(page, '/berichte');
 		await page.getByRole('tab', { name: 'Zugangsbuch' }).click();
 
 		// 0. Ohne Datum steht das vorige Schulhalbjahr da: Gedruckt wird zu Beginn eines
@@ -129,7 +128,7 @@ test('Zugangsbuch: Ein Topf mit mehr als 50 Zeilen zeigt 50 und „Mehr laden"',
 
 	try {
 		await uiLogin(page);
-		await gehZu(page, '/bestandsbuecher');
+		await gehZu(page, '/berichte');
 
 		// Erst wenn der Vorschlag des Servers in den Feldern steht, überschreibt er die Eingabe
 		// nicht mehr.

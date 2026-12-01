@@ -57,8 +57,7 @@ test('Abgangsbuch: Abgänge des Halbjahres, nach Topf getrennt — und als PDF',
  */
 async function pruefeAbgangsbuch(page, s, tag) {
 	await uiLogin(page);
-	// Der Menüpunkt steht unter „Berichte → Bestandsbücher".
-	await gehZu(page, '/bestandsbuecher');
+	await gehZu(page, '/berichte');
 	await page.getByRole('tab', { name: 'Abgangsbuch' }).click();
 
 	// 0. Ohne Datum steht das laufende Schulhalbjahr da; es schließt heute ein. Die angelegten

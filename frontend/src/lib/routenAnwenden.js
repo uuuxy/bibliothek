@@ -32,6 +32,13 @@ export function applyPathToState(path) {
 		uiStore.activeTab = 'systematik';
 		return;
 	}
+	// Bestandsbücher und Bestellberichte sind Reiter von „Berichte“; ein alter Link führt dorthin.
+	if (path === '/bestandsbuecher' || path === '/bestellberichte') {
+		uiStore.activeTab = 'berichte';
+		uiStore.requestedBerichteReiter =
+			path === '/bestellberichte' ? 'bestellberichte' : 'zugangsbuch';
+		return;
+	}
 	const passenderBildschirm = Object.keys(pfadJeBildschirm).find(
 		(key) => pfadJeBildschirm[key] === path
 	);

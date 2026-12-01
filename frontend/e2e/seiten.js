@@ -1,8 +1,9 @@
 // Die Seiten der Navigation (src/lib/routenTabelle.js) für die messenden Gates.
 //
-// Ohne die Bestandsbücher: Ihre Liste ist am Entwicklungsrechner 67.000 Zeilen lang, und schon
-// das erste Messen dauert dort länger als das Warten auf Ruhe. Symbolknöpfe und Textfelder
-// stehen dort nur im Rahmen der Anwendung und im Zeitraum (zwei Datumsfelder fester Breite).
+// „Berichte“ ohne Zugangs- und Abgangsbuch, über die Adresse ihres dritten Reiters: Die Liste der
+// Bücher ist am Entwicklungsrechner 67.000 Zeilen lang, und schon das erste Messen dauert dort
+// länger als das Warten auf Ruhe. Symbolknöpfe und Textfelder stehen dort nur im Rahmen der
+// Anwendung und im Zeitraum (zwei Datumsfelder fester Breite).
 export const SEITEN = /** @type {const} */ ([
 	['Ausleihe', '/kiosk'],
 	['Medienkatalog', '/medienkatalog'],
@@ -14,7 +15,7 @@ export const SEITEN = /** @type {const} */ ([
 	['Bestellungen', '/bestellungen'],
 	['Inventur', '/inventur'],
 	['Statistiken', '/statistiken'],
-	['Bestellberichte', '/bestellberichte'],
+	['Berichte', '/bestellberichte'],
 	['System-Logs', '/system-logs'],
 	['Schuljahreswechsel', '/schuljahr'],
 	['Systematik & Schlagworte', '/systematik'],

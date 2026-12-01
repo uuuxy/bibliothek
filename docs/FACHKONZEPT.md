@@ -940,7 +940,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   und verweist bei einem verliehenen Exemplar auf „Verlust oder Schaden melden“. Belegt:
   `internal/api/katalog/titel_loeschen_pg_test.go`, `internal/repository/titel_loeschen_samt_ausleihen_pg_test.go`,
   `internal/repository/aussonderungsgrund_zwilling_pg_test.go`.
-- **Zugangsbuch** (Berichte → „Bestandsbücher“): Welche Exemplare in einem Zeitraum in den Bestand
+- **Zugangsbuch** (Menüpunkt „Berichte“): Welche Exemplare in einem Zeitraum in den Bestand
   kamen, mit Eingangsdatum, Titel, Anzahl, Barcodes und Lieferant, wie die Arbeitshilfe es verlangt
   ([mittel_konzept.md](mittel_konzept.md) 7.1; die Inventarnummer ist der Barcode). Eine Zeile fasst
   zusammen, was in allen Spalten gleich ist (im Abgangsbuch: derselbe Tag, derselbe Grund); fortlaufende
@@ -963,7 +963,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   am Exemplar führte. Die in Littera ausgesonderten Bücher stehen mit in beiden Büchern; wo Littera kein
   Zugangsdatum kennt, nur im Abgangsbuch. Belegt: `internal/api/katalog/zugangsbuch_pg_test.go`,
   `internal/repository/zugangsdatum_pg_test.go`, `frontend/e2e/zugangsbuch.spec.js`.
-- **Abgangsbuch** (Berichte → „Bestandsbücher“): Welche Exemplare in einem Zeitraum aus dem Bestand
+- **Abgangsbuch** (Menüpunkt „Berichte“): Welche Exemplare in einem Zeitraum aus dem Bestand
   gingen, mit Datum, Titel, Signatur, Grund (Alter Bestand, Beschädigt, Verlust, Falsch angelegt;
   `internal/repository/aussonderungsgrund.go`), Anzahl und Barcodes. Ein Abgang ist nur, was im Bestand
   war: Ein bestelltes Exemplar, das nie eintraf und gelöscht oder ausgesondert wurde, steht in keinem

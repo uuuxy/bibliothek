@@ -12,8 +12,8 @@ im [Fachkonzept](FACHKONZEPT.md); dort verweisen die §-Angaben hin.
   dem @; den Rest ergänzt das Programm. Wer kein Konto hat, kann sich mit dem Postfach selbst
   anmelden und wird von der Bibliothek freigeschaltet (→ Benutzer & Rechte).
 - **Jede Rolle sieht nur ihren Teil.** Lehrkräfte sehen nur _Mein Portal_, Helfer die Theke
-  ohne Leserakten und lesend den Bestand (Medienkatalog, Klassensätze,
-  Bestandsbücher), Mitarbeitende den Thekenbetrieb, Admins alles.
+  ohne Leserakten und lesend den Bestand (Medienkatalog, Klassensätze, Zugangs- und
+  Abgangsbuch), Mitarbeitende den Thekenbetrieb, Admins alles.
 
 ---
 
@@ -164,7 +164,7 @@ falsches Passwort („Scan erkannt“).
     Schaden tragen Sie nach der Rückgabe im Zustands-Dialog als Prozentwert ein (etwa 20 % für einen
     Wasserschaden): Er mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr (§14).
   - **wem es gehört**, Land oder Schulträger, und woher die Angabe kommt (Littera, von Hand,
-    Bestellung oder Vorgabe aus dem Titel). Danach richten sich Etikett, Bestandsbücher und
+    Bestellung oder Vorgabe aus dem Titel). Danach richten sich Etikett, Zugangsbuch, Abgangsbuch und
     Schadensersatz. Ändern: Exemplare ankreuzen, _Eigentum ändern_ (Land, Schulträger oder _Vorgabe_),
     mit Grund; jede Änderung steht im Protokoll.
   - sein **Standort**, wenn es nicht an seinem Platz nach der Signatur steht („Bibliothek, Regal
@@ -539,14 +539,17 @@ nicht ausgeliehen, mit Exemplar im Bestand und ohne offene Ausleihe) mit Details
 Ausleihen, nicht Personen. Ein bestelltes Buch zählt erst zum Bestand, wenn es eingetroffen
 ist. (§11)
 
-## Bestandsbücher
+## Berichte
 
-Zwei Reiter, je mit einem Blatt zum Abheften: **Zugangsbuch** (was in einem Zeitraum in den Bestand
-kam: Eingangsdatum, Titel, Anzahl, Barcodes, Lieferant) und **Abgangsbuch** (was hinausging: Datum,
-Titel, Signatur, Grund, Anzahl, Barcodes). Vorbelegt ist beim Zugangsbuch das vorige Schulhalbjahr,
-beim Abgangsbuch das laufende (Stichtage 15.3. und 15.9.); ein Zeitraum umfasst höchstens ein Jahr.
-Land, Schulträger und Spende stehen getrennt. Am Bildschirm zeigt jeder Abschnitt zuerst 50 Zeilen, _Mehr
-laden_ die nächsten; Stückzahl und Ausdruck umfassen immer alle.
+Drei Reiter, je mit einem Blatt zum Abheften. Zugangs- und Abgangsbuch sieht, wer den Medienkatalog
+sehen darf, die Bestellberichte, wer Bestellungen sehen darf.
+
+**Zugangsbuch** (was in einem Zeitraum in den Bestand kam: Eingangsdatum, Titel, Anzahl, Barcodes,
+Lieferant) und **Abgangsbuch** (was hinausging: Datum, Titel, Signatur, Grund, Anzahl, Barcodes).
+Vorbelegt ist beim Zugangsbuch das vorige Schulhalbjahr, beim Abgangsbuch das laufende (Stichtage
+15.3. und 15.9.); ein Zeitraum umfasst höchstens ein Jahr. Land, Schulträger und Spende stehen
+getrennt. Am Bildschirm zeigt jeder Abschnitt zuerst 50 Zeilen, _Mehr laden_ die nächsten; Stückzahl
+und Ausdruck umfassen immer alle.
 
 Ein bestelltes Buch erscheint im Zugangsbuch erst nach dem Einbuchen im Wareneingang, mit dem Tag der
 Lieferung. Gelöschte Bücher bleiben in beiden Büchern, ein abgehefteter Ausdruck stimmt also auch
@@ -554,12 +557,9 @@ danach. Was nicht auf dem Blatt steht, nennt es als Zahl darunter. Bücher ohne 
 Eigentumsangabe stehen im Zugangsbuch unter „ohne Zuordnung“, weil nicht belegt ist, aus welchem Geld
 sie bezahlt wurden (§13).
 
-## Bestellberichte
-
-Monatsbericht, Jahresbericht und Lieferantenabrechnung als PDF; in Blöcken je Topf mit
-eigener Summe und der Gesamtsumme darunter, über _Mittelherkunft_ auch für nur einen Topf.
-Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt Euro und heißen
-entsprechend. (§7)
+**Bestellberichte**: Monatsbericht, Jahresbericht und Lieferantenabrechnung als PDF; in Blöcken je
+Topf mit eigener Summe und der Gesamtsumme darunter, über _Mittelherkunft_ auch für nur einen Topf.
+Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt Euro und heißen entsprechend. (§7)
 
 ## System-Logs
 

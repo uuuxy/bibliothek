@@ -16,15 +16,11 @@ vi.mock('../../apiFetch.js', () => ({
 }));
 
 /**
- * Die Bestellberichte sind am 17.09.2026 vom Reiter im Bestellwesen zu einem eigenen
- * Bildschirm unter „Berichte" geworden. Genau eine Sache kann dabei brechen: Die Ansicht
- * bekam Lieferantenliste und Preis-Schalter vorher vom Bestellwesen gereicht
- * (`suppliers`-Prop, Laden im Workspace). Steht sie allein, muss sie beides selbst holen —
- * sonst bleibt die Lieferantenauswahl dauerhaft leer und der Schalter „Preise im
- * Bestellwesen" wirkungslos, ohne dass irgendetwas rot wird.
+ * Die Bestellberichte sind ein Reiter von „Berichte“ und hängen nicht im Bestellwesen: Die
+ * Lieferantenliste und den Schalter „Preise im Bestellwesen" holen sie selbst. Täten sie es
+ * nicht, bliebe die Lieferantenauswahl dauerhaft leer und der Schalter wirkungslos.
  *
- * Die Adresse des PDFs prüft weiterhin bestellberichte.test.js an der reinen Funktion;
- * hier steht nur, was der Umzug angefasst hat.
+ * Die Adresse des PDFs prüft bestellberichte.test.js an der reinen Funktion.
  *
  * Der Dateiname ist bewusst nicht „BestellBerichte.test.js": Auf einem
  * case-insensitiven Dateisystem ist das derselbe Name wie bestellberichte.test.js,
@@ -46,7 +42,7 @@ beforeEach(() => {
 	});
 });
 
-describe('Bestellberichte als eigener Bildschirm', () => {
+describe('Bestellberichte außerhalb des Bestellwesens', () => {
 	it('holt die Lieferanten selbst und bietet sie in der Abrechnung an', async () => {
 		render(BestellBerichte);
 

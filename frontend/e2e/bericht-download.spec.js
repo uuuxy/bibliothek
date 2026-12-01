@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, menuepunkt } from './helpers.js';
+import { uiLogin, gehZu, oeffneBestellberichte } from './helpers.js';
 
 // "Ich klicke auf PDF herunterladen und lande in der Ausleihe."
 //
@@ -15,9 +15,7 @@ import { uiLogin, menuepunkt } from './helpers.js';
 // Antwort, die im neuen Tab ankommt.
 test('Bericht-Download liefert das PDF, nicht die App', async ({ page, context }) => {
 	await uiLogin(page);
-	// Eigener Bildschirm unter „Berichte" seit dem 17.09.2026 (vorher ein Reiter im
-	// Bestellwesen) — der Klick geht über den Menüpunkt, damit der Weg mitgeprüft wird.
-	await menuepunkt(page, 'Bestellberichte').click();
+	await oeffneBestellberichte(page);
 
 	const link = page.getByRole('link', { name: /Als PDF/ });
 	await expect(link).toHaveAttribute('href', /\/api\/bestellhistorie\/bericht\?/);
@@ -49,7 +47,7 @@ test('Bericht-Download liefert das PDF, nicht die App', async ({ page, context }
 // Feld ist der Fall, den auch Chromium kennt.
 test('Ein unlesbarer Monat sperrt den Download und sagt warum', async ({ page }) => {
 	await uiLogin(page);
-	await menuepunkt(page, 'Bestellberichte').click();
+	await oeffneBestellberichte(page);
 	// Frei ein Link, gesperrt ein gesperrter Knopf (ui/Button mit href).
 	await expect(page.getByRole('link', { name: /Als PDF/ })).toBeVisible();
 
@@ -59,3 +57,15 @@ test('Ein unlesbarer Monat sperrt den Download und sagt warum', async ({ page })
 	await expect(page.getByRole('button', { name: /Als PDF/ })).toBeDisabled();
 	await expect(page.getByRole('link', { name: /Als PDF/ })).toHaveCount(0);
 });
+
+// Ein Lesezeichen auf eine der alten Adressen führt auf seinen Reiter, nicht an die Theke.
+for (const [adresse, reiter] of [
+	['/bestandsbuecher', 'Zugangsbuch'],
+	['/bestellberichte', 'Bestellberichte']
+]) {
+	test(`Die alte Adresse ${adresse} öffnet den Reiter „${reiter}“`, async ({ page }) => {
+		await uiLogin(page);
+		await gehZu(page, adresse);
+		await expect(page.getByRole('tab', { name: reiter })).toHaveAttribute('aria-selected', 'true');
+	});
+}

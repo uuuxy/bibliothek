@@ -1,5 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, uniqueSuffix, menuepunkt, gehZu } from './helpers.js';
+import {
+	uiLogin,
+	seedSQL,
+	uniqueSuffix,
+	menuepunkt,
+	gehZu,
+	oeffneBestellberichte
+} from './helpers.js';
 
 // Escape bringt von überall zurück an die Theke. Der Kurzbefehl galt bedingungslos —
 // und machte damit die Berichte unbenutzbar: Die Ansicht besteht aus Monats-, Jahres- und
@@ -11,7 +18,7 @@ import { uiLogin, seedSQL, uniqueSuffix, menuepunkt, gehZu } from './helpers.js'
 // Berichte fielen nur zuerst auf, weil sie fast nur aus solchen Feldern bestehen.
 test('Escape in einem Eingabefeld verlässt die Ansicht nicht', async ({ page }) => {
 	await uiLogin(page);
-	await menuepunkt(page, 'Bestellberichte').click();
+	await oeffneBestellberichte(page);
 	await expect(page.getByText('Bestellbericht erstellen')).toBeVisible();
 
 	// So bedient man ein Monatsfeld: anklicken, Auswahlfenster mit Escape schließen.

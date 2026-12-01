@@ -476,10 +476,15 @@ function woertlich(text) {
 
 /**
  * Adressen, die mit Absicht woanders landen: Der alte Link der Signaturen führt in ihren Reiter
- * unter „Systematik & Schlagworte“.
+ * unter „Systematik & Schlagworte“, die der Bestandsbücher und der Bestellberichte in ihren
+ * Reiter unter „Berichte“.
  * @type {Record<string, string>}
  */
-const UMLEITUNGEN = { '/signaturen': '/systematik' };
+const UMLEITUNGEN = {
+	'/signaturen': '/systematik',
+	'/bestandsbuecher': '/berichte',
+	'/bestellberichte': '/berichte'
+};
 
 /**
  * Navigiert und stellt sicher, dass die Anwendung wirklich DORT gelandet ist.
@@ -519,6 +524,15 @@ export async function oeffneSystematik(page, reiter) {
 	const ziel = page.getByRole('tab', { name: reiter });
 	await ziel.click();
 	await expect(ziel).toHaveAttribute('aria-selected', 'true');
+}
+
+/**
+ * Öffnet die Bestellberichte über den Menüpunkt, damit der Weg mitgeprüft wird.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function oeffneBestellberichte(page) {
+	await menuepunkt(page, 'Berichte').click();
+	await page.getByRole('tab', { name: 'Bestellberichte' }).click();
 }
 
 /**
