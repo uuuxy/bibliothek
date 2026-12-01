@@ -113,11 +113,11 @@ func (d *AusleihDienst) bucheAusleiheNach(ctx context.Context, tx pgx.Tx, l *nac
 	// pruefeVormerkungKonflikt auf.
 	erg.HatVormerkung, erg.VormerkungTitel, erg.VorgemerktFuer = false, "", ""
 
-	ergebnis, umbuchung := repository.NachbuchAusgeliehen, ""
+	ergebnis := repository.NachbuchAusgeliehen
 	if vorbesitzer != nil {
-		ergebnis, umbuchung = repository.NachbuchUmgebucht, "lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen"
+		ergebnis = repository.NachbuchUmgebucht
 	}
-	err = d.meldeNachbuchung(ctx, tx, l, ergebnis, vorbesitzer, umbuchung, erg.abholfachAufgabe(), l.befund.AufsichtHinweis())
+	err = d.meldeNachbuchung(ctx, tx, l, ergebnis, vorbesitzer, erg.abholfachAufgabe(), l.befund.AufsichtHinweis())
 	if err != nil {
 		return nil, err
 	}
@@ -279,10 +279,11 @@ func AbholfachAufgabe(hatVormerkung bool, regalfreigabeBarcode string, bleibtImF
 }
 
 // meldeNachbuchung hält fest, was bei einer gebuchten Wirkung anders lief als beim Scan oder noch zu tun
-// ist, in der Transaktion des Eintrags; ohne beides schreibt sie nichts.
+// ist, in der Transaktion des Eintrags; ohne beides schreibt sie nichts. Die Umbuchung sagt schon das
+// Ergebnis, sie braucht keinen Grund.
 func (d *AusleihDienst) meldeNachbuchung(ctx context.Context, tx pgx.Tx, l *nachbuchLage, ergebnis string, vorbesitzer *repository.Leser, saetze ...string) error {
 	grund := VerbindeSaetze(saetze...)
-	if grund == "" {
+	if grund == "" && ergebnis != repository.NachbuchUmgebucht {
 		return nil
 	}
 	m := d.baueMeldung(l, ergebnis, grund)
