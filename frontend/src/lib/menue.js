@@ -204,19 +204,19 @@ export const menueGruppen = [
 		]
 	},
 	{
-		name: 'Kollegium',
-		// Am Recht, nicht an der Rolle: Eine Lehrkraft, die in Bibliothek oder LMF mitarbeitet
-		// und deshalb als Mitarbeiter angelegt ist, soll das Portal finden, in das der Server
-		// sie (create_reservations) hineinlässt. Wer reservieren darf, sieht die Tür.
+		name: '', // Eine Überschrift gruppiert Ziele, über „Mein Portal“ stünde sie über einem allein.
 		items: [
 			{
+				// Am Recht, nicht an der Rolle: Eine Lehrkraft, die in Bibliothek oder LMF mitarbeitet
+				// und deshalb als Mitarbeiter angelegt ist, soll das Portal finden, in das der Server
+				// sie (create_reservations) hineinlässt. Wer reservieren darf, sieht die Tür.
 				id: 'kollegium_portal',
 				label: 'Mein Portal',
 				icon: 'book',
 				permission: 'create_reservations'
-			}
+			},
+			// Ganz unten: M1, Help & feedback: „Place ‚Help‘ as the last item“.
+			{ id: 'hilfe', label: 'Hilfe', icon: 'help', permissions: HILFE_RECHTE }
 		]
-	},
-	// Ganz unten und ohne Überschrift: M1, Help & feedback: „Place ‚Help‘ as the last item“.
-	{ name: '', items: [{ id: 'hilfe', label: 'Hilfe', icon: 'help', permissions: HILFE_RECHTE }] }
+	}
 ];
