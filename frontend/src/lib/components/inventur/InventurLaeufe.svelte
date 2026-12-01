@@ -6,7 +6,7 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Menue from '../ui/Menue.svelte';
 	import { bestaetigen, loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
-	import { formatDatum, verbindeSaetze } from '../../utils/format.js';
+	import { formatDatum, formatZeitpunkt, verbindeSaetze } from '../../utils/format.js';
 
 	/**
 	 * Die Felder der Inventur-Fassade (useInventur), die diese Abschnitte lesen.
@@ -73,9 +73,8 @@
 				<div class="min-w-0">
 					<div class="truncate text-body-large-emphasized">{session.label}</div>
 					<div class="text-xs">
-						{session.erwartet - session.fehlend} von {session.erwartet} erfasst · seit {session.gestartet_am?.slice(
-							0,
-							16
+						{session.erwartet - session.fehlend} von {session.erwartet} erfasst · seit {formatZeitpunkt(
+							session.gestartet_am
 						)}
 					</div>
 				</div>
