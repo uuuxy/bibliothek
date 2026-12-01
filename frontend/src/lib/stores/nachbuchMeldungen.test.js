@@ -290,7 +290,7 @@ describe('Meldungen aus dem Nachbuchen', () => {
 			await m.lade();
 
 			expect(m.liste).toHaveLength(0);
-			expect(m.ladefehler).toMatch(/Recht/);
+			expect(m.ladefehler).toBe('Die Meldungen brauchen das Recht „Leserdatei anzeigen“');
 			expect(snackbars.toasts).toHaveLength(0);
 		});
 
