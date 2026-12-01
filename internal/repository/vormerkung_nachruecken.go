@@ -20,9 +20,11 @@ const sqlWartenderDarfAbholen = `s.deleted_at IS NULL AND s.ist_gesperrt = false
 // für immer wartend, während das Buch im Regal steht. Das Exemplar verlässt dabei das Abholfach
 // (stempleFreigabe).
 //
-// Gesperrt wird nur die Vormerkung (FOR UPDATE OF v). Eine Vormerkung, die eine Rückgabe gerade
-// bedient, wird übergangen; hält eine Ausleihe die Zeile des Schülers, bleibt er trotzdem an
-// der Reihe. Liefert true, wenn jemand bedient wurde.
+// Der Stempel kommt zuerst: Er sperrt das Exemplar und wartet auf eine Ausleihe, die es gerade
+// bucht. Die Zuteilung danach sieht sie und lässt das Buch aus; der Wartende ist mit der nächsten
+// Rückgabe dran. Von der Schlange ist nur die Vormerkung gesperrt (FOR UPDATE OF v): Eine, die eine
+// Rückgabe gerade bedient, wird übergangen; hält eine Ausleihe die Zeile des Schülers, bleibt er
+// trotzdem an der Reihe. Liefert true, wenn jemand bedient wurde.
 func bedieneNaechstenWartenden(ctx context.Context, db SpurenDatenbank, exemplarID, titelID string, jetzt time.Time) (bool, error) {
 	if err := stempleFreigabe(ctx, db, exemplarID, jetzt); err != nil {
 		return false, err
@@ -108,14 +110,25 @@ func ersteZeile[T any](ctx context.Context, db SpurenDatenbank, sql string, args
 // stempleFreigabe stempelt ein Exemplar, das das Abholfach verlässt, ohne verliehen zu werden: Es
 // geht ins Regal oder zum Nächsten in der Warteschlange, eine Bewegung (docs/invarianten.md 1).
 // Ohne den Stempel erwartete eine laufende Inventur es im Regal und buchte es als Verlust, wenn das
-// Regal schon gezählt war (InventurBereich.bedingung). Eine gerade gesperrte Zeile bleibt
-// ungestempelt, statt zu warten: Die Vormerkung ist hier schon gesperrt, und die Abholung an der
-// Theke sperrt umgekehrt erst das Exemplar; sie stempelt es selbst.
+// Regal schon gezählt war (InventurBereich.bedingung).
 func stempleFreigabe(ctx context.Context, db SpurenDatenbank, exemplarID string, jetzt time.Time) error {
 	_, err := db.Exec(ctx, `UPDATE buecher_exemplare SET letzte_bewegung_am = `+sqlStempelVor(`$2`)+`
-		WHERE id = (SELECT id FROM buecher_exemplare WHERE id = $1 FOR UPDATE SKIP LOCKED)`, exemplarID, jetzt)
+		WHERE id = $1`, exemplarID, jetzt)
 	if err != nil {
 		return fmt.Errorf("freigabe aus dem abholfach stempeln: %w", err)
+	}
+	return nil
+}
+
+// sperreAbholfach sperrt die Exemplare, die eine der Vormerkungen im Abholfach hat, bevor der
+// Aufrufer die Vormerkungen anfasst. Die Abholung an der Theke sperrt erst das Exemplar, dann die
+// Vormerkung; wer umgekehrt sperrt, verklemmt sich mit ihr. welche ist fester SQL-Text.
+func sperreAbholfach(ctx context.Context, db SpurenDatenbank, welche string, args ...any) error {
+	_, err := db.Exec(ctx, `SELECT FROM buecher_exemplare
+		WHERE id IN (SELECT bereitgestellt_exemplar_id FROM vormerkungen WHERE `+welche+`)
+		ORDER BY id FOR UPDATE`, args...)
+	if err != nil {
+		return fmt.Errorf("exemplare im abholfach sperren: %w", err)
 	}
 	return nil
 }
@@ -133,6 +146,9 @@ func stempleFreigabe(ctx context.Context, db SpurenDatenbank, exemplarID string,
 // Die Abholfrist des Nachrückenden zählt ab jetzt: Die Tilgung ist ein Schritt der Liste
 // spurTilgungen und hat keine eigene Uhr.
 func LoescheVormerkungenUndRueckeNach(ctx context.Context, db SpurenDatenbank, schuelerIDs []string) (int64, error) {
+	if err := sperreAbholfach(ctx, db, `schueler_id = ANY($1::uuid[])`, schuelerIDs); err != nil {
+		return 0, err
+	}
 	rows, err := db.Query(ctx, `
 		DELETE FROM vormerkungen WHERE schueler_id = ANY($1::uuid[])
 		RETURNING bereitgestellt_exemplar_id, titel_id`, schuelerIDs)

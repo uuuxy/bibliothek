@@ -44,6 +44,7 @@ func abgaenger(n int) []string {
 // erwarteVormerkungenDerAbgaenger: Nach der Versetzung enden die Vormerkungen der n Abgänger; keine
 // hatte etwas im Abholfach.
 func erwarteVormerkungenDerAbgaenger(mock pgxmock.PgxPoolIface, n int) {
+	mock.ExpectExec(`SELECT FROM buecher_exemplare`).WithArgs(abgaenger(n)).WillReturnResult(pgxmock.NewResult("SELECT", 0))
 	mock.ExpectQuery(`DELETE FROM vormerkungen`).
 		WithArgs(abgaenger(n)).
 		WillReturnRows(pgxmock.NewRows([]string{"bereitgestellt_exemplar_id", "titel_id"}))

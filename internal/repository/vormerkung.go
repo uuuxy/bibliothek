@@ -72,8 +72,9 @@ type VormerkungsAbfragen struct {
 //     nächste wartende Schüler, der abholen darf, mit neuer Abholfrist ab a.uhr(). Sonst
 //     bedient die nächste Rückgabe die Warteschlange.
 //
-// Alles in einer Transaktion; FOR UPDATE SKIP LOCKED verhindert, dass der Lauf und eine
-// gleichzeitige Rückgabe aufeinander warten oder dasselbe Exemplar zweimal zuteilen.
+// Alles in einer Transaktion. Erst wird das Exemplar gesperrt, dann die Vormerkung, wie an der
+// Theke. Eines, das sie gerade bucht, lässt der Lauf aus (SKIP LOCKED): Es ist in einer Stunde
+// wieder dran, und keiner wartet auf den anderen.
 func (a *VormerkungsAbfragen) LasseAbgelaufeneVerfallen(ctx context.Context) (int, int, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
@@ -82,8 +83,14 @@ func (a *VormerkungsAbfragen) LasseAbgelaufeneVerfallen(ctx context.Context) (in
 	defer db.Verwerfe(ctx, tx)
 
 	rows, err := tx.Query(ctx, `
+		WITH fach AS MATERIALIZED (
+			SELECT id FROM buecher_exemplare
+			WHERE id IN (SELECT bereitgestellt_exemplar_id FROM vormerkungen
+				WHERE status = 'abholbereit' AND bereitgestellt_bis < CURRENT_TIMESTAMP)
+			FOR UPDATE SKIP LOCKED)
 		DELETE FROM vormerkungen
 		WHERE status = 'abholbereit' AND bereitgestellt_bis < CURRENT_TIMESTAMP
+		  AND (bereitgestellt_exemplar_id IS NULL OR bereitgestellt_exemplar_id IN (SELECT id FROM fach))
 		RETURNING bereitgestellt_exemplar_id, titel_id`)
 	if err != nil {
 		return 0, 0, err
@@ -260,6 +267,9 @@ func (a *VormerkungsAbfragen) Loesche(ctx context.Context, id string) error {
 		return err
 	}
 	defer db.Verwerfe(ctx, tx)
+	if err := sperreAbholfach(ctx, tx, `id = $1`, id); err != nil {
+		return err
+	}
 	var titelID string
 	var bereitgestellt *string
 	err = tx.QueryRow(ctx, `

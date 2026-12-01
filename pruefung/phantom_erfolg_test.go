@@ -93,10 +93,12 @@ var phantomBestand = map[string]int{
 	// Anweisung sperrt und schreibt nicht; null Zeilen heißt, kein Exemplar steht mehr im Bestand,
 	// und die folgende Anweisung sondert dann auch nichts aus.
 	"internal/repository/exemplar_aussondern.go:sperreExemplareDerTitel": 1,
-	// Stempel der Freigabe aus dem Abholfach: Null Zeilen heißt, die Zeile ist gerade gesperrt
-	// (SKIP LOCKED, etwa von der Abholung an der Theke, die selbst stempelt) oder das Exemplar ist
-	// gelöscht. Einen Erfolg meldet niemand.
+	// Stempel der Freigabe aus dem Abholfach: Null Zeilen heißt, das Exemplar ist gelöscht. Einen
+	// Erfolg meldet niemand.
 	"internal/repository/vormerkung_nachruecken.go:stempleFreigabe": 1,
+	// Sperre der Exemplare vor der Freigabe. Die Anweisung schreibt nicht; null Zeilen heißt, für
+	// diese Vormerkungen liegt nichts im Abholfach, der Normalfall.
+	"internal/repository/vormerkung_nachruecken.go:sperreAbholfach": 1,
 	// Legt das Passbild an oder ersetzt es: Die Anweisung trifft immer genau eine Zeile.
 	"internal/repository/leser_foto.go:SchreibeFoto":                          1,
 	"internal/repository/klassensaetze.go:OrdneTitelKlassenZu":                1,
