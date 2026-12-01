@@ -56,6 +56,30 @@ describe('InventurLaeufe', () => {
 		expect(screen.queryByRole('button', { name: 'Verwerfen' })).toBeNull();
 	});
 
+	// Der Server schickt den Zeitpunkt, wie ihn die Datenbank schreibt, in Weltzeit; gezeigt wird er in
+	// der Zone des Rechners und deutsch.
+	it('nennt den Beginn in der Zeit des Rechners und im deutschen Format', () => {
+		const beginn = '2026-12-01 15:58:06.898921+00';
+		const a = ablauf({
+			offeneLaeufe: [
+				{
+					session_id: 's1',
+					label: 'Alles',
+					erwartet: 3,
+					fehlend: 1,
+					gestartet_am: beginn
+				}
+			]
+		});
+		const screen = render(InventurLaeufe, { ablauf: a, darfVerwalten: true });
+
+		const uhr = new Date('2026-12-01T15:58:06Z').toLocaleTimeString('de-DE', {
+			hour: '2-digit',
+			minute: '2-digit'
+		});
+		expect(screen.getByText(`2 von 3 erfasst · seit 01.12.2026, ${uhr}`)).toBeTruthy();
+	});
+
 	it('nennt den Grund, wenn die laufenden Inventuren nicht kamen, und lädt neu', async () => {
 		const a = ablauf({ nichtGeladen: { laeufe: 'Die Datenbank antwortet nicht', frueher: '' } });
 		const screen = render(InventurLaeufe, { ablauf: a, darfVerwalten: true });
