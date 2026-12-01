@@ -131,12 +131,14 @@
 			</p>
 		</div>
 	{/if}
-
-	<!-- Zusammenführen: Admin-Recht, unumkehrbar, deshalb hier unten bei den Stammdaten,
-	     nicht zwischen den Dokument-Knöpfen. Dialog und Suche bringt der Abschnitt mit. Auch
-	     beim Kollegium: Ein Kollege, der von Hand eingetragen wurde und sich später selbst
-	     anmeldet, steht sonst zweimal da (Recht merge_students, ab Werk Admin und Leitung). -->
-	{#if darfZusammenfuehren}
-		<SchuelerZusammenfuehren {leser} {onMerged} />
-	{/if}
 </div>
+
+<!-- Zusammenführen: Admin-Recht, unumkehrbar, deshalb hier unten bei den Stammdaten,
+     nicht zwischen den Dokument-Knöpfen. Dialog und Suche bringt der Abschnitt mit. Auch
+     beim Kollegium: Ein Kollege, der von Hand eingetragen wurde und sich später selbst
+     anmeldet, steht sonst zweimal da (Recht merge_students, ab Werk Admin und Leitung).
+     Außerhalb der Fläche, die sich einblendet: Sie bildet eine eigene Ebene, und der Dialog
+     darin läge unter den Knöpfen der Gefahrenzone, die nach ihr kommt. -->
+{#if darfZusammenfuehren}
+	<SchuelerZusammenfuehren {leser} {onMerged} />
+{/if}
