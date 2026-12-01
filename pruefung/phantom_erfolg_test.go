@@ -89,6 +89,8 @@ var phantomBestand = map[string]int{
 	// Exemplar). Die Anweisung sperrt und schreibt nicht; dass es den Leser gibt, steht beim
 	// Aufrufer schon fest. Null Zeilen meldet hier niemand als Erfolg.
 	"internal/repository/ausleihe_zeilensperren.go:SperreLeserzeile": 1,
+	// Dieselbe Sperre für mehrere Leser, vor dem Zählen ihrer offenen Vorgänge (Abgang aus der LUSD).
+	"internal/repository/ausleihe_zeilensperren.go:SperreLeserzeilen": 1,
 	// Sperre der Exemplare vor einem Aussondern mit der Bedingung „nicht verliehen". Die
 	// Anweisung sperrt und schreibt nicht; null Zeilen heißt, kein Exemplar steht mehr im Bestand,
 	// und die folgende Anweisung sondert dann auch nichts aus.
@@ -99,6 +101,8 @@ var phantomBestand = map[string]int{
 	// Sperre der Exemplare vor der Freigabe. Die Anweisung schreibt nicht; null Zeilen heißt, für
 	// diese Vormerkungen liegt nichts im Abholfach, der Normalfall.
 	"internal/repository/vormerkung_nachruecken.go:sperreAbholfach": 1,
+	// Sperre der Exemplare beider Titel vor dem Zusammenführen. Null Zeilen heißt, keiner hat eines.
+	"internal/repository/titel_zusammenfuehren.go:verschiebeTitelZeilen": 1,
 	// Legt das Passbild an oder ersetzt es: Die Anweisung trifft immer genau eine Zeile.
 	"internal/repository/leser_foto.go:SchreibeFoto":                          1,
 	"internal/repository/klassensaetze.go:OrdneTitelKlassenZu":                1,
