@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
+import { tippe } from '../../utils/scanTippen.js';
 import KontoBearbeitenDialog from './KontoBearbeitenDialog.svelte';
 import { leeresBenutzerFormular } from './benutzerFormular.js';
 
-/** @param {Record<string, any>} formular */
-const zeige = (formular) =>
+/** @param {Record<string, any>} formular @param {(e: SubmitEvent) => void} [speichereKonto] */
+const zeige = (formular, speichereKonto = () => {}) =>
 	render(KontoBearbeitenDialog, {
 		props: {
 			open: true,
@@ -13,7 +14,7 @@ const zeige = (formular) =>
 			formular,
 			speichert: false,
 			fehler: null,
-			speichereKonto: () => {}
+			speichereKonto
 		}
 	});
 
@@ -30,5 +31,51 @@ describe('KontoBearbeitenDialog: Anmeldeverfahren', () => {
 		const k = zeige({ ...leeresBenutzerFormular(), anmeldeverfahren: 'ldap' });
 		const feld = k.getByLabelText('LDAP-Kennung*');
 		expect(feld.hasAttribute('required')).toBe(true);
+	});
+});
+
+// Ein Handscanner tippt in das Feld mit dem Fokus und endet mit Enter. In „Benutzer bearbeiten“ sind
+// alle Pflichtfelder gefüllt: Aus „Anna“ würde „AnnaB-00123“, und das Enter speicherte es.
+describe('KontoBearbeitenDialog: Scan', () => {
+	const konto = () => ({
+		...leeresBenutzerFormular(),
+		vorname: 'Anna',
+		nachname: 'Muster',
+		email: 'anna@schule.example',
+		barcode_id: '',
+		anmeldeverfahren: 'ldap',
+		ldap_kennung: 'mus'
+	});
+	const speichereKonto = vi.fn((/** @type {SubmitEvent} */ e) => e.preventDefault());
+
+	it.each(['Vorname*', 'Nachname*', 'E-Mail Adresse*', 'LDAP-Kennung*'])(
+		'ein Scan in „%s“ ändert das Feld nicht und speichert nichts',
+		(etikett) => {
+			speichereKonto.mockClear();
+			const k = zeige(konto(), speichereKonto);
+			const feld = /** @type {HTMLInputElement} */ (k.getByLabelText(etikett));
+			const vorher = feld.value;
+			expect(tippe(feld, 'B-00123').defaultPrevented).toBe(true);
+			expect(feld.value).toBe(vorher);
+			expect(speichereKonto).not.toHaveBeenCalled();
+		}
+	);
+
+	it('die Ausweisnummer nimmt den Scan an, gespeichert wird erst mit dem Knopf', () => {
+		speichereKonto.mockClear();
+		const k = zeige(konto(), speichereKonto);
+		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Ausweisnummer'));
+		tippe(feld, 'L-00042');
+		expect(feld.value).toBe('L-00042');
+		expect(speichereKonto).not.toHaveBeenCalled();
+	});
+
+	it('wer tippt, speichert mit Enter', () => {
+		speichereKonto.mockClear();
+		const k = zeige(konto(), speichereKonto);
+		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Vorname*'));
+		tippe(feld, '-Lena', 120);
+		expect(feld.value).toBe('Anna-Lena');
+		expect(speichereKonto).toHaveBeenCalledTimes(1);
 	});
 });

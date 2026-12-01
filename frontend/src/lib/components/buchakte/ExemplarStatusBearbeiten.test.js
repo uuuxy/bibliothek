@@ -3,6 +3,7 @@ import { render, fireEvent } from '@testing-library/svelte';
 import ExemplarStatusBearbeiten from './ExemplarStatusBearbeiten.svelte';
 import { apiClient } from '../../apiFetch.js';
 import { melde } from '../../../inventur/lib/store.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 
 vi.mock('../../apiFetch.js', () => ({
 	apiClient: { put: vi.fn() },
@@ -173,5 +174,41 @@ describe('Status-Editor: der Status beim Öffnen', () => {
 			ist_ausgesondert: true,
 			bisher: { ist_ausleihbar: true, ist_ausgesondert: false }
 		});
+	});
+});
+
+// Enter speichert in beiden Feldern. Ein Scan ins offene Feld hinge an der Notiz; im Wertverlust
+// machte er das Feld ungültig, und gespeichert würde 0.
+describe('Status-Editor: Scan', () => {
+	const gesperrt = () => ({
+		id: 'ex-9',
+		ist_ausleihbar: false,
+		ist_ausgesondert: false,
+		zustand_notiz: 'Rücken lose',
+		zustand_abwertung_prozent: 20
+	});
+
+	it.each([
+		['Notiz zum Status', 'Rücken lose'],
+		['Wertverlust', '20']
+	])('ein Scan in „%s“ ändert das Feld nicht und speichert nichts', (etikett, wert) => {
+		const screen = render(ExemplarStatusBearbeiten, {
+			props: { ex: gesperrt(), onDone: () => {} }
+		});
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText(etikett));
+		expect(tippe(feld, '9783060130764').defaultPrevented).toBe(true);
+		expect(feld.value).toBe(wert);
+		expect(apiClient.put).not.toHaveBeenCalled();
+	});
+
+	it('wer tippt, speichert mit Enter', async () => {
+		const screen = render(ExemplarStatusBearbeiten, {
+			props: { ex: gesperrt(), onDone: () => {} }
+		});
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Notiz zum Status'));
+		tippe(feld, ', geklebt', 120);
+		await vi.waitFor(() => expect(apiClient.put).toHaveBeenCalledTimes(1));
+		const [, koerper] = vi.mocked(apiClient.put).mock.calls[0];
+		expect(koerper.zustand_notiz).toBe('Rücken lose, geklebt');
 	});
 });

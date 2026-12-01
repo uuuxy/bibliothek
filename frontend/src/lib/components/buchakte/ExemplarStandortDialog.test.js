@@ -6,6 +6,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 
 import { apiFetch, apiPut } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
 
 // Der Standort markierter Exemplare. Was hier schiefgehen kann: eine
@@ -143,19 +144,7 @@ describe('ExemplarStandortDialog', () => {
 	it('nimmt einen Scan ins offene Feld nicht als Standort', async () => {
 		const { getByLabelText } = dialog();
 		const eingabe = feld(getByLabelText);
-		/** @param {string} key @param {number} zeit */
-		const druecke = (key, zeit) => {
-			const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-			Object.defineProperty(e, 'timeStamp', { value: zeit });
-			eingabe.dispatchEvent(e);
-			return e;
-		};
-		[...'B-90231'].forEach((key, i) => {
-			druecke(key, 1000 + i * 5);
-			eingabe.value += key;
-			eingabe.dispatchEvent(new Event('input', { bubbles: true }));
-		});
-		const enter = druecke('Enter', 1040);
+		const enter = tippe(eingabe, 'B-90231');
 
 		expect(enter.defaultPrevented).toBe(true);
 		await waitFor(() => expect(eingabe.value).toBe(''));

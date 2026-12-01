@@ -68,12 +68,13 @@ export function erzeugeScanErkennung() {
 }
 
 /**
- * `use:scanSchutz={beiScan}` an einem Formular mit Passwortfeld: Das Enter eines Scans schickt
- * es nicht ab und drückt keinen Knopf darin; das Feld, in das der Scanner getippt hat, steht
- * danach wieder wie vor dem Scan, und beiScan läuft. In der Capture-Phase, damit das Enter
- * abgefangen ist, bevor Feld oder Knopf es bekommen.
+ * `use:scanSchutz={beiScan}` an einer Maske, die Enter abschickt: Das Enter eines Scans schickt
+ * sie nicht ab und drückt keinen Knopf darin; das Feld, in das der Scanner getippt hat, steht
+ * danach wieder wie vor dem Scan, und beiScan läuft. Ein Feld mit `data-nimmt-scan` (eine
+ * Ausweisnummer) behält die gescannte Nummer. In der Capture-Phase, damit das Enter abgefangen
+ * ist, bevor Feld oder Knopf es bekommen.
  * @param {HTMLElement} node
- * @param {() => void} beiScan
+ * @param {(() => void) | undefined} [beiScan]
  */
 export function scanSchutz(node, beiScan) {
 	const erkennung = erzeugeScanErkennung();
@@ -93,17 +94,17 @@ export function scanSchutz(node, beiScan) {
 		if (!scan) return;
 		e.preventDefault();
 		e.stopPropagation();
-		if (vorDemScan?.feld.isConnected) {
+		if (vorDemScan?.feld.isConnected && !('nimmtScan' in vorDemScan.feld.dataset)) {
 			vorDemScan.feld.value = vorDemScan.wert;
 			// Die Bindung des Felds liest den Wert beim input-Ereignis.
 			vorDemScan.feld.dispatchEvent(new Event('input', { bubbles: true }));
 		}
 		vorDemScan = null;
-		beiScan();
+		beiScan?.();
 	}
 	node.addEventListener('keydown', beiTaste, true);
 	return {
-		/** @param {() => void} neu */
+		/** @param {(() => void) | undefined} [neu] */
 		update(neu) {
 			beiScan = neu;
 		},

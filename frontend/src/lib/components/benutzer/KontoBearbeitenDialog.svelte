@@ -7,6 +7,7 @@
 	import Select from '../ui/Select.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
+	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { ROLLEN_AUSWAHL } from './benutzerRollen.js';
 
 	/**
@@ -51,7 +52,9 @@
 			{istAenderung ? 'Benutzer bearbeiten' : 'Benutzer anlegen'}
 		</h3>
 	{/snippet}
-	<form onsubmit={speichereKonto} class="p-6 space-y-4">
+	<!-- Ein Scan in ein Feld hinge sich an dessen Text, und sein Enter speicherte ihn. Nur die
+	     Ausweisnummer nimmt ihn an; gespeichert wird auch sie erst mit dem Knopf. -->
+	<form onsubmit={speichereKonto} use:scanSchutz class="p-6 space-y-4">
 		<Pflichthinweis />
 		{#if fehler}
 			<div
@@ -71,6 +74,7 @@
 			id="barcode_id"
 			etikett="Ausweisnummer"
 			bind:value={formular.barcode_id}
+			data-nimmt-scan
 			hint="Leeres Feld: Das Programm vergibt die nächste freie Nummer"
 		/>
 		{#each AUSWAHLEN as auswahl (auswahl.id)}

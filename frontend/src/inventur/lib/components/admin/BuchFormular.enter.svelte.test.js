@@ -9,6 +9,7 @@ vi.mock('../../../../lib/stores/bestaetigung.svelte.js', () => ({ bestaetigen: v
 vi.mock('$lib/store.svelte.js', () => ({ appState: { bookToEdit: null }, melde: vi.fn() }));
 
 import { apiFetch } from '../../../../lib/apiFetch.js';
+import { tippe } from '../../../../lib/utils/scanTippen.js';
 import BuchFormular from './BuchFormular.svelte';
 import { leeresBuchFormular } from './buchFormularRegeln.js';
 
@@ -87,14 +88,7 @@ describe('BuchFormular: Enter speichert', () => {
 		const formular = $state({ ...leeresBuchFormular(), title: 'Krabat', signatur: 'Pre' });
 		const { screen, onSave } = maske(formular);
 		const titel = screen.getByLabelText('Titel*');
-		/** @param {string} key @param {number} zeit */
-		const druecke = (key, zeit) => {
-			const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-			Object.defineProperty(e, 'timeStamp', { value: zeit });
-			titel.dispatchEvent(e);
-		};
-		[...'B-00123'].forEach((key, i) => druecke(key, 1000 + i * 5));
-		druecke('Enter', 1040);
+		tippe(titel, 'B-00123');
 		await kurz();
 		expect(onSave).not.toHaveBeenCalled();
 	});

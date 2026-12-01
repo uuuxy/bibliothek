@@ -690,8 +690,11 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   die Hülle der Symbole ab, und käme sie erst mit dem Fehler, baute Svelte das Feld neu und nähme ihm
   den Fokus. Dann erscheint das Fehlersymbol im Feld (`frontend/e2e/feld-fehlersymbol.spec.js`).
 - Enter speichert eine Maske ohne `<form>` über `use:enterSpeichert` (`scanErkennung.js`); ein Feld,
-  das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie. In
-  `ui/EingabeDialog` bestätigt es nichts, und das Feld steht wie vor dem Scan (`use:scanSchutz`).
+  das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie. Wo Enter
+  abschickt oder speichert (`ui/EingabeDialog`, „Benutzer bearbeiten“, „Lieferant anlegen“, der Status
+  eines Exemplars), bestätigt es nichts, und das Feld steht wie vor dem Scan (`use:scanSchutz`); ein
+  Feld mit `data-nimmt-scan` (Ausweisnummer) behält ihn. Ohne den Schutz sind nur die Masken, die einen
+  Scan erwarten (Theke, Inventur, Etikett, Auskunft, neue Auflage, Barcode eines Exemplars).
   Container-Lauscher hängen mit `on` aus `svelte/events`.
 - Vorschläge zeigt `ui/VorschlagFeld`, nicht `<datalist>`: die Liste von `ui/Select` unter dem Feld,
   höchstens 320 px; bei leerem Feld bleibt sie zu, bis jemand tippt, Pfeil abwärts drückt oder den Pfeil
