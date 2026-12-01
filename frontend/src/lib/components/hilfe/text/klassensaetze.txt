@@ -7,7 +7,7 @@
 - Klassen nach Zweig filtern: Zeigt nur einen Zweig oder „Nur Oberstufe“.
 - Sortierung: „Aufsteigend 5–13“ oder „Absteigend 13–5“.
 - Klasse: Ein Klick zeigt ihre Bücher.
-- bearbeiten: An der Kachel eines Buchs öffnet den Titel. Ohne das Recht steht dort „Angaben zeigen“.
+- Buch: Ein Klick öffnet für diese Klasse „Klasse & Bücher zuweisen“. {edit_books}
 * „aus Ausleihen · … Leser“: Das Buch steht von selbst da, weil mehr als die Hälfte der Klasse es hat, mindestens fünf Kinder.
 * Das rechnet das Programm bei jedem Öffnen neu. Nach dem Büchertausch stehen die neuen Bücher da, nach der Versetzung stehen sie bei der neuen Klasse.
 * Was du selbst einträgst („Klassensatz anlegen“), bleibt beim Namen der Klasse, bis es jemand ändert.

@@ -60,7 +60,8 @@
 ~ Tastatur, Tab, Escape, barrierefrei, Tasten
 - Tab: Geht zum nächsten Feld oder Knopf. Das erste Tab auf jeder Seite landet auf „Zum Inhalt springen“.
 - Enter oder Leertaste: Drückt den Knopf.
-- Escape: Schließt das offene Fenster. Ist keines offen, kommst du zur Ausleihe.
+- Escape: Schließt das offene Fenster.
+- Escape ohne offenes Fenster: Geht zur Ausleihe. {perform_actions}
 * Nur mit der Maus gehen die Karte im Ausweis-Design und das Verschieben der Zeilen im LMF-Plan.
 ## Eine neue Fassung ist da | Hinweis oben | -
 ~ Update, neu laden, Version
