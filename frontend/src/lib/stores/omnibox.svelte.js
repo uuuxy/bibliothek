@@ -37,14 +37,7 @@ export function erzeugeOmniboxStore() {
 	let eingabe = $state('');
 
 	const rueckmeldung = erzeugeOmniboxRueckmeldung();
-	const {
-		leuchteBildschirm,
-		wackle,
-		leuchteRand,
-		zeigeFehlerBanner,
-		clearFehlerBanner,
-		nenneNichtGebucht
-	} = rueckmeldung;
+	const { leuchteBildschirm, wackle, leuchteRand, zeigeFehlerBanner } = rueckmeldung;
 
 	let letzteFremdrueckgabe = $state(/** @type {any} */ (null));
 	// Die Hinweise zu ausgegebenen Schulbüchern (utils/ausgabeHinweise.js) stehen über dem Konto, bis
@@ -88,7 +81,11 @@ export function erzeugeOmniboxStore() {
 		// Die Schnellrückgabe endet, weil sie und ein geladener Leser einander ausschließen.
 		ladeLeser: (leser, fach) => {
 			schnellrueckgabe = false;
-			if (leser?.id !== aktiverLeser?.id) ausgabeHinweise = [];
+			if (leser?.id !== aktiverLeser?.id) {
+				ausgabeHinweise = [];
+				// Wird nur der gemerkte Ausweis aufgelöst, bleibt es dasselbe Konto.
+				if (!ohneNetz.offlineAusweis) rueckmeldung.streicheVorDemScan();
+			}
 			aktiverLeser = leser;
 			abholbereit = fach ?? [];
 		},
@@ -108,6 +105,7 @@ export function erzeugeOmniboxStore() {
 		leseLeser: () => aktiverLeser,
 		beendeSchnellrueckgabe: () => (schnellrueckgabe = false),
 		entferneLeser: () => (aktiverLeser = null),
+		streicheVorDemScan: rueckmeldung.streicheVorDemScan,
 		leuchteBildschirm,
 		zeigeFehlerBanner,
 		melde
@@ -128,7 +126,7 @@ export function erzeugeOmniboxStore() {
 		leuchteBildschirm,
 		leuchteRand,
 		zeigeFehlerBanner,
-		clearFehlerBanner
+		beginneScan: (q) => rueckmeldung.beginneScan(q, !!(aktiverLeser || ohneNetz.offlineAusweis))
 	});
 
 	const { reiheEin, verwirfWartende } = erzeugeOmniboxReihe({
@@ -141,7 +139,7 @@ export function erzeugeOmniboxStore() {
 		leuchteBildschirm,
 		leuchteRand,
 		zeigeFehlerBanner,
-		nenneNichtGebucht
+		nenneNichtGebucht: rueckmeldung.nenneNichtGebucht
 	});
 
 	let belegt = $derived(!!(aktiverLeser || suche.trefferlisteOffen));
@@ -179,6 +177,7 @@ export function erzeugeOmniboxStore() {
 	// ohne Netz gemerkt ist: Sonst ginge das nächste freie Buch an ihn.
 	/** @param {boolean} an */
 	function schalteSchnellrueckgabe(an) {
+		rueckmeldung.vergissNichtGebucht();
 		verwirfWartende();
 		schnellrueckgabe = an;
 		if (!an) return;

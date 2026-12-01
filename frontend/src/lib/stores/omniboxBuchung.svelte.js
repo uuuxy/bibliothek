@@ -34,7 +34,7 @@ const nichtErreicht = (/** @type {Response} */ res) => [423, 502, 503, 504].incl
  *   leuchteBildschirm: (type: string) => void,
  *   leuchteRand: (farbe: string) => void,
  *   zeigeFehlerBanner: (message: string) => void,
- *   clearFehlerBanner: () => void
+ *   beginneScan: (nummer: string) => void
  * }} theke
  */
 export function erzeugeOmniboxBuchung({
@@ -50,7 +50,7 @@ export function erzeugeOmniboxBuchung({
 	leuchteBildschirm,
 	leuchteRand,
 	zeigeFehlerBanner,
-	clearFehlerBanner
+	beginneScan
 }) {
 	// Zählt, wie oft die Theke geleert wurde (thekeLeeren.js): Eine Antwort von vorher lädt keinen
 	// Leser, öffnet keine Rückfrage und merkt keinen Ausweis mehr.
@@ -124,7 +124,7 @@ export function erzeugeOmniboxBuchung({
 		const standBeimScan = stand;
 		const ueberholt = () => stand !== standBeimScan;
 		leereHinweiszeilen();
-		clearFehlerBanner();
+		beginneScan(q);
 
 		// Der Schnappschuss entsteht vor allem Weiteren, damit Escape oder „Theke leeren" die
 		// Absicht des Scans nicht mehr ändern.

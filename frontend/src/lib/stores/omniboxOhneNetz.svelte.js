@@ -14,6 +14,7 @@ import { ordneScanEin } from '../utils/scanEinordnen.js';
  *   leseLeser: () => any,
  *   beendeSchnellrueckgabe: () => void,
  *   entferneLeser: () => void,
+ *   streicheVorDemScan: () => void,
  *   leuchteBildschirm: (type: string) => void,
  *   zeigeFehlerBanner: (message: string) => void,
  *   melde: (message: string, type?: import('./snackbars.svelte.js').ToastTyp) => void
@@ -23,6 +24,7 @@ export function erzeugeOmniboxOhneNetz({
 	leseLeser,
 	beendeSchnellrueckgabe,
 	entferneLeser,
+	streicheVorDemScan,
 	leuchteBildschirm,
 	zeigeFehlerBanner,
 	melde
@@ -91,6 +93,8 @@ export function erzeugeOmniboxOhneNetz({
 	async function speichereOfflineAktion(eintrag) {
 		const einordnung = ordneScanEin(eintrag.barcode, buchBarcodes.istBuch);
 		if (einordnung.art === 'ausweis') {
+			// Derselbe Ausweis noch einmal ist dasselbe Konto.
+			if (einordnung.nummer !== eintrag.ausweis_barcode) streicheVorDemScan();
 			merkeOfflineAusweis(einordnung.nummer);
 			return true;
 		}
@@ -101,6 +105,7 @@ export function erzeugeOmniboxOhneNetz({
 			if (einordnung.art === 'unklar') {
 				offlineAusweis = '';
 				entferneLeser();
+				streicheVorDemScan();
 			}
 			verwirfOfflineScan(einordnung);
 			return false;

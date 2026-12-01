@@ -62,6 +62,15 @@ describe('Escape an der Theke', () => {
 		}
 	});
 
+	it('nimmt die Nummern nicht gebuchter Scans weg, auch ohne offene Akte', async () => {
+		for (const leser of [MIA, null]) {
+			omniboxStore.aktiverLeser = leser;
+			omniboxStore.rueckmeldung.nenneNichtGebucht(['B-2']);
+			await escape(document.body);
+			expect(omniboxStore.rueckmeldung.fehler).toBe('');
+		}
+	});
+
 	it('in einem anderen Feld lässt es die Akte stehen', async () => {
 		omniboxStore.aktiverLeser = MIA;
 		await escape(element('input', 'ort'));

@@ -18,6 +18,7 @@
 	const darfAkte = $derived(schuelerRechte(authStore.currentUser).einsehen);
 
 	function abwaehlen() {
+		omniboxStore.rueckmeldung.vergissNichtGebucht();
 		omniboxStore.aktiverLeser = null;
 		omniboxStore.letzteFremdrueckgabe = null;
 	}

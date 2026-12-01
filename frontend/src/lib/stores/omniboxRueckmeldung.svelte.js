@@ -59,16 +59,22 @@ export function erzeugeOmniboxRueckmeldung() {
 	}
 
 	// Das Fehlerbanner hat zwei Teile. Was ein Scan meldet, verschwindet nach 6 s von selbst.
-	// Die Nummern der Scans, die eine Reihe nicht gebucht hat, bleiben stehen, bis der nächste
-	// Scan kommt: Die Rückfrage, vor der sie gescannt wurden, kann länger offen sein.
+	// Die Nummern der Scans, die eine Reihe nicht gebucht hat, bleiben mit ihrem Grund stehen,
+	// bis jede nachgescannt ist oder das Konto wechselt: Danach bekäme das Buch das nächste Kind.
 	let bannerMeldung = '';
+	let grund = '';
 	/** @type {string[]} */
 	let nichtGebucht = [];
+	// Die Nummern, die vor dem laufenden Scan dran sind: Lädt er ein anderes Konto, gehören sie
+	// zu dem davor. Leer, wenn keines offen war.
+	/** @type {string[]} */
+	let vorDemScan = [];
 
 	function zeichneBanner() {
+		if (nichtGebucht.length === 0) grund = '';
 		const nummern = nichtGebucht.map((nummer) => `„${nummer}“`).join(', ');
 		const rest = nummern ? `Gescannt und NICHT gebucht, bitte erneut scannen: ${nummern}` : '';
-		fehler = [bannerMeldung, rest].filter(Boolean).join(' · ');
+		fehler = [bannerMeldung, grund, rest].filter(Boolean).join(' · ');
 	}
 
 	function stoppeBannerUhr() {
@@ -95,14 +101,44 @@ export function erzeugeOmniboxRueckmeldung() {
 	function clearFehlerBanner() {
 		stoppeBannerUhr();
 		bannerMeldung = '';
+		vergissNichtGebucht();
+	}
+
+	// Escape, „Akte schließen“ und der Umschalter der Schnellrückgabe nehmen die Nummern weg.
+	function vergissNichtGebucht() {
 		nichtGebucht = [];
+		vorDemScan = [];
 		zeichneBanner();
 	}
 
-	// Nennt im Banner die Nummern, die eine Reihe nicht gebucht hat, zu denen, die schon dastehen.
+	// Ein Scan beginnt, die Meldung des vorigen geht. Seine Nummer fällt schon hier weg, nicht erst
+	// nach der Antwort: Stünde sie nach der Buchung noch da, gäbe der nächste Scan das Buch zurück.
+	/** @param {string} nummer @param {boolean} kontoOffen */
+	function beginneScan(nummer, kontoOffen) {
+		stoppeBannerUhr();
+		bannerMeldung = '';
+		const stelle = nichtGebucht.indexOf(nummer);
+		vorDemScan = kontoOffen ? nichtGebucht.slice(0, stelle < 0 ? undefined : stelle) : [];
+		nichtGebucht = nichtGebucht.filter((n) => n !== nummer);
+		zeichneBanner();
+	}
+
+	// Der laufende Scan hat das Konto gewechselt.
+	function streicheVorDemScan() {
+		nichtGebucht = nichtGebucht.filter((n) => !vorDemScan.includes(n));
+		zeichneBanner();
+	}
+
+	// Nennt im Banner die Nummern, die eine Reihe nicht gebucht hat, nach denen, die schon dastehen.
+	// Die Meldung des Scans davor bleibt als Grund: Lag es am Ausweis, ist noch das Konto davor offen.
 	/** @param {string[]} nummern */
 	function nenneNichtGebucht(nummern) {
-		nichtGebucht = [...nichtGebucht, ...nummern];
+		if (bannerMeldung) {
+			stoppeBannerUhr();
+			grund = bannerMeldung;
+			bannerMeldung = '';
+		}
+		nichtGebucht = [...nichtGebucht.filter((n) => !nummern.includes(n)), ...nummern];
 		zeichneBanner();
 	}
 
@@ -125,6 +161,9 @@ export function erzeugeOmniboxRueckmeldung() {
 		stoppeZeitgeber,
 		zeigeFehlerBanner,
 		clearFehlerBanner,
+		vergissNichtGebucht,
+		beginneScan,
+		streicheVorDemScan,
 		nenneNichtGebucht
 	});
 }
