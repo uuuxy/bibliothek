@@ -124,7 +124,7 @@
 						</li>
 					{/each}
 				</ul>
-			{:else if s.suche.trim().length >= 2 && !anderer}
+			{:else if s.ohneTreffer && !anderer}
 				<p class="text-xs text-on-surface-variant">Kein anderer Datensatz gefunden</p>
 			{/if}
 		</div>

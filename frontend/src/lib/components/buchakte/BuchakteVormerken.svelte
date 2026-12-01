@@ -20,6 +20,9 @@
 	let treffer = $state.raw(/** @type {any[]} */ ([]));
 	let isSearching = $state(false);
 	let suchFehler = $state('');
+	// Wozu die letzte Suche geantwortet hat. Steht im Feld etwas anderes, ist danach noch nicht
+	// gesucht, und „Keine Schüler gefunden“ wäre geraten.
+	let gesucht = $state('');
 	let notiz = $state('');
 	// Die Schülersuche läuft über die Schülerdatei (GET /api/schueler?q=), also gilt deren
 	// Recht — dasselbe, das der Server an der Route verlangt (schuelerRechte.js).
@@ -32,10 +35,13 @@
 	async function sucheLeser() {
 		treffer = [];
 		suchFehler = '';
-		if (!suche.trim()) return;
+		gesucht = '';
+		const text = suche;
+		if (!text.trim()) return;
 		isSearching = true;
 		try {
-			treffer = await sucheSchuelerFuerVormerkung(suche);
+			treffer = await sucheSchuelerFuerVormerkung(text);
+			gesucht = text;
 		} catch (e) {
 			suchFehler = fehlertext(e);
 		} finally {
@@ -146,7 +152,7 @@
 				</div>
 			{:else if suchFehler}
 				<p role="alert" class="text-sm text-error mt-2">{suchFehler}</p>
-			{:else if suche && !isSearching && treffer.length === 0}
+			{:else if gesucht && gesucht === suche}
 				<p class="text-sm text-on-surface-variant mt-2">Keine Schüler gefunden</p>
 			{/if}
 		{/if}

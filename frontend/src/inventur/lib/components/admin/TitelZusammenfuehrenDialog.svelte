@@ -130,7 +130,7 @@
 						</li>
 					{/each}
 				</ul>
-			{:else if s.suche.trim().length >= 2}
+			{:else if s.ohneTreffer}
 				<p class="text-xs text-on-surface-variant">Kein anderer Titel gefunden</p>
 			{/if}
 		</div>

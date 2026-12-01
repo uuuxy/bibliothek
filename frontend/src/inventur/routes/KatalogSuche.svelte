@@ -46,6 +46,8 @@
 	/** @type {any[]} */
 	let buecher = $state.raw([]);
 	let ladefehler = $state('');
+	// Vorher wüsste keine Suche, ob es das Buch gibt.
+	let geladen = $state(false);
 
 	// Eine Exemplarnummer, gescannt oder getippt, steht in keiner Angabe eines Titels. Der Server
 	// erkennt sie wie die Theke, auch über das Etikett von Littera; ihr Titel steht dann vorn.
@@ -92,6 +94,7 @@
 		ladefehler = '';
 		try {
 			buecher = await buecherLaden();
+			geladen = true;
 		} catch (e) {
 			// Ohne Liste sagte jede Suche „Keine Titel gefunden"; ein gescheitertes Laden ist auch
 			// keine Abmeldung (die meldet apiFetch bei 401).
@@ -112,7 +115,7 @@
 		<!-- Solange die Frage nach dem Exemplar läuft, steht noch kein „nichts gefunden". -->
 		{#if ladefehler}
 			<LadeFehler titel="Katalog nicht geladen" text={ladefehler} onerneut={ladeDaten} />
-		{:else if suche.trim() !== '' && gefilterteTitel.length === 0 && exemplar.stand !== 'laeuft'}
+		{:else if geladen && suche.trim() !== '' && gefilterteTitel.length === 0 && exemplar.stand !== 'laeuft'}
 			<SuchZustand
 				symbol="search"
 				titel="Keine Titel gefunden"

@@ -54,6 +54,67 @@ describe('erzeugeAuflagenSuche', () => {
 		vi.useRealTimers();
 	});
 
+	it('meldet „ohne Treffer“ erst nach der Antwort auf das, was im Feld steht', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([])));
+		const s = erzeugeAuflagenSuche(() => []);
+		s.suche = 'Mathe';
+		s.tippen();
+		expect(s.ohneTreffer).toBe(false);
+		await vi.advanceTimersByTimeAsync(250);
+		expect(s.ohneTreffer).toBe(true);
+
+		s.suche = 'Mathematik';
+		expect(s.ohneTreffer).toBe(false);
+		s.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		expect(s.ohneTreffer).toBe(true);
+		s.zuruecksetzen();
+		expect(s.ohneTreffer).toBe(false);
+	});
+
+	it('meldet „ohne Treffer“ nicht, wenn es einen gibt oder der Server ablehnt', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ (antwort([titel('A', 'Mathe 7', 2019)]))
+		);
+		const s = erzeugeAuflagenSuche(() => []);
+		s.suche = 'Mathe';
+		s.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		expect([s.treffer.length, s.ohneTreffer]).toEqual([1, false]);
+
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: false, status: 403 }));
+		s.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		expect([s.fehler !== '', s.ohneTreffer]).toEqual([true, false]);
+	});
+
+	// Derselbe Text noch einmal: Bis zur neuen Antwort gilt die alte nicht.
+	it('vergisst die Antwort beim Zurücksetzen, beim Leeren und nach einem Netzfehler', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([])));
+		const s = erzeugeAuflagenSuche(() => []);
+		/** @param {string} text */
+		const sucheNach = async (text) => {
+			s.suche = text;
+			s.tippen();
+			await vi.advanceTimersByTimeAsync(250);
+		};
+
+		await sucheNach('Mathe');
+		s.zuruecksetzen();
+		s.suche = 'Mathe';
+		expect(s.ohneTreffer).toBe(false);
+
+		await sucheNach('Mathe');
+		await sucheNach('M');
+		s.suche = 'Mathe';
+		expect(s.ohneTreffer).toBe(false);
+
+		await sucheNach('Mathe');
+		vi.mocked(apiFetch).mockRejectedValue(new Error('Netz weg'));
+		await sucheNach('Mathe');
+		expect([s.fehler !== '', s.ohneTreffer]).toEqual([true, false]);
+	});
+
 	it('fragt beide Hälften der Titel-Verwaltung ab', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([])));
 		const s = erzeugeAuflagenSuche(() => []);

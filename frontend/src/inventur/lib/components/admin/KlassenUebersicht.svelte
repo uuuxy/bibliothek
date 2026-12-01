@@ -114,7 +114,7 @@
 		<KlassenSuchfeld
 			bind:klassenSuche
 			bind:isKlasseDropdownOpen
-			klassen={gefilterteKlassen}
+			klassen={laedt || fehler ? null : gefilterteKlassen}
 			onSelectKlasse={(klasse) => {
 				klassenSuche = klasse;
 				isKlasseDropdownOpen = false;

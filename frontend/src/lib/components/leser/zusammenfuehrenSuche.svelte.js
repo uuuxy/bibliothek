@@ -24,6 +24,8 @@ export function erzeugeKandidatenSuche(profilId) {
 	/** @type {any[]} */
 	let treffer = $state([]);
 	let fehler = $state('');
+	// Wozu die Liste gehört. Steht im Feld schon etwas anderes, ist danach noch nicht gesucht.
+	let gesucht = $state('');
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let timer;
 	// Laufende Nummer der jüngsten Anfrage; eine Antwort mit älterer Nummer wird verworfen.
@@ -35,6 +37,7 @@ export function erzeugeKandidatenSuche(profilId) {
 		if (q.length < 2) {
 			treffer = [];
 			fehler = '';
+			gesucht = '';
 			return;
 		}
 		try {
@@ -46,9 +49,11 @@ export function erzeugeKandidatenSuche(profilId) {
 			if (meine !== nr) return;
 			treffer = liste;
 			fehler = meldung;
+			gesucht = meldung ? '' : q;
 		} catch {
 			if (meine !== nr) return;
 			treffer = [];
+			gesucht = '';
 			fehler = 'Netzwerkfehler: Die Suche hat den Server nicht erreicht';
 		}
 	}
@@ -66,6 +71,10 @@ export function erzeugeKandidatenSuche(profilId) {
 		get fehler() {
 			return fehler;
 		},
+		/** Der Server hat zu dem geantwortet, was im Feld steht, und nichts gefunden. */
+		get ohneTreffer() {
+			return gesucht !== '' && gesucht === normalisiereScan(suche) && treffer.length === 0;
+		},
 
 		// 250 ms Entprellung: Der Dialog ist eine Tastatur-Eingabe, kein Scan.
 		tippen() {
@@ -79,6 +88,7 @@ export function erzeugeKandidatenSuche(profilId) {
 			suche = '';
 			treffer = [];
 			fehler = '';
+			gesucht = '';
 		}
 	});
 }

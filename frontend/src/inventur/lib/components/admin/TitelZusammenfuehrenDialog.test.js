@@ -110,6 +110,19 @@ describe('TitelZusammenfuehrenDialog', () => {
 		]);
 	});
 
+	it('sagt „Kein anderer Titel gefunden“ erst, wenn der Server geantwortet hat', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(antwort(200, []));
+		const screen = render(TitelZusammenfuehrenDialog, {
+			props: { open: true, titel: dieser, onZusammengefuehrt: vi.fn() }
+		});
+		await fireEvent.input(screen.getByLabelText('Anderen Titel suchen'), {
+			target: { value: 'Natur' }
+		});
+		expect(screen.queryByText('Kein anderer Titel gefunden')).toBeNull();
+		await vi.advanceTimersByTimeAsync(250);
+		expect(screen.getByText('Kein anderer Titel gefunden')).toBeTruthy();
+	});
+
 	it('lässt den Titel mit ISBN bleiben und zeigt in einer Zeile, wie er danach aussieht', async () => {
 		server();
 		const { screen } = await bisZurVorschau();
