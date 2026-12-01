@@ -560,6 +560,21 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 			expect(theke.rueckmeldung.fehler).toBe('');
 		});
 
+		// Das Netz kam zurück, und derselbe Ausweis lädt jetzt sein Konto.
+		it.each([
+			['lässt der gemerkte Ausweis sie stehen, wenn er sein Konto lädt', 'A-10001', MIA, true],
+			['nimmt ein anderer Ausweis sie mit', 'A-10002', TOM, false]
+		])('%s', async (_name, nummer, leser, bleibt) => {
+			const theke = neueTheke();
+			theke.offlineAusweis = 'A-10001';
+			theke.rueckmeldung.nenneNichtGebucht(['B-2']);
+			vi.mocked(apiClient.post).mockResolvedValue(ausweis(leser));
+			await scanne(theke, nummer);
+			expect(theke.aktiverLeser?.id).toBe(leser.id);
+			expect(theke.offlineAusweis).toBe('');
+			expect(theke.rueckmeldung.fehler.includes('erneut scannen: „B-2“')).toBe(bleibt);
+		});
+
 		it('nimmt ein unklarer Scan, der das Konto schließt, sie mit', async () => {
 			const theke = await thekeMitNummern(MIA, 'B-2');
 			netzWeg();

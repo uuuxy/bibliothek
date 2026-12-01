@@ -126,7 +126,7 @@ export function erzeugeOmniboxStore() {
 		leuchteBildschirm,
 		leuchteRand,
 		zeigeFehlerBanner,
-		beginneScan: (q) => rueckmeldung.beginneScan(q, !!(aktiverLeser || ohneNetz.offlineAusweis))
+		beginneScan: (q) => rueckmeldung.beginneScan(q, aktiverLeser, ohneNetz.offlineAusweis)
 	});
 
 	const { reiheEin, verwirfWartende } = erzeugeOmniboxReihe({
