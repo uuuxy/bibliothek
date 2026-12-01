@@ -128,5 +128,6 @@ func (t *Tueren) aendereExemplarStatus(w http.ResponseWriter, r *http.Request, k
 	if imBestand, bestandErr := katalogAbfragen.IstExemplarImBestand(ctx, id); bestandErr == nil {
 		antwort["im_bestand"] = imBestand
 	}
+	t.MeldeBestellstand()
 	tuer.AntworteJSON(w, http.StatusOK, antwort)
 }

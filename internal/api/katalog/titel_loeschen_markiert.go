@@ -64,6 +64,8 @@ func (t *Tueren) MarkierteTitelLoeschen() http.HandlerFunc {
 			if ergebnis.LaufendeAusleihen > 0 {
 				t.MeldeAusleihAenderung("")
 			}
+			// Bestellte Exemplare sind mit dem Titel weg, und seine Bestellpositionen haben keinen mehr.
+			t.MeldeBestellstand()
 			tuer.AntworteJSON(antwort, http.StatusOK, ergebnis)
 		}
 	}

@@ -154,6 +154,8 @@ func (t *Tueren) bucheWarteschlangeNach(w http.ResponseWriter, r *http.Request, 
 	for _, e := range req.Eintraege {
 		antwort.Ergebnisse = append(antwort.Ergebnisse, t.bucheEintragNach(ctx, nachbuchDienst, e, absender))
 	}
+	// Ein nachgebuchter Scan holt auch ein bestelltes Exemplar aus dem Zulauf; eine Meldung je Portion.
+	t.MeldeBestellstand()
 	if zaehlbar {
 		if offenNachher, ok := t.zaehleMeldungen(ctx); ok && offenNachher != offenVorher {
 			t.meldeMeldungsstand()

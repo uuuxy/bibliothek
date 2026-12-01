@@ -54,6 +54,22 @@ var liveSignale = []liveSignal{
 			"GET /api/buecher/titel/{id}/zusammenfuehren": "Vorschau: rechnet in einer Transaktion und nimmt sie zurück",
 		},
 	},
+	{
+		// Ein bestelltes Exemplar steht im Wareneingang, bis es eingebucht ist. Freigeben, Aussondern,
+		// ein Scan und das Löschen nehmen es auch dort heraus, die Position der Bestellung über ihren
+		// Fremdschlüssel.
+		name:       "Ein bestelltes Exemplar verlässt den Zulauf (bestellstand)",
+		schreibt:   regexp.MustCompile(`(?i)\bbestellstatus\s*=\s*(NULL|CASE)|\bDELETE\s+FROM\s+buecher_(titel|exemplare)\b`),
+		sender:     []string{"(*bibliothek/internal/api/tuer.Basis).MeldeBestellstand"},
+		mindestens: 10,
+		ohneSignal: map[string]string{
+			"GET /api/buecher/titel/{id}/zusammenfuehren": "Vorschau: rechnet in einer Transaktion und nimmt sie zurück",
+			"POST /api/books":     "die Bestandskorrektur nimmt nur Exemplare im Bestand (SQLExemplarImBestand)",
+			"PUT /api/books/{id}": "die Bestandskorrektur nimmt nur Exemplare im Bestand (SQLExemplarImBestand)",
+			"POST /api/buecher/exemplare/verlust-endgueltig-loeschen": "nur Verluste einer Inventur, sie waren im Bestand",
+			"POST /api/buecher/exemplare/{id}/gefunden":               "nur Verluste einer Inventur, sie waren im Bestand",
+		},
+	},
 }
 
 // schreibtIn trifft eine Anweisung, die in eine der Tabellen schreibt.
