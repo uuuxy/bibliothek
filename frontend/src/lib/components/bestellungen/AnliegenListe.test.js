@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import AnliegenListe from './AnliegenListe.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
@@ -7,6 +7,7 @@ import { authStore } from '../../stores/authStore.svelte.js';
 vi.mock('../../apiFetch.js', () => ({
 	apiFetch: vi.fn(),
 	registriereSitzungAbgelaufenHandler: vi.fn(),
+	FRIST_MAILVERSAND_MS: 1000,
 	leseApiFehler: vi.fn(async (/** @type {any} */ res) => JSON.parse(await res.text()).error)
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
@@ -132,5 +133,144 @@ describe('AnliegenListe: ohne Recht zu bestellen', () => {
 		const { findByText, queryByRole } = render(AnliegenListe);
 		expect(await findByText('Neue Meldung')).toBeTruthy();
 		expect(queryByRole('button', { name: 'Abhaken' })).toBeNull();
+	});
+});
+
+// Die Bibliothek sucht das Buch. Eine Meldung am Treffer trägt es, eine ohne Buch nicht.
+describe('AnliegenListe: das Buch der Meldung', () => {
+	/** @param {Record<string, any>[]} zeilen */
+	async function liste(...zeilen) {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () =>
+					zeilen.map((z, i) => ({
+						id: `m${i}`,
+						art: 'meldung',
+						titel_text: 'Markl Biologie 2',
+						klasse: '8G3',
+						von: 'A. Beispiel',
+						erstellt_am: '2026-12-01T08:00:00Z',
+						...z
+					}))
+			})
+		);
+		const s = render(AnliegenListe);
+		return await s.findAllByRole('listitem');
+	}
+
+	it('zeigt am Buch das Cover, ohne Buch das Symbol', async () => {
+		const [mit, ohne] = await liste(
+			{ titel_id: 't1', isbn: '9783120000001', cover_url: 'https://c.invalid/m.jpg' },
+			{ titel_text: 'Beamer in Raum 12' }
+		);
+		expect(
+			within(mit).getByRole('button', { name: 'Cover von Markl Biologie 2 anzeigen' })
+		).toBeTruthy();
+		expect(mit.querySelector('img')?.getAttribute('src')).toContain('isbn=9783120000001');
+		expect(within(ohne).queryByRole('button', { name: /^Cover von/ })).toBeNull();
+		expect(ohne.querySelector('[data-icon="menu_book"]')).not.toBeNull();
+	});
+
+	// Ein Buch ohne Cover ist ein Buch: der Anfangsbuchstabe, nicht das Symbol.
+	it('zeigt am Buch ohne Cover den Platzhalter', async () => {
+		const [zeile] = await liste({ titel_id: 't1' });
+		expect(
+			within(zeile)
+				.getByRole('button', { name: /^Cover von/ })
+				.textContent?.trim()
+		).toBe('M');
+		expect(zeile.querySelector('[data-icon="menu_book"]')).toBeNull();
+	});
+
+	it('nennt Klasse, Person, Tag und was nicht stimmt', async () => {
+		const [zeile] = await liste({ kommentar: 'falsche Auflage' });
+		expect(zeile.textContent?.replace(/\s+/g, ' ')).toContain(
+			'Klasse 8G3 · A. Beispiel · 01.12.2026 · „falsche Auflage"'
+		);
+	});
+
+	// Die Klasse ist am Formular freiwillig.
+	it('lässt die Klasse weg, wenn keine angegeben ist', async () => {
+		const [zeile] = await liste({ klasse: '' });
+		expect(zeile.textContent).not.toContain('Klasse');
+		expect(zeile.textContent).toContain('A. Beispiel');
+	});
+});
+
+// Beim Abhaken schreibt die Bibliothek der Lehrkraft eine Notiz (NotizZeile); sie geht mit der Mail
+// hinaus. Die Zeile steht unter der Meldung, zu der sie gehört.
+describe('AnliegenListe: Abhaken mit Notiz', () => {
+	const ZEILEN = ['Markl Biologie 2', 'Natura 7'].map((titel_text, i) => ({
+		id: `m${i}`,
+		art: 'meldung',
+		titel_text,
+		klasse: '8G3',
+		erstellt_am: '2026-12-01T08:00:00Z'
+	}));
+	/** @type {(wert: any) => void} */
+	let antworte = () => {};
+
+	async function liste() {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockImplementation(
+			/** @type {any} */ (
+				(/** @type {string} */ url) =>
+					String(url).endsWith('/erledigen')
+						? new Promise((fertig) => (antworte = fertig))
+						: Promise.resolve({ ok: true, status: 200, json: async () => ZEILEN })
+			)
+		);
+		const s = render(AnliegenListe);
+		const [erste] = await s.findAllByRole('button', { name: 'Abhaken' });
+		await fireEvent.click(erste);
+		return s;
+	}
+	const FELD = 'Notiz für die Mail an die Lehrkraft';
+
+	it('schickt die Notiz mit, zeigt währenddessen den Ladekreis und nimmt die Zeile heraus', async () => {
+		const s = await liste();
+		await fireEvent.input(s.getByLabelText(FELD), { target: { value: 'kommt im Januar' } });
+		const senden = s.getByRole('button', { name: 'Erledigt & Mail senden' });
+		await fireEvent.click(senden);
+
+		const ruf = vi.mocked(apiFetch).mock.calls.find(([url]) => String(url).endsWith('/erledigen'));
+		expect(ruf?.[0]).toBe('/api/anliegen/m0/erledigen');
+		expect(JSON.parse(/** @type {any} */ (ruf?.[1]).body)).toEqual({ notiz: 'kommt im Januar' });
+		expect(senden.textContent).not.toContain('Erledigt');
+		expect(/** @type {HTMLButtonElement} */ (senden).disabled).toBe(true);
+
+		antworte({ ok: true, status: 200, json: async () => ({ mail: 'versendet' }) });
+		await waitFor(() => expect(s.queryByText('Markl Biologie 2')).toBeNull());
+		expect(s.getByText('Natura 7')).toBeTruthy();
+	});
+
+	// Während die eine Meldung hinausgeht, kann die nächste schon geöffnet sein: Ihr Knopf wartet,
+	// zeigt aber keinen Ladekreis, und „Abbrechen" ist nie gesperrt.
+	it('sperrt an der nächsten Zeile das Senden, nicht das Abbrechen', async () => {
+		const s = await liste();
+		await fireEvent.click(s.getByRole('button', { name: 'Erledigt & Mail senden' }));
+		await fireEvent.click(s.getByRole('button', { name: 'Abhaken' }));
+
+		const senden = /** @type {HTMLButtonElement} */ (
+			s.getByRole('button', { name: 'Erledigt & Mail senden' })
+		);
+		expect(senden.disabled).toBe(true);
+		await fireEvent.click(s.getByRole('button', { name: 'Abbrechen' }));
+		expect(s.queryByLabelText(FELD)).toBeNull();
+	});
+
+	it('beginnt jede Zeile mit leerer Notiz und lässt höchstens 500 Zeichen zu', async () => {
+		const s = await liste();
+		const feld = /** @type {HTMLInputElement} */ (s.getByLabelText(FELD));
+		expect(feld.maxLength).toBe(500);
+		expect(feld.placeholder).toBe(FELD);
+		await fireEvent.input(feld, { target: { value: 'für die erste' } });
+		await fireEvent.click(s.getByRole('button', { name: 'Abbrechen' }));
+		const knoepfe = s.getAllByRole('button', { name: 'Abhaken' });
+		await fireEvent.click(knoepfe[1]);
+		expect(/** @type {HTMLInputElement} */ (s.getByLabelText(FELD)).value).toBe('');
 	});
 });

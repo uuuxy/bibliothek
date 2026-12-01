@@ -1,0 +1,101 @@
+<script module>
+	// Wo der Text beginnt: 40 px Bild und 16 px Abstand. Was unter der Zeile steht und zu ihr gehört,
+	// rückt ebenso weit ein (bestellungen/NotizZeile).
+	export const TEXTBEGINN = 'pl-14';
+</script>
+
+<script>
+	/**
+	 * @component BuchZeile
+	 * Eine Listenzeile, in der zu einem Buch etwas ansteht: die Arbeitslisten des Bestellwesens
+	 * (Klassensatz-Reservierungen, Meldungen) und die eigenen im Kollegiums-Portal. Gesucht wird
+	 * das Buch, im Regal wie beim Büchertausch; wer es will, steht gleich darunter. Also, nach dem
+	 * Material-3-„list item":
+	 *  - links das Cover (ZeilenBild), ohne Buch ein Symbol im selben Platz,
+	 *  - Headline = Titel (body-large 16), dazu ein Chip für die Art,
+	 *  - Supporting = Klasse (betont, immer vorn) · Nebentext · Zitat, dazu der Stand als Chip. Der
+	 *    Text bricht um: Was eine Lehrkraft meldet, steht sonst nirgends ganz,
+	 *  - rechts die Anzahl groß (title-large 22) mit Beschriftung darunter,
+	 *  - ganz rechts die Aktion als Snippet; die Liste entscheidet, was dort steht.
+	 *
+	 * Niedrige Zeilen stehen mittig, hohe oben („Leading element alignment (vertical) when height
+	 * is 88dp or taller: Top"): Jeder Teil ist wenigstens so hoch wie das Cover und darin mittig.
+	 * Bleiben Bild und Text weniger als 320 px, rutschen Anzahl und Aktion unter sie. Ohne
+	 * Container-Abfrage: In einem Container stünde die Großansicht des Covers (position: fixed) in
+	 * älteren Browsern an der falschen Stelle.
+	 *
+	 * @prop {string} titel - das Buch; daraus auch der Name des Covers und sein Platzhalter
+	 * @prop {string} [vorsatz] - steht in der Headline vor dem Titel („Meldung: ")
+	 * @prop {string} [klasse]
+	 * @prop {string} [neben] - Person · Datum, nach der Klasse
+	 * @prop {string} [notiz] - Zitat der Lehrkraft, hinter dem Nebentext
+	 * @prop {string} [coverUrl]
+	 * @prop {string} [isbn]
+	 * @prop {boolean} [ohneBuch] - die Zeile gehört zu keinem Titel des Katalogs
+	 * @prop {{ text: string, ton?: string, tip?: string }} [chip] - Stand, hinter dem Nebentext
+	 * @prop {{ text: string, ton?: string }} [art] - Chip an der Headline (Wunsch / Meldung)
+	 * @prop {number} [anzahl]
+	 * @prop {import('svelte').Snippet} [aktion]
+	 */
+	import StatusChip from './StatusChip.svelte';
+	import ZeilenBild from './ZeilenBild.svelte';
+
+	/** @type {{ titel: string, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet }} */
+	let {
+		titel,
+		vorsatz = '',
+		klasse = '',
+		neben = '',
+		notiz = '',
+		coverUrl = '',
+		isbn = '',
+		ohneBuch = false,
+		chip = undefined,
+		art = undefined,
+		anzahl = undefined,
+		aktion = undefined
+	} = $props();
+
+	const rest = $derived([neben, notiz ? `„${notiz}"` : ''].filter(Boolean).join(' · '));
+</script>
+
+<li class="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
+	<div class="flex min-w-0 grow basis-80 items-start gap-4">
+		<div class="w-10 shrink-0">
+			<ZeilenBild {titel} {coverUrl} {isbn} symbol={ohneBuch ? 'menu_book' : ''} />
+		</div>
+		<div class="flex min-h-14 min-w-0 flex-1 flex-col justify-center">
+			<p class="flex items-center gap-2 text-body-large-emphasized text-on-surface">
+				<span class="truncate">{vorsatz}{titel}</span>
+				{#if art}<StatusChip text={art.text} ton={art.ton ?? 'neutral'} />{/if}
+			</p>
+			<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-surface-variant">
+				<span class="min-w-0 wrap-break-word">
+					{#if klasse}
+						<span class="text-body-medium-emphasized text-on-surface">Klasse {klasse}</span>
+					{/if}
+					{klasse && rest ? `· ${rest}` : rest}
+				</span>
+				{#if chip}<StatusChip
+						text={chip.text}
+						ton={chip.ton ?? 'neutral'}
+						tip={chip.tip ?? ''}
+					/>{/if}
+			</p>
+		</div>
+	</div>
+	{#if anzahl != null || aktion}
+		<div class="ml-auto flex min-h-14 flex-wrap items-center justify-end gap-x-4 gap-y-2">
+			{#if anzahl != null}
+				<!-- Feste Breite, damit die Zahlen aller Zeilen bündig stehen (tabular-nums). -->
+				<div class="w-24 text-right">
+					<p class="text-lg font-semibold tabular-nums leading-tight text-on-surface">{anzahl}</p>
+					<p class="text-label-small text-on-surface-variant">
+						{anzahl === 1 ? 'Exemplar' : 'Exemplare'}
+					</p>
+				</div>
+			{/if}
+			{@render aktion?.()}
+		</div>
+	{/if}
+</li>

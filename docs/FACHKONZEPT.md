@@ -232,7 +232,8 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
   (`?schlagwort_id=`, Liste über `…/katalog/filter`, §13); gibt es mehr als 50 Treffer, sagt
   das Portal über den Kopf `X-Treffer-Gesamt` „50 von 312 Treffern. Ein Suchwort grenzt ein.“
 - Die Bibliothek arbeitet die Schlange unter Bestellungen → Klassensatz-Reservierungen
-  ab: je Zeile Anfragende(r) mit Namen und der aktuelle Regal-Bestand („N verfügbar“).
+  ab: je Zeile vorn das Cover, betont die Klasse, Anfragende(r) mit Namen und der aktuelle
+  Regal-Bestand („N verfügbar“).
   „Abschließen“ beendet den Vorgang nach der physischen Übergabe — die Ausleihe selbst
   läuft über die normalen Wege (Theke je Schüler oder Lehrer-Handapparat).
 - **Die Abschluss-Notiz hat zwei Rückwege neben der Bereit-Mail** (scheitert die Mail oder
@@ -288,6 +289,11 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   Beschreibung ist Pflicht, im Formular und am Server (`internal/api/portal/anliegen.go`). Am Treffer
   gemeldet, trägt die Meldung außer dem Text den Titel (`lehrer_anliegen.titel_id`). Gibt es ihn beim
   Absenden oder später nicht mehr, bleibt die Meldung mit ihrem Text.
+- **Vorn in der Zeile steht das Buch, nicht die Klasse** (`ui/BuchZeile`): in den Meldungen, den
+  Klassensatz-Reservierungen (§4.2) und den eigenen Listen des Portals das Cover, ohne Buch ein Symbol im
+  selben Platz. Gesucht wird das Buch, im Regal wie beim Büchertausch; welche Klasse es will, steht
+  betont am Anfang der zweiten Zeile. Was eine Lehrkraft meldet, bricht um und wird nicht gekürzt: Es
+  steht nur in dieser Liste.
 - **Einen Buchwunsch gibt es nicht.** Gemeint wäre damit in aller
   Regel eine Reservierung („Markl 2 für die 8G3"); sie geht über die Suche (§4.2), die auch
   Lernmittel und bestellte Titel findet. `POST /api/anliegen` nimmt nur Meldungen an.

@@ -6,9 +6,10 @@
 	 * der Bereit-Mail, könnte niemand nachschlagen, was zugesagt war, sobald die Mail
 	 * scheitert oder die Adresse fehlt (Reservierung ohne Konto).
 	 *
-	 * @typedef {{ id: string, titel_name: string, klasse: string, anzahl: number,
-	 *   erledigt_notiz?: string, erledigt_am?: string }} Erledigte
+	 * @typedef {{ id: string, titel_name: string, isbn?: string, cover_url?: string,
+	 *   klasse: string, anzahl: number, erledigt_notiz?: string, erledigt_am?: string }} Erledigte
 	 */
+	import BuchZeile from '../ui/BuchZeile.svelte';
 
 	/** @type {{ erledigte: Erledigte[] }} */
 	let { erledigte } = $props();
@@ -23,22 +24,16 @@
 		<h3 class="text-title-medium text-on-surface">Zuletzt bereitgestellt</h3>
 		<ul class="divide-y divide-outline-variant">
 			{#each juengste as r (r.id)}
-				<li class="flex items-start justify-between gap-4 py-2 text-sm">
-					<div class="min-w-0 flex-1">
-						<p class="truncate text-on-surface">
-							{r.titel_name}
-							<span class="text-on-surface-variant">· Klasse {r.klasse} · {r.anzahl} Stück</span>
-						</p>
-						{#if r.erledigt_notiz}
-							<p class="mt-0.5 text-xs italic text-on-surface-variant">
-								Notiz: „{r.erledigt_notiz}"
-							</p>
-						{/if}
-					</div>
-					{#if r.erledigt_am}
-						<span class="shrink-0 text-xs text-on-surface-variant">{r.erledigt_am}</span>
-					{/if}
-				</li>
+				<BuchZeile
+					titel={r.titel_name}
+					coverUrl={r.cover_url}
+					isbn={r.isbn}
+					klasse={r.klasse}
+					neben={[r.erledigt_am, r.erledigt_notiz && `Notiz: „${r.erledigt_notiz}"`]
+						.filter(Boolean)
+						.join(' · ')}
+					anzahl={r.anzahl}
+				/>
 			{/each}
 		</ul>
 	</div>
