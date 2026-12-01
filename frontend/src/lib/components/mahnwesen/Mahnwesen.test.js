@@ -1,9 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import Mahnwesen from './Mahnwesen.svelte';
 import { apiFetch, apiGet } from '../../apiFetch.js';
 import { bescheideStore } from '../../stores/bescheide.svelte.js';
 import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
+import { authStore } from '../../stores/authStore.svelte.js';
 import { offlineSync } from '../../stores/offlineSync.svelte.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -99,5 +101,41 @@ describe('Mahnwesen', () => {
 		expect(mahnwesenStore.daten).toBe(null);
 		expect([...bescheideStore.liste, ...bescheideStore.ausstehend]).toEqual([]);
 		expect(bescheideStore.ladefehler).toContain('Keine Berechtigung');
+	});
+
+	// Das Fenster nennt Namen, Bücher und Beträge. Scheitert nur das Nachladen, bleibt es: Darin
+	// stehen Beträge, die jemand gerade eingetragen hat.
+	it.each([
+		['ohne das Recht geht ein offener Bescheid mit', 403, false],
+		['bei einer Störung bleibt ein offener Bescheid stehen', 500, true]
+	])('%s', async (_name, status, bleibt) => {
+		mahnwesenStore.verwirf();
+		bescheideStore.verwirf();
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		const gestoert = () => new Response('{"error":"Störung"}', { status: 500 });
+		vi.mocked(apiFetch).mockImplementation(async () => /** @type {any} */ (gestoert()));
+		vi.mocked(apiGet).mockImplementation(async (url) => {
+			if (url === '/api/bescheide') return [];
+			if (url === '/api/bescheide/ausstehend')
+				return [{ schueler_id: 's1', schueler_name: 'Mia Muster', klasse: '07A', land: true }];
+			return { schueler_name: 'Mia Muster', fehlende_angaben: [], positionen: [], ausleihen: [] };
+		});
+		mahnwesenStore.stufenFilter = 'Schadensersatz';
+		const seite = render(Mahnwesen);
+		(await seite.findByRole('button', { name: 'Bescheid erstellen' })).click();
+		await seite.findByText('Schadensersatz-Bescheid für Mia Muster');
+
+		vi.mocked(apiFetch).mockImplementation(
+			async () => /** @type {any} */ (new Response('{"error":"nein"}', { status }))
+		);
+		vi.mocked(apiGet).mockImplementation(() =>
+			Promise.reject(Object.assign(new Error('nein'), { status }))
+		);
+		await leitung.holeNeu();
+		await tick();
+		const titel = seite.queryByText('Schadensersatz-Bescheid für Mia Muster');
+		expect(!!titel).toBe(bleibt);
+		mahnwesenStore.verwirf();
+		authStore.currentUser = null;
 	});
 });

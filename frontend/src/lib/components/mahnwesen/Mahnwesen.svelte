@@ -41,7 +41,11 @@
 		if (offlineSync.wartendeAnzahl > 0) return true;
 		const kam = await mahnwesenStore.lade({ still: true });
 		// Ist das Recht entzogen, ist die Liste leer; die Forderungen daneben verlangen dasselbe.
-		if (!mahnwesenStore.daten) await bescheideStore.lade();
+		if (!mahnwesenStore.daten) {
+			await bescheideStore.lade();
+			// Auch ein offener Bescheid geht: Er nennt Namen, Bücher und Beträge.
+			if (!bescheideStore.geladen) bescheidFuer = '';
+		}
 		return kam;
 	}
 
