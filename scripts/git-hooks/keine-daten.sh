@@ -15,6 +15,9 @@ bekanntes_format() {
 	*.sh | *.py | *.json | *.yml | *.yaml | *.properties | *.ttf | *.woff2 | *.svg) return 0 ;;
 	frontend/index.html | frontend/src/assets/*.png | */schriften/*.txt | */testdata/*.xml) return 0 ;;
 	scripts/deadcode_baseline.txt | scripts/git-hooks/pre-* | scripts/git-hooks/commit-msg) return 0 ;;
+	# Die Hilfe im Programm, nur diese zwei Ordner. Den Inhalt eines Bilds liest hier niemand: Aufgenommen
+	# wird an einer Wegwerf-Instanz mit erfundenen Namen (docs/SECURITY.md).
+	frontend/src/lib/components/hilfe/bilder/*.webp | frontend/src/lib/components/hilfe/text/*.txt) return 0 ;;
 	scripts/git-hooks/nie-oeffentlich.pl) return 0 ;;
 	.gitignore | */.gitignore | .dockerignore | .env.example | */.npmrc | */.prettierrc | .git-blame-ignore-revs) return 0 ;;
 	.github/codeowners | dockerfile | license) return 0 ;;
