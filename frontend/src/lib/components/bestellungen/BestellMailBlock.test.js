@@ -163,7 +163,11 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 	// Der Block der Bestätigung behauptete nach einem gescheiterten Versand weiter, der Link
 	// sei mit der Bestellmail rausgegangen.
 	it('der Block der Bestätigung behauptet nicht, der Link sei mit der Mail rausgegangen', () => {
-		const screen = render(BestellStatusBlock, { b: gescheitert, onAktualisieren: async () => {} });
+		const screen = render(BestellStatusBlock, {
+			b: gescheitert,
+			darfAendern: true,
+			onAktualisieren: async () => {}
+		});
 
 		expect(screen.queryByText(/ging mit der Bestellmail raus/)).toBeNull();
 		expect(screen.getByText(/Der Händler hat den Bestätigungs-Link nicht erhalten/)).toBeTruthy();
@@ -172,7 +176,11 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 	// Nach dem Wareneingang fehlt der Hinweis zur Mail; den Link hat der Händler trotzdem nicht.
 	it('nach der Lieferung auf anderem Weg nennt der Block den Link weiter als nicht erhalten', () => {
 		const geliefert = { ...gescheitert, mail_gescheitert_am: undefined };
-		const screen = render(BestellStatusBlock, { b: geliefert, onAktualisieren: async () => {} });
+		const screen = render(BestellStatusBlock, {
+			b: geliefert,
+			darfAendern: true,
+			onAktualisieren: async () => {}
+		});
 
 		expect(screen.queryByText(/ging mit der Bestellmail raus/)).toBeNull();
 		expect(screen.getByText(/Der Händler hat den Bestätigungs-Link nicht erhalten/)).toBeTruthy();
@@ -221,6 +229,7 @@ describe('BestellStatusBlock: die Quittung', () => {
 				bestaetigt_am: '2026-10-12T10:00:00Z',
 				bestaetigt_durch: durch
 			}),
+			darfAendern: true,
 			onAktualisieren: async () => {}
 		});
 
@@ -229,7 +238,11 @@ describe('BestellStatusBlock: die Quittung', () => {
 	// Änderung an ihm auch seine Knöpfe vor.
 	it('erscheint in einer Region, die vorher schon dasteht', async () => {
 		const offen = /** @type {any} */ ({ id: 'b1', mit_bestaetigung: true, link_aktiv: true });
-		const screen = render(BestellStatusBlock, { b: offen, onAktualisieren: async () => {} });
+		const screen = render(BestellStatusBlock, {
+			b: offen,
+			darfAendern: true,
+			onAktualisieren: async () => {}
+		});
 		const region = screen.getByRole('status');
 		expect(region.textContent?.trim()).toBe('');
 		expect(
