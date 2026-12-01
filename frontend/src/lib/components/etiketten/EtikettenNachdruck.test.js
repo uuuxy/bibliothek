@@ -61,3 +61,22 @@ describe('Fehlende Etiketten: Suche nach einem gescannten Etikett', () => {
 		});
 	});
 });
+
+// Zwischen Tippen und Anfrage liegen 300 ms. „Kein Exemplar … passt zu“ nennt das Suchwort und stünde
+// sonst zu einem Wort da, nach dem noch niemand gefragt hat.
+describe('Fehlende Etiketten: der Leerzustand', () => {
+	it('gilt der Suche davor und geht mit dem nächsten Tastendruck', async () => {
+		vi.mocked(apiGet).mockReset();
+		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>
+			url.includes('/anzahl') ? { anzahl: 0 } : []
+		);
+		render(EtikettenNachdruck);
+		await screen.findByText(/Für alle Exemplare wurden Etiketten gedruckt/);
+
+		await fireEvent.input(screen.getByRole('searchbox', { name: 'Exemplare filtern' }), {
+			target: { value: 'Mathe' }
+		});
+		expect(screen.queryByText(/passt zu/)).toBeNull();
+		expect(await screen.findByText(/Kein Exemplar ohne Etikett passt zu „Mathe"/)).toBeTruthy();
+	});
+});

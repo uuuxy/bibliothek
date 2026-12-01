@@ -304,3 +304,17 @@ describe('Benutzerliste: nach einem Fehler neu laden', () => {
 		expect(within(dialog).getByRole('alert').textContent).toContain('Keine Verbindung zum Server');
 	});
 });
+
+// Vor der Antwort weiß niemand, ob es Benutzer gibt.
+describe('Benutzerliste: solange sie lädt', () => {
+	it('steht auch im ersten Bild nicht „Keine Benutzer gefunden“ da', () => {
+		vi.mocked(apiFetch).mockImplementation(() => new Promise(() => {}));
+		const beobachter = new MutationObserver(() => {});
+		beobachter.observe(document.body, { childList: true, subtree: true });
+		const screen = render(Konten);
+		const wiederWeg = beobachter.takeRecords().flatMap((r) => [...r.removedNodes]);
+		beobachter.disconnect();
+		const gesehen = [screen.container, ...wiederWeg].map((n) => n.textContent ?? '');
+		expect(gesehen.filter((text) => text.includes('Keine Benutzer gefunden'))).toEqual([]);
+	});
+});

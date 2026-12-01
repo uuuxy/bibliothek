@@ -22,7 +22,7 @@
 
 	/** @type {any[]} */
 	let konten = $state.raw([]);
-	let laedt = $state(false);
+	let laedt = $state(true);
 	let suchtext = $state('');
 
 	/** @type {string | null} */
