@@ -50,6 +50,7 @@ export const ICON_NAMEN = /** @type {const} */ ([
 	'fact_check',
 	'folder_open',
 	'group',
+	'help',
 	'hide_image',
 	'id_card',
 	'image',

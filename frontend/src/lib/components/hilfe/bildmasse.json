@@ -1,0 +1,13 @@
+{
+	"balken-unbekannt": [484, 48],
+	"balken-nichtgebucht": [566, 48],
+	"balken-limit": [752, 48],
+	"fenster-forderung": [448, 322],
+	"fenster-helfer": [448, 344],
+	"zeile-klasse": [576, 44],
+	"zeile-doppelt": [576, 44],
+	"zeile-auflage": [576, 56],
+	"farbe-gruen": [1180, 660],
+	"farbe-orange": [1180, 660],
+	"farbe-rot": [1180, 660]
+}

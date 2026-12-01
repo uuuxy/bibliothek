@@ -1,0 +1,188 @@
+# Ausleihe (Theke) | kiosk | barcode_scanner
+> Ausgeben, zurücknehmen und alles, was am Tresen vorkommt
+## Ein Buch ausleihen | Ausleihe | perform_actions
+~ verleihen, ausgeben, verbuchen, Entlehnung
+@ klick ausleihen
+1. Scanne den Ausweis. Die Akte öffnet sich.
+2. Scanne das Buch. Unten steht: „… ausgeliehen an …“.
+3. Der Nächste ist dran: Scanne einfach seinen Ausweis.
+! Falsches Buch gescannt: Scanne es noch einmal. Dann ist es zurückgegeben.
+! Ausweis … ist nicht registriert: Das Programm kennt die Nummer nicht. Such den Leser mit dem Namen.
+! Buchexemplar-Barcode … wurde nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Buch zur Seite und frag nach. [bild balken-unbekannt]
+! Gescannt und NICHT gebucht: Vor diesen Büchern gab es einen Fehler. Scanne die genannten Nummern noch einmal. [bild balken-nichtgebucht]
+! Ausleihlimit von … Büchern überschritten: Der Leser hat schon so viele Bücher, wie erlaubt sind. Erst muss eines zurück. Schulbücher zählen nicht mit. [bild balken-limit]
+* Es klingt mit zwei Tönen abwärts. Die Frist rechnet das Programm.
+* Als Helfer siehst du vom Leser nur Bild, Name, Klasse und Konto-Status. Die Liste seiner Bücher siehst du nicht.
+## Ein Buch zurücknehmen | Ausleihe | perform_actions
+~ Rückgabe, abgeben, zurückgeben
+@ klick zuruecknehmen
+1. Scanne das Buch. Einen Ausweis brauchst du nicht.
+2. Unten steht: „… erfolgreich zurückgegeben“. Die Akte des Lesers geht auf.
+3. Drück Escape, bevor du weiter scannst. Das Kreuz in der Akte geht auch.
+- Buch zurückgeben: Der Pfeil an der Buchzeile in der Akte. Für ein Buch, das sich nicht scannen lässt. {view_students}
+! Escape vergessen: Solange die Akte offen ist, leiht ein Scan aus. Ein Buch, das niemand hat, geht dann an diesen Leser. Scanne es noch einmal, dann ist es zurück.
+! Es klingt abwärts: Das Buch wurde ausgeliehen. Scanne es noch einmal.
+! Dieses Buchexemplar ist aktuell nicht ausgeliehen: Niemand hat das Buch. Stell es ins Regal.
+! Buch reaktiviert, die Forderung ist storniert: Das Buch war als verloren oder beschädigt gemeldet. Jetzt ist es wieder im Bestand. Du musst nichts tun.
+* Es klingt mit zwei Tönen aufwärts.
+* Für einen ganzen Stapel gibt es „Viele Bücher zurücknehmen“.
+## Viele Bücher zurücknehmen | Ausleihe › Schnellrückgabe | perform_actions
+~ Stapel, Rückgabetisch, Schnellrückgabe, Bücherstapel
+@ klick stapel
+1. Klick rechts neben dem Scanfeld auf „Schnellrückgabe“.
+2. Scanne ein Buch nach dem anderen. Unten steht jedes Mal: „… zurückgegeben, war bei …“
+3. Klick am Ende noch einmal auf „Schnellrückgabe“.
+! Dieses Buchexemplar ist aktuell nicht ausgeliehen: Niemand hat das Buch. Stell es ins Regal.
+* Solange „Schnellrückgabe“ an ist, wird nichts ausgeliehen, und keine Akte geht auf.
+* Auch Escape und jeder Ausweis schalten sie aus.
+## Leser ohne Ausweis | Ausleihe › Scannen oder Leser und Bücher suchen | perform_actions
+~ Ausweis vergessen, Name eingeben
+@ klick ohneausweis
+1. Tipp den Namen in das Scanfeld. Ein Teil genügt.
+2. Klick auf den richtigen Leser. Achte auf die Klasse.
+* Vorname, Nachname und Ausweisnummer gehen, die Reihenfolge ist egal. Nach der Klasse kannst du hier nicht suchen.
+* Ohne Maus: Pfeil nach unten, dann Enter.
+## Akte schließen | Ausleihe | perform_actions
+~ nächster, leeren, Leser schließen
+@ klick akteschliessen
+1. Klick auf das Kreuz in der Akte. Oder drück Escape.
+- Escape: Schließt die Akte und leert das Scanfeld.
+- Akte schließen: Das Kreuz in der Akte. Bei Helfern heißt es „Leser schließen“.
+* Kommt gleich der nächste Leser, musst du nichts schließen: Sein Ausweis öffnet seine Akte.
+* Nach 5 Minuten ohne Eingabe schließt sich die Akte von selbst (einstellbar).
+## Verlängern | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | extend_loans+view_students
+~ Frist verlängern, länger behalten
+@ klick verlaengern
+1. Scanne den Ausweis oder tipp den Namen.
+2. Klick an der Buchzeile auf das Kalenderzeichen mit dem Plus.
+3. Unten steht das neue Datum: „Verlängert bis …“.
+- Ausleihe verlängern: Das Kalenderzeichen mit dem Plus. Zeigst du darauf, steht da „Um die Standard-Leihfrist verlängern“.
+! Die Ausleihe ist gesperrt und lässt sich nicht verlängern: Der Leser ist gesperrt. Das Datum bleibt, wie es ist.
+* Gerechnet wird ab dem alten Datum. Ist das Buch überfällig, ab heute.
+* Du kannst mehrmals verlängern, auch Schulbücher und Geräte.
+* Lehrkräfte leihen ohne Frist. An ihren Büchern gibt es das Zeichen nicht.
+## Rückgabedatum ändern | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | extend_loans+view_students
+~ Frist ändern, Datum, Fälligkeit
+@ klick datum
+1. Klick auf den Stift neben dem Datum („Rückgabedatum ändern“).
+2. Trag das neue Datum ein. Oder klick auf das Kalenderzeichen, dann auf den Tag und auf „OK“.
+3. Klick auf den Haken („Speichern“). Das Kreuz daneben bricht ab.
+4. Unten steht: „Rückgabedatum auf … gesetzt“.
+! Das Rückgabedatum liegt vor dem Tag der Ausleihe: Wähl ein späteres Datum.
+* Es gilt genau der Tag, den du einträgst. Wochenenden und Ferien prüft das Programm hier nicht.
+* Zeigst du auf das Datum, steht da „Geliehen am …“, bei einem überfälligen Buch „Überfällig, geliehen am …“.
+## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | edit_students
+~ Buch verloren, Buch kaputt, Wasserschaden, beschädigt, Ersatz
+@ klick schaden
+1. Klick an der Buchzeile auf das rote Dreieck („Verlust oder Schaden melden“).
+2. Wähl „Verloren, nicht zurückgegeben“ oder „Beschädigt zurückgegeben“.
+3. Trag den Grund ein und prüf den Ersatzbetrag.
+4. Klick auf „Melden“. Unten steht: „Verlust oder Schaden gebucht …“
+= Was ist passiert?: Verloren oder beschädigt.
+= Grund: Ein paar Worte, zum Beispiel „Wasserschaden“.
+= Ersatzbetrag: Das Programm schlägt ihn vor, du kannst ihn ändern. Für Geräte gibt es keinen Vorschlag.
+! Das Buch taucht wieder auf: Scanne es an der Theke. Dann ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
+* Die Ausleihe ist damit beendet, das Buch ist ausgesondert. Die Forderung steht unter „Gebühren & Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Brief an die Eltern ist ein eigener Schritt.
+* Bei Lehrkräften entsteht keine Forderung.
+## Geräte ausgeben und zurücknehmen | Ausleihe | perform_actions
+~ Laptop, Tablet, iPad, Beamer, Zubehör
+@ klick geraet
+1. Scanne den Ausweis.
+2. Scanne das Gerät (Nummer mit G-).
+3. Prüf im Fenster „Zubehör prüfen“, ob alles da ist. Die Haken stehen schon da.
+4. Klick auf „Alles vollständig, weiter“. Unten steht: „… ausgeliehen an …“.
+! Es fehlt etwas: Klick auf „Abbrechen“. Es wird nichts gebucht.
+! Gerät ist aktuell gesperrt: Es ist defekt gemeldet. Freigeben unter Medienkatalog › Geräte.
+! Bitte scannen Sie zuerst einen Ausweis: Niemand hat das Gerät, und es ist keine Akte offen. Scanne erst den Ausweis.
+* Zurücknehmen geht ohne Ausweis: Gerät scannen, Zubehör prüfen, „Alles vollständig, weiter“. Danach Escape.
+* Ein Gerät ohne Zubehör ist nach dem Scan gleich gebucht, ohne Fenster.
+## Lehrkräfte | Ausleihe | perform_actions
+~ Lehrer, Kollegium, Dauerleihe, Klassensatz ausgeben
+@ klick lehrkraft
+1. Scanne den Ausweis oder tipp den Namen. Unten steht: „Geladen: …“.
+2. Scanne die Bücher.
+3. In der Zeile steht „Dauerleihe“ statt eines Datums.
+* Lehrkräfte leihen ohne Frist. Sie werden nicht gemahnt und nicht gesperrt, „Kollegen sperren“ ist aus.
+* Zurücknehmen geht wie bei Schülern: Buch scannen.
+## Ein Buch ist vorgemerkt | Ausleihe | perform_actions
+~ reserviert, Vormerkung, Abholfach
+@ klick vorgemerkt
+1. Scanne das Buch, das zurückkommt.
+2. Lies im roten Fenster „Achtung! Vorgemerkt!“, für wen es ist.
+3. Leg das Buch ins Abholfach, nicht ins Regal. Klick auf „Verstanden“.
+4. Kommt das Kind, scanne seinen Ausweis. Die blaue Zeile sagt: „… liegt im Abholfach bereit“.
+5. Hol das Buch aus dem Abholfach und scanne es.
+! Achtung, dieses Exemplar ist noch für … reserviert: Das Buch liegt für jemand anderen bereit. Es ist nicht ausgeliehen. Leg es zurück ins Abholfach.
+! Reserviertes Exemplar … zurück ins Regal räumen: Das Kind hat ein anderes Exemplar bekommen. Das Buch aus dem Abholfach kommt ins Regal.
+! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
+* Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag.
+## Die Ausleihe ist blockiert | Ausleihe | perform_actions
+~ gesperrt, Sperre, Ausleihe blockiert
+> Das rote Fenster sagt, warum: eine Sperre, eine offene Forderung oder zu viele überfällige Bücher.
+@ klick blockiert
+1. Scanne das Buch. Kommt das Fenster „Ausleihe blockiert“, lies den Grund.
+2. Soll der Leser das Buch bekommen, klick auf „Sperre aufheben“. Sonst auf „Abbrechen“.
+3. Unten steht: „… ausgeliehen an …“.
+- Sperre aufheben: Steht da, wenn der Leser von Hand gesperrt ist. Die Sperre ist danach ganz weg. {edit_students}
+- Einmalig ignorieren: Steht da bei einer offenen Forderung oder überfälligen Büchern. Es gilt nur für dieses Buch, beim nächsten fragt das Fenster wieder. {edit_students} [bild fenster-forderung]
+- Abbrechen: Es wird nichts ausgeliehen.
+! Du siehst nur „Abbrechen“: Dir fehlt das Recht „Leser bearbeiten“. Frag die Bibliotheksleitung. [bild fenster-helfer]
+* Zurückgeben geht immer. Ein Schulbuch geht trotz offener Forderung hinaus, nur eine Sperre von Hand hält es an.
+## Die Warnzeilen bei Schulbüchern | Ausleihe | perform_actions
+~ orange, zweimal, falsche Auflage, Klasse
+> Passt ein Schulbuch nicht zum Kind, blitzt die Theke orange, und über der Akte steht eine Zeile. Ausgeliehen ist das Buch trotzdem.
+@ klick warnzeilen
+1. Scanne das Schulbuch. Kommt eine orange Zeile, lies sie.
+2. Ist es das falsche Buch, scanne es noch einmal. Dann ist es zurück, und die Zeile ist weg.
+! … hat sonst niemand in der …: Kein anderes Kind der Klasse hat das Buch. Prüf, ob es zur Klasse gehört. Bei Wahlfächern kann es stimmen. [bild zeile-klasse]
+! … hat … jetzt zweimal: Das Kind hat dieses Buch schon. Nimm eines zurück. [bild zeile-doppelt]
+! … eine andere Auflage als in der …: Die Seitenzahlen sind anders. Gib möglichst die Auflage der Klasse aus. [bild zeile-auflage]
+* Stimmt alles, scanne einfach weiter. Beim nächsten Leser ist die Zeile weg.
+## Das Buch war bei jemand anderem | Ausleihe | perform_actions
+~ Fremdrückgabe, falscher Leser
+> Eine Akte ist offen, das gescannte Buch steht aber bei einem anderen Leser.
+@ klick fremd
+1. Scanne das Buch. Die orange Zeile sagt, bei wem es war. Dort ist es jetzt zurückgegeben.
+2. Soll dieser Leser es bekommen, scanne es noch einmal.
+* Dazu klingt der Fehlerton. Die Rückgabe ist trotzdem gebucht, ausgeliehen ist noch nichts.
+## Töne und Farben | Ausleihe | perform_actions
+~ Ton, Signal, grün, rot, orange
+> Der Rand des Bildschirms leuchtet kurz, dazu klingt ein Ton. So weißt du Bescheid, ohne hinzusehen.
+@ kopf Was sie bedeuten
+- Grün, zwei Töne abwärts: Ausgeliehen. [bild farbe-gruen]
+- Grün, zwei Töne aufwärts: Zurückgegeben oder Ausweis erkannt.
+- Orange, Fehlerton: Das Buch war bei jemand anderem. Dort ist es zurückgegeben, ausgeliehen ist es nicht. [bild farbe-orange]
+- Orange, zwei Töne abwärts: Das Schulbuch ist ausgeliehen, aber lies die orange Zeile.
+- Orange, zwei Töne aufwärts: Ohne Netz gemerkt. Gebucht wird, wenn die Verbindung zurück ist.
+- Rot, Fehlerton: Nichts ist gebucht. Lies den roten Balken unter dem Scanfeld oder das Fenster. [bild farbe-rot]
+* Kein Ton: Das Fenster „Zubehör prüfen“ wartet auf dich.
+## Ohne Netz weiterarbeiten | Ausleihe | perform_actions
+~ offline, kein Internet, Netz weg, Sicherung
+@ klick ohnenetz
+1. Oben steht „Keine Verbindung. Scannen geht weiter, die Buchungen folgen von selbst.“ Arbeite weiter.
+2. Scanne den Ausweis. Statt der Akte steht unten nur seine Nummer.
+3. Scanne die Bücher. Unten steht: „Offline: Aktion für … gespeichert“.
+4. Oben steht, wie viele Vorgänge warten. Ist die Verbindung zurück, bucht das Programm sie von selbst.
+- Sicherung speichern: Nur wenn der Rechner aus muss, bevor die Verbindung zurück ist. Legt eine Datei ab.
+- Sicherung einspielen: Holt so eine Datei zurück („Sicherung eines anderen Rechners übernehmen“). Ist oben kein Band: Einstellungen › Datenverwaltung. Zweimal schadet nicht.
+! Ein Buch kommt zurück: Schalt vorher die „Schnellrückgabe“ ein. Sonst geht es an den Leser, dessen Ausweis du zuletzt gescannt hast, auch nach Escape. Danach schalt sie wieder aus und scanne den nächsten Ausweis.
+! … ist ohne Netz nicht eindeutig: Das Programm kennt die Nummer nicht. Dieser Scan ist nicht gebucht. Schreib ihn auf.
+! Geräte lassen sich ohne Netz nicht ausgeben oder zurücknehmen: Schreib es auf und scanne das Gerät später.
+! Ohne Netz lässt sich nicht nach Namen suchen: Scanne den Ausweis oder schreib den Vorgang auf.
+* Gebucht wird gleich, spätestens nach einer Minute. Dann ist das Band oben weg.
+## Meldungen aus dem Nachbuchen | Hinweis oben › Meldungen | perform_actions+view_students
+~ nach dem Netzausfall, nachgebucht
+> Zeigt, was nach einem Netzausfall anders gebucht wurde als gescannt, oder was noch zu tun ist.
+@ klick nachbuchen
+1. Klick oben auf „1 Meldung“. Sind es mehr, steht dort die Zahl.
+2. Lies, um welches Buch es geht, wer es hat und was geschah. Bring es in Ordnung, wenn nötig.
+3. Klick auf „Erledigt“.
+4. Steht da „Nichts offen“, schließ das Fenster.
+- Erledigt: Setzt eine Zeile ab, um die du dich gekümmert hast.
+- Auch erledigte zeigen: Zeigt die abgesetzten Zeilen wieder.
+! Lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen: Sieh nach, wer das Buch wirklich hat. War es eine Rückgabe, scanne es noch einmal.
+! Nicht gebucht: Der Grund steht darunter, zum Beispiel eine Sperre oder ein unbekannter Ausweis. Das Buch ist beim Leser, aber nicht ausgeliehen. Scanne es noch einmal oder hol es zurück.
+! Nicht gebucht, weil es schon eine neuere Buchung gab: Ein anderer Platz hat das Buch inzwischen gebucht. Meist ist nichts zu tun.
+! Buch war abgeschrieben und ist wieder im Umlauf: Das Buch galt als verloren oder beschädigt und ist wieder da. Was mit der Forderung ist, steht darunter. Steht dort „Ausgeliehen ist es nicht“, hat es der Leser ohne Ausleihe: Scanne es noch einmal oder hol es zurück.
+! Vorgemerkt, nicht ins Regal stellen, ins Abholfach legen: Such das Buch und leg es ins Abholfach.
+* Helfer sehen nur, dass es Meldungen gibt: „Bitte die Bibliothek ansprechen“.

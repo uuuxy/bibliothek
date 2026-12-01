@@ -24,8 +24,17 @@ class UIStore {
 	 */
 	beimWechselZurTheke = null;
 
+	/** Der Bildschirm vor dem jetzigen: Die Hilfe öffnet das Kapitel, das zu ihm gehört. */
+	vorigerBildschirm = 'kiosk';
+
 	get activeTab() {
 		return this.#activeTab;
+	}
+	/** @param {string} id */
+	#wechsle(id) {
+		if (id !== this.#activeTab) this.vorigerBildschirm = this.#activeTab;
+		this.#activeTab = id;
+		if (id === 'kiosk') this.beimWechselZurTheke?.();
 	}
 	/** @param {string} id */
 	set activeTab(id) {
@@ -33,8 +42,7 @@ class UIStore {
 			this.blockierterWechsel = id;
 			return;
 		}
-		this.#activeTab = id;
-		if (id === 'kiosk') this.beimWechselZurTheke?.();
+		this.#wechsle(id);
 	}
 	/** Der Mensch hat sich fürs Bleiben entschieden: nichts passiert, der Dialog geht zu. */
 	bleibe() {
@@ -45,8 +53,7 @@ class UIStore {
 		const ziel = this.blockierterWechsel;
 		this.blockierterWechsel = null;
 		this.verlassenSperre = null;
-		if (ziel !== null) this.#activeTab = ziel;
-		if (ziel === 'kiosk') this.beimWechselZurTheke?.();
+		if (ziel !== null) this.#wechsle(ziel);
 	}
 	selectedBook = $state(/** @type {any} */ (null));
 	/**

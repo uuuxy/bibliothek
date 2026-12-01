@@ -120,11 +120,13 @@
 					     (Material Components Android, NavigationView: `subheaderTextAppearance` =
 					     `textAppearanceTitleSmall`, `subheaderColor` = `colorOnSurfaceVariant`).
 					     Schmal bleibt die Zeile leer, wie bei Gmail die Zeile „Labels". -->
-					<span
-						class="text-on-surface-variant mb-2 block h-5 px-3 text-body-medium-emphasized whitespace-nowrap"
-					>
-						{#if !schmal}<span class="animate-fade-in">{group.name}</span>{/if}
-					</span>
+					{#if group.name}
+						<span
+							class="text-on-surface-variant mb-2 block h-5 px-3 text-body-medium-emphasized whitespace-nowrap"
+						>
+							{#if !schmal}<span class="animate-fade-in">{group.name}</span>{/if}
+						</span>
+					{/if}
 					{#each group.items as item (item.id)}
 						{#if darfSehen(item, authStore.currentUser)}
 							{@render navItem(item)}

@@ -49,6 +49,7 @@ die Beschreibung ihres Themas, die übrigen Dateien des Ordners je eine Sache.
 | Benutzer & Rechte                       | `components/benutzer/Berechtigungen.svelte`                                                                                                             | `internal/api/benutzer/benutzer.go`         |
 | Einstellungen, Statistiken, System-Logs | `components/einstellungen/Einstellungen.svelte`, `components/statistik/Statistik.svelte`, `components/system/SystemLogs.svelte`                         | `internal/api/system/system.go`             |
 | Mein Portal, öffentlicher Katalog       | `components/portal/KollegiumPortal.svelte`, `components/katalog/OpacSuche.svelte`                                                                       | `internal/api/portal/portal.go`             |
+| Hilfe                                   | `components/hilfe/Hilfe.svelte`, Texte in `components/hilfe/text/`                                                                                      | keine, der Inhalt steckt in der Oberfläche  |
 
 Die Abfragen aller Themen stehen in `internal/repository/`, je Sache eine Datei; die des Medienkatalogs
 beschreibt der Kopf von `internal/repository/titel_abfragen.go`. Was jede Tür braucht (Eingabe lesen,

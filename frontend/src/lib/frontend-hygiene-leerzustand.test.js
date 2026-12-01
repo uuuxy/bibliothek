@@ -61,6 +61,10 @@ const AUSNAHMEN = {
 		1,
 		'steht nur, wenn die Bestellung geladen ist (BestellDetail)'
 	],
+	'src/lib/components/hilfe/Hilfe.svelte': [
+		1,
+		'Treffer in den Texten, die im Programm stecken; es gibt keinen Abruf'
+	],
 	'src/lib/components/lmfplan/LmfPlanReihenfolge.svelte': [
 		1,
 		'steht nur, wenn der Plan geladen ist (LmfPlan)'

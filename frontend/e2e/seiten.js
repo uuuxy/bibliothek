@@ -20,5 +20,6 @@ export const SEITEN = /** @type {const} */ ([
 	['Systematik & Schlagworte', '/systematik'],
 	['Benutzer & Rechte', '/berechtigungen'],
 	['Einstellungen', '/einstellungen'],
-	['Mein Portal', '/kollegium-portal']
+	['Mein Portal', '/kollegium-portal'],
+	['Hilfe', '/hilfe']
 ]);

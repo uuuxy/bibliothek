@@ -1,0 +1,103 @@
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { authStore } from '../../stores/authStore.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
+import Hilfe from './Hilfe.svelte';
+
+const ADMIN = { rolle: 'admin', permissions: ['*'] };
+
+/** @param {string} davor @param {any} [benutzer] */
+function oeffne(davor, benutzer = ADMIN) {
+	authStore.currentUser = benutzer;
+	uiStore.activeTab = davor;
+	uiStore.activeTab = 'hilfe';
+	return render(Hilfe);
+}
+
+const kapitel = () => screen.getByRole('navigation', { name: 'Kapitel der Hilfe' });
+const ueberschrift = () => screen.getByRole('heading', { level: 2 }).textContent;
+/** @param {string} text */
+const suche = (text) =>
+	fireEvent.input(screen.getByRole('searchbox', { name: 'In der Hilfe suchen' }), {
+		target: { value: text }
+	});
+
+beforeEach(() => {
+	uiStore.verlassenSperre = null;
+});
+afterEach(() => {
+	cleanup();
+	authStore.currentUser = null;
+	uiStore.activeTab = 'kiosk';
+});
+
+describe('Seite „Hilfe“', () => {
+	it('öffnet das Kapitel der Seite, von der man kommt', () => {
+		oeffne('media_catalog');
+		expect(ueberschrift()).toBe('Medienkatalog');
+		expect(within(kapitel()).getByRole('button', { name: 'Medienkatalog' })).toHaveProperty(
+			'ariaCurrent',
+			'page'
+		);
+	});
+
+	it('öffnet aus der Buchakte das Kapitel Medienkatalog', () => {
+		oeffne('book_detail');
+		expect(ueberschrift()).toBe('Medienkatalog');
+	});
+
+	it('beginnt auf einer Seite ohne Kapitel mit dem ersten', () => {
+		oeffne('graduates');
+		expect(ueberschrift()).toBe('Ausleihe (Theke)');
+	});
+
+	it('zeigt einem Helfer nur die Theke und nur seine Blätter', () => {
+		oeffne('kiosk', { rolle: 'helfer', permissions: ['perform_actions', 'view_books'] });
+		expect(within(kapitel()).getAllByRole('button')).toHaveLength(1);
+		expect(screen.getByRole('button', { name: /^Ein Buch ausleihen/ })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /^Verlängern/ })).toBeNull();
+	});
+
+	it('führt vom Blatt mit dem Pfeil zurück zum Kapitel', async () => {
+		oeffne('kiosk');
+		await fireEvent.click(screen.getByRole('button', { name: /^Verlängern/ }));
+		expect(ueberschrift()).toBe('Verlängern');
+		await fireEvent.click(screen.getByRole('button', { name: 'Kapitel Ausleihe (Theke)' }));
+		expect(ueberschrift()).toBe('Ausleihe (Theke)');
+	});
+
+	it('nennt im Blatt das nötige Recht mit dem Namen aus „Benutzer & Rechte“', async () => {
+		oeffne('kiosk');
+		await fireEvent.click(screen.getByRole('button', { name: /^Verlust oder Schaden melden/ }));
+		expect(screen.getByText(/Leser bearbeiten/)).toBeTruthy();
+	});
+
+	it('findet ein Blatt über die Suche und öffnet es mit seinem Kapitel', async () => {
+		oeffne('kiosk');
+		await suche('ISBN');
+		const treffer = within(screen.getByRole('list', { name: 'Treffer' })).getAllByRole('button');
+		await fireEvent.click(treffer[0]);
+		expect(ueberschrift()).toBe('Titel bearbeiten: Angaben zum Buch');
+		expect(screen.getByRole('searchbox')).toHaveProperty('value', '');
+	});
+
+	it('sagt es, wenn die Suche nichts findet', async () => {
+		oeffne('kiosk');
+		await suche('Raumschiff');
+		expect(screen.getByText('Nichts gefunden')).toBeTruthy();
+	});
+
+	it('geht die Strecke mit „Weiter“ durch und beginnt am Ende von vorn', async () => {
+		oeffne('kiosk');
+		await fireEvent.click(screen.getByRole('button', { name: /^Ein Buch ausleihen/ }));
+		const strecke = within(screen.getByRole('region', { name: 'Zum Durchklicken' }));
+		const zurueck = strecke.getByRole('button', { name: 'Voriger Schritt' });
+		expect(zurueck).toHaveProperty('disabled', true);
+		expect(strecke.getByText('Scanne den Ausweis. Die Akte öffnet sich.')).toBeTruthy();
+		for (let n = 0; n < 10 && !strecke.queryByRole('button', { name: 'Von vorn' }); n++)
+			await fireEvent.click(strecke.getByRole('button', { name: 'Weiter' }));
+		expect(strecke.getByText('Fertig. Jetzt ist Jonas dran.')).toBeTruthy();
+		await fireEvent.click(strecke.getByRole('button', { name: 'Von vorn' }));
+		expect(strecke.getByText('Scanne den Ausweis. Die Akte öffnet sich.')).toBeTruthy();
+	});
+});

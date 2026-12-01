@@ -1,0 +1,51 @@
+# Medienkatalog | media_catalog | local_library
+> Alle Bücher: suchen, ansehen, anlegen, ändern
+## Titel bearbeiten: Angaben zum Buch | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+~ Titelmaske, Formular, Felder, ändern, Buchdaten
+@ klick titelweg
+@ karte angaben
+= ISBN: Die Nummer auf der Rückseite. Bei CD und DVD heißt das Feld EAN.
+= Medientyp: Buch, CD oder DVD.
+= Titel: Pflicht.
+= Untertitel: Steht klein unter dem Titel.
+= Autor: Nachname, Vorname. Bei einer DVD heißt das Feld „Regisseur“.
+= Verlag: Wie im Buch.
+= Erscheinungsjahr: Wie im Buch.
+= Auflage: Wie auf dem Titelblatt, zum Beispiel „4. Aufl. 2023“. Leer, wenn es nur eine gibt.
+= Listenpreis: Was ein Ersatz heute kostet. Leer, wenn unbekannt.
+= Schlagworte: Thema, Gattung, Stichwort. Mit Enter oder Komma übernehmen.
+- Daten aus dem Internet aktualisieren: Holt die Angaben zur ISBN neu.
+- ISBN scannen: Öffnet die Kamera.
+- Vorschläge aus der DNB holen: Zeigt Schlagworte der Deutschen Nationalbibliothek zum Anklicken. Neue stehen unter „Neue Schlagworte aus der DNB“.
+## Titel bearbeiten: An der Schule | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+~ Lernmittel, Schulbuch, Bibliothek, Signatur, Fach, Jahrgang, Mehrjahresband, Auflage
+@ klick titelweg
+@ karte schule
+= Bibliothek oder Lernmittel: „Lernmittel“ ist ein Schulbuch, das die Schule fürs Schuljahr leiht.
+= Signatur: Steht auf dem Rückenetikett. Vorschläge erscheinen beim Tippen. Gibt es sie noch nicht, legt die letzte Zeile sie an.
+= Fach: Zum Auswählen. Angelegt wird es unter Systematik & Schlagworte › Fächer.
+= Schulzweig: Nur wenn das Buch wirklich einem Zweig gehört. Leer gilt für alle.
+= Jahrgang von: „Im Unterricht von Jahrgang“ bei Lernmitteln, „Geeignet für Jahrgang von“ bei Büchern der Bibliothek.
+= bis Jahrgang: Geht mit „von“ mit. „7“ und „10“ heißt Klasse 7 bis 10.
+= Mehrjahresband: Das Buch bleibt über die ganze Spanne beim Kind.
+- Andere Auflage zuordnen: Fasst zwei Auflagen desselben Schulbuchs zusammen. Jede behält ISBN und Exemplare. Im Fenster: „Andere Auflage suchen“, anklicken, „Zuordnen“. „Andere wählen“ geht zurück zur Suche.
+- Aus den Auflagen lösen: Trennt sie wieder.
+## Titel bearbeiten: Bild und Knöpfe | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+~ Cover, Buchbild, Foto, Etikett drucken, zusammenführen
+@ klick titelweg
+@ karte knoepfe
+- Cover ändern: Lädt ein eigenes Bild hoch.
+- Cover neu holen: Sucht das Bild noch einmal.
+- Barcodes drucken: Öffnet das Druck-Center mit diesem Titel.
+- Zum Klassensatz hinzufügen: Trägt den Titel bei einer Klasse ein.
+- Mit anderem Titel zusammenführen: Macht aus zwei Einträgen desselben Buchs einen. {delete_books}
+- Titel löschen: Mit Grund. {delete_books}
+- Speichern: Oben rechts. Schließen ist das Kreuz oben links.
+## Titel bearbeiten: Exemplare | Medienkatalog › Titel-Verwaltung › Titel anklicken | edit_books
+~ Bestand, Anzahl, Stückzahl, mehr Bücher
+@ klick titelweg
+@ karte exemplare
+= Aktueller Bestand: Wie viele Bücher es gibt. Mehr: Das Programm legt neue Nummern an. Weniger: Es fragt nach und sondert aus.
+= Zähldatum: Wann zuletzt gezählt wurde.
+- Exemplar löschen: Löscht ein einzelnes Buch aus der Liste. {delete_books}
+! Ein anderer Platz hat den Bestand geändert: Das Speichern wird abgelehnt, der neue Stand steht da. Prüf ihn und speicher noch einmal.
