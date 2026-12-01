@@ -1,0 +1,39 @@
+# Mein Portal | kollegium_portal | menu_book
+> Für Lehrkräfte: Klassensätze reservieren, Probleme melden, Schulbücher und LMF-Plan ansehen
+## Klassensatz reservieren | Mein Portal › Reservieren & Melden | create_reservations
+~ Reservierung, Lektüre, Klassensatz, bestellen
+@ klick reservieren
+1. Such den Titel. Die Schlagworte unter der Suche grenzen ein.
+2. Klick am Treffer auf „Klassensatz reservieren“.
+3. Trag „Klasse oder Kurs“, „Anzahl“ und, wenn nötig, eine Notiz ein.
+4. Klick auf „Anfrage senden“.
+! Reicht aktuell nicht: Es sind zu wenige Bücher frei. Du stellst dich mit der Anfrage hinter die Klassen an, die vor dir reserviert haben.
+* Reservieren sperrt nichts, wer denselben Titel will, stellt sich an. „Weitere Klasse reservieren“ geht auch.
+* Solange nichts gesucht wird, stehen dort „Deine Reservierungen“, „Bereitgestellt“ und „Deine Meldungen“ mit der Antwort der Bibliothek.
+## Problem melden | Mein Portal › Reservieren & Melden | create_reservations
+~ Wunsch, falsche Auflage, kaputt, Meldung, Seiten fehlen
+@ klick problem
+1. Such das Buch und klick am Treffer auf „Problem melden“.
+2. Trag „Klasse oder Kurs“ und „Was stimmt nicht?“ ein.
+3. Klick auf „Absenden“. Du bekommst eine Mail, wenn es erledigt ist.
+! Keine Titel gefunden: Unter dem Satz steht auch „Problem melden“. Dann trägst du zusätzlich ein, worum es geht.
+## Klassensätze ansehen | Mein Portal › Klassensätze | create_reservations
+~ welche Bücher hat meine Klasse, Buchliste
+> Alle Klassen, denen Bücher zugeordnet sind.
+@ karte portalklassen
+- Klasse: Ein Klick zeigt ihre Bücher.
+- Buch: Ein Klick zeigt, wie viele verfügbar sind.
+## Schulbücher | Mein Portal › Schulbücher | create_reservations
+~ Fachsprecher, Bestand, Lernmittel, Bestandsliste
+@ karte portalschulbuecher
+- Schulbücher durchsuchen: Titel, ISBN, Autor oder Fach.
+- Nach Jahrgang filtern: Zeigt nur einen Jahrgang.
+- Nach Schulzweig filtern: Zeigt nur einen Zweig. „Ohne Schulzweig“ zeigt Bücher ohne Zweig.
+- Fach: Ein Klick zeigt die Buchbilder. Ein Klick auf ein Bild zeigt, wie viele verfügbar und bestellt sind, und die ISBN.
+- Als PDF: Die Bestandsliste des Fachs mit Buchbildern, so wie gefiltert.
+## LMF-Plan | Mein Portal › LMF-Plan | create_reservations
+~ Termine, Büchertausch, Rückgabe, Ausgabe
+> Wann welche Klasse ihre Schulbücher abgibt oder bekommt.
+@ karte portalplan
+- Als PDF: Druckt den Plan.
+! Der nächste Plan folgt: Die Bibliothek hat noch keinen veröffentlicht.

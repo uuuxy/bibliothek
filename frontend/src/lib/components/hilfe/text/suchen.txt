@@ -1,0 +1,73 @@
+# Suchen und finden | suchen | search
+> Wo du was findest und was du in welches Feld tippen kannst
+## So sucht das Programm | jedes Suchfeld für Bücher | -
+~ Recherche, recherchieren, Suchregeln, suchen
+> Du kannst in jedes Suchfeld für Bücher dasselbe tippen.
+@ kopf Wonach du suchen kannst
+- Titel: „wald“ findet „Der Wald im Winter“.
+- Autor: Vor- oder Nachname genügt.
+- Schlagwort: „Tierwelt“ findet jedes Buch mit diesem Schlagwort. Auch ein Verweis findet es.
+- Fach: „mathe“ findet auch „Mathematik“.
+- Jahrgang: Eine Zahl gilt als Jahrgang. „mathe 7“ findet Mathematik in Klasse 7.
+- Signatur: „Kri“ findet alle Bücher dieser Signatur.
+- ISBN: Mit oder ohne Striche, zehn- oder dreizehnstellig.
+- Mehrere Wörter: Alle müssen passen. „tierwelt winter“ findet weniger als „tierwelt“.
+* Umlaute und Punkte sind egal: „rauber“ findet „Räuber“. Groß und klein ist egal.
+* Nach dem Verlag sucht das Programm nicht.
+## Im ersten Suchfeld suchen (Theke) | Ausleihe › Scannen oder Leser und Bücher suchen | perform_actions
+~ Startseite, Suchfeld, Schlagwort, Theke, Omnibox
+> Das Feld auf der ersten Seite findet Leser und Bücher, auch über ein Schlagwort.
+@ klick suchetheke
+1. Tipp ein Wort. Darunter erscheinen Leser und Bücher.
+2. Klick auf ein Buch: Die Buchakte öffnet sich. Ausgeliehen wird dabei nichts. Ein Klick auf einen Leser öffnet seine Akte.
+## Im Medienkatalog suchen | Medienkatalog › Suche & Filter | view_books
+~ Katalog, OPAC, Bücher finden, Regal, wo steht
+> Findet wie oben, dazu die Nummer auf dem Buch.
+@ kopf Was du tippen kannst
+- Nummer des Buchs: Gescannt oder getippt zeigt sie das Buch, zu dem sie gehört. Auch alte Etiketten aus Littera.
+- Klasse: „7“ zeigt die Bücher für Jahrgang 7.
+## Nach Schlagwort suchen | jedes Suchfeld für Bücher | -
+~ Thema, Stichwort, Sachgebiet
+1. Tipp das Schlagwort in ein Suchfeld für Bücher.
+* Alle Schlagworte stehen unter Systematik & Schlagworte › Schlagworte, wenn du den Menüpunkt hast.
+* Unter „Mein Portal“ gibt es Schlagworte auch zum Anklicken.
+## Nach Signatur suchen | Systematik & Schlagworte › Signaturen | edit_books+view_books
+~ Regal, Standort, Aufstellung, Sachgruppe
+> Links alle Signaturen mit Namen, rechts die Bücher der gewählten.
+@ klick suchesignatur
+1. Tipp in „Signatur suchen“ ein Kürzel oder einen Namen, zum Beispiel „Krimi“.
+2. Klick links auf die Signatur. Rechts stehen ihre Bücher.
+* In jedem Suchfeld für Bücher findet das Kürzel die Bücher auch.
+## Eine Person suchen | Ausleihe, Leserdatei, Mahnwesen, Abgänger | perform_actions|view_students|view_graduates
+~ Schüler, Lehrer, Name, Vorname, Nachname, Ausweis
+@ kopf Was du tippen kannst
+- Name: Ein Teil genügt, die Reihenfolge ist egal. „ozturk“ findet Öztürk, „alkahil“ findet Al-Kahil.
+- Klasse: „07A“ zeigt die Klasse (Leserdatei, Mahnwesen, Abgänger).
+- Ausweisnummer: Gescannt oder getippt.
+## Ein Buch im Regal finden | Medienkatalog › Suche & Filter › Buch anklicken | view_books
+~ wo steht das Buch, Standort, Regal
+> In der Buchakte stehen oben die Signatur und, wenn eingetragen, der Standort, dazu wie viele Exemplare da sind.
+## Bücher zu einem Thema drucken | Medienkatalog › Suche & Filter | view_books
+~ Bücherliste, Literaturliste, Recherche drucken, Auswahlliste
+@ klick buecherliste
+1. Such das Thema.
+2. Zeig auf ein Buchbild und setz das Kästchen oben rechts. Am Tablet: lange drücken.
+3. Klick auf „Liste drucken“.
+- Alle … auswählen: Nimmt alle Treffer der Suche.
+* Die Haken bleiben, wenn du danach etwas anderes suchst.
+## Wo finde ich welche Suche? | Übersicht | -
+~ Suchfelder, Übersicht, welche Suche
+@ kopf Wo du was findest
+- Ausleihe: Leser und Bücher. {perform_actions}
+- Medienkatalog › Suche & Filter: Bücher, auch über die Nummer auf dem Buch. {view_books}
+- Medienkatalog › Titel-Verwaltung: Bücher, auch solche ohne Exemplar. {view_books}
+- Systematik & Schlagworte: Signaturen und Schlagworte. {edit_books}
+- Druck-Center › Buch-Etiketten: Bücher. {view_books+edit_books}
+- Druck-Center › Fehlende Etiketten: Exemplare ohne Etikett, auch über die Nummer. {edit_books}
+- Klassensätze: Klassen. Im Fenster „Klassensatz anlegen“: Bücher. {view_books}
+- Leserdatei und Mahnwesen: Personen. {view_students}
+- Abgänger: Personen. {view_graduates}
+- Bestellungen: Bücher im Bestand und in der DNB. {view_orders}
+- Inventur: Hier wird gescannt, nicht gesucht. {inventory_scan}
+- Mein Portal: Bücher der Bücherei und Schulbücher. {create_reservations}
+- Katalog ohne Anmeldung: Bücher der Bücherei, keine Schulbücher.

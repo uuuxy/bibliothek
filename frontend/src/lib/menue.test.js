@@ -81,14 +81,14 @@ describe('Menü-Sichtbarkeit', () => {
 		).toEqual([]);
 	});
 
-	it('zeigt dem Kollegium nur sein Portal', () => {
+	it('zeigt dem Kollegium nur sein Portal und die Hilfe', () => {
 		const sichtbar = allePunkte.filter((item) => darfSehen(item, kollegium)).map((i) => i.id);
 		expect(
 			sichtbar,
 			`Eine Lehrkraft meldet sich an, um einen Klassensatz zu reservieren — mehr ist der\n` +
 				`Zweck der Rolle nicht. Diese Punkte sieht sie zusätzlich:\n  ` +
-				`${sichtbar.filter((id) => id !== 'kollegium_portal').join('\n  ')}`
-		).toEqual(['kollegium_portal']);
+				`${sichtbar.filter((id) => !['kollegium_portal', 'hilfe'].includes(id)).join('\n  ')}`
+		).toEqual(['kollegium_portal', 'hilfe']);
 	});
 
 	it('öffnet die Einstellungen mit jedem Recht, das eine Kategorie darin öffnet', () => {

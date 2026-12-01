@@ -1,0 +1,16 @@
+# Ohne Anmeldung | ohne | public
+> Seiten, die jeder öffnen kann
+## Öffentlicher Katalog | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
+~ OPAC, Schüler, Eltern, Handy, Katalog
+> Schüler und Eltern suchen nach Titel, Autor, Schlagwort oder ISBN und sehen, ob das Buch da ist.
+* Keine Schulbücher, keine Namen, keine Ausleihdaten.
+## Monitor im Flur | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
+~ Bildschirm, Anzeige, Buch des Monats
+> Zeigt von selbst: Buch des Monats, Neu eingetroffen, Beliebt diese Woche. An einem Tag des LMF-Plans dazu: Heute.
+## Seite für den Händler | Link in der Bestellmail | view_orders
+~ Bestätigung, Lieferant, Etiketten
+@ karte haendler
+> „Bestellung vom …“: Der Händler bestätigt unter „Bestellung bestätigen“ und druckt die Etiketten. Danach steht „Bestellung bestätigt“ da.
+- Bestellung jetzt bestätigen: Geht einmal.
+- Kleine Etiketten auf A4-Bogen, Große Lernmittel-Etiketten, 4 je A4-Blatt: Dieselben Nummern, zwei Formate.
+! Dieser Link ist nicht mehr gültig: Die Bibliothek erzeugt einen neuen (Bestellhistorie).

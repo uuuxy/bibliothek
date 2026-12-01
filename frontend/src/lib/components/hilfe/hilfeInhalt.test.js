@@ -3,12 +3,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { ICON_NAMEN } from '../ui/iconNamen.js';
 import { rechteBeschreibungen } from '../benutzer/rechteKategorien.js';
-import { menueGruppen } from '../../menue.js';
+import { darfSehen, menueGruppen } from '../../menue.js';
 import { HILFE_RECHTE } from './hilfeRechte.js';
 import { KAPITEL, darf, liesKapitel, sichtbareKapitel } from './hilfeInhalt.js';
 import { sucheBlaetter } from './hilfeSuche.js';
 import strecken from './strecken.json';
 import felder from './felder.json';
+import bildmasse from './bildmasse.json';
 
 const blaetter = KAPITEL.flatMap((k) => k.blaetter);
 const RECHTE = rechteBeschreibungen.flatMap((g) => g.items.map((i) => i.key));
@@ -31,15 +32,55 @@ const titel = (benutzer) =>
 	sichtbareKapitel(benutzer).flatMap((k) => k.blaetter.map((b) => b.titel));
 
 describe('Inhalt der Hilfe', () => {
-	it('liest die 17 Blätter der Theke und die vier zu „Titel bearbeiten“', () => {
+	it('liest jedes Kapitel mit allen Blättern', () => {
 		expect(KAPITEL.map((k) => [k.id, k.blaetter.length])).toEqual([
+			['start', 8],
+			['suchen', 9],
 			['kiosk', 17],
-			['media_catalog', 4]
+			['media_catalog', 15],
+			['druck-center', 4],
+			['schulklassen', 3],
+			['students_dir', 14],
+			['mahnwesen', 6],
+			['graduates', 2],
+			['orders', 7],
+			['inventory', 5],
+			['stats', 2],
+			['berichte', 3],
+			['system-logs', 3],
+			['schuljahr', 5],
+			['systematik', 3],
+			['berechtigungen', 4],
+			['settings', 16],
+			['kollegium_portal', 5],
+			['ohne', 3],
+			['wenn', 4],
+			['woerter', 1]
 		]);
 	});
 
-	it('jedes Kapitel gehört zu einem Menüpunkt und heißt wie er, mit einem Zeichen aus der Schrift', () => {
-		const namen = new Map(menueGruppen.flatMap((g) => g.items).map((i) => [i.id, i.label]));
+	it('jede Textdatei ist ein Kapitel', () => {
+		const dateien = Object.keys(import.meta.glob('./text/*.txt', { query: '?raw' }));
+		expect(dateien.length).toBe(KAPITEL.length);
+	});
+
+	it('jeder Titel kommt in seinem Kapitel nur einmal vor', () => {
+		for (const k of KAPITEL) {
+			expect(new Set(k.blaetter.map((b) => b.titel)).size, k.titel).toBe(k.blaetter.length);
+		}
+	});
+
+	it('jedes Kapitel heißt wie sein Menüpunkt oder gilt überall, mit einem Zeichen aus der Schrift', () => {
+		const namen = new Map([
+			...menueGruppen
+				.flatMap((g) => g.items)
+				.map((i) => /** @type {[string, string]} */ ([i.id, i.label])),
+			['start', 'Erste Schritte'],
+			['suchen', 'Suchen und finden'],
+			['ohne', 'Ohne Anmeldung'],
+			['wenn', 'Was mache ich, wenn …'],
+			['woerter', 'Wörter erklärt']
+		]);
 		for (const k of KAPITEL) {
 			expect(k.titel.replace(' (Theke)', '')).toBe(namen.get(k.id));
 			expect(ICON_NAMEN).toContain(k.icon);
@@ -49,7 +90,7 @@ describe('Inhalt der Hilfe', () => {
 	it('jedes genannte Recht gibt es', () => {
 		const genannt = blaetter.flatMap((b) => [
 			...b.recht.split(/[+|]/),
-			...b.eintraege.flatMap((e) => (e.recht ? [e.recht] : []))
+			...b.eintraege.flatMap((e) => (e.recht ? e.recht.split(/[+|]/) : []))
 		]);
 		expect(genannt.length).toBeGreaterThan(20);
 		expect(genannt.filter((r) => r !== '-' && !RECHTE.includes(r))).toEqual([]);
@@ -68,14 +109,36 @@ describe('Inhalt der Hilfe', () => {
 		}
 	});
 
-	it('jede Stelle in einem Formularbild gehört zu einem Eintrag des Blatts', () => {
+	it('jedes Bild mit Zahlen gehört zu einem Blatt, und jede Zahl zu einem seiner Einträge', () => {
+		expect(blaetter.flatMap((b) => (b.karte ? [b.karte] : [])).sort()).toEqual(
+			Object.keys(felder).sort()
+		);
 		for (const [name, karte] of Object.entries(felder)) {
-			const eintraege = blaetter.find((b) => b.titel === name)?.eintraege.map((e) => e.name) ?? [];
+			const eintraege = blaetter.find((b) => b.karte === name)?.eintraege.map((e) => e.name) ?? [];
 			expect(
 				Object.keys(karte.stellen).filter((s) => !eintraege.includes(s)),
 				name
 			).toEqual([]);
+			expect(Object.keys(karte.stellen).length, name).toBeGreaterThan(0);
 		}
+	});
+
+	it('jede Klickstrecke und jedes Bild gehört zu einem Blatt, und jedes genannte Bild liegt da', () => {
+		const klicks = blaetter.flatMap((b) => (b.klick ? [b.klick] : []));
+		expect([...new Set(klicks)].sort()).toEqual(Object.keys(strecken).sort());
+		const zeilen = blaetter.flatMap((b) =>
+			[...b.eintraege, ...b.hinweise].flatMap((e) => (e.bild ? [e.bild] : []))
+		);
+		expect([...new Set(zeilen)].sort()).toEqual(Object.keys(bildmasse).sort());
+		const genannt = [
+			...Object.values(strecken).flatMap((s) => s.bilder),
+			...Object.values(felder).map((f) => f.bild.name),
+			...zeilen
+		];
+		const da = Object.keys(import.meta.glob('./bilder/*.webp', { query: '?url' }));
+		expect([...new Set(genannt)].sort()).toEqual(
+			da.map((p) => p.slice('./bilder/'.length, -'.webp'.length)).sort()
+		);
 	});
 
 	it('bricht bei einer Zeile ab, die niemand versteht', () => {
@@ -97,8 +160,9 @@ describe('Wer findet was in der Hilfe', () => {
 	it('ein Eintrag, der ein weiteres Recht braucht, fehlt ohne dieses Recht', () => {
 		/** @param {any} b */
 		const eintraege = (b) =>
-			sichtbareKapitel(b)[0].blaetter.find((x) => x.titel === 'Ein Buch zurücknehmen')?.eintraege ??
-			[];
+			sichtbareKapitel(b)
+				.flatMap((k) => k.blaetter)
+				.find((x) => x.titel === 'Ein Buch zurücknehmen')?.eintraege ?? [];
 		expect(eintraege(admin).map((e) => e.name)).toEqual(['Buch zurückgeben']);
 		expect(eintraege(abWerk('HELFER'))).toEqual([]);
 	});
@@ -107,6 +171,34 @@ describe('Wer findet was in der Hilfe', () => {
 		const einer = { rolle: 'helfer', permissions: ['a'] };
 		expect([darf('a', einer), darf('a+b', einer), darf('a|b', einer)]).toEqual([true, false, true]);
 		expect([darf('-', einer), darf('-', null)]).toEqual([true, false]);
+	});
+
+	it('wer ein Blatt sieht, sieht auch den Menüpunkt, unter dem es steht', () => {
+		const punkte = menueGruppen.flatMap((g) => g.items);
+		let geprueft = 0;
+		for (const k of KAPITEL) {
+			for (const b of k.blaetter.filter((x) => x.recht !== '-')) {
+				// „Ausleihe oder Leserdatei“, „Leserdatei, Mahnwesen“: Einer davon genügt. Beginnt der Weg in
+				// einer Akte, gilt der Punkt des Kapitels.
+				const orte = b.weg[0].split(/ oder |, /);
+				const genannt = punkte.filter((p) => orte.includes(p.label));
+				const tueren = genannt.length > 0 ? genannt : punkte.filter((p) => p.id === k.id);
+				if (tueren.length === 0) continue;
+				// „a+b|c“: a mit b oder a mit c.
+				/** @type {string[][]} */
+				let wahlen = [[]];
+				for (const teil of b.recht.split('+')) {
+					wahlen = wahlen.flatMap((w) => teil.split('|').map((r) => [...w, r]));
+				}
+				for (const permissions of wahlen) {
+					const sieht = tueren.some((p) => darfSehen(p, { rolle: 'helfer', permissions }));
+					expect(sieht, `${k.titel} › ${b.titel} mit ${permissions}`).toBe(true);
+					geprueft++;
+				}
+			}
+		}
+		// Ohne diese Zahl wäre die Schleife über nichts grün.
+		expect(geprueft).toBeGreaterThan(100);
 	});
 
 	it('jedes Recht der Menüzeile öffnet allein mindestens ein Blatt', () => {
@@ -134,7 +226,11 @@ describe('Suche in der Hilfe', () => {
 		['Ausweis vergessen', 'Leser ohne Ausweis'],
 		['offline', 'Ohne Netz weiterarbeiten'],
 		['Stapel', 'Viele Bücher zurücknehmen'],
-		['ISBN', 'Titel bearbeiten: Angaben zum Buch']
+		['ISBN', 'Titel anlegen'],
+		['Erscheinungsjahr', 'Titel bearbeiten: Angaben zum Buch'],
+		['Schüler sperren', 'Akte: Konto-Status und Sperre'],
+		['Mahnbrief', 'Mahnbriefe drucken'],
+		['Passwort vergessen', 'Anmelden']
 	])('„%s“ findet zuerst „%s“', (frage, erwartet) => {
 		expect(finde(frage)[0]).toBe(erwartet);
 	});

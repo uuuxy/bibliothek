@@ -1,0 +1,15 @@
+# Abgänger | graduates | school
+> Die Abschlussklassen, die noch Bücher haben. Sichtbar vom 1. Mai bis 31. Juli
+## Abgänger ansehen | Abgänger | view_graduates
+~ Abschlussklassen, 9H, 10R, 13, Entlassung
+@ karte abgaenger
+- Abgänger suchen: Name oder Klasse.
+- Alle Klassen: Zeigt nur eine Klasse.
+- Zeile: Ein Klick öffnet die Akte. {view_students}
+! Abschlussklassen erscheinen hier ab Mai: Außerhalb der Zeit ist die Liste leer.
+! Alle Abgänger entlastet: Niemand hat mehr Bücher.
+## Kontoauszüge für Abgänger | Abgänger | view_graduates
+~ Kontoauszug, ausstehende Bücher
+@ karte kontoauszuege
+- Kontoauszüge drucken: Druckt, was die Liste zeigt.
+- An Klassenleitungen mailen: Je Klasse eine Mail, darin ein Blatt je Abgänger. {send_dunning}

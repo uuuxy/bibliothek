@@ -651,7 +651,7 @@ Mit ungespeicherten Eingaben fragt die Seite vor dem Wechsel der Kategorie oder 
 
 ## Mein Portal (Kollegium)
 
-Lehrkräfte sehen genau diesen Bereich, mit vier Reitern (§12, Rolle Kollegium):
+Lehrkräfte sehen genau diesen Bereich, mit vier Reitern, und die Hilfe dazu (§12, Rolle Kollegium):
 
 - **Reservieren & Melden**: Die Suche findet Bücher der Bücherei und Schulbücher, auch bestellte, noch
   nicht eingetroffene („N bestellt“). Am Treffer stehen „Klassensatz reservieren“ (Klasse oder Kurs als
@@ -677,7 +677,8 @@ Lehrkräfte sehen genau diesen Bereich, mit vier Reitern (§12, Rolle Kollegium)
 **Hilfe** ist die letzte Zeile der Seitenleiste. Sie öffnet die Anleitung beim Kapitel der Seite, von der
 man kommt: Blätter zum Durchklicken mit Bildern, oben eine Suche. Jeder sieht nur die Blätter zu dem, was
 er darf. Gebucht wird dort nichts, auch ein Scan nicht. Zurück führt ein Klick auf den vorigen Menüpunkt;
-das Konto an der Theke ist dann noch offen. Beschrieben sind die Theke und das Bearbeiten eines Titels.
+das Konto an der Theke ist dann noch offen. Zu jedem Menüpunkt gibt es ein Kapitel, dazu _Erste Schritte_,
+_Suchen und finden_, _Ohne Anmeldung_, _Was mache ich, wenn …_ und _Wörter erklärt_.
 
 ## Darstellung
 

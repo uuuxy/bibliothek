@@ -97,10 +97,13 @@ test('Ein Konto mit einem einzigen Recht öffnet, was es erreicht, ohne Ablehnun
 			}
 			// Manche Rechte geben nur Knöpfe auf Seiten frei, die ein anderes Recht öffnet, etwa
 			// „Mahnungen versenden“; allein öffnen sie keinen Bildschirm. Alle anderen mindestens einen.
-			if (pfade.length > 0) {
+			// Die Hilfe steht jedem Konto offen und zählt deshalb nicht mit.
+			const { hilfe } = pfadJeBildschirm;
+			const eigene = pfade.filter((pfad) => pfad !== hilfe);
+			if (eigene.length > 0) {
 				mitBildschirm++;
-				if (besucht.size === 0) {
-					funde.push(`${name}: ${pfade.length} Bildschirme angeboten, keiner ging auf.`);
+				if ([...besucht].every((pfad) => pfad === hilfe)) {
+					funde.push(`${name}: ${eigene.length} Bildschirme angeboten, keiner ging auf.`);
 				}
 			}
 		}

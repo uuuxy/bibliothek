@@ -1,0 +1,20 @@
+# Berichte | berichte | description
+> Blätter zum Ausdrucken und Abheften
+## Zugangsbuch | Berichte › Zugangsbuch | view_books
+~ neue Bücher, Zugang, Nachweis
+@ karte zugangsbuch
+- Von, Bis: Der Zeitraum, höchstens ein Jahr. Vorbelegt ist das vorige Schulhalbjahr.
+- Anzeigen: Zeigt die Liste.
+- Ausdrucken: Öffnet das Blatt.
+- Nach Mittelherkunft filtern: Land, Schulträger oder Spende.
+- Mehr laden: Zeigt die nächsten Zeilen.
+## Abgangsbuch | Berichte › Abgangsbuch | view_books
+~ ausgesondert, gelöscht, Abgang
+> Wie das Zugangsbuch, mit Grund. Vorbelegt ist das laufende Schulhalbjahr.
+## Bestellberichte | Berichte › Bestellberichte | view_orders
+~ Monatsbericht, Jahresbericht, Abrechnung
+@ klick bestellbericht
+1. Wähl „Monatsbericht“, „Jahresbericht“ oder „Lieferantenabrechnung“ (ohne Preise: „Lieferantenübersicht“).
+2. Wähl Monat, Jahr oder Lieferant mit Von und Bis.
+3. Klick auf „Als PDF“.
+= Mittelherkunft: Alle Mittel mit Aufteilung oder nur ein Topf.

@@ -1,0 +1,69 @@
+# Erste Schritte | start | info
+> Was überall im Programm gleich ist
+## Anmelden | Programm im Browser öffnen | -
+~ Login, Passwort, Kennwort, einloggen, anmelden
+@ klick anmelden
+1. Gib deinen Namen oder deine Schul-E-Mail ein. Steht es unter dem Feld, genügt der Name vor dem @.
+2. Gib dein Passwort ein. Es ist das Passwort deines Schul-Postfachs oder des Schulnetzes.
+3. Klick auf „Anmelden“.
+! Zugang beantragt: Du warst noch nie angemeldet. Das Programm hat deinen Zugang beantragt, die Bibliothek schaltet dich frei.
+! Scan erkannt: Du hast gescannt, bevor du angemeldet warst. Melde dich an und scanne noch einmal.
+* Das Programm hat kein eigenes Passwort. Hast du es vergessen, hilft dir die Schul-IT.
+## Der Bildschirm | überall | -
+~ Menü, Seitenleiste, Navigation, Aufbau, wo ist was, Abmelden, dunkel
+> Links steht das Menü, rechts die Seite.
+@ karte bildschirm
+- Navigation einklappen: Der Doppelpfeil oben links. Eingeklappt stehen nur die Zeichen da. Fährst du mit der Maus darüber, klappt das Menü auf.
+- Menü: Die Seiten des Programms, nach Gruppen. Eine Zahl daran sagt, was dort wartet: im Druck-Center Bücher ohne Etikett, bei den Bestellungen Reservierungen und Meldungen der Lehrkräfte.
+- System: Ist am Anfang zu. Ein Klick darauf öffnet die Gruppe.
+- Reiter: Die Wörter oben auf der Seite. Ein Klick wechselt den Bereich.
+- Suche: Steht auf den meisten Seiten. Sie sucht das, worum es auf der Seite geht.
+- Dunkles Design: Gilt nur an diesem Rechner. Papier bleibt hell.
+- Scans nach 14 Tagen anonymisiert: Wer an der Theke ausgeliehen oder zurückgenommen hat, steht 14 Tage nach der Rückgabe nicht mehr an der Ausleihe.
+- Abmelden: Ganz unten im Menü.
+* Du siehst nur, was du darfst. Fehlt ein Menüpunkt oder ein Knopf, fehlt dir das Recht dazu.
+* Lange Listen zeigen erst einen Teil. „Mehr laden“ zeigt die nächsten Zeilen.
+* Bucht jemand an einem anderen Platz, siehst du es in der offenen Akte, im Mahnwesen und bei den Abgängern von selbst.
+## Den Scanner benutzen | überall, wo ein Suchfeld steht | -
+~ Barcode, Strichcode, Handscanner, Datalogic, Kamera, Handy, Tablet, Scanner geht nicht, funktioniert nicht
+1. Richte den Scanner auf den Strichcode und drück ab. Das Enter drückt er selbst.
+- Kamera-Scanner am Mobilgerät: Das Kamera-Symbol im Suchfeld schaltet die Kamera des Geräts ein. Noch einmal klicken schaltet sie aus.
+! Der Scanner tippt ins Leere: Klick einmal ins Suchfeld und scanne noch einmal.
+! Der Scanner tippt ß statt Bindestrich: Er steht auf amerikanischer Tastatur. Das Programm liest die Nummer trotzdem. Umstellen: in der Kurzanleitung des Scanners „Country Mode = Germany“ scannen.
+! Kamera wird gestartet …: Der Browser fragt, ob er die Kamera benutzen darf. Erlaube es.
+## Mehrere Zeilen auswählen | in jeder Liste mit Kästchen | -
+~ markieren, ankreuzen, alle, Bereich
+@ karte mehrere
+- Kästchen oben: Wählt alle gezeigten Zeilen.
+- Kästchen vorn: Wählt eine Zeile.
+- Auswahl aufheben: Das Kreuz in der Leiste, die mit der ersten Auswahl erscheint.
+* Umschalt + Klick wählt alle Zeilen bis zum zuletzt angeklickten Kästchen.
+* Strg + A (Mac: Cmd + A) wählt alle Zeilen.
+## Speichern und Schließen | überall | -
+~ verwerfen, ungespeichert, Abbrechen, Escape
+- Speichern: Erst damit gilt, was du eingetragen hast.
+- Schließen: Das Kreuz oder der Pfeil oben links.
+- Bleiben oder Verwerfen: Das fragt das Programm, wenn noch etwas ungespeichert ist.
+- Meldung am unteren Rand: Sagt, ob es geklappt hat. Sie bleibt stehen, solange die Maus darauf liegt.
+## Abmelden und Sperrbildschirm | Menü, ganz unten › Abmelden | -
+~ gesperrt, Pause, Sitzung, Abwesenheit, Entsperren, Passwort
+> Nach einer Pause sperrt sich das Programm von selbst. Was nicht gespeichert ist, bleibt erhalten.
+@ klick sperre
+1. Tipp dein Passwort ein.
+2. Klick auf „Entsperren“.
+- Abmelden und als andere Person anmelden: Steht auf dem Sperrbildschirm.
+- Verwerfen und abmelden: Das fragt das Programm, wenn beim Abmelden etwas verloren ginge.
+! Gesperrt wegen Inaktivität: 15 Minuten lang hat niemand etwas bedient. Die Zeit lässt sich einstellen (Einstellungen › Datenschutz & Sitzung).
+! Gesperrt nach 10 Stunden: Seit der letzten Passworteingabe sind 10 Stunden vergangen.
+! Scan erkannt, die Anwendung ist gesperrt: Tipp erst das Passwort ein, dann scanne noch einmal.
+## Ohne Maus arbeiten | überall | -
+~ Tastatur, Tab, Escape, barrierefrei, Tasten
+- Tab: Geht zum nächsten Feld oder Knopf. Das erste Tab auf jeder Seite landet auf „Zum Inhalt springen“.
+- Enter oder Leertaste: Drückt den Knopf.
+- Escape: Schließt das offene Fenster. Ist keines offen, kommst du zur Ausleihe.
+* Nur mit der Maus gehen die Karte im Ausweis-Design und das Verschieben der Zeilen im LMF-Plan.
+## Eine neue Fassung ist da | Hinweis oben | -
+~ Update, neu laden, Version
+1. Schließ ab, was offen ist.
+2. Klick auf „Neu laden“.
+! Eine neue Fassung des Programms ist eingespielt: Was nicht gespeichert ist, geht beim Neuladen verloren. Deshalb erst abschließen.

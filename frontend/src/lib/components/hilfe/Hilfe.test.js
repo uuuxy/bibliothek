@@ -47,13 +47,27 @@ describe('Seite „Hilfe“', () => {
 	});
 
 	it('beginnt auf einer Seite ohne Kapitel mit dem ersten', () => {
-		oeffne('graduates');
-		expect(ueberschrift()).toBe('Ausleihe (Theke)');
+		oeffne('seite-ohne-kapitel');
+		expect(ueberschrift()).toBe('Erste Schritte');
 	});
 
-	it('zeigt einem Helfer nur die Theke und nur seine Blätter', () => {
+	it('zeigt einem Helfer nur seine Kapitel und nur seine Blätter', () => {
 		oeffne('kiosk', { rolle: 'helfer', permissions: ['perform_actions', 'view_books'] });
-		expect(within(kapitel()).getAllByRole('button')).toHaveLength(1);
+		expect(
+			within(kapitel())
+				.getAllByRole('button')
+				.map((b) => b.textContent?.trim())
+		).toEqual([
+			'Erste Schritte',
+			'Suchen und finden',
+			'Ausleihe (Theke)',
+			'Medienkatalog',
+			'Klassensätze',
+			'Berichte',
+			'Ohne Anmeldung',
+			'Was mache ich, wenn …',
+			'Wörter erklärt'
+		]);
 		expect(screen.getByRole('button', { name: /^Ein Buch ausleihen/ })).toBeTruthy();
 		expect(screen.queryByRole('button', { name: /^Verlängern/ })).toBeNull();
 	});
@@ -72,12 +86,24 @@ describe('Seite „Hilfe“', () => {
 		expect(screen.getByText(/Leser bearbeiten/)).toBeTruthy();
 	});
 
+	it('überschreibt das Bild mit Zahlen nach dem, was darin steht: einstellen oder tun', async () => {
+		oeffne('settings');
+		await fireEvent.click(screen.getByRole('button', { name: /^Ausleihe & Fristen/ }));
+		expect(screen.getByText('Was du hier einstellen kannst')).toBeTruthy();
+		expect(screen.getByAltText('So sieht es im Programm aus')).toBeTruthy();
+		cleanup();
+		oeffne('mahnwesen');
+		await fireEvent.click(screen.getByRole('button', { name: /^Wer ist überfällig/ }));
+		expect(screen.getByText('Was du hier tun kannst')).toBeTruthy();
+		expect(screen.getByAltText('So sieht es im Programm aus')).toBeTruthy();
+	});
+
 	it('findet ein Blatt über die Suche und öffnet es mit seinem Kapitel', async () => {
 		oeffne('kiosk');
 		await suche('ISBN');
 		const treffer = within(screen.getByRole('list', { name: 'Treffer' })).getAllByRole('button');
 		await fireEvent.click(treffer[0]);
-		expect(ueberschrift()).toBe('Titel bearbeiten: Angaben zum Buch');
+		expect(ueberschrift()).toBe('Titel anlegen');
 		expect(screen.getByRole('searchbox')).toHaveProperty('value', '');
 	});
 

@@ -1,0 +1,45 @@
+# Schuljahreswechsel | schuljahr | calendar_month
+> Der LMF-Plan: wann welche Klasse ihre Schulbücher tauscht oder bekommt
+## Plan ansehen und drucken | Schuljahreswechsel | edit_books
+~ LMF-Plan, Büchertausch, Bücherausgabe, Termine
+@ karte planansehen
+- Büchertausch vor den Sommerferien: Alle Klassen geben ab und bekommen neue Bücher.
+- Bücherausgabe nach den Sommerferien: Nur die Eingangsjahrgänge.
+- Als PDF: Der ganze Plan auf einem Blatt.
+## Zeitraum einstellen | Schuljahreswechsel › Zeitraum | edit_books
+~ erster Tag, letzter Tag, Stunden, freier Tag
+@ karte planzeitraum
+= Letzter Tag: Beim Büchertausch. Vorbelegt ist der Donnerstag vor den Sommerferien. Dazu „Ende am letzten Tag“.
+= Erster Tag: Bei der Bücherausgabe. Dazu „Beginn am ersten Tag“.
+= Stunden je Tag: Vorgabe 6.
+- Tag freihalten: Trägt einen freien Tag mit Grund ein.
+* „Übersprungen“ nennt jeden Tag, der ausfällt, mit Grund.
+* Auf Tage und Stunden verteilt das Programm die Klassen selbst: beim Büchertausch vom letzten Tag rückwärts, bei der Bücherausgabe vom ersten Tag an. Wochenenden, Feiertage und freigehaltene Tage lässt es aus.
+## Reihenfolge der Klassen | Schuljahreswechsel › Reihenfolge | edit_books
+~ Klassen verschieben, zusammenlegen, Besonderheiten
+@ karte planreihe
+- Griff an der Zeile: Mit der Maus ziehen verschiebt die Klasse.
+- Besonderheiten: Klick auf den Text ändert ihn, „Besonderheit eintragen“ beginnt einen neuen. Keine Schülernamen eintragen.
+- Klick auf die Klasse: Tauscht sie („gegen eine andere Klasse tauschen“).
+- Mit der Zeile davor zusammenlegen: Zwei Klassen in einer Stunde (Menü der Zeile).
+- In einzelne Stunden trennen: Das Gegenteil.
+- Zeile davor einfügen, Zeile ohne Klasse anhängen: Eine Zeile wie „Bücher setzen“.
+- Datum und Stunde festlegen: Gibt der Klasse einen festen Platz. „Festen Platz lösen“ nimmt ihn zurück.
+- Klasse aus dem Plan nehmen, Zeile entfernen: Im Menü der Zeile.
+* Einen neuen Plan schlägt das Programm selbst vor: die Reihenfolge vom letzten Mal, dahinter jede neue Klasse, in der Schüler sind. Beim ersten Mal kommen die Abschlussklassen zuerst, dann die Jahrgänge vom höchsten zum niedrigsten.
+* Draußen bleiben beim Büchertausch die Oberstufe, bei der Bücherausgabe alle außer den Eingangsjahrgängen (Einstellungen › Ausleihe & Fristen).
+* „nur Rückgabe“ trägt das Programm bei Klassen ein, die nur abgeben: Abschlussklassen und Klassen, die im nächsten Schuljahr neu gebildet werden. Du kannst es ändern.
+## Klassen einplanen | Schuljahreswechsel › Reihenfolge | edit_books
+~ noch nicht im Plan, neue Klasse, ohne Schüler
+@ karte planeinplanen
+- Noch nicht im Plan: Klick auf die Klasse setzt sie an die passende Stelle.
+- Andere Klasse eintragen: Für eine Klasse, die es noch nicht gibt. „In den Plan“ setzt sie ein.
+- Eine Klasse bleibt draußen, … Klassen bleiben draußen: Zeigt, wer bewusst nicht im Plan steht.
+* „ohne Schüler“ heißt: In dieser Klasse ist noch kein Schüler.
+## Speichern und veröffentlichen | Schuljahreswechsel, oben rechts | edit_books
+~ Entwurf, freigeben, Fristen
+@ klick planspeichern
+1. „Plan speichern“ legt einen Entwurf an. Das Kollegium sieht ihn nicht.
+2. „Veröffentlichen“ gibt ihn frei. Beim Büchertausch werden die Termine die Fristen der Klassen.
+- Plan verwerfen: Löscht den Plan. Die Fristen gehen zurück.
+! Der Plan wurde an einem anderen Platz geändert: „Neu laden und verwerfen“ holt den Stand vom anderen Platz. Deine Änderungen gehen dabei verloren.

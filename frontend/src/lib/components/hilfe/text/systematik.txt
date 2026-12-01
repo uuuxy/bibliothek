@@ -1,0 +1,30 @@
+# Systematik & Schlagworte | systematik | label
+> Signaturen, Fächer und Schlagworte anlegen und ordnen
+## Signaturen | Systematik & Schlagworte › Signaturen | edit_books+view_books
+~ Regal, Kürzel, Systematik, Aufstellung
+> Links jede Signatur mit Namen und Zahl, rechts ihre Bücher mit Exemplaren und verliehenen.
+@ karte signaturen
+- Signatur suchen: Kürzel oder Name.
+- Signatur anlegen: Fragt nach Kürzel und Name.
+- Signatur: Ein Klick zeigt rechts ihre Bücher.
+- Namen ändern: Der Stift rechts. Das Kürzel bleibt, es klebt am Buch. „Ohne Namen“ bekommt so einen.
+- Löschen: Nur wenn kein Buch sie trägt.
+= Kürzel: Was auf dem Buchrücken steht, zum Beispiel „Kri“.
+= Name: Wofür das Kürzel steht, zum Beispiel Krimi.
+## Fächer | Systematik & Schlagworte › Fächer | edit_books+view_books
+~ Fach anlegen, Unterrichtsfach
+@ karte faecher
+- Fach anlegen: Gibt ein neues Fach zur Auswahl.
+- Umbenennen: Der neue Name gilt an allen Büchern mit.
+- Löschen: Nur wenn kein Buch es trägt.
+= Name: Der Name des Fachs.
+## Schlagworte | Systematik & Schlagworte › Schlagworte | edit_books
+~ Schlagwort umbenennen, zusammenführen, Verweis, Filter
+@ karte schlagworte
+- Schlagwort suchen: Findet Wörter und Verweise.
+- Aktionen: Das Menü der Zeile: umbenennen, zusammenführen, Verweis anlegen, löschen.
+- Filter im Portal: Das Wort steht bei den Lehrkräften zum Anklicken.
+* Umbenennen: Das Kästchen „… als Verweis behalten“ lässt die alte Schreibweise als Verweis stehen.
+* Zusammenführen macht aus zwei Wörtern eines.
+* Ein Verweis führt zum richtigen Wort: Wer „Tierfantasy“ tippt, bekommt „Fantasy“.
+* Mehrere Schlagworte lassen sich zugleich löschen.

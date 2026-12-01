@@ -35,6 +35,7 @@ test('Von der Theke in die Hilfe und zurück: Das Konto des Lesers ist noch da',
 });
 
 test('Jedes Blatt öffnet sich, und jedes seiner Bilder ist geladen', async ({ page }) => {
+	test.setTimeout(300_000);
 	await uiLogin(page);
 	await menuepunkt(page, 'Hilfe').click();
 	let blaetter = 0;
@@ -59,8 +60,34 @@ test('Jedes Blatt öffnet sich, und jedes seiner Bilder ist geladen', async ({ p
 		}
 	}
 	// Ohne diese Zahlen wäre die Schleife über nichts grün.
-	expect(blaetter).toBeGreaterThanOrEqual(21);
-	expect(bilder).toBeGreaterThan(60);
+	expect(blaetter).toBe(139);
+	expect(bilder).toBeGreaterThan(250);
+});
+
+test('Kapitel und Blatt beginnen oben, zurück steht das Kapitel, wo es war', async ({ page }) => {
+	await page.setViewportSize({ width: 1366, height: 600 });
+	await uiLogin(page);
+	await menuepunkt(page, 'Hilfe').click();
+	const bereich = page.locator('#hauptinhalt');
+	const rollstand = () => bereich.evaluate((m) => Math.round(m.scrollTop));
+	const unteres = kapitel(page).getByRole('button', { name: 'Einstellungen' });
+	await unteres.click({ trial: true });
+	expect(await rollstand()).toBeGreaterThan(100);
+	await unteres.click();
+	await expect(ueberschrift(page)).toHaveText('Einstellungen');
+	await expect(ueberschrift(page)).toBeInViewport();
+	expect(await rollstand()).toBe(0);
+
+	const letztes = page.locator('#hauptinhalt section > ul > li > button').last();
+	await letztes.click({ trial: true });
+	const davor = await rollstand();
+	expect(davor).toBeGreaterThan(100);
+	await letztes.click();
+	await expect(page.locator('#hauptinhalt article h2')).toBeInViewport();
+	expect(await rollstand()).toBe(0);
+
+	await page.getByRole('button', { name: 'Kapitel Einstellungen' }).click();
+	await expect.poll(rollstand).toBe(davor);
 });
 
 test('Ohne Netz ist das Blatt dazu zu lesen', async ({ page, context }) => {

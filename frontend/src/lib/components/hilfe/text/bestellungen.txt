@@ -1,0 +1,70 @@
+# Bestellungen | orders | shopping_bag
+> Bücher bestellen und Lieferungen einbuchen
+## Bestellen | Bestellungen › Bestellungen | view_orders+create_orders
+~ Buch bestellen, Warenkorb, Nachbestellen, Händler
+@ klick bestellen
+1. Such unter „Titel suchen & hinzufügen“. Gefunden wird im eigenen Bestand und in der DNB („Vorhanden“ oder „Neu“).
+2. Trag im Fenster Signatur, Schlagworte und Menge ein und klick auf „In den Warenkorb“.
+3. Wähl rechts in der „Zusammenfassung“ den Lieferanten.
+4. Klick auf „Bestellung auslösen“. Die Mail geht sofort an den Händler. Bei mehreren Töpfen heißt der Knopf „… Bestellungen auslösen“.
+= Menge: Wie viele Exemplare. Mit Plus und Minus im Warenkorb änderbar.
+= Topf: Woraus bezahlt wird: Lernmittelfreiheit (Land), Schülerbücherei (Schulträger) oder Spende (ohne Topf). Das Programm schlägt ihn nach der Art des Buchs vor. Je Topf geht eine eigene Bestellung hinaus.
+= Preis: Nur wenn Preise erfasst werden.
+= Schulbuch der Lernmittelfreiheit: Haken für ein Schulbuch.
+= Barcodes generieren: Legt die Nummern gleich mit an.
+= Barcodes mitschicken: Die Etiketten gehen mit der Mail an den Händler.
+- Menge verringern, Menge erhöhen: Minus und Plus im Warenkorb.
+- Entfernen: Nimmt eine Position aus dem Warenkorb.
+! Die DNB ist nicht erreichbar: Im eigenen Bestand findet die Suche trotzdem. Versuch es später noch einmal.
+! Bestellungen gehen ohne Bestätigungs-Link raus: „Einstellungen öffnen“ führt hin: Unter Erreichbarkeit & Alarme fehlt die öffentliche Adresse.
+## Bestellbedarf | Bestellungen › Bestellungen › Bestellbedarf | view_orders
+~ fehlende Bücher, nächstes Schuljahr, Bedarf
+> Schulbücher, die für das nächste Schuljahr nicht reichen: Bestand und Bedarf je Zeile.
+@ karte bedarf
+- … hinzufügen: Legt die fehlende Menge in den Warenkorb. {create_orders}
+- Neue Auflage bestellen …: Im Menü der Zeile. ISBN der neuen Auflage eingeben, „Suchen“, „Zuordnen und bestellen“. {create_orders}
+- PDF-Bestellliste: Die Liste zum Ausdrucken.
+- Weitere … anzeigen: Zeigt die nächsten Zeilen.
+* Wie viele fehlen, rechnet das Programm: An den Ausleihen dieses Schuljahres sieht es, welcher Jahrgang das Buch braucht, und zählt die Kinder, die nachrücken. Verliehene und bestellte Bücher zählen als Bestand mit.
+* „gerechnet mit den Schulbüchern von … Kinder“: Haben noch nicht alle ihre Schulbücher über das Programm bekommen, ist der Bedarf zu niedrig.
+## Wareneingang | Bestellungen › Wareneingang | view_orders+create_orders
+~ Lieferung, einbuchen, angekommen, Zulauf
+@ klick wareneingang
+1. Die Liste zeigt, was bestellt ist. Setz die Kästchen an dem, was angekommen ist. „Alle auswählen“ nimmt alles.
+2. Klick auf „Einbuchen“.
+3. Klick in der Meldung auf „Etiketten drucken“.
+- Auswahl aufheben: Nimmt alle Kästchen weg.
+! Ins Abholfach legen: Ein eingebuchtes Buch ist vorgemerkt. Leg es ins Abholfach und klick auf „Verstanden“.
+## Bestellhistorie | Bestellungen › Bestellhistorie | view_orders
+~ alte Bestellungen, bestellt, Stand
+> Alle abgeschickten Bestellungen mit Datum, Lieferant, Mitteln, Stand, Exemplaren und Betrag.
+@ karte bestellhistorie
+- Lernmittelfreiheit · Land, Schülerbücherei · Schulträger, Spende · ohne Topf: Zeigt nur einen Topf.
+- Zeile: Ein Klick öffnet die Bestellung.
+* Stand: „Bestätigt“, „Wartet auf Händler“ oder „Mail nicht versendet“.
+## Eine Bestellung ansehen | Bestellungen › Bestellhistorie › Zeile anklicken | view_orders
+~ Bestelldetail, Preis ändern, Topf ändern, Link
+@ karte bestelldetail
+- Topf ändern: Öffnet „Topf der Bestellung ändern“. Wähl unter „Bezahlt aus“ den anderen Topf und trag den „Grund der Korrektur“ ein. {create_orders}
+- Preis ändern: Der Einzelpreis laut Rechnung, unter jedem Titel. {create_orders}
+- Erneut senden: Wenn die Mail nicht hinausging. {create_orders}
+- Auf anderem Weg bestellt: Nimmt den Hinweis „Mail nicht versendet“ weg, ohne zu senden. {create_orders}
+- Link erzeugen, Neuen Link erzeugen: Der Bestätigungs-Link für den Händler. „Kopieren“ legt ihn in die Zwischenablage. {create_orders}
+- Kleine Etiketten, Große Etiketten: Trägt die Zusage des Händlers von Hand nach. {create_orders}
+- Titelsatz öffnen: Öffnet den Titel. {view_books}
+- Etiketten nachdrucken: Die Zahl der fehlenden Etiketten führt ins Druck-Center. {edit_books}
+- Zurück zur Bestellhistorie: Der Pfeil oben links.
+## Klassensatz-Reservierungen | Bestellungen › Klassensatz-Reservierungen | view_orders+create_orders
+~ Reservierung, Lehrer, Klassensatz bereitstellen
+> Was Lehrkräfte reserviert haben, die älteste zuerst. Reservieren sperrt keinen Bestand.
+@ klick abschliessen
+1. Klick nach der Übergabe auf „Abschließen“.
+2. Schreib, wenn nötig, eine Notiz für die Mail.
+3. Klick auf „Abschließen & Mail senden“. Die Lehrkraft bekommt die Mail.
+* Unter „Zuletzt bereitgestellt“ stehen die abgeschlossenen.
+## Meldungen der Lehrkräfte | Bestellungen › Meldungen | view_orders+create_orders
+~ Wunsch, Problem, Anliegen, Beschwerde
+@ klick abhaken
+1. Klick auf „Abhaken“.
+2. Schreib, wenn nötig, eine Notiz für die Mail.
+3. Klick auf „Erledigt & Mail senden“. Die Lehrkraft bekommt die Mail.

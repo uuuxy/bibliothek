@@ -1,0 +1,116 @@
+# Einstellungen | settings | settings
+> Jede Kategorie wird einzeln gespeichert. Wer was sieht, hängt von seinen Rechten ab
+## Schule | Einstellungen › Schule | manage_settings
+~ Schulname, Adresse, Briefkopf
+@ karte eschule
+= Name der Schule: Auf Etikett und Ausweis.
+= Straße und Hausnummer, PLZ, Ort: Der Briefkopf.
+= Eigentumsvermerk: Letzte Zeile auf dem Etikett der Lernmittel.
+= Eigentumsvermerk Schülerbücherei: Für Bücher aus Mitteln des Schulträgers.
+## Ausleihe & Fristen | Einstellungen › Ausleihe & Fristen | manage_settings
+~ Leihfrist, wie lange, Anzahl Bücher, Ferien
+@ karte eausleihe
+= Leihfrist Bücher: In Tagen, Vorgabe 21.
+= Leihfrist Medien: CDs und DVDs, Vorgabe 7.
+= Leihfrist Geräte: Vorgabe 14.
+= Max. Ausleihen: Wie viele Bücher ein Schüler zugleich haben darf, Vorgabe 5. Schulbücher zählen nicht.
+= Eingangsjahrgänge: Jahrgänge, die nach den Ferien Bücher bekommen.
+= Ferien-Leseclub: An heißt, was Schüler jetzt ausleihen, ist erst am „Ferienende“ fällig. Schulbücher und Abschlussklassen sind ausgenommen.
+## Mahnwesen | Einstellungen › Mahnwesen | manage_settings
+~ automatische Sperre
+@ karte emahnwesen
+= Tage bis Sperre: Nach wie vielen Tagen gesperrt wird.
+= Ab x Medien sperren: Ab wie vielen überfälligen Büchern.
+## Klassenleitungen | Einstellungen › Klassenleitungen | manage_settings
+~ Klassenlehrer, E-Mail, Empfänger
+> „E-Mail Routing für Mahnungen“: wer die Mahnliste einer Klasse bekommt.
+@ karte eklassenleitung
+= Klasse: Welche Klasse.
+= E-Mail: Wer die Mahnliste bekommt.
+- Hinzufügen: Trägt die Zuordnung ein.
+- Zuordnung löschen: Das Symbol an der Zeile.
+## Bestellwesen | Einstellungen › Bestellwesen | manage_settings
+~ Bedarf, Preise, Link
+@ karte ebestellwesen
+= Bestellbedarf-Warnung: Meldet Schulbücher, die nicht reichen.
+= Preise erfassen: Aus heißt, es werden Exemplare gezählt statt Euro.
+= Bestätigungs-Link gültig: Wie viele Tage der Händler bestätigen kann.
+## Lieferanten | Einstellungen › Lieferanten | view_orders+create_orders
+~ Händler, Buchhandlung, Kundennummer
+@ karte elieferanten
+= Name, E-Mail: Der Händler und wohin die Bestellung geht.
+= Kundennummer: Für Lernmittel.
+= Kundennummer Schülerbücherei: Nur wenn sie anders ist.
+= Hauptlieferant der Schule: Beim Bestellen vorausgewählt. Er bekommt einen Link, bestätigt dort und beklebt die Bücher.
+- Lieferant anlegen: Felder ausfüllen und auf „Lieferanten speichern“ klicken. Darunter stehen die „Aktive Lieferanten“.
+- Bearbeiten, Löschen: Die Symbole an der Zeile.
+## Schadensersatz | Einstellungen › Schadensersatz | manage_settings
+~ Bescheid, Ersatz, Bankverbindung
+@ karte eschaden
+= Immer mit dem Einkaufspreis rechnen: Aus gilt der heutige Listenpreis.
+= Nummer des Schulamtsbereichs, Schulnummer: Teil der Referenznummer. Ohne sie kein Bescheid.
+= Aufsichtsbehörde: Wohin ein Fall übergeben wird.
+= Name der Schulleitung: Steht in der Unterschriftszeile.
+= Geschäftszeichen, Bearbeiter, Durchwahl: Stehen im Brief.
+= Zahlstelle, Bankverbindung: Wohin gezahlt wird.
+= Zahlungsfrist: Tage ab dem Briefdatum, Vorgabe 28.
+## Datenschutz & Sitzung | Einstellungen › Datenschutz & Sitzung | manage_settings
+~ Löschfrist, Sperrbildschirm, Minuten
+@ karte edatenschutz
+= Lesehistorie Schülerbücherei: Nach wie vielen Tagen der Name von der Ausleihe verschwindet, Vorgabe 1.
+= Lesehistorie Lernmittel: Dasselbe für Schulbücher, Vorgabe 730.
+= Erledigte Anliegen aufbewahren: In Tagen, Vorgabe 365.
+= Prüfprotokoll aufbewahren: In Monaten, Vorgabe 24.
+= Theke leeren nach: Minuten, bis sich die Akte schließt, Vorgabe 5.
+= Sperrbildschirm nach: Minuten, Vorgabe 15.
+= Karenzzeit für Ehemalige: Tage bis zum Anonymisieren, Vorgabe 90.
+## Erreichbarkeit & Alarme | Einstellungen › Erreichbarkeit & Alarme | manage_settings
+~ Adresse, Alarm, Mail, Katalog, Monitor
+@ karte eerreichbar
+= Öffentliche Adresse: Unter der die Bibliothek von außen erreichbar ist. Leer heißt, es gibt keine Bestätigungs-Links.
+= Alarm-Empfänger: Wer Fehler gemeldet bekommt.
+= Auch Warnungen mailen: Nicht nur Fehler.
+- Öffentliche Seiten: Die Adressen von Katalog und Monitor. „Adresse kopieren“ legt sie in die Zwischenablage.
+## Mail | Einstellungen › Mail | manage_settings
+~ E-Mail, SMTP, Vorlage, Absender
+@ karte email
+= SMTP Host, SMTP Port, Benutzername, Absender-E-Mail, Passwort: Der „Postausgang (SMTP)“. „Postausgang speichern“ merkt ihn sich.
+= Zweiter Absender: Die angehakten Mails gehen über ihn: Mein Portal, Mahnlisten, Abgänger-Auszüge, Bestellmails.
+= Test-Empfänger: Unter „Verbindung testen“. „Test-E-Mail senden“ prüft die Verbindung.
+= Webmail-Adresse: „Adressen aus dem Webmail“ trägt Konten die Adresse der Schule ein. „Probelauf“ zeigt es vorher, „Jetzt abgleichen“ tut es, „Zugang speichern“ merkt sich den Zugang.
+- Mail-Vorlagen: Betreff und Text-Inhalt von Mahnbrief und Bestellmail. „Vorlage speichern“. Darunter steht, was geht: „Erlaubte Platzhalter“ und „Ohne Wirkung“.
+* Ist der Zugang zum Webmail eingetragen, gleicht das Programm die Adressen am Ersten jedes Monats von selbst ab.
+## LMF-Aktionen | Einstellungen › LMF-Aktionen | extend_loans
+~ alle verlängern, Klasse verlängern
+@ klick lmfaktion
+1. Unter „LMF-Verlängerung für eine Klasse“: Wähl die Klasse und trag „Neues Rückgabedatum“ ein.
+2. Klick auf „Klassen-LMF global verlängern“ und bestätige.
+## Datenverwaltung | Einstellungen › Datenverwaltung | manage_inventory|edit_books|manage_settings
+~ Import, Export, Littera, Excel, CSV, Sicherung
+@ karte edaten
+- Übernahme aus Littera: Einmal, in ein leeres Programm. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. „Protokoll ansehen“ zeigt das Ergebnis. {manage_settings}
+- Listenimport nach ISBN und Stückzahl: Legt aus einer Tabelle Titel und Exemplare an. „CSV- oder Excel-Datei auswählen …“, dann „Liste importieren“. {edit_books}
+- Katalog als CSV herunterladen: Eine Zeile je Exemplar. {edit_books}
+- Offline-Sicherungen einspielen: „Sicherungsdateien auswählen“. Zweimal schadet nicht.
+## LUSD & Versetzung | Einstellungen › LUSD & Versetzung | import_students|manage_students_admin|manage_settings
+~ Schülerdaten, Import, Versetzung, neues Schuljahr, Ferien
+@ karte elusd
+- LUSD-Import: „LUSD-CSV oder -Excel auswählen oder reinziehen“ („Andere Datei wählen“ wechselt sie, „Weitere Datei importieren“ beginnt neu), „Vorschau laden“, prüfen, „Import finalisieren“. Vorher ändert sich nichts. {import_students}
+- Vermutlich dieselbe Person: Bestätige Paare nach einer Namensänderung („sicher“, „vermutlich“, „bereits ehemalig“). Ausweis und Bücher bleiben dann. {import_students}
+- Massenabgang bestätigen & endgültig importieren: Nur wenn auffällig viele Schüler fehlen. Datei genau prüfen. {import_students}
+- Schuljahreswechsel: „Vorschau berechnen“, dann „Schuljahr wechseln“ und „Ja, unwiderruflich ausführen“. Alle rücken eine Klasse auf, die Abschlussklassen werden Ehemalige. Es gibt keinen Weg zurück. {manage_students_admin}
+- Sommerferien: Beginn und Ende je Jahr. „Jahr aufnehmen“, dann „Sommerferien speichern“. Das Kreuz an der Zeile entfernt einen eigenen Eintrag. {manage_settings}
+* Neue Klassen legt der LUSD-Import selbst an. „5a“, „5 A“ und „05A“ sind für das Programm dieselbe Klasse.
+* Die Vorschau zeigt: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig.
+## Sicherung | Einstellungen › Sicherung | manage_settings
+~ Backup, Datensicherung
+= Jede Nacht selbst sichern: Einschalten, wenn der Server der Schule nicht selbst gesichert wird.
+* Ist sie an, prüft das Programm jeden Sonntag, ob sich die Sicherung wieder einspielen lässt.
+## Betriebsbereitschaft | Einstellungen › Betriebsbereitschaft | manage_settings
+~ Prüfung, was fehlt, Selbstprüfung
+> Was eingerichtet, aber nicht in Betrieb ist, mit Abhilfe.
+- Neu prüfen: Prüft noch einmal.
+## Fehler im Log | Einstellungen › Fehler im Log | manage_settings
+~ Fehlermeldung, Absturz
+> Was in den letzten 24 Stunden schiefgegangen ist, mit Ursache.
+- Neu laden: Lädt neu.

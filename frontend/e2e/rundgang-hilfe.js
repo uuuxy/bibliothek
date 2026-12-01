@@ -91,7 +91,7 @@ export async function geheRundgang(page, email, bildschirme, ausweis) {
 	for (const pfad of bildschirme) {
 		ort = pfad;
 		await page.goto(pfad);
-		await page.getByRole('button', { name: 'Abmelden' }).waitFor();
+		await page.getByRole('button', { name: 'Abmelden', exact: true }).waitFor();
 		await steht();
 		// Was dem Konto verschlossen ist, führt auf seine Startseite; die zählt nur einmal.
 		const angekommen = new URL(page.url()).pathname;

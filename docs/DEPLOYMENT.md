@@ -281,7 +281,7 @@ grep '^SELBSTANMELDUNG_DOMAIN=' .env
 **Was danach passiert:** Jedes Postfach der Domain (auch Schülerpostfächer, falls sie
 dieselbe Domain tragen) kommt beim ersten Login als **inaktiver** Antrag herein und
 erscheint unter System → Benutzer & Rechte als „Zugangsanfrage“. Freigeschaltet wird
-ausschließlich dort; die Person sieht danach nur „Mein Portal“.
+ausschließlich dort; die Person sieht danach nur „Mein Portal“ und „Hilfe“.
 
 **Rückweg:** Zeile in der `.env` leeren oder löschen, `./update.sh`. Bereits angelegte
 Anträge bleiben in der Benutzerverwaltung sichtbar.
