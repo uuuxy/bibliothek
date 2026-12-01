@@ -27,6 +27,8 @@ beforeEach(() => {
 // Ein Antrag aus der Selbstanmeldung (aktiv=false + zugang_beantragt_am) muss ÜBER der
 // Tabelle stehen — ein bewusst deaktiviertes Konto (ohne Antragszeit) nicht.
 describe('Zugangsanfragen', () => {
+	const mitRecht = { rolle: 'mitarbeiter', permissions: ['merge_students'] };
+
 	it('nennt offene Anträge mit Zahl und Namen, ignoriert deaktivierte Konten', () => {
 		const screen = render(Zugangsanfragen, {
 			konten: [
@@ -118,6 +120,7 @@ describe('Zugangsanfragen', () => {
 	// die Warnung über die Littera-Platzhalter konnte ihn nicht sehen. Gefunden wird er
 	// über die Kandidatensuche, von der Leserzeile des Antrags aus.
 	it('zeigt den gleichnamigen Eintrag aus der Leserdatei, der noch kein Konto hat', async () => {
+		authStore.currentUser = mitRecht;
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: true,
@@ -150,6 +153,7 @@ describe('Zugangsanfragen', () => {
 	});
 
 	it('meldet einen anders heissenden Treffer nicht', async () => {
+		authStore.currentUser = mitRecht;
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: true,
@@ -172,10 +176,10 @@ describe('Zugangsanfragen', () => {
 		expect(screen.getByRole('status').textContent).not.toContain('bisher ohne Zugang');
 	});
 
-	// Wer die Kandidatensuche nicht darf (403), soll die Freischaltungs-Zeile trotzdem
-	// unverändert bekommen — das Recht merge_students hat mit dem Freischalten nichts zu tun.
-	it('bleibt ohne das Recht zur Kandidatensuche brauchbar', async () => {
-		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: false, status: 403 }));
+	// Die Kandidatensuche verlangt merge_students, sonst antwortet der Server mit 403. Ohne das Recht
+	// fragt die Zeile nicht; die Freischaltungs-Zeile steht trotzdem unverändert.
+	it('fragt ohne das Recht zum Zusammenführen den Server nicht', async () => {
+		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['manage_users'] };
 		const screen = render(Zugangsanfragen, {
 			konten: [
 				{
@@ -188,10 +192,11 @@ describe('Zugangsanfragen', () => {
 				}
 			]
 		});
-		await waitFor(() => expect(vi.mocked(apiFetch)).toHaveBeenCalled());
-		const text = screen.getByRole('status').textContent ?? '';
-		expect(text).toContain('1 Zugangsanfrage');
-		expect(text).not.toContain('bisher ohne Zugang');
+		await waitFor(() =>
+			expect(screen.getByRole('status').textContent).toContain('1 Zugangsanfrage')
+		);
+		expect(screen.getByRole('status').textContent).not.toContain('bisher ohne Zugang');
+		expect(vi.mocked(apiFetch)).not.toHaveBeenCalled();
 	});
 
 	it('zeigt nichts, wenn kein Antrag offen ist', () => {
@@ -273,14 +278,23 @@ describe('Zugangsanfrage zuordnen', () => {
 	// sonst verschwindet die Dublette aus dem Blick, statt aufgelöst zu werden.
 	it('zeigt ohne das Recht keinen Knopf, aber den Hinweis', async () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['manage_users'] };
-		mitKandidaten([
-			{ id: 'leser-alt', vorname: 'Erika', nachname: 'Musterfrau', barcode_id: 'A-4711' }
-		]);
-		const screen = render(Zugangsanfragen, { konten: [anfrage] });
+		const screen = render(Zugangsanfragen, {
+			konten: [
+				anfrage,
+				{
+					vorname: 'Erika',
+					nachname: 'Musterfrau',
+					email: 'littera-1234@littera.invalid',
+					barcode_id: 'L-1234',
+					leser_id: 'leser-littera',
+					aktiv: true,
+					zugang_beantragt_am: null
+				}
+			]
+		});
 
-		await waitFor(() =>
-			expect(screen.getByRole('status').textContent).toContain('bisher ohne Zugang')
-		);
+		await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Ausweis L-1234'));
+		expect(screen.getByRole('status').textContent).toContain('Wer Einträge zusammenführen darf');
 		expect(screen.queryByRole('button', { name: 'Das ist dieselbe Person' })).toBeNull();
 	});
 });

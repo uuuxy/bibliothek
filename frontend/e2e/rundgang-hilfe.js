@@ -32,14 +32,15 @@ export function sammleStoerungen(page, ort) {
 }
 
 /**
- * Ein Leser und ein Titel für den Rundgang: Die Akte eines Titels trägt ihre Kennung im Pfad, die
- * eines Lesers öffnet an der Theke ein Scan.
+ * Ein Leser, ein Titel und ein offener Zugangsantrag für den Rundgang: Die Akte eines Titels trägt
+ * ihre Kennung im Pfad, die eines Lesers öffnet an der Theke ein Scan.
  * @returns {{ ausweis: string, buchakte: string, raeumeAuf: () => void }}
  */
 export function legeAktenAn() {
 	const s = uniqueSuffix().toUpperCase();
 	const ausweis = `S-RG${s}`;
 	const titel = `E2E-Rundgang ${s}`;
+	const antrag = `e2e-rundgang-antrag-${s.toLowerCase()}@test.local`;
 	seedSQL(`INSERT INTO leser (barcode_id, vorname, nachname, klasse, art, abgaenger_jahr)
 		VALUES ('${ausweis}', 'Rita', 'Rundgang${s}', '07A', 'schueler', 2031);`);
 	const titelId = querySQL(`WITH t AS (
@@ -49,12 +50,17 @@ export function legeAktenAn() {
 			SELECT id, 'B-RG${s}', true FROM t
 		)
 		SELECT id FROM t;`);
+	// Die Benutzerseite sucht für jeden offenen Antrag nach einer Dublette; der Trigger legt seine Leserzeile an.
+	seedSQL(`INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, zugang_beantragt_am)
+		VALUES ('Rita', 'Antrag${s}', '${antrag}', 'kollegium', false, now());`);
 	return {
 		ausweis,
 		buchakte: `/medienkatalog/buch/${titelId}`,
 		raeumeAuf: () =>
 			seedSQL(`DELETE FROM buecher_titel WHERE titel = '${titel}';
-				DELETE FROM leser WHERE barcode_id = '${ausweis}';`)
+				DELETE FROM leser WHERE barcode_id = '${ausweis}';
+				DELETE FROM benutzer WHERE email = '${antrag}';
+				DELETE FROM leser WHERE nachname = 'Antrag${s}';`)
 	};
 }
 
