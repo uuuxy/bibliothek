@@ -3,6 +3,10 @@ package repository
 import (
 	"context"
 	"testing"
+
+	"bibliothek/internal/testdaten"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 // TestLadeLeserListe_ZeigtKollegium ist der Rot-Test der Leserdatei: Eine Liste über die
@@ -62,5 +66,27 @@ func TestLadeLeserListe_ZeigtKollegium(t *testing.T) {
 	}
 	if len(treffer) != 1 || treffer[0].Nachname != "Wendlandt" {
 		t.Errorf("Suche nach einem Kollegen: %+v", treffer)
+	}
+}
+
+// TestLadeKlassen_OhneEhemalige: Die Klassenauswahl (Leserakte, Klassensätze, Klassenleitungen,
+// LMF-Verlängerung, Ausweise je Klasse) bietet die Klassen der aktiven Schüler. Eine Klasse, in der
+// nur noch Ehemalige stehen, fehlt, gleich ob die Versetzung sie „ABG“ nennt oder der LUSD-Abgleich
+// ihren Namen lässt; eine Klasse mit beiden bleibt.
+func TestLadeKlassen_OhneEhemalige(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+
+	testdaten.LegeSchuelerAn(t, pool, "LKL-1", "Aktiv", "05F1")
+	testdaten.LegeAbgaengerAn(t, pool, "LKL-2", "Gemischt", "05F1")
+	testdaten.LegeAbgaengerAn(t, pool, "LKL-3", "Versetzung", "ABG")
+	testdaten.LegeAbgaengerAn(t, pool, "LKL-4", "Abgleich", "13T3")
+
+	klassen, err := NewLeserAbfragen(pool).LadeKlassen(context.Background())
+	if err != nil {
+		t.Fatalf("Klassen laden: %v", err)
+	}
+	if diff := cmp.Diff([]string{"05F1"}, klassen); diff != "" {
+		t.Errorf("Klassen der aktiven Schüler (-erwartet +bekommen):\n%s", diff)
 	}
 }

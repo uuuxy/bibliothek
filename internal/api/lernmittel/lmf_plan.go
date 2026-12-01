@@ -134,8 +134,8 @@ func (t *Tueren) ladeLMFPlanStand(w http.ResponseWriter, r *http.Request) error 
 		antwort.Plan, antwort.Zeilen, antwort.Ausgelassen = &plan, stand.Zeilen, stand.Ausgelassen
 		antwort.Vorbei = service.IstLMFPlanVorbei(stand, t.Jetzt())
 	}
-	// Klassen mit aktiven Schülern. LeserAbfragen.LadeKlassen zählt Abgänger mit; die Klasse eines
-	// Abgängers ohne aktive Schüler stünde im Planer sonst als „mit Schülern".
+	// Klassen mit aktiven Schülern: Die Klasse eines Abgängers ohne aktive Schüler stünde im Planer
+	// sonst als „mit Schülern".
 	klassen, err := abfragen.LadeKlassenMitSchuelern(r.Context())
 	if err != nil {
 		return apierrors.Internal("Klassen laden", err)
