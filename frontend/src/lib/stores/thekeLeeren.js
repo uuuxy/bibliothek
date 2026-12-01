@@ -11,9 +11,11 @@
 
 import { beginneKatalogVorn, beginneSystematikVorn } from '../../inventur/lib/store.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
+import { bestaetigungStore } from './bestaetigung.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
 import { nachbuchMeldungen } from './nachbuchMeldungen.svelte.js';
 import { omniboxStore } from './omnibox.svelte.js';
+import { snackbars } from './snackbars.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
 
 /**
@@ -72,6 +74,10 @@ export function thekeLeeren() {
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
+	// Rückfrage und Meldung liegen in App.svelte neben der Anmeldung und nennen Namen. Die Rückfrage
+	// gilt damit als nicht beantwortet.
+	bestaetigungStore.antworten(null);
+	for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	mahnwesenStore.verwirf();
 	bescheideStore.verwirf();
 	beginneKatalogVorn();

@@ -13,6 +13,8 @@ afterEach(() => omniboxStore.stoppeZeitgeber());
 import { uiStore } from './uiStore.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
+import { bestaetigen, bestaetigungStore } from './bestaetigung.svelte.js';
+import { snackbars } from './snackbars.svelte.js';
 import { appState } from '../../inventur/lib/store.svelte.js';
 import { istGewaehlt, schalteAuswahlUm } from '../../inventur/lib/buecherAuswahl.svelte.js';
 
@@ -84,6 +86,31 @@ describe('Theken-Übergabe', () => {
 		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['signaturen', '']);
 		expect(uiStore.requestedBerichteReiter).toBeNull();
 		expect(istGewaehlt(buch)).toBe(false);
+	});
+
+	// Beide liegen in App.svelte außerhalb der Anwendung. Über „Abmelden“ am Sperrbildschirm stünde die
+	// Rückfrage von vorher sonst über der Anmeldemaske; gesperrt bleibt sie gestellt.
+	it('Abmelden nimmt die offene Rückfrage und die Meldung mit', async () => {
+		const antwort = bestaetigen({ titel: 'Titel löschen?', text: 'Verliehen an Mia Muster' });
+		snackbars.addToast('Geladen: Mia Muster', 'success');
+
+		leerlaufSperre.thekeLeeren();
+		expect(bestaetigungStore.anfrage?.text).toBe('Verliehen an Mia Muster');
+		expect(snackbars.toasts).toHaveLength(1);
+
+		authStore.handleLogout();
+		expect(bestaetigungStore.anfrage).toBeNull();
+		expect(await antwort, 'geschlossen heißt nein').toBe(false);
+		expect(snackbars.toasts).toEqual([]);
+	});
+
+	it('nach dem Ablauf der Sitzung steht nur deren Meldung da', () => {
+		authStore.isLoggedIn = true;
+		snackbars.addToast('Geladen: Mia Muster', 'success');
+		authStore.sitzungAbgelaufen();
+		expect(snackbars.toasts.map((t) => t.message)).toEqual([
+			'Sitzung abgelaufen, bitte neu anmelden'
+		]);
 	});
 
 	it('der Inaktivitäts-Wächter räumt dieselbe Liste', () => {
