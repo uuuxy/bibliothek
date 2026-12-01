@@ -81,9 +81,9 @@
 			hier.
 		</p>
 		<p>
-			Der Ferien-Leseclub überschreibt diese Fristen: Solange er aktiv ist, bekommt JEDE neue
-			Ausleihe das eingetragene Ferienende als Rückgabetermin, außer bei Abgängern. Was sie außer
-			Schulbüchern leihen, ist spätestens am letzten Schultag vor den Sommerferien fällig.
+			Der Ferien-Leseclub überschreibt diese Fristen: Solange er aktiv ist, bekommt jede neue
+			Ausleihe das eingetragene Ferienende als Rückgabetermin, außer Schulbüchern und allem, was
+			Abgänger leihen. Das ist spätestens am letzten Schultag vor den Sommerferien fällig.
 		</p>
 	{/snippet}
 
@@ -128,7 +128,7 @@
 			<div class="flex flex-col gap-1">
 				<span class="text-sm font-medium text-on-surface">Ferien-Leseclub</span>
 				<span class="text-sm text-on-surface-variant">
-					Alle neuen Ausleihen laufen bis zum Ferienende statt bis zur Regelfrist
+					Neue Ausleihen außer Schulbüchern laufen bis zum Ferienende statt bis zur Regelfrist
 				</span>
 			</div>
 			<Switch bind:checked={leseclubAktiv} etikett="Ferien-Leseclub umschalten" />

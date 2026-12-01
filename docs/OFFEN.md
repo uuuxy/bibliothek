@@ -106,7 +106,7 @@ Nur, was kein Test leisten kann.
 - [x] Hilfe: die übrigen Kapitel am Programm prüfen, bebildern und zuschalten. (5.217)
 - [ ] Einstellungen → LMF-Aktionen: „Neues Rückgabedatum“ steht höher als „Klasse“ und der
   Knopf. (5.218)
-- [ ] Einstellungen → Ausleihe & Fristen: Der Hinweis zum Ferien-Leseclub verschweigt, dass
+- [x] Einstellungen → Ausleihe & Fristen: Der Hinweis zum Ferien-Leseclub verschweigt, dass
   Schulbücher ausgenommen sind. (5.219)
 
 ### Termin
@@ -144,13 +144,6 @@ In „LMF-Verlängerung für eine Klasse“ steht das Feld „Neues Rückgabedat
 und unter dem Datumsfeld steht noch „TT.MM.JJJJ“. Dieselbe Form haben die Zeilen mit Datumsfeld in
 `Bestandsbuch.svelte` und `BescheidDialog.svelte`. Nächster Schritt: alle drei am Programm ansehen,
 ein Bild vorher und nachher zeigen, dann überall gleich ausrichten.
-
-### 5.219 Hinweis zum Ferien-Leseclub
-
-Der Hinweis in `AusleiheKategorie.svelte` sagt, jede neue Ausleihe bekomme das Ferienende als
-Rückgabetermin, außer bei Abgängern; die Zeile am Schalter sagt „Alle neuen Ausleihen“. Schulbücher
-sind ausgenommen (`leseclubFrist` in `internal/service/frist.go`). Nächster Schritt: beide Sätze
-berichtigen.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
