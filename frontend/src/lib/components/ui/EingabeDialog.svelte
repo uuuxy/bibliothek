@@ -56,7 +56,7 @@
 
 <Dialog {open} {onclose} size="sm" beschriftetDurch={titelId}>
 	<!-- Ein Scan in ein offenes Feld wäre sonst die Eingabe und sein Enter die Bestätigung. -->
-	<form bind:this={formular} onsubmit={absenden} use:scanSchutz={() => {}} class="space-y-6 p-6">
+	<form bind:this={formular} onsubmit={absenden} use:scanSchutz class="space-y-6 p-6">
 		<h2 id={titelId} class="dialog-titel">{titel}</h2>
 		<div class="space-y-4">
 			{@render children()}

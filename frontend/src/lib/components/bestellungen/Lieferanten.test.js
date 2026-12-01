@@ -6,6 +6,7 @@ vi.mock('../../stores/bestaetigung.svelte.js', () => ({
 }));
 
 import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 import Lieferanten from './Lieferanten.svelte';
 
 // Lehnt der Server einen neuen Lieferanten ab, bleibt die Eingabe zum Berichtigen stehen; eine
@@ -141,5 +142,29 @@ describe('Lieferanten: Löschen', () => {
 
 		await fireEvent.click(knopf);
 		await vi.waitFor(() => expect(onRemoveSupplier).toHaveBeenCalledWith('s1'));
+	});
+});
+
+// Ein Handscanner tippt in das Feld mit dem Fokus und endet mit Enter: Sind die Pflichtfelder
+// gefüllt, legte das den Lieferanten mit der Nummer des Buchs als Kundennummer an.
+describe('Lieferanten: Scan', () => {
+	it('ein Scan ins letzte Feld legt nichts an und lässt das Feld, wie es war', async () => {
+		const onAddSupplier = vi.fn();
+		const ansicht = baue({ onAddSupplier });
+		await fuelleNeuenLieferanten(ansicht);
+		const feld = ansicht.feld('Kundennummer Schülerbücherei');
+		expect(tippe(feld, 'B-00123').defaultPrevented).toBe(true);
+		await tick();
+		expect(feld.value).toBe('');
+		expect(onAddSupplier).not.toHaveBeenCalled();
+
+		tippe(feld, 'K-9000', 120);
+		await tick();
+		expect(onAddSupplier.mock.calls[0].slice(0, 3)).toEqual([
+			'Buchhandlung Neu',
+			'neu@example.org',
+			'K-9'
+		]);
+		expect(onAddSupplier.mock.calls[0][4]).toBe('K-9000');
 	});
 });

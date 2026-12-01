@@ -10,6 +10,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 
 import { apiPost, apiPut } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 import SignaturDialog from './SignaturDialog.svelte';
 
 const onclose = vi.fn();
@@ -54,17 +55,7 @@ describe('SignaturDialog: anlegen', () => {
 	it('nimmt einen Scan ins offene Feld nicht als Namen', async () => {
 		oeffne({ art: 'anlegen', kuerzel: 'Kri' });
 		const name = feld(/^Name/);
-		const druecke = (/** @type {string} */ key, /** @type {number} */ zeit) => {
-			const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-			Object.defineProperty(e, 'timeStamp', { value: zeit });
-			name.dispatchEvent(e);
-			return e;
-		};
-		for (const [i, key] of [...'B-00123'].entries()) {
-			druecke(key, 1000 + i * 5);
-			await fireEvent.input(name, { target: { value: name.value + key } });
-		}
-		expect(druecke('Enter', 1040).defaultPrevented).toBe(true);
+		expect(tippe(name, 'B-00123').defaultPrevented).toBe(true);
 		expect(name.value).toBe('');
 	});
 

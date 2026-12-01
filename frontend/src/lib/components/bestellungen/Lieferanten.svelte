@@ -6,6 +6,7 @@
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import LieferantZeile from './LieferantZeile.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
+	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { meldeFormular } from '../../stores/verlassenSchutz.svelte.js';
 	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 
@@ -107,7 +108,8 @@
 		<h2 class="text-title-medium text-on-surface border-b border-outline-variant pb-3">
 			Lieferant anlegen
 		</h2>
-		<form onsubmit={speichere} class="space-y-4 text-sm">
+		<!-- Mit gefüllten Pflichtfeldern legte das Enter eines Scans den Lieferanten an. -->
+		<form onsubmit={speichere} use:scanSchutz class="space-y-4 text-sm">
 			<Pflichthinweis />
 			<Feld id="n" etikett="Name" bind:value={newName} required />
 			<Feld id="e" etikett="E-Mail" type="email" bind:value={newEmail} required />
