@@ -48,7 +48,7 @@ function seedLeserUndBuch() {
 			SELECT id, '${buch}', true FROM t
 		)
 		SELECT id FROM t;`);
-	return { ausweis, buch, nachname, titelId };
+	return { ausweis, buch, nachname, titel, titelId };
 }
 
 /** Bei wem das Exemplar offen verliehen ist (Ausweisnummer). @param {string} buch */
@@ -127,6 +127,36 @@ test('Helfer: Ein Scan zeigt Name und Klasse ohne Ablehnung, und das Buch ist ge
 
 	await page.getByRole('button', { name: 'Leser schließen' }).click();
 	await expect(page.getByRole('heading', { name: `Hanna ${nachname}` })).toHaveCount(0);
+	expect(stoerungen).toEqual([]);
+});
+
+// Der Katalog ist für den Helfer zum Nachsehen da: Was der Server nur mit edit_books oder
+// delete_books annimmt, steht nicht da, und ein Titel öffnet sich zum Ansehen statt als Maske, deren
+// „Speichern“ der Server ablehnt.
+test('Helfer: Die Titel-Verwaltung zeigt keine Aktion, ein Titel öffnet die Akte', async ({
+	page
+}) => {
+	const { titel, titelId } = seedLeserUndBuch();
+	seedHelfer();
+	const stoerungen = sammleStoerungen(page, () => 'Titel-Verwaltung');
+	await uiLogin(page, HELFER_EMAIL);
+	await page.goto('/medienkatalog');
+	await page.getByRole('tab', { name: 'Titel-Verwaltung' }).click();
+	await page.getByRole('searchbox', { name: 'Titel durchsuchen' }).fill(titel);
+	const zeile = page.getByRole('button', { name: titel, exact: true });
+	await expect(zeile).toBeVisible();
+
+	await expect(page.getByRole('button', { name: 'Titel anlegen' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Cover herunterladen' })).toHaveCount(0);
+	await expect(page.locator('#hauptinhalt').getByRole('checkbox')).toHaveCount(0);
+
+	await zeile.click();
+	await expect(page).toHaveURL(new RegExp(`/medienkatalog/buch/${titelId}$`));
+	await page.getByRole('button', { name: 'Zurück zum Katalog' }).click();
+	await expect(page.getByRole('tab', { name: 'Titel-Verwaltung' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
 	expect(stoerungen).toEqual([]);
 });
 

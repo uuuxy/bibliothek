@@ -26,7 +26,7 @@
 	 *   },
 	 *   gewaehlt: boolean,
 	 *   onOpenDetail: (book: any) => void,
-	 *   onToggleSelect: (id: string) => void
+	 *   onToggleSelect?: (id: string) => void
 	 * }}
 	 */
 	let { titel, gewaehlt, onOpenDetail, onToggleSelect } = $props();
@@ -38,14 +38,20 @@
 
 <!-- Abstand, Trennlinie, Rückmeldung beim Zeigen und die Fläche der gewählten Zeile kommen
      aus ui/Tabelle. -->
-<tr class="group cursor-pointer" aria-selected={gewaehlt} onclick={() => onOpenDetail(titel)}>
-	<td onclick={(event) => event.stopPropagation()}>
-		<Kaestchen
-			aria-label="Buch auswählen"
-			checked={gewaehlt}
-			onchange={() => onToggleSelect(titel.id)}
-		/>
-	</td>
+<tr
+	class="group cursor-pointer"
+	aria-selected={onToggleSelect && gewaehlt}
+	onclick={() => onOpenDetail(titel)}
+>
+	{#if onToggleSelect}
+		<td onclick={(event) => event.stopPropagation()}>
+			<Kaestchen
+				aria-label="Buch auswählen"
+				checked={gewaehlt}
+				onchange={() => onToggleSelect(titel.id)}
+			/>
+		</td>
+	{/if}
 
 	<!-- Der Titel steht in der Nachbarzelle; das Cover sagt ihn kein zweites Mal an. -->
 	<td>

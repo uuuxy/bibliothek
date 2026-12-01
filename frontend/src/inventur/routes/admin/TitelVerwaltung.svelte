@@ -20,6 +20,14 @@
 	import { hatUngespeichertes, titelFuerMaske } from '$lib/buch_speichern.js';
 	import { erstelleTitelListe, ladeNachWechsel } from '$lib/titelListe.svelte.js';
 	import { buecherSuchen } from '$lib/startseiten_api.js';
+	import { hatRecht } from '../../../lib/menue.js';
+	import { authStore } from '../../../lib/stores/authStore.svelte.js';
+	import { uiStore } from '../../../lib/stores/uiStore.svelte.js';
+
+	// Die Liste liest, wer den Katalog sehen darf (view_books). Was der Server nur mit einem weiteren
+	// Recht annimmt, steht nur mit diesem Recht da.
+	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
 
 	// Laden und Ändern der Liste und wann sie lädt: titelListe.svelte.js.
 	const liste = erstelleTitelListe();
@@ -87,6 +95,13 @@
 		istBearbeitenModus = true;
 	}
 
+	// Wer nicht ändern darf, bekommt den Titel zum Ansehen: die Akte, wie von „Suche & Filter“ aus.
+	/** @param {any} buch */
+	function zurAkte(buch) {
+		appState.activeBookId = buch.id;
+		uiStore.activeTab = 'book_detail';
+	}
+
 	/** @param {any} ids */
 	async function aktionBuecherLoeschen(ids) {
 		if (!ids.length) return;
@@ -137,8 +152,8 @@
 			onCoverUpload={(/** @type {any} */ ereignis) => buchAktionen.ladeCoverHoch(ereignis)}
 			onCoverNeuHolen={() => buchAktionen.holeCoverNeu()}
 			onAssignClass={() => (klassenZuweisenIds = formular.id ? [formular.id] : [])}
-			onDelete={buchAktionen?.darfLoeschen() ? () => buchAktionen.titelLoeschen() : undefined}
-			onZusammengefuehrt={buchAktionen?.darfLoeschen()
+			onDelete={darfLoeschen ? () => buchAktionen.titelLoeschen() : undefined}
+			onZusammengefuehrt={darfLoeschen
 				? (/** @type {string} */ id) => oeffneDetails({ id }).then(aktualisiereBuecher)
 				: undefined}
 		/>
@@ -151,11 +166,11 @@
 			titelListe={treffer}
 			laedt={liste.wirdGeladen}
 			sichtLaedt={liste.sichtLaedt}
-			onOpenDetail={oeffneDetails}
-			onCreateNew={neuesBuchErstellen}
-			onDelete={aktionBuecherLoeschen}
-			onAssignClass={(ids) => (klassenZuweisenIds = ids)}
-			onRetryCovers={aktionExterneCoverRetry}
+			onOpenDetail={darfBearbeiten ? oeffneDetails : zurAkte}
+			onCreateNew={darfBearbeiten ? neuesBuchErstellen : undefined}
+			onDelete={darfLoeschen ? aktionBuecherLoeschen : undefined}
+			onAssignClass={darfBearbeiten ? (ids) => (klassenZuweisenIds = ids) : undefined}
+			onRetryCovers={darfBearbeiten ? aktionExterneCoverRetry : undefined}
 		/>
 	{/if}
 
