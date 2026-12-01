@@ -79,14 +79,14 @@ describe('OmniboxSperrHinweis', () => {
 		ohneRecht();
 		sperre('leser');
 		let screen = render(OmniboxSperrHinweis, { onReload: () => {} });
-		expect(screen.getByText(/Aufheben kann nur, wer Schülerdaten bearbeiten darf/)).toBeTruthy();
+		expect(screen.getByText(/Aufheben braucht das Recht „Leser bearbeiten“/)).toBeTruthy();
 		expect(screen.queryByText(/Sperre aufheben/)).toBeNull();
 		expect(screen.getByText(/Abbrechen/)).toBeTruthy();
 		screen.unmount();
 
 		sperre('uebergehbar');
 		screen = render(OmniboxSperrHinweis, { onReload: () => {} });
-		expect(screen.getByText(/Übergehen kann nur, wer Schülerdaten bearbeiten darf/)).toBeTruthy();
+		expect(screen.getByText(/Übergehen braucht das Recht „Leser bearbeiten“/)).toBeTruthy();
 		expect(screen.queryByText(/Einmalig ignorieren/)).toBeNull();
 	});
 

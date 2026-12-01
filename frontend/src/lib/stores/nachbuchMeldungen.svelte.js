@@ -98,7 +98,7 @@ class NachbuchMeldungen {
 			if (!res.ok) {
 				const grund =
 					res.status === 403
-						? 'Für die Meldungen fehlt das Recht, Schülerdaten zu sehen'
+						? 'Die Meldungen brauchen das Recht „Leserdatei anzeigen“'
 						: await leseApiFehler(res, `Meldungen nicht abrufbar: HTTP ${res.status}`);
 				if (lauf === this.#listenLauf) {
 					// Ein fehlendes Recht ist kein gestörtes Auffrischen: Die Liste von vorhin nennt Namen.

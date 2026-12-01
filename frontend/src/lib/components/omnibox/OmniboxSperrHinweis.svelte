@@ -105,7 +105,7 @@
 				{/if}
 				{#if !darf}
 					<p class="text-sm text-on-surface-variant">
-						{amLeser ? 'Aufheben' : 'Übergehen'} kann nur, wer Schülerdaten bearbeiten darf
+						{amLeser ? 'Aufheben' : 'Übergehen'} braucht das Recht „Leser bearbeiten“
 					</p>
 				{:else if amLeser}
 					<Button
