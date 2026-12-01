@@ -23,6 +23,9 @@ export async function escapeAnDerTheke(e, stoppeKamera) {
 	omniboxStore.escapeGedrueckt();
 	omniboxStore.eingabe = '';
 	omniboxStore.aktiverLeser = null;
+	// Auch der ohne Netz gemerkte Ausweis ist ein offenes Konto: Bliebe er, ginge das nächste
+	// zurückgegebene Buch an dieses Kind.
+	omniboxStore.offlineAusweis = '';
 	omniboxStore.letzteFremdrueckgabe = null;
 	omniboxStore.suche.trefferlisteOffen = false;
 	if (omniboxStore.kameraOffen) stoppeKamera();

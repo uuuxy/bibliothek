@@ -173,7 +173,7 @@
 4. Oben steht, wie viele Vorgänge warten. Ist die Verbindung zurück, bucht das Programm sie von selbst.
 - Sicherung speichern: Nur wenn der Rechner aus muss, bevor die Verbindung zurück ist. Legt eine Datei ab.
 - Sicherung einspielen: Holt so eine Datei zurück („Sicherung eines anderen Rechners übernehmen“). Ist oben kein Band: Einstellungen › Datenverwaltung. Zweimal schadet nicht.
-! Ein Buch kommt zurück: Schalt vorher die „Schnellrückgabe“ ein. Sonst geht es an den Leser, dessen Ausweis du zuletzt gescannt hast, auch nach Escape. Danach schalt sie wieder aus und scanne den nächsten Ausweis.
+! Ein Buch kommt zurück: Drück vorher Escape. Sonst geht es an den Leser, dessen Ausweis du zuletzt gescannt hast.
 ! … ist ohne Netz nicht eindeutig: Das Programm kennt die Nummer nicht. Dieser Scan ist nicht gebucht. Schreib ihn auf.
 ! Geräte lassen sich ohne Netz nicht ausgeben oder zurücknehmen: Schreib es auf und scanne das Gerät später.
 ! Ohne Netz lässt sich nicht nach Namen suchen: Scanne den Ausweis oder schreib den Vorgang auf.

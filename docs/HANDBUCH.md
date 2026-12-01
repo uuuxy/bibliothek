@@ -734,6 +734,7 @@ Durchgang mit einem Screenreader hat nicht stattgefunden.
   sperrt sich nicht. Wie sonst scannen, erst den Ausweis, dann die Bücher: Beides wird auf diesem
   Rechner gemerkt und gebucht, sobald die Verbindung zurück ist. Der Ausweis zeigt ohne Netz keinen
   Namen, nur die Nummer.
+  - Kommt danach ein Buch **zurück**, drück vorher Escape. Sonst geht es an diesen Leser.
   - Meldet die Theke **„nicht eindeutig"**, kennt sie die Nummer nicht (ein sehr neues Buch, ein
     fremder Aufkleber). Dieser Scan ist NICHT gebucht — notiere ihn auf Papier.
   - **Namen suchen** geht ohne Netz nicht: Auf dem Theken-Rechner stehen keine Personendaten.
