@@ -41,6 +41,15 @@ describe('Ausleihliste: Gerät', () => {
 		expect(buch.getByRole('button', { name: 'Cover von Der Zauberberg anzeigen' })).toBeTruthy();
 	});
 
+	it('zeigt am Buch das gespeicherte Cover, ein fremdes über den eigenen Server', () => {
+		const buch = render(LeserAusleihenListe, {
+			ausleihen: [{ ...zeile(false), isbn: '9783120000001', cover_url: 'https://c.invalid/z.jpg' }]
+		});
+		expect(buch.container.querySelector('tbody img')?.getAttribute('src')).toBe(
+			'/api/images/cover?isbn=9783120000001&url=https%3A%2F%2Fc.invalid%2Fz.jpg'
+		);
+	});
+
 	// 56 px, das Maß von M3 für das Bild in einer Listenzeile. Das Gerät hält denselben Platz frei,
 	// damit die Titel bündig stehen.
 	it('zeigt das Cover in 56 px und hält dem Gerät denselben Platz frei', () => {

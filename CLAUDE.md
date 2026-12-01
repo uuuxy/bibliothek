@@ -63,7 +63,7 @@ grep -rn "<Funktionsname>" --include="*.go" .      # Schreibpfade und Türen
 BestaetigungsDialog · BuchCover · Button · ChipAngebote · ChipFeld · CoverVorschau · Datumsfeld · Dialog · EingabeDialog · Feld · FilterChips · Icon · Kaestchen ·
 Kalender · KalenderKopf · KalenderListe · KlassenVersandDialog · LadeFehler · Ladekreis · LogoRelief · Menue · MenueVorschau · NummerKopieren · Pflichthinweis · Radio · Reiter ·
 Segmente · Seitenblatt · Select · SelectListe · StatusChip · SuchZustand · Suchfeld · Suchpille · Switch ·
-Tabelle · TabelleSortierKopf · VorschlagFeld · Zaehlerpille.
+Tabelle · TabelleSortierKopf · VorschlagFeld · Zaehlerpille · ZeilenBild.
 
 - Eine vorhandene Tür erweitern statt eine zweite anzulegen: Ein Zustand hat einen Schreibpfad.
 - Wiederholtes Markup: `{#snippet}`/`{@render}` innerhalb einer Datei, ein Bauteil in `ui/` über
