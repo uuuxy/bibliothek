@@ -1280,7 +1280,7 @@ den Server nach dem gemerkten Ausweis; erreicht sie ihn nicht, geht das Buch mit
 die Warteschlange und nie ohne Person hinaus, denn der Server läse es als Rückgabe. Personendaten
 liegen bewusst nicht auf dem Rechner — eine Namenssuche gibt es ohne Netz deshalb nicht. Ein
 unklarer Scan lässt den Merker fallen: Ab dann wird nichts mehr zugeordnet, bis ein eindeutiger
-Ausweis kommt.
+Ausweis kommt. Escape und das Leeren der Theke lassen ihn fallen wie ein offenes Konto.
 
 **Warteschlange.** Die Scans liegen in einer lokalen IndexedDB (`offlineWarteschlange.js`) mit
 Scan-Zeitpunkt und Idempotenz-Schlüssel. Ein Band oben zeigt den Zustand; die Theke wird dabei

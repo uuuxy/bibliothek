@@ -71,6 +71,23 @@ describe('Escape an der Theke', () => {
 		}
 	});
 
+	// Ohne Netz ist das Konto nur eine gemerkte Nummer. Bliebe sie nach Escape, ginge das nächste
+	// zurückgegebene Buch an dieses Kind.
+	it('vergisst den ohne Netz gemerkten Ausweis', async () => {
+		for (const ziel of [element('input', 'omnibox-input'), document.body]) {
+			omniboxStore.offlineAusweis = 'S-1';
+			await escape(ziel);
+			expect(omniboxStore.offlineAusweis).toBe('');
+		}
+	});
+
+	it('in einem anderen Feld lässt es den gemerkten Ausweis stehen', async () => {
+		omniboxStore.offlineAusweis = 'S-1';
+		await escape(element('input', 'ort'));
+		expect(omniboxStore.offlineAusweis).toBe('S-1');
+		omniboxStore.offlineAusweis = '';
+	});
+
 	it('in einem anderen Feld lässt es die Akte stehen', async () => {
 		omniboxStore.aktiverLeser = MIA;
 		await escape(element('input', 'ort'));
