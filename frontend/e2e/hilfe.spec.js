@@ -164,10 +164,12 @@ test('Bei 360 px steht der längste Zettel ganz im Bild', async ({ page }) => {
 	await strecke.getByRole('button', { name: 'Weiter' }).click();
 	const zettel = strecke.locator('.zettel');
 	await expect(zettel).toHaveText('Bibliothek oder Lernmittel, dazu die Signatur');
-	const z = await zettel.boundingBox();
-	const bild = await zettel.locator('..').boundingBox();
-	expect(z && bild).toBeTruthy();
-	if (!z || !bild) return;
-	expect(z.x).toBeGreaterThanOrEqual(bild.x);
-	expect(z.x + z.width).toBeLessThanOrEqual(bild.x + bild.width);
+	// Die Lage folgt der gemessenen Breite einen Augenblick nach dem neuen Text: bis dahin warten.
+	const ueberstand = async () => {
+		const z = await zettel.boundingBox();
+		const bild = await zettel.locator('..').boundingBox();
+		if (!z || !bild) return Infinity;
+		return Math.max(bild.x - z.x, z.x + z.width - (bild.x + bild.width));
+	};
+	await expect.poll(ueberstand).toBeLessThanOrEqual(0);
 });

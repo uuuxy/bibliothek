@@ -110,7 +110,9 @@ test('ein Scan, der auf die Grenze trifft, wird nach dem Aufschließen gebucht',
 		await page.locator('#sperre-passwort').fill(ADMIN_PASSWORD);
 		await page.getByRole('button', { name: 'Entsperren' }).click();
 		await expect(page.getByTestId('sperrbildschirm')).toHaveCount(0);
-		await page.clock.fastForward('01:05');
+		// Mit dem Aufschließen meldet sich die Theke wieder an und schickt, was wartet, gleich hinaus
+		// (offlineSync.init). Vorgespult wird nicht: Die Uhr des Tests liefe sonst über die Frist der
+		// Anfrage, die gerade unterwegs ist, und bräche sie ab.
 		await expect.poll(() => verliehenAn(buch), { timeout: 15_000 }).toBe(anna.id);
 		await expect.poll(() => warteschlange(page)).toEqual([]);
 	} finally {
