@@ -3,6 +3,15 @@
 	import Warenkorb from './Warenkorb.svelte';
 	import Bestellbedarf from './Bestellbedarf.svelte';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
+	import { warenkorb } from '../../stores/warenkorb.svelte.js';
+	import { onMount } from 'svelte';
+
+	// Der Warenkorb liegt auf dem Server und gehört allen, die bestellen dürfen: Er kommt beim
+	// Öffnen und auf jedes Signal neu, auch nach einer Bestellung an einem anderen Platz.
+	onMount(() => {
+		void warenkorb.lade();
+		return warenkorb.abonniere();
+	});
 </script>
 
 <!-- Eine Liste: oben, was bestellt wird, darunter der Bestellbedarf, wie im Warenkorb des Google

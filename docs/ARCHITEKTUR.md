@@ -1488,6 +1488,11 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
   verschwindet der Fokus, fängt ihn `ui/fokusAuffangen.svelte.js` auf; eine Vorbelegung aus einem
   Prop liest ihn mit `untrack`; ein Abo in einem Store endet mit der Anmeldung
   (`starteHintergrundAbrufe`).
+- Der Warenkorb des Bestellwesens liegt auf dem Server (`stores/warenkorb.svelte.js`). Jede Änderung
+  geht sofort hinaus, alle nacheinander, damit zwei Klicks in ihrer Reihenfolge ankommen. Das Fenster
+  zeigt sie vorweg; die Antwort, der ganze Warenkorb, gilt erst, wenn nichts mehr unterwegs ist, und
+  ein Laden auf ein Signal reiht sich dahinter. Scheitert eine Änderung, nennt eine Meldung den Grund,
+  und der Stand des Servers kommt zurück. Ein getippter Preis geht beim Verlassen des Felds hinaus.
 
 #### Offline
 
@@ -1498,7 +1503,8 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
 - Ein offenes Fenster zeigt „Neu laden“, sobald der Server einen anderen Stand nennt
   (`stores/programmstand.svelte.js`). Von selbst lädt es nur neu, wenn darin noch niemand etwas
   bedient hat. Still neu laden hinter der Sperre gibt es nicht: Dort stehen Eingaben, die sich
-  nicht als ungespeichert melden (der Warenkorb, rund zwanzig Dialoge), und die Sperre bewahrt sie
+  nicht als ungespeichert melden (Lieferant und Schalter des Bestellwesens, rund zwanzig Dialoge),
+  und die Sperre bewahrt sie
   bis zum Aufschließen. Der Knopf lässt erst den Browser den neuen Service Worker
   holen (`registration.update()`) und lädt neu, wenn dieser aktiv ist, höchstens nach 30 s.
 - Die IndexedDB-Warteschlange gibt einen Eintrag nur bei einem endgültigen Urteil frei (6.5),

@@ -17,6 +17,7 @@
      icon buttons, overflow menus, and more." -->
 <script>
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
+	import { warenkorb } from '../../stores/warenkorb.svelte.js';
 	import Feld from '../ui/Feld.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
@@ -39,6 +40,18 @@
 	// Steht das Buch im Bestellbedarf, nennt die Marke, wie viele fehlen; die Menge daneben darf
 	// davon abweichen.
 	const bedarf = $derived(bedarfZu(bestellStore.recommendations, position));
+
+	// Der Preis geht beim Verlassen des Felds zum Server. Bis dahin steht die Eingabe hier: Lädt der
+	// Warenkorb inzwischen neu, etwa weil ein anderer Platz etwas geändert hat, bleibt sie stehen.
+	/** @type {number | null | undefined} */
+	let preisEntwurf = $state(undefined);
+
+	function speicherePreis() {
+		if (preisEntwurf === undefined) return;
+		const preis = preisEntwurf ?? 0;
+		preisEntwurf = undefined;
+		if (preis !== Number(position.preis)) void warenkorb.aendere(position, { preis });
+	}
 </script>
 
 <li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 @3xl:flex-nowrap">
@@ -82,7 +95,7 @@
 				value={position.mittel}
 				options={toepfe}
 				aria-label="Topf von {position.titel}"
-				onchange={(wert) => bestellStore.verschiebe(position, wert)}
+				onchange={(wert) => warenkorb.aendere(position, { mittel: wert })}
 			/>
 		</div>
 		<div class={SPALTEN.menge}>
@@ -97,7 +110,7 @@
 					aria-label="Menge verringern"
 					data-tip="Menge verringern"
 					disabled={position.menge <= 1}
-					onclick={() => (position.menge = Math.max(1, position.menge - 1))}
+					onclick={() => warenkorb.aendere(position, { menge: position.menge - 1 })}
 				>
 					<Icon name="remove" />
 				</Button>
@@ -111,7 +124,7 @@
 					size="sm"
 					aria-label="Menge erhöhen"
 					data-tip="Menge erhöhen"
-					onclick={() => (position.menge += 1)}
+					onclick={() => warenkorb.aendere(position, { menge: position.menge + 1 })}
 				>
 					<Icon name="add" />
 				</Button>
@@ -132,7 +145,11 @@
 				<Feld
 					type="number"
 					step="0.01"
-					bind:value={position.preis}
+					bind:value={
+						() => (preisEntwurf === undefined ? position.preis : preisEntwurf),
+						(wert) => (preisEntwurf = wert)
+					}
+					onchange={speicherePreis}
 					aria-label="Preis"
 					feld="w-20 text-right"
 				/>
@@ -145,7 +162,7 @@
 		variant="symbol"
 		size="sm"
 		loeschen
-		onclick={() => bestellStore.removeFromCart(position)}
+		onclick={() => warenkorb.entferne(position)}
 		aria-label="Entfernen"
 		data-tip="Entfernen"
 		class="order-1 shrink-0 @3xl:order-2"

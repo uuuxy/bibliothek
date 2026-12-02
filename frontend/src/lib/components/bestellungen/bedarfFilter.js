@@ -2,8 +2,8 @@ import { normalisiereIsbn } from '../../utils/isbnFormen.js';
 
 // Bestellbedarf und Bestellung stehen in einer Liste: Was schon in der Bestellung steht, fällt
 // aus dem Bestellbedarf heraus und trägt dort die Marke „Bestellbedarf N". Gezählt wird am Buch
-// wie im Bestellbedarf selbst, also in jeder Auflage; dieselbe Position erkennt der Warenkorb an
-// der Kennung oder der ISBN (bestellStore.addToCart).
+// wie im Bestellbedarf selbst, also in jeder Auflage. Der Warenkorb selbst hat eine Zeile je Titel
+// (internal/repository/warenkorb.go).
 
 /**
  * Steht die Position für das Buch dieser Zeile, in irgendeiner Auflage?
