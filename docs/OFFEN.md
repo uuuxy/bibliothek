@@ -115,7 +115,7 @@ Nur, was kein Test leisten kann.
 - [ ] Die Skripte, mit denen die Bilder der Hilfe entstehen, ins Repository legen. (5.223)
 - [ ] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
 - [x] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
-- [ ] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
+- [x] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
 - [ ] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
 - [ ] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
 - [ ] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
@@ -194,12 +194,6 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
-
-### 5.226 Theken-Auskunft zu einem bestellten Buch
-
-`FindeThekenExemplare` kennt nur ausgesondert und im Bestand. Ein bestelltes Exemplar hat seine Nummer
-schon und steht grün als „Im Bestand“ da; die Buchakte nennt es „Bestellt“ (`exemplarStatus.js`).
-Vorschlag: dasselbe Wort im neutralen Ton. Nächster Schritt: auf Auftrag bauen.
 
 ### 5.227 Zwei Stellen setzen „Medienkatalog anzeigen“ voraus
 

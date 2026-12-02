@@ -323,3 +323,21 @@ func TestThekenAuskunftNenntDenKollegen(t *testing.T) {
 		t.Errorf("Kollege als Entleiher = %+v, erwartet Kim Kollegin / LiV ohne Tilgung", e)
 	}
 }
+
+// Ein bestelltes Exemplar hat seine Nummer schon, im Bestand steht es noch nicht: Die Auskunft
+// nennt es wie die Buchakte „bestellt“ (SQLExemplarImBestand).
+func TestThekenAuskunftNenntBestelltesExemplar(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	w := baueThekenWelt(t, pool)
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET bestellstatus = 'bestellt', ist_ausleihbar = false WHERE id = $1`, w.exemplarID); err != nil {
+		t.Fatalf("Exemplar auf bestellt setzen: %v", err)
+	}
+
+	auskunft := rufeThekenAuskunft(t, srv, w.adminID, w.barcode)
+
+	if len(auskunft.Exemplare) != 1 || auskunft.Exemplare[0].Status != "bestellt" {
+		t.Fatalf("auskunft.Exemplare = %+v, erwartet 1 bestelltes Exemplar", auskunft.Exemplare)
+	}
+}
