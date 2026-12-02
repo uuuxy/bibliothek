@@ -68,9 +68,16 @@ func SperreNaechsteWartendeVormerkung(ctx context.Context, tx pgx.Tx, titelID st
 }
 
 // StelleVormerkungBereit teilt der Vormerkung das Exemplar zu: Es liegt bis zum Ende der
-// Abholfrist für den Wartenden im Abholfach. Gibt es die Vormerkung nicht, ist das
+// Abholfrist für den Wartenden im Abholfach. Eine abgelaufene Vormerkung, die noch auf dasselbe
+// Exemplar zeigt, fällt dabei weg, wie im stündlichen Lauf; sonst läge es bis dahin für zwei
+// bereit, und der Hinweis an der Theke nennte es beiden. Gibt es die Vormerkung nicht, ist das
 // ErrVormerkungNichtGefunden.
 func StelleVormerkungBereit(ctx context.Context, q Datenbank, vormerkungID, exemplarID string, abholfrist time.Time) error {
+	if _, err := q.Exec(ctx, `DELETE FROM vormerkungen
+		WHERE bereitgestellt_exemplar_id = $1 AND status = 'abholbereit'
+		  AND bereitgestellt_bis < CURRENT_TIMESTAMP AND id <> $2`, exemplarID, vormerkungID); err != nil {
+		return err
+	}
 	tag, err := q.Exec(ctx, "UPDATE vormerkungen SET status = 'abholbereit', bereitgestellt_exemplar_id = $1, bereitgestellt_bis = $3 WHERE id = $2", exemplarID, vormerkungID, abholfrist)
 	if err != nil {
 		return err
