@@ -66,7 +66,11 @@
 			     bereit, und ein Hinweis "wechseln Sie jetzt nach nebenan" wäre eine Arbeit,
 			     die das Programm selbst erledigen kann. -->
 			<div class="animate-fade-in h-full py-6">
-				<EtikettenNachdruck onUebergeben={() => (gewaehlt = 'labels')} />
+				<EtikettenNachdruck
+					onUebergeben={reiter.some((r) => r.id === 'labels')
+						? () => (gewaehlt = 'labels')
+						: undefined}
+				/>
 			</div>
 		{:else if aktiverReiter === 'klassen'}
 			<div class="animate-fade-in h-full py-6">

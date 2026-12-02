@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent } from '@testing-library/svelte';
 import DruckCenter from './DruckCenter.svelte';
 import { authStore } from '../../stores/authStore.svelte.js';
 
@@ -34,6 +34,17 @@ describe('Druck-Center', () => {
 		// erste und sieht das Druck-Center nicht (menue.test.js).
 		expect(reiter(['view_books', 'edit_books'])).toEqual(['Buch-Etiketten', 'Fehlende Etiketten']);
 		expect(reiter(['view_books'])).toEqual([]);
+	});
+
+	// Den Weg in den Druck gibt es nur mit dem Reiter „Buch-Etiketten“ (OFFEN 5.227).
+	it.each([
+		[['edit_books'], false],
+		[['view_books', 'edit_books'], true]
+	])('mit %j bieten die fehlenden Etiketten den Druck an: %s', async (rechte, druck) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: rechte });
+		const screen = render(DruckCenter);
+		await fireEvent.click(screen.getByRole('tab', { name: /Fehlende Etiketten/ }));
+		expect(!!screen.queryByRole('button', { name: /an den Druck übergeben/i })).toBe(druck);
 	});
 
 	it('zeigt mit view_students das Ausweis-Design und die Ausweise je Klasse', () => {

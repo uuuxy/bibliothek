@@ -28,6 +28,8 @@
 	import EtikettenListe from './EtikettenListe.svelte';
 	import { anzahlText, formatZahl } from '../../utils/format.js';
 
+	// Ohne onUebergeben fehlt der Reiter „Buch-Etiketten“ (DruckCenter.svelte): Dann gibt es keinen
+	// Weg in den Druck, und die Knöpfe dorthin fehlen, statt Erfolg zu melden.
 	/** @type {{ onUebergeben?: () => void }} */
 	let { onUebergeben } = $props();
 
@@ -38,18 +40,14 @@
 	let suche = $state('');
 	let arbeitet = $state(false);
 
-	/**
-	 * Wie viele Exemplare der Filter insgesamt trifft: Die Liste ist bei 300 gedeckelt
-	 * (etikettenOffenLimit), und ohne die Gesamtzahl verbände nichts die Zahl am Reiter mit
-	 * den 300 Zeilen darunter.
-	 */
+	// Wie viele Exemplare der Filter insgesamt trifft: Die Liste ist bei 300 gedeckelt
+	// (etikettenOffenLimit), und ohne die Gesamtzahl verbände nichts die Zahl am Reiter mit
+	// den 300 Zeilen darunter.
 	let gesamt = $state(0);
 
-	/**
-	 * Welche Exemplare die Liste zeigt: 'offen' (Vorgabe), 'erledigt' oder 'alle'. Erledigte zu
-	 * zeigen ist der Weg zurück: Blieb der Bogen im Drucker stecken, gelten Exemplare als erledigt,
-	 * ohne dass ein Etikett existiert.
-	 */
+	// Welche Exemplare die Liste zeigt: 'offen' (Vorgabe), 'erledigt' oder 'alle'. Erledigte zu
+	// zeigen ist der Weg zurück: Blieb der Bogen im Drucker stecken, gelten Exemplare als erledigt,
+	// ohne dass ein Etikett existiert.
 	let status = $state(/** @type {'offen' | 'erledigt' | 'alle'} */ ('offen'));
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let sucheTimer;
@@ -247,21 +245,23 @@
 				]}
 			/>
 
-			<Button
-				size="lg"
-				onclick={hauptaktion.tun}
-				disabled={hauptaktion.anzahl === 0 || arbeitet}
-				class="px-5"
-			>
-				{#if status === 'erledigt'}
-					<Icon name="undo" />
-				{:else}
-					<Icon name="print" />
-				{/if}
-				{hauptaktion.anzahl === 0
-					? hauptaktion.leer
-					: `${formatZahl(hauptaktion.anzahl)} ${hauptaktion.text}`}
-			</Button>
+			{#if status === 'erledigt' || onUebergeben}
+				<Button
+					size="lg"
+					onclick={hauptaktion.tun}
+					disabled={hauptaktion.anzahl === 0 || arbeitet}
+					class="px-5"
+				>
+					{#if status === 'erledigt'}
+						<Icon name="undo" />
+					{:else}
+						<Icon name="print" />
+					{/if}
+					{hauptaktion.anzahl === 0
+						? hauptaktion.leer
+						: `${formatZahl(hauptaktion.anzahl)} ${hauptaktion.text}`}
+				</Button>
+			{/if}
 
 			<!-- Die Nebenwege stehen in derselben Zeile, nicht in einem Kasten, der bei
 			     Auswahl aufspringt: M3 kennt dafür den Text-Button neben dem gefüllten. -->
@@ -289,7 +289,7 @@
 					{formatZahl(gewaehltErledigt.length)} wieder als offen vermerken
 				</Button>
 			{/if}
-			{#if status === 'erledigt' && gewaehltErledigt.length > 0}
+			{#if status === 'erledigt' && gewaehltErledigt.length > 0 && onUebergeben}
 				<Button variant="ghost" size="lg" disabled={arbeitet} onclick={uebergeben}>
 					<Icon name="print" />
 					{formatZahl(gewaehltErledigt.length)} noch einmal drucken

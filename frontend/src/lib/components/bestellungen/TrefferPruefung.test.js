@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -16,6 +16,7 @@ import { apiPut, apiFetch } from '../../apiFetch.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import TrefferPruefung from './TrefferPruefung.svelte';
+import { authStore } from '../../stores/authStore.svelte.js';
 
 // Das offene Gate aus #596: „DNB-Titel mit Haken entsteht als Lernmittel".
 //
@@ -174,7 +175,14 @@ describe('TrefferPruefung: die Signatur kommt aus dem Bestand', () => {
 // zuerst wissen, welche der Titel schon trägt. Drei Fälle: unverändert schweigt es, ein
 // neues Wort schickt die GANZE Menge, und ohne geladene Schlagworte bleibt das Feld zu.
 describe('TrefferPruefung: Schlagworte', () => {
-	beforeEach(() => vi.clearAllMocks());
+	beforeEach(() => {
+		vi.clearAllMocks();
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['create_orders', 'view_books']
+		});
+	});
+	afterEach(() => (authStore.currentUser = null));
 
 	/** @param {string[] | null} vorhanden — null: Laden scheitert */
 	function antworten(vorhanden) {
@@ -442,5 +450,26 @@ describe('TrefferPruefung: ein zweiter Klick', () => {
 			bestellStore.addToCart,
 			'der zweite Klick legte ihn noch einmal hinein'
 		).toHaveBeenCalledTimes(1);
+	});
+});
+
+// Die Schlagworte stehen hinter view_books (GET /api/schlagworte, GET …/titel/{id}/schlagworte).
+// Ohne das Recht fragt das Fenster nicht und zeigt kein Feld, statt zweimal 403 zu ernten und
+// „Konnten nicht geladen werden“ zu sagen (OFFEN 5.227).
+describe('TrefferPruefung: die Schlagworte nur mit dem Recht des Katalogs', () => {
+	beforeEach(() => vi.clearAllMocks());
+	afterEach(() => (authStore.currentUser = null));
+
+	it.each([
+		[['create_orders'], false],
+		[['create_orders', 'view_books'], true]
+	])('mit %j steht das Feld da: %s', (rechte, feld) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: rechte });
+		const screen = fenster();
+		expect(!!screen.queryByLabelText('Schlagworte')).toBe(feld);
+		const gefragt = vi
+			.mocked(apiFetch)
+			.mock.calls.some(([pfad]) => String(pfad).includes('schlagworte'));
+		expect(gefragt).toBe(feld);
 	});
 });
