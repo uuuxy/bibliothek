@@ -17,11 +17,13 @@ import { uiStore } from '../../../../lib/stores/uiStore.svelte.js';
 import BuchFormular from './BuchFormular.svelte';
 import { leeresBuchFormular } from './buchFormularRegeln.js';
 
-// „Mit anderem Titel zusammenführen" in der Maske eines Titels: nur mit dem Recht (die
+// „Zusammenführen" in der Maske eines Titels: nur mit dem Recht (die
 // Titelverwaltung reicht onZusammengefuehrt nur mit delete_books herein), vorher die Frage nach
 // Ungespeichertem, und nach dem Neuladen zeigt die Maske den Titel ganz neu.
 
-const KNOPF = 'Mit anderem Titel zusammenführen';
+const KNOPF = 'Zusammenführen';
+// Das Fenster dahinter sagt, was der kurze Knopf tut.
+const FENSTER = 'Mit anderem Titel zusammenführen';
 /** @param {string} id */
 const titel = (id) => ({ ...leeresBuchFormular(), id, title: 'Natur und Technik', author: '' });
 
@@ -63,11 +65,11 @@ describe('Titel zusammenführen in der Maske', () => {
 
 		vi.mocked(verwerfenBestaetigen).mockResolvedValueOnce(false);
 		await fireEvent.click(screen.getByRole('button', { name: KNOPF }));
-		expect(screen.queryByRole('heading', { name: KNOPF })).toBeNull();
+		expect(screen.queryByRole('heading', { name: FENSTER })).toBeNull();
 
 		vi.mocked(verwerfenBestaetigen).mockResolvedValueOnce(true);
 		await fireEvent.click(screen.getByRole('button', { name: KNOPF }));
-		expect(await screen.findByRole('heading', { name: KNOPF })).toBeTruthy();
+		expect(await screen.findByRole('heading', { name: FENSTER })).toBeTruthy();
 	});
 
 	// Nach dem Zusammenführen lädt die Titelverwaltung den Titel neu, oft mit derselben Kennung.

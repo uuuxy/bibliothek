@@ -109,7 +109,7 @@ Nur, was kein Test leisten kann.
 - [x] Einstellungen → Ausleihe & Fristen: Der Hinweis zum Ferien-Leseclub verschweigt, dass
   Schulbücher ausgenommen sind. (5.219)
 - [ ] Theke ohne Netz: Das Band oben verdeckt einen Teil des Scanfelds. (5.220)
-- [ ] „Ja, unwiderruflich abschließen“ und „Mit anderem Titel zusammenführen“ brechen auf zwei
+- [x] „Ja, unwiderruflich abschließen“ und „Mit anderem Titel zusammenführen“ brechen auf zwei
   Zeilen um. (5.221)
 - [ ] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
 - [ ] Die Skripte, mit denen die Bilder der Hilfe entstehen, ins Repository legen. (5.223)
@@ -165,15 +165,6 @@ Theke verdeckt es den oberen Rand des Scanfelds. Google zum Banner (Material 2, 
 „sharing the same elevation as screen content“, es schiebt den Inhalt also. Nächster Schritt: ein Bild
 vorher und nachher zeigen, dann auf Auftrag bauen. `use:resthoehe` misst aus der Oberkante und muss ein
 Band darüber sehen ([sweeps.md](sweeps.md), „Messung, die eine Änderung darüber nicht sieht“).
-
-### 5.221 Zwei Knöpfe brechen um
-
-„Ja, unwiderruflich abschließen“ (Rückfrage der Inventur, `useInventur.svelte.js`) und „Mit anderem
-Titel zusammenführen“ (Maske eines Titels, `TitelZusammenfuehren.svelte`). Google zu Knöpfen: „Don’t
-truncate or wrap label text“ und „ideally 1–3 words“ (M3 Buttons, Guidelines). Vorschlag:
-„Abschließen“ unter der Frage „Inventur abschließen?“ und „Zusammenführen“; das Fenster, das sich
-dann öffnet, heißt weiter „Mit anderem Titel zusammenführen“. Nächster Schritt: ein Bild vorher und
-nachher zeigen, dann auf Auftrag bauen.
 
 ### 5.222 Die Linie der gewählten Art färbt die Trennlinie
 

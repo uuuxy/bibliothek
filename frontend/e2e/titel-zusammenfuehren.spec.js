@@ -31,7 +31,7 @@ test('Titel zusammenführen: der Titel mit ISBN bleibt und hat danach alle Exemp
 	await page.getByText(`E2E Zwilling ${s} Liste`).first().click();
 	await expect(page.getByRole('heading', { name: '1 Exemplar' })).toBeVisible();
 
-	await page.getByRole('button', { name: 'Mit anderem Titel zusammenführen' }).click();
+	await page.getByRole('button', { name: 'Zusammenführen', exact: true }).click();
 	const dialog = page.getByRole('dialog', { name: 'Mit anderem Titel zusammenführen' });
 	await dialog.getByLabel('Anderen Titel suchen').fill(`E2E Zwilling ${s}`);
 	await dialog.getByRole('button', { name: new RegExp(isbn) }).click();
