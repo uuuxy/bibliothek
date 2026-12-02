@@ -784,7 +784,7 @@ Ein „zentraler Event-Loop“ mit Register-Kanälen machte jeden Deploy zum `os
 | `fuehreProtokollAufbewahrungAus` | `0 3 * * *`               | Protokoll jenseits der Frist löschen (Vorgabe 24 Monate)                        |
 | `BackupLauf.FuehreAus`           | `30 2 * * *`              | `pg_dump` → gzip → AES-256-GCM, Volume, optional S3                             |
 | Idempotenz-TTL                   | `17 * * * *`              | Schlüssel älter als 24 h entfernen                                              |
-| Vormerkungs-Verfall              | `23 * * * *`              | Abgelaufene „abholbereit“-Reservierungen abräumen                              |
+| Vormerkungs-Verfall              | `0 * * * *` und beim Start | Abgelaufene „abholbereit“-Reservierungen abräumen; die Frist endet um Mitternacht der Schule, immer eine volle Stunde in UTC |
 | Cover-Sync                       | `0 */6 * * *` und beim Start | Acht Worker, Schutz vor Doppellauf, Wiederholung für FAILED                 |
 | `fuehreRestoreProbeAus`          | `30 3 * * 0`              | Jüngstes Backup in eine Wegwerf-Datenbank; das Ergebnis wird Befund der Selbstprüfung |
 
@@ -928,8 +928,9 @@ Rückgabe wird gebucht
    └─ Theke bekommt den Abholfach-Hinweis: Titel und Frist
 ```
 
-Läuft die Abholfrist ab, räumt der stündliche Lauf ab; bis dahin geht das Exemplar an niemand
-anderen (`pruefeVormerkungKonflikt`, mit PG-Test).
+Läuft die Abholfrist ab, räumt der Lauf zur vollen Stunde gleich nach Mitternacht ab, nach einem
+Ausfall der Start; bis dahin geht das Exemplar an niemand anderen (`FindeVormerkungAmExemplar`, mit
+PG-Test).
 
 ---
 

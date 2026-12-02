@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/pkg/schulzeit"
+
 	"github.com/robfig/cron/v3"
 )
 
@@ -58,6 +60,27 @@ func TestZeitplan_AdressabgleichAmErstenNachDerNacht(t *testing.T) {
 	}
 	if p := probe.Next(time.Date(2026, time.November, 1, 0, 0, 0, 0, time.UTC)); !p.Before(abgleich) {
 		t.Errorf("Restore-Probe %s läuft nicht vor dem Abgleich %s", p, abgleich)
+	}
+}
+
+// Jede Abholfrist endet um 23:59:59 in der Zone der Schule (schulzeit.TagesEnde). Der Verfall
+// läuft gleich danach, im Winter wie im Sommer; bis dahin bliebe das Buch für den reserviert,
+// dessen Frist schon um ist.
+func TestZeitplan_VerfallGleichNachDemEndeDerAbholfrist(t *testing.T) {
+	plan, err := cron.ParseStandard(zeitVormerkungsVerfall)
+	if err != nil {
+		t.Fatalf("%q ist kein gültiger Cron-Ausdruck: %v", zeitVormerkungsVerfall, err)
+	}
+	for _, tag := range []time.Time{
+		time.Date(2026, time.December, 2, 12, 0, 0, 0, time.UTC), // Winterzeit
+		time.Date(2026, time.July, 2, 12, 0, 0, 0, time.UTC),     // Sommerzeit
+	} {
+		ende := schulzeit.TagesEnde(tag)
+		// Der Zeitplan rechnet in UTC (TestZeitplan_RechnetInUTC), also auch hier.
+		if lauf := plan.Next(ende.In(time.UTC)); lauf.Sub(ende) > time.Second {
+			t.Errorf("die Abholfrist endet %s, der Verfall läuft erst %s",
+				ende.Format(time.DateTime), lauf.In(schulzeit.Zone()).Format(time.DateTime))
+		}
 	}
 }
 
