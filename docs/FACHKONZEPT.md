@@ -1320,8 +1320,9 @@ an `POST /api/action/nachbuchen`. Der Server bucht die Wirklichkeit: Lag das Buc
 anderem, nimmt er es dort zurück und leiht es neu aus; lag es schon vor dem Besuch bei der
 Person selbst, nimmt er es zurück wie am Netz (der Rechner schickt mit, wie lange sie schon an
 der Theke stand); eine Rückgabe hinter einer neueren Buchung weist er ab. Gebucht wird mit dem Scan-Zeitpunkt (höchstens der Serverzeit), und jeder
-Schlüssel genau einmal. Ohne Anmeldung ruht das Nachbuchen; mit der nächsten Anmeldung eines
-Kontos mit Theken-Recht geht hinaus, was wartet.
+Schlüssel genau einmal. Ohne Anmeldung ruht das Nachbuchen: Wer mitten darin abmeldet, beendet es
+nach der Portion, die schon unterwegs ist; was deren Antwort zu prüfen gibt, sagt dann nur die
+Meldung (unten). Mit der nächsten Anmeldung eines Kontos mit Theken-Recht geht hinaus, was wartet.
 
 **Meldungen.** Jede Abweichung vom Scan hält der Server fest, und bei einer gebuchten Wirkung, was
 noch zu tun ist: das Buch ins Abholfach legen, ein reserviertes zurück ins Regal, die Aufsicht
