@@ -100,6 +100,8 @@ var phantomBestand = map[string]int{
 	"internal/repository/vormerkung_nachruecken.go:sperreAbholfach": 1,
 	// Sperre der Exemplare beider Titel vor dem Zusammenführen. Null Zeilen heißt, keiner hat eines.
 	"internal/repository/titel_zusammenfuehren.go:verschiebeTitelZeilen": 1,
+	// Räumt eine abgelaufene Vormerkung auf demselben Exemplar ab; null Zeilen heißt, es gab keine.
+	"internal/repository/vormerkung_theke.go:StelleVormerkungBereit": 1,
 	// Legt das Passbild an oder ersetzt es: Die Anweisung trifft immer genau eine Zeile.
 	"internal/repository/leser_foto.go:SchreibeFoto":                          1,
 	"internal/repository/klassensaetze.go:OrdneTitelKlassenZu":                1,

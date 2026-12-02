@@ -97,4 +97,23 @@ func TestLadeAbholbereiteTitel_NenntKeinVerliehenesExemplar(t *testing.T) {
 	if n := nennt(); n != 0 {
 		t.Errorf("verliehen: %d Bücher genannt, erwartet 0", n)
 	}
+
+	// Clara gibt es zurück, und Tom ist dran: Jetzt liegt es für ihn bereit, Mias abgelaufene
+	// Vormerkung fällt weg, und der Hinweis nennt es nur noch ihm.
+	if _, err := f.pool.Exec(t.Context(), `UPDATE ausleihen SET rueckgabe_am = now()
+		WHERE exemplar_id = $1 AND rueckgabe_am IS NULL`, f.exemplar); err != nil {
+		t.Fatal(err)
+	}
+	var tomsVormerkung string
+	if err := f.pool.QueryRow(t.Context(), `SELECT id FROM vormerkungen WHERE titel_id = $1 AND schueler_id = $2`,
+		f.titel, f.tom).Scan(&tomsVormerkung); err != nil {
+		t.Fatal(err)
+	}
+	if err := StelleVormerkungBereit(t.Context(), f.pool, tomsVormerkung, f.exemplar, time.Now().Add(72*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if n := nennt(); n != 0 {
+		t.Errorf("für Tom bereit: bei Mia %d Bücher genannt, erwartet 0", n)
+	}
+	f.pruefe(t, "keine", "abholbereit+f", "wartend")
 }

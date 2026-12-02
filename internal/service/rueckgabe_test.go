@@ -207,6 +207,10 @@ func TestVerarbeiteRueckgabe_VormerkungAktiviert(t *testing.T) {
 	mockPool.ExpectQuery("SELECT schluessel, wert FROM system_einstellungen").
 		WillReturnRows(pgxmock.NewRows([]string{"schluessel", "wert"}))
 
+	// Eine abgelaufene Vormerkung auf demselben Exemplar fällt weg (hier keine).
+	mockPool.ExpectExec("DELETE FROM vormerkungen").WithArgs("c1", "v1").
+		WillReturnResult(pgxmock.NewResult("DELETE", 0))
+
 	// Status der Vormerkung auf 'abholbereit' setzen, bis Montag 19.10.2026 abends.
 	mockPool.ExpectExec("UPDATE vormerkungen SET status = 'abholbereit'").
 		WithArgs("c1", "v1", time.Date(2026, time.October, 19, 23, 59, 59, 0, schulzeit.Zone())).
