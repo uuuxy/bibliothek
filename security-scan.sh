@@ -60,7 +60,7 @@ else
   echo "ADMIN_TOKEN ist nicht gesetzt — der ZAP-Scan läuft unangemeldet."
 fi
 
-docker run -v "$(pwd)":/zap/wrk/:rw -t zaproxy/zap-stable zap-api-scan.py \
+docker run --rm -v "$(pwd)":/zap/wrk/:rw -t zaproxy/zap-stable zap-api-scan.py \
   -t /zap/wrk/zap_openapi.json \
   -f openapi \
   -r zap_api_report.html \
