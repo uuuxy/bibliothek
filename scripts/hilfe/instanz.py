@@ -16,7 +16,8 @@ def stoppe(ziel):
         except ProcessLookupError:
             pass
         os.remove(pid)
-    subprocess.run(['docker', 'rm', '-f', NAME], capture_output=True)
+    # -v nimmt das anonyme Volume des Postgres-Abbilds mit; ohne bliebe nach jedem Lauf eine Datenbank verwaist auf der Platte.
+    subprocess.run(['docker', 'rm', '-f', '-v', NAME], capture_output=True)
     # Ein Backend aus einer anderen Ablage hält sonst den Port: Der neue Prozess endet still, und /health antwortet der alte.
     for p in subprocess.run(['lsof', '-ti', f'tcp:{PORT}', '-sTCP:LISTEN'], capture_output=True, text=True).stdout.split():
         os.kill(int(p), signal.SIGTERM)
