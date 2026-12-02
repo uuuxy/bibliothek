@@ -56,7 +56,7 @@ describe('warenkorb: Änderungen nacheinander', () => {
 		expect(warenkorb.positionen[0].menge).toBe(3);
 
 		zweite.gib(korbAntwort([zeile('a', 3)]));
-		await warenkorb.abgeschlossen();
+		expect(await warenkorb.abgeschlossen()).toBe(true);
 		expect(vi.mocked(apiClient.patch).mock.calls.map((c) => c[1])).toEqual([
 			{ menge: 2 },
 			{ menge: 3 }
@@ -85,6 +85,50 @@ describe('warenkorb: Änderungen nacheinander', () => {
 		);
 		expect(apiGet).toHaveBeenCalledWith('/api/warenkorb');
 		expect(warenkorb.positionen[0].menge).toBe(200);
+	});
+
+	// Scheitert eine Änderung, während die Bestellung wartet, kommt erst der Stand des Servers zurück,
+	// und abgeschlossen() sagt es: Sonst bestellte das Fenster, was der Server eben abgelehnt hat.
+	it('wartet vor der Bestellung auch das Neuladen nach einer gescheiterten Änderung ab', async () => {
+		warenkorb.positionen = [zeile('a', 5), zeile('b', 2)];
+		const aenderung = spaeteAntwort();
+		const neu = spaeteAntwort();
+		vi.mocked(apiClient.patch).mockImplementationOnce(() => aenderung.antwort);
+		vi.mocked(apiGet).mockImplementationOnce(() => neu.antwort);
+
+		void warenkorb.aendere(warenkorb.positionen[0], { menge: 6 });
+		let fertig = false;
+		const bestellbar = warenkorb.abgeschlossen().then((ja) => ((fertig = true), ja));
+		aenderung.gib(new Response(JSON.stringify({ error: 'Nicht im Warenkorb' }), { status: 404 }));
+		await vi.waitFor(() => expect(apiGet).toHaveBeenCalledTimes(1));
+		expect(fertig).toBe(false);
+
+		neu.gib([zeile('b', 2)]);
+		expect(await bestellbar).toBe(false);
+		expect(warenkorb.positionen.map((p) => p.id)).toEqual(['b']);
+	});
+
+	// Was nur im Speicher unterwegs ist, verwürfe ein Neuladen ohne Meldung; ein Laden nicht.
+	it('lässt den Browser vor dem Neuladen fragen, solange eine Änderung unterwegs ist', async () => {
+		const fragt = () => {
+			const ereignis = new Event('beforeunload', { cancelable: true });
+			window.dispatchEvent(ereignis);
+			return ereignis.defaultPrevented;
+		};
+		const abruf = spaeteAntwort();
+		vi.mocked(apiGet).mockImplementationOnce(() => abruf.antwort);
+		const laden = warenkorb.lade();
+		expect(fragt()).toBe(false);
+		abruf.gib([zeile('a', 1)]);
+		await laden;
+
+		const aenderung = spaeteAntwort();
+		vi.mocked(apiClient.patch).mockImplementationOnce(() => aenderung.antwort);
+		void warenkorb.aendere(warenkorb.positionen[0], { menge: 2 });
+		expect(fragt()).toBe(true);
+		aenderung.gib(korbAntwort([zeile('a', 2)]));
+		await warenkorb.abgeschlossen();
+		expect(fragt()).toBe(false);
 	});
 
 	// Der erste Posten steht an der Stelle 0; auch er geht weg.
@@ -141,10 +185,34 @@ describe('warenkorb: Laden', () => {
 		const abruf = spaeteAntwort();
 		vi.mocked(apiGet).mockImplementationOnce(() => abruf.antwort);
 		const laden = warenkorb.lade();
+		await vi.waitFor(() => expect(apiGet).toHaveBeenCalledTimes(1));
 		warenkorb.verwirf();
 		abruf.gib([zeile('a')]);
 		await laden;
 		expect(warenkorb.positionen).toEqual([]);
+	});
+
+	// Was vor dem Abmelden angereiht war, liefe sonst unter der Anmeldung des nächsten Kontos, und
+	// dessen Laden hinge an einem, dessen Antwort nicht mehr gilt.
+	it('schickt nach dem Abmelden nichts Angereihtes mehr, und das nächste Konto lädt selbst', async () => {
+		warenkorb.positionen = [zeile('a', 1)];
+		const aenderung = spaeteAntwort();
+		vi.mocked(apiClient.patch).mockImplementationOnce(() => aenderung.antwort);
+		void warenkorb.aendere(warenkorb.positionen[0], { menge: 2 });
+		void warenkorb.aendere(warenkorb.positionen[0], { menge: 3 });
+		void warenkorb.lade();
+		await vi.waitFor(() => expect(apiClient.patch).toHaveBeenCalledTimes(1));
+		warenkorb.verwirf();
+
+		vi.mocked(apiGet).mockResolvedValueOnce([zeile('a', 2)]);
+		const naechstes = warenkorb.lade();
+		aenderung.gib(korbAntwort([zeile('a', 2)]));
+		expect(await naechstes).toBe(true);
+		// Was hinter der ersten Änderung wartete, hätte jetzt Zeit hinauszugehen.
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(apiClient.patch).toHaveBeenCalledTimes(1);
+		expect(apiGet).toHaveBeenCalledTimes(1);
+		expect(warenkorb.positionen.map((p) => [p.id, p.menge])).toEqual([['a', 2]]);
 	});
 
 	it('lädt auf „warenkorb“ und auf „bestellstand“ neu', () => {

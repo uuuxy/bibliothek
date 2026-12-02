@@ -414,7 +414,7 @@ class BestellStore {
 		if (this.submitting) return; // Doppelklick abfangen, bevor die Anfrage rausgeht
 		this.submitting = true;
 		try {
-			await warenkorb.abgeschlossen();
+			if (!(await warenkorb.abgeschlossen())) return;
 			for (const gruppe of this.gruppen) {
 				await this.#bestelleGruppe(lieferant.id, gruppe);
 			}
