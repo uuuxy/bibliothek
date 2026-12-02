@@ -583,6 +583,37 @@ Fremdschlüssel stehen auf `SET NULL`.
 | `import_isbns.go`  | Nachträglicher ISBN-Import in bestehende Titel.                            |
 | `monitor_stats.sh` | Protokolliert `docker stats` alle 15 Minuten über ~6 Stunden.              |
 
+### Bilder der Hilfe (`scripts/hilfe/`)
+
+Die Bilder der Hilfe (`frontend/src/lib/components/hilfe/bilder/`) und ihre Stellen (`felder.json`,
+`strecken.json`) entstehen an einer Wegwerf-Instanz mit erfundener Welt. Ändert sich eine Seite, wird
+ihr Bild hiermit neu aufgenommen. Bilder und Messungen liegen in `HILFE_ABLAGE` (Vorgabe
+`/tmp/hilfe-aufnahme`), nie im Repository.
+
+```bash
+npm --prefix frontend run build
+python3 scripts/hilfe/mailsenke.py 2526 /tmp/hilfe-mail.log &  # nimmt jede Mail an und verwirft sie
+bash scripts/hilfe/frisch.sh alles                               # Port 8101, Container hilfe-lauf
+export E2E_BASE_URL=http://localhost:8101 E2E_DB_CONTAINER=hilfe-lauf
+node scripts/hilfe/aufnahme/a4.mjs knoepfe                       # ohne Namen alle Aufnahmen des Skripts
+python3 scripts/hilfe/aufnahme/bogen.py /tmp/hilfe-aufnahme knoepfe /tmp/bogen.png
+python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/components/hilfe
+```
+
+- `aufnahme/a1.mjs` bis `a5.mjs`: alle Kapitel außer der Theke. `k.mjs` nimmt Karten (Bild mit
+  nummerierten Stellen) und Strecken (zum Durchklicken) auf und sucht jede Stelle am laufenden
+  Programm; was fehlt, nennt die Ausgabe. `alles.sh` fährt alle Aufnahmen an frischer Instanz.
+- `theke/b1.mjs` bis `b7.mjs`: die Theke. Jede Aufnahme bucht wirklich und prüft an der Datenbank;
+  vorher `frisch.sh` ohne „alles“. `theke/t.mjs` misst die Bilder zu „Titel bearbeiten“,
+  `theke/uebernimm.py` übernimmt die Theke.
+- `cover.py`: erfundene Buchbilder. Ohne sie holte die Instanz Cover aus dem Netz, und solche Bilder
+  gehören nicht ins Repository. `welt.sql`, `welt2.sql` und `aufnahme/welt3.mjs`: erfundene Leser,
+  Bücher und Einstellungen.
+- Vor dem Lauf darf kein anderer Browser-Test laufen. Die Maus steht oben rechts, links klappte das
+  Menü auf. Deutsche Monatsnamen zeigt nur der volle Chromium (`AUFNAHME_KANAL=chromium`).
+  `uebernimm.py` verkleinert breite Bilder auf 1792 px, das Blatt ist 896 px breit. Vor dem Übernehmen
+  den Bogen ansehen.
+
 ## `pruefe_secrets.sh` — Konfigurationsprüfung vor dem Deploy
 
 ```bash
