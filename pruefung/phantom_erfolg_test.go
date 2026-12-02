@@ -117,7 +117,7 @@ var phantomBestand = map[string]int{
 	// Dritte Zeile derselben Bauart: ein INSERT ins Protokoll je Zeile, die der CASCADE gleich
 	// nimmt.
 	"internal/repository/titel_loeschen_wartende.go:ProtokolliereWartendeBezuege": 1,
-	"internal/repository/titel_aendern.go:gleicheExemplareAn":                     1,
+	"internal/repository/titel_bestand.go:gleicheExemplareAn":                     1,
 	// Räumt die Fotos aller anonymisierten Schüler; null Zeilen ist der Normalfall.
 	"internal/repository/nachtlauf.go:LoescheFotosAnonymisierterSchueler": 1,
 	"internal/jobs/restore_probe.go:probeJuengsteSicherung":               3,

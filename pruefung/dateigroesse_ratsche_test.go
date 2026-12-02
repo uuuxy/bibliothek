@@ -46,7 +46,6 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 		"internal/pkg/logger/fehlerstand.go":           466,
 		"internal/repository/leser_zusammenfuehren.go": 674,
 		"internal/repository/schlagworte_pflege.go":    523,
-		"internal/repository/titel_aendern.go":         432,
 		"internal/repository/titel_anlegen.go":         424,
 		"internal/repository/titel_loeschen.go":        412,
 		"internal/service/bestellung_anlegen.go":       424,
