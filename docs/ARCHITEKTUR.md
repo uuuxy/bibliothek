@@ -1490,11 +1490,17 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
 
 #### Offline
 
-- PWA mit `vite-plugin-pwa`: Nach einem Update lädt nur ein Fenster neu, in dem noch niemand etwas
-  bedient hat; die anderen zeigen „Neu laden“, sobald der Server einen anderen Stand nennt
-  (`stores/programmstand.svelte.js`). Der Knopf lässt erst den Browser den neuen Service Worker
-  holen (`registration.update()`) und lädt neu, wenn dieser aktiv ist, höchstens nach 30 s: Sofort
-  neu geladen, bekäme das Fenster die alte App-Shell aus dem Cache.
+- PWA mit `vite-plugin-pwa`: Jede Navigation geht zuerst zum Server; die App-Shell aus dem Vorrat
+  kommt nur ohne Antwort (kein Netz, 5xx vom Proxy, nach 3 s nichts), dann startet die Theke ohne
+  ihn (`vite.config.js`). Ein Fenster, das nach einem Update öffnet, startet so gleich mit der
+  neuen Fassung. `directoryIndex: null` gehört dazu, sonst beantwortet der Vorrat „/“ selbst.
+- Ein offenes Fenster zeigt „Neu laden“, sobald der Server einen anderen Stand nennt
+  (`stores/programmstand.svelte.js`). Von selbst lädt es neu, wenn darin noch niemand etwas
+  bedient hat oder wenn dort niemand arbeitet: Alle 30 Minuten fragt es `/health` nach dem Stand,
+  auch hinter der Sperre, und lädt ohne Anmeldung oder hinter einer Sperre, die auch der Server
+  führt (`sperreAmServer.darfStillNeuLaden`), solange kein Wächter vor dem Verlassen fragen würde
+  (ein künstliches `beforeunload`). Der Knopf lässt erst den Browser den neuen Service Worker
+  holen (`registration.update()`) und lädt neu, wenn dieser aktiv ist, höchstens nach 30 s.
 - Die IndexedDB-Warteschlange gibt einen Eintrag nur bei einem endgültigen Urteil frei (6.5),
   in Portionen von höchstens 50.
 - Ohne Netz unterscheidet nur die Vorsilbe einen Buch- von einem Ausweisscan (A13).
