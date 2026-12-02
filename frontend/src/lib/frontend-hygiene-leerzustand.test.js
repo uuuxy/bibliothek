@@ -61,6 +61,10 @@ const AUSNAHMEN = {
 		1,
 		'steht nur, wenn die Bestellung geladen ist (BestellDetail)'
 	],
+	'src/lib/components/bestellungen/BestellSuche.svelte': [
+		1,
+		'die Liste unter dem Feld öffnet nur nach einer Antwort (bestellStore); scheitert die Suche, bleibt sie zu'
+	],
 	'src/lib/components/hilfe/Hilfe.svelte': [
 		1,
 		'Treffer in den Texten, die im Programm stecken; es gibt keinen Abruf'
