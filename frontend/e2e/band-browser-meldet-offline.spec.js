@@ -30,3 +30,25 @@ test('Netz wirklich weg: das Band steht', async ({ page, context }) => {
 	await context.setOffline(false);
 	await expect(page.getByText(BAND)).toHaveCount(0);
 });
+
+// Das Band schiebt die Seite hinunter, statt den oberen Rand des Scanfelds zu verdecken (M2 Banners:
+// „sharing the same elevation as screen content“). Es verdeckte 21 von 48 px in jeder Breite.
+for (const [breite, hoehe] of [
+	[412, 915],
+	[1366, 768]
+]) {
+	test(`Bei ${breite} px verdeckt das Band das Scanfeld nicht`, async ({ page, context }) => {
+		await page.setViewportSize({ width: breite, height: hoehe });
+		await uiLogin(page);
+		const feld = page.locator('#omnibox-input');
+		await expect(feld).toBeVisible();
+		await context.setOffline(true);
+		const band = page.getByRole('status').filter({ hasText: BAND });
+		await expect(band).toBeVisible();
+		const kasten = await band.boundingBox();
+		const unten = kasten ? kasten.y + kasten.height : Infinity;
+		const oben = (await feld.boundingBox())?.y ?? 0;
+		expect(oben).toBeGreaterThanOrEqual(unten);
+		await context.setOffline(false);
+	});
+}

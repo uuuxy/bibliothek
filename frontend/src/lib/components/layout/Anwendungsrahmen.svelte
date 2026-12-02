@@ -21,7 +21,7 @@
 </script>
 
 <div
-	class="print-flow h-screen flex w-full overflow-hidden"
+	class="print-flow flex h-0 min-h-0 w-full flex-1 overflow-hidden"
 	hidden={verdeckt}
 	inert={verdeckt}
 	data-anwendungsrahmen

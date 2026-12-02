@@ -62,15 +62,16 @@ describe('Offline-Band', () => {
 		vi.clearAllMocks();
 	});
 
-	it('ist kein Vollbild — es deckt die Anwendung nicht zu', () => {
+	it('ist kein Vollbild und liegt nicht über der Seite — es schiebt sie hinunter', () => {
 		sync.ohneNetz = true;
 		const screen = render(OfflineAnzeige, {});
 		const band = screen.container.querySelector('div');
 		expect(band).not.toBeNull();
-		// `inset-0` waere ein Vollbild; `h-screen`/`min-h-screen` ebenso. Ein Band sitzt oben.
+		// `inset-0` waere ein Vollbild; `h-screen`/`min-h-screen` ebenso. `fixed` laege über dem
+		// Scanfeld; das Band steht in der Spalte über der Anwendung (App.svelte) und schiebt sie.
 		const klassen = band?.className ?? '';
-		expect(klassen).not.toMatch(/inset-0|h-screen|min-h-screen/);
-		expect(klassen).toContain('top-0');
+		expect(klassen).not.toMatch(/inset-0|h-screen|min-h-screen|\bfixed\b/);
+		expect(klassen).toContain('shrink-0');
 	});
 
 	it('ohne Netz und ohne offene Vorgaenge bleibt es leise', () => {
