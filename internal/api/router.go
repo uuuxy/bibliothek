@@ -293,7 +293,7 @@ func (s *Server) baueKette(mux http.Handler, stand string) http.Handler {
 	// Lesen gepuffert und ist deshalb an der Tür enger begrenzt (maxRumpfJSON in internal/api/tuer); vorab liest
 	// nur die Prüfung auf Null-Zeichen, höchstens 64 KiB (nullZeichenVorlauf).
 	rumpfGrenze := rumpfGrenzeMiddleware(100 * 1024 * 1024)
-	bremse := anfrageBremse(anfragenJeSekundeAusUmgebung())
+	bremse := anfrageBremse(anfragenJeSekundeAusUmgebung(), s.Auth)
 	frist := fristMiddleware(bearbeitungsfristVorgabe)
 	adressen := clientip.NewErmittler(s.vertrauteProxys)
 

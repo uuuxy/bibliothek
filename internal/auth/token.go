@@ -188,6 +188,36 @@ func (a *Anmeldung) PruefeTokenTrotzSperre(ctx context.Context, token string) (*
 	return claims, err
 }
 
+// SignierteSitzung liefert die Kennung der Anmeldung aus einem Token, dessen Signatur stimmt und
+// das nicht abgelaufen ist, sonst "". Sie fragt die Datenbank nicht; ob die Anmeldung noch gilt,
+// sagt erst PruefeToken. So kann die Bremse vor den Türen je Anmeldung zählen, ohne jede Anfrage
+// eine Abfrage mehr kosten zu lassen.
+func (a *Anmeldung) SignierteSitzung(token string) string {
+	claims, err := a.leseToken(token)
+	if err != nil {
+		return ""
+	}
+	return claims.SitzungID
+}
+
+// leseToken prüft Signatur und Laufzeit eines Tokens und liefert seinen Inhalt.
+func (a *Anmeldung) leseToken(token string) (*Claims, error) {
+	gelesen, err := jwt.ParseWithClaims(token, &Claims{}, func(t *jwt.Token) (any, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
+		}
+		return a.geheimnis, nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse token: %w", err)
+	}
+	claims, ok := gelesen.Claims.(*Claims)
+	if !ok || !gelesen.Valid {
+		return nil, errors.New("invalid token claims")
+	}
+	return claims, nil
+}
+
 // pruefeToken ist die Prüfung hinter PruefeToken und PruefeTokenTrotzSperre und meldet dazu, ob
 // und warum die Anmeldung gesperrt ist.
 //
@@ -204,20 +234,9 @@ func (a *Anmeldung) pruefeToken(ctx context.Context, token string) (*Claims, spe
 		return nil, sperrGrundKeiner, errors.New("token has been revoked (logged out)")
 	}
 
-	gelesen, err := jwt.ParseWithClaims(token, &Claims{}, func(t *jwt.Token) (any, error) {
-		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
-		}
-		return a.geheimnis, nil
-	})
-
+	claims, err := a.leseToken(token)
 	if err != nil {
-		return nil, sperrGrundKeiner, fmt.Errorf("failed to parse token: %w", err)
-	}
-
-	claims, ok := gelesen.Claims.(*Claims)
-	if !ok || !gelesen.Valid {
-		return nil, sperrGrundKeiner, errors.New("invalid token claims")
+		return nil, sperrGrundKeiner, err
 	}
 
 	// Signatur und Sperrliste allein reichen nicht: Ein deaktiviertes oder gelöschtes Konto hat

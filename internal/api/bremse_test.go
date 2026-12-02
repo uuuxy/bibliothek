@@ -38,7 +38,7 @@ func scheitereNMal(t *testing.T, b *anmeldeBremse, proxys *clientip.Ermittler, r
 // (Limit=5, damit der Burst klein bleibt) und zählt, wie viele 429 zurückkamen.
 func schickeNAnfragen(t *testing.T, path string, n int) (blocked int) {
 	t.Helper()
-	handler := anfrageBremse(5)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	handler := anfrageBremse(5, nil)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
 	for i := 0; i < n; i++ {
@@ -231,7 +231,7 @@ func TestBremsen_MeldenEinenSatz(t *testing.T) {
 		t.Errorf("Bremse der Anmeldung: Status %d, Meldung %q, erwartet 429 und %q", rec.Code, got, want)
 	}
 
-	bremse := anfrageBremse(1)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	bremse := anfrageBremse(1, nil)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	var letzte *httptest.ResponseRecorder
 	for i := 0; i < 3; i++ {
 		letzte = httptest.NewRecorder()

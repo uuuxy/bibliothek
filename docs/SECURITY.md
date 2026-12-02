@@ -79,7 +79,14 @@ Anmeldung prüft allein der Mailserver; ist er nicht erreichbar, kann sich niema
 - **Schlüssel:** `lower(email)|ip` — sperrt ein Konto für eine IP-Adresse (5 Fehlversuche / 15 min).
 - **Gleichzeitige Versuche:** Ein Fehlversuch steht erst nach der Antwort des Mailservers fest. Laufende Versuche zählen deshalb bis zu ihrer Antwort mit, je Konto und je Adresse (`belege` in `internal/auth/anmelden.go`, `reserviere` in `internal/api/anmelde_bremse.go`); sonst gingen beliebig viele zugleich durch, bevor der erste zählt.
 - **Warum nicht nur IP?** An einer Schulnetzwerk-NAT sind alle Geräte hinter einer IP. Würde nur die IP gesperrt, würde ein einziger Fehlversuch die gesamte Schule aussperren. Der Composite-Key (`email|ip`) isoliert das betroffene Konto auf dieser IP und schützt trotzdem gegen gezielte Account-Angriffe.
-- **Globaler Rate-Limiter:** Zusätzlich 50 Requests/s/IP über alle Endpunkte (Map+Mutex, kein externer Cache nötig).
+- **Globaler Rate-Limiter:** Zusätzlich 50 Requests/s je Anmeldung über alle Endpunkte (Map+Mutex, kein externer Cache nötig),
+  ohne gültige Anmeldung je IP; je IP zusammen höchstens das Zehnfache. Je IP allein teilten
+  sich an einer Schulnetzwerk-NAT alle Geräte einen Vorrat, und eine Klasse im Portal hielte
+  einen Scan an der Theke auf. Die Anmeldung liest die Bremse aus der Signatur des Cookies, ohne
+  Datenbank (`auth.SignierteSitzung`); ein gefälschtes oder abgelaufenes Token zählt bei seiner
+  IP. Die Obergrenze je IP hält auf, wer sich viele Anmeldungen holt, um die Grenze zu
+  vervielfachen; geprüft wird sie erst nach dem Vorrat der Anmeldung, damit ein Gerät außer Takt
+  den anderen hinter derselben IP nichts wegnimmt.
   Ausgenommen sind `/api/images/cover`, `/uploads/` und `/api/barcode` — ein Seitenaufruf
   lädt dutzende Bilder gleichzeitig. Der Aufbau der Live-Leitung (`/events`) zählt mit, und
   offen hält ein Konto höchstens 20 Ströme, alle Konten zusammen höchstens 1000
