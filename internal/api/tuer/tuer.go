@@ -117,8 +117,8 @@ func (b *Basis) MeldeBestellstand() {
 }
 
 // MeldeWarenkorb sagt den offenen Ansichten des Bestellwesens, dass sich der Warenkorb der Bücherei
-// geändert hat. Eine Bestellung, ein gelöschter oder zusammengeführter Titel meldet sich mit
-// MeldeBestellstand; auf beide Signale holt der Warenkorb neu.
+// geändert hat. Ein gelöschter Titel nimmt seine Zeile mit und meldet sich mit MeldeBestellstand;
+// auf beide Signale holt der Warenkorb neu.
 func (b *Basis) MeldeWarenkorb() {
 	if b.Broker != nil {
 		b.Broker.Verteile("warenkorb", "{}")

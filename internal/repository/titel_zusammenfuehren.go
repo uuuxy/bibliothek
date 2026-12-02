@@ -69,6 +69,9 @@ type TitelZusammenfuehrung struct {
 	// wenn beide Titel dieselben Bücher trugen.
 	ISBN            string `json:"isbn"`
 	ExemplareDanach int    `json:"exemplare_danach"`
+	// Warenkorb sagt der Tür, dass die Quelle im Warenkorb lag und die übrigen Fenster ihn neu
+	// holen müssen.
+	Warenkorb bool `json:"-"`
 	// coverDateien sind lokale Cover der Quelle, die nach dem Commit gelöscht werden.
 	coverDateien []string
 }
@@ -78,6 +81,9 @@ type TitelZusammenfuehrung struct {
 type gewanderteZeilen struct {
 	Exemplare, Vormerkungen, VormerkungenDoppelt, Klassensaetze, Bestellpositionen, Anliegen []string
 	Schlagworte, Klassen                                                                     []string
+	// Warenkorb sagt, ob die Quelle im Warenkorb lag. Ins Protokoll gehört die Zeile nicht, sie
+	// ist ein Merkzettel.
+	Warenkorb bool `json:"-"`
 }
 
 // FuehreTitelZusammen führt die Quelle im Ziel auf, in einer Transaktion; mit NurVorschau nimmt
@@ -167,7 +173,7 @@ func ergebnisDerZusammenfuehrung(ziel, quelle titelStand, g *gewanderteZeilen) *
 		TitelID: ziel.id, Titel: ziel.titel, QuelleID: quelle.id, QuelleTitel: quelle.titel,
 		QuelleISBN: wert(quelle.isbn), Exemplare: len(g.Exemplare), Vormerkungen: len(g.Vormerkungen),
 		VormerkungenDoppelt: len(g.VormerkungenDoppelt), Klassensaetze: len(g.Klassensaetze),
-		Bestellpositionen: len(g.Bestellpositionen), Anliegen: len(g.Anliegen),
+		Bestellpositionen: len(g.Bestellpositionen), Anliegen: len(g.Anliegen), Warenkorb: g.Warenkorb,
 	}
 }
 
@@ -262,7 +268,7 @@ func verschiebeTitelZeilen(ctx context.Context, tx pgx.Tx, ziel, quelle string) 
 			return nil, fmt.Errorf("%s verschieben: %w", s.was, err)
 		}
 	}
-	if err := legeWarenkorbZusammen(ctx, tx, ziel, quelle); err != nil {
+	if g.Warenkorb, err = legeWarenkorbZusammen(ctx, tx, ziel, quelle); err != nil {
 		return nil, fmt.Errorf("titel zusammenführen: %w", err)
 	}
 	// Jetzt stehen die Wartenden beider Titel in der Schlange des Ziels.
