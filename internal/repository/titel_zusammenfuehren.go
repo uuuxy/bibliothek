@@ -262,6 +262,9 @@ func verschiebeTitelZeilen(ctx context.Context, tx pgx.Tx, ziel, quelle string) 
 			return nil, fmt.Errorf("%s verschieben: %w", s.was, err)
 		}
 	}
+	if err := legeWarenkorbZusammen(ctx, tx, ziel, quelle); err != nil {
+		return nil, fmt.Errorf("titel zusammenführen: %w", err)
+	}
 	// Jetzt stehen die Wartenden beider Titel in der Schlange des Ziels.
 	for i := range freigaben {
 		freigaben[i].titelID = &ziel

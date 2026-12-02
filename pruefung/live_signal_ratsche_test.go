@@ -70,6 +70,18 @@ var liveSignale = []liveSignal{
 			"POST /api/buecher/exemplare/{id}/gefunden":               "nur Verluste einer Inventur, sie waren im Bestand",
 		},
 	},
+	{
+		// Ein Warenkorb für alle Fenster des Bestellwesens; sie laden auf beide Signale neu. Eine
+		// Bestellung nimmt ihre Titel heraus, ein gelöschter Titel seine Zeile über den Fremdschlüssel.
+		name:     "Änderung am Warenkorb der Bücherei (warenkorb, bestellstand)",
+		schreibt: regexp.MustCompile(`(?i)\b(UPDATE|INSERT\s+INTO|DELETE\s+FROM)\s+warenkorb\b|\bDELETE\s+FROM\s+buecher_titel\b`),
+		sender: []string{"(*bibliothek/internal/api/tuer.Basis).MeldeWarenkorb",
+			"(*bibliothek/internal/api/tuer.Basis).MeldeBestellstand"},
+		mindestens: 6,
+		ohneSignal: map[string]string{
+			"GET /api/buecher/titel/{id}/zusammenfuehren": "Vorschau: rechnet in einer Transaktion und nimmt sie zurück",
+		},
+	},
 }
 
 // schreibtIn trifft eine Anweisung, die in eine der Tabellen schreibt.

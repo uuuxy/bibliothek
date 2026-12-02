@@ -25,7 +25,7 @@ Das Antwort-Gate prüft auch den Kopf: Eine Antwort ab Stufe 1
 muss `Cache-Control: no-store` tragen, damit der Browser sie nicht ablegt
 (`pruefeKeinAblegen`), ebenso eine Route der Stufe 0, deren Adresse eine
 Personenkennung trägt (`adresseTraegtPersonendaten`, zurzeit `GET /api/barcode`).
-Stand: 29.11.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
+Stand: 02.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
 stichprobenartig am laufenden System belegt; neue und geänderte Routen sind danach am Code
 nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 
@@ -235,6 +235,10 @@ ausschließlich hinter `view_students`/`manage_students_admin`.
 | `PUT /api/lieferanten/{id}`                     | create_orders | 0     | Echo der Händlerstammdaten                |
 | `DELETE /api/lieferanten/{id}`                  | create_orders | 0     | 204 ohne Body                             |
 | `POST /api/bestellungen`                        | create_orders | 0     | Status, Lieferantenname im Text           |
+| `GET /api/warenkorb`                            | create_orders | 0     | Titeldaten, Menge, Preis, Topf je Zeile   |
+| `POST /api/warenkorb`                           | create_orders | 0     | der Warenkorb danach                      |
+| `PATCH /api/warenkorb/{id}`                     | create_orders | 0     | der Warenkorb danach                      |
+| `DELETE /api/warenkorb/{id}`                    | create_orders | 0     | der Warenkorb danach                      |
 | `GET /api/bestellungen/zulauf`                  | view_orders   | 0     | Lieferant, Titel, Exemplar-IDs            |
 | `POST /api/bestellungen/suche`                  | view_orders   | 0     | Katalog-/DNB-Titeldaten                   |
 | `POST /api/bestellungen/bulk-receive`           | create_orders | 0     | Exemplar-Barcodes, Titel                  |

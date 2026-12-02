@@ -147,6 +147,7 @@ var listenGrenze = map[string]string{
 	"GET /api/signaturen/buecher $.buecher":                               "500 Titel, mit ?limit= weniger (die Vorschau am Vorschlagsmenü holt 2); eine Zeile mehr wird gelesen, damit die Antwort die Kappung ansagt (regalansichtGrenze, internal/api/katalog/signaturen.go; repository.LadeTitelUnterSignatur)",
 	"GET /api/systematics $":                                              "keine Obergrenze in der Abfrage; alle Sachgruppen der Systematik, wächst mit der Ordnung des Bestands, nicht mit den Büchern (repository.LadeSystematikKategorien)",
 	"GET /api/vormerkungen $":                                             "keine Obergrenze in der Abfrage; die Vormerkungen des einen Titels oder Schülers, der Filter ist Pflicht; erfüllte und verfallene werden gelöscht, die Tabelle hält nur offene (VormerkungsAbfragen.LadeListe; Migration 040)",
+	"GET /api/warenkorb $":                                                "keine Obergrenze in der Abfrage; höchstens eine Zeile je Titel (PRIMARY KEY titel_id), ein Merkzettel, aus dem jede Bestellung ihre Titel nimmt (repository.LadeWarenkorb)",
 }
 
 // listenPfade nennt die Listen einer JSON-Antwort: die Wurzel selbst und Felder bis zwei

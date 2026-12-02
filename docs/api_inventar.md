@@ -1,11 +1,13 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-11-30. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-02. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
 (SSE `/events`, Dashboards und Public-Endpoints können legitim ohne SPA-Aufrufer sein — vor dem Löschen prüfen!)
 
+- `DELETE /api/warenkorb/{id}`
+- `PATCH /api/warenkorb/{id}`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
 
@@ -15,7 +17,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (233)
+## Alle registrierten Routen (237)
 
 - `/`
 - `/favicon.ico`
@@ -34,6 +36,7 @@
 - `DELETE /api/signaturen`
 - `DELETE /api/systematics/{id}`
 - `DELETE /api/vormerkungen/{id}`
+- `DELETE /api/warenkorb/{id}`
 - `GET /api/abgaenger`
 - `GET /api/abgaenger/pdf`
 - `GET /api/action/buchbarcodes`
@@ -149,12 +152,14 @@
 - `GET /api/statistiken`
 - `GET /api/systematics`
 - `GET /api/vormerkungen`
+- `GET /api/warenkorb`
 - `GET /events`
 - `GET /health`
 - `GET /uploads/`
 - `PATCH /api/admin/ausleihen/{id}/faelligkeit`
 - `PATCH /api/admin/students/{id}/lock`
 - `PATCH /api/schueler/{id}`
+- `PATCH /api/warenkorb/{id}`
 - `POST /api/abgaenger/mail`
 - `POST /api/action`
 - `POST /api/action/nachbuch-meldungen/{id}/quittieren`
@@ -221,6 +226,7 @@
 - `POST /api/students/promote`
 - `POST /api/systematics`
 - `POST /api/vormerkungen`
+- `POST /api/warenkorb`
 - `POST /login`
 - `PUT /api/admin/permissions`
 - `PUT /api/admin/settings/adressabgleich`

@@ -29,6 +29,11 @@ func (s *Server) registriereBestellRouten(mux *http.ServeMux, bestellDienst *ser
 	mux.Handle("PUT /api/lieferanten/{id}", s.verlangeRecht("create_orders")(s.bestellung().LieferantAendern()))
 	mux.Handle("DELETE /api/lieferanten/{id}", s.verlangeRecht("create_orders")(s.bestellung().LieferantLoeschen()))
 	mux.Handle("POST /api/bestellungen", s.verlangeRecht("create_orders")(s.bestellung().BestellungAnlegen(bestellDienst)))
+	// Der Warenkorb der Bücherei, einer für alle, die bestellen dürfen (bestellung/warenkorb.go).
+	mux.Handle("GET /api/warenkorb", s.verlangeRecht("create_orders")(s.bestellung().Warenkorb()))
+	mux.Handle("POST /api/warenkorb", s.verlangeRecht("create_orders")(s.bestellung().WarenkorbPositionAnlegen()))
+	mux.Handle("PATCH /api/warenkorb/{id}", s.verlangeRecht("create_orders")(s.bestellung().WarenkorbPositionAendern()))
+	mux.Handle("DELETE /api/warenkorb/{id}", s.verlangeRecht("create_orders")(s.bestellung().WarenkorbPositionLoeschen()))
 	mux.Handle("GET /api/bestellungen/zulauf", s.verlangeRecht("view_orders")(s.bestellung().Zulauf()))
 	mux.Handle("POST /api/bestellungen/suche", s.verlangeRecht("view_orders")(s.bestellung().BestellSuche()))
 	mux.Handle("POST /api/bestellungen/bulk-receive", s.verlangeRecht("create_orders")(s.bestellung().WareneingangBuchen()))

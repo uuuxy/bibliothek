@@ -116,6 +116,15 @@ func (b *Basis) MeldeBestellstand() {
 	}
 }
 
+// MeldeWarenkorb sagt den offenen Ansichten des Bestellwesens, dass sich der Warenkorb der Bücherei
+// geändert hat. Eine Bestellung, ein gelöschter oder zusammengeführter Titel meldet sich mit
+// MeldeBestellstand; auf beide Signale holt der Warenkorb neu.
+func (b *Basis) MeldeWarenkorb() {
+	if b.Broker != nil {
+		b.Broker.Verteile("warenkorb", "{}")
+	}
+}
+
 // Datumsformate (Go-Referenzzeit "Mon Jan 2 15:04:05 MST 2006").
 const (
 	DatumsformatDE  = "02.01.2006" // TT.MM.JJJJ
