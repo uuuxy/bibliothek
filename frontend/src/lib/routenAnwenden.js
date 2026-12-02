@@ -9,6 +9,7 @@
 import { uiStore } from './stores/uiStore.svelte.js';
 import { appState } from '../inventur/lib/store.svelte.js';
 import { pfadJeBildschirm } from './routenTabelle.js';
+import { bildschirmGesperrt } from './menue.js';
 
 /**
  * Setzt Tab (+ ggf. Store-Parameter) aus einem Pfad.
@@ -44,6 +45,18 @@ export function applyPathToState(path) {
 		(key) => pfadJeBildschirm[key] === path
 	);
 	if (passenderBildschirm) uiStore.activeTab = passenderBildschirm;
+}
+
+/**
+ * Stellt einen Bildschirm, den das Konto nicht mehr sehen darf, auf den ersten erlaubten zurück.
+ * Ungespeicherte Eingaben halten ihn nicht: Speichern lehnte der Server ab, und die Daten darf
+ * das Konto nicht mehr sehen. Liefert, ob gewechselt wurde.
+ * @param {Set<string>} erlaubt
+ */
+export function verlasseGesperrtenBildschirm(erlaubt) {
+	if (!bildschirmGesperrt(uiStore.activeTab, erlaubt)) return false;
+	uiStore.verlasseOhneRueckfrage([...erlaubt][0] ?? 'kiosk');
+	return true;
 }
 
 /** Zielpfad für den aktuellen Tab — inkl. der parametrisierten Sonderrouten. */
