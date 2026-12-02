@@ -1,6 +1,6 @@
 # Stil — wie der Code geschrieben ist
 
-Stand: 29.10.2026
+Stand: 02.12.2026
 
 Eine Seite mit den Regeln für Namen, Sichtbarkeit und Kommentare im Go-Code, über `gofmt` und
 den Linter hinaus. Maßstab ist Googles Regelwerk für Go
@@ -173,6 +173,12 @@ was die Prüfung nicht sieht, steht in ihrem Kopf.
 Eine Datei heißt wie die Sache, die in ihr steht, deutsch und mit Unterstrich: `leser_sperre.go`.
 Tests heißen `…_test.go`, Tests an der Datenbank `…_pg_test.go`, Prüfungen über den Quelltext
 `…_ratsche_test.go`.
+
+Eine Datei trägt ein Thema: „files should be focused enough that a maintainer can tell which
+file contains something“; ungünstig sind „a single file with many thousands of lines in it, or
+having many tiny files“ (Best Practices, „Package size“). Eine Zahl nennt Google nicht. Hier gilt
+höchstens 400 Zeilen je Datei ohne Tests; eine längere aus dem Bestand wächst nicht
+(`dateigroesse_ratsche_test.go`). Muss sie wachsen, wird sie zuerst nach Thema geteilt.
 
 ## 8. Kommentare
 
