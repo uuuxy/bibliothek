@@ -78,6 +78,9 @@ const (
 	zeitRestoreProbe          = "30 3 * * 0"
 	// zeitAdressabgleich: am Ersten jedes Monats, nach den Läufen der Nacht.
 	zeitAdressabgleich = "30 4 1 * *"
+	// zeitVormerkungsVerfall: zur vollen Stunde. Jede Abholfrist endet um 23:59:59 in der Zone
+	// der Schule (schulzeit.TagesEnde), und deren Mitternacht ist immer eine volle Stunde in UTC.
+	zeitVormerkungsVerfall = "0 * * * *"
 )
 
 // PlaneAdressabgleich meldet den monatlichen Abgleich der Adressen mit dem Webmail an. Er steht
@@ -150,9 +153,12 @@ func (z *Zeitplan) Starte(ctx context.Context, coverAbgleich *service.CoverDiens
 	// abholt, verliert den Platz) und das Exemplar dem nächsten Wartenden zuteilen. Ohne den
 	// Lauf bliebe eine nicht abgeholte Vormerkung für immer 'abholbereit', und die Wartenden
 	// dahinter kämen nie an die Reihe.
-	if _, err := z.cron.AddFunc("23 * * * *", func() { z.fuehreVormerkungsVerfallAus(ctx) }); err != nil {
+	if _, err := z.cron.AddFunc(zeitVormerkungsVerfall, func() { z.fuehreVormerkungsVerfallAus(ctx) }); err != nil {
 		slog.Error("Scheduler: Failed to register vormerkung expiry job", "fehler", err)
 	}
+	// Einmal beim Start: Lief der Server zur vollen Stunde nach einem Fristende nicht, bliebe das
+	// Buch sonst bis zum nächsten Lauf für den reserviert, dessen Frist schon um ist.
+	go safego.FuehreAus("zeitplan", func() { z.fuehreVormerkungsVerfallAus(ctx) })
 
 	// Wöchentlich die Restore-Probe, Sonntag 03:30 UTC, nach der Sicherung (02:30) und der
 	// Aufbewahrung des Protokolls (03:00), damit sie die jüngste Datei prüft und keinem Lauf in
