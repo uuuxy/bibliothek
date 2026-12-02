@@ -1461,7 +1461,8 @@ bleibt und verschiedene Fehler nicht in eine Meldung zusammenfallen.
 Eine Frist nach Tagen endet an einem Schultag; fällt sie auf Wochenende, Feiertag oder Ferien, gilt
 der nächste (`lmfplan.Ferientabelle.Tagesfrist`, A19). Stichtage rücken nicht. Für Bücher über die
 Sommerferien gibt es den Ferien-Leseclub: eine feste Rückgabefrist bis zum Zieldatum für alles außer
-Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen wird nur von Hand bedient.
+Lernmitteln, solange das Datum nicht vorbei ist, und nicht für Abgänger, die nach den Ferien nicht mehr
+an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird nur von Hand bedient.
 
 ---
 
@@ -1478,7 +1479,7 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
   gefragt beim Aufbau und nach jedem Stück des Stroms).
 - Dass jede Route, die an `ausleihen`, an Bestellungen oder am Warenkorb schreibt oder ein bestelltes
   Exemplar aus dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
-  gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4.
+  gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4, für Bestellungen und Warenkorb in 7.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
   der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf.
 - Was während einer Unterbrechung geschah, kommt nicht nach: Eine Ansicht, die auf ein Signal nur
