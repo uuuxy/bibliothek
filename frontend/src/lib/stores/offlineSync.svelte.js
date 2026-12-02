@@ -111,7 +111,6 @@ function erzeugeOfflineSync() {
 	async function sendeBatch(payload, batchItems, queueLength) {
 		try {
 			const res = await apiClient.post('/api/action/nachbuchen', payload);
-
 			if (!res.ok) {
 				// 5xx, 429 und 423 (gesperrt nach Inaktivität, bis jemand aufschließt): Warten
 				// hilft. Sonst 4xx: Warten hilft nicht — das gehört gesagt.
@@ -270,7 +269,8 @@ function erzeugeOfflineSync() {
 	function init() {
 		angemeldet = true;
 		abgelehnt = null;
-		if (wartendeAnzahl > 0) starteAbgleich(); // Was wartet, geht mit der Anmeldung hinaus.
+		// Was wartet, geht mit der Anmeldung; gelesen nach dem Effekt, sonst hinge er an der Zahl.
+		queueMicrotask(() => angemeldet && wartendeAnzahl > 0 && starteAbgleich());
 		const ruhe = () => (angemeldet = false);
 		if (initialisiert || typeof window === 'undefined') return ruhe;
 		initialisiert = true;
