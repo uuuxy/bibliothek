@@ -140,6 +140,7 @@ internal/testdaten/bestellung.go: unreachable func: LegeBestellungAn
 internal/testdaten/bestellung.go: unreachable func: LadeBarcodesDerBestellung
 internal/testdaten/bestellung.go: unreachable func: LadeExemplarIDsDerBestellung
 internal/testdaten/bestellung.go: unreachable func: SetzeOeffentlicheAdresse
+internal/testdaten/bestellung.go: unreachable func: LegeInWarenkorb
 internal/testdaten/bestellung.go: unreachable func: LegeBestellungOhneTopfAn
 internal/testdaten/etikett.go: unreachable func: SetzeVermerkSchuelerbuecherei
 internal/testdaten/schaden.go: unreachable func: LeereBescheide
