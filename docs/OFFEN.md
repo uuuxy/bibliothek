@@ -114,7 +114,7 @@ Nur, was kein Test leisten kann.
 - [ ] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
 - [ ] Die Skripte, mit denen die Bilder der Hilfe entstehen, ins Repository legen. (5.223)
 - [ ] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
-- [ ] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
+- [x] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
 - [ ] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
 - [ ] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
 - [ ] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
@@ -194,16 +194,6 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
-
-### 5.225 Ausweis unterwegs, wenn jemand Escape drückt
-
-Ist ein Ausweis gescannt und die Antwort noch nicht da, schließen Escape, „Akte schließen“ und die
-Schnellrückgabe nur das Konto davor. Die Antwort öffnet danach das gescannte; kommt keine, wird der
-Ausweis ohne Netz gemerkt. Das nächste Buch ginge an ihn. Bei gewöhnlicher Antwortzeit kommt Escape nicht
-dazwischen, bei hängendem Server schon. Entschieden ist (Commit 49ffa173e), dass die Antwort auf ein Buch
-die Theke auch nach Escape erreicht: Sonst scannte man es noch einmal. Vorschlag: nur den Ausweis
-verwerfen, wie beim Leeren der Theke (`omniboxBuchung.svelte.js`); die Prüfung „Escape nimmt die alten
-mit …“ (`omniboxScanReihe.test.js`) hält heute das Gegenteil fest. Nächster Schritt: entscheiden.
 
 ### 5.226 Theken-Auskunft zu einem bestellten Buch
 

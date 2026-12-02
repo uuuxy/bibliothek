@@ -131,6 +131,7 @@ export function erzeugeOmniboxStore() {
 
 	const { reiheEin, verwirfWartende } = erzeugeOmniboxReihe({
 		bucheScan,
+		verwirfLaufendeAntworten,
 		rueckfrageOffen,
 		ungespeichert: () => !!uiStore.verlassenSperre?.(),
 		leereEingabe: () => (eingabe = ''),
@@ -169,7 +170,6 @@ export function erzeugeOmniboxStore() {
 			sperrHinweis = { message: meldung, query: q, art };
 			throw new Error('BLOCK_ALERT');
 		}
-
 		throw new Error(meldung);
 	}
 

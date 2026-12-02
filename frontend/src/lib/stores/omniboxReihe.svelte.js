@@ -4,12 +4,15 @@
 // reicht er als Funktionen herein.
 
 import { spieleFehlerton } from '../utils/audio.js';
+import { ordneScanEin } from '../utils/scanEinordnen.js';
+import { buchBarcodes } from './buchBarcodes.svelte.js';
 
 /** @typedef {import('./omniboxBuchung.svelte.js').Auftrag} Auftrag */
 
 /**
  * @param {{
  *   bucheScan: (auftrag: Auftrag) => Promise<boolean>,
+ *   verwirfLaufendeAntworten: () => void,
  *   rueckfrageOffen: () => boolean,
  *   ungespeichert: () => boolean,
  *   leereEingabe: () => void,
@@ -23,6 +26,7 @@ import { spieleFehlerton } from '../utils/audio.js';
  */
 export function erzeugeOmniboxReihe({
 	bucheScan,
+	verwirfLaufendeAntworten,
 	rueckfrageOffen,
 	ungespeichert,
 	leereEingabe,
@@ -120,8 +124,13 @@ export function erzeugeOmniboxReihe({
 	}
 
 	// Die wartenden Scans werden nicht gebucht. Das Banner nennt sie, bis sie nachgescannt
-	// sind oder das Konto wechselt; der Ton sagt es dem, der nicht hinsieht.
+	// sind oder das Konto wechselt; der Ton sagt es dem, der nicht hinsieht. Ein Ausweis, der
+	// noch unterwegs ist, öffnet danach kein Konto und wird ohne Netz nicht gemerkt; die Antwort
+	// auf ein Buch kommt an, sonst scannte man es noch einmal (49ffa173e).
 	function verwirfWartende() {
+		if (laufendeNummer && ordneScanEin(laufendeNummer, buchBarcodes.istBuch).art === 'ausweis') {
+			verwirfLaufendeAntworten();
+		}
 		if (wartend.length === 0) return;
 		const nummern = wartend.splice(0).map((w) => w.q);
 		leuchteBildschirm('error');
