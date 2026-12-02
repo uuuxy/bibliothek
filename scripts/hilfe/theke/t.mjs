@@ -31,6 +31,7 @@ const felder = {
 };
 for (const [n, l] of Object.entries(felder)) {
 	const r = await pz(l, HF), a = alt?.felder?.[n];
+	masse.felder[n] = r;
 	if (alt && (!a || !r || Math.abs(r.x - a.x) > 0.3 || Math.abs(r.y - a.y) > 0.3)) { anders++; console.log('ANDERS', n, JSON.stringify(r), 'bisher', JSON.stringify(a)); }
 }
 await p.screenshot({ path: roh('t5-felder'), animations: 'disabled' });
