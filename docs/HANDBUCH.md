@@ -350,8 +350,10 @@ aufzuheben oder zu übergehen. Ein Durchgang mit einem Screenreader hat nicht st
 
 ## Wenn etwas nicht geht
 
-- **„Eine neue Fassung des Programms ist eingespielt“:** Ein Fenster, an dem noch niemand gearbeitet
-  hat, lädt sich selbst neu.
+- **„Eine neue Fassung des Programms ist eingespielt“:** Nichts tun genügt. Ein Fenster, an dem
+  niemand arbeitet, holt die neue Fassung von selbst, spätestens eine halbe Stunde nachdem es gesperrt
+  ist; ein Fenster, das nach dem Update öffnet, startet gleich mit ihr. Wer nicht warten will, schließt
+  ab, was offen ist, und klickt einmal _Neu laden_.
 - **Scanner tippt ß statt Bindestrich** (im Editor erscheint „Sß10001“ statt „S-10001“): In seiner
   Kurzanleitung (Datalogic QuickScan QM21X1, „Quick Reference Guide“, Seiten 17 und 18) nacheinander
   _ENTER/EXIT PROGRAMMING MODE_, _Country Mode = Germany_ und noch einmal _ENTER/EXIT PROGRAMMING
