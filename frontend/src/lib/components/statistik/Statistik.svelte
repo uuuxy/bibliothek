@@ -7,7 +7,6 @@
 	import Button from '../ui/Button.svelte';
 	import Segmente from '../ui/Segmente.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
-	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { statistikAbruf, statistikParameter } from './statistikAbruf.svelte.js';
 	import Icon from '../ui/Icon.svelte';
@@ -203,126 +202,123 @@
 	</div>
 {/snippet}
 
-<!-- Höhen-Flexbox: Die Reihen oben haben feste Höhen, die Card unten nimmt den Rest bis zum
-     Fensterrand. flex-1/min-h-0 statt min-h-full, weil nur eine feste Höhe aus der Flex-Kette
-     des Routers die Card deckelt; min-height ließe sie wachsen und die Seite scrollen. -->
-<Seitenrahmen>
-	<div class="flex-1 min-h-0 flex flex-col gap-4">
-		<!-- Filterleiste: kompakt in EINER Zeile, direkt auf der grauen Fläche. -->
-		<div class="shrink-0 flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
-			<div class="flex items-center gap-2">
-				<span class="text-sm font-medium text-on-surface-variant">Bestand</span>
-				<Segmente
-					etikett="Bestand filtern"
-					optionen={BESTAND_TYPES}
-					wert={medientyp}
-					onwahl={(v) => (medientyp = v)}
+<!-- Den Seitenrahmen gibt „Berichte“, unter dessen Reiter die Statistik steht. Die Card unten ist
+     so hoch wie ihr Inhalt, und es rollt der Hauptbereich der Anwendung. -->
+<div class="flex-1 min-h-0 flex flex-col gap-4">
+	<!-- Filterleiste: kompakt in EINER Zeile, direkt auf der grauen Fläche. -->
+	<div class="shrink-0 flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
+		<div class="flex items-center gap-2">
+			<span class="text-sm font-medium text-on-surface-variant">Bestand</span>
+			<Segmente
+				etikett="Bestand filtern"
+				optionen={BESTAND_TYPES}
+				wert={medientyp}
+				onwahl={(v) => (medientyp = v)}
+			/>
+		</div>
+		<div class="flex items-center gap-2">
+			<span class="text-sm font-medium text-on-surface-variant">Zeitraum</span>
+			<Segmente
+				etikett="Zeitraum filtern"
+				optionen={TIMEFRAMES}
+				wert={zeitraum}
+				onwahl={(v) => (zeitraum = v)}
+			/>
+		</div>
+	</div>
+
+	{#if abruf.loading}
+		{@render skeleton()}
+	{:else if abruf.fehler}
+		<LadeFehler
+			onerneut={ladeKennzahlen}
+			titel="Statistik nicht geladen"
+			text="Die Kennzahlen konnten nicht abgerufen werden"
+		/>
+	{:else if kennzahlen}
+		<!-- 1) KPI-Reihe: vier gleichwertige Kacheln in EINEM durchgehenden 4er-Grid. -->
+		{#if abruf.fehlt('kennzahlen')}
+			<div class="shrink-0 h-40 {FLAECHE} flex items-center justify-center">
+				<LadeFehler knapp titel="Kennzahlen nicht geladen" />
+			</div>
+		{:else}
+			<div class="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-4">
+				{@render kpi(
+					'Gesamtbestand',
+					num(kennzahlen.loss_stats.gesamt_bestand),
+					'Exemplare im System',
+					'text-on-surface'
+				)}
+				{@render kpi(
+					'Aktuell verliehen',
+					num(kennzahlen.zirkulation?.aktuell_verliehen ?? 0),
+					`von ${anzahlText(kennzahlen.zirkulation?.aktiver_bestand ?? 0, 'aktiven Exemplar', 'aktiven Exemplaren')}`,
+					'text-primary'
+				)}
+				<!-- Momentaufnahme, keine echte Zeitraum-Quote: neutral gefärbt statt grün, damit
+					     kein „gut/schlecht" suggeriert wird (5 % ist für eine Bibliothek nicht per se gut). -->
+				{@render kpi(
+					'Zirkulationsquote',
+					`${num(kennzahlen.zirkulationsquote ?? 0)}\u00a0%`,
+					'verliehen ÷ aktiver Bestand',
+					'text-on-surface'
+				)}
+				{@render kpi(
+					'Verluste & Schäden',
+					num(kennzahlen.loss_stats.verlorene_exemplare),
+					`${num(kennzahlen.loss_stats.verlust_quote ?? 0)}\u00a0% Quote · ${euro(kennzahlen.wiederbeschaffungswert_defekt)} Wiederbeschaffungswert`,
+					hatVerluste ? 'text-error' : 'text-success',
+					hatVerluste ? 'warn' : null
+				)}
+			</div>
+		{/if}
+
+		<!-- 2) Asymmetrische Reihe: Chart (2 Spalten) + Mahnungs-Widget (1 Spalte).
+			     Beide Cards teilen sich exakt dieselbe feste Höhe → die Reihe kippt nie. -->
+		<div class="shrink-0 grid grid-cols-1 lg:grid-cols-3 gap-4">
+			<div class="lg:col-span-2 {FLAECHE} p-5 h-72 flex flex-col">
+				<StatistikVerlauf
+					daten={kennzahlen.monats_trend ?? []}
+					nichtGelesen={abruf.fehlt('monats_trend')}
 				/>
 			</div>
-			<div class="flex items-center gap-2">
-				<span class="text-sm font-medium text-on-surface-variant">Zeitraum</span>
-				<Segmente
-					etikett="Zeitraum filtern"
-					optionen={TIMEFRAMES}
-					wert={zeitraum}
-					onwahl={(v) => (zeitraum = v)}
-				/>
+			<!-- Überfälligkeit NEUTRAL (kein Rot-Alarm): Analyse-Kontext, kein Einsatzleitstand. -->
+			<div class="{FLAECHE} p-5 h-72 flex flex-col">
+				<UeberfaelligQuote {medientyp} />
 			</div>
 		</div>
 
-		{#if abruf.loading}
-			{@render skeleton()}
-		{:else if abruf.fehler}
-			<LadeFehler
-				onerneut={ladeKennzahlen}
-				titel="Statistik nicht geladen"
-				text="Die Kennzahlen konnten nicht abgerufen werden"
-			/>
-		{:else if kennzahlen}
-			<!-- 1) KPI-Reihe: vier gleichwertige Kacheln in EINEM durchgehenden 4er-Grid. -->
-			{#if abruf.fehlt('kennzahlen')}
-				<div class="shrink-0 h-40 {FLAECHE} flex items-center justify-center">
-					<LadeFehler knapp titel="Kennzahlen nicht geladen" />
-				</div>
-			{:else}
-				<div class="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-4">
-					{@render kpi(
-						'Gesamtbestand',
-						num(kennzahlen.loss_stats.gesamt_bestand),
-						'Exemplare im System',
-						'text-on-surface'
-					)}
-					{@render kpi(
-						'Aktuell verliehen',
-						num(kennzahlen.zirkulation?.aktuell_verliehen ?? 0),
-						`von ${anzahlText(kennzahlen.zirkulation?.aktiver_bestand ?? 0, 'aktiven Exemplar', 'aktiven Exemplaren')}`,
-						'text-primary'
-					)}
-					<!-- Momentaufnahme, keine echte Zeitraum-Quote: neutral gefärbt statt grün, damit
-					     kein „gut/schlecht" suggeriert wird (5 % ist für eine Bibliothek nicht per se gut). -->
-					{@render kpi(
-						'Zirkulationsquote',
-						`${num(kennzahlen.zirkulationsquote ?? 0)}\u00a0%`,
-						'verliehen ÷ aktiver Bestand',
-						'text-on-surface'
-					)}
-					{@render kpi(
-						'Verluste & Schäden',
-						num(kennzahlen.loss_stats.verlorene_exemplare),
-						`${num(kennzahlen.loss_stats.verlust_quote ?? 0)}\u00a0% Quote · ${euro(kennzahlen.wiederbeschaffungswert_defekt)} Wiederbeschaffungswert`,
-						hatVerluste ? 'text-error' : 'text-success',
-						hatVerluste ? 'warn' : null
-					)}
-				</div>
-			{/if}
-
-			<!-- 2) Asymmetrische Reihe: Chart (2 Spalten) + Mahnungs-Widget (1 Spalte).
-			     Beide Cards teilen sich exakt dieselbe feste Höhe → die Reihe kippt nie. -->
-			<div class="shrink-0 grid grid-cols-1 lg:grid-cols-3 gap-4">
-				<div class="lg:col-span-2 {FLAECHE} p-5 h-72 flex flex-col">
-					<StatistikVerlauf
-						daten={kennzahlen.monats_trend ?? []}
-						nichtGelesen={abruf.fehlt('monats_trend')}
-					/>
-				</div>
-				<!-- Überfälligkeit NEUTRAL (kein Rot-Alarm): Analyse-Kontext, kein Einsatzleitstand. -->
-				<div class="{FLAECHE} p-5 h-72 flex flex-col">
-					<UeberfaelligQuote {medientyp} />
-				</div>
-			</div>
-
-			<!-- 3) Bestands-Analysen: EINE Card, Segmented Control schaltet Renner ↔ Ladenhüter.
+		<!-- 3) Bestands-Analysen: EINE Card, Segmented Control schaltet Renner ↔ Ladenhüter.
 			     flex-1: füllt die Resthöhe bis zum Viewport-Rand aus. -->
-			<div class="flex-1 min-h-0 {FLAECHE} p-5 flex flex-col">
-				<div class="shrink-0 flex flex-wrap items-center justify-between gap-3 mb-3">
-					{@render cardTitel('Bestands-Analysen')}
-					<div class="flex items-center gap-2">
-						<Segmente
-							etikett="Analyse umschalten"
-							optionen={ANALYSEN}
-							wert={analyse}
-							onwahl={(v) => (analyse = v === 'ladenhueter' ? 'ladenhueter' : 'renner')}
-						/>
-						{@render drillDownButton()}
-					</div>
-				</div>
-
-				<!-- Feste Resthöhe statt max-h: Die Liste scrollt in der Box, und beim Umschalten
-				     Renner ↔ Ladenhüter springt nichts; erst unter min-h-48 scrollt die Seite. -->
-				<div class="flex-1 min-h-48 overflow-y-auto overflow-x-auto">
-					{#if abruf.fehlt(analyse)}
-						<div class="h-full flex items-center justify-center">
-							<LadeFehler knapp titel="{analyseName} nicht geladen" />
-						</div>
-					{:else if aktiveListe.length === 0}
-						{@render leerFlaeche(analyse === 'renner' ? keineAusleihen : keineLadenhueter)}
-					{:else if analyse === 'renner'}
-						{@render rennerTabelle()}
-					{:else}
-						{@render ladenhueterTabelle()}
-					{/if}
+		<div class="flex-1 min-h-0 {FLAECHE} p-5 flex flex-col">
+			<div class="shrink-0 flex flex-wrap items-center justify-between gap-3 mb-3">
+				{@render cardTitel('Bestands-Analysen')}
+				<div class="flex items-center gap-2">
+					<Segmente
+						etikett="Analyse umschalten"
+						optionen={ANALYSEN}
+						wert={analyse}
+						onwahl={(v) => (analyse = v === 'ladenhueter' ? 'ladenhueter' : 'renner')}
+					/>
+					{@render drillDownButton()}
 				</div>
 			</div>
-		{/if}
-	</div>
-</Seitenrahmen>
+
+			<!-- Feste Resthöhe statt max-h: Die Liste scrollt in der Box, und beim Umschalten
+				     Renner ↔ Ladenhüter springt nichts; erst unter min-h-48 scrollt die Seite. -->
+			<div class="flex-1 min-h-48 overflow-y-auto overflow-x-auto">
+				{#if abruf.fehlt(analyse)}
+					<div class="h-full flex items-center justify-center">
+						<LadeFehler knapp titel="{analyseName} nicht geladen" />
+					</div>
+				{:else if aktiveListe.length === 0}
+					{@render leerFlaeche(analyse === 'renner' ? keineAusleihen : keineLadenhueter)}
+				{:else if analyse === 'renner'}
+					{@render rennerTabelle()}
+				{:else}
+					{@render ladenhueterTabelle()}
+				{/if}
+			</div>
+		</div>
+	{/if}
+</div>

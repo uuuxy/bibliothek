@@ -33,9 +33,9 @@ describe('uiStore.activeTab mit Verlassen-Schutz', () => {
 		expect(store.activeTab).toBe('kiosk');
 		expect(store.blockierterWechsel).toBeNull();
 
-		store.activeTab = 'stats';
+		store.activeTab = 'berichte';
 		store.erzwingeWechsel();
-		expect(store.activeTab).toBe('stats');
+		expect(store.activeTab).toBe('berichte');
 		expect(store.blockierterWechsel).toBeNull();
 		expect(store.verlassenSperre, 'der Wächter des verlassenen Bildschirms ist weg').toBeNull();
 	});
@@ -72,7 +72,7 @@ describe('uiStore.activeTab: Wechsel zur Ausleihe', () => {
 			haken,
 			'schon offen: der Klick auf „Ausleihe" braucht den Fokus trotzdem'
 		).toHaveBeenCalledTimes(1);
-		store.activeTab = 'stats';
+		store.activeTab = 'berichte';
 		expect(haken, 'ein anderer Bereich ruft ihn nicht').toHaveBeenCalledTimes(1);
 		store.activeTab = 'kiosk';
 		expect(haken).toHaveBeenCalledTimes(2);
@@ -80,7 +80,7 @@ describe('uiStore.activeTab: Wechsel zur Ausleihe', () => {
 
 	it('ruft ihn nicht, solange der Verlassen-Schutz hält, aber nach erzwingeWechsel()', () => {
 		const haken = vi.fn();
-		store.activeTab = 'stats';
+		store.activeTab = 'berichte';
 		store.beimWechselZurTheke = haken;
 		store.verlassenSperre = () => true;
 

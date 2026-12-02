@@ -110,7 +110,6 @@ const REIHENFOLGE = [
 	'abgaenger',
 	'bestellungen',
 	'inventur',
-	'statistiken',
 	'berichte',
 	'system-logs',
 	'schuljahreswechsel',

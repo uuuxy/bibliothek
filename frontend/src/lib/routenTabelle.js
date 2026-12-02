@@ -25,7 +25,6 @@ export const pfadJeBildschirm = {
 	graduates: '/abgaenger',
 	schuljahr: '/schuljahr',
 	systematik: '/systematik',
-	stats: '/statistiken',
 	mahnwesen: '/mahnwesen',
 	kollegium_portal: '/kollegium-portal',
 	'system-logs': '/system-logs',
@@ -35,12 +34,13 @@ export const pfadJeBildschirm = {
 	kiosk: '/kiosk'
 };
 
-// Unteransichten ohne eigenen Menüpunkt erben die Regel ihrer Elternansicht. Ganz ohne
+// Unteransichten ohne eigenen Menüpunkt erben die Regel ihrer Elternansicht, die Detailseite der
+// Statistik die ihres Reiters unter „Berichte“ (menue.js, erlaubteBildschirme). Ganz ohne
 // Prüfung öffneten sich /medienkatalog/buch/{id} und /statistiken/renner über die URL-Zeile
 // jedem angemeldeten Benutzer; Daten flössen keine (die Endpunkte antworten mit 403), aber
 // eine Lehrkraft landete auf einer leeren, defekt wirkenden Seite statt in ihrem Portal.
 /** @type {Record<string, string>} */
 export const unteransichtBrauchtBildschirm = {
 	book_detail: 'media_catalog',
-	stats_detail: 'stats'
+	stats_detail: 'statistiken'
 };

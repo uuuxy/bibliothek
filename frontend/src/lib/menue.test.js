@@ -221,15 +221,15 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(bildschirmGesperrt('stats_detail', erlaubtHelfer), 'stats_detail/helfer').toBe(true);
 	});
 
-	it('stellt Statistiken und Berichte ans Ende von „Verwaltung“, nicht in den System-Topf', () => {
+	it('stellt „Berichte“ samt Statistiken ans Ende von „Verwaltung“, nicht in den System-Topf', () => {
 		// „System“ ist beim Laden zugeklappt (Seitenleiste.svelte): Wer einen Nachweis oder eine Zahl
 		// suchte, sähe nichts und müsste eine Gruppe aufklappen, deren Name nichts davon nennt.
 		const verwaltung = menueGruppen.find((g) => g.name === 'Verwaltung');
-		expect(verwaltung?.items.slice(-2).map((i) => [i.id, i.label])).toEqual([
-			['stats', 'Statistiken'],
-			['berichte', 'Berichte']
-		]);
-		expect(allePunkte.find((i) => i.id === 'stats')?.permission).toBe('view_stats');
+		expect(verwaltung?.items.at(-1)?.id).toBe('berichte');
+		// Die Statistiken sind ein Reiter von „Berichte“ und kein eigener Punkt mehr.
+		expect(allePunkte.find((i) => i.label === 'Statistiken')).toBeUndefined();
+		const berichte = /** @type {any} */ (allePunkte.find((i) => i.id === 'berichte'));
+		expect(darfSehen(berichte, { rolle: 'mitarbeiter', permissions: ['view_stats'] })).toBe(true);
 		// Eine Überschrift „Berichte“ über dem Punkt „Berichte“ wären zwei Orte mit einem Namen.
 		expect(menueGruppen.filter((g) => g.name === 'Berichte')).toEqual([]);
 		expect(allePunkte.filter((i) => i.label === 'Berichte')).toHaveLength(1);
@@ -237,15 +237,24 @@ describe('Menü-Sichtbarkeit', () => {
 
 	it('zeigt „Berichte“ genau dann, wenn einer seiner Reiter aufgeht', () => {
 		// Die Bücher hängen an view_books wie ihre vier Routen (internal/api/routen_katalog.go), die
-		// Bestellberichte an view_orders wie ihre: über alle Verteilungen der beiden Rechte geprüft.
+		// Bestellberichte an view_orders, die Statistiken an view_stats wie ihre: über die
+		// Verteilungen der drei Rechte geprüft.
 		const berichte = allePunkte.find((i) => i.id === 'berichte');
 		if (!berichte) throw new Error('Menüpunkt berichte fehlt — Test läuft ins Leere');
 		expect(BERICHTE_REITER.map((r) => [r.id, r.recht])).toEqual([
 			['zugangsbuch', 'view_books'],
 			['abgangsbuch', 'view_books'],
-			['bestellberichte', 'view_orders']
+			['bestellberichte', 'view_orders'],
+			['statistiken', 'view_stats']
 		]);
-		for (const rechte of [[], ['view_books'], ['view_orders'], ['view_books', 'view_orders']]) {
+		for (const rechte of [
+			[],
+			['view_books'],
+			['view_orders'],
+			['view_stats'],
+			['view_books', 'view_orders'],
+			['view_books', 'view_orders', 'view_stats']
+		]) {
 			const reiterAuf = BERICHTE_REITER.some((r) => rechte.includes(r.recht));
 			const nutzer = { rolle: 'mitarbeiter', permissions: rechte };
 			expect(darfSehen(berichte, nutzer), rechte.join(', ') || 'ohne Recht').toBe(reiterAuf);

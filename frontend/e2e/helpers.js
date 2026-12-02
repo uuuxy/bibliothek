@@ -476,14 +476,15 @@ function woertlich(text) {
 
 /**
  * Adressen, die mit Absicht woanders landen: Der alte Link der Signaturen führt in ihren Reiter
- * unter „Systematik & Schlagworte“, die der Bestandsbücher und der Bestellberichte in ihren
- * Reiter unter „Berichte“.
+ * unter „Systematik & Schlagworte“, die der Bestandsbücher, der Bestellberichte und der
+ * Statistiken in ihren Reiter unter „Berichte“.
  * @type {Record<string, string>}
  */
 const UMLEITUNGEN = {
 	'/signaturen': '/systematik',
 	'/bestandsbuecher': '/berichte',
-	'/bestellberichte': '/berichte'
+	'/bestellberichte': '/berichte',
+	'/statistiken': '/berichte'
 };
 
 /**

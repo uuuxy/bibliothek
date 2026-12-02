@@ -12,7 +12,7 @@ import { srcRoot, relPfad, sammleQuelldateien } from './hygiene-quellen.js';
 //   - Wer eine Datei unter 200 bringt, trägt sie aus: Der Bestand ist eine Arbeitsliste.
 const BESTAND = {
 	'src/inventur/lib/components/admin/KlassenUebersicht.svelte': 209,
-	'src/lib/components/statistik/Statistik.svelte': 328,
+	'src/lib/components/statistik/Statistik.svelte': 324,
 	'src/lib/components/leserakte/Leserakte.svelte': 202,
 	'src/lib/components/benutzer/Konten.svelte': 205,
 	'src/lib/components/etiketten/EtikettenNachdruck.svelte': 342,
@@ -23,7 +23,7 @@ const BESTAND = {
 	'src/lib/designer/idDesignerStore.svelte.js': 517,
 	'src/lib/components/lmfplan/lmfplanDienst.js': 371,
 	'src/lib/components/lmfplan/lmfplanPlaner.svelte.js': 227,
-	'src/lib/menue.js': 222,
+	'src/lib/menue.js': 220,
 	'src/lib/stores/authStore.svelte.js': 349,
 	'src/lib/stores/bestellStore.svelte.js': 486,
 	'src/lib/stores/etiketten.svelte.js': 332,

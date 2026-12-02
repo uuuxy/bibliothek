@@ -11,7 +11,21 @@ vi.mock('../../apiFetch.js', async (original) => ({
 		gerufen.push(url);
 		return {
 			ok: true,
-			json: async () => ({ von: '2026-03-16', bis: '2026-09-15', abschnitte: [], gesamt: 0 })
+			// Die Statistik wie in Statistik.test.js: ohne Ausleihen und ohne Ladenhüter.
+			json: async () => {
+				if (url.startsWith('/api/dashboard/summary'))
+					return { total_overdue: 0, overdue_buckets: [] };
+				if (url.startsWith('/api/statistiken')) {
+					return {
+						popular_titles: [],
+						shelf_warmers: [],
+						monats_trend: [],
+						loss_stats: { gesamt_bestand: 0, verlorene_exemplare: 0, verlust_quote: 0 },
+						nicht_gelesen: []
+					};
+				}
+				return { von: '2026-03-16', bis: '2026-09-15', abschnitte: [], gesamt: 0 };
+			}
 		};
 	}),
 	apiGet: vi.fn(async (/** @type {string} */ url) => {
@@ -80,6 +94,21 @@ describe('Berichte', () => {
 		meldeAn(['view_books']);
 		render(Berichte);
 		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch']);
+	});
+
+	// Die Statistiken hängen an view_stats wie ihre Route (GET /api/statistiken); der Helfer hat das
+	// Recht ab Werk nicht.
+	it('trägt mit view_stats die Statistiken als vierten Reiter', async () => {
+		meldeAn(['view_books', 'view_orders', 'view_stats']);
+		render(Berichte);
+		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch', 'Bestellberichte', 'Statistiken']);
+		await waehle('Statistiken');
+		expect(gewaehlt()).toEqual(['Statistiken']);
+		await waitFor(() =>
+			expect(gerufen.some((url) => url.startsWith('/api/statistiken'))).toBe(true)
+		);
+		expect(screen.getByRole('group', { name: 'Bestand filtern' })).toBeTruthy();
+		expect(screen.queryByRole('link', { name: /Ausdrucken/ })).toBeNull();
 	});
 
 	it('ohne view_books stehen nur die Bestellberichte da, und kein Buch lädt', async () => {
