@@ -111,9 +111,11 @@ func (l *bestellmailLage) rufe(t *testing.T, methode, pfad, rumpf string) *httpt
 	return rec
 }
 
-// bestelle löst eine Bestellung über die Route aus und liefert ihre Kennung.
+// bestelle legt den Titel in den Warenkorb, löst die Bestellung über die Route aus und liefert
+// ihre Kennung.
 func (l *bestellmailLage) bestelle(t *testing.T, lieferantID, titelID string) (string, *httptest.ResponseRecorder) {
 	t.Helper()
+	testdaten.LegeInWarenkorb(t, l.pool, titelID)
 	rec := l.rufe(t, http.MethodPost, "/api/bestellungen", fmt.Sprintf(
 		`{"supplier_id":%q,"mittel":"land","items":[{"titel_id":%q,"menge":2,"preis":9.5,"generate_barcodes":true}]}`,
 		lieferantID, titelID))
@@ -383,6 +385,7 @@ func TestBestellmail_VermerkAuchWennDieAnfrageAbgebrochenIst(t *testing.T) {
 	l := bestellmailLageAnlegen(t, "abbruch")
 	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Buchhandlung-Abbruch", false)
 	titel := testdaten.LegeTitelAn(t, l.pool, "LMF-Mathe-Abbruch")
+	testdaten.LegeInWarenkorb(t, l.pool, titel)
 
 	// abgebrochen schickt die Anfrage und bricht sie ab, sobald der Versand begonnen hat.
 	abgebrochen := func(pfad, rumpf string) {

@@ -46,6 +46,16 @@ test('Bestellung öffnen zeigt Positionen und die gelieferten Exemplarnummern', 
 	);
 	expect(lieferantId, 'Lieferant angelegt').toBeTruthy();
 
+	// Der Server bestellt nur, was im Warenkorb liegt.
+	const korbRes = await apiPost(page, '/api/warenkorb', {
+		titel_id: titel.id,
+		menge: MENGE,
+		preis_vorschlag: 12.5,
+		generate_barcodes: true,
+		mittel: 'land'
+	});
+	expect(korbRes.ok(), `In den Warenkorb legen: ${await korbRes.text()}`).toBeTruthy();
+
 	const bestellRes = await apiPost(page, '/api/bestellungen', {
 		supplier_id: lieferantId,
 		mittel: 'land',

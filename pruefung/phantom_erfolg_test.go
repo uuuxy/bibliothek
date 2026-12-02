@@ -186,6 +186,7 @@ var phantomBestand = map[string]int{
 	"internal/testdaten/ausleihe.go:LegeAusleiheVorZweiTagenAn":   1,
 	"internal/testdaten/ausleihe.go:LegeOffeneAusleiheAn":         1,
 	"internal/testdaten/bestellung.go:LegeBestellungOhneTopfAn":   1,
+	"internal/testdaten/bestellung.go:LegeInWarenkorb":            1,
 	"internal/testdaten/bestellung.go:LegeLieferantAn":            1,
 	"internal/testdaten/bestellung.go:SetzeOeffentlicheAdresse":   2,
 	"internal/testdaten/etikett.go:SetzeVermerkSchuelerbuecherei": 2,

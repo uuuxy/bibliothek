@@ -204,3 +204,34 @@ func TestWarenkorb_BestellungNimmtGenauIhreTitel(t *testing.T) {
 		t.Errorf("Warenkorb nach der Bestellung %q, erwartet %q", got, want)
 	}
 }
+
+// Zwei Plätze zeigen denselben Warenkorb. Bestellt der zweite, nachdem der erste bestellt hat, geht
+// keine zweite Bestellung samt Mail hinaus: Die Titel liegen nicht mehr im Warenkorb. Die übrigen
+// Fenster hören vom geleerten Warenkorb, bevor die Mail des ersten hinausgeht.
+func TestWarenkorb_ZweiterPlatzBestelltNichtNochEinmal(t *testing.T) {
+	srv, pool, signale := baueWarenkorbTueren(t)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Warenkorb-Händler", false)
+	titel := testdaten.LegeTitelAn(t, pool, "Warenkorb Doppelt")
+	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", false, mitteltopf.Land)); rec.Code != http.StatusOK {
+		t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
+	}
+	signale("warenkorb")
+
+	if rec := bestelleMitTopf(t, srv, lieferant, titel, mitteltopf.Land); rec.Code != http.StatusOK {
+		t.Fatalf("erste Bestellung: %d %s", rec.Code, rec.Body.String())
+	}
+	if n := signale("warenkorb"); n != 1 {
+		t.Errorf("%d Signale „warenkorb“ nach der ersten Bestellung, erwartet 1", n)
+	}
+	rec := bestelleMitTopf(t, srv, lieferant, titel, mitteltopf.Land)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), meldungNichtImWarenkorb) {
+		t.Errorf("zweite Bestellung: %d %s, erwartet 409 mit %q", rec.Code, rec.Body.String(), meldungNichtImWarenkorb)
+	}
+	var bestellungen int
+	if err := pool.QueryRow(t.Context(), `SELECT count(*) FROM bestellungen_verlauf`).Scan(&bestellungen); err != nil {
+		t.Fatal(err)
+	}
+	if bestellungen != 1 {
+		t.Errorf("%d Bestellungen, erwartet 1", bestellungen)
+	}
+}

@@ -38,6 +38,7 @@ func TestBestellablauf_LinkUndEtiketten(t *testing.T) {
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	mitBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Mit-Barcode")
 	ohneBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Ohne-Barcode")
+	testdaten.LegeInWarenkorb(t, pool, mitBarcode, ohneBarcode)
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mitteltopf.Land,
@@ -123,6 +124,7 @@ func TestBestellablauf_OhneBestaetigungKeinToken(t *testing.T) {
 
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Normalo", false)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Normal")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mitteltopf.Land,

@@ -88,9 +88,8 @@ func TestBestellung_AbgelehnterWarenkorbBuchtNichts(t *testing.T) {
 		abgelehnt(t, http.StatusNotFound, "Lieferant", uuid.NewString(), position(titel, 2))
 	})
 
-	// Der Warenkorb steht nur im Browser. Löscht ein anderer Platz inzwischen einen Titel
-	// daraus, muss die Meldung sagen, welche Position es ist — sonst lässt sich der
-	// Warenkorb nicht berichtigen.
+	// Löscht ein anderer Platz inzwischen einen Titel aus dem Katalog, muss die Meldung sagen,
+	// welche Position es ist — sonst lässt sich der Warenkorb nicht berichtigen.
 	t.Run("Titel inzwischen gelöscht: 404 mit der Position", func(t *testing.T) {
 		abgelehnt(t, http.StatusNotFound, "Position 2", lieferant,
 			position(titel, 2), position(uuid.NewString(), 1))
@@ -137,9 +136,15 @@ func TestBestellung_AbgelehnterWarenkorbBuchtNichts(t *testing.T) {
 		abgelehntOhneNummer(t, "höchstens 200.000 Exemplare", positionen...)
 	})
 
+	// Ein anderer Platz hat den Titel schon bestellt: Er liegt nicht mehr im Warenkorb.
+	t.Run("Titel nicht mehr im Warenkorb: 409", func(t *testing.T) {
+		abgelehnt(t, http.StatusConflict, "an einem anderen Platz geändert", lieferant, position(titel, 2))
+	})
+
 	// Gegenprobe: Derselbe Warenkorb ohne die fehlerhafte Position wird gebucht. Ohne sie
 	// bestünde der Test auch an einer Tür, die jede Bestellung abweist.
 	t.Run("der berichtigte Warenkorb wird gebucht", func(t *testing.T) {
+		testdaten.LegeInWarenkorb(t, pool, titel)
 		_, exemplareVorher := gebucht(t)
 		rec := bestelle(t, lieferant, position(titel, 2))
 		if rec.Code != http.StatusOK {

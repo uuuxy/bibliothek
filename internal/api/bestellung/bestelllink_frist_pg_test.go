@@ -62,6 +62,7 @@ func TestBestelllinkFrist_BeimBestellenGiltDieEinstellung(t *testing.T) {
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Frist")
 	bestelle := func() *service.BestellErgebnis {
 		t.Helper()
+		testdaten.LegeInWarenkorb(t, pool, titel)
 		res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 			Mittel:      mitteltopf.Land,
 			LieferantID: lieferant,

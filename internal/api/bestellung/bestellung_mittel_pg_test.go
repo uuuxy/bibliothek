@@ -95,6 +95,7 @@ func TestBestellungTraegtTopfUndKundennummerDesTopfs(t *testing.T) {
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
+			testdaten.LegeInWarenkorb(t, pool, titel)
 			rec := bestelleMitTopf(t, srv, f.lieferant, titel, f.mittel)
 			if rec.Code != http.StatusOK {
 				t.Fatalf("Status %d: %s", rec.Code, rec.Body.String())

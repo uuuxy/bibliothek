@@ -103,6 +103,8 @@ func (t *Tueren) legeBestellungAn(w http.ResponseWriter, r *http.Request, bestel
 		return
 	}
 
+	// Die übrigen Fenster sehen den geleerten Warenkorb gleich, nicht erst nach der Mail.
+	t.MeldeWarenkorb()
 	// Zuletzt, mit dem Stand der Mail.
 	defer t.MeldeBestellstand()
 
@@ -147,6 +149,7 @@ const (
 	meldungSummeZuHoch        = "Die Summe der Bestellung darf 99.999.999,99 € nicht übersteigen"
 	meldungZuVieleExemplare   = "Die Bestellung darf zusammen höchstens 200.000 Exemplare umfassen"
 	meldungTitelDoppelt       = "Der Titel steht schon in einer anderen Position. Bitte die Menge dort erhöhen."
+	meldungNichtImWarenkorb   = "Nichts bestellt: Der Warenkorb wurde an einem anderen Platz geändert"
 )
 
 // antworteAufBestellfehler ordnet den benannten Ablehnungen von BestellDienst.LegeAn Status und
@@ -172,6 +175,8 @@ func antworteAufBestellfehler(w http.ResponseWriter, err error) {
 		status, satz = http.StatusBadRequest, meldungZuVieleExemplare
 	case errors.Is(err, service.ErrTitelDoppelt):
 		status, satz = http.StatusBadRequest, meldungTitelDoppelt
+	case errors.Is(err, service.ErrNichtImWarenkorb):
+		status, satz = http.StatusConflict, meldungNichtImWarenkorb
 	default:
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return

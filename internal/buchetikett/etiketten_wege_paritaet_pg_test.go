@@ -30,6 +30,7 @@ func TestEtikettenDatenSindAufBeidenWegenGleich(t *testing.T) {
 	// Die Signatur ist gesetzt: Zwei leere Felder wären auf beiden Wegen gleich, auch wenn eine
 	// der Abfragen das Feld nicht läse.
 	titel := testdaten.LegeTitelMitSignaturAn(t, pool, "LMF-Paritaet", "LMF-Deutsch 5")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mitteltopf.Land,

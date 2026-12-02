@@ -113,40 +113,6 @@ type BestellErgebnis struct {
 	Mittel string
 }
 
-// Ablehnungen eines Warenkorbs. Die Tür erkennt sie am Wert, nicht am Wortlaut, und setzt den
-// Satz für die Person im Bestellwesen. Der Warenkorb steht nur im Browser, ein anderer Platz kann
-// Lieferant oder Titel inzwischen gelöscht haben.
-var (
-	ErrLieferantUnbekannt = errors.New("der Lieferant ist nicht mehr angelegt, bitte einen anderen wählen")
-	ErrTitelUnbekannt     = errors.New("der Titel steht nicht mehr im Katalog, bitte aus dem Warenkorb nehmen")
-	ErrMengeUngueltig     = errors.New("die Menge muss zwischen 1 und 200 liegen")
-	ErrPreisUngueltig     = errors.New("der Preis muss zwischen 0 und 99.999,99 € liegen")
-	// ErrZuVieleExemplare: Die Positionen zusammen zögen mehr Nummern, als eine Vergabe hergibt
-	// (repository.HoechstensNummernJeVergabe, dieselbe Grenze wie beim Listenimport).
-	ErrZuVieleExemplare = errors.New("die Bestellung darf zusammen höchstens 200.000 Exemplare umfassen")
-	// ErrTitelDoppelt: Ein Titel steht in zwei Positionen. Die Exemplare hängen an Bestellung und
-	// Titel, nicht an der Position; eine spätere Preisänderung der einen träfe die Exemplare beider.
-	ErrTitelDoppelt = errors.New("der Titel steht schon in einer anderen Position")
-)
-
-// HoechsterEinzelpreis begrenzt den Einzelpreis einer Position so, dass Menge mal Preis in die
-// Summe der Bestellung passt (NUMERIC(10,2)); er gilt beim Anlegen und beim Ändern.
-const HoechsterEinzelpreis = betrag.Cent(9_999_999)
-
-// BestellpositionFehler nennt die Position des Warenkorbs, an der das Anlegen scheiterte. Die
-// Nummer zählt wie die Liste im Warenkorb, ab 1; ohne sie ließe sich der Warenkorb nicht
-// berichtigen.
-type BestellpositionFehler struct {
-	Position int
-	Grund    error
-}
-
-func (e *BestellpositionFehler) Error() string {
-	return fmt.Sprintf("%v (Position %d)", e.Grund, e.Position)
-}
-
-func (e *BestellpositionFehler) Unwrap() error { return e.Grund }
-
 // positionsErgebnis bündelt die aus einer einzelnen Bestellposition erzeugten Daten.
 type positionsErgebnis struct {
 	bestellterTitel BestellterTitel
@@ -157,14 +123,22 @@ type positionsErgebnis struct {
 }
 
 // nimmAusWarenkorb nimmt die bestellten Titel aus dem Warenkorb der Bücherei, in der Transaktion der
-// Bestellung: Scheitert sie, bleiben sie liegen, und keine Zeile wird zweimal bestellt.
+// Bestellung: Scheitert sie, bleiben sie liegen. Fehlt einer, hat ihn ein anderer Platz bestellt
+// oder herausgenommen; seine Bestellung wartet bis zum Commit, dann fehlen die Zeilen. So wird
+// keine Zeile zweimal bestellt.
 func nimmAusWarenkorb(ctx context.Context, tx pgx.Tx, positionen []BestellAuftragPosition) error {
 	titelIDs := make([]string, 0, len(positionen))
 	for _, position := range positionen {
 		titelIDs = append(titelIDs, position.TitelID)
 	}
-	_, err := repository.LoescheAusWarenkorb(ctx, tx, titelIDs...)
-	return err
+	genommen, err := repository.LoescheAusWarenkorb(ctx, tx, titelIDs...)
+	if err != nil {
+		return err
+	}
+	if genommen < int64(len(titelIDs)) {
+		return ErrNichtImWarenkorb
+	}
+	return nil
 }
 
 // LegeAn legt die Bestellung in einer Transaktion an und reserviert ihre Barcodes.
@@ -302,31 +276,6 @@ func (d *BestellDienst) schreibeExemplareUndPositionen(ctx context.Context, tx p
 	}
 	if err := repository.SchreibeBestellpositionen(ctx, tx, bestellungID, posten.positionen); err != nil {
 		return fmt.Errorf("position bulk insert: %w", err)
-	}
-	return nil
-}
-
-// pruefePositionen prüft Menge und Preis jeder Position und die Zahl der Exemplare zusammen.
-// Stünde eine Prüfung erst in der Schleife, hätten die Positionen davor schon Nummern gezogen,
-// und eine negative Menge am Ende höbe die Summe auf.
-func pruefePositionen(positionen []BestellAuftragPosition) error {
-	exemplare := 0
-	gesehen := make(map[string]int, len(positionen))
-	for i, position := range positionen {
-		if position.Menge <= 0 || position.Menge > repository.HoechsteMengeJePosition {
-			return &BestellpositionFehler{Position: i + 1, Grund: fmt.Errorf("%w, angegeben ist %d", ErrMengeUngueltig, position.Menge)}
-		}
-		if position.Preis < 0 || position.Preis > HoechsterEinzelpreis {
-			return &BestellpositionFehler{Position: i + 1, Grund: ErrPreisUngueltig}
-		}
-		if erste, doppelt := gesehen[position.TitelID]; doppelt {
-			return &BestellpositionFehler{Position: i + 1, Grund: fmt.Errorf("%w (Position %d)", ErrTitelDoppelt, erste)}
-		}
-		gesehen[position.TitelID] = i + 1
-		exemplare += position.Menge
-	}
-	if exemplare > repository.HoechstensNummernJeVergabe {
-		return fmt.Errorf("%w, angegeben sind %d", ErrZuVieleExemplare, exemplare)
 	}
 	return nil
 }

@@ -49,6 +49,7 @@ func TestBestellversand_MitAdresseGehtDerLinkRausUndKeineEtikettenboegen(t *test
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Link", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-Link")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	rec := bestelleUeberTuer(t, srv, lieferant, titel)
 	if rec.Code != http.StatusOK {
@@ -93,6 +94,7 @@ func TestBestellversand_OhneAdresseWarntUndLegtDieBoegenBei(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-OhneAdresse", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-OhneAdresse")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	rec := bestelleUeberTuer(t, srv, lieferant, titel)
 	if rec.Code != http.StatusOK {
@@ -126,6 +128,7 @@ func TestBestellversand_MailNenntKundennummerTitelUndExemplare(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Zahlen", false)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-Zahlen")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	if rec := bestelleUeberTuer(t, srv, lieferant, titel); rec.Code != http.StatusOK {
 		t.Fatalf("Status = %d, erwartet 200: %s", rec.Code, rec.Body.String())
@@ -153,6 +156,7 @@ func TestBestellversand_MailNenntTopfUndAblaufDesLinks(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Topf", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-Topf")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	if rec := bestelleUeberTuer(t, srv, lieferant, titel); rec.Code != http.StatusOK {
 		t.Fatalf("Status = %d, erwartet 200: %s", rec.Code, rec.Body.String())
@@ -191,6 +195,7 @@ func TestBestellversand_MailZaehltExemplareOhneVorabBarcode(t *testing.T) {
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-OhneBarcode", false)
 	mitBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-MitBarcode")
 	ohneBarcode := testdaten.LegeTitelAn(t, pool, "LMF-Mathe-OhneBarcode")
+	testdaten.LegeInWarenkorb(t, pool, mitBarcode, ohneBarcode)
 
 	rumpf := fmt.Sprintf(`{"supplier_id":%q,"mittel":"land","items":[
 		{"titel_id":%q,"menge":2,"preis":9.5,"generate_barcodes":true},
@@ -240,6 +245,7 @@ func TestBestellungIdempotenz(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "IdemLieferant", false)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Idem")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 	key := "33333333-3333-3333-3333-333333333333"
 
 	rec1 := bestelleMitSchluessel(t, srv, lieferant, titel, key)
