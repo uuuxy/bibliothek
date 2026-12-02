@@ -1,84 +1,15 @@
 import {
 	ladeWarteschlange,
-	dequeueOfflineAction,
 	enqueueOfflineAction,
 	normalisiereEintrag
 } from './offlineWarteschlange.js';
 import { baueNachbuchPayload } from './offlineNachbuchPayload.js';
 import { apiClient, leseApiFehler } from '../apiFetch.js';
 import { spieleErfolgston } from '../utils/audio.js';
-import { melde } from '../../inventur/lib/store.svelte.js';
 import { netzLage } from './netzLage.svelte.js';
-import { anzahlText, verbindeSaetze } from '../utils/format.js';
+import { anzahlText } from '../utils/format.js';
 import { exportiereWarteschlange } from './offlineSicherung.js';
-import { zuPruefendeFuer } from './offlinePruefung.js';
-
-// Endgueltige Ergebnisse: Der Eintrag ist erledigt und fliegt aus der Warteschlange.
-// „wiederholen" ist das einzige, das NICHT endgueltig ist (Server nicht erreichbar, oder
-// der Schluessel wird gerade gebucht) — dort endet die Runde.
-const NACHBUCH_ENDGUELTIG = new Set([
-	'ausgeliehen',
-	'umgebucht',
-	'bereits_ausgeliehen',
-	'zurueckgegeben',
-	'nur_reaktiviert',
-	'nicht_gebucht',
-	'veraltet',
-	'bereits_gebucht'
-]);
-
-// Erledigt ist nur, was der Server entschieden hat. Acht der neun Antworten der Nachbuch-Tür
-// sind endgültig (gebucht, umgebucht, schon dagewesen, abgelehnt): Der Eintrag gehört aus der
-// Warteschlange. „wiederholen" heißt das Gegenteil (Server nicht erreichbar, oder derselbe
-// Schlüssel wird gerade gebucht): Der Eintrag bleibt liegen, und die Runde endet. Ein Schlüssel
-// ohne Antwort bleibt ebenfalls liegen: Schweigen ist kein Erfolg.
-/**
- * @param {any} antwort
- * @param {import('./offlineWarteschlange.js').OfflineEintrag[]} batchItems
- * @returns {Promise<{ pruefen: { barcode: string, meldung: string }[], weiter: boolean }>}
- */
-async function verarbeiteNachbuchErgebnisse(antwort, batchItems) {
-	/** @type {{ barcode: string, meldung: string }[]} */
-	const pruefen = [];
-	let weiter = true;
-
-	const versatz = Number(antwort?.uhr_versatz_sekunden ?? 0);
-	if (Math.abs(versatz) > 60) {
-		// Kein Abbruch: Der Server rechnet den Versatz selbst heraus. Die Zeile sagt nur,
-		// dass die Uhr dieses Rechners deutlich falsch geht — das gehoert in die Wartung.
-		console.warn(`Offline-Sync: Uhr dieses Rechners weicht um ${versatz} s ab.`);
-	}
-
-	// Nachschlagewerk als schlichtes Objekt, nicht als Map: In einer `.svelte.js` ist eine
-	// gewoehnliche Map verboten (svelte/prefer-svelte-reactivity), und reaktiv muss hier
-	// nichts sein — das Ding lebt nur fuer die Dauer dieser Auswertung.
-	/** @type {Record<string, any>} */
-	const nachSchluessel = Object.create(null);
-	for (const e of antwort?.ergebnisse ?? []) if (e?.schluessel) nachSchluessel[e.schluessel] = e;
-
-	for (const posten of batchItems) {
-		const erg = nachSchluessel[posten.id];
-		if (!erg || !NACHBUCH_ENDGUELTIG.has(erg.ergebnis)) {
-			weiter = false;
-			continue;
-		}
-
-		pruefen.push(...zuPruefendeFuer(posten, erg));
-		await dequeueOfflineAction(posten.id);
-	}
-	return { pruefen, weiter };
-}
-
-// Sagt dem Bediener, was er von Hand klären muss — mit Barcode und Grund je Eintrag. Das
-// Muster steht im Haus schon fertig (useFehlbestand: „n gelöscht, m übersprungen").
-/** @param {{ barcode: string, meldung: string }[]} pruefen */
-function meldeZuPruefende(pruefen) {
-	if (pruefen.length === 0) return;
-	const liste = pruefen.map((p) => `„${p.barcode}“: ${p.meldung}`).join('; ');
-	const n = pruefen.length;
-	const satz = n === 1 ? `Offline-Scan ${liste}` : `${n} Offline-Scans brauchen Prüfung: ${liste}`;
-	melde(verbindeSaetze(satz, 'Bitte von Hand prüfen'), 'error');
-}
+import { verarbeiteNachbuchErgebnisse, meldeZuPruefende } from './offlineNachbuchAntwort.js';
 
 function erzeugeOfflineSync() {
 	let wartendeAnzahl = $state(0);
