@@ -29,7 +29,7 @@ const BESTAND = {
 	'src/lib/stores/etiketten.svelte.js': 332,
 	'src/lib/stores/leerlaufSperre.svelte.js': 379,
 	'src/lib/stores/mahnwesen.svelte.js': 210,
-	'src/lib/stores/offlineSync.svelte.js': 313,
+	'src/lib/stores/offlineSync.svelte.js': 244,
 	'src/lib/stores/omnibox.svelte.js': 411,
 	'src/lib/components/inventur/useInventur.svelte.js': 232,
 	'src/lib/components/leserakte/useLeserakte.svelte.js': 293

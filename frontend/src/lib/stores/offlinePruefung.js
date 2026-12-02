@@ -1,6 +1,6 @@
 import { abholfachSatz, regalfreigabeSatz } from '../utils/abholfach.js';
 
-// Was nach dem Abgleich der Warteschlange ein Mensch ansehen muss (offlineSync.svelte.js meldet es).
+// Was nach dem Abgleich der Warteschlange ein Mensch ansehen muss (offlineNachbuchAntwort.js meldet es).
 
 /** @type {Record<string, string>} */
 const TYPNAME = { ausleihe: 'Ausleihe', rueckgabe: 'Rückgabe' };
