@@ -174,6 +174,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | Zeilen lesen                       | Jede `rows.Next()`-Schleife endet mit `rows.Err()`, sonst gilt ein Abbruch als Erfolg       | `golangci-lint`                                                              |
 | Paketkommentar, Empfängername      | Ein Kommentar über `package`; ein Empfänger heißt in allen Methoden gleich, die Türen `t`   | `golangci-lint` (revive), `empfaenger_ratsche_test.go`                       |
 | Dateigröße der Oberfläche          | Höchstens 200 Zeilen je Komponente und JS-Modul; der Altbestand darüber wächst nicht        | `frontend/src/lib/frontend-hygiene-dateigroesse.test.js`                     |
+| Dateigröße im Go-Code              | Höchstens 400 Zeilen je Datei ohne Tests; der Altbestand darüber wächst nicht, geteilt wird nach Thema ([STIL.md](STIL.md) 7) | `pruefung/dateigroesse_ratsche_test.go`        |
 | Menü und Router                    | Welche Seite eine Rolle erreicht, entscheidet nur `darfSehen()` in `frontend/src/lib/menue.js` | `frontend/e2e/menue-fuehrt-irgendwohin.spec.js`                           |
 | Rechte je Route                    | Jede nicht öffentliche Route trägt `verlangeRecht(...)` oder `VerlangeAnmeldung()`          | `internal/api/geschuetzte_routen_test.go`                                    |
 | Fundstellen mit Namen              | Constraint-, Index-, Datei- und Paketnamen, keine Zeilen- oder Migrationsnummer als Beleg   | `docs/invarianten_fundstellen_test.go`                                       |
@@ -2249,6 +2250,7 @@ ein falscher Treffer bleibt möglich, wo der gekürzte Wert existiert und der vo
 | D7  | PG-Tests lokal still übersprungen                     | Gegenmittel Skip-Bilanz                                                 |
 | D11 | Cover nicht im Backup                                 | Reproduzierbar (A17)                                                    |
 | D12 | Ratschen sind lexikalisch                             | Die Blindheit steht in [sweeps.md](sweeps.md)                           |
+| D13 | Go-Dateien über 400 Zeilen                            | Die Ratsche friert sie ein; geteilt wird nach Thema, nicht nach Kennzahl |
 
 ---
 
