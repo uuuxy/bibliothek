@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
-	apiClient: { post: vi.fn() },
+	apiClient: { post: vi.fn(), patch: vi.fn() },
 	apiGet: vi.fn(async () => []),
 	apiPost: vi.fn(async () => ({})),
 	apiPut: vi.fn(async () => ({})),
@@ -14,12 +14,14 @@ vi.mock('./snackbars.svelte.js', () => ({
 
 import { apiClient, apiGet, apiPost, apiPut, FRIST_MAILVERSAND_MS } from '../apiFetch.js';
 import { bestellStore } from './bestellStore.svelte.js';
+import { warenkorb } from './warenkorb.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 
 const apiPostMock = vi.mocked(apiPost);
 
 function resetStore() {
-	bestellStore.cart = [];
+	warenkorb.verwirf();
+	serverKorb = [];
 	bestellStore.suppliers = [];
 	bestellStore.selectedSupplierId = '';
 	bestellStore.attachBarcodes = true;
@@ -64,137 +66,146 @@ function bestellPayload(mock) {
  * @param {any} antwort @param {boolean} [scheitert]
  */
 function bestellAntwort(antwort, scheitert = false) {
-	apiPostMock.mockImplementation(async (/** @type {string} */ url) => {
+	apiPostMock.mockImplementation(async (/** @type {string} */ url, /** @type {any} */ rumpf) => {
 		if (url !== '/api/bestellungen') return [];
 		if (scheitert) throw antwort;
+		// Wie der Server: Die Bestellung nimmt ihre Titel aus dem Warenkorb.
+		serverKorb = serverKorb.filter(
+			(z) => !rumpf.items.some((/** @type {any} */ i) => i.titel_id === z.id)
+		);
 		return antwort;
 	});
 }
 
+/** Der Warenkorb, wie ihn der Server führt. @type {any[]} */
+let serverKorb = [];
+
+/** Eine Zeile, wie der Server sie schickt. @param {string} id @param {Record<string, any>} [felder] */
+function zeile(id, felder = {}) {
+	return {
+		id,
+		titel: id,
+		autor: '',
+		isbn: '',
+		verlag: '',
+		cover_url: '',
+		menge: 1,
+		preis: 0,
+		preis_vorschlag: 0,
+		generate_barcodes: true,
+		ist_lernmittel: false,
+		mittel: 'schultraeger',
+		...felder
+	};
+}
+
+/** Füllt den Warenkorb, wie ihn das Fenster vom Server geladen hätte. @param {...any} zeilen */
+function imKorb(...zeilen) {
+	serverKorb = zeilen.map((z) => ({ ...z }));
+	warenkorb.positionen = zeilen;
+}
+
+/** Was addToCart an den Warenkorb geschickt hat. */
+const zugaenge = () =>
+	apiPostMock.mock.calls.filter((c) => c[0] === '/api/warenkorb').map((c) => c[1]);
+
+/** Die Änderungen, die an den Warenkorb gingen. */
+const patches = () => vi.mocked(apiClient.patch).mock.calls.map((c) => [c[0], c[1]]);
+
+// Der Server: Laden liefert seinen Warenkorb, eine Änderung schreibt die genannten Felder.
+beforeEach(() => {
+	vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>
+		url === '/api/warenkorb' ? serverKorb.map((z) => ({ ...z })) : []
+	);
+	vi.mocked(apiClient.patch).mockImplementation(async (url, aenderung) => {
+		const id = String(url).split('/').pop();
+		serverKorb = serverKorb.map((z) => (z.id === id ? { ...z, ...aenderung } : z));
+		return /** @type {any} */ ({ ok: true, json: async () => serverKorb.map((z) => ({ ...z })) });
+	});
+});
+
+// Der Warenkorb liegt auf dem Server: addToCart schickt den Zugang, und das Fenster zeigt, was der
+// Server antwortet. Zusammenzählen, Topf und Preis einer schon vorhandenen Zeile regelt der Server
+// (internal/api/bestellung/warenkorb_pg_test.go).
 describe('bestellStore.addToCart', () => {
 	beforeEach(() => {
 		resetStore();
 		vi.clearAllMocks();
 	});
 
-	it('legt neue Positionen mit titel_id als Schlüssel an', () => {
-		bestellStore.addToCart({
-			titel_id: 't1',
-			id: 'buch-1',
-			titel: 'Faust',
-			autor: 'Goethe',
-			isbn: '978-1'
-		});
-		expect(bestellStore.cart).toHaveLength(1);
-		expect(bestellStore.cart[0].id).toBe('t1');
+	it('schickt die titel_id als Schlüssel und zeigt den Warenkorb des Servers', async () => {
+		apiPostMock.mockResolvedValueOnce([zeile('t1', { titel: 'Faust' })]);
+		await bestellStore.addToCart({ titel_id: 't1', id: 'buch-1', titel: 'Faust', isbn: '978-1' });
+		expect(zugaenge()).toEqual([
+			{
+				titel_id: 't1',
+				menge: 1,
+				preis_vorschlag: 0,
+				generate_barcodes: true,
+				mittel: 'schultraeger'
+			}
+		]);
+		expect(bestellStore.cart.map((p) => p.id)).toEqual(['t1']);
 	});
 
-	it('dedupliziert, wenn dasselbe Buch einmal mit titel_id und einmal ohne kommt', () => {
-		// Suchergebnis liefert titel_id, Empfehlung liefert nur id — früherer Duplikat-Bug
-		bestellStore.addToCart({ titel_id: 't1', titel: 'Faust', autor: 'Goethe', isbn: '978-1' }, 2);
-		bestellStore.addToCart({ id: 't1', titel: 'Faust', autor: 'Goethe', isbn: '978-1' }, 3);
-		expect(bestellStore.cart).toHaveLength(1);
-		expect(bestellStore.cart[0].menge).toBe(5);
+	it('nimmt die id, wenn die Zeile keine titel_id trägt (Bestellbedarf)', async () => {
+		await bestellStore.addToCart({ id: 't1', titel: 'Faust', isbn: '978-1' }, 3);
+		expect(zugaenge()[0]).toMatchObject({ titel_id: 't1', menge: 3 });
 	});
 
-	it('dedupliziert über die ISBN, auch bei abweichender Feld-Schreibung', () => {
-		bestellStore.addToCart({ id: 'a', titel: 'Faust', autor: 'Goethe', isbn: '978-1' });
-		bestellStore.addToCart({ id: 'b', titel: 'Faust', autor: 'Goethe', ISBN: '978-1' });
-		expect(bestellStore.cart).toHaveLength(1);
-		expect(bestellStore.cart[0].menge).toBe(2);
-	});
-
-	it('eskaliert generate_barcodes beim Merge, nimmt es aber nie zurück', () => {
-		bestellStore.addToCart({ id: 't1', titel: 'Faust', autor: 'G', isbn: '978-1' }, 1, false);
-		expect(bestellStore.cart[0].generate_barcodes).toBe(false);
-		bestellStore.addToCart({ id: 't1', titel: 'Faust', autor: 'G', isbn: '978-1' }, 1, true);
-		expect(bestellStore.cart[0].generate_barcodes).toBe(true);
-		bestellStore.addToCart({ id: 't1', titel: 'Faust', autor: 'G', isbn: '978-1' }, 1, false);
-		expect(bestellStore.cart[0].generate_barcodes).toBe(true);
-	});
-
-	// Der Fehler, den dieser Test festhaelt: Eine Bestellung ging OHNE Barcodebogen
-	// hinaus, obwohl der Schalter "Barcodes mitschicken" an war — und das Anschreiben
-	// verwies den Lieferanten trotzdem auf den "beigefuegten Bogen".
-	//
-	// Grund war der Vorgabewert `false`. Der Bestellbedarf, die taegliche Arbeitsflaeche,
-	// ruft addToCart mit EINEM Argument auf; die Position landete also immer ohne
-	// Barcodes im Warenkorb. Beim Absenden wirkt der Schalter nur als Sperre
-	// (`schalter ? wert : false`) — er konnte abschalten, aber niemals einschalten.
-	it('uebernimmt ohne dritten Parameter den Schalter aus dem Warenkorb', () => {
+	// Der Fehler, den diese Tests festhalten: Eine Bestellung ging OHNE Barcodebogen hinaus, obwohl
+	// der Schalter "Barcodes mitschicken" an war. Der Bestellbedarf ruft addToCart mit EINEM Argument
+	// auf, und der Vorgabewert war `false`; beim Absenden wirkt der Schalter nur als Sperre.
+	it('übernimmt ohne dritten Parameter den Schalter „Barcodes mitschicken"', async () => {
 		bestellStore.attachBarcodes = true;
-		bestellStore.addToCart({ id: 'bedarf-1', titel: 'Faust', autor: 'G', isbn: '978-1' });
-		expect(bestellStore.cart[0].generate_barcodes).toBe(true);
-	});
-
-	it('folgt dem Schalter auch, wenn er aus ist', () => {
+		await bestellStore.addToCart({ id: 'bedarf-1', titel: 'Faust', isbn: '978-1' });
 		bestellStore.attachBarcodes = false;
-		bestellStore.addToCart({ id: 'bedarf-2', titel: 'Faust', autor: 'G', isbn: '978-2' });
-		expect(bestellStore.cart[0].generate_barcodes).toBe(false);
-		bestellStore.attachBarcodes = true;
+		await bestellStore.addToCart({ id: 'bedarf-2', titel: 'Faust', isbn: '978-2' });
+		await bestellStore.addToCart({ id: 'bedarf-3', titel: 'Faust', isbn: '978-3' }, 1, true);
+		expect(zugaenge().map((z) => z.generate_barcodes)).toEqual([true, false, true]);
 	});
 
-	// Der DNB-Preisvorschlag (MARC21 020 $c). Er fuellt das Preisfeld vor, damit aus
-	// "jeden Preis tippen" ein "pruefen und korrigieren" wird — uebernimmt aber nie
-	// stillschweigend einen bereits erfassten Preis.
-	it('uebernimmt den DNB-Preisvorschlag in den Warenkorb', () => {
-		bestellStore.addToCart({
-			id: 'p1',
-			titel: 'Atlas',
-			autor: 'K',
-			isbn: '978-9',
-			preis_vorschlag: 27
-		});
-		expect(bestellStore.cart[0].preis).toBe(27);
-		expect(bestellStore.cart[0].preis_vorschlag).toBe(27);
+	it('schlägt den Topf aus dem Lernmittel-Kennzeichen vor', async () => {
+		await bestellStore.addToCart({ id: 'lmf', titel: 'Mathe 7', isbn: '1', ist_lernmittel: true });
+		await bestellStore.addToCart({ id: 'bib', titel: 'Panem', isbn: '2' });
+		expect(zugaenge().map((z) => z.mittel)).toEqual(['land', 'schultraeger']);
+	});
+
+	// Der DNB-Preisvorschlag (MARC21 020 $c) füllt das Preisfeld vor, damit aus "jeden Preis tippen"
+	// ein "prüfen und korrigieren" wird.
+	it('schickt einen mitgelieferten Vorschlag mit und fragt keinen nach', async () => {
+		await bestellStore.addToCart({ id: 'p1', titel: 'Atlas', isbn: '978-9', preis_vorschlag: 27 });
+		expect(zugaenge()[0].preis_vorschlag).toBe(27);
+		expect(apiClient.post).not.toHaveBeenCalled();
 	});
 
 	it('holt den fehlenden Vorschlag nach, nur wenn Preise erfasst werden', async () => {
-		const suche = (/** @type {string} */ isbn) =>
-			vi
-				.mocked(apiClient.post)
-				.mock.calls.filter(
-					(c) => c[0] === '/api/bestellungen/suche' && /** @type {any} */ (c[1]).query === isbn
-				);
 		vi.mocked(apiClient.post).mockResolvedValue(suchAntwort([{ preis_vorschlag: 12 }]));
-
+		apiPostMock.mockResolvedValueOnce([zeile('pv1')]);
 		bestellStore.preiseErfassen = true;
-		bestellStore.addToCart({ id: 'pv1', titel: 'Atlas', autor: 'K', isbn: '978-61' });
-		await vi.waitFor(() =>
-			expect(bestellStore.cart.find((/** @type {any} */ i) => i.id === 'pv1')?.preis).toBe(12)
-		);
+		await bestellStore.addToCart({ id: 'pv1', titel: 'Atlas', isbn: '978-61' });
+		expect(patches()).toEqual([['/api/warenkorb/pv1', { preis_vorschlag: 12 }]]);
 
 		bestellStore.preiseErfassen = false;
-		bestellStore.addToCart({ id: 'pv2', titel: 'Atlas', autor: 'K', isbn: '978-62' });
+		await bestellStore.addToCart({ id: 'pv2', titel: 'Atlas', isbn: '978-62' });
 		bestellStore.preiseErfassen = true;
-		expect(suche('978-61')).toHaveLength(1);
-		expect(suche('978-62')).toEqual([]);
+		expect(vi.mocked(apiClient.post)).toHaveBeenCalledTimes(1);
 		vi.mocked(apiClient.post).mockReset();
 	});
 
-	it('ohne Vorschlag bleibt der Preis bei 0', () => {
-		bestellStore.addToCart({ id: 'p2', titel: 'Atlas', autor: 'K', isbn: '978-8' });
-		expect(bestellStore.cart[0].preis).toBe(0);
+	it('fragt nichts nach, wenn das Hineinlegen scheitert', async () => {
+		apiPostMock.mockRejectedValueOnce(
+			Object.assign(new Error('Titel nicht gefunden'), { handled: true })
+		);
+		await bestellStore.addToCart({ id: 'weg', titel: 'Atlas', isbn: '978-63' });
+		expect(apiClient.post).not.toHaveBeenCalled();
 	});
 
-	it('ueberschreibt einen bereits erfassten Preis nicht', () => {
-		bestellStore.addToCart({ id: 'p3', titel: 'Atlas', autor: 'K', isbn: '978-7' });
-		bestellStore.cart[0].preis = 19.5; // von Hand erfasster Schulpreis
-		bestellStore.addToCart({
-			id: 'p3',
-			titel: 'Atlas',
-			autor: 'K',
-			isbn: '978-7',
-			preis_vorschlag: 27
-		});
-		expect(bestellStore.cart[0].preis).toBe(19.5);
-	});
-
-	it('setzt den Such-Zustand nach dem Hinzufügen zurück', () => {
+	it('setzt den Such-Zustand nach dem Hinzufügen zurück', async () => {
 		bestellStore.searchQuery = 'faust';
 		bestellStore.searchResults = [{ titel: 'x' }];
 		bestellStore.showDropdown = true;
-		bestellStore.addToCart({ id: 't1', titel: 'Faust', autor: 'G', isbn: '978-1' });
+		await bestellStore.addToCart({ id: 't1', titel: 'Faust', isbn: '978-1' });
 		expect(bestellStore.searchQuery).toBe('');
 		expect(bestellStore.searchResults).toEqual([]);
 		expect(bestellStore.showDropdown).toBe(false);
@@ -205,32 +216,28 @@ describe('bestellStore Summen', () => {
 	beforeEach(resetStore);
 
 	it('berechnet total und totalQty über alle Positionen', () => {
-		bestellStore.addToCart({ id: 'a', titel: 'A', autor: '', isbn: '1' }, 2);
-		bestellStore.addToCart({ id: 'b', titel: 'B', autor: '', isbn: '2' }, 3);
-		bestellStore.cart[0].preis = 10.5;
-		bestellStore.cart[1].preis = /** @type {any} */ ('4.50'); // Eingabefeld liefert Strings
+		// Ein Preis, der noch im Eingabefeld steht, kann Text sein.
+		imKorb(
+			zeile('a', { menge: 2, preis: 10.5 }),
+			zeile('b', { menge: 3, preis: /** @type {any} */ ('4.50') })
+		);
 		expect(bestellStore.totalQty).toBe(5);
 		expect(bestellStore.total).toBeCloseTo(2 * 10.5 + 3 * 4.5);
 	});
 
 	it('wertet ungültige Preise als 0', () => {
-		bestellStore.addToCart({ id: 'a', titel: 'A', autor: '', isbn: '1' }, 2);
-		bestellStore.cart[0].preis = /** @type {any} */ ('abc');
+		imKorb(zeile('a', { menge: 2, preis: /** @type {any} */ ('abc') }));
 		expect(bestellStore.total).toBe(0);
 	});
 
 	// Die Zusammenfassung nennt je Topf eine eigene Summe, und je Topf geht eine eigene
 	// Bestellung hinaus.
 	it('summiert je Topf Menge und Betrag', () => {
-		bestellStore.addToCart({ id: 'a', titel: 'A', autor: '', isbn: '1' }, 2);
-		bestellStore.addToCart({ id: 'b', titel: 'B', autor: '', isbn: '2' }, 3);
-		bestellStore.addToCart({ id: 'c', titel: 'C', autor: '', isbn: '3' }, 1);
-		bestellStore.cart[0].preis = 10.5;
-		bestellStore.cart[1].preis = /** @type {any} */ ('4.50');
-		bestellStore.cart[2].preis = 7;
-		bestellStore.cart[0].mittel = 'land';
-		bestellStore.cart[1].mittel = 'land';
-		bestellStore.cart[2].mittel = 'spende';
+		imKorb(
+			zeile('a', { menge: 2, preis: 10.5, mittel: 'land' }),
+			zeile('b', { menge: 3, preis: /** @type {any} */ ('4.50'), mittel: 'land' }),
+			zeile('c', { menge: 1, preis: 7, mittel: 'spende' })
+		);
 		const jeTopf = Object.fromEntries(
 			bestellStore.gruppen.map((g) => [g.mittel, { menge: g.menge, summe: g.summe }])
 		);
@@ -253,19 +260,19 @@ describe('bestellStore.submitOrder', () => {
 
 	it('sendet nichts ohne Lieferant oder mit leerem Warenkorb', async () => {
 		bestellStore.selectedSupplierId = '';
-		bestellStore.addToCart({ id: 'a', titel: 'A', autor: '', isbn: '1' });
+		imKorb(zeile('a'));
 		await bestellStore.submitOrder();
 		expect(hatBestellungGesendet(apiPost)).toBe(false);
 
 		bestellStore.selectedSupplierId = 's1';
-		bestellStore.cart = [];
+		imKorb();
 		await bestellStore.submitOrder();
 		expect(hatBestellungGesendet(apiPost)).toBe(false);
 	});
 
 	it('nennt die reservierten Barcodes nur, wenn der Server sie meldet', async () => {
 		bestellAntwort({ status: 'success', message: 'ok', ordered_qty: 2 });
-		bestellStore.addToCart({ id: 't7', titel: 'A', autor: '', isbn: '7' }, 2, true);
+		imKorb(zeile('t7', { menge: 2 }));
 		await bestellStore.submitOrder();
 		expect(snackbars.addToast).toHaveBeenLastCalledWith(
 			expect.stringContaining('ok. 2 Barcodes reserviert.'),
@@ -273,7 +280,7 @@ describe('bestellStore.submitOrder', () => {
 		);
 
 		bestellAntwort({ status: 'success', message: 'ok' });
-		bestellStore.addToCart({ id: 't8', titel: 'B', autor: '', isbn: '8' }, 1, false);
+		imKorb(zeile('t8', { generate_barcodes: false }));
 		await bestellStore.submitOrder();
 		expect(snackbars.addToast).toHaveBeenLastCalledWith(
 			expect.not.stringContaining('reserviert'),
@@ -281,10 +288,9 @@ describe('bestellStore.submitOrder', () => {
 		);
 	});
 
-	it('baut das Payload korrekt und leert den Warenkorb', async () => {
+	it('baut das Payload korrekt, nimmt das Bestellte heraus und lädt den Warenkorb neu', async () => {
 		bestellAntwort({ status: 'success', message: 'ok', ordered_qty: 2 });
-		bestellStore.addToCart({ id: 't1', titel: 'A', autor: '', isbn: '1' }, 2, true);
-		bestellStore.cart[0].preis = /** @type {any} */ ('9.90');
+		imKorb(zeile('t1', { menge: 2, preis: /** @type {any} */ ('9.90') }));
 
 		await bestellStore.submitOrder();
 
@@ -292,7 +298,6 @@ describe('bestellStore.submitOrder', () => {
 			'/api/bestellungen',
 			expect.objectContaining({
 				supplier_id: 's1',
-				// Ohne Lernmittel-Kennzeichen ist der Topf die Schülerbücherei.
 				mittel: 'schultraeger',
 				items: [{ titel_id: 't1', menge: 2, preis: 9.9, generate_barcodes: true }]
 			}),
@@ -305,13 +310,33 @@ describe('bestellStore.submitOrder', () => {
 		expect(typeof payload.idempotency_key).toBe('string');
 		expect(payload.idempotency_key.length).toBeGreaterThan(0);
 		expect(bestellStore.cart).toEqual([]);
+		await warenkorb.abgeschlossen();
+		expect(apiGet).toHaveBeenCalledWith('/api/warenkorb');
 		expect(apiGet).toHaveBeenCalledWith('/api/bestellungen/zulauf');
+	});
+
+	it('bestellt erst, wenn eine Änderung am Warenkorb angekommen ist', async () => {
+		bestellAntwort({ status: 'success', message: 'ok' });
+		imKorb(zeile('t1'));
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.patch).mockImplementationOnce(
+			() => new Promise((fertig) => (antworte = fertig))
+		);
+		void warenkorb.aendere(bestellStore.cart[0], { menge: 4 });
+		const bestellung = bestellStore.submitOrder();
+		await new Promise((weiter) => setTimeout(weiter, 0));
+		expect(hatBestellungGesendet(apiPost)).toBe(false);
+
+		antworte({ ok: true, json: async () => [zeile('t1', { menge: 4 })] });
+		await bestellung;
+		expect(bestellPayload(apiPostMock).items[0].menge).toBe(4);
 	});
 
 	it('unterdrückt generate_barcodes, wenn der globale Schalter aus ist', async () => {
 		bestellAntwort({ status: 'success' });
 		bestellStore.attachBarcodes = false;
-		bestellStore.addToCart({ id: 't1', titel: 'A', autor: '', isbn: '1' }, 1, true);
+		imKorb(zeile('t1'));
 
 		await bestellStore.submitOrder();
 
@@ -321,9 +346,10 @@ describe('bestellStore.submitOrder', () => {
 
 	it('behält den Warenkorb bei einem API-Fehler', async () => {
 		bestellAntwort(new Error('boom'), true);
-		bestellStore.addToCart({ id: 't1', titel: 'A', autor: '', isbn: '1' });
+		imKorb(zeile('t1'));
 
 		await bestellStore.submitOrder();
+		await warenkorb.abgeschlossen();
 
 		expect(bestellStore.cart).toHaveLength(1);
 		expect(bestellStore.submitting).toBe(false);
@@ -510,7 +536,7 @@ describe('bestellStore.loadSuppliers — Standard-Lieferant', () => {
 
 	it('lässt eine angefangene Bestellung unangetastet', async () => {
 		bestellStore.selectedSupplierId = 's1';
-		bestellStore.cart = [/** @type {any} */ ({ id: 'b1', titel: 'Buch', menge: 1, preis: 0 })];
+		warenkorb.positionen = [/** @type {any} */ ({ id: 'b1', titel: 'Buch', menge: 1, preis: 0 })];
 		await bestellStore.loadSuppliers();
 		expect(
 			bestellStore.selectedSupplierId,
@@ -555,50 +581,26 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 			.map((/** @type {any[]} */ args) => args[1]);
 	}
 
-	it('schlägt den Topf aus dem Lernmittel-Kennzeichen vor', () => {
-		bestellStore.addToCart({
-			id: 'lmf',
-			titel: 'Mathe 7',
-			autor: '',
-			isbn: '1',
-			ist_lernmittel: true
-		});
-		bestellStore.addToCart({ id: 'bib', titel: 'Panem', autor: '', isbn: '2' });
-		expect(bestellStore.cart.map((i) => i.mittel)).toEqual(['land', 'schultraeger']);
-		expect(bestellStore.gruppen.map((g) => g.mittel)).toEqual(['land', 'schultraeger']);
-	});
+	/** Wie der Server: Eine Bestellung nimmt ihre Titel aus dem Warenkorb. @param {any} rumpf */
+	function nimmBestelltes(rumpf) {
+		serverKorb = serverKorb.filter(
+			(z) => !rumpf.items.some((/** @type {any} */ i) => i.titel_id === z.id)
+		);
+	}
 
 	it('zeigt nur nicht-leere Gruppen, Lernmittel zuerst', () => {
-		bestellStore.addToCart({ id: 'bib', titel: 'Panem', autor: '', isbn: '2' });
-		expect(bestellStore.gruppen).toHaveLength(1);
-		expect(bestellStore.gruppen[0].mittel).toBe('schultraeger');
-		bestellStore.addToCart(
-			{ id: 'lmf', titel: 'Mathe 7', autor: '', isbn: '1', ist_lernmittel: true },
-			30
-		);
+		imKorb(zeile('bib'));
+		expect(bestellStore.gruppen.map((g) => g.mittel)).toEqual(['schultraeger']);
+		imKorb(zeile('bib'), zeile('lmf', { menge: 30, mittel: 'land' }));
 		expect(bestellStore.gruppen.map((g) => [g.mittel, g.menge])).toEqual([
 			['land', 30],
 			['schultraeger', 1]
 		]);
 	});
 
-	it('verschiebt eine Position in einen anderen Topf und behält das beim zweiten „+"', () => {
-		bestellStore.addToCart({ id: 'bib', titel: 'Falsch gekennzeichnet', autor: '', isbn: '2' });
-		bestellStore.verschiebe(bestellStore.cart[0], 'land');
-		expect(bestellStore.cart[0].mittel).toBe('land');
-		// Ein zweites „+" auf denselben Titel schiebt ihn NICHT zurück.
-		bestellStore.addToCart({ id: 'bib', titel: 'Falsch gekennzeichnet', autor: '', isbn: '2' });
-		expect(bestellStore.cart[0].mittel).toBe('land');
-		expect(bestellStore.cart[0].menge).toBe(2);
-	});
-
 	it('löst für einen gemischten Warenkorb zwei Bestellungen mit eigenem Schlüssel aus', async () => {
 		bestellAntwort({ status: 'success', message: 'ok', ordered_qty: 1 });
-		bestellStore.addToCart(
-			{ id: 'lmf', titel: 'Mathe 7', autor: '', isbn: '1', ist_lernmittel: true },
-			30
-		);
-		bestellStore.addToCart({ id: 'bib', titel: 'Panem', autor: '', isbn: '2' }, 2);
+		imKorb(zeile('lmf', { menge: 30, mittel: 'land' }), zeile('bib', { menge: 2 }));
 
 		await bestellStore.submitOrder();
 
@@ -622,9 +624,9 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 	// Schülerbücherei ist: eigene Gruppe, eigener Vermerk beim Händler.
 	it('schickt eine in die Spende verschobene Position als eigene Bestellung', async () => {
 		bestellAntwort({ status: 'success', message: 'ok', ordered_qty: 1 });
-		bestellStore.addToCart({ id: 'bib', titel: 'Panem', autor: '', isbn: '2' }, 2);
-		bestellStore.addToCart({ id: 'geschenk', titel: 'Tintenherz', autor: '', isbn: '3' });
-		bestellStore.verschiebe(bestellStore.cart[1], 'spende');
+		imKorb(zeile('bib', { menge: 2 }), zeile('geschenk'));
+		await warenkorb.aendere(bestellStore.cart[1], { mittel: 'spende' });
+		expect(patches()).toEqual([['/api/warenkorb/geschenk', { mittel: 'spende' }]]);
 		expect(bestellStore.gruppen.map((g) => [g.mittel, g.label, g.menge])).toEqual([
 			['schultraeger', 'Schülerbücherei', 2],
 			['spende', 'Spende', 1]
@@ -639,22 +641,38 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 		]);
 	});
 
+	// Was durch ist, verlässt den Warenkorb sofort, auch wenn die Mail der nächsten Bestellung
+	// noch hinausgeht.
+	it('nimmt eine bestellte Gruppe heraus, während die nächste noch läuft', async () => {
+		/** @type {(antwort: any) => void} */
+		let zweiteAntwort = () => {};
+		apiPostMock.mockImplementation(async (/** @type {string} */ url, /** @type {any} */ body) => {
+			if (url !== '/api/bestellungen') return [];
+			if (body.mittel === 'schultraeger') return new Promise((fertig) => (zweiteAntwort = fertig));
+			nimmBestelltes(body);
+			return { status: 'success', message: 'ok' };
+		});
+		imKorb(zeile('lmf', { mittel: 'land' }), zeile('bib'));
+
+		const bestellung = bestellStore.submitOrder();
+		await vi.waitFor(() => expect(bestellPayloads()).toHaveLength(2));
+		expect(bestellStore.cart.map((i) => i.id)).toEqual(['bib']);
+
+		zweiteAntwort({ status: 'success', message: 'ok' });
+		await bestellung;
+	});
+
 	it('behält bei einem Fehler nur die gescheiterte Gruppe im Warenkorb', async () => {
 		apiPostMock.mockImplementation(async (/** @type {string} */ url, /** @type {any} */ body) => {
 			if (url !== '/api/bestellungen') return [];
 			if (body.mittel === 'schultraeger') throw new Error('boom');
+			nimmBestelltes(body);
 			return { status: 'success', message: 'ok' };
 		});
-		bestellStore.addToCart({
-			id: 'lmf',
-			titel: 'Mathe 7',
-			autor: '',
-			isbn: '1',
-			ist_lernmittel: true
-		});
-		bestellStore.addToCart({ id: 'bib', titel: 'Panem', autor: '', isbn: '2' });
+		imKorb(zeile('lmf', { mittel: 'land' }), zeile('bib'));
 
 		await bestellStore.submitOrder();
+		await warenkorb.abgeschlossen();
 
 		// Die Lernmittel-Bestellung ist durch und weg; die Bücherei-Position wartet.
 		expect(bestellStore.cart.map((i) => i.id)).toEqual(['bib']);
@@ -679,23 +697,26 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 	// eine Korrektur.
 	it('vergibt nach einer Änderung am Warenkorb einen neuen Schlüssel', async () => {
 		let antworte = false;
-		apiPostMock.mockImplementation(async (/** @type {string} */ url) => {
+		apiPostMock.mockImplementation(async (/** @type {string} */ url, /** @type {any} */ body) => {
 			if (url !== '/api/bestellungen') return [];
 			if (!antworte) throw new Error('Antwort ging verloren');
+			nimmBestelltes(body);
 			return { status: 'success', message: 'ok' };
 		});
-		bestellStore.addToCart({ id: 'bib', titel: 'Panem', autor: '', isbn: '2' });
+		imKorb(zeile('bib'));
 
 		await bestellStore.submitOrder();
+		await warenkorb.abgeschlossen();
 		const ersterSchluessel = bestellPayloads()[0].idempotency_key;
 		expect(bestellStore.cart).toHaveLength(1); // gescheitert, bleibt liegen
 
 		// Gleicher Warenkorb, zweiter Versuch: derselbe Schlüssel (Wiederholung).
 		await bestellStore.submitOrder();
+		await warenkorb.abgeschlossen();
 		expect(bestellPayloads()[1].idempotency_key).toBe(ersterSchluessel);
 
 		// Jetzt ändert jemand die Menge — das ist eine ANDERE Bestellung.
-		bestellStore.cart[0].menge = 5;
+		await warenkorb.aendere(bestellStore.cart[0], { menge: 5 });
 		antworte = true;
 		await bestellStore.submitOrder();
 
@@ -734,12 +755,15 @@ describe('bestellStore: Lieferant anlegen und ändern', () => {
 	});
 });
 
-// Der Preisvorschlag kommt im Hintergrund. Hat inzwischen jemand selbst einen Preis getippt,
-// bleibt der stehen.
+// Der Preisvorschlag kommt im Hintergrund. Hat inzwischen jemand selbst einen Preis getippt, fragt
+// das Fenster nicht nach; hat ihn ein anderer Platz getippt, lässt ihn der Server stehen.
 describe('bestellStore: später Preisvorschlag', () => {
-	beforeEach(resetStore);
+	beforeEach(() => {
+		resetStore();
+		vi.clearAllMocks();
+	});
 
-	/** @param {number} getippt */
+	/** @param {number} getippt @returns {Promise<any[]>} die Änderungen, die hinausgingen */
 	async function vorschlagNach(getippt) {
 		bestellStore.preiseErfassen = true;
 		/** @type {(treffer: any[]) => void} */
@@ -747,20 +771,22 @@ describe('bestellStore: später Preisvorschlag', () => {
 		vi.mocked(apiClient.post).mockImplementationOnce(
 			() => new Promise((fertig) => (antworte = (treffer) => fertig(suchAntwort(treffer))))
 		);
-		bestellStore.addToCart({ id: 't1', titel: 'Faust', autor: 'G', isbn: '978-1' });
+		apiPostMock.mockResolvedValueOnce([zeile('t1')]);
+		serverKorb = [zeile('t1')];
+		const hinein = bestellStore.addToCart({ id: 't1', titel: 'Faust', isbn: '978-1' });
+		await vi.waitFor(() => expect(apiClient.post).toHaveBeenCalled());
 		bestellStore.cart[0].preis = getippt;
 		antworte([{ preis_vorschlag: 19.9 }]);
-		await vi.waitFor(() => expect(apiClient.post).toHaveBeenCalled());
-		await new Promise((fertig) => setTimeout(fertig, 0));
-		return bestellStore.cart[0].preis;
+		await hinein;
+		return patches();
 	}
 
-	it('überschreibt einen getippten Preis nicht', async () => {
-		expect(await vorschlagNach(12.5)).toBe(12.5);
+	it('fragt nicht nach, wenn inzwischen ein Preis getippt ist', async () => {
+		expect(await vorschlagNach(12.5)).toEqual([]);
 	});
 
-	it('trägt ihn ein, solange nichts getippt ist', async () => {
-		expect(await vorschlagNach(0)).toBe(19.9);
+	it('schickt ihn, solange nichts getippt ist', async () => {
+		expect(await vorschlagNach(0)).toEqual([['/api/warenkorb/t1', { preis_vorschlag: 19.9 }]]);
 	});
 });
 
@@ -840,24 +866,5 @@ describe('bestellStore.loadIncomingShipments: Reihenfolge', () => {
 			bestellStore.suppliers = [];
 			bestellStore.nichtGeladen = {};
 		}
-	});
-});
-
-describe('bestellStore.removeFromCart', () => {
-	beforeEach(() => {
-		resetStore();
-		vi.clearAllMocks();
-	});
-
-	// Der erste Posten steht an der Stelle 0; auch er geht weg.
-	it('nimmt jeden Posten heraus, auch den ersten', () => {
-		bestellStore.addToCart({ titel_id: 't1', titel: 'Faust', autor: 'Goethe', isbn: '978-1' });
-		bestellStore.addToCart({ titel_id: 't2', titel: 'Woyzeck', autor: 'Büchner', isbn: '978-2' });
-
-		bestellStore.removeFromCart(bestellStore.cart[0]);
-
-		expect(bestellStore.cart.map((p) => p.id)).toEqual(['t2']);
-		bestellStore.removeFromCart(bestellStore.cart[0]);
-		expect(bestellStore.cart).toEqual([]);
 	});
 });

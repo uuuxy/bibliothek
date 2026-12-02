@@ -13,6 +13,7 @@ import {
 	FRIST_MAILVERSAND_MS
 } from '../apiFetch.js';
 import { snackbars } from './snackbars.svelte.js';
+import { warenkorb } from './warenkorb.svelte.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { MITTEL, MITTEL_REIHENFOLGE, mittelVorschlag } from '../components/bestellungen/mittel.js';
 import { anzahlText, verbindeSaetze } from '../utils/format.js';
@@ -28,8 +29,10 @@ class BestellStore {
 	selectedSupplierId = $state('');
 	selectedSupplier = $derived(this.suppliers.find((s) => s.id === this.selectedSupplierId) ?? null);
 
-	/** @type {CartItem[]} */
-	cart = $state([]);
+	/** Der Warenkorb der Bücherei, wie ihn der Server führt (stores/warenkorb.svelte.js). */
+	get cart() {
+		return warenkorb.positionen;
+	}
 	total = $derived(this.cart.reduce((sum, i) => sum + i.menge * (Number(i.preis) || 0), 0));
 	totalQty = $derived(this.cart.reduce((sum, i) => sum + i.menge, 0));
 	/**
@@ -345,67 +348,44 @@ class BestellStore {
 	/**
 	 * Legt das Buch mit der Menge in den Warenkorb. Ohne dritten Parameter folgt die Barcode-Wahl
 	 * dem Schalter „Barcodes mitschicken": Beim Absenden wirkt er nur als Sperre
-	 * (`schalter ? wert : false`) und könnte eine Position nicht nachträglich einschalten.
+	 * (`schalter ? wert : false`) und könnte eine Position nicht nachträglich einschalten. Liegt
+	 * das Buch schon darin, zählt der Server die Menge dazu; Topf und ein getippter Preis bleiben.
 	 * @param {any} book
 	 * @param {number} menge
 	 * @param {boolean} withBarcodes
 	 */
-	addToCart(book, menge = 1, withBarcodes = this.attachBarcodes) {
-		// Im Cart liegt immer die titel_id — der Duplikat-Check muss denselben Schlüssel nutzen
-		const key = book.titel_id ?? book.id;
-		const isbn = book.isbn ?? book.ISBN ?? '';
-		// Der DNB-Ladenpreis (MARC21 020 $c) als VORSCHLAG. Er wird mitgeführt, damit der
-		// Warenkorb einen selbst getippten Preis von einem übernommenen unterscheiden kann.
+	async addToCart(book, menge = 1, withBarcodes = this.attachBarcodes) {
+		const titelId = book.titel_id ?? book.id;
+		// Der DNB-Ladenpreis (MARC21 020 $c) als VORSCHLAG: Der Warenkorb unterscheidet damit einen
+		// übernommenen Preis von einem getippten.
 		const vorschlag = Number(book.preis_vorschlag) || 0;
-		const existing = this.cart.find((item) => item.id === key || (isbn && item.isbn === isbn));
-		if (existing) {
-			// Der Topf bleibt, wie er im Warenkorb steht — wer eine Position von Hand
-			// verschoben hat, verliert das nicht durch ein zweites „+".
-			existing.menge += menge;
-			if (withBarcodes) existing.generate_barcodes = true;
-			// Einen bereits erfassten Preis NICHT überschreiben: Wer ihn getippt hat, kennt
-			// den Schulpreis — der Vorschlag ist nur der Ladenpreis bei Erscheinen.
-			if (!existing.preis && vorschlag) {
-				existing.preis = vorschlag;
-				existing.preis_vorschlag = vorschlag;
-			}
-		} else {
-			this.cart.push({
-				id: key,
-				titel: book.titel,
-				autor: book.autor,
-				isbn,
-				verlag: book.verlag ?? '',
-				cover_url: book.cover_url ?? '',
-				menge,
-				preis: vorschlag,
-				preis_vorschlag: vorschlag,
-				generate_barcodes: withBarcodes,
-				// Der Titel schlägt den Topf vor (Lernmittel → Land); die Bestellung darf
-				// ihn überstimmen (verschiebe).
-				ist_lernmittel: Boolean(book.ist_lernmittel),
-				mittel: mittelVorschlag(book.ist_lernmittel)
-			});
-		}
 		this.resetSearch();
-		// Ohne mitgelieferten Vorschlag (Weg ueber den Bestellbedarf) einen nachladen.
-		// Bewusst hier und nicht beim Laden der Liste: Der Bestellbedarf umfasst hunderte
-		// Titel, das waeren hunderte DNB-Abfragen bei jedem Oeffnen der Ansicht — fuer
-		// Preise, die fast alle niemand braucht.
-		if (!vorschlag) void this.#ladePreisvorschlag(key, isbn);
+		const kam = await warenkorb.lege({
+			titel_id: titelId,
+			menge,
+			preis_vorschlag: vorschlag,
+			generate_barcodes: withBarcodes,
+			// Der Titel schlägt den Topf vor (Lernmittel → Land); die Position darf ihn überstimmen.
+			mittel: mittelVorschlag(book.ist_lernmittel)
+		});
+		// Ohne mitgelieferten Vorschlag (Weg über den Bestellbedarf) einen nachladen. Bewusst hier
+		// und nicht beim Laden der Liste: Der Bestellbedarf umfasst hunderte Titel, das wären
+		// hunderte DNB-Abfragen bei jedem Öffnen der Ansicht, für Preise, die fast alle niemand braucht.
+		if (kam && !vorschlag) await this.#ladePreisvorschlag(titelId, book.isbn ?? book.ISBN ?? '');
 	}
 
 	/**
-	 * Holt den DNB-Ladenpreis zu einer ISBN und trägt ihn ein, falls im Warenkorb noch keiner steht.
+	 * Holt den DNB-Ladenpreis zu einer ISBN und trägt ihn ein, falls im Warenkorb noch keiner steht;
+	 * hat inzwischen jemand einen getippt, auch an einem anderen Platz, lässt der Server ihn stehen.
 	 *
 	 * Nutzt die vorhandene Bestellsuche: Sie fragt zu einer ISBN ohnehin die DNB ab und liefert
 	 * preis_vorschlag mit; ein zweiter Endpunkt antwortete früher oder später anders.
 	 *
 	 * Still im Fehlerfall, deshalb die rohe Antwort statt apiPost: Wer keinen Vorschlag
 	 * bekommt, tippt den Preis wie bisher selbst.
-	 * @param {string} key @param {string} isbn
+	 * @param {string} titelId @param {string} isbn
 	 */
-	async #ladePreisvorschlag(key, isbn) {
+	async #ladePreisvorschlag(titelId, isbn) {
 		if (!isbn || !this.preiseErfassen) return;
 		try {
 			const antwort = await apiClient.post('/api/bestellungen/suche', { query: isbn });
@@ -414,38 +394,19 @@ class BestellStore {
 			const vorschlag = Number(
 				treffer.find((/** @type {any} */ t) => t.preis_vorschlag > 0)?.preis_vorschlag
 			);
-			if (!vorschlag) return;
-			const pos = this.cart.find((i) => i.id === key);
-			// Nur eintragen, wenn inzwischen niemand selbst etwas erfasst hat.
-			if (pos && !pos.preis) {
-				pos.preis = vorschlag;
-				pos.preis_vorschlag = vorschlag;
-			}
+			const pos = this.cart.find((i) => i.id === titelId);
+			if (vorschlag && pos && !pos.preis)
+				await warenkorb.aendere(pos, { preis_vorschlag: vorschlag });
 		} catch {
 			/* ohne Vorschlag weiterarbeiten */
 		}
 	}
 
-	/** @param {CartItem} item */
-	removeFromCart(item) {
-		const idx = this.cart.indexOf(item);
-		if (idx >= 0) this.cart.splice(idx, 1);
-	}
-
-	/**
-	 * Schiebt eine Position in einen anderen Topf — für falsch gekennzeichnete Titel und für
-	 * Spenden. Der Titel selbst bleibt unverändert; korrigiert wird nur diese Bestellung.
-	 * @param {CartItem} item
-	 * @param {Mittel} ziel
-	 */
-	verschiebe(item, ziel) {
-		item.mittel = ziel;
-	}
-
 	/**
 	 * Löst je Topf EINE Bestellung aus — nacheinander, damit ein Fehler bei der zweiten
 	 * die erste nicht verschleiert: Was durch ist, verlässt den Warenkorb sofort; was
-	 * scheitert, bleibt liegen und lässt sich erneut auslösen (mit demselben Schlüssel).
+	 * scheitert, bleibt liegen und lässt sich erneut auslösen (mit demselben Schlüssel). Bestellt
+	 * wird, was der Warenkorb zeigt: Erst kommt an, was an Änderungen noch unterwegs ist.
 	 */
 	async submitOrder() {
 		const lieferant = this.selectedSupplier;
@@ -453,9 +414,11 @@ class BestellStore {
 		if (this.submitting) return; // Doppelklick abfangen, bevor die Anfrage rausgeht
 		this.submitting = true;
 		try {
+			await warenkorb.abgeschlossen();
 			for (const gruppe of this.gruppen) {
 				await this.#bestelleGruppe(lieferant.id, gruppe);
 			}
+			void warenkorb.lade();
 			await this.loadIncomingShipments();
 			this.loadRecommendations();
 		} finally {
@@ -505,7 +468,7 @@ class BestellStore {
 				{ ...rumpf, idempotency_key: key },
 				{ timeoutMs: FRIST_MAILVERSAND_MS }
 			);
-			this.cart = this.cart.filter((i) => i.mittel !== gruppe.mittel);
+			warenkorb.nimmHeraus(new Set(gruppe.items.map((i) => i.id)));
 			delete this.pendingIdempotencyKeys[gruppe.mittel]; // erfolgreich → nächste Bestellung bekommt neuen Schlüssel
 			const n = antwort?.ordered_qty;
 			const info = n == null ? '' : `${anzahlText(n, 'Barcode', 'Barcodes')} reserviert`;

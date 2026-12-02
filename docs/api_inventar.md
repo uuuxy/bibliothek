@@ -6,8 +6,6 @@
 
 (SSE `/events`, Dashboards und Public-Endpoints können legitim ohne SPA-Aufrufer sein — vor dem Löschen prüfen!)
 
-- `DELETE /api/warenkorb/{id}`
-- `PATCH /api/warenkorb/{id}`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
 

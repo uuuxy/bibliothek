@@ -17,6 +17,7 @@
 - Entfernen: Nimmt eine Position aus dem Warenkorb.
 ! Die DNB ist nicht erreichbar: Im eigenen Bestand findet die Suche trotzdem. Versuch es später noch einmal.
 ! Bestellungen gehen ohne Bestätigungs-Link raus: „Einstellungen öffnen“ führt hin: Unter Erreichbarkeit & Alarme fehlt die öffentliche Adresse.
+* Den Warenkorb teilen alle, die bestellen dürfen: Was jemand hineinlegt oder ändert, steht sofort auch bei den anderen. Er bleibt stehen, bis bestellt ist, auch nach dem Abmelden.
 ## Bestellbedarf | Bestellungen › Bestellungen › Bestellbedarf | view_orders
 ~ fehlende Bücher, nächstes Schuljahr, Bedarf
 > Schulbücher, die für das nächste Schuljahr nicht reichen: Bestand und Bedarf je Zeile.

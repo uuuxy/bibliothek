@@ -17,6 +17,7 @@ import { nachbuchMeldungen } from './nachbuchMeldungen.svelte.js';
 import { omniboxStore } from './omnibox.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
+import { warenkorb } from './warenkorb.svelte.js';
 
 /**
  * Leert die Theke: kein geladener Schüler/Lehrer, keine Suchreste, keine Kamera.
@@ -80,6 +81,8 @@ export function leereBeimAbmelden() {
 	for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	mahnwesenStore.verwirf();
 	bescheideStore.verwirf();
+	// Ein Konto ohne das Recht zu bestellen sähe sonst im Bestellbedarf den Warenkorb des vorigen.
+	warenkorb.verwirf();
 	beginneKatalogVorn();
 	beginneSystematikVorn();
 	uiStore.requestedBerichteReiter = null;

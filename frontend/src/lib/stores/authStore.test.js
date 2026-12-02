@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { authStore } from './authStore.svelte.js';
+import { warenkorb } from './warenkorb.svelte.js';
 
 describe('authStore', () => {
 	beforeEach(() => {
@@ -156,7 +157,10 @@ describe('authStore Session-Restore (Boot)', () => {
 	});
 
 	it('handleLogout invalidiert die Session auch serverseitig', () => {
+		warenkorb.positionen = [/** @type {any} */ ({ id: 't1', titel: 'Atlas', menge: 1 })];
 		authStore.handleLogout();
+		// Ein Konto ohne das Recht zu bestellen sähe sonst im Bestellbedarf den Warenkorb des vorigen.
+		expect(warenkorb.positionen).toEqual([]);
 		// keepalive: sonst stirbt die Anfrage mit der Seite (Reload/Tab zu direkt nach dem
 		// Klick). Das Verhalten selbst prüft e2e/abmelden-tab-zu.spec.js.
 		expect(globalThis.fetch).toHaveBeenCalledWith('/api/auth/logout', {

@@ -10,7 +10,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 import { apiGet, apiPost } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
-import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import { warenkorb } from '../../stores/warenkorb.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import Bestellwesen from './Bestellwesen.svelte';
 
@@ -50,7 +50,7 @@ beforeEach(() => {
 			};
 		return url === '/api/bestellungen/zulauf' ? [LIEFERUNG] : [];
 	});
-	bestellStore.cart = [];
+	warenkorb.verwirf();
 	for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
 });
 afterEach(() => {
@@ -68,6 +68,7 @@ describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
 		expect(screen.getByRole('button', { name: 'Weitere Aktionen zu Physik 8' })).toBeTruthy();
 		expect(screen.getByLabelText('Titel suchen & hinzufügen')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Zusammenfassung' })).toBeTruthy();
+		expect(apiGet).toHaveBeenCalledWith('/api/warenkorb');
 	});
 
 	it('ohne create_orders steht der Bestellbedarf allein da, ohne Knöpfe zum Bestellen', async () => {
@@ -80,6 +81,8 @@ describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
 		expect(screen.queryByLabelText('Titel suchen & hinzufügen')).toBeNull();
 		expect(screen.queryByRole('heading', { name: 'Zusammenfassung' })).toBeNull();
 		expect(screen.queryByText('Warenkorb')).toBeNull();
+		// Den Warenkorb führt der Server nur für create_orders; gefragt wird er gar nicht erst.
+		expect(apiGet).not.toHaveBeenCalledWith('/api/warenkorb');
 	});
 });
 

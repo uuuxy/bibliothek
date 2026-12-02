@@ -4,6 +4,7 @@ import { tick } from 'svelte';
 import BedarfZeile from './BedarfZeile.svelte';
 import Bestellbedarf from './Bestellbedarf.svelte';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import { warenkorb } from '../../stores/warenkorb.svelte.js';
 
 // Der Bestellbedarf zählt am Buch: Gehört ein Titel zu einem
 // Buch mit mehreren Auflagen, ist die Zeile das Buch — Titel und ISBN der neuesten Auflage,
@@ -101,11 +102,11 @@ describe('Bestellbedarf: was schon in der Bestellung steht', () => {
 		bestellStore.bedarfGrundlage = { kinder: 600, kinder_mit_schulbuch: 540, ausgeschaltet: false };
 	});
 	afterEach(() => {
-		bestellStore.cart = [];
+		warenkorb.positionen = [];
 	});
 
 	it('lässt das Buch weg, wenn die alte Auflage in der Bestellung steht, und zählt nur den Rest', () => {
-		bestellStore.cart = [position('alt')];
+		warenkorb.positionen = [position('alt')];
 		const screen = render(Bestellbedarf, { vorschlaege: [buch, einzeln], onAddToCart: vi.fn() });
 		expect(screen.queryByText('Lambacher Schweizer 7')).toBeNull();
 		expect(screen.getByText('Physik 8')).toBeTruthy();
@@ -115,7 +116,7 @@ describe('Bestellbedarf: was schon in der Bestellung steht', () => {
 	});
 
 	it('sagt, wenn der ganze Bestellbedarf in der Bestellung steht', () => {
-		bestellStore.cart = [position('neu'), position('anders', '9783120000033')];
+		warenkorb.positionen = [position('neu'), position('anders', '9783120000033')];
 		const screen = render(Bestellbedarf, { vorschlaege: [buch, einzeln], onAddToCart: vi.fn() });
 		expect(screen.getByText('Der ganze Bestellbedarf steht in der Bestellung')).toBeTruthy();
 		expect(screen.queryByRole('listitem')).toBeNull();
