@@ -203,7 +203,7 @@ falsches Passwort („Scan erkannt“).
   zusammengefasstes Buch eine Karte mit der Summe aller Auflagen („Bestand aus 2 Auflagen: 4. Aufl.
   · 2023 (16), 3. Aufl. · 2019 (42)“); die Titel-Verwaltung listet jede einzeln (§13).
 - **Dasselbe Buch zweimal** (etwa einmal ohne und einmal mit ISBN angelegt):
-  _Mit anderem Titel zusammenführen_ in der Maske, anderen Titel suchen, antippen, _Zusammenführen_.
+  _Zusammenführen_ in der Maske, anderen Titel suchen, antippen, noch einmal _Zusammenführen_.
   Der Titel mit ISBN bleibt und bekommt alle Exemplare und die fehlenden Angaben; die Zeile vorher
   nennt die Zahl der Exemplare danach, verdoppelt sie sich, standen dieselben Bücher an beiden.
   Tragen beide eine ISBN, sind es zwei Ausgaben: dann _Andere Auflage zuordnen_. Den Knopf hat, wer

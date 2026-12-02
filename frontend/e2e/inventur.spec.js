@@ -67,7 +67,7 @@ test('Inventur: Signatur-Scope, gescannt bleibt, ungescannt wird Verlust', async
 		await expect(scan).toBeFocused();
 		await abschliessen.click();
 		await expect(frage).toBeVisible();
-		await page.getByRole('button', { name: 'Ja, unwiderruflich abschließen' }).click();
+		await page.getByRole('button', { name: 'Abschließen', exact: true }).click();
 		await expect(neu).toBeVisible();
 
 		// Der Fehlbestandsbericht steht da — und nennt das FEHLENDE Buch, nicht nur eine Zahl.

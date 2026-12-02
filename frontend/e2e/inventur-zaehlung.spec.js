@@ -70,7 +70,7 @@ test('Inventur: Zählung wie beim Abschluss, ein verliehenes Buch wird zurückge
 		await expect(
 			page.getByText(/^1 Buch aus dem Bereich dieser Inventur ist nicht gescannt\./)
 		).toBeVisible();
-		await page.getByRole('button', { name: 'Ja, unwiderruflich abschließen' }).click();
+		await page.getByRole('button', { name: 'Abschließen', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Inventur starten' })).toBeVisible();
 
 		// An der Datenbank: gebucht ist genau das eine Buch, das die Rückfrage nannte.
@@ -141,7 +141,7 @@ test('Inventur: Ein Buch, das während der Inventur zurückkommt, gilt nicht als
 		await expect(
 			page.getByText(/^1 Buch aus dem Bereich dieser Inventur ist nicht gescannt\./)
 		).toBeVisible();
-		await page.getByRole('button', { name: 'Ja, unwiderruflich abschließen' }).click();
+		await page.getByRole('button', { name: 'Abschließen', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Inventur starten' })).toBeVisible();
 		expect(
 			querySQL(

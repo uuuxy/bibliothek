@@ -120,7 +120,7 @@
 - Cover neu holen: Sucht das Bild noch einmal.
 - Barcodes drucken: Öffnet das Druck-Center mit diesem Titel.
 - Zum Klassensatz hinzufügen: Trägt den Titel bei einer Klasse ein.
-- Mit anderem Titel zusammenführen: Macht aus zwei Einträgen desselben Buchs einen. {delete_books}
+- Zusammenführen: Macht aus zwei Einträgen desselben Buchs einen. {delete_books}
 - Titel löschen: Mit Grund. {delete_books}
 - Speichern: Oben rechts. Schließen ist das Kreuz oben links.
 ## Titel bearbeiten: Exemplare | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
@@ -131,7 +131,7 @@
 = Zähldatum: Wann zuletzt gezählt wurde.
 - Exemplar löschen: Löscht ein einzelnes Buch aus der Liste. {delete_books}
 ! Ein anderer Platz hat den Bestand geändert: Das Speichern wird abgelehnt, der neue Stand steht da. Prüf ihn und speicher noch einmal.
-## Titel zusammenführen | Titel bearbeiten › Mit anderem Titel zusammenführen | view_books+edit_books+delete_books
+## Titel zusammenführen | Titel bearbeiten › Zusammenführen | view_books+edit_books+delete_books
 ~ doppelt, zweimal im Katalog, Dublette
 @ klick titelzusammen
 1. Such den anderen Titel mit Namen oder ISBN und klick ihn an.

@@ -125,7 +125,7 @@ export function useInventur() {
 		const ja = await bestaetigen({
 			titel: 'Inventur abschließen?',
 			text: abschlussText(lauf.stand.fehlend),
-			aktion: 'Ja, unwiderruflich abschließen',
+			aktion: 'Abschließen',
 			gefaehrlich: true
 		});
 		if (!ja) {
