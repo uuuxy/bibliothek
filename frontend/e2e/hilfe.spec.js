@@ -149,3 +149,25 @@ for (const [breite, hoehe] of [
 		expect(ueberhang).toBeLessThanOrEqual(0);
 	});
 }
+
+// Ein Zettel ist höchstens so breit wie das Bild und bricht darin um: Bei 360 px ragte der längste,
+// „Bibliothek oder Lernmittel, dazu die Signatur“, um 51 px hinaus und war abgeschnitten.
+test('Bei 360 px steht der längste Zettel ganz im Bild', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await uiLogin(page);
+	await page.goto('/hilfe');
+	await page.getByRole('button', { name: 'Alle Kapitel' }).click();
+	await kapitel(page).getByRole('button', { name: 'Medienkatalog' }).click();
+	await page.getByRole('button', { name: /^Titel anlegen/ }).click();
+	const strecke = page.getByRole('region', { name: 'Zum Durchklicken' });
+	await strecke.getByRole('button', { name: 'Weiter' }).click();
+	await strecke.getByRole('button', { name: 'Weiter' }).click();
+	const zettel = strecke.locator('.zettel');
+	await expect(zettel).toHaveText('Bibliothek oder Lernmittel, dazu die Signatur');
+	const z = await zettel.boundingBox();
+	const bild = await zettel.locator('..').boundingBox();
+	expect(z && bild).toBeTruthy();
+	if (!z || !bild) return;
+	expect(z.x).toBeGreaterThanOrEqual(bild.x);
+	expect(z.x + z.width).toBeLessThanOrEqual(bild.x + bild.width);
+});

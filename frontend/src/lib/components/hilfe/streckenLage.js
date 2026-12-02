@@ -10,7 +10,7 @@
 const SCHMAL = 640;
 const BREITE_IM_AUSSCHNITT = 900;
 const ABSTAND = 24;
-const RAND = 8;
+export const RAND = 8;
 
 /** @param {number} wert @param {number} min @param {number} max */
 const begrenze = (wert, min, max) => Math.max(min, Math.min(max, wert));
