@@ -176,7 +176,7 @@ func (a *LMFAbfragen) LadeRueckgabeTerminLage(ctx context.Context, klasse string
 const sqlSchulbuchFristGehtMit = `s.deleted_at IS NULL AND s.anonymized_at IS NULL AND COALESCE(s.is_manually_blocked, false) = false`
 
 // SetzeLernmittelFristFuerKlassen schreibt die Frist offener Lernmittel-Ausleihen der
-// genannten Klassen um — dieselbe Regel wie die Massenverlängerung (internal/api/theke/ausleihe.go):
+// genannten Klassen um — dieselbe Regel wie die Massenverlängerung (VerlaengereLernmittelDerKlasse):
 // nur Schüler nach sqlSchulbuchFristGehtMit, nur Lernmittel, Mahnstufe zurück, wenn die neue
 // Frist in der Zukunft liegt. Zusätzlich: nur Fristen im Schuljahr [von, bis) — eine
 // mehrjährige Ausleihe (Frist im übernächsten Sommer) folgt dem Plan nicht. Ist
