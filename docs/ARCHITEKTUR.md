@@ -1495,11 +1495,10 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
   ihn (`vite.config.js`). Ein Fenster, das nach einem Update öffnet, startet so gleich mit der
   neuen Fassung. `directoryIndex: null` gehört dazu, sonst beantwortet der Vorrat „/“ selbst.
 - Ein offenes Fenster zeigt „Neu laden“, sobald der Server einen anderen Stand nennt
-  (`stores/programmstand.svelte.js`). Von selbst lädt es neu, wenn darin noch niemand etwas
-  bedient hat oder wenn dort niemand arbeitet: Alle 30 Minuten fragt es `/health` nach dem Stand,
-  auch hinter der Sperre, und lädt ohne Anmeldung oder hinter einer Sperre, die auch der Server
-  führt (`sperreAmServer.darfStillNeuLaden`), solange kein Wächter vor dem Verlassen fragen würde
-  (ein künstliches `beforeunload`). Der Knopf lässt erst den Browser den neuen Service Worker
+  (`stores/programmstand.svelte.js`). Von selbst lädt es nur neu, wenn darin noch niemand etwas
+  bedient hat. Still neu laden hinter der Sperre gibt es nicht: Dort stehen Eingaben, die sich
+  nicht als ungespeichert melden (der Warenkorb, rund zwanzig Dialoge), und die Sperre bewahrt sie
+  bis zum Aufschließen. Der Knopf lässt erst den Browser den neuen Service Worker
   holen (`registration.update()`) und lädt neu, wenn dieser aktiv ist, höchstens nach 30 s.
 - Die IndexedDB-Warteschlange gibt einen Eintrag nur bei einem endgültigen Urteil frei (6.5),
   in Portionen von höchstens 50.

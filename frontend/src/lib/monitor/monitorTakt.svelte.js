@@ -15,11 +15,11 @@
 //   * Leere Folien werden übersprungen (Ferien: „Beliebt diese Woche" ohne eine einzige
 //     Ausleihe). Sind alle leer, bleibt die aktuelle stehen.
 //   * Die Folie „Heute" gibt es nur an einem Tag des veröffentlichten LMF-Plans.
-//   * Um NEUSTART_STUNDE Uhr lädt sich die Seite selbst neu: Der Bildschirm navigiert nie.
-//     Ein Update holt er schon vorher, wie jedes Fenster ohne Anmeldung
-//     (programmstand.versucheStill). Den festen Neustart gibt es nur hier, nicht in der
-//     Theke: Die darf sich nie mitten in einer Ausleihe erneuern und lädt neu erst hinter
-//     der Sperre.
+//   * Um NEUSTART_STUNDE Uhr lädt sich die Seite selbst neu. Der Bildschirm navigiert nie,
+//     und der Service Worker prüft nur beim Laden auf eine neue Version (main.js:
+//     registerSW) — ohne Neustart bekäme der Monitor ein Deploy erst mit, wenn jemand den
+//     Stecker zieht. Nur hier, nicht in der Theke: Die darf sich nie mitten in einer
+//     Ausleihe erneuern.
 
 import { msBisNeustart } from './neustart.js';
 

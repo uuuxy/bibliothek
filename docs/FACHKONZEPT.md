@@ -1177,12 +1177,12 @@ nicht unter den Augen des Betrachters; scheitert ein Abruf, bleibt der alte Stan
 Folien werden übersprungen** — in sechs Wochen Sommerferien hat „Beliebt diese Woche" keine
 Ausleihe, und ein Bildschirm, der ein Drittel der Zeit „Keine Daten verfügbar" zeigt, wird
 abgeschaltet; sind alle drei leer, bleibt die aktuelle stehen. **Einmal täglich um 03:00 Uhr lädt
-sich die Seite selbst neu** — ein Bildschirm ohne Tastatur navigiert nie. Ein Update holt der
-Monitor schon vorher: Ohne Anmeldung lädt jedes Fenster die neue Fassung spätestens 30 Minuten nach
-dem Update von selbst. Die Theke lädt sich nie mitten in der Arbeit neu (sie darf sich nicht mitten
-in einer Ausleihe erneuern): Nach einem Update steht über dem Inhalt der Hinweis „Neu laden"; von
-selbst holt sie die neue Fassung erst hinter der Sperre, die auch der Server führt, und nur ohne
-Ungespeichertes. Ein Fenster, das nach dem Update öffnet, startet gleich mit der neuen Fassung.
+sich die Seite selbst neu** — ein Bildschirm ohne Tastatur navigiert nie, und erst ein Neuladen
+holt ein Update vom Server; ohne den Neustart bekäme der Monitor ein Deploy erst mit, wenn jemand
+den Stecker zieht. Die Theke lädt sich nicht von selbst neu, sobald an ihr gearbeitet wurde (sie
+darf sich nie mitten in einer Ausleihe erneuern), auch nicht hinter der Sperre: Dort stehen
+Eingaben, die sich nicht als ungespeichert melden. Nach einem Update steht über dem Inhalt der
+Hinweis „Neu laden". Ein Fenster, das nach dem Update öffnet, startet gleich mit der neuen Fassung.
 
 ### 16.3 Bestellbestätigung durch den Händler — `/bestellung/<token>`
 

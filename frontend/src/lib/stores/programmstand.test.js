@@ -9,7 +9,7 @@ vi.mock('../liveEvents.js', () => ({
 	}
 }));
 
-const { Programmstand, KOPF_OBERFLAECHENSTAND, NACHFRAGE_MS, WARTEZEIT_NEUE_FASSUNG_MS } =
+const { Programmstand, KOPF_OBERFLAECHENSTAND, WARTEZEIT_NEUE_FASSUNG_MS } =
 	await import('./programmstand.svelte.js');
 
 const ALT = '/assets/index-alt111.js';
@@ -109,6 +109,20 @@ describe('programmstand', () => {
 			new Programmstand(ladeNeu).neuerServiceWorker();
 			expect(ladeNeu).not.toHaveBeenCalled();
 		});
+
+		it('lädt ein Fenster nicht neu, das die Seite schon vom Server mit der neuen Fassung bekam', () => {
+			mitBedienung(false);
+			const ladeNeu = vi.fn();
+			const stand = new Programmstand(ladeNeu);
+			stand.starte(NEU);
+			stand.merkeAus(antwortMit(NEU));
+			stand.neuerServiceWorker();
+			expect(ladeNeu).not.toHaveBeenCalled();
+
+			stand.merke('/assets/index-noch-neuer.js');
+			stand.neuerServiceWorker();
+			expect(ladeNeu).toHaveBeenCalledOnce();
+		});
 	});
 
 	// Ein Klick genügt: Sofort neu geladen, bekäme die Seite die alte Kopie aus dem Service Worker,
@@ -204,92 +218,5 @@ describe('programmstand', () => {
 				expect(ladeNeu).toHaveBeenCalledOnce();
 			});
 		});
-	});
-});
-
-// Nach einem Update vom Abend läuft morgens kein Fenster mehr mit dem alten Programm: Jedes holt die
-// neue Fassung von selbst, sobald dabei nichts verloren geht.
-describe('programmstand lädt still neu', () => {
-	/** @type {Array<(e: Event) => void>} */
-	const waechter = [];
-	beforeEach(() => zuhoerer.clear());
-	afterEach(() => {
-		for (const w of waechter.splice(0)) window.removeEventListener('beforeunload', w);
-		vi.unstubAllGlobals();
-		vi.useRealTimers();
-	});
-
-	/** Ein Fenster mit dem alten Programm; der Server nennt den neuen Stand. */
-	function veraltetesFenster(niemandArbeitet = async () => true) {
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => antwortMit(NEU))
-		);
-		const ladeNeu = vi.fn();
-		const stand = new Programmstand(ladeNeu, async () => {});
-		stand.starte(ALT, niemandArbeitet);
-		return { stand, ladeNeu };
-	}
-
-	it('fragt selbst nach dem Stand und lädt neu, wo niemand arbeitet', async () => {
-		const { stand, ladeNeu } = veraltetesFenster();
-		await stand.versucheStill();
-		expect(fetch).toHaveBeenCalledWith('/health', { cache: 'no-store' });
-		expect(ladeNeu).toHaveBeenCalledOnce();
-	});
-
-	it('nicht, wo jemand arbeiten kann', async () => {
-		const { stand, ladeNeu } = veraltetesFenster(async () => false);
-		await stand.versucheStill();
-		expect(stand.veraltet).toBe(true);
-		expect(ladeNeu).not.toHaveBeenCalled();
-	});
-
-	it('nicht, solange eine Rückfrage vor dem Verlassen ansteht: Ungespeichertes ginge verloren', async () => {
-		const niemandArbeitet = vi.fn(async () => true);
-		const { stand, ladeNeu } = veraltetesFenster(niemandArbeitet);
-		const wache = (/** @type {Event} */ e) => e.preventDefault();
-		waechter.push(wache);
-		window.addEventListener('beforeunload', wache);
-		await stand.versucheStill();
-		expect(ladeNeu).not.toHaveBeenCalled();
-		expect(niemandArbeitet).not.toHaveBeenCalled();
-	});
-
-	it('ohne neue Fassung fragt es niemanden und lädt nicht', async () => {
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => antwortMit(ALT))
-		);
-		const niemandArbeitet = vi.fn(async () => true);
-		const ladeNeu = vi.fn();
-		const stand = new Programmstand(ladeNeu, async () => {});
-		stand.starte(ALT, niemandArbeitet);
-		await stand.versucheStill();
-		expect(niemandArbeitet).not.toHaveBeenCalled();
-		expect(ladeNeu).not.toHaveBeenCalled();
-	});
-
-	it('versucht es alle NACHFRAGE_MS, auch ohne Live-Leitung', async () => {
-		vi.useFakeTimers();
-		const { ladeNeu } = veraltetesFenster();
-		await vi.advanceTimersByTimeAsync(NACHFRAGE_MS - 1);
-		expect(ladeNeu).not.toHaveBeenCalled();
-		await vi.advanceTimersByTimeAsync(1);
-		expect(ladeNeu).toHaveBeenCalledOnce();
-	});
-
-	it('ein neuer Service Worker lädt ein Fenster nicht neu, das schon die neue Fassung hat', () => {
-		vi.stubGlobal('navigator', { ...navigator, userActivation: { hasBeenActive: false } });
-		const ladeNeu = vi.fn();
-		const stand = new Programmstand(ladeNeu);
-		stand.starte(NEU);
-		stand.merkeAus(antwortMit(NEU));
-		stand.neuerServiceWorker();
-		expect(ladeNeu).not.toHaveBeenCalled();
-
-		stand.merke('/assets/index-noch-neuer.js');
-		stand.neuerServiceWorker();
-		expect(ladeNeu).toHaveBeenCalledOnce();
 	});
 });
