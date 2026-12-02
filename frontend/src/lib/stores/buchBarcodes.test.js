@@ -93,6 +93,15 @@ describe('Barcode-Liste: stündlich nachfassen', () => {
 		await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
 		expect(apiFetch, 'zwei Zeitgeber fragten doppelt').toHaveBeenCalledTimes(1);
 	});
+
+	// Wer abmeldet, während die Liste noch aus der Ablage kommt, beendet auch diesen Anlauf.
+	it('bleibt still, wenn vor dem Ende des Bereitstellens abgemeldet wird', async () => {
+		const bereit = buchBarcodes.bereitstellen();
+		buchBarcodes.stoppeZeitgeber();
+		await bereit;
+		await vi.advanceTimersByTimeAsync(5 * 60 * 60 * 1000);
+		expect(apiFetch, 'der Abgleich fragte nach dem Abmelden weiter').not.toHaveBeenCalled();
+	});
 });
 
 describe('Barcode-Liste: der Stand', () => {

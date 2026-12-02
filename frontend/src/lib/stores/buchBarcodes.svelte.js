@@ -46,6 +46,8 @@ class BuchBarcodes {
 	geholtAm = $state(0);
 	/** Handle des stuendlichen Abgleichs; null = laeuft nicht. @type {ReturnType<typeof setInterval> | null} */
 	#zeitgeber = null;
+	/** Zählt die Anläufe von bereitstellen(); stoppeZeitgeber() beendet auch einen, der noch wartet. */
+	#anlauf = 0;
 
 	/** Steht diese Nummer als Exemplar-Barcode auf der Liste? */
 	istBuch = (nummer) => this.#nummern.has(nummer);
@@ -137,6 +139,7 @@ class BuchBarcodes {
 
 	/** Den stuendlichen Abgleich beenden (Abmelden, Abbau der Seite, Test-Ende). */
 	stoppeZeitgeber() {
+		this.#anlauf++;
 		if (this.#zeitgeber !== null) {
 			clearInterval(this.#zeitgeber);
 			this.#zeitgeber = null;
@@ -156,8 +159,13 @@ class BuchBarcodes {
 	 * ueber etwas, das die Theke nicht anhaelt.
 	 */
 	async bereitstellen() {
+		// Endet die Anmeldung, während Ablage oder Server antworten, startet danach nichts mehr:
+		// Ein Zeitgeber, der sie überlebt, fragte für niemanden nach.
+		const anlauf = ++this.#anlauf;
 		await this.laden();
+		if (anlauf !== this.#anlauf) return;
 		await this.auffrischen();
+		if (anlauf !== this.#anlauf) return;
 		this.starteAbgleich();
 	}
 
