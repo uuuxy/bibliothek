@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
+	"bibliothek/internal/db"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 )
@@ -56,17 +57,23 @@ func (t *Tueren) setzeAusleihFrist(w http.ResponseWriter, r *http.Request, proto
 	}
 
 	ctx := r.Context()
+	tx, err := t.DB.Pool.Begin(ctx)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("transaktion der frist-überschreibung beginnen: %w", err))
+		return
+	}
+	defer db.Verwerfe(ctx, tx)
 
 	// Wie bei den beiden Verlängerungen: Eine Frist in der Zukunft machte die Ausleihe eines
 	// gesperrten Lesers wieder „nicht überfällig", setzte die Mahnfolge zurück und hebelte so
 	// die Sperre aus, die aus überfälligen Ausleihen berechnet wird. Ein vorgezogenes Datum
 	// (Rückruf) bleibt auch bei Sperre erlaubt, auch wenn es noch in der Zukunft liegt: Die Frist
 	// rückt nur näher und hebt die Sanktion nicht auf.
-	if !t.fristTrotzSperreErlaubt(ctx, w, ausleiheID, neuesDatum) {
+	if !t.fristTrotzSperreErlaubt(ctx, w, tx, ausleiheID, neuesDatum) {
 		return
 	}
 
-	leserID, gesetzteFrist, err := repository.SetzeAusleihFrist(ctx, t.DB.Pool, ausleiheID, neuesDatum)
+	leserID, gesetzteFrist, err := repository.SetzeAusleihFrist(ctx, tx, ausleiheID, neuesDatum)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungAusleiheNichtGefunden, nil)
@@ -79,6 +86,10 @@ func (t *Tueren) setzeAusleihFrist(w http.ResponseWriter, r *http.Request, proto
 			return
 		}
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("manuelle frist-überschreibung: %w", err))
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("abschluss der frist-überschreibung: %w", err))
 		return
 	}
 
@@ -117,21 +128,22 @@ func leseFaelligAm(text string) (time.Time, error) {
 // fristTrotzSperreErlaubt sagt, ob die Frist von Hand gesetzt werden darf: Ein Datum in der
 // Vergangenheit immer, eines in der Zukunft bei einer Sperre nur, wenn es die Frist näher rückt.
 // Bei false ist die Anfrage beantwortet.
-func (t *Tueren) fristTrotzSperreErlaubt(ctx context.Context, w http.ResponseWriter, ausleiheID string, neuesDatum time.Time) bool {
+func (t *Tueren) fristTrotzSperreErlaubt(ctx context.Context, w http.ResponseWriter, tx pgx.Tx, ausleiheID string, neuesDatum time.Time) bool {
 	if !neuesDatum.After(time.Now()) {
 		return true
 	}
-	gesperrt, _, geprueft := t.sperreDerAusleihe(ctx, w, ausleiheID, "Frist-Überschreibung")
+	gesperrt, _, geprueft := t.sperreDerAusleihe(ctx, w, tx, ausleiheID, "Frist-Überschreibung")
 	if !geprueft {
 		return false
 	}
-	return !gesperrt || t.ziehtFristVor(ctx, w, ausleiheID, neuesDatum)
+	return !gesperrt || t.ziehtFristVor(ctx, w, tx, ausleiheID, neuesDatum)
 }
 
 // ziehtFristVor lässt die Frist einer gesperrten Ausleihe nur näher rücken: Ein Datum nach der
-// bisherigen Frist lehnt es ab. Bei false ist die Anfrage beantwortet.
-func (t *Tueren) ziehtFristVor(ctx context.Context, w http.ResponseWriter, ausleiheID string, neuesDatum time.Time) bool {
-	alteFrist, err := repository.LadeFristDerOffenenAusleihe(ctx, t.DB.Pool, ausleiheID)
+// bisherigen Frist lehnt es ab; die Zeile der Ausleihe bleibt bis zum Ende von tx gesperrt. Bei
+// false ist die Anfrage beantwortet.
+func (t *Tueren) ziehtFristVor(ctx context.Context, w http.ResponseWriter, tx pgx.Tx, ausleiheID string, neuesDatum time.Time) bool {
+	alteFrist, err := repository.SperreOffeneAusleiheMitFrist(ctx, tx, ausleiheID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungAusleiheNichtGefunden, nil)
 		return false
