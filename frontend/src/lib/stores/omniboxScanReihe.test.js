@@ -496,8 +496,30 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 
 		laufend.beantworte(ausweis(TOM));
 		await laeuft;
-		expect(theke.aktiverLeser?.id).toBe(TOM.id);
+		expect(theke.aktiverLeser, 'Escape kam vor der Antwort').toBeNull();
 		expect(theke.rueckmeldung.fehler, 'die Antwort nähme B-2 gleich wieder weg').toBe(verworfen);
+	});
+
+	// Ein Ausweis, der beim Schließen des Kontos noch unterwegs ist, öffnet danach keines und wird
+	// ohne Netz nicht gemerkt: Das nächste Buch ginge sonst an ihn. Die Antwort auf ein Buch kommt
+	// an (49ffa173e).
+	it.each([
+		['Escape', (/** @type {any} */ t) => (t.escapeGedrueckt(), (t.aktiverLeser = null))],
+		['„Akte schließen“', (/** @type {any} */ t) => (t.aktiverLeser = null)],
+		['der Schnellrückgabe', (/** @type {any} */ t) => t.schalteSchnellrueckgabe(true)]
+	])('nach %s öffnet ein Ausweis unterwegs kein Konto, auch ohne Netz', async (_n, schliesse) => {
+		for (const netz of [true, false]) {
+			const theke = neueTheke();
+			theke.aktiverLeser = MIA;
+			const laufend = haltendeBuchung();
+			const laeuft = scanne(theke, 'A-2');
+			schliesse(theke);
+			if (netz) laufend.beantworte(ausweis(TOM));
+			else laufend.scheitere(new TypeError('Failed to fetch'));
+			await laeuft;
+			expect(theke.aktiverLeser, netz ? 'mit Netz' : 'ohne Netz').toBeNull();
+			expect(theke.offlineAusweis, 'das nächste Buch ginge an A-2').toBe('');
+		}
 	});
 
 	it('eine Nummer, die wieder wartete, steht nur einmal da', async () => {
