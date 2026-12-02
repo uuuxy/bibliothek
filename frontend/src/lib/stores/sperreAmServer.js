@@ -103,21 +103,6 @@ export async function leseSperrzustand() {
 	return { zustand: 'unbekannt' };
 }
 
-/**
- * Darf ein Fenster die neue Fassung jetzt von selbst laden (stores/programmstand.svelte.js)? Ohne
- * Anmeldung ja. Angemeldet nur hinter einer Sperre, die auch der Server führt, oder wenn er die
- * Anmeldung beendet hat: Verdeckte das Fenster nur sich selbst, stünde es nach dem Neuladen offen da.
- * @param {() => boolean} gesperrt steht der Sperrbildschirm (leerlaufSperre)?
- * @param {() => boolean} angemeldet
- * @returns {Promise<boolean>}
- */
-export async function darfStillNeuLaden(gesperrt, angemeldet) {
-	if (!gesperrt()) return !angemeldet();
-	const { zustand } = await leseSperrzustand();
-	// Ist inzwischen aufgeschlossen, arbeitet dort jemand.
-	return gesperrt() && (zustand === 'gesperrt' || zustand === 'beendet');
-}
-
 /** @typedef {'inaktivitaet' | 'hoechstdauer'} SperrGrund */
 
 /**
