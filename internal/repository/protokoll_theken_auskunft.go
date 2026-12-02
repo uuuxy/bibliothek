@@ -11,8 +11,9 @@ import (
 )
 
 // ThekenExemplarZeile ist ein Exemplar, das ein Barcode heute oder früher bezeichnete. Status
-// ist „im_bestand", „ausgesondert" oder „geloescht"; im letzten Fall gibt es die Zeile in
-// buecher_exemplare nicht mehr, nur ihre Spur im Protokoll.
+// ist „im_bestand", „bestellt" (die Nummer klebt schon, im Bestand ist es noch nicht; dieselbe
+// Grenze wie SQLExemplarImBestand), „ausgesondert" oder „geloescht"; im letzten Fall gibt es die
+// Zeile in buecher_exemplare nicht mehr, nur ihre Spur im Protokoll.
 type ThekenExemplarZeile struct {
 	ExemplarID string
 	Titel      string
@@ -46,7 +47,8 @@ type ThekenEreignisZeile struct {
 func FindeThekenExemplare(ctx context.Context, db Datenbank, barcode string) ([]ThekenExemplarZeile, error) {
 	const q = `
 		SELECT e.id::text, t.titel,
-		       CASE WHEN e.ist_ausgesondert THEN 'ausgesondert' ELSE 'im_bestand' END
+		       CASE WHEN e.ist_ausgesondert THEN 'ausgesondert'
+		            WHEN NOT (` + SQLExemplarImBestand + `) THEN 'bestellt' ELSE 'im_bestand' END
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON t.id = e.titel_id
 		WHERE e.barcode_id = $1 OR e.lmf_barcode = $1

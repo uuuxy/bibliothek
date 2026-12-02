@@ -23,6 +23,8 @@
 
 	const statusChip = {
 		im_bestand: { ton: 'erfolg', text: 'Im Bestand' },
+		// Wie in der Buchakte (exemplarStatus.js): Bestellt ist kein Fehler.
+		bestellt: { ton: 'neutral', text: 'Bestellt' },
 		ausgesondert: { ton: 'warten', text: 'Ausgesondert' },
 		geloescht: { ton: 'fehler', text: 'Gelöscht, nur noch im Protokoll' }
 	};

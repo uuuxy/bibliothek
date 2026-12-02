@@ -29,7 +29,7 @@ import (
 // thekenExemplar ist ein Exemplar, das der Barcode heute oder früher bezeichnete.
 type thekenExemplar struct {
 	Titel string `json:"titel"`
-	// Status: "im_bestand", "ausgesondert" oder "geloescht" (nur noch im Protokoll).
+	// Status: "im_bestand", "bestellt", "ausgesondert" oder "geloescht" (nur noch im Protokoll).
 	Status string `json:"status"`
 }
 

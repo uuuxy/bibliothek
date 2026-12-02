@@ -27,4 +27,25 @@ describe('Theken-Auskunft', () => {
 
 		expect(vi.mocked(apiFetch)).toHaveBeenCalledWith('/api/audit/tresen-auskunft?barcode=B-00123');
 	});
+
+	// Ein bestelltes Exemplar hat seine Nummer schon; es heißt wie in der Buchakte, nicht „Im Bestand“.
+	it('nennt ein bestelltes Exemplar „Bestellt“', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => ({
+					barcode: 'B-00123',
+					exemplare: [{ titel: 'Natura 2', status: 'bestellt' }],
+					ereignisse: []
+				})
+			})
+		);
+		const screen = render(ThekenAuskunft);
+		const feld = screen.getByLabelText('Buch-Barcode');
+		await fireEvent.input(feld, { target: { value: 'B-00123' } });
+		await fireEvent.submit(/** @type {HTMLFormElement} */ (feld.closest('form')));
+
+		expect(await screen.findByText('Bestellt')).toBeTruthy();
+		expect(screen.queryByText('Im Bestand')).toBeNull();
+	});
 });
