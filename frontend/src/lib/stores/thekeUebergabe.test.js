@@ -125,6 +125,22 @@ describe('Theken-Übergabe', () => {
 		expect(window.location.pathname).toBe('/');
 	});
 
+	// Der Sperrbildschirm und die abgelaufene Sitzung melden ab, ohne die Maske zu fragen; deren
+	// Wächter hielte den Wechsel sonst auf, und das nächste Konto begänne in ihr.
+	it('Abmelden stellt den Bildschirm auch dann auf den Anfang, wenn eine Maske Ungespeichertes hält', () => {
+		authStore.isLoggedIn = true;
+		uiStore.activeTab = 'students_dir';
+		uiStore.verlassenSperre = () => true;
+		try {
+			authStore.sitzungAbgelaufen();
+			expect(uiStore.activeTab, 'das nächste Konto sähe die Maske des vorigen').toBe('kiosk');
+			expect(uiStore.blockierterWechsel).toBe(null);
+		} finally {
+			uiStore.verlassenSperre = null;
+			uiStore.blockierterWechsel = null;
+		}
+	});
+
 	it('der Inaktivitäts-Wächter räumt dieselbe Liste', () => {
 		leerlaufSperre.thekeLeeren();
 		expect(omniboxStore.aktiverLeser).toBeNull();
