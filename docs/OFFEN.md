@@ -119,7 +119,7 @@ Nur, was kein Test leisten kann.
 - [x] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
 - [x] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
 - [x] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
-- [ ] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
+- [x] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
 - [ ] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
 
 ### Termin
@@ -194,12 +194,6 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
-
-### 5.230 Konto ganz ohne Recht
-
-Nimmt jemand einer Rolle alle Rechte, fehlt auch „Hilfe“ (`HILFE_RECHTE` verlangt mindestens eines), und das
-Konto beginnt an der Theke, die es nicht hat. Ein Konto, dessen Rechte keine eigene Seite öffnen, soll in
-der Hilfe beginnen. Vorschlag: „Hilfe“ für jedes angemeldete Konto. Nächster Schritt: entscheiden.
 
 ### 5.231 Zwei Hinweise in den Einstellungen
 

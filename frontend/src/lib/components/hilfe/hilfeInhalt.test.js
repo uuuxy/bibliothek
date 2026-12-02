@@ -4,7 +4,6 @@ import { dirname, resolve } from 'node:path';
 import { ICON_NAMEN } from '../ui/iconNamen.js';
 import { rechteBeschreibungen } from '../benutzer/rechteKategorien.js';
 import { darfSehen, menueGruppen } from '../../menue.js';
-import { HILFE_RECHTE } from './hilfeRechte.js';
 import { KAPITEL, darf, liesKapitel, sichtbareKapitel } from './hilfeInhalt.js';
 import { sucheBlaetter } from './hilfeSuche.js';
 import strecken from './strecken.json';
@@ -201,18 +200,10 @@ describe('Wer findet was in der Hilfe', () => {
 		expect(geprueft).toBeGreaterThan(100);
 	});
 
-	it('jedes Recht der Menüzeile öffnet allein mindestens ein Blatt', () => {
-		for (const recht of HILFE_RECHTE) {
-			expect(titel({ rolle: 'helfer', permissions: [recht] }), recht).not.toEqual([]);
-		}
-	});
-
-	it('wer ab Werk ein Blatt sehen darf, hat ein Recht der Menüzeile', () => {
-		for (const rolle of ['HELFER', 'MITARBEITER', 'LEITUNG', 'KOLLEGIUM']) {
-			const b = abWerk(rolle);
-			const zeile = HILFE_RECHTE.some((r) => b.permissions.includes(r));
-			expect([rolle, zeile]).toEqual([rolle, titel(b).length > 0]);
-		}
+	// Die Zeile „Hilfe“ steht bei jedem Konto (menue.js): Dahinter steht nie eine leere Seite, auch
+	// ganz ohne Recht nicht.
+	it('ein Konto ganz ohne Recht findet Blätter', () => {
+		expect(titel({ rolle: 'helfer', permissions: [] })).not.toEqual([]);
 	});
 });
 

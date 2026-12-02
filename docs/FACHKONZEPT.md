@@ -873,7 +873,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   `Medienkatalog.test.js`, `frontend/e2e/signaturen.spec.js`, `frontend/e2e/rundgang-rechte.spec.js`.
 - **Hilfe:** die letzte Zeile der Seitenleiste. Sie öffnet das Kapitel der Seite, von der man kommt, und zeigt
   nur die Blätter, deren Rechte der Benutzer hat. „Erste Schritte“, „Suchen und finden“ und „Wörter erklärt“
-  hat jeder, deshalb steht die Zeile mit jedem Recht da, auch beim Kollegium. Aufgenommen ist nur, was am
+  hat jeder, deshalb steht die Zeile bei jedem angemeldeten Konto, auch ganz ohne Recht; ein Konto, dessen
+  Rechte keine eigene Seite öffnen, beginnt dort. Aufgenommen ist nur, was am
   laufenden Programm geprüft ist. Der Text steckt in der Oberfläche
   und kommt nicht vom Server, damit „Ohne Netz weiterarbeiten“ auch ohne Netz zu lesen ist; die Bilder lädt
   der Browser, wenn jemand ein Blatt öffnet. „Wer darf das?“ nennt das Recht und keine Rolle: Welche Rolle es
