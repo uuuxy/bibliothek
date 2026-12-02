@@ -67,18 +67,21 @@ test('LMF-Massenverlängerung: global extend verlängert genau die Klassen-Ausle
 	await page.getByLabel('Neues Rückgabedatum').fill(dateStr);
 
 	// Klasse, Datum und Knopf stehen auf einer Linie. Die Zeile richtete am unteren Rand aus, und
-	// unter dem Datumsfeld steht „TT.MM.JJJJ“: Es stand 22 px höher als die beiden (OFFEN 5.218).
-	const oben = async (/** @type {import('@playwright/test').Locator} */ l) =>
-		(await l.boundingBox())?.y ?? -1;
-	const zeile = [
-		await oben(page.getByRole('combobox', { name: 'Klasse' })),
-		await oben(page.getByLabel('Neues Rückgabedatum')),
-		await oben(page.getByRole('button', { name: /verlängern/i }))
-	];
+	// unter dem Datumsfeld steht „TT.MM.JJJJ“: Es stand 22 px höher als die Klasse (OFFEN 5.218).
+	// Reicht die Breite nicht, steht der Knopf in der nächsten Zeile darunter.
+	const kasten = async (/** @type {import('@playwright/test').Locator} */ l) =>
+		(await l.boundingBox()) ?? { x: 0, y: -1, width: 0, height: 0 };
+	const zeileKlasse = await kasten(page.getByRole('combobox', { name: 'Klasse' }));
+	const zeileDatum = await kasten(page.getByLabel('Neues Rückgabedatum'));
+	const zeileKnopf = await kasten(page.getByRole('button', { name: /verlängern/i }));
 	expect(
-		Math.max(...zeile) - Math.min(...zeile),
-		`Oberkanten ${zeile.join(', ')}`
+		Math.abs(zeileDatum.y - zeileKlasse.y),
+		`Klasse ${zeileKlasse.y}, Datum ${zeileDatum.y}`
 	).toBeLessThanOrEqual(1);
+	expect(
+		Math.abs(zeileKnopf.y - zeileKlasse.y) <= 1 || zeileKnopf.y >= zeileDatum.y + zeileDatum.height,
+		`Knopf ${zeileKnopf.y} neben Klasse ${zeileKlasse.y} oder unter dem Datum bis ${zeileDatum.y + zeileDatum.height}`
+	).toBe(true);
 
 	await page.getByRole('button', { name: /verlängern/i }).click();
 	// Rückfrage und Erfolgsmeldung sind seit 08.09.2026 M3-Dialog und Toast, keine
