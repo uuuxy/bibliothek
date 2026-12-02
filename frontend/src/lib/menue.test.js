@@ -91,6 +91,14 @@ describe('Menü-Sichtbarkeit', () => {
 		).toEqual(['kollegium_portal', 'hilfe']);
 	});
 
+	// Nimmt jemand einer Rolle alle Rechte, bleibt die Hilfe; ohne sie stünde nichts in der Leiste
+	// (OFFEN 5.230).
+	it('zeigt einem Konto ganz ohne Recht die Hilfe', () => {
+		const ohne = { rolle: 'helfer', permissions: [] };
+		expect([...erlaubteBildschirme(ohne)]).toEqual(['hilfe']);
+		expect(erlaubteBildschirme(null).size, 'abgemeldet').toBe(0);
+	});
+
 	it('öffnet die Einstellungen mit jedem Recht, das eine Kategorie darin öffnet', () => {
 		// Bis 24.08.2026 hing „Einstellungen" an manage_users PLUS roles: ['admin'], dann
 		// kurz an manage_settings allein. Beides ließ Rechte ohne Tür zurück: Ein

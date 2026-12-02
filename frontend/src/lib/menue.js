@@ -1,6 +1,5 @@
 import { BERICHTE_RECHTE } from './components/berichte/berichteReiter.js';
 import { DRUCK_RECHTE } from './components/etiketten/druckCenterReiter.js';
-import { HILFE_RECHTE } from './components/hilfe/hilfeRechte.js';
 import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
 
 /**
@@ -11,6 +10,7 @@ import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
  * @property {string} [permission]
  * @property {string[]} [permissions] - EINES davon genügt (Sammelpunkt wie „Einstellungen").
  * @property {string[]} [roles]
+ * @property {boolean} [jedesKonto] - sichtbar für jedes angemeldete Konto, auch ganz ohne Recht
  */
 
 /**
@@ -52,6 +52,7 @@ export function darfSehen(item, currentUser) {
 	// auch für Punkte mit permission: Sonst sähe jede Rolle, der ein Admin das Recht eines
 	// Punkts erteilt, auch einen Punkt, den roles auf Admins begrenzt.
 	if (item.roles && !item.roles.includes(r)) return false;
+	if (item.jedesKonto) return true;
 
 	// Sammelpunkt: sichtbar, sobald EINE der genannten Türen dahinter offen ist.
 	if (item.permissions) return item.permissions.some((p) => hatRecht(currentUser, p));
@@ -102,6 +103,7 @@ export function bildschirmTitel(tab) {
 	return { book_detail: 'Buchakte', stats_detail: 'Statistik im Detail' }[tab] ?? 'Bibliothek';
 }
 
+/** @type {{ name: string, items: MenuItem[] }[]} */
 export const menueGruppen = [
 	{
 		name: 'Theke',
@@ -215,8 +217,10 @@ export const menueGruppen = [
 				icon: 'book',
 				permission: 'create_reservations'
 			},
-			// Ganz unten: M1, Help & feedback: „Place ‚Help‘ as the last item“.
-			{ id: 'hilfe', label: 'Hilfe', icon: 'help', permissions: HILFE_RECHTE }
+			// Ganz unten: M1, Help & feedback: „Place ‚Help‘ as the last item“. Für jedes Konto: „Erste
+			// Schritte“ und „Suchen und finden“ stehen allen offen, und ein Konto, dessen Rechte keine
+			// eigene Seite öffnen, beginnt hier (verlasseGesperrtenBildschirm nimmt den ersten Punkt).
+			{ id: 'hilfe', label: 'Hilfe', icon: 'help', jedesKonto: true }
 		]
 	}
 ];

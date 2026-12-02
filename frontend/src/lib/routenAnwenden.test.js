@@ -4,6 +4,7 @@ import {
 	currentTargetPath,
 	verlasseGesperrtenBildschirm
 } from './routenAnwenden.js';
+import { erlaubteBildschirme } from './menue.js';
 import { uiStore } from './stores/uiStore.svelte.js';
 import {
 	appState,
@@ -105,6 +106,16 @@ describe('Bildschirm ohne Recht', () => {
 		expect(uiStore.activeTab).toBe('kiosk');
 		expect(uiStore.blockierterWechsel, 'keine Rückfrage').toBeNull();
 		expect(uiStore.verlassenSperre, 'der Wächter der Maske ist weg').toBeNull();
+	});
+
+	// Ein Konto, dessen Rechte keine eigene Seite öffnen, beginnt in der Hilfe, nicht an der Theke,
+	// die es nicht hat (OFFEN 5.230).
+	it('ein Konto ganz ohne Recht beginnt in der Hilfe', () => {
+		uiStore.activeTab = 'kiosk';
+		expect(
+			verlasseGesperrtenBildschirm(erlaubteBildschirme({ rolle: 'helfer', permissions: [] }))
+		).toBe(true);
+		expect(uiStore.activeTab).toBe('hilfe');
 	});
 
 	it('ein erlaubter Bildschirm bleibt, sein Wächter auch', () => {
