@@ -263,26 +263,26 @@ function erzeugeOfflineSync() {
 		}
 	}
 
-	// Einmalig je Seite: Jede Anmeldung ruft init() (hintergrundAbrufe.svelte.js); ohne
-	// Sperre stapelten Logout→Login Listener und 30-s-Intervalle, und starteAbgleich() lief
-	// mehrfach parallel gegen dieselbe Warteschlange.
+	// Jede Anmeldung ruft init(), Abmelden und Sperre das Ergebnis. Listener und Uhr gibt es einmal
+	// je Seite, ohne Anmeldung ruhen sie: Sonst nennte das Band dem nächsten Konto ein 401.
 	let initialisiert = false;
+	let angemeldet = false;
 	function init() {
-		if (initialisiert) return;
+		angemeldet = true;
+		abgelehnt = null;
+		if (wartendeAnzahl > 0) starteAbgleich(); // Was wartet, geht mit der Anmeldung hinaus.
+		const ruhe = () => (angemeldet = false);
+		if (initialisiert || typeof window === 'undefined') return ruhe;
 		initialisiert = true;
-		if (typeof window !== 'undefined') {
-			zaehleNeu();
-
-			// Ob das Netz da ist, misst netzLage — navigator.onLine allein ist eine Behauptung.
-			netzLage.beiRueckkehr(() => starteAbgleich());
-
-			window.addEventListener('beforeunload', warneVorDemSchliessen);
-			// Jede Minute ein Anlauf, falls das online-Ereignis fehlte oder ein Eintrag nach
-			// 5xx/429 liegen blieb (die Runde endet dort, statt sofort erneut zu senden).
-			setInterval(() => {
-				if (wartendeAnzahl > 0 && !netzLage.offline) starteAbgleich();
-			}, 60000);
-		}
+		zaehleNeu();
+		// Ob das Netz da ist, misst netzLage — navigator.onLine allein ist eine Behauptung.
+		netzLage.beiRueckkehr(() => angemeldet && starteAbgleich());
+		window.addEventListener('beforeunload', warneVorDemSchliessen);
+		// Jede Minute ein Anlauf: Das online-Ereignis kann fehlen, und nach 5xx/429 endet die Runde.
+		setInterval(() => {
+			if (angemeldet && wartendeAnzahl > 0 && !netzLage.offline) starteAbgleich();
+		}, 60000);
+		return ruhe;
 	}
 
 	return /** @satisfies {object} */ ({

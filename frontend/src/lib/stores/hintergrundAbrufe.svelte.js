@@ -19,7 +19,7 @@ export function starteHintergrundAbrufe(user) {
 	/** @type {(() => void)[]} */
 	const enden = [];
 	if (hatRecht(user, 'perform_actions')) {
-		offlineSync.init(); // POST /api/action/nachbuchen
+		enden.push(offlineSync.init()); // POST /api/action/nachbuchen
 		// GET /api/action/nachbuch-meldungen/anzahl — die Zahl fürs Band, ohne Personenbezug.
 		// Aktuell bleibt sie über die SSE-Leitung; ein Zeitgeber wäre ein zweiter Takt für
 		// dieselbe Zahl. Das Abo endet wie die Zeitgeber mit der Anmeldung.
