@@ -275,11 +275,18 @@ func titelAnVerweisen(t *testing.T, pool *pgxpool.Pool) int {
 // warten. `fertig` muss gepuffert sein; sein Wert bleibt für den Test im Kanal.
 func ueberschneidung(t *testing.T, pool *pgxpool.Pool, sperrer pgx.Tx, fertig chan error) {
 	t.Helper()
-	ctx := context.Background()
 	var pid int
-	if err := sperrer.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&pid); err != nil {
+	if err := sperrer.QueryRow(context.Background(), `SELECT pg_backend_pid()`).Scan(&pid); err != nil {
 		t.Fatal(err)
 	}
+	ueberschneidungAn(t, pool, pid, fertig)
+}
+
+// ueberschneidungAn ist ueberschneidung für einen Sperrer, den der Test nur über die Kennung
+// seiner Sitzung kennt, etwa eine Transaktion in der geprüften Funktion.
+func ueberschneidungAn(t *testing.T, pool *pgxpool.Pool, pid int, fertig chan error) {
+	t.Helper()
+	ctx := context.Background()
 	for range 100 {
 		if len(fertig) > 0 {
 			return
@@ -294,7 +301,7 @@ func ueberschneidung(t *testing.T, pool *pgxpool.Pool, sperrer pgx.Tx, fertig ch
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	t.Fatal("der nebenläufige Schreiber ist weder fertig, noch wartet er auf die Transaktion des Tests")
+	t.Fatal("der nebenläufige Schreiber ist weder fertig, noch wartet er auf den Sperrer")
 }
 
 // Das Zusammenführen hat „Detektiv" gesperrt, aber noch nicht
