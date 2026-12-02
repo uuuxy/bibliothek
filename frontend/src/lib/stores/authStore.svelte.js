@@ -305,7 +305,7 @@ class AuthStore {
 		snackbars.addToast('Sitzung abgelaufen, bitte neu anmelden', 'warning');
 	}
 
-	handleLogout(onLogoutCallback) {
+	handleLogout() {
 		// Serverseitig invalidieren (Token-Blacklist + Cookie löschen) — sonst würde
 		// der Boot-Restore die Session beim nächsten Reload wiederbeleben.
 		// Fire-and-forget: der lokale Zustand wird unabhängig vom Netz geleert.
@@ -339,7 +339,6 @@ class AuthStore {
 		trenne();
 		for (const abmelden of this.#abmeldungen) abmelden();
 		this.#abmeldungen = [];
-		if (onLogoutCallback) onLogoutCallback();
 	}
 }
 

@@ -49,9 +49,7 @@
 	// Abmelden baut jeden Bildschirm ab; Ungespeichertes geht nur nach Rückfrage verloren.
 	async function meldeAb() {
 		if (!(await darfVerwerfen('Verwerfen und abmelden'))) return;
-		authStore.handleLogout(() => {
-			uiStore.activeTab = 'kiosk';
-		});
+		authStore.handleLogout();
 	}
 </script>
 

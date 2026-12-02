@@ -83,4 +83,9 @@ export function leereBeimAbmelden() {
 	beginneKatalogVorn();
 	beginneSystematikVorn();
 	uiStore.requestedBerichteReiter = null;
+	// Das nächste Konto beginnt wie nach dem Laden der Seite: Der Bildschirm des vorigen bleibt
+	// nicht offen, und seine Adresse ersetzt Router.svelte, statt sie im Verlauf zu lassen.
+	uiStore.activeTab = 'kiosk';
+	uiStore.isInitialRouteMatched = false;
+	window.history.replaceState(null, '', '/');
 }
