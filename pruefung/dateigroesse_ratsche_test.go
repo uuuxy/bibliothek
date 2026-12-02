@@ -37,7 +37,7 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 		"internal/api/router.go":                       419,
 		"internal/api/theke/ausleihe.go":               425,
 		"internal/auskunft/blatt.go":                   404,
-		"internal/auth/anmelden.go":                    632,
+		"internal/auth/anmelden.go":                    461,
 		"internal/katalogdienste/dnb.go":               453,
 		"internal/littera/leser.go":                    419,
 		"internal/littera/schreiber_bestand.go":        541,

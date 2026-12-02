@@ -123,7 +123,7 @@ Nur, was kein Test leisten kann.
 - [x] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
 - [x] `leser_aendern.go` trägt zwei Themen: „Leser löschen“ zu den übrigen Türen des
   Papierkorbs. (5.232)
-- [ ] `anmelden.go` trägt drei Themen: Fehlversuchsbremse und „Sitzung verlängern“ in eigene
+- [x] `anmelden.go` trägt drei Themen: Fehlversuchsbremse und „Sitzung verlängern“ in eigene
   Dateien. (5.233)
 
 ### Termin
@@ -153,18 +153,6 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
 die Übernahme aus Littera mit.
-
-### 5.233 `anmelden.go`: Fehlversuchsbremse und „Sitzung verlängern“ in eigene Dateien
-
-`internal/auth/anmelden.go` (632 Zeilen) trägt neben der Anmeldung (`Anmelden` und
-`AngemeldetesKonto` mit derselben Antwort) zwei Teile, die schon eigene Tests haben: die
-Fehlversuchsbremse (`fehlversuchsBremse` mit `belege`, `gibFrei`, `merkeFehlversuch`; Test
-`fehlversuchsbremse_test.go`) und die Tür `SitzungVerlaengern` mit `erneuereSitzung`
-(`POST /api/auth/refresh`; Test `sitzung_verlaengern_test.go`), die mit dem Rest der Datei
-nichts teilt.
-
-Nächster Schritt: beide unverändert nach `fehlversuchsbremse.go` und `sitzung_verlaengern.go`
-verschieben; `anmelden.go` hat danach rund 450 Zeilen. Den Bestand der Ratsche nachziehen.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
