@@ -108,7 +108,7 @@ Nur, was kein Test leisten kann.
   Knopf. (5.218)
 - [x] Einstellungen → Ausleihe & Fristen: Der Hinweis zum Ferien-Leseclub verschweigt, dass
   Schulbücher ausgenommen sind. (5.219)
-- [ ] Theke ohne Netz: Das Band oben verdeckt einen Teil des Scanfelds. (5.220)
+- [x] Theke ohne Netz: Das Band oben verdeckt einen Teil des Scanfelds. (5.220)
 - [x] „Ja, unwiderruflich abschließen“ und „Mit anderem Titel zusammenführen“ brechen auf zwei
   Zeilen um. (5.221)
 - [ ] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
@@ -157,14 +157,6 @@ In „LMF-Verlängerung für eine Klasse“ steht das Feld „Neues Rückgabedat
 und unter dem Datumsfeld steht noch „TT.MM.JJJJ“. Dieselbe Form haben die Zeilen mit Datumsfeld in
 `Bestandsbuch.svelte` und `BescheidDialog.svelte`. Nächster Schritt: alle drei am Programm ansehen,
 ein Bild vorher und nachher zeigen, dann überall gleich ausrichten.
-
-### 5.220 Das Band verdeckt einen Teil des Scanfelds
-
-`OfflineAnzeige.svelte` liegt mit `fixed top-0` über der Seite und schiebt sie nicht nach unten. An der
-Theke verdeckt es den oberen Rand des Scanfelds. Google zum Banner (Material 2, Material 3 hat keins):
-„sharing the same elevation as screen content“, es schiebt den Inhalt also. Nächster Schritt: ein Bild
-vorher und nachher zeigen, dann auf Auftrag bauen. `use:resthoehe` misst aus der Oberkante und muss ein
-Band darüber sehen ([sweeps.md](sweeps.md), „Messung, die eine Änderung darüber nicht sieht“).
 
 ### 5.222 Die Linie der gewählten Art färbt die Trennlinie
 

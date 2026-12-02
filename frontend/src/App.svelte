@@ -23,6 +23,11 @@
 	import { initTooltips } from './lib/actions/tooltip.js';
 
 	const _currentPath = window.location.pathname;
+	// Angemeldet füllt die Anwendung genau das Fenster unter dem Band (auf Papier läuft sie weiter,
+	// print-flow); die öffentlichen Seiten und die Anmeldung wachsen mit ihrem Inhalt.
+	const oeffentlich =
+		['/katalog', '/monitor'].includes(_currentPath) || _currentPath.startsWith('/bestellung/');
+	const fensterhoch = $derived(authStore.isLoggedIn && !oeffentlich);
 
 	// Boot-Restore: bestehende Session aus dem Cookie wiederherstellen,
 	// bevor Login-Screen oder App gerendert werden (sonst: F5 = UI-Logout).
@@ -82,8 +87,15 @@
 <ThekenDaten />
 
 <div
-	class="app min-h-screen bg-surface text-on-surface font-sans selection:bg-surface-container-highest selection:text-on-surface"
+	class="app {fensterhoch
+		? 'print-flow flex h-screen flex-col'
+		: 'min-h-screen'} bg-surface text-on-surface font-sans selection:bg-surface-container-highest selection:text-on-surface"
 >
+	<!-- Das Band steht über dem Inhalt in der Spalte und schiebt ihn hinunter, statt das Scanfeld zu
+	     verdecken (M2 Banners: „sharing the same elevation as screen content“). -->
+	<OfflineAnzeige
+		verbindungVerloren={authStore.isLoggedIn && !authStore.heartbeatOk && !leerlaufSperre.gesperrt}
+	/>
 	{#if _currentPath === '/katalog'}
 		<OpacSuche />
 	{:else if _currentPath === '/monitor'}
@@ -116,9 +128,6 @@
 			{/if}
 		{/if}
 	{/if}
-	<OfflineAnzeige
-		verbindungVerloren={authStore.isLoggedIn && !authStore.heartbeatOk && !leerlaufSperre.gesperrt}
-	/>
 	<!-- Meldungen und eine offene Rückfrage nennen Namen und Titel: Hinter der Sperre sind
 	     sie nicht zu sehen. Die Rückfrage bleibt gestellt und steht nach dem Aufschließen
 	     wieder da. -->

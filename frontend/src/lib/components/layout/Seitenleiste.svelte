@@ -75,7 +75,7 @@
      surface-container, Erhebung Stufe 2 wie die Menüs, Ecke large) und gibt dafür den Rahmen
      ab. z-40 liegt über den angedockten Leisten des Inhalts und unter den Dialogen. -->
 <aside
-	class="no-print relative h-screen shrink-0 transition-all duration-300 {zu ? 'w-16' : 'w-64'}"
+	class="no-print relative h-full shrink-0 transition-all duration-300 {zu ? 'w-16' : 'w-64'}"
 	use:meldungenWeichenAus={'links'}
 	onpointerenter={zeigerKommt}
 	onpointerleave={zeigerGeht}
