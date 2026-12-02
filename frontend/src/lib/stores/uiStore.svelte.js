@@ -50,7 +50,13 @@ class UIStore {
 	}
 	/** Der Mensch verwirft die Arbeit: der angehaltene Wechsel wird ausgeführt. */
 	erzwingeWechsel() {
-		const ziel = this.blockierterWechsel;
+		this.verlasseOhneRueckfrage(this.blockierterWechsel);
+	}
+	/**
+	 * Wechselt ohne den Wächter zu fragen; ungespeicherte Arbeit geht verloren.
+	 * @param {string | null} ziel
+	 */
+	verlasseOhneRueckfrage(ziel) {
 		this.blockierterWechsel = null;
 		this.verlassenSperre = null;
 		if (ziel !== null) this.#wechsle(ziel);

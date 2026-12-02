@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { applyPathToState, currentTargetPath } from './routenAnwenden.js';
+import {
+	applyPathToState,
+	currentTargetPath,
+	verlasseGesperrtenBildschirm
+} from './routenAnwenden.js';
 import { uiStore } from './stores/uiStore.svelte.js';
 import {
 	appState,
@@ -82,5 +86,32 @@ describe('Adresse → Bildschirm: Berichte', () => {
 		applyPathToState('/berichte');
 		expect(uiStore.activeTab).toBe('berichte');
 		expect(uiStore.requestedBerichteReiter).toBeNull();
+	});
+});
+
+// Wird ein Recht entzogen, während eine Maske ungespeicherte Eingaben hält, geht der Bildschirm
+// trotzdem: „Bleiben“ ließe die Daten stehen, die das Konto nicht mehr sehen darf.
+describe('Bildschirm ohne Recht', () => {
+	afterEach(() => {
+		uiStore.verlassenSperre = null;
+		uiStore.blockierterWechsel = null;
+		uiStore.activeTab = 'kiosk';
+	});
+
+	it('geht auch mit ungespeicherten Eingaben, ohne zu fragen', () => {
+		uiStore.activeTab = 'students_dir';
+		uiStore.verlassenSperre = () => true;
+		expect(verlasseGesperrtenBildschirm(new Set(['kiosk', 'hilfe']))).toBe(true);
+		expect(uiStore.activeTab).toBe('kiosk');
+		expect(uiStore.blockierterWechsel, 'keine Rückfrage').toBeNull();
+		expect(uiStore.verlassenSperre, 'der Wächter der Maske ist weg').toBeNull();
+	});
+
+	it('ein erlaubter Bildschirm bleibt, sein Wächter auch', () => {
+		uiStore.activeTab = 'students_dir';
+		uiStore.verlassenSperre = () => true;
+		expect(verlasseGesperrtenBildschirm(new Set(['kiosk', 'students_dir']))).toBe(false);
+		expect(uiStore.activeTab).toBe('students_dir');
+		expect(uiStore.verlassenSperre).not.toBeNull();
 	});
 });

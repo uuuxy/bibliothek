@@ -7,7 +7,7 @@
 		beginneKatalogVorn,
 		beginneSystematikVorn
 	} from '../inventur/lib/store.svelte.js';
-	import { erlaubteBildschirme, bildschirmGesperrt } from './menue.js';
+	import { erlaubteBildschirme } from './menue.js';
 	import { escapeGehoertJemandAnderem } from './escapeRegel.js';
 
 	import Berechtigungen from './components/benutzer/Berechtigungen.svelte';
@@ -31,7 +31,11 @@
 	import Systematik from './components/systematik/Systematik.svelte';
 	import Hilfe from './components/hilfe/Hilfe.svelte';
 	import RouteFallback from './components/layout/RouteFallback.svelte';
-	import { applyPathToState, currentTargetPath } from './routenAnwenden.js';
+	import {
+		applyPathToState,
+		currentTargetPath,
+		verlasseGesperrtenBildschirm
+	} from './routenAnwenden.js';
 
 	// ── Wer darf welchen Bildschirm? Eine Regel, nicht zwei ────────────────────
 	// Der Router liest dieselbe Regel wie das Menü nur ab (erlaubteBildschirme und
@@ -69,10 +73,7 @@
 			// Helfer ist das der Kiosk (Gruppe „Kiosk" steht in menue.js oben), für die
 			// Lehrkraft ihr Portal. Kein Rollenname im Router: Wer eine Rolle ergänzt,
 			// pflegt ihre Rechte in menue.js und hier gar nichts.
-			if (bildschirmGesperrt(uiStore.activeTab, erlaubt)) {
-				uiStore.activeTab = [...erlaubt][0] ?? 'kiosk';
-				ersetzt = true;
-			}
+			if (verlasseGesperrtenBildschirm(erlaubt)) ersetzt = true;
 
 			// Aus der Buchakte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn.
 			const offen = uiStore.activeTab;
