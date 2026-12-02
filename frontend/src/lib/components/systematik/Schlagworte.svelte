@@ -148,7 +148,8 @@
 				onwahl={waehle}
 			/>
 
-			{#if liste.treffer === 0}
+			<!-- Nach der neuen Eingabe ist noch nicht gefragt: Der Satz gälte der Suche davor. -->
+			{#if !pflege.sucht && liste.treffer === 0}
 				<p class="text-sm text-on-surface-variant">Kein Schlagwort passt zur Suche</p>
 			{:else if liste.treffer > sichtbar.length}
 				<p class="text-sm text-on-surface-variant">

@@ -71,4 +71,22 @@ describe('Schlagworte', () => {
 		await waitFor(() => expect(screen.container.textContent).toContain('Zwergpinguin'));
 		expect(screen.container.textContent).not.toMatch(/angezeigt/);
 	});
+
+	// Zwischen Tippen und Antwort liegen 300 ms und die Anfrage: So lange gälte der Satz der Suche davor.
+	it('„Kein Schlagwort passt“ geht mit dem nächsten Tastendruck', async () => {
+		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ pfad) => ({
+			zeilen: pfad.includes('suche=') ? [] : [zeile('Fantasy')],
+			gesamt: 1,
+			verweise: 0,
+			filter: 0,
+			treffer: pfad.includes('suche=') ? 0 : 1
+		}));
+		const screen = render(Schlagworte);
+		const feld = screen.getByLabelText('Schlagwort suchen');
+		await fireEvent.input(feld, { target: { value: 'Xyz' } });
+		await waitFor(() => expect(screen.container.textContent).toContain('Kein Schlagwort passt'));
+
+		await fireEvent.input(feld, { target: { value: 'Fantas' } });
+		expect(screen.container.textContent).not.toContain('Kein Schlagwort passt');
+	});
 });
