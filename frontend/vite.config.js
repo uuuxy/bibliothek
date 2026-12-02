@@ -27,20 +27,42 @@ export default defineConfig({
 				// Mit den Schriften: Die Icons sind eine Schrift (ui/Icon). Fällt das Programm hinter
 				// dem Proxy aus, stünden ohne sie die Namen der Icons in den Knöpfen.
 				globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-				// Der Service Worker beantwortet JEDE Navigation aus dem Cache mit der
-				// App-Shell — das ist der Sinn einer SPA-PWA, aber nur für Pfade, die auch
-				// die App meinen.
-				//
-				// Ohne diese Liste traf es auch die Server-Antworten: Ein Klick auf "PDF
-				// herunterladen" ist eine Navigation (target="_blank"), der Service Worker
-				// gab statt des Berichts die App-Shell zurück, die SPA startete auf
-				// /api/bestellhistorie/bericht, fand den Pfad nicht in tabToPath und landete
-				// auf ihrem Standard-Reiter. Für den Benutzer: "Ich klicke auf Herunterladen
-				// und lande in der Ausleihe."
-				//
-				// Der Unterschied war von aussen kaum zu sehen, weil dieselbe URL per fetch
-				// weiterhin das PDF lieferte — nur die Navigation nicht.
-				navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//, /^\/events$/, /^\/health$/]
+				// Jede Navigation geht zuerst zum Server: Ein Fenster, das nach einem Update öffnet,
+				// startet gleich mit der neuen Fassung. Die App-Shell aus dem Vorrat kommt nur, wenn
+				// der Server nicht antwortet (kein Netz, 5xx vom Proxy, nach 3 s nichts); dann startet
+				// die Theke ohne ihn. Aus dem Vorrat geliefert, würden Updates erst erkannt, „until the
+				// updated service worker takes control" (Workbox, Handling service worker updates).
+				// directoryIndex: null, sonst beantwortet der Vorrat „/" selbst mit index.html.
+				directoryIndex: null,
+				navigateFallback: null,
+				runtimeCaching: [
+					{
+						// Nur Pfade, die die App meinen. Ein Klick auf „PDF herunterladen" ist eine
+						// Navigation (target="_blank"); bekäme sie die App-Shell, landete der Benutzer
+						// in der Ausleihe statt beim Bericht.
+						urlPattern: ({ request, url }) =>
+							request.mode === 'navigate' &&
+							!/^\/(api|uploads)\/|^\/(events|health)$/.test(url.pathname),
+						handler: 'NetworkOnly',
+						options: {
+							precacheFallback: { fallbackURL: 'index.html' },
+							plugins: [
+								{
+									requestWillFetch: async ({ request }) =>
+										new Request(request, { signal: AbortSignal.timeout(3000) }),
+									// Erst die ganze Seite gilt: Bräche die Frist mitten im Lesen ab, bekäme
+									// der Browser eine halbe Seite statt der aus dem Vorrat.
+									fetchDidSucceed: async ({ response }) => {
+										if (response.status >= 500) throw new Error(`HTTP ${response.status}`);
+										if (response.status !== 200 || response.type !== 'basic') return response;
+										const { status, statusText, headers } = response;
+										return new Response(await response.blob(), { status, statusText, headers });
+									}
+								}
+							]
+						}
+					}
+				]
 			},
 			manifest: {
 				name: 'Schulbibliothek-Verwaltungssystem',

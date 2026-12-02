@@ -20,11 +20,19 @@ import App from './App.svelte';
 // @ts-expect-error  virtual:pwa-register wird erst von vite-plugin-pwa zur Bauzeit erzeugt
 import { registerSW } from 'virtual:pwa-register';
 import { programmstand } from './lib/stores/programmstand.svelte.js';
+import { authStore } from './lib/stores/authStore.svelte.js';
+import { leerlaufSperre } from './lib/stores/leerlaufSperre.svelte.js';
+import { darfStillNeuLaden } from './lib/stores/sperreAmServer.js';
 import { darstellung } from './lib/stores/darstellung.svelte.js';
 import { richteWelleEin } from './lib/utils/welle.js';
 
 // Der Stand dieses Fensters ist der Name dieser Programmdatei; der Entwicklungsserver hat keinen.
-programmstand.starte(import.meta.env.DEV ? '' : new URL(import.meta.url).pathname);
+programmstand.starte(import.meta.env.DEV ? '' : new URL(import.meta.url).pathname, () =>
+	darfStillNeuLaden(
+		() => leerlaufSperre.gesperrt,
+		() => authStore.isLoggedIn
+	)
+);
 darstellung.starte();
 richteWelleEin(document);
 registerSW({ immediate: true, onNeedReload: () => programmstand.neuerServiceWorker() });

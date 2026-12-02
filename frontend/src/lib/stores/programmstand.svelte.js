@@ -7,8 +7,10 @@
 // seinen in jeder Antwort (internal/pkg/oberflaechenstand). Weicht er ab, steht über dem Inhalt der
 // Hinweis „Neu laden" (NeueFassung.svelte).
 //
-// Von selbst lädt ein Fenster nur neu, wenn darin noch niemand etwas bedient hat: Die Theke darf
-// sich nicht mitten in einer Ausleihe erneuern und eine Maske nicht mit ihren Eingaben.
+// Von selbst lädt ein Fenster nur neu, wenn dabei nichts verloren geht: wenn darin noch niemand
+// etwas bedient hat, oder wenn dort niemand arbeitet (sperreAmServer.darfStillNeuLaden) und keine
+// Rückfrage vor dem Verlassen ansteht. Die Theke darf sich nicht mitten in einer Ausleihe erneuern
+// und eine Maske nicht mit ihren Eingaben.
 
 import { abonniere } from '../liveEvents.js';
 
@@ -17,6 +19,10 @@ export const KOPF_OBERFLAECHENSTAND = 'X-Oberflaechenstand';
 /** So lange wartet „Neu laden" höchstens auf den neuen Service Worker. Danach lädt es trotzdem
  *  neu: Ein hängender Knopf wäre schlimmer als ein zweiter Klick. */
 export const WARTEZEIT_NEUE_FASSUNG_MS = 30_000;
+
+/** So oft fragt ein Fenster selbst nach dem Stand. Hinter der Sperre bekommt es sonst keine
+ *  Antwort und merkte ein Update vom Abend erst nach dem Aufschließen am Morgen. */
+export const NACHFRAGE_MS = 30 * 60_000;
 
 export class Programmstand {
 	/** Mit diesem Stand wurde das Fenster geladen; leer im Entwicklungsserver. */
@@ -27,6 +33,8 @@ export class Programmstand {
 	laedt = $state(false);
 	#ladeNeu;
 	#holeNeueFassung;
+	/** @type {() => Promise<boolean>} */
+	#niemandArbeitet = async () => false;
 
 	/**
 	 * @param {() => void} [ladeNeu]
@@ -41,13 +49,18 @@ export class Programmstand {
 		return this.eigener !== '' && this.server !== '' && this.server !== this.eigener;
 	}
 
-	/** @param {string} eigener Name der Programmdatei dieses Fensters (main.js) */
-	starte(eigener) {
+	/**
+	 * @param {string} eigener Name der Programmdatei dieses Fensters (main.js)
+	 * @param {() => Promise<boolean>} [niemandArbeitet] darf das Fenster jetzt von selbst neu laden?
+	 */
+	starte(eigener, niemandArbeitet) {
 		this.eigener = eigener;
 		if (!eigener) return;
+		if (niemandArbeitet) this.#niemandArbeitet = niemandArbeitet;
 		// Nach einem Update baut sich die Live-Leitung auf, sobald der Server wieder da ist. Gefragt
 		// wird dann gleich und nicht erst mit der nächsten Anfrage, denn die könnte schon ein Scan sein.
 		abonniere('connected', () => void this.frageServer());
+		setInterval(() => void this.versucheStill(), NACHFRAGE_MS);
 	}
 
 	/** @param {string | null | undefined} stand */
@@ -75,7 +88,19 @@ export class Programmstand {
 	 * als bedient.
 	 */
 	neuerServiceWorker() {
+		// Kam die Seite schon vom Server (vite.config.js), läuft das Fenster mit der neuen Fassung.
+		if (this.server !== '' && !this.veraltet) return;
 		if (navigator.userActivation?.hasBeenActive === false) this.#ladeNeu();
+	}
+
+	/**
+	 * Fragt nach dem Stand und lädt die neue Fassung, wenn dabei nichts verloren geht. Läuft alle
+	 * NACHFRAGE_MS: Ein Update vom Abend ist so bis zum Morgen in jedem offenen Fenster.
+	 */
+	async versucheStill() {
+		await this.frageServer();
+		if (!this.veraltet || this.laedt || verlassenWuerdeFragen()) return;
+		if (await this.#niemandArbeitet()) await this.ladeNeu();
 	}
 
 	/**
@@ -103,6 +128,17 @@ export class Programmstand {
 		// offlineSync), steht der Knopf wieder bereit.
 		this.laedt = false;
 	}
+}
+
+/**
+ * Hielte eine Rückfrage das Verlassen der Seite an? Gefragt werden dieselben Wächter wie vor dem
+ * Schließen des Fensters: ungespeicherte Eingaben (verlassenSchutz), Vorgänge nur auf diesem
+ * Rechner (offlineSync), ein Scan in der Buchung (omniboxReihe).
+ */
+function verlassenWuerdeFragen() {
+	const probe = new Event('beforeunload', { cancelable: true });
+	window.dispatchEvent(probe);
+	return probe.defaultPrevented;
 }
 
 /**
