@@ -595,8 +595,8 @@ npm --prefix frontend run build
 python3 scripts/hilfe/mailsenke.py 2526 /tmp/hilfe-mail.log &  # nimmt jede Mail an und verwirft sie
 bash scripts/hilfe/frisch.sh alles                               # Port 8101, Container hilfe-lauf
 export E2E_BASE_URL=http://localhost:8101 E2E_DB_CONTAINER=hilfe-lauf
-node scripts/hilfe/aufnahme/a4.mjs knoepfe                       # ohne Namen alle Aufnahmen des Skripts
-python3 scripts/hilfe/aufnahme/bogen.py /tmp/hilfe-aufnahme knoepfe /tmp/bogen.png
+node scripts/hilfe/aufnahme/a4.mjs mahnliste                     # ohne Namen alle Aufnahmen des Skripts
+python3 scripts/hilfe/aufnahme/bogen.py /tmp/hilfe-aufnahme mahnliste /tmp/bogen.png
 python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/components/hilfe
 ```
 

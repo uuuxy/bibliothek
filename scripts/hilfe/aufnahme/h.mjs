@@ -3,6 +3,8 @@
 import { createRequire } from 'node:module';
 export const R = new URL('../../../frontend', import.meta.url).pathname;
 export const BASIS = process.env.E2E_BASE_URL ?? 'http://localhost:8101';
+// Die Datenbank gehört wie BASIS der Wegwerf-Instanz: Ohne Vorgabe schriebe seedSQL in den lokalen Stack.
+process.env.E2E_DB_CONTAINER ||= 'hilfe-lauf';
 export const ABLAGE = process.env.HILFE_ABLAGE ?? '/tmp/hilfe-aufnahme';
 const { chromium } = createRequire(R + '/package.json')('@playwright/test');
 export const { uiLogin, scanneWieScanner, querySQL, seedSQL, apiPost } = await import(R + '/e2e/helpers.js');
