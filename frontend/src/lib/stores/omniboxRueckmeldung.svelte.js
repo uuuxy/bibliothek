@@ -2,6 +2,14 @@
 // Fehlerbanner samt der Nummern, die eine Reihe nicht gebucht hat. Nur der Omnibox-Store lädt
 // diese Datei (frontend-hygiene-omnibox-teile.test.js), damit jeder Test, der ihre Zeitgeber
 // startet, über ihn geht (frontend-hygiene-thekenzeitgeber.test.js).
+import { ohnePruefzeichen } from '../utils/code39Pruefzeichen.js';
+
+// Derselbe Ausweis, auch wenn eine alte Karte in Code 39 ihr Prüfzeichen mitliefert: Unter der
+// Karte und am Konto steht die Nummer ohne, und der Server findet sie auch so. Ein Konto ohne
+// Ausweisnummer hat keinen gleichen: Sonst stünde „kein Prüfzeichen“ (null) für dieselbe Nummer.
+/** @param {string} a @param {string | null | undefined} b */
+const gleicherAusweis = (a, b) =>
+	!!b && (a === b || ohnePruefzeichen(a) === b || ohnePruefzeichen(b) === a);
 
 export function erzeugeOmniboxRueckmeldung() {
 	let randLeuchten = $state('');
@@ -120,7 +128,7 @@ export function erzeugeOmniboxRueckmeldung() {
 		bannerMeldung = '';
 		const stelle = nichtGebucht.indexOf(nummer);
 		const kontoOffen = !!(leser || gemerkterAusweis);
-		const bleibt = !kontoOffen || nummer === (gemerkterAusweis || leser.barcode_id);
+		const bleibt = !kontoOffen || gleicherAusweis(nummer, gemerkterAusweis || leser.barcode_id);
 		vorDemScan = bleibt ? [] : nichtGebucht.slice(0, stelle < 0 ? undefined : stelle);
 		nichtGebucht = nichtGebucht.filter((n) => n !== nummer);
 		zeichneBanner();

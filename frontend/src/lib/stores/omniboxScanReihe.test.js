@@ -541,8 +541,11 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 			expect(theke.rueckmeldung.fehler).toBe('');
 		});
 
-		it('nimmt ein gemerkter Ausweis die Nummern des geladenen Lesers mit', async () => {
-			const theke = await thekeMitNummern(MIA, 'B-2');
+		it.each([
+			['ohne Ausweisnummer', MIA],
+			['mit leerer Ausweisnummer', { ...MIA, barcode_id: null }]
+		])('nimmt ein gemerkter Ausweis die Nummern des geladenen Lesers %s mit', async (_n, leser) => {
+			const theke = await thekeMitNummern(leser, 'B-2');
 			netzWeg();
 			await scanne(theke, 'A-10002');
 			expect(theke.aktiverLeser).toBeNull();
@@ -573,6 +576,24 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 			expect(theke.aktiverLeser?.id).toBe(leser.id);
 			expect(theke.offlineAusweis).toBe('');
 			expect(theke.rueckmeldung.fehler.includes('erneut scannen: „B-2“')).toBe(bleibt);
+		});
+
+		// Eine alte Karte in Code 39 liefert ihr Prüfzeichen mit, „A-100037“ für „A-10003“.
+		it('lässt dieselbe Karte mit Prüfzeichen die Nummern stehen, wenn das Netz wegfällt', async () => {
+			const theke = await thekeMitNummern({ ...MIA, barcode_id: 'A-10003' }, 'B-2');
+			netzWeg();
+			await scanne(theke, 'A-100037');
+			expect(theke.rueckmeldung.fehler).toContain('erneut scannen: „B-2“');
+		});
+
+		it('lässt dieselbe Karte ohne Prüfzeichen die Nummern stehen, wenn das Netz zurück ist', async () => {
+			const theke = neueTheke();
+			theke.offlineAusweis = 'A-100037';
+			theke.rueckmeldung.nenneNichtGebucht(['B-2']);
+			vi.mocked(apiClient.post).mockResolvedValue(ausweis({ ...MIA, barcode_id: 'A-10003' }));
+			await scanne(theke, 'A-10003');
+			expect(theke.aktiverLeser?.id).toBe(MIA.id);
+			expect(theke.rueckmeldung.fehler).toContain('erneut scannen: „B-2“');
 		});
 
 		it('nimmt ein unklarer Scan, der das Konto schließt, sie mit', async () => {
