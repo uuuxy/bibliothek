@@ -117,7 +117,7 @@ Nur, was kein Test leisten kann.
 - [x] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
 - [x] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
 - [x] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
-- [ ] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
+- [x] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
 - [ ] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
 - [ ] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
 - [ ] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
@@ -194,13 +194,6 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
-
-### 5.228 Bestellsuche ohne Treffer
-
-„Titel suchen & hinzufügen“ zeigt nach einer Suche ohne Treffer nichts (`BestellSuche.svelte`); ob nichts
-gefunden wurde oder die Suche abbrach, ist nicht zu sehen. Die übrigen Titelsuchen sagen es. Vorschlag:
-„Kein Titel gefunden“ in der Liste unter dem Feld. Nächster Schritt: ein Bild zeigen, dann auf Auftrag
-bauen.
 
 ### 5.229 Zettel der Hilfe im schmalen Fenster
 

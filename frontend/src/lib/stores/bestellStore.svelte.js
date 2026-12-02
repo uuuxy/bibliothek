@@ -286,11 +286,9 @@ class BestellStore {
 	handleSearchInput() {
 		clearTimeout(this.#searchTimeout);
 		const raw = this.searchQuery.trim();
-		if (raw.length < 2) {
-			this.#leereTreffer();
-			return;
-		}
-		this.#searchTimeout = setTimeout(() => this.#performSearch(raw), 300);
+		// „Keine Titel gefunden“ gilt der Suche davor; was gefunden ist, bleibt beim Weitertippen stehen.
+		if (raw.length < 2 || this.searchResults.length === 0) this.#leereTreffer();
+		if (raw.length >= 2) this.#searchTimeout = setTimeout(() => this.#performSearch(raw), 300);
 	}
 
 	/**
@@ -325,7 +323,7 @@ class BestellStore {
 			if (seq !== this.#searchSeq) return;
 			this.searchResults = antwort || [];
 			this.dnbAusfall = res.headers.get('X-DNB-Ausfall') === '1';
-			this.showDropdown = this.searchResults.length > 0 || this.dnbAusfall;
+			this.showDropdown = true; // auch ohne Treffer: Die Liste sagt dann „Keine Titel gefunden“
 		} catch {
 			if (seq === this.#searchSeq) this.#leereTreffer();
 		} finally {

@@ -409,6 +409,26 @@ describe('bestellStore Suche', () => {
 		expect(bestellStore.dnbAusfall).toBe(false);
 	});
 
+	// Ohne Treffer öffnet die Liste und sagt es; mit dem nächsten Tastendruck geht der Satz, denn
+	// er gilt der Suche davor. Was gefunden ist, bleibt beim Weitertippen stehen (OFFEN 5.228).
+	it.each([
+		['ohne Treffer', [], false],
+		['mit Treffern', [{ titel: 'Momo', source: 'local' }], true]
+	])(
+		'öffnet die Liste %s; nach dem nächsten Tastendruck noch offen: %s',
+		async (_n, treffer, bleibt) => {
+			vi.mocked(apiClient.post).mockResolvedValue(suchAntwort(treffer));
+			bestellStore.searchQuery = 'xyz';
+			bestellStore.handleSearchInput();
+			await vi.advanceTimersByTimeAsync(300);
+			expect(bestellStore.showDropdown).toBe(true);
+
+			bestellStore.searchQuery = 'xyzz';
+			bestellStore.handleSearchInput();
+			expect(bestellStore.showDropdown).toBe(bleibt);
+		}
+	);
+
 	// Ohne das Merkmal sähe ein Buch, das die DNB kennt, aus wie eines, das sie nicht kennt:
 	// Bei null Treffern öffnete die Trefferliste gar nicht.
 	it('öffnet die Trefferliste bei einem Ausfall der DNB auch ohne Treffer', async () => {
@@ -429,7 +449,7 @@ describe('bestellStore Suche', () => {
 		await bestellStore.sucheSofort('gibt es nicht');
 
 		expect(bestellStore.dnbAusfall).toBe(false);
-		expect(bestellStore.showDropdown).toBe(false);
+		expect(bestellStore.showDropdown, 'die Liste sagt „Keine Titel gefunden“').toBe(true);
 	});
 
 	it('vergisst den Ausfall mit der nächsten Suche und beim Leeren', async () => {
