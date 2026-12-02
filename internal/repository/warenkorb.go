@@ -8,7 +8,6 @@ import (
 	"bibliothek/internal/pkg/betrag"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // HoechsteMengeJePosition begrenzt die Menge einer Bestellposition und damit einer Zeile des
@@ -93,31 +92,38 @@ func LadeWarenkorb(ctx context.Context, q Datenbank) ([]WarenkorbPosition, error
 
 // Liegt der Titel schon im Warenkorb, kommt die Menge dazu, und der Topf bleibt: Wer eine Zeile von
 // Hand verschoben hat, verliert das nicht durch ein zweites Hineinlegen. Ein getippter Preis bleibt.
+//
+// Erst die Sperre des Titels, dann die Zeile: Das Zusammenführen sperrt beide Titel und legt
+// danach ihre Zeilen zusammen. Legte dies die Zeile zuerst an, wartete es in der Prüfung des
+// Fremdschlüssels auf das Zusammenführen und das Zusammenführen an der Zeile auf dies (40P01).
 const sqlInWarenkorbLegen = `
-	INSERT INTO warenkorb (titel_id, menge, preis, preis_vorschlag, mit_etiketten, mittel)
-	VALUES ($1, $2, $3, $3, $4, $5)
-	ON CONFLICT (titel_id) DO UPDATE SET
-		menge = warenkorb.menge + EXCLUDED.menge,
-		mit_etiketten = warenkorb.mit_etiketten OR EXCLUDED.mit_etiketten,
-		preis = CASE WHEN warenkorb.preis = 0 AND EXCLUDED.preis > 0 THEN EXCLUDED.preis
-		             ELSE warenkorb.preis END,
-		preis_vorschlag = CASE WHEN warenkorb.preis = 0 AND EXCLUDED.preis_vorschlag > 0
-		                       THEN EXCLUDED.preis_vorschlag ELSE warenkorb.preis_vorschlag END
-	WHERE warenkorb.menge + EXCLUDED.menge <= $6`
+	WITH titel AS MATERIALIZED (SELECT id FROM buecher_titel WHERE id = $1 FOR KEY SHARE),
+	gelegt AS (
+		INSERT INTO warenkorb (titel_id, menge, preis, preis_vorschlag, mit_etiketten, mittel)
+		SELECT id, $2, $3, $3, $4, $5 FROM titel
+		ON CONFLICT (titel_id) DO UPDATE SET
+			menge = warenkorb.menge + EXCLUDED.menge,
+			mit_etiketten = warenkorb.mit_etiketten OR EXCLUDED.mit_etiketten,
+			preis = CASE WHEN warenkorb.preis = 0 AND EXCLUDED.preis > 0 THEN EXCLUDED.preis
+			             ELSE warenkorb.preis END,
+			preis_vorschlag = CASE WHEN warenkorb.preis = 0 AND EXCLUDED.preis_vorschlag > 0
+			                       THEN EXCLUDED.preis_vorschlag ELSE warenkorb.preis_vorschlag END
+		WHERE warenkorb.menge + EXCLUDED.menge <= $6
+		RETURNING 1)
+	SELECT EXISTS (SELECT 1 FROM titel), EXISTS (SELECT 1 FROM gelegt)`
 
 // LegeInWarenkorb legt einen Titel in den Warenkorb oder erhöht seine Menge. Ohne den Titel
 // meldet es ErrWarenkorbTitelUnbekannt, über der Grenze einer Position ErrWarenkorbMengeZuGross.
 func LegeInWarenkorb(ctx context.Context, q Datenbank, z WarenkorbZugang) error {
-	tag, err := q.Exec(ctx, sqlInWarenkorbLegen, z.TitelID, z.Menge, z.PreisVorschlag, z.MitEtiketten, z.Mittel,
-		HoechsteMengeJePosition)
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == "23503" {
-		return ErrWarenkorbTitelUnbekannt
-	}
-	if err != nil {
+	var titelDa, gelegt bool
+	err := q.QueryRow(ctx, sqlInWarenkorbLegen, z.TitelID, z.Menge, z.PreisVorschlag, z.MitEtiketten, z.Mittel,
+		HoechsteMengeJePosition).Scan(&titelDa, &gelegt)
+	switch {
+	case err != nil:
 		return fmt.Errorf("in den warenkorb legen: %w", err)
-	}
-	if tag.RowsAffected() == 0 {
+	case !titelDa:
+		return ErrWarenkorbTitelUnbekannt
+	case !gelegt:
 		return ErrWarenkorbMengeZuGross
 	}
 	return nil
