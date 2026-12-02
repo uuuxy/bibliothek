@@ -57,12 +57,20 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 	}
 
 	ctx := r.Context()
+	tage, sommerferien := verlaengerungsRegel(ctx, einstellungsAbfragen)
+
+	tx, err := t.DB.Pool.Begin(ctx)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("transaktion der einzel-verlängerung beginnen: %w", err))
+		return
+	}
+	defer db.Verwerfe(ctx, tx)
 
 	// Sanktions-Konsistenz: Ist das Buch an einen gesperrten Schüler verliehen, darf die
 	// Frist nicht verlängert werden — die Sperre soll zur Rückgabe zwingen, nicht durch
 	// eine Verlängerung ausgehebelt werden. Welche Sperre zählt, sagt die Regel der Theke
 	// (pruefeAusleihSperre): Beim Schulbuch nur die von Hand, beim Kollegen keine.
-	gesperrt, grund, geprueft := t.sperreDerAusleihe(ctx, w, ausleiheID, "Einzel-Verlängerung")
+	gesperrt, grund, geprueft := t.sperreDerAusleihe(ctx, w, tx, ausleiheID, "Einzel-Verlängerung")
 	if !geprueft {
 		return
 	}
@@ -77,21 +85,12 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 		return
 	}
 
-	tage, sommerferien := verlaengerungsRegel(ctx, einstellungsAbfragen)
-
 	// Gerechnet wird ab dem späteren von altem Fristende und heute: Wer vor Fristablauf
 	// verlängert, verliert die verbleibenden Tage nicht, und eine lange überfällige Ausleihe
 	// bekommt keine Frist in der Vergangenheit. Die neue Frist ist eine Tagesfrist wie die der
 	// Ausleihe (lmfplan.Ferientabelle.Tagesfrist), und die Mahnfolge beginnt neu — sonst
 	// überspränge dasselbe Buch beim nächsten Überziehen die erste Mahnstufe. Die Zeile bleibt
 	// gesperrt, bis die neue Frist steht, damit zwei Verlängerungen zugleich nacheinander rechnen.
-	tx, err := t.DB.Pool.Begin(ctx)
-	if err != nil {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("transaktion der einzel-verlängerung beginnen: %w", err))
-		return
-	}
-	defer db.Verwerfe(ctx, tx)
-
 	alteFrist, err := repository.SperreOffeneAusleiheMitFrist(ctx, tx, ausleiheID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungAusleiheNichtGefunden, nil)
@@ -248,10 +247,10 @@ func verlaengerungsRegel(ctx context.Context, einstellungsAbfragen einstellungsA
 }
 
 // sperreDerAusleihe fragt die Regel der Theke (pruefeAusleihSperre) für eine Verlängerung oder
-// eine Frist von Hand. Fehlt die Ausleihe oder scheitert die Prüfung, ist die Anfrage hier
-// beantwortet und geprueft false.
-func (t *Tueren) sperreDerAusleihe(ctx context.Context, w http.ResponseWriter, ausleiheID, vorgang string) (gesperrt bool, grund string, geprueft bool) {
-	gesperrt, grund, err := t.pruefeAusleihSperre(ctx, ausleiheID)
+// eine Frist von Hand in deren Transaktion. Fehlt die Ausleihe oder scheitert die Prüfung, ist
+// die Anfrage hier beantwortet und geprueft false.
+func (t *Tueren) sperreDerAusleihe(ctx context.Context, w http.ResponseWriter, tx pgx.Tx, ausleiheID, vorgang string) (gesperrt bool, grund string, geprueft bool) {
+	gesperrt, grund, err := t.pruefeAusleihSperre(ctx, tx, ausleiheID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungAusleiheNichtGefunden, nil)
 		return false, "", false
@@ -267,9 +266,12 @@ func (t *Tueren) sperreDerAusleihe(ctx context.Context, w http.ResponseWriter, a
 // und liefert den Grund. Es entscheidet die Regel der Theke (service.PruefeSperreAmLeser):
 // beim Schulbuch nur die Sperre von Hand, beim Kollegen keine; ein anonymisierter Datensatz
 // und der Papierkorb bekommen nichts. Eine eigene Abfrage, die jede Sperre zählte, hielte
-// auch die Ehemaligen beim Schulbuch an, das die Theke demselben Kind ausgibt.
-func (t *Tueren) pruefeAusleihSperre(ctx context.Context, ausleiheID string) (bool, string, error) {
-	leserID, lernmittel, err := repository.LadeLeserUndLernmittelDerAusleihe(ctx, t.DB.Pool, ausleiheID)
+// auch die Ehemaligen beim Schulbuch an, das die Theke demselben Kind ausgibt. Geprüft wird
+// der Stand unter der Sperre der Leserzeile, die bis zum Ende von tx hält: Eine Sperre im selben
+// Augenblick hält die Verlängerung so noch an. Die Leserzeile kommt vor der Ausleihe, wie an der
+// Theke (service.SperreAktivenLeser).
+func (t *Tueren) pruefeAusleihSperre(ctx context.Context, tx pgx.Tx, ausleiheID string) (bool, string, error) {
+	leserID, lernmittel, err := repository.LadeLeserUndLernmittelDerAusleihe(ctx, tx, ausleiheID)
 	if err != nil || leserID == nil {
 		return false, "", err
 	}
@@ -280,6 +282,14 @@ func (t *Tueren) pruefeAusleihSperre(ctx context.Context, ausleiheID string) (bo
 	if leser == nil {
 		// Im Papierkorb: Die Theke findet ihn nicht und gibt ihm nichts aus.
 		return true, "", nil
+	}
+	err = service.SperreAktivenLeser(ctx, tx, leser)
+	if errors.Is(err, service.ErrNichtGefunden) {
+		// Eben in den Papierkorb gelegt.
+		return true, "", nil
+	}
+	if err != nil {
+		return false, "", err
 	}
 	sperre := service.PruefeSperreAmLeser(leser, lernmittel)
 	if sperre == nil {

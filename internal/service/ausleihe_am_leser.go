@@ -11,11 +11,11 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// sperreAktivenLeser sperrt die Zeile des Lesers. Gelesen wurde er vor der Transaktion; liegt er
-// inzwischen im Papierkorb, entsteht keine Ausleihe. Sperre und Anonymisierung übernimmt leser aus
-// dem Stand unter der Sperre, damit die Prüfung danach (pruefeAusleihSperren) nicht den Stand von
-// vorher liest.
-func sperreAktivenLeser(ctx context.Context, tx pgx.Tx, leser *repository.Leser) error {
+// SperreAktivenLeser sperrt die Zeile des Lesers. Gelesen wurde er vor der Transaktion; liegt er
+// inzwischen im Papierkorb, kommt ErrNichtGefunden. Sperre und Anonymisierung übernimmt leser aus
+// dem Stand unter der Sperre, damit die Prüfung danach (pruefeAusleihSperren, PruefeSperreAmLeser)
+// nicht den Stand von vorher liest.
+func SperreAktivenLeser(ctx context.Context, tx pgx.Tx, leser *repository.Leser) error {
 	st, err := repository.SperreLeserzeile(ctx, tx, leser.ID)
 	if errors.Is(err, repository.ErrLeserNichtGefunden) {
 		return meldung(ErrNichtGefunden, "Aktiver Leser nicht gefunden")
@@ -37,7 +37,7 @@ func sperreAktivenLeser(ctx context.Context, tx pgx.Tx, leser *repository.Leser)
 // gleichzeitige Ausleihen das Limit nicht gemeinsam überschreiten, und zählt die Ausleihen eines
 // Schülers außer den Lernmitteln. Für alle anderen Leser ist das Ergebnis 0.
 func (d *AusleihDienst) zaehleAktiveSchuelerAusleihen(ctx context.Context, tx pgx.Tx, vorgang *ausleihVorgang) (int, error) {
-	if err := sperreAktivenLeser(ctx, tx, vorgang.leser); err != nil {
+	if err := SperreAktivenLeser(ctx, tx, vorgang.leser); err != nil {
 		return 0, err
 	}
 	if !vorgang.istSchueler() {
