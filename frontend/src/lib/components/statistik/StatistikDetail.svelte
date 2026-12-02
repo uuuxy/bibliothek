@@ -80,7 +80,10 @@
 			class="-ml-1.5"
 			aria-label="Zurück zur Statistik"
 			data-tip="Zurück zur Statistik"
-			onclick={() => (uiStore.activeTab = 'stats')}
+			onclick={() => {
+				uiStore.requestedBerichteReiter = 'statistiken';
+				uiStore.activeTab = 'berichte';
+			}}
 		>
 			<Icon name="arrow_back" />
 		</Button>

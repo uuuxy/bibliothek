@@ -6,9 +6,11 @@ import { uiLogin } from './helpers.js';
 test('Statistik: Drill-Down-Panel öffnen, filtern, schließen', async ({ page }) => {
 	await uiLogin(page);
 
-	// „Statistiken" steht unter „Verwaltung" und ist ohne Aufklappen sichtbar. Fiele der Punkt in
-	// die zugeklappte Gruppe „System", fände dieser Klick den Knopf nicht mehr.
-	await page.getByRole('button', { name: 'Statistiken' }).click();
+	// Die Statistiken sind ein Reiter von „Berichte“; der Punkt steht unter „Verwaltung“ und ist
+	// ohne Aufklappen sichtbar. Fiele er in die zugeklappte Gruppe „System“, fände dieser Klick den
+	// Knopf nicht mehr.
+	await page.getByRole('button', { name: 'Berichte', exact: true }).click();
+	await page.getByRole('tab', { name: 'Statistiken' }).click();
 
 	// Neue Kennzahl-Kacheln sind da
 	await expect(page.getByText('Zirkulationsquote')).toBeVisible();
@@ -46,4 +48,10 @@ test('Statistik: Drill-Down-Panel öffnen, filtern, schließen', async ({ page }
 	// Überschrift „Ladenhüter": die gibt es auf dem Dashboard als Kachel-Header auch.
 	await expect(page.getByPlaceholder('Titel oder Autor …')).toBeHidden();
 	await expect(page.getByText('Zirkulationsquote')).toBeVisible();
+	// Zurück heißt auf den Reiter der Statistiken, nicht auf das Zugangsbuch, mit dem „Berichte“
+	// sonst beginnt.
+	await expect(page.getByRole('tab', { name: 'Statistiken' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
 });

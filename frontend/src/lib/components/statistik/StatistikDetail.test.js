@@ -131,3 +131,16 @@ describe('Statistik-Detailseite: Suche', () => {
 		expect(screen.queryByText('Momo')).toBeNull();
 	});
 });
+
+// Die Statistiken sind ein Reiter von „Berichte“: Der Pfeil führt dorthin zurück und auf diesen
+// Reiter, nicht auf das Zugangsbuch, mit dem die Seite sonst beginnt.
+describe('Statistik-Detailseite: Rückweg', () => {
+	it('führt auf „Berichte“ mit dem Reiter Statistiken', async () => {
+		uiStore.activeTab = 'stats_detail';
+		const screen = render(StatistikDetail);
+		await fireEvent.click(screen.getByRole('button', { name: 'Zurück zur Statistik' }));
+		expect(uiStore.activeTab).toBe('berichte');
+		expect(uiStore.requestedBerichteReiter).toBe('statistiken');
+		uiStore.requestedBerichteReiter = null;
+	});
+});

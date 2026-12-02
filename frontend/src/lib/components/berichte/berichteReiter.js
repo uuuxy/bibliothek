@@ -7,7 +7,9 @@ export const BERICHTE_REITER = [
 	{ id: 'zugangsbuch', label: 'Zugangsbuch', recht: 'view_books' },
 	{ id: 'abgangsbuch', label: 'Abgangsbuch', recht: 'view_books' },
 	// GET /api/bestellhistorie/bericht
-	{ id: 'bestellberichte', label: 'Bestellberichte', recht: 'view_orders' }
+	{ id: 'bestellberichte', label: 'Bestellberichte', recht: 'view_orders' },
+	// GET /api/statistiken
+	{ id: 'statistiken', label: 'Statistiken', recht: 'view_stats' }
 ];
 
 /** Eines davon öffnet den Menüpunkt, denn jedes öffnet mindestens einen Reiter. */

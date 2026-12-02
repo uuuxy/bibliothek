@@ -1,5 +1,5 @@
 # Berichte | berichte | description
-> Blätter zum Ausdrucken und Abheften
+> Blätter zum Ausdrucken und Abheften, dazu die Zahlen der Bibliothek
 ## Zugangsbuch | Berichte › Zugangsbuch | view_books
 ~ neue Bücher, Zugang, Nachweis
 @ karte zugangsbuch
@@ -18,3 +18,20 @@
 2. Wähl Monat, Jahr oder Lieferant mit Von und Bis.
 3. Klick auf „Als PDF“.
 = Mittelherkunft: Alle Mittel mit Aufteilung oder nur ein Topf.
+## Zahlen ansehen | Berichte › Statistiken | view_stats
+> Zahlen zur Bibliothek, ohne Schülernamen.
+~ Auswertung, Kennzahlen, Ausleihzahlen
+@ karte statistik
+- Gesamt, Freihand, LMF: Welcher Bestand gezählt wird.
+- Alle, Schuljahr, Monat: Welcher Zeitraum gezählt wird.
+- Aktivität pro Monat: Ausleihen und Rückgaben der letzten 12 Monate.
+- Überfällige Ausleihen: Wie viele und wie lange („Verteilung nach Dauer“). „Im Mahnwesen bearbeiten“ führt hin.
+* Oben stehen Gesamtbestand, aktuell verliehen, Zirkulationsquote sowie Verluste & Schäden mit dem Wiederbeschaffungswert.
+## Renner und Ladenhüter | Berichte › Statistiken › Renner oder Ladenhüter › Alle anzeigen | view_stats
+~ beliebt, meistausgeliehen, nie ausgeliehen
+@ karte renner
+- Renner: Die meistausgeliehenen Titel.
+- Ladenhüter: Seit über zwei Jahren nicht ausgeliehen.
+- Titel oder Autor suchen: In der ganzen Liste.
+- Nach Fachbereich filtern, Nach Systematik filtern: Grenzt die Liste ein.
+- Zurück zur Statistik: Der Pfeil oben links.

@@ -34,11 +34,16 @@ export function applyPathToState(path) {
 		appState.systematikReiter = 'signaturen';
 		return;
 	}
-	// Bestandsbücher und Bestellberichte sind Reiter von „Berichte“; ein alter Link führt dorthin.
-	if (path === '/bestandsbuecher' || path === '/bestellberichte') {
+	// Bestandsbücher, Bestellberichte und Statistiken sind Reiter von „Berichte“; ein alter Link
+	// führt dorthin.
+	const alterReiter = {
+		'/bestandsbuecher': 'zugangsbuch',
+		'/bestellberichte': 'bestellberichte',
+		'/statistiken': 'statistiken'
+	}[path];
+	if (alterReiter) {
 		uiStore.activeTab = 'berichte';
-		uiStore.requestedBerichteReiter =
-			path === '/bestellberichte' ? 'bestellberichte' : 'zugangsbuch';
+		uiStore.requestedBerichteReiter = alterReiter;
 		return;
 	}
 	const passenderBildschirm = Object.keys(pfadJeBildschirm).find(

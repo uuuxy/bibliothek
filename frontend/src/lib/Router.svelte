@@ -17,7 +17,6 @@
 	import Inventur from './components/inventur/Inventur.svelte';
 	import Medienkatalog from './components/katalog/Medienkatalog.svelte';
 	import Berichte from './components/berichte/Berichte.svelte';
-	import Statistik from './components/statistik/Statistik.svelte';
 	import Schuelerdatei from './components/leser/Schuelerdatei.svelte';
 	import Schulklassen from './components/leser/Schulklassen.svelte';
 	import KollegiumPortal from './components/portal/KollegiumPortal.svelte';
@@ -131,13 +130,6 @@
 		</div>
 	{:else if uiStore.activeTab === 'orders'}
 		<div class="w-full animate-fade-in"><Bestellwesen /></div>
-	{:else if uiStore.activeTab === 'stats'}
-		<!-- flex-1: die Statistik-Fläche reicht bis zum unteren Rand, auch wenn der Inhalt
-		     kürzer als der Viewport ist.
-		     min-h-0: ohne das behält der Flex-Item seine implizite min-height:auto und kann
-		     nicht unter seine Inhaltshöhe schrumpfen — das Dashboard könnte seine Karten dann
-		     nicht auf die Viewport-Höhe deckeln. -->
-		<div class="w-full flex-1 min-h-0 flex flex-col animate-fade-in"><Statistik /></div>
 	{:else if uiStore.activeTab === 'stats_detail'}
 		<div class="w-full animate-fade-in"><StatistikDetail /></div>
 	{:else if uiStore.activeTab === 'system-logs'}

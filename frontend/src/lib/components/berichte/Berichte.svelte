@@ -1,8 +1,11 @@
-<!-- @component Berichte — Zugangsbuch, Abgangsbuch und Bestellberichte unter einem Menüpunkt.
+<!-- @component Berichte — Zugangsbuch, Abgangsbuch, Bestellberichte und Statistiken unter einem
+     Menüpunkt.
 
-     Das gemeinsame Thema der Reiter: Jeder erzeugt ein Blatt für jemand anderen und ändert dabei
-     nichts. Bei seinem Vorgang bleibt, was eine Folgeaktion hat: der Fehlbestandsbericht (Knöpfe
-     „Gefunden“ und Löschen) in der Inventur, die Mahnungen im Mahnwesen.
+     Das gemeinsame Thema der Reiter: Jeder zeigt eine Auswertung und ändert dabei nichts; die
+     ersten drei erzeugen dazu ein Blatt für jemand anderen. Die Statistiken stehen hier und nicht
+     als eigener Menüpunkt, weil man sie im täglichen Betrieb kaum braucht. Bei seinem Vorgang
+     bleibt, was eine Folgeaktion hat: der Fehlbestandsbericht (Knöpfe „Gefunden“ und Löschen) in
+     der Inventur, die Mahnungen im Mahnwesen.
 
      Zugangs- und Abgangsbuch stehen nicht im Medienkatalog: Fachlich ist es der Bestand, aber ein
      Nachweis, den jemand ein- bis zweimal im Jahr zum Stichtag (15.3./15.9.) ausdruckt und
@@ -21,6 +24,7 @@
 	import BestellBerichte from '../bestellungen/BestellBerichte.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import Reiter from '../ui/Reiter.svelte';
+	import Statistik from '../statistik/Statistik.svelte';
 	import { BERICHTE_REITER } from './berichteReiter.js';
 
 	// Nur die Reiter, deren Routen das Konto öffnen darf: Der Menüpunkt öffnet mit jedem ihrer
@@ -73,5 +77,7 @@
 		/>
 	{:else if aktiv === 'bestellberichte'}
 		<BestellBerichte />
+	{:else if aktiv === 'statistiken'}
+		<Statistik />
 	{/if}
 </Seitenrahmen>

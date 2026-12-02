@@ -32,9 +32,9 @@ test.describe('Rolle Leitung', () => {
 		await expect(menuepunkt(page, 'Mahnwesen')).toBeVisible();
 		await expect(menuepunkt(page, 'Medienkatalog')).toBeVisible();
 
-		// „Statistiken" steht unter „Verwaltung" und ist ohne Aufklappen sichtbar; die Prüfung
-		// steht deshalb vor dem Klick auf „System".
-		await expect(menuepunkt(page, 'Statistiken')).toBeVisible();
+		// „Berichte“ mit den Statistiken steht unter „Verwaltung“ und ist ohne Aufklappen sichtbar;
+		// die Prüfung steht deshalb vor dem Klick auf „System“.
+		await expect(menuepunkt(page, 'Berichte')).toBeVisible();
 
 		// Die Gruppe „System" ist zugeklappt (so gebaut) — dort stehen die übrigen Punkte,
 		// um die es hier geht. Also aufklappen und DANN hinsehen: Die Prüfung soll den

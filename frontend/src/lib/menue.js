@@ -1,4 +1,4 @@
-import { BERICHTE_RECHTE } from './components/berichte/berichteReiter.js';
+import { BERICHTE_RECHTE, BERICHTE_REITER } from './components/berichte/berichteReiter.js';
 import { DRUCK_RECHTE } from './components/etiketten/druckCenterReiter.js';
 import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
 
@@ -59,17 +59,16 @@ export function darfSehen(item, currentUser) {
 }
 
 /**
- * Die Tab-IDs, die dieser Benutzer laut Navigation öffnen darf.
+ * Die Tab-IDs, die dieser Benutzer laut Navigation öffnen darf, und die Reiter von „Berichte“, die
+ * er öffnen darf: Die Detailseite der Statistik erbt die Regel ihres Reiters, nicht die des
+ * Menüpunkts, den auch die Rechte der Bücher und der Bestellungen öffnen.
  * @param {any} currentUser
  * @returns {Set<string>}
  */
 export function erlaubteBildschirme(currentUser) {
-	return new Set(
-		menueGruppen
-			.flatMap((g) => g.items)
-			.filter((i) => darfSehen(i, currentUser))
-			.map((i) => i.id)
-	);
+	const menuepunkte = menueGruppen.flatMap((g) => g.items).filter((i) => darfSehen(i, currentUser));
+	const reiter = BERICHTE_REITER.filter((r) => hatRecht(currentUser, r.recht));
+	return new Set([...menuepunkte, ...reiter].map((x) => x.id));
 }
 
 /**
@@ -145,10 +144,9 @@ export const menueGruppen = [
 			{ id: 'graduates', label: 'Abgänger', icon: 'academic-cap', permission: 'view_graduates' },
 			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permission: 'view_orders' },
 			{ id: 'inventory', label: 'Inventur', icon: 'clipboard', permission: 'inventory_scan' },
-			// Statistiken und Berichte stehen hier und nicht unter „System“: Die Gruppe ist beim Laden
-			// zugeklappt (Seitenleiste.svelte), und ihr Name kündigt weder Zahl noch Nachweis an.
-			{ id: 'stats', label: 'Statistiken', icon: 'chart-bar', permission: 'view_stats' },
-			// Was ein Blatt zum Ausdrucken erzeugt: Zugangsbuch, Abgangsbuch, Bestellberichte.
+			// Die Auswertungen, die nichts ändern: Zugangsbuch, Abgangsbuch, Bestellberichte und
+			// Statistiken. Hier und nicht unter „System“: Die Gruppe ist beim Laden zugeklappt
+			// (Seitenleiste.svelte), und ihr Name kündigt weder Zahl noch Nachweis an.
 			{ id: 'berichte', label: 'Berichte', icon: 'file-text', permissions: BERICHTE_RECHTE }
 		]
 	},

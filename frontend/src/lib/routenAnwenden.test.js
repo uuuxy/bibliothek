@@ -75,7 +75,8 @@ describe('Adresse → Bildschirm: Berichte', () => {
 
 	it.each([
 		['/bestandsbuecher', 'zugangsbuch'],
-		['/bestellberichte', 'bestellberichte']
+		['/bestellberichte', 'bestellberichte'],
+		['/statistiken', 'statistiken']
 	])('%s öffnet „Berichte“ mit dem Reiter %s', (adresse, reiter) => {
 		applyPathToState(adresse);
 		expect(uiStore.activeTab).toBe('berichte');

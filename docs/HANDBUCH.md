@@ -237,14 +237,6 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 
 ---
 
-## Statistiken
-
-Überfällige Geräte stehen im Mahnwesen, nicht in der Verteilung nach Dauer. Ein **Ladenhüter** hat
-ein Exemplar im Bestand und keine offene Ausleihe. Ein bestelltes Buch zählt erst zum Bestand, wenn
-es eingetroffen ist. (§11)
-
----
-
 ## Berichte
 
 - Das **Zugangsbuch** nennt Eingangsdatum, Titel, Anzahl, Barcodes und Lieferant, das
@@ -258,6 +250,9 @@ es eingetroffen ist. (§11)
   welchem Geld sie bezahlt wurden (§13).
 - Die **Bestellberichte** stehen in Blöcken je Topf mit eigener Summe und der Gesamtsumme darunter.
   Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt Euro. (§7)
+- Die **Statistiken** sind der vierte Reiter. Überfällige Geräte stehen im Mahnwesen, nicht in der
+  Verteilung nach Dauer. Ein **Ladenhüter** hat ein Exemplar im Bestand und keine offene Ausleihe.
+  Ein bestelltes Buch zählt erst zum Bestand, wenn es eingetroffen ist. (§11)
 
 ---
 
