@@ -100,9 +100,6 @@ var phantomBestand = map[string]int{
 	"internal/repository/vormerkung_nachruecken.go:sperreAbholfach": 1,
 	// Sperre der Exemplare beider Titel vor dem Zusammenführen. Null Zeilen heißt, keiner hat eines.
 	"internal/repository/titel_zusammenfuehren.go:verschiebeTitelZeilen": 1,
-	// Upsert der Zeile im Warenkorb beim Zusammenführen zweier Titel. Null Zeilen heißt, die Quelle
-	// lag nicht im Warenkorb, der Normalfall; einen Erfolg meldet niemand.
-	"internal/repository/warenkorb.go:legeWarenkorbZusammen": 1,
 	// Räumt eine abgelaufene Vormerkung auf demselben Exemplar ab; null Zeilen heißt, es gab keine.
 	"internal/repository/vormerkung_theke.go:StelleVormerkungBereit": 1,
 	// Legt das Passbild an oder ersetzt es: Die Anweisung trifft immer genau eine Zeile.

@@ -173,11 +173,12 @@ const sqlWarenkorbZusammenlegen = `
 		                       ELSE warenkorb.preis_vorschlag END`
 
 // legeWarenkorbZusammen gibt beim Zusammenführen zweier Titel die Zeile der Quelle dem Ziel. Die
-// der Quelle fällt danach mit ihr (ON DELETE CASCADE).
-func legeWarenkorbZusammen(ctx context.Context, tx pgx.Tx, ziel, quelle string) error {
-	// Null Zeilen heißt, die Quelle lag nicht im Warenkorb, der Normalfall.
-	if _, err := tx.Exec(ctx, sqlWarenkorbZusammenlegen, ziel, quelle, HoechsteMengeJePosition); err != nil {
-		return fmt.Errorf("warenkorb zusammenlegen: %w", err)
+// der Quelle fällt danach mit ihr (ON DELETE CASCADE). Es meldet, ob die Quelle im Warenkorb lag;
+// null Zeilen sind der Normalfall.
+func legeWarenkorbZusammen(ctx context.Context, tx pgx.Tx, ziel, quelle string) (bool, error) {
+	tag, err := tx.Exec(ctx, sqlWarenkorbZusammenlegen, ziel, quelle, HoechsteMengeJePosition)
+	if err != nil {
+		return false, fmt.Errorf("warenkorb zusammenlegen: %w", err)
 	}
-	return nil
+	return tag.RowsAffected() > 0, nil
 }

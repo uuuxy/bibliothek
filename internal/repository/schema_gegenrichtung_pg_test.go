@@ -188,8 +188,9 @@ var fkAktionenBestand = []string{
 	"SET NULL  schadensfaelle.bescheid_id -> schadensersatz_bescheide",
 	// Befragt: Fällt ein Titel, fällt seine Zeile im Warenkorb mit; bestellen lässt sich nur, was
 	// es gibt. Titel löschen zwei Wege: der Papierkorb (LoescheTitel) und das Zusammenführen, das
-	// die Zeile der Quelle vorher dem Ziel gibt (legeWarenkorbZusammen). Beide senden „bestellstand“,
-	// und der Warenkorb der übrigen Fenster lädt darauf neu. Das Protokoll nennt den Titel; die
+	// die Zeile der Quelle vorher dem Ziel gibt (legeWarenkorbZusammen). Der Papierkorb sendet
+	// „bestellstand“, das Zusammenführen „warenkorb“, wenn die Quelle im Warenkorb lag; der Warenkorb
+	// der übrigen Fenster lädt auf beide neu. Das Protokoll nennt den Titel; die
 	// Zeile des Warenkorbs ist ein Merkzettel und steht in keinem Protokoll.
 	"CASCADE  warenkorb.titel_id -> buecher_titel",
 }

@@ -54,6 +54,9 @@ func (t *Tueren) FuehreTitelZusammen() http.HandlerFunc {
 		if erg.Bestellpositionen > 0 {
 			t.MeldeBestellstand()
 		}
+		if erg.Warenkorb {
+			t.MeldeWarenkorb()
+		}
 		// Das Protokoll der Verwaltung nennt, welcher Titel in welchem aufging; den Rückweg mit
 		// allen gewanderten Zeilen schreibt die Transaktion in audit_log.
 		t.ProtokolliereVerwaltung(r.Context(), "TITEL_ZUSAMMENGEFUEHRT", map[string]any{

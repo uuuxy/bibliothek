@@ -47,3 +47,34 @@ func TestTitelZusammenfuehren_SignalNurMitBestellung(t *testing.T) {
 		}
 	}
 }
+
+// Lag der aufgelöste Titel im Warenkorb, holen die übrigen Fenster den Warenkorb neu: Sie zeigten
+// sonst die Zeile eines Titels, den es nicht mehr gibt, und ihr Bestellen scheiterte daran.
+func TestTitelZusammenfuehren_SignalWarenkorb(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	broker, signale := tuertest.BeobachteLeitung(t)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}, Broker: broker}}
+	bearbeiter := testdaten.LegeBearbeiterAn(t, pool)
+	ziel := testdaten.LegeTitelAn(t, pool, "Chemie 8")
+	imWarenkorb := testdaten.LegeTitelAn(t, pool, "Chemie 8 im Warenkorb")
+	nichtImWarenkorb := testdaten.LegeTitelAn(t, pool, "Chemie 8 nicht im Warenkorb")
+	testdaten.LegeInWarenkorb(t, pool, imWarenkorb)
+
+	for _, s := range []struct {
+		name, quelle string
+		signale      int
+	}{
+		{"nicht im Warenkorb", nichtImWarenkorb, 0},
+		{"im Warenkorb", imWarenkorb, 1},
+	} {
+		rec := tuertest.RufeAlsAdmin(t, bearbeiter, srv.FuehreTitelZusammen(), http.MethodPost,
+			"/api/buecher/titel/"+ziel+"/zusammenfuehren", `{"quelle_id":"`+s.quelle+`"}`, map[string]string{"id": ziel})
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: Status %d: %s", s.name, rec.Code, rec.Body.String())
+		}
+		if n := signale("warenkorb"); n != s.signale {
+			t.Errorf("%s: %d Signale warenkorb, erwartet %d", s.name, n, s.signale)
+		}
+	}
+}
