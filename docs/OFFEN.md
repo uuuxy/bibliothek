@@ -118,7 +118,7 @@ Nur, was kein Test leisten kann.
 - [x] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
 - [x] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
 - [x] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
-- [ ] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
+- [x] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
 - [ ] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
 - [ ] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
 
@@ -194,14 +194,6 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
-
-### 5.229 Zettel der Hilfe im schmalen Fenster
-
-Ein Zettel bricht nicht um (`whitespace-nowrap`, `HilfeStrecke.svelte`) und wird am Rand des Bilds
-abgeschnitten, wenn er breiter ist. Gemessen am 02.12.2026 über alle 180 Zettel: bei 400 px ragt einer um
-11 px hinaus („Bibliothek oder Lernmittel, dazu die Signatur“, Blatt „Titel anlegen“), bei 360 px um 51 px
-und zwei weitere um 1 px, bei 320 px sind es sieben. Vorschlag: höchstens so breit wie das Bild, darin
-umbrechen; an breiteren Fenstern ändert sich nichts. Nächster Schritt: auf Auftrag.
 
 ### 5.230 Konto ganz ohne Recht
 

@@ -6,7 +6,7 @@
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import { bildAdresse } from './hilfeBilder.js';
-	import { berechneLage } from './streckenLage.js';
+	import { berechneLage, RAND } from './streckenLage.js';
 
 	/**
 	 * @type {{
@@ -106,8 +106,11 @@
 			{/if}
 		</div>
 		{#if lage.zettel}
+			<!-- Höchstens so breit wie das Bild, darin bricht er um: Ganz zu lesen geht vor einer Zeile
+			     (M3 Tooltips: „Avoid wrapping text to multiple lines“). -->
 			<span
-				class="zettel pointer-events-none absolute top-0 left-0 rounded-lg bg-primary px-3 py-1.5 text-label-large whitespace-nowrap text-on-primary"
+				class="zettel pointer-events-none absolute top-0 left-0 rounded-lg bg-primary px-3 py-1.5 text-label-large text-on-primary"
+				style:max-width={rahmenBreite > 0 ? `${rahmenBreite - 2 * RAND}px` : undefined}
 				data-seite={lage.zettel.seite}
 				style:transform="translate({lage.zettel.x}px, {lage.zettel.y}px)"
 				style:--spitze="{lage.zettel.spitze}px"
