@@ -39,10 +39,8 @@
 
 	// Hinter der Sperre nach Inaktivität beantwortet der Server nichts: Die Abrufe ruhen.
 	$effect(() => {
-		if (!authStore.isLoggedIn || !authStore.currentUser || leerlaufSperre.gesperrt) {
-			uiStore.pendingReservierungen = 0;
-			return;
-		}
+		if (!authStore.isLoggedIn || !authStore.currentUser || leerlaufSperre.gesperrt) return;
+		// Das Aufräumen nimmt die Zahlen an der Seitenleiste mit (hintergrundAbrufe).
 		return starteHintergrundAbrufe(authStore.currentUser);
 	});
 
