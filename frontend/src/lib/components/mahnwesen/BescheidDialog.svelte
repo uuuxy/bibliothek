@@ -127,7 +127,7 @@
 			/>
 
 			<div
-				class="flex flex-wrap items-end justify-between gap-4 border-t border-outline-variant pt-4"
+				class="flex flex-wrap items-start justify-between gap-4 border-t border-outline-variant pt-4"
 			>
 				<Datumsfeld
 					id="bescheid-frist"

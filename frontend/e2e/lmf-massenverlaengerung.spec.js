@@ -66,6 +66,20 @@ test('LMF-Massenverlängerung: global extend verlängert genau die Klassen-Ausle
 	const dateStr = futureDate.toISOString().split('T')[0];
 	await page.getByLabel('Neues Rückgabedatum').fill(dateStr);
 
+	// Klasse, Datum und Knopf stehen auf einer Linie. Die Zeile richtete am unteren Rand aus, und
+	// unter dem Datumsfeld steht „TT.MM.JJJJ“: Es stand 22 px höher als die beiden (OFFEN 5.218).
+	const oben = async (/** @type {import('@playwright/test').Locator} */ l) =>
+		(await l.boundingBox())?.y ?? -1;
+	const zeile = [
+		await oben(page.getByRole('combobox', { name: 'Klasse' })),
+		await oben(page.getByLabel('Neues Rückgabedatum')),
+		await oben(page.getByRole('button', { name: /verlängern/i }))
+	];
+	expect(
+		Math.max(...zeile) - Math.min(...zeile),
+		`Oberkanten ${zeile.join(', ')}`
+	).toBeLessThanOrEqual(1);
+
 	await page.getByRole('button', { name: /verlängern/i }).click();
 	// Rückfrage und Erfolgsmeldung sind seit 08.09.2026 M3-Dialog und Toast, keine
 	// Browser-Dialoge mehr.

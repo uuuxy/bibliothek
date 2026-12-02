@@ -86,7 +86,7 @@
 	</div>
 
 	<Pflichthinweis />
-	<div class="flex items-end gap-4 flex-wrap">
+	<div class="flex items-start gap-4 flex-wrap">
 		<div class="grid gap-y-1.5">
 			<label for="extendKlasse" class="text-sm font-medium text-on-surface-variant">Klasse</label>
 			<Select
@@ -108,7 +108,7 @@
 			hint={datumFehlt ? 'Bitte das neue Rückgabedatum eintragen' : ''}
 		/>
 
-		<Button onclick={verlaengereAlle} disabled={isExtending || !klasse.trim()} class="px-6">
+		<Button onclick={verlaengereAlle} disabled={isExtending || !klasse.trim()} class="mt-6.5 px-6">
 			{isExtending ? 'Wird verarbeitet …' : 'Klassen-LMF global verlängern'}
 		</Button>
 	</div>

@@ -104,7 +104,7 @@ Nur, was kein Test leisten kann.
 - [x] Gedankenstrich in PDF, Mail und Protokoll des Servers: dieselbe Regel wie in
   Oberfläche und Meldungen.
 - [x] Hilfe: die übrigen Kapitel am Programm prüfen, bebildern und zuschalten. (5.217)
-- [ ] Einstellungen → LMF-Aktionen: „Neues Rückgabedatum“ steht höher als „Klasse“ und der
+- [x] Einstellungen → LMF-Aktionen: „Neues Rückgabedatum“ steht höher als „Klasse“ und der
   Knopf. (5.218)
 - [x] Einstellungen → Ausleihe & Fristen: Der Hinweis zum Ferien-Leseclub verschweigt, dass
   Schulbücher ausgenommen sind. (5.219)
@@ -149,14 +149,6 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
 die Übernahme aus Littera mit.
-
-### 5.218 Datumsfeld neben Auswahl und Knopf steht zu hoch
-
-In „LMF-Verlängerung für eine Klasse“ steht das Feld „Neues Rückgabedatum“ 22 px über „Klasse“ und
-über dem Knopf: Die Zeile richtet alle am unteren Rand aus (`items-end`, `LMFVerlaengerung.svelte`),
-und unter dem Datumsfeld steht noch „TT.MM.JJJJ“. Dieselbe Form haben die Zeilen mit Datumsfeld in
-`Bestandsbuch.svelte` und `BescheidDialog.svelte`. Nächster Schritt: alle drei am Programm ansehen,
-ein Bild vorher und nachher zeigen, dann überall gleich ausrichten.
 
 ### 5.223 Aufnahmeskripte der Hilfe
 

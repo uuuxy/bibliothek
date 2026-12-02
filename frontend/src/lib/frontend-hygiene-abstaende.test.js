@@ -22,7 +22,12 @@ const AUSNAHMEN = {
 	'src/lib/components/ui/Kaestchen.svelte': ['-m-2.75'],
 	// Der Hinweis unter einem Kästchen beginnt unter seiner Beschriftung: Kästchen 18 dp und die
 	// Lücke von 12 dp in ui/Kaestchen.
-	'src/inventur/lib/components/admin/BuchEingabefelderKategorisierung.svelte': ['pl-7.5']
+	'src/inventur/lib/components/admin/BuchEingabefelderKategorisierung.svelte': ['pl-7.5'],
+	// Der Knopf steht auf der Linie der Felder daneben, deren Eingabe unter der Beschriftung (20 dp)
+	// und der Lücke (6 dp) beginnt; die Zeile richtet oben aus, damit der Hinweis unter dem
+	// Datumsfeld sie nicht verschiebt.
+	'src/lib/components/bestand/Bestandsbuch.svelte': ['mt-6.5'],
+	'src/lib/components/einstellungen/LMFVerlaengerung.svelte': ['mt-6.5']
 };
 
 const ABSTAND =
