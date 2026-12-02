@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -13,16 +14,18 @@ import (
 // Datenbank eine abbricht. Die Funktionen nehmen eine Transaktion und keinen Pool: Am Pool
 // endete die Sperre mit der Anweisung.
 
-// SperreLeserzeile sperrt die Zeile des Lesers bis zum Ende der Transaktion. Zwei Buchungen
-// für denselben Leser laufen so nacheinander, und das Ausleihlimit zählt keine Ausleihe, die
-// eine andere Transaktion gerade schreibt. ErrLeserNichtGefunden heißt: Er liegt im Papierkorb. Das
-// Löschen hält dieselbe Zeile; wer darauf gewartet hat, hat den Leser vorher noch gesehen.
-func SperreLeserzeile(ctx context.Context, tx pgx.Tx, leserID string) error {
-	tag, err := tx.Exec(ctx, "SELECT id FROM leser WHERE id = $1 AND deleted_at IS NULL FOR UPDATE", leserID)
-	if err == nil && tag.RowsAffected() == 0 {
-		return ErrLeserNichtGefunden
+// SperreLeserzeile sperrt die Zeile des Lesers bis zum Ende der Transaktion und liefert, was
+// darunter an ihm steht. Zwei Buchungen für denselben Leser laufen so nacheinander, und das
+// Ausleihlimit zählt keine Ausleihe, die eine andere Transaktion gerade schreibt. Wer auf die
+// Sperre gewartet hat, hat den Leser vorher gelesen; Löschen, Sperren und Anonymisieren halten
+// dieselbe Zeile, und erst der Stand hier zeigt, was sie geschrieben haben.
+// ErrLeserNichtGefunden heißt: Er liegt im Papierkorb.
+func SperreLeserzeile(ctx context.Context, tx pgx.Tx, leserID string) (LeserSperrStand, error) {
+	st, err := SperreLeserZeileMitStand(ctx, tx, leserID)
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && st.Geloescht) {
+		return st, ErrLeserNichtGefunden
 	}
-	return err
+	return st, err
 }
 
 // SperreLeserzeilen sperrt die Zeilen mehrerer Leser in der Reihenfolge ihrer Kennungen.

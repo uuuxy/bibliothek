@@ -168,7 +168,7 @@ func sperreNachbuchLeser(ctx context.Context, tx pgx.Tx, l *nachbuchLage) error 
 	if l.leser == nil {
 		return nil
 	}
-	err := sperreAktivenLeser(ctx, tx, l.leser.ID)
+	err := sperreAktivenLeser(ctx, tx, l.leser)
 	if errors.Is(err, ErrNichtGefunden) && l.eintrag.Absicht == NachbuchAbsichtRueckgabe {
 		return nil
 	}

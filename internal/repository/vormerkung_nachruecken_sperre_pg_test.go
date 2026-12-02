@@ -30,7 +30,7 @@ func TestNachruecken_GesperrteLeserzeileUeberspringtDenAeltestenNicht(t *testing
 
 	theke := beginne(t, pool)
 	defer db.Verwerfe(ctx, theke)
-	if err := SperreLeserzeile(ctx, theke, aelteste); err != nil {
+	if _, err := SperreLeserzeile(ctx, theke, aelteste); err != nil {
 		t.Fatalf("Leserzeile sperren: %v", err)
 	}
 

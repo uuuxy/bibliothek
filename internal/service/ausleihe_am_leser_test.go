@@ -240,8 +240,8 @@ func TestZaehleAktiveAusleihen_NichtSchuelerZaehltNull(t *testing.T) {
 	svc, _, mock := newVorgangDienst(t, nil)
 	defer mock.Close()
 	tx := beginneTx(t, mock)
-	mock.ExpectExec("SELECT id FROM leser WHERE id = \\$1 AND deleted_at IS NULL FOR UPDATE").
-		WithArgs("l1").WillReturnResult(pgxmock.NewResult("SELECT", 1))
+	mock.ExpectQuery("FROM leser WHERE id = \\$1 FOR UPDATE").WithArgs("l1").
+		WillReturnRows(pgxmock.NewRows([]string{"art", "geloescht", "anonymisiert", "gesperrt", "von_hand", "grund"}).AddRow("lehrkraft", false, false, false, false, ""))
 
 	count, err := svc.zaehleAktiveSchuelerAusleihen(context.Background(), tx,
 		lehrkraftVorgang("l1"))
@@ -260,8 +260,8 @@ func TestZaehleAktiveAusleihen_SchuelerWirdGesperrtUndGezaehlt(t *testing.T) {
 	tx := beginneTx(t, mock)
 
 	// Row-Level-Lock gegen parallele Scans, dann Zählung ohne LMF-Titel.
-	mock.ExpectExec("SELECT id FROM leser WHERE id = \\$1 AND deleted_at IS NULL FOR UPDATE").
-		WithArgs("s1").WillReturnResult(pgxmock.NewResult("SELECT", 1))
+	mock.ExpectQuery("FROM leser WHERE id = \\$1 FOR UPDATE").WithArgs("s1").
+		WillReturnRows(pgxmock.NewRows([]string{"art", "geloescht", "anonymisiert", "gesperrt", "von_hand", "grund"}).AddRow("schueler", false, false, false, false, ""))
 	mock.ExpectQuery("SELECT COUNT").WithArgs("s1").
 		WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(3))
 
