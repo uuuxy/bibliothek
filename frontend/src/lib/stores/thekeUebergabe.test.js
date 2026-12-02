@@ -16,6 +16,7 @@ import { bescheideStore } from './bescheide.svelte.js';
 import { bestaetigen, bestaetigungStore } from './bestaetigung.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 import { appState } from '../../inventur/lib/store.svelte.js';
+import { offlineSync } from './offlineSync.svelte.js';
 import { istGewaehlt, schalteAuswahlUm } from '../../inventur/lib/buecherAuswahl.svelte.js';
 
 // Der Bedienerwechsel an der Theke.
@@ -138,6 +139,20 @@ describe('Theken-Übergabe', () => {
 		} finally {
 			uiStore.verlassenSperre = null;
 			uiStore.blockierterWechsel = null;
+		}
+	});
+
+	// Die Warteschlange ohne Netz bleibt liegen, ihre nächste Portion ginge ohne Sitzung hinaus. Hinter
+	// dem Inaktivitäts-Wächter arbeitet dieselbe Person weiter, die Runde läuft.
+	it('Abmelden beendet die laufende Nachbuch-Runde, der Inaktivitäts-Wächter nicht', () => {
+		const beende = vi.spyOn(offlineSync, 'beendeRunde');
+		try {
+			leerlaufSperre.thekeLeeren();
+			expect(beende).not.toHaveBeenCalled();
+			authStore.handleLogout();
+			expect(beende).toHaveBeenCalledOnce();
+		} finally {
+			beende.mockRestore();
 		}
 	});
 

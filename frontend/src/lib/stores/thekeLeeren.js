@@ -14,6 +14,7 @@ import { bescheideStore } from './bescheide.svelte.js';
 import { bestaetigungStore } from './bestaetigung.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
 import { nachbuchMeldungen } from './nachbuchMeldungen.svelte.js';
+import { offlineSync } from './offlineSync.svelte.js';
 import { omniboxStore } from './omnibox.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
@@ -83,6 +84,8 @@ export function leereBeimAbmelden() {
 	bescheideStore.verwirf();
 	// Ein Konto ohne das Recht zu bestellen sähe sonst im Bestellbedarf den Warenkorb des vorigen.
 	warenkorb.verwirf();
+	// Die Warteschlange ohne Netz bleibt für die nächste Anmeldung liegen; ihre laufende Runde endet.
+	offlineSync.beendeRunde();
 	beginneKatalogVorn();
 	beginneSystematikVorn();
 	uiStore.requestedBerichteReiter = null;

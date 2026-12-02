@@ -30,6 +30,11 @@ function erzeugeOfflineSync() {
 		}
 	}
 
+	// Abmelden beendet die Runde nach der Portion, die schon unterwegs ist: Die nächste ginge ohne
+	// Sitzung hinaus. Die Sperre nach Inaktivität beendet sie nicht, sie wartet die Runde ab.
+	let stand = 0;
+	const beendeRunde = () => stand++;
+
 	// Verschickt einen Batch und verarbeitet dessen Ergebnisse. Liefert false, wenn der
 	// Sync abbrechen soll (kompletter Batch-Fehler wie 502, oder Netzwerkfehler).
 	//
@@ -40,6 +45,7 @@ function erzeugeOfflineSync() {
 	// Minute ins Leere, und der Zähler im Band sagt nur „noch nicht im System", nicht „geht
 	// so nicht mehr". Deshalb merkt sich der Store solche Antworten, und das Band sagt sie an.
 	async function sendeBatch(payload, batchItems, queueLength) {
+		const standVorher = stand;
 		try {
 			const res = await apiClient.post('/api/action/nachbuchen', payload);
 			if (!res.ok) {
@@ -53,7 +59,9 @@ function erzeugeOfflineSync() {
 
 			const antwort = await res.json();
 			const { pruefen, weiter } = await verarbeiteNachbuchErgebnisse(antwort, batchItems);
-			meldeZuPruefende(pruefen);
+			// Nach dem Abmelden nennte die Ansage am Anmeldebildschirm, für wen ein Buch ins Abholfach
+			// gehört. Das nächste Konto mit Theken-Recht liest es in der Meldung des Servers.
+			if (stand === standVorher) meldeZuPruefende(pruefen);
 			await zaehleNeu();
 			if (!weiter) return false;
 
@@ -99,6 +107,7 @@ function erzeugeOfflineSync() {
 	}
 
 	async function sendeRunden() {
+		const standBeimStart = stand;
 		let syncedAny = false;
 
 		while (!netzLage.offline) {
@@ -111,7 +120,7 @@ function erzeugeOfflineSync() {
 				warteschlangeFehler = true;
 				break;
 			}
-			if (q.length === 0) break;
+			if (q.length === 0 || stand !== standBeimStart) break;
 
 			// ladeWarteschlange liefert nach Scan-Zeitpunkt geordnet.
 			//
@@ -235,6 +244,7 @@ function erzeugeOfflineSync() {
 		},
 		zaehleNeu,
 		starteAbgleich,
+		beendeRunde,
 		exportiereWarteschlange,
 		importiereWarteschlange,
 		init
