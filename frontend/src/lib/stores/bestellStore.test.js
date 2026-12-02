@@ -333,6 +333,22 @@ describe('bestellStore.submitOrder', () => {
 		expect(bestellPayload(apiPostMock).items[0].menge).toBe(4);
 	});
 
+	// Lehnt der Server die Änderung ab, zeigt das Fenster wieder seinen Stand. Bestellt wird erst
+	// auf den nächsten Klick: nicht, was eben abgelehnt wurde, und nichts, was niemand gesehen hat.
+	it('bestellt nicht, wenn eine Änderung am Warenkorb scheitert', async () => {
+		bestellAntwort({ status: 'success', message: 'ok' });
+		imKorb(zeile('t1'));
+		vi.mocked(apiClient.patch).mockResolvedValueOnce(
+			/** @type {any} */ (new Response(JSON.stringify({ error: 'Zu viele' }), { status: 400 }))
+		);
+		void warenkorb.aendere(bestellStore.cart[0], { menge: 300 });
+
+		await bestellStore.submitOrder();
+		expect(hatBestellungGesendet(apiPost)).toBe(false);
+		expect(bestellStore.cart.map((z) => z.menge)).toEqual([1]);
+		expect(bestellStore.submitting).toBe(false);
+	});
+
 	it('unterdrückt generate_barcodes, wenn der globale Schalter aus ist', async () => {
 		bestellAntwort({ status: 'success' });
 		bestellStore.attachBarcodes = false;

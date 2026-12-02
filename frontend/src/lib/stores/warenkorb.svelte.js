@@ -21,10 +21,23 @@ class Warenkorb {
 	/** @type {Promise<unknown>} */
 	#reihe = Promise.resolve();
 	#offen = 0;
+	// Die Änderungen darunter; das Laden verliert nichts, wenn die Seite geht.
+	#schreibend = 0;
+	#gescheitert = 0;
 	/** Ein Laden, das noch wartet; ein weiteres Signal hängt sich daran. @type {Promise<boolean> | null} */
 	#ladenWartet = null;
 	// Wechselt beim Verwerfen: Eine Antwort auf eine Anfrage davor gilt nicht mehr.
 	#stand = 0;
+
+	constructor() {
+		// Was noch unterwegs ist, verwürfe ein Neuladen oder Schließen ohne Meldung; der Browser
+		// fragt deshalb vorher, wie bei der Warteschlange ohne Netz (offlineSync.svelte.js).
+		if (typeof window !== 'undefined') {
+			window.addEventListener('beforeunload', (e) => {
+				if (this.#schreibend > 0) e.preventDefault();
+			});
+		}
+	}
 
 	/** Lädt den Warenkorb. Scheitert es, bleibt der Stand stehen; false sagt es abonniereNeuladen. */
 	lade() {
@@ -73,9 +86,20 @@ class Warenkorb {
 		this.positionen = this.positionen.filter((p) => !titelIds.has(p.id));
 	}
 
-	/** Wartet, bis alles angekommen ist, was bisher hinausging: Eine Bestellung trägt den Stand. */
+	/**
+	 * Wartet, bis alles angekommen ist, was hinausging, auch das Neuladen nach einer gescheiterten
+	 * Änderung: Eine Bestellung trägt den Stand. false heißt, inzwischen ist eine Änderung
+	 * gescheitert, und das Fenster zeigt wieder den Stand des Servers; bestellt wird dann nicht.
+	 * @returns {Promise<boolean>}
+	 */
 	async abgeschlossen() {
-		await this.#reihe;
+		const vorher = this.#gescheitert;
+		let reihe;
+		do {
+			reihe = this.#reihe;
+			await reihe;
+		} while (reihe !== this.#reihe);
+		return this.#gescheitert === vorher;
 	}
 
 	/** Hört auf die Signale; liefert die Abmeldung. */
@@ -86,9 +110,16 @@ class Warenkorb {
 		return () => abmeldungen.forEach((abmelden) => abmelden());
 	}
 
-	/** Vergisst den Warenkorb, etwa beim Abmelden: Das nächste Konto lädt ihn selbst. */
+	/**
+	 * Vergisst den Warenkorb, etwa beim Abmelden: Das nächste Konto lädt ihn selbst. Was noch
+	 * angereiht ist, geht nicht mehr hinaus, es liefe unter der nächsten Anmeldung.
+	 */
 	verwirf() {
 		this.#stand++;
+		this.#reihe = Promise.resolve();
+		this.#ladenWartet = null;
+		this.#offen = 0;
+		this.#schreibend = 0;
 		this.positionen = [];
 	}
 
@@ -102,22 +133,31 @@ class Warenkorb {
 	#stelleAn(anfrage, schreibt) {
 		const stand = this.#stand;
 		this.#offen++;
-		const lauf = this.#reihe.then(anfrage).then(
-			(liste) => {
-				const zuletzt = --this.#offen === 0 && stand === this.#stand;
-				if (zuletzt && Array.isArray(liste)) this.#uebernimm(liste);
-				return true;
-			},
-			(/** @type {any} */ e) => {
-				this.#offen--;
-				if (schreibt && stand === this.#stand) {
-					// apiPost und apiDelete zeigen ihre Meldung selbst (handled), die Änderung nicht.
-					if (!e?.handled) snackbars.addToast(fehlertext(e), 'error');
-					void this.lade();
+		if (schreibt) this.#schreibend++;
+		// Nach dem Verwerfen zählt eine Anfrage nicht mehr; die Zähler gehören dem neuen Stand.
+		const zuletzt = () => {
+			if (stand !== this.#stand) return false;
+			if (schreibt) this.#schreibend--;
+			return --this.#offen === 0;
+		};
+		const lauf = this.#reihe
+			.then(() => (stand === this.#stand ? anfrage() : null))
+			.then(
+				(liste) => {
+					if (zuletzt() && Array.isArray(liste)) this.#uebernimm(liste);
+					return true;
+				},
+				(/** @type {any} */ e) => {
+					if (schreibt && stand === this.#stand) {
+						this.#gescheitert++;
+						// apiPost und apiDelete zeigen ihre Meldung selbst (handled), die Änderung nicht.
+						if (!e?.handled) snackbars.addToast(fehlertext(e), 'error');
+						void this.lade();
+					}
+					zuletzt();
+					return false;
 				}
-				return false;
-			}
-		);
+			);
 		this.#reihe = lauf;
 		return lauf;
 	}

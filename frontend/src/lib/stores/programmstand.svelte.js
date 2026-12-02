@@ -103,7 +103,7 @@ export class Programmstand {
 		}
 		this.#ladeNeu();
 		// Hält die Rückfrage zu ungespeicherten Eingaben das Neuladen an (verlassenSchutz,
-		// offlineSync), steht der Knopf wieder bereit.
+		// offlineSync, warenkorb), steht der Knopf wieder bereit.
 		this.laedt = false;
 	}
 }
