@@ -5,7 +5,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const beendeNachbuch = vi.fn();
 const nachbuch = { init: vi.fn(() => beendeNachbuch) };
 vi.mock('./nachbuchMeldungen.svelte.js', () => ({ nachbuchMeldungen: nachbuch }));
-vi.mock('./offlineSync.svelte.js', () => ({ offlineSync: { init: vi.fn() } }));
+const ruheNachbuchen = vi.fn();
+vi.mock('./offlineSync.svelte.js', () => ({ offlineSync: { init: vi.fn(() => ruheNachbuchen) } }));
 vi.mock('./uiStore.svelte.js', () => ({
 	uiStore: {
 		fetchPendingReservierungen: vi.fn(),
@@ -19,7 +20,7 @@ const { starteHintergrundAbrufe } = await import('./hintergrundAbrufe.svelte.js'
 describe('Hintergrund-Abrufe', () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it('das Aufräumen beendet das Abo der Nachbuch-Zahl', () => {
+	it('das Aufräumen beendet das Abo der Nachbuch-Zahl und lässt das Nachbuchen ruhen', () => {
 		const aufraeumen = starteHintergrundAbrufe({
 			rolle: 'helfer',
 			permissions: ['perform_actions']
@@ -28,6 +29,7 @@ describe('Hintergrund-Abrufe', () => {
 
 		aufraeumen();
 		expect(beendeNachbuch).toHaveBeenCalledOnce();
+		expect(ruheNachbuchen).toHaveBeenCalledOnce();
 	});
 
 	it('ohne Theken-Recht gibt es kein Abo der Nachbuch-Zahl', () => {
