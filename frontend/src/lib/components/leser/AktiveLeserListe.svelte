@@ -53,10 +53,10 @@
 	// Die Auswahlspalte erscheint nur, wenn der Aufrufer sie auch verarbeitet. So bleibt
 	// die Liste woanders (Kiosk, Abgänger) unverändert schmal.
 	const auswaehlbar = $derived(typeof onToggle === 'function');
-	const alleGewaehlt = $derived(
-		leserListe.length > 0 && leserListe.every((/** @type {any} */ s) => auswahl.has(s.id))
-	);
-	const teilweise = $derived(auswahl.size > 0 && !alleGewaehlt);
+	// Das Kästchen zählt nur, was dasteht: Ein Leser, der beim Nachladen wegfiel, ist nicht markiert.
+	const markiert = $derived(leserListe.filter((/** @type {any} */ s) => auswahl.has(s.id)).length);
+	const alleGewaehlt = $derived(leserListe.length > 0 && markiert === leserListe.length);
+	const teilweise = $derived(markiert > 0 && !alleGewaehlt);
 </script>
 
 {#snippet statusBadge(s)}
