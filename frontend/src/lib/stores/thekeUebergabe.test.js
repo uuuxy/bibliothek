@@ -113,6 +113,18 @@ describe('Theken-Übergabe', () => {
 		]);
 	});
 
+	// Auch über den Sperrbildschirm und den Ablauf der Sitzung, nicht nur über die Seitenleiste.
+	it('Abmelden stellt Bildschirm und Adresse auf den Anfang', () => {
+		authStore.isLoggedIn = true;
+		uiStore.activeTab = 'settings';
+		uiStore.isInitialRouteMatched = true;
+		window.history.pushState(null, '', '/einstellungen');
+		authStore.sitzungAbgelaufen();
+		expect(uiStore.activeTab, 'das nächste Konto sähe den Bildschirm des vorigen').toBe('kiosk');
+		expect(uiStore.isInitialRouteMatched, 'sonst bliebe die Adresse im Verlauf').toBe(false);
+		expect(window.location.pathname).toBe('/');
+	});
+
 	it('der Inaktivitäts-Wächter räumt dieselbe Liste', () => {
 		leerlaufSperre.thekeLeeren();
 		expect(omniboxStore.aktiverLeser).toBeNull();
