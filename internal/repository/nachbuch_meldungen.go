@@ -145,9 +145,12 @@ func ZaehleOffeneNachbuchMeldungen(ctx context.Context, q Datenbank) (int, error
 	return n, err
 }
 
-// ZaehleNachbuchMeldungen zählt alle Meldungen, auch die quittierten.
-func ZaehleNachbuchMeldungen(ctx context.Context, q Datenbank) (int, error) {
-	var n int
-	err := q.QueryRow(ctx, `SELECT count(*) FROM nachbuch_meldungen`).Scan(&n)
-	return n, err
+// LadeStandNachbuchMeldungen liefert, wann die jüngste Meldung entstand, quittiert oder nicht;
+// ohne Meldung den Beginn der Unix-Zeit. Ihn ändert nur, wer eine Meldung schreibt: Quittieren
+// lässt ihn stehen, und der Nachtlauf löscht nur alte quittierte.
+func LadeStandNachbuchMeldungen(ctx context.Context, q Datenbank) (time.Time, error) {
+	var stand time.Time
+	err := q.QueryRow(ctx,
+		`SELECT coalesce(max(erstellt_am), 'epoch'::timestamptz) FROM nachbuch_meldungen`).Scan(&stand)
+	return stand, err
 }
