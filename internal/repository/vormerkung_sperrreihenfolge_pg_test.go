@@ -104,3 +104,28 @@ func TestFuehreTitelZusammen_VerklemmtSichNichtMitEinerAusleiheAusDemRegal(t *te
 		return err
 	})
 }
+
+// Die Schadensmeldung sperrt die Ausleihe und danach ihr Exemplar (meldeSchaden). Das Zusammenführen
+// hält dieselbe Reihenfolge: Hatte die Quelle ein Exemplar einmal ausgeliehen, das jetzt für das Ziel
+// im Abholfach liegt, warteten sonst beide aufeinander.
+func TestFuehreLeserZusammen_VerklemmtSichNichtMitDerSchadensmeldung(t *testing.T) {
+	f := legeAbholfachFallAn(t, "9a", "9a")
+	ctx := t.Context()
+	zwilling := legeSchuelerAn(t, f.pool, "AB-5", "Mia", "9a")
+	var ausleihe string
+	if err := f.pool.QueryRow(ctx, `INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist, rueckgabe_am)
+		VALUES ($1, $2, CURRENT_DATE + 14, now()) RETURNING id`, f.exemplar, zwilling).Scan(&ausleihe); err != nil {
+		t.Fatalf("zurückgegebene Ausleihe des Zwillings: %v", err)
+	}
+	schaden := beginne(t, f.pool)
+	defer db.Verwerfe(context.Background(), schaden)
+	gelesen, err := ladeSchadensAusleihe(ctx, schaden, schadensMeldung{ausleiheID: ausleihe})
+	if err != nil {
+		t.Fatalf("Ausleihe der Schadensmeldung: %v", err)
+	}
+	f.nebenher(t, schaden, func() error {
+		_, err := FuehreLeserZusammen(ctx, f.pool, ZusammenfuehrenAuftrag{ZielID: f.mia, QuelleID: zwilling, BearbeiterID: f.bearbeiter})
+		return err
+	}, func() error { return sperreSchadensGegenstand(ctx, schaden, gelesen) })
+	f.pruefe(t, "abholbereit+f", "wartend", "wartend")
+}

@@ -301,8 +301,13 @@ type gewanderteVorgaenge struct {
 func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, erg *ZusammenfuehrenErgebnis) (*gewanderteVorgaenge, error) {
 	g := &gewanderteVorgaenge{}
 	var freigaben []freigewordenesExemplar
-	err := sperreAbholfach(ctx, tx, `schueler_id IN ($1, $2)`, ziel, quelle)
-	if err != nil {
+	// Erst die Ausleihen, dann die Exemplare im Abholfach (invarianten.md, Sperrreihenfolge): Die
+	// Schadensmeldung sperrt eine Ausleihe und danach ihr Exemplar.
+	var err error
+	if g.Ausleihen, err = ladeIDs(ctx, tx, `UPDATE ausleihen SET schueler_id = $1 WHERE schueler_id = $2 RETURNING id`, ziel, quelle); err != nil {
+		return nil, fmt.Errorf("ausleihen verschieben: %w", err)
+	}
+	if err = sperreAbholfach(ctx, tx, `schueler_id IN ($1, $2)`, ziel, quelle); err != nil {
 		return nil, err
 	}
 	// Dublette auf denselben Titel: Es bleibt die weiter fortgeschrittene Vormerkung
@@ -325,9 +330,6 @@ func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, er
 		return nil, fmt.Errorf("doppelte vormerkungen: %w", err)
 	}
 	erg.DoppelteVormerkungen = int64(len(g.VormerkungenDoppelt))
-	if g.Ausleihen, err = ladeIDs(ctx, tx, `UPDATE ausleihen SET schueler_id = $1 WHERE schueler_id = $2 RETURNING id`, ziel, quelle); err != nil {
-		return nil, fmt.Errorf("ausleihen verschieben: %w", err)
-	}
 	if g.Schadensfaelle, err = ladeIDs(ctx, tx, `UPDATE schadensfaelle SET schueler_id = $1 WHERE schueler_id = $2 RETURNING id`, ziel, quelle); err != nil {
 		return nil, fmt.Errorf("schadensfälle verschieben: %w", err)
 	}
