@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/auth"
 	"bibliothek/internal/pkg/clientip"
 	"bibliothek/internal/pkg/ratelimit"
 )
@@ -15,11 +16,22 @@ import (
 // meldungZuVieleAnfragen steht an der Oberfläche, wenn die Bremse eine Anfrage abweist.
 const meldungZuVieleAnfragen = "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten."
 
-// anfrageBremse lässt je Adresse höchstens jeSekunde Anfragen in der Sekunde durch.
+// anmeldungenJeAdresse sagt, wie viele voll ausgeschöpfte Anmeldungen eine Adresse zusammen
+// trägt. Das Zehnfache von 50 lässt einer Schule Luft: Der Lasttest mit 25 Theken kam auf rund
+// 29 Anfragen und 56 Katalogsuchen je Sekunde (ARCHITEKTUR 10.3). Es hält aber auf, wer sich viele
+// Anmeldungen holt, um die Grenze je Anmeldung zu vervielfachen.
+const anmeldungenJeAdresse = 10
+
+// anfrageBremse lässt je Anmeldung höchstens jeSekunde Anfragen in der Sekunde durch, ohne gültige
+// Anmeldung je Adresse, und je Adresse zusammen das anmeldungenJeAdresse-fache. Je Adresse allein
+// gezählt, teilten sich alle Geräte hinter dem Router einer Schule einen Vorrat, sobald der Server
+// außerhalb des Schulnetzes steht: Theken, Lehrerzimmer und das Portal im WLAN. Eine Klasse im
+// Portal hielte dann einen Scan an der Theke auf.
 // Ausgenommen sind Pfade, bei denen ein einzelner Seitenaufruf Dutzende Anfragen erzeugt; die
 // Begründung steht an der Ausnahmeliste.
-func anfrageBremse(jeSekunde int) func(http.Handler) http.Handler {
-	bremse := ratelimit.New(jeSekunde)
+func anfrageBremse(jeSekunde int, anmeldung *auth.Anmeldung) func(http.Handler) http.Handler {
+	jeAbsender := ratelimit.New(jeSekunde)
+	jeAdresse := ratelimit.New(jeSekunde * anmeldungenJeAdresse)
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			// Bilder und Uploads sind ausgenommen, weil ein Seitenaufruf oft Dutzende Bilder
@@ -38,13 +50,27 @@ func anfrageBremse(jeSekunde int) func(http.Handler) http.Handler {
 			}
 
 			adresse := clientip.AusAnfrage(r)
-			if !bremse.LaesstDurch(adresse) {
+			// Erst der Vorrat des Absenders, dann der seiner Adresse: Ein Gerät, das außer Takt
+			// gerät, nimmt vom gemeinsamen Vorrat nur, was es selbst durchlassen darf.
+			if !jeAbsender.LaesstDurch(absender(r, anmeldung, adresse)) || !jeAdresse.LaesstDurch(adresse) {
 				apierrors.AntworteFehlerMitMeldung(w, http.StatusTooManyRequests, meldungZuVieleAnfragen, nil)
 				return
 			}
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// absender nennt, wessen Vorrat eine Anfrage nimmt: den ihrer Anmeldung, wenn das Cookie echt
+// signiert ist, sonst den ihrer Adresse. Ein gefälschtes oder abgelaufenes Token holt sich so
+// keinen frischen Vorrat.
+func absender(r *http.Request, anmeldung *auth.Anmeldung, adresse string) string {
+	if cookie, err := r.Cookie("session_token"); err == nil {
+		if sitzung := anmeldung.SignierteSitzung(cookie.Value); sitzung != "" {
+			return "anmeldung " + sitzung
+		}
+	}
+	return "adresse " + adresse
 }
 
 // anfragenJeSekundeAusUmgebung liefert, wie viele Anfragen je Adresse und Sekunde durchgehen.

@@ -1294,7 +1294,7 @@ Stellen zugleich.
 | CORS               | Nur `ALLOWED_ORIGIN`                                                                            |
 | Body-Limit         | 100 MB über `MaxBytesReader` für Importe; JSON an der Tür 5 MB, darüber 413 (`maxRumpfJSON`, `rumpfgrenze_tueren_test.go`), weil der Decoder ihn im Speicher hält; jede Tür liest JSON über `tuer.LeseAnfrage`, `LeseAnfrageStreng` oder `DekodiereRumpf` (`rumpfgrenze_ratsche_test.go`); `/login` 16 KB |
 | Fristen            | Siehe 7.1                                                                                       |
-| Rate-Limit         | 50 Anfragen je Sekunde und IP, ohne Bilder und Barcodes (`/api/images/cover`, `/uploads/`, `/api/barcode`); der Aufbau der Live-Leitung (`/events`) zählt mit; je Konto höchstens 20 SSE-Ströme, zusammen 1000 (429); der teure Zweig des Cover-Proxys hat eine eigene Bremse |
+| Rate-Limit         | 50 Anfragen je Sekunde und Anmeldung, ohne gültige Anmeldung je IP, je IP zusammen höchstens das Zehnfache (`anfrageBremse`): Hinter dem Router einer Schule kommen alle Geräte mit einer IP an; ohne Bilder und Barcodes (`/api/images/cover`, `/uploads/`, `/api/barcode`); der Aufbau der Live-Leitung (`/events`) zählt mit; je Konto höchstens 20 SSE-Ströme, zusammen 1000 (429); der teure Zweig des Cover-Proxys hat eine eigene Bremse |
 | CSRF               | Double-Submit-Cookie; `GET /api/csrf-token` vor der ersten Änderung                             |
 | Anmeldung          | IMAP über TLS oder LDAP; kein gespeichertes Passwort (A2, A30)                                  |
 | Brute-Force        | Schlüssel `lower(email)\|ip`, 5 Fehlversuche je 15 Minuten, je Adresse allein 50; nur nach IP sperrte eine Schul-NAT die ganze Schule aus (`internal/api/anmelde_bremse.go`) |
@@ -2145,7 +2145,7 @@ Der Nachweis nennt das Gate, das rot wird, wenn die Zusage nicht mehr gilt.
 | Leser                | ~1.900 (LUSD-Simulation mit 1.890 Schülern über drei Schuljahre)               |
 | Arbeitsplätze        | bis 8 Stationen mit dauerhafter SSE-Verbindung                                |
 | Scan                 | Die Theke soll nicht warten; die Fristen der Middleware begrenzen die Dauer   |
-| Rate-Limit           | 50 Anfragen je Sekunde und IP                                                 |
+| Rate-Limit           | 50 Anfragen je Sekunde und Anmeldung (ohne Anmeldung je IP), je IP zusammen 500 |
 | Nachbuchen           | 1–50 Einträge je Aufruf                                                       |
 | Lasttest             | Mit k6 am Stand b8080659 (Aufbau in 8.14): zehn Theken über sechs Stunden mit 1.398 Besuchen, Fehlerantworten nur während eines Neustarts mit 20 s Pause, danach keine verlorene oder doppelte Buchung, Scan p95 16 ms, Speicher ohne Wachstum (22–42 MiB); 25 Theken eine Stunde mit 103.076 Anfragen ohne Fehler, Scan p95 4 ms, daneben 56 Katalogsuchen je Sekunde und die Nachtsicherung. Gleichzeitige Scans prüfen `internal/repository/ausleihe_zeilensperren_pg_test.go` und `internal/service/nachbuchen_pg_test.go` |
 
