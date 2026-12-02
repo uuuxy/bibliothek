@@ -116,7 +116,7 @@ Nur, was kein Test leisten kann.
 - [ ] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
 - [x] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
 - [x] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
-- [ ] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
+- [x] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
 - [ ] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
 - [ ] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
 - [ ] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
@@ -194,20 +194,6 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
-
-### 5.227 Zwei Stellen setzen „Medienkatalog anzeigen“ voraus
-
-Es trifft nur Konten, deren Rechte jemand einzeln vergibt; ab Werk hat jede Rolle mit „Bestellungen
-verwalten“ oder „Medienkatalog bearbeiten“ auch `view_books`.
-
-- Bestellungen: Das Fenster zu einem Treffer fragt die Schlagworte ab und bekommt zweimal 403; das Feld ist
-  gesperrt und sagt „Konnten nicht geladen werden“ (`TrefferPruefungSchlagworte.svelte`). Vorschlag: ohne
-  das Recht nicht fragen und das Feld weglassen.
-- Druck-Center → Fehlende Etiketten: „an den Druck übergeben“ und „noch einmal drucken“ melden Erfolg, aber
-  den Reiter „Buch-Etiketten“ gibt es für das Konto nicht (`EtikettenNachdruck.svelte`). Vorschlag: beide
-  Knöpfe nur mit den Rechten des Reiters, wie in Buchakte, Buchmaske und Bestellungen.
-
-Nächster Schritt: auf Auftrag bauen.
 
 ### 5.228 Bestellsuche ohne Treffer
 

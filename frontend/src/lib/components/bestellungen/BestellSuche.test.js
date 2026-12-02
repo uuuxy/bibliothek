@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -41,12 +41,21 @@ vi.mock('../../stores/bestellStore.svelte.js', () => ({
 
 import { apiPost } from '../../apiFetch.js';
 import BestellSuche from './BestellSuche.svelte';
+import { authStore } from '../../stores/authStore.svelte.js';
 
 // Ein DNB-Treffer wird über POST /api/buecher/aus-isbn angelegt, und das Fenster öffnet sich
 // mit dem, was die Tür zurückgibt. Seit dem 23.09.2026 gehört der Schlagwort-Vorschlag dazu
 // (docs/OFFEN.md 4.20) — fällt er bei der Übergabe ans Fenster weg, ist der ganze Vorschlag
 // unsichtbar, ohne dass irgendetwas scheitert.
 describe('BestellSuche: ein DNB-Treffer bringt seinen Schlagwort-Vorschlag ins Fenster', () => {
+	// Das Feld steht nur mit dem Recht des Katalogs da (TrefferPruefung.svelte).
+	beforeEach(() => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['create_orders', 'view_books']
+		});
+	});
+	afterEach(() => (authStore.currentUser = null));
 	it('zeigt den Vorschlag der Tür im Fenster zum Übernehmen', async () => {
 		const screen = render(BestellSuche);
 		await fireEvent.click(screen.getByRole('button', { name: /Dunkelnacht/ }));

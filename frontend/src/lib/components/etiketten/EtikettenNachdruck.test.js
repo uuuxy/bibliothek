@@ -80,3 +80,30 @@ describe('Fehlende Etiketten: der Leerzustand', () => {
 		expect(await screen.findByText(/Kein Exemplar ohne Etikett passt zu „Mathe"/)).toBeTruthy();
 	});
 });
+
+// Ohne den Reiter „Buch-Etiketten“ reicht das Druck-Center keine Übergabe herein. Die Knöpfe in den
+// Druck fehlen dann, statt einen Erfolg zu melden, den kein Reiter einlöst (OFFEN 5.227).
+describe('Fehlende Etiketten: der Weg in den Druck', () => {
+	const ZEILE = { barcode_id: 'B-1', titel: 'Natura 2', autor: '', zugang_am: '2026-12-01' };
+	beforeEach(() => {
+		vi.mocked(apiGet).mockReset();
+		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>
+			url.includes('/anzahl')
+				? { anzahl: 1 }
+				: [{ ...ZEILE, etikett_gedruckt: url.includes('erledigt') }]
+		);
+	});
+
+	it.each([
+		['mit', true],
+		['ohne', false]
+	])('%s Reiter „Buch-Etiketten“', async (_n, mitReiter) => {
+		render(EtikettenNachdruck, mitReiter ? { onUebergeben: vi.fn() } : {});
+		await screen.findByLabelText('B-1 von „Natura 2“ auswählen');
+		expect(!!screen.queryByRole('button', { name: /an den Druck übergeben/i })).toBe(mitReiter);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Erledigt' }));
+		await fireEvent.click(await screen.findByLabelText('B-1 von „Natura 2“ auswählen'));
+		expect(!!screen.queryByRole('button', { name: /noch einmal drucken/ })).toBe(mitReiter);
+	});
+});

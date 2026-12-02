@@ -19,6 +19,8 @@
 	import SignaturWahl from '../signaturen/SignaturWahl.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import { untrack } from 'svelte';
+	import { authStore } from '../../stores/authStore.svelte.js';
+	import { hatRecht } from '../../menue.js';
 
 	/**
 	 * @type {{ treffer: any, onDone: () => void }}
@@ -41,6 +43,9 @@
 
 	/** @type {{ speichereWennGeaendert: () => Promise<void> } | undefined} */
 	let schlagwortTeil = $state();
+	// Die Schlagworte des Titels liest nur, wer den Medienkatalog sehen darf (beide GET hinter
+	// view_books); ohne das Recht stünde das Feld mit zweimal 403 gesperrt da.
+	const darfSchlagworte = $derived(hatRecht(authStore.currentUser, 'view_books'));
 	const lernmittelBeiStart = untrack(() => Boolean(treffer.ist_lernmittel));
 	let laeuft = $state(false);
 
@@ -122,14 +127,16 @@
 		/>
 	</div>
 
-	<TrefferPruefungSchlagworte
-		bind:this={schlagwortTeil}
-		titelId={treffer.id}
-		angebote={treffer.schlagwort_vorschlaege ?? []}
-		angeboteNeu={treffer.schlagwort_vorschlaege_neu ?? []}
-		isbn={treffer.isbn}
-		mitDnbKnopf={!treffer.dnb_vorschlag_da}
-	/>
+	{#if darfSchlagworte}
+		<TrefferPruefungSchlagworte
+			bind:this={schlagwortTeil}
+			titelId={treffer.id}
+			angebote={treffer.schlagwort_vorschlaege ?? []}
+			angeboteNeu={treffer.schlagwort_vorschlaege_neu ?? []}
+			isbn={treffer.isbn}
+			mitDnbKnopf={!treffer.dnb_vorschlag_da}
+		/>
+	{/if}
 
 	<!-- Die Antwort entscheidet über den Topf: Lernmittel bestellt das Land (Lernmittel-
 	     freiheit), alles andere die Schülerbücherei aus Mitteln des Schulträgers. -->
