@@ -107,7 +107,7 @@
 
 <div class="py-6 space-y-6">
 	<div class="space-y-4">
-		<div class="flex flex-wrap items-end gap-4">
+		<div class="flex flex-wrap items-start gap-4">
 			<Datumsfeld
 				bind:value={von}
 				etikett="Von"
@@ -120,9 +120,9 @@
 				class="w-44"
 				oninput={() => (angefasst.bis = true)}
 			/>
-			<Button variant="secondary" onclick={laden} disabled={laeuft}>Anzeigen</Button>
+			<Button variant="secondary" onclick={laden} disabled={laeuft} class="mt-6.5">Anzeigen</Button>
 			<!-- Ein Link, kein Knopf: Er führt zum Blatt und lässt sich in einem neuen Reiter öffnen. -->
-			<Button href={druckAdresse} class="ml-auto">
+			<Button href={druckAdresse} class="mt-6.5 ml-auto">
 				<Icon name="print" />
 				Ausdrucken
 			</Button>
