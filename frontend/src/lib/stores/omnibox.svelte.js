@@ -83,7 +83,7 @@ export function erzeugeOmniboxStore() {
 			if (leser?.id !== aktiverLeser?.id) {
 				ausgabeHinweise = [];
 				// Wird nur der gemerkte Ausweis aufgelöst, bleibt es dasselbe Konto.
-				if (!ohneNetz.offlineAusweis) rueckmeldung.streicheVorDemScan();
+				if (!ohneNetz.offlineAusweis) rueckmeldung.streicheVorDemScan(!!aktiverLeser?.id);
 			}
 			aktiverLeser = leser;
 			abholbereit = fach ?? [];

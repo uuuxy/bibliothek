@@ -74,10 +74,11 @@ export function erzeugeOmniboxRueckmeldung() {
 	/** @type {string[]} */
 	let nichtGebucht = [];
 	// Die Nummern, die vor dem laufenden Scan dran sind: Lädt er ein anderes Konto, gehören sie
-	// zu dem davor. Leer, wenn keines offen war oder der Scan sein eigener Ausweis ist, ohne Netz
-	// gemerkt oder am Netz geladen.
+	// zu dem davor. Leer, wenn keines offen war.
 	/** @type {string[]} */
 	let vorDemScan = [];
+	// Der Scan ist der Ausweis des offenen Kontos, ohne Netz gemerkt oder am Netz geladen.
+	let derselbeAusweis = false;
 
 	function zeichneBanner() {
 		if (nichtGebucht.length === 0) grund = '';
@@ -128,15 +129,19 @@ export function erzeugeOmniboxRueckmeldung() {
 		bannerMeldung = '';
 		const stelle = nichtGebucht.indexOf(nummer);
 		const kontoOffen = !!(leser || gemerkterAusweis);
-		const bleibt = !kontoOffen || gleicherAusweis(nummer, gemerkterAusweis || leser.barcode_id);
-		vorDemScan = bleibt ? [] : nichtGebucht.slice(0, stelle < 0 ? undefined : stelle);
+		derselbeAusweis = kontoOffen && gleicherAusweis(nummer, gemerkterAusweis || leser.barcode_id);
+		vorDemScan = kontoOffen ? nichtGebucht.slice(0, stelle < 0 ? undefined : stelle) : [];
 		nichtGebucht = nichtGebucht.filter((n) => n !== nummer);
 		zeichneBanner();
 	}
 
-	// Der laufende Scan hat das Konto gewechselt.
-	function streicheVorDemScan() {
-		nichtGebucht = nichtGebucht.filter((n) => !vorDemScan.includes(n));
+	// Der laufende Scan hat das Konto gewechselt. Gleicht seine Nummer dem Ausweis davor, auch ohne
+	// Prüfzeichen, bleibt es dasselbe Konto, es sei denn, die Kennungen beider Leser sind bekannt und
+	// verschieden: Der Server sucht die genaue Nummer zuerst, und die kann einem anderen gehören.
+	/** @param {boolean} [kennungenVerschieden] */
+	function streicheVorDemScan(kennungenVerschieden = false) {
+		const weg = derselbeAusweis && !kennungenVerschieden ? [] : vorDemScan;
+		nichtGebucht = nichtGebucht.filter((n) => !weg.includes(n));
 		zeichneBanner();
 	}
 
