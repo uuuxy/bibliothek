@@ -175,9 +175,10 @@ Tests heißen `…_test.go`, Tests an der Datenbank `…_pg_test.go`, Prüfungen
 `…_ratsche_test.go`.
 
 Eine Datei trägt ein Thema: „files should be focused enough that a maintainer can tell which
-file contains something“; ungünstig sind „a single file with many thousands of lines in it, or
-having many tiny files“ (Best Practices, „Package size“). Eine Zahl nennt Google nicht. Hier gilt
-höchstens 400 Zeilen je Datei ohne Tests; eine längere aus dem Bestand wächst nicht
+file contains something, and the files should be small enough that it will be easy to find once
+there“; ungünstig sind „a single file with many thousands of lines in it, or having many tiny
+files“ (Best Practices, „Package size“). Eine Zahl nennt Google nicht. Hier gilt höchstens 400
+Zeilen je Datei ohne Tests; eine längere aus dem Bestand wächst nicht
 (`dateigroesse_ratsche_test.go`). Muss sie wachsen, wird sie zuerst nach Thema geteilt.
 
 ## 8. Kommentare
