@@ -67,6 +67,15 @@ Thumbs.db
 # Eingefrorene historische Baseline für den Schema-Paritätstest — reines DDL
 # (das schema.sql von Commit e5740b95), keine Daten. Bewusst nur diese EINE Datei.
 !internal/db/testdata/schema_baseline_e5740b95.sql
+# Die SQL-Skripte des Repositorys, je Datei genannt: Ein Muster wie scripts/*.sql ließe auch
+# einen Dump durch, der dort abgelegt wird. Ein neues Skript bekommt hier seine Zeile.
+!scripts/bestand_leeren.sql
+!scripts/e2e_altlasten.sql
+!scripts/entferne_demo_daten.sql
+!scripts/seed_demo.sql
+!scripts/signatur_report.sql
+!scripts/hilfe/welt.sql
+!scripts/hilfe/welt2.sql
 backups/
 # Logs ersetzter Container, abgelegt von update.sh
 logs/
@@ -103,7 +112,6 @@ tmp/
 /gosec.json
 frontend/lint_results.json
 *.log
-!scripts/*.sql
 
 # SonarQube-Scan-Artefakte (lokal, nicht versioniert)
 .scannerwork/
