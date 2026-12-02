@@ -460,6 +460,16 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 		expect(theke.rueckmeldung.fehler, 'Mias Buch ginge an Tom').toBe('');
 	});
 
+	// Der Server sucht die genaue Nummer zuerst (internal/service/omnibox.go): „A-100037“ sieht aus
+	// wie „A-10003“ mit Prüfzeichen und kann doch der Ausweis eines anderen Lesers sein.
+	it('ein anderes Konto nimmt sie mit, auch wenn seine Nummer wie dieselbe Karte aussieht', async () => {
+		const theke = await thekeMitNummern({ ...MIA, barcode_id: 'A-10003' }, 'B-2');
+		vi.mocked(apiClient.post).mockResolvedValue(ausweis({ ...TOM, barcode_id: 'A-100037' }));
+		await scanne(theke, 'A-100037');
+		expect(theke.aktiverLeser?.id).toBe(TOM.id);
+		expect(theke.rueckmeldung.fehler, 'Mias Buch ginge an Tom').toBe('');
+	});
+
 	it('ein Ausweis aus der Liste lässt stehen, was nach ihm gescannt wurde', async () => {
 		const theke = await thekeMitNummern(MIA, 'B-2', 'A-2', 'B-3');
 		vi.mocked(apiClient.post).mockResolvedValue(ausweis(TOM));
