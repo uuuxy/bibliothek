@@ -182,7 +182,7 @@ func TestSperreNaechsteWartendeVormerkung_SperrtNurDieVormerkung(t *testing.T) {
 
 	ausleihe := beginne(t, pool)
 	defer db.Verwerfe(ctx, ausleihe)
-	if err := SperreLeserzeile(ctx, ausleihe, leser["Aelteste"]); err != nil {
+	if _, err := SperreLeserzeile(ctx, ausleihe, leser["Aelteste"]); err != nil {
 		t.Fatalf("Leserzeile sperren: %v", err)
 	}
 

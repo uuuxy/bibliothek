@@ -48,10 +48,10 @@ func TestSperreLeserzeile_ZweiteTransaktionWartet(t *testing.T) {
 
 	erste := beginne(t, pool)
 	defer db.Verwerfe(ctx, erste)
-	if err := SperreLeserzeile(ctx, erste, leser); err != nil {
+	if _, err := SperreLeserzeile(ctx, erste, leser); err != nil {
 		t.Fatalf("erste Sperre: %v", err)
 	}
-	wartetAufSperre(t, pool, erste, func(tx pgx.Tx) error { return SperreLeserzeile(ctx, tx, leser) })
+	wartetAufSperre(t, pool, erste, func(tx pgx.Tx) error { _, err := SperreLeserzeile(ctx, tx, leser); return err })
 }
 
 // Die Sperre am Exemplar liefert seinen Stand, jede Spalte in ihrem Feld, und lässt eine zweite

@@ -35,7 +35,7 @@ func TestBehandleAbgaenger_VerklemmtSichNichtMitDerAbholung(t *testing.T) {
 	if err := theke.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&pid); err != nil {
 		t.Fatal(err)
 	}
-	if err := repository.SperreLeserzeile(ctx, theke, mia); err != nil {
+	if _, err := repository.SperreLeserzeile(ctx, theke, mia); err != nil {
 		t.Fatal(err)
 	}
 

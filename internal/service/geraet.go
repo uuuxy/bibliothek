@@ -183,7 +183,12 @@ func (d *GeraeteDienst) leiheGeraetAus(ctx context.Context, tx pgx.Tx, g *reposi
 		return nil, meldung(ErrUngueltigerZustand, "Bitte scannen Sie zuerst einen Ausweis")
 	}
 
-	if err := sperreAktivenLeser(ctx, tx, leser.ID); err != nil {
+	if err := sperreAktivenLeser(ctx, tx, leser); err != nil {
+		return nil, err
+	}
+	// ladeAkteur hat die Sperren vor der Sperre der Zeile geprüft; was inzwischen geschrieben
+	// wurde, sieht erst diese Prüfung.
+	if err := PruefeSperreAmLeser(leser, false); err != nil {
 		return nil, err
 	}
 

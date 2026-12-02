@@ -12,20 +12,32 @@ import (
 )
 
 // sperreAktivenLeser sperrt die Zeile des Lesers. Gelesen wurde er vor der Transaktion; liegt er
-// inzwischen im Papierkorb, entsteht keine Ausleihe.
-func sperreAktivenLeser(ctx context.Context, tx pgx.Tx, leserID string) error {
-	err := repository.SperreLeserzeile(ctx, tx, leserID)
+// inzwischen im Papierkorb, entsteht keine Ausleihe. Sperre und Anonymisierung übernimmt leser aus
+// dem Stand unter der Sperre, damit die Prüfung danach (pruefeAusleihSperren) nicht den Stand von
+// vorher liest.
+func sperreAktivenLeser(ctx context.Context, tx pgx.Tx, leser *repository.Leser) error {
+	st, err := repository.SperreLeserzeile(ctx, tx, leser.ID)
 	if errors.Is(err, repository.ErrLeserNichtGefunden) {
 		return meldung(ErrNichtGefunden, "Aktiver Leser nicht gefunden")
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	leser.IstAnonymisiert = st.Anonymisiert
+	leser.IstVonHandGesperrt = st.VonHand
+	leser.IstGesperrt = st.VomProgramm
+	leser.Sperrgrund = nil
+	if st.Grund != "" {
+		leser.Sperrgrund = &st.Grund
+	}
+	return nil
 }
 
 // zaehleAktiveSchuelerAusleihen sperrt die Zeile des Lesers (FOR UPDATE), damit zwei
 // gleichzeitige Ausleihen das Limit nicht gemeinsam überschreiten, und zählt die Ausleihen eines
 // Schülers außer den Lernmitteln. Für alle anderen Leser ist das Ergebnis 0.
 func (d *AusleihDienst) zaehleAktiveSchuelerAusleihen(ctx context.Context, tx pgx.Tx, vorgang *ausleihVorgang) (int, error) {
-	if err := sperreAktivenLeser(ctx, tx, vorgang.leserID); err != nil {
+	if err := sperreAktivenLeser(ctx, tx, vorgang.leser); err != nil {
 		return 0, err
 	}
 	if !vorgang.istSchueler() {
