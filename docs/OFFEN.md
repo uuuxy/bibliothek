@@ -113,7 +113,7 @@ Nur, was kein Test leisten kann.
   Zeilen um. (5.221)
 - [x] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
 - [ ] Die Skripte, mit denen die Bilder der Hilfe entstehen, ins Repository legen. (5.223)
-- [ ] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
+- [x] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
 - [x] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
 - [x] System-Logs → Theken-Auskunft: Ein bestelltes Buch steht als „Im Bestand“ da. (5.226)
 - [x] Zwei Stellen setzen „Medienkatalog anzeigen“ voraus, ohne danach zu fragen. (5.227)
@@ -155,12 +155,6 @@ die Übernahme aus Littera mit.
 Die Bilder der Hilfe entstehen mit Skripten an einer Wegwerf-Instanz; die Skripte liegen nicht im
 Repository. Ändert sich eine Seite, ist ihr Bild nur mit ihnen gleich wieder aufzunehmen. Nächster
 Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
-
-### 5.224 Handbuch und Hilfe beschreiben dasselbe
-
-`HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
-Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
-auf das schrumpft, was in keinem Blatt steht.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

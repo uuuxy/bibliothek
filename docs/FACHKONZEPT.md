@@ -846,7 +846,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   jeden Weg, der ein Exemplar anlegt). Die Littera-Übernahme bringt ihn je Exemplar mit. Geändert wird
   er in der Buchakte für die markierten Exemplare, ohne Pflicht-Grund, weil er auf keine Rechnung und
   kein Papier wirkt; alter und neuer Wert stehen im Protokoll (`internal/repository/exemplar_standort.go`).
-  Die Bestandsliste nennt ihn je Exemplar. Bedienung: [HANDBUCH.md](HANDBUCH.md).
+  Die Bestandsliste nennt ihn je Exemplar. Bedienung: Hilfe, Blatt „Buchakte: Exemplare“.
 - **Bücherliste:** In „Suche & Filter“ angekreuzte Bücher kommen als Liste aufs Papier, nach Signatur
   geordnet, mit ihrem Namen als Zwischenüberschrift. Gedruckt wird im Browser aus der geladenen
   Katalogliste (`utils/buecherlisteDruck.js`, Gerüst `utils/listenDruck.js` wie Mahnliste und
@@ -1441,8 +1441,8 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 
 An anderer Stelle beschrieben, weil die Entscheidung dort zum Ablauf gehört: keine
 seitenübergreifende Suchleiste ([HANDBUCH.md](HANDBUCH.md), „Suchen"), kein Buchwunsch und kein
-Ticketsystem für Meldungen (§4.4), keine Mahnung an Lehrkräfte ([HANDBUCH.md](HANDBUCH.md),
-„Mahnwesen"), keine Mahnung per E-Mail an Eltern ([LUSD.md](LUSD.md) §1), kein Sortiertitel aus
+Ticketsystem für Meldungen (§4.4), keine Mahnung an Lehrkräfte (Hilfe, Blatt „Lehrkräfte“ unter
+„Ausleihe (Theke)“), keine Mahnung per E-Mail an Eltern ([LUSD.md](LUSD.md) §1), kein Sortiertitel aus
 Littera ([littera_schema_befund.md](littera_schema_befund.md)), keine Liste der erwarteten Bücher
 beim Beginn einer Inventur (§6), keine Ausgabe von Lesern und Ausleihen für ein anderes Programm
 ([PFLEGEKONZEPT.md](PFLEGEKONZEPT.md) §8).

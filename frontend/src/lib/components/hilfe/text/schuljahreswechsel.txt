@@ -15,6 +15,7 @@
 - Tag freihalten: Trägt einen freien Tag mit Grund ein.
 * „Übersprungen“ nennt jeden Tag, der ausfällt, mit Grund.
 * Auf Tage und Stunden verteilt das Programm die Klassen selbst: beim Büchertausch vom letzten Tag rückwärts, bei der Bücherausgabe vom ersten Tag an. Wochenenden, Feiertage und freigehaltene Tage lässt es aus.
+* Kommen Klassen dazu, beginnt der Büchertausch früher. Der letzte Tag bleibt.
 ## Reihenfolge der Klassen | Schuljahreswechsel › Reihenfolge | edit_books
 ~ Klassen verschieben, zusammenlegen, Besonderheiten
 @ karte planreihe
@@ -29,17 +30,23 @@
 * Einen neuen Plan schlägt das Programm selbst vor: die Reihenfolge vom letzten Mal, dahinter jede neue Klasse, in der Schüler sind. Beim ersten Mal kommen die Abschlussklassen zuerst, dann die Jahrgänge vom höchsten zum niedrigsten.
 * Beim Büchertausch bleibt die Oberstufe draußen, bei der Bücherausgabe jede Klasse außer den Eingangsjahrgängen (Einstellungen › Ausleihe & Fristen).
 * „nur Rückgabe“ trägt das Programm bei Klassen ein, die nur abgeben: Abschlussklassen und Klassen, die im nächsten Schuljahr neu gebildet werden. Du kannst es ändern.
+* Feste Plätze übernimmt der Vorschlag fürs nächste Jahr nicht.
 ## Klassen einplanen | Schuljahreswechsel › Reihenfolge | edit_books
 ~ noch nicht im Plan, neue Klasse, ohne Schüler
 @ karte planeinplanen
-- Noch nicht im Plan: Klick auf die Klasse setzt sie an die passende Stelle.
+- Noch nicht im Plan: Klick auf die Klasse setzt sie hinter die letzte Klasse desselben Jahrgangs und Zweigs.
 - Andere Klasse eintragen: Für eine Klasse, die es noch nicht gibt. „In den Plan“ setzt sie ein.
 - Eine Klasse bleibt draußen, … Klassen bleiben draußen: Zeigt, wer bewusst nicht im Plan steht.
 * „ohne Schüler“ heißt: In dieser Klasse ist noch kein Schüler.
+* Eine Klasse ohne Schüler fällt von selbst aus der Klassenauswahl. Löschen musst du keine.
 ## Speichern und veröffentlichen | Schuljahreswechsel, oben rechts | edit_books
 ~ Entwurf, freigeben, Fristen
 @ klick planspeichern
 1. „Plan speichern“ legt einen Entwurf an. Das Kollegium sieht ihn nicht.
 2. „Veröffentlichen“ gibt ihn frei. Beim Büchertausch werden die Termine die Fristen der Klassen.
 - Plan verwerfen: Löscht den Plan. Die Fristen gehen zurück.
+* Nach dem Veröffentlichen gilt jedes Speichern sofort. Beim Büchertausch ändern sich die Rückgabedaten der Bücher mit; die Meldung unten nennt, bei wie vielen.
+* Nimmst du eine Klasse heraus oder verwirfst du den Plan, gilt für ihre Bücher wieder das übliche Rückgabedatum. Ein Datum, das jemand von Hand gesetzt hat, bleibt.
+* Gleich bleiben Mehrjahresbände, Bücher von Schülern, die von Hand gesperrt sind, und Bücher, die schon fürs nächste Schuljahr ausgegeben sind.
+* Die Bücherausgabe ändert keine Rückgabedaten.
 ! Der Plan wurde an einem anderen Platz geändert: „Neu laden und verwerfen“ holt den Stand vom anderen Platz. Deine Änderungen gehen dabei verloren.

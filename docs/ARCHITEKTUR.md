@@ -18,7 +18,7 @@ nachgelesen; die Fundstelle steht dabei.
 | Wo steht der Code zu einem Menüpunkt?     | [WEGWEISER.md](WEGWEISER.md)                                                             |
 | Wie heißt etwas im Code?                  | [STIL.md](STIL.md)                                                                       |
 | Welche fachliche Regel gilt?              | [FACHKONZEPT.md](FACHKONZEPT.md)                                                         |
-| Wie bediene ich das System?               | [HANDBUCH.md](HANDBUCH.md)                                                               |
+| Wie bediene ich das System?               | die Hilfe im Programm (Menüpunkt „Hilfe“); was dort nicht steht: [HANDBUCH.md](HANDBUCH.md) |
 | Wie betreibe und sichere ich es?          | [DEPLOYMENT.md](DEPLOYMENT.md), [resilience_and_recovery.md](resilience_and_recovery.md) |
 | Welche Schutzmaßnahme greift wo?          | [SECURITY.md](SECURITY.md), [PII_MATRIX.de.md](PII_MATRIX.de.md)                         |
 | Was muss immer wahr sein?                 | [invarianten.md](invarianten.md)                                                         |

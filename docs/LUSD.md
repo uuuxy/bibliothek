@@ -4,7 +4,7 @@ Stand: 2026-10-31. **Das eine Dokument zum LUSD-Import:** Was die Schule exporti
 wie der Import Schüler wiedererkennt, was mit Ehemaligen passiert, und wie man eine falsche
 Zuordnung repariert. Der Code steht in `internal/api/leser/lusd.go` und
 `internal/repository/lusd_bestand.go`; die fachliche Kurzfassung im [Fachkonzept §8](FACHKONZEPT.md),
-die Bedienung im [Handbuch](HANDBUCH.md), die Abnahme in der
+die Bedienung in der Hilfe (Einstellungen › LUSD & Versetzung), die Abnahme in der
 [Abnahme-Checkliste §1](abnahme_checkliste.md). Was eine Simulation in Schulgröße ergab
 (1.890 Schüler, drei Schuljahre), steht in §9.
 
