@@ -55,6 +55,19 @@ export function erzeugeLeserAuswahl(sichtbare) {
 
 		leeren() {
 			auswahl.clear();
+		},
+
+		/**
+		 * Für den Wechsel von Suche, Jahrgang oder Reiter: Er leert die Markierung, sonst stünde
+		 * sie unsichtbar weiter da (docs/sweeps.md, „Unsichtbar markiert“).
+		 * @param {(wert?: any) => void} weiter
+		 * @returns {(wert?: any) => void}
+		 */
+		leereUnd(weiter) {
+			return (wert) => {
+				auswahl.clear();
+				weiter(wert);
+			};
 		}
 	});
 }

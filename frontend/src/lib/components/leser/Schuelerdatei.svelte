@@ -106,7 +106,7 @@
 				etikett="Leserdatei"
 				reiter={reiterListe}
 				aktiv={aktiverReiter}
-				onwahl={(id) => (wahl = id)}
+				onwahl={gewaehlt.leereUnd((id) => (wahl = id))}
 			/>
 
 			<!-- Tab Content -->
@@ -121,7 +121,7 @@
 						trefferzahl={suche.schueler.length}
 						suchend={suche.suchend}
 						gekuerzt={suche.gekuerzt}
-						onsearch={() => suche.angestossen()}
+						onsearch={gewaehlt.leereUnd(suche.angestossen)}
 						oncreate={() => {
 							// Frisch laden: Die Liste ist die einzige Wahl, und ein Abruf, der beim
 							// Öffnen der Leserdatei scheiterte, bliebe sonst bis zum Neuladen stehen.

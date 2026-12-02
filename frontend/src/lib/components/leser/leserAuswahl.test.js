@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { erzeugeLeserAuswahl } from './leserAuswahl.svelte.js';
 
 // Der Haken an der Zeile der Leserdatei legt fest, wessen Ausweis gedruckt wird.
@@ -11,5 +11,17 @@ describe('Auswahl der Leserdatei', () => {
 
 		auswahl.umschalten('l1');
 		expect(auswahl.markierte).toEqual([]);
+	});
+
+	// Ein Wechsel von Suche, Jahrgang oder Reiter leert sie (docs/sweeps.md, „Unsichtbar markiert“):
+	// Sonst stünde sie nach der Rückkehr zur alten Suche wieder da.
+	it('wird beim Wechsel der Ansicht leer, und der Wechsel geschieht', () => {
+		const auswahl = erzeugeLeserAuswahl(() => [{ id: 'l1' }]);
+		const wechsel = vi.fn();
+		auswahl.umschalten('l1');
+
+		auswahl.leereUnd(wechsel)('ehemalige');
+		expect(auswahl.auswahl.size).toBe(0);
+		expect(wechsel).toHaveBeenCalledWith('ehemalige');
 	});
 });
