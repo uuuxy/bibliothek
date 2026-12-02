@@ -957,9 +957,9 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Pfad                                   | gesperrte Zeile                                                          | Fundstelle                                                          |
 | -------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | Scan eines Exemplars                   | die aktive Ausleihe, danach die Exemplarzeile (ihr Stand darunter neu gelesen) | `AusleihAbfragen.SperreOffene` (`internal/repository/ausleihe.go`), `sperreUndPruefeExemplar` (`internal/service/ausleihe_am_leser.go`) |
-| Ausleihe an einen Schüler, Sperren am Leser | die Leser-Zeile                                                     | `SperreLeserzeile` (`internal/repository/ausleihe_zeilensperren.go`), `LeserSperren` |
+| Ausleihe an einen Leser (Schüler wie Kollegium), Sperren, Anonymisieren und Löschen am Leser | die Leser-Zeile; die Ausleihe liest darunter neu, ob er im Papierkorb liegt, gesperrt oder anonymisiert ist | `SperreLeserzeile` (`internal/repository/ausleihe_zeilensperren.go`), `LeserSperren` |
 | Rückgabe mit Vormerkung, Nachrücken    | die Vormerkung, `FOR UPDATE OF v SKIP LOCKED`: `OF v`, damit der JOIN nicht auch die nur gelesene Leser-Zeile sperrt (sie könnte sich mit der Ausleihe verklemmen, und mit `SKIP LOCKED` fiele ein Wartender aus der Reihe); ein Verbund nennt seine Tabelle (`zeilensperre_verbund_ratsche_test.go`) | `SperreNaechsteWartendeVormerkung`, `bedieneNaechstenWartenden` |
-| Geräte-Ausleihe                        | die aktive Geräte-Ausleihe, beim Verleihen danach die Gerätezeile (gesperrt oder ausgesondert?) | `SperreOffeneGeraeteAusleihe`, `SperreGeraetezeile` (`internal/service/geraet.go`) |
+| Geräte-Ausleihe                        | die aktive Geräte-Ausleihe, beim Verleihen danach die Gerätezeile (gesperrt oder ausgesondert?) und zuletzt die Leser-Zeile wie beim Buch | `SperreOffeneGeraeteAusleihe`, `SperreGeraetezeile`, `sperreAktivenLeser` (`internal/service/geraet.go`) |
 | Nachbuchen                             | erst `leser`, dann die offene Ausleihe des Exemplars, dann `buecher_exemplare` | `internal/service/nachbuchen.go`                                    |
 | Leserzeile und Konto ändern oder löschen | erst die Leser-Zeile, dann das Konto; andersherum verklemmten sich Akte und Benutzerverwaltung an derselben Person | `AendereLeser`, `KontoAbfragen.Aendere`, `LoescheKonto` (`sperreLeserzeileDesKontos`) |
 | Verlust oder Schaden melden            | die Ausleihe-Zeile; sonst legten zwei Klicks zwei Schadensfälle an       | `internal/repository/schaden_melden.go`                             |
@@ -2295,15 +2295,9 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 
 #### Theke, Netz und Zwischenspeicher
 
-- **Zwei Rückgaben über Kreuz** können sich am Rückgabe-Trigger verklemmen (R2); Abhilfe wäre der
-  Stempel in einer eigenen Tabelle.
-- **Ausleihe und Sperren im selben Augenblick:** Ausleihe und Nachbuchen sperren die Leserzeile
-  nur bei Schülern und prüfen Sperre, Papierkorb und Anonymisierung am Stand vor der Sperre; das
-  Gerät sperrt sie gar nicht. Sperrt oder löscht jemand den Leser genau dann, kann die Ausleihe
-  trotzdem entstehen; sie steht sichtbar in der Akte. Abhilfe wäre, die Zeile für jede Leserart
-  zu sperren und den Leser darunter neu zu lesen (`zaehleAktiveSchuelerAusleihen`,
-  `pruefeNachbuchSchranken`, `ladeAkteur`); das Kollegium käme dann zur Verklemmung über Kreuz
-  dazu. Anlass: ein solcher Fall.
+- **Zwei Rückgaben über Kreuz** können sich am Rückgabe-Trigger verklemmen (R2), bei Schülern wie
+  beim Kollegium, denn jede Ausleihe sperrt die Leserzeile; der Scan wird wiederholt. Abhilfe wäre
+  der Stempel in einer eigenen Tabelle.
 - **Ein Altausweis ohne Vorsilbe** ist ohne Netz „unklar“ ([OFFEN.md](OFFEN.md) 7.2).
 - **Schreibweise der Nummern:** Der Server schlägt exakt nach, die Theke vereinheitlicht vorher
   (`normalisiereScan`). Anlass: ein zweiter Aufrufer mit rohen Nummern.
