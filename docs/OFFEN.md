@@ -120,7 +120,7 @@ Nur, was kein Test leisten kann.
 - [x] Bestellungen: Eine Suche ohne Treffer sagt nichts. (5.228)
 - [x] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
 - [x] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
-- [ ] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
+- [x] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
 
 ### Termin
 
@@ -194,18 +194,6 @@ Schritt: auf Auftrag nach `scripts/hilfe/` legen und in SCRIPTS.md beschreiben.
 `HANDBUCH.md` und die Blätter der Hilfe beschreiben dieselben Abläufe; eine Änderung ist an beiden
 Stellen nachzuziehen, und kein Test hält sie zusammen. Nächster Schritt: entscheiden, ob das Handbuch
 auf das schrumpft, was in keinem Blatt steht.
-
-### 5.231 Zwei Hinweise in den Einstellungen
-
-- Ausleihe & Fristen: Die Zeile am Schalter „Ferien-Leseclub“ nennt nur die Schulbücher, der Text hinter
-  „Mehr“ auch, was Abgänger leihen. Vorschlag: „Neue Ausleihen, außer Schulbüchern und allem, was Abgänger
-  leihen, laufen bis zum Ferienende statt bis zur Regelfrist“.
-- Mahnwesen: „Geräte und Dauerleihen wie Laptops sind ausgenommen“ gilt nur dem Zählen. Die Sperre trifft
-  auch das Ausleihen eines Geräts, aber keine Schulbücher und keine Lehrkräfte (`pruefeAusleihSperren`).
-  Vorschlag: „Geräte und Dauerleihen wie Laptops zählen nicht mit. Schulbücher und Lehrkräfte sind von der
-  Sperre ausgenommen.“
-
-Nächster Schritt: auf Auftrag.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
