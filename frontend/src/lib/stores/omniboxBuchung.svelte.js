@@ -78,12 +78,9 @@ export function erzeugeOmniboxBuchung({
 	 * @throws wenn der Versand scheitert; bucheScan legt das Buch dann mit dem Merker ab
 	 */
 	async function merkerAufgeloest(q, reloadProfileCb, ueberholt) {
-		if (!leseMerker()) return true;
-		// Ein Ausweis selbst darf durch — er ist der Ausweg und ersetzt den Merker.
-		if (ordneScanEin(q, buchBarcodes.istBuch).art === 'ausweis') {
-			vergissMerker();
-			return true;
-		}
+		// Ein Ausweis selbst darf durch: Er ist der Ausweg und ersetzt den Merker, sobald der Server
+		// ihn annimmt (bucheScan).
+		if (!leseMerker() || ordneScanEin(q, buchBarcodes.istBuch).art === 'ausweis') return true;
 
 		const gemerkt = leseMerker();
 		const res = await apiClient.post('/api/action', {
@@ -187,6 +184,9 @@ export function erzeugeOmniboxBuchung({
 			const rumpf = await leseRumpf(res);
 			if (ueberholt()) return true;
 			if (!res.ok) verarbeiteAktionsFehler(res, rumpf, q); // wirft immer
+			// Erst jetzt fällt ein gemerkter Ausweis: Nach einem unbekannten bleibt er wie online
+			// das Konto davor, sonst ginge das nächste Buch ohne Person als Rückgabe hinaus.
+			vergissMerker();
 			return verarbeiteAktionsErgebnis(rumpf, reloadProfileCb, q, overrideBlock);
 		} catch (e) {
 			if (ueberholt()) return true;

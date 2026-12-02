@@ -564,5 +564,29 @@ describe('Omnibox offline', () => {
 			// dass die Bitte um den Ausweis nicht den Ausweis selbst abweist.
 			expect(omniboxStore.rueckmeldung.fehler ?? '').not.toMatch(/noch einmal scannen/);
 		});
+
+		// Ein unbekannter Ausweis lädt niemanden: Der gemerkte bleibt wie online das Konto davor, und
+		// das nächste Buch geht an seine Person statt als Rückgabe hinaus.
+		it('behält den gemerkten Ausweis nach einem unbekannten Ausweis', async () => {
+			omniboxStore.eingabe = 'S-10001';
+			await omniboxStore.fuehreAktionAus(new Event('submit'));
+
+			netz(true);
+			vi.mocked(apiClient.post).mockImplementation(async (_pfad, body) => {
+				if (body.query === 'S-99999') return proxyFehler(404);
+				if (body.query === 'S-10001')
+					return antwort({ type: 'student', student: { id: 'leser-1', vorname: 'Mia' } });
+				return antwort({ type: 'ausleihe', book: { titel: 'Momo' } });
+			});
+			omniboxStore.eingabe = 'S-99999';
+			await omniboxStore.fuehreAktionAus(new Event('submit'));
+			expect(omniboxStore.offlineAusweis).toBe('S-10001');
+
+			omniboxStore.eingabe = 'LMF-2025-0007';
+			await omniboxStore.fuehreAktionAus(new Event('submit'));
+			const buch = vi.mocked(apiClient.post).mock.calls.at(-1)?.[1];
+			expect(buch.query).toBe('LMF-2025-0007');
+			expect(buch.active_leser_id, 'ohne Person wäre es eine Rückgabe').toBe('leser-1');
+		});
 	});
 });

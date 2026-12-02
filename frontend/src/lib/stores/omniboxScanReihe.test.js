@@ -612,6 +612,22 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 			expect(theke.aktiverLeser?.id).toBe(MIA.id);
 			expect(theke.rueckmeldung.fehler).toBe(banner('B-2'));
 		});
+
+		// Ein unbekannter Ausweis lädt kein Konto: Der gemerkte bleibt wie online das Konto davor.
+		it('bleiben sie nach einem unbekannten Ausweis, und der nächste nimmt sie mit', async () => {
+			const theke = neueTheke();
+			theke.offlineAusweis = 'A-10001';
+			theke.rueckmeldung.nenneNichtGebucht(['B-2']);
+			vi.mocked(apiClient.post).mockResolvedValue(ablehnung('Unbekannter Barcode', 404));
+			await scanne(theke, 'A-99999');
+			expect(theke.offlineAusweis).toBe('A-10001');
+			expect(theke.rueckmeldung.fehler).toContain('erneut scannen: „B-2“');
+
+			vi.mocked(apiClient.post).mockResolvedValue(ausweis(TOM));
+			await scanne(theke, 'A-10002');
+			expect(theke.aktiverLeser?.id).toBe(TOM.id);
+			expect(theke.rueckmeldung.fehler, 'Mias Buch ginge an Tom').toBe('');
+		});
 	});
 });
 
