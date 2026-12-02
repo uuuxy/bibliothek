@@ -53,7 +53,7 @@ describe('Inhalt der Hilfe', () => {
 			['settings', 16],
 			['kollegium_portal', 5],
 			['ohne', 3],
-			['wenn', 4],
+			['wenn', 5],
 			['woerter', 1]
 		]);
 	});

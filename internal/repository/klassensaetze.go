@@ -35,7 +35,8 @@ func legeKlassensatzZuordnungenAn(ctx context.Context, tx pgx.Tx, neueKlassen, t
 // KlassensatzMindestLeser ist die Mindestzahl: Ab so vielen Kindern derselben Klasse mit demselben Titel — und
 // mehr als der Hälfte der Klasse — gilt ein Titel als Klassensatz „aus Ausleihen". Die
 // Hälfte allein reichte nicht: In einer Restklasse mit vier Kindern wären zwei Leser schon
-// ein Satz.
+// ein Satz. Die Hilfe nennt beide Grenzen in Worten (frontend/src/lib/components/hilfe/text/klassensaetze.txt,
+// dazu wenn.txt, portal.txt und ausleihe.txt daneben); sie ziehen mit.
 const KlassensatzMindestLeser = 5
 
 // zweigOberstufe wählt in der Klassenübersicht Jahrgang 11 bis 13. Die Oberstufe trägt keinen

@@ -64,7 +64,7 @@
 - Systematik & Schlagworte: Signaturen und Schlagworte. {edit_books}
 - Druck-Center › Buch-Etiketten: Bücher. {view_books+edit_books}
 - Druck-Center › Fehlende Etiketten: Exemplare ohne Etikett, auch über die Nummer. {edit_books}
-- Klassensätze: Klassen. Im Fenster „Klassensatz anlegen“: Bücher. {view_books}
+- Klassensätze: Klassen. Im Fenster „Klasse & Bücher zuweisen“: Bücher. {view_books}
 - Leserdatei und Mahnwesen: Personen. {view_students}
 - Abgänger: Personen. {view_graduates}
 - Bestellungen: Bücher im Bestand und in der DNB. {view_orders}

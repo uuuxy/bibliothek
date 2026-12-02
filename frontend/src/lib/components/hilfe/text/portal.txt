@@ -23,6 +23,7 @@
 @ karte portalklassen
 - Klasse: Ein Klick zeigt ihre Bücher.
 - Buch: Ein Klick zeigt, wie viele verfügbar sind.
+* „aus Ausleihen“ unter einem Buch: Es steht von selbst da, weil mehr als die Hälfte der Klasse es ausgeliehen hat, mindestens fünf Kinder.
 ## Schulbücher | Mein Portal › Schulbücher | create_reservations
 ~ Fachsprecher, Bestand, Lernmittel, Bestandsliste
 @ karte portalschulbuecher

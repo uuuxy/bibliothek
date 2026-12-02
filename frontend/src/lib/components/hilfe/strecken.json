@@ -2158,5 +2158,58 @@
 			[-1, 3, "", "", ""]
 		],
 		"ende": "Die Bücher sind im Bestand, die Etiketten warten im Druck-Center."
+	},
+	"klassensatzaendern": {
+		"b": 1180,
+		"h": 780,
+		"bilder": [
+			"s-klassensatzaendern-1",
+			"s-klassensatzaendern-2",
+			"s-klassensatzaendern-3",
+			"s-klassensatzaendern-4",
+			"s-klassensatzaendern-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 25.83,
+				"y": 28.21,
+				"b": 17.02,
+				"h": 41.69,
+				"rund": 12,
+				"blick": 34.34
+			},
+			"s1": {
+				"x": 25.62,
+				"y": 37.63,
+				"b": 15.88,
+				"h": 47.82,
+				"rund": 28,
+				"blick": 33.56
+			},
+			"s2": {
+				"x": 87.54,
+				"y": 44.17,
+				"b": 2.71,
+				"h": 4.1,
+				"rund": 999,
+				"blick": 88.9
+			},
+			"s3": {
+				"x": 79.61,
+				"y": 85.71,
+				"b": 10.65,
+				"h": 4.62,
+				"rund": 999,
+				"blick": 84.93
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch anklicken", "unten"],
+			[1, 1, "s1", "Buch dazunehmen", "unten"],
+			[2, 2, "s2", "Auswahl prüfen", "unten"],
+			[3, 3, "s3", "Speichern", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Die Klasse hat ihre neue Buchliste."
 	}
 }
