@@ -121,7 +121,7 @@ Nur, was kein Test leisten kann.
 - [x] Hilfe: Ein Zettel ist im schmalen Fenster rechts abgeschnitten. (5.229)
 - [x] Ein Konto ganz ohne Recht sieht „Hilfe“ nicht und beginnt an der Theke. (5.230)
 - [x] Einstellungen: Zwei Hinweise nennen nicht alle Ausnahmen. (5.231)
-- [ ] `leser_aendern.go` trägt zwei Themen: „Leser löschen“ zu den übrigen Türen des
+- [x] `leser_aendern.go` trägt zwei Themen: „Leser löschen“ zu den übrigen Türen des
   Papierkorbs. (5.232)
 - [ ] `anmelden.go` trägt drei Themen: Fehlversuchsbremse und „Sitzung verlängern“ in eigene
   Dateien. (5.233)
@@ -153,18 +153,6 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
 die Übernahme aus Littera mit.
-
-### 5.232 `leser_aendern.go`: „Leser löschen“ zum Papierkorb
-
-`internal/api/leser/leser_aendern.go` (695 Zeilen) trägt neben dem Ändern die Tür
-`LeserLoeschen` (`DELETE /api/schueler/{id}`) mit `pruefeLeserLoeschbar`, `kontoregel`,
-`antworteLoeschenAbgelehnt` und ihren vier Meldungen. Die beiden Teile rufen einander nicht auf;
-die Tests heißen schon nach dem Löschen (`leser_kollege_loeschen_pg_test.go`,
-`schueler_loeschsperre_pg_test.go`, `leser_sperre_papierkorb_pg_test.go`).
-
-Nächster Schritt: den Teil unverändert nach `papierkorb.go` verschieben, zu
-`LeserWiederherstellen` und `LeserEndgueltigLoeschen`; danach rund 550 und 350 Zeilen. Den
-Bestand in `pruefung/dateigroesse_ratsche_test.go` nachziehen.
 
 ### 5.233 `anmelden.go`: Fehlversuchsbremse und „Sitzung verlängern“ in eigene Dateien
 

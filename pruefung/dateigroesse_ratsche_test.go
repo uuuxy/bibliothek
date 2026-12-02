@@ -31,7 +31,7 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 		"cmd/littera-altbestand/main.go":               456,
 		"internal/api/katalog/listenimport.go":         492,
 		"internal/api/lernmittel/lmf_plan.go":          504,
-		"internal/api/leser/leser_aendern.go":          695,
+		"internal/api/leser/leser_aendern.go":          549,
 		"internal/api/leser/leser_anlegen.go":          421,
 		"internal/api/middleware.go":                   430,
 		"internal/api/router.go":                       419,
