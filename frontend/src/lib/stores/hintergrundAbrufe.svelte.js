@@ -45,5 +45,10 @@ export function starteHintergrundAbrufe(user) {
 	return () => {
 		for (const t of timer) clearInterval(t);
 		for (const ende of enden) ende();
+		// Die Zahlen an der Seitenleiste gehören der Anmeldung, die sie abgerufen hat: Ein Konto
+		// ohne das Recht sähe sonst die des vorigen.
+		uiStore.pendingReservierungen = 0;
+		uiStore.offeneAnliegen = 0;
+		uiStore.offeneEtiketten = 0;
 	};
 }

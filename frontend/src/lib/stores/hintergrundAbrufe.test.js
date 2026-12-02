@@ -1,19 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Jeder Abruf hängt am Recht seiner Route und endet mit der Anmeldung. Das Abo der Nachbuch-Zahl
-// fragte sonst nach dem Abmelden für das nächste Konto weiter, auch ohne Theken-Recht.
+// fragte sonst nach dem Abmelden für das nächste Konto weiter, auch ohne Theken-Recht. Die Zahlen an
+// der Seitenleiste enden mit: Ein Konto ohne das Recht sähe sonst die des vorigen.
 const beendeNachbuch = vi.fn();
 const nachbuch = { init: vi.fn(() => beendeNachbuch) };
 vi.mock('./nachbuchMeldungen.svelte.js', () => ({ nachbuchMeldungen: nachbuch }));
 const ruheNachbuchen = vi.fn();
 vi.mock('./offlineSync.svelte.js', () => ({ offlineSync: { init: vi.fn(() => ruheNachbuchen) } }));
-vi.mock('./uiStore.svelte.js', () => ({
-	uiStore: {
-		fetchPendingReservierungen: vi.fn(),
-		fetchOffeneAnliegen: vi.fn(),
-		fetchOffeneEtiketten: vi.fn()
-	}
-}));
+const uiStore = {
+	pendingReservierungen: 0,
+	offeneAnliegen: 0,
+	offeneEtiketten: 0,
+	fetchPendingReservierungen: vi.fn(),
+	fetchOffeneAnliegen: vi.fn(),
+	fetchOffeneEtiketten: vi.fn()
+};
+vi.mock('./uiStore.svelte.js', () => ({ uiStore }));
 
 const { starteHintergrundAbrufe } = await import('./hintergrundAbrufe.svelte.js');
 
@@ -35,5 +38,19 @@ describe('Hintergrund-Abrufe', () => {
 	it('ohne Theken-Recht gibt es kein Abo der Nachbuch-Zahl', () => {
 		starteHintergrundAbrufe({ rolle: 'lehrkraft', permissions: ['view_books'] })();
 		expect(nachbuch.init).not.toHaveBeenCalled();
+	});
+
+	it('das Aufräumen nimmt die Zahlen an der Seitenleiste mit', () => {
+		const aufraeumen = starteHintergrundAbrufe({
+			rolle: 'admin',
+			permissions: ['view_orders', 'edit_books']
+		});
+		Object.assign(uiStore, { pendingReservierungen: 3, offeneAnliegen: 2, offeneEtiketten: 7 });
+		aufraeumen();
+		expect(uiStore).toMatchObject({
+			pendingReservierungen: 0,
+			offeneAnliegen: 0,
+			offeneEtiketten: 0
+		});
 	});
 });
