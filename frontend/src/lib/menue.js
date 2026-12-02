@@ -39,8 +39,7 @@ export function hatRecht(currentUser, permission) {
  * @returns {boolean}
  */
 export function darfSehen(item, currentUser) {
-	if (!currentUser) return false;
-
+	if (!currentUser || item.jedesKonto) return !!currentUser;
 	const r = (currentUser.rolle || '').toLowerCase();
 
 	// Admin hat implizit alle Rechte, und zwar vor allen Sonderregeln: Sonst gälte die
@@ -52,7 +51,6 @@ export function darfSehen(item, currentUser) {
 	// auch für Punkte mit permission: Sonst sähe jede Rolle, der ein Admin das Recht eines
 	// Punkts erteilt, auch einen Punkt, den roles auf Admins begrenzt.
 	if (item.roles && !item.roles.includes(r)) return false;
-	if (item.jedesKonto) return true;
 
 	// Sammelpunkt: sichtbar, sobald EINE der genannten Türen dahinter offen ist.
 	if (item.permissions) return item.permissions.some((p) => hatRecht(currentUser, p));
@@ -217,9 +215,7 @@ export const menueGruppen = [
 				icon: 'book',
 				permission: 'create_reservations'
 			},
-			// Ganz unten: M1, Help & feedback: „Place ‚Help‘ as the last item“. Für jedes Konto: „Erste
-			// Schritte“ und „Suchen und finden“ stehen allen offen, und ein Konto, dessen Rechte keine
-			// eigene Seite öffnen, beginnt hier (verlasseGesperrtenBildschirm nimmt den ersten Punkt).
+			// Ganz unten (M1, Help & feedback: „Place ‚Help‘ as the last item“), bei jedem Konto.
 			{ id: 'hilfe', label: 'Hilfe', icon: 'help', jedesKonto: true }
 		]
 	}
