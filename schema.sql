@@ -2043,7 +2043,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('189_alles_aus_littera.sql'),
 ('190_signatur_namen.sql'),
 ('191_inventur_signatur_genau.sql'),
-('192_nachbuch_meldungen_ohne_person.sql')
+('192_nachbuch_meldungen_ohne_person.sql'),
+('193_warenkorb.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2395,4 +2396,23 @@ CREATE TABLE IF NOT EXISTS signatur_namen (
         CHECK (signatur = btrim(signatur) AND signatur <> '' AND position(' / ' IN signatur) = 0),
     name TEXT NOT NULL
         CONSTRAINT chk_signatur_namen_name CHECK (name = btrim(name) AND name <> '')
+);
+
+-- Migration 193: Ein Warenkorb für die ganze Bücherei, eine Zeile je Titel (repository/warenkorb.go).
+-- Was bestellt wird, verlässt ihn in derselben Transaktion wie die Bestellung.
+CREATE TABLE IF NOT EXISTS warenkorb (
+    -- Fällt der Titel weg, fällt seine Zeile mit; das Zusammenführen legt sie vorher zusammen.
+    titel_id        UUID PRIMARY KEY REFERENCES buecher_titel(id) ON DELETE CASCADE,
+    menge           INTEGER NOT NULL
+        CONSTRAINT chk_warenkorb_menge CHECK (menge >= 1),
+    preis           NUMERIC(10,2) NOT NULL DEFAULT 0
+        CONSTRAINT chk_warenkorb_preis CHECK (preis >= 0),
+    -- Der DNB-Ladenpreis, mit dem die Zeile kam.
+    preis_vorschlag NUMERIC(10,2) NOT NULL DEFAULT 0
+        CONSTRAINT chk_warenkorb_preis_vorschlag CHECK (preis_vorschlag >= 0),
+    mit_etiketten   BOOLEAN NOT NULL DEFAULT true,
+    -- Dasselbe Vokabular wie bestellungen_verlauf.mittel.
+    mittel          TEXT NOT NULL
+        CONSTRAINT chk_warenkorb_mittel CHECK (mittel IN ('land', 'schultraeger', 'spende')),
+    angelegt_am     TIMESTAMPTZ NOT NULL DEFAULT now()
 );

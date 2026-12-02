@@ -156,6 +156,17 @@ type positionsErgebnis struct {
 	betrag          betrag.Cent
 }
 
+// nimmAusWarenkorb nimmt die bestellten Titel aus dem Warenkorb der Bücherei, in der Transaktion der
+// Bestellung: Scheitert sie, bleiben sie liegen, und keine Zeile wird zweimal bestellt.
+func nimmAusWarenkorb(ctx context.Context, tx pgx.Tx, positionen []BestellAuftragPosition) error {
+	titelIDs := make([]string, 0, len(positionen))
+	for _, position := range positionen {
+		titelIDs = append(titelIDs, position.TitelID)
+	}
+	_, err := repository.LoescheAusWarenkorb(ctx, tx, titelIDs...)
+	return err
+}
+
 // LegeAn legt die Bestellung in einer Transaktion an und reserviert ihre Barcodes.
 func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*BestellErgebnis, error) {
 	// Topf, Mengen und Preise werden vor jedem Datenbankzugriff geprüft, damit keine Barcodes
@@ -215,6 +226,9 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 		return nil, err
 	}
 	if err := d.schreibeExemplareUndPositionen(ctx, tx, bestellungID, posten); err != nil {
+		return nil, err
+	}
+	if err := nimmAusWarenkorb(ctx, tx, auftrag.Positionen); err != nil {
 		return nil, err
 	}
 
@@ -299,7 +313,7 @@ func pruefePositionen(positionen []BestellAuftragPosition) error {
 	exemplare := 0
 	gesehen := make(map[string]int, len(positionen))
 	for i, position := range positionen {
-		if position.Menge <= 0 || position.Menge > 200 {
+		if position.Menge <= 0 || position.Menge > repository.HoechsteMengeJePosition {
 			return &BestellpositionFehler{Position: i + 1, Grund: fmt.Errorf("%w, angegeben ist %d", ErrMengeUngueltig, position.Menge)}
 		}
 		if position.Preis < 0 || position.Preis > HoechsterEinzelpreis {

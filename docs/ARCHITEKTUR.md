@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 29.11.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 02.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -812,6 +812,7 @@ Vollständig: `schema.sql` und [invarianten.md](invarianten.md).
 | `inventur_sessions`, `inventur_erfassungen`, `inventur_verluste` | Zählung je Sitzung                              |
 | `schadensfaelle`, `schadensersatz_bescheide`, `schadensersatz_nummern` | Schaden, Forderung, Bescheid                |
 | `bestellungen_verlauf`, `bestellungen_positionen`, `lieferanten` | Bestellwesen mit Topf                           |
+| `warenkorb`                    | Der Warenkorb der Bücherei, eine Zeile je Titel; eine Bestellung nimmt ihre Titel in ihrer Transaktion heraus (`repository/warenkorb.go`) |
 | `idempotency_keys`             | Schlüssel → gespeicherte Antwort, 24 h                                            |
 | `audit_logs`                   | Protokoll; Nur-Anhängen als Konvention, DSGVO-Tilgung als Ausnahme                |
 | `revoked_tokens`, `sitzungen`  | Gesperrte Token; eine Zeile je Anmeldung mit Sperre und Prüfwert des Passworts     |
@@ -1467,14 +1468,14 @@ Lernmitteln, solange das Datum nicht vorbei ist (`leseclubFrist`); das Mahnwesen
 #### SSE
 
 - Nach dem Commit schickt eine Tür ein Ereignis, wenn andere Arbeitsplätze etwas anderes zeigen
-  müssten: `action`, `lmf-plan`, `sitzungsfristen`, `nachbuch-meldungen`, `bestellstand`. Ändern sich
+  müssten: `action`, `lmf-plan`, `sitzungsfristen`, `nachbuch-meldungen`, `bestellstand`, `warenkorb`. Ändern sich
   zwei Akten, sind es zwei Ereignisse (Umbuchung beim Nachbuchen: Vorbesitzer und neuer Leser).
   `action` nennt die Art (`ausleihe`, `rueckgabe`, `fremdrueckgabe`, `aenderung`) und den Leser, weder
   Namen noch Buch; eine `aenderung` ohne Leser trifft mehrere. Die Kennung sieht nur, wer
   `perform_actions` oder `view_students` hat (`sse.VerteileNachVertrauen`, `tuer.SiehtLeserKennung`;
   gefragt beim Aufbau und nach jedem Stück des Stroms).
-- Dass jede Route, die an `ausleihen` oder an Bestellungen schreibt oder ein bestelltes Exemplar aus
-  dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
+- Dass jede Route, die an `ausleihen`, an Bestellungen oder am Warenkorb schreibt oder ein bestelltes
+  Exemplar aus dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
   gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
   der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf.

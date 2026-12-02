@@ -394,6 +394,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/bestellhistorie/{id}":       {URL: "/api/bestellhistorie/00000000-0000-0000-0000-000000000000"},
 		"GET /api/lieferanten":                {URL: "/api/lieferanten"},
 		"GET /api/bestellungen/zulauf":        {URL: "/api/bestellungen/zulauf"},
+		"GET /api/warenkorb":                  {URL: "/api/warenkorb"},
 
 		// routen_system.go
 		"GET /api/benutzer":                          {URL: "/api/benutzer"},

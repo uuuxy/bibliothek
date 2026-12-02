@@ -186,6 +186,12 @@ var fkAktionenBestand = []string{
 	// danach wieder als „auf keinem Bescheid" in der Liste und kann neu angeschrieben
 	// werden. Der Lesepfad nimmt bescheid_id als *string.
 	"SET NULL  schadensfaelle.bescheid_id -> schadensersatz_bescheide",
+	// Befragt: Fällt ein Titel, fällt seine Zeile im Warenkorb mit; bestellen lässt sich nur, was
+	// es gibt. Titel löschen zwei Wege: der Papierkorb (LoescheTitel) und das Zusammenführen, das
+	// die Zeile der Quelle vorher dem Ziel gibt (legeWarenkorbZusammen). Beide senden „bestellstand“,
+	// und der Warenkorb der übrigen Fenster lädt darauf neu. Das Protokoll nennt den Titel; die
+	// Zeile des Warenkorbs ist ein Merkzettel und steht in keinem Protokoll.
+	"CASCADE  warenkorb.titel_id -> buecher_titel",
 }
 
 // Bedingungen, die die Datenbank durchsetzt. Der Code muss sie kennen — sonst schreibt
@@ -400,6 +406,12 @@ var checkBedingungenBestand = []string{
 	// (littera.signaturNamenAus ebenso). Scheitert eine Bedingung doch, antwortet die Tür mit 500, und
 	// die Übernahme hält an, statt eine Signatur anzulegen, die keine Regaladresse ist.
 	"chk_signatur_namen_signatur", "chk_signatur_namen_name",
+	// Migration 193: der Warenkorb der Bücherei. Frage 12: Es schreiben die Türen unter
+	// /api/warenkorb, die Menge, Preis und Topf vorher mit den Grenzen der Bestellung prüfen
+	// (bestellung.pruefeWarenkorbWerte) und mit 400 abweisen, und das Zusammenführen zweier Titel,
+	// das nur Werte vorhandener Zeilen übernimmt und die Menge bei der Grenze einer Position kappt.
+	// Scheitert eine Bedingung doch, antwortet die Tür mit 500, und das Zusammenführen bricht ab.
+	"chk_warenkorb_menge", "chk_warenkorb_preis", "chk_warenkorb_preis_vorschlag", "chk_warenkorb_mittel",
 }
 
 // Trigger ändern Daten, ohne dass eine Zeile Go-Code davon weiß. Hier stehen drei Sorten:

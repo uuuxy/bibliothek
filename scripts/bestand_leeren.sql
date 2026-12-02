@@ -40,7 +40,7 @@ INSERT INTO einordnung VALUES
     ('schlagworte', 'fällt'), ('titel_schlagworte', 'fällt'), ('werke', 'fällt'), ('geloeschte_exemplare', 'fällt'), ('altdaten', 'fällt'),
     ('signatur_namen', 'fällt'),
     ('vormerkungen', 'fällt'), ('klassensatz_reservierungen', 'fällt'), ('class_books', 'fällt'),
-    ('lehrer_anliegen', 'fällt'), ('nachbuch_meldungen', 'fällt'),
+    ('lehrer_anliegen', 'fällt'), ('nachbuch_meldungen', 'fällt'), ('warenkorb', 'fällt'),
     ('inventur_sessions', 'fällt'), ('inventur_erfassungen', 'fällt'), ('inventur_verluste', 'fällt'),
     ('schadensfaelle', 'fällt'), ('schadensersatz_bescheide', 'fällt'),
     ('leser', 'bleibt am Konto'), ('benutzer', 'bleibt außer Platzhaltern aus Littera'),
@@ -88,6 +88,7 @@ END $$;
 -- Von den Blättern zur Wurzel, wegen RESTRICT: Ausleihen vor Exemplaren und Lesern.
 DELETE FROM nachbuch_meldungen;
 DELETE FROM lehrer_anliegen;
+DELETE FROM warenkorb;
 DELETE FROM klassensatz_reservierungen;
 DELETE FROM class_books;
 DELETE FROM vormerkungen;
