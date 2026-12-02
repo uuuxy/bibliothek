@@ -38,9 +38,9 @@ var kollapsBestand = map[string]string{
 	// Die drei Stellen mit dem Token lesen über PruefeToken die Datenbank (Sperrliste, Kontostatus).
 	// Die Zeile davor ordnet ErrPruefungGestoert als 503 ein; die verbleibende 401 ist ein Fehler
 	// beim Lesen oder an der Signatur, ein widerrufenes Token oder ein deaktiviertes Konto.
-	"internal/api/tuer/sitzung.go:PruefeSitzung":   "Token ungültig/widerrufen/Konto inaktiv = 401; DB-Ausfall vorher als 503 eingeordnet",
-	"internal/auth/anmelden.go:leseSitzung":        "Token ungültig/widerrufen/Konto inaktiv = 401; DB-Ausfall vorher als 503 eingeordnet",
-	"internal/auth/anmelden.go:SitzungVerlaengern": "Token ungültig/widerrufen/Konto inaktiv = 401; DB-Ausfall vorher als 503 eingeordnet",
+	"internal/api/tuer/sitzung.go:PruefeSitzung":              "Token ungültig/widerrufen/Konto inaktiv = 401; DB-Ausfall vorher als 503 eingeordnet",
+	"internal/auth/anmelden.go:leseSitzung":                   "Token ungültig/widerrufen/Konto inaktiv = 401; DB-Ausfall vorher als 503 eingeordnet",
+	"internal/auth/sitzung_verlaengern.go:SitzungVerlaengern": "Token ungültig/widerrufen/Konto inaktiv = 401; DB-Ausfall vorher als 503 eingeordnet",
 	// Die drei Kataloge (DNB, Google, OpenLibrary) stehen nicht hier, sie ordnen ein: Netzausfall =
 	// 502 (katalogdienste.ErrKatalogdiensteNichtErreichbar), erreichbar ohne Treffer = 404.
 }
