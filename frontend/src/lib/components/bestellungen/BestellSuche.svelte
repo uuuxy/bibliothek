@@ -58,7 +58,7 @@
 			platzhalter="Titel, Autor oder ISBN …"
 			etikett="Titel suchen & hinzufügen"
 		/>
-		{#if bestellStore.showDropdown && (bestellStore.searchResults.length > 0 || bestellStore.dnbAusfall)}
+		{#if bestellStore.showDropdown}
 			<!-- M3 Lists: Titel in on-surface, Autor und ISBN sowie die Angabe rechts („trailing
 			     text") in on-surface-variant, keine Trennlinien zwischen den Zeilen. Das Cover
 			     kommt aus ui/BuchCover — mit dessen Platzhalter, wenn keine Quelle ein Bild hat.
@@ -73,6 +73,10 @@
 					<p class="px-3.5 py-2.5 text-sm text-error" role="alert">
 						Die DNB ist nicht erreichbar. Bitte später erneut versuchen.
 					</p>
+				{:else if bestellStore.searchResults.length === 0}
+					<!-- Wie die übrigen Titelsuchen (OpacSuche, KollegiumPortal): Sonst sähe eine Suche
+					     ohne Treffer aus wie eine, die abbrach. -->
+					<p class="px-3.5 py-2.5 text-sm text-on-surface-variant">Keine Titel gefunden</p>
 				{/if}
 				{#if katalogTreffer.length > 0}
 					<div
