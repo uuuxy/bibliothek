@@ -32,8 +32,9 @@ INSERT INTO geraete (modellname, seriennummer, barcode_id, zubehoer, ist_ausleih
 INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, leser_id) SELECT 'Karla', 'Kreide', 'lehrkraft@schule.example', 'kollegium', true, id FROM leser WHERE barcode_id = 'A-10011' ON CONFLICT DO NOTHING;
 INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, zugang_beantragt_am) VALUES ('Theo', 'Tafel', 'theo.tafel@schule.example', 'kollegium', false, now() - interval '1 day') ON CONFLICT DO NOTHING;
 INSERT INTO klassen_lehrer_mapping (klasse, lehrer_email) VALUES ('07A', 'lehrkraft@schule.example') ON CONFLICT DO NOTHING;
--- Klassensätze, Reservierung, Meldung.
-INSERT INTO class_books (class_name, book_id) SELECT '07A', id FROM buecher_titel WHERE titel IN ('Mathematik 7', 'Biologie 5/6', 'Sternenfahrt') ON CONFLICT DO NOTHING;
+-- Klassensätze, Reservierung, Meldung. Mathematik 7 steht nicht in der Liste der 07A: Fünf ihrer sieben
+-- Kinder haben es, so zeigt das Bild den Klassensatz „aus Ausleihen“.
+INSERT INTO class_books (class_name, book_id) SELECT '07A', id FROM buecher_titel WHERE titel IN ('Biologie 5/6', 'Sternenfahrt') ON CONFLICT DO NOTHING;
 INSERT INTO class_books (class_name, book_id) SELECT '08B', id FROM buecher_titel WHERE titel IN ('Englisch 8') ON CONFLICT DO NOTHING;
 INSERT INTO klassensatz_reservierungen (titel_id, klasse, anzahl, notiz, angefordert_von) SELECT t.id, '07A', 3, 'ab Montag', b.id FROM buecher_titel t, benutzer b WHERE t.titel = 'Sternenfahrt' AND b.email = 'lehrkraft@schule.example';
 INSERT INTO klassensatz_reservierungen (titel_id, klasse, anzahl, angefordert_von, erledigt, erledigt_am, erledigt_notiz) SELECT t.id, '08B', 3, b.id, true, now() - interval '6 days', 'liegt im Regal vorn' FROM buecher_titel t, benutzer b WHERE t.titel = 'Das Pferd am Deich' AND b.email = 'lehrkraft@schule.example';

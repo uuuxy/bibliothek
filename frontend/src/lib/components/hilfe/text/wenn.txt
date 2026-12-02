@@ -19,6 +19,9 @@
 ! Bitte erlaube Popups: Erlaube sie in der Adresszeile und klick noch einmal.
 ! Nicht gedruckt, das Ausweis-Design ist nicht geladen: Klick noch einmal.
 ! Der Kartendrucker druckt nichts: Wähl im Druckfenster „XPS Card Printer“, nicht „Microsoft XPS Document Writer“.
+## Bei den Klassensätzen | Klassensätze | view_books
+~ Klassensatz, automatisch, aus Ausleihen, Buch lässt sich nicht entfernen
+! Bei einer Klasse steht ein Buch, das niemand eingetragen hat: Mehr als die Hälfte der Klasse hat es ausgeliehen, mindestens fünf Kinder. Entfernen kannst du es nicht. Ist das nicht mehr so, etwa nach der Rückgabe, verschwindet es von selbst (Kapitel Klassensätze, „Klassensätze ansehen“).
 ## Wenn etwas nicht geladen ist | überall | -
 ~ Fehler, leer, nicht geladen
 ! … nicht geladen: Die Liste ist nicht leer, sie kam nicht an. Klick auf „Erneut versuchen“.

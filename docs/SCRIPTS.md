@@ -603,6 +603,9 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
 - `aufnahme/a1.mjs` bis `a5.mjs`: alle Kapitel außer der Theke. `k.mjs` nimmt Karten (Bild mit
   nummerierten Stellen) und Strecken (zum Durchklicken) auf und sucht jede Stelle am laufenden
   Programm; was fehlt, nennt die Ausgabe. `alles.sh` fährt alle Aufnahmen an frischer Instanz.
+  Eine neue Aufnahme überschreibt die Karte in `felder.json` ganz. Was dort von Hand stand (welche
+  Stelle markiert ist, auf welcher Seite die Zahl steht), gehört deshalb ins Aufnahmeskript: `ueber`
+  und `ecken` von `karte()`.
 - `theke/b1.mjs` bis `b7.mjs`: die Theke. Jede Aufnahme bucht wirklich und prüft an der Datenbank;
   vorher `frisch.sh` ohne „alles“. `theke/t.mjs` misst die Bilder zu „Titel bearbeiten“,
   `theke/uebernimm.py` übernimmt die Theke.
