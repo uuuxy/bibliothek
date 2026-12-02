@@ -231,7 +231,7 @@ func merkeUrsache(w http.ResponseWriter, zeile string) bool {
 // stufeDerFehlerantwort ist die Stufe der Zeile zu einer Fehlerantwort ohne ursachenMerker. Ein 4xx
 // ist eine abgelehnte Eingabe und kein Fehler des Servers; als ERROR zählte jeder falsche Scan an
 // der Theke mit. Ein 5xx ohne Ursache steht als INFO: Den Fehler zählt die Zeile zum Status, die
-// logMiddleware schreibt (internal/api/middleware.go), und die nennt einen Abbruch des Browsers nicht als
+// logMiddleware schreibt (internal/api/statuszeile.go), und die nennt einen Abbruch des Browsers nicht als
 // Fehler. Als ERROR zählte er doppelt, und ein Abbruch bliebe einer.
 func stufeDerFehlerantwort(status int, ursache error) slog.Level {
 	if status >= http.StatusInternalServerError && ursache != nil {

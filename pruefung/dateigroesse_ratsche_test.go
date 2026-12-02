@@ -33,7 +33,6 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 		"internal/api/lernmittel/lmf_plan.go":          504,
 		"internal/api/leser/leser_aendern.go":          549,
 		"internal/api/leser/leser_anlegen.go":          421,
-		"internal/api/middleware.go":                   430,
 		"internal/api/router.go":                       419,
 		"internal/api/theke/ausleihe.go":               425,
 		"internal/auskunft/blatt.go":                   404,

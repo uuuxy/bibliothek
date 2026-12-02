@@ -23,7 +23,7 @@ func TestSammelversand_HatDieFristDerLangLaufendenVorgaenge(t *testing.T) {
 	for _, pfad := range pfade {
 		if !istLangLaufend(pfad) {
 			t.Errorf("%s: Die Oberfläche wartet FRIST_SAMMELVERSAND_MS, der Server gibt der Anfrage "+
-				"15 s. Den Pfad in langLaufendePfade (middleware.go) aufnehmen.", pfad)
+				"15 s. Den Pfad in langLaufendePfade (anfrage_frist.go) aufnehmen.", pfad)
 		}
 	}
 }
