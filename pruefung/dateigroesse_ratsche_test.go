@@ -49,7 +49,7 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 		"internal/repository/titel_aendern.go":         432,
 		"internal/repository/titel_anlegen.go":         424,
 		"internal/repository/titel_loeschen.go":        412,
-		"internal/service/bestellung_anlegen.go":       475,
+		"internal/service/bestellung_anlegen.go":       424,
 		"internal/service/omnibox.go":                  492,
 	}
 	aktuell := zeilenJeProgrammdatei(leseGoQuellen(t, "."))

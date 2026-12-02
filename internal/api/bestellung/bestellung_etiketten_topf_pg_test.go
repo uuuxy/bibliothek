@@ -30,11 +30,13 @@ func TestEigentumsvermerkFolgtDemTopf_LieferantenLinkUndMailanhang(t *testing.T)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
 	svc := service.NewBestellDienst(srv.DB, repository.NewKatalogAbfragen(pool))
+	titel := testdaten.LegeTitelAn(t, pool, "LMF-Topfprobe")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mitteltopf.Schultraeger,
 		LieferantID: testdaten.LegeLieferantAn(t, pool, "Musterbuch", true),
 		Positionen: []service.BestellAuftragPosition{{
-			TitelID: testdaten.LegeTitelAn(t, pool, "LMF-Topfprobe"), Menge: 2, Preis: 1000, MitVorabBarcode: true}},
+			TitelID: titel, Menge: 2, Preis: 1000, MitVorabBarcode: true}},
 	})
 	if err != nil {
 		t.Fatalf("Bestellung: %v", err)

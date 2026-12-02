@@ -112,6 +112,20 @@ func SetzeOeffentlicheAdresse(t *testing.T, pool *pgxpool.Pool, adresse string) 
 	}
 }
 
+// LegeInWarenkorb legt die Titel in den Warenkorb der Bücherei, wie es das Bestellwesen vor jeder
+// Bestellung tut: Der Server bestellt nur, was dort liegt. Liegt ein Titel schon darin, bleibt
+// seine Zeile, wie sie ist.
+func LegeInWarenkorb(t *testing.T, pool *pgxpool.Pool, titelIDs ...string) {
+	t.Helper()
+	for _, titelID := range titelIDs {
+		if _, err := pool.Exec(context.Background(), `
+			INSERT INTO warenkorb (titel_id, menge, mittel) VALUES ($1, 1, 'land')
+			ON CONFLICT (titel_id) DO NOTHING`, titelID); err != nil {
+			t.Fatalf("Titel %s in den Warenkorb legen: %v", titelID, err)
+		}
+	}
+}
+
 // LegeBestellungOhneTopfAn legt eine Bestellung an, wie sie vor der Zuordnung zu einem Topf
 // entstand: ohne Mittel, mit je einer Position für die genannten Titel. Ein leerer Eintrag
 // steht für eine Position, deren Titel gelöscht ist.

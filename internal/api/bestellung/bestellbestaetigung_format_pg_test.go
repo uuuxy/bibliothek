@@ -62,6 +62,7 @@ func bestellungMitEtikettenAus(t *testing.T, srv *Tueren, pool *pgxpool.Pool, me
 
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Formatprobe")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mittel,

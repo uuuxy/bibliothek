@@ -53,6 +53,7 @@ func TestLegeBestellungAn_HaendlerBeklebtSelbst(t *testing.T) {
 
 	titelBeklebt := testdaten.LegeTitelAn(t, pool, "LMF-Beklebt")
 	titelSelbst := testdaten.LegeTitelAn(t, pool, "LMF-Selbst")
+	testdaten.LegeInWarenkorb(t, pool, titelBeklebt, titelSelbst)
 
 	if _, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mitteltopf.Land,
@@ -106,6 +107,7 @@ func TestLegeBestellungAn_EtikettenTragenSignatur(t *testing.T) {
 
 	lieferant := testdaten.LegeLieferantAn(t, pool, "MitSignatur", false)
 	titel := testdaten.LegeTitelMitSignaturAn(t, pool, "Deutschbuch 5", "LMF-Deutsch 5")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mitteltopf.Land,
@@ -135,6 +137,7 @@ func TestLegeBestellungAn_BeklebenderHaendlerOhneBarcodebogen(t *testing.T) {
 
 	lieferant := testdaten.LegeLieferantAn(t, pool, "BeklebtOhneBogen", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-OhneBogen")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	if _, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel:      mitteltopf.Land,

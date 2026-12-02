@@ -61,6 +61,7 @@ func TestExemplarnummern_VonDerBestellungBisZumScan(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Kette", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Kette")
+	testdaten.LegeInWarenkorb(t, pool, titel)
 
 	rec := bestelleUeberTuer(t, srv, lieferant, titel)
 	if rec.Code != http.StatusOK {

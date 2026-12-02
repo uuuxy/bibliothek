@@ -24,6 +24,7 @@ func TestLegeBestellungAn_ZweiPositionenZaehlenZusammen(t *testing.T) {
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Summen", false)
 	erster := testdaten.LegeTitelAn(t, pool, "LMF-Summe Eins")
 	zweiter := testdaten.LegeTitelAn(t, pool, "LMF-Summe Zwei")
+	testdaten.LegeInWarenkorb(t, pool, erster, zweiter)
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel: mitteltopf.Land, LieferantID: lieferant,
@@ -105,6 +106,7 @@ func TestLegeBestellungAn_JedePositionStehtInIhrenSpalten(t *testing.T) {
 			t.Fatalf("ISBN setzen: %v", err)
 		}
 	}
+	testdaten.LegeInWarenkorb(t, pool, erster, zweiter)
 
 	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
 		Mittel: mitteltopf.Land, LieferantID: lieferant,

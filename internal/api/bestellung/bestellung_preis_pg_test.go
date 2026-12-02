@@ -71,6 +71,7 @@ func bestellungMitPosition(t *testing.T, srv *Tueren, pool *pgxpool.Pool, name s
 	t.Helper()
 	lieferant := testdaten.LegeLieferantAn(t, pool, name, false)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-"+name)
+	testdaten.LegeInWarenkorb(t, pool, titel)
 	if rec := bestelleMitTopf(t, srv, lieferant, titel, mitteltopf.Land); rec.Code != http.StatusOK {
 		t.Fatalf("Bestellung anlegen: %d %s", rec.Code, rec.Body.String())
 	}
