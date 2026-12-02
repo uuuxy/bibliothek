@@ -17,7 +17,7 @@ import (
 // Bearbeitungsfrist hinaus. Erst wenn beides zusammen unter der Übernahmefrist liegt, ist die
 // Reservierung beim Übernehmen wirklich verwaist.
 //
-// Die drei Werte stehen in drei Dateien (internal/repository/idempotenz.go, internal/api/middleware.go,
+// Die drei Werte stehen in drei Dateien (internal/repository/idempotenz.go, internal/api/anfrage_frist.go,
 // internal/api/theke/eingabe.go), und nur dieser Test hält sie zusammen. Wer die Theke in die lang
 // laufenden Pfade aufnimmt (5 Minuten) oder die Übernahme kürzt, bekäme zwei Besitzer desselben
 // Schlüssels: Beide buchen, und der Verlierer meldet das nur im Log.

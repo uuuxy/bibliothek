@@ -16,8 +16,8 @@
 // je Thema in einem Paket darunter (docs/ARCHITEKTUR.md 5.2.2).
 package api
 
-// Hier stehen der Server, sein Router und die Zugänge zu den Themen; die Middleware steht in
-// middleware.go, jede Route mit ihrem Recht in routen_*.go.
+// Hier stehen der Server, sein Router und die Zugänge zu den Themen. Die Glieder der Kette stehen
+// in middleware.go und in Dateien nach ihrem Thema, jede Route mit ihrem Recht in routen_*.go.
 
 import (
 	"bytes"

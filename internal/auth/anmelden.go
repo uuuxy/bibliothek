@@ -51,7 +51,7 @@ type anmeldeAntwort struct {
 // Datenbank danach und das Warten bis zur Absage (mindestdauerAbsage). Sie liegt über imapFrist,
 // sonst endete der Kontext zwischen „Passwort richtig" und dem Anlegen der Sitzung, und eine
 // richtige, langsame Anmeldung zählte als Fehlversuch (TestAnmeldeFrist_LaesstIMAPLuft). Die
-// Frist der Mitte für /login und /api/auth/entsperren liegt darüber (internal/api/middleware.go).
+// Frist der Mitte für /login und /api/auth/entsperren liegt darüber (internal/api/anfrage_frist.go).
 const AnmeldeFrist = imapFrist + 10*time.Second
 
 // mindestdauerAbsage ist die kürzeste Zeit bis zur Antwort „E-Mail-Adresse oder Passwort stimmt

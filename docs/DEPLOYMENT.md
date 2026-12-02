@@ -306,7 +306,7 @@ der Container nicht.
 Auf einem anderen Host
 gehört der Abschnitt „Bibliothek" daraus in dessen Caddyfile, samt den Fristen unter
 `transport http`: Sie müssen zur Anwendung passen, denn ein Import darf 5 Minuten dauern
-(`langLaufendeFrist` in `internal/api/middleware.go`), und der SSE-Strom `/events` läuft dauerhaft. Eine
+(`langLaufendeFrist` in `internal/api/anfrage_frist.go`), und der SSE-Strom `/events` läuft dauerhaft. Eine
 `tls`-Zeile braucht es nicht, Caddy holt das Zertifikat selbst (ACME).
 
 ### Von außen nur die Bestellseite
