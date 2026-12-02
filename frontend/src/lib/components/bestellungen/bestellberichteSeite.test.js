@@ -73,6 +73,20 @@ describe('Bestellberichte außerhalb des Bestellwesens', () => {
 	});
 });
 
+// Die gewählte Art trägt eine Linie links. Färbte sie alle vier Kanten, färbte sie auch die
+// Trennlinie der Liste (divide-y): unter der gewählten Art blau, unter den übrigen unsichtbar
+// (OFFEN 5.222).
+describe('Bestellberichte: die Linie an der gewählten Art', () => {
+	it('färbt nur die linke Kante', async () => {
+		render(BestellBerichte);
+		const zeilen = (await screen.findAllByRole('radio')).map((r) => r.closest('label'));
+		const klassen = zeilen.map((z) => (z?.className ?? '').split(/\s+/));
+		expect(klassen.flat()).not.toContain('border-primary');
+		expect(klassen.flat()).not.toContain('border-transparent');
+		expect(klassen.filter((k) => k.includes('border-l-primary'))).toHaveLength(1);
+	});
+});
+
 describe('Bestellberichte: Zeitraum der Lieferantenabrechnung', () => {
 	// Ein Fehler im Zeitraum steht am Feld wie bei jedem Feld des Hauses: Rahmen und Satz in
 	// der Fehlerfarbe, und der Satz hängt am Feld, damit ein Vorleseprogramm ihn nennt.

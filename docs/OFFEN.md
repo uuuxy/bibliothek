@@ -111,7 +111,7 @@ Nur, was kein Test leisten kann.
 - [x] Theke ohne Netz: Das Band oben verdeckt einen Teil des Scanfelds. (5.220)
 - [x] „Ja, unwiderruflich abschließen“ und „Mit anderem Titel zusammenführen“ brechen auf zwei
   Zeilen um. (5.221)
-- [ ] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
+- [x] Berichte → Bestellberichte: Die Linie an der gewählten Art färbt die Trennlinie darunter. (5.222)
 - [ ] Die Skripte, mit denen die Bilder der Hilfe entstehen, ins Repository legen. (5.223)
 - [ ] Handbuch und Hilfe beschreiben dasselbe: entscheiden, was davon bleibt. (5.224)
 - [x] Theke: Ein Ausweis, der bei Escape noch unterwegs ist, öffnet danach sein Konto. (5.225)
@@ -157,14 +157,6 @@ In „LMF-Verlängerung für eine Klasse“ steht das Feld „Neues Rückgabedat
 und unter dem Datumsfeld steht noch „TT.MM.JJJJ“. Dieselbe Form haben die Zeilen mit Datumsfeld in
 `Bestandsbuch.svelte` und `BescheidDialog.svelte`. Nächster Schritt: alle drei am Programm ansehen,
 ein Bild vorher und nachher zeigen, dann überall gleich ausrichten.
-
-### 5.222 Die Linie der gewählten Art färbt die Trennlinie
-
-In `BestellBerichte.svelte` setzt die gewählte Zeile `border-primary`, die übrigen
-`border-transparent`. Beide färben alle vier Kanten, also auch die Trennlinie der Liste aus `divide-y`:
-Unter der gewählten Art ist sie blau, unter den übrigen unsichtbar. Vorschlag: nur die linke Kante
-färben (`border-l-primary`, `border-l-transparent`). Nächster Schritt: ein Bild vorher und nachher
-zeigen, dann auf Auftrag bauen.
 
 ### 5.223 Aufnahmeskripte der Hilfe
 

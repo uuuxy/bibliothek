@@ -91,8 +91,8 @@
 				<label
 					class="m3-state flex items-start gap-3 py-3 pl-3 border-l-2 cursor-pointer {typ ===
 					opt.value
-						? 'border-primary'
-						: 'border-transparent'}"
+						? 'border-l-primary'
+						: 'border-l-transparent'}"
 				>
 					<Radio bind:group={typ} value={opt.value} />
 					<div>
