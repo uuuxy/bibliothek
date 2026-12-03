@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Eine Zeile, die sich nicht lesen lässt, bricht das Lesen ab und meldet ErrZeileUnlesbar. Ließe

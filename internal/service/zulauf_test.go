@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Spalten der Zulauf-Abfrage: die sieben alten plus bestellung_id, lieferant_name,

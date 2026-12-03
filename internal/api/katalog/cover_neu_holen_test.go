@@ -19,7 +19,7 @@ import (
 	"bibliothek/internal/db"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // mockTransportCover ist eine eigene Attrappe des Transports dieses Tests.

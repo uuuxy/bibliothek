@@ -13,7 +13,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // TestNeuteredFileSystem_Open hält die Aufgabe dieses Dateisystems fest: Ein Verzeichnis

@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // TestLeserlisteLeereListeIstArray: Eine leere Leserliste kommt als leeres Array, sonst

@@ -19,7 +19,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // An der Tür nachgestellt: Ohne Bindung bestimmte der erste Aufrufer, ohne Anmeldung, das

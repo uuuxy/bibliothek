@@ -10,7 +10,7 @@ import (
 
 	"bibliothek/internal/crypto"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 const testSchluessel = "0123456789abcdef0123456789abcdef"

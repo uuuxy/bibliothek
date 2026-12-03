@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // gemerkteStrings erfüllt den Argument-Vergleich von pgxmock und hält die übergebene Liste

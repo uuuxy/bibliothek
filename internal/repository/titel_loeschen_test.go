@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Bricht die Abfrage der verliehenen Exemplare mittendrin ab, gilt nicht „keine verliehenen":

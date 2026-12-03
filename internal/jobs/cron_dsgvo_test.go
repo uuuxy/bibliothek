@@ -7,7 +7,7 @@ import (
 
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // protokollAttrappe steht für das Protokoll der Läufe (systemProtokoll) und für die Löschung der

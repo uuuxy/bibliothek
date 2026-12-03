@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/repository"
 	"bibliothek/internal/tuertest"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Diese Tests halten einen der acht Wege fest, die ein Exemplar aussondern: Der Status-Editor

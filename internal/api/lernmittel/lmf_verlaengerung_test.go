@@ -14,7 +14,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/pkg/schulzeit"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 var errTest = errors.New("testfehler")

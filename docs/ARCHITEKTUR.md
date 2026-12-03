@@ -570,7 +570,7 @@ Maßgeblich ist `go.mod`.
 | `robfig/cron/v3`, `minio/minio-go/v7`              | Zeitplan auf UTC (A16); optionaler S3-Upload (A17)                       |
 | `google/uuid`, `klauspost/compress`                | Kennungen; gzip der Antworten                                            |
 | `golang.org/x/crypto`, `x/image`, `x/text`         | Argon2id und scrypt; Cover skalieren; Unicode-Normalform und Sortierung  |
-| `pgxmock/v5`, `go-cmp`, `gocognit`, `x/tools`      | Nur in Tests                                                             |
+| `pgxmock/v6`, `go-cmp`, `gocognit`, `x/tools`      | Nur in Tests                                                             |
 
 ---
 

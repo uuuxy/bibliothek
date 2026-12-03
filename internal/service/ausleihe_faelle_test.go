@@ -8,7 +8,7 @@ import (
 
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 func ptr[T any](v T) *T {

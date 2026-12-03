@@ -6,7 +6,7 @@ import (
 
 	"bibliothek/internal/pgtest"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die Bestellsuche liest jede Spalte in ihr Feld; jede trägt einen eigenen Wert. Der Bestand

@@ -12,7 +12,7 @@ import (
 	"bibliothek/internal/db"
 
 	"github.com/google/go-cmp/cmp"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Der LMF-Filter muss in allen vier Abfragen der Statistik ankommen (Renner, Ladenhüter,

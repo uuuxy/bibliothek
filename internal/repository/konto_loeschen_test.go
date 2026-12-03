@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // snapshotBenutzerRows liefert die Zeile, die LoescheKonto vor dem Löschen für das Protokoll

@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Eine Frist, die in Tagen zählt, rückt auf den nächsten Schultag, wenn sie auf ein Wochenende,

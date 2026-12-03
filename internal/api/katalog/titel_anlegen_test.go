@@ -13,7 +13,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/tuertest"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // mockTransport steht in metadaten_client_test.go im selben Paket und ist hier nutzbar.

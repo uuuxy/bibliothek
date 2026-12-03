@@ -5,7 +5,7 @@ import (
 
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Der UPDATE…RETURNING-Kern von BucheWareneingang (Regex für pgxmock).

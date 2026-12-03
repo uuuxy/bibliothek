@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // medienAnzahl liefert die Anzahl der Medien des Schülers mit der gegebenen ID

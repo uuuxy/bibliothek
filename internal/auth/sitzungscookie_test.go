@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die Tests lesen das Cookie der Sitzung so, wie der Browser es bekommt. Fehlte Secure in Anmelden

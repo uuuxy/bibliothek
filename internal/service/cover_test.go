@@ -7,7 +7,7 @@ import (
 	"bibliothek/internal/db"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 func TestNewCoverDienst(t *testing.T) {

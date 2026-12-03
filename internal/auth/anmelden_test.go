@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Nur der Name der Tabelle: pgxmock vergleicht mit einem regulären Ausdruck, und die Liste der

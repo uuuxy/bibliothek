@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Hier wird die Reihenfolge geprüft; pgxmock verlangt sie genau so, wie sie erwartet wird: Begin

@@ -10,7 +10,7 @@ import (
 
 	"bibliothek/internal/auth"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die Sperre nach Inaktivität an der Tür jeder geschützten Route: Eine gesperrte Anmeldung

@@ -11,7 +11,7 @@ import (
 	"bibliothek/internal/testdaten"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 func TestAusleiheAnDerTheke(t *testing.T) {
