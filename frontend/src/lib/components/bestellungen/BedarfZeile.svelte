@@ -42,8 +42,8 @@
 		<h4 class="text-on-surface text-title-small leading-snug">{r.titel}</h4>
 		<p class="text-xs text-on-surface-variant truncate">
 			{#if r.isbn}<span class="font-mono">{r.isbn}</span>{/if}
-			{#if r.verlag}<span class="mx-1.5">·</span>{r.verlag}{/if}
-			{#if r.signatur}<span class="mx-1.5">·</span>{r.signatur}{/if}
+			{#if r.verlag}{#if r.isbn}<span class="mx-1.5">·</span>{/if}{r.verlag}{/if}
+			{#if r.signatur}{#if r.isbn || r.verlag}<span class="mx-1.5">·</span>{/if}{r.signatur}{/if}
 		</p>
 		{#if r.auflagen?.length > 1}
 			<p class="truncate text-xs text-on-surface-variant">
