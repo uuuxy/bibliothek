@@ -25,7 +25,12 @@ const STAND = {
 	zeilen: [],
 	ausgelassen: [],
 	vorbei: false,
-	vorschlag: { quelle: 'regel', zeilen: [{ klassen: ['09H1'], vermerk: '' }], ausgelassen: [] },
+	// 10R2 bleibt bewusst draußen; sonst setzte der Planer sie beim Öffnen schon ein.
+	vorschlag: {
+		quelle: 'regel',
+		zeilen: [{ klassen: ['09H1'], vermerk: '' }],
+		ausgelassen: ['10R2']
+	},
 	klassen: ['09H1', '10R2'],
 	eingangsjahrgaenge: [5, 7],
 	sommerferien: { jahr: 2027, von: '2027-06-28', bis: '2027-08-06', bekannt: true }
@@ -63,8 +68,8 @@ describe('LMF-Planer: fremdes Live-Signal', () => {
 		const planer = erzeugePlaner();
 		await planer.lade();
 
-		// Dieselbe Bewegung wie im Planer: eine Klasse in die Reihenfolge ziehen.
-		planer.zustand.entwurf.zeilen.push({ klassen: ['10R2'], vermerk: '', fest: null });
+		// Dieselbe Bewegung wie im Planer: eine Klasse, die draußen war, in den Plan nehmen.
+		planer.klasseHinein('10R2');
 		expect(planer.hatUngespeichertes(), 'die Probe selbst muss greifen').toBe(true);
 		const rufeVorher = vi.mocked(apiFetch).mock.calls.length;
 		const zeilenVorher = JSON.stringify(planer.zustand.entwurf.zeilen);
@@ -86,6 +91,8 @@ describe('LMF-Planer: fremdes Live-Signal', () => {
 describe('LMF-Planer: Speichern auf einem überholten Stand', () => {
 	const MIT_PLAN = {
 		...STAND,
+		zeilen: [{ klassen: ['09H1'], vermerk: '' }],
+		ausgelassen: ['10R2'],
 		plan: {
 			id: 'p1',
 			art: 'rueckgabe',
@@ -117,7 +124,7 @@ describe('LMF-Planer: Speichern auf einem überholten Stand', () => {
 	it('schickt den Stempel mit, behält die Arbeit und weist hin', async () => {
 		const planer = erzeugePlaner();
 		await planer.lade();
-		planer.zustand.entwurf.zeilen.push({ klassen: ['10R2'], vermerk: '', fest: null });
+		planer.klasseHinein('10R2');
 		const zeilenVorher = JSON.stringify(planer.zustand.entwurf.zeilen);
 
 		await planer.speichern();
