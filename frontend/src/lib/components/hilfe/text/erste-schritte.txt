@@ -1,6 +1,6 @@
 # Erste Schritte | start | info
 > Was überall im Programm gleich ist
-!! Stell einen neuen Scanner zuerst auf deutsche Tastatur. Sonst tippt er falsche Zeichen, zum Beispiel ß statt Bindestrich. Bei einem Datalogic-Scanner scannst du dazu auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“.
+!! Stell einen neuen Scanner zuerst auf deutsche Tastatur. Sonst tippt er falsche Zeichen, etwa ß statt Bindestrich. Wie das geht, steht in der Anleitung deines Scanners; findest du sie nicht, frag den Hersteller. Bei Datalogic zum Beispiel: Scanne auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“.
 ## Anmelden | Programm im Browser öffnen | -
 ~ Login, Passwort, Kennwort, einloggen, anmelden
 @ klick anmelden
@@ -29,7 +29,7 @@
 ~ Barcode, Strichcode, Handscanner, Datalogic, Kamera, Handy, Tablet, Scanner geht nicht, funktioniert nicht, Tastatur, deutsch, amerikanisch, ß, Bindestrich, umstellen, einrichten, Country Mode
 > Ein neuer Scanner muss zuerst auf deutsche Tastatur gestellt werden.
 1. Richte den Scanner auf den Strichcode und drück ab. Das Enter drückt er selbst.
-- Auf deutsche Tastatur stellen: Bei einem Datalogic-Scanner scannst du auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“. Geklappt hat es, wenn er einen hohen und vier tiefe Töne gibt und neu startet. Ein Scanner einer anderen Marke hat eigene Codes in seiner Anleitung.
+- Auf deutsche Tastatur stellen: Wie das geht, steht in der Anleitung deines Scanners; findest du sie nicht, frag den Hersteller. Bei Datalogic zum Beispiel: Scanne auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“. Geklappt hat es, wenn er einen hohen und vier tiefe Töne gibt und neu startet.
 - Kamera-Scanner am Mobilgerät: Das Kamera-Symbol im Suchfeld schaltet die Kamera des Geräts ein. Noch einmal klicken schaltet sie aus.
 ! Der Scanner tippt ins Leere: Klick einmal ins Suchfeld und scanne noch einmal.
 ! Der Scanner tippt ß statt Bindestrich: Er steht noch auf amerikanischer Tastatur. Das Programm liest die Nummer trotzdem, andere Programme nicht. Stell ihn um wie unter „Auf deutsche Tastatur stellen“.

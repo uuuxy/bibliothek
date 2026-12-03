@@ -60,6 +60,8 @@ describe('Seite „Hilfe“', () => {
 			expect(ueberschrift()).toBe(titel);
 			const satz = screen.getByText('Achtung:').parentElement?.textContent;
 			expect(satz).toContain('Achtung: Stell einen neuen Scanner zuerst auf deutsche Tastatur.');
+			// Erst für jeden Scanner, dann Datalogic als Beispiel: Nicht jede Schule hat einen.
+			expect(satz).toMatch(/frag den Hersteller\. Bei Datalogic zum Beispiel:/);
 			expect(satz).toContain(
 				'der Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab) nacheinander'
 			);

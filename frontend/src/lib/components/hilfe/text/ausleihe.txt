@@ -1,6 +1,6 @@
 # Ausleihe (Theke) | kiosk | barcode_scanner
 > Ausgeben, zurücknehmen und alles, was am Tresen vorkommt
-!! Stell einen neuen Scanner zuerst auf deutsche Tastatur. Sonst tippt er falsche Zeichen, zum Beispiel ß statt Bindestrich. Bei einem Datalogic-Scanner scannst du dazu auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“.
+!! Stell einen neuen Scanner zuerst auf deutsche Tastatur. Sonst tippt er falsche Zeichen, etwa ß statt Bindestrich. Wie das geht, steht in der Anleitung deines Scanners; findest du sie nicht, frag den Hersteller. Bei Datalogic zum Beispiel: Scanne auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“.
 ## Ein Buch ausleihen | Ausleihe | perform_actions
 ~ verleihen, ausgeben, verbuchen, Entlehnung
 @ klick ausleihen
