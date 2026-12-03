@@ -17,6 +17,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/testdaten"
 	"bibliothek/internal/tuertest"
@@ -187,7 +188,7 @@ func TestBescheidErstellen_ForderungNurEinmal(t *testing.T) {
 	var letzte int
 	if err := pool.QueryRow(context.Background(),
 		`SELECT letzte_nr FROM schadensersatz_nummern WHERE mittel = 'land' AND kassenjahr = $1`,
-		time.Now().AddDate(0, 0, 28).Year()).Scan(&letzte); err != nil {
+		schulzeit.Jetzt().AddDate(0, 0, 28).Year()).Scan(&letzte); err != nil {
 		t.Fatal(err)
 	}
 	if letzte != 1 {
@@ -301,7 +302,7 @@ func TestBescheidNummernkreis_ParallelKeineDoppelte(t *testing.T) {
 	var letzte int
 	if err := pool.QueryRow(ctx,
 		`SELECT letzte_nr FROM schadensersatz_nummern WHERE mittel = 'land' AND kassenjahr = $1`,
-		time.Now().AddDate(0, 0, 28).Year()).Scan(&letzte); err != nil {
+		schulzeit.Jetzt().AddDate(0, 0, 28).Year()).Scan(&letzte); err != nil {
 		t.Fatal(err)
 	}
 	if letzte != anzahl {
@@ -510,7 +511,7 @@ func TestBescheidNachdruck_BleibtDerselbeBrief(t *testing.T) {
 	var letzte int
 	if err := pool.QueryRow(ctx,
 		`SELECT letzte_nr FROM schadensersatz_nummern WHERE mittel = 'land' AND kassenjahr = $1`,
-		time.Now().AddDate(0, 0, 28).Year()).Scan(&letzte); err != nil {
+		schulzeit.Jetzt().AddDate(0, 0, 28).Year()).Scan(&letzte); err != nil {
 		t.Fatal(err)
 	}
 	if letzte != 1 {
