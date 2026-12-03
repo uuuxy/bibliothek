@@ -3,7 +3,7 @@ import { apiFetch, leseApiFehler, registriereSitzungAbgelaufenHandler } from '..
 import { fehlertext } from '../utils/fehlertext.js';
 import { abonniere, trenne, verbinde } from '../liveEvents.js';
 import { hatRecht } from '../menue.js';
-import { leereBeimAbmelden } from './thekeLeeren.js';
+import { istAnderesKonto, leereBeimAbmelden } from './thekeLeeren.js';
 import { snackbars } from './snackbars.svelte.js';
 
 // Boot-Restore gegen einen Datenbank-Aussetzer: dreimal fragen, 2 s auseinander. Die
@@ -160,11 +160,10 @@ class AuthStore {
 		appState.adminAuthenticated = false;
 	}
 
-	/**
-	 * Die Sperre ist aufgeschlossen: Der Server hat das Konto wie bei der Anmeldung geliefert.
-	 * @param {any} konto
-	 */
+	/** Das Konto laut Server nach dem Aufschließen oder einem Wechsel nebenan. @param {any} konto */
 	uebernimmKonto(konto) {
+		// Ein anderes beginnt wie nach dem Abmelden, sonst sähe es, was das vorige offen hatte.
+		if (istAnderesKonto(this.currentUser, konto)) leereBeimAbmelden();
 		this.#applyLogin(konto);
 	}
 

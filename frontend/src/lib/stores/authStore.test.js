@@ -171,6 +171,41 @@ describe('authStore Session-Restore (Boot)', () => {
 	});
 });
 
+// Nach dem Aufschließen, oder wenn in einem anderen Fenster ab- und neu angemeldet wurde, nennt der
+// Server das Konto. Ein anderes sähe sonst Theke, Mahnliste und Warenkorb des vorigen.
+describe('authStore: das Konto laut Server', () => {
+	beforeEach(() => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({ ok: true, status: 200 }))
+		);
+		vi.stubGlobal(
+			'EventSource',
+			vi.fn(function () {
+				return { addEventListener: vi.fn(), close: vi.fn() };
+			})
+		);
+		authStore.handleLogout();
+	});
+
+	afterEach(() => {
+		authStore.handleLogout();
+		vi.unstubAllGlobals();
+	});
+
+	it('ein anderes Konto beginnt wie nach dem Abmelden, dasselbe behält seinen Stand', () => {
+		authStore.uebernimmKonto({ email: 'a@schule.example', permissions: [] });
+		warenkorb.positionen = [/** @type {any} */ ({ id: 't1', titel: 'Atlas', menge: 1 })];
+
+		authStore.uebernimmKonto({ email: 'a@schule.example', permissions: [] });
+		expect(warenkorb.positionen).toHaveLength(1);
+
+		authStore.uebernimmKonto({ email: 'b@schule.example', permissions: [] });
+		expect(warenkorb.positionen).toEqual([]);
+		expect(authStore.currentUser.email).toBe('b@schule.example');
+	});
+});
+
 describe('authStore Session-Refresh', () => {
 	beforeEach(() => {
 		authStore.handleLogout();

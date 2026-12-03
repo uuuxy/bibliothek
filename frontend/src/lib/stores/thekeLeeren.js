@@ -96,3 +96,14 @@ export function leereBeimAbmelden() {
 	uiStore.isInitialRouteMatched = false;
 	window.history.replaceState(null, '', '/');
 }
+
+/**
+ * Ob der Server ein anderes Konto nennt als das dieses Fensters: Dann wurde in einem anderen Fenster
+ * ab- und neu angemeldet, und das neue beginnt wie nach dem Abmelden. Verglichen wird die Adresse,
+ * denn nur sie kennt auch eine gesperrt geladene Anmeldung.
+ * @param {any} bisher  authStore.currentUser
+ * @param {any} neu  das Konto laut Server
+ */
+export function istAnderesKonto(bisher, neu) {
+	return (bisher?.email ?? '') !== (neu?.email ?? '');
+}
