@@ -91,7 +91,7 @@
 - Übernahme aus Littera: Einmal, in ein leeres Programm. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. „Protokoll ansehen“ zeigt das Ergebnis. {manage_settings}
 - Listenimport nach ISBN und Stückzahl: Legt aus einer Tabelle Titel und Exemplare an. „CSV- oder Excel-Datei auswählen …“, dann „Liste importieren“. {edit_books}
 - Katalog als CSV herunterladen: Eine Zeile je Exemplar. {edit_books}
-- Offline-Sicherungen einspielen: „Sicherungsdateien auswählen“. Zweimal schadet nicht. Gebucht wird es nur, wenn du an der Theke buchen darfst.
+- Offline-Sicherungen einspielen: „Sicherungsdateien auswählen“. Zweimal schadet nicht. {perform_actions}
 ## LUSD & Versetzung | Einstellungen › LUSD & Versetzung | import_students|manage_students_admin|manage_settings
 ~ Schülerdaten, Import, Versetzung, neues Schuljahr, Ferien
 @ karte elusd

@@ -88,12 +88,21 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 	});
 
 	it('zeigt keine leere Karte, wenn es nichts zu importieren gibt', async () => {
-		melde(['manage_inventory', 'manage_settings']);
+		melde(['manage_inventory', 'manage_settings', 'perform_actions']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
 		const screen = await seite();
 		expect(screen.queryByText('Daten importieren')).toBeNull();
 		expect(screen.queryByText('Daten exportieren')).toBeNull();
 		expect(screen.getByText('Offline-Sicherungen einspielen')).toBeTruthy();
+	});
+
+	// Eingespieltes bucht der Abgleich unter dem nächsten Konto, das buchen darf. Wer die Seite nur für den
+	// Katalog oder die Einrichtung öffnet, schöbe sonst Buchungen unter fremdem Namen unter.
+	it('bietet die Offline-Sicherungen nur an, wer an der Theke buchen darf', async () => {
+		melde(['manage_inventory', 'manage_settings', 'edit_books']);
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
+		const screen = await seite();
+		expect(screen.queryByText('Offline-Sicherungen einspielen')).toBeNull();
 	});
 
 	it('fragt nicht weiter, wenn die Seite gegangen ist', async () => {

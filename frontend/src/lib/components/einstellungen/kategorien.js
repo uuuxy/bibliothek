@@ -99,7 +99,7 @@ export const KATEGORIEN = [
 		kurz: 'Import, Export, Offline-Sicherungen',
 		icon: 'database',
 		// Listenimport und Export → edit_books, die Übernahme aus Littera → manage_settings. Die
-		// Offline-Sicherungen zeigt die Seite jedem, der sie öffnet.
+		// Offline-Sicherungen zeigt die Seite nur, wer an der Theke buchen darf (perform_actions).
 		rechte: ['manage_inventory', 'edit_books', 'manage_settings']
 	},
 	{

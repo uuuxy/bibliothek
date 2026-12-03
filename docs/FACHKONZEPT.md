@@ -1339,7 +1339,9 @@ nach der Lesehistorie-Frist gelöscht, spätestens nach 30 Tagen.
 **Sicherung.** Bleibt ein Arbeitsplatz dauerhaft ohne Verbindung, lässt sich seine Warteschlange
 als Datei sichern und an einem anderen Rechner unter _Datenverwaltung → Offline-Sicherungen
 einspielen_ nachbuchen. Der Idempotenz-Schlüssel wandert mit: Dieselbe Datei zweimal eingespielt
-bucht nichts doppelt.
+bucht nichts doppelt. Sichern kann jeder, auch ohne Anmeldung; einspielen dort wie im Band nur, wer
+an der Theke buchen darf (`perform_actions`), denn gebucht wird unter dem Konto, das beim Übertragen
+angemeldet ist.
 
 Nicht im Umfang: Anmelden ohne Server, Schülerdaten auf dem Rechner, Geräteausgabe ohne Netz,
 Umbuchen im Online-Weg und die scannende Person im Protokoll (nachgebucht wird unter dem Konto,
