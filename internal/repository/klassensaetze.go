@@ -48,7 +48,7 @@ const zweigOberstufe = "oberstufe"
 // selbst aktualisieren): der von Hand gepflegten Zuordnung (class_books, Quelle „hand"; bleibt
 // unangetastet, nichts wird geschrieben oder gelöscht) und den laufenden Ausleihen (Quelle
 // „ausleihe", jedes Mal gerechnet, nie gespeichert): Halten mehr als die Hälfte der aktiven
-// Kinder einer Klasse, mindestens klassensatzMindestLeser, dasselbe Lernmittel, ist das ihr
+// Kinder einer Klasse, mindestens KlassensatzMindestLeser, dasselbe Lernmittel, ist das ihr
 // Klassensatz. Bücher der Bibliothek zählen nur von Hand, sonst stünde jede Lektüre, die eine
 // Klasse gemeinsam ausleiht, als Klassensatz da (wie FindeBuchFremdInKlasse). Gezählt werden die Klassen mit einem Jahrgang
 // (JahrgangSQL), auch die Einführungsphase ohne Zahl am Anfang. Ein Titel, der schon

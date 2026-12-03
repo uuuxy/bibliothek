@@ -83,7 +83,7 @@ func TestLadeKlassensatzGruppen_ZaehltAmBuch(t *testing.T) {
 
 	gruppen, err := NewTitelAbfragen(pool).LadeKlassensatzGruppen(ctx, "", "")
 	if err != nil {
-		t.Fatalf("ladeKlassensatzGruppen: %v", err)
+		t.Fatalf("LadeKlassensatzGruppen: %v", err)
 	}
 	je := map[string][]KlassensatzTitel{}
 	for _, g := range gruppen {

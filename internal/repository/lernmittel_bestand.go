@@ -9,7 +9,7 @@ import (
 // Schulbücher je Fach für das Portal des Kollegiums: Die Fachsprecher wollen wissen, wie viele
 // Mathebücher die Schule hat. Grundlage ist allein der Schalter der Lernmittel
 // (buecher_titel.ist_lernmittel) und das Fach (buecher_titel.subject, Fremdschlüssel auf
-// systematik_kategorien). Gezählt wird wie bei den Klassensätzen (ladeKlassensatzGruppen): gesamt
+// systematik_kategorien). Gezählt wird wie bei den Klassensätzen (LadeKlassensatzGruppen): gesamt
 // = nicht ausgesondert und nicht nur bestellt; verliehen = offene Ausleihe; verfügbar =
 // ausleihbar, nicht ausgesondert, nicht verliehen.
 
