@@ -502,8 +502,8 @@ test('LMF-Plan: Büchertausch endet am Donnerstag vor den Ferien in der 4. Stund
 
 	// „Noch nicht im Plan" (06.09.2026): Die Oberstufe liegt eingeklappt hinter „bleiben
 	// draußen" — offen steht nichts, die Regel hat jede Klasse eingeordnet. Ausgeklappt
-	// plant ein Klick 12T1 ein; ohne Jahrgang 12 im Plan ans Ende. An ihren Platz kommt sie
-	// am Griff, wie der Chip unten.
+	// plant ein Klick die erste ein; ohne ihren Jahrgang im Plan hinter die letzte Klasse, vor
+	// „Nachzügler" und „Aufräumen". An ihren Platz kommt sie am Griff, wie der Chip unten.
 	await expect(page.getByText('Noch nicht im Plan:')).toHaveCount(0);
 	await page.getByRole('button', { name: /Klassen bleiben draußen/ }).click();
 	const draussen = page.getByTestId('lmf-vorrat-draussen').getByRole('button');
@@ -515,7 +515,13 @@ test('LMF-Plan: Büchertausch endet am Donnerstag vor den Ferien in der 4. Stund
 	await draussen.first().click();
 	const zeileA = zeilen.filter({ hasText: klasseA });
 	await expect(zeileA).toHaveCount(1);
-	await expect(zeilen.last()).toContainText(klasseA);
+	await expect(zeilen.last()).toContainText('Aufräumen');
+	const klassenDahinter = await zeilen.evaluateAll((alle, k) => {
+		const i = alle.findIndex((z) => z.textContent?.includes(k));
+		const klasse = '[data-tip$="gegen eine andere Klasse tauschen"]';
+		return alle.slice(i + 1).filter((z) => z.querySelector(klasse)).length;
+	}, klasseA);
+	expect(klassenDahinter, 'hinter der eingeplanten Klasse nur Zeilen ohne Klasse').toBe(0);
 
 	// Ein Chip auf eine Zeile ziehen setzt die Klasse DAVOR: auf Zeile 2 → Zeile 2.
 	// Von Hand mit der Maus, nicht locator.dragTo: hover() scrollt das Ziel erst in den

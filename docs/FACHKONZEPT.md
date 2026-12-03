@@ -111,9 +111,12 @@ gilt jede Speicherung sofort. Das Entwurfs-PDF für die Schulleitung liefert
 `GET /api/lmf-termine/entwurf/pdf` (edit_books). Klassen werden weder angelegt noch
 gelöscht: Der Name im Plan registriert sich per Trigger im Vokabular, und
 eine Klasse ohne aktive Schüler verschwindet von selbst aus jeder Liste — der Planer
-markiert sie „ohne Schüler" (`klassen` = Klassen mit Schülern in der GET-Antwort). **Wer
-noch keine Zeile hat, steht nur im Planer** über der Tabelle („Noch nicht im Plan",
-`LmfPlanVorrat.svelte`); das Portal zeigt den Plan, nicht die Lücken darin.
+markiert sie „ohne Schüler" (`klassen` = Klassen mit Schülern in der GET-Antwort). **Eine
+Klasse ohne Zeile setzt der Planer beim Öffnen hinter ihren Jahrgang** (`lmfplanEinplanen.js`),
+es sei denn, die Regel der Art oder der gespeicherte Plan lässt sie aus; gespeichert ist sie
+erst mit „Plan speichern". Die Oberstufe holt beim Büchertausch „Oberstufe einplanen" dazu. Was
+draußen bleibt, steht nur im Planer über der Tabelle (`LmfPlanVorrat.svelte`); das Portal
+zeigt den Plan, nicht die Lücken darin.
 
 **Der Plan ist eine Reihenfolge, die der Server auf Schultage × Stunden verteilt,** keine Liste
 einzeln angelegter Zeilen. Beim Büchertausch steht das Ende fest (Donnerstag vor den Sommerferien,

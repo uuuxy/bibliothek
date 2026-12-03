@@ -5,13 +5,14 @@
  *  Die eine Regel, die den Planer vom Excel unterscheidet (wie in Google Forms und
  *  Slides: Neues kommt nie ans Ende, sondern dorthin, wo man gerade ist):
  *  `einordnen` setzt eine Klasse hinter die letzte Klasse desselben Jahrgangs und
- *  Zweigs — 06F4 hinter 06F3 —, sonst hinter die letzte des Jahrgangs, sonst ans Ende.
- *  Niemand muss eine neue Klasse durch 60 Zeilen ziehen. */
+ *  Zweigs — 06F4 hinter 06F3 —, sonst hinter die letzte des Jahrgangs, sonst hinter die
+ *  letzte Klasse des Plans; Zeilen ohne Klasse am Schluss („Nachzügler", „Aufräumen")
+ *  bleiben am Schluss. Niemand muss eine neue Klasse durch 60 Zeilen ziehen. */
 
 /** @typedef {import('./lmfplanDienst.js').PlanZeile} PlanZeile */
 
 /** Jahrgang und Zweig einer Klasse: „06F4" → { jahrgang: 6, zweig: 'F' }; ohne Jahrgang
- *  („ET1") null — solche Klassen kommen ans Ende.
+ *  („ET1") null — solche Klassen kommen hinter die letzte Klasse des Plans.
  *  @param {string} klasse */
 export function klassenTeile(klasse) {
 	const m = /^\s*0*(\d{1,2})\s*([A-Za-z]*)/.exec(klasse);
@@ -19,22 +20,25 @@ export function klassenTeile(klasse) {
 	return { jahrgang: Number(m[1]), zweig: m[2].toUpperCase() };
 }
 
-/** Die Zeile, hinter die eine Klasse gehört — oder -1 (ans Ende).
+/** Die Zeile, hinter die eine Klasse gehört — oder -1, wenn noch keine Zeile eine Klasse hat
+ *  (dann an den Anfang, vor die Zeilen ohne Klasse).
  *  @param {PlanZeile[]} zeilen @param {string} klasse */
 export function nachbarZeile(zeilen, klasse) {
 	const t = klassenTeile(klasse);
-	if (!t) return -1;
 	let letzteGleicherZweig = -1;
 	let letzteGleicherJahrgang = -1;
+	let letzteMitKlasse = -1;
 	zeilen.forEach((z, i) => {
 		for (const k of z.klassen) {
+			letzteMitKlasse = i;
 			const kt = klassenTeile(k);
-			if (kt?.jahrgang !== t.jahrgang) continue;
+			if (!t || kt?.jahrgang !== t.jahrgang) continue;
 			letzteGleicherJahrgang = i;
 			if (kt.zweig === t.zweig) letzteGleicherZweig = i;
 		}
 	});
-	return letzteGleicherZweig >= 0 ? letzteGleicherZweig : letzteGleicherJahrgang;
+	if (letzteGleicherZweig >= 0) return letzteGleicherZweig;
+	return letzteGleicherJahrgang >= 0 ? letzteGleicherJahrgang : letzteMitKlasse;
 }
 
 /** Fügt eine Klasse als eigene Zeile ein: vor `vor`, wenn gegeben (Ziehen auf eine
@@ -46,10 +50,7 @@ export function einordnen(zeilen, klasse, vor) {
 	const neu = { klassen: [klasse], vermerk: '', fest: null };
 	let index;
 	if (vor !== undefined && vor >= 0 && vor <= zeilen.length) index = vor;
-	else {
-		const nachbar = nachbarZeile(zeilen, klasse);
-		index = nachbar >= 0 ? nachbar + 1 : zeilen.length;
-	}
+	else index = nachbarZeile(zeilen, klasse) + 1;
 	return { zeilen: [...zeilen.slice(0, index), neu, ...zeilen.slice(index)], index };
 }
 

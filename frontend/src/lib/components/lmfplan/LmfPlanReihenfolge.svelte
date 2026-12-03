@@ -21,7 +21,7 @@
 	import LmfPlanZeile from './LmfPlanZeile.svelte';
 	import * as op from './lmfplanZeilen.js';
 
-	/** @type {{ zeilen: import('./lmfplanDienst.js').PlanZeile[], plaetze: { datum: string, stunde: number }[], marker: ReturnType<typeof import('./lmfplanDienst.js').klassenMarker>, bereit: boolean, ausgelassen: string[], draussen: (klasse: string) => boolean, markiert: { index: number } | null, onklasseraus: (klasse: string) => void, onhinein: (klasse: string, vor?: number) => void, ontausch: (i: number, alt: string, neu: string) => void }} */
+	/** @type {{ zeilen: import('./lmfplanDienst.js').PlanZeile[], plaetze: { datum: string, stunde: number }[], marker: ReturnType<typeof import('./lmfplanDienst.js').klassenMarker>, bereit: boolean, ausgelassen: string[], draussen: (klasse: string) => boolean, markiert: { index: number } | null, onklasseraus: (klasse: string) => void, onhinein: (klasse: string, vor?: number) => void, oberstufe: boolean, onoberstufe: () => void, ontausch: (i: number, alt: string, neu: string) => void }} */
 	let {
 		zeilen = $bindable(),
 		plaetze,
@@ -32,6 +32,8 @@
 		markiert,
 		onklasseraus,
 		onhinein,
+		oberstufe,
+		onoberstufe,
 		ontausch
 	} = $props();
 
@@ -90,7 +92,14 @@
 			Ersten Tag wählen, dann rechnet der Plan Wochentag, Datum und Stunde jeder Zeile
 		</p>
 	{/if}
-	<LmfPlanVorrat klassen={ausgelassen} {draussen} {marker} onhinein={(k) => onhinein(k)} />
+	<LmfPlanVorrat
+		klassen={ausgelassen}
+		{draussen}
+		{marker}
+		onhinein={(k) => onhinein(k)}
+		{oberstufe}
+		{onoberstufe}
+	/>
 	<div class="mt-4 overflow-x-auto" ondragleave={() => (ziel = null)} role="presentation">
 		<Tabelle beschriftung="Reihenfolge der Klassen" data-testid="lmf-reihenfolge">
 			<thead>

@@ -17,13 +17,14 @@
 	import Segmente from '../ui/Segmente.svelte';
 	import { ARTEN, datumKurz } from './lmfplanDienst.js';
 
-	/** @type {{ art: string, stand: any, laedt: boolean, ladeFehler: boolean, speichert: boolean, onart: (a: string) => void, onpdf: () => void, onverwerfen: () => void, onspeichern: () => void, onveroeffentlichen: () => void }} */
+	/** @type {{ art: string, stand: any, laedt: boolean, ladeFehler: boolean, speichert: boolean, neu: number, onart: (a: string) => void, onpdf: () => void, onverwerfen: () => void, onspeichern: () => void, onveroeffentlichen: () => void }} */
 	let {
 		art,
 		stand,
 		laedt,
 		ladeFehler,
 		speichert,
+		neu,
 		onart,
 		onpdf,
 		onverwerfen,
@@ -74,12 +75,17 @@
 	{#if !laedt && !ladeFehler && laufend}
 		<!-- Nur dieser Satz zeigt, ob das Kollegium den Plan sieht; der Knopf „Veröffentlichen"
 		     fehlt danach einfach. Beim Vorschlag steht keiner: Gespeichert ist nichts, und
-		     wer Geändertes verlassen will, wird gefragt (verlassenSchutz). -->
+		     wer Geändertes verlassen will, wird gefragt (verlassenSchutz). Klassen, die der
+		     Planer beim Öffnen eingesetzt hat (lmfplanEinplanen.js), stehen erst nach „Plan
+		     speichern" im gespeicherten Plan; das sagt der Zusatz. -->
 		<p class="mt-3 max-w-3xl text-sm text-on-surface-variant" data-testid="lmf-plan-hinweis">
 			{#if veroeffentlicht}
 				Veröffentlicht am {datumKurz(stand.plan.veroeffentlicht_am.slice(0, 10))}
 			{:else}
 				Entwurf, noch nicht veröffentlicht
+			{/if}
+			{#if neu > 0}
+				· {neu === 1 ? 'Eine Klasse' : `${neu} Klassen`} neu eingeplant, noch nicht gespeichert
 			{/if}
 		</p>
 	{/if}

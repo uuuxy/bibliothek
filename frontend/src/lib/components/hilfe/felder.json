@@ -2062,22 +2062,29 @@
 			"h": 637
 		},
 		"stellen": {
-			"Noch nicht im Plan": {
-				"x": 14.06,
+			"Neu eingeplant": {
+				"x": 2.06,
+				"y": 11.93,
+				"b": 68.94,
+				"h": 3.14,
+				"ecke": "rechts"
+			},
+			"Oberstufe einplanen": {
+				"x": 2.06,
 				"y": 67.03,
-				"b": 13.37,
+				"b": 16.71,
 				"h": 5.02,
 				"ecke": "rechts"
 			},
 			"Andere Klasse eintragen": {
-				"x": 28.14,
+				"x": 19.5,
 				"y": 67.03,
 				"b": 19.1,
 				"h": 5.02,
 				"ecke": "rechts"
 			},
 			"Eine Klasse bleibt draußen, … Klassen bleiben draußen": {
-				"x": 47.96,
+				"x": 39.32,
 				"y": 66.72,
 				"b": 19.64,
 				"h": 5.65,

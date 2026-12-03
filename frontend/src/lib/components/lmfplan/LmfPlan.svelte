@@ -22,6 +22,7 @@
 	import LmfPlanReihenfolge from './LmfPlanReihenfolge.svelte';
 	import { erzeugePlaner } from './lmfplanPlaner.svelte.js';
 	import * as dienst from './lmfplanDienst.js';
+	import { neuImPlan, oberstufeDraussen } from './lmfplanEinplanen.js';
 	import { schuetzeUngespeichertes } from '../../stores/verlassenSchutz.svelte.js';
 
 	const planer = erzeugePlaner();
@@ -47,6 +48,7 @@
 
 	const marker = $derived(dienst.klassenMarker(z.stand));
 	const draussen = $derived(dienst.bewusstDraussen(z.stand));
+	const oberstufe = $derived(oberstufeDraussen(z.art, z.stand, z.entwurf));
 	const gueltig = $derived(
 		dienst.ankerGesetzt(z.art, z.entwurf) &&
 			z.entwurf.zeilen.every((x) => x.klassen.length > 0 || x.vermerk.trim() !== '') &&
@@ -88,6 +90,7 @@
 		laedt={z.laedt}
 		ladeFehler={z.ladeFehler}
 		speichert={z.speichert}
+		neu={neuImPlan(z.stand, z.entwurf)}
 		onart={planer.waehleArt}
 		onpdf={planer.pdf}
 		onverwerfen={planer.verwerfen}
@@ -139,6 +142,9 @@
 				markiert={z.markiert}
 				onklasseraus={(k) => (z.entwurf = dienst.klasseRaus(z.entwurf, k))}
 				onhinein={planer.klasseHinein}
+				oberstufe={oberstufe.length > 0}
+				onoberstufe={() =>
+					(z.entwurf = oberstufe.reduce((e, k) => dienst.klasseHinein(e, k).entwurf, z.entwurf))}
 				ontausch={(i, alt, neu) => (z.entwurf = dienst.klasseTauschen(z.entwurf, i, alt, neu))}
 			/>
 		</div>
