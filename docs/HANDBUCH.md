@@ -43,8 +43,9 @@ _Titel zusammenführen_.
 ## Ausleihe (Theke)
 
 **Vor dem ersten Scan: Der Scanner muss auf deutsche Tastatur gestellt sein.** Sonst tippt er
-falsche Zeichen, zum Beispiel ß statt Bindestrich. Wie es bei einem Datalogic-Scanner geht, steht
-unter _Wenn etwas nicht geht_ und in der Hilfe ganz oben in den Kapiteln _Erste Schritte_ und
+falsche Zeichen, zum Beispiel ß statt Bindestrich. Wie es geht, steht in der Anleitung des
+Scanners; sonst hilft der Hersteller. Die Schritte für einen Datalogic-Scanner stehen als Beispiel
+unter _Wenn etwas nicht geht_. Die Hilfe sagt es ganz oben in den Kapiteln _Erste Schritte_ und
 _Ausleihe (Theke)_.
 
 - **Der Scan landet immer im Scanfeld,** auch nach einem Klick in der Akte. Nur ein offenes Fenster
@@ -353,11 +354,12 @@ aufzuheben oder zu übergehen. Ein Durchgang mit einem Screenreader hat nicht st
 - **„Eine neue Fassung des Programms ist eingespielt“:** Erst abschließen, was offen ist (eine
   Ausleihe, eine Maske mit Eingaben), dann einmal _Neu laden_ klicken. Ein Rechner, der nach dem
   Update eingeschaltet wird, startet gleich mit der neuen Fassung.
-- **Scanner tippt ß statt Bindestrich** (im Editor erscheint „Sß10001“ statt „S-10001“): Auf den
-  Seiten 17 und 18 der
+- **Scanner tippt ß statt Bindestrich** (im Editor erscheint „Sß10001“ statt „S-10001“): Er steht
+  auf amerikanischer Tastatur. Umgestellt wird er nach seiner Anleitung oder mit Hilfe des
+  Herstellers. Bei Datalogic zum Beispiel auf den Seiten 17 und 18 der
   [Kurzanleitung von Datalogic](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25)
   (QuickScan QM21X1, „Quick Reference Guide“, PDF) nacheinander _ENTER/EXIT PROGRAMMING MODE_,
-  _Country Mode = Germany_ und noch einmal _ENTER/EXIT PROGRAMMING MODE_ scannen. Geklappt hat es,
+  _Country Mode = Germany_ und noch einmal _ENTER/EXIT PROGRAMMING MODE_ scannen; geklappt hat es,
   wenn er einen hohen und vier tiefe Töne gibt und neu startet. Die Einstellung liegt im Scanner,
   nicht am Rechner; das Programm liest den Bindestrich auch vorher, andere Programme am Rechner erst
   danach. Ausdrucken für den eigenen Betrieb erlaubt die Anleitung in ihrem Impressum; ins Programm
