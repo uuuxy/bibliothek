@@ -2345,7 +2345,8 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   ein Dienst sie später, holt „Cover neu holen“ am Titel das Cover. War eine der drei Quellen nicht
   erreichbar, kam ein Cover nicht an (statt des Bildes eine Seite, etwa von einem Filter im Netz)
   oder ließ es sich nicht ablegen, fragt der nächste Lauf wieder (`FAILED`); „Cover neu holen“
-  nennt dann die Quelle statt „kein Cover“ (`katalogdienste.CoverAusfallFehler`).
+  nennt dann die Quelle statt „kein Cover“ (`katalogdienste.CoverAusfallFehler`). Scheiterte schon
+  die Suche nach dem Titel an einer Quelle, sagt es, dass nicht jede erreichbar war.
 - **Das Anfrage-Log** nennt weder Dauer noch Kennung.
 
 #### Oberfläche

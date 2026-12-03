@@ -157,7 +157,7 @@ func (c *MetadatenClient) SucheNachISBN(kontext context.Context, isbn string) (*
 	// Nebenbei wird gezählt, ob überhaupt eine Quelle geantwortet hat: „alle nicht
 	// erreichbar" ist ein Ausfall (Sentinel → 502 beim Aufrufer), kein Nicht-Treffer.
 	// google merkt sich, ob Google schon gefragt ist: Die Cover-Suche fragt es dann nicht noch
-	// einmal (aufloeseCover).
+	// einmal (aufloeseCover), und war es nicht erreichbar, steht das im Hindernis des Covers.
 	quellen := []struct {
 		frage  func(context.Context, string) (*MetadatenErgebnis, error)
 		google bool
@@ -168,15 +168,18 @@ func (c *MetadatenClient) SucheNachISBN(kontext context.Context, isbn string) (*
 	}
 	erreichbar := false
 	googleGefragt := false
-	var letzterAusfall error
+	var letzterAusfall, googleAusfall error
 	for _, quelle := range quellen {
 		ergebnis, fehler = quelle.frage(kontext, saubereISBN)
 		googleGefragt = googleGefragt || quelle.google
 		if fehler == nil && ergebnis != nil && (ergebnis.Titel != "" || ergebnis.Autor != "") {
-			return c.beendeSuche(kontext, ergebnis, saubereISBN, googleGefragt), nil
+			return c.beendeSuche(kontext, ergebnis, saubereISBN, googleGefragt, googleAusfall), nil
 		}
 		if errors.Is(fehler, errQuelleNichtErreichbar) {
 			letzterAusfall = fehler
+			if quelle.google {
+				googleAusfall = fehler
+			}
 			continue
 		}
 		// „nicht gefunden", leere Nutzlast oder unlesbare Antwort: Die Quelle war da.
@@ -194,8 +197,8 @@ func (c *MetadatenClient) SucheNachISBN(kontext context.Context, isbn string) (*
 
 // beendeSuche füllt das MetadatenErgebnis mit fehlenden Informationen auf:
 // automatische Kategorisierung (Fach und Schulstufe) sowie das lokal gespeicherte Cover.
-func (c *MetadatenClient) beendeSuche(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool) *MetadatenErgebnis {
-	ergebnis.CoverURL, ergebnis.CoverHindernis = c.aufloeseCover(kontext, ergebnis, isbn, googleGefragt)
+func (c *MetadatenClient) beendeSuche(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool, googleAusfall error) *MetadatenErgebnis {
+	ergebnis.CoverURL, ergebnis.CoverHindernis = c.aufloeseCover(kontext, ergebnis, isbn, googleGefragt, googleAusfall)
 
 	ergebnis.Fach, ergebnis.JahrgangVon, ergebnis.JahrgangBis = automatischeKategorisierung(ergebnis.Titel, ergebnis.Untertitel)
 	return ergebnis
@@ -216,8 +219,9 @@ func (c *MetadatenClient) beendeSuche(kontext context.Context, ergebnis *Metadat
 //
 // Google wird erst gefragt, wenn die Kandidaten davor nichts liefern, und gar nicht, wenn die
 // Suche es schon gefragt hat (googleGefragt): Ohne Schlüssel teilt die Schule das tägliche
-// Kontingent mit allen Nutzern, und ein Treffer von Google steht als Kandidat 1 schon da.
-func (c *MetadatenClient) aufloeseCover(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool) (string, error) {
+// Kontingent mit allen Nutzern, und ein Treffer von Google steht als Kandidat 1 schon da. War es
+// bei der Suche nicht erreichbar (googleAusfall), steht das im Hindernis: Vielleicht hat es eins.
+func (c *MetadatenClient) aufloeseCover(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool, googleAusfall error) (string, error) {
 	// DNB und OpenLibrary werden mit der Normalform gefragt, derselben Regel wie in der
 	// Datenbank: Eine zehnstellige ISBN wird nur mit richtigem Prüfzeichen dreizehnstellig.
 	nummer := isbnutil.Normalform(isbn)
@@ -242,7 +246,10 @@ func (c *MetadatenClient) aufloeseCover(kontext context.Context, ergebnis *Metad
 
 	// 3. Google Books, wenn die Metadaten von der DNB kamen (sie liefert keine Cover-URL im
 	// Datensatz) und die DNB kein Cover hat.
-	if !googleGefragt {
+	switch {
+	case googleAusfall != nil:
+		merkeGoogleAusfall(&hindernis, googleAusfall)
+	case !googleGefragt:
 		if adresse := c.coverAdresseVonGoogle(kontext, isbn, &hindernis); adresse != "" {
 			if lokal := probiere("Google Books", adresse); lokal != "" {
 				return lokal, nil
@@ -262,14 +269,20 @@ func (c *MetadatenClient) aufloeseCover(kontext context.Context, ergebnis *Metad
 func (c *MetadatenClient) coverAdresseVonGoogle(kontext context.Context, isbn string, hindernis *coverHindernis) string {
 	gb, err := c.sucheBeiGoogle(kontext, isbn)
 	if errors.Is(err, errQuelleNichtErreichbar) {
-		var verbindung *url.Error
-		slog.Warn("Cover-Suche: Google Books nicht erreichbar", "fehler", err)
-		hindernis.merke(&CoverAusfallFehler{Quelle: "Google Books", Unerreichbar: errors.As(err, &verbindung), Ursache: err})
+		merkeGoogleAusfall(hindernis, err)
 	}
 	if err != nil || gb == nil {
 		return ""
 	}
 	return gb.CoverURL
+}
+
+// merkeGoogleAusfall hält fest, dass Google Books nicht erreichbar war: Offen ist dann, ob es ein
+// Cover hat.
+func merkeGoogleAusfall(hindernis *coverHindernis, err error) {
+	var verbindung *url.Error
+	slog.Warn("Cover-Suche: Google Books nicht erreichbar", "fehler", err)
+	hindernis.merke(&CoverAusfallFehler{Quelle: "Google Books", Unerreichbar: errors.As(err, &verbindung), Ursache: err})
 }
 
 // quelleDesCovers nennt die Quelle einer Cover-Adresse aus den Metadaten so, wie die Meldungen

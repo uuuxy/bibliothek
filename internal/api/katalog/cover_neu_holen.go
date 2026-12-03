@@ -38,13 +38,7 @@ func (t *Tueren) holeCoverNeu(w http.ResponseWriter, r *http.Request) {
 
 	nachschlagen, err := t.katalogdienste().SucheNachISBN(r.Context(), eintrag.ISBN)
 	if err != nil || nachschlagen == nil {
-		if errors.Is(err, katalogdienste.ErrKatalogdiensteNichtErreichbar) {
-			// Netzausfall ist kein Nicht-Treffer — sonst sieht „Cover neu laden" bei
-			// WLAN-Störung so aus, als gäbe es schlicht kein besseres Cover.
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadGateway, meldungKatalogdiensteNichtErreichbar, err)
-			return
-		}
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Kein Cover: Zu dieser ISBN kennen DNB, Google Books und OpenLibrary keinen Titel", nil)
+		antworteOhneTitel(w, err)
 		return
 	}
 
@@ -66,6 +60,22 @@ func (t *Tueren) holeCoverNeu(w http.ResponseWriter, r *http.Request) {
 
 	eintrag.CoverURL = coverURL
 	tuer.AntworteJSON(w, http.StatusOK, eintrag)
+}
+
+// antworteOhneTitel sagt, warum die Suche keinen Titel fand. Keiner ist es nur, wenn jede Quelle
+// geantwortet hat; war eine nicht erreichbar, ist offen, ob es ein Cover gibt, wie im Abgleich
+// (service.verarbeiteCover vermerkt dann FAILED).
+func antworteOhneTitel(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, katalogdienste.ErrKatalogdiensteNichtErreichbar):
+		// Netzausfall ist kein Nicht-Treffer — sonst sieht „Cover neu laden" bei
+		// WLAN-Störung so aus, als gäbe es schlicht kein besseres Cover.
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadGateway, meldungKatalogdiensteNichtErreichbar, err)
+	case err == nil, errors.Is(err, katalogdienste.ErrISBNUnbekannt), errors.Is(err, katalogdienste.ErrUngueltigeISBN):
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Kein Cover: Zu dieser ISBN kennen DNB, Google Books und OpenLibrary keinen Titel", nil)
+	default:
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadGateway, "Kein Cover: Nicht jede Quelle war vom Server aus erreichbar", err)
+	}
 }
 
 // antworteOhneCover sagt, warum kein Cover kam. Hat keine Quelle eins, ist es ein Nicht-Treffer.
