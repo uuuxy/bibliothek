@@ -1,4 +1,4 @@
-import { seite, ruhe, browser, geh, reiter, knopf, karte, strecke, tu, querySQL, BASIS } from './k.mjs';
+import { seite, ruhe, browser, geh, reiter, knopf, karte, strecke, tu, BASIS } from './k.mjs';
 const nur = process.argv[2]; const t = async (n, f) => { if (!nur || n.includes(nur)) await tu(n, f); };
 const voll = { b: 1180, h: 660, scale: 1.5 };
 await t('anmelden', async () => {

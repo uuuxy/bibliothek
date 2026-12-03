@@ -1,5 +1,5 @@
 // Kleine Bilder zu einzelnen Zeilen eines Blatts.
-import { rohPfad, seite, ruhe, scan, zu, still, leihe, frisch, bei, pruefe, leser, browser, balken, seedSQL } from './a.mjs';
+import { rohPfad, seite, ruhe, scan, zu, still, leihe, frisch, leser, browser, balken, seedSQL } from './a.mjs';
 const p = await seite('mitarbeit@schule.example'); frisch(); const alarm = (q) => q.getByRole('alertdialog');
 const teil = async (loc, n) => { await loc.page().mouse.move(1168, 12); await ruhe(loc.page(), 300); await loc.screenshot({ path: rohPfad(n), animations: 'disabled' }); console.log(n, (await loc.innerText()).replace(/\s+/g, ' ')); };
 seedSQL("INSERT INTO schadensfaelle (exemplar_id, schueler_id, beschreibung, betrag) SELECT e.id, l.id, 'Wasserschaden', 12.50 FROM buecher_exemplare e, leser l WHERE e.barcode_id='B-40014' AND l.barcode_id='S-10008';");

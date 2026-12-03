@@ -50,15 +50,16 @@ pruefe(schicke("falsch", "true") == 400, "falsches Passwort abgewiesen")
 pruefe(schicke(PASSWORT, "false") == 409, "Übernahme ohne Probelauf abgewiesen")
 
 zahlen = {}
-for lauf, artikel, probelauf in (("Probelauf", "dem", "true"), ("Übernahme", "der", "false")):
+PROBELAUF, UEBERNAHME = "Probelauf", "Übernahme"
+for lauf, artikel, probelauf in ((PROBELAUF, "dem", "true"), (UEBERNAHME, "der", "false")):
     code = schicke(PASSWORT, probelauf)
     s, sekunden = warte()
     e = s.get("ergebnis") or {}
     pruefe(code == 202 and e and not e["meldung"], f"{lauf}: HTTP {code}, {sekunden} s")
     zahlen[lauf] = {k: v for k, v in e.items() if isinstance(v, int) and not isinstance(v, bool)}
     pruefe(s.get("leer") is (probelauf == "true"), f"nach {artikel} {lauf} gilt das Programm als {'leer' if s.get('leer') else 'belegt'}")
-pruefe(zahlen["Probelauf"] == zahlen["Übernahme"], "der Probelauf nennt dieselben Zahlen wie die Übernahme")
-for name, wert in zahlen["Übernahme"].items():
+pruefe(zahlen[PROBELAUF] == zahlen[UEBERNAHME], "der Probelauf nennt dieselben Zahlen wie die Übernahme")
+for name, wert in zahlen[UEBERNAHME].items():
     print(f"  {wert:>8}  {name}")
 
 code, protokoll, _ = req("GET", PFAD + "/protokoll", roh=True)
@@ -68,5 +69,5 @@ with open("/probe/protokoll.txt", "wb") as f:
 pruefe(schicke(PASSWORT, "true") == 409, "ein zweites Mal abgewiesen: Das Programm ist belegt")
 
 with open("/probe/uebernahme.json", "w", encoding="utf-8") as f:
-    json.dump(zahlen["Übernahme"], f)
+    json.dump(zahlen[UEBERNAHME], f)
 sys.exit(1 if fehler else 0)

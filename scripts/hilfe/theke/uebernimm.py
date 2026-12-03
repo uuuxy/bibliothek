@@ -46,7 +46,7 @@ if weg is not None:
             sichere(gross.crop((x * 2, y * 2, (x + b) * 2, (y + h) * 2)), n, 90)
 
 # Einzelbilder (Balken, Fenster, Zeilen): Ein Balken wird auf seinen Inhalt zugeschnitten.
-for n in list(masse):
+for n in masse:
     if not da(n):
         continue
     im = roh(n)

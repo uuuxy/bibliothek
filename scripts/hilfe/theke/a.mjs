@@ -1,9 +1,9 @@
 // Aufnahme eines Blatts: Jeder Schritt läuft am Programm, wird an der Datenbank geprüft und als Bild mit
 // markierter Stelle festgehalten. Daraus entsteht strecken.json für bau.mjs.
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
-import { seite, ruhe, scanneWieScanner, browser, querySQL, seedSQL, W, H, ABLAGE } from '../aufnahme/h.mjs';
+import { scanneWieScanner, querySQL, seedSQL, W, H, ABLAGE } from '../aufnahme/h.mjs';
 const T = `${ABLAGE}/theke`;
-export { seite, ruhe, browser, querySQL, seedSQL };
+export { seite, ruhe, browser, querySQL, seedSQL } from '../aufnahme/h.mjs';
 /** Fester Ort der Aufnahmen: Ein Pfad ab dem Arbeitsordner landete in fremden Ordnern. */
 export const rohPfad = (n) => `${T}/roh/${n}.png`;
 const DATEI = `${T}/strecken.json`, BELEGE = `${T}/belege.json`;
@@ -25,7 +25,7 @@ export const leser = { mia: 'S-10001', jonas: 'S-10002', lea: 'S-10003', tim: 'S
 export const scan = async (p, nr, ms = 1400) => { await scanneWieScanner(p, nr); await p.waitForTimeout(ms); };
 export const zu = async (p) => { await p.keyboard.press('Escape'); await p.waitForTimeout(450); };
 // Eine Ausleihe zur Vorbereitung, über die Theke gebucht.
-export const leihe = async (p, ausweis, ...nummern) => { await scan(p, ausweis, 500); for (const n of nummern) await scan(p, n, 500); await zu(p); };
+export const leihe = async (p, ausweis, ...nummern) => { await scan(p, ausweis, 500); for (const n of nummern) { await scan(p, n, 500); } await zu(p); };
 export const still = async (p) => { await p.evaluate(() => document.querySelectorAll('[aria-label="Schließen"]').forEach((b) => b.closest('[role=status],[role=alert]') && b.click())); await p.waitForTimeout(300); };
 // Stellen, die in jedem Blatt vorkommen.
 export const feld = (p) => p.locator('form:has(#omnibox-input)');
@@ -48,7 +48,7 @@ export function strecke(id, p, kopf = {}) {
 		async stand(schritt, wo, hier, lage = 'unten', { alt = false, rand = 0, blick } = {}) {
 			const nr = alt ? s.bilder.length - 1 : await bild();
 			const r = await wo.first().boundingBox(); if (!r) throw new Error(`${id}: Stelle fehlt (${hier})`);
-			const rund = await wo.first().evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) || 4);
+			const rund = await wo.first().evaluate((e) => Number.parseFloat(getComputedStyle(e).borderTopLeftRadius) || 4);
 			const x = Math.max(0, r.x - rand), y = Math.max(0, r.y - rand), b = Math.min(W - x, r.width + 2 * rand), h = Math.min(H - y, r.height + 2 * rand);
 			const pz = (v, g) => +((v / g) * 100).toFixed(2), key = 's' + s.staende.length;
 			s.stellen[key] = { x: pz(x, W), y: pz(y, H), b: pz(b, W), h: pz(h, H), rund: Math.round(Math.min(rund, 999)), blick: blick ?? pz(b > W * 0.42 ? x + W * 0.16 : x + b / 2, W) };

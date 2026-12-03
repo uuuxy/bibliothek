@@ -1,4 +1,4 @@
-import { strecke, seite, ruhe, scan, zu, still, leihe, frisch, bei, pruefe, akte, feld, meldung, leser, browser, balken, querySQL, seedSQL } from './a.mjs';
+import { strecke, seite, scan, zu, still, leihe, frisch, bei, pruefe, feld, meldung, leser, browser, balken, querySQL, seedSQL } from './a.mjs';
 const p = await seite('mitarbeit@schule.example'); frisch();
 const nur = process.argv.slice(2); const los = (n) => !nur.length || nur.includes(n);
 const frist = (nr) => querySQL(`SELECT to_char(a.rueckgabe_frist AT TIME ZONE 'Europe/Berlin', 'DD.MM.YYYY') FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id WHERE e.barcode_id = '${nr}' AND a.rueckgabe_am IS NULL;`);
@@ -44,7 +44,7 @@ if (los('datum')) {
 	pruefe('Meldung', await meldung(p, 'gesetzt').innerText(), /Rückgabedatum auf 15\.01\.2027 gesetzt/);
 	await s.stand(4, meldung(p, 'gesetzt'), 'Das steht dann da', 'oben');
 	await still(p); await s.ende('Fertig. Das neue Datum steht in der Zeile.');
-	for (const [was, d] of [['gestern', '30.11.2026'], ['Samstag', '16.01.2027'], ['Weihnachtsferien', '29.12.2026'], ['in drei Jahren', '15.01.2030']]) { await z.getByRole('button', { name: 'Rückgabedatum bearbeiten' }).click(); await p.waitForTimeout(400); await f.fill(d); await p.waitForTimeout(300); await haken.click({ timeout: 2500 }).catch(() => console.log('  Haken gesperrt')); await p.waitForTimeout(800); pruefe(`Datum ${was} (${d})`, `${await alleMeldungen()} | gespeichert: ${frist('B-40007')}`, was === 'gestern' ? /liegt vor dem Tag der Ausleihe.*gespeichert: 15\.01\.2027/s : new RegExp(`gespeichert: ${d.replaceAll('.', '\\.')}`)); await still(p); await p.getByRole('button', { name: 'Bearbeiten abbrechen' }).click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(200); }
+	for (const [was, d] of [['gestern', '30.11.2026'], ['Samstag', '16.01.2027'], ['Weihnachtsferien', '29.12.2026'], ['in drei Jahren', '15.01.2030']]) { await z.getByRole('button', { name: 'Rückgabedatum bearbeiten' }).click(); await p.waitForTimeout(400); await f.fill(d); await p.waitForTimeout(300); await haken.click({ timeout: 2500 }).catch(() => console.log('  Haken gesperrt')); await p.waitForTimeout(800); const datumMuster = d.replaceAll('.', String.raw`\.`); pruefe(`Datum ${was} (${d})`, `${await alleMeldungen()} | gespeichert: ${frist('B-40007')}`, was === 'gestern' ? /liegt vor dem Tag der Ausleihe.*gespeichert: 15\.01\.2027/s : new RegExp(`gespeichert: ${datumMuster}`)); await still(p); await p.getByRole('button', { name: 'Bearbeiten abbrechen' }).click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(200); }
 	await zu(p); await zu(p);
 }
 if (los('schaden')) {
