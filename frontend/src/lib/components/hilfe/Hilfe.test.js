@@ -51,6 +51,25 @@ describe('Seite „Hilfe“', () => {
 		expect(ueberschrift()).toBe('Erste Schritte');
 	});
 
+	it('sagt beim Öffnen und im Kapitel Ausleihe zuerst, dass der Scanner auf Deutsch muss', () => {
+		for (const [davor, titel] of [
+			['seite-ohne-kapitel', 'Erste Schritte'],
+			['kiosk', 'Ausleihe (Theke)']
+		]) {
+			oeffne(davor);
+			expect(ueberschrift()).toBe(titel);
+			const satz = screen.getByText('Achtung:').parentElement?.textContent;
+			expect(satz).toContain('Achtung: Stell einen neuen Scanner zuerst auf deutsche Tastatur.');
+			expect(satz).toContain(
+				'der Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab) nacheinander'
+			);
+			const link = screen.getByRole('link', { name: /Kurzanleitung von Datalogic/ });
+			expect(link.getAttribute('href')).toMatch(/^https:\/\/www\.datalogic\.com\/.+\.pdf#page=25$/);
+			expect(link.getAttribute('target')).toBe('_blank');
+			cleanup();
+		}
+	});
+
 	it('zeigt einem Helfer nur seine Kapitel und nur seine Blätter', () => {
 		oeffne('kiosk', { rolle: 'helfer', permissions: ['perform_actions', 'view_books'] });
 		expect(

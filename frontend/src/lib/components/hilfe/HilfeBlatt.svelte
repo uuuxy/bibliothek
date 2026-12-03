@@ -8,6 +8,7 @@
 	import { bildAdresse, zeilenbildMasse } from './hilfeBilder.js';
 	import HilfeFelder from './HilfeFelder.svelte';
 	import HilfeStrecke from './HilfeStrecke.svelte';
+	import HilfeText from './HilfeText.svelte';
 	import strecken from './strecken.json';
 	import felder from './felder.json';
 
@@ -44,7 +45,7 @@
 {#snippet zeile(/** @type {{ name?: string, text: string, bild?: string }} */ e)}
 	<li class="flex flex-col gap-1 py-3">
 		{#if e.name}<span class="text-body-medium-emphasized text-on-surface">{e.name}</span>{/if}
-		<span class="text-sm text-on-surface">{e.text}</span>
+		<span class="text-sm text-on-surface"><HilfeText text={e.text} /></span>
 		{#if e.bild}
 			<img
 				src={bildAdresse(e.bild)}

@@ -18,6 +18,7 @@
 	import KategorieListe from '../einstellungen/KategorieListe.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import HilfeBlatt from './HilfeBlatt.svelte';
+	import HilfeText from './HilfeText.svelte';
 	import { kurzfassung, sichtbareKapitel } from './hilfeInhalt.js';
 	import { sucheBlaetter } from './hilfeSuche.js';
 
@@ -135,6 +136,19 @@
 						<h2 class="text-xl text-on-surface">{offen.titel}</h2>
 						<p class="text-sm text-on-surface-variant">{offen.kurz}</p>
 					</header>
+					<!-- Google, Notices: „Caution: Tells the reader to proceed carefully“, auf Deutsch
+					     „Achtung:“; in der Hinweisfläche, die das Programm für Warnungen schon hat. -->
+					{#if offen.achtung}
+						<div
+							class="flex items-start gap-2.5 rounded-xl bg-warning-container px-4 py-3 text-sm text-on-warning-container"
+						>
+							<Icon name="warning" class="mt-0.5" />
+							<p>
+								<strong class="text-body-medium-emphasized">Achtung:</strong>
+								<HilfeText text={offen.achtung} />
+							</p>
+						</div>
+					{/if}
 					<ul class="divide-y divide-outline-variant border-t border-outline-variant">
 						{#each offen.blaetter as b (b.id)}{@render zeile(offen, b, kurzfassung(b))}{/each}
 					</ul>

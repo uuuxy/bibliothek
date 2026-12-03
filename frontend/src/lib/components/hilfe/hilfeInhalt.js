@@ -25,7 +25,22 @@ const texte = import.meta.glob('./text/*.txt', { eager: true, query: '?raw', imp
  * @property {Eintrag[]} eintraege
  * @property {Hinweis[]} hinweise
  */
-/** @typedef {{ id: string, titel: string, icon: import('../ui/iconNamen.js').IconName, kurz: string, blaetter: Blatt[] }} Kapitel */
+/** @typedef {{ id: string, titel: string, icon: import('../ui/iconNamen.js').IconName, kurz: string, achtung: string, blaetter: Blatt[] }} Kapitel */
+
+/**
+ * Ein Text der Hilfe in Stücken: „[Wortlaut](https://…)“ wird ein Link, der Rest bleibt Text. Nur
+ * https, denn die Texte stehen im Programm und ein anderes Ziel wäre ein Schreibfehler.
+ * @param {string} text
+ * @returns {{ text: string, adresse?: string }[]}
+ */
+export const textTeile = (text) =>
+	text
+		.split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/)
+		.filter(Boolean)
+		.map((teil) => {
+			const [, wortlaut, adresse] = /^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/.exec(teil) ?? [];
+			return adresse ? { text: wortlaut, adresse } : { text: teil };
+		});
 
 /** @param {string} rest „Text {recht} [bild name]“ */
 function zerlege(rest) {
@@ -56,7 +71,9 @@ const ZEILEN = [
 
 /**
  * Liest ein Kapitel. Kopf „# Titel | Bildschirm | Zeichen“, danach „> Satz“; jedes Blatt beginnt
- * mit „## Titel | Weg | Recht“. Eine Zeile, die niemand versteht, bricht ab: Sie fehlte sonst still.
+ * mit „## Titel | Weg | Recht“. Vor dem ersten Blatt darf „!! Text“ stehen: Das Kapitel zeigt ihn
+ * mit „Achtung:“ über seinen Blättern. Eine Zeile, die niemand versteht, bricht ab: Sie fehlte
+ * sonst still.
  * @param {string} text
  * @returns {Kapitel}
  */
@@ -65,8 +82,20 @@ export function liesKapitel(text) {
 	const [, titel, id, icon] = /^# (.+) \| (.+) \| (.+)$/.exec(kopf) ?? [];
 	if (!titel || !kurz?.startsWith('> ')) throw new Error(`Hilfe: Kopf nicht verstanden: ${kopf}`);
 	/** @type {Kapitel} */
-	const kapitel = { id, titel, icon: /** @type {any} */ (icon), kurz: kurz.slice(2), blaetter: [] };
+	const kapitel = {
+		id,
+		titel,
+		icon: /** @type {any} */ (icon),
+		kurz: kurz.slice(2),
+		achtung: '',
+		blaetter: []
+	};
 	for (const zeile of zeilen) {
+		const achtung = /^!! (.+)$/.exec(zeile);
+		if (achtung && kapitel.blaetter.length === 0) {
+			kapitel.achtung = achtung[1];
+			continue;
+		}
 		const neu = /^## (.+) \| (.+) \| (.+)$/.exec(zeile);
 		if (neu) {
 			const [, name, weg, recht] = neu;
