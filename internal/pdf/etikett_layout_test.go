@@ -195,6 +195,21 @@ func TestEtikettFormate_SindVollstaendigUndErzeugbar(t *testing.T) {
 	}
 }
 
+// Ein Bogen ohne Rand füllt das Blatt bis zum letzten Millimeter. Ein Tippfehler in einem Maß schöbe
+// die unteren Reihen über die Blattkante, und der Kantentest sähe es nicht: Er zeichnet nur das erste Feld.
+func TestEtikettFormate_RasterLiegtAufDemBlatt(t *testing.T) {
+	const blattBreite, blattHoehe, spiel = 210.0, 297.0, 1e-9
+	for _, id := range etikettFormatReihenfolge {
+		f := etikettFormate[id]
+		rechts := f.RandLinks + float64(f.Spalten)*f.Breite + float64(f.Spalten-1)*f.AbstandX
+		unten := f.RandOben + float64(f.Zeilen)*f.Hoehe + float64(f.Zeilen-1)*f.AbstandY
+		if f.RandLinks < 0 || f.RandOben < 0 || rechts > blattBreite+spiel || unten > blattHoehe+spiel {
+			t.Errorf("%s: Das Raster reicht bis %.2f × %.2f mm, das Blatt ist %.0f × %.0f mm",
+				id, rechts, unten, blattBreite, blattHoehe)
+		}
+	}
+}
+
 // Leer heißt "nicht angegeben" und ist erlaubt; alles andere muss bekannt sein.
 // Ein still auf die Vorgabe gedrehter Tippfehler wäre der schlechte Ausgang: Der
 // Lieferant druckte dann im falschen Raster und merkte es am verschnittenen Bogen.
