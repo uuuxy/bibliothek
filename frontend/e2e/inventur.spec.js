@@ -1,6 +1,28 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, querySQL, uniqueSuffix, menuepunkt } from './helpers.js';
 
+/**
+ * Wartet, bis in `bereich` nichts mehr gleitet: Das Feld zur Signatur und die Rückmeldung zum Scan
+ * schieben beim Hereingleiten die Knöpfe darunter mit, und ein Klick in die Bewegung lässt die Maus
+ * neben dem Knopf los, ohne etwas auszulösen. Endlose Bewegungen wie ein Ladekreis zählen nicht.
+ * @param {import('@playwright/test').Locator} bereich
+ */
+async function bewegungVorbei(bereich) {
+	await bereich.evaluate(
+		(el) =>
+			new Promise((weiter) =>
+				requestAnimationFrame(() =>
+					requestAnimationFrame(() => {
+						const laufend = el
+							.getAnimations({ subtree: true })
+							.filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+						Promise.all(laufend.map((a) => a.finished.catch(() => {}))).then(weiter);
+					})
+				)
+			)
+	);
+}
+
 // Inventur-Ablauf: starten (Signatur-Scope!) → scannen → abschließen.
 // WICHTIG: Der Test nutzt bewusst NUR den Signatur-Scope — ein globaler
 // Lauf würde auf einer geteilten DB alle nicht gescannten Exemplare als
@@ -40,6 +62,7 @@ test('Inventur: Signatur-Scope, gescannt bleibt, ungescannt wird Verlust', async
 		// Scope: nur die Test-Signatur. Ohne Signatur nennt der Klick das Feld und startet nichts.
 		const starten = page.getByRole('button', { name: 'Starten', exact: true });
 		await page.getByText('Nur bestimmte Signatur').click();
+		await bewegungVorbei(page.getByRole('dialog'));
 		await starten.click();
 		await expect(page.getByText('Bitte die Signatur eintragen')).toBeVisible();
 		await expect(page.getByLabel('Signatur auswählen')).toBeFocused();
@@ -52,6 +75,7 @@ test('Inventur: Signatur-Scope, gescannt bleibt, ungescannt wird Verlust', async
 		await scan.fill(`B-INVA-${suffix}`);
 		await scan.press('Enter');
 		await expect(page.getByText(`E2E-Inventurbuch-${suffix}`).first()).toBeVisible();
+		await bewegungVorbei(page.locator('#hauptinhalt'));
 
 		// Abschließen → Exemplar B (nie gescannt) wird als Verlust ausgesondert. Die Rückfrage
 		// nennt die Zahl; Escape ist „nein", die Inventur läuft weiter, und der Knopf fragt
