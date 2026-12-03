@@ -160,7 +160,7 @@ Typ `Tueren` und seine Türen. Der Grund steht in Best Practices: „Every expor
 the cognitive load for the reader."
 
 Konstanten, die zusammen eine Aufzählung bilden, sind als Ganzes öffentlich oder als Ganzes
-klein (`lmf.FachMathematik` bis `lmf.FachNaWi`).
+klein (`lmf.fachMathematik` bis `lmf.fachNaWi`).
 
 Eine Naht, die es nur gibt, damit ein Test etwas austauschen kann, endet auf `FuerTest`.
 

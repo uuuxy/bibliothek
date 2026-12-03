@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 02.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 03.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -35,7 +35,7 @@ mit Zeilennummer; `docs/dateiverweise_test.go` hält jeden Pfad gegen das Reposi
 
 ## 1. Einführung und Ziele
 
-Stand: 01.11.2026
+Stand: 03.12.2026
 
 ---
 
@@ -106,17 +106,17 @@ verliert (Q2 vor Q4).
 
 ---
 
-### 1.4 Umfang in Zahlen (gemessen 01.11.2026)
+### 1.4 Umfang in Zahlen (gemessen 03.12.2026)
 
 | Gegenstand                         | Umfang                                                      |
 | ---------------------------------- | ----------------------------------------------------------- |
-| Go-Produktivcode                   | 80.600 Zeilen                                               |
-| Go-Tests                           | 147.138 Zeilen in 1.027 Testdateien                         |
-| Svelte/JavaScript (`frontend/src`) | 101.414 Zeilen in 898 Dateien, davon 318 `.svelte`          |
-| e2e (Playwright, `frontend/e2e`)   | 198 Dateien, davon 189 Specs                                |
-| Registrierte HTTP-Routen           | 225                                                         |
-| Datenbank-Migrationen              | 173 Dateien, die höchste Nummer ist 170                     |
-| Tabellen / Sichten in `schema.sql` | 43 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
+| Go-Produktivcode                   | 93.365 Zeilen                                               |
+| Go-Tests                           | 171.210 Zeilen in 1.191 Testdateien                         |
+| Svelte/JavaScript (`frontend/src`) | 129.507 Zeilen in 1.118 Dateien, davon 355 `.svelte`        |
+| e2e (Playwright, `frontend/e2e`)   | 226 Dateien, davon 217 Specs                                |
+| Registrierte HTTP-Routen           | 237                                                         |
+| Datenbank-Migrationen              | 196 Dateien, die höchste Nummer ist 193                     |
+| Tabellen / Sichten in `schema.sql` | 47 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
 
 Die Befehle zum Nachmessen stehen im [Anhang von Kapitel 5](#anhang-die-zahlen-selbst-nachmessen).
 

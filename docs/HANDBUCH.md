@@ -66,8 +66,8 @@ _Titel zusammenführen_.
 - **Suche & Filter:** Auch eine lange LMF-Nummer findet den Titel ihres Exemplars. Sortiert wird nach dem Titel: Umlaute
   beim Grundbuchstaben, Zahlen nach ihrer Größe („Mathe 5“ vor „Mathe 10“), ein Artikel zählt mit
   („Die Räuber“ unter D). Ein Buch mit zusammengefassten Auflagen ist eine Karte mit der Summe
-  aller Auflagen („Bestand aus 2 Auflagen: 4. Aufl. · 2023 (16), 3. Aufl. · 2019 (42)“); die
-  Titel-Verwaltung listet jede einzeln (§13).
+  aller Auflagen („Bestand aus 2 Auflagen: 16 Exemplare der 4. Aufl. · 2023, 42 Exemplare
+  der 3. Aufl. · 2019“); die Titel-Verwaltung listet jede einzeln (§13).
 - **Bücherliste:** Nach dem ersten Kästchen steht es an allen Karten, und ein Klick kreuzt an, statt
   die Akte zu öffnen. _Liste drucken_ nennt je Buch Titel, Autor, den Standort, wenn es nicht an
   seinem Platz nach der Signatur steht, und ob es zurzeit da, verliehen oder nicht ausleihbar ist;
