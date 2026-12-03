@@ -21,17 +21,17 @@
 export const ETIKETT_FORMATE = [
 	{
 		value: 'zweckform_l4760',
-		label: 'Zweckform L4760',
+		label: 'Avery Zweckform L7160',
 		zusatz: '21 Etiketten, 3 × 7',
-		kurz: 'Zweckform L4760',
+		kurz: 'Avery Zweckform L7160',
 		spalten: 3,
 		zeilen: 7
 	},
 	{
 		value: 'avery_3475',
-		label: 'Avery 3475',
+		label: 'Avery Zweckform 3475',
 		zusatz: '24 Etiketten, 3 × 8',
-		kurz: 'Avery 3475',
+		kurz: 'Avery Zweckform 3475',
 		spalten: 3,
 		zeilen: 8
 	},

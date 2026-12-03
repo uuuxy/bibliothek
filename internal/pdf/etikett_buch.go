@@ -59,8 +59,8 @@ func zeichneNummer(pdf *gofpdf.Fpdf, tr func(string) string, beschriftung, numme
 
 // zweiteZeile setzt Anschaffungsjahr und Signatur in eine Zeile ("Ansch.J. 2016 ·
 // LMF-Deutsch 5"). Für eine eigene Zeile je Angabe sind die Bögen zu niedrig: Der übrige
-// Inhalt füllt rund 35 mm, die Etiketten sind 38,1 mm (Zweckform L4760) und 37 mm (Avery
-// 3475) hoch.
+// Inhalt füllt rund 35 mm, die Etiketten sind 38,1 mm (Avery Zweckform L7160) und 36 mm (Avery
+// Zweckform 3475) hoch.
 func zweiteZeile(jahr, signatur string) string {
 	switch {
 	case jahr != "" && signatur != "":

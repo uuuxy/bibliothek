@@ -19,26 +19,28 @@ type EtikettFormat struct {
 func (f EtikettFormat) istGross() bool { return f.Hoehe >= 30 }
 
 var etikettFormate = map[string]EtikettFormat{
+	// Die Kennung nennt L4760, ein Ordnerrücken-Etikett von 38 × 192 mm. Sie steht in gespeicherten
+	// Bestellungen und Einstellungen und bleibt deshalb; der Bogen mit diesem Raster ist L7160.
 	"zweckform_l4760": {
 		ID:        "zweckform_l4760",
-		Name:      "Zweckform L4760",
+		Name:      "Avery Zweckform L7160",
 		Spalten:   3,
 		Zeilen:    7,
-		Breite:    63.5, // Avery/Zweckform 63,5 x 38,1
+		Breite:    63.5,
 		Hoehe:     38.1,
-		RandOben:  15.1,
-		RandLinks: 7.2,
-		AbstandX:  2.5,
+		RandOben:  15.15, // (297 − 7 × 38,1) / 2, wie HERMAs Stanzvorlage 4677 für dasselbe Raster
+		RandLinks: 7.21,  // (210 − 3 × 63,5 − 2 × 2,54) / 2
+		AbstandX:  2.54,
 		AbstandY:  0.0,
 	},
 	"avery_3475": {
 		ID:        "avery_3475",
-		Name:      "Avery 3475",
+		Name:      "Avery Zweckform 3475",
 		Spalten:   3,
 		Zeilen:    8,
 		Breite:    70.0,
-		Hoehe:     37.0, // manche Bögen haben 36 mm
-		RandOben:  0.5,
+		Hoehe:     36.0,
+		RandOben:  4.5, // Averys Word-Vorlage zu 3475; unten bleiben ebenso 4,5 mm
 		RandLinks: 0.0,
 		AbstandX:  0.0,
 		AbstandY:  0.0,
@@ -48,10 +50,10 @@ var etikettFormate = map[string]EtikettFormat{
 		Name:      "Standard 52",
 		Spalten:   4,
 		Zeilen:    13,
-		Breite:    48.3, // 48,3 x 21,2 mm nach Angabe der Schule
+		Breite:    48.3, // 48,3 x 21,2 mm nach Angabe der Schule; den Hersteller kennt das Programm nicht
 		Hoehe:     21.2,
-		RandOben:  10.7, // geschätzt, damit das Raster mittig liegt
-		RandLinks: 3.4,  // geschätzt, damit das Raster mittig liegt
+		RandOben:  10.7, // mittig: (297 − 13 × 21,2) / 2
+		RandLinks: 8.4,  // mittig: (210 − 4 × 48,3) / 2
 		AbstandX:  0.0,
 		AbstandY:  0.0,
 	},
