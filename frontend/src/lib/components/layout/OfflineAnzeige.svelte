@@ -31,6 +31,9 @@
 	// Ein Helfer sieht also, dass etwas offen ist, und holt jemanden; das ist besser als eine
 	// Meldung, die niemandem auffällt.
 	let darfMeldungenSehen = $derived(hatRecht(authStore.currentUser, 'view_students'));
+	// Eingespieltes bucht der Abgleich unter dem nächsten Konto mit Buchungsrecht. Einspielen darf daher
+	// nur, wer selbst an der Theke buchen darf, nicht die Anmeldemaske und kein Konto ohne das Recht.
+	let darfEinspielen = $derived(hatRecht(authStore.currentUser, 'perform_actions'));
 	let sichtbar = $derived(
 		offlineSync.wartendeAnzahl > 0 ||
 			ohneNetz ||
@@ -157,26 +160,28 @@
 				</Button>
 			{/if}
 
-			<!-- Verstecktes File Input für Import -->
-			<input
-				type="file"
-				accept=".json"
-				multiple
-				bind:this={fileInput}
-				onchange={waehleDatei}
-				class="hidden"
-			/>
+			{#if darfEinspielen}
+				<!-- Verstecktes File Input für Import -->
+				<input
+					type="file"
+					accept=".json"
+					multiple
+					bind:this={fileInput}
+					onchange={waehleDatei}
+					class="hidden"
+				/>
 
-			<Button
-				variant="ghost"
-				size="sm"
-				onclick={() => fileInput?.click()}
-				class="shrink-0"
-				data-tip="Sicherung eines anderen Rechners übernehmen"
-			>
-				<Icon name="upload" />
-				Sicherung einspielen
-			</Button>
+				<Button
+					variant="ghost"
+					size="sm"
+					onclick={() => fileInput?.click()}
+					class="shrink-0"
+					data-tip="Sicherung eines anderen Rechners übernehmen"
+				>
+					<Icon name="upload" />
+					Sicherung einspielen
+				</Button>
+			{/if}
 		</div>
 	</div>
 {/if}
