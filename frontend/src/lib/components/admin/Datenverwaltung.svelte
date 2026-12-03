@@ -20,6 +20,9 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 
 	const darfKatalog = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	// Eingespieltes bucht der Abgleich unter dem nächsten Konto mit Buchungsrecht; einspielen darf daher
+	// nur, wer selbst an der Theke buchen darf, wie im Band (OfflineAnzeige.svelte).
+	const darfEinspielen = $derived(hatRecht(authStore.currentUser, 'perform_actions'));
 	// Die Übernahme bringt auch Leser und Fotos mit; der Server verlangt dafür das Recht der
 	// Einrichtung.
 	const darfUebernehmen = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
@@ -135,5 +138,7 @@
 		{/if}
 	</div>
 
-	<OfflineSicherungenEinspielen />
+	{#if darfEinspielen}
+		<OfflineSicherungenEinspielen />
+	{/if}
 </div>
