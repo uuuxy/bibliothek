@@ -22,7 +22,7 @@ func (t *Tueren) Foto() http.HandlerFunc {
 		// unter dem Namen "id" hätte die UUID-Prüfung jeden Barcode abgewiesen.
 		barcodeID := strings.TrimSpace(r.PathValue("barcode_id"))
 		if barcodeID == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die Kennung des Lesers fehlt", nil)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLeserKennungFehlt, nil)
 			return
 		}
 

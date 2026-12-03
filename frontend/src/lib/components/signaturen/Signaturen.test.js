@@ -151,7 +151,9 @@ describe('Signaturen', () => {
 		await waitFor(() =>
 			expect(rechts().getByRole('heading').textContent).toContain('Kri · Thriller')
 		);
-		expect(vi.mocked(apiGet).mock.calls.filter(([p]) => p.includes('buecher')).length).toBe(abrufe);
+		expect(vi.mocked(apiGet).mock.calls.filter(([p]) => p.includes('buecher'))).toHaveLength(
+			abrufe
+		);
 	});
 
 	it('bietet das Löschen nur an einer Signatur ohne Buch an und fragt vorher', async () => {

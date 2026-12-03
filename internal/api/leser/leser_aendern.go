@@ -54,7 +54,7 @@ func (t *Tueren) aendereLeser(w http.ResponseWriter, r *http.Request, protokollA
 
 	id := r.PathValue("id")
 	if id == "" {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die Kennung des Lesers fehlt", nil)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLeserKennungFehlt, nil)
 		return
 	}
 

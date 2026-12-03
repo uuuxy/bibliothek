@@ -12,7 +12,8 @@ export function tippe(ziel, text, abstand = 5) {
 	/** @param {string} key */
 	const druecke = (key) => {
 		const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-		Object.defineProperty(e, 'timeStamp', { value: (zeit += abstand) });
+		zeit += abstand;
+		Object.defineProperty(e, 'timeStamp', { value: zeit });
 		ziel.dispatchEvent(e);
 		return e;
 	};

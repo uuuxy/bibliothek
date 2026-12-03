@@ -30,7 +30,7 @@ const texte = import.meta.glob('./text/*.txt', { eager: true, query: '?raw', imp
 /** @param {string} rest „Text {recht} [bild name]“ */
 function zerlege(rest) {
 	const [, text, recht, bild] =
-		rest.match(/^(.*?)(?: \{([\w+|]+)\})?(?: \[bild ([\w-]+)\])?$/) ?? [];
+		/^(.*?)(?: \{([\w+|]+)\})?(?: \[bild ([\w-]+)\])?$/.exec(rest) ?? [];
 	return { text, ...(recht ? { recht } : {}), ...(bild ? { bild } : {}) };
 }
 
@@ -62,12 +62,12 @@ const ZEILEN = [
  */
 export function liesKapitel(text) {
 	const [kopf, kurz, ...zeilen] = text.split('\n').filter((z) => z.trim());
-	const [, titel, id, icon] = kopf.match(/^# (.+) \| (.+) \| (.+)$/) ?? [];
+	const [, titel, id, icon] = /^# (.+) \| (.+) \| (.+)$/.exec(kopf) ?? [];
 	if (!titel || !kurz?.startsWith('> ')) throw new Error(`Hilfe: Kopf nicht verstanden: ${kopf}`);
 	/** @type {Kapitel} */
 	const kapitel = { id, titel, icon: /** @type {any} */ (icon), kurz: kurz.slice(2), blaetter: [] };
 	for (const zeile of zeilen) {
-		const neu = zeile.match(/^## (.+) \| (.+) \| (.+)$/);
+		const neu = /^## (.+) \| (.+) \| (.+)$/.exec(zeile);
 		if (neu) {
 			const [, name, weg, recht] = neu;
 			kapitel.blaetter.push({
@@ -89,7 +89,7 @@ export function liesKapitel(text) {
 		const blatt = kapitel.blaetter.at(-1);
 		const regel = ZEILEN.find(([muster]) => muster.test(zeile));
 		if (!blatt || !regel) throw new Error(`Hilfe: Zeile nicht verstanden: ${zeile}`);
-		regel[1](blatt, ...(zeile.match(regel[0]) ?? []).slice(1));
+		regel[1](blatt, ...(regel[0].exec(zeile) ?? []).slice(1));
 	}
 	return kapitel;
 }

@@ -50,7 +50,7 @@ func (t *Tueren) sperreLeser(w http.ResponseWriter, r *http.Request, protokollAb
 	}
 	id := r.PathValue("id")
 	if id == "" {
-		return apierrors.BadRequest("Die Kennung des Lesers fehlt", nil)
+		return apierrors.BadRequest(meldungLeserKennungFehlt, nil)
 	}
 
 	var req struct {

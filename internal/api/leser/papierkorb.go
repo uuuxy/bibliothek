@@ -156,7 +156,7 @@ func (t *Tueren) LeserLoeschen(leserAbfragen *repository.LeserAbfragen) http.Han
 
 		id := r.PathValue("id")
 		if id == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die Kennung des Lesers fehlt", nil)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLeserKennungFehlt, nil)
 			return
 		}
 
@@ -221,7 +221,7 @@ func (t *Tueren) LeserWiederherstellen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		if id == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die Kennung des Lesers fehlt", nil)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLeserKennungFehlt, nil)
 			return
 		}
 
@@ -297,7 +297,7 @@ func (t *Tueren) LeserEndgueltigLoeschen(leserAbfragen *repository.LeserAbfragen
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		if id == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die Kennung des Lesers fehlt", nil)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLeserKennungFehlt, nil)
 			return
 		}
 

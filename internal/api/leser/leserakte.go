@@ -97,7 +97,7 @@ func (t *Tueren) Leserakte(
 func (t *Tueren) gibLeserakte(w http.ResponseWriter, r *http.Request, leserAbfragen *repository.LeserAbfragen) error {
 	id := r.PathValue("id")
 	if id == "" {
-		return apierrors.BadRequest("Die Kennung des Lesers fehlt", nil)
+		return apierrors.BadRequest(meldungLeserKennungFehlt, nil)
 	}
 
 	ctx := r.Context()

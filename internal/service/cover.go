@@ -123,22 +123,20 @@ func (d *CoverDienst) verarbeiteCover(ctx context.Context, metadaten *katalogdie
 	cancel()
 
 	switch {
-	case errors.Is(err, katalogdienste.ErrISBNUnbekannt), errors.Is(err, katalogdienste.ErrUngueltigeISBN):
-		// Keine Quelle kennt die ISBN, oder sie ist keine: Ein neuer Lauf fände dasselbe.
+	case errors.Is(err, katalogdienste.ErrISBNUnbekannt), errors.Is(err, katalogdienste.ErrUngueltigeISBN),
+		err == nil && treffer.CoverURL == "":
+		// Keine Quelle kennt die ISBN, sie ist keine, oder keine hat ein Bild: Ein neuer Lauf fände dasselbe.
 		nichtGefunden.Add(1)
 		d.vermerkeCoverStatus(ctx, titel, "NOT_FOUND")
 	case err != nil:
 		// Mindestens eine Quelle war nicht erreichbar: Der nächste Lauf fragt wieder.
 		gescheitert.Add(1)
 		d.vermerkeCoverStatus(ctx, titel, "FAILED")
-	case treffer.CoverURL != "":
+	default:
 		gefunden.Add(1)
 		if schreibFehler := repository.SetzeGefundenesCover(ctx, d.pool, titel.ID, titel.ISBN, treffer.CoverURL); schreibFehler != nil {
 			slog.Error("Cover Sync: DB-Update fehlgeschlagen", "titel", titel.ID, "fehler", schreibFehler)
 		}
-	default:
-		nichtGefunden.Add(1)
-		d.vermerkeCoverStatus(ctx, titel, "NOT_FOUND")
 	}
 }
 

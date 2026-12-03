@@ -96,12 +96,11 @@ export function buecherSuchen(buecherArray, searchQuery) {
 const gemerkt = new Map();
 /** @param {string} text */
 function normiert(text) {
-	let norm = gemerkt.get(text);
-	if (norm === undefined) {
+	if (!gemerkt.has(text)) {
 		if (gemerkt.size > 200_000) gemerkt.clear();
-		gemerkt.set(text, (norm = suchnorm(text)));
+		gemerkt.set(text, suchnorm(text));
 	}
-	return norm;
+	return gemerkt.get(text);
 }
 
 /** @param {unknown} feld @param {string} norm */

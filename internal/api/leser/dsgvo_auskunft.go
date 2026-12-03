@@ -244,7 +244,7 @@ func (t *Tueren) DSGVOAuskunft() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
 		id := r.PathValue("id")
 		if id == "" {
-			return apierrors.BadRequest("Die Kennung des Lesers fehlt", nil)
+			return apierrors.BadRequest(meldungLeserKennungFehlt, nil)
 		}
 		ctx := r.Context()
 

@@ -211,18 +211,18 @@ function erzeugeOfflineSync() {
 		abgelehnt = null;
 		// Was wartet, geht mit der Anmeldung; gelesen nach dem Effekt, sonst hinge er an der Zahl.
 		queueMicrotask(() => angemeldet && wartendeAnzahl > 0 && starteAbgleich());
-		const ruhe = () => (angemeldet = false);
-		if (initialisiert || typeof window === 'undefined') return ruhe;
-		initialisiert = true;
-		zaehleNeu();
-		// Ob das Netz da ist, misst netzLage — navigator.onLine allein ist eine Behauptung.
-		netzLage.beiRueckkehr(() => angemeldet && starteAbgleich());
-		window.addEventListener('beforeunload', warneVorDemSchliessen);
-		// Jede Minute ein Anlauf: Das online-Ereignis kann fehlen, und nach 5xx/429 endet die Runde.
-		setInterval(() => {
-			if (angemeldet && wartendeAnzahl > 0 && !netzLage.offline) starteAbgleich();
-		}, 60000);
-		return ruhe;
+		if (!initialisiert && typeof window !== 'undefined') {
+			initialisiert = true;
+			zaehleNeu();
+			// Ob das Netz da ist, misst netzLage — navigator.onLine allein ist eine Behauptung.
+			netzLage.beiRueckkehr(() => angemeldet && starteAbgleich());
+			window.addEventListener('beforeunload', warneVorDemSchliessen);
+			// Jede Minute ein Anlauf: Das online-Ereignis kann fehlen, und nach 5xx/429 endet die Runde.
+			setInterval(() => {
+				if (angemeldet && wartendeAnzahl > 0 && !netzLage.offline) starteAbgleich();
+			}, 60000);
+		}
+		return () => (angemeldet = false);
 	}
 
 	return /** @satisfies {object} */ ({

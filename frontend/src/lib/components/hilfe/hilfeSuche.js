@@ -19,12 +19,12 @@ const normiere = (text) =>
 		.replace(/ä|ae/g, 'a')
 		.replace(/ö|oe/g, 'o')
 		.replace(/ü|ue/g, 'u')
-		.replace(/ß/g, 'ss')
+		.replaceAll('ß', 'ss')
 		.replace(/[^a-z0-9]+/g, ' ')
 		.trim();
 
 /** @param {string} wort */
-const stamm = (wort) => wort.match(/^(.{4,}?)(?:ern|en|er|es|e|n|s)$/)?.[1] ?? wort;
+const stamm = (wort) => /^(.{4,}?)(?:ern|en|er|es|e|n|s)$/.exec(wort)?.[1] ?? wort;
 
 /** @param {string} frage */
 function woerter(frage) {
@@ -94,7 +94,6 @@ export function sucheBlaetter(kapitel, frage) {
 			treffer.push({ kapitel: k, blatt, summe });
 		}
 	}
-	return treffer
-		.sort((a, b) => b.summe - a.summe)
-		.map(({ kapitel: k, blatt }) => ({ kapitel: k, blatt }));
+	treffer.sort((a, b) => b.summe - a.summe);
+	return treffer.map(({ kapitel: k, blatt }) => ({ kapitel: k, blatt }));
 }

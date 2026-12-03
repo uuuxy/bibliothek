@@ -38,7 +38,12 @@ export function gewaehlteBuecher(alle) {
 	if (gewaehlt.size === 0) return [];
 	/** @type {Record<string, any[]>} */
 	const jeBuch = {};
-	for (const t of alle) if (istGewaehlt(t)) (jeBuch[kennung(t)] ??= []).push(t);
+	for (const t of alle) {
+		if (!istGewaehlt(t)) continue;
+		const buch = kennung(t);
+		jeBuch[buch] ??= [];
+		jeBuch[buch].push(t);
+	}
 	return Object.values(jeBuch).map((auflagen) =>
 		[...auflagen].sort((a, b) => (a.werkRang ?? 0) - (b.werkRang ?? 0))
 	);

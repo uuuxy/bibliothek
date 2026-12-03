@@ -130,7 +130,8 @@ export function erzeugeOmniboxRueckmeldung() {
 		const stelle = nichtGebucht.indexOf(nummer);
 		const kontoOffen = !!(leser || gemerkterAusweis);
 		derselbeAusweis = kontoOffen && gleicherAusweis(nummer, gemerkterAusweis || leser.barcode_id);
-		vorDemScan = kontoOffen ? nichtGebucht.slice(0, stelle < 0 ? undefined : stelle) : [];
+		const bis = stelle < 0 ? undefined : stelle;
+		vorDemScan = kontoOffen ? nichtGebucht.slice(0, bis) : [];
 		nichtGebucht = nichtGebucht.filter((n) => n !== nummer);
 		zeichneBanner();
 	}
