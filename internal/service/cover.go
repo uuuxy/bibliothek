@@ -124,12 +124,13 @@ func (d *CoverDienst) verarbeiteCover(ctx context.Context, metadaten *katalogdie
 
 	switch {
 	case errors.Is(err, katalogdienste.ErrISBNUnbekannt), errors.Is(err, katalogdienste.ErrUngueltigeISBN),
-		err == nil && treffer.CoverURL == "":
+		err == nil && treffer.CoverURL == "" && treffer.CoverHindernis == nil:
 		// Keine Quelle kennt die ISBN, sie ist keine, oder keine hat ein Bild: Ein neuer Lauf fände dasselbe.
 		nichtGefunden.Add(1)
 		d.vermerkeCoverStatus(ctx, titel, "NOT_FOUND")
-	case err != nil:
-		// Mindestens eine Quelle war nicht erreichbar: Der nächste Lauf fragt wieder.
+	case err != nil || treffer.CoverURL == "":
+		// Mindestens eine Quelle war nicht erreichbar, oder ein Cover kam nicht an oder ließ sich
+		// nicht ablegen: Der nächste Lauf fragt wieder.
 		gescheitert.Add(1)
 		d.vermerkeCoverStatus(ctx, titel, "FAILED")
 	default:

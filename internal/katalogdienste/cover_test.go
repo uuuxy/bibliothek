@@ -3,6 +3,7 @@ package katalogdienste
 import (
 	"bytes"
 	"context"
+	"errors"
 	"image"
 	"image/color"
 	"image/png"
@@ -24,7 +25,10 @@ func TestSpeichereCoverDatei(t *testing.T) {
 	t.Chdir(t.TempDir())
 
 	t.Run("successful save", func(t *testing.T) {
-		ergebnis := speichereCoverDatei([]byte("dummy data"), "1234567890", ".webp")
+		ergebnis, err := speichereCoverDatei([]byte("dummy data"), "1234567890", ".webp")
+		if err != nil {
+			t.Fatalf("speichereCoverDatei(…): %v", err)
+		}
 		if !strings.HasPrefix(ergebnis, "/uploads/cover_auto_1234567890_") {
 			t.Errorf("speichereCoverDatei(…) = %s, erwartet den Anfang /uploads/cover_auto_1234567890_", ergebnis)
 		}
@@ -42,9 +46,15 @@ func TestSpeichereCoverDatei(t *testing.T) {
 	// Der Name kommt aus dem Inhalt: Dieselbe Abfrage legt keine zweite Datei ab, ein
 	// anderes Bild bekommt einen anderen Namen.
 	t.Run("derselbe Inhalt, dieselbe Datei", func(t *testing.T) {
-		erste := speichereCoverDatei([]byte("bild eins"), "9783551551672", ".webp")
-		wieder := speichereCoverDatei([]byte("bild eins"), "9783551551672", ".webp")
-		anderes := speichereCoverDatei([]byte("bild zwei"), "9783551551672", ".webp")
+		speichere := func(inhalt string) string {
+			t.Helper()
+			pfad, err := speichereCoverDatei([]byte(inhalt), "9783551551672", ".webp")
+			if err != nil {
+				t.Fatalf("speichereCoverDatei(%q): %v", inhalt, err)
+			}
+			return pfad
+		}
+		erste, wieder, anderes := speichere("bild eins"), speichere("bild eins"), speichere("bild zwei")
 		if erste == "" || erste != wieder {
 			t.Errorf("zweimal derselbe Inhalt: %q und %q", erste, wieder)
 		}
@@ -58,7 +68,10 @@ func TestSpeichereCoverDatei(t *testing.T) {
 	})
 
 	t.Run("path traversal attempt in isbn is sanitized", func(t *testing.T) {
-		ergebnis := speichereCoverDatei([]byte("dummy data"), "../../../etc/passwd", ".webp")
+		ergebnis, err := speichereCoverDatei([]byte("dummy data"), "../../../etc/passwd", ".webp")
+		if err != nil {
+			t.Fatalf("speichereCoverDatei(…): %v", err)
+		}
 		if !strings.HasPrefix(ergebnis, "/uploads/cover_auto_passwd_") {
 			t.Errorf("speichereCoverDatei(…, \"../../../etc/passwd\", …) = %s, erwartet den bereinigten Namen /uploads/cover_auto_passwd_…", ergebnis)
 		}
@@ -83,9 +96,14 @@ func TestSpeichereCoverLokal(t *testing.T) {
 				},
 			},
 		}
-		ergebnis := speichereCoverLokal(ctx, client, "https://covers.openlibrary.org/b/id/1-L.jpg", "123")
+		ergebnis, err := speichereCoverLokal(ctx, client, "OpenLibrary", "https://covers.openlibrary.org/b/id/1-L.jpg", "123")
 		if ergebnis != "" {
 			t.Errorf("speichereCoverLokal(…) = %s, erwartet leer", ergebnis)
+		}
+		// Ein unlesbares Bild ist kein Buch ohne Cover: Die Quelle hat etwas anderes geschickt.
+		var ausfall *CoverAusfallFehler
+		if !errors.As(err, &ausfall) || ausfall.Unerreichbar {
+			t.Errorf("Hindernis %v, erwartet: OpenLibrary hat etwas anderes als ein Bild geschickt", err)
 		}
 	})
 
@@ -109,9 +127,9 @@ func TestSpeichereCoverLokal(t *testing.T) {
 				},
 			},
 		}
-		ergebnis := speichereCoverLokal(ctx, client, "https://covers.openlibrary.org/b/id/1-L.jpg", "123")
-		if ergebnis != "" {
-			t.Errorf("speichereCoverLokal(…) bei kleinem Bild = %s, erwartet leer", ergebnis)
+		ergebnis, err := speichereCoverLokal(ctx, client, "OpenLibrary", "https://covers.openlibrary.org/b/id/1-L.jpg", "123")
+		if ergebnis != "" || err != nil {
+			t.Errorf("speichereCoverLokal(…) bei kleinem Bild = %q, %v, erwartet leer ohne Hindernis (Platzhalter)", ergebnis, err)
 		}
 	})
 
@@ -140,7 +158,10 @@ func TestSpeichereCoverLokal(t *testing.T) {
 				},
 			},
 		}
-		ergebnis := speichereCoverLokal(ctx, client, "https://covers.openlibrary.org/b/id/1-L.jpg", "123")
+		ergebnis, err := speichereCoverLokal(ctx, client, "OpenLibrary", "https://covers.openlibrary.org/b/id/1-L.jpg", "123")
+		if err != nil {
+			t.Fatalf("speichereCoverLokal(…): %v", err)
+		}
 		if !strings.HasPrefix(ergebnis, "/uploads/cover_auto_123_") {
 			t.Errorf("speichereCoverLokal(…) = %s, erwartet den Anfang /uploads/cover_auto_123_", ergebnis)
 		}

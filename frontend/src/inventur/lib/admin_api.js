@@ -109,8 +109,9 @@ export async function exportiereCSV() {
  * OpenLibrary). Der Server ändert nur das Bild, nie Titel oder Autor.
  * @param {string} id
  * @returns {Promise<string>} der neue Cover-Pfad
- * @throws {Error} mit der Auskunft des Servers: kein Cover (404), Dienste nicht
- *   erreichbar (502) — beides ist eine Meldung an den Menschen, kein Absturz.
+ * @throws {Error} mit der Auskunft des Servers: kein Cover (404), Dienste nicht erreichbar
+ *   oder Cover nicht angekommen (502), Cover nicht abgelegt (409) — jedes ist eine Meldung an
+ *   den Menschen, kein Absturz.
  */
 export async function coverNeuHolen(id) {
 	const res = await apiFetch(`/api/books/${encodeURIComponent(id)}/refresh-cover`, {

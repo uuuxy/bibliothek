@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -60,6 +61,10 @@ type MetadatenErgebnis struct {
 	// festes Vokabular ohne Werbewörter. Angeboten werden sie auch, wenn die eigene Liste sie noch
 	// nicht kennt (repository.ladeSchlagworteAusNormdaten). Nie gespeichert und nie ausgeliefert.
 	Normdaten []repository.Normdatenbegriff `json:"-"`
+	// CoverHindernis sagt, warum CoverURL leer blieb, obwohl eine Quelle vielleicht ein Cover hat:
+	// ein CoverAusfallFehler oder ErrCoverNichtGespeichert, nil, wenn keine Quelle eins hat. Nie
+	// ausgeliefert; die Tür „Cover neu holen“ macht daraus ihre Meldung.
+	CoverHindernis error `json:"-"`
 }
 
 // NewMetadatenClient baut den Client mit einer Frist von 8 Sekunden, damit ein hängender Dienst
@@ -190,7 +195,7 @@ func (c *MetadatenClient) SucheNachISBN(kontext context.Context, isbn string) (*
 // beendeSuche füllt das MetadatenErgebnis mit fehlenden Informationen auf:
 // automatische Kategorisierung (Fach und Schulstufe) sowie das lokal gespeicherte Cover.
 func (c *MetadatenClient) beendeSuche(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool) *MetadatenErgebnis {
-	ergebnis.CoverURL = c.aufloeseCover(kontext, ergebnis, isbn, googleGefragt)
+	ergebnis.CoverURL, ergebnis.CoverHindernis = c.aufloeseCover(kontext, ergebnis, isbn, googleGefragt)
 
 	ergebnis.Fach, ergebnis.JahrgangVon, ergebnis.JahrgangBis = automatischeKategorisierung(ergebnis.Titel, ergebnis.Untertitel)
 	return ergebnis
@@ -198,7 +203,9 @@ func (c *MetadatenClient) beendeSuche(kontext context.Context, ergebnis *Metadat
 
 // aufloeseCover probiert mehrere Cover-Quellen der Reihe nach durch und gibt den lokalen
 // /uploads/-Pfad der ersten Quelle zurück, die tatsächlich ein dekodierbares Bild liefert.
-// Schlägt jede Quelle fehl, wird "" zurückgegeben (= „kein Cover", der Titel bleibt erhalten).
+// Liefert keine eins, gibt sie "" zurück (der Titel bleibt erhalten) und dazu, was im Weg stand:
+// den ersten Ausfall einer Quelle oder, vorrangig, ein Cover, das sich nicht ablegen ließ. Ohne
+// Fehler heißt "", dass keine Quelle ein Cover hat.
 //
 // Wir verlassen uns bewusst nicht mehr auf einen HEAD-Verfügbarkeits-Check: Eine Bot-Schranke
 // kann mit HTTP 200 + HTML antworten (siehe coverFetchUserAgent), wodurch ein HEAD-200
@@ -210,38 +217,68 @@ func (c *MetadatenClient) beendeSuche(kontext context.Context, ergebnis *Metadat
 // Google wird erst gefragt, wenn die Kandidaten davor nichts liefern, und gar nicht, wenn die
 // Suche es schon gefragt hat (googleGefragt): Ohne Schlüssel teilt die Schule das tägliche
 // Kontingent mit allen Nutzern, und ein Treffer von Google steht als Kandidat 1 schon da.
-func (c *MetadatenClient) aufloeseCover(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool) string {
+func (c *MetadatenClient) aufloeseCover(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool) (string, error) {
 	// DNB und OpenLibrary werden mit der Normalform gefragt, derselben Regel wie in der
 	// Datenbank: Eine zehnstellige ISBN wird nur mit richtigem Prüfzeichen dreizehnstellig.
 	nummer := isbnutil.Normalform(isbn)
-	probiere := func(kandidat string) string {
-		return speichereCoverLokal(kontext, c.httpClient, kandidat, isbn)
+	var hindernis coverHindernis
+	probiere := func(quelle, kandidat string) string {
+		lokal, err := speichereCoverLokal(kontext, c.httpClient, quelle, kandidat, isbn)
+		hindernis.merke(err)
+		return lokal
 	}
 
 	// 1. Bereits aus der Metadatensuche (Google/OpenLibrary) bekanntes Cover.
 	if ergebnis.CoverURL != "" && strings.HasPrefix(ergebnis.CoverURL, "http") {
-		if lokal := probiere(ergebnis.CoverURL); lokal != "" {
-			return lokal
+		if lokal := probiere(quelleDesCovers(ergebnis.CoverURL), ergebnis.CoverURL); lokal != "" {
+			return lokal, nil
 		}
 	}
 
 	// 2. DNB MVB Cover (primär, beste Quelle für deutsche Schulbücher).
-	if lokal := probiere(fmt.Sprintf("https://portal.dnb.de/opac/mvb/cover?isbn=%s", url.QueryEscape(nummer))); lokal != "" {
-		return lokal
+	if lokal := probiere("DNB", fmt.Sprintf("https://portal.dnb.de/opac/mvb/cover?isbn=%s", url.QueryEscape(nummer))); lokal != "" {
+		return lokal, nil
 	}
 
 	// 3. Google Books, wenn die Metadaten von der DNB kamen (sie liefert keine Cover-URL im
 	// Datensatz) und die DNB kein Cover hat.
 	if !googleGefragt {
-		if gb, err := c.sucheBeiGoogle(kontext, isbn); err == nil && gb != nil && gb.CoverURL != "" {
-			if lokal := probiere(gb.CoverURL); lokal != "" {
-				return lokal
+		if adresse := c.coverAdresseVonGoogle(kontext, isbn, &hindernis); adresse != "" {
+			if lokal := probiere("Google Books", adresse); lokal != "" {
+				return lokal, nil
 			}
 		}
 	}
 
 	// 4. OpenLibrary — default=false erzwingt ein echtes 404 statt eines 1×1-Platzhalters.
-	return probiere(fmt.Sprintf("https://covers.openlibrary.org/b/isbn/%s-L.jpg?default=false", nummer))
+	if lokal := probiere("OpenLibrary", fmt.Sprintf("https://covers.openlibrary.org/b/isbn/%s-L.jpg?default=false", nummer)); lokal != "" {
+		return lokal, nil
+	}
+	return "", hindernis.err
+}
+
+// coverAdresseVonGoogle fragt Google Books nach der Adresse eines Covers; "" heißt, es gibt
+// keine. War Google nicht erreichbar, steht das als Ausfall im Hindernis.
+func (c *MetadatenClient) coverAdresseVonGoogle(kontext context.Context, isbn string, hindernis *coverHindernis) string {
+	gb, err := c.sucheBeiGoogle(kontext, isbn)
+	if errors.Is(err, errQuelleNichtErreichbar) {
+		var verbindung *url.Error
+		slog.Warn("Cover-Suche: Google Books nicht erreichbar", "fehler", err)
+		hindernis.merke(&CoverAusfallFehler{Quelle: "Google Books", Unerreichbar: errors.As(err, &verbindung), Ursache: err})
+	}
+	if err != nil || gb == nil {
+		return ""
+	}
+	return gb.CoverURL
+}
+
+// quelleDesCovers nennt die Quelle einer Cover-Adresse aus den Metadaten so, wie die Meldungen
+// sie nennen. Eine solche Adresse setzen nur Google Books und OpenLibrary.
+func quelleDesCovers(adresse string) string {
+	if strings.Contains(adresse, "openlibrary.org") {
+		return "OpenLibrary"
+	}
+	return "Google Books"
 }
 
 // holeInhalt holt eine Adresse mit GET und liefert den Rumpf der Antwort.

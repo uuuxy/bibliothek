@@ -67,10 +67,16 @@ func TestAufloeseCover_AlleQuellenScheitern(t *testing.T) {
 		},
 	}})
 
-	cover := client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, "9783141011540", false)
+	cover, hindernis := client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, "9783141011540", false)
 
 	if cover != "" {
 		t.Errorf("Cover %q, obwohl keine Quelle geantwortet hat", cover)
+	}
+	// Die erste scheiternde Quelle steht als Hindernis da: Ohne sie sagte „Cover neu holen“, es
+	// gebe keins.
+	var ausfall *CoverAusfallFehler
+	if !errors.As(hindernis, &ausfall) || ausfall.Quelle != "DNB" || !ausfall.Unerreichbar {
+		t.Errorf("Hindernis %v, erwartet: DNB nicht erreichbar", hindernis)
 	}
 	for _, host := range []string{"portal.dnb.de", "covers.openlibrary.org"} {
 		if !strings.Contains(strings.Join(gefragt, " "), host) {
@@ -101,7 +107,9 @@ func TestAufloeseCover_FragtMitDerNormalform(t *testing.T) {
 				},
 			}})
 
-			client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, f.isbn, false)
+			if _, hindernis := client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, f.isbn, false); hindernis == nil {
+				t.Error("kein Hindernis, obwohl keine Quelle geantwortet hat")
+			}
 
 			for _, erwartet := range []string{
 				"https://portal.dnb.de/opac/mvb/cover?isbn=" + f.gefragt,
