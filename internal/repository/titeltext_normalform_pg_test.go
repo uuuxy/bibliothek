@@ -130,10 +130,9 @@ func TestTiteltextNormalform_NachMigration160(t *testing.T) {
 	}
 }
 
-// Go und die Datenbank bilden dieselbe Form: Der Suchtext und der Titelschlüssel der Importe
-// gehen durch TiteltextNormalform, der gespeicherte Titel durch titeltext_normalform. Lägen
-// sie auseinander, träfe ein Suchtext den Titel nicht, und ein Import legte ihn ein zweites
-// Mal an.
+// Go und die Datenbank bilden dieselbe Form: Der Suchtext geht durch TiteltextNormalform, der
+// gespeicherte Titel durch titeltext_normalform. Lägen sie auseinander, träfe ein Suchtext den
+// Titel nicht.
 func TestTiteltextNormalform_GoUndSQLSindZwillinge(t *testing.T) {
 	pool := pgTestPool(t)
 	ctx := context.Background()

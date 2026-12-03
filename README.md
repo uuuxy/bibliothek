@@ -65,9 +65,9 @@ die Bedienung steht in der Hilfe im Programm (Menüpunkt „Hilfe“), was dort 
 | Betrieb | Docker Compose hinter Caddy |
 | Lizenz | [EUPL-1.2](LICENSE) |
 
-Umfang, gemessen am 01.11.2026: rund 80.600 Zeilen Go im Produktivcode, dazu 147.100
-Zeilen in 1.027 Testdateien; etwa 101.400 Zeilen Svelte/JavaScript, davon 47.400 in
-Vitest-Dateien, und 198 e2e-Dateien. Die genauen Zahlen und alle Messbefehle stehen in
+Umfang, gemessen am 03.12.2026: rund 93.400 Zeilen Go im Produktivcode, dazu 171.200
+Zeilen in 1.191 Testdateien; etwa 129.500 Zeilen Svelte/JavaScript, davon 67.400 in
+Vitest-Dateien, und 226 e2e-Dateien. Die genauen Zahlen und alle Messbefehle stehen in
 [Architektur, Kapitel 1.4](docs/ARCHITEKTUR.md#1-einführung-und-ziele).
 
 Diese Zahlen altern; deshalb steht hier das Messdatum und darunter der Befehl, mit dem man
