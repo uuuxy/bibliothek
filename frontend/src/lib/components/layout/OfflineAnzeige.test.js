@@ -36,11 +36,15 @@ const meldungen = {
 	lade: vi.fn(),
 	quittiere: vi.fn()
 };
-const recht = { wert: true };
+// `buchen` steht für perform_actions, `wert` für jedes andere Recht.
+const recht = { wert: true, buchen: true };
 
 vi.mock('../../stores/offlineSync.svelte.js', () => ({ offlineSync: sync }));
 vi.mock('../../stores/nachbuchMeldungen.svelte.js', () => ({ nachbuchMeldungen: meldungen }));
-vi.mock('../../menue.js', () => ({ hatRecht: () => recht.wert }));
+vi.mock('../../menue.js', () => ({
+	hatRecht: (/** @type {any} */ _, /** @type {string} */ r) =>
+		r === 'perform_actions' ? recht.buchen : recht.wert
+}));
 vi.mock('../../stores/authStore.svelte.js', () => ({
 	authStore: { currentUser: { rolle: 'admin' } }
 }));
@@ -59,6 +63,7 @@ describe('Offline-Band', () => {
 		meldungen.offen = 0;
 		meldungen.geoeffnet = false;
 		recht.wert = true;
+		recht.buchen = true;
 		vi.clearAllMocks();
 	});
 
@@ -91,6 +96,21 @@ describe('Offline-Band', () => {
 		const text = (screen.container.textContent ?? '').replace(/\s+/g, ' ');
 		expect(text).toContain('3 Vorgänge nur auf diesem Rechner');
 		expect(text).toContain('Sicherung speichern');
+		expect(text).toContain('Sicherung einspielen');
+	});
+
+	// Eingespieltes bucht der Abgleich unter dem nächsten Konto, das buchen darf. Ohne Anmeldung oder
+	// ohne das Recht ließe sich so eine Rückgabe unterschieben; sichern bleibt jedem möglich.
+	it('bietet das Einspielen nur an, wer an der Theke buchen darf', () => {
+		sync.ohneNetz = true;
+		sync.wartendeAnzahl = 3;
+		recht.buchen = false;
+		const screen = render(OfflineAnzeige, {});
+		const text = (screen.container.textContent ?? '').replace(/\s+/g, ' ');
+
+		expect(text).toContain('Sicherung speichern');
+		expect(text).not.toContain('Sicherung einspielen');
+		expect(screen.container.querySelector('input[type="file"]')).toBeNull();
 	});
 
 	it('wird laut, wenn die Warteschlange nicht lesbar ist — dann gehen Scans verloren', () => {
