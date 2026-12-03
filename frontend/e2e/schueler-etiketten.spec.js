@@ -59,7 +59,7 @@ test.describe('Schüler-Etiketten', () => {
 
 		await etikettenbogen.click();
 		await expect(format).toBeVisible();
-		await expect(format).toHaveText(/Zweckform L4760/);
+		await expect(format).toHaveText(/Avery Zweckform L7160/);
 
 		// Der Testdruck holt DASSELBE PDF wie der echte Bogen, nur mit Muster-Schüler.
 		const musterAntwort = page.waitForResponse(
