@@ -345,6 +345,15 @@ Encrypt für das Zertifikat, den Speicher der Sicherung außer Haus und für Upd
 Hub und die Paketquellen (Alpine, npm, Go). Sperrt die Firewall der Schule nach außen, braucht sie
 diese Liste.
 
+Titeldaten und Cover holt der Server per HTTPS (Port 443) von `portal.dnb.de`, `services.dnb.de`,
+`www.googleapis.com`, `books.google.com`, `books.google.de`, `openlibrary.org` und
+`covers.openlibrary.org` (Listen in `internal/pkg/coverquelle/coverquelle.go`). Manche Cover leitet
+`covers.openlibrary.org` an `archive.org` und von dort an `*.us.archive.org` weiter. Der Client aus
+`internal/pkg/safehttp/client.go` geht ohne Proxy direkt hinaus und nimmt nur Zertifikate
+öffentlicher Zertifizierungsstellen an; eine HTTPS-Prüfung der Firewall muss diese Adressen
+auslassen. Die Arbeitsplätze brauchen die Freigabe nicht: Die Browser laden Cover nur vom eigenen
+Server (`img-src 'self'`).
+
 ### Zero-Downtime Reload
 
 ```bash
