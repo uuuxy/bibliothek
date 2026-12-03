@@ -15,7 +15,7 @@ type EtikettFormat struct {
 }
 
 // istGross: Ab 30 mm Höhe ist Platz für alle Zeilen und den großen Code, auf dem kleinen Format
-// (Standard 52, 21,2 mm) nicht. Buch- und Leseretikett entscheiden an derselben Grenze.
+// (Avery Zweckform 3650, 21 mm) nicht. Buch- und Leseretikett entscheiden an derselben Grenze.
 func (f EtikettFormat) istGross() bool { return f.Hoehe >= 30 }
 
 var etikettFormate = map[string]EtikettFormat{
@@ -45,15 +45,17 @@ var etikettFormate = map[string]EtikettFormat{
 		AbstandX:  0.0,
 		AbstandY:  0.0,
 	},
+	// Avery nennt 48 × 21 mm und 52 je Bogen; seine Zeichnung des Bogens zeigt das Raster mittig, ohne
+	// Abstand zwischen den Etiketten. Die Kennung steht in gespeicherten Bestellungen und bleibt.
 	"standard_52": {
 		ID:        "standard_52",
-		Name:      "Standard 52",
+		Name:      "Avery Zweckform 3650",
 		Spalten:   4,
 		Zeilen:    13,
-		Breite:    48.3, // 48,3 x 21,2 mm nach Angabe der Schule; den Hersteller kennt das Programm nicht
-		Hoehe:     21.2,
-		RandOben:  10.7, // mittig: (297 − 13 × 21,2) / 2
-		RandLinks: 8.4,  // mittig: (210 − 4 × 48,3) / 2
+		Breite:    48.0,
+		Hoehe:     21.0,
+		RandOben:  12.0, // (297 − 13 × 21) / 2
+		RandLinks: 9.0,  // (210 − 4 × 48) / 2
 		AbstandX:  0.0,
 		AbstandY:  0.0,
 	},

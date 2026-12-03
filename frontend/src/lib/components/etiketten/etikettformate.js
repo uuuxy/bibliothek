@@ -37,9 +37,9 @@ export const ETIKETT_FORMATE = [
 	},
 	{
 		value: 'standard_52',
-		label: 'Kleine Barcodes',
+		label: 'Avery Zweckform 3650',
 		zusatz: '52 Etiketten, 4 × 13',
-		kurz: 'Standard 52',
+		kurz: 'Avery Zweckform 3650',
 		spalten: 4,
 		zeilen: 13
 	},
@@ -89,7 +89,7 @@ export const LERNMITTEL_ETIKETT = {
 
 /**
  * Das Signaturetikett für den Buchrücken: Regaladresse und Kürzel groß, kein Strichcode. Es steht
- * auf dem Bogen der kleinen Barcodes; Raster und Erzeuger liegen beim Server
+ * auf dem Bogen der kleinen Barcodes (Avery Zweckform 3650); Raster und Erzeuger liegen beim Server
  * (pdf.SignaturEtikettFormat).
  *
  * @type {EtikettFormat}

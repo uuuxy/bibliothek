@@ -80,7 +80,7 @@ type etikettMasse struct {
 	oben, zeile, vorCode, nachCode, strichHoehe, qrSeite float64
 }
 
-// masseFuer liefert die Maße für das Format. Auf dem kleinen Format (21,2 mm) rücken die Zeilen
+// masseFuer liefert die Maße für das Format. Auf dem kleinen Format (21 mm) rücken die Zeilen
 // enger, und der Code wird kleiner, damit die Nummer über der Unterkante bleibt; mit den Maßen
 // des großen stand sie halb auf dem Etikett darunter.
 func masseFuer(format EtikettFormat) etikettMasse {
