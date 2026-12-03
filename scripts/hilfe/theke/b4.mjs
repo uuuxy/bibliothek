@@ -1,4 +1,4 @@
-import { rohPfad, strecke, seite, ruhe, scan, zu, still, leihe, frisch, bei, pruefe, akte, feld, meldung, leser, browser, balken, querySQL, seedSQL } from './a.mjs';
+import { rohPfad, strecke, seite, scan, zu, still, leihe, frisch, bei, pruefe, akte, feld, meldung, leser, browser, balken, querySQL, seedSQL } from './a.mjs';
 const p = await seite('mitarbeit@schule.example'); frisch();
 const nur = process.argv.slice(2); const los = (n) => !nur.length || nur.includes(n);
 const alleMeldungen = (q = p) => q.locator('div.fixed [role=status], div.fixed [role=alert]').allInnerTexts().then((x) => x.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => t.length > 5).join(' ## '));

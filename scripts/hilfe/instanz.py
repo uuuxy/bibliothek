@@ -73,7 +73,8 @@ def starte(ziel, dist):
 
 def json_zusatz():
     # Zusätzliche Umgebung für einen Lauf, etwa COOKIE_SECURE hinter TLS: INSTANZ_ENV="A=1 B=2".
-    return dict(p.split('=', 1) for p in os.environ.get('INSTANZ_ENV', '').split())
+    paare = (p.split('=', 1) for p in os.environ.get('INSTANZ_ENV', '').split())
+    return dict(paare)
 
 
 if __name__ == '__main__':

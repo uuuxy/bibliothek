@@ -20,6 +20,7 @@ import sys
 from collections import Counter
 
 csv.field_size_limit(10**9)
+TITEL_CSV = "/titel.csv"
 
 # Litteras Spalte Barcode ist der EAN-13 in EAN-Schrift-Setzform (docs/SCRIPTS.md, Abschnitt 1):
 # „7 *qjpöpö#-yxccv*" — die Tastaturreihen stehen für die Ziffern 1…9, 0. Hier unabhängig von
@@ -93,7 +94,7 @@ def protokoll(log):
 
 def leerraum(verz):
     """Zählt die Titel des Pakets, deren Haupttitel die Datenbank umschreibt (Migration 160)."""
-    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+    with open(verz + TITEL_CSV, encoding="utf-8", newline="") as f:
         titel = [(z.get("Haupttitel") or "").replace("¬", "").strip() for z in csv.DictReader(f)]
     print(sum(1 for t in titel if "  " in t or chr(160) in t))
 
@@ -102,7 +103,7 @@ def auflage(verz, db_liste):
     """Vergleicht je Titel der Datenbank die Auflage mit Litteras Spalte, hier unabhängig vom Code
     der Übernahme gelesen: ein Leerzeichen zwischen den Wörtern, höchstens 50 Zeichen. Gibt aus:
     Abweichungen, verglichene Titel, Titel mit Auflage im Paket."""
-    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+    with open(verz + TITEL_CSV, encoding="utf-8", newline="") as f:
         soll = {(z.get("Buchungsnummer") or "").strip(): " ".join((z.get("Auflage") or "").split())[:50]
                 for z in csv.DictReader(f)}
     in_db = [json.loads(z) for z in open(db_liste, encoding="utf-8") if z.strip()]
@@ -188,7 +189,7 @@ def titel(verz, db_liste):
             return {}
     nachschlagen = {"Reihe": namen("Reihe"), "Sprache": namen("Sprache")}
     soll = {}
-    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+    with open(verz + TITEL_CSV, encoding="utf-8", newline="") as f:
         for z in csv.DictReader(f):
             werte = {ziel: (z.get(spalte) or "") for spalte, ziel in TITELANGABEN.items()}
             for spalte, tabelle in nachschlagen.items():
@@ -196,7 +197,7 @@ def titel(verz, db_liste):
             werte = {k: saeubere(v.replace("¬", "")) for k, v in werte.items()}
             soll[z["Buchungsnummer"].strip()] = {k: v for k, v in werte.items() if v and v != "0"}
     isbn = {}
-    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+    with open(verz + TITEL_CSV, encoding="utf-8", newline="") as f:
         for z in csv.DictReader(f):
             isbn[z["Buchungsnummer"].strip()] = (z.get("ISBN") or "").strip() or (z.get("ISBN10") or "").strip()
     abweichend = verglichen = mit = reihe = 0
@@ -229,7 +230,7 @@ def exemplar(verz, db_liste):
     spenden = set(angaben.get("spenden") or [])
     with open(verz + "/exemplar.csv", encoding="utf-8", newline="") as f:
         soll = {(z.get("Buchungsnummer") or "").strip(): z for z in csv.DictReader(f)}
-    with open(verz + "/titel.csv", encoding="utf-8", newline="") as f:
+    with open(verz + TITEL_CSV, encoding="utf-8", newline="") as f:
         titelhinweise = {z["Buchungsnummer"].strip(): saeubere(z.get("Rueckgabehinweis")) for z in csv.DictReader(f)}
     try:
         with open(verz + "/lieferant.csv", encoding="utf-8", newline="") as f:

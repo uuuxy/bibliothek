@@ -1,4 +1,4 @@
-import { strecke, seite, ruhe, scan, zu, still, leihe, frisch, bei, pruefe, akte, feld, meldung, leser, browser, balken, querySQL } from './a.mjs';
+import { strecke, seite, ruhe, scan, zu, still, leihe, frisch, bei, pruefe, akte, feld, meldung, leser, browser } from './a.mjs';
 const p = await seite('mitarbeit@schule.example'); frisch();
 const nur = process.argv.slice(2); const los = (n) => !nur.length || nur.includes(n);
 
