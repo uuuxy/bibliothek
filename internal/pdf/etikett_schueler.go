@@ -72,7 +72,7 @@ func ErzeugeSchuelerEtiketten(formatID string, startPosition int, etiketten []Sc
 //
 // Name und Klasse stehen links am Rand, der Barcode mittig darunter, wie der Entwurf
 // abgenommen wurde. Die Maße hängen an der Höhe des Etiketts: Auf dem kleinen Format
-// (Standard 52, 21,2 mm) ist für eine eigene Zeile der Klasse kein Platz, dort rückt sie hinter
+// (Avery Zweckform 3650, 21 mm) ist für eine eigene Zeile der Klasse kein Platz, dort rückt sie hinter
 // den Namen.
 func zeichneSchuelerEtikett(pdf *gofpdf.Fpdf, tr func(string) string, format EtikettFormat, e SchuelerEtikett, pos etikettPosition) {
 	gross := format.istGross()

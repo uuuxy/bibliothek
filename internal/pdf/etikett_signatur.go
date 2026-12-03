@@ -9,8 +9,8 @@ import (
 )
 
 // SignaturEtikettFormat ist das Signaturetikett für den Buchrücken im Druck-Center: die Signatur
-// groß, Regaladresse und Kürzel untereinander. Gedruckt wird auf dem Bogen der kleinen Barcodes
-// (Standard 52, 48,3 × 21,2 mm), den die Schule für ihre Etiketten hat.
+// groß, Regaladresse und Kürzel untereinander. Gedruckt wird auf dem Bogen der kleinen Barcodes,
+// Avery Zweckform 3650 (48 × 21 mm), den die Schule für ihre Etiketten hat.
 const SignaturEtikettFormat = "signatur_52"
 
 // SignaturBogen ist der Bogen, auf dem die Signaturetiketten stehen.
