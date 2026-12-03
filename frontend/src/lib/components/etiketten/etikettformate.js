@@ -44,6 +44,14 @@ export const ETIKETT_FORMATE = [
 		zeilen: 13
 	},
 	{
+		value: 'herma_4609',
+		label: 'HERMA 4609 / 4273 / 5052',
+		zusatz: '56 Etiketten, 4 × 14',
+		kurz: 'HERMA 4609 / 4273 / 5052',
+		spalten: 4,
+		zeilen: 14
+	},
+	{
 		value: 'herma_4610',
 		label: 'HERMA 4610 / 4461',
 		zusatz: '40 Etiketten, 4 × 10',
