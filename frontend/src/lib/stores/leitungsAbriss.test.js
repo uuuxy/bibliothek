@@ -8,7 +8,11 @@ const server = vi.hoisted(() => ({ stand: /** @type {any} */ ({ zustand: 'offen'
 vi.mock('./sperreAmServer.js', () => ({ leseSperrzustand: vi.fn(async () => server.stand) }));
 const sperre = vi.hoisted(() => ({ vomServerGesperrt: vi.fn() }));
 vi.mock('./leerlaufSperre.svelte.js', () => ({ leerlaufSperre: sperre }));
-const anmeldung = vi.hoisted(() => ({ sitzungAbgelaufen: vi.fn() }));
+const anmeldung = vi.hoisted(() => ({
+	sitzungAbgelaufen: vi.fn(),
+	uebernimmKonto: vi.fn(),
+	currentUser: { email: 'a@schule.example' }
+}));
 vi.mock('./authStore.svelte.js', () => ({ authStore: anmeldung }));
 
 import { verbinde, trenne } from '../liveEvents.js';
@@ -75,12 +79,23 @@ describe('Abriss der Live-Leitung', () => {
 	// Antwort weiß niemand, was gilt. In beiden Fällen baut liveEvents.js neu auf, und nach 25
 	// Sekunden ohne Lebenszeichen steht das Band.
 	it.each([
-		['offen', { zustand: 'offen', konto: {} }],
+		['offen', { zustand: 'offen', konto: { email: 'a@schule.example' } }],
 		['ohne Antwort', { zustand: 'unbekannt' }]
 	])('%s: weder Sperre noch Abmeldung', async (_, stand) => {
 		await reisstAb(stand);
 
 		expect(sperre.vomServerGesperrt).not.toHaveBeenCalled();
+		expect(anmeldung.sitzungAbgelaufen).not.toHaveBeenCalled();
+		expect(anmeldung.uebernimmKonto).not.toHaveBeenCalled();
+	});
+
+	// In einem anderen Fenster abgemeldet und als jemand anderes angemeldet, bevor diese Leitung riss:
+	// Das Cookie gehört dem neuen Konto, und dieses Fenster zeigte sonst, was das vorige offen hatte.
+	it('offen für ein anderes Konto: das Fenster folgt ihm', async () => {
+		const konto = { email: 'b@schule.example' };
+		await reisstAb({ zustand: 'offen', konto });
+
+		expect(anmeldung.uebernimmKonto).toHaveBeenCalledWith(konto);
 		expect(anmeldung.sitzungAbgelaufen).not.toHaveBeenCalled();
 	});
 });

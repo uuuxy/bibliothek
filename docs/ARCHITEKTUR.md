@@ -1481,7 +1481,9 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Exemplar aus dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
   gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4, für Bestellungen und Warenkorb in 7.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
-  der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf.
+  der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf. Nennt der Server
+  ein anderes Konto, weil in einem anderen Fenster ab- und neu angemeldet wurde, beginnt das Fenster
+  mit ihm wie nach dem Abmelden (`authStore.uebernimmKonto`, ebenso beim Aufschließen).
 - Was während einer Unterbrechung geschah, kommt nicht nach: Eine Ansicht, die auf ein Signal nur
   neu holt, abonniert mit `abonniereNeuladen`, das bei jedem Aufbau und nach einem gescheiterten
   Holen mit wachsendem Abstand nachholt.
