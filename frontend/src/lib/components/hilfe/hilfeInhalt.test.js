@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { ICON_NAMEN } from '../ui/iconNamen.js';
 import { rechteBeschreibungen } from '../benutzer/rechteKategorien.js';
 import { darfSehen, menueGruppen } from '../../menue.js';
-import { KAPITEL, darf, liesKapitel, sichtbareKapitel } from './hilfeInhalt.js';
+import { KAPITEL, darf, liesKapitel, sichtbareKapitel, textTeile } from './hilfeInhalt.js';
 import { sucheBlaetter } from './hilfeSuche.js';
 import strecken from './strecken.json';
 import felder from './felder.json';
@@ -143,6 +143,37 @@ describe('Inhalt der Hilfe', () => {
 		const kopf = '# Ausleihe | kiosk | help\n> Satz.\n## Blatt | Ausleihe | -\n';
 		expect(liesKapitel(`${kopf}1. Schritt`).blaetter[0].schritte).toEqual(['Schritt']);
 		expect(() => liesKapitel(`${kopf}Schritt`)).toThrow('nicht verstanden: Schritt');
+	});
+
+	it('liest „!!“ vor dem ersten Blatt als Hinweis des Kapitels, in einem Blatt nicht', () => {
+		const kopf = '# Ausleihe | kiosk | help\n> Satz.\n';
+		const blatt = '## Blatt | Ausleihe | -\n';
+		expect(liesKapitel(`${kopf}!! Erst umstellen.\n${blatt}`).achtung).toBe('Erst umstellen.');
+		expect(liesKapitel(`${kopf}${blatt}`).achtung).toBe('');
+		expect(() => liesKapitel(`${kopf}${blatt}!! Erst umstellen.`)).toThrow('nicht verstanden');
+	});
+
+	it('der Hinweis zum Scanner steht beim Öffnen der Hilfe und an der Theke, gleich lautend', () => {
+		const achtung = (/** @type {string} */ id) => KAPITEL.find((k) => k.id === id)?.achtung;
+		expect(achtung('start')).toContain('zuerst auf deutsche Tastatur');
+		expect(achtung('kiosk')).toBe(achtung('start'));
+		const adresse = (/** @type {string} */ t) => textTeile(t).find((x) => x.adresse)?.adresse;
+		const blatt = KAPITEL[0].blaetter.find((b) => b.titel === 'Den Scanner benutzen');
+		const links = blatt?.eintraege.map((e) => adresse(e.text)).filter(Boolean);
+		expect(links, 'das Blatt verlinkt dieselbe Anleitung').toEqual([
+			adresse(achtung('start') ?? '')
+		]);
+	});
+
+	it('macht aus „[Wortlaut](https://…)“ einen Link, aus allem anderen Text', () => {
+		const adresse = 'https://example.org/a.pdf#page=25';
+		expect(textTeile(`In der [Anleitung (PDF)](${adresse}) blättern.`)).toEqual([
+			{ text: 'In der ' },
+			{ text: 'Anleitung (PDF)', adresse },
+			{ text: ' blättern.' }
+		]);
+		const ohne = 'Kein [Link](http://example.org) ohne https.';
+		expect(textTeile(ohne)).toEqual([{ text: ohne }]);
 	});
 });
 
