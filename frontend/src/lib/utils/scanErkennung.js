@@ -20,16 +20,17 @@ const UMSCHALTTASTEN = new Set(['Shift', 'CapsLock', 'Alt', 'AltGraph', 'Control
 
 /**
  * Ein getipptes Zeichen. Kürzel mit Strg, Alt oder Meta sind keins; ein Scanner schickt sie nicht.
+ * Das keydown, mit dem Chrome ein Feld ausfüllt, hat keine Taste (key fehlt) und ist auch keins.
  * @param {KeyboardEvent} e
  */
 function istZeichen(e) {
-	return e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+	return e.key?.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
 }
 
 /**
  * Zählt die Tastendrücke einer Eingabe mit und sagt beim Enter, ob ein Scanner sie getippt
- * hat. Eingefügter oder vom Browser ausgefüllter Text erzeugt keine Tastendrücke und zählt
- * deshalb nie als Scan; eine gehaltene Taste auch nicht.
+ * hat. Eingefügter Text erzeugt keine Tastendrücke, vom Browser ausgefüllter höchstens ein
+ * keydown ohne Taste; beides zählt nie als Scan, eine gehaltene Taste auch nicht.
  */
 export function erzeugeScanErkennung() {
 	let zeichen = 0;

@@ -135,6 +135,20 @@ describe('mehrfachauswahl: Strg/Cmd+A wählt alle', () => {
 		expect(sortiert(gewaehlt)).toEqual([0, 1, 2, 3, 4]);
 	});
 
+	it('übergeht das keydown ohne Taste, mit dem Chrome ein Feld ausfüllt', () => {
+		const { el, gewaehlt } = liste();
+		const feld = document.createElement('input');
+		el.append(feld);
+		/** @type {string[]} */
+		const fehler = [];
+		const merke = (/** @type {ErrorEvent} */ e) => fehler.push(e.message);
+		window.addEventListener('error', merke);
+		aufraeumen.push(() => window.removeEventListener('error', merke));
+		feld.dispatchEvent(new Event('keydown', { bubbles: true }));
+		expect(fehler).toEqual([]);
+		expect(gewaehlt.size).toBe(0);
+	});
+
 	it('lässt Strg+A im Textfeld beim Text und reagiert nicht auf Strg+Umschalt+A', () => {
 		const { el, gewaehlt } = liste();
 		const feld = document.createElement('input');

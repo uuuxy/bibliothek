@@ -88,6 +88,12 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 		expect(tippe(erzeugeScanErkennung(), [ENTER(0)])).toBe(false);
 	});
 
+	// Chromium, WebFormControlElement::SetAutofillValue: „Simulate key events“ mit einem Event
+	// ohne key, kein KeyboardEvent.
+	it('das keydown, mit dem Chrome ein gespeichertes Passwort einsetzt: kein Fehler, kein Scan', () => {
+		expect(erzeugeScanErkennung().taste(/** @type {any} */ (new Event('keydown')))).toBe(false);
+	});
+
 	it('eine gehaltene Taste: kein Scan', () => {
 		const gehalten = [...'aaaaaaaa'].map((key) => ({ key, nach: 30, repeat: true }));
 		expect(tippe(erzeugeScanErkennung(), [...gehalten, ENTER(30)])).toBe(false);
