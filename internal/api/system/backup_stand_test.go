@@ -13,7 +13,7 @@ import (
 	"bibliothek/internal/backupkrypto"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // starkerTestSchluessel erfüllt jobs.MinBackupSchluesselLaenge. Die Tests standen

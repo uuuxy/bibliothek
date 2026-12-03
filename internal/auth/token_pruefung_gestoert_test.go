@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Kann die Datenbank bei der Prüfung des Tokens nicht antworten, ist das keine abgelaufene

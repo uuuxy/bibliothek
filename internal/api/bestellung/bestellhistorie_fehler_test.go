@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Scheitert eine Abfrage der Bestellhistorie, antwortet die Tür mit 500 und nicht mit dem, was

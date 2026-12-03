@@ -7,7 +7,7 @@ import (
 	"bibliothek/internal/repository"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 type rueckgabeFehlerAttrappe struct {

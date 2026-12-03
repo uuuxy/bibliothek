@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/pkg/logger"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // abfrageZaehler zählt die Abfragen nach einer einzelnen Zeile, die an den Pool gehen.

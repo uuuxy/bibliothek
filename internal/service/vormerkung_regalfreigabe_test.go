@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/repository"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 const loescheVormerkungAbfrage = "DELETE FROM vormerkungen WHERE titel_id = \\$1 AND schueler_id = \\$2"

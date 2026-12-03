@@ -19,7 +19,7 @@ import (
 	"bibliothek/internal/tuertest"
 
 	"github.com/google/go-cmp/cmp"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Ohne eingerichteten Mailversand → 503, kein Versand. Der Check

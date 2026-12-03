@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die beiden Lernmittel-Abfragen reichen jeden Fehler weiter: den der Abfrage, den beim Lesen

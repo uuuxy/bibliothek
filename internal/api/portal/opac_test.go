@@ -8,7 +8,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Ein Suchtext über der Grenze fragt die Datenbank nicht: Die Tür steht ohne Anmeldung offen,

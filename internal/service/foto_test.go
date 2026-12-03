@@ -8,7 +8,7 @@ import (
 	"bibliothek/internal/crypto"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 func TestSchreibeLeserFoto(t *testing.T) {

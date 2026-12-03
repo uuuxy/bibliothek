@@ -12,7 +12,7 @@ import (
 	"bibliothek/internal/repository"
 
 	"github.com/google/go-cmp/cmp"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die Ausweisnummer eines Importzugangs hat dieselbe Form wie die der Handanlage.

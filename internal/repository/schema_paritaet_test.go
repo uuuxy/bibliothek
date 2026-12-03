@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Gate gegen die stille Hälfte der Datenverlust-Bugklasse.

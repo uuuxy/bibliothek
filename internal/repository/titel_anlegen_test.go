@@ -9,7 +9,7 @@ import (
 
 	"bibliothek/internal/pkg/betrag"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 func TestLegeTitelAn(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Ein Ausfall der Datenbank ist kein falsches Passwort.

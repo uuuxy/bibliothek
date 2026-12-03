@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 func rufeAngemeldetesKonto(t *testing.T, a *Anmeldung, mock pgxmock.PgxPoolIface, cookie *http.Cookie) *httptest.ResponseRecorder {

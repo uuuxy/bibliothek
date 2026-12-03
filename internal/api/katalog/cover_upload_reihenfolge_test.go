@@ -14,7 +14,7 @@ import (
 	"bibliothek/internal/pkg/coverablage"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Reihenfolge beim Hochladen eines Covers: Schriebe die Tür die neue Datei, bevor feststeht, dass

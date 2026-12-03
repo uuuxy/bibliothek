@@ -11,7 +11,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Eine Antwort mit Serverfehler wird nicht abgelegt, sie gibt den Schlüssel frei: Die Wiederholung

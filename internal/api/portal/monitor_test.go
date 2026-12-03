@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // monitorAttrappe spielt die Abfragen der Folien in der Reihenfolge von repository.LadeFolien

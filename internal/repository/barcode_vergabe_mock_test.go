@@ -3,7 +3,7 @@ package repository
 import (
 	"fmt"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // erwarteBarcodeVergabe erwartet die zwei Abfragen von zieheFreieExemplarBarcodes

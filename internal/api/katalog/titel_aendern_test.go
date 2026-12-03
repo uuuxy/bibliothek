@@ -15,7 +15,7 @@ import (
 	"bibliothek/internal/tuertest"
 
 	"github.com/google/go-cmp/cmp"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // TestTitelEingabe_LiestAlleFelder sichert die Regression ab, bei der

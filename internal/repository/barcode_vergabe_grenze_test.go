@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Eine Vergabe über der Grenze zieht keine einzige Nummer: Eine ISBN im Feld „Bestand" brachte

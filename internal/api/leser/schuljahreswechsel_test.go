@@ -14,7 +14,7 @@ import (
 	"bibliothek/internal/auth"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 func schuljahreswechselTueren(t *testing.T) (*Tueren, pgxmock.PgxPoolIface) {

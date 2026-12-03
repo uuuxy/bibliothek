@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Sommerferien 2031 nach der Einstellung: Montag 07.07. bis 15.08.; letzter Schultag davor ist

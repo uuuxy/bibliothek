@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // erwarteFreiesExemplar ist die Sperre der Zeile, unter der bedieneVormerkung liest, ob das

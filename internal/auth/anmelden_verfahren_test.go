@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die Anmeldung sucht zuerst das Konto und fragt dann den Server, den es nennt. Die Tests halten

@@ -12,7 +12,7 @@ import (
 	"bibliothek/internal/auth"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die Antwort des Abmeldens kommt aus der Wirkung, nicht aus der Eingabe. Meldete die Tür einen

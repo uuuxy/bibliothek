@@ -12,7 +12,7 @@ import (
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // TestSperrgrundBleibtOhneRechtSchuelerdateiAnzeigenGeheim: Der Freitext aus

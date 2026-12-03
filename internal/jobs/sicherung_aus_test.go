@@ -13,7 +13,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Ist die eigene Sicherung abgeschaltet, entsteht keine neue, und die alten Stände laufen nach der

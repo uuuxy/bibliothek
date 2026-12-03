@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Ohne jti wären zwei Anmeldungen desselben Kontos in derselben Sekunde Byte für Byte gleich,

@@ -13,7 +13,7 @@ import (
 
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // pruefeMitAttrappe ruft den Prüfweg mit einem Mock-Pool, auf dem vorbereiten die erwarteten

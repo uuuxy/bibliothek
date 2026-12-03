@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/auth"
 	"bibliothek/internal/db"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Die dritte Stelle, die das Sitzungscookie setzt, neben Anmeldung und Erneuern (siehe

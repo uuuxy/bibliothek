@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/repository"
 
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Eine Zeile der Exemplarliste, die sich nicht lesen lässt, ist ein Fehler (500), kein
