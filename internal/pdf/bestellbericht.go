@@ -93,8 +93,11 @@ type berichtRahmen struct {
 func zeichneBerichtBestellKopf(p *gofpdf.Fpdf, tr func(string) string, o BestellberichtBestellung) {
 	p.SetFont(pdfzeichen.Schrift, "B", 9)
 	p.SetFillColor(235, 235, 245)
-	kopf := fmt.Sprintf("%s  ·  %s  ·  Kd.-Nr. %s",
-		o.Bestelldatum.In(schulzeit.Zone()).Format(datumsformat), o.LieferantName, o.Kundennummer)
+	kopf := fmt.Sprintf("%s  ·  %s", o.Bestelldatum.In(schulzeit.Zone()).Format(datumsformat), o.LieferantName)
+	// Ohne Kundennummer endet die Zeile beim Lieferanten, wie die Bestellung auf dem Bildschirm.
+	if o.Kundennummer != "" {
+		kopf += "  ·  Kd.-Nr. " + o.Kundennummer
+	}
 	p.CellFormat(0, 7, tr(kopf), "LTR", 1, "L", true, 0, "")
 	p.SetFillColor(255, 255, 255)
 }
