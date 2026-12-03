@@ -25,7 +25,9 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 vi.mock('../../stores/bestellStore.svelte.js', () => ({
 	bestellStore: {
 		searchResults: [
-			{ source: 'dnb', isbn: '9783751200530', titel: 'Dunkelnacht', autor: 'Boie, Kirsten' }
+			{ source: 'dnb', isbn: '9783751200530', titel: 'Dunkelnacht', autor: 'Boie, Kirsten' },
+			{ source: 'dnb', isbn: '9783140000005', titel: 'Ohne Autor aus der DNB' },
+			{ source: 'local', isbn: '9783661720018', titel: 'Kolleg Politik und Wirtschaft' }
 		],
 		showDropdown: true,
 		searchLoading: false,
@@ -66,5 +68,14 @@ describe('BestellSuche: ein DNB-Treffer bringt seinen Schlagwort-Vorschlag ins F
 		// Die Normdatei-Wörter, die die Liste noch nicht kennt, in eigener Zeile.
 		const neu = screen.getByRole('group', { name: 'Neue Schlagworte aus der DNB' });
 		expect(neu.textContent).toContain('Judo');
+	});
+});
+
+// Unter dem Titel stehen Autor und ISBN; fehlt der Autor, steht kein Trennpunkt vor der ISBN.
+describe('BestellSuche: Autor und ISBN', () => {
+	it('setzt ohne Autor keinen Trennpunkt, im Bestand wie aus der DNB', () => {
+		const screen = render(BestellSuche);
+		expect(screen.getByText('9783661720018')).toBeTruthy();
+		expect(screen.getByText('9783140000005')).toBeTruthy();
 	});
 });

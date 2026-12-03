@@ -60,6 +60,24 @@ describe('BedarfZeile', () => {
 		expect(screen.queryByText(/Bestand aus/)).toBeNull();
 	});
 
+	it('setzt den Trennpunkt nur zwischen zwei Angaben, auch ohne ISBN', () => {
+		const mitVerlag = render(BedarfZeile, {
+			r: { ...einzeln, isbn: '', verlag: 'Buchner', signatur: 'PoWi' },
+			onAddToCart: vi.fn()
+		});
+		expect(mitVerlag.getByText(/PoWi/).closest('p')?.textContent?.replace(/\s+/g, '')).toBe(
+			'Buchner·PoWi'
+		);
+		mitVerlag.unmount();
+		const nurSignatur = render(BedarfZeile, {
+			r: { ...einzeln, isbn: '', signatur: 'PoWi' },
+			onAddToCart: vi.fn()
+		});
+		expect(nurSignatur.getByText(/PoWi/).closest('p')?.textContent?.replace(/\s+/g, '')).toBe(
+			'PoWi'
+		);
+	});
+
 	it('legt die Zeile des Buchs mit der fehlenden Menge in den Warenkorb — die neueste Auflage', async () => {
 		const onAddToCart = vi.fn();
 		const screen = render(BedarfZeile, { r: buch, onAddToCart });
