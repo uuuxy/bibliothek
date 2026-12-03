@@ -21,7 +21,7 @@ func (t *Tueren) FotoHochladen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		if id == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die Kennung des Lesers fehlt", nil)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLeserKennungFehlt, nil)
 			return
 		}
 

@@ -58,7 +58,7 @@ describe('Werkzeugleiste: Bilder', () => {
 		const vorher = idStore.front.elements.length;
 		Object.defineProperty(feld, 'files', { value: [new File(['x'], 'gut.png')] });
 		await fireEvent.change(feld);
-		await vi.waitFor(() => expect(idStore.front.elements.length).toBe(vorher + 1));
+		await vi.waitFor(() => expect(idStore.front.elements).toHaveLength(vorher + 1));
 		expect(meldung).not.toHaveBeenCalled();
 	});
 
@@ -81,6 +81,6 @@ describe('Werkzeugleiste: Bilder', () => {
 		await vi.waitFor(() => expect(meldung).toHaveBeenCalled());
 		expect(meldung).toHaveBeenCalledOnce();
 		expect(meldung).toHaveBeenCalledWith('eins.png ist zu groß · zwei.png ist zu groß', 'error');
-		expect(idStore.front.elements.length).toBe(vorher + 1);
+		expect(idStore.front.elements).toHaveLength(vorher + 1);
 	});
 });

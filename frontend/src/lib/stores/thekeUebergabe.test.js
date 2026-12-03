@@ -135,7 +135,7 @@ describe('Theken-Übergabe', () => {
 		try {
 			authStore.sitzungAbgelaufen();
 			expect(uiStore.activeTab, 'das nächste Konto sähe die Maske des vorigen').toBe('kiosk');
-			expect(uiStore.blockierterWechsel).toBe(null);
+			expect(uiStore.blockierterWechsel).toBeNull();
 		} finally {
 			uiStore.verlassenSperre = null;
 			uiStore.blockierterWechsel = null;

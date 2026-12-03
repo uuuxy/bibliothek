@@ -59,7 +59,7 @@ describe('Inhalt der Hilfe', () => {
 
 	it('jede Textdatei ist ein Kapitel', () => {
 		const dateien = Object.keys(import.meta.glob('./text/*.txt', { query: '?raw' }));
-		expect(dateien.length).toBe(KAPITEL.length);
+		expect(dateien).toHaveLength(KAPITEL.length);
 	});
 
 	it('jeder Titel kommt in seinem Kapitel nur einmal vor', () => {

@@ -91,11 +91,7 @@ func TestLaufendeAusleihe_JedeAenderungGehtAnAlleArbeitsplaetze(t *testing.T) {
 		return fmt.Sprintf(`{"ids":[%q],"grund":"AUSSORTIERT","verliehene":[%s]}`, titelID, verliehene)
 	}
 	nurAnna, alle, keine := []string{"aenderung " + anna}, []string{"aenderung alle"}, []string{}
-	for _, f := range []struct {
-		name, methode, pfad, rumpf string
-		status                     int
-		rundrufe                   []string
-	}{
+	for _, f := range []rundrufFall{
 		{"verlängern", "POST", "/api/ausleihen/" + deutsch + "/verlaengern", `{}`, http.StatusOK, nurAnna},
 		{"verlängern mit überholter Frist", "POST", "/api/ausleihen/" + deutsch + "/verlaengern",
 			`{"frist_bisher":"` + tag(-400) + `"}`, http.StatusConflict, keine},
@@ -124,7 +120,7 @@ func TestLaufendeAusleihe_JedeAenderungGehtAnAlleArbeitsplaetze(t *testing.T) {
 		{"Zusammenführen", "POST", "/api/schueler/" + anna + "/zusammenfuehren",
 			`{"quelle_id":"` + doppelt + `"}`, http.StatusOK, []string{"aenderung " + anna, "aenderung " + doppelt}},
 	} {
-		pruefeRundruf(t, rufe, rundrufeNach, f.name, f.methode, f.pfad, f.rumpf, f.status, f.rundrufe)
+		pruefeRundruf(t, rufe, rundrufeNach, f)
 	}
 
 	// Beide Bücher sind wieder überfällig: „Klasse verlängern" hat ihre Frist nach vorn gerückt.
@@ -144,28 +140,35 @@ func TestLaufendeAusleihe_JedeAenderungGehtAnAlleArbeitsplaetze(t *testing.T) {
 		{"Bescheid", "/api/schueler/" + anna + "/bescheide", bescheid, http.StatusCreated, nurAnna},
 		{"Bescheid über dasselbe Buch", "/api/schueler/" + anna + "/bescheide", bescheid, http.StatusConflict, keine},
 	} {
-		pruefeRundruf(t, rufe, rundrufeNach, f.name, http.MethodPost, f.pfad, f.rumpf, f.status, f.rundrufe)
+		pruefeRundruf(t, rufe, rundrufeNach, rundrufFall{f.name, http.MethodPost, f.pfad, f.rumpf, f.status, f.rundrufe})
 	}
+}
+
+// rundrufFall ist ein Aufruf einer Route mit dem Status und den Rundrufen, die er auslösen soll.
+type rundrufFall struct {
+	name, methode, pfad, rumpf string
+	status                     int
+	rundrufe                   []string
 }
 
 // pruefeRundruf ruft eine Route und vergleicht Status und Rundrufe. Keiner nennt einen Namen oder ein Buch:
 // Die Leitung geht an jede Sitzung, auch an das Kollegium.
 func pruefeRundruf(t *testing.T, rufe func(t *testing.T, methode, pfad, rumpf string) *httptest.ResponseRecorder,
-	rundrufeNach func(func()) []string, name, methode, pfad, rumpf string, status int, erwartet []string,
+	rundrufeNach func(func()) []string, f rundrufFall,
 ) {
 	t.Helper()
 	var antwort *httptest.ResponseRecorder
-	rundrufe := rundrufeNach(func() { antwort = rufe(t, methode, pfad, rumpf) })
-	if antwort.Code != status {
-		t.Fatalf("%s: Status %d, erwartet %d: %.300s", name, antwort.Code, status, antwort.Body.String())
+	rundrufe := rundrufeNach(func() { antwort = rufe(t, f.methode, f.pfad, f.rumpf) })
+	if antwort.Code != f.status {
+		t.Fatalf("%s: Status %d, erwartet %d: %.300s", f.name, antwort.Code, f.status, antwort.Body.String())
 	}
-	if diff := cmp.Diff(erwartet, benenneRundrufe(t, rundrufe)); diff != "" {
-		t.Errorf("%s: Rundrufe (-erwartet +ist):\n%s", name, diff)
+	if diff := cmp.Diff(f.rundrufe, benenneRundrufe(t, rundrufe)); diff != "" {
+		t.Errorf("%s: Rundrufe (-erwartet +ist):\n%s", f.name, diff)
 	}
 	for _, r := range rundrufe {
 		for _, angabe := range []string{"Anna", "RR-", "Deutsch", "Mathe", "Chemie", "Physik"} {
 			if strings.Contains(r, angabe) {
-				t.Errorf("%s: Rundruf %s nennt %q", name, r, angabe)
+				t.Errorf("%s: Rundruf %s nennt %q", f.name, r, angabe)
 			}
 		}
 	}

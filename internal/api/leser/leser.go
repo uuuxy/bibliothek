@@ -13,4 +13,7 @@ type Tueren struct {
 }
 
 // Sätze, die mehrere Türen dieses Pakets ausgeben.
-const meldungLeserNichtGefunden = "Leser nicht gefunden"
+const (
+	meldungLeserNichtGefunden = "Leser nicht gefunden"
+	meldungLeserKennungFehlt  = "Die Kennung des Lesers fehlt"
+)

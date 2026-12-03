@@ -4,7 +4,8 @@
  * @param {string | undefined} fuer Name und Klasse, leer ohne
  */
 export function abholfachSatz(fuer) {
-	return `Vorgemerkt${fuer ? ` für ${fuer}` : ''}: nicht ins Regal stellen, ins Abholfach legen`;
+	const fuerWen = fuer ? ` für ${fuer}` : '';
+	return `Vorgemerkt${fuerWen}: nicht ins Regal stellen, ins Abholfach legen`;
 }
 
 /**

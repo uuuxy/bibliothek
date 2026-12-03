@@ -6,7 +6,7 @@ import { ohnePruefzeichen } from '../../utils/code39Pruefzeichen.js';
  * Die Nummern, unter denen das Nummernfeld ein Exemplar findet: seine eigene und ein altes
  * LMF-Etikett, klein geschrieben. Groß und klein zählen nicht: Das Feld sucht nur Nummern eines
  * Titels.
- * @param {{ barcode_id?: unknown, lmf_barcode?: unknown }} exemplar
+ * @param {{ barcode_id?: string | number | null, lmf_barcode?: string | number | null }} exemplar
  * @returns {string[]}
  */
 export function nummernDes(exemplar) {
@@ -19,7 +19,7 @@ export function nummernDes(exemplar) {
  * Das Exemplar zu einem Scan nach der Regel der Theke (am Server service.ExemplarKandidaten und
  * FindeExemplar): der Scan, das zurückgerechnete Littera-Etikett, zuletzt der Scan ohne
  * Prüfzeichen, jeder Kandidat gegen die Nummer und ein altes LMF-Etikett. Ein Teil trifft nichts.
- * @template {{ barcode_id?: unknown, lmf_barcode?: unknown }} T
+ * @template {{ barcode_id?: string | number | null, lmf_barcode?: string | number | null }} T
  * @param {T[]} exemplare
  * @param {string} scan schon durch normalisiereScan
  * @returns {T | undefined}

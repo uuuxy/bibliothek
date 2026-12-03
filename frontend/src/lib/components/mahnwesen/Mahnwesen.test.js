@@ -98,7 +98,7 @@ describe('Mahnwesen', () => {
 		);
 		vi.mocked(apiGet).mockImplementation(abgelehnt);
 		expect(await leitung.holeNeu(), 'ein fehlendes Recht wird nicht nachgeholt').toBe(true);
-		expect(mahnwesenStore.daten).toBe(null);
+		expect(mahnwesenStore.daten).toBeNull();
 		expect([...bescheideStore.liste, ...bescheideStore.ausstehend]).toEqual([]);
 		expect(bescheideStore.ladefehler).toContain('Keine Berechtigung');
 	});

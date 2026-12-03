@@ -113,7 +113,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 		expect(vorher).toBeGreaterThan(1);
 		screen.unmount();
 		await vi.advanceTimersByTimeAsync(10_000);
-		expect(vi.mocked(apiFetch).mock.calls.length).toBe(vorher);
+		expect(vi.mocked(apiFetch).mock.calls).toHaveLength(vorher);
 	});
 
 	it('fragt nicht weiter, wenn die Seite während einer Abfrage geht', async () => {
@@ -131,7 +131,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 		antworte(serverAntwort(200, laeuft));
 		const vorher = vi.mocked(apiFetch).mock.calls.length;
 		await vi.advanceTimersByTimeAsync(10_000);
-		expect(vi.mocked(apiFetch).mock.calls.length).toBe(vorher);
+		expect(vi.mocked(apiFetch).mock.calls).toHaveLength(vorher);
 	});
 });
 

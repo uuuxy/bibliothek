@@ -85,7 +85,7 @@ export function neueRegaladresse(eingabe, vorhandene) {
  * @returns {string}
  */
 export function signaturMitKuerzel(regaladresse, autor, titel) {
-	const nachname = autor?.trim().match(/^([^,]+),/)?.[1] ?? '';
+	const nachname = /^([^,]+),/.exec(autor?.trim() ?? '')?.[1] ?? '';
 	const kuerzel = autor?.trim()
 		? (nachname.match(/\p{L}/gu) ?? []).slice(0, 3).join('')
 		: kuerzelAusTitel(titel ?? '');
@@ -93,8 +93,22 @@ export function signaturMitKuerzel(regaladresse, autor, titel) {
 }
 
 /** Artikel, die Littera am Anfang eines Titels übergeht (gelesen an seinem HaupttitelSort). */
-const ARTIKEL =
-	/^(der|die|das|des|ein|eine|the|an|a|les|le|la|une|un|el|los|las|una)\s+(?=.*[\p{L}\p{N}])/iu;
+const ARTIKEL = new Set(
+	'der die das des ein eine the an a les le la une un el los las una'.split(' ')
+);
+
+/**
+ * Der Titel ohne den Artikel am Anfang. Steht in der Zeile danach kein Buchstabe und keine Ziffer,
+ * bleibt der Artikel: „Die …" wird nicht leer.
+ * @param {string} titel
+ */
+function ohneArtikel(titel) {
+	const luecke = /\s+/u.exec(titel);
+	if (!luecke) return titel;
+	const rest = titel.slice(luecke.index + luecke[0].length);
+	const artikel = ARTIKEL.has(titel.slice(0, luecke.index).toLowerCase());
+	return artikel && /^.*[\p{L}\p{N}]/u.test(rest) ? rest : titel;
+}
 
 /**
  * Die ersten drei Buchstaben oder Ziffern eines Titels, der erste groß: „Der kleine Garten" wird
@@ -102,11 +116,7 @@ const ARTIKEL =
  * @param {string} titel
  */
 function kuerzelAusTitel(titel) {
-	const zeichen =
-		titel
-			.trim()
-			.replace(ARTIKEL, '')
-			.match(/[\p{L}\p{N}]/gu) ?? [];
+	const zeichen = ohneArtikel(titel.trim()).match(/[\p{L}\p{N}]/gu) ?? [];
 	const kuerzel = zeichen.slice(0, 3).join('');
 	return kuerzel.charAt(0).toLocaleUpperCase('de') + kuerzel.slice(1);
 }

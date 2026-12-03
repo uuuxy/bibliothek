@@ -140,7 +140,7 @@ it.each([{ still: true }, { still: false }])(
 		mahnwesenStore.schalteAuswahl('s1');
 		/** @type {any} */ (apiFetch).mockResolvedValueOnce(keinRecht());
 		expect(await mahnwesenStore.lade(art)).toBe(true);
-		expect(mahnwesenStore.daten).toBe(null);
+		expect(mahnwesenStore.daten).toBeNull();
 		expect(ids()).toEqual([]);
 		expect([...mahnwesenStore.gewaehlteKennungen]).toEqual([]);
 		expect(mahnwesenStore.fehler).toContain('Keine Berechtigung');
@@ -162,7 +162,7 @@ it('die späte Ablehnung eines überholten Abrufs nimmt die neuere Liste nicht',
 	gib(keinRecht());
 	await erster;
 	expect(ids()).toEqual(['s1']);
-	expect(mahnwesenStore.fehler).toBe(null);
+	expect(mahnwesenStore.fehler).toBeNull();
 });
 
 // Nach dem Abmelden gehört der Speicher dem Nächsten: keine Namen, keine Auswahl, keine Suche (ein
@@ -224,7 +224,7 @@ it('ein gescheitertes stilles Nachladen lässt die Liste stehen und meldet false
 	/** @type {any} */ (apiFetch).mockRejectedValueOnce(new Error('Netz weg'));
 	expect(await mahnwesenStore.lade({ still: true })).toBe(false);
 	expect(ids()).toEqual(['s1']);
-	expect(mahnwesenStore.fehler).toBe(null);
+	expect(mahnwesenStore.fehler).toBeNull();
 });
 
 it('der Ladekreis gehört dem Laden, nicht dem stillen Nachladen', async () => {
@@ -256,7 +256,7 @@ it('ein gescheitertes Laden nennt den Fehler, das nächste gelungene nimmt ihn z
 		json: async () => liste(['s1'])
 	});
 	expect(await mahnwesenStore.lade({ still: true })).toBe(true);
-	expect(mahnwesenStore.fehler).toBe(null);
+	expect(mahnwesenStore.fehler).toBeNull();
 });
 
 it('der Fehler eines überholten Abrufs erscheint nicht', async () => {
@@ -272,7 +272,7 @@ it('der Fehler eines überholten Abrufs erscheint nicht', async () => {
 	await zweiter;
 	scheitere(new Error('Netz weg'));
 	expect(await erster).toBe(false);
-	expect(mahnwesenStore.fehler).toBe(null);
+	expect(mahnwesenStore.fehler).toBeNull();
 	expect(ids()).toEqual(['s1']);
 });
 
@@ -298,5 +298,5 @@ it('scheitern das erste Laden und ein stilles dazwischen, steht ein Fehler da', 
 	expect(await frisch.lade()).toBe(true);
 	fetchFrisch.mockRejectedValueOnce(new Error('Netz weg'));
 	expect(await frisch.lade({ still: true })).toBe(false);
-	expect(frisch.fehler).toBe(null);
+	expect(frisch.fehler).toBeNull();
 });
