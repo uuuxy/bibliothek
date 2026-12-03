@@ -55,6 +55,44 @@ var etikettFormate = map[string]EtikettFormat{
 		AbstandX:  0.0,
 		AbstandY:  0.0,
 	},
+	// Die Maße der HERMA-Bögen stammen aus HERMAs Stanzvorlagen (herma.de, Stanzvorlagen/4610_SV.pdf
+	// usw.); die zweite Nummer im Namen steht auf derselben Vorlage.
+	"herma_4610": {
+		ID:        "herma_4610",
+		Name:      "HERMA 4610 / 4461",
+		Spalten:   4,
+		Zeilen:    10,
+		Breite:    52.5,
+		Hoehe:     29.7,
+		RandOben:  0.0, // ohne Rand: 4 × 52,5 und 10 × 29,7 mm füllen das Blatt
+		RandLinks: 0.0,
+		AbstandX:  0.0,
+		AbstandY:  0.0,
+	},
+	"herma_4615": {
+		ID:        "herma_4615",
+		Name:      "HERMA 4615 / 4464",
+		Spalten:   3,
+		Zeilen:    8,
+		Breite:    70.0,
+		Hoehe:     37.125, // HERMA nennt 37 mm; die Stanzvorlage teilt die 297 mm in acht gleiche Reihen
+		RandOben:  0.0,
+		RandLinks: 0.0,
+		AbstandX:  0.0,
+		AbstandY:  0.0,
+	},
+	"herma_4677": {
+		ID:        "herma_4677",
+		Name:      "HERMA 4677",
+		Spalten:   3,
+		Zeilen:    7,
+		Breite:    63.5,
+		Hoehe:     38.1,
+		RandOben:  15.15,
+		RandLinks: 7.21,
+		AbstandX:  2.54,
+		AbstandY:  0.0,
+	},
 }
 
 // EtikettFormatVorgabe gilt, wenn kein brauchbares Format gewählt ist.
@@ -63,7 +101,9 @@ const EtikettFormatVorgabe = "zweckform_l4760"
 // etikettFormatReihenfolge legt fest, in welcher Reihenfolge die Formate angeboten werden. Eine
 // Map in Go hat keine feste Reihenfolge; ohne diese Liste stünden die Formate in jeder Auswahl
 // anders, und der Lieferant müsste jedes Mal neu suchen, was er beim letzten Mal genommen hat.
-var etikettFormatReihenfolge = []string{"zweckform_l4760", "avery_3475", "standard_52"}
+var etikettFormatReihenfolge = []string{
+	"zweckform_l4760", "avery_3475", "standard_52", "herma_4610", "herma_4615", "herma_4677",
+}
 
 // FindeEtikettFormat liefert das Format zu id. Gibt es keines, liefert sie das Format der
 // Vorgabe und false.
