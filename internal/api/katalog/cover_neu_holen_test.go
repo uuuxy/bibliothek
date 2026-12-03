@@ -106,56 +106,76 @@ func TestCoverAktualisieren_DatenbankfehlerIst500(t *testing.T) {
 }
 
 func TestCoverAktualisieren_SucheScheitert(t *testing.T) {
-	mock, err := pgxmock.NewPool()
-	if err != nil {
-		t.Fatalf("failed to create pgxmock: %v", err)
+	faelle := []struct {
+		name    string
+		dnb     func() (*http.Response, error) // die Suche nach dem Titel bei der DNB; nil: 404
+		status  int
+		meldung string
+	}{
+		{"keine Quelle kennt die ISBN", nil,
+			http.StatusNotFound, "Kein Cover: Zu dieser ISBN kennen DNB, Google Books und OpenLibrary keinen Titel"},
+		// Ein Schulbuch kennt oft nur die DNB: Fehlt sie, ist offen, ob es ein Cover gibt.
+		{"die DNB antwortet nicht, die übrigen kennen die ISBN nicht",
+			func() (*http.Response, error) { return nil, errors.New("dial tcp: i/o timeout") },
+			http.StatusBadGateway, "Kein Cover: Nicht jede Quelle war vom Server aus erreichbar"},
 	}
-	defer mock.Close()
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			mock, err := pgxmock.NewPool()
+			if err != nil {
+				t.Fatalf("failed to create pgxmock: %v", err)
+			}
+			defer mock.Close()
 
-	mockTr := &mockTransportCover{
-		roundTripFunc: func(anfrage *http.Request) (*http.Response, error) {
-			return &http.Response{
-				StatusCode: http.StatusNotFound,
-				Body:       io.NopCloser(bytes.NewBufferString("")),
-				Header:     make(http.Header),
-			}, nil
-		},
-	}
-	metadaten := metadatenUeber(&http.Client{Transport: mockTr})
+			mockTr := &mockTransportCover{
+				roundTripFunc: func(anfrage *http.Request) (*http.Response, error) {
+					if f.dnb != nil && anfrage.URL.Host == "services.dnb.de" {
+						return f.dnb()
+					}
+					return &http.Response{
+						StatusCode: http.StatusNotFound,
+						Body:       io.NopCloser(bytes.NewBufferString("")),
+						Header:     make(http.Header),
+					}, nil
+				},
+			}
+			metadaten := metadatenUeber(&http.Client{Transport: mockTr})
 
-	tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}, Katalogdienste: metadaten}
+			tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}, Katalogdienste: metadaten}
 
-	titelID := "11111111-1111-1111-1111-111111111111"
-	zuletztGezaehlt := "2023-01-01"
+			titelID := "11111111-1111-1111-1111-111111111111"
+			zuletztGezaehlt := "2023-01-01"
 
-	// ladeTitel nachspielen.
-	mock.ExpectQuery(`SELECT id, COALESCE\(isbn, ''\)`).
-		WithArgs(titelID).
-		WillReturnRows(pgxmock.NewRows([]string{"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "stock", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis", "erweiterte_eigenschaften", "auflage"}).
-			AddRow(titelID, "9783161484100", "Old Title", "Old Author", "Sig", "", "Subject", "Track", 1, &zuletztGezaehlt, 1, "Buch", 5, 10, map[string]any{}, "4. Aufl. 2023"))
+			// ladeTitel nachspielen.
+			mock.ExpectQuery(`SELECT id, COALESCE\(isbn, ''\)`).
+				WithArgs(titelID).
+				WillReturnRows(pgxmock.NewRows([]string{"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "stock", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis", "erweiterte_eigenschaften", "auflage"}).
+					AddRow(titelID, "9783161484100", "Old Title", "Old Author", "Sig", "", "Subject", "Track", 1, &zuletztGezaehlt, 1, "Buch", 5, 10, map[string]any{}, "4. Aufl. 2023"))
 
-	anfrage := httptest.NewRequest(http.MethodPost, "/api/books/"+titelID+"/refresh-cover", nil)
-	anfrage.SetPathValue("id", titelID)
-	anfrage = anfrage.WithContext(context.Background())
-	w := httptest.NewRecorder()
+			anfrage := httptest.NewRequest(http.MethodPost, "/api/books/"+titelID+"/refresh-cover", nil)
+			anfrage.SetPathValue("id", titelID)
+			anfrage = anfrage.WithContext(context.Background())
+			w := httptest.NewRecorder()
 
-	tueren.CoverAktualisieren()(w, anfrage)
+			tueren.CoverAktualisieren()(w, anfrage)
 
-	if w.Code != http.StatusNotFound {
-		t.Errorf("w.Code = %d, erwartet %d", w.Code, http.StatusNotFound)
-	}
+			if w.Code != f.status {
+				t.Errorf("w.Code = %d, erwartet %d", w.Code, f.status)
+			}
 
-	var antwort map[string]string
-	if err := json.Unmarshal(w.Body.Bytes(), &antwort); err != nil {
-		t.Fatalf("Failed to parse response: %v", err)
-	}
+			var antwort map[string]string
+			if err := json.Unmarshal(w.Body.Bytes(), &antwort); err != nil {
+				t.Fatalf("Failed to parse response: %v", err)
+			}
 
-	if antwort["error"] != "Kein Cover: Zu dieser ISBN kennen DNB, Google Books und OpenLibrary keinen Titel" {
-		t.Errorf("unexpected error message: %v", antwort["error"])
-	}
+			if antwort["error"] != f.meldung {
+				t.Errorf("Meldung %q, erwartet %q", antwort["error"], f.meldung)
+			}
 
-	if err := mock.ExpectationsWereMet(); err != nil {
-		t.Errorf("unfulfilled expectations: %s", err)
+			if err := mock.ExpectationsWereMet(); err != nil {
+				t.Errorf("unfulfilled expectations: %s", err)
+			}
+		})
 	}
 }
 

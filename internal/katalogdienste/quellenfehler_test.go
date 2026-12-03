@@ -67,7 +67,7 @@ func TestAufloeseCover_AlleQuellenScheitern(t *testing.T) {
 		},
 	}})
 
-	cover, hindernis := client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, "9783141011540", false)
+	cover, hindernis := client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, "9783141011540", false, nil)
 
 	if cover != "" {
 		t.Errorf("Cover %q, obwohl keine Quelle geantwortet hat", cover)
@@ -107,7 +107,7 @@ func TestAufloeseCover_FragtMitDerNormalform(t *testing.T) {
 				},
 			}})
 
-			if _, hindernis := client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, f.isbn, false); hindernis == nil {
+			if _, hindernis := client.aufloeseCover(context.Background(), &MetadatenErgebnis{}, f.isbn, false, nil); hindernis == nil {
 				t.Error("kein Hindernis, obwohl keine Quelle geantwortet hat")
 			}
 
@@ -120,5 +120,38 @@ func TestAufloeseCover_FragtMitDerNormalform(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// War Google Books schon bei der Suche nach dem Titel nicht erreichbar, fragt die Cover-Suche es
+// nicht noch einmal. Der Ausfall steht dann als Hindernis da: Sonst vermerkte der Abgleich
+// NOT_FOUND und fragte nie wieder, obwohl Google vielleicht ein Cover hat.
+func TestSucheNachISBN_GoogleAusfallBleibtHindernis(t *testing.T) {
+	googleAnfragen := 0
+	client := NewMetadatenClient()
+	client.SetzeHTTPClientFuerTest(&http.Client{Transport: &mockTransport{
+		roundTripFunc: func(anfrage *http.Request) (*http.Response, error) {
+			status, rumpf := http.StatusNotFound, ""
+			switch anfrage.URL.Host {
+			case "www.googleapis.com":
+				googleAnfragen++
+				status = http.StatusServiceUnavailable
+			case "openlibrary.org":
+				status, rumpf = http.StatusOK, `{"ISBN:9783161484100":{"title":"Buch von OpenLibrary"}}`
+			}
+			return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(rumpf)), Header: make(http.Header)}, nil
+		},
+	}})
+
+	ergebnis, err := client.SucheNachISBN(context.Background(), "9783161484100")
+	if err != nil {
+		t.Fatalf("SucheNachISBN: %v", err)
+	}
+	var ausfall *CoverAusfallFehler
+	if ergebnis.CoverURL != "" || !errors.As(ergebnis.CoverHindernis, &ausfall) || ausfall.Quelle != "Google Books" {
+		t.Errorf("Cover %q, Hindernis %v; erwartet: kein Cover, Google Books nicht erreichbar", ergebnis.CoverURL, ergebnis.CoverHindernis)
+	}
+	if googleAnfragen != 1 {
+		t.Errorf("%d Anfragen an Google, erwartet eine", googleAnfragen)
 	}
 }
