@@ -39,6 +39,25 @@ describe('BuchakteHistorie', () => {
 		expect(ole).toContain('Noch ausgeliehen');
 	});
 
+	// Eine Ausleihe, deren Leser getilgt ist, kommt als „Anonym“ ohne Klasse (gibTitelHistorie).
+	it('setzt ohne Klasse keinen Trennpunkt', () => {
+		const screen = render(BuchakteHistorie, {
+			verlauf: [
+				{
+					schueler_name: 'Anonym',
+					schueler_nachname: '',
+					klasse: '',
+					exemplar_barcode: 'B-3',
+					ausgeliehen_am: '2025-09-01',
+					rueckgabe_am: '2025-10-01'
+				}
+			]
+		});
+		const zeile = (screen.getByRole('listitem').textContent ?? '').replace(/\s+/g, ' ');
+		expect(zeile).toContain('Anonym');
+		expect(zeile).not.toContain('·');
+	});
+
 	it('schreibt bei einem unlesbaren Datum nicht „Invalid Date“', () => {
 		const screen = render(BuchakteHistorie, {
 			verlauf: [{ schueler_name: 'Ida', ausgeliehen_am: 'kaputt', rueckgabe_am: 'kaputt' }]

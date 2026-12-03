@@ -431,3 +431,29 @@ func TestBestellbericht_BestelldatumStehtAmKalendertagDerSchule(t *testing.T) {
 		t.Errorf("die Übersicht nach Monat zählt die Bestellung nicht im September: %q", texte)
 	}
 }
+
+// Ohne Kundennummer endet die Kopfzeile beim Lieferanten, wie die Bestellung auf dem Bildschirm
+// (BestellDetail): kein „Kd.-Nr.“ ohne Wert dahinter.
+func TestBestellbericht_KopfOhneKundennummer(t *testing.T) {
+	roh, err := ErzeugeBestellbericht(Bestellbericht{
+		Titel: "Jahresbericht",
+		Von:   time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), Bis: time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC),
+		Jahresansicht: true, MitPreisen: false,
+		Toepfe: []BestellberichtTopf{{Beschriftung: "Block-Eins", Bestellungen: []BestellberichtBestellung{{
+			LieferantName: "Haendler-A", Bestelldatum: time.Date(2026, time.September, 3, 10, 0, 0, 0, time.UTC),
+			Gesamtbetrag: 1000, AnzahlExemplare: 1,
+		}}}},
+	}, SchuleInfo{Name: "Testbibliothek"})
+	if err != nil {
+		t.Fatalf("Bericht drucken: %v", err)
+	}
+	texte := pdftest.TexteInReihenfolge(t, roh)
+	if !slices.Contains(texte, "03.09.2026  ·  Haendler-A") {
+		t.Errorf("die Kopfzeile endet nicht beim Lieferanten: %q", texte)
+	}
+	for _, text := range texte {
+		if strings.Contains(text, "Kd.-Nr.") {
+			t.Errorf("„Kd.-Nr.“ ohne Nummer: %q", text)
+		}
+	}
+}

@@ -42,6 +42,11 @@ describe('Schülersuche des Vormerkungs-Reiters', () => {
 		]);
 	});
 
+	it('setzt ohne Klasse keinen Trennpunkt vor die Nummer', async () => {
+		antwort([{ id: '43', vorname: 'Ben', nachname: 'Berg', klasse: '', barcode_id: 'S-2' }]);
+		expect((await sucheSchuelerFuerVormerkung('Berg'))[0].subtitle).toBe('S-2');
+	});
+
 	it('kappt auf MAX_TREFFER — die Schülerdatei kappt eine Suche nicht', async () => {
 		antwort(
 			Array.from({ length: MAX_TREFFER + 5 }, (_, i) => ({

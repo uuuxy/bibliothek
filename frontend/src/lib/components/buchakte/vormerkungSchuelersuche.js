@@ -26,6 +26,6 @@ export async function sucheSchuelerFuerVormerkung(q) {
 	return (Array.isArray(liste) ? liste : []).slice(0, MAX_TREFFER).map((s) => ({
 		id: s.id,
 		title: `${s.vorname} ${s.nachname}`,
-		subtitle: `${s.klasse} · ${s.barcode_id}`
+		subtitle: [s.klasse, s.barcode_id].filter(Boolean).join(' · ')
 	}));
 }
