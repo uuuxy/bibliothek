@@ -47,6 +47,8 @@ type katalog struct {
 	dnbAusfall bool   // nur die DNB ist nicht erreichbar
 	dnbSatz    bool   // die DNB kennt die ISBN
 	cover      []byte // das Bild des DNB-Cover-Dienstes; nil = keines
+	// coverGesperrt: Der Cover-Dienst schickt statt des Bildes eine Seite, wie ein Filter im Netz.
+	coverGesperrt bool
 }
 
 func (k katalog) client() *katalogdienste.MetadatenClient {
@@ -69,6 +71,8 @@ func (k katalog) antworte(req *http.Request) (*http.Response, error) {
 		return antwort(http.StatusOK, "application/xml", []byte(dnbAntwortMitSatz))
 	case req.URL.Host == "services.dnb.de":
 		return antwort(http.StatusOK, "application/xml", []byte(dnbAntwortOhneSatz))
+	case req.URL.Host == "portal.dnb.de" && k.coverGesperrt:
+		return antwort(http.StatusOK, "text/html", []byte("<html>Zugriff gesperrt</html>"))
 	case req.URL.Host == "portal.dnb.de" && k.cover != nil:
 		return antwort(http.StatusOK, "image/png", k.cover)
 	}
@@ -190,6 +194,21 @@ func TestVerarbeiteCover_SchreibtErgebnisUndStand(t *testing.T) {
 		}
 		if !inDerAuswahl(t, pool, mc.ID) {
 			t.Error("nach einem Ausfall der Dienste fragt der nächste Lauf den Titel nicht wieder")
+		}
+	})
+
+	// Kam das Bild nicht an, ist offen, ob es eins gibt. NOT_FOUND fragte nie wieder, auch nicht,
+	// wenn der Filter im Netz längst weg ist.
+	t.Run("DNB schickt statt des Bildes eine Seite: FAILED, beim nächsten Lauf wieder in der Auswahl", func(t *testing.T) {
+		mc := coverTitel(t, pool, "9789991940137", "PENDING", "")
+		if _, _, gescheitert := verarbeite(pool, katalog{dnbSatz: true, coverGesperrt: true}, mc); gescheitert != 1 {
+			t.Errorf("als gescheitert gezählt: %d, erwartet 1", gescheitert)
+		}
+		if status, url := coverStand(t, pool, mc.ID); status != "FAILED" || url != "" {
+			t.Errorf("Stand %q, Cover %q — erwartet FAILED ohne Cover", status, url)
+		}
+		if !inDerAuswahl(t, pool, mc.ID) {
+			t.Error("nach einem gesperrten Bild fragt der nächste Lauf den Titel nicht wieder")
 		}
 	})
 

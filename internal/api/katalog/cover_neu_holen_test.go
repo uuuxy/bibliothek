@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"image"
 	"image/color"
 	"image/png"
@@ -17,6 +18,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/coverablage"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/pashagolub/pgxmock/v6"
@@ -323,5 +325,90 @@ func TestCoverAktualisieren_Erfolg(t *testing.T) {
 
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Errorf("unfulfilled expectations: %s", err)
+	}
+}
+
+// Kam kein Cover, sagt die Meldung, warum: Eine Quelle, die nicht antwortet oder statt des Bildes
+// eine Seite schickt, ist kein Buch ohne Cover. Ein Filter im Netz sah sonst genauso aus.
+func TestCoverAktualisieren_SagtWarumKeinCoverKam(t *testing.T) {
+	bild := image.NewRGBA(image.Rect(0, 0, 15, 15))
+	for x := 0; x < 15; x++ {
+		for y := 0; y < 15; y++ {
+			bild.Set(x, y, color.RGBA{255, 0, 0, 255})
+		}
+	}
+	var pngDaten bytes.Buffer
+	if err := png.Encode(&pngDaten, bild); err != nil {
+		t.Fatalf("png encode: %v", err)
+	}
+	antwort := func(typ string, inhalt []byte) func() (*http.Response, error) {
+		return func() (*http.Response, error) {
+			a := &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(inhalt)), Header: make(http.Header)}
+			a.Header.Set("Content-Type", typ)
+			return a, nil
+		}
+	}
+
+	faelle := []struct {
+		name         string
+		dnb          func() (*http.Response, error)
+		ablageKaputt bool
+		status       int
+		meldung      string
+	}{
+		{"DNB schickt eine Seite statt des Bildes", antwort("text/html", []byte("<html>Zugriff gesperrt</html>")), false,
+			http.StatusBadGateway, "Das Cover kam nicht an: DNB hat statt des Bildes etwas anderes geschickt"},
+		{"DNB antwortet nicht", func() (*http.Response, error) { return nil, errors.New("dial tcp: i/o timeout") }, false,
+			http.StatusBadGateway, "Das Cover kam nicht an: DNB war vom Server aus nicht erreichbar"},
+		{"das Bild lässt sich nicht ablegen", antwort("image/png", pngDaten.Bytes()), true,
+			http.StatusConflict, "Das Cover kam an, ließ sich auf dem Server aber nicht speichern"},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			if f.ablageKaputt {
+				// Eine Datei, wo der Ordner der Cover hingehört: Das Ablegen scheitert auch für root.
+				if err := os.WriteFile(coverablage.Wurzel, nil, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			mock, err := pgxmock.NewPool()
+			if err != nil {
+				t.Fatalf("failed to create pgxmock: %v", err)
+			}
+			defer mock.Close()
+
+			mockTr := &mockTransportCover{roundTripFunc: func(anfrage *http.Request) (*http.Response, error) {
+				adresse := anfrage.URL.String()
+				switch {
+				case strings.Contains(adresse, "portal.dnb.de/opac/mvb/cover"):
+					return f.dnb()
+				case strings.Contains(adresse, "googleapis.com"):
+					return antwort("application/json", []byte(`{"items": [{"volumeInfo": {"title": "New Title", "authors": ["New Author"]}}]}`))()
+				}
+				return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewBufferString("")), Header: make(http.Header)}, nil
+			}}
+			tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}, Katalogdienste: metadatenUeber(&http.Client{Transport: mockTr})}
+
+			titelID := "44444444-4444-4444-4444-444444444444"
+			zuletztGezaehlt := "2023-01-01"
+			mock.ExpectQuery(`SELECT id, COALESCE\(isbn, ''\)`).
+				WithArgs(titelID).
+				WillReturnRows(pgxmock.NewRows([]string{"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "stock", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis", "erweiterte_eigenschaften", "auflage"}).
+					AddRow(titelID, "9783161484100", "Old Title", "Old Author", "Sig", "", "Subject", "Track", 1, &zuletztGezaehlt, 1, "Buch", 5, 10, map[string]any{}, "4. Aufl. 2023"))
+
+			anfrage := httptest.NewRequest(http.MethodPost, "/api/books/"+titelID+"/refresh-cover", nil)
+			anfrage.SetPathValue("id", titelID)
+			w := httptest.NewRecorder()
+
+			tueren.CoverAktualisieren()(w, anfrage)
+
+			if w.Code != f.status || !strings.Contains(w.Body.String(), f.meldung) {
+				t.Errorf("Antwort %d %s, erwartet %d mit „%s“", w.Code, w.Body.String(), f.status, f.meldung)
+			}
+			if err := mock.ExpectationsWereMet(); err != nil {
+				t.Errorf("unfulfilled expectations: %s", err)
+			}
+		})
 	}
 }

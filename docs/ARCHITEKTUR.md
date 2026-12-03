@@ -2343,7 +2343,9 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   zurück; für Schulbücher liefern die Dienste wenig. Eine ISBN, die kein Dienst kennt, fragt der
   Cover-Abgleich nicht wieder (`NOT_FOUND`), bis sie in der Titel-Verwaltung geändert wird; lernt
   ein Dienst sie später, holt „Cover neu holen“ am Titel das Cover. War eine der drei Quellen nicht
-  erreichbar, fragt der nächste Lauf wieder (`FAILED`).
+  erreichbar, kam ein Cover nicht an (statt des Bildes eine Seite, etwa von einem Filter im Netz)
+  oder ließ es sich nicht ablegen, fragt der nächste Lauf wieder (`FAILED`); „Cover neu holen“
+  nennt dann die Quelle statt „kein Cover“ (`katalogdienste.CoverAusfallFehler`).
 - **Das Anfrage-Log** nennt weder Dauer noch Kennung.
 
 #### Oberfläche

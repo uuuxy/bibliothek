@@ -54,7 +54,7 @@ func (t *Tueren) holeCoverNeu(w http.ResponseWriter, r *http.Request) {
 	// Der Knopf verspricht ein Bild, also ändert die Tür nur das Bild.
 	coverURL := strings.TrimSpace(nachschlagen.CoverURL)
 	if coverURL == "" {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Bei DNB, Google Books und OpenLibrary gibt es kein Cover zu dieser ISBN", nil)
+		antworteOhneCover(w, nachschlagen.CoverHindernis)
 		return
 	}
 
@@ -66,4 +66,22 @@ func (t *Tueren) holeCoverNeu(w http.ResponseWriter, r *http.Request) {
 
 	eintrag.CoverURL = coverURL
 	tuer.AntworteJSON(w, http.StatusOK, eintrag)
+}
+
+// antworteOhneCover sagt, warum kein Cover kam. Hat keine Quelle eins, ist es ein Nicht-Treffer.
+// Kam eins nicht an, ist offen, ob es eins gibt: Die Meldung nennt die Quelle, damit ein Filter
+// im Netz nicht aussieht wie ein Buch ohne Cover.
+func antworteOhneCover(w http.ResponseWriter, hindernis error) {
+	var ausfall *katalogdienste.CoverAusfallFehler
+	switch {
+	case errors.Is(hindernis, katalogdienste.ErrCoverNichtGespeichert):
+		// Die Ursache steht schon im Log (katalogdienste); ein 500 nähme die Meldung.
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, "Das Cover kam an, ließ sich auf dem Server aber nicht speichern", nil)
+	case errors.As(hindernis, &ausfall) && ausfall.Unerreichbar:
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadGateway, fmt.Sprintf("Das Cover kam nicht an: %s war vom Server aus nicht erreichbar", ausfall.Quelle), hindernis)
+	case errors.As(hindernis, &ausfall):
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadGateway, fmt.Sprintf("Das Cover kam nicht an: %s hat statt des Bildes etwas anderes geschickt", ausfall.Quelle), hindernis)
+	default:
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Bei DNB, Google Books und OpenLibrary gibt es kein Cover zu dieser ISBN", nil)
+	}
 }
