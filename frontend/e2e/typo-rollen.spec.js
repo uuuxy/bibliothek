@@ -199,6 +199,10 @@ test('Lesetext liegt auf der M3-Skala (td 14, th 14, Knopf 14, h2/h3 16, Gewicht
 		{ name: 'Mein Portal', oeffne: () => page.goto('/kollegium-portal') }
 	];
 
+	// Abweichung mit Grund (docs/sweeps.md, Typography): Der Querverweis unter einem Schlagwort
+	// bleibt 12 px, eine Stufe unter dem Schlagwort. Geduldet wird nur diese Zeile in dieser Größe.
+	const geduldet =
+		/^\[Systematik & Schlagworte › Schlagworte\] td 12px < 14: "(auch: |Verweis auf „)/;
 	const alle = [];
 	let geprueftGesamt = 0;
 	for (const a of ansichten) {
@@ -208,7 +212,10 @@ test('Lesetext liegt auf der M3-Skala (td 14, th 14, Knopf 14, h2/h3 16, Gewicht
 		const { verstoesse, geprueft } = await page.evaluate(MESSE_TYPO);
 		await pruefeNichtZuFruehGemessen(page, anfragen, zaehle, gemessen, a.name);
 		geprueftGesamt += geprueft;
-		for (const v of verstoesse) alle.push(`[${a.name}] ${v}`);
+		for (const v of verstoesse) {
+			const zeile = `[${a.name}] ${v}`;
+			if (!geduldet.test(zeile)) alle.push(zeile);
+		}
 	}
 
 	// Nulllauf-Wächter: Wenn kaum Text gemessen wurde, prüft der Test nichts.
