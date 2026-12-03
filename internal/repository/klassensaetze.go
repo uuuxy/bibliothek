@@ -32,8 +32,8 @@ func legeKlassensatzZuordnungenAn(ctx context.Context, tx pgx.Tx, neueKlassen, t
 	return nil
 }
 
-// KlassensatzMindestLeser ist die Mindestzahl: Ab so vielen Kindern derselben Klasse mit demselben Titel — und
-// mehr als der Hälfte der Klasse — gilt ein Titel als Klassensatz „aus Ausleihen". Die
+// KlassensatzMindestLeser ist die Mindestzahl: Ab so vielen Kindern derselben Klasse mit demselben Lernmittel — und
+// mehr als der Hälfte der Klasse — gilt es als Klassensatz „aus Ausleihen". Die
 // Hälfte allein reichte nicht: In einer Restklasse mit vier Kindern wären zwei Leser schon
 // ein Satz. Die Hilfe nennt beide Grenzen in Worten (frontend/src/lib/components/hilfe/text/klassensaetze.txt,
 // dazu wenn.txt, portal.txt und ausleihe.txt daneben); sie ziehen mit.
@@ -48,8 +48,9 @@ const zweigOberstufe = "oberstufe"
 // selbst aktualisieren): der von Hand gepflegten Zuordnung (class_books, Quelle „hand"; bleibt
 // unangetastet, nichts wird geschrieben oder gelöscht) und den laufenden Ausleihen (Quelle
 // „ausleihe", jedes Mal gerechnet, nie gespeichert): Halten mehr als die Hälfte der aktiven
-// Kinder einer Klasse, mindestens klassensatzMindestLeser, denselben Titel, ist das ihr
-// Klassensatz, Schulbuch oder Lektüre. Gezählt werden die Klassen mit einem Jahrgang
+// Kinder einer Klasse, mindestens klassensatzMindestLeser, dasselbe Lernmittel, ist das ihr
+// Klassensatz. Bücher der Bibliothek zählen nur von Hand, sonst stünde jede Lektüre, die eine
+// Klasse gemeinsam ausleiht, als Klassensatz da (wie FindeBuchFremdInKlasse). Gezählt werden die Klassen mit einem Jahrgang
 // (JahrgangSQL), auch die Einführungsphase ohne Zahl am Anfang. Ein Titel, der schon
 // von Hand zugeordnet ist, erscheint nur einmal (hand). Beide Quellen laufen durch dieselbe
 // Sortierung; zweig filtert auf den Bildungsgang (zweigOberstufe auf Jahrgang 11 bis 13),
@@ -79,7 +80,7 @@ func (a *TitelAbfragen) LadeKlassensatzGruppen(ctx context.Context, zweig string
 			JOIN schueler s ON s.id = a.schueler_id AND s.deleted_at IS NULL AND s.ist_abgaenger = false
 			JOIN buecher_exemplare e ON e.id = a.exemplar_id
 			JOIN buecher_titel t ON t.id = e.titel_id
-			WHERE a.rueckgabe_am IS NULL
+			WHERE a.rueckgabe_am IS NULL AND t.ist_lernmittel
 		),
 		je_auflage AS (
 			SELECT k, buch, titel_id, count(DISTINCT kind) AS kinder

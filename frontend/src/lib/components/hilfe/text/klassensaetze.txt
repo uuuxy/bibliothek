@@ -2,7 +2,7 @@
 > Welche Klasse hat welche Bücher?
 ## Klassensätze ansehen | Klassensätze | view_books
 ~ Buchliste, Klassenliste, Lektüre, automatisch, aus Ausleihen
-> Bei jeder Klasse stehen die Bücher, die jemand für sie eingetragen hat. Dazu kommt von selbst jedes Buch, das mehr als die Hälfte der Klasse ausgeliehen hat, mindestens fünf Kinder.
+> Bei jeder Klasse stehen die Bücher, die jemand für sie eingetragen hat. Dazu kommt von selbst jedes Lernmittel, das mehr als die Hälfte der Klasse ausgeliehen hat, mindestens fünf Kinder. Bücher der Bibliothek stehen nur da, wenn jemand sie einträgt.
 @ karte klassen
 - Klasse suchen: Tipp die Klasse, zum Beispiel 5f1.
 - Klassen nach Zweig filtern: Zeigt nur einen Zweig oder „Nur Oberstufe“.
@@ -11,8 +11,8 @@
 - Buch: Ein Klick öffnet „Klasse & Bücher zuweisen“ für diese Klasse, wie der Stift. {edit_books}
 - Zahl am Buch: Zum Beispiel „2 von 3“: Von den 3 Büchern der Schule sind 2 verfügbar. Ein grüner Punkt: alle sind da.
 - aus Ausleihen: Dieses Buch steht von selbst da. Die Zahl dahinter sagt, wie viele Kinder der Klasse es gerade haben.
-! Bei einer Klasse steht ein Buch, das niemand eingetragen hat: Mehr als die Hälfte der Klasse hat es ausgeliehen, mindestens fünf Kinder. Unter dem Bild steht dann „aus Ausleihen“. Entfernen kannst du es nicht. Ist das nicht mehr so, etwa nach der Rückgabe, verschwindet es von selbst.
-* Die Grenze steht fest im Programm: mehr als die Hälfte der Klasse, mindestens fünf Kinder. Einstellen lässt sie sich nicht.
+! Bei einer Klasse steht ein Buch, das niemand eingetragen hat: Es ist ein Lernmittel, und mehr als die Hälfte der Klasse hat es ausgeliehen, mindestens fünf Kinder. Unter dem Bild steht dann „aus Ausleihen“. Entfernen kannst du es nicht. Ist das nicht mehr so, etwa nach der Rückgabe, verschwindet es von selbst.
+* Die Grenze steht fest im Programm: nur Lernmittel, mehr als die Hälfte der Klasse, mindestens fünf Kinder. Einstellen lässt sie sich nicht.
 * Das rechnet das Programm bei jedem Öffnen neu. Nach dem Büchertausch stehen die neuen Bücher da, nach der Versetzung stehen sie bei der neuen Klasse.
 * Soll ein Buch auch nach der Rückgabe bei der Klasse stehen, trag es ein: Blatt „Klassensatz ändern oder löschen“.
 * Was du selbst einträgst, bleibt beim Namen der Klasse, bis es jemand ändert.
@@ -40,5 +40,5 @@
 - Buchliste löschen: Der Papierkorb. Nach einer Rückfrage sind die eingetragenen Bücher der Klasse weg. Im Katalog bleiben sie.
 - Klasse entfernen: Das Kreuz an einer Klasse unter „Zielklassen“ im Fenster. Nimmst du die Klasse heraus, deren Bücher du änderst, hat sie nach dem Speichern keine eingetragenen Bücher mehr.
 ! … hat bereits einen Klassensatz. Beim Speichern wird er durch die Auswahl hier ersetzt.: Du hast unter „Zielklassen“ eine Klasse dazugenommen, die schon Bücher hat. Speicherst du, hat sie danach genau diese Auswahl.
-! Nach „Buchliste löschen“ stehen noch Bücher da: Es sind die Bücher aus den Ausleihen. Sie bleiben, solange mehr als die Hälfte der Klasse sie hat, mindestens fünf Kinder.
+! Nach „Buchliste löschen“ stehen noch Bücher da: Es sind die Lernmittel aus den Ausleihen. Sie bleiben, solange mehr als die Hälfte der Klasse sie hat, mindestens fünf Kinder.
 * Bücher aus den Ausleihen sind im Fenster nicht gewählt. Wählst du eins und speicherst, ist es eingetragen und bleibt auch nach der Rückgabe.

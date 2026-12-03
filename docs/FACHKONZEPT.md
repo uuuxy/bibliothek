@@ -256,8 +256,9 @@ mitten im Jahr dazukommen. Sie speist sich aus zwei Quellen, die verschieden alt
   gepflegt werden — dafür sieht sie auch Gruppen unter fünf Kindern.
 - **Aus Ausleihen (Quelle `ausleihe`)** hängt an den **Kindern**: bei jedem Aufruf neu
   gerechnet über `klassen_normkey(schueler.klasse)`, nie gespeichert. Halten mehr als die
-  Hälfte der aktiven Kinder einer Klasse und mindestens `klassensatzMindestLeser` (5)
-  denselben Titel, ist er ihr Klassensatz. Gezählt werden die Klassen mit einem Jahrgang von 1
+  Hälfte der aktiven Kinder einer Klasse und mindestens `KlassensatzMindestLeser` (5)
+  dasselbe Lernmittel (`ist_lernmittel`), ist es ihr Klassensatz. Bücher der Bibliothek kommen
+  nur über die Handliste, sonst stünde jede gemeinsam ausgeliehene Lektüre da. Gezählt werden die Klassen mit einem Jahrgang von 1
   bis 13 (`repository.JahrgangSQL`), auch die Einführungsphase, deren Name nicht mit einer Zahl
   beginnt: ET1 ist Jahrgang 11 und steht vor 12T1.
 
