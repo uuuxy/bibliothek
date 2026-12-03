@@ -52,9 +52,12 @@ function alleWaehlen(liste) {
 	else for (const k of offen) if (!k.checked) k.click();
 }
 
-/** @param {KeyboardEvent} e */
+/**
+ * Das keydown, mit dem Chrome ein Feld ausfüllt, hat keine Taste (key fehlt).
+ * @param {KeyboardEvent} e
+ */
 function beiTaste(e) {
-	if (e.key.toLowerCase() !== 'a' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+	if (e.key?.toLowerCase() !== 'a' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
 	if (schreibtText(e.target)) return;
 	const liste = gemeinteListe();
 	if (!liste) return;

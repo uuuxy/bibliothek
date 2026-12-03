@@ -27,12 +27,13 @@ const AUSWAHL_OFFEN = '[role="menu"], [role="listbox"]';
 
 /**
  * Ein Zeichen, wie es Scanner und Tastatur tippen. Leertaste, Steuertasten und Kürzel mit
- * Strg, Alt oder Meta gehören dem Element, das den Fokus hat.
+ * Strg, Alt oder Meta gehören dem Element, das den Fokus hat. Das keydown, mit dem Chrome ein
+ * Feld ausfüllt, hat keine Taste (key fehlt) und ist kein Zeichen.
  * @param {KeyboardEvent} e
  */
 export function istTippzeichen(e) {
 	return (
-		e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing
+		e.key?.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing
 	);
 }
 

@@ -24,6 +24,12 @@ describe('istTippzeichen', () => {
 	});
 });
 
+describe('istTippzeichen: das keydown, mit dem Chrome ein Feld ausfüllt', () => {
+	it('hat keine Taste und ist kein Zeichen', () => {
+		expect(istTippzeichen(/** @type {any} */ (new Event('keydown')))).toBe(false);
+	});
+});
+
 describe('nimmtTastenAn', () => {
 	/** @param {string} html */
 	const element = (html) => {
