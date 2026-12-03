@@ -42,12 +42,12 @@ await t('haendler', async () => {
 	const c = await browser.newContext({ baseURL: BASIS, viewport: { width: 1000, height: 960 }, locale: 'de-DE', deviceScaleFactor: 2 }); const p = await c.newPage(); p.setDefaultTimeout(7000); await p.goto(new URL(link).pathname); await ruhe(p, 1200); const raum = p.locator('main').or(p.locator('body')).first();
 	await karte(p, 'haendler', { raum, rand: 40, ueber: { 'Bestellung jetzt bestätigen': p.getByRole('button', { name: /bestätigen/ }).last() } }); await c.close();
 });
-// Der Plan steht (planspeichern); danach kommen zwei Klassen dazu: 06A fehlt ihm, 12A lässt die Regel aus.
+// Der Plan steht (planspeichern); danach kommen zwei Klassen dazu: 06A setzt der Planer selbst ein, 12A (Oberstufe) lässt die Regel aus.
 const sechs = `INSERT INTO leser (barcode_id, vorname, nachname, klasse, art, geburtsdatum, abgaenger_jahr) SELECT 'S-1020' || lpad(g::text, 2, '0'), (ARRAY['Ava','Bo','Cora','Dan','Ella','Fritz','Gina','Hugo','Ines','Jan'])[1 + g % 10], (ARRAY['Aster','Binse','Distel','Efeu','Farn','Ginster'])[1 + g % 6], '06A', 'schueler', '2015-01-01'::date + g, 2031 FROM generate_series(1, 26) g WHERE NOT EXISTS (SELECT 1 FROM leser WHERE barcode_id = 'S-102001')`;
 await t('planeinplanen', async () => {
 	seedSQL(sechs); seedSQL("INSERT INTO leser (barcode_id, vorname, nachname, klasse, art, geburtsdatum, abgaenger_jahr) SELECT 'S-10301', 'Rita', 'Rose', '12A', 'schueler', '2009-03-03', 2028 WHERE NOT EXISTS (SELECT 1 FROM leser WHERE barcode_id = 'S-10301')");
-	const p = await seite('leitung@schule.example', { b: 1180, h: 1000, scale: 1.5 }); await geh(p, '/schuljahr', 1500); console.log('  Vorrat:', (await p.getByTestId('lmf-vorrat').innerText().catch(() => '-')).replace(/\s+/g, ' '));
-	await karte(p, 'planeinplanen', { raum: p.locator('#hauptinhalt'), bis: p.locator('#hauptinhalt tbody tr').nth(1), ueber: { 'Noch nicht im Plan': p.getByTestId('lmf-vorrat').getByRole('button', { name: /06A/ }), 'Andere Klasse eintragen': p.getByRole('button', { name: 'Andere Klasse eintragen' }), 'Eine Klasse bleibt draußen, … Klassen bleiben draußen': p.getByRole('button', { name: /bleib(t|en) draußen/ }).first() } }); await frei(p);
+	const p = await seite('leitung@schule.example', { b: 1180, h: 1000, scale: 1.5 }); await geh(p, '/schuljahr', 1500); console.log('  Vorrat:', (await p.getByTestId('lmf-vorrat').innerText().catch(() => '-')).replace(/\s+/g, ' '), '| Kopf:', (await p.getByTestId('lmf-plan-hinweis').innerText().catch(() => '-')).replace(/\s+/g, ' '));
+	await karte(p, 'planeinplanen', { raum: p.locator('#hauptinhalt'), bis: p.locator('#hauptinhalt tbody tr').nth(1), ueber: { 'Neu eingeplant': p.getByTestId('lmf-plan-hinweis'), 'Oberstufe einplanen': p.getByRole('button', { name: 'Oberstufe einplanen' }), 'Andere Klasse eintragen': p.getByRole('button', { name: 'Andere Klasse eintragen' }), 'Eine Klasse bleibt draußen, … Klassen bleiben draußen': p.getByRole('button', { name: /bleib(t|en) draußen/ }).first() } }); await frei(p);
 });
 await t('bedarf', async () => {
 	seedSQL(sechs);

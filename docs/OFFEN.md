@@ -52,6 +52,8 @@ Nur, was kein Test leisten kann.
   Büchern des Vorjahres; festgehalten in FACHKONZEPT 2.2. (5.181)
 - [ ] Adressabgleich mit dem Webmail einrichten: Zugang eintragen, Probelauf, die Konten ohne
   Treffer ansehen. (5.182)
+- [ ] Vorschlag fürs neue Schuljahr: Eine Klasse, die das Vorjahr nicht kannte, steht hinter
+  „Aufräumen“ statt hinter ihrem Jahrgang. (5.234)
 - [x] Das Preisfeld im Warenkorb zeigt „7,9“ statt „7,90“. (5.200)
 - [x] Den großen Ladekreis an den übrigen 29 Stellen erst nach 200 ms zeigen, wie in der
   Titel-Verwaltung. (5.198)
@@ -153,6 +155,19 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
 die Übernahme aus Littera mit.
+
+### 5.234 Neue Klasse im Vorschlag hinter „Aufräumen“
+
+`service.LMFPlanReihenfolgeVorgabe` übernimmt die Zeilen des Vorjahrs und hängt jede Klasse an,
+die es nicht kannte; das Vorjahr endet mit „Nachzügler“ und „Aufräumen“, die neue Klasse steht
+dahinter. Im laufenden Plan setzt der Planer eine neue Klasse hinter ihren Jahrgang
+(`lmfplanZeilen.einordnen`), ohne Nachbarn vor die Zeilen ohne Klasse am Schluss. Den Vorschlag
+einfach dem Planer zu überlassen ginge nicht: Der Server belegt dort auch den Vermerk „nur
+Rückgabe“ vor (`BelegeVermerkNurRueckgabeVor`), und der fehlte dann.
+
+Nächster Schritt: im Server dieselbe Stelle wählen wie `einordnen` (hinter die letzte Klasse
+desselben Jahrgangs und Zweigs, sonst des Jahrgangs, sonst vor die Zeilen ohne Klasse am
+Schluss), mit einem Test, der beide Seiten am selben Fall hält.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

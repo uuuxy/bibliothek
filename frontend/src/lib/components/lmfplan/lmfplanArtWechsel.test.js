@@ -19,7 +19,12 @@ const STAND = {
 	zeilen: [],
 	ausgelassen: [],
 	vorbei: false,
-	vorschlag: { quelle: 'regel', zeilen: [{ klassen: ['09H1'], vermerk: '' }], ausgelassen: [] },
+	// 09H2 bleibt bewusst draußen; sonst setzte der Planer sie beim Öffnen schon ein.
+	vorschlag: {
+		quelle: 'regel',
+		zeilen: [{ klassen: ['09H1'], vermerk: '' }],
+		ausgelassen: ['09H2']
+	},
 	klassen: ['09H1', '09H2'],
 	eingangsjahrgaenge: [5, 7],
 	sommerferien: { jahr: 2027, von: '2027-06-28', bis: '2027-08-06', bekannt: true }

@@ -191,7 +191,7 @@ export function klassenMarker(stand) {
 /** Der Vergleichsschlüssel des Vokabulars (klassen_normkey): klein, ohne Leerzeichen,
  *  ohne führende Nullen — „05F1" und „5f1" sind dieselbe Klasse.
  *  @param {string} k */
-function normKey(k) {
+export function normKey(k) {
 	return k
 		.replace(/\s+/g, '')
 		.toLowerCase()

@@ -41,9 +41,20 @@ describe('lmfplanZeilen.einordnen', () => {
 		expect(zeilen[0].klassen).toEqual(['06F3']);
 	});
 
-	it('ohne Jahrgang im Plan ans Ende — auch Klassen ohne Jahrgangszahl', () => {
+	it('ohne Jahrgang im Plan hinter die letzte Klasse — auch Klassen ohne Jahrgangszahl', () => {
 		expect(einordnen(plan, '08G1').index).toBe(plan.length);
 		expect(einordnen(plan, 'ET1').index).toBe(plan.length);
+	});
+
+	// Die Pläne der Schule enden mit Zeilen ohne Klasse; eine Klasse dahinter wäre nach dem
+	// Aufräumen dran. Neue Jahrgänge und die Oberstufe kommen deshalb davor.
+	it('setzt eine Klasse ohne Nachbarn vor die Zeilen ohne Klasse am Schluss', () => {
+		const schluss = { klassen: [], vermerk: 'Aufräumen', fest: null };
+		const mitSchluss = [...plan, { ...schluss, vermerk: 'Nachzügler' }, schluss];
+		expect(einordnen(mitSchluss, '08G1').index).toBe(plan.length);
+		expect(einordnen(mitSchluss, 'E1').index).toBe(plan.length);
+		expect(einordnen([schluss], '05G1').index).toBe(0);
+		expect(einordnen([], '05G1').index).toBe(0);
 	});
 
 	// „ET1“ hat keine Jahrgangszahl. Steht so eine Klasse schon im Plan, zählt sie für die

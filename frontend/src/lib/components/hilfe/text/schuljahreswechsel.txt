@@ -32,11 +32,13 @@
 * „nur Rückgabe“ trägt das Programm bei Klassen ein, die nur abgeben: Abschlussklassen und Klassen, die im nächsten Schuljahr neu gebildet werden. Du kannst es ändern.
 * Feste Plätze übernimmt der Vorschlag fürs nächste Jahr nicht.
 ## Klassen einplanen | Schuljahreswechsel › Reihenfolge | edit_books
-~ noch nicht im Plan, neue Klasse, ohne Schüler
+~ noch nicht im Plan, neue Klasse, ohne Schüler, Oberstufe
 @ karte planeinplanen
-- Noch nicht im Plan: Klick auf die Klasse setzt sie hinter die letzte Klasse desselben Jahrgangs und Zweigs.
+- Neu eingeplant: Neue Klassen setzt das Programm beim Öffnen selbst ein, hinter die letzte Klasse desselben Jahrgangs und Zweigs. Gespeichert sind sie erst mit „Plan speichern“.
+- Oberstufe einplanen: Holt beim Büchertausch alle Klassen der Oberstufe in den Plan. Ohne Klick bleibt sie draußen.
 - Andere Klasse eintragen: Für eine Klasse, die es noch nicht gibt. „In den Plan“ setzt sie ein.
 - Eine Klasse bleibt draußen, … Klassen bleiben draußen: Zeigt, wer bewusst nicht im Plan steht.
+* Eine Klasse, die du aus dem Plan nimmst, steht bis zum Speichern unter „Noch nicht im Plan“. Ein Klick setzt sie wieder ein.
 * „ohne Schüler“ heißt: In dieser Klasse ist noch kein Schüler.
 * Eine Klasse ohne Schüler fällt von selbst aus der Klassenauswahl. Löschen musst du keine.
 ## Speichern und veröffentlichen | Schuljahreswechsel, oben rechts | edit_books

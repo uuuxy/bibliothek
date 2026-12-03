@@ -294,13 +294,15 @@ describe('LmfPlan: Anker am Ende des Büchertauschs', () => {
 // Zeile ging; der Planer sah sie dann noch im Plan, merkte nichts, und sie war aus beiden
 // Listen verschwunden. Geprüft an der ganzen Seite, weil der Fehler zwischen Reihenfolge und
 // Planer lag: Die Tests der Reihenfolge allein ersetzen den Planer durch eine Attrappe.
-describe('LmfPlan: Klasse aus dem Plan nehmen', () => {
+// Neue Klassen setzt der Planer beim Öffnen selbst ein; die Oberstufe holt ein Klick.
+describe('LmfPlan: Klasse aus dem Plan nehmen und einplanen', () => {
 	beforeEach(() => {
 		vi.mocked(apiFetch).mockReset();
 	});
 
-	/** @param {string[][]} klassenJeZeile */
-	function zeigePlan(klassenJeZeile) {
+	/** @param {string[][]} klassenJeZeile @param {string[]} [weitere] Klassen ohne Zeile
+	 *  @param {string[]} [regel] davon die, die die Regel auslässt (beim Büchertausch die Oberstufe) */
+	function zeigePlan(klassenJeZeile, weitere = [], regel = []) {
 		const zeilen = klassenJeZeile.map((klassen, n) => ({
 			position: n + 1,
 			datum: '2027-06-28',
@@ -313,7 +315,8 @@ describe('LmfPlan: Klasse aus dem Plan nehmen', () => {
 			...STAND,
 			plan: PLAN,
 			zeilen,
-			klassen: klassenJeZeile.flat(),
+			klassen: [...klassenJeZeile.flat(), ...weitere],
+			ausgelassen_regel: regel,
 			vorschlag: undefined
 		};
 		vi.mocked(apiFetch).mockImplementation(async (url, init) => {
@@ -348,5 +351,29 @@ describe('LmfPlan: Klasse aus dem Plan nehmen', () => {
 		expect(vorrat()).toContain('09H1');
 		expect(vorrat()).toContain('09H2');
 		expect(vorrat()).not.toContain('10R1');
+	});
+
+	// Nach dem LUSD-Import fehlten dem Plan Dutzende Klassen, und jede brauchte einen Klick. Der
+	// Planer setzt sie selbst an ihren Platz; der Kopf sagt, dass sie noch nicht gespeichert sind.
+	it('setzt neue Klassen beim Öffnen ein und sagt im Kopf, dass sie nicht gespeichert sind', async () => {
+		zeigePlan([['09H1']], ['05G2', '07R1']);
+		expect(await screen.findByLabelText('Aktionen Zeile 3')).toBeTruthy();
+		expect(vorrat()).not.toContain('05G2');
+		expect(vorrat()).not.toContain('07R1');
+		expect(screen.getByTestId('lmf-plan-hinweis').textContent?.replace(/\s+/g, ' ').trim()).toBe(
+			'Entwurf, noch nicht veröffentlicht · 2 Klassen neu eingeplant, noch nicht gespeichert'
+		);
+	});
+
+	it('lässt die Oberstufe draußen, bis „Oberstufe einplanen“ sie holt', async () => {
+		zeigePlan([['09H1']], ['12A1'], ['12A1']);
+		const knopf = await screen.findByRole('button', { name: 'Oberstufe einplanen' });
+		expect(screen.queryByLabelText('Aktionen Zeile 2')).toBeNull();
+		await fireEvent.click(knopf);
+		expect(screen.getByLabelText('Aktionen Zeile 2')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Oberstufe einplanen' })).toBeNull();
+		expect(screen.getByTestId('lmf-plan-hinweis').textContent).toContain(
+			'Eine Klasse neu eingeplant'
+		);
 	});
 });

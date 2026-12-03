@@ -9,6 +9,7 @@
 import { melde } from '../../../inventur/lib/store.svelte.js';
 import { bestaetigen, verwerfenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 import * as dienst from './lmfplanDienst.js';
+import { ausgangsEntwurf } from './lmfplanEinplanen.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 
 /** @typedef {import('./lmfplanDienst.js').PlanStand} PlanStand */
@@ -52,14 +53,13 @@ export function erzeugePlaner() {
 	// heilt das nicht: Die Vorschau rechnet die fremde Reihenfolge anstandslos durch.
 	let ladeNr = 0;
 	/**
-	 * Steht hier Arbeit, die der Server nicht kennt? Verglichen wird der Entwurf gegen
-	 * den, der aus dem geladenen Stand entsteht — dieselbe Ableitung, die `lade()`
-	 * benutzt. Kein eigenes „schmutzig"-Flag an jeder Bearbeitung: Das wäre eine zweite
-	 * Wahrheit über denselben Sachverhalt, und jede vergessene Stelle liesse es lügen.
+	 * Ginge hier Arbeit verloren? Verglichen wird gegen den Entwurf, mit dem `lade()` öffnet;
+	 * neue Klassen setzt er beim nächsten Öffnen genauso ein. Kein „schmutzig"-Flag an jeder
+	 * Bearbeitung: Das wäre eine zweite Wahrheit, und jede vergessene Stelle liesse es lügen.
 	 */
 	function hatUngespeichertes() {
 		if (!zustand.stand) return false;
-		return JSON.stringify(zustand.entwurf) !== JSON.stringify(dienst.entwurfAus(zustand.stand));
+		return JSON.stringify(zustand.entwurf) !== JSON.stringify(ausgangsEntwurf(zustand.stand));
 	}
 
 	/**
@@ -95,7 +95,7 @@ export function erzeugePlaner() {
 			const geladen = await dienst.ladeStand(meineArt);
 			if (meine !== ladeNr) return; // eine jüngere Anfrage ist unterwegs oder schon da
 			zustand.stand = geladen;
-			zustand.entwurf = dienst.entwurfAus(geladen);
+			zustand.entwurf = ausgangsEntwurf(geladen);
 			zustand.ladeFehler = false;
 		} catch (e) {
 			if (meine !== ladeNr) return;

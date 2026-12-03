@@ -19,6 +19,8 @@ function zeige(anfang) {
 		markiert: null,
 		onklasseraus: vi.fn(),
 		onhinein: vi.fn(),
+		oberstufe: false,
+		onoberstufe: vi.fn(),
 		ontausch: vi.fn()
 	});
 }

@@ -15,7 +15,9 @@ describe('LmfPlanVorrat', () => {
 			klassen: ['06F4', '12T1', '12T2', '13T1'],
 			draussen: (k) => /^1[23]/.test(k),
 			marker: KEIN_MARKER,
-			onhinein: hinein
+			onhinein: hinein,
+			oberstufe: false,
+			onoberstufe: vi.fn()
 		});
 		expect(r.getByRole('button', { name: '06F4 einplanen' })).toBeTruthy();
 		expect(r.queryByRole('button', { name: '12T1 einplanen' })).toBeNull();
@@ -34,7 +36,9 @@ describe('LmfPlanVorrat', () => {
 			klassen: ['12T1'],
 			draussen: () => true,
 			marker: KEIN_MARKER,
-			onhinein: vi.fn()
+			onhinein: vi.fn(),
+			oberstufe: false,
+			onoberstufe: vi.fn()
 		});
 		const knopf = r.getByRole('button', { name: 'Eine Klasse bleibt draußen' });
 		await fireEvent.click(knopf);
@@ -50,7 +54,9 @@ describe('LmfPlanVorrat', () => {
 			klassen: [],
 			draussen: () => false,
 			marker: KEIN_MARKER,
-			onhinein: hinein
+			onhinein: hinein,
+			oberstufe: false,
+			onoberstufe: vi.fn()
 		});
 		// Ohne fehlende Klasse: kein „Noch nicht im Plan", nur der Eintragen-Chip.
 		expect(r.queryByText('Noch nicht im Plan:')).toBeNull();
@@ -65,5 +71,34 @@ describe('LmfPlanVorrat', () => {
 		await fireEvent.submit(/** @type {HTMLElement} */ (feld.closest('form')));
 		expect(hinein).toHaveBeenCalledWith('07G1');
 		expect(r.queryByRole('dialog')).toBeNull();
+	});
+
+	// Beim Büchertausch bleibt die Oberstufe nach der Regel draußen. An manchen Schulen gehört sie
+	// dazu; dann holt ein Klick alle ihre Klassen, statt einen je Klasse.
+	it('holt mit „Oberstufe einplanen“ die Oberstufe in den Plan', async () => {
+		const oberstufe = vi.fn();
+		const r = render(LmfPlanVorrat, {
+			klassen: ['12T1', '13T1'],
+			draussen: () => true,
+			marker: KEIN_MARKER,
+			onhinein: vi.fn(),
+			oberstufe: true,
+			onoberstufe: oberstufe
+		});
+		await fireEvent.click(r.getByRole('button', { name: 'Oberstufe einplanen' }));
+		expect(oberstufe).toHaveBeenCalledOnce();
+	});
+
+	it('bietet „Oberstufe einplanen“ nur an, wenn Klassen der Oberstufe draußen stehen', () => {
+		const r = render(LmfPlanVorrat, {
+			klassen: ['12T1'],
+			draussen: () => true,
+			marker: KEIN_MARKER,
+			onhinein: vi.fn(),
+			oberstufe: false,
+			onoberstufe: vi.fn()
+		});
+		expect(r.getByRole('button', { name: 'Eine Klasse bleibt draußen' })).toBeTruthy();
+		expect(r.queryByRole('button', { name: 'Oberstufe einplanen' })).toBeNull();
 	});
 });

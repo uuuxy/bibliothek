@@ -34,6 +34,8 @@ function zeige(zeilen, onklasseraus = vi.fn(), ausgelassen = [], ontausch = vi.f
 		markiert: null,
 		onklasseraus,
 		onhinein: vi.fn(),
+		oberstufe: false,
+		onoberstufe: vi.fn(),
 		ontausch
 	});
 }
@@ -106,6 +108,8 @@ describe('LmfPlanReihenfolge', () => {
 			markiert: null,
 			onklasseraus: vi.fn(),
 			onhinein: vi.fn(),
+			oberstufe: false,
+			onoberstufe: vi.fn(),
 			ontausch: vi.fn()
 		});
 		const weiter = [...container.querySelectorAll('tbody tr')].map((tr) =>
@@ -126,6 +130,8 @@ describe('LmfPlanReihenfolge', () => {
 			markiert: null,
 			onklasseraus: vi.fn(),
 			onhinein: hinein,
+			oberstufe: false,
+			onoberstufe: vi.fn(),
 			ontausch: vi.fn()
 		});
 		// Offen steht nur, was ohne Regel fehlt; die Oberstufe liegt eingeklappt.
@@ -194,6 +200,8 @@ describe('LmfPlanReihenfolge', () => {
 			markiert: null,
 			onklasseraus: vi.fn(),
 			onhinein: vi.fn(),
+			oberstufe: false,
+			onoberstufe: vi.fn(),
 			ontausch: vi.fn()
 		});
 		expect(getByTestId('lmf-reihenfolge-hinweis').textContent).toContain('Ersten Tag wählen');
