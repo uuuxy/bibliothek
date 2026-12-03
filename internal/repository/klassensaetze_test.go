@@ -392,10 +392,10 @@ func TestLadeKlassensatzGruppen(t *testing.T) {
 
 			gruppen, err := abfragen.LadeKlassensatzGruppen(ctx, f.branch, f.sortOrder)
 			if (err != nil) != f.wantErr {
-				t.Errorf("ladeKlassensatzGruppen() error = %v, wantErr %v", err, f.wantErr)
+				t.Errorf("LadeKlassensatzGruppen() error = %v, wantErr %v", err, f.wantErr)
 			}
 			if len(gruppen) != f.wantGroups {
-				t.Errorf("len(ladeKlassensatzGruppen(…)) = %d, erwartet %d", len(gruppen), f.wantGroups)
+				t.Errorf("len(LadeKlassensatzGruppen(…)) = %d, erwartet %d", len(gruppen), f.wantGroups)
 			}
 
 			if err := mock.ExpectationsWereMet(); err != nil {

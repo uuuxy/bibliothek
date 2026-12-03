@@ -81,7 +81,7 @@ func TestLadeKlassensatzGruppen_HandUndAusAusleihen(t *testing.T) {
 
 	gruppen, err := NewTitelAbfragen(pool).LadeKlassensatzGruppen(ctx, "", "")
 	if err != nil {
-		t.Fatalf("ladeKlassensatzGruppen: %v", err)
+		t.Fatalf("LadeKlassensatzGruppen: %v", err)
 	}
 	je := map[string]map[string]KlassensatzTitel{}
 	for _, g := range gruppen {
@@ -164,7 +164,7 @@ func TestLadeKlassensatzGruppen_Oberstufe(t *testing.T) {
 	} {
 		gruppen, err := NewTitelAbfragen(pool).LadeKlassensatzGruppen(ctx, fall.zweig, "asc")
 		if err != nil {
-			t.Fatalf("ladeKlassensatzGruppen(%q): %v", fall.zweig, err)
+			t.Fatalf("LadeKlassensatzGruppen(%q): %v", fall.zweig, err)
 		}
 		if got := gruppenNamen(gruppen); !slices.Equal(got, fall.want) {
 			t.Fatalf("Auswahl %q: Gruppen %v, erwartet %v", fall.zweig, got, fall.want)
