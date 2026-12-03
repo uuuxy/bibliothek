@@ -11,8 +11,8 @@ import (
 	"bibliothek/internal/pgtest"
 )
 
-// Klassensätze aus zwei Quellen: Die Liste von Hand bleibt, dazu kommt jedes Mal gerechnet, was
-// mehr als die Hälfte einer Klasse (mindestens fünf Kinder) gerade ausgeliehen hat. Geprüft an
+// Klassensätze aus zwei Quellen: Die Liste von Hand bleibt, dazu kommt jedes Mal gerechnet, welches
+// Lernmittel mehr als die Hälfte einer Klasse (mindestens fünf Kinder) gerade ausgeliehen hat. Geprüft an
 // Postgres, weil der Kern ein Schwellwert über den Normschlüsseln der Klassen ist.
 func TestLadeKlassensatzGruppen_HandUndAusAusleihen(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -26,27 +26,34 @@ func TestLadeKlassensatzGruppen_HandUndAusAusleihen(t *testing.T) {
 		 SELECT 'KA-G' || g, 'Kind' || g, 'Klassensatz', '07G1', 2031 FROM generate_series(1, 6) g`,
 		`INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr)
 		 SELECT 'KA-F' || g, 'Kind' || g, 'Foerder', '05F2', 2033 FROM generate_series(1, 4) g`,
-		`INSERT INTO buecher_titel (id, titel, isbn) VALUES
-			('00000000-0000-0000-0000-00000000b001', 'Hand-Lektüre', '978-h1'),
-			('00000000-0000-0000-0000-00000000b002', 'Beides: Hand und Ausleihe', '978-h2'),
-			('00000000-0000-0000-0000-00000000b003', 'Nur aus Ausleihen', '978-a3'),
-			('00000000-0000-0000-0000-00000000b004', 'Nur ein Leser', '978-a4'),
-			('00000000-0000-0000-0000-00000000b005', 'Kleine Klasse komplett', '978-a5')`,
+		`INSERT INTO buecher_titel (id, titel, isbn, ist_lernmittel) VALUES
+			('00000000-0000-0000-0000-00000000b001', 'Hand-Lektüre', '978-h1', false),
+			('00000000-0000-0000-0000-00000000b002', 'Beides: Hand und Ausleihe', '978-h2', true),
+			('00000000-0000-0000-0000-00000000b003', 'Nur aus Ausleihen', '978-a3', true),
+			('00000000-0000-0000-0000-00000000b004', 'Nur ein Leser', '978-a4', true),
+			('00000000-0000-0000-0000-00000000b005', 'Kleine Klasse komplett', '978-a5', true),
+			('00000000-0000-0000-0000-00000000b006', 'Lektüre der Bibliothek', '978-a6', false)`,
 		// Exemplare: je Titel so viele, wie ausgeliehen werden.
 		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
 		 SELECT '00000000-0000-0000-0000-00000000b002', 'KA-B2-' || g, true FROM generate_series(1, 5) g`,
 		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
 		 SELECT '00000000-0000-0000-0000-00000000b003', 'KA-B3-' || g, true FROM generate_series(1, 5) g`,
+		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+		 SELECT '00000000-0000-0000-0000-00000000b006', 'KA-B6-' || g, true FROM generate_series(1, 5) g`,
 		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar) VALUES ('00000000-0000-0000-0000-00000000b004', 'KA-B4-1', true)`,
 		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
 		 SELECT '00000000-0000-0000-0000-00000000b005', 'KA-B5-' || g, true FROM generate_series(1, 4) g`,
 		// Handliste: b001 für 07G1, b002 in Schreibvariante „7g1" (Trigger kanonisiert).
 		`INSERT INTO class_books (class_name, book_id) VALUES ('07G1', '00000000-0000-0000-0000-00000000b001'), ('7g1', '00000000-0000-0000-0000-00000000b002')`,
-		// Ausleihen: b002 und b003 an fünf von sechs Kindern der 07G1, b004 an eines,
+		// Ausleihen: b002, b003 und b006 an fünf von sechs Kindern der 07G1, b004 an eines,
 		// b005 an alle vier der 05F2.
 		`INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
 		 SELECT e.id, s.id, now() + interval '30 days'
 		 FROM (SELECT id, row_number() OVER (ORDER BY barcode_id) AS r FROM buecher_exemplare WHERE barcode_id LIKE 'KA-B2-%') e
+		 JOIN (SELECT id, row_number() OVER (ORDER BY barcode_id) AS r FROM schueler WHERE barcode_id LIKE 'KA-G%') s ON s.r = e.r`,
+		`INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
+		 SELECT e.id, s.id, now() + interval '30 days'
+		 FROM (SELECT id, row_number() OVER (ORDER BY barcode_id) AS r FROM buecher_exemplare WHERE barcode_id LIKE 'KA-B6-%') e
 		 JOIN (SELECT id, row_number() OVER (ORDER BY barcode_id) AS r FROM schueler WHERE barcode_id LIKE 'KA-G%') s ON s.r = e.r`,
 		`INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
 		 SELECT e.id, s.id, now() + interval '30 days'
@@ -103,6 +110,9 @@ func TestLadeKlassensatzGruppen_HandUndAusAusleihen(t *testing.T) {
 	if _, da := g1["Nur ein Leser"]; da {
 		t.Error("ein einzelner Leser ist kein Klassensatz")
 	}
+	if _, da := g1["Lektüre der Bibliothek"]; da {
+		t.Error("ein Buch der Bibliothek wird nur von Hand zum Klassensatz, auch wenn fünf von sechs Kindern es haben")
+	}
 	if _, da := je["05F2"]; da {
 		t.Error("vier Kinder sind unter der Mindestzahl — 05F2 darf keine abgeleitete Gruppe bilden")
 	}
@@ -122,8 +132,8 @@ func TestLadeKlassensatzGruppen_Oberstufe(t *testing.T) {
 		sqls = append(sqls,
 			fmt.Sprintf(`INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr)
 			 SELECT 'OS-%d-' || g, 'Kind' || g, 'Oberstufe', '%s', 2029 FROM generate_series(1, 6) g`, i, klasse),
-			fmt.Sprintf(`INSERT INTO buecher_titel (id, titel, isbn)
-			 VALUES ('00000000-0000-0000-0000-00000000c00%d', 'Buch der %s', '978-os%d')`, i, klasse, i),
+			fmt.Sprintf(`INSERT INTO buecher_titel (id, titel, isbn, ist_lernmittel)
+			 VALUES ('00000000-0000-0000-0000-00000000c00%d', 'Buch der %s', '978-os%d', true)`, i, klasse, i),
 			fmt.Sprintf(`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
 			 SELECT '00000000-0000-0000-0000-00000000c00%d', 'OS-B%d-' || g, true FROM generate_series(1, 5) g`, i, i),
 			fmt.Sprintf(`INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
