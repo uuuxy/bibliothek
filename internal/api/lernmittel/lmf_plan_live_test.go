@@ -15,7 +15,7 @@ import (
 // Jeder Schreibweg des LMF-Plans muss seine Änderung melden.
 //
 // Änderungen am Plan sieht man live. Getragen wird das von einem SSE-Ereignis
-// (lmf_plan_live.go), das Portal und Planer zum Nachholen bringt. Ein Schreibweg, der es
+// (tuer.Basis.MeldeLMFPlanAenderung), das Portal und Planer zum Nachholen bringt. Ein Schreibweg, der es
 // vergisst, fällt nicht auf: Die Antwort an den Aufrufer ist richtig, sein eigener Bildschirm
 // zeigt den neuen Stand, und nur die anderen, das Lehrerzimmer und der zweite Arbeitsplatz,
 // bleiben auf dem alten. Das merkt niemand, bis jemand nach einem Termin fragt, den es so nicht
@@ -51,7 +51,7 @@ func TestJederLMFPlanSchreibwegMeldetSeineAenderung(t *testing.T) {
 			if !ok || fn.Body == nil {
 				continue
 			}
-			if ruftAuf(fn.Body, "meldeLMFPlanGeaendert") {
+			if ruftAuf(fn.Body, "MeldeLMFPlanAenderung") {
 				meldet[fn.Name.Name] = true
 			}
 		}
@@ -61,7 +61,7 @@ func TestJederLMFPlanSchreibwegMeldetSeineAenderung(t *testing.T) {
 		if !meldet[name] {
 			t.Errorf("%s schreibt den LMF-Plan, meldet die Änderung aber nicht — offene "+
 				"Portal-Seiten und der zweite Arbeitsplatz bleiben auf dem alten Stand. "+
-				"`t.meldeLMFPlanGeaendert()` nach dem erfolgreichen Schreiben aufrufen.", name)
+				"`t.MeldeLMFPlanAenderung()` nach dem erfolgreichen Schreiben aufrufen.", name)
 		}
 	}
 }

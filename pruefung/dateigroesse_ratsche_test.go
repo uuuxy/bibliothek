@@ -30,7 +30,7 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 	bestand := map[string]int{
 		"cmd/littera-altbestand/main.go":               450,
 		"internal/api/katalog/listenimport.go":         492,
-		"internal/api/lernmittel/lmf_plan.go":          504,
+		"internal/api/lernmittel/lmf_plan.go":          496,
 		"internal/api/leser/leser_aendern.go":          549,
 		"internal/api/leser/leser_anlegen.go":          421,
 		"internal/auskunft/blatt.go":                   404,

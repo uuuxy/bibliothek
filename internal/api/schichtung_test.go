@@ -76,7 +76,6 @@ var dateienOhneTuer = []string{
 	"inventurlauf/inventurlauf.go",
 	"katalog/katalog.go",
 	"lernmittel/lernmittel.go",
-	"lernmittel/lmf_plan_live.go",
 	"leser/leser.go",
 	"leser/leser_klasse_regel.go",
 	"mahnwesen/abgaenger_fenster.go",

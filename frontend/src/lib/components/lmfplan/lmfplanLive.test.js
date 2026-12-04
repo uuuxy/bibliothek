@@ -3,8 +3,8 @@ import { erzeugePlaner } from './lmfplanPlaner.svelte.js';
 import { apiFetch } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
 
-// Der LMF-Plan meldet seine Änderungen über die SSE-Leitung (internal/api/lernmittel/lmf_plan_live.go), damit
-// das Kollegium im Portal und die zweite Bibliothekskraft am anderen PC den neuen Stand
+// Der LMF-Plan meldet seine Änderungen über die SSE-Leitung (MeldeLMFPlanAenderung in
+// internal/api/tuer/tuer.go), damit das Kollegium im Portal und die zweite Bibliothekskraft am anderen PC den neuen Stand
 // sehen, ohne neu zu laden (07.09.2026).
 //
 // Für den PLANER ist stilles Nachladen aber nicht immer richtig: `lade()` setzt den
