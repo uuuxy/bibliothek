@@ -100,7 +100,14 @@ def frueher(verz, db_liste):
             soll[(exemplar, am, max(am, tag(z.get("LetztVerlBis"))), "")] += 1
             ohne += 1
     ist = Counter(tuple(json.loads(z)) for z in open(db_liste, encoding="utf-8") if z.strip())
-    print(unterschied(soll, ist), summe(soll), ohne)
+    # Die Datenbank erkennt eine frühere Ausleihe nur an Frist = Rückgabe. Das trägt auch eine Zeile aus Verleih,
+    # die genau am Fristtag zurückkam; sie zählt nicht zu den früheren und fällt hier heraus.
+    for z in verleih:
+        frist, zurueck = tag(z["Rückgabedatum"]), tag(z["IstRückgabedatum"])
+        if z["Zurückgegeben"].strip().lower() in ("1", "true", "-1") and zurueck and frist == zurueck:
+            person = z["Leser"].strip()
+            ist[(z["Exemplar"].strip(), tag(z["Verleihdatum"]), zurueck, person if person in personen else "")] -= 1
+    print(unterschied(soll, +ist), summe(soll), ohne)
 
 
 def abgang(verz, db_liste):
