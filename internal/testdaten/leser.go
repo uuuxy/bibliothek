@@ -52,8 +52,8 @@ func LegeAbgaengerAn(t *testing.T, pool *pgxpool.Pool, barcode, vorname, klasse 
 	t.Helper()
 	var id string
 	if err := pool.QueryRow(context.Background(),
-		`INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr, ist_abgaenger)
-		 VALUES ($1, $2, 'Test', $3, 2030, true) RETURNING id`,
+		`INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr, ist_abgaenger, abgaenger_seit)
+		 VALUES ($1, $2, 'Test', $3, 2030, true, now()) RETURNING id`,
 		barcode, vorname, klasse).Scan(&id); err != nil {
 		t.Fatalf("Abgänger %q anlegen: %v", vorname, err)
 	}

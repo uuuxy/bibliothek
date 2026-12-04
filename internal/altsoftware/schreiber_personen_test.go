@@ -116,7 +116,7 @@ func TestPersonenlaufMailadresse(t *testing.T) {
 func TestPersonenlaufAbgangsjahr(t *testing.T) {
 	p := &personenlauf{
 		s: &schreiber{
-			opt: Optionen{SchuljahrEnde: 2027, Jetzt: time.Date(2026, time.September, 7, 12, 0, 0, 0, time.UTC)},
+			opt: Optionen{Jetzt: time.Date(2026, time.September, 7, 12, 0, 0, 0, time.UTC)},
 		},
 	}
 
@@ -127,11 +127,11 @@ func TestPersonenlaufAbgangsjahr(t *testing.T) {
 		t.Errorf("p.abgangsjahr(l1) = %d, %v, erwartet 2027, false", jahr, rueckfall)
 	}
 
-	// 2. Uncalculable class, but ArtAbgegangen: the current school year, no placeholder
+	// 2. Uncalculable class, but ArtAbgegangen: the year of the takeover, no placeholder
 	l2 := Leser{Klasse: "Ab", Art: ArtAbgegangen}
 	jahr, rueckfall = p.abgangsjahr(l2)
-	if rueckfall || jahr != 2027 {
-		t.Errorf("p.abgangsjahr(l2) = %d, %v, erwartet 2027, false", jahr, rueckfall)
+	if rueckfall || jahr != 2026 {
+		t.Errorf("p.abgangsjahr(l2) = %d, %v, erwartet 2026, false", jahr, rueckfall)
 	}
 
 	// 3. Uncalculable class („Im Ausland“, aus): the application's fallback, marked for the warning
@@ -139,6 +139,12 @@ func TestPersonenlaufAbgangsjahr(t *testing.T) {
 	jahr, rueckfall = p.abgangsjahr(l3)
 	if !rueckfall || jahr != 2031 {
 		t.Errorf("p.abgangsjahr(l3) = %d, %v, erwartet 2031, true", jahr, rueckfall)
+	}
+
+	// 4. ArtAbgegangen counts the school's calendar day: 23:30 UTC on 31 December is already January in Berlin
+	p.s.opt.Jetzt = time.Date(2026, time.December, 31, 23, 30, 0, 0, time.UTC)
+	if jahr, _ = p.abgangsjahr(l2); jahr != 2027 {
+		t.Errorf("p.abgangsjahr(l2) at New Year = %d, erwartet 2027", jahr)
 	}
 }
 
