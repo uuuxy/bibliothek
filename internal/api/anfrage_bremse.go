@@ -17,10 +17,14 @@ import (
 const meldungZuVieleAnfragen = "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten."
 
 // anmeldungenJeAdresse sagt, wie viele voll ausgeschöpfte Anmeldungen eine Adresse zusammen
-// trägt. Das Zehnfache von 50 lässt einer Schule Luft: Der Lasttest mit 25 Theken kam auf rund
+// trägt. Das Zehnfache lässt einer Schule Luft: Der Lasttest mit 25 Theken kam auf rund
 // 29 Anfragen und 56 Katalogsuchen je Sekunde (ARCHITEKTUR 10.3). Es hält aber auf, wer sich viele
 // Anmeldungen holt, um die Grenze je Anmeldung zu vervielfachen.
 const anmeldungenJeAdresse = 10
+
+// anfragenJeSekundeVorgabe ist die Grenze je Anmeldung im Betrieb, großzügig bemessen: Gemessen
+// braucht eine Theke höchstens 27 Anfragen in einer Sekunde (ARCHITEKTUR 10.3).
+const anfragenJeSekundeVorgabe = 100
 
 // anfrageBremse lässt je Anmeldung höchstens jeSekunde Anfragen in der Sekunde durch, ohne gültige
 // Anmeldung je Adresse, und je Adresse zusammen das anmeldungenJeAdresse-fache. Je Adresse allein
@@ -96,9 +100,9 @@ func absender(r *http.Request, anmeldung *auth.Anmeldung, adresse string) string
 	return "adresse " + adresse
 }
 
-// anfragenJeSekundeAusUmgebung liefert, wie viele Anfragen je Adresse und Sekunde durchgehen.
+// anfragenJeSekundeAusUmgebung liefert, wie viele Anfragen je Anmeldung und Sekunde durchgehen.
 //
-// Die Vorgabe ist 50, der Wert des Betriebs. RATE_LIMIT setzt einen anderen nur für die
+// Im Betrieb gilt anfragenJeSekundeVorgabe. RATE_LIMIT setzt einen anderen nur für die
 // E2E-Suite: Ein Browser an einer Adresse läuft dort ohne menschliche Pausen durch alle
 // Abläufe, und jeder Seitenaufruf löst mehrere Anfragen aus. Der Wert macht den Testlauf
 // verlässlich, statt ihn an einem Zufall scheitern zu lassen.
@@ -109,12 +113,12 @@ func absender(r *http.Request, anmeldung *auth.Anmeldung, adresse string) string
 func anfragenJeSekundeAusUmgebung() int {
 	roh := os.Getenv("RATE_LIMIT")
 	if roh == "" {
-		return 50
+		return anfragenJeSekundeVorgabe
 	}
 	n, err := strconv.Atoi(roh)
 	if err != nil || n <= 0 {
-		slog.Warn("RATE_LIMIT ist keine positive Zahl — es gilt die Vorgabe 50", "wert", roh)
-		return 50
+		slog.Warn("RATE_LIMIT ist keine positive Zahl — es gilt die Vorgabe", "wert", roh, "vorgabe", anfragenJeSekundeVorgabe)
+		return anfragenJeSekundeVorgabe
 	}
 	return n
 }

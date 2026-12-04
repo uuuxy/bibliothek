@@ -555,7 +555,7 @@ func TestPIIAntwortenHaltenIhreStufe(t *testing.T) {
 	pool := pgtest.Pool(t)
 
 	// Die Bremse hochdrehen: Viele Anfragen fallen hier in dieselbe Sekunde, und die Vorgabe
-	// des Betriebs (50 je Sekunde und Adresse) wäre ein falsches Rot.
+	// des Betriebs (anfragenJeSekundeVorgabe) wäre ein falsches Rot.
 	t.Setenv("RATE_LIMIT", "100000")
 
 	// role_permissions entsteht im echten Betrieb durch SchreibeRechteVorgabe (internal/db/rechte_vorgabe.go),
