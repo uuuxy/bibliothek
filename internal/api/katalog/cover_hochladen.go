@@ -206,7 +206,10 @@ func speichereHochgeladenesCover(w http.ResponseWriter, id string, fertig []byte
 	dateiname := fmt.Sprintf("cover_%s_%d%s", filepath.Base(id), time.Now().Unix(), endung)
 
 	if err := coverablage.Schreibe(dateiname, fertig); err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "fehler beim speichern", fmt.Errorf("cover hochladen, datei speichern: %w", err))
+		// Wie bei „Cover neu holen“: Die Ursache steht als Fehler im Log, die Antwort sagt, was
+		// geschah; ein 500 nähme die Meldung.
+		slog.Error("Cover hochladen: Datei nicht gespeichert", "fehler", err)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, meldungCoverNichtGespeichert, nil)
 		return "", false
 	}
 
