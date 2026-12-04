@@ -34,20 +34,7 @@ func anfrageBremse(jeSekunde int, anmeldung *auth.Anmeldung) func(http.Handler) 
 	jeAdresse := ratelimit.New(jeSekunde * anmeldungenJeAdresse)
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Bilder und Uploads sind ausgenommen, weil ein Seitenaufruf oft Dutzende Bilder
-			// gleichzeitig lädt. /api/barcode gehört in dieselbe Klasse: Der Stapeldruck der
-			// Ausweise einer Klasse (designer/Druckvorschau.svelte, je Leser eine Kartenseite) ruft
-			// je Karte ein <img src="/api/barcode…"> fast gleichzeitig ab; mit Bremse käme ein Teil
-			// davon als 429 zurück. Der Browser legt die Bilder nicht ab
-			// (internal/middleware/sicherheitskopfzeilen.go), jeder Seitenaufruf holt sie neu.
-			// Der Pfad muss genau passen, damit /api/barcode/next (JSON) gebremst bleibt.
-			// /assets/ sind die Programmdateien der Oberfläche (Programmteile, Schriften, Bilder der
-			// Hilfe): Ein Browser ohne sie holt beim ersten Öffnen Dutzende auf einmal, gemessen 45 der
-			// 51 Anfragen der Anmeldeseite. Sie kommen von der Platte, ohne Datenbank.
-			// Der Aufbau der Live-Leitung (/events) zählt mit: Jeder prüft die Anmeldung in der
-			// Datenbank, und die Oberfläche baut eine abgebrochene Leitung mit wachsender
-			// Wartezeit wieder auf (liveEvents.js), nimmt also kaum vom Kontingent.
-			if strings.HasPrefix(r.URL.Path, "/api/images/cover") || strings.HasPrefix(r.URL.Path, "/uploads/") || strings.HasPrefix(r.URL.Path, "/assets/") || r.URL.Path == "/api/barcode" {
+			if istVonDerBremseAusgenommen(r) {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -66,6 +53,35 @@ func anfrageBremse(jeSekunde int, anmeldung *auth.Anmeldung) func(http.Handler) 
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// istVonDerBremseAusgenommen nennt die Bilder und Programmdateien, von denen ein Seitenaufruf
+// Dutzende auf einmal holt. Der Browser legt die Bilder nicht ab
+// (internal/middleware/sicherheitskopfzeilen.go) und schickt ein abgewiesenes Bild nicht noch
+// einmal; es bliebe leer.
+//   - Buchcover und Uploads: Katalog und Listen zeigen je Zeile eins.
+//   - /api/barcode: Der Stapeldruck der Ausweise einer Klasse (designer/Druckvorschau.svelte) holt
+//     je Karte ein Strichcode-Bild. Der Pfad muss genau passen, damit /api/barcode/next (JSON)
+//     gebremst bleibt.
+//   - Passbilder (GET /api/schueler/<Ausweisnummer>/photo): Die Schülerdatei zeigt je Zeile eins,
+//     der Ausweisdruck je Karte. Das Hochladen bleibt gebremst.
+//   - /assets/, die Programmdateien der Oberfläche: Ein Browser ohne sie holt beim ersten Öffnen
+//     Dutzende auf einmal, gemessen 45 der 51 Anfragen der Anmeldeseite.
+//
+// Der Aufbau der Live-Leitung (/events) zählt mit: Jeder prüft die Anmeldung in der Datenbank,
+// und die Oberfläche baut eine abgebrochene Leitung mit wachsender Wartezeit wieder auf
+// (liveEvents.js), nimmt also kaum vom Kontingent.
+func istVonDerBremseAusgenommen(r *http.Request) bool {
+	p := r.URL.Path
+	if strings.HasPrefix(p, "/api/images/cover") || strings.HasPrefix(p, "/uploads/") || strings.HasPrefix(p, "/assets/") || p == "/api/barcode" {
+		return true
+	}
+	rest, ok := strings.CutPrefix(p, "/api/schueler/")
+	if !ok || r.Method != http.MethodGet {
+		return false
+	}
+	nummer, passbild := strings.CutSuffix(rest, "/photo")
+	return passbild && nummer != "" && !strings.Contains(nummer, "/")
 }
 
 // absender nennt, wessen Vorrat eine Anfrage nimmt: den ihrer Anmeldung, wenn das Cookie echt

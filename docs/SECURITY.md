@@ -87,8 +87,10 @@ Anmeldung prüft allein der Mailserver; ist er nicht erreichbar, kann sich niema
   IP. Die Obergrenze je IP hält auf, wer sich viele Anmeldungen holt, um die Grenze zu
   vervielfachen; geprüft wird sie erst nach dem Vorrat der Anmeldung, damit ein Gerät außer Takt
   den anderen hinter derselben IP nichts wegnimmt.
-  Ausgenommen sind `/api/images/cover`, `/uploads/` und `/api/barcode` — ein Seitenaufruf
-  lädt dutzende Bilder gleichzeitig — und die Programmdateien unter `/assets/`: Ein Browser ohne
+  Ausgenommen sind `/api/images/cover`, `/uploads/`, `/api/barcode` und das Abholen der
+  Passbilder (`GET /api/schueler/<Ausweisnummer>/photo`) — ein Seitenaufruf lädt dutzende Bilder
+  gleichzeitig, und ein abgewiesenes Bild holt der Browser nicht noch einmal — und die
+  Programmdateien unter `/assets/`: Ein Browser ohne
   sie holt beim ersten Öffnen Dutzende auf einmal (gemessen 45 der 51 Anfragen der Anmeldeseite).
   Die Abweisung trägt `Retry-After: 1`; die Oberfläche schickt eine so abgewiesene Anfrage still
   noch einmal, nach 1, 2 und 4 Sekunden (`frontend/src/lib/utils/anfrageBremse.js`). Die Bremsen der
