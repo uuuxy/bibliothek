@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"log/slog"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -19,6 +20,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/coverablage"
 	"bibliothek/internal/pkg/imageutil"
 )
 
@@ -401,5 +403,30 @@ func TestCoverHochladen(t *testing.T) {
 	dateipfade, _ := filepath.Glob("uploads/cover_" + uploadTestBuchID + "_*.jpg") //nolint:errcheck
 	for _, f := range dateipfade {
 		_ = os.Remove(f) //nolint:errcheck
+	}
+}
+
+// Lässt sich das Cover nicht ablegen, sagt die Antwort es mit derselben Meldung wie „Cover neu
+// holen“ statt der eines Serverfehlers, und die Ursache steht als Fehler im Log.
+func TestSpeichereHochgeladenesCover_AblageGesperrt(t *testing.T) {
+	t.Chdir(t.TempDir())
+	// Eine Datei, wo der Ordner der Cover hingehört: Das Ablegen scheitert auch für root.
+	if err := os.WriteFile(coverablage.Wurzel, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var protokoll bytes.Buffer
+	vorher := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&protokoll, nil)))
+	t.Cleanup(func() { slog.SetDefault(vorher) })
+
+	w := httptest.NewRecorder()
+	if _, ok := speichereHochgeladenesCover(w, "test-id", erzeugeTestbild("jpeg", 10, 10), ".jpg"); ok {
+		t.Fatal("das Ablegen gelang, obwohl an der Stelle des Ordners eine Datei liegt")
+	}
+	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "ließ sich auf dem Server aber nicht speichern") {
+		t.Errorf("Antwort %d %s", w.Code, w.Body.String())
+	}
+	if !strings.Contains(protokoll.String(), "level=ERROR") || !strings.Contains(protokoll.String(), "Datei nicht gespeichert") {
+		t.Errorf("keine Fehlerzeile im Log: %s", protokoll.String())
 	}
 }

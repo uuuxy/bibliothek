@@ -78,6 +78,10 @@ func antworteOhneTitel(w http.ResponseWriter, err error) {
 	}
 }
 
+// meldungCoverNichtGespeichert antwortet „Cover neu holen“ und „Cover ändern“, wenn das Bild
+// ankam, der Server es aber nicht ablegen durfte oder konnte.
+const meldungCoverNichtGespeichert = "Das Cover kam an, ließ sich auf dem Server aber nicht speichern"
+
 // antworteOhneCover sagt, warum kein Cover kam. Hat keine Quelle eins, ist es ein Nicht-Treffer.
 // Kam eins nicht an, ist offen, ob es eins gibt: Die Meldung nennt die Quelle, damit ein Filter
 // im Netz nicht aussieht wie ein Buch ohne Cover.
@@ -86,7 +90,7 @@ func antworteOhneCover(w http.ResponseWriter, hindernis error) {
 	switch {
 	case errors.Is(hindernis, katalogdienste.ErrCoverNichtGespeichert):
 		// Die Ursache steht schon im Log (katalogdienste); ein 500 nähme die Meldung.
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, "Das Cover kam an, ließ sich auf dem Server aber nicht speichern", nil)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, meldungCoverNichtGespeichert, nil)
 	case errors.As(hindernis, &ausfall) && ausfall.Unerreichbar:
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadGateway, fmt.Sprintf("Das Cover kam nicht an: %s war vom Server aus nicht erreichbar", ausfall.Quelle), hindernis)
 	case errors.As(hindernis, &ausfall):
