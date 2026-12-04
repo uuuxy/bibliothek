@@ -1,7 +1,9 @@
 package service
 
 import (
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -40,10 +42,11 @@ func IstAusgelassenImLMFPlan(art string, eingang []int, k repository.KlasseImPla
 }
 
 // LMFPlanReihenfolgeVorgabe baut die Reihenfolge, mit der ein neuer Plan beginnt: das Vorjahr,
-// wenn es eines gibt, ergänzt um Klassen, die inzwischen neu sind; sonst die Regel. Klassen ohne
-// Schüler bleiben aus dem Vorjahr erhalten, eine „7G6" kann wiederkommen; der Planer markiert
-// sie. Beim Ausgabe-Plan kommen nur die Eingangsjahrgänge in die Reihenfolge, alle anderen
-// Klassen stehen unter den ausgelassenen.
+// wenn es eines gibt, ergänzt um Klassen, die inzwischen neu sind, jede hinter ihrem Jahrgang
+// (lmfPlanNachbarZeile); sonst die Regel. Klassen ohne Schüler bleiben aus dem Vorjahr
+// erhalten, eine „7G6" kann wiederkommen; der Planer markiert sie. Beim Ausgabe-Plan kommen
+// nur die Eingangsjahrgänge in die Reihenfolge, alle anderen Klassen stehen unter den
+// ausgelassenen.
 func LMFPlanReihenfolgeVorgabe(art string, eingang []int, vorjahr bool, stand repository.LMFPlanStand, klassen []repository.KlasseImPlan) LMFPlanReihenfolge {
 	v := LMFPlanReihenfolge{Quelle: lmfPlanQuelleRegel, Zeilen: []repository.LMFPlanZeile{}, Ausgelassen: []string{}}
 	bekannt := map[string]bool{}
@@ -68,7 +71,7 @@ func LMFPlanReihenfolgeVorgabe(art string, eingang []int, vorjahr bool, stand re
 			v.Ausgelassen = append(v.Ausgelassen, k.Name)
 			continue
 		}
-		v.Zeilen = append(v.Zeilen, repository.LMFPlanZeile{Klassen: []string{k.Name}})
+		v.fuegeKlasseEin(k.Name)
 	}
 	if v.Quelle == lmfPlanQuelleRegel {
 		// Die zwei Zeilen ohne Klasse, mit denen die Pläne der Schule enden: wer nicht dran war,
@@ -79,6 +82,66 @@ func LMFPlanReihenfolgeVorgabe(art string, eingang []int, vorjahr bool, stand re
 			repository.LMFPlanZeile{Klassen: []string{}, Vermerk: "Aufräumen"})
 	}
 	return v
+}
+
+// fuegeKlasseEin gibt einer neuen Klasse eine eigene Zeile. Nach der Regel kommt sie ans Ende,
+// in die Reihenfolge des Vorjahrs dorthin, wo der Planer sie im laufenden Plan hinsetzt: hinter
+// „Aufräumen" wäre sie zuletzt dran.
+func (v *LMFPlanReihenfolge) fuegeKlasseEin(klasse string) {
+	zeile := repository.LMFPlanZeile{Klassen: []string{klasse}}
+	if v.Quelle != lmfPlanQuelleVorjahr {
+		v.Zeilen = append(v.Zeilen, zeile)
+		return
+	}
+	v.Zeilen = slices.Insert(v.Zeilen, lmfPlanNachbarZeile(v.Zeilen, klasse)+1, zeile)
+}
+
+// lmfPlanKlassenMuster liest Jahrgang und Zweig wie klassenTeile im Planer
+// (lmfplanZeilen.js). Die Klasse der Leerzeichen ist die von `\s` in JavaScript, das mehr
+// Zeichen kennt als `\s` in Go, etwa das geschützte Leerzeichen.
+var lmfPlanKlassenMuster = regexp.MustCompile(`^[\t\n\v\f\r\x{FEFF}\pZ]*0*(\d{1,2})[\t\n\v\f\r\x{FEFF}\pZ]*([A-Za-z]*)`)
+
+// lmfPlanNachbarZeile ist die Zeile, hinter die eine neue Klasse gehört, wie nachbarZeile im
+// Planer: hinter die letzte Klasse desselben Jahrgangs und Zweigs, sonst des Jahrgangs, sonst
+// hinter die letzte Klasse überhaupt, also vor die Zeilen ohne Klasse am Schluss. -1 heißt: an
+// den Anfang. Beide Seiten prüfen dieselben Fälle (lmfplanZeilen.faelle.json).
+func lmfPlanNachbarZeile(zeilen []repository.LMFPlanZeile, klasse string) int {
+	jahrgang, zweig, mitJahrgang := lmfPlanKlassenTeile(klasse)
+	gleicherZweig, gleicherJahrgang, mitKlasse := -1, -1, -1
+	for i, z := range zeilen {
+		for _, k := range z.Klassen {
+			mitKlasse = i
+			j, zw, ok := lmfPlanKlassenTeile(k)
+			if !mitJahrgang || !ok || j != jahrgang {
+				continue
+			}
+			gleicherJahrgang = i
+			if zw == zweig {
+				gleicherZweig = i
+			}
+		}
+	}
+	switch {
+	case gleicherZweig >= 0:
+		return gleicherZweig
+	case gleicherJahrgang >= 0:
+		return gleicherJahrgang
+	}
+	return mitKlasse
+}
+
+// lmfPlanKlassenTeile liest Jahrgang und Zweig einer Klasse: „06F4" ist Jahrgang 6, Zweig F.
+// Ohne Jahrgangszahl („ET1") ist ok falsch.
+func lmfPlanKlassenTeile(klasse string) (jahrgang int, zweig string, ok bool) {
+	m := lmfPlanKlassenMuster.FindStringSubmatch(klasse)
+	if m == nil {
+		return 0, "", false
+	}
+	jahrgang, err := strconv.Atoi(m[1])
+	if err != nil {
+		return 0, "", false
+	}
+	return jahrgang, strings.ToUpper(m[2]), true
 }
 
 // IstLMFPlanVorbei sagt, ob der letzte Platz des Plans vor dem heutigen Kalendertag der Schule

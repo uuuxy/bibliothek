@@ -10,6 +10,7 @@ import {
 	verschiebe,
 	zusammenlegen
 } from './lmfplanZeilen.js';
+import pruefung from './lmfplanZeilen.faelle.json';
 
 // Die Nachbar-Regel (06.09.2026): Eine Klasse, die in den Plan kommt, landet hinter der
 // letzten Klasse desselben Jahrgangs und Zweigs — nicht am Ende, von wo man sie durch
@@ -69,6 +70,16 @@ describe('lmfplanZeilen.einordnen', () => {
 		expect(nachbarZeile(plan, '10R3')).toBe(0);
 		expect(nachbarZeile(plan, '5f2')).toBe(5);
 		expect(klassenTeile('5f2')).toEqual({ jahrgang: 5, zweig: 'F' });
+	});
+
+	// Dieselben Fälle rechnet der Vorschlag des Servers fürs nächste Schuljahr
+	// (lmf_plan_reihenfolge_test.go): Eine neue Klasse steht dort, wo der Planer sie hinsetzt.
+	it('wählt in den geteilten Fällen dieselbe Stelle wie der Vorschlag des Servers', () => {
+		expect(pruefung.faelle.length).toBeGreaterThanOrEqual(15);
+		for (const f of pruefung.faelle) {
+			const zeilen = f.zeilen.map((klassen) => z(...klassen));
+			expect(nachbarZeile(zeilen, f.klasse), JSON.stringify(f)).toBe(f.nachbar);
+		}
 	});
 
 	it('nimmt eine ausdrückliche Stelle vor der Regel (Ziehen auf eine Zeile)', () => {
