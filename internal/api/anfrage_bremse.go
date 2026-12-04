@@ -41,10 +41,13 @@ func anfrageBremse(jeSekunde int, anmeldung *auth.Anmeldung) func(http.Handler) 
 			// davon als 429 zurück. Der Browser legt die Bilder nicht ab
 			// (internal/middleware/sicherheitskopfzeilen.go), jeder Seitenaufruf holt sie neu.
 			// Der Pfad muss genau passen, damit /api/barcode/next (JSON) gebremst bleibt.
+			// /assets/ sind die Programmdateien der Oberfläche (Programmteile, Schriften, Bilder der
+			// Hilfe): Ein Browser ohne sie holt beim ersten Öffnen Dutzende auf einmal, gemessen 45 der
+			// 51 Anfragen der Anmeldeseite. Sie kommen von der Platte, ohne Datenbank.
 			// Der Aufbau der Live-Leitung (/events) zählt mit: Jeder prüft die Anmeldung in der
 			// Datenbank, und die Oberfläche baut eine abgebrochene Leitung mit wachsender
 			// Wartezeit wieder auf (liveEvents.js), nimmt also kaum vom Kontingent.
-			if strings.HasPrefix(r.URL.Path, "/api/images/cover") || strings.HasPrefix(r.URL.Path, "/uploads/") || r.URL.Path == "/api/barcode" {
+			if strings.HasPrefix(r.URL.Path, "/api/images/cover") || strings.HasPrefix(r.URL.Path, "/uploads/") || strings.HasPrefix(r.URL.Path, "/assets/") || r.URL.Path == "/api/barcode" {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -53,6 +56,10 @@ func anfrageBremse(jeSekunde int, anmeldung *auth.Anmeldung) func(http.Handler) 
 			// Erst der Vorrat des Absenders, dann der seiner Adresse: Ein Gerät, das außer Takt
 			// gerät, nimmt vom gemeinsamen Vorrat nur, was es selbst durchlassen darf.
 			if !jeAbsender.LaesstDurch(absender(r, anmeldung, adresse)) || !jeAdresse.LaesstDurch(adresse) {
+				// Nach einer Sekunde ist der Vorrat wieder voll. Die Oberfläche schickt eine Anfrage mit dieser
+				// Angabe still noch einmal (frontend/src/lib/utils/anfrageBremse.js); bearbeitet hat der
+				// Server sie nicht.
+				w.Header().Set("Retry-After", "1")
 				apierrors.AntworteFehlerMitMeldung(w, http.StatusTooManyRequests, meldungZuVieleAnfragen, nil)
 				return
 			}

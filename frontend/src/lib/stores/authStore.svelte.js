@@ -1,5 +1,6 @@
 import { appState } from '../../inventur/lib/store.svelte.js';
 import { apiFetch, leseApiFehler, registriereSitzungAbgelaufenHandler } from '../apiFetch.js';
+import { holeTrotzBremse } from '../utils/anfrageBremse.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { abonniere, trenne, verbinde } from '../liveEvents.js';
 import { hatRecht } from '../menue.js';
@@ -209,10 +210,9 @@ class AuthStore {
 	 * statt 401, damit ein Arbeitsplatz nicht abgemeldet wird (internal/auth/anmelden.go). Hieße
 	 * „nicht ok" hier Login-Bildschirm, müsste sich, wer während des Aussetzers neu lädt (F5,
 	 * Kiosk-Neustart, Bildschirm morgens an), neu anmelden, obwohl sein Cookie noch gilt.
-	 * Deshalb kurz warten und erneut fragen; der Boot zeigt so lange den Ladekreis
-	 * (App.svelte). Ein 401 wartet nicht: Er ist die
-	 * reguläre Antwort für „kein Cookie", und jeder frische Browser käme sonst erst nach
-	 * Sekunden an den Login.
+	 * Deshalb kurz warten und erneut fragen; der Boot zeigt so lange den Ladekreis (App.svelte).
+	 * Ein 401 wartet nicht: Er ist die reguläre Antwort für „kein Cookie", und jeder frische
+	 * Browser käme sonst erst nach Sekunden an den Login.
 	 */
 	async restoreSession() {
 		try {
@@ -224,7 +224,7 @@ class AuthStore {
 				return;
 			}
 			for (let versuch = 1; ; versuch++) {
-				const res = await fetch('/api/auth/me');
+				const res = await holeTrotzBremse('/api/auth/me');
 				if (res.ok) {
 					this.#applyLogin(await res.json());
 					return;

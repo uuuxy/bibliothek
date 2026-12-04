@@ -11,6 +11,8 @@
 // bleibt ungeprüft — ob der Server dann wirklich antwortet, merkt der Herzschlag der
 // Live-Leitung (App.svelte), und der führt zum selben Band.
 
+import { holeTrotzBremse } from '../utils/anfrageBremse.js';
+
 /** Länger wartet die Probe nicht: Ein WLAN ohne Weg nach draussen antwortet gar nicht. */
 const PROBE_FRIST_MS = 5000;
 
@@ -23,7 +25,7 @@ const NACHPROBE_MS = 60000;
 /** @returns {Promise<boolean>} */
 async function serverErreichbar() {
 	try {
-		const res = await fetch('/health', {
+		const res = await holeTrotzBremse('/health', {
 			cache: 'no-store',
 			signal: AbortSignal.timeout(PROBE_FRIST_MS)
 		});

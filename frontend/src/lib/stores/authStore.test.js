@@ -143,6 +143,29 @@ describe('authStore Session-Restore (Boot)', () => {
 		}
 	);
 
+	// Die Anfragebremse hat die Sitzung gar nicht geprüft. Hieße ihre Abweisung „nicht ok", stünde
+	// ein angemeldeter Arbeitsplatz beim Start am Login.
+	it('hält die Sitzung, wenn die Anfragebremse den Boot-Restore abweist', async () => {
+		vi.useFakeTimers();
+		try {
+			const antworten = [
+				new Response('{}', { status: 429, headers: { 'Retry-After': '1' } }),
+				new Response(JSON.stringify({ user_id: 'u1', rolle: 'admin', vorname: 'Nina' }))
+			];
+			globalThis.fetch = vi.fn(async () => /** @type {Response} */ (antworten.shift()));
+
+			const lauf = authStore.restoreSession();
+			await vi.advanceTimersByTimeAsync(1500);
+			await lauf;
+
+			expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+			expect(authStore.isLoggedIn).toBe(true);
+		} finally {
+			authStore.stopSessionRefresh();
+			vi.useRealTimers();
+		}
+	});
+
 	// Die Gegenprobe zum Warten: Ein 401 ist die reguläre Antwort für „kein Cookie". Würde
 	// er auch wiederholt, stünde jeder frische Browser sechs Sekunden vor dem Ladekreis.
 	it('wartet bei 401 nicht, sondern zeigt sofort den Login', async () => {

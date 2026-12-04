@@ -42,7 +42,7 @@ async function ensureCsrfToken() {
 	const existing = readCsrfToken();
 	if (existing) return existing;
 
-	csrfBootstrap ??= fetch('/api/csrf-token', { credentials: 'include' })
+	csrfBootstrap ??= holeTrotzBremse('/api/csrf-token', { credentials: 'include' })
 		.then(async (res) => {
 			if (!res.ok) return '';
 			const daten = await res.json();
@@ -65,7 +65,6 @@ async function ensureCsrfToken() {
  * @returns {Promise<Response>}
  */
 export async function apiFetch(url, options = {}) {
-	// Always include credentials (cookies)
 	options.credentials = 'include';
 
 	const method = (options.method || 'GET').toUpperCase();
@@ -99,7 +98,7 @@ export async function apiFetch(url, options = {}) {
 	options.signal = controller.signal;
 
 	try {
-		const response = await fetch(url, options);
+		const response = await holeTrotzBremse(url, options);
 		clearTimeout(id);
 		meldeSitzungsverlust(url, response.status);
 		programmstand.merkeAus(response);
@@ -164,6 +163,7 @@ export const apiClient = {
 
 import { snackbars } from './stores/snackbars.svelte.js';
 import { programmstand } from './stores/programmstand.svelte.js';
+import { holeTrotzBremse } from './utils/anfrageBremse.js';
 
 /**
  * Die Meldung einer abgelehnten Anfrage samt den übrigen Angaben ihrer Antwort (ein 409 nennt
