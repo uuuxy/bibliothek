@@ -38,11 +38,17 @@ func scheitereNMal(t *testing.T, b *anmeldeBremse, proxys *clientip.Ermittler, r
 // (Limit=5, damit der Burst klein bleibt) und zählt, wie viele 429 zurückkamen.
 func schickeNAnfragen(t *testing.T, path string, n int) (blocked int) {
 	t.Helper()
+	return schickeNAnfragenMit(t, http.MethodGet, path, n)
+}
+
+// schickeNAnfragenMit ist schickeNAnfragen mit einer anderen Methode als GET.
+func schickeNAnfragenMit(t *testing.T, methode, path string, n int) (blocked int) {
+	t.Helper()
 	handler := anfrageBremse(5, nil)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
 	for i := 0; i < n; i++ {
-		req := httptest.NewRequest("GET", path, nil)
+		req := httptest.NewRequest(methode, path, nil)
 		req.RemoteAddr = "127.0.0.1:5000"
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
@@ -92,6 +98,26 @@ func TestAnfrageBremse_ProgrammdateienSindAusgenommen(t *testing.T) {
 	// Gegenprobe: Die Startseite selbst bleibt gebremst.
 	if got := schickeNAnfragen(t, "/index.html", 40); got == 0 {
 		t.Fatal("/index.html: 0 Anfragen mit 429, erwartet mehr als 0 (nur /assets/ ist ausgenommen)")
+	}
+}
+
+// Die Passbilder zählen nicht: Die Schülerdatei zeigt je Zeile eins, und der Browser schickt alle
+// in derselben Sekunde los. Ein abgewiesenes Bild holt er nicht noch einmal, es bliebe leer.
+func TestAnfrageBremse_PassbilderSindAusgenommen(t *testing.T) {
+	if got := schickeNAnfragen(t, "/api/schueler/B98763127715/photo", 40); got != 0 {
+		t.Fatalf("GET Passbild: %d Anfragen mit 429, erwartet 0 (Passbilder sind von der Bremse ausgenommen)", got)
+	}
+	// Gegenproben: Hochladen, die Akte und Pfade, die nur ähnlich aussehen, bleiben gebremst.
+	gebremst := []struct{ methode, pfad string }{
+		{http.MethodPost, "/api/schueler/0b6f3c2e-8a1d-4e5f-9c7b-2d4a6e8f0a1b/photo"},
+		{http.MethodGet, "/api/schueler/B98763127715"},
+		{http.MethodGet, "/api/schueler//photo"},
+		{http.MethodGet, "/api/schueler/deleted/B98763127715/photo"},
+	}
+	for _, g := range gebremst {
+		if got := schickeNAnfragenMit(t, g.methode, g.pfad, 40); got == 0 {
+			t.Errorf("%s %s: 0 Anfragen mit 429, erwartet mehr als 0 (nur das Abholen eines Passbilds ist ausgenommen)", g.methode, g.pfad)
+		}
 	}
 }
 
