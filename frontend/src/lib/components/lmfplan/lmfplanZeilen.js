@@ -21,7 +21,9 @@ export function klassenTeile(klasse) {
 }
 
 /** Die Zeile, hinter die eine Klasse gehört — oder -1, wenn noch keine Zeile eine Klasse hat
- *  (dann an den Anfang, vor die Zeilen ohne Klasse).
+ *  (dann an den Anfang, vor die Zeilen ohne Klasse). Der Vorschlag des Servers fürs nächste
+ *  Schuljahr rechnet dieselbe Regel (service.lmfPlanNachbarZeile); lmfplanZeilen.faelle.json
+ *  hält beide gleich.
  *  @param {PlanZeile[]} zeilen @param {string} klasse */
 export function nachbarZeile(zeilen, klasse) {
 	const t = klassenTeile(klasse);

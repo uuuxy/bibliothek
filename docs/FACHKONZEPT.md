@@ -128,9 +128,11 @@ umflossen); die Vorschau im Planer ist derselbe Aufruf, kein Zwilling in JavaScr
 Sommerferien kommen aus der Tabelle in `internal/pkg/lmfplan/sommerferien.go` (KMK bis 2030, ein
 Test erinnert vor dem Ende).
 
-Der **Vorschlag** für den nächsten Plan ist die Reihenfolge des Vorjahres plus neue Klassen
-(Klassennamen bleiben, die Versetzung verschiebt Schüler); ohne Vorjahr Abschlussklassen zuerst,
-dann Jahrgang absteigend. Jahrgang ab 11 oder ohne Ziffer gilt als Oberstufe und bleibt draußen;
+Der **Vorschlag** für den nächsten Plan ist die Reihenfolge des Vorjahres (Klassennamen bleiben,
+die Versetzung verschiebt Schüler); eine neue Klasse steht darin hinter ihrem Jahrgang wie im
+Planer (`service.lmfPlanNachbarZeile` und `nachbarZeile` in `lmfplanZeilen.js` prüfen dieselben
+Fälle, `lmfplanZeilen.faelle.json`). Ohne Vorjahr Abschlussklassen zuerst, dann Jahrgang
+absteigend. Jahrgang ab 11 oder ohne Ziffer gilt als Oberstufe und bleibt draußen;
 was ein Plan bewusst auslässt, lässt auch der nächste aus. Speichern im selben Schuljahr ersetzt
 den Plan, in einem anderen legt es einen neuen an. Portal und PDF zeigen nur den nächsten
 veröffentlichten Plan, einen laufenden bis einschließlich zu seinem letzten Tag

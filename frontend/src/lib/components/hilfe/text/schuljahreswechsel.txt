@@ -27,7 +27,7 @@
 - Zeile davor einfügen, Zeile ohne Klasse anhängen: Eine Zeile wie „Bücher setzen“.
 - Datum und Stunde festlegen: Gibt der Klasse einen festen Platz. „Festen Platz lösen“ nimmt ihn zurück.
 - Klasse aus dem Plan nehmen, Zeile entfernen: Im Menü der Zeile.
-* Einen neuen Plan schlägt das Programm selbst vor: die Reihenfolge vom letzten Mal, dahinter jede neue Klasse, in der Schüler sind. Beim ersten Mal kommen die Abschlussklassen zuerst, dann die Jahrgänge vom höchsten zum niedrigsten.
+* Einen neuen Plan schlägt das Programm selbst vor: die Reihenfolge vom letzten Mal. Jede neue Klasse, in der Schüler sind, steht darin hinter der letzten Klasse desselben Jahrgangs und Zweigs. Beim ersten Mal kommen die Abschlussklassen zuerst, dann die Jahrgänge vom höchsten zum niedrigsten.
 * Beim Büchertausch bleibt die Oberstufe draußen, bei der Bücherausgabe jede Klasse außer den Eingangsjahrgängen (Einstellungen › Ausleihe & Fristen).
 * „nur Rückgabe“ trägt das Programm bei Klassen ein, die nur abgeben: Abschlussklassen und Klassen, die im nächsten Schuljahr neu gebildet werden. Du kannst es ändern.
 * Feste Plätze übernimmt der Vorschlag fürs nächste Jahr nicht.

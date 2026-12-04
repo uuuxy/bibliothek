@@ -1,6 +1,8 @@
 package service
 
 import (
+	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -73,7 +75,7 @@ func TestLMFPlanReihenfolgeVorgabe_RegelEndetMitNachzueglerUndAufraeumen(t *test
 // Aus dem Vorjahr kommen Klassen und Vermerk einer Zeile, nicht ihr Platz: Datum, Stunde und
 // das Merkmal „fest" gehören dem alten Plan. Klassen, die der alte Plan schon nennt, in einer
 // Zeile oder unter den ausgelassenen, kommen nicht ein zweites Mal dazu, auch nicht in anderer
-// Schreibweise; neue Klassen stehen hinten oder nach der Regel draußen.
+// Schreibweise; neue Klassen stehen hinter ihrem Jahrgang oder nach der Regel draußen.
 func TestLMFPlanReihenfolgeVorgabe_VorjahrBringtKlassenUndVermerkOhnePlatz(t *testing.T) {
 	st := repository.LMFPlanStand{
 		Zeilen: []repository.LMFPlanZeile{
@@ -93,8 +95,8 @@ func TestLMFPlanReihenfolgeVorgabe_VorjahrBringtKlassenUndVermerkOhnePlatz(t *te
 		Quelle: lmfPlanQuelleVorjahr,
 		Zeilen: []repository.LMFPlanZeile{
 			{Klassen: []string{"10R1", "09H1"}, Vermerk: "nur Rückgabe"},
-			{Klassen: []string{}, Vermerk: "Aufräumen"},
 			{Klassen: []string{"07G1"}},
+			{Klassen: []string{}, Vermerk: "Aufräumen"},
 		},
 		Ausgelassen: []string{"08R1", "12T1"},
 	}
@@ -110,6 +112,75 @@ func TestLMFPlanReihenfolgeVorgabe_VorjahrBringtKlassenUndVermerkOhnePlatz(t *te
 	leer := LMFPlanReihenfolgeVorgabe(repository.LMFTerminAusgabe, nil, true, repository.LMFPlanStand{}, nil)
 	if leer.Zeilen == nil || leer.Ausgelassen == nil {
 		t.Errorf("leere Reihenfolge trägt nil: %+v", leer)
+	}
+}
+
+// Eine Klasse, die das Vorjahr nicht kannte, steht im Vorschlag dort, wo der Planer sie im
+// laufenden Plan hinsetzt: hinter ihrem Jahrgang, ohne ihn vor den Zeilen ohne Klasse am Schluss.
+// Den Vermerk „nur Rückgabe" belegt der Server danach auch in ihrer Zeile vor.
+func TestLMFPlanReihenfolgeVorgabe_NeueKlasseHinterIhremJahrgang(t *testing.T) {
+	st := repository.LMFPlanStand{Zeilen: []repository.LMFPlanZeile{
+		{Klassen: []string{"10R1"}},
+		{Klassen: []string{"06F1"}},
+		{Klassen: []string{"06F2"}},
+		{Klassen: []string{"06G1"}},
+		{Klassen: []string{"05F1"}},
+		{Klassen: []string{}, Vermerk: "Nachzügler"},
+		{Klassen: []string{}, Vermerk: "Aufräumen"},
+	}}
+	klassen := []repository.KlasseImPlan{
+		{Name: "10R1", Jahrgang: 10, Abschluss: true},
+		{Name: "10R2", Jahrgang: 10, Abschluss: true},
+		{Name: "08G1", Jahrgang: 8},
+		{Name: "06F1", Jahrgang: 6},
+		{Name: "06F2", Jahrgang: 6},
+		{Name: "06F3", Jahrgang: 6},
+		{Name: "06G1", Jahrgang: 6},
+		{Name: "05F1", Jahrgang: 5},
+	}
+	v := LMFPlanReihenfolgeVorgabe(repository.LMFTerminRueckgabe, []int{5}, true, st, klassen)
+	BelegeVermerkNurRueckgabeVor(v.Zeilen, []string{"10R1", "10R2"})
+	ist := make([]string, 0, len(v.Zeilen))
+	for _, z := range v.Zeilen {
+		ist = append(ist, strings.Join(z.Klassen, "+")+"|"+z.Vermerk)
+	}
+	will := []string{
+		"10R1|nur Rückgabe", "10R2|nur Rückgabe", "06F1|", "06F2|", "06F3|", "06G1|", "05F1|", "08G1|",
+		"|Nachzügler", "|Aufräumen",
+	}
+	if diff := cmp.Diff(will, ist); diff != "" {
+		t.Errorf("LMFPlanReihenfolgeVorgabe mit neuen Klassen (-erwartet +ist):\n%s", diff)
+	}
+}
+
+// Der Planer im Browser (nachbarZeile) und der Vorschlag des Servers wählen für eine neue Klasse
+// dieselbe Stelle; sonst stünde sie im Vorschlag anders als im laufenden Plan.
+func TestLMFPlanNachbarZeile_GemeinsameFaelle(t *testing.T) {
+	roh, err := os.ReadFile("../../frontend/src/lib/components/lmfplan/lmfplanZeilen.faelle.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pruefung struct {
+		Faelle []struct {
+			Klasse  string     `json:"klasse"`
+			Zeilen  [][]string `json:"zeilen"`
+			Nachbar int        `json:"nachbar"`
+		} `json:"faelle"`
+	}
+	if err := json.Unmarshal(roh, &pruefung); err != nil {
+		t.Fatal(err)
+	}
+	if len(pruefung.Faelle) < 15 {
+		t.Fatalf("%d Fälle, erwartet mindestens 15: liest der Test noch lmfplanZeilen.faelle.json?", len(pruefung.Faelle))
+	}
+	for _, f := range pruefung.Faelle {
+		zeilen := make([]repository.LMFPlanZeile, 0, len(f.Zeilen))
+		for _, k := range f.Zeilen {
+			zeilen = append(zeilen, repository.LMFPlanZeile{Klassen: k})
+		}
+		if ist := lmfPlanNachbarZeile(zeilen, f.Klasse); ist != f.Nachbar {
+			t.Errorf("lmfPlanNachbarZeile(%v, %q) = %d, erwartet %d", f.Zeilen, f.Klasse, ist, f.Nachbar)
+		}
 	}
 }
 

@@ -1,0 +1,55 @@
+{
+	"_zweck": "Geteilte Prüffälle zur Nachbar-Regel des LMF-Plans: hinter welche Zeile eine neue Klasse kommt (-1: an den Anfang). „zeilen“ nennt je Zeile ihre Klassen, [] ist eine Zeile ohne Klasse. lmfplanZeilen.test.js (Planer, nachbarZeile) und lmf_plan_reihenfolge_test.go (Vorschlag des Servers, lmfPlanNachbarZeile) lesen diese Datei; rechnete eine Seite anders, stünde dieselbe neue Klasse im Vorschlag an einer anderen Stelle als im laufenden Plan.",
+	"faelle": [
+		{
+			"klasse": "06F3",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], ["06G1"], ["05F1"]],
+			"nachbar": 3
+		},
+		{
+			"klasse": "06H1",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], ["06G1"], ["05F1"]],
+			"nachbar": 4
+		},
+		{
+			"klasse": "10R3",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], ["06G1"], ["05F1"]],
+			"nachbar": 0
+		},
+		{
+			"klasse": "5f2",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], ["06G1"], ["05F1"]],
+			"nachbar": 5
+		},
+		{
+			"klasse": "08G1",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], ["06G1"], ["05F1"]],
+			"nachbar": 5
+		},
+		{
+			"klasse": "ET1",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], ["06G1"], ["05F1"]],
+			"nachbar": 5
+		},
+		{
+			"klasse": "08G1",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], [], ["05F1"], [], []],
+			"nachbar": 5
+		},
+		{
+			"klasse": "E1",
+			"zeilen": [["10R1", "10R2"], ["09H1"], ["06F1"], ["06F2"], ["06G1"], ["05F1"], [], []],
+			"nachbar": 5
+		},
+		{ "klasse": "05G1", "zeilen": [[]], "nachbar": -1 },
+		{ "klasse": "05G1", "zeilen": [], "nachbar": -1 },
+		{ "klasse": "06F3", "zeilen": [["ET1"], ["06F1"], ["12T", "ET2"], ["06F2"]], "nachbar": 3 },
+		{ "klasse": "06F3", "zeilen": [["06F1"], [" 6f2 "], ["06G1"]], "nachbar": 1 },
+		{ "klasse": "06 F3", "zeilen": [["06F1"], ["06F2"], ["06G1"]], "nachbar": 1 },
+		{ "klasse": "06\u00a0F3", "zeilen": [["06F1"], ["06F2"], ["06G1"]], "nachbar": 1 },
+		{ "klasse": "\u00a006F3", "zeilen": [["06F1"], ["06F2"], ["06G1"]], "nachbar": 1 },
+		{ "klasse": "006F3", "zeilen": [["06F1"], ["06F2"], ["06G1"]], "nachbar": 1 },
+		{ "klasse": "123", "zeilen": [["12F1"], ["11F1"]], "nachbar": 0 },
+		{ "klasse": "10ra", "zeilen": [["10R1"], ["10RA"], ["10G1"]], "nachbar": 1 }
+	]
+}
