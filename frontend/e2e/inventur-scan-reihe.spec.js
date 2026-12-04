@@ -5,7 +5,8 @@ import {
 	querySQL,
 	uniqueSuffix,
 	scanneWieScanner,
-	menuepunkt
+	menuepunkt,
+	bewegungVorbei
 } from './helpers.js';
 
 /** @param {string[]} barcodes */
@@ -36,6 +37,7 @@ async function starteInventur(page, suffix, barcodes) {
 	await menuepunkt(page, 'Inventur').click();
 	await page.getByRole('button', { name: 'Inventur starten' }).click();
 	await page.getByText('Nur bestimmte Signatur').click();
+	await bewegungVorbei(page.getByRole('dialog'));
 	await page.getByLabel('Signatur auswählen').fill(`E2E-INVR-${suffix}`);
 	await page.getByRole('button', { name: 'Starten', exact: true }).click();
 	const feld = page.getByPlaceholder('Barcode scannen …');

@@ -757,3 +757,27 @@ export async function pdfImFenster(page, ausloeser) {
 	}
 	return readFileSync(await datei.path());
 }
+
+/**
+ * Wartet, bis in `bereich` nichts mehr gleitet: Das Feld zur Signatur im Dialog „Inventur starten“
+ * und die Rückmeldung zum Scan schieben beim Hereingleiten (in:slide) die Knöpfe darunter mit, und
+ * ein Klick in die Bewegung lässt die Maus neben dem Knopf los, ohne etwas auszulösen. Zwei
+ * Bildwechsel abwarten: Svelte startet die Bewegung erst im onfinish einer Platzhalter-Animation
+ * von 0 ms. Endlose Bewegungen wie ein Ladekreis zählen nicht.
+ * @param {import('@playwright/test').Locator} bereich
+ */
+export async function bewegungVorbei(bereich) {
+	await bereich.evaluate(
+		(el) =>
+			new Promise((weiter) =>
+				requestAnimationFrame(() =>
+					requestAnimationFrame(() => {
+						const laufend = el
+							.getAnimations({ subtree: true })
+							.filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+						Promise.all(laufend.map((a) => a.finished.catch(() => {}))).then(weiter);
+					})
+				)
+			)
+	);
+}

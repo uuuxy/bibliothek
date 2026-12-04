@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, querySQL, uniqueSuffix, menuepunkt, apiPost } from './helpers.js';
+import {
+	uiLogin,
+	seedSQL,
+	querySQL,
+	uniqueSuffix,
+	menuepunkt,
+	apiPost,
+	bewegungVorbei
+} from './helpers.js';
 
 // Im Regal stehen zwei erwartete Bücher, dazu ein gesperrtes und eines, das laut Programm
 // verliehen ist. Das gesperrte erwartet der Abschluss nicht: Gescannt zählt es nicht als gefunden.
@@ -37,6 +45,7 @@ test('Inventur: Zählung wie beim Abschluss, ein verliehenes Buch wird zurückge
 		await menuepunkt(page, 'Inventur').click();
 		await page.getByRole('button', { name: 'Inventur starten' }).click();
 		await page.getByText('Nur bestimmte Signatur').click();
+		await bewegungVorbei(page.getByRole('dialog'));
 		await page.getByLabel('Signatur auswählen').fill(signatur);
 		await page.getByRole('button', { name: 'Starten', exact: true }).click();
 		const fortschritt = page.getByText(/^\s*\d+ von \d+\s*erfasst\s*$/);
@@ -124,6 +133,7 @@ test('Inventur: Ein Buch, das während der Inventur zurückkommt, gilt nicht als
 		await menuepunkt(page, 'Inventur').click();
 		await page.getByRole('button', { name: 'Inventur starten' }).click();
 		await page.getByText('Nur bestimmte Signatur').click();
+		await bewegungVorbei(page.getByRole('dialog'));
 		await page.getByLabel('Signatur auswählen').fill(signatur);
 		await page.getByRole('button', { name: 'Starten', exact: true }).click();
 		const fortschritt = page.getByText(/^\s*\d+ von \d+\s*erfasst\s*$/);
@@ -179,6 +189,7 @@ test('Inventur: Der Grund über der Liste wird als Meldung vorgelesen', async ({
 		await menuepunkt(page, 'Inventur').click();
 		await page.getByRole('button', { name: 'Inventur starten' }).click();
 		await page.getByText('Nur bestimmte Signatur').click();
+		await bewegungVorbei(page.getByRole('dialog'));
 		await page.getByLabel('Signatur auswählen').fill(signatur);
 		await page.getByRole('button', { name: 'Starten', exact: true }).click();
 
