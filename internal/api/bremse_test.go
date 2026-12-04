@@ -83,6 +83,45 @@ func TestAnfrageBremse_LiveLeitungZaehltMit(t *testing.T) {
 	}
 }
 
+// Die Programmdateien der Oberfläche zählen nicht: Ein Browser ohne sie holt beim ersten Öffnen
+// Dutzende auf einmal, und die Anmeldeseite kam so auf 51 Anfragen in einer Sekunde.
+func TestAnfrageBremse_ProgrammdateienSindAusgenommen(t *testing.T) {
+	if got := schickeNAnfragen(t, "/assets/index-DsKwoHU3.js", 40); got != 0 {
+		t.Fatalf("/assets/: %d Anfragen mit 429, erwartet 0 (Programmdateien sind von der Bremse ausgenommen)", got)
+	}
+	// Gegenprobe: Die Startseite selbst bleibt gebremst.
+	if got := schickeNAnfragen(t, "/index.html", 40); got == 0 {
+		t.Fatal("/index.html: 0 Anfragen mit 429, erwartet mehr als 0 (nur /assets/ ist ausgenommen)")
+	}
+}
+
+// Nur die Anfragebremse nennt eine Wartezeit: Mit ihr schickt die Oberfläche die Anfrage still noch
+// einmal (anfrageBremse.js). Die Bremse der Anmeldung nennt keine, ihre Meldung kommt gleich an.
+func TestBremsen_NurDieAnfragebremseNenntEineWartezeit(t *testing.T) {
+	bremse := anfrageBremse(1, nil)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	var letzte *httptest.ResponseRecorder
+	for i := 0; i < 3; i++ {
+		letzte = httptest.NewRecorder()
+		bremse.ServeHTTP(letzte, httptest.NewRequest(http.MethodGet, "/api/titel", nil))
+	}
+	if got := letzte.Header().Get("Retry-After"); letzte.Code != http.StatusTooManyRequests || got != "1" {
+		t.Errorf("Bremse der Anfragen: Status %d, Retry-After %q, erwartet 429 und \"1\"", letzte.Code, got)
+	}
+
+	proxys := clientip.NewErmittler(nil)
+	var b anmeldeBremse
+	scheitereNMal(t, &b, proxys, "127.0.0.1:5000", "", maxAnmeldeFehlversucheJeAdresse)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/login", nil)
+	req.RemoteAddr = "127.0.0.1:5000"
+	proxys.Middleware(b.schuetze(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+	}))).ServeHTTP(rec, req)
+	if got := rec.Header().Get("Retry-After"); rec.Code != http.StatusTooManyRequests || got != "" {
+		t.Errorf("Bremse der Anmeldung: Status %d, Retry-After %q, erwartet 429 ohne Wartezeit", rec.Code, got)
+	}
+}
+
 // Hinter einem vertrauten Proxy haben zwei echte Aufrufer getrennte Zähler für Fehlversuche.
 // Zählte die Bremse an r.RemoteAddr, also an der Adresse des Proxys, sperrten die Fehlversuche
 // irgendeines Nutzers alle aus.

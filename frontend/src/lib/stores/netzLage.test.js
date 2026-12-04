@@ -48,6 +48,23 @@ describe('netzLage', () => {
 		await vi.waitFor(() => expect(netz.offline).toBe(true));
 	});
 
+	it('eine Abweisung der Anfragebremse heißt nicht offline: Die Probe fragt noch einmal', async () => {
+		vi.useFakeTimers();
+		try {
+			browserMeldet(false);
+			vi.mocked(fetch)
+				.mockResolvedValueOnce(new Response('{}', { status: 429, headers: { 'Retry-After': '1' } }))
+				.mockResolvedValue(new Response('ok'));
+			const netz = await lade();
+			await vi.advanceTimersByTimeAsync(1500);
+
+			expect(fetch).toHaveBeenCalledTimes(2);
+			expect(netz.offline).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('Browser meldet online: es wird nicht gemessen', async () => {
 		browserMeldet(true);
 		const netz = await lade();

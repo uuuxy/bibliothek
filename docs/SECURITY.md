@@ -88,7 +88,11 @@ Anmeldung prüft allein der Mailserver; ist er nicht erreichbar, kann sich niema
   vervielfachen; geprüft wird sie erst nach dem Vorrat der Anmeldung, damit ein Gerät außer Takt
   den anderen hinter derselben IP nichts wegnimmt.
   Ausgenommen sind `/api/images/cover`, `/uploads/` und `/api/barcode` — ein Seitenaufruf
-  lädt dutzende Bilder gleichzeitig. Der Aufbau der Live-Leitung (`/events`) zählt mit, und
+  lädt dutzende Bilder gleichzeitig — und die Programmdateien unter `/assets/`: Ein Browser ohne
+  sie holt beim ersten Öffnen Dutzende auf einmal (gemessen 45 der 51 Anfragen der Anmeldeseite).
+  Die Abweisung trägt `Retry-After: 1`; die Oberfläche schickt eine so abgewiesene Anfrage still
+  noch einmal, nach 1, 2 und 4 Sekunden (`frontend/src/lib/utils/anfrageBremse.js`). Die Bremsen der
+  Anmeldung nennen keine Wartezeit, ihre Meldung kommt sofort. Der Aufbau der Live-Leitung (`/events`) zählt mit, und
   offen hält ein Konto höchstens 20 Ströme, alle Konten zusammen höchstens 1000
   (`internal/sse/sse.go`, darüber 429): Jeder Strom prüft alle 15 Sekunden die Anmeldung in der
   Datenbank. Die Ausnahme gilt der **Auslieferung**; der teure Zweig des Cover-Proxys (fremder Download)
