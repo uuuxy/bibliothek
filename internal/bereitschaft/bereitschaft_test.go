@@ -72,6 +72,9 @@ func lageEingerichtet() Lage {
 		BescheidFehlend: []string{},
 		// Schlüssel und Bestand: geprüft, beide Spalten lesbar.
 		SchluesselProbe: &repository.SchluesselProbe{Geprueft: 2},
+		// Ordner: beide beschreibbar.
+		SchreibprobeCover:   &Schreibprobe{Ordner: "/app/uploads"},
+		SchreibprobeBackups: &Schreibprobe{Ordner: "/app/backups"},
 	}
 }
 
@@ -136,6 +139,27 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			bereich:  "Auslagerung der Backups",
 			stufe:    StufeKritisch,
 			enthaelt: "S3_BUCKET",
+		},
+		{
+			name:     "Ordner der Cover gehört root",
+			aendere:  func(l *Lage) { l.SchreibprobeCover.Grund = "permission denied" },
+			bereich:  "Schreibrecht in den Ordnern",
+			stufe:    StufeKritisch,
+			enthaelt: "chown -R appuser:appuser /app/uploads.",
+		},
+		{
+			name:     "Ordner der Backups gehört root",
+			aendere:  func(l *Lage) { l.SchreibprobeBackups.Grund = "permission denied" },
+			bereich:  "Schreibrecht in den Ordnern",
+			stufe:    StufeKritisch,
+			enthaelt: "/app/backups (permission denied)",
+		},
+		{
+			name:     "Schreibprobe nicht erhoben",
+			aendere:  func(l *Lage) { l.SchreibprobeCover = nil },
+			bereich:  "Schreibrecht in den Ordnern",
+			stufe:    StufeWarnung,
+			enthaelt: "Nicht erhoben",
 		},
 		{
 			name: "Schlüssel passt nicht zum Bestand",
