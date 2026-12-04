@@ -2045,7 +2045,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('191_inventur_signatur_genau.sql'),
 ('192_nachbuch_meldungen_ohne_person.sql'),
 ('193_warenkorb.sql'),
-('194_ehemalige_aus_littera.sql')
+('194_ehemalige_aus_littera.sql'),
+('195_kein_cover_einmal_neu_fragen.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
