@@ -44,10 +44,10 @@ func IstAusgelassenImLMFPlan(art string, eingang []int, k repository.KlasseImPla
 
 // LMFPlanReihenfolgeVorgabe baut die Reihenfolge, mit der ein neuer Plan beginnt: das Vorjahr,
 // wenn es eines gibt, ergänzt um Klassen, die inzwischen neu sind, jede hinter ihrem Jahrgang
-// (lmfPlanNachbarZeile); sonst die Regel. Klassen ohne Schüler fallen aus dem Vorjahr heraus,
-// wie beim Abgleich nach dem Import (zeileMitSchuelern); kommt eine „7G6" wieder, setzt der
-// Abgleich sie hinter ihren Jahrgang. Beim Ausgabe-Plan kommen nur die Eingangsjahrgänge in die
-// Reihenfolge, alle anderen Klassen stehen unter den ausgelassenen.
+// (lmfPlanNachbarZeile); sonst die Regel. Klassen ohne Schüler fallen aus dem Vorjahr heraus
+// (behalteKlassen); kommt eine „7G6" wieder, setzt der Abgleich sie hinter ihren Jahrgang. Beim
+// Ausgabe-Plan kommen nur die Eingangsjahrgänge in die Reihenfolge, alle anderen Klassen stehen
+// unter den ausgelassenen.
 func LMFPlanReihenfolgeVorgabe(art string, eingang []int, vorjahr bool, stand repository.LMFPlanStand, klassen []repository.KlasseImPlan) LMFPlanReihenfolge {
 	v := LMFPlanReihenfolge{Quelle: lmfPlanQuelleRegel, Zeilen: []repository.LMFPlanZeile{}, Ausgelassen: []string{}}
 	bekannt := map[string]bool{}
@@ -151,12 +151,12 @@ func IstLMFPlanVorbei(stand repository.LMFPlanStand, jetzt time.Time) bool {
 }
 
 // uebernehmeVorjahr setzt Zeilen und ausgelassene Klassen des Vorjahrs ein, ohne Datum, Stunde
-// und „fest"; Klassen ohne Schüler fallen heraus (zeileMitSchuelern). Jede übernommene Klasse
+// und „fest"; Klassen ohne Schüler fallen heraus (behalteKlassen). Jede übernommene Klasse
 // steht danach in bekannt.
 func (v *LMFPlanReihenfolge) uebernehmeVorjahr(stand repository.LMFPlanStand, klassen []repository.KlasseImPlan, bekannt map[string]bool) {
 	mitSchuelern := lmfPlanKlassenMitSchuelern(klassen)
 	for _, z := range stand.Zeilen {
-		z, _, bleibt := zeileMitSchuelern(repository.LMFPlanZeile{Klassen: z.Klassen, Vermerk: z.Vermerk}, mitSchuelern)
+		z, _, bleibt := behalteKlassen(repository.LMFPlanZeile{Klassen: z.Klassen, Vermerk: z.Vermerk}, mitSchuelern)
 		if !bleibt {
 			continue
 		}

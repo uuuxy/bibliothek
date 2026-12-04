@@ -114,14 +114,16 @@ eine Klasse ohne aktive Schüler verschwindet von selbst aus jeder Liste — der
 markiert sie „ohne Schüler" (`klassen` = Klassen mit Schülern in der GET-Antwort). **Nach jedem
 LUSD-Import passt der Server den neuesten Plan jeder Art selbst an** (`service.GleicheLMFPlaeneAb`),
 und das gilt sofort, ohne „Plan speichern": Eine neue Klasse kommt hinter ihren Jahrgang, eine
-Klasse ohne Schüler fällt heraus und eine Zeile ohne übrige Klasse mit ihr; eine Zeile ohne
-Klasse („Aufräumen") bleibt. Draußen bleibt, was die Regel der Art oder der Plan auslässt. Eine
+Klasse, die der Import geleert hat, fällt heraus und eine Zeile ohne übrige Klasse mit ihr; eine
+Zeile ohne Klasse („Aufräumen") bleibt. Eine Klasse, die schon vor dem Import keine Schüler hatte,
+bleibt ebenso: „Andere Klasse eintragen" ist für Klassen, die es noch nicht gibt. Draußen bleibt, was die Regel der Art oder der Plan auslässt. Eine
 feste Zeile bleibt, wie sie ist, die übrigen fließen um sie herum. Der Weg ist derselbe wie bei
 „Plan speichern" (`service.SchreibeLMFPlan`: Zeiten, bei einem veröffentlichten Plan die Fristen,
 das Signal an offene Planer); jede Änderung steht im Protokoll (`LMF_PLAN_ABGEGLICHEN`).
 Verglichen wird wie im Planer: „05A" und „5a" sind dieselbe Klasse. Hat der Plan begonnen
-(frühester Termin heute oder früher), bleibt er unangetastet, sonst wanderten vergangene
-Termine; dann setzt der Planer eine Klasse ohne Zeile beim Öffnen hinter ihren Jahrgang
+(frühester Termin heute oder früher) oder rückte die Anpassung seinen Beginn dorthin (beim
+Rückgabe-Plan rechnet die Verteilung vom Ende rückwärts), bleibt er unangetastet, sonst wanderten
+vergangene Termine; dann setzt der Planer eine Klasse ohne Zeile beim Öffnen hinter ihren Jahrgang
 (`lmfplanEinplanen.js`), gespeichert ist sie erst mit „Plan speichern". Scheitert die
 Anpassung, bleibt der Import gültig und der Fehler wird gemeldet; der nächste Import holt sie
 nach. Fällt ein ganzer Jahrgang heraus, etwa wenn zwischen Versetzung und Import der neuen
@@ -141,8 +143,7 @@ Sommerferien kommen aus der Tabelle in `internal/pkg/lmfplan/sommerferien.go` (K
 Test erinnert vor dem Ende).
 
 Der **Vorschlag** für den nächsten Plan ist die Reihenfolge des Vorjahres (Klassennamen bleiben,
-die Versetzung verschiebt Schüler); Klassen ohne Schüler fallen heraus wie beim Abgleich nach dem
-Import, und eine neue Klasse steht darin hinter ihrem Jahrgang wie im
+die Versetzung verschiebt Schüler); Klassen ohne Schüler fallen heraus, und eine neue Klasse steht darin hinter ihrem Jahrgang wie im
 Planer (`service.lmfPlanNachbarZeile` und `nachbarZeile` in `lmfplanZeilen.js` prüfen dieselben
 Fälle, `lmfplanZeilen.faelle.json`). Ohne Vorjahr Abschlussklassen zuerst, dann Jahrgang
 absteigend. Jahrgang ab 11 oder ohne Ziffer gilt als Oberstufe und bleibt draußen;

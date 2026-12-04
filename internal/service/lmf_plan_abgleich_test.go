@@ -1,6 +1,7 @@
 package service
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -12,9 +13,9 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-// Der Abgleich nach dem Import: Klassen ohne Schüler fallen aus den Zeilen, die fließen, eine Zeile
-// ohne übrige Klasse fällt mit, eine Zeile ohne Klasse bleibt. Eine feste Zeile bleibt, wie sie ist,
-// und ihr Platz bleibt bei ihr. Eine neue Klasse kommt hinter ihren Jahrgang; was draußen steht oder
+// Der Abgleich nach dem Import: Klassen, die der Import geleert hat, fallen aus den Zeilen, die
+// fließen, eine Zeile ohne übrige Klasse fällt mit, eine Zeile ohne Klasse bleibt. Eine feste Zeile
+// bleibt, wie sie ist, und ihr Platz bleibt bei ihr. Eine neue Klasse kommt hinter ihren Jahrgang; was draußen steht oder
 // die Regel der Art auslässt, kommt nicht in eine Zeile.
 func TestGleicheAb_NimmtHerausUndPlantEin(t *testing.T) {
 	fest := &lmfplan.Platz{Datum: time.Date(2027, 6, 21, 0, 0, 0, 0, schulzeit.Zone()), Stunde: 2}
@@ -38,7 +39,10 @@ func TestGleicheAb_NimmtHerausUndPlantEin(t *testing.T) {
 		{Name: "08G2", Jahrgang: 8},                 // neu
 		{Name: "Q1", Jahrgang: 99, Oberstufe: true}, // neu, die Rückgabe lässt sie aus
 	}
-	eingeplant, herausgenommen := e.gleicheAb(repository.LMFTerminRueckgabe, []int{5}, klassen)
+	// Vor dem Import hatten 10R2, 09H1 und 07G1 Schüler; der Import hat sie geleert.
+	vorher := append(slices.Clone(klassen), repository.KlasseImPlan{Name: "10R2", Jahrgang: 10},
+		repository.KlasseImPlan{Name: "09H1", Jahrgang: 9}, repository.KlasseImPlan{Name: "07G1", Jahrgang: 7})
+	eingeplant, herausgenommen := e.gleicheAb(repository.LMFTerminRueckgabe, []int{5}, klassen, vorher)
 
 	if want := []string{"08G2"}; !cmp.Equal(eingeplant, want) {
 		t.Errorf("gleicheAb eingeplant = %v, erwartet %v", eingeplant, want)
@@ -83,7 +87,7 @@ func TestGleicheAb_AusgabeNurEingangsjahrgaenge(t *testing.T) {
 		{Name: "05B", Jahrgang: 5},
 		{Name: "07C", Jahrgang: 7},
 	}
-	eingeplant, herausgenommen := e.gleicheAb(repository.LMFTerminAusgabe, []int{5}, klassen)
+	eingeplant, herausgenommen := e.gleicheAb(repository.LMFTerminAusgabe, []int{5}, klassen, klassen)
 	if want := []string{"05B"}; !cmp.Equal(eingeplant, want) || len(herausgenommen) != 0 {
 		t.Errorf("gleicheAb = %v, %v, erwartet %v und nichts herausgenommen", eingeplant, herausgenommen, want)
 	}
@@ -101,7 +105,7 @@ func TestGleicheAb_OhneAenderung(t *testing.T) {
 	}
 	klassen := []repository.KlasseImPlan{{Name: "06B", Jahrgang: 6}, {Name: "E1", Jahrgang: 99, Oberstufe: true}}
 	vorher := []repository.LMFPlanZeile{{Klassen: []string{"6b"}}, {Klassen: []string{}, Vermerk: "Nachzügler"}}
-	eingeplant, herausgenommen := e.gleicheAb(repository.LMFTerminRueckgabe, nil, klassen)
+	eingeplant, herausgenommen := e.gleicheAb(repository.LMFTerminRueckgabe, nil, klassen, klassen)
 	if len(eingeplant)+len(herausgenommen) != 0 {
 		t.Errorf("gleicheAb = %v, %v, erwartet keine Änderung", eingeplant, herausgenommen)
 	}
@@ -185,5 +189,66 @@ func TestLMFPlanEntwurfAus(t *testing.T) {
 	kaputt.Zeilen = []repository.LMFPlanZeile{{Position: 7, Fest: true, Datum: "kein Datum"}}
 	if _, err := lmfPlanEntwurfAus(kaputt); err == nil || !strings.Contains(err.Error(), "zeile 7") {
 		t.Errorf("lmfPlanEntwurfAus mit unlesbarem festem Datum: Fehler %v, erwartet einen, der Zeile 7 nennt", err)
+	}
+}
+
+// „Andere Klasse eintragen“ ist für eine Klasse, die es noch nicht gibt: Sie hat vor dem Import keine
+// Schüler und danach auch nicht. Der Abgleich nimmt nur heraus, was der Import geleert hat, auch wenn
+// die Zeile die Klasse anders schreibt („6b“ für „06B“).
+func TestGleicheAb_NimmtNurGeleerteKlassenHeraus(t *testing.T) {
+	e := LMFPlanEntwurf{
+		Zeilen: []repository.LMFPlanZeile{
+			{Klassen: []string{"07G1"}},
+			{Klassen: []string{"07G9"}, Vermerk: "neue Klasse"},
+			{Klassen: []string{"6b", "06C"}},
+		},
+		Fest: []*lmfplan.Platz{nil, nil, nil},
+	}
+	vorher := []repository.KlasseImPlan{{Name: "07G1", Jahrgang: 7}, {Name: "06B", Jahrgang: 6}, {Name: "06C", Jahrgang: 6}}
+	klassen := []repository.KlasseImPlan{{Name: "07G1", Jahrgang: 7}, {Name: "06C", Jahrgang: 6}}
+	eingeplant, herausgenommen := e.gleicheAb(repository.LMFTerminRueckgabe, nil, klassen, vorher)
+	if len(eingeplant) != 0 || !cmp.Equal(herausgenommen, []string{"6b"}) {
+		t.Errorf("gleicheAb = %v, %v, erwartet nichts eingeplant und 6b herausgenommen", eingeplant, herausgenommen)
+	}
+	want := []repository.LMFPlanZeile{
+		{Klassen: []string{"07G1"}},
+		{Klassen: []string{"07G9"}, Vermerk: "neue Klasse"},
+		{Klassen: []string{"06C"}},
+	}
+	if d := cmp.Diff(want, e.Zeilen); d != "" {
+		t.Errorf("gleicheAb Zeilen (-erwartet +ist):\n%s", d)
+	}
+
+	// Ohne die Klassen vor dem Import (Lesefehler) nimmt der Abgleich keine heraus.
+	e.Zeilen, e.Fest = append(e.Zeilen, repository.LMFPlanZeile{Klassen: []string{"05X"}}), append(e.Fest, nil)
+	if _, heraus := e.gleicheAb(repository.LMFTerminRueckgabe, nil, klassen, nil); len(heraus) != 0 {
+		t.Errorf("ohne die Klassen vor dem Import herausgenommen: %v", heraus)
+	}
+}
+
+// Rückt die Anpassung den Beginn auf heute oder früher, gilt der Plan als begonnen; maßgeblich ist der
+// Kalendertag in der Zeit der Schule, auch für den frühesten Platz der Verteilung.
+func TestLMFPlanBegaenneSchon(t *testing.T) {
+	e := LMFPlanEntwurf{Plan: repository.LMFPlan{ErsterTag: "2027-06-24"}}
+	plaetze := []lmfplan.Platz{
+		{Datum: time.Date(2027, 6, 24, 0, 0, 0, 0, schulzeit.Zone()), Stunde: 1},
+		{Datum: time.Date(2027, 6, 23, 0, 0, 0, 0, schulzeit.Zone()), Stunde: 6},
+	}
+	faelle := []struct {
+		jetzt time.Time
+		want  bool
+	}{
+		{time.Date(2027, 6, 22, 12, 0, 0, 0, schulzeit.Zone()), false},
+		{time.Date(2027, 6, 23, 14, 0, 0, 0, schulzeit.Zone()), true},
+		// 22:30 Uhr UTC am 22. Juni ist in der Schule schon der 23.
+		{time.Date(2027, 6, 22, 22, 30, 0, 0, time.UTC), true},
+	}
+	for _, f := range faelle {
+		if got := lmfPlanBegaenneSchon(e, plaetze, f.jetzt); got != f.want {
+			t.Errorf("lmfPlanBegaenneSchon(%v) = %v, erwartet %v", f.jetzt, got, f.want)
+		}
+	}
+	if lmfPlanBegaenneSchon(e, plaetze[:1], time.Date(2027, 6, 23, 14, 0, 0, 0, schulzeit.Zone())) {
+		t.Error("Beginn am 24., heute der 23.: lmfPlanBegaenneSchon = true, erwartet false")
 	}
 }
