@@ -22,7 +22,7 @@ const meldungZuVieleAnfragen = "Zu viele Anfragen in kurzer Zeit. Bitte einen Mo
 // Anmeldungen holt, um die Grenze je Anmeldung zu vervielfachen.
 const anmeldungenJeAdresse = 10
 
-// anfragenJeSekundeVorgabe ist die Grenze je Anmeldung im Betrieb, großzügig bemessen: Gemessen
+// anfragenJeSekundeVorgabe ist die Grenze je Anmeldung ohne RATE_LIMIT, großzügig bemessen: Gemessen
 // braucht eine Theke höchstens 27 Anfragen in einer Sekunde (ARCHITEKTUR 10.3).
 const anfragenJeSekundeVorgabe = 100
 
@@ -100,16 +100,15 @@ func absender(r *http.Request, anmeldung *auth.Anmeldung, adresse string) string
 	return "adresse " + adresse
 }
 
-// anfragenJeSekundeAusUmgebung liefert, wie viele Anfragen je Anmeldung und Sekunde durchgehen.
+// anfragenJeSekundeAusUmgebung liefert, wie viele Anfragen je Anmeldung und Sekunde durchgehen:
+// RATE_LIMIT aus der .env, ohne ihn anfragenJeSekundeVorgabe.
 //
-// Im Betrieb gilt anfragenJeSekundeVorgabe. RATE_LIMIT setzt einen anderen nur für die
-// E2E-Suite: Ein Browser an einer Adresse läuft dort ohne menschliche Pausen durch alle
-// Abläufe, und jeder Seitenaufruf löst mehrere Anfragen aus. Der Wert macht den Testlauf
-// verlässlich, statt ihn an einem Zufall scheitern zu lassen.
+// Über RATE_LIMIT stellt der Betrieb die Grenze ohne Codeänderung um, wenn es eng wird; sie gilt
+// ab dem nächsten Start. Die E2E-Suite setzt so einen höheren Wert, weil ein Browser dort ohne
+// menschliche Pausen durch alle Abläufe läuft.
 //
 // Nicht an APP_ENV gekoppelt: Eine Grenze, die sich je nach Umgebung selbst verstellt, ist in
-// dem Moment weg, in dem jemand APP_ENV falsch setzt. So steht der abweichende Wert sichtbar
-// in docker-compose.local.yml und nirgends sonst.
+// dem Moment weg, in dem jemand APP_ENV falsch setzt.
 func anfragenJeSekundeAusUmgebung() int {
 	roh := os.Getenv("RATE_LIMIT")
 	if roh == "" {
