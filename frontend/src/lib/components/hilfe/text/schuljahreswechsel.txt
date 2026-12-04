@@ -27,18 +27,19 @@
 - Zeile davor einfügen, Zeile ohne Klasse anhängen: Eine Zeile wie „Bücher setzen“.
 - Datum und Stunde festlegen: Gibt der Klasse einen festen Platz. „Festen Platz lösen“ nimmt ihn zurück.
 - Klasse aus dem Plan nehmen, Zeile entfernen: Im Menü der Zeile.
-* Einen neuen Plan schlägt das Programm selbst vor: die Reihenfolge vom letzten Mal. Jede neue Klasse, in der Schüler sind, steht darin hinter der letzten Klasse desselben Jahrgangs und Zweigs. Beim ersten Mal kommen die Abschlussklassen zuerst, dann die Jahrgänge vom höchsten zum niedrigsten.
+* Einen neuen Plan schlägt das Programm selbst vor: die Reihenfolge vom letzten Mal, ohne Klassen, in denen keine Schüler mehr sind. Jede neue Klasse, in der Schüler sind, steht darin hinter der letzten Klasse desselben Jahrgangs und Zweigs. Beim ersten Mal kommen die Abschlussklassen zuerst, dann die Jahrgänge vom höchsten zum niedrigsten.
 * Beim Büchertausch bleibt die Oberstufe draußen, bei der Bücherausgabe jede Klasse außer den Eingangsjahrgängen (Einstellungen › Ausleihe & Fristen).
 * „nur Rückgabe“ trägt das Programm bei Klassen ein, die nur abgeben: Abschlussklassen und Klassen, die im nächsten Schuljahr neu gebildet werden. Du kannst es ändern.
 * Feste Plätze übernimmt der Vorschlag fürs nächste Jahr nicht.
 ## Klassen einplanen | Schuljahreswechsel › Reihenfolge | edit_books
 ~ noch nicht im Plan, neue Klasse, ohne Schüler, Oberstufe
 @ karte planeinplanen
-- Neu eingeplant: Neue Klassen setzt das Programm beim Öffnen selbst ein, hinter die letzte Klasse desselben Jahrgangs und Zweigs. Gespeichert sind sie erst mit „Plan speichern“.
+- Neu eingeplant: Hat der Plan schon begonnen, setzt das Programm neue Klassen beim Öffnen ein, hinter die letzte Klasse desselben Jahrgangs und Zweigs. Gespeichert sind sie erst mit „Plan speichern“.
 - Oberstufe einplanen: Holt beim Büchertausch alle Klassen der Oberstufe in den Plan. Ohne Klick bleibt sie draußen.
 - Andere Klasse eintragen: Für eine Klasse, die es noch nicht gibt. „In den Plan“ setzt sie ein.
 - Eine Klasse bleibt draußen, … Klassen bleiben draußen: Zeigt, wer bewusst nicht im Plan steht.
 * Eine Klasse, die du aus dem Plan nimmst, steht bis zum Speichern unter „Noch nicht im Plan“. Ein Klick setzt sie wieder ein.
+* Nach jedem LUSD-Import passt das Programm den Plan selbst an, solange sein erster Termin noch nicht da ist: Neue Klassen kommen hinter ihren Jahrgang, Klassen ohne Schüler fallen heraus. Das gilt sofort, ohne Speichern. Feste Plätze bleiben, wie sie sind. Was es geändert hat, steht im Verwaltungsprotokoll.
 * „ohne Schüler“ heißt: In dieser Klasse ist noch kein Schüler.
 * Eine Klasse ohne Schüler fällt von selbst aus der Klassenauswahl. Löschen musst du keine.
 ## Speichern und veröffentlichen | Schuljahreswechsel, oben rechts | edit_books

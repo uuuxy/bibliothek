@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"bibliothek/internal/lusd"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 )
@@ -43,28 +44,19 @@ func IstAusgelassenImLMFPlan(art string, eingang []int, k repository.KlasseImPla
 
 // LMFPlanReihenfolgeVorgabe baut die Reihenfolge, mit der ein neuer Plan beginnt: das Vorjahr,
 // wenn es eines gibt, ergänzt um Klassen, die inzwischen neu sind, jede hinter ihrem Jahrgang
-// (lmfPlanNachbarZeile); sonst die Regel. Klassen ohne Schüler bleiben aus dem Vorjahr
-// erhalten, eine „7G6" kann wiederkommen; der Planer markiert sie. Beim Ausgabe-Plan kommen
-// nur die Eingangsjahrgänge in die Reihenfolge, alle anderen Klassen stehen unter den
-// ausgelassenen.
+// (lmfPlanNachbarZeile); sonst die Regel. Klassen ohne Schüler fallen aus dem Vorjahr heraus,
+// wie beim Abgleich nach dem Import (zeileMitSchuelern); kommt eine „7G6" wieder, setzt der
+// Abgleich sie hinter ihren Jahrgang. Beim Ausgabe-Plan kommen nur die Eingangsjahrgänge in die
+// Reihenfolge, alle anderen Klassen stehen unter den ausgelassenen.
 func LMFPlanReihenfolgeVorgabe(art string, eingang []int, vorjahr bool, stand repository.LMFPlanStand, klassen []repository.KlasseImPlan) LMFPlanReihenfolge {
 	v := LMFPlanReihenfolge{Quelle: lmfPlanQuelleRegel, Zeilen: []repository.LMFPlanZeile{}, Ausgelassen: []string{}}
 	bekannt := map[string]bool{}
 	if vorjahr {
 		v.Quelle = lmfPlanQuelleVorjahr
-		for _, z := range stand.Zeilen {
-			v.Zeilen = append(v.Zeilen, repository.LMFPlanZeile{Klassen: z.Klassen, Vermerk: z.Vermerk})
-			for _, k := range z.Klassen {
-				bekannt[repository.KlassenSchluessel(k)] = true
-			}
-		}
-		v.Ausgelassen = append(v.Ausgelassen, stand.Ausgelassen...)
-		for _, k := range stand.Ausgelassen {
-			bekannt[repository.KlassenSchluessel(k)] = true
-		}
+		v.uebernehmeVorjahr(stand, klassen, bekannt)
 	}
 	for _, k := range klassen {
-		if bekannt[repository.KlassenSchluessel(k.Name)] {
+		if bekannt[lusd.KlassenSchluessel(k.Name)] {
 			continue
 		}
 		if IstAusgelassenImLMFPlan(art, eingang, k) {
@@ -156,6 +148,27 @@ func IstLMFPlanVorbei(stand repository.LMFPlanStand, jetzt time.Time) bool {
 	}
 	heute := jetzt.In(schulzeit.Zone()).Format(time.DateOnly)
 	return letzter < heute
+}
+
+// uebernehmeVorjahr setzt Zeilen und ausgelassene Klassen des Vorjahrs ein, ohne Datum, Stunde
+// und „fest"; Klassen ohne Schüler fallen heraus (zeileMitSchuelern). Jede übernommene Klasse
+// steht danach in bekannt.
+func (v *LMFPlanReihenfolge) uebernehmeVorjahr(stand repository.LMFPlanStand, klassen []repository.KlasseImPlan, bekannt map[string]bool) {
+	mitSchuelern := lmfPlanKlassenMitSchuelern(klassen)
+	for _, z := range stand.Zeilen {
+		z, _, bleibt := zeileMitSchuelern(repository.LMFPlanZeile{Klassen: z.Klassen, Vermerk: z.Vermerk}, mitSchuelern)
+		if !bleibt {
+			continue
+		}
+		v.Zeilen = append(v.Zeilen, z)
+		for _, k := range z.Klassen {
+			bekannt[lusd.KlassenSchluessel(k)] = true
+		}
+	}
+	v.Ausgelassen = append(v.Ausgelassen, stand.Ausgelassen...)
+	for _, k := range stand.Ausgelassen {
+		bekannt[lusd.KlassenSchluessel(k)] = true
+	}
 }
 
 // lmfPlanVermerkNurRueckgabe ist der Text, den der Vorschlag Zeilen voranstellt, deren Klassen
