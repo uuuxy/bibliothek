@@ -10,13 +10,17 @@ import (
 	"bibliothek/internal/bereitschaft"
 	"context"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/jobs"
 	"bibliothek/internal/littera"
+	"bibliothek/internal/pkg/coverablage"
 	"bibliothek/internal/pkg/lmfplan"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -145,8 +149,8 @@ func rechteKlassenUndAdminsInDieLage(ctx context.Context, zustandAbfragen *repos
 	}
 }
 
-// sicherungUndFerienInDieLage trägt den Stand der Backups, die Reichweite der Ferientabelle
-// und das Ergebnis der Restore-Probe ein.
+// sicherungUndFerienInDieLage trägt den Stand der Backups, die Schreibproben in den Ordnern für
+// Backups und Cover, die Reichweite der Ferientabelle und das Ergebnis der Restore-Probe ein.
 func sicherungUndFerienInDieLage(ctx context.Context, zustandAbfragen *repository.BetriebszustandAbfragen, lage *bereitschaft.Lage) {
 	// Zustand der Backups aus derselben Quelle wie BackupStand (backup_stand.go).
 	schluessel := os.Getenv("BACKUP_ENCRYPTION_KEY")
@@ -157,6 +161,8 @@ func sicherungUndFerienInDieLage(ctx context.Context, zustandAbfragen *repositor
 		backupVerzeichnis = "./backups" // dieselbe Vorgabe wie internal/jobs/backup.go
 	}
 	lage.LetztesBackup = juengstesBackup(backupVerzeichnis)
+	lage.SchreibprobeBackups = probiereSchreiben(backupVerzeichnis)
+	lage.SchreibprobeCover = probiereSchreiben(coverablage.Wurzel)
 	// Schulzeitzone, nicht die Zone des Containers: Mit TZ=UTC wäre `Jetzt.Year()` in der
 	// Stunde nach Berliner Mitternacht des 1. Januar noch das alte Jahr.
 	lage.Jetzt = schulzeit.Jetzt()
@@ -201,4 +207,30 @@ func (t *Tueren) Betriebsbereitschaft(
 			Befunde: befunde,
 		})
 	}
+}
+
+// probiereSchreiben legt den Ordner an, wie es die Ablage der Cover und der Backup-Job tun, und
+// schreibt und löscht dort eine leere Datei. Der Grund ist der des Betriebssystems, etwa
+// „permission denied“; der Pfad ist absolut, damit die Abhilfe ihn so nennt, wie er im
+// Container heißt.
+func probiereSchreiben(ordner string) *bereitschaft.Schreibprobe {
+	probe := &bereitschaft.Schreibprobe{Ordner: ordner}
+	if absolut, err := filepath.Abs(ordner); err == nil {
+		probe.Ordner = absolut
+	}
+	err := os.MkdirAll(ordner, 0750)
+	if err == nil {
+		var datei *os.File
+		if datei, err = os.CreateTemp(ordner, ".schreibprobe-*"); err == nil {
+			err = errors.Join(datei.Close(), os.Remove(datei.Name()))
+		}
+	}
+	if err != nil {
+		probe.Grund = err.Error()
+		var pfadFehler *fs.PathError
+		if errors.As(err, &pfadFehler) {
+			probe.Grund = pfadFehler.Err.Error()
+		}
+	}
+	return probe
 }

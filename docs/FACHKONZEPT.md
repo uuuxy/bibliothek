@@ -1093,7 +1093,7 @@ _Was ist eingerichtet, aber nicht in Betrieb?_
 Der Anlass ist eine Fehlerart: Eine Funktion ist fertig und verdrahtet und tut nichts, weil eine
 Einstellung fehlt, ohne Fehler, Statuscode oder Logeintrag.
 
-**Geprüft werden zweiundzwanzig Bereiche** (`internal/bereitschaft`), darunter Auslagerung der
+**Geprüft werden dreiundzwanzig Bereiche** (`internal/bereitschaft`), darunter Auslagerung der
 Backups, Geheimnisse, Schlüssel und Bestand (lässt sich je verschlüsselter Spalte ein Wert mit dem
 laufenden `APP_ENCRYPTION_KEY` entschlüsseln, für die Wiederherstellung mit neuer `.env`), Anmeldung,
 vertraute Proxys, Bestell-Bestätigungslink, Mailversand, Demo-Daten aus `seed_demo.sql` und
@@ -1114,6 +1114,10 @@ Admin-Konten. Einige mit eigener Regel:
   (`littera_uebernahme_ergebnis`), eine Woche
   lang kritisch bei Abbruch oder Lücke, danach erledigt, damit eine hingenommene Lücke nicht täglich
   meldet.
+- **Schreibrecht in den Ordnern:** Der Server legt bei jedem Aufruf in den Ordnern für Cover und
+  Backups eine Datei an und löscht sie wieder. Darf er das nicht, etwa weil ein Ordner root gehört,
+  ist das kritisch: Kein Cover lässt sich holen oder hochladen, die Sicherung scheitert. Bei
+  abgeschalteter Sicherung zählt nur der Ordner der Cover.
 
 Jeder Befund nennt **Befund**, **Folge** und **Abhilfe**, ohne die letzte landete die Meldung auf einem
 Zettel statt in der `.env`, dazu eine **Stufe**: `ok`, `warnung` (läuft, aber nicht wie gedacht) oder

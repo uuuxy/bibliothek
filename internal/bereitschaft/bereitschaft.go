@@ -130,6 +130,11 @@ type Lage struct {
 	// Befund.
 	SicherungAus bool
 
+	// SchreibprobeCover und SchreibprobeBackups sind die Proben in den beiden Ordnern, in die der
+	// Server schreibt: die Ablage der Cover und BACKUP_DIR. nil: nicht erhoben.
+	SchreibprobeCover   *Schreibprobe
+	SchreibprobeBackups *Schreibprobe
+
 	// FerientabelleBis ist das letzte Jahr, für das Sommerferien bekannt sind
 	// (internal/pkg/lmfplan/sommerferien.go und die Einstellung „Sommerferien"). Danach belegt der
 	// LMF-Planer den letzten Tag des Büchertauschs nicht mehr vor.
@@ -196,6 +201,7 @@ func Pruefe(l Lage) []Befund {
 		pruefeRechteVorgabe(l),
 		pruefeAdminKonten(l),
 		pruefeKlassenDrift(l),
+		pruefeSchreibrecht(l),
 		pruefeBackupAlter(l, echt),
 		pruefeRestoreProbe(l, echt),
 		pruefeLitteraUebernahme(l),
