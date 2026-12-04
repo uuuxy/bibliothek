@@ -105,7 +105,6 @@ func TestOptionen(t *testing.T) {
 		batchGroesse:       100,
 		barcodes:           "neu",
 		lehrkraefteInaktiv: true,
-		schuljahrEnde:      2025,
 	}
 
 	opt := optionen(s)
@@ -118,9 +117,6 @@ func TestOptionen(t *testing.T) {
 	}
 	if !opt.LehrkraefteInaktiv {
 		t.Error("LehrkraefteInaktiv = false, erwartet true")
-	}
-	if opt.SchuljahrEnde != 2025 {
-		t.Errorf("SchuljahrEnde = %v, erwartet 2025", opt.SchuljahrEnde)
 	}
 }
 

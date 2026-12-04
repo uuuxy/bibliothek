@@ -60,7 +60,6 @@ type schalter struct {
 	ausleihen          bool
 	barcodes           string
 	batchGroesse       int
-	schuljahrEnde      int
 	lehrkraefteInaktiv bool
 	erzwingen          bool
 }
@@ -150,8 +149,6 @@ func leseSchalter() schalter {
 	flag.StringVar(&s.barcodes, "barcodes", string(littera.BarcodeLittera),
 		"littera = EAN-13 vom vorhandenen Etikett (was der Scanner liest), neu = frische B-XXXXX aus barcode_seq")
 	flag.IntVar(&s.batchGroesse, "batch", 200, "Datensätze je Transaktion")
-	flag.IntVar(&s.schuljahrEnde, "schuljahr-ende", 0,
-		"Jahr, in dem das laufende Schuljahr endet (0 = aus dem heutigen Datum)")
 	flag.BoolVar(&s.lehrkraefteInaktiv, "lehrer-inaktiv", false,
 		"Lehrkräfte auf aktiv=false setzen; sie sind dann am Scanner NICHT auffindbar "+
 			"(den Login sperrt ohnehin die Platzhalter-Adresse)")
@@ -319,9 +316,6 @@ func optionen(s schalter) littera.Optionen {
 	opt.Barcodes = littera.Barcodequelle(s.barcodes)
 	opt.BatchGroesse = s.batchGroesse
 	opt.LehrkraefteInaktiv = s.lehrkraefteInaktiv
-	if s.schuljahrEnde > 0 {
-		opt.SchuljahrEnde = s.schuljahrEnde
-	}
 	return opt
 }
 

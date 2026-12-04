@@ -27,9 +27,8 @@ const (
 
 // Optionen steuern den Lauf. Die Vorgaben stehen in OptionenVorgabe.
 type Optionen struct {
-	Barcodes      Barcodequelle
-	BatchGroesse  int // Titel je Transaktion
-	SchuljahrEnde int // Jahr, in dem das laufende Schuljahr endet (2026/27 → 2027)
+	Barcodes     Barcodequelle
+	BatchGroesse int // Titel je Transaktion
 	// LehrkraefteInaktiv legt Lehrkräfte auf aktiv=false. Das ist die Ausnahme, nicht die
 	// Vorgabe: Die Ausweis-Abfrage der Omnibox verlangt aktiv=true, eine inaktive
 	// Lehrkraft wäre also am Scanner unauffindbar. Den Login sperrt ohnehin schon die
@@ -39,16 +38,12 @@ type Optionen struct {
 }
 
 // OptionenVorgabe liefert die Vorgaben für einen Lauf zum Zeitpunkt jetzt.
-//
-// Das Schuljahr endet im Sommer: Ab August zählt bereits das nächste Kalenderjahr.
-// Dieselbe Auslegung wie im Versetzungslauf, am Kalendertag der Schule.
 func OptionenVorgabe(jetzt time.Time) Optionen {
 	// Jetzt wird zum Zugangsdatum, wo Littera keins führt, und der Server läuft in UTC.
 	jetzt = jetzt.In(schulzeit.Zone())
 	return Optionen{
 		Barcodes:           BarcodeLittera,
 		BatchGroesse:       200,
-		SchuljahrEnde:      schulzeit.SchuljahrEnde(jetzt),
 		LehrkraefteInaktiv: false,
 		Jetzt:              jetzt,
 	}

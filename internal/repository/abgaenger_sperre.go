@@ -1,9 +1,9 @@
 package repository
 
 // Die automatische Sperre der Ehemaligen hat ein Präfix und eine Uhr
-// (pruefung/abgaenger_sperre_ratsche_test.go). Drei Wege machen einen Schüler zum Ehemaligen:
-// der LUSD-Import (internal/lusd/anwenden.go), die Versetzung (schuljahreswechsel.go) und
-// mittelbar das Zusammenführen. Zwei Wege heben die Sperre wieder auf: die Rückkehr per Import
+// (pruefung/abgaenger_sperre_ratsche_test.go). Vier Wege machen einen Schüler zum Ehemaligen:
+// der LUSD-Import (internal/lusd/anwenden.go) und die Littera-Übernahme (internal/littera), beide
+// über SperreAbgaenger, die Versetzung (schuljahreswechsel.go) und mittelbar das Zusammenführen. Zwei Wege heben die Sperre wieder auf: die Rückkehr per Import
 // und das Zusammenführen. Sie erkennen die Automatik am Präfix des Sperrgrunds; ein Grund von
 // Hand trägt es nicht und bleibt stehen. Schriebe ein Weg einen anderen Text, erkennte die
 // Rückkehr ihn nicht, und der Schüler käme aktiv, aber gesperrt zurück.

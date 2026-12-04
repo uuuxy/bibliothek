@@ -126,7 +126,7 @@ Die naheliegende Quelle `LeserSchueler` (mit `Jahrgang`, `Abgang`, `Klassenlehre
 | `Schüler`, **`Sekundarstufe II`**, `Im Ausland` | `ArtSchueler` | `schueler` |
 | `Lehrer`, `Lehrerin` | `ArtLehrkraft` | `benutzer` mit Rolle `kollegium` (bis Migration 069: `lehrer`) |
 | `Referendar`, `Referendarin` | `ArtLiV` | Kollegium, Personenart `liv` |
-| `Abgegangen` | `ArtAbgegangen` | `schueler` mit `ist_abgaenger` |
+| `Abgegangen` | `ArtAbgegangen` | `schueler` als Ehemaliger wie ein Abgang im LUSD-Abgleich (`repository.SperreAbgaenger`: gesperrt, Uhr der Karenz, Jahr der Übernahme), Klasse `ABG` |
 | `Praktikant`, `Praktikantin` | `ArtPraktikum` | Kollegium, Art `praktikum`, ohne Konto; Ausleihen als Dauerleihe |
 | `Sekretärin` | `ArtSekretariat` | Kollegium, Art `sekretariat`, mit Konto; Ausleihen als Dauerleihe |
 | `U-plus` | `ArtUPlus` | Kollegium, Art `uplus`, mit Konto; Ausleihen als Dauerleihe |
@@ -269,7 +269,7 @@ Druck. Sie kommen aus dem Etikettendruck „Barcode – Leser“ (SCRIPTS.md, Ab
   bewusst mit dem längsten Weg (13): Solange der Schüler da ist, steht das Jahr nur im
   Profil; als Ehemaligen markieren ihn Versetzung und LUSD-Import, und beide setzen dann das
   tatsächliche Jahr — ein zu spätes kostet nichts, ein zu frühes stünde falsch in der Akte. Wer
-  abgegangen ist, trägt das laufende Schuljahr.
+  abgegangen ist, trägt das Jahr der Übernahme, wie ein Abgang im LUSD-Abgleich.
   Eine Klasse ohne Jahrgang („AUS") bekommt das Jahr der Handanlage (Kalenderjahr + 5,
   `repository.AbgangsjahrOhneKlasse`) und eine Warnung im Protokoll.
 * **Ausleihen — erledigt** (`leseAusleihen`, `NurOffene`, `OhneExemplar`, `OhneFrist`).

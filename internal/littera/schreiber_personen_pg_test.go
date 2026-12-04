@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 )
 
@@ -123,28 +124,37 @@ func TestLehrkraftUndLiVBekommenIhrePersonenart(t *testing.T) {
 	}
 }
 
-// TestAbgaengerBekommenEinJahr: schueler.abgaenger_jahr ist NOT NULL, die Gruppe
-// „Abgegangen" trägt als Klassenbezeichnung aber nur „Ab" — daraus rechnet abgaengerJahr
-// nichts aus. Ohne die Sonderregel scheiterten alle 71 Abgänger am NOT NULL.
-func TestAbgaengerBekommenEinJahr(t *testing.T) {
+// TestAbgegangeneKommenAlsEhemalige: Wen Littera als abgegangen führt, der kommt an wie ein
+// Ehemaliger aus dem LUSD-Abgleich (repository.SperreAbgaenger): gesperrt, die Uhr der Karenz
+// gestempelt, das Jahr der Übernahme als Abgangsjahr, und als Klasse die der Ehemaligen statt des
+// Gruppenkürzels „Ab". Sonst stünde er in der Akte als aktiv da und könnte an der Theke ausleihen.
+// Eine Sperre aus Littera behält ihren Grund, wie ein Grund von Hand im LUSD-Abgleich.
+func TestAbgegangeneKommenAlsEhemalige(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
-	s, _ := testSchreiber(t, pool, func(o *Optionen) { o.SchuljahrEnde = 2027 })
+	s, _ := testSchreiber(t, pool, nil)
 
-	ab := &Altbestand{Leser: []Leser{leser("5", "105", "Ab", ArtAbgegangen)}}
+	gesperrt := leser("6", "106", "Ab", ArtAbgegangen)
+	gesperrt.Sperrgrund = "In Littera gesperrt am 12.03.2024: Ausweis verloren"
+	ab := &Altbestand{Leser: []Leser{leser("5", "105", "Ab", ArtAbgegangen), gesperrt}}
 	if _, err := s.schreibePersonen(context.Background(), ab); err != nil {
 		t.Fatalf("schreibePersonen: %v", err)
 	}
 
-	var jahr int
-	var abgaenger bool
-	err := pool.QueryRow(context.Background(),
-		`SELECT abgaenger_jahr, ist_abgaenger FROM schueler`).Scan(&jahr, &abgaenger)
-	if err != nil {
-		t.Fatalf("Abfrage: %v", err)
-	}
-	if jahr != 2027 || !abgaenger {
-		t.Errorf("abgaenger_jahr, ist_abgaenger = %d, %v, erwartet 2027, true", jahr, abgaenger)
+	jahr := time.Now().In(schulzeit.Zone()).Year()
+	for barcode, grund := range map[string]string{"105": repository.AbgaengerSperrgrund, "106": gesperrt.Sperrgrund} {
+		var abgaenger, istGesperrt, uhr bool
+		var klasse, istGrund string
+		var abgang int
+		if err := pool.QueryRow(context.Background(), `
+			SELECT ist_abgaenger, ist_gesperrt, abgaenger_seit IS NOT NULL, klasse, coalesce(block_reason, ''), abgaenger_jahr
+			FROM schueler WHERE barcode_id = $1`, barcode).Scan(&abgaenger, &istGesperrt, &uhr, &klasse, &istGrund, &abgang); err != nil {
+			t.Fatalf("Leser %s: %v", barcode, err)
+		}
+		if !abgaenger || !istGesperrt || !uhr || klasse != repository.KlasseEhemalige || istGrund != grund || abgang != jahr {
+			t.Errorf("Leser %s: ehemalig %v, gesperrt %v, Uhr %v, Klasse %q, Grund %q, Abgang %d; erwartet true, true, true, %q, %q, %d",
+				barcode, abgaenger, istGesperrt, uhr, klasse, istGrund, abgang, repository.KlasseEhemalige, grund, jahr)
+		}
 	}
 }
 
@@ -184,11 +194,13 @@ func TestSchuelerOhneJahrgangBekommtDenRueckfall(t *testing.T) {
 }
 
 // Das Abgangsjahr rechnet dieselbe Regel wie bei Handanlage und LUSD-Import, auch für die Einführungsphase
-// und für Klassen ohne Zweig. Wer abgegangen ist, trägt das laufende Schuljahr, gleich welche Klasse.
+// und für Klassen ohne Zweig. Wer abgegangen ist, trägt das Jahr der Übernahme wie ein Abgang im
+// LUSD-Abgleich, gleich welche Klasse.
 func TestAbgangsjahrWieImProgramm(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	s, protokoll := testSchreiber(t, pool, nil) // Stichtag 04.08.2026, Schuljahr 2026/27
+	heute := time.Now().In(schulzeit.Zone()).Year()
 
 	faelle := []struct {
 		klasse string
@@ -198,7 +210,7 @@ func TestAbgangsjahrWieImProgramm(t *testing.T) {
 		{"09H1", ArtSchueler, 2027}, {"07R2", ArtSchueler, 2030}, {"10G4", ArtSchueler, 2030}, {"05F1", ArtSchueler, 2035},
 		{"13T5", ArtSchueler, 2027}, {"ET1", ArtSchueler, 2029}, {"ETX", ArtSchueler, 2029}, {"13", ArtSchueler, 2027}, {"8a", ArtSchueler, 2032},
 		{"04NEU", ArtSchueler, 2036}, {"10H1", ArtSchueler, 2027}, {"IKL1", ArtSchueler, 2031},
-		{"Ab", ArtAbgegangen, 2027}, {"ET9abg", ArtAbgegangen, 2027}, {"07R2", ArtAbgegangen, 2027},
+		{"Ab", ArtAbgegangen, heute}, {"ET9abg", ArtAbgegangen, heute}, {"07R2", ArtAbgegangen, heute},
 	}
 	ab := &Altbestand{}
 	for i, f := range faelle {

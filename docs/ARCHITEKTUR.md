@@ -2426,7 +2426,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Bestand, Katalog       | Die Stücke; die Titel, einer je Auflage (in der Oberfläche „Titel“)         | `buecher_exemplare`, `buecher_titel`                    |
 | Betriebsbereitschaft   | Die Selbstprüfung                                                           | `internal/api/system/betriebsbereitschaft*.go`          |
 | Dauerleihe             | Ausleihe ans Kollegium, nie überfällig, „ohne Frist“; gespeichert ein Jahr  | `internal/service/ausleih_vorgang.go`                   |
-| Ehemalige              | Fehlt im LUSD-Export oder kam aus der Abschlussklasse; Sperre, Karenz, Löschung; im Code „abgaenger“ | `ist_abgaenger`, `abgaenger_seit`, `internal/jobs/cron_dsgvo_abgaenger.go` |
+| Ehemalige              | Fehlt im LUSD-Export, kam aus der Abschlussklasse oder stand in Littera unter „Abgegangen“; Sperre, Karenz, Löschung; im Code „abgaenger“ | `ist_abgaenger`, `abgaenger_seit`, `internal/jobs/cron_dsgvo_abgaenger.go` |
 | Ersatzwert             | Was ein Buch heute wert ist, als Vorschlag mit Herleitung                   | `internal/pkg/ersatzwert`                               |
 | Exemplar               | Ein Stück mit eigenem Barcode                                               | `buecher_exemplare`                                     |
 | Freihand               | CDs, DVDs, Hörbücher mit rollierender Frist                                 | `internal/service/frist.go`                             |

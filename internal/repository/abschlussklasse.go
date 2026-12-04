@@ -12,8 +12,8 @@ import (
 // AbgangsjahrOhneKlasse ist das Abgangsjahr eines Schülers, dessen Klasse keinen Jahrgang
 // hergibt („ABG", „AUS", ein Kursname): das Kalenderjahr plus fünf. Bis zum Abgang steht der
 // Wert nur als „Abgang JJJJ" im Profil und lässt sich dort ändern; als Abgänger markieren die
-// Versetzung und der LUSD-Import, und beide setzen dabei das tatsächliche Jahr
-// (schuljahreswechsel.go, lusd_import.go).
+// Versetzung, der LUSD-Import und die Littera-Übernahme, und alle drei setzen dabei das tatsächliche
+// Jahr (schuljahreswechsel.go, lusd_import.go).
 //
 // Verbraucher: die Handanlage und der LUSD-Import (AbgaengerJahrAm) und die
 // Littera-Übernahme für die Gruppe „Im Ausland" — eine Antwort auf dieselbe Frage.

@@ -242,7 +242,8 @@ Lehrer …) oder, für eine neue Gruppenbezeichnung, in `artAusUntergruppe`
 Art kommen mit `-gruppe` als Schüler an, nicht als „Abgegangen“. Als Schüler bleiben sie aktiv, auch
 wenn sie in der LUSD fehlen: Der Abgleich macht nur zu Ehemaligen, wen ein Export schon bestätigt hat
 (`sammleAbgaenger`, `internal/lusd/klassifizierung.go`). Als „Abgegangen“ liefen sie nach der Karenz
-aus. Wen Littera selbst als abgegangen führt, der kommt als Ehemaliger an, und für ihn gilt sie. Auch
+aus. Wen Littera selbst als abgegangen führt, der kommt als Ehemaliger an wie nach einem Abgang im
+LUSD-Abgleich (gesperrt, an der Theke nur Rückgabe, Klasse `ABG`), und für ihn gilt sie. Auch
 die Standorte kommen alle mit.
 
 **Woher die Art kommt** (`artDerGruppe`): In älteren Ständen steht sie in der Untergruppe

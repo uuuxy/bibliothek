@@ -16,6 +16,8 @@ import (
 // Zwei Regeln, mechanisch:
 //  1. Das Präfix steht als Literal nur in internal/repository/abgaenger_sperre.go.
 //  2. Jedes SQL, das ist_abgaenger auf true setzt, stempelt im selben Statement abgaenger_seit.
+//     Ein INSERT, das ist_abgaenger nennt, nennt auch abgaenger_seit: Den Wert eines Parameters
+//     sieht die Prüfung nicht, also gilt die Regel für jede Spaltenliste mit ist_abgaenger.
 func TestAbgaengerSperre_EinPraefixEineUhr(t *testing.T) {
 	wechsleInDieWurzel(t)
 	praefix := regexp.MustCompile(`Automati(sierte|sche) (Abgänger|Ehemaligen)-Sperre`)
@@ -52,6 +54,10 @@ func TestAbgaengerSperre_EinPraefixEineUhr(t *testing.T) {
 					verstoesse = append(verstoesse, pfad+": setzt ist_abgaenger = true ohne abgaenger_seit zu stempeln")
 				}
 			}
+			if legtOhneUhrAn(s) {
+				verstoesse = append(verstoesse, pfad+": legt mit ist_abgaenger an, ohne abgaenger_seit zu stempeln — "+
+					"Ehemalige über repository.SperreAbgaenger anlegen")
+			}
 		}
 		return nil
 	})
@@ -71,6 +77,27 @@ func TestAbgaengerSperre_EinPraefixEineUhr(t *testing.T) {
 	if sets := zuweisungenInSet("UPDATE schueler SET klasse = 'x' WHERE ist_abgaenger = true"); len(sets) != 1 || setztAbgaenger.MatchString(sets[0]) {
 		t.Error("Selbstprobe: Lesezugriff in WHERE darf nicht als Schreiber gelten")
 	}
+	for form, soll := range map[string]bool{
+		"INSERT INTO schueler (barcode_id, abgaenger_jahr, ist_abgaenger) VALUES ($1, $2, $3)":           true,
+		"INSERT INTO schueler (barcode_id, ist_abgaenger, abgaenger_seit) VALUES ($1, true, now())":      false,
+		"INSERT INTO schueler (barcode_id, klasse) VALUES ($1, $2) RETURNING id, ist_abgaenger":          false,
+		"INSERT INTO leser (barcode_id, art)\n SELECT barcode_id, art FROM schueler WHERE ist_abgaenger": false,
+	} {
+		if legtOhneUhrAn(form) != soll {
+			t.Errorf("Selbstprobe: Detektor urteilt bei %q nicht %v", form, soll)
+		}
+	}
+}
+
+// legtOhneUhrAn meldet ein INSERT, dessen Spaltenliste ist_abgaenger nennt, abgaenger_seit aber nicht.
+func legtOhneUhrAn(sql string) bool {
+	spaltenliste := regexp.MustCompile(`(?is)\bINSERT\s+INTO\s+[\w.]+\s*\(([^)]*)\)`)
+	for _, m := range spaltenliste.FindAllStringSubmatch(sql, -1) {
+		if regexp.MustCompile(`\bist_abgaenger\b`).MatchString(m[1]) && !strings.Contains(m[1], "abgaenger_seit") {
+			return true
+		}
+	}
+	return false
 }
 
 // zuweisungenInSet schneidet aus einem SQL-Text jede SET-Klausel bis zum nächsten WHERE/FROM/
