@@ -39,7 +39,7 @@
 - Andere Klasse eintragen: Für eine Klasse, die es noch nicht gibt. „In den Plan“ setzt sie ein.
 - Eine Klasse bleibt draußen, … Klassen bleiben draußen: Zeigt, wer bewusst nicht im Plan steht.
 * Eine Klasse, die du aus dem Plan nimmst, steht bis zum Speichern unter „Noch nicht im Plan“. Ein Klick setzt sie wieder ein.
-* Nach jedem LUSD-Import passt das Programm den Plan selbst an, solange sein erster Termin noch nicht da ist: Neue Klassen kommen hinter ihren Jahrgang, Klassen ohne Schüler fallen heraus. Das gilt sofort, ohne Speichern. Feste Plätze bleiben, wie sie sind. Was es geändert hat, steht im Verwaltungsprotokoll.
+* Nach jedem LUSD-Import passt das Programm den Plan selbst an, solange sein erster Termin auch danach frühestens morgen ist: Neue Klassen kommen hinter ihren Jahrgang, Klassen, die der Import geleert hat, fallen heraus. Eine Klasse, die du von Hand eingetragen hast und die noch keine Schüler hat, bleibt. Das gilt sofort, ohne Speichern. Feste Plätze bleiben, wie sie sind. Was es geändert hat, steht im Verwaltungsprotokoll.
 * „ohne Schüler“ heißt: In dieser Klasse ist noch kein Schüler.
 * Eine Klasse ohne Schüler fällt von selbst aus der Klassenauswahl. Löschen musst du keine.
 ## Speichern und veröffentlichen | Schuljahreswechsel, oben rechts | edit_books

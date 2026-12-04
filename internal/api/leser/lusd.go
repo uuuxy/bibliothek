@@ -66,12 +66,14 @@ func (t *Tueren) verarbeiteLUSDDatei(w http.ResponseWriter, r *http.Request, ueb
 		return
 	}
 	lauf := lusd.Lauf{Anwenden: uebernehmen, MassenabgangBestaetigt: uebernehmen && r.FormValue("confirm_graduates") == "true"}
+	var klassenVorher []repository.KlasseImPlan
 	if uebernehmen {
 		if lauf.Umbenennungen, err = leseUmbenennungsWahl(r.FormValue("umbenennungen")); err != nil {
 			meldeAbweisung(r, meldungUmbenennungUnlesbar)
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungUmbenennungUnlesbar, err)
 			return
 		}
+		klassenVorher = t.ladeKlassenVorDemImport(r)
 	}
 	// Die Karenzzeit vor der Transaktion des Laufs lesen: eine Einstellung, kein Teil des
 	// Bestands, den der Lauf vergleicht.
@@ -90,7 +92,7 @@ func (t *Tueren) verarbeiteLUSDDatei(w http.ResponseWriter, r *http.Request, ueb
 		// Der Import ist der einzige Weg, der Schülernamen unumkehrbar anonymisiert. Ins
 		// Protokoll gehen Akteur, Modus und Zähler, keine Namen.
 		t.protokolliereLUSDImport(r, res, lauf.MassenabgangBestaetigt)
-		t.gleicheLMFPlaeneAb(r)
+		t.gleicheLMFPlaeneAb(r, klassenVorher)
 	}
 	tuer.AntworteJSON(w, http.StatusOK, res)
 }
@@ -243,15 +245,26 @@ func (t *Tueren) protokolliereLUSDImport(r *http.Request, res *lusd.Vorschau, ma
 // aktionLMFPlanAbgeglichen steht im Protokoll, wenn der Abgleich einen LMF-Plan angepasst hat.
 const aktionLMFPlanAbgeglichen = "LMF_PLAN_ABGEGLICHEN"
 
+// ladeKlassenVorDemImport liest die Klassen mit Schülern vor dem Lauf: Aus den LMF-Plänen nimmt der
+// Abgleich danach nur Klassen, die dieser Import geleert hat. Ein Lesefehler steht im Log; der
+// Abgleich nimmt dann keine Klasse heraus und setzt neue trotzdem ein.
+func (t *Tueren) ladeKlassenVorDemImport(r *http.Request) []repository.KlasseImPlan {
+	klassen, err := repository.NewLMFAbfragen(t.DB.Pool).LadeKlassenMitSchuelern(r.Context())
+	if err != nil {
+		slog.Error("Klassen vor dem LUSD-Abgleich nicht gelesen", "fehler", err)
+	}
+	return klassen
+}
+
 // gleicheLMFPlaeneAb passt nach einem übernommenen Abgleich die LMF-Pläne an die Klassen an
 // (service.GleicheLMFPlaeneAb) und schreibt jede Änderung ins Protokoll: Sie verschiebt Zeiten und
 // beim Büchertausch Fristen, ohne dass jemand gespeichert hat. Der Import ist dann schon
 // geschrieben und gilt; ein Fehler am Plan steht im Log, die Antwort bleibt die des Imports, und
 // der nächste Abgleich holt es nach. Der Plan folgt auch, wenn der Browser die Antwort nicht mehr
 // abwartet.
-func (t *Tueren) gleicheLMFPlaeneAb(r *http.Request) {
+func (t *Tueren) gleicheLMFPlaeneAb(r *http.Request, klassenVorher []repository.KlasseImPlan) {
 	ctx := context.WithoutCancel(r.Context())
-	abgleiche, err := service.GleicheLMFPlaeneAb(ctx, t.DB.Pool, t.Jetzt())
+	abgleiche, err := service.GleicheLMFPlaeneAb(ctx, t.DB.Pool, t.Jetzt(), klassenVorher)
 	if err != nil {
 		slog.Error("LMF-Plan nach dem LUSD-Abgleich nicht angepasst", "fehler", err)
 	}

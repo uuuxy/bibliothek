@@ -23,10 +23,11 @@ import (
 
 // Nach dem Abgleich über die Tür des Imports steht der Büchertausch-Plan, der noch nicht begonnen
 // hat, auf den neuen Klassen: Die neue 06F3 steht hinter 06F2, die 07X9, deren letzte Schülerin der
-// Abgleich zur Abgängerin macht, fällt mit ihrer Zeile heraus. Die feste Zeile bleibt, auch mit
-// einer Klasse ohne Schüler; „Aufräumen", die bewusst ausgelassene 08R1 und die Oberstufe bleiben,
-// wo sie sind. Der Plan bleibt veröffentlicht, und das Protokoll nennt beide Klassen. Hat der Plan
-// schon begonnen, ändert der Abgleich nichts.
+// Abgleich zur Abgängerin macht, fällt mit ihrer Zeile heraus. Die von Hand eingetragene 07G9 hatte
+// schon vor dem Import keine Schüler und bleibt. Die feste Zeile bleibt, auch mit einer Klasse ohne
+// Schüler; „Aufräumen", die bewusst ausgelassene 08R1 und die Oberstufe bleiben, wo sie sind. Der
+// Plan bleibt veröffentlicht, und das Protokoll nennt beide Klassen. Hat der Plan schon begonnen
+// oder rückte die Anpassung seinen Beginn auf heute, ändert der Abgleich nichts.
 func TestLUSDImport_PasstLMFPlanAn(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
@@ -55,7 +56,8 @@ func TestLUSDImport_PasstLMFPlanAn(t *testing.T) {
 		}
 		schreibeLMFPlan(t, pool, []repository.LMFPlanZeile{
 			{Klassen: []string{"06F1"}}, {Klassen: []string{"06F2"}}, {Klassen: []string{"05F1"}},
-			{Klassen: []string{"07X9"}}, {Klassen: []string{"05F2"}, Fest: true, Datum: "2027-06-21", Stunde: 1},
+			{Klassen: []string{"07X9"}}, {Klassen: []string{"07G9"}, Vermerk: "neue Klasse"},
+			{Klassen: []string{"05F2"}, Fest: true, Datum: "2027-06-21", Stunde: 1},
 			{Klassen: []string{}, Vermerk: "Aufräumen"},
 		}, []string{"08R1"})
 		adminID := testdaten.LegeKontoAn(t, pool, "Pia", "Plan", "pia@lmf-abgleich.invalid", "admin", true)
@@ -82,7 +84,7 @@ func TestLUSDImport_PasstLMFPlanAn(t *testing.T) {
 			}
 			ist = append(ist, zeile)
 		}
-		will := []string{"06F1|", "06F2|", "06F3|", "05F1|", "05F2||fest 2027-06-21 1", "|Aufräumen"}
+		will := []string{"06F1|", "06F2|", "06F3|", "05F1|", "07G9|neue Klasse", "05F2||fest 2027-06-21 1", "|Aufräumen"}
 		if !slices.Equal(ist, will) {
 			t.Errorf("Zeilen nach dem Abgleich %q, erwartet %q", ist, will)
 		}
@@ -123,6 +125,29 @@ func TestLUSDImport_PasstLMFPlanAn(t *testing.T) {
 		var n int
 		if err := pool.QueryRow(ctx, `SELECT count(*) FROM audit_logs WHERE aktion = 'LMF_PLAN_ABGEGLICHEN'`).Scan(&n); err != nil || n != 0 {
 			t.Errorf("%d Protokolleinträge des Abgleichs (%v), erwartet keinen", n, err)
+		}
+	})
+
+	t.Run("Anpassung rückte den Beginn auf heute", func(t *testing.T) {
+		s, admin := bereite(t)
+		if _, err := pool.Exec(ctx, `DELETE FROM lmf_plaene`); err != nil {
+			t.Fatalf("Pläne leeren: %v", err)
+		}
+		// Vier Zeilen füllen den letzten Tag ab der 1. Stunde; die neue 06F3 schöbe 06F1 auf den Vortag.
+		schreibeLMFPlan(t, pool, []repository.LMFPlanZeile{
+			{Klassen: []string{"06F1"}}, {Klassen: []string{"06F2"}}, {Klassen: []string{"05F1"}},
+			{Klassen: []string{}, Vermerk: "Aufräumen"},
+		}, []string{"08R1"})
+		vorher := ladeLMFPlan(t, pool)
+		if vorher.Plan.ErsterTag != "2027-06-24" || vorher.Plan.Startstunde != 1 {
+			t.Fatalf("Der Plan beginnt am %s in der %d. Stunde, erwartet am 2027-06-24 in der 1.",
+				vorher.Plan.ErsterTag, vorher.Plan.Startstunde)
+		}
+		s.Uhr = func() time.Time { return time.Date(2027, 6, 23, 14, 0, 0, 0, schulzeit.Zone()) }
+		importiere(t, s, admin)
+		if nachher := ladeLMFPlan(t, pool); nachher.Plan.AktualisiertAm != vorher.Plan.AktualisiertAm {
+			t.Errorf("Der Plan beginnt nach dem Abgleich am %s in der %d. Stunde, also heute",
+				nachher.Plan.ErsterTag, nachher.Plan.Startstunde)
 		}
 	})
 }
