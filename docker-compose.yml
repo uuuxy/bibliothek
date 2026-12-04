@@ -158,7 +158,7 @@ services:
       - S3_USE_SSL=${S3_USE_SSL:-true}
       # Fünf Variablen, die der Server liest; ohne diese Zeilen gälte im Container immer die
       # eingebaute Vorgabe, egal was in der .env steht. Leer ergibt bei allen fünf die Vorgabe
-      # (RATE_LIMIT 50, IMAP_PORT 993, ALLOWED_ORIGIN = Host der Anfrage; die beiden
+      # (RATE_LIMIT 100, IMAP_PORT 993, ALLOWED_ORIGIN = Host der Anfrage; die beiden
       # SMTP_ALLOW_* wirken nur bei "true", und dann warnt System → Betriebsbereitschaft).
       # Gate: docs/compose_variablen_test.go.
       - ALLOWED_ORIGIN=${ALLOWED_ORIGIN:-}
