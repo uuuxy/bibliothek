@@ -75,7 +75,8 @@ func TestLMFPlanReihenfolgeVorgabe_RegelEndetMitNachzueglerUndAufraeumen(t *test
 // Aus dem Vorjahr kommen Klassen und Vermerk einer Zeile, nicht ihr Platz: Datum, Stunde und
 // das Merkmal „fest" gehören dem alten Plan. Klassen, die der alte Plan schon nennt, in einer
 // Zeile oder unter den ausgelassenen, kommen nicht ein zweites Mal dazu, auch nicht in anderer
-// Schreibweise; neue Klassen stehen hinter ihrem Jahrgang oder nach der Regel draußen.
+// Schreibweise; neue Klassen stehen hinter ihrem Jahrgang oder nach der Regel draußen. Eine Klasse
+// ohne Schüler (09H1) fällt heraus wie beim Abgleich nach dem Import.
 func TestLMFPlanReihenfolgeVorgabe_VorjahrBringtKlassenUndVermerkOhnePlatz(t *testing.T) {
 	st := repository.LMFPlanStand{
 		Zeilen: []repository.LMFPlanZeile{
@@ -94,7 +95,7 @@ func TestLMFPlanReihenfolgeVorgabe_VorjahrBringtKlassenUndVermerkOhnePlatz(t *te
 	will := LMFPlanReihenfolge{
 		Quelle: lmfPlanQuelleVorjahr,
 		Zeilen: []repository.LMFPlanZeile{
-			{Klassen: []string{"10R1", "09H1"}, Vermerk: "nur Rückgabe"},
+			{Klassen: []string{"10R1"}, Vermerk: "nur Rückgabe"},
 			{Klassen: []string{"07G1"}},
 			{Klassen: []string{}, Vermerk: "Aufräumen"},
 		},
@@ -112,6 +113,18 @@ func TestLMFPlanReihenfolgeVorgabe_VorjahrBringtKlassenUndVermerkOhnePlatz(t *te
 	leer := LMFPlanReihenfolgeVorgabe(repository.LMFTerminAusgabe, nil, true, repository.LMFPlanStand{}, nil)
 	if leer.Zeilen == nil || leer.Ausgelassen == nil {
 		t.Errorf("leere Reihenfolge trägt nil: %+v", leer)
+	}
+}
+
+// Dieselbe Klasse mit führender Null („5a“ im Vorjahr, „05A“ bei den Schülern) bleibt in ihrer
+// Zeile und kommt nicht ein zweites Mal dazu: Verglichen wird wie im Planer.
+func TestLMFPlanReihenfolgeVorgabe_SchreibweiseMitNull(t *testing.T) {
+	st := repository.LMFPlanStand{Zeilen: []repository.LMFPlanZeile{{Klassen: []string{"5a"}, Vermerk: "Atlas"}}}
+	klassen := []repository.KlasseImPlan{{Name: "05A", Jahrgang: 5}}
+	ist := LMFPlanReihenfolgeVorgabe(repository.LMFTerminRueckgabe, []int{5}, true, st, klassen)
+	will := []repository.LMFPlanZeile{{Klassen: []string{"5a"}, Vermerk: "Atlas"}}
+	if d := cmp.Diff(will, ist.Zeilen); d != "" {
+		t.Errorf("LMFPlanReihenfolgeVorgabe Zeilen (-erwartet +ist):\n%s", d)
 	}
 }
 

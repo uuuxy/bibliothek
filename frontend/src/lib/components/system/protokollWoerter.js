@@ -44,6 +44,7 @@ export const VERWALTUNG_AKTIONEN = {
 	LIEFERANT_GEAENDERT: 'Lieferant geändert',
 	LIEFERANT_GELOESCHT: 'Lieferant gelöscht',
 	LITTERA_IMPORT: 'Littera-Übernahme',
+	LMF_PLAN_ABGEGLICHEN: 'LMF-Plan nach dem LUSD-Abgleich angepasst',
 	LMF_PLAN_GESPEICHERT: 'LMF-Plan gespeichert',
 	LMF_PLAN_VEROEFFENTLICHT: 'LMF-Plan veröffentlicht',
 	LMF_PLAN_VERWORFEN: 'LMF-Plan verworfen',

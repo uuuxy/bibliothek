@@ -16,6 +16,7 @@ import (
 	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/pkg/csvutil"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 )
 
 // abgaengerKarenzTage liest die Karenzzeit aus den Einstellungen; ohne lesbare
@@ -89,6 +90,7 @@ func (t *Tueren) verarbeiteLUSDDatei(w http.ResponseWriter, r *http.Request, ueb
 		// Der Import ist der einzige Weg, der Schülernamen unumkehrbar anonymisiert. Ins
 		// Protokoll gehen Akteur, Modus und Zähler, keine Namen.
 		t.protokolliereLUSDImport(r, res, lauf.MassenabgangBestaetigt)
+		t.gleicheLMFPlaeneAb(r)
 	}
 	tuer.AntworteJSON(w, http.StatusOK, res)
 }
@@ -236,4 +238,36 @@ func (t *Tueren) protokolliereLUSDImport(r *http.Request, res *lusd.Vorschau, ma
 		"karenz_tage":              res.KarenzTage,
 		"massenabgang_bestaetigt":  massenabgangBestaetigt,
 	})
+}
+
+// aktionLMFPlanAbgeglichen steht im Protokoll, wenn der Abgleich einen LMF-Plan angepasst hat.
+const aktionLMFPlanAbgeglichen = "LMF_PLAN_ABGEGLICHEN"
+
+// gleicheLMFPlaeneAb passt nach einem übernommenen Abgleich die LMF-Pläne an die Klassen an
+// (service.GleicheLMFPlaeneAb) und schreibt jede Änderung ins Protokoll: Sie verschiebt Zeiten und
+// beim Büchertausch Fristen, ohne dass jemand gespeichert hat. Der Import ist dann schon
+// geschrieben und gilt; ein Fehler am Plan steht im Log, die Antwort bleibt die des Imports, und
+// der nächste Abgleich holt es nach. Der Plan folgt auch, wenn der Browser die Antwort nicht mehr
+// abwartet.
+func (t *Tueren) gleicheLMFPlaeneAb(r *http.Request) {
+	ctx := context.WithoutCancel(r.Context())
+	abgleiche, err := service.GleicheLMFPlaeneAb(ctx, t.DB.Pool, t.Jetzt())
+	if err != nil {
+		slog.Error("LMF-Plan nach dem LUSD-Abgleich nicht angepasst", "fehler", err)
+	}
+	if len(abgleiche) == 0 {
+		return
+	}
+	var fristen int64
+	for _, a := range abgleiche {
+		t.ProtokolliereVerwaltung(ctx, aktionLMFPlanAbgeglichen, map[string]any{
+			"art":               a.Art,
+			"plan_id":           a.PlanID,
+			"eingeplant":        a.Eingeplant,
+			"herausgenommen":    a.Herausgenommen,
+			"fristen_angepasst": a.FristenAngepasst,
+		})
+		fristen += a.FristenAngepasst
+	}
+	t.MeldeLMFPlanAenderung(fristen)
 }
