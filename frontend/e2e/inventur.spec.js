@@ -1,27 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, querySQL, uniqueSuffix, menuepunkt } from './helpers.js';
-
-/**
- * Wartet, bis in `bereich` nichts mehr gleitet: Das Feld zur Signatur und die Rückmeldung zum Scan
- * schieben beim Hereingleiten die Knöpfe darunter mit, und ein Klick in die Bewegung lässt die Maus
- * neben dem Knopf los, ohne etwas auszulösen. Endlose Bewegungen wie ein Ladekreis zählen nicht.
- * @param {import('@playwright/test').Locator} bereich
- */
-async function bewegungVorbei(bereich) {
-	await bereich.evaluate(
-		(el) =>
-			new Promise((weiter) =>
-				requestAnimationFrame(() =>
-					requestAnimationFrame(() => {
-						const laufend = el
-							.getAnimations({ subtree: true })
-							.filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
-						Promise.all(laufend.map((a) => a.finished.catch(() => {}))).then(weiter);
-					})
-				)
-			)
-	);
-}
+import { uiLogin, seedSQL, querySQL, uniqueSuffix, menuepunkt, bewegungVorbei } from './helpers.js';
 
 // Inventur-Ablauf: starten (Signatur-Scope!) → scannen → abschließen.
 // WICHTIG: Der Test nutzt bewusst NUR den Signatur-Scope — ein globaler
@@ -160,6 +138,7 @@ test('Inventur: verworfen steht nicht als vollständig in der Liste', async ({ p
 		await menuepunkt(page, 'Inventur').click();
 		await page.getByRole('button', { name: 'Inventur starten' }).click();
 		await page.getByText('Nur bestimmte Signatur').click();
+		await bewegungVorbei(page.getByRole('dialog'));
 		await page.getByLabel('Signatur auswählen').fill(sigName);
 		await page.getByRole('button', { name: 'Starten', exact: true }).click();
 
