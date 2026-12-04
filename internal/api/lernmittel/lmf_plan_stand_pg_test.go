@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -86,6 +87,31 @@ func TestLMFPlan_StandFuerDenPlaner(t *testing.T) {
 		a = stand(t, "rueckgabe")
 		if !a.Vorbei || a.Vorschlag == nil || a.Vorschlag.Quelle != "vorjahr" {
 			t.Errorf("am Tag nach dem letzten Platz: vorbei=%v vorschlag=%+v; erwartet vorbei mit dem Vorschlag aus dem Vorjahr", a.Vorbei, a.Vorschlag)
+		}
+	})
+
+	// Eine Klasse, die der letzte Plan nicht kannte, steht im Vorschlag hinter ihrem Jahrgang oder
+	// vor den Zeilen ohne Klasse am Schluss, wie im Planer, und bekommt „nur Rückgabe" wie jede
+	// andere: 6F1 gibt ab, weil Jahrgang 7 neu gebildet wird.
+	t.Run("Vorschlag setzt eine neue Klasse vor Aufräumen", func(t *testing.T) {
+		rec := lmfPlanAufruf(t, srv, http.MethodPut, "rueckgabe",
+			`{"letzter_tag":"2027-06-24","letzte_stunde":4,"stunden_je_tag":6,"zeilen":[{"klassen":["9H1"]},{"klassen":["7G2"]},{"klassen":[],"vermerk":"Aufräumen"}]}`)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("Plan speichern: %d %s", rec.Code, rec.Body.String())
+		}
+		srv.Uhr = func() time.Time { return time.Date(2027, 6, 25, 0, 30, 0, 0, schulzeit.Zone()) }
+		t.Cleanup(func() { srv.Uhr = func() time.Time { return time.Date(2026, 9, 6, 10, 0, 0, 0, schulzeit.Zone()) } })
+		a := stand(t, "rueckgabe")
+		if a.Vorschlag == nil {
+			t.Fatalf("am Tag nach dem letzten Platz kein Vorschlag: %+v", a)
+		}
+		var ist []string
+		for _, z := range a.Vorschlag.Zeilen {
+			ist = append(ist, strings.Join(z.Klassen, "+")+"|"+z.Vermerk)
+		}
+		will := []string{"09H1|nur Rückgabe", "07G2|", "06F1|nur Rückgabe", "05F1|", "|Aufräumen"}
+		if !slices.Equal(ist, will) {
+			t.Errorf("Vorschlag aus dem Vorjahr: %v, erwartet %v", ist, will)
 		}
 	})
 
