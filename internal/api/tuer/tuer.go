@@ -107,6 +107,22 @@ func (b *Basis) MeldeAusleihAenderung(leserID string) {
 	b.SendeThekenEreignis("aenderung", leserID)
 }
 
+// MeldeLMFPlanAenderung sagt allen offenen Ansichten, dass sie den LMF-Plan neu holen sollen,
+// und wenn er Fristen bewegt hat, auch Akten und Mahnliste. Aufrufen nach dem erfolgreichen
+// Schreiben: Ein Signal auf einen Schreibweg, der noch scheitern kann, schickte alle Ansichten
+// auf den alten Stand zurück. Das Signal trägt keine Daten, nur den Anlass: Auf der Leitung
+// hängen auch Sitzungen des Kollegiums, und ein Entwurf geht sie nichts an. Jede Ansicht fragt
+// danach ihren eigenen Endpunkt, das Portal GET /api/lmf-termine (nur veröffentlichte Pläne), der
+// Planer GET /api/lmf-plan/{art} hinter edit_books.
+func (b *Basis) MeldeLMFPlanAenderung(fristenAngepasst int64) {
+	if b.Broker != nil {
+		b.Broker.Verteile("lmf-plan", "{}")
+	}
+	if fristenAngepasst > 0 {
+		b.MeldeAusleihAenderung("")
+	}
+}
+
 // MeldeBestellstand sagt allen offenen Ansichten, dass sie ihre Bestellungen und den Wareneingang neu
 // holen sollen. Das Signal trägt keine Daten: Auf der Leitung hängen auch Sitzungen des Kollegiums, und jede
 // Ansicht fragt danach ihren eigenen Endpunkt.

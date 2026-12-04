@@ -1,12 +1,15 @@
 package service
 
 import (
+	"context"
 	"fmt"
 	"time"
 
 	"bibliothek/internal/pkg/lmfplan"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // LMFPlanEntwurf ist ein geprüfter Plan vor dem Rechnen: Rahmen, Zeilen, je Zeile der feste
@@ -60,6 +63,26 @@ func VerteileLMFPlan(entwurf *LMFPlanEntwurf) ([]lmfplan.Platz, []lmfplan.Ausfal
 		return nil, nil, fmt.Errorf("verteilung: %d Plätze für %d Zeilen", len(plaetze), len(entwurf.Zeilen))
 	}
 	return plaetze, ausfaelle, nil
+}
+
+// SchreibeLMFPlan schreibt den gerechneten Entwurf in die Transaktion, die die Sperre des Plans
+// hält (repository.LMFAbfragen.SperreNeuestenPlan). Ein Entwurf setzt keine Fristen, das tut erst
+// das Veröffentlichen; ein schon veröffentlichter Plan bleibt es, und seine Fristen folgen ihm
+// sofort (KoppleLMFPlanFristen). alt sind die Zeilen, die er ersetzt (LadeLMFPlanZeilenVorher).
+// Speichern im Planer und der Abgleich nach dem LUSD-Import nehmen diesen einen Weg.
+func SchreibeLMFPlan(ctx context.Context, abfragen *repository.LMFAbfragen, tx pgx.Tx, e LMFPlanEntwurf, plaetze []lmfplan.Platz, alt []repository.LMFPlanZeile) (repository.LMFPlanStand, int64, error) {
+	stand, err := abfragen.SchreibePlan(ctx, tx, e.Plan, e.Zeilen, plaetze, e.Ausgelassen)
+	if err != nil {
+		return stand, 0, fmt.Errorf("plan schreiben: %w", err)
+	}
+	if stand.Plan.VeroeffentlichtAm == nil {
+		return stand, 0, nil
+	}
+	angepasst, err := KoppleLMFPlanFristen(ctx, abfragen, tx, e.Plan.Art, alt, stand.Zeilen)
+	if err != nil {
+		return stand, 0, fmt.Errorf("fristen koppeln: %w", err)
+	}
+	return stand, angepasst, nil
 }
 
 // lmfPlanFreieZeitraeume macht aus den freien Tagen des Plans eintägige Zeiträume; ohne Grund

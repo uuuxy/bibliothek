@@ -75,7 +75,7 @@ func (t *Tueren) LMFPlanVeroeffentlichen() http.HandlerFunc {
 		}
 		// Ein schon veröffentlichter Plan ändert sich hier nicht und meldet nichts.
 		if gestempelt {
-			t.meldeLMFPlanGeaendert(antwort.FristenAngepasst)
+			t.MeldeLMFPlanAenderung(antwort.FristenAngepasst)
 		}
 		tuer.AntworteJSON(w, http.StatusOK, antwort)
 		return nil

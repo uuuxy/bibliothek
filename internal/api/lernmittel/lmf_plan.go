@@ -332,7 +332,7 @@ func (t *Tueren) LMFPlanSchreiben() http.HandlerFunc {
 		// Das Signal beschreibt einen neuen Stand: Es kommt erst nach dem Schreiben, bei der
 		// Vorschau gar nicht.
 		if !antwort.Vorschau {
-			t.meldeLMFPlanGeaendert(antwort.FristenAngepasst)
+			t.MeldeLMFPlanAenderung(antwort.FristenAngepasst)
 		}
 		tuer.AntworteJSON(w, http.StatusOK, antwort)
 		return nil
@@ -388,17 +388,9 @@ func (t *Tueren) rechneOderSchreibeLMFPlan(w http.ResponseWriter, r *http.Reques
 	if stempel != req.AktualisiertAm {
 		return keine, false, apierrors.Conflict("Der Plan wurde inzwischen an einem anderen Platz geändert. Nichts gespeichert.", nil)
 	}
-	stand, err := abfragen.SchreibePlan(r.Context(), tx, e.Plan, e.Zeilen, plaetze, e.Ausgelassen)
+	stand, angepasst, err := service.SchreibeLMFPlan(r.Context(), abfragen, tx, e, plaetze, alt)
 	if err != nil {
 		return keine, false, apierrors.Internal("LMF-Plan speichern", err)
-	}
-	// Ein Entwurf setzt keine Fristen — das tut erst das Veröffentlichen. Ein schon
-	// veröffentlichter Plan bleibt es, und seine Korrektur gilt sofort.
-	var angepasst int64
-	if stand.Plan.VeroeffentlichtAm != nil {
-		if angepasst, err = service.KoppleLMFPlanFristen(r.Context(), abfragen, tx, art, alt, stand.Zeilen); err != nil {
-			return keine, false, apierrors.Internal("Fristen koppeln", err)
-		}
 	}
 	if err := tx.Commit(r.Context()); err != nil {
 		return keine, false, apierrors.Internal("LMF-Plan speichern", err)
@@ -440,7 +432,7 @@ func (t *Tueren) LMFPlanVerwerfen() http.HandlerFunc {
 		if err != nil {
 			return err
 		}
-		t.meldeLMFPlanGeaendert(angepasst)
+		t.MeldeLMFPlanAenderung(angepasst)
 		tuer.AntworteJSON(w, http.StatusOK, map[string]int64{"fristen_angepasst": angepasst})
 		return nil
 	})

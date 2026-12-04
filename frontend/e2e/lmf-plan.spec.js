@@ -306,7 +306,7 @@ test('LMF-Plan: Reihenfolge planen, im Kollegiums-Portal sehen, PDF laden', asyn
 		await expect(page.getByRole('button', { name: 'Veröffentlichen' })).toHaveCount(0);
 
 		// Ohne Neuladen: Das Veröffentlichen schickt das Signal „lmf-plan" über die Leitung, und das
-		// offene Portal holt den Plan selbst neu (lmf_plan_live.go).
+		// offene Portal holt den Plan selbst neu (MeldeLMFPlanAenderung in internal/api/tuer/tuer.go).
 		await expect(portalZeile).toBeVisible();
 		// Dieselben Linien wie im Planer: nur zwischen zwei Tagen (Datum in der zweiten Spalte).
 		const portalLinien = await linienDerTage(portal.getByRole('table'), 1);
