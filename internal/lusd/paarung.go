@@ -37,7 +37,8 @@ import (
 // Name + Klasse/Anschrift bei abweichendem Geburtsdatum (Datumskorrektur).
 // Jeder Abgänger und jede Zeile stehen in höchstens einem Paar; bei Konkurrenz gewinnt
 // das stärkere. Paare gibt es nur im Modus Name + Geburtsdatum: Im Nur-Name-Modus trägt
-// ohne Datum kein Signal, im ID-Modus löst die LUSD-ID jede Umbenennung selbst.
+// ohne Datum kein Signal, im ID-Modus löst die LUSD-ID jede Umbenennung selbst. Dazu kommen
+// in beiden Namensmodi die Paare aus einem Klassensprung (klassensprung.go).
 
 // VorschauUmbenennung ist ein vorgeschlagenes Paar in der Vorschau. Zeile ist die Zeilen-
 // nummer der Datei (stabil über Vorschau und Import), SchuelerID der Bestandsdatensatz.
@@ -226,18 +227,23 @@ func waehlePaare(datei Datei, kandidaten []paarKandidat) []VorschauUmbenennung {
 			continue
 		}
 		zeileBelegt[k.zeile], schuelerBelegt[k.s.ID] = true, true
-		zeile := datei.Zeilen[k.zeile]
-		paare = append(paare, VorschauUmbenennung{
-			Zeile: zeile.Nr, SchuelerID: k.s.ID,
-			AltVorname: k.s.Vorname, AltNachname: k.s.Nachname, AltKlasse: k.s.Klasse,
-			AltGeburtsdatum: datumText(k.s.Geburtsdatum),
-			NeuVorname:      zeile.Vorname, NeuNachname: zeile.Nachname, NeuKlasse: zeile.Klasse,
-			NeuGeburtsdatum: datumText(zeile.Geburtsdatum),
-			Grund:           k.grund, Sicher: k.sicher, WarAbgaenger: k.s.IstAbgaenger,
-		})
+		paare = append(paare, vorschauAusKandidat(datei, k))
 	}
 	sort.Slice(paare, func(a, b int) bool { return paare[a].Zeile < paare[b].Zeile })
 	return paare
+}
+
+// vorschauAusKandidat baut aus einem Kandidaten das Paar der Vorschau.
+func vorschauAusKandidat(datei Datei, k paarKandidat) VorschauUmbenennung {
+	zeile := datei.Zeilen[k.zeile]
+	return VorschauUmbenennung{
+		Zeile: zeile.Nr, SchuelerID: k.s.ID,
+		AltVorname: k.s.Vorname, AltNachname: k.s.Nachname, AltKlasse: k.s.Klasse,
+		AltGeburtsdatum: datumText(k.s.Geburtsdatum),
+		NeuVorname:      zeile.Vorname, NeuNachname: zeile.Nachname, NeuKlasse: zeile.Klasse,
+		NeuGeburtsdatum: datumText(zeile.Geburtsdatum),
+		Grund:           k.grund, Sicher: k.sicher, WarAbgaenger: k.s.IstAbgaenger,
+	}
 }
 
 // hatGleichstand: gibt es unter den schwächeren oder gleich starken Kandidaten einen
@@ -290,6 +296,10 @@ func uebernimmUmbenennungen(datei Datei, wahl []UmbenennungWahl, paare []Vorscha
 		z.geburtsdatumSetzen[i] = true
 		z.abgaengerIDs = entferneID(z.abgaengerIDs, p.SchuelerID)
 		vorschau.Abgaenger = entferneAusVorschau(vorschau.Abgaenger, p.SchuelerID)
+		// Ein Paar aus einem Klassensprung kann einen nie bestätigten oder einen Datensatz ohne
+		// Geburtsdatum tragen; bestätigt steht er in keiner dieser Listen mehr.
+		vorschau.NichtImExport = entferneAusVorschau(vorschau.NichtImExport, p.SchuelerID)
+		vorschau.NichtAbgleichbar = entferneAusVorschau(vorschau.NichtAbgleichbar, p.SchuelerID)
 		vorschau.Neuzugaenge = entferneAusVorschau(vorschau.Neuzugaenge, datei.Zeilen[i].zeilenKennung())
 	}
 	return nil

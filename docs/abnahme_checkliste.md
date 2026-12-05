@@ -38,8 +38,8 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
 2. [ ] **Banner lesen:** Welche Zuordnungsstufe gilt? Bei „nur Name" ist mit
        Mehrdeutigkeiten zu rechnen — das ist kein Fehler, sondern die Schutzmaßnahme.
 3. [ ] Vorschau prüfen. Zuoberst **„Vermutlich dieselbe Person"** (nur wenn es Paare gibt):
-       ein Ehemaliger und ein Neuzugang, die nach Geburtsdatum, Schuleintritt, Klasse oder
-       Anschrift zusammengehören. „sicher" ist vorangekreuzt, „vermutlich" nicht — jedes
+       ein Schüler aus dem Bestand und eine Zeile der Datei, die dieselbe Person sein
+       könnten; den Grund nennt das Paar. „sicher" ist vorangekreuzt, „vermutlich" nicht — jedes
        Paar lesen und entscheiden; angekreuzt behält der Schüler seinen Datensatz.
        Darunter bis zu **sieben** Gruppen — die letzten vier sind die, bei denen das
        System bewusst NICHTS tut:

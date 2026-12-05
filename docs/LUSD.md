@@ -81,6 +81,16 @@ Gedächtnis `lusd_bestaetigt_am`: Jeder Import stempelt jede Zeile, die er im Ex
 wiedergefunden oder angelegt hat. Zu den **Ehemaligen** zählt, wer bestätigt war und jetzt fehlt.
 Handanlagen, die nie in einem Export standen, bleiben unangetastet („nicht im Export").
 
+**Klassensprung:** Trifft eine Zeile einen Bestandsschüler nur über den Namen (Stufe nur Name;
+in der Stufe Name + Geburtsdatum ein Bestandsschüler ohne Datum) und liegt zwischen den Klassen
+mehr als ein Jahrgang („10a" in der Akte, „05A" in der Datei), ordnet der Import nicht selbst
+zu: Bei gleichem Namen ist das eher ein anderes Kind, etwa ein neuer Fünftklässler und ein
+Gegangener aus der 10. Die Zeile wird Neuzugang, das Paar steht zur Entscheidung (§3), der
+Bestandsschüler gilt als nicht im Export gesehen. Ein Jahrgang vor (Versetzung) oder zurück
+(Wiederholung) ist kein Sprung. Den Jahrgang liest `repository.AbschlussJahrgang`
+(Einführungsphase = 11); eine Klasse ohne Jahrgang (Q1, ABG) wird nicht geprüft. Name +
+Geburtsdatum trägt über jeden Sprung (`internal/lusd/klassensprung.go`).
+
 Was ohne Schüler-ID **nicht** von selbst geht: eine **Namensänderung** in der LUSD
 (Schreibkorrektur, Umlaut, zweiter Vorname fällt weg, Adoption) oder ein **korrigiertes
 Geburtsdatum**. Der Schlüssel findet dann niemanden; ohne §3 bis §5 hieße das Ehemaliger +
@@ -114,12 +124,14 @@ das Kind bleibt Ehemaliger + Neuzugang, und der Admin führt bei Bedarf über di
 zusammen (§5).
 
 Der **Admin** (Recht `import_students`) kreuzt an. Bestätigt heißt: derselbe Datensatz
-bekommt den neuen Namen bzw. das korrigierte Geburtsdatum und behält UUID, Ausweis-Barcode,
-Ausleihen und Historie. Nicht bestätigt: Ehemaliger + Neuanlage wie bisher. Jeder Ehemalige und
+übernimmt die Zeile (Name, Klasse, Geburtsdatum) und behält UUID, Ausweis-Barcode,
+Ausleihen und Historie. Nicht bestätigt: Die Zeile wird neu angelegt, der Datensatz gilt als
+nicht im Export (Ehemaliger, wenn er bestätigt war). Jeder Ehemalige und
 jede Zeile stehen in höchstens einem Paar; bei Konkurrenz gewinnt das stärkere. Auch
 Ehemalige **früherer** Läufe sind Kandidaten, solange sie nicht anonymisiert sind — dafür
-gibt es die Karenzzeit (§4). Paare gibt es nur im Modus Name + Geburtsdatum: Im Nur-Name-Modus
-trägt ohne Datum kein Signal, im ID-Modus löst die LUSD-ID jede Umbenennung selbst.
+gibt es die Karenzzeit (§4). Paare aus diesen Signalen gibt es nur im Modus Name + Geburtsdatum:
+Im Nur-Name-Modus trägt ohne Datum kein Signal, im ID-Modus löst die LUSD-ID jede Umbenennung
+selbst. Paare aus einem Klassensprung (§2) gibt es in beiden Namensmodi, nie vorangekreuzt.
 
 Der Server nimmt nur Paare an, die diese Vorschau selbst vorgeschlagen hat; eine fremde
 Kombination wird mit 400 abgewiesen, nicht geraten.
@@ -221,14 +233,14 @@ auf PII-Stufe 2 (kein Adressfeld in der Antwort, Gate `pii_antwort_pg_test.go`).
 | Parsen, Modus-Erkennung, Dubletten in der Datei                      | `internal/lusd/datei.go`, `internal/lusd/quelle.go`                                                                                                        |
 | Bestandsindex je Modus                                               | `internal/lusd/bestand.go`, `internal/repository/lusd_bestand.go`                                                                                                    |
 | Klassifizierung (neu / Wechsel / Rückkehrer / Ehemalige / mehrdeutig) | `internal/lusd/klassifizierung.go`                                                                                                                         |
-| Umbenennungs-Paare                                                   | `internal/lusd/paarung.go`                                                                                                                                  |
+| Umbenennungs-Paare, Klassensprung                                    | `internal/lusd/paarung.go`, `internal/lusd/klassensprung.go`                                                                                                |
 | Anwenden: Batch, Neuanlage, Ehemalige, Karenz                        | `internal/lusd/anwenden.go` (Reihenfolge und Regeln), `internal/repository/lusd_import.go` (die Anweisungen)                                                            |
 | Lauf, Bremse des Massenabgangs                                       | `internal/lusd/lauf.go`                                                                                                                                |
 | Tür: Upload, Wahl des Admins, Audit                                  | `internal/api/leser/lusd.go`                                                                                                                                          |
 | Zusammenführen                                                       | `internal/repository/leser_zusammenfuehren.go`, `internal/api/leser/leser_zusammenfuehren.go`                                                                             |
 | Karenz-Prädikat, Job, Wächter                                        | `internal/repository/loeschfristen.go`, `internal/jobs/cron_dsgvo.go`, `internal/repository/loeschrueckstand.go`; Uhr: `migrations/137_letzter_vorgang_am_leser.sql`              |
 | Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `SchuelerZusammenfuehren*.svelte` |
-| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
+| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
 
 Zwei Tests halten fest, was ein Umbau des Schreibens nicht verlieren darf.
 `internal/api/leser/lusd_klassenwechsel_pg_test.go` prüft die Paarung: Jeder Schüler bekommt die Klasse, die
