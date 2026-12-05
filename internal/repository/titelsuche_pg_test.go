@@ -136,8 +136,9 @@ func legeFallTitelAn(ctx context.Context, t *testing.T, d Datenbank, f titelsuch
 	return kennung, ids
 }
 
-// Die Liste beim Tippen an der Ausleihe (FindeTitelUnscharf) ordnet wie buecherSuchen den
-// Katalog: vorn, wessen Titel mit den meisten eingegebenen Wörtern beginnt, sonst nach dem Titel.
+// Die Liste beim Tippen an der Ausleihe (FindeTitelUnscharf), Mein Portal und der öffentliche
+// Katalog (FindeImKatalog) ordnen wie buecherSuchen den Medienkatalog: vorn, wessen Titel mit den
+// meisten eingegebenen Wörtern beginnt, sonst nach dem Titel.
 func TestTitelsuche_ReihenfolgeWieImBrowser(t *testing.T) {
 	f := leseTitelsucheFaelle(t)
 	pool := pgtest.Pool(t)
@@ -151,24 +152,53 @@ func TestTitelsuche_ReihenfolgeWieImBrowser(t *testing.T) {
 		}
 	}
 
-	geprueft := 0
-	for _, fall := range f.Faelle {
-		if fall.Reihenfolge == nil {
-			continue
-		}
-		geprueft++
-		treffer, _, err := NewKatalogAbfragen(pool).FindeTitelUnscharf(ctx, fall.Suche, 100)
-		if err != nil {
-			t.Fatalf("%s: %v", fall.Fall, err)
-		}
-		namen := []string{}
+	ausleihe := func(suche string) ([]string, error) {
+		treffer, _, err := NewKatalogAbfragen(pool).FindeTitelUnscharf(ctx, suche, 100)
+		ids := []string{}
 		for _, titel := range treffer {
-			if name, ok := kennung[titel.ID]; ok {
-				namen = append(namen, name)
-			}
+			ids = append(ids, titel.ID)
 		}
-		if !slices.Equal(namen, fall.Reihenfolge) {
-			t.Errorf("%s: Suche %q ordnet %v, erwartet %v", fall.Fall, fall.Suche, namen, fall.Reihenfolge)
+		return ids, err
+	}
+	katalog := func(sichtbar string) func(string) ([]string, error) {
+		return func(suche string) ([]string, error) {
+			treffer, _, err := FindeImKatalog(ctx, pool, KatalogSuche{Sichtbar: sichtbar, Suchtext: suche, Grenze: 100})
+			ids := []string{}
+			for _, titel := range treffer {
+				ids = append(ids, titel.ID)
+			}
+			return ids, err
+		}
+	}
+	tueren := []struct {
+		name  string
+		finde func(string) ([]string, error)
+	}{
+		{"Ausleihe", ausleihe},
+		{"Mein Portal", katalog(SQLKollegiumSichtbar("bt"))},
+		{"öffentlicher Katalog", katalog(OeffentlichSichtbar("bt"))},
+	}
+
+	geprueft := 0
+	for _, tuer := range tueren {
+		for _, fall := range f.Faelle {
+			if fall.Reihenfolge == nil {
+				continue
+			}
+			geprueft++
+			ids, err := tuer.finde(fall.Suche)
+			if err != nil {
+				t.Fatalf("%s, %s: %v", tuer.name, fall.Fall, err)
+			}
+			namen := []string{}
+			for _, id := range ids {
+				if name, ok := kennung[id]; ok {
+					namen = append(namen, name)
+				}
+			}
+			if !slices.Equal(namen, fall.Reihenfolge) {
+				t.Errorf("%s, %s: Suche %q ordnet %v, erwartet %v", tuer.name, fall.Fall, fall.Suche, namen, fall.Reihenfolge)
+			}
 		}
 	}
 	if geprueft == 0 {

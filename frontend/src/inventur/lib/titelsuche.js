@@ -95,8 +95,8 @@ function trifftText(term) {
 
 /**
  * Vorn steht, wessen Titel mit den meisten eingegebenen Wörtern beginnt; sonst bleibt die
- * Reihenfolge der Liste, nach dem Titel. Zwilling des ORDER BY in FindeTitelUnscharf: Ausleihe
- * und Katalog zeigen dieselben Treffer zuerst.
+ * Reihenfolge der Liste, nach dem Titel. Zwilling von sqlTitelanfangZuerst am Server: Ausleihe,
+ * Mein Portal und Katalog zeigen dieselben Treffer zuerst.
  * @param {any[]} treffer
  * @param {string[]} woerter die Eingabe, Füllwörter eingeschlossen
  */

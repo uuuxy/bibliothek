@@ -41,30 +41,23 @@ func (a *KatalogAbfragen) FindeTitel(ctx context.Context, suchtext string) ([]Ti
 
 // FindeTitelUnscharf sucht für die Liste beim Tippen mit der Titelsuche des Programms
 // (sqlTitelTrifft), höchstens limit Titel mit einem Exemplar, und liefert zusätzlich die
-// Gesamtzahl der Treffer (nicht nur die des Limits). Vorn steht, wessen Titel mit den meisten
-// eingegebenen Wörtern beginnt; suchtext beginnt mit dem normalisierten Titel, und ein Wort ohne
-// Zeilenumbruch reicht nicht über ihn hinaus.
+// Gesamtzahl der Treffer (nicht nur die des Limits), in der Ordnung sqlTitelanfangZuerst.
 func (a *KatalogAbfragen) FindeTitelUnscharf(ctx context.Context, suchtext string, limit int) ([]Titel, int, error) {
 	woerter := strings.Fields(suchtext)
 	if len(woerter) == 0 {
 		return nil, 0, nil
 	}
 	trifft, args := sqlTitelTrifft("b", suchtext, 3)
-	// MATERIALIZED: Sonst rechnet Postgres suchnorm der Wörter für jeden Treffer neu, bei einem
-	// Buchstaben über 10.000-mal.
+	woerterSQL, ordnung := sqlTitelanfangZuerst("b", "$1")
 	query := `
-		WITH tokens AS MATERIALIZED (
-			SELECT suchnorm(t) AS norm FROM unnest($1::text[]) AS t
-		)
+		WITH ` + woerterSQL + `
 		SELECT
 			id, coalesce(titel, ''), coalesce(untertitel, ''), coalesce(autor, ''), coalesce(isbn, ''), coalesce(verlag, ''), coalesce(erscheinungsjahr, 0), coalesce(cover_url, ''), coalesce(medientyp, ''), coalesce(signatur, ''), coalesce(auflage, ''), mehrjahresband, ist_lernmittel, erstellt_am, aktualisiert_am, coalesce(erweiterte_eigenschaften, '{}'::jsonb),
 			` + SQLBestandGesamt + `, ` + SQLBestandVerfuegbar + `, ` + SQLBestandImZulauf + `,
 			count(*) OVER () AS treffer_gesamt
 		FROM buecher_titel b
 		WHERE ` + trifft + ` AND ` + sqlTitelHatExemplar("b") + `
-		ORDER BY
-			(SELECT count(*) FROM tokens WHERE b.suchtext LIKE ` + sqlLikeMuster("tokens.norm") + ` || '%') DESC,
-			b.titel COLLATE deutsch ASC
+		ORDER BY ` + ordnung + `
 		LIMIT $2
 	`
 	rows, err := a.db.Query(ctx, query, append([]any{woerter, limit}, args...)...)
