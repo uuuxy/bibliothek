@@ -251,7 +251,7 @@ func (c *MetadatenClient) aufloeseCover(kontext context.Context, ergebnis *Metad
 		merkeGoogleAusfall(&hindernis, googleAusfall)
 	case !googleGefragt:
 		if adresse := c.coverAdresseVonGoogle(kontext, isbn, &hindernis); adresse != "" {
-			if lokal := probiere(quelleGoogleBooks, adresse); lokal != "" {
+			if lokal := probiere(quelleGoogle, adresse); lokal != "" {
 				return lokal, nil
 			}
 		}
@@ -277,15 +277,15 @@ func (c *MetadatenClient) coverAdresseVonGoogle(kontext context.Context, isbn st
 	return gb.CoverURL
 }
 
-// quelleGoogleBooks nennt Google Books in Meldungen und Protokoll.
-const quelleGoogleBooks = "Google Books"
+// quelleGoogle nennt Google Books in Meldungen und Protokoll.
+const quelleGoogle = "Google Books"
 
 // merkeGoogleAusfall hält fest, dass Google Books nicht erreichbar war: Offen ist dann, ob es ein
 // Cover hat.
 func merkeGoogleAusfall(hindernis *coverHindernis, err error) {
 	var verbindung *url.Error
 	slog.Warn("Cover-Suche: Google Books nicht erreichbar", "fehler", err)
-	hindernis.merke(&CoverAusfallFehler{Quelle: quelleGoogleBooks, Unerreichbar: errors.As(err, &verbindung), Ursache: err})
+	hindernis.merke(&CoverAusfallFehler{Quelle: quelleGoogle, Unerreichbar: errors.As(err, &verbindung), Ursache: err})
 }
 
 // quelleDesCovers nennt die Quelle einer Cover-Adresse aus den Metadaten so, wie die Meldungen
@@ -294,7 +294,7 @@ func quelleDesCovers(adresse string) string {
 	if strings.Contains(adresse, "openlibrary.org") {
 		return "OpenLibrary"
 	}
-	return quelleGoogleBooks
+	return quelleGoogle
 }
 
 // holeInhalt holt eine Adresse mit GET und liefert den Rumpf der Antwort.
