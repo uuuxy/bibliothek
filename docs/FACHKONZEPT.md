@@ -508,6 +508,12 @@ was dort fehlt:
   nächtliche Lauf endgültig, einen Schüler in derselben Nacht vorher anonymisiert; offene Ausleihen
   und unbezahlte Forderungen halten beides. Für einen Ehemaligen im Papierkorb läuft die Karenz weiter
   und kann früher enden; der Löschdialog sagt deshalb „bis zu 180 Tage“.
+- **Ehemalige auf einmal löschen:** Unter „Ehemalige“ lassen sie sich ankreuzen und zusammen in den
+  Papierkorb legen (`DELETE /api/schueler`). Wer noch Bücher oder Geräte hat, geht nur mit dem eigenen
+  Kästchen der Rückfrage mit, und das verlangt zusätzlich „Leserdatei: Sonderrechte“
+  (`manage_students_admin`, ab Werk Admin und Leitung): Jede offene Ausleihe wird dabei als Verlust
+  gebucht wie mit „Verlust oder Schaden melden“, aber ohne Forderung (§14). Unbezahlte Forderungen
+  halten das Löschen weiter auf; ein Aktiver mit Büchern bleibt, wie er ist.
 - **Lesehistorie ist befristet** (entschieden am 29.09.2026): Eine zurückgegebene Ausleihe verliert
   ihren Leser nach der Frist, Schülerbücherei 1 Tag, Lernmittel 730 Tage, 0 = aus; Gründe, Quellen
   und Ausnahmen in [SECURITY.md](SECURITY.md), „Automatisierte Löschroutinen“. Schülerprofil und Titel-Historie zeigen ältere
@@ -1056,6 +1062,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   und der ist ein Schreiben an Erziehungsberechtigte; er braucht Klasse und Anschrift, die von einer Lehrkraft
   nirgends stehen. Ersatz von einer Lehrkraft zu verlangen ist Sache der Schulleitung gegenüber dem Dienstherrn
   und dort auch nur bei Vorsatz oder grober Fahrlässigkeit.
+- **Auch beim Löschen eines Ehemaligen samt Büchern entsteht keine Forderung** (§8.2): Wer ihn löscht,
+  schreibt die Bücher ab, statt sie zu fordern; gebucht wird, was den Bestand angeht.
 - **Gelöscht ist gelöscht, auch im Bescheid:** Wer einen Titel löscht, nimmt die Forderungen
   seiner Exemplare mit, auch eine, die schon in einem Schadensersatz-Bescheid steht; „Verluste
   endgültig löschen" nach der Inventur nimmt die bezahlten und stornierten mit. Der Bescheid behält

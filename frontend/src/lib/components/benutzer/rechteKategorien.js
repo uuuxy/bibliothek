@@ -153,7 +153,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'manage_students_admin',
 				label: 'Leserdatei: Sonderrechte',
-				desc: 'Versetzung im Schuljahreswechsel und DSGVO-Auskunft (Art. 15) über alle Daten eines Lesers, bei einem Leser mit Zugangskonto nur zusammen mit „Benutzer & Rechte verwalten"; außerdem das sofortige endgültige Löschen aus dem Papierkorb mit dem Knopf „Endgültig löschen". Ohne diesen Knopf löscht der nächtliche Löschjob gelöschte Leser nach 180 Tagen endgültig, sofern nichts mehr offen ist.'
+				desc: 'Versetzung im Schuljahreswechsel und DSGVO-Auskunft (Art. 15) über alle Daten eines Lesers, bei einem Leser mit Zugangskonto nur zusammen mit „Benutzer & Rechte verwalten"; außerdem das sofortige endgültige Löschen aus dem Papierkorb mit dem Knopf „Endgültig löschen" und, zusammen mit „Leser löschen", das Löschen von Ehemaligen, die noch Bücher haben: Die Bücher werden dabei als Verlust ausgebucht, ohne Forderung. Ohne den Knopf löscht der nächtliche Löschjob gelöschte Leser nach 180 Tagen endgültig, sofern nichts mehr offen ist.'
 			},
 			{
 				key: 'merge_students',

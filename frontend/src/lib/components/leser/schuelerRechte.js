@@ -8,7 +8,7 @@ import { hatRecht } from '../../menue.js';
 
 /**
  * @param {any} user  authStore.currentUser
- * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, forderungen: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
+ * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, forderungen: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
  */
 export function schuelerRechte(user) {
 	return {
@@ -28,6 +28,8 @@ export function schuelerRechte(user) {
 		// DELETE /api/schueler/deleted/{id} — sofortiges endgültiges Löschen aus dem
 		// Papierkorb (Art.-17-Löschverlangen), nicht dasselbe Recht wie der Soft-Delete
 		endgueltigLoeschen: hatRecht(user, 'manage_students_admin'),
+		// Ehemalige samt Büchern löschen, die Bücher als Verlust (ehemaligeLoeschen.js).
+		mitBuechernLoeschen: hatRecht(user, 'manage_students_admin'),
 		// GET /api/schueler/{id}/dsgvo-auskunft — über einen Leser mit Zugangskonto nur
 		// zusammen mit auskunftMitKonto (darfAuskunftUeber)
 		auskunft: hatRecht(user, 'manage_students_admin'),

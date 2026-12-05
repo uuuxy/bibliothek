@@ -21,9 +21,23 @@ import (
 // pruefeKonto entscheidet über jedes Konto, das mit der Zeile fiele; sein Fehler bricht ab, ohne
 // dass etwas bleibt, und kommt unverändert zurück. nil prüft nicht.
 func (a *LeserAbfragen) LegeLeserInPapierkorb(ctx context.Context, leserID string, bearbeiterID string, grund string, pruefeKonto func(KontoDerLeserzeile) error) error {
+	_, err := a.legeInPapierkorb(ctx, leserID, bearbeiterID, grund, pruefeKonto, false)
+	return err
+}
+
+// LegeEhemaligenMitVerlustInPapierkorb ist LegeLeserInPapierkorb für einen Ehemaligen, der noch
+// Bücher oder Geräte hat: Jede offene Ausleihe wird in derselben Transaktion als Verlust gebucht,
+// ohne Forderung. Für jeden anderen Leser gilt die Regel von LegeLeserInPapierkorb, und die offene
+// Ausleihe hält das Löschen auf; eine unbezahlte Forderung hält es immer auf, und dann ist auch
+// kein Verlust gebucht. Geliefert wird die Zahl der gebuchten Verluste.
+func (a *LeserAbfragen) LegeEhemaligenMitVerlustInPapierkorb(ctx context.Context, leserID string, bearbeiterID string, grund string, pruefeKonto func(KontoDerLeserzeile) error) (int, error) {
+	return a.legeInPapierkorb(ctx, leserID, bearbeiterID, grund, pruefeKonto, true)
+}
+
+func (a *LeserAbfragen) legeInPapierkorb(ctx context.Context, leserID string, bearbeiterID string, grund string, pruefeKonto func(KontoDerLeserzeile) error, mitVerlust bool) (int, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer db.Verwerfe(ctx, tx)
 
@@ -33,19 +47,20 @@ func (a *LeserAbfragen) LegeLeserInPapierkorb(ctx context.Context, leserID strin
 	// FOR UPDATE und die Prüfung danach in derselben Transaktion: Eine Ausleihe an der Theke
 	// sperrt dieselbe Zeile (SperreLeserzeile). Ohne Sperre käme eine Ausleihe zwischen der
 	// Vorprüfung der Tür und diesem Schritt durch, und der Leser läge mit dem Buch im Papierkorb.
-	var vorname, nachname, klasse, barcodeID, art string
-	var abgaengerJahr int
-	err = tx.QueryRow(ctx,
-		`SELECT coalesce(vorname,''), coalesce(nachname,''), coalesce(klasse,''),
-		        coalesce(barcode_id,''), coalesce(abgaenger_jahr, 0), art
-		 FROM leser WHERE id = $1 FOR UPDATE`,
-		leserID,
-	).Scan(&vorname, &nachname, &klasse, &barcodeID, &abgaengerJahr, &art)
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return fmt.Errorf("failed to snapshot student for audit: %w", err)
+	z, err := leseZeileZumLoeschen(ctx, tx, leserID)
+	if err != nil {
+		return 0, err
+	}
+	// Die Verluste vor der Prüfung: Danach hat der Ehemalige keine offene Ausleihe mehr, und eine
+	// unbezahlte Forderung nimmt mit dem Abbruch auch die Verluste zurück.
+	verluste := 0
+	if mitVerlust {
+		if verluste, err = bucheVerlusteDesEhemaligen(ctx, tx, z, leserID, bearbeiterID); err != nil {
+			return 0, err
+		}
 	}
 	if err := pruefeKeineOffenenVorgaenge(ctx, tx, leserID); err != nil {
-		return err
+		return 0, err
 	}
 
 	// Ein bestehender Grund der Sperre bleibt stehen (COALESCE über NULLIF), wie in
@@ -63,15 +78,15 @@ func (a *LeserAbfragen) LegeLeserInPapierkorb(ctx context.Context, leserID strin
 		    block_reason = COALESCE(NULLIF(btrim(block_reason), ''), 'Systematisch gelöscht')
 		WHERE id = $1`, leserID)
 	if err != nil {
-		return fmt.Errorf("soft-deleting student: %w", err)
+		return 0, fmt.Errorf("soft-deleting student: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("%w: %s", ErrLeserNichtGefunden, leserID)
+		return 0, fmt.Errorf("%w: %s", ErrLeserNichtGefunden, leserID)
 	}
 
 	// Nach der Sperre: So ist der Nächste, der das Exemplar bekommt, nie der Leser selbst.
 	if err := gibAbholfachFrei(ctx, tx, leserID); err != nil {
-		return fmt.Errorf("abholfach freigeben: %w", err)
+		return 0, fmt.Errorf("abholfach freigeben: %w", err)
 	}
 
 	// Beim Kollegium geht das Konto mit. Es bleibt nicht abgeschaltet stehen, weil die Adresse
@@ -83,9 +98,9 @@ func (a *LeserAbfragen) LegeLeserInPapierkorb(ctx context.Context, leserID strin
 	// Aus dem Papierkorb kommt die Leserzeile ohne Zugang zurück. Den legt man an, indem man in
 	// der Akte die Schul-E-Mail nachträgt (internal/api/leser/leser_schul_email.go).
 	var kontenGeloescht int64
-	if !leserart.IstSchueler(art) {
+	if !leserart.IstSchueler(z.art) {
 		if kontenGeloescht, err = loescheKontenDerLeserzeile(ctx, tx, leserID, bearbeiterID, pruefeKonto); err != nil {
-			return err
+			return 0, err
 		}
 	}
 
@@ -105,24 +120,84 @@ func (a *LeserAbfragen) LegeLeserInPapierkorb(ctx context.Context, leserID strin
 		Tabelle: "schueler", Aktion: "UPDATE", DatensatzID: leserID,
 		BearbeiterID: bearbeiterPtr, Akteur: akteur, Kontext: &kontext,
 		Details: map[string]any{
-			"vorname":        vorname,
-			"nachname":       nachname,
-			"klasse":         klasse,
-			"barcode_id":     barcodeID,
-			"abgaenger_jahr": abgaengerJahr,
+			"vorname":        z.vorname,
+			"nachname":       z.nachname,
+			"klasse":         z.klasse,
+			"barcode_id":     z.barcodeID,
+			"abgaenger_jahr": z.abgaengerJahr,
 			"grund":          grund,
 			"geloescht_am":   time.Now().UTC().Format(time.RFC3339),
 			"action":         "soft_delete",
-			"art":            art,
+			"art":            z.art,
 			// Wie viele Zugänge dabei erloschen sind: Ohne diese Zahl ließe sich später nicht
 			// mehr sagen, ob die Person je einen hatte.
 			"konten_geloescht": kontenGeloescht,
 		},
 	}); err != nil {
-		return fmt.Errorf("writing audit log: %w", err)
+		return 0, fmt.Errorf("writing audit log: %w", err)
 	}
 
-	return tx.Commit(ctx)
+	return verluste, tx.Commit(ctx)
+}
+
+// zeileZumLoeschen ist, was der Eintrag im Protokoll nennt, und ob der Leser ein Ehemaliger ist.
+type zeileZumLoeschen struct {
+	vorname, nachname, klasse, barcodeID, art string
+	abgaengerJahr                             int
+	ehemalig                                  bool
+}
+
+// leseZeileZumLoeschen liest und sperrt die Zeile des Lesers. Fehlt sie, bleibt alles leer, und das
+// Löschen endet danach mit ErrLeserNichtGefunden.
+func leseZeileZumLoeschen(ctx context.Context, tx pgx.Tx, leserID string) (zeileZumLoeschen, error) {
+	var z zeileZumLoeschen
+	err := tx.QueryRow(ctx,
+		`SELECT coalesce(vorname,''), coalesce(nachname,''), coalesce(klasse,''),
+		        coalesce(barcode_id,''), coalesce(abgaenger_jahr, 0), art,
+		        ist_abgaenger AND anonymized_at IS NULL
+		 FROM leser WHERE id = $1 FOR UPDATE`,
+		leserID,
+	).Scan(&z.vorname, &z.nachname, &z.klasse, &z.barcodeID, &z.abgaengerJahr, &z.art, &z.ehemalig)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return z, fmt.Errorf("failed to snapshot student for audit: %w", err)
+	}
+	return z, nil
+}
+
+// verlustNotizEhemaliger steht am ausgebuchten Exemplar oder Gerät. Sie nennt niemanden: Die Notiz
+// bleibt, wenn der Leser längst anonymisiert ist.
+const verlustNotizEhemaliger = "Nicht zurückgegeben, als Verlust gebucht, als der Ehemalige gelöscht wurde"
+
+// bucheVerlusteDesEhemaligen bucht jede offene Ausleihe eines Ehemaligen als Verlust ohne
+// Forderung, Buch wie Gerät, über denselben Weg wie „Verlust oder Schaden melden“. Bei jedem
+// anderen Leser bucht sie nichts. Nach Kennung geordnet, damit zwei Läufe die Ausleihen in
+// derselben Folge sperren.
+func bucheVerlusteDesEhemaligen(ctx context.Context, tx pgx.Tx, z zeileZumLoeschen, leserID, bearbeiterID string) (int, error) {
+	if !z.ehemalig || !leserart.IstSchueler(z.art) {
+		return 0, nil
+	}
+	zeilen, err := tx.Query(ctx,
+		`SELECT id::text FROM ausleihen WHERE schueler_id = $1 AND rueckgabe_am IS NULL ORDER BY id`, leserID)
+	if err != nil {
+		return 0, fmt.Errorf("offene ausleihen lesen: %w", err)
+	}
+	ausleihen, err := pgx.CollectRows(zeilen, pgx.RowTo[string])
+	if err != nil {
+		return 0, fmt.Errorf("offene ausleihen lesen: %w", err)
+	}
+	for _, ausleiheID := range ausleihen {
+		if _, err := meldeSchaden(ctx, tx, schadensMeldung{
+			ausleiheID:    ausleiheID,
+			bearbeiterID:  bearbeiterID,
+			beschreibung:  verlustNotizEhemaliger,
+			art:           SchadensArtNichtZurueck,
+			weg:           AussonderungsWegEhemaligerGeloescht,
+			ohneForderung: true,
+		}); err != nil {
+			return 0, fmt.Errorf("verlust buchen: %w", err)
+		}
+	}
+	return len(ausleihen), nil
 }
 
 // pruefeKeineOffenenVorgaenge lehnt das Löschen ab, solange ein Buch draußen oder

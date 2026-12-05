@@ -24,7 +24,10 @@
      Beschriftung: Mit `label` ist das Bauteil ein <label> mit sichtbarem Text. Ohne
      `label` (Tabellenzelle) ist `aria-label` Pflicht — sonst liest der Screenreader
      nur „Kontrollkästchen". Alles Unbenannte (name, value, aria-*, title, onclick …)
-     landet unverändert auf dem Eingabeelement. -->
+     landet unverändert auf dem Eingabeelement.
+
+     Hinweis (`hint`, nur mit Beschriftung): ein Satz darunter, eingerückt bis zu ihrem Text
+     (Kasten 18 px, Lücke 12 px) und wie im Feld über aria-describedby verbunden. -->
 <script>
 	import Icon from './Icon.svelte';
 
@@ -32,6 +35,7 @@
 	 *   checked?: boolean,
 	 *   indeterminate?: boolean,
 	 *   etikett?: string,
+	 *   hint?: string,
 	 *   disabled?: boolean,
 	 *   ungueltig?: boolean,
 	 *   class?: string,
@@ -42,11 +46,17 @@
 		checked = $bindable(false),
 		indeterminate = false,
 		etikett = '',
+		hint = '',
 		disabled = false,
 		ungueltig = false,
 		class: klasse = '',
 		...rest
 	} = $props();
+
+	// Eigene Kennung je Kästchen: Ziel für aria-describedby, zwei Kästchen teilen sich keine ID.
+	const eigen = $props.id();
+	const hinweisId = `${eigen}-hinweis`;
+	const mitHinweis = $derived(!!(etikett && hint));
 
 	const kastenFarbe = $derived(
 		ungueltig
@@ -77,6 +87,7 @@
 			{indeterminate}
 			{disabled}
 			class="peer col-start-1 row-start-1 h-10 w-10 cursor-pointer appearance-none rounded-full transition-colors disabled:cursor-default {schichtFarbe}"
+			aria-describedby={mitHinweis ? hinweisId : undefined}
 			{...rest}
 		/>
 		<span
@@ -92,15 +103,25 @@
 	</span>
 {/snippet}
 
-{#if etikett}
+{#snippet beschriftet(zusatz)}
 	<label
 		class="inline-flex items-center gap-3 text-sm text-on-surface select-none {disabled
 			? 'cursor-default opacity-60'
-			: 'cursor-pointer'} {klasse}"
+			: 'cursor-pointer'} {zusatz}"
 	>
 		{@render kasten('')}
 		<span>{etikett}</span>
 	</label>
+{/snippet}
+
+{#if mitHinweis}
+	<!-- Als Spalte: In einer Textzeile höbe die Trefferfläche (40 px) die Zeile an, der Hinweis rückte ab. -->
+	<div class="flex flex-col items-start {klasse}">
+		{@render beschriftet('')}
+		<p id={hinweisId} class="mt-1.5 pl-7.5 text-xs text-on-surface-variant">{hint}</p>
+	</div>
+{:else if etikett}
+	{@render beschriftet(klasse)}
 {:else}
 	{@render kasten(klasse)}
 {/if}

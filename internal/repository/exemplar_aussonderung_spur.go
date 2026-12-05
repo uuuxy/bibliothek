@@ -22,13 +22,14 @@ const ProtokollAktionAusgesondert = "ausgesondert"
 
 // Die Wege stehen im Feld kontext des Eintrags.
 const (
-	AussonderungsWegStatus            = "Exemplar ausgesondert: Status in der Buchakte"
-	AussonderungsWegBestandskorrektur = "Exemplar ausgesondert: Bestand in „Titel bearbeiten“ verkleinert"
-	AussonderungsWegInventur          = "Exemplar ausgesondert: Abschluss einer Inventur"
-	AussonderungsWegSchaden           = "Exemplar ausgesondert: Verlust oder Schaden in der Leserakte gemeldet"
-	AussonderungsWegBescheid          = "Exemplar ausgesondert: Verlust mit dem Schadensersatz-Bescheid gebucht"
-	AussonderungsWegExemplarLoeschen  = "Exemplar ausgesondert: in der Buchakte gelöscht"
-	AussonderungsWegTitelLoeschen     = "Exemplar ausgesondert: Titel gelöscht, verliehene Exemplare blieben"
+	AussonderungsWegStatus              = "Exemplar ausgesondert: Status in der Buchakte"
+	AussonderungsWegBestandskorrektur   = "Exemplar ausgesondert: Bestand in „Titel bearbeiten“ verkleinert"
+	AussonderungsWegInventur            = "Exemplar ausgesondert: Abschluss einer Inventur"
+	AussonderungsWegSchaden             = "Exemplar ausgesondert: Verlust oder Schaden in der Leserakte gemeldet"
+	AussonderungsWegBescheid            = "Exemplar ausgesondert: Verlust mit dem Schadensersatz-Bescheid gebucht"
+	AussonderungsWegExemplarLoeschen    = "Exemplar ausgesondert: in der Buchakte gelöscht"
+	AussonderungsWegTitelLoeschen       = "Exemplar ausgesondert: Titel gelöscht, verliehene Exemplare blieben"
+	AussonderungsWegEhemaligerGeloescht = "Exemplar ausgesondert: als Verlust gebucht, als der Ehemalige gelöscht wurde"
 )
 
 // ErrAussonderungOhneBearbeiter lehnt ein Aussondern ab, das keine Person nennt.

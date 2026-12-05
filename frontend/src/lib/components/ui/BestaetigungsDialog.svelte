@@ -40,7 +40,8 @@
 	/** @param {boolean | null} antwort Grund und Kästchen gehen nur mit, wenn die Frage sie hat. */
 	function antworten(antwort) {
 		if (onantwort) onantwort(antwort);
-		else if (frage?.auswahl) bestaetigungStore.antworten(antwort, { grund, zusatz });
+		else if (frage?.auswahl || frage?.zusatz)
+			bestaetigungStore.antworten(antwort, { grund, zusatz });
 		else bestaetigungStore.antworten(antwort);
 	}
 	/** @type {HTMLButtonElement | undefined} */
@@ -60,7 +61,7 @@
 	<Dialog
 		open={true}
 		onclose={() => antworten(null)}
-		size={frage.auswahl ? 'md' : 'sm'}
+		size={frage.auswahl || frage.zusatz ? 'md' : 'sm'}
 		ebene="oberst"
 		beschriftetDurch="rueckfrage-titel"
 	>
@@ -92,7 +93,12 @@
 					{#if frage.zusatz.nachsatz}<p class="text-on-surface-variant">
 							{frage.zusatz.nachsatz}
 						</p>{/if}
-					<Kaestchen bind:checked={zusatz} etikett={frage.zusatz.kaestchen} />
+					<Kaestchen
+						bind:checked={zusatz}
+						etikett={frage.zusatz.kaestchen}
+						disabled={!!frage.zusatz.gesperrt}
+						hint={frage.zusatz.gesperrt}
+					/>
 				</div>
 			{/if}
 			<div class="flex justify-end gap-2 pt-2">
