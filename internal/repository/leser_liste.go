@@ -24,6 +24,9 @@ type LeserListenZeile struct {
 	FotoURL            string `json:"foto_url"`
 	AnzahlAusgeliehen  int    `json:"ausgeliehen_count"`
 	AnzahlUeberfaellig int    `json:"ueberfaellig_count"`
+	// AnzahlGeraete zählt die Geräte unter den Ausleihen: Ein Gerät ist kein Buch, und die
+	// Rückfrage beim Löschen eines Ehemaligen nennt beide getrennt.
+	AnzahlGeraete int `json:"geraete_count"`
 	// AusweisGueltigBis ist das Jahr, bis zu dem der Schülerausweis gilt — aus dem
 	// Bildungsgang der Klasse gerechnet, nicht aus AbgaengerJahr (siehe
 	// internal/ausweis). nil heißt: aus dieser Klassenbezeichnung nicht ableitbar,
@@ -181,12 +184,14 @@ func (a *LeserAbfragen) ladeListe(ctx context.Context, klassen []string, suche s
 			COALESCE(s.abgaenger_jahr, 0), s.ist_gesperrt, s.art,
 			COALESCE(s.is_manually_blocked, false) as is_manually_blocked,
 			COALESCE(l.ausgeliehen_anzahl, 0) as ausgeliehen_anzahl,
+			COALESCE(l.geraete_anzahl, 0) as geraete_anzahl,
 			COALESCE(l.ueberfaellig_anzahl, 0) as ueberfaellig_anzahl,
 			EXISTS(SELECT 1 FROM schueler_fotos sf WHERE sf.schueler_id = s.id) as has_foto
 		FROM `+quelle+` s
 		LEFT JOIN LATERAL (
 			SELECT
 				COUNT(*) as ausgeliehen_anzahl,
+				COUNT(*) FILTER (WHERE a.geraet_id IS NOT NULL) as geraete_anzahl,
 				-- Dauerleihen werden nicht überfällig. Das ist keine neue Regel, sondern
 				-- dieselbe, nach der die Sperr-Automatik seit jeher zählt
 				-- (ZaehleUeberfaelligeAusleihen: ist_handapparat = false). Hier fehlte sie:
@@ -210,7 +215,7 @@ func (a *LeserAbfragen) ladeListe(ctx context.Context, klassen []string, suche s
 	var stats []LeserListenZeile
 	for rows.Next() {
 		var s LeserListenZeile
-		if err := rows.Scan(&s.ID, &s.BarcodeID, &s.Vorname, &s.Nachname, &s.Klasse, &s.AbgaengerJahr, &s.IstGesperrt, &s.Art, &s.IstVonHandGesperrt, &s.AnzahlAusgeliehen, &s.AnzahlUeberfaellig, &s.HatFoto); err != nil {
+		if err := rows.Scan(&s.ID, &s.BarcodeID, &s.Vorname, &s.Nachname, &s.Klasse, &s.AbgaengerJahr, &s.IstGesperrt, &s.Art, &s.IstVonHandGesperrt, &s.AnzahlAusgeliehen, &s.AnzahlGeraete, &s.AnzahlUeberfaellig, &s.HatFoto); err != nil {
 			return nil, err
 		}
 		if s.BarcodeID != "" && s.HatFoto {

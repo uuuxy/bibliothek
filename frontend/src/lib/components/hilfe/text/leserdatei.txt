@@ -114,7 +114,7 @@
 - Ehemalige suchen: Name oder Ausweisnummer.
 - Zeile: Ein Klick öffnet die Akte.
 - Kästchen: Wählt Ehemalige aus. Unten steht dann „Löschen“. {delete_students}
-* „Löschen“ legt sie in den Papierkorb. Wer noch Bücher hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; die Bücher sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leserdatei: Sonderrechte“. {delete_students}
+* „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leserdatei: Sonderrechte“. {delete_students}
 * Offene Bücher der Ehemaligen stehen im Mahnwesen.
 * Wer im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
 ## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students

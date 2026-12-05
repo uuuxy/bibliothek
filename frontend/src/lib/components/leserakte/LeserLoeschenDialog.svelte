@@ -10,9 +10,10 @@
      haben keinen (Migration 153), eine aus Littera übernommene Lehrkraft nur ein Konto mit
      Ersatzadresse.
 
-     Ein Ehemaliger mit Büchern geht wie in der Liste „Ehemalige“ nur mit dem eigenen Kästchen in den
-     Papierkorb, und seine Bücher werden dabei als Verlust ausgebucht (ehemaligeLoeschen.js, dieselbe
-     Tür und derselbe Wortlaut). Jeder andere Leser mit Büchern bleibt, wie er ist. -->
+     Ein Ehemaliger mit Büchern oder Geräten geht wie in der Liste „Ehemalige“ nur mit dem eigenen
+     Kästchen in den Papierkorb, und was er hat, wird dabei als Verlust ausgebucht
+     (ehemaligeLoeschen.js, dieselbe Tür und derselbe Wortlaut). Jeder andere Leser mit Büchern
+     bleibt, wie er ist. -->
 <script>
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import Dialog from '../ui/Dialog.svelte';
@@ -35,7 +36,11 @@
 	const ehemalig = $derived(!!leser?.ist_abgaenger && !kollege && anzahl > 0);
 	const zusatz = $derived(
 		kaestchenFuerEinen(
-			{ ...leser, ausgeliehen_count: anzahl },
+			{
+				...leser,
+				ausgeliehen_count: anzahl,
+				geraete_count: (leser?.entliehene_buecher ?? []).filter((a) => a.ist_geraet).length
+			},
 			schuelerRechte(authStore.currentUser).mitBuechernLoeschen
 		)
 	);

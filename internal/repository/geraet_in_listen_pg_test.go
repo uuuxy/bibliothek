@@ -87,6 +87,22 @@ func TestGeraeteAusleihe_StehtInAllenListenDesLesers(t *testing.T) {
 			t.Errorf("LadeMahnbriefe = %+v, %v; erwartet einen Brief mit dem Gerät", briefe, err)
 		}
 	})
+	t.Run("Leserdatei", func(t *testing.T) {
+		zeilen, err := NewLeserAbfragen(pool).LadeSchuelerListe(ctx, []string{"10R1"}, "", LeserSortierung{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, z := range zeilen {
+			if z.ID != leserID {
+				continue
+			}
+			if z.AnzahlAusgeliehen != 1 || z.AnzahlGeraete != 1 {
+				t.Errorf("Ausleihen %d, davon Geräte %d; erwartet 1 und 1", z.AnzahlAusgeliehen, z.AnzahlGeraete)
+			}
+			return
+		}
+		t.Errorf("Leser fehlt in der Liste der 10R1: %+v", zeilen)
+	})
 	t.Run("Abgängerliste", func(t *testing.T) {
 		zeilen, err := LadeAbgaengerAusleihen(ctx, pool, "10R1", []string{leserID})
 		if err != nil || len(zeilen) != 1 || zeilen[0].Titel != modell || !zeilen[0].IstGeraet {

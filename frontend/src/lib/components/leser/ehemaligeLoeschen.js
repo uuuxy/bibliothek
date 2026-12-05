@@ -1,9 +1,9 @@
 /**
  * Ehemalige löschen: der eine Weg für die angekreuzten Zeilen unter „Ehemalige“. Die Rückfrage
- * nennt, wer noch Bücher hat. Die gehen nur mit dem eigenen Kästchen mit, und ihre Bücher werden
- * dann als Verlust ausgebucht, ohne Forderung (DELETE /api/schueler mit „verlust“). Das Kästchen
- * verlangt „Leserdatei: Sonderrechte“; ohne das Recht steht es gesperrt da und nennt das Recht
- * (M3, Dialogs: „Disable confirming actions until a choice is made.“).
+ * nennt, wer noch Bücher oder Geräte hat. Die gehen nur mit dem eigenen Kästchen mit, und was sie
+ * haben, wird dann als Verlust ausgebucht, ohne Forderung (DELETE /api/schueler mit „verlust“).
+ * Das Kästchen verlangt „Leserdatei: Sonderrechte“; ohne das Recht steht es gesperrt da und nennt
+ * das Recht (M3, Dialogs: „Disable confirming actions until a choice is made.“).
  */
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { loeschenMitKaestchen } from '../../stores/bestaetigung.svelte.js';
@@ -13,12 +13,40 @@ import { anzahlText } from '../../utils/format.js';
 const MAX_NAMEN = 5;
 
 /**
- * @typedef {{ id: string, vorname: string, nachname: string, klasse?: string, ausgeliehen_count?: number }} Ehemaliger
+ * @typedef {{ id: string, vorname: string, nachname: string, klasse?: string, ausgeliehen_count?: number, geraete_count?: number }} Ehemaliger
  * @typedef {{ im_papierkorb: string[], geblieben: { id: string, grund: string }[] }} Ergebnis
+ * @typedef {{ b: number, g: number }} Offen Bücher und Geräte, die noch ausgeliehen sind
  */
 
-/** @param {number} n */
-const buecher = (n) => anzahlText(n, 'Buch', 'Bücher');
+/** Die Geräte zählt der Server unter den Ausleihen mit (`geraete_count`). @param {Ehemaliger} z */
+const offenBei = (z) => {
+	const n = z.ausgeliehen_count ?? 0;
+	const g = Math.min(z.geraete_count ?? 0, n);
+	return { b: n - g, g };
+};
+
+/**
+ * Benennt Bücher und Geräte getrennt: Ein Gerät ist kein Buch (wie im Kontoauszug). `form` bekommt
+ * Anzahl, Einzahl und Mehrzahl.
+ * @param {Offen} o @param {(n: number, ein: string, viele: string) => string} form
+ */
+const benenne = (o, form) =>
+	[o.b > 0 && form(o.b, 'Buch', 'Bücher'), o.g > 0 && form(o.g, 'Gerät', 'Geräte')]
+		.filter(Boolean)
+		.join(' und ');
+/** „1 Buch“, „2 Bücher und 1 Gerät“ @param {Offen} o */
+const mitZahl = (o) => benenne(o, anzahlText);
+/** „das Gerät“, „die 3 Bücher“ @param {Offen} o */
+const dieMitZahl = (o) =>
+	benenne(o, (n, ein, viele) => (n === 1 ? `das ${ein}` : `die ${anzahlText(n, ein, viele)}`));
+/** „das Buch“, „die Bücher und das Gerät“ @param {Offen} o */
+const die = (o) => benenne(o, (n, ein, viele) => (n === 1 ? `das ${ein}` : `die ${viele}`));
+/** „ein Gerät“, „Bücher“ @param {Offen} o */
+const ein = (o) => benenne(o, (n, e, viele) => (n === 1 ? `ein ${e}` : viele));
+/** „ihr Gerät“, „ihre Bücher“ @param {Offen} o */
+const ihre = (o) => benenne(o, (n, e, viele) => (n === 1 ? `ihr ${e}` : `ihre ${viele}`));
+/** „bis das Gerät zurück ist“ @param {Offen} o */
+const bisZurueck = (o) => `bis ${die(o)} zurück ${o.b + o.g === 1 ? 'ist' : 'sind'}`;
 
 /** @param {Ehemaliger} z */
 const name = (z) => `${z.vorname} ${z.nachname}`;
@@ -27,16 +55,17 @@ const name = (z) => `${z.vorname} ${z.nachname}`;
 const GESPERRT = 'Nur mit dem Recht „Leserdatei: Sonderrechte“';
 
 /**
- * Das Kästchen für einen Ehemaligen mit Büchern, in der Liste mit nur einer Zeile und in der Akte.
+ * Das Kästchen für einen Ehemaligen mit Büchern oder Geräten, in der Liste mit nur einer Zeile und
+ * in der Akte.
  * @param {Ehemaliger} z
  * @param {boolean} darfVerlust „Leserdatei: Sonderrechte“
  */
 export function kaestchenFuerEinen(z, darfVerlust) {
-	const n = z.ausgeliehen_count ?? 0;
+	const o = offenBei(z);
 	return {
-		hinweis: `Noch ausgeliehen: ${buecher(n)}`,
-		nachsatz: 'Der Eintrag bleibt unter „Ehemalige“, bis die Bücher zurück sind',
-		kaestchen: `Auch diesen Eintrag löschen und ${n === 1 ? 'das Buch' : `die ${buecher(n)}`} als Verlust ausbuchen`,
+		hinweis: `Noch ausgeliehen: ${mitZahl(o)}`,
+		nachsatz: `Der Eintrag bleibt unter „Ehemalige“, ${bisZurueck(o)}`,
+		kaestchen: `Auch diesen Eintrag löschen und ${dieMitZahl(o)} als Verlust ausbuchen`,
 		aktionMit: 'In den Papierkorb',
 		noetig: true,
 		gesperrt: darfVerlust ? undefined : GESPERRT
@@ -70,21 +99,20 @@ function frageFuerEinen(z, darfVerlust) {
 export function baueEhemaligeFrage(zeilen, darfVerlust) {
 	const n = zeilen.length;
 	if (n === 1) return frageFuerEinen(zeilen[0], darfVerlust);
-	const mitBuechern = zeilen.filter((z) => (z.ausgeliehen_count ?? 0) > 0);
+	const mitAusleihen = zeilen.filter((z) => (z.ausgeliehen_count ?? 0) > 0);
 	const titel = `${n} Ehemalige löschen?`;
 	const text =
 		'Sie kommen in den Papierkorb der Leserdatei und lassen sich dort bis zu 180 Tage lang ' +
 		'wiederherstellen. Danach werden die Einträge endgültig gelöscht.';
-	const ohne = n - mitBuechern.length;
-	if (mitBuechern.length === 0) return { titel, text, aktion: `${n} in den Papierkorb` };
+	const ohne = n - mitAusleihen.length;
+	if (mitAusleihen.length === 0) return { titel, text, aktion: `${n} in den Papierkorb` };
 
-	const k = mitBuechern.length;
-	const summe = mitBuechern.reduce((s, z) => s + (z.ausgeliehen_count ?? 0), 0);
-	const liste = mitBuechern
+	const k = mitAusleihen.length;
+	const summe = mitAusleihen.map(offenBei).reduce((s, o) => ({ b: s.b + o.b, g: s.g + o.g }));
+	const liste = mitAusleihen
 		.slice(0, MAX_NAMEN)
 		.map(
-			(z) =>
-				`${z.klasse ? `${name(z)} aus der ${z.klasse}` : name(z)}: ${buecher(z.ausgeliehen_count ?? 0)}`
+			(z) => `${z.klasse ? `${name(z)} aus der ${z.klasse}` : name(z)}: ${mitZahl(offenBei(z))}`
 		);
 	if (k > MAX_NAMEN) liste.push(`und ${k - MAX_NAMEN} weitere`);
 	const alle = `Alle ${n} in den Papierkorb`;
@@ -93,16 +121,16 @@ export function baueEhemaligeFrage(zeilen, darfVerlust) {
 		text,
 		aktion: ohne === 0 ? alle : `${ohne} in den Papierkorb`,
 		zusatz: {
-			hinweis: k === 1 ? '1 von ihnen hat noch Bücher:' : `${k} von ihnen haben noch Bücher:`,
+			hinweis: `${k} von ihnen ${k === 1 ? 'hat' : 'haben'} noch ${ein(summe)}:`,
 			liste,
 			nachsatz:
 				k === 1
-					? 'Der Eintrag bleibt unter „Ehemalige“, bis die Bücher zurück sind'
-					: 'Sie bleiben unter „Ehemalige“, bis ihre Bücher zurück sind',
+					? `Der Eintrag bleibt unter „Ehemalige“, ${bisZurueck(summe)}`
+					: `Sie bleiben unter „Ehemalige“, bis ${ihre(summe)} zurück sind`,
 			kaestchen:
 				k === 1
-					? `Auch diesen Eintrag löschen und ${summe === 1 ? 'das Buch' : `die ${buecher(summe)}`} als Verlust ausbuchen`
-					: `Auch diese ${k} löschen und ihre ${buecher(summe)} als Verlust ausbuchen`,
+					? `Auch diesen Eintrag löschen und ${dieMitZahl(summe)} als Verlust ausbuchen`
+					: `Auch diese ${k} löschen und ihre ${mitZahl(summe)} als Verlust ausbuchen`,
 			aktionMit: alle,
 			noetig: ohne === 0,
 			gesperrt: darfVerlust ? undefined : GESPERRT
