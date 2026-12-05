@@ -947,7 +947,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     Verweis als Filter.
   - **Suche:** Medienkatalog, öffentlicher Katalog und _Mein Portal_ finden einen Titel auch über seine
     Schlagworte und die Verweise darauf, als Teilstring ohne Rücksicht auf Groß- und Kleinschreibung;
-    ein Wort nur aus Ziffern trifft wie in Titel, Autor, Fach und Signatur nur als ganze Zahl.
+    ein Wort nur aus Ziffern trifft wie in Titel, Autor, Fach und Signatur nur als ganze Zahl,
+    führende Nullen nicht gezählt („2“ findet „02“).
     Die Regel steht einmal in `internal/repository/schlagworte_suche.go` und löst ein Wort auf wie der
     Schreibpfad (`coalesce(verweis_auf, id)`): als Bedingung am Server und als Wörter je Titel in der
     Katalogliste (`suchwoerter`), weil „Suche & Filter“ im Browser sucht.

@@ -194,9 +194,10 @@ func sqlEnthaelt(muster string) string {
 }
 
 // sqlEnthaeltZahl ist der Vergleich „enthält die Zahl, ohne Ziffer davor oder dahinter“ für ein
-// Wort aus ganzeZahl. Es besteht nur aus Ziffern und ist im regulären Ausdruck deshalb wörtlich.
+// Wort aus ganzeZahl, führende Nullen auf keiner Seite gezählt („2“ trifft „Heft 02“). Das Wort
+// besteht nur aus Ziffern und ist im regulären Ausdruck deshalb wörtlich; „0“ bleibt „0“.
 func sqlEnthaeltZahl(platz string) string {
-	return "~ ('(^|[^0-9])' || " + platz + " || '([^0-9]|$)')"
+	return "~ ('(^|[^0-9])0*' || coalesce(nullif(ltrim(" + platz + ", '0'), ''), '0') || '([^0-9]|$)')"
 }
 
 // sqlISBNInFormen ist die Bedingung „die ISBN des Titels ist eine der Schreibweisen im

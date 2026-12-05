@@ -74,7 +74,7 @@ _Ausleihe (Theke)_.
   beim Grundbuchstaben, Zahlen nach ihrer Größe („Mathe 5“ vor „Mathe 10“), ein Artikel zählt mit
   („Die Räuber“ unter D). Mit einer Suche steht vorn, wessen Titel mit den meisten getippten Wörtern
   beginnt, wie in der Liste an der Ausleihe; eine getippte Zahl trifft nur als ganze Zahl („1“ nicht
-  in „10“ oder „123“). Die Titel-Verwaltung und der Dialog „Klasse & Bücher zuweisen“ suchen
+  in „10“ oder „123“), und eine führende Null zählt nicht („2“ findet „02“). Die Titel-Verwaltung und der Dialog „Klasse & Bücher zuweisen“ suchen
   genauso. Ein Buch mit zusammengefassten Auflagen ist eine Karte mit der Summe
   aller Auflagen („Bestand aus 2 Auflagen: 16 Exemplare der 4. Aufl. · 2023, 42 Exemplare
   der 3. Aufl. · 2019“); die Titel-Verwaltung listet jede einzeln (§13).
