@@ -107,15 +107,16 @@ func sqlLikeMuster(ausdruck string) string {
 
 // sqlTitelanfangZuerst ist die eine Ordnung der Trefferlisten am Server: vorn, wessen Titel mit
 // den meisten eingegebenen Wörtern beginnt, dann nach dem Titel. suchtext beginnt mit dem
-// normalisierten Titel, und ein Wort ohne Zeilenumbruch reicht nicht über ihn hinaus. with gehört
-// in die WITH-Klausel und bringt die Wörter im Parameter platz (text[]) einmal nach suchnorm:
-// Ohne MATERIALIZED rechnet Postgres sie für jeden Treffer neu, bei einem Buchstaben über
-// 10.000-mal. Zwilling von vornNachTitelanfang in frontend/src/inventur/lib/titelsuche.js.
-func sqlTitelanfangZuerst(alias, platz string) (with, orderBy string) {
-	with = "woerter AS MATERIALIZED (SELECT suchnorm(w) AS norm FROM unnest(" + platz + "::text[]) AS w)"
-	orderBy = "(SELECT count(*) FROM woerter WHERE " + alias + ".suchtext LIKE " +
+// normalisierten Titel, und ein Wort ohne Zeilenumbruch reicht nicht über ihn hinaus. woerterSQL
+// gehört in die WITH-Klausel und bringt die Wörter im Parameter platz (text[]) einmal nach
+// suchnorm: Ohne MATERIALIZED rechnet Postgres sie für jeden Treffer neu, bei einem Buchstaben
+// über 10.000-mal. ordnung steht hinter ORDER BY. Zwilling von vornNachTitelanfang in
+// frontend/src/inventur/lib/titelsuche.js.
+func sqlTitelanfangZuerst(alias, platz string) (woerterSQL, ordnung string) {
+	woerterSQL = "woerter AS MATERIALIZED (SELECT suchnorm(w) AS norm FROM unnest(" + platz + "::text[]) AS w)"
+	ordnung = "(SELECT count(*) FROM woerter WHERE " + alias + ".suchtext LIKE " +
 		sqlLikeMuster("woerter.norm") + " || '%') DESC, " + alias + ".titel COLLATE deutsch ASC"
-	return with, orderBy
+	return woerterSQL, ordnung
 }
 
 // sqlTitelTrifft liefert die Bedingung „der Titel mit dem Alias trifft die Eingabe“ samt
