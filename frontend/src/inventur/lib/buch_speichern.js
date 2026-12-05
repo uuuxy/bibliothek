@@ -1,6 +1,7 @@
 import { apiFetch, leseApiFehlerMitDaten } from '../../lib/apiFetch.js';
 import { holeBuchDetail } from './admin_api.js';
 import { alsRumpf, geaenderteFelder, merkeStand } from './buch_felder.js';
+import { gemeinsamerStandort } from '../../lib/utils/standorte.js';
 
 /** @typedef {{ id: string, title: string, ohneExemplar: boolean }} VorhandenerTitel */
 
@@ -164,7 +165,11 @@ export async function titelFuerMaske(buch) {
 	formular.jahrgangVon = formular.jahrgangVon || null;
 	formular.jahrgangBis = formular.jahrgangBis || null;
 	formular.erscheinungsjahr = formular.erscheinungsjahr || null;
-	if (formular.id) merkeStand(formular);
+	if (formular.id) {
+		// Der Standort steht an den Exemplaren; das Feld zeigt ihn, wenn alle denselben tragen.
+		formular.standort = gemeinsamerStandort(formular.standorte, formular.stock);
+		merkeStand(formular);
+	}
 	return formular;
 }
 

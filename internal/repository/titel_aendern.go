@@ -89,8 +89,9 @@ func pruefeFeldnamen(felder []string) error {
 // bleibt auch der Titel, wie er war. Ein Feld, das felder nicht nennt, bleibt, wie es in der
 // Datenbank steht. bestand ist ein Zeiger: nil heißt, der Aufrufer hat zum Bestand nichts
 // gesagt, und lässt die Exemplare unangetastet — eine fehlende Angabe käme sonst als 0 an und
-// sonderte jedes Exemplar aus. aktualisiert_am wird bei jedem Speichern gesetzt.
-func (a *TitelAbfragen) AendereTitel(ctx context.Context, id string, eintrag KatalogTitel, felder []string, bestand *Bestandsangabe) error {
+// sonderte jedes Exemplar aus. standort ebenso: nil lässt den Standort der Exemplare, wie er ist.
+// aktualisiert_am wird bei jedem Speichern gesetzt.
+func (a *TitelAbfragen) AendereTitel(ctx context.Context, id string, eintrag KatalogTitel, felder []string, bestand *Bestandsangabe, standort *Standortangabe) error {
 	werte, err := a.titelWerte(ctx, id, eintrag, felder)
 	if err != nil {
 		return err
@@ -127,6 +128,12 @@ func (a *TitelAbfragen) AendereTitel(ctx context.Context, id string, eintrag Kat
 	// warten, bis dieser festgeschrieben ist, und erst dann zählen.
 	if bestand != nil {
 		if err := a.setzeBestand(ctx, tx, id, *bestand); err != nil {
+			return err
+		}
+	}
+	// Nach dem Bestand: Auch die Exemplare, die er eben angelegt hat, bekommen den Standort.
+	if standort != nil {
+		if err := setzeStandortDesTitels(ctx, tx, id, *standort); err != nil {
 			return err
 		}
 	}

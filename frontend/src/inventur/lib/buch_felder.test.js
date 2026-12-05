@@ -171,4 +171,25 @@ describe('buch_speichern: der Rumpf eines vorhandenen Titels', () => {
 			stockGesehen: 30
 		});
 	});
+
+	// Das Feld „Standort" öffnet mit dem Ort, den alle Exemplare tragen. Geschickt wird es nur
+	// geändert; geleert als "", denn null läse der Server als „nicht genannt" und ließe alles stehen.
+	it('der Standort öffnet mit dem gemeinsamen Ort und geht nur geändert hinaus', async () => {
+		const formular = await oeffne();
+		expect(formular.standort).toBe('Regal 11');
+		expect(await gesendet(formular)).toEqual({});
+		formular.standort = 'Magazin';
+		expect(await gesendet(formular)).toEqual({ standort: 'Magazin' });
+		formular.standort = '';
+		expect(await gesendet(formular)).toEqual({ standort: '' });
+	});
+
+	it('Exemplare an verschiedenen Orten: das Feld öffnet leer, leer bleibt es ungesendet', async () => {
+		vi.mocked(apiFetch).mockResolvedValueOnce(
+			antwort(200, { ...titel(), standorte: [{ standort: 'Regal 11', anzahl: 29 }] })
+		);
+		const formular = await titelFuerMaske({ id: 'abc' });
+		expect(formular.standort).toBe('');
+		expect(await gesendet(formular)).toEqual({});
+	});
 });

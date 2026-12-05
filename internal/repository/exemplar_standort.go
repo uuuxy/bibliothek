@@ -45,6 +45,14 @@ type StandortAenderung struct {
 	BearbeiterID string
 }
 
+// Standortangabe ist, was die Titelmaske zum Standort sagt: ein Wert für alle Exemplare des
+// Titels, die nicht ausgesondert sind. Bestellte gehören dazu, damit sie nicht mit einem alten
+// Standort eintreffen. Leer nimmt ihn allen weg.
+type Standortangabe struct {
+	Standort     string
+	BearbeiterID string
+}
+
 // StandortZahl ist ein Standort mit der Zahl der Exemplare im Bestand, die ihn tragen.
 type StandortZahl struct {
 	Standort string `json:"standort"`
@@ -125,6 +133,78 @@ func SetzeExemplarStandort(ctx context.Context, q Datenbank, a StandortAenderung
 		return 0, ErrExemplarNichtGefunden
 	}
 
+	geaendert, err := schreibeStandorte(ctx, tx, alle, a)
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return 0, fmt.Errorf("standort: commit: %w", err)
+	}
+	return geaendert, nil
+}
+
+// setzeStandortDesTitels gibt in der Transaktion der Titelmaske allen Exemplaren des Titels,
+// die nicht ausgesondert sind, den Standort der Angabe. Hat der Titel keins, gäbe es keinen Ort
+// für den Wert: Statt ihn still zu verwerfen, lehnt die Tür ab.
+func setzeStandortDesTitels(ctx context.Context, tx pgx.Tx, titelID string, angabe Standortangabe) error {
+	a := StandortAenderung{Standort: strings.TrimSpace(angabe.Standort), BearbeiterID: angabe.BearbeiterID}
+	if a.BearbeiterID == "" {
+		return regelVerletzt(ErrStandortUngueltig, "ohne Bearbeiter")
+	}
+	if err := pruefeStandortWert(a.Standort); err != nil {
+		return err
+	}
+	var ids []string
+	if err := tx.QueryRow(ctx, `
+		SELECT coalesce(array_agg(id::text), '{}') FROM buecher_exemplare
+		WHERE titel_id = $1 AND NOT ist_ausgesondert`, titelID).Scan(&ids); err != nil {
+		return fmt.Errorf("standort des titels: exemplare lesen: %w", err)
+	}
+	if len(ids) == 0 {
+		if a.Standort == "" {
+			return nil
+		}
+		return standortOhneExemplar()
+	}
+	alle, err := sperreStandortStand(ctx, tx, ids)
+	if err != nil {
+		return err
+	}
+	_, err = schreibeStandorte(ctx, tx, alle, a)
+	return err
+}
+
+// setzeStandortBeimAnlegen gibt den Exemplaren, die das Anlegen eines Titels eben angelegt hat,
+// den Standort der Maske. Wie bei der Übernahme aus Littera steht er von Anfang an da und ist
+// keine Änderung fürs Protokoll.
+func setzeStandortBeimAnlegen(ctx context.Context, q Datenbank, titelID, standort string) error {
+	standort = strings.TrimSpace(standort)
+	if standort == "" {
+		return nil
+	}
+	if err := pruefeStandortWert(standort); err != nil {
+		return err
+	}
+	tag, err := q.Exec(ctx, `UPDATE buecher_exemplare SET standort = $2 WHERE titel_id = $1 AND NOT ist_ausgesondert`,
+		titelID, standort)
+	if err != nil {
+		return fmt.Errorf("standort beim anlegen: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return standortOhneExemplar()
+	}
+	return nil
+}
+
+// standortOhneExemplar lehnt einen Standort für einen Titel ohne Exemplar ab: Es gäbe keinen Ort
+// für den Wert, und ein still verworfener sähe gespeichert aus.
+func standortOhneExemplar() error {
+	return regelVerletzt(ErrStandortUngueltig, "der Titel hat kein Exemplar. Bitte den Bestand eintragen oder das Feld leeren")
+}
+
+// schreibeStandorte setzt den Standort an jedem gesperrten Exemplar, das noch anders steht, und
+// liefert ihre Zahl.
+func schreibeStandorte(ctx context.Context, tx pgx.Tx, alle []standortStand, a StandortAenderung) (int, error) {
 	geaendert := 0
 	for _, s := range alle {
 		if s.standort == a.Standort {
@@ -134,9 +214,6 @@ func SetzeExemplarStandort(ctx context.Context, q Datenbank, a StandortAenderung
 			return 0, err
 		}
 		geaendert++
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return 0, fmt.Errorf("standort: commit: %w", err)
 	}
 	return geaendert, nil
 }
@@ -191,18 +268,24 @@ func schreibeStandort(ctx context.Context, tx pgx.Tx, s standortStand, a Standor
 	return nil
 }
 
-// pruefeStandortAenderung prüft die Eingabe, bevor die Datenbank gefragt wird. Die Länge
-// zählt in Zeichen wie char_length in chk_exemplar_standort.
+// pruefeStandortAenderung prüft die Eingabe, bevor die Datenbank gefragt wird.
 func pruefeStandortAenderung(a StandortAenderung) error {
 	switch {
 	case len(a.ExemplarIDs) == 0:
 		return regelVerletzt(ErrStandortUngueltig, "kein Exemplar gewählt")
 	case len(a.ExemplarIDs) > exemplarStandortListeMax:
 		return regelVerletzt(ErrStandortUngueltig, "höchstens %d Exemplare auf einmal", exemplarStandortListeMax)
-	case utf8.RuneCountInString(a.Standort) > ExemplarStandortMaxZeichen:
-		return regelVerletzt(ErrStandortUngueltig, "höchstens %d Zeichen", ExemplarStandortMaxZeichen)
 	case a.BearbeiterID == "":
 		return regelVerletzt(ErrStandortUngueltig, "ohne Bearbeiter")
+	}
+	return pruefeStandortWert(a.Standort)
+}
+
+// pruefeStandortWert prüft die Länge eines Standorts, auf jedem Weg, der ihn schreibt. Sie zählt
+// in Zeichen wie char_length in chk_exemplar_standort.
+func pruefeStandortWert(standort string) error {
+	if utf8.RuneCountInString(standort) > ExemplarStandortMaxZeichen {
+		return regelVerletzt(ErrStandortUngueltig, "höchstens %d Zeichen", ExemplarStandortMaxZeichen)
 	}
 	return nil
 }

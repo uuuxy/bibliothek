@@ -62,7 +62,7 @@ func TestAendereTitel(t *testing.T) {
 			WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(10))
 		mock.ExpectCommit()
 
-		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand})
+		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand}, nil)
 		if err != nil {
 			t.Fatalf("abfragen.AendereTitel: %v", err)
 		}
@@ -79,7 +79,7 @@ func TestAendereTitel(t *testing.T) {
 			WillReturnError(pgx.ErrNoRows)
 		mock.ExpectRollback()
 
-		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand})
+		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand}, nil)
 		if !errors.Is(err, ErrTitelNichtGefunden) {
 			t.Errorf("abfragen.AendereTitel: Fehler %v, erwartet %v", err, ErrTitelNichtGefunden)
 		}
@@ -99,7 +99,7 @@ func TestAendereTitel(t *testing.T) {
 			WillReturnError(fmt.Errorf("db connection failed"))
 		mock.ExpectRollback()
 
-		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand})
+		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand}, nil)
 		if err == nil || !strings.Contains(err.Error(), "buch konnte nicht aktualisiert werden") {
 			t.Errorf("abfragen.AendereTitel: Fehler %v, erwartet einen mit %q", err, "buch konnte nicht aktualisiert werden")
 		}
@@ -124,7 +124,7 @@ func TestAendereTitel(t *testing.T) {
 			WillReturnError(fmt.Errorf("bestand nicht lesbar"))
 		mock.ExpectRollback()
 
-		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand})
+		err := abfragen.AendereTitel(ctx, "book-123", eintrag, felder, &Bestandsangabe{Soll: eintrag.Bestand}, nil)
 		if err == nil || !strings.Contains(err.Error(), "exemplare konnten nicht synchronisiert werden") {
 			t.Errorf("abfragen.AendereTitel: Fehler %v, erwartet einen mit %q", err, "exemplare konnten nicht synchronisiert werden")
 		}

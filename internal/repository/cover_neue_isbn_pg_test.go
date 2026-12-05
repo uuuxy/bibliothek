@@ -49,7 +49,7 @@ func TestAendereTitel_NeueISBNFragtDenCoverAbgleichWieder(t *testing.T) {
 		{"dieselbe ISBN mit Bindestrichen", KatalogTitel{ISBN: "978-0-00-014141-1"}, []string{"isbn"}, "NOT_FOUND"},
 		{"eine neue ISBN", KatalogTitel{ISBN: neu}, []string{"isbn"}, "PENDING"},
 	} {
-		if err := abfragen.AendereTitel(ctx, id, schritt.eintrag, schritt.felder, nil); err != nil {
+		if err := abfragen.AendereTitel(ctx, id, schritt.eintrag, schritt.felder, nil, nil); err != nil {
 			t.Fatalf("%s: AendereTitel(…) = %v", schritt.name, err)
 		}
 		if got := stand(); got != schritt.stand {

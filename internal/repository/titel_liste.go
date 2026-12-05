@@ -241,7 +241,8 @@ func (a *TitelAbfragen) LadeSchlagworte(ctx context.Context, id string) ([]strin
 
 // LadeTitelNachIDs liefert die Titel zu den Kennungen, mit dem vollen Datensatz samt Signatur
 // und Bestandszählung: Daran hängt GET /api/books/{id} (Titel-Akte, „Titel bearbeiten"). Ohne
-// Signatur und Zahlen der Exemplare erschienen sie in der Oberfläche leer.
+// Signatur und Zahlen der Exemplare erschienen sie in der Oberfläche leer. Die Standorte
+// braucht das Feld „Standort" der Maske.
 func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]KatalogTitel, error) {
 	if len(ids) == 0 {
 		return []KatalogTitel{}, nil
@@ -256,7 +257,17 @@ func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]K
 	if err != nil {
 		return nil, fmt.Errorf("bücher nach ids konnten nicht geladen werden: %w", err)
 	}
-	defer zeilen.Close()
-
-	return leseTitelZeilen(zeilen)
+	eintraege, err := leseTitelZeilen(zeilen)
+	zeilen.Close()
+	if err != nil {
+		return nil, err
+	}
+	standorte, err := ladeStandorteDerTitel(ctx, a.pool, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range eintraege {
+		eintraege[i].Standorte = standorte[eintraege[i].ID]
+	}
+	return eintraege, nil
 }

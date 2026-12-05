@@ -6,7 +6,8 @@ import { apiFetch } from '../apiFetch.js';
 
 /**
  * Die Standorte, die an Exemplaren im Bestand vorkommen, der häufigste zuerst — die
- * Vorschläge des Dialogs „Standort ändern". Antwortet der Server nicht, bleibt die Liste
+ * Vorschläge des Dialogs „Standort ändern" und des Felds „Standort" der Titelmaske.
+ * Antwortet der Server nicht, bleibt die Liste
  * leer: Das Feld nimmt weiter freien Text an, es fehlen nur die Vorschläge.
  *
  * @returns {Promise<StandortZahl[]>}
@@ -53,8 +54,8 @@ export function standorteAusExemplaren(exemplare) {
 }
 
 /**
- * Die Standorte eines Titels in einer Zeile, der häufigste zuerst: „Bibliothek, Regal 3B (2)
- * · Lehrerschrank (1)". Getrennt wird mit dem Punkt, weil ein Standort selbst Kommas trägt.
+ * Die Standorte eines Titels in einer Zeile, der häufigste zuerst: „Bibliothek, Regal 3B: 2
+ * · Lehrerschrank: 1". Getrennt wird mit dem Punkt, weil ein Standort selbst Kommas trägt.
  * Sortiert wird hier, damit Kopf der Akte und Titel-Verwaltung dieselbe Reihenfolge zeigen.
  *
  * @param {StandortZahl[] | null | undefined} standorte
@@ -67,4 +68,36 @@ export function standortZeile(standorte) {
 		)
 		.map((s) => `${s.standort}: ${s.anzahl}`)
 		.join(' · ');
+}
+
+/**
+ * Der Standort, den alle Exemplare im Bestand tragen: der Wert, mit dem das Feld „Standort" der
+ * Titelmaske öffnet. Dieselbe Bedingung, unter der ein neues Exemplar ihn erbt
+ * (repository.sqlGeerbterStandort); trägt eines keinen oder einen anderen, bleibt das Feld leer.
+ *
+ * @param {StandortZahl[] | null | undefined} standorte
+ * @param {number | string | null | undefined} bestand die Exemplare im Bestand
+ * @returns {string}
+ */
+export function gemeinsamerStandort(standorte, bestand) {
+	const liste = standorte ?? [];
+	const zahl = Number(bestand);
+	return liste.length === 1 && zahl > 0 && liste[0].anzahl === zahl ? liste[0].standort : '';
+}
+
+/**
+ * Der Text unter dem Feld „Standort", wenn die Exemplare an verschiedenen Orten stehen: die
+ * Aufteilung und was ein Eintrag bewirkt. Sonst leer, dann nennt das Feld selbst den Ort.
+ *
+ * @param {StandortZahl[] | null | undefined} standorte
+ * @param {number | string | null | undefined} bestand die Exemplare im Bestand
+ * @returns {string}
+ */
+export function standortAufteilung(standorte, bestand) {
+	const liste = standorte ?? [];
+	if (liste.length === 0 || gemeinsamerStandort(liste, bestand)) return '';
+	const ohne = Number(bestand) - liste.reduce((summe, s) => summe + s.anzahl, 0);
+	const teile =
+		ohne > 0 ? [standortZeile(liste), `ohne Standort: ${ohne}`] : [standortZeile(liste)];
+	return `Verschieden: ${teile.join(' · ')}. Ein Eintrag gilt für alle Exemplare.`;
 }

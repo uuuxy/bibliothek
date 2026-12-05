@@ -76,7 +76,7 @@ export function bestandHinweis(id, bestand) {
  * leeresBuchFormular: die eine Vorlage für ein neues Buch. Anfangszustand und „Titel anlegen"
  * lesen sie beide, ein neues Feld steht damit an einer Stelle. Einen Jahrgang trägt sie
  * nicht: Ohne Eintrag ist er unbekannt.
- * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean, track: string, mehrjahresband: boolean, stock: number, coverUrl: string, lastCounted: string, medientyp: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
+ * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean, track: string, mehrjahresband: boolean, stock: number, standort: string, coverUrl: string, lastCounted: string, medientyp: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
  */
 export function leeresBuchFormular() {
 	return {
@@ -91,6 +91,8 @@ export function leeresBuchFormular() {
 		// Wie bei Littera kommt mit dem Titel das erste Exemplar: Ohne Exemplar stünde das
 		// neue Buch in keinem Katalog. Wer nur den Titel will, trägt 0 ein.
 		stock: 1,
+		// Leer: Die neuen Exemplare stehen an ihrem Platz nach der Signatur.
+		standort: '',
 		coverUrl: '',
 		lastCounted: '',
 		medientyp: 'Buch',

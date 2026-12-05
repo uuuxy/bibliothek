@@ -884,9 +884,18 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   der Signatur („Bibliothek, Regal 3B“); er gehört zum Exemplar. Ein neues Exemplar erbt ihn, wenn alle
   Exemplare des Titels im Bestand denselben tragen (`repository.sqlGeerbterStandort`, eine Regel für
   jeden Weg, der ein Exemplar anlegt). Die Littera-Übernahme bringt ihn je Exemplar mit. Geändert wird
-  er in der Buchakte für die markierten Exemplare, ohne Pflicht-Grund, weil er auf keine Rechnung und
-  kein Papier wirkt; alter und neuer Wert stehen im Protokoll (`internal/repository/exemplar_standort.go`).
-  Die Bestandsliste nennt ihn je Exemplar. Bedienung: Hilfe, Blatt „Buchakte: Exemplare“.
+  er ohne Pflicht-Grund, weil er auf keine Rechnung und kein Papier wirkt; alter und neuer Wert stehen
+  im Protokoll (`internal/repository/exemplar_standort.go`, ein Schreibweg für beide Stellen): in der
+  Buchakte für die markierten Exemplare, in der Titelmaske für alle. Ihr Feld „Standort“ neben der
+  Signatur zeigt den Ort, wenn alle Exemplare im Bestand denselben tragen (dieselbe Bedingung wie das
+  Erbe); sonst bleibt es leer und nennt darunter die Aufteilung. Ein geänderter Wert gilt beim Speichern
+  für alle Exemplare, die nicht ausgesondert sind, auch für bestellte und für die, die dasselbe
+  Speichern mit dem Bestand anlegt; leer nimmt ihn allen. Beim Anlegen eines Titels bekommen die neuen
+  Exemplare ihn wie bei der Übernahme ohne Protokolleintrag. Ohne Exemplar lehnt das Speichern ab,
+  statt den Wert still zu verwerfen. Die Exemplarliste der Maske nennt ihn nicht, weil das Feld ihn
+  schon nennt (Wie Google: Drive zeigt den Ort an jeder Datei nur in Ansichten, die Dateien aus
+  verschiedenen Ordnern mischen). Die Bestandsliste nennt ihn je Exemplar. Bedienung: Hilfe, Blätter
+  „Buchakte: Exemplare“ und „Titel bearbeiten: An der Schule“.
 - **Bücherliste:** In „Suche & Filter“ angekreuzte Bücher kommen als Liste aufs Papier, nach Signatur
   geordnet, mit ihrem Namen als Zwischenüberschrift. Gedruckt wird im Browser aus der geladenen
   Katalogliste (`utils/buecherlisteDruck.js`, Gerüst `utils/listenDruck.js` wie Mahnliste und

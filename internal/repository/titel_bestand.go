@@ -100,6 +100,17 @@ func zaehleBestand(ctx context.Context, q Datenbank, titelID string) (int, error
 	return bestand, nil
 }
 
+// legeBestandAn legt beim Anlegen eines Titels die Exemplare seines Bestands an, in der
+// Transaktion des Anlegens, und gibt ihnen den Standort der Maske.
+func (a *TitelAbfragen) legeBestandAn(ctx context.Context, q Datenbank, titelID string, eintrag KatalogTitel) error {
+	if eintrag.Bestand > 0 {
+		if err := a.gleicheBestandAb(ctx, q, titelID, eintrag.Bestand, ""); err != nil {
+			return fmt.Errorf("exemplare konnten nicht angelegt werden: %w", err)
+		}
+	}
+	return setzeStandortBeimAnlegen(ctx, q, titelID, zeigerText(eintrag.Standort))
+}
+
 // gleicheBestandAb gleicht die Zeilen in buecher_exemplare an den erwarteten Bestand an.
 //
 // q ist Datenbank, weil die Vergabe der Nummern (barcode_seq beim Abgleich des

@@ -68,6 +68,10 @@ func (t *Tueren) speichereNeuenTitel(ctx context.Context, antwort http.ResponseW
 			schreibeDubletteTitel(antwort, gleichnamig)
 			return false
 		}
+		if errors.Is(fehler, repository.ErrStandortUngueltig) {
+			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungStandortNichtGespeichert, fehler), nil)
+			return false
+		}
 		slog.Error("Fehler beim Erstellen eines Titels", "isbn", buch.ISBN, "fehler", fehler)
 		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, "Der Titel ließ sich nicht anlegen", nil)
 		return false
@@ -190,6 +194,7 @@ func (t *Tueren) TitelAnlegen() http.HandlerFunc {
 			Signatur:                strings.TrimSpace(eingabe.Signatur),
 			ErweiterteEigenschaften: eingabe.ErweiterteEigenschaften,
 			Schlagworte:             schlagworte,
+			Standort:                eingabe.Standort,
 		}
 		buch.Titel = strings.TrimSpace(eingabe.Titel)
 		buch.Autor = strings.TrimSpace(eingabe.Autor)
@@ -254,6 +259,9 @@ type titelAnfrage struct {
 	// lässt die vorhandenen stehen, `[]` entfernt alle. Ein Aufrufer, der das Feld nicht
 	// kennt (Scanner-Neuanlage, ältere Clients), löscht so nichts.
 	Schlagworte *[]string `json:"schlagworte"`
+	// Standort: das Feld „Standort" der Maske, für alle Exemplare des Titels. Zeiger wie
+	// Schlagworte: nil lässt sie, wie sie sind, "" nimmt ihn allen.
+	Standort *string `json:"standort"`
 	// AnderesMedium gilt nur beim Anlegen ohne ISBN: Die Maske hat nach dem gleichnamigen
 	// Titel gefragt, und die Antwort war ein anderes Heft, ein anderer Band.
 	AnderesMedium bool `json:"anderesMedium"`
