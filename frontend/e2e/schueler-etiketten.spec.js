@@ -86,7 +86,7 @@ test.describe('Schüler-Etiketten', () => {
 		await page.getByRole('checkbox', { name: /Alle angezeigten Leser/ }).check();
 
 		const balken = page.getByRole('region', { name: /Aktionen für die ausgewählten/ });
-		await expect(balken.getByRole('button', { name: 'Etiketten drucken' })).toBeVisible();
+		await expect(balken.getByRole('button', { name: 'Ausweise drucken' })).toBeVisible();
 		await expect(balken.getByRole('spinbutton')).toHaveValue('1');
 
 		// Kein versteckter Kartensatz im DOM: Im Etikettenmodus zöge jede Karte ein
@@ -99,7 +99,7 @@ test.describe('Schüler-Etiketten', () => {
 		const bogenAntwort = page.waitForResponse(
 			(r) => r.url().includes('/api/print/schueler-etiketten') && r.request().method() === 'POST'
 		);
-		await balken.getByRole('button', { name: 'Etiketten drucken' }).click();
+		await balken.getByRole('button', { name: 'Ausweise drucken' }).click();
 		const bogen = await bogenAntwort;
 		expect(bogen.status()).toBe(200);
 		expect(bogen.headers()['content-type']).toContain('application/pdf');
@@ -164,7 +164,7 @@ test.describe('Schüler-Etiketten', () => {
 		const bogenAntwort = page.waitForResponse(
 			(r) => r.url().includes('/api/print/schueler-etiketten') && r.request().method() === 'POST'
 		);
-		await page.getByRole('button', { name: 'Etiketten drucken' }).click();
+		await page.getByRole('button', { name: 'Ausweise drucken' }).click();
 		const bogen = await bogenAntwort;
 		expect(bogen.status()).toBe(200);
 		expect(bogen.headers()['content-type']).toContain('application/pdf');

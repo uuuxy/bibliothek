@@ -124,13 +124,12 @@
 				</thead>
 				<tbody>
 					{#each leserListe as s, _i (_i)}
-						<!-- Die Zeile ist kein Knopf, der Name ist es (wie im Mahnwesen): Eine Zeile mit
-						     role="button", in der ein Kästchen steckt, ist ein Bedienelement im
-						     Bedienelement, für Screenreader unlesbar (axe: nested-interactive). Das
-						     Kästchen braucht damit kein stopPropagation: Ankreuzen öffnet nichts. -->
-						<tr class="group">
+						<!-- Die Maus öffnet das Profil überall in der Zeile (wie die Bestandstabelle), die
+						     Tastatur über den Namen: role="button" um das Kästchen wäre ein Bedienelement im
+						     Bedienelement (axe: nested-interactive). Kästchen und Name halten ihren Klick. -->
+						<tr class="group cursor-pointer" onclick={() => onSelectStudent(s)}>
 							{#if auswaehlbar}
-								<td>
+								<td onclick={(event) => event.stopPropagation()}>
 									<Kaestchen
 										checked={auswahl.has(s.id)}
 										onchange={() => onToggle?.(s.id)}
@@ -142,7 +141,10 @@
 							<td class="text-body-medium-emphasized">
 								<button
 									type="button"
-									onclick={() => onSelectStudent(s)}
+									onclick={(event) => {
+										event.stopPropagation();
+										onSelectStudent(s);
+									}}
 									aria-label="Profil von {s.vorname} {s.nachname} anzeigen, {istKollegium(s)
 										? leserArtText(s.art)
 										: `Klasse ${s.klasse || 'unbekannt'}`}"

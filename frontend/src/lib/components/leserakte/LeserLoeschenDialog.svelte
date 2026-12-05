@@ -1,5 +1,7 @@
-<!-- @component LeserLoeschenDialog — legt einen Leser in den Papierkorb, mit
-     Namens-Bestätigung. Der Dialog sagt, was danach gilt: bis zu 180 Tage wiederherstellbar,
+<!-- @component LeserLoeschenDialog — legt einen Leser in den Papierkorb. Den Namen tippt
+     niemand ab: Der Schritt lässt sich im Papierkorb zurücknehmen, und Material Design sagt
+     „Confirmation isn't necessary when the consequences of an action are reversible“; der
+     Dialog bleibt, weil er sagt, was danach gilt: bis zu 180 Tage wiederherstellbar,
      dann endgültig gelöscht, Schüler wie Kollegium. „Bis zu", weil ein Ehemaliger schon mit
      dem Ende seiner Karenzzeit anonymisiert wird.
 
@@ -11,7 +13,6 @@
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import Dialog from '../ui/Dialog.svelte';
 	import Button from '../ui/Button.svelte';
-	import Feld from '../ui/Feld.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import { istKollegium } from '../leser/leserArt.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
@@ -24,16 +25,11 @@
 
 	let fehler = $state('');
 	let laeuft = $state(false);
-	let confirmText = $state('');
-
-	let expectedConfirmText = $derived(leser ? `${leser.vorname} ${leser.nachname}` : '');
-	let isConfirmed = $derived(confirmText === expectedConfirmText);
 
 	$effect(() => {
 		if (open) {
 			fehler = '';
 			laeuft = false;
-			confirmText = '';
 		}
 	});
 
@@ -100,25 +96,6 @@
 					</p>
 				{/if}
 
-				<div class="mt-5">
-					<label
-						class="block text-sm font-medium text-on-surface-variant mb-1.5"
-						for="confirm-name"
-					>
-						Tippe zur Bestätigung den Namen ein: <span
-							class="font-mono text-error select-none bg-error-container/40 px-1 py-0.5 rounded"
-						>
-							{expectedConfirmText}
-						</span>
-					</label>
-					<Feld
-						id="confirm-name"
-						bind:value={confirmText}
-						placeholder={expectedConfirmText}
-						autocomplete="off"
-					/>
-				</div>
-
 				{#if fehler}
 					<div
 						role="alert"
@@ -135,7 +112,7 @@
 						variant="danger-solid"
 						size="lg"
 						onclick={loescheLeser}
-						disabled={laeuft || !isConfirmed}
+						disabled={laeuft}
 						class="w-full sm:w-auto"
 					>
 						{#if laeuft}Wird verarbeitet...{:else}In den Papierkorb{/if}

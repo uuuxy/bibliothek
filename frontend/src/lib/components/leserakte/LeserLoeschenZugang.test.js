@@ -102,11 +102,17 @@ describe('Löschen in der Akte: der Dialog sagt, was geschieht', () => {
 		expect(text).not.toMatch(/Endgültig archivieren/);
 	});
 
-	it('der bestätigende Knopf sagt, was er tut', () => {
+	// Der Schritt lässt sich im Papierkorb zurücknehmen; Material Design: „Confirmation isn't
+	// necessary when the consequences of an action are reversible“. Abgetippt wird nichts.
+	it('der bestätigende Knopf sagt, was er tut, und ist ohne Abtippen frei', () => {
 		const screen = render(LeserLoeschenDialog, {
 			props: { open: true, leser: schueler, onclose: () => {}, onsuccess: () => {} }
 		});
-		expect(screen.getByRole('button', { name: 'In den Papierkorb' })).toBeTruthy();
+		const knopf = /** @type {HTMLButtonElement} */ (
+			screen.getByRole('button', { name: 'In den Papierkorb' })
+		);
+		expect(knopf.disabled).toBe(false);
+		expect(screen.queryByRole('textbox')).toBeNull();
 	});
 
 	// Die Liste trägt auch verliehene Geräte: Wer nur noch ein Tablet hat, hat keine Bücher.

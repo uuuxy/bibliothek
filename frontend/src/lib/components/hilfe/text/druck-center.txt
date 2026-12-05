@@ -49,6 +49,6 @@
 ~ Schülerausweise drucken, ganze Klasse
 @ klick ausweiseklasse
 1. Wähl die Klasse.
-2. Klick auf „Ausweise drucken“ oder „Etiketten drucken“.
+2. Klick auf „Ausweise drucken“.
 = Ab Feld: Auf welchem Feld des Bogens der Druck beginnt.
 * Die Zeile daneben nennt, wie vielen die Ausweisnummer fehlt. Sie werden nicht gedruckt.

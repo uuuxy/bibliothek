@@ -99,14 +99,13 @@
 ~ Schüler löschen, archivieren, entfernen
 @ klick leserloeschen
 1. Klick auf „Schüler archivieren oder löschen“ (bei Lehrkräften „Kollegen archivieren oder löschen“).
-2. Lies das Fenster („Schüler löschen“ oder „Kollegen löschen“) und tippe zur Bestätigung den Namen ein.
-3. Klick auf „In den Papierkorb“.
+2. Lies das Fenster („Schüler löschen“ oder „Kollegen löschen“) und klick auf „In den Papierkorb“.
 ! Löschen nicht möglich: Es sind noch Bücher oder Forderungen offen. Erst abschließen.
 ## Ausweise für mehrere Leser | Leserdatei › Aktive Leser › Kästchen | view_students
 ~ Ausweise drucken, Etiketten, Stapel
 @ klick ausweise
 1. Setz die Kästchen vorn.
-2. Klick unten auf „Ausweise drucken“. Ist im Ausweis-Design der Etikettenbogen eingestellt, heißt der Knopf „Etiketten drucken“.
+2. Klick unten auf „Ausweise drucken“.
 = Ab Feld: Nur beim Etikettenbogen. Auf welchem Feld der Druck beginnt.
 ## Ehemalige | Leserdatei › Ehemalige | view_students
 ~ Abgegangene, Archiv, frühere Schüler
