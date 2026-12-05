@@ -356,3 +356,23 @@ func TestAnmeldeBremse_GleichzeitigeVersucheTeilenDieGrenze(t *testing.T) {
 		t.Errorf("%d von %d gleichzeitigen Versuchen erreichten die Anmeldung, erwartet %d", got, versuche, maxAnmeldeFehlversucheJeAdresse)
 	}
 }
+
+// Die Vorgabe steht als Zahl im Test: 100 je Anmeldung nennen .env.example, DEPLOYMENT, SECURITY und
+// ARCHITEKTUR, und der Router nimmt die Grenze aus anfragenJeSekundeAusUmgebung.
+func TestAnfrageBremse_GrenzeAusDerUmgebung(t *testing.T) {
+	for _, tc := range []struct {
+		roh  string
+		want int
+	}{
+		{roh: "", want: 100},
+		{roh: "viel", want: 100},
+		{roh: "0", want: 100},
+		{roh: "-5", want: 100},
+		{roh: "250", want: 250},
+	} {
+		t.Setenv("RATE_LIMIT", tc.roh)
+		if got := anfragenJeSekundeAusUmgebung(); got != tc.want {
+			t.Errorf("anfragenJeSekundeAusUmgebung() mit RATE_LIMIT=%q = %d, erwartet %d", tc.roh, got, tc.want)
+		}
+	}
+}
