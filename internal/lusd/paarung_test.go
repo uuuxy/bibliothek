@@ -113,7 +113,7 @@ func TestBewertePaar_Signale(t *testing.T) {
 }
 
 // Konkurrenz: Ein Abgänger, zwei mögliche Zeilen — das stärkere Paar gewinnt, jede Seite
-// steht nur einmal. Nur-Name-Modus liefert nie Paare.
+// steht nur einmal. Im Modus Nur Name ist kein Paar vorangekreuzt.
 func TestFindeUmbenennungen_KonkurrenzUndModus(t *testing.T) {
 	geb, eintritt := tag(2013, 5, 4), tag(2024, 8, 19)
 	bestand := []bestandsSchueler{
@@ -136,8 +136,50 @@ func TestFindeUmbenennungen_KonkurrenzUndModus(t *testing.T) {
 	}
 
 	datei.Modus = ModusNurName
-	if p := findeUmbenennungen(datei, bestand, idx, z); len(p) != 0 {
-		t.Errorf("Nur-Name-Modus darf keine Paare bilden: %+v", p)
+	if p := findeUmbenennungen(datei, bestand, idx, z); len(p) != 1 || p[0].Zeile != 3 || p[0].Sicher {
+		t.Errorf("Nur-Name-Modus: %+v, erwartet dasselbe Paar, nie vorangekreuzt", p)
+	}
+}
+
+// Eine Littera-Übernahme, die noch kein Export bestätigt hat, führt die LUSD mit einem Vornamen
+// weniger: Die Zeile wird Neuzugang, der Datensatz bleibt stehen, und beide stehen als Paar zur
+// Entscheidung, nie vorangekreuzt. Fehlt auf einer Seite das Datum, nennt der Grund keine
+// Datumskorrektur. Bestätigt verlässt der Datensatz die Liste, in der er stand.
+func TestFindeUmbenennungen_UnbestaetigterBestand(t *testing.T) {
+	geb := tag(2012, 3, 4)
+	for _, f := range []struct {
+		name                 string
+		modus                Modus
+		bestandGeb, zeileGeb *time.Time
+	}{
+		{"Name und Geburtsdatum", ModusName, geb, geb},
+		{"Name und Geburtsdatum, Bestand ohne Datum", ModusName, nil, geb},
+		{"nur Name", ModusNurName, geb, nil},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			bestand := []bestandsSchueler{sprungBestand("anna", "Anna Maria", "Beispiel", "7b", f.bestandGeb, false)}
+			datei := Datei{Modus: f.modus, Zeilen: []Zeile{
+				{Nr: 2, Vorname: "Anna", Nachname: "Beispiel", Klasse: "8b", Geburtsdatum: f.zeileGeb},
+			}}
+			index := baueIndex(bestand, datei.Modus)
+			vorschau := leereVorschau()
+			z := klassifiziere(datei, index, vorschau)
+			stehen := len(vorschau.NichtImExport) + len(vorschau.NichtAbgleichbar)
+			if len(vorschau.Neuzugaenge) != 1 || stehen != 1 || len(z.unveraendertIDs) != 1 {
+				t.Fatalf("Neuzugänge %+v, stehen gelassen %d, unveraendertIDs %v; erwartet je einen",
+					vorschau.Neuzugaenge, stehen, z.unveraendertIDs)
+			}
+			paare := findeUmbenennungen(datei, bestand, index, z)
+			if len(paare) != 1 || paare[0].SchuelerID != "anna" || paare[0].Sicher || strings.Contains(paare[0].Grund, "Korrektur") {
+				t.Fatalf("findeUmbenennungen(…) = %+v, erwartet Zeile 2 ↔ anna, nicht vorangekreuzt, ohne Datumskorrektur", paare)
+			}
+			if err := uebernimmUmbenennungen(datei, []UmbenennungWahl{{Zeile: 2, SchuelerID: "anna"}}, paare, &z, vorschau); err != nil {
+				t.Fatal(err)
+			}
+			if z.zielID[0] != "anna" || len(vorschau.Neuzugaenge)+len(vorschau.NichtImExport)+len(vorschau.NichtAbgleichbar) != 0 {
+				t.Errorf("nach der Bestätigung: zielID %v, Vorschau %+v", z.zielID, vorschau)
+			}
+		})
 	}
 }
 

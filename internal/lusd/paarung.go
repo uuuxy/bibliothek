@@ -18,11 +18,11 @@ import (
 // Abgänger da, die Exportzeile als Neuzugang: zwei Datensätze für ein Kind, das seinen
 // Ausweis und seine Bücher am alten hat.
 //
-// Hier macht das System den Vorschlag: Aus den Abgängern und den Neuzugängen einer
-// Vorschau werden Paare gebildet, die nach allem, was der Export sonst noch hergibt,
-// dieselbe Person sind. Der Admin bestätigt je Paar (LusdImport); bestätigt heißt,
-// der bestehende Datensatz bekommt den neuen Namen bzw. das korrigierte Datum und
-// behält UUID, Barcode, Ausleihen und Historie. Unbestätigt bleibt alles, wie es ist.
+// Hier macht das System den Vorschlag: Aus den Neuzugängen einer Vorschau und den Abgängern
+// oder unbestätigten Bestandsschülern (findeUmbenennungen) werden Paare gebildet, die nach
+// allem, was der Export sonst noch hergibt, dieselbe Person sind. Der Admin bestätigt je Paar
+// (LusdImport); bestätigt heißt, der bestehende Datensatz übernimmt die Zeile und behält
+// UUID, Barcode, Ausleihen und Historie. Unbestätigt bleibt alles, wie es ist.
 //
 // Signale, absteigend nach Gewicht:
 //   - Schuleintritt (schul_eintritt_am): übersteht jede Umbenennung.
@@ -34,11 +34,9 @@ import (
 // Ein abweichender Vorname bei gleichem Geburtsdatum ist ein Gegen-Signal (Zwillinge!):
 // dann höchstens „vermutlich". Bei Gleichstand zweier Kandidaten wird kein Paar gebildet.
 // „vermutlich" (angeboten, nicht angekreuzt): Geburtsdatum + ein weiteres Signal, oder
-// Name + Klasse/Anschrift bei abweichendem Geburtsdatum (Datumskorrektur).
-// Jeder Abgänger und jede Zeile stehen in höchstens einem Paar; bei Konkurrenz gewinnt
-// das stärkere. Paare gibt es nur im Modus Name + Geburtsdatum: Im Nur-Name-Modus trägt
-// ohne Datum kein Signal, im ID-Modus löst die LUSD-ID jede Umbenennung selbst. Dazu kommen
-// in beiden Namensmodi die Paare aus einem Klassensprung (klassensprung.go).
+// Name + Klasse/Anschrift bei abweichendem oder fehlendem Geburtsdatum.
+// Jeder Bestandsschüler und jede Zeile stehen in höchstens einem Paar; bei Konkurrenz
+// gewinnt das stärkere. Dazu kommen die Paare aus einem Klassensprung (klassensprung.go).
 
 // VorschauUmbenennung ist ein vorgeschlagenes Paar in der Vorschau. Zeile ist die Zeilen-
 // nummer der Datei (stabil über Vorschau und Import), SchuelerID der Bestandsdatensatz.
@@ -76,15 +74,16 @@ type paarKandidat struct {
 	grund   string
 }
 
-// findeUmbenennungen bildet die Paare. Kandidaten auf der Bestandsseite sind die
-// Abgänger dieses Laufs (aktive, die im Export fehlen) und die noch nicht anonymisierten
-// Abgänger früherer Läufe; auf der Dateiseite die Zeilen, die neu angelegt würden.
+// findeUmbenennungen bildet die Paare. Kandidaten auf der Bestandsseite sind die Abgänger
+// dieses Laufs (aktive, die im Export fehlen), die noch nicht anonymisierten früherer Läufe
+// und wen der Lauf stehen lässt, etwa eine nie bestätigte Littera-Übernahme; auf der
+// Dateiseite die Zeilen, die neu angelegt würden.
 //
-// Nur im Modus Name + Geburtsdatum: Im ID-Modus findet die LUSD-ID eine Umbenennung selbst;
-// ein Paar behielte dort die alte lusd_id und erschiene beim nächsten Lauf erneut als
-// Abgänger und Neuzugang.
+// Nur in den Namensmodi: Im ID-Modus findet die LUSD-ID eine Umbenennung selbst; ein Paar
+// behielte dort die alte lusd_id und erschiene beim nächsten Lauf erneut als Abgänger und
+// Neuzugang. Im Modus Nur Name trägt kein Datum die Entscheidung: nie vorangekreuzt.
 func findeUmbenennungen(datei Datei, bestand []bestandsSchueler, index bestandsIndex, z Zuordnung) []VorschauUmbenennung {
-	if datei.Modus != ModusName || len(z.neuZeilen) == 0 {
+	if datei.Modus == ModusID || len(z.neuZeilen) == 0 {
 		return nil
 	}
 	seite := umbenennungsSeite(bestand, index, z)
@@ -93,6 +92,7 @@ func findeUmbenennungen(datei Datei, bestand []bestandsSchueler, index bestandsI
 	for _, i := range z.neuZeilen {
 		for _, s := range seite {
 			if k, ok := bewertePaar(i, datei.Zeilen[i], s); ok {
+				k.sicher = k.sicher && datei.Modus == ModusName
 				kandidaten = append(kandidaten, k)
 			}
 		}
@@ -113,9 +113,11 @@ func umbenennungsSeite(bestand []bestandsSchueler, index bestandsIndex, z Zuordn
 		schonZugeordnet[id] = true
 	}
 	var seite []*bestandsSchueler
-	for _, id := range z.abgaengerIDs {
-		if s := nachID[id]; s != nil && !schonZugeordnet[id] {
-			seite = append(seite, s)
+	for _, ids := range [][]string{z.abgaengerIDs, z.unveraendertIDs} {
+		for _, id := range ids {
+			if s := nachID[id]; s != nil && !schonZugeordnet[id] {
+				seite = append(seite, s)
+			}
 		}
 	}
 	for _, s := range index.abgaenger {
@@ -179,7 +181,10 @@ func bewertePaar(i int, zeile Zeile, s *bestandsSchueler) (paarKandidat, bool) {
 		k.sicher = true
 	case p.geb && (p.nachname || p.vorname || p.klasse || p.adresse || p.eintritt):
 	case p.istNameGleich() && (p.klasse || p.adresse):
-		gruende = append(gruende, "Geburtsdatum abweichend, vielleicht eine Korrektur")
+		// Ohne Datum auf einer Seite (Modus Nur Name, Bestand ohne Datum) weicht nichts ab.
+		if zeile.Geburtsdatum != nil && s.Geburtsdatum != nil {
+			gruende = append(gruende, "Geburtsdatum abweichend, vielleicht eine Korrektur")
+		}
 	default:
 		return paarKandidat{}, false
 	}
@@ -193,15 +198,15 @@ func bewertePaar(i int, zeile Zeile, s *bestandsSchueler) (paarKandidat, bool) {
 	return k, true
 }
 
-// waehlePaare löst Konkurrenz auf: stärkstes Paar zuerst, jeder Abgänger und jede
+// waehlePaare löst Konkurrenz auf: stärkstes Paar zuerst, jeder Bestandsschüler und jede
 // Zeile nur einmal. Die Reihenfolge ist deterministisch (Sicherheit, Signale, Zeile,
 // Schüler-ID) — sie darf nicht von der Map-Reihenfolge des Bestands abhängen, sonst
 // fiele ein Paar mal auf den einen, mal auf den anderen Zwilling.
 //
 // Gleichstand: Stehen für eine Zeile zwei noch freie Bestandsschüler mit exakt gleich
 // starken Signalen (oder ein Bestandsschüler für zwei gleich starke Zeilen), wird nicht
-// gewürfelt, sondern kein Paar gebildet — das Kind bleibt Abgänger + Neuzugang, und der
-// Admin führt bei Bedarf über die Akte zusammen.
+// gewürfelt, sondern kein Paar gebildet — die Zeile wird neu angelegt, und der Admin
+// führt bei Bedarf über die Akte zusammen.
 func waehlePaare(datei Datei, kandidaten []paarKandidat) []VorschauUmbenennung {
 	sort.SliceStable(kandidaten, func(a, b int) bool {
 		ka, kb := kandidaten[a], kandidaten[b]

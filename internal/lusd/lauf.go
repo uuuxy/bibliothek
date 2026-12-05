@@ -148,8 +148,8 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 	// Anweisung etwas ändert.
 	zuordnung := klassifiziere(datei, index, vorschau)
 	vorschau.Adoptionen = append(vorschau.Adoptionen, zuordnung.adoptionen...)
-	// Umbenennungen aus Abgängern und Neuzugängen paaren; beim Anwenden die Wahl des
-	// Admins einarbeiten (bestätigte Paare verlassen beide Listen).
+	// Neuzugänge mit Abgängern und stehen gelassenen Bestandsschülern paaren; beim Anwenden
+	// die Wahl des Admins einarbeiten (bestätigte Paare verlassen ihre Listen).
 	vorschau.Umbenennungen = append(vorschau.Umbenennungen, findeUmbenennungen(datei, bestand, index, zuordnung)...)
 	vorschau.Umbenennungen = klassenSprungPaare(datei, zuordnung, vorschau.Umbenennungen)
 	if anwenden {

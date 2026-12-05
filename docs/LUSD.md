@@ -100,9 +100,10 @@ Abgängerliste zum Abhaken). Die Antwort darauf sind §3 bis §5.
 
 ## 3. Umbenennung erkennen: die Vorschau schlägt Paare vor
 
-Aus den Ehemaligen und den Neuzugängen **einer** Vorschau bildet der Import Paare, die nach
-allem, was der Export sonst hergibt, dieselbe Person sind
-(`internal/lusd/paarung.go`). Signale, absteigend nach Gewicht:
+Aus den Neuzugängen **einer** Vorschau und den Ehemaligen oder den Bestandsschülern, die der
+Lauf stehen lässt („nicht im Export", „nicht abgleichbar", etwa eine Littera-Übernahme, die noch
+kein Export bestätigt hat), bildet der Import Paare, die nach allem, was der Export sonst
+hergibt, dieselbe Person sind (`internal/lusd/paarung.go`). Signale, absteigend nach Gewicht:
 
 1. **Schuleintritt** (`Schueler_Eintritt_AktuelleSchule` → `schueler.schul_eintritt_am`,
    Migration 094) — übersteht jede Umbenennung. Ein „Neuzugang", dessen Eintritt Jahre
@@ -111,27 +112,26 @@ allem, was der Export sonst hergibt, dieselbe Person sind
    Bindestrich, Leerzeichen und Punkt; ein zweiter Vorname darf fehlen),
    Klasse (gleich oder Nachbarjahrgang: „05F1" ↔ „06F1"), Anschrift (Straße + PLZ).
 
-| Einstufung     | Bedingung                                                                                                 | Vorschau                    |
-| -------------- | --------------------------------------------------------------------------------------------------------- | --------------------------- |
-| **sicher**     | Schuleintritt + Name, oder Schuleintritt + Geburtsdatum + Vorname                                         | vorangekreuzt               |
-| **vermutlich** | Geburtsdatum + ein weiteres Signal; oder Name + Klasse/Anschrift bei abweichendem Datum (Datumskorrektur) | angeboten, nicht angekreuzt |
+| Einstufung     | Bedingung                                                                                         | Vorschau                    |
+| -------------- | ------------------------------------------------------------------------------------------------- | --------------------------- |
+| **sicher**     | Schuleintritt + Name, oder Schuleintritt + Geburtsdatum + Vorname; nicht im Modus nur Name        | vorangekreuzt               |
+| **vermutlich** | Geburtsdatum + ein weiteres Signal; oder Name + Klasse/Anschrift bei abweichendem oder ohne Datum | angeboten, nicht angekreuzt |
 
 Zwei Schutzregeln: Ein **abweichender Vorname bei gleichem
 Geburtsdatum** ist ein Gegen-Signal — so sehen Zwillinge aus — und macht ein Paar nie
 „sicher" (Grund nennt „Vorname abweichend, vielleicht ein Zwilling"). Bei **Gleichstand** zweier
 Kandidaten mit exakt gleich starken Signalen wird kein Paar gebildet, statt zu raten;
-das Kind bleibt Ehemaliger + Neuzugang, und der Admin führt bei Bedarf über die Akte
-zusammen (§5).
+die Zeile wird neu angelegt, und der Admin führt bei Bedarf über die Akte zusammen (§5).
 
 Der **Admin** (Recht `import_students`) kreuzt an. Bestätigt heißt: derselbe Datensatz
-übernimmt die Zeile (Name, Klasse, Geburtsdatum) und behält UUID, Ausweis-Barcode,
-Ausleihen und Historie. Nicht bestätigt: Die Zeile wird neu angelegt, der Datensatz gilt als
-nicht im Export (Ehemaliger, wenn er bestätigt war). Jeder Ehemalige und
-jede Zeile stehen in höchstens einem Paar; bei Konkurrenz gewinnt das stärkere. Auch
+übernimmt die Zeile (Name, Klasse, Geburtsdatum), gilt als bestätigt und behält UUID,
+Ausweis-Barcode, Ausleihen und Historie. Nicht bestätigt: Die Zeile wird neu angelegt, der
+Datensatz gilt als nicht im Export (Ehemaliger, wenn er bestätigt war). Jeder Bestandsschüler
+und jede Zeile stehen in höchstens einem Paar; bei Konkurrenz gewinnt das stärkere. Auch
 Ehemalige **früherer** Läufe sind Kandidaten, solange sie nicht anonymisiert sind — dafür
-gibt es die Karenzzeit (§4). Paare aus diesen Signalen gibt es nur im Modus Name + Geburtsdatum:
-Im Nur-Name-Modus trägt ohne Datum kein Signal, im ID-Modus löst die LUSD-ID jede Umbenennung
-selbst. Paare aus einem Klassensprung (§2) gibt es in beiden Namensmodi, nie vorangekreuzt.
+gibt es die Karenzzeit (§4). Paare gibt es in beiden Namensmodi; im Modus nur Name trägt kein
+Datum die Entscheidung, dort ist kein Paar vorangekreuzt. Im ID-Modus löst die LUSD-ID jede
+Umbenennung selbst. Dazu kommen die Paare aus einem Klassensprung (§2), nie vorangekreuzt.
 
 Der Server nimmt nur Paare an, die diese Vorschau selbst vorgeschlagen hat; eine fremde
 Kombination wird mit 400 abgewiesen, nicht geraten.
@@ -240,7 +240,7 @@ auf PII-Stufe 2 (kein Adressfeld in der Antwort, Gate `pii_antwort_pg_test.go`).
 | Zusammenführen                                                       | `internal/repository/leser_zusammenfuehren.go`, `internal/api/leser/leser_zusammenfuehren.go`                                                                             |
 | Karenz-Prädikat, Job, Wächter                                        | `internal/repository/loeschfristen.go`, `internal/jobs/cron_dsgvo.go`, `internal/repository/loeschrueckstand.go`; Uhr: `migrations/137_letzter_vorgang_am_leser.sql`              |
 | Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `SchuelerZusammenfuehren*.svelte` |
-| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
+| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
 
 Zwei Tests halten fest, was ein Umbau des Schreibens nicht verlieren darf.
 `internal/api/leser/lusd_klassenwechsel_pg_test.go` prüft die Paarung: Jeder Schüler bekommt die Klasse, die

@@ -13,6 +13,9 @@ type Zuordnung struct {
 	ueberspringen map[int]bool       // Zeilenindex → nicht anfassen (ohne ID, mehrdeutig)
 	adoptionen    []VorschauAdoption // ID-Modus: LUSD-ID anheften; Name+Geb-Modus: Geburtsdatum nachtragen
 	abgaengerIDs  []string
+	// unveraendertIDs sind die Bestandsschüler, die der Lauf stehen lässt („nicht im Export",
+	// „nicht abgleichbar"). Wie die Abgänger kommen sie als Seite eines Paars in Frage.
+	unveraendertIDs []string
 	// neuZeilen sind die Zeilenindizes, die als Neuzugang enden würden — die eine Seite der
 	// Umbenennungs-Paarung (paarung.go). geburtsdatumSetzen markiert bestätigte
 	// Paare: Nur dort schreibt der Bestands-Batch das Geburtsdatum aus dem Export (eine
@@ -262,6 +265,7 @@ func (l *klassifizierungsLauf) sammleAbgaenger(modus Modus) {
 		}
 		if modus != ModusID && !s.LUSDBestaetigt {
 			l.vorschau.NichtImExport = append(l.vorschau.NichtImExport, vorschauAusBestand(s, s.ID))
+			l.z.unveraendertIDs = append(l.z.unveraendertIDs, s.ID)
 			continue
 		}
 		listenID := schluessel // ID-Modus: die LUSD-ID
@@ -276,6 +280,7 @@ func (l *klassifizierungsLauf) sammleAbgaenger(modus Modus) {
 			continue // über den Namen zugeordnet, Datum wird nachgetragen
 		}
 		l.vorschau.NichtAbgleichbar = append(l.vorschau.NichtAbgleichbar, vorschauAusBestand(&l.index.ohneSchluessel[i], l.index.ohneSchluessel[i].ID))
+		l.z.unveraendertIDs = append(l.z.unveraendertIDs, l.index.ohneSchluessel[i].ID)
 	}
 	for i := range l.index.mehrdeutigAktiv {
 		l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusBestand(&l.index.mehrdeutigAktiv[i], l.index.mehrdeutigAktiv[i].ID))
