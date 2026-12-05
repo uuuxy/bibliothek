@@ -2,21 +2,30 @@
      Schule verlassen hat (laut LUSD-Import oder Versetzung), noch nicht anonymisiert. Die
      Abgängerliste meint die Abschlussklassen (noch an der Schule, Mai bis Juli); die
      Weggegangenen haben diese eigene Liste: dieselbe Serversuche wie „Aktive Schüler", mit
-     status=ehemalige. -->
+     status=ehemalige. Wer Leser löschen darf, kreuzt an und löscht über die Leiste darunter
+     (ehemaligeLoeschen.js). -->
 <script>
 	import { onMount } from 'svelte';
-	import Tabelle from '../ui/Tabelle.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Icon from '../ui/Icon.svelte';
+	import Button from '../ui/Button.svelte';
+	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
+	import EhemaligeTabelle from './EhemaligeTabelle.svelte';
+	import { erzeugeLeserAuswahl } from './leserAuswahl.svelte.js';
+	import { loescheEhemaligeMitRueckfrage, meldungZumErgebnis } from './ehemaligeLoeschen.js';
+	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
 	import { grenzeAus, istGekappt } from '../../utils/listenGrenze.js';
+	import { fehlertext } from '../../utils/fehlertext.js';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
-	import { ausleiheGesperrt } from './sperrStatus.js';
 
-	/** @type {{ onSelect: (student: any) => void }} */
-	let { onSelect } = $props();
+	/** @type {{ onSelect: (student: any) => void, rechte?: ReturnType<typeof import('./schuelerRechte.js').schuelerRechte> }} */
+	let { onSelect, rechte = undefined } = $props();
+	// Ankreuzen nur, wer löschen darf; die Bücher mit „Leserdatei: Sonderrechte“.
+	const darfLoeschen = $derived(!!rechte?.loeschen);
+	const darfVerlust = $derived(!!rechte?.mitBuechernLoeschen);
 
 	/** @type {any[]} */
 	let zeilen = $state.raw([]);
@@ -30,6 +39,26 @@
 	let timer;
 	// Nur die jüngste Anfrage schreibt die Liste — sonst entschiede die Antwortreihenfolge.
 	let ladeNr = 0;
+	// Dieselbe Markierung wie bei „Aktive Leser“; sie gilt nur, was gerade dasteht.
+	const gewaehlt = erzeugeLeserAuswahl(() => zeilen);
+	let loescht = $state(false);
+
+	async function loescheGewaehlte() {
+		const markierte = gewaehlt.markierte;
+		loescht = true;
+		try {
+			const ergebnis = await loescheEhemaligeMitRueckfrage(markierte, darfVerlust);
+			if (!ergebnis) return;
+			snackbars.addToast(meldungZumErgebnis(ergebnis, markierte), 'success');
+			gewaehlt.leeren();
+			await lade();
+		} catch (err) {
+			snackbars.addToast(fehlertext(err), 'error');
+			await lade();
+		} finally {
+			loescht = false;
+		}
+	}
 
 	async function lade() {
 		const nr = ++ladeNr;
@@ -67,6 +96,8 @@
 	}
 
 	function sucheAngestossen() {
+		// Eine neue Suche leert die Markierung, sonst stünde sie unsichtbar weiter da (docs/sweeps.md).
+		gewaehlt.leeren();
 		// Der Leerzustand gilt der Suche davor, nach der neuen Eingabe ist noch nicht gefragt.
 		if (zeilen.length === 0) laedt = true;
 		clearTimeout(timer);
@@ -119,54 +150,24 @@
 		</h3>
 	</div>
 {:else}
-	<div class="overflow-x-auto">
-		<Tabelle beschriftung="Ehemalige">
-			<thead>
-				<tr>
-					<th>Abgang</th>
-					<th>Name</th>
-					<th>Ausweisnummer</th>
-					<th>Offene Ausleihen</th>
-					<th>Sperr-Status</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each zeilen as s (s.id)}
-					<tr
-						onclick={() => onSelect(s)}
-						onkeydown={(e) => {
-							if (e.key === 'Enter' || e.key === ' ') {
-								e.preventDefault();
-								onSelect(s);
-							}
-						}}
-						tabindex="0"
-						role="button"
-						class="cursor-pointer animate-slide-up"
-					>
-						<td>{s.abgaenger_jahr || '–'}</td>
-						<td class="font-medium">{s.vorname} {s.nachname}</td>
-						<td class="font-mono">{s.barcode_id}</td>
-						<td>
-							{#if s.ausgeliehen_count > 0}
-								{s.ausgeliehen_count}
-								{s.ausgeliehen_count === 1 ? 'Ausleihe' : 'Ausleihen'}
-								{#if s.ueberfaellig_count > 0}
-									<span class="font-medium text-error">· {s.ueberfaellig_count} überfällig</span>
-								{/if}
-							{:else}
-								<span class="text-on-surface-variant">–</span>
-							{/if}
-						</td>
-						<td>
-							{#if ausleiheGesperrt(s)}
-								<span class="text-sm font-medium text-error">Sperre aktiv</span>
-							{/if}
-							<span class="sr-only">Profil anzeigen</span>
-						</td>
-					</tr>
-				{/each}
-			</tbody>
-		</Tabelle>
+	<div class="flex flex-col">
+		<EhemaligeTabelle {zeilen} {onSelect} auswahl={darfLoeschen ? gewaehlt : undefined} />
+		<!-- Letztes Kind der Spalte: Die Leiste klebt unten unter ihrer Liste (AuswahlLeiste). -->
+		{#if darfLoeschen && gewaehlt.markierte.length > 0}
+			<AuswahlLeiste
+				satz="{gewaehlt.markierte.length} ausgewählt"
+				beschriftung="Aktionen für die ausgewählten Ehemaligen"
+				onleeren={gewaehlt.leeren}
+			>
+				<Button variant="danger" onclick={loescheGewaehlte} disabled={loescht}>
+					{#if loescht}
+						<Ladekreis size="sm" farbe="aktuell" />
+					{:else}
+						<Icon name="delete" />
+					{/if}
+					Löschen
+				</Button>
+			</AuswahlLeiste>
+		{/if}
 	</div>
 {/if}

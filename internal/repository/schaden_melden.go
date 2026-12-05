@@ -19,9 +19,12 @@ type schadensMeldung struct {
 	beschreibung string
 	art          SchadensArt
 	betrag       betrag.Cent
-	// weg nennt im Protokoll, wo gebucht wurde: AussonderungsWegSchaden oder
-	// AussonderungsWegBescheid.
+	// weg nennt im Protokoll, wo gebucht wurde: AussonderungsWegSchaden,
+	// AussonderungsWegBescheid oder AussonderungsWegEhemaligerGeloescht.
 	weg string
+	// ohneForderung bucht nur den Bestand, wie beim Kollegium: Wer einen Ehemaligen samt Büchern
+	// löscht, schreibt die Bücher ab, statt sie zu fordern.
+	ohneForderung bool
 }
 
 // meldeSchaden bucht einen Verlust oder Schaden an einer Ausleihe: Exemplar aussondern und
@@ -148,7 +151,7 @@ type schadensAusleihe struct {
 // Erziehungsberechtigte, und über den Ersatz einer Lehrkraft entscheidet die Schulleitung.
 // Gebucht wird trotzdem, was den Bestand angeht.
 func ladeSchadensAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (schadensAusleihe, error) {
-	var a schadensAusleihe
+	a := schadensAusleihe{ohneForderung: meldung.ohneForderung}
 	var exemplarID, geraetID *string
 	err := tx.QueryRow(ctx, `
 		SELECT a.schueler_id, a.exemplar_id::text, a.geraet_id::text, a.rueckgabe_am IS NOT NULL,

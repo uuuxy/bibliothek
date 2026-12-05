@@ -105,10 +105,6 @@ const AUSNAHMEN = {
 		1,
 		'die Ausleihen kommen mit der Akte; ohne Akte steht die Quittung nicht (Leserakte)'
 	],
-	'src/lib/components/leserakte/LeserLoeschenDialog.svelte': [
-		1,
-		'die Löschfrage, kein Leerzustand; die Ausleihen kommen mit der Akte, und der Server lehnt das Löschen mit offenen Ausleihen ab'
-	],
 	'src/lib/monitor/FolieBeliebt.svelte': [
 		1,
 		'steht nur mit geladenem Stand; ein Fehlschlag behält den alten (monitorTakt)'

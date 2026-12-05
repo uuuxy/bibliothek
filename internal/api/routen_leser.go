@@ -23,6 +23,9 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	mux.Handle("PATCH /api/schueler/{id}", s.verlangeRecht("edit_students")(s.leser().LeserAendern(protokollAbfragen)))
 	mux.Handle("PATCH /api/admin/students/{id}/lock", s.verlangeRecht("edit_students")(s.leser().LeserSperren(protokollAbfragen)))
 	mux.Handle("DELETE /api/schueler/{id}", s.verlangeRecht("delete_students")(s.leser().LeserLoeschen(leserAbfragen)))
+	// Die angekreuzten Ehemaligen auf einmal, mit denselben Regeln; ihre Bücher als Verlust nur
+	// mit „Leserdatei: Sonderrechte“ (die Tür prüft es selbst, wenn der Auftrag es verlangt).
+	mux.Handle("DELETE /api/schueler", s.verlangeRecht("delete_students")(s.leser().MarkierteLeserLoeschen(leserAbfragen)))
 
 	// Die Auskunft nach Art. 15 DSGVO hängt an manage_students_admin: Sie bündelt alle
 	// personenbezogenen Daten eines Lesers. Zeigt auf ihn ein Zugangskonto, verlangt die Tür

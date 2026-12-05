@@ -30,6 +30,26 @@ describe('Kästchen nach M3', () => {
 		const schichtAn = /** @type {HTMLElement} */ (an.container.querySelector('[data-welle]'));
 		expect(schichtAn.style.getPropertyValue('--welle-farbe')).toBe('var(--color-on-surface)');
 	});
+
+	it('trägt den Hinweis unter der Beschriftung, eingerückt und als Beschreibung des Kästchens', () => {
+		const { getByRole, getByText } = render(Kaestchen, {
+			etikett: 'Bücher als Verlust ausbuchen',
+			hint: 'Nur mit dem Recht „Leserdatei: Sonderrechte“',
+			disabled: true
+		});
+		const kaestchen = getByRole('checkbox', { name: 'Bücher als Verlust ausbuchen' });
+		const hinweis = getByText('Nur mit dem Recht „Leserdatei: Sonderrechte“');
+		expect(hinweis.id).toBeTruthy();
+		expect(kaestchen.getAttribute('aria-describedby')).toBe(hinweis.id);
+		expect(klassen(hinweis)).toContain('pl-7.5');
+		// Er erklärt die Sperre und wird deshalb nicht mit ihr blass.
+		expect(hinweis.closest('label')).toBeNull();
+	});
+
+	it('hat ohne Hinweis keine Beschreibung', () => {
+		const { getByRole } = render(Kaestchen, { etikett: 'Mehrjahresband' });
+		expect(getByRole('checkbox').hasAttribute('aria-describedby')).toBe(false);
+	});
 });
 
 describe('Radio nach M3', () => {

@@ -165,7 +165,7 @@
 					{/if}
 				</div>
 			{:else if aktiverReiter === 'graduates'}
-				<EhemaligeListe onSelect={oeffneStammdaten} />
+				<EhemaligeListe onSelect={oeffneStammdaten} {rechte} />
 			{:else if aktiverReiter === 'doppelt'}
 				<VielleichtDoppelt {doppelt} onZusammengefuehrt={() => suche.lade()} />
 			{:else if aktiverReiter === 'deleted'}

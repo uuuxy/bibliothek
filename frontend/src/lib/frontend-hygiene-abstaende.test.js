@@ -19,10 +19,8 @@ const aufSkala = (/** @type {number} */ n) => SKALA.has(n) || (n > 18 && Number.
 const AUSNAHMEN = {
 	// Das Kästchen (18 dp) steht in seiner Schicht von 40 dp; der Rand gleicht die 11 dp aus, damit
 	// es in der Zeile auf der Linie des Texts steht (material-web: container 18, state-layer 40).
-	'src/lib/components/ui/Kaestchen.svelte': ['-m-2.75'],
-	// Der Hinweis unter einem Kästchen beginnt unter seiner Beschriftung: Kästchen 18 dp und die
-	// Lücke von 12 dp in ui/Kaestchen.
-	'src/inventur/lib/components/admin/BuchEingabefelderKategorisierung.svelte': ['pl-7.5'],
+	// Sein Hinweis (hint) beginnt unter der Beschriftung: Kästchen 18 dp und die Lücke von 12 dp.
+	'src/lib/components/ui/Kaestchen.svelte': ['-m-2.75', 'pl-7.5'],
 	// Der Knopf steht auf der Linie der Felder daneben, deren Eingabe unter der Beschriftung (20 dp)
 	// und der Lücke (6 dp) beginnt; die Zeile richtet oben aus, damit der Hinweis unter dem
 	// Datumsfeld sie nicht verschiebt.

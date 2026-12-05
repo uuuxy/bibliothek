@@ -44,9 +44,9 @@ describe('EhemaligeListe', () => {
 		vi.mocked(apiFetch).mockResolvedValue(antwort(ehemalige));
 		const { findByRole, getByText } = render(EhemaligeListe, { onSelect: () => {} });
 
+		// Die Tastatur öffnet das Profil über den Namen, wie bei „Aktive Leser“.
 		expect(
-			// Der Name kommt aus den Zellen, damit auch der Bildschirmleser die offenen Bücher hört.
-			await findByRole('button', { name: /Wera Weggegangen .*Profil anzeigen$/ })
+			await findByRole('button', { name: 'Profil von Wera Weggegangen anzeigen' })
 		).toBeTruthy();
 		expect(vi.mocked(apiFetch).mock.calls[0][0]).toBe('/api/schueler?status=ehemalige');
 		expect(getByText('2026')).toBeTruthy();
@@ -176,6 +176,67 @@ describe('EhemaligeListe', () => {
 		expect(document.body.textContent, 'die Liste der überholten Antwort steht da').not.toContain(
 			'Wera Weggegangen'
 		);
+	});
+
+	// Ankreuzen und löschen darf, wer Leser löschen darf.
+	describe('Auswahl', () => {
+		const zwei = [
+			...ehemalige,
+			{ id: 'e2', vorname: 'Olga', nachname: 'Ohne', barcode_id: 'S-EHEM-2', ausgeliehen_count: 0 }
+		];
+
+		it('hat ohne das Recht „Leser löschen“ keine Kästchen', async () => {
+			vi.mocked(apiFetch).mockResolvedValue(antwort(zwei));
+			const seite = render(EhemaligeListe, { onSelect: () => {}, rechte: /** @type {any} */ ({}) });
+			await seite.findByRole('button', { name: 'Profil von Olga Ohne anzeigen' });
+			expect(seite.queryAllByRole('checkbox')).toHaveLength(0);
+		});
+
+		it('kreuzt an, nennt die Zahl in der Leiste und öffnet beim Ankreuzen kein Profil', async () => {
+			vi.mocked(apiFetch).mockResolvedValue(antwort(zwei));
+			const onSelect = vi.fn();
+			const seite = render(EhemaligeListe, {
+				onSelect,
+				rechte: /** @type {any} */ ({ loeschen: true })
+			});
+			await fireEvent.click(await seite.findByRole('checkbox', { name: 'Olga Ohne auswählen' }));
+			expect(
+				seite.getByRole('region', { name: 'Aktionen für die ausgewählten Ehemaligen' }).textContent
+			).toContain('1 ausgewählt');
+			expect(seite.getByRole('button', { name: 'Löschen' })).toBeTruthy();
+			expect(onSelect).not.toHaveBeenCalled();
+
+			await fireEvent.click(
+				seite.getByRole('checkbox', { name: 'Alle angezeigten Ehemaligen auswählen' })
+			);
+			expect(seite.getByText('2 ausgewählt')).toBeTruthy();
+		});
+
+		it('öffnet das Profil mit einem Klick irgendwo in der Zeile', async () => {
+			vi.mocked(apiFetch).mockResolvedValue(antwort(zwei));
+			const onSelect = vi.fn();
+			const seite = render(EhemaligeListe, {
+				onSelect,
+				rechte: /** @type {any} */ ({ loeschen: true })
+			});
+			await fireEvent.click(await seite.findByText('S-EHEM-2'));
+			expect(onSelect).toHaveBeenCalledWith(zwei[1]);
+		});
+
+		it('leert die Markierung mit einer neuen Suche', async () => {
+			vi.mocked(apiFetch).mockResolvedValue(antwort(zwei));
+			const seite = render(EhemaligeListe, {
+				onSelect: () => {},
+				rechte: /** @type {any} */ ({ loeschen: true })
+			});
+			await fireEvent.click(await seite.findByRole('checkbox', { name: 'Olga Ohne auswählen' }));
+			await fireEvent.input(seite.getByRole('searchbox', { name: 'Ehemalige suchen' }), {
+				target: { value: 'O' }
+			});
+			expect(
+				seite.queryByRole('region', { name: 'Aktionen für die ausgewählten Ehemaligen' })
+			).toBeNull();
+		});
 	});
 });
 

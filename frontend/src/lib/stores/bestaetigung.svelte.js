@@ -21,7 +21,8 @@ import { AUSSONDERUNGSGRUENDE, GRUND_VORGABE } from '../utils/aussonderungsgruen
  * `auswahl`: Auswahlknöpfe mit Vorauswahl (M3: „Radio buttons should always have one option
  * pre-selected"). `zusatz`: ein Hinweis mit Liste und ein eigenes Kästchen; angekreuzt nennt der
  * Knopf `aktionMit`, und mit `noetig` geht er erst, wenn es angekreuzt ist (M3, Dialogs: „Disable
- * confirming actions until a choice is made.").
+ * confirming actions until a choice is made."). Mit `gesperrt` steht das Kästchen abgeschaltet da,
+ * der Satz darunter nennt den Grund, etwa das fehlende Recht.
  * @typedef {{
  *   titel: string,
  *   text?: string,
@@ -29,7 +30,7 @@ import { AUSSONDERUNGSGRUENDE, GRUND_VORGABE } from '../utils/aussonderungsgruen
  *   abbruch?: string,
  *   gefaehrlich?: boolean,
  *   auswahl?: { beschriftung: string, optionen: { wert: string, text: string }[], vorgabe: string },
- *   zusatz?: { hinweis: string, liste?: string[], nachsatz?: string, kaestchen: string, aktionMit: string, noetig?: boolean }
+ *   zusatz?: { hinweis: string, liste?: string[], nachsatz?: string, kaestchen: string, aktionMit: string, noetig?: boolean, gesperrt?: string }
  * }} Rueckfrage
  */
 
@@ -105,6 +106,25 @@ export function loeschenMitGrund(frage) {
 			auswahl: { beschriftung: 'Grund', optionen: AUSSONDERUNGSGRUENDE, vorgabe: GRUND_VORGABE },
 			...frage,
 			resolve: (antwort, wahl) => resolve(antwort === true && wahl ? wahl : null)
+		};
+	});
+}
+
+/**
+ * Die Rückfrage vor dem Löschen mit eigenem Kästchen und ohne Grund (Ehemalige samt Büchern).
+ * Gefährlich, also mit dem Fokus auf „Abbrechen".
+ * @param {Rueckfrage} frage
+ * @returns {Promise<{ zusatz: boolean } | null>} null: abgebrochen
+ */
+export function loeschenMitKaestchen(frage) {
+	return new Promise((resolve) => {
+		offen?.resolve(null);
+		offen = {
+			aktion: 'Löschen',
+			abbruch: 'Abbrechen',
+			gefaehrlich: true,
+			...frage,
+			resolve: (antwort, wahl) => resolve(antwort === true ? { zusatz: !!wahl?.zusatz } : null)
 		};
 	});
 }

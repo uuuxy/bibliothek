@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (239)
+## Alle registrierten Routen (240)
 
 - `/`
 - `/favicon.ico`
@@ -29,6 +29,7 @@
 - `DELETE /api/klassen-mapping/{klasse}`
 - `DELETE /api/lieferanten/{id}`
 - `DELETE /api/lmf-plan/{art}`
+- `DELETE /api/schueler`
 - `DELETE /api/schueler/deleted/{id}`
 - `DELETE /api/schueler/{id}`
 - `DELETE /api/signaturen`

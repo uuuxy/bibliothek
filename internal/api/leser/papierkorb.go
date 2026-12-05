@@ -183,17 +183,15 @@ func (t *Tueren) LeserLoeschen(leserAbfragen *repository.LeserAbfragen) http.Han
 		}
 
 		// In den Papierkorb, in einer Transaktion mit dem Eintrag im Protokoll und mit der
-		// Kontoregel für das Konto, das dabei fällt.
-		regel := kontoregel(t.HatRecht(r, "manage_users"), claims.Rolle.IstAdmin())
-		if err := leserAbfragen.LegeLeserInPapierkorb(ctx, id, claims.KontoID, "Manuelle Löschung", regel); err != nil {
+		// Kontoregel für das Konto, das dabei fällt; derselbe Weg wie für die angekreuzten Leser.
+		auftrag := papierkorbAuftrag{
+			kontoID: claims.KontoID, eigene: eigene,
+			regel: kontoregel(t.HatRecht(r, "manage_users"), claims.Rolle.IstAdmin()),
+		}
+		if err := t.legeInPapierkorb(ctx, leserAbfragen, auftrag, id); err != nil {
 			antworteLoeschenAbgelehnt(w, err)
 			return
 		}
-
-		// Protokoll der Verwaltung
-		// Schlüssel `schueler_id` wie überall: Auskunft und Tilgung fragen genau diesen
-		// Schlüssel ab (Migration 091 hat die alte `student_id`-Form umgeschlüsselt).
-		t.ProtokolliereVerwaltung(ctx, "DELETE_STUDENT", map[string]any{"schueler_id": id})
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status": "success",

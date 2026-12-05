@@ -153,23 +153,16 @@
 		</div>
 
 		{#if formular.istLernmittel}
-			<!-- Als Spalte gesetzt: In einer Textzeile höbe die Trefferfläche des Kästchens
-			     (40 px) die Zeile an, und der Hinweis rückte ab. -->
-			<div class="flex flex-col items-start">
-				<Kaestchen
-					id="buch-mehrjahresband"
-					bind:checked={formular.mehrjahresband}
-					etikett="Mehrjahresband"
-					aria-describedby="buch-mehrjahresband-hinweis"
-				/>
-				<p id="buch-mehrjahresband-hinweis" class="mt-1.5 pl-7.5 text-xs text-on-surface-variant">
-					{mehrjahresbandHinweis(
-						formular.mehrjahresband,
-						formular.jahrgangVon,
-						formular.jahrgangBis
-					)}
-				</p>
-			</div>
+			<Kaestchen
+				id="buch-mehrjahresband"
+				bind:checked={formular.mehrjahresband}
+				etikett="Mehrjahresband"
+				hint={mehrjahresbandHinweis(
+					formular.mehrjahresband,
+					formular.jahrgangVon,
+					formular.jahrgangBis
+				)}
+			/>
 		{/if}
 
 		<!-- Zuordnen und Lösen brauchen einen gespeicherten Titel. -->
