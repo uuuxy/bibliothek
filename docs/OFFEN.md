@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 02.12.2026
+Stand: 05.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -127,6 +127,8 @@ Nur, was kein Test leisten kann.
   Papierkorbs. (5.232)
 - [x] `anmelden.go` trägt drei Themen: Fehlversuchsbremse und „Sitzung verlängern“ in eigene
   Dateien. (5.233)
+- [ ] Zugangs- und Abgangsbuch: Die Littera-Barcodes eines Klassensatzes stehen einzeln statt als
+  „erste – letzte“; entscheiden, ob die Kurzform auch für sie gilt. (5.235)
 
 ### Termin
 
@@ -155,6 +157,28 @@ Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den N
 Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
 Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
 die Übernahme aus Littera mit.
+
+### 5.235 Lange Barcode-Zeilen in Zugangs- und Abgangsbuch
+
+Eine Zeile des Bestandsbuchs trägt alle Barcodes eines Titels von einem Tag; fortlaufende ab drei
+stehen als „erste – letzte“ (`barcodeText` in `internal/bestandsbuch/zeilen.go`). Fortlaufend
+heißt dort: Die ganze Nummer steigt um eins, wie bei den Barcodes, die das Programm vergibt. Ein
+Littera-Barcode trägt die laufende Nummer vorn, dahinter Bibliotheksnummer, Länge und Prüfziffer
+(`internal/littera/barcode.go`). Zwei aufeinanderfolgende Littera-Exemplare erkennt die Regel
+deshalb nicht: Ein Klassensatz aus Littera steht mit jedem Barcode einzeln da, am Bildschirm über
+viele Zeilen und ebenso auf dem Blatt.
+
+Vorschlag: `barcodeText` liest auch Littera-Barcodes (gleiche Bibliotheksnummer, Exemplarnummer je
+um eins höher). Das Blatt nennt weiter jede Nummer, nur kürzer; Bildschirm und Blatt ändern sich
+zusammen.
+
+Erst danach und nur, wenn eine Zeile mit vielen verstreuten Nummern auftaucht (am ehesten im
+Abgangsbuch, wenn einzelne Bücher eines Satzes ausgesondert werden): am Bildschirm höchstens drei
+Zeilen, der Rest zum Aufklappen. M3 Lists, Guidelines: „Limit supporting text to one to three
+lines“; „List items containing other list items can expand and collapse“. Das Blatt bleibt
+vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
+
+Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
