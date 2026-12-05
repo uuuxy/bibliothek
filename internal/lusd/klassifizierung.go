@@ -22,6 +22,9 @@ type Zuordnung struct {
 	// datumNachgetragen: Bestandsschüler ohne Geburtsdatum, die im Name+Geb-Modus über
 	// den Namen zugeordnet wurden — sie gehören nicht mehr in „nicht abgleichbar".
 	datumNachgetragen map[string]bool
+	// klassenSprung sind Namenstreffer, deren Klassen mehr als einen Jahrgang auseinanderliegen
+	// (meldeKlassenSprung): Die Zeile wird Neuzugang, das Paar steht zur Entscheidung.
+	klassenSprung []paarKandidat
 }
 
 var fuehrendeNullen = regexp.MustCompile(`^0+(\d)`)
@@ -154,7 +157,7 @@ func (l *klassifizierungsLauf) klassifiziereZeileName(i int, zeile Zeile, modus 
 	// Name und Datum laufen und träfe still niemanden.
 	nurName := modus == ModusNurName
 	schluessel := zeile.schluesselFuer(modus)
-	if l.ordneAktivemZu(i, zeile, schluessel) || l.ordneAbgaengerZu(i, zeile, schluessel, nurName) {
+	if l.ordneAktivemZu(i, zeile, schluessel, nurName) || l.ordneAbgaengerZu(i, zeile, schluessel, nurName) {
 		return
 	}
 	if !nurName && l.ordneUeberNamenZu(i, zeile) {
@@ -170,8 +173,9 @@ func (z Zeile) zeilenKennung() string {
 }
 
 // ordneAktivemZu: Der Schlüssel trifft den aktiven Bestand. Ein eindeutiger Treffer wird
-// zugeordnet, ein mehrdeutiger gemeldet und übersprungen; false heißt kein Treffer.
-func (l *klassifizierungsLauf) ordneAktivemZu(i int, zeile Zeile, schluessel string) bool {
+// zugeordnet, ein mehrdeutiger gemeldet und übersprungen; false heißt kein Treffer. Im
+// Nur-Name-Modus trägt allein der Name; ein Klassensprung geht dort zur Entscheidung.
+func (l *klassifizierungsLauf) ordneAktivemZu(i int, zeile Zeile, schluessel string, nurName bool) bool {
 	s, ok := l.index.aktiv[schluessel]
 	if !ok {
 		return false
@@ -179,6 +183,10 @@ func (l *klassifizierungsLauf) ordneAktivemZu(i int, zeile Zeile, schluessel str
 	if s == nil {
 		l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusZeile(zeile.zeilenKennung(), zeile, "", zeile.Klasse))
 		l.z.ueberspringen[i] = true
+		return true
+	}
+	if nurName && istKlassenSprung(s.Klasse, zeile.Klasse) {
+		l.meldeKlassenSprung(i, zeile, s)
 		return true
 	}
 	l.gesehen[schluessel] = true
@@ -226,6 +234,11 @@ func (l *klassifizierungsLauf) ordneUeberNamenZu(i int, zeile Zeile) bool {
 	if w == nil {
 		l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusZeile(zeile.zeilenKennung(), zeile, "", zeile.Klasse))
 		l.z.ueberspringen[i] = true
+		return true
+	}
+	if istKlassenSprung(w.Klasse, zeile.Klasse) {
+		delete(l.index.ohneDatumNachName, namensSchluessel)
+		l.meldeKlassenSprung(i, zeile, w)
 		return true
 	}
 	l.z.zielID[i] = w.ID

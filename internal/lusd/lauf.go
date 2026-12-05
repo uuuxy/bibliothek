@@ -151,6 +151,7 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 	// Umbenennungen aus Abgängern und Neuzugängen paaren; beim Anwenden die Wahl des
 	// Admins einarbeiten (bestätigte Paare verlassen beide Listen).
 	vorschau.Umbenennungen = append(vorschau.Umbenennungen, findeUmbenennungen(datei, bestand, index, zuordnung)...)
+	vorschau.Umbenennungen = klassenSprungPaare(datei, zuordnung, vorschau.Umbenennungen)
 	if anwenden {
 		if err := uebernimmUmbenennungen(datei, lauf.Umbenennungen, vorschau.Umbenennungen, &zuordnung, vorschau); err != nil {
 			return nil, err

@@ -1,10 +1,11 @@
-<!-- @component LusdUmbenennungen — die Paare „Abgänger ↔ Neuzugang", die nach Geburtsdatum,
-     Schuleintritt, Klasse und Anschrift dieselbe Person sind (Backend: internal/lusd/paarung.go).
+<!-- @component LusdUmbenennungen — die Paare aus einem Bestandsschüler und einer Zeile der
+     Datei, die dieselbe Person sein könnten (Backend: internal/lusd/paarung.go, klassensprung.go).
 
      Der Export der Schule hat keine Schüler-ID; eine Namensänderung oder Datumskorrektur
-     in der LUSD ergäbe sonst Abgänger + Neuanlage. Der Admin kreuzt an, welche Paare
-     stimmen: bestätigt heißt, der bestehende Datensatz (Ausweis, Bücher, Historie) bekommt
-     den neuen Namen. „sicher" (Schuleintritt trifft) ist vorangekreuzt, „vermutlich" nicht. -->
+     in der LUSD ergäbe sonst Abgänger + Neuanlage, ein gleicher Name über mehr als einen
+     Jahrgang eine falsche Zuordnung. Der Admin kreuzt an, welche Paare stimmen: bestätigt
+     heißt, der bestehende Datensatz (Ausweis, Bücher, Historie) übernimmt die Zeile.
+     „sicher" (Schuleintritt trifft) ist vorangekreuzt, „vermutlich" nicht. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
@@ -49,12 +50,13 @@
 					<p class="text-xs text-on-surface-variant mt-0.5">
 						{#if abgeschlossen}
 							{bestaetigte} von {anzahlText(paare.length, 'Paar', 'Paaren')} bestätigt. Bestätigte Schüler
-							behielten ihren Datensatz, die übrigen wurden als Ehemaliger + Neuzugang behandelt.
+							behielten ihren Datensatz, die übrigen Zeilen wurden neu angelegt.
 						{:else}
-							Ein Ehemaliger und ein Neuzugang, die nach Geburtsdatum, Schuleintritt, Klasse oder
-							Anschrift zusammengehören, etwa nach einer Namensänderung oder Datumskorrektur in der
-							LUSD. Angekreuzt heißt: derselbe Datensatz bekommt den neuen Namen, Ausweis und Bücher
-							bleiben. Nicht angekreuzt: Ehemaliger + Neuanlage wie bisher.
+							Ein Schüler aus dem Bestand und eine Zeile der Datei, die dieselbe Person sein
+							könnten, etwa nach einer Namensänderung oder Datumskorrektur in der LUSD. Angekreuzt
+							heißt: derselbe Datensatz übernimmt die Angaben der Zeile, Ausweis und Bücher bleiben.
+							Nicht angekreuzt: Die Zeile wird neu angelegt, der Datensatz gilt als nicht in der
+							Datei.
 						{/if}
 					</p>
 				</div>
