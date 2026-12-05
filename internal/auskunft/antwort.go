@@ -55,6 +55,9 @@ type Stammdaten struct {
 	// HatZugangskonto sagt, ob ein Zugangskonto auf diesen Leser zeigt. Die Anmeldedaten stehen
 	// in Antwort.Zugangskonto: Sie gehören zum Konto, nicht zum Leser.
 	HatZugangskonto bool `json:"hat_zugangskonto"`
+	// NichtDoppeltAm nennt, wann ein Vorschlag „Vielleicht doppelt“ mit diesem Leser als zwei
+	// Menschen beantwortet wurde (leser_nicht_doppelt); den anderen Leser nennt sie nicht.
+	NichtDoppeltAm []time.Time `json:"nicht_doppelt_bestaetigt_am"`
 }
 
 // Foto beschreibt das (verschlüsselt gespeicherte) Ausweisfoto.

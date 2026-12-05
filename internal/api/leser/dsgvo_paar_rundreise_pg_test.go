@@ -118,6 +118,8 @@ func TestDSGVORundreise_EndgueltigesLoeschenTilgtWasDieAuskunftZeigt(t *testing.
 				INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, leser_id)
 				VALUES ('Rundreise', $2::text, 'rundreise-' || $1::text || '@test.invalid',
 				        'kollegium', true, $1::uuid)`, sid, entl)
+		case "leser_nicht_doppelt":
+			err = repository.MerkeNichtDoppelt(ctx, pool, sid, fremd)
 		default:
 			t.Fatalf("keine Rundreise-Vorbereitung für Quelle %s — Test mit der Liste nachziehen", q.Tabelle)
 		}
@@ -171,6 +173,8 @@ func TestDSGVORundreise_EndgueltigesLoeschenTilgtWasDieAuskunftZeigt(t *testing.
 			// Konto selbst (internal/repository/dsgvo_konto.go).
 			leer = daten.stammdaten == nil || !daten.stammdaten.HatZugangskonto ||
 				daten.zugangskonto == nil || daten.zugangskonto.Email != "rundreise-"+sid+"@test.invalid"
+		case "leser_nicht_doppelt":
+			leer = daten.stammdaten == nil || len(daten.stammdaten.NichtDoppeltAm) != 1
 		default:
 			t.Fatalf("keine Auskunfts-Prüfung für Quelle %s — Test mit der Liste nachziehen", q.Tabelle)
 		}
@@ -215,6 +219,8 @@ func TestDSGVORundreise_EndgueltigesLoeschenTilgtWasDieAuskunftZeigt(t *testing.
 		// Das Konto bleibt (Anmeldung samt Rechten), seine Verknüpfung zum getilgten
 		// Leser nicht — erst durch die Tilgung, dann durch ON DELETE SET NULL.
 		"benutzer": `SELECT count(*) FROM benutzer WHERE leser_id = $1`,
+		// Das Paar sagt über den fremden Schüler nur etwas zusammen mit dem getilgten: Es fällt.
+		"leser_nicht_doppelt": `SELECT count(*) FROM leser_nicht_doppelt WHERE $1 IN (leser_id, anderer_leser_id)`,
 	} {
 		var n int
 		if err := pool.QueryRow(ctx, zaehler, sid).Scan(&n); err != nil {

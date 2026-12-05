@@ -135,6 +135,14 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		RETURNING id`).Scan(&w.abgaengerID); err != nil {
 		t.Fatalf("Abgänger anlegen: %v", err)
 	}
+	// Der Kanarienvogel ein zweites Mal, von Hand an der Theke angelegt, ohne Geburtsdatum: Mit ihm
+	// bildet er ein Paar unter „Vielleicht doppelt“; sonst bliebe die Liste leer, und ihre Zeile
+	// der Stufe 2 wäre trivial grün.
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr)
+		VALUES ('SBK-KANARI-3', 'Pruefkanari', 'Vogelbeere', '05A', 2031)`); err != nil {
+		t.Fatalf("zweiten Datensatz anlegen: %v", err)
+	}
 
 	// Ein LMF-Termin, damit GET /api/lmf-termine/pdf etwas zu rendern hat (leer = 404).
 	// Stufe 0: Datum, Stunde, Art, Vermerk — bewusst kanarienfrei.
@@ -289,6 +297,8 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/schueler/deleted":                         {URL: "/api/schueler/deleted"},
 		"GET /api/schueler/{barcode_id}/photo":              {URL: "/api/schueler/SBK-KANARI-1/photo"},
 		"GET /api/klassen":                                  {URL: "/api/klassen"},
+		// „Vielleicht doppelt“: der Kanarienvogel mit Geburtsdatum (Stufe 2) und sein zweiter Datensatz.
+		"GET /api/schueler/vielleicht-doppelt": {URL: "/api/schueler/vielleicht-doppelt", Positiv: []string{"Pruefkanari", "SBK-KANARI-3", "2013-07-19"}},
 		// Die besetzten Jahrgänge: Stufe 0, die Antwort ist eine Liste von Zahlen. Keine
 		// Positiv-Kontrolle mit einem Kanarienwert möglich, es gibt in dieser Antwort keinen
 		// Text. Der Test prüft hier also nur, dass nichts Personenbezogenes durchfällt; dass die

@@ -45,6 +45,8 @@ func erwarteStammdaten(mock pgxmock.PgxPoolIface) {
 			"lusd_bestaetigt_am", "anonymized_at",
 			// Migration 123: die Art des Lesers und ob eine Anmeldung auf ihn zeigt.
 			"art", "hat_konto",
+			// Migration 197: die Tage, an denen ein Paar mit „Nicht doppelt“ beantwortet wurde.
+			"nicht_doppelt_am",
 		}).AddRow(
 			dsgvoTestID, "S-0042", "Max", "Muster", "07B", &geb,
 			2029, false, false, (*string)(nil),
@@ -53,6 +55,7 @@ func erwarteStammdaten(mock pgxmock.PgxPoolIface) {
 			(*string)(nil), (*time.Time)(nil), &now,
 			&now, (*time.Time)(nil),
 			"schueler", false,
+			[]time.Time{now},
 		))
 }
 

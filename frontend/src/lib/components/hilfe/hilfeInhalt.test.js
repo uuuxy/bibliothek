@@ -39,7 +39,7 @@ describe('Inhalt der Hilfe', () => {
 			['media_catalog', 15],
 			['druck-center', 4],
 			['schulklassen', 3],
-			['students_dir', 14],
+			['students_dir', 15],
 			['mahnwesen', 6],
 			['graduates', 2],
 			['orders', 7],

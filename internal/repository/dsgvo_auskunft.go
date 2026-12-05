@@ -48,6 +48,7 @@ type DSGVOStammdatenZeile struct {
 	AnonymisiertAm     *time.Time
 	Art                string
 	HatZugangskonto    bool
+	NichtDoppeltAm     []time.Time
 }
 
 // DSGVOStammdatenSQL ist die eine Spaltenliste der Auskunft. Sie ist sichtbar, damit das
@@ -72,7 +73,9 @@ const DSGVOStammdatenSQL = `
 		       schul_eintritt_am::text, abgaenger_seit, letzter_vorgang_am,
 		       lusd_bestaetigt_am, anonymized_at,
 		       art,
-		       EXISTS (SELECT 1 FROM benutzer b WHERE b.leser_id = leser.id) AS hat_konto
+		       EXISTS (SELECT 1 FROM benutzer b WHERE b.leser_id = leser.id) AS hat_konto,
+		       ARRAY(SELECT n.angelegt_am FROM leser_nicht_doppelt n
+		             WHERE leser.id IN (n.leser_id, n.anderer_leser_id) ORDER BY n.angelegt_am) AS nicht_doppelt_am
 		FROM leser
 		WHERE id = $1`
 
@@ -87,7 +90,7 @@ func LadeDSGVOStammdaten(ctx context.Context, q Datenbank, id string) (*DSGVOSta
 		&st.ErstelltAm, &st.AktualisiertAm, &st.GeloeschtAm,
 		&st.SchulEintrittAm, &st.AbgaengerSeit, &st.LetzterVorgangAm,
 		&st.LUSDBestaetigtAm, &st.AnonymisiertAm,
-		&st.Art, &st.HatZugangskonto,
+		&st.Art, &st.HatZugangskonto, &st.NichtDoppeltAm,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil

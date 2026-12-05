@@ -155,6 +155,14 @@ var spurTilgungen = []SpurTilgung{
 		Beschreibung: "vormerkungen: gelöscht, Warteschlange nachgerückt",
 		schritt:      LoescheVormerkungenUndRueckeNach,
 	},
+	{
+		// „Nicht doppelt“: Ein Paar mit einem getilgten Leser sagt nichts mehr, die Erkennung
+		// übergeht Anonymisierte. Beim endgültigen Löschen räumt auch der Fremdschlüssel
+		// (CASCADE); der nächtliche Lauf braucht die Anweisung, weil die Zeile dort stehen bleibt.
+		Beschreibung: "leser_nicht_doppelt: bestätigte Paare",
+		sql: `DELETE FROM leser_nicht_doppelt
+			WHERE leser_id = ANY($1::uuid[]) OR anderer_leser_id = ANY($1::uuid[])`,
+	},
 }
 
 // TilgeSchuelerSpuren entfernt die Personendaten eines Lesers aus den Nebentabellen: der

@@ -20,9 +20,12 @@
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { schuelerRechte } from './schuelerRechte.js';
 	import { schuelerdateiReiter } from './schuelerdateiReiter.js';
+	import VielleichtDoppelt from './VielleichtDoppelt.svelte';
+	import { erzeugeVielleichtDoppelt } from './vielleichtDoppelt.svelte.js';
 
 	const rechte = $derived(schuelerRechte(authStore.currentUser));
-	const reiterListe = $derived(schuelerdateiReiter(rechte));
+	const doppelt = erzeugeVielleichtDoppelt(() => rechte.zusammenfuehren);
+	const reiterListe = $derived(schuelerdateiReiter(rechte, doppelt.paare.length));
 
 	let wahl = $state('active');
 	// Ein Reiter, der nicht dasteht, zeigt auch nichts: Das Recht kann beim Entsperren fehlen.
@@ -45,8 +48,7 @@
 	// Markierung für den Ausweis-Stapeldruck (leserAuswahl.svelte.js, Größen-Ratsche).
 	const gewaehlt = erzeugeLeserAuswahl(() => suche.schueler);
 
-	// Serversuche & Laden der Liste liegen in schuelerSuche.svelte.js (Größen-Ratsche);
-	// die erste Ladung stößt das Modul selbst an.
+	// Suche und Liste: schuelerSuche.svelte.js (Größen-Ratsche); die erste Ladung stößt es selbst an.
 	const suche = erzeugeSchuelerSuche();
 
 	/** Selbst gesucht und angeklickt = Datenpflege-Absicht: Profil öffnet Stammdaten. @param {any} s */
@@ -96,6 +98,7 @@
 				onDeselect={() => {
 					geoeffneterLeser = null;
 					suche.lade();
+					doppelt.lade();
 					profilReiter = 'stammdaten';
 				}}
 			/>
@@ -109,7 +112,6 @@
 				onwahl={gewaehlt.leereUnd((id) => (wahl = id))}
 			/>
 
-			<!-- Tab Content -->
 			{#if aktiverReiter === 'active'}
 				<div class="w-full no-print animate-fade-in">
 					<SchuelerdateiLeiste
@@ -164,6 +166,8 @@
 				</div>
 			{:else if aktiverReiter === 'graduates'}
 				<EhemaligeListe onSelect={oeffneStammdaten} />
+			{:else if aktiverReiter === 'doppelt'}
+				<VielleichtDoppelt {doppelt} onZusammengefuehrt={() => suche.lade()} />
 			{:else if aktiverReiter === 'deleted'}
 				<div class="w-full animate-fade-in space-y-6">
 					<Papierkorb
@@ -187,13 +191,9 @@
 	onsuccess={beiLeserAngelegt}
 />
 
-<!-- Die Druckfläche steht AUSSERHALB des .no-print-Wrappers oben, sonst blendet die
-     Druck-CSS sie mit dem Rest der Ansicht aus und der Ausdruck bliebe leer (dieselbe
-     Anordnung wie Ausweiskarte im Profil).
-     Nur rendern, wenn wirklich markiert ist: Sonst hinge an jeder Schülerdatei ein
-     unsichtbarer Kartensatz im DOM. Im Etikettenmodus gar nicht: Der Bogen kommt als
-     PDF vom Server, und jede Karte hier zöge ein Barcode-Bild über die Leitung, das
-     niemand zu sehen bekommt. -->
+<!-- Außerhalb des .no-print-Wrappers, sonst blendet die Druck-CSS die Fläche aus (wie die
+     Ausweiskarte im Profil). Nur mit Markierung, sonst hinge ein unsichtbarer Kartensatz im DOM;
+     im Etikettenmodus nie: Der Bogen kommt als PDF, jede Karte zöge sonst ein Barcode-Bild. -->
 {#if gewaehlt.markierte.length > 0 && !druck.etikettModus}
 	<AusweisStapeldruck leserListe={mitAusweisnummer(gewaehlt.markierte)} />
 {/if}

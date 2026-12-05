@@ -172,6 +172,20 @@ Fällt eine Dublette erst später auf — das Kind steht mit dem alten Ausweis a
 gilt als gesperrter Ehemaliger — führt ein Admin (Recht `merge_students`, „Leser zusammenführen" — einzeln delegierbar) beide
 Datensätze zusammen: **Leserakte → Stammdaten & Adresse → „Doppelter Datensatz?"**.
 
+Paare, die das Programm selbst findet, stehen in der Leserdatei unter **„Vielleicht doppelt“**
+(Recht `merge_students`); den Reiter gibt es nur, solange es Paare gibt. Je Paar eine Karte mit
+beiden Datensätzen und zwei Knöpfen: „Nicht doppelt“ und „Zusammenführen“, das den Dialog unten
+mit beiden öffnet; vorgewählt bleibt der ältere Datensatz. Die Erkennung
+(`internal/lusd/doppelt.go`) nimmt die Signale der Paarung aus Abschnitt 3 und vergleicht
+Schüler, die Nachnamen oder Geburtsdatum teilen; ein Namensteil muss gleich sein. Kein Paar
+bilden zwei Ehemalige, zwei aktive von der LUSD bestätigte Datensätze, zwei verschiedene
+LUSD-IDs und Anonymisierte. Die Liste zeigt höchstens 100 Paare, die stärksten zuerst.
+„Nicht doppelt“ steht mit seinem Tag in `leser_nicht_doppelt`: Die Auskunft nennt den Tag, die
+Tilgung löscht das Paar, und mit einem der beiden Leser fällt es (`ON DELETE CASCADE`). Ähnelt
+das Ziel eines Zusammenführens danach dem anderen, fragt die Liste neu. Lehrkräfte vergleicht
+die Erkennung nicht: Ihr Doppel entsteht an der Selbstanmeldung und steht bei den
+Zugangsanfragen.
+
 Regeln (`internal/repository/leser_zusammenfuehren.go`):
 
 - Das **Ziel bleibt** (UUID, Ausweis-Barcode). Faustregel: Es bleibt der Datensatz, dessen

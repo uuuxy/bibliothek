@@ -96,6 +96,15 @@ var fkAktionenBestand = []string{
 	// Nachrücken: Ein bereits abholbereit gelegtes Exemplar blieb liegen, statt an den
 	// nächsten Wartenden zu gehen (vormerkung_nachruecken.go).
 	"CASCADE  vormerkungen.schueler_id -> leser",
+	// Befragt: Ein „Nicht doppelt“ gilt einem Paar (Migration 197). Fällt einer der beiden Leser
+	// endgültig, beim Zusammenführen oder Löschen aus dem Papierkorb, ist das Nein ohne Gegenstand.
+	// Wer die Folge behandelt: niemand muss es; ähnelt das Ziel eines Zusammenführens dem anderen,
+	// fragt „Vielleicht doppelt“ neu (TestVielleichtDoppelt_ZusammenfuehrenNimmtDasPaarMit). Wer es
+	// merkt: Zusammenführen und endgültiges Löschen stehen selbst im Protokoll; das Nein trägt nur
+	// seinen Tag. Die Spuren-Tilgung löscht die Paare selbst (spurTilgungen), der Fremdschlüssel
+	// ist das Netz darunter.
+	"CASCADE  leser_nicht_doppelt.anderer_leser_id -> leser",
+	"CASCADE  leser_nicht_doppelt.leser_id -> leser",
 	// Die rechte Seite heisst seit Migration 124 `leser`: Die Tabelle wurde umbenannt,
 	// `schueler` ist eine Sicht darauf, und auf eine Sicht kann kein Fremdschluessel
 	// zeigen. An der Löschwirkung selbst hat sich dadurch nichts geändert.
@@ -325,6 +334,12 @@ var checkBedingungenBestand = []string{
 	// „kostet heute nichts", nicht „nicht erfasst". Dafür ist die Spalte nullbar; wer sie
 	// je auf NOT NULL DEFAULT 0 zöge, machte aus jeder Lücke einen Ersatzbetrag von 0,00 €.
 	"chk_listenpreis_nonneg", "chk_zustand_abwertung_bereich",
+	// Migration 197: Ein Paar steht einmal, die kleinere Kennung vorn, nie ein Leser mit sich
+	// selbst. Einziger Schreiber ist MerkeNichtDoppelt: Er ordnet vorher (NichtDoppeltSchluessel),
+	// und die Tür weist dieselbe Kennung zweimal mit 400 und Satz ab, bevor die Regel greift.
+	// Gegenfrage: findeDoppelte sucht ein Paar in derselben Ordnung. Postgres vergleicht UUIDs nach
+	// ihren Bytes, NichtDoppeltSchluessel den kleingeschriebenen Text, und beide ordnen gleich.
+	"chk_leser_nicht_doppelt_reihenfolge",
 	"chk_ksr_anzahl_positiv", "chk_lmf_plaene_anker", "chk_lmf_plaene_art",
 	"chk_lmf_plaene_letzte_stunde",
 	// Migration 115: Die letzte Stunde des Rückgabe-Plans liegt im

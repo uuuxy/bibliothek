@@ -261,6 +261,10 @@ func TestZusammenfuehren_JedeTabelleWandert(t *testing.T) {
 			exec(`INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, leser_id)
 				VALUES ('Zft', 'Konto', 'zft-konto@test.invalid', 'kollegium', true, $1::uuid)`, quelle)
 			zaehlungen = append(zaehlungen, zaehlung{"benutzer", `SELECT count(*) FROM benutzer WHERE leser_id = $1`})
+		case "leser_nicht_doppelt":
+			// Wandert nicht: Das Paar fällt mit der Quelle (ON DELETE CASCADE). Ob das Ziel mit dem
+			// anderen Leser verwechselt werden kann, fragt „Vielleicht doppelt“ danach neu; das
+			// prüft TestVielleichtDoppelt_ZusammenfuehrenNimmtDasPaarMit.
 		default:
 			t.Fatalf("testdaten.DSGVOLeserQuellen kennt %s (%s), das Zusammenführen-Gate nicht — "+
 				"verschiebeVorgaenge und diesen Test nachziehen", q.Tabelle, q.Bezug)
