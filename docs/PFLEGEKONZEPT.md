@@ -341,6 +341,11 @@ Für die Entwicklung und für jeden, der sie übernimmt.
   --sequence.shuffle --sequence.seed=<seed>` stellt die Reihenfolge nach. Meist stellt ein anderer
   Test derselben Datei einen geteilten Zustand um, etwa einen Store, und setzt ihn nicht zurück:
   Das `beforeEach` setzt alles zurück, was ein Test der Datei verstellt.
+- **Vitest meldet bei lauter grünen Tests „Unhandled Errors: ReferenceError: document is not
+  defined".** Ein Zeitgeber aus einer Testdatei feuerte nach dem Abbau von jsdom; genannt wird
+  die Testdatei, in der es zufällig geschah. `frontend/vitest.setup.js` räumt am Ende jeder
+  Testdatei die offenen `setTimeout` ab. Bleibt die Meldung, kommt sie aus einem anderen
+  Zeitgeber (`setInterval`, `requestAnimationFrame`), der dort dieselbe Aufräumung braucht.
 - **svelte-check meldet „Invalid character" in einem Kommentar.** Steht in einer JSDoc-Zeile
   direkt hinter dem Namen des Parameters ein deutsches Anführungszeichen („), liest der Parser
   es als Teil des Namens. Ein Wort davor genügt.
