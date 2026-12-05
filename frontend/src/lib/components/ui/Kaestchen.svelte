@@ -12,6 +12,9 @@
          beansprucht das Bauteil aber nur 18 px (negativer Rand), damit es in eine
          36-px-Tabellenzeile passt; der Kreis ragt beim Hover über die Zeile hinaus,
          genau wie in M3-Listen.
+       - Senkrecht mittig (align-middle, M3 Lists: „Leading element alignment … Center“): Auf
+         der Grundlinie stand der Kasten in einer Tabellenzelle 8 px zu hoch, weil die Grundlinie
+         der Hülle die Unterkante des 40-px-Eingabeelements ist.
        - Fehler (`ungueltig`): Rahmen und Fläche in `error`.
        - Deaktiviert: 38 % `on-surface`, wie M3 es vorschreibt.
 
@@ -64,7 +67,7 @@
 
 {#snippet kasten(zusatz)}
 	<span
-		class="relative -m-2.75 inline-grid h-10 w-10 shrink-0 place-items-center rounded-full {zusatz}"
+		class="relative -m-2.75 inline-grid h-10 w-10 shrink-0 place-items-center rounded-full align-middle {zusatz}"
 		data-welle
 		style:--welle-farbe={welle}
 	>
