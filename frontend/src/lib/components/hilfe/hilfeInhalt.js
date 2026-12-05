@@ -25,7 +25,7 @@ const texte = import.meta.glob('./text/*.txt', { eager: true, query: '?raw', imp
  * @property {Eintrag[]} eintraege
  * @property {Hinweis[]} hinweise
  */
-/** @typedef {{ id: string, titel: string, icon: import('../ui/iconNamen.js').IconName, kurz: string, achtung: string, blaetter: Blatt[] }} Kapitel */
+/** @typedef {{ id: string, titel: string, icon: import('../ui/iconNamen.js').IconName, kurz: string, achtung: string, achtungRecht: string, blaetter: Blatt[] }} Kapitel */
 
 /**
  * Ein Text der Hilfe in Stücken: „[Wortlaut](https://…)“ wird ein Link, der Rest bleibt Text. Nur
@@ -71,9 +71,9 @@ const ZEILEN = [
 
 /**
  * Liest ein Kapitel. Kopf „# Titel | Bildschirm | Zeichen“, danach „> Satz“; jedes Blatt beginnt
- * mit „## Titel | Weg | Recht“. Vor dem ersten Blatt darf „!! Text“ stehen: Das Kapitel zeigt ihn
- * mit „Achtung:“ über seinen Blättern. Eine Zeile, die niemand versteht, bricht ab: Sie fehlte
- * sonst still.
+ * mit „## Titel | Weg | Recht“. Vor dem ersten Blatt darf „!! Text {recht}“ stehen: Das Kapitel
+ * zeigt ihn mit „Achtung:“ über seinen Blättern, ohne Recht dahinter jedem. Eine Zeile, die
+ * niemand versteht, bricht ab: Sie fehlte sonst still.
  * @param {string} text
  * @returns {Kapitel}
  */
@@ -88,12 +88,15 @@ export function liesKapitel(text) {
 		icon: /** @type {any} */ (icon),
 		kurz: kurz.slice(2),
 		achtung: '',
+		achtungRecht: '',
 		blaetter: []
 	};
 	for (const zeile of zeilen) {
 		const achtung = /^!! (.+)$/.exec(zeile);
 		if (achtung && kapitel.blaetter.length === 0) {
-			kapitel.achtung = achtung[1];
+			const { text, recht } = zerlege(achtung[1]);
+			kapitel.achtung = text;
+			kapitel.achtungRecht = recht ?? '';
 			continue;
 		}
 		const neu = /^## (.+) \| (.+) \| (.+)$/.exec(zeile);
@@ -172,6 +175,7 @@ export function darf(ausdruck, benutzer) {
 export function sichtbareKapitel(benutzer) {
 	return KAPITEL.map((k) => ({
 		...k,
+		achtung: !k.achtungRecht || darf(k.achtungRecht, benutzer) ? k.achtung : '',
 		blaetter: k.blaetter
 			.filter((b) => darf(b.recht, benutzer))
 			.map((b) => ({

@@ -86,10 +86,13 @@ describe('Inhalt der Hilfe', () => {
 	});
 
 	it('jedes genannte Recht gibt es', () => {
-		const genannt = blaetter.flatMap((b) => [
-			...b.recht.split(/[+|]/),
-			...b.eintraege.flatMap((e) => (e.recht ? e.recht.split(/[+|]/) : []))
-		]);
+		const genannt = [
+			...KAPITEL.flatMap((k) => (k.achtungRecht ? k.achtungRecht.split(/[+|]/) : [])),
+			...blaetter.flatMap((b) => [
+				...b.recht.split(/[+|]/),
+				...b.eintraege.flatMap((e) => (e.recht ? e.recht.split(/[+|]/) : []))
+			])
+		];
 		expect(genannt.length).toBeGreaterThan(20);
 		expect(genannt.filter((r) => r !== '-' && !RECHTE.includes(r))).toEqual([]);
 	});
@@ -150,6 +153,8 @@ describe('Inhalt der Hilfe', () => {
 		const blatt = '## Blatt | Ausleihe | -\n';
 		expect(liesKapitel(`${kopf}!! Erst umstellen.\n${blatt}`).achtung).toBe('Erst umstellen.');
 		expect(liesKapitel(`${kopf}${blatt}`).achtung).toBe('');
+		const mitRecht = liesKapitel(`${kopf}!! Erst umstellen. {a|b}\n${blatt}`);
+		expect([mitRecht.achtung, mitRecht.achtungRecht]).toEqual(['Erst umstellen.', 'a|b']);
 		expect(() => liesKapitel(`${kopf}${blatt}!! Erst umstellen.`)).toThrow('nicht verstanden');
 	});
 
@@ -194,6 +199,15 @@ describe('Wer findet was in der Hilfe', () => {
 				.find((x) => x.titel === 'Ein Buch zurücknehmen')?.eintraege ?? [];
 		expect(eintraege(admin).map((e) => e.name)).toEqual(['Buch zurückgeben']);
 		expect(eintraege(abWerk('HELFER'))).toEqual([]);
+	});
+
+	it('Hinweis und Blatt zum Scanner findet, wer scannen kann, die Lehrkraft im Portal nicht', () => {
+		/** @param {any} b */
+		const start = (b) => sichtbareKapitel(b).find((k) => k.id === 'start');
+		expect(start(abWerk('KOLLEGIUM'))?.achtung).toBe('');
+		expect(titel(abWerk('KOLLEGIUM'))).not.toContain('Den Scanner benutzen');
+		expect(start(abWerk('HELFER'))?.achtung).toContain('zuerst auf deutsche Tastatur');
+		expect(titel(abWerk('HELFER'))).toContain('Den Scanner benutzen');
 	});
 
 	it('„a+b“ verlangt beide Rechte, „a|b“ eines', () => {

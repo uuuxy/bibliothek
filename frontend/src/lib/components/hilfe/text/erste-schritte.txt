@@ -1,6 +1,6 @@
 # Erste Schritte | start | info
 > Was überall im Programm gleich ist
-!! Stell einen neuen Scanner zuerst auf deutsche Tastatur. Sonst tippt er falsche Zeichen, etwa ß statt Bindestrich. Wie das geht, steht in der Anleitung deines Scanners; findest du sie nicht, frag den Hersteller. Bei Datalogic zum Beispiel: Scanne auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“.
+!! Stell einen neuen Scanner zuerst auf deutsche Tastatur. Sonst tippt er falsche Zeichen, etwa ß statt Bindestrich. Wie das geht, steht in der Anleitung deines Scanners; findest du sie nicht, frag den Hersteller. Bei Datalogic zum Beispiel: Scanne auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“. {perform_actions|inventory_scan|view_books|view_students|view_orders}
 ## Anmelden | Programm im Browser öffnen | -
 ~ Login, Passwort, Kennwort, einloggen, anmelden
 @ klick anmelden
@@ -25,7 +25,7 @@
 * Du siehst nur, was du darfst. Fehlt ein Menüpunkt oder ein Knopf, fehlt dir das Recht dazu.
 * Lange Listen zeigen erst einen Teil. „Mehr laden“ zeigt die nächsten Zeilen.
 * Bucht jemand an einem anderen Platz, siehst du es in der offenen Akte, im Mahnwesen und bei den Abgängern von selbst.
-## Den Scanner benutzen | überall, wo ein Suchfeld steht | -
+## Den Scanner benutzen | überall, wo ein Suchfeld steht | perform_actions|inventory_scan|view_books|view_students|view_orders
 ~ Barcode, Strichcode, Handscanner, Datalogic, Kamera, Handy, Tablet, Scanner geht nicht, funktioniert nicht, Tastatur, deutsch, amerikanisch, ß, Bindestrich, umstellen, einrichten, Country Mode
 > Ein neuer Scanner muss zuerst auf deutsche Tastatur gestellt werden.
 1. Richte den Scanner auf den Strichcode und drück ab. Das Enter drückt er selbst.
