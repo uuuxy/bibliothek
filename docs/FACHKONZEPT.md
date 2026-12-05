@@ -946,7 +946,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     Trigger mit Sperre: kein Verweis auf sich selbst, keine Kette, kein Titel an einem Verweis, kein
     Verweis als Filter.
   - **Suche:** Medienkatalog, öffentlicher Katalog und _Mein Portal_ finden einen Titel auch über seine
-    Schlagworte und die Verweise darauf, als Teilstring ohne Rücksicht auf Groß- und Kleinschreibung.
+    Schlagworte und die Verweise darauf, als Teilstring ohne Rücksicht auf Groß- und Kleinschreibung;
+    ein Wort nur aus Ziffern trifft wie in Titel, Autor, Fach und Signatur nur als ganze Zahl.
     Die Regel steht einmal in `internal/repository/schlagworte_suche.go` und löst ein Wort auf wie der
     Schreibpfad (`coalesce(verweis_auf, id)`): als Bedingung am Server und als Wörter je Titel in der
     Katalogliste (`suchwoerter`), weil „Suche & Filter“ im Browser sucht.

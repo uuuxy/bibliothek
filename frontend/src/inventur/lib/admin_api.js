@@ -3,7 +3,7 @@ import { appState } from './store.svelte.js';
 
 /**
  * Lädt die ganze Titelliste der gewählten Sicht. Gesucht wird im Browser mit derselben Regel wie
- * in „Suche & Filter" (startseiten_api.js, buecherSuchen), damit beide Reiter dasselbe finden.
+ * in „Suche & Filter" (titelsuche.js, buecherSuchen), damit beide Reiter dasselbe finden.
  */
 export async function holeBuecherListe() {
 	const anhang = appState.bestandsAnsicht === 'ohne' ? '?bestand=ohne' : '';

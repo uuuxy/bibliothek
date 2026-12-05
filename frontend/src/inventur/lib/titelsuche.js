@@ -80,7 +80,7 @@ export function buecherSuchen(buecherArray, searchQuery) {
 /**
  * Der Vergleich eines Begriffs mit einem Textfeld. Ein Kürzel sucht auch seine Langform, das
  * Wort selbst gilt weiter („Mathe live“ über „mathe“). Ein Wort nur aus Ziffern trifft nur als
- * ganze Zahl: „1“ steht sonst in „10“ und „E 123“, und „red line 1“ fände jeden Band der Reihe.
+ * ganze Zahl: „1“ steht sonst in „10“ und „123“, und „red line 1“ fände jeden Band der Reihe.
  * @param {string} term
  * @returns {(feld: unknown) => boolean}
  */
@@ -127,7 +127,7 @@ function normiert(text) {
 /** @param {unknown} feld @param {string} norm */
 const enthaelt = (feld, norm) => typeof feld === 'string' && normiert(feld).includes(norm);
 
-/** Die ganzen Zahlen eines Texts nach suchnorm: „LMF Eng 10 / Red“ enthält die 10, nicht die 1. */
+/** Die ganzen Zahlen eines Texts nach suchnorm: „Englisch 10 / Red“ enthält die 10, nicht die 1. */
 const zahlenIn = (/** @type {string} */ text) => normiert(text).split(/[^0-9]+/);
 
 /**

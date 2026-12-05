@@ -349,6 +349,11 @@ Für die Entwicklung und für jeden, der sie übernimmt.
 - **svelte-check meldet „Invalid character" in einem Kommentar.** Steht in einer JSDoc-Zeile
   direkt hinter dem Namen des Parameters ein deutsches Anführungszeichen („), liest der Parser
   es als Teil des Namens. Ein Wort davor genügt.
+- **Die Satzzeichen-Prüfung meldet eine Klammer, die Code ist.**
+  `frontend-hygiene-satzzeichen.test.js` liest jeden String als Text der Oberfläche, auch einen
+  regulären Ausdruck, den `new RegExp` aus einem Template-String baut (`(^|\D)`): Die Gruppe gilt
+  als Klammer um einen Nebengedanken. Abhilfe: ein RegExp-Literal oder ein Vergleich ohne
+  Ausdruck, etwa `split` wie bei `zahlenIn` in `frontend/src/inventur/lib/titelsuche.js`.
 - **Welche Prüfläufe zu einem Stand gehören,** zeigt `gh run list --commit <sha>` mit der
   vollen Kennung des Commits (`git rev-parse <kurz>`); mit der gekürzten bleibt die Liste
   leer. Die Liste je Zweig kann direkt nach einem Push noch ohne den neuen Lauf sein.

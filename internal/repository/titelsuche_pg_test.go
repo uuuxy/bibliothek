@@ -30,6 +30,8 @@ type titelsucheFaelle struct {
 		Fall    string   `json:"fall"`
 		Suche   string   `json:"suche"`
 		Treffer []string `json:"treffer"`
+		// Reihenfolge nennt, wo gesetzt, die Treffer in der Reihenfolge der Anzeige.
+		Reihenfolge []string `json:"reihenfolge"`
 	} `json:"faelle"`
 }
 
@@ -58,7 +60,7 @@ func TestTitelsuche_KuerzelWieImBrowser(t *testing.T) {
 }
 
 // Die Bedingung am Server findet zu jeder Suche der Fall-Liste dieselben Titel wie
-// buecherSuchen im Browser (startseiten_api.test.js liest dieselbe Datei).
+// buecherSuchen im Browser (titelsuche.test.js liest dieselbe Datei).
 func TestTitelsuche_GemeinsameFaelle(t *testing.T) {
 	f := leseTitelsucheFaelle(t)
 	pool := pgtest.Pool(t)
@@ -70,34 +72,7 @@ func TestTitelsuche_GemeinsameFaelle(t *testing.T) {
 		}
 	}()
 
-	kennung := map[string]string{}
-	ids := make([]string, 0, len(f.Titel))
-	for _, titel := range f.Titel {
-		// Das Fach hängt an der Systematik (fk_titel_subject_systematik).
-		if titel.Subject != "" {
-			if _, err := tx.Exec(ctx, `INSERT INTO systematik_kategorien (kuerzel, bezeichnung)
-				SELECT 'TS-' || $1, $1 WHERE NOT EXISTS (SELECT 1 FROM systematik_kategorien WHERE bezeichnung = $1)`,
-				titel.Subject); err != nil {
-				t.Fatalf("Fach %s anlegen: %v", titel.Subject, err)
-			}
-		}
-		var id string
-		if err := tx.QueryRow(ctx, `INSERT INTO buecher_titel
-			(titel, autor, subject, isbn, signatur, ist_lernmittel, jahrgang_von, jahrgang_bis)
-			VALUES ($1, NULLIF($2, ''), NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''), $6, $7, $8)
-			RETURNING id::text`, titel.Titel, titel.Autor, titel.Subject, titel.ISBN, titel.Signatur,
-			titel.IstLernmittel, titel.JahrgangVon, titel.JahrgangBis).Scan(&id); err != nil {
-			t.Fatalf("Titel %s anlegen: %v", titel.ID, err)
-		}
-		for _, wort := range titel.Schlagworte {
-			if _, err := tx.Exec(ctx, `WITH sw AS (INSERT INTO schlagworte (wort) VALUES ($1) RETURNING id)
-				INSERT INTO titel_schlagworte (titel_id, schlagwort_id) SELECT $2, id FROM sw`, wort, id); err != nil {
-				t.Fatalf("Schlagwort %s anlegen: %v", wort, err)
-			}
-		}
-		kennung[id] = titel.ID
-		ids = append(ids, id)
-	}
+	kennung, ids := legeFallTitelAn(ctx, t, tx, f)
 
 	for _, fall := range f.Faelle {
 		bedingung, args := sqlTitelTrifft("t", fall.Suche, 2)
@@ -123,6 +98,81 @@ func TestTitelsuche_GemeinsameFaelle(t *testing.T) {
 		if !slices.Equal(treffer, erwartet) {
 			t.Errorf("%s: Suche %q findet %v, erwartet %v", fall.Fall, fall.Suche, treffer, erwartet)
 		}
+	}
+}
+
+// legeFallTitelAn legt die Titel der Fall-Liste an. Es liefert zu jeder Kennung den Namen des
+// Titels in der Fall-Liste und die Kennungen in der Reihenfolge der Liste.
+func legeFallTitelAn(ctx context.Context, t *testing.T, d Datenbank, f titelsucheFaelle) (map[string]string, []string) {
+	t.Helper()
+	kennung := map[string]string{}
+	ids := make([]string, 0, len(f.Titel))
+	for _, titel := range f.Titel {
+		// Das Fach hängt an der Systematik (fk_titel_subject_systematik).
+		if titel.Subject != "" {
+			if _, err := d.Exec(ctx, `INSERT INTO systematik_kategorien (kuerzel, bezeichnung)
+				SELECT 'TS-' || $1, $1 WHERE NOT EXISTS (SELECT 1 FROM systematik_kategorien WHERE bezeichnung = $1)`,
+				titel.Subject); err != nil {
+				t.Fatalf("Fach %s anlegen: %v", titel.Subject, err)
+			}
+		}
+		var id string
+		if err := d.QueryRow(ctx, `INSERT INTO buecher_titel
+			(titel, autor, subject, isbn, signatur, ist_lernmittel, jahrgang_von, jahrgang_bis)
+			VALUES ($1, NULLIF($2, ''), NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''), $6, $7, $8)
+			RETURNING id::text`, titel.Titel, titel.Autor, titel.Subject, titel.ISBN, titel.Signatur,
+			titel.IstLernmittel, titel.JahrgangVon, titel.JahrgangBis).Scan(&id); err != nil {
+			t.Fatalf("Titel %s anlegen: %v", titel.ID, err)
+		}
+		for _, wort := range titel.Schlagworte {
+			if _, err := d.Exec(ctx, `WITH sw AS (INSERT INTO schlagworte (wort) VALUES ($1) RETURNING id)
+				INSERT INTO titel_schlagworte (titel_id, schlagwort_id) SELECT $2, id FROM sw`, wort, id); err != nil {
+				t.Fatalf("Schlagwort %s anlegen: %v", wort, err)
+			}
+		}
+		kennung[id] = titel.ID
+		ids = append(ids, id)
+	}
+	return kennung, ids
+}
+
+// Die Liste beim Tippen an der Ausleihe (FindeTitelUnscharf) ordnet wie buecherSuchen den
+// Katalog: vorn, wessen Titel mit den meisten eingegebenen Wörtern beginnt, sonst nach dem Titel.
+func TestTitelsuche_ReihenfolgeWieImBrowser(t *testing.T) {
+	f := leseTitelsucheFaelle(t)
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	kennung, ids := legeFallTitelAn(ctx, t, pool, f)
+	// Die Liste zeigt nur Titel mit einem Exemplar.
+	for _, id := range ids {
+		if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id) VALUES ($1, $2)`,
+			id, "TS-"+id); err != nil {
+			t.Fatalf("Exemplar zu %s anlegen: %v", kennung[id], err)
+		}
+	}
+
+	geprueft := 0
+	for _, fall := range f.Faelle {
+		if fall.Reihenfolge == nil {
+			continue
+		}
+		geprueft++
+		treffer, _, err := NewKatalogAbfragen(pool).FindeTitelUnscharf(ctx, fall.Suche, 100)
+		if err != nil {
+			t.Fatalf("%s: %v", fall.Fall, err)
+		}
+		namen := []string{}
+		for _, titel := range treffer {
+			if name, ok := kennung[titel.ID]; ok {
+				namen = append(namen, name)
+			}
+		}
+		if !slices.Equal(namen, fall.Reihenfolge) {
+			t.Errorf("%s: Suche %q ordnet %v, erwartet %v", fall.Fall, fall.Suche, namen, fall.Reihenfolge)
+		}
+	}
+	if geprueft == 0 {
+		t.Fatal("kein Fall mit reihenfolge in der Fall-Liste")
 	}
 }
 

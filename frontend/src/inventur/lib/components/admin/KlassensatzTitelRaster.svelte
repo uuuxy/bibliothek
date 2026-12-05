@@ -3,7 +3,7 @@
 	import BuchCover from '../../../../lib/components/ui/BuchCover.svelte';
 	import Suchpille from '../../../../lib/components/ui/Suchpille.svelte';
 	import { jahrgangSpanne, anzahlText } from '../../../../lib/utils/format.js';
-	import { buecherSuchen } from '../../startseiten_api.js';
+	import { buecherSuchen } from '../../titelsuche.js';
 	// buecherFehler: Der Abruf der Bücher ist gescheitert. Ein leeres Gitter sähe sonst aus
 	// wie „kein Buch im Bestand" — der Dialog wäre unbenutzbar, ohne zu sagen, warum.
 	let {
