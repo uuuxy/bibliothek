@@ -42,6 +42,28 @@ test('Dialog: Fokus wandert hinein, kreist darin und kehrt zum Auslöser zurück
 	await expect(ausloeser, 'Fokus kehrt zum Auslöser zurück').toBeFocused();
 });
 
+// Beim Öffnen bekommt das Kreuz den Fokus (erstes Element), die Blase aber nur von der Tastatur:
+// Nach einem Mausklick hat das Kreuz keinen sichtbaren Fokus, eine Blase stünde ohne Anlass da.
+test('Dialog: Das Kreuz zeigt seine Blase nur, wenn die Tastatur den Dialog geöffnet hat', async ({
+	page
+}) => {
+	await uiLogin(page);
+	await gehZu(page, '/schuelerdatei');
+	const ausloeser = page.getByRole('button', { name: 'Leser anlegen', exact: true });
+	const kreuz = page.getByRole('dialog').getByRole('button', { name: 'Schließen', exact: true });
+	const blase = page.locator('[data-tooltip-blase]');
+
+	await ausloeser.click();
+	await expect(kreuz, 'mit der Maus geöffnet').toBeFocused();
+	await expect(blase, 'mit der Maus geöffnet').toBeHidden();
+
+	await page.keyboard.press('Escape');
+	await expect(ausloeser).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(kreuz, 'mit der Tastatur geöffnet').toBeFocused();
+	await expect(blase, 'mit der Tastatur geöffnet').toHaveText('Schließen');
+});
+
 test('Tabellen: Beschriftung an der Tabelle, scope an jeder Kopfzelle', async ({ page }) => {
 	// Leserdatei und Mahnwesen zeigen ohne Zeile keine Tabelle: Der Test legt einen Leser mit einem
 	// überfälligen Buch selbst an, sonst hinge er an den Resten früherer Tests.

@@ -155,11 +155,12 @@ export function initTooltips() {
 		if (ziel(e)) verstecke();
 	};
 
-	// Tastaturfokus zeigt sofort — wer sich durchtabbt, wartet nicht auf eine Verzögerung.
+	// Tastaturfokus zeigt sofort, ohne Verzögerung. Nur er: Ein Fokus nach einem Mausklick (ein
+	// Dialog gibt ihn dem Kreuz) ist nicht sichtbar und bekommt wie bei Google keine Blase.
 	/** @param {Event} e */
 	const beiFokus = (e) => {
 		const el = ziel(e);
-		if (!el) return;
+		if (!el || !(/** @type {Element} */ (e.target).matches(':focus-visible'))) return;
 		if (el.hasAttribute('title')) el.removeAttribute('title');
 		clearTimeout(timer);
 		zeige(el);

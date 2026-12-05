@@ -94,6 +94,17 @@ describe('Sprechblase: Tastaturfokus', () => {
 		expect(zeigen).toHaveBeenCalledTimes(1);
 	});
 
+	it('ein Fokus ohne Tastatur, etwa vom Dialog nach einem Mausklick, bekommt keine Blase', () => {
+		const knopf = /** @type {HTMLElement} */ (document.getElementById('mit'));
+		vi.spyOn(knopf, 'matches').mockImplementation(
+			(s) => s !== ':focus-visible' && Element.prototype.matches.call(knopf, s)
+		);
+
+		knopf.focus();
+
+		expect(zeigen).not.toHaveBeenCalled();
+	});
+
 	it('ein Ziel ohne Beschriftung bleibt ohne Blase und ohne Fehler', () => {
 		/** @type {unknown[]} */
 		const fehler = [];
