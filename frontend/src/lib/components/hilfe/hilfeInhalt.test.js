@@ -32,6 +32,7 @@ const titel = (benutzer) =>
 
 describe('Inhalt der Hilfe', () => {
 	it('liest jedes Kapitel mit allen Blättern', () => {
+		// Ein neues Blatt ändert auch die Summe im Browser-Test „Jedes Blatt öffnet sich“ (e2e/hilfe.spec.js).
 		expect(KAPITEL.map((k) => [k.id, k.blaetter.length])).toEqual([
 			['start', 8],
 			['suchen', 9],
