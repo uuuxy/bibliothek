@@ -2,8 +2,8 @@
 
 Zwei Regeln werden hier immer wieder verletzt und stehen deshalb zuerst: **Oberfläche wird
 nachgelesen, nicht geraten** — und **erst nachsehen, was es schon gibt, statt neu zu bauen**.
-Ein Hook in `.claude/settings.json` erinnert bei jeder Änderung an `frontend/src/**.svelte`
-und `**.css` daran.
+Hooks in `.claude/settings.json` erinnern daran: bei jeder Änderung an `frontend/src/**.svelte`
+und `**.css` an beide, bei jeder Nachricht des Nutzers an die zweite.
 
 ---
 

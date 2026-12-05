@@ -8,7 +8,7 @@ import (
 )
 
 // Die versionierte Werkzeug-Einstellung .claude/settings.json erbt jeder, der das öffentliche
-// Repository klont und mit demselben Werkzeug öffnet. Sie trägt deshalb nur den Hinweis-Hook
+// Repository klont und mit demselben Werkzeug öffnet. Sie trägt deshalb nur die Hinweis-Hooks
 // und Freigaben, die für jeden gelten. Über Monate hatten sich dort rund hundert persönliche
 // Freigaben gesammelt, darunter weit gefasste (docker exec, git config, npm run) und solche mit
 // dem Heimatpfad des Entwicklers. Persönliche Freigaben gehören in die unversionierte
@@ -50,8 +50,10 @@ func TestWerkzeugEinstellung_NurFreigabenFuerAlle(t *testing.T) {
 				"Freigabe gehört in .claude/settings.local.json; gilt sie für jeden, hier mit Grund eintragen.", freigabe)
 		}
 	}
-	// Der Hook gehört zum Projekt (CLAUDE.md); ohne ihn wäre die Datei die falsche.
-	if _, ok := einstellung.Hooks["PreToolUse"]; !ok {
-		t.Error(".claude/settings.json trägt den Hinweis-Hook PreToolUse nicht mehr")
+	// Die Hinweis-Hooks gehören zum Projekt (CLAUDE.md); ohne sie wäre die Datei die falsche.
+	for _, ereignis := range []string{"PreToolUse", "UserPromptSubmit"} {
+		if _, ok := einstellung.Hooks[ereignis]; !ok {
+			t.Errorf(".claude/settings.json trägt den Hinweis-Hook %s nicht mehr", ereignis)
+		}
 	}
 }
