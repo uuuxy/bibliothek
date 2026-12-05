@@ -65,7 +65,7 @@
 			</ul>
 
 			<div class="flex justify-end gap-2">
-				<Button variant="secondary" onclick={abbrechen}>Abbrechen</Button>
+				<Button variant="ghost" onclick={abbrechen}>Abbrechen</Button>
 				<Button variant="primary" onclick={bestaetigen}>Alles vollständig, weiter</Button>
 			</div>
 		</div>

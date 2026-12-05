@@ -189,7 +189,7 @@
 			/>
 
 			<div class="flex justify-end gap-2 mt-6">
-				<Button variant="secondary" onclick={schliesseStorno}>Abbrechen</Button>
+				<Button variant="ghost" onclick={schliesseStorno}>Abbrechen</Button>
 				<Button variant="danger" onclick={storniere} disabled={laeuft}>
 					<Icon name="receipt_long" />
 					Stornieren

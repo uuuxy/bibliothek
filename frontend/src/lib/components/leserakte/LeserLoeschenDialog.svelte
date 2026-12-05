@@ -126,7 +126,7 @@
 					Löschen nicht möglich: Dieser Leser hat noch offene Ausleihen
 				</div>
 				<div class="mt-6 flex justify-end">
-					<Button variant="secondary" onclick={schliesse}>Schließen</Button>
+					<Button variant="ghost" onclick={schliesse}>Schließen</Button>
 				</div>
 			{:else}
 				<p class="mt-4 text-sm text-on-surface-variant leading-relaxed font-sans">
@@ -163,12 +163,9 @@
 					</div>
 				{/if}
 				<div class="mt-6 flex flex-col-reverse sm:flex-row justify-end gap-2">
-					<Button variant="secondary" size="lg" onclick={schliesse} class="w-full sm:w-auto">
-						Abbrechen
-					</Button>
+					<Button variant="ghost" onclick={schliesse} class="w-full sm:w-auto">Abbrechen</Button>
 					<Button
 						variant="danger-solid"
-						size="lg"
 						onclick={loescheLeser}
 						disabled={laeuft || (ehemalig && !verlust)}
 						class="w-full sm:w-auto"

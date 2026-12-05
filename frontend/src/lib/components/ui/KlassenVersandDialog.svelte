@@ -180,7 +180,7 @@
 	</div>
 
 	<div class="flex justify-end gap-2 px-6 pb-6">
-		<Button variant="secondary" onclick={onclose}>Abbrechen</Button>
+		<Button variant="ghost" onclick={onclose}>Abbrechen</Button>
 		<Button
 			{variant}
 			disabled={!absendbar}

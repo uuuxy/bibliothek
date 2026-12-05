@@ -18,6 +18,11 @@ import {
 // „Abbrechen", „Schließen" oder „Bleiben" beginnt.
 //
 // Sieht nicht: eine Beschriftung aus einer Variablen und disabled über {...rest}.
+//
+// Zweite Regel: Im Dialog ist der schließende Knopf ein Textknopf (<Button variant="ghost">) wie
+// in ui/BestaetigungsDialog. Material 3, Dialogs: „Display two text buttons next to one another".
+// Geprüft wird der Inhalt jedes <Dialog> und jede Datei mit literaler Dialog-Rolle, nur Knöpfe
+// mit sichtbarem Text. Sieht nicht: Knöpfe, die ein anderes Bauteil in den Dialog zeichnet.
 
 const SCHLIESSEND = /^(?:Abbrechen|Schließen|Bleiben)(?!\p{L})/u;
 
@@ -63,6 +68,33 @@ function schliessendeKnoepfe() {
 	return treffer;
 }
 
+const DIALOG_ROLLE = /\srole="(?:alert)?dialog"/;
+
+/** @param {string} kopf */
+const textknopf = (kopf) => /^<Button\b/.test(kopf) && /\svariant="ghost"/.test(kopf);
+
+function schliessendeImDialog() {
+	/** @type {{ ort: string, textknopf: boolean }[]} */
+	const treffer = [];
+	for (const datei of sammleQuelldateien(srcRoot)) {
+		if (!datei.endsWith('.svelte')) continue;
+		const quelle = readFileSync(datei, 'utf8');
+		const ohne = ohneKommentare(quelle);
+		const teile = DIALOG_ROLLE.test(ohne) ? [ohne] : elemente(ohne, 'Dialog').map((d) => d.inhalt);
+		for (const tag of /** @type {const} */ (['button', 'Button'])) {
+			let ab = 0;
+			for (const k of teile.flatMap((teil) => elemente(teil, tag))) {
+				const stelle = quelle.indexOf(k.kopf, ab);
+				if (stelle !== -1) ab = stelle + 1;
+				if (!SCHLIESSEND.test(sichtbarerText(k.inhalt))) continue;
+				const zeile = stelle === -1 ? '?' : quelle.slice(0, stelle).split('\n').length;
+				treffer.push({ ort: `${relPfad(datei)}:${zeile}`, textknopf: textknopf(k.kopf) });
+			}
+		}
+	}
+	return treffer;
+}
+
 describe('Abbrechen ist nie gesperrt', () => {
 	it('der Detektor erkennt schließende Knöpfe und ihre Sperre', () => {
 		expect(schliesst({ kopf: '<Button variant="ghost"', inhalt: 'Abbrechen' })).toBe(true);
@@ -91,6 +123,32 @@ describe('Abbrechen ist nie gesperrt', () => {
 			funde,
 			'„Abbrechen" bleibt frei, auch während eine Anfrage läuft (M3 Dialogs: „Dismissive ' +
 				'actions are never disabled."). Das Ergebnis meldet components/ui/dialogAnfrage.svelte.js.'
+		).toEqual([]);
+	});
+});
+
+describe('Abbrechen ist im Dialog ein Textknopf', () => {
+	it('der Detektor erkennt den Textknopf', () => {
+		expect(textknopf('<Button variant="ghost" onclick={x}')).toBe(true);
+		expect(textknopf('<Button\n\t\tonclick={x}\n\t\tvariant="ghost"')).toBe(true);
+		expect(textknopf('<Button variant="secondary" onclick={x}')).toBe(false);
+		expect(textknopf('<Button onclick={x}')).toBe(false);
+		expect(textknopf('<button class="text-primary"')).toBe(false);
+	});
+
+	it('findet die schließenden Knöpfe in Dialogen', () => {
+		// Hieße der Dialog eines Tages anders, bliebe die Ratsche sonst still grün.
+		expect(schliessendeImDialog().length).toBeGreaterThan(20);
+	});
+
+	it('jeder ist ein Textknopf', () => {
+		const funde = schliessendeImDialog()
+			.filter((k) => !k.textknopf)
+			.map((k) => k.ort);
+		expect(
+			funde,
+			'Im Dialog ist der schließende Knopf ein <Button variant="ghost"> wie in ' +
+				'ui/BestaetigungsDialog (M3 Dialogs: „Display two text buttons next to one another").'
 		).toEqual([]);
 	});
 });
