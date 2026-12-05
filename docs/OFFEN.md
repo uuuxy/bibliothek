@@ -131,6 +131,8 @@ Nur, was kein Test leisten kann.
   „erste – letzte“; entscheiden, ob die Kurzform auch für sie gilt. (5.235)
 - [ ] Dialoge: Beim Öffnen hat das Kreuz den Fokus, und sein Schildchen „Schließen“ erscheint auch
   nach einem Mausklick; nachlesen, wie Google es regelt, und mit Bildern entscheiden. (5.236)
+- [ ] Benutzer & Rechte: Liegt eine Zugangsanfrage vor, steht ihre Zeile über der Suchpille statt
+  darunter. (5.237)
 
 ### Termin
 
@@ -196,6 +198,19 @@ ein Feld den Fokus hat.
 Nächster Schritt: an jedem Dialog messen, wo der Fokus beim Öffnen steht; bei Google nachlesen
 (M3 Dialogs und Tooltips, Accessibility), wohin der Fokus gehört und wann das Schildchen erscheint;
 Bilder vorher und nachher, dann entscheiden.
+
+### 5.237 Zugangsanfragen über der Suchpille
+
+Auf „Benutzer & Rechte“ steht die Zeile der offenen Zugangsanfragen
+(`frontend/src/lib/components/benutzer/Zugangsanfragen.svelte`) zwischen Reiterband und
+Suchpille. `frontend/e2e/suchpille-einheitlich.spec.js` erlaubt über der Pille nur das Reiterband
+(„Knopfzeilen und Erklärsätze stehen UNTER der Pille“) und wird an einer Instanz mit offener
+Anfrage rot, etwa an der Hilfe-Welt aus `scripts/hilfe/`. Die Daten der Browser-Tests enthalten
+keine offene Anfrage; deshalb bleibt die CI grün.
+
+Nächster Schritt: Bild der Seite mit offener Anfrage; die Zeile unter die Pille wie in den
+Vorbildern des Tests (SchuelerdateiLeiste, MahnwesenSuchleiste, Signaturen) und dem Test einen
+Fall mit offener Anfrage geben.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
