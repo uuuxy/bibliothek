@@ -637,38 +637,19 @@ func FindeZusammenfuehrenKandidaten(ctx context.Context, pool db.Pool, ausserID,
 	if len(tokens) == 0 {
 		return []ZusammenfuehrenKandidat{}, nil
 	}
-	// COALESCE auf barcode_id und klasse ist Pflicht, weil diese Suche auf `leser` statt auf
-	// der Sicht `schueler` läuft: Ein Kollege hat beides nicht (die NOT-NULL-Pflicht hängt an
-	// der Art), und die Felder im Kandidaten sind `string`, nicht `*string`. Ohne COALESCE
-	// scheitert der Scan an der ersten Kollegenzeile, als 500 „interner Datenbankfehler", den
-	// nur ein Test an der Datenbank findet.
+	// Die Spalten (kandidatSpalten) laufen auf `leser` statt auf der Sicht `schueler`; warum
+	// COALESCE dort Pflicht ist, steht an ihnen.
 	//
 	// Der Seitenvergleich unten hält dieselbe Grenze wie FuehreLeserZusammen: Wer von einem
 	// Schüler aus sucht, bekommt Schüler; wer von einem Kollegen aus sucht, Kollegen. Sonst
 	// böte die Liste an, was das Zusammenführen danach ablehnt.
 	rows, err := pool.Query(ctx, leserSuchCTE+`
-		SELECT s.id, COALESCE(s.barcode_id, ''), s.vorname, s.nachname, COALESCE(s.klasse, ''),
-		       TO_CHAR(s.geburtsdatum, 'YYYY-MM-DD'),
-		       s.ist_abgaenger, s.ist_gesperrt, s.art, COALESCE(s.is_manually_blocked, false),
-		       (SELECT count(*) FROM ausleihen a WHERE a.schueler_id = s.id AND a.rueckgabe_am IS NULL)
+		SELECT `+kandidatSpalten+`
 		FROM leser s
 		WHERE s.deleted_at IS NULL AND s.anonymized_at IS NULL AND s.id <> $4
 		  AND (s.art = 'schueler') = ((SELECT art FROM leser WHERE id = $4) = 'schueler')
 		  AND `+leserSuchBedingung(true)+`
 		ORDER BY `+leserSuchRang+`, `+sqlNamenfolge+`
 		LIMIT $3`, tokens, tokens[0], limit, ausserID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []ZusammenfuehrenKandidat{}
-	for rows.Next() {
-		var k ZusammenfuehrenKandidat
-		if err := rows.Scan(&k.ID, &k.BarcodeID, &k.Vorname, &k.Nachname, &k.Klasse, &k.Geburtsdatum,
-			&k.IstAbgaenger, &k.IstGesperrt, &k.Art, &k.IstVonHandGesperrt, &k.OffeneAusleihen); err != nil {
-			return nil, err
-		}
-		out = append(out, k)
-	}
-	return out, rows.Err()
+	return scanneKandidaten(rows, err)
 }

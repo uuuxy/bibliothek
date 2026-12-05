@@ -50,6 +50,10 @@ var phantomBestand = map[string]int{
 	// Der neue Name der Leserzeile geht an das Konto der Person; null Zeilen heißt, sie hat
 	// keins. Ob es die Leserzeile gibt, prüft die Anweisung davor über RowsAffected.
 	"internal/repository/leser_aenderung.go:schreibeNamenAnsKonto": 1,
+	// „Nicht doppelt“ (INSERT … ON CONFLICT DO NOTHING): null Zeilen heißt, das Paar steht schon
+	// da, etwa aus einem zweiten Fenster mit derselben Karte; das Nein gilt dann bereits. Einen
+	// unbekannten Leser meldet der Fremdschlüssel (ErrNichtDoppeltUnbekannt, 404).
+	"internal/repository/leser_doppelt.go:MerkeNichtDoppelt": 1,
 	// Räumt den bisherigen Hauptlieferanten; null Zeilen heißt, es gab keinen.
 	"internal/repository/lieferanten_pflege.go:SetzeHauptlieferant": 1,
 	// Sachgruppe löschen: Die Tür liest die Zeile unmittelbar davor und antwortet 404, wenn es sie

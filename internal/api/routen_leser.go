@@ -35,6 +35,10 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	// und in die Identität eingreift.
 	mux.Handle("POST /api/schueler/{id}/zusammenfuehren", s.verlangeRecht("merge_students")(s.leser().LeserZusammenfuehren()))
 	mux.Handle("GET /api/schueler/{id}/zusammenfuehren-kandidaten", s.verlangeRecht("merge_students")(s.leser().Zusammenfuehrungskandidaten()))
+	// „Vielleicht doppelt“ in der Leserdatei: die Vorschläge und das Nein dazu, mit dem Recht des
+	// Zusammenführens, zu dem sie führen.
+	mux.Handle("GET /api/schueler/vielleicht-doppelt", s.verlangeRecht("merge_students")(s.leser().VielleichtDoppelt()))
+	mux.Handle("POST /api/schueler/nicht-doppelt", s.verlangeRecht("merge_students")(s.leser().NichtDoppelt()))
 
 	// Papierkorb
 	mux.Handle("GET /api/schueler/deleted", s.verlangeRecht("delete_students")(s.leser().Papierkorb()))

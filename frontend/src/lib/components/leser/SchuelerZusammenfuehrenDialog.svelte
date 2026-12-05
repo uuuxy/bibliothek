@@ -1,7 +1,8 @@
 <!-- @component SchuelerZusammenfuehrenDialog — zwei Datensätze, ein Mensch (Umbenennung
      ohne Schüler-ID, Dublette). Der Admin sucht den anderen Datensatz (auch Abgänger und
      Gesperrte) und legt fest, welcher bleibt; Regeln in internal/repository/leser_zusammenfuehren.go,
-     Konzept in docs/LUSD.md §5. Kopfzeile und Schließen-Knopf stellt Dialog.svelte. -->
+     Konzept in docs/LUSD.md §5. Kopfzeile und Schließen-Knopf stellt Dialog.svelte. Unter
+     „Vielleicht doppelt“ steht der andere fest (vorgeschlagen): ohne Suche, ohne Abwählen. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
@@ -15,8 +16,8 @@
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 
-	/** @type {{ open: boolean, leser: any, onMerged: (zielId: string, vonId: string) => void }} */
-	let { open = $bindable(false), leser, onMerged } = $props();
+	/** @type {{ open: boolean, leser: any, vorgeschlagen?: any, onMerged: (zielId: string, vonId: string) => void }} */
+	let { open = $bindable(false), leser, vorgeschlagen = null, onMerged } = $props();
 
 	/** @type {any | null} */
 	let anderer = $state(null);
@@ -38,7 +39,7 @@
 
 	function leeren() {
 		s.zuruecksetzen();
-		anderer = null;
+		anderer = vorgeschlagen;
 		bleibt = 'dieser';
 		fehler = '';
 	}
@@ -99,41 +100,43 @@
 
 		<ZusammenfuehrenKandidat kandidat={leser} etikett="Dieser Datensatz" />
 
-		<div class="space-y-2">
-			<Suchfeld
-				bind:wert={s.suche}
-				platzhalter="Anderen Datensatz nach Name, Klasse oder Ausweisnummer suchen …"
-				etikett="Anderen Datensatz suchen"
-				oninput={s.tippen}
-			/>
-			{#if s.fehler}
-				<p role="alert" class="text-body-small-emphasized text-error">{s.fehler}</p>
-			{:else if s.treffer.length > 0 && !anderer}
-				<ul
-					class="max-h-56 overflow-y-auto divide-y divide-outline-variant rounded-xl border border-outline-variant"
-				>
-					{#each s.treffer as k (k.id)}
-						<li>
-							<button
-								type="button"
-								class="w-full text-left px-3 py-2 cursor-pointer"
-								onclick={() => (anderer = k)}
-							>
-								<ZusammenfuehrenKandidat kandidat={k} kompakt />
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{:else if s.ohneTreffer && !anderer}
-				<p class="text-xs text-on-surface-variant">Kein anderer Datensatz gefunden</p>
-			{/if}
-		</div>
+		{#if !vorgeschlagen}
+			<div class="space-y-2">
+				<Suchfeld
+					bind:wert={s.suche}
+					platzhalter="Anderen Datensatz nach Name, Klasse oder Ausweisnummer suchen …"
+					etikett="Anderen Datensatz suchen"
+					oninput={s.tippen}
+				/>
+				{#if s.fehler}
+					<p role="alert" class="text-body-small-emphasized text-error">{s.fehler}</p>
+				{:else if s.treffer.length > 0 && !anderer}
+					<ul
+						class="max-h-56 overflow-y-auto divide-y divide-outline-variant rounded-xl border border-outline-variant"
+					>
+						{#each s.treffer as k (k.id)}
+							<li>
+								<button
+									type="button"
+									class="w-full text-left px-3 py-2 cursor-pointer"
+									onclick={() => (anderer = k)}
+								>
+									<ZusammenfuehrenKandidat kandidat={k} kompakt />
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{:else if s.ohneTreffer && !anderer}
+					<p class="text-xs text-on-surface-variant">Kein anderer Datensatz gefunden</p>
+				{/if}
+			</div>
+		{/if}
 
 		{#if anderer}
 			<ZusammenfuehrenKandidat
 				kandidat={anderer}
 				etikett="Anderer Datensatz"
-				onAbwaehlen={() => (anderer = null)}
+				onAbwaehlen={vorgeschlagen ? undefined : () => (anderer = null)}
 			/>
 
 			<fieldset class="space-y-2">

@@ -1,6 +1,6 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-02. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-05. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (237)
+## Alle registrierten Routen (239)
 
 - `/`
 - `/favicon.ico`
@@ -136,6 +136,7 @@
 - `GET /api/schlagworte/pflege`
 - `GET /api/schueler`
 - `GET /api/schueler/deleted`
+- `GET /api/schueler/vielleicht-doppelt`
 - `GET /api/schueler/{barcode_id}/photo`
 - `GET /api/schueler/{id}`
 - `GET /api/schueler/{id}/bescheid-vorschlag`
@@ -216,6 +217,7 @@
 - `POST /api/schlagworte/verweise`
 - `POST /api/schlagworte/{id}/zusammenfuehren`
 - `POST /api/schueler`
+- `POST /api/schueler/nicht-doppelt`
 - `POST /api/schueler/{id}/bescheide`
 - `POST /api/schueler/{id}/photo`
 - `POST /api/schueler/{id}/restore`

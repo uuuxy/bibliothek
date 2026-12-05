@@ -26,6 +26,9 @@ var DSGVOLeserQuellen = []struct {
 	// (internal/repository/dsgvo_konto.go), die Tilgung löst die Verknüpfung. Der Fremdschlüssel steht
 	// auf ON DELETE SET NULL und greift erst, wenn die Leserzeile ganz verschwindet.
 	{"benutzer", "leser_id (FK, ON DELETE SET NULL; bei Tilgung -> NULL)", true},
+	// Ein Paar aus „Vielleicht doppelt“, als zwei Menschen bestätigt. Die Auskunft nennt den Tag in
+	// den Stammdaten, ohne den anderen Leser; die Tilgung löscht das Paar.
+	{"leser_nicht_doppelt", "leser_id / anderer_leser_id (FK, ON DELETE CASCADE; bei Tilgung geloescht)", true},
 	{"audit_log", "datensatz_id (tabelle='schueler') bzw. details->>'schueler_id'", false},
 	{"audit_logs", "details->>'schueler_id'", false},
 }

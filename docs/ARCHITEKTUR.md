@@ -623,8 +623,10 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
 
 *Flächen und Form*
 
-- Flach: Trennung über `border-b`; Karten nur für Dialoge, Meldungen und Menüs. Ein Textfeld läuft
-  nicht über die volle Breite eines großen Bildschirms.
+- Flach: Trennung über `border-b`; Karten nur für Dialoge, Meldungen, Menüs und Vorschläge, über die
+  jemand einzeln entscheidet (die Paare unter „Vielleicht doppelt“, `leser/VielleichtDoppelt.svelte`;
+  M3 Cards: „Use a card to display content and actions on a single topic“; entschieden an einem
+  Bild). Ein Textfeld läuft nicht über die volle Breite eines großen Bildschirms.
 - Rahmen oder Erhebung, nie beides (`frontend/e2e/m3-bauform.spec.js`); Schatten nur in Googles
   Stufen `shadow-level1` bis `5`, je Bauteil die Stufe seines Tokens (`frontend/e2e/erhebung.spec.js`,
   `frontend-hygiene-erhebung.test.js`).

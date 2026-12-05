@@ -2047,7 +2047,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('193_warenkorb.sql'),
 ('194_ehemalige_aus_littera.sql'),
 ('195_kein_cover_einmal_neu_fragen.sql'),
-('196_ehemalige_aus_littera_im_papierkorb.sql')
+('196_ehemalige_aus_littera_im_papierkorb.sql'),
+('197_leser_nicht_doppelt.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2418,4 +2419,17 @@ CREATE TABLE IF NOT EXISTS warenkorb (
     mittel          TEXT NOT NULL
         CONSTRAINT chk_warenkorb_mittel CHECK (mittel IN ('land', 'schultraeger', 'spende')),
     angelegt_am     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- „Nicht doppelt“ (Migration 197): Paare aus „Vielleicht doppelt“, die jemand als zwei Menschen
+-- bestätigt hat; eine Zeile je Paar, die kleinere Kennung vorn (internal/lusd/doppelt.go).
+CREATE TABLE IF NOT EXISTS leser_nicht_doppelt (
+    -- Fällt einer der beiden Leser weg (endgültig gelöscht, in einem anderen aufgegangen), fällt
+    -- das Paar mit: Mit wem der andere verwechselt werden kann, entscheidet sich dann neu.
+    leser_id         UUID NOT NULL REFERENCES leser(id) ON DELETE CASCADE,
+    anderer_leser_id UUID NOT NULL REFERENCES leser(id) ON DELETE CASCADE,
+    angelegt_am      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (leser_id, anderer_leser_id),
+    -- Ein Paar hat eine Schreibweise; sonst stünde (a, b) neben (b, a).
+    CONSTRAINT chk_leser_nicht_doppelt_reihenfolge CHECK (leser_id < anderer_leser_id)
 );

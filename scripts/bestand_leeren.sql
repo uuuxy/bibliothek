@@ -37,6 +37,7 @@ LOCK TABLE leser, benutzer, buecher_titel, buecher_exemplare, ausleihen IN SHARE
 CREATE TEMP TABLE einordnung (tabelle text PRIMARY KEY, was text NOT NULL) ON COMMIT DROP;
 INSERT INTO einordnung VALUES
     ('buecher_titel', 'fällt'), ('buecher_exemplare', 'fällt'), ('ausleihen', 'fällt'), ('schueler_fotos', 'fällt'),
+    ('leser_nicht_doppelt', 'fällt mit seinen Lesern'),
     ('schlagworte', 'fällt'), ('titel_schlagworte', 'fällt'), ('werke', 'fällt'), ('geloeschte_exemplare', 'fällt'), ('altdaten', 'fällt'),
     ('signatur_namen', 'fällt'),
     ('vormerkungen', 'fällt'), ('klassensatz_reservierungen', 'fällt'), ('class_books', 'fällt'),

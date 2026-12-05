@@ -1,13 +1,20 @@
 <!-- @component ZusammenfuehrenKandidat — eine Schülerzeile im Zusammenführen-Dialog:
      Name, Klasse, Barcode, Geburtsdatum und die Marken, die beim Zusammenführen zählen
      (Abgänger, gesperrt, offene Bücher). Als Karte mit Etikett für die beiden gewählten
-     Datensätze, kompakt als Zeile in der Trefferliste. -->
+     Datensätze, kompakt als Zeile in der Trefferliste, rahmenlos in der Karte eines Paars unter
+     „Vielleicht doppelt“. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import { ausleiheGesperrt } from './sperrStatus.js';
 
-	/** @type {{ kandidat: any, etikett?: string, kompakt?: boolean, onAbwaehlen?: () => void }} */
-	let { kandidat, etikett = '', kompakt = false, onAbwaehlen = undefined } = $props();
+	/** @type {{ kandidat: any, etikett?: string, kompakt?: boolean, rahmenlos?: boolean, onAbwaehlen?: () => void }} */
+	let {
+		kandidat,
+		etikett = '',
+		kompakt = false,
+		rahmenlos = false,
+		onAbwaehlen = undefined
+	} = $props();
 
 	/** @param {string | null | undefined} iso */
 	function datum(iso) {
@@ -26,7 +33,9 @@
 <div
 	class={kompakt
 		? 'flex flex-wrap items-center gap-x-3 gap-y-1 text-sm'
-		: 'rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 flex items-start justify-between gap-3'}
+		: rahmenlos
+			? 'min-w-0'
+			: 'rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 flex items-start justify-between gap-3'}
 >
 	<div class="min-w-0 space-y-0.5">
 		{#if etikett}

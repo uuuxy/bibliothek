@@ -45,6 +45,13 @@ var listenGrenze = map[string]string{
 	"GET /api/audit $":            "LIMIT 1000, die jüngsten zuerst (protokollMaxZeilen, internal/api/system/protokoll.go)",
 	"GET /api/admin/auditlog $":   "LIMIT 1000, die jüngsten zuerst (protokollMaxZeilen, internal/api/system/protokoll.go)",
 	"GET /api/schueler/deleted $": "LIMIT 1000, die jüngsten Löschungen zuerst (papierkorbGrenze, internal/api/leser/papierkorb.go)",
+
+	"GET /api/schueler/vielleicht-doppelt $": "höchstens 100 Paare, die stärksten zuerst (grenzeDoppelte, " +
+		"internal/lusd/doppelt.go; TestFindeDoppelte_SicherZuerstUndBegrenzt)",
+	"GET /api/schueler/{id}/dsgvo-auskunft $.stammdaten.nicht_doppelt_bestaetigt_am": "keine Obergrenze, mit Absicht: " +
+		"Die Auskunft nach Art. 15 DSGVO ist vollständig; die Tage, an denen ein Paar mit dem einen Leser „Nicht doppelt“ " +
+		"bekam (repository.DSGVOStammdatenSQL)",
+
 	"GET /api/books $": "Kappung bei 50000 Titeln mit Warnung im Log (titelListeGrenze, " +
 		"internal/repository/titel_liste.go)",
 	"GET /api/signaturen $": "keine Obergrenze in der Abfrage; eine Zeile je Regaladresse (GROUP BY über die " +

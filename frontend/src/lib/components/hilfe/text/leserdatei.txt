@@ -116,6 +116,12 @@
 - Zeile: Ein Klick öffnet die Akte.
 * Offene Bücher der Ehemaligen stehen im Mahnwesen.
 * Wer im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
+## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students
+~ doppelt, zweimal, Dublette, gleiche Person, zusammenführen
+> Zwei Datensätze, die dieselbe Person sein könnten. Den Reiter gibt es nur, solange das Programm solche Paare findet.
+- Nicht doppelt: Es sind zwei Menschen. Das Paar kommt nicht wieder.
+- Zusammenführen: Öffnet „Datensatz zusammenführen“ mit beiden. Vorgewählt bleibt der obere, den es länger gibt.
+* Das Programm vergleicht Schüler mit gleichem Nachnamen oder Geburtstag, etwa nach einer Namensänderung oder wenn ein Kind an der Theke ein zweites Mal angelegt wurde.
 ## Papierkorb | Leserdatei › Papierkorb | view_students+delete_students
 ~ gelöschte Leser, wiederherstellen
 > Gelöschte Leser. Nach 180 Tagen löscht das Programm sie endgültig.

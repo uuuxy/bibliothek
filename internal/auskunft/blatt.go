@@ -84,8 +84,7 @@ func dsgvoKopf(p *gofpdf.Fpdf, tr func(string) string, schule pdf.SchuleInfo, a 
 func dsgvoStammdatenAbschnitt(p *gofpdf.Fpdf, tr func(string) string, st *Stammdaten) {
 	dsgvoAbschnitt(p, tr, "1. Stammdaten")
 	dsgvoZeile(p, tr, "Interne ID", st.ID)
-	// Jedes Feld der Stammdaten hat in dieser Funktion seine Zeile;
-	// TestBlatt_DrucktJedesStammdatenfeld liest ihren Quelltext dagegen.
+	// Jedes Feld hat hier seine Zeile; TestBlatt_DrucktJedesStammdatenfeld liest den Quelltext.
 	dsgvoZeile(p, tr, "Art des Lesers", dsgvoLeserart(st.Art))
 	dsgvoZeile(p, tr, "Ausweisnummer", st.BarcodeID)
 	dsgvoZeile(p, tr, "Vorname", st.Vorname)
@@ -119,6 +118,7 @@ func dsgvoStammdatenAbschnitt(p *gofpdf.Fpdf, tr func(string) string, st *Stammd
 	// Die Anmeldedaten selbst stehen nicht hier, sondern in Abschnitt 10 (sie gehören zum
 	// Konto, nicht zum Leser); dass es eines gibt, ist aber eine Angabe über diese Person.
 	dsgvoZeile(p, tr, "Zugangskonto vorhanden", dsgvoJaNein(st.HatZugangskonto))
+	dsgvoZeile(p, tr, "Von einem ähnlichen Leser unterschieden am", dsgvoZeitenOderStrich(st.NichtDoppeltAm))
 }
 
 // dsgvoLeserart schreibt die gespeicherte Art aus. Der Wert steht so in der Datenbank
