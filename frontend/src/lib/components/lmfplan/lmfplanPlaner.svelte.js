@@ -174,10 +174,8 @@ export function erzeugePlaner() {
 			}
 			const erg = await dienst.veroeffentlichePlan(zustand.art);
 			melde(erg.meldung, erg.ok ? 'success' : 'error');
-			// Auch nach einem Fehlschlag neu laden: Veröffentlichen stempelt zuerst und
-			// koppelt danach die Fristen (zwei Schritte, keine gemeinsame Transaktion).
-			// Bricht der zweite ab, IST der Plan veröffentlicht — der Planer darf dann nicht
-			// weiter einen Entwurf zeigen.
+			// Auch nach einem Fehlschlag neu laden: Kam keine Antwort, kann der Server den Plan
+			// schon veröffentlicht haben, und der Planer darf dann nicht weiter einen Entwurf zeigen.
 			await lade();
 		} catch (e) {
 			schreibfehler(e, 'Veröffentlichen');
@@ -200,9 +198,8 @@ export function erzeugePlaner() {
 		} catch (e) {
 			schreibfehler(e, 'Verwerfen');
 		} finally {
-			// Wie beim Veröffentlichen: Gelöscht wird zuerst, die Fristen kehren danach zurück.
-			// Nach einem Fehlschlag ist der Plan womöglich weg; neu laden, sonst zeigt der Planer
-			// einen Plan, den es nicht mehr gibt.
+			// Wie beim Veröffentlichen: Kam keine Antwort, ist der Plan womöglich schon weg; neu laden,
+			// sonst zeigt der Planer einen Plan, den es nicht mehr gibt.
 			await lade();
 			zustand.speichert = false;
 		}
