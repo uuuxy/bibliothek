@@ -167,7 +167,7 @@
 		{/if}
 
 		<div class="flex justify-end gap-2 pt-2">
-			<Button variant="secondary" onclick={() => onclose?.()}>Abbrechen</Button>
+			<Button variant="ghost" onclick={() => onclose?.()}>Abbrechen</Button>
 			<Button onclick={legeAn} disabled={speichert}>
 				{speichert ? 'Wird gespeichert …' : 'Speichern'}
 			</Button>

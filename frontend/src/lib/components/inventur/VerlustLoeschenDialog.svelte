@@ -23,7 +23,7 @@
 			lässt sich nicht rückgängig machen.
 		</p>
 		<div class="flex justify-end gap-2 pt-2">
-			<Button variant="secondary" onclick={onClose}>Abbrechen</Button>
+			<Button variant="ghost" onclick={onClose}>Abbrechen</Button>
 			<Button variant="danger-solid" onclick={onConfirm} disabled={laeuft}>
 				{laeuft ? 'Wird gelöscht …' : `${anzahl} endgültig löschen`}
 			</Button>

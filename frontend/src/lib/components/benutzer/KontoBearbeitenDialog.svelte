@@ -112,7 +112,7 @@
 			</div>
 		{/if}
 		<div class="flex items-center justify-end gap-2 pt-2">
-			<Button variant="secondary" type="button" onclick={onclose}>Abbrechen</Button>
+			<Button variant="ghost" type="button" onclick={onclose}>Abbrechen</Button>
 			<Button type="submit" disabled={speichert}>
 				{#if speichert}<Ladekreis size="sm" farbe="aktuell" />{/if}
 				Speichern

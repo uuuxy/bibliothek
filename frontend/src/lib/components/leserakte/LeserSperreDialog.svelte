@@ -133,7 +133,7 @@
 	</div>
 
 	<div class="px-6 pb-6 flex justify-end gap-2">
-		<Button variant="secondary" onclick={() => (open = false)}>Abbrechen</Button>
+		<Button variant="ghost" onclick={() => (open = false)}>Abbrechen</Button>
 		<Button variant={gesperrt ? 'success' : 'danger-solid'} onclick={bestaetige} disabled={laeuft}>
 			{#if laeuft}
 				<Ladekreis size="sm" farbe="aktuell" />
