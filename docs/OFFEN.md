@@ -129,6 +129,8 @@ Nur, was kein Test leisten kann.
   Dateien. (5.233)
 - [ ] Zugangs- und Abgangsbuch: Die Littera-Barcodes eines Klassensatzes stehen einzeln statt als
   „erste – letzte“; entscheiden, ob die Kurzform auch für sie gilt. (5.235)
+- [ ] Dialoge: Beim Öffnen hat das Kreuz den Fokus, und sein Schildchen „Schließen“ erscheint auch
+  nach einem Mausklick; nachlesen, wie Google es regelt, und mit Bildern entscheiden. (5.236)
 
 ### Termin
 
@@ -179,6 +181,21 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
+
+### 5.236 Fokus und Schildchen beim Öffnen eines Dialogs
+
+Beim Öffnen von „Leser anlegen“ hat das Kreuz oben rechts den Fokus, und das Schildchen
+„Schließen“ steht da, auch wenn der Dialog mit der Maus geöffnet wurde. Zwei Stellen wirken
+zusammen: `use:fokusFalle` gibt den Fokus beim Öffnen dem ersten fokussierbaren Element
+(`frontend/src/lib/components/ui/fokusFalle.js`, Zusicherung 1), und das ist in jedem Dialog mit
+Kopf und `onclose` das Kreuz (`frontend/src/lib/components/ui/Dialog.svelte`).
+`frontend/src/lib/actions/tooltip.js` zeigt das Schildchen bei jedem `focusin`, gleich ob der
+Fokus von der Tastatur kommt. Betroffen ist jeder Dialog mit Kreuz, in dem beim Öffnen nicht schon
+ein Feld den Fokus hat.
+
+Nächster Schritt: an jedem Dialog messen, wo der Fokus beim Öffnen steht; bei Google nachlesen
+(M3 Dialogs und Tooltips, Accessibility), wohin der Fokus gehört und wann das Schildchen erscheint;
+Bilder vorher und nachher, dann entscheiden.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
