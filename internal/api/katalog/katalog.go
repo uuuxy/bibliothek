@@ -57,6 +57,7 @@ const (
 const (
 	meldungEigentumNichtGeaendert      = "Eigentum nicht geändert"
 	meldungStandortNichtGeaendert      = "Standort nicht geändert"
+	meldungStandortNichtGespeichert    = "Standort nicht gespeichert"
 	meldungSchlagworteNichtGespeichert = "Schlagworte nicht gespeichert"
 	meldungSchlagwortNichtGeaendert    = "Schlagwort nicht geändert"
 	meldungSchlagwortRegel             = "Nicht möglich"

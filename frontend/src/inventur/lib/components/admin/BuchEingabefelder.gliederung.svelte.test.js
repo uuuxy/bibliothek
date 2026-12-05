@@ -64,6 +64,7 @@ describe('BuchEingabefelder: Reihenfolge und Gruppen', () => {
 		expect(reihenfolge(screen.container)).toEqual([
 			...TITELANGABEN,
 			'buch-signatur',
+			'buch-standort',
 			'buch-fach',
 			'buch-schulzweig',
 			'buch-jahrgang-von',
@@ -78,6 +79,7 @@ describe('BuchEingabefelder: Reihenfolge und Gruppen', () => {
 		expect(reihenfolge(screen.container)).toEqual([
 			...TITELANGABEN,
 			'buch-signatur',
+			'buch-standort',
 			'buch-fach',
 			'buch-jahrgang-von',
 			'buch-jahrgang-bis'
@@ -92,15 +94,45 @@ describe('BuchEingabefelder: Reihenfolge und Gruppen', () => {
 		expect(screen.container.querySelector('#buch-zaehldatum')).toBeNull();
 	});
 
-	// Der Standort steht am Exemplar (Buchakte, „Standort ändern"). Die Maske führt kein Feld
-	// dafür und legt den Schlüssel am Titel nicht mehr an.
-	it('führt keinen Standort am Titel', async () => {
+	// Der Standort steht an den Exemplaren. Das Feld neben der Signatur nennt den Ort, den alle
+	// tragen; stehen sie verschieden, bleibt es leer und nennt darunter die Aufteilung. Den
+	// früheren Schlüssel am Titel legt die Maske nicht wieder an.
+	it('Exemplare an verschiedenen Orten: Feld leer, darunter die Aufteilung', async () => {
 		/** @type {any} */
-		const formular = $state({ ...leeresBuchFormular(), id: 't-1' });
+		const formular = $state({
+			...leeresBuchFormular(),
+			id: 't-1',
+			stockGesehen: 4,
+			standorte: [{ standort: 'Lehrerschrank', anzahl: 3 }]
+		});
 		const screen = maske(formular);
 		await tick();
-		expect(screen.queryByLabelText(/Standort/)).toBeNull();
-		expect(JSON.stringify(formular)).not.toContain('standort');
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Standort'));
+		expect(feld.value).toBe('');
+		expect(
+			screen.getByText(
+				'Verschieden: Lehrerschrank: 3 · ohne Standort: 1. Ein Eintrag gilt für alle Exemplare.'
+			)
+		).toBeTruthy();
+		await fireEvent.input(feld, { target: { value: 'Magazin' } });
+		expect(formular.standort).toBe('Magazin');
+		expect(JSON.stringify(formular.erweiterteEigenschaften ?? {})).not.toContain('standort');
+	});
+
+	it('alle Exemplare am selben Ort: das Feld nennt ihn, ohne Text darunter', async () => {
+		/** @type {any} */
+		const formular = $state({
+			...leeresBuchFormular(),
+			id: 't-1',
+			stockGesehen: 3,
+			standort: 'Lehrerschrank',
+			standorte: [{ standort: 'Lehrerschrank', anzahl: 3 }]
+		});
+		const screen = maske(formular);
+		await tick();
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Standort'));
+		expect(feld.value).toBe('Lehrerschrank');
+		expect(screen.queryByText(/^Verschieden/)).toBeNull();
 	});
 
 	// Ohne Eingabe bleibt der Jahrgang unbekannt: Die Maske trägt keine Vorgabe ein. Bis

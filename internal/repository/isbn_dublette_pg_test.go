@@ -46,7 +46,7 @@ func TestISBNDublette_WirdAlsDubletteErkannt(t *testing.T) {
 		if err != nil {
 			t.Fatalf("zweiten Titel anlegen: %v", err)
 		}
-		err = abfragen.AendereTitel(ctx, zweiter, KatalogTitel{ISBN: isbn, Titel: "Zweiter Titel", Autor: "Test"}, []string{"isbn", "title", "author"}, nil)
+		err = abfragen.AendereTitel(ctx, zweiter, KatalogTitel{ISBN: isbn, Titel: "Zweiter Titel", Autor: "Test"}, []string{"isbn", "title", "author"}, nil, nil)
 		if !errors.Is(err, ErrISBNDoppelt) {
 			t.Fatalf("abfragen.AendereTitel(…) = %v, erwartet errISBNDoppelt", err)
 		}

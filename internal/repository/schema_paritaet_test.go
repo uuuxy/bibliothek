@@ -136,7 +136,7 @@ func sqlVonAendereTitel(t *testing.T) string {
 	mock.ExpectCommit()
 
 	abfragen := NewTitelAbfragen(mock)
-	if err := abfragen.AendereTitel(context.Background(), "irgendeine-id", KatalogTitel{Autor: "Autor"}, []string{"author"}, &Bestandsangabe{Soll: 0}); err != nil {
+	if err := abfragen.AendereTitel(context.Background(), "irgendeine-id", KatalogTitel{Autor: "Autor"}, []string{"author"}, &Bestandsangabe{Soll: 0}, nil); err != nil {
 		t.Fatalf("AendereTitel: %v", err)
 	}
 	if erfasst == "" {

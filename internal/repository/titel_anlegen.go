@@ -94,10 +94,8 @@ func (a *TitelAbfragen) legeTitelZeileAn(ctx context.Context, eintrag KatalogTit
 		}
 	}
 
-	if eintrag.Bestand > 0 {
-		if err := a.gleicheBestandAb(ctx, tx, id, eintrag.Bestand, ""); err != nil {
-			return "", fmt.Errorf("exemplare konnten nicht angelegt werden: %w", err)
-		}
+	if err := a.legeBestandAn(ctx, tx, id, eintrag); err != nil {
+		return "", err
 	}
 
 	if err := tx.Commit(ctx); err != nil {

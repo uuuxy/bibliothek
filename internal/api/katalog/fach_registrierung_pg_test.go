@@ -71,7 +71,7 @@ func TestFachAutoRegistrierung(t *testing.T) {
 	}
 
 	// 3) Leeres Fach bleibt NULL (der FK gilt nur für Nicht-NULL-Werte).
-	if err := repo.AendereTitel(ctx, id, repository.KatalogTitel{Fach: ""}, []string{"subject"}, nil); err != nil {
+	if err := repo.AendereTitel(ctx, id, repository.KatalogTitel{Fach: ""}, []string{"subject"}, nil, nil); err != nil {
 		t.Fatalf("UpdateBook mit leerem Fach: %v", err)
 	}
 	var istNull bool

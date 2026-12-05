@@ -147,11 +147,11 @@ func TestTitelAendern_SpanneGanzOderGarNicht(t *testing.T) {
 	}
 
 	// Nur „von" geleert: 0 bis 9 ist keine Spanne.
-	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{JahrgangVon: 0}, []string{"jahrgangVon"}, nil); !errors.Is(err, repository.ErrJahrgangsSpanne) {
+	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{JahrgangVon: 0}, []string{"jahrgangVon"}, nil, nil); !errors.Is(err, repository.ErrJahrgangsSpanne) {
 		t.Errorf("nur „von“ geleert = %v, erwartet errJahrgangsSpanne", err)
 	}
 	// „von" über das gespeicherte „bis" gehoben.
-	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{JahrgangVon: 11}, []string{"jahrgangVon"}, nil); !errors.Is(err, repository.ErrJahrgangsSpanne) {
+	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{JahrgangVon: 11}, []string{"jahrgangVon"}, nil, nil); !errors.Is(err, repository.ErrJahrgangsSpanne) {
 		t.Errorf("„von“ über „bis“ = %v, erwartet errJahrgangsSpanne", err)
 	}
 	if von, bis := spanne(); von == nil || bis == nil || *von != 7 || *bis != 9 {
@@ -159,7 +159,7 @@ func TestTitelAendern_SpanneGanzOderGarNicht(t *testing.T) {
 	}
 
 	// Beide geleert: unbekannt.
-	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{}, []string{"jahrgangVon", "jahrgangBis"}, nil); err != nil {
+	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{}, []string{"jahrgangVon", "jahrgangBis"}, nil, nil); err != nil {
 		t.Fatalf("beide Felder leeren: %v", err)
 	}
 	if von, bis := spanne(); von != nil || bis != nil {
@@ -167,11 +167,11 @@ func TestTitelAendern_SpanneGanzOderGarNicht(t *testing.T) {
 	}
 
 	// An einem Titel ohne Spanne nur „von" gesetzt.
-	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{JahrgangVon: 7}, []string{"jahrgangVon"}, nil); !errors.Is(err, repository.ErrJahrgangsSpanne) {
+	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{JahrgangVon: 7}, []string{"jahrgangVon"}, nil, nil); !errors.Is(err, repository.ErrJahrgangsSpanne) {
 		t.Errorf("nur „von“ gesetzt = %v, erwartet errJahrgangsSpanne", err)
 	}
 	// Ein anderes Feld lässt sich weiter ändern, und die Spanne bleibt unbekannt.
-	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{Untertitel: "Neu"}, []string{"untertitel"}, nil); err != nil {
+	if err := abfragen.AendereTitel(ctx, id, repository.KatalogTitel{Untertitel: "Neu"}, []string{"untertitel"}, nil, nil); err != nil {
 		t.Fatalf("anderes Feld ändern: %v", err)
 	}
 	if von, bis := spanne(); von != nil || bis != nil {

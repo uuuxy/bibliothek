@@ -81,7 +81,7 @@ func TestBestand_ZweiterSpeichervorgangZaehltNachDemErsten(t *testing.T) {
 	ergebnis := make(chan error, 1)
 	go func() {
 		gesehen := 3
-		ergebnis <- abfragen.AendereTitel(ctx, titelID, buch, alleTitelFelder(), &Bestandsangabe{Soll: 1, Gesehen: &gesehen})
+		ergebnis <- abfragen.AendereTitel(ctx, titelID, buch, alleTitelFelder(), &Bestandsangabe{Soll: 1, Gesehen: &gesehen}, nil)
 	}()
 
 	select {

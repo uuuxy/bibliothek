@@ -72,7 +72,7 @@ func TestBestand_SenktNichtUnterDieVerliehenen(t *testing.T) {
 		t.Fatalf("Titel lesen: %v, %d Titel", err, len(buecher))
 	}
 	gesehen := 3
-	err = abfragen.AendereTitel(ctx, titelID, buecher[0], alleTitelFelder(), &Bestandsangabe{Soll: 0, Gesehen: &gesehen, BearbeiterID: bearbeiterID})
+	err = abfragen.AendereTitel(ctx, titelID, buecher[0], alleTitelFelder(), &Bestandsangabe{Soll: 0, Gesehen: &gesehen, BearbeiterID: bearbeiterID}, nil)
 	var verliehen *BestandVerliehen
 	if !errors.As(err, &verliehen) {
 		t.Fatalf("Bestand 3 → 0 bei zwei verliehenen: Fehler %v, erwartet BestandVerliehen", err)
@@ -89,7 +89,7 @@ func TestBestand_SenktNichtUnterDieVerliehenen(t *testing.T) {
 	}
 
 	// Das freie Exemplar darf weiter gehen.
-	if err := abfragen.AendereTitel(ctx, titelID, buecher[0], alleTitelFelder(), &Bestandsangabe{Soll: 2, Gesehen: &gesehen, BearbeiterID: bearbeiterID}); err != nil {
+	if err := abfragen.AendereTitel(ctx, titelID, buecher[0], alleTitelFelder(), &Bestandsangabe{Soll: 2, Gesehen: &gesehen, BearbeiterID: bearbeiterID}, nil); err != nil {
 		t.Fatalf("Bestand 3 → 2: %v", err)
 	}
 }
@@ -149,7 +149,7 @@ func TestBestand_SondertZuerstAusDemRegalAus(t *testing.T) {
 		t.Fatalf("Titel lesen: %v, %d Titel", err, len(buecher))
 	}
 	gesehen := 2
-	if err := abfragen.AendereTitel(ctx, titelID, buecher[0], alleTitelFelder(), &Bestandsangabe{Soll: 1, Gesehen: &gesehen, BearbeiterID: bearbeiterID}); err != nil {
+	if err := abfragen.AendereTitel(ctx, titelID, buecher[0], alleTitelFelder(), &Bestandsangabe{Soll: 1, Gesehen: &gesehen, BearbeiterID: bearbeiterID}, nil); err != nil {
 		t.Fatalf("Bestand 2 → 1: %v", err)
 	}
 	var abholfachAus, regalAus bool

@@ -7,10 +7,28 @@
 	import Feld from '../../../../lib/components/ui/Feld.svelte';
 	import Segmente from '../../../../lib/components/ui/Segmente.svelte';
 	import Kaestchen from '../../../../lib/components/ui/Kaestchen.svelte';
+	import VorschlagFeld from '../../../../lib/components/ui/VorschlagFeld.svelte';
 	import SignaturFeld from './SignaturFeld.svelte';
 	import BuchAuflagen from './BuchAuflagen.svelte';
+	import { ladeStandorte, standortAufteilung } from '../../../../lib/utils/standorte.js';
+	import { anzahlText } from '../../../../lib/utils/format.js';
+	import { onMount } from 'svelte';
 
 	let { formular = $bindable(), systematikListe = [], verlangt = false } = $props();
+
+	// Vorgeschlagen werden die Standorte aus dem Bestand wie im Dialog der Buchakte: Wer einen
+	// wählt, schreibt keinen zweiten Namen für dasselbe Regal.
+	/** @type {import('../../../../lib/utils/standorte.js').StandortZahl[]} */
+	let bekannteStandorte = $state([]);
+	onMount(() => {
+		ladeStandorte().then((liste) => (bekannteStandorte = liste));
+	});
+	const standortVorschlaege = $derived(
+		bekannteStandorte.map((s) => ({
+			wert: s.standort,
+			zusatz: anzahlText(s.anzahl, 'Exemplar', 'Exemplare')
+		}))
+	);
 
 	const ARTEN = [
 		{ wert: 'bibliothek', text: 'Bibliothek' },
@@ -67,9 +85,20 @@
 			</p>
 		</div>
 
-		<!-- Der Standort steht am Exemplar und wird in der Buchakte geändert, nicht hier. -->
+		<!-- Der Standort steht an den Exemplaren. Das Feld zeigt ihn, wenn alle denselben tragen,
+		     und ein geänderter Wert gilt beim Speichern für alle; einzelne ändert die Buchakte. Den
+		     Text darunter gibt es nur, wenn sie an verschiedenen Orten stehen (Material 3, Text
+		     fields: „Supporting text conveys additional information about the input field, such
+		     as how it will be used"). -->
 		<div class="grid grid-cols-2 gap-4">
 			<SignaturFeld bind:formular {verlangt} />
+			<VorschlagFeld
+				id="buch-standort"
+				etikett="Standort"
+				bind:value={formular.standort}
+				vorschlaege={standortVorschlaege}
+				hint={standortAufteilung(formular.standorte, formular.stockGesehen)}
+			/>
 		</div>
 
 		<!-- Auswahlfelder wie ui/Feld mit Beschriftung: drei Zeilen im Subgrid, damit die

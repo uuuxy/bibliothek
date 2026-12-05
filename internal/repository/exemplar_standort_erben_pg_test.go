@@ -39,7 +39,7 @@ func erbWege() []erbWeg {
 			}
 			gesehen := buecher[0].Bestand
 			if err := repo.AendereTitel(ctx, titel.id, buecher[0], nil,
-				&repository.Bestandsangabe{Soll: gesehen + 2, Gesehen: &gesehen}); err != nil {
+				&repository.Bestandsangabe{Soll: gesehen + 2, Gesehen: &gesehen}, nil); err != nil {
 				t.Fatalf("Bestand erhöhen: %v", err)
 			}
 		}},
