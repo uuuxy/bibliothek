@@ -18,6 +18,17 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -nc '{hookSpecificOutput:{hookEventName:\"UserPromptSubmit\",additionalContext:\"CLAUDE.md 2 vor jedem Bau: erst nachsehen, was es schon gibt (frontend/src/lib/components/ui/, grep, docs/api_inventar.md), die vorhandene Tuer erweitern statt eine zweite anzulegen, und in der Antwort nennen, was uebernommen wird.\"}}' || true",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
