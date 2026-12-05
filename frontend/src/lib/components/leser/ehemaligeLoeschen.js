@@ -50,6 +50,8 @@ const bisZurueck = (o) => `bis ${die(o)} zurück ${o.b + o.g === 1 ? 'ist' : 'si
 
 /** @param {Ehemaliger} z */
 const name = (z) => `${z.vorname} ${z.nachname}`;
+/** Der Name mit Klasse („… aus der 10R1“), ohne Klasse nur der Name @param {Ehemaliger} z */
+const mitKlasse = (z) => (z.klasse ? `${name(z)} aus der ${z.klasse}` : name(z));
 
 /** Der Satz unter dem gesperrten Kästchen. */
 const GESPERRT = 'Nur mit dem Recht „Leserdatei: Sonderrechte“';
@@ -108,12 +110,12 @@ export function baueEhemaligeFrage(zeilen, darfVerlust) {
 	if (mitAusleihen.length === 0) return { titel, text, aktion: `${n} in den Papierkorb` };
 
 	const k = mitAusleihen.length;
-	const summe = mitAusleihen.map(offenBei).reduce((s, o) => ({ b: s.b + o.b, g: s.g + o.g }));
+	const summe = mitAusleihen
+		.map(offenBei)
+		.reduce((s, o) => ({ b: s.b + o.b, g: s.g + o.g }), { b: 0, g: 0 });
 	const liste = mitAusleihen
 		.slice(0, MAX_NAMEN)
-		.map(
-			(z) => `${z.klasse ? `${name(z)} aus der ${z.klasse}` : name(z)}: ${mitZahl(offenBei(z))}`
-		);
+		.map((z) => `${mitKlasse(z)}: ${mitZahl(offenBei(z))}`);
 	if (k > MAX_NAMEN) liste.push(`und ${k - MAX_NAMEN} weitere`);
 	const alle = `Alle ${n} in den Papierkorb`;
 	return {
@@ -166,7 +168,7 @@ export async function loescheEhemaligeMitRueckfrage(zeilen, darfVerlust) {
 	const wahl = await loeschenMitKaestchen(baueEhemaligeFrage(zeilen, darfVerlust));
 	if (!wahl) return null;
 	const verlust = wahl.zusatz && darfVerlust;
-	const ids = zeilen.filter((z) => verlust || !((z.ausgeliehen_count ?? 0) > 0)).map((z) => z.id);
+	const ids = zeilen.filter((z) => verlust || (z.ausgeliehen_count ?? 0) <= 0).map((z) => z.id);
 	if (ids.length === 0) return null;
 	return loescheEhemalige(ids, verlust);
 }

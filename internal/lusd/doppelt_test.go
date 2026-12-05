@@ -34,11 +34,11 @@ func TestFindeDoppelte_NamensaenderungUndHandanlage(t *testing.T) {
 	neu.LUSDBestaetigt = true
 	// Von Hand an der Theke angelegt, nie von der LUSD bestätigt; dasselbe Kind wie „Jonas Becker“.
 	hand := doppeltSchueler("b2", "Jonas", "Becker", "09A", nil)
-	import_ := doppeltSchueler("b1", "Jonas", "Becker", "09A", doppeltGeb(2011, 11, 2))
-	import_.LUSDBestaetigt = true
+	importiert := doppeltSchueler("b1", "Jonas", "Becker", "09A", doppeltGeb(2011, 11, 2))
+	importiert.LUSDBestaetigt = true
 	fremd := doppeltSchueler("c1", "Mia", "Krüger", "05A", doppeltGeb(2015, 1, 1))
 
-	got := doppeltIDs(findeDoppelte([]bestandsSchueler{alt, neu, hand, import_, fremd}, map[string]bool{}))
+	got := doppeltIDs(findeDoppelte([]bestandsSchueler{alt, neu, hand, importiert, fremd}, map[string]bool{}))
 	if fmt.Sprint(got) != "[a1|a2 b1|b2]" {
 		t.Errorf("Paare = %v, erwartet [a1|a2 b1|b2]", got)
 	}

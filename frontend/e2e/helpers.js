@@ -767,17 +767,11 @@ export async function pdfImFenster(page, ausloeser) {
  * @param {import('@playwright/test').Locator} bereich
  */
 export async function bewegungVorbei(bereich) {
-	await bereich.evaluate(
-		(el) =>
-			new Promise((weiter) =>
-				requestAnimationFrame(() =>
-					requestAnimationFrame(() => {
-						const laufend = el
-							.getAnimations({ subtree: true })
-							.filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
-						Promise.all(laufend.map((a) => a.finished.catch(() => {}))).then(weiter);
-					})
-				)
-			)
-	);
+	await bereich.evaluate(async (el) => {
+		await new Promise((weiter) => requestAnimationFrame(() => requestAnimationFrame(weiter)));
+		const laufend = el
+			.getAnimations({ subtree: true })
+			.filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+		await Promise.all(laufend.map((a) => a.finished.catch(() => {})));
+	});
 }
