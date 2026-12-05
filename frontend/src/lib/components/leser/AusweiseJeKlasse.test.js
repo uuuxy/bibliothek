@@ -75,7 +75,7 @@ describe('AusweiseJeKlasse: der Reiter druckt die Ausweise einer ganzen Klasse',
 		const k = render(AusweiseJeKlasse);
 		await waehle(k, '05A');
 
-		await fireEvent.click(await k.findByRole('button', { name: 'Etiketten drucken' }));
+		await fireEvent.click(await k.findByRole('button', { name: 'Ausweise drucken' }));
 		expect(drucke).toHaveBeenCalledWith(KLASSE_05A);
 	});
 
@@ -86,7 +86,7 @@ describe('AusweiseJeKlasse: der Reiter druckt die Ausweise einer ganzen Klasse',
 
 		await k.findByText('In dieser Klasse steht kein Schüler');
 		expect(
-			/** @type {HTMLButtonElement} */ (k.getByRole('button', { name: 'Etiketten drucken' }))
+			/** @type {HTMLButtonElement} */ (k.getByRole('button', { name: 'Ausweise drucken' }))
 				.disabled
 		).toBe(true);
 	});
@@ -124,7 +124,7 @@ describe('AusweiseJeKlasse: der Reiter druckt die Ausweise einer ganzen Klasse',
 		await new Promise((r) => setTimeout(r, 0));
 
 		expect(k.getByText('1 Schüler')).toBeTruthy();
-		await fireEvent.click(k.getByRole('button', { name: 'Etiketten drucken' }));
+		await fireEvent.click(k.getByRole('button', { name: 'Ausweise drucken' }));
 		expect(drucke).toHaveBeenCalledWith([KLASSE_05A[0]]);
 	});
 });

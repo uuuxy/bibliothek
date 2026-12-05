@@ -70,6 +70,8 @@
 		{:else}
 			<Icon name="id_card" />
 		{/if}
-		{etikettModus ? 'Etiketten drucken' : 'Ausweise drucken'}
+		<!-- Karte oder Klebebogen legt das Design fest; gedruckt wird beide Male der Ausweis.
+		     „Etiketten“ heißen im Programm die Buch-Etiketten. -->
+		Ausweise drucken
 	</Button>
 </div>

@@ -6,9 +6,11 @@ import AusweisDruckSteuerung from './AusweisDruckSteuerung.svelte';
 // in einem zweiten Tab, bei einer um 2,5 s verzögerten Antwort gleich in Chromium, Firefox und
 // WebKit; wie „A4-Bogen drucken" in Etikettendruck.svelte.
 describe('AusweisDruckSteuerung: Drucken', () => {
+	// Der Knopf heißt auf dem Klebebogen wie bei der Karte: „Etiketten“ sind im Programm die
+	// Buch-Etiketten, und an der Leserdatei las sich der Knopf so, als druckte er die.
+	const name = 'Ausweise drucken';
 	for (const etikettModus of [true, false]) {
-		const name = etikettModus ? 'Etiketten drucken' : 'Ausweise drucken';
-		it(`${name}: nimmt bis zum Ende des Drucks keinen zweiten Klick an`, async () => {
+		it(`${etikettModus ? 'Klebebogen' : 'Karte'}: „${name}“ nimmt bis zum Ende des Drucks keinen zweiten Klick an`, async () => {
 			/** @type {() => void} */
 			let fertig = () => {};
 			const onDrucken = vi.fn(() => new Promise((weiter) => (fertig = () => weiter(undefined))));

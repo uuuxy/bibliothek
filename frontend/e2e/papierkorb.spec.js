@@ -42,8 +42,7 @@ test('Papierkorb: löschen mit Bestätigung, wiederherstellen, Schadensfall bloc
 	await page.getByRole('tab', { name: 'Stammdaten & Adresse' }).click();
 	await page.getByRole('button', { name: 'Schüler archivieren oder löschen' }).click();
 
-	// Tipp-Bestätigung: exakter Name als Sicherung gegen Versehen
-	await page.locator('#confirm-name').fill(`E2E Korb-${suffix}`);
+	// Kein Abtippen: Der Schritt lässt sich im Papierkorb zurücknehmen (LeserLoeschenDialog).
 	await page.getByRole('button', { name: 'In den Papierkorb' }).click();
 
 	// Papierkorb zeigt den Gelöschten, Wiederherstellen bringt ihn zurück
