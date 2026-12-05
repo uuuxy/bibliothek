@@ -2621,5 +2621,28 @@
 				"ecke": "rechts"
 			}
 		}
+	},
+	"doppelt": {
+		"bild": {
+			"name": "k-doppelt",
+			"b": 1114,
+			"h": 189
+		},
+		"stellen": {
+			"Nicht doppelt": {
+				"x": 71.82,
+				"y": 52.91,
+				"b": 10.71,
+				"h": 19.05,
+				"ecke": "rechts"
+			},
+			"Zusammenführen": {
+				"x": 83.25,
+				"y": 52.91,
+				"b": 13.16,
+				"h": 19.05,
+				"ecke": "rechts"
+			}
+		}
 	}
 }
