@@ -48,7 +48,7 @@
 				{#each g.items as p (p.key)}
 					{@const ungueltig = gewaehlt[p.key] && !betragGueltig(betraege[p.key])}
 					<div class="flex items-start gap-3 border-b border-outline-variant py-2 last:border-0">
-						<div class="pt-1">
+						<div class="flex pt-1">
 							<Kaestchen
 								bind:checked={gewaehlt[p.key]}
 								etikett=""
