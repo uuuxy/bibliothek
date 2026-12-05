@@ -15,7 +15,8 @@ verweisen die §-Angaben hin.
 ## Öffentliche Seiten — ohne Anmeldung
 
 - **Katalog** (`https://<schule>/katalog`): höchstens 50 Treffer; gibt es mehr, steht die
-  Gesamtzahl darüber. Je Titel stehen Cover und „N von M verfügbar“.
+  Gesamtzahl darüber. Vorn steht, wessen Titel mit den getippten Wörtern beginnt, wie an der
+  Ausleihe. Je Titel stehen Cover und „N von M verfügbar“.
 - **Monitor** (`https://<schule>/monitor`): Buch des Monats hat die meisten Ausleihen in 30 Tagen.
   Schulbücher kommen nicht vor, Klassensätze an Lehrkräfte zählen nicht. Die Folie _Heute_ nennt
   Stunden und Klassen des Tages; der Hinweis aus dem Plan ist dort für alle lesbar. Der Monitor
@@ -322,7 +323,8 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 ## Mein Portal (Kollegium)
 
 - **Reservieren & Melden:** Die Suche findet auch bestellte, noch nicht eingetroffene Bücher („N
-  bestellt“), höchstens 50 Treffer, die Gesamtzahl steht darüber. Unter „Keine Titel gefunden“ ist im
+  bestellt“), höchstens 50 Treffer, die Gesamtzahl steht darüber. Vorn steht, wessen Titel mit den
+  getippten Wörtern beginnt, wie an der Ausleihe. Unter „Keine Titel gefunden“ ist im
   Formular von „Problem melden“ das Gesuchte schon eingetragen.
 - **Schulbücher:** Gezählt wird nur, was als Lernmittel geführt ist; zusammengefasste Auflagen sind eine
   Zeile. Den **Schulzweig** pflegt die Bibliothek am Buch: Leer heißt „gilt für alle Zweige“, solche

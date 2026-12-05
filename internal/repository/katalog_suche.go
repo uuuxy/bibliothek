@@ -34,8 +34,9 @@ func SQLKollegiumSichtbar(titelAlias string) string {
 	return sqlTitelHatExemplar(titelAlias)
 }
 
-// FindeImKatalog liefert die Titel eines Katalogs alphabetisch, höchstens s.Grenze, und die
-// Zahl aller Treffer vor der Kappung. Ohne Suchtext und ohne Schlagwort ist die Antwort leer.
+// FindeImKatalog liefert die Titel eines Katalogs in der Ordnung der Ausleihe
+// (sqlTitelanfangZuerst), höchstens s.Grenze, und die Zahl aller Treffer vor der Kappung. Ohne
+// Suchtext und ohne Schlagwort ist die Antwort leer.
 //
 // Der öffentliche Katalog und der des Kollegiums suchen über diese eine Abfrage und
 // unterscheiden sich allein in s.Sichtbar. Von den Ausleihen liest sie nur, ob eine läuft;
@@ -48,9 +49,12 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		return []KatalogTreffer{}, 0, nil
 	}
 	bedingungen := []string{s.Sichtbar}
-	args := []any{}
+	// $1 trägt die Wörter für die Ordnung. Ohne Suchtext, nur mit einem Schlagwort, sind es keine,
+	// und es bleibt die Ordnung nach dem Titel.
+	args := []any{strings.Fields(s.Suchtext)}
+	woerterSQL, ordnung := sqlTitelanfangZuerst("bt", "$1")
 	if s.Suchtext != "" {
-		trifft, suchArgs := sqlTitelTrifft("bt", s.Suchtext, 1)
+		trifft, suchArgs := sqlTitelTrifft("bt", s.Suchtext, 2)
 		args = append(args, suchArgs...)
 		bedingungen = append(bedingungen, trifft)
 	}
@@ -59,7 +63,9 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		bedingungen = append(bedingungen, sqlTitelMitSchlagwort("bt", fmt.Sprintf("$%d", len(args))))
 	}
 
+	// Die Bausteine gehen über %s hinein: Ein '%' darin wäre als Formatstring ein Verb.
 	rows, err := q.Query(ctx, fmt.Sprintf(`
+		WITH %s
 		SELECT bt.id, bt.titel, COALESCE(bt.autor, ''), COALESCE(bt.isbn, ''),
 		       COALESCE(bt.cover_url, ''),
 		       `+sqlFilterVerfuegbar+` AS verfuegbar,
@@ -71,9 +77,9 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		LEFT JOIN ausleihen a ON a.exemplar_id = e.id AND a.rueckgabe_am IS NULL
 		WHERE %s
 		GROUP BY bt.id, bt.titel, bt.autor, bt.isbn, bt.cover_url
-		ORDER BY bt.titel COLLATE deutsch
+		ORDER BY %s
 		LIMIT %d`,
-		SQLExemplarImBestand, sqlFilterImZulauf, strings.Join(bedingungen, " AND "), s.Grenze), args...)
+		woerterSQL, SQLExemplarImBestand, sqlFilterImZulauf, strings.Join(bedingungen, " AND "), ordnung, s.Grenze), args...)
 	if err != nil {
 		return nil, 0, fmt.Errorf("katalog durchsuchen: %w", err)
 	}

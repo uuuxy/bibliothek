@@ -96,7 +96,8 @@ func TestKollegiumKatalog_ZeigtLernmittelUndBestellteTitel(t *testing.T) {
 	}
 	testdaten.LegeTitelMitSignaturAn(t, pool, "Probe Leertitel", "")
 
-	// Das Kollegium: Bücherei, Lernmittel und der bestellte Titel, alphabetisch.
+	// Das Kollegium: Bücherei, Lernmittel und der bestellte Titel; vorn, wessen Titel mit „Probe“
+	// beginnt, wie an der Ausleihe.
 	rec := katalogAnfrage(router, token, "/api/reservierungen/klassensatz/katalog?q=Probe")
 	var treffer []portal.KollegiumTitel
 	if err := json.Unmarshal(rec.Body.Bytes(), &treffer); err != nil || rec.Code != http.StatusOK {
@@ -106,16 +107,16 @@ func TestKollegiumKatalog_ZeigtLernmittelUndBestellteTitel(t *testing.T) {
 	for _, b := range treffer {
 		namen = append(namen, b.Titel)
 	}
-	if will := []string{"LMF-Probe Physik 9", "Probe Mondflug", "Probe Sternkarte"}; !slices.Equal(namen, will) {
+	if will := []string{"Probe Mondflug", "Probe Sternkarte", "LMF-Probe Physik 9"}; !slices.Equal(namen, will) {
 		t.Fatalf("Katalog des Kollegiums zeigt %q, erwartet %q", namen, will)
 	}
 	if gesamt := rec.Header().Get("X-Treffer-Gesamt"); gesamt != "3" {
 		t.Errorf("X-Treffer-Gesamt %q, erwartet 3", gesamt)
 	}
-	if b := treffer[2]; b.Gesamt != 0 || b.Verfuegbar != 0 || b.ImZulauf != 2 {
+	if b := treffer[1]; b.Gesamt != 0 || b.Verfuegbar != 0 || b.ImZulauf != 2 {
 		t.Errorf("bestellter Titel: gesamt %d, verfügbar %d, bestellt %d — erwartet 0, 0, 2", b.Gesamt, b.Verfuegbar, b.ImZulauf)
 	}
-	if b := treffer[0]; b.Gesamt != 1 || b.Verfuegbar != 1 || b.ImZulauf != 0 {
+	if b := treffer[2]; b.Gesamt != 1 || b.Verfuegbar != 1 || b.ImZulauf != 0 {
 		t.Errorf("Lernmittel im Regal: gesamt %d, verfügbar %d, bestellt %d — erwartet 1, 1, 0", b.Gesamt, b.Verfuegbar, b.ImZulauf)
 	}
 
