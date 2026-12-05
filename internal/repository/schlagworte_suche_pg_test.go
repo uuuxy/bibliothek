@@ -48,7 +48,7 @@ func TestSchlagwortSuche_ServerUndBrowserFindenDieselbenTitel(t *testing.T) {
 	amServer := func(muster string) []string {
 		t.Helper()
 		rows, err := pool.Query(ctx, `SELECT bt.titel FROM buecher_titel bt WHERE `+
-			sqlTitelUeberSchlagwort("bt", sqlLikeMuster("suchnorm($1::text)"))+` ORDER BY bt.titel`, muster)
+			sqlTitelUeberSchlagwort("bt", sqlEnthaelt(sqlLikeMuster("suchnorm($1::text)")))+` ORDER BY bt.titel`, muster)
 		if err != nil {
 			t.Fatalf("Bedingung %q: %v", muster, err)
 		}
@@ -66,7 +66,7 @@ func TestSchlagwortSuche_ServerUndBrowserFindenDieselbenTitel(t *testing.T) {
 		}
 		return titel
 	}
-	// Die Browser-Regel aus buecherSuchen (startseiten_api.js): ein Wort enthält den
+	// Die Browser-Regel aus buecherSuchen (titelsuche.js): ein Wort enthält den
 	// Suchbegriff, ohne Rücksicht auf Groß- und Kleinschreibung; Umlaute prüfen die gemeinsamen
 	// Fälle der Titelsuche.
 	imBrowser := func(muster string) []string {

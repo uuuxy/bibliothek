@@ -20,7 +20,7 @@
 	} from '../../../lib/components/buchakte/titelLoeschen.js';
 	import { hatUngespeichertes, titelFuerMaske } from '$lib/buch_speichern.js';
 	import { erstelleTitelListe, ladeNachWechsel } from '$lib/titelListe.svelte.js';
-	import { buecherSuchen } from '$lib/startseiten_api.js';
+	import { buecherSuchen } from '$lib/titelsuche.js';
 	import { hatRecht } from '../../../lib/menue.js';
 	import { authStore } from '../../../lib/stores/authStore.svelte.js';
 	import { uiStore } from '../../../lib/stores/uiStore.svelte.js';

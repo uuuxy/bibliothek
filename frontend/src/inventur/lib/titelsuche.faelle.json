@@ -1,5 +1,5 @@
 {
-	"_zweck": "Geteilte Fälle der Titelsuche: buecherSuchen im Browser (startseiten_api.js) und die Bedingung am Server (internal/repository/titelsuche.go) finden zu jeder Suche dieselben Titel. Die Kürzel beider Seiten müssen der Liste hier gleichen.",
+	"_zweck": "Geteilte Fälle der Titelsuche: buecherSuchen im Browser (titelsuche.js) und die Bedingung am Server (internal/repository/titelsuche.go) finden zu jeder Suche dieselben Titel. Die Kürzel beider Seiten müssen der Liste hier gleichen. Wo ein Fall eine reihenfolge nennt, ordnen beide Seiten die Treffer so: vorn, wessen Titel mit den meisten eingegebenen Wörtern beginnt, sonst nach dem Titel.",
 	"kuerzel": {
 		"powi": "politik",
 		"mathe": "mathematik",
@@ -88,13 +88,85 @@
 			"jahrgang_von": null,
 			"jahrgang_bis": null,
 			"schlagworte": []
+		},
+		{
+			"id": "redline1",
+			"titel": "Red Line 1",
+			"autor": "",
+			"subject": "",
+			"isbn": "",
+			"signatur": "Englisch / Red",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": []
+		},
+		{
+			"id": "redline2",
+			"titel": "Red Line 2",
+			"autor": "",
+			"subject": "",
+			"isbn": "",
+			"signatur": "Englisch 1 / Red",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": []
+		},
+		{
+			"id": "redline6",
+			"titel": "Red Line 6",
+			"autor": "",
+			"subject": "",
+			"isbn": "",
+			"signatur": "Englisch 10 / Red",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": []
+		},
+		{
+			"id": "action",
+			"titel": "Action USA 4 zu Red Line 4",
+			"autor": "",
+			"subject": "",
+			"isbn": "",
+			"signatur": "DVD 123",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": []
+		},
+		{
+			"id": "blueline",
+			"titel": "Blue Line Red Line 1",
+			"autor": "",
+			"subject": "",
+			"isbn": "",
+			"signatur": "Englisch / Blu",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": []
 		}
 	],
 	"faelle": [
 		{
 			"fall": "leer: alle",
 			"suche": "",
-			"treffer": ["mathe7", "raeuber", "atlas", "prozent", "biber", "mathelive"]
+			"treffer": [
+				"mathe7",
+				"raeuber",
+				"atlas",
+				"prozent",
+				"biber",
+				"mathelive",
+				"redline1",
+				"redline2",
+				"redline6",
+				"action",
+				"blueline"
+			]
 		},
 		{ "fall": "Kürzel und Jahrgang", "suche": "mathe 7", "treffer": ["mathe7"] },
 		{
@@ -151,6 +223,18 @@
 			"fall": "ein Wort trifft nicht über zwei Felder hinweg",
 			"suche": "räuberfriedrich",
 			"treffer": []
+		},
+		{
+			"fall": "Zahl nur als ganze Zahl, auch in der Signatur; vorn, wessen Titel mit einem Wort beginnt",
+			"suche": "red line 1",
+			"treffer": ["redline1", "redline2", "blueline"],
+			"reihenfolge": ["redline1", "redline2", "blueline"]
+		},
+		{ "fall": "eine Zahl trifft nicht in einer längeren", "suche": "12", "treffer": [] },
+		{
+			"fall": "ganze Zahl in der Signatur oder Jahrgang in der Spanne",
+			"suche": "10",
+			"treffer": ["atlas", "redline6"]
 		}
 	]
 }

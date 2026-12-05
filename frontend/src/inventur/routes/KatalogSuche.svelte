@@ -19,7 +19,8 @@
 	import Button from '../../lib/components/ui/Button.svelte';
 	import { hatRecht } from '../../lib/menue.js';
 	import { authStore } from '../../lib/stores/authStore.svelte.js';
-	import { buecherLaden, buecherSuchen, buecherJeBuch } from '$lib/startseiten_api.js';
+	import { buecherLaden, buecherJeBuch } from '$lib/startseiten_api.js';
+	import { buecherSuchen } from '$lib/titelsuche.js';
 	import { gewaehlteBuecher, schalteAuswahlUm, waehleAlle } from '$lib/buecherAuswahl.svelte.js';
 	import {
 		erzeugeExemplarFrage,

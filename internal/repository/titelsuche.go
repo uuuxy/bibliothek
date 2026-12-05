@@ -12,7 +12,7 @@ import (
 
 // Die Titelsuche des Programms ist eine Regel: Jedes Wort der Eingabe muss den Titel in einem
 // Feld treffen, Groß- und Kleinschreibung und Umlaute zählen nicht (suchnorm). Zwilling von
-// buecherSuchen im Medienkatalog (frontend/src/inventur/lib/startseiten_api.js); beide prüfen
+// buecherSuchen im Medienkatalog (frontend/src/inventur/lib/titelsuche.js); beide prüfen
 // die Fälle in frontend/src/inventur/lib/titelsuche.faelle.json.
 
 // titelKuerzel nennt zu einem ganzen Suchwort seine Langform: „mathe“ sucht auch „mathematik“.
@@ -117,11 +117,11 @@ func sqlTitelTrifft(alias, eingabe string, start int) (string, []any) {
 	for _, w := range woerter {
 		platz := fmt.Sprintf("$%d::text", start+len(args))
 		args = append(args, w.wort)
-		felder := sqlTextfelderEnthalten(alias, sqlLikeMuster("suchnorm("+platz+")"))
+		felder := sqlTextfelderTreffen(alias, sqlWortVergleich(w.wort, platz))
 		if w.langform != "" {
 			langPlatz := fmt.Sprintf("$%d::text", start+len(args))
 			args = append(args, w.langform)
-			felder = append(felder, sqlTextfelderEnthalten(alias, sqlLikeMuster("suchnorm("+langPlatz+")"))...)
+			felder = append(felder, sqlTextfelderTreffen(alias, sqlWortVergleich(w.langform, langPlatz))...)
 		}
 		// Ein Stück der ISBN, Bindestriche zählen auf keiner Seite.
 		if !w.istJahrgang && strings.ReplaceAll(w.wort, "-", "") != "" {
@@ -148,16 +148,41 @@ func sqlTitelTrifft(alias, eingabe string, start int) (string, []any) {
 	return bedingung, args
 }
 
-// sqlTextfelderEnthalten liefert die Bedingungen „Titel, Autor, Fach, Signatur oder ein
-// Schlagwort enthält das Muster“; muster ist ein Suchwort nach suchnorm als LIKE-Teilstring.
+// sqlTextfelderTreffen liefert die Bedingungen „Titel, Autor, Fach, Signatur oder ein
+// Schlagwort trifft das Suchwort“; vergleich ist sqlEnthaelt oder sqlEnthaeltZahl.
 // Die vier Felder stehen schon normalisiert in suchtext (Migration 186): suchnorm je Feld und
 // Titel kostete jede Suche rund 40 ms. Ein Suchwort enthält keinen Zeilenumbruch, den Trenner
 // der Felder, und trifft deshalb nie über zwei Felder hinweg.
-func sqlTextfelderEnthalten(alias, muster string) []string {
+func sqlTextfelderTreffen(alias, vergleich string) []string {
 	return []string{
-		alias + ".suchtext LIKE '%' || " + muster + " || '%'",
-		sqlTitelUeberSchlagwort(alias, muster),
+		alias + ".suchtext " + vergleich,
+		sqlTitelUeberSchlagwort(alias, vergleich),
 	}
+}
+
+// ganzeZahl ist ein Suchwort nur aus Ziffern. Es trifft im Text nur als ganze Zahl: „1“ steht
+// sonst in „10“, „123“ und jeder Jahreszahl, und „red line 1“ fände jeden Band der Reihe.
+var ganzeZahl = regexp.MustCompile(`^[0-9]+$`)
+
+// sqlWortVergleich ist der Vergleich eines Suchworts im Parameter platz mit einem Textfeld nach
+// suchnorm: ein Wort aus ganzeZahl als ganze Zahl, jedes andere als Teilstring.
+func sqlWortVergleich(wort, platz string) string {
+	if ganzeZahl.MatchString(wort) {
+		return sqlEnthaeltZahl(platz)
+	}
+	return sqlEnthaelt(sqlLikeMuster("suchnorm(" + platz + ")"))
+}
+
+// sqlEnthaelt ist der Vergleich „enthält das Muster“; muster ist ein Suchwort nach suchnorm als
+// wörtlicher LIKE-Teilstring (sqlLikeMuster).
+func sqlEnthaelt(muster string) string {
+	return "LIKE '%' || " + muster + " || '%'"
+}
+
+// sqlEnthaeltZahl ist der Vergleich „enthält die Zahl, ohne Ziffer davor oder dahinter“ für ein
+// Wort aus ganzeZahl. Es besteht nur aus Ziffern und ist im regulären Ausdruck deshalb wörtlich.
+func sqlEnthaeltZahl(platz string) string {
+	return "~ ('(^|[^0-9])' || " + platz + " || '([^0-9]|$)')"
 }
 
 // sqlISBNInFormen ist die Bedingung „die ISBN des Titels ist eine der Schreibweisen im

@@ -26,15 +26,14 @@ const sqlWortZumTitel = `schlagworte sw
 		JOIN titel_schlagworte tsw ON tsw.schlagwort_id = coalesce(sw.verweis_auf, sw.id)`
 
 // sqlTitelUeberSchlagwort ist die Bedingung „ein Schlagwort des Titels oder ein Verweis
-// darauf enthält das Muster". Verglichen wird wie bei Titel und Autor: Teilstring nach
-// suchnorm. muster ist der SQL-Ausdruck eines Suchworts nach suchnorm, als wörtlicher
-// LIKE-Teilstring (sqlLikeMuster) — derselbe, den sqlTitelTrifft für Titel und Autor einsetzt.
+// darauf trifft das Suchwort". vergleich ist derselbe Vergleich, den sqlTitelTrifft für Titel
+// und Autor einsetzt (sqlEnthaelt, sqlEnthaeltZahl); er steht hinter suchnorm des Schlagworts.
 //
 // Die Unterabfrage hängt nicht vom Titel ab; Postgres rechnet sie einmal je Suche und
 // prüft jeden Titel gegen die gehashte Menge.
-func sqlTitelUeberSchlagwort(titelAlias, muster string) string {
+func sqlTitelUeberSchlagwort(titelAlias, vergleich string) string {
 	return titelAlias + `.id IN (SELECT tsw.titel_id FROM ` + sqlWortZumTitel +
-		` WHERE suchnorm(sw.wort) LIKE '%' || ` + muster + ` || '%')`
+		` WHERE suchnorm(sw.wort) ` + vergleich + `)`
 }
 
 // sqlTitelMitSchlagwort ist die Bedingung „der Titel trägt das Wort mit dieser Kennung" —
