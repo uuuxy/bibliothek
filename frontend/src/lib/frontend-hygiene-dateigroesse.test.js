@@ -22,7 +22,7 @@ const BESTAND = {
 	'src/lib/designer/ausweisVorlagen.js': 436,
 	'src/lib/designer/idDesignerStore.svelte.js': 517,
 	'src/lib/components/lmfplan/lmfplanDienst.js': 371,
-	'src/lib/components/lmfplan/lmfplanPlaner.svelte.js': 227,
+	'src/lib/components/lmfplan/lmfplanPlaner.svelte.js': 224,
 	'src/lib/menue.js': 220,
 	'src/lib/stores/authStore.svelte.js': 348,
 	'src/lib/stores/bestellStore.svelte.js': 486,
