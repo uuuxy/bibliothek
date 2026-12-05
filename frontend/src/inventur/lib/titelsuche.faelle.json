@@ -148,6 +148,18 @@
 			"jahrgang_von": null,
 			"jahrgang_bis": null,
 			"schlagworte": []
+		},
+		{
+			"id": "werkheft",
+			"titel": "Werkstattheft",
+			"autor": "",
+			"subject": "",
+			"isbn": "",
+			"signatur": "WERK 02",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": []
 		}
 	],
 	"faelle": [
@@ -165,7 +177,8 @@
 				"redline2",
 				"redline6",
 				"action",
-				"blueline"
+				"blueline",
+				"werkheft"
 			]
 		},
 		{ "fall": "Kürzel und Jahrgang", "suche": "mathe 7", "treffer": ["mathe7"] },
@@ -235,6 +248,14 @@
 			"fall": "ganze Zahl in der Signatur oder Jahrgang in der Spanne",
 			"suche": "10",
 			"treffer": ["atlas", "redline6"]
-		}
+		},
+		{
+			"fall": "eine führende Null zählt nicht",
+			"suche": "2",
+			"treffer": ["redline2", "werkheft"]
+		},
+		{ "fall": "führende Null in der Suche", "suche": "red line 02", "treffer": ["redline2"] },
+		{ "fall": "führende Null vor einer längeren Zahl", "suche": "0123", "treffer": ["action"] },
+		{ "fall": "eine Null ist keine leere Zahl", "suche": "werk 0", "treffer": [] }
 	]
 }

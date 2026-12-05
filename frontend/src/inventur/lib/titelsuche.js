@@ -86,7 +86,8 @@ export function buecherSuchen(buecherArray, searchQuery) {
  */
 function trifftText(term) {
 	if (/^[0-9]+$/.test(term)) {
-		return (feld) => typeof feld === 'string' && zahlenIn(feld).includes(term);
+		const zahl = ohneFuehrendeNullen(term);
+		return (feld) => typeof feld === 'string' && zahlenIn(feld).includes(zahl);
 	}
 	const lang = suchSynonyme.get(term);
 	const normen = lang ? [suchnorm(term), suchnorm(lang)] : [suchnorm(term)];
@@ -127,8 +128,16 @@ function normiert(text) {
 /** @param {unknown} feld @param {string} norm */
 const enthaelt = (feld, norm) => typeof feld === 'string' && normiert(feld).includes(norm);
 
-/** Die ganzen Zahlen eines Texts nach suchnorm: „Englisch 10 / Red“ enthält die 10, nicht die 1. */
-const zahlenIn = (/** @type {string} */ text) => normiert(text).split(/[^0-9]+/);
+/**
+ * Die ganzen Zahlen eines Texts nach suchnorm: „Englisch 10 / Red“ enthält die 10, nicht die 1.
+ * Führende Nullen zählen nicht: „Heft 02“ enthält die 2 (sqlEnthaeltZahl am Server).
+ */
+const zahlenIn = (/** @type {string} */ text) =>
+	normiert(text)
+		.split(/[^0-9]+/)
+		.map(ohneFuehrendeNullen);
+
+const ohneFuehrendeNullen = (/** @type {string} */ zahl) => zahl.replace(/^0+(?=[0-9])/, '');
 
 /**
  * Trifft der Begriff das Buch in mindestens einem Feld?
