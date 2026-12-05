@@ -7,7 +7,7 @@
 // Die Umgebung ist die richtige Stelle, nicht jede Testdatei für sich: Das hielte nur,
 // solange jeder neue Test davon weiß. Wer eine Komponente rendert, soll nicht wissen
 // müssen, wo jsdom Lücken hat.
-import { vi } from 'vitest';
+import { afterAll, vi } from 'vitest';
 
 if (!Element.prototype.scrollIntoView) {
 	Element.prototype.scrollIntoView = vi.fn();
@@ -40,3 +40,32 @@ if (!globalThis.ResizeObserver) {
 		disconnect = vi.fn();
 	};
 }
+
+// Ein Zeitgeber, der beim Ende einer Testdatei noch aussteht, feuert nach dem Abbau von jsdom und
+// greift ins Leere: „document is not defined“ färbt den ganzen Lauf rot und nennt die Testdatei, in
+// der es zufällig geschah. Eine Regel je Testdatei hielte nur, solange jede davon weiß; ein Store
+// kommt auch mittelbar in den Test (über uiStore.beimWechselZurTheke). Deshalb räumt die Umgebung
+// nach der letzten Prüfung einer Datei alle offenen echten Zeitgeber ab.
+const offeneZeitgeber = new Set();
+const echtesSetTimeout = globalThis.setTimeout;
+const echtesClearTimeout = globalThis.clearTimeout;
+globalThis.setTimeout = /** @type {any} */ (
+	(/** @type {Function} */ rueckruf, /** @type {number} */ ms, /** @type {any[]} */ ...werte) => {
+		const handle = echtesSetTimeout(() => {
+			offeneZeitgeber.delete(handle);
+			rueckruf(...werte);
+		}, ms);
+		offeneZeitgeber.add(handle);
+		return handle;
+	}
+);
+globalThis.clearTimeout = /** @type {any} */ (
+	(/** @type {any} */ handle) => {
+		offeneZeitgeber.delete(handle);
+		echtesClearTimeout(handle);
+	}
+);
+afterAll(() => {
+	for (const handle of offeneZeitgeber) echtesClearTimeout(handle);
+	offeneZeitgeber.clear();
+});
