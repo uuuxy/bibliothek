@@ -60,6 +60,14 @@ describe('LeserLoeschenDialog: Ehemalige mit Büchern', () => {
 		expect(JSON.parse(optionen.body)).toEqual({ ids: [ida.id], verlust: true });
 	});
 
+	it('nennt ein Gerät ein Gerät, nicht ein Buch', () => {
+		const screen = zeige({ ...ida, entliehene_buecher: [{ ist_geraet: true }] });
+		expect(screen.getByText('Noch ausgeliehen: 1 Gerät')).toBeTruthy();
+		expect(
+			screen.getByLabelText('Auch diesen Eintrag löschen und das Gerät als Verlust ausbuchen')
+		).toBeTruthy();
+	});
+
 	it('sperrt das Kästchen ohne „Leserdatei: Sonderrechte“ und nennt das Recht', () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['delete_students'] };
 		const screen = zeige(ida);

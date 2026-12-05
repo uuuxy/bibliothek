@@ -1062,8 +1062,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   und der ist ein Schreiben an Erziehungsberechtigte; er braucht Klasse und Anschrift, die von einer Lehrkraft
   nirgends stehen. Ersatz von einer Lehrkraft zu verlangen ist Sache der Schulleitung gegenüber dem Dienstherrn
   und dort auch nur bei Vorsatz oder grober Fahrlässigkeit.
-- **Auch beim Löschen eines Ehemaligen samt Büchern entsteht keine Forderung** (§8.2): Wer ihn löscht,
-  schreibt die Bücher ab, statt sie zu fordern; gebucht wird, was den Bestand angeht.
+- **Auch beim Löschen eines Ehemaligen samt Büchern oder Geräten entsteht keine Forderung** (§8.2): Wer
+  ihn löscht, schreibt sie ab, statt sie zu fordern; gebucht wird, was den Bestand angeht.
 - **Gelöscht ist gelöscht, auch im Bescheid:** Wer einen Titel löscht, nimmt die Forderungen
   seiner Exemplare mit, auch eine, die schon in einem Schadensersatz-Bescheid steht; „Verluste
   endgültig löschen" nach der Inventur nimmt die bezahlten und stornierten mit. Der Bescheid behält

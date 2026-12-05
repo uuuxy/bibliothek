@@ -71,8 +71,23 @@ describe('baueEhemaligeFrage', () => {
 			'Auch diesen Eintrag löschen und das Buch als Verlust ausbuchen'
 		);
 		expect(frage.zusatz?.nachsatz).toBe(
-			'Der Eintrag bleibt unter „Ehemalige“, bis die Bücher zurück sind'
+			'Der Eintrag bleibt unter „Ehemalige“, bis das Buch zurück ist'
 		);
+	});
+
+	it('nennt ein Gerät ein Gerät, nicht ein Buch', () => {
+		const geraet = { ...zeile('7', 'Lea', 1), geraete_count: 1 };
+		expect(baueEhemaligeFrage([geraet], true).zusatz).toMatchObject({
+			hinweis: 'Noch ausgeliehen: 1 Gerät',
+			nachsatz: 'Der Eintrag bleibt unter „Ehemalige“, bis das Gerät zurück ist',
+			kaestchen: 'Auch diesen Eintrag löschen und das Gerät als Verlust ausbuchen'
+		});
+		expect(baueEhemaligeFrage([SECHS[0], geraet, SECHS[2]], true).zusatz).toMatchObject({
+			hinweis: '2 von ihnen haben noch Bücher und ein Gerät:',
+			liste: ['Ida Test aus der 07A: 2 Bücher', 'Lea Test aus der 07A: 1 Gerät'],
+			nachsatz: 'Sie bleiben unter „Ehemalige“, bis ihre Bücher und ihr Gerät zurück sind',
+			kaestchen: 'Auch diese 2 löschen und ihre 2 Bücher und 1 Gerät als Verlust ausbuchen'
+		});
 	});
 });
 
