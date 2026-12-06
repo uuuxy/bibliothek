@@ -60,7 +60,7 @@ func TestAussonderungSetztBeideSpalten(t *testing.T) {
 // nimmt sqlStempelJetzt oder sqlStempelVor. Ein rohes CURRENT_TIMESTAMP ist der Beginn der
 // Transaktion und setzt den Stempel zurück, wenn sie vor der letzten Bewegung begann; der Trigger
 // greift dann nicht, weil der Schreiber den Stempel selbst gesetzt hat.
-func TestBewegungsstempelNurUeberSqlStempel(t *testing.T) {
+func TestBewegungsstempelNurUeberSQLStempel(t *testing.T) {
 	zuweisung := regexp.MustCompile(`letzte_bewegung_am\s*=\s*([^\n]{0,40})`)
 	ueberStempel := regexp.MustCompile("^[`\"]\\s*\\+\\s*sqlStempel(?:Vor|Jetzt)\\b")
 
