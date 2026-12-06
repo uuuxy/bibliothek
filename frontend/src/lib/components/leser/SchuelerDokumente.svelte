@@ -39,6 +39,16 @@
 	// zweiter Klick vor der Antwort öffnete einen zweiten Tab und zählte eine zweite Auskunft.
 	let auskunftLaedt = $state(false);
 
+	// Warum „Ersatzforderung“ grau ist, sonst leer. Stehen alle offenen Forderungen auf einem Bescheid,
+	// druckte sie keine Zeile (internal/api/schaden/rechnung.go); die Akte zählt nach derselben Regel.
+	const sperrgrund = $derived.by(() => {
+		if (!leser.has_open_damages)
+			return 'Kein offener Schadensfall: Eine Ersatzforderung gibt es erst, wenn ein Schaden erfasst ist';
+		if (leser.offene_forderungen?.ohne_bescheid === 0)
+			return 'Die offenen Forderungen stehen auf einem Schadensersatz-Bescheid. Dafür gilt der Bescheid, keine Ersatzforderung.';
+		return '';
+	});
+
 	async function zeigeDsgvoAuskunft() {
 		if (auskunftLaedt) return;
 		auskunftLaedt = true;
@@ -84,17 +94,8 @@
      also im Code und erreichte genau in dem Zustand niemanden, in dem man sie
      braucht: wenn der Knopf grau ist und man wissen will, warum. Der Umschlag
      fängt das Ereignis ab, das der graue Knopf durchlässt. -->
-	<span
-		class="inline-flex"
-		data-tip={!leser.has_open_damages
-			? 'Kein offener Schadensfall: Eine Ersatzforderung gibt es erst, wenn ein Schaden erfasst ist'
-			: 'Ersatzforderung über offene Schäden drucken'}
-	>
-		<Button
-			variant="secondary"
-			onclick={zeigeRechnung}
-			disabled={rechnungLaedt || !leser.has_open_damages}
-		>
+	<span class="inline-flex" data-tip={sperrgrund || 'Ersatzforderung über offene Schäden drucken'}>
+		<Button variant="secondary" onclick={zeigeRechnung} disabled={rechnungLaedt || !!sperrgrund}>
 			{#if rechnungLaedt}{@render spinner()}{:else}<Icon name="warning" class="text-error" />{/if}
 			Ersatzforderung
 		</Button>

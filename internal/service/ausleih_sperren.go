@@ -110,7 +110,7 @@ func sperrgrund(leser *repository.Leser, ersatz string) string {
 func pruefeHinweise(ctx context.Context, q repository.Datenbank, leserID string, uebergehen bool) (sperrLage, error) {
 	var lage sperrLage
 
-	offen, _, err := repository.ZaehleOffeneSchaeden(ctx, q, leserID)
+	offen, _, _, err := repository.ZaehleOffeneSchaeden(ctx, q, leserID)
 	if err != nil {
 		return sperrLage{}, err
 	}

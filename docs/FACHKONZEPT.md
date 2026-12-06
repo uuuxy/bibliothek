@@ -1059,7 +1059,9 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
 - **Eine Forderung entsteht, wenn jemand in der Leserakte ein verliehenes Buch als verloren oder
   beschädigt meldet** („Verlust oder Schaden melden“, `POST /api/damage/report`, Recht `edit_students`).
   Die Inventur legt keine an, sie bucht nur Bücher aus dem Regal aus (§6). Offene Forderungen halten
-  die DSGVO-Löschung eines Schülers auf und lassen sich als PDF-Rechnung drucken.
+  die DSGVO-Löschung eines Schülers auf und lassen sich als PDF-Rechnung drucken („Ersatzforderung“
+  in der Akte), soweit sie auf keinem Bescheid stehen: Für die übrigen gilt der Bescheid, und stehen
+  alle darauf, ist der Knopf gesperrt.
 - **Gegen einen Kollegen entsteht KEINE Forderung.** „Verlust oder Schaden melden" steht in seiner
   Akte und bucht, was den Bestand angeht — das Exemplar wird ausgesondert, die Ausleihe endet, eine Vormerkung
   darauf wird gelöst —, aber ohne Schadensfall. Grund: Der Weg einer Forderung endet im Schadensersatz-Bescheid,

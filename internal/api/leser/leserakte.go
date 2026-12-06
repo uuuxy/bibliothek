@@ -78,8 +78,11 @@ type leserakteAntwort struct {
 
 // offeneForderungen sind Anzahl und Summe der unbezahlten Forderungen eines Lesers.
 type offeneForderungen struct {
-	Anzahl int         `json:"anzahl"`
-	Summe  betrag.Cent `json:"summe"`
+	Anzahl int `json:"anzahl"`
+	// OhneBescheid zählt, was eine Ersatzforderung druckt; steht jede offene Forderung auf einem
+	// Bescheid, ist der Knopf „Ersatzforderung“ gesperrt.
+	OhneBescheid int         `json:"ohne_bescheid"`
+	Summe        betrag.Cent `json:"summe"`
 }
 
 // Leserakte liefert die Akte eines Lesers: Stammdaten, die Adresse des Ausweisfotos, falls
@@ -129,7 +132,7 @@ func (t *Tueren) gibLeserakte(w http.ResponseWriter, r *http.Request, leserAbfra
 
 	// 3.5 Offene Forderungen. Ein Fehler bricht ab: „nichts offen" wäre sonst eine Auskunft,
 	// die niemand geprüft hat.
-	anzahl, summe, err := leserAbfragen.ZaehleOffeneSchaeden(ctx, leser.ID)
+	anzahl, ohneBescheid, summe, err := leserAbfragen.ZaehleOffeneSchaeden(ctx, leser.ID)
 	if err != nil {
 		return apierrors.Internal("Fehler beim Laden der offenen Forderungen", err)
 	}
@@ -159,7 +162,7 @@ func (t *Tueren) gibLeserakte(w http.ResponseWriter, r *http.Request, leserAbfra
 		Geburtsdatum:       leser.Geburtsdatum,
 		LUSDID:             leser.LUSDID,
 		HatOffeneSchaeden:  anzahl > 0,
-		OffeneForderungen:  offeneForderungen{Anzahl: anzahl, Summe: summe},
+		OffeneForderungen:  offeneForderungen{Anzahl: anzahl, OhneBescheid: ohneBescheid, Summe: summe},
 		IstVonHandGesperrt: leser.IstVonHandGesperrt,
 		Sperrgrund:         leser.Sperrgrund,
 		Strasse:            leser.Strasse,

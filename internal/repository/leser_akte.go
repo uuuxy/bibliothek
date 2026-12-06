@@ -48,15 +48,18 @@ func (a *LeserAbfragen) HatFoto(ctx context.Context, leserID string) (bool, erro
 // ZaehleOffeneSchaeden zählt die unbezahlten Forderungen eines Lesers aus jedem Topf und nennt ihre
 // Summe. Ein Storno setzt ist_bezahlt mit, die eine Bedingung deckt beides. Die Akte und der
 // Hinweis an der Theke (service.pruefeHinweise) fragen beide hier, damit sie dieselbe Zahl nennen.
-func ZaehleOffeneSchaeden(ctx context.Context, q Datenbank, leserID string) (anzahl int, summe betrag.Cent, err error) {
-	err = q.QueryRow(ctx,
-		`SELECT COUNT(*), COALESCE(SUM(betrag), 0) FROM schadensfaelle WHERE schueler_id = $1 AND ist_bezahlt = false`,
-		leserID).Scan(&anzahl, &summe)
-	return anzahl, summe, err
+// ohneBescheid zählt davon, was eine Ersatzforderung druckt (LadeOffeneForderungenOhneBescheid).
+func ZaehleOffeneSchaeden(ctx context.Context, q Datenbank, leserID string) (anzahl, ohneBescheid int, summe betrag.Cent, err error) {
+	err = q.QueryRow(ctx, `
+		SELECT COUNT(*), COUNT(*) FILTER (WHERE bescheid_id IS NULL), COALESCE(SUM(betrag), 0)
+		  FROM schadensfaelle WHERE schueler_id = $1 AND ist_bezahlt = false`,
+		leserID).Scan(&anzahl, &ohneBescheid, &summe)
+	return anzahl, ohneBescheid, summe, err
 }
 
-// ZaehleOffeneSchaeden zählt die unbezahlten Forderungen des Lesers und nennt ihre Summe.
-func (a *LeserAbfragen) ZaehleOffeneSchaeden(ctx context.Context, leserID string) (int, betrag.Cent, error) {
+// ZaehleOffeneSchaeden zählt die unbezahlten Forderungen des Lesers, davon die auf keinem Bescheid,
+// und nennt ihre Summe.
+func (a *LeserAbfragen) ZaehleOffeneSchaeden(ctx context.Context, leserID string) (anzahl, ohneBescheid int, summe betrag.Cent, err error) {
 	return ZaehleOffeneSchaeden(ctx, a.db, leserID)
 }
 

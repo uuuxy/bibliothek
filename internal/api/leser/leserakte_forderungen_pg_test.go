@@ -91,6 +91,10 @@ func TestProfilNenntOffeneForderungen(t *testing.T) {
 		if !p.HatOffeneSchaeden {
 			t.Error("has_open_damages ist false, obwohl zwei Forderungen offen sind")
 		}
+		// Keine der beiden steht auf einem Bescheid: Die Ersatzforderung druckt beide.
+		if p.OffeneForderungen.OhneBescheid != 2 {
+			t.Errorf("ohne_bescheid = %d, erwartet 2", p.OffeneForderungen.OhneBescheid)
+		}
 	})
 
 	// Ohne Zeile liefert SUM in Postgres NULL — die Akte muss trotzdem laden.
