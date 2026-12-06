@@ -63,6 +63,10 @@ func NewBescheidAbfragen(pool db.Pool) *BescheidAbfragen {
 // und Storno über die Forderung laufen und nicht über den Brief.
 const bescheidHatOffenePosition = `EXISTS (SELECT 1 FROM schadensfaelle fo WHERE fo.bescheid_id = b.id AND fo.ist_bezahlt = false)`
 
+// bescheidStatus ist der Zustand des Briefs b, wie ihn jeder Leseweg nennt: Akte, Mahnwesen
+// und die Auskunft nach Art. 15 DSGVO. Die Spalte allein sagte bei einem bezahlten Brief „offen".
+const bescheidStatus = `CASE WHEN b.status = 'offen' AND NOT ` + bescheidHatOffenePosition + ` THEN 'erledigt' ELSE b.status END`
+
 // sqlSchulHeute ist der heutige Kalendertag in der Zeitzone der Schule, in SQL gebildet.
 // CURRENT_DATE rechnet in der Zeitzone der Sitzung (im Image UTC) und nennt bis 2 Uhr Berliner
 // Zeit noch den Vortag.
@@ -86,7 +90,7 @@ const bescheidSpalten = `
 	b.id, b.schueler_id, coalesce(s.vorname || ' ' || s.nachname, ''), coalesce(s.klasse, ''),
 	b.mittel, b.referenznummer, b.kassenjahr, b.laufende_nr, b.brief_datum, b.frist_bis,
 	b.gesamtbetrag,
-	CASE WHEN b.status = 'offen' AND NOT ` + bescheidHatOffenePosition + ` THEN 'erledigt' ELSE b.status END,
+	` + bescheidStatus + `,
 	b.uebergeben_am, b.letzter_druck_am,
 	` + bescheidFristAbgelaufen + `,
 	b.rueckgabe_nach_uebergabe,

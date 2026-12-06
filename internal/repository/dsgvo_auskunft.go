@@ -226,10 +226,10 @@ type DSGVOBescheidZeile struct {
 // Person.
 func LadeDSGVOBescheide(ctx context.Context, q Datenbank, id string) ([]DSGVOBescheidZeile, error) {
 	return sammle(ctx, q, `
-		SELECT referenznummer, brief_datum, frist_bis, gesamtbetrag::text, status
-		FROM schadensersatz_bescheide
-		WHERE schueler_id = $1
-		ORDER BY brief_datum DESC`, func(r pgx.Rows) (DSGVOBescheidZeile, error) {
+		SELECT b.referenznummer, b.brief_datum, b.frist_bis, b.gesamtbetrag::text, `+bescheidStatus+`
+		FROM schadensersatz_bescheide b
+		WHERE b.schueler_id = $1
+		ORDER BY b.brief_datum DESC`, func(r pgx.Rows) (DSGVOBescheidZeile, error) {
 		var b DSGVOBescheidZeile
 		return b, r.Scan(&b.Referenznummer, &b.BriefDatum, &b.FristBis, &b.Gesamtbetrag, &b.Status)
 	}, id)
