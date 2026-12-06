@@ -62,11 +62,15 @@ func (a *InventurAbfragen) LadeVerluste(ctx context.Context, laufID string) ([]I
 // bei der Schulaufsicht liegt. Die Transaktion gehört dem Rufer, damit Umlauf, Bericht und
 // Eintrag zusammen gelten.
 func (a *InventurAbfragen) MarkiereVerlustAlsGefunden(ctx context.Context, exemplarID, bearbeiterID string) (bool, RueckkehrBefund, error) {
+	// FOR UPDATE: HoleExemplarZurueck prüft den Stand nicht mehr. Ändert ein anderer Platz das
+	// Exemplar zugleich (gesperrt in der Buchakte, ein zweiter Klick auf „Gefunden"), wartet die
+	// Abfrage und prüft die Bedingung danach an der neuen Zeile.
 	var barcode, titel string
 	err := a.db.QueryRow(ctx,
 		`SELECT e.barcode_id, t.titel FROM buecher_exemplare e
 		 JOIN buecher_titel t ON t.id = e.titel_id
-		 WHERE e.id = $1 AND e.ist_ausgesondert = true AND e.aussonderung_grund = 'VERLUST'`,
+		 WHERE e.id = $1 AND e.ist_ausgesondert = true AND e.aussonderung_grund = 'VERLUST'
+		 FOR UPDATE OF e`,
 		exemplarID,
 	).Scan(&barcode, &titel)
 	if errors.Is(err, pgx.ErrNoRows) {
