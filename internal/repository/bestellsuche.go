@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -22,16 +23,21 @@ type BestellsucheTreffer struct {
 
 // FindeTitelZumBestellen durchsucht den eigenen Katalog mit der Titelsuche des Programms
 // (sqlTitelTrifft) und liefert höchstens 50 Treffer; vorn steht, was der Volltext am besten
-// trifft. Anders als die Suche der Theke nennt sie auch einen Titel ohne Exemplar: Der lässt
-// sich bestellen.
+// trifft, bei gleichem Rang wie in jeder Trefferliste, wessen Titel mit den Wörtern beginnt
+// (sqlTitelanfangZuerst). Anders als die Suche der Theke nennt sie auch einen Titel ohne
+// Exemplar: Der lässt sich bestellen.
 func FindeTitelZumBestellen(ctx context.Context, db Datenbank, suchtext string) ([]BestellsucheTreffer, error) {
-	trifft, args := sqlTitelTrifft("t", suchtext, 2)
+	// $1 trägt den Suchtext für den Rang des Volltexts, $2 die Wörter für den Titelanfang, die
+	// Bedingung folgt ab $3.
+	woerterSQL, ordnung := sqlTitelanfangZuerst("t", "$2")
+	_, ordnungMT := sqlTitelanfangZuerst("mt", "$2")
+	trifft, args := sqlTitelTrifft("t", suchtext, 3)
 	rows, err := db.Query(ctx, `
-		WITH matched_titels AS (
-			SELECT t.id, t.titel, t.autor, t.isbn, t.verlag, t.cover_url, t.signatur, t.ist_lernmittel, t.search_vector
+		WITH `+woerterSQL+`, matched_titels AS (
+			SELECT t.id, t.titel, t.autor, t.isbn, t.verlag, t.cover_url, t.signatur, t.ist_lernmittel, t.search_vector, t.suchtext
 			FROM buecher_titel t
 			WHERE `+trifft+`
-			ORDER BY ts_rank(t.search_vector, plainto_tsquery('german', $1)) DESC, t.titel COLLATE deutsch ASC
+			ORDER BY ts_rank(t.search_vector, plainto_tsquery('german', $1)) DESC, `+ordnung+`
 			LIMIT 50
 		)
 		SELECT mt.id, mt.titel, coalesce(mt.autor, ''), coalesce(mt.isbn, ''), coalesce(mt.verlag, ''),
@@ -44,8 +50,8 @@ func FindeTitelZumBestellen(ctx context.Context, db Datenbank, suchtext string) 
 			FROM buecher_exemplare
 			WHERE titel_id = mt.id AND ist_ausgesondert = false
 		) e ON true
-		ORDER BY ts_rank(mt.search_vector, plainto_tsquery('german', $1)) DESC, mt.titel COLLATE deutsch ASC
-	`, append([]any{TiteltextNormalform(suchtext)}, args...)...)
+		ORDER BY ts_rank(mt.search_vector, plainto_tsquery('german', $1)) DESC, `+ordnungMT+`
+	`, append([]any{TiteltextNormalform(suchtext), strings.Fields(suchtext)}, args...)...)
 	if err != nil {
 		return nil, err
 	}

@@ -156,6 +156,29 @@ func TestFindeTitelZumBestellen_HoechstensFuenfzigUndDerBesteZuerst(t *testing.T
 	}
 }
 
+// Bei gleichem Rang des Volltexts steht vorn, wessen Titel mit den Wörtern beginnt, wie in jeder
+// Trefferliste (sqlTitelanfangZuerst), nicht der im Alphabet erste.
+func TestFindeTitelZumBestellen_BeiGleichemRangDerTitelanfangZuerst(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	tx := beginne(t, pool)
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Errorf("zurückrollen: %v", err)
+		}
+	}()
+	if _, err := tx.Exec(ctx, `INSERT INTO buecher_titel (titel) VALUES ('Andere Rotprobe Linie'), ('Rotprobe Linie')`); err != nil {
+		t.Fatalf("Titel anlegen: %v", err)
+	}
+	treffer, err := FindeTitelZumBestellen(ctx, tx, "rotprobe linie")
+	if err != nil {
+		t.Fatalf("FindeTitelZumBestellen: %v", err)
+	}
+	if len(treffer) != 2 || treffer[0].Titel != "Rotprobe Linie" {
+		t.Errorf("Treffer %+v, erwartet „Rotprobe Linie“ vorn", treffer)
+	}
+}
+
 // FindeISBNsImKatalog nennt von den gefragten ISBNs die, die ein Titel trägt, unter ihrer
 // Normalform. Auch die Spalte geht durch die Normalform: Zwei Titel, die als Dublette stehen
 // blieben, tragen ihre ISBN beide in alter Schreibweise.

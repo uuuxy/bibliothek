@@ -101,7 +101,7 @@ function trifftText(term) {
  * @param {any[]} treffer
  * @param {string[]} woerter die Eingabe, Füllwörter eingeschlossen
  */
-function vornNachTitelanfang(treffer, woerter) {
+export function vornNachTitelanfang(treffer, woerter) {
 	const normen = woerter.map((w) => suchnorm(w));
 	const rang = (/** @type {any} */ b) => {
 		const titel = typeof b.title === 'string' ? normiert(b.title) : '';
