@@ -44,6 +44,16 @@
 			schuelerRechte(authStore.currentUser).mitBuechernLoeschen
 		)
 	);
+	// Was das Löschen aufhält, sagt der Dialog vorher, nach der Bedingung des Servers
+	// (pruefeLeserLoeschbar): eine unbezahlte Forderung immer, Bücher außer beim Ehemaligen, der sie
+	// mit dem Kästchen als Verlust ausbucht.
+	const hindernis = $derived(
+		leser?.has_open_damages
+			? 'Löschen nicht möglich: Dieser Leser hat noch unbezahlte Forderungen'
+			: anzahl > 0 && !ehemalig
+				? 'Löschen nicht möglich: Dieser Leser hat noch offene Ausleihen'
+				: ''
+	);
 	let verlust = $state(false);
 
 	let fehler = $state('');
@@ -61,11 +71,11 @@
 	const zeigeFehler = (/** @type {string} */ text) => (fehler = text);
 
 	async function loescheLeser() {
-		if (ehemalig) return loescheMitVerlust();
-		if (anzahl > 0) {
-			fehler = 'Löschen nicht möglich: Dieser Leser hat noch offene Ausleihen';
+		if (hindernis) {
+			fehler = hindernis;
 			return;
 		}
+		if (ehemalig) return loescheMitVerlust();
 		const { id, vorname, nachname } = leser;
 		fehler = '';
 		laeuft = true;
@@ -118,12 +128,12 @@
 				<Icon name="warning" groesse={24} class="text-error" />
 				<span>{kollege ? 'Kollegen löschen' : 'Schüler löschen'}</span>
 			</h3>
-			{#if anzahl > 0 && !ehemalig}
+			{#if hindernis}
 				<div
 					role="alert"
 					class="mt-4 p-4 bg-error-container text-on-error-container rounded-2xl text-body-medium-emphasized"
 				>
-					Löschen nicht möglich: Dieser Leser hat noch offene Ausleihen
+					{hindernis}
 				</div>
 				<div class="mt-6 flex justify-end">
 					<Button variant="ghost" onclick={schliesse}>Schließen</Button>

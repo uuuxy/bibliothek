@@ -41,8 +41,9 @@
 	const info = $derived(modusInfo(angezeigtesErgebnis?.modus));
 	const uebersichtZeilen = $derived(angezeigtesErgebnis ? rubriken(angezeigtesErgebnis) : []);
 
-	// Bezugsgröße ist der aktive DB-Bestand (kommt vom Server), NICHT die
-	// CSV-Zeilenzahl — sonst rutscht ein Teilexport unter die Schwelle.
+	// Bezugsgröße ist der aktive DB-Bestand vom Server, nicht die CSV-Zeilenzahl: Sonst rutschte
+	// ein Teilexport unter die Schwelle. Die zweite Bestätigung verlangt der Server nach eigener
+	// Schwelle (lusd/lauf.go), deshalb verspricht der Hinweis sie nicht.
 	const vieleAbgaenger = $derived(
 		!!probeErgebnis &&
 			probeErgebnis.active_db_students > 0 &&
@@ -264,8 +265,7 @@
 					>
 						<Icon name="warning" /><span>
 							Auffällig viele Ehemalige: {probeErgebnis.graduates.length} von {probeErgebnis.active_db_students}
-							aktiven Schülern. Datei vor dem Import genau prüfen. Der Import verlangt dafür eine zusätzliche
-							Bestätigung.
+							aktiven Schülern. Datei vor dem Import genau prüfen.
 						</span>
 					</div>
 				{/if}

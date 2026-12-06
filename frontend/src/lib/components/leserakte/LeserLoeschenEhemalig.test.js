@@ -80,4 +80,19 @@ describe('LeserLoeschenDialog: Ehemalige mit Büchern', () => {
 		expect(screen.getByRole('alert').textContent).toContain('Löschen nicht möglich');
 		expect(screen.queryByRole('checkbox')).toBeNull();
 	});
+
+	// Eine unbezahlte Forderung hält jeden Eintrag zurück, auch den Ehemaligen mit Kästchen und den
+	// Leser ohne Bücher: Der Dialog sagt es, statt einen Knopf anzubieten, den der Server abweist.
+	it('nennt eine unbezahlte Forderung, bevor jemand löscht', () => {
+		for (const leser of [
+			{ ...ida, has_open_damages: true },
+			{ ...ida, ist_abgaenger: false, entliehene_buecher: [], has_open_damages: true }
+		]) {
+			const screen = zeige(leser);
+			expect(screen.getByRole('alert').textContent).toContain('unbezahlte Forderungen');
+			expect(screen.queryByRole('checkbox')).toBeNull();
+			expect(screen.queryByRole('button', { name: 'In den Papierkorb' })).toBeNull();
+			screen.unmount();
+		}
+	});
 });
