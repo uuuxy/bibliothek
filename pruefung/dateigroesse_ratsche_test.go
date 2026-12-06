@@ -46,7 +46,6 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 		"internal/repository/titel_anlegen.go":         422,
 		"internal/repository/titel_loeschen.go":        412,
 		"internal/service/bestellung_anlegen.go":       424,
-		"internal/service/omnibox.go":                  426,
 	}
 	aktuell := zeilenJeProgrammdatei(leseGoQuellen(t, "."))
 	// Nicht-leer-Garantie: Liest der Sammler kaum Dateien, misst er nichts.
