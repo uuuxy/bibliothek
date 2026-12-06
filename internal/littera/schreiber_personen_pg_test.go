@@ -607,8 +607,8 @@ func TestAnschriftPasstInDieSpalten(t *testing.T) {
 // die importierte Lehrkraft nur in der Kontentabelle, waere jeder gedruckte Lehrerausweis
 // wertlos — und gemerkt haette man es erst an der Theke.
 //
-// Der Login bleibt trotzdem gesperrt: Er laeuft ausschliesslich ueber IMAP gegen den
-// Schul-Mailserver, und die Platzhalter-Adresse gibt es dort nicht.
+// Der Login bleibt trotzdem gesperrt: Ohne Kuerzel meldet sich das Konto ueber IMAP am
+// Schul-Mailserver an, und die Platzhalter-Adresse gibt es dort nicht.
 func TestImportierteLehrkraftIstAmScannerAuffindbar(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)

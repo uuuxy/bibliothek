@@ -31,8 +31,9 @@ type Optionen struct {
 	BatchGroesse int // Titel je Transaktion
 	// LehrkraefteInaktiv legt Lehrkräfte auf aktiv=false. Das ist die Ausnahme, nicht die
 	// Vorgabe: Die Ausweis-Abfrage der Omnibox verlangt aktiv=true, eine inaktive
-	// Lehrkraft wäre also am Scanner unauffindbar. Den Login sperrt ohnehin schon die
-	// Platzhalter-Adresse (siehe schreiber_personen.go).
+	// Lehrkraft wäre also am Scanner unauffindbar. Ohne Kürzel sperrt den Login schon die
+	// Platzhalter-Adresse; mit Kürzel meldet sie sich am Verzeichnisdienst an
+	// (schreiber_personen.go).
 	LehrkraefteInaktiv bool
 	Jetzt              time.Time
 }

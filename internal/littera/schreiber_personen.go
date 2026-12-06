@@ -51,11 +51,11 @@ type Zielleser struct {
 // RFC 2606 dauerhaft reserviert und wird von keinem Mailserver aufgelöst. Ein erfundener
 // Wert unter der Schuldomäne ginge dagegen irgendwann an eine echte, fremde Person.
 //
-// Diese Adresse ist auch der Grund, warum importierte Lehrkräfte trotzdem aktiv=true
-// bekommen dürfen: Die Anmeldung läuft ausschließlich über IMAP gegen den Schul-
-// Mailserver (internal/auth/imap.go), und littera-1234@littera.invalid gibt es dort nicht.
-// Login und Ausweis sind damit über das richtige Feld getrennt — nicht über aktiv, das
-// die Omnibox für die Ausweis-Suche braucht.
+// Deshalb dürfen importierte Lehrkräfte ohne Kürzel aktiv=true bekommen: Ihr Konto meldet sich
+// über IMAP am Schul-Mailserver an (internal/auth/imap.go), wo es littera-1234@littera.invalid
+// nicht gibt; mit Kürzel meldet sich die Person am Verzeichnisdienst an (sqlKontoEinfuegen).
+// Login und Ausweis trennen die Anmeldedaten, nicht aktiv, das die Omnibox für die Ausweis-Suche
+// braucht.
 const platzhalterDomain = "@littera.invalid"
 
 // Das Konto trägt weder Ausweis noch Personenart; beides gehört zur Leserzeile, die der
