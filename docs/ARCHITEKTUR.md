@@ -1482,8 +1482,8 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Namen noch Buch; eine `aenderung` ohne Leser trifft mehrere. Die Kennung sieht nur, wer
   `perform_actions` oder `view_students` hat (`sse.VerteileNachVertrauen`, `tuer.SiehtLeserKennung`;
   gefragt beim Aufbau und nach jedem Stück des Stroms).
-- Dass jede Route, die an `ausleihen`, an Bestellungen oder am Warenkorb schreibt oder ein bestelltes
-  Exemplar aus dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
+- Dass jede Route, die an `ausleihen`, an Forderungen und Bescheiden, an Bestellungen oder am Warenkorb
+  schreibt oder ein bestelltes Exemplar aus dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
   gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4, für Bestellungen und Warenkorb in 7.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
   der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf. Nennt der Server
