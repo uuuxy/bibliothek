@@ -100,7 +100,7 @@
 @ klick leserloeschen
 1. Klick auf „Schüler archivieren oder löschen“ (bei Lehrkräften „Kollegen archivieren oder löschen“).
 2. Lies das Fenster („Schüler löschen“ oder „Kollegen löschen“) und klick auf „In den Papierkorb“.
-! Löschen nicht möglich: Es sind noch Bücher oder Forderungen offen. Erst abschließen.
+! Löschen nicht möglich: Es sind noch Bücher oder Forderungen offen. Erst abschließen. Bei Ehemaligen bietet das Fenster ein Kästchen an, das offene Bücher und Geräte als Verlust ausbucht (mit „Leserdatei: Sonderrechte“).
 ## Ausweise für mehrere Leser | Leserdatei › Aktive Leser › Kästchen | view_students
 ~ Ausweise drucken, Etiketten, Stapel
 @ klick ausweise
