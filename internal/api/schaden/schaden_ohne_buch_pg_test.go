@@ -219,11 +219,7 @@ func TestGeraet_VerlorenesWiederFreigebenHoltEsZurueck(t *testing.T) {
 	}
 	freigeben := func() *httptest.ResponseRecorder {
 		t.Helper()
-		req := httptest.NewRequest(http.MethodPut, "/api/geraete/"+geraet, strings.NewReader(`{"ist_ausleihbar":true}`))
-		req.Header.Set("Content-Type", "application/json")
-		req.AddCookie(&http.Cookie{Name: "session_token", Value: w.sitzung})
-		rec := httptest.NewRecorder()
-		w.router.ServeHTTP(rec, tuertest.MitCSRF(req))
+		rec := w.aendereGeraet(geraet, `{"ist_ausleihbar":true}`)
 		if rec.Code != http.StatusOK {
 			t.Fatalf("Wieder freigeben: %d %s", rec.Code, rec.Body.String())
 		}
@@ -257,6 +253,56 @@ func TestGeraet_VerlorenesWiederFreigebenHoltEsZurueck(t *testing.T) {
 	if n := pgtest.ZaehleZeilen(t, w.pool, `SELECT count(*) FROM audit_log WHERE tabelle = 'geraete' AND datensatz_id = $1 AND details->>'action' = 'zurueck'`, geraet); n != 1 {
 		t.Errorf("%d Logbuchzeilen zur Rückkehr nach dem zweiten Klick, erwartet 1", n)
 	}
+}
+
+// Scheitert die Änderung, mit der ein verlorenes Gerät wieder freigegeben wird, bleibt das Gerät
+// verloren und die Forderung offen: Die Rückkehr läuft in der Transaktion der Änderung.
+func TestGeraet_GescheitertesFreigebenLaesstDenVerlustStehen(t *testing.T) {
+	w := baueSchadensWelt(t, "schaden-geraet-konflikt@example.org")
+	ctx := context.Background()
+	kind := testdaten.LegeSchuelerAn(t, w.pool, "S-OHNEBUCH-K", "Karl", "07A")
+	ausleihe := w.geraeteAusleihe(t, kind, "G-OHNEBUCH-5")
+	if rec := w.sende(t, "/api/damage/report", fmt.Sprintf(
+		`{"loan_id":%q,"beschreibung":"weg","art":"nicht_zurueckgegeben","betrag":15}`, ausleihe)); rec.Code != http.StatusOK {
+		t.Fatalf("Verlust melden: Status %d — %s", rec.Code, rec.Body.String())
+	}
+	var geraet string
+	if err := w.pool.QueryRow(ctx, `SELECT geraet_id FROM ausleihen WHERE id = $1`, ausleihe).Scan(&geraet); err != nil {
+		t.Fatalf("Gerät lesen: %v", err)
+	}
+	// Die Seriennummer steht schon an einem zweiten Gerät: Die Änderung scheitert nach der Rückkehr.
+	if _, err := w.pool.Exec(ctx, `INSERT INTO geraete (modellname, barcode_id, seriennummer)
+		VALUES ('Tablet', 'G-OHNEBUCH-6', 'SN-OHNEBUCH-6')`); err != nil {
+		t.Fatalf("zweites Gerät anlegen: %v", err)
+	}
+	if rec := w.aendereGeraet(geraet, `{"ist_ausleihbar":true,"seriennummer":"SN-OHNEBUCH-6"}`); rec.Code != http.StatusConflict {
+		t.Fatalf("Wieder freigeben mit vergebener Seriennummer: %d %s, erwartet 409", rec.Code, rec.Body.String())
+	}
+	var verloren bool
+	var offen, logbuch int
+	if err := w.pool.QueryRow(ctx, `
+		SELECT g.ist_ausgesondert,
+		       (SELECT count(*) FROM schadensfaelle f WHERE f.geraet_id = g.id
+		          AND f.ist_bezahlt = false AND f.storniert_am IS NULL),
+		       (SELECT count(*) FROM audit_log l WHERE l.tabelle = 'geraete' AND l.datensatz_id = g.id
+		          AND l.details->>'action' = 'zurueck')
+		FROM geraete g WHERE g.id = $1`, geraet).Scan(&verloren, &offen, &logbuch); err != nil {
+		t.Fatalf("Stand lesen: %v", err)
+	}
+	if !verloren || offen != 1 || logbuch != 0 {
+		t.Errorf("verloren %v, %d offene Forderung(en), %d Logbuchzeile(n) zur Rückkehr; erwartet true, 1, 0",
+			verloren, offen, logbuch)
+	}
+}
+
+// aendereGeraet schickt rumpf mit PUT an das Gerät, wie der Dialog der Geräte-Verwaltung.
+func (w schadensWelt) aendereGeraet(geraet, rumpf string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodPut, "/api/geraete/"+geraet, strings.NewReader(rumpf))
+	req.Header.Set("Content-Type", "application/json")
+	req.AddCookie(&http.Cookie{Name: "session_token", Value: w.sitzung})
+	rec := httptest.NewRecorder()
+	w.router.ServeHTTP(rec, tuertest.MitCSRF(req))
+	return rec
 }
 
 func TestBescheid_GeraeteausleiheBuchtNichts(t *testing.T) {

@@ -151,10 +151,35 @@ func (a *GeraeteAbfragen) LegeAn(ctx context.Context, modellname string, serienn
 // leere Seriennummer oder Zustandsnotiz wird NULL: Als leerer Text stieße das zweite Gerät
 // ohne Seriennummer an die Eindeutigkeit. Nennt die Änderung nichts, wird nichts geschrieben;
 // ein unbekanntes Gerät bleibt pgx.ErrNoRows.
-func (a *GeraeteAbfragen) Aendere(ctx context.Context, id string, aenderung GeraetAenderung) error {
+//
+// Macht die Änderung ein verlorenes Gerät wieder ausleihbar („Wieder freigeben“), holt sie es in
+// derselben Transaktion zurück (holeVerlorenesGeraetZurueck): Scheitert danach die Änderung,
+// bleiben Gerät und Forderung, wie sie waren. zurueck sagt, ob ein verlorenes Gerät zurückkam.
+func (a *GeraeteAbfragen) Aendere(ctx context.Context, id string, aenderung GeraetAenderung, bearbeiterID string) (zurueck bool, befund RueckkehrBefund, err error) {
+	tx, err := a.db.Begin(ctx)
+	if err != nil {
+		return false, befund, err
+	}
+	defer db.Verwerfe(ctx, tx)
+	if aenderung.IstAusleihbar != nil && *aenderung.IstAusleihbar {
+		if zurueck, befund, err = holeVerlorenesGeraetZurueck(ctx, tx, id, bearbeiterID); err != nil {
+			return false, RueckkehrBefund{}, err
+		}
+	}
+	if err := schreibeGeraeteAenderung(ctx, tx, id, aenderung); err != nil {
+		return false, RueckkehrBefund{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, RueckkehrBefund{}, err
+	}
+	return zurueck, befund, nil
+}
+
+// schreibeGeraeteAenderung schreibt die Stammdaten und das Kennzeichen (Aendere).
+func schreibeGeraeteAenderung(ctx context.Context, q Datenbank, id string, aenderung GeraetAenderung) error {
 	if aenderung.istLeer() {
 		var vorhanden bool
-		if err := a.db.QueryRow(ctx,
+		if err := q.QueryRow(ctx,
 			`SELECT EXISTS (SELECT 1 FROM geraete WHERE id = $1 AND ist_ausgesondert = false)`, id).Scan(&vorhanden); err != nil {
 			return err
 		}
@@ -163,7 +188,7 @@ func (a *GeraeteAbfragen) Aendere(ctx context.Context, id string, aenderung Gera
 		}
 		return nil
 	}
-	tag, err := a.db.Exec(ctx, `
+	tag, err := q.Exec(ctx, `
 		UPDATE geraete
 		SET modellname = COALESCE($1, modellname), zubehoer = COALESCE($2, zubehoer),
 		    zustand_notiz = CASE WHEN $3::text IS NULL THEN zustand_notiz ELSE NULLIF($3, '') END,
