@@ -131,6 +131,7 @@ Vorname, Nachname, Ausweisnummer und Klasse lehnt die Tür leer mit 400 ab
 | Genau ein betroffenes Objekt                                      | 🟢 CHECK                         | `check_damage_item`                                 |
 | Stornierung revisionssicher (wer/wann/warum)                      | 🟡 Spalten `storniert_*` + Audit | `internal/repository/forderung_erledigen.go` (`StorniereForderung`) |
 | Storniert ⇒ `ist_bezahlt` gesetzt: Wer offene Forderungen zählt, fragt nur `ist_bezahlt = false` (Akte und Theke über `repository.ZaehleOffeneSchaeden`, Inventur-Sperre, LUSD-Abgleich) | 🟡 Verabredung: beide Schreiber von `storniert_am` setzen das Feld im selben UPDATE, eine CHECK-Bedingung gibt es nicht | `internal/repository/forderung_erledigen.go`, `internal/repository/bescheid_rueckkehr.go` |
+| Jede Änderung an Forderung oder Bescheid geht an alle Arbeitsplätze, nach dem Commit; mit dem Leser, wo die Tür ihn kennt, sonst an jede offene Akte | 🟡 Code; `pruefung/live_signal_ratsche_test.go` hält jede Route am Aufrufgraphen, `internal/api/schaden/forderung_erledigen_test.go` und `internal/api/theke/eingabe_rundruf_test.go` Empfänger und Anzahl | `internal/api/tuer/tuer.go`, MeldeAusleihAenderung; `RueckkehrBefund.HatForderungGeaendert` |
 
 ---
 
