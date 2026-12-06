@@ -17,7 +17,7 @@
 ## Zugang freischalten | Benutzer & Rechte › Benutzer | manage_users
 ~ Zugangsanfrage, beantragt, neue Lehrkraft
 @ klick freischalten
-1. Lies oben, wer wartet. Prüf die Person.
+1. Lies über der Liste, wer wartet. Prüf die Person.
 2. Klick in ihrer Zeile auf „Bearbeiten“ und schalt „Benutzerkonto ist aktiv“ ein.
 3. Klick auf „Speichern“.
 - Das ist dieselbe Person: Verbindet die Anfrage mit einem Eintrag, den es schon gibt. {merge_students}

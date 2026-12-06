@@ -42,6 +42,14 @@ async function benutzerliste() {
 
 const meldungen = () => snackbars.toasts.map((t) => [t.message, t.type]);
 
+/** Über der Suche steht nur das Reiterband; Meldungen und Zeilen folgen ihr im Dokument. */
+const stehtUnterDerSuche = (/** @type {Element} */ el) =>
+	!!(
+		/** @type {HTMLElement} */ (
+			document.getElementById('benutzer-suchfeld')
+		).compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+	);
+
 beforeEach(() => {
 	vi.mocked(apiFetch).mockReset();
 	server();
@@ -195,9 +203,28 @@ describe('Benutzerliste: Meldungen', () => {
 		expect(screen.getByText('Keine Benutzer gefunden')).toBeTruthy();
 	});
 
+	// Material 3: Die Suchleiste ist „a persistent and prominent search field at the top of the
+	// screen". Eine wartende Anfrage schob sie 60 px nach unten.
+	it('zeigt wartende Zugangsanfragen unter der Suche', async () => {
+		const anfrage = {
+			...KONTO,
+			id: 'u2',
+			vorname: 'Theo',
+			nachname: 'Tafel',
+			email: 'theo@test.local',
+			aktiv: false,
+			zugang_beantragt_am: '2026-12-05T10:00:00Z'
+		};
+		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
+			adresse === '/api/benutzer' && !optionen ? antwort([KONTO, anfrage]) : antwort({})
+		);
+		const screen = await benutzerliste();
+		expect(stehtUnterDerSuche(await screen.findByText(/1 Zugangsanfrage/))).toBe(true);
+	});
+
 	// Wie überall: Scheitert nur das Neuladen, ist die Liste von vorhin noch brauchbar. Der Grund
-	// steht dann oben im Band, nicht als Kasten an ihrer Stelle.
-	it('lässt die Liste stehen, wenn nur das Neuladen scheitert, und nennt den Grund oben', async () => {
+	// steht dann im Band unter der Suche, nicht als Kasten an ihrer Stelle.
+	it('lässt die Liste stehen, wenn nur das Neuladen scheitert, und nennt den Grund unter der Suche', async () => {
 		const screen = await benutzerliste();
 		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
 			adresse === '/api/benutzer' && !optionen ? antwort({}, false, 500) : antwort({})
@@ -215,6 +242,7 @@ describe('Benutzerliste: Meldungen', () => {
 		await waitFor(() =>
 			expect(screen.getByRole('alert').textContent).toContain('Der Server meldet einen Fehler.')
 		);
+		expect(stehtUnterDerSuche(screen.getByRole('alert'))).toBe(true);
 		expect(screen.getByText('Kora Muster')).toBeTruthy();
 		expect(screen.queryByText('Benutzerkonten nicht geladen')).toBeNull();
 	});

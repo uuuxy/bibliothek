@@ -14,7 +14,14 @@
 // einmal ein Scanner-Problem vorbeigelaufen. Hier wird blind getippt — wie ein Scanner es
 // tut — und danach nachgesehen, wo die Zeichen gelandet sind.
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu } from './helpers.js';
+import { uiLogin, gehZu, querySQL, seedSQL } from './helpers.js';
+
+/** Räumt nach dem Test weg, was er angelegt hat; über die Kennung, nicht über die Adresse. */
+let aufraeumen = () => {};
+test.afterEach(() => {
+	aufraeumen();
+	aufraeumen = () => {};
+});
 
 /**
  * Die Bildschirme, auf denen eine Suchpille steht; `oeffne` nennt den Reiter, in dem sie steht.
@@ -501,6 +508,18 @@ test('Die Suchpille beginnt auf jeder Seite an derselben Startlinie', async ({ p
 	// Warum kein fester Pixelwert zugesichert wird: Gefragt ist Gleichheit, nicht eine
 	// Zahl. Ein Wert aus dem Test heraus waere beim naechsten Schriftwechsel falsch, ohne
 	// dass irgendetwas kaputt waere.
+	//
+	// Eine wartende Zugangsanfrage gehört dazu: Ihre Zeile stand über der Pille von „Benutzer &
+	// Rechte", und ohne Anfrage in den Testdaten sah dieser Test das nicht.
+	const [konto, leser] = querySQL(
+		`INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, zugang_beantragt_am)
+		 VALUES ('Probe', 'Startlinie', 'probe.startlinie@test.local', 'kollegium', false, now())
+		 RETURNING id || '|' || leser_id`
+	)
+		.split('\n')[0] // psql hängt „INSERT 0 1" an
+		.split('|');
+	aufraeumen = () =>
+		seedSQL(`DELETE FROM benutzer WHERE id = '${konto}'; DELETE FROM leser WHERE id = '${leser}';`);
 	await uiLogin(page);
 
 	/** @type {{name: string, reiter: boolean, werte: any}[]} */

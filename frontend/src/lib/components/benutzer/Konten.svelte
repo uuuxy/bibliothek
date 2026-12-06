@@ -52,7 +52,7 @@
 			if (!res.ok) throw new Error(await leseApiFehler(res));
 			konten = await res.json();
 		} catch (err) {
-			// Steht eine Liste von vorhin, bleibt sie, und der Grund steht oben im Band; sonst steht er
+			// Steht eine Liste von vorhin, bleibt sie, und der Grund steht im Band über ihr; sonst steht er
 			// an der Stelle der Liste.
 			if (konten.length) fehler = fehlertext(err);
 			else ladefehler = fehlertext(err);
@@ -136,26 +136,6 @@
 	onMount(ladeKonten);
 </script>
 
-{#if fehler && !formularOffen && !loeschfrageOffen}
-	<div
-		role="alert"
-		class="flex animate-slide-up items-center gap-2 rounded-xl bg-error-container px-4 py-3 text-sm text-on-error-container"
-	>
-		<Icon name="warning" />
-		<span class="grow">{fehler}</span>
-		<button
-			class="icon-btn"
-			aria-label="Meldung schließen"
-			data-tip="Meldung schließen"
-			onclick={() => (fehler = null)}
-		>
-			<Icon name="close" />
-		</button>
-	</div>
-{/if}
-
-<Zugangsanfragen {konten} onZugeordnet={ladeKonten} />
-
 <!-- `mt-4`: Abstand Reiterband→Pille ist im Haus 24 px + 16 px; er fehlte hier. -->
 <div class="mt-4 mb-4 flex flex-col gap-3">
 	<Suchpille
@@ -171,6 +151,26 @@
 		</Button>
 	</div>
 </div>
+
+{#if fehler && !formularOffen && !loeschfrageOffen}
+	<div
+		role="alert"
+		class="mb-4 flex animate-slide-up items-center gap-2 rounded-xl bg-error-container px-4 py-3 text-sm text-on-error-container"
+	>
+		<Icon name="warning" />
+		<span class="grow">{fehler}</span>
+		<button
+			class="icon-btn"
+			aria-label="Meldung schließen"
+			data-tip="Meldung schließen"
+			onclick={() => (fehler = null)}
+		>
+			<Icon name="close" />
+		</button>
+	</div>
+{/if}
+
+<Zugangsanfragen {konten} onZugeordnet={ladeKonten} />
 
 <KontenTabelle
 	{laedt}
