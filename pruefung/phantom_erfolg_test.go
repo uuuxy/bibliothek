@@ -179,10 +179,12 @@ var phantomBestand = map[string]int{
 	// Zeilen heißt, kein Lauf führt es als Verlust. Ob das Exemplar da ist, prüft das UPDATE davor
 	// (HoleExemplarZurueck, AendereExemplarStatus).
 	"internal/repository/inventur_verluste.go:trageFundEin": 1,
+	// Der Abschluss einer Inventur: die Sperre der erwarteten, nicht erfassten Exemplare (kein
+	// Schreibvorgang) und das Ende des Laufs, dessen Zeile SperreLaufFuerAbschluss davor sperrt.
+	"internal/repository/inventurlauf_abschluss.go:SchliesseLaufAb": 2,
 	// INSERT … ON CONFLICT DO NOTHING: 0 Zeilen ist die Wiederholung desselben Schlüssels
 	// vom Theken-Rechner — kein Phantom, sondern gewollte Idempotenz.
 	"internal/repository/nachbuch_meldungen.go:SchreibeNachbuchMeldung":  1,
-	"internal/repository/inventurlauf_abschluss.go:SchliesseLaufAb":      1,
 	"internal/repository/inventurlauf_scan.go:VerbucheScan":              1,
 	"internal/repository/inventurlauf.go:LegeLaufAn":                     1,
 	"internal/repository/inventur_verluste.go:LoescheVerlusteEndgueltig": 2,
