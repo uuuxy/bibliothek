@@ -60,17 +60,16 @@ func (b RueckkehrBefund) AufsichtHinweis() string {
 func verbucheRueckkehr(ctx context.Context, q Datenbank, exemplarID, bearbeiterID string) (RueckkehrBefund, error) {
 	var befund RueckkehrBefund
 
-	// FOR UPDATE OF f: Scannen zwei Arbeitsplätze denselben Barcode gleichzeitig, sähe der
-	// zweite die Forderung sonst noch offen, und beide stornierten.
+	// FOR UPDATE: Scannen zwei Arbeitsplätze denselben Barcode gleichzeitig, sähe der zweite
+	// die Forderung sonst noch offen, und beide stornierten.
 	rows, err := q.Query(ctx, `
-		SELECT f.id, f.betrag, coalesce(b.status, ''), coalesce(b.id::text, ''), coalesce(b.referenznummer, '')
-		FROM schadensfaelle f
-		LEFT JOIN schadensersatz_bescheide b ON b.id = f.bescheid_id
-		WHERE f.exemplar_id = $1
-		  AND f.art = 'nicht_zurueckgegeben'
-		  AND f.ist_bezahlt = false
-		  AND f.storniert_am IS NULL
-		FOR UPDATE OF f
+		SELECT id, betrag, coalesce(bescheid_id::text, '')
+		FROM schadensfaelle
+		WHERE exemplar_id = $1
+		  AND art = 'nicht_zurueckgegeben'
+		  AND ist_bezahlt = false
+		  AND storniert_am IS NULL
+		FOR UPDATE
 	`, exemplarID)
 	if err != nil {
 		return befund, fmt.Errorf("offene Forderungen des Exemplars lesen: %w", err)
@@ -79,7 +78,7 @@ func verbucheRueckkehr(ctx context.Context, q Datenbank, exemplarID, bearbeiterI
 	var offene []rueckkehrForderung
 	for rows.Next() {
 		var f rueckkehrForderung
-		if err := rows.Scan(&f.id, &f.betrag, &f.bescheidStatus, &f.bescheidID, &f.referenznummer); err != nil {
+		if err := rows.Scan(&f.id, &f.betrag, &f.bescheidID); err != nil {
 			rows.Close()
 			return befund, fmt.Errorf("offene Forderung lesen: %w", err)
 		}
@@ -88,6 +87,20 @@ func verbucheRueckkehr(ctx context.Context, q Datenbank, exemplarID, bearbeiterI
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		return befund, fmt.Errorf("offene Forderungen des Exemplars lesen: %w", err)
+	}
+	// Den Brief erst nach der Sperre lesen, in einer eigenen Abfrage: Die Übergabe sperrt
+	// dieselben Forderungen, bevor sie den Brief ändert (Uebergebe). Hat die Rückkehr auf sie
+	// gewartet, nennte eine Abfrage mit der Sperre den Brief noch als offen, und die Schule
+	// stornierte eine Forderung, die schon bei der Schulaufsicht liegt.
+	for i, f := range offene {
+		if f.bescheidID == "" {
+			continue
+		}
+		if err := q.QueryRow(ctx,
+			`SELECT status, referenznummer FROM schadensersatz_bescheide WHERE id = $1`, f.bescheidID,
+		).Scan(&offene[i].bescheidStatus, &offene[i].referenznummer); err != nil {
+			return befund, fmt.Errorf("bescheid der forderung lesen: %w", err)
+		}
 	}
 
 	// Das Datum steht im Stornierungsgrund und damit in der Akte des Kindes und im Protokoll.
