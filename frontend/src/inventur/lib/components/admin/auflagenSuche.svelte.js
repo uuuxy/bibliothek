@@ -1,4 +1,5 @@
 import { apiFetch, leseApiFehler } from '../../../../lib/apiFetch.js';
+import { vornNachTitelanfang } from '../../titelsuche.js';
 
 /**
  * Die Suche nach einem anderen Titel in den Dialogen „Andere Auflage zuordnen" und „Titel
@@ -44,7 +45,7 @@ export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
 			const meldung = antwort ? await leseApiFehler(antwort) : '';
 			const liste = antwort
 				? []
-				: kandidaten([await mit.json(), await ohne.json()], bekannte(), passt);
+				: kandidaten([await mit.json(), await ohne.json()], bekannte(), passt, q.split(/\s+/));
 			if (meine !== nr) return;
 			treffer = liste;
 			fehler = meldung;
@@ -97,12 +98,15 @@ const istLernmittel = (titel) => Boolean(titel.istLernmittel);
 
 /**
  * Führt die beiden Antworten zusammen: nur die passenden (Vorgabe: Lernmittel), ohne die
- * bekannten, jeder Titel einmal, nach Titel und dann dem jüngsten Jahr.
+ * bekannten, jeder Titel einmal, nach Titel und dann dem jüngsten Jahr. Vorn steht, wessen Titel
+ * mit den Wörtern der Suche beginnt, wie in jeder Trefferliste; erst danach wird gekappt, sonst
+ * fiele der gesuchte Titel hinter zwanzig früheren im Alphabet weg.
  * @param {any[]} antworten — die Körper der beiden Aufrufe, je eine Liste von Titeln
  * @param {string[]} bekannte
  * @param {(titel: any) => boolean} [passt]
+ * @param {string[]} [woerter] die Wörter der Suche
  */
-export function kandidaten(antworten, bekannte, passt = istLernmittel) {
+export function kandidaten(antworten, bekannte, passt = istLernmittel, woerter = []) {
 	// Liste und Objekt statt Set und Map: Die Rechnung ist ein Durchgang ohne Zustand, und
 	// svelte/prefer-svelte-reactivity verlangt in .svelte.js-Dateien sonst SvelteSet/SvelteMap.
 	const aus = bekannte.map((id) => id.toLowerCase());
@@ -115,11 +119,10 @@ export function kandidaten(antworten, bekannte, passt = istLernmittel) {
 			gesehen[id] = t;
 		}
 	}
-	return Object.values(gesehen)
-		.sort(
-			(a, b) =>
-				String(a.title).localeCompare(String(b.title), 'de', { numeric: true }) ||
-				(b.erscheinungsjahr || 0) - (a.erscheinungsjahr || 0)
-		)
-		.slice(0, AUFLAGEN_TREFFER_MAX);
+	const nachTitel = Object.values(gesehen).sort(
+		(a, b) =>
+			String(a.title).localeCompare(String(b.title), 'de', { numeric: true }) ||
+			(b.erscheinungsjahr || 0) - (a.erscheinungsjahr || 0)
+	);
+	return vornNachTitelanfang(nachTitel, woerter).slice(0, AUFLAGEN_TREFFER_MAX);
 }

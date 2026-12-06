@@ -43,6 +43,17 @@ describe('kandidaten', () => {
 		expect(liste[0].id).toBe('x');
 		expect(liste[1].erscheinungsjahr).toBe(2000 + AUFLAGEN_TREFFER_MAX + 4);
 	});
+
+	it('stellt den Titel vorn, der mit den Wörtern der Suche beginnt, bevor gekappt wird', () => {
+		const frueher = Array.from({ length: AUFLAGEN_TREFFER_MAX + 5 }, (_, i) =>
+			titel(`a${i}`, `Arbeitsheft Red Line ${i}`, 2010)
+		);
+		const liste = kandidaten([frueher, [titel('r', 'Red Line 1', 2015)]], [], undefined, [
+			'red',
+			'line'
+		]);
+		expect(liste[0].id).toBe('r');
+	});
 });
 
 describe('erzeugeAuflagenSuche', () => {
