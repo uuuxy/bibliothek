@@ -13,8 +13,8 @@
 	/**
 	 * Gebühren/Schäden eines Schülers mit den beiden Erledigungs-Wegen:
 	 * "Bezahlt" (Barzahlung an der Theke) und "Stornieren" (Erlass, mit Pflicht-Grund).
-	 * Buttons nur für Rollen, die Schülerdaten bearbeiten — das Backend erzwingt
-	 * edit_students unabhängig davon.
+	 * Buttons nur mit dem Recht „Forderungen und Bescheide“ — das Backend erzwingt
+	 * manage_claims unabhängig davon.
 	 *
 	 * „Bescheid erstellen" steht hier, weil die Forderung hier entsteht: „Verlust oder Schaden
 	 * melden" beendet die Ausleihe, und das Kind fällt damit aus der Mahnliste. Derselbe
