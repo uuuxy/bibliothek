@@ -166,7 +166,7 @@ func (a *TitelAbfragen) gleicheExemplareAn(ctx context.Context, q Datenbank, tit
 	// diese Spalte prüft.
 	abfrage := `
 			UPDATE buecher_exemplare
-			SET ist_ausgesondert = true, ist_ausleihbar = false, aussonderung_grund = 'BESTANDSKORREKTUR', bestellstatus = NULL, letzte_bewegung_am = CURRENT_TIMESTAMP,
+			SET ist_ausgesondert = true, ist_ausleihbar = false, aussonderung_grund = 'BESTANDSKORREKTUR', bestellstatus = NULL, letzte_bewegung_am = ` + sqlStempelJetzt + `,
 			    zustand_notiz = COALESCE(zustand_notiz || ' | ', '') || 'Automatisch ausgesondert'
 			WHERE id IN (
 				SELECT e.id

@@ -206,6 +206,40 @@ func TestBewegungsstempel_LangeTransaktionSetztIhnNichtZurueck(t *testing.T) {
 	}
 }
 
+// Dasselbe für die Bestandskorrektur der Buchmaske: Ihre Transaktion beginnt beim Speichern und
+// wartet an den Zeilen der Exemplare, bis die Theke eine Rückgabe festgeschrieben hat.
+func TestBewegungsstempel_BestandskorrekturSetztIhnNichtZurueck(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	f := stempelAufbau(t, pool)
+	stempel := stempelLeser(t, pool, f.exemplarID)
+	var titelID string
+	if err := pool.QueryRow(ctx, `SELECT titel_id FROM buecher_exemplare WHERE id = $1`, f.exemplarID).Scan(&titelID); err != nil {
+		t.Fatalf("Titel lesen: %v", err)
+	}
+
+	lang := beginne(t, pool)
+	defer db.Verwerfe(ctx, lang)
+	if _, err := lang.Exec(ctx, `SELECT now()`); err != nil { // legt den Beginn der Transaktion fest
+		t.Fatalf("now: %v", err)
+	}
+	warte(t, pool)
+	if err := stempleBewegungZum(ctx, pool, f.exemplarID, nil); err != nil {
+		t.Fatalf("stempeln: %v", err)
+	}
+	zuletzt := stempel()
+
+	if err := NewTitelAbfragen(pool).gleicheExemplareAn(ctx, lang, titelID, 1, 0, f.bearbeiterID); err != nil {
+		t.Fatalf("Bestandskorrektur: %v", err)
+	}
+	if err := lang.Commit(ctx); err != nil {
+		t.Fatalf("commit: %v", err)
+	}
+	if s := stempel(); !s.Equal(zuletzt) {
+		t.Errorf("Bestandskorrektur aus einer früher begonnenen Transaktion: %v → %v", zuletzt, s)
+	}
+}
+
 // stempelLeser liest letzte_bewegung_am; NULL bricht ab, weil jeder Fall hier schon bewegt ist.
 func stempelLeser(t *testing.T, pool *pgxpool.Pool, exemplarID string) func() time.Time {
 	t.Helper()
