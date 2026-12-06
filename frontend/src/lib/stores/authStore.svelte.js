@@ -219,7 +219,7 @@ class AuthStore {
 			// Zuerst eine ausstehende Abmeldung nachholen und dann nichts wiederherstellen: Wer
 			// abgemeldet hat, meldet sich neu an. Ohne Netz bleibt der Merker für den nächsten Start.
 			if (abmeldungAusstehend()) {
-				const res = await fetch('/api/auth/logout', { method: 'POST' });
+				const res = await holeTrotzBremse('/api/auth/logout', { method: 'POST' });
 				this.#verarbeiteAbmeldeAntwort(res);
 				return;
 			}
