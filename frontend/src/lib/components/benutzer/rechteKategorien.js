@@ -158,7 +158,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'merge_students',
 				label: 'Leser zusammenführen',
-				desc: 'Zwei Datensätze derselben Person zu einem vereinen, über „Doppelter Datensatz?" im Reiter Stammdaten & Adresse der Leserakte. Unumkehrbar: Ausleihen, Gebühren und Historie wandern, der zweite Datensatz wird endgültig gelöscht. Ohne das Recht ist der Knopf unsichtbar.'
+				desc: 'Zwei Datensätze derselben Person zu einem vereinen, über „Doppelter Datensatz?" im Reiter Stammdaten & Adresse der Leserakte oder im Reiter „Vielleicht doppelt" der Leserdatei, der zwei verschiedene Menschen auch als „Nicht doppelt" vermerkt. Unumkehrbar: Ausleihen, Gebühren und Historie wandern, der zweite Datensatz wird endgültig gelöscht. Hat eine der beiden Personen einen Zugang zu „Mein Portal", nur zusammen mit „Benutzer & Rechte verwalten", ein Administrator-Konto nur als Administrator. Ohne das Recht ist der Knopf unsichtbar.'
 			},
 			{
 				key: 'manage_users',
