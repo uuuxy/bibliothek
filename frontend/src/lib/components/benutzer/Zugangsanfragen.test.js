@@ -152,6 +152,65 @@ describe('Zugangsanfragen', () => {
 		);
 	});
 
+	it('nennt niemanden mit Konto „bisher ohne Zugang“ und die Altsoftware-Lehrkraft nur einmal', async () => {
+		authStore.currentUser = mitRecht;
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => [
+					{ id: 'leser-altsoftware', vorname: 'Erika', nachname: 'Musterfrau', barcode_id: 'L-1' },
+					{ id: 'leser-konto', vorname: 'Erika', nachname: 'Musterfrau', barcode_id: 'A-2' }
+				]
+			})
+		);
+		const antrag = {
+			vorname: 'Erika',
+			nachname: 'Musterfrau',
+			email: 'erika.musterfrau@schule.example',
+			leser_id: 'leser-neu',
+			aktiv: false,
+			zugang_beantragt_am: '2026-09-16T07:00:00Z'
+		};
+		const altsoftware = {
+			vorname: 'Erika',
+			nachname: 'Musterfrau',
+			email: 'altsoftware-1@altsoftware.invalid',
+			leser_id: 'leser-altsoftware',
+			aktiv: true
+		};
+		const mitKonto = { ...altsoftware, email: 'e.musterfrau@schule.example', leser_id: 'leser-konto' };
+		const screen = render(Zugangsanfragen, { konten: [antrag, altsoftware, mitKonto] });
+		await waitFor(() => expect(vi.mocked(apiFetch)).toHaveBeenCalled());
+		await new Promise((fertig) => setTimeout(fertig, 20));
+		const text = screen.getByRole('status').textContent ?? '';
+		expect(text).not.toContain('bisher ohne Zugang');
+		expect(text.split('Altsoftware-Übernahme').length - 1).toBe(1);
+	});
+
+	it('erkennt den aus der Adresse geratenen Namen ohne Umlaut', () => {
+		const screen = render(Zugangsanfragen, {
+			konten: [
+				{
+					vorname: 'Ruth',
+					nachname: 'Oevermann',
+					email: 'ruth.oevermann@schule.example',
+					aktiv: false,
+					zugang_beantragt_am: '2026-09-16T07:00:00Z'
+				},
+				{
+					vorname: 'Ruth',
+					nachname: 'Övermann',
+					email: 'altsoftware-7@altsoftware.invalid',
+					leser_id: 'leser-altsoftware',
+					aktiv: true
+				}
+			]
+		});
+		expect(screen.getByRole('status').textContent).toContain(
+			'steht schon aus der Altsoftware-Übernahme'
+		);
+	});
+
 	it('meldet einen anders heissenden Treffer nicht', async () => {
 		authStore.currentUser = mitRecht;
 		vi.mocked(apiFetch).mockResolvedValue(
