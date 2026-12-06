@@ -1397,7 +1397,7 @@ Gehalten von den Browser-Tests `frontend/e2e/theke-ohne-netz-*.spec.js` und
 
 Wer sich mit einem Postfach der Schuldomäne (`SELBSTANMELDUNG_DOMAIN`) anmeldet und noch kein
 Konto hat, bekommt einen **inaktiven** Eintrag; anmelden kann er sich damit nicht. Die
-Anfrage erscheint unter _Benutzer & Rechte → Zugangsanfragen_ und wird dort freigeschaltet
+Anfrage erscheint unter _Benutzer & Rechte → Benutzer_ in einer Zeile unter der Suche und wird dort freigeschaltet
 (`internal/auth/selbstanmeldung.go`). Ohne diesen Weg müsste das ganze Kollegium vorab von Hand angelegt
 werden — was niemand tut. Die Freischaltung bleibt auch mit der Anmeldung über LDAP: Sie betrifft nur
 Personen ohne Konto, denn LDAP fragt nur für ein vorhandenes Konto; Lehrkräfte aus der Littera-Übernahme

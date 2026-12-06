@@ -33,6 +33,7 @@
 	import { ordneZu } from './zugangsanfrageZuordnen.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { kompakt } from '../../utils/suchnorm.js';
 	import Button from '../ui/Button.svelte';
 
 	/** @type {{ konten: any[], onZugeordnet?: () => any }} */
@@ -55,12 +56,11 @@
 		anfragen.map((u) => `${u.vorname} ${u.nachname}`.trim() || u.email).join(', ')
 	);
 
-	/** @param {string | undefined} s */
-	const norm = (s) => (s ?? '').trim().toLowerCase();
-
+	// Namen vergleicht dieselbe Form wie die Suche am Server: Die Selbstanmeldung rät den Namen
+	// aus der Adresse („oevermann“), in der Leserdatei steht „Övermann“.
 	/** @param {any} a @param {any} u */
 	const gleicherName = (a, u) =>
-		norm(u.vorname) === norm(a.vorname) && norm(u.nachname) === norm(a.nachname);
+		kompakt(u.vorname) === kompakt(a.vorname) && kompakt(u.nachname) === kompakt(a.nachname);
 
 	// Beide Quellen führen zur selben Handlung, also tragen sie dieselbe Form: `zielID`
 	// ist der vorhandene Eintrag (er BLEIBT, mit Ausweis und Büchern), `quelleID` die
@@ -70,7 +70,10 @@
 	const trefferAusListe = $derived(
 		anfragen.flatMap((a) =>
 			konten
-				.filter((u) => norm(u.email).endsWith(LITTERA_PLATZHALTER) && gleicherName(a, u))
+				.filter(
+					(u) =>
+						(u.email ?? '').trim().toLowerCase().endsWith(LITTERA_PLATZHALTER) && gleicherName(a, u)
+				)
 				.map((u) => ({
 					schluessel: `lit|${a.id}|${u.id}`,
 					name: `${a.vorname} ${a.nachname}`.trim(),
@@ -100,6 +103,9 @@
 			ohneKonto = [];
 			return;
 		}
+		// Die Kandidatensuche nennt jeden Kollegen; wer ein Konto hat, ist nicht „ohne Zugang“
+		// (der aus Littera steht schon in trefferAusListe).
+		const mitKonto = new Set(konten.map((u) => u.leser_id).filter(Boolean));
 		let verworfen = false;
 		(async () => {
 			/** @type {typeof ohneKonto} */
@@ -112,7 +118,7 @@
 					);
 					if (!res.ok) continue;
 					for (const k of (await res.json()) ?? []) {
-						if (gleicherName(a, k)) {
+						if (!mitKonto.has(k.id) && gleicherName(a, k)) {
 							gefunden.push({
 								schluessel: `ohne|${a.id}|${k.id}`,
 								name: `${a.vorname} ${a.nachname}`.trim(),
