@@ -109,6 +109,13 @@ func TestSchulEmailNachtragen(t *testing.T) {
 		if rec := patch(t, id, `{"nachname":"Holung","email":"wieder.holung@schule.invalid"}`, auth.RolleAdmin); rec.Code != http.StatusOK {
 			t.Fatalf("zweites Speichern: %d %s", rec.Code, rec.Body.String())
 		}
+		// Die Benutzerverwaltung speichert die Adresse, wie sie getippt wurde; dieselbe bleibt sie.
+		if _, err := pool.Exec(ctx, `UPDATE benutzer SET email = 'Wieder.Holung@schule.invalid' WHERE leser_id = $1`, id); err != nil {
+			t.Fatal(err)
+		}
+		if rec := patch(t, id, `{"nachname":"Holung","email":"wieder.holung@schule.invalid"}`, auth.RolleAdmin); rec.Code != http.StatusOK {
+			t.Fatalf("Speichern nach anderer Schreibweise am Konto: %d %s", rec.Code, rec.Body.String())
+		}
 		var n int
 		if err := pool.QueryRow(ctx, `SELECT count(*) FROM benutzer WHERE leser_id = $1`, id).Scan(&n); err != nil {
 			t.Fatalf("Konten zählen: %v", err)

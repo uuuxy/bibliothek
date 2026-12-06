@@ -63,7 +63,7 @@ func TestLeserAenderung_AnweisungUndWerte(t *testing.T) {
 	const soll = "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP" +
 		", vorname = $1, nachname = $2, barcode_id = $3, klasse = $4, abgaenger_jahr = $5" +
 		", geburtsdatum = $6, strasse = $7, hausnummer = $8, plz = $9, ort = $10" +
-		", eltern_email = $11, telefon = $12, bemerkung = $13, lusd_id = $14, art = $15 WHERE id = $16"
+		", eltern_email = $11, telefon = $12, bemerkung = $13, lusd_id = $14, art = $15 WHERE id = $16 AND deleted_at IS NULL AND anonymized_at IS NULL"
 	if query != soll {
 		t.Errorf("Anweisung:\n ist  %s\n soll %s", query, soll)
 	}
@@ -82,7 +82,7 @@ func TestLeserAenderung_WenigeFelder(t *testing.T) {
 		t.Error("eine Änderung ohne Feld gilt nicht als leer")
 	}
 	query, args := keine.anweisung("k")
-	if query != "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP WHERE id = $1" || !cmp.Equal(args, []any{"k"}) {
+	if query != "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP WHERE id = $1 AND deleted_at IS NULL AND anonymized_at IS NULL" || !cmp.Equal(args, []any{"k"}) {
 		t.Errorf("leere Änderung: %s %#v", query, args)
 	}
 
@@ -92,7 +92,7 @@ func TestLeserAenderung_WenigeFelder(t *testing.T) {
 		t.Error("eine Änderung mit einem Feld gilt als leer")
 	}
 	query, args = eine.anweisung("k")
-	if query != "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP, ort = $1 WHERE id = $2" ||
+	if query != "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP, ort = $1 WHERE id = $2 AND deleted_at IS NULL AND anonymized_at IS NULL" ||
 		!cmp.Equal(args, []any{"Ortsname", "k"}) {
 		t.Errorf("Änderung mit einem Feld: %s %#v", query, args)
 	}
@@ -117,7 +117,7 @@ func TestLeserAenderung_LeererWert(t *testing.T) {
 func TestLeserAenderung_GeburtsdatumLeeren(t *testing.T) {
 	leer := LeserAenderung{Geburtsdatum: &time.Time{}}
 	query, args := leer.anweisung("k")
-	if query != "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP, geburtsdatum = $1 WHERE id = $2" ||
+	if query != "UPDATE leser SET aktualisiert_am = CURRENT_TIMESTAMP, geburtsdatum = $1 WHERE id = $2 AND deleted_at IS NULL AND anonymized_at IS NULL" ||
 		!cmp.Equal(args, []any{nil, "k"}) {
 		t.Errorf("leeres Geburtsdatum: %s %#v", query, args)
 	}

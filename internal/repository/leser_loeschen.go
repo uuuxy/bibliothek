@@ -72,11 +72,15 @@ func (a *LeserAbfragen) legeInPapierkorb(ctx context.Context, leserID string, be
 	// COALESCE auch auf deleted_at: Liegt die Zeile schon im Papierkorb, bleibt der erste
 	// Zeitpunkt. Er ist die Uhr der Anonymisierung (PraedikatAnonymisierung); ein zweites
 	// Löschen schöbe sie sonst nach hinten.
+	//
+	// Eine anonymisierte Zeile trägt keine Person mehr und gilt als nicht gefunden. Aus einem alten
+	// Tab gelöscht, läge sie sonst unwiederbringlich im Papierkorb, und der Löschlauf der
+	// Abgänger nähme sie erst 180 Tage später.
 	tag, err := tx.Exec(ctx, `UPDATE leser
 		SET deleted_at = COALESCE(deleted_at, CURRENT_TIMESTAMP),
 		    ist_gesperrt = true,
 		    block_reason = COALESCE(NULLIF(btrim(block_reason), ''), 'Systematisch gelöscht')
-		WHERE id = $1`, leserID)
+		WHERE id = $1 AND anonymized_at IS NULL`, leserID)
 	if err != nil {
 		return 0, fmt.Errorf("soft-deleting student: %w", err)
 	}
