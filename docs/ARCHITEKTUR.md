@@ -974,6 +974,9 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Auflagen zusammenfassen und lösen      | erst die Advisory-Sperre der Auflagen, dann die Titel nach `id`          | `sperreAuflagen`                                                    |
 | LMF-Plan speichern                     | erst die Advisory-Sperre der Pläne, dann die Zeile des neuesten Plans der Art; die Zeile allein hielte ein zweites Speichern nicht auf, solange es keinen Plan gibt oder das erste den Plan eines neuen Schuljahrs anlegt | `SperreNeuestenPlan`                                           |
 | Schlagworte                            | Titel- oder Schlagwort-Zeilen nach `id`                                  | `SetzeSchlagworte`, `sperreSchlagwort`, `LoescheSchlagworte`        |
+| Bescheid an die Aufsicht übergeben     | erst die offenen Forderungen des Briefs, dann der Brief; geprüft wird darunter | `Uebergebe` (`internal/repository/bescheid.go`)                     |
+| Rückkehr eines verlorenen Exemplars    | die offenen Forderungen; den Brief liest eine eigene Anweisung danach, sonst käme nach dem Warten der Stand von vorher | `verbucheRueckkehr` (`internal/repository/bescheid_rueckkehr.go`) |
+| Verluste endgültig löschen             | die Exemplarzeilen schon beim Lesen; ein zugleich zurückgeholtes Buch fällt danach aus der Auswahl | `LoescheVerlusteEndgueltig` (`internal/repository/inventur_verluste.go`) |
 | Bescheid, Inventur-Abschluss, Zusammenführen, Bestellmittel | jeweils die betroffene Zeile                        | `internal/repository/bescheid_*.go`, `inventurlauf_abschluss.go`, `leser_zusammenfuehren.go`, `bestellung_mittel.go` |
 
 ---

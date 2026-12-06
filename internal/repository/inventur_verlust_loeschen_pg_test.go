@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"bibliothek/internal/db"
 	"bibliothek/internal/testdaten"
 	"context"
 	"errors"
@@ -164,5 +165,55 @@ func TestLoescheVerlusteEndgueltig_LaesstAndereAusleihenStehen(t *testing.T) {
 	}
 	if n != 1 {
 		t.Error("die zurückgegebene Ausleihe eines anderen Exemplars ist gelöscht")
+	}
+}
+
+// Das Buch kommt an der Theke zurück, während im Fehlbestandsbericht „endgültig löschen“ läuft.
+// Das Löschen wartet auf die Rückkehr und lässt das Buch danach stehen. Ohne Sperre löschte es
+// das gerade zurückgeholte Exemplar mit.
+func TestLoescheVerlusteEndgueltig_WartetAufRueckkehr(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+	bearbeiter := legeBearbeiterAn(t, pool)
+	exemplar := legeVerlorenesExemplarAn(t, ctx, NewInventurAbfragen(pool), "Mathebuch 7", "VL-ZURUECK", bearbeiter)
+
+	rueckkehr := beginne(t, pool)
+	defer db.Verwerfe(ctx, rueckkehr)
+	if _, err := HoleExemplarZurueck(ctx, rueckkehr, exemplar, bearbeiter, nil); err != nil {
+		t.Fatalf("Rückkehr: %v", err)
+	}
+
+	var geloescht []string
+	fertig := make(chan error, 1)
+	go func() {
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			fertig <- err
+			return
+		}
+		defer db.Verwerfe(ctx, tx)
+		if geloescht, err = NewInventurAbfragen(tx).LoescheVerlusteEndgueltig(ctx, []string{exemplar}, bearbeiter); err == nil {
+			err = tx.Commit(ctx)
+		}
+		fertig <- err
+	}()
+	ueberschneidung(t, pool, rueckkehr, fertig)
+	if err := rueckkehr.Commit(ctx); err != nil {
+		t.Fatalf("Rückkehr abschließen: %v", err)
+	}
+	if err := <-fertig; err != nil {
+		t.Fatalf("Löschen: %v", err)
+	}
+	if len(geloescht) != 0 {
+		t.Errorf("gelöscht %v, erwartet nichts: Das Buch ist zurück", geloescht)
+	}
+	var ausleihbar bool
+	if err := pool.QueryRow(ctx, `SELECT ist_ausleihbar FROM buecher_exemplare WHERE id = $1`,
+		exemplar).Scan(&ausleihbar); err != nil {
+		t.Fatalf("das zurückgeholte Exemplar ist weg: %v", err)
+	}
+	if !ausleihbar {
+		t.Error("das zurückgeholte Exemplar ist nicht ausleihbar")
 	}
 }
