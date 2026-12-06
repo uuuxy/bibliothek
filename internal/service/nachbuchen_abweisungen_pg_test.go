@@ -210,7 +210,7 @@ func TestBucheNach_RueckkehrNenntDenGrund(t *testing.T) {
 	time.Sleep(50 * time.Millisecond)
 	erg, err := ohne.dienst.BucheNach(ctx, ohne.eintrag(NachbuchAbsichtRueckgabe, nil, time.Now()))
 	const umlauf = "Buch war abgeschrieben und ist wieder im Umlauf"
-	if err != nil || erg.Ergebnis != repository.NachbuchNurReaktiviert || erg.Grund != umlauf {
+	if err != nil || erg.Ergebnis != repository.NachbuchNurReaktiviert || erg.Grund != umlauf || erg.ForderungGeaendert {
 		t.Fatalf("ohne Forderung: %v %+v — erwartet nur_reaktiviert mit dem Grund %q", err, erg, umlauf)
 	}
 	if got := ohne.meldungsGrund(t, repository.NachbuchNurReaktiviert); got != umlauf {
@@ -222,7 +222,7 @@ func TestBucheNach_RueckkehrNenntDenGrund(t *testing.T) {
 	time.Sleep(50 * time.Millisecond)
 	erg, err = mit.dienst.BucheNach(ctx, mit.eintrag(NachbuchAbsichtRueckgabe, nil, time.Now()))
 	const storniert = "Buch war abgeschrieben; Forderung über 12,00 € storniert"
-	if err != nil || erg.Ergebnis != repository.NachbuchNurReaktiviert || erg.Grund != storniert {
+	if err != nil || erg.Ergebnis != repository.NachbuchNurReaktiviert || erg.Grund != storniert || !erg.ForderungGeaendert {
 		t.Fatalf("mit Forderung: %v %+v — erwartet nur_reaktiviert mit dem Grund %q", err, erg, storniert)
 	}
 	if got := mit.meldungsGrund(t, repository.NachbuchNurReaktiviert); got != storniert {

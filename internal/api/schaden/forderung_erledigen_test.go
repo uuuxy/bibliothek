@@ -21,14 +21,15 @@ type gebuehrAttrappe struct {
 	stornoErr  error
 	bezahltErr error
 	grund      string
+	leser      string
 }
 
-func (a *gebuehrAttrappe) StorniereForderung(_ context.Context, _, _, grund string) error {
+func (a *gebuehrAttrappe) StorniereForderung(_ context.Context, _, _, grund string) (string, error) {
 	a.grund = grund
-	return a.stornoErr
+	return a.leser, a.stornoErr
 }
-func (a *gebuehrAttrappe) VerbucheZahlung(_ context.Context, _, _ string) error {
-	return a.bezahltErr
+func (a *gebuehrAttrappe) VerbucheZahlung(_ context.Context, _, _ string) (string, error) {
+	return a.leser, a.bezahltErr
 }
 
 func gebuehrAnfrage(t *testing.T, methode, ziel, body string, mitClaims bool) *http.Request {
@@ -115,4 +116,34 @@ func TestZahlungVerbuchen(t *testing.T) {
 			t.Fatalf("Status = %d, erwartet 200 (Body: %s)", rec.Code, rec.Body.String())
 		}
 	})
+}
+
+// Nach Zahlung und Storno zeigen Akte und Mahnliste an den übrigen Plätzen sonst die Forderung
+// weiter offen: Die Tür meldet den Leser der Forderung, und nur, wenn gebucht ist.
+func TestForderungErledigen_MeldetDenLeser(t *testing.T) {
+	broker, rundrufeNach := tuertest.HoereRundrufe(t)
+	srv := &Tueren{Basis: &tuer.Basis{Broker: broker}}
+	for _, weg := range []string{"bezahlt", "storno"} {
+		for _, fehler := range []error{nil, repository.ErrSchadensfallErledigt} {
+			repo := &gebuehrAttrappe{leser: "leser-1", stornoErr: fehler, bezahltErr: fehler}
+			aufruf := srv.ZahlungVerbuchen(repo)
+			if weg == "storno" {
+				aufruf = srv.ForderungStornieren(repo)
+			}
+			rundrufe := rundrufeNach(func() {
+				aufruf(httptest.NewRecorder(), gebuehrAnfrage(t, http.MethodPost,
+					"/api/schadensfaelle/sf-1/"+weg, `{"grund":"Kulanz"}`, true))
+			})
+			if fehler != nil {
+				if len(rundrufe) != 0 {
+					t.Errorf("%s gescheitert: Rundrufe %v, erwartet keinen", weg, rundrufe)
+				}
+				continue
+			}
+			if len(rundrufe) != 1 || !strings.Contains(rundrufe[0], `"event":"aenderung"`) ||
+				!strings.Contains(rundrufe[0], `"student_id":"leser-1"`) {
+				t.Errorf("%s: Rundrufe %v, erwartet einen „aenderung“ mit dem Leser", weg, rundrufe)
+			}
+		}
+	}
 }

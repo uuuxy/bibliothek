@@ -44,7 +44,7 @@ func (w *nachbuchWelt) schreibeAb(t *testing.T, aufsicht bool) (bescheid string)
 	if err != nil {
 		t.Fatalf("Bescheid anlegen: %v", err)
 	}
-	if err := bescheide.Uebergebe(ctx, b.ID); err != nil {
+	if _, err := bescheide.Uebergebe(ctx, b.ID); err != nil {
 		t.Fatalf("Bescheid übergeben: %v", err)
 	}
 	return b.ID

@@ -69,7 +69,7 @@ func TestDSGVOBlatt_ProtokollzeilenInWorten(t *testing.T) {
 		VALUES ($1, $2, 'Blatt-Schaden', 24.50, false) RETURNING id`, exID, sid).Scan(&schadenID); err != nil {
 		t.Fatalf("Forderung anlegen: %v", err)
 	}
-	if err := repository.NewSchadensAbfragen(pool).StorniereForderung(ctx, schadenID, bearbeiter, "Blatt-Grund der Stornierung"); err != nil {
+	if _, err := repository.NewSchadensAbfragen(pool).StorniereForderung(ctx, schadenID, bearbeiter, "Blatt-Grund der Stornierung"); err != nil {
 		t.Fatalf("StorniereForderung: %v", err)
 	}
 

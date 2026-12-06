@@ -22,16 +22,16 @@ import (
 
 // zahlungsBuchung verbucht die Zahlung einer offenen Forderung (repository.SchadensAbfragen);
 // repository.ErrSchadensfallNichtGefunden oder repository.ErrSchadensfallErledigt, wenn es keine
-// offene Forderung dieser Kennung gibt.
+// offene Forderung dieser Kennung gibt. leserID nennt den Leser der Forderung für das Live-Signal.
 type zahlungsBuchung interface {
-	VerbucheZahlung(ctx context.Context, schadensfallID string, bearbeiterID string) error
+	VerbucheZahlung(ctx context.Context, schadensfallID string, bearbeiterID string) (leserID string, err error)
 }
 
 // forderungsStorno storniert eine offene Forderung mit Begründung (repository.SchadensAbfragen);
 // den Betrag liest es selbst. Gibt es keine offene Forderung dieser Kennung, liefert es dieselben
 // Fehler wie zahlungsBuchung.
 type forderungsStorno interface {
-	StorniereForderung(ctx context.Context, schadensfallID string, bearbeiterID string, grund string) error
+	StorniereForderung(ctx context.Context, schadensfallID string, bearbeiterID string, grund string) (leserID string, err error)
 }
 
 // SchadensfaelleDesSchuelers liefert alle Schadensfälle eines Schülers für
@@ -72,9 +72,12 @@ func (t *Tueren) ZahlungVerbuchen(schadensAbfragen zahlungsBuchung) http.Handler
 		if !ok {
 			return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, nil)
 		}
-		if err := schadensAbfragen.VerbucheZahlung(r.Context(), r.PathValue("id"), claims.KontoID); err != nil {
+		leserID, err := schadensAbfragen.VerbucheZahlung(r.Context(), r.PathValue("id"), claims.KontoID)
+		if err != nil {
 			return erledigungsFehler(err, "Verbuchen")
 		}
+		// Akte und Mahnliste an den übrigen Plätzen zeigen die Forderung sonst weiter offen.
+		t.MeldeAusleihAenderung(leserID)
 		tuer.AntworteErfolg(w)
 		return nil
 	})
@@ -98,9 +101,11 @@ func (t *Tueren) ForderungStornieren(schadensAbfragen forderungsStorno) http.Han
 		if grund == "" {
 			return apierrors.BadRequest("Ein Stornierungsgrund ist erforderlich", nil)
 		}
-		if err := schadensAbfragen.StorniereForderung(r.Context(), r.PathValue("id"), claims.KontoID, grund); err != nil {
+		leserID, err := schadensAbfragen.StorniereForderung(r.Context(), r.PathValue("id"), claims.KontoID, grund)
+		if err != nil {
 			return erledigungsFehler(err, "Stornieren")
 		}
+		t.MeldeAusleihAenderung(leserID)
 		tuer.AntworteErfolg(w)
 		return nil
 	})

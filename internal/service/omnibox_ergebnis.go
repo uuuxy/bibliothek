@@ -48,6 +48,8 @@ type OmniboxErgebnis struct {
 	// der schon bei der Schulaufsicht liegt; sie ist unverzüglich zu informieren. Es ist ein
 	// eigenes Feld und keine Meldung, weil die Theke es als Aufgabe sehen muss.
 	AufsichtInformieren string
+	// ForderungGeaendert: Die Rückkehr hat eine Forderung storniert oder einen Bescheid markiert.
+	ForderungGeaendert bool
 	// Abholbereit nennt die Vormerkungen des gescannten Schülers, deren Buch im Abholfach
 	// liegt. Der Hinweis sagt der Kraft an der Theke, dass sie ins Fach greifen soll, solange
 	// der Schüler vor ihr steht; sonst läge das Buch dort, bis die Abholfrist

@@ -265,6 +265,10 @@ func (t *Tueren) verarbeiteEingabe(w http.ResponseWriter, r *http.Request, omnib
 	if antwort.Art == "info" {
 		t.MeldeBestellstand()
 	}
+	// War es verloren, kann eine Forderung storniert sein; wessen, weiß hier niemand.
+	if ergebnis.ForderungGeaendert {
+		t.MeldeAusleihAenderung("")
+	}
 
 	tuer.AntworteJSON(w, http.StatusOK, antwort)
 }

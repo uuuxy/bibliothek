@@ -42,6 +42,12 @@ func (b RueckkehrBefund) AufsichtHinweis() string {
 		strings.Join(b.AufsichtInformieren, ", "))
 }
 
+// HatForderungGeaendert sagt, ob die Rückkehr eine Forderung storniert oder einen übergebenen
+// Bescheid markiert hat: Dann zeigen Akte und Mahnliste an den übrigen Plätzen einen alten Stand.
+func (b RueckkehrBefund) HatForderungGeaendert() bool {
+	return b.StornierteForderungen > 0 || len(b.AufsichtInformieren) > 0
+}
+
 // verbucheRueckkehr behandelt die offenen Forderungen „nicht zurückgegeben" eines Exemplars,
 // das wieder aufgetaucht ist. Was geschieht, hängt daran, wo der Bescheid liegt:
 //
@@ -88,19 +94,8 @@ func verbucheRueckkehr(ctx context.Context, q Datenbank, exemplarID, bearbeiterI
 	if err := rows.Err(); err != nil {
 		return befund, fmt.Errorf("offene Forderungen des Exemplars lesen: %w", err)
 	}
-	// Den Brief erst nach der Sperre lesen, in einer eigenen Abfrage: Die Übergabe sperrt
-	// dieselben Forderungen, bevor sie den Brief ändert (Uebergebe). Hat die Rückkehr auf sie
-	// gewartet, nennte eine Abfrage mit der Sperre den Brief noch als offen, und die Schule
-	// stornierte eine Forderung, die schon bei der Schulaufsicht liegt.
-	for i, f := range offene {
-		if f.bescheidID == "" {
-			continue
-		}
-		if err := q.QueryRow(ctx,
-			`SELECT status, referenznummer FROM schadensersatz_bescheide WHERE id = $1`, f.bescheidID,
-		).Scan(&offene[i].bescheidStatus, &offene[i].referenznummer); err != nil {
-			return befund, fmt.Errorf("bescheid der forderung lesen: %w", err)
-		}
+	if err := liesBriefe(ctx, q, offene); err != nil {
+		return befund, err
 	}
 
 	// Das Datum steht im Stornierungsgrund und damit in der Akte des Kindes und im Protokoll.
@@ -122,6 +117,25 @@ func verbucheRueckkehr(ctx context.Context, q Datenbank, exemplarID, bearbeiterI
 		befund.StornierterBetrag += f.betrag
 	}
 	return befund, nil
+}
+
+// liesBriefe trägt zu den gesperrten Forderungen Zustand und Nummer ihres Briefs ein, erst nach
+// der Sperre und in eigener Abfrage: Die Übergabe sperrt dieselben Forderungen, bevor sie den
+// Brief ändert (Uebergebe). Hat die Rückkehr auf sie gewartet, nennte eine Abfrage mit der Sperre
+// den Brief noch als offen, und die Schule stornierte eine Forderung, die schon bei der
+// Schulaufsicht liegt.
+func liesBriefe(ctx context.Context, q Datenbank, offene []rueckkehrForderung) error {
+	for i, f := range offene {
+		if f.bescheidID == "" {
+			continue
+		}
+		if err := q.QueryRow(ctx,
+			`SELECT status, referenznummer FROM schadensersatz_bescheide WHERE id = $1`, f.bescheidID,
+		).Scan(&offene[i].bescheidStatus, &offene[i].referenznummer); err != nil {
+			return fmt.Errorf("bescheid der forderung lesen: %w", err)
+		}
+	}
+	return nil
 }
 
 // storniereWeilZurueck beendet die Forderung wie StorniereForderung: ist_bezahlt wird mit

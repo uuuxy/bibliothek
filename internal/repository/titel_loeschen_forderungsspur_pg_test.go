@@ -49,10 +49,10 @@ func TestLoescheTitel_NurOffeneForderungHinterlaesstSpur(t *testing.T) {
 		var bezahlt, storniert string
 		ex.bezahlt, bezahlt = forderung("-B")
 		ex.storniert, storniert = forderung("-S")
-		if err := schaeden.VerbucheZahlung(ctx, bezahlt, bearbeiter); err != nil {
+		if _, err := schaeden.VerbucheZahlung(ctx, bezahlt, bearbeiter); err != nil {
 			t.Fatalf("Zahlung verbuchen: %v", err)
 		}
-		if err := schaeden.StorniereForderung(ctx, storniert, bearbeiter, "Buch wieder aufgetaucht"); err != nil {
+		if _, err := schaeden.StorniereForderung(ctx, storniert, bearbeiter, "Buch wieder aufgetaucht"); err != nil {
 			t.Fatalf("Forderung stornieren: %v", err)
 		}
 		return titelID, ex

@@ -87,19 +87,7 @@ func (t *Tueren) aendereExemplarStatus(w http.ResponseWriter, r *http.Request, k
 	befund, err := katalogAbfragen.AendereExemplarStatus(ctx, id, bisher, neu,
 		req.ZustandNotiz, req.ZustandAbwertungProzent, claims.KontoID)
 	if err != nil {
-		if errors.Is(err, repository.ErrExemplarInzwischenGeaendert) {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, meldungExemplarInzwischenGeaendert, err)
-			return
-		}
-		if errors.Is(err, repository.ErrExemplarNochVerliehen) {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungExemplarVerliehen, err)
-			return
-		}
-		if errors.Is(err, repository.ErrExemplarNichtGefunden) {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungExemplarNichtGefunden, err)
-			return
-		}
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		antworteStatusFehler(w, err)
 		return
 	}
 
@@ -129,5 +117,25 @@ func (t *Tueren) aendereExemplarStatus(w http.ResponseWriter, r *http.Request, k
 		antwort["im_bestand"] = imBestand
 	}
 	t.MeldeBestellstand()
+	if befund.HatForderungGeaendert() {
+		t.MeldeAusleihAenderung("")
+	}
 	tuer.AntworteJSON(w, http.StatusOK, antwort)
+}
+
+// antworteStatusFehler ordnet den Fehler eines Statuswechsels Status und Satz zu.
+func antworteStatusFehler(w http.ResponseWriter, err error) {
+	if errors.Is(err, repository.ErrExemplarInzwischenGeaendert) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, meldungExemplarInzwischenGeaendert, err)
+		return
+	}
+	if errors.Is(err, repository.ErrExemplarNochVerliehen) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungExemplarVerliehen, err)
+		return
+	}
+	if errors.Is(err, repository.ErrExemplarNichtGefunden) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungExemplarNichtGefunden, err)
+		return
+	}
+	apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 }
