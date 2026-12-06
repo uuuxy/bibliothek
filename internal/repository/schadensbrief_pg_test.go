@@ -13,7 +13,9 @@ import (
 
 // Die Rechnung nennt den Bescheid als Grund, wenn nichts mehr offen abzurechnen ist. Das stimmt nur
 // für eine unbezahlte Forderung dieses Lesers, die auf einem Bescheid steht: Sonst hieße es bei einem
-// Kind ohne Forderung, seine offenen Forderungen stünden auf einem Bescheid.
+// Kind ohne Forderung, seine offenen Forderungen stünden auf einem Bescheid. Die Akte sperrt den Knopf
+// „Ersatzforderung“ nach ZaehleOffeneSchaeden; die Zahl ohne Bescheid ist die Zahl der Zeilen, die die
+// Rechnung druckt, sonst stünde der Knopf grau neben etwas Druckbarem oder führte ins Leere.
 func TestHatOffeneForderungAufBescheid(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -49,16 +51,21 @@ func TestHatOffeneForderungAufBescheid(t *testing.T) {
 		t.Fatal(err)
 	}
 	ohneForderung := testdaten.LegeSchuelerAn(t, pool, "S-AUFB-4", "Ohneforderung", "07B")
+	gemischt := testdaten.LegeSchuelerAn(t, pool, "S-AUFB-5", "Gemischt", "07B")
+	forderung(t, gemischt, "AUFB-5", true)
+	forderung(t, gemischt, "AUFB-6", false)
 
 	for _, f := range []struct {
-		name string
-		kind string
-		soll bool
+		name   string
+		kind   string
+		soll   bool
+		druckt int
 	}{
-		{"unbezahlt auf einem Bescheid", mitBescheid, true},
-		{"unbezahlt ohne Bescheid", ohneBescheid, false},
-		{"bezahlt auf einem Bescheid", bezahlt, false},
-		{"gar keine Forderung", ohneForderung, false},
+		{"unbezahlt auf einem Bescheid", mitBescheid, true, 0},
+		{"unbezahlt ohne Bescheid", ohneBescheid, false, 1},
+		{"bezahlt auf einem Bescheid", bezahlt, false, 0},
+		{"gar keine Forderung", ohneForderung, false, 0},
+		{"eine auf einem Bescheid, eine ohne", gemischt, true, 1},
 	} {
 		ist, err := HatOffeneForderungAufBescheid(ctx, pool, uuid.MustParse(f.kind))
 		if err != nil {
@@ -66,6 +73,17 @@ func TestHatOffeneForderungAufBescheid(t *testing.T) {
 		}
 		if ist != f.soll {
 			t.Errorf("%s: %v, erwartet %v", f.name, ist, f.soll)
+		}
+		zeilen, err := LadeOffeneForderungenOhneBescheid(ctx, pool, uuid.MustParse(f.kind))
+		if err != nil {
+			t.Fatalf("%s: Rechnung: %v", f.name, err)
+		}
+		_, ohne, _, err := ZaehleOffeneSchaeden(ctx, pool, f.kind)
+		if err != nil {
+			t.Fatalf("%s: Akte: %v", f.name, err)
+		}
+		if len(zeilen) != f.druckt || ohne != f.druckt {
+			t.Errorf("%s: Rechnung druckt %d Zeilen, Akte zählt %d ohne Bescheid, erwartet beide %d", f.name, len(zeilen), ohne, f.druckt)
 		}
 	}
 }

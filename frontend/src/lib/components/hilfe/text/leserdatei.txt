@@ -50,7 +50,7 @@
 - Ausweis drucken: Druckt die Karte.
 - Ausweisseiten wählen: „Beides“, „Nur Vorderseite“ oder „Nur Rückseite“.
 - Kontoauszug: Alle offenen Ausleihen auf einem Blatt (PDF).
-- Ersatzforderung: Nur wenn ein Schaden offen ist.
+- Ersatzforderung: Nur wenn ein Schaden offen ist, der auf keinem Bescheid steht. Für den gilt der Bescheid.
 - DSGVO-Auskunft: Alles, was über die Person gespeichert ist. Lies es durch, bevor du es aushändigst. {manage_students_admin}
 * Strg + P (Mac: Cmd + P) druckt die „Ausleih-Quittung“ mit den offenen Ausleihen.
 = Gültig bis: Das Jahr auf dem Ausweis, aus der Klasse gerechnet. Für einen Druck änderbar.
