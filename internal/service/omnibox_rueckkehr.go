@@ -9,8 +9,8 @@ import (
 )
 
 // versucheReaktivierung behandelt ein gesperrtes oder ausgesondertes Exemplar: Liegt keine
-// offene Ausleihe vor, holt der Scan es zurück (Umlauf und Forderung in einer Transaktion) und
-// endet mit „info"; ausgeliehen wird erst mit dem nächsten Scan. Ist es verliehen, bleibt der
+// offene Ausleihe vor, holt der Scan es zurück (Umlauf, Forderung und der nächste Wartende in
+// einer Transaktion) und endet mit „info"; ausgeliehen wird erst mit dem nächsten Scan. Ist es verliehen, bleibt der
 // Scan eine Rückgabe wie bei Geräten: Die Sperre gilt der Ausleihe, nicht der Rückgabe. fertig
 // heißt, dass das Ergebnis steht.
 func (d *OmniboxDienst) versucheReaktivierung(ctx context.Context, exemplar *repository.Exemplar, bearbeiterID string, erg *OmniboxErgebnis) (fertig bool, err error) {
@@ -31,6 +31,11 @@ func (d *OmniboxDienst) versucheReaktivierung(ctx context.Context, exemplar *rep
 		erg.Meldung = rueckkehrMeldung(befund)
 		erg.AufsichtInformieren = aufsichtHinweis(befund)
 		erg.ForderungGeaendert = befund.HatForderungGeaendert()
+		// Wartet jemand auf den Titel, liegt das Buch jetzt für ihn bereit: dasselbe Fenster
+		// wie nach einer Rückgabe.
+		if befund.AbholfachFuer != "" {
+			erg.HatVormerkung, erg.VormerkungTitel, erg.VorgemerktFuer = true, exemplar.Titel, befund.AbholfachFuer
+		}
 		erg.Exemplar = exemplar
 		erg.Art = "info"
 		return true, nil
@@ -48,7 +53,7 @@ func (d *OmniboxDienst) holeExemplarZurueck(ctx context.Context, exemplarID, bea
 	}
 	defer db.Verwerfe(ctx, tx)
 
-	befund, err := repository.HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID, nil)
+	befund, err := repository.HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID)
 	if err != nil {
 		return repository.RueckkehrBefund{}, err
 	}

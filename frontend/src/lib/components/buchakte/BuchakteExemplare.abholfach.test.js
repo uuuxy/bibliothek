@@ -1,0 +1,66 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, fireEvent } from '@testing-library/svelte';
+import BuchakteExemplare from './BuchakteExemplare.svelte';
+import { authStore } from '../../stores/authStore.svelte.js';
+import { apiClient } from '../../apiFetch.js';
+
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {object} */ (await importOriginal()),
+	apiClient: { put: vi.fn() }
+}));
+vi.mock('../../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
+
+// Stellt jemand in der Buchakte ein gesperrtes Exemplar auf „Verfügbar“ und wartet jemand auf den
+// Titel, hat der Server es ihm zugeteilt: Die Akte sagt in einem Fenster, für wen es ins
+// Abholfach gehört (wie nach dem Wareneingang), und lädt Exemplare und Vormerkungen neu.
+
+const titel = { id: 't-1', title: 'Sternenfahrt', author: 'Anna Autorin' };
+
+/** @param {object} antwort */
+async function speichereStatus(antwort) {
+	vi.mocked(apiClient.put).mockResolvedValue(
+		/** @type {any} */ ({ ok: true, json: async () => antwort })
+	);
+	const ladeAlles = vi.fn();
+	const exemplare = [
+		{ id: 'ex-1', barcode_id: 'B-40025', ist_ausleihbar: false, zustand_notiz: 'Wasserschaden' }
+	];
+	const screen = render(BuchakteExemplare, { props: { exemplare, titel, ladeAlles } });
+	await fireEvent.click(screen.getByRole('button', { name: 'Status ändern' }));
+	await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+	return { screen, ladeAlles };
+}
+
+beforeEach(() => {
+	authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
+	vi.mocked(apiClient.put).mockReset();
+});
+
+describe('Buchakte: Exemplar für einen Wartenden', () => {
+	it('zeigt das Fenster „Ins Abholfach legen“ und lädt die Akte neu', async () => {
+		const { screen, ladeAlles } = await speichereStatus({ abholfach_fuer: 'Nora Eiche, 07A' });
+
+		const fenster = await screen.findByRole('dialog', { name: 'Ins Abholfach legen' });
+		expect(fenster.textContent).toContain('Sternenfahrt');
+		expect(fenster.textContent).toContain('B-40025 · für Nora Eiche, 07A');
+		expect(ladeAlles).toHaveBeenCalledWith('t-1');
+	});
+
+	it('zeigt kein Fenster, wenn niemand wartet', async () => {
+		const { screen, ladeAlles } = await speichereStatus({});
+
+		await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull());
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(ladeAlles).not.toHaveBeenCalled();
+	});
+
+	it('Abbrechen zeigt kein Fenster', async () => {
+		const exemplare = [{ id: 'ex-1', barcode_id: 'B-40025', ist_ausleihbar: true }];
+		const screen = render(BuchakteExemplare, { props: { exemplare, titel, ladeAlles: vi.fn() } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Status ändern' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+
+		expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull();
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+});

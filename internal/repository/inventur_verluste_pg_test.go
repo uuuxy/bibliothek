@@ -224,7 +224,7 @@ func TestRueckkehr_TraegtFundImFehlbestandEin(t *testing.T) {
 		{"Theke", func(exemplarID string) error {
 			tx := beginne(t, pool)
 			defer db.Verwerfe(ctx, tx)
-			if _, err := HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID, nil); err != nil {
+			if _, err := HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID); err != nil {
 				return err
 			}
 			return tx.Commit(ctx)

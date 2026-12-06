@@ -123,7 +123,7 @@ func TestAbgangsbuch_ZurueckgeholtesStehtNichtDrin(t *testing.T) {
 		t.Fatalf("vor dem Zurückholen: %v (%v) — der Test misst sonst nichts", buch.Zeilen, err)
 	}
 
-	if _, err := repository.HoleExemplarZurueck(ctx, pool, id, "", nil); err != nil {
+	if _, err := repository.HoleExemplarZurueck(ctx, pool, id, ""); err != nil {
 		t.Fatalf("zurückholen: %v", err)
 	}
 	buch, err := repository.LadeAbgangsbuch(ctx, pool, von, bis)

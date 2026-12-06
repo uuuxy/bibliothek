@@ -94,9 +94,9 @@ func (a *InventurAbfragen) MarkiereVerlustAlsGefunden(ctx context.Context, exemp
 		return false, RueckkehrBefund{}, fmt.Errorf("exemplar für Fund-Meldung lesen fehlgeschlagen: %w", err)
 	}
 
-	// Derselbe Weg wie an der Theke (HoleExemplarZurueck): Umlauf, Bericht und Forderung in der
-	// Transaktion der Tür.
-	befund, err := HoleExemplarZurueck(ctx, a.db, exemplarID, bearbeiterID, nil)
+	// Derselbe Weg wie an der Theke (HoleExemplarZurueck): Umlauf, Bericht, Forderung und der
+	// nächste Wartende in der Transaktion der Tür.
+	befund, err := HoleExemplarZurueck(ctx, a.db, exemplarID, bearbeiterID)
 	if err != nil {
 		return false, RueckkehrBefund{}, err
 	}

@@ -65,6 +65,26 @@ describe('Fehlbestand: als gefunden verbuchen', () => {
 			'success'
 		);
 	});
+
+	// Wartet jemand auf den Titel, hat der Server ihm das Buch zugeteilt: Die Inventur zeigt das
+	// Fenster „Ins Abholfach legen“ mit Titel, Nummer und Namen. Ohne Wartenden kein Fenster.
+	it('liefert den Eintrag fürs Abholfach, wenn jemand wartet', async () => {
+		const fb = useFehlbestand();
+		fb.setzeFehlbestand(
+			[{ exemplar_id: 'ex-1', barcode_id: 'B-1', titel: 'Sternenfahrt' }],
+			'',
+			''
+		);
+		vi.mocked(meldeVerlustGefunden).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, data: { abholfach_fuer: 'Nora Eiche, 07A' } })
+		);
+		expect(await fb.fehlbestandGefunden('ex-1')).toEqual([
+			{ barcode_id: 'B-1', titel: 'Sternenfahrt', abholfach: 'Nora Eiche, 07A' }
+		]);
+
+		vi.mocked(meldeVerlustGefunden).mockResolvedValue(/** @type {any} */ ({ ok: true, data: {} }));
+		expect(await fb.fehlbestandGefunden('ex-1')).toEqual([]);
+	});
 });
 
 // Die Meldung sagt, was geschah, nicht, was verlangt wurde.

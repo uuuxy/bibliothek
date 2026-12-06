@@ -5,7 +5,7 @@
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import WareneingangTabelle from './WareneingangTabelle.svelte';
-	import WareneingangAbholfach from './WareneingangAbholfach.svelte';
+	import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
 	import Button from '../ui/Button.svelte';
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
@@ -133,4 +133,4 @@
 	{/if}
 </div>
 
-<WareneingangAbholfach exemplare={insAbholfach} onverstanden={fertig} />
+<AbholfachDialog exemplare={insAbholfach} onverstanden={fertig} />

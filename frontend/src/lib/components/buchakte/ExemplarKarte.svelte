@@ -13,7 +13,8 @@
 	 * Einzelne Exemplar-Karte. Verwaltet ihren eigenen Bearbeitungsmodus
 	 * (Barcode/Status) lokal; Auswahl, Löschen und Etikett laufen über Callbacks zum Eltern-Tab.
 	 * `loescht`: Das Löschen läuft; der Papierkorb ist bis zur Antwort gesperrt.
-	 * @type {{ ex: any, gewaehlt: boolean, darfBearbeiten?: boolean, darfLoeschen?: boolean, loescht?: boolean, onToggleSelect: () => void, onDelete: () => void, onEtikett?: () => void }}
+	 * `onAbholfach`: Der Status hat das Exemplar einem Wartenden zugeteilt; genannt wird er.
+	 * @type {{ ex: any, gewaehlt: boolean, darfBearbeiten?: boolean, darfLoeschen?: boolean, loescht?: boolean, onToggleSelect: () => void, onDelete: () => void, onEtikett?: () => void, onAbholfach?: (fuer: string) => void }}
 	 */
 	let {
 		ex,
@@ -23,7 +24,8 @@
 		loescht = false,
 		onToggleSelect,
 		onDelete,
-		onEtikett
+		onEtikett,
+		onAbholfach
 	} = $props();
 
 	let barcodeBearbeiten = $state(false);
@@ -148,7 +150,13 @@
 		</div>
 	</div>
 	{#if zustandBearbeiten}
-		<ExemplarStatusBearbeiten {ex} onDone={() => (zustandBearbeiten = false)} />
+		<ExemplarStatusBearbeiten
+			{ex}
+			onDone={(fuer) => {
+				zustandBearbeiten = false;
+				if (fuer) onAbholfach?.(fuer);
+			}}
+		/>
 	{:else}
 		<ExemplarZustand {ex} />
 	{/if}

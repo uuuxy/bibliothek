@@ -166,7 +166,7 @@ func TestAbgangsdatum_RueckholenLoeschtDenStempel(t *testing.T) {
 		t.Fatal("kein Abgangsdatum nach dem Aussondern")
 	}
 
-	if _, err := repository.HoleExemplarZurueck(ctx, pool, id, "", nil); err != nil {
+	if _, err := repository.HoleExemplarZurueck(ctx, pool, id, ""); err != nil {
 		t.Fatalf("zurückholen: %v", err)
 	}
 	if ts := abgangsdatum(t, pool, id); ts != nil {

@@ -11,6 +11,7 @@
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import FehlbestandBericht from './FehlbestandBericht.svelte';
+	import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 	import InventurLaeufe from './InventurLaeufe.svelte';
 	import ScanRueckmeldung from './ScanRueckmeldung.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
@@ -27,6 +28,11 @@
 	// gelesen. Es entsteht erst, wenn die Inventur läuft; ohne $state liefe der Effekt nur
 	// einmal davor, das Feld bliebe ohne Fokus, und jeder Scan ginge ins Leere.
 	let barcodeInputEl = $state();
+
+	// Ein gefundenes Buch, auf das jemand wartet, gehört ins Abholfach (wie nach dem Wareneingang).
+	let insAbholfach = $state(
+		/** @type {{ barcode_id: string, titel: string, abholfach: string }[]} */ ([])
+	);
 
 	$effect(() => {
 		if (ablauf.status === 'active' && barcodeInputEl && !ablauf.scanLaeuft) {
@@ -63,7 +69,9 @@
 			eintraege={ablauf.fehlbestand}
 			etikett={ablauf.fehlbestandBezeichnung}
 			onSchliessen={ablauf.fehlbestandSchliessen}
-			onGefunden={ablauf.fehlbestandGefunden}
+			onGefunden={async (id) => {
+				insAbholfach = await ablauf.fehlbestandGefunden(id);
+			}}
 			onEndgueltigLoeschen={ablauf.fehlbestandEndgueltigLoeschen}
 		/>
 	{/if}
@@ -182,3 +190,4 @@
 	}}
 	onStart={ablauf.starteInventur}
 />
+<AbholfachDialog exemplare={insAbholfach} onverstanden={() => (insAbholfach = [])} />

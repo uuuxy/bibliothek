@@ -58,9 +58,9 @@ const statusBearbeiter = "bearbeiter-1"
 // Transaktion, den Stand vor dem Wechsel unter Sperre und die Anweisung selbst.
 func erwarteStatusSpeichern(mock pgxmock.PgxPoolIface, muster string, args ...any) {
 	mock.ExpectBegin()
-	mock.ExpectQuery(`SELECT ist_ausleihbar, ist_ausgesondert FROM buecher_exemplare WHERE id = \$1 FOR UPDATE`).
+	mock.ExpectQuery(`SELECT ist_ausleihbar, ist_ausgesondert, titel_id FROM buecher_exemplare WHERE id = \$1 FOR UPDATE`).
 		WithArgs("ex-1").
-		WillReturnRows(pgxmock.NewRows([]string{"ist_ausleihbar", "ist_ausgesondert"}).AddRow(true, false))
+		WillReturnRows(pgxmock.NewRows([]string{"ist_ausleihbar", "ist_ausgesondert", "titel_id"}).AddRow(true, false, "titel-1"))
 	mock.ExpectExec(muster).WithArgs(args...).WillReturnResult(pgxmock.NewResult("UPDATE", 1))
 }
 

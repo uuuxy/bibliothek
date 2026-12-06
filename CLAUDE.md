@@ -59,7 +59,7 @@ grep -rn "<Funktionsname>" --include="*.go" .      # Schreibpfade und Türen
 ./scripts/api_inventar.sh                          # alle Routen, beide Richtungen
 ```
 
-**Die gemeinsamen Bauteile** (`frontend/src/lib/components/ui/`): Abschnitt · AuswahlLeiste ·
+**Die gemeinsamen Bauteile** (`frontend/src/lib/components/ui/`): AbholfachDialog · Abschnitt · AuswahlLeiste ·
 BestaetigungsDialog · BuchCover · BuchZeile · Button · ChipAngebote · ChipFeld · CoverVorschau · Datumsfeld · Dialog · EingabeDialog · Feld · FilterChips · Icon · Kaestchen ·
 Kalender · KalenderKopf · KalenderListe · KlassenVersandDialog · LadeFehler · Ladekreis · LogoRelief · Menue · MenueVorschau · NummerKopieren · Pflichthinweis · Radio · Reiter ·
 Segmente · Seitenblatt · Select · SelectListe · StatusChip · SuchZustand · Suchfeld · Suchpille · Switch ·

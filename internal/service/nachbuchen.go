@@ -255,7 +255,7 @@ func verlegeScanAufFremdrueckgabe(ctx context.Context, tx pgx.Tx, l *nachbuchLag
 func holeAbgeschriebenesZurueck(ctx context.Context, tx pgx.Tx, l *nachbuchLage, ausleihbar, ausgesondert bool) error {
 	if (ausgesondert || !ausleihbar) && l.offeneAusleihe == nil {
 		var err error
-		if l.befund, err = repository.HoleExemplarZurueck(ctx, tx, l.exemplar.ID, l.eintrag.BearbeiterID, &l.gescannt); err != nil {
+		if l.befund, err = repository.HoleExemplarBeimNachbuchenZurueck(ctx, tx, l.exemplar.ID, l.eintrag.BearbeiterID, l.gescannt); err != nil {
 			return err
 		}
 		l.reaktiviert = true
