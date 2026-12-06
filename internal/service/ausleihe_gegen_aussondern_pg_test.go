@@ -130,9 +130,31 @@ func TestBucheAmLeser_EbenAlsVerlustGebuchtesExemplar(t *testing.T) {
 }
 
 // Die andere Reihenfolge: Die Theke verleiht zuerst, der Abschluss wartet und lässt das Exemplar
-// danach stehen, weil seine Bedingung den Stempel der Exemplarzeile liest.
+// danach stehen.
 func TestSchliesseLaufAb_LaesstEbenVerliehenesExemplarStehen(t *testing.T) {
 	w := newAussonderWelt(t)
+	w.pruefeAbschlussNachAusleihe(t, nil)
+}
+
+// Dasselbe beim Nachbuchen: Die Ausleihe trägt den Zeitpunkt des Scans, und war die Theke schon
+// vor dem Beginn der Inventur ohne Netz, liegt auch der Stempel der Exemplarzeile davor. Dass das
+// Buch verliehen ist, sieht der Abschluss dann nur an den Ausleihen.
+func TestSchliesseLaufAb_LaesstNachgebuchteAusleiheStehen(t *testing.T) {
+	w := newAussonderWelt(t)
+	var beginn time.Time
+	if err := w.pool.QueryRow(context.Background(), `SELECT gestartet_am FROM inventur_sessions WHERE id = $1`,
+		w.inventurLauf).Scan(&beginn); err != nil {
+		t.Fatalf("Beginn des Laufs lesen: %v", err)
+	}
+	gescannt := beginn.Add(-5 * time.Millisecond)
+	w.pruefeAbschlussNachAusleihe(t, &gescannt)
+}
+
+// pruefeAbschlussNachAusleihe verleiht das Exemplar in einer offenen Transaktion wie die Theke
+// (gescannt nil) oder das Nachbuchen, schließt den Lauf zugleich ab und verlangt, dass der
+// Abschluss wartet und danach nichts als Verlust bucht.
+func (w *aussonderWelt) pruefeAbschlussNachAusleihe(t *testing.T, gescannt *time.Time) {
+	t.Helper()
 	ctx := context.Background()
 	theke, err := w.pool.Begin(ctx)
 	if err != nil {
@@ -144,7 +166,7 @@ func TestSchliesseLaufAb_LaesstEbenVerliehenesExemplarStehen(t *testing.T) {
 	}
 	if _, err := repository.LegeAusleiheAn(ctx, theke, repository.AusleiheNeu{
 		ExemplarID: w.exemplarID, LeserID: w.schueler, BearbeiterID: w.bearbeiter,
-		RueckgabeFrist: time.Now().AddDate(0, 0, 21),
+		RueckgabeFrist: time.Now().AddDate(0, 0, 21), Zeitpunkt: gescannt,
 	}); err != nil {
 		t.Fatalf("LegeAusleiheAn: %v", err)
 	}

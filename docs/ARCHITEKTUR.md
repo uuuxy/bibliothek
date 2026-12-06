@@ -978,7 +978,8 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Rückkehr eines verlorenen Exemplars    | die offenen Forderungen; den Brief liest eine eigene Anweisung danach, sonst käme nach dem Warten der Stand von vorher | `verbucheRueckkehr` (`internal/repository/bescheid_rueckkehr.go`) |
 | Verluste endgültig löschen             | die Exemplarzeilen schon beim Lesen; ein zugleich zurückgeholtes Buch fällt danach aus der Auswahl | `LoescheVerlusteEndgueltig` (`internal/repository/inventur_verluste.go`) |
 | „Gefunden“ im Fehlbestandsbericht      | die Exemplarzeile schon beim Lesen; ändert ein anderer Platz das Exemplar zugleich, findet der Fund danach keinen offenen Verlust | `MarkiereVerlustAlsGefunden` (`internal/repository/inventur_verluste.go`) |
-| Bescheid, Inventur-Abschluss, Zusammenführen, Bestellmittel | jeweils die betroffene Zeile                        | `internal/repository/bescheid_*.go`, `inventurlauf_abschluss.go`, `leser_zusammenfuehren.go`, `bestellung_mittel.go` |
+| Inventur abschließen                   | erst die Zeile des Laufs, dann die erwarteten, nicht erfassten Exemplare nach `id`; ob eins inzwischen verliehen ist, fragt die Aussonderung danach in eigener Anweisung | `SperreLaufFuerAbschluss`, `SchliesseLaufAb` (`internal/repository/inventurlauf_abschluss.go`) |
+| Bescheid, Zusammenführen, Bestellmittel | jeweils die betroffene Zeile                                            | `internal/repository/bescheid_*.go`, `leser_zusammenfuehren.go`, `bestellung_mittel.go` |
 
 ---
 

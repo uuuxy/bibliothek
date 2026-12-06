@@ -40,6 +40,21 @@ func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, b
 	}
 	// Die Bedingung kommt aus der einen Quelle; die ID des Laufs steht in $1.
 	bedingung, args := bereich.bedingung(laufID)
+
+	// Erst sperren, dann in eigener Anweisung aussondern: Wartet ein UPDATE auf eine Zeile, prüft
+	// Postgres danach nur die Zeile neu, nicht die Ausleihen (docs/invarianten.md). Bucht das
+	// Nachbuchen zugleich eine Ausleihe nach, die vor dem Beginn gescannt wurde, liegt auch der
+	// Stempel der Zeile vor dem Beginn, und das Buch wäre verliehen und als Verlust gebucht.
+	if _, err := a.db.Exec(ctx, fmt.Sprintf(`
+		SELECT e.id FROM buecher_exemplare e
+		JOIN buecher_titel t ON t.id = e.titel_id
+		WHERE %s
+		  AND %s
+		ORDER BY e.id
+		FOR UPDATE OF e
+	`, bedingung, nichtErfasst), args...); err != nil {
+		return 0, fmt.Errorf("verluste sperren fehlgeschlagen: %w", err)
+	}
 	// Die Verluste werden mitgeschrieben und nicht nur gezählt: Nach der Aussonderung fallen
 	// die Exemplare aus der Bedingung des Bereichs, und ohne die Mitschrift ließe sich weder
 	// nachsehen, welche fehlen, noch eine Liste zum Nachsuchen drucken. Titel, Autor und
