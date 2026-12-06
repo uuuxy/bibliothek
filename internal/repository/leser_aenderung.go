@@ -118,7 +118,9 @@ func (a LeserAenderung) anweisung(id string) (string, []any) {
 		query += fmt.Sprintf(", %s = $%d", spalte, i+1)
 		args = append(args, z.werte[i])
 	}
-	query += fmt.Sprintf(" WHERE id = $%d", len(z.spalten)+1)
+	// Eine Zeile im Papierkorb oder eine anonymisierte trägt keine Person, die sich ändern ließe;
+	// eine an einem anderen Platz noch offene Akte schriebe sonst Daten oder ein Konto hinein.
+	query += fmt.Sprintf(" WHERE id = $%d AND deleted_at IS NULL AND anonymized_at IS NULL", len(z.spalten)+1)
 	args = append(args, id)
 	return query, args
 }

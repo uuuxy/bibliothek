@@ -119,8 +119,12 @@ func kontoregel(darfKonten, istAdmin bool) func(repository.KontoDerLeserzeile) e
 }
 
 // antworteLoeschenAbgelehnt übersetzt das Scheitern des Papierkorbs: ein Einwand der Kontoregel
-// mit seinem Satz, alles andere als Störung.
+// mit seinem Satz, ein Leser, den es nicht mehr gibt, als 404, alles andere als Störung.
 func antworteLoeschenAbgelehnt(w http.ResponseWriter, err error) {
+	if errors.Is(err, repository.ErrLeserNichtGefunden) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungLeserNichtGefunden, nil)
+		return
+	}
 	// Die Transaktion prüft unter der Sperre der Leserzeile noch einmal; dazwischen kann an der
 	// Theke eine Ausleihe entstanden sein.
 	var blockiert *repository.LoeschenBlockiertFehler

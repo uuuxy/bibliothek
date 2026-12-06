@@ -24,10 +24,12 @@ func LadeFotoZurAusweisnummer(ctx context.Context, db Datenbank, ausweisnummer s
 
 // LadeAusweisnummerDesLesers liefert die Ausweisnummer zur Kennung eines Lesers, leer, wenn er
 // noch keine hat, oder pgx.ErrNoRows, wenn es den Leser nicht gibt. Gelesen wird die Tabelle
-// leser und nicht die Sicht schueler: Ein Passbild kann jeder Leser bekommen.
+// leser und nicht die Sicht schueler: Ein Passbild kann jeder Leser bekommen, nur keiner im
+// Papierkorb und keiner, der anonymisiert ist.
 func LadeAusweisnummerDesLesers(ctx context.Context, db Datenbank, leserID string) (string, error) {
 	var ausweisnummer string
-	err := db.QueryRow(ctx, "SELECT COALESCE(barcode_id, '') FROM leser WHERE id = $1", leserID).Scan(&ausweisnummer)
+	err := db.QueryRow(ctx, `SELECT COALESCE(barcode_id, '') FROM leser
+		WHERE id = $1 AND deleted_at IS NULL AND anonymized_at IS NULL`, leserID).Scan(&ausweisnummer)
 	return ausweisnummer, err
 }
 

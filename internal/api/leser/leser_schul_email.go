@@ -70,7 +70,7 @@ func (t *Tueren) pruefeSchulEmail(ctx context.Context, w http.ResponseWriter, id
 	}
 
 	if amKonto != "" {
-		if neu == amKonto {
+		if strings.EqualFold(neu, amKonto) {
 			return "", true // ohne Wirkung: Das Formular schickt die angezeigte Adresse mit.
 		}
 		if neu == "" {
