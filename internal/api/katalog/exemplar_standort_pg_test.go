@@ -107,7 +107,7 @@ func TestExemplarStandort_AnzeigenUndAendern(t *testing.T) {
 		return pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_log WHERE tabelle = 'buecher_exemplare'
 			AND kontext = 'Standort geändert'`)
 	}
-	rec := standortSetzen(t, srv, pool, []string{ohne, strings.ToUpper(schrank)}, "  Bibliothek, Regal 3B ")
+	rec := standortSetzen(t, srv, pool, []string{ohne, schrank}, "  Bibliothek, Regal 3B ")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"geaendert":2`) {
 		t.Fatalf("Ändern: Status %d: %s — erwartet 200 und 2 geändert", rec.Code, rec.Body.String())
 	}
@@ -279,7 +279,7 @@ func TestExemplarStandort_ListeUndVorschlaegeZaehlenDenBestand(t *testing.T) {
 }
 
 // Dieselbe Kennung zweimal in einer Auswahl ist ein Exemplar, kein fehlendes: Gezählt wird, was
-// verschieden ist, auch über Groß- und Kleinschreibung hinweg.
+// verschieden ist. Großbuchstaben weist schon die Prüfung der Kennung ab (kennung.IstUUID).
 func TestExemplarStandort_GleicheKennungZweimal(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -287,7 +287,7 @@ func TestExemplarStandort_GleicheKennungZweimal(t *testing.T) {
 	titel := testdaten.LegeTitelMitSignaturAn(t, pool, "Doppelt gewählt", "Do Pe")
 	ex := testdaten.LegeExemplarAn(t, pool, titel, "ES-DOPPELT", true, "")
 
-	rec := standortSetzen(t, srv, pool, []string{ex, strings.ToUpper(ex)}, "Regal 3")
+	rec := standortSetzen(t, srv, pool, []string{ex, ex}, "Regal 3")
 	if rec.Code != http.StatusOK {
 		t.Errorf("Status %d, erwartet 200: %s", rec.Code, rec.Body.String())
 	}
