@@ -596,9 +596,10 @@ npm --prefix frontend run build
 python3 scripts/hilfe/mailsenke.py 2526 /tmp/hilfe-mail.log &  # nimmt jede Mail an und verwirft sie
 bash scripts/hilfe/frisch.sh alles                               # Port 8101, Container hilfe-lauf
 export E2E_BASE_URL=http://localhost:8101 E2E_DB_CONTAINER=hilfe-lauf
-node scripts/hilfe/aufnahme/a4.mjs mahnliste                     # ohne Namen alle Aufnahmen des Skripts
+node scripts/hilfe/aufnahme/a4.mjs mahnliste                     # ein Name; ohne Namen alle Aufnahmen des Skripts
 python3 scripts/hilfe/aufnahme/bogen.py /tmp/hilfe-aufnahme mahnliste /tmp/bogen.png
 python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/components/hilfe
+(cd frontend && npx prettier --write 'src/lib/components/hilfe/*.json')
 ```
 
 - `aufnahme/a1.mjs` bis `a5.mjs`: alle Kapitel außer der Theke. `k.mjs` nimmt Karten (Bild mit
@@ -617,6 +618,8 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   Menü auf. Deutsche Monatsnamen zeigt nur der volle Chromium (`AUFNAHME_KANAL=chromium`).
   `uebernimm.py` verkleinert breite Bilder auf 1792 px, das Blatt ist 896 px breit. Vor dem Übernehmen
   den Bogen ansehen.
+- Beide `uebernimm.py` schreiben die JSON-Dateien mit einem Wert je Zeile; Prettier fasst kurze Listen
+  zusammen. Ohne den Prettier-Schritt danach weist der Pre-Commit-Hook die Dateien ab.
 
 ## `pruefe_secrets.sh` — Konfigurationsprüfung vor dem Deploy
 
