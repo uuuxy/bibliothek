@@ -63,12 +63,14 @@ var spurTilgungen = []SpurTilgung{
 	},
 	{
 		// Nachbuch-Meldungen: Die Meldung bleibt als Vorgang (Barcode, Ergebnis und der Grund, der
-		// keine Person nennt), der Personenbezug fällt, beide Spalten mit dem Leser werden NULL. Wie
-		// beim Konto räumt die Anweisung den Fall, in dem die Zeile anonymisiert stehen bleibt.
-		// Wiederholbar.
-		Beschreibung: "nachbuch_meldungen: Ausleiher und Vorbesitzer",
+		// keine Person nennt), der Personenbezug fällt, beide Spalten mit dem Leser werden NULL und
+		// mit dem Ausleiher die Nummer seines Ausweises, die die Liste sonst an Stelle des Namens
+		// zeigt. Wie beim Konto räumt die Anweisung den Fall, in dem die Zeile anonymisiert stehen
+		// bleibt. Wiederholbar.
+		Beschreibung: "nachbuch_meldungen: Ausleiher, sein Ausweis und Vorbesitzer",
 		sql: `UPDATE nachbuch_meldungen
 			SET ausleiher_schueler_id = CASE WHEN ausleiher_schueler_id = ANY($1::uuid[]) THEN NULL ELSE ausleiher_schueler_id END,
+			    ausweis_text = CASE WHEN ausleiher_schueler_id = ANY($1::uuid[]) THEN NULL ELSE ausweis_text END,
 			    vorbesitzer_schueler_id = CASE WHEN vorbesitzer_schueler_id = ANY($1::uuid[]) THEN NULL ELSE vorbesitzer_schueler_id END
 			WHERE ausleiher_schueler_id = ANY($1::uuid[]) OR vorbesitzer_schueler_id = ANY($1::uuid[])`,
 	},

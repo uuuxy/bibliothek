@@ -324,51 +324,48 @@ func (a *LeserAbfragen) LoescheLeserEndgueltig(ctx context.Context, leserID stri
 	return tx.Commit(ctx)
 }
 
-// LoescheAusDemPapierkorb entfernt für den nächtlichen Lauf einen Leser, wenn er beim
-// Löschen noch löschreif ist (praedikatPapierkorbLoeschung, dieselbe Bedingung wie die Liste des
-// Laufs). Der Lauf liest seine Liste vorher; wer dazwischen wiederhergestellt und neu gelöscht
-// wurde, verlöre sonst seine 180 Tage. Die Zeile bleibt bis zum Löschen gesperrt. false heißt:
-// nicht mehr löschreif, nichts geändert.
+// LoescheAusDemPapierkorb entfernt für den nächtlichen Lauf einen Leser aus dem Papierkorb, wenn
+// er beim Löschen noch löschreif ist (praedikatPapierkorbLoeschung, dieselbe Bedingung wie die
+// Liste des Laufs). Wer dazwischen wiederhergestellt und neu gelöscht wurde, verlöre sonst seine
+// 180 Tage. false heißt: nicht mehr löschreif, nichts geändert.
 func (a *LeserAbfragen) LoescheAusDemPapierkorb(ctx context.Context, leserID string) (bool, error) {
+	return a.loescheWennLoeschreif(ctx, "leser", praedikatPapierkorbLoeschung(KulanzJob), leserID,
+		"DSGVO-Löschung aus dem Papierkorb")
+}
+
+// LoescheAbgaengerEndgueltig entfernt für den nächtlichen Lauf einen Abgänger endgültig, wenn er
+// beim Löschen noch löschreif ist (praedikatAbgaengerLoeschung mit demselben Zeitpunkt wie die
+// Liste des Laufs). Der Abgänger liegt nicht im Papierkorb; ein Buch, eine Forderung oder ein
+// Zurückholen nach der Auswahl lässt ihn stehen. false heißt: nicht mehr löschreif, nichts
+// geändert.
+func (a *LeserAbfragen) LoescheAbgaengerEndgueltig(ctx context.Context, leserID string, jetzt time.Time) (bool, error) {
+	return a.loescheWennLoeschreif(ctx, "schueler", praedikatAbgaengerLoeschung(jetzt), leserID,
+		"DSGVO-Löschung nach dem Abgang")
+}
+
+// loescheWennLoeschreif stellt die Frage, mit der ein nächtlicher Lauf seine Liste gelesen hat, für
+// einen Leser ein zweites Mal und löscht ihn nur, wenn sie noch gilt. Die Frage sperrt die Zeile
+// des Lesers zuerst und bis zum Löschen (Sperrreihenfolge Leser → Ausleihe → Exemplar); quelle ist
+// die Tabelle oder Sicht, über die die Bedingung spricht.
+func (a *LeserAbfragen) loescheWennLoeschreif(ctx context.Context, quelle string, bedingung Loeschbedingung, leserID, kontext string) (bool, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
 		return false, err
 	}
 	defer db.Verwerfe(ctx, tx)
 
-	bedingung := praedikatPapierkorbLoeschung(KulanzJob)
 	argumente := append(bedingung.Args, leserID)
 	var loeschreif int
-	err = tx.QueryRow(ctx, fmt.Sprintf(`SELECT 1 FROM leser WHERE id = $%d AND %s FOR UPDATE`,
-		len(argumente), bedingung.Where), argumente...).Scan(&loeschreif)
+	err = tx.QueryRow(ctx, fmt.Sprintf(`SELECT 1 FROM %s WHERE id = $%d AND %s FOR UPDATE`,
+		quelle, len(argumente), bedingung.Where), argumente...).Scan(&loeschreif)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	if err = tilgeSpurenUndLoescheLeser(ctx, tx, leserID, "", "DSGVO-Löschung aus dem Papierkorb"); err != nil {
+	if err = tilgeSpurenUndLoescheLeser(ctx, tx, leserID, "", kontext); err != nil {
 		return false, err
 	}
 	return true, tx.Commit(ctx)
-}
-
-// LoescheAbgaengerEndgueltig entfernt einen Abgänger endgültig, für den nächtlichen Lauf. Der
-// Abgänger liegt nicht im Papierkorb; wen es trifft (Karenz, Merkmal Abgänger), wählt der
-// Rufer. Offene Vorgänge prüft die Funktion trotzdem, weil zwischen Auswahl und Löschen ein
-// Buch ausgeliehen sein kann.
-func (a *LeserAbfragen) LoescheAbgaengerEndgueltig(ctx context.Context, leserID string, bearbeiterID string) error {
-	tx, err := a.db.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer db.Verwerfe(ctx, tx)
-
-	if err = pruefeKeineOffenenVorgaenge(ctx, tx, leserID); err != nil {
-		return err
-	}
-	if err = tilgeSpurenUndLoescheLeser(ctx, tx, leserID, bearbeiterID, "DSGVO-Löschung nach dem Abgang"); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
 }

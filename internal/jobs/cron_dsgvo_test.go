@@ -21,9 +21,9 @@ func (p *protokollAttrappe) LoescheAusDemPapierkorb(ctx context.Context, leserID
 	return true, nil
 }
 
-func (p *protokollAttrappe) LoescheAbgaengerEndgueltig(ctx context.Context, leserID string, bearbeiterID string) error {
+func (p *protokollAttrappe) LoescheAbgaengerEndgueltig(ctx context.Context, leserID string, jetzt time.Time) (bool, error) {
 	p.abgaengerLoeschungen++
-	return nil
+	return true, nil
 }
 
 func (p *protokollAttrappe) ProtokolliereSystemAktion(ctx context.Context, tabelle string, aktion string, kontext string, details map[string]any) error {

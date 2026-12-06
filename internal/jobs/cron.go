@@ -36,9 +36,9 @@ type leserLoeschung interface {
 	// LoescheAusDemPapierkorb entfernt einen Leser aus dem Papierkorb, wenn er beim
 	// Löschen noch löschreif ist; false heißt, er ist es nicht mehr.
 	LoescheAusDemPapierkorb(ctx context.Context, leserID string) (bool, error)
-	// LoescheAbgaengerEndgueltig entfernt einen Abgänger, den der Lauf ausgewählt hat; offene
-	// Vorgänge verhindern es, auch wenn sie nach der Auswahl entstanden sind.
-	LoescheAbgaengerEndgueltig(ctx context.Context, leserID string, bearbeiterID string) error
+	// LoescheAbgaengerEndgueltig entfernt einen Abgänger, den der Lauf zum Zeitpunkt jetzt
+	// ausgewählt hat, wenn er beim Löschen noch löschreif ist; false heißt, er ist es nicht mehr.
+	LoescheAbgaengerEndgueltig(ctx context.Context, leserID string, jetzt time.Time) (bool, error)
 }
 
 // systemProtokoll schreibt die Einträge der nächtlichen Läufe (repository.ProtokollAbfragen).
