@@ -178,7 +178,7 @@ func geraeteFrist(leser *repository.Leser, dauerleihe bool, einst *ausleihEinste
 }
 
 // leiheGeraetAus leiht das freie Gerät dem geöffneten Leser aus.
-func (d *GeraeteDienst) leiheGeraetAus(ctx context.Context, tx pgx.Tx, g *repository.Geraet, leser *repository.Leser, lage sperrLage, bearbeiterID string) (*geraeteErgebnis, error) {
+func (d *GeraeteDienst) leiheGeraetAus(ctx context.Context, tx pgx.Tx, g *repository.Geraet, leser *repository.Leser, lage sperrLage, uebergehen bool, bearbeiterID string) (*geraeteErgebnis, error) {
 	if leser == nil {
 		return nil, meldung(ErrUngueltigerZustand, "Bitte scannen Sie zuerst einen Ausweis")
 	}
@@ -187,10 +187,14 @@ func (d *GeraeteDienst) leiheGeraetAus(ctx context.Context, tx pgx.Tx, g *reposi
 		return nil, err
 	}
 	// ladeAkteur hat die Sperren vor der Sperre der Zeile geprüft; was inzwischen geschrieben
-	// wurde, sieht erst diese Prüfung.
-	if err := PruefeSperreAmLeser(leser, false); err != nil {
+	// wurde, sieht erst diese Prüfung, auch eine Forderung aus einer Verlustmeldung an einem
+	// anderen Platz: Ihr INSERT hält die Leserzeile bis zum Commit. Gezählt wird über den Pool
+	// wie beim Buch.
+	nachgeprueft, err := pruefeAusleihSperren(ctx, d.pool, leser, false, uebergehen)
+	if err != nil {
 		return nil, err
 	}
+	lage.uebergangen = nachgeprueft.uebergangen
 
 	// Wer kein Schüler ist, bekommt das Gerät als Dauerleihe, dieselbe Regel wie beim Buch
 	// (legeAusleiheAn).
@@ -341,7 +345,7 @@ func (d *GeraeteDienst) verarbeiteScan(
 	}
 
 	if !istVerliehen {
-		return d.leiheGeraetAus(ctx, tx, &g, leser, lage, bearbeiterID)
+		return d.leiheGeraetAus(ctx, tx, &g, leser, lage, uebergehen, bearbeiterID)
 	}
 	return d.gibGeraetZurueck(ctx, tx, &g, &offeneAusleihe, leser, bearbeiterID)
 }

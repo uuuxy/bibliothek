@@ -342,6 +342,51 @@ func TestGeraetAusleihe_WartetAufGleichzeitigeSperre(t *testing.T) {
 	}
 }
 
+// Meldet ein anderer Platz im selben Augenblick einen Verlust des Schülers, sieht die Ausleihe
+// die neue Forderung: Das INSERT der Forderung hält die Leserzeile bis zum Commit, die Ausleihe
+// wartet an ihr und prüft danach die Hinweise neu, wie die Ausleihe eines Buchs. Ohne das läse
+// sie den Stand davor und gäbe das Gerät ohne „trotzdem ausleihen“ heraus.
+func TestGeraetAusleihe_SiehtGleichzeitigeForderung(t *testing.T) {
+	g := newGeraeteTheke(t)
+	ctx := context.Background()
+	nummer := g.geraet(t, "forderung")
+	verloren := g.geraet(t, "verloren")
+	leser := g.schueler(t, "Forderung")
+	t.Cleanup(func() {
+		if _, err := g.pool.Exec(ctx, `DELETE FROM schadensfaelle WHERE schueler_id = $1`, leser); err != nil {
+			t.Errorf("Forderung aufräumen: %v", err)
+		}
+	})
+
+	platzZwei, err := g.pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Verwerfe(ctx, platzZwei)
+	if _, err := platzZwei.Exec(ctx, `INSERT INTO schadensfaelle (geraet_id, schueler_id, beschreibung, betrag, art)
+		SELECT id, $2, 'Verlust an Platz 2', 15.00, 'nicht_zurueckgegeben' FROM geraete WHERE barcode_id = $1`,
+		verloren, leser); err != nil {
+		t.Fatalf("Forderung anlegen: %v", err)
+	}
+
+	fertig := make(chan error, 1)
+	go func() {
+		_, err := g.dienst.verarbeiteScan(ctx, nummer, &leser, true, false, g.ausgabe)
+		fertig <- err
+	}()
+	warteAufWartende(t, g.pool, platzZwei, 1)
+	if err := platzZwei.Commit(ctx); err != nil {
+		t.Fatalf("Forderung festschreiben: %v", err)
+	}
+
+	if err := <-fertig; !IstUebergehbareSperre(err) {
+		t.Errorf("Ausleihe mit eben gemeldeter Forderung: Fehler %v, erwartet den Hinweis auf die offene Forderung", err)
+	}
+	if n := g.offeneAusleihen(t, nummer); n != 0 {
+		t.Errorf("%d offene Ausleihen des Geräts, erwartet keine", n)
+	}
+}
+
 // Zwei Plätze nehmen dasselbe Gerät zugleich zurück: Einer bucht die Rückgabe, der andere
 // wartet an der gesperrten Ausleihe und findet danach ein freies Gerät, zu dem ihm der Ausweis
 // fehlt. Beide warten zuerst auf eine Transaktion des Tests, damit sie sicher zugleich ankommen.
