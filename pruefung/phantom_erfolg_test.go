@@ -50,6 +50,12 @@ var phantomBestand = map[string]int{
 	// Der neue Name der Leserzeile geht an das Konto der Person; null Zeilen heißt, sie hat
 	// keins. Ob es die Leserzeile gibt, prüft die Anweisung davor über RowsAffected.
 	"internal/repository/leser_aenderung.go:schreibeNamenAnsKonto": 1,
+	// Deaktivieren oder ein neuer Zugang beendet die Sitzungen des Kontos; null Zeilen heißt, es
+	// war nirgends angemeldet. Ob es das Konto gibt, prüft das UPDATE davor (ErrKontoNichtGefunden).
+	"internal/repository/konto.go:Aendere": 1,
+	// Mit dem Konto fallen die Klassenleitungen seiner Adresse; null Zeilen heißt, die Adresse
+	// leitete keine Klasse. Ob es das Konto gab, prüft das DELETE davor.
+	"internal/repository/konto_loeschspur.go:entferneKonto": 1,
 	// „Nicht doppelt“ (INSERT … ON CONFLICT DO NOTHING): null Zeilen heißt, das Paar steht schon
 	// da, etwa aus einem zweiten Fenster mit derselben Karte; das Nein gilt dann bereits. Einen
 	// unbekannten Leser meldet der Fremdschlüssel (ErrNichtDoppeltUnbekannt, 404).

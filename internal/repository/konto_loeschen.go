@@ -61,13 +61,13 @@ func (a *KontoAbfragen) LoescheKonto(ctx context.Context, kontoID string, bearbe
 		return false, &KontoHatAusleihenFehler{Offen: aktiveAusleihen}
 	}
 
-	// Keine getroffene Zeile heißt unbekannte ID: Die Aufnahme oben lässt ein fehlendes Konto
-	// durch, und ohne diese Prüfung entstünde ein Eintrag über ein Konto, das es nie gab.
-	tag, err := tx.Exec(ctx, "DELETE FROM benutzer WHERE id = $1", kontoID)
+	// Kein Konto weg heißt unbekannte ID: Die Aufnahme oben lässt ein fehlendes Konto durch, und
+	// ohne diese Prüfung entstünde ein Eintrag über ein Konto, das es nie gab.
+	weg, err := entferneKonto(ctx, tx, kontoID, email)
 	if err != nil {
 		return false, err
 	}
-	if tag.RowsAffected() == 0 {
+	if !weg {
 		return false, ErrKontoNichtGefunden
 	}
 

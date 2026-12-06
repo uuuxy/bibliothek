@@ -229,6 +229,10 @@ type KontoAenderung struct {
 	// ErrKontoNichtGefunden. Der Adressabgleich überschreibt so keine Adresse, die inzwischen
 	// jemand von Hand eingetragen hat.
 	EmailBisher *string
+	// SitzungBehalten ist die Anmeldung des Aufrufers. Ändert er sein eigenes Konto, bleibt sie
+	// bestehen, wenn die übrigen Anmeldungen des Kontos enden; ein Tippfehler in der eigenen
+	// Adresse soll ihn nicht sofort aussperren.
+	SitzungBehalten string
 }
 
 // KontoStand ist ein Konto nach dem Ändern: was der Protokolleintrag darüber festhält.
@@ -265,7 +269,14 @@ func (a *KontoAbfragen) Aendere(ctx context.Context, p KontoAenderung) (KontoSta
 
 	// Ein nicht genanntes Feld kommt als NULL an und behält seinen Wert; leeren lässt sich
 	// über diese Tür keine der Spalten.
+	//
+	// zugangEndet: Das Konto ist deaktiviert, oder es meldet sich anders an als bei der
+	// Anmeldung, die eine Sitzung geöffnet hat (Verfahren, bei IMAP die Adresse, bei LDAP die
+	// Kennung). Deren Sitzungen enden dann samt Prüfwert des Passworts; sonst gälte ein altes
+	// Cookie nach dem Reaktivieren wieder, und wer sich mit der früheren Adresse angemeldet hat,
+	// bliebe im Konto.
 	var leserID *string
+	var zugangEndet bool
 	err = tx.QueryRow(ctx, `
 		UPDATE benutzer
 		SET vorname = COALESCE($1, vorname), nachname = COALESCE($2, nachname),
@@ -279,14 +290,24 @@ func (a *KontoAbfragen) Aendere(ctx context.Context, p KontoAenderung) (KontoSta
 		                        ELSE COALESCE(NULLIF($8, ''), ldap_kennung) END,
 		    aktualisiert_am = CURRENT_TIMESTAMP
 		WHERE id = $6 AND ($9::text IS NULL OR email = $9)
-		RETURNING leser_id::text, email, rolle::text, aktiv, anmeldeverfahren, coalesce(ldap_kennung, '')
+		RETURNING leser_id::text, email, rolle::text, aktiv, anmeldeverfahren, coalesce(ldap_kennung, ''),
+		          NOT new.aktiv OR old.anmeldeverfahren IS DISTINCT FROM new.anmeldeverfahren
+		          OR CASE WHEN new.anmeldeverfahren = 'imap' THEN lower(old.email) IS DISTINCT FROM lower(new.email)
+		                  ELSE lower(old.ldap_kennung) IS DISTINCT FROM lower(new.ldap_kennung) END
 	`, p.Vorname, p.Nachname, p.Email, p.Rolle, p.Aktiv, p.ID, p.Anmeldeverfahren, p.LDAPKennung, p.EmailBisher).Scan(
-		&leserID, &stand.Email, &stand.Rolle, &stand.Aktiv, &stand.Anmeldeverfahren, &stand.LDAPKennung)
+		&leserID, &stand.Email, &stand.Rolle, &stand.Aktiv, &stand.Anmeldeverfahren, &stand.LDAPKennung, &zugangEndet)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return stand, ErrKontoNichtGefunden
 	}
 	if err != nil {
 		return stand, err
+	}
+	if zugangEndet {
+		if _, err := tx.Exec(ctx,
+			`DELETE FROM sitzungen WHERE benutzer_id = $1 AND id IS DISTINCT FROM NULLIF($2, '')::uuid`,
+			p.ID, p.SitzungBehalten); err != nil {
+			return stand, fmt.Errorf("sitzungen beenden: %w", err)
+		}
 	}
 
 	// Die Leserzeile nur anfassen, wenn die Änderung eines ihrer Felder nennt.

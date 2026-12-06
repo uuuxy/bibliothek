@@ -71,25 +71,9 @@ func protokolliereKontoLoeschung(ctx context.Context, tx pgx.Tx, l kontoLoeschun
 // Prüfung vor der Transaktion sähe ein Konto nicht, das ein Zusammenführen gerade an die Zeile
 // hängt.
 func loescheKontenDerLeserzeile(ctx context.Context, tx pgx.Tx, leserID, bearbeiterID string, pruefeKonto func(KontoDerLeserzeile) error) (int64, error) {
-	rows, err := tx.Query(ctx, `
-		SELECT id::text, coalesce(vorname, ''), coalesce(nachname, ''), coalesce(email, ''), coalesce(rolle::text, ''),
-		       coalesce(ldap_kennung, '')
-		FROM benutzer WHERE leser_id = $1 FOR UPDATE`, leserID)
+	konten, err := ladeKontenDerLeserzeile(ctx, tx, leserID)
 	if err != nil {
-		return 0, fmt.Errorf("konten der leserzeile lesen: %w", err)
-	}
-	var konten []kontoLoeschung
-	for rows.Next() {
-		var k kontoLoeschung
-		if err := rows.Scan(&k.kontoID, &k.vorname, &k.nachname, &k.email, &k.rolle, &k.ldapKennung); err != nil {
-			rows.Close()
-			return 0, fmt.Errorf("konto der leserzeile lesen: %w", err)
-		}
-		konten = append(konten, k)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return 0, fmt.Errorf("konten der leserzeile lesen: %w", err)
+		return 0, err
 	}
 	if err := pruefeKonten(konten, pruefeKonto); err != nil {
 		return 0, err
@@ -98,13 +82,13 @@ func loescheKontenDerLeserzeile(ctx context.Context, tx pgx.Tx, leserID, bearbei
 	kontext := "Konto gelöscht, die Leserzeile liegt im Papierkorb"
 	var geloescht int64
 	for _, k := range konten {
-		tag, err := tx.Exec(ctx, `DELETE FROM benutzer WHERE id = $1`, k.kontoID)
+		weg, err := entferneKonto(ctx, tx, k.kontoID, k.email)
 		if err != nil {
 			return geloescht, fmt.Errorf("deleting account of reader: %w", err)
 		}
-		// Null Zeilen: Das Konto war zwischen Lesen und Löschen schon weg (FOR UPDATE hält das
+		// Nicht weg: Das Konto war zwischen Lesen und Löschen schon weg (FOR UPDATE hält das
 		// in derselben Transaktion eigentlich fern). Dann gibt es auch nichts zu protokollieren.
-		if tag.RowsAffected() == 0 {
+		if !weg {
 			continue
 		}
 		geloescht++
@@ -115,6 +99,62 @@ func loescheKontenDerLeserzeile(ctx context.Context, tx pgx.Tx, leserID, bearbei
 		}
 	}
 	return geloescht, nil
+}
+
+// entferneKonto löscht die Zeile eines Kontos, für beide Türen, über die ein Konto fällt, und mit
+// ihr die Klassen, deren Leitung seine Adresse ist (dieselbe Bedingung wie LadeKontoAuskunft):
+// Sonst ginge die Mahnliste der Klasse weiter an die Adresse einer gelöschten Person. false heißt,
+// das Konto gab es nicht.
+func entferneKonto(ctx context.Context, tx pgx.Tx, kontoID, email string) (bool, error) {
+	tag, err := tx.Exec(ctx, `DELETE FROM benutzer WHERE id = $1`, kontoID)
+	if err != nil || tag.RowsAffected() == 0 {
+		return false, err
+	}
+	if email == "" {
+		return true, nil
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM klassen_lehrer_mapping WHERE lower(lehrer_email) = lower($1)`, email); err != nil {
+		return false, fmt.Errorf("klassenleitungen des kontos löschen: %w", err)
+	}
+	return true, nil
+}
+
+// ladeKontenDerLeserzeile liest und sperrt die Konten, die auf eine Leserzeile zeigen.
+func ladeKontenDerLeserzeile(ctx context.Context, tx pgx.Tx, leserID string) ([]kontoLoeschung, error) {
+	rows, err := tx.Query(ctx, `
+		SELECT id::text, coalesce(vorname, ''), coalesce(nachname, ''), coalesce(email, ''), coalesce(rolle::text, ''),
+		       coalesce(ldap_kennung, '')
+		FROM benutzer WHERE leser_id = $1 FOR UPDATE`, leserID)
+	if err != nil {
+		return nil, fmt.Errorf("konten der leserzeile lesen: %w", err)
+	}
+	defer rows.Close()
+	var konten []kontoLoeschung
+	for rows.Next() {
+		var k kontoLoeschung
+		if err := rows.Scan(&k.kontoID, &k.vorname, &k.nachname, &k.email, &k.rolle, &k.ldapKennung); err != nil {
+			return nil, fmt.Errorf("konto der leserzeile lesen: %w", err)
+		}
+		konten = append(konten, k)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("konten der leserzeile lesen: %w", err)
+	}
+	return konten, nil
+}
+
+// pruefeKontenDerLeserzeilen sperrt die Konten der Leserzeilen und hält pruefeKonto an jedes.
+func pruefeKontenDerLeserzeilen(ctx context.Context, tx pgx.Tx, pruefeKonto func(KontoDerLeserzeile) error, leserIDs ...string) error {
+	for _, id := range leserIDs {
+		konten, err := ladeKontenDerLeserzeile(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if err := pruefeKonten(konten, pruefeKonto); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // pruefeKonten legt jedes Konto pruefeKonto vor; der erste Einwand gilt. Ohne Prüfung ist jedes
