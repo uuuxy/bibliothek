@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"bibliothek/internal/db"
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/schulzeit"
 
@@ -14,19 +13,14 @@ import (
 // protokollAktionGeraetZurueck ist die Aktion der Logbuchzeile, wenn ein verlorenes Gerät zurück ist.
 const protokollAktionGeraetZurueck = "zurueck"
 
-// HoleVerlorenesGeraetZurueck bringt ein als verloren gemeldetes Gerät (ist_ausgesondert,
+// holeVerlorenesGeraetZurueck bringt ein als verloren gemeldetes Gerät (ist_ausgesondert,
 // meldeGeraeteSchaden) zurück in den Schrank: wieder ausleihbar, ohne die Notiz der Meldung, und
 // die offene Forderung „nicht zurückgegeben“ ist storniert wie beim Buch (verbucheRueckkehr). Auf
 // einem Bescheid steht ein Gerät nie (bucheVerluste). Wer es zurückgeholt hat, steht im Logbuch.
 // zurueck ist false, wenn das Gerät nicht verloren ist; dann ist nichts geschrieben. Ohne
 // Bearbeiter holt niemand ein verlorenes Gerät zurück (ErrAussonderungOhneBearbeiter): Storno und
-// Logbuch nennen ihn.
-func HoleVerlorenesGeraetZurueck(ctx context.Context, pool db.Pool, geraetID, bearbeiterID string) (zurueck bool, befund RueckkehrBefund, err error) {
-	tx, err := pool.Begin(ctx)
-	if err != nil {
-		return false, befund, fmt.Errorf("gerät zurückholen: %w", err)
-	}
-	defer db.Verwerfe(ctx, tx)
+// Logbuch nennen ihn. Die Transaktion gehört dem Rufer (GeraeteAbfragen.Aendere).
+func holeVerlorenesGeraetZurueck(ctx context.Context, tx pgx.Tx, geraetID, bearbeiterID string) (zurueck bool, befund RueckkehrBefund, err error) {
 	tag, err := tx.Exec(ctx, `
 		UPDATE geraete
 		SET ist_ausgesondert = false, ist_ausleihbar = true, zustand_notiz = NULL,
@@ -77,9 +71,6 @@ func HoleVerlorenesGeraetZurueck(ctx context.Context, pool db.Pool, geraetID, be
 	}
 	if err := protokolliereGeraeteRueckkehr(ctx, tx, geraetID, bearbeiterID, befund.StornierteForderungen); err != nil {
 		return false, befund, err
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return false, befund, fmt.Errorf("gerät zurückholen: %w", err)
 	}
 	return true, befund, nil
 }

@@ -138,16 +138,17 @@ func (t *Tueren) aendereGeraet(w http.ResponseWriter, r *http.Request, geraeteAb
 		return apierrors.BadRequest("Ein Modellname ist erforderlich", nil)
 	}
 	// „Wieder freigeben“ an einem verlorenen Gerät holt es zurück: Dieselbe Tür macht ein
-	// defektes und ein wiedergefundenes Gerät ausleihbar, die Rückkehr bucht der Server.
-	var befund repository.RueckkehrBefund
-	zurueck := false
-	if req.IstAusleihbar != nil && *req.IstAusleihbar {
-		var err error
-		if befund, zurueck, err = t.holeVerlorenesGeraetZurueck(r); err != nil {
-			return err
-		}
+	// defektes und ein wiedergefundenes Gerät ausleihbar, die Rückkehr bucht der Server, in der
+	// Transaktion der Änderung (repository.GeraeteAbfragen.Aendere).
+	bearbeiter := ""
+	if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
+		bearbeiter = claims.KontoID
 	}
-	if err := geraeteAbfragen.Aendere(r.Context(), r.PathValue("id"), aenderung); err != nil {
+	zurueck, befund, err := geraeteAbfragen.Aendere(r.Context(), r.PathValue("id"), aenderung, bearbeiter)
+	if errors.Is(err, repository.ErrAussonderungOhneBearbeiter) {
+		return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, err)
+	}
+	if err != nil {
 		return geraetAenderungsFehler(err)
 	}
 	if zurueck {
@@ -157,23 +158,6 @@ func (t *Tueren) aendereGeraet(w http.ResponseWriter, r *http.Request, geraeteAb
 	}
 	tuer.AntworteErfolg(w)
 	return nil
-}
-
-// holeVerlorenesGeraetZurueck holt das Gerät der Anfrage zurück, wenn es als verloren gemeldet
-// ist (repository.HoleVerlorenesGeraetZurueck); zurueck ist false, wenn es nicht verloren war.
-func (t *Tueren) holeVerlorenesGeraetZurueck(r *http.Request) (befund repository.RueckkehrBefund, zurueck bool, err error) {
-	bearbeiter := ""
-	if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
-		bearbeiter = claims.KontoID
-	}
-	zurueck, befund, err = repository.HoleVerlorenesGeraetZurueck(r.Context(), t.DB.Pool, r.PathValue("id"), bearbeiter)
-	switch {
-	case errors.Is(err, repository.ErrAussonderungOhneBearbeiter):
-		return befund, false, apierrors.Unauthorized(auth.MeldungNichtAngemeldet, err)
-	case err != nil:
-		return befund, false, apierrors.Internal("Fehler beim Zurückholen des Geräts", err)
-	}
-	return befund, zurueck, nil
 }
 
 // geraetAenderungsFehler ordnet den Fehler einer Änderung Status und Satz zu.

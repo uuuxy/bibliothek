@@ -49,8 +49,8 @@ func TestGeraeteVerwaltung_AnlegenListeStatus(t *testing.T) {
 	notiz := "Display-Kratzer"
 	defekt := false
 	modell, zubehoer := "iPad 9. Gen (Leihgerät)", "Ladekabel"
-	if err := repo.Aendere(ctx, id, GeraetAenderung{
-		Modellname: &modell, Zubehoer: &zubehoer, ZustandNotiz: &notiz, IstAusleihbar: &defekt}); err != nil {
+	if _, _, err := repo.Aendere(ctx, id, GeraetAenderung{
+		Modellname: &modell, Zubehoer: &zubehoer, ZustandNotiz: &notiz, IstAusleihbar: &defekt}, ""); err != nil {
 		t.Fatalf("Update: %v", err)
 	}
 	g = geraetAusListe(t, repo, id)
@@ -60,7 +60,7 @@ func TestGeraeteVerwaltung_AnlegenListeStatus(t *testing.T) {
 
 	// (5) Unbekannte ID → pgx.ErrNoRows für das 404-Mapping.
 	ausleihbar := true
-	if err := repo.Aendere(ctx, "00000000-0000-0000-0000-000000000000", GeraetAenderung{IstAusleihbar: &ausleihbar}); !errors.Is(err, pgx.ErrNoRows) {
+	if _, _, err := repo.Aendere(ctx, "00000000-0000-0000-0000-000000000000", GeraetAenderung{IstAusleihbar: &ausleihbar}, ""); !errors.Is(err, pgx.ErrNoRows) {
 		t.Fatalf("unbekannte ID = %v, erwartet ErrNoRows", err)
 	}
 }
