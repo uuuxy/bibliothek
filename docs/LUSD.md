@@ -188,7 +188,8 @@ Zugangsanfragen.
 
 Regeln (`internal/repository/leser_zusammenfuehren.go`):
 
-- Das **Ziel bleibt** (UUID, Ausweis-Barcode). Faustregel: Es bleibt der Datensatz, dessen
+- Das **Ziel bleibt** (UUID, Ausweis-Barcode; hat es keinen Ausweis, übernimmt es den der
+  Quelle). Faustregel: Es bleibt der Datensatz, dessen
   Ausweis das Kind in der Hand hat.
 - Die **Quelle geht auf**: Ausleihen, Gebühren, Vormerkungen (haben beide denselben Titel
   vorgemerkt, bleibt die weiter fortgeschrittene — abholbereit vor wartend; lag auch für die
@@ -200,7 +201,9 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
   die LUSD nicht mehr kennt — etwa wenn das umbenannte Kind von Hand neu angelegt wurde
   und der alte Datensatz wegen des Ausweises bleibt); leere Felder füllt der andere.
 - Das Ziel ist danach aktiv; eine automatische Ehemaligen-Sperre fällt, sofern nichts offen
-  ist (sonst „Sperre wegen offener Vorgänge"). Eine **manuelle Sperre bleibt — auf beiden
+  ist (sonst „Sperre wegen offener Vorgänge"). Waren beide Ehemalige, bleibt das Ziel ein
+  Ehemaliger, mit dem Abgangsjahr des führenden Datensatzes, dem früheren Abgang und seiner
+  Sperre: Sonst fiele die Person aus Anonymisierung und Löschung. Eine **manuelle Sperre bleibt — auf beiden
   Seiten:** War die Quelle manuell gesperrt (Ausweis gestohlen, Hausverbot), trägt das
   Ziel danach diese Sperre mit ihrem Grund.
 - Die Kandidatensuche im Dialog sieht **auch Ehemalige und Gesperrte** — die Aktivliste der

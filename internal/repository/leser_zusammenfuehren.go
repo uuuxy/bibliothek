@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -64,11 +65,15 @@ const PlatzhalterDomain = "@littera.invalid"
 
 // ZusammenfuehrenAuftrag benennt die beiden Datensätze. Das Abgangsjahr rechnet das
 // Zusammenführen aus der übernommenen Klasse, mit derselben Regel wie die Handanlage
-// (AbgaengerJahr).
+// (AbgaengerJahr); zwei Ehemalige behalten das ihre (schreibeZusammengefuehrtesZiel).
 type ZusammenfuehrenAuftrag struct {
 	ZielID, QuelleID string
 	// BearbeiterID: wer zusammenführt — steht am Rückweg-Eintrag (audit_log); leer = SYSTEM.
 	BearbeiterID string
+	// PruefeKonto entscheidet über jedes Konto an den beiden Zeilen, bevor eines wandert, den
+	// Namen des Ziels bekommt oder als Platzhalter fällt: dieselbe Kontoregel wie beim Löschen
+	// (LegeLeserInPapierkorb). Sein Fehler bricht ab, ohne etwas zu ändern.
+	PruefeKonto func(KontoDerLeserzeile) error
 }
 
 // ZusammenfuehrenErgebnis ist das, was die Oberfläche nach dem Zusammenführen zeigt:
@@ -231,8 +236,11 @@ func FuehreLeserZusammen(ctx context.Context, pool db.Pool, a ZusammenfuehrenAuf
 	if ziel.istKollege() != quelle.istKollege() {
 		return nil, ErrZusammenfuehrenVerschiedeneArten
 	}
+	if err := pruefeKontenDerLeserzeilen(ctx, tx, a.PruefeKonto, erste, zweite); err != nil {
+		return nil, err
+	}
 
-	erg := &ZusammenfuehrenErgebnis{ZielID: ziel.id, BarcodeID: ziel.barcode, QuelleBarcode: quelle.barcode}
+	erg := &ZusammenfuehrenErgebnis{ZielID: ziel.id, BarcodeID: cmp.Or(ziel.barcode, quelle.barcode), QuelleBarcode: quelle.barcode}
 	gewandert, err := verschiebeVorgaenge(ctx, tx, ziel.id, quelle.id, erg)
 	if err != nil {
 		return nil, err
@@ -537,119 +545,4 @@ func stammdatenSnapshot(z *zusammenfuehrenZeile) map[string]any {
 		"ist_gesperrt": z.gesperrt, "is_manually_blocked": z.manuellGesperrt, "block_reason": z.sperrgrund,
 		"ist_abgaenger": z.abgaenger, "abgaenger_seit": zeit(z.abgaengerSeit), "abgaenger_jahr": z.abgaengerJahr,
 	}
-}
-
-type zusammengefuehrtesZiel struct {
-	ZielID        string
-	Fuehrend      *zusammenfuehrenZeile
-	Andere        *zusammenfuehrenZeile
-	AbgaengerJahr int
-	Quelle        *zusammenfuehrenZeile
-}
-
-// schreibeZusammengefuehrtesZiel setzt die Stammdaten des führenden Datensatzes (f) auf
-// das Ziel, füllt Lücken aus dem anderen (o) und macht das Ziel wieder aktiv. Die CASE-
-// Ausdrücke für die Sperre lesen die alten Werte (Postgres wertet die rechte Seite vor
-// der Zuweisung aus) — dieselbe Bauart wie der Rückkehrer-Pfad in AendereLUSDBestand.
-//
-// Eine manuelle Sperre der Quelle (Ausweis gestohlen, Hausverbot …) gehört zur Person,
-// nicht zum Datensatz: Sie geht auf das Ziel über — mit ihrem Grund, sofern das Ziel
-// nicht selbst schon manuell gesperrt ist (dann bleibt dessen Grund).
-func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammengefuehrtesZiel) error {
-	tag, err := tx.Exec(ctx, `
-		UPDATE leser SET
-			vorname = $2, nachname = $3,
-			-- Klasse und Abgangsjahr gehören zum Schüler. Bei einem Kollegen müssen sie
-			-- NULL bleiben: Die Klasse hat einen Fremdschlüssel auf klassen(name), und ein
-			-- Abgangsjahr an einer Lehrkraft wäre eine Angabe, die niemand gemacht hat.
-			-- Die Paarung steht hier und nicht nur im Aufrufer, weil dies der einzige
-			-- Schreibweg des Zusammenführens ist.
-			klasse         = CASE WHEN art = 'schueler' THEN $4::varchar ELSE NULL END,
-			geburtsdatum = $5, schul_eintritt_am = $6,
-			strasse = $7, hausnummer = $8, plz = $9, ort = $10, eltern_email = $11,
-			lusd_id = $12, lusd_bestaetigt_am = $13,
-			abgaenger_jahr = CASE WHEN art = 'schueler' THEN $14::integer ELSE NULL END,
-			telefon = $17, bemerkung = $18,
-			-- Beide Listen hintereinander; ohne eine bleibt die andere.
-			altdaten = COALESCE($19::jsonb || $20::jsonb, $19::jsonb, $20::jsonb),
-			ist_abgaenger = false, abgaenger_seit = NULL,
-			is_manually_blocked = COALESCE(is_manually_blocked, false) OR $15,
-			ist_gesperrt = CASE
-				WHEN $15 THEN true
-				WHEN `+sqlAbgaengerSperreAutomatisch+`
-				     AND NOT EXISTS (SELECT 1 FROM ausleihen WHERE schueler_id = $1 AND rueckgabe_am IS NULL)
-				     AND NOT EXISTS (SELECT 1 FROM schadensfaelle WHERE schueler_id = $1 AND ist_bezahlt = false)
-				THEN false ELSE ist_gesperrt END,
-			block_reason = CASE
-				WHEN $15 AND NOT COALESCE(is_manually_blocked, false) THEN $16
-				WHEN $15 THEN block_reason
-				WHEN `+sqlAbgaengerSperreAutomatisch+`
-				     AND NOT EXISTS (SELECT 1 FROM ausleihen WHERE schueler_id = $1 AND rueckgabe_am IS NULL)
-				     AND NOT EXISTS (SELECT 1 FROM schadensfaelle WHERE schueler_id = $1 AND ist_bezahlt = false)
-				THEN NULL
-				-- Mit Präfix: sonst erkennt kein späterer Weg die Sperre als automatisch wieder.
-				WHEN `+sqlAbgaengerSperreAutomatisch+` THEN '`+AbgaengerSperrgrundOffen+`'
-				ELSE block_reason END,
-			aktualisiert_am = NOW()
-		WHERE id = $1`,
-		p.ZielID, p.Fuehrend.vorname, p.Fuehrend.nachname, p.Fuehrend.klasse,
-		ersteZeit(p.Fuehrend.geburtsdatum, p.Andere.geburtsdatum), ersteZeit(p.Fuehrend.eintritt, p.Andere.eintritt),
-		erster(p.Fuehrend.strasse, p.Andere.strasse), erster(p.Fuehrend.hausnummer, p.Andere.hausnummer), erster(p.Fuehrend.plz, p.Andere.plz),
-		erster(p.Fuehrend.ort, p.Andere.ort), erster(p.Fuehrend.elternEmail, p.Andere.elternEmail),
-		ersteLUSDID(p.Fuehrend.lusdID, p.Andere.lusdID), ersteZeit(p.Fuehrend.bestaetigtAm, p.Andere.bestaetigtAm), p.AbgaengerJahr,
-		p.Quelle.manuellGesperrt, p.Quelle.sperrgrund,
-		erster(p.Fuehrend.telefon, p.Andere.telefon), beide(p.Fuehrend.bemerkung, p.Andere.bemerkung),
-		p.Fuehrend.altdaten, p.Andere.altdaten)
-	if err != nil {
-		return fmt.Errorf("ziel schreiben: %w", err)
-	}
-	if tag.RowsAffected() != 1 {
-		return ErrZusammenfuehrenNichtGefunden
-	}
-	// Sonst hieße dieselbe Person an der Theke anders als in der Benutzerverwaltung (wie AendereLeser).
-	return schreibeNamenAnsKonto(ctx, tx, p.ZielID)
-}
-
-// ZusammenfuehrenKandidat ist ein Treffer der Kandidatensuche: bewusst auch Abgänger und
-// Gesperrte, denn genau die sucht man beim Zusammenführen — die Aktivliste der
-// Schülerdatei blendet sie aus.
-type ZusammenfuehrenKandidat struct {
-	ID           string  `json:"id"`
-	BarcodeID    string  `json:"barcode_id"`
-	Vorname      string  `json:"vorname"`
-	Nachname     string  `json:"nachname"`
-	Klasse       string  `json:"klasse"`
-	Geburtsdatum *string `json:"geburtsdatum,omitempty"`
-	IstAbgaenger bool    `json:"ist_abgaenger"`
-	IstGesperrt  bool    `json:"ist_gesperrt"`
-	// Art und Sperre von Hand braucht der Vermerk „gesperrt“: Er folgt derselben Regel wie die
-	// Theke (sperrStatus.ausleiheGesperrt), die einen Kollegen nie sperrt.
-	Art                string `json:"art"`
-	IstVonHandGesperrt bool   `json:"is_manually_blocked"`
-	OffeneAusleihen    int64  `json:"offene_buecher"`
-}
-
-// FindeZusammenfuehrenKandidaten sucht mit denselben Bausteinen wie Theke und
-// Schülerdatei (suchnorm, Tokens) über alle nicht gelöschten, nicht anonymisierten
-// Schüler — außer dem Datensatz, von dem aus gesucht wird.
-func FindeZusammenfuehrenKandidaten(ctx context.Context, pool db.Pool, ausserID, suche string, limit int) ([]ZusammenfuehrenKandidat, error) {
-	tokens := suchTokens(suche)
-	if len(tokens) == 0 {
-		return []ZusammenfuehrenKandidat{}, nil
-	}
-	// Die Spalten (kandidatSpalten) laufen auf `leser` statt auf der Sicht `schueler`; warum
-	// COALESCE dort Pflicht ist, steht an ihnen.
-	//
-	// Der Seitenvergleich unten hält dieselbe Grenze wie FuehreLeserZusammen: Wer von einem
-	// Schüler aus sucht, bekommt Schüler; wer von einem Kollegen aus sucht, Kollegen. Sonst
-	// böte die Liste an, was das Zusammenführen danach ablehnt.
-	rows, err := pool.Query(ctx, leserSuchCTE+`
-		SELECT `+kandidatSpalten+`
-		FROM leser s
-		WHERE s.deleted_at IS NULL AND s.anonymized_at IS NULL AND s.id <> $4
-		  AND (s.art = 'schueler') = ((SELECT art FROM leser WHERE id = $4) = 'schueler')
-		  AND `+leserSuchBedingung(true)+`
-		ORDER BY `+leserSuchRang+`, `+sqlNamenfolge+`
-		LIMIT $3`, tokens, tokens[0], limit, ausserID)
-	return scanneKandidaten(rows, err)
 }

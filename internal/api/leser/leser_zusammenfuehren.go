@@ -41,13 +41,19 @@ func (t *Tueren) LeserZusammenfuehren() http.HandlerFunc {
 		}
 
 		var bearbeiterID string
+		istAdmin := false
 		if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
-			bearbeiterID = claims.KontoID
+			bearbeiterID, istAdmin = claims.KontoID, claims.Rolle.IstAdmin()
 		}
 		erg, err := repository.FuehreLeserZusammen(r.Context(), t.DB.Pool, repository.ZusammenfuehrenAuftrag{
 			ZielID: zielID, QuelleID: rumpf.QuelleID, BearbeiterID: bearbeiterID,
+			PruefeKonto: kontoregel(t.HatRecht(r, "manage_users"), istAdmin),
 		})
 		switch {
+		case errors.Is(err, errZugangOhneKontenrecht):
+			return apierrors.New(http.StatusForbidden, "Eine der beiden Personen hat einen Zugang zu „Mein Portal“. Zusammenführen kann sie nur, wer „Benutzer & Rechte verwalten“ darf.", err)
+		case errors.Is(err, errKontoEinesAdmins):
+			return apierrors.New(http.StatusForbidden, "Das Konto eines Administrators führt nur ein Administrator zusammen", err)
 		case errors.Is(err, repository.ErrZusammenfuehrenGleich):
 			return apierrors.BadRequest("Ein Datensatz lässt sich nicht mit sich selbst zusammenführen", err)
 		case errors.Is(err, repository.ErrZusammenfuehrenNichtGefunden):
