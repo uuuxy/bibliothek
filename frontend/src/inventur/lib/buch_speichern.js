@@ -1,6 +1,6 @@
 import { apiFetch, leseApiFehlerMitDaten } from '../../lib/apiFetch.js';
 import { holeBuchDetail } from './admin_api.js';
-import { alsRumpf, geaenderteFelder, merkeStand } from './buch_felder.js';
+import { alsRumpf, geaenderteFelder, merkeStand, uebernimmGespeichert } from './buch_felder.js';
 import { gemeinsamerStandort } from '../../lib/utils/standorte.js';
 
 /** @typedef {{ id: string, title: string, ohneExemplar: boolean }} VorhandenerTitel */
@@ -90,10 +90,18 @@ export function verringernRueckfrage(formular) {
  */
 export async function ladeBestandNach(formular) {
 	const unberuehrt = formular.stock === formular.stockGesehen;
+	const standortUnberuehrt = formular.standort === formular.geladen?.standort;
 	try {
-		const { stock } = await holeBuchDetail(formular.id);
+		const { stock, standorte } = await holeBuchDetail(formular.id);
 		formular.stockGesehen = stock;
 		if (unberuehrt) formular.stock = stock;
+		// Der Hinweis unter dem Standort zählt die Exemplare je Ort. Mit dem alten Stand zählte er
+		// das gelöschte mit und meldete „Verschieden“, wo alle am selben Ort stehen.
+		if (Array.isArray(standorte)) {
+			uebernimmGespeichert(formular, 'standorte', standorte);
+			if (standortUnberuehrt)
+				uebernimmGespeichert(formular, 'standort', gemeinsamerStandort(standorte, stock));
+		}
 	} catch {
 		// Die Zahlen bleiben, wie sie sind.
 	}

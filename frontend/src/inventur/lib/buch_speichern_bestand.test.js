@@ -164,6 +164,26 @@ describe('buch_speichern: ladeBestandNach', () => {
 		expect(formular).toMatchObject({ stock: 7, stockGesehen: 2 });
 	});
 
+	it('die Standorte folgen dem Server, der Hinweis zählt kein gelöschtes Exemplar mit', async () => {
+		const standorte = [{ standort: 'Regal 11', anzahl: 1 }];
+		vi.mocked(apiFetch).mockResolvedValue(antwort(200, { id: 'abc', stock: 1, standorte }));
+		const vorher = [
+			{ standort: 'Regal 11', anzahl: 1 },
+			{ standort: 'Regal 12', anzahl: 1 }
+		];
+		const formular = {
+			id: 'abc',
+			stock: 2,
+			stockGesehen: 2,
+			standort: '',
+			standorte: vorher,
+			geladen: { standort: '', standorte: vorher }
+		};
+		await ladeBestandNach(formular);
+		expect(formular).toMatchObject({ standorte, standort: 'Regal 11' });
+		expect(formular.geladen).toMatchObject({ standorte, standort: 'Regal 11' });
+	});
+
 	it('Nachladen scheitert: die Zahlen bleiben', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(antwort(500, {}));
 		const formular = { id: 'abc', stock: 3, stockGesehen: 3 };
