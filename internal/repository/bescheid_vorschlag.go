@@ -46,6 +46,9 @@ type OffeneForderung struct {
 	// Verleihjahr.
 	SchuljahreMitAusleihe int
 	SchuljahreImBestand   int
+	// Betrag ist der Betrag der Forderung, wie ihn die Meldung eingetragen hat; 0 heißt, es
+	// steht keiner da.
+	Betrag betrag.Cent
 }
 
 // LadeEmpfaenger liest die Angaben des Schülers für Anrede und Anschriftfeld. Volljaehrig
@@ -79,7 +82,7 @@ func (a *BescheidAbfragen) LadeOffeneForderungen(ctx context.Context, schuelerID
 		       coalesce(e.zustand_abwertung_prozent, 0),
 		       CASE WHEN e.id IS NULL THEN '' ELSE `+ExemplarTopfSQL+` END,
 		       -- Zugang statt Bestelltag (Begründung an ersatzwert_groessen.go).
-		       f.exemplar_id, COALESCE(e.zugang_am, e.erworben_am)
+		       f.exemplar_id, COALESCE(e.zugang_am, e.erworben_am), f.betrag
 		FROM schadensfaelle f
 		LEFT JOIN buecher_exemplare e ON e.id = f.exemplar_id
 		LEFT JOIN buecher_titel t ON t.id = e.titel_id
@@ -105,7 +108,7 @@ func (a *BescheidAbfragen) LadeOffeneForderungen(ctx context.Context, schuelerID
 		var exemplarID *string
 		var zugang *time.Time
 		if err := rows.Scan(&f.SchadensfallID, &f.Art, &f.Titel, &f.ISBN, &f.Kaufpreis,
-			&f.Listenpreis, &f.ZustandAbschlag, &f.Topf, &exemplarID, &zugang); err != nil {
+			&f.Listenpreis, &f.ZustandAbschlag, &f.Topf, &exemplarID, &zugang, &f.Betrag); err != nil {
 			return nil, err
 		}
 		if zugang != nil {

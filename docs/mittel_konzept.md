@@ -164,7 +164,10 @@ Preisquelle; `BerechneNeuwert` ist derselbe Weg ohne Staffel). `verleihjahr = ma
 Exemplars, Schuljahre seit erworben_am + 1)` — die zweite Größe fängt den Littera-Altbestand
 ab, dessen Historie nicht bis zum Kauf reicht (ein 2019 gekauftes Buch ist nicht im
 1. Verleihjahr, nur weil wir seine ersten Ausleihen nicht kennen). Der Dialog zeigt die Herleitung („3. Verleihjahr → 60 % von
-24,90 €") und der Mensch bestätigt oder überschreibt — im Ermessen der Schule.
+24,90 €") und der Mensch bestätigt oder überschreibt — im Ermessen der Schule. Trägt eine Forderung
+schon einen Betrag, weil die Meldung ihn eingetragen hat, schlägt der Bescheid diesen vor („Bei der
+Meldung eingetragen“) und nicht die Staffel: Akte und Reiter „Schadensersatz“ nennen ihn, und beim
+Erstellen schreibt der Bescheid seinen Betrag in die Forderung.
 
 ### 4.3 Schreibpfade
 

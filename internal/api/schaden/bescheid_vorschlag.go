@@ -26,8 +26,8 @@ type bescheidVorschlagPosition struct {
 	Titel          string      `json:"titel"`
 	ISBN           string      `json:"isbn"`
 	Betrag         betrag.Cent `json:"betrag"`
-	// Herleitung: „3. Verleihjahr → 60 % von 41,50 €" bzw. der Hinweis, dass kein Preis
-	// hinterlegt ist.
+	// Herleitung: „3. Verleihjahr → 60 % von 41,50 €", der Hinweis, dass kein Preis hinterlegt
+	// ist, oder dass der Betrag von der Meldung stammt.
 	Herleitung string `json:"herleitung"`
 	// Topf ist das Eigentum des Exemplars (repository.ExemplarTopfSQL): Bücher des Landes
 	// gehen an das Land, alles andere an den Schulträger; leer bei einem Geräteschaden. Ein
@@ -128,21 +128,30 @@ func (t *Tueren) schlageBescheidVor(w http.ResponseWriter, r *http.Request, besc
 // Listenpreis und Zustand des Exemplars: Die Arbeitshilfe verlangt ab dem zweiten Verleihjahr
 // den Neupreis zum Zeitpunkt des Verlusts. Ist kein Listenpreis erfasst, weicht die Staffel
 // auf den Kaufpreis aus und sagt es.
+//
+// Trägt die Forderung schon einen Betrag, gilt er: Akte und Reiter „Schadensersatz“ nennen ihn,
+// und wer ihn bei der Meldung geändert hat, hat entschieden. Der Bescheid schreibt den Betrag
+// beim Erstellen in die Forderung (ordnePositionenZu); mit der Staffel stünde dort still ein
+// anderer.
 func bescheidVorschlagAus(f repository.OffeneForderung, quelle ersatzwert.Preisquelle) bescheidVorschlagPosition {
+	p := bescheidVorschlagPosition{
+		SchadensfallID: f.SchadensfallID,
+		Art:            f.Art,
+		Titel:          f.Titel,
+		ISBN:           f.ISBN,
+		Topf:           f.Topf,
+	}
+	if f.Betrag > 0 {
+		p.Betrag, p.Herleitung = f.Betrag, "Bei der Meldung eingetragen"
+		return p
+	}
 	v := service.ErsatzwertEingabe{
 		Kaufpreis: f.Kaufpreis, Listenpreis: f.Listenpreis, ZustandAbschlag: f.ZustandAbschlag,
 		SchuljahreMitAusleihe: f.SchuljahreMitAusleihe, SchuljahreImBestand: f.SchuljahreImBestand,
 		Topf: f.Topf,
 	}.Rechne(quelle)
-	return bescheidVorschlagPosition{
-		SchadensfallID: f.SchadensfallID,
-		Art:            f.Art,
-		Titel:          f.Titel,
-		ISBN:           f.ISBN,
-		Betrag:         v.Betrag,
-		Herleitung:     service.ErsatzwertHerleitung(v),
-		Topf:           f.Topf,
-	}
+	p.Betrag, p.Herleitung = v.Betrag, service.ErsatzwertHerleitung(v)
+	return p
 }
 
 // bescheidVorschlagAusAusleihe rechnet den Staffel-Vorschlag für ein überfälliges Buch —
