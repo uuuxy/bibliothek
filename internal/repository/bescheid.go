@@ -255,12 +255,28 @@ func (a *BescheidAbfragen) VermerkeDruck(ctx context.Context, id string) error {
 // der Frist und nur, solange noch etwas zu zahlen ist. Die Bedingung ist die Regel: Kein Brief
 // geht vor Fristablauf weiter, eine zweite Übergabe überschreibt den Zeitpunkt nicht, und ein
 // bezahlter Fall geht nicht zur Vollstreckung. pgx.ErrNoRows heißt, der Zustand passt nicht.
+//
+// Vorher sperrt es die offenen Forderungen des Briefs, erst die Forderung, dann der Brief, wie
+// bei der Rückkehr (verbucheRueckkehr). Ohne die Sperre sähe die Bedingung eine Zahlung, die
+// gerade gebucht wird, noch als offen, und der bezahlte Brief ginge zur Schulaufsicht.
 func (a *BescheidAbfragen) Uebergebe(ctx context.Context, id string) error {
+	tx, err := a.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer db.Verwerfe(ctx, tx)
+	if _, err := tx.Exec(ctx, `
+		SELECT 1 FROM schadensfaelle WHERE bescheid_id = $1 AND ist_bezahlt = false
+		FOR UPDATE`, id); err != nil {
+		return fmt.Errorf("forderungen des bescheids sperren: %w", err)
+	}
 	var gesetzt string
-	err := a.db.QueryRow(ctx, `
+	if err := tx.QueryRow(ctx, `
 		UPDATE schadensersatz_bescheide b
 		   SET status = 'uebergeben', uebergeben_am = NOW()
 		 WHERE b.id = $1 AND `+bescheidFristAbgelaufen+`
-		RETURNING b.id`, id).Scan(&gesetzt)
-	return err
+		RETURNING b.id`, id).Scan(&gesetzt); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
