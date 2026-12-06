@@ -117,11 +117,14 @@ func (a *InventurAbfragen) LoescheVerlusteEndgueltig(ctx context.Context, exempl
 		return nil, nil
 	}
 
+	// FOR UPDATE: Kommt ein Exemplar zugleich an der Theke zurück, wartet das Löschen und prüft
+	// danach neu. Ohne Sperre löschte es das gerade zurückgeholte Buch mit.
 	rows, err := a.db.Query(ctx, `
 		SELECT e.id, e.barcode_id, coalesce(e.lmf_barcode, ''), t.titel, `+sqlWarImBestand+`
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON t.id = e.titel_id
 		WHERE e.id = ANY($1) AND e.ist_ausgesondert = true AND e.aussonderung_grund = 'VERLUST'
+		FOR UPDATE OF e
 	`, exemplarIDs)
 	if err != nil {
 		return nil, fmt.Errorf("zu löschende Verlust-Exemplare lesen fehlgeschlagen: %w", err)
@@ -164,9 +167,11 @@ func (a *InventurAbfragen) LoescheVerlusteEndgueltig(ctx context.Context, exempl
 	// fällt, ist erledigt; offene Vorgänge hat pruefeVerlusteLoeschbar abgewiesen. Der
 	// Fehlbestandsbericht behält seine Abschrift, und der Barcode wird wieder frei:
 	// buecher_exemplare.barcode_id ist ohne Teilindex eindeutig, eine stehengebliebene Zeile
-	// hielte den Aufkleber für immer besetzt.
+	// hielte den Aufkleber für immer besetzt. ist_bezahlt in der Bedingung wie beim Löschen
+	// eines Lesers: Stünde doch eine offene Forderung da, hielte der Fremdschlüssel das
+	// Exemplar fest, statt dass sie still mitginge.
 	if _, err := a.db.Exec(ctx,
-		`DELETE FROM schadensfaelle WHERE exemplar_id = ANY($1)`, ids,
+		`DELETE FROM schadensfaelle WHERE exemplar_id = ANY($1) AND ist_bezahlt`, ids,
 	); err != nil {
 		return nil, fmt.Errorf("erledigte schadensfälle der verlust-exemplare löschen fehlgeschlagen: %w", err)
 	}
