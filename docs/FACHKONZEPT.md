@@ -1093,8 +1093,9 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Quittung, nicht der Weg, den die Rechnung vorsieht.
 - **Erledigt wird eine Gebühr in der Leserakte** auf genau zwei Wegen:
   **„Bezahlt“** (Barzahlung an der Theke) oder **„Stornieren“** mit Pflicht-Begründung
-  (Erlass, Buch wiedergefunden, Kulanz). Beides verlangt das Recht `edit_students` —
-  bewusst nicht die Theken-/Helfer-Rolle. Der Betrag im revisionssicheren Audit-Eintrag
+  (Erlass, Buch wiedergefunden, Kulanz). Beides verlangt das Recht „Forderungen und
+  Bescheide“ (`manage_claims`) — bewusst nicht die Theken-/Helfer-Rolle. Der Betrag im
+  revisionssicheren Audit-Eintrag
   stammt immer aus der Datenbank, nie aus der Anfrage; eine bereits erledigte Gebühr
   meldet dem zweiten Bearbeiter einen Konflikt (409) statt einer Doppelbuchung. Die getippte
   Begründung steht an der Forderung und im Eintrag; mit der Anonymisierung oder dem
