@@ -83,6 +83,9 @@ func TestLoescheKonto_LoeschtOhneOffeneAusleihen(t *testing.T) {
 	mock.ExpectExec("DELETE FROM benutzer WHERE id").
 		WithArgs(userID).
 		WillReturnResult(pgxmock.NewResult("DELETE", 1))
+	mock.ExpectExec("DELETE FROM klassen_lehrer_mapping").
+		WithArgs("erika@schule.de").
+		WillReturnResult(pgxmock.NewResult("DELETE", 0))
 	mock.ExpectExec("INSERT INTO audit_log").
 		WithArgs(pgxmock.AnyArg(), pgxmock.AnyArg(), pgxmock.AnyArg(), pgxmock.AnyArg(),
 			pgxmock.AnyArg(), pgxmock.AnyArg(), pgxmock.AnyArg()).

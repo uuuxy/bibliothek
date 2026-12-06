@@ -8,6 +8,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/auth"
 	"bibliothek/internal/pkg/httpresp"
 	"bibliothek/internal/repository"
 )
@@ -198,6 +199,9 @@ func (t *Tueren) aendereKonto(w http.ResponseWriter, r *http.Request, kontoAbfra
 	aenderung, ok := kontoAenderungAus(ctx, w, kontoAbfragen, id, req)
 	if !ok {
 		return
+	}
+	if claims, ok := auth.ClaimsAusKontext(ctx); ok {
+		aenderung.SitzungBehalten = claims.SitzungID
 	}
 	stand, err := kontoAbfragen.Aendere(ctx, aenderung)
 	if err != nil {
