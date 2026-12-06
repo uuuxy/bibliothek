@@ -59,12 +59,14 @@ func (t *Tueren) meldeFund(w http.ResponseWriter, r *http.Request) error {
 	}
 	// Die Folge für die Forderung steht in der Antwort: Der Bericht sagt, dass die
 	// Forderung storniert ist — oder dass die Aufsicht zu informieren ist, weil der
-	// Bescheid dort schon liegt (dann bleibt sie offen).
+	// Bescheid dort schon liegt (dann bleibt sie offen). Wartet jemand auf den Titel, nennt sie
+	// ihn: Das Buch gehört dann ins Abholfach.
 	tuer.AntworteJSON(w, http.StatusOK, fundAntwort{
 		Status:                "ok",
 		StornierteForderungen: befund.StornierteForderungen,
 		StornierterBetrag:     befund.StornierterBetrag,
 		Hinweis:               befund.AufsichtHinweis(),
+		AbholfachFuer:         befund.AbholfachFuer,
 	})
 	return nil
 }
@@ -77,6 +79,8 @@ type fundAntwort struct {
 	StornierterBetrag     betrag.Cent `json:"stornierter_betrag"`
 	// Hinweis ist leer, wenn nichts zu tun ist.
 	Hinweis string `json:"hinweis,omitempty"`
+	// AbholfachFuer nennt den Wartenden, für den das gefundene Buch ins Abholfach gehört.
+	AbholfachFuer string `json:"abholfach_fuer,omitempty"`
 }
 
 // verlusteLoeschenAnfrage benennt die endgültig zu löschenden Exemplare.

@@ -93,18 +93,18 @@ export function erzeugeOmniboxAntwort({
 					: `„${titel}" erfolgreich zurückgegeben`
 			);
 		}
-		if (daten.has_vormerkung) {
-			setzeVormerkungHinweis({
-				titel: daten.vormerkung_titel || daten.book?.titel,
-				user: daten.vormerkung_user
-			});
-		}
+		zeigeVormerkung(daten);
 		if (reloadProfileCb) reloadProfileCb();
 
 		if (daten.student && !leseLeser() && !leseSchnellrueckgabe()) {
 			ladeLeser(daten.student, daten.abholbereit);
 		}
 	}
+
+	// Das Fenster „Achtung! Vorgemerkt!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt.
+	const zeigeVormerkung = (d) =>
+		d.has_vormerkung &&
+		setzeVormerkungHinweis({ titel: d.vormerkung_titel || d.book?.titel, user: d.vormerkung_user });
 
 	// Die Rückkehr eines abgeschriebenen Buches: `message` sagt, was der Server erledigt hat
 	// (grün), `aufsicht_informieren`, was ein Mensch noch tun muss (Warnung). Eine offene Aufgabe
@@ -180,6 +180,7 @@ export function erzeugeOmniboxAntwort({
 			leuchteRand('green');
 			melde(daten.message, 'success');
 			zeigeRueckkehrHinweise(daten, { ohneMeldung: true });
+			zeigeVormerkung(daten);
 			if (reloadProfileCb) reloadProfileCb();
 			return true;
 		}

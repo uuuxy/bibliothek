@@ -97,4 +97,25 @@ describe('Rückkehr eines abgerechneten Buches', () => {
 		expect(snackbars.addToast).toHaveBeenCalledTimes(1);
 		expect(snackbars.addToast).toHaveBeenCalledWith('Buch reaktiviert', 'success');
 	});
+
+	// Wartet jemand auf den Titel, hat der Server ihm das zurückgeholte Buch zugeteilt: dasselbe
+	// Fenster „Achtung! Vorgemerkt!“ wie nach einer Rückgabe, mit Titel und Namen.
+	it('zeigt das Fenster der Vormerkung, wenn jemand wartet', async () => {
+		const store = await scanne({
+			type: 'info',
+			message: 'Buch reaktiviert',
+			book: { titel: 'Sternenfahrt' },
+			has_vormerkung: true,
+			vormerkung_titel: 'Sternenfahrt',
+			vormerkung_user: 'Nora Eiche, 07A'
+		});
+
+		expect(store.vormerkungHinweis).toEqual({ titel: 'Sternenfahrt', user: 'Nora Eiche, 07A' });
+	});
+
+	it('zeigt kein Fenster der Vormerkung, wenn niemand wartet', async () => {
+		const store = await scanne({ type: 'info', message: 'Buch reaktiviert' });
+
+		expect(store.vormerkungHinweis).toBeNull();
+	});
 });

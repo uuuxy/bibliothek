@@ -37,7 +37,7 @@ func TestHoleExemplarZurueck_HaeltBeideHaelftenInDerTransaktionDesAufrufers(t *t
 	if err != nil {
 		t.Fatalf("begin: %v", err)
 	}
-	befund, err := HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID, nil)
+	befund, err := HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID)
 	if err != nil {
 		t.Fatalf("zurückholen in tx: %v", err)
 	}
@@ -56,7 +56,7 @@ func TestHoleExemplarZurueck_HaeltBeideHaelftenInDerTransaktionDesAufrufers(t *t
 	if err != nil {
 		t.Fatalf("begin: %v", err)
 	}
-	if _, err := HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID, nil); err != nil {
+	if _, err := HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID); err != nil {
 		t.Fatalf("zurückholen in tx: %v", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -84,7 +84,7 @@ func TestHoleExemplarZurueck_HaeltBeideHaelftenInDerTransaktionDesAufrufers(t *t
 func TestHoleExemplarZurueck_UnbekanntesExemplarIstKeinErfolg(t *testing.T) {
 	pool := pgtest.Pool(t)
 	_, _, bearbeiterID := rueckholenAufbau(t, pool)
-	_, err := HoleExemplarZurueck(context.Background(), pool, "00000000-0000-0000-0000-000000000000", bearbeiterID, nil)
+	_, err := HoleExemplarZurueck(context.Background(), pool, "00000000-0000-0000-0000-000000000000", bearbeiterID)
 	if !errors.Is(err, ErrExemplarNichtGefunden) {
 		t.Fatalf("HoleExemplarZurueck(…) = %v, erwartet ErrExemplarNichtGefunden", err)
 	}
@@ -127,7 +127,7 @@ func TestHoleExemplarZurueck_LaesstAndereForderungenOffen(t *testing.T) {
 	exemplarID, _, bearbeiterID := rueckholenAufbau(t, pool)
 	_, andere, _ := rueckholenAufbau(t, pool)
 
-	if _, err := HoleExemplarZurueck(ctx, pool, exemplarID, bearbeiterID, nil); err != nil {
+	if _, err := HoleExemplarZurueck(ctx, pool, exemplarID, bearbeiterID); err != nil {
 		t.Fatalf("zurückholen: %v", err)
 	}
 	var offen bool

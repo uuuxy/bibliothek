@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/schulzeit"
 )
 
 // SetzeExemplarBarcode ändert die Barcode-Zuordnung eines Exemplars.
@@ -66,7 +67,8 @@ type ExemplarStatusStand struct {
 // prüft nicht.
 //
 // Kommt ein ausgesondertes Exemplar so in den Bestand zurück, endet seine Forderung wie an der
-// Theke (verbucheRueckkehr); der Befund nennt, was storniert ist.
+// Theke (verbucheRueckkehr); der Befund nennt, was storniert ist. Wird ein Exemplar ausleihbar,
+// das es nicht war, bekommt es der nächste Wartende; der Befund nennt ihn in AbholfachFuer.
 func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, bisher *ExemplarStatusStand, neu ExemplarStatusStand, zustandNotiz string, zustandAbwertungProzent *int, bearbeiterID string) (RueckkehrBefund, error) {
 	var befund RueckkehrBefund
 	if neu.IstAusgesondert && bearbeiterID == "" {
@@ -80,7 +82,7 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 
 	// Der Stand vor dem Wechsel, unter Sperre: Zwei Plätze, die dasselbe Exemplar zugleich
 	// aussondern, schrieben sonst beide einen Eintrag.
-	warAusgesondert, err := sperreExemplarStatus(ctx, tx, id, bisher)
+	vorher, titelID, err := sperreExemplarStatus(ctx, tx, id, bisher)
 	if err != nil {
 		return befund, err
 	}
@@ -115,7 +117,7 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 		}
 		return befund, ErrExemplarNichtGefunden
 	}
-	if befund, err = folgenDesStatuswechsels(ctx, tx, id, warAusgesondert, neu, bearbeiterID); err != nil {
+	if befund, err = folgenDesStatuswechsels(ctx, tx, id, titelID, vorher, neu, bearbeiterID); err != nil {
 		return RueckkehrBefund{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -127,15 +129,27 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 // folgenDesStatuswechsels schreibt, was ein Wechsel nach sich zieht: Wird ein Exemplar
 // ausgesondert, steht es mit der Person im Protokoll. Kommt ein ausgesondertes in den Bestand
 // zurück, ist es zurück wie an der Theke, und die Forderung für das nicht zurückgegebene Buch
-// endet (verbucheRueckkehr).
-func folgenDesStatuswechsels(ctx context.Context, tx pgx.Tx, id string, warAusgesondert bool, neu ExemplarStatusStand, bearbeiterID string) (RueckkehrBefund, error) {
+// endet (verbucheRueckkehr). Wird ein gesperrtes, bestelltes oder ausgesondertes ausleihbar,
+// bekommt es der nächste Wartende wie bei einer Rückgabe (bedieneWartendenMitEingang).
+func folgenDesStatuswechsels(ctx context.Context, tx pgx.Tx, id, titelID string, vorher, neu ExemplarStatusStand, bearbeiterID string) (RueckkehrBefund, error) {
+	var befund RueckkehrBefund
+	var err error
 	switch {
-	case neu.IstAusgesondert && !warAusgesondert:
-		return RueckkehrBefund{}, protokolliereAussonderung(ctx, tx, []string{id}, bearbeiterID, AussonderungsWegStatus, nil)
-	case warAusgesondert && !neu.IstAusgesondert:
-		return verbucheRueckkehr(ctx, tx, id, bearbeiterID)
+	case neu.IstAusgesondert && !vorher.IstAusgesondert:
+		return befund, protokolliereAussonderung(ctx, tx, []string{id}, bearbeiterID, AussonderungsWegStatus, nil)
+	case vorher.IstAusgesondert && !neu.IstAusgesondert:
+		if befund, err = verbucheRueckkehr(ctx, tx, id, bearbeiterID); err != nil {
+			return RueckkehrBefund{}, err
+		}
 	}
-	return RueckkehrBefund{}, nil
+	// Ein bestelltes Exemplar ist nie ausleihbar (chk_exemplar_bestellstatus_nur_im_zulauf).
+	warAusleihbar := vorher.IstAusleihbar && !vorher.IstAusgesondert
+	if neu.IstAusleihbar && !neu.IstAusgesondert && !warAusleihbar {
+		if befund.AbholfachFuer, err = bedieneWartendenMitEingang(ctx, tx, id, titelID, schulzeit.Jetzt()); err != nil {
+			return RueckkehrBefund{}, err
+		}
+	}
+	return befund, nil
 }
 
 // IstExemplarImBestand sagt, ob ein Exemplar zum Bestand zählt: weder ausgesondert noch
@@ -164,20 +178,21 @@ func deuteAussonderungsHindernis(ctx context.Context, q Datenbank, id string) er
 }
 
 // sperreExemplarStatus liest den Status vor dem Wechsel unter Sperre, vergleicht ihn mit dem
-// Stand beim Öffnen des Dialogs (nil vergleicht nicht) und meldet, ob das Exemplar schon
-// ausgesondert war.
-func sperreExemplarStatus(ctx context.Context, tx pgx.Tx, id string, bisher *ExemplarStatusStand) (bool, error) {
+// Stand beim Öffnen des Dialogs (nil vergleicht nicht) und liefert ihn mit dem Titel des
+// Exemplars.
+func sperreExemplarStatus(ctx context.Context, tx pgx.Tx, id string, bisher *ExemplarStatusStand) (ExemplarStatusStand, string, error) {
 	var vorher ExemplarStatusStand
-	err := tx.QueryRow(ctx, `SELECT ist_ausleihbar, ist_ausgesondert FROM buecher_exemplare WHERE id = $1 FOR UPDATE`, id).
-		Scan(&vorher.IstAusleihbar, &vorher.IstAusgesondert)
+	var titelID string
+	err := tx.QueryRow(ctx, `SELECT ist_ausleihbar, ist_ausgesondert, titel_id FROM buecher_exemplare WHERE id = $1 FOR UPDATE`, id).
+		Scan(&vorher.IstAusleihbar, &vorher.IstAusgesondert, &titelID)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return false, ErrExemplarNichtGefunden
+		return vorher, "", ErrExemplarNichtGefunden
 	}
 	if err != nil {
-		return false, fmt.Errorf("status: alten stand lesen: %w", err)
+		return vorher, "", fmt.Errorf("status: alten stand lesen: %w", err)
 	}
 	if bisher != nil && *bisher != vorher {
-		return false, ErrExemplarInzwischenGeaendert
+		return vorher, "", ErrExemplarInzwischenGeaendert
 	}
-	return vorher.IstAusgesondert, nil
+	return vorher, titelID, nil
 }

@@ -180,7 +180,7 @@ func TestLoescheVerlusteEndgueltig_WartetAufRueckkehr(t *testing.T) {
 
 	rueckkehr := beginne(t, pool)
 	defer db.Verwerfe(ctx, rueckkehr)
-	if _, err := HoleExemplarZurueck(ctx, rueckkehr, exemplar, bearbeiter, nil); err != nil {
+	if _, err := HoleExemplarZurueck(ctx, rueckkehr, exemplar, bearbeiter); err != nil {
 		t.Fatalf("Rückkehr: %v", err)
 	}
 

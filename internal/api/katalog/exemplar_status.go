@@ -105,6 +105,10 @@ func (t *Tueren) aendereExemplarStatus(w http.ResponseWriter, r *http.Request, k
 	if hinweis := befund.AufsichtHinweis(); hinweis != "" {
 		antwort["hinweis"] = hinweis
 	}
+	// Wartet jemand auf den Titel, gehört das eben freigegebene Exemplar ins Abholfach.
+	if befund.AbholfachFuer != "" {
+		antwort["abholfach_fuer"] = befund.AbholfachFuer
+	}
 	if g, groessenErr := bescheidAbfragen.LadeGroessenFuerExemplar(ctx, id); groessenErr == nil {
 		v := service.ErsatzwertVorschlagAus(g, service.LadeErsatzwertPreisquelle(ctx, t.DB.Pool))
 		antwort["ersatzwert"] = v.Betrag

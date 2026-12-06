@@ -1,4 +1,6 @@
-<!-- @component WareneingangAbholfach — nennt nach dem Einbuchen die Exemplare, die ins Abholfach gehören.
+<!-- @component AbholfachDialog — nennt die Exemplare, die ins Abholfach gehören, weil jemand auf sie
+     wartet: nach dem Wareneingang, nach „Verfügbar“ in der Buchakte und nach „Gefunden“ im
+     Fehlbestandsbericht. Die Theke hat für die Rückgabe ihr eigenes Fenster.
 
      Ein Dialog und keine Meldung am Rand: Eine Meldung verschwindet von selbst und wird von der
      nächsten ersetzt, und das Buch stünde im Regal, während jemand darauf wartet. M3, Snackbar:
@@ -6,8 +8,8 @@
      information that requires a specific user task, decision, or acknowledgement“ und „A single
      action may be provided only if it’s an acknowledgement“. -->
 <script>
-	import Dialog from '../ui/Dialog.svelte';
-	import Button from '../ui/Button.svelte';
+	import Dialog from './Dialog.svelte';
+	import Button from './Button.svelte';
 	import { anzahlText } from '../../utils/format.js';
 
 	/** @type {{ exemplare: { barcode_id: string, titel: string, abholfach: string }[], onverstanden: () => void }} */

@@ -301,6 +301,38 @@ func TestFundMelden_ZurueckInUmlaufUndForderungStorniert(t *testing.T) {
 	}
 }
 
+// Wartet jemand auf den Titel eines gefundenen Verlusts, bekommt er das Buch wie bei einer
+// Rückgabe: Die Vormerkung wird abholbereit, und die Antwort nennt ihn fürs Abholfach.
+func TestFundMelden_BedientWartenden(t *testing.T) {
+	pool := pgtest.Pool(t)
+	leereInventur(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	admin := testdaten.LegeBearbeiterAn(t, pool)
+
+	exemplarID := verlustLage(t, pool, "VGW-1")["VGW-1"]
+	schuelerID := testdaten.LegeSchuelerMitNamenAn(t, pool, "VGW-S1", "Wanda", "Warte", "07C", 2031)
+	if _, err := pool.Exec(context.Background(), `INSERT INTO vormerkungen (titel_id, schueler_id, status)
+		SELECT titel_id, $2, 'wartend' FROM buecher_exemplare WHERE id = $1`, exemplarID, schuelerID); err != nil {
+		t.Fatalf("Vormerkung anlegen: %v", err)
+	}
+
+	rec := verlustGefunden(t, srv, admin, exemplarID)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("Status %d, erwartet 200: %s", rec.Code, rec.Body.String())
+	}
+	var antwort fundAntwort
+	if err := json.Unmarshal(rec.Body.Bytes(), &antwort); err != nil {
+		t.Fatalf("Antwort nicht lesbar: %v (%s)", err, rec.Body.String())
+	}
+	if antwort.AbholfachFuer != "Wanda Warte, 07C" {
+		t.Errorf("Abholfach für %q, erwartet „Wanda Warte, 07C“", antwort.AbholfachFuer)
+	}
+	if n := pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM vormerkungen
+		WHERE schueler_id = $1 AND status = 'abholbereit' AND bereitgestellt_exemplar_id = $2`, schuelerID, exemplarID); n != 1 {
+		t.Errorf("%d abholbereite Vormerkungen mit dem gefundenen Exemplar, erwartet 1", n)
+	}
+}
+
 // Liegt der Bescheid zur Forderung schon bei der Schulaufsicht, storniert die Schule
 // nichts. Die Antwort trägt dann den Hinweis mit der Nummer des Bescheids.
 func TestFundMelden_UebergebenerBescheidKommtAlsHinweis(t *testing.T) {

@@ -38,14 +38,17 @@ export function useFehlbestand() {
 
 	/** Ein Buch wurde beim Regal-Absuchen doch gefunden — zurück in Umlauf, im Bericht
 	 *  als geklärt markiert statt aus der Liste zu verschwinden (der Bericht dokumentiert
-	 *  auch, DASS es gefunden wurde, nicht nur das Ergebnis).
-	 * @param {string} exemplarId */
+	 *  auch, DASS es gefunden wurde, nicht nur das Ergebnis). Wartet jemand auf den Titel, hat der
+	 *  Server ihm das Buch zugeteilt; geliefert wird dann der Eintrag fürs Abholfach (AbholfachDialog).
+	 * @param {string} exemplarId
+	 * @returns {Promise<{ barcode_id: string, titel: string, abholfach: string }[]>} */
 	async function fehlbestandGefunden(exemplarId) {
 		const r = await meldeVerlustGefunden(exemplarId);
 		if (!r.ok) {
 			snackbars.addToast(r.error || 'Fund konnte nicht verbucht werden', 'error');
-			return;
+			return [];
 		}
+		const eintrag = fehlbestand.find((e) => e.exemplar_id === exemplarId);
 		// Nur ein Wahrheitswert nötig — die Karte zeigt "Gefunden" statt Datum an, ein
 		// exaktes ISO-Datum wäre hier ungenutzt. Date.now() statt `new Date(...)`, damit
 		// keine mutable Date-Instanz in diesem $state.raw-Baum landet.
@@ -66,6 +69,10 @@ export function useFehlbestand() {
 			),
 			r.data?.hinweis ? 'warning' : 'success'
 		);
+		const fuer = r.data?.abholfach_fuer;
+		return fuer
+			? [{ barcode_id: eintrag?.barcode_id ?? '', titel: eintrag?.titel ?? '', abholfach: fuer }]
+			: [];
 	}
 
 	/** @param {string[]} exemplarIds */

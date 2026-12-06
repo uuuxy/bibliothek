@@ -12,6 +12,7 @@
 	import ExemplarEigentumDialog from './ExemplarEigentumDialog.svelte';
 	import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
+	import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 	import Button from '../ui/Button.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
@@ -62,6 +63,15 @@
 	/** Wie Littera „Exemplare: Alle" — ein Klassensatz hat 30 Bände und mehr. */
 	function alleAuswaehlen() {
 		for (const ex of exemplare) gewaehlteExemplare.add(ex.id);
+	}
+
+	let insAbholfach = $state(/** @type {any[]} */ ([]));
+
+	/** Der Status hat das Exemplar einem Wartenden zugeteilt: Das Fenster sagt, für wen es ins
+	 *  Abholfach gehört, und die Akte lädt Exemplare und Vormerkungen neu. @param {any} ex @param {string} fuer */
+	function insAbholfachLegen(ex, fuer) {
+		insAbholfach = [{ barcode_id: ex.barcode_id, titel: titel?.title ?? '', abholfach: fuer }];
+		if (titel?.id) ladeAlles(titel.id);
 	}
 
 	/** Nach dem Ändern von Eigentum oder Standort: neu laden (die Werte kommen vom Server) und Markierung weg. */
@@ -142,6 +152,7 @@
 				loescht={loescht.has(ex.id)}
 				onDelete={() => loescheExemplar(ex)}
 				onEtikett={darfEtikett ? () => etikettDrucken(ex) : undefined}
+				onAbholfach={(fuer) => insAbholfachLegen(ex, fuer)}
 			/>
 		{/each}
 	</div>
@@ -186,3 +197,4 @@
 	onclose={() => (standortOffen = false)}
 	onGeaendert={nachAenderung}
 />
+<AbholfachDialog exemplare={insAbholfach} onverstanden={() => (insAbholfach = [])} />

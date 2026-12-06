@@ -29,6 +29,9 @@ type RueckkehrBefund struct {
 	StornierterBetrag betrag.Cent
 	// AufsichtInformieren nennt die Referenznummern der Bescheide, die schon übergeben waren.
 	AufsichtInformieren []string
+	// AbholfachFuer nennt Name und Klasse des Wartenden, dem das Exemplar zugeteilt wurde
+	// (HoleExemplarZurueck, AendereExemplarStatus); leer heißt: Es gehört ins Regal.
+	AbholfachFuer string
 }
 
 // AufsichtHinweis ist der Satz für den Fall, den das Programm nicht erledigen kann: Der

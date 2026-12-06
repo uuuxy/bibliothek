@@ -80,7 +80,7 @@ func TestBewegungsstempel_JederSchreiberSetztIhn(t *testing.T) {
 	// Rückholen: Stempel rückt vor.
 	warte(t, pool)
 	tx = beginne(t, pool)
-	if _, err := HoleExemplarZurueck(ctx, tx, f.exemplarID, f.bearbeiterID, nil); err != nil {
+	if _, err := HoleExemplarZurueck(ctx, tx, f.exemplarID, f.bearbeiterID); err != nil {
 		t.Fatalf("zurückholen: %v", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -145,7 +145,7 @@ func TestBewegungsstempel_LaeuftNieRueckwaerts(t *testing.T) {
 	}
 
 	tx = beginne(t, pool)
-	if _, err := HoleExemplarZurueck(ctx, tx, f.exemplarID, f.bearbeiterID, &vorZehn); err != nil {
+	if _, err := HoleExemplarBeimNachbuchenZurueck(ctx, tx, f.exemplarID, f.bearbeiterID, vorZehn); err != nil {
 		t.Fatalf("zurückholen: %v", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -355,7 +355,7 @@ func TestBewegungsstempel_ZustandswechselStempeltAuchOhneSchreiber(t *testing.T)
 	nachAussonderung := stempel()
 	scan := nachAussonderung.Add(500 * time.Millisecond)
 	tx := beginne(t, pool)
-	if _, err := HoleExemplarZurueck(ctx, tx, f.exemplarID, f.bearbeiterID, &scan); err != nil {
+	if _, err := HoleExemplarBeimNachbuchenZurueck(ctx, tx, f.exemplarID, f.bearbeiterID, scan); err != nil {
 		t.Fatalf("zurückholen mit Scan-Zeit: %v", err)
 	}
 	if err := tx.Commit(ctx); err != nil {

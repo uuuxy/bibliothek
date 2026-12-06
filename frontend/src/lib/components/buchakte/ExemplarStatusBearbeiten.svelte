@@ -16,8 +16,9 @@
 
 	/**
 	 * Status-Editor eines Exemplars (Verfügbar / Gesperrt / Verloren).
-	 * Initialisiert sich aus ex; speichert in-place und schließt via onDone.
-	 * @type {{ ex: any, onDone: () => void }}
+	 * Initialisiert sich aus ex; speichert in-place und schließt via onDone, nach dem Speichern mit
+	 * dem Wartenden, dem der Server das Exemplar zugeteilt hat (fürs Abholfach).
+	 * @type {{ ex: any, onDone: (abholfachFuer?: string) => void }}
 	 */
 	let { ex, onDone } = $props();
 
@@ -107,7 +108,7 @@
 					// Zahl nicht mehr passt — oder ließe sie weg, obwohl es jetzt eine gibt.
 					ex.ersatzwert_bekannt = antwort.ersatzwert_bekannt === true;
 				}
-				onDone();
+				onDone(antwort.abholfach_fuer);
 				melde(gespeichertSatz(antwort), 'success');
 				// Liegt der Bescheid schon bei der Aufsicht, bleibt die Forderung offen; der Server
 				// sagt, wen jemand anrufen muss.
@@ -172,7 +173,7 @@
 		</p>
 	{/if}
 	<div class="flex items-center justify-between gap-2">
-		<Button variant="ghost" size="sm" onclick={onDone}>Abbrechen</Button>
+		<Button variant="ghost" size="sm" onclick={() => onDone()}>Abbrechen</Button>
 		<Button size="sm" onclick={speichereStatus}>Speichern</Button>
 	</div>
 	{#if fehler}

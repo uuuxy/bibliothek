@@ -87,7 +87,7 @@ func TestRueckkehr_LiestDenBriefNachDerUebergabe(t *testing.T) {
 			return
 		}
 		defer db.Verwerfe(ctx, tx)
-		if befund, err = HoleExemplarZurueck(ctx, tx, f.exemplar, bearbeiter, nil); err == nil {
+		if befund, err = HoleExemplarZurueck(ctx, tx, f.exemplar, bearbeiter); err == nil {
 			err = tx.Commit(ctx)
 		}
 		fertig <- err
