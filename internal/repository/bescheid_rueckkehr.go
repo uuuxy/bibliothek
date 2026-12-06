@@ -48,8 +48,9 @@ func (b RueckkehrBefund) HatForderungGeaendert() bool {
 	return b.StornierteForderungen > 0 || len(b.AufsichtInformieren) > 0
 }
 
-// verbucheRueckkehr behandelt die offenen Forderungen „nicht zurückgegeben" eines Exemplars,
-// das wieder aufgetaucht ist. Was geschieht, hängt daran, wo der Bescheid liegt:
+// verbucheRueckkehr schreibt, was folgt, wenn ein Exemplar wieder aufgetaucht ist: Der
+// Fehlbestandsbericht trägt den Fund ein (trageFundEin). Was mit den offenen Forderungen „nicht
+// zurückgegeben" geschieht, hängt daran, wo der Bescheid liegt:
 //
 //   - Noch bei der Schule: Die Schule storniert die Forderung selbst. Damit fallen Sperre und
 //     Löschsperre, die an der offenen Forderung hängen.
@@ -65,6 +66,9 @@ func (b RueckkehrBefund) HatForderungGeaendert() bool {
 // und die Forderung bleibt.
 func verbucheRueckkehr(ctx context.Context, q Datenbank, exemplarID, bearbeiterID string) (RueckkehrBefund, error) {
 	var befund RueckkehrBefund
+	if err := trageFundEin(ctx, q, exemplarID); err != nil {
+		return befund, err
+	}
 
 	// FOR UPDATE: Scannen zwei Arbeitsplätze denselben Barcode gleichzeitig, sähe der zweite
 	// die Forderung sonst noch offen, und beide stornierten.

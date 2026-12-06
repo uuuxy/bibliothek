@@ -19,9 +19,23 @@ type InventurVerlust struct {
 	Autor      string `json:"autor"`
 	Signatur   string `json:"signatur"`
 	GebuchtAm  string `json:"gebucht_am"`
-	// GefundenAm ist gesetzt, sobald das Exemplar beim Nachsuchen gefunden und über „Gefunden"
-	// zurück in den Umlauf gebracht wurde.
+	// GefundenAm ist gesetzt, sobald das Exemplar zurück ist: über „Gefunden", an der Theke, beim
+	// Nachbuchen oder in der Buchakte (trageFundEin).
 	GefundenAm string `json:"gefunden_am,omitempty"`
+}
+
+// trageFundEin schließt die offenen Zeilen des Exemplars im Fehlbestandsbericht, in jedem Lauf,
+// der es als Verlust führt. verbucheRueckkehr ruft es für jeden Weg zurück in den Bestand; sonst
+// stünde ein Buch, das an der Theke zurückkam, im Bericht weiter als fehlend, und „Gefunden"
+// fände keinen offenen Verlust mehr.
+func trageFundEin(ctx context.Context, q Datenbank, exemplarID string) error {
+	if _, err := q.Exec(ctx, `
+		UPDATE inventur_verluste SET gefunden_am = CURRENT_TIMESTAMP
+		WHERE exemplar_id = $1 AND gefunden_am IS NULL
+	`, exemplarID); err != nil {
+		return fmt.Errorf("fund im fehlbestandsbericht eintragen: %w", err)
+	}
+	return nil
 }
 
 // LadeVerluste liefert den Fehlbestand eines abgeschlossenen Laufs, sortiert nach Signatur und
@@ -80,21 +94,11 @@ func (a *InventurAbfragen) MarkiereVerlustAlsGefunden(ctx context.Context, exemp
 		return false, RueckkehrBefund{}, fmt.Errorf("exemplar für Fund-Meldung lesen fehlgeschlagen: %w", err)
 	}
 
-	// Derselbe Weg wie an der Theke (HoleExemplarZurueck): Umlauf und Forderung in der
+	// Derselbe Weg wie an der Theke (HoleExemplarZurueck): Umlauf, Bericht und Forderung in der
 	// Transaktion der Tür.
 	befund, err := HoleExemplarZurueck(ctx, a.db, exemplarID, bearbeiterID, nil)
 	if err != nil {
 		return false, RueckkehrBefund{}, err
-	}
-
-	// Alle offenen Verlust-Zeilen des Exemplars schließen, nicht nur die eines Laufs: Ein
-	// Exemplar kann mehrfach als Verlust gebucht sein, wenn ein früherer Fund nie eingetragen
-	// wurde.
-	if _, err := a.db.Exec(ctx, `
-		UPDATE inventur_verluste SET gefunden_am = CURRENT_TIMESTAMP
-		WHERE exemplar_id = $1 AND gefunden_am IS NULL
-	`, exemplarID); err != nil {
-		return false, RueckkehrBefund{}, fmt.Errorf("verlustbericht aktualisieren fehlgeschlagen: %w", err)
 	}
 
 	if err := schreibeProtokollEintrag(ctx, a.db, protokollEintrag{

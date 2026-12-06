@@ -1,9 +1,12 @@
 package repository
 
 import (
-	"bibliothek/internal/testdaten"
 	"context"
+	"fmt"
 	"testing"
+
+	"bibliothek/internal/db"
+	"bibliothek/internal/testdaten"
 )
 
 // legeVerlorenesExemplarAn legt einen Titel mit einem Exemplar an, schließt einen eigenen Lauf
@@ -200,5 +203,50 @@ func TestMarkiereVerlustAlsGefunden_LaesstAndereVerlusteOffen(t *testing.T) {
 	}
 	if !offen {
 		t.Error("der Verlust eines anderen Exemplars gilt als gefunden")
+	}
+}
+
+// Kommt ein als Verlust gebuchtes Buch auf einem anderen Weg zurück als über „Gefunden" (an der
+// Theke und beim Nachbuchen über HoleExemplarZurueck, in der Buchakte über den Status), steht es
+// im Fehlbestandsbericht ebenso als gefunden. Sonst führte der Bericht es weiter als fehlend, und
+// „Gefunden" fände keinen offenen Verlust mehr (404).
+func TestRueckkehr_TraegtFundImFehlbestandEin(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+	repo := NewInventurAbfragen(pool)
+	bearbeiterID := legeBearbeiterAn(t, pool)
+
+	wege := []struct {
+		name string
+		hole func(exemplarID string) error
+	}{
+		{"Theke", func(exemplarID string) error {
+			tx := beginne(t, pool)
+			defer db.Verwerfe(ctx, tx)
+			if _, err := HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID, nil); err != nil {
+				return err
+			}
+			return tx.Commit(ctx)
+		}},
+		{"Buchakte", func(exemplarID string) error {
+			_, err := NewKatalogAbfragen(pool).AendereExemplarStatus(ctx, exemplarID, nil,
+				ExemplarStatusStand{IstAusleihbar: true}, "", nil, bearbeiterID)
+			return err
+		}},
+	}
+	for i, weg := range wege {
+		exemplarID := legeVerlorenesExemplarAn(t, ctx, repo, "Rückkehr über "+weg.name, fmt.Sprintf("RUE-%d", i), bearbeiterID)
+		if err := weg.hole(exemplarID); err != nil {
+			t.Fatalf("%s: %v", weg.name, err)
+		}
+		var zeilen, offen int
+		if err := pool.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE gefunden_am IS NULL)
+			FROM inventur_verluste WHERE exemplar_id = $1`, exemplarID).Scan(&zeilen, &offen); err != nil {
+			t.Fatalf("%s: Fehlbestandsbericht lesen: %v", weg.name, err)
+		}
+		if zeilen != 1 || offen != 0 {
+			t.Errorf("%s: %d Zeilen im Fehlbestandsbericht, davon %d offen; erwartet eine, als gefunden", weg.name, zeilen, offen)
+		}
 	}
 }

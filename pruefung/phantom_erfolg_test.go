@@ -175,17 +175,20 @@ var phantomBestand = map[string]int{
 	// rueckgabe_am IS NULL: 0 Zeilen ist der zweite Klick, kein Phantom.
 	"internal/repository/schaden_melden.go:meldeSchaden":            2,
 	"internal/repository/schaden_melden.go:beendeGemeldeteAusleihe": 1,
+	// Jede Rückkehr eines Exemplars schließt seine offenen Zeilen im Fehlbestandsbericht; null
+	// Zeilen heißt, kein Lauf führt es als Verlust. Ob das Exemplar da ist, prüft das UPDATE davor
+	// (HoleExemplarZurueck, AendereExemplarStatus).
+	"internal/repository/inventur_verluste.go:trageFundEin": 1,
 	// INSERT … ON CONFLICT DO NOTHING: 0 Zeilen ist die Wiederholung desselben Schlüssels
 	// vom Theken-Rechner — kein Phantom, sondern gewollte Idempotenz.
-	"internal/repository/nachbuch_meldungen.go:SchreibeNachbuchMeldung":   1,
-	"internal/repository/inventurlauf_abschluss.go:SchliesseLaufAb":       1,
-	"internal/repository/inventurlauf_scan.go:VerbucheScan":               1,
-	"internal/repository/inventurlauf.go:LegeLaufAn":                      1,
-	"internal/repository/inventur_verluste.go:LoescheVerlusteEndgueltig":  2,
-	"internal/repository/inventur_verluste.go:MarkiereVerlustAlsGefunden": 1,
-	"internal/repository/protokoll.go:schreibeProtokollEintrag":           1,
-	"internal/repository/mail_einstellungen.go:Schreibe":                  1,
-	"internal/repository/einstellungen.go:Schreibe":                       1,
+	"internal/repository/nachbuch_meldungen.go:SchreibeNachbuchMeldung":  1,
+	"internal/repository/inventurlauf_abschluss.go:SchliesseLaufAb":      1,
+	"internal/repository/inventurlauf_scan.go:VerbucheScan":              1,
+	"internal/repository/inventurlauf.go:LegeLaufAn":                     1,
+	"internal/repository/inventur_verluste.go:LoescheVerlusteEndgueltig": 2,
+	"internal/repository/protokoll.go:schreibeProtokollEintrag":          1,
+	"internal/repository/mail_einstellungen.go:Schreibe":                 1,
+	"internal/repository/einstellungen.go:Schreibe":                      1,
 	// Prüfhilfen der Tests: Sie legen Zeilen an, leeren Tabellen oder räumen auf. Eine Anweisung,
 	// die dort keine Zeile trifft, meldet niemandem einen Erfolg.
 	"internal/pgtest/anweisungen.go:RaeumeAuf":                    1,
