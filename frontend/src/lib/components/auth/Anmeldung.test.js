@@ -114,6 +114,20 @@ describe('Anmeldung: Domain der Schule', () => {
 
 	// Mit LDAP tippt manche Person ihren Benutzernamen: Ein Feld vom Typ email ließe den Browser
 	// ihn abweisen, bevor er den Server erreicht.
+	// Viele Plätze öffnen die Anmeldung zugleich: Weist die Anfragebremse die Frage ab, kommt das
+	// Feld für den Benutzernamen trotzdem, nach einer Sekunde.
+	it('fragt nach einer Abweisung der Anfragebremse noch einmal', async () => {
+		const antworten = [
+			new Response('', { status: 429, headers: { 'Retry-After': '1' } }),
+			new Response(JSON.stringify({ domain: '', ldap: true }), { status: 200 })
+		];
+		globalThis.fetch = vi.fn(async () => /** @type {Response} */ (antworten.shift()));
+		const k = render(Anmeldung);
+		const feld = await k.findByLabelText('E-Mail oder Benutzername', {}, { timeout: 3000 });
+		expect(feld.getAttribute('type')).toBe('text');
+		expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+	});
+
 	it('nimmt mit LDAP auch einen Benutzernamen an', async () => {
 		serverNennt({ domain: '', ldap: true });
 		const k = render(Anmeldung);

@@ -5,6 +5,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import logoUrl from '../../../assets/logo.png';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
+	import { holeTrotzBremse } from '../../utils/anfrageBremse.js';
 
 	// Ein Scan im Passwortfeld ginge als Anmeldeversuch zum Server und zählte als Fehlversuch.
 	function beiScan() {
@@ -24,7 +25,9 @@
 	let ldap = $state(false);
 	async function ladeDomain() {
 		try {
-			const res = await fetch('/api/auth/domain');
+			// Weist die Anfragebremse ab, geht sie still noch einmal; sonst bliebe das Feld bei der
+			// vollen Adresse, und ein Benutzername ließe sich nicht absenden.
+			const res = await holeTrotzBremse('/api/auth/domain');
 			if (!res.ok) return;
 			const wert = await res.json();
 			domain = typeof wert?.domain === 'string' ? wert.domain : '';
