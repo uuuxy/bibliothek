@@ -2,8 +2,8 @@ package leser
 
 import (
 	"context"
-	"strings"
 	"testing"
+	"time"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
@@ -21,7 +21,7 @@ import (
 //
 //	LeserLoeschen (Papierkorb, Oberfläche)       → pruefeLeserLoeschbar
 //	LoescheLeserEndgueltig (endgültig, von Hand) → pruefeKeineOffenenVorgaenge
-//	LoescheAbgaengerEndgueltig (Cronjob, nachts) → pruefeKeineOffenenVorgaenge
+//	LoescheAbgaengerEndgueltig (Cronjob, nachts) → praedikatAbgaengerLoeschung
 //	Anonymisierungs-Cronjob                      → PraedikatAnonymisierung (jobs-Paket getestet)
 //	LUSD-Import                                  → repository.SperreAbgaenger statt anonymisieren
 //
@@ -123,8 +123,13 @@ func TestLoeschsperreBeiOffenenVorgaengen(t *testing.T) {
 
 		t.Run("Cronjob blockiert bei "+vorgang, func(t *testing.T) {
 			sid := baueFall(t, "SP-CRON", vorgang, false)
-			if err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, ""); err == nil {
-				t.Fatalf("LoescheAbgaengerEndgueltig trotz offenem Vorgang (%s) durchgelaufen", vorgang)
+			// Anonymisiert: Bis auf den offenen Vorgang ist der Abgänger löschreif.
+			if _, err := pool.Exec(ctx, `UPDATE leser SET anonymized_at = now() WHERE id = $1`, sid); err != nil {
+				t.Fatalf("anonymisieren: %v", err)
+			}
+			weg, err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, time.Now())
+			if err != nil || weg {
+				t.Fatalf("LoescheAbgaengerEndgueltig trotz offenem Vorgang (%s): weg=%v, Fehler %v", vorgang, weg, err)
 			}
 			nochDa(t, sid)
 		})
@@ -144,8 +149,8 @@ func TestStornoHebtDieLoeschsperreAuf(t *testing.T) {
 
 	var sid, tid, eid, aid, fallID string
 	if err := pool.QueryRow(ctx, `
-		INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr, ist_abgaenger)
-		VALUES ('SP-STORNO', 'Stor', 'No', '9b', 2020, true) RETURNING id`).Scan(&sid); err != nil {
+		INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr, ist_abgaenger, anonymized_at)
+		VALUES ('SP-STORNO', 'Stor', 'No', '9b', 2020, true, now()) RETURNING id`).Scan(&sid); err != nil {
 		t.Fatalf("Schüler: %v", err)
 	}
 	tid = testdaten.LegeTitelAn(t, pool, "Stornobuch")
@@ -161,10 +166,10 @@ func TestStornoHebtDieLoeschsperreAuf(t *testing.T) {
 		t.Fatalf("Schadensfall: %v", err)
 	}
 
-	if err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, ""); err == nil {
-		t.Fatal("Vorbedingung verfehlt: die unbezahlte Gebühr sperrt nicht")
-	} else if !strings.Contains(err.Error(), "blockiert") {
+	if weg, err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, time.Now()); err != nil {
 		t.Fatalf("unerwarteter Fehler statt Blockade: %v", err)
+	} else if weg {
+		t.Fatal("Vorbedingung verfehlt: die unbezahlte Gebühr sperrt nicht")
 	}
 
 	// Über den echten Storno-Weg, nicht per UPDATE von Hand — sonst prüfte der Test
@@ -173,8 +178,8 @@ func TestStornoHebtDieLoeschsperreAuf(t *testing.T) {
 		t.Fatalf("Storno: %v", err)
 	}
 
-	if err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, ""); err != nil {
-		t.Fatalf("nach dem Storno muss die Löschung durchgehen, sonst läuft die Frist nie ab: %v", err)
+	if weg, err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, time.Now()); err != nil || !weg {
+		t.Fatalf("nach dem Storno muss die Löschung durchgehen, sonst läuft die Frist nie ab: weg=%v, Fehler %v", weg, err)
 	}
 }
 

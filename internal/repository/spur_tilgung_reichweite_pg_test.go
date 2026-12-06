@@ -49,11 +49,16 @@ func TestTilgeSchuelerSpuren_TrifftGenauDenLeser(t *testing.T) {
 		t.Fatalf("stornierten Fall anlegen: %v", err)
 	}
 
-	var meldung string
+	var meldung, fremdeMeldung string
 	if err := pool.QueryRow(ctx, `
-		INSERT INTO nachbuch_meldungen (idempotency_key, barcode, ergebnis, ausleiher_schueler_id, vorbesitzer_schueler_id, gescannt_am)
-		VALUES (gen_random_uuid(), 'REICH-1', 'umgebucht', $1, $2, NOW()) RETURNING id`, sid, fremd).Scan(&meldung); err != nil {
+		INSERT INTO nachbuch_meldungen (idempotency_key, barcode, ergebnis, ausleiher_schueler_id, vorbesitzer_schueler_id, ausweis_text, gescannt_am)
+		VALUES (gen_random_uuid(), 'REICH-1', 'umgebucht', $1, $2, 'S-REICH-1', NOW()) RETURNING id`, sid, fremd).Scan(&meldung); err != nil {
 		t.Fatalf("Nachbuch-Meldung anlegen: %v", err)
+	}
+	if err := pool.QueryRow(ctx, `
+		INSERT INTO nachbuch_meldungen (idempotency_key, barcode, ergebnis, ausleiher_schueler_id, vorbesitzer_schueler_id, ausweis_text, gescannt_am)
+		VALUES (gen_random_uuid(), 'REICH-1', 'umgebucht', $1, $2, 'S-REICH-2', NOW()) RETURNING id`, fremd, sid).Scan(&fremdeMeldung); err != nil {
+		t.Fatalf("Nachbuch-Meldung des anderen anlegen: %v", err)
 	}
 
 	if err := repository.TilgeSchuelerSpuren(ctx, pool, sid, "Test"); err != nil {
@@ -96,13 +101,23 @@ func TestTilgeSchuelerSpuren_TrifftGenauDenLeser(t *testing.T) {
 		t.Errorf("der Stornogrund eines Falls ohne Beschreibung steht noch da: %q", *grund)
 	}
 
-	var ausleiher, vorbesitzer *string
-	if err := pool.QueryRow(ctx, `SELECT ausleiher_schueler_id::text, vorbesitzer_schueler_id::text
-		FROM nachbuch_meldungen WHERE id = $1`, meldung).Scan(&ausleiher, &vorbesitzer); err != nil {
+	var ausleiher, vorbesitzer, ausweis *string
+	if err := pool.QueryRow(ctx, `SELECT ausleiher_schueler_id::text, vorbesitzer_schueler_id::text, ausweis_text
+		FROM nachbuch_meldungen WHERE id = $1`, meldung).Scan(&ausleiher, &vorbesitzer, &ausweis); err != nil {
 		t.Fatalf("Nachbuch-Meldung lesen: %v", err)
 	}
 	if ausleiher != nil {
 		t.Error("die Nachbuch-Meldung nennt den Leser noch als Ausleiher")
+	}
+	if ausweis != nil {
+		t.Errorf("die Nachbuch-Meldung nennt den Ausweis des Lesers noch: %q", *ausweis)
+	}
+	var fremderAusweis *string
+	if err := pool.QueryRow(ctx, `SELECT ausweis_text FROM nachbuch_meldungen WHERE id = $1`, fremdeMeldung).Scan(&fremderAusweis); err != nil {
+		t.Fatalf("Nachbuch-Meldung des anderen lesen: %v", err)
+	}
+	if fremderAusweis == nil || *fremderAusweis != "S-REICH-2" {
+		t.Errorf("der Ausweis eines anderen Lesers als Ausleiher ist weg: %v", fremderAusweis)
 	}
 	if vorbesitzer == nil || *vorbesitzer != fremd {
 		t.Errorf("der Vorbesitzer, ein anderer Leser, ist nicht mehr eingetragen: %v", vorbesitzer)

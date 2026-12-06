@@ -59,9 +59,14 @@ func (z *Zeitplan) FuehreAbgaengerLoeschungAus(ctx context.Context) {
 		// Personendaten. LoescheAbgaengerEndgueltig entfernt sie wirklich (Ausleihen anonymisiert,
 		// Datensatz gelöscht); der Grund der Löschung steht über den festen Kontext der Methode im
 		// Protokoll.
-		if err := z.leserLoeschung.LoescheAbgaengerEndgueltig(ctx, a.ID, ""); err != nil {
+		weg, err := z.leserLoeschung.LoescheAbgaengerEndgueltig(ctx, a.ID, jetzt)
+		if err != nil {
 			slog.Error("Scheduler GDPR Delete: failed to purge student", "leser", logger.OhneUmbruch(a.ID), "fehler", err)
 			fehlschlaege = append(fehlschlaege, a.ID)
+			continue
+		}
+		if !weg {
+			slog.Info("Scheduler GDPR Delete: Abgänger ist nicht mehr löschreif, bleibt", "leser", logger.OhneUmbruch(a.ID))
 			continue
 		}
 

@@ -163,16 +163,18 @@ func TestAbgaengerkette_VomLaufzettelBisZurGeloeschtenAkte(t *testing.T) {
 
 	// 5. Der unumkehrbare Schritt und was er stehen lassen muss. Vorher geht die Kohorte von
 	// der Schule: Der LUSD-Import findet Anna und Ben im Herbst nicht mehr und lässt sie so zurück
-	// (Kennzeichen und ABG). Erst dann ist die Löschung überhaupt Thema.
-	if _, err := pool.Exec(ctx, `UPDATE schueler SET ist_abgaenger = true, klasse = 'ABG', abgaenger_seit = now()
-		WHERE id = ANY($1)`, []string{anna, ben}); err != nil {
+	// (Kennzeichen und ABG), nach der Karenz werden sie anonymisiert. Erst dann ist die Löschung
+	// überhaupt Thema, im Jahr nach dem Abgangsjahr.
+	if _, err := pool.Exec(ctx, `UPDATE schueler SET ist_abgaenger = true, klasse = 'ABG', abgaenger_seit = now(),
+		anonymized_at = now() WHERE id = ANY($1)`, []string{anna, ben}); err != nil {
 		t.Fatalf("Abgang laut LUSD: %v", err)
 	}
-	if err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, anna, ""); err != nil {
-		t.Fatalf("Purge nach Rückgabe: %v", err)
+	folgejahr := time.Date(2031, time.March, 1, 12, 0, 0, 0, time.UTC)
+	if weg, err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, anna, folgejahr); err != nil || !weg {
+		t.Fatalf("Purge nach Rückgabe: weg=%v, Fehler %v", weg, err)
 	}
-	if err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, ben, ""); err == nil {
-		t.Error("Ben wurde trotz offenem Buch endgültig gelöscht")
+	if weg, err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, ben, folgejahr); err != nil || weg {
+		t.Errorf("Ben wurde trotz offenem Buch endgültig gelöscht: weg=%v, Fehler %v", weg, err)
 	}
 
 	// Die Ausleihe bleibt als anonyme Zeile stehen: Sie ist die Ausleihstatistik der

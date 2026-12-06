@@ -329,17 +329,22 @@ func TestAbgaengerRetentionKette(t *testing.T) {
 		t.Errorf("Abgänger mit offenem Buch soll gesperrt sein, Name behalten: gesperrt=%v vorname=%q", gesperrt, vorname)
 	}
 
-	// LoescheAbgaengerEndgueltig ist blockiert, solange das Buch offen ist.
-	if err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, ""); err == nil {
-		t.Error("LoescheAbgaengerEndgueltig trotz offenem Buch durchgelaufen")
+	// Der Lauf im Folgejahr, nach der Anonymisierung: LoescheAbgaengerEndgueltig ist blockiert,
+	// solange das Buch offen ist.
+	if _, err := pool.Exec(ctx, `UPDATE leser SET anonymized_at = now() WHERE id = $1`, sid); err != nil {
+		t.Fatal(err)
+	}
+	folgejahr := time.Date(schulzeit.Jetzt().Year()+1, time.March, 1, 12, 0, 0, 0, schulzeit.Zone())
+	if weg, err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, folgejahr); err != nil || weg {
+		t.Errorf("LoescheAbgaengerEndgueltig trotz offenem Buch: weg=%v, Fehler %v", weg, err)
 	}
 
 	// Buch zurückgeben -> jetzt entfernt LoescheAbgaengerEndgueltig den Datensatz endgültig.
 	if _, err := pool.Exec(ctx, `UPDATE ausleihen SET rueckgabe_am = now() WHERE id = $1`, loanID); err != nil {
 		t.Fatal(err)
 	}
-	if err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, ""); err != nil {
-		t.Fatalf("LoescheAbgaengerEndgueltig nach Rückgabe: %v", err)
+	if weg, err := repository.NewLeserAbfragen(pool).LoescheAbgaengerEndgueltig(ctx, sid, folgejahr); err != nil || !weg {
+		t.Fatalf("LoescheAbgaengerEndgueltig nach Rückgabe: weg=%v, Fehler %v", weg, err)
 	}
 	var exists bool
 	if err := pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM schueler WHERE id = $1)`, sid).Scan(&exists); err != nil {
