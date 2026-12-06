@@ -56,6 +56,32 @@ func TestAussonderungSetztBeideSpalten(t *testing.T) {
 	}
 }
 
+// Der Bewegungsstempel läuft nie rückwärts (docs/invarianten.md): Wer letzte_bewegung_am setzt,
+// nimmt sqlStempelJetzt oder sqlStempelVor. Ein rohes CURRENT_TIMESTAMP ist der Beginn der
+// Transaktion und setzt den Stempel zurück, wenn sie vor der letzten Bewegung begann; der Trigger
+// greift dann nicht, weil der Schreiber den Stempel selbst gesetzt hat.
+func TestBewegungsstempelNurUeberSqlStempel(t *testing.T) {
+	zuweisung := regexp.MustCompile(`letzte_bewegung_am\s*=\s*([^\n]{0,40})`)
+	ueberStempel := regexp.MustCompile("^[`\"]\\s*\\+\\s*sqlStempel(?:Vor|Jetzt)\\b")
+
+	geprueft := 0
+	for _, pfad := range goDateien(t) {
+		roh, err := os.ReadFile(pfad)
+		if err != nil {
+			t.Fatalf("%s lesen: %v", pfad, err)
+		}
+		for _, m := range zuweisung.FindAllStringSubmatch(string(roh), -1) {
+			geprueft++
+			if !ueberStempel.MatchString(m[1]) {
+				t.Errorf("%s: setzt letzte_bewegung_am ohne sqlStempelJetzt oder sqlStempelVor: %s", pfad, einzeilig(m[0]))
+			}
+		}
+	}
+	if geprueft < 6 {
+		t.Fatalf("nur %d Zuweisungen an letzte_bewegung_am gefunden — der Detektor greift ins Leere", geprueft)
+	}
+}
+
 // goDateien liefert alle Go-Quellen des Baums (ohne Tests): Ein Aussonderungsweg außerhalb
 // von internal/repository/ fiele sonst nicht auf.
 func goDateien(t *testing.T) []string {
