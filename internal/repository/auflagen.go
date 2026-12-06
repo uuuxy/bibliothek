@@ -111,8 +111,9 @@ func LadeAuflagenDesTitels(ctx context.Context, q Datenbank, titelID string) ([]
 // q ist der Pool oder eine laufende Transaktion; die Funktion öffnet ihre eigene (auf einer
 // Transaktion ist das ein Savepoint).
 func FasseAuflagenZusammen(ctx context.Context, q Datenbank, titelID, andereID string) ([]Auflage, error) {
-	// Eine Kennung kann in Großbuchstaben ankommen (kennung.IstUUID nimmt A-F an); Postgres
-	// sieht darin denselben Titel, der Vergleich hier und die Schlüssel unten müssen es auch.
+	// Die Tür lässt nur kleine Kennungen durch (kennung.IstUUID); ein anderer Rufer kann
+	// Großbuchstaben schicken. Postgres sieht darin denselben Titel, der Vergleich hier und die
+	// Schlüssel unten müssen es auch.
 	titelID, andereID = strings.ToLower(titelID), strings.ToLower(andereID)
 	if titelID == andereID {
 		return nil, regelVerletzt(ErrAuflageUngueltig, "ein Titel ist keine andere Auflage seiner selbst")

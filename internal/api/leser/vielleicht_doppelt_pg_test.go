@@ -107,7 +107,8 @@ func TestNichtDoppelt_AbweisungNenntDenGrund(t *testing.T) {
 		{"eine Kennung", vdRumpf(a), "zweier Leser", http.StatusBadRequest},
 		{"drei Kennungen", vdRumpf(a, b, unbekannt), "zweier Leser", http.StatusBadRequest},
 		{"keine Kennung", vdRumpf(a, "Berg"), "zweier Leser", http.StatusBadRequest},
-		{"zweimal derselbe", vdRumpf(a, strings.ToUpper(a)), "derselbe Mensch", http.StatusBadRequest},
+		{"zweimal derselbe", vdRumpf(a, a), "derselbe Mensch", http.StatusBadRequest},
+		{"Großbuchstaben", vdRumpf(a, strings.ToUpper(b)), "zweier Leser", http.StatusBadRequest},
 		{"unbekannter Leser", vdRumpf(a, unbekannt), "nicht gefunden", http.StatusNotFound},
 	} {
 		t.Run(f.name, func(t *testing.T) {

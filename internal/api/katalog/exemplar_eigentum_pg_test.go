@@ -112,7 +112,7 @@ func TestExemplarEigentum_AnzeigenUndAendern(t *testing.T) {
 		return pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_log WHERE tabelle = 'buecher_exemplare'
 			AND kontext = 'Eigentum von Hand geändert'`)
 	}
-	rec := eigentumSetzen(t, srv, pool, []string{einfach, strings.ToUpper(ausLittera)}, mitteltopf.Land, " Klassensatz aus LMF-Mitteln ")
+	rec := eigentumSetzen(t, srv, pool, []string{einfach, ausLittera}, mitteltopf.Land, " Klassensatz aus LMF-Mitteln ")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"geaendert":2`) {
 		t.Fatalf("Ändern: Status %d: %s — erwartet 200 und 2 geändert", rec.Code, rec.Body.String())
 	}
@@ -181,7 +181,7 @@ func TestExemplarEigentum_AnzeigenUndAendern(t *testing.T) {
 }
 
 // Dieselbe Kennung zweimal in einer Auswahl ist ein Exemplar, kein fehlendes: Gezählt wird, was
-// verschieden ist, auch über Groß- und Kleinschreibung hinweg.
+// verschieden ist. Großbuchstaben weist schon die Prüfung der Kennung ab (kennung.IstUUID).
 func TestExemplarEigentum_GleicheKennungZweimal(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -189,7 +189,7 @@ func TestExemplarEigentum_GleicheKennungZweimal(t *testing.T) {
 	titel := testdaten.LegeTitelMitSignaturAn(t, pool, "Doppelt gewählt", "Do Pe")
 	ex := testdaten.LegeExemplarAn(t, pool, titel, "EE-DOPPELT", true, "")
 
-	rec := eigentumSetzen(t, srv, pool, []string{ex, strings.ToUpper(ex)}, mitteltopf.Land, "Beleg")
+	rec := eigentumSetzen(t, srv, pool, []string{ex, ex}, mitteltopf.Land, "Beleg")
 	if rec.Code != http.StatusOK {
 		t.Errorf("Status %d, erwartet 200: %s", rec.Code, rec.Body.String())
 	}

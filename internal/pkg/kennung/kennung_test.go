@@ -9,7 +9,7 @@ func TestIstUUID(t *testing.T) {
 		warum string
 	}{
 		{"7c9e6679-7425-40de-944b-e07fc1f90ae7", true, "kanonische Form"},
-		{"7C9E6679-7425-40DE-944B-E07FC1F90AE7", true, "Großbuchstaben nimmt Postgres an"},
+		{"7C9E6679-7425-40DE-944B-E07FC1F90AE7", false, "Postgres sähe dieselbe Kennung, ein Vergleich in Go eine andere"},
 		{"", false, "leer"},
 		{"x", false, "kein Format"},
 		{"urn:uuid:7c9e6679-7425-40de-944b-e07fc1f90ae7", false, "besteht uuid.Validate, Postgres weist sie ab"},
