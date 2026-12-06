@@ -1399,7 +1399,9 @@ Wer sich mit einem Postfach der Schuldomäne (`SELBSTANMELDUNG_DOMAIN`) anmeldet
 Konto hat, bekommt einen **inaktiven** Eintrag; anmelden kann er sich damit nicht. Die
 Anfrage erscheint unter _Benutzer & Rechte → Zugangsanfragen_ und wird dort freigeschaltet
 (`internal/auth/selbstanmeldung.go`). Ohne diesen Weg müsste das ganze Kollegium vorab von Hand angelegt
-werden — was niemand tut.
+werden — was niemand tut. Die Freischaltung bleibt auch mit der Anmeldung über LDAP: Sie betrifft nur
+Personen ohne Konto, denn LDAP fragt nur für ein vorhandenes Konto; Lehrkräfte aus der Littera-Übernahme
+haben ein freigeschaltetes Konto mit ihrem Kürzel (`internal/littera/schreiber_personen.go`).
 
 ### 18.6 Hinweise beim Ausgeben von Schulbüchern
 

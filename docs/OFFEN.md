@@ -131,7 +131,7 @@ Nur, was kein Test leisten kann.
   „erste – letzte“; entscheiden, ob die Kurzform auch für sie gilt. (5.235)
 - [x] Dialoge: Beim Öffnen hat das Kreuz den Fokus, und sein Schildchen „Schließen“ erscheint auch
   nach einem Mausklick; nachlesen, wie Google es regelt, und mit Bildern entscheiden. (5.236)
-- [ ] Benutzer & Rechte: Liegt eine Zugangsanfrage vor, steht ihre Zeile über der Suchpille statt
+- [x] Benutzer & Rechte: Liegt eine Zugangsanfrage vor, steht ihre Zeile über der Suchpille statt
   darunter. (5.237)
 
 ### Termin
@@ -183,19 +183,6 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
-
-### 5.237 Zugangsanfragen über der Suchpille
-
-Auf „Benutzer & Rechte“ steht die Zeile der offenen Zugangsanfragen
-(`frontend/src/lib/components/benutzer/Zugangsanfragen.svelte`) zwischen Reiterband und
-Suchpille. `frontend/e2e/suchpille-einheitlich.spec.js` erlaubt über der Pille nur das Reiterband
-(„Knopfzeilen und Erklärsätze stehen UNTER der Pille“) und wird an einer Instanz mit offener
-Anfrage rot, etwa an der Hilfe-Welt aus `scripts/hilfe/`. Die Daten der Browser-Tests enthalten
-keine offene Anfrage; deshalb bleibt die CI grün.
-
-Nächster Schritt: Bild der Seite mit offener Anfrage; die Zeile unter die Pille wie in den
-Vorbildern des Tests (SchuelerdateiLeiste, MahnwesenSuchleiste, Signaturen) und dem Test einen
-Fall mit offener Anfrage geben.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
