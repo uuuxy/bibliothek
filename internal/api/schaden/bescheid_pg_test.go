@@ -399,7 +399,7 @@ func TestBescheid_BezahltIstErledigtUndNichtUebergebbar(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Bezahlt über den echten Pfad, danach ist die Frist vorbei.
-	if err := repository.NewSchadensAbfragen(pool).VerbucheZahlung(ctx, f, testdaten.LegeBearbeiterAn(t, pool)); err != nil {
+	if _, err := repository.NewSchadensAbfragen(pool).VerbucheZahlung(ctx, f, testdaten.LegeBearbeiterAn(t, pool)); err != nil {
 		t.Fatalf("Bezahlt: %v", err)
 	}
 	if _, err := pool.Exec(ctx, `UPDATE schadensersatz_bescheide SET frist_bis = CURRENT_DATE - 1 WHERE id = $1`, b.ID); err != nil {
@@ -413,7 +413,7 @@ func TestBescheid_BezahltIstErledigtUndNichtUebergebbar(t *testing.T) {
 	if gelesen.Status != "erledigt" || gelesen.FristAbgelaufen {
 		t.Errorf("bezahlter Bescheid: Status %q, frist_abgelaufen %v — erwartet erledigt/false", gelesen.Status, gelesen.FristAbgelaufen)
 	}
-	if err := repo.Uebergebe(ctx, b.ID); !errors.Is(err, pgx.ErrNoRows) {
+	if _, err := repo.Uebergebe(ctx, b.ID); !errors.Is(err, pgx.ErrNoRows) {
 		t.Errorf("Übergabe eines bezahlten Bescheids: err = %v, erwartet pgx.ErrNoRows (409)", err)
 	}
 	offen, err := repo.LadeListe(ctx, true)

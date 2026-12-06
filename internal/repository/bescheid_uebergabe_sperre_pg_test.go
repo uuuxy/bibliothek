@@ -32,7 +32,10 @@ func TestUebergebe_WartetAufLaufendeZahlung(t *testing.T) {
 	}
 
 	fertig := make(chan error, 1)
-	go func() { fertig <- NewBescheidAbfragen(pool).Uebergebe(ctx, f.bescheid) }()
+	go func() {
+		_, err := NewBescheidAbfragen(pool).Uebergebe(ctx, f.bescheid)
+		fertig <- err
+	}()
 	ueberschneidung(t, pool, zahlung, fertig)
 	if err := zahlung.Commit(ctx); err != nil {
 		t.Fatalf("Zahlung abschließen: %v", err)

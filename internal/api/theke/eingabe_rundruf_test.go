@@ -77,4 +77,11 @@ func TestEingabeVerarbeiten_RundrufBeiAusleiheUndRueckgabe(t *testing.T) {
 			t.Errorf("nach %s: Rundrufe %q — erwartet keinen", f.name, rundrufe)
 		}
 	}
+	// Hat die Rückkehr eines Verlusts eine Forderung storniert, laden alle offenen Akten nach: Wessen
+	// Forderung es war, weiß die Tür nicht.
+	verlust := &service.OmniboxErgebnis{Art: "info", Exemplar: buch, ForderungGeaendert: true}
+	if rundrufe := rundrufeNach(scan(verlust)); len(rundrufe) != 1 ||
+		!strings.Contains(rundrufe[0], `"event":"aenderung"`) || strings.Contains(rundrufe[0], "student_id") {
+		t.Errorf("nach der Rückkehr eines Verlusts: Rundrufe %q — erwartet genau einen „aenderung“ ohne Leser", rundrufe)
+	}
 }

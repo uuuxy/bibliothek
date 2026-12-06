@@ -41,8 +41,9 @@ func TestForderungErledigen_BezahltUndStorno(t *testing.T) {
 	// (1) Storno: setzt ist_bezahlt und die Spalten des Stornos, der Eintrag trägt den Betrag
 	// aus der Datenbank.
 	storno := legeOffenenSchadensfallAn(t, pool, schueler, exemplare[0], 12.50)
-	if err := NewSchadensAbfragen(pool).StorniereForderung(ctx, storno, bearbeiter, "Buch wiedergefunden"); err != nil {
-		t.Fatalf("Storno: %v", err)
+	// Den Leser nennt die Tür im Live-Signal (ForderungStornieren, ZahlungVerbuchen).
+	if leser, err := NewSchadensAbfragen(pool).StorniereForderung(ctx, storno, bearbeiter, "Buch wiedergefunden"); err != nil || leser != schueler {
+		t.Fatalf("Storno: Leser %q, Fehler %v; erwartet %q", leser, err, schueler)
 	}
 	var istBezahlt bool
 	var grund *string
@@ -67,18 +68,18 @@ func TestForderungErledigen_BezahltUndStorno(t *testing.T) {
 
 	// (2) Ein zweites Storno und das Bezahlen eines erledigten Falls liefern
 	// ErrSchadensfallErledigt.
-	if err := NewSchadensAbfragen(pool).StorniereForderung(ctx, storno, bearbeiter, "nochmal"); !errors.Is(err, ErrSchadensfallErledigt) {
+	if _, err := NewSchadensAbfragen(pool).StorniereForderung(ctx, storno, bearbeiter, "nochmal"); !errors.Is(err, ErrSchadensfallErledigt) {
 		t.Errorf("Doppel-Storno = %v, erwartet ErrSchadensfallErledigt", err)
 	}
-	if err := NewSchadensAbfragen(pool).VerbucheZahlung(ctx, storno, bearbeiter); !errors.Is(err, ErrSchadensfallErledigt) {
+	if _, err := NewSchadensAbfragen(pool).VerbucheZahlung(ctx, storno, bearbeiter); !errors.Is(err, ErrSchadensfallErledigt) {
 		t.Errorf("Bezahlen nach Storno = %v, erwartet ErrSchadensfallErledigt", err)
 	}
 
 	// (3) Bezahlt: setzt ist_bezahlt und lässt die Spalten des Stornos unberührt. Bezahlt und
 	// storniert bleiben unterscheidbar (Auskunft, Kontoauszug).
 	bezahlt := legeOffenenSchadensfallAn(t, pool, schueler, exemplare[1], 7.00)
-	if err := NewSchadensAbfragen(pool).VerbucheZahlung(ctx, bezahlt, bearbeiter); err != nil {
-		t.Fatalf("Bezahlen: %v", err)
+	if leser, err := NewSchadensAbfragen(pool).VerbucheZahlung(ctx, bezahlt, bearbeiter); err != nil || leser != schueler {
+		t.Fatalf("Bezahlen: Leser %q, Fehler %v; erwartet %q", leser, err, schueler)
 	}
 	var bezahltFlag bool
 	var storniertAm *string
@@ -92,7 +93,7 @@ func TestForderungErledigen_BezahltUndStorno(t *testing.T) {
 	}
 
 	// (4) Eine unbekannte ID liefert ErrSchadensfallNichtGefunden und nicht den Konflikt.
-	err := NewSchadensAbfragen(pool).VerbucheZahlung(ctx, "00000000-0000-0000-0000-000000000000", bearbeiter)
+	_, err := NewSchadensAbfragen(pool).VerbucheZahlung(ctx, "00000000-0000-0000-0000-000000000000", bearbeiter)
 	if !errors.Is(err, ErrSchadensfallNichtGefunden) {
 		t.Errorf("unbekannte ID = %v, erwartet ErrSchadensfallNichtGefunden", err)
 	}

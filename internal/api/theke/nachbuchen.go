@@ -220,6 +220,9 @@ func (t *Tueren) bucheEintragNach(ctx context.Context, dienst nachbuchung, e nac
 		out.Daten = zurEingabeAntwort(service.OmniboxErgebnisAus(erg.Gebucht))
 		t.sendeThekenEreignis(*out.Daten)
 	}
+	if erg.ForderungGeaendert {
+		t.MeldeAusleihAenderung("")
+	}
 	t.legeNachbuchErgebnisAb(ctx, out)
 	if erg.Schranke != nil {
 		// Die Antwort an diesen Absender kürzt dieselbe Funktion wie an der Online-Theke.

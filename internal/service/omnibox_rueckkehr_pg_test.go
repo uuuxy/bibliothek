@@ -145,6 +145,9 @@ func TestRueckkehrEinesAbgerechnetenBuches(t *testing.T) {
 	if !strings.Contains(res.Meldung, "storniert") {
 		t.Errorf("die Theke erfährt nichts von der Stornierung: %q", res.Meldung)
 	}
+	if !res.ForderungGeaendert {
+		t.Error("ForderungGeaendert fehlt: Die Theke meldet die Stornierung den übrigen Plätzen nicht")
+	}
 	if res.AufsichtInformieren != "" {
 		t.Errorf("ohne Übergabe ist niemand zu informieren, gemeldet wurde: %q", res.AufsichtInformieren)
 	}
@@ -152,7 +155,7 @@ func TestRueckkehrEinesAbgerechnetenBuches(t *testing.T) {
 	// ── Fall 2: Der Bescheid ist schon bei der Schulaufsicht ──────────────────────
 	barcodeUeberg := "B-RUECK-B-" + suffix
 	bescheidID := abgerechnet(t, barcodeUeberg, time.Now().AddDate(0, 0, -1))
-	if err := bescheidRepo.Uebergebe(ctx, bescheidID); err != nil {
+	if _, err := bescheidRepo.Uebergebe(ctx, bescheidID); err != nil {
 		t.Fatalf("Übergabe an die Schulaufsicht: %v", err)
 	}
 
@@ -222,7 +225,7 @@ func TestRueckkehrEinesAbgerechnetenBuches(t *testing.T) {
 	// die Antwort die Aufsicht, und die Meldung des Nachbuchens trägt den Hinweis.
 	barcodeNach := "B-RUECK-D-" + suffix
 	bescheidNach := abgerechnet(t, barcodeNach, time.Now().AddDate(0, 0, -1))
-	if err := bescheidRepo.Uebergebe(ctx, bescheidNach); err != nil {
+	if _, err := bescheidRepo.Uebergebe(ctx, bescheidNach); err != nil {
 		t.Fatalf("Übergabe an die Schulaufsicht: %v", err)
 	}
 	if _, err := pool.Exec(ctx, `UPDATE leser SET is_manually_blocked = true, block_reason = 'Test' WHERE id = $1`, schuelerID); err != nil {
@@ -262,7 +265,7 @@ func TestRueckkehrEinesAbgerechnetenBuches(t *testing.T) {
 		t.Fatalf("Sperre aufheben: %v", err)
 	}
 	barcodeGelungen := "B-RUECK-E-" + suffix
-	if err := bescheidRepo.Uebergebe(ctx, abgerechnet(t, barcodeGelungen, time.Now().AddDate(0, 0, -1))); err != nil {
+	if _, err := bescheidRepo.Uebergebe(ctx, abgerechnet(t, barcodeGelungen, time.Now().AddDate(0, 0, -1))); err != nil {
 		t.Fatalf("Übergabe an die Schulaufsicht: %v", err)
 	}
 	schluesselGelungen := uuid.NewString()

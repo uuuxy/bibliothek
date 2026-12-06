@@ -102,6 +102,9 @@ var phantomBestand = map[string]int{
 	// Anweisung sperrt und schreibt nicht; null Zeilen heißt, kein Exemplar steht mehr im Bestand,
 	// und die folgende Anweisung sondert dann auch nichts aus.
 	"internal/repository/exemplar_aussondern.go:sperreExemplareDerTitel": 1,
+	// Sperre der offenen Forderungen eines Briefs vor seiner Übergabe. Die Anweisung sperrt und
+	// schreibt nicht; null Zeilen heißt, alles ist bezahlt, und die Bedingung der Übergabe greift.
+	"internal/repository/bescheid.go:Uebergebe": 1,
 	// Stempel der Freigabe aus dem Abholfach: Null Zeilen heißt, das Exemplar ist gelöscht. Einen
 	// Erfolg meldet niemand.
 	"internal/repository/vormerkung_nachruecken.go:stempleFreigabe": 1,
@@ -160,7 +163,6 @@ var phantomBestand = map[string]int{
 	"internal/repository/auflagen.go:nimmAuflagenSperre":               1,
 	"internal/repository/auflagen.go:raeumeWerkAuf":                    1,
 	"internal/repository/protokoll.go:SchreibeAdminProtokoll":          1,
-	"internal/repository/forderung_erledigen.go:VerbucheZahlung":       1,
 	"internal/repository/leser_loeschen.go:tilgeSpurenUndLoescheLeser": 2,
 	"internal/repository/barcode_vergabe.go:hebeSequenzUeberBestand":   1,
 	// Umschlüsselung der Protokollspuren beim Zusammenführen: audit_log/audit_logs dürfen 0 Zeilen

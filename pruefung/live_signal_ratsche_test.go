@@ -45,6 +45,20 @@ var liveSignale = []liveSignal{
 		},
 	},
 	{
+		// Forderungen und Bescheide zeigen Akte, Mahnliste und Theke; sie laden auf dasselbe Signal neu
+		// wie bei einer Ausleihe.
+		name:       "Änderung an einer Forderung oder einem Bescheid (action)",
+		schreibt:   schreibtIn("schadensfaelle", "schadensersatz_bescheide"),
+		sender:     []string{"(*bibliothek/internal/api/tuer.Basis).SendeThekenEreignis"},
+		mindestens: 18,
+		ausgenommen: map[string]string{
+			"(*bibliothek/internal/repository.BescheidAbfragen).VermerkeDruck": "die Oberfläche zeigt den Druckvermerk nirgends",
+		},
+		ohneSignal: map[string]string{
+			"DELETE /api/schueler/deleted/{id}": "Leser im Papierkorb: Seine Akte öffnet sich nicht mehr, und erledigte Forderungen zeigt der Reiter „Schadensersatz“ nicht",
+		},
+	},
+	{
 		name:       "Änderung an einer Bestellung (bestellstand)",
 		schreibt:   schreibtIn("bestellungen_verlauf", "bestellungen_positionen"),
 		sender:     []string{"(*bibliothek/internal/api/tuer.Basis).MeldeBestellstand"},

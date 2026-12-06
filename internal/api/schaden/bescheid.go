@@ -94,7 +94,8 @@ func (t *Tueren) BescheidUebergeben(bescheidAbfragen *repository.BescheidAbfrage
 			return apierrors.BadRequest(tuer.MeldungIDLeer, errors.New("missing id"))
 		}
 		ctx := r.Context()
-		if err := bescheidAbfragen.Uebergebe(ctx, id); err != nil {
+		leserID, err := bescheidAbfragen.Uebergebe(ctx, id)
+		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				// Entweder gibt es den Bescheid nicht, oder sein Zustand passt nicht.
 				// Die Meldung nennt beides, statt einen 404 zu behaupten.
@@ -106,6 +107,7 @@ func (t *Tueren) BescheidUebergeben(bescheidAbfragen *repository.BescheidAbfrage
 		}
 
 		t.ProtokolliereVerwaltung(ctx, aktionBescheidUebergeben, map[string]any{"bescheid_id": id})
+		t.MeldeAusleihAenderung(leserID)
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{"id": id, "status": "uebergeben"})
 		return nil
 	})

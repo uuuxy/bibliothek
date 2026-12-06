@@ -18,49 +18,55 @@ import (
 // FundMelden bucht ein als Verlust gebuchtes Exemplar als beim Nachsuchen wiedergefunden und
 // bringt es zurück in den Umlauf.
 func (t *Tueren) FundMelden() http.HandlerFunc {
-	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
-		id := r.PathValue("id")
-		if id == "" {
-			return apierrors.BadRequest("Die Kennung des Exemplars fehlt", nil)
-		}
-		claims, ok := auth.ClaimsAusKontext(r.Context())
-		if !ok {
-			return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, errors.New("missing session information"))
-		}
+	return apierrors.MitFehlerantwort(t.meldeFund)
+}
 
-		ctx := r.Context()
-		tx, err := t.DB.Pool.Begin(ctx)
-		if err != nil {
-			return apierrors.Internal("Transaktion konnte nicht gestartet werden", err)
-		}
-		defer db.Verwerfe(ctx, tx)
+// meldeFund bucht den Fund in einer Transaktion und nennt die Folge für die Forderung.
+func (t *Tueren) meldeFund(w http.ResponseWriter, r *http.Request) error {
+	id := r.PathValue("id")
+	if id == "" {
+		return apierrors.BadRequest("Die Kennung des Exemplars fehlt", nil)
+	}
+	claims, ok := auth.ClaimsAusKontext(r.Context())
+	if !ok {
+		return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, errors.New("missing session information"))
+	}
 
-		abfragen := repository.NewInventurAbfragen(tx)
-		gefunden, befund, err := abfragen.MarkiereVerlustAlsGefunden(ctx, id, claims.KontoID)
-		if errors.Is(err, repository.ErrExemplarNichtGefunden) {
-			// Zwischen Lesen und Zurückholen verschwunden — kein Serverfehler, nichts gebucht.
-			return apierrors.NotFound("Kein offener Verlust mit dieser Kennung", err)
-		}
-		if err != nil {
-			return apierrors.Internal("Fund konnte nicht verbucht werden", err)
-		}
-		if !gefunden {
-			return apierrors.NotFound("Kein offener Verlust mit dieser Kennung", nil)
-		}
-		if err := tx.Commit(ctx); err != nil {
-			return apierrors.Internal("Transaktion konnte nicht abgeschlossen werden", err)
-		}
-		// Die Folge für die Forderung steht in der Antwort: Der Bericht sagt, dass die
-		// Forderung storniert ist — oder dass die Aufsicht zu informieren ist, weil der
-		// Bescheid dort schon liegt (dann bleibt sie offen).
-		tuer.AntworteJSON(w, http.StatusOK, fundAntwort{
-			Status:                "ok",
-			StornierteForderungen: befund.StornierteForderungen,
-			StornierterBetrag:     befund.StornierterBetrag,
-			Hinweis:               befund.AufsichtHinweis(),
-		})
-		return nil
+	ctx := r.Context()
+	tx, err := t.DB.Pool.Begin(ctx)
+	if err != nil {
+		return apierrors.Internal("Transaktion konnte nicht gestartet werden", err)
+	}
+	defer db.Verwerfe(ctx, tx)
+
+	abfragen := repository.NewInventurAbfragen(tx)
+	gefunden, befund, err := abfragen.MarkiereVerlustAlsGefunden(ctx, id, claims.KontoID)
+	if errors.Is(err, repository.ErrExemplarNichtGefunden) {
+		// Zwischen Lesen und Zurückholen verschwunden — kein Serverfehler, nichts gebucht.
+		return apierrors.NotFound("Kein offener Verlust mit dieser Kennung", err)
+	}
+	if err != nil {
+		return apierrors.Internal("Fund konnte nicht verbucht werden", err)
+	}
+	if !gefunden {
+		return apierrors.NotFound("Kein offener Verlust mit dieser Kennung", nil)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return apierrors.Internal("Transaktion konnte nicht abgeschlossen werden", err)
+	}
+	if befund.HatForderungGeaendert() {
+		t.MeldeAusleihAenderung("")
+	}
+	// Die Folge für die Forderung steht in der Antwort: Der Bericht sagt, dass die
+	// Forderung storniert ist — oder dass die Aufsicht zu informieren ist, weil der
+	// Bescheid dort schon liegt (dann bleibt sie offen).
+	tuer.AntworteJSON(w, http.StatusOK, fundAntwort{
+		Status:                "ok",
+		StornierteForderungen: befund.StornierteForderungen,
+		StornierterBetrag:     befund.StornierterBetrag,
+		Hinweis:               befund.AufsichtHinweis(),
 	})
+	return nil
 }
 
 // fundAntwort ist die Antwort der Fund-Meldung: was mit der Forderung
@@ -119,6 +125,10 @@ func (t *Tueren) loescheVerlusteEndgueltig(w http.ResponseWriter, r *http.Reques
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return apierrors.Internal("Transaktion konnte nicht abgeschlossen werden", err)
+	}
+	// Mit den Exemplaren gehen ihre erledigten Forderungen, die eine offene Akte noch zeigt.
+	if len(geloeschteIDs) > 0 {
+		t.MeldeAusleihAenderung("")
 	}
 	// Beide Angaben: die Zahl für die Meldung, die IDs, damit die Oberfläche genau
 	// die Zeilen entfernt, die wirklich weg sind — und nicht die, die sie angefragt

@@ -88,6 +88,9 @@ type NachbuchErgebnis struct {
 	ZurueckgenommenBei *string
 	// AbholfachFuer nennt bei nicht_gebucht, für wen die Rücknahme das Buch bereitgestellt hat.
 	AbholfachFuer string
+	// ForderungGeaendert: Das Zurückholen eines verlorenen Buchs hat eine Forderung storniert oder
+	// einen Bescheid markiert (RueckkehrBefund.HatForderungGeaendert).
+	ForderungGeaendert bool
 }
 
 // nachbuchLage ist der gesperrte Zustand eines Eintrags in seiner Transaktion.
@@ -156,10 +159,16 @@ func (d *AusleihDienst) bucheNach(ctx context.Context, eintrag NachbuchEintrag) 
 		return nil, err
 	}
 
+	buche := d.bucheAusleiheNach
 	if eintrag.Absicht == NachbuchAbsichtRueckgabe {
-		return d.bucheRueckgabeNach(ctx, tx, l)
+		buche = d.bucheRueckgabeNach
 	}
-	return d.bucheAusleiheNach(ctx, tx, l)
+	// Nach dem Zurückholen verwirft kein Weg mehr die ganze Transaktion: Ein Ergebnis heißt, es gilt.
+	erg, err := buche(ctx, tx, l)
+	if erg != nil {
+		erg.ForderungGeaendert = l.befund.HatForderungGeaendert()
+	}
+	return erg, err
 }
 
 // sperreNachbuchLeser sperrt die Zeile der Person des Eintrags. Liegt sie inzwischen im Papierkorb,

@@ -174,7 +174,7 @@ func TestStornoHebtDieLoeschsperreAuf(t *testing.T) {
 
 	// Über den echten Storno-Weg, nicht per UPDATE von Hand — sonst prüfte der Test
 	// seine eigene Annahme statt des Codes.
-	if err := repository.NewSchadensAbfragen(pool).StorniereForderung(ctx, fallID, adminFuerStorno(t, pool), "Kulanz"); err != nil {
+	if _, err := repository.NewSchadensAbfragen(pool).StorniereForderung(ctx, fallID, adminFuerStorno(t, pool), "Kulanz"); err != nil {
 		t.Fatalf("Storno: %v", err)
 	}
 

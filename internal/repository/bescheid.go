@@ -259,24 +259,24 @@ func (a *BescheidAbfragen) VermerkeDruck(ctx context.Context, id string) error {
 // Vorher sperrt es die offenen Forderungen des Briefs, erst die Forderung, dann der Brief, wie
 // bei der Rückkehr (verbucheRueckkehr). Ohne die Sperre sähe die Bedingung eine Zahlung, die
 // gerade gebucht wird, noch als offen, und der bezahlte Brief ginge zur Schulaufsicht.
-func (a *BescheidAbfragen) Uebergebe(ctx context.Context, id string) error {
+// leserID nennt den Empfänger für das Live-Signal, leer, wenn der Brief keinem mehr gehört.
+func (a *BescheidAbfragen) Uebergebe(ctx context.Context, id string) (leserID string, err error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer db.Verwerfe(ctx, tx)
 	if _, err := tx.Exec(ctx, `
 		SELECT 1 FROM schadensfaelle WHERE bescheid_id = $1 AND ist_bezahlt = false
 		FOR UPDATE`, id); err != nil {
-		return fmt.Errorf("forderungen des bescheids sperren: %w", err)
+		return "", fmt.Errorf("forderungen des bescheids sperren: %w", err)
 	}
-	var gesetzt string
 	if err := tx.QueryRow(ctx, `
 		UPDATE schadensersatz_bescheide b
 		   SET status = 'uebergeben', uebergeben_am = NOW()
 		 WHERE b.id = $1 AND `+bescheidFristAbgelaufen+`
-		RETURNING b.id`, id).Scan(&gesetzt); err != nil {
-		return err
+		RETURNING coalesce(b.schueler_id::text, '')`, id).Scan(&leserID); err != nil {
+		return "", err
 	}
-	return tx.Commit(ctx)
+	return leserID, tx.Commit(ctx)
 }

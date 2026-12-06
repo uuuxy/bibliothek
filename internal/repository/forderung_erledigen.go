@@ -43,20 +43,21 @@ func ladeBetragFuerErledigung(ctx context.Context, tx pgx.Tx, schadensfallID str
 // StorniereForderung setzt eine offene Forderung mit Begründung auf storniert und schreibt den
 // Eintrag dazu; die Zeile bleibt als Beleg stehen. Den Betrag liest es aus der Datenbank, der
 // Rufer übergibt ihn nicht. ist_bezahlt wird mitgesetzt: Wer offene Forderungen zählt, fragt nur
-// ist_bezahlt = false, und bezahlt und storniert unterscheidet storniert_am.
-func (a *SchadensAbfragen) StorniereForderung(ctx context.Context, schadensfallID string, bearbeiterID string, grund string) error {
+// ist_bezahlt = false, und bezahlt und storniert unterscheidet storniert_am. leserID nennt den
+// Leser der Forderung für das Live-Signal, leer, wenn sie keinem mehr gehört.
+func (a *SchadensAbfragen) StorniereForderung(ctx context.Context, schadensfallID string, bearbeiterID string, grund string) (leserID string, err error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer db.Verwerfe(ctx, tx)
 
 	hoehe, err := ladeBetragFuerErledigung(ctx, tx, schadensfallID)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	var leserID *string
+	var leser *string
 	if err := tx.QueryRow(ctx, `
 		UPDATE schadensfaelle
 		SET ist_bezahlt = true,
@@ -66,8 +67,8 @@ func (a *SchadensAbfragen) StorniereForderung(ctx context.Context, schadensfallI
 		    aktualisiert_am = NOW()
 		WHERE id = $3
 		RETURNING schueler_id::text
-	`, bearbeiterID, grund, schadensfallID).Scan(&leserID); err != nil {
-		return fmt.Errorf("stornierung schadensfaelle: %w", err)
+	`, bearbeiterID, grund, schadensfallID).Scan(&leser); err != nil {
+		return "", fmt.Errorf("stornierung schadensfaelle: %w", err)
 	}
 
 	// Der getippte Grund kann die Person nennen. Die Kennung des Lesers steht daneben, damit
@@ -78,8 +79,9 @@ func (a *SchadensAbfragen) StorniereForderung(ctx context.Context, schadensfallI
 		"storniert_am":  time.Now().UTC().Format(time.RFC3339),
 		"bearbeiter_id": bearbeiterID,
 	}
-	if leserID != nil {
-		details["schueler_id"] = *leserID
+	if leser != nil {
+		leserID = *leser
+		details["schueler_id"] = leserID
 	}
 	kontext := "Gebühr storniert"
 	if err = schreibeProtokollEintrag(ctx, tx, protokollEintrag{
@@ -87,33 +89,34 @@ func (a *SchadensAbfragen) StorniereForderung(ctx context.Context, schadensfallI
 		BearbeiterID: &bearbeiterID, Akteur: "USER", Kontext: &kontext,
 		Details: details,
 	}); err != nil {
-		return fmt.Errorf("writing audit log: %w", err)
+		return "", fmt.Errorf("writing audit log: %w", err)
 	}
 
-	return tx.Commit(ctx)
+	return leserID, tx.Commit(ctx)
 }
 
 // VerbucheZahlung verbucht die Zahlung einer offenen Forderung, im Alltag bar an der Theke, und
 // schreibt den Eintrag dazu. Die Spalten der Stornierung bleiben leer; so bleiben bezahlt und
-// storniert unterscheidbar.
-func (a *SchadensAbfragen) VerbucheZahlung(ctx context.Context, schadensfallID string, bearbeiterID string) error {
+// storniert unterscheidbar. leserID wie bei StorniereForderung.
+func (a *SchadensAbfragen) VerbucheZahlung(ctx context.Context, schadensfallID string, bearbeiterID string) (leserID string, err error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer db.Verwerfe(ctx, tx)
 
 	hoehe, err := ladeBetragFuerErledigung(ctx, tx, schadensfallID)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	if _, err := tx.Exec(ctx, `
+	if err := tx.QueryRow(ctx, `
 		UPDATE schadensfaelle
 		SET ist_bezahlt = true, aktualisiert_am = NOW()
 		WHERE id = $1
-	`, schadensfallID); err != nil {
-		return fmt.Errorf("zahlung schadensfaelle: %w", err)
+		RETURNING coalesce(schueler_id::text, '')
+	`, schadensfallID).Scan(&leserID); err != nil {
+		return "", fmt.Errorf("zahlung schadensfaelle: %w", err)
 	}
 
 	kontext := "Gebühr bezahlt"
@@ -125,8 +128,8 @@ func (a *SchadensAbfragen) VerbucheZahlung(ctx context.Context, schadensfallID s
 			"bearbeiter_id": bearbeiterID,
 		},
 	}); err != nil {
-		return fmt.Errorf("writing audit log: %w", err)
+		return "", fmt.Errorf("writing audit log: %w", err)
 	}
 
-	return tx.Commit(ctx)
+	return leserID, tx.Commit(ctx)
 }

@@ -89,9 +89,12 @@ describe('Mahnwesen', () => {
 		await vi.waitFor(() => expect(bescheideStore.beiDerSchule).toBe(2));
 		await vi.waitFor(() => expect(mahnwesenStore.laedt).toBe(false));
 
+		// Zahlung, Storno und Übergabe an einem anderen Platz ändern den Reiter „Schadensersatz“.
 		vi.mocked(apiGet).mockClear();
 		expect(await leitung.holeNeu()).toBe(true);
-		expect(apiGet, 'mit dem Recht bleibt es bei der Mahnliste').not.toHaveBeenCalled();
+		expect(apiGet, 'mit dem Recht lädt auch der Reiter nach').toHaveBeenCalledWith(
+			'/api/bescheide'
+		);
 
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ (new Response('{"error":"Keine Berechtigung"}', { status: 403 }))

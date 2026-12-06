@@ -151,6 +151,9 @@ func (t *Tueren) aendereGeraet(w http.ResponseWriter, r *http.Request, geraeteAb
 	if err != nil {
 		return geraetAenderungsFehler(err)
 	}
+	if befund.HatForderungGeaendert() {
+		t.MeldeAusleihAenderung("")
+	}
 	if zurueck {
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{"status": "success", "zurueckgeholt": true,
 			"stornierte_forderungen": befund.StornierteForderungen, "stornierter_betrag": befund.StornierterBetrag})

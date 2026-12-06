@@ -40,12 +40,11 @@
 	async function ladeStill() {
 		if (offlineSync.wartendeAnzahl > 0) return true;
 		const kam = await mahnwesenStore.lade({ still: true });
-		// Ist das Recht entzogen, ist die Liste leer; die Forderungen daneben verlangen dasselbe.
-		if (!mahnwesenStore.daten) {
-			await bescheideStore.lade();
-			// Auch ein offener Bescheid geht: Er nennt Namen, Bücher und Beträge.
-			if (!bescheideStore.geladen) bescheidFuer = '';
-		}
+		// Forderungen und Bescheide ändern sich an anderen Plätzen wie die Mahnliste: Zahlung,
+		// Storno, Übergabe, ein zurückgebrachtes Buch. Ist das Recht entzogen, bleiben sie leer, und
+		// auch ein offener Bescheid geht: Er nennt Namen, Bücher und Beträge.
+		await bescheideStore.lade();
+		if (!bescheideStore.geladen) bescheidFuer = '';
 		return kam;
 	}
 
