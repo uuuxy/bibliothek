@@ -26,8 +26,9 @@ type vormerkungsListe interface {
 
 // vormerkungsAnlage legt eine Vormerkung an und liefert ihre Kennung
 // (repository.VormerkungsAbfragen). Ein fachlicher Konflikt kommt als
-// repository.ErrVormerkungBereitsVorhanden, repository.ErrTitelBereitsAusgeliehen oder
-// repository.ErrVormerkungNurFuerSchueler zurück.
+// repository.ErrVormerkungBereitsVorhanden, repository.ErrTitelBereitsAusgeliehen,
+// repository.ErrVormerkungNurFuerSchueler, repository.ErrVormerkungNurFuerAktive oder
+// repository.ErrVormerkungExemplarFrei zurück.
 type vormerkungsAnlage interface {
 	LegeAn(ctx context.Context, titelID, notiz, schuelerID string) (string, error)
 }
@@ -77,12 +78,13 @@ func (t *Tueren) VormerkungAnlegen(vormerkungsAbfragen vormerkungsAnlage) http.H
 
 		id, err := vormerkungsAbfragen.LegeAn(ctx, req.TitelID, req.Notiz, req.SchuelerID)
 		if err != nil {
-			// Vier fachliche Konflikte (409), kein Serverfehler: Der Schüler hat den Titel
+			// Fünf fachliche Konflikte (409), kein Serverfehler: Der Schüler hat den Titel
 			// bereits selbst ausgeliehen und darf ihn nicht zusätzlich vormerken, er steht
 			// längst auf der Liste (UNIQUE(titel_id, schueler_id)), die Id gehört keinem
-			// Schüler, und die Warteschlange würde sie nie bedienen — oder ein Exemplar ist
-			// frei. Jedes Mal soll die Theke den Satz lesen, der die Lage beschreibt, statt einer
-			// Störungsmeldung, nach der unklar bleibt, ob die erste Vormerkung noch gilt.
+			// Schüler oder einem Ehemaligen, und die Warteschlange würde sie nie bedienen —
+			// oder ein Exemplar ist frei. Jedes Mal soll die Theke den Satz lesen, der die
+			// Lage beschreibt, statt einer Störungsmeldung, nach der unklar bleibt, ob die
+			// erste Vormerkung noch gilt.
 			if meldung, ok := vormerkungsKonflikt(err); ok {
 				return apierrors.Conflict(meldung, err)
 			}
@@ -127,6 +129,8 @@ func vormerkungsKonflikt(err error) (meldung string, ok bool) {
 		return "Dieser Schüler hat den Titel bereits vorgemerkt", true
 	case errors.Is(err, repository.ErrVormerkungNurFuerSchueler):
 		return "Vormerken lässt sich nur für Schüler", true
+	case errors.Is(err, repository.ErrVormerkungNurFuerAktive):
+		return "Für Ehemalige und Leser im Papierkorb lässt sich nichts vormerken", true
 	case errors.Is(err, repository.ErrVormerkungExemplarFrei):
 		return "Ein Exemplar steht frei im Regal, bitte ausleihen statt vormerken", true
 	}
