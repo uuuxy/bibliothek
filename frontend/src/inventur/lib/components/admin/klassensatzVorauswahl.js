@@ -17,3 +17,18 @@
 export function vorauswahlAusGruppe(gruppe) {
 	return new Set((gruppe?.books ?? []).filter((b) => b.quelle !== 'ausleihe').map((b) => b.id));
 }
+
+/**
+ * Die Bücher der Klasse aus den Ausleihen, die nicht eingetragen sind. Sie stehen in der Auswahl
+ * mit, nur ohne Kreuz, und gehen mit dem Speichern nicht hinaus. Wer eins anklickt, trägt es ein;
+ * dann steht es einmal, als eingetragenes. Ist die Klasse nicht mehr unter den Zielklassen,
+ * gehören sie nicht zur Auswahl.
+ *
+ * @param {{ className?: string, books?: Array<{ id: any, quelle?: string }> } | null | undefined} gruppe
+ * @param {string[]} klassen die gewählten Zielklassen
+ * @param {Set<any>} eingetragen
+ */
+export function ausAusleihenOhneEintrag(gruppe, klassen, eingetragen) {
+	if (!gruppe?.className || !klassen.includes(gruppe.className)) return [];
+	return (gruppe.books ?? []).filter((b) => b.quelle === 'ausleihe' && !eingetragen.has(b.id));
+}

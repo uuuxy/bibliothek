@@ -175,6 +175,7 @@
 					{gewaehlteKlassen}
 					{gewaehlteKennungen}
 					{gewaehlteTitel}
+					gruppe={initialGroup}
 					{speichert}
 					istAenderung={!!initialGroup}
 					onToggleBook={schalteTitel}
