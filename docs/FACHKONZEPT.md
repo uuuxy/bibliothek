@@ -193,6 +193,11 @@ dreißig Bücher trifft, und nur, wenn sich etwas geändert hat. Die Meldung nen
   Forderungen und Bescheide des Reiters „Schadensersatz“ mit.
   Katalog und Buchakte laden nicht nach: Die Meldung müsste das Buch nennen, und mit der Kennung des
   Lesers ergäbe das eine Lesehistorie neben der befristeten.
+- **Vormerkungen melden nichts:** Eine an einem anderen Platz angelegte, gelöschte oder nachgerückte
+  Vormerkung zeigen die offene Leserakte und der Hinweis „liegt im Abholfach bereit“ an der Theke
+  erst beim nächsten Laden. Vormerkungen ändern sich selten, und den einzigen Fehler mit Folgen
+  fängt der Server: Ein Buch, das für einen anderen bereitliegt, verleiht er nicht
+  (`pruefeVormerkungKonflikt`). Nach eigenen Änderungen lädt jede Akte selbst neu.
 - **Niemand verliert eine Eingabe:** „Stammdaten bearbeiten“ hält das Nachladen an, bis die Maske
   zugeht; offene Dialoge und Häkchen bleiben. Akte und Mahnliste laden still nach: Scheitert es, bleibt
   der alte Stand ohne Meldung stehen, und die Leitung holt ihn nach. Gibt es den Leser nicht mehr oder
