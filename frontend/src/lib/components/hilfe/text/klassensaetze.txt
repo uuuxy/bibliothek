@@ -41,4 +41,4 @@
 - Klasse entfernen: Das Kreuz an einer Klasse unter „Zielklassen“ im Fenster. Nimmst du die Klasse heraus, deren Bücher du änderst, hat sie nach dem Speichern keine eingetragenen Bücher mehr.
 ! … hat bereits einen Klassensatz. Beim Speichern wird er durch die Auswahl hier ersetzt.: Du hast unter „Zielklassen“ eine Klasse dazugenommen, die schon Bücher hat. Speicherst du, hat sie danach genau diese Auswahl.
 ! Nach „Buchliste löschen“ stehen noch Bücher da: Es sind die Lernmittel aus den Ausleihen. Sie bleiben, solange mehr als die Hälfte der Klasse sie hat, mindestens fünf Kinder.
-* Bücher aus den Ausleihen sind im Fenster nicht gewählt. Wählst du eins und speicherst, ist es eingetragen und bleibt auch nach der Rückgabe.
+* Bücher aus den Ausleihen stehen im Fenster rechts in der Auswahl, mit „aus Ausleihen“ darunter und ohne Kreuz. Wählst du eins und speicherst, ist es eingetragen und bleibt auch nach der Rückgabe.
