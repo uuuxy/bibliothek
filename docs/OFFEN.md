@@ -135,6 +135,8 @@ Nur, was kein Test leisten kann.
   darunter. (5.237)
 - [ ] Etiketten-Vorschau: In Chrome vor Version 140 meldet sie „a.toHex is not a function“;
   pdf.js in der Fassung `legacy/` einbinden. (5.238)
+- [ ] Theke: Wer in der Leserakte eine abholbereite Vormerkung löscht, behält den Hinweis „liegt im
+  Abholfach bereit, bitte direkt mitgeben“ bis zum nächsten Scan des Lesers. (5.239)
 
 ### Termin
 
@@ -207,6 +209,25 @@ Chrome 134 nachstellen, indem `page.addInitScript` die genannten Funktionen im F
 (`serviceWorkers: 'block'`); erwartet das Blatt `etiketten-blatt` und kein „Vorschau nicht
 geladen“. Mit der üblichen Fassung wird er rot mit genau der Meldung des Rechners. ARCHITEKTUR
 (Druck-Center, Vorschau) um die Fassung ergänzen.
+
+### 5.239 Hinweis „liegt im Abholfach bereit“ nach dem Löschen der Vormerkung
+
+An der Theke steht über der Leserakte „Für … liegt im Abholfach bereit, bitte direkt mitgeben:
+„Titel““ (`omnibox/OmniboxThekeHinweise.svelte`, aus `omniboxStore.abholbereit`). Löscht man im
+Reiter „Ausleihen & Vormerkungen“ eine abholbereite Vormerkung
+(`leserakte/LeserVormerkungenKarte.svelte`), nimmt die Karte nur ihre eigene Zeile heraus; der
+Hinweis nennt das Buch weiter, bis der Leser neu gescannt wird. Der Server hat das Exemplar dann
+schon freigegeben und, wenn jemand wartet, dem Nächsten ins Fach gelegt. Holt man es auf den
+Hinweis hin, verweigert die Ausleihe es laut („Achtung: dieses Exemplar ist noch für …
+reserviert“, `pruefeVormerkungKonflikt`); still falsch wird nichts, Klasse B.
+
+Nächster Schritt: Die vorhandene Tür `nimmAusDemAbholfach` (bisher nur in den Abhängigkeiten von
+`erzeugeOmniboxAntwort` in `stores/omnibox.svelte.js`) am `omniboxStore` öffentlich machen und in
+`LeserVormerkungenKarte` nach dem Löschen mit `v.titel` aufrufen, wenn die Vormerkung
+`abholbereit` war und dem aktiven Leser gehört. `omnibox.svelte.js` steht an seiner Kappe
+(`frontend-hygiene-dateigroesse.test.js`) und wird vorher nach Thema geteilt. Test: Nach dem
+Löschen fehlt der Titel in `omniboxStore.abholbereit`; gehört die Vormerkung einem anderen Leser,
+bleibt der Hinweis.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
