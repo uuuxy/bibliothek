@@ -140,6 +140,15 @@ func TestUploadsLiefertNurDateienDirektImVerzeichnis(t *testing.T) {
 		if f.status == http.StatusOK && rec.Body.String() != "cover-inhalt" {
 			t.Errorf("GET %s: Rumpf %q, erwartet den Inhalt der Datei", f.pfad, rec.Body.String())
 		}
+		// Ein Cover behält der Browser ein Jahr; eine 404 darf er nicht so lange behalten, sonst
+		// fehlte ein später abgelegtes Cover unter diesem Namen.
+		kopf := rec.Header().Get(tuer.HeaderCacheControl)
+		if f.status == http.StatusOK && kopf != tuer.CacheControlUnveraenderlich {
+			t.Errorf("GET %s: Cache-Control %q, erwartet %q", f.pfad, kopf, tuer.CacheControlUnveraenderlich)
+		}
+		if f.status == http.StatusNotFound && kopf != "" {
+			t.Errorf("GET %s: Cache-Control %q an der 404", f.pfad, kopf)
+		}
 		if f.status == http.StatusNotFound && strings.Contains(rec.Body.String(), "-inhalt") {
 			t.Errorf("GET %s: die Antwort trägt den Inhalt einer Datei aus einem Unterordner", f.pfad)
 		}

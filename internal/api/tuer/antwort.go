@@ -48,6 +48,11 @@ const (
 	ContentTypePDF  = "application/pdf"
 )
 
+// CacheControlUnveraenderlich ist der Wert für Dateien, deren Name sich mit dem Inhalt ändert: Der
+// Browser behält sie ein Jahr, ohne nachzufragen (web.dev, „Prevent unnecessary network requests
+// with the HTTP Cache“).
+const CacheControlUnveraenderlich = "public, max-age=31536000"
+
 // Meldungen, die mehrere Türen wörtlich gleich ausgeben.
 const (
 	MeldungIDLeer                   = "Die Kennung fehlt"

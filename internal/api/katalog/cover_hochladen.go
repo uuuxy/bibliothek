@@ -153,8 +153,8 @@ func (t *Tueren) schreibeHochgeladenesCover(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// Zwei Uploads in derselben Sekunde tragen denselben Dateinamen (cover_<id>_<Sekunde>):
-	// Dann ist das alte Cover das neue und darf nicht gelöscht werden.
+	// Trägt das alte Cover denselben Namen wie das neue, ist es das neue und darf nicht gelöscht
+	// werden.
 	if buch.CoverURL != coverURL {
 		loescheCoverDatei(buch.CoverURL)
 	}
@@ -203,7 +203,9 @@ func leseCoverUpload(w http.ResponseWriter, r *http.Request, id string) ([]byte,
 // serverseitig generierten (traversal-geschützten) Pfad und liefert die öffentliche
 // Cover-URL. ok=false: die Fehlerantwort wurde bereits geschrieben.
 func speichereHochgeladenesCover(w http.ResponseWriter, id string, fertig []byte, endung string) (string, bool) {
-	dateiname := fmt.Sprintf("cover_%s_%d%s", filepath.Base(id), time.Now().Unix(), endung)
+	// Jedes Hochladen bekommt einen neuen Namen: /uploads/ lässt den Browser eine Datei ein Jahr
+	// behalten, ein zweites Bild unter demselben Namen sähe er nicht.
+	dateiname := fmt.Sprintf("cover_%s_%d%s", filepath.Base(id), time.Now().UnixNano(), endung)
 
 	if err := coverablage.Schreibe(dateiname, fertig); err != nil {
 		// Wie bei „Cover neu holen“: Die Ursache steht als Fehler im Log, die Antwort sagt, was

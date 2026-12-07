@@ -1434,6 +1434,7 @@ Scan-Zeitpunkt aus dem Nachbuchen; `erfasst_am` trägt den Scan-Zeitpunkt, höch
 | Aussetzer bei der Sitzungsprüfung wird 503                   | 401 meldete den Arbeitsplatz ab                                             |
 | Unbekannter `/api/`-Pfad wird 404, nicht die App-Shell       | Sonst scheiterte der Aufrufer erst beim JSON-Parsen                         |
 | `index.html`, `sw.js`, Manifest mit `no-cache`, ohne Datum   | Nach einem Rückbau sind sie älter als die im Browser; unter `assets/` trägt jeder Name einen Prüfwert |
+| `/assets/` und `/uploads/` mit `public, max-age=31536000`    | Ein Name nennt immer denselben Inhalt (Prüfwert des Baus, Nanosekunde des Hochladens, Prüfsumme des abgerufenen Covers); der Browser fragt ein Jahr nicht nach (web.dev, HTTP-Cache) |
 | `rows.Next()` endet mit `rows.Err()`                         | Sonst gilt ein Abbruch als vollständige Liste                               |
 | Schweigen ist kein Erfolg                                    | Ein Nachbuch-Schlüssel ohne Antwort bleibt liegen                           |
 | Eine gekappte Liste sagt es                                  | Kopf `X-Grenze` (`tuer.AntworteListe`), die Oberfläche hat keine eigene Zahl (`utils/listenGrenze.js`) |
