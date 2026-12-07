@@ -234,6 +234,28 @@ func loescheDoppelteVormerkungen(ctx context.Context, tx pgx.Tx, sql string, arg
 	return ids, freigaben, rows.Err()
 }
 
+// loescheErfuellteVormerkungenUndRueckeNach schließt das Zusammenführen zweier Leser oder Titel
+// ab. Erst fällt jede Vormerkung, deren Leser jetzt ein Exemplar desselben Titels ausgeliehen hat:
+// Sie ist erfüllt wie nach einer Ausleihe (FACHKONZEPT 4.1, Schutz). Dann rückt für jedes frei
+// gewordene Exemplar der Nächste nach; in umgekehrter Reihenfolge bekäme ein Leser, dessen
+// Vormerkung gleich fällt, das Buch. welche grenzt die Vormerkungen ein (Alias v) und ist fester
+// SQL-Text; die Kennungen der gelöschten kommen für das Protokoll zu geloescht.
+func loescheErfuellteVormerkungenUndRueckeNach(ctx context.Context, tx pgx.Tx, freigaben []freigewordenesExemplar,
+	geloescht *[]string, welche string, args ...any) error {
+	ids, frei, err := loescheDoppelteVormerkungen(ctx, tx, `
+		DELETE FROM vormerkungen v
+		WHERE `+welche+` AND EXISTS (
+			SELECT 1 FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id
+			WHERE a.schueler_id = v.schueler_id AND e.titel_id = v.titel_id AND a.rueckgabe_am IS NULL)
+		RETURNING v.id::text, CASE WHEN v.status = 'abholbereit' THEN v.bereitgestellt_exemplar_id::text END,
+		          v.titel_id::text`, args...)
+	if err != nil {
+		return fmt.Errorf("erfüllte vormerkungen: %w", err)
+	}
+	*geloescht = append(*geloescht, ids...)
+	return rueckeNach(ctx, tx, append(freigaben, frei...), time.Now())
+}
+
 // freigewordenesExemplar ist eine Vormerkung, die gerade verschwunden ist, samt dem
 // Exemplar, das sie bereitliegen hatte. Ist exemplarID nil, hing kein Buch daran.
 type freigewordenesExemplar struct {
