@@ -17,8 +17,8 @@
 	/**
 	 * Status-Editor eines Exemplars (Verfügbar / Gesperrt / Verloren).
 	 * Initialisiert sich aus ex; speichert in-place und schließt via onDone, nach dem Speichern mit
-	 * dem Wartenden, dem der Server das Exemplar zugeteilt hat (fürs Abholfach).
-	 * @type {{ ex: any, onDone: (abholfachFuer?: string) => void }}
+	 * dem Wartenden, dem der Server das Exemplar zugeteilt hat (fürs Abholfach), und `gespeichert`.
+	 * @type {{ ex: any, onDone: (abholfachFuer?: string, gespeichert?: boolean) => void }}
 	 */
 	let { ex, onDone } = $props();
 
@@ -108,7 +108,7 @@
 					// Zahl nicht mehr passt — oder ließe sie weg, obwohl es jetzt eine gibt.
 					ex.ersatzwert_bekannt = antwort.ersatzwert_bekannt === true;
 				}
-				onDone(antwort.abholfach_fuer);
+				onDone(antwort.abholfach_fuer, true);
 				melde(gespeichertSatz(antwort), 'success');
 				// Liegt der Bescheid schon bei der Aufsicht, bleibt die Forderung offen; der Server
 				// sagt, wen jemand anrufen muss.

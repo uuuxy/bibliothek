@@ -83,6 +83,27 @@ describe('Buchakte: markierte Exemplare löschen', () => {
 		await fireEvent.click(screen.getByLabelText('Exemplar B-e3 auswählen'));
 		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
 	});
+
+	// Lag das Exemplar im Abholfach, wartet dessen Vormerkung wieder: Die Akte lädt neu, sonst stünde
+	// sie weiter „Abholbereit“. Nach einem Exemplar aus dem Regal bleibt die Liste stehen, wo sie war.
+	it('lädt nach dem Löschen eines Exemplars aus dem Abholfach die Akte neu', async () => {
+		const ladeAlles = vi.fn();
+		const exemplare = [
+			{ id: 'e1', barcode_id: 'B-e1', ist_ausleihbar: true, im_bestand: true, im_abholfach: true },
+			{ id: 'e3', barcode_id: 'B-e3', ist_ausleihbar: true, ist_verfuegbar: true, im_bestand: true }
+		];
+		const screen = render(BuchakteExemplare, {
+			props: { exemplare, titel: { id: 't-1', title: 'Momo' }, ladeAlles }
+		});
+		const [imFach, imRegal] = screen.getAllByRole('button', { name: 'Exemplar löschen' });
+
+		await fireEvent.click(imRegal);
+		await waitFor(() => expect(screen.queryByLabelText('Exemplar B-e3 auswählen')).toBeNull());
+		expect(ladeAlles).not.toHaveBeenCalled();
+
+		await fireEvent.click(imFach);
+		await waitFor(() => expect(ladeAlles).toHaveBeenCalledWith('t-1'));
+	});
 });
 
 // Ein zweiter Auftrag vor der Antwort schickte ein zweites DELETE: Nach „Exemplar erfolgreich

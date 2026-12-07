@@ -50,7 +50,11 @@ describe('BuchakteVormerkungen', () => {
 				: antwort([VORMERKUNG])
 		);
 		vi.mocked(apiClient.post).mockResolvedValue(antwort({}));
-		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
@@ -82,7 +86,11 @@ describe('BuchakteVormerkungen', () => {
 				: serverAntwort(500, { error: 'Ein interner Serverfehler ist aufgetreten' })
 		);
 		vi.mocked(apiClient.post).mockResolvedValue(antwort({}));
-		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
@@ -104,7 +112,8 @@ describe('BuchakteVormerkungen', () => {
 	it('wiederholt den Namen des Reiters nicht als Überschrift', () => {
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [VORMERKUNG],
-			titel: { id: 't1' }
+			titel: { id: 't1' },
+			ladeAlles: () => {}
 		});
 		expect(screen.queryAllByRole('heading')).toEqual([]);
 		expect(screen.getByRole('button', { name: 'Schüler vormerken' })).toBeTruthy();
@@ -114,7 +123,8 @@ describe('BuchakteVormerkungen', () => {
 		vi.mocked(apiFetch).mockResolvedValue(antwort({}));
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [VORMERKUNG],
-			titel: { id: 't1' }
+			titel: { id: 't1' },
+			ladeAlles: () => {}
 		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Vormerkung löschen' }));
@@ -126,13 +136,44 @@ describe('BuchakteVormerkungen', () => {
 		expect(await screen.findByText('Keine Vormerkungen')).toBeTruthy();
 	});
 
+	// Eine abholbereite gibt ihr Exemplar frei: Der Server lässt den Nächsten nachrücken oder gibt
+	// es ins Regal. Dann lädt die Akte neu; nach einer wartenden ändert sich sonst nichts.
+	it('lädt die Akte nach dem Löschen einer abholbereiten Vormerkung neu', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(antwort({}));
+		const ladeAlles = vi.fn();
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [
+				{ ...VORMERKUNG, id: 'v1', status: 'abholbereit', schueler_name: 'Mia Moor' },
+				{ ...VORMERKUNG, id: 'v2', status: 'wartend', schueler_name: 'Tom Tal' }
+			],
+			titel: { id: 't1' },
+			ladeAlles
+		});
+		const loeschen = (/** @type {string} */ name) =>
+			within(/** @type {HTMLElement} */ (screen.getByText(name).closest('tr'))).getByRole(
+				'button',
+				{ name: 'Vormerkung löschen' }
+			);
+
+		await fireEvent.click(loeschen('Tom Tal'));
+		await waitFor(() => expect(screen.queryByText('Tom Tal')).toBeNull());
+		expect(ladeAlles).not.toHaveBeenCalled();
+
+		await fireEvent.click(loeschen('Mia Moor'));
+		await waitFor(() => expect(ladeAlles).toHaveBeenCalledWith('t1'));
+	});
+
 	// Lehnt der Server die Suche ab, steht sein Grund da. „Keine Schüler gefunden" hieße, es gebe
 	// den Schüler nicht.
 	it('nennt bei einer abgelehnten Suche den Grund statt „Keine Schüler gefunden"', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			serverAntwort(403, { error: 'Keine Berechtigung für diese Aktion' })
 		);
-		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
@@ -147,7 +188,11 @@ describe('BuchakteVormerkungen', () => {
 	// Vor der Antwort hat niemand gesucht: „Keine Schüler gefunden" hieße, es gebe den Schüler nicht.
 	it('sagt „Keine Schüler gefunden“ erst nach der Suche, und nicht zu einem neuen Text', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(antwort([]));
-		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
 		const nichts = () => screen.queryByText('Keine Schüler gefunden');
 		/** @param {string} value */
 		const tippe = (value) =>
@@ -170,7 +215,11 @@ describe('BuchakteVormerkungen', () => {
 			(adresse) =>
 				new Promise((fertig) => (offen[String(adresse).split('q=')[1].split('&')[0]] = fertig))
 		);
-		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
 		const feld = screen.getByLabelText('Schüler suchen');
 		for (const wort of ['Meier', 'Schulz']) {
@@ -189,7 +238,8 @@ describe('BuchakteVormerkungen', () => {
 	it('schreibt das Datum der Vormerkung als TT.MM.JJJJ', () => {
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [VORMERKUNG],
-			titel: { id: 't1' }
+			titel: { id: 't1' },
+			ladeAlles: () => {}
 		});
 		expect(screen.getByText('Wartet seit: 20.09.2026')).toBeTruthy();
 	});
@@ -200,7 +250,8 @@ describe('BuchakteVormerkungen', () => {
 			vormerkungen: [
 				{ ...VORMERKUNG, status: 'abholbereit', bereitgestellt_bis: '2026-09-27T16:00:00Z' }
 			],
-			titel: { id: 't1' }
+			titel: { id: 't1' },
+			ladeAlles: () => {}
 		});
 		expect(screen.getByText('Abholbereit bis: 27.09.2026')).toBeTruthy();
 		expect(screen.queryByText(/Wartet seit/)).toBeNull();
@@ -220,7 +271,11 @@ describe('BuchakteVormerkungen: ein Auftrag zur Zeit', () => {
 			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
 		);
 		vi.mocked(apiClient.post).mockImplementation(() => new Promise((fertig) => (liefere = fertig)));
-		const screen = render(BuchakteVormerkungen, { vormerkungen: [], titel: { id: 't1' } });
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
@@ -247,7 +302,8 @@ describe('BuchakteVormerkungen: ein Auftrag zur Zeit', () => {
 		vi.mocked(apiFetch).mockImplementation(() => new Promise((fertig) => (liefere = fertig)));
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [VORMERKUNG],
-			titel: { id: 't1' }
+			titel: { id: 't1' },
+			ladeAlles: () => {}
 		});
 		const knopf = /** @type {HTMLButtonElement} */ (
 			screen.getByRole('button', { name: 'Vormerkung löschen' })
