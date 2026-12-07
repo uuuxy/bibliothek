@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import Katalogseite from './KatalogSuche.svelte';
+import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 import { apiFetch } from '../../lib/apiFetch.js';
 
 /**
@@ -33,9 +34,9 @@ vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn(async () => ({ ok: true, json: async () => ({ treffer: null }) }))
 }));
 
-vi.mock('$lib/startseiten_api.js', async (importOriginal) => ({
+vi.mock('$lib/admin_api.js', async (importOriginal) => ({
 	...(await importOriginal()),
-	buecherLaden: async () => [
+	holeBuecherListe: async () => [
 		{ id: 'b1', title: 'Green Line 3', isbn: '978-3-06-013076-4', author: 'Cornelsen' },
 		{ id: 'b2', title: 'Ganz anderes Buch', isbn: '9783127335712', author: 'Klett' }
 	]
@@ -56,6 +57,7 @@ beforeAll(() => {
 
 // Zurück auf „kein Exemplar": Die Antwort eines Falls gälte sonst im nächsten weiter.
 beforeEach(() => {
+	vergissTitelListen();
 	vi.mocked(apiFetch).mockReset();
 });
 

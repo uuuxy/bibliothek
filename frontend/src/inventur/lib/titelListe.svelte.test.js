@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('./admin_api.js', () => ({ holeBuecherListe: vi.fn() }));
 
 import { holeBuecherListe } from './admin_api.js';
-import { erstelleTitelListe } from './titelListe.svelte.js';
+import { erstelleTitelListe, vergissTitelListen } from './titelListe.svelte.js';
 import { keineAenderungen, merkeAenderungen, mitAenderungen } from './titelListeAenderungen.js';
 import { appState } from './store.svelte.js';
 
@@ -20,6 +20,7 @@ function spaeteAntwort() {
 describe('Titelliste: Änderungen während des Ladens', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		vergissTitelListen();
 	});
 
 	it('ein Titel, der während des Ladens gespeichert wurde, steht nach der Antwort oben', async () => {
@@ -96,6 +97,7 @@ describe('Titelliste: Änderungen während des Ladens', () => {
 describe('Titelliste: der Abruf scheitert', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		vergissTitelListen();
 		appState.adminAuthenticated = true;
 	});
 
@@ -123,6 +125,76 @@ describe('Titelliste: der Abruf scheitert', () => {
 
 		expect(liste.ladefehler).toBe('');
 		expect(liste.buecher.map((b) => b.id)).toEqual(['a']);
+	});
+});
+
+// „Suche & Filter“, die Titel-Verwaltung und „Klasse & Bücher zuweisen“ zeigen dieselbe Liste.
+// Bei 15.000 Titeln dauert der Abruf; wer den Reiter wechselt, wartet nicht jedes Mal darauf.
+describe('Titelliste: eine Liste für alle Seiten', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vergissTitelListen();
+	});
+
+	it('die nächste Seite zeigt die Liste sofort und frischt sie im Hintergrund auf', async () => {
+		vi.mocked(holeBuecherListe).mockResolvedValueOnce([{ id: 'a' }]);
+		await erstelleTitelListe(() => 'mit').lade();
+
+		const antwort = spaeteAntwort();
+		vi.mocked(holeBuecherListe).mockReturnValueOnce(/** @type {any} */ (antwort.versprechen));
+		const zweite = erstelleTitelListe(() => 'mit');
+		const laden = zweite.lade();
+
+		expect(zweite.sichtLaedt).toBe(false);
+		expect(zweite.buecher.map((b) => b.id)).toEqual(['a']);
+		antwort.gib([{ id: 'a' }, { id: 'b' }]);
+		await laden;
+		expect(zweite.buecher.map((b) => b.id)).toEqual(['a', 'b']);
+	});
+
+	it('was die Maske auf einer Seite speichert, steht auch auf der anderen', async () => {
+		vi.mocked(holeBuecherListe).mockResolvedValueOnce([{ id: 'a' }]);
+		const verwaltung = erstelleTitelListe(() => 'mit');
+		await verwaltung.lade();
+
+		verwaltung.buecher = [{ id: 'neu' }, ...verwaltung.buecher];
+
+		expect(erstelleTitelListe(() => 'mit').buecher.map((b) => b.id)).toEqual(['neu', 'a']);
+	});
+
+	it('die Titel ohne Exemplar sind eine eigene Liste', async () => {
+		vi.mocked(holeBuecherListe).mockResolvedValueOnce([{ id: 'a' }]);
+		await erstelleTitelListe(() => 'mit').lade();
+
+		const ohne = erstelleTitelListe(() => 'ohne');
+		expect(ohne.sichtLaedt).toBe(true);
+		expect(ohne.buecher).toEqual([]);
+	});
+
+	it('nach dem Abmelden lädt das nächste Konto die Liste selbst', async () => {
+		vi.mocked(holeBuecherListe).mockResolvedValueOnce([{ id: 'a' }]);
+		const liste = erstelleTitelListe(() => 'mit');
+		await liste.lade();
+
+		vergissTitelListen();
+
+		expect(liste.sichtLaedt).toBe(true);
+		expect(liste.buecher).toEqual([]);
+	});
+
+	it('eine Antwort, die erst nach dem Abmelden kommt, gilt nicht', async () => {
+		const antwort = spaeteAntwort();
+		vi.mocked(holeBuecherListe).mockReturnValueOnce(/** @type {any} */ (antwort.versprechen));
+		const liste = erstelleTitelListe(() => 'mit');
+		const laden = liste.lade();
+
+		vergissTitelListen();
+		antwort.gib([{ id: 'a' }]);
+		await laden;
+
+		expect(liste.buecher).toEqual([]);
+		expect(liste.sichtLaedt).toBe(true);
+		expect(liste.wirdGeladen).toBe(false);
 	});
 });
 

@@ -4,72 +4,100 @@ import { keineAenderungen, merkeAenderungen, mitAenderungen } from './titelListe
 import { fehlertext } from '../../lib/utils/fehlertext.js';
 
 /**
- * Die Titelliste der Titel-Verwaltung: laden und die Änderungen der Maske übernehmen.
+ * Die Titelliste des Medienkatalogs, je Sicht einmal für alle, die sie zeigen: „Suche & Filter“,
+ * die Titel-Verwaltung und „Klasse & Bücher zuweisen“. Wer sie öffnet, sieht sofort den zuletzt
+ * geladenen Stand, und der Abruf frischt ihn im Hintergrund auf; gewartet wird nur beim ersten
+ * Mal. Die ganze Liste sind bei 15.000 Titeln rund 7 MB.
  *
- * Nur die jüngste Abfrage gilt: Wechselt die Sicht, während die vorige Liste noch lädt, stünde
- * deren späte Antwort sonst unter der neuen Sicht.
+ * Je Sicht gilt nur die jüngste Abfrage: Eine späte Antwort ersetzte sonst eine neuere.
  *
  * Was die Maske ändert, solange ein Abruf läuft (gespeichert, gelöscht, neues Cover), kennt
  * dessen Antwort nicht. Sie ersetzte die Liste samt der Änderung: Der eben angelegte Titel
  * verschwand, bis die Seite neu lud. Die Änderungen werden deshalb gemerkt und auf die
  * Antwort gelegt.
  */
-export function erstelleTitelListe() {
+class Stand {
 	/** @type {any[]} */
-	let buecher = $state.raw([]);
-	let wirdGeladen = $state(false);
-	let ladefehler = $state('');
-	/** Die Sicht, aus der die Liste stammt; leer, bis die erste Antwort da ist. */
-	let sichtDerListe = $state('');
-	let lauf = 0;
-	let unterwegs = keineAenderungen();
+	buecher = $state.raw([]);
+	geladen = $state(false);
+	wirdGeladen = $state(false);
+	ladefehler = $state('');
+	lauf = 0;
+	unterwegs = keineAenderungen();
+}
 
-	async function lade() {
-		const meiner = ++lauf;
-		const sicht = appState.bestandsAnsicht;
-		wirdGeladen = true;
-		ladefehler = '';
-		unterwegs = keineAenderungen();
-		try {
-			const geladene = await holeBuecherListe();
-			if (meiner !== lauf) return;
-			buecher = mitAenderungen(geladene, unterwegs);
-			sichtDerListe = sicht;
-			appState.adminAuthenticated = true;
-		} catch (e) {
-			// Ein gescheitertes Laden ist keine Abmeldung (die meldet apiFetch bei 401): Die Suche
-			// lädt weiter, und die Seite nennt den Grund statt „Keine Titel gefunden".
-			if (meiner === lauf) ladefehler = fehlertext(e);
-		} finally {
-			if (meiner === lauf) wirdGeladen = false;
-		}
+/** @type {Record<'mit' | 'ohne', Stand>} */
+const staende = { mit: new Stand(), ohne: new Stand() };
+
+/**
+ * Beim Abmelden: Das nächste Konto lädt seine Liste selbst, statt die des vorigen zu sehen, und
+ * ein Abruf, der noch unterwegs ist, gilt nicht mehr.
+ */
+export function vergissTitelListen() {
+	for (const stand of Object.values(staende)) {
+		stand.lauf++;
+		stand.buecher = [];
+		stand.geladen = false;
+		stand.wirdGeladen = false;
+		stand.ladefehler = '';
+		stand.unterwegs = keineAenderungen();
 	}
+}
 
+/** @param {'mit' | 'ohne'} sicht */
+async function lade(sicht) {
+	const stand = staende[sicht];
+	const meiner = ++stand.lauf;
+	stand.wirdGeladen = true;
+	stand.ladefehler = '';
+	stand.unterwegs = keineAenderungen();
+	try {
+		const geladene = await holeBuecherListe(sicht);
+		if (meiner !== stand.lauf) return;
+		stand.buecher = mitAenderungen(geladene, stand.unterwegs);
+		stand.geladen = true;
+		appState.adminAuthenticated = true;
+	} catch (e) {
+		// Ein gescheitertes Laden ist keine Abmeldung (die meldet apiFetch bei 401): Die Suche
+		// lädt weiter, und die Seite nennt den Grund statt „Keine Titel gefunden".
+		if (meiner === stand.lauf) stand.ladefehler = fehlertext(e);
+	} finally {
+		if (meiner === stand.lauf) stand.wirdGeladen = false;
+	}
+}
+
+/**
+ * Die Liste einer Sicht, wie eine Seite sie liest und ändert.
+ * @param {() => 'mit' | 'ohne'} [sichtVon] ohne Angabe die gewählte Sicht der Titel-Verwaltung
+ */
+export function erstelleTitelListe(sichtVon = () => appState.bestandsAnsicht) {
+	const stand = () => staende[sichtVon()];
 	return /** @satisfies {object} */ ({
 		get buecher() {
-			return buecher;
+			return stand().buecher;
 		},
 		/** Die Maske oder eine Massenaktion hat die Liste geändert. */
 		set buecher(neu) {
-			if (wirdGeladen) merkeAenderungen(buecher, neu, unterwegs);
-			buecher = neu;
+			const jetzt = stand();
+			if (jetzt.wirdGeladen) merkeAenderungen(jetzt.buecher, neu, jetzt.unterwegs);
+			jetzt.buecher = neu;
 		},
 		get wirdGeladen() {
-			return wirdGeladen;
+			return stand().wirdGeladen;
 		},
 		/**
-		 * Die Liste stammt aus einer anderen Sicht als der gewählten oder ist noch gar nicht da.
-		 * Dann steht der Ladekreis statt ihrer: Unter der neuen Sicht sähe die alte Liste aus
-		 * wie deren Ergebnis.
+		 * Für die gewählte Sicht ist noch keine Liste da. Dann steht der Ladekreis statt ihrer:
+		 * Unter der neuen Sicht sähe die Liste der anderen aus wie deren Ergebnis.
 		 */
 		get sichtLaedt() {
-			return sichtDerListe !== appState.bestandsAnsicht;
+			return !stand().geladen;
 		},
 		/** Der Grund, aus dem der letzte Abruf scheiterte; leer, solange er gelingt. */
 		get ladefehler() {
-			return ladefehler;
+			return stand().ladefehler;
 		},
-		lade
+		/** Holt die Liste der Sicht; bis zur Antwort bleibt der bisherige Stand stehen. */
+		lade: () => lade(sichtVon())
 	});
 }
 

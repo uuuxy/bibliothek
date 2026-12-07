@@ -42,8 +42,8 @@
 	/>
 
 	<div class="flex flex-wrap items-center gap-2 sm:gap-3">
-		<!-- Solange die gewählte Sicht lädt, zählt die Zahl noch die alte Liste. Sie bleibt
-		     unsichtbar stehen, damit die Segmente daneben nicht springen. -->
+		<!-- Solange die gewählte Sicht zum ersten Mal lädt, gibt es noch nichts zu zählen. Die
+		     Zahl bleibt unsichtbar stehen, damit die Segmente daneben nicht springen. -->
 		<h2 class="shrink-0 text-lg text-on-surface {sichtLaedt ? 'invisible' : ''}">
 			{anzahlText(titelAnzahl, 'Titel', 'Titel')}
 		</h2>

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import TitelVerwaltung from './TitelVerwaltung.svelte';
+import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 import { holeBuecherListe } from '$lib/admin_api.js';
 import { titelFuerMaske } from '$lib/buch_speichern.js';
 import { appState } from '$lib/store.svelte.js';
@@ -38,6 +39,7 @@ describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
 	const vorher = authStore.currentUser;
 
 	beforeEach(() => {
+		vergissTitelListen();
 		vi.mocked(holeBuecherListe).mockReset();
 		vi.mocked(holeBuecherListe).mockResolvedValue([TITEL]);
 		vi.mocked(titelFuerMaske).mockReset();
