@@ -51,6 +51,7 @@ func TestVerarbeiteAusleihe_Schueler(t *testing.T) {
 		WithArgs(uuidCopy, pgxmock.AnyArg()).
 		WillReturnResult(pgxmock.NewResult("UPDATE", 1))
 
+	erwarteSperreAbholfach(mock, "titel1", "student1")
 	mock.ExpectQuery("DELETE FROM vormerkungen").
 		WithArgs("titel1", "student1").
 		WillReturnRows(pgxmock.NewRows([]string{"bereitgestellt_exemplar_id"}).AddRow(nilStr))

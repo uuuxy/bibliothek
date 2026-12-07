@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/testdaten"
 )
 
 // Die Theke bucht ein Exemplar, während es das Abholfach verlässt. Wer es freigibt, wartet auf sie
@@ -175,6 +176,43 @@ func TestAbholfach_AbholungVerklemmtSichNichtMitDerFreigabe(t *testing.T) {
 			f.pruefe(t, "keine", "wartend", "wartend")
 		})
 	}
+}
+
+// Mia nimmt ein anderes Exemplar aus dem Regal, während ihre Vormerkung an einem anderen Platz
+// gelöscht wird. Die Theke sperrt erst das Exemplar im Abholfach, dann die Vormerkung, wie jeder,
+// der das Fach freigibt; umgekehrt verklemmten sich beide, und eine brach mit 40P01 ab. Das
+// liegengelassene Exemplar bekommt Tom.
+func TestAbholfach_AnderesExemplarVerklemmtSichNichtMitDemLoeschen(t *testing.T) {
+	f := legeAbholfachFallAn(t, "9a", "9a")
+	ctx := t.Context()
+	regal := testdaten.LegeExemplarAn(t, f.pool, f.titel, "AB-REGAL", true, "")
+	mia := f.vormerkungVonMia(t)
+	theke := verleiheOhneFestschreiben(t, f.pool, stempelFall{regal, f.mia, f.bearbeiter})
+	defer db.Verwerfe(context.Background(), theke)
+	bereit, err := LoescheErfuellteVormerkung(ctx, theke, f.titel, f.mia)
+	if err != nil || bereit == nil || *bereit != f.exemplar {
+		t.Fatalf("die Theke räumt Mias Vormerkung ab: Exemplar %v, Fehler %v", bereit, err)
+	}
+
+	fertig := make(chan error, 1)
+	go func() {
+		err := NewVormerkungsAbfragen(f.pool).Loesche(ctx, mia)
+		if errors.Is(err, ErrVormerkungNichtGefunden) {
+			err = nil // die Theke war schneller
+		}
+		fertig <- err
+	}()
+	ueberschneidung(t, f.pool, theke, fertig)
+	if _, err := RueckeNachMitExemplar(ctx, theke, f.exemplar, f.titel, time.Now()); err != nil {
+		t.Fatalf("das liegengelassene Exemplar weitergeben: %v", err)
+	}
+	if err := theke.Commit(ctx); err != nil {
+		t.Fatalf("Theke festschreiben: %v", err)
+	}
+	if err := wartet(t, fertig); err != nil {
+		t.Errorf("Löschen am anderen Platz: %v", err)
+	}
+	f.pruefe(t, "keine", "abholbereit+f", "wartend")
 }
 
 // Mia hat beide Titel vorgemerkt, und für beide liegt ein Exemplar bereit. Das Zusammenführen löscht die
