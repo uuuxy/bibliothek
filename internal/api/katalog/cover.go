@@ -83,7 +83,7 @@ func liefereTransparentesGIF(w http.ResponseWriter) {
 }
 
 func liefereCoverAusCache(w http.ResponseWriter, r *http.Request, root *os.Root, dateiname string) {
-	w.Header().Set(tuer.HeaderCacheControl, "public, max-age=31536000")
+	w.Header().Set(tuer.HeaderCacheControl, tuer.CacheControlUnveraenderlich)
 	w.Header().Set(tuer.HeaderContentType, "image/webp")
 	http.ServeFileFS(w, r, root.FS(), dateiname)
 }

@@ -49,8 +49,8 @@ func liefereOberflaeche(oberflaeche *os.Root) http.HandlerFunc {
 }
 
 // liefereVorhandeneDatei liefert die Datei der Oberfläche unter relativ; false, wenn es keine
-// gibt. Unter assets/ trägt jeder Name einen Prüfwert: Ein anderer Bau nennt andere Dateien, der
-// Vergleich nach Datum ist dort harmlos.
+// gibt. Unter assets/ trägt jeder Name einen Prüfwert: Ein anderer Bau nennt andere Dateien. Der
+// Browser behält sie deshalb ein Jahr, und der Vergleich nach Datum ist dort harmlos.
 func liefereVorhandeneDatei(w http.ResponseWriter, r *http.Request, oberflaeche *os.Root, relativ string) bool {
 	if relativ == "" {
 		return false
@@ -59,6 +59,7 @@ func liefereVorhandeneDatei(w http.ResponseWriter, r *http.Request, oberflaeche 
 		return false
 	}
 	if strings.HasPrefix(relativ, "assets/") {
+		w.Header().Set(tuer.HeaderCacheControl, tuer.CacheControlUnveraenderlich)
 		http.ServeFileFS(w, r, oberflaeche.FS(), relativ)
 		return true
 	}

@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/pkg/coverablage"
 )
 
@@ -41,8 +42,14 @@ func (dateisystem neuteredFileSystem) Open(pfad string) (http.File, error) {
 }
 
 // Uploads liefert die Dateien aus uploads/ aus, ohne Anmeldung: Katalog und Monitor zeigen Cover
-// vor jeder Anmeldung.
+// vor jeder Anmeldung. Ein Name nennt immer denselben Inhalt: Ein hochgeladenes Cover heißt nach
+// der Nanosekunde des Hochladens, ein abgerufenes nach der Prüfsumme seines Inhalts. Eine
+// Fehlerantwort trägt den Kopf nicht, Go löscht ihn dort (net/http, serveError).
 // GET /uploads/
 func (t *Tueren) Uploads() http.Handler {
-	return http.StripPrefix("/uploads/", http.FileServer(neuteredFileSystem{http.Dir(coverablage.Wurzel)}))
+	dateien := http.FileServer(neuteredFileSystem{http.Dir(coverablage.Wurzel)})
+	return http.StripPrefix("/uploads/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set(tuer.HeaderCacheControl, tuer.CacheControlUnveraenderlich)
+		dateien.ServeHTTP(w, r)
+	}))
 }

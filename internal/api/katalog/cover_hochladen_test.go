@@ -408,6 +408,27 @@ func TestCoverHochladen(t *testing.T) {
 
 // Lässt sich das Cover nicht ablegen, sagt die Antwort es mit derselben Meldung wie „Cover neu
 // holen“ statt der eines Serverfehlers, und die Ursache steht als Fehler im Log.
+// /uploads/ lässt den Browser ein Cover ein Jahr behalten (Uploads): Ein zweites Bild für denselben
+// Titel braucht einen neuen Namen, auch wenn es in derselben Sekunde kommt.
+func TestSpeichereHochgeladenesCover_JedesMalEinNeuerName(t *testing.T) {
+	t.Chdir(t.TempDir())
+	erstes, ok := speichereHochgeladenesCover(httptest.NewRecorder(), "titel-1", []byte("erstes"), ".webp")
+	if !ok {
+		t.Fatal("erstes Cover nicht gespeichert")
+	}
+	zweites, ok := speichereHochgeladenesCover(httptest.NewRecorder(), "titel-1", []byte("zweites"), ".webp")
+	if !ok {
+		t.Fatal("zweites Cover nicht gespeichert")
+	}
+	if erstes == zweites {
+		t.Fatalf("beide Cover unter %s: Wer das erste geladen hat, sähe das zweite ein Jahr lang nicht", erstes)
+	}
+	inhalt, err := os.ReadFile(filepath.Join("uploads", filepath.Base(erstes)))
+	if err != nil || string(inhalt) != "erstes" {
+		t.Errorf("unter %s liegt %q (%v), erwartet das erste Bild", erstes, inhalt, err)
+	}
+}
+
 func TestSpeichereHochgeladenesCover_AblageGesperrt(t *testing.T) {
 	t.Chdir(t.TempDir())
 	// Eine Datei, wo der Ordner der Cover hingehört: Das Ablegen scheitert auch für root.

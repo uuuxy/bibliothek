@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 	"bibliothek/internal/sse"
 )
@@ -84,6 +85,14 @@ func TestOberflaeche_NachRueckbau(t *testing.T) {
 	t.Run("/assets/index-4f3a9c.js", func(t *testing.T) {
 		if rec := rufe("/assets/index-4f3a9c.js"); rec.Code != http.StatusNotModified {
 			t.Errorf("Status %d, erwartet 304: Eine Datei mit Prüfwert im Namen darf der Browser behalten", rec.Code)
+		}
+		// Ohne Nachfrage behält er sie ein Jahr; die 304 trägt denselben Kopf (RFC 9110, 15.4.5).
+		ohneNachfrage := httptest.NewRecorder()
+		liefere(ohneNachfrage, httptest.NewRequest(http.MethodGet, "/assets/index-4f3a9c.js", nil))
+		for _, rec := range []*httptest.ResponseRecorder{ohneNachfrage, rufe("/assets/index-4f3a9c.js")} {
+			if got := rec.Header().Get("Cache-Control"); got != tuer.CacheControlUnveraenderlich {
+				t.Errorf("Status %d: Cache-Control %q, erwartet %q", rec.Code, got, tuer.CacheControlUnveraenderlich)
+			}
 		}
 	})
 }
