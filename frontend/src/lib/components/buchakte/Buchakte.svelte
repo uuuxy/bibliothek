@@ -145,7 +145,11 @@
 			{:else if aktiv === 'historie'}
 				<BuchakteHistorie verlauf={akte.verlauf} />
 			{:else if aktiv === 'vormerkungen'}
-				<BuchakteVormerkungen bind:vormerkungen={akte.vormerkungen} titel={akte.buch} />
+				<BuchakteVormerkungen
+					bind:vormerkungen={akte.vormerkungen}
+					titel={akte.buch}
+					ladeAlles={akte.ladeAlles}
+				/>
 			{/if}
 		</div>
 	{:else if akte.kopfFehler}

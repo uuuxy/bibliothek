@@ -11,8 +11,8 @@
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
 
-	/** @type {{ vormerkungen: any[], titel: any }} */
-	let { vormerkungen = $bindable(), titel } = $props();
+	/** @type {{ vormerkungen: any[], titel: any, ladeAlles: (id: string) => void }} */
+	let { vormerkungen = $bindable(), titel, ladeAlles } = $props();
 
 	// Vormerkungen, deren Löschen läuft. Ein zweiter Auftrag vor der Antwort schickte eine zweite
 	// Anfrage, und deren „Vormerkung nicht gefunden" stand nach dem Erfolg der ersten da.
@@ -23,11 +23,15 @@
 		if (loescht.has(id)) return;
 		if (!(await loeschenBestaetigen('Vormerkung löschen?'))) return;
 		loescht.add(id);
+		// Eine abholbereite gibt ihr Exemplar frei: Der Nächste rückt nach, oder es geht ins Regal.
+		// Beides ändert eine andere Vormerkung und das Exemplar, deshalb lädt die Akte dann neu.
+		const imFach = vormerkungen.find((v) => v.id === id)?.status === 'abholbereit';
 		try {
 			const res = await apiFetch(`/api/vormerkungen/${id}`, { method: 'DELETE' });
 			if (res.ok) {
 				vormerkungen = vormerkungen.filter((v) => v.id !== id);
 				melde('Vormerkung gelöscht', 'success');
+				if (imFach && titel?.id) ladeAlles(titel.id);
 			} else {
 				melde(await leseApiFehler(res, 'Fehler beim Löschen'), 'error');
 			}

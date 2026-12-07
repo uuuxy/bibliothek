@@ -16,14 +16,20 @@ vi.mock('../../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
 
 const titel = { id: 't-1', title: 'Sternenfahrt', author: 'Anna Autorin' };
 
-/** @param {object} antwort */
-async function speichereStatus(antwort) {
+/** @param {object} antwort @param {object} [exemplar] */
+async function speichereStatus(antwort, exemplar = {}) {
 	vi.mocked(apiClient.put).mockResolvedValue(
 		/** @type {any} */ ({ ok: true, json: async () => antwort })
 	);
 	const ladeAlles = vi.fn();
 	const exemplare = [
-		{ id: 'ex-1', barcode_id: 'B-40025', ist_ausleihbar: false, zustand_notiz: 'Wasserschaden' }
+		{
+			id: 'ex-1',
+			barcode_id: 'B-40025',
+			ist_ausleihbar: false,
+			zustand_notiz: 'Wasserschaden',
+			...exemplar
+		}
 	];
 	const screen = render(BuchakteExemplare, { props: { exemplare, titel, ladeAlles } });
 	await fireEvent.click(screen.getByRole('button', { name: 'Status ändern' }));
@@ -52,6 +58,15 @@ describe('Buchakte: Exemplar für einen Wartenden', () => {
 		await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull());
 		expect(screen.queryByRole('dialog')).toBeNull();
 		expect(ladeAlles).not.toHaveBeenCalled();
+	});
+
+	// Lag das Exemplar im Abholfach, wartet dessen Vormerkung nach dem Sperren wieder: Die Akte lädt
+	// neu, sonst stünde es weiter „Im Abholfach“ und die Vormerkung „Abholbereit“.
+	it('lädt ohne Fenster neu, wenn das Exemplar im Abholfach lag', async () => {
+		const { screen, ladeAlles } = await speichereStatus({}, { im_abholfach: true });
+
+		await vi.waitFor(() => expect(ladeAlles).toHaveBeenCalledWith('t-1'));
+		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
 	it('Abbrechen zeigt kein Fenster', async () => {

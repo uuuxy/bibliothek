@@ -13,7 +13,8 @@
 	 * Einzelne Exemplar-Karte. Verwaltet ihren eigenen Bearbeitungsmodus
 	 * (Barcode/Status) lokal; Auswahl, Löschen und Etikett laufen über Callbacks zum Eltern-Tab.
 	 * `loescht`: Das Löschen läuft; der Papierkorb ist bis zur Antwort gesperrt.
-	 * `onAbholfach`: Der Status hat das Exemplar einem Wartenden zugeteilt; genannt wird er.
+	 * `onAbholfach`: Der Status hat das Abholfach berührt: Ein Wartender bekommt das Exemplar, dann
+	 * wird er genannt, oder es lag im Fach, und seine Vormerkung wartet wieder (leer).
 	 * @type {{ ex: any, gewaehlt: boolean, darfBearbeiten?: boolean, darfLoeschen?: boolean, loescht?: boolean, onToggleSelect: () => void, onDelete: () => void, onEtikett?: () => void, onAbholfach?: (fuer: string) => void }}
 	 */
 	let {
@@ -152,9 +153,9 @@
 	{#if zustandBearbeiten}
 		<ExemplarStatusBearbeiten
 			{ex}
-			onDone={(fuer) => {
+			onDone={(fuer, gespeichert) => {
 				zustandBearbeiten = false;
-				if (fuer) onAbholfach?.(fuer);
+				if (fuer || (gespeichert && ex.im_abholfach)) onAbholfach?.(fuer ?? '');
 			}}
 		/>
 	{:else}

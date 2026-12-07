@@ -67,10 +67,9 @@
 
 	let insAbholfach = $state(/** @type {any[]} */ ([]));
 
-	/** Der Status hat das Exemplar einem Wartenden zugeteilt: Das Fenster sagt, für wen es ins
-	 *  Abholfach gehört, und die Akte lädt Exemplare und Vormerkungen neu. @param {any} ex @param {string} fuer */
-	function insAbholfachLegen(ex, fuer) {
-		insAbholfach = [{ barcode_id: ex.barcode_id, titel: titel?.title ?? '', abholfach: fuer }];
+	/** Der Status hat das Abholfach berührt: Die Akte lädt neu, einen Wartenden nennt das Fenster. */
+	function insAbholfachLegen(/** @type {any} */ ex, /** @type {string} */ fuer) {
+		if (fuer) insAbholfach = [{ barcode_id: ex.barcode_id, titel: titel.title, abholfach: fuer }];
 		if (titel?.id) ladeAlles(titel.id);
 	}
 
@@ -80,7 +79,7 @@
 		if (titel?.id) await ladeAlles(titel.id);
 	}
 
-	/** @param {any} ex */
+	/** Lag es im Abholfach, wartet die Vormerkung wieder: Dann lädt die Akte neu. @param {any} ex */
 	async function loescheExemplar(ex) {
 		if (loescht.has(ex.id)) return;
 		const grund = await frageGrundFuerExemplare([ex.barcode_id]);
@@ -89,6 +88,7 @@
 		try {
 			await loescheExemplarMitGrund(ex.id, grund);
 			exemplare = exemplare.filter((e) => e.id !== ex.id);
+			if (ex.im_abholfach && titel?.id) ladeAlles(titel.id);
 			melde('Exemplar erfolgreich gelöscht', 'success');
 		} catch (e) {
 			melde(fehlertext(e), 'error');
