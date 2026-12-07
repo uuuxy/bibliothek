@@ -105,8 +105,11 @@ func TestAusleiheAnDerTheke(t *testing.T) {
 		WithArgs(exemplar.ID, pgxmock.AnyArg()).
 		WillReturnResult(pgxmock.NewResult("UPDATE", 1))
 
-	// Die eigene Vormerkung fällt weg; RETURNING liefert bereitgestellt_exemplar_id für den
-	// Hinweis aufs Regal. Hier gibt es keine, also ErrNoRows.
+	// Die eigene Vormerkung fällt weg, nach der Sperre des Exemplars im Abholfach; RETURNING
+	// liefert bereitgestellt_exemplar_id für den Hinweis aufs Regal. Hier gibt es keine, also
+	// ErrNoRows.
+	mock.ExpectExec("SELECT FROM buecher_exemplare").WithArgs(exemplar.TitelID, studentID).
+		WillReturnResult(pgxmock.NewResult("SELECT", 0))
 	mock.ExpectQuery("DELETE FROM vormerkungen WHERE titel_id = \\$1 AND schueler_id = \\$2").
 		WithArgs(exemplar.TitelID, studentID).
 		WillReturnError(pgx.ErrNoRows)

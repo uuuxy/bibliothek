@@ -14,6 +14,13 @@ import (
 
 const loescheVormerkungAbfrage = "DELETE FROM vormerkungen WHERE titel_id = \\$1 AND schueler_id = \\$2"
 
+// erwarteSperreAbholfach: Vor dem Löschen sperrt LoescheErfuellteVormerkung das Exemplar im
+// Abholfach (sperreAbholfach), wie jeder, der das Fach freigibt.
+func erwarteSperreAbholfach(mock pgxmock.PgxPoolIface, titelID, schuelerID string) {
+	mock.ExpectExec("SELECT FROM buecher_exemplare").WithArgs(titelID, schuelerID).
+		WillReturnResult(pgxmock.NewResult("SELECT", 0))
+}
+
 // TestRegalfreigabe_AnderesExemplar deckt den "Geisterbuch"-Fall ab: Für den Schüler
 // lag Exemplar A im Reservierungsfach, er nimmt aber Exemplar B (Freihand). Die
 // erfüllte Vormerkung wird gelöscht und der Barcode von A als Regal-Hinweis gemeldet,
@@ -29,6 +36,7 @@ func TestRegalfreigabe_AnderesExemplar(t *testing.T) {
 	copyB := &repository.Exemplar{ID: "exB", TitelID: "titel1"}
 
 	// Die gelöschte Vormerkung hatte Exemplar A bereitgestellt (nicht B).
+	erwarteSperreAbholfach(mock, "titel1", "s1")
 	mock.ExpectQuery(loescheVormerkungAbfrage).WithArgs("titel1", "s1").
 		WillReturnRows(pgxmock.NewRows([]string{"bereitgestellt_exemplar_id"}).AddRow(strPtr("exA")))
 	mock.ExpectQuery("SELECT barcode_id FROM buecher_exemplare").WithArgs("exA").
@@ -65,6 +73,7 @@ func TestRegalfreigabe_SelbesExemplar(t *testing.T) {
 
 	copyA := &repository.Exemplar{ID: "exA", TitelID: "titel1"}
 
+	erwarteSperreAbholfach(mock, "titel1", "s1")
 	mock.ExpectQuery(loescheVormerkungAbfrage).WithArgs("titel1", "s1").
 		WillReturnRows(pgxmock.NewRows([]string{"bereitgestellt_exemplar_id"}).AddRow(strPtr("exA")))
 	// kein barcode-Lookup erwartet.
@@ -94,6 +103,7 @@ func TestRegalfreigabe_KeineVormerkung(t *testing.T) {
 
 	copyX := &repository.Exemplar{ID: "exX", TitelID: "titel9"}
 
+	erwarteSperreAbholfach(mock, "titel9", "s1")
 	mock.ExpectQuery(loescheVormerkungAbfrage).WithArgs("titel9", "s1").
 		WillReturnError(pgx.ErrNoRows)
 
@@ -123,11 +133,13 @@ func TestRegalfreigabe_FehlerGehtAnDenRufer(t *testing.T) {
 	exemplar := &repository.Exemplar{ID: "exB", TitelID: "titel1"}
 
 	ursache := errors.New("verbindung abgebrochen")
+	erwarteSperreAbholfach(mock, "titel1", "s1")
 	mock.ExpectQuery(loescheVormerkungAbfrage).WithArgs("titel1", "s1").WillReturnError(ursache)
 	if err := entferneErfuellteVormerkung(context.Background(), tx, exemplar, "s1", time.Now(), &AusleihErgebnis{}); !errors.Is(err, ursache) {
 		t.Errorf("entferneErfuellteVormerkung bei Datenbankfehler = %v, erwartet %v", err, ursache)
 	}
 
+	erwarteSperreAbholfach(mock, "titel1", "s1")
 	mock.ExpectQuery(loescheVormerkungAbfrage).WithArgs("titel1", "s1").
 		WillReturnRows(pgxmock.NewRows([]string{"bereitgestellt_exemplar_id"}).AddRow(strPtr("exA")))
 	mock.ExpectQuery("SELECT barcode_id FROM buecher_exemplare").WithArgs("exA").WillReturnError(pgx.ErrNoRows)

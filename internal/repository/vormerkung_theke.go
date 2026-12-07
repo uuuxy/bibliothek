@@ -11,7 +11,14 @@ import (
 // LoescheErfuellteVormerkung löscht die Vormerkung des Lesers für den Titel, den er gerade
 // ausgeliehen hat, und liefert das Exemplar, das für ihn bereitlag. Das Ergebnis ist nil, wenn
 // er keine Vormerkung hatte oder noch nichts bereitlag.
+//
+// Erst das Exemplar im Abholfach sperren, dann die Vormerkung, wie jeder, der das Fach freigibt
+// (sperreAbholfach): Nimmt der Leser ein anderes Exemplar, verklemmte sich die Ausleihe sonst mit
+// dem Löschen derselben Vormerkung an einem anderen Platz oder ihrem Verfall (40P01).
 func LoescheErfuellteVormerkung(ctx context.Context, q Datenbank, titelID, leserID string) (*string, error) {
+	if err := sperreAbholfach(ctx, q, `titel_id = $1 AND schueler_id = $2`, titelID, leserID); err != nil {
+		return nil, err
+	}
 	var bereitgestellt *string
 	err := q.QueryRow(ctx,
 		`DELETE FROM vormerkungen WHERE titel_id = $1 AND schueler_id = $2
