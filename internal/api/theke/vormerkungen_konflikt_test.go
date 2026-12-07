@@ -41,6 +41,8 @@ func TestVormerkungAnlegen_ZweiteIstKonflikt(t *testing.T) {
 			"Buch wird aktuell bereits von diesem Schüler ausgeliehen"},
 		{"kein Schüler", repository.ErrVormerkungNurFuerSchueler, http.StatusConflict,
 			"Vormerken lässt sich nur für Schüler"},
+		{"Ehemaliger", repository.ErrVormerkungNurFuerAktive, http.StatusConflict,
+			"Für Ehemalige und Leser im Papierkorb lässt sich nichts vormerken"},
 		{"Exemplar frei", repository.ErrVormerkungExemplarFrei, http.StatusConflict,
 			"Ein Exemplar steht frei im Regal, bitte ausleihen statt vormerken"},
 		{"echte Störung", errors.New("connection reset by peer"), http.StatusInternalServerError,

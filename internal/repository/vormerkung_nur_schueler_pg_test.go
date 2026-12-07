@@ -48,3 +48,37 @@ func TestVormerkungLegeAn_NurFuerSchueler(t *testing.T) {
 		t.Errorf("Vormerkung ohne Person: %v", err)
 	}
 }
+
+// Für einen Ehemaligen, einen Leser im Papierkorb oder einen anonymisierten legt LegeAn keine
+// Vormerkung an: Die Warteschlange bedient sie nie, und die Liste am Titel nennte den Ehemaligen
+// auf Dauer. Die Oberfläche bietet sie nicht an, ein Suchtreffer von vor dem Abgang käme aber durch.
+func TestVormerkungLegeAn_NurFuerAktive(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+
+	ex := legeSignaturMitExemplarenAn(t, pool, "NurAktive", 1)
+	titelID := titelIDVonExemplar(t, pool, ex[0])
+	sperreExemplare(t, pool, ex[0])
+	repo := NewVormerkungsAbfragen(pool)
+	for _, fall := range []struct{ name, barcode, setze string }{
+		{"Ehemaliger", "VM-A1", `ist_abgaenger = true, ist_gesperrt = true, block_reason = 'Abgang'`},
+		{"Papierkorb", "VM-A2", `deleted_at = now(), ist_gesperrt = true, block_reason = 'Systematisch gelöscht'`},
+		{"anonymisiert", "VM-A3", `anonymized_at = now(), ist_abgaenger = true`},
+	} {
+		id := legeSchuelerAn(t, pool, fall.barcode, fall.name, "7a")
+		if _, err := pool.Exec(ctx, `UPDATE leser SET `+fall.setze+` WHERE id = $1`, id); err != nil {
+			t.Fatalf("%s: %v", fall.name, err)
+		}
+		if _, err := repo.LegeAn(ctx, titelID, "", id); !errors.Is(err, ErrVormerkungNurFuerAktive) {
+			t.Errorf("%s: err = %v, erwartet ErrVormerkungNurFuerAktive", fall.name, err)
+		}
+	}
+	var n int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM vormerkungen WHERE titel_id = $1`, titelID).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 0 {
+		t.Errorf("%d Vormerkung(en) geschrieben, erwartet keine", n)
+	}
+}

@@ -29,6 +29,12 @@ var ErrVormerkungBereitsVorhanden = errors.New("schüler hat den titel schon vor
 // Tür antwortet mit 409.
 var ErrVormerkungNurFuerSchueler = errors.New("vormerkung nur für schüler")
 
+// ErrVormerkungNurFuerAktive meldet eine Vormerkung für einen Ehemaligen, einen Leser im
+// Papierkorb oder einen anonymisierten. Ihre Vormerkungen enden oder ruhen (FACHKONZEPT 4.1, „Wer
+// geht, holt nichts ab“), und die Warteschlange bedient sie nie. Die Oberfläche bietet sie nicht an,
+// ein Suchtreffer von vor dem Abgang käme sonst aber durch. Die Tür antwortet mit 409.
+var ErrVormerkungNurFuerAktive = errors.New("vormerkung nur für aktive schüler")
+
 // ErrVormerkungExemplarFrei meldet eine Vormerkung auf einen Titel, von dem ein Exemplar frei ist
 // (FACHKONZEPT 4.1: vormerken, wenn kein Exemplar mehr frei ist). Bedient wird eine Vormerkung
 // erst bei einer Rückgabe; mit einem Buch im Regal wartete der Schüler, bis jemand ein anderes
@@ -194,36 +200,12 @@ func (a *VormerkungsAbfragen) LadeListe(ctx context.Context, titelID, schuelerID
 	return vormerkungen, nil
 }
 
-// LegeAn legt eine Vormerkung an. Ein Schüler, der ein Exemplar des Titels selbst ausgeliehen
-// hat, bekommt ErrTitelBereitsAusgeliehen; die Prüfung läuft nur mit schuelerID, eine
-// Vormerkung ohne Schüler ist davon nicht betroffen.
+// LegeAn legt eine Vormerkung an. Mit schuelerID prüft es erst den Schüler
+// (pruefeSchuelerFuerVormerkung); eine Vormerkung ohne Schüler ist davon nicht betroffen.
 func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuelerID string) (string, error) {
 	if schuelerID != "" {
-		// Gegen die Sicht schueler, mit Absicht: Es ist dieselbe Frage, die die Warteschlange
-		// beim Bedienen stellt (ErrVormerkungNurFuerSchueler).
-		var istSchueler bool
-		if err := a.db.QueryRow(ctx,
-			`SELECT EXISTS (SELECT 1 FROM schueler WHERE id = $1)`, schuelerID,
-		).Scan(&istSchueler); err != nil {
+		if err := a.pruefeSchuelerFuerVormerkung(ctx, titelID, schuelerID); err != nil {
 			return "", err
-		}
-		if !istSchueler {
-			return "", ErrVormerkungNurFuerSchueler
-		}
-
-		var bereitsAusgeliehen bool
-		if err := a.db.QueryRow(ctx, `
-			SELECT EXISTS (
-				SELECT 1
-				FROM ausleihen a
-				JOIN buecher_exemplare e ON e.id = a.exemplar_id
-				WHERE e.titel_id = $1 AND a.schueler_id = $2 AND a.rueckgabe_am IS NULL
-			)
-		`, titelID, schuelerID).Scan(&bereitsAusgeliehen); err != nil {
-			return "", err
-		}
-		if bereitsAusgeliehen {
-			return "", ErrTitelBereitsAusgeliehen
 		}
 	}
 
@@ -253,6 +235,46 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 		return "", ErrVormerkungBereitsVorhanden
 	}
 	return id, err
+}
+
+// pruefeSchuelerFuerVormerkung lehnt ab, für wen nicht vorgemerkt wird: eine Kennung, die keinem
+// Schüler gehört (ErrVormerkungNurFuerSchueler), einen Ehemaligen, einen Leser im Papierkorb oder
+// einen anonymisierten (ErrVormerkungNurFuerAktive) und einen Schüler, der ein Exemplar des Titels
+// selbst ausgeliehen hat (ErrTitelBereitsAusgeliehen).
+//
+// Gegen die Sicht schueler, mit Absicht: Es ist dieselbe Frage, die die Warteschlange beim Bedienen
+// stellt. Aktiv heißt wie in der Liste „Aktive Schüler“, aus der die Oberfläche anbietet, und nicht
+// anonymisiert.
+func (a *VormerkungsAbfragen) pruefeSchuelerFuerVormerkung(ctx context.Context, titelID, schuelerID string) error {
+	var aktiv bool
+	err := a.db.QueryRow(ctx, `
+		SELECT deleted_at IS NULL AND COALESCE(ist_abgaenger, false) = false AND anonymized_at IS NULL
+		FROM schueler WHERE id = $1`, schuelerID).Scan(&aktiv)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrVormerkungNurFuerSchueler
+	}
+	if err != nil {
+		return err
+	}
+	if !aktiv {
+		return ErrVormerkungNurFuerAktive
+	}
+
+	var bereitsAusgeliehen bool
+	if err := a.db.QueryRow(ctx, `
+		SELECT EXISTS (
+			SELECT 1
+			FROM ausleihen a
+			JOIN buecher_exemplare e ON e.id = a.exemplar_id
+			WHERE e.titel_id = $1 AND a.schueler_id = $2 AND a.rueckgabe_am IS NULL
+		)
+	`, titelID, schuelerID).Scan(&bereitsAusgeliehen); err != nil {
+		return err
+	}
+	if bereitsAusgeliehen {
+		return ErrTitelBereitsAusgeliehen
+	}
+	return nil
 }
 
 // Loesche löscht eine Vormerkung, gleich wem sie gehört: Das Recht manage_vormerkungen ist das

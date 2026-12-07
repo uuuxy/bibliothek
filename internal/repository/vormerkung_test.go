@@ -23,7 +23,7 @@ func TestVormerkungLegeAn_LehntAbWennTitelSchonAusgeliehen(t *testing.T) {
 	// Zuerst die Tür-Frage: Ist die Id ein Schüler? (ErrVormerkungNurFuerSchueler)
 	mock.ExpectQuery("FROM schueler WHERE id").
 		WithArgs("schueler-1").
-		WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(true))
+		WillReturnRows(pgxmock.NewRows([]string{"aktiv"}).AddRow(true))
 	mock.ExpectQuery("FROM ausleihen a").
 		WithArgs("titel-1", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(true))
@@ -51,7 +51,7 @@ func TestVormerkungLegeAn_ErlaubtWennNichtAusgeliehen(t *testing.T) {
 	// Zuerst die Tür-Frage: Ist die Id ein Schüler? (ErrVormerkungNurFuerSchueler)
 	mock.ExpectQuery("FROM schueler WHERE id").
 		WithArgs("schueler-1").
-		WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(true))
+		WillReturnRows(pgxmock.NewRows([]string{"aktiv"}).AddRow(true))
 	mock.ExpectQuery("FROM ausleihen a").
 		WithArgs("titel-1", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(false))
