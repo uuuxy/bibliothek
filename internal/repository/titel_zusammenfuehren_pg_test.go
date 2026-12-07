@@ -297,6 +297,51 @@ func TestFuehreTitelZusammen_FreiesAbholfachGehtAnDenNaechsten(t *testing.T) {
 	}
 }
 
+// Hat ein Leser ein Exemplar des einen Titels ausgeliehen und den anderen vorgemerkt, ist die
+// Vormerkung nach dem Zusammenführen erfüllt wie nach einer Ausleihe (FACHKONZEPT 4.1, Schutz): Sie
+// fällt, und das Exemplar, das für ihn bereitlag, bekommt der Nächste in der Schlange.
+func TestFuehreTitelZusammen_AusleiheErfuelltVormerkung(t *testing.T) {
+	pool := pgTestPool(t)
+	ctx := context.Background()
+	p := legeZusammenfuehrenProbeAn(t, pool)
+	ada := testdaten.LegeSchuelerAn(t, pool, "S-ZF-E1", "Ada", "07A")
+	ben := testdaten.LegeSchuelerAn(t, pool, "S-ZF-E2", "Ben", "07A")
+	testdaten.LegeAusleiheVorZweiTagenAn(t, pool, p.exemplarKlein, ada)
+	for _, v := range []struct{ leser, status, exemplar, alter string }{
+		{ada, "abholbereit", p.exemplarGross, "2 days"},
+		{ben, "wartend", "", "1 hour"},
+	} {
+		if _, err := pool.Exec(ctx, `
+			INSERT INTO vormerkungen (titel_id, schueler_id, status, bereitgestellt_exemplar_id, bereitgestellt_bis, erstellt_am)
+			VALUES ($1, $2, $3::text, NULLIF($4, '')::uuid,
+			        CASE WHEN $3::text = 'abholbereit' THEN now() + interval '3 days' END, now() - $5::interval)`,
+			p.gross, v.leser, v.status, v.exemplar, v.alter); err != nil {
+			t.Fatalf("Vormerkung: %v", err)
+		}
+	}
+
+	erg, err := FuehreTitelZusammen(ctx, pool, TitelZusammenfuehrenAuftrag{ZielID: p.gross, QuelleID: p.klein, BearbeiterID: p.bearbeiter})
+	if err != nil {
+		t.Fatalf("FuehreTitelZusammen: %v", err)
+	}
+	var vonAda int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM vormerkungen WHERE schueler_id = $1`, ada).Scan(&vonAda); err != nil {
+		t.Fatal(err)
+	}
+	if vonAda != 0 || erg.VormerkungenDoppelt != 1 {
+		t.Errorf("Vormerkungen von Ada = %d, gezählt als doppelt %d; erwartet 0 und 1", vonAda, erg.VormerkungenDoppelt)
+	}
+	var status string
+	var exemplar *string
+	if err := pool.QueryRow(ctx, `SELECT status, bereitgestellt_exemplar_id::text FROM vormerkungen WHERE schueler_id = $1`,
+		ben).Scan(&status, &exemplar); err != nil {
+		t.Fatalf("Vormerkung von Ben lesen: %v", err)
+	}
+	if status != "abholbereit" || wert(exemplar) != p.exemplarGross {
+		t.Errorf("Ben: %s mit Exemplar %q, erwartet abholbereit mit %s", status, wert(exemplar), p.exemplarGross)
+	}
+}
+
 // Tragen beide Titel eine ISBN, sind es zwei Ausgaben: Das Zusammenführen lehnt ab und ändert
 // nichts.
 func TestFuehreTitelZusammen_ZweiISBNSindZweiAusgaben(t *testing.T) {

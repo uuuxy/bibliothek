@@ -523,6 +523,71 @@ func TestZusammenfuehren_FreiesAbholfachGehtAnDenNaechsten(t *testing.T) {
 	}
 }
 
+// Hat die eine Seite den Titel ausgeliehen, den die andere vorgemerkt hat, ist die Vormerkung nach
+// dem Zusammenführen erfüllt wie nach einer Ausleihe (FACHKONZEPT 4.1, Schutz): Sie fällt, auf
+// welcher Seite sie auch stand, und ein für sie bereitgelegtes Exemplar bekommt die Nächste. Sonst
+// läge es drei Tage im Abholfach für ein Kind, das den Titel schon hat, oder die nächste Rückgabe
+// teilte ihm ein zweites zu.
+func TestZusammenfuehren_AusleiheErfuelltVormerkung(t *testing.T) {
+	for _, fall := range []struct {
+		name, ausleihe, vormerkung, status string
+	}{
+		{"Ziel leiht, Quelle hat abholbereit", "ziel", "quelle", "abholbereit"},
+		{"Quelle leiht, Ziel wartet", "quelle", "ziel", "wartend"},
+	} {
+		t.Run(fall.name, func(t *testing.T) {
+			pool := pgtest.Pool(t)
+			testdaten.LeereBestandsdaten(t, pool)
+			ctx := context.Background()
+			leser := map[string]string{
+				"ziel":   testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Ziel", Nachname: "Erfuellt", Klasse: "07A", Barcode: "ZF-E1", Geburtsdatum: testdaten.Datum(2012, 7, 7)}),
+				"quelle": testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Quelle", Nachname: "Erfuellt", Klasse: "07A", Barcode: "ZF-E2", Geburtsdatum: testdaten.Datum(2012, 7, 7)}),
+			}
+			dritte := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Dritte", Nachname: "Wartet", Klasse: "07B", Barcode: "ZF-E3", Geburtsdatum: testdaten.Datum(2012, 6, 6)})
+			titelID := testdaten.LegeTitelAn(t, pool, "Erfuellt-ZFE")
+			exAusgeliehen := testdaten.LegeExemplarAn(t, pool, titelID, "EX-ZFE-1", true, "")
+			exFach := testdaten.LegeExemplarAn(t, pool, titelID, "EX-ZFE-2", true, "")
+			testdaten.LegeAusleiheVorZweiTagenAn(t, pool, exAusgeliehen, leser[fall.ausleihe])
+			bereit := ""
+			if fall.status == "abholbereit" {
+				bereit = exFach
+			}
+			for _, v := range []struct{ leser, status, exemplar, alter string }{
+				{leser[fall.vormerkung], fall.status, bereit, "2 days"},
+				{dritte, "wartend", "", "1 hour"},
+			} {
+				if _, err := pool.Exec(ctx, `
+					INSERT INTO vormerkungen (titel_id, schueler_id, status, bereitgestellt_exemplar_id, bereitgestellt_bis, erstellt_am)
+					VALUES ($1, $2, $3::text, NULLIF($4, '')::uuid,
+					        CASE WHEN $3::text = 'abholbereit' THEN now() + interval '3 days' END, now() - $5::interval)`,
+					titelID, v.leser, v.status, v.exemplar, v.alter); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			erg, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: leser["ziel"], QuelleID: leser["quelle"]})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n := zfZaehle(t, pool, `SELECT count(*) FROM vormerkungen WHERE schueler_id = $1`, leser["ziel"]); n != 0 || erg.DoppelteVormerkungen != 1 {
+				t.Errorf("Vormerkungen des Ziels = %d, gezählt als doppelt %d; erwartet 0 und 1", n, erg.DoppelteVormerkungen)
+			}
+			wantStatus, wantExemplar := "wartend", ""
+			if fall.status == "abholbereit" {
+				wantStatus, wantExemplar = "abholbereit", exFach
+			}
+			var status, exemplar string
+			if err := pool.QueryRow(ctx, `SELECT status, COALESCE(bereitgestellt_exemplar_id::text, '') FROM vormerkungen WHERE schueler_id = $1`,
+				dritte).Scan(&status, &exemplar); err != nil {
+				t.Fatal(err)
+			}
+			if status != wantStatus || exemplar != wantExemplar {
+				t.Errorf("Dritte: %s mit Exemplar %q, erwartet %s mit %q", status, exemplar, wantStatus, wantExemplar)
+			}
+		})
+	}
+}
+
 // Foto: kommt nie aus der LUSD — das jüngere gewinnt, egal auf welcher Seite. Bliebe
 // immer das Foto des Ziels, stürbe das jüngere der Quelle im CASCADE.
 func TestZusammenfuehren_JuengeresFotoGewinnt(t *testing.T) {

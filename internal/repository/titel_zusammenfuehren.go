@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"bibliothek/internal/db"
 
@@ -54,7 +53,8 @@ type TitelZusammenfuehrung struct {
 	QuelleISBN  string `json:"quelle_isbn"`
 	Exemplare   int    `json:"exemplare"`
 	// Vormerkungen wandern; VormerkungenDoppelt entfallen, weil derselbe Leser beide Titel
-	// vorgemerkt hatte (es bleibt die weiter fortgeschrittene, sonst die ältere).
+	// vorgemerkt hatte (es bleibt die weiter fortgeschrittene, sonst die ältere) oder den einen
+	// ausgeliehen hat: Dann ist die Vormerkung erfüllt wie nach einer Ausleihe.
 	Vormerkungen        int `json:"vormerkungen"`
 	VormerkungenDoppelt int `json:"vormerkungen_doppelt"`
 	Klassensaetze       int `json:"klassensaetze"`
@@ -275,7 +275,7 @@ func verschiebeTitelZeilen(ctx context.Context, tx pgx.Tx, ziel, quelle string) 
 	for i := range freigaben {
 		freigaben[i].titelID = &ziel
 	}
-	if err := rueckeNach(ctx, tx, freigaben, time.Now()); err != nil {
+	if err := loescheErfuellteVormerkungenUndRueckeNach(ctx, tx, freigaben, &g.VormerkungenDoppelt, `v.titel_id = $1`, ziel); err != nil {
 		return nil, fmt.Errorf("titel zusammenführen: %w", err)
 	}
 	return g, nil

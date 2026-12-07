@@ -88,8 +88,8 @@ type ZusammenfuehrenErgebnis struct {
 	Ausleihen     int64  `json:"ausleihen"`
 	Schaeden      int64  `json:"schaeden"`
 	Vormerkungen  int64  `json:"vormerkungen"`
-	// DoppelteVormerkungen: Titel, die beide vorgemerkt hatten — die weniger
-	// fortgeschrittene Vormerkung fällt weg (UNIQUE titel_id, schueler_id).
+	// DoppelteVormerkungen: Titel, die beide vorgemerkt hatten (die weniger fortgeschrittene fällt,
+	// UNIQUE titel_id, schueler_id) oder einer vorgemerkt und der andere ausgeliehen.
 	DoppelteVormerkungen int64 `json:"doppelte_vormerkungen"`
 	// NachbuchMeldungen: Meldungen der Theke, in denen die Quelle stand.
 	NachbuchMeldungen int64 `json:"nachbuch_meldungen"`
@@ -337,16 +337,16 @@ func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, er
 		          d.titel_id::text`, ziel, quelle); err != nil {
 		return nil, fmt.Errorf("doppelte vormerkungen: %w", err)
 	}
-	erg.DoppelteVormerkungen = int64(len(g.VormerkungenDoppelt))
 	if g.Schadensfaelle, err = ladeIDs(ctx, tx, `UPDATE schadensfaelle SET schueler_id = $1 WHERE schueler_id = $2 RETURNING id`, ziel, quelle); err != nil {
 		return nil, fmt.Errorf("schadensfälle verschieben: %w", err)
 	}
 	if g.Vormerkungen, err = ladeIDs(ctx, tx, `UPDATE vormerkungen SET schueler_id = $1 WHERE schueler_id = $2 RETURNING id`, ziel, quelle); err != nil {
 		return nil, fmt.Errorf("vormerkungen verschieben: %w", err)
 	}
-	if err = rueckeNach(ctx, tx, freigaben, time.Now()); err != nil {
+	if err = loescheErfuellteVormerkungenUndRueckeNach(ctx, tx, freigaben, &g.VormerkungenDoppelt, `v.schueler_id = $1`, ziel); err != nil {
 		return nil, fmt.Errorf("zusammenführen: %w", err)
 	}
+	erg.DoppelteVormerkungen = int64(len(g.VormerkungenDoppelt))
 	// Der Bescheid hängt per SET NULL: Bliebe er stehen, machte der DELETE der Quelle ihn
 	// still personenlos — weg aus der Akte und der Auskunft des Ziels, und die Tilgung
 	// (sie sucht über schueler_id) fände Name und Anschrift im Snapshot nie mehr. Der
