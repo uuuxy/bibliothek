@@ -2345,11 +2345,11 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   rund 15.000 Titeln: rund 0,3 s für die Antwort, 1,7 MB über das Netz; vom Klick auf
   „Titel-Verwaltung“ bis zur ersten Zeile rund 0,07 s, beim ersten Öffnen rund 0,8 s. Anlass: Das
   Neuladen belastet den Server spürbar; dann 304 wie bei den Buchnummern der Theke.
-- **Das Startpaket trägt fast alle Bildschirme** (1,07 MB, 344 KB gzip), auch für Katalog, Monitor
+- **Das Startpaket trägt fast alle Bildschirme** (1,32 MB, 412 KB gzip), auch für Katalog, Monitor
   und Bestellbestätigung ohne Anmeldung. Gemessen am lokalen Stack mit vierfach gebremstem
-  Prozessor: Die Anmeldung steht beim ersten Besuch nach 240 ms, danach nach 130 ms. Anlass: ein
-  Start, auf den man spürbar wartet; dann seltene Bildschirme bei Bedarf laden, die Theke bleibt im
-  Paket.
+  Prozessor, Median aus fünf Läufen: Die Anmeldung steht beim ersten Besuch nach 200 ms, danach
+  nach 90 ms. Anlass: ein Start, auf den man spürbar wartet; dann seltene Bildschirme bei Bedarf
+  laden, die Theke bleibt im Paket.
 - **Cover:** Eine ISBN-Abfrage ohne Speichern und ein ersetztes Cover lassen Dateien in `uploads/`
   zurück; für Schulbücher liefern die Dienste wenig. Eine ISBN, die kein Dienst kennt, fragt der
   Cover-Abgleich nicht wieder (`NOT_FOUND`), bis sie in der Titel-Verwaltung geändert wird; lernt
