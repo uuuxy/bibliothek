@@ -27,7 +27,9 @@
 	 *                      Screenreader noch getByRole('dialog', { name }). Fehlen beide,
 	 *                      benennt der header den Dialog.
 	 *   size "voll"      — der M3 full-screen dialog: Vollbild auf dem Handy, 90 vh ab
-	 *                      Tablet (Klasse & Bücher zuweisen).
+	 *                      Tablet, ab lg 90 vw breit und nie niedriger als 850 px, soweit
+	 *                      95 vh reichen (Klasse & Bücher zuweisen; Abweichung mit Grund in
+	 *                      docs/sweeps.md, Dialogs).
 	 */
 
 	/** @type {{ open: boolean, onclose?: () => void, size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'voll', ebene?: 'basis' | 'darueber' | 'oberst', beschriftung?: string, beschriftetDurch?: string, header?: import('svelte').Snippet, children: import('svelte').Snippet }} */
@@ -57,7 +59,7 @@
 			'2xl': 'max-w-2xl',
 			'3xl': 'max-w-3xl',
 			'4xl': 'max-w-4xl',
-			voll: 'rounded-none sm:rounded-3xl lg:w-300 max-w-[100vw] lg:max-w-[90vw] h-dvh sm:h-[90vh] lg:h-212.5 max-h-dvh lg:max-h-[95vh]'
+			voll: 'rounded-none sm:rounded-3xl max-w-[100vw] lg:max-w-[90vw] h-dvh sm:h-[90vh] lg:h-212.5 lg:min-h-[90vh] max-h-dvh lg:max-h-[95vh]'
 		}[size] ?? 'max-w-md'
 	);
 	const ebenenKlasse = $derived(
