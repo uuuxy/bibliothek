@@ -18,6 +18,7 @@ import { snackbars } from './snackbars.svelte.js';
 import { appState } from '../../inventur/lib/store.svelte.js';
 import { offlineSync } from './offlineSync.svelte.js';
 import { istGewaehlt, schalteAuswahlUm } from '../../inventur/lib/buecherAuswahl.svelte.js';
+import { erstelleTitelListe } from '../../inventur/lib/titelListe.svelte.js';
 
 // Der Bedienerwechsel an der Theke.
 //
@@ -69,6 +70,8 @@ describe('Theken-Übergabe', () => {
 		const buch = { id: 'b1' };
 		await mahnwesenStore.lade();
 		await bescheideStore.lade();
+		const titel = erstelleTitelListe(() => 'mit');
+		await titel.lade();
 		appState.katalogReiter = 'admin';
 		appState.systematikReiter = 'faecher';
 		appState.systematikSignatur = 'Kri';
@@ -78,12 +81,14 @@ describe('Theken-Übergabe', () => {
 		leerlaufSperre.thekeLeeren();
 		expect(namen()).toHaveLength(3);
 		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
+		expect(titel.buecher).toHaveLength(1);
 		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['faecher', 'Kri']);
 		expect(uiStore.requestedBerichteReiter).toBe('bestellberichte');
 
 		authStore.handleLogout();
 		expect(namen()).toEqual([]);
 		expect(appState.katalogReiter).toBe('catalog');
+		expect([titel.buecher, titel.sichtLaedt]).toEqual([[], true]);
 		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['signaturen', '']);
 		expect(uiStore.requestedBerichteReiter).toBeNull();
 		expect(istGewaehlt(buch)).toBe(false);

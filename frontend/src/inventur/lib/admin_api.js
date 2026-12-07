@@ -2,11 +2,12 @@ import { apiFetch, leseApiFehler } from '../../lib/apiFetch.js';
 import { appState } from './store.svelte.js';
 
 /**
- * Lädt die ganze Titelliste der gewählten Sicht. Gesucht wird im Browser mit derselben Regel wie
+ * Lädt die ganze Titelliste einer Sicht. Gesucht wird im Browser mit derselben Regel wie
  * in „Suche & Filter" (titelsuche.js, buecherSuchen), damit beide Reiter dasselbe finden.
+ * @param {'mit' | 'ohne'} sicht
  */
-export async function holeBuecherListe() {
-	const anhang = appState.bestandsAnsicht === 'ohne' ? '?bestand=ohne' : '';
+export async function holeBuecherListe(sicht) {
+	const anhang = sicht === 'ohne' ? '?bestand=ohne' : '';
 	const res = await apiFetch(`/api/books${anhang}`, {
 		credentials: 'include'
 	});

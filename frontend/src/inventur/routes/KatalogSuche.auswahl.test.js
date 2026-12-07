@@ -2,16 +2,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import Katalogseite from './KatalogSuche.svelte';
-import { buecherLaden } from '$lib/startseiten_api.js';
+import { holeBuecherListe } from '$lib/admin_api.js';
+import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 import { appState } from '$lib/store.svelte.js';
 
 vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn(async () => ({ ok: true, json: async () => ({ treffer: null }) }))
 }));
-vi.mock('$lib/startseiten_api.js', async (importOriginal) => ({
+vi.mock('$lib/admin_api.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
-	buecherLaden: vi.fn()
+	holeBuecherListe: vi.fn()
 }));
 
 const BUCH = { id: 'b1', title: 'Green Line 3', isbn: '978-3-06-013076-4', author: 'Cornelsen' };
@@ -20,8 +21,9 @@ const BUCH = { id: 'b1', title: 'Green Line 3', isbn: '978-3-06-013076-4', autho
 // Maske, das die offene Ansicht mit dem gespeicherten Stand nachzieht (AdminBuchAktionen).
 describe('Medienkatalog: der offene Titel', () => {
 	beforeEach(() => {
-		vi.mocked(buecherLaden).mockReset();
-		vi.mocked(buecherLaden).mockResolvedValue([BUCH]);
+		vergissTitelListen();
+		vi.mocked(holeBuecherListe).mockReset();
+		vi.mocked(holeBuecherListe).mockResolvedValue([BUCH]);
 		appState.selectedBook = null;
 	});
 

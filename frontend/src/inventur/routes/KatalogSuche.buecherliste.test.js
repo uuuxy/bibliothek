@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import Katalogseite from './KatalogSuche.svelte';
-import { buecherLaden } from '$lib/startseiten_api.js';
+import { holeBuecherListe } from '$lib/admin_api.js';
+import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 import { appState } from '$lib/store.svelte.js';
 import { leereAuswahl } from '$lib/buecherAuswahl.svelte.js';
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
@@ -12,9 +13,9 @@ vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn()
 }));
-vi.mock('$lib/startseiten_api.js', async (importOriginal) => ({
+vi.mock('$lib/admin_api.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
-	buecherLaden: vi.fn()
+	holeBuecherListe: vi.fn()
 }));
 
 const buch = (/** @type {number} */ n, /** @type {any} */ felder = {}) => ({
@@ -41,9 +42,10 @@ let gedruckt = [];
 let fenster;
 
 beforeEach(() => {
+	vergissTitelListen();
 	leereAuswahl();
 	appState.selectedBook = null;
-	vi.mocked(buecherLaden).mockResolvedValue(KATALOG);
+	vi.mocked(holeBuecherListe).mockResolvedValue(KATALOG);
 	vi.mocked(apiFetch).mockImplementation(
 		async (pfad) =>
 			/** @type {any} */ ({

@@ -1,20 +1,7 @@
-import { apiFetch, leseApiFehler } from '../../lib/apiFetch.js';
 /**
- * Laden und Zusammenfassen je Buch für den Medienkatalog (Suche & Filter); gesucht wird mit
- * titelsuche.js.
+ * Zusammenfassen je Buch für den Medienkatalog (Suche & Filter); geladen wird mit
+ * titelListe.svelte.js, gesucht mit titelsuche.js.
  */
-
-/**
- * Lädt alle Bücher aus der API.
- * @returns {Promise<any[]>} Liste der Bücher
- */
-export async function buecherLaden() {
-	const antwort = await apiFetch('/api/books', {
-		credentials: 'include'
-	});
-	if (!antwort.ok) throw new Error(await leseApiFehler(antwort, 'Fehler beim Laden der Bücher'));
-	return await antwort.json();
-}
 
 /**
  * Ein Buch in mehreren Auflagen ist eine Kachel: oben die neueste der getroffenen Auflagen

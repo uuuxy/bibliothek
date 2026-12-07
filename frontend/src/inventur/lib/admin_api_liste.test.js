@@ -5,7 +5,7 @@ vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn()
 }));
 vi.mock('./store.svelte.js', () => ({
-	appState: { searchQuery: '', bestandsAnsicht: 'mit', adminAuthenticated: true }
+	appState: { searchQuery: '', adminAuthenticated: true }
 }));
 import { apiFetch } from '../../lib/apiFetch.js';
 import { appState } from './store.svelte.js';
@@ -22,20 +22,18 @@ describe('admin_api: holeBuecherListe', () => {
 			/** @type {any} */ ({ ok: true, status: 200, json: async () => [] })
 		);
 		appState.searchQuery = '';
-		appState.bestandsAnsicht = 'mit';
 	});
 
 	it('der Katalog fragt die Tür ohne Sicht-Parameter', async () => {
-		await holeBuecherListe();
+		await holeBuecherListe('mit');
 		expect(vi.mocked(apiFetch).mock.calls[0][0]).toBe('/api/books');
 	});
 
 	// Das Suchwort bleibt im Browser: Gesucht wird in der ganzen Liste mit der Regel von
 	// „Suche & Filter".
 	it('die Aufräumsicht reicht bestand=ohne mit, das Suchwort nicht', async () => {
-		appState.bestandsAnsicht = 'ohne';
 		appState.searchQuery = 'Mathe 9';
-		await holeBuecherListe();
+		await holeBuecherListe('ohne');
 		expect(vi.mocked(apiFetch).mock.calls[0][0]).toBe('/api/books?bestand=ohne');
 	});
 
@@ -46,7 +44,7 @@ describe('admin_api: holeBuecherListe', () => {
 			serverAntwort(401, { error: 'Nicht angemeldet. Bitte neu anmelden.' })
 		);
 
-		await expect(holeBuecherListe()).rejects.toThrow('Nicht angemeldet. Bitte neu anmelden.');
+		await expect(holeBuecherListe('mit')).rejects.toThrow('Nicht angemeldet. Bitte neu anmelden.');
 		expect(appState.adminAuthenticated).toBe(false);
 	});
 });

@@ -2338,10 +2338,13 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Rate-Limiter** räumen erst ab 5.000 Einträgen.
 - **Katalogdienste** in einer Anfrage, die die Oberfläche nach 10 s aufgibt (`aus-isbn`,
   „Cover herunterladen“).
-- **Der Medienkatalog lädt die ganze Titelliste** (gekappt bei 50.000), bei jedem Wechsel zwischen
-  „Suche & Filter“ und „Titel-Verwaltung“ neu: So zeigt jeder Wechsel den Stand, auch den anderer
-  Plätze. Gemessen lokal mit rund 13.000 Titeln: rund 0,15 s am Server, 0,52 MB über das Netz. Anlass:
-  Er öffnet spürbar langsam; dann 304 wie bei den Buchnummern der Theke.
+- **Der Medienkatalog lädt die ganze Titelliste** (gekappt bei 50.000), je Sicht eine für
+  „Suche & Filter“, „Titel-Verwaltung“ und „Klasse & Bücher zuweisen“ (`titelListe.svelte.js`).
+  Jeder Wechsel zeigt sofort den zuletzt geladenen Stand und lädt ihn im Hintergrund neu; so
+  erscheint auch der Stand anderer Plätze. Gewartet wird nur beim ersten Öffnen. Gemessen lokal mit
+  rund 15.000 Titeln: rund 0,3 s für die Antwort, 1,7 MB über das Netz; vom Klick auf
+  „Titel-Verwaltung“ bis zur ersten Zeile rund 0,07 s, beim ersten Öffnen rund 0,8 s. Anlass: Das
+  Neuladen belastet den Server spürbar; dann 304 wie bei den Buchnummern der Theke.
 - **Das Startpaket trägt fast alle Bildschirme** (1,07 MB, 344 KB gzip), auch für Katalog, Monitor
   und Bestellbestätigung ohne Anmeldung. Gemessen am lokalen Stack mit vierfach gebremstem
   Prozessor: Die Anmeldung steht beim ersten Besuch nach 240 ms, danach nach 130 ms. Anlass: ein

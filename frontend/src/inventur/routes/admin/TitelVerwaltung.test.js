@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import TitelVerwaltung from './TitelVerwaltung.svelte';
+import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 import { holeBuecherListe, holeExterneCover, retryExterneCover } from '$lib/admin_api.js';
 import { appState } from '$lib/store.svelte.js';
 import { bestaetigen } from '../../../lib/stores/bestaetigung.svelte.js';
@@ -26,7 +27,10 @@ vi.mock('../../../lib/components/buchakte/titelLoeschen.js', async (importOrigin
 
 const TITEL = { id: 't1', title: 'Mathe 9', author: 'Autor', isbn: '', verfuegbar: 1, gesamt: 1 };
 
-beforeEach(() => (authStore.currentUser = /** @type {any} */ ({ rolle: 'admin' })));
+beforeEach(() => {
+	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin' });
+	vergissTitelListen();
+});
 afterEach(() => (authStore.currentUser = null));
 
 // Scheitert das Laden der Liste, nennt die Seite den Grund. Eine leere Tabelle sagte sonst
@@ -162,7 +166,7 @@ describe('TitelVerwaltung: Wechsel der Sicht', () => {
 		expect(holeBuecherListe).toHaveBeenCalledTimes(2);
 		expect(screen.queryByText('Mathe 9')).toBeNull();
 		expect(screen.getByRole('progressbar')).toBeTruthy();
-		expect(screen.getByText('1 Titel').classList.contains('invisible')).toBe(true);
+		expect(screen.getByText('0 Titel').classList.contains('invisible')).toBe(true);
 		expect(screen.queryByRole('button', { name: /Titel löschen/ })).toBeNull();
 
 		gib([{ ...TITEL, id: 't2', title: 'Ohne Bestand' }]);

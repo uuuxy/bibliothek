@@ -15,11 +15,11 @@
 	import StartseitenFilter from '$lib/components/StartseitenFilter.svelte';
 	import SuchZustand from '../../lib/components/ui/SuchZustand.svelte';
 	import LadeFehler from '../../lib/components/ui/LadeFehler.svelte';
-	import { fehlertext } from '../../lib/utils/fehlertext.js';
 	import Button from '../../lib/components/ui/Button.svelte';
 	import { hatRecht } from '../../lib/menue.js';
 	import { authStore } from '../../lib/stores/authStore.svelte.js';
-	import { buecherLaden, buecherJeBuch } from '$lib/startseiten_api.js';
+	import { buecherJeBuch } from '$lib/startseiten_api.js';
+	import { erstelleTitelListe } from '$lib/titelListe.svelte.js';
 	import { buecherSuchen } from '$lib/titelsuche.js';
 	import { gewaehlteBuecher, schalteAuswahlUm, waehleAlle } from '$lib/buecherAuswahl.svelte.js';
 	import {
@@ -44,11 +44,11 @@
 		window.dispatchEvent(new PopStateEvent('popstate'));
 	}
 
-	/** @type {any[]} */
-	let buecher = $state.raw([]);
-	let ladefehler = $state('');
-	// Vorher wüsste keine Suche, ob es das Buch gibt.
-	let geladen = $state(false);
+	// Dieselbe Liste wie in der Titel-Verwaltung: Nach einem Reiterwechsel steht sie sofort da
+	// (titelListe.svelte.js). Ohne sie wüsste keine Suche, ob es das Buch gibt.
+	const liste = erstelleTitelListe(() => 'mit');
+	const buecher = $derived(liste.buecher);
+	const geladen = $derived(!liste.sichtLaedt);
 
 	// Eine Exemplarnummer, gescannt oder getippt, steht in keiner Angabe eines Titels. Der Server
 	// erkennt sie wie die Theke, auch über das Etikett von Littera; ihr Titel steht dann vorn.
@@ -87,21 +87,7 @@
 		else navigateToDetail(book);
 	}
 
-	onMount(() => {
-		ladeDaten();
-	});
-
-	async function ladeDaten() {
-		ladefehler = '';
-		try {
-			buecher = await buecherLaden();
-			geladen = true;
-		} catch (e) {
-			// Ohne Liste sagte jede Suche „Keine Titel gefunden"; ein gescheitertes Laden ist auch
-			// keine Abmeldung (die meldet apiFetch bei 401).
-			ladefehler = fehlertext(e);
-		}
-	}
+	onMount(liste.lade);
 </script>
 
 <div class="w-full text-on-surface font-sans">
@@ -114,8 +100,9 @@
 		     Scan den gelesenen Code. Form und Wortlaut wie im OPAC und im Kollegiums-Portal
 		     (ui/SuchZustand); die M3-Seite zur Suche trifft dazu keine Aussage. -->
 		<!-- Solange die Frage nach dem Exemplar läuft, steht noch kein „nichts gefunden". -->
-		{#if ladefehler}
-			<LadeFehler titel="Katalog nicht geladen" text={ladefehler} onerneut={ladeDaten} />
+		<!-- Ohne Liste sagte jede Suche „Keine Titel gefunden"; den Grund nennt titelListe.svelte.js. -->
+		{#if liste.ladefehler}
+			<LadeFehler titel="Katalog nicht geladen" text={liste.ladefehler} onerneut={liste.lade} />
 		{:else if geladen && suche.trim() !== '' && gefilterteTitel.length === 0 && exemplar.stand !== 'laeuft'}
 			<SuchZustand
 				symbol="search"

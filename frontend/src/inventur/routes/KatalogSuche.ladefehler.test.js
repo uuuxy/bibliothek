@@ -1,16 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import Katalogseite from './KatalogSuche.svelte';
-import { buecherLaden } from '$lib/startseiten_api.js';
+import { holeBuecherListe } from '$lib/admin_api.js';
+import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 
 // Die Frage nach einem Exemplar geht an den Server; ohne eigene Antwort trägt keine Nummer eines.
 vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn(async () => ({ ok: true, json: async () => ({ treffer: null }) }))
 }));
-vi.mock('$lib/startseiten_api.js', async (importOriginal) => ({
+vi.mock('$lib/admin_api.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
-	buecherLaden: vi.fn()
+	holeBuecherListe: vi.fn()
 }));
 
 const BUCH = { id: 'b1', title: 'Green Line 3', isbn: '978-3-06-013076-4', author: 'Cornelsen' };
@@ -19,11 +20,12 @@ const BUCH = { id: 'b1', title: 'Green Line 3', isbn: '978-3-06-013076-4', autho
 // antwortete sonst jede Suche „Keine Titel gefunden", als hätte die Schule das Buch nicht.
 describe('Medienkatalog: der Katalog lädt nicht', () => {
 	beforeEach(() => {
-		vi.mocked(buecherLaden).mockReset();
+		vergissTitelListen();
+		vi.mocked(holeBuecherListe).mockReset();
 	});
 
 	it('nennt den Grund statt „Keine Titel gefunden"', async () => {
-		vi.mocked(buecherLaden).mockRejectedValueOnce(
+		vi.mocked(holeBuecherListe).mockRejectedValueOnce(
 			new Error('Ein interner Serverfehler ist aufgetreten')
 		);
 		render(Katalogseite);
@@ -39,7 +41,7 @@ describe('Medienkatalog: der Katalog lädt nicht', () => {
 	// Wer gleich nach dem Öffnen tippt oder scannt, ist schneller als die Liste.
 	it('sagt „Keine Titel gefunden“ erst, wenn der Katalog da ist', async () => {
 		let liefere = /** @type {(liste: any[]) => void} */ (() => {});
-		vi.mocked(buecherLaden).mockReturnValueOnce(new Promise((fertig) => (liefere = fertig)));
+		vi.mocked(holeBuecherListe).mockReturnValueOnce(new Promise((fertig) => (liefere = fertig)));
 		render(Katalogseite);
 
 		await fireEvent.input(await screen.findByLabelText(/Suchen nach Titel/), {
@@ -52,7 +54,7 @@ describe('Medienkatalog: der Katalog lädt nicht', () => {
 	});
 
 	it('lädt auf „Erneut versuchen" und zeigt dann den Katalog', async () => {
-		vi.mocked(buecherLaden)
+		vi.mocked(holeBuecherListe)
 			.mockRejectedValueOnce(new Error('Ein interner Serverfehler ist aufgetreten'))
 			.mockResolvedValueOnce([BUCH]);
 		render(Katalogseite);

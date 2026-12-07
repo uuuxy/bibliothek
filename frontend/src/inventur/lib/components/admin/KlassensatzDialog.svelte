@@ -2,7 +2,7 @@
 	import { apiFetch, leseApiFehler } from '../../../../lib/apiFetch.js';
 	import { snackbars } from '../../../../lib/stores/snackbars.svelte.js';
 	import { vorauswahlAusGruppe } from './klassensatzVorauswahl.js';
-	import { erzeugeBuecherListe } from './klassensatzBuecher.svelte.js';
+	import { erstelleTitelListe } from '../../titelListe.svelte.js';
 	import { onMount } from 'svelte';
 	import KlassensatzKlassenwahl from './KlassensatzKlassenwahl.svelte';
 	import KlassensatzTitelRaster from './KlassensatzTitelRaster.svelte';
@@ -29,7 +29,9 @@
 
 	let gewaehlteKlassen = $state(/** @type {string[]} */ ([]));
 	let gewaehlteKennungen = $state(/** @type {Set<number>} */ (new Set()));
-	const buecher = erzeugeBuecherListe();
+	// Dieselbe Liste wie im Medienkatalog: Wer von dort kommt, sieht die Bücher sofort
+	// (titelListe.svelte.js).
+	const buecher = erstelleTitelListe(() => 'mit');
 	let speichert = $state(false);
 
 	onMount(async () => {
@@ -39,11 +41,11 @@
 			gewaehlteKennungen = vorauswahlAusGruppe(initialGroup);
 		}
 
-		await buecher.laden();
+		await buecher.lade();
 	});
 
 	const gewaehlteTitel = $derived(
-		buecher.liste.filter((/** @type {any} */ b) => gewaehlteKennungen.has(b.id))
+		buecher.buecher.filter((/** @type {any} */ b) => gewaehlteKennungen.has(b.id))
 	);
 
 	// „Bücher verwalten" ersetzt: aendereKlassensaetze löscht die Zuweisungen aller Zielklassen und
@@ -158,8 +160,8 @@
 					{/if}
 
 					<KlassensatzTitelRaster
-						titelListe={buecher.liste}
-						buecherFehler={buecher.fehler}
+						titelListe={buecher.buecher}
+						buecherFehler={!!buecher.ladefehler}
 						bind:gewaehlteKennungen
 					/>
 				</div>

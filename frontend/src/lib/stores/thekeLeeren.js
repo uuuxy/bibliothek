@@ -10,6 +10,7 @@
 // ein Feld ab, das die andere stehen lässt.
 
 import { beginneKatalogVorn, beginneSystematikVorn } from '../../inventur/lib/store.svelte.js';
+import { vergissTitelListen } from '../../inventur/lib/titelListe.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
 import { bestaetigungStore } from './bestaetigung.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
@@ -88,6 +89,8 @@ export function leereBeimAbmelden() {
 	offlineSync.beendeRunde();
 	beginneKatalogVorn();
 	beginneSystematikVorn();
+	// Die Titelliste des Medienkatalogs lädt das nächste Konto selbst, mit seinen Rechten.
+	vergissTitelListen();
 	uiStore.requestedBerichteReiter = null;
 	// Das nächste Konto beginnt wie nach dem Laden der Seite: Der Bildschirm des vorigen bleibt
 	// nicht offen, und seine Adresse ersetzt Router.svelte, statt sie im Verlauf zu lassen. Der
