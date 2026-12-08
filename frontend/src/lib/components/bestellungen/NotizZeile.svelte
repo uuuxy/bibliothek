@@ -3,7 +3,7 @@
      Rest bei der 8a" oder „bestellt, kommt Anfang September" erspart die Rückfrage im Flur. -->
 <script>
 	import Button from '../ui/Button.svelte';
-	import { TEXTBEGINN } from '../ui/BuchZeile.svelte';
+	import { UNTER_WAEHLBARER_ZEILE } from '../ui/BuchZeile.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 
@@ -13,7 +13,7 @@
 </script>
 
 <!-- Reicht die Breite nicht für beides, stehen die Knöpfe unter dem Feld. -->
-<li class="flex flex-wrap items-center gap-2 pb-3 {TEXTBEGINN}">
+<li class="flex flex-wrap items-center gap-2 pb-3 {UNTER_WAEHLBARER_ZEILE}">
 	<Feld
 		bind:value={notiz}
 		maxlength={500}

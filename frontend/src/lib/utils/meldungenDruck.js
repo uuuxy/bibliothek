@@ -5,6 +5,7 @@
 
 import { baueListenDruckHtml } from './listenDruck.js';
 import { formatDatum } from './format.js';
+import { baueZettelDruckHtml, werUndWann } from './zettelDruck.js';
 
 /**
  * @param {any[]} offene Die offenen Anliegen; `art` ist „meldung“ oder „wunsch“
@@ -45,3 +46,26 @@ export function baueMeldungenDruckHtml(offene, jetzt = new Date()) {
 		]
 	});
 }
+
+/**
+ * Je markierte Meldung ein Blatt für den zurückgelegten Stapel, oben die Klasse; ohne Klasse,
+ * wer gemeldet hat.
+ * @param {any[]} markierte in der Reihenfolge der Liste
+ * @returns {string} Vollständiges HTML-Dokument
+ */
+export function baueMeldungenZettelHtml(markierte) {
+	return baueZettelDruckHtml({
+		fenstertitel: 'Meldungen der Lehrkräfte',
+		zettel: markierte.map((a) => ({
+			gross: a.klasse ? `Klasse ${a.klasse}` : (a.von ?? ''),
+			titel: a.titel_text ?? '',
+			zeilen: [
+				werUndWann('Gemeldet', a.von, a.erstellt_am ? formatDatum(a.erstellt_am) : ''),
+				a.kommentar ? `„${a.kommentar}“` : ''
+			]
+		}))
+	});
+}
+
+/** Beide Drucke der Liste, für bestellungen/druckAuswahl. */
+export const MELDUNGEN_DRUCK = { liste: baueMeldungenDruckHtml, zettel: baueMeldungenZettelHtml };

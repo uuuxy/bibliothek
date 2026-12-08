@@ -148,6 +148,8 @@ Nur, was kein Test leisten kann.
   Knöpfe rollen noch mit, Google heftet sie unten an. (5.244)
 - [ ] Dialoge: Eine Ablehnung des Servers steht als Band über dem Formular; Google will Fehler
   eines Feldes am Feld und allgemeine Fehler als eigenen Dialog. (5.245)
+- [x] Bestellungen: Ausgewählte Reservierungen und Meldungen druckt „Zettel drucken“, je Eintrag ein
+  Blatt mit der Klasse für den zurückgelegten Stapel. (5.246)
 
 ### Termin
 
