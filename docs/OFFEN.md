@@ -153,9 +153,8 @@ Nur, was kein Test leisten kann.
 - [x] Klassensatz-Reservierungen: Hinweis in einem Satz, Knopf „Bereitstellen“, das Bereitgestellte
   zugeklappt; der Chip zieht wie das Portal die Reservierungen desselben Titels davor ab, und die
   Bestätigung im Portal nennt, wer laut Server davor steht. (5.247)
-- [ ] Hilfe: Die vier Bilder der Strecke `abschliessen` zeigen noch den Knopf „Abschließen“ und
-  die alte Überschrift; neu aufnehmen mit `scripts/hilfe` (a4.mjs ist umgestellt), sobald die
-  Instanz `hilfe-lauf` auf 8101 frei ist. (5.248)
+- [x] Hilfe: Die Strecke `abschliessen` zeigt in Bildern und Beschriftungen den Knopf
+  „Bereitstellen“. (5.248)
 - [ ] Klassensatz-Reservierungen: In „Zuletzt bereitgestellt“ fehlt der Name der Lehrkraft; die
   Liste liefert ihn schon (`angefordert_von`). (5.249)
 
