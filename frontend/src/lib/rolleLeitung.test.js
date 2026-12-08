@@ -5,6 +5,7 @@ import { srcRoot, ohneKommentare } from './hygiene-quellen.js';
 import { authStore } from './stores/authStore.svelte.js';
 import { appState } from '../inventur/lib/store.svelte.js';
 import { ROLLEN_AUSWAHL } from './components/benutzer/benutzerRollen.js';
+import { AUSWAHLEN } from './components/benutzer/benutzerFormular.js';
 
 // Die Rolle Leitung (Migration 121/122). Sie ist im Server vollständig, sobald der
 // ENUM-Wert und die Rechte stehen — aber genau so war die Rolle Helfer monatelang
@@ -23,9 +24,10 @@ function quelle(pfad) {
 describe('Rolle Leitung in der Oberfläche', () => {
 	it('die Benutzerverwaltung bietet die Rolle zur Auswahl an', () => {
 		expect(ROLLEN_AUSWAHL).toContainEqual({ value: 'leitung', label: 'Leitung' });
-		// Die Liste nützt nur, wenn der Dialog sie auch einsetzt.
+		// Die Liste nützt nur, wenn der Dialog sie auch einsetzt: über die Auswahlfelder des Formulars.
+		expect(AUSWAHLEN.find((a) => a.id === 'rolle')?.options).toBe(ROLLEN_AUSWAHL);
 		expect(quelle('lib/components/benutzer/KontoBearbeitenDialog.svelte')).toMatch(
-			/options:\s*ROLLEN_AUSWAHL\b/
+			/\{#each AUSWAHLEN as\b/
 		);
 	});
 

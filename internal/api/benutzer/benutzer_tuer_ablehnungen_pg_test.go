@@ -208,7 +208,7 @@ func TestKonto_VergebeneEmailWirdAbgelehnt(t *testing.T) {
 
 	rec := rufe(srv.KontoAnlegen(kontoAbfragen), http.MethodPost, "",
 		`{"vorname":"Igor","nachname":"Neu","email":"IDA@Emailtuer.invalid","rolle":"helfer"}`)
-	if rec.Code != http.StatusBadRequest || tuertest.Fehlermeldung(t, rec) != meldung {
+	if rec.Code != http.StatusBadRequest || tuertest.Fehlermeldung(t, rec) != meldung || tuertest.FehlerFeld(t, rec) != "email" {
 		t.Errorf("Anlegen mit vergebener Adresse: Status %d, erwartet 400 mit %q: %s", rec.Code, meldung, rec.Body.String())
 	}
 	if n := pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM benutzer WHERE lower(email) = 'ida@emailtuer.invalid'`); n != 1 {
@@ -216,7 +216,7 @@ func TestKonto_VergebeneEmailWirdAbgelehnt(t *testing.T) {
 	}
 
 	rec = rufe(srv.KontoAendern(kontoAbfragen), http.MethodPut, bert, `{"email":"Ida@emailtuer.invalid"}`)
-	if rec.Code != http.StatusBadRequest || tuertest.Fehlermeldung(t, rec) != meldung {
+	if rec.Code != http.StatusBadRequest || tuertest.Fehlermeldung(t, rec) != meldung || tuertest.FehlerFeld(t, rec) != "email" {
 		t.Errorf("Ändern auf eine vergebene Adresse: Status %d, erwartet 400 mit %q: %s", rec.Code, meldung, rec.Body.String())
 	}
 	if got := emailVon(bert); got != "bert@emailtuer.invalid" {

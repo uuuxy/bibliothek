@@ -14,6 +14,19 @@
 
 import { nurGeaendertes } from '../../utils/geaendert.js';
 import { mitVereinheitlichterNummer } from '../../utils/scanEinordnen.js';
+import { ROLLEN_AUSWAHL } from './benutzerRollen.js';
+
+// Dazu, welcher Server das Passwort prüft. Die LDAP-Kennung öffnet das Konto wie die E-Mail;
+// ohne sie findet der Verzeichnisdienst den Eintrag nicht.
+const ANMELDEVERFAHREN = [
+	{ value: 'imap', label: 'Mailserver der Schule (IMAP)' },
+	{ value: 'ldap', label: 'Verzeichnisdienst (LDAP)' }
+];
+/** Die beiden Auswahlfelder des Formulars; `id` ist ihr Schlüssel im Formular. */
+export const AUSWAHLEN = [
+	{ id: 'rolle', label: 'Benutzer-Rolle', options: ROLLEN_AUSWAHL },
+	{ id: 'anmeldeverfahren', label: 'Anmeldung über', options: ANMELDEVERFAHREN }
+];
 
 /**
  * „Zuständig für“: aus welchen Bereichen ein Konto Klassensatz-Reservierungen und Meldungen

@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import Konten from './Konten.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 
 // importOriginal statt eines vollständigen Ersatzes: Am Modul hängt auch der Sitzungs-Haken
 // des authStore (siehe Zugangsanfragen.test.js).
@@ -25,7 +27,12 @@ const KONTO = {
 };
 
 const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
-	/** @type {any} */ ({ ok, status, json: async () => daten });
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
 
 /** Die Liste antwortet mit einem Konto; jede andere Anfrage mit `sonst`. */
 function server(/** @type {any} */ sonst = antwort({})) {
@@ -55,7 +62,22 @@ beforeEach(() => {
 	server();
 	authStore.currentUser = null;
 	for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
+	bestaetigungStore.antworten(null);
 });
+
+/** Öffnet „Benutzer anlegen“, füllt die Pflichtfelder und sendet. */
+async function legeAn(/** @type {any} */ screen, email = 'nele@test.local') {
+	await fireEvent.click(screen.getByRole('button', { name: /Benutzer anlegen/ }));
+	const dialog = screen.getByRole('dialog');
+	for (const [feld, wert] of [
+		['Vorname*', 'Nele'],
+		['Nachname*', 'Neu'],
+		['E-Mail Adresse*', email]
+	])
+		await fireEvent.input(within(dialog).getByLabelText(feld), { target: { value: wert } });
+	await fireEvent.submit(/** @type {HTMLFormElement} */ (dialog.querySelector('form')));
+	return dialog;
+}
 
 describe('Benutzerliste: Meldungen', () => {
 	// Die Seite trug eine eigene Erfolgsmeldung unten rechts. Die Anwendung hat eine Stelle
@@ -158,6 +180,9 @@ describe('Benutzerliste: Meldungen', () => {
 		beantworte(antwort({}, false, 409));
 		const meldung = await screen.findByRole('alert');
 		expect(meldung.textContent).toContain('Der Server meldet einen Fehler.');
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Meldung schließen' }));
+		expect(screen.queryByRole('alert')).toBeNull();
 	});
 
 	// M3, Dialogs: „Buttons are aligned to the trailing edge of the dialog … The confirmation
@@ -175,20 +200,83 @@ describe('Benutzerliste: Meldungen', () => {
 		expect(zeile.className).not.toMatch(/justify-center/);
 	});
 
-	it('lässt den Grund eines gescheiterten Speicherns nach dem Abbrechen über einen benannten Knopf schließen', async () => {
-		server(antwort({}, false, 500));
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“ Das Formular bleibt mit den
+	// Eingaben offen; „Erneut versuchen“ sendet es noch einmal.
+	it('nennt einen allgemeinen Fehler im Dialog „Nicht gespeichert“ und sendet auf Wunsch noch einmal', async () => {
+		server(antwort({ error: 'Der Server meldet einen Fehler.' }, false, 500));
 		const screen = await benutzerliste();
-		await fireEvent.click(screen.getByRole('button', { name: /Benutzer anlegen/ }));
-		const dialog = screen.getByRole('dialog');
+		const dialog = await legeAn(screen);
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gespeichert'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Der Server meldet einen Fehler.');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(within(dialog).queryByRole('alert')).toBeNull();
+
+		bestaetigungStore.antworten(false);
+		await tick();
+		expect(screen.getByRole('dialog', { name: 'Benutzer anlegen' })).toBe(dialog);
+		expect(within(dialog).getByLabelText('E-Mail Adresse*')).toHaveProperty(
+			'value',
+			'nele@test.local'
+		);
+
 		await fireEvent.submit(/** @type {HTMLFormElement} */ (dialog.querySelector('form')));
-		await within(dialog).findByText('Der Server meldet einen Fehler.');
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gespeichert'));
+		server();
+		bestaetigungStore.antworten(true);
+		await waitFor(() =>
+			expect(meldungen()).toEqual([['Benutzer erfolgreich angelegt', 'success']])
+		);
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	// M3, Dialogs: „Errors about the dialog fields should always appear inline where they occur.“
+	it('stellt die Meldung zu einer Angabe an ihr Feld und setzt dort den Fokus', async () => {
+		const satz = 'Ein Konto mit dieser E-Mail-Adresse gibt es bereits';
+		server(antwort({ error: satz, feld: 'email' }, false, 400));
+		const screen = await benutzerliste();
+		const dialog = await legeAn(screen, KONTO.email);
+		const email = within(dialog).getByLabelText('E-Mail Adresse*');
+
+		await waitFor(() => expect(email.getAttribute('aria-invalid')).toBe('true'));
+		const hinweis = document.getElementById(String(email.getAttribute('aria-describedby')));
+		expect(hinweis?.textContent).toBe(satz);
+		await waitFor(() => expect(document.activeElement).toBe(email));
+		expect(bestaetigungStore.anfrage).toBeNull();
+		expect(screen.getAllByText(satz)).toHaveLength(1);
+
+		await fireEvent.input(email, { target: { value: 'nele@test.local' } });
+		expect(screen.queryByText(satz)).toBeNull();
+		expect(email.getAttribute('aria-invalid')).toBeNull();
+	});
+
+	// Nennt der Server ein Feld, das der Dialog nicht zeigt, stünde der Satz sonst nirgends.
+	it('nennt die Meldung zu einem Feld, das der Dialog nicht zeigt, im Dialog „Nicht gespeichert“', async () => {
+		const satz = 'Die LDAP-Kennung ist schon vergeben';
+		server(antwort({ error: satz, feld: 'ldap_kennung' }, false, 400));
+		const screen = await benutzerliste();
+		await legeAn(screen);
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.text).toBe(satz));
+	});
+
+	// Wer während des Sendens „Abbrechen“ wählt, sieht kein Feld mehr; die Meldung geht nicht verloren.
+	it('nennt die Meldung zu einer Angabe im Dialog „Nicht gespeichert“, wenn das Formular schon zu ist', async () => {
+		/** @type {(antwort: any) => void} */
+		let beantworte = () => {};
+		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
+			adresse === '/api/benutzer' && !optionen
+				? antwort([KONTO])
+				: new Promise((fertig) => (beantworte = fertig))
+		);
+		const screen = await benutzerliste();
+		const dialog = await legeAn(screen);
 		await fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
 
-		const meldung = await screen.findByRole('alert');
-		expect(meldung.textContent).toContain('Der Server meldet einen Fehler.');
-
-		await fireEvent.click(screen.getByRole('button', { name: 'Meldung schließen' }));
-		expect(screen.queryByRole('alert')).toBeNull();
+		const satz = 'Ein Konto mit dieser E-Mail-Adresse gibt es bereits';
+		beantworte(antwort({ error: satz, feld: 'email' }, false, 400));
+		await waitFor(() => expect(bestaetigungStore.anfrage?.text).toBe(satz));
 	});
 
 	it('filtert die Liste nach dem Suchtext und sagt, wenn nichts passt', async () => {
@@ -302,7 +390,7 @@ describe('Benutzerliste: nach einem Fehler neu laden', () => {
 		return abrufe;
 	}
 
-	it('lädt die Liste nach einem gescheiterten Anlegen neu und lässt den Grund im Dialog', async () => {
+	it('lädt die Liste nach einem gescheiterten Anlegen neu und nennt den Grund im Dialog „Nicht gespeichert“', async () => {
 		const abrufe = ohneAntwort([KONTO], [KONTO, NEU]);
 		const screen = await benutzerliste();
 		await fireEvent.click(screen.getByRole('button', { name: /Benutzer anlegen/ }));
@@ -317,7 +405,8 @@ describe('Benutzerliste: nach einem Fehler neu laden', () => {
 
 		await waitFor(() => expect(abrufe.n).toBe(2));
 		expect(await screen.findByText(NEU.email)).toBeTruthy();
-		expect(within(dialog).getByRole('alert').textContent).toContain('Keine Verbindung zum Server');
+		expect(bestaetigungStore.anfrage?.text).toContain('Keine Verbindung zum Server');
+		expect(screen.getByRole('dialog', { name: 'Benutzer anlegen' })).toBe(dialog);
 	});
 
 	it('lädt die Liste nach einem gescheiterten Löschen neu und lässt den Grund im Dialog', async () => {

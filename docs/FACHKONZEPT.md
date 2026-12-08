@@ -764,6 +764,16 @@ bis Jahrgang 10 Lernmittel bis 10. Ein Lernmittel ohne Jahrgang oder über beide
 Meldung ohne Titel sehen alle Konten. Es filtert die Klassensatz-Reservierungen und Meldungen der
 Bibliothek samt ihrer Zahl im Menü (§4.2, §4.4; `repository/zustaendig.go`).
 
+**Lehnt der Server eine Angabe des Kontos ab, steht sein Satz an ihrem Feld**: eine vergebene
+E-Mail, eine vergebene Ausweisnummer oder die Nummer eines Buchs, eine fehlende oder vergebene
+LDAP-Kennung unter dem Feld; die eigene Rolle, das eigene Anmeldeverfahren und das Abschalten des
+eigenen Kontos unter Auswahl oder Schalter. Der Fokus geht dorthin, und der Satz verschwindet,
+sobald die Angabe sich ändert. Die Antwort nennt dafür das Feld (`feld`,
+`apierrors.AntworteFeldFehler`). Alles andere, auch ein fehlendes Netz, meldet der Dialog „Nicht
+gespeichert“ mit „Erneut versuchen“; das Formular bleibt mit den Eingaben offen, und die Liste
+dahinter lädt neu, weil der Server ohne Antwort schon gewirkt haben kann (M3 Dialogs, Error
+messages).
+
 ### 12.3. Leserdatei: eine Tabelle, sieben Arten (Migration 123–125)
 
 **Rolle und Art sind zwei verschiedene Fragen.** Die Rolle (§12.2) sagt, was jemand im

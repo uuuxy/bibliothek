@@ -77,7 +77,7 @@ func pruefeEmailEindeutig(ctx context.Context, w http.ResponseWriter, kontoAbfra
 		return false
 	}
 	if vergeben {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Ein Konto mit dieser E-Mail-Adresse gibt es bereits", nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits")
 		return false
 	}
 	return true
@@ -125,7 +125,7 @@ func pruefeAusweisnummerEindeutig(ctx context.Context, w http.ResponseWriter, ko
 		return nil, false
 	}
 	if vergeben {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, pruefung.konfliktmeldung, nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "barcode_id", pruefung.konfliktmeldung)
 		return nil, false
 	}
 	return &pruefung.nummer, true
@@ -140,10 +140,10 @@ func pruefeAusweisnummerEindeutig(ctx context.Context, w http.ResponseWriter, ko
 func meldeAusweisKollision(w http.ResponseWriter, err error) bool {
 	switch {
 	case repository.IstNummerBuchOderAusweisKollision(err):
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, "Diese Nummer ist der Barcode eines Buchs und kann kein Ausweis sein", nil)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", "Diese Nummer ist der Barcode eines Buchs und kann kein Ausweis sein")
 		return true
 	case repository.IstAusweisKollision(err):
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, "Diese Ausweisnummer trägt bereits eine andere Person aus der Schülerschaft oder dem Kollegium", nil)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", "Diese Ausweisnummer trägt bereits eine andere Person aus der Schülerschaft oder dem Kollegium")
 		return true
 	}
 	return false
@@ -176,7 +176,11 @@ type anmeldePruefung struct {
 func pruefeAnmeldeverfahren(ctx context.Context, w http.ResponseWriter, kontoAbfragen kontoPflege, p anmeldePruefung) (verfahren, kennung *string, ok bool) {
 	verfahren, kennung, meldung := leseAnmeldeverfahren(p)
 	if meldung != "" {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldung, nil)
+		feld := "ldap_kennung"
+		if meldung == meldungAnmeldeverfahrenUnbekannt {
+			feld = "anmeldeverfahren"
+		}
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, feld, meldung)
 		return nil, nil, false
 	}
 	if kennung == nil {
@@ -188,7 +192,7 @@ func pruefeAnmeldeverfahren(ctx context.Context, w http.ResponseWriter, kontoAbf
 		return nil, nil, false
 	}
 	if vergeben {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLDAPKennungVergeben, nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungVergeben)
 		return nil, nil, false
 	}
 	return verfahren, kennung, true
@@ -238,10 +242,10 @@ func leseAnmeldeverfahren(p anmeldePruefung) (verfahren, kennung *string, meldun
 func meldeLDAPKennungFehler(w http.ResponseWriter, err error) bool {
 	switch {
 	case repository.IstLDAPKennungKollision(err):
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, meldungLDAPKennungVergeben, nil)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "ldap_kennung", meldungLDAPKennungVergeben)
 		return true
 	case repository.IstLDAPKennungFehlend(err):
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLDAPKennungFehlt, nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungFehlt)
 		return true
 	}
 	return false

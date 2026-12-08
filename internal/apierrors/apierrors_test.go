@@ -10,6 +10,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 // leseFehlermeldung liest die eine Form der Fehlerantwort {"error": "..."} und bricht ab, wenn
@@ -318,5 +320,30 @@ func TestStufeDerFehlerantwort(t *testing.T) {
 		if got := stufeDerFehlerantwort(f.status, f.ursache); got != f.will {
 			t.Errorf("stufeDerFehlerantwort(%d, %v) = %v, erwartet %v", f.status, f.ursache, got, f.will)
 		}
+	}
+}
+
+// Eine abgelehnte Angabe nennt neben der Meldung ihr Feld, damit die Oberfläche sie dort zeigt.
+// Eine neutrale Meldung nennt keins: Sie sagt nichts über die Angabe.
+func TestAntworteFeldFehler_NenntDasFeld(t *testing.T) {
+	rec := httptest.NewRecorder()
+	AntworteFeldFehler(rec, http.StatusConflict, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits")
+
+	var gelesen map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &gelesen); err != nil {
+		t.Fatalf("Fehler-Body ist kein JSON: %q (%v)", rec.Body.String(), err)
+	}
+	want := map[string]string{"error": "Ein Konto mit dieser E-Mail-Adresse gibt es bereits", "feld": "email"}
+	if diff := cmp.Diff(want, gelesen); diff != "" {
+		t.Errorf("AntworteFeldFehler: Rumpf weicht ab (-erwartet +bekommen):\n%s", diff)
+	}
+	if rec.Code != http.StatusConflict {
+		t.Errorf("AntworteFeldFehler: Status %d, erwartet %d", rec.Code, http.StatusConflict)
+	}
+
+	rec = httptest.NewRecorder()
+	AntworteFeldFehler(rec, http.StatusInternalServerError, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits")
+	if meldung := leseFehlermeldung(t, rec.Body.String()); meldung != meldungInternerFehler {
+		t.Errorf("AntworteFeldFehler(500) = %q, erwartet %q", meldung, meldungInternerFehler)
 	}
 }

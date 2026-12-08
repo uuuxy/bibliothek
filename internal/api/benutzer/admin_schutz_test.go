@@ -10,6 +10,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/tuertest"
 )
 
 // eskalationsAttrappe erfüllt kontoPflege und beantwortet die Fragen so, wie die Trennung der
@@ -287,25 +288,26 @@ func TestSchutzregelnBeiEinzelnenFeldern(t *testing.T) {
 		aufruferRolle auth.Rolle
 		status        int
 		geschrieben   bool
+		feld          string
 	}{
 		{"das eigene Konto abschalten", map[string]string{"mitarbeiter-1": "MITARBEITER"},
-			"mitarbeiter-1", `{"aktiv":false}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false},
+			"mitarbeiter-1", `{"aktiv":false}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false, "aktiv"},
 		{"sich selbst zum Administrator machen", map[string]string{"mitarbeiter-1": "MITARBEITER"},
-			"mitarbeiter-1", `{"rolle":"admin"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false},
+			"mitarbeiter-1", `{"rolle":"admin"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false, "rolle"},
 		{"den eigenen Namen ändern", map[string]string{"mitarbeiter-1": "MITARBEITER"},
-			"mitarbeiter-1", `{"vorname":"Max"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusOK, true},
+			"mitarbeiter-1", `{"vorname":"Max"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusOK, true, ""},
 		{"den Namen eines Administrators ändern, ohne einer zu sein", map[string]string{"chef-1": "ADMIN"},
-			"chef-1", `{"vorname":"Max"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false},
+			"chef-1", `{"vorname":"Max"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false, ""},
 		{"die Adresse eines Administrators ändern, ohne einer zu sein", map[string]string{"chef-1": "ADMIN"},
-			"chef-1", `{"email":"ich@schule.de"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false},
+			"chef-1", `{"email":"ich@schule.de"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false, ""},
 		{"einen anderen zum Administrator machen, ohne einer zu sein", map[string]string{"kollege-1": "HELFER"},
-			"kollege-1", `{"rolle":"admin"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false},
+			"kollege-1", `{"rolle":"admin"}`, "mitarbeiter-1", auth.RolleMitarbeiter, http.StatusForbidden, false, "rolle"},
 		{"als Administrator eine Rolle vergeben", map[string]string{"kollege-1": "HELFER"},
-			"kollege-1", `{"rolle":"admin"}`, "chef-1", auth.RolleAdmin, http.StatusOK, true},
+			"kollege-1", `{"rolle":"admin"}`, "chef-1", auth.RolleAdmin, http.StatusOK, true, ""},
 		{"ein Rumpf ohne Feld schreibt nichts", map[string]string{"kollege-1": "HELFER"},
-			"kollege-1", `{}`, "chef-1", auth.RolleAdmin, http.StatusOK, false},
+			"kollege-1", `{}`, "chef-1", auth.RolleAdmin, http.StatusOK, false, ""},
 		{"ein Rumpf ohne Feld an ein unbekanntes Konto", map[string]string{},
-			"niemand-1", `{}`, "chef-1", auth.RolleAdmin, http.StatusNotFound, false},
+			"niemand-1", `{}`, "chef-1", auth.RolleAdmin, http.StatusNotFound, false, ""},
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
@@ -321,6 +323,11 @@ func TestSchutzregelnBeiEinzelnenFeldern(t *testing.T) {
 			}
 			if repo.geaendert != f.geschrieben {
 				t.Errorf("geschrieben = %v, erwartet %v", repo.geaendert, f.geschrieben)
+			}
+			if f.status >= http.StatusBadRequest {
+				if feld := tuertest.FehlerFeld(t, w); feld != f.feld {
+					t.Errorf("Feld der Ablehnung %q, erwartet %q", feld, f.feld)
+				}
 			}
 		})
 	}

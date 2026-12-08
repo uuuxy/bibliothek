@@ -9,6 +9,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/tuertest"
 
 	"github.com/google/go-cmp/cmp"
 )
@@ -43,13 +44,14 @@ func TestKontoAnlegen_Anmeldeverfahren(t *testing.T) {
 		status          int
 		verfahren       string
 		kennung         string
+		feld            string
 	}{
 		{name: "ohne Angabe IMAP", zusatz: ``, status: http.StatusOK, verfahren: "imap"},
 		{name: "LDAP mit Kennung", zusatz: `,"anmeldeverfahren":"LDAP","ldap_kennung":"  mmueller "`, status: http.StatusOK, verfahren: "ldap", kennung: "mmueller"},
 		{name: "IMAP verwirft eine Kennung", zusatz: `,"anmeldeverfahren":"imap","ldap_kennung":"rest"`, status: http.StatusOK, verfahren: "imap"},
-		{name: "LDAP ohne Kennung", zusatz: `,"anmeldeverfahren":"ldap","ldap_kennung":" "`, status: http.StatusBadRequest},
-		{name: "unbekanntes Verfahren", zusatz: `,"anmeldeverfahren":"kerberos"`, status: http.StatusBadRequest},
-		{name: "Kennung vergeben", zusatz: `,"anmeldeverfahren":"ldap","ldap_kennung":"mmueller"`, kennungVergeben: true, status: http.StatusBadRequest},
+		{name: "LDAP ohne Kennung", zusatz: `,"anmeldeverfahren":"ldap","ldap_kennung":" "`, status: http.StatusBadRequest, feld: "ldap_kennung"},
+		{name: "unbekanntes Verfahren", zusatz: `,"anmeldeverfahren":"kerberos"`, status: http.StatusBadRequest, feld: "anmeldeverfahren"},
+		{name: "Kennung vergeben", zusatz: `,"anmeldeverfahren":"ldap","ldap_kennung":"mmueller"`, kennungVergeben: true, status: http.StatusBadRequest, feld: "ldap_kennung"},
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
@@ -63,6 +65,9 @@ func TestKontoAnlegen_Anmeldeverfahren(t *testing.T) {
 				t.Fatalf("KontoAnlegen: Status %d, erwartet %d (%s)", w.Code, f.status, w.Body.String())
 			}
 			if f.status != http.StatusOK {
+				if feld := tuertest.FehlerFeld(t, w); feld != f.feld {
+					t.Errorf("KontoAnlegen: Feld der Ablehnung %q, erwartet %q", feld, f.feld)
+				}
 				if repo.neu != nil {
 					t.Error("KontoAnlegen hat trotz Ablehnung angelegt")
 				}
@@ -152,6 +157,9 @@ func TestKontoAendern_EigenesAnmeldeverfahrenNichtSelbst(t *testing.T) {
 
 		if w.Code != http.StatusForbidden {
 			t.Errorf("KontoAendern(%s) am eigenen Konto: Status %d, erwartet 403", rumpf, w.Code)
+		}
+		if feld := tuertest.FehlerFeld(t, w); feld != "anmeldeverfahren" {
+			t.Errorf("KontoAendern(%s) am eigenen Konto: Feld der Ablehnung %q, erwartet anmeldeverfahren", rumpf, feld)
 		}
 		if repo.aenderung != nil {
 			t.Errorf("KontoAendern(%s) hat am eigenen Konto geschrieben", rumpf)

@@ -13,7 +13,7 @@ const zeige = (formular, speichereKonto = () => {}) =>
 			istAenderung: false,
 			formular,
 			speichert: false,
-			fehler: null,
+			feldFehler: null,
 			speichereKonto
 		}
 	});
