@@ -117,7 +117,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'create_reservations',
 				label: 'Mein Portal nutzen',
-				desc: 'Öffnet den Menüpunkt „Mein Portal“: Klassensätze reservieren und Probleme melden, die Klassensätze der Klassen, den LMF-Plan und die Schulbücher ansehen. Öffnet keine Schülerdaten, das Portal sucht über den öffentlichen OPAC.'
+				desc: 'Öffnet den Menüpunkt „Mein Portal“: Klassensätze reservieren und Probleme melden, die Klassensätze der Klassen, den LMF-Plan und die Schulbücher ansehen. Öffnet keine Schülerdaten, das Portal sucht im Katalog des Kollegiums ohne Ausleih- und Personendaten.'
 			},
 			{
 				key: 'manage_vormerkungen',

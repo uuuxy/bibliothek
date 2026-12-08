@@ -2501,7 +2501,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | --------------- | --------------------------------- | --------------------------------------------------- | ------------------------------------------------ |
 | Admin           | Admin                             | Uneingeschränkt                                     | alle                                             |
 | Leitung         | Admin                             | Führt die Bibliothek ohne Systempflege              | Admin ohne `manage_users`, `manage_settings`     |
-| Mitarbeiter     | Admin                             | Tagesgeschäft                                       | Fachrechte ohne „System“ und „Mein Portal“       |
+| Mitarbeiter     | Admin                             | Tagesgeschäft                                       | Fachrechte ohne „Mein Portal“; von „System“ nur „LUSD & Versetzung“ und „Lieferanten“ |
 | Helfer          | Admin                             | Theke und Katalog lesen                             | `perform_actions`, `view_books`                  |
 | Kollegium       | niemand, Grundzustand             | Eigenes Portal                                      | `create_reservations`                            |
 

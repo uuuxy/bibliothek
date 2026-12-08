@@ -953,7 +953,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Jahr, und sie bestimmen nicht, wie das Programm arbeitet. Im täglichen Weg fehlen sie nicht: Eine
   Signatur und ein Schlagwort entstehen am Buch und bei der Bestellung, und „Suche & Filter“ findet die
   Bücher einer Signatur. Wer Bücher nur ansehen darf (Helfer), hat den Punkt nicht; wer sie nur pflegen
-  darf (`edit_books` ohne `view_books`), sieht nur die Schlagworte, denn Fächer und die Bücher einer
+  darf (`edit_systematik` ohne `view_books`), sieht nur die Schlagworte, denn Fächer und die Bücher einer
   Signatur liest der Server nur mit `view_books`. Eine Signatur umbenennen oder löschen und ein Fach von
   Hand anlegen, umbenennen oder löschen geht nur dort. Belegt: `menue.test.js`, `Systematik.test.js`,
   `Medienkatalog.test.js`, `frontend/e2e/signaturen.spec.js`, `frontend/e2e/rundgang-rechte.spec.js`.

@@ -202,6 +202,37 @@ describe('Wer findet was in der Hilfe', () => {
 		expect(eintraege(abWerk('HELFER'))).toEqual([]);
 	});
 
+	// Ein Eintrag zeigt sich mit dem Recht des Knopfs oder Menüpunkts, den er nennt, nicht mit dem
+	// eines Nachbarn: Listenimport und Export hängen an import_export_books, „Systematik &
+	// Schlagworte“ an edit_systematik, „Signatur anlegen“ an edit_books, die Suche unter
+	// Bestellungen an create_orders.
+	it('ein Eintrag folgt dem Recht dessen, was er beschreibt', () => {
+		/** @param {string[]} permissions @param {string} blatt */
+		const namen = (permissions, blatt) =>
+			sichtbareKapitel({ rolle: 'helfer', permissions })
+				.flatMap((k) => k.blaetter)
+				.find((b) => b.titel === blatt)
+				?.eintraege.map((e) => e.name) ?? [];
+		expect(namen(['import_export_books'], 'Datenverwaltung')).toEqual(
+			expect.arrayContaining([
+				'Listenimport nach ISBN und Stückzahl',
+				'Katalog als CSV herunterladen'
+			])
+		);
+		expect(namen(['edit_systematik', 'view_books'], 'Signaturen')).not.toContain(
+			'Signatur anlegen'
+		);
+		expect(namen(['edit_systematik', 'view_books', 'edit_books'], 'Signaturen')).toContain(
+			'Signatur anlegen'
+		);
+		const suche = 'Wo finde ich welche Suche?';
+		expect(namen(abWerk('MITARBEITER').permissions, suche)).not.toContain(
+			'Systematik & Schlagworte'
+		);
+		expect(namen(['view_orders'], suche)).not.toContain('Bestellungen');
+		expect(namen(['view_orders', 'create_orders'], suche)).toContain('Bestellungen');
+	});
+
 	it('Hinweis und Blatt zum Scanner findet, wer scannen kann, die Lehrkraft im Portal nicht', () => {
 		/** @param {any} b */
 		const start = (b) => sichtbareKapitel(b).find((k) => k.id === 'start');
