@@ -817,12 +817,12 @@
 				"blick": 92.58
 			},
 			"s1": {
-				"x": 7.17,
+				"x": 12.19,
 				"y": 34.24,
-				"b": 65.7,
+				"b": 60.68,
 				"h": 5.45,
 				"rund": 4,
-				"blick": 23.17
+				"blick": 28.19
 			},
 			"s2": {
 				"x": 82.78,
@@ -847,37 +847,37 @@
 		"bilder": ["s-abschliessen-1", "s-abschliessen-2", "s-abschliessen-3", "s-abschliessen-4"],
 		"stellen": {
 			"s0": {
-				"x": 85.21,
-				"y": 29.24,
-				"b": 12.64,
+				"x": 85.13,
+				"y": 24.7,
+				"b": 12.72,
 				"h": 5.45,
 				"rund": 999,
-				"blick": 91.53
+				"blick": 91.49
 			},
 			"s1": {
-				"x": 7.17,
-				"y": 38.18,
-				"b": 62.98,
+				"x": 12.19,
+				"y": 33.64,
+				"b": 57.88,
 				"h": 5.45,
 				"rund": 4,
-				"blick": 23.17
+				"blick": 28.19
 			},
 			"s2": {
-				"x": 80.06,
-				"y": 38.48,
-				"b": 17.79,
+				"x": 79.98,
+				"y": 33.94,
+				"b": 17.87,
 				"h": 4.85,
 				"rund": 999,
-				"blick": 88.96
+				"blick": 88.92
 			}
 		},
 		"staende": [
-			[0, 0, "s0", "Abschließen", "unten"],
+			[0, 0, "s0", "Bereitstellen", "unten"],
 			[1, 1, "s1", "Notiz", "unten"],
-			[2, 2, "s2", "Abschließen & Mail senden", "oben"],
+			[2, 2, "s2", "Bereitstellen & Mail senden", "oben"],
 			[-1, 3, "", "", ""]
 		],
-		"ende": "Die Reservierung ist abgeschlossen."
+		"ende": "Der Klassensatz ist bereitgestellt."
 	},
 	"anmahnen": {
 		"b": 1116,
