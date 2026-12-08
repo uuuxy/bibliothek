@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"bibliothek/internal/api/tuer"
+	"bibliothek/internal/auth"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/tuertest"
 
@@ -61,6 +63,53 @@ func TestAblehnungNenntIhrFeld(t *testing.T) {
 			}
 			if feld := tuertest.FehlerFeld(t, w); feld != f.feld {
 				t.Errorf("Feld der Ablehnung %q, erwartet %q", feld, f.feld)
+			}
+		})
+	}
+}
+
+// Auch die Prüfungen der Türen selbst nennen das Feld: die Regeln der Anfrage (das Format der
+// E-Mail, das der Browser weiter fasst), ein Pflichtfeld aus Leerzeichen, eine unbekannte Rolle
+// und ein unbekannter oder fehlender Bereich.
+func TestKontoTuerNenntDasAbgelehnteFeld(t *testing.T) {
+	const person = `"vorname":"Eva","nachname":"Neu","email":"eva@schule.de","rolle":"mitarbeiter"`
+	faelle := []struct {
+		name, methode, rumpf, feld string
+	}{
+		{"E-Mail ohne Punkt in der Domain, Neuanlage", http.MethodPost,
+			`{"vorname":"Eva","nachname":"Neu","email":"eva@schule","rolle":"mitarbeiter"}`, "email"},
+		{"Vorname aus Leerzeichen, Neuanlage", http.MethodPost,
+			`{"vorname":"   ","nachname":"Neu","email":"eva@schule.de","rolle":"mitarbeiter"}`, "vorname"},
+		{"unbekannte Rolle, Neuanlage", http.MethodPost,
+			`{"vorname":"Eva","nachname":"Neu","email":"eva@schule.de","rolle":"lehrer"}`, "rolle"},
+		{"unbekannter Bereich", http.MethodPost, `{` + person + `,"zustaendig":["keller"]}`, "zustaendig"},
+		{"kein Bereich", http.MethodPost, `{` + person + `,"zustaendig":[]}`, "zustaendig"},
+		{"E-Mail ohne Punkt in der Domain, Änderung", http.MethodPut, `{"email":"eva@schule"}`, "email"},
+		{"Nachname aus Leerzeichen, Änderung", http.MethodPut, `{"nachname":" \t "}`, "nachname"},
+		{"unbekannte Rolle, Änderung", http.MethodPut, `{"rolle":"lehrer"}`, "rolle"},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			repo := &eskalationsAttrappe{rollen: map[string]string{"kollege-1": "KOLLEGIUM"}}
+			srv := &Tueren{Basis: &tuer.Basis{}}
+			req := anfrageAls(t, f.methode, "/api/benutzer/kollege-1", f.rumpf, "admin-1", auth.RolleAdmin)
+			req.SetPathValue("id", "kollege-1")
+			w := httptest.NewRecorder()
+			tuerFuer := map[string]http.HandlerFunc{
+				http.MethodPost: srv.KontoAnlegen(repo),
+				http.MethodPut:  srv.KontoAendern(repo),
+			}
+
+			tuerFuer[f.methode].ServeHTTP(w, req)
+
+			if w.Code != http.StatusBadRequest {
+				t.Fatalf("Status %d, erwartet 400 (Rumpf: %s)", w.Code, w.Body.String())
+			}
+			if feld := tuertest.FehlerFeld(t, w); feld != f.feld {
+				t.Errorf("Feld der Ablehnung %q, erwartet %q (Rumpf: %s)", feld, f.feld, w.Body.String())
+			}
+			if repo.angelegt || repo.geaendert {
+				t.Error("trotz Ablehnung geschrieben")
 			}
 		})
 	}

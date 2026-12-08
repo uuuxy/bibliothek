@@ -70,18 +70,14 @@ func (t *Tueren) legeKontoAn(w http.ResponseWriter, r *http.Request, kontoAbfrag
 		return
 	}
 
-	// `validate:"required"` lässt ein Feld aus Leerzeichen durch; wie beim Ändern
-	// (pruefeGenanntePflichtfelder) zählt es als leer.
-	for _, wert := range []string{req.Vorname, req.Nachname, req.Email, req.Rolle} {
-		if strings.TrimSpace(wert) == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte alle Felder ausfüllen", nil)
-			return
-		}
+	// `validate:"required"` lässt ein Feld aus Leerzeichen durch; es zählt wie beim Ändern als leer.
+	if !pruefeGenanntePflichtfelder(w, &req.Vorname, &req.Nachname, &req.Email, &req.Rolle) {
+		return
 	}
 
 	rolle, bekannt := normalisiereRolle(req.Rolle)
 	if !bekannt {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungRolleUnbekannt, nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "rolle", meldungRolleUnbekannt, nil)
 		return
 	}
 	zustaendig, ok := ordneZustaendig(w, req.Zustaendig)
@@ -183,7 +179,7 @@ func (t *Tueren) aendereKonto(w http.ResponseWriter, r *http.Request, kontoAbfra
 	if !tuer.LeseAnfrageStreng(w, r, &req) {
 		return
 	}
-	if !pruefeGenanntePflichtfelder(w, req) {
+	if !pruefeGenanntePflichtfelder(w, req.Vorname, req.Nachname, req.Email, req.Rolle) {
 		return
 	}
 
@@ -247,12 +243,21 @@ func (a kontoAendernAnfrage) nenntNichts() bool {
 		a.Anmeldeverfahren == nil && a.LDAPKennung == nil && a.Zustaendig == nil
 }
 
-// pruefeGenanntePflichtfelder lehnt ein genanntes, aber leeres Pflichtfeld ab: Vorname,
-// Nachname, E-Mail und Rolle lassen sich ändern, nicht leeren.
-func pruefeGenanntePflichtfelder(w http.ResponseWriter, req kontoAendernAnfrage) bool {
-	for _, wert := range []*string{req.Vorname, req.Nachname, req.Email, req.Rolle} {
-		if wert != nil && strings.TrimSpace(*wert) == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Vorname, Nachname, E-Mail und Rolle dürfen nicht leer sein", nil)
+// pruefeGenanntePflichtfelder lehnt ein genanntes, aber leeres Pflichtfeld ab, auch eins aus
+// Leerzeichen; nil heißt nicht genannt. Vorname, Nachname, E-Mail und Rolle lassen sich ändern,
+// nicht leeren. Die Antwort nennt das Feld, damit der Satz dort steht.
+func pruefeGenanntePflichtfelder(w http.ResponseWriter, vorname, nachname, email, rolle *string) bool {
+	for _, pflicht := range []struct {
+		feld, meldung string
+		wert          *string
+	}{
+		{"vorname", "Bitte einen Vornamen eintragen", vorname},
+		{"nachname", "Bitte einen Nachnamen eintragen", nachname},
+		{"email", "Bitte eine E-Mail-Adresse eintragen", email},
+		{"rolle", "Bitte eine Rolle wählen", rolle},
+	} {
+		if pflicht.wert != nil && strings.TrimSpace(*pflicht.wert) == "" {
+			apierrors.AntworteFeldFehler(w, http.StatusBadRequest, pflicht.feld, pflicht.meldung, nil)
 			return false
 		}
 	}
@@ -307,7 +312,7 @@ func kontoAenderungAus(ctx context.Context, w http.ResponseWriter, kontoAbfragen
 	if req.Rolle != nil {
 		rolle, bekannt := normalisiereRolle(*req.Rolle)
 		if !bekannt {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungRolleUnbekannt, nil)
+			apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "rolle", meldungRolleUnbekannt, nil)
 			return aenderung, false
 		}
 		aenderung.Rolle = &rolle

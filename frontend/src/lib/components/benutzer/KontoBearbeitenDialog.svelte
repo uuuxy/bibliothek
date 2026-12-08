@@ -84,8 +84,16 @@
 	<form onsubmit={pruefeUndSpeichere} use:scanSchutz class="p-6 space-y-4">
 		<Pflichthinweis />
 		<div class="grid grid-cols-2 gap-4">
-			<Feld id="vorname" etikett="Vorname" bind:value={formular.vorname} required />
-			<Feld id="nachname" etikett="Nachname" bind:value={formular.nachname} required />
+			{#each [['vorname', 'Vorname'], ['nachname', 'Nachname']] as [id, etikett] (id)}
+				<Feld
+					{id}
+					{etikett}
+					bind:value={formular[id]}
+					required
+					ungueltig={!!meldungAn(id)}
+					hint={meldungAn(id)}
+				/>
+			{/each}
 		</div>
 		<!-- M3, Text fields: „replace supporting text with error text“. -->
 		<Feld

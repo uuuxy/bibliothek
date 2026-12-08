@@ -327,7 +327,7 @@ func TestStufeDerFehlerantwort(t *testing.T) {
 // Eine neutrale Meldung nennt keins: Sie sagt nichts über die Angabe.
 func TestAntworteFeldFehler_NenntDasFeld(t *testing.T) {
 	rec := httptest.NewRecorder()
-	AntworteFeldFehler(rec, http.StatusConflict, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits")
+	AntworteFeldFehler(rec, http.StatusConflict, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits", nil)
 
 	var gelesen map[string]string
 	if err := json.Unmarshal(rec.Body.Bytes(), &gelesen); err != nil {
@@ -342,7 +342,7 @@ func TestAntworteFeldFehler_NenntDasFeld(t *testing.T) {
 	}
 
 	rec = httptest.NewRecorder()
-	AntworteFeldFehler(rec, http.StatusInternalServerError, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits")
+	AntworteFeldFehler(rec, http.StatusInternalServerError, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits", nil)
 	if meldung := leseFehlermeldung(t, rec.Body.String()); meldung != meldungInternerFehler {
 		t.Errorf("AntworteFeldFehler(500) = %q, erwartet %q", meldung, meldungInternerFehler)
 	}
