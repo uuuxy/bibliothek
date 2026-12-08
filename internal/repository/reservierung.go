@@ -108,8 +108,8 @@ func (a *ReservierungsAbfragen) LegeAn(ctx context.Context, titelID, klasse stri
 }
 
 // LadeAlle liefert die Reservierungen aus den Bereichen des Kontos kontoID: die offenen in der
-// Reihenfolge der Warteschlange (die älteste zuerst), dahinter die erledigten, die neuesten
-// zuerst.
+// Reihenfolge der Warteschlange (die älteste zuerst), dahinter die erledigten, die zuletzt
+// bereitgestellte zuerst; alte ohne Zeitpunkt des Bereitstellens stehen am Ende.
 func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context, kontoID string) ([]Reservierung, error) {
 	// Verfuegbar zählt wie der Katalog: ausleihbar, nicht ausgesondert, keine offene Ausleihe.
 	//
@@ -137,6 +137,7 @@ func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context, kontoID string) ([
 		) v
 		WHERE `+sqlKontoSiehtTitel("t", "$1")+`
 		ORDER BY r.erledigt ASC,
+		         CASE WHEN r.erledigt THEN r.erledigt_am END DESC NULLS LAST,
 		         CASE WHEN r.erledigt THEN r.erstellt_am END DESC,
 		         CASE WHEN NOT r.erledigt THEN r.erstellt_am END ASC
 	`, kontoID)

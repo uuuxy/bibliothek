@@ -82,7 +82,7 @@
 			// Kein Reload: Die Zeile wandert lokal samt Notiz in „Zuletzt bereitgestellt".
 			// Vorher wurde sie entfernt — die Zusage war bis zum nächsten Laden unauffindbar.
 			const heute = new Date().toLocaleDateString('de-DE', { dateStyle: 'medium' });
-			reservierungen.aendere(id, {
+			reservierungen.stelleBereit(id, {
 				erledigt: true,
 				erledigt_notiz: notizText,
 				erledigt_am: heute

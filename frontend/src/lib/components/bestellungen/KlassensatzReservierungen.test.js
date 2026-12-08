@@ -129,6 +129,47 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		expect(await screen.findByText(/Notiz: „24 von 25"/)).toBeTruthy();
 	});
 
+	// „Zuletzt bereitgestellt“ nennt das zuletzt Bereitgestellte zuerst, wie der Server nach dem
+	// Neuladen, auch wenn es die ältere Anfrage war.
+	it('stellt das zuletzt Bereitgestellte an den Anfang', async () => {
+		const zeilen = [
+			{ ...ZEILE, id: 'r1', klasse: '07A' },
+			{ ...ZEILE, id: 'r2', klasse: '08B', erstellt_am: '2026-10-02T08:00:00Z' },
+			{ ...ZEILE, id: 'r0', klasse: '05C', erledigt: true, erledigt_am: '01.10.2026' }
+		];
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockImplementation(
+			/** @type {any} */ (
+				async (/** @type {string} */ url) => ({
+					ok: true,
+					status: 200,
+					json: async () => (String(url).endsWith('/erledigen') ? { mail: 'versendet' } : zeilen)
+				})
+			)
+		);
+		const screen = render(KlassensatzReservierungen);
+		for (const [klasse, zahl] of [
+			['07A', 2],
+			['08B', 3]
+		]) {
+			const li = /** @type {HTMLElement} */ (
+				(await screen.findByText(`Klasse ${klasse}`)).closest('li')
+			);
+			await fireEvent.click(within(li).getByRole('button', { name: 'Bereitstellen' }));
+			await fireEvent.click(screen.getByRole('button', { name: 'Bereitstellen & Mail senden' }));
+			await screen.findByRole('button', { name: `Zuletzt bereitgestellt: ${zahl}` });
+		}
+		await fireEvent.click(screen.getByRole('button', { name: /^Zuletzt bereitgestellt/ }));
+		const abschnitt = /** @type {HTMLElement} */ (
+			document.getElementById('klassensatz-bereitgestellt')
+		);
+		expect(
+			within(abschnitt)
+				.getAllByText(/^Klasse /)
+				.map((e) => e.textContent)
+		).toEqual(['Klasse 08B', 'Klasse 07A', 'Klasse 05C']);
+	});
+
 	// Reservieren sperrt nichts: Die zweite Reservierung desselben Titels bekommt, was nach der
 	// ersten im Regal bleibt, wie die Lehrkraft es im Portal liest.
 	it('zieht am Chip die Reservierungen desselben Titels davor ab', async () => {

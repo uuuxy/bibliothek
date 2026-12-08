@@ -53,9 +53,15 @@ export function erzeugeKlassensatzListe() {
 		entferne(id) {
 			liste = liste.filter((/** @type {any} */ r) => r.id !== id);
 		},
-		/** @param {string} id @param {Record<string, any>} felder */
-		aendere(id, felder) {
-			liste = liste.map((/** @type {any} */ r) => (r.id === id ? { ...r, ...felder } : r));
+		/**
+		 * Die Zeile rückt mit ihren neuen Feldern an den Anfang: „Zuletzt bereitgestellt“ nennt
+		 * das zuletzt Bereitgestellte zuerst, wie der Server nach dem Neuladen.
+		 * @param {string} id @param {Record<string, any>} felder
+		 */
+		stelleBereit(id, felder) {
+			const r = liste.find((/** @type {any} */ x) => x.id === id);
+			if (!r) return;
+			liste = [{ ...r, ...felder }, ...liste.filter((/** @type {any} */ x) => x.id !== id)];
 		}
 	});
 }
