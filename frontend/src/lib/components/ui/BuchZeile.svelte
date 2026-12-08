@@ -1,8 +1,9 @@
 <script module>
 	// Was unter einer wählbaren Zeile steht und zu ihr gehört (bestellungen/NotizZeile), reicht wie
-	// sie 16 px über die Liste hinaus und rückt bis zum Text ein: Rand 16, Kästchen in seiner
-	// Schicht 40, Bild 40, dazwischen je 16 px.
-	export const UNTER_WAEHLBARER_ZEILE = '-mx-4 pr-4 pl-32';
+	// sie 16 px über die Liste hinaus und rückt ab sm bis zum Text ein: Rand 16, Kästchen in seiner
+	// Schicht 40, Bild 40, dazwischen je 16 px. Schmaler nimmt es die ganze Zeile; unter dem Text
+	// blieben bei 390 px 182 px, zu wenig für „Bereitstellen & Mail senden“ in einer Zeile.
+	export const UNTER_WAEHLBARER_ZEILE = '-mx-4 pr-4 pl-4 sm:pl-32';
 </script>
 
 <script>
