@@ -6,7 +6,8 @@ import {
 	seedSQL,
 	uniqueSuffix,
 	menuepunkt,
-	raeumtNachJedemFallAuf
+	raeumtNachJedemFallAuf,
+	imFenster
 } from './helpers.js';
 
 const angelegt = raeumtNachJedemFallAuf(test);
@@ -96,6 +97,15 @@ test('Gesperrter Schüler: nur Aufheben, dann geht das Buch raus', async ({ page
 	const { bookTitle, dialog } = await openBlockedStudent(page, uniqueSuffix(), 'von-hand');
 
 	await expect(dialog.getByRole('button', { name: /Einmalig ignorieren/ })).toHaveCount(0);
+
+	// In einem niedrigen Fenster rollt die Karte wie ui/Dialog: Kein Knopf liegt außerhalb.
+	await page.setViewportSize({ width: 1280, height: 260 });
+	expect(await imFenster(dialog), 'Karte im niedrigen Fenster').toBe(true);
+	const abbrechen = dialog.getByRole('button', { name: 'Abbrechen' });
+	await abbrechen.scrollIntoViewIfNeeded();
+	expect(await imFenster(abbrechen), '„Abbrechen“ im niedrigen Fenster').toBe(true);
+	await page.setViewportSize({ width: 1280, height: 720 });
+
 	await dialog.getByRole('button', { name: 'Sperre aufheben' }).click();
 	await expect(page.getByRole('heading', { name: 'Ausleihe blockiert' })).not.toBeVisible();
 

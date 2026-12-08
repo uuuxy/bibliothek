@@ -6,7 +6,8 @@ import {
 	seedSQL,
 	querySQL,
 	uniqueSuffix,
-	scanneWieScanner
+	scanneWieScanner,
+	imFenster
 } from './helpers.js';
 
 /**
@@ -320,6 +321,14 @@ test('Ein Scan bei offenem Vormerk-Hinweis lässt ihn stehen und wird nicht gebu
 		const vorgemerkt = hinweis.getByRole('heading', { name: 'Achtung! Vorgemerkt!' });
 		await expect(vorgemerkt).toBeVisible();
 		expect(ausleihen(buch.x), 'das vorgemerkte Buch ist zurück').toBe('1/0');
+
+		// In einem niedrigen Fenster rollt die Karte wie ui/Dialog: „Verstanden“ bleibt erreichbar.
+		await page.setViewportSize({ width: 1280, height: 260 });
+		expect(await imFenster(hinweis), 'Karte im niedrigen Fenster').toBe(true);
+		const verstanden = hinweis.getByRole('button', { name: 'Verstanden' });
+		await verstanden.scrollIntoViewIfNeeded();
+		expect(await imFenster(verstanden), '„Verstanden“ im niedrigen Fenster').toBe(true);
+		await page.setViewportSize({ width: 1280, height: 720 });
 
 		// Das Enter des nächsten Scans träfe „Verstanden", und das vorgemerkte Buch ginge ins Regal.
 		await scanneWieScanner(page, buch.y);
