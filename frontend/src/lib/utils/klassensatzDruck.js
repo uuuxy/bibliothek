@@ -5,6 +5,7 @@
 
 import { baueListenDruckHtml } from './listenDruck.js';
 import { formatDatum } from './format.js';
+import { baueZettelDruckHtml, werUndWann } from './zettelDruck.js';
 
 /**
  * @param {any[]} offene Die offenen Reservierungen in der Reihenfolge der Liste; `erstellt_am`
@@ -43,3 +44,29 @@ export function baueKlassensatzDruckHtml(offene, jetzt = new Date()) {
 		])
 	});
 }
+
+/**
+ * Je markierte Reservierung ein Blatt für den zurückgelegten Stapel, oben die Klasse.
+ * @param {any[]} markierte in der Reihenfolge der Liste
+ * @returns {string} Vollständiges HTML-Dokument
+ */
+export function baueKlassensatzZettelHtml(markierte) {
+	return baueZettelDruckHtml({
+		fenstertitel: 'Klassensatz-Reservierungen',
+		zettel: markierte.map((r) => ({
+			gross: `Klasse ${r.klasse ?? ''}`,
+			titel: r.titel_name ?? '',
+			zeilen: [
+				`${r.anzahl} ${r.anzahl === 1 ? 'Exemplar' : 'Exemplare'}`,
+				werUndWann('Angefragt', r.angefordert_von, r.erstellt_am),
+				r.notiz ? `„${r.notiz}“` : ''
+			]
+		}))
+	});
+}
+
+/** Beide Drucke der Liste, für bestellungen/druckAuswahl. */
+export const KLASSENSATZ_DRUCK = {
+	liste: baueKlassensatzDruckHtml,
+	zettel: baueKlassensatzZettelHtml
+};

@@ -17,26 +17,21 @@
 	import { formatDatum } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
-	import { baueMeldungenDruckHtml } from '../../utils/meldungenDruck.js';
-	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+	import { MELDUNGEN_DRUCK } from '../../utils/meldungenDruck.js';
+	import { erzeugeAnliegenListe } from './anliegenListe.svelte.js';
+	import { erzeugeDruckAuswahl } from './druckAuswahl.svelte.js';
+	import ZettelLeiste from './ZettelLeiste.svelte';
 
 	// Die Tür verlangt handle_requests; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_requests'));
 
-	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
-	function drucken() {
-		if (!druckeDokument(baueMeldungenDruckHtml(anliegen)))
-			snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
-	}
-
 	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string }} Anliegen */
 
-	/** @type {Anliegen[]} */
-	let anliegen = $state([]);
-	let laedt = $state(true);
-	/** Leer heißt leer — ein Ladefehler heißt Ladefehler. */
-	let ladefehler = $state('');
+	// Laden, Ladezustand und Ladefehler liegen in anliegenListe.svelte.js (Größen-Ratsche).
+	const anliegen = erzeugeAnliegenListe();
+	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
+	const druck = erzeugeDruckAuswahl(() => anliegen.liste, MELDUNGEN_DRUCK);
 	/** @type {string | null} */
 	let confirmingId = $state(null);
 	/** @type {string | null} */
@@ -47,31 +42,12 @@
 	// Die Meldungen tragen keine Zwischenüberschrift: Sie stünde direkt unter der der Seite.
 	const abschnitte = $derived(
 		[
-			{ titel: '', liste: anliegen.filter((a) => a.art === 'meldung') },
-			{ titel: 'Wünsche', liste: anliegen.filter((a) => a.art !== 'meldung') }
+			{ titel: '', liste: anliegen.liste.filter((a) => a.art === 'meldung') },
+			{ titel: 'Wünsche', liste: anliegen.liste.filter((a) => a.art !== 'meldung') }
 		].filter((g) => g.liste.length > 0)
 	);
 
-	async function ladeAnliegen() {
-		laedt = true;
-		try {
-			const res = await apiFetch('/api/anliegen/offen');
-			if (res.ok) {
-				anliegen = (await res.json()) || [];
-				ladefehler = '';
-			} else {
-				anliegen = [];
-				ladefehler = await leseApiFehler(res);
-			}
-		} catch {
-			anliegen = [];
-			ladefehler = 'Die Meldungen konnten nicht geladen werden: Server nicht erreichbar';
-		} finally {
-			laedt = false;
-		}
-	}
-
-	onMount(ladeAnliegen);
+	onMount(anliegen.laden);
 
 	/** @param {string} id */
 	function requestConfirm(id) {
@@ -92,7 +68,7 @@
 			});
 			if (res.status === 404) {
 				// Bereits von einem anderen Arbeitsplatz abgehakt — keine zweite Mail.
-				anliegen = anliegen.filter((a) => a.id !== id);
+				anliegen.entferne(id);
 				if (confirmingId === id) confirmingId = null;
 				uiStore.fetchOffeneAnliegen();
 				snackbars.addToast('Meldung war bereits erledigt', 'success');
@@ -100,7 +76,7 @@
 			}
 			if (!res.ok)
 				throw new Error(await leseApiFehler(res, 'Meldung konnte nicht abgehakt werden'));
-			anliegen = anliegen.filter((a) => a.id !== id);
+			anliegen.entferne(id);
 			if (confirmingId === id) confirmingId = null;
 			uiStore.fetchOffeneAnliegen();
 			// Der Server meldet, ob die Benachrichtigung wirklich raus ist — ein
@@ -134,6 +110,7 @@
 		klasse={a.klasse}
 		neben={[a.von, formatDatum(a.erstellt_am)].filter(Boolean).join(' · ')}
 		notiz={a.kommentar ?? ''}
+		auswahl={druck.zeile(a.id, a.klasse ? `${a.titel_text} für Klasse ${a.klasse}` : a.titel_text)}
 		art={a.art === 'wunsch'
 			? { text: 'Wunsch', ton: 'neutral' }
 			: { text: 'Meldung', ton: 'fehler' }}
@@ -169,17 +146,21 @@
 			Meldungen der Lehrkräfte aus dem Kollegiums-Portal, je die ältesten zuerst. „Abhaken" schließt
 			die Meldung ab und schickt der Lehrkraft eine Mail, mit deiner Notiz, wenn du eine schreibst.
 		</p>
-		<Button variant="secondary" onclick={drucken} disabled={anliegen.length === 0}>
+		<Button variant="secondary" onclick={druck.druckeListe} disabled={druck.leer}>
 			<Icon name="print" />
 			Liste drucken
 		</Button>
 	</div>
 
-	{#if laedt}
+	{#if anliegen.laedt}
 		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
-	{:else if ladefehler}
-		<LadeFehler onerneut={ladeAnliegen} titel="Meldungen nicht geladen" text={ladefehler} />
-	{:else if anliegen.length === 0}
+	{:else if anliegen.ladefehler}
+		<LadeFehler
+			onerneut={anliegen.laden}
+			titel="Meldungen nicht geladen"
+			text={anliegen.ladefehler}
+		/>
+	{:else if anliegen.liste.length === 0}
 		<SuchZustand symbol="inbox" titel="Keine offenen Meldungen" />
 	{:else}
 		<!-- M3 Lists: Ein Abstand trennt die Gruppen, die Linien nur die Zeilen einer Gruppe. -->
@@ -196,4 +177,5 @@
 			</section>
 		{/each}
 	{/if}
+	<ZettelLeiste {druck} beschriftung="Aktionen für die ausgewählten Meldungen" />
 </div>

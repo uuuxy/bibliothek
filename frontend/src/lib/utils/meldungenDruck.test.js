@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { baueMeldungenDruckHtml } from './meldungenDruck.js';
+import { baueMeldungenDruckHtml, baueMeldungenZettelHtml } from './meldungenDruck.js';
 
 // Die Nutzlast steht in jedem Feld, das aus Daten stammt: Ein Test, der nur den Titel vergiftet,
 // bliebe grün, wenn eine spätere Spalte unmaskiert einginge.
@@ -69,5 +69,28 @@ describe('baueMeldungenDruckHtml', () => {
 	it('ohne Wünsche steht keine leere Überschrift da', () => {
 		const html = baueMeldungenDruckHtml([{ art: 'meldung', titel_text: 'Natura 7' }], TAG);
 		expect(html).not.toContain('class="gruppe"');
+	});
+});
+
+describe('baueMeldungenZettelHtml', () => {
+	it('druckt je Meldung ein Blatt, oben die Klasse, ohne Klasse, wer gemeldet hat', () => {
+		const html = baueMeldungenZettelHtml([
+			{
+				art: 'meldung',
+				titel_text: 'Natura 7',
+				klasse: '07A',
+				von: 'Frau Muster',
+				kommentar: 'fünf fehlen',
+				erstellt_am: '2026-12-01T08:00:00Z'
+			},
+			{ art: 'wunsch', titel_text: 'Atlas', klasse: '', von: 'Herr Beispiel', erstellt_am: '' }
+		]);
+
+		expect(html.match(/<section>/g)).toHaveLength(2);
+		expect(html).toContain('<h1>Klasse 07A</h1>');
+		expect(html).toContain('<p>Gemeldet von Frau Muster am 01.12.2026</p>');
+		expect(html).toContain('<p>„fünf fehlen“</p>');
+		expect(html).toContain('<h1>Herr Beispiel</h1>');
+		expect(html).toContain('<p>Gemeldet von Herr Beispiel</p>');
 	});
 });

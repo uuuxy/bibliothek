@@ -1,7 +1,8 @@
 <script module>
-	// Wo der Text beginnt: 40 px Bild und 16 px Abstand. Was unter der Zeile steht und zu ihr gehört,
-	// rückt ebenso weit ein (bestellungen/NotizZeile).
-	export const TEXTBEGINN = 'pl-14';
+	// Was unter einer wählbaren Zeile steht und zu ihr gehört (bestellungen/NotizZeile), reicht wie
+	// sie 16 px über die Liste hinaus und rückt bis zum Text ein: Rand 16, Kästchen in seiner
+	// Schicht 40, Bild 40, dazwischen je 16 px.
+	export const UNTER_WAEHLBARER_ZEILE = '-mx-4 pr-4 pl-32';
 </script>
 
 <script>
@@ -36,11 +37,17 @@
 	 * @prop {{ text: string, ton?: string }} [art] - Chip an der Headline (Wunsch / Meldung)
 	 * @prop {number} [anzahl]
 	 * @prop {import('svelte').Snippet} [aktion]
+	 * @prop {{ gewaehlt: boolean, etikett: string, onumschalten: () => void }} [auswahl] - ein
+	 *   Kästchen vorn (M3 Lists: „Position controls at the leading or trailing end", vorn wie in den
+	 *   Tabellen). Gewählt trägt die ganze Zeile `secondary-container` („The selected state applies
+	 *   to the entire list item"); die Zeile reicht dafür 16 px über die Liste hinaus, der Text
+	 *   bleibt bündig mit der Überschrift.
 	 */
+	import Kaestchen from './Kaestchen.svelte';
 	import StatusChip from './StatusChip.svelte';
 	import ZeilenBild from './ZeilenBild.svelte';
 
-	/** @type {{ titel: string, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet }} */
+	/** @type {{ titel: string, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet, auswahl?: { gewaehlt: boolean, etikett: string, onumschalten: () => void } }} */
 	let {
 		titel,
 		vorsatz = '',
@@ -53,14 +60,28 @@
 		chip = undefined,
 		art = undefined,
 		anzahl = undefined,
-		aktion = undefined
+		aktion = undefined,
+		auswahl = undefined
 	} = $props();
 
 	const rest = $derived([neben, notiz ? `„${notiz}"` : ''].filter(Boolean).join(' · '));
 </script>
 
-<li class="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
+<li
+	class="flex flex-wrap items-start gap-x-4 gap-y-2 py-3 {auswahl
+		? '-mx-4 px-4'
+		: ''} {auswahl?.gewaehlt ? 'bg-secondary-container' : ''}"
+>
 	<div class="flex min-w-0 grow basis-80 items-start gap-4">
+		{#if auswahl}
+			<div class="flex min-h-14 w-10 shrink-0 items-center justify-center">
+				<Kaestchen
+					checked={auswahl.gewaehlt}
+					onchange={auswahl.onumschalten}
+					aria-label={auswahl.etikett}
+				/>
+			</div>
+		{/if}
 		<div class="w-10 shrink-0">
 			<ZeilenBild {titel} {coverUrl} {isbn} symbol={ohneBuch ? 'menu_book' : ''} />
 		</div>

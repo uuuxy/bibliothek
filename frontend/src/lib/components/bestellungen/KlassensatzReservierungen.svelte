@@ -23,23 +23,20 @@
 	import Icon from '../ui/Icon.svelte';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
-	import { baueKlassensatzDruckHtml } from '../../utils/klassensatzDruck.js';
-	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+	import { KLASSENSATZ_DRUCK } from '../../utils/klassensatzDruck.js';
+	import { erzeugeDruckAuswahl } from './druckAuswahl.svelte.js';
+	import ZettelLeiste from './ZettelLeiste.svelte';
 
 	// Die Tür verlangt handle_requests; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_requests'));
 
-	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
-	function drucken() {
-		if (!druckeDokument(baueKlassensatzDruckHtml(reservierungen.offene)))
-			snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
-	}
-
 	/** @typedef {{ id: string, titel_name: string, isbn?: string, cover_url?: string, klasse: string, anzahl: number, verfuegbar: number, notiz?: string, angefordert_von?: string, erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string, erstellt_am: string }} KlassensatzReservierung */
 
 	// Laden, Ladezustand und Ladefehler liegen in klassensatzListe.svelte.js (Größen-Ratsche).
 	const reservierungen = erzeugeKlassensatzListe();
+	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
+	const druck = erzeugeDruckAuswahl(() => reservierungen.offene, KLASSENSATZ_DRUCK);
 	/** @type {string | null} */
 	let confirmingId = $state(null);
 	/** @type {string | null} */
@@ -123,6 +120,7 @@
 		neben={[r.angefordert_von, r.erstellt_am].filter(Boolean).join(' · ')}
 		anzahl={r.anzahl}
 		notiz={r.notiz ?? ''}
+		auswahl={druck.zeile(r.id, `${r.titel_name} für Klasse ${r.klasse}`)}
 		chip={r.verfuegbar == null
 			? undefined
 			: r.verfuegbar >= r.anzahl
@@ -168,7 +166,7 @@
 				schreibst.
 			</p>
 		</div>
-		<Button variant="secondary" onclick={drucken} disabled={reservierungen.offene.length === 0}>
+		<Button variant="secondary" onclick={druck.druckeListe} disabled={druck.leer}>
 			<Icon name="print" />
 			Liste drucken
 		</Button>
@@ -195,4 +193,5 @@
 	{/if}
 
 	<KlassensatzErledigte erledigte={reservierungen.liste.filter((r) => r.erledigt)} />
+	<ZettelLeiste {druck} beschriftung="Aktionen für die ausgewählten Reservierungen" />
 </div>
