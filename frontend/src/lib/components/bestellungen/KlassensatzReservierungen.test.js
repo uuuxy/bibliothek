@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', () => ({
 	apiFetch: vi.fn(),
@@ -290,5 +291,78 @@ describe('KlassensatzReservierungen: das Buch der Reservierung', () => {
 	it('sagt ohne Tag und Notiz nur die Klasse', async () => {
 		const { text } = await zeile({ erledigt: true, titel_name: 'N' });
 		expect(text).toMatch(/Klasse 07A ?25 ?Exemplare$/);
+	});
+});
+
+// Die Bücherei holt die Sätze mit dem Blatt in der Hand: darauf steht, was offen ist, nicht
+// „Zuletzt bereitgestellt".
+describe('KlassensatzReservierungen: Liste drucken', () => {
+	const OFFEN = {
+		id: 'r1',
+		titel_name: 'Natura 7',
+		klasse: '07A',
+		anzahl: 25,
+		verfuegbar: 30,
+		erledigt: false,
+		erstellt_am: '2026-10-01T08:00:00Z'
+	};
+	const ERLEDIGT = {
+		id: 'r2',
+		titel_name: 'Fokus Physik 8',
+		klasse: '08B',
+		anzahl: 28,
+		verfuegbar: 28,
+		erledigt: true,
+		erledigt_am: '02.10.2026',
+		erstellt_am: '2026-09-30T08:00:00Z'
+	};
+
+	/** @param {any[]} liste */
+	function zeige(liste) {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(snackbars.addToast).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, status: 200, json: async () => liste })
+		);
+		return render(KlassensatzReservierungen);
+	}
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('druckt die offenen Reservierungen, nicht die bereitgestellten', async () => {
+		const fenster = {
+			document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
+			focus: vi.fn(),
+			print: vi.fn()
+		};
+		vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
+		const screen = zeige([OFFEN, ERLEDIGT]);
+		await screen.findByText('Natura 7');
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Liste drucken' }));
+
+		const html = fenster.document.write.mock.calls[0][0];
+		expect(html).toContain('<h1>Klassensatz-Reservierungen</h1>');
+		expect(html).toContain('Natura 7');
+		expect(html).not.toContain('Fokus Physik 8');
+		expect(fenster.print).toHaveBeenCalledTimes(1);
+	});
+
+	it('sperrt „Liste drucken", solange niemand wartet', async () => {
+		const screen = zeige([ERLEDIGT]);
+		await screen.findByText('Keine offenen Klassensatz-Reservierungen');
+		expect(screen.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);
+	});
+
+	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {
+		vi.spyOn(window, 'open').mockReturnValue(null);
+		const screen = zeige([OFFEN]);
+		await screen.findByText('Natura 7');
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Liste drucken' }));
+
+		expect(snackbars.addToast).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning');
 	});
 });

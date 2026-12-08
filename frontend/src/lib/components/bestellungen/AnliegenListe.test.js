@@ -1,8 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import AnliegenListe from './AnliegenListe.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
+import { FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', () => ({
 	apiFetch: vi.fn(),
@@ -274,5 +276,73 @@ describe('AnliegenListe: Abhaken mit Notiz', () => {
 		const knoepfe = s.getAllByRole('button', { name: 'Abhaken' });
 		await fireEvent.click(knoepfe[1]);
 		expect(/** @type {HTMLInputElement} */ (s.getByLabelText(FELD)).value).toBe('');
+	});
+});
+
+// Die Bücherei arbeitet die Liste auf Papier ab: auf dem Blatt dieselben Einträge in derselben
+// Reihenfolge wie auf dem Bildschirm.
+describe('AnliegenListe: Liste drucken', () => {
+	const MELDUNG = {
+		id: 'm',
+		art: 'meldung',
+		titel_text: 'Neue Meldung',
+		klasse: '8G3',
+		erstellt_am: '2026-10-05T08:00:00Z'
+	};
+	const WUNSCH = {
+		id: 'w',
+		art: 'wunsch',
+		titel_text: 'Alter Wunsch',
+		klasse: '7A',
+		erstellt_am: '2026-09-01T08:00:00Z'
+	};
+
+	/** @param {any[]} liste */
+	function zeige(liste) {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(snackbars.addToast).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => liste })
+		);
+		return render(AnliegenListe);
+	}
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('druckt die Meldungen und darunter die Wünsche', async () => {
+		const fenster = {
+			document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
+			focus: vi.fn(),
+			print: vi.fn()
+		};
+		vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
+		const s = zeige([WUNSCH, MELDUNG]);
+		await s.findByText('Neue Meldung');
+
+		await fireEvent.click(s.getByRole('button', { name: 'Liste drucken' }));
+
+		const html = fenster.document.write.mock.calls[0][0];
+		expect(html).toContain('<h1>Meldungen der Lehrkräfte</h1>');
+		expect(html.indexOf('Neue Meldung')).toBeLessThan(html.indexOf('Wünsche'));
+		expect(html.indexOf('Wünsche')).toBeLessThan(html.indexOf('Alter Wunsch'));
+		expect(fenster.print).toHaveBeenCalledTimes(1);
+	});
+
+	it('sperrt „Liste drucken", wenn nichts offen ist', async () => {
+		const s = zeige([]);
+		await s.findByText('Keine offenen Meldungen');
+		expect(s.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);
+	});
+
+	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {
+		vi.spyOn(window, 'open').mockReturnValue(null);
+		const s = zeige([MELDUNG]);
+		await s.findByText('Neue Meldung');
+
+		await fireEvent.click(s.getByRole('button', { name: 'Liste drucken' }));
+
+		expect(snackbars.addToast).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning');
 	});
 });

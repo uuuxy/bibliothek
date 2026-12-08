@@ -141,7 +141,7 @@ Nur, was kein Test leisten kann.
   die Aufnahme `theke/b6.mjs` findet das Band nicht mehr. (5.240)
 - [x] Mitarbeiter sehen „System“ nicht: Systematik & Schlagworte, Listenimport und Export,
   LMF-Plan und LMF-Aktionen haben eigene Rechte, die sie ab Werk nicht haben. (5.241)
-- [ ] Bestellungen: „Liste drucken“ über Klassensatz-Reservierungen und Meldungen. (5.242)
+- [x] Bestellungen: „Liste drucken“ über Klassensatz-Reservierungen und Meldungen. (5.242)
 - [ ] Benutzer & Rechte: „Zuständig für“ am Konto; Klassensätze und Meldungen zeigen nur den
   Bestand, für den das Konto zuständig ist. (5.243)
 
@@ -235,22 +235,6 @@ Nächster Schritt: Die vorhandene Tür `nimmAusDemAbholfach` (bisher nur in den 
 (`frontend-hygiene-dateigroesse.test.js`) und wird vorher nach Thema geteilt. Test: Nach dem
 Löschen fehlt der Titel in `omniboxStore.abholbereit`; gehört die Vormerkung einem anderen Leser,
 bleibt der Hinweis.
-
-### 5.242 Klassensatz-Reservierungen und Meldungen drucken
-
-Wunsch der Bücherei, entschieden am 08.12.2026: je Liste ein Blatt mit allen offenen Einträgen in
-der Reihenfolge des Bildschirms, je Zeile ein Kästchen zum Abhaken mit dem Stift; gedruckt wird,
-was das Konto sieht. Die Blätter bauen `utils/klassensatzDruck.js` und `utils/meldungenDruck.js`
-auf `utils/listenDruck.js`, Wünsche unter eigener Überschrift.
-
-Nächster Schritt: Knopf „Liste drucken“ (`ui/Button` variant `secondary`, `Icon` `print`, wie in
-`inventur/FehlbestandBericht.svelte`) rechts im Kopf von `bestellungen/KlassensatzReservierungen.svelte`
-(über `reservierungen.offene`) und `bestellungen/AnliegenListe.svelte` (über `anliegen`), gesperrt
-ohne offene Einträge; ein blockiertes Fenster meldet `FENSTER_BLOCKIERT`. `AnliegenListe.svelte`
-hat 187 Zeilen (Kappe 200). Mitziehen: FACHKONZEPT 4.4 („Bewusst NICHT gebaut: … Packlisten“)
-und je eine Zeile „Liste drucken“ in `hilfe/text/bestellungen.txt`. M3, Buttons, Guidelines: „The
-outlined style is ideal for medium-emphasis buttons which contain actions that are important, but
-aren’t the primary action in a product.“
 
 ### 5.243 „Zuständig für“: Klassensätze und Meldungen je Konto
 

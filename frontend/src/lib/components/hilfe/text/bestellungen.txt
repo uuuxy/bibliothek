@@ -62,6 +62,7 @@
 1. Klick nach der Übergabe auf „Abschließen“.
 2. Schreib, wenn nötig, eine Notiz für die Mail.
 3. Klick auf „Abschließen & Mail senden“. Die Lehrkraft bekommt die Mail.
+- Liste drucken: Die offenen Reservierungen, zum Abhaken mit dem Stift.
 * Unter „Zuletzt bereitgestellt“ stehen die abgeschlossenen.
 ## Meldungen der Lehrkräfte | Bestellungen › Meldungen | view_orders+handle_requests
 ~ Wunsch, Problem, Anliegen, Beschwerde
@@ -69,3 +70,4 @@
 1. Klick auf „Abhaken“.
 2. Schreib, wenn nötig, eine Notiz für die Mail.
 3. Klick auf „Erledigt & Mail senden“. Die Lehrkraft bekommt die Mail.
+- Liste drucken: Die offenen Meldungen, zum Abhaken mit dem Stift.
