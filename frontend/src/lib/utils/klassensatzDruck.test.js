@@ -1,0 +1,82 @@
+import { describe, it, expect } from 'vitest';
+import { baueKlassensatzDruckHtml } from './klassensatzDruck.js';
+
+// Die Nutzlast steht in jedem Feld, das aus Daten stammt: Ein Test, der nur den Titel vergiftet,
+// bliebe grün, wenn eine spätere Spalte unmaskiert einginge.
+const NUTZLAST = `<img src="https://fremder-host/?daten=1"><script>alert(1)</script>`;
+const TAG = new Date('2026-12-08T10:00:00');
+
+/**
+ * Die Zeilen des Tabellenrumpfs, je Zeile ihre Zellen als Text.
+ * @param {string} html
+ */
+function rumpf(html) {
+	const tbody = html.slice(html.indexOf('<tbody>'));
+	return [...tbody.matchAll(/<tr>(.*?)<\/tr>/gs)].map((zeile) =>
+		[...zeile[1].matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map((zelle) => zelle[1])
+	);
+}
+
+describe('baueKlassensatzDruckHtml', () => {
+	it('lässt aus keinem Feld ein Element ins Dokument', () => {
+		const html = baueKlassensatzDruckHtml(
+			[
+				{
+					titel_name: NUTZLAST,
+					isbn: NUTZLAST,
+					klasse: NUTZLAST,
+					anzahl: 25,
+					verfuegbar: 30,
+					angefordert_von: NUTZLAST,
+					erstellt_am: NUTZLAST,
+					notiz: NUTZLAST
+				}
+			],
+			TAG
+		);
+		expect(html).not.toContain('<img');
+		expect(html).not.toContain('<script');
+		// Nicht-leer-Garantie: Titel, ISBN, Klasse, Anfrage (Name und Datum) und Notiz.
+		expect(html.match(/&lt;img/g) ?? []).toHaveLength(6);
+	});
+
+	it('druckt die Liste in ihrer Reihenfolge mit einem leeren Kästchen je Zeile', () => {
+		const html = baueKlassensatzDruckHtml(
+			[
+				{
+					titel_name: 'Tschick',
+					isbn: '9783499256356',
+					klasse: '08B',
+					anzahl: 28,
+					verfuegbar: 24,
+					angefordert_von: 'K. Lehrerin',
+					erstellt_am: '01.12.2026',
+					notiz: 'bis Freitag'
+				},
+				{ titel_name: 'Natura 7', klasse: '07A', anzahl: 25, erstellt_am: '03.12.2026' }
+			],
+			TAG
+		);
+		expect(rumpf(html)).toEqual([
+			[
+				'Tschick',
+				'9783499256356',
+				'08B',
+				'28',
+				'24',
+				'K. Lehrerin · 01.12.2026',
+				'bis Freitag',
+				''
+			],
+			['Natura 7', '', '07A', '25', '–', '03.12.2026', '', '']
+		]);
+		expect(html.match(/class="kaestchen/g) ?? []).toHaveLength(2);
+		expect(html).toContain('Erstellt am: 08.12.2026 | offen: 2 | die älteste zuerst');
+	});
+
+	it('schreibt kein Skript ins Dokument, die CSP des Openers würde es blockieren', () => {
+		const html = baueKlassensatzDruckHtml([], TAG).toLowerCase();
+		expect(html).not.toContain('<script');
+		expect(html).not.toContain('onload=');
+	});
+});
