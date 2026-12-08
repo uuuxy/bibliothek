@@ -80,12 +80,12 @@
 = Webmail-Adresse: „Adressen aus dem Webmail“ trägt Konten die Adresse der Schule ein. „Probelauf“ zeigt es vorher, „Jetzt abgleichen“ tut es, „Zugang speichern“ merkt sich den Zugang.
 - Mail-Vorlagen: Betreff und Text-Inhalt von Mahnbrief und Bestellmail. „Vorlage speichern“. Darunter steht, was geht: „Erlaubte Platzhalter“ und „Ohne Wirkung“.
 * Ist der Zugang zum Webmail eingetragen, gleicht das Programm die Adressen am Ersten jedes Monats von selbst ab.
-## LMF-Aktionen | Einstellungen › LMF-Aktionen | extend_loans
+## LMF-Aktionen | Einstellungen › LMF-Aktionen | edit_lmf_plan
 ~ alle verlängern, Klasse verlängern
 @ klick lmfaktion
 1. Unter „LMF-Verlängerung für eine Klasse“: Wähl die Klasse und trag „Neues Rückgabedatum“ ein.
 2. Klick auf „Klassen-LMF global verlängern“ und bestätige.
-## Datenverwaltung | Einstellungen › Datenverwaltung | manage_inventory|edit_books|manage_settings
+## Datenverwaltung | Einstellungen › Datenverwaltung | import_export_books|manage_settings
 ~ Import, Export, Littera, Excel, CSV, Sicherung
 @ karte edaten
 - Übernahme aus Littera: Einmal, in ein leeres Programm. Die Option erscheint nur, solange kein Buch, kein Schüler und keine Ausleihe im Programm steht, auch kein gelöschter Leser im Papierkorb. Konten stören nicht. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. „Protokoll ansehen“ zeigt das Ergebnis. {manage_settings}

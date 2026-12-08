@@ -88,19 +88,20 @@ export const KATEGORIEN = [
 		titel: 'LMF-Aktionen',
 		kurz: 'Massenverlängerung je Klasse',
 		icon: 'schedule',
-		// POST /api/ausleihen/global-extend-lmf verlangt extend_loans (die Klassenliste,
-		// GET /api/klassen, nur eine Anmeldung). Ohne diese Zeile stand die Kategorie jedem
-		// mit manage_settings offen, mit 403 beim Ausführen.
-		rechte: ['extend_loans']
+		// POST /api/ausleihen/global-extend-lmf verlangt edit_lmf_plan (die Klassenliste,
+		// GET /api/klassen, nur eine Anmeldung): Eine ganze Klasse verlängert, wer die Termine
+		// plant. Ohne diese Zeile stünde die Kategorie jedem mit manage_settings offen.
+		rechte: ['edit_lmf_plan']
 	},
 	{
 		id: 'daten',
 		titel: 'Datenverwaltung',
 		kurz: 'Import, Export, Offline-Sicherungen',
 		icon: 'database',
-		// Listenimport und Export → edit_books, die Übernahme aus Littera → manage_settings. Die
-		// Offline-Sicherungen zeigt die Seite nur, wer an der Theke buchen darf (perform_actions).
-		rechte: ['manage_inventory', 'edit_books', 'manage_settings']
+		// Listenimport und Export → import_export_books, die Übernahme aus Littera →
+		// manage_settings. Die Offline-Sicherungen zeigt die Seite dazu nur, wer an der Theke buchen
+		// darf (perform_actions).
+		rechte: ['import_export_books', 'manage_settings']
 	},
 	{
 		// Eine eigene Kategorie der Einstellungen, nicht in der Datenverwaltung vergraben. Der

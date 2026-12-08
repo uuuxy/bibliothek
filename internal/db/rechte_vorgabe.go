@@ -64,9 +64,14 @@ var RechteVorgabe = []RechteEintrag{
 	{"ADMIN", "manage_claims", true},
 	{"ADMIN", "extend_loans", true},
 	// Den LMF-Plan pflegen und veröffentlichen, aus „Medienkatalog bearbeiten“ hervorgegangen
-	// (sqlVererbeLMFPlan). Das Veröffentlichen eines Rückgabe-Plans setzt die Fristen vieler
+	// (sqlVererbeOhneMitarbeiter). Das Veröffentlichen eines Rückgabe-Plans setzt die Fristen vieler
 	// Ausleihen; wer Bücher pflegt, plant deshalb nicht von selbst die Termine der Schule.
 	{"ADMIN", "edit_lmf_plan", true},
+	// Die Listen unter „Systematik & Schlagworte“ pflegen und Bücherlisten importieren und
+	// exportieren, beide aus „Medienkatalog bearbeiten“ hervorgegangen: Wer Bücher pflegt, ändert
+	// nicht von selbst die Ordnung des ganzen Bestands oder viele Titel auf einmal.
+	{"ADMIN", "edit_systematik", true},
+	{"ADMIN", "import_export_books", true},
 
 	// Leitung: alle Rechte außer „Benutzer & Rechte" und „Einstellungen".
 	//
@@ -107,6 +112,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"LEITUNG", "manage_claims", true},
 	{"LEITUNG", "extend_loans", true},
 	{"LEITUNG", "edit_lmf_plan", true},
+	{"LEITUNG", "edit_systematik", true},
+	{"LEITUNG", "import_export_books", true},
 
 	// Mitarbeiter
 	{"MITARBEITER", "perform_actions", true},
@@ -136,9 +143,11 @@ var RechteVorgabe = []RechteEintrag{
 	{"MITARBEITER", "send_dunning", true},
 	{"MITARBEITER", "manage_claims", true},
 	{"MITARBEITER", "extend_loans", true},
-	// Ab Werk ohne LMF-Plan und ohne „Mein Portal“ (create_reservations oben); beides schaltet
-	// der Admin in der Matrix zu (RechteOptional).
+	// Ab Werk ohne LMF-Plan, Systematik, Listenimport und „Mein Portal“ (create_reservations
+	// oben); das schaltet der Admin in der Matrix zu (RechteOptional).
 	{"MITARBEITER", "edit_lmf_plan", false},
+	{"MITARBEITER", "edit_systematik", false},
+	{"MITARBEITER", "import_export_books", false},
 
 	// Kollegium: Eine Lehrkraft meldet sich an, um im Portal einen Klassensatz zu reservieren;
 	// dafür reicht create_reservations, das keine Personendaten öffnet. Jedes weitere Recht
@@ -172,6 +181,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"KOLLEGIUM", "manage_claims", false},
 	{"KOLLEGIUM", "extend_loans", false},
 	{"KOLLEGIUM", "edit_lmf_plan", false},
+	{"KOLLEGIUM", "edit_systematik", false},
+	{"KOLLEGIUM", "import_export_books", false},
 
 	// Helfer: leiht an der Theke aus und nimmt zurück (perform_actions: /api/action, /scan,
 	// /search, /events). view_students bleibt zu: Es öffnete Schülerlisten, Profile, das
@@ -212,6 +223,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"HELFER", "manage_claims", false},
 	{"HELFER", "extend_loans", false},
 	{"HELFER", "edit_lmf_plan", false},
+	{"HELFER", "edit_systematik", false},
+	{"HELFER", "import_export_books", false},
 }
 
 // RechteOptional nennt die Paare aus Rolle und Recht, deren Wert der Admin entscheidet: Die
@@ -232,9 +245,12 @@ var RechteOptional = mitLeitungAlsStartwert(map[string]bool{
 	"MITARBEITER/send_dunning":  true,
 	"MITARBEITER/manage_claims": true,
 	"MITARBEITER/extend_loans":  true,
-	// LMF-Plan und „Mein Portal“ sind ab Werk zu; gibt der Admin sie einem Mitarbeiter, der etwa
-	// die Termine plant oder selbst eine Klasse hat, ist das eine Entscheidung und keine Abweichung.
+	// LMF-Plan, Systematik, Listenimport und „Mein Portal“ sind ab Werk zu; gibt der Admin sie
+	// einem Mitarbeiter, der etwa die Termine plant oder selbst eine Klasse hat, ist das eine
+	// Entscheidung und keine Abweichung.
 	"MITARBEITER/edit_lmf_plan":       true,
+	"MITARBEITER/edit_systematik":     true,
+	"MITARBEITER/import_export_books": true,
 	"MITARBEITER/create_reservations": true,
 })
 
@@ -291,13 +307,14 @@ const sqlVererbeAbgespalteneRechte = `
 	ON CONFLICT (role, permission) DO NOTHING
 `
 
-// sqlVererbeLMFPlan gibt edit_lmf_plan je Rolle den Wert von edit_books, aus dem es hervorging,
-// außer den Mitarbeitern: Sie bearbeiten den Plan nur, wenn der Admin es ihnen gibt; ihre Zeile
-// kommt mit der Vorgabe false.
-const sqlVererbeLMFPlan = `
+// sqlVererbeOhneMitarbeiter gibt den drei Rechten, die aus edit_books hervorgingen, je Rolle
+// dessen Wert, außer den Mitarbeitern: Sie bekommen sie nur, wenn der Admin sie ihnen gibt; ihre
+// Zeilen kommen mit der Vorgabe false.
+const sqlVererbeOhneMitarbeiter = `
 	INSERT INTO role_permissions (role, permission, allowed)
-	SELECT rp.role, 'edit_lmf_plan', rp.allowed
+	SELECT rp.role, neu.permission, rp.allowed
 	FROM role_permissions rp
+	CROSS JOIN (VALUES ('edit_lmf_plan'), ('edit_systematik'), ('import_export_books')) AS neu(permission)
 	WHERE rp.permission = 'edit_books' AND rp.role <> 'MITARBEITER'
 	ON CONFLICT (role, permission) DO NOTHING
 `
@@ -316,8 +333,8 @@ func (v *Verbindung) SchreibeRechteVorgabe(ctx context.Context) error {
 	if _, err := v.Pool.Exec(ctx, sqlVererbeAbgespalteneRechte); err != nil {
 		return fmt.Errorf("vererbung der abgespaltenen Rechte send_dunning, manage_claims, extend_loans: %w", err)
 	}
-	if _, err := v.Pool.Exec(ctx, sqlVererbeLMFPlan); err != nil {
-		return fmt.Errorf("vererbung edit_lmf_plan aus edit_books: %w", err)
+	if _, err := v.Pool.Exec(ctx, sqlVererbeOhneMitarbeiter); err != nil {
+		return fmt.Errorf("vererbung edit_lmf_plan, edit_systematik, import_export_books aus edit_books: %w", err)
 	}
 	for _, e := range RechteVorgabe {
 		_, err := v.Pool.Exec(ctx, sqlFehlendesRecht, e.Rolle, e.Recht, e.Erlaubt)

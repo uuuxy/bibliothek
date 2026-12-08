@@ -31,7 +31,7 @@
 1. Tipp das Schlagwort in ein Suchfeld für Bücher.
 * Alle Schlagworte stehen unter Systematik & Schlagworte › Schlagworte, wenn du den Menüpunkt hast.
 * Unter „Mein Portal“ gibt es Schlagworte auch zum Anklicken.
-## Nach Signatur suchen | Systematik & Schlagworte › Signaturen | edit_books+view_books
+## Nach Signatur suchen | Systematik & Schlagworte › Signaturen | edit_systematik+view_books
 ~ Regal, Standort, Aufstellung, Sachgruppe
 > Links alle Signaturen mit Namen, rechts die Bücher der gewählten.
 @ klick suchesignatur

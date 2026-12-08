@@ -19,7 +19,9 @@
 	import { hatRecht } from '../../menue.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 
-	const darfKatalog = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	// Listenimport und Export hängen an import_export_books (POST /api/books/import,
+	// GET /api/admin/books/export), nicht an edit_books.
+	const darfKatalog = $derived(hatRecht(authStore.currentUser, 'import_export_books'));
 	// Eingespieltes bucht der Abgleich unter dem nächsten Konto mit Buchungsrecht; einspielen darf daher
 	// nur, wer selbst an der Theke buchen darf, wie im Band (OfflineAnzeige.svelte).
 	const darfEinspielen = $derived(hatRecht(authStore.currentUser, 'perform_actions'));

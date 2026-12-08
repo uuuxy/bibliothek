@@ -39,7 +39,7 @@ const uebernahme = (screen) => screen.queryByRole('heading', { name: 'Übernahme
 
 beforeEach(() => {
 	vi.useFakeTimers();
-	melde(['edit_books', 'manage_inventory', 'manage_settings']);
+	melde(['import_export_books', 'manage_inventory', 'manage_settings']);
 	vi.mocked(apiFetch).mockReset();
 });
 
@@ -80,7 +80,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 	});
 
 	it('fragt ohne das Recht der Einrichtung nicht und zeigt sie nicht', async () => {
-		melde(['edit_books', 'manage_inventory']);
+		melde(['import_export_books', 'manage_inventory']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, leer));
 		const screen = await seite();
 		expect(uebernahme(screen)).toBeNull();
@@ -99,7 +99,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 	// Eingespieltes bucht der Abgleich unter dem nächsten Konto, das buchen darf. Wer die Seite nur für den
 	// Katalog oder die Einrichtung öffnet, schöbe sonst Buchungen unter fremdem Namen unter.
 	it('bietet die Offline-Sicherungen nur an, wer an der Theke buchen darf', async () => {
-		melde(['manage_inventory', 'manage_settings', 'edit_books']);
+		melde(['manage_inventory', 'manage_settings', 'import_export_books']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
 		const screen = await seite();
 		expect(screen.queryByText('Offline-Sicherungen einspielen')).toBeNull();
@@ -140,8 +140,10 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 describe('Datenverwaltung: Rechte', () => {
 	it.each([
 		[['manage_settings'], true],
-		[['edit_books'], true],
-		[['manage_inventory'], true],
+		[['import_export_books'], true],
+		// Bücher und Inventur öffnen die Seite nicht mehr: Listenimport und Export haben ein eigenes Recht.
+		[['edit_books'], false],
+		[['manage_inventory'], false],
 		[['view_students'], false]
 	])('%s öffnet die Kategorie: %s', (permissions, oeffnet) => {
 		const ids = sichtbareKategorien({ rolle: 'probe', permissions }).map((k) => k.id);
@@ -156,10 +158,10 @@ describe('Datenverwaltung: Rechte', () => {
 			null,
 			'Übernimmt die Daten aus Littera'
 		],
-		['nur die Tabelle', ['edit_books'], leer, nurTabelle],
+		['nur die Tabelle', ['import_export_books'], leer, nurTabelle],
 		[
 			'beides',
-			['manage_settings', 'edit_books'],
+			['manage_settings', 'import_export_books'],
 			leer,
 			'Übernimmt die Daten aus Littera oder legt neue Titel und Exemplare aus einer Tabelle an'
 		]

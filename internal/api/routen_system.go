@@ -83,9 +83,9 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	mux.Handle("GET /api/systematics", s.verlangeRecht("view_books")(s.katalog().Systematik()))
 	// Das Vokabular, aus dem das Buchformular die Signatur vorschlägt; die Türen darunter füllen
 	// es.
-	mux.Handle("POST /api/systematics", s.verlangeRecht("edit_books")(s.katalog().SachgruppeAnlegen()))
-	mux.Handle("PUT /api/systematics/{id}", s.verlangeRecht("edit_books")(s.katalog().SachgruppeAendern()))
-	mux.Handle("DELETE /api/systematics/{id}", s.verlangeRecht("edit_books")(s.katalog().SachgruppeLoeschen()))
+	mux.Handle("POST /api/systematics", s.verlangeRecht("edit_systematik")(s.katalog().SachgruppeAnlegen()))
+	mux.Handle("PUT /api/systematics/{id}", s.verlangeRecht("edit_systematik")(s.katalog().SachgruppeAendern()))
+	mux.Handle("DELETE /api/systematics/{id}", s.verlangeRecht("edit_systematik")(s.katalog().SachgruppeLoeschen()))
 	// Die Auswahl der Fächer beim Start einer Inventur, ihr einziger Leser.
 	mux.Handle("GET /api/faecher", s.verlangeRecht("manage_inventory")(s.katalog().Faecher()))
 
@@ -103,28 +103,29 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 
 	// Signaturen, abgeleitet aus buecher_titel.signatur, dazu ihre Namen. Die Liste trägt keine
 	// Schülerdaten, und gewählt wird die Signatur mit verschiedenen Rechten: in der Buchmaske und
-	// unter „Systematik & Schlagworte“ (edit_books), bei der Bestellung (create_orders) und beim
+	// unter „Systematik & Schlagworte“ (edit_systematik), bei der Bestellung (create_orders) und beim
 	// Start einer Inventur (manage_inventory). Hinge sie an einem davon, blieben die anderen leer.
 	mux.Handle("GET /api/signaturen", s.VerlangeAnmeldung()(s.katalog().Signaturen()))
 	mux.Handle("GET /api/signaturen/buecher", s.verlangeRecht("view_books")(s.katalog().TitelUnterSignatur()))
-	// Der Name einer Signatur und eine, die noch kein Buch trägt: edit_books wie die Fächer.
+	// Eine Signatur anlegen gehört zum Buch (edit_books), sie entsteht auch im Buchformular;
+	// benennen und löschen ist Pflege der Liste wie bei den Fächern (edit_systematik).
 	mux.Handle("POST /api/signaturen", s.verlangeRecht("edit_books")(s.katalog().SignaturAnlegen()))
-	mux.Handle("PUT /api/signaturen", s.verlangeRecht("edit_books")(s.katalog().SignaturBenennen()))
-	mux.Handle("DELETE /api/signaturen", s.verlangeRecht("edit_books")(s.katalog().SignaturLoeschen()))
+	mux.Handle("PUT /api/signaturen", s.verlangeRecht("edit_systematik")(s.katalog().SignaturBenennen()))
+	mux.Handle("DELETE /api/signaturen", s.verlangeRecht("edit_systematik")(s.katalog().SignaturLoeschen()))
 	// Schlagworte: die Vorschlagsliste der Eingabefelder, aus dem Bestand.
 	mux.Handle("GET /api/schlagworte", s.verlangeRecht("view_books")(s.katalog().SchlagwortVorschlaege()))
 	// Der Vorschlag aus der DNB zu einer ISBN: für das Buchformular
 	// und das Nachbestellen. Recht wie die Liste darüber und wie GET /api/lookup/{isbn}, das
 	// dieselbe DNB fragt; der Vorschlag liest nur, eingetragen wird über die Türen des Titels.
 	mux.Handle("GET /api/schlagworte/dnb-vorschlag", s.verlangeRecht("view_books")(s.katalog().DNBSchlagwortVorschlag()))
-	// Pflege der Schlagworte: wie die Systematik mit edit_books; die Pflege ändert den Katalog,
+	// Pflege der Schlagworte: wie die Fächer mit edit_systematik; die Pflege ändert den Katalog,
 	// nicht den Bestand an Exemplaren.
-	mux.Handle("GET /api/schlagworte/pflege", s.verlangeRecht("edit_books")(s.katalog().SchlagworteZurPflege()))
-	mux.Handle("PUT /api/schlagworte/{id}/wort", s.verlangeRecht("edit_books")(s.katalog().SchlagwortUmbenennen()))
-	mux.Handle("PUT /api/schlagworte/{id}/filter", s.verlangeRecht("edit_books")(s.katalog().SchlagwortFilterSetzen()))
-	mux.Handle("POST /api/schlagworte/{id}/zusammenfuehren", s.verlangeRecht("edit_books")(s.katalog().SchlagworteZusammenfuehren()))
-	mux.Handle("POST /api/schlagworte/verweise", s.verlangeRecht("edit_books")(s.katalog().SchlagwortVerweisSetzen()))
-	mux.Handle("POST /api/schlagworte/loeschen", s.verlangeRecht("edit_books")(s.katalog().SchlagworteLoeschen()))
+	mux.Handle("GET /api/schlagworte/pflege", s.verlangeRecht("edit_systematik")(s.katalog().SchlagworteZurPflege()))
+	mux.Handle("PUT /api/schlagworte/{id}/wort", s.verlangeRecht("edit_systematik")(s.katalog().SchlagwortUmbenennen()))
+	mux.Handle("PUT /api/schlagworte/{id}/filter", s.verlangeRecht("edit_systematik")(s.katalog().SchlagwortFilterSetzen()))
+	mux.Handle("POST /api/schlagworte/{id}/zusammenfuehren", s.verlangeRecht("edit_systematik")(s.katalog().SchlagworteZusammenfuehren()))
+	mux.Handle("POST /api/schlagworte/verweise", s.verlangeRecht("edit_systematik")(s.katalog().SchlagwortVerweisSetzen()))
+	mux.Handle("POST /api/schlagworte/loeschen", s.verlangeRecht("edit_systematik")(s.katalog().SchlagworteLoeschen()))
 
 	// Der Live-Strom: nur Sitzung, kein Fachrecht. Jede angemeldete Oberfläche öffnet ihn
 	// (authStore und die Omnibox der Theke), und an ihm hängt der Herzschlag für die Anzeige

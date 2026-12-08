@@ -112,7 +112,14 @@ describe('Menü-Sichtbarkeit', () => {
 			expect(darfSehen(settings, { rolle, permissions: ['view_students'] }), rolle).toBe(false);
 			expect(darfSehen(settings, { rolle, permissions: ['manage_settings'] }), rolle).toBe(true);
 			expect(darfSehen(settings, { rolle, permissions: ['import_students'] }), rolle).toBe(true);
-			expect(darfSehen(settings, { rolle, permissions: ['manage_inventory'] }), rolle).toBe(true);
+			expect(darfSehen(settings, { rolle, permissions: ['import_export_books'] }), rolle).toBe(
+				true
+			);
+			expect(darfSehen(settings, { rolle, permissions: ['edit_lmf_plan'] }), rolle).toBe(true);
+			// Inventur und Bücher öffnen keine Kategorie mehr: Datenverwaltung und LMF-Aktionen
+			// haben eigene Rechte, damit Mitarbeiter „System“ nicht sehen.
+			expect(darfSehen(settings, { rolle, permissions: ['manage_inventory'] }), rolle).toBe(false);
+			expect(darfSehen(settings, { rolle, permissions: ['extend_loans'] }), rolle).toBe(false);
 		}
 		expect(darfSehen(settings, admin)).toBe(true);
 	});
@@ -146,14 +153,15 @@ describe('Menü-Sichtbarkeit', () => {
 		);
 	});
 
-	it('stellt „Systematik & Schlagworte“ unter System an edit_books', () => {
-		// Die Listen darin sind zum Pflegen da; ihre Türen verlangen edit_books. Wer Bücher nur
-		// ansehen darf, findet sie über „Suche & Filter“ und hat den Punkt nicht im Menü.
+	it('stellt „Systematik & Schlagworte“ unter System an edit_systematik', () => {
+		// Die Listen darin sind zum Pflegen da; ihre Türen verlangen edit_systematik. Wer Bücher nur
+		// ansehen oder bearbeiten darf, findet sie über „Suche & Filter“ und hat den Punkt nicht im Menü.
 		const system = menueGruppen.find((g) => g.name === 'System');
 		const punkt = system?.items.find((i) => i.id === 'systematik');
 		if (!punkt) throw new Error('Menüpunkt systematik fehlt — Test läuft ins Leere');
 		expect(punkt.label).toBe('Systematik & Schlagworte');
-		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['edit_books'] })).toBe(true);
+		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['edit_systematik'] })).toBe(true);
+		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['edit_books'] })).toBe(false);
 		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['view_books'] })).toBe(false);
 		expect(darfSehen(punkt, helfer), 'Helfer').toBe(false);
 		expect(bildschirmGesperrt('systematik', erlaubteBildschirme(helfer))).toBe(true);

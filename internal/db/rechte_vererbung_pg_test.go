@@ -175,15 +175,17 @@ func TestRechteVererbung_AbgespalteneRechte(t *testing.T) {
 	}
 }
 
-// edit_lmf_plan erbt beim Update den Wert von edit_books, aus dem es hervorging, nur die
-// Mitarbeiter nicht: Sie bearbeiten den Plan erst, wenn der Admin es ihnen gibt, und ein Haken,
-// den er danach setzt, bleibt beim nächsten Start stehen.
-func TestRechteVererbung_LMFPlan(t *testing.T) {
+// Die drei Rechte, die aus edit_books hervorgingen und die Mitarbeiter ab Werk nicht haben, erben
+// beim Update dessen Wert, nur die Mitarbeiter nicht: Sie bekommen sie erst, wenn der Admin sie gibt,
+// und ein Haken, den er danach setzt, bleibt beim nächsten Start stehen.
+func TestRechteVererbung_OhneMitarbeiter(t *testing.T) {
 	pool := pgTestPool(t)
 	ctx := context.Background()
 	d := &Verbindung{Pool: pool}
+	neue := []string{"edit_lmf_plan", "edit_systematik", "import_export_books"}
 	setze := func() {
-		if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission IN ('edit_lmf_plan', 'edit_books')`); err != nil {
+		if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = ANY($1)`,
+			append([]string{"edit_books"}, neue...)); err != nil {
 			t.Fatalf("Rechte entfernen: %v", err)
 		}
 		if err := d.SchreibeRechteVorgabe(ctx); err != nil {
@@ -192,52 +194,58 @@ func TestRechteVererbung_LMFPlan(t *testing.T) {
 	}
 	setze()
 	t.Cleanup(setze)
-	allowed := func(role string) bool {
+	allowed := func(role, perm string) bool {
 		var v bool
 		if err := pool.QueryRow(ctx,
-			`SELECT allowed FROM role_permissions WHERE role = $1 AND permission = 'edit_lmf_plan'`, role).Scan(&v); err != nil {
-			t.Fatalf("%s/edit_lmf_plan fehlt: %v", role, err)
+			`SELECT allowed FROM role_permissions WHERE role = $1 AND permission = $2`, role, perm).Scan(&v); err != nil {
+			t.Fatalf("%s/%s fehlt: %v", role, perm, err)
 		}
 		return v
 	}
 
-	// Frische Anlage: Admin und Leitung planen, die übrigen Rollen nicht.
-	for rolle, soll := range map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": false, "KOLLEGIUM": false, "HELFER": false} {
-		if allowed(rolle) != soll {
-			t.Errorf("frische Anlage: %s/edit_lmf_plan = %v, Vorgabe %v", rolle, allowed(rolle), soll)
+	// Frische Anlage: Admin und Leitung haben sie, die übrigen Rollen nicht.
+	for _, recht := range neue {
+		for rolle, soll := range map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": false, "KOLLEGIUM": false, "HELFER": false} {
+			if allowed(rolle, recht) != soll {
+				t.Errorf("frische Anlage: %s/%s = %v, Vorgabe %v", rolle, recht, allowed(rolle, recht), soll)
+			}
 		}
 	}
 
 	// Eine Anlage vor der Aufteilung: Der Leitung ist edit_books genommen, dem Helfer gegeben, die
-	// Mitarbeiter haben es wie ab Werk; die Zeilen des neuen Rechts fehlen noch.
+	// Mitarbeiter haben es wie ab Werk; die Zeilen der neuen Rechte fehlen noch.
 	if _, err := pool.Exec(ctx, `UPDATE role_permissions SET allowed = (role <> 'LEITUNG')
 		WHERE role IN ('LEITUNG', 'HELFER', 'MITARBEITER') AND permission = 'edit_books'`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = 'edit_lmf_plan'`); err != nil {
+	if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = ANY($1)`, neue); err != nil {
 		t.Fatal(err)
 	}
 	if err := d.SchreibeRechteVorgabe(ctx); err != nil {
 		t.Fatalf("SchreibeRechteVorgabe (Update): %v", err)
 	}
-	if allowed("LEITUNG") {
-		t.Error("LEITUNG hatte edit_books nicht und bekommt nach dem Update den LMF-Plan dazu")
-	}
-	if !allowed("HELFER") {
-		t.Error("HELFER hatte edit_books und verliert nach dem Update den LMF-Plan")
-	}
-	if allowed("MITARBEITER") {
-		t.Error("MITARBEITER bekommt den LMF-Plan beim Update über edit_books, ohne dass der Admin ihn gab")
+	for _, recht := range neue {
+		if allowed("LEITUNG", recht) {
+			t.Errorf("LEITUNG hatte edit_books nicht und bekommt nach dem Update %s dazu", recht)
+		}
+		if !allowed("HELFER", recht) {
+			t.Errorf("HELFER hatte edit_books und verliert nach dem Update %s", recht)
+		}
+		if allowed("MITARBEITER", recht) {
+			t.Errorf("MITARBEITER bekommt %s beim Update über edit_books, ohne dass der Admin es gab", recht)
+		}
 	}
 
-	// Gibt der Admin den Mitarbeitern den Plan, nimmt ihn der nächste Start nicht wieder weg.
-	if _, err := pool.Exec(ctx, `UPDATE role_permissions SET allowed = true WHERE role = 'MITARBEITER' AND permission = 'edit_lmf_plan'`); err != nil {
+	// Gibt der Admin den Mitarbeitern die Rechte, nimmt sie der nächste Start nicht wieder weg.
+	if _, err := pool.Exec(ctx, `UPDATE role_permissions SET allowed = true WHERE role = 'MITARBEITER' AND permission = ANY($1)`, neue); err != nil {
 		t.Fatal(err)
 	}
 	if err := d.SchreibeRechteVorgabe(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if !allowed("MITARBEITER") {
-		t.Error("ein Start nimmt den Mitarbeitern den LMF-Plan, den der Admin ihnen gegeben hat")
+	for _, recht := range neue {
+		if !allowed("MITARBEITER", recht) {
+			t.Errorf("ein Start nimmt den Mitarbeitern %s, das der Admin ihnen gegeben hat", recht)
+		}
 	}
 }

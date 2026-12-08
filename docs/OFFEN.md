@@ -139,8 +139,8 @@ Nur, was kein Test leisten kann.
   Abholfach bereit, bitte direkt mitgeben“ bis zum nächsten Scan des Lesers. (5.239)
 - [x] Hilfe: Die Bilder zu „Ohne Netz“ und „Nachbuchen“ zeigen das Band noch über dem Scanfeld;
   die Aufnahme `theke/b6.mjs` findet das Band nicht mehr. (5.240)
-- [ ] Mitarbeiter sehen „System“ noch für „Systematik & Schlagworte“ und zwei Kategorien der
-  Einstellungen; je Punkt entscheiden, ob er an ein Recht kommt, das sie ab Werk nicht haben. (5.241)
+- [x] Mitarbeiter sehen „System“ nicht: Systematik & Schlagworte, Listenimport und Export,
+  LMF-Plan und LMF-Aktionen haben eigene Rechte, die sie ab Werk nicht haben. (5.241)
 
 ### Termin
 
@@ -232,24 +232,6 @@ Nächster Schritt: Die vorhandene Tür `nimmAusDemAbholfach` (bisher nur in den 
 (`frontend-hygiene-dateigroesse.test.js`) und wird vorher nach Thema geteilt. Test: Nach dem
 Löschen fehlt der Titel in `omniboxStore.abholbereit`; gehört die Vormerkung einem anderen Leser,
 bleibt der Hinweis.
-
-### 5.241 „System“ für Mitarbeiter
-
-Gewünscht ist, dass Mitarbeiter das Menü „System“ gar nicht sehen. Sichtbar ist es, solange ein
-Punkt darin an einem Recht hängt, das sie haben (`menue.js`, `darfSehen`); nach der Rolle
-auszublenden hieße, den Haken der Matrix wirkungslos zu machen. Der LMF-Plan hat ein eigenes Recht
-(`edit_lmf_plan`), „Mein Portal“ ist ab Werk zu. Mit den Rechten ab Werk stehen dort noch:
-
-1. „Systematik & Schlagworte“ (`edit_books`, die Listen pflegt nur, wer Bücher bearbeitet).
-2. Einstellungen → „LMF-Aktionen“: Lernmittel einer ganzen Klasse verlängern
-   (`POST /api/ausleihen/global-extend-lmf`, `extend_loans`). Mitarbeiter brauchen `extend_loans`
-   für die einzelne Verlängerung in der Leserakte.
-3. Einstellungen → „Datenverwaltung“: Listenimport und Export (`edit_books`), Offline-Sicherungen
-   einspielen (`perform_actions`; dasselbe bietet das Band an der Theke, `OfflineAnzeige.svelte`).
-
-Nächster Schritt: je Punkt entscheiden, ob er an ein Recht kommt, das Mitarbeiter ab Werk nicht
-haben (für 2 liegt `edit_lmf_plan` nahe), vorher Bilder von Matrix und Menü; Aufwand zusammen
-etwa drei bis vier Stunden.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
