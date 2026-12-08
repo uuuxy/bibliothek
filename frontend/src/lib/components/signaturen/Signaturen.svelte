@@ -4,6 +4,8 @@
 <script>
 	import { onMount } from 'svelte';
 	import { apiDelete, apiGet } from '../../apiFetch.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
+	import { hatRecht } from '../../menue.js';
 	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
@@ -18,6 +20,10 @@
 	import Suchpille from '../ui/Suchpille.svelte';
 	import SignaturDialog from './SignaturDialog.svelte';
 	import SignaturRegal from './SignaturRegal.svelte';
+
+	// Anlegen gehört zum Buch (POST /api/signaturen, edit_books); die Seite öffnet schon mit dem Recht
+	// der Pflege (edit_systematik). Ohne edit_books käme der Knopf an eine verschlossene Tür.
+	const darfAnlegen = $derived(hatRecht(authStore.currentUser, 'edit_books'));
 
 	let signaturen = $state.raw(/** @type {import('../../utils/signaturen.js').Signatur[]} */ ([]));
 	let laedt = $state(true);
@@ -94,10 +100,12 @@
 			<h2 class="shrink-0 text-lg text-on-surface">
 				{anzahlText(signaturen.length, 'Signatur', 'Signaturen')}
 			</h2>
-			<Button onclick={() => (auftrag = { art: 'anlegen' })}>
-				<Icon name="add" />
-				Signatur anlegen
-			</Button>
+			{#if darfAnlegen}
+				<Button onclick={() => (auftrag = { art: 'anlegen' })}>
+					<Icon name="add" />
+					Signatur anlegen
+				</Button>
+			{/if}
 		</div>
 
 		<!-- Zwei Bereiche, getrennt durch eine Haarlinie: senkrecht, sobald Platz ist, sonst

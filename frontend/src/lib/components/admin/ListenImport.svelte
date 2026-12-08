@@ -15,9 +15,10 @@
 	import { nimmDatei } from '../../utils/dateiwahl.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 
-	// Die Route verlangt edit_books (internal/api/routen_katalog.go); die Karte darüber steht auch für
-	// jemanden da, der nur die Übernahme darf. Ohne eigene Prüfung sähe er einen Knopf, der 403 liefert.
-	const darf = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	// Die Route verlangt import_export_books (internal/api/routen_katalog.go); die Karte darüber steht
+	// auch für jemanden da, der nur die Übernahme darf. Ohne eigene Prüfung sähe er einen Knopf, der
+	// 403 liefert.
+	const darf = $derived(hatRecht(authStore.currentUser, 'import_export_books'));
 
 	let datei = $state(/** @type {File | null} */ (null));
 	let dateiFeld = $state(/** @type {HTMLInputElement | undefined} */ (undefined));

@@ -21,8 +21,10 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	// Löschen eines einzelnen Titels delete_books verlangt, stünde die größere Handlung unter dem
 	// kleineren Recht.
 	mux.Handle("DELETE /api/books", s.verlangeRecht("delete_books")(s.katalog().MarkierteTitelLoeschen()))
-	mux.Handle("POST /api/books/import", s.verlangeRecht("edit_books")(s.katalog().ExcelImport()))
-	mux.Handle("GET /api/admin/books/export", s.verlangeRecht("edit_books")(s.katalog().CSVExport()))
+	// Listenimport und Export des ganzen Katalogs: ein eigenes Recht, weil sie viele Titel auf einmal
+	// anlegen oder hinausgeben.
+	mux.Handle("POST /api/books/import", s.verlangeRecht("import_export_books")(s.katalog().ExcelImport()))
+	mux.Handle("GET /api/admin/books/export", s.verlangeRecht("import_export_books")(s.katalog().CSVExport()))
 	mux.Handle("POST /api/books/{id}/refresh-cover", s.verlangeRecht("edit_books")(s.katalog().CoverAktualisieren()))
 	mux.Handle("POST /api/books/{id}/cover-upload", s.verlangeRecht("edit_books")(s.katalog().CoverHochladen()))
 	mux.Handle("GET /api/admin/books/external-covers", s.verlangeRecht("edit_books")(s.katalog().FremdeCoverListe()))
@@ -117,10 +119,11 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 
 	// ── Ausleihen ──
 	// Verlängern und Fristen setzen haben ein eigenes Recht (extend_loans), getrennt vom Pflegen
-	// des Katalogs; es erbt seine Halter von edit_books (internal/db/rechte_vorgabe.go).
+	// des Katalogs; es erbt seine Halter von edit_books (internal/db/rechte_vorgabe.go). Die
+	// Lernmittel einer ganzen Klasse verlängert, wer den LMF-Plan bearbeitet (edit_lmf_plan).
 	einstellungsAbfragen := repository.NewEinstellungsAbfragen(s.DB.Pool)
 	mux.Handle("POST /api/ausleihen/{ausleihe_id}/verlaengern", s.verlangeRecht("extend_loans")(s.theke().AusleiheVerlaengern(einstellungsAbfragen)))
-	mux.Handle("POST /api/ausleihen/global-extend-lmf", s.verlangeRecht("extend_loans")(s.lernmittel().LernmittelDerKlasseVerlaengern()))
+	mux.Handle("POST /api/ausleihen/global-extend-lmf", s.verlangeRecht("edit_lmf_plan")(s.lernmittel().LernmittelDerKlasseVerlaengern()))
 
 	// ── LMF-Plan (Termine für Rückgabe und Ausgabe je Klasse) ──
 	// Lesen: jede Sitzung (das Kollegium liest den Plan im Portal; PII-Stufe 0, Daten und

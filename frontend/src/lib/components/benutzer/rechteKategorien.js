@@ -66,12 +66,22 @@ export const rechteBeschreibungen = [
 			{
 				key: 'edit_books',
 				label: 'Medienkatalog bearbeiten',
-				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus, Geräte, Signaturen, Fächer und Schlagworte pflegen, Signaturen und Fächer zusammen mit „Medienkatalog anzeigen“'
+				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus und Geräte; am Buch eine neue Signatur anlegen'
+			},
+			{
+				key: 'edit_systematik',
+				label: 'Systematik & Schlagworte pflegen',
+				desc: 'Die Listen unter „Systematik & Schlagworte“ pflegen: Signaturen, Fächer und Schlagworte umbenennen, zusammenführen und löschen; Signaturen und Fächer zusammen mit „Medienkatalog anzeigen“. Öffnet den Menüpunkt „Systematik & Schlagworte“.'
+			},
+			{
+				key: 'import_export_books',
+				label: 'Listen importieren und exportieren',
+				desc: 'Bücher aus einer CSV- oder Excel-Liste übernehmen und den Katalog als CSV herunterladen, unter Einstellungen → Datenverwaltung. Wer auch die Theke bedienen darf, spielt dort die Offline-Sicherungen anderer Rechner ein.'
 			},
 			{
 				key: 'edit_lmf_plan',
 				label: 'LMF-Plan bearbeiten',
-				desc: 'Rückgabe- und Ausgabetermine je Klasse planen, den Entwurf als PDF drucken und veröffentlichen; ein veröffentlichter Rückgabe-Plan setzt die Fristen der Lernmittel. Öffnet den Menüpunkt „Schuljahreswechsel“.'
+				desc: 'Rückgabe- und Ausgabetermine je Klasse planen, den Entwurf als PDF drucken und veröffentlichen; ein veröffentlichter Rückgabe-Plan setzt die Fristen der Lernmittel. Unter Einstellungen → LMF-Aktionen die Lernmittel einer ganzen Klasse auf ein neues Datum verlängern. Öffnet den Menüpunkt „Schuljahreswechsel“.'
 			},
 			{
 				key: 'delete_books',
@@ -102,7 +112,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'extend_loans',
 				label: 'Ausleihen verlängern und Fristen ändern',
-				desc: 'Ausleihen in der Leserakte verlängern oder ihre Fälligkeit setzen und unter Einstellungen, LMF-Aktionen die Lernmittel einer Klasse verlängern. Die Ausleihen dazu sieht nur, wer die Leserdatei anzeigen darf.'
+				desc: 'Ausleihen in der Leserakte verlängern oder ihre Fälligkeit setzen. Die Ausleihen dazu sieht nur, wer die Leserdatei anzeigen darf.'
 			},
 			{
 				key: 'create_reservations',

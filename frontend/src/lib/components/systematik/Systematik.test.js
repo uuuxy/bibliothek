@@ -29,7 +29,7 @@ describe('Systematik & Schlagworte', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		beginneSystematikVorn();
-		meldeAn(['view_books', 'edit_books']);
+		meldeAn(['view_books', 'edit_systematik']);
 	});
 	afterEach(() => {
 		beginneSystematikVorn();
@@ -74,7 +74,7 @@ describe('Systematik & Schlagworte', () => {
 	// Der Server liest Fächer und die Bücher einer Signatur nur mit view_books; ohne das Recht ernteten
 	// ihre Reiter 403 (frontend/e2e/rundgang-rechte.spec.js).
 	describe('ohne view_books', () => {
-		beforeEach(() => meldeAn(['edit_books']));
+		beforeEach(() => meldeAn(['edit_systematik']));
 
 		it('steht nur „Schlagworte“ da, und die beiden anderen laden nicht', async () => {
 			render(Systematik);

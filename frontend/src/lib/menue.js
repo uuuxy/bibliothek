@@ -165,11 +165,12 @@ export const menueGruppen = [
 				permission: 'edit_lmf_plan'
 			},
 			{
-				// Drei Listen, ein paar Mal im Jahr gepflegt; was ihre Reiter verlangen: Systematik.svelte.
+				// Drei Listen, ein paar Mal im Jahr gepflegt, mit eigenem Recht statt edit_books; was ihre
+				// Reiter verlangen: Systematik.svelte.
 				id: 'systematik',
 				label: 'Systematik & Schlagworte',
 				icon: 'label',
-				permission: 'edit_books'
+				permission: 'edit_systematik'
 			},
 			{
 				// Ein eigener Punkt, nicht ein Reiter der Einstellungen: Auf die Rechte-Verwaltung
@@ -182,17 +183,16 @@ export const menueGruppen = [
 			},
 			{
 				// Ein Sammelpunkt: Die Kategorien dahinter hängen an verschiedenen Rechten
-				// (kategorien.js), etwa LMF-Aktionen an extend_loans. Öffnete nur manage_settings die
-				// Tür, hätten Mitarbeiter mit import_students oder manage_inventory Rechte ohne Tür;
-				// die Liste spiegelt deshalb kategorien.js (Gate: menue.test.js).
+				// (kategorien.js), etwa LMF-Aktionen an edit_lmf_plan. Öffnete nur manage_settings die
+				// Tür, hätten Mitarbeiter mit import_students Rechte ohne Tür; die Liste spiegelt
+				// deshalb kategorien.js (Gate: menue.test.js).
 				id: 'settings',
 				label: 'Einstellungen',
 				icon: 'cog',
 				permissions: [
 					'manage_settings',
-					'edit_books',
-					'extend_loans',
-					'manage_inventory',
+					'edit_lmf_plan',
+					'import_export_books',
 					'import_students',
 					'manage_students_admin',
 					// Lieferanten-Kategorie; Schreiben verlangt create_orders.

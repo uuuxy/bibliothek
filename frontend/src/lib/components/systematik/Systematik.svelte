@@ -14,9 +14,9 @@
 	import Faecher from './Faecher.svelte';
 	import Schlagworte from './Schlagworte.svelte';
 
-	// Der Menüpunkt verlangt edit_books, womit alle drei gepflegt werden. Die Fächer und die Bücher
-	// einer Signatur liest der Server aber nur mit view_books; ein Reiter dafür wäre ohne das Recht
-	// eine Tür ins Leere. „Schlagworte“ bleibt immer, es liest mit edit_books.
+	// Der Menüpunkt verlangt edit_systematik, womit alle drei gepflegt werden. Die Fächer und die
+	// Bücher einer Signatur liest der Server aber nur mit view_books; ein Reiter dafür wäre ohne das
+	// Recht eine Tür ins Leere. „Schlagworte“ bleibt immer, es liest mit edit_systematik.
 	const REITER = [
 		{ id: 'signaturen', label: 'Signaturen', rechte: ['view_books'] },
 		{ id: 'faecher', label: 'Fächer', rechte: ['view_books'] },

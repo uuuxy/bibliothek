@@ -1,6 +1,6 @@
 # Systematik & Schlagworte | systematik | label
 > Signaturen, Fächer und Schlagworte anlegen und ordnen
-## Signaturen | Systematik & Schlagworte › Signaturen | edit_books+view_books
+## Signaturen | Systematik & Schlagworte › Signaturen | edit_systematik+view_books
 ~ Regal, Kürzel, Systematik, Aufstellung
 > Links jede Signatur mit Namen und Zahl, rechts ihre Bücher mit Exemplaren und verliehenen.
 @ karte signaturen
@@ -11,14 +11,14 @@
 - Löschen: Nur wenn kein Buch sie trägt.
 = Kürzel: Was auf dem Buchrücken steht, zum Beispiel „Kri“.
 = Name: Wofür das Kürzel steht, zum Beispiel Krimi.
-## Fächer | Systematik & Schlagworte › Fächer | edit_books+view_books
+## Fächer | Systematik & Schlagworte › Fächer | edit_systematik+view_books
 ~ Fach anlegen, Unterrichtsfach
 @ karte faecher
 - Fach anlegen: Gibt ein neues Fach zur Auswahl.
 - Umbenennen: Der neue Name gilt an allen Büchern mit.
 - Löschen: Nur wenn kein Buch es trägt.
 = Name: Der Name des Fachs.
-## Schlagworte | Systematik & Schlagworte › Schlagworte | edit_books
+## Schlagworte | Systematik & Schlagworte › Schlagworte | edit_systematik
 ~ Schlagwort umbenennen, zusammenführen, Verweis, Filter
 @ karte schlagworte
 - Schlagwort suchen: Findet Wörter und Verweise.

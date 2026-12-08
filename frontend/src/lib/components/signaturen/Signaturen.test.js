@@ -18,6 +18,7 @@ import { apiDelete, apiGet, apiPost, apiPut } from '../../apiFetch.js';
 import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
+import { authStore } from '../../stores/authStore.svelte.js';
 import { appState, beginneSystematikVorn } from '../../../inventur/lib/store.svelte.js';
 import Signaturen from './Signaturen.svelte';
 
@@ -63,8 +64,26 @@ describe('Signaturen', () => {
 			pfad === '/api/signaturen' ? liste : antwort
 		);
 		vi.mocked(loeschenBestaetigen).mockResolvedValue(true);
+		authStore.currentUser = {
+			rolle: 'mitarbeiter',
+			permissions: ['view_books', 'edit_systematik', 'edit_books']
+		};
 	});
-	afterEach(beginneSystematikVorn);
+	afterEach(() => {
+		beginneSystematikVorn();
+		authStore.currentUser = null;
+	});
+
+	// Anlegen gehört zum Buch (POST /api/signaturen, edit_books); wer nur die Listen pflegt, benennt
+	// und löscht, bekommt den Knopf nicht.
+	it('bietet „Signatur anlegen“ nur mit „Medienkatalog bearbeiten“ an', async () => {
+		authStore.currentUser = {
+			rolle: 'mitarbeiter',
+			permissions: ['view_books', 'edit_systematik']
+		};
+		await oeffne();
+		expect(knopf('Signatur anlegen')).toBeNull();
+	});
 
 	it('zeigt je Zeile Kürzel, Name und Zahl der Titel', async () => {
 		await oeffne();
