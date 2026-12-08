@@ -64,6 +64,7 @@ var protokollAngaben = []ProtokollAngabe{
 	{"anmeldeverfahren", "Anmeldung über", ProtokollText},
 	{"rolle", "Rolle", ProtokollRolle},
 	{"aktiv", "Konto aktiv", ProtokollJaNein},
+	{"zustaendig", "Zuständig für", ProtokollText},
 	{"lusd_id", "LUSD-ID", ProtokollText},
 	{"lusd_bestaetigt_am", "Zuletzt im LUSD-Export bestätigt", ProtokollZeit},
 	{"barcode", "Ausweisnummer", ProtokollText},

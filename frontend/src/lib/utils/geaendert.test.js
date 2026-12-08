@@ -22,6 +22,13 @@ describe('nurGeaendertes', () => {
 		});
 	});
 
+	// Eine Maske ersetzt eine Liste beim Ändern; dieselben Einträge sind keine Änderung.
+	it('vergleicht Listen nach ihren Einträgen', () => {
+		expect(nurGeaendertes({ l: ['a', 'b'] }, { l: ['a', 'b'] })).toEqual({});
+		expect(nurGeaendertes({ l: ['a', 'b'] }, { l: ['b', 'a'] })).toEqual({ l: ['b', 'a'] });
+		expect(nurGeaendertes({ l: ['a', 'b'] }, { l: ['a'] })).toEqual({ l: ['a'] });
+	});
+
 	// Verglichen werden die Namen der Maske: Was sie nicht führt, kann sie nicht geändert haben.
 	it('ein Feld, das nur der geladene Stand kennt, geht nicht mit', () => {
 		expect(nurGeaendertes({ ...geladen, id: 'l1' }, { name: 'Buchhandlung' })).toEqual({});

@@ -46,7 +46,7 @@ func TestEigeneKlassensatzReservierungen_NotizUndZeitpunktKommenAn(t *testing.T)
 	req.Header.Set("Content-Type", "application/json")
 	req.SetPathValue("id", fertigA)
 	rec := httptest.NewRecorder()
-	srv.KlassensatzReservierungErledigen()(rec, req)
+	srv.KlassensatzReservierungErledigen()(rec, sitzungVon(req, lehrerA))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("Erledigen: HTTP %d: %s", rec.Code, rec.Body.String())
 	}
@@ -109,7 +109,7 @@ func TestKlassensatzReservierungen_NennenDasBuch(t *testing.T) {
 	legeReservierungAn(t, pool, titelID, lehrkraft, "07B")
 
 	rec := httptest.NewRecorder()
-	srv.KlassensatzReservierungen()(rec, httptest.NewRequest(http.MethodGet, "/api/reservierungen/klassensatz", nil))
+	srv.KlassensatzReservierungen()(rec, sitzungVon(httptest.NewRequest(http.MethodGet, "/api/reservierungen/klassensatz", nil), lehrkraft))
 	var bibliothek []map[string]any
 	if err := json.Unmarshal(rec.Body.Bytes(), &bibliothek); err != nil {
 		t.Fatalf("Antwort unlesbar: %v / %s", err, rec.Body.String())

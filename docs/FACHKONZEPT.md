@@ -266,6 +266,9 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
   läuft über die normalen Wege (Theke je Schüler oder Lehrer-Handapparat).
   „Liste drucken" druckt die offenen Reservierungen in derselben Reihenfolge, je Zeile ein
   Kästchen zum Abhaken mit dem Stift.
+  Liste, Zahl im Menü und Abschließen gelten nur für den Bestand, für den das Konto zuständig
+  ist (§12.2, „Zuständig für“); einen Eintrag außerhalb lehnt der Server mit 403 und Grund ab.
+  Die Schlange im Portal (`…/klassensatz/offen`) zeigt der Lehrkraft weiter alle.
 - **Die Abschluss-Notiz hat zwei Rückwege neben der Bereit-Mail** (scheitert die Mail oder
   fehlt die Adresse, bliebe die Zusage sonst unsichtbar): Die Theke zeigt „Zuletzt bereitgestellt“ (die jüngsten zehn,
   mit Notiz und Abschlussdatum), und das Portal zeigt der Lehrkraft unter
@@ -340,6 +343,8 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   vier.
 - „Liste drucken" druckt die offenen Meldungen wie auf dem Bildschirm, die Wünsche unter
   eigener Überschrift, je Zeile ein Kästchen zum Abhaken mit dem Stift.
+- Liste, Zahl im Menü und Abhaken gelten nur für den Bestand, für den das Konto zuständig ist
+  (§12.2, „Zuständig für“); eine Meldung ohne Buch aus dem Katalog sehen alle.
 - Bewusst NICHT gebaut: Prioritäten, Kommentar-Threads, Genehmigungsketten,
   Deckungsprüfung — erst nachrüsten, wenn der Alltag sie vermisst.
 
@@ -733,6 +738,18 @@ Schule — das ist eine Produktentscheidung.
    **Welche Seiten eine Rolle erreicht, entscheidet `darfSehen()` in `frontend/src/lib/menue.js` — und nur diese Funktion.** Der Router fragt dieselbe; eine zweite Liste liefe beim nächsten Wechsel eines Rechts auseinander, und ein Menüpunkt führte beim Klick wortlos an die Theke zurück. Wer eine Rolle oder ein Recht ändert, fasst deshalb `menue.js` an und sonst nichts. Abgesichert durch `e2e/menue-fuehrt-irgendwohin.spec.js`, das für Helfer, Mitarbeiter und Lehrkraft jeden sichtbaren Menüpunkt anklickt.
 
    **Welche Aktion jemand sieht, entscheidet das Recht der Route, nicht die Rolle.** Am Server hängt jede Route an einem Recht, keine an einer Rolle; die Oberfläche fragt deshalb `hatRecht(Benutzer, Recht)` aus `menue.js` mit demselben Recht, das die Route verlangt. Ein Rollenvergleich an dieser Stelle machte den Schalter in der Rechte-Matrix wirkungslos: Der Server erlaubte, der Knopf fehlte — oder umgekehrt. Ratsche: `frontend/src/lib/frontend-hygiene-rechte.test.js`, mit den begründeten Ausnahmen. Der Menüpunkt „Einstellungen" ist ein Sammelpunkt über Kategorien mit verschiedenen Rechten (§17): Er öffnet sich mit jedem Recht, das eine Kategorie verlangt (`ALLE_KATEGORIE_RECHTE`, Gate `menue.test.js`). Dass eine Rolle etwas nicht darf, zeigt deshalb die Antwort 403 des Servers und nicht ein fehlender Menüpunkt.
+
+**„Zuständig für“ steht am Konto, nicht an der Rolle** (entschieden): Die Rolle
+sagt, was jemand darf; das Konto sagt, für welchen Bestand. So trennt auch Googles Admin-Konsole
+die Rolle von ihrer Zuweisung („so they can perform management tasks for an organizational unit“,
+support.google.com/a/answer/6129577). Drei Kästchen im Dialog „Konto bearbeiten“:
+Bibliotheksbücher, Lernmittel bis Jahrgang 10, Lernmittel der Oberstufe (`benutzer.zustaendig`,
+Migration 200). Ab Werk sind alle drei an, damit niemand beschnitten wird; jede Schule teilt
+selbst ein. Den Bereich eines Eintrags bestimmt der Titel, nicht der Standort: kein Lernmittel ist
+Bibliotheksbuch, ein Lernmittel ab Jahrgang 11 (`lmfLetzterJahrgangMittelstufe`) Oberstufe, eines
+bis Jahrgang 10 Lernmittel bis 10. Ein Lernmittel ohne Jahrgang oder über beide Stufen und eine
+Meldung ohne Titel sehen alle Konten. Es filtert die Klassensatz-Reservierungen und Meldungen der
+Bibliothek samt ihrer Zahl im Menü (§4.2, §4.4; `repository/zustaendig.go`).
 
 ### 12.3. Leserdatei: eine Tabelle, sieben Arten (Migration 123–125)
 

@@ -41,7 +41,7 @@ func TestReservierungen_WarteschlangeUndVerfuegbarkeit(t *testing.T) {
 
 	// (1) Die Liste der Bibliothek: Reihenfolge der Warteschlange (die älteste zuerst),
 	// verfügbar = 3.
-	liste, err := repo.LadeAlle(ctx)
+	liste, err := repo.LadeAlle(ctx, bearbeiter)
 	if err != nil {
 		t.Fatalf("Liste: %v", err)
 	}
@@ -63,7 +63,7 @@ func TestReservierungen_WarteschlangeUndVerfuegbarkeit(t *testing.T) {
 	schueler := legeSchuelerAn(t, pool, "S-KSQ-1", "Kim", "8a")
 	legeAusleiheAn(t, pool, exemplare[0], schueler, bearbeiter)
 
-	liste, err = repo.LadeAlle(ctx)
+	liste, err = repo.LadeAlle(ctx, bearbeiter)
 	if err != nil {
 		t.Fatalf("Liste nach Ausleihe: %v", err)
 	}
@@ -94,7 +94,7 @@ func TestReservierungen_WarteschlangeUndVerfuegbarkeit(t *testing.T) {
 	// (4) 8a wird erledigt: Die 9b rückt in der offenen Liste nach vorn, die erledigte 8a
 	// bleibt dahinter stehen. Das Abschließen liefert die Angaben für die Mail, mit der Adresse
 	// des Kontos der Lehrkraft.
-	erledigt, err := repo.Erledige(ctx, ersteID, "")
+	erledigt, err := repo.Erledige(ctx, ersteID, "", bearbeiter)
 	if err != nil {
 		t.Fatalf("Erledigen: %v", err)
 	}
@@ -103,10 +103,10 @@ func TestReservierungen_WarteschlangeUndVerfuegbarkeit(t *testing.T) {
 		t.Fatalf("Bereit-Mail-Angaben falsch: %+v", erledigt)
 	}
 	// Der zweite Klick schließt nichts erneut ab und löst keine zweite Mail aus.
-	if nochmal, err := repo.Erledige(ctx, ersteID, ""); err != nil || nochmal != nil {
+	if nochmal, err := repo.Erledige(ctx, ersteID, "", bearbeiter); err != nil || nochmal != nil {
 		t.Fatalf("Doppel-Erledigen = %+v / %v, erwartet nil ohne Fehler", nochmal, err)
 	}
-	liste, err = repo.LadeAlle(ctx)
+	liste, err = repo.LadeAlle(ctx, bearbeiter)
 	if err != nil {
 		t.Fatalf("Liste nach Erledigen: %v", err)
 	}
@@ -235,7 +235,7 @@ func TestReservierungen_TragenCoverUndISBN(t *testing.T) {
 		}
 	}
 
-	alle, err := repo.LadeAlle(ctx)
+	alle, err := repo.LadeAlle(ctx, lehrkraft)
 	if err != nil {
 		t.Fatalf("LadeAlle: %v", err)
 	}

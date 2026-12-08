@@ -61,6 +61,10 @@ func (b *Basis) ProtokolliereKontoAnlage(ctx context.Context, k KontoAnlage) {
 	if k.LDAPKennung != "" {
 		details["ldap_kennung"] = k.LDAPKennung
 	}
+	// Ohne Angabe ist das Konto für alle Bereiche zuständig (Vorgabe der Spalte).
+	if k.Zustaendig != nil {
+		details["zustaendig"] = k.Zustaendig
+	}
 	b.ProtokolliereVerwaltung(ctx, "USER_CREATE", details)
 }
 
@@ -70,6 +74,8 @@ type KontoAnlage struct {
 	// Anmeldeverfahren ist repository.AnmeldeverfahrenIMAP oder repository.AnmeldeverfahrenLDAP;
 	// LDAPKennung gehört nur zu LDAP.
 	Anmeldeverfahren, LDAPKennung string
+	// Zustaendig nil: das Konto ist für alle Bereiche zuständig.
+	Zustaendig []string
 }
 
 // SchreibeAdminProtokoll schreibt einen Eintrag, dessen Details als JSON-Text vorliegen. Der

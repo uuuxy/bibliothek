@@ -35,6 +35,9 @@ type kontoAntwort struct {
 	// jedes Konto als IMAP.
 	Anmeldeverfahren string `json:"anmeldeverfahren"`
 	LDAPKennung      string `json:"ldap_kennung"`
+	// Zustaendig füllt „Zuständig für“ im Dialog: die Bereiche, aus denen das Konto
+	// Klassensätze und Meldungen sieht.
+	Zustaendig []string `json:"zustaendig"`
 }
 
 // Konten liefert alle Konten mit den Rechten ihrer Rolle.
@@ -72,6 +75,7 @@ func (t *Tueren) Konten(kontoAbfragen *repository.KontoAbfragen) http.HandlerFun
 				LeserID:           konto.LeserID,
 				Anmeldeverfahren:  konto.Anmeldeverfahren,
 				LDAPKennung:       konto.LDAPKennung,
+				Zustaendig:        konto.Zustaendig,
 			}
 
 			// Die Rechte kommen aus role_permissions wie bei der Anmeldung und /api/auth/me,

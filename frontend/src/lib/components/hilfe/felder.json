@@ -450,49 +450,56 @@
 		"bild": {
 			"name": "k-benutzeranlegen",
 			"b": 456,
-			"h": 649
+			"h": 861
 		},
 		"stellen": {
 			"Vorname, Nachname": {
 				"x": 6.14,
-				"y": 20.65,
+				"y": 15.56,
 				"b": 87.72,
-				"h": 5.55,
+				"h": 4.18,
 				"ecke": "rechts"
 			},
 			"E-Mail Adresse": {
 				"x": 6.14,
-				"y": 34.36,
+				"y": 25.9,
 				"b": 87.72,
-				"h": 5.55,
+				"h": 4.18,
 				"ecke": "rechts"
 			},
 			"Ausweisnummer": {
 				"x": 6.14,
-				"y": 46.38,
+				"y": 34.96,
 				"b": 87.72,
-				"h": 5.55,
+				"h": 4.18,
 				"ecke": "rechts"
 			},
 			"Benutzer-Rolle": {
 				"x": 6.14,
-				"y": 61.79,
+				"y": 46.57,
 				"b": 87.72,
-				"h": 5.55,
+				"h": 4.18,
 				"ecke": "rechts"
 			},
 			"Anmeldung über": {
 				"x": 6.14,
-				"y": 73.81,
+				"y": 55.63,
 				"b": 87.72,
-				"h": 5.55,
+				"h": 4.18,
+				"ecke": "rechts"
+			},
+			"Zuständig für": {
+				"x": 6.14,
+				"y": 61.67,
+				"b": 87.72,
+				"h": 22.76,
 				"ecke": "rechts"
 			},
 			"Benutzerkonto ist aktiv": {
 				"x": 6.14,
-				"y": 82.74,
+				"y": 86.99,
 				"b": 11.4,
-				"h": 4.93,
+				"h": 3.72,
 				"ecke": "unten"
 			}
 		}

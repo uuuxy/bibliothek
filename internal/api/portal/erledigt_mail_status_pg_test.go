@@ -73,7 +73,7 @@ func TestAnliegenErledigen_MailAusfallStehtInDerAntwort(t *testing.T) {
 			strings.NewReader(`{"notiz":"besorgt"}`))
 		req.SetPathValue("id", anliegenID)
 		rec := httptest.NewRecorder()
-		srv.AnliegenErledigen()(rec, req)
+		srv.AnliegenErledigen()(rec, sitzungVon(req, lehrerID))
 		return rec
 	}
 
@@ -208,7 +208,7 @@ func TestKlassensatzReservierungErledigen_MailAusfallStehtInDerAntwort(t *testin
 		req := httptest.NewRequest(http.MethodPut, "/api/reservierungen/klassensatz/"+resID+"/erledigen", r)
 		req.SetPathValue("id", resID)
 		rec := httptest.NewRecorder()
-		srv.KlassensatzReservierungErledigen()(rec, req)
+		srv.KlassensatzReservierungErledigen()(rec, sitzungVon(req, lehrerID))
 		return rec, resID
 	}
 	erledige := func(t *testing.T) *httptest.ResponseRecorder {

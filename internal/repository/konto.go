@@ -39,6 +39,8 @@ type Konto struct {
 	Anmeldeverfahren string `json:"anmeldeverfahren"`
 	// LDAPKennung ist der Name des Kontos im Verzeichnisdienst; leer bei IMAP.
 	LDAPKennung string `json:"ldap_kennung"`
+	// Zustaendig nennt die Bereiche, aus denen das Konto Klassensätze und Meldungen sieht.
+	Zustaendig []string `json:"zustaendig"`
 }
 
 // KontoAbfragen liest und schreibt die Konten: die Zugänge von Lehrkräften, Verwaltung und
@@ -61,7 +63,7 @@ func (a *KontoAbfragen) LadeAlle(ctx context.Context) ([]Konto, error) {
 	query := `
 		SELECT b.id, coalesce(l.barcode_id, ''), b.vorname, b.nachname, b.email, b.rolle, b.aktiv,
 		       b.erstellt_am, b.zugang_beantragt_am, coalesce(b.leser_id::text, ''),
-		       b.anmeldeverfahren, coalesce(b.ldap_kennung, '')
+		       b.anmeldeverfahren, coalesce(b.ldap_kennung, ''), b.zustaendig
 		FROM benutzer b
 		LEFT JOIN leser l ON l.id = b.leser_id
 		ORDER BY b.nachname COLLATE deutsch, b.vorname COLLATE deutsch
@@ -76,7 +78,7 @@ func (a *KontoAbfragen) LadeAlle(ctx context.Context) ([]Konto, error) {
 	for rows.Next() {
 		var k Konto
 		err := rows.Scan(&k.ID, &k.BarcodeID, &k.Vorname, &k.Nachname, &k.Email, &k.Rolle, &k.Aktiv, &k.ErstelltAm,
-			&k.ZugangBeantragtAm, &k.LeserID, &k.Anmeldeverfahren, &k.LDAPKennung)
+			&k.ZugangBeantragtAm, &k.LeserID, &k.Anmeldeverfahren, &k.LDAPKennung, &k.Zustaendig)
 		if err != nil {
 			return nil, err
 		}
@@ -169,6 +171,8 @@ type KontoNeu struct {
 	LDAPKennung      string
 	// Ausweisnummer nil oder leer lässt die Leserzeile ohne Nummer.
 	Ausweisnummer *string
+	// Zustaendig nil lässt die Vorgabe der Spalte stehen: für alle Bereiche zuständig.
+	Zustaendig []string
 }
 
 // LegeAn legt ein Konto an, trägt die Ausweisnummer in seine Leserzeile ein und liefert die ID
@@ -204,6 +208,9 @@ func (a *KontoAbfragen) LegeAn(ctx context.Context, neu KontoNeu) (string, error
 			return "", fmt.Errorf("die Leserzeile des neuen Kontos fehlt (id %s)", leserID)
 		}
 	}
+	if err := setzeZustaendig(ctx, tx, kontoID, neu.Zustaendig); err != nil {
+		return "", err
+	}
 	return kontoID, tx.Commit(ctx)
 }
 
@@ -225,6 +232,8 @@ type KontoAenderung struct {
 	// „kein Ausweis"; ohne BarcodeGenannt bleibt die Nummer der Leserzeile stehen.
 	BarcodeGenannt bool
 	Barcode        *string
+	// Zustaendig nil lässt die Bereiche stehen.
+	Zustaendig []string
 	// EmailBisher: Geändert wird nur, wenn das Konto noch diese Adresse trägt; sonst
 	// ErrKontoNichtGefunden. Der Adressabgleich überschreibt so keine Adresse, die inzwischen
 	// jemand von Hand eingetragen hat.
@@ -242,6 +251,7 @@ type KontoStand struct {
 	Aktiv            bool
 	Anmeldeverfahren string
 	LDAPKennung      string
+	Zustaendig       []string
 }
 
 // ErrKontoNichtGefunden meldet eine unbekannte ID beim Ändern oder Löschen. Keine getroffene
@@ -288,14 +298,15 @@ func (a *KontoAbfragen) Aendere(ctx context.Context, p KontoAenderung) (KontoSta
 		    anmeldeverfahren = COALESCE($7, anmeldeverfahren),
 		    ldap_kennung = CASE WHEN COALESCE($7, anmeldeverfahren) = 'imap' THEN NULL
 		                        ELSE COALESCE(NULLIF($8, ''), ldap_kennung) END,
+		    zustaendig = COALESCE($10::text[], zustaendig),
 		    aktualisiert_am = CURRENT_TIMESTAMP
 		WHERE id = $6 AND ($9::text IS NULL OR email = $9)
-		RETURNING leser_id::text, email, rolle::text, aktiv, anmeldeverfahren, coalesce(ldap_kennung, ''),
+		RETURNING leser_id::text, email, rolle::text, aktiv, anmeldeverfahren, coalesce(ldap_kennung, ''), zustaendig,
 		          NOT new.aktiv OR old.anmeldeverfahren IS DISTINCT FROM new.anmeldeverfahren
 		          OR CASE WHEN new.anmeldeverfahren = 'imap' THEN lower(old.email) IS DISTINCT FROM lower(new.email)
 		                  ELSE lower(old.ldap_kennung) IS DISTINCT FROM lower(new.ldap_kennung) END
-	`, p.Vorname, p.Nachname, p.Email, p.Rolle, p.Aktiv, p.ID, p.Anmeldeverfahren, p.LDAPKennung, p.EmailBisher).Scan(
-		&leserID, &stand.Email, &stand.Rolle, &stand.Aktiv, &stand.Anmeldeverfahren, &stand.LDAPKennung, &zugangEndet)
+	`, p.Vorname, p.Nachname, p.Email, p.Rolle, p.Aktiv, p.ID, p.Anmeldeverfahren, p.LDAPKennung, p.EmailBisher, p.Zustaendig).Scan(
+		&leserID, &stand.Email, &stand.Rolle, &stand.Aktiv, &stand.Anmeldeverfahren, &stand.LDAPKennung, &stand.Zustaendig, &zugangEndet)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return stand, ErrKontoNichtGefunden
 	}

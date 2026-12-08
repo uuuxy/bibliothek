@@ -107,9 +107,10 @@ func (a *ReservierungsAbfragen) LegeAn(ctx context.Context, titelID, klasse stri
 	return "", false, err
 }
 
-// LadeAlle liefert alle Reservierungen: die offenen in der Reihenfolge der Warteschlange (die
-// älteste zuerst), dahinter die erledigten, die neuesten zuerst.
-func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context) ([]Reservierung, error) {
+// LadeAlle liefert die Reservierungen aus den Bereichen des Kontos kontoID: die offenen in der
+// Reihenfolge der Warteschlange (die älteste zuerst), dahinter die erledigten, die neuesten
+// zuerst.
+func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context, kontoID string) ([]Reservierung, error) {
 	// Verfuegbar zählt wie der Katalog: ausleihbar, nicht ausgesondert, keine offene Ausleihe.
 	//
 	// Die Zählung steht als LATERAL-Join und nicht in der SELECT-Liste: So kann Postgres sie je
@@ -134,10 +135,11 @@ func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context) ([]Reservierung, e
 		                         WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)
 		         AND `+sqlExemplarNichtImAbholfach+`
 		) v
+		WHERE `+sqlKontoSiehtTitel("t", "$1")+`
 		ORDER BY r.erledigt ASC,
 		         CASE WHEN r.erledigt THEN r.erstellt_am END DESC,
 		         CASE WHEN NOT r.erledigt THEN r.erstellt_am END ASC
-	`)
+	`, kontoID)
 	if err != nil {
 		return nil, err
 	}
@@ -251,10 +253,13 @@ func (a *ReservierungsAbfragen) LadeEigene(ctx context.Context, benutzerID strin
 	return meine, rows.Err()
 }
 
-// ZaehleOffene zählt die offenen Reservierungen.
-func (a *ReservierungsAbfragen) ZaehleOffene(ctx context.Context) (int, error) {
+// ZaehleOffene zählt die offenen Reservierungen aus den Bereichen des Kontos kontoID.
+func (a *ReservierungsAbfragen) ZaehleOffene(ctx context.Context, kontoID string) (int, error) {
 	var anzahl int
-	err := a.db.QueryRow(ctx, `SELECT COUNT(*) FROM klassensatz_reservierungen WHERE erledigt = false`).Scan(&anzahl)
+	err := a.db.QueryRow(ctx, `
+		SELECT COUNT(*) FROM klassensatz_reservierungen r
+		JOIN buecher_titel t ON t.id = r.titel_id
+		WHERE r.erledigt = false AND `+sqlKontoSiehtTitel("t", "$1"), kontoID).Scan(&anzahl)
 	return anzahl, err
 }
 
@@ -269,30 +274,51 @@ type ErledigteReservierung struct {
 }
 
 // Erledige schließt eine offene Reservierung ab und liefert die Angaben für die Mail an die
-// Lehrkraft; notiz ist die Antwort der Bibliothek. nil ohne Fehler heißt, sie war nicht mehr
-// offen.
-func (a *ReservierungsAbfragen) Erledige(ctx context.Context, id, notiz string) (*ErledigteReservierung, error) {
+// Lehrkraft; notiz ist die Antwort der Bibliothek, kontoID das Konto, das abschließt. nil ohne
+// Fehler heißt, sie war nicht mehr offen; ErrNichtZustaendig, sie liegt außerhalb seiner
+// Bereiche und bleibt offen.
+func (a *ReservierungsAbfragen) Erledige(ctx context.Context, id, notiz, kontoID string) (*ErledigteReservierung, error) {
 	// Die Bedingung erledigt = false: Ein zweiter Klick schließt nicht doppelt ab und löst
 	// keine zweite Mail aus.
 	row := a.db.QueryRow(ctx, `
 		WITH abgeschlossen AS (
-			UPDATE klassensatz_reservierungen
+			UPDATE klassensatz_reservierungen r
 			SET erledigt = true, erledigt_notiz = $2, erledigt_am = CURRENT_TIMESTAMP
-			WHERE id = $1 AND erledigt = false
-			RETURNING titel_id, klasse, anzahl, notiz, erledigt_notiz, angefordert_von
+			FROM buecher_titel t
+			WHERE r.id = $1 AND r.erledigt = false AND t.id = r.titel_id
+			  AND `+sqlKontoSiehtTitel("t", "$3")+`
+			RETURNING r.titel_id, r.klasse, r.anzahl, r.notiz, r.erledigt_notiz, r.angefordert_von
 		)
 		SELECT t.titel, a.klasse, a.anzahl, COALESCE(a.notiz, ''), a.erledigt_notiz, b.email
 		FROM abgeschlossen a
 		JOIN buecher_titel t ON t.id = a.titel_id
 		LEFT JOIN benutzer b ON b.id = a.angefordert_von
-	`, id, notiz)
+	`, id, notiz, kontoID)
 
 	var e ErledigteReservierung
 	if err := row.Scan(&e.TitelName, &e.Klasse, &e.Anzahl, &e.Notiz, &e.ErledigtNotiz, &e.AnfragendeMail); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, nil
+			return nil, a.pruefeZustaendig(ctx, id, kontoID)
 		}
 		return nil, err
 	}
 	return &e, nil
+}
+
+// pruefeZustaendig sagt, warum Erledige nichts abschloss: ErrNichtZustaendig, wenn die
+// Reservierung offen ist und außerhalb der Bereiche des Kontos liegt, sonst nil.
+func (a *ReservierungsAbfragen) pruefeZustaendig(ctx context.Context, id, kontoID string) error {
+	var ausserhalb bool
+	err := a.db.QueryRow(ctx, `
+		SELECT true FROM klassensatz_reservierungen r
+		JOIN buecher_titel t ON t.id = r.titel_id
+		WHERE r.id = $1 AND r.erledigt = false AND NOT `+sqlKontoSiehtTitel("t", "$2"),
+		id, kontoID).Scan(&ausserhalb)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return ErrNichtZustaendig
 }

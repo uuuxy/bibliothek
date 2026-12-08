@@ -50,6 +50,9 @@ type kontoAnlegenAnfrage struct {
 	// Anmeldeverfahren fehlt oder ist "imap" oder "ldap"; LDAPKennung braucht nur LDAP.
 	Anmeldeverfahren string `json:"anmeldeverfahren"`
 	LDAPKennung      string `json:"ldap_kennung"`
+	// Zustaendig fehlt oder nennt die Bereiche (repository.Bereiche); ohne Angabe ist das Konto
+	// für alle zuständig.
+	Zustaendig []string `json:"zustaendig"`
 }
 
 // KontoAnlegen legt ein Konto an. Ein Passwort gibt es nicht: Es prüft der Mailserver der Schule
@@ -79,6 +82,10 @@ func (t *Tueren) legeKontoAn(w http.ResponseWriter, r *http.Request, kontoAbfrag
 	rolle, bekannt := normalisiereRolle(req.Rolle)
 	if !bekannt {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungRolleUnbekannt, nil)
+		return
+	}
+	zustaendig, ok := ordneZustaendig(w, req.Zustaendig)
+	if !ok {
 		return
 	}
 
@@ -117,6 +124,7 @@ func (t *Tueren) legeKontoAn(w http.ResponseWriter, r *http.Request, kontoAbfrag
 	kontoID, err := kontoAbfragen.LegeAn(ctx, repository.KontoNeu{
 		Vorname: req.Vorname, Nachname: req.Nachname, Email: req.Email, Rolle: rolle,
 		Anmeldeverfahren: *verfahren, LDAPKennung: deref(kennung), Ausweisnummer: nummer,
+		Zustaendig: zustaendig,
 	})
 	if err != nil {
 		if meldeAusweisKollision(w, err) || meldeLDAPKennungFehler(w, err) {
@@ -128,7 +136,7 @@ func (t *Tueren) legeKontoAn(w http.ResponseWriter, r *http.Request, kontoAbfrag
 
 	t.ProtokolliereKontoAnlage(r.Context(), tuer.KontoAnlage{
 		KontoID: kontoID, Email: req.Email, Rolle: rolle, Vorname: req.Vorname, Nachname: req.Nachname,
-		Anmeldeverfahren: *verfahren, LDAPKennung: deref(kennung),
+		Anmeldeverfahren: *verfahren, LDAPKennung: deref(kennung), Zustaendig: zustaendig,
 	})
 
 	w.Header().Set(tuer.HeaderContentType, tuer.ContentTypeJSON)
@@ -148,10 +156,12 @@ type kontoAendernAnfrage struct {
 	Aktiv            *bool   `json:"aktiv"`
 	Anmeldeverfahren *string `json:"anmeldeverfahren"`
 	LDAPKennung      *string `json:"ldap_kennung"`
+	// Zustaendig nil (fehlt oder null) lässt die Bereiche stehen.
+	Zustaendig []string `json:"zustaendig"`
 }
 
-// KontoAendern ändert Name, E-Mail, Ausweisnummer, Rolle, „aktiv" oder das Anmeldeverfahren
-// eines Kontos.
+// KontoAendern ändert Name, E-Mail, Ausweisnummer, Rolle, „aktiv", das Anmeldeverfahren oder
+// die Bereiche, für die ein Konto zuständig ist.
 func (t *Tueren) KontoAendern(kontoAbfragen kontoPflege) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		t.aendereKonto(w, r, kontoAbfragen)
@@ -217,7 +227,7 @@ func (t *Tueren) aendereKonto(w http.ResponseWriter, r *http.Request, kontoAbfra
 	// öffnen das Konto.
 	details := map[string]any{
 		"ziel_id": id, "email": stand.Email, "rolle": stand.Rolle, "aktiv": stand.Aktiv,
-		"anmeldeverfahren": stand.Anmeldeverfahren,
+		"anmeldeverfahren": stand.Anmeldeverfahren, "zustaendig": stand.Zustaendig,
 	}
 	if stand.LDAPKennung != "" {
 		details["ldap_kennung"] = stand.LDAPKennung
@@ -234,7 +244,7 @@ func (t *Tueren) aendereKonto(w http.ResponseWriter, r *http.Request, kontoAbfra
 func (a kontoAendernAnfrage) nenntNichts() bool {
 	return a.BarcodeID == nil && a.Vorname == nil && a.Nachname == nil &&
 		a.Email == nil && a.Rolle == nil && a.Aktiv == nil &&
-		a.Anmeldeverfahren == nil && a.LDAPKennung == nil
+		a.Anmeldeverfahren == nil && a.LDAPKennung == nil && a.Zustaendig == nil
 }
 
 // pruefeGenanntePflichtfelder lehnt ein genanntes, aber leeres Pflichtfeld ab: Vorname,
@@ -302,6 +312,11 @@ func kontoAenderungAus(ctx context.Context, w http.ResponseWriter, kontoAbfragen
 		}
 		aenderung.Rolle = &rolle
 	}
+	zustaendig, ok := ordneZustaendig(w, req.Zustaendig)
+	if !ok {
+		return aenderung, false
+	}
+	aenderung.Zustaendig = zustaendig
 	return aenderung, true
 }
 

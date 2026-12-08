@@ -9,7 +9,6 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
-	"bibliothek/internal/auth"
 	"bibliothek/internal/mailservice"
 	"bibliothek/internal/repository"
 )
@@ -49,9 +48,8 @@ type anliegenAnfrage struct {
 // AnliegenAnlegen nimmt eine Meldung entgegen. POST /api/anliegen
 func (t *Tueren) AnliegenAnlegen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		claims, ok := auth.ClaimsAusKontext(r.Context())
+		kontoID, ok := kontoDerSitzung(w, r)
 		if !ok {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusUnauthorized, auth.MeldungNichtAngemeldet, nil)
 			return
 		}
 		var req anliegenAnfrage
@@ -87,7 +85,7 @@ func (t *Tueren) AnliegenAnlegen() http.HandlerFunc {
 			TitelID:        req.TitelID,
 			Klasse:         req.Klasse,
 			Kommentar:      req.Kommentar,
-			AngefordertVon: claims.KontoID,
+			AngefordertVon: kontoID,
 		})
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
@@ -110,12 +108,11 @@ func kuerze(s string, n int) string {
 // GET /api/anliegen/eigene
 func (t *Tueren) EigeneAnliegen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		claims, ok := auth.ClaimsAusKontext(r.Context())
+		kontoID, ok := kontoDerSitzung(w, r)
 		if !ok {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusUnauthorized, auth.MeldungNichtAngemeldet, nil)
 			return
 		}
-		anliegen, err := repository.NewAnliegenAbfragen(t.DB.Pool).LadeEigene(r.Context(), claims.KontoID)
+		anliegen, err := repository.NewAnliegenAbfragen(t.DB.Pool).LadeEigene(r.Context(), kontoID)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -124,10 +121,15 @@ func (t *Tueren) EigeneAnliegen() http.HandlerFunc {
 	}
 }
 
-// OffeneAnliegen ist die Arbeitsliste der LMF. GET /api/anliegen/offen
+// OffeneAnliegen ist die Arbeitsliste der Bibliothek, aus den Bereichen des angemeldeten Kontos.
+// GET /api/anliegen/offen
 func (t *Tueren) OffeneAnliegen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		anliegen, err := repository.NewAnliegenAbfragen(t.DB.Pool).LadeOffene(r.Context())
+		kontoID, ok := kontoDerSitzung(w, r)
+		if !ok {
+			return
+		}
+		anliegen, err := repository.NewAnliegenAbfragen(t.DB.Pool).LadeOffene(r.Context(), kontoID)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -141,7 +143,11 @@ func (t *Tueren) OffeneAnliegen() http.HandlerFunc {
 // GET /api/anliegen/anzahl → { "anzahl": 3 }
 func (t *Tueren) OffeneAnliegenAnzahl() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		n, err := repository.NewAnliegenAbfragen(t.DB.Pool).ZaehleOffene(r.Context())
+		kontoID, ok := kontoDerSitzung(w, r)
+		if !ok {
+			return
+		}
+		n, err := repository.NewAnliegenAbfragen(t.DB.Pool).ZaehleOffene(r.Context(), kontoID)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -165,8 +171,15 @@ func (t *Tueren) erledigeAnliegen(w http.ResponseWriter, r *http.Request) {
 	if !tuer.LeseAnfrage(w, r, &body) {
 		return
 	}
+	kontoID, ok := kontoDerSitzung(w, r)
+	if !ok {
+		return
+	}
 
-	erledigt, err := repository.NewAnliegenAbfragen(t.DB.Pool).Erledige(r.Context(), id, kuerze(strings.TrimSpace(body.Notiz), 500))
+	erledigt, err := repository.NewAnliegenAbfragen(t.DB.Pool).Erledige(r.Context(), id, kuerze(strings.TrimSpace(body.Notiz), 500), kontoID)
+	if antworteAufNichtZustaendig(w, err) {
+		return
+	}
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return

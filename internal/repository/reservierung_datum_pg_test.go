@@ -55,7 +55,7 @@ func TestReservierungen_DatumIstDerTagDerSchule(t *testing.T) {
 		SET erledigt = true, erledigt_am = erstellt_am + interval '15 minutes' WHERE id = $1`, id); err != nil {
 		t.Fatal(err)
 	}
-	alle, err := repo.LadeAlle(ctx)
+	alle, err := repo.LadeAlle(ctx, bearbeiter)
 	if err != nil {
 		t.Fatalf("LadeAlle: %v", err)
 	}

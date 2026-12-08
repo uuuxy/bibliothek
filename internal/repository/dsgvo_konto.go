@@ -32,6 +32,8 @@ type DSGVOZugangskonto struct {
 	// im Verzeichnisdienst.
 	Anmeldeverfahren string `json:"anmeldeverfahren"`
 	LDAPKennung      string `json:"ldap_kennung"`
+	// Zustaendig: aus welchen Bereichen das Konto Klassensätze und Meldungen sieht.
+	Zustaendig []string `json:"zustaendig"`
 	// Die Klassen, deren Klassenleitung diese Adresse ist (klassen_lehrer_mapping): Dorthin
 	// geht die Liste der überfälligen Medien einer Klasse.
 	Klassenleitungen []string             `json:"klassenleitungen"`
@@ -70,7 +72,7 @@ type DSGVOKontoEreignis struct {
 // (dsgvo_konto_spalten_pg_test.go) hält sie gegen jede Spalte von benutzer.
 const dsgvoKontoSQL = `
 	SELECT id, email, vorname, nachname, rolle::text, aktiv, zugang_beantragt_am,
-	       erstellt_am, aktualisiert_am, anmeldeverfahren, coalesce(ldap_kennung, '')
+	       erstellt_am, aktualisiert_am, anmeldeverfahren, coalesce(ldap_kennung, ''), zustaendig
 	FROM benutzer
 	WHERE leser_id = $1`
 
@@ -111,7 +113,7 @@ func LadeDSGVOZugangskonto(ctx context.Context, q Datenbank, leserID string) (*D
 	var k DSGVOZugangskonto
 	err := q.QueryRow(ctx, dsgvoKontoSQL, leserID).Scan(
 		&k.ID, &k.Email, &k.Vorname, &k.Nachname, &k.Rolle, &k.Aktiv, &k.ZugangBeantragtAm,
-		&k.ErstelltAm, &k.AktualisiertAm, &k.Anmeldeverfahren, &k.LDAPKennung)
+		&k.ErstelltAm, &k.AktualisiertAm, &k.Anmeldeverfahren, &k.LDAPKennung, &k.Zustaendig)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}

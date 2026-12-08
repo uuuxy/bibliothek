@@ -9,5 +9,24 @@
  * @returns {Record<string, any>}
  */
 export function nurGeaendertes(geladen, jetzt) {
-	return Object.fromEntries(Object.entries(jetzt).filter(([name, wert]) => wert !== geladen[name]));
+	return Object.fromEntries(
+		Object.entries(jetzt).filter(
+			([name, wert]) => wert !== geladen[name] && !gleicheListe(wert, geladen[name])
+		)
+	);
+}
+
+/**
+ * Eine Maske ersetzt eine Liste beim Ändern; dieselben Einträge in derselben Reihenfolge sind
+ * deshalb keine Änderung.
+ * @param {any} a
+ * @param {any} b
+ */
+function gleicheListe(a, b) {
+	return (
+		Array.isArray(a) &&
+		Array.isArray(b) &&
+		a.length === b.length &&
+		a.every((eintrag, i) => eintrag === b[i])
+	);
 }
