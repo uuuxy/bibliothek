@@ -196,7 +196,7 @@ describe('erzeugeAusweisdruck: Leser ohne Ausweisnummer', () => {
 
 		expect(drucken).toHaveBeenCalledTimes(1);
 		expect(snackbars.addToast).toHaveBeenCalledWith(
-			'Ohne Ausweisnummer kein Ausweis für Katrin Wendlandt. Die Nummer wird in der Akte unter „Stammdaten & Adresse“ eingetragen.',
+			'Ohne Ausweisnummer kein Ausweis für Katrin Wendlandt. Die Nummer wird in der Akte über „Bearbeiten“ eingetragen.',
 			'warning'
 		);
 	});

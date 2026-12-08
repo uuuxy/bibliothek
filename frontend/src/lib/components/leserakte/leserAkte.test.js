@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/svelte';
 import LeserakteStammdaten from './LeserakteStammdaten.svelte';
 
@@ -37,9 +37,7 @@ describe('Akte eines Lesers', () => {
 	it('zeigt einem Kollegen Postanschrift und den Hinweis auf sein Konto', () => {
 		const screen = render(LeserakteStammdaten, {
 			leser: akte('lehrkraft'),
-			darfBearbeiten: true,
-			darfZusammenfuehren: true,
-			onEdit: vi.fn()
+			darfZusammenfuehren: true
 		});
 		const text = screen.container.textContent ?? '';
 
@@ -55,9 +53,7 @@ describe('Akte eines Lesers', () => {
 		/** @param {string} art */
 		const angaben = (art) => {
 			const screen = render(LeserakteStammdaten, {
-				leser: akte(art),
-				darfBearbeiten: true,
-				onEdit: vi.fn()
+				leser: akte(art)
 			});
 			return [...screen.container.querySelectorAll('p.text-xs')].map((e) => e.textContent?.trim());
 		};
@@ -75,42 +71,16 @@ describe('Akte eines Lesers', () => {
 		['liv', 'LiV']
 	])('nennt bei art=%s die Art „%s" in der Akte', (art, wort) => {
 		const screen = render(LeserakteStammdaten, {
-			leser: { ...akte(art), klasse: art === 'schueler' ? '07A' : '' },
-			onEdit: vi.fn()
+			leser: { ...akte(art), klasse: art === 'schueler' ? '07A' : '' }
 		});
 		const text = screen.container.textContent ?? '';
 		expect(text).toContain('Art');
 		expect(text).toContain(wort);
 	});
 
-	// Ein Kollege hatte keinen Bearbeiten-Knopf — deshalb liess sich an seiner Akte
-	// nichts nachtragen, egal welches Recht jemand hatte. Der Knopf hängt am Recht,
-	// nicht an der Art.
-	it('bietet auch einem Kollegen das Bearbeiten an', async () => {
-		const onEdit = vi.fn();
-		const screen = render(LeserakteStammdaten, {
-			leser: akte('lehrkraft'),
-			darfBearbeiten: true,
-			onEdit
-		});
-		const knopf = screen.getByRole('button', { name: /Bearbeiten/ });
-		knopf.click();
-		expect(onEdit).toHaveBeenCalled();
-	});
-
-	it('zeigt den Bearbeiten-Knopf ohne das Recht nicht', () => {
-		const screen = render(LeserakteStammdaten, {
-			leser: akte('lehrkraft'),
-			darfBearbeiten: false,
-			onEdit: vi.fn()
-		});
-		expect(screen.queryByRole('button', { name: /Bearbeiten/ })).toBeNull();
-	});
-
 	it('nennt eine LiV auch so', () => {
 		const screen = render(LeserakteStammdaten, {
-			leser: akte('liv'),
-			onEdit: vi.fn()
+			leser: akte('liv')
 		});
 		expect(screen.container.textContent ?? '').toContain('LiV');
 	});
@@ -124,8 +94,7 @@ describe('Akte eines Lesers', () => {
 		for (const art of ['schueler', 'lehrkraft', 'liv']) {
 			const screen = render(LeserakteStammdaten, {
 				leser: akte(art),
-				darfZusammenfuehren: true,
-				onEdit: vi.fn()
+				darfZusammenfuehren: true
 			});
 			expect(screen.container.textContent ?? '', `art=${art}`).toContain('Doppelter Datensatz');
 		}
@@ -137,8 +106,7 @@ describe('Akte eines Lesers', () => {
 	it('nennt dem Kollegen den richtigen Grund für ein Doppel', () => {
 		const kollege = render(LeserakteStammdaten, {
 			leser: akte('lehrkraft'),
-			darfZusammenfuehren: true,
-			onEdit: vi.fn()
+			darfZusammenfuehren: true
 		}).container.textContent;
 		expect(kollege).toContain('Mein Portal');
 		// Geprüft wird der SATZ, nicht die Seite: „LUSD ID" steht seit dem 16.09.2026 als
@@ -151,8 +119,7 @@ describe('Akte eines Lesers', () => {
 
 		const schueler = render(LeserakteStammdaten, {
 			leser: akte('schueler'),
-			darfZusammenfuehren: true,
-			onEdit: vi.fn()
+			darfZusammenfuehren: true
 		}).container.textContent;
 		expect(schueler).toContain('Namensänderung');
 		expect(schueler).not.toContain('Mein Portal');
@@ -163,8 +130,7 @@ describe('Akte eines Lesers', () => {
 		/** @param {string} geburtsdatum */
 		const feld = (geburtsdatum) => {
 			const { container } = render(LeserakteStammdaten, {
-				leser: { ...akte('schueler'), geburtsdatum },
-				onEdit: vi.fn()
+				leser: { ...akte('schueler'), geburtsdatum }
 			});
 			const kopf = [...container.querySelectorAll('p')].find(
 				(p) => p.textContent === 'Geburtsdatum'
@@ -178,8 +144,7 @@ describe('Akte eines Lesers', () => {
 
 	it('lässt die Akte eines Schülers, wie sie war', () => {
 		const screen = render(LeserakteStammdaten, {
-			leser: { ...akte('schueler'), klasse: '07A', strasse: 'Hauptstraße' },
-			onEdit: vi.fn()
+			leser: { ...akte('schueler'), klasse: '07A', strasse: 'Hauptstraße' }
 		});
 		const text = screen.container.textContent ?? '';
 

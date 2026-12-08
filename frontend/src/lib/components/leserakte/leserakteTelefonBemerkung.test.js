@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/svelte';
 import LeserakteStammdaten from './LeserakteStammdaten.svelte';
 
@@ -20,8 +20,7 @@ describe('Telefon und Bemerkung in der Akte', () => {
 				strasse: '',
 				eltern_email: '',
 				...angaben
-			},
-			onEdit: vi.fn()
+			}
 		});
 		return (container.textContent ?? '').replace(/\s+/g, ' ');
 	}

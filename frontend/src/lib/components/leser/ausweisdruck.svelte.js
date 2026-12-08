@@ -32,7 +32,7 @@ function meldeOhneNummer(ohneNummer) {
 	const namen = ohneNummer.slice(0, 3).map((l) => `${l.vorname} ${l.nachname}`);
 	if (ohneNummer.length > 3) namen.push(`${ohneNummer.length - 3} weitere`);
 	snackbars.addToast(
-		`Ohne Ausweisnummer kein Ausweis für ${namen.join(', ')}. Die Nummer wird in der Akte unter „Stammdaten & Adresse“ eingetragen.`,
+		`Ohne Ausweisnummer kein Ausweis für ${namen.join(', ')}. Die Nummer wird in der Akte über „Bearbeiten“ eingetragen.`,
 		'warning'
 	);
 }

@@ -2,21 +2,12 @@
 	/**
 	 * @type {{
 	 *   leser: any,
-	 *   darfBearbeiten?: boolean,
 	 *   darfZusammenfuehren?: boolean,
-	 *   onEdit: () => void,
 	 *   onMerged?: (zielId: string, vonId: string) => void
 	 * }}
 	 */
-	let {
-		leser,
-		darfBearbeiten = false,
-		darfZusammenfuehren = false,
-		onEdit,
-		onMerged = () => {}
-	} = $props();
+	let { leser, darfZusammenfuehren = false, onMerged = () => {} } = $props();
 
-	import Button from '../ui/Button.svelte';
 	import SchuelerZusammenfuehren from '../leser/SchuelerZusammenfuehren.svelte';
 	import { istKollegium, leserArtText } from '../leser/leserArt.js';
 	import Icon from '../ui/Icon.svelte';
@@ -33,21 +24,10 @@
      aber nicht lesen kann, ist schlechter als eines, das leer dasteht.
 
      Die Ausweisnummer steht nicht hier: Sie steht schon auf der Karte links
-     (LeserakteKopf.svelte), samt Hinweis, wenn noch keine vergeben ist. -->
+     (LeserakteKopf.svelte), samt Hinweis, wenn noch keine vergeben ist. „Bearbeiten“ steht dort
+     beim Konto-Status, erreichbar aus jedem Reiter. -->
 <div class="w-full pt-2 animate-fade-in space-y-8">
 	<!-- Keine eigene Überschrift: Der Reiter darüber heißt schon „Stammdaten & Adresse“. -->
-	{#if darfBearbeiten}
-		<div class="flex justify-end border-b border-outline-variant pb-4">
-			<!-- Keine Palette-Übersteuerung: Das M3-Bauteil trägt seine Farben selbst
-			     (styles/rollen.css). Die vier Tailwind-Klassen hier waren eine zweite
-			     Farbquelle neben den Rollen — genau das, was die Farb-Ratsche abbaut. -->
-			<Button variant="secondary" size="lg" onclick={onEdit} class="px-5">
-				<Icon name="edit_square" />
-				Bearbeiten
-			</Button>
-		</div>
-	{/if}
-
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 		<div class="space-y-6">
 			<!-- Die Art ist bei jedem die erste Auskunft: Die Leserdatei führt Schüler, LiV und

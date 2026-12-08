@@ -26,8 +26,9 @@ async function oeffneMaskeAnDerTheke(page) {
 	await uiLogin(page);
 	await expect(page.getByPlaceholder('Scannen oder Leser und Bücher suchen')).toBeVisible();
 	await scanneWieScanner(page, AUSWEIS);
-	await page.getByRole('tab', { name: 'Stammdaten & Adresse' }).click();
-	await page.getByRole('button', { name: 'Bearbeiten' }).click();
+	// „Bearbeiten“ steht beim Konto-Status und ist aus dem Reiter erreichbar, mit dem die Theke die
+	// Akte öffnet. exact: „Rückgabedatum bearbeiten“ an den Ausleihen trägt das Wort auch.
+	await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
 	await expect(page.locator('#ort')).toHaveValue('Beispielhausen');
 }
 
