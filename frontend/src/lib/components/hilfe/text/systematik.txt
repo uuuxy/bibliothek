@@ -5,7 +5,7 @@
 > Links jede Signatur mit Namen und Zahl, rechts ihre Bücher mit Exemplaren und verliehenen.
 @ karte signaturen
 - Signatur suchen: Kürzel oder Name.
-- Signatur anlegen: Fragt nach Kürzel und Name.
+- Signatur anlegen: Fragt nach Kürzel und Name. {edit_books}
 - Signatur: Ein Klick zeigt rechts ihre Bücher.
 - Namen ändern: Der Stift rechts. Das Kürzel bleibt, es klebt am Buch. „Ohne Namen“ bekommt so einen.
 - Löschen: Nur wenn kein Buch sie trägt.
