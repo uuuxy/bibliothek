@@ -151,3 +151,15 @@ export function verwerfenFrage(aktion = 'Verwerfen') {
 export function verwerfenBestaetigen(aktion = 'Verwerfen') {
 	return bestaetigen(verwerfenFrage(aktion));
 }
+
+/**
+ * Speichern ist gescheitert, ohne dass es an einer Angabe lag: kein Netz, ein Fehler des Servers.
+ * M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+ * appear in a basic dialog when the confirming action fails." Der Dialog darunter bleibt mit den
+ * Eingaben offen.
+ * @param {string} meldung der Grund, wie der Server oder apiFetch ihn nennt
+ * @returns {Promise<boolean>} true: noch einmal speichern
+ */
+export function nichtGespeichert(meldung) {
+	return bestaetigen({ titel: 'Nicht gespeichert', text: meldung, aktion: 'Erneut versuchen' });
+}

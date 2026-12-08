@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent, within } from '@testing-library/svelte';
+import { render, fireEvent, within, waitFor } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import KontoBearbeitenDialog from './KontoBearbeitenDialog.svelte';
 import { leeresBenutzerFormular } from './benutzerFormular.js';
@@ -20,7 +20,7 @@ function zeige(zustaendig) {
 			istAenderung: false,
 			formular,
 			speichert: false,
-			fehler: null,
+			feldFehler: null,
 			speichereKonto
 		}
 	});
@@ -55,5 +55,68 @@ describe('KontoBearbeitenDialog: kein Bereich gewählt', () => {
 		expect(gruppe.querySelectorAll('.border-error')).toHaveLength(0);
 		await speichere();
 		expect(speichereKonto).toHaveBeenCalledTimes(1);
+	});
+});
+
+// Jedes Feld, das der Server in einer Ablehnung nennt (apierrors.AntworteFeldFehler in
+// internal/api/benutzer), zeigt seinen Satz an sich und bekommt den Fokus; ein Feld ohne
+// Anzeige verschluckte die Meldung.
+describe('KontoBearbeitenDialog: Ablehnung des Servers an ihrem Feld', () => {
+	const SATZ = 'Satz des Servers';
+	/** @param {string} feld */
+	function zeigeAbgelehnt(feld) {
+		const formular = $state({
+			...leeresBenutzerFormular(),
+			id: 'u1',
+			email: 'kora@test.local',
+			anmeldeverfahren: 'ldap',
+			ldap_kennung: 'mus',
+			aktiv: false
+		});
+		const s = render(KontoBearbeitenDialog, {
+			props: {
+				open: true,
+				onclose: () => {},
+				istAenderung: true,
+				formular,
+				speichert: false,
+				feldFehler: { feld, meldung: SATZ, wert: /** @type {any} */ (formular)[feld] },
+				speichereKonto: () => {}
+			}
+		});
+		return { s, formular };
+	}
+
+	for (const [feld, kennung] of [
+		['email', 'email'],
+		['barcode_id', 'barcode_id'],
+		['ldap_kennung', 'ldap_kennung'],
+		['rolle', 'rolle'],
+		['anmeldeverfahren', 'anmeldeverfahren'],
+		['aktiv', 'aktiv']
+	]) {
+		it(`zeigt den Satz an „${feld}“ und setzt dort den Fokus`, async () => {
+			const { s } = zeigeAbgelehnt(feld);
+			const element = /** @type {HTMLElement} */ (document.getElementById(kennung));
+			await waitFor(() => expect(document.activeElement).toBe(element));
+			const satz = s.getAllByText(SATZ);
+			expect(satz).toHaveLength(1);
+			const beschreibung = element.getAttribute('aria-describedby');
+			if (beschreibung) {
+				expect(document.getElementById(beschreibung)).toBe(satz[0]);
+				expect(element.getAttribute('aria-invalid')).toBe('true');
+			} else {
+				expect(satz[0].getAttribute('role')).toBe('alert');
+				expect(satz[0].previousElementSibling?.contains(element)).toBe(true);
+			}
+		});
+	}
+
+	it('nimmt den Satz weg, sobald die Angabe sich ändert', async () => {
+		const { s, formular } = zeigeAbgelehnt('rolle');
+		expect(s.getByText(SATZ)).toBeTruthy();
+		formular.rolle = 'admin';
+		await tick();
+		expect(s.queryByText(SATZ)).toBeNull();
 	});
 });

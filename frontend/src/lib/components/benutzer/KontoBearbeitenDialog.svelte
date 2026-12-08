@@ -1,6 +1,5 @@
 <script>
 	import { tick } from 'svelte';
-	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Dialog from '../ui/Dialog.svelte';
 	import Button from '../ui/Button.svelte';
@@ -10,8 +9,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
-	import { ROLLEN_AUSWAHL } from './benutzerRollen.js';
-	import { BEREICHE } from './benutzerFormular.js';
+	import { AUSWAHLEN, BEREICHE } from './benutzerFormular.js';
 
 	/**
 	 * @typedef {Object} Props
@@ -20,7 +18,7 @@
 	 * @property {boolean} istAenderung
 	 * @property {any} formular
 	 * @property {boolean} speichert
-	 * @property {string | null} fehler
+	 * @property {{ feld: string, meldung: string, wert: any } | null} feldFehler
 	 * @property {(e: SubmitEvent) => void} speichereKonto
 	 */
 	/** @type {Props} */
@@ -30,23 +28,21 @@
 		istAenderung,
 		formular = $bindable(),
 		speichert,
-		fehler,
+		feldFehler,
 		speichereKonto
 	} = $props();
 
-	// Die Rolle sagt, was jemand darf — mehr entscheidet dieses Formular nicht. Das Feld
-	// „Personenart" ist mit Migration 125 weggefallen: Wer jemand ist, steht an seiner
-	// Leserzeile und gehört in die Leserdatei.
-	// Dazu, welcher Server das Passwort prüft. Die LDAP-Kennung öffnet das Konto wie die E-Mail;
-	// ohne sie findet der Verzeichnisdienst den Eintrag nicht.
-	const ANMELDEVERFAHREN = [
-		{ value: 'imap', label: 'Mailserver der Schule (IMAP)' },
-		{ value: 'ldap', label: 'Verzeichnisdienst (LDAP)' }
-	];
-	const AUSWAHLEN = [
-		{ id: 'rolle', label: 'Benutzer-Rolle', options: ROLLEN_AUSWAHL },
-		{ id: 'anmeldeverfahren', label: 'Anmeldung über', options: ANMELDEVERFAHREN }
-	];
+	// Lehnt der Server eine Angabe ab, steht sein Satz an ihrem Feld, bis die Angabe sich ändert,
+	// und der Fokus geht dorthin (M3 Dialogs: „Errors about the dialog fields should always appear
+	// inline where they occur“). Jedes Feld trägt seinen Schlüssel als id; was kein Feld hier
+	// betrifft, zeigt Konten.svelte als eigenen Dialog.
+	/** @param {string} feld */
+	const meldungAn = (feld) =>
+		feldFehler?.feld === feld && formular[feld] === feldFehler.wert ? feldFehler.meldung : '';
+	$effect(() => {
+		const id = feldFehler?.feld;
+		if (id) tick().then(() => document.getElementById(id)?.focus());
+	});
 
 	// Die Rolle sagt, was das Konto darf, die Bereiche, aus welchem Bestand es Klassensätze
 	// und Meldungen sieht, wie in Googles Admin-Konsole Rolle und Zuweisung. Die Liste wird
@@ -58,9 +54,8 @@
 		);
 	}
 
-	// Ein fehlender Bereich steht an den Kästchen, nicht im Kasten oben: Der Kasten gehört den
-	// Meldungen des Servers (M3 Dialogs: „Errors about the dialog fields should always appear
-	// inline where they occur"). Der Dialog bleibt eingehängt, darum gilt „verlangt“ je Öffnen.
+	// Ein fehlender Bereich steht an den Kästchen, geprüft vor dem Senden. Der Dialog bleibt
+	// eingehängt, darum gilt „verlangt“ je Öffnen.
 	let verlangt = $state(false);
 	const bereichFehlt = $derived(verlangt && formular.zustaendig.length === 0);
 	const bereichFarbe = $derived(bereichFehlt ? 'text-error' : 'text-on-surface-variant');
@@ -88,26 +83,27 @@
 	     Ausweisnummer nimmt ihn an; gespeichert wird auch sie erst mit dem Knopf. -->
 	<form onsubmit={pruefeUndSpeichere} use:scanSchutz class="p-6 space-y-4">
 		<Pflichthinweis />
-		{#if fehler}
-			<div
-				role="alert"
-				class="flex animate-slide-up items-center gap-2 rounded-xl bg-error-container px-4 py-3 text-sm text-on-error-container"
-			>
-				<Icon name="warning" />
-				<span>{fehler}</span>
-			</div>
-		{/if}
 		<div class="grid grid-cols-2 gap-4">
 			<Feld id="vorname" etikett="Vorname" bind:value={formular.vorname} required />
 			<Feld id="nachname" etikett="Nachname" bind:value={formular.nachname} required />
 		</div>
-		<Feld id="email" etikett="E-Mail Adresse" type="email" bind:value={formular.email} required />
+		<!-- M3, Text fields: „replace supporting text with error text“. -->
+		<Feld
+			id="email"
+			etikett="E-Mail Adresse"
+			type="email"
+			bind:value={formular.email}
+			required
+			ungueltig={!!meldungAn('email')}
+			hint={meldungAn('email')}
+		/>
 		<Feld
 			id="barcode_id"
 			etikett="Ausweisnummer"
 			bind:value={formular.barcode_id}
 			data-nimmt-scan
-			hint="Leeres Feld: Das Programm vergibt die nächste freie Nummer"
+			ungueltig={!!meldungAn('barcode_id')}
+			hint={meldungAn('barcode_id') || 'Leeres Feld: Das Programm vergibt die nächste freie Nummer'}
 		/>
 		{#each AUSWAHLEN as auswahl (auswahl.id)}
 			<div class="space-y-1.5">
@@ -115,6 +111,9 @@
 					{auswahl.label}
 				</label>
 				<Select id={auswahl.id} bind:value={formular[auswahl.id]} options={auswahl.options} />
+				{#if meldungAn(auswahl.id)}
+					<p role="alert" class="text-xs text-error">{meldungAn(auswahl.id)}</p>
+				{/if}
 			</div>
 		{/each}
 		{#if formular.anmeldeverfahren === 'ldap'}
@@ -125,7 +124,9 @@
 				required
 				autocapitalize="none"
 				spellcheck="false"
-				hint="Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel"
+				ungueltig={!!meldungAn('ldap_kennung')}
+				hint={meldungAn('ldap_kennung') ||
+					'Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel'}
 			/>
 		{/if}
 		<!-- M3, Checkbox: „Use checkboxes to select multiple related options in a list.“ Jede Zeile
@@ -163,18 +164,17 @@
 		</div>
 		{#if istAenderung}
 			<div class="flex items-center gap-3 py-1.5">
-				<Switch
-					id="benutzer-aktiv"
-					bind:checked={formular.aktiv}
-					etikett="Benutzerkonto ist aktiv"
-				/>
+				<Switch id="aktiv" bind:checked={formular.aktiv} etikett="Benutzerkonto ist aktiv" />
 				<label
-					for="benutzer-aktiv"
+					for="aktiv"
 					class="cursor-pointer text-body-medium-emphasized text-on-surface-variant"
 				>
 					Benutzerkonto ist aktiv
 				</label>
 			</div>
+			{#if meldungAn('aktiv')}
+				<p role="alert" class="text-xs text-error">{meldungAn('aktiv')}</p>
+			{/if}
 		{/if}
 		<div class="flex items-center justify-end gap-2 pt-2">
 			<Button variant="ghost" type="button" onclick={onclose}>Abbrechen</Button>

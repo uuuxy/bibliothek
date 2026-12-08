@@ -120,6 +120,56 @@ test.describe('Dialog höher als das Fenster', () => {
 		expect(await imFenster(meldung), 'Meldung nach dem Klick').toBe(true);
 		expect(gesendet, 'ohne Bereich geht nichts an den Server').toEqual([]);
 	});
+
+	// Lehnt der Server eine Angabe ab, steht sein Satz an ihrem Feld, im Fenster, und der Fokus ist
+	// dort. Ein Band über dem Formular läge nach dem Klick oberhalb des Fensters.
+	test('vergebene E-Mail: Satz unter dem Feld im Fenster, Fokus dort', async ({ page }) => {
+		await uiLogin(page);
+		await gehZu(page, '/berechtigungen');
+		await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
+		const dialog = page.getByRole('dialog', { name: 'Benutzer anlegen' });
+		await dialog.locator('#vorname').fill('Probe');
+		await dialog.locator('#nachname').fill('Vergeben');
+		const email = dialog.locator('#email');
+		await email.fill('admin@schule.example');
+		const speichern = dialog.getByRole('button', { name: 'Speichern' });
+		await speichern.scrollIntoViewIfNeeded();
+		await speichern.click();
+
+		await expect(email).toHaveAttribute('aria-invalid', 'true');
+		await expect(email).toBeFocused();
+		const satz = dialog.getByText('Ein Konto mit dieser E-Mail-Adresse gibt es bereits');
+		await expect(satz).toBeVisible();
+		expect(await imFenster(satz), 'Satz nach dem Klick').toBe(true);
+	});
+
+	// Was kein Feld betrifft, meldet ein eigener Basic Dialog über dem Formular; das Formular bleibt
+	// mit den Eingaben (M3, Dialogs: „General errors … should appear in a basic dialog“).
+	test('Ablehnung ohne Feld: Dialog „Nicht gespeichert“, das Formular bleibt', async ({ page }) => {
+		await uiLogin(page);
+		await gehZu(page, '/berechtigungen');
+		await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
+		const dialog = page.getByRole('dialog', { name: 'Benutzer anlegen' });
+		await dialog.locator('#vorname').fill('Probe');
+		await dialog.locator('#nachname').fill('Allgemein');
+		const adresse = `probe-allgemein-${uniqueSuffix()}@schule.example`;
+		await dialog.locator('#email').fill(adresse);
+		await page.route('**/api/benutzer', (r) =>
+			r.request().method() === 'POST'
+				? r.fulfill({ status: 409, json: { error: 'Probe: Ablehnung ohne Feld' } })
+				: r.continue()
+		);
+		const speichern = dialog.getByRole('button', { name: 'Speichern' });
+		await speichern.scrollIntoViewIfNeeded();
+		await speichern.click();
+
+		const meldung = page.getByRole('dialog', { name: 'Nicht gespeichert' });
+		await expect(meldung).toContainText('Probe: Ablehnung ohne Feld');
+		expect(await imFenster(meldung), 'Meldung nach dem Klick').toBe(true);
+		await meldung.getByRole('button', { name: 'Abbrechen' }).click();
+		await expect(meldung).toBeHidden();
+		await expect(dialog.locator('#email')).toHaveValue(adresse);
+	});
 });
 
 test('Tabellen: Beschriftung an der Tabelle, scope an jeder Kopfzelle', async ({ page }) => {

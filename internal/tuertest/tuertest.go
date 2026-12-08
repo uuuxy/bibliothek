@@ -107,6 +107,19 @@ func Fehlermeldung(t *testing.T, rec *httptest.ResponseRecorder) string {
 	return antwort.Fehler
 }
 
+// FehlerFeld liest aus einer Fehlerantwort den Schlüssel der Anfrage, zu dem die Meldung gehört
+// (apierrors.AntworteFeldFehler); ohne Feld "".
+func FehlerFeld(t *testing.T, rec *httptest.ResponseRecorder) string {
+	t.Helper()
+	var antwort struct {
+		Feld string `json:"feld"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &antwort); err != nil {
+		t.Fatalf("Antwort ist kein JSON-Fehler (%s): %v", rec.Body.String(), err)
+	}
+	return antwort.Feld
+}
+
 // StatusOhneDB ruft eine Tür, deren Server keine Datenbank hat, und liefert den Status der
 // Antwort. Greift die Tür doch nach der Datenbank, bricht sie ab; der Helfer fängt das und
 // meldet es als Fehler des Tests.

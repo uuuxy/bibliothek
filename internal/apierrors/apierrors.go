@@ -118,7 +118,7 @@ func istAbbruch(err error) bool {
 }
 
 func antworteAbbruch(w http.ResponseWriter) {
-	schreibeFehlerJSON(w, statusAbgebrochen, "Anfrage vom Client abgebrochen")
+	schreibeFehlerJSON(w, statusAbgebrochen, "Anfrage vom Client abgebrochen", "")
 }
 
 // MitFehlerantwort macht aus einer TuerMitFehler eine gewöhnliche Tür. Ein Fehler vom Typ
@@ -138,7 +138,7 @@ func MitFehlerantwort(tuer TuerMitFehler) http.HandlerFunc {
 				if zeile, ok := logZeile(fehler.Meldung, fehler.Ursache); ok && fehler.Status >= 500 {
 					schreibeLogzeile(w, fehler.Status, zeile, fehler.Ursache)
 				}
-				schreibeFehlerJSON(w, fehler.Status, fehler.Meldung)
+				schreibeFehlerJSON(w, fehler.Status, fehler.Meldung, "")
 			} else {
 				AntworteFehler(w, http.StatusInternalServerError, err)
 			}
@@ -162,6 +162,19 @@ func AntworteFehler(w http.ResponseWriter, status int, ursache error) {
 // MitFehlerantwort, sonst meldungOhneSatz. Ohne Ursache steht die Meldung im Log, wie sonst die
 // Ursache. Ein 500 bleibt auch mit Meldung neutral; eine Diagnose braucht 400, 409 oder 502.
 func AntworteFehlerMitMeldung(w http.ResponseWriter, status int, meldung string, ursache error) {
+	antworte(w, status, meldung, "", ursache)
+}
+
+// AntworteFeldFehler lehnt eine Angabe ab und nennt mit feld den Schlüssel der Anfrage, zu dem die
+// Meldung gehört. Die Oberfläche zeigt sie an diesem Feld, M3 Dialogs: „Errors about the dialog
+// fields should always appear inline where they occur.“ Sonst gilt AntworteFehlerMitMeldung.
+func AntworteFeldFehler(w http.ResponseWriter, status int, feld, meldung string) {
+	antworte(w, status, meldung, feld, nil)
+}
+
+// antworte schreibt die Fehlerantwort für AntworteFehlerMitMeldung und AntworteFeldFehler. Eine
+// neutrale Meldung nennt kein Feld: Sie sagt nichts über die Angabe.
+func antworte(w http.ResponseWriter, status int, meldung, feld string, ursache error) {
 	if istAbbruch(ursache) {
 		antworteAbbruch(w)
 		return
@@ -187,9 +200,10 @@ func AntworteFehlerMitMeldung(w http.ResponseWriter, status int, meldung string,
 
 	if status == http.StatusInternalServerError || ausDerDatenbank {
 		text = neutraleMeldung(ursache)
+		feld = ""
 	}
 
-	schreibeFehlerJSON(w, status, text)
+	schreibeFehlerJSON(w, status, text, feld)
 }
 
 // ursachenMerker nimmt die Ursache einer Antwort mit 5xx auf. Wer ihn in die Kette der Writer
@@ -253,12 +267,17 @@ func logZeile(meldung string, ursache error) (string, bool) {
 }
 
 // schreibeFehlerJSON legt fest, wie jede Fehlerantwort aussieht: {"error": meldung} mit Status
-// und Content-Type. AntworteFehler und MitFehlerantwort schreiben beide hierüber, damit sich die
-// Oberfläche auf eine Form verlassen kann.
-func schreibeFehlerJSON(w http.ResponseWriter, status int, meldung string) {
+// und Content-Type, bei einer abgelehnten Angabe dazu "feld" mit dem Schlüssel der Anfrage.
+// AntworteFehler und MitFehlerantwort schreiben beide hierüber, damit sich die Oberfläche auf eine
+// Form verlassen kann.
+func schreibeFehlerJSON(w http.ResponseWriter, status int, meldung, feld string) {
+	antwort := map[string]string{"error": meldung}
+	if feld != "" {
+		antwort["feld"] = feld
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(map[string]string{"error": meldung}) //nolint:errcheck
+	_ = json.NewEncoder(w).Encode(antwort) //nolint:errcheck
 }
 
 // istDatenbankFehler erkennt einen Text aus der Datenbank (SQL, Bedingungen, Meldungen des

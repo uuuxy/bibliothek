@@ -269,14 +269,22 @@ M3, Dialogs, Guidelines, Error messages: „Errors about the dialog fields shoul
 inline where they occur.“ und „General errors such as network issues preventing saving or
 submitting should appear in a basic dialog when the confirming action fails.“ Dialoge mit
 `ui/Dialog` zeigen eine Ablehnung des Servers als rotes Band über dem Formular (`role="alert"`,
-`bg-error-container`). In „Benutzer anlegen“ liegt es nach „Speichern“ bei 600 px Fensterhöhe
-199 px über dem Fenster (gemessen an der Wegwerf-Instanz): Ein Bildschirmleser liest es vor,
-sehen kann man es nicht. Was der Dialog selbst prüfen kann, steht schon am Feld, etwa „Mindestens
-einen Bereich wählen“ unter den Kästchen. Nachzählen:
-`grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
+`bg-error-container`). In einem Dialog, der höher ist als das Fenster, liegt es nach „Speichern“
+oberhalb des sichtbaren Teils: Ein Bildschirmleser liest es vor, sehen kann man es nicht.
 
-Nächster Schritt: je Dialog die Meldungen des Servers sortieren, Fehler eines Feldes an dieses Feld
-(`ui/Feld` mit `ungueltig` und `hint`), allgemeine als Basic Dialog. Vorher Bilder.
+Vorbild sind „Benutzer anlegen“ und „Benutzer bearbeiten“: Der Server nennt das Feld der Ablehnung
+(`apierrors.AntworteFeldFehler`, Antwort `{"error", "feld"}`), der Dialog zeigt den Satz dort
+(`ui/Feld` mit `ungueltig` und `hint`, unter Auswahl und Schalter eine Zeile `role="alert"`), alles
+andere meldet `nichtGespeichert` aus `stores/bestaetigung.svelte.js` als Basic Dialog
+(FACHKONZEPT §12.2).
+
+Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehrenDialog`,
+`LeserSperreDialog`, `LeserLoeschenDialog`, `NeueAuflageDialog`, `KontoLoeschenDialog`,
+`LeserAnlegenDialog`, `SchuelerZusammenfuehrenDialog`; mit roter Zeile: `KlassensatzZuweisenDialog`,
+`InventurStartDialog`. `WebcamAufnahme` meldet einen Fehler der Kamera, nicht des Servers.
+Nachzählen: `grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
+
+Nächster Schritt: je Dialog die Meldungen des Servers sortieren wie bei den Konten. Vorher Bilder.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

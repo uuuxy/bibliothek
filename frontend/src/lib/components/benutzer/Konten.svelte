@@ -9,13 +9,11 @@
 	import KontoBearbeitenDialog from './KontoBearbeitenDialog.svelte';
 	import KontoLoeschenDialog from './KontoLoeschenDialog.svelte';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
-	import {
-		leeresBenutzerFormular,
-		benutzerFormularAus,
-		benutzerNutzlast
-	} from './benutzerFormular.js';
+	import { leeresBenutzerFormular, benutzerFormularAus } from './benutzerFormular.js';
+	import { sendeKonto } from './kontoSpeichern.js';
 	import { meldungNachLoeschung } from './kontoLoeschung.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
 	import Button from '../ui/Button.svelte';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import { fehlertext } from '../../utils/fehlertext.js';
@@ -35,6 +33,8 @@
 	/** @type {any} */
 	let formular = $state(leeresBenutzerFormular());
 	let speichert = $state(false);
+	/** @type {{ feld: string, meldung: string, wert: any } | null} */
+	let feldFehler = $state(null);
 
 	let loeschfrageOffen = $state(false);
 	/** @type {any} */
@@ -65,27 +65,24 @@
 	async function speichereKonto(e) {
 		e.preventDefault();
 		speichert = true;
-		fehler = null;
-		try {
-			const url = istAenderung ? `/api/benutzer/${formular.id}` : '/api/benutzer';
-			const method = istAenderung ? 'PUT' : 'POST';
-			const payload = benutzerNutzlast(formular);
-			const res = await apiFetch(url, {
-				method,
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(payload)
-			});
-			if (!res.ok) throw new Error(await leseApiFehler(res));
+		feldFehler = null;
+		const ergebnis = await sendeKonto(formular, istAenderung);
+		speichert = false;
+		if (ergebnis.ok) {
 			formularOffen = false;
 			snackbars.addToast(
 				istAenderung ? 'Benutzer erfolgreich aktualisiert' : 'Benutzer erfolgreich angelegt',
 				'success'
 			);
 			ladeKonten();
-		} catch (err) {
-			ladeKonten({ grund: fehlertext(err) });
-		} finally {
-			speichert = false;
+		} else if (ergebnis.feld && formularOffen && document.getElementById(ergebnis.feld)) {
+			const { feld, meldung } = ergebnis;
+			feldFehler = { feld, meldung, wert: formular[feld] };
+		} else {
+			// Ohne Antwort kann der Server schon gewirkt haben: Die Liste dahinter zeigt den Stand.
+			// Zeigt das Formular das Feld nicht (mehr), steht auch dessen Meldung hier.
+			ladeKonten();
+			if (await nichtGespeichert(ergebnis.meldung)) speichereKonto(e);
 		}
 	}
 
@@ -114,7 +111,7 @@
 	function oeffneNeuesKonto() {
 		istAenderung = false;
 		formular = leeresBenutzerFormular();
-		fehler = null;
+		fehler = feldFehler = null;
 		formularOffen = true;
 	}
 
@@ -122,7 +119,7 @@
 	function oeffneKonto(user) {
 		istAenderung = true;
 		formular = benutzerFormularAus(user);
-		fehler = null;
+		fehler = feldFehler = null;
 		formularOffen = true;
 	}
 
@@ -188,7 +185,7 @@
 	{istAenderung}
 	bind:formular
 	{speichert}
-	{fehler}
+	{feldFehler}
 	{speichereKonto}
 />
 
