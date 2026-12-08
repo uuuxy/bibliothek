@@ -86,7 +86,7 @@
 		<div
 			class="bg-surface-container-lowest w-full {breitenKlasse} {voll
 				? ''
-				: 'rounded-3xl'} shadow-level3 overflow-hidden"
+				: 'rounded-3xl flex flex-col max-h-full'} shadow-level3 overflow-hidden"
 			role="dialog"
 			aria-modal="true"
 			aria-label={beschriftung}
@@ -99,8 +99,11 @@
 				<!-- Ohne Linie und eigene Fläche: Der einfache Dialog von Material 3 hat keine
 				     Kopfzeile, der Titel steht auf der Fläche des Dialogs. -mb-2 ergibt mit den
 				     24 px Innenabstand des Inhalts die 16 px zwischen Titel und Text (Specs:
-				     „Padding between title and body 16dp"). -->
-				<div class="px-6 pt-6 -mb-2 flex items-center justify-between gap-4">
+				     „Padding between title and body 16dp"). Sie trägt die Fläche des Dialogs und liegt
+				     eine Ebene höher: Rollt der Inhalt, läuft er unter dem Titel hindurch. -->
+				<div
+					class="relative z-10 px-6 pt-6 -mb-2 flex shrink-0 items-center justify-between gap-4 bg-surface-container-lowest"
+				>
 					<!-- display: contents: Die Hülle trägt nur die id, die Kopfzeile bleibt, wie sie war. -->
 					<div id={kopfId} class="contents">{@render header()}</div>
 					{#if onclose}
@@ -115,7 +118,14 @@
 					{/if}
 				</div>
 			{/if}
-			{@render children()}
+			{#if voll}
+				{@render children()}
+			{:else}
+				<!-- Höher als das Fenster rollt der Inhalt, und der Titel bleibt stehen (M3, Dialogs,
+				     Scrolling: „the dialog title is pinned at the top“). Ohne das lagen Titel und
+				     Knöpfe außerhalb des Fensters und waren nicht zu erreichen. -->
+				<div class="min-h-0 overflow-y-auto">{@render children()}</div>
+			{/if}
 		</div>
 	</div>
 {/if}
