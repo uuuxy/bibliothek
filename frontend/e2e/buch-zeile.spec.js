@@ -49,6 +49,14 @@ test.describe.serial('Listenzeile mit Buch', () => {
 		return { ...box, unten: box.y + box.height, rechts: box.x + box.width };
 	}
 
+	/** Die Innenkante einer Zeile: Eine wählbare Zeile reicht mit `-mx-4 px-4` (ui/BuchZeile) bis an
+	 * den Rand der Spalte, ihr Inhalt nicht. @param {import('@playwright/test').Locator} ort */
+	async function innen(ort) {
+		const z = await lage(ort);
+		const rand = await ort.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
+		return { ...z, rechts: z.rechts - rand };
+	}
+
 	for (const { name, reiter, aktion } of [
 		{ name: 'Reservierung', reiter: /^Klassensatz-Reservierungen/, aktion: 'Bereitstellen' },
 		{ name: 'Meldung', reiter: /^Meldungen/, aktion: 'Abhaken' }
@@ -90,7 +98,12 @@ test.describe.serial('Listenzeile mit Buch', () => {
 			page
 		}) => {
 			const { li, titel, bild, knopf, feld } = await liste(page, 390);
-			const [z, t, b, k] = [await lage(li), await lage(titel), await lage(bild), await lage(knopf)];
+			const [z, t, b, k] = [
+				await innen(li),
+				await lage(titel),
+				await lage(bild),
+				await lage(knopf)
+			];
 			expect(t.x, 'der Titel beginnt neben dem Cover').toBeGreaterThan(b.rechts);
 			expect(t.width, 'der Titel hat Platz').toBeGreaterThan(80);
 			expect(k.y, 'der Knopf steht unter dem Cover').toBeGreaterThanOrEqual(b.unten);
