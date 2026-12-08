@@ -1,4 +1,5 @@
 <script>
+	import { tick } from 'svelte';
 	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Dialog from '../ui/Dialog.svelte';
@@ -47,7 +48,7 @@
 		{ id: 'anmeldeverfahren', label: 'Anmeldung über', options: ANMELDEVERFAHREN }
 	];
 
-	// Die Rolle sagt, was das Konto darf, „Zuständig für“, aus welchem Bestand es Klassensätze
+	// Die Rolle sagt, was das Konto darf, die Bereiche, aus welchem Bestand es Klassensätze
 	// und Meldungen sieht, wie in Googles Admin-Konsole Rolle und Zuweisung. Die Liste wird
 	// ersetzt, nicht verändert: Der Stand vom Öffnen teilt sich sonst mit ihr dasselbe Feld.
 	/** @param {string} wert @param {boolean} an */
@@ -55,6 +56,25 @@
 		formular.zustaendig = BEREICHE.map((b) => b.wert).filter((w) =>
 			w === wert ? an : formular.zustaendig.includes(w)
 		);
+	}
+
+	// Ein fehlender Bereich steht an den Kästchen, nicht im Kasten oben: Der Kasten gehört den
+	// Meldungen des Servers (M3 Dialogs: „Errors about the dialog fields should always appear
+	// inline where they occur"). Der Dialog bleibt eingehängt, darum gilt „verlangt“ je Öffnen.
+	let verlangt = $state(false);
+	const bereichFehlt = $derived(verlangt && formular.zustaendig.length === 0);
+	const bereichFarbe = $derived(bereichFehlt ? 'text-error' : 'text-on-surface-variant');
+	$effect(() => {
+		if (!open) verlangt = false;
+	});
+
+	/** @param {SubmitEvent} e */
+	async function pruefeUndSpeichere(e) {
+		if (formular.zustaendig.length > 0) return speichereKonto(e);
+		e.preventDefault();
+		verlangt = true;
+		await tick();
+		document.getElementById(`bereich-${BEREICHE[0].wert}`)?.focus();
 	}
 </script>
 
@@ -66,7 +86,7 @@
 	{/snippet}
 	<!-- Ein Scan in ein Feld hinge sich an dessen Text, und sein Enter speicherte ihn. Nur die
 	     Ausweisnummer nimmt ihn an; gespeichert wird auch sie erst mit dem Knopf. -->
-	<form onsubmit={speichereKonto} use:scanSchutz class="p-6 space-y-4">
+	<form onsubmit={pruefeUndSpeichere} use:scanSchutz class="p-6 space-y-4">
 		<Pflichthinweis />
 		{#if fehler}
 			<div
@@ -116,18 +136,30 @@
 			aria-describedby="benutzer-zustaendig-hinweis"
 			class="flex flex-col"
 		>
-			<span id="benutzer-zustaendig" class="text-sm text-on-surface-variant">Zuständig für</span>
+			<span id="benutzer-zustaendig" class="text-sm {bereichFarbe}">
+				Sieht Klassensatz-Reservierungen und Meldungen für
+			</span>
 			{#each BEREICHE as bereich (bereich.wert)}
 				<Kaestchen
+					id="bereich-{bereich.wert}"
 					class="min-h-12"
 					etikett={bereich.name}
 					checked={formular.zustaendig.includes(bereich.wert)}
+					ungueltig={bereichFehlt}
 					onchange={(e) => setzeBereich(bereich.wert, e.currentTarget.checked)}
 				/>
 			{/each}
-			<p id="benutzer-zustaendig-hinweis" class="text-xs text-on-surface-variant">
-				Klassensatz-Reservierungen und Meldungen sieht das Konto nur aus diesen Bereichen
-			</p>
+			<!-- Die Meldung tritt an die Stelle des Hinweises wie bei ui/Feld; als neues Element mit
+			     role="alert" liest ein Bildschirmleser sie vor. -->
+			{#if bereichFehlt}
+				<p id="benutzer-zustaendig-hinweis" role="alert" class="text-xs text-error">
+					Mindestens einen Bereich wählen
+				</p>
+			{:else}
+				<p id="benutzer-zustaendig-hinweis" class="text-xs text-on-surface-variant">
+					Gilt sofort, auch für Einträge, die schon da sind. Ausleihe und Katalog ändern sich nicht.
+				</p>
+			{/if}
 		</div>
 		{#if istAenderung}
 			<div class="flex items-center gap-3 py-1.5">

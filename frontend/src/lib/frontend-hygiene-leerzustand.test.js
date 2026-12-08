@@ -89,6 +89,10 @@ const AUSNAHMEN = {
 		1,
 		'der Warenkorb im Browser, nichts geladen'
 	],
+	'src/lib/components/benutzer/KontoBearbeitenDialog.svelte': [
+		1,
+		'die gewählten Bereiche im Formular, nichts geladen'
+	],
 	'src/lib/components/etiketten/EtikettEinstellungen.svelte': [
 		1,
 		'ohne Druckauftrag (im Browser, nichts geladen) steht hier die Titelwahl'
