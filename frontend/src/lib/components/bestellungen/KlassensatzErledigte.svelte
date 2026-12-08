@@ -16,7 +16,7 @@
 	/** @type {{ erledigte: Erledigte[] }} */
 	let { erledigte } = $props();
 
-	// Die Liste kommt vom Server „Erledigte neueste zuerst" — hier nur die jüngsten
+	// Die Liste kommt mit dem zuletzt Bereitgestellten zuerst — hier nur die jüngsten
 	// zehn: Die Theke schlägt nach, sie archiviert nicht.
 	const juengste = $derived(erledigte.slice(0, 10));
 	let offen = $state(false);
