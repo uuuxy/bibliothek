@@ -45,6 +45,26 @@ describe('LeserKontoStatus', () => {
 		expect(onLock).not.toHaveBeenCalled();
 	});
 
+	// „Bearbeiten“ steht über der Sperre und hängt am Recht, nicht an der Art: Auch an der Akte
+	// eines Kollegen lässt sich nachtragen.
+	it('bietet Bearbeiten über der Sperre an, auch beim Kollegen', async () => {
+		const onEdit = vi.fn();
+		const screen = render(LeserKontoStatus, {
+			leser: { art: 'lehrkraft' },
+			onLock: vi.fn(),
+			onEdit
+		});
+		const knoepfe = screen.getAllByRole('button').map((k) => k.textContent?.trim());
+		expect(knoepfe).toEqual(['Bearbeiten', 'Kollegen sperren']);
+		await fireEvent.click(screen.getByRole('button', { name: 'Bearbeiten' }));
+		expect(onEdit).toHaveBeenCalledOnce();
+	});
+
+	it('zeigt Bearbeiten ohne das Recht nicht', () => {
+		const screen = render(LeserKontoStatus, { leser: { art: 'schueler' } });
+		expect(screen.queryByRole('button', { name: /Bearbeiten/ })).toBeNull();
+	});
+
 	// Die Zeile steht auch ohne Forderungen: Die Theke ohne Akte kennt sie nicht, die Leihfrist schon.
 	it('nennt beim Kollegium die Dauerleihe, beim Schüler keine Leihfrist', () => {
 		const kollege = render(LeserKontoStatus, { leser: { art: 'lehrkraft' } });

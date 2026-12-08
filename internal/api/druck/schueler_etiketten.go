@@ -139,6 +139,6 @@ func (t *Tueren) etikettenDesBogens(r *http.Request, leserAbfragen *repository.L
 // meldungOhneAusweisnummer nennt die Leser, für die es kein Etikett gibt, und wo ihre Nummer
 // eingetragen wird.
 func meldungOhneAusweisnummer(namen []string) string {
-	return fmt.Sprintf("Ohne Ausweisnummer gibt es kein Etikett: %s. Die Nummer wird in der Akte unter „Stammdaten & Adresse“ eingetragen.",
+	return fmt.Sprintf("Ohne Ausweisnummer gibt es kein Etikett: %s. Die Nummer wird in der Akte über „Bearbeiten“ eingetragen.",
 		strings.Join(namen, ", "))
 }

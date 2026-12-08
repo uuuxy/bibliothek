@@ -44,7 +44,7 @@
 
 	// Ohne Ausweisnummer gibt es keinen Ausweis zu drucken: Die Karte trüge ein leeres
 	// Strichcodefeld und wäre an der Theke nicht scanbar. Eingetragen wird die Nummer in dieser
-	// Akte unter „Stammdaten & Adresse"; ein Kollege ohne Konto steht in „Benutzer & Rechte" nicht.
+	// Akte über „Bearbeiten"; ein Kollege ohne Konto steht in „Benutzer & Rechte" nicht.
 	const ohneAusweis = $derived(!leser.barcode_id);
 
 	// Das eine Menü des Hauses (ui/Menue.svelte) mit dem Split-Button als Auslöser. Die
@@ -108,7 +108,7 @@
 			<span
 				class="inline-flex"
 				data-tip={ohneAusweis
-					? 'Ohne Ausweisnummer lässt sich keine Karte drucken, eingetragen wird sie unter „Stammdaten & Adresse“'
+					? 'Ohne Ausweisnummer lässt sich keine Karte drucken, eingetragen wird sie über „Bearbeiten“'
 					: undefined}
 			>
 				<Button variant="primary" onclick={() => druckeAusweis('both')} disabled={ohneAusweis}>

@@ -1,5 +1,6 @@
 <!-- @component Der Konto-Status eines Schülers samt dem Knopf, der ihn umschaltet: Zustand
-     und seine Umschaltung, nicht „noch ein Abschnitt in der Profilkarte".
+     und seine Umschaltung, nicht „noch ein Abschnitt in der Profilkarte". Darüber steht
+     „Bearbeiten“ für die Stammdaten, mit demselben Recht wie die Sperre.
 
      Die Sperre steht bei dem Zustand, den sie umschaltet, nicht zwischen Knöpfen, die nur
      ein PDF erzeugen: Dort hinge ihre Stelle an der Fensterbreite, und bei schmalem Fenster
@@ -14,8 +15,8 @@
 	import Button from '../ui/Button.svelte';
 	import { formatEuro } from '../../utils/format.js';
 
-	/** @type {{ leser: any, onLock?: () => void, offen?: { anzahl: number, summe: number } }} */
-	let { leser, onLock, offen = undefined } = $props();
+	/** @type {{ leser: any, onLock?: () => void, onEdit?: () => void, offen?: { anzahl: number, summe: number } }} */
+	let { leser, onLock, onEdit, offen = undefined } = $props();
 
 	const gesperrt = $derived(ausleiheGesperrt(leser));
 	const kollege = $derived(istKollegium(leser));
@@ -66,6 +67,15 @@
 			<span class="text-base text-on-surface-variant">Leihfrist</span>
 			<span class="text-sm text-on-surface-variant">Dauerleihe</span>
 		</div>
+	{/if}
+
+	<!-- Bearbeiten steht hier statt in einem Reiter: So ist es von jedem Reiter aus erreichbar, und
+	     die Angaben im Reiter „Stammdaten & Adresse“ beginnen direkt unter den Reitern. -->
+	{#if onEdit}
+		<Button variant="secondary" class="w-full sm:w-auto" onclick={onEdit}>
+			<Icon name="edit_square" />
+			Bearbeiten
+		</Button>
 	{/if}
 
 	{#if onLock}

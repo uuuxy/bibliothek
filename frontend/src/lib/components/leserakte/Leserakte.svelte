@@ -90,6 +90,7 @@
 				{leftActions}
 				{offen}
 				onLock={rechte.bearbeiten ? () => (st.sperreOffen = true) : undefined}
+				onEdit={rechte.bearbeiten ? () => (st.bearbeitenOffen = true) : undefined}
 			/>
 
 			<!-- pt-4: Die Knopfzeile steht auf der Höhe des Schließen-Knopfs der linken Spalte. -->
@@ -140,9 +141,7 @@
 						     Die Meldung zum eigenen Zusammenführen kann sie schon geschlossen haben. -->
 						<LeserakteStammdaten
 							leser={st.akte}
-							darfBearbeiten={rechte.bearbeiten}
 							darfZusammenfuehren={rechte.zusammenfuehren}
-							onEdit={() => (st.bearbeitenOffen = true)}
 							onMerged={(ziel, von) => leser?.id === von && (st.ladeAkte(ziel), onMerged?.(ziel))}
 						/>
 

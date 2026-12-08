@@ -7,7 +7,7 @@
 	import { initialen } from './avatarKachel.js';
 	import { leserArtText, istKollegium } from '../leser/leserArt.js';
 
-	/** @type {{ leser: any, rechte?: { bearbeiten: boolean, foto: boolean }, timestamp: number, showWebcam: boolean, onDeselect: () => void, schliessenEtikett?: string, leftActions?: import('svelte').Snippet, onLock?: () => void, offen?: { anzahl: number, summe: number } }} */
+	/** @type {{ leser: any, rechte?: { bearbeiten: boolean, foto: boolean }, timestamp: number, showWebcam: boolean, onDeselect: () => void, schliessenEtikett?: string, leftActions?: import('svelte').Snippet, onLock?: () => void, onEdit?: () => void, offen?: { anzahl: number, summe: number } }} */
 	let {
 		leser = $bindable(),
 		rechte = { bearbeiten: false, foto: false },
@@ -17,6 +17,7 @@
 		schliessenEtikett = 'Akte schließen',
 		leftActions,
 		onLock,
+		onEdit,
 		offen = undefined
 	} = $props();
 
@@ -114,7 +115,7 @@
 		{/if}
 	</div>
 
-	<LeserKontoStatus {leser} {onLock} {offen} />
+	<LeserKontoStatus {leser} {onLock} {onEdit} {offen} />
 
 	<!-- Linke Aktionen (z. B. "Sitzung beenden" im Kiosk). Ausweis-Druck & DSGVO-
 	     Auskunft leben bewusst rechts unter „Dokumente & Aktionen" — die Identitäts-

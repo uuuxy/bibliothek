@@ -137,6 +137,8 @@ Nur, was kein Test leisten kann.
   pdf.js in der Fassung `legacy/` einbinden. (5.238)
 - [ ] Theke: Wer in der Leserakte eine abholbereite Vormerkung löscht, behält den Hinweis „liegt im
   Abholfach bereit, bitte direkt mitgeben“ bis zum nächsten Scan des Lesers. (5.239)
+- [ ] Hilfe: Die Bilder zu „Ohne Netz“ und „Nachbuchen“ zeigen das Band noch über dem Scanfeld;
+  die Aufnahme `theke/b6.mjs` findet das Band nicht mehr. (5.240)
 
 ### Termin
 
@@ -228,6 +230,19 @@ Nächster Schritt: Die vorhandene Tür `nimmAusDemAbholfach` (bisher nur in den 
 (`frontend-hygiene-dateigroesse.test.js`) und wird vorher nach Thema geteilt. Test: Nach dem
 Löschen fehlt der Titel in `omniboxStore.abholbereit`; gehört die Vormerkung einem anderen Leser,
 bleibt der Hinweis.
+
+### 5.240 Hilfe-Bilder zum Band ohne Netz
+
+Das Band ohne Netz schiebt die Seite hinunter (`layout/OfflineAnzeige.svelte`, `relative`). Die
+Bilder `ohnenetz-1` bis `-6` und `nachbuchen-1` bis `-4` der Hilfe zeigen es noch fest über dem
+Scanfeld. Neu aufnehmen geht so nicht: `scripts/hilfe/theke/b6.mjs` sucht das Band als
+`div.no-print.fixed.top-0[role=status]` und bricht in „ohnenetz“ nach 7 s ab; die Teile danach
+(„nachbuchen“, „abgeschrieben“) laufen nicht.
+
+Nächster Schritt: In `b6.mjs` das Band (`band`) über Rolle und Text suchen statt über die Lage,
+dann `frisch.sh` ohne „alles“ und `node scripts/hilfe/theke/b6.mjs ohnenetz nachbuchen
+abgeschrieben`; Bögen ansehen und mit `theke/uebernimm.py` übernehmen (SCRIPTS.md, „Bilder der
+Hilfe“).
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

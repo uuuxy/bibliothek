@@ -54,7 +54,7 @@
 - DSGVO-Auskunft: Alles, was über die Person gespeichert ist. Lies es durch, bevor du es aushändigst. {manage_students_admin}
 * Strg + P (Mac: Cmd + P) druckt die „Ausleih-Quittung“ mit den offenen Ausleihen.
 = Gültig bis: Das Jahr auf dem Ausweis, aus der Klasse gerechnet. Für einen Druck änderbar.
-! Ohne Ausweisnummer lässt sich keine Karte drucken: Trag sie unter „Stammdaten & Adresse“ ein.
+! Ohne Ausweisnummer lässt sich keine Karte drucken: Trag sie über „Bearbeiten“ ein.
 ## Akte: Ausleihen & Vormerkungen | Akte › Ausleihen & Vormerkungen | view_students
 ~ geliehene Bücher, was hat der Schüler
 > Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Vormerkungen.
@@ -72,7 +72,7 @@
 - Stornieren: Erlässt sie, nach der Frage „Gebühr wirklich stornieren?“. Verlangt einen „Stornierungsgrund“. {manage_claims}
 - Bescheid erstellen: Der Brief an die Eltern. {manage_claims}
 - Nachdruck: Druckt denselben Bescheid noch einmal.
-## Akte: Stammdaten & Adresse | Akte › Stammdaten & Adresse › Bearbeiten | view_students+edit_students
+## Akte: Stammdaten & Adresse | Akte › Bearbeiten | view_students+edit_students
 ~ Adresse ändern, Klasse ändern, Name ändern, Ausweisnummer
 > Drei Teile: „Persönliche Daten“, „Schuldaten“ und „Kontaktdaten“.
 @ karte stammdaten

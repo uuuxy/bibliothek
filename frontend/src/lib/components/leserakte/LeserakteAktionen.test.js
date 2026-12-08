@@ -4,7 +4,7 @@ import LeserakteAktionen from './LeserakteAktionen.svelte';
 import { idStore } from '../../designer/idDesignerStore.svelte.js';
 
 // Ohne Ausweisnummer ist „Ausweis drucken" gesperrt, und die Blase sagt, wo die Nummer
-// eingetragen wird: in jeder Akte unter „Stammdaten & Adresse" (LeserakteFelder.svelte). Ein
+// eingetragen wird: in jeder Akte über „Bearbeiten" (LeserakteFelder.svelte). Ein
 // Kollege ohne Konto steht in „Benutzer & Rechte" nicht. Das gilt auch mit gestalteter
 // Rückseite, also dem geteilten Knopf mit Seitenwahl; die Vorgabe des Ausweises hat eine.
 describe('Ausweis drucken in der Leserakte', () => {
@@ -47,7 +47,7 @@ describe('Ausweis drucken in der Leserakte', () => {
 			const knopf = druckknopf(screen);
 			expect(knopf.hasAttribute('disabled')).toBe(true);
 			const blase = knopf.closest('[data-tip]')?.getAttribute('data-tip') ?? '';
-			expect(blase).toContain('Stammdaten & Adresse');
+			expect(blase).toContain('über „Bearbeiten“');
 			expect(blase).not.toContain('Benutzer & Rechte');
 			expect(screen.queryByRole('button', { name: 'Ausweisseiten wählen' })).toBeNull();
 		});

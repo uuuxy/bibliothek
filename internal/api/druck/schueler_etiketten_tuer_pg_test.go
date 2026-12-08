@@ -142,7 +142,7 @@ func TestSchuelerEtiketten_UeberDieTuer(t *testing.T) {
 		rec := bogen(t, map[string]any{"schuelerIds": []string{schueler, ohneNummer}})
 		erwarte400(t, rec, "Katrin Ohnenummer")
 		if got, erwartet := tuertest.Fehlermeldung(t, rec), "Ohne Ausweisnummer gibt es kein Etikett: Katrin Ohnenummer. "+
-			"Die Nummer wird in der Akte unter „Stammdaten & Adresse“ eingetragen."; got != erwartet {
+			"Die Nummer wird in der Akte über „Bearbeiten“ eingetragen."; got != erwartet {
 			t.Errorf("SchuelerEtiketten: Meldung %q, erwartet %q", got, erwartet)
 		}
 	})
