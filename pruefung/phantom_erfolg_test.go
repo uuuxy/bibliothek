@@ -80,9 +80,9 @@ var phantomBestand = map[string]int{
 	"internal/db/migrationen.go:spieleMigrationEin":                2,
 	"internal/db/migrationen.go:spieleSchemaEin":                   1,
 	"internal/db/migrationen.go:legeMigrationstabelleAn":           1,
-	// Vier Stellen: Auch die Vererbungen von Rechten (etwa manage_students_admin → merge_students)
+	// Fünf Stellen: Auch die Vererbungen von Rechten (etwa manage_students_admin → merge_students)
 	// sind INSERT … ON CONFLICT DO NOTHING; 0 Zeilen beim zweiten Start sind der Normalfall.
-	"internal/db/rechte_vorgabe.go:SchreibeRechteVorgabe":      4,
+	"internal/db/rechte_vorgabe.go:SchreibeRechteVorgabe":      5,
 	"internal/littera/schreiber_ausleihen.go:schreibeAusleihe": 1,
 	// ANALYZE nach der Übernahme: Die Anweisung meldet nie Zeilen.
 	"internal/littera/lauf.go:FuehreAus": 1,

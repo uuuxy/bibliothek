@@ -296,7 +296,7 @@ function fristMeldung(satz, json, wie = 'angepasst') {
 }
 
 /** Lädt das PDF und öffnet den Download — Verwaltung und Portal gleich. entwurf = true
- *  (nur der Planer, edit_books) nimmt den unveröffentlichten Entwurf mit: das PDF für
+ *  (nur der Planer, edit_lmf_plan) nimmt den unveröffentlichten Entwurf mit: das PDF für
  *  die Abnahme durch die Schulleitung.
  *  @param {boolean} [entwurf] */
 export async function ladePdf(entwurf = false) {

@@ -2049,7 +2049,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('195_kein_cover_einmal_neu_fragen.sql'),
 ('196_ehemalige_aus_littera_im_papierkorb.sql'),
 ('197_leser_nicht_doppelt.sql'),
-('198_verluste_zurueck_im_fehlbestand.sql')
+('198_verluste_zurueck_im_fehlbestand.sql'),
+('199_mitarbeiter_ohne_portal.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

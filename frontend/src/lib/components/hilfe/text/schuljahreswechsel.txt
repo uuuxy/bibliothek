@@ -1,12 +1,12 @@
 # Schuljahreswechsel | schuljahr | calendar_month
 > Der LMF-Plan: wann welche Klasse ihre Schulbücher tauscht oder bekommt
-## Plan ansehen und drucken | Schuljahreswechsel | edit_books
+## Plan ansehen und drucken | Schuljahreswechsel | edit_lmf_plan
 ~ LMF-Plan, Büchertausch, Bücherausgabe, Termine
 @ karte planansehen
 - Büchertausch vor den Sommerferien: Alle Klassen geben ab und bekommen neue Bücher.
 - Bücherausgabe nach den Sommerferien: Nur die Eingangsjahrgänge.
 - Als PDF: Der ganze Plan auf einem Blatt.
-## Zeitraum einstellen | Schuljahreswechsel › Zeitraum | edit_books
+## Zeitraum einstellen | Schuljahreswechsel › Zeitraum | edit_lmf_plan
 ~ erster Tag, letzter Tag, Stunden, freier Tag
 @ karte planzeitraum
 = Letzter Tag: Beim Büchertausch. Vorbelegt ist der Donnerstag vor den Sommerferien. Dazu „Ende am letzten Tag“.
@@ -16,7 +16,7 @@
 * „Übersprungen“ nennt jeden Tag, der ausfällt, mit Grund.
 * Auf Tage und Stunden verteilt das Programm die Klassen selbst: beim Büchertausch vom letzten Tag rückwärts, bei der Bücherausgabe vom ersten Tag an. Wochenenden, Feiertage und freigehaltene Tage lässt es aus.
 * Kommen Klassen dazu, beginnt der Büchertausch früher. Der letzte Tag bleibt.
-## Reihenfolge der Klassen | Schuljahreswechsel › Reihenfolge | edit_books
+## Reihenfolge der Klassen | Schuljahreswechsel › Reihenfolge | edit_lmf_plan
 ~ Klassen verschieben, zusammenlegen, Besonderheiten
 @ karte planreihe
 - Griff an der Zeile: Mit der Maus ziehen verschiebt die Klasse.
@@ -31,7 +31,7 @@
 * Beim Büchertausch bleibt die Oberstufe draußen, bei der Bücherausgabe jede Klasse außer den Eingangsjahrgängen (Einstellungen › Ausleihe & Fristen).
 * „nur Rückgabe“ trägt das Programm bei Klassen ein, die nur abgeben: Abschlussklassen und Klassen, die im nächsten Schuljahr neu gebildet werden. Du kannst es ändern.
 * Feste Plätze übernimmt der Vorschlag fürs nächste Jahr nicht.
-## Klassen einplanen | Schuljahreswechsel › Reihenfolge | edit_books
+## Klassen einplanen | Schuljahreswechsel › Reihenfolge | edit_lmf_plan
 ~ noch nicht im Plan, neue Klasse, ohne Schüler, Oberstufe
 @ karte planeinplanen
 - Neu eingeplant: Hat der Plan schon begonnen, setzt das Programm neue Klassen beim Öffnen ein, hinter die letzte Klasse desselben Jahrgangs und Zweigs. Gespeichert sind sie erst mit „Plan speichern“.
@@ -42,7 +42,7 @@
 * Nach jedem LUSD-Import passt das Programm den Plan selbst an, solange sein erster Termin auch danach frühestens morgen ist: Neue Klassen kommen hinter ihren Jahrgang, Klassen, die der Import geleert hat, fallen heraus. Eine Klasse, die du von Hand eingetragen hast und die noch keine Schüler hat, bleibt. Das gilt sofort, ohne Speichern. Feste Plätze bleiben, wie sie sind. Was es geändert hat, steht im Verwaltungsprotokoll.
 * „ohne Schüler“ heißt: In dieser Klasse ist noch kein Schüler.
 * Eine Klasse ohne Schüler fällt von selbst aus der Klassenauswahl. Löschen musst du keine.
-## Speichern und veröffentlichen | Schuljahreswechsel, oben rechts | edit_books
+## Speichern und veröffentlichen | Schuljahreswechsel, oben rechts | edit_lmf_plan
 ~ Entwurf, freigeben, Fristen
 @ klick planspeichern
 1. „Plan speichern“ legt einen Entwurf an. Das Kollegium sieht ihn nicht.
