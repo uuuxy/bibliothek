@@ -108,7 +108,7 @@ aber unsichtbar für `GET /api/lmf-termine`, das Portal-PDF und `LMFAbfragen.Lad
 (ein Entwurf setzt auch beim Ausleihen keine Frist);
 `POST /api/lmf-plan/{art}/veroeffentlichen` stempelt ihn und koppelt die Fristen; danach
 gilt jede Speicherung sofort. Das Entwurfs-PDF für die Schulleitung liefert
-`GET /api/lmf-termine/entwurf/pdf` (edit_books). Klassen werden weder angelegt noch
+`GET /api/lmf-termine/entwurf/pdf` (edit_lmf_plan). Klassen werden weder angelegt noch
 gelöscht: Der Name im Plan registriert sich per Trigger im Vokabular, und
 eine Klasse ohne aktive Schüler verschwindet von selbst aus jeder Liste — der Planer
 markiert sie „ohne Schüler" (`klassen` = Klassen mit Schülern in der GET-Antwort). **Nach jedem
@@ -151,7 +151,7 @@ was ein Plan bewusst auslässt, lässt auch der nächste aus. Speichern im selbe
 den Plan, in einem anderen legt es einen neuen an. Portal und PDF zeigen nur den nächsten
 veröffentlichten Plan, einen laufenden bis einschließlich zu seinem letzten Tag
 (`LMFAbfragen.LadeNaechstenPlan`). Einzelne Termine haben keine eigene Route: Eine zweite Tür je
-Zeile gäbe zwei Wahrheiten. Fundstelle: `internal/api/lernmittel/lmf_plan.go` (alle `edit_books`),
+Zeile gäbe zwei Wahrheiten. Fundstelle: `internal/api/lernmittel/lmf_plan.go` (alle `edit_lmf_plan`),
 Seite _System → Schuljahreswechsel_; Tests `internal/pkg/lmfplan/verteilung_test.go`,
 `internal/repository/lmf_termine_pg_test.go`, `internal/api/lernmittel/lmf_termine_frist_pg_test.go`,
 `frontend/e2e/lmf-plan.spec.js`.
@@ -712,11 +712,11 @@ Schule — das ist eine Produktentscheidung.
    **Das Soll wird abgeleitet, nicht abgeschrieben:** Migration 122 erzeugt die Zeilen aus den Admin-Zeilen und setzt genau die zwei Ausnahmen auf `false`; eine abgeschriebene Liste liefe beim nächsten neuen Recht auseinander, und niemand merkte es (Gate `internal/db/rolle_leitung_test.go`, [ARCHITEKTUR.md](ARCHITEKTUR.md) A12).
 
    **Warum ausgerechnet `manage_users` fehlt:** Mit dem Recht ändert man die E-Mail-Adresse eines Kontos, und die Anmeldung erkennt eine Person allein an ihrer E-Mail. Die Rechtevergabe wäre damit der Weg in jedes Konto der Anlage. Der Admin kann das Recht erteilen; ein Admin-KONTO bleibt der Leitung auch dann verschlossen (`internal/api/benutzer/admin_schutz.go`).
-3. **Mitarbeiter (`mitarbeiter`):** Das Personal für das Tagesgeschäft. Hat Zugriff auf die Scanner-Omnibox, Buchkatalog, Mahnwesen und Leserdatei, darf aber keine Systemeinstellungen ändern.
+3. **Mitarbeiter (`mitarbeiter`):** Das Personal für das Tagesgeschäft. Hat Zugriff auf die Scanner-Omnibox, Buchkatalog, Mahnwesen und Leserdatei, darf aber keine Systemeinstellungen ändern. Ab Werk ohne den LMF-Plan (`edit_lmf_plan`, Menüpunkt _Schuljahreswechsel_) und ohne „Mein Portal“ (`create_reservations`); beides gibt der Admin unter Benutzer & Rechte (entschieden). Den Plan bearbeitet nicht von selbst, wer Bücher pflegt: Ein veröffentlichter Rückgabe-Plan setzt die Fristen vieler Ausleihen.
 4. **Helfer (`helfer`):** siehe unten.
 5. **Kollegium (`kollegium`) — der Grundzustand, keine vergebene Rolle:** Zugang zum Kollegiums-Portal mit vier Reitern: _Reservieren & Melden_ (suchen, Klassensatz reservieren, ein Problem melden; darunter die eigenen Reservierungen und Meldungen, §4.2 und §4.4), _Klassensätze_ (welche Klasse hat welche Bücher — Handliste `class_books` plus live aus den Ausleihen abgeleitet: mehr als die Hälfte der Klasse und mindestens `KlassensatzMindestLeser` Kinder halten dasselbe Lernmittel (`ist_lernmittel`); `LadeKlassensatzGruppen`, Quelle `hand`/`ausleihe`, nie gespeichert), _LMF-Plan_ (Rückgabe- und Ausgabetermine je Klasse, §2.3) und _Schulbücher_ (Suche über Titel, ISBN, Autor und Fach; Filter Jahrgang und Schulzweig; je Fach eine aufklappbare Zeile mit Exemplaren, Titeln und Verliehenen; Export je Fach als **PDF** mit Coverbildern, Jahrgang, Schulzweig und Zähldatum; nur Titel mit `ist_lernmittel`; Portal-Routen `/api/portal/lernmittel[/export]`). Erteilt ist ein einziges Recht, `create_reservations`: Suche (Katalog des Kollegiums, §4.2), Reservierung und Anliegen laufen über `create_reservations`; die Klassensatz-Sicht hängt an einer eigenen Portal-Route (`/api/portal/klassensaetze`), für die die Anmeldung genügt — bewusst kein `view_books`, das der Rolle den ganzen Medienkatalog öffnen würde. Nichts davon fasst Personendaten an.
 
-   **„Mein Portal“ hängt am Recht `create_reservations`, nicht an der Rolle** (entschieden): Eine Lehrkraft, die in Bibliothek oder LMF mitarbeitet und deshalb als Mitarbeiter angelegt ist, sieht das Portal ebenfalls und reserviert dort für die eigene Klasse. In der Seitenleiste steht es ohne eigene Überschrift direkt über „Hilfe“, für jede Rolle an derselben Stelle, auch für den Admin (entschieden).
+   **„Mein Portal“ hängt am Recht `create_reservations`, nicht an der Rolle** (entschieden): Eine Lehrkraft, die in Bibliothek oder LMF mitarbeitet und deshalb als Mitarbeiter angelegt ist, sieht das Portal, sobald der Admin den Mitarbeitern „Mein Portal nutzen“ gibt, und reserviert dort für die eigene Klasse; ab Werk ist es für sie zu (Migration 199). In der Seitenleiste steht es ohne eigene Überschrift direkt über „Hilfe“, für jede Rolle an derselben Stelle, auch für den Admin (entschieden).
 
    **Die Tabelle der Rechte entscheidet auch an der Route:** `role_permissions` steuert das Menü und `verlangeRecht`; ein Recht zu viel ist keine Frage der Anzeige. Das Kollegium hält nur `create_reservations`. Wer einer Lehrkraft gezielt mehr geben will, tut das unter Benutzer & Rechte — Migrationen laufen nur einmal, eine spätere Vergabe wird nicht zurückgedreht.
 

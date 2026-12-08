@@ -273,7 +273,7 @@ test('LMF-Plan: Reihenfolge planen, im Kollegiums-Portal sehen, PDF laden', asyn
 		'Entwurf, noch nicht veröffentlicht'
 	);
 
-	// Das Kollegium sieht denselben Plan im Portal — ohne edit_books, nur mit Sitzung —
+	// Das Kollegium sieht denselben Plan im Portal — ohne edit_lmf_plan, nur mit Sitzung —
 	// aber erst nach dem Veröffentlichen.
 	const lehrerKontext = await browser.newContext();
 	const lehrer = await lehrerKontext.newPage();

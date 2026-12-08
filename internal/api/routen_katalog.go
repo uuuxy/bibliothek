@@ -124,21 +124,22 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 
 	// ── LMF-Plan (Termine für Rückgabe und Ausgabe je Klasse) ──
 	// Lesen: jede Sitzung (das Kollegium liest den Plan im Portal; PII-Stufe 0, Daten und
-	// Klassennamen). Schreiben: edit_books wie die übrige Pflege der Lernmittel.
+	// Klassennamen). Schreiben: edit_lmf_plan, ein eigenes Recht neben edit_books, weil das
+	// Veröffentlichen eines Rückgabe-Plans die Fristen vieler Ausleihen setzt.
 	mux.Handle("GET /api/lmf-termine", s.VerlangeAnmeldung()(s.lernmittel().LMFTermine()))
 	mux.Handle("GET /api/lmf-termine/pdf", s.VerlangeAnmeldung()(s.lernmittel().LMFPlanPDF(false)))
 	// Der Entwurf als PDF zur Abnahme durch die Schulleitung, bevor er veröffentlicht ist. Nur
 	// der Planer; das Kollegium sieht Entwürfe nirgends.
-	mux.Handle("GET /api/lmf-termine/entwurf/pdf", s.verlangeRecht("edit_books")(s.lernmittel().LMFPlanPDF(true)))
+	mux.Handle("GET /api/lmf-termine/entwurf/pdf", s.verlangeRecht("edit_lmf_plan")(s.lernmittel().LMFPlanPDF(true)))
 	// Geschrieben wird der Plan als Reihenfolge (internal/api/lernmittel/lmf_plan.go): ein Aufruf je Art,
 	// die Vorschau über denselben Aufruf. Routen für einzelne Termine gibt es nicht; eine zweite
 	// Tür je Zeile gäbe zwei Wahrheiten.
-	mux.Handle("GET /api/lmf-plan/{art}", s.verlangeRecht("edit_books")(s.lernmittel().LMFPlan()))
-	mux.Handle("PUT /api/lmf-plan/{art}", s.verlangeRecht("edit_books")(s.lernmittel().LMFPlanSchreiben()))
-	mux.Handle("DELETE /api/lmf-plan/{art}", s.verlangeRecht("edit_books")(s.lernmittel().LMFPlanVerwerfen()))
+	mux.Handle("GET /api/lmf-plan/{art}", s.verlangeRecht("edit_lmf_plan")(s.lernmittel().LMFPlan()))
+	mux.Handle("PUT /api/lmf-plan/{art}", s.verlangeRecht("edit_lmf_plan")(s.lernmittel().LMFPlanSchreiben()))
+	mux.Handle("DELETE /api/lmf-plan/{art}", s.verlangeRecht("edit_lmf_plan")(s.lernmittel().LMFPlanVerwerfen()))
 	// Veröffentlichen: Speichern legt einen Entwurf an, erst dieser Aufruf macht ihn für
 	// Portal und PDF sichtbar und setzt bei einem Rückgabe-Plan die Fristen.
-	mux.Handle("POST /api/lmf-plan/{art}/veroeffentlichen", s.verlangeRecht("edit_books")(s.lernmittel().LMFPlanVeroeffentlichen()))
+	mux.Handle("POST /api/lmf-plan/{art}/veroeffentlichen", s.verlangeRecht("edit_lmf_plan")(s.lernmittel().LMFPlanVeroeffentlichen()))
 	mux.Handle("PATCH /api/admin/ausleihen/{id}/faelligkeit", s.verlangeRecht("extend_loans")(s.theke().AusleihFristSetzen(protokollAbfragen)))
 
 	// Der Titel zu einer ISBN, notfalls aus den Katalogdiensten

@@ -117,7 +117,7 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(darfSehen(settings, admin)).toBe(true);
 	});
 
-	it('hängt Abgänger unter Verwaltung an view_graduates und den Schuljahreswechsel unter System an edit_books', () => {
+	it('hängt Abgänger unter Verwaltung an view_graduates und den Schuljahreswechsel unter System an edit_lmf_plan', () => {
 		// Absprache vom 05.09.2026 abends: Unter Verwaltung steht nur „Abgänger"; der LMF-Plan
 		// heißt im System-Menü „Schuljahreswechsel"; der LUSD-Import bleibt eine
 		// Einstellungs-Kategorie. Eine Sammelseite mit drei Reitern unter Verwaltung gab es
@@ -133,7 +133,11 @@ describe('Menü-Sichtbarkeit', () => {
 			true
 		);
 		expect(darfSehen(abgaenger, { rolle: 'mitarbeiter', permissions: ['edit_books'] })).toBe(false);
-		expect(darfSehen(schuljahr, { rolle: 'mitarbeiter', permissions: ['edit_books'] })).toBe(true);
+		expect(darfSehen(schuljahr, { rolle: 'mitarbeiter', permissions: ['edit_lmf_plan'] })).toBe(
+			true
+		);
+		// Bücher pflegen öffnet den Plan nicht: Er hat ein eigenes Recht.
+		expect(darfSehen(schuljahr, { rolle: 'mitarbeiter', permissions: ['edit_books'] })).toBe(false);
 		expect(darfSehen(schuljahr, { rolle: 'mitarbeiter', permissions: ['view_graduates'] })).toBe(
 			false
 		);
@@ -185,10 +189,9 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(darfSehen(druck, helfer)).toBe(false);
 	});
 	it('öffnet das Portal für jede Rolle mit create_reservations — und nur für die', () => {
-		// Bis 26.08.2026 hing „Mein Portal" an der Rolle kollegium. Eine Lehrkraft, die
-		// in Bibliothek/LMF mitarbeitet und deshalb Mitarbeiter ist, fand das Portal nicht,
-		// obwohl der Server sie mit create_reservations überall hineinließ (Absprache: am
-		// Recht aufhängen). Der Helfer hat das Recht ab Werk nicht und bleibt draußen.
+		// „Mein Portal" hängt am Recht, nicht an der Rolle. Mitarbeiter und Helfer haben es ab Werk
+		// nicht; gibt der Admin es ihnen, etwa einer Lehrkraft, die in der Bibliothek mitarbeitet,
+		// sehen sie das Portal.
 		const portal = allePunkte.find((i) => i.id === 'kollegium_portal');
 		// Kein expect(...).toBeTruthy(): Das verengt den Typ nicht, und ohne den Punkt
 		// prüfte der Test unten stillschweigend gegen undefined.
@@ -196,7 +199,10 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(darfSehen(portal, helfer)).toBe(false);
 		expect(
 			darfSehen(portal, { rolle: 'mitarbeiter', permissions: geseedeteRechte('MITARBEITER') })
-		).toBe(true);
+		).toBe(false);
+		expect(darfSehen(portal, { rolle: 'mitarbeiter', permissions: ['create_reservations'] })).toBe(
+			true
+		);
 		expect(darfSehen(portal, { rolle: 'mitarbeiter', permissions: ['view_books'] })).toBe(false);
 		expect(darfSehen(portal, { rolle: 'helfer', permissions: ['create_reservations'] })).toBe(true);
 	});

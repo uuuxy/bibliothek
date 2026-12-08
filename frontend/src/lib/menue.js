@@ -157,12 +157,12 @@ export const menueGruppen = [
 			{
 				// „Schuljahreswechsel" = der LMF-Plan: Rückgabe- und Ausgabetermine je Klasse, ein-
 				// bis zweimal im Jahr gebraucht, deshalb unter System und nicht dauerhaft im
-				// Bibliotheks-Menü. edit_books wie die übrige Lernmittel-Pflege; das Kollegium
-				// liest den Plan im Portal.
+				// Bibliotheks-Menü. Ein eigenes Recht, nicht edit_books: Wer Bücher pflegt, plant
+				// nicht von selbst die Termine; das Kollegium liest den Plan im Portal.
 				id: 'schuljahr',
 				label: 'Schuljahreswechsel',
 				icon: 'calendar',
-				permission: 'edit_books'
+				permission: 'edit_lmf_plan'
 			},
 			{
 				// Drei Listen, ein paar Mal im Jahr gepflegt; was ihre Reiter verlangen: Systematik.svelte.

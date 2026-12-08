@@ -113,7 +113,7 @@ func (b *Basis) MeldeAusleihAenderung(leserID string) {
 // auf den alten Stand zurück. Das Signal trägt keine Daten, nur den Anlass: Auf der Leitung
 // hängen auch Sitzungen des Kollegiums, und ein Entwurf geht sie nichts an. Jede Ansicht fragt
 // danach ihren eigenen Endpunkt, das Portal GET /api/lmf-termine (nur veröffentlichte Pläne), der
-// Planer GET /api/lmf-plan/{art} hinter edit_books.
+// Planer GET /api/lmf-plan/{art} hinter edit_lmf_plan.
 func (b *Basis) MeldeLMFPlanAenderung(fristenAngepasst int64) {
 	if b.Broker != nil {
 		b.Broker.Verteile("lmf-plan", "{}")

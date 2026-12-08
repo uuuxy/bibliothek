@@ -4,7 +4,7 @@ package lernmittel
 // Portal, für alle gleich, und als PDF in der Form der früheren Excel-Liste. Lesen verlangt nur
 // eine Sitzung (Stufe 0: Daten und Klassen, kein Bezug zu Schülern). Geschrieben wird der Plan
 // als Reihenfolge (lmf_plan.go). Sichtbar sind nur veröffentlichte Pläne; den Entwurf als PDF
-// für die Schulleitung bekommt nur der Planer (edit_books) über eine eigene Route.
+// für die Schulleitung bekommt nur der Planer (edit_lmf_plan) über eine eigene Route.
 
 import (
 	"context"
@@ -114,7 +114,7 @@ func lmfPlanAbschnitte(termine []repository.LMFTermin, eingang []int) ([]pdf.LMF
 }
 
 // LMFPlanPDF liefert den Plan als PDF in der Form der früheren Excel-Liste: für das Kollegium
-// denselben Plan wie LMFTermine. mitEntwuerfen = true ist die Planer-Route (edit_books): alle
+// denselben Plan wie LMFTermine. mitEntwuerfen = true ist die Planer-Route (edit_lmf_plan): alle
 // Pläne ab Beginn des Schuljahres samt unveröffentlichtem Entwurf, damit er zur Abnahme an die
 // Schulleitung gehen kann.
 func (t *Tueren) LMFPlanPDF(mitEntwuerfen bool) http.HandlerFunc {

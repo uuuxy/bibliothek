@@ -66,7 +66,12 @@ export const rechteBeschreibungen = [
 			{
 				key: 'edit_books',
 				label: 'Medienkatalog bearbeiten',
-				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus, Geräte, Signaturen, Fächer und Schlagworte pflegen, Signaturen und Fächer zusammen mit „Medienkatalog anzeigen“; den LMF-Plan pflegen und veröffentlichen, wobei ein Rückgabe-Plan die Fristen der Lernmittel setzt'
+				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus, Geräte, Signaturen, Fächer und Schlagworte pflegen, Signaturen und Fächer zusammen mit „Medienkatalog anzeigen“'
+			},
+			{
+				key: 'edit_lmf_plan',
+				label: 'LMF-Plan bearbeiten',
+				desc: 'Rückgabe- und Ausgabetermine je Klasse planen, den Entwurf als PDF drucken und veröffentlichen; ein veröffentlichter Rückgabe-Plan setzt die Fristen der Lernmittel. Öffnet den Menüpunkt „Schuljahreswechsel“.'
 			},
 			{
 				key: 'delete_books',
@@ -101,8 +106,8 @@ export const rechteBeschreibungen = [
 			},
 			{
 				key: 'create_reservations',
-				label: 'Klassensatz reservieren',
-				desc: 'Erlaubt das Absenden einer Klassensatz-Reservierung im Kollegiums-Portal. Öffnet keine Schülerdaten, das Portal sucht über den öffentlichen OPAC.'
+				label: 'Mein Portal nutzen',
+				desc: 'Öffnet den Menüpunkt „Mein Portal“: Klassensätze reservieren und Probleme melden, die Klassensätze der Klassen, den LMF-Plan und die Schulbücher ansehen. Öffnet keine Schülerdaten, das Portal sucht über den öffentlichen OPAC.'
 			},
 			{
 				key: 'manage_vormerkungen',
