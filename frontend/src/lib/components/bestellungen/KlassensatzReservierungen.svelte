@@ -1,11 +1,11 @@
 <!-- @component KlassensatzReservierungen — Admin-Arbeitsliste für Klassensatz-Reservierungen.
      Lehrkräfte legen die Anfrage über KollegiumPortal an; hier wird sie geprüft und über
-     PUT /api/reservierungen/klassensatz/{id}/erledigen abgeschlossen. Reservieren sperrt
-     keinen Bestand (Warteschlangen-Modell): Die Liste ist die Reihenfolge,
-     „verfügbar" zeigt je Zeile, ob der Satz aktuell vollständig aus dem Regal zu holen
-     ist. Flaches Edge-to-Edge-Listen-Design, kein Modal.
+     PUT /api/reservierungen/klassensatz/{id}/erledigen bereitgestellt. Reservieren sperrt
+     keinen Bestand (Warteschlangen-Modell): Die Liste ist die Reihenfolge, und der Chip
+     zieht wie das Portal die Reservierungen desselben Titels davor ab
+     (utils/klassensatzSchlange.js). Flaches Edge-to-Edge-Listen-Design, kein Modal.
 
-     Die Theke kann beim Abschließen eine Notiz für die Bereit-Mail schreiben, dasselbe
+     Die Theke kann beim Bereitstellen eine Notiz für die Bereit-Mail schreiben, dasselbe
      Muster wie AnliegenListe: „24 von 30, Rest bei der 8a" steht sonst in keiner Mail. -->
 <script>
 	import { onMount } from 'svelte';
@@ -24,6 +24,7 @@
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { KLASSENSATZ_DRUCK } from '../../utils/klassensatzDruck.js';
+	import { verfuegbarChip, vorgaengerJeReservierung } from '../../utils/klassensatzSchlange.js';
 	import { erzeugeDruckAuswahl } from './druckAuswahl.svelte.js';
 	import ZettelLeiste from './ZettelLeiste.svelte';
 
@@ -31,10 +32,11 @@
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_requests'));
 
-	/** @typedef {{ id: string, titel_name: string, isbn?: string, cover_url?: string, klasse: string, anzahl: number, verfuegbar: number, notiz?: string, angefordert_von?: string, erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string, erstellt_am: string }} KlassensatzReservierung */
+	/** @typedef {{ id: string, titel_id: string, titel_name: string, isbn?: string, cover_url?: string, klasse: string, anzahl: number, verfuegbar: number, notiz?: string, angefordert_von?: string, erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string, erstellt_am: string }} KlassensatzReservierung */
 
 	// Laden, Ladezustand und Ladefehler liegen in klassensatzListe.svelte.js (Größen-Ratsche).
 	const reservierungen = erzeugeKlassensatzListe();
+	const vorgaenger = $derived(vorgaengerJeReservierung(reservierungen.offene));
 	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
 	const druck = erzeugeDruckAuswahl(() => reservierungen.offene, KLASSENSATZ_DRUCK);
 	/** @type {string | null} */
@@ -72,11 +74,11 @@
 				// Bereits anderweitig erledigt (z. B. zweiter Admin) — lokal genauso entfernen
 				reservierungen.entferne(id);
 				if (confirmingId === id) confirmingId = null;
-				snackbars.addToast('Reservierung war bereits abgeschlossen', 'success');
+				snackbars.addToast('Der Klassensatz war schon bereitgestellt', 'success');
 				return;
 			}
 			if (!res.ok)
-				throw new Error(await leseApiFehler(res, 'Reservierung konnte nicht abgeschlossen werden'));
+				throw new Error(await leseApiFehler(res, 'Klassensatz konnte nicht bereitgestellt werden'));
 			// Kein Reload: Die Zeile wandert lokal samt Notiz in „Zuletzt bereitgestellt".
 			// Vorher wurde sie entfernt — die Zusage war bis zum nächsten Laden unauffindbar.
 			const heute = new Date().toLocaleDateString('de-DE', { dateStyle: 'medium' });
@@ -91,16 +93,16 @@
 			const mail = (await res.json().catch(() => null))?.mail;
 			if (mail === 'fehlgeschlagen') {
 				snackbars.addToast(
-					'Abgeschlossen, aber die Bereit-Mail konnte nicht versendet werden. Bitte die Lehrkraft selbst benachrichtigen.',
+					'Bereitgestellt, aber die Bereit-Mail konnte nicht versendet werden. Bitte die Lehrkraft selbst benachrichtigen.',
 					'warning'
 				);
 			} else if (mail === 'keine_adresse') {
 				snackbars.addToast(
-					'Abgeschlossen. Zum Konto ist keine Mail-Adresse hinterlegt, bitte die Lehrkraft selbst benachrichtigen.',
+					'Bereitgestellt. Zum Konto ist keine Mail-Adresse hinterlegt, bitte die Lehrkraft selbst benachrichtigen.',
 					'warning'
 				);
 			} else {
-				snackbars.addToast('Reservierung abgeschlossen', 'success');
+				snackbars.addToast('Klassensatz bereitgestellt', 'success');
 			}
 			uiStore.fetchPendingReservierungen();
 		} catch (err) {
@@ -121,22 +123,14 @@
 		anzahl={r.anzahl}
 		notiz={r.notiz ?? ''}
 		auswahl={druck.zeile(r.id, `${r.titel_name} für Klasse ${r.klasse}`)}
-		chip={r.verfuegbar == null
-			? undefined
-			: r.verfuegbar >= r.anzahl
-				? { text: `${r.verfuegbar} verfügbar`, ton: 'erfolg' }
-				: {
-						text: `nur ${r.verfuegbar} verfügbar`,
-						ton: 'fehler',
-						tip: 'Regal-Blick: verliehene oder ausgesonderte Exemplare fehlen gerade'
-					}}
+		chip={verfuegbarChip(r, vorgaenger.get(r.id) ?? [])}
 	>
 		{#snippet aktion()}
 			{#if confirmingId !== r.id}
 				{#if darfErledigen}
 					<Button variant="primary" onclick={() => requestConfirm(r.id)}>
 						<Icon name="check" />
-						Abschließen
+						Bereitstellen
 					</Button>
 				{/if}
 			{/if}
@@ -146,7 +140,7 @@
 		<NotizZeile
 			bind:notiz
 			etikett="Notiz für die Bereit-Mail an die Lehrkraft"
-			knopf="Abschließen & Mail senden"
+			knopf="Bereitstellen & Mail senden"
 			laeuft={completingId === r.id}
 			gesperrt={completingId !== null}
 			onsenden={() => completeReservierung(r.id)}
@@ -157,15 +151,12 @@
 
 <div class="space-y-6">
 	<div class="flex flex-wrap items-start justify-between gap-3">
-		<div class="min-w-0 flex-1">
-			<h2 class="text-title-medium text-on-surface">Klassensatz-Reservierungen</h2>
-			<p class="text-sm text-on-surface-variant mt-0.5">
-				Von Lehrkräften angefragte Klassensätze in der Reihenfolge ihres Eingangs, die älteste
-				zuerst. Reservieren sperrt keinen Bestand. „Abschließen" schließt den Vorgang nach der
-				Übergabe ab und schickt der Lehrkraft die Bereit-Mail, mit deiner Notiz, wenn du eine
-				schreibst.
-			</p>
-		</div>
+		<!-- Der Reiter nennt die Seite schon, wie in Meldungen und Wareneingang; was der Knopf
+		     tut, sagt die Zeile, die er öffnet. -->
+		<h2 class="sr-only">Klassensatz-Reservierungen</h2>
+		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
+			Von Lehrkräften angefragte Klassensätze, die älteste zuerst
+		</p>
 		<Button variant="secondary" onclick={druck.druckeListe} disabled={druck.leer}>
 			<Icon name="print" />
 			Liste drucken

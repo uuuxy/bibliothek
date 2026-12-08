@@ -50,9 +50,9 @@ describe('KlassensatzReservierungen', () => {
 	});
 });
 
-// Beim Abschließen schickt der Server die Bereit-Mail. Scheitert sie, muss die Theke es erfahren,
+// Beim Bereitstellen schickt der Server die Bereit-Mail. Scheitert sie, muss die Theke es erfahren,
 // sonst wartet die Lehrkraft vergeblich. Die Rückfrage zur Zeile schließt sich auf jedem Weg.
-describe('KlassensatzReservierungen: Abschließen', () => {
+describe('KlassensatzReservierungen: Bereitstellen', () => {
 	const ZEILE = {
 		id: 'r1',
 		titel_name: 'Natura 7',
@@ -76,8 +76,8 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 			)
 		);
 		const screen = render(KlassensatzReservierungen);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Abschließen' }));
-		await fireEvent.click(screen.getByRole('button', { name: /Abschließen & Mail senden/ }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bereitstellen' }));
+		await fireEvent.click(screen.getByRole('button', { name: /Bereitstellen & Mail senden/ }));
 		await waitFor(() => expect(snackbars.addToast).toHaveBeenCalled());
 		return screen;
 	}
@@ -96,8 +96,8 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 			status: 200,
 			json: async () => ({ mail: 'versendet' })
 		});
-		expect(snackbars.addToast).toHaveBeenCalledWith('Reservierung abgeschlossen', 'success');
-		expect(screen.queryByRole('button', { name: /Abschließen & Mail senden/ })).toBeNull();
+		expect(snackbars.addToast).toHaveBeenCalledWith('Klassensatz bereitgestellt', 'success');
+		expect(screen.queryByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeNull();
 	});
 
 	// Die Notiz steht in der Bereit-Mail und danach in „Zuletzt bereitgestellt".
@@ -113,25 +113,50 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 			)
 		);
 		const screen = render(KlassensatzReservierungen);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Abschließen' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bereitstellen' }));
 		await fireEvent.input(screen.getByLabelText('Notiz für die Bereit-Mail an die Lehrkraft'), {
 			target: { value: ' 24 von 25 ' }
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Abschließen & Mail senden' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Bereitstellen & Mail senden' }));
 
 		const ruf = vi.mocked(apiFetch).mock.calls.find(([url]) => String(url).endsWith('/erledigen'));
 		expect(JSON.parse(/** @type {any} */ (ruf?.[1]).body)).toEqual({ notiz: ' 24 von 25 ' });
+		// Die Zeile wandert in den zugeklappten Abschnitt; die Zahl daran steigt.
+		const aufklappen = await screen.findByRole('button', { name: 'Zuletzt bereitgestellt: 1' });
+		expect(screen.queryByText(/Notiz: „24 von 25"/)).toBeNull();
+		await fireEvent.click(aufklappen);
+		expect(aufklappen.getAttribute('aria-expanded')).toBe('true');
 		expect(await screen.findByText(/Notiz: „24 von 25"/)).toBeTruthy();
-		expect(screen.getByRole('heading', { name: 'Zuletzt bereitgestellt' })).toBeTruthy();
 	});
 
-	it('schließt die Rückfrage auch, wenn jemand anderes schon abgeschlossen hat', async () => {
+	// Reservieren sperrt nichts: Die zweite Reservierung desselben Titels bekommt, was nach der
+	// ersten im Regal bleibt, wie die Lehrkraft es im Portal liest.
+	it('zieht am Chip die Reservierungen desselben Titels davor ab', async () => {
+		const satz = { titel_id: 't1', titel_name: 'Tschick', verfuegbar: 104, erledigt: false };
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				status: 200,
+				json: async () => [
+					{ ...satz, id: 'r1', klasse: '11t4', anzahl: 95, erstellt_am: '01.12.2026' },
+					{ ...satz, id: 'r2', klasse: '10a', anzahl: 30, erstellt_am: '02.12.2026' }
+				]
+			})
+		);
+		const screen = render(KlassensatzReservierungen);
+		const [erste, zweite] = await screen.findAllByRole('listitem');
+		expect(within(erste).getByText('104 verfügbar')).toBeTruthy();
+		expect(within(zweite).getByText('nur 9 frei nach 11t4')).toBeTruthy();
+	});
+
+	it('schließt die Rückfrage auch, wenn jemand anderes schon bereitgestellt hat', async () => {
 		const screen = await schliesseAb({ ok: false, status: 404, json: async () => ({}) });
 		expect(snackbars.addToast).toHaveBeenCalledWith(
-			'Reservierung war bereits abgeschlossen',
+			'Der Klassensatz war schon bereitgestellt',
 			'success'
 		);
-		expect(screen.queryByRole('button', { name: /Abschließen & Mail senden/ })).toBeNull();
+		expect(screen.queryByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeNull();
 	});
 
 	it('schließt die Rückfrage mit „Abbrechen", ohne etwas zu schicken', async () => {
@@ -140,10 +165,10 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 			/** @type {any} */ ({ ok: true, status: 200, json: async () => [ZEILE] })
 		);
 		const screen = render(KlassensatzReservierungen);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Abschließen' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bereitstellen' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
-		expect(screen.queryByRole('button', { name: /Abschließen & Mail senden/ })).toBeNull();
-		expect(screen.getByRole('button', { name: 'Abschließen' })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Bereitstellen' })).toBeTruthy();
 		expect(
 			vi.mocked(apiFetch).mock.calls.filter(([u]) => String(u).endsWith('/erledigen'))
 		).toEqual([]);
@@ -153,7 +178,7 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 	// späte Antwort schließt nur die Rückfrage ihrer eigenen Zeile.
 	it.each([
 		['Erfolg', { ok: true, status: 200, json: async () => ({ mail: 'versendet' }) }],
-		['schon abgeschlossen', { ok: false, status: 404, json: async () => ({}) }]
+		['schon bereitgestellt', { ok: false, status: 404, json: async () => ({}) }]
 	])('lässt die Rückfrage einer anderen Zeile stehen: %s', async (_, antwort) => {
 		/** @type {(wert: any) => void} */
 		let antworte = () => {};
@@ -172,34 +197,34 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 			)
 		);
 		const screen = render(KlassensatzReservierungen);
-		const [erste] = await screen.findAllByRole('button', { name: 'Abschließen' });
+		const [erste] = await screen.findAllByRole('button', { name: 'Bereitstellen' });
 		await fireEvent.click(erste);
-		await fireEvent.click(screen.getByRole('button', { name: /Abschließen & Mail senden/ }));
+		await fireEvent.click(screen.getByRole('button', { name: /Bereitstellen & Mail senden/ }));
 
-		const buttons = screen.getAllByRole('button', { name: 'Abschließen' });
+		const buttons = screen.getAllByRole('button', { name: 'Bereitstellen' });
 		await fireEvent.click(buttons[buttons.length - 1]);
 		expect(
 			/** @type {HTMLButtonElement} */ (
-				screen.getByRole('button', { name: /Abschließen & Mail senden/ })
+				screen.getByRole('button', { name: /Bereitstellen & Mail senden/ })
 			).disabled,
 			'eine Mail nach der anderen'
 		).toBe(true);
 		antworte(antwort);
 
 		await waitFor(() => expect(snackbars.addToast).toHaveBeenCalled());
-		expect(screen.getByRole('button', { name: /Abschließen & Mail senden/ })).toBeTruthy();
+		expect(screen.getByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeTruthy();
 	});
 });
 
 // Die Tür verlangt handle_requests, nicht „Bestellungen verwalten“: Ohne das Recht lehnte sie das
-// Abschließen mit 403 ab, und der Knopf steht nicht da; mit ihm steht er da, auch ohne bestellen zu
+// Bereitstellen mit 403 ab, und der Knopf steht nicht da; mit ihm steht er da, auch ohne bestellen zu
 // dürfen.
 describe('KlassensatzReservierungen: Recht zum Erledigen', () => {
 	it.each([
 		[['view_orders'], false],
 		[['view_orders', 'create_orders'], false],
 		[['view_orders', 'handle_requests'], true]
-	])('mit %j steht „Abschließen“ da: %s', async (permissions, da) => {
+	])('mit %j steht „Bereitstellen“ da: %s', async (permissions, da) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
 		vi.mocked(apiFetch).mockReset();
 		vi.mocked(apiFetch).mockResolvedValue(
@@ -221,7 +246,7 @@ describe('KlassensatzReservierungen: Recht zum Erledigen', () => {
 		);
 		const screen = render(KlassensatzReservierungen);
 		expect(await screen.findByText('Natura 7')).toBeTruthy();
-		expect(screen.queryByRole('button', { name: 'Abschließen' }) !== null).toBe(da);
+		expect(screen.queryByRole('button', { name: 'Bereitstellen' }) !== null).toBe(da);
 	});
 });
 
@@ -254,6 +279,10 @@ describe('KlassensatzReservierungen: das Buch der Reservierung', () => {
 			})
 		);
 		const s = render(KlassensatzReservierungen);
+		// Das Bereitgestellte steht zugeklappt; nachgeschlagen wird mit einem Klick.
+		if (felder.erledigt) {
+			await fireEvent.click(await s.findByRole('button', { name: /^Zuletzt bereitgestellt/ }));
+		}
 		const li = await s.findByRole('listitem');
 		return { li, text: li.textContent?.replace(/\s+/g, ' ').trim() };
 	}
@@ -285,7 +314,7 @@ describe('KlassensatzReservierungen: das Buch der Reservierung', () => {
 		});
 		expect(text).toContain('Klasse 07A · 02.12.2026 · Notiz: „24 von 25"');
 		expect(text).toMatch(/1 ?Exemplar$/);
-		expect(within(li).queryByRole('button', { name: 'Abschließen' })).toBeNull();
+		expect(within(li).queryByRole('button', { name: 'Bereitstellen' })).toBeNull();
 	});
 
 	it('sagt ohne Tag und Notiz nur die Klasse', async () => {

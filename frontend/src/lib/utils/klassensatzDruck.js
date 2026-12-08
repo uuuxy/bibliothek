@@ -6,6 +6,7 @@
 import { baueListenDruckHtml } from './listenDruck.js';
 import { formatDatum } from './format.js';
 import { baueZettelDruckHtml, werUndWann } from './zettelDruck.js';
+import { freiNachSchlange, vorgaengerJeReservierung } from './klassensatzSchlange.js';
 
 /**
  * @param {any[]} offene Die offenen Reservierungen in der Reihenfolge der Liste; `erstellt_am`
@@ -14,6 +15,7 @@ import { baueZettelDruckHtml, werUndWann } from './zettelDruck.js';
  * @returns {string} Vollständiges HTML-Dokument
  */
 export function baueKlassensatzDruckHtml(offene, jetzt = new Date()) {
+	const vorgaenger = vorgaengerJeReservierung(offene);
 	return baueListenDruckHtml({
 		ueberschrift: 'Klassensatz-Reservierungen',
 		meta: [
@@ -37,12 +39,26 @@ export function baueKlassensatzDruckHtml(offene, jetzt = new Date()) {
 			{ text: r.isbn ?? '', klasse: 'mono' },
 			r.klasse ?? '',
 			String(r.anzahl ?? ''),
-			r.verfuegbar == null ? '–' : String(r.verfuegbar),
+			verfuegbarText(r, vorgaenger.get(r.id) ?? []),
 			[r.angefordert_von, r.erstellt_am].filter(Boolean).join(' · '),
 			r.notiz ?? '',
 			{ text: '', klasse: 'kaestchen' }
 		])
 	});
+}
+
+/**
+ * Was die Zeile aus dem Regal holen kann, wie der Chip in der Liste: abzüglich der
+ * Reservierungen desselben Titels davor, und wer davor steht, steht dahinter.
+ * @param {any} r
+ * @param {{ klasse: string, anzahl?: number }[]} davor
+ */
+function verfuegbarText(r, davor) {
+	const frei = freiNachSchlange(r.verfuegbar, davor);
+	if (frei == null) return '–';
+	return davor.length === 0
+		? String(frei)
+		: `${frei} nach ${davor.map((o) => o.klasse).join(', ')}`;
 }
 
 /**

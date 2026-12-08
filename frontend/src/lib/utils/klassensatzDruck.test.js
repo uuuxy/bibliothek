@@ -44,6 +44,8 @@ describe('baueKlassensatzDruckHtml', () => {
 		const html = baueKlassensatzDruckHtml(
 			[
 				{
+					id: 'r1',
+					titel_id: 't1',
 					titel_name: 'Tschick',
 					isbn: '9783499256356',
 					klasse: '08B',
@@ -53,7 +55,14 @@ describe('baueKlassensatzDruckHtml', () => {
 					erstellt_am: '01.12.2026',
 					notiz: 'bis Freitag'
 				},
-				{ titel_name: 'Natura 7', klasse: '07A', anzahl: 25, erstellt_am: '03.12.2026' }
+				{
+					id: 'r2',
+					titel_id: 't2',
+					titel_name: 'Natura 7',
+					klasse: '07A',
+					anzahl: 25,
+					erstellt_am: '03.12.2026'
+				}
 			],
 			TAG
 		);
@@ -72,6 +81,33 @@ describe('baueKlassensatzDruckHtml', () => {
 		]);
 		expect(html.match(/class="kaestchen/g) ?? []).toHaveLength(2);
 		expect(html).toContain('Erstellt am: 08.12.2026 | offen: 2 | die älteste zuerst');
+	});
+
+	// Wie der Chip in der Liste: Die zweite Reservierung desselben Titels bekommt, was nach der
+	// ersten im Regal bleibt, und nennt, wer davor steht.
+	it('zieht die Reservierungen desselben Titels davor ab', () => {
+		const html = baueKlassensatzDruckHtml(
+			[
+				{
+					id: 'a',
+					titel_id: 't1',
+					titel_name: 'Tschick',
+					klasse: '11t4',
+					anzahl: 95,
+					verfuegbar: 104
+				},
+				{
+					id: 'b',
+					titel_id: 't1',
+					titel_name: 'Tschick',
+					klasse: '10a',
+					anzahl: 30,
+					verfuegbar: 104
+				}
+			],
+			TAG
+		);
+		expect(rumpf(html).map((zeile) => zeile[4])).toEqual(['104', '9 nach 11t4']);
 	});
 
 	it('schreibt kein Skript ins Dokument, die CSP des Openers würde es blockieren', () => {

@@ -1,5 +1,7 @@
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { fehlertext } from '../../utils/fehlertext.js';
+import { freiNachSchlange } from '../../utils/klassensatzSchlange.js';
+import { verbindeSaetze } from '../../utils/format.js';
 
 /**
  * Lädt eine Liste und liefert den Grund, wenn sie nicht kam, sonst ''.
@@ -112,8 +114,11 @@ export function erzeugeKlassensatzReservierung(nutzer, warteschlangeFuer, nachSe
 			f.error = null;
 		},
 
-		/** @param {string} titelId */
-		async senden(titelId) {
+		/**
+		 * @param {string} titelId
+		 * @param {number | null} [verfuegbar] verfügbarer Bestand des Titels, für „reicht nicht“
+		 */
+		async senden(titelId, verfuegbar = null) {
 			const f = ensure(titelId);
 			if (f.loading) return; // Doppelklick abfangen, bevor die Anfrage überhaupt rausgeht
 			if (!f.klasse.trim()) {
@@ -141,10 +146,18 @@ export function erzeugeKlassensatzReservierung(nutzer, warteschlangeFuer, nachSe
 				});
 				if (res.ok) {
 					f.idempotencyKey = null; // erfolgreich → der nächste Vorgang bekommt einen neuen
-					const vorher = warteschlangeFuer(titelId);
+					// Wer fast gleichzeitig reserviert hat, fehlt in der Warteschlange vom Öffnen; der
+					// Server nennt, wer beim Speichern davor stand (null, wenn er es nicht lesen konnte).
+					const davor = (await res.json().catch(() => null))?.davor;
+					const vorher = Array.isArray(davor) ? davor : warteschlangeFuer(titelId);
+					const frei = freiNachSchlange(verfuegbar, vorher);
+					const reichtNicht = frei != null && Number(f.anzahl) > frei;
 					f.success =
 						vorher.length > 0
-							? `Reservierungsanfrage gesendet, dein Satz ist nach ${vorher.map((o) => o.klasse).join(', ')} an der Reihe`
+							? verbindeSaetze(
+									`Reservierungsanfrage gesendet, dein Satz ist nach ${vorher.map((o) => o.klasse).join(', ')} an der Reihe`,
+									reichtNicht && `Reicht aktuell nicht: ${frei} rechnerisch frei`
+								)
 							: 'Reservierungsanfrage gesendet';
 					f.open = false;
 					nachSenden();

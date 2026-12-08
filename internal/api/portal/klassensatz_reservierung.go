@@ -88,7 +88,23 @@ func (t *Tueren) legeKlassensatzReservierungAn(w http.ResponseWriter, r *http.Re
 	if !neu {
 		status = "bereits_vorhanden"
 	}
-	tuer.AntworteJSON(w, http.StatusCreated, map[string]string{"id": id, "status": status})
+	// Scheitert das Lesen, steht die Reservierung trotzdem: Die Antwort bleibt 201, davor ist
+	// null, und das Portal nennt die Warteschlange, die es kennt.
+	davor, err := abfragen.LadeVorgaenger(ctx, id)
+	if err != nil {
+		slog.Error("Warteschlange vor der neuen Reservierung nicht gelesen", "reservierung", id, "fehler", err)
+		davor = nil
+	}
+	tuer.AntworteJSON(w, http.StatusCreated, klassensatzAngelegt{ID: id, Status: status, Davor: davor})
+}
+
+// klassensatzAngelegt ist die Antwort auf eine Reservierung. Davor nennt, wer beim Speichern
+// vor ihr in der Warteschlange desselben Titels stand: Wer fast gleichzeitig reserviert hat,
+// fehlt in der Warteschlange, die das Portal beim Öffnen geladen hat.
+type klassensatzAngelegt struct {
+	ID     string                          `json:"id"`
+	Status string                          `json:"status"`
+	Davor  []repository.OffeneReservierung `json:"davor"`
 }
 
 // KlassensatzReservierungen liefert der Bibliothek die Reservierungen aus den Bereichen des
@@ -279,7 +295,7 @@ func klassensatzBereitText(e *repository.ErledigteReservierung) string {
 	if e.ErledigtNotiz != "" {
 		text += fmt.Sprintf("\nNotiz der Bibliothek:\n  %s\n", e.ErledigtNotiz)
 	}
-	return text + "\nDiese Mail wurde automatisch beim Abschließen der Reservierung verschickt."
+	return text + "\nDiese Mail wurde automatisch beim Bereitstellen des Klassensatzes verschickt."
 }
 
 // pruefeKlassensatzAnfrage prüft die Pflichtfelder und setzt die Anzahl (Vorgabe 1,

@@ -59,12 +59,13 @@
 ~ Reservierung, Lehrer, Klassensatz bereitstellen
 > Was Lehrkräfte reserviert haben, die älteste zuerst. Reservieren sperrt keinen Bestand.
 @ klick abschliessen
-1. Klick nach der Übergabe auf „Abschließen“.
+1. Klick nach der Übergabe auf „Bereitstellen“.
 2. Schreib, wenn nötig, eine Notiz für die Mail.
-3. Klick auf „Abschließen & Mail senden“. Die Lehrkraft bekommt die Mail.
+3. Klick auf „Bereitstellen & Mail senden“. Die Lehrkraft bekommt die Mail.
 - Liste drucken: Die offenen Reservierungen, zum Abhaken mit dem Stift.
 - Zettel drucken: Hak die Kästchen der Reservierungen an, die du zurücklegst. Je Reservierung kommt ein Blatt mit der Klasse für den Stapel.
-* Unter „Zuletzt bereitgestellt“ stehen die abgeschlossenen.
+- Verfügbar: Was im Regal steht, abzüglich der Reservierungen desselben Titels davor, etwa „nur 9 frei nach 11t4“. Rot heißt: Es reicht nicht.
+* „Zuletzt bereitgestellt“ steht zugeklappt unter der Liste. Ein Klick klappt es auf.
 ## Meldungen der Lehrkräfte | Bestellungen › Meldungen | view_orders+handle_requests
 ~ Wunsch, Problem, Anliegen, Beschwerde
 @ klick abhaken

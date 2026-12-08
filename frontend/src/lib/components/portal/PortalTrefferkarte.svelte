@@ -21,6 +21,7 @@
 	import ProblemFormular from './ProblemFormular.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import { bestandSatz, zulaufSatz } from '../../utils/format.js';
+	import { freiNachSchlange, summeDerSchlange } from '../../utils/klassensatzSchlange.js';
 
 	/** @type {{ treffer: any, formular: any, meldung: import('./problemMeldung.svelte.js').MeldeFormular, warteschlange: { klasse: string, anzahl: number, erstellt_am: string }[], ontoggle: () => void, onsenden: () => void, onmelden: () => void, onmeldungsenden: () => Promise<boolean>, onmeldungabbrechen: () => void }} */
 	let {
@@ -57,10 +58,9 @@
 	// Reservieren bucht nichts — das Abzeichen „60 von 60 verfügbar" sinkt erst, wenn die
 	// Bibliothek den Satz ausleiht. Die Vormerkungen werden hier abgezogen: eine Zahl, die
 	// sagt, ob es jetzt reicht, statt „40 reserviert für 8a" daneben zum Selbstrechnen.
-	const vorgemerkt = $derived(warteschlange.reduce((sum, o) => sum + (o.anzahl ?? 0), 0));
-	const rechnerischFrei = $derived(
-		treffer.verfuegbar == null ? null : Math.max(0, treffer.verfuegbar - vorgemerkt)
-	);
+	// Dieselbe Rechnung wie in der Liste der Bücherei (utils/klassensatzSchlange.js).
+	const vorgemerkt = $derived(summeDerSchlange(warteschlange));
+	const rechnerischFrei = $derived(freiNachSchlange(treffer.verfuegbar, warteschlange));
 	const reichtNicht = $derived(
 		rechnerischFrei != null && vorgemerkt > 0 && Number(formular.anzahl) > rechnerischFrei
 	);

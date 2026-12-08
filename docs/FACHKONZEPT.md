@@ -260,21 +260,26 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
   (`?schlagwort_id=`, Liste über `…/katalog/filter`, §13); gibt es mehr als 50 Treffer, sagt
   das Portal über den Kopf `X-Treffer-Gesamt` „50 von 312 Treffern. Ein Suchwort grenzt ein.“
 - Die Bibliothek arbeitet die Schlange unter Bestellungen → Klassensatz-Reservierungen
-  ab: je Zeile vorn das Cover, betont die Klasse, Anfragende(r) mit Namen und der aktuelle
-  Regal-Bestand („N verfügbar“).
-  „Abschließen“ (Recht `handle_requests`) beendet den Vorgang nach der physischen Übergabe — die Ausleihe selbst
+  ab: je Zeile vorn das Cover, betont die Klasse, Anfragende(r) mit Namen und was der Zeile
+  im Regal bleibt: der verfügbare Bestand abzüglich der offenen Reservierungen desselben
+  Titels davor („N verfügbar“, mit Reservierungen davor „N frei nach 11t4“, rot, wenn es nicht
+  reicht). Portal, Liste und Druckblatt rechnen dafür an einer Stelle
+  (`utils/klassensatzSchlange.js`); die Antwort auf eine neue Reservierung nennt, wer beim
+  Speichern davor stand (`davor`), damit die Bestätigung auch stimmt, wenn zwei Lehrkräfte fast
+  gleichzeitig reservieren.
+  „Bereitstellen“ (Recht `handle_requests`) beendet den Vorgang nach der physischen Übergabe — die Ausleihe selbst
   läuft über die normalen Wege (Theke je Schüler oder Lehrer-Handapparat).
   „Liste drucken" druckt die offenen Reservierungen in derselben Reihenfolge, je Zeile ein
   Kästchen zum Abhaken mit dem Stift.
   Wer Reservierungen auswählt, bekommt unten die Leiste „Zettel drucken“: je Reservierung ein Blatt
   für den zurückgelegten Stapel, oben groß die Klasse, darunter Titel, Anzahl, wer wann angefragt
   hat und die Notiz. Nach dem Druck ist nichts mehr ausgewählt.
-  Liste, Zahl im Menü und Abschließen gelten nur für den Bestand, für den das Konto zuständig
+  Liste, Zahl im Menü und Bereitstellen gelten nur für den Bestand, für den das Konto zuständig
   ist (§12.2, „Zuständig für“); einen Eintrag außerhalb lehnt der Server mit 403 und Grund ab.
   Die Schlange im Portal (`…/klassensatz/offen`) zeigt der Lehrkraft weiter alle.
 - **Die Abschluss-Notiz hat zwei Rückwege neben der Bereit-Mail** (scheitert die Mail oder
   fehlt die Adresse, bliebe die Zusage sonst unsichtbar): Die Theke zeigt „Zuletzt bereitgestellt“ (die jüngsten zehn,
-  mit Notiz und Abschlussdatum), und das Portal zeigt der Lehrkraft unter
+  mit Notiz und Abschlussdatum, zugeklappt unter der offenen Liste), und das Portal zeigt der Lehrkraft unter
   „Bereitgestellt“ die EIGENEN abgeschlossenen Reservierungen samt „Bibliothek: …“
   (`GET /api/reservierungen/klassensatz/eigene`, dasselbe Muster wie beim Anliegen).
   „Deine Reservierungen“ im Portal meint die eigenen — die Warteschlange

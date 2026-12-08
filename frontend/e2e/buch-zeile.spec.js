@@ -50,7 +50,7 @@ test.describe.serial('Listenzeile mit Buch', () => {
 	}
 
 	for (const { name, reiter, aktion } of [
-		{ name: 'Reservierung', reiter: /^Klassensatz-Reservierungen/, aktion: 'Abschließen' },
+		{ name: 'Reservierung', reiter: /^Klassensatz-Reservierungen/, aktion: 'Bereitstellen' },
 		{ name: 'Meldung', reiter: /^Meldungen/, aktion: 'Abhaken' }
 	]) {
 		/** @param {import('@playwright/test').Page} page @param {number} width */
