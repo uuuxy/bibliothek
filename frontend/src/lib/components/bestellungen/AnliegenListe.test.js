@@ -18,7 +18,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 // Kollegiums blieben dann liegen, ohne dass jemand davon wusste (Register,
 // Bestands-Durchgang 10.09.2026).
 
-// Die Knöpfe stehen nur mit dem Recht create_orders da (wie die Tür es verlangt).
+// Die Knöpfe stehen nur mit dem Recht handle_requests da (wie die Tür es verlangt).
 beforeEach(() => {
 	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
 });
@@ -109,13 +109,15 @@ describe('AnliegenListe', () => {
 	});
 });
 
-// Ohne das Recht create_orders lehnt die Tür das Abhaken mit 403 ab; der Knopf steht nicht da.
-describe('AnliegenListe: ohne Recht zu bestellen', () => {
-	it('zeigt die Meldung, aber kein „Abhaken“', async () => {
-		authStore.currentUser = /** @type {any} */ ({
-			rolle: 'mitarbeiter',
-			permissions: ['view_orders']
-		});
+// Die Tür verlangt handle_requests, nicht „Bestellungen verwalten“: Ohne das Recht lehnte sie das
+// Abhaken mit 403 ab, und der Knopf steht nicht da; mit ihm steht er da, auch ohne bestellen zu dürfen.
+describe('AnliegenListe: Recht zum Erledigen', () => {
+	it.each([
+		[['view_orders'], false],
+		[['view_orders', 'create_orders'], false],
+		[['view_orders', 'handle_requests'], true]
+	])('mit %j steht „Abhaken“ da: %s', async (permissions, da) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: true,
@@ -132,7 +134,7 @@ describe('AnliegenListe: ohne Recht zu bestellen', () => {
 		);
 		const { findByText, queryByRole } = render(AnliegenListe);
 		expect(await findByText('Neue Meldung')).toBeTruthy();
-		expect(queryByRole('button', { name: 'Abhaken' })).toBeNull();
+		expect(queryByRole('button', { name: 'Abhaken' }) !== null).toBe(da);
 	});
 });
 

@@ -18,9 +18,9 @@
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 
-	// Die Tür verlangt create_orders; ohne das Recht scheiterte der Klick mit 403. Wie in
+	// Die Tür verlangt handle_requests; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
-	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
+	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_requests'));
 
 	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string }} Anliegen */
 
@@ -132,7 +132,7 @@
 	>
 		{#snippet aktion()}
 			{#if confirmingId !== a.id}
-				{#if darfBestellen}
+				{#if darfErledigen}
 					<Button variant="primary" onclick={() => requestConfirm(a.id)}>
 						<Icon name="check" />
 						Abhaken

@@ -186,15 +186,18 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("GET /api/geraete", s.verlangeRecht("view_books")(s.katalog().Geraete(geraeteAbfragen)))
 	mux.Handle("POST /api/geraete", s.verlangeRecht("edit_books")(s.katalog().GeraetAnlegen(geraeteAbfragen)))
 	mux.Handle("PUT /api/geraete/{id}", s.verlangeRecht("edit_books")(s.katalog().GeraetAendern(geraeteAbfragen)))
-	mux.Handle("PUT /api/reservierungen/klassensatz/{id}/erledigen", s.verlangeRecht("create_orders")(s.portal().KlassensatzReservierungErledigen()))
+	// Abschließen schickt der Lehrkraft die Bereit-Mail; das eigene Recht trennt es vom Bestellen
+	// bei Händlern (create_orders), das die Bücherei nicht braucht.
+	mux.Handle("PUT /api/reservierungen/klassensatz/{id}/erledigen", s.verlangeRecht("handle_requests")(s.portal().KlassensatzReservierungErledigen()))
 
 	// Anliegen der Lehrkräfte (Wunsch oder Meldung): Anlegen und die eigene Statusliste laufen
 	// wie die Reservierung eines Klassensatzes über create_reservations, das Recht des Kollegiums
 	// im Portal, nicht über view_students (siehe die Route der Klassensätze). Die Arbeitsliste und
-	// das Abhaken gehören der Lernmittelverwaltung: view_orders lesend, create_orders schreibend.
+	// das Abhaken gehören der Bibliothek: view_orders lesend, handle_requests schreibend, wie beim
+	// Abschließen eines Klassensatzes.
 	mux.Handle("POST /api/anliegen", s.verlangeRecht("create_reservations")(s.portal().AnliegenAnlegen()))
 	mux.Handle("GET /api/anliegen/eigene", s.verlangeRecht("create_reservations")(s.portal().EigeneAnliegen()))
 	mux.Handle("GET /api/anliegen/offen", s.verlangeRecht("view_orders")(s.portal().OffeneAnliegen()))
 	mux.Handle("GET /api/anliegen/anzahl", s.verlangeRecht("view_orders")(s.portal().OffeneAnliegenAnzahl()))
-	mux.Handle("PUT /api/anliegen/{id}/erledigen", s.verlangeRecht("create_orders")(s.portal().AnliegenErledigen()))
+	mux.Handle("PUT /api/anliegen/{id}/erledigen", s.verlangeRecht("handle_requests")(s.portal().AnliegenErledigen()))
 }
