@@ -64,6 +64,33 @@ test('Dialog: Das Kreuz zeigt seine Blase nur, wenn die Tastatur den Dialog geö
 	await expect(blase, 'mit der Tastatur geöffnet').toHaveText('Schließen');
 });
 
+// Ein Dialog, der höher ist als das Fenster, rollt seinen Inhalt, und der Titel bleibt stehen
+// (M3, Dialogs, Scrolling). Ohne das stand „Benutzer anlegen“ bei 600 px mit Titel und ersten
+// Feldern über dem Fenster, und nichts brachte sie zurück.
+test.describe('Dialog höher als das Fenster', () => {
+	test.use({ viewport: { width: 1280, height: 600 } });
+
+	test('rollt den Inhalt; Titel und Speichern bleiben erreichbar', async ({ page }) => {
+		await uiLogin(page);
+		await gehZu(page, '/berechtigungen');
+		await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
+		const dialog = page.getByRole('dialog');
+		const titel = dialog.getByRole('heading', { name: 'Benutzer anlegen' });
+		const speichern = dialog.getByRole('button', { name: 'Speichern' });
+		/** @param {import('@playwright/test').Locator} l */
+		const imFenster = async (l) => {
+			const b = await l.boundingBox();
+			return !!b && b.y >= 0 && b.y + b.height <= 600;
+		};
+
+		await expect(titel).toBeVisible();
+		expect(await imFenster(titel), 'Titel nach dem Öffnen').toBe(true);
+		await speichern.scrollIntoViewIfNeeded();
+		expect(await imFenster(speichern), 'Speichern nach dem Rollen').toBe(true);
+		expect(await imFenster(titel), 'Titel nach dem Rollen').toBe(true);
+	});
+});
+
 test('Tabellen: Beschriftung an der Tabelle, scope an jeder Kopfzelle', async ({ page }) => {
 	// Leserdatei und Mahnwesen zeigen ohne Zeile keine Tabelle: Der Test legt einen Leser mit einem
 	// überfälligen Buch selbst an, sonst hinge er an den Resten früherer Tests.
