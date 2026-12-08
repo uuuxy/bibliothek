@@ -167,9 +167,10 @@ func AntworteFehlerMitMeldung(w http.ResponseWriter, status int, meldung string,
 
 // AntworteFeldFehler lehnt eine Angabe ab und nennt mit feld den Schlüssel der Anfrage, zu dem die
 // Meldung gehört. Die Oberfläche zeigt sie an diesem Feld, M3 Dialogs: „Errors about the dialog
-// fields should always appear inline where they occur.“ Sonst gilt AntworteFehlerMitMeldung.
-func AntworteFeldFehler(w http.ResponseWriter, status int, feld, meldung string) {
-	antworte(w, status, meldung, feld, nil)
+// fields should always appear inline where they occur.“ Ins Log geht wie dort die Ursache, ohne
+// sie die Meldung. Sonst gilt AntworteFehlerMitMeldung.
+func AntworteFeldFehler(w http.ResponseWriter, status int, feld, meldung string, ursache error) {
+	antworte(w, status, meldung, feld, ursache)
 }
 
 // antworte schreibt die Fehlerantwort für AntworteFehlerMitMeldung und AntworteFeldFehler. Eine

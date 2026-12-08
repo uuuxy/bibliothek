@@ -10,7 +10,7 @@
 	import KontoLoeschenDialog from './KontoLoeschenDialog.svelte';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { leeresBenutzerFormular, benutzerFormularAus } from './benutzerFormular.js';
-	import { sendeKonto } from './kontoSpeichern.js';
+	import { sendeKonto, meldungNachSpeichern, meldungZumKonto } from './kontoSpeichern.js';
 	import { meldungNachLoeschung } from './kontoLoeschung.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
@@ -28,10 +28,11 @@
 	let ladefehler = $state('');
 
 	let formularOffen = $state(false);
-	let istAenderung = $state(false);
-	// Aufbau, Übernahme und Nutzlast des Formulars: benutzerFormular.js.
+	// Aufbau, Übernahme und Nutzlast des Formulars: benutzerFormular.js. Ein Formular mit Kennung
+	// zeigt ein bestehendes Konto.
 	/** @type {any} */
 	let formular = $state(leeresBenutzerFormular());
+	const istAenderung = $derived(!!formular.id);
 	let speichert = $state(false);
 	/** @type {{ feld: string, meldung: string, wert: any } | null} */
 	let feldFehler = $state(null);
@@ -61,28 +62,34 @@
 		}
 	}
 
-	/** @param {SubmitEvent} e */
-	async function speichereKonto(e) {
+	// Die Antwort gehört zum Formular, aus dem gesendet wurde (aus). Ist es inzwischen zu oder zeigt
+	// es ein anderes Konto, schließt sie nichts und setzt keinen Satz an dessen Felder: Eine
+	// abgelehnte Angabe steht dann wie beim Löschen auf der Seite, sonst gilt „Nicht gespeichert“,
+	// und „Erneut versuchen“ schickt, was gesendet war.
+	/** @param {SubmitEvent} e @param {any} [aus] @param {any} [gesendet] */
+	async function speichereKonto(e, aus = formular, gesendet = $state.snapshot(formular)) {
 		e.preventDefault();
 		speichert = true;
 		feldFehler = null;
-		const ergebnis = await sendeKonto(formular, istAenderung);
+		const ergebnis = await sendeKonto(gesendet, !!gesendet.id);
 		speichert = false;
+		const offen = formularOffen && formular === aus;
 		if (ergebnis.ok) {
-			formularOffen = false;
-			snackbars.addToast(
-				istAenderung ? 'Benutzer erfolgreich aktualisiert' : 'Benutzer erfolgreich angelegt',
-				'success'
-			);
+			if (offen) formularOffen = false;
+			snackbars.addToast(meldungNachSpeichern(gesendet), 'success');
 			ladeKonten();
-		} else if (ergebnis.feld && formularOffen && document.getElementById(ergebnis.feld)) {
+		} else if (offen && ergebnis.feld && document.getElementById(ergebnis.feld)) {
 			const { feld, meldung } = ergebnis;
-			feldFehler = { feld, meldung, wert: formular[feld] };
+			feldFehler = { feld, meldung, wert: gesendet[feld] };
+		} else if (!offen && ergebnis.feld && !formularOffen) {
+			ladeKonten({ grund: meldungZumKonto(gesendet, ergebnis.meldung) });
 		} else {
 			// Ohne Antwort kann der Server schon gewirkt haben: Die Liste dahinter zeigt den Stand.
-			// Zeigt das Formular das Feld nicht (mehr), steht auch dessen Meldung hier.
+			// Zeigt das Formular das Feld nicht, steht auch dessen Meldung hier.
 			ladeKonten();
-			if (await nichtGespeichert(ergebnis.meldung)) speichereKonto(e);
+			const satz = offen ? ergebnis.meldung : meldungZumKonto(gesendet, ergebnis.meldung);
+			if (await nichtGespeichert(satz))
+				speichereKonto(e, aus, offen ? $state.snapshot(aus) : gesendet);
 		}
 	}
 
@@ -108,17 +115,9 @@
 		}
 	}
 
-	function oeffneNeuesKonto() {
-		istAenderung = false;
-		formular = leeresBenutzerFormular();
-		fehler = feldFehler = null;
-		formularOffen = true;
-	}
-
-	/** @param {any} user */
+	/** @param {any} [user] ohne: ein neues Konto */
 	function oeffneKonto(user) {
-		istAenderung = true;
-		formular = benutzerFormularAus(user);
+		formular = user ? benutzerFormularAus(user) : leeresBenutzerFormular();
 		fehler = feldFehler = null;
 		formularOffen = true;
 	}
@@ -142,7 +141,7 @@
 		etikett="Benutzer suchen"
 	/>
 	<div class="flex">
-		<Button onclick={oeffneNeuesKonto} class="w-full sm:w-auto">
+		<Button onclick={() => oeffneKonto()} class="w-full sm:w-auto">
 			<Icon name="add" />
 			Benutzer anlegen
 		</Button>

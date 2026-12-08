@@ -88,6 +88,8 @@ describe('KontoBearbeitenDialog: Ablehnung des Servers an ihrem Feld', () => {
 	}
 
 	for (const [feld, kennung] of [
+		['vorname', 'vorname'],
+		['nachname', 'nachname'],
 		['email', 'email'],
 		['barcode_id', 'barcode_id'],
 		['ldap_kennung', 'ldap_kennung'],

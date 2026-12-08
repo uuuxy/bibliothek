@@ -92,11 +92,13 @@ func TestLeseAnfrage_MeldungStattFehlertext(t *testing.T) {
 		rumpf   string
 		streng  bool
 		meldung string
+		feld    string // die Oberfläche zeigt den Satz an diesem Feld; leer, wenn er keins betrifft
 	}{
-		{"kein JSON", `{"name":`, false, apierrors.MeldungAnfrageUnlesbar},
-		{"falscher Typ", `{"name":1}`, false, apierrors.MeldungAnfrageUnlesbar},
-		{"unbekanntes Feld, streng", `{"name":"x","gibtsnicht":1}`, true, apierrors.MeldungAnfrageUnlesbar},
-		{"Feld fehlt", `{}`, false, "Bitte das Feld „name“ ausfüllen"},
+		{"kein JSON", `{"name":`, false, apierrors.MeldungAnfrageUnlesbar, ""},
+		{"falscher Typ", `{"name":1}`, false, apierrors.MeldungAnfrageUnlesbar, ""},
+		{"unbekanntes Feld, streng", `{"name":"x","gibtsnicht":1}`, true, apierrors.MeldungAnfrageUnlesbar, ""},
+		{"Feld fehlt", `{}`, false, "Bitte das Feld „name“ ausfüllen", "name"},
+		{"Feld fehlt, streng", `{}`, true, "Bitte das Feld „name“ ausfüllen", "name"},
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
@@ -118,6 +120,9 @@ func TestLeseAnfrage_MeldungStattFehlertext(t *testing.T) {
 			}
 			if antwort["error"] != f.meldung {
 				t.Errorf("Meldung = %q, erwartet %q", antwort["error"], f.meldung)
+			}
+			if antwort["feld"] != f.feld {
+				t.Errorf("Feld = %q, erwartet %q", antwort["feld"], f.feld)
 			}
 		})
 	}

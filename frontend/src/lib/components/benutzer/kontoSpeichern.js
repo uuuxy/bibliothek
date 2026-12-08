@@ -24,3 +24,23 @@ export async function sendeKonto(formular, istAenderung) {
 		return { ok: false, feld: '', meldung: fehlertext(err) };
 	}
 }
+
+/**
+ * Die Meldung nach dem Speichern. Ein Formular mit Kennung war ein bestehendes Konto
+ * (benutzerNutzlast).
+ * @param {any} gesendet
+ */
+export function meldungNachSpeichern(gesendet) {
+	return gesendet.id ? 'Benutzer erfolgreich aktualisiert' : 'Benutzer erfolgreich angelegt';
+}
+
+/**
+ * Der Satz zu einer Antwort, deren Formular schon zu ist oder ein anderes Konto zeigt: Er nennt
+ * das Konto, um das es geht.
+ * @param {any} gesendet
+ * @param {string} meldung
+ */
+export function meldungZumKonto(gesendet, meldung) {
+	const name = `${gesendet.vorname ?? ''} ${gesendet.nachname ?? ''}`.trim();
+	return name ? `${name}: ${meldung}` : meldung;
+}

@@ -59,19 +59,11 @@ func newPruefer() *validator.Validate {
 // (items[1].titel_id), und sagt, was dort stehen muss (M3, Text fields: „error text should
 // describe how to avoid the error").
 func Pruefmeldung(err error) string {
-	var fehler validator.ValidationErrors
-	if !errors.As(err, &fehler) || len(fehler) == 0 {
+	f, ok := abgelehnteRegel(err)
+	if !ok {
 		return apierrors.MeldungAnfrageUnlesbar
 	}
-	f := fehler[0]
-	// Bei einer Anfrage mit eigenem Typ beginnt der Pfad mit dessen Namen, den die Anfrage nicht
-	// kennt; einer anonymen Struktur fehlt er. Der Typ heißt in beiden Pfaden gleich, ein Feld
-	// nicht (JSON-Name gegen Go-Name).
-	pfad := f.Namespace()
-	if typ, rest, gefunden := strings.Cut(pfad, "."); gefunden && strings.HasPrefix(f.StructNamespace(), typ+".") {
-		pfad = rest
-	}
-	feld := "„" + pfad + "“"
+	feld := "„" + pfadInDerAnfrage(f) + "“"
 	switch f.Tag() {
 	case "required":
 		return "Bitte das Feld " + feld + " ausfüllen"
@@ -85,6 +77,40 @@ func Pruefmeldung(err error) string {
 		return grenzmeldung(f, feld)
 	}
 	return fmt.Sprintf("Das Feld %s ist ungültig", feld)
+}
+
+// abgelehnteRegel liefert die erste verletzte Regel; ok ist false, wenn err kein Fehler der
+// Prüfung ist.
+func abgelehnteRegel(err error) (validator.FieldError, bool) {
+	var fehler validator.ValidationErrors
+	if !errors.As(err, &fehler) || len(fehler) == 0 {
+		return nil, false
+	}
+	return fehler[0], true
+}
+
+// pfadInDerAnfrage nennt das Feld der Regel f mit seinem Pfad in der Anfrage, in einer Liste mit
+// der Stelle (items[1].titel_id).
+func pfadInDerAnfrage(f validator.FieldError) string {
+	// Bei einer Anfrage mit eigenem Typ beginnt der Pfad mit dessen Namen, den die Anfrage nicht
+	// kennt; einer anonymen Struktur fehlt er. Der Typ heißt in beiden Pfaden gleich, ein Feld
+	// nicht (JSON-Name gegen Go-Name).
+	pfad := f.Namespace()
+	if typ, rest, gefunden := strings.Cut(pfad, "."); gefunden && strings.HasPrefix(f.StructNamespace(), typ+".") {
+		return rest
+	}
+	return pfad
+}
+
+// antworteUngueltig lehnt eine Anfrage ab, deren Felder ihre Regeln verletzen (400). Die Antwort
+// nennt das Feld, damit die Oberfläche den Satz dort zeigt; ins Log geht die Ursache, nicht der
+// abgelehnte Wert.
+func antworteUngueltig(w http.ResponseWriter, err error) {
+	pfad := ""
+	if f, ok := abgelehnteRegel(err); ok {
+		pfad = pfadInDerAnfrage(f)
+	}
+	apierrors.AntworteFeldFehler(w, http.StatusBadRequest, pfad, Pruefmeldung(err), err)
 }
 
 // grenzmeldung nennt die Grenze aus min oder max: bei einer Liste die Zahl der Einträge, sonst
@@ -166,7 +192,7 @@ func LeseFreiwilligeAnfrage[T any](w http.ResponseWriter, r *http.Request, ziel 
 		return false
 	}
 	if err := Pruefer.Struct(ziel); err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, Pruefmeldung(err), err)
+		antworteUngueltig(w, err)
 		return false
 	}
 	return true
@@ -205,7 +231,7 @@ func LeseAnfrageStreng[T any](w http.ResponseWriter, r *http.Request, ziel *T) b
 		return false
 	}
 	if err := Pruefer.Struct(ziel); err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, Pruefmeldung(err), err)
+		antworteUngueltig(w, err)
 		return false
 	}
 	return true
@@ -220,7 +246,7 @@ func LeseAnfrage[T any](w http.ResponseWriter, r *http.Request, ziel *T) bool {
 		return false
 	}
 	if err := Pruefer.Struct(ziel); err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, Pruefmeldung(err), err)
+		antworteUngueltig(w, err)
 		return false
 	}
 	return true

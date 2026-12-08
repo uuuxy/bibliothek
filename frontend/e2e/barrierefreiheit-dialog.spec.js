@@ -122,26 +122,53 @@ test.describe('Dialog höher als das Fenster', () => {
 	});
 
 	// Lehnt der Server eine Angabe ab, steht sein Satz an ihrem Feld, im Fenster, und der Fokus ist
-	// dort. Ein Band über dem Formular läge nach dem Klick oberhalb des Fensters.
-	test('vergebene E-Mail: Satz unter dem Feld im Fenster, Fokus dort', async ({ page }) => {
-		await uiLogin(page);
-		await gehZu(page, '/berechtigungen');
-		await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
-		const dialog = page.getByRole('dialog', { name: 'Benutzer anlegen' });
-		await dialog.locator('#vorname').fill('Probe');
-		await dialog.locator('#nachname').fill('Vergeben');
-		const email = dialog.locator('#email');
-		await email.fill('admin@schule.example');
-		const speichern = dialog.getByRole('button', { name: 'Speichern' });
-		await speichern.scrollIntoViewIfNeeded();
-		await speichern.click();
+	// dort. Ein Band über dem Formular läge nach dem Klick oberhalb des Fensters. Die E-Mail ohne
+	// Punkt und der Name aus Leerzeichen kommen am Browser vorbei; erst der Server lehnt sie ab.
+	for (const fall of [
+		{
+			name: 'vergebene E-Mail',
+			feld: 'email',
+			wert: 'admin@schule.example',
+			satz: 'Ein Konto mit dieser E-Mail-Adresse gibt es bereits'
+		},
+		{
+			name: 'E-Mail ohne Punkt hinter dem @',
+			feld: 'email',
+			wert: 'probe@schule',
+			satz: '„probe@schule“ ist keine E-Mail-Adresse'
+		},
+		{
+			name: 'Vorname nur aus Leerzeichen',
+			feld: 'vorname',
+			wert: '   ',
+			satz: 'Bitte einen Vornamen eintragen'
+		}
+	]) {
+		test(`${fall.name}: Satz unter dem Feld im Fenster, Fokus dort`, async ({ page }) => {
+			await uiLogin(page);
+			await gehZu(page, '/berechtigungen');
+			await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
+			const dialog = page.getByRole('dialog', { name: 'Benutzer anlegen' });
+			const eingaben = {
+				vorname: 'Probe',
+				nachname: 'Abgelehnt',
+				email: 'probe-neu@schule.example'
+			};
+			for (const [id, wert] of Object.entries({ ...eingaben, [fall.feld]: fall.wert })) {
+				await dialog.locator(`#${id}`).fill(wert);
+			}
+			const speichern = dialog.getByRole('button', { name: 'Speichern' });
+			await speichern.scrollIntoViewIfNeeded();
+			await speichern.click();
 
-		await expect(email).toHaveAttribute('aria-invalid', 'true');
-		await expect(email).toBeFocused();
-		const satz = dialog.getByText('Ein Konto mit dieser E-Mail-Adresse gibt es bereits');
-		await expect(satz).toBeVisible();
-		expect(await imFenster(satz), 'Satz nach dem Klick').toBe(true);
-	});
+			const feld = dialog.locator(`#${fall.feld}`);
+			await expect(feld).toHaveAttribute('aria-invalid', 'true');
+			await expect(feld).toBeFocused();
+			const satz = dialog.getByText(fall.satz);
+			await expect(satz).toBeVisible();
+			expect(await imFenster(satz), 'Satz nach dem Klick').toBe(true);
+		});
+	}
 
 	// Was kein Feld betrifft, meldet ein eigener Basic Dialog über dem Formular; das Formular bleibt
 	// mit den Eingaben (M3, Dialogs: „General errors … should appear in a basic dialog“).

@@ -44,7 +44,7 @@ func pruefeAdminVergabe(w http.ResponseWriter, r *http.Request, gewuenschteRolle
 	if !auth.Rolle(gewuenschteRolle).IstAdmin() || istAufruferAdmin(r) {
 		return true
 	}
-	apierrors.AntworteFeldFehler(w, http.StatusForbidden, "rolle", "Die Rolle Administrator vergibt nur ein Administrator")
+	apierrors.AntworteFeldFehler(w, http.StatusForbidden, "rolle", "Die Rolle Administrator vergibt nur ein Administrator", nil)
 	return false
 }
 
@@ -83,15 +83,15 @@ func pruefeSelbstschutz(w http.ResponseWriter, r *http.Request, id string, req k
 	}
 	neueRolle, aktiv := req.Rolle, req.Aktiv
 	if req.Anmeldeverfahren != nil || req.LDAPKennung != nil {
-		apierrors.AntworteFeldFehler(w, http.StatusForbidden, "anmeldeverfahren", "Das eigene Anmeldeverfahren lässt sich nicht ändern. Das muss eine andere Person mit Administratorrechten tun.")
+		apierrors.AntworteFeldFehler(w, http.StatusForbidden, "anmeldeverfahren", "Das eigene Anmeldeverfahren lässt sich nicht ändern. Das muss eine andere Person mit Administratorrechten tun.", nil)
 		return false
 	}
 	if neueRolle != nil && !strings.EqualFold(strings.TrimSpace(*neueRolle), strings.TrimSpace(string(claims.Rolle))) {
-		apierrors.AntworteFeldFehler(w, http.StatusForbidden, "rolle", "Die eigene Rolle lässt sich nicht ändern. Das muss eine andere Person mit Administratorrechten tun.")
+		apierrors.AntworteFeldFehler(w, http.StatusForbidden, "rolle", "Die eigene Rolle lässt sich nicht ändern. Das muss eine andere Person mit Administratorrechten tun.", nil)
 		return false
 	}
 	if aktiv != nil && !*aktiv {
-		apierrors.AntworteFeldFehler(w, http.StatusForbidden, "aktiv", "Das eigene Konto lässt sich nicht deaktivieren")
+		apierrors.AntworteFeldFehler(w, http.StatusForbidden, "aktiv", "Das eigene Konto lässt sich nicht deaktivieren", nil)
 		return false
 	}
 	return true

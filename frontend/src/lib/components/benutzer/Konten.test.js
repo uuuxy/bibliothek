@@ -261,24 +261,6 @@ describe('Benutzerliste: Meldungen', () => {
 		await waitFor(() => expect(bestaetigungStore.anfrage?.text).toBe(satz));
 	});
 
-	// Wer während des Sendens „Abbrechen“ wählt, sieht kein Feld mehr; die Meldung geht nicht verloren.
-	it('nennt die Meldung zu einer Angabe im Dialog „Nicht gespeichert“, wenn das Formular schon zu ist', async () => {
-		/** @type {(antwort: any) => void} */
-		let beantworte = () => {};
-		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
-			adresse === '/api/benutzer' && !optionen
-				? antwort([KONTO])
-				: new Promise((fertig) => (beantworte = fertig))
-		);
-		const screen = await benutzerliste();
-		const dialog = await legeAn(screen);
-		await fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
-
-		const satz = 'Ein Konto mit dieser E-Mail-Adresse gibt es bereits';
-		beantworte(antwort({ error: satz, feld: 'email' }, false, 400));
-		await waitFor(() => expect(bestaetigungStore.anfrage?.text).toBe(satz));
-	});
-
 	it('filtert die Liste nach dem Suchtext und sagt, wenn nichts passt', async () => {
 		const screen = await benutzerliste();
 		const suche = screen.getByRole('searchbox', { name: 'Benutzer suchen' });
@@ -349,6 +331,94 @@ describe('Benutzerliste: Meldungen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 		await screen.findByRole('table', { name: 'Benutzerkonten' });
 		expect(screen.queryByText('Benutzerkonten nicht geladen')).toBeNull();
+	});
+});
+
+// Wer während des Sendens „Abbrechen“ wählt und vielleicht schon ein anderes Konto öffnet, bekommt
+// die Antwort zum gesendeten Konto: Sie schließt kein anderes Formular, setzt keinen Satz an dessen
+// Felder und schickt beim zweiten Versuch, was gesendet war. Verloren geht sie nicht.
+describe('Benutzerliste: späte Antwort beim Speichern', () => {
+	const satz = 'Ein Konto mit dieser E-Mail-Adresse gibt es bereits';
+
+	/** Legt Nele an, bricht ab, solange gesendet wird, und öffnet auf Wunsch Kora. */
+	async function sendeUndBrichAb(oeffneKora = false) {
+		/** @type {(antwort: any) => void} */
+		let beantworte = () => {};
+		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
+			adresse === '/api/benutzer' && !optionen
+				? antwort([KONTO])
+				: new Promise((fertig) => (beantworte = fertig))
+		);
+		const screen = await benutzerliste();
+		const dialog = await legeAn(screen);
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+		if (oeffneKora) {
+			await fireEvent.click(screen.getByRole('button', { name: 'Kora Muster bearbeiten' }));
+			await fireEvent.input(screen.getByLabelText('Vorname*'), { target: { value: 'Kora-Neu' } });
+		}
+		return { screen, beantworte: (/** @type {any} */ a) => beantworte(a) };
+	}
+	const gesendet = () => vi.mocked(apiFetch).mock.calls.filter(([, optionen]) => optionen?.method);
+
+	it('nennt eine abgelehnte Angabe über der Liste, wenn das Formular schon zu ist', async () => {
+		const { screen, beantworte } = await sendeUndBrichAb();
+		beantworte(antwort({ error: satz, feld: 'email' }, false, 400));
+
+		expect((await screen.findByRole('alert')).textContent).toContain(`Nele Neu: ${satz}`);
+		expect(bestaetigungStore.anfrage).toBeNull();
+	});
+
+	it('lässt das andere Formular offen, wenn das erste Konto gespeichert ist', async () => {
+		const { screen, beantworte } = await sendeUndBrichAb(true);
+		beantworte(antwort({}));
+
+		await waitFor(() =>
+			expect(meldungen()).toEqual([['Benutzer erfolgreich angelegt', 'success']])
+		);
+		const kora = screen.getByRole('dialog', { name: 'Benutzer bearbeiten' });
+		expect(within(kora).getByLabelText('Vorname*')).toHaveProperty('value', 'Kora-Neu');
+	});
+
+	it('setzt die Ablehnung nicht an das Feld des anderen Kontos, sondern nennt das gesendete', async () => {
+		const { screen, beantworte } = await sendeUndBrichAb(true);
+		beantworte(antwort({ error: satz, feld: 'email' }, false, 400));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.text).toBe(`Nele Neu: ${satz}`));
+		expect(screen.getByLabelText('E-Mail Adresse*').getAttribute('aria-invalid')).not.toBe('true');
+	});
+
+	it('setzt die Ablehnung nicht an eine Angabe, die sich beim Senden schon geändert hat', async () => {
+		/** @type {(antwort: any) => void} */
+		let beantworte = () => {};
+		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
+			adresse === '/api/benutzer' && !optionen
+				? antwort([KONTO])
+				: new Promise((fertig) => (beantworte = fertig))
+		);
+		const screen = await benutzerliste();
+		await legeAn(screen, 'vergeben@test.local');
+		const email = screen.getByLabelText('E-Mail Adresse*');
+		await fireEvent.input(email, { target: { value: 'frei@test.local' } });
+
+		beantworte(antwort({ error: satz, feld: 'email' }, false, 400));
+
+		await waitFor(() => expect(document.activeElement).toBe(email));
+		expect(screen.queryByText(satz)).toBeNull();
+	});
+
+	it('schickt beim zweiten Versuch das gesendete Konto, nicht das offene', async () => {
+		const { beantworte } = await sendeUndBrichAb(true);
+		beantworte(antwort({ error: 'Der Server antwortet nicht' }, false, 503));
+		await waitFor(() =>
+			expect(bestaetigungStore.anfrage?.text).toBe('Nele Neu: Der Server antwortet nicht')
+		);
+
+		bestaetigungStore.antworten(true);
+
+		await waitFor(() => expect(gesendet()).toHaveLength(2));
+		const [adresse, optionen] = gesendet()[1];
+		expect([adresse, optionen?.method]).toEqual(['/api/benutzer', 'POST']);
+		expect(JSON.parse(String(optionen?.body))).toMatchObject({ vorname: 'Nele', nachname: 'Neu' });
 	});
 });
 

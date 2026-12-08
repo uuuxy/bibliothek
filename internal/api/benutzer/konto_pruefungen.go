@@ -46,7 +46,7 @@ func ordneZustaendig(w http.ResponseWriter, genannt []string) ([]string, bool) {
 	}
 	for _, bereich := range genannt {
 		if !slices.Contains(repository.Bereiche, bereich) {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Diesen Bereich gibt es nicht. Erlaubt sind buecherei, lernmittel und oberstufe.", nil)
+			apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "zustaendig", "Diesen Bereich gibt es nicht. Erlaubt sind buecherei, lernmittel und oberstufe.", nil)
 			return nil, false
 		}
 	}
@@ -57,7 +57,7 @@ func ordneZustaendig(w http.ResponseWriter, genannt []string) ([]string, bool) {
 		}
 	}
 	if len(geordnet) == 0 {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte mindestens einen Bereich wählen, für den das Konto zuständig ist", nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "zustaendig", "Bitte mindestens einen Bereich wählen, für den das Konto zuständig ist", nil)
 		return nil, false
 	}
 	return geordnet, true
@@ -77,7 +77,7 @@ func pruefeEmailEindeutig(ctx context.Context, w http.ResponseWriter, kontoAbfra
 		return false
 	}
 	if vergeben {
-		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits")
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits", nil)
 		return false
 	}
 	return true
@@ -125,7 +125,7 @@ func pruefeAusweisnummerEindeutig(ctx context.Context, w http.ResponseWriter, ko
 		return nil, false
 	}
 	if vergeben {
-		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "barcode_id", pruefung.konfliktmeldung)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "barcode_id", pruefung.konfliktmeldung, nil)
 		return nil, false
 	}
 	return &pruefung.nummer, true
@@ -140,10 +140,10 @@ func pruefeAusweisnummerEindeutig(ctx context.Context, w http.ResponseWriter, ko
 func meldeAusweisKollision(w http.ResponseWriter, err error) bool {
 	switch {
 	case repository.IstNummerBuchOderAusweisKollision(err):
-		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", "Diese Nummer ist der Barcode eines Buchs und kann kein Ausweis sein")
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", "Diese Nummer ist der Barcode eines Buchs und kann kein Ausweis sein", nil)
 		return true
 	case repository.IstAusweisKollision(err):
-		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", "Diese Ausweisnummer trägt bereits eine andere Person aus der Schülerschaft oder dem Kollegium")
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", "Diese Ausweisnummer trägt bereits eine andere Person aus der Schülerschaft oder dem Kollegium", nil)
 		return true
 	}
 	return false
@@ -180,7 +180,7 @@ func pruefeAnmeldeverfahren(ctx context.Context, w http.ResponseWriter, kontoAbf
 		if meldung == meldungAnmeldeverfahrenUnbekannt {
 			feld = "anmeldeverfahren"
 		}
-		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, feld, meldung)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, feld, meldung, nil)
 		return nil, nil, false
 	}
 	if kennung == nil {
@@ -192,7 +192,7 @@ func pruefeAnmeldeverfahren(ctx context.Context, w http.ResponseWriter, kontoAbf
 		return nil, nil, false
 	}
 	if vergeben {
-		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungVergeben)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungVergeben, nil)
 		return nil, nil, false
 	}
 	return verfahren, kennung, true
@@ -242,10 +242,10 @@ func leseAnmeldeverfahren(p anmeldePruefung) (verfahren, kennung *string, meldun
 func meldeLDAPKennungFehler(w http.ResponseWriter, err error) bool {
 	switch {
 	case repository.IstLDAPKennungKollision(err):
-		apierrors.AntworteFeldFehler(w, http.StatusConflict, "ldap_kennung", meldungLDAPKennungVergeben)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "ldap_kennung", meldungLDAPKennungVergeben, nil)
 		return true
 	case repository.IstLDAPKennungFehlend(err):
-		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungFehlt)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungFehlt, nil)
 		return true
 	}
 	return false

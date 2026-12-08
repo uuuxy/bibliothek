@@ -274,10 +274,10 @@ submitting should appear in a basic dialog when the confirming action fails.“ 
 oberhalb des sichtbaren Teils: Ein Bildschirmleser liest es vor, sehen kann man es nicht.
 
 Vorbild sind „Benutzer anlegen“ und „Benutzer bearbeiten“: Der Server nennt das Feld der Ablehnung
-(`apierrors.AntworteFeldFehler`, Antwort `{"error", "feld"}`), der Dialog zeigt den Satz dort
-(`ui/Feld` mit `ungueltig` und `hint`, unter Auswahl und Schalter eine Zeile `role="alert"`), alles
-andere meldet `nichtGespeichert` aus `stores/bestaetigung.svelte.js` als Basic Dialog
-(FACHKONZEPT §12.2).
+(`apierrors.AntworteFeldFehler`, Antwort `{"error", "feld"}`; für die Regeln der Anfrage tut das
+`tuer.LeseAnfrage` an jeder Tür), der Dialog zeigt den Satz dort (`ui/Feld` mit `ungueltig` und
+`hint`, unter Auswahl und Schalter eine Zeile `role="alert"`), alles andere meldet
+`nichtGespeichert` aus `stores/bestaetigung.svelte.js` als Basic Dialog (FACHKONZEPT §12.2).
 
 Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehrenDialog`,
 `LeserSperreDialog`, `LeserLoeschenDialog`, `NeueAuflageDialog`, `KontoLoeschenDialog`,
