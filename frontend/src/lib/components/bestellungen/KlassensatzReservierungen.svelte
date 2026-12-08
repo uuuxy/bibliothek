@@ -23,10 +23,18 @@
 	import Icon from '../ui/Icon.svelte';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { baueKlassensatzDruckHtml } from '../../utils/klassensatzDruck.js';
+	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
 
 	// Die Tür verlangt handle_requests; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_requests'));
+
+	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
+	function drucken() {
+		if (!druckeDokument(baueKlassensatzDruckHtml(reservierungen.offene)))
+			snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+	}
 
 	/** @typedef {{ id: string, titel_name: string, isbn?: string, cover_url?: string, klasse: string, anzahl: number, verfuegbar: number, notiz?: string, angefordert_von?: string, erledigt: boolean, erledigt_notiz?: string, erledigt_am?: string, erstellt_am: string }} KlassensatzReservierung */
 
@@ -150,13 +158,20 @@
 {/snippet}
 
 <div class="space-y-6">
-	<div>
-		<h2 class="text-title-medium text-on-surface">Klassensatz-Reservierungen</h2>
-		<p class="text-sm text-on-surface-variant mt-0.5">
-			Von Lehrkräften angefragte Klassensätze in der Reihenfolge ihres Eingangs, die älteste zuerst.
-			Reservieren sperrt keinen Bestand. „Abschließen" schließt den Vorgang nach der Übergabe ab und
-			schickt der Lehrkraft die Bereit-Mail, mit deiner Notiz, wenn du eine schreibst.
-		</p>
+	<div class="flex flex-wrap items-start justify-between gap-3">
+		<div class="min-w-0 flex-1">
+			<h2 class="text-title-medium text-on-surface">Klassensatz-Reservierungen</h2>
+			<p class="text-sm text-on-surface-variant mt-0.5">
+				Von Lehrkräften angefragte Klassensätze in der Reihenfolge ihres Eingangs, die älteste
+				zuerst. Reservieren sperrt keinen Bestand. „Abschließen" schließt den Vorgang nach der
+				Übergabe ab und schickt der Lehrkraft die Bereit-Mail, mit deiner Notiz, wenn du eine
+				schreibst.
+			</p>
+		</div>
+		<Button variant="secondary" onclick={drucken} disabled={reservierungen.offene.length === 0}>
+			<Icon name="print" />
+			Liste drucken
+		</Button>
 	</div>
 
 	{#if reservierungen.laedt}

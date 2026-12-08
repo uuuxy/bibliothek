@@ -17,10 +17,18 @@
 	import { formatDatum } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { baueMeldungenDruckHtml } from '../../utils/meldungenDruck.js';
+	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
 
 	// Die Tür verlangt handle_requests; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_requests'));
+
+	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
+	function drucken() {
+		if (!druckeDokument(baueMeldungenDruckHtml(anliegen)))
+			snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+	}
 
 	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string }} Anliegen */
 
@@ -155,12 +163,16 @@
 {/snippet}
 
 <div class="space-y-6">
-	<div>
+	<div class="flex flex-wrap items-start justify-between gap-3">
 		<h2 class="sr-only">Meldungen</h2>
-		<p class="text-sm text-on-surface-variant">
+		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
 			Meldungen der Lehrkräfte aus dem Kollegiums-Portal, je die ältesten zuerst. „Abhaken" schließt
 			die Meldung ab und schickt der Lehrkraft eine Mail, mit deiner Notiz, wenn du eine schreibst.
 		</p>
+		<Button variant="secondary" onclick={drucken} disabled={anliegen.length === 0}>
+			<Icon name="print" />
+			Liste drucken
+		</Button>
 	</div>
 
 	{#if laedt}

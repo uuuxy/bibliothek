@@ -264,6 +264,8 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
   Regal-Bestand („N verfügbar“).
   „Abschließen“ (Recht `handle_requests`) beendet den Vorgang nach der physischen Übergabe — die Ausleihe selbst
   läuft über die normalen Wege (Theke je Schüler oder Lehrer-Handapparat).
+  „Liste drucken" druckt die offenen Reservierungen in derselben Reihenfolge, je Zeile ein
+  Kästchen zum Abhaken mit dem Stift.
 - **Die Abschluss-Notiz hat zwei Rückwege neben der Bereit-Mail** (scheitert die Mail oder
   fehlt die Adresse, bliebe die Zusage sonst unsichtbar): Die Theke zeigt „Zuletzt bereitgestellt“ (die jüngsten zehn,
   mit Notiz und Abschlussdatum), und das Portal zeigt der Lehrkraft unter
@@ -336,8 +338,10 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
 - Die Lehrkraft sieht ihre Meldungen samt Status und Erledigungs-Notiz im Portal, unter der
   Suche neben ihren Reservierungen. Einen eigenen Reiter dafür gibt es nicht; das Portal hat
   vier.
+- „Liste drucken" druckt die offenen Meldungen wie auf dem Bildschirm, die Wünsche unter
+  eigener Überschrift, je Zeile ein Kästchen zum Abhaken mit dem Stift.
 - Bewusst NICHT gebaut: Prioritäten, Kommentar-Threads, Genehmigungsketten,
-  Deckungsprüfung, Packlisten — erst nachrüsten, wenn der Alltag sie vermisst.
+  Deckungsprüfung — erst nachrüsten, wenn der Alltag sie vermisst.
 
 ---
 
