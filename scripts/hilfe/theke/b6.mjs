@@ -5,7 +5,8 @@ const alle = (q) => q.locator('[role=status], [role=alert]').allInnerTexts().the
 const rot = (q) => balken(q).innerText({ timeout: 800 }).catch(() => '').then((t) => t.replace(/\s+/g, ' '));
 // Ohne Netz über die Tastatur: Eine zusätzliche Sitzung des Werkzeugs schaltete sonst das Netz-Zeichen des Browsers um.
 const tippe = async (p, nr, ms = 1400) => { await p.locator('#omnibox-input').focus(); await p.keyboard.type(nr, { delay: 1 }); await p.keyboard.press('Enter'); await p.waitForTimeout(ms); };
-const band = (p) => p.locator('div.no-print.fixed.top-0[role=status]');
+// Das Band ohne Netz (layout/OfflineAnzeige.svelte), erkannt an Rolle und je Zustand einem festen Teil seines Satzes: Die Lage ändert sich mit der Gestaltung, Rolle und Klasse teilt es mit den Hinweisen an der Theke.
+const band = (p) => p.getByRole('status').filter({ hasText: /Keine Verbindung\. Scannen|noch nicht im System|aus dem Nachbuchen|darf an der Theke nicht buchen|sich nicht buchen:|Warteschlange nicht lesbar/ });
 if (los('farben')) {
 	// Der Rand leuchtet 300 ms, das Feld 1 s: Für das Bild laufen diese Zeitgeber nicht ab.
 	const p = await seite('mitarbeit@schule.example'); frisch();
