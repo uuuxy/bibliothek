@@ -30,8 +30,6 @@
 
 	// Laden, Ladezustand und Ladefehler liegen in anliegenListe.svelte.js (Größen-Ratsche).
 	const anliegen = erzeugeAnliegenListe();
-	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
-	const druck = erzeugeDruckAuswahl(() => anliegen.liste, MELDUNGEN_DRUCK);
 	/** @type {string | null} */
 	let confirmingId = $state(null);
 	/** @type {string | null} */
@@ -46,6 +44,9 @@
 			{ titel: 'Wünsche', liste: anliegen.liste.filter((a) => a.art !== 'meldung') }
 		].filter((g) => g.liste.length > 0)
 	);
+	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
+	// Der Server liefert nach Alter gemischt, der Bildschirm die Meldungen vor den Wünschen.
+	const druck = erzeugeDruckAuswahl(() => abschnitte.flatMap((g) => g.liste), MELDUNGEN_DRUCK);
 
 	onMount(anliegen.laden);
 

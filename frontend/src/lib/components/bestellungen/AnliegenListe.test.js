@@ -12,7 +12,10 @@ vi.mock('../../apiFetch.js', () => ({
 	FRIST_MAILVERSAND_MS: 1000,
 	leseApiFehler: vi.fn(async (/** @type {any} */ res) => JSON.parse(await res.text()).error)
 }));
-vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
+// Die Zettel-Leiste meldet sich bei den Meldungen an, damit sie ihr ausweichen (ui/AuswahlLeiste).
+vi.mock('../../stores/snackbars.svelte.js', () => ({
+	snackbars: { addToast: vi.fn(), ausweichen: new Map() }
+}));
 
 // „Keine offenen Meldungen" ist eine Aussage über die Arbeit der Bibliothek: nichts zu tun.
 // Bis zum 12.09.2026 stand derselbe Satz da, wenn der Abruf gescheitert war
@@ -311,13 +314,18 @@ describe('AnliegenListe: Liste drucken', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('druckt die Meldungen und darunter die Wünsche', async () => {
+	function druckFenster() {
 		const fenster = {
 			document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
 			focus: vi.fn(),
 			print: vi.fn()
 		};
 		vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
+		return fenster;
+	}
+
+	it('druckt die Meldungen und darunter die Wünsche', async () => {
+		const fenster = druckFenster();
 		const s = zeige([WUNSCH, MELDUNG]);
 		await s.findByText('Neue Meldung');
 
@@ -328,6 +336,21 @@ describe('AnliegenListe: Liste drucken', () => {
 		expect(html.indexOf('Neue Meldung')).toBeLessThan(html.indexOf('Wünsche'));
 		expect(html.indexOf('Wünsche')).toBeLessThan(html.indexOf('Alter Wunsch'));
 		expect(fenster.print).toHaveBeenCalledTimes(1);
+	});
+
+	it('druckt die Zettel in der Reihenfolge des Bildschirms, nicht in der des Servers', async () => {
+		const fenster = druckFenster();
+		const s = zeige([WUNSCH, MELDUNG]);
+		await s.findByText('Neue Meldung');
+
+		const kaestchen = (/** @type {string} */ name) => s.getByRole('checkbox', { name });
+		await fireEvent.click(kaestchen('Alter Wunsch für Klasse 7A auswählen'));
+		await fireEvent.click(kaestchen('Neue Meldung für Klasse 8G3 auswählen'));
+		await fireEvent.click(s.getByRole('button', { name: 'Zettel drucken' }));
+
+		const html = fenster.document.write.mock.calls[0][0];
+		expect(html.indexOf('Neue Meldung')).toBeGreaterThan(-1);
+		expect(html.indexOf('Neue Meldung')).toBeLessThan(html.indexOf('Alter Wunsch'));
 	});
 
 	it('sperrt „Liste drucken", wenn nichts offen ist', async () => {
