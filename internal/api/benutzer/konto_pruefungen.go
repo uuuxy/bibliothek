@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"bibliothek/internal/apierrors"
@@ -34,6 +35,33 @@ func normalisiereRolle(rolle string) (normalisiert string, bekannt bool) {
 // meldungRolleUnbekannt steht, wenn eine Anfrage eine Rolle nennt, die es nicht gibt. Die
 // Benutzerverwaltung bietet nur bekannte an; die Meldung trifft ein Skript oder einen alten Namen.
 const meldungRolleUnbekannt = "Diese Rolle gibt es nicht. Erlaubt sind admin, leitung, kollegium, mitarbeiter und helfer."
+
+// ordneZustaendig prüft die genannten Bereiche und bringt sie ohne Doppelte in die Reihenfolge
+// der Maske (repository.Bereiche); nil heißt nicht genannt und bleibt nil. Ein unbekannter
+// Bereich und eine leere Liste sind ein 400: Ein Konto ist für mindestens einen zuständig,
+// sonst sähe es keine Klassensätze und Meldungen, obwohl seine Rolle sie zeigt.
+func ordneZustaendig(w http.ResponseWriter, genannt []string) ([]string, bool) {
+	if genannt == nil {
+		return nil, true
+	}
+	for _, bereich := range genannt {
+		if !slices.Contains(repository.Bereiche, bereich) {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Diesen Bereich gibt es nicht. Erlaubt sind buecherei, lernmittel und oberstufe.", nil)
+			return nil, false
+		}
+	}
+	geordnet := []string{}
+	for _, bereich := range repository.Bereiche {
+		if slices.Contains(genannt, bereich) {
+			geordnet = append(geordnet, bereich)
+		}
+	}
+	if len(geordnet) == 0 {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte mindestens einen Bereich wählen, für den das Konto zuständig ist", nil)
+		return nil, false
+	}
+	return geordnet, true
+}
 
 // pruefeEmailEindeutig prüft, dass kein anderes Konto die E-Mail trägt (ausgenommeneID leer
 // bei einem neuen Konto, sonst die eigene Kennung). Bei einem Konflikt oder Fehler der

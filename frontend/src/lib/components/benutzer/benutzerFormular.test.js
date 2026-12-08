@@ -96,6 +96,25 @@ describe('benutzerFormular', () => {
 			expect(benutzerNutzlast(form)).toEqual({ vorname: 'Gerdi', aktiv: false, barcode_id: '' });
 		});
 
+		// „Zuständig für“ ist eine Liste, die der Dialog beim Ändern ersetzt: dieselbe Auswahl ist
+		// keine Änderung, eine andere geht ganz mit.
+		it('schickt „Zuständig für“ nur, wenn sich die Auswahl geändert hat', () => {
+			const form = benutzerFormularAus({ ...konto, zustaendig: ['buecherei', 'lernmittel'] });
+			form.zustaendig = ['buecherei'];
+			form.zustaendig = ['buecherei', 'lernmittel'];
+			expect(benutzerNutzlast(form)).toEqual({});
+			form.zustaendig = ['lernmittel'];
+			expect(benutzerNutzlast(form)).toEqual({ zustaendig: ['lernmittel'] });
+		});
+
+		it('ein Konto ohne Angabe ist für alle Bereiche zuständig', () => {
+			expect(benutzerFormularAus(konto).zustaendig).toEqual([
+				'buecherei',
+				'lernmittel',
+				'oberstufe'
+			]);
+		});
+
 		it('schickt nichts, wenn nichts geändert wurde, auch nach Hin und Zurück', () => {
 			const form = benutzerFormularAus(konto);
 			expect(benutzerNutzlast(form)).toEqual({});
@@ -138,7 +157,8 @@ describe('benutzerFormular', () => {
 			rolle: 'mitarbeiter',
 			aktiv: true,
 			anmeldeverfahren: 'imap',
-			ldap_kennung: ''
+			ldap_kennung: '',
+			zustaendig: ['buecherei', 'lernmittel', 'oberstufe']
 		});
 	});
 

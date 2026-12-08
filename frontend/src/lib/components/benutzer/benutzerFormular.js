@@ -15,6 +15,17 @@
 import { nurGeaendertes } from '../../utils/geaendert.js';
 import { mitVereinheitlichterNummer } from '../../utils/scanEinordnen.js';
 
+/**
+ * „Zuständig für“: aus welchen Bereichen ein Konto Klassensatz-Reservierungen und Meldungen
+ * sieht, in der Reihenfolge des Servers (repository.Bereiche). Ab Werk alle.
+ */
+export const BEREICHE = [
+	{ wert: 'buecherei', name: 'Bibliotheksbücher' },
+	{ wert: 'lernmittel', name: 'Lernmittel bis Jahrgang 10' },
+	{ wert: 'oberstufe', name: 'Lernmittel der Oberstufe' }
+];
+const ALLE_BEREICHE = BEREICHE.map((b) => b.wert);
+
 export function leeresBenutzerFormular() {
 	return {
 		id: '',
@@ -25,7 +36,8 @@ export function leeresBenutzerFormular() {
 		rolle: 'mitarbeiter',
 		aktiv: true,
 		anmeldeverfahren: 'imap',
-		ldap_kennung: ''
+		ldap_kennung: '',
+		zustaendig: [...ALLE_BEREICHE]
 	};
 }
 
@@ -43,7 +55,8 @@ export function benutzerFormularAus(user) {
 		rolle: user.rolle,
 		aktiv: user.aktiv,
 		anmeldeverfahren: user.anmeldeverfahren || 'imap',
-		ldap_kennung: user.ldap_kennung || ''
+		ldap_kennung: user.ldap_kennung || '',
+		zustaendig: [...(user.zustaendig ?? ALLE_BEREICHE)]
 	};
 	return { id: user.id, ...felder, geladen: { ...felder } };
 }
@@ -67,7 +80,8 @@ export function benutzerNutzlast(form) {
 		aktiv: form.aktiv,
 		anmeldeverfahren: form.anmeldeverfahren,
 		// Ein IMAP-Konto hat keine Kennung; ein Rest aus dem Feld ginge sonst mit.
-		ldap_kennung: form.anmeldeverfahren === 'ldap' ? form.ldap_kennung : ''
+		ldap_kennung: form.anmeldeverfahren === 'ldap' ? form.ldap_kennung : '',
+		zustaendig: form.zustaendig
 	};
 	if (!form.id) return mitVereinheitlichterNummer(felder);
 	if (!form.geladen) {

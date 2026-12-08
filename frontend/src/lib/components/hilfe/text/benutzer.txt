@@ -12,6 +12,7 @@
 = Benutzer-Rolle: Was die Rolle darf, steht im Reiter „Rollen & Rechte“.
 = Anmeldung über: Mailserver der Schule (IMAP) oder Verzeichnisdienst (LDAP).
 = LDAP-Kennung: Der Name, mit dem sich die Person im Schulnetz anmeldet.
+= Zuständig für: Von welchen Büchern die Person Klassensatz-Reservierungen und Meldungen sieht. Neue Konten haben alle drei Haken.
 = Benutzerkonto ist aktiv: Aus heißt, die Person kommt nicht hinein.
 * Stand in der Liste: „Aktiv“, „Zugang beantragt“ oder „Inaktiv“.
 ## Zugang freischalten | Benutzer & Rechte › Benutzer | manage_users

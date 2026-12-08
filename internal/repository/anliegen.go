@@ -80,9 +80,9 @@ func (a *AnliegenAbfragen) LegeAn(ctx context.Context, neu NeuesAnliegen) (strin
 	return id, err
 }
 
-// LadeOffene liefert alle offenen Anliegen für die Liste der LMF, das älteste zuerst: Wer
-// zuerst fragt, ist zuerst an der Reihe.
-func (a *AnliegenAbfragen) LadeOffene(ctx context.Context) ([]Anliegen, error) {
+// LadeOffene liefert die offenen Anliegen aus den Bereichen des Kontos kontoID für die Liste der
+// Bibliothek, das älteste zuerst: Wer zuerst fragt, ist zuerst an der Reihe.
+func (a *AnliegenAbfragen) LadeOffene(ctx context.Context, kontoID string) ([]Anliegen, error) {
 	return a.lade(ctx, `
 		SELECT a.id, a.art, a.titel_text,
 		       COALESCE(a.titel_id::text, ''), COALESCE(t.isbn, ''), COALESCE(t.cover_url, ''),
@@ -91,14 +91,18 @@ func (a *AnliegenAbfragen) LadeOffene(ctx context.Context) ([]Anliegen, error) {
 		FROM lehrer_anliegen a
 		LEFT JOIN buecher_titel t ON t.id = a.titel_id
 		LEFT JOIN benutzer b ON a.angefordert_von = b.id
-		WHERE a.erledigt_am IS NULL
-		ORDER BY a.erstellt_am ASC`)
+		WHERE a.erledigt_am IS NULL AND `+sqlKontoSiehtTitel("t", "$1")+`
+		ORDER BY a.erstellt_am ASC`, kontoID)
 }
 
-// ZaehleOffene zählt die offenen Anliegen für die Zahl am Menüpunkt „Bestellungen“.
-func (a *AnliegenAbfragen) ZaehleOffene(ctx context.Context) (int, error) {
+// ZaehleOffene zählt die offenen Anliegen aus den Bereichen des Kontos kontoID für die Zahl am
+// Menüpunkt „Bestellungen“.
+func (a *AnliegenAbfragen) ZaehleOffene(ctx context.Context, kontoID string) (int, error) {
 	var n int
-	err := a.pool.QueryRow(ctx, `SELECT count(*) FROM lehrer_anliegen WHERE erledigt_am IS NULL`).Scan(&n)
+	err := a.pool.QueryRow(ctx, `
+		SELECT count(*) FROM lehrer_anliegen a
+		LEFT JOIN buecher_titel t ON t.id = a.titel_id
+		WHERE a.erledigt_am IS NULL AND `+sqlKontoSiehtTitel("t", "$1"), kontoID).Scan(&n)
 	return n, err
 }
 
@@ -138,25 +142,47 @@ func (a *AnliegenAbfragen) lade(ctx context.Context, query string, args ...any) 
 
 // Erledige hakt ein offenes Anliegen ab und liefert die Angaben für die Mail genau einmal:
 // Klicken zwei Arbeitsplätze zugleich, trifft WHERE erledigt_am IS NULL nur den ersten; der
-// zweite bekommt nil und verschickt keine zweite Mail.
-func (a *AnliegenAbfragen) Erledige(ctx context.Context, id, notiz string) (*AnliegenErledigt, error) {
+// zweite bekommt nil und verschickt keine zweite Mail. kontoID ist das Konto, das abhakt; ein
+// Anliegen außerhalb seiner Bereiche bleibt offen (ErrNichtZustaendig).
+func (a *AnliegenAbfragen) Erledige(ctx context.Context, id, notiz, kontoID string) (*AnliegenErledigt, error) {
 	var e AnliegenErledigt
 	err := a.pool.QueryRow(ctx, `
 		WITH erledigt AS (
-			UPDATE lehrer_anliegen
+			UPDATE lehrer_anliegen a
 			SET erledigt_am = CURRENT_TIMESTAMP, erledigt_notiz = $2
-			WHERE id = $1 AND erledigt_am IS NULL
-			RETURNING art, titel_text, klasse, erledigt_notiz, angefordert_von
+			FROM (SELECT x.id FROM lehrer_anliegen x
+			      LEFT JOIN buecher_titel t ON t.id = x.titel_id
+			      WHERE x.id = $1 AND `+sqlKontoSiehtTitel("t", "$3")+`) sichtbar
+			WHERE a.id = sichtbar.id AND a.erledigt_am IS NULL
+			RETURNING a.art, a.titel_text, a.klasse, a.erledigt_notiz, a.angefordert_von
 		)
 		SELECT e.art, e.titel_text, e.klasse, e.erledigt_notiz, b.email
 		FROM erledigt e
 		LEFT JOIN benutzer b ON e.angefordert_von = b.id`,
-		id, notiz).Scan(&e.Art, &e.TitelText, &e.Klasse, &e.ErledigtNotiz, &e.AnfragendeMail)
+		id, notiz, kontoID).Scan(&e.Art, &e.TitelText, &e.Klasse, &e.ErledigtNotiz, &e.AnfragendeMail)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, nil
+			return nil, a.pruefeZustaendig(ctx, id, kontoID)
 		}
 		return nil, err
 	}
 	return &e, nil
+}
+
+// pruefeZustaendig sagt, warum Erledige nichts abhakte: ErrNichtZustaendig, wenn das Anliegen
+// offen ist und außerhalb der Bereiche des Kontos liegt, sonst nil.
+func (a *AnliegenAbfragen) pruefeZustaendig(ctx context.Context, id, kontoID string) error {
+	var ausserhalb bool
+	err := a.pool.QueryRow(ctx, `
+		SELECT true FROM lehrer_anliegen a
+		LEFT JOIN buecher_titel t ON t.id = a.titel_id
+		WHERE a.id = $1 AND a.erledigt_am IS NULL AND NOT `+sqlKontoSiehtTitel("t", "$2"),
+		id, kontoID).Scan(&ausserhalb)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return ErrNichtZustaendig
 }

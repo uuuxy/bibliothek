@@ -85,6 +85,7 @@ var bleibtNebenKontokennung = map[string]string{
 	"anmeldeverfahren": "imap oder ldap: welcher Server prüft, kein Wert der Person",
 	"rolle":            "Rolle des Kontos (kollegium, mitarbeiter …), kein Wert der Person",
 	"schueler_id":      "Kennung des Lesers neben der des Kontos (KOLLEGIUMSKONTO_NACHGETRAGEN); die Tilgung des Lesers nimmt dort ziel_id",
+	"zustaendig":       "Bereiche des Bestands (buecherei, lernmittel, oberstufe), kein Wert der Person",
 }
 
 // keinProtokoll: Maps mit schueler_id, die kein Protokolleintrag sind (Datei:Funktion → Grund).

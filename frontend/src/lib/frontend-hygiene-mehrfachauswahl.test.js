@@ -23,7 +23,10 @@ const KEINE_AUSWAHL = {
 	'src/lib/components/inventur/FehlbestandBericht.svelte': 'Aktion je Zeile',
 	// Optionen eines Formulars (welche Mails über den zweiten Absender gehen); Strg+A wählte
 	// sonst auf der Einstellungsseite alle Mailarten.
-	'src/lib/components/admin/MailZweiterAbsender.svelte': 'Optionen eines Formulars'
+	'src/lib/components/admin/MailZweiterAbsender.svelte': 'Optionen eines Formulars',
+	// Optionen eines Formulars (für welche Bereiche ein Konto zuständig ist); Strg+A markiert im
+	// Dialog den Text eines Felds, nicht alle Bereiche.
+	'src/lib/components/benutzer/KontoBearbeitenDialog.svelte': 'Optionen eines Formulars'
 };
 
 /** Steht ein <Kaestchen> innerhalb eines {#each}-Blocks? @param {string} quelle */

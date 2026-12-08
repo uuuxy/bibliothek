@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent, within } from '@testing-library/svelte';
 import { tippe } from '../../utils/scanTippen.js';
 import KontoBearbeitenDialog from './KontoBearbeitenDialog.svelte';
 import { leeresBenutzerFormular } from './benutzerFormular.js';
@@ -77,5 +77,32 @@ describe('KontoBearbeitenDialog: Scan', () => {
 		tippe(feld, '-Lena', 120);
 		expect(feld.value).toBe('Anna-Lena');
 		expect(speichereKonto).toHaveBeenCalledTimes(1);
+	});
+});
+
+// Die Rolle sagt, was ein Konto darf, „Zuständig für“, aus welchem Bestand es Klassensätze und
+// Meldungen sieht. Ab Werk alle drei, damit niemand etwas verliert.
+describe('KontoBearbeitenDialog: Zuständig für', () => {
+	it('zeigt drei Bereiche, ab Werk alle angehakt', () => {
+		const s = zeige(leeresBenutzerFormular());
+		const kaestchen = within(s.getByRole('group', { name: 'Zuständig für' })).getAllByRole(
+			'checkbox'
+		);
+		expect(kaestchen.map((k) => k.closest('label')?.textContent?.trim())).toEqual([
+			'Bibliotheksbücher',
+			'Lernmittel bis Jahrgang 10',
+			'Lernmittel der Oberstufe'
+		]);
+		expect(kaestchen.every((k) => /** @type {HTMLInputElement} */ (k).checked)).toBe(true);
+	});
+
+	it('nimmt einen Bereich ab und wieder dazu, in der Reihenfolge der Liste', async () => {
+		const formular = leeresBenutzerFormular();
+		const s = zeige(formular);
+		const mitte = s.getByRole('checkbox', { name: 'Lernmittel bis Jahrgang 10' });
+		await fireEvent.click(mitte);
+		expect(formular.zustaendig).toEqual(['buecherei', 'oberstufe']);
+		await fireEvent.click(mitte);
+		expect(formular.zustaendig).toEqual(['buecherei', 'lernmittel', 'oberstufe']);
 	});
 });

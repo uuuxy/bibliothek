@@ -226,6 +226,13 @@ var checkBedingungenBestand = []string{
 	// (TestAendere_AnmeldeverfahrenUndKennung).
 	"benutzer_anmeldeverfahren_bekannt", "benutzer_ldap_kennung_nicht_leer",
 	"benutzer_ldap_kennung_nur_bei_ldap",
+	// Migration 200: nur buecherei, lernmittel und oberstufe, mindestens einer. Schreiber der
+	// Spalte: Die Benutzerverwaltung (KontoAbfragen.LegeAn über setzeZustaendig und Aendere) prüft
+	// die Liste vorher (ordneZustaendig, 400 mit Satz für einen unbekannten Bereich und eine leere
+	// Liste). Alle übrigen Schreiber von benutzer nennen die Spalte nicht und bekommen die Vorgabe
+	// aller drei. Gegenfrage: sqlKontoSiehtTitel verlässt sich nicht darauf, dass die Liste etwas
+	// enthält; ein Eintrag ohne Bereich steht jedem Konto offen.
+	"benutzer_zustaendig_bekannt",
 	"bestellungen_verlauf_bestaetigt_durch_check",
 	"bestellungen_verlauf_etiketten_groesse_check",
 	// Befragt: dieselbe Menge wie mitteltopf.IstGueltig — der Code prüft

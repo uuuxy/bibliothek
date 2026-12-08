@@ -114,11 +114,11 @@ func TestUnlesbareZeileBrichtAb(t *testing.T) {
 			return err
 		}},
 		{"Reservierungen", func(ctx context.Context, mock pgxmock.PgxPoolIface) error {
-			mock.ExpectQuery(`AS angefordert_von`).WillReturnRows(
+			mock.ExpectQuery(`AS angefordert_von`).WithArgs("k-1").WillReturnRows(
 				pgxmock.NewRows([]string{"id", "titel_id", "titel", "cover_url", "klasse", "anzahl", "notiz", "erledigt",
 					"erstellt_am", "angefordert_von", "verfuegbar", "erledigt_notiz", "erledigt_am"}).
 					AddRow(nil, "t-1", "Momo", "", "5a", 25, nil, false, jetzt, nil, 30, nil, nil))
-			_, err := NewReservierungsAbfragen(mock).LadeAlle(ctx)
+			_, err := NewReservierungsAbfragen(mock).LadeAlle(ctx, "k-1")
 			return err
 		}},
 		{"verliehene Exemplare vor dem Löschen eines Titels", func(ctx context.Context, mock pgxmock.PgxPoolIface) error {

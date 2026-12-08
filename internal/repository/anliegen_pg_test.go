@@ -32,7 +32,7 @@ func TestAnliegenLebenszyklus(t *testing.T) {
 	// zählt hier der Unterschied.
 	zaehle := func() int {
 		t.Helper()
-		n, err := repo.ZaehleOffene(ctx)
+		n, err := repo.ZaehleOffene(ctx, lehrkraftID)
 		if err != nil {
 			t.Fatalf("ZaehleOffene: %v", err)
 		}
@@ -56,7 +56,7 @@ func TestAnliegenLebenszyklus(t *testing.T) {
 		t.Errorf("ZaehleOffene = %d nach zwei neuen Anliegen, erwartet %d", n, vorher+2)
 	}
 
-	offene, err := repo.LadeOffene(ctx)
+	offene, err := repo.LadeOffene(ctx, lehrkraftID)
 	if err != nil {
 		t.Fatalf("ListOffene: %v", err)
 	}
@@ -89,7 +89,7 @@ func TestAnliegenLebenszyklus(t *testing.T) {
 	}
 
 	// Abhaken: Mail-Daten kommen genau einmal.
-	erledigt, err := repo.Erledige(ctx, id1, "bestellt, kommt Anfang September")
+	erledigt, err := repo.Erledige(ctx, id1, "bestellt, kommt Anfang September", lehrkraftID)
 	if err != nil {
 		t.Fatalf("Erledige: %v", err)
 	}
@@ -104,7 +104,7 @@ func TestAnliegenLebenszyklus(t *testing.T) {
 	}
 
 	// Der zweite Arbeitsplatz drückt denselben Haken: nichts, keine zweite Mail.
-	nochmal, err := repo.Erledige(ctx, id1, "doppelt")
+	nochmal, err := repo.Erledige(ctx, id1, "doppelt", lehrkraftID)
 	if err != nil || nochmal != nil {
 		t.Fatalf("repo.Erledige(…) beim zweiten Mal = %+v, %v, erwartet nil, nil: Doppel-Abhaken geht leer aus", nochmal, err)
 	}

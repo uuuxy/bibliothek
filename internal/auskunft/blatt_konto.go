@@ -27,6 +27,7 @@ func dsgvoKontoAbschnitt(p *gofpdf.Fpdf, tr func(string) string, k *repository.D
 	dsgvoZeile(p, tr, "Rolle", dsgvoRolle(k.Rolle))
 	dsgvoZeile(p, tr, "Anmeldung über", dsgvoAnmeldeverfahren(k.Anmeldeverfahren))
 	dsgvoZeile(p, tr, "LDAP-Kennung", k.LDAPKennung)
+	dsgvoZeile(p, tr, "Zuständig für", dsgvoBereiche(k.Zustaendig))
 	dsgvoZeile(p, tr, "Aktiv", dsgvoJaNein(k.Aktiv))
 	dsgvoZeile(p, tr, "Zugang beantragt am", dsgvoZeitOderStrich(k.ZugangBeantragtAm))
 	dsgvoZeile(p, tr, "Angelegt am", dsgvoZeit(k.ErstelltAm))
@@ -214,6 +215,25 @@ func dsgvoKontoAktion(aktion string) string {
 		return "Adresse der Schule aus dem Webmail übernommen"
 	}
 	return aktion
+}
+
+// dsgvoBereiche nennt die Bereiche, für die ein Konto zuständig ist, in den Worten der Maske;
+// einen unbekannten Wert so, wie er gespeichert ist.
+func dsgvoBereiche(bereiche []string) string {
+	worte := make([]string, 0, len(bereiche))
+	for _, bereich := range bereiche {
+		switch bereich {
+		case repository.BereichBuecherei:
+			worte = append(worte, "Bibliotheksbücher")
+		case repository.BereichLernmittel:
+			worte = append(worte, "Lernmittel bis Jahrgang 10")
+		case repository.BereichOberstufe:
+			worte = append(worte, "Lernmittel der Oberstufe")
+		default:
+			worte = append(worte, bereich)
+		}
+	}
+	return strings.Join(worte, ", ")
 }
 
 // dsgvoAnmeldeverfahren nennt den Server, der das Passwort prüft, in Worten; einen unbekannten

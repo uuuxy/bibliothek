@@ -107,7 +107,12 @@ CREATE TABLE benutzer (
     CONSTRAINT benutzer_ldap_kennung_nur_bei_ldap
         CHECK ((anmeldeverfahren = 'ldap') = (ldap_kennung IS NOT NULL)),
     CONSTRAINT benutzer_ldap_kennung_nicht_leer
-        CHECK (ldap_kennung IS NULL OR btrim(ldap_kennung) <> '')
+        CHECK (ldap_kennung IS NULL OR btrim(ldap_kennung) <> ''),
+    -- Migration 200: aus welchem Bestand das Konto Klassensätze und Meldungen sieht.
+    zustaendig TEXT[] NOT NULL DEFAULT '{buecherei,lernmittel,oberstufe}',
+    CONSTRAINT benutzer_zustaendig_bekannt
+        CHECK (zustaendig <@ ARRAY['buecherei', 'lernmittel', 'oberstufe']
+               AND cardinality(zustaendig) >= 1)
     -- Migration 123 ergaenzt hier leser_id — die Spalte steht NICHT in dieser
     -- CREATE TABLE, weil benutzer in dieser Datei VOR leser angelegt wird und eine
     -- Verknuepfung nach vorn nicht aufloesbar ist. Sie folgt als ALTER TABLE direkt
@@ -2050,7 +2055,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('196_ehemalige_aus_littera_im_papierkorb.sql'),
 ('197_leser_nicht_doppelt.sql'),
 ('198_verluste_zurueck_im_fehlbestand.sql'),
-('199_mitarbeiter_ohne_portal.sql')
+('199_mitarbeiter_ohne_portal.sql'),
+('200_zustaendig_je_konto.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

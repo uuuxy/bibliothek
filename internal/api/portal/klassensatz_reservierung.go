@@ -1,6 +1,8 @@
 package portal
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -42,9 +44,8 @@ func (t *Tueren) legeKlassensatzReservierungAn(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	claims, ok := auth.ClaimsAusKontext(r.Context())
+	kontoID, ok := kontoDerSitzung(w, r)
 	if !ok {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusUnauthorized, auth.MeldungNichtAngemeldet, nil)
 		return
 	}
 
@@ -75,7 +76,7 @@ func (t *Tueren) legeKlassensatzReservierungAn(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	id, neu, err := abfragen.LegeAn(ctx, req.TitelID, req.Klasse, req.Anzahl, leerAlsNil(req.Notiz), claims.KontoID, leerAlsNil(req.IdempotenzSchluessel))
+	id, neu, err := abfragen.LegeAn(ctx, req.TitelID, req.Klasse, req.Anzahl, leerAlsNil(req.Notiz), kontoID, leerAlsNil(req.IdempotenzSchluessel))
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return
@@ -90,13 +91,17 @@ func (t *Tueren) legeKlassensatzReservierungAn(w http.ResponseWriter, r *http.Re
 	tuer.AntworteJSON(w, http.StatusCreated, map[string]string{"id": id, "status": status})
 }
 
-// KlassensatzReservierungen liefert der Bibliothek alle Reservierungen: die offenen in der
-// Reihenfolge der Warteschlange, dahinter die erledigten.
+// KlassensatzReservierungen liefert der Bibliothek die Reservierungen aus den Bereichen des
+// angemeldeten Kontos: die offenen in der Reihenfolge der Warteschlange, dahinter die erledigten.
 // GET /api/reservierungen/klassensatz
 func (t *Tueren) KlassensatzReservierungen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		kontoID, ok := kontoDerSitzung(w, r)
+		if !ok {
+			return
+		}
 		abfragen := repository.NewReservierungsAbfragen(t.DB.Pool)
-		liste, err := abfragen.LadeAlle(r.Context())
+		liste, err := abfragen.LadeAlle(r.Context(), kontoID)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -111,13 +116,17 @@ func (t *Tueren) KlassensatzReservierungen() http.HandlerFunc {
 	}
 }
 
-// KlassensatzReservierungenAnzahl zählt die offenen Reservierungen für den Zähler am
-// Menüpunkt.
+// KlassensatzReservierungenAnzahl zählt die offenen Reservierungen aus den Bereichen des
+// angemeldeten Kontos für den Zähler am Menüpunkt.
 // GET /api/reservierungen/klassensatz/anzahl
 func (t *Tueren) KlassensatzReservierungenAnzahl() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		kontoID, ok := kontoDerSitzung(w, r)
+		if !ok {
+			return
+		}
 		abfragen := repository.NewReservierungsAbfragen(t.DB.Pool)
-		anzahl, err := abfragen.ZaehleOffene(r.Context())
+		anzahl, err := abfragen.ZaehleOffene(r.Context(), kontoID)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -150,13 +159,12 @@ func (t *Tueren) OffeneKlassensatzReservierungen() http.HandlerFunc {
 // GET /api/reservierungen/klassensatz/eigene, Muster und Recht wie GET /api/anliegen/eigene.
 func (t *Tueren) EigeneKlassensatzReservierungen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		claims, ok := auth.ClaimsAusKontext(r.Context())
+		kontoID, ok := kontoDerSitzung(w, r)
 		if !ok {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusUnauthorized, auth.MeldungNichtAngemeldet, nil)
 			return
 		}
 		abfragen := repository.NewReservierungsAbfragen(t.DB.Pool)
-		eigene, err := abfragen.LadeEigene(r.Context(), claims.KontoID)
+		eigene, err := abfragen.LadeEigene(r.Context(), kontoID)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -181,10 +189,16 @@ func (t *Tueren) KlassensatzReservierungErledigen() http.HandlerFunc {
 		if !ok {
 			return
 		}
+		kontoID, ok := kontoDerSitzung(w, r)
+		if !ok {
+			return
+		}
 
 		abfragen := repository.NewReservierungsAbfragen(t.DB.Pool)
-		erledigt, err := abfragen.Erledige(r.Context(), id, notiz)
-
+		erledigt, err := abfragen.Erledige(r.Context(), id, notiz, kontoID)
+		if antworteAufNichtZustaendig(w, err) {
+			return
+		}
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -194,26 +208,50 @@ func (t *Tueren) KlassensatzReservierungErledigen() http.HandlerFunc {
 			return
 		}
 
-		// Die Bereit-Mail ist das Signal an die Lehrkraft; einen Menüpunkt dafür gibt es nicht.
-		// Das Abschließen gilt, auch wenn der Versand scheitert: Die Antwort nennt den
-		// Ausgang, und die Oberfläche bittet dann, die Lehrkraft selbst zu benachrichtigen.
-		// Ohne Adresse am Konto geht keine Mail.
-		mailStatus := mailStatusKeineAdresse
-		if erledigt.AnfragendeMail != nil && repository.IstZustellbar(*erledigt.AnfragendeMail) {
-			mailStatus = mailStatusVersendet
-			if err := t.Post().Sende(r.Context(), mailservice.Nachricht{
-				An:      *erledigt.AnfragendeMail,
-				Betreff: fmt.Sprintf("Ihr Klassensatz liegt bereit: %s", erledigt.TitelName),
-				Text:    klassensatzBereitText(erledigt),
-				Art:     mailservice.MailartPortal,
-			}); err != nil {
-				slog.Error("Klassensatz-Bereit-Mail fehlgeschlagen", "empfaenger", *erledigt.AnfragendeMail, "fehler", err)
-				mailStatus = mailStatusFehlgeschlagen
-			}
-		}
-
-		tuer.AntworteJSON(w, http.StatusOK, map[string]string{"mail": mailStatus})
+		tuer.AntworteJSON(w, http.StatusOK, map[string]string{"mail": t.sendeBereitMail(r.Context(), erledigt)})
 	}
+}
+
+// sendeBereitMail schickt der Lehrkraft die Bereit-Mail und nennt den Ausgang. Sie ist das
+// Signal an die Lehrkraft; einen Menüpunkt dafür gibt es nicht. Das Abschließen gilt, auch wenn
+// der Versand scheitert: Die Antwort nennt den Ausgang, und die Oberfläche bittet dann, die
+// Lehrkraft selbst zu benachrichtigen. Ohne Adresse am Konto geht keine Mail.
+func (t *Tueren) sendeBereitMail(ctx context.Context, erledigt *repository.ErledigteReservierung) string {
+	if erledigt.AnfragendeMail == nil || !repository.IstZustellbar(*erledigt.AnfragendeMail) {
+		return mailStatusKeineAdresse
+	}
+	if err := t.Post().Sende(ctx, mailservice.Nachricht{
+		An:      *erledigt.AnfragendeMail,
+		Betreff: fmt.Sprintf("Ihr Klassensatz liegt bereit: %s", erledigt.TitelName),
+		Text:    klassensatzBereitText(erledigt),
+		Art:     mailservice.MailartPortal,
+	}); err != nil {
+		slog.Error("Klassensatz-Bereit-Mail fehlgeschlagen", "empfaenger", *erledigt.AnfragendeMail, "fehler", err)
+		return mailStatusFehlgeschlagen
+	}
+	return mailStatusVersendet
+}
+
+// kontoDerSitzung liefert das angemeldete Konto. Ohne Anmeldung ist die Antwort schon gegeben
+// (401).
+func kontoDerSitzung(w http.ResponseWriter, r *http.Request) (string, bool) {
+	claims, ok := auth.ClaimsAusKontext(r.Context())
+	if !ok {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusUnauthorized, auth.MeldungNichtAngemeldet, nil)
+		return "", false
+	}
+	return claims.KontoID, true
+}
+
+// antworteAufNichtZustaendig lehnt das Erledigen eines Eintrags außerhalb der Bereiche des Kontos
+// mit 403 und dem Weg zur Abhilfe ab; true, wenn die Antwort damit gegeben ist.
+func antworteAufNichtZustaendig(w http.ResponseWriter, err error) bool {
+	if !errors.Is(err, repository.ErrNichtZustaendig) {
+		return false
+	}
+	apierrors.AntworteFehlerMitMeldung(w, http.StatusForbidden, "Für diesen Bestand ist das Konto nicht zuständig. "+
+		"Das ändert unter Benutzer & Rechte, wer „Benutzer & Rechte verwalten“ darf.", err)
+	return true
 }
 
 // leseErledigtNotiz liest die freiwillige Notiz aus dem Rumpf. Ohne Rumpf ist sie leer; ein
