@@ -112,7 +112,7 @@ sperrt keinen Bestand):
        schon am Suchtreffer den Chip „… reserviert für …“ sowie „… vorgemerkt ·
        … rechnerisch frei“; reicht die Wunschanzahl nicht, steht die Warnung
        „Reicht aktuell nicht …“ im Formular **vor** dem Absenden.
-3. [ ] Bücher physisch bereitstellen und übergeben, dann **„Abschließen“**.
+3. [ ] Bücher physisch bereitstellen und übergeben, dann **„Bereitstellen“**.
 4. [ ] Reservierung verschwindet aus der offenen Liste; die zweite rückt nach vorn.
 5. [ ] Gegenprobe: die Ausleihe der Exemplare war die ganze Zeit möglich — es gab nie
        einen geblockten Bestand.

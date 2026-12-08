@@ -499,3 +499,36 @@ it('zeigt die Warteschlange am Treffer und nennt nach dem Absenden den Vorderman
 	// Die Bestätigung sagt, hinter wem der eigene Satz an der Reihe ist.
 	expect(await screen.findByText(/dein Satz ist nach 8a an der Reihe/)).toBeTruthy();
 });
+
+/**
+ * Reserviert eine zweite Lehrkraft denselben Titel fast gleichzeitig, kennt das Portal sie
+ * nicht: Die Warteschlange stammt vom Öffnen. Die Antwort des Servers nennt, wer beim Speichern
+ * davor stand, und die Bestätigung sagt, ob es danach noch reicht.
+ */
+it('nennt in der Bestätigung, wer laut Server davor steht und ob es reicht', async () => {
+	vi.mocked(apiFetch).mockImplementation(
+		/** @type {any} */ (
+			async (/** @type {string} */ url, /** @type {any} */ opts) => {
+				if (url.startsWith('/api/reservierungen/klassensatz/katalog')) return suchtreffer();
+				if (url.startsWith('/api/reservierungen/klassensatz/offen')) {
+					return { ok: true, json: async () => [] };
+				}
+				if (url === '/api/reservierungen/klassensatz' && opts?.method === 'POST') {
+					const davor = [
+						{ titel_id: 'titel-1', klasse: '7c', anzahl: 12, erstellt_am: '08.12.2026' }
+					];
+					return { ok: true, text: async () => '', json: async () => ({ id: 'neu', davor }) };
+				}
+				return { ok: true, text: async () => '', json: async () => ({}) };
+			}
+		)
+	);
+	const screen = render(KollegiumPortal, { konto: { klasse: '' } });
+	await sucheUndOeffneFormular(screen);
+
+	expect(
+		await screen.findByText(
+			'✓ Reservierungsanfrage gesendet, dein Satz ist nach 7c an der Reihe. Reicht aktuell nicht: 0 rechnerisch frei.'
+		)
+	).toBeTruthy();
+});

@@ -29,22 +29,22 @@ test('Klassensatz-Reservierung "erledigen"', async ({ page }) => {
 	await expect(page.getByText(`k8b${s}`).first()).toBeVisible();
 	await expect(page.getByText('25').first()).toBeVisible();
 
-	// 5. Reservierung abschließen
+	// 5. Klassensatz bereitstellen
 	const reservierungZeile = page
 		.locator('li')
 		.filter({ hasText: `E2E Klassensatz Buch ${s}` })
 		.first();
-	await reservierungZeile.getByRole('button', { name: 'Abschließen' }).click();
+	await reservierungZeile.getByRole('button', { name: 'Bereitstellen' }).click();
 
 	// Notizzeile (Migration 088): steht als eigenes <li> unter der Zeile, daher über die
 	// Seite gesucht, nicht in reservierungZeile.
 	const notizFeld = page.getByLabel('Notiz für die Bereit-Mail an die Lehrkraft');
 	await notizFeld.fill('24 von 25, eines fehlt noch');
-	await page.getByRole('button', { name: 'Abschließen & Mail senden' }).click();
+	await page.getByRole('button', { name: 'Bereitstellen & Mail senden' }).click();
 
 	// 6. Verifikation: Die Reservierung verlässt die offene Liste — sichtbar bleibt sie
-	//    (in „Zuletzt bereitgestellt", Schritt 7), aber ohne Abschließen-Knopf.
-	await expect(reservierungZeile.getByRole('button', { name: 'Abschließen' })).toHaveCount(0);
+	//    (in „Zuletzt bereitgestellt", Schritt 7), aber ohne Knopf „Bereitstellen“.
+	await expect(reservierungZeile.getByRole('button', { name: 'Bereitstellen' })).toHaveCount(0);
 	await expect
 		.poll(() =>
 			querySQL(`SELECT erledigt_notiz FROM klassensatz_reservierungen WHERE klasse = 'k8b${s}'`)
@@ -54,7 +54,8 @@ test('Klassensatz-Reservierung "erledigen"', async ({ page }) => {
 	// 7. Rückweg (31.08.2026): Die Zusage ist an der Theke nachschlagbar — „Zuletzt
 	//    bereitgestellt" zeigt die Zeile samt Notiz, ohne Reload. Vorher existierte die
 	//    Notiz nur in der Bereit-Mail; scheiterte die, war sie für immer unsichtbar.
-	await expect(page.getByText('Zuletzt bereitgestellt')).toBeVisible();
+	//    Der Abschnitt steht zugeklappt; ein Klick klappt ihn auf.
+	await page.getByRole('button', { name: /^Zuletzt bereitgestellt/ }).click();
 	// In der eigenen Zeile gesucht: Die Notiz ist fest, und ein abgebrochener Lauf lässt seine
 	// erledigte Reservierung bis zum nächsten Aufräumen in derselben Liste stehen.
 	const bereitgestellt = page
@@ -191,4 +192,6 @@ test('Klassensatz-Warteschlange: Reihenfolge und Regal-Blick im Erledigen-Tab', 
 	await expect(zeilen.nth(1)).toContainText(`k9b${s}`);
 	// Regal-Blick: ein Exemplar ist verliehen, zwei stehen im Regal.
 	await expect(zeilen.nth(0)).toContainText('2 verfügbar');
+	// Reservieren sperrt nichts: Der jüngeren Klasse bleibt, was die ältere übrig lässt.
+	await expect(zeilen.nth(1)).toContainText(`nur 0 frei nach k8a${s}`);
 });

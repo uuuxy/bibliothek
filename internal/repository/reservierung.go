@@ -184,8 +184,30 @@ func (a *ReservierungsAbfragen) LadeOffene(ctx context.Context) ([]OffeneReservi
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	return sammleOffene(rows)
+}
 
+// LadeVorgaenger liefert die offenen Reservierungen desselben Titels, die in der Warteschlange
+// vor der Reservierung id stehen, die älteste zuerst. Die Warteschlange im Portal kann älter
+// sein als die Anfrage; so erfährt die Lehrkraft beim Anlegen trotzdem, hinter wem sie steht.
+func (a *ReservierungsAbfragen) LadeVorgaenger(ctx context.Context, id string) ([]OffeneReservierung, error) {
+	rows, err := a.db.Query(ctx, `
+		SELECT k.titel_id, COALESCE(t.titel, ''), k.klasse, k.anzahl, k.erstellt_am
+		FROM klassensatz_reservierungen r
+		JOIN klassensatz_reservierungen k ON k.titel_id = r.titel_id
+		LEFT JOIN buecher_titel t ON t.id = k.titel_id
+		WHERE r.id = $1 AND k.erledigt = false AND k.erstellt_am < r.erstellt_am
+		ORDER BY k.erstellt_am ASC
+	`, id)
+	if err != nil {
+		return nil, err
+	}
+	return sammleOffene(rows)
+}
+
+// sammleOffene liest die Zeilen der Warteschlange; eine leere ist eine leere Liste, nicht null.
+func sammleOffene(rows pgx.Rows) ([]OffeneReservierung, error) {
+	defer rows.Close()
 	offene := []OffeneReservierung{}
 	for rows.Next() {
 		var o OffeneReservierung

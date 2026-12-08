@@ -139,7 +139,7 @@
 						meldung={meldung.form(titelId)}
 						warteschlange={listen.warteschlangeFuer(titelId)}
 						ontoggle={() => reserviereAmTreffer(titelId)}
-						onsenden={() => reservierung.senden(titelId)}
+						onsenden={() => reservierung.senden(titelId, book.verfuegbar)}
 						onmelden={() => meldeAmTreffer(titelId)}
 						onmeldungsenden={() => meldung.senden(titelId, book.titel ?? book.title ?? '')}
 						onmeldungabbrechen={() => meldung.schliesse(titelId)}
