@@ -99,7 +99,7 @@ rechnen identisches SQL.
 
 ---
 
-## 3. Klassensatz-Reservierungen „erledigen"
+## 3. Klassensatz-Reservierungen bereitstellen
 
 **Vorbereitung:** Eine echte Klassensatz-Anfrage einer Lehrkraft (oder testweise selbst eine anlegen).
 
@@ -118,7 +118,7 @@ sperrt keinen Bestand):
        einen geblockten Bestand.
 
 **Bestanden, wenn:** Ablauf für das Sekretariat ohne Rückfragen verständlich ist und der
-Bestand nach dem Erledigen stimmt.
+Bestand nach dem Bereitstellen stimmt.
 
 ---
 

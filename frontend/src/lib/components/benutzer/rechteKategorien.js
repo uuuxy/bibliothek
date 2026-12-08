@@ -137,7 +137,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'handle_requests',
 				label: 'Klassensätze und Meldungen erledigen',
-				desc: 'Klassensatz-Reservierungen abschließen und Meldungen der Lehrkräfte abhaken; die Lehrkraft bekommt dabei eine Mail. Die Listen zeigt „Bestellungen anzeigen“.'
+				desc: 'Klassensatz-Reservierungen bereitstellen und Meldungen der Lehrkräfte abhaken; die Lehrkraft bekommt dabei eine Mail. Die Listen zeigt „Bestellungen anzeigen“.'
 			},
 			{
 				key: 'view_graduates',

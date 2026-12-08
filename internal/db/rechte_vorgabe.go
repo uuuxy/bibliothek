@@ -72,7 +72,7 @@ var RechteVorgabe = []RechteEintrag{
 	// nicht von selbst die Ordnung des ganzen Bestands oder viele Titel auf einmal.
 	{"ADMIN", "edit_systematik", true},
 	{"ADMIN", "import_export_books", true},
-	// Klassensatz-Reservierungen abschließen und Meldungen der Lehrkräfte abhaken, aus
+	// Klassensatz-Reservierungen bereitstellen und Meldungen der Lehrkräfte abhaken, aus
 	// „Bestellungen verwalten“ hervorgegangen (sqlVererbeOhneMitarbeiter): Wer der Lehrkraft die
 	// Bereit-Mail schickt, bestellt deshalb nicht bei Händlern.
 	{"ADMIN", "handle_requests", true},
