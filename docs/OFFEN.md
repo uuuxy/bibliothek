@@ -141,6 +141,9 @@ Nur, was kein Test leisten kann.
   die Aufnahme `theke/b6.mjs` findet das Band nicht mehr. (5.240)
 - [x] Mitarbeiter sehen „System“ nicht: Systematik & Schlagworte, Listenimport und Export,
   LMF-Plan und LMF-Aktionen haben eigene Rechte, die sie ab Werk nicht haben. (5.241)
+- [ ] Bestellungen: „Liste drucken“ über Klassensatz-Reservierungen und Meldungen. (5.242)
+- [ ] Benutzer & Rechte: „Zuständig für“ am Konto; Klassensätze und Meldungen zeigen nur den
+  Bestand, für den das Konto zuständig ist. (5.243)
 
 ### Termin
 
@@ -232,6 +235,59 @@ Nächster Schritt: Die vorhandene Tür `nimmAusDemAbholfach` (bisher nur in den 
 (`frontend-hygiene-dateigroesse.test.js`) und wird vorher nach Thema geteilt. Test: Nach dem
 Löschen fehlt der Titel in `omniboxStore.abholbereit`; gehört die Vormerkung einem anderen Leser,
 bleibt der Hinweis.
+
+### 5.242 Klassensatz-Reservierungen und Meldungen drucken
+
+Wunsch der Bücherei, entschieden am 08.12.2026: je Liste ein Blatt mit allen offenen Einträgen in
+der Reihenfolge des Bildschirms, je Zeile ein Kästchen zum Abhaken mit dem Stift; gedruckt wird,
+was das Konto sieht. Die Blätter bauen `utils/klassensatzDruck.js` und `utils/meldungenDruck.js`
+auf `utils/listenDruck.js`, Wünsche unter eigener Überschrift.
+
+Nächster Schritt: Knopf „Liste drucken“ (`ui/Button` variant `secondary`, `Icon` `print`, wie in
+`inventur/FehlbestandBericht.svelte`) rechts im Kopf von `bestellungen/KlassensatzReservierungen.svelte`
+(über `reservierungen.offene`) und `bestellungen/AnliegenListe.svelte` (über `anliegen`), gesperrt
+ohne offene Einträge; ein blockiertes Fenster meldet `FENSTER_BLOCKIERT`. `AnliegenListe.svelte`
+hat 187 Zeilen (Kappe 200). Mitziehen: FACHKONZEPT 4.4 („Bewusst NICHT gebaut: … Packlisten“)
+und je eine Zeile „Liste drucken“ in `hilfe/text/bestellungen.txt`. M3, Buttons, Guidelines: „The
+outlined style is ideal for medium-emphasis buttons which contain actions that are important, but
+aren’t the primary action in a product.“
+
+### 5.243 „Zuständig für“: Klassensätze und Meldungen je Konto
+
+Entschieden am 08.12.2026: Am Konto legt der Admin fest, für welchen Bestand es
+Klassensatz-Reservierungen und Meldungen sieht, so wie in Googles Admin-Konsole die Rolle sagt,
+was jemand darf, und die Zuweisung, für welchen Teil („so they can perform management tasks for an
+organizational unit“, support.google.com/a/answer/6129577). Drei Kästchen, ab Werk alle an: Niemand
+wird beschnitten, und jede Schule teilt frei ein (Bücherei mit Oberstufe, nur Bücherei, alles an
+einem Ort). An dieser Schule meldet sich die Bücherei mit einer gemeinsamen Adresse an; die
+Mitarbeiter arbeiten in der Regel nicht in der LMF.
+
+Der Bereich eines Eintrags folgt aus dem Titel (`ist_lernmittel`, `jahrgang_von`, `jahrgang_bis`),
+nicht aus dem Standort: Der ist Freitext aus Littera, bei vielen Exemplaren leer, und unter dem
+Standort der Lernmittel stehen auch Titel der Oberstufe (lokal gemessen mit dem Littera-Paket vom
+04.12.2026).
+- Kein Lernmittel: Bibliotheksbücher.
+- Lernmittel ab Jahrgang 11: Oberstufe (Grenze wie `lmfLetzterJahrgangMittelstufe` in
+  `repository/lmf_stichtag.go`).
+- Lernmittel mit `COALESCE(jahrgang_bis, jahrgang_von) <= 10`: Lernmittel bis Jahrgang 10.
+- Ohne Jahrgang, über beide Stufen und Meldungen ohne Titel aus dem Katalog: sehen alle Konten.
+  Auf den Klassensatz-Regalen stehen fast nur Bibliotheksbücher.
+
+Nächster Schritt:
+- Migration: `benutzer.zustaendig text[]`, ab Werk `{buecherei,lernmittel,oberstufe}`, CHECK auf
+  diese Werte und mindestens einen.
+- Die vorhandene Tür erweitern: `PUT /api/benutzer/{id}` und `POST /api/benutzer` nehmen das Feld,
+  die Liste der Konten liefert es; `benutzer/KontoBearbeitenDialog.svelte` bekommt „Zuständig für“
+  mit drei `ui/Kaestchen`: „Bibliotheksbücher“, „Lernmittel bis Jahrgang 10“, „Lernmittel der
+  Oberstufe“. M3, Checkbox, Guidelines: „Use checkboxes to select multiple related options in a
+  list.“
+- Ein SQL-Ausdruck für den Bereich im Paket `repository`. Er filtert `GET
+  /api/reservierungen/klassensatz` (`LadeAlle`), `…/klassensatz/anzahl`, `GET /api/anliegen/offen`
+  und `…/anzahl` nach dem Konto der Sitzung; die beiden Türen `…/erledigen` lehnen einen Eintrag
+  außerhalb mit 403 und Grund ab. Die Warteschlange des Portals (`…/offen`, `…/eigene`) bleibt
+  ungefiltert.
+- Tests je Bereich und für die Fälle, die alle sehen; die Register der neuen Spalte früh mit der
+  ganzen Go-Suite; FACHKONZEPT 4.2, 4.4 und Rollen, Hilfe zu „Konto bearbeiten“, PII-Matrix.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
