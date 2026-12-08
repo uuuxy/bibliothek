@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, apiPost, csrfToken, uniqueSuffix, ADMIN_PASSWORD } from './helpers.js';
+import { uiLogin, apiPost, csrfToken, uniqueSuffix, ADMIN_PASSWORD, imFenster } from './helpers.js';
 
 /**
  * Inaktivitäts-Wächter am Live-Pfad.
@@ -123,6 +123,14 @@ test('Theke leert sich nach 5 Minuten, Sperrbildschirm nach 15, Passwort entsper
 	await zweiterTab.goto('/');
 	await expect(zweiterTab.getByTestId('sperrbildschirm')).toBeVisible();
 	await expect(zweiterTab.getByPlaceholder(/scannen/i)).toHaveCount(0);
+
+	// In einem niedrigen Fenster rollt die Karte wie ui/Dialog, statt oben und unten
+	// abgeschnitten zu werden: Sonst wäre „Abmelden“ nicht zu erreichen.
+	await zweiterTab.setViewportSize({ width: 1280, height: 260 });
+	expect(await imFenster(zweiterTab.getByTestId('sperrbildschirm').locator('form'))).toBe(true);
+	const anderePerson = zweiterTab.getByRole('button', { name: /Abmelden und als andere Person/ });
+	await anderePerson.scrollIntoViewIfNeeded();
+	expect(await imFenster(anderePerson), '„Abmelden“ im niedrigen Fenster').toBe(true);
 
 	// Passwort der angemeldeten Person (Mock-IMAP nimmt jedes) → wieder frei.
 	await page.locator('#sperre-passwort').fill(ADMIN_PASSWORD);

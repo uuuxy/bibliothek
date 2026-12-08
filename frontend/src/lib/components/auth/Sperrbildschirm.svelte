@@ -80,7 +80,7 @@
 >
 	<form
 		onsubmit={entsperren}
-		class="w-full max-w-sm rounded-3xl bg-surface-container-lowest border border-outline-variant p-8 flex flex-col items-center space-y-5 animate-fade-in"
+		class="w-full max-w-sm max-h-full overflow-y-auto rounded-3xl bg-surface-container-lowest border border-outline-variant p-8 flex flex-col items-center space-y-5 animate-fade-in"
 	>
 		<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center">
 			<Icon name="lock" groesse={24} class="text-on-secondary-container" />

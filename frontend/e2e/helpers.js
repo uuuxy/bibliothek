@@ -775,3 +775,14 @@ export async function bewegungVorbei(bereich) {
 		await Promise.all(laufend.map((a) => a.finished.catch(() => {})));
 	});
 }
+
+/**
+ * Ob ein Element senkrecht ganz im Fenster liegt. Ein Dialog, der höher ist als das Fenster, muss
+ * seinen Inhalt rollen; sonst liegen Titel oder Knöpfe außerhalb und sind nicht zu erreichen.
+ * @param {import('@playwright/test').Locator} l
+ */
+export async function imFenster(l) {
+	const b = await l.boundingBox();
+	const hoehe = l.page().viewportSize()?.height ?? 0;
+	return !!b && b.y >= 0 && b.y + b.height <= hoehe;
+}
