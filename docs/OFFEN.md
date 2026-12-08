@@ -146,6 +146,8 @@ Nur, was kein Test leisten kann.
   Bestand, für den das Konto zuständig ist. (5.243)
 - [ ] Dialoge: Ist der Inhalt höher als das Fenster, rollt er unter dem stehenden Titel; die
   Knöpfe rollen noch mit, Google heftet sie unten an. (5.244)
+- [ ] Dialoge: Eine Ablehnung des Servers steht als Band über dem Formular; Google will Fehler
+  eines Feldes am Feld und allgemeine Fehler als eigenen Dialog. (5.245)
 
 ### Termin
 
@@ -250,6 +252,21 @@ Fensterhöhe (867 px hoch).
 Nächster Schritt: `ui/Dialog` bekommt einen eigenen Platz für die Knöpfe (Snippet unter dem
 rollenden Inhalt); die Dialoge ziehen ihre Knopfzeile dorthin, zuerst „Benutzer anlegen“. Vorher
 Bilder.
+
+### 5.245 Dialoge: Meldungen des Servers am Feld oder als eigener Dialog
+
+M3, Dialogs, Guidelines, Error messages: „Errors about the dialog fields should always appear
+inline where they occur.“ und „General errors such as network issues preventing saving or
+submitting should appear in a basic dialog when the confirming action fails.“ Dialoge mit
+`ui/Dialog` zeigen eine Ablehnung des Servers als rotes Band über dem Formular (`role="alert"`,
+`bg-error-container`). In „Benutzer anlegen“ liegt es nach „Speichern“ bei 600 px Fensterhöhe
+199 px über dem Fenster (gemessen an der Wegwerf-Instanz): Ein Bildschirmleser liest es vor,
+sehen kann man es nicht. Was der Dialog selbst prüfen kann, steht schon am Feld, etwa „Mindestens
+einen Bereich wählen“ unter den Kästchen. Nachzählen:
+`grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
+
+Nächster Schritt: je Dialog die Meldungen des Servers sortieren, Fehler eines Feldes an dieses Feld
+(`ui/Feld` mit `ungueltig` und `hint`), allgemeine als Basic Dialog. Vorher Bilder.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

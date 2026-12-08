@@ -9,7 +9,7 @@
 //
 // Dieses Gate wurde vor dem ersten Fix ROT gesehen (09.09.2026).
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu, seedSQL, uniqueSuffix } from './helpers.js';
+import { uiLogin, gehZu, seedSQL, uniqueSuffix, imFenster } from './helpers.js';
 
 /** Liegt der Fokus innerhalb des Dialogs? */
 const fokusImDialog = (/** @type {import('@playwright/test').Page} */ page) =>
@@ -77,17 +77,48 @@ test.describe('Dialog höher als das Fenster', () => {
 		const dialog = page.getByRole('dialog');
 		const titel = dialog.getByRole('heading', { name: 'Benutzer anlegen' });
 		const speichern = dialog.getByRole('button', { name: 'Speichern' });
-		/** @param {import('@playwright/test').Locator} l */
-		const imFenster = async (l) => {
-			const b = await l.boundingBox();
-			return !!b && b.y >= 0 && b.y + b.height <= 600;
-		};
 
 		await expect(titel).toBeVisible();
 		expect(await imFenster(titel), 'Titel nach dem Öffnen').toBe(true);
 		await speichern.scrollIntoViewIfNeeded();
 		expect(await imFenster(speichern), 'Speichern nach dem Rollen').toBe(true);
 		expect(await imFenster(titel), 'Titel nach dem Rollen').toBe(true);
+	});
+
+	// Ohne Bereich sendet der Dialog nicht. Die Meldung steht an den Kästchen und kommt ins
+	// Fenster, auch wenn „Speichern“ ganz unten geklickt wurde (M3, Dialogs: „Errors about the
+	// dialog fields should always appear inline where they occur“).
+	test('ohne Bereich: Meldung unter den Kästchen im Fenster, nichts gesendet', async ({ page }) => {
+		await uiLogin(page);
+		await gehZu(page, '/berechtigungen');
+		await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
+		const dialog = page.getByRole('dialog');
+		await dialog.locator('#vorname').fill('Probe');
+		await dialog.locator('#nachname').fill('Bereich');
+		await dialog.locator('#email').fill(`probe-bereich-${uniqueSuffix()}@schule.example`);
+		for (const name of [
+			'Bibliotheksbücher',
+			'Lernmittel bis Jahrgang 10',
+			'Lernmittel der Oberstufe'
+		]) {
+			await dialog.getByRole('checkbox', { name }).uncheck();
+		}
+		/** @type {string[]} */
+		const gesendet = [];
+		page.on('request', (r) => {
+			if (r.method() !== 'GET' && new URL(r.url()).pathname.startsWith('/api/benutzer')) {
+				gesendet.push(`${r.method()} ${r.url()}`);
+			}
+		});
+		const speichern = dialog.getByRole('button', { name: 'Speichern' });
+		await speichern.scrollIntoViewIfNeeded();
+		await speichern.click();
+
+		const meldung = dialog.getByRole('alert');
+		await expect(meldung).toHaveText('Mindestens einen Bereich wählen');
+		await expect(dialog.getByRole('checkbox', { name: 'Bibliotheksbücher' })).toBeFocused();
+		expect(await imFenster(meldung), 'Meldung nach dem Klick').toBe(true);
+		expect(gesendet, 'ohne Bereich geht nichts an den Server').toEqual([]);
 	});
 });
 

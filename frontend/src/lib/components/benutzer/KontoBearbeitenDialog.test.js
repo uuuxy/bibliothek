@@ -80,14 +80,16 @@ describe('KontoBearbeitenDialog: Scan', () => {
 	});
 });
 
-// Die Rolle sagt, was ein Konto darf, „Zuständig für“, aus welchem Bestand es Klassensätze und
+// Die Rolle sagt, was ein Konto darf, die Bereiche, aus welchem Bestand es Klassensätze und
 // Meldungen sieht. Ab Werk alle drei, damit niemand etwas verliert.
-describe('KontoBearbeitenDialog: Zuständig für', () => {
+describe('KontoBearbeitenDialog: Bereiche', () => {
 	it('zeigt drei Bereiche, ab Werk alle angehakt', () => {
 		const s = zeige(leeresBenutzerFormular());
-		const kaestchen = within(s.getByRole('group', { name: 'Zuständig für' })).getAllByRole(
-			'checkbox'
-		);
+		const kaestchen = within(
+			s.getByRole('group', {
+				name: 'Sieht Klassensatz-Reservierungen und Meldungen für'
+			})
+		).getAllByRole('checkbox');
 		expect(kaestchen.map((k) => k.closest('label')?.textContent?.trim())).toEqual([
 			'Bibliotheksbücher',
 			'Lernmittel bis Jahrgang 10',

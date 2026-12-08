@@ -742,10 +742,12 @@ Schule — das ist eine Produktentscheidung.
 **„Zuständig für“ steht am Konto, nicht an der Rolle** (entschieden): Die Rolle
 sagt, was jemand darf; das Konto sagt, für welchen Bestand. So trennt auch Googles Admin-Konsole
 die Rolle von ihrer Zuweisung („so they can perform management tasks for an organizational unit“,
-support.google.com/a/answer/6129577). Drei Kästchen im Dialog „Konto bearbeiten“:
-Bibliotheksbücher, Lernmittel bis Jahrgang 10, Lernmittel der Oberstufe (`benutzer.zustaendig`,
-Migration 200). Ab Werk sind alle drei an, damit niemand beschnitten wird; jede Schule teilt
-selbst ein. Den Bereich eines Eintrags bestimmt der Titel, nicht der Standort: kein Lernmittel ist
+support.google.com/a/answer/6129577). Drei Kästchen im Dialog „Benutzer bearbeiten“ unter
+„Sieht Klassensatz-Reservierungen und Meldungen für“: Bibliotheksbücher, Lernmittel bis
+Jahrgang 10, Lernmittel der Oberstufe (`benutzer.zustaendig`, Migration 200). Ab Werk sind alle
+drei an, damit niemand beschnitten wird; jede Schule teilt selbst ein. Eines bleibt mindestens
+an: Ohne Bereich sendet der Dialog nicht und sagt es unter den Kästchen, und der Server lehnt
+eine leere Liste ab. Den Bereich eines Eintrags bestimmt der Titel, nicht der Standort: kein Lernmittel ist
 Bibliotheksbuch, ein Lernmittel ab Jahrgang 11 (`lmfLetzterJahrgangMittelstufe`) Oberstufe, eines
 bis Jahrgang 10 Lernmittel bis 10. Ein Lernmittel ohne Jahrgang oder über beide Stufen und eine
 Meldung ohne Titel sehen alle Konten. Es filtert die Klassensatz-Reservierungen und Meldungen der
