@@ -132,7 +132,12 @@ export const rechteBeschreibungen = [
 			{
 				key: 'create_orders',
 				label: 'Bestellungen verwalten',
-				desc: 'Bestellungen anlegen, bestätigen und Lieferungen einbuchen; Titel per ISBN anlegen und Signatur setzen; Lieferanten pflegen; Reservierungen und Anliegen erledigen'
+				desc: 'Bestellungen anlegen, bestätigen und Lieferungen einbuchen; Titel per ISBN anlegen und Signatur setzen; Lieferanten pflegen'
+			},
+			{
+				key: 'handle_requests',
+				label: 'Klassensätze und Meldungen erledigen',
+				desc: 'Klassensatz-Reservierungen abschließen und Meldungen der Lehrkräfte abhaken; die Lehrkraft bekommt dabei eine Mail. Die Listen zeigt „Bestellungen anzeigen“.'
 			},
 			{
 				key: 'view_graduates',

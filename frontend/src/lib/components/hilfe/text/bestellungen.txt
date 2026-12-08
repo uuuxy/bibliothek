@@ -55,7 +55,7 @@
 - Titelsatz öffnen: Öffnet den Titel. {view_books}
 - Etiketten nachdrucken: Die Zahl der fehlenden Etiketten führt ins Druck-Center. {edit_books}
 - Zurück zur Bestellhistorie: Der Pfeil oben links.
-## Klassensatz-Reservierungen | Bestellungen › Klassensatz-Reservierungen | view_orders+create_orders
+## Klassensatz-Reservierungen | Bestellungen › Klassensatz-Reservierungen | view_orders+handle_requests
 ~ Reservierung, Lehrer, Klassensatz bereitstellen
 > Was Lehrkräfte reserviert haben, die älteste zuerst. Reservieren sperrt keinen Bestand.
 @ klick abschliessen
@@ -63,7 +63,7 @@
 2. Schreib, wenn nötig, eine Notiz für die Mail.
 3. Klick auf „Abschließen & Mail senden“. Die Lehrkraft bekommt die Mail.
 * Unter „Zuletzt bereitgestellt“ stehen die abgeschlossenen.
-## Meldungen der Lehrkräfte | Bestellungen › Meldungen | view_orders+create_orders
+## Meldungen der Lehrkräfte | Bestellungen › Meldungen | view_orders+handle_requests
 ~ Wunsch, Problem, Anliegen, Beschwerde
 @ klick abhaken
 1. Klick auf „Abhaken“.

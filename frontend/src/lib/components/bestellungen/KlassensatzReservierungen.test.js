@@ -18,7 +18,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 // Klassensätze sind Unterrichtsvorbereitung — wer hier wartet, wartet auf Bücher für
 // eine Stunde mit Termin.
 
-// Die Knöpfe stehen nur mit dem Recht create_orders da (wie die Tür es verlangt).
+// Die Knöpfe stehen nur mit dem Recht handle_requests da (wie die Tür es verlangt).
 beforeEach(() => {
 	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
 });
@@ -190,13 +190,16 @@ describe('KlassensatzReservierungen: Abschließen', () => {
 	});
 });
 
-// Ohne das Recht create_orders lehnt die Tür das Abschließen mit 403 ab; der Knopf steht nicht da.
-describe('KlassensatzReservierungen: ohne Recht zu bestellen', () => {
-	it('zeigt die Reservierung, aber kein „Abschließen“', async () => {
-		authStore.currentUser = /** @type {any} */ ({
-			rolle: 'mitarbeiter',
-			permissions: ['view_orders']
-		});
+// Die Tür verlangt handle_requests, nicht „Bestellungen verwalten“: Ohne das Recht lehnte sie das
+// Abschließen mit 403 ab, und der Knopf steht nicht da; mit ihm steht er da, auch ohne bestellen zu
+// dürfen.
+describe('KlassensatzReservierungen: Recht zum Erledigen', () => {
+	it.each([
+		[['view_orders'], false],
+		[['view_orders', 'create_orders'], false],
+		[['view_orders', 'handle_requests'], true]
+	])('mit %j steht „Abschließen“ da: %s', async (permissions, da) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
 		vi.mocked(apiFetch).mockReset();
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
@@ -217,7 +220,7 @@ describe('KlassensatzReservierungen: ohne Recht zu bestellen', () => {
 		);
 		const screen = render(KlassensatzReservierungen);
 		expect(await screen.findByText('Natura 7')).toBeTruthy();
-		expect(screen.queryByRole('button', { name: 'Abschließen' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Abschließen' }) !== null).toBe(da);
 	});
 });
 

@@ -249,3 +249,70 @@ func TestRechteVererbung_OhneMitarbeiter(t *testing.T) {
 		}
 	}
 }
+
+// handle_requests erbt beim Update den Wert von create_orders, aus dem es hervorging. Nur die
+// Mitarbeiter bekommen es aus der Vorgabe, auch wo der Admin ihnen create_orders genommen hat, und
+// nimmt er es ihnen danach, gibt es der nächste Start nicht zurück.
+func TestRechteVererbung_Erledigen(t *testing.T) {
+	pool := pgTestPool(t)
+	ctx := context.Background()
+	d := &Verbindung{Pool: pool}
+	setze := func() {
+		if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission IN ('handle_requests', 'create_orders')`); err != nil {
+			t.Fatalf("Rechte entfernen: %v", err)
+		}
+		if err := d.SchreibeRechteVorgabe(ctx); err != nil {
+			t.Fatalf("SchreibeRechteVorgabe: %v", err)
+		}
+	}
+	setze()
+	t.Cleanup(setze)
+	allowed := func(role string) bool {
+		var v bool
+		if err := pool.QueryRow(ctx,
+			`SELECT allowed FROM role_permissions WHERE role = $1 AND permission = 'handle_requests'`, role).Scan(&v); err != nil {
+			t.Fatalf("%s/handle_requests fehlt: %v", role, err)
+		}
+		return v
+	}
+
+	// Frische Anlage: alle außer Kollegium und Helfer.
+	for rolle, soll := range map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": true, "KOLLEGIUM": false, "HELFER": false} {
+		if allowed(rolle) != soll {
+			t.Errorf("frische Anlage: %s/handle_requests = %v, Vorgabe %v", rolle, allowed(rolle), soll)
+		}
+	}
+
+	// Eine Anlage vor der Aufteilung: Leitung und Mitarbeitern ist create_orders genommen, dem
+	// Helfer gegeben; die Zeilen des neuen Rechts fehlen noch.
+	if _, err := pool.Exec(ctx, `UPDATE role_permissions SET allowed = (role = 'HELFER')
+		WHERE role IN ('LEITUNG', 'HELFER', 'MITARBEITER') AND permission = 'create_orders'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = 'handle_requests'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SchreibeRechteVorgabe(ctx); err != nil {
+		t.Fatalf("SchreibeRechteVorgabe (Update): %v", err)
+	}
+	if allowed("LEITUNG") {
+		t.Error("LEITUNG hatte create_orders nicht und darf nach dem Update Klassensätze und Meldungen erledigen")
+	}
+	if !allowed("HELFER") {
+		t.Error("HELFER hatte create_orders und verliert nach dem Update das Erledigen")
+	}
+	if !allowed("MITARBEITER") {
+		t.Error("MITARBEITER ohne create_orders bekommt das Erledigen nicht aus der Vorgabe")
+	}
+
+	// Nimmt der Admin es den Mitarbeitern, gibt es der nächste Start nicht zurück.
+	if _, err := pool.Exec(ctx, `UPDATE role_permissions SET allowed = false WHERE role = 'MITARBEITER' AND permission = 'handle_requests'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SchreibeRechteVorgabe(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if allowed("MITARBEITER") {
+		t.Error("ein Start gibt den Mitarbeitern das Erledigen zurück, das der Admin ihnen genommen hat")
+	}
+}

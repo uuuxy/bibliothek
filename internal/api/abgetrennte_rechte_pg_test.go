@@ -15,10 +15,11 @@ import (
 	"bibliothek/internal/tuertest"
 )
 
-// Die Türen, die aus „Medienkatalog bearbeiten“ und „Ausleihen verlängern“ herausgelöst sind, öffnet
-// nur ihr eigenes Recht: Mit dem alten allein antworten sie 403 wegen des Rechts, mit dem neuen
-// nicht. Die Anfragen tragen einen leeren Rumpf; mit dem Recht scheitern die schreibenden an der
-// Prüfung des Inhalts (400), geschrieben wird nichts.
+// Die Türen, die aus „Medienkatalog bearbeiten“, „Ausleihen verlängern“ und „Bestellungen
+// verwalten“ herausgelöst sind, öffnet nur ihr eigenes Recht: Mit dem alten allein antworten sie 403
+// wegen des Rechts, mit dem neuen nicht. Die Anfragen tragen einen leeren Rumpf; mit dem Recht
+// scheitern die schreibenden an der Prüfung des Inhalts (400) oder an der unbekannten Kennung
+// (404), geschrieben wird nichts.
 func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
@@ -64,6 +65,7 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		return rec
 	}
 
+	const keineKennung = "00000000-0000-0000-0000-000000000000"
 	faelle := []struct {
 		methode, pfad, alt, neu string
 		mitNeu                  int
@@ -76,6 +78,8 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodPost, "/api/systematics", "edit_books", "edit_systematik", http.StatusBadRequest},
 		{http.MethodGet, "/api/admin/books/export", "edit_books", "import_export_books", http.StatusOK},
 		{http.MethodPost, "/api/books/import", "edit_books", "import_export_books", http.StatusBadRequest},
+		{http.MethodPut, "/api/reservierungen/klassensatz/" + keineKennung + "/erledigen", "create_orders", "handle_requests", http.StatusNotFound},
+		{http.MethodPut, "/api/anliegen/" + keineKennung + "/erledigen", "create_orders", "handle_requests", http.StatusNotFound},
 	}
 	for _, f := range faelle {
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, f.alt)
