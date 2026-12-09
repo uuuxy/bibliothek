@@ -8,7 +8,8 @@
 	 * Google Tasks: Offen zu sehen ist nur, was zu tun ist; nachgeschlagen wird mit einem Klick.
 	 *
 	 * @typedef {{ id: string, titel_name: string, isbn?: string, cover_url?: string,
-	 *   klasse: string, anzahl: number, erledigt_notiz?: string, erledigt_am?: string }} Erledigte
+	 *   klasse: string, anzahl: number, angefordert_von?: string, erledigt_notiz?: string,
+	 *   erledigt_am?: string }} Erledigte
 	 */
 	import BuchZeile from '../ui/BuchZeile.svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -50,7 +51,11 @@
 						coverUrl={r.cover_url}
 						isbn={r.isbn}
 						klasse={r.klasse}
-						neben={[r.erledigt_am, r.erledigt_notiz && `Notiz: „${r.erledigt_notiz}"`]
+						neben={[
+							r.angefordert_von,
+							r.erledigt_am,
+							r.erledigt_notiz && `Notiz: „${r.erledigt_notiz}"`
+						]
 							.filter(Boolean)
 							.join(' · ')}
 						anzahl={r.anzahl}
