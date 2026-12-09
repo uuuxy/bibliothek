@@ -122,4 +122,26 @@ describe('MahnwesenTabelle: Haken nach „Auswahl aufheben“', () => {
 			mahnwesenStore.waehleKeine();
 		}
 	});
+
+	// Über einer Suche ohne Treffer wählte der Kopf keine Zeile, behielt aber seinen Haken, auch
+	// nachdem die Suche wieder Zeilen zeigte. Gesperrt nimmt der Browser keinen Klick an (jsdom
+	// schaltet ihn bei fireEvent trotzdem um, deshalb prüft der Test die Sperre).
+	it('ist über einer Suche ohne Treffer gesperrt', async () => {
+		const liste = render(MahnwesenTabelle);
+		const kopf = /** @type {HTMLInputElement} */ (
+			liste.getByLabelText('Alle überfälligen Schüler auswählen')
+		);
+		try {
+			mahnwesenStore.suche = 'niemand';
+			await tick();
+			expect(kopf.disabled).toBe(true);
+			mahnwesenStore.suche = '';
+			await tick();
+			expect(kopf.disabled).toBe(false);
+			expect(kopf.checked, 'der Kopf blieb angehakt').toBe(false);
+		} finally {
+			mahnwesenStore.suche = '';
+			mahnwesenStore.waehleKeine();
+		}
+	});
 });
