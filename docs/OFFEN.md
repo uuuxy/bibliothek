@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 08.12.2026
+Stand: 09.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -159,6 +159,18 @@ Nur, was kein Test leisten kann.
   Liste liefert ihn schon (`angefordert_von`). (5.249)
 - [ ] Klassensatz für einen nur bestellten Titel: Das Portal bietet die Reservierung an, der
   Server lehnt sie ab. Deine Entscheidung steht aus. (5.250)
+- [ ] Druck-Center › Fehlende Etiketten: Die Kopfzeile der Tabelle bleibt beim Rollen nicht oben
+  stehen. (5.251)
+- [ ] Datenverwaltung › Listenimport: Der Hinweis unter der Überschrift hat drei Sätze statt
+  einem. (5.252)
+- [ ] Etiketten-Nachdruck: Eine Suche behält die Auswahl, der Wechsel der Stufe leert sie. Eine
+  Regel für alle Listen mit Auswahlleiste festlegen. (5.253)
+- [ ] Wareneingang: Der Kopf einer Lieferung steht 24 px vom Rand, die Zellen darunter 16 px.
+  (5.254)
+- [ ] Hinweise „… braucht das Recht …“: Kein Test hält die genannten Namen gegen die Liste der
+  Rechte. (5.255)
+- [ ] Inventur › Fehlbestand: Scheitert „als gefunden markieren“, kommt die Fehlermeldung, das
+  Kästchen bleibt aber angehakt. (5.256)
 
 ### Termin
 
@@ -302,6 +314,52 @@ Frage: Soll eine Lehrkraft einen Klassensatz auch für bestellte, noch nicht gel
 reservieren können? Empfehlung ja: Die Obergrenze zählt Regal und Bestelltes, die Liste der
 Bücherei zeigt weiter rot „nur 0 verfügbar“, bis die Bücher da sind. Bei nein bietet das Portal an
 einem nur bestellten Titel keinen Knopf an und sagt, dass Reservieren mit der Lieferung geht.
+
+### 5.251 Fehlende Etiketten: Die Kopfzeile haftet nicht
+
+`etiketten/EtikettenListe.svelte` legt `<Tabelle sticky>` in einen Behälter mit `overflow-x-auto`.
+Damit hat er auch senkrecht eigenen Überlauf (CSS: `overflow-y` wird `auto`, sobald `overflow-x`
+nicht `visible` ist), rollt aber nicht selbst; die Kopfzeile haftet an ihm statt am Hauptbereich.
+Dieselbe Form wie bei der Auswahlleiste des Druck-Centers ([sweeps.md](sweeps.md), Zeile Toolbars).
+
+Nächster Schritt: den waagerechten Überlauf ohne eigenen Behälter lösen und bei 400 px Breite
+nachmessen; vorher Bilder.
+
+### 5.252 Listenimport: Hinweis in drei Sätzen
+
+`admin/ListenImport.svelte`, unter „Listenimport nach ISBN und Stückzahl“: Spalten und Pflichtfeld,
+Erkennung ohne Kopfzeile, was je Zeile entsteht. Die Hinweiszeile hat einen Satz (CLAUDE.md 1);
+der Rest gehört in die Hilfe, wie bei den acht Hinweisen in 05491210e.
+
+### 5.253 Etiketten-Nachdruck: Auswahl bei Suche und Stufe
+
+`etiketten/EtikettenNachdruck.svelte`: Nach einer Suche bleibt die Auswahl der Zeilen, die noch zu
+sehen sind (`laden()`, `gewaehlt.filter`); der Wechsel der Stufe (offen, erledigt, alle) leert sie
+(`stufeWechseln`). Zwei Regeln in einer Liste.
+
+Nächster Schritt: nachlesen, was Google zur Auswahl bei neuer Suche vorgibt, dann eine Regel für
+alle Listen mit `ui/AuswahlLeiste`.
+
+### 5.254 Wareneingang: Kopf der Lieferung eingerückt
+
+`bestellungen/WareneingangTabelle.svelte`: Der haftende Kopf je Lieferung (Händler, Stand,
+„Bestellt am“) hat `px-6`, also 24 px; die Zellen der Tabelle darunter haben 16 px
+(`ui/Tabelle.svelte`, `padding: 0 1rem`).
+
+### 5.255 Rechte-Namen in Hinweisen ohne Test
+
+Hinweise der Form „… braucht das Recht „…““ nennen ein Recht mit seinem Namen aus
+`benutzer/rechteKategorien.js` und `benutzer/rechteAdministration.js`. Heute steht jeder der sechs
+genannten Namen dort. Ein Test, der das festhält, fehlt; ändert sich ein Name, nennt der Hinweis
+still den alten. Nachzählen: `grep -rn 'braucht das Recht' frontend/src | grep -v '\.test\.'`.
+
+### 5.256 Fehlbestand: Haken nach gescheitertem Fund
+
+`inventur/FehlbestandBericht.svelte`: Das Kästchen „als gefunden markieren“ trägt `checked={false}`
+und ruft beim Klick `gefunden()`. Scheitert der Aufruf, meldet `useFehlbestand.svelte.js` „Fund
+konnte nicht verbucht werden“; der Wert `checked` ändert sich nicht, Svelte nimmt den Haken des
+Browsers darum nicht zurück. Die Zeile zeigt ein angehaktes Kästchen für ein Buch, das weiter
+fehlt.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
