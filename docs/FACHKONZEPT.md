@@ -780,7 +780,9 @@ die Liste dahinter lädt neu, weil der Server ohne Antwort schon gewirkt haben k
 Error messages). Kommt die Antwort erst, wenn das Formular zu ist oder ein anderes Konto zeigt,
 schließt sie nichts und setzt keinen Satz an dessen Felder: Eine abgelehnte Angabe steht dann mit
 dem Namen des Kontos über der Liste, wie nach dem Löschen; sonst nennt „Nicht gespeichert“ das
-Konto, und „Erneut versuchen“ schickt, was gesendet war.
+Konto, und „Erneut versuchen“ schickt, was gesendet war. Scheitert das Löschen eines Kontos,
+solange die Rückfrage offen ist, nennt der Dialog „Nicht gelöscht“ den Grund, etwa offene
+Ausleihen im Handapparat, und „Erneut versuchen“ löscht noch einmal.
 
 ### 12.3. Leserdatei: eine Tabelle, sieben Arten (Migration 123–125)
 
@@ -843,6 +845,13 @@ entsteht eine Zugangsanfrage wie bei der Selbstanmeldung. Die Adresse steht dabe
 EINER Stelle, am Konto (`benutzer.email`, `UNIQUE lower(email)`) — eine zweite Spalte an der
 Leserzeile gibt es bewusst nicht. Die Akte liest sie vom Konto; fehlt sie, lässt sie sich dort
 nachtragen, ändern lässt sie sich nur in „Benutzer & Rechte" (`internal/api/leser/leser_schul_email.go`).
+
+**Lehnt der Server beim Anlegen eines Lesers eine Angabe ab, steht sein Satz an ihrem Feld** wie
+bei den Konten (§12.2): eine ungültige, fremde oder schon vergebene Schul-E-Mail, eine vergebene
+Ausweisnummer oder die Nummer eines Buchs, Klasse und Geburtsdatum (`feld` in der Antwort). Was
+fehlt, steht nach „Speichern“ an jedem Feld auf einmal. Ein Doppeleintrag (beim Schüler Name und
+Geburtsdatum, beim Kollegium der Name) betrifft kein Feld allein; ihn meldet wie jeden anderen
+Fehler der Dialog „Nicht angelegt“ mit „Erneut versuchen“.
 
 **Ausweise:** Alle Leser ziehen ihre Nummer aus einem Nummernkreis, und
 alle neuen Nummern tragen die Vorsilbe `A-` (§1). Eine `A-`-Nummer vergibt das Programm nur

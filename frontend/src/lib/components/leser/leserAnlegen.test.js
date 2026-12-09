@@ -1,12 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, fireEvent } from '@testing-library/svelte';
+import { render, fireEvent, waitFor } from '@testing-library/svelte';
 
-vi.mock('../../apiFetch.js', () => ({
+// importOriginal: Die Ablehnung des Servers liest das echte leseApiFehlerMitDaten.
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
 	apiClient: { post: vi.fn() },
 	apiFetch: vi.fn()
 }));
 
 import { apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import LeserAnlegenDialog from './LeserAnlegenDialog.svelte';
 
 // „Neuen Leser anlegen" fragt zuerst nach der Art, und an ihr hängt, WAS hinausgeht.
@@ -25,8 +28,17 @@ async function waehleArt(screen, wort) {
 	await fireEvent.click(screen.getByRole('option', { name: wort }));
 }
 
+/** Eine Ablehnung des Servers, wie apierrors sie schreibt. @param {number} status @param {object} rumpf */
+const ablehnung = (status, rumpf) =>
+	/** @type {any} */ ({ ok: false, status, text: async () => JSON.stringify(rumpf) });
+
+/** Der Satz unter einem Feld. @param {HTMLElement} feld */
+const satzAm = (feld) =>
+	document.getElementById(String(feld.getAttribute('aria-describedby')))?.textContent;
+
 describe('Neuen Leser anlegen', () => {
 	beforeEach(() => {
+		bestaetigungStore.antworten(null);
 		vi.mocked(apiClient.post).mockReset();
 		vi.mocked(apiClient.post).mockResolvedValue(
 			/** @type {any} */ ({ ok: true, json: async () => ({ status: 'success' }) })
@@ -118,8 +130,14 @@ describe('Neuen Leser anlegen', () => {
 		const screen = await anlegen('schueler');
 		expect(vi.mocked(apiClient.post)).not.toHaveBeenCalled();
 
+		// M3, Dialogs: „Show all errors on the page at once so people can fix everything before
+		// trying again.“
+		expect(screen.container.textContent ?? '').toContain('Bitte eine Klasse wählen');
+		expect(screen.container.textContent ?? '').toContain('Geburtsdatum fehlt');
+
 		await fireEvent.click(screen.getByRole('combobox', { name: 'Klasse' }));
 		await fireEvent.click(screen.getByRole('option', { name: '07A' }));
+		expect(screen.container.textContent ?? '').not.toContain('Bitte eine Klasse wählen');
 		await fireEvent.click(screen.getByText('Speichern'));
 		expect(vi.mocked(apiClient.post)).not.toHaveBeenCalled();
 		expect(screen.container.textContent ?? '').toContain('Geburtsdatum fehlt');
@@ -150,13 +168,70 @@ describe('Neuen Leser anlegen', () => {
 		expect(screen.container.textContent ?? '').toContain('Schul-E-Mail-Adresse fehlt');
 	});
 
-	// Die Namen prüft an dieser Tür nur der Dialog: pruefeLeserAngaben im Backend fragt nach Art,
-	// Klasse und E-Mail, und die Datenbank nimmt einen leeren Text.
+	// M3, Text fields: „replace supporting text with error text“. Der Satz steht am leeren Feld,
+	// und der Fokus geht dorthin.
 	it('lässt niemanden ohne Nachnamen los, auch wenn der Vorname dasteht', async () => {
 		const screen = await anlegen('lehrkraft', 'Katrin', '');
+		const nachname = screen.getByLabelText('Nachname*');
 
 		expect(vi.mocked(apiClient.post)).not.toHaveBeenCalled();
-		expect(screen.container.textContent ?? '').toContain('Vorname und Nachname sind Pflichtfelder');
+		expect(nachname.getAttribute('aria-invalid')).toBe('true');
+		expect(satzAm(nachname)).toBe('Bitte einen Nachnamen eintragen');
+		expect(screen.getByLabelText('Vorname*').getAttribute('aria-invalid')).toBeNull();
+		await waitFor(() => expect(document.activeElement).toBe(nachname));
+	});
+
+	// M3, Dialogs: „Errors about the dialog fields should always appear inline where they occur.“
+	it('stellt eine Ablehnung des Servers an ihr Feld, bis sich die Angabe ändert', async () => {
+		const satz = 'Die Ausweisnummer L-7 trägt bereits eine andere Person';
+		vi.mocked(apiClient.post).mockResolvedValue(
+			ablehnung(409, { error: satz, feld: 'barcode_id' })
+		);
+		const screen = render(LeserAnlegenDialog, {
+			open: true,
+			klassen: [],
+			onclose: vi.fn(),
+			onsuccess: vi.fn()
+		});
+		await waehleArt(screen, 'Lehrkraft');
+		await fireEvent.input(screen.getByLabelText('Vorname*'), { target: { value: 'Katrin' } });
+		await fireEvent.input(screen.getByLabelText('Nachname*'), { target: { value: 'Wendland' } });
+		await fireEvent.input(screen.getByLabelText('Schul-E-Mail*'), {
+			target: { value: 'katrin.wendland@schule.invalid' }
+		});
+		const ausweis = screen.getByLabelText('Ausweisnummer');
+		await fireEvent.input(ausweis, { target: { value: 'L-7' } });
+		await fireEvent.click(screen.getByText('Speichern'));
+
+		await waitFor(() => expect(ausweis.getAttribute('aria-invalid')).toBe('true'));
+		expect(satzAm(ausweis)).toBe(satz);
+		await waitFor(() => expect(document.activeElement).toBe(ausweis));
+		expect(bestaetigungStore.anfrage).toBeNull();
+
+		await fireEvent.input(ausweis, { target: { value: 'L-8' } });
+		expect(screen.queryByText(satz)).toBeNull();
+		expect(ausweis.getAttribute('aria-invalid')).toBeNull();
+	});
+
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“ Ein Doppeleintrag betrifft
+	// mehrere Felder, keins allein.
+	it('nennt einen Doppeleintrag im Dialog „Nicht angelegt“ und sendet auf Wunsch noch einmal', async () => {
+		const satz = 'Achtung: Unter diesem Namen steht bereits ein Leser in der Leserdatei.';
+		vi.mocked(apiClient.post).mockResolvedValue(ablehnung(409, { error: satz }));
+		const screen = await anlegen('lehrkraft');
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht angelegt'));
+		expect(bestaetigungStore.anfrage?.text).toBe(satz);
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(screen.getByLabelText('Nachname*')).toHaveProperty('value', 'Wendland');
+
+		vi.mocked(apiClient.post).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ status: 'success' }) })
+		);
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(vi.mocked(apiClient.post)).toHaveBeenCalledTimes(2));
 	});
 
 	// UMGEKEHRT seit dem 16.09.2026 : Aus der Schul-E-Mail entsteht der Zugang gleich

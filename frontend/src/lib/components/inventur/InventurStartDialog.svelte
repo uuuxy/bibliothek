@@ -19,6 +19,7 @@
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import { signaturVorschlaege } from '../../utils/signaturen.js';
 	import { anzahlText } from '../../utils/format.js';
+	import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
 
 	const KLASSEN = [
 		{ value: '', label: 'Alle Klassen' },
@@ -67,6 +68,13 @@
 		} finally {
 			startet = false;
 		}
+		// Bleibt der Dialog nach einem gescheiterten Start offen, sagt es ein eigener Dialog darüber,
+		// M3 Dialogs: „General errors such as network issues preventing saving or submitting should
+		// appear in a basic dialog when the confirming action fails.“ Das Band der Seite leert sich.
+		const satz = ablauf.fehler;
+		if (!open || !satz) return;
+		ablauf.leereFehler();
+		if ((await nichtGespeichert(satz, 'Nicht gestartet')) && open) starte();
 	}
 
 	// Fach und Klasse sind eine Auswahl: Ohne eins von beiden ist beim Filter keine Wahl
@@ -161,10 +169,6 @@
 					<Select id="inventur-klasse" bind:value={ablauf.gewaehlterJahrgang} options={KLASSEN} />
 				</div>
 			</div>
-		{/if}
-
-		{#if ablauf.fehler}
-			<p class="text-sm text-error" role="alert">{ablauf.fehler}</p>
 		{/if}
 
 		<div class="flex justify-end gap-2 pt-2">

@@ -11,14 +11,14 @@
 <script>
 	import Dialog from '../ui/Dialog.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
-	import { apiClient, leseApiFehler } from '../../apiFetch.js';
+	import { tick } from 'svelte';
+	import { apiClient, leseApiFehlerMitDaten } from '../../apiFetch.js';
 	import Button from '../ui/Button.svelte';
 	import SchuelerEingabeFelder from './SchuelerEingabeFelder.svelte';
 	import LeserArtWahl from './LeserArtWahl.svelte';
 	import KollegiumEingabeFelder from './KollegiumEingabeFelder.svelte';
 	import { leserArtText, istKollegium, artMitKonto } from './leserArt.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
-	import Icon from '../ui/Icon.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	let { open = false, klassen = [], klassenFehler = '', onclose, onsuccess } = $props();
@@ -30,9 +30,15 @@
 	let newBarcode = $state('');
 	let newGeburtsdatum = $state('');
 	let newEmail = $state('');
-	let fehler = $state('');
-	let duplicateConflict = $state('');
 	let speichert = $state(false);
+	// Was fehlt, steht nach „Speichern“ an jedem Feld auf einmal, eine Ablehnung des Servers an
+	// ihrem Feld, bis sich die Angabe ändert (M3 Dialogs: „Errors about the dialog fields should
+	// always appear inline where they occur“, „Show all errors on the page at once“).
+	let verlangt = $state(false);
+	/** @type {{ feld: string, meldung: string, wert: string } | null} */
+	let feldFehler = $state(null);
+	/** @type {HTMLElement | undefined} */
+	let felder = $state();
 
 	const kollege = $derived(istKollegium({ art }));
 	// Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal" und deshalb keine
@@ -50,39 +56,68 @@
 			newBarcode = '';
 			newGeburtsdatum = '';
 			newEmail = '';
-			fehler = '';
-			duplicateConflict = '';
+			verlangt = false;
+			feldFehler = null;
 		}
 	});
 
-	/** Die Pflichtangaben — an die Art gepaart, wie im Backend. @returns {string} leer = in Ordnung */
-	function fehlendeAngabe() {
-		if (!newVorname.trim() || !newNachname.trim()) return 'Vorname und Nachname sind Pflichtfelder';
+	// Die Felder dieses Dialogs unter den Schlüsseln der Anfrage; nur an ihnen steht ein Satz des
+	// Servers, jeder andere kommt als eigener Dialog.
+	/** @type {Record<string, string>} */
+	const werte = $derived({
+		vorname: newVorname,
+		nachname: newNachname,
+		...(kollege ? { email: newEmail } : { geburtsdatum: newGeburtsdatum, klasse: newKlasse }),
+		barcode_id: newBarcode
+	});
+	const meldungen = $derived.by(() => {
+		/** @type {Record<string, string>} */
+		const m = verlangt ? fehlendeAngaben() : {};
+		const f = feldFehler;
+		if (f && werte[f.feld] === f.wert) m[f.feld] ??= f.meldung;
+		return m;
+	});
+
+	/** Die fehlenden Pflichtangaben je Feld, an die Art gepaart wie im Backend. @returns {Record<string, string>} */
+	function fehlendeAngaben() {
+		/** @type {Record<string, string>} */
+		const fehlt = {};
+		if (!newVorname.trim()) fehlt.vorname = 'Bitte einen Vornamen eintragen';
+		if (!newNachname.trim()) fehlt.nachname = 'Bitte einen Nachnamen eintragen';
 		if (kollege) {
 			// Die Schuladresse ist bei einer Lehrkraft Pflicht, und zwar nicht als
 			// Kontaktangabe: Aus ihr entsteht das Anmeldekonto, und weil sie eindeutig ist,
 			// findet die spätere Selbstanmeldung über „Mein Portal" diesen Eintrag wieder
 			// — statt einen zweiten anzulegen.
 			if (mitKonto && !newEmail.trim())
-				return 'Die Schul-E-Mail-Adresse fehlt. Ohne sie steht die Person doppelt in der Leserdatei, sobald sie sich über „Mein Portal“ selbst anmeldet.';
-			return '';
+				fehlt.email =
+					'Die Schul-E-Mail-Adresse fehlt. Ohne sie steht die Person doppelt in der Leserdatei, sobald sie sich über „Mein Portal“ selbst anmeldet.';
+			return fehlt;
 		}
-		if (!newKlasse.trim()) return 'Klasse ist ein Pflichtfeld';
 		if (!newGeburtsdatum.trim())
-			return 'Geburtsdatum fehlt. Ohne Geburtsdatum kann der LUSD-Import diesen Schüler später nicht wiedererkennen, er würde doppelt angelegt.';
-		return '';
+			fehlt.geburtsdatum =
+				'Geburtsdatum fehlt. Ohne Geburtsdatum kann der LUSD-Import diesen Schüler später nicht wiedererkennen, er würde doppelt angelegt.';
+		if (!newKlasse.trim()) fehlt.klasse = 'Bitte eine Klasse wählen';
+		return fehlt;
+	}
+
+	async function fokusAufErstenFehler() {
+		await tick();
+		const erstes = felder?.querySelector('[aria-invalid="true"]');
+		if (erstes instanceof HTMLElement) erstes.focus();
 	}
 
 	const anfrage = erzeugeDialogAnfrage(() => open);
 
 	async function legeAn() {
-		fehler = fehlendeAngabe();
-		duplicateConflict = '';
-		if (fehler) return;
+		verlangt = true;
+		feldFehler = null;
+		if (Object.keys(fehlendeAngaben()).length) return fokusAufErstenFehler();
 
 		const name = `${newVorname.trim()} ${newNachname.trim()}`;
 		const artText = leserArtText(art);
 		speichert = true;
+		const gesendet = { ...werte };
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post('/api/schueler', {
@@ -104,15 +139,18 @@
 			// Der Server erklärt den Doppeleintrag, seine Meldung nennt den Fall
 			// (Namensgleichheit beim Kollegium, Name + Geburtsdatum beim Schüler): Ein fester
 			// Satz träfe nur eine der Arten.
-			const doppelt = res.status === 409;
-			const meldung = await leseApiFehler(
+			const { meldung, daten } = await leseApiFehlerMitDaten(
 				res,
-				doppelt ? 'Diese Person gibt es bereits' : `Fehler beim Anlegen: ${artText}`
+				res.status === 409 ? 'Diese Person gibt es bereits' : `Fehler beim Anlegen: ${artText}`
 			);
-			if (doppelt) lauf.fehler(meldung, (t) => (duplicateConflict = t));
-			else lauf.fehler(meldung, (t) => (fehler = t));
+			const feld = typeof daten?.feld === 'string' && daten.feld in gesendet ? daten.feld : '';
+			if (!feld) return lauf.scheitert(meldung, 'Nicht angelegt', legeAn);
+			lauf.fehler(meldung, () => {
+				feldFehler = { feld, meldung, wert: gesendet[feld] };
+				fokusAufErstenFehler();
+			});
 		} catch (err) {
-			lauf.fehler('Netzwerkfehler beim Anlegen', (t) => (fehler = t));
+			lauf.scheitert('Netzwerkfehler beim Anlegen', 'Nicht angelegt', legeAn);
 			console.error(err);
 		} finally {
 			speichert = false;
@@ -128,43 +166,29 @@
 		<Pflichthinweis />
 		<LeserArtWahl bind:art disabled={speichert} />
 
-		{#if duplicateConflict}
-			<div
-				class="p-4 bg-warning-container rounded-xl flex items-start gap-3 text-body-medium-emphasized text-on-warning-container"
-			>
-				<Icon name="warning" class="mt-0.5" />
-				<p>{duplicateConflict}</p>
-			</div>
-		{/if}
-
-		{#if fehler}
-			<div
-				role="alert"
-				class="p-3 bg-error-container rounded-xl text-body-small-emphasized text-on-error-container"
-			>
-				{fehler}
-			</div>
-		{/if}
-
-		{#if kollege}
-			<KollegiumEingabeFelder
-				{art}
-				bind:vorname={newVorname}
-				bind:nachname={newNachname}
-				bind:barcode={newBarcode}
-				bind:email={newEmail}
-			/>
-		{:else}
-			<SchuelerEingabeFelder
-				bind:vorname={newVorname}
-				bind:nachname={newNachname}
-				bind:geburtsdatum={newGeburtsdatum}
-				bind:klasse={newKlasse}
-				bind:barcode={newBarcode}
-				{klassen}
-				{klassenFehler}
-			/>
-		{/if}
+		<div bind:this={felder} class="space-y-4">
+			{#if kollege}
+				<KollegiumEingabeFelder
+					{art}
+					bind:vorname={newVorname}
+					bind:nachname={newNachname}
+					bind:barcode={newBarcode}
+					bind:email={newEmail}
+					fehler={meldungen}
+				/>
+			{:else}
+				<SchuelerEingabeFelder
+					bind:vorname={newVorname}
+					bind:nachname={newNachname}
+					bind:geburtsdatum={newGeburtsdatum}
+					bind:klasse={newKlasse}
+					bind:barcode={newBarcode}
+					{klassen}
+					{klassenFehler}
+					fehler={meldungen}
+				/>
+			{/if}
+		</div>
 
 		<div class="flex justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={() => onclose?.()}>Abbrechen</Button>

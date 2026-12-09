@@ -102,7 +102,7 @@ func (t *Tueren) pruefeSchulEmail(ctx context.Context, w http.ResponseWriter, id
 // einen zweiten bauen.
 func antworteAufKontoFehler(w http.ResponseWriter, err error, email string) {
 	if repository.IstAdressenKollision(err) {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict,
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "email",
 			fmt.Sprintf("Unter %s steht bereits ein Zugang. Die Person ist schon in der Leserdatei. Bitte dort suchen, statt einen zweiten Eintrag anzulegen.", email), err)
 		return
 	}

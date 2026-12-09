@@ -98,31 +98,36 @@ func pruefeKollegiumEmail(roh string) error {
 // Paarung, übersieht genau diese Bugklasse. Ein Schüler ohne Klasse fällt in jeder
 // Klassenliste und jeder Mahnung lautlos hinten runter; ein Kollege mit Klasse stünde
 // umgekehrt in den Klassenlisten und im LUSD-Abgleich.
-func pruefeLeserAngaben(req *leserAnlegenAnfrage) error {
+//
+// Zur Ablehnung nennt feld den Schlüssel der Anfrage, an dem die Oberfläche ihren Satz zeigt.
+func pruefeLeserAngaben(req *leserAnlegenAnfrage) (feld string, err error) {
 	// Die Namen kommen gekürzt an; `validate:"required"` sah sie davor und ließ einen Namen aus
 	// Leerzeichen durch, der dann leer in der Leserzeile stünde.
 	if req.Vorname == "" {
-		return apierrors.BadRequest(meldungFeldLeer("Vorname"), nil)
+		return "vorname", apierrors.BadRequest(meldungFeldLeer("Vorname"), nil)
 	}
 	if req.Nachname == "" {
-		return apierrors.BadRequest(meldungFeldLeer("Nachname"), nil)
+		return "nachname", apierrors.BadRequest(meldungFeldLeer("Nachname"), nil)
 	}
 	if !leserart.IstBekannt(req.Art) {
-		return apierrors.BadRequest(meldungUnbekannteArt(req.Art), nil)
+		return "art", apierrors.BadRequest(meldungUnbekannteArt(req.Art), nil)
 	}
 	if err := pruefeEmailZurArt(req.Art, req.Email); err != nil {
-		return err
+		return "email", err
 	}
 	if leserart.IstSchueler(req.Art) {
 		if req.Klasse == "" {
-			return apierrors.BadRequest("Klasse fehlt. Ein Schüler ohne Klasse fällt aus jeder Klassenliste und jeder Mahnung.", nil)
+			return "klasse", apierrors.BadRequest("Klasse fehlt. Ein Schüler ohne Klasse fällt aus jeder Klassenliste und jeder Mahnung.", nil)
 		}
-		return pruefeKlassenname(req.Klasse)
+		if err := pruefeKlassenname(req.Klasse); err != nil {
+			return "klasse", err
+		}
+		return "", nil
 	}
 	if req.Klasse != "" {
-		return apierrors.BadRequest(meldungNurSchuelerHatKlasse, nil)
+		return "klasse", apierrors.BadRequest(meldungNurSchuelerHatKlasse, nil)
 	}
-	return nil
+	return "", nil
 }
 
 // meldungNurSchuelerHatKlasse weist eine Klasse an einem Leser ab, der kein Schüler ist, beim
@@ -179,8 +184,8 @@ func (t *Tueren) LeserAnlegen() http.HandlerFunc {
 			req.Art = leserart.Schueler
 		}
 
-		if err := pruefeLeserAngaben(&req); err != nil {
-			apierrors.AntworteFehler(w, http.StatusBadRequest, err)
+		if feld, err := pruefeLeserAngaben(&req); err != nil {
+			apierrors.AntworteFeldFehler(w, http.StatusBadRequest, feld, "", err)
 			return
 		}
 
@@ -195,7 +200,7 @@ func (t *Tueren) LeserAnlegen() http.HandlerFunc {
 		// Ein Kollege kommt nie aus der LUSD. Von ihm ein Geburtsdatum zu verlangen, wäre
 		// eine Angabe ohne Zweck — und damit eine, die nicht erhoben gehört.
 		if leserart.IstSchueler(req.Art) && (req.Geburtsdatum == nil || strings.TrimSpace(*req.Geburtsdatum) == "") {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungGeburtsdatumPflicht, nil)
+			apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "geburtsdatum", meldungGeburtsdatumPflicht, nil)
 			return
 		}
 		geburtsdatum, ok := leseAnlageGeburtsdatum(w, req.Geburtsdatum)
@@ -353,11 +358,11 @@ func antworteAufAnlegeFehler(w http.ResponseWriter, err error, barcodeID string)
 		return
 	}
 	if repository.IstAusweisKollision(err) {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf("Die Ausweisnummer %s trägt bereits eine andere Person", barcodeID), nil)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", fmt.Sprintf("Die Ausweisnummer %s trägt bereits eine andere Person", barcodeID), nil)
 		return
 	}
 	if repository.IstNummerBuchOderAusweisKollision(err) {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf("Die Nummer %s ist der Barcode eines Buchs und kann kein Ausweis sein", barcodeID), nil)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", fmt.Sprintf("Die Nummer %s ist der Barcode eines Buchs und kann kein Ausweis sein", barcodeID), nil)
 		return
 	}
 	apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
@@ -372,7 +377,7 @@ func leseAnlageGeburtsdatum(w http.ResponseWriter, roh *string) (*time.Time, boo
 	}
 	t, err := time.Parse(tuer.DatumsformatISO, *roh)
 	if err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Das Geburtsdatum muss die Form JJJJ-MM-TT haben", nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "geburtsdatum", "Das Geburtsdatum muss die Form JJJJ-MM-TT haben", nil)
 		return nil, false
 	}
 	return &t, true
@@ -414,7 +419,7 @@ func bestimmeNeueBarcodeID(ctx context.Context, tx pgx.Tx, w http.ResponseWriter
 	}
 	if vorhanden {
 		// Derselbe Status und Satz wie bei der Kollision im selben Augenblick (IstAusweisKollision).
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf("Die Ausweisnummer %s trägt bereits eine andere Person", gewuenscht), nil)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "barcode_id", fmt.Sprintf("Die Ausweisnummer %s trägt bereits eine andere Person", gewuenscht), nil)
 		return "", false
 	}
 	return gewuenscht, true

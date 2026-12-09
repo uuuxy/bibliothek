@@ -4,7 +4,7 @@
 	// „Klasse zuweisen" in der Buch-Bearbeitungsmaske. Additiv über
 	// POST /api/admin/class-books/add (klassenname wird serverseitig normalisiert).
 	import { apiFetch, apiClient, leseApiFehler } from '../../../../lib/apiFetch.js';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Dialog from '../../../../lib/components/ui/Dialog.svelte';
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Select from '../../../../lib/components/ui/Select.svelte';
@@ -14,6 +14,7 @@
 		klassenLadefehler
 	} from '../../../../lib/components/leser/klassenVorschlaege.svelte.js';
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
+	import { erzeugeDialogAnfrage } from '../../../../lib/components/ui/dialogAnfrage.svelte.js';
 
 	/** @type {{ titelIds: string[], onClose: () => void, onAssigned: () => void }} */
 	let { titelIds, onClose, onAssigned } = $props();
@@ -22,7 +23,12 @@
 	/** @type {string[]} */
 	let existing = $state([]);
 	let speichert = $state(false);
-	let fehler = $state('');
+	// Eine fehlende Klasse steht am Auswahlfeld, ein Scheitern beim Zuweisen in einem eigenen
+	// Dialog (M3 Dialogs: „Errors about the dialog fields should always appear inline where they
+	// occur“, „General errors … should appear in a basic dialog when the confirming action fails“).
+	let verlangt = $state(false);
+	const klasseFehlt = $derived(verlangt && !klassenName.trim());
+	const anfrage = erzeugeDialogAnfrage(() => true);
 
 	// Auswählen statt tippen: Ein Tippfehler legte sonst eine Klasse an, die es an der Schule
 	// nicht gibt. Zur Wahl stehen die Klassen der Schüler und die Klassen, die schon eine
@@ -54,21 +60,22 @@
 
 	async function weiseZu() {
 		const name = klassenName.trim();
-		if (!name) {
-			fehler = 'Bitte eine Klasse wählen';
-			return;
-		}
+		verlangt = true;
+		if (!name) return tick().then(() => document.getElementById('klasse-name')?.focus());
 		speichert = true;
-		fehler = '';
+		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post('/api/admin/class-books/add', {
 				classNames: [name],
 				bookIds: titelIds
 			});
-			if (!res.ok) throw new Error(await leseApiFehler(res, 'Zuweisung fehlgeschlagen'));
+			if (!res.ok) {
+				const meldung = await leseApiFehler(res, 'Zuweisung fehlgeschlagen');
+				return lauf.scheitert(meldung, 'Nicht zugewiesen', weiseZu);
+			}
 			onAssigned();
 		} catch (err) {
-			fehler = /** @type {any} */ (err).message;
+			lauf.scheitert(fehlertext(err), 'Nicht zugewiesen', weiseZu);
 		} finally {
 			speichert = false;
 		}
@@ -92,15 +99,14 @@
 				bind:value={klassenName}
 				options={optionen}
 				placeholder={klassenPlatzhalter(optionen.length, ladefehler)}
+				aria-invalid={klasseFehlt || undefined}
 			/>
-			{#if ladefehler}
+			{#if klasseFehlt}
+				<span role="alert" class="text-xs text-error">Bitte eine Klasse wählen</span>
+			{:else if ladefehler}
 				<span role="alert" class="text-xs text-error">{klassenLadefehler(ladefehler)}</span>
 			{/if}
 		</div>
-
-		{#if fehler}
-			<div role="alert" class="text-sm text-error">{fehler}</div>
-		{/if}
 
 		<div class="flex justify-end gap-2">
 			<Button variant="ghost" onclick={onClose}>Abbrechen</Button>

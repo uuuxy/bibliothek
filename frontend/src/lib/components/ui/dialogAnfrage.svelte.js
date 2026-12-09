@@ -1,4 +1,5 @@
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
 
 /**
  * Die Anfrage eines Dialogs läuft weiter, wenn er schließt: „Abbrechen" ist nie gesperrt
@@ -33,6 +34,23 @@ export function erzeugeDialogAnfrage(offen) {
 				fehler(text, imDialog) {
 					if (nochOffen()) imDialog(text);
 					else snackbars.addToast(text, 'error');
+				},
+				/**
+				 * Die Aktion scheiterte, ohne dass es an einer Angabe lag. Solange der Dialog offen
+				 * ist, sagt es ein eigener Dialog darüber, und der Dialog bleibt mit den Eingaben
+				 * stehen (Material 3, Dialogs: „General errors such as network issues preventing
+				 * saving or submitting should appear in a basic dialog when the confirming action
+				 * fails."); sonst die Snackbar.
+				 * @param {string} text
+				 * @param {string} titel was nicht geschah („Nicht gelöscht“)
+				 * @param {() => void} erneut läuft nach „Erneut versuchen“, wenn der Dialog noch offen ist
+				 */
+				async scheitert(text, titel, erneut) {
+					if (!nochOffen()) {
+						snackbars.addToast(text, 'error');
+						return;
+					}
+					if ((await nichtGespeichert(text, titel)) && nochOffen()) erneut();
 				},
 				/**
 				 * Der offene Dialog zeigt den Erfolg selbst, indem er schließt; ein geschlossener

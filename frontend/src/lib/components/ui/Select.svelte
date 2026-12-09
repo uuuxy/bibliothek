@@ -36,6 +36,7 @@
 	 *   'aria-label'?: string,
 	 *   'aria-describedby'?: string,
 	 *   'aria-required'?: boolean | 'true' | 'false',
+	 *   'aria-invalid'?: boolean,
 	 *   onchange?: (wert: any) => void
 	 * }}
 	 */

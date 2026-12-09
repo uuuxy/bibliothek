@@ -141,18 +141,28 @@ describe('Benutzerliste: Meldungen', () => {
 		);
 	});
 
-	// Ein Konto mit offenen Ausleihen lässt sich nicht löschen. Der Satz des Servers sagt, was
-	// zu tun ist, und steht deshalb im Dialog, an dem die Frage gestellt wurde.
-	it('lässt den Dialog offen, wenn das Löschen scheitert, und nennt dort den Grund', async () => {
+	// Ein Konto mit offenen Ausleihen lässt sich nicht löschen; der Satz des Servers sagt, was zu
+	// tun ist. M3, Dialogs: „General errors such as network issues preventing saving or submitting
+	// should appear in a basic dialog when the confirming action fails.“ Die Rückfrage bleibt.
+	it('nennt den Grund eines gescheiterten Löschens im Dialog „Nicht gelöscht“ und lässt die Rückfrage offen', async () => {
 		server(antwort({}, false, 409));
 		const screen = await benutzerliste();
 		await fireEvent.click(screen.getByRole('button', { name: 'Kora Muster löschen' }));
 		const dialog = screen.getByRole('dialog');
 		await fireEvent.click(within(dialog).getByRole('button', { name: 'Löschen' }));
 
-		const grund = await within(dialog).findByRole('alert');
-		expect(grund.textContent).toContain('Der Server meldet einen Fehler.');
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gelöscht'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Der Server meldet einen Fehler.');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(within(dialog).queryByRole('alert')).toBeNull();
 		expect(meldungen()).toEqual([]);
+
+		server();
+		bestaetigungStore.antworten(true);
+		await waitFor(() =>
+			expect(meldungen()).toEqual([['Benutzer erfolgreich gelöscht', 'success']])
+		);
+		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
 	// M3, Dialogs: „Dismissive actions are never disabled." Die Anfrage lässt sich nicht
@@ -479,7 +489,7 @@ describe('Benutzerliste: nach einem Fehler neu laden', () => {
 		expect(screen.getByRole('dialog', { name: 'Benutzer anlegen' })).toBe(dialog);
 	});
 
-	it('lädt die Liste nach einem gescheiterten Löschen neu und lässt den Grund im Dialog', async () => {
+	it('lädt die Liste nach einem gescheiterten Löschen neu und nennt den Grund im Dialog „Nicht gelöscht“', async () => {
 		const abrufe = ohneAntwort([KONTO], []);
 		const screen = await benutzerliste();
 		await fireEvent.click(screen.getByRole('button', { name: 'Kora Muster löschen' }));
@@ -488,7 +498,8 @@ describe('Benutzerliste: nach einem Fehler neu laden', () => {
 
 		await waitFor(() => expect(abrufe.n).toBe(2));
 		await waitFor(() => expect(screen.queryByText(KONTO.email)).toBeNull());
-		expect(within(dialog).getByRole('alert').textContent).toContain('Keine Verbindung zum Server');
+		expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gelöscht');
+		expect(bestaetigungStore.anfrage?.text).toContain('Keine Verbindung zum Server');
 	});
 });
 

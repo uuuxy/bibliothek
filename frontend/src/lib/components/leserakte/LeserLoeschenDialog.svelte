@@ -56,28 +56,21 @@
 	);
 	let verlust = $state(false);
 
-	let fehler = $state('');
 	let laeuft = $state(false);
 
 	$effect(() => {
 		if (open) {
-			fehler = '';
 			laeuft = false;
 			verlust = false;
 		}
 	});
 
 	const anfrage = erzeugeDialogAnfrage(() => open);
-	const zeigeFehler = (/** @type {string} */ text) => (fehler = text);
 
 	async function loescheLeser() {
-		if (hindernis) {
-			fehler = hindernis;
-			return;
-		}
+		if (hindernis) return;
 		if (ehemalig) return loescheMitVerlust();
 		const { id, vorname, nachname } = leser;
-		fehler = '';
 		laeuft = true;
 		const lauf = anfrage.beginne();
 		try {
@@ -86,10 +79,14 @@
 				lauf.erfolg(`${vorname} ${nachname} liegt im Papierkorb`);
 				onsuccess?.(id);
 			} else {
-				lauf.fehler(await leseApiFehler(res, 'Fehler beim Löschen des Schülers'), zeigeFehler);
+				lauf.scheitert(
+					await leseApiFehler(res, 'Fehler beim Löschen des Schülers'),
+					'Nicht gelöscht',
+					loescheLeser
+				);
 			}
 		} catch (err) {
-			lauf.fehler('Netzwerkfehler beim Löschen des Schülers', zeigeFehler);
+			lauf.scheitert('Netzwerkfehler beim Löschen des Schülers', 'Nicht gelöscht', loescheLeser);
 			console.error(err);
 		} finally {
 			laeuft = false;
@@ -98,19 +95,18 @@
 
 	async function loescheMitVerlust() {
 		const { id, vorname, nachname } = leser;
-		fehler = '';
 		laeuft = true;
 		const lauf = anfrage.beginne();
 		try {
 			const ergebnis = await loescheEhemalige([id], true);
 			if (ergebnis.geblieben.length > 0) {
-				lauf.fehler(`Nicht gelöscht: ${ergebnis.geblieben[0].grund}`, zeigeFehler);
+				lauf.scheitert(ergebnis.geblieben[0].grund, 'Nicht gelöscht', loescheMitVerlust);
 				return;
 			}
 			lauf.erfolg(`${vorname} ${nachname} liegt im Papierkorb`);
 			onsuccess?.(id);
 		} catch (err) {
-			lauf.fehler(fehlertext(err), zeigeFehler);
+			lauf.scheitert(fehlertext(err), 'Nicht gelöscht', loescheMitVerlust);
 		} finally {
 			laeuft = false;
 		}
@@ -164,14 +160,6 @@
 					</div>
 				{/if}
 
-				{#if fehler}
-					<div
-						role="alert"
-						class="mt-4 p-3 bg-error-container text-on-error-container rounded-xl text-body-small-emphasized"
-					>
-						{fehler}
-					</div>
-				{/if}
 				<div class="mt-6 flex flex-col-reverse sm:flex-row justify-end gap-2">
 					<Button variant="ghost" onclick={schliesse} class="w-full sm:w-auto">Abbrechen</Button>
 					<Button

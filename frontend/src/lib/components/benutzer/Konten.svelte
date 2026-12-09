@@ -11,7 +11,7 @@
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { leeresBenutzerFormular, benutzerFormularAus } from './benutzerFormular.js';
 	import { sendeKonto, meldungNachSpeichern, meldungZumKonto } from './kontoSpeichern.js';
-	import { meldungNachLoeschung } from './kontoLoeschung.js';
+	import { sendeLoeschung } from './kontoLoeschung.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
 	import Button from '../ui/Button.svelte';
@@ -93,25 +93,26 @@
 		}
 	}
 
-	async function loescheKonto() {
-		if (!zuLoeschen) return;
+	// Neu geladen wird wie nach gescheitertem Speichern: Ohne Antwort kann der Server schon gewirkt
+	// haben. Steht die Rückfrage noch, sagt „Nicht gelöscht“ den Satz des Servers, sonst die Seite.
+	async function loescheKonto(konto = zuLoeschen) {
+		if (!konto) return;
 		loescht = true;
 		fehler = null;
-		try {
-			const res = await apiFetch(`/api/benutzer/${zuLoeschen.id}`, { method: 'DELETE' });
-			// Bei 409 (offene Handapparat-Ausleihen) trägt die Server-Meldung bereits den
-			// Hinweis „Bitte zuerst zurückbuchen.“; leseApiFehler packt sie aus dem JSON aus.
-			if (!res.ok) throw new Error(await leseApiFehler(res));
+		const ergebnis = await sendeLoeschung(konto.id);
+		loescht = false;
+		const offen = () => loeschfrageOffen && zuLoeschen === konto;
+		if (ergebnis.ok) {
 			loeschfrageOffen = false;
 			zuLoeschen = null;
-			snackbars.addToast(meldungNachLoeschung(await res.json()), 'success');
+			snackbars.addToast(ergebnis.meldung, 'success');
 			ladeKonten();
-		} catch (err) {
-			// Der Dialog bleibt offen und nennt den Satz des Servers, der sagt, was zu tun ist. Neu geladen
-			// wird wie nach gescheitertem Speichern: Ohne Antwort kann der Server schon gewirkt haben.
-			ladeKonten({ grund: fehlertext(err) });
-		} finally {
-			loescht = false;
+		} else if (!offen()) {
+			ladeKonten({ grund: ergebnis.meldung });
+		} else {
+			ladeKonten();
+			if ((await nichtGespeichert(ergebnis.meldung, 'Nicht gelöscht')) && offen())
+				loescheKonto(konto);
 		}
 	}
 
@@ -196,6 +197,5 @@
 	}}
 	{zuLoeschen}
 	{loescht}
-	{fehler}
-	{loescheKonto}
+	loescheKonto={() => loescheKonto()}
 />

@@ -24,7 +24,6 @@
 	/** @type {'dieser' | 'anderer'} */
 	let bleibt = $state('dieser');
 	let laeuft = $state(false);
-	let fehler = $state('');
 	// Entprellung, Antwort-Reihenfolge und Fehlerzustand der Suche: zusammenfuehrenSuche.svelte.js.
 	const s = erzeugeKandidatenSuche(() => leser.id);
 
@@ -41,16 +40,13 @@
 		s.zuruecksetzen();
 		anderer = vorgeschlagen;
 		bleibt = 'dieser';
-		fehler = '';
 	}
 
 	const anfrage = erzeugeDialogAnfrage(() => open);
-	const zeigeFehler = (/** @type {string} */ text) => (fehler = text);
 
 	async function bestaetigen() {
 		if (!anderer || laeuft) return;
 		laeuft = true;
-		fehler = '';
 		const von = leser.id;
 		const ziel = bleibt === 'dieser' ? leser.id : anderer.id;
 		const quelle = bleibt === 'dieser' ? anderer.id : leser.id;
@@ -61,7 +57,7 @@
 				quelle_id: quelle
 			});
 			if (!res.ok) {
-				lauf.fehler(await leseApiFehler(res), zeigeFehler);
+				lauf.scheitert(await leseApiFehler(res), 'Nicht zusammengeführt', bestaetigen);
 				return;
 			}
 			const erg = await res.json();
@@ -72,7 +68,7 @@
 			if (lauf.nochOffen()) open = false;
 			onMerged(erg.ziel_id, von);
 		} catch {
-			lauf.fehler('Netzwerkfehler beim Zusammenführen', zeigeFehler);
+			lauf.scheitert('Netzwerkfehler beim Zusammenführen', 'Nicht zusammengeführt', bestaetigen);
 		} finally {
 			laeuft = false;
 		}
@@ -151,16 +147,6 @@
 					Faustregel: Es bleibt der Datensatz, dessen Ausweis das Kind in der Hand hat
 				</p>
 			</fieldset>
-		{/if}
-
-		{#if fehler}
-			<div
-				role="alert"
-				class="p-3 bg-error-container text-on-error-container rounded-xl flex gap-2 items-start"
-			>
-				<Icon name="error" class="mt-0.5" />
-				<p class="text-body-small-emphasized leading-tight">{fehler}</p>
-			</div>
 		{/if}
 	</div>
 

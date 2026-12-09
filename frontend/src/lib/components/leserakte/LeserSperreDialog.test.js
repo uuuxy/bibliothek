@@ -9,6 +9,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 
 import { apiClient } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import LeserSperreDialog from './LeserSperreDialog.svelte';
 import { serverAntwort } from '../../serverAntwort.js';
 
@@ -82,14 +83,21 @@ describe('Leser sperren: Abbrechen während der Anfrage', () => {
 		expect(snackbars.addToast).toHaveBeenCalledWith('Der Leser liegt im Papierkorb', 'error');
 	});
 
-	it('zeigt den Fehler im Dialog, solange er offen ist', async () => {
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('nennt den Fehler im Dialog „Nicht gesperrt“, solange er offen ist', async () => {
+		bestaetigungStore.antworten(null);
 		const schicke = spaeteAntwort();
 		const { screen } = await sperreMitGrund();
 
 		schicke(serverAntwort(409, { error: 'Der Leser liegt im Papierkorb' }));
 		await stillhalten();
-		expect(screen.getByRole('alert').textContent).toContain('Der Leser liegt im Papierkorb');
+		expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gesperrt');
+		expect(bestaetigungStore.anfrage?.text).toBe('Der Leser liegt im Papierkorb');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(screen.queryByRole('alert')).toBeNull();
 		expect(snackbars.addToast).not.toHaveBeenCalled();
+		bestaetigungStore.antworten(false);
 	});
 });
 

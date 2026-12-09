@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import InventurStartDialog from './InventurStartDialog.svelte';
 
 // Ein zweiter Klick auf „Starten" vor der Antwort schickte einen zweiten Start. Der
@@ -99,5 +100,42 @@ describe('InventurStartDialog: fehlende Angaben', () => {
 		const k = oeffne({ bereichArt: 'filter' });
 		const knopf = /** @type {HTMLButtonElement} */ (k.getByRole('button', { name: 'Starten' }));
 		expect(knopf.disabled).toBe(true);
+	});
+});
+
+// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+// appear in a basic dialog when the confirming action fails.“
+describe('InventurStartDialog: gescheiterter Start', () => {
+	it('nennt den Grund im Dialog „Nicht gestartet“ und startet auf Wunsch noch einmal', async () => {
+		bestaetigungStore.antworten(null);
+		let versuche = 0;
+		/** @type {any} */
+		const ablauf = {
+			bereichArt: 'global',
+			gewaehlteSignatur: '',
+			gewaehltesFach: '',
+			gewaehlterJahrgang: '',
+			signaturen: [],
+			faecher: [],
+			fehler: '',
+			leereFehler: () => (ablauf.fehler = '')
+		};
+		const onStart = vi.fn(async () => {
+			ablauf.fehler = ++versuche === 1 ? 'Die Datenbank antwortet nicht' : '';
+		});
+		const k = render(InventurStartDialog, {
+			props: { open: true, ablauf, onClose: vi.fn(), onStart }
+		});
+		await fireEvent.click(k.getByRole('button', { name: 'Starten' }));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gestartet'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Die Datenbank antwortet nicht');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(ablauf.fehler, 'das Band der Seite steht nicht doppelt dahinter').toBe('');
+		expect(k.queryByRole('alert')).toBeNull();
+
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onStart).toHaveBeenCalledTimes(2));
+		expect(bestaetigungStore.anfrage).toBeNull();
 	});
 });

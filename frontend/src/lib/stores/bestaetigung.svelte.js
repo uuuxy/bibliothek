@@ -158,8 +158,9 @@ export function verwerfenBestaetigen(aktion = 'Verwerfen') {
  * appear in a basic dialog when the confirming action fails." Der Dialog darunter bleibt mit den
  * Eingaben offen.
  * @param {string} meldung der Grund, wie der Server oder apiFetch ihn nennt
+ * @param {string} [titel] was nicht geschah, wenn es kein Speichern war („Nicht gelöscht“)
  * @returns {Promise<boolean>} true: noch einmal speichern
  */
-export function nichtGespeichert(meldung) {
-	return bestaetigen({ titel: 'Nicht gespeichert', text: meldung, aktion: 'Erneut versuchen' });
+export function nichtGespeichert(meldung, titel = 'Nicht gespeichert') {
+	return bestaetigen({ titel, text: meldung, aktion: 'Erneut versuchen' });
 }
