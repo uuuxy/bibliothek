@@ -6,6 +6,8 @@
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Kaestchen from '../../../../lib/components/ui/Kaestchen.svelte';
 	import Ladekreis from '../../../../lib/components/ui/Ladekreis.svelte';
+	import AuswahlLeiste from '../../../../lib/components/ui/AuswahlLeiste.svelte';
+	import Icon from '../../../../lib/components/ui/Icon.svelte';
 	import { mehrfachauswahl } from '../../../../lib/actions/mehrfachauswahl.js';
 
 	/**
@@ -70,10 +72,6 @@
 	<BestandstabelleLeiste
 		titelAnzahl={titelListe.length}
 		{sichtLaedt}
-		anzahlGewaehlt={auswahl.anzahl}
-		{loescht}
-		onDelete={onDelete && loesche}
-		onAssignClass={onAssignClass && ordneKlasseZu}
 		{onCreateNew}
 		{onRetryCovers}
 	/>
@@ -135,5 +133,32 @@
 				</div>
 			{/if}
 		</div>
+	{/if}
+
+	<!-- Wie in Leserdatei und Buchakte: Die Aktionen für markierte Titel schweben unter der Liste,
+	     das X hebt die Auswahl auf. Anlegen und Cover wirken nicht auf die Auswahl und bleiben oben. -->
+	{#if auswahl.anzahl > 0}
+		<AuswahlLeiste
+			satz="{auswahl.anzahl} ausgewählt"
+			beschriftung="Aktionen für die ausgewählten Titel"
+			onleeren={auswahl.leeren}
+		>
+			{#if onAssignClass}
+				<Button variant="secondary" onclick={ordneKlasseZu}>
+					<Icon name="menu_book" />
+					Zum Klassensatz hinzufügen
+				</Button>
+			{/if}
+			{#if onDelete}
+				<Button variant="danger" onclick={loesche} disabled={loescht}>
+					{#if loescht}
+						<Ladekreis size="sm" farbe="aktuell" />
+					{:else}
+						<Icon name="delete" />
+					{/if}
+					Löschen
+				</Button>
+			{/if}
+		</AuswahlLeiste>
 	{/if}
 </div>

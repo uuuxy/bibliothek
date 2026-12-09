@@ -84,7 +84,7 @@ describe('TitelVerwaltung: Aktionen der Leiste', () => {
 		await screen.findByText('Mathe 9');
 
 		await fireEvent.click(screen.getByLabelText('Buch auswählen'));
-		await fireEvent.click(screen.getByRole('button', { name: /1 Titel löschen/ }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Löschen' }));
 
 		await waitFor(() => expect(loescheTitelMitRueckfrage).toHaveBeenCalledWith(['t1']));
 		await waitFor(() => expect(screen.queryByText('Mathe 9')).toBeNull());
@@ -97,7 +97,7 @@ describe('TitelVerwaltung: Aktionen der Leiste', () => {
 		await screen.findByText('Mathe 9');
 
 		await fireEvent.click(screen.getByLabelText('Buch auswählen'));
-		await fireEvent.click(screen.getByRole('button', { name: /1 Titel löschen/ }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Löschen' }));
 
 		await waitFor(() =>
 			expect(snackbars.toasts.map((t) => t.message)).toContain(
@@ -159,6 +159,7 @@ describe('TitelVerwaltung: Wechsel der Sicht', () => {
 		const screen = render(TitelVerwaltung);
 		await screen.findByText('Mathe 9');
 		await fireEvent.click(screen.getByLabelText('Buch auswählen'));
+		expect(screen.getByRole('button', { name: 'Löschen' })).toBeTruthy();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Ohne Exemplare' }));
 		await nachSofortigem();
@@ -167,7 +168,7 @@ describe('TitelVerwaltung: Wechsel der Sicht', () => {
 		expect(screen.queryByText('Mathe 9')).toBeNull();
 		expect(screen.getByRole('progressbar')).toBeTruthy();
 		expect(screen.getByText('0 Titel').classList.contains('invisible')).toBe(true);
-		expect(screen.queryByRole('button', { name: /Titel löschen/ })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Löschen' })).toBeNull();
 
 		gib([{ ...TITEL, id: 't2', title: 'Ohne Bestand' }]);
 		expect(await screen.findByText('Ohne Bestand')).toBeTruthy();
