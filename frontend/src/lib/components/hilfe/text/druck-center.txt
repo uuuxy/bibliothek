@@ -25,17 +25,17 @@
 * Neue Bücher kommen von selbst auf die Liste. Bücher vom Hauptlieferanten nicht, er beklebt sie selbst.
 ## Ausweis-Design | Druck-Center › Ausweis-Design | view_students
 ~ Schülerausweis gestalten, Karte, Vorlage, Logo
-> Wie die Ausweiskarte aussieht. Gespeichert wird von selbst, für alle Arbeitsplätze. Ändern kann, wer die Einstellungen verwalten darf.
+> Wie die Ausweiskarte aussieht. Gespeichert wird von selbst, für alle Arbeitsplätze. Ändern braucht das Recht „Schule und Ausleihregeln einstellen“.
 @ karte design
 - Vorderseite, Rückseite: Welche Seite du siehst.
-- Vorlage wählen …: Fertige Entwürfe. {manage_settings}
-- + Text, + Fläche, + Bild: Setzt ein neues Element auf die Karte. {manage_settings}
-- Ziehen: Verschiebt ein Element. An den Ecken ziehen ändert die Größe. {manage_settings}
-- Sichtbar auf der Vorderseite: Schaltet ein Element ein oder aus, zum Beispiel Adresse, Logo oder Passbild. {manage_settings}
-- Element löschen: Das Symbol am gewählten Element. {manage_settings}
+- Vorlage wählen …: Fertige Entwürfe. {manage_school_settings}
+- + Text, + Fläche, + Bild: Setzt ein neues Element auf die Karte. {manage_school_settings}
+- Ziehen: Verschiebt ein Element. An den Ecken ziehen ändert die Größe. {manage_school_settings}
+- Sichtbar auf der Vorderseite: Schaltet ein Element ein oder aus, zum Beispiel Adresse, Logo oder Passbild. {manage_school_settings}
+- Element löschen: Das Symbol am gewählten Element. {manage_school_settings}
 - Testdruck Vorderseite: Druckt eine Musterkarte. Beim Etikettenbogen heißt der Knopf „Muster-Etikett drucken“.
-- Standardwerte wiederherstellen: Setzt das Design zurück, nach einer Rückfrage. {manage_settings}
-- Erneut speichern: Wenn das Speichern nicht geklappt hat. {manage_settings}
+- Standardwerte wiederherstellen: Setzt das Design zurück, nach einer Rückfrage. {manage_school_settings}
+- Erneut speichern: Wenn das Speichern nicht geklappt hat. {manage_school_settings}
 = Kartendrucker, Etikettenbogen: Womit gedruckt wird. Beim Bogen dazu das Etikettenformat.
 = Barcode-Typ: Strichcode oder QR-Code.
 = Karten-Hintergrund: Die Farbe der Karte.

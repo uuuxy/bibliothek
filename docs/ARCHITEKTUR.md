@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 03.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 09.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -35,7 +35,7 @@ mit Zeilennummer; `docs/dateiverweise_test.go` hält jeden Pfad gegen das Reposi
 
 ## 1. Einführung und Ziele
 
-Stand: 03.12.2026
+Stand: 09.12.2026
 
 ---
 
@@ -93,7 +93,7 @@ verliert (Q2 vor Q4).
 
 | Rolle                              | Erwartung                                                         | Folge in der Architektur                                                                   |
 | ---------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Bibliotheksleitung                 | Überblick, Mahnwesen, Bestellung, Statistik; keine Systempflege   | Rolle `leitung` = Admin ohne `manage_users`/`manage_settings`, abgeleitet (Migration 122)  |
+| Bibliotheksleitung                 | Überblick, Mahnwesen, Bestellung, Statistik; keine Systempflege   | Rolle `leitung` = Admin ohne `manage_users` und die Rechte der Einstellungen, abgeleitet (Migration 122)  |
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
 | Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Zwei Rechte (`perform_actions`, `view_books`); die Akte hängt an `view_students`           |
 | Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
@@ -1264,7 +1264,7 @@ Der Rückweg steht in [resilience_and_recovery.md](resilience_and_recovery.md).
 
 ## 8. Querschnittliche Konzepte
 
-Stand: 29.11.2026
+Stand: 09.12.2026
 
 Was hier steht, gilt quer über alle Bausteine; wer es anfasst, ändert das System an vielen
 Stellen zugleich.
@@ -1561,7 +1561,7 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Designer; die Größe des Strichcodes rechnet eine Funktion für beide; Farbflächen sind Elemente `box`.
 - **Das Design liegt am Server** (`GET`/`PUT /api/ausweis-layout`) mit Name und Anschrift der Schule.
   Steht nur `schule` in der Antwort, ist noch keines gespeichert; ein gescheitertes Lesen beantwortet
-  der Server deshalb mit einem Fehler. Ohne `manage_settings` ist das Speichern gesperrt, Ansehen und
+  der Server deshalb mit einem Fehler. Ohne `manage_school_settings` ist das Speichern gesperrt, Ansehen und
   Testdruck bleiben offen.
   Gespeichert wird nur eine Änderung und nur auf dem geladenen Stand (`?stand=`; sonst 409 und
   „Neu laden und verwerfen“, `repository.SchreibeAusweisLayout`), nacheinander. Vor jedem Druck
@@ -1807,7 +1807,7 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 
 ## 9. Architekturentscheidungen
 
-Stand: 29.10.2026
+Stand: 09.12.2026
 
 Alle Einträge gelten; eine aufgehobene Entscheidung fällt weg, ihre Nummer wird nicht neu
 vergeben. Je Eintrag: Entscheidung, Grund, Folge, Fundstelle; die Geschichte steht in den
@@ -1929,7 +1929,8 @@ jeder freigeschalteten Lehrkraft mit genau einem Recht (`create_reservations`), 
 
 ### A12 — Rolle `leitung` wird abgeleitet, nicht abgeschrieben
 
-`leitung` = Admin ohne `manage_users` und `manage_settings`; Migration 122 erzeugt die Zeilen aus
+`leitung` = Admin ohne `manage_users` und die drei Rechte der Einstellungen (`manage_settings`,
+`manage_school_settings`, `assign_class_teachers`); Migration 122 erzeugt die Zeilen aus
 denen des Admins, `internal/db/rolle_leitung_test.go` leitet dasselbe ab. `manage_users` fehlt, weil
 es die E-Mail eines Kontos ändert (A2); ein Admin-Konto bleibt der Leitung auch mit dem Recht
 verschlossen (`internal/api/benutzer/admin_schutz.go`).
@@ -2415,7 +2416,7 @@ tauschen · Verweise für Autoren · Statistik nach Zweigen.
 
 ## 12. Glossar
 
-Stand: 05.11.2026
+Stand: 09.12.2026
 
 Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 
@@ -2448,7 +2449,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Klassensatz            | Exemplare eines Titels für eine Klasse                                      | `class_books`, `klassensatz_reservierungen`             |
 | Kollegium              | Grundzustand jeder Lehrkraft mit einem Recht                                | `benutzer_rolle = 'kollegium'`                          |
 | Leser, Leserdatei      | Jeder Entleiher; die Liste in der Oberfläche                                | `leser`, `components/leser/Schuelerdatei.svelte`        |
-| Leitung                | Admin ohne `manage_users`, `manage_settings`, abgeleitet                    | Migration 122                                           |
+| Leitung                | Admin ohne `manage_users` und die Rechte der Einstellungen, abgeleitet      | Migration 122                                           |
 | Littera                | Die Vorgängersoftware; ihre Barcodes bleiben                                | `internal/littera`                                      |
 | LiV                    | Lehrkraft im Vorbereitungsdienst                                            | `leser.art = 'liv'`                                     |
 | LMF, LMF-Plan          | Lernmittelfreiheit mit Stichtag; Termine je Klasse verschieben die Frist    | `internal/pkg/lmf`, `lmf_plaene`, `internal/pkg/lmfplan` |
@@ -2500,7 +2501,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Rolle / Zustand | Vergeben durch                    | Kurzbeschreibung                                    | Rechte (Vorgabe)                                 |
 | --------------- | --------------------------------- | --------------------------------------------------- | ------------------------------------------------ |
 | Admin           | Admin                             | Uneingeschränkt                                     | alle                                             |
-| Leitung         | Admin                             | Führt die Bibliothek ohne Systempflege              | Admin ohne `manage_users`, `manage_settings`     |
+| Leitung         | Admin                             | Führt die Bibliothek ohne Systempflege              | Admin ohne `manage_users`, Einstellungen         |
 | Mitarbeiter     | Admin                             | Tagesgeschäft                                       | Fachrechte ohne „Mein Portal“; von „System“ nur „LUSD & Versetzung“ und „Lieferanten“ |
 | Helfer          | Admin                             | Theke und Katalog lesen                             | `perform_actions`, `view_books`                  |
 | Kollegium       | niemand, Grundzustand             | Eigenes Portal                                      | `create_reservations`                            |

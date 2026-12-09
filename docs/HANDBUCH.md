@@ -290,9 +290,9 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 
 - **Vier Rollen: Admin, Leitung, Mitarbeit, Helfer.** Helfer sehen die Theke ohne Leserakten und
   lesend den Bestand (Medienkatalog, Klassensätze, Zugangs- und Abgangsbuch), Mitarbeitende den
-  Thekenbetrieb, Admins alles. Die Leitung darf alles außer Benutzer & Rechte und den Einstellungen,
-  die „Einstellungen verwalten“ verlangen; unter _Einstellungen_ bedient sie LUSD & Versetzung,
-  Datenverwaltung, LMF-Aktionen und Lieferanten. Der Grund: Wer Konten ändert, ändert
+  Thekenbetrieb, Admins alles. Die Leitung darf alles außer Benutzer & Rechte und den drei Rechten
+  der Einstellungen; unter _Einstellungen_ bedient sie LUSD & Versetzung, Datenverwaltung,
+  LMF-Aktionen und Lieferanten. Der Grund: Wer Konten ändert, ändert
   E-Mail-Adressen, und die Adresse ist die Anmeldung. **Kollegium steht nicht in der Matrix:** Es ist
   der Ausgangszustand jeder Lehrkraft, die sich über „Mein Portal“ selbst anmeldet und freigeschaltet
   wird; wer mehr können soll, bekommt eine der vier Rollen (§12).
@@ -304,6 +304,12 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   _DSGVO-Auskunft geben_ und _Leser endgültig löschen_ (dazu gehört, Ehemalige mit offenen Büchern
   ohne Forderung auszubuchen). Ab Werk haben sie Admin und Leitung; wer dem Sekretariat die
   Versetzung gibt, gibt ihm damit weder das endgültige Löschen noch die Auskunft über jeden Leser.
+- **Die Einstellungen sind drei Rechte:** _Schule und Ausleihregeln einstellen_ (Schule, Ausleihe &
+  Fristen, Mahnwesen, Bestellwesen, Schadensersatz, Sommerferien, Ausweis-Design), _Klassenleitungen
+  eintragen_ und _Technik einstellen_ (Datenschutz & Sitzung, Erreichbarkeit & Alarme, Mail,
+  Sicherung, Betriebsbereitschaft, Fehler im Log, Übernahme aus Littera). Ab Werk hat sie nur der
+  Admin; wer dem Sekretariat die Klassenleitungen gibt, gibt ihm damit weder Mailserver noch
+  Löschfristen.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ gelöscht; der Zugang geht dabei mit.

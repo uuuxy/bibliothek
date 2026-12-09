@@ -16,8 +16,8 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 
 	// ── Einstellungen ──
 	einstellungsAbfragen := repository.NewEinstellungsAbfragen(pool)
-	mux.Handle("GET /api/einstellungen", s.verlangeRecht("manage_settings")(s.system().Einstellungen(einstellungsAbfragen)))
-	mux.Handle("PUT /api/einstellungen", s.verlangeRecht("manage_settings")(s.system().EinstellungenSchreiben(einstellungsAbfragen)))
+	mux.Handle("GET /api/einstellungen", s.verlangeRecht("manage_school_settings", "manage_settings")(s.system().Einstellungen(einstellungsAbfragen)))
+	mux.Handle("PUT /api/einstellungen", s.verlangeRecht("manage_school_settings", "manage_settings")(s.system().EinstellungenSchreiben(einstellungsAbfragen)))
 	// Die Fristen der Sitzung (Theke leeren, Sperrbildschirm) braucht jede angemeldete Oberfläche,
 	// auch Helfer und Kollegium, die /api/einstellungen nicht lesen dürfen. Nur die zwei
 	// Zahlen, keine Schul- oder Betriebsdaten.
@@ -26,7 +26,7 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	// Ausweis-Design (zentral, für alle vernetzten Arbeitsplätze). Lesen breit (jeder,
 	// der Ausweise druckt), Speichern nur administrativ.
 	mux.Handle("GET /api/ausweis-layout", s.verlangeRecht("view_students")(s.druck().AusweisLayout()))
-	mux.Handle("PUT /api/ausweis-layout", s.verlangeRecht("manage_settings")(s.druck().AusweisLayoutSchreiben()))
+	mux.Handle("PUT /api/ausweis-layout", s.verlangeRecht("manage_school_settings")(s.druck().AusweisLayoutSchreiben()))
 
 	mailEinstellungsAbfragen := repository.NewMailEinstellungsAbfragen(pool)
 	mux.Handle("GET /api/admin/settings/mail", s.verlangeRecht("manage_settings")(s.system().MailEinstellungen(mailEinstellungsAbfragen)))

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { srcRoot } from './hygiene-quellen.js';
-import { KATEGORIEN } from './components/einstellungen/kategorien.js';
+import { KATEGORIEN, rechteVon } from './components/einstellungen/kategorien.js';
 
 // Zwei Struktur-Invarianten der Einstellungsseite. Beide sind Antworten auf Fragen aus
 // dem Prüfraster vom 22.08.2026 („Konvention statt Regel", „zwei Wahrheitsquellen") —
@@ -42,6 +42,35 @@ if (ALLE_SCHLUESSEL.length < 20) {
 		`Das Einstellungs-Vokabular kam mit ${ALLE_SCHLUESSEL.length} Schlüsseln aus ${PATCH_GO} — ` +
 			'erwartet sind mindestens 20. Wurde die Datei verschoben oder die json-Tags umgeschrieben?'
 	);
+}
+
+// Das Recht, das ein Feld beim Speichern verlangt: sein Kennzeichen recht, ebenfalls gelesen.
+const RECHT_VON = new Map(
+	[
+		...readFileSync(PATCH_GO, 'utf8').matchAll(/json:"([a-z_0-9]+)(?:,[^"]*)?" recht:"([a-z_]+)"/g)
+	].map((m) => [m[1], m[2]])
+);
+
+/**
+ * Die Kategorie, unter der eine Datei aus kategorien/ erscheint: der Zweig von KategorieDetail,
+ * der sie zeigt, selbst oder über ein Bauteil, das sie einbindet (die Sommerferien stehen in
+ * SchuljahreswechselBereich).
+ * @param {string} datei
+ * @returns {string | undefined} die id aus kategorien.js
+ */
+function kategorieVon(datei) {
+	const shell = readFileSync(SHELL, 'utf8');
+	const importe = new Map(
+		[...shell.matchAll(/import (\w+) from '([^']+)'/g)].map((m) => [
+			m[1],
+			join(dirname(SHELL), m[2])
+		])
+	);
+	const zeigt = (/** @type {string} */ tag) =>
+		tag === datei.replace('.svelte', '') ||
+		(importe.has(tag) && readFileSync(String(importe.get(tag)), 'utf8').includes(`/${datei}'`));
+	const zweige = shell.matchAll(/aktiv === '([a-z]+)'[^}]*\}([\s\S]*?)(?=\{:else if|\{\/if\})/g);
+	return [...zweige].find((z) => [...z[2].matchAll(/<(\w+)/g)].some((t) => zeigt(t[1])))?.[1];
 }
 
 /**
@@ -150,6 +179,29 @@ describe('Einstellungs-Kategorien', () => {
 				`${heimatlos.join(', ')}\nEin Feld, das die API kennt und die Oberfläche nicht, ` +
 				`ist eine tote Einstellung (Bugklasse „Feature hängt an ungesetzter Einstellung").`
 		).toEqual([]);
+	});
+
+	// Gespeichert wird je Kategorie, und der Server prüft jedes Feld gegen sein Recht
+	// (EinstellungenPatch.Rechte). Öffnete eine Kategorie ein anderes Recht, sähe jemand Felder, die
+	// er nicht speichern darf; mischte sie zwei, scheiterte das Speichern bei dem, der nur eines hat.
+	it('öffnet jede Kategorie mit dem einen Recht, das ihre Felder zum Speichern brauchen', () => {
+		expect(RECHT_VON.size, 'der Detektor liest kein Kennzeichen recht').toBe(
+			ALLE_SCHLUESSEL.length
+		);
+		const dateien = readdirSync(KATEGORIE_DIR).filter(
+			(f) => f.endsWith('.svelte') && schluesselIn(f).length > 0
+		);
+		const falsch = dateien.flatMap((datei) => {
+			const rechte = [...new Set(schluesselIn(datei).map((k) => RECHT_VON.get(k)))];
+			const id = kategorieVon(datei);
+			const kategorie = KATEGORIEN.find((k) => k.id === id);
+			if (rechte.length !== 1) return [`${datei}: Felder mit ${rechte.join(' und ')}`];
+			if (!kategorie) return [`${datei}: in keinem Zweig von KategorieDetail`];
+			return rechteVon(kategorie).includes(String(rechte[0]))
+				? []
+				: [`${datei}: Felder verlangen ${rechte[0]}, ${id} öffnet ${rechteVon(kategorie)}`];
+		});
+		expect(falsch).toEqual([]);
 	});
 
 	it('nennt jede Kategorie in der Liste genauso wie auf ihrer Detailfläche', () => {

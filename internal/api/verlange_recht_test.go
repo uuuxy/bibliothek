@@ -124,6 +124,41 @@ func TestVerlangeRecht_GewaehrtLaesstDurch(t *testing.T) {
 	}
 }
 
+// Eine Route, die zwei Aufgaben dient (GET und PUT /api/einstellungen), lässt mit jedem ihrer
+// Rechte herein und ohne beide keinen.
+func TestVerlangeRecht_EinesDerRechteGenuegt(t *testing.T) {
+	for _, fall := range []struct {
+		name            string
+		schule, technik bool
+		code            int
+	}{
+		{"nur das zweite", false, true, http.StatusOK},
+		{"keines", false, false, http.StatusForbidden},
+	} {
+		t.Run(fall.name, func(t *testing.T) {
+			s, mock := baueRechteServer(t)
+			defer mock.Close()
+			erwarteSperrlisteFrei(mock, auth.RolleMitarbeiter)
+			mock.ExpectQuery("role_permissions").WithArgs(pgxmock.AnyArg(), "schule").
+				WillReturnRows(pgxmock.NewRows([]string{"allowed"}).AddRow(fall.schule))
+			mock.ExpectQuery("role_permissions").WithArgs(pgxmock.AnyArg(), "technik").
+				WillReturnRows(pgxmock.NewRows([]string{"allowed"}).AddRow(fall.technik))
+
+			reached := false
+			next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reached = true })
+			rr := httptest.NewRecorder()
+			s.verlangeRecht("schule", "technik")(next).ServeHTTP(rr, anfrageMitToken(t, s, auth.RolleMitarbeiter))
+
+			if rr.Code != fall.code || reached != (fall.code == http.StatusOK) {
+				t.Errorf("code %d, durchgelassen %v; erwartet %d", rr.Code, reached, fall.code)
+			}
+			if err := mock.ExpectationsWereMet(); err != nil {
+				t.Errorf("unerfüllte Erwartungen: %v", err)
+			}
+		})
+	}
+}
+
 func TestVerlangeRecht_DeaktiviertesKontoIst401(t *testing.T) {
 	s, mock := baueRechteServer(t)
 	defer mock.Close()

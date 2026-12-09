@@ -2,7 +2,6 @@ package system
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -43,9 +42,7 @@ func TestEinstellungenSchreiben_ZahlAusserhalbDerSpanneWirdAbgelehnt(t *testing.
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
 			repo := &einstellungsAttrappe{}
-			w := httptest.NewRecorder()
-			r := httptest.NewRequest(http.MethodPut, "/api/einstellungen", strings.NewReader(f.rumpf))
-			(&Tueren{Basis: &tuer.Basis{}}).EinstellungenSchreiben(repo).ServeHTTP(w, r)
+			w := speichereAlsAdmin(t, &tuer.Basis{}, repo, f.rumpf)
 			if w.Code != f.erwarte {
 				t.Errorf("Status %d, erwartet %d — %s", w.Code, f.erwarte, w.Body.String())
 			}
@@ -61,10 +58,7 @@ func TestEinstellungenSchreiben_ZahlAusserhalbDerSpanneWirdAbgelehnt(t *testing.
 // in ein Formular mit fünfzehn Zahlen.
 func TestEinstellungenSchreiben_MeldungNenntFeldUndSpanne(t *testing.T) {
 	repo := &einstellungsAttrappe{}
-	w := httptest.NewRecorder()
-	r := httptest.NewRequest(http.MethodPut, "/api/einstellungen",
-		strings.NewReader(`{"max_overdue_items": 999999, "frist_buch_tage": 0}`))
-	(&Tueren{Basis: &tuer.Basis{}}).EinstellungenSchreiben(repo).ServeHTTP(w, r)
+	w := speichereAlsAdmin(t, &tuer.Basis{}, repo, `{"max_overdue_items": 999999, "frist_buch_tage": 0}`)
 
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("Status %d, erwartet 400", w.Code)

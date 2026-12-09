@@ -184,7 +184,8 @@ Lehrkraft; die fachliche Beschreibung steht in [FACHKONZEPT.md](FACHKONZEPT.md) 
 Route in [PII_MATRIX.de.md](PII_MATRIX.de.md). Sicherheitsrelevant daran:
 
 - `admin` hat Vollzugriff (`["*"]`), die Rechte kommen beim Login aus `role_permissions`.
-- `leitung` hat die Rechte des Admins **minus** `manage_users` und `manage_settings`, abgeleitet aus der
+- `leitung` hat die Rechte des Admins **minus** `manage_users` und die drei Rechte der Einstellungen
+  (`manage_settings`, `manage_school_settings`, `assign_class_teachers`), abgeleitet aus der
   Admin-Zeile, nicht abgeschrieben. `manage_users` fehlt, weil man mit ihm die E-Mail-Adresse eines
   Kontos ändert und die Anmeldung eine Person allein an ihrer E-Mail erkennt: Die Rechtevergabe wäre
   der Weg in jedes Konto.

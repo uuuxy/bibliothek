@@ -499,7 +499,9 @@ func rechtFuerZeile(recht string) (permission string, mitSitzung bool) {
 	case "Sitzung", "selbst-prüfend":
 		return "", true
 	default:
-		return recht, true
+		// „a oder b“: Jedes lässt herein, das erste genügt für den Aufruf.
+		erstes, _, _ := strings.Cut(recht, " oder ")
+		return erstes, true
 	}
 }
 

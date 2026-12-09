@@ -182,15 +182,15 @@ export const menueGruppen = [
 				permission: 'manage_users'
 			},
 			{
-				// Ein Sammelpunkt: Die Kategorien dahinter hängen an verschiedenen Rechten
-				// (kategorien.js), etwa LMF-Aktionen an edit_lmf_plan. Öffnete nur manage_settings die
-				// Tür, hätten Mitarbeiter mit import_students Rechte ohne Tür; die Liste spiegelt
-				// deshalb kategorien.js (Gate: menue.test.js).
+				// Ein Sammelpunkt: Jede Kategorie dahinter hängt an ihren Rechten (kategorien.js). Die
+				// Liste nennt sie alle (Gate: menue.test.js), sonst gäbe es Rechte ohne Tür.
 				id: 'settings',
 				label: 'Einstellungen',
 				icon: 'cog',
 				permissions: [
 					'manage_settings',
+					'manage_school_settings',
+					'assign_class_teachers',
 					'edit_lmf_plan',
 					'import_export_books',
 					'import_students',

@@ -158,16 +158,18 @@ func uuidPfadMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-// verlangeRecht lässt eine Anfrage nur durch, wenn das angemeldete Konto das Recht hat
-// (tuer.Basis.PruefeRecht, nach der Tabelle der Rechte je Rolle).
-func (s *Server) verlangeRecht(recht string) func(http.Handler) http.Handler {
+// verlangeRecht lässt eine Anfrage nur durch, wenn das angemeldete Konto das Recht hat oder eines
+// der weiteren (tuer.Basis.PruefeRecht, nach der Tabelle der Rechte je Rolle). Mehr als eines
+// nennt eine Route, die mehreren Aufgaben dient, etwa die Einstellungen der Schule und der Technik.
+func (s *Server) verlangeRecht(recht string, oder ...string) func(http.Handler) http.Handler {
+	rechte := append([]string{recht}, oder...)
 	return func(next http.Handler) http.Handler {
 		// Die Prüfung der UUID sitzt hier und nicht um den ganzen Mux: Dort läse sie
 		// r.PathValue("id"), bevor der ServeMux die Route aufgelöst hat, der Wert wäre immer leer,
 		// und die Prüfung liefe nie (TestUUIDPruefungGreiftAmMux). Hier ist die Route getroffen und
 		// PathValue gefüllt.
 		return uuidPfadMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			s.PruefeRecht(w, r, next, recht)
+			s.PruefeRecht(w, r, next, rechte...)
 		}))
 	}
 }

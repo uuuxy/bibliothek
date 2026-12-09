@@ -61,6 +61,13 @@ func (t *Tueren) schreibeEinstellungen(w http.ResponseWriter, r *http.Request, e
 		return apierrors.BadRequest("Es wurde keine Einstellung mitgeschickt",
 			errors.New("leerer Einstellungs-Patch"))
 	}
+	// Die Route lässt jedes der zwei Rechte der Einstellungen herein; jedes Feld verlangt seines.
+	for _, recht := range req.Rechte() {
+		if !t.HatRecht(r, recht) {
+			return apierrors.New(http.StatusForbidden, "Keine Berechtigung für diese Aktion",
+				fmt.Errorf("einstellungen speichern verlangt %s", recht))
+		}
+	}
 	// Zahlen: innerhalb ihrer Spanne oder gar nicht gespeichert
 	// (internal/repository/einstellungen_zahlen.go). Beide Prüfungen stehen vor dem
 	// Protokoll-Eintrag, damit dort nicht die Eingabe steht, während in der Datenbank

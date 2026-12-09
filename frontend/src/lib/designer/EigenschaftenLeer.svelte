@@ -24,7 +24,7 @@
 	<Icon name={symbol} groesse={40} class="text-outline-variant" />
 	<span class="text-sm text-on-surface-variant">
 		{gesperrt
-			? 'Das Design ändern kann, wer die Einstellungen verwalten darf. Ansehen und Testdruck gehen auch so.'
+			? 'Ändern braucht das Recht „Schule und Ausleihregeln einstellen“. Ansehen und Testdruck gehen auch so.'
 			: 'Element auf der Karte anklicken'}
 	</span>
 </div>

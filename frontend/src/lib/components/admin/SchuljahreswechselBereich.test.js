@@ -14,7 +14,9 @@ describe('LUSD & Versetzung: Jedes Werkzeug folgt dem Recht seiner Route', () =>
 	it.each([
 		['import_students', ['LUSD-Import']],
 		['promote_students', ['Schuljahreswechsel']],
-		['manage_settings', ['Sommerferien']],
+		['manage_school_settings', ['Sommerferien']],
+		// Die Sommerferien gehören zu Schule und Ausleihregeln, nicht zur Technik.
+		['manage_settings', []],
 		// Endgültiges Löschen und Versetzen sind zwei Rechte; das eine öffnet das andere nicht.
 		['manage_students_admin', []]
 	])('%s', (recht, sichtbar) => {

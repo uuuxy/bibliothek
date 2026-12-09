@@ -34,7 +34,7 @@ $$;
 -- 1. ENUMS AND CUSTOM TYPES
 -- -------------------------------------------------------------
 -- 'helfer': Kiosk-Ausleihen/Rückgaben (siehe internal/auth/token.go RolleHelfer, Router.svelte).
--- 'leitung': Bibliotheksleitung — alles ausser manage_users und manage_settings
+-- 'leitung': Bibliotheksleitung — alles ausser manage_users und den drei Rechten der Einstellungen
 -- (Migration 121/122, Rechte in internal/db/rechte_vorgabe.go).
 -- 'kollegium' hiess bis Migration 069 'lehrer'. Umbenannt, weil das Wort doppelt
 -- belegt war: schueler.klasse = 'lehrer' meint die Lehrkraft als ENTLEIHER. Es ist
