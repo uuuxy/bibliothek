@@ -75,9 +75,8 @@ func TestRechteLeitungLiegenInDerDatenbank(t *testing.T) {
 		t.Fatal("keine LEITUNG-Zeilen in role_permissions — die Rolle wäre rechtelos")
 	}
 
-	verschlossen := map[string]bool{"manage_users": true, "manage_settings": true}
 	for perm, adminDarf := range admin {
-		soll := adminDarf && !verschlossen[perm]
+		soll := adminDarf && !leitungVerschlossen[perm]
 		ist, vorhanden := leitung[perm]
 		if !vorhanden {
 			t.Errorf("LEITUNG/%s fehlt in role_permissions (ADMIN hat die Zeile)", perm)

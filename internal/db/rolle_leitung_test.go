@@ -2,7 +2,18 @@ package db
 
 import "testing"
 
-// Die Leitung beginnt mit allen Rechten außer „Benutzer & Rechte" und „Einstellungen".
+// leitungVerschlossen sind die Türen, die der Leitung ab Werk verschlossen bleiben.
+// „Systempflege" ist kein eigenes Recht: Was nur der Admin braucht, heißt manage_users
+// (Benutzer & Rechte) und, in drei Rechten, Einstellungen.
+var leitungVerschlossen = map[string]bool{
+	"manage_users":           true,
+	"manage_settings":        true,
+	"manage_school_settings": true,
+	"assign_class_teachers":  true,
+}
+
+// Die Leitung beginnt mit allen Rechten außer „Benutzer & Rechte" und den drei Rechten der
+// Einstellungen.
 //
 // Der Test prüft die Paarung, keine abgeschriebene Liste: Er leitet das Soll aus den Zeilen des
 // Admins in derselben Vorgabe ab. Eine von Hand gepflegte Liste liefe beim nächsten neuen Recht
@@ -11,14 +22,6 @@ import "testing"
 // Er braucht keine Datenbank: Den Abgleich mit der Tabelle machen die Selbstprüfung und
 // rolle_leitung_pg_test.go, und die hängen an TEST_DATABASE_URL. Dieser Test läuft immer.
 func TestRechteVorgabeLeitung(t *testing.T) {
-	// Die zwei Türen, die der Leitung verschlossen bleiben. „Systempflege" ist kein
-	// eigenes Recht: Was nur der Admin braucht, heißt manage_users (Benutzer & Rechte)
-	// und manage_settings (Einstellungen).
-	verschlossen := map[string]bool{
-		"manage_users":    true,
-		"manage_settings": true,
-	}
-
 	admin := map[string]bool{}
 	leitung := map[string]bool{}
 	for _, e := range RechteVorgabe {
@@ -36,7 +39,7 @@ func TestRechteVorgabeLeitung(t *testing.T) {
 	}
 
 	for perm, adminDarf := range admin {
-		soll := adminDarf && !verschlossen[perm]
+		soll := adminDarf && !leitungVerschlossen[perm]
 		ist, vorhanden := leitung[perm]
 		if !vorhanden {
 			t.Errorf("LEITUNG/%s fehlt in der Vorgabe (ADMIN hat die Zeile) — "+
@@ -45,7 +48,7 @@ func TestRechteVorgabeLeitung(t *testing.T) {
 		}
 		if ist != soll {
 			t.Errorf("LEITUNG/%s = %v, erwartet %v (ADMIN = %v, verschlossen = %v)",
-				perm, ist, soll, adminDarf, verschlossen[perm])
+				perm, ist, soll, adminDarf, leitungVerschlossen[perm])
 		}
 	}
 
@@ -58,7 +61,7 @@ func TestRechteVorgabeLeitung(t *testing.T) {
 
 	// Die beiden Türen ausdrücklich, damit der Zweck der Rolle im Test lesbar bleibt
 	// und nicht nur aus der Ableitung oben folgt.
-	for perm := range verschlossen {
+	for perm := range leitungVerschlossen {
 		if leitung[perm] {
 			t.Errorf("LEITUNG/%s ist true — genau diese Tür soll der Leitung verschlossen bleiben", perm)
 		}

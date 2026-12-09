@@ -8,7 +8,11 @@ import (
 	"testing"
 
 	"bibliothek/internal/api/tuer"
+	"bibliothek/internal/db"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/tuertest"
+
+	"github.com/pashagolub/pgxmock/v6"
 )
 
 // Der Einstellungs-Endpunkt dekodiert streng: Ein Feld, das der Patch nicht kennt, ist
@@ -47,11 +51,7 @@ func TestEinstellungenSchreiben_UnbekanntesFeldWirdAbgelehnt(t *testing.T) {
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
 			repo := &einstellungsAttrappe{}
-			s := &Tueren{Basis: &tuer.Basis{}}
-			w := httptest.NewRecorder()
-			r := httptest.NewRequest(http.MethodPut, "/api/einstellungen", strings.NewReader(f.rumpf))
-
-			s.EinstellungenSchreiben(repo).ServeHTTP(w, r)
+			w := speichereAlsAdmin(t, &tuer.Basis{}, repo, f.rumpf)
 
 			if w.Code != f.erwarte {
 				t.Errorf("Status %d, erwartet %d — Antwort: %s", w.Code, f.erwarte, w.Body.String())
@@ -61,6 +61,27 @@ func TestEinstellungenSchreiben_UnbekanntesFeldWirdAbgelehnt(t *testing.T) {
 			}
 		})
 	}
+}
+
+// speichereAlsAdmin schickt rumpf mit der Sitzung eines Admins an PUT /api/einstellungen. Die
+// Datenbank der Türen ist eine Attrappe, die nur den Eintrag ins Verwaltungsprotokoll annimmt,
+// den ein gelungenes Speichern schreibt.
+func speichereAlsAdmin(t *testing.T, basis *tuer.Basis, repo *einstellungsAttrappe, rumpf string) *httptest.ResponseRecorder {
+	t.Helper()
+	mock, err := pgxmock.NewPool()
+	if err != nil {
+		t.Fatalf("pgxmock: %v", err)
+	}
+	t.Cleanup(mock.Close)
+	mock.ExpectExec("INSERT INTO audit_logs").
+		WithArgs("admin", "UPDATE_SETTINGS", pgxmock.AnyArg(), pgxmock.AnyArg()).
+		WillReturnResult(pgxmock.NewResult("INSERT", 1)).Maybe()
+	basis.DB = &db.Verbindung{Pool: mock}
+
+	req := tuertest.AlsKonto(httptest.NewRequest(http.MethodPut, "/api/einstellungen", strings.NewReader(rumpf)), "admin")
+	rec := httptest.NewRecorder()
+	(&Tueren{Basis: basis}).EinstellungenSchreiben(repo).ServeHTTP(rec, req)
+	return rec
 }
 
 // einstellungsAttrappe merkt sich nur, ob gespeichert wurde.

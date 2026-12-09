@@ -115,10 +115,10 @@ func (b *Basis) ladeUndMerkeRecht(ctx context.Context, rolle, recht, schluessel 
 	return erlaubt, nil
 }
 
-// PruefeRecht lässt eine Anfrage nur mit dem Recht an next durch. Ein Admin darf immer, sonst
-// gilt die Tabelle der Rechte je Rolle, gelesen über den Cache. Fehlt das Recht, antwortet sie
-// 403, lässt es sich nicht prüfen, 500.
-func (b *Basis) PruefeRecht(w http.ResponseWriter, r *http.Request, next http.Handler, recht string) {
+// PruefeRecht lässt eine Anfrage nur mit einem der Rechte an next durch. Ein Admin darf immer,
+// sonst gilt die Tabelle der Rechte je Rolle, gelesen über den Cache. Fehlt jedes, antwortet sie
+// 403, lässt sich eines nicht prüfen, 500.
+func (b *Basis) PruefeRecht(w http.ResponseWriter, r *http.Request, next http.Handler, rechte ...string) {
 	claims, status, err := b.PruefeSitzung(r)
 	if err != nil {
 		sendeSitzungsfehler(w, status, err)
@@ -131,30 +131,28 @@ func (b *Basis) PruefeRecht(w http.ResponseWriter, r *http.Request, next http.Ha
 		return
 	}
 
-	schluessel := string(claims.Rolle) + ":" + recht
-	if erlaubt, gefunden := b.Rechte.recht(schluessel); gefunden {
-		if !erlaubt {
-			slog.Warn("Permission denied (FROM CACHE)", "rolle", claims.Rolle, "recht", recht)
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusForbidden, "Keine Berechtigung für diese Aktion", nil)
+	for _, recht := range rechte {
+		erlaubt, err := b.rolleDarf(r.Context(), string(claims.Rolle), recht)
+		if err != nil {
+			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("recht %s der rolle %s prüfen: %w", recht, claims.Rolle, err))
 			return
 		}
-		erlaubeZugriff(w, r, next, claims)
-		return
+		if erlaubt {
+			erlaubeZugriff(w, r, next, claims)
+			return
+		}
 	}
+	slog.Warn("Permission denied", "rolle", claims.Rolle, "rechte", rechte)
+	apierrors.AntworteFehlerMitMeldung(w, http.StatusForbidden, "Keine Berechtigung für diese Aktion", nil)
+}
 
-	erlaubt, err := b.ladeUndMerkeRecht(r.Context(), string(claims.Rolle), recht, schluessel)
-	if err != nil {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("recht %s der rolle %s prüfen: %w", recht, claims.Rolle, err))
-		return
+// rolleDarf sagt, ob die Rolle das Recht hat: aus dem Cache, sonst aus der Tabelle.
+func (b *Basis) rolleDarf(ctx context.Context, rolle, recht string) (bool, error) {
+	schluessel := rolle + ":" + recht
+	if erlaubt, gefunden := b.Rechte.recht(schluessel); gefunden {
+		return erlaubt, nil
 	}
-
-	if !erlaubt {
-		slog.Warn("Permission denied", "rolle", claims.Rolle, "recht", recht, "erlaubt", erlaubt)
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusForbidden, "Keine Berechtigung für diese Aktion", nil)
-		return
-	}
-
-	erlaubeZugriff(w, r, next, claims)
+	return b.ladeUndMerkeRecht(ctx, rolle, recht, schluessel)
 }
 
 // HatRecht prüft in einer Tür ein zusätzliches Recht, wenn ihre Route schon hinter einem
@@ -170,15 +168,8 @@ func (b *Basis) HatRecht(r *http.Request, recht string) bool {
 	if strings.EqualFold(string(claims.Rolle), string(auth.RolleAdmin)) {
 		return true
 	}
-	schluessel := string(claims.Rolle) + ":" + recht
-	if erlaubt, gefunden := b.Rechte.recht(schluessel); gefunden {
-		return erlaubt
-	}
-	erlaubt, err := b.ladeUndMerkeRecht(r.Context(), string(claims.Rolle), recht, schluessel)
-	if err != nil {
-		return false
-	}
-	return erlaubt
+	erlaubt, err := b.rolleDarf(r.Context(), string(claims.Rolle), recht)
+	return err == nil && erlaubt
 }
 
 // SiehtLeserKennung sagt, ob das Konto der Anfrage in der Live-Leitung die Kennung des Lesers

@@ -75,12 +75,10 @@ func TestEinstellungenSchreiben_SitzungsfristenSendenSSESignal(t *testing.T) {
 		t.Fatalf("erstes Ereignis = %q, erwartet den Handshake connected", e)
 	}
 
-	s := &Tueren{Basis: &tuer.Basis{Broker: broker}}
+	basis := &tuer.Basis{Broker: broker}
 	speichere := func(rumpf string) {
 		t.Helper()
-		w := httptest.NewRecorder()
-		r := httptest.NewRequest(http.MethodPut, "/api/einstellungen", strings.NewReader(rumpf))
-		s.EinstellungenSchreiben(&einstellungsAttrappe{}).ServeHTTP(w, r)
+		w := speichereAlsAdmin(t, basis, &einstellungsAttrappe{}, rumpf)
 		if w.Code != http.StatusOK {
 			t.Fatalf("Speichern scheiterte (%d): %s", w.Code, w.Body.String())
 		}

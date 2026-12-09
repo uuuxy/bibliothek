@@ -62,14 +62,14 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 
 	// Klassen. Die Namen sind keine Schülerdaten, und gewählt wird die Klasse mit verschiedenen
 	// Rechten: Leserdatei (view_students), Klassensätze und LMF-Verlängerung (edit_books),
-	// Klassenleitungen (manage_settings). Hinge die Liste an einem davon, sähen die anderen
+	// Klassenleitungen (assign_class_teachers). Hinge die Liste an einem davon, sähen die anderen
 	// „Klassen nicht geladen".
 	mux.Handle("GET /api/klassen", s.VerlangeAnmeldung()(s.leser().Klassen(leserAbfragen)))
 	// Die besetzten Jahrgänge für das Auswahlfeld des Filters in der Leserdatei.
 	mux.Handle("GET /api/jahrgaenge", s.verlangeRecht("view_students")(s.leser().Jahrgaenge(lmfAbfragen)))
-	mux.Handle("GET /api/klassen-mapping", s.verlangeRecht("manage_settings")(s.mahnwesen().Klassenleitungen()))
-	mux.Handle("POST /api/klassen-mapping", s.verlangeRecht("manage_settings")(s.mahnwesen().KlassenleitungSetzen()))
-	mux.Handle("DELETE /api/klassen-mapping/{klasse}", s.verlangeRecht("manage_settings")(s.mahnwesen().KlassenleitungLoeschen()))
+	mux.Handle("GET /api/klassen-mapping", s.verlangeRecht("assign_class_teachers")(s.mahnwesen().Klassenleitungen()))
+	mux.Handle("POST /api/klassen-mapping", s.verlangeRecht("assign_class_teachers")(s.mahnwesen().KlassenleitungSetzen()))
+	mux.Handle("DELETE /api/klassen-mapping/{klasse}", s.verlangeRecht("assign_class_teachers")(s.mahnwesen().KlassenleitungLoeschen()))
 
 	// Import aus der LUSD: import_students statt manage_users, das Recht, das die Rechte-Oberfläche
 	// als „LUSD-Import" zeigt. Ein Schalter, der nichts schaltet, wäre schlimmer als keiner:

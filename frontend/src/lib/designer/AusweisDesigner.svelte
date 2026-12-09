@@ -25,8 +25,8 @@
 	let speicherZeitgeber = null;
 
 	// Ansehen und testdrucken darf, wer Ausweise druckt. Das Design gilt für alle Arbeitsplätze;
-	// ändern darf es nur, wer die Einstellungen verwaltet (internal/api/routen_system.go).
-	const gesperrt = $derived(!hatRecht(authStore.currentUser, 'manage_settings'));
+	// ändern darf es nur, wer Schule und Ausleihregeln einstellt (internal/api/routen_system.go).
+	const gesperrt = $derived(!hatRecht(authStore.currentUser, 'manage_school_settings'));
 
 	// Hier entsteht das Design, wer wessen Karte druckt, entscheidet die Schülerdatei. Die Leinwand
 	// zeigt deshalb immer denselben Platzhalter, und das Gültigkeitsdatum ist ein Musterwert. Das

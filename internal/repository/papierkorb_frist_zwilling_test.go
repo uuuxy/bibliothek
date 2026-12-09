@@ -28,7 +28,7 @@ func TestPapierkorbFrist_OberflaecheNenntDieZahlDerLoeschlaeufe(t *testing.T) {
 	}{
 		{"../../frontend/src/lib/components/leserakte/LeserLoeschenDialog.svelte", ""},
 		{"../../frontend/src/lib/components/leser/Papierkorb.svelte", "Papierkorb"},
-		{"../../frontend/src/lib/components/benutzer/rechteKategorien.js", "Papierkorb"},
+		{"../../frontend/src/lib/components/benutzer/rechteAdministration.js", "Papierkorb"},
 	} {
 		quelle, err := os.ReadFile(stelle.datei)
 		if err != nil {

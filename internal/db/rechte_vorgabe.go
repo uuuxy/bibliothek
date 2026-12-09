@@ -54,7 +54,12 @@ var RechteVorgabe = []RechteEintrag{
 	// erreicht eine bestehende Anlage über SchreibeRechteVorgabe: Die fehlende Zeile kommt dazu.
 	{"ADMIN", "audit_details", true},
 	{"ADMIN", "manage_users", true},
+	// „Technik einstellen“. Schule und Ausleihregeln und die Klassenleitungen gingen daraus hervor
+	// (sqlVererbeAbgespalteneRechte): Wer dem Sekretariat die Klassenleitungen gibt, gibt ihm damit
+	// nicht Mailserver, Löschfristen und Sicherung.
 	{"ADMIN", "manage_settings", true},
+	{"ADMIN", "manage_school_settings", true},
+	{"ADMIN", "assign_class_teachers", true},
 	// „Leser endgültig löschen“. Versetzung und DSGVO-Auskunft gingen daraus hervor
 	// (sqlVererbeAbgespalteneRechte): Wer dem Sekretariat die Versetzung gibt, gibt ihm damit
 	// nicht das endgültige Löschen und nicht die Auskunft über jeden Leser.
@@ -115,6 +120,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"LEITUNG", "audit_details", true},
 	{"LEITUNG", "manage_users", false},
 	{"LEITUNG", "manage_settings", false},
+	{"LEITUNG", "manage_school_settings", false},
+	{"LEITUNG", "assign_class_teachers", false},
 	{"LEITUNG", "manage_students_admin", true},
 	{"LEITUNG", "promote_students", true},
 	{"LEITUNG", "disclose_student_data", true},
@@ -150,6 +157,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"MITARBEITER", "audit_details", false},
 	{"MITARBEITER", "manage_users", false},
 	{"MITARBEITER", "manage_settings", false},
+	{"MITARBEITER", "manage_school_settings", false},
+	{"MITARBEITER", "assign_class_teachers", false},
 	{"MITARBEITER", "manage_students_admin", false},
 	{"MITARBEITER", "promote_students", false},
 	{"MITARBEITER", "disclose_student_data", false},
@@ -192,6 +201,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"KOLLEGIUM", "audit_details", false},
 	{"KOLLEGIUM", "manage_users", false},
 	{"KOLLEGIUM", "manage_settings", false},
+	{"KOLLEGIUM", "manage_school_settings", false},
+	{"KOLLEGIUM", "assign_class_teachers", false},
 	{"KOLLEGIUM", "manage_students_admin", false},
 	{"KOLLEGIUM", "promote_students", false},
 	{"KOLLEGIUM", "disclose_student_data", false},
@@ -237,6 +248,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"HELFER", "audit_details", false},
 	{"HELFER", "manage_users", false},
 	{"HELFER", "manage_settings", false},
+	{"HELFER", "manage_school_settings", false},
+	{"HELFER", "assign_class_teachers", false},
 	{"HELFER", "manage_students_admin", false},
 	{"HELFER", "promote_students", false},
 	{"HELFER", "disclose_student_data", false},
@@ -259,10 +272,12 @@ var RechteOptional = mitLeitungAlsStartwert(map[string]bool{
 	"HELFER/manage_vormerkungen": true,
 	// Diese Rechte sind dafür da, ans Sekretariat (Rolle MITARBEITER) abgegeben zu werden;
 	// stünden sie nicht hier, wäre jede Abgabe eine Dauerwarnung.
-	"MITARBEITER/manage_settings":       true,
-	"MITARBEITER/manage_students_admin": true,
-	"MITARBEITER/promote_students":      true,
-	"MITARBEITER/disclose_student_data": true,
+	"MITARBEITER/manage_settings":        true,
+	"MITARBEITER/manage_school_settings": true,
+	"MITARBEITER/assign_class_teachers":  true,
+	"MITARBEITER/manage_students_admin":  true,
+	"MITARBEITER/promote_students":       true,
+	"MITARBEITER/disclose_student_data":  true,
 	// Das Zusammenführen zweier Datensätze ebenso.
 	"MITARBEITER/merge_students": true,
 	// Die abgespaltenen Rechte, die Mitarbeiter ab Werk haben, gibt es, damit der Admin sie ihnen
@@ -282,8 +297,8 @@ var RechteOptional = mitLeitungAlsStartwert(map[string]bool{
 
 // mitLeitungAlsStartwert nimmt jedes Paar der Leitung dazu. Bei den anderen Rollen ist ein
 // abweichender Wert die Ausnahme und steht einzeln oben; bei der Leitung ist er die Regel: Sie
-// beginnt mit allen Rechten außer „Benutzer & Rechte" und „Einstellungen", und was nicht passt,
-// nimmt der Admin in der Matrix weg.
+// beginnt mit allen Rechten außer „Benutzer & Rechte" und den drei Rechten der Einstellungen,
+// und was nicht passt, nimmt der Admin in der Matrix weg.
 //
 // Die Paare kommen aus RechteVorgabe statt aus einer zweiten Liste, die beim nächsten neuen
 // Recht auseinanderliefe (Prüfung: internal/api/benutzer/rolle_leitung_test.go). Dass jede Zeile da ist,
@@ -330,7 +345,8 @@ const sqlVererbeAbgespalteneRechte = `
 	FROM role_permissions rp
 	JOIN (VALUES ('send_dunning', 'create_orders'), ('manage_claims', 'edit_students'),
 		('extend_loans', 'edit_books'), ('promote_students', 'manage_students_admin'),
-		('disclose_student_data', 'manage_students_admin')) AS neu(permission, ursprung) ON rp.permission = neu.ursprung
+		('disclose_student_data', 'manage_students_admin'), ('manage_school_settings', 'manage_settings'),
+		('assign_class_teachers', 'manage_settings')) AS neu(permission, ursprung) ON rp.permission = neu.ursprung
 	ON CONFLICT (role, permission) DO NOTHING
 `
 
@@ -360,7 +376,7 @@ func (v *Verbindung) SchreibeRechteVorgabe(ctx context.Context) error {
 		return fmt.Errorf("vererbung manage_students_admin → merge_students: %w", err)
 	}
 	if _, err := v.Pool.Exec(ctx, sqlVererbeAbgespalteneRechte); err != nil {
-		return fmt.Errorf("vererbung der abgespaltenen Rechte send_dunning, manage_claims, extend_loans, promote_students, disclose_student_data: %w", err)
+		return fmt.Errorf("vererbung der abgespaltenen Rechte: %w", err)
 	}
 	if _, err := v.Pool.Exec(ctx, sqlVererbeOhneMitarbeiter); err != nil {
 		return fmt.Errorf("vererbung edit_lmf_plan, edit_systematik, import_export_books aus edit_books, handle_requests aus create_orders: %w", err)

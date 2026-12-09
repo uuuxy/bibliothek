@@ -200,7 +200,12 @@ func TestPIIMatrixRechtStimmtMitCodeUeberein(t *testing.T) {
 			}
 			continue
 		default:
-			erwartet = fmt.Sprintf("verlangeRecht(%q)", z.Recht)
+			// „a oder b“ steht für eine Route, die jedes der Rechte hereinlässt.
+			rechte := strings.Split(z.Recht, " oder ")
+			for i, recht := range rechte {
+				rechte[i] = fmt.Sprintf("%q", recht)
+			}
+			erwartet = "verlangeRecht(" + strings.Join(rechte, ", ") + ")"
 		}
 		if !strings.Contains(zeile, erwartet) {
 			t.Errorf("%s: Matrix dokumentiert Recht %q, die Registrierung sagt etwas anderes: %s", route, z.Recht, strings.TrimSpace(zeile))

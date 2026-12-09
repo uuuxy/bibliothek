@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -19,62 +21,62 @@ import (
 // Mit omitempty trägt der Eintrag im Protokoll genau die Schlüssel, die dieses Speichern
 // geändert hat.
 type EinstellungenPatch struct {
-	FerienLeseclubAktiv     *bool   `json:"ferien_leseclub_aktiv,omitempty"`
-	FerienLeseclubZieldatum *string `json:"ferien_leseclub_zieldatum,omitempty"`
-	LMFEingangsjahrgaenge   *string `json:"lmf_eingangsjahrgaenge,omitempty"`
+	FerienLeseclubAktiv     *bool   `json:"ferien_leseclub_aktiv,omitempty" recht:"manage_school_settings"`
+	FerienLeseclubZieldatum *string `json:"ferien_leseclub_zieldatum,omitempty" recht:"manage_school_settings"`
+	LMFEingangsjahrgaenge   *string `json:"lmf_eingangsjahrgaenge,omitempty" recht:"manage_school_settings"`
 	// Sommerferien ist die JSON-Liste eigener Jahre. Die Tür bringt sie vor dem Speichern in
 	// Normalform (lmfplan.NormalisiereSommerferien) und lehnt Unlesbares ab.
-	Sommerferien               *string `json:"sommerferien,omitempty"`
-	MaxAusleihenSchueler       *int    `json:"max_ausleihen_schueler,omitempty"`
-	FristBuchTage              *int    `json:"frist_buch_tage,omitempty"`
-	FristMedienTage            *int    `json:"frist_medien_tage,omitempty"`
-	FristGeraeteTage           *int    `json:"frist_geraete_tage,omitempty"`
-	UeberfaelligKarenzTage     *int    `json:"max_overdue_days,omitempty"`
-	UeberfaelligSperreAbMedien *int    `json:"max_overdue_items,omitempty"`
+	Sommerferien               *string `json:"sommerferien,omitempty" recht:"manage_school_settings"`
+	MaxAusleihenSchueler       *int    `json:"max_ausleihen_schueler,omitempty" recht:"manage_school_settings"`
+	FristBuchTage              *int    `json:"frist_buch_tage,omitempty" recht:"manage_school_settings"`
+	FristMedienTage            *int    `json:"frist_medien_tage,omitempty" recht:"manage_school_settings"`
+	FristGeraeteTage           *int    `json:"frist_geraete_tage,omitempty" recht:"manage_school_settings"`
+	UeberfaelligKarenzTage     *int    `json:"max_overdue_days,omitempty" recht:"manage_school_settings"`
+	UeberfaelligSperreAbMedien *int    `json:"max_overdue_items,omitempty" recht:"manage_school_settings"`
 
-	BestellbedarfWarnungAktiv  *bool `json:"bestellbedarf_warnung_aktiv,omitempty"`
-	BestelllinkGueltigkeitTage *int  `json:"bestelllink_gueltigkeit_tage,omitempty"`
-	PreiseErfassen             *bool `json:"preise_erfassen,omitempty"`
+	BestellbedarfWarnungAktiv  *bool `json:"bestellbedarf_warnung_aktiv,omitempty" recht:"manage_school_settings"`
+	BestelllinkGueltigkeitTage *int  `json:"bestelllink_gueltigkeit_tage,omitempty" recht:"manage_school_settings"`
+	PreiseErfassen             *bool `json:"preise_erfassen,omitempty" recht:"manage_school_settings"`
 
 	// Name, Anschrift und Eigentumsvermerk schickt nur die Kategorie „Schule". Leer heißt dort
 	// leer, damit sich ein falscher Vermerk entfernen lässt.
-	SchuleName              *string `json:"schule_name,omitempty"`
-	SchuleStrasse           *string `json:"schule_strasse,omitempty"`
-	SchulePLZ               *string `json:"schule_plz,omitempty"`
-	SchuleOrt               *string `json:"schule_ort,omitempty"`
-	EtikettEigentumsvermerk *string `json:"etikett_eigentumsvermerk,omitempty"`
+	SchuleName              *string `json:"schule_name,omitempty" recht:"manage_school_settings"`
+	SchuleStrasse           *string `json:"schule_strasse,omitempty" recht:"manage_school_settings"`
+	SchulePLZ               *string `json:"schule_plz,omitempty" recht:"manage_school_settings"`
+	SchuleOrt               *string `json:"schule_ort,omitempty" recht:"manage_school_settings"`
+	EtikettEigentumsvermerk *string `json:"etikett_eigentumsvermerk,omitempty" recht:"manage_school_settings"`
 	// EtikettEigentumsvermerkSchuelerbuecherei ist der Vermerk für Bücher der Schülerbücherei;
 	// leer heißt kein Vermerk.
-	EtikettEigentumsvermerkSchuelerbuecherei *string `json:"etikett_eigentumsvermerk_schuelerbuecherei,omitempty"`
+	EtikettEigentumsvermerkSchuelerbuecherei *string `json:"etikett_eigentumsvermerk_schuelerbuecherei,omitempty" recht:"manage_school_settings"`
 
-	OeffentlicheAdresse *string `json:"oeffentliche_adresse,omitempty"`
-	AlarmEmpfaenger     *string `json:"alarm_empfaenger,omitempty"`
-	AlarmWarnungen      *bool   `json:"alarm_warnungen,omitempty"`
+	OeffentlicheAdresse *string `json:"oeffentliche_adresse,omitempty" recht:"manage_settings"`
+	AlarmEmpfaenger     *string `json:"alarm_empfaenger,omitempty" recht:"manage_settings"`
+	AlarmWarnungen      *bool   `json:"alarm_warnungen,omitempty" recht:"manage_settings"`
 
-	LesehistorieTage            *int `json:"lesehistorie_tage,omitempty"`
-	LesehistorieLernmittelTage  *int `json:"lesehistorie_lernmittel_tage,omitempty"`
-	AnliegenTage                *int `json:"anliegen_tage,omitempty"`
-	ProtokollAufbewahrungMonate *int `json:"audit_aufbewahrung_monate,omitempty"`
-	ThekeLeerenMinuten          *int `json:"theke_leeren_minuten,omitempty"`
-	SperreMinuten               *int `json:"sperre_minuten,omitempty"`
-	AbgaengerKarenzTage         *int `json:"abgaenger_karenz_tage,omitempty"`
+	LesehistorieTage            *int `json:"lesehistorie_tage,omitempty" recht:"manage_settings"`
+	LesehistorieLernmittelTage  *int `json:"lesehistorie_lernmittel_tage,omitempty" recht:"manage_settings"`
+	AnliegenTage                *int `json:"anliegen_tage,omitempty" recht:"manage_settings"`
+	ProtokollAufbewahrungMonate *int `json:"audit_aufbewahrung_monate,omitempty" recht:"manage_settings"`
+	ThekeLeerenMinuten          *int `json:"theke_leeren_minuten,omitempty" recht:"manage_settings"`
+	SperreMinuten               *int `json:"sperre_minuten,omitempty" recht:"manage_settings"`
+	AbgaengerKarenzTage         *int `json:"abgaenger_karenz_tage,omitempty" recht:"manage_settings"`
 
 	// Kategorie „Schadensersatz".
-	BescheidBereichNr         *string `json:"bescheid_bereich_nr,omitempty"`
-	BescheidSchulnummer       *string `json:"bescheid_schulnummer,omitempty"`
-	BescheidAufsicht          *string `json:"bescheid_aufsicht,omitempty"`
-	BescheidSchulleitung      *string `json:"bescheid_schulleitung,omitempty"`
-	BescheidGeschaeftszeichen *string `json:"bescheid_geschaeftszeichen,omitempty"`
-	BescheidBearbeiter        *string `json:"bescheid_bearbeiter,omitempty"`
-	BescheidDurchwahl         *string `json:"bescheid_durchwahl,omitempty"`
-	BescheidZahlstelle        *string `json:"bescheid_zahlstelle,omitempty"`
-	BescheidBankverbindung    *string `json:"bescheid_bankverbindung,omitempty"`
-	BescheidFristTage         *int    `json:"bescheid_frist_tage,omitempty"`
+	BescheidBereichNr         *string `json:"bescheid_bereich_nr,omitempty" recht:"manage_school_settings"`
+	BescheidSchulnummer       *string `json:"bescheid_schulnummer,omitempty" recht:"manage_school_settings"`
+	BescheidAufsicht          *string `json:"bescheid_aufsicht,omitempty" recht:"manage_school_settings"`
+	BescheidSchulleitung      *string `json:"bescheid_schulleitung,omitempty" recht:"manage_school_settings"`
+	BescheidGeschaeftszeichen *string `json:"bescheid_geschaeftszeichen,omitempty" recht:"manage_school_settings"`
+	BescheidBearbeiter        *string `json:"bescheid_bearbeiter,omitempty" recht:"manage_school_settings"`
+	BescheidDurchwahl         *string `json:"bescheid_durchwahl,omitempty" recht:"manage_school_settings"`
+	BescheidZahlstelle        *string `json:"bescheid_zahlstelle,omitempty" recht:"manage_school_settings"`
+	BescheidBankverbindung    *string `json:"bescheid_bankverbindung,omitempty" recht:"manage_school_settings"`
+	BescheidFristTage         *int    `json:"bescheid_frist_tage,omitempty" recht:"manage_school_settings"`
 	// ErsatzwertImmerKaufpreis: Nicht mitgeschickt heißt unangetastet, false heißt
 	// ausdrücklich „Listenpreis" (siehe SystemEinstellungen).
-	ErsatzwertImmerKaufpreis *bool `json:"ersatzwert_immer_kaufpreis,omitempty"`
+	ErsatzwertImmerKaufpreis *bool `json:"ersatzwert_immer_kaufpreis,omitempty" recht:"manage_school_settings"`
 	// SicherungAn: Nicht mitgeschickt heißt unangetastet, false heißt „keine eigene Sicherung".
-	SicherungAn *bool `json:"sicherung_an,omitempty"`
+	SicherungAn *bool `json:"sicherung_an,omitempty" recht:"manage_settings"`
 }
 
 // paarSammler sammelt die Paare aus Schlüssel und Wert, die ein Patch schreibt. Jedes Feld
@@ -113,6 +115,24 @@ func (s *paarSammler) zahlen(p *EinstellungenPatch) {
 // einer kaputten Oberfläche, sie habe gespeichert.
 func (p *EinstellungenPatch) IstLeer() bool {
 	return len(paareAusPatch(p)) == 0
+}
+
+// Rechte nennt die Rechte, die das Speichern dieses Patches verlangt: je mitgeschicktem Feld das
+// aus seinem Kennzeichen recht. Am Feld steht es, damit ein neues Feld sein Recht mitbringt und
+// die Oberfläche es von dort liest (frontend/src/lib/einstellungen-kategorien.test.js).
+func (p *EinstellungenPatch) Rechte() []string {
+	wert := reflect.ValueOf(p).Elem()
+	var rechte []string
+	for i := range wert.NumField() {
+		if wert.Field(i).IsNil() {
+			continue
+		}
+		recht := wert.Type().Field(i).Tag.Get("recht")
+		if !slices.Contains(rechte, recht) {
+			rechte = append(rechte, recht)
+		}
+	}
+	return rechte
 }
 
 // paareAusPatch übersetzt den Patch in Paare aus Schlüssel und Wert, nur für die Felder, die

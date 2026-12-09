@@ -15,7 +15,9 @@ import { hatRecht } from '../../menue.js';
 
 /**
  * `rechte`: Eines der genannten Rechte genügt, das der Routen, die die Kategorie
- * tatsächlich aufruft. Ohne Eintrag gilt manage_settings (GET/PUT /api/einstellungen).
+ * tatsächlich aufruft. Ohne Eintrag gilt manage_settings, „Technik einstellen“. GET und PUT
+ * /api/einstellungen lassen beide Rechte der Einstellungen herein, und jedes Feld verlangt beim
+ * Speichern das Recht aus seinem Kennzeichen recht in internal/repository/einstellungen_patch.go.
  * Rechte statt eines Rollenvergleichs, denn den erreicht die Berechtigungsseite nicht. Der
  * Menüpunkt „Einstellungen" (menue.js) öffnet sich mit der Vereinigung aller Rechte hier,
  * sonst gäbe es Rechte ohne Tür.
@@ -24,25 +26,41 @@ import { hatRecht } from '../../menue.js';
 
 /** @type {Kategorie[]} */
 export const KATEGORIEN = [
-	{ id: 'schule', titel: 'Schule', kurz: 'Name, Anschrift, Eigentumsvermerk', icon: 'domain' },
+	{
+		id: 'schule',
+		titel: 'Schule',
+		kurz: 'Name, Anschrift, Eigentumsvermerk',
+		icon: 'domain',
+		rechte: ['manage_school_settings']
+	},
 	{
 		id: 'ausleihe',
 		titel: 'Ausleihe & Fristen',
 		kurz: 'Fristen, Limits, Ferien-Leseclub',
-		icon: 'calendar_clock'
+		icon: 'calendar_clock',
+		rechte: ['manage_school_settings']
 	},
 	{
 		id: 'mahnwesen',
 		titel: 'Mahnwesen',
 		kurz: 'Automatische Ausleihsperre',
-		icon: 'notifications_active'
+		icon: 'notifications_active',
+		rechte: ['manage_school_settings']
 	},
-	{ id: 'routing', titel: 'Klassenleitungen', kurz: 'Klasse → Lehrkraft', icon: 'route' },
+	{
+		// GET, POST und DELETE /api/klassen-mapping verlangen assign_class_teachers.
+		id: 'routing',
+		titel: 'Klassenleitungen',
+		kurz: 'Klasse → Lehrkraft',
+		icon: 'route',
+		rechte: ['assign_class_teachers']
+	},
 	{
 		id: 'bestellwesen',
 		titel: 'Bestellwesen',
 		kurz: 'Bedarfswarnung und Preise',
-		icon: 'shopping_cart'
+		icon: 'shopping_cart',
+		rechte: ['manage_school_settings']
 	},
 	{
 		// Konfiguration, keine Tagesarbeit, deshalb hier und nicht im Bestellwesen. Rechte wie
@@ -56,12 +74,13 @@ export const KATEGORIEN = [
 	{
 		// Angaben für den Schadensersatz-Bescheid (Migration 110). Kein eigenes Recht:
 		// Das sind Schulstammdaten wie Name und Anschrift (Kategorie „Schule"), also
-		// manage_settings. Wer einen Bescheid ERSTELLEN darf, ist eine andere Frage — die
+		// manage_school_settings. Wer einen Bescheid ERSTELLEN darf, ist eine andere Frage — die
 		// entscheidet die Route, nicht diese Kategorie.
 		id: 'schadensersatz',
 		titel: 'Schadensersatz',
 		kurz: 'Grundlage der Berechnung, Referenznummer, Frist, Zahlungsweg',
-		icon: 'receipt'
+		icon: 'receipt',
+		rechte: ['manage_school_settings']
 	},
 	{
 		id: 'datenschutz',
@@ -112,8 +131,8 @@ export const KATEGORIEN = [
 		kurz: 'LUSD-Abgleich, Versetzung, Sommerferien',
 		icon: 'school',
 		// LUSD → import_students, Versetzung → promote_students, Sommerferien →
-		// manage_settings; eines genügt.
-		rechte: ['import_students', 'promote_students', 'manage_settings']
+		// manage_school_settings; eines genügt.
+		rechte: ['import_students', 'promote_students', 'manage_school_settings']
 	},
 	{
 		id: 'sicherung',

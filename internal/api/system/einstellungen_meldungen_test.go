@@ -2,7 +2,6 @@ package system
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -44,9 +43,7 @@ func TestEinstellungenSchreiben_MeldungJePruefung(t *testing.T) {
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
 			repo := &einstellungsAttrappe{}
-			rec := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodPut, "/api/einstellungen", strings.NewReader(f.rumpf))
-			(&Tueren{Basis: &tuer.Basis{}}).EinstellungenSchreiben(repo).ServeHTTP(rec, req)
+			rec := speichereAlsAdmin(t, &tuer.Basis{}, repo, f.rumpf)
 
 			if rec.Code != http.StatusBadRequest {
 				t.Fatalf("EinstellungenSchreiben: Status %d, erwartet 400: %s", rec.Code, rec.Body.String())

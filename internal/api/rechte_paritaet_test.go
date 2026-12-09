@@ -112,17 +112,22 @@ func TestMenuepunkteVerlangenBekannteRechte(t *testing.T) {
 
 func rechteAusOberflaeche(t *testing.T) map[string]bool {
 	t.Helper()
-	roh, err := os.ReadFile(filepath.Join("..", "..", "frontend", "src", "lib", "components", "benutzer", "rechteKategorien.js"))
-	if err != nil {
-		t.Fatalf("rechteKategorien.js lesen: %v", err)
-	}
 	muster := regexp.MustCompile(`key:\s*'([a-z_]+)'`)
 	menge := map[string]bool{}
-	for _, m := range muster.FindAllStringSubmatch(string(roh), -1) {
-		menge[m[1]] = true
-	}
-	if len(menge) == 0 {
-		t.Fatal("keine Rechte in rechteKategorien.js gefunden — der Detektor greift ins Leere")
+	// rechteKategorien.js setzt die Matrix zusammen, die Kategorie „Administration & System“
+	// steht in einer eigenen Datei.
+	for _, datei := range []string{"rechteKategorien.js", "rechteAdministration.js"} {
+		roh, err := os.ReadFile(filepath.Join("..", "..", "frontend", "src", "lib", "components", "benutzer", datei))
+		if err != nil {
+			t.Fatalf("%s lesen: %v", datei, err)
+		}
+		treffer := muster.FindAllStringSubmatch(string(roh), -1)
+		if len(treffer) == 0 {
+			t.Fatalf("keine Rechte in %s gefunden — der Detektor greift ins Leere", datei)
+		}
+		for _, m := range treffer {
+			menge[m[1]] = true
+		}
 	}
 	return menge
 }

@@ -64,7 +64,7 @@ test('Ohne das Recht: gesperrt, kein Schreiben, keine Meldung; der Testdruck ble
 	await expect(page.getByRole('combobox', { name: 'Barcode-Typ' })).toBeDisabled();
 	await expect(page.getByRole('button', { name: /Testdruck Vorderseite/ })).toBeEnabled();
 	await expect(
-		page.getByText('Das Design ändern kann, wer die Einstellungen verwalten darf.', {
+		page.getByText('Ändern braucht das Recht „Schule und Ausleihregeln einstellen“.', {
 			exact: false
 		})
 	).toBeVisible();

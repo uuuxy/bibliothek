@@ -51,8 +51,8 @@ test.describe('Rolle Leitung', () => {
 		// „Einstellungen" bleibt SICHTBAR, und das ist richtig: Der Punkt ist ein
 		// Sammelpunkt über sechs Kategorien mit verschiedenen Rechten (LUSD & Versetzung,
 		// Datenverwaltung, LMF-Aktionen, Lieferanten …). Eine Leitung, die die Bibliothek
-		// führt, braucht diese Kategorien; verschlossen ist nur, was an manage_settings
-		// hängt — Schule, Fristen, Mailversand. Gemessen am 16.09.2026: Erst dieser Lauf
+		// führt, braucht diese Kategorien; verschlossen ist nur, was an den drei Rechten der
+		// Einstellungen hängt — Schule, Fristen, Klassenleitungen, Mailversand. Gemessen am 16.09.2026: Erst dieser Lauf
 		// hat gezeigt, dass „außer Einstellungen" nicht „außer dem Menüpunkt" heißt.
 		await expect(menuepunkt(page, 'Einstellungen')).toBeVisible();
 
@@ -65,5 +65,7 @@ test.describe('Rolle Leitung', () => {
 		expect(einstellungen.status()).toBe(403);
 		const mail = await page.request.get('/api/admin/settings/mail');
 		expect(mail.status()).toBe(403);
+		const klassenleitungen = await page.request.get('/api/klassen-mapping');
+		expect(klassenleitungen.status()).toBe(403);
 	});
 });

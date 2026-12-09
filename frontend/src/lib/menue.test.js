@@ -110,7 +110,11 @@ describe('Menü-Sichtbarkeit', () => {
 		for (const rolle of ['kollegium', 'mitarbeiter', 'helfer']) {
 			expect(darfSehen(settings, { rolle, permissions: ['manage_users'] }), rolle).toBe(false);
 			expect(darfSehen(settings, { rolle, permissions: ['view_students'] }), rolle).toBe(false);
-			expect(darfSehen(settings, { rolle, permissions: ['manage_settings'] }), rolle).toBe(true);
+			for (const recht of ['manage_settings', 'manage_school_settings', 'assign_class_teachers']) {
+				expect(darfSehen(settings, { rolle, permissions: [recht] }), `${rolle} ${recht}`).toBe(
+					true
+				);
+			}
 			expect(darfSehen(settings, { rolle, permissions: ['import_students'] }), rolle).toBe(true);
 			expect(darfSehen(settings, { rolle, permissions: ['import_export_books'] }), rolle).toBe(
 				true

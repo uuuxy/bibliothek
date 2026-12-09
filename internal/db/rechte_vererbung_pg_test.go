@@ -13,7 +13,8 @@ func beginneMitFrischenRechten(t *testing.T, d *Verbindung) {
 	setze := func() {
 		if _, err := d.Pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = ANY($1)`,
 			[]string{"manage_users", "manage_settings", "manage_students_admin", "merge_students",
-				"promote_students", "disclose_student_data"}); err != nil {
+				"promote_students", "disclose_student_data", "manage_school_settings",
+				"assign_class_teachers"}); err != nil {
 			t.Fatalf("Rechte entfernen: %v", err)
 		}
 		if err := d.SchreibeRechteVorgabe(ctx); err != nil {
@@ -323,6 +324,24 @@ func TestRechteVererbung_Erledigen(t *testing.T) {
 // Admin das alte Sonderrecht gegeben hatte, behält Versetzung und Auskunft, und eine Rolle, der er
 // es genommen hatte, bekommt keines von beiden dazu.
 func TestRechteVererbung_Sonderrechte(t *testing.T) {
+	pruefeErbeDerAufteilung(t, "manage_students_admin", []string{"promote_students", "disclose_student_data"},
+		map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": false, "KOLLEGIUM": false, "HELFER": false})
+}
+
+// Schule und Ausleihregeln und die Klassenleitungen gingen aus manage_settings hervor, das nur noch
+// die Technik trägt. Beim Update erben beide je Rolle dessen Wert: Ein Sekretariat, dem der Admin
+// die Einstellungen gegeben hatte, behält Schule, Ausleihregeln und Klassenleitungen.
+func TestRechteVererbung_Einstellungen(t *testing.T) {
+	pruefeErbeDerAufteilung(t, "manage_settings", []string{"manage_school_settings", "assign_class_teachers"},
+		map[string]bool{"ADMIN": true, "LEITUNG": false, "MITARBEITER": false, "KOLLEGIUM": false, "HELFER": false})
+}
+
+// pruefeErbeDerAufteilung prüft zwei Wege zu den Rechten, die aus ursprung hervorgingen: Die
+// frische Anlage gibt sie wie frisch vorgegeben. Eine Anlage vor der Aufteilung, in der der Admin
+// ursprung dem Sekretariat gegeben und der Leitung genommen hat, gibt sie nach dem Update dem
+// Sekretariat und nicht der Leitung.
+func pruefeErbeDerAufteilung(t *testing.T, ursprung string, neue []string, frisch map[string]bool) {
+	t.Helper()
 	pool := pgTestPool(t)
 	ctx := context.Background()
 	d := &Verbindung{Pool: pool}
@@ -335,21 +354,17 @@ func TestRechteVererbung_Sonderrechte(t *testing.T) {
 		}
 		return v
 	}
-	neue := []string{"promote_students", "disclose_student_data"}
 
-	// Frische Anlage: wie das Ursprungsrecht, also Admin und Leitung.
 	for _, neu := range neue {
-		for rolle, soll := range map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": false, "KOLLEGIUM": false, "HELFER": false} {
+		for rolle, soll := range frisch {
 			if allowed(rolle, neu) != soll {
 				t.Errorf("frische Anlage: %s/%s = %v, Vorgabe %v", rolle, neu, allowed(rolle, neu), soll)
 			}
 		}
 	}
 
-	// Eine Anlage vor der Aufteilung: Das Sonderrecht hat der Admin dem Sekretariat gegeben und der
-	// Leitung genommen; die Zeilen der neuen Rechte fehlen noch.
 	if _, err := pool.Exec(ctx, `UPDATE role_permissions SET allowed = (role = 'MITARBEITER')
-		WHERE role IN ('MITARBEITER', 'LEITUNG') AND permission = 'manage_students_admin'`); err != nil {
+		WHERE role IN ('MITARBEITER', 'LEITUNG') AND permission = $1`, ursprung); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = ANY($1)`, neue); err != nil {
@@ -360,10 +375,10 @@ func TestRechteVererbung_Sonderrechte(t *testing.T) {
 	}
 	for _, neu := range neue {
 		if !allowed("MITARBEITER", neu) {
-			t.Errorf("MITARBEITER hatte das Sonderrecht und verliert nach dem Update %s", neu)
+			t.Errorf("MITARBEITER hatte %s und verliert nach dem Update %s", ursprung, neu)
 		}
 		if allowed("LEITUNG", neu) {
-			t.Errorf("LEITUNG hatte das Sonderrecht nicht und bekommt nach dem Update %s dazu", neu)
+			t.Errorf("LEITUNG hatte %s nicht und bekommt nach dem Update %s dazu", ursprung, neu)
 		}
 	}
 }

@@ -22,7 +22,8 @@
 	// wird zur Möblierung. Dieser hier steht nur im Bestellwesen — also genau dort, wo die
 	// fehlende Einstellung gleich Schaden anrichtet, und nur so lange, bis sie da ist.
 	const sichtbar = $derived(bestellStore.bestelllinkOhneAdresse);
-	// Kann der Leser die Einstellungen selbst öffnen? Dasselbe Recht wie der Menüpunkt.
+	// Kann der Leser die Adresse selbst eintragen? Dasselbe Recht wie die Kategorie
+	// „Erreichbarkeit & Alarme“ (kategorien.js), zu der der Knopf führt.
 	const istAdmin = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
 
 	// Dritter Zustand neben „alles gut" und „Adresse fehlt": Die Frage ließ sich gar nicht

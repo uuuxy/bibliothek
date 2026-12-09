@@ -56,10 +56,11 @@
 	});
 
 	async function ladeEinstellungen() {
-		// /api/einstellungen verlangt manage_settings. Ohne das Recht gibt es hier
-		// nichts zu laden — und keinen 403-Toast für eine Seite, die nur LUSD-Import
-		// oder LMF-Aktionen zeigt.
-		if (!hatRecht(authStore.currentUser, 'manage_settings')) return;
+		// /api/einstellungen verlangt eines der Rechte „Schule und Ausleihregeln einstellen“ und
+		// „Technik einstellen“. Ohne beide gibt es hier nichts zu laden, und keinen 403-Toast
+		// für eine Seite, die nur LUSD-Import oder LMF-Aktionen zeigt.
+		const konto = authStore.currentUser;
+		if (!hatRecht(konto, 'manage_school_settings') && !hatRecht(konto, 'manage_settings')) return;
 		try {
 			daten = (await apiGet('/api/einstellungen')) ?? {};
 			ladeFehler = false;

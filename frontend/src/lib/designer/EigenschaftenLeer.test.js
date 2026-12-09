@@ -64,7 +64,9 @@ describe('Ausweis-Designer: ausgeblendetes Element', () => {
 	it('bietet ohne das Recht zum Ändern keine Schalter an', () => {
 		const feld = render(Eigenschaften, { gewaehlteKennung: null, side: 'front', gesperrt: true });
 		expect(feld.queryByTestId('designer-elemente')).toBeNull();
-		expect(feld.getByText(/Das Design ändern kann/)).toBeTruthy();
+		expect(
+			feld.getByText(/Ändern braucht das Recht „Schule und Ausleihregeln einstellen“/)
+		).toBeTruthy();
 	});
 });
 
