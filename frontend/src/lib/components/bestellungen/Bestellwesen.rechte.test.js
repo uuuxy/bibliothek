@@ -96,7 +96,7 @@ describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 		vi.mocked(apiPost).mockResolvedValue({
 			received_items: [{ id: 'e1', barcode_id: 'B-1', etikett_gedruckt: false }]
 		});
-		seiteMit(['view_orders', 'create_orders', ...zusatz]);
+		seiteMit(['view_orders', 'receive_deliveries', ...zusatz]);
 		await fireEvent.click(await screen.findByRole('tab', { name: /^Wareneingang/ }));
 		await fireEvent.click(await screen.findByRole('checkbox', { name: 'Titel A auswählen' }));
 

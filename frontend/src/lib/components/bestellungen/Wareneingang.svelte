@@ -12,9 +12,9 @@
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 
-	// Die Tür verlangt create_orders; ohne das Recht scheiterte der Klick mit 403. Wie in
+	// Die Tür verlangt receive_deliveries; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
-	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
+	const darfEinbuchen = $derived(hatRecht(authStore.currentUser, 'receive_deliveries'));
 
 	let { incomingShipments = [], onReceived } = $props();
 
@@ -121,7 +121,7 @@
 			beschriftung="Aktionen für die ausgewählten Positionen"
 			onleeren={() => (gewaehlteExemplare = [])}
 		>
-			{#if darfBestellen}
+			{#if darfEinbuchen}
 				<Button onclick={bucheAlleEin} disabled={laeuft}>
 					{#if laeuft}
 						<Ladekreis size="sm" farbe="aktuell" />
