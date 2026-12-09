@@ -12,7 +12,6 @@
 	import Reiter from '../ui/Reiter.svelte';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
-	import { exemplarZahlen } from './exemplarStatus.js';
 	import { nenneFehlende } from '../../utils/aktenTeile.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
@@ -30,41 +29,16 @@
 	// „Gesamten Titel löschen", auch wer beides nicht durfte (Knopf → 403).
 	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
 	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
-	// Eine Zahl, die niemand kennt, steht nicht am Reiter: Scheitert der Abruf einer Liste, wäre
+	// Eine Zahl, die niemand kennt, steht nicht im Kopf: Scheitert der Abruf einer Liste, wäre
 	// eine 0 eine Aussage über den Bestand, die niemand geprüft hat.
 	/** @param {string} name */
 	const fehlt = (name) => akte.fehlendeListen.some((l) => l.name === name);
-	/** @param {string} name @param {number} anzahl */
-	const zaehler = (name, anzahl) => (fehlt(name) ? undefined : anzahl);
-	// „Exemplare" zählt den Bestand wie „1 von 2 verfügbar" im Kopf; bestellte und
-	// ausgesonderte stehen im Reiter mit ihrem Wort an der Karte.
+	// Die Reiter tragen keine Zahl: Ein Zähler am Reiter meldet etwas, das beim Ansehen verschwindet
+	// (M3 Tabs, Badges). Bestand und Ausleiher nennt der Kopf als Text.
 	const reiter = $derived([
-		...(akte.darfPersonen
-			? [
-					{
-						id: 'ausleiher',
-						label: 'Ausleiher',
-						anzahl: zaehler('Ausleiher', akte.ausleiher.length),
-						beschreibung: 'Personen'
-					}
-				]
-			: []),
-		{
-			id: 'exemplare',
-			label: 'Exemplare',
-			anzahl: zaehler('Exemplare', exemplarZahlen(akte.exemplare).bestand),
-			beschreibung: 'im Bestand'
-		},
-		...(akte.darfVormerken
-			? [
-					{
-						id: 'vormerkungen',
-						label: 'Vormerkungen',
-						anzahl: zaehler('Vormerkungen', akte.vormerkungen.length),
-						beschreibung: 'wartend'
-					}
-				]
-			: []),
+		...(akte.darfPersonen ? [{ id: 'ausleiher', label: 'Ausleiher' }] : []),
+		{ id: 'exemplare', label: 'Exemplare' },
+		...(akte.darfVormerken ? [{ id: 'vormerkungen', label: 'Vormerkungen' }] : []),
 		...(akte.darfPersonen ? [{ id: 'historie', label: 'Historie' }] : [])
 	]);
 	// Ein Reiter, der nicht dasteht, zeigt auch nichts: Das Recht kann beim Entsperren fehlen.
@@ -105,7 +79,7 @@
 	{:else if akte.buch}
 		<BuchakteKopf
 			titel={akte.buch}
-			ausleiher={akte.darfPersonen ? akte.ausleiher : undefined}
+			ausleiher={akte.darfPersonen && !fehlt('Ausleiher') ? akte.ausleiher : undefined}
 			exemplare={fehlt('Exemplare') ? undefined : akte.exemplare}
 			onEdit={darfBearbeiten ? akte.bearbeiteTitel : undefined}
 			onDelete={darfLoeschen ? () => akte.loescheTitel(melde, onBack) : undefined}
