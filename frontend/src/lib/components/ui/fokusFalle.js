@@ -41,6 +41,21 @@ function halteDerTaste(node) {
 }
 
 /**
+ * Gibt beim Schließen den Fokus an den Auslöser zurück, wenn er in `node` stand oder nirgends;
+ * hat ihn inzwischen ein anderes Element, bleibt er dort. Auch für ui/Seitenblatt, das den
+ * Fokus nimmt, aber nicht hält.
+ * @param {Element | null} ausloeser was beim Öffnen den Fokus hatte
+ * @param {HTMLElement} node was jetzt schließt
+ */
+export function gibFokusZurueck(ausloeser, node) {
+	const aktiv = document.activeElement;
+	const verwaist = !aktiv || aktiv === document.body || node.contains(aktiv);
+	if (verwaist && ausloeser instanceof HTMLElement && document.contains(ausloeser)) {
+		ausloeser.focus({ preventScroll: true });
+	}
+}
+
+/**
  * `use:fokusFalle` — ein Dialog nimmt den Fokus, hält ihn und gibt ihn zurück. Sonst
  * bliebe der Fokus auf dem Knopf, der den Dialog geöffnet hat, und ein Tab wanderte durch
  * die Seite dahinter; für Tastatur- und Screenreader-Nutzung wäre der Dialog nur ein Bild.
@@ -102,11 +117,7 @@ export function fokusFalle(node) {
 			node.removeEventListener('keydown', beiTaste);
 			const i = stapel.lastIndexOf(node);
 			if (i >= 0) stapel.splice(i, 1);
-			const aktiv = document.activeElement;
-			const verwaist = !aktiv || aktiv === document.body || node.contains(aktiv);
-			if (verwaist && ausloeser instanceof HTMLElement && document.contains(ausloeser)) {
-				ausloeser.focus({ preventScroll: true });
-			}
+			gibFokusZurueck(ausloeser, node);
 		}
 	};
 }

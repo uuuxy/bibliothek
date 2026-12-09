@@ -26,6 +26,27 @@ describe('Seitenblatt', () => {
 		expect(onschliessen).toHaveBeenCalledTimes(1);
 	});
 
+	// M3, Side sheets, Accessibility: „Actions within a side sheet can be focused by tab order using a
+	// keyboard or switch control.“ Schmal deckt das Blatt alles ab; ohne den Fokus darin stünde er
+	// unsichtbar auf der Kachel dahinter.
+	it('nimmt beim Öffnen den Fokus aufs Kreuz und gibt ihn beim Schließen der Kachel zurück', async () => {
+		const kachel = document.createElement('button');
+		kachel.textContent = 'Encuentros 1';
+		document.body.append(kachel);
+		kachel.focus();
+		const { getByRole, unmount } = render(Seitenblatt, {
+			titel: 'Encuentros 1',
+			onschliessen: () => {},
+			children: inhalt
+		});
+		await Promise.resolve();
+		expect(document.activeElement).toBe(getByRole('button', { name: 'Schließen' }));
+
+		unmount();
+		expect(document.activeElement).toBe(kachel);
+		kachel.remove();
+	});
+
 	it('das Kreuz schließt', async () => {
 		const onschliessen = vi.fn();
 		const { getByRole } = render(Seitenblatt, {
