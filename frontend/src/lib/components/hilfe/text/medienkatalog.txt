@@ -35,10 +35,10 @@
 - Barcode zuweisen oder ändern: Scanne oder tipp die Nummer. „Interne ID generieren“ vergibt eine neue. {edit_books}
 - Status ändern: Verfügbar, Gesperrt oder Verloren, mit Notiz und Wertverlust. {edit_books}
 - Exemplar löschen: Löscht dieses eine Buch, mit Grund. {delete_books}
-- Alle auswählen: In der Leiste unten. Setzt das Kästchen an jedem Exemplar. {edit_books}
+- Alle auswählen: In der Leiste unten. Setzt das Kästchen an jedem Exemplar. {edit_books|delete_books}
 - Standort ändern: Die Leiste unten erscheint mit dem ersten Kästchen. Für die gewählten Exemplare. „Standort entfernen“ löscht ihn. {edit_books}
 - Eigentum ändern: Land, Schulträger oder Vorgabe, mit Grund. {edit_books}
-- Löschen: Löscht die gewählten Exemplare. {edit_books+delete_books}
+- Löschen: Löscht die gewählten Exemplare. {delete_books}
 = Status: Verfügbar, Gesperrt (defekt oder reserviert) oder Verloren.
 = Notiz: Was mit dem Buch ist, zum Beispiel „Einband lose“.
 = Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
