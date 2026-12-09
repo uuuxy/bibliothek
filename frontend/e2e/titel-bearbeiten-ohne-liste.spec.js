@@ -51,7 +51,7 @@ test('„Titel bearbeiten" öffnet die Maske, ohne auf die Titelliste zu warten'
 	);
 
 	// Der Titel ist unterwegs: An der Stelle der Maske steht die Ladeanzeige, keine Tabelle.
-	await expect.soft(page.getByRole('progressbar', { name: 'Lädt' })).toBeVisible();
+	await expect.soft(page.getByRole('progressbar', { name: 'Titel lädt' })).toBeVisible();
 	await expect.soft(page.locator('table'), 'die Titeltabelle steht dazwischen').toHaveCount(0);
 
 	// Der Titel kommt an, die Liste liegt noch: Die Maske steht.

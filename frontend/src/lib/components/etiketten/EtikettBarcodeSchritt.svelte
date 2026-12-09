@@ -49,7 +49,7 @@
 			<span class="block text-xs font-medium text-on-surface-variant">{ueberschrift}</span>
 			{#if etikettenStore.laedtExemplare}
 				<div class="flex items-center justify-center py-4">
-					<Ladekreis size="md" />
+					<Ladekreis etikett="Exemplare laden" size="md" />
 				</div>
 			{:else if etikettenStore.exemplarFehler}
 				<LadeFehler

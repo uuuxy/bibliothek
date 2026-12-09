@@ -106,7 +106,7 @@
 			onerneut={pflege.lade}
 		/>
 	{:else if !liste}
-		<div class="flex justify-center py-8"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-8"><Ladekreis etikett="Schlagworte laden" size="lg" /></div>
 	{:else if liste.gesamt === 0}
 		<p class="text-sm text-on-surface-variant">
 			Noch keine Schlagworte. Sie entstehen am Titel, im Buchformular und beim Bestellen.

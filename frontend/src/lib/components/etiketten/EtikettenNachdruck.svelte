@@ -248,7 +248,7 @@
 		</div>
 	</div>
 	{#if laedt}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16"><Ladekreis etikett="Exemplare laden" size="lg" /></div>
 	{:else if ladefehler}
 		<!-- Nicht „Für alle Exemplare wurden Etiketten gedruckt": Die Liste kam nicht. -->
 		<LadeFehler titel="Exemplare nicht geladen" text={ladefehler} onerneut={laden} />

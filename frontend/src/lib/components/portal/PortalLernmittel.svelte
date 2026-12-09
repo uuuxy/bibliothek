@@ -80,7 +80,7 @@
 	/>
 	{#if laedt}
 		<div class="flex justify-center py-16">
-			<Ladekreis size="lg" verzoegert />
+			<Ladekreis etikett="Klassensätze laden" size="lg" />
 		</div>
 	{:else if ladefehler}
 		<LadeFehler

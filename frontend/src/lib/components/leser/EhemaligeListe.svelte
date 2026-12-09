@@ -133,7 +133,7 @@
 
 {#if laedt}
 	<div class="py-12 flex justify-center items-center">
-		<Ladekreis size="lg" verzoegert />
+		<Ladekreis etikett="Ehemalige laden" size="lg" />
 	</div>
 {:else if ladefehler}
 	<LadeFehler onerneut={lade} titel="Ehemalige nicht geladen" text={ladefehler} />

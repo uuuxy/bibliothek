@@ -160,7 +160,7 @@
 	</div>
 
 	{#if anliegen.laedt}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16"><Ladekreis etikett="Meldungen laden" size="lg" /></div>
 	{:else if anliegen.ladefehler}
 		<LadeFehler
 			onerneut={anliegen.laden}

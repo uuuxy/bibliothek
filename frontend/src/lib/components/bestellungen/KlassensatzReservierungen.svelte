@@ -171,7 +171,9 @@
 	</div>
 
 	{#if reservierungen.laedt}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16">
+			<Ladekreis etikett="Reservierungen laden" size="lg" />
+		</div>
 	{:else if reservierungen.ladefehler}
 		<LadeFehler
 			onerneut={reservierungen.laden}

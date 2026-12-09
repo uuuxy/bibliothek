@@ -151,7 +151,7 @@
 		{:else}
 			{#if status === 'laedt'}
 				<div class="absolute inset-0 flex items-center justify-center">
-					<Ladekreis size="md" />
+					<Ladekreis etikett="Cover lädt" size="md" />
 				</div>
 			{/if}
 			<img

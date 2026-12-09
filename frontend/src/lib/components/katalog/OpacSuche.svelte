@@ -183,6 +183,6 @@
 <!-- Der Ladepunkt sitzt IN der Pille — dieselbe Stelle wie im Kollegiums-Portal. -->
 {#snippet nachlaufend()}
 	{#if laedt}
-		<Ladekreis size="sm" />
+		<Ladekreis etikett="Suche läuft" size="sm" />
 	{/if}
 {/snippet}

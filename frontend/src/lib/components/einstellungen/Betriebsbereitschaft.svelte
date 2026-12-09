@@ -76,7 +76,9 @@
 		<!-- Ohne eigenen Knopf: „Neu prüfen“ darüber lädt noch einmal. -->
 		<LadeFehler titel="Betriebsbereitschaft nicht geladen" text={fehler} />
 	{:else if laedt && !bericht}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16">
+			<Ladekreis etikett="Betriebsbereitschaft lädt" size="lg" />
+		</div>
 	{:else if bericht}
 		<div class="divide-y divide-outline-variant border-y border-outline-variant">
 			{#each sortiert as b (b.bereich)}

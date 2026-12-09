@@ -68,7 +68,7 @@
 
 {#if laedt}
 	<div class="flex-1 flex justify-center items-center py-8">
-		<Ladekreis size="md" />
+		<Ladekreis etikett="Überfällige Ausleihen laden" size="md" />
 	</div>
 {:else if fehler}
 	<h3 class="text-title-medium text-on-surface-variant">Überfällige Ausleihen</h3>

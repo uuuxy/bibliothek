@@ -159,7 +159,7 @@
 				: undefined}
 		/>
 	{:else if titelKommt}
-		<div class="flex justify-center py-32"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-32"><Ladekreis etikett="Titel lädt" size="lg" /></div>
 	{:else if liste.ladefehler}
 		<LadeFehler titel="Titel nicht geladen" text={liste.ladefehler} onerneut={liste.lade} />
 	{:else}

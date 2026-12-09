@@ -95,7 +95,7 @@
 	</div>
 
 	{#if laedt}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16"><Ladekreis etikett="Bestellung lädt" size="lg" /></div>
 	{:else if fehler}
 		<LadeFehler onerneut={laden} titel="Bestellung nicht geladen" text={fehler} />
 	{:else if bestellung}

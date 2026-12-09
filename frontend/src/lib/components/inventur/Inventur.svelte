@@ -151,7 +151,7 @@
 				>
 					{#snippet nachlaufend()}
 						{#if ablauf.scanLaeuft}
-							<Ladekreis size="md" />
+							<Ladekreis etikett="Scan wird gebucht" size="md" />
 						{:else}
 							<Icon name="barcode_scanner" class="text-on-surface-variant" />
 						{/if}

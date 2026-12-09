@@ -41,7 +41,9 @@
 </script>
 
 {#if laedt}
-	<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+	<div class="flex justify-center py-16">
+		<Ladekreis etikett="Benutzerkonten laden" size="lg" />
+	</div>
 {:else if ladefehler}
 	<!-- Nicht „Keine Benutzer gefunden": Die Konten kamen nicht. -->
 	<LadeFehler titel="Benutzerkonten nicht geladen" text={ladefehler} onerneut={ladeKonten} />

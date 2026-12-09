@@ -73,7 +73,7 @@
 
 	{#if zuordnungLaedt}
 		<div class="py-8 flex justify-center">
-			<Ladekreis size="lg" verzoegert />
+			<Ladekreis etikett="Zuordnungen laden" size="lg" />
 		</div>
 	{:else if ladeFehler}
 		<LadeFehler

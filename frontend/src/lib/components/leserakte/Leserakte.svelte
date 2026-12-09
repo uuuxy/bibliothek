@@ -74,7 +74,7 @@
 
 {#if st.laedt}
 	<div class="w-full py-12 flex justify-center items-center">
-		<Ladekreis size="lg" verzoegert />
+		<Ladekreis etikett="Akte lädt" size="lg" />
 	</div>
 {:else if st.akte}
 	{#if !st.bearbeitenOffen}

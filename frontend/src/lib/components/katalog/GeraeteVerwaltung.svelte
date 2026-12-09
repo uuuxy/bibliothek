@@ -116,7 +116,7 @@
 	<!-- Laden, Fehler und leere Liste wie auf den übrigen Verwaltungsseiten (AnliegenListe,
 	     BestellHistorie). -->
 	{#if geraete.laedt}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16"><Ladekreis etikett="Geräte laden" size="lg" /></div>
 	{:else if geraete.ladefehler}
 		<LadeFehler onerneut={geraete.lade} titel="Geräte nicht geladen" text={geraete.ladefehler} />
 	{:else if geraete.liste.length === 0}

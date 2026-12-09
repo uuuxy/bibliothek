@@ -41,7 +41,7 @@
 
 {#if mahnwesenStore.laedt}
 	<div class="flex justify-center py-20">
-		<Ladekreis size="lg" verzoegert />
+		<Ladekreis etikett="Mahnliste lädt" size="lg" />
 	</div>
 {:else if mahnwesenStore.fehler}
 	<LadeFehler

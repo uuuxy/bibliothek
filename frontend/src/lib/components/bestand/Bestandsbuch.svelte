@@ -143,7 +143,7 @@
 	</div>
 
 	{#if laeuft}
-		<Ladekreis />
+		<Ladekreis etikett="{buchname} lädt" />
 	{:else if fehler}
 		<LadeFehler titel="{buchname} nicht geladen" text={fehler} onerneut={laden} />
 	{:else if buch}

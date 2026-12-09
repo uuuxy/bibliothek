@@ -125,7 +125,7 @@
 
 	{#if abruf.loading}
 		<div class="py-20 flex justify-center">
-			<Ladekreis size="lg" verzoegert />
+			<Ladekreis etikett="Statistik lädt" size="lg" />
 		</div>
 	{:else if nichtGeladen}
 		<LadeFehler

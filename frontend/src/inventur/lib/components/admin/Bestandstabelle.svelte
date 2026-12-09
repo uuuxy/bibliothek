@@ -81,7 +81,7 @@
 	/>
 
 	{#if sichtLaedt}
-		<div class="flex justify-center py-32"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-32"><Ladekreis etikett="Titel laden" size="lg" /></div>
 	{:else}
 		<div class="overflow-x-auto" use:mehrfachauswahl>
 			<Tabelle beschriftung="Titel im Bestand">

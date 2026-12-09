@@ -181,7 +181,7 @@ Nur, was kein Test leisten kann.
   Schließen. (5.261)
 - [x] Medienkatalog: Der Hinweis „Neu laden zeigt ihn.“ nennt einen Knopf, den es dort nicht gibt.
   (5.262)
-- [ ] Ladekreis: 84 von 99 Ladekreisen sagen dem Screenreader nur „Lädt“, nicht was lädt. (5.263)
+- [x] Ladekreis: 84 von 99 Ladekreisen sagen dem Screenreader nur „Lädt“, nicht was lädt. (5.263)
 - [ ] Buchakte › Vormerken: Die Schülersuche ist ein ui/Feld mit Knopf „Suchen“, kein
   ui/Suchfeld. (5.264)
 
@@ -261,15 +261,6 @@ Seite für den Händler drei (`BestellBestaetigung`). Dazu `AdressabgleichEinste
 Offene Frage: Gilt „ein Satz“ auch für den Text in einem Dialog?
 
 Nächster Schritt: nach der Antwort kürzen. Sichtbar, also vorher Bilder.
-
-### 5.263 Ladekreise ohne Etikett
-
-`ui/Ladekreis` trägt als Vorgabe das Etikett „Lädt“. 84 von 99 Ladekreisen behalten es; 15 sagen,
-was lädt („Signaturen laden“, „Schadensersatz lädt“). M3 Loading indicator, Accessibility:
-„Loading indicator labels should explain which items are loading“.
-
-Nächster Schritt: zählen, wie viele allein stehen (in einem Knopf sagt die Beschriftung, was
-läuft), und dort ein Etikett setzen. Nur für den Screenreader, am Bildschirm ändert sich nichts.
 
 ### 5.264 Schülersuche beim Vormerken
 
