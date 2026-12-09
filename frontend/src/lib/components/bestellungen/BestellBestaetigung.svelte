@@ -124,8 +124,7 @@
 			<div class="bg-surface-container-lowest rounded-xl p-8 text-center shadow-level1">
 				<h1 class="text-on-surface text-lg">Dieser Link ist nicht mehr gültig</h1>
 				<p class="text-on-surface-variant mt-2 text-sm">
-					Bestätigungs-Links laufen nach einiger Zeit ab und gehören immer zu genau einer
-					Bestellung. Bitte wenden Sie sich an die Schulbibliothek, wenn Sie einen neuen benötigen.
+					Einen neuen Link bekommen Sie von der Schulbibliothek
 				</p>
 			</div>
 		{:else}
@@ -171,17 +170,15 @@
 				{#if bestellung.bestaetigt_am}
 					<h2 class="text-primary text-title-medium">Bestellung bestätigt</h2>
 					<p class="text-on-surface-variant mt-1 text-sm">
-						Eingegangen am {datum(bestellung.bestaetigt_am)}. Die Schulbibliothek sieht die
-						Bestätigung in ihrer Bestellhistorie. Sie müssen nichts weiter tun.{bestellung.link_gueltig_bis
-							? ` Diese Seite und die Etiketten bleiben bis zum ${datum(bestellung.link_gueltig_bis)} erreichbar.`
+						Eingegangen am {datum(bestellung.bestaetigt_am)}; Sie müssen nichts weiter tun{bestellung.link_gueltig_bis
+							? `, Seite und Etiketten bleiben bis zum ${datum(bestellung.link_gueltig_bis)} erreichbar`
 							: ''}
 					</p>
 				{:else}
 					<h2 class="text-on-surface text-title-medium">Bestellung bestätigen</h2>
 					<p class="text-on-surface-variant mt-1 text-sm">
-						Damit meldet sich die Bestellung in der Schulbibliothek als von Ihnen bestätigt. Das ist
-						einmal möglich.{bestellung.link_gueltig_bis
-							? ` Dieser Link gilt bis zum ${datum(bestellung.link_gueltig_bis)}; danach hilft die Schulbibliothek mit einem neuen.`
+						Meldet der Schulbibliothek einmalig, dass Sie die Bestellung bestätigen{bestellung.link_gueltig_bis
+							? `; dieser Link gilt bis zum ${datum(bestellung.link_gueltig_bis)}`
 							: ''}
 					</p>
 					{#if fehler}

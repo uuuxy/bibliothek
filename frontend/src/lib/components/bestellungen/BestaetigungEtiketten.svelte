@@ -31,8 +31,8 @@
 <div class="bg-surface-container-lowest rounded-xl p-8 shadow-level1">
 	<h2 class="text-on-surface text-title-medium">Etiketten drucken</h2>
 	<p class="text-on-surface-variant mt-1 text-sm">
-		Beide Bögen enthalten dieselben Barcodes wie der Anhang der Bestellmail. Sie wählen nur das
-		Format.
+		Beide Bögen enthalten dieselben Barcodes wie der Anhang der Bestellmail, nur im Format
+		verschieden
 	</p>
 
 	{#if bestellung.etiketten_formate?.length}

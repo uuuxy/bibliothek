@@ -110,7 +110,7 @@
 			</h3>
 			<p class="text-sm text-on-surface-variant">
 				Trägt Konten mit Platzhalter-Adresse die Adresse der Schule aus dem globalen Adressbuch ein,
-				am Ersten jedes Monats von selbst. Eine vorhandene Adresse ändert der Abgleich nie.
+				am Ersten jedes Monats von selbst
 			</p>
 		</div>
 

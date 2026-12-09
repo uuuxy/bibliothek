@@ -114,13 +114,13 @@ test('Mitarbeiter: einen Kollegen mit Zugang löscht er nicht, die Akte sagt war
 		await expect(await loeschknopf('Zora', mitZugang)).toBeDisabled();
 		await expect(
 			page.getByText(
-				'Diese Person hat einen Zugang zu „Mein Portal“. Löschen kann sie nur, wer „Benutzer & Rechte verwalten“ darf.'
+				'Diese Person hat einen Zugang zu „Mein Portal“; löschen kann sie nur, wer „Benutzer & Rechte verwalten“ darf'
 			)
 		).toBeVisible();
 
 		await expect(await loeschknopf('Lutz', ausLittera)).toBeEnabled();
 		// Nur der Löschgrund fehlt; dass die Pflege des Kontos das Recht braucht, steht weiter da.
-		await expect(page.getByText(/Löschen kann sie nur, wer/)).toHaveCount(0);
+		await expect(page.getByText(/löschen kann sie nur, wer/)).toHaveCount(0);
 	} finally {
 		seedSQL(`
 			WITH weg AS (

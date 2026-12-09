@@ -188,8 +188,7 @@
 	<div>
 		<h3 class="text-title-medium text-on-surface">LUSD-Import</h3>
 		<p class="mt-1 max-w-xl text-sm text-on-surface-variant">
-			Lade die LUSD-Exportdatei hoch, um die Änderungen zu prüfen, bevor sie verbindlich in die
-			Datenbank übernommen werden. Kein Datensatz wird ohne Bestätigung überschrieben.
+			Lade die LUSD-Exportdatei hoch und prüfe die Änderungen, bevor sie übernommen werden
 		</p>
 	</div>
 

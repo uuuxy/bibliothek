@@ -56,9 +56,8 @@
 <div>
 	<h4 class="mb-1 text-title-small text-on-surface">Übernahme aus Littera</h4>
 	<p class="mb-4 text-sm text-on-surface-variant">
-		Spielt die Paketdatei mit Büchern, Lesern, Fotos und Ausleihen ein. Der Probelauf schreibt
-		nichts und zeigt, was ankäme. Die Übernahme läuft einmal, in ein Programm ohne Bücher und
-		Schüler.
+		Spielt die Paketdatei mit Büchern, Lesern, Fotos und Ausleihen einmal ein, in ein Programm ohne
+		Bücher und Schüler
 	</p>
 
 	<div class="flex max-w-maske flex-col gap-4">

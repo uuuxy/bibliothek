@@ -48,17 +48,17 @@
 		</h3>
 		<p class="text-error/80 text-sm mt-1 max-w-xl">
 			{#if zugangGesperrt}
-				Diese Person hat einen Zugang zu „Mein Portal“. Löschen kann sie nur, wer „Benutzer &amp;
-				Rechte verwalten“ darf.
+				Diese Person hat einen Zugang zu „Mein Portal“; löschen kann sie nur, wer „Benutzer &amp;
+				Rechte verwalten“ darf
 			{:else if mitZugang}
 				Das Löschen entfernt die Person aus dem regulären System und mit ihr den Zugang zu „Mein
-				Portal“. Offene Ausleihen oder Forderungen müssen vorher beglichen werden.
+				Portal“; offene Ausleihen und Forderungen müssen vorher beglichen sein
 			{:else if kollege}
-				Das Löschen entfernt den Eintrag aus dem regulären System. Offene Ausleihen oder Forderungen
-				müssen vorher beglichen werden.
+				Das Löschen entfernt den Eintrag aus dem regulären System; offene Ausleihen und Forderungen
+				müssen vorher beglichen sein
 			{:else}
-				Das Löschen dieses Schülerprofils entfernt die Person aus dem regulären System. Offene
-				Ausleihen oder Forderungen müssen vorher beglichen werden.
+				Das Löschen entfernt die Person aus dem regulären System; offene Ausleihen und Forderungen
+				müssen vorher beglichen sein
 			{/if}
 		</p>
 	</div>

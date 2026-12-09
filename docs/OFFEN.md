@@ -175,7 +175,7 @@ Nur, was kein Test leisten kann.
 - [x] Dialoge: Sieben Dialoge melden eine gescheiterte Aktion noch mit der Snackbar statt mit einem
   eigenen Dialog und „Erneut versuchen“. (5.258)
 - [ ] Oberfläche: Elf Pillen mit Text sind von Hand gebaut statt aus ui/StatusChip. (5.259)
-- [ ] Hinweise: 18 Hinweise direkt unter einer Überschrift haben mehr als einen Satz, fünf davon in
+- [x] Hinweise: 18 Hinweise direkt unter einer Überschrift haben mehr als einen Satz, fünf davon in
   Dialogen. (5.260)
 - [x] Portal: Das Seitenblatt eines Schulbuchs setzt den Fokus weder beim Öffnen noch beim
   Schließen. (5.261)
@@ -247,20 +247,6 @@ Kreuz). Kreise ohne Text (`BuchKarteCover`, `BuchCoverUpload`, `HilfeStrecke`,
 Nächster Schritt: je Stelle klären, ob ui/StatusChip passt; die gewählte Klasse mit Kreuz ist eher
 ein Eingabe-Chip (M3 Chips). Sichtbar, also vorher Bilder. Eine Ratsche nur mit Zählstand, ihr
 Detektor muss die Kreise ohne Text auslassen.
-
-### 5.260 Hinweise mit mehreren Sätzen unter einer Überschrift
-
-Die Hinweiszeile ist ein Satz unter der Überschrift (CLAUDE.md, Abschnitt 1); 05491210e kürzte
-acht. 18 Hinweise haben mehr als einen Satz. In Dialogen: `KontoLoeschenDialog`,
-`BestellMittelDialog`, `ExemplarEigentumDialog`, `SchadenMeldenDialog`, `BescheidDialog`. Auf der
-Seite für den Händler drei (`BestellBestaetigung`). Dazu `AdressabgleichEinstellungen`,
-`LitteraPaket`, `BestaetigungEtiketten`, `ErreichbarkeitKategorie`, `MailKategorie`,
-`SommerferienKategorie`, `LusdImport`, `SchuelerZusammenfuehren`, `Schuljahreswechsel` und
-`LeserGebuehrenKarte`.
-
-Offene Frage: Gilt „ein Satz“ auch für den Text in einem Dialog?
-
-Nächster Schritt: nach der Antwort kürzen. Sichtbar, also vorher Bilder.
 
 ### 5.264 Schülersuche beim Vormerken
 
