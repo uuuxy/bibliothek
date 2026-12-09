@@ -288,8 +288,12 @@ func (t *Tueren) WareneingangBuchen() http.HandlerFunc {
 			return
 		}
 
-		// Ein anderer Arbeitsplatz hätte die Lieferung sonst weiter in der Liste.
+		// Ein anderer Arbeitsplatz hätte die Lieferung sonst weiter in der Liste. Ein neues Exemplar
+		// bedient den Nächsten auf der Warteliste, dessen Akte dann „abholbereit“ zeigt.
 		t.MeldeBestellstand()
+		if len(eingebucht) > 0 {
+			t.MeldeAusleihAenderung("")
+		}
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":         "success",
 			"received_count": len(eingebucht),

@@ -70,7 +70,8 @@ func wartet(t *testing.T, fertig chan error) error {
 func TestAbholfach_WerFreigibtWartetAufDieAusleiheAnDritte(t *testing.T) {
 	for name, gibFrei := range map[string]func(ctx context.Context, f abholfachFall, mia string) error{
 		"Löschen von Hand": func(ctx context.Context, f abholfachFall, mia string) error {
-			return NewVormerkungsAbfragen(f.pool).Loesche(ctx, mia)
+			_, err := NewVormerkungsAbfragen(f.pool).Loesche(ctx, mia)
+			return err
 		},
 		"Abgang": func(ctx context.Context, f abholfachFall, _ string) error { return f.raeumeAbgang(ctx) },
 		"Papierkorb": func(ctx context.Context, f abholfachFall, _ string) error {
@@ -143,7 +144,7 @@ func TestLasseAbgelaufeneVerfallen_OhneExemplarVerfaelltTrotzdem(t *testing.T) {
 func TestAbholfach_AbholungVerklemmtSichNichtMitDerFreigabe(t *testing.T) {
 	for name, gibFrei := range map[string]func(ctx context.Context, f abholfachFall, mia string) error{
 		"Löschen von Hand": func(ctx context.Context, f abholfachFall, mia string) error {
-			err := NewVormerkungsAbfragen(f.pool).Loesche(ctx, mia)
+			_, err := NewVormerkungsAbfragen(f.pool).Loesche(ctx, mia)
 			if errors.Is(err, ErrVormerkungNichtGefunden) {
 				return nil // die Theke war schneller
 			}
@@ -196,7 +197,7 @@ func TestAbholfach_AnderesExemplarVerklemmtSichNichtMitDemLoeschen(t *testing.T)
 
 	fertig := make(chan error, 1)
 	go func() {
-		err := NewVormerkungsAbfragen(f.pool).Loesche(ctx, mia)
+		_, err := NewVormerkungsAbfragen(f.pool).Loesche(ctx, mia)
 		if errors.Is(err, ErrVormerkungNichtGefunden) {
 			err = nil // die Theke war schneller
 		}

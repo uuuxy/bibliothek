@@ -161,7 +161,7 @@ func TestSchliesseLaufAb_BuchVerlaesstDasAbholfachWaehrendDesLaufs(t *testing.T)
 	if _, _, err := vormerkungen.LasseAbgelaufeneVerfallen(ctx); err != nil {
 		t.Fatalf("LasseAbgelaufeneVerfallen: %v", err)
 	}
-	if err := vormerkungen.Loesche(ctx, vormerkung[2]); err != nil {
+	if _, err := vormerkungen.Loesche(ctx, vormerkung[2]); err != nil {
 		t.Fatalf("Vormerkung löschen: %v", err)
 	}
 	if _, err := pool.Exec(ctx, laufAb, vormerkung[0]); err != nil {

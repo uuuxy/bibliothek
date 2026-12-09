@@ -7,7 +7,11 @@ import { render } from '@testing-library/svelte';
 // Zeile weg. Die Theke blitzt wie bei der Fremdrückgabe. Gebucht ist die Ausleihe trotzdem.
 
 vi.mock('./snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
-vi.mock('../apiFetch.js', () => ({ apiFetch: vi.fn(), apiClient: { post: vi.fn() } }));
+vi.mock('../apiFetch.js', () => ({
+	apiFetch: vi.fn(),
+	apiClient: { post: vi.fn() },
+	registriereSitzungAbgelaufenHandler: vi.fn()
+}));
 vi.mock('../utils/audio.js', () => ({
 	spieleErfolgston: vi.fn(),
 	spieleFehlerton: vi.fn()

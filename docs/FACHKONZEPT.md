@@ -183,7 +183,9 @@ Jede Änderung an einer laufenden Ausleihe geht sofort an alle Arbeitsplätze: A
 Fristen aus dem LMF-Plan, Verlust oder Schaden, Bescheid, Mahndruck, das Zusammenführen zweier Leser
 und das Löschen eines Titels mit verliehenen Büchern. Ebenso jede Änderung an Forderung oder Bescheid:
 Bezahlt, Stornieren, Übergabe an die Aufsicht, die Rückkehr eines verlorenen Buchs oder Geräts und
-„Verluste endgültig löschen“. Gemeldet wird je Vorgang einmal, auch wenn er
+„Verluste endgültig löschen“. Ebenso jede Änderung an einer Vormerkung: Anlegen, Löschen und das
+Nachrücken nach einem Wareneingang, dem Schuljahreswechsel, dem Zusammenführen zweier Titel und dem
+endgültigen Löschen eines Lesers. Gemeldet wird je Vorgang einmal, auch wenn er
 dreißig Bücher trifft, und nur, wenn sich etwas geändert hat. Die Meldung nennt weder Namen noch Buch.
 
 - **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste und die Abgängerliste;
@@ -193,11 +195,12 @@ dreißig Bücher trifft, und nur, wenn sich etwas geändert hat. Die Meldung nen
   Forderungen und Bescheide des Reiters „Schadensersatz“ mit.
   Katalog und Buchakte laden nicht nach: Die Meldung müsste das Buch nennen, und mit der Kennung des
   Lesers ergäbe das eine Lesehistorie neben der befristeten.
-- **Vormerkungen melden nichts:** Eine an einem anderen Platz angelegte, gelöschte oder nachgerückte
-  Vormerkung zeigen die offene Leserakte und der Hinweis „liegt im Abholfach bereit“ an der Theke
-  erst beim nächsten Laden. Vormerkungen ändern sich selten, und den einzigen Fehler mit Folgen
-  fängt der Server: Ein Buch, das für einen anderen bereitliegt, verleiht er nicht
-  (`pruefeVormerkungKonflikt`). Nach eigenen Änderungen lädt jede Akte selbst neu.
+- **Vormerkungen:** Die offene Leserakte zeigt die Warteliste neu. Der Hinweis „liegt im Abholfach
+  bereit“ an der Theke nimmt heraus, was laut Warteliste nicht mehr bereitliegt; was neu
+  bereitliegt, nennt er erst beim nächsten Scan des Ausweises, denn der Scan wählt enger aus (kein
+  verliehenes Exemplar, höchstens fünf Titel). Gelöscht wird eine Vormerkung in Leser- und Buchakte
+  über denselben Weg (`utils/vormerkungLoeschen.js`), der den Hinweis am eigenen Platz sofort
+  nachführt.
 - **Niemand verliert eine Eingabe:** „Stammdaten bearbeiten“ hält das Nachladen an, bis die Maske
   zugeht; offene Dialoge und Häkchen bleiben. Akte und Mahnliste laden still nach: Scheitert es, bleibt
   der alte Stand ohne Meldung stehen, und die Leitung holt ihn nach. Gibt es den Leser nicht mehr oder

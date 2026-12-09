@@ -57,6 +57,10 @@ func (t *Tueren) FuehreTitelZusammen() http.HandlerFunc {
 		if erg.Warenkorb {
 			t.MeldeWarenkorb()
 		}
+		// Akten zeigen Ausleihen und Vormerkungen mit dem Titel; eine Vormerkung kann dabei nachrücken.
+		if erg.Exemplare+erg.Vormerkungen+erg.VormerkungenDoppelt > 0 {
+			t.MeldeAusleihAenderung("")
+		}
 		// Das Protokoll der Verwaltung nennt, welcher Titel in welchem aufging; den Rückweg mit
 		// allen gewanderten Zeilen schreibt die Transaktion in audit_log.
 		t.ProtokolliereVerwaltung(r.Context(), "TITEL_ZUSAMMENGEFUEHRT", map[string]any{
