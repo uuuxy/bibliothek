@@ -66,15 +66,16 @@ func (a *ReservierungsAbfragen) IstTitelVorhanden(ctx context.Context, titelID s
 	return vorhanden, err
 }
 
-// ZaehleTitelBestand zählt die Exemplare eines Titels, die im Bestand stehen, wie „Gesamt“ im
-// Katalog: ohne ausgesonderte und ohne bestellte, die noch nicht geliefert sind. Eine
-// Reservierung über diese Zahl hinaus ließe sich nie erfüllen und bliebe als Aufgabe in der
-// Liste stehen.
-func (a *ReservierungsAbfragen) ZaehleTitelBestand(ctx context.Context, titelID string) (int, error) {
+// ZaehleReservierbare zählt die Exemplare eines Titels, die sich für einen Klassensatz
+// reservieren lassen: die im Bestand und die bestellten, noch nicht gelieferten, also
+// SQLBestandGesamt und SQLBestandImZulauf zusammen. Eine Lehrkraft reserviert oft, bevor die
+// Lieferung da ist; die Liste der Bibliothek zeigt bis dahin, dass nichts im Regal steht.
+// Ausgesonderte zählen nicht: Eine Reservierung darüber hinaus ließe sich nie erfüllen.
+func (a *ReservierungsAbfragen) ZaehleReservierbare(ctx context.Context, titelID string) (int, error) {
 	var anzahl int
 	err := a.db.QueryRow(ctx, `
 		SELECT COUNT(*) FROM buecher_exemplare e
-		WHERE e.titel_id = $1 AND `+SQLExemplarImBestand,
+		WHERE e.titel_id = $1 AND e.ist_ausgesondert = false`,
 		titelID).Scan(&anzahl)
 	return anzahl, err
 }

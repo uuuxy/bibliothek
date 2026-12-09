@@ -183,10 +183,9 @@ func TestReservierungIdempotenz(t *testing.T) {
 	}
 }
 
-// Reservieren lässt sich, was im Bestand steht (SQLExemplarImBestand), wie „Gesamt“ im Katalog:
-// Ein bestelltes, noch nicht geliefertes Exemplar besitzt die Bibliothek noch nicht, ein
-// ausgesondertes nicht mehr. Ein gesperrtes zählt mit wie dort.
-func TestZaehleTitelBestand_NurWasImBestandSteht(t *testing.T) {
+// Reservieren lässt sich, was im Bestand steht oder bestellt ist; ein ausgesondertes Exemplar
+// nicht mehr. Ein gesperrtes zählt mit wie in „Gesamt“.
+func TestZaehleReservierbare_BestandUndBestellt(t *testing.T) {
 	pool := pgTestPool(t)
 	ctx := context.Background()
 	repo := NewReservierungsAbfragen(pool)
@@ -202,12 +201,12 @@ func TestZaehleTitelBestand_NurWasImBestandSteht(t *testing.T) {
 		t.Fatalf("Exemplare anlegen: %v", err)
 	}
 
-	bestand, err := repo.ZaehleTitelBestand(ctx, titel)
+	anzahl, err := repo.ZaehleReservierbare(ctx, titel)
 	if err != nil {
-		t.Fatalf("ZaehleTitelBestand: %v", err)
+		t.Fatalf("ZaehleReservierbare: %v", err)
 	}
-	if bestand != 2 {
-		t.Errorf("Bestand = %d, erwartet 2 (im Regal und gesperrt, ohne Bestellung und Aussonderung)", bestand)
+	if anzahl != 4 {
+		t.Errorf("reservierbar = %d, erwartet 4 (Regal, gesperrt, bestellt, im Zulauf; ohne Aussonderung)", anzahl)
 	}
 }
 

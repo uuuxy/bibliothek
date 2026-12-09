@@ -64,15 +64,15 @@ func (t *Tueren) legeKlassensatzReservierungAn(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	// Mehr Exemplare, als die Bibliothek besitzt, ergäben eine Aufgabe, die sich nie erfüllen
-	// lässt; die Menge wird deshalb gegen den Bestand geprüft (ohne ausgesonderte und bestellte).
-	bestand, err := abfragen.ZaehleTitelBestand(ctx, req.TitelID)
+	// Mehr Exemplare, als die Bibliothek hat oder bestellt hat, ergäben eine Aufgabe, die sich
+	// nie erfüllen lässt; die Menge wird deshalb dagegen geprüft (ohne ausgesonderte).
+	reservierbar, err := abfragen.ZaehleReservierbare(ctx, req.TitelID)
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return
 	}
-	if req.Anzahl > bestand {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("Nur %s im Bestand, %d lassen sich nicht reservieren", exemplarText(bestand), req.Anzahl), nil)
+	if req.Anzahl > reservierbar {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("Nur %s im Bestand oder bestellt, %d lassen sich nicht reservieren", exemplarText(reservierbar), req.Anzahl), nil)
 		return
 	}
 

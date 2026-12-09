@@ -63,7 +63,7 @@ describe('klassensatzSchlange', () => {
 		expect(verfuegbarChip({ anzahl: 30, verfuegbar: 20 }, [])).toEqual({
 			text: 'nur 20 verfügbar',
 			ton: 'fehler',
-			tip: 'Regal-Blick: verliehene oder ausgesonderte Exemplare fehlen gerade'
+			tip: 'Regal-Blick: verliehene, bestellte oder ausgesonderte Exemplare fehlen gerade'
 		});
 	});
 });
