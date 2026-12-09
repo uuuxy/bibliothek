@@ -362,3 +362,43 @@ test('Der gefüllte Knopf trägt in jeder Stufe eine Aktion, die dort möglich i
 	await expect(haupt).toBeEnabled();
 	await expect(page.getByRole('button', { name: /Nichts ausgewählt/ })).toHaveCount(0);
 });
+
+// Die Auswahlleiste haftet am unteren Rand des Hauptbereichs (ui/AuswahlLeiste, sticky). Ein
+// Behälter mit eigenem Überlauf, der selbst nicht rollt, hielt sie am Ende der Liste fest: Nach dem
+// ersten Haken stand sie außer Sicht. M3 Toolbars: „The floating toolbar’s container should be fully
+// visible on screen.“
+test('Die Auswahlleiste steht nach dem ersten Haken einer langen Liste im Fenster', async ({
+	page
+}) => {
+	const s = uniqueSuffix();
+	const marke = `E2E-LEISTE-${s}`;
+	const titelID = querySQL(`
+		WITH t AS (
+			INSERT INTO buecher_titel (titel, autor) VALUES ('E2E-Leiste-Titel ${s}', 'Viele') RETURNING id
+		), e AS (
+			INSERT INTO buecher_exemplare (titel_id, barcode_id, etikett_gedruckt, erworben_am)
+			SELECT t.id, '${marke}-' || g, false, CURRENT_DATE FROM t, generate_series(1, 40) AS g
+		)
+		SELECT id FROM t;
+	`);
+	try {
+		await page.setViewportSize({ width: 1180, height: 660 });
+		await uiLogin(page);
+		await menuepunkt(page, 'Druck-Center').click();
+		await page.getByRole('tab', { name: /Fehlende Etiketten/ }).click();
+		await page.getByRole('searchbox', { name: 'Exemplare filtern' }).fill(marke);
+		await expect(page.locator('tbody tr')).toHaveCount(40);
+
+		await page.locator('tbody tr').first().getByRole('checkbox').check();
+		const leiste = page.getByRole('region', { name: 'Aktionen für die ausgewählten Exemplare' });
+		await expect(leiste).toBeVisible();
+		const kasten = await leiste.boundingBox();
+		expect(kasten, 'die Leiste hat eine Lage').not.toBeNull();
+		expect(
+			(kasten?.y ?? 0) + (kasten?.height ?? 0),
+			'die Leiste endet über dem unteren Fensterrand'
+		).toBeLessThanOrEqual(660);
+	} finally {
+		seedSQL(`DELETE FROM buecher_titel WHERE id = '${titelID}';`);
+	}
+});
