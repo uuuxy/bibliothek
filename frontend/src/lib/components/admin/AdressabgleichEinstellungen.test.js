@@ -39,6 +39,11 @@ describe('AdressabgleichEinstellungen', () => {
 			await screen.findByRole('button', { name: 'Probelauf' })
 		);
 		expect(probe.disabled).toBe(true);
+		// Probelauf und Abgleich sind die Arbeit der Karte und stehen tonal (docs/sweeps.md, Buttons).
+		expect(probe.className).toContain('bg-secondary-container');
+		expect(screen.getByRole('button', { name: 'Jetzt abgleichen' }).className).toContain(
+			'bg-secondary-container'
+		);
 		expect(screen.getByText('Noch kein Abgleich gelaufen')).toBeTruthy();
 	});
 

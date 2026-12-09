@@ -140,14 +140,14 @@
 
 		<div class="flex flex-wrap items-center justify-end gap-3">
 			<Button
-				variant="secondary"
+				variant="tonal"
 				onclick={() => gleicheAb(true)}
 				disabled={laeuft || ungespeichert || !gespeicherteAdresse}
 			>
 				Probelauf
 			</Button>
 			<Button
-				variant="secondary"
+				variant="tonal"
 				onclick={() => gleicheAb(false)}
 				disabled={laeuft || ungespeichert || !gespeicherteAdresse}
 			>

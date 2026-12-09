@@ -111,7 +111,10 @@ describe('LmfPlan: Entwurf und Veröffentlichung', () => {
 	it('bietet „Veröffentlichen“ für einen Entwurf an und nennt ihn Entwurf', async () => {
 		antworte({ ...STAND, plan: PLAN, zeilen: ZEILEN, vorschlag: undefined });
 		render(LmfPlan);
-		expect(await screen.findByRole('button', { name: 'Veröffentlichen' })).toBeTruthy();
+		// Tonal: der nächste Schritt neben dem gefüllten „Plan speichern“ (docs/sweeps.md, Buttons).
+		expect((await screen.findByRole('button', { name: 'Veröffentlichen' })).className).toContain(
+			'bg-secondary-container'
+		);
 		// Ohne Datum: oben stünde der gespeicherte Beginn, unter „Zeitraum" der gerechnete.
 		expect(screen.getByTestId('lmf-plan-hinweis').textContent.trim()).toBe(
 			'Entwurf, noch nicht veröffentlicht'

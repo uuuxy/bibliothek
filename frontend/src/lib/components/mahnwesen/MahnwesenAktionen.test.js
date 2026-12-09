@@ -122,6 +122,10 @@ describe('MahnwesenAktionen', () => {
 				darfBescheid: true,
 				darfMahnen: false
 			});
+			// Tonal neben dem gefüllten „Mahnbriefe drucken“ (docs/sweeps.md, Buttons).
+			expect(r.getByRole('button', { name: 'Bescheid erstellen' }).className).toContain(
+				'bg-secondary-container'
+			);
 			await fireEvent.click(r.getByRole('button', { name: 'Bescheid erstellen' }));
 			expect(onBescheid).toHaveBeenCalledWith('s1');
 
