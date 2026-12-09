@@ -50,8 +50,18 @@
 		disabled = false,
 		ungueltig = false,
 		class: klasse = '',
+		onchange,
 		...rest
 	} = $props();
+
+	// Oft rechnet die Seite den Haken aus ihrer Auswahl und schaltet ihn schon im Klick um. Steht ihr
+	// Wert beim Ändern schon da, schreibt das Kästchen nichts zurück: Sonst hielte es den Haken fest,
+	// und eine spätere Änderung der Seite („Auswahl aufheben“) käme nicht mehr an.
+	/** @param {Event & { currentTarget: HTMLInputElement }} e */
+	function aendern(e) {
+		if (checked !== e.currentTarget.checked) checked = e.currentTarget.checked;
+		onchange?.(e);
+	}
 
 	// Eigene Kennung je Kästchen: Ziel für aria-describedby, zwei Kästchen teilen sich keine ID.
 	const eigen = $props.id();
@@ -83,7 +93,8 @@
 	>
 		<input
 			type="checkbox"
-			bind:checked
+			{checked}
+			onchange={aendern}
 			{indeterminate}
 			{disabled}
 			class="peer col-start-1 row-start-1 h-10 w-10 cursor-pointer appearance-none rounded-full transition-colors disabled:cursor-default {schichtFarbe}"
