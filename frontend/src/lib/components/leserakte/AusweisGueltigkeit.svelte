@@ -60,7 +60,7 @@
 	>
 		{#snippet vorlaufend()}
 			<Icon name="calendar_clock" />
-			<span>Gültig bis 31.07</span>
+			<span>Gültig bis 31.07.</span>
 		{/snippet}
 		{#snippet nachlaufend()}
 			{#if abweichend}

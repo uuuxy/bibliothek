@@ -137,7 +137,7 @@
 							<th>Titel</th>
 							<th>Autor</th>
 							<th class="text-right">Exemplare</th>
-							<th class="text-right">verliehen</th>
+							<th class="text-right">Verliehen</th>
 						</tr>
 					</thead>
 					<tbody>

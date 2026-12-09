@@ -25,8 +25,12 @@ const ABK = new Set(geteilt.abkuerzungen);
 const INLINE = new Set(
 	'a abbr b bdi code em i kbd mark q s small span strong sub sup time u'.split(' ')
 );
-// Eine Ordnungszahl vor einem Wort ist kein Satzende.
-const AUSNAHMEN = ['src/lib/components/lmfplan/LmfPlanRahmen.svelte: {…}. Stunde'];
+// Der Punkt nach dem Monat gehört zum Datum, das Jahr steht im Feld dahinter. Eine Ordnungszahl
+// vor einem Wort ist kein Satzende.
+const AUSNAHMEN = [
+	'src/lib/components/leserakte/AusweisGueltigkeit.svelte: Gültig bis 31.07.',
+	'src/lib/components/lmfplan/LmfPlanRahmen.svelte: {…}. Stunde'
+];
 
 /** @param {string} t */
 function satzende(t) {

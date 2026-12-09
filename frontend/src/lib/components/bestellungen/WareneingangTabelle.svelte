@@ -121,13 +121,7 @@
 									/>
 								</td>
 								<td class="text-body-medium-emphasized">{item.titel}</td>
-								<td class="text-right">
-									<span
-										class="inline-flex h-14 min-w-14 items-center justify-center rounded-xl bg-primary-container px-2 text-3xl font-extrabold text-on-primary-container"
-									>
-										{item.menge}
-									</span>
-								</td>
+								<td class="text-right tabular-nums">{item.menge}</td>
 							</tr>
 						{/each}
 					</tbody>

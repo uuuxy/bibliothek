@@ -92,6 +92,18 @@ describe('Tabellen kommen aus ui/', () => {
 	// Barrierefreiheit (09.09.2026): Jede Tabelle sagt, was in ihr steht — als unsichtbare
 	// <caption>, die ui/Tabelle aus `beschriftung` setzt. Ohne sie hört ein Screenreader
 	// nur „Tabelle, 6 Spalten, 1482 Zeilen". Rot bewiesen gegen den Bestand (26 Tabellen).
+	// Ein Spaltenkopf ist eine Beschriftung und beginnt groß wie jede andere.
+	it('lässt jeden Spaltenkopf groß beginnen', () => {
+		const treffer = [];
+		for (const datei of sammleQuelldateien(srcRoot)) {
+			if (!datei.endsWith('.svelte')) continue;
+			const quelle = ohneKommentare(readFileSync(datei, 'utf8'));
+			for (const m of quelle.matchAll(/<th\b(?:[^>{]|\{[^}]*\})*>\s*(\p{Ll}[^<{]*)/gu))
+				treffer.push(`${relPfad(datei)}: ${m[1].trim()}`);
+		}
+		expect(treffer).toEqual([]);
+	});
+
 	it('gibt jeder <Tabelle> eine beschriftung', () => {
 		const treffer = [];
 		for (const datei of sammleQuelldateien(srcRoot)) {

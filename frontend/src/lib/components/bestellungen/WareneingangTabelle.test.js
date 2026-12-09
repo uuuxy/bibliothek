@@ -114,3 +114,18 @@ describe('WareneingangTabelle: Stand im Kopf der Bestellung', () => {
 		expect(kaestchen.getAttribute('aria-label')).toBe('Beta auswählen');
 	});
 });
+
+// M3 Lists: „Trailing text can provide additional meta-information about a list item, such as a
+// price, count, or other details.“ Die Stückzahl steht wie die Zahlen anderer Tabellen in der Zelle.
+describe('WareneingangTabelle: Stückzahl', () => {
+	it('steht als Zahl in der Zelle, ohne eigenes Feld', () => {
+		const a = gruppe('A', {});
+		const screen = render(WareneingangTabelle, {
+			incomingShipments: [{ ...a, items: [{ ...a.items[0], menge: 7 }] }],
+			totalItems: 7
+		});
+		const zahl = screen.getByText('7');
+		expect(zahl.tagName).toBe('TD');
+		expect(zahl.className).toContain('tabular-nums');
+	});
+});
