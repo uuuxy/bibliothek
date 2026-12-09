@@ -952,6 +952,18 @@ einzigen Eintrag, der Umbruch steht escaped im String. Der Kommentar an `slog.Se
 `cmd/server/main.go` hält fest: Wer diese Zeile entfernt oder ein `log.SetOutput` dahinter setzt,
 hebt die strukturierte Ausgabe **und** diesen Schutz auf.
 
+### Mail-Inhalt: gewollt und als reiner Text verschickt
+
+CodeQL meldet `go/email-injection` an `w.Write(nachricht)` in `internal/mailservice/versand.go`:
+Text aus einer Anfrage steht in einer Mail. Das ist hier die Aufgabe (Mahnungen, Meldungen,
+Bestellungen mit Text angemeldeter Konten). Jeder Weg, das auszunutzen, ist zu: Alle Mails
+gehen durch `internal/mailservice`. Kopfzeilen nehmen keinen Zeilenumbruch an
+(`pruefeKopfzeilen`; Tests `mail_kopfzeilen_test.go`, Anhang-Namen `mail_nachricht_test.go`).
+Der Text geht als `text/plain` in quoted-printable hinter der zufälligen Grenze von
+`multipart.Writer`, einen Punkt am Zeilenanfang verdoppelt der `Data`-Schreiber von `net/smtp`.
+Links in Mails nehmen die eingestellte Adresse (`AdresseFuerLinks`), nie den Host der Anfrage.
+Eine Meldung dieser Regel ist erst ein Befund, wenn einer dieser Wege aufgeht.
+
 ### Lieferkette
 
 - **Keine Installationsskripte:** npm führt beim Installieren keine Skripte der Abhängigkeiten
