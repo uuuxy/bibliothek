@@ -14,7 +14,6 @@ const BESTAND = {
 	'src/inventur/lib/components/admin/KlassenUebersicht.svelte': 203,
 	'src/lib/components/statistik/Statistik.svelte': 319,
 	'src/lib/components/leserakte/Leserakte.svelte': 201,
-	'src/lib/components/benutzer/Konten.svelte': 201,
 	'src/lib/components/etiketten/EtikettenNachdruck.svelte': 340,
 	'src/lib/components/statistik/StatistikVerlauf.svelte': 236,
 	'src/lib/components/leser/LusdImport.svelte': 296,

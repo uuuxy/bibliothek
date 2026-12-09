@@ -195,6 +195,36 @@ describe('Benutzerliste: Meldungen', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 
+	// FACHKONZEPT 12.2: Kommt die Antwort erst, wenn die Rückfrage zu ist oder ein anderes Konto
+	// zeigt, schließt sie nichts.
+	it('lässt die Rückfrage zu einem anderen Konto stehen, wenn die Löschung danach ankommt', async () => {
+		const ZWEITES = {
+			...KONTO,
+			id: 'u2',
+			vorname: 'Ben',
+			nachname: 'Beispiel',
+			email: 'b@test.local'
+		};
+		/** @type {(antwort: any) => void} */
+		let beantworte = () => {};
+		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
+			adresse === '/api/benutzer' && !optionen
+				? antwort([KONTO, ZWEITES])
+				: new Promise((fertig) => (beantworte = fertig))
+		);
+		const screen = await benutzerliste();
+		const imDialog = (/** @type {string} */ name) =>
+			within(screen.getByRole('dialog')).getByRole('button', { name });
+		await fireEvent.click(screen.getByRole('button', { name: 'Kora Muster löschen' }));
+		await fireEvent.click(imDialog('Löschen'));
+		await fireEvent.click(imDialog('Abbrechen'));
+		await fireEvent.click(screen.getByRole('button', { name: 'Ben Beispiel löschen' }));
+
+		beantworte(antwort({}));
+		await waitFor(() => expect(meldungen().some(([, typ]) => typ === 'success')).toBe(true));
+		expect(screen.getByRole('dialog').textContent).toContain('Ben Beispiel');
+	});
+
 	// M3, Dialogs: „Buttons are aligned to the trailing edge of the dialog … The confirmation
 	// button is always closest to the edge." So steht es auch in der Rückfrage des Hauses.
 	it('stellt die Knöpfe der Lösch-Rückfrage an den rechten Rand, Löschen außen', async () => {
