@@ -2,9 +2,8 @@
 
      Aufbau wie die Rückfrage des Hauses (ui/BestaetigungsDialog): Überschrift, Text, Aktionen
      rechts, die Aktion am Rand. Ein eigener Dialog bleibt es, weil er offen bleibt, solange
-     gelöscht wird, und den Grund eines gescheiterten Löschens selbst zeigt. -->
+     gelöscht wird; scheitert das Löschen, sagt es „Nicht gelöscht“ darüber (Konten.loescheKonto). -->
 <script>
-	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Dialog from '../ui/Dialog.svelte';
 	import Button from '../ui/Button.svelte';
@@ -15,11 +14,10 @@
 	 * @property {() => void} onclose
 	 * @property {any} zuLoeschen
 	 * @property {boolean} loescht
-	 * @property {string | null} fehler
 	 * @property {() => void} loescheKonto
 	 */
 	/** @type {Props} */
-	let { open, onclose, zuLoeschen, loescht, fehler, loescheKonto } = $props();
+	let { open, onclose, zuLoeschen, loescht, loescheKonto } = $props();
 </script>
 
 <Dialog {open} {onclose} size="sm" beschriftetDurch="benutzer-loeschen-titel">
@@ -33,16 +31,6 @@
 			Trägt die Person einen Ausweis, bleibt ihr Eintrag in der Leserdatei stehen; dort lässt er sich
 			löschen. Der Vorgang wird im Logbuch vermerkt.
 		</p>
-		{#if fehler}
-			<!-- Etwa offene Ausleihen im Handapparat: Der Satz des Servers sagt, was zu tun ist. -->
-			<div
-				role="alert"
-				class="flex animate-slide-up items-center gap-2 rounded-xl bg-error-container px-4 py-3 text-sm text-on-error-container"
-			>
-				<Icon name="warning" />
-				<span>{fehler}</span>
-			</div>
-		{/if}
 		<!-- „Abbrechen" bleibt bedienbar, auch solange gelöscht wird: Es schließt den Dialog wie
 		     Escape. Die Anfrage läuft zu Ende, ihr Ergebnis steht dann auf der Seite. -->
 		<div class="flex justify-end gap-2 pt-2">

@@ -5,7 +5,6 @@
      Dismissive actions are never disabled." Die Regeln stehen im Server
      (internal/repository/auflagen.go); der Dialog bietet nur an, was dort durchgeht. -->
 <script>
-	import Icon from '../../../../lib/components/ui/Icon.svelte';
 	import { apiClient, apiFetch, leseApiFehler } from '../../../../lib/apiFetch.js';
 	import { melde } from '$lib/store.svelte.js';
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
@@ -14,6 +13,7 @@
 	import Suchfeld from '../../../../lib/components/ui/Suchfeld.svelte';
 	import AuflagenZeile from './AuflagenZeile.svelte';
 	import { erzeugeAuflagenSuche } from './auflagenSuche.svelte.js';
+	import { erzeugeDialogAnfrage } from '../../../../lib/components/ui/dialogAnfrage.svelte.js';
 	import { auflagenBeschriftung } from '../../../../lib/utils/auflagenText.js';
 
 	/** @type {{ open: boolean, titelId: string, bekannte: string[], onZugeordnet: (auflagen: any[]) => void }} */
@@ -26,8 +26,11 @@
 	// Nachfrage ist gescheitert; dann sagt der Dialog das, statt „keine" zu behaupten.
 	let mitgebracht = $state(0);
 	let laeuft = $state(false);
-	let fehler = $state('');
 	const s = erzeugeAuflagenSuche(() => bekannte);
+	// Scheitert das Zuordnen, sagt es ein eigener Dialog, M3 Dialogs: „General errors such as network
+	// issues preventing saving or submitting should appear in a basic dialog when the confirming
+	// action fails.“
+	const anfrage = erzeugeDialogAnfrage(() => open);
 
 	// Zurückgesetzt wird beim Öffnen wie beim Schließen — sonst stünde beim nächsten Titel
 	// der vorige Treffer da (dieselbe Regel wie im Zusammenführen-Dialog).
@@ -40,7 +43,6 @@
 		s.zuruecksetzen();
 		gewaehlt = null;
 		mitgebracht = 0;
-		fehler = '';
 	}
 
 	/** @param {any} t */
@@ -59,15 +61,12 @@
 	async function zuordnen() {
 		if (!gewaehlt || laeuft) return;
 		laeuft = true;
-		fehler = '';
+		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post(`/api/buecher/titel/${titelId}/auflagen`, {
 				titel_id: gewaehlt.id
 			});
-			if (!res.ok) {
-				fehler = await leseApiFehler(res);
-				return;
-			}
+			if (!res.ok) return lauf.scheitert(await leseApiFehler(res), 'Nicht zugeordnet', zuordnen);
 			const antwort = await res.json();
 			onZugeordnet(antwort.auflagen ?? []);
 			melde(`Zugeordnet: ${auflagenBeschriftung(gewaehlt)}`, 'success');
@@ -75,7 +74,7 @@
 		} catch (err) {
 			// Ob die Zuordnung ankam, sagt ein Netzfehler nicht. Ein zweiter Klick ordnet nichts
 			// doppelt zu (repository.verbindeWerke).
-			fehler = fehlertext(err);
+			lauf.scheitert(fehlertext(err), 'Nicht zugeordnet', zuordnen);
 		} finally {
 			laeuft = false;
 		}
@@ -157,16 +156,6 @@
 					Hat er welche, kommen sie mit und stehen danach in der Liste.
 				</p>
 			{/if}
-		{/if}
-
-		{#if fehler}
-			<div
-				role="alert"
-				class="flex items-start gap-2 rounded-xl bg-error-container p-3 text-on-error-container"
-			>
-				<Icon name="error" class="mt-0.5" />
-				<p class="text-body-small-emphasized leading-tight">{fehler}</p>
-			</div>
 		{/if}
 	</div>
 

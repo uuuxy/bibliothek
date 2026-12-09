@@ -16,7 +16,6 @@
 	let { open = $bindable(false), leser, onsuccess } = $props();
 
 	let laeuft = $state(false);
-	let fehler = $state('');
 	let reason = $state('');
 
 	// Aufheben, sobald eine Sperre am Leser besteht — von Hand oder die der Ehemaligen; die Tür
@@ -26,9 +25,8 @@
 	// Beim Sperren (nicht beim Entsperren) ist ein Grund Pflicht — deckt sich mit dem
 	// Backend-Check und dem DB-Constraint chk_schueler_block_reason.
 	let wirdGesperrt = $derived(leser && !gesperrt);
-	// Ein fehlender Grund steht am Feld, nicht im Kasten darunter: Der Kasten gehört den
-	// Meldungen des Servers (M3 Dialogs: „Errors about the dialog fields should always appear
-	// inline where they occur").
+	// Ein fehlender Grund steht am Feld (M3 Dialogs: „Errors about the dialog fields should always
+	// appear inline where they occur"), eine Ablehnung des Servers in einem Dialog darüber.
 	let verlangt = $state(false);
 	const grundFehlt = $derived(verlangt && wirdGesperrt && reason.trim() === '');
 
@@ -37,15 +35,12 @@
 	// Schüler — die alte Fehlermeldung und der alte Grund kurz auf.
 	$effect(() => {
 		if (!open) {
-			fehler = '';
 			reason = '';
 			verlangt = false;
 		}
 	});
 
 	const anfrage = erzeugeDialogAnfrage(() => open);
-	const zeigeFehler = (/** @type {string} */ text) => (fehler = text);
-
 	async function bestaetige() {
 		if (!leser) return;
 		if (wirdGesperrt && reason.trim() === '') {
@@ -56,8 +51,8 @@
 		}
 		const name = `${leser.vorname} ${leser.nachname}`;
 		const sperren = !gesperrt;
+		const titel = sperren ? 'Nicht gesperrt' : 'Sperre nicht aufgehoben';
 		laeuft = true;
-		fehler = '';
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.patch(`/api/admin/students/${leser.id}/lock`, {
@@ -71,10 +66,14 @@
 				onsuccess(updated);
 				if (lauf.nochOffen()) open = false;
 			} else {
-				lauf.fehler(await leseApiFehler(res, 'Fehler beim Aktualisieren der Sperre'), zeigeFehler);
+				lauf.scheitert(
+					await leseApiFehler(res, 'Fehler beim Aktualisieren der Sperre'),
+					titel,
+					bestaetige
+				);
 			}
 		} catch {
-			lauf.fehler('Netzwerkfehler beim Aktualisieren der Sperre', zeigeFehler);
+			lauf.scheitert('Netzwerkfehler beim Aktualisieren der Sperre', titel, bestaetige);
 		} finally {
 			laeuft = false;
 		}
@@ -119,16 +118,6 @@
 				disabled={laeuft}
 				placeholder="z. B. wiederholt Bücher nicht zurückgegeben"
 			/>
-		{/if}
-
-		{#if fehler}
-			<div
-				role="alert"
-				class="p-3 bg-error-container text-on-error-container rounded-xl flex gap-2 items-start"
-			>
-				<Icon name="error" class="mt-0.5" />
-				<p class="text-body-small-emphasized leading-tight">{fehler}</p>
-			</div>
 		{/if}
 	</div>
 

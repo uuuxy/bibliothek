@@ -22,7 +22,6 @@
 	/** @type {any | null} */
 	let anderer = $state(null);
 	let laeuft = $state(false);
-	let fehler = $state('');
 	// Angeboten wird jeder Titel außer diesem, auch einer ohne Exemplar.
 	const s = erzeugeAuflagenSuche(
 		() => [titel.id],
@@ -52,7 +51,6 @@
 		s.zuruecksetzen();
 		v.leeren();
 		anderer = null;
-		fehler = '';
 	}
 	// Wer weitertippt, sucht einen anderen Titel; die Wahl gilt dann nicht mehr.
 	function tippen() {
@@ -60,19 +58,17 @@
 		v.leeren();
 		s.tippen();
 	}
-	const zeigeFehler = (/** @type {string} */ text) => (fehler = text);
 
 	async function zusammenfuehren() {
 		if (!v.vorschau || laeuft) return;
 		laeuft = true;
-		fehler = '';
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post(`/api/buecher/titel/${ziel}/zusammenfuehren`, {
 				quelle_id: quelle
 			});
 			if (!res.ok) {
-				lauf.fehler(await leseApiFehler(res), zeigeFehler);
+				lauf.scheitert(await leseApiFehler(res), 'Nicht zusammengeführt', zusammenfuehren);
 				return;
 			}
 			const erg = await res.json();
@@ -83,7 +79,11 @@
 			if (lauf.nochOffen()) open = false;
 			onZusammengefuehrt(erg.titel_id);
 		} catch {
-			lauf.fehler('Netzwerkfehler beim Zusammenführen', zeigeFehler);
+			lauf.scheitert(
+				'Netzwerkfehler beim Zusammenführen',
+				'Nicht zusammengeführt',
+				zusammenfuehren
+			);
 		} finally {
 			laeuft = false;
 		}
@@ -137,16 +137,6 @@
 
 		{#if anderer}
 			<TitelZusammenfuehrenVorschau vorschau={v.vorschau} laedt={v.laedt} fehler={v.fehler} />
-		{/if}
-
-		{#if fehler}
-			<div
-				role="alert"
-				class="flex items-start gap-2 rounded-xl bg-error-container p-3 text-on-error-container"
-			>
-				<Icon name="error" class="mt-0.5" />
-				<p class="text-body-small-emphasized leading-tight">{fehler}</p>
-			</div>
 		{/if}
 	</div>
 

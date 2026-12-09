@@ -20,7 +20,8 @@
 	 * @type {{
 	 *   vorname: string, nachname: string, geburtsdatum: string,
 	 *   klasse: string, barcode: string,
-	 *   klassen: string[], klassenFehler?: string
+	 *   klassen: string[], klassenFehler?: string,
+	 *   fehler?: Record<string, string>
 	 * }}
 	 */
 	let {
@@ -30,26 +31,40 @@
 		klasse = $bindable(),
 		barcode = $bindable(),
 		klassen = [],
-		klassenFehler = ''
+		klassenFehler = '',
+		// Der Satz je Feld unter dem Schlüssel der Anfrage; er ersetzt den Hilfetext, M3 (Text
+		// fields): „replace supporting text with error text“.
+		fehler = {}
 	} = $props();
 
 	const klassenOptionen = $derived(klassen.map((k) => ({ value: k, label: k })));
 </script>
 
-<Feld etikett="Vorname" aria-required="true" bind:value={vorname} placeholder="z. B. Max" />
+<Feld
+	etikett="Vorname"
+	aria-required="true"
+	bind:value={vorname}
+	placeholder="z. B. Max"
+	ungueltig={!!fehler.vorname}
+	hint={fehler.vorname}
+/>
 
 <Feld
 	etikett="Nachname"
 	aria-required="true"
 	bind:value={nachname}
 	placeholder="z. B. Mustermann"
+	ungueltig={!!fehler.nachname}
+	hint={fehler.nachname}
 />
 
 <Datumsfeld
 	etikett="Geburtsdatum"
 	required
 	bind:value={geburtsdatum}
-	hint="Pflicht: Der LUSD-Import erkennt den Schüler nur über Name + Geburtsdatum wieder. Ohne Datum würde er beim nächsten Import doppelt angelegt."
+	ungueltig={!!fehler.geburtsdatum}
+	hint={fehler.geburtsdatum ||
+		'Pflicht: Der LUSD-Import erkennt den Schüler nur über Name + Geburtsdatum wieder. Ohne Datum würde er beim nächsten Import doppelt angelegt.'}
 />
 
 <div class="grid gap-y-1.5">
@@ -61,8 +76,11 @@
 		bind:value={klasse}
 		options={klassenOptionen}
 		placeholder={klassenPlatzhalter(klassen.length, klassenFehler)}
+		aria-invalid={!!fehler.klasse || undefined}
 	/>
-	{#if klassenFehler}
+	{#if fehler.klasse}
+		<span role="alert" class="text-xs text-error">{fehler.klasse}</span>
+	{:else if klassenFehler}
 		<span role="alert" class="text-xs text-error">{klassenLadefehler(klassenFehler)}</span>
 	{:else if !klassen.length}
 		<span class="text-xs text-on-surface-variant">Die Klassen kommen mit dem LUSD-Abgleich</span>
@@ -73,4 +91,6 @@
 	etikett="Ausweisnummer"
 	bind:value={barcode}
 	placeholder="Wird automatisch generiert, wenn leer"
+	ungueltig={!!fehler.barcode_id}
+	hint={fehler.barcode_id}
 />

@@ -8,6 +8,7 @@ vi.mock('../../apiFetch.js', () => ({
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
 import { apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import NeueAuflageDialog from './NeueAuflageDialog.svelte';
 
 // „Neue Auflage bestellen": Die ISBN holt den Titel über
@@ -43,6 +44,7 @@ async function bisZumVorschlag(/** @type {any} */ gefunden = neu) {
 }
 
 beforeEach(() => {
+	bestaetigungStore.antworten(null);
 	vi.mocked(apiClient.post).mockReset();
 	vi.mocked(apiClient.put).mockReset();
 });
@@ -81,13 +83,18 @@ describe('NeueAuflageDialog', () => {
 		).toBe(true);
 	});
 
-	it('meldet eine Abweisung im Dialog und legt nichts in den Warenkorb', async () => {
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('meldet eine Abweisung beim Zuordnen im Dialog „Nicht zugeordnet“ und legt nichts in den Warenkorb', async () => {
 		const { screen, onbestellt } = await bisZumVorschlag({ ...neu, ist_lernmittel: true });
 		vi.mocked(apiClient.post).mockResolvedValueOnce(
 			/** @type {any} */ (antwort({ error: 'nein' }, false, 400))
 		);
 		await fireEvent.click(screen.getByRole('button', { name: 'Zuordnen und bestellen' }));
-		await vi.waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Fehler 400'));
+		await vi.waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht zugeordnet'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Fehler 400');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(screen.queryByRole('alert')).toBeNull();
 		expect(apiClient.put).not.toHaveBeenCalled();
 		expect(onbestellt).not.toHaveBeenCalled();
 	});
@@ -110,6 +117,7 @@ describe('NeueAuflageDialog', () => {
 			)
 		);
 		expect(screen.getByRole('alert').textContent).not.toContain('nicht erreicht');
+		expect(screen.getByRole('alert').closest('form'), 'unter dem Feld der ISBN').not.toBeNull();
 	});
 
 	it('sagt nach einem Netzfehler beim Zuordnen nicht, es habe den Server nicht erreicht', async () => {
@@ -119,11 +127,11 @@ describe('NeueAuflageDialog', () => {
 		);
 		await fireEvent.click(screen.getByRole('button', { name: 'Zuordnen und bestellen' }));
 		await vi.waitFor(() =>
-			expect(screen.getByRole('alert').textContent).toContain(
+			expect(bestaetigungStore.anfrage?.text).toContain(
 				'Der Server hat nicht rechtzeitig geantwortet'
 			)
 		);
-		expect(screen.getByRole('alert').textContent).not.toContain('nicht erreicht');
+		expect(bestaetigungStore.anfrage?.text).not.toContain('nicht erreicht');
 		expect(onbestellt).not.toHaveBeenCalled();
 	});
 });

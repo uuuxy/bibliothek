@@ -9,13 +9,13 @@
      Material 3, Dialogs: höchstens zwei Aktionen, die bestätigende gesperrt, bis es etwas zu
      bestätigen gibt; die abbrechende nie. -->
 <script>
-	import Icon from '../ui/Icon.svelte';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import Dialog from '../ui/Dialog.svelte';
 	import Button from '../ui/Button.svelte';
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	/** @type {{ zeile: any | null, onschliessen: () => void, onbestellt: (titel: any) => void }} */
 	let { zeile, onschliessen, onbestellt } = $props();
@@ -24,6 +24,9 @@
 	/** Der Titel zur eingegebenen ISBN (Antwort von aus-isbn) — der Vorschlag. @type {any | null} */
 	let gefunden = $state(null);
 	let laeuft = $state(false);
+	// Was die Suche zur ISBN sagt, steht unter dem Feld (M3 Dialogs: „Errors about the dialog fields
+	// should always appear inline where they occur“); scheitert das Zuordnen, sagt es ein eigener
+	// Dialog.
 	let fehler = $state('');
 
 	const offen = $derived(zeile !== null);
@@ -71,10 +74,12 @@
 		}
 	}
 
+	const anfrage = erzeugeDialogAnfrage(() => offen);
+
 	async function zuordnen() {
 		if (!gefunden || schonDabei || laeuft || !zeile) return;
 		laeuft = true;
-		fehler = '';
+		const lauf = anfrage.beginne();
 		try {
 			// Die neue Auflage eines Schulbuchs ist ein Schulbuch. Ein eben aus der DNB angelegter
 			// Titel ist es noch nicht, und zusammengefasst werden nur Lernmittel.
@@ -82,18 +87,12 @@
 				const lm = await apiClient.put(`/api/buecher/titel/${gefunden.titel_id}/lernmittel`, {
 					ist_lernmittel: true
 				});
-				if (!lm.ok) {
-					fehler = await leseApiFehler(lm);
-					return;
-				}
+				if (!lm.ok) return lauf.scheitert(await leseApiFehler(lm), 'Nicht zugeordnet', zuordnen);
 			}
 			const res = await apiClient.post(`/api/buecher/titel/${zeile.id}/neue-auflage`, {
 				titel_id: gefunden.titel_id
 			});
-			if (!res.ok) {
-				fehler = await leseApiFehler(res);
-				return;
-			}
+			if (!res.ok) return lauf.scheitert(await leseApiFehler(res), 'Nicht zugeordnet', zuordnen);
 			snackbars.addToast(
 				`„${gefunden.titel}“ als neue Auflage zugeordnet und in den Warenkorb gelegt`,
 				'success'
@@ -102,7 +101,7 @@
 		} catch (err) {
 			// Ob die Zuordnung ankam, sagt ein Netzfehler nicht. Ein zweiter Versuch ordnet nichts
 			// doppelt zu (repository.verbindeWerke), in den Warenkorb kommt der Titel erst danach.
-			fehler = fehlertext(err);
+			lauf.scheitert(fehlertext(err), 'Nicht zugeordnet', zuordnen);
 		} finally {
 			laeuft = false;
 		}
@@ -120,6 +119,7 @@
 		</p>
 
 		<form
+			class="space-y-2"
 			onsubmit={(e) => {
 				e.preventDefault();
 				suchen();
@@ -133,6 +133,9 @@
 				onscan={(code) => suchen(code)}
 				autofokus
 			/>
+			{#if fehler}
+				<p role="alert" class="text-body-small-emphasized text-error">{fehler}</p>
+			{/if}
 		</form>
 
 		{#if gefunden}
@@ -153,16 +156,6 @@
 					Er wird wie die bisherige Auflage als Lernmittel geführt
 				</p>
 			{/if}
-		{/if}
-
-		{#if fehler}
-			<div
-				role="alert"
-				class="flex items-start gap-2 rounded-xl bg-error-container p-3 text-on-error-container"
-			>
-				<Icon name="error" class="mt-0.5" />
-				<p class="text-body-small-emphasized leading-tight">{fehler}</p>
-			</div>
 		{/if}
 	</div>
 

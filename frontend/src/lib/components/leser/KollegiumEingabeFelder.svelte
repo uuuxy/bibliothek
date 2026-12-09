@@ -22,13 +22,16 @@
 	import Icon from '../ui/Icon.svelte';
 	import { artMitKonto } from './leserArt.js';
 
-	/** @type {{ art?: string, vorname: string, nachname: string, barcode: string, email: string }} */
+	/** @type {{ art?: string, vorname: string, nachname: string, barcode: string, email: string, fehler?: Record<string, string> }} */
 	let {
 		art = 'lehrkraft',
 		vorname = $bindable(),
 		nachname = $bindable(),
 		barcode = $bindable(),
-		email = $bindable()
+		email = $bindable(),
+		// Der Satz je Feld unter dem Schlüssel der Anfrage; er ersetzt den Hilfetext, M3 (Text
+		// fields): „replace supporting text with error text“.
+		fehler = {}
 	} = $props();
 
 	const mitKonto = $derived(artMitKonto(art));
@@ -41,6 +44,8 @@
 	aria-required="true"
 	bind:value={vorname}
 	placeholder={fachbereich ? 'z. B. Fachbereich' : 'z. B. Katrin'}
+	ungueltig={!!fehler.vorname}
+	hint={fehler.vorname}
 />
 
 <Feld
@@ -48,6 +53,8 @@
 	aria-required="true"
 	bind:value={nachname}
 	placeholder={fachbereich ? 'z. B. Erdkunde' : 'z. B. Wendland'}
+	ungueltig={!!fehler.nachname}
+	hint={fehler.nachname}
 />
 
 <Feld
@@ -57,15 +64,19 @@
 	bind:value={email}
 	placeholder={mitKonto ? 'vorname.nachname@schule.de' : ''}
 	disabled={!mitKonto}
-	hint={mitKonto
-		? 'Damit entsteht der Zugang zu „Mein Portal“, und die Person steht später nicht doppelt da'
-		: 'Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“'}
+	ungueltig={!!fehler.email}
+	hint={fehler.email ||
+		(mitKonto
+			? 'Damit entsteht der Zugang zu „Mein Portal“, und die Person steht später nicht doppelt da'
+			: 'Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“')}
 />
 
 <Feld
 	etikett="Ausweisnummer"
 	bind:value={barcode}
 	placeholder="Wird automatisch vergeben, wenn leer"
+	ungueltig={!!fehler.barcode_id}
+	hint={fehler.barcode_id}
 />
 
 <div

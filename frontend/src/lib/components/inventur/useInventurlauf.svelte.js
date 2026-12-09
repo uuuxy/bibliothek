@@ -119,9 +119,8 @@ export function useInventurlauf(opts = {}) {
 		await ladeOffeneLaeufe();
 	}
 
-	// fehler wird an zwei Stellen angezeigt (Start-Modal + Hauptschirm). Ohne diesen
-	// Reset blieb eine modal-lokale Meldung (z. B. „Bitte wähle eine Signatur aus.“) nach
-	// dem Abbrechen kontextlos als Banner auf dem Hauptschirm stehen.
+	// Eine Meldung zum Start sagt der Start-Dialog selbst. Ohne diesen Reset bliebe sie nach dem
+	// Abbrechen kontextlos als Banner auf dem Hauptschirm stehen.
 	function leereFehler() {
 		fehler = '';
 	}

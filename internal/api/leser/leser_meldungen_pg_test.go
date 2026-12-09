@@ -57,6 +57,13 @@ func TestLeserTueren_MeldungJeAblehnung(t *testing.T) {
 			t.Errorf("Meldung %q, erwartet %q", got, meldung)
 		}
 	}
+	// Die Oberfläche zeigt eine abgelehnte Angabe an ihrem Feld; leer heißt: kein Feld, ein eigener Dialog.
+	erwarteFeld := func(t *testing.T, rec *httptest.ResponseRecorder, feld string) {
+		t.Helper()
+		if got := tuertest.FehlerFeld(t, rec); got != feld {
+			t.Errorf("Feld %q, erwartet %q", got, feld)
+		}
+	}
 	leserID := func(t *testing.T, nachname string) string {
 		t.Helper()
 		var id string
@@ -79,54 +86,63 @@ func TestLeserTueren_MeldungJeAblehnung(t *testing.T) {
 	)
 
 	// Anlegen
-	for _, f := range []struct{ name, rumpf, meldung string }{
-		{"Lehrkraft ohne Schul-E-Mail", `{"vorname":"Lena","nachname":"Ohnemail","art":"lehrkraft"}`,
+	for _, f := range []struct{ name, rumpf, feld, meldung string }{
+		{"Lehrkraft ohne Schul-E-Mail", `{"vorname":"Lena","nachname":"Ohnemail","art":"lehrkraft"}`, "email",
 			"Die Schul-E-Mail-Adresse ist Pflicht: An ihr erkennt die Anmeldung die Person, und sie verhindert einen zweiten Eintrag, wenn sie sich später selbst anmeldet"},
-		{"Lehrkraft mit Adresse ohne @", `{"vorname":"Lena","nachname":"Ohneat","art":"lehrkraft","email":"lena-ohne-at"}`,
+		{"Lehrkraft mit Adresse ohne @", `{"vorname":"Lena","nachname":"Ohneat","art":"lehrkraft","email":"lena-ohne-at"}`, "email",
 			"„lena-ohne-at“ ist keine E-Mail-Adresse"},
-		{"unbekannte Art", `{"vorname":"Zora","nachname":"Zauber","art":"zauberer"}`,
+		{"unbekannte Art", `{"vorname":"Zora","nachname":"Zauber","art":"zauberer"}`, "art",
 			`Unbekannte Art "zauberer". Möglich sind: ` + moeglicheArten + "."},
-		{"Schüler ohne Klasse", `{"vorname":"Karl","nachname":"Ohneklasse","geburtsdatum":"2012-03-04"}`,
+		{"Schüler ohne Klasse", `{"vorname":"Karl","nachname":"Ohneklasse","geburtsdatum":"2012-03-04"}`, "klasse",
 			"Klasse fehlt. Ein Schüler ohne Klasse fällt aus jeder Klassenliste und jeder Mahnung."},
-		{"Lehrkraft mit Klasse", `{"vorname":"Lena","nachname":"Mitklasse","art":"lehrkraft","email":"lena.mitklasse@lesertest.invalid","klasse":"7a"}`,
+		{"Lehrkraft mit Klasse", `{"vorname":"Lena","nachname":"Mitklasse","art":"lehrkraft","email":"lena.mitklasse@lesertest.invalid","klasse":"7a"}`, "klasse",
 			"Nur ein Schüler hat eine Klasse. Mit einer Klasse stünde die Person in den Klassenlisten und im LUSD-Abgleich."},
-		{"Schüler mit Schul-E-Mail", `{"vorname":"Karl","nachname":"Mitmail","klasse":"7a","geburtsdatum":"2012-03-04","email":"karl@lesertest.invalid"}`,
+		{"Schüler mit Schul-E-Mail", `{"vorname":"Karl","nachname":"Mitmail","klasse":"7a","geburtsdatum":"2012-03-04","email":"karl@lesertest.invalid"}`, "email",
 			meldungSchuelerMail},
-		{"Praktikum mit Schul-E-Mail", `{"vorname":"Paul","nachname":"Praktikant","art":"praktikum","email":"paul@lesertest.invalid"}`,
+		{"Praktikum mit Schul-E-Mail", `{"vorname":"Paul","nachname":"Praktikant","art":"praktikum","email":"paul@lesertest.invalid"}`, "email",
 			"Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“ und deshalb keine Schul-E-Mail"},
-		{"Schüler mit Klasse Lehrer", `{"vorname":"Karl","nachname":"Lehrerklasse","klasse":"Lehrer","geburtsdatum":"2012-03-04"}`,
+		{"Schüler mit Klasse Lehrer", `{"vorname":"Karl","nachname":"Lehrerklasse","klasse":"Lehrer","geburtsdatum":"2012-03-04"}`, "klasse",
 			meldungLehrerKlasse},
-		{"Schüler ohne Geburtsdatum", `{"vorname":"Karl","nachname":"Ohnedatum","klasse":"7a"}`,
+		{"Schüler ohne Geburtsdatum", `{"vorname":"Karl","nachname":"Ohnedatum","klasse":"7a"}`, "geburtsdatum",
 			"Geburtsdatum fehlt. Es ist der einzige Schlüssel, über den der LUSD-Import diesen Schüler später wiedererkennt. Ohne Geburtsdatum würde er beim nächsten Import doppelt angelegt."},
 	} {
 		t.Run("Anlegen: "+f.name, func(t *testing.T) {
-			erwarte(t, anlegen(t, f.rumpf), http.StatusBadRequest, f.meldung)
+			rec := anlegen(t, f.rumpf)
+			erwarte(t, rec, http.StatusBadRequest, f.meldung)
+			erwarteFeld(t, rec, f.feld)
 		})
 	}
 	t.Run("Anlegen: Schul-E-Mail außerhalb der freigegebenen Domain", func(t *testing.T) {
 		t.Setenv("SELBSTANMELDUNG_DOMAIN", "lesertest.invalid")
-		erwarte(t, anlegen(t, `{"vorname":"Lena","nachname":"Fremddomain","art":"lehrkraft","email":"lena@anderswo.invalid"}`),
-			http.StatusBadRequest, "Die Adresse muss auf @lesertest.invalid enden. Angemeldet wird über den Schulserver.")
+		rec := anlegen(t, `{"vorname":"Lena","nachname":"Fremddomain","art":"lehrkraft","email":"lena@anderswo.invalid"}`)
+		erwarte(t, rec, http.StatusBadRequest, "Die Adresse muss auf @lesertest.invalid enden. Angemeldet wird über den Schulserver.")
+		erwarteFeld(t, rec, "email")
 	})
 	t.Run("Anlegen: Schüler doppelt", func(t *testing.T) {
 		legeAn(t, `{"vorname":"Dora","nachname":"Doppelt","klasse":"7a","geburtsdatum":"2012-05-06"}`)
-		erwarte(t, anlegen(t, `{"vorname":"Dora","nachname":"Doppelt","klasse":"7b","geburtsdatum":"2012-05-06"}`), http.StatusConflict,
+		rec := anlegen(t, `{"vorname":"Dora","nachname":"Doppelt","klasse":"7b","geburtsdatum":"2012-05-06"}`)
+		erwarte(t, rec, http.StatusConflict,
 			"Achtung: Ein Schüler mit diesem Namen und Geburtsdatum existiert bereits im System. Eine andere Schreibweise wie Mueller statt Müller oder eine andere Groß- und Kleinschreibung zählt dabei als gleich.")
+		erwarteFeld(t, rec, "")
 	})
 	t.Run("Anlegen: Kollege mit demselben Namen", func(t *testing.T) {
 		legeAn(t, `{"vorname":"Nora","nachname":"Namensgleich","art":"praktikum"}`)
-		erwarte(t, anlegen(t, `{"vorname":"Nora","nachname":"Namensgleich","art":"praktikum"}`), http.StatusConflict,
+		rec := anlegen(t, `{"vorname":"Nora","nachname":"Namensgleich","art":"praktikum"}`)
+		erwarte(t, rec, http.StatusConflict,
 			"Achtung: Unter diesem Namen steht bereits ein Leser in der Leserdatei. Hat sich die Person über Mein Portal schon selbst angemeldet? Ein zweiter Eintrag teilt ihre Ausleihen auf zwei Akten.")
+		erwarteFeld(t, rec, "")
 	})
 	t.Run("Anlegen: Ausweisnummer vergeben", func(t *testing.T) {
 		legeAn(t, `{"vorname":"Ali","nachname":"Ausweiserst","klasse":"7a","geburtsdatum":"2012-07-08","barcode_id":"S-MELDUNG-1"}`)
-		erwarte(t, anlegen(t, `{"vorname":"Ben","nachname":"Ausweiszweit","klasse":"7a","geburtsdatum":"2012-07-09","barcode_id":"S-MELDUNG-1"}`),
-			http.StatusConflict, "Die Ausweisnummer S-MELDUNG-1 trägt bereits eine andere Person")
+		rec := anlegen(t, `{"vorname":"Ben","nachname":"Ausweiszweit","klasse":"7a","geburtsdatum":"2012-07-09","barcode_id":"S-MELDUNG-1"}`)
+		erwarte(t, rec, http.StatusConflict, "Die Ausweisnummer S-MELDUNG-1 trägt bereits eine andere Person")
+		erwarteFeld(t, rec, "barcode_id")
 	})
 	t.Run("Anlegen: Schul-E-Mail mit Zugang", func(t *testing.T) {
 		legeAn(t, `{"vorname":"Kai","nachname":"Kontoerst","art":"lehrkraft","email":"kai.konto@lesertest.invalid"}`)
-		erwarte(t, anlegen(t, `{"vorname":"Kim","nachname":"Kontozweit","art":"lehrkraft","email":"kai.konto@lesertest.invalid"}`),
-			http.StatusConflict, "Unter kai.konto@lesertest.invalid steht bereits ein Zugang. Die Person ist schon in der Leserdatei. Bitte dort suchen, statt einen zweiten Eintrag anzulegen.")
+		rec := anlegen(t, `{"vorname":"Kim","nachname":"Kontozweit","art":"lehrkraft","email":"kai.konto@lesertest.invalid"}`)
+		erwarte(t, rec, http.StatusConflict, "Unter kai.konto@lesertest.invalid steht bereits ein Zugang. Die Person ist schon in der Leserdatei. Bitte dort suchen, statt einen zweiten Eintrag anzulegen.")
+		erwarteFeld(t, rec, "email")
 	})
 
 	// Akte

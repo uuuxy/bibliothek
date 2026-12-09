@@ -9,6 +9,7 @@ vi.mock('../../../../lib/apiFetch.js', () => ({
 vi.mock('$lib/store.svelte.js', () => ({ melde: vi.fn() }));
 
 import { apiFetch, apiClient } from '../../../../lib/apiFetch.js';
+import { bestaetigungStore } from '../../../../lib/stores/bestaetigung.svelte.js';
 import AuflageZuordnenDialog from './AuflageZuordnenDialog.svelte';
 
 // Der Dialog „Andere Auflage zuordnen". Material 3, Dialogs:
@@ -46,6 +47,7 @@ async function bisZumTreffer() {
 }
 
 beforeEach(() => {
+	bestaetigungStore.antworten(null);
 	vi.useFakeTimers();
 	vi.mocked(apiFetch).mockReset();
 	vi.mocked(apiClient.post).mockReset();
@@ -108,7 +110,9 @@ describe('AuflageZuordnenDialog', () => {
 		expect(screen.getByText(/ließ sich nicht prüfen/)).toBeTruthy();
 	});
 
-	it('meldet eine Abweisung des Servers im Dialog und reicht nichts weiter', async () => {
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('meldet eine Abweisung des Servers im Dialog „Nicht zugeordnet“ und reicht nichts weiter', async () => {
 		vi.mocked(apiFetch)
 			.mockResolvedValueOnce(/** @type {any} */ (buecher([treffer])))
 			.mockResolvedValueOnce(/** @type {any} */ (buecher([])))
@@ -123,7 +127,10 @@ describe('AuflageZuordnenDialog', () => {
 		expect(apiClient.post).toHaveBeenCalledWith('/api/buecher/titel/alt/auflagen', {
 			titel_id: 'neu'
 		});
-		expect(screen.getByRole('alert').textContent).toContain('Fehler 400');
+		expect(bestaetigungStore.anfrage?.titel).toBe('Nicht zugeordnet');
+		expect(bestaetigungStore.anfrage?.text).toBe('Fehler 400');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(screen.queryByRole('alert')).toBeNull();
 		expect(onZugeordnet).not.toHaveBeenCalled();
 	});
 
@@ -144,10 +151,10 @@ describe('AuflageZuordnenDialog', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Zuordnen' }));
 		await vi.advanceTimersByTimeAsync(0);
 
-		expect(screen.getByRole('alert').textContent).toContain(
+		expect(bestaetigungStore.anfrage?.text).toContain(
 			'Der Server hat nicht rechtzeitig geantwortet'
 		);
-		expect(screen.getByRole('alert').textContent).not.toContain('nicht erreicht');
+		expect(bestaetigungStore.anfrage?.text).not.toContain('nicht erreicht');
 		expect(onZugeordnet).not.toHaveBeenCalled();
 	});
 });

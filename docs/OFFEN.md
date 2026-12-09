@@ -145,7 +145,7 @@ Nur, was kein Test leisten kann.
   Bestand, für den das Konto zuständig ist. (5.243)
 - [x] Dialoge: Die Knöpfe rollen mit dem Inhalt, obwohl Google sie unten anheftet; Abweichung mit
   Grund in sweeps.md, Zeile Dialogs. (5.244)
-- [ ] Dialoge: Eine Ablehnung des Servers steht als Band über dem Formular; Google will Fehler
+- [x] Dialoge: Eine Ablehnung des Servers steht als Band über dem Formular; Google will Fehler
   eines Feldes am Feld und allgemeine Fehler als eigenen Dialog. (5.245)
 - [x] Bestellungen: Ausgewählte Reservierungen und Meldungen druckt „Zettel drucken“, je Eintrag ein
   Blatt mit der Klasse für den zurückgelegten Stapel. (5.246)
@@ -220,29 +220,6 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
-
-### 5.245 Dialoge: Meldungen des Servers am Feld oder als eigener Dialog
-
-M3, Dialogs, Guidelines, Error messages: „Errors about the dialog fields should always appear
-inline where they occur.“ und „General errors such as network issues preventing saving or
-submitting should appear in a basic dialog when the confirming action fails.“ Dialoge mit
-`ui/Dialog` zeigen eine Ablehnung des Servers als rotes Band über dem Formular (`role="alert"`,
-`bg-error-container`). In einem Dialog, der höher ist als das Fenster, liegt es nach „Speichern“
-oberhalb des sichtbaren Teils: Ein Bildschirmleser liest es vor, sehen kann man es nicht.
-
-Vorbild sind „Benutzer anlegen“ und „Benutzer bearbeiten“: Der Server nennt das Feld der Ablehnung
-(`apierrors.AntworteFeldFehler`, Antwort `{"error", "feld"}`; für die Regeln der Anfrage tut das
-`tuer.LeseAnfrage` an jeder Tür), der Dialog zeigt den Satz dort (`ui/Feld` mit `ungueltig` und
-`hint`, unter Auswahl und Schalter eine Zeile `role="alert"`), alles andere meldet
-`nichtGespeichert` aus `stores/bestaetigung.svelte.js` als Basic Dialog (FACHKONZEPT §12.2).
-
-Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehrenDialog`,
-`LeserSperreDialog`, `LeserLoeschenDialog`, `NeueAuflageDialog`, `KontoLoeschenDialog`,
-`LeserAnlegenDialog`, `SchuelerZusammenfuehrenDialog`; mit roter Zeile: `KlassensatzZuweisenDialog`,
-`InventurStartDialog`. `WebcamAufnahme` meldet einen Fehler der Kamera, nicht des Servers.
-Nachzählen: `grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
-
-Nächster Schritt: je Dialog die Meldungen des Servers sortieren wie bei den Konten. Vorher Bilder.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
