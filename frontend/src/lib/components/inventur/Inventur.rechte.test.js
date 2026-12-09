@@ -38,7 +38,7 @@ describe('Inventur nach Rechten', () => {
 		await screen.findByRole('button', { name: 'Fortsetzen' });
 		expect(screen.queryByRole('button', { name: 'Inventur starten' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Verwerfen' })).toBeNull();
-		expect(screen.getByText(/Recht „Bestand verwalten“/)).toBeTruthy();
+		expect(screen.queryByText('Keine Inventur aktiv')).toBeNull();
 		expect(abgerufen()).toEqual(['/api/inventur/sessions']);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Fortsetzen' }));
@@ -63,5 +63,27 @@ describe('Inventur nach Rechten', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Fortsetzen' }));
 		expect(screen.getByRole('button', { name: 'Inventur abschließen' })).toBeTruthy();
+	});
+});
+
+// Läuft eine Inventur, steht sie oben mit „Fortsetzen“; „Inventur starten“ folgt als Nebenknopf.
+// Ein Leerzustand „Keine Inventur aktiv“ darüber widerspräche der Liste darunter.
+describe('Inventur: die laufende zuerst', () => {
+	it('zeigt den Leerzustand nur, wenn keine läuft', async () => {
+		melde(['inventory_scan', 'manage_inventory']);
+		const screen = render(Inventur);
+		const weiter = await screen.findByRole('button', { name: 'Fortsetzen' });
+		expect(screen.queryByText('Keine Inventur aktiv')).toBeNull();
+		const starten = screen.getByRole('button', { name: 'Inventur starten' });
+		expect(weiter.compareDocumentPosition(starten) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		cleanup();
+
+		vi.mocked(apiFetch).mockImplementation(
+			async () => /** @type {any} */ ({ ok: true, status: 200, json: async () => [] })
+		);
+		const leer = render(Inventur);
+		expect(await leer.findByText('Keine Inventur aktiv')).toBeTruthy();
+		expect(leer.getByRole('button', { name: 'Inventur starten' })).toBeTruthy();
+		expect(leer.queryByRole('button', { name: 'Fortsetzen' })).toBeNull();
 	});
 });

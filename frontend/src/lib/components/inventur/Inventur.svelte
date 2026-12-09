@@ -83,14 +83,17 @@
 				<span>Inventur starten</span>
 			</Button>
 		{/snippet}
-		<SuchZustand
-			symbol="fact_check"
-			titel="Keine Inventur aktiv"
-			hinweis={darfVerwalten
-				? 'Starte eine neue Inventur. Du kannst entweder die gesamte Bibliothek prüfen oder gezielt nach einer bestimmten Signatur oder Kategorie scannen.'
-				: 'Eine Inventur starten darf, wer das Recht „Bestand verwalten“ hat. Läuft eine, lässt sie sich unten fortsetzen.'}
-			aktion={darfVerwalten ? startknopf : undefined}
-		/>
+		<!-- Läuft eine Inventur, steht sie oben (InventurLaeufe); ein Leerzustand darüber widerspräche ihr. -->
+		{#if ablauf.nichtGeladen.laeufe || ablauf.offeneLaeufe.length === 0}
+			<SuchZustand
+				symbol="fact_check"
+				titel="Keine Inventur aktiv"
+				hinweis={darfVerwalten
+					? 'Starte eine neue Inventur. Du kannst entweder die gesamte Bibliothek prüfen oder gezielt nach einer bestimmten Signatur oder Kategorie scannen.'
+					: 'Eine Inventur starten darf, wer das Recht „Bestand verwalten“ hat'}
+				aktion={darfVerwalten ? startknopf : undefined}
+			/>
+		{/if}
 		{#if ablauf.fehler}
 			<!-- role="alert" wie dieselbe Meldung im Start-Dialog: Sie erscheint nach einem Klick,
 			     ohne dass der Fokus hierher wandert. -->

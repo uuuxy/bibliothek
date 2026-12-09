@@ -11,6 +11,7 @@ import InventurLaeufe from './InventurLaeufe.svelte';
 
 /** Die Fassade, soweit die Abschnitte sie lesen. @param {Record<string, any>} [anders] */
 const ablauf = (anders = {}) => ({
+	startOffen: false,
 	offeneLaeufe: [],
 	frueher: frueheres(),
 	nichtGeladen: { laeufe: '', frueher: '' },

@@ -1,8 +1,11 @@
-<!-- @component InventurLaeufe — die laufenden und die früheren Inventuren unter „Keine Inventur
-     aktiv". Kam eine Liste nicht, steht ihr Grund an ihrer Stelle: Ohne die laufenden lüde die
-     Seite zu einem zweiten Lauf ein, und der Server verwiese „unten" auf eine Liste, die fehlt. -->
+<!-- @component InventurLaeufe — die laufenden und die früheren Inventuren. Läuft eine, steht sie
+     ganz oben mit „Fortsetzen“ als einziger gefüllter Aktion, „Inventur starten“ als Nebenknopf
+     darunter (M3 Buttons: filled „ideally for only one action on a page“). Kam eine Liste nicht,
+     steht ihr Grund an ihrer Stelle: Ohne die laufenden lüde die Seite zu einem zweiten Lauf ein,
+     und der Server verwiese „unten" auf eine Liste, die fehlt. -->
 <script>
 	import Button from '../ui/Button.svelte';
+	import Icon from '../ui/Icon.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Menue from '../ui/Menue.svelte';
 	import { bestaetigen, loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
@@ -11,6 +14,7 @@
 	/**
 	 * Die Felder der Inventur-Fassade (useInventur), die diese Abschnitte lesen.
 	 * @type {{ ablauf: {
+	 *   startOffen: boolean,
 	 *   offeneLaeufe: any[],
 	 *   frueher: { laeufe: any[], weitere: number, laedtMehr: boolean, lade: () => void,
 	 *     ladeMehr: () => void, loesche: (inventur: any) => void },
@@ -88,6 +92,12 @@
 				</div>
 			</div>
 		{/each}
+		{#if darfVerwalten}
+			<Button variant="secondary" onclick={() => (ablauf.startOffen = true)} class="mt-2">
+				<Icon name="add" />
+				Inventur starten
+			</Button>
+		{/if}
 	</div>
 {/if}
 
