@@ -11,11 +11,11 @@ const TAG = new Date('2026-12-08T10:00:00');
  * @param {string} html
  */
 function rumpf(html) {
-	const tbody = html.slice(html.indexOf('<tbody>'));
-	return [...tbody.matchAll(/<tr( class="gruppe")?>(.*?)<\/tr>/gs)].map((zeile) =>
-		zeile[1]
-			? zeile[2].replace(/<[^>]+>/g, '')
-			: [...zeile[2].matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map((zelle) => zelle[1])
+	const dok = new DOMParser().parseFromString(html, 'text/html');
+	return [...dok.querySelectorAll('tbody tr')].map((tr) =>
+		tr.classList.contains('gruppe')
+			? tr.textContent
+			: [...tr.children].map((zelle) => zelle.textContent)
 	);
 }
 
