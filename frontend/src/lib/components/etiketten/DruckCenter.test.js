@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import DruckCenter from './DruckCenter.svelte';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { apiGet } from '../../apiFetch.js';
 
 // Die Reiter laden beim Öffnen; hier zählt nur, welche es gibt.
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -42,9 +43,15 @@ describe('Druck-Center', () => {
 		[['view_books', 'edit_books'], true]
 	])('mit %j bieten die fehlenden Etiketten den Druck an: %s', async (rechte, druck) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: rechte });
+		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>
+			url.includes('/anzahl') ? { anzahl: 1 } : [{ barcode_id: 'B-1', titel: 'Natura 2' }]
+		);
 		const screen = render(DruckCenter);
 		await fireEvent.click(screen.getByRole('tab', { name: /Fehlende Etiketten/ }));
+		// Der Knopf steht in der Auswahlleiste, also erst mit einem Haken.
+		await fireEvent.click(await screen.findByLabelText('B-1 von „Natura 2“ auswählen'));
 		expect(!!screen.queryByRole('button', { name: /an den Druck übergeben/i })).toBe(druck);
+		vi.mocked(apiGet).mockImplementation(() => Promise.resolve(null));
 	});
 
 	// Gedruckt wird zu jedem Schuljahr, das Design einmal eingerichtet: Wer nur Leser sieht, landet

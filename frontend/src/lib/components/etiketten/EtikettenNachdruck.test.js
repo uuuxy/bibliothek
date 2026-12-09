@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/svelte';
+import { render, screen, fireEvent, within } from '@testing-library/svelte';
 
 // Kommt die Liste der fehlenden Etiketten nicht, steht ihr Grund da. „Für alle Exemplare wurden
 // Etiketten gedruckt" wäre eine falsche Entwarnung, und eine zweite, allgemeine Meldung neben
@@ -9,7 +9,9 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	apiGet: vi.fn(),
 	apiPost: vi.fn()
 }));
-vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
+vi.mock('../../stores/snackbars.svelte.js', () => ({
+	snackbars: { addToast: vi.fn(), ausweichen: new Map() }
+}));
 
 import { apiGet } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
@@ -99,11 +101,42 @@ describe('Fehlende Etiketten: der Weg in den Druck', () => {
 		['ohne', false]
 	])('%s Reiter „Buch-Etiketten“', async (_n, mitReiter) => {
 		render(EtikettenNachdruck, mitReiter ? { onUebergeben: vi.fn() } : {});
-		await screen.findByLabelText('B-1 von „Natura 2“ auswählen');
+		await fireEvent.click(await screen.findByLabelText('B-1 von „Natura 2“ auswählen'));
 		expect(!!screen.queryByRole('button', { name: /an den Druck übergeben/i })).toBe(mitReiter);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Erledigt' }));
 		await fireEvent.click(await screen.findByLabelText('B-1 von „Natura 2“ auswählen'));
 		expect(!!screen.queryByRole('button', { name: /noch einmal drucken/ })).toBe(mitReiter);
+	});
+});
+
+// docs/sweeps.md, Toolbars: Aktionen für markierte Zeilen stehen in ui/AuswahlLeiste, alle
+// Knöpfe in der Hausdichte von 36 px. Ohne Haken steht keine Aktion da.
+describe('EtikettenNachdruck: Aktionen in der Auswahlleiste', () => {
+	const ZEILE = { barcode_id: 'B-1', titel: 'Natura 2', autor: '', zugang_am: '2026-12-01' };
+	beforeEach(() => {
+		vi.mocked(apiGet).mockReset();
+		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>
+			url.includes('/anzahl') ? { anzahl: 1 } : [{ ...ZEILE, etikett_gedruckt: false }]
+		);
+	});
+
+	it('zeigt die Aktionen erst mit einem Haken, unten in der Leiste und 36 px hoch', async () => {
+		render(EtikettenNachdruck, { onUebergeben: vi.fn() });
+		const haken = await screen.findByLabelText('B-1 von „Natura 2“ auswählen');
+		expect(screen.queryByRole('button', { name: /an den Druck übergeben/i })).toBeNull();
+
+		await fireEvent.click(haken);
+		const leiste = screen.getByRole('region', { name: 'Aktionen für die ausgewählten Exemplare' });
+		expect(within(leiste).getByText('1 ausgewählt')).toBeTruthy();
+		const knoepfe = ['1 an den Druck übergeben', '1 als erledigt vermerken'].map((name) =>
+			within(leiste).getByRole('button', { name })
+		);
+		for (const k of knoepfe) expect(k.className).not.toContain('h-10');
+
+		await fireEvent.click(within(leiste).getByRole('button', { name: 'Auswahl aufheben' }));
+		expect(
+			screen.queryByRole('region', { name: 'Aktionen für die ausgewählten Exemplare' })
+		).toBeNull();
 	});
 });
