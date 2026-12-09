@@ -160,7 +160,7 @@ Nur, was kein Test leisten kann.
   und Bestelltes. (5.250)
 - [x] Druck-Center › Fehlende Etiketten: Die Kopfzeile der Tabelle bleibt beim Rollen nicht oben
   stehen. (5.251)
-- [ ] Datenverwaltung › Listenimport: Der Hinweis unter der Überschrift hat drei Sätze statt
+- [x] Datenverwaltung › Listenimport: Der Hinweis unter der Überschrift hat drei Sätze statt
   einem. (5.252)
 - [ ] Etiketten-Nachdruck: Eine Suche behält die Auswahl, der Wechsel der Stufe leert sie. Eine
   Regel für alle Listen mit Auswahlleiste festlegen. (5.253)
@@ -243,12 +243,6 @@ Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehr
 Nachzählen: `grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
 
 Nächster Schritt: je Dialog die Meldungen des Servers sortieren wie bei den Konten. Vorher Bilder.
-
-### 5.252 Listenimport: Hinweis in drei Sätzen
-
-`admin/ListenImport.svelte`, unter „Listenimport nach ISBN und Stückzahl“: Spalten und Pflichtfeld,
-Erkennung ohne Kopfzeile, was je Zeile entsteht. Die Hinweiszeile hat einen Satz (CLAUDE.md 1);
-der Rest gehört in die Hilfe, wie bei den acht Hinweisen in 05491210e.
 
 ### 5.253 Etiketten-Nachdruck: Auswahl bei Suche und Stufe
 
