@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 
 // „Einmalig ignorieren" und „Sperre aufheben" folgen dem Recht ihrer Route:
-// Der Server lässt override_block nur mit edit_students wirken (internal/api/theke/eingabe.go),
+// Der Server lässt override_block nur mit lock_students wirken (internal/api/theke/eingabe.go),
 // und PATCH …/lock verlangt dasselbe Recht. Sichtbarkeit = hatRecht
 // (frontend-hygiene-rechte.test.js), nicht Rolle.
 //
@@ -48,9 +48,9 @@ function sperre(art) {
 }
 
 const mitRecht = () =>
-	(authStore.currentUser = { rolle: 'helfer', permissions: ['edit_students'] });
+	(authStore.currentUser = { rolle: 'helfer', permissions: ['lock_students'] });
 const ohneRecht = () =>
-	(authStore.currentUser = { rolle: 'helfer', permissions: ['view_students'] });
+	(authStore.currentUser = { rolle: 'helfer', permissions: ['view_students', 'edit_students'] });
 
 describe('OmniboxSperrHinweis', () => {
 	beforeEach(() => {
@@ -75,18 +75,22 @@ describe('OmniboxSperrHinweis', () => {
 		expect(screen.queryByText(/Sperre aufheben/)).toBeNull();
 	});
 
-	it('ohne edit_students: kein Knopf, der Satz nennt, was fehlt', () => {
+	it('ohne lock_students, auch mit „Leser bearbeiten“: kein Knopf, der Satz nennt, was fehlt', () => {
 		ohneRecht();
 		sperre('leser');
 		let screen = render(OmniboxSperrHinweis, { onReload: () => {} });
-		expect(screen.getByText(/Aufheben braucht das Recht „Leser bearbeiten“/)).toBeTruthy();
+		expect(
+			screen.getByText(/Aufheben braucht das Recht „Ausleihsperre setzen und aufheben“/)
+		).toBeTruthy();
 		expect(screen.queryByText(/Sperre aufheben/)).toBeNull();
 		expect(screen.getByText(/Abbrechen/)).toBeTruthy();
 		screen.unmount();
 
 		sperre('uebergehbar');
 		screen = render(OmniboxSperrHinweis, { onReload: () => {} });
-		expect(screen.getByText(/Übergehen braucht das Recht „Leser bearbeiten“/)).toBeTruthy();
+		expect(
+			screen.getByText(/Übergehen braucht das Recht „Ausleihsperre setzen und aufheben“/)
+		).toBeTruthy();
 		expect(screen.queryByText(/Einmalig ignorieren/)).toBeNull();
 	});
 

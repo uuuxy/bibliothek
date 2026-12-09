@@ -27,7 +27,17 @@ export const rechteBeschreibungen = [
 			{
 				key: 'edit_students',
 				label: 'Leser bearbeiten',
-				desc: 'Stammdaten und Abgangsjahr ändern, Ausleihsperre setzen und aufheben, Buchschäden melden'
+				desc: 'Stammdaten und Abgangsjahr ändern'
+			},
+			{
+				key: 'lock_students',
+				label: 'Ausleihsperre setzen und aufheben',
+				desc: 'In der Akte einen Leser sperren und die Sperre aufheben, an der Theke auch im Sperr-Dialog; dort einen Hinweis wie eine offene Forderung oder überfällige Bücher mit „Einmalig ignorieren“ übergehen'
+			},
+			{
+				key: 'report_damage',
+				label: 'Schaden melden',
+				desc: 'Ein verliehenes Buch mit „Verlust oder Schaden melden“ in der Akte als verloren oder beschädigt melden; das beendet die Ausleihe und legt eine Forderung an'
 			},
 			{
 				key: 'manage_claims',

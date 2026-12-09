@@ -35,7 +35,7 @@
 - Passbild mit Webcam aufnehmen: Klick auf das Bild, dann „Foto aufnehmen“. {upload_photos}
 - Abgang: Das Jahr, in dem der Schüler geht. Ein Klick ändert es, „Neu berechnen“ rechnet es aus der Klasse. {edit_students}
 - Akte schließen: Das Kreuz.
-## Akte: Konto-Status und Sperre | Akte | view_students+edit_students
+## Akte: Konto-Status und Sperre | Akte | view_students+lock_students
 ~ sperren, entsperren, Ausleihsperre, Schüler sperren, Konto sperren
 > Zeigt „Aktiv“ oder „Gesperrt“ mit Grund, dazu „Offene Forderungen“. Bei Lehrkräften „Dauerleihe“.
 @ klick sperren
@@ -61,7 +61,7 @@
 @ karte akteausleihen
 - Ausleihe verlängern: Um die übliche Leihfrist. {extend_loans}
 - Rückgabedatum ändern: Der Stift neben dem Datum. {extend_loans}
-- Verlust oder Schaden melden: Beendet die Ausleihe und legt eine Forderung an. {edit_students}
+- Verlust oder Schaden melden: Beendet die Ausleihe und legt eine Forderung an. {report_damage}
 - Buch zurückgeben, Gerät zurückgeben: Nur an der Theke. Das Symbol an der Zeile. {perform_actions}
 - Vormerkung löschen: Das Symbol an der Vormerkung. {manage_vormerkungen}
 ## Akte: Gebühren & Schäden | Akte › Gebühren & Schäden | view_students

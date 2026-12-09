@@ -119,7 +119,7 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 
 	// ── Ausleihen ──
 	// Verlängern und Fristen setzen haben ein eigenes Recht (extend_loans), getrennt vom Pflegen
-	// des Katalogs; es erbt seine Halter von edit_books (internal/db/rechte_vorgabe.go). Die
+	// des Katalogs; es erbt seine Halter von edit_books (internal/db/rechte_vererbung.go). Die
 	// Lernmittel einer ganzen Klasse verlängert, wer den LMF-Plan bearbeitet (edit_lmf_plan).
 	einstellungsAbfragen := repository.NewEinstellungsAbfragen(s.DB.Pool)
 	mux.Handle("POST /api/ausleihen/{ausleihe_id}/verlaengern", s.verlangeRecht("extend_loans")(s.theke().AusleiheVerlaengern(einstellungsAbfragen)))

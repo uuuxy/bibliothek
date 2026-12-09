@@ -104,7 +104,7 @@ describe('Seite „Hilfe“', () => {
 	it('nennt im Blatt das nötige Recht mit dem Namen aus „Benutzer & Rechte“', async () => {
 		oeffne('kiosk');
 		await fireEvent.click(screen.getByRole('button', { name: /^Verlust oder Schaden melden/ }));
-		expect(screen.getByText(/Leser bearbeiten/)).toBeTruthy();
+		expect(screen.getByText(/„Schaden melden“/)).toBeTruthy();
 	});
 
 	it('überschreibt das Bild mit Zahlen nach dem, was darin steht: einstellen oder tun', async () => {

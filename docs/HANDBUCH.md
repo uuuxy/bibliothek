@@ -310,6 +310,10 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Sicherung, Betriebsbereitschaft, Fehler im Log, Übernahme aus Littera). Ab Werk hat sie nur der
   Admin; wer dem Sekretariat die Klassenleitungen gibt, gibt ihm damit weder Mailserver noch
   Löschfristen.
+- **Sperre und Schadensmeldung sind eigene Rechte:** _Ausleihsperre setzen und aufheben_ (in der Akte
+  sperren und aufheben, an der Theke einen Hinweis einmalig übergehen) und _Schaden melden_ („Verlust
+  oder Schaden melden“). _Leser bearbeiten_ ändert nur noch Stammdaten und Abgangsjahr. Ab Werk hat
+  beide, wer _Leser bearbeiten_ darf; wer eine Adresse korrigieren darf, hebt damit keine Sperre auf.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ gelöscht; der Zugang geht dabei mit.

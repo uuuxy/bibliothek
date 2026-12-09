@@ -336,6 +336,14 @@ func TestRechteVererbung_Einstellungen(t *testing.T) {
 		map[string]bool{"ADMIN": true, "LEITUNG": false, "MITARBEITER": false, "KOLLEGIUM": false, "HELFER": false})
 }
 
+// Sperre und Schadensmeldung gingen aus edit_students hervor, das nur noch Stammdaten und
+// Abgangsjahr trägt. Beim Update erben beide je Rolle dessen Wert: Ein Sekretariat, das Leser
+// bearbeiten durfte, sperrt und meldet Schäden weiter.
+func TestRechteVererbung_LeserBearbeiten(t *testing.T) {
+	pruefeErbeDerAufteilung(t, "edit_students", []string{"lock_students", "report_damage"},
+		map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": true, "KOLLEGIUM": false, "HELFER": false})
+}
+
 // pruefeErbeDerAufteilung prüft zwei Wege zu den Rechten, die aus ursprung hervorgingen: Die
 // frische Anlage gibt sie wie frisch vorgegeben. Eine Anlage vor der Aufteilung, in der der Admin
 // ursprung dem Sekretariat gegeben und der Leitung genommen hat, gibt sie nach dem Update dem

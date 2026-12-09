@@ -103,21 +103,22 @@ func eingabeSiehtUebergehen(s *Server, rolle string) bool {
 	return spy.gesehenesUebergehen
 }
 
-// TestSperreUebergehenNurMitRechtSchuelerdatenAendern: Eine Sperre aufheben ist ein Verwaltungsakt.
-// override_block darf nur wirken, wenn der Aufrufer edit_students besitzt, dasselbe Recht, das
-// auch das Sperren und Entsperren erlaubt. Reichte perform_actions, fiele die Sperre für ein
-// Helferkonto über ein Feld der Anfrage, auch wenn die Oberfläche den Schalter nie anbietet:
-// Schutz nur als Konvention.
-func TestSperreUebergehenNurMitRechtSchuelerdatenAendern(t *testing.T) {
+// TestSperreUebergehenNurMitRechtAusleihsperre: Eine Sperre aufheben ist ein Verwaltungsakt.
+// override_block darf nur wirken, wenn der Aufrufer lock_students besitzt, dasselbe Recht, das
+// auch das Sperren und Entsperren erlaubt. Reichte perform_actions oder „Leser bearbeiten“, fiele
+// die Sperre für ein Konto über ein Feld der Anfrage, auch wenn die Oberfläche den Schalter nie
+// anbietet: Schutz nur als Konvention.
+func TestSperreUebergehenNurMitRechtAusleihsperre(t *testing.T) {
 	s := &Server{}
-	s.Rechte.MerkeFuerTest("helfer", "edit_students", false)
-	s.Rechte.MerkeFuerTest("mitarbeiter", "edit_students", true)
+	s.Rechte.MerkeFuerTest("helfer", "lock_students", false)
+	s.Rechte.MerkeFuerTest("helfer", "edit_students", true)
+	s.Rechte.MerkeFuerTest("mitarbeiter", "lock_students", true)
 
 	if eingabeSiehtUebergehen(s, "helfer") {
-		t.Error("Helfer (ohne edit_students) konnte override_block durchsetzen — die Sperre ist aushebelbar")
+		t.Error("Helfer (ohne lock_students, mit edit_students) konnte override_block durchsetzen — die Sperre ist aushebelbar")
 	}
 	if !eingabeSiehtUebergehen(s, "mitarbeiter") {
-		t.Error("Mitarbeiter mit edit_students muss override_block nutzen können — sonst ist keine berechtigte Sperr-Aufhebung mehr möglich")
+		t.Error("Mitarbeiter mit lock_students muss override_block nutzen können — sonst ist keine berechtigte Sperr-Aufhebung mehr möglich")
 	}
 	if !eingabeSiehtUebergehen(s, "admin") {
 		t.Error("Admin muss override_block nutzen können")
