@@ -89,6 +89,16 @@ describe('Papierkorb', () => {
 		).toBeTruthy();
 	});
 
+	// Der Reiter heißt schon „Papierkorb“: Die Überschrift gliedert nur, sichtbar stünde sie doppelt.
+	it('nennt den Reiter nicht ein zweites Mal sichtbar', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([NORMAL])));
+		render(Papierkorb, { props: {} });
+		const kopf = screen.getByRole('heading', { name: 'Papierkorb' });
+		expect(kopf.tagName).toBe('H2');
+		expect(kopf.className).toContain('sr-only');
+		expect(document.querySelector('.border-l-error')).toBeNull();
+	});
+
 	it('schweigt ohne Grenze (Gegenprobe)', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([NORMAL, ANONYM])));
 		render(Papierkorb, { props: {} });

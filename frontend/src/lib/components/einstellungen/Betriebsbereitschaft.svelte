@@ -50,16 +50,22 @@
 	onMount(laden);
 </script>
 
-<!-- Ein Reiter der Einstellungen, kein eigener Bildschirm, deshalb kein Seitenrahmen; die
-     Hülle stellt Einstellungen. Der Einleitungssatz sagt, was diese Ansicht nicht ist, keine
-     Fehlerliste: Sie zeigt, was eingerichtet, aber nicht in Betrieb ist, und solche Lücken
-     melden sich nie von selbst. -->
+<!-- Ein Reiter der Einstellungen, kein eigener Bildschirm, deshalb kein Seitenrahmen; Überschrift
+     und Satz stellt KategorieRahmen. Wie „Fehler im Log“: links der Stand, rechts der Knopf. -->
 <div class="space-y-6">
 	<div class="flex items-start justify-between gap-4">
-		<p class="max-w-2xl text-sm text-on-surface-variant">
-			Was ist eingerichtet, aber nicht in Betrieb? Funktionen, die fertig sind und nichts tun, weil
-			eine Einstellung fehlt, melden sich nirgends. Hier stehen sie.
-		</p>
+		{#if bericht && !fehler}
+			<p class="text-sm font-medium text-on-surface-variant">
+				{#if offen === 0}
+					Alles eingerichtet, nichts liegt still
+				{:else}
+					{offen}
+					{offen === 1 ? 'Punkt' : 'Punkte'} offen
+				{/if}
+			</p>
+		{:else}
+			<span></span>
+		{/if}
 		<Button variant="secondary" onclick={laden} disabled={laedt} class="shrink-0">
 			<Icon name="refresh" class={laedt ? 'animate-spin' : ''} />
 			Neu prüfen
@@ -72,15 +78,6 @@
 	{:else if laedt && !bericht}
 		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
 	{:else if bericht}
-		<p class="text-sm font-medium text-on-surface-variant">
-			{#if offen === 0}
-				Alles eingerichtet, nichts liegt still
-			{:else}
-				{offen}
-				{offen === 1 ? 'Punkt' : 'Punkte'} offen
-			{/if}
-		</p>
-
 		<div class="divide-y divide-outline-variant border-y border-outline-variant">
 			{#each sortiert as b (b.bereich)}
 				{@const stil = AUSSEHEN[b.stufe] ?? AUSSEHEN.ok}

@@ -87,7 +87,7 @@
 	{:else if aktiv === 'betrieb'}
 		<KategorieRahmen
 			titel="Betriebsbereitschaft"
-			kurz="Was ist eingerichtet, aber nicht in Betrieb? Diese Seite prüft nur, geändert wird in den Kategorien daneben."
+			kurz="Was eingerichtet ist und still liegt, je Punkt mit Folge und Abhilfe"
 		>
 			<Betriebsbereitschaft />
 		</KategorieRahmen>

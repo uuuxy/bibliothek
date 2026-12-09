@@ -70,6 +70,8 @@ async function pruefeAuslagerungsMangel(page) {
 	await page.getByRole('button', { name: 'System', exact: true }).click();
 	await menuepunkt(page, 'Einstellungen').click();
 	await expect(page).toHaveURL(/\/einstellungen$/);
+	// Gegenprobe zum Helfer unten: Der Satz unter dem Eintrag steht für die Verwaltung da.
+	await expect(page.getByText('Eingerichtet, aber nicht in Betrieb?')).toBeVisible();
 	await einstellungsKategorie(page, 'Betriebsbereitschaft').click();
 
 	// Der Bereich, von dem wir wissen, dass er hier offen ist.
@@ -127,11 +129,10 @@ test('Betriebsbereitschaft hängt am Verwaltungsrecht', async ({ page }) => {
 
 	// Und der Bildschirm selbst bleibt zu.
 	//
-	// Geprüft wird der EINLEITUNGSSATZ der Ansicht, nicht ein Befund. Der erste Anlauf sah
-	// nach „Auslagerung der Backups" — und war grün, ohne irgendetwas zu belegen: Die
-	// Befunde bleiben für einen Helfer ohnehin aus, weil der Endpunkt oben sperrt. Der
-	// Einleitungssatz dagegen steht fest im Markup und erscheint, sobald die Ansicht
-	// überhaupt gerendert wird.
+	// Geprüft wird der Satz unter dem Eintrag der Kategorienliste, nicht ein Befund. Der erste
+	// Anlauf sah nach „Auslagerung der Backups" — und war grün, ohne irgendetwas zu belegen: Die
+	// Befunde bleiben für einen Helfer ohnehin aus, weil der Endpunkt oben sperrt. Der Satz
+	// dagegen steht fest im Markup; dass die Verwaltung ihn sieht, prüft pruefeAuslagerungsMangel.
 	//
 	// Die Selbstprüfung ist eine Kategorie der EINSTELLUNGEN; deren Menüeintrag speist
 	// bildschirmGesperrt(). Eine eigene /betriebsbereitschaft-Route existiert nicht mehr —
@@ -139,7 +140,7 @@ test('Betriebsbereitschaft hängt am Verwaltungsrecht', async ({ page }) => {
 	// die Einstellungs-URL.
 	await page.goto('/einstellungen');
 	await expect(
-		page.getByText('Was ist eingerichtet, aber nicht in Betrieb?'),
+		page.getByText('Eingerichtet, aber nicht in Betrieb?'),
 		'ein Helfer darf den Bildschirm gar nicht erst zu sehen bekommen'
 	).toHaveCount(0);
 	await expect(

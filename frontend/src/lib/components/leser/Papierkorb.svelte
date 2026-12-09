@@ -43,13 +43,10 @@
 	});
 </script>
 
-<div class="w-full border-l-4 border-l-error">
-	<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
-		<h3 class="text-title-medium text-error flex items-center gap-2">
-			<Icon name="delete" />
-			Gelöschte Leser im Papierkorb
-		</h3>
-	</div>
+<!-- Der Papierkorb ist ein Reiter: Die Überschrift bleibt nur für die Gliederung, sichtbar stünde
+     sie unter dem gleichnamigen Reiter. -->
+<div class="w-full">
+	<h2 class="sr-only">Papierkorb</h2>
 
 	{#if papierkorb.laedt}
 		<div class="py-16 flex justify-center items-center">
