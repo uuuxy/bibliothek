@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { srcRoot, sammleQuelldateien, relPfad, ohneKommentare } from './hygiene-quellen.js';
+import {
+	srcRoot,
+	sammleQuelldateien,
+	relPfad,
+	ohneKommentare,
+	elemente
+} from './hygiene-quellen.js';
 
 // Ratsche: Der Ladeindikator kommt aus ui/Ladekreis.svelte, nicht von Hand.
 //
@@ -39,6 +45,51 @@ describe('Ladeindikator kommt aus ui/', () => {
 			if (n) treffer.push(`${relPfad(datei)} (${n})`);
 		}
 		expect(treffer, 'Pulsierender Ladetext — bitte ui/Ladekreis.svelte nehmen').toEqual([]);
+	});
+
+	// Der dritte Nachbau: Text statt Ladeindikator („Lade Auflagen …“, „Bestellung wird geladen …“).
+	// M3, Loading indicator: „Use a loading indicator when a background process is running“; was
+	// lädt, sagt sein Etikett („Loading indicator labels should explain which items are loading“).
+	// Erlaubt bleibt der Text in einem Knopf und direkt hinter einem Ladekreis. Sieht nicht: Text
+	// aus einem Ausdruck ({laedt ? 'Lade …' : ''}) und andere Wörter als „Lade …“ und „geladen …“.
+	const LADETEXT = /^(?:Lade\s.+|(?:.*\s)?(?:[Ww]ird|[Ww]erden) geladen)\s*(?:…|\.\.\.)$/s;
+	/** Bloßer Ladetext im Markup einer .svelte-Quelle. @param {string} quelle */
+	const ladetexte = (quelle) => {
+		const markup = ohneKommentare(quelle).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+		const knoepfe = /** @type {('Button' | 'button')[]} */ (['Button', 'button']).flatMap((tag) =>
+			elemente(markup, tag).map((e) => [e.start, e.start + e.kopf.length + e.inhalt.length])
+		);
+		return [...markup.matchAll(/[>}]([^<>{}]+)(?=[<{])/g)]
+			.filter((m) => LADETEXT.test(m[1].trim()))
+			.filter((m) => !knoepfe.some(([von, bis]) => m.index > von && m.index <= bis))
+			.filter((m) => !markup.startsWith('<Ladekreis', markup.lastIndexOf('<', m.index)))
+			.map((m) => m[1].trim());
+	};
+	it('zeigt das Laden nicht als bloßen Text', () => {
+		const treffer = [];
+		for (const datei of sammleQuelldateien(srcRoot)) {
+			if (!datei.endsWith('.svelte')) continue;
+			for (const text of ladetexte(readFileSync(datei, 'utf8'))) {
+				treffer.push(`${relPfad(datei)}: „${text}“`);
+			}
+		}
+		expect(treffer, 'Ladetext ohne Ladekreis — bitte ui/Ladekreis.svelte nehmen').toEqual([]);
+	});
+	it('erkennt bloßen Ladetext und lässt Knopf, Ladekreis und andere Sätze stehen', () => {
+		const muss = [
+			'<p class="mt-1.5 text-sm">Lade Auflagen …</p>',
+			'{#if laedt}Bestellung wird geladen …{:else}<p>{n}</p>{/if}',
+			'<div onclick={() => (offen = !offen)}>\n\tExemplare werden geladen...\n</div>'
+		];
+		const darfNicht = [
+			'<Button size="sm">Lade Daten …</Button>',
+			'<button class="x">{#if laedt}Wird geladen …{:else}Neu laden{/if}</button>',
+			'<div><Ladekreis size="sm" /> Forderungen werden geladen …</div>',
+			'<p>Lade die LUSD-Exportdatei hoch, um die Änderungen zu prüfen.</p>',
+			'<Ladekreis etikett="Lade Auflagen …" />'
+		];
+		for (const b of muss) expect(ladetexte(b), `nicht erkannt: ${b}`).toHaveLength(1);
+		for (const b of darfNicht) expect(ladetexte(b), `fälschlich erkannt: ${b}`).toEqual([]);
 	});
 
 	// Der große Ladekreis steht für eine Seite oder einen Bereich und blendet erst nach 200 ms

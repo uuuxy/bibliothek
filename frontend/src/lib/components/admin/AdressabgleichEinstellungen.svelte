@@ -12,6 +12,7 @@
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { ergebnisZahlen, letzterLaufText } from './adressabgleichText.js';
 
 	// Nur das erste Laden zeigt den Hinweis; nach dem Speichern lädt die Maske still nach.
@@ -94,7 +95,7 @@
 </script>
 
 {#if laedt}
-	<p class="text-sm text-on-surface-variant">Zugang zum Webmail wird geladen …</p>
+	<div class="flex justify-center py-20"><Ladekreis size="lg" verzoegert /></div>
 {:else if ladeFehler}
 	<LadeFehler onerneut={laden} />
 {:else}

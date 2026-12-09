@@ -10,6 +10,7 @@
 	import Button from '../ui/Button.svelte';
 	import BestaetigungEtiketten from './BestaetigungEtiketten.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { anzahlText } from '../../utils/format.js';
 
@@ -116,7 +117,7 @@
 <main class="bg-surface min-h-screen px-4 py-10">
 	<div class="mx-auto max-w-2xl space-y-6">
 		{#if zustand === 'laedt'}
-			<p class="text-on-surface-variant text-center">Bestellung wird geladen …</p>
+			<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
 		{:else if zustand === 'gestoert'}
 			<LadeFehler titel="Bestellung nicht geladen" text={ladefehler} onerneut={laden} />
 		{:else if zustand === 'ungueltig'}
