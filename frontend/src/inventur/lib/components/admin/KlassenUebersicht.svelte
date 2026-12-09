@@ -18,6 +18,7 @@
 	import KlassensatzDialog from './KlassensatzDialog.svelte';
 	import KlassenKarte from './KlassenKarte.svelte';
 	import KlassenSuchfeld from '../KlassenSuchfeld.svelte';
+	import { klassenTreffer } from '../../klassenSuche.js';
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Select from '../../../../lib/components/ui/Select.svelte';
 
@@ -44,15 +45,9 @@
 	let klassenSuche = $state('');
 	let isKlasseDropdownOpen = $state(false);
 
-	// Der Name filtert direkt, statt einen Eintrag „auszuwählen": „5" zeigt alle
-	// fünften Klassen, „5f1" genau eine. Die Vorschlagsliste setzt nur das Feld.
-	// Set: Doppelte Namen wären doppelte each-Keys und rissen die Liste ab.
-	const suchbegriff = $derived(klassenSuche.trim().toLowerCase());
-	const namen = $derived([...new Set(gruppen.map((g) => g.className.replace('Klasse ', '')))]);
-	const gefilterteKlassen = $derived(namen.filter((n) => n.toLowerCase().includes(suchbegriff)));
-	const sichtbareGruppen = $derived(
-		gruppen.filter((g) => g.className.toLowerCase().includes(suchbegriff))
-	);
+	// Dieselbe Suche wie in „Mein Portal“; die Vorschlagsliste setzt nur das Feld.
+	const treffer = $derived(klassenTreffer(gruppen, klassenSuche));
+	const sichtbareGruppen = $derived(treffer.gruppen);
 
 	// Höchstens eine Klasse ist ausgeklappt: Mit mehreren offenen wäre die Liste nach zwei
 	// Klicks nicht mehr zu überblicken.
@@ -113,7 +108,7 @@
 		<KlassenSuchfeld
 			bind:klassenSuche
 			bind:isKlasseDropdownOpen
-			klassen={laedt || fehler ? null : gefilterteKlassen}
+			klassen={laedt || fehler ? null : treffer.namen}
 			onSelectKlasse={(klasse) => {
 				klassenSuche = klasse;
 				isKlasseDropdownOpen = false;

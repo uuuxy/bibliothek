@@ -66,7 +66,12 @@ test.describe('Lehrerportal: Lernmittel', () => {
 		// Die Kachel bearbeitet nichts (für die Rolle läge dahinter ein 403): Ihr Knopf heißt
 		// „… Angaben zeigen" und öffnet das Seitenblatt, keinen Dialog.
 		// Ein Titel mit drei Exemplaren ist „1 Buch" — die Zeile zählt Titel, nicht Exemplare.
-		await page.getByRole('button', { name: new RegExp(`(Buch|Bücher)\\s+${klasse}$`) }).click();
+		// Gesucht wie unter Bibliothek → Klassensätze: Bleibt eine Klasse übrig, klappt sie selbst
+		// auf; ein Klick schlösse sie wieder.
+		await page.getByLabel('Klasse suchen').fill(klasse);
+		await expect(
+			page.getByRole('button', { name: new RegExp(`(Buch|Bücher)\\s+${klasse}$`) })
+		).toHaveAttribute('aria-expanded', 'true');
 		const kachel = page.locator('h3').filter({ hasText: TITEL });
 		await expect(kachel).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);

@@ -37,6 +37,12 @@ const PILLEN = [
 	{ name: 'Leserdatei', pfad: '/schuelerdatei', id: 'schuelerdatei-suchfeld' },
 	{ name: 'Mahnwesen', pfad: '/mahnwesen', id: 'mahnwesen-suchfeld' },
 	{ name: 'Klassensätze', pfad: '/schulklassen', id: 'klassensaetze-suchfeld' },
+	{
+		name: 'Mein Portal › Klassensätze',
+		pfad: '/kollegium-portal',
+		id: 'klassensaetze-suchfeld',
+		oeffne: 'Klassensätze'
+	},
 	{ name: 'Benutzer & Rechte', pfad: '/berechtigungen', id: 'benutzer-suchfeld' },
 	{ name: 'Signaturen', pfad: '/systematik', id: 'signaturen-suchfeld' },
 	{ name: 'Schlagworte', pfad: '/systematik', id: 'schlagworte-suchfeld', oeffne: 'Schlagworte' },
@@ -434,6 +440,13 @@ const STARTLINIE = [
 	{ name: 'Mein Portal', pfad: '/kollegium-portal', id: 'portal-suchfeld', reiter: true },
 	{ name: 'Benutzer & Rechte', pfad: '/berechtigungen', id: 'benutzer-suchfeld', reiter: true },
 	{ name: 'Klassensätze', pfad: '/schulklassen', id: 'klassensaetze-suchfeld', reiter: false },
+	{
+		name: 'Mein Portal › Klassensätze',
+		pfad: '/kollegium-portal',
+		id: 'klassensaetze-suchfeld',
+		reiter: true,
+		oeffne: 'Klassensätze'
+	},
 	{ name: 'Signaturen', pfad: '/systematik', id: 'signaturen-suchfeld', reiter: true },
 	{
 		name: 'Schlagworte',
