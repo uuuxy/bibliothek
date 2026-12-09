@@ -99,6 +99,7 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodPatch, "/api/admin/students/" + keineKennung + "/lock", "edit_students", "lock_students", http.StatusBadRequest, `{"is_locked": true}`},
 		{http.MethodPost, "/api/damage/report", "edit_students", "report_damage", http.StatusBadRequest, ""},
 		{http.MethodGet, "/api/buecher/exemplare/" + keineKennung + "/ersatzwert-vorschlag", "edit_students", "report_damage", http.StatusNotFound, ""},
+		{http.MethodPost, "/api/bestellungen/bulk-receive", "create_orders", "receive_deliveries", http.StatusBadRequest, ""},
 	}
 	for _, f := range faelle {
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, f.alt)

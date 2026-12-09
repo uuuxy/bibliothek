@@ -314,6 +314,10 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   sperren und aufheben, an der Theke einen Hinweis einmalig übergehen) und _Schaden melden_ („Verlust
   oder Schaden melden“). _Leser bearbeiten_ ändert nur noch Stammdaten und Abgangsjahr. Ab Werk hat
   beide, wer _Leser bearbeiten_ darf; wer eine Adresse korrigieren darf, hebt damit keine Sperre auf.
+- **Lieferungen einbuchen ist ein eigenes Recht:** _Lieferungen einbuchen_ („Einbuchen“ im
+  Wareneingang). _Bestellungen verwalten_ legt Bestellungen an und bestätigt sie, ändert den Preis
+  laut Rechnung und verschickt die Bestellmail. Ab Werk hat das neue Recht, wer _Bestellungen
+  verwalten_ darf; wer nur das Paket auspackt, bucht ein, ohne bei Händlern zu bestellen.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ gelöscht; der Zugang geht dabei mit.

@@ -47,7 +47,10 @@ var RechteVorgabe = []RechteEintrag{
 	{"ADMIN", "inventory_scan", true},
 	{"ADMIN", "manage_inventory", true},
 	{"ADMIN", "view_orders", true},
+	// „Bestellungen verwalten“ legt Bestellungen an. Das Einbuchen der Lieferungen ging daraus hervor
+	// (sqlVererbeAbgespalteneRechte): Wer das Bestellen abgibt, kann das Einbuchen behalten.
 	{"ADMIN", "create_orders", true},
+	{"ADMIN", "receive_deliveries", true},
 	{"ADMIN", "create_reservations", true},
 	{"ADMIN", "manage_vormerkungen", true},
 	{"ADMIN", "view_graduates", true},
@@ -119,6 +122,7 @@ var RechteVorgabe = []RechteEintrag{
 	{"LEITUNG", "manage_inventory", true},
 	{"LEITUNG", "view_orders", true},
 	{"LEITUNG", "create_orders", true},
+	{"LEITUNG", "receive_deliveries", true},
 	{"LEITUNG", "create_reservations", true},
 	{"LEITUNG", "manage_vormerkungen", true},
 	{"LEITUNG", "view_graduates", true},
@@ -158,6 +162,7 @@ var RechteVorgabe = []RechteEintrag{
 	{"MITARBEITER", "manage_inventory", true},
 	{"MITARBEITER", "view_orders", true},
 	{"MITARBEITER", "create_orders", true},
+	{"MITARBEITER", "receive_deliveries", true},
 	{"MITARBEITER", "create_reservations", false},
 	{"MITARBEITER", "manage_vormerkungen", true},
 	{"MITARBEITER", "view_graduates", true},
@@ -205,6 +210,7 @@ var RechteVorgabe = []RechteEintrag{
 	{"KOLLEGIUM", "manage_inventory", false},
 	{"KOLLEGIUM", "view_orders", false},
 	{"KOLLEGIUM", "create_orders", false},
+	{"KOLLEGIUM", "receive_deliveries", false},
 	{"KOLLEGIUM", "manage_vormerkungen", false},
 	{"KOLLEGIUM", "view_graduates", false},
 	{"KOLLEGIUM", "view_stats", false},
@@ -248,6 +254,7 @@ var RechteVorgabe = []RechteEintrag{
 	{"HELFER", "manage_inventory", false},
 	{"HELFER", "view_orders", false},
 	{"HELFER", "create_orders", false},
+	{"HELFER", "receive_deliveries", false},
 	{"HELFER", "create_reservations", false},
 	// Die Vormerkungen kann der Admin dem Helfer in der Matrix öffnen; ab Werk sind sie zu. Die
 	// Warteliste nennt Name und Klasse, dieselben Felder, die der Helfer beim Scan des Ausweises
@@ -295,12 +302,13 @@ var RechteOptional = mitLeitungAlsStartwert(map[string]bool{
 	"MITARBEITER/merge_students": true,
 	// Die abgespaltenen Rechte, die Mitarbeiter ab Werk haben, gibt es, damit der Admin sie ihnen
 	// nehmen kann; tut er es, ist das eine Entscheidung und keine Abweichung.
-	"MITARBEITER/send_dunning":    true,
-	"MITARBEITER/manage_claims":   true,
-	"MITARBEITER/lock_students":   true,
-	"MITARBEITER/report_damage":   true,
-	"MITARBEITER/extend_loans":    true,
-	"MITARBEITER/handle_requests": true,
+	"MITARBEITER/send_dunning":       true,
+	"MITARBEITER/manage_claims":      true,
+	"MITARBEITER/lock_students":      true,
+	"MITARBEITER/report_damage":      true,
+	"MITARBEITER/receive_deliveries": true,
+	"MITARBEITER/extend_loans":       true,
+	"MITARBEITER/handle_requests":    true,
 	// LMF-Plan, Systematik, Listenimport und „Mein Portal“ sind ab Werk zu; gibt der Admin sie
 	// einem Mitarbeiter, der etwa die Termine plant oder selbst eine Klasse hat, ist das eine
 	// Entscheidung und keine Abweichung.

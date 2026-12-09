@@ -244,7 +244,7 @@ ausschließlich hinter `view_students`/`disclose_student_data`.
 | `DELETE /api/warenkorb/{id}`                    | create_orders | 0     | der Warenkorb danach                      |
 | `GET /api/bestellungen/zulauf`                  | view_orders   | 0     | Lieferant, Titel, Exemplar-IDs            |
 | `POST /api/bestellungen/suche`                  | view_orders   | 0     | Katalog-/DNB-Titeldaten                   |
-| `POST /api/bestellungen/bulk-receive`           | create_orders | 0     | Exemplar-Barcodes, Titel                  |
+| `POST /api/bestellungen/bulk-receive`           | receive_deliveries | 0 | Exemplar-Barcodes, Titel                  |
 | `PUT /api/bestellungen/{id}/bestaetigen`        | create_orders | 0     | Status, Etikettengröße                    |
 | `PUT /api/bestellungen/{id}/bestaetigungs-link` | create_orders | 0     | Link, Gültigkeit                          |
 | `POST /api/bestellungen/{id}/mail`              | create_orders | 0     | Meldung zum erneuten Versand              |

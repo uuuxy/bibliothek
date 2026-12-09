@@ -35,7 +35,8 @@ const sqlVererbeAbgespalteneRechte = `
 		('extend_loans', 'edit_books'), ('promote_students', 'manage_students_admin'),
 		('disclose_student_data', 'manage_students_admin'), ('manage_school_settings', 'manage_settings'),
 		('assign_class_teachers', 'manage_settings'), ('lock_students', 'edit_students'),
-		('report_damage', 'edit_students')) AS neu(permission, ursprung) ON rp.permission = neu.ursprung
+		('report_damage', 'edit_students'), ('receive_deliveries', 'create_orders'))
+		AS neu(permission, ursprung) ON rp.permission = neu.ursprung
 	ON CONFLICT (role, permission) DO NOTHING
 `
 

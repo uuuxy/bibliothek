@@ -144,7 +144,12 @@ export const rechteBeschreibungen = [
 			{
 				key: 'create_orders',
 				label: 'Bestellungen verwalten',
-				desc: 'Bestellungen anlegen, bestätigen und Lieferungen einbuchen; Titel per ISBN anlegen und Signatur setzen; Lieferanten pflegen'
+				desc: 'Bestellungen anlegen und bestätigen; Titel per ISBN anlegen und Signatur setzen; Lieferanten pflegen'
+			},
+			{
+				key: 'receive_deliveries',
+				label: 'Lieferungen einbuchen',
+				desc: 'Im Wareneingang die eingetroffenen Positionen einbuchen; die Exemplare kommen in den Bestand und ins Zugangsbuch'
 			},
 			{
 				key: 'handle_requests',

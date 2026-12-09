@@ -344,6 +344,13 @@ func TestRechteVererbung_LeserBearbeiten(t *testing.T) {
 		map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": true, "KOLLEGIUM": false, "HELFER": false})
 }
 
+// Das Einbuchen der Lieferungen ging aus create_orders hervor, das das Bestellen weiter trägt. Beim
+// Update erbt es je Rolle dessen Wert: Ein Sekretariat, das bestellen durfte, bucht weiter ein.
+func TestRechteVererbung_Lieferungen(t *testing.T) {
+	pruefeErbeDerAufteilung(t, "create_orders", []string{"receive_deliveries"},
+		map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": true, "KOLLEGIUM": false, "HELFER": false})
+}
+
 // pruefeErbeDerAufteilung prüft zwei Wege zu den Rechten, die aus ursprung hervorgingen: Die
 // frische Anlage gibt sie wie frisch vorgegeben. Eine Anlage vor der Aufteilung, in der der Admin
 // ursprung dem Sekretariat gegeben und der Leitung genommen hat, gibt sie nach dem Update dem

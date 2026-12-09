@@ -36,7 +36,9 @@ func (s *Server) registriereBestellRouten(mux *http.ServeMux, bestellDienst *ser
 	mux.Handle("DELETE /api/warenkorb/{id}", s.verlangeRecht("create_orders")(s.bestellung().WarenkorbPositionLoeschen()))
 	mux.Handle("GET /api/bestellungen/zulauf", s.verlangeRecht("view_orders")(s.bestellung().Zulauf()))
 	mux.Handle("POST /api/bestellungen/suche", s.verlangeRecht("view_orders")(s.bestellung().BestellSuche()))
-	mux.Handle("POST /api/bestellungen/bulk-receive", s.verlangeRecht("create_orders")(s.bestellung().WareneingangBuchen()))
+	// Einbuchen hat ein eigenes Recht, das aus create_orders hervorging: Wer das Bestellen abgibt,
+	// kann das ausgepackte Paket weiter einbuchen.
+	mux.Handle("POST /api/bestellungen/bulk-receive", s.verlangeRecht("receive_deliveries")(s.bestellung().WareneingangBuchen()))
 	mux.Handle("PUT /api/bestellungen/{id}/bestaetigen", s.verlangeRecht("create_orders")(s.bestellung().BestellungBestaetigen()))
 	mux.Handle("PUT /api/bestellungen/{id}/bestaetigungs-link", s.verlangeRecht("create_orders")(s.bestellung().BestaetigungsLinkErneuern()))
 	// Erneuter Versand der Bestellmail nach einem gescheiterten Versuch.

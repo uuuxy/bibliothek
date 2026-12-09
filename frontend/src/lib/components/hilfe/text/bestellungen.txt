@@ -28,7 +28,7 @@
 - Weitere … anzeigen: Zeigt die nächsten Zeilen.
 * Wie viele fehlen, rechnet das Programm: An den Ausleihen dieses Schuljahres sieht es, welcher Jahrgang das Buch braucht, und zählt die Kinder, die nachrücken. Verliehene und bestellte Bücher zählen als Bestand mit.
 * „gerechnet mit den Schulbüchern von … Kinder“: Haben noch nicht alle ihre Schulbücher über das Programm bekommen, ist der Bedarf zu niedrig.
-## Wareneingang | Bestellungen › Wareneingang | view_orders+create_orders
+## Wareneingang | Bestellungen › Wareneingang | view_orders+receive_deliveries
 ~ Lieferung, einbuchen, angekommen, Zulauf
 @ klick wareneingang
 1. Die Liste zeigt, was bestellt ist. Setz die Kästchen an dem, was angekommen ist. „Alle auswählen“ nimmt alles.
