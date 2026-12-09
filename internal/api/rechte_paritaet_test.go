@@ -142,7 +142,9 @@ func rechteAnRouten(t *testing.T) map[string]bool {
 	}
 	dateien = append(dateien, "router.go")
 
-	muster := regexp.MustCompile(`verlangeRecht\("([a-z_]+)"\)`)
+	// Eine Route kann mehrere Rechte zulassen (verlangeRecht("a", "b")); jedes davon zählt.
+	muster := regexp.MustCompile(`verlangeRecht\(((?:"[a-z_]+",?\s*)+)\)`)
+	einzel := regexp.MustCompile(`"([a-z_]+)"`)
 	menge := map[string]bool{}
 	for _, d := range dateien {
 		// Eine Routenliste, die fehlt, ist ein Fehler: Übergangen, fehlten ihre Rechte still.
@@ -151,7 +153,9 @@ func rechteAnRouten(t *testing.T) map[string]bool {
 			t.Fatalf("%s lesen: %v", d, err)
 		}
 		for _, m := range muster.FindAllStringSubmatch(string(roh), -1) {
-			menge[m[1]] = true
+			for _, r := range einzel.FindAllStringSubmatch(m[1], -1) {
+				menge[r[1]] = true
+			}
 		}
 	}
 	if len(menge) == 0 {
