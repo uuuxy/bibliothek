@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { fireEvent, render } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import Mahnwesen from './Mahnwesen.svelte';
 import { apiFetch, apiGet } from '../../apiFetch.js';
@@ -140,5 +140,44 @@ describe('Mahnwesen', () => {
 		expect(!!titel).toBe(bleibt);
 		mahnwesenStore.verwirf();
 		authStore.currentUser = null;
+	});
+});
+
+// Ist eine Klasse gewählt, hakt der Mahnlauf nur sie vor: Wer schnell bestätigt, mahnt sonst
+// die ganze Schule an.
+describe('Mahnwesen: Mahnlauf bei gewählter Klasse', () => {
+	it('hakt nur die gewählte Klasse vor', async () => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['view_students', 'send_dunning']
+		});
+		const kind = (/** @type {string} */ id, /** @type {string} */ klasse) => ({
+			schueler_id: id,
+			name: `Kind ${id}`,
+			klasse,
+			medien: [{ ausleihe_id: `a${id}`, titel: 'Band', tage_ueberfaellig: 9, mahnstufe: 0 }]
+		});
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => ({
+					klassen: [
+						{ klasse: '05a', schueler: [kind('1', '05a')] },
+						{ klasse: '06b', schueler: [kind('2', '06b')] }
+					]
+				})
+			})
+		);
+		vi.mocked(apiGet).mockResolvedValue([]);
+		const seite = render(Mahnwesen);
+		await vi.waitFor(() => expect(mahnwesenStore.versandKlassen).toHaveLength(2));
+		mahnwesenStore.gewaehlteKlasse = '06b';
+		try {
+			await fireEvent.click(await seite.findByRole('button', { name: /Alle anmahnen/ }));
+			const senden = await seite.findByRole('button', { name: /Klassen? anmahnen/ });
+			expect((senden.textContent || '').replace(/\s+/g, ' ').trim()).toBe('1 Klasse anmahnen');
+		} finally {
+			mahnwesenStore.gewaehlteKlasse = '';
+		}
 	});
 });

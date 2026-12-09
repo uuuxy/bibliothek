@@ -41,6 +41,25 @@ describe('KlassenVersandDialog', () => {
 		expect(beschriftung(senden(getByRole))).toBe('3 Klassen anmahnen');
 	});
 
+	// Ist auf der Seite eine Klasse gewählt, steht nur sie vorgehakt: Wer schnell bestätigt,
+	// schreibt nicht an alle Klassenleitungen der Schule.
+	it('hakt bei gewählter Klasse nur diese vor, die übrigen bleiben ankreuzbar', async () => {
+		const onconfirm = vi.fn();
+		const { getByRole } = render(KlassenVersandDialog, {
+			...texte,
+			open: true,
+			klassen,
+			vorwahl: '06B',
+			onclose: () => {},
+			onconfirm
+		});
+		expect(beschriftung(senden(getByRole))).toBe('1 Klasse anmahnen');
+
+		await fireEvent.click(getByRole('checkbox', { name: /05A/ }));
+		await fireEvent.click(senden(getByRole));
+		expect(onconfirm).toHaveBeenCalledWith({ klassen: ['05A', '06B'], overrideEmail: '' });
+	});
+
 	it('„Alle auswählen“ zeigt den Strich, sobald eine Klasse fehlt, und schaltet alle um', async () => {
 		const { getByRole, getAllByRole } = render(KlassenVersandDialog, {
 			...texte,

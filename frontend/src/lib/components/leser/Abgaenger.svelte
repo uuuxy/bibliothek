@@ -189,6 +189,7 @@
 	aktion="senden"
 	hinweis="Leer lassen = jede Klasse an ihre eigene Klassenleitung. Der Namensteil genügt, die Schul-Domäne wird ergänzt."
 	klassen={klassenFuerVersand}
+	vorwahl={gewaehlteKlasse}
 	onclose={() => (versandOffen = false)}
 	onconfirm={(auswahl) => {
 		versandOffen = false;

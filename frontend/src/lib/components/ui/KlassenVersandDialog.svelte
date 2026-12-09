@@ -27,6 +27,7 @@
 	 *   hinweis: string,
 	 *   variant?: 'primary' | 'danger-solid',
 	 *   klassen?: Array<{ klasse: string, lehrer_email?: string, schueler?: unknown[] }>,
+	 *   vorwahl?: string,
 	 *   onclose: () => void,
 	 *   onconfirm: (auswahl: { klassen: string[], overrideEmail: string }) => void
 	 * }}
@@ -42,6 +43,7 @@
 		// Routine — dort wäre Rot ein Fehlalarm, der die Farbe entwertet.
 		variant = 'primary',
 		klassen = [],
+		vorwahl = '',
 		onclose,
 		onconfirm
 	} = $props();
@@ -51,14 +53,16 @@
 
 	// Der Dialog bleibt gemountet, der State überlebt also das Schließen: ohne Reset
 	// trägt der nächste Lauf die Abwahl und die Fremdadresse des vorigen mit —
-	// und verschickt dann still an jemand anderen als angezeigt.
+	// und verschickt dann still an jemand anderen als angezeigt. Ist auf der Seite eine
+	// Klasse gewählt (vorwahl), steht nur sie vorgehakt; die übrigen bleiben ankreuzbar.
 	//
 	// `klassen` wird bewusst untracked gelesen. Sonst würde ein Refetch des Stores bei
 	// offenem Dialog (Polling, Rückkehr aus dem Offline-Sync) die gerade getroffene
 	// Auswahl wieder auf „alle" zurückwerfen.
+	const vorgehakt = () => klassen.map((k) => k.klasse).filter((k) => !vorwahl || k === vorwahl);
 	$effect(() => {
 		if (open) {
-			ausgewaehlt = untrack(() => klassen.map((k) => k.klasse));
+			ausgewaehlt = untrack(vorgehakt);
 			overrideEmail = '';
 		}
 	});
