@@ -23,7 +23,8 @@
      align-top an Zeile oder Zelle, sonst mittig), Umbruch (whitespace-nowrap, truncate),
      Zahlen (tabular-nums, font-mono).
 
-     `sticky` hält den Kopf beim Scrollen oben (Etikettenliste, Statistik).
+     `sticky` hält den Kopf beim Scrollen oben (Etikettenliste, Statistik). Er haftet am nächsten
+     Vorfahren mit eigenem Überlauf; der muss selbst rollen, sonst bleibt der Kopf mit ihm stehen.
      Der Aufrufer schreibt <thead>/<tbody>/<tr>/<th>/<td> wie gehabt — nur ohne Optik.
 
      Barrierefreiheit (Gate e2e/barrierefreiheit-dialog.spec.js):

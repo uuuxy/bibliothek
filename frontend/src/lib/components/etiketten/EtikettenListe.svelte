@@ -26,7 +26,9 @@
 
 <!-- border-separate statt collapse: Bei `collapse` gehören die Rahmen der Tabelle, nicht
      der Zelle — an einem klebenden Kopf verschwindet die Trennlinie dann beim Scrollen. -->
-<div class="w-full overflow-x-auto" use:mehrfachauswahl>
+<!-- Ohne eigenen Überlauf: Ein Behälter mit overflow-x hält den klebenden Kopf fest, rollt aber
+     nicht selbst. Schmal passt die Tabelle, weil der Titel kürzt und „Zugang“ unter 384 px fehlt. -->
+<div class="@container w-full" use:mehrfachauswahl>
 	<Tabelle beschriftung="Exemplare ohne Etikett" sticky>
 		<thead>
 			<tr>
@@ -46,7 +48,7 @@
 				</th>
 				{@render kopf('Titel', 'w-full text-left')}
 				{@render kopf('Barcode', 'text-left whitespace-nowrap')}
-				{@render kopf('Zugang', 'text-right whitespace-nowrap')}
+				{@render kopf('Zugang', 'hidden text-right whitespace-nowrap @sm:table-cell')}
 			</tr>
 		</thead>
 		<tbody>
@@ -83,7 +85,7 @@
 					<td class="font-mono whitespace-nowrap">
 						{e.barcode_id}
 					</td>
-					<td class="text-right whitespace-nowrap tabular-nums">
+					<td class="hidden text-right whitespace-nowrap tabular-nums @sm:table-cell">
 						{datum(e.zugang_am)}
 					</td>
 				</tr>
