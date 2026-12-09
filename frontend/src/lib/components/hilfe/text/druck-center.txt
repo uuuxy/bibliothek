@@ -23,6 +23,13 @@
 - wieder als offen vermerken: Das Etikett fehlt doch, zum Beispiel nach einem Papierstau.
 - noch einmal drucken: Für schon erledigte.
 * Neue Bücher kommen von selbst auf die Liste. Bücher vom Hauptlieferanten nicht, er beklebt sie selbst.
+## Ausweise je Klasse | Druck-Center › Ausweise je Klasse | view_students
+~ Schülerausweise drucken, ganze Klasse
+@ klick ausweiseklasse
+1. Wähl die Klasse.
+2. Klick auf „Ausweise drucken“.
+= Ab Feld: Auf welchem Feld des Bogens der Druck beginnt.
+* Die Zeile daneben nennt, wie vielen die Ausweisnummer fehlt. Sie werden nicht gedruckt.
 ## Ausweis-Design | Druck-Center › Ausweis-Design | view_students
 ~ Schülerausweis gestalten, Karte, Vorlage, Logo
 > Wie die Ausweiskarte aussieht. Gespeichert wird von selbst, für alle Arbeitsplätze. Ändern braucht das Recht „Schule und Ausleihregeln einstellen“.
@@ -45,10 +52,3 @@
 = Bild: Das Bild und „Proportionale Skalierung“.
 = Textformatierung: Inhalt, Schriftart, Größe, Farbe, Fett, Linksbündig, Zentriert, Rechtsbündig.
 * Die gestrichelte Linie: Bis dorthin druckt der Kartendrucker sicher. Wird sie rot, sagt der Satz darunter, warum.
-## Ausweise je Klasse | Druck-Center › Ausweise je Klasse | view_students
-~ Schülerausweise drucken, ganze Klasse
-@ klick ausweiseklasse
-1. Wähl die Klasse.
-2. Klick auf „Ausweise drucken“.
-= Ab Feld: Auf welchem Feld des Bogens der Druck beginnt.
-* Die Zeile daneben nennt, wie vielen die Ausweisnummer fehlt. Sie werden nicht gedruckt.

@@ -47,7 +47,17 @@ describe('Druck-Center', () => {
 		expect(!!screen.queryByRole('button', { name: /an den Druck übergeben/i })).toBe(druck);
 	});
 
-	it('zeigt mit view_students das Ausweis-Design und die Ausweise je Klasse', () => {
-		expect(reiter(['view_students'])).toEqual(['Ausweis-Design', 'Ausweise je Klasse']);
+	// Gedruckt wird zu jedem Schuljahr, das Design einmal eingerichtet: Wer nur Leser sieht, landet
+	// beim Druck und nicht im Designer.
+	it('zeigt mit view_students zuerst die Ausweise je Klasse, dahinter das Ausweis-Design', () => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['view_students']
+		});
+		const screen = render(DruckCenter);
+		const namen = screen.getAllByRole('tab').map((t) => t.textContent?.trim());
+		expect(namen).toEqual(['Ausweise je Klasse', 'Ausweis-Design']);
+		const gewaehlt = screen.getByRole('tab', { selected: true });
+		expect(gewaehlt.textContent?.trim()).toBe('Ausweise je Klasse');
 	});
 });
