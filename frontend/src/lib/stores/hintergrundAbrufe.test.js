@@ -40,6 +40,17 @@ describe('Hintergrund-Abrufe', () => {
 		expect(nachbuch.init).not.toHaveBeenCalled();
 	});
 
+	// Beide Zahlen kommen von Routen mit handle_requests; wer nur Bestellungen ansehen darf, holt sie
+	// nicht und sammelt keinen 403.
+	it.each([
+		[['view_orders'], false],
+		[['handle_requests'], true]
+	])('holt die Zahlen der Klassensätze und Meldungen mit %j: %s', (permissions, holt) => {
+		starteHintergrundAbrufe({ rolle: 'mitarbeiter', permissions })();
+		expect(uiStore.fetchPendingReservierungen).toHaveBeenCalledTimes(holt ? 1 : 0);
+		expect(uiStore.fetchOffeneAnliegen).toHaveBeenCalledTimes(holt ? 1 : 0);
+	});
+
 	it('das Aufräumen nimmt die Zahlen an der Seitenleiste mit', () => {
 		const aufraeumen = starteHintergrundAbrufe({
 			rolle: 'admin',

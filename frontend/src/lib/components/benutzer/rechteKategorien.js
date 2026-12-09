@@ -139,7 +139,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'view_orders',
 				label: 'Bestellungen anzeigen',
-				desc: 'Bestellungen, Zulauf, Bestellhistorie und Lieferanten einsehen; offene Klassensatz-Reservierungen und Lehrer-Anliegen sehen; Bestell-PDF'
+				desc: 'Bestellungen, Zulauf, Bestellhistorie und Lieferanten einsehen; Bestell-PDF'
 			},
 			{
 				key: 'create_orders',
@@ -154,7 +154,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'handle_requests',
 				label: 'Klassensätze und Meldungen erledigen',
-				desc: 'Klassensatz-Reservierungen bereitstellen und Meldungen der Lehrkräfte abhaken; die Lehrkraft bekommt dabei eine Mail. Die Listen zeigt „Bestellungen anzeigen“.'
+				desc: 'Die Klassensatz-Reservierungen und die Meldungen der Lehrkräfte sehen, Klassensätze bereitstellen und Meldungen abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Bestellungen“ mit diesen beiden Listen.'
 			},
 			{
 				key: 'view_graduates',

@@ -1,4 +1,5 @@
 import { BERICHTE_RECHTE, BERICHTE_REITER } from './components/berichte/berichteReiter.js';
+import { BESTELL_RECHTE } from './components/bestellungen/bestellwesenReiter.js';
 import { DRUCK_RECHTE } from './components/etiketten/druckCenterReiter.js';
 import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
 
@@ -42,9 +43,8 @@ export function darfSehen(item, currentUser) {
 	if (!currentUser || item.jedesKonto) return !!currentUser;
 	const r = (currentUser.rolle || '').toLowerCase();
 
-	// Admin hat implizit alle Rechte, und zwar vor allen Sonderregeln: Sonst gälte die
-	// Portal-Ausnahme darunter auch für Admins, und sie fänden die Klassensatz-Reservierung
-	// nicht, obwohl das Backend sie hineinlässt.
+	// Admin hat implizit alle Rechte, und zwar vor allen Sonderregeln: Sonst schlösse ihn eine
+	// roles-Liste darunter aus, obwohl das Backend ihn hineinlässt.
 	if (r === 'admin') return true;
 
 	// Eine roles-Liste schränkt ein, sie ist keine Alternative zur Rechteprüfung, und sie gilt
@@ -142,7 +142,7 @@ export const menueGruppen = [
 				permission: 'view_students'
 			},
 			{ id: 'graduates', label: 'Abgänger', icon: 'academic-cap', permission: 'view_graduates' },
-			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permission: 'view_orders' },
+			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permissions: BESTELL_RECHTE },
 			{ id: 'inventory', label: 'Inventur', icon: 'clipboard', permission: 'inventory_scan' },
 			// Die Auswertungen, die nichts ändern: Zugangsbuch, Abgangsbuch, Bestellberichte und
 			// Statistiken. Hier und nicht unter „System“: Die Gruppe ist beim Laden zugeklappt

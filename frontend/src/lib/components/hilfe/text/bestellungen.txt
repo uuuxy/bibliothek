@@ -55,7 +55,7 @@
 - Titelsatz öffnen: Öffnet den Titel. {view_books}
 - Etiketten nachdrucken: Die Zahl der fehlenden Etiketten führt ins Druck-Center. {edit_books}
 - Zurück zur Bestellhistorie: Der Pfeil oben links.
-## Klassensatz-Reservierungen | Bestellungen › Klassensatz-Reservierungen | view_orders+handle_requests
+## Klassensatz-Reservierungen | Bestellungen › Klassensatz-Reservierungen | handle_requests
 ~ Reservierung, Lehrer, Klassensatz bereitstellen
 > Was Lehrkräfte reserviert haben, die älteste zuerst. Reservieren sperrt keinen Bestand.
 @ klick abschliessen
@@ -66,7 +66,7 @@
 - Zettel drucken: Hak die Kästchen der Reservierungen an, die du zurücklegst. Je Reservierung kommt ein Blatt mit der Klasse für den Stapel. Solange etwas angehakt ist, ist „Liste drucken“ weg.
 - Verfügbar: Was im Regal steht, abzüglich der Reservierungen desselben Titels davor, etwa „nur 9 frei nach 11t4“. Rot heißt: Es reicht nicht.
 * „Zuletzt bereitgestellt“ steht zugeklappt unter der Liste. Ein Klick klappt es auf.
-## Meldungen der Lehrkräfte | Bestellungen › Meldungen | view_orders+handle_requests
+## Meldungen der Lehrkräfte | Bestellungen › Meldungen | handle_requests
 ~ Wunsch, Problem, Anliegen, Beschwerde
 @ klick abhaken
 1. Klick auf „Abhaken“.

@@ -169,8 +169,10 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	// Portal des Kollegiums reservieren darf, dasselbe Recht wie Schülerdatei und Druck-Center; die
 	// eine Funktion des Portals zöge die ganze Schülerdatei mit auf.
 	mux.Handle("POST /api/reservierungen/klassensatz", s.verlangeRecht("create_reservations")(s.portal().KlassensatzReservierungAnlegen()))
-	mux.Handle("GET /api/reservierungen/klassensatz", s.verlangeRecht("view_orders")(s.portal().KlassensatzReservierungen()))
-	mux.Handle("GET /api/reservierungen/klassensatz/anzahl", s.verlangeRecht("view_orders")(s.portal().KlassensatzReservierungenAnzahl()))
+	// Die Liste der Bibliothek und ihre Zahl hängen am Recht, das sie abarbeitet, nicht an
+	// view_orders: Wer bereitstellt, muss dafür keine Bestellungen mit Preisen und Lieferanten sehen.
+	mux.Handle("GET /api/reservierungen/klassensatz", s.verlangeRecht("handle_requests")(s.portal().KlassensatzReservierungen()))
+	mux.Handle("GET /api/reservierungen/klassensatz/anzahl", s.verlangeRecht("handle_requests")(s.portal().KlassensatzReservierungenAnzahl()))
 	// Warteschlange für das Kollegium: dasselbe Recht wie das Anlegen; wer
 	// reservieren darf, darf sehen, wer vor ihm dran ist.
 	mux.Handle("GET /api/reservierungen/klassensatz/offen", s.verlangeRecht("create_reservations")(s.portal().OffeneKlassensatzReservierungen()))
@@ -192,12 +194,12 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 
 	// Anliegen der Lehrkräfte (Wunsch oder Meldung): Anlegen und die eigene Statusliste laufen
 	// wie die Reservierung eines Klassensatzes über create_reservations, das Recht des Kollegiums
-	// im Portal, nicht über view_students (siehe die Route der Klassensätze). Die Arbeitsliste und
-	// das Abhaken gehören der Bibliothek: view_orders lesend, handle_requests schreibend, wie beim
+	// im Portal, nicht über view_students (siehe die Route der Klassensätze). Die Arbeitsliste, ihre
+	// Zahl und das Abhaken gehören der Bibliothek und hängen an handle_requests, wie Liste und
 	// Abschließen eines Klassensatzes.
 	mux.Handle("POST /api/anliegen", s.verlangeRecht("create_reservations")(s.portal().AnliegenAnlegen()))
 	mux.Handle("GET /api/anliegen/eigene", s.verlangeRecht("create_reservations")(s.portal().EigeneAnliegen()))
-	mux.Handle("GET /api/anliegen/offen", s.verlangeRecht("view_orders")(s.portal().OffeneAnliegen()))
-	mux.Handle("GET /api/anliegen/anzahl", s.verlangeRecht("view_orders")(s.portal().OffeneAnliegenAnzahl()))
+	mux.Handle("GET /api/anliegen/offen", s.verlangeRecht("handle_requests")(s.portal().OffeneAnliegen()))
+	mux.Handle("GET /api/anliegen/anzahl", s.verlangeRecht("handle_requests")(s.portal().OffeneAnliegenAnzahl()))
 	mux.Handle("PUT /api/anliegen/{id}/erledigen", s.verlangeRecht("handle_requests")(s.portal().AnliegenErledigen()))
 }

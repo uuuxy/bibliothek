@@ -8,7 +8,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn(async () => ({ ok: true, json: async () => ({}) }))
 }));
 
-import { apiGet, apiPost } from '../../apiFetch.js';
+import { apiFetch, apiGet, apiPost } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { warenkorb } from '../../stores/warenkorb.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
@@ -83,6 +83,34 @@ describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
 		expect(screen.queryByText('Warenkorb')).toBeNull();
 		// Den Warenkorb führt der Server nur für create_orders; gefragt wird er gar nicht erst.
 		expect(apiGet).not.toHaveBeenCalledWith('/api/warenkorb');
+	});
+});
+
+// Jeder Reiter hängt am Recht seiner Routen (bestellwesenReiter.js): „Klassensätze und Meldungen
+// erledigen“ öffnet die Seite allein mit ihren zwei Listen und fragt keine Tür der Bestellungen, die
+// mit 403 antwortete; „Bestellungen anzeigen“ allein zeigt die beiden Listen nicht.
+describe('Bestellwesen: die Reiter folgen den Rechten', () => {
+	it.each([
+		[['handle_requests'], ['Klassensatz-Reservierungen', 'Meldungen']],
+		[['view_orders'], ['Bestellungen', 'Wareneingang', 'Bestellhistorie']]
+	])('mit %j', async (permissions, erwartet) => {
+		// Die Listen der Klassensätze und Meldungen kommen über apiFetch als Liste.
+		const sonst = vi.mocked(apiFetch).getMockImplementation();
+		vi.mocked(apiFetch).mockImplementation(
+			async () => /** @type {any} */ ({ ok: true, json: async () => [] })
+		);
+		try {
+			vi.mocked(apiGet).mockClear();
+			seiteMit(permissions);
+			const reiter = await screen.findAllByRole('tab');
+			expect(reiter).toHaveLength(erwartet.length);
+			for (const name of erwartet)
+				expect(screen.getByRole('tab', { name: new RegExp(`^${name}`) })).toBeTruthy();
+			expect(reiter[0].getAttribute('aria-selected')).toBe('true');
+			expect(vi.mocked(apiGet).mock.calls.length > 0).toBe(permissions.includes('view_orders'));
+		} finally {
+			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
+		}
 	});
 });
 
