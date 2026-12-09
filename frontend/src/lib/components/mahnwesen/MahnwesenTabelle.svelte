@@ -70,6 +70,7 @@
 								data-auswahl-alle
 								checked={alleGewaehlt}
 								{indeterminate}
+								disabled={mahnwesenStore.gefilterteSchueler.length === 0}
 								onclick={toggleAll}
 								aria-label="Alle überfälligen Schüler auswählen"
 							/>

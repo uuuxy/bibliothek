@@ -93,6 +93,7 @@
 									aria-label="Alle Bücher auswählen"
 									checked={auswahl.alleGewaehlt(titelListe)}
 									indeterminate={auswahl.anzahl > 0 && !auswahl.alleGewaehlt(titelListe)}
+									disabled={titelListe.length === 0}
 									onclick={() => auswahl.alleUmschalten(titelListe)}
 								/>
 							</th>

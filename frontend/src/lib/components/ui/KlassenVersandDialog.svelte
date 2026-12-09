@@ -98,7 +98,6 @@
 
 	/** @param {{ klasse: string, schueler?: unknown[] }} k */
 	const anzahlSchueler = (k) => k.schueler?.length ?? 0;
-
 	const ausgewaehlteSchueler = $derived(gewaehlt.reduce((n, k) => n + anzahlSchueler(k), 0));
 </script>
 
@@ -118,6 +117,7 @@
 					etikett="Alle auswählen"
 					checked={alleGewaehlt}
 					indeterminate={gewaehlt.length > 0 && !alleGewaehlt}
+					disabled={klassen.length === 0}
 					onchange={() => (ausgewaehlt = alleGewaehlt ? [] : klassen.map((k) => k.klasse))}
 				/>
 			</div>

@@ -53,6 +53,20 @@ const alleOhneStrich = (quelle) =>
 		(k) => /data-auswahl-alle/.test(k) && !/\bindeterminate\b/.test(k)
 	);
 
+/** Kästchen für alle ohne Sperre über einer leeren Liste. @param {string} quelle */
+const alleOhneSperre = (quelle) =>
+	koepfe(quelle, 'Kaestchen').some((k) => /data-auswahl-alle/.test(k) && !/\bdisabled\b/.test(k));
+
+/** Kästchen für alle, die nur über Zeilen stehen: Ein Zweig davor fängt die leere Liste ab. */
+const NUR_UEBER_ZEILEN = {
+	'src/lib/components/etiketten/EtikettenListe.svelte':
+		'EtikettenNachdruck, nach offen.length === 0',
+	'src/lib/components/etiketten/EtikettBarcodeSchritt.svelte':
+		'nach vorhandeneExemplare.length === 0',
+	'src/lib/components/leser/AktiveLeserListe.svelte': 'nach leserListe.length === 0',
+	'src/lib/components/leser/EhemaligeTabelle.svelte': 'EhemaligeListe, nach zeilen.length === 0'
+};
+
 /** Der Kopf ohne Ausdrücke: Dort stehen Namen aus dem Code, kein Text. @param {string} kopf */
 const sichtbarerText = (kopf) => kopf.replace(/\{[^{}]*\}/g, '');
 
@@ -81,6 +95,8 @@ describe('Mehrfachauswahl in jeder Liste mit Kästchen (M3, Desktop)', () => {
 			false
 		);
 		expect(alleOhneStrich('<Kaestchen checked={a} />')).toBe(false);
+		expect(alleOhneSperre('<Kaestchen data-auswahl-alle checked={a} />')).toBe(true);
+		expect(alleOhneSperre('<Kaestchen data-auswahl-alle disabled={x.length === 0} />')).toBe(false);
 		expect(sichtbarerText('<AuswahlLeiste satz="{markiert.length} ausgewählt"')).not.toMatch(
 			/markier/
 		);
@@ -112,6 +128,25 @@ describe('Mehrfachauswahl in jeder Liste mit Kästchen (M3, Desktop)', () => {
 		);
 		expect(mitAlle.length).toBeGreaterThan(4);
 		expect(mitAlle.filter((d) => alleOhneStrich(d.quelle)).map((d) => d.pfad)).toEqual([]);
+	});
+
+	// Über einer leeren Liste behielt das Kästchen für alle nach einem Klick seinen Haken: Es führt
+	// einen eigenen Stand, solange `checked` sich nicht ändert (ui/Kaestchen.svelte), und „alle“ von
+	// keiner Zeile ändert nichts. M3, States: „A disabled state communicates when a component or
+	// element isn’t interactive“.
+	it('das Kästchen für alle ist über einer leeren Liste gesperrt', () => {
+		const mitAlle = dateien().filter((d) =>
+			koepfe(d.quelle, 'Kaestchen').some((k) => /data-auswahl-alle/.test(k))
+		);
+		expect(mitAlle.length).toBeGreaterThan(4);
+		expect(
+			mitAlle
+				.filter((d) => alleOhneSperre(d.quelle) && !(d.pfad in NUR_UEBER_ZEILEN))
+				.map((d) => d.pfad),
+			'disabled={liste.length === 0} wie in SchlagwortTabelle, sonst gehört die Liste in NUR_UEBER_ZEILEN'
+		).toEqual([]);
+		const ohneSperre = new Set(mitAlle.filter((d) => alleOhneSperre(d.quelle)).map((d) => d.pfad));
+		expect(Object.keys(NUR_UEBER_ZEILEN).filter((p) => !ohneSperre.has(p))).toEqual([]);
 	});
 
 	it('die Leiste zur Auswahl sagt „ausgewählt“, nicht „markiert“', () => {
