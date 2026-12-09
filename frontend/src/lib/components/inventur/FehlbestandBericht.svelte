@@ -13,6 +13,7 @@
      Regals. Der Bericht bleibt stehen, bis er ausdrücklich geschlossen wird, auch über das
      Zurücksetzen der Inventur hinweg; sonst wäre er weg, sobald er entsteht. -->
 <script>
+	import { SvelteSet } from 'svelte/reactivity';
 	import Icon from '../ui/Icon.svelte';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { baueFehlbestandDruckHtml } from '../../utils/fehlbestandDruck.js';
@@ -34,8 +35,9 @@
 
 	let loeschDialogOffen = $state(false);
 	let loeschtGerade = $state(false);
-	/** Exemplar-ID, deren "Gefunden"-Klick gerade unterwegs ist — verhindert Doppelklicks. */
-	let gefundenLaeuft = $state('');
+	// Exemplare, deren „Gefunden“ unterwegs ist, jedes für sich: Ein Klick auf die nächste Zeile
+	// nimmt der ersten weder Haken noch Sperre.
+	const gefundenLaeuft = new SvelteSet();
 
 	// Offen = noch nicht gefunden UND noch da (exemplar_id vorhanden — sonst wurde es
 	// bereits auf einem anderen Weg endgültig gelöscht und es gibt nichts mehr zu tun).
@@ -49,11 +51,11 @@
 
 	/** @param {string} exemplarId */
 	async function gefunden(exemplarId) {
-		gefundenLaeuft = exemplarId;
+		gefundenLaeuft.add(exemplarId);
 		try {
 			await onGefunden(exemplarId);
 		} finally {
-			gefundenLaeuft = '';
+			gefundenLaeuft.delete(exemplarId);
 		}
 	}
 
@@ -165,8 +167,8 @@
 									<!-- Der Haken steht, solange der Fund verbucht wird; scheitert er, geht er weg,
 									     sonst stünde ein Buch als gefunden da, das weiter fehlt. -->
 									<Kaestchen
-										checked={gefundenLaeuft === e.exemplar_id}
-										disabled={gefundenLaeuft === e.exemplar_id}
+										checked={gefundenLaeuft.has(e.exemplar_id)}
+										disabled={gefundenLaeuft.has(e.exemplar_id)}
 										onclick={() => gefunden(e.exemplar_id)}
 										aria-label="{e.titel} als gefunden markieren und zurück in Umlauf bringen"
 									/>
