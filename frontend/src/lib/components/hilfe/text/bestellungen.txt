@@ -36,6 +36,7 @@
 3. Klick in der Meldung auf „Etiketten drucken“.
 - Auswahl aufheben: Nimmt alle Kästchen weg.
 ! Ins Abholfach legen: Ein eingebuchtes Buch ist vorgemerkt. Leg es ins Abholfach und klick auf „Verstanden“.
+* Was nicht eingebucht ist, steht in keinem Bestandsnachweis.
 ## Bestellhistorie | Bestellungen › Bestellhistorie | view_orders
 ~ alte Bestellungen, bestellt, Stand
 > Alle abgeschickten Bestellungen mit Datum, Lieferant, Mitteln, Stand, Exemplaren und Betrag.

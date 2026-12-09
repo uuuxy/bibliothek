@@ -62,6 +62,22 @@ describe('FehlbestandBericht', () => {
 		expect(fenster.print).toHaveBeenCalledTimes(1);
 	});
 
+	// Der Kopf sagt in einem Satz, was gebucht und was davon geklärt ist; die Reihenfolge der Liste
+	// erklärt die Hilfe.
+	it('nennt unter der Überschrift Verluste und Geklärte in einem Satz', () => {
+		const satz = (/** @type {object[]} */ eintraege) =>
+			render(FehlbestandBericht, { ...PROPS, eintraege })
+				.getAllByRole('heading', { name: /Fehlbestand/ })
+				.at(-1)
+				?.nextElementSibling?.textContent?.replace(/\s+/g, ' ')
+				.trim();
+
+		expect(satz([OFFEN, GEFUNDEN, GELOESCHT])).toBe(
+			'3 Exemplare wurden als Verlust gebucht, 2 davon bereits geklärt'
+		);
+		expect(satz([OFFEN])).toBe('1 Exemplar wurde als Verlust gebucht');
+	});
+
 	it('sperrt „Liste drucken", wenn nichts mehr zu suchen ist', () => {
 		const bericht = render(FehlbestandBericht, { ...PROPS, eintraege: [GEFUNDEN, GELOESCHT] });
 		expect(bericht.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);

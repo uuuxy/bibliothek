@@ -118,10 +118,9 @@
 		etikett="Ehemalige suchen"
 		oninput={sucheAngestossen}
 	/>
-	<p class="text-xs text-on-surface-variant">
-		Wer die Schule verlassen hat, bleibt bis zum Ende der Karenzzeit hier stehen und wird danach
-		automatisch anonymisiert. Offene Bücher mahnt das Mahnwesen; die Abschlussklassen vor der
-		Entlassung stehen unter <em>Abgänger</em>.
+	<p class="text-sm text-on-surface-variant">
+		Wer die Schule verlassen hat, steht hier bis zum Ende der Karenzzeit und wird danach von selbst
+		anonymisiert
 	</p>
 	<!-- Ohne Suchwort kappt der Server die Liste (Kopf X-Grenze); dann sagt es ein Satz über der
 	     Liste, mit dem Weg zum Rest, wie in der Leserdatei. -->

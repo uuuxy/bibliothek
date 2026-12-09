@@ -30,6 +30,7 @@
 2. Klick auf „Ausweise drucken“.
 = Ab Feld: Auf welchem Feld des Bogens der Druck beginnt.
 * Die Zeile daneben nennt, wie vielen die Ausweisnummer fehlt. Sie werden nicht gedruckt.
+* Einzelne Schüler druckt die Leserdatei.
 ## Ausweis-Design | Druck-Center › Ausweis-Design | view_students
 ~ Schülerausweis gestalten, Karte, Vorlage, Logo
 > Wie die Ausweiskarte aussieht. Gespeichert wird von selbst, für alle Arbeitsplätze. Ändern braucht das Recht „Schule und Ausleihregeln einstellen“.

@@ -88,8 +88,7 @@
 
 <div class="no-print flex flex-col gap-4">
 	<p class="max-w-2xl text-sm text-on-surface-variant">
-		Druckt die Ausweise aller Schüler einer Klasse, als Karte oder auf dem Etikettenbogen, wie unter
-		„Ausweis-Design“ eingestellt. Einzelne Schüler druckt die Leserdatei.
+		Druckt die Ausweise aller Schüler einer Klasse, wie unter „Ausweis-Design“ eingestellt
 	</p>
 	{#if ladefehler}
 		<LadeFehler titel="Klassen nicht geladen" text={ladefehler} onerneut={ladeKlassen} />
