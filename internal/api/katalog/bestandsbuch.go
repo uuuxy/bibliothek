@@ -118,6 +118,27 @@ func bestandsbuchZeitraum(r *http.Request, vorgabe func(time.Time) (time.Time, t
 	return von, bis, nil
 }
 
+// kuerzeAufTopf behält vom Buch den Topf, auf den der Bildschirm gefiltert ist (?topf=, der leere
+// Wert ist „ohne Zuordnung“), und nennt seine Exemplare als Gesamtzahl; ohne den Parameter bleibt
+// das ganze Buch. Der Ausdruck folgt so der Wahl, wie jeder andere Druckknopf dem Filter seiner
+// Liste. Fehlt der Abschnitt („ohne Zuordnung“ ohne Zeilen), bleibt das Blatt leer und sagt das.
+func kuerzeAufTopf[T any](r *http.Request, abschnitte []topfAbschnitt[T], gesamt int) ([]topfAbschnitt[T], int, error) {
+	abfrage := r.URL.Query()
+	if !abfrage.Has("topf") {
+		return abschnitte, gesamt, nil
+	}
+	topf := abfrage.Get("topf")
+	if topf != "" && !mitteltopf.IstGueltig(topf) {
+		return nil, 0, apierrors.BadRequest("Diesen Topf gibt es nicht", nil)
+	}
+	for _, abschnitt := range abschnitte {
+		if abschnitt.Topf == topf {
+			return []topfAbschnitt[T]{abschnitt}, abschnitt.Exemplare, nil
+		}
+	}
+	return []topfAbschnitt[T]{}, 0, nil
+}
+
 // antworteBestandsbuchBlatt druckt ein geladenes Bestandsbuch als Blatt und zeigt es im Tab. Zugangs-
 // und Abgangsbuch unterscheiden sich nur im Namen, im Zeitraum und in zeichne.
 func (t *Tueren) antworteBestandsbuchBlatt(ctx context.Context, w http.ResponseWriter, name string,

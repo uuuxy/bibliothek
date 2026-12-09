@@ -1070,7 +1070,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   teilen Bauteil und Abschnitts-Bildung (`components/bestand/Bestandsbuch.svelte`,
   `internal/api/katalog/bestandsbuch.go`). Am Bildschirm zeichnet ein Abschnitt je 50 Zeilen nach „Mehr
   laden“, weil ein Listenimport Zehntausende Zugänge an einem Tag anlegen kann; Stückzahl und Ausdruck
-  umfassen immer alle. Der Topf kommt aus einem Beleg, nicht aus dem Titel: Eigentum am Exemplar,
+  umfassen immer alle; ist ein Topf gewählt, trägt das Blatt nur ihn (`?topf=`, leer = „ohne Zuordnung“).
+  Der Topf kommt aus einem Beleg, nicht aus dem Titel: Eigentum am Exemplar,
   sonst die Bestellung (`repository.exemplarTopfBelegtSQL`); ohne beides steht ein Exemplar unter „ohne
   Zuordnung“ (Altbestand ohne Littera-Vermerk, Handanlage, Bestandskorrektur). **Das Zugangsdatum ist
   die Lieferung, nicht die Bestellung** (`zugang_am`): Ein Trigger setzt es, sobald ein Exemplar in den

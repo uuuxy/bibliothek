@@ -58,38 +58,47 @@ func zugangsbuchBlatt(antwort zugangsbuchAntwort) pdf.Zugangsbuch {
 	return blatt
 }
 
+// ladeZugangsbuchAntwort lädt das Zugangsbuch des Zeitraums der Anfrage, fertig in Abschnitte
+// geteilt: dieselbe Grundlage für Bildschirm und Blatt.
+func (t *Tueren) ladeZugangsbuchAntwort(r *http.Request) (zugangsbuchAntwort, error) {
+	von, bis, err := bestandsbuchZeitraum(r, schulzeit.VorigesHalbjahr)
+	if err != nil {
+		return zugangsbuchAntwort{}, err
+	}
+	buch, err := repository.LadeZugangsbuch(r.Context(), t.DB.Pool, von, bis)
+	if err != nil {
+		return zugangsbuchAntwort{}, apierrors.Internal("Zugangsbuch konnte nicht gelesen werden", err)
+	}
+	return zugangsbuchAntwortAus(buch), nil
+}
+
 // Zugangsbuch liefert die Zugänge eines Zeitraums für den Bildschirm.
 // GET /api/bestand/zugangsbuch?von=JJJJ-MM-TT&bis=JJJJ-MM-TT
 func (t *Tueren) Zugangsbuch() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
-		von, bis, err := bestandsbuchZeitraum(r, schulzeit.VorigesHalbjahr)
+		antwort, err := t.ladeZugangsbuchAntwort(r)
 		if err != nil {
 			return err
 		}
-		buch, err := repository.LadeZugangsbuch(r.Context(), t.DB.Pool, von, bis)
-		if err != nil {
-			return apierrors.Internal("Zugangsbuch konnte nicht gelesen werden", err)
-		}
-		tuer.AntworteJSON(w, http.StatusOK, zugangsbuchAntwortAus(buch))
+		tuer.AntworteJSON(w, http.StatusOK, antwort)
 		return nil
 	})
 }
 
 // ZugangsbuchPDF druckt dasselbe als Blatt zum Abheften.
-// GET /api/bestand/zugangsbuch/pdf?von=JJJJ-MM-TT&bis=JJJJ-MM-TT
+// GET /api/bestand/zugangsbuch/pdf?von=JJJJ-MM-TT&bis=JJJJ-MM-TT[&topf=…]
 func (t *Tueren) ZugangsbuchPDF() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
-		von, bis, err := bestandsbuchZeitraum(r, schulzeit.VorigesHalbjahr)
+		antwort, err := t.ladeZugangsbuchAntwort(r)
 		if err != nil {
 			return err
 		}
-		buch, err := repository.LadeZugangsbuch(r.Context(), t.DB.Pool, von, bis)
-		if err != nil {
-			return apierrors.Internal("Zugangsbuch konnte nicht gelesen werden", err)
+		if antwort.Abschnitte, antwort.Gesamt, err = kuerzeAufTopf(r, antwort.Abschnitte, antwort.Gesamt); err != nil {
+			return err
 		}
-		return t.antworteBestandsbuchBlatt(r.Context(), w, "Zugangsbuch", buch.Von, buch.Bis,
+		return t.antworteBestandsbuchBlatt(r.Context(), w, "Zugangsbuch", antwort.Von, antwort.Bis,
 			func(schule pdf.SchuleInfo) ([]byte, error) {
-				return pdf.ErzeugeZugangsbuch(zugangsbuchBlatt(zugangsbuchAntwortAus(buch)), schule)
+				return pdf.ErzeugeZugangsbuch(zugangsbuchBlatt(antwort), schule)
 			})
 	})
 }

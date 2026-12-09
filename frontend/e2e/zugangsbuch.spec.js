@@ -73,7 +73,7 @@ test('Zugangsbuch: Zugänge des Halbjahres nach Topf, Lieferant dabei — und al
 
 		// 5. Die Töpfe stehen als Felder mit ihrer Zahl unter dem Zeitraum. Ein Klick zeigt einen
 		//    Topf allein, und der Hinweis zu „ohne Zuordnung" geht mit seiner Liste. Der Ausdruck
-		//    bleibt das ganze Buch: Die Wahl ändert seine Adresse nicht.
+		//    folgt der Wahl.
 		const feldLand = page
 			.getByRole('group', { name: 'Nach Mittelherkunft filtern' })
 			.getByRole('button', { name: /^Lernmittelfreiheit · Land · \d/ });
@@ -82,11 +82,12 @@ test('Zugangsbuch: Zugänge des Halbjahres nach Topf, Lieferant dabei — und al
 		await expect(land.getByText(`E2E-ZUG-A-${s}`)).toBeVisible();
 		await expect(ohne).toHaveCount(0);
 		await expect(page.getByText(/keine Bestellung hinterlegt/)).toHaveCount(0);
-		await expect(druck).toHaveAttribute('href', adresse ?? '');
+		await expect(druck).toHaveAttribute('href', `${adresse}&topf=land`);
 
-		// Der zweite Klick zeigt wieder alle.
+		// Der zweite Klick zeigt wieder alle, und der Ausdruck ist wieder das ganze Buch.
 		await feldLand.click();
 		await expect(ohne.getByText(`E2E-ZUG-B-${s}`)).toBeVisible();
+		await expect(druck).toHaveAttribute('href', adresse ?? '');
 
 		// 6. Der Ausdruck antwortet mit einem PDF.
 		const antwort = await page.request.get(adresse ?? '');

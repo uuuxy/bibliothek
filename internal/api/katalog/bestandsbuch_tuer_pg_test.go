@@ -75,9 +75,9 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 	zugang("TUER-ZU-OHNE", tag(time.May, 2), nil)
 	zugang("TUER-ZU-SPAET", tag(time.September, 16), &bestellung)
 
-	blatt := func(t *testing.T, buch, dateiname string) string {
+	blatt := func(t *testing.T, buch, dateiname, zusatz string) string {
 		t.Helper()
-		rec := rufe(t, http.MethodGet, "/api/bestand/"+buch+"/pdf?von=2026-03-16&bis=2026-09-15", "")
+		rec := rufe(t, http.MethodGet, "/api/bestand/"+buch+"/pdf?von=2026-03-16&bis=2026-09-15"+zusatz, "")
 		if rec.Code != http.StatusOK {
 			t.Fatalf("%s: Status %d, erwartet 200: %s", buch, rec.Code, rec.Body.String())
 		}
@@ -102,7 +102,7 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 	}
 
 	t.Run("Abgangsbuch", func(t *testing.T) {
-		pruefe(t, blatt(t, "abgangsbuch", "Abgangsbuch_2026-03-16_bis_2026-09-15.pdf"), []string{
+		pruefe(t, blatt(t, "abgangsbuch", "Abgangsbuch_2026-03-16_bis_2026-09-15.pdf", ""), []string{
 			"Zeitraum: 16.03.2026 bis 15.09.2026",
 			"TUER-AB-LAND", "Mathebuch 7", "Mat 7", "12.04.2026", "Verlust",
 			"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + ": 1 Exemplar",
@@ -113,7 +113,7 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 	})
 
 	t.Run("Zugangsbuch", func(t *testing.T) {
-		pruefe(t, blatt(t, "zugangsbuch", "Zugangsbuch_2026-03-16_bis_2026-09-15.pdf"), []string{
+		pruefe(t, blatt(t, "zugangsbuch", "Zugangsbuch_2026-03-16_bis_2026-09-15.pdf", ""), []string{
 			"Zeitraum: 16.03.2026 bis 15.09.2026",
 			"TUER-ZU-LAND", "12.04.2026", "Buchhandlung Land",
 			"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + ": 1 Exemplar",
@@ -122,6 +122,43 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 			"keine Bestellung hinterlegt",
 			"Zugänge im Zeitraum: 2 Exemplare",
 		}, "TUER-ZU-SPAET")
+	})
+
+	// Ist am Bildschirm ein Topf gewählt, trägt das Blatt nur ihn; der leere Wert ist „ohne
+	// Zuordnung“. Die Gesamtzahl zählt dann nur seine Exemplare.
+	t.Run("Ausdruck folgt dem gewählten Topf", func(t *testing.T) {
+		faelle := []struct {
+			buch, zusatz string
+			muss         []string
+			darfNicht    []string
+		}{
+			{"zugangsbuch", "&topf=land",
+				[]string{"TUER-ZU-LAND", "Zugänge im Zeitraum: 1 Exemplar"},
+				[]string{"TUER-ZU-OHNE", "keine Bestellung hinterlegt", "Summe " + mitteltopf.OhneZuordnung}},
+			{"zugangsbuch", "&topf=",
+				[]string{"TUER-ZU-OHNE", "keine Bestellung hinterlegt", "Zugänge im Zeitraum: 1 Exemplar"},
+				[]string{"TUER-ZU-LAND", "Summe " + mitteltopf.Beschriftung(mitteltopf.Land)}},
+			{"abgangsbuch", "&topf=schultraeger",
+				[]string{"TUER-AB-BUE", "Abgänge im Zeitraum: 1 Exemplar"},
+				[]string{"TUER-AB-LAND", "Summe " + mitteltopf.Beschriftung(mitteltopf.Land)}},
+		}
+		for _, f := range faelle {
+			name := map[string]string{"zugangsbuch": "Zugangsbuch", "abgangsbuch": "Abgangsbuch"}[f.buch]
+			text := blatt(t, f.buch, name+"_2026-03-16_bis_2026-09-15.pdf", f.zusatz)
+			for _, m := range f.muss {
+				if !strings.Contains(text, m) {
+					t.Errorf("%s%s: auf dem Blatt fehlt %q:\n%s", f.buch, f.zusatz, m, text)
+				}
+			}
+			for _, d := range f.darfNicht {
+				if strings.Contains(text, d) {
+					t.Errorf("%s%s: auf dem Blatt steht %q, der Topf ist nicht gewählt:\n%s", f.buch, f.zusatz, d, text)
+				}
+			}
+		}
+		if rec := rufe(t, http.MethodGet, "/api/bestand/zugangsbuch/pdf?topf=quatsch", ""); rec.Code != http.StatusBadRequest {
+			t.Errorf("unbekannter Topf: Status %d, erwartet 400", rec.Code)
+		}
 	})
 }
 

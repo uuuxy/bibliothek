@@ -182,6 +182,21 @@ describe('Bestandsbuch: die Töpfe als Felder mit Zahl', () => {
 		expect(tabellen(screen)).toEqual([`Zugangsbuch, ${LAND}`, `Zugangsbuch, ${TRAEGER}`]);
 	});
 
+	// Der Ausdruck folgt der Wahl wie die Liste; der leere Wert ist „ohne Zuordnung“.
+	it('druckt nach einem Klick nur diesen Topf und nach dem zweiten wieder das ganze Buch', async () => {
+		const screen = await zugangsbuch({ land: 1, ohne: 1 });
+		const ziel = () => screen.getByRole('link', { name: 'Ausdrucken' }).getAttribute('href');
+		const ganz = '/api/bestand/zugangsbuch/pdf?von=2026-09-16&bis=2027-03-15';
+		expect(ziel()).toBe(ganz);
+
+		await fireEvent.click(screen.getByRole('button', { name: `${LAND} · 1` }));
+		expect(ziel()).toBe(`${ganz}&topf=land`);
+		await fireEvent.click(screen.getByRole('button', { name: `${OHNE} · 1` }));
+		expect(ziel()).toBe(`${ganz}&topf=`);
+		await fireEvent.click(screen.getByRole('button', { name: `${OHNE} · 1` }));
+		expect(ziel()).toBe(ganz);
+	});
+
 	it('sagt bei einem leeren Topf erst nach dem Klick darauf, dass nichts zuging', async () => {
 		const screen = await zugangsbuch({ traeger: 1 });
 		expect(screen.queryByText(LEER)).toBeNull();
