@@ -8,7 +8,6 @@ import { spieleFehlerton } from '../utils/audio.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
 import { snackbars } from './snackbars.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
-import { fehlertext } from '../utils/fehlertext.js';
 import { escapeIstBelegt } from '../components/ui/escapeSchliesst.js';
 import { erzeugeOmniboxRueckmeldung } from './omniboxRueckmeldung.svelte.js';
 import { erzeugeOmniboxSuche } from './omniboxSuche.svelte.js';
@@ -75,6 +74,13 @@ export function erzeugeOmniboxStore() {
 		melde
 	});
 
+	// Nimmt einen Titel aus dem Hinweis zum Abholfach: nach seiner Ausleihe (omniboxAntwort) und
+	// nach dem Löschen seiner Vormerkung in der Leserakte (LeserVormerkungenKarte).
+	/** @param {string} titel */
+	const nimmAusDemAbholfach = (titel) => {
+		abholbereit = abholbereit.filter((v) => v.titel !== titel);
+	};
+
 	const { verarbeiteAktionsErgebnis } = erzeugeOmniboxAntwort({
 		leseLeser: () => aktiverLeser,
 		// Die Schnellrückgabe endet, weil sie und ein geladener Leser einander ausschließen.
@@ -88,7 +94,7 @@ export function erzeugeOmniboxStore() {
 			aktiverLeser = leser;
 			abholbereit = fach ?? [];
 		},
-		nimmAusDemAbholfach: (titel) => (abholbereit = abholbereit.filter((v) => v.titel !== titel)),
+		nimmAusDemAbholfach,
 		leseSchnellrueckgabe: () => schnellrueckgabe,
 		setzeFremdrueckgabe: (hinweis) => (letzteFremdrueckgabe = hinweis),
 		leseAusgabeHinweise: () => ausgabeHinweise,
@@ -122,7 +128,7 @@ export function erzeugeOmniboxStore() {
 		verarbeiteVersandfehler,
 		verarbeiteAktionsFehler,
 		verarbeiteAktionsErgebnis,
-		verarbeiteAntwortfehler,
+		verarbeiteAntwortfehler: rueckmeldung.verarbeiteAntwortfehler,
 		leuchteBildschirm,
 		leuchteRand,
 		zeigeFehlerBanner,
@@ -135,7 +141,7 @@ export function erzeugeOmniboxStore() {
 		rueckfrageOffen,
 		ungespeichert: () => !!uiStore.verlassenSperre?.(),
 		leereEingabe: () => (eingabe = ''),
-		verarbeiteAntwortfehler,
+		verarbeiteAntwortfehler: rueckmeldung.verarbeiteAntwortfehler,
 		scanfeldWiederScharfstellen,
 		leuchteBildschirm,
 		leuchteRand,
@@ -192,18 +198,6 @@ export function erzeugeOmniboxStore() {
 	// bleibt sie an: Der Stapel ist dann noch nicht durch.
 	function escapeGedrueckt() {
 		if (!escapeIstBelegt()) schalteSchnellrueckgabe(false);
-	}
-
-	// Eine Antwort kam an — nichts ist offline. Was ihre Auswertung wirft, wird gezeigt.
-	/** @param {unknown} e */
-	function verarbeiteAntwortfehler(e) {
-		// Wer scannt, sieht auf das Buch: Ein Scan, der nichts gebucht hat, ist zu hören. Nach
-		// einem gescheiterten Ausweis steht der Leser davor noch an der Theke.
-		leuchteBildschirm('error');
-		spieleFehlerton();
-		if (e instanceof Error && e.message === 'BLOCK_ALERT') return;
-		// Nur das Banner an der Omnibox, kein Toast dazu: Derselbe Fehler stünde sonst zweimal da.
-		zeigeFehlerBanner(`Fehler: ${fehlertext(e)}`);
 	}
 
 	// Haupt-Scan-Aktion. `absicht` nur, wenn der Aufrufer sie kennt (gibZurueck); ein Scan
@@ -400,6 +394,7 @@ export function erzeugeOmniboxStore() {
 		rueckfrageOffen,
 		scanBeiRueckfrage,
 		uebernimmZusammengefuehrt,
+		nimmAusDemAbholfach,
 		schalteSchnellrueckgabe,
 		verwirfLaufendeAntworten,
 		escapeGedrueckt,
