@@ -87,7 +87,7 @@
 				<div
 					data-gruppe={group.id}
 					role="status"
-					class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-outline-variant bg-surface/80 px-6 py-3 backdrop-blur-sm"
+					class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-outline-variant bg-surface/80 px-4 py-3 backdrop-blur-sm"
 				>
 					<div class="text-on-surface text-body-large-emphasized">{group.supplierName}</div>
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">

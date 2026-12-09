@@ -164,7 +164,7 @@ Nur, was kein Test leisten kann.
   einem. (5.252)
 - [x] Etiketten-Nachdruck: Eine Suche behält die Auswahl, der Wechsel der Stufe leert sie. Eine
   Regel für alle Listen mit Auswahlleiste festlegen. (5.253)
-- [ ] Wareneingang: Der Kopf einer Lieferung steht 24 px vom Rand, die Zellen darunter 16 px.
+- [x] Wareneingang: Der Kopf einer Lieferung steht 24 px vom Rand, die Zellen darunter 16 px.
   (5.254)
 - [x] Hinweise „… braucht das Recht …“: Kein Test hält die genannten Namen gegen die Liste der
   Rechte. (5.255)
@@ -243,12 +243,6 @@ Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehr
 Nachzählen: `grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
 
 Nächster Schritt: je Dialog die Meldungen des Servers sortieren wie bei den Konten. Vorher Bilder.
-
-### 5.254 Wareneingang: Kopf der Lieferung eingerückt
-
-`bestellungen/WareneingangTabelle.svelte`: Der haftende Kopf je Lieferung (Händler, Stand,
-„Bestellt am“) hat `px-6`, also 24 px; die Zellen der Tabelle darunter haben 16 px
-(`ui/Tabelle.svelte`, `padding: 0 1rem`).
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
