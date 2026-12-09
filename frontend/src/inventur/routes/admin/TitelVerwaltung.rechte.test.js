@@ -58,35 +58,27 @@ describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
 
 	it.each([
 		[['view_books'], []],
-		[['view_books', 'delete_books'], ['1 Titel löschen']],
+		[['view_books', 'delete_books'], ['Löschen']],
 		[
 			['view_books', 'edit_books'],
-			['Titel anlegen', 'Cover herunterladen', '1 Titel zum Klassensatz hinzufügen']
+			['Titel anlegen', 'Cover herunterladen', 'Zum Klassensatz hinzufügen']
 		],
 		[
 			['view_books', 'edit_books', 'delete_books'],
-			[
-				'Titel anlegen',
-				'Cover herunterladen',
-				'1 Titel zum Klassensatz hinzufügen',
-				'1 Titel löschen'
-			]
+			['Titel anlegen', 'Cover herunterladen', 'Zum Klassensatz hinzufügen', 'Löschen']
 		]
 	])('mit %j stehen nur die Aktionen dieser Rechte da', async (rechte, erwartet) => {
 		const screen = await seiteMit(rechte);
 
 		const kaestchen = screen.queryByLabelText('Buch auswählen');
-		const aktionen = erwartet.some((name) => name.startsWith('1 Titel'));
+		const aktionen = erwartet.some((name) =>
+			['Zum Klassensatz hinzufügen', 'Löschen'].includes(name)
+		);
 		expect(Boolean(kaestchen), 'ein Kästchen nur, wo danach etwas geschieht').toBe(aktionen);
 		expect(Boolean(screen.queryByLabelText('Alle Bücher auswählen'))).toBe(aktionen);
 		if (kaestchen) await fireEvent.click(kaestchen);
 
-		const alle = [
-			'Titel anlegen',
-			'Cover herunterladen',
-			'1 Titel zum Klassensatz hinzufügen',
-			'1 Titel löschen'
-		];
+		const alle = ['Titel anlegen', 'Cover herunterladen', 'Zum Klassensatz hinzufügen', 'Löschen'];
 		expect(alle.filter((name) => screen.queryByRole('button', { name }))).toEqual(erwartet);
 	});
 
