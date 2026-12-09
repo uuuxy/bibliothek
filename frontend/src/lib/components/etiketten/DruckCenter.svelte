@@ -49,7 +49,9 @@
 	     „Es gibt keine Inhaltsbreite mehr, nur noch volle." -->
 	<Reiter etikett="Druck-Center" aktiv={aktiverReiter} onwahl={(id) => (gewaehlt = id)} {reiter} />
 
-	<div class="flex-1 overflow-y-auto">
+	<!-- Ohne eigenen Überlauf, die Seite rollt im Hauptbereich: Ein Behälter mit overflow, der selbst
+	     nicht rollt, hielte die Auswahlleiste (sticky) am Ende der Liste fest. -->
+	<div>
 		<!-- Alle drei Reiter tragen dieselbe Kante wie die Tab-Leiste darüber. Das px-8 ist
 		     dabei entfallen: Die äußere Polsterung sitzt laut Seitenrahmen in App.svelte und gilt
 		     für alle Routen — ein zusätzliches px-8 hier polsterte doppelt und schob den
