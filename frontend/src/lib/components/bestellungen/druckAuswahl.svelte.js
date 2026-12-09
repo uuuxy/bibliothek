@@ -3,6 +3,16 @@ import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 
 /**
+ * Öffnet das Druckfenster; blockiert der Browser es, sagt eine Snackbar das.
+ * @param {string} html
+ */
+function drucke(html) {
+	if (druckeDokument(html)) return true;
+	snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+	return false;
+}
+
+/**
  * Der Druck einer Arbeitsliste (Klassensätze, Meldungen): die ganze Liste zum Abhaken am Regal,
  * oder je markierten Eintrag ein Zettel für den zurückgelegten Stapel. Eigene Datei, weil beide
  * Listen an der Größen-Ratsche stehen und dasselbe tun.
@@ -18,13 +28,6 @@ export function erzeugeDruckAuswahl(eintraege, baue) {
 	const auswahl = new SvelteSet();
 	// Was nicht mehr in der Liste steht, hier abgeschlossen oder anderswo, ist nicht markiert.
 	const markierte = $derived(eintraege().filter((/** @type {any} */ e) => auswahl.has(e.id)));
-
-	/** @param {string} html */
-	function drucke(html) {
-		if (druckeDokument(html)) return true;
-		snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
-		return false;
-	}
 
 	return /** @satisfies {object} */ ({
 		get markierte() {
