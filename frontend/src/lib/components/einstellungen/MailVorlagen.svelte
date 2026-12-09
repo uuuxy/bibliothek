@@ -8,6 +8,7 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
 	import MailVorlagenPlatzhalter from './MailVorlagenPlatzhalter.svelte';
 	import { vorlagenName } from './mailVorlagenInfo.js';
 	import { meldeFormular } from '../../stores/verlassenSchutz.svelte.js';
@@ -114,7 +115,7 @@
 		<!-- Die Auswahl in der Form der Kategorienliste daneben (settings/KategorieListe). -->
 		<div class="lg:w-1/3 flex flex-col gap-1">
 			{#if laedt}
-				<div class="py-4 text-sm text-center text-on-surface-variant">Lade Vorlagen …</div>
+				<div class="flex justify-center py-4"><Ladekreis etikett="Vorlagen laden" /></div>
 			{:else}
 				{#each vorlagen as t, _i (_i)}
 					{@const gewaehlt = gewaehlteKennung === t.id}

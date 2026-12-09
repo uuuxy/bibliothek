@@ -90,7 +90,7 @@ describe('Mail-Vorlagen', () => {
 		const meldung = await screen.findByRole('alert');
 		expect(meldung.textContent).toContain('Fehler beim Laden der Vorlagen');
 		// Neben dem Fehler behauptet die Liste nicht, sie lade noch.
-		expect(screen.queryByText(/Lade Vorlagen/)).toBeNull();
+		expect(screen.queryByRole('progressbar', { name: 'Vorlagen laden' })).toBeNull();
 	});
 
 	// Lehnt der Server ab, steht sein Grund da, etwa ein fehlendes Recht.

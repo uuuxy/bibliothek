@@ -136,7 +136,7 @@ describe('BuchExemplareListe', () => {
 		);
 		expect(screen.getByLabelText('Zähldatum')).toBeTruthy();
 		expect(apiFetch).not.toHaveBeenCalled();
-		expect(screen.queryByText(/Lade Exemplare/)).toBeNull();
+		expect(screen.queryByRole('progressbar', { name: 'Exemplare laden' })).toBeNull();
 		expect(screen.queryByText('Kein Exemplar im Bestand')).toBeNull();
 	});
 

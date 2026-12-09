@@ -15,6 +15,7 @@
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
 	import { bestandSatz } from '../../../../lib/utils/format.js';
 	import Button from '../../../../lib/components/ui/Button.svelte';
+	import Ladekreis from '../../../../lib/components/ui/Ladekreis.svelte';
 	import AuflagenZeile from './AuflagenZeile.svelte';
 	import AuflageZuordnenDialog from './AuflageZuordnenDialog.svelte';
 	import { auflagenBeschriftung } from '../../../../lib/utils/auflagenText.js';
@@ -90,7 +91,7 @@
 			Andere Auflagen
 		</p>
 		{#if !geladen}
-			<p class="mt-1.5 text-sm text-on-surface-variant">Lade Auflagen …</p>
+			<div class="flex justify-center py-4"><Ladekreis etikett="Auflagen laden" /></div>
 		{:else if fehler}
 			<p class="mt-1.5 text-sm text-error" role="alert">{fehler}</p>
 		{:else}

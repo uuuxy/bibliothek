@@ -110,8 +110,8 @@
 	{#if formular.id}
 		<div class="mt-4">
 			{#if laedt}
-				<div class="text-sm text-on-surface-variant py-4 flex items-center justify-center">
-					Lade Exemplare …
+				<div class="py-4 flex items-center justify-center">
+					<Ladekreis etikett="Exemplare laden" />
 				</div>
 			{:else if fehler}
 				<div role="alert" class="text-sm text-error py-4">{fehler}</div>
