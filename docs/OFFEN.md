@@ -158,7 +158,7 @@ Nur, was kein Test leisten kann.
   Liste liefert ihn schon (`angefordert_von`). (5.249)
 - [x] Klassensatz für einen nur bestellten Titel: Die Obergrenze der Reservierung zählt Regal
   und Bestelltes. (5.250)
-- [ ] Druck-Center › Fehlende Etiketten: Die Kopfzeile der Tabelle bleibt beim Rollen nicht oben
+- [x] Druck-Center › Fehlende Etiketten: Die Kopfzeile der Tabelle bleibt beim Rollen nicht oben
   stehen. (5.251)
 - [ ] Datenverwaltung › Listenimport: Der Hinweis unter der Überschrift hat drei Sätze statt
   einem. (5.252)
@@ -243,16 +243,6 @@ Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehr
 Nachzählen: `grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
 
 Nächster Schritt: je Dialog die Meldungen des Servers sortieren wie bei den Konten. Vorher Bilder.
-
-### 5.251 Fehlende Etiketten: Die Kopfzeile haftet nicht
-
-`etiketten/EtikettenListe.svelte` legt `<Tabelle sticky>` in einen Behälter mit `overflow-x-auto`.
-Damit hat er auch senkrecht eigenen Überlauf (CSS: `overflow-y` wird `auto`, sobald `overflow-x`
-nicht `visible` ist), rollt aber nicht selbst; die Kopfzeile haftet an ihm statt am Hauptbereich.
-Dieselbe Form wie bei der Auswahlleiste des Druck-Centers ([sweeps.md](sweeps.md), Zeile Toolbars).
-
-Nächster Schritt: den waagerechten Überlauf ohne eigenen Behälter lösen und bei 400 px Breite
-nachmessen; vorher Bilder.
 
 ### 5.252 Listenimport: Hinweis in drei Sätzen
 

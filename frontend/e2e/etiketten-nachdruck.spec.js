@@ -367,9 +367,8 @@ test('Der gefüllte Knopf trägt in jeder Stufe eine Aktion, die dort möglich i
 // Behälter mit eigenem Überlauf, der selbst nicht rollt, hielt sie am Ende der Liste fest: Nach dem
 // ersten Haken stand sie außer Sicht. M3 Toolbars: „The floating toolbar’s container should be fully
 // visible on screen.“
-test('Die Auswahlleiste steht nach dem ersten Haken einer langen Liste im Fenster', async ({
-	page
-}) => {
+// Ebenso haftet der Kopf der Tabelle oben am Hauptbereich (OFFEN 5.251).
+test('Auswahlleiste und Tabellenkopf stehen in einer langen Liste im Fenster', async ({ page }) => {
 	const s = uniqueSuffix();
 	const marke = `E2E-LEISTE-${s}`;
 	const titelID = querySQL(`
@@ -398,6 +397,14 @@ test('Die Auswahlleiste steht nach dem ersten Haken einer langen Liste im Fenste
 			(kasten?.y ?? 0) + (kasten?.height ?? 0),
 			'die Leiste endet über dem unteren Fensterrand'
 		).toBeLessThanOrEqual(660);
+
+		const bereich = page.locator('#hauptinhalt');
+		await bereich.evaluate((el) => el.scrollBy(0, 800));
+		const kopf = await page.locator('thead th').first().boundingBox();
+		const oben = await bereich.boundingBox();
+		expect(Math.round(kopf?.y ?? -1), 'der Kopf haftet oben am Hauptbereich').toBe(
+			Math.round(oben?.y ?? 0)
+		);
 	} finally {
 		seedSQL(`DELETE FROM buecher_titel WHERE id = '${titelID}';`);
 	}
