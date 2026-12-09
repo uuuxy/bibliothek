@@ -103,6 +103,32 @@ describe('FehlbestandBericht', () => {
 		expect(haken.checked).toBe(false);
 	});
 
+	// Jede Zeile hält Haken und Sperre, bis ihre eigene Antwort da ist.
+	it('lässt beim zweiten Klick auf eine andere Zeile den Haken der ersten stehen', async () => {
+		/** @type {Record<string, () => void>} */
+		const antworte = {};
+		const onGefunden = vi.fn(
+			(/** @type {string} */ id) => new Promise((fertig) => (antworte[id] = () => fertig([])))
+		);
+		const ZWEITES = { ...OFFEN, exemplar_id: 'e-2', barcode_id: '10004201', titel: 'Fokus Physik' };
+		const bericht = render(FehlbestandBericht, {
+			...PROPS,
+			onGefunden,
+			eintraege: [OFFEN, ZWEITES]
+		});
+		const [erster, zweiter] = /** @type {HTMLInputElement[]} */ (
+			bericht.getAllByRole('checkbox', { name: /als gefunden markieren/ })
+		);
+
+		await fireEvent.click(erster);
+		await fireEvent.click(zweiter);
+		expect([erster.checked, erster.disabled, zweiter.checked]).toEqual([true, true, true]);
+
+		antworte['e-1']();
+		await vi.waitFor(() => expect(erster.disabled).toBe(false));
+		expect([zweiter.checked, zweiter.disabled]).toEqual([true, true]);
+	});
+
 	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {
 		vi.spyOn(window, 'open').mockReturnValue(null);
 		const meldung = vi.spyOn(snackbars, 'addToast').mockImplementation(() => {});
