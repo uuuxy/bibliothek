@@ -108,11 +108,11 @@
 
 	{#if aktiverReiter === 'permissions'}
 		<div id="panel-permissions" role="tabpanel" aria-labelledby="tab-permissions">
-			<!-- Der Satz zur Tragweite gilt dieser Tabelle: Sie steuert Menü und API, und die
+			<!-- Der Satz zur Tragweite gilt dieser Tabelle: Sie bestimmt Menü und Aktionen, und die
 			     Drift-Warnung der Betriebsbereitschaft zeigt hierher. -->
 			<p class="mb-6 max-w-2xl text-sm text-on-surface-variant">
-				Rollen-Rechte. Was hier steht, steuert Menü und API. Abweichungen von der Code-Vorgabe
-				meldet die Betriebsbereitschaft.
+				Rollen-Rechte. Was hier steht, bestimmt das Menü und jede Aktion. Abweichungen von der
+				Vorgabe des Programms meldet die Betriebsbereitschaft.
 			</p>
 			{#if laedt}
 				<div class="flex justify-center p-12">

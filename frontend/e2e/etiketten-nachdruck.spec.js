@@ -176,7 +176,7 @@ test('Das Etikett aus der Buchakte druckt das Druck-Center und bucht es gegen', 
 //
 // Bedingung: Der Verweis erscheint NUR, wenn es für den Titel offene Etiketten gibt. Ein
 // Verweis, der eine leere Liste öffnet, entwertet alle anderen gleich mit.
-test('Bestellhistorie verweist auf Nachdruck und Titelsatz — und nur, wenn es etwas zu drucken gibt', async ({
+test('Bestellhistorie verweist auf Nachdruck und Buchakte — und nur, wenn es etwas zu drucken gibt', async ({
 	page
 }) => {
 	const s = uniqueSuffix();
@@ -213,12 +213,12 @@ test('Bestellhistorie verweist auf Nachdruck und Titelsatz — und nur, wenn es 
 	await page.getByRole('button', { name: new RegExp(`E2E-Lieferant ${s}`) }).click();
 	await expect(page.getByText(offenerTitel)).toBeVisible();
 
-	// Der Titelsatz-Verweis steht bei BEIDEN Positionen.
+	// Der Verweis auf die Buchakte steht bei beiden Positionen.
 	await expect(
-		page.getByRole('button', { name: `Titelsatz von ${offenerTitel} öffnen` })
+		page.getByRole('button', { name: `Buchakte von ${offenerTitel} öffnen` })
 	).toBeVisible();
 	await expect(
-		page.getByRole('button', { name: `Titelsatz von ${fertigerTitel} öffnen` })
+		page.getByRole('button', { name: `Buchakte von ${fertigerTitel} öffnen` })
 	).toBeVisible();
 
 	// BEWEIS: Der Nachdruck-Verweis steht NUR bei der Position mit offenem Etikett.

@@ -20,7 +20,7 @@ async function verlaengere() {
 	await fireEvent.input(screen.getByLabelText(/^Neues Rückgabedatum/), {
 		target: { value: '2027-07-27' }
 	});
-	await fireEvent.click(screen.getByRole('button', { name: 'Klassen-LMF global verlängern' }));
+	await fireEvent.click(screen.getByRole('button', { name: 'Ausleihen der Klasse verlängern' }));
 }
 
 // Das Datumsfeld liefert seinen Wert als JJJJ-MM-TT. Die Rückfrage nennt das Datum, wie es
@@ -69,7 +69,7 @@ describe('LMF-Massenverlängerung: fehlendes Datum', () => {
 		vi.mocked(bestaetigen).mockReset();
 		const screen = render(LMFVerlaengerung);
 		const knopf = /** @type {HTMLButtonElement} */ (
-			screen.getByRole('button', { name: 'Klassen-LMF global verlängern' })
+			screen.getByRole('button', { name: 'Ausleihen der Klasse verlängern' })
 		);
 		expect(knopf.disabled).toBe(true);
 		await fireEvent.click(screen.getByRole('combobox'));

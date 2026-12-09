@@ -313,7 +313,7 @@ describe('BestellDetail: ein Sprung steht nur mit dem Recht der Seite da', () =>
 	it.each([
 		[['view_orders'], []],
 		[['view_orders', 'edit_books'], ['1 Etikett für Titel A nachdrucken']],
-		[['view_orders', 'view_books'], ['Titelsatz von Titel A öffnen']]
+		[['view_orders', 'view_books'], ['Buchakte von Titel A öffnen']]
 	])('mit %j', async (permissions, erwartet) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
 		holen.mockResolvedValue({
@@ -333,7 +333,7 @@ describe('BestellDetail: ein Sprung steht nur mit dem Recht der Seite da', () =>
 		const screen = await geoeffnet();
 
 		expect(screen.getByText('Titel A')).toBeTruthy();
-		const alle = ['1 Etikett für Titel A nachdrucken', 'Titelsatz von Titel A öffnen'];
+		const alle = ['1 Etikett für Titel A nachdrucken', 'Buchakte von Titel A öffnen'];
 		expect(alle.filter((name) => screen.queryByRole('button', { name }))).toEqual(erwartet);
 	});
 });
