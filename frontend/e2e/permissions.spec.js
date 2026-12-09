@@ -119,7 +119,8 @@ test('Mitarbeiter: einen Kollegen mit Zugang löscht er nicht, die Akte sagt war
 		).toBeVisible();
 
 		await expect(await loeschknopf('Lutz', ausLittera)).toBeEnabled();
-		await expect(page.getByText(/Benutzer & Rechte verwalten/)).toHaveCount(0);
+		// Nur der Löschgrund fehlt; dass die Pflege des Kontos das Recht braucht, steht weiter da.
+		await expect(page.getByText(/Löschen kann sie nur, wer/)).toHaveCount(0);
 	} finally {
 		seedSQL(`
 			WITH weg AS (
