@@ -49,8 +49,8 @@ func TestUnlesbareZeileBrichtAb(t *testing.T) {
 		}},
 		{"Ladenhüter", func(ctx context.Context, mock pgxmock.PgxPoolIface) error {
 			mock.ExpectQuery(`AS last_loan`).WillReturnRows(
-				pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "fach", "signatur", "jahr", "last_loan"}).
-					AddRow(nil, "Momo", "", "", "", "", 0, nil))
+				pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "fach", "signatur", "jahr", "last_loan"}).
+					AddRow(nil, "Momo", "", "", "", "", "", 0, nil))
 			_, err := LadeLadenhueter(ctx, mock, "", 10)
 			return err
 		}},

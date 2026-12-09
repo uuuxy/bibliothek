@@ -34,6 +34,34 @@ describe('Statistik', () => {
 		vi.mocked(apiFetch).mockReset();
 	});
 
+	// Renner und Ladenhüter sind Zeilen derselben Art: Beide zeigen vor dem Titel das gespeicherte Cover.
+	it('zeigt das Cover auch in der Zeile eines Ladenhüters', async () => {
+		const krabat = { id: 'sw1', titel: 'Krabat', autor: 'Preußler', isbn: '' };
+		vi.mocked(apiFetch).mockImplementation(
+			async (url) =>
+				/** @type {any} */ ({
+					ok: true,
+					json: async () =>
+						String(url).startsWith('/api/dashboard/summary')
+							? { total_overdue: 0, overdue_buckets: [] }
+							: {
+									popular_titles: [],
+									shelf_warmers: [
+										{ ...krabat, cover_url: '/uploads/covers/k.jpg', letzte_aus: 'Nie ausgeliehen' }
+									],
+									monats_trend: [],
+									loss_stats: { gesamt_bestand: 0, verlorene_exemplare: 0, verlust_quote: 0 },
+									nicht_gelesen: []
+								}
+				})
+		);
+		const screen = render(Statistik);
+		await screen.findByText('Gesamtbestand');
+		await fireEvent.click(screen.getByRole('button', { name: 'Ladenhüter' }));
+		const zeile = (await screen.findByText('Krabat')).closest('tr');
+		expect(zeile?.querySelector('img')?.getAttribute('src')).toContain('k.jpg');
+	});
+
 	// Die Gegenprobe zum Test darunter: Ein leerer Bestand zeigt die Leerzustände.
 	it('zeigt bei leerem Bestand die Leerzustände', async () => {
 		antworte([]);
