@@ -205,7 +205,8 @@ describe('Wer findet was in der Hilfe', () => {
 	// Ein Eintrag zeigt sich mit dem Recht des Knopfs oder Menüpunkts, den er nennt, nicht mit dem
 	// eines Nachbarn: Listenimport und Export hängen an import_export_books, „Systematik &
 	// Schlagworte“ an edit_systematik, „Signatur anlegen“ an edit_books, die Suche unter
-	// Bestellungen an create_orders.
+	// Bestellungen an create_orders, „Alle auswählen“ und „Löschen“ der Buchakte an delete_books.
+	// Ein Konto mit delete_books ohne edit_books wählt und löscht dort Exemplare.
 	it('ein Eintrag folgt dem Recht dessen, was er beschreibt', () => {
 		/** @param {string[]} permissions @param {string} blatt */
 		const namen = (permissions, blatt) =>
@@ -231,6 +232,9 @@ describe('Wer findet was in der Hilfe', () => {
 		);
 		expect(namen(['view_orders'], suche)).not.toContain('Bestellungen');
 		expect(namen(['view_orders', 'create_orders'], suche)).toContain('Bestellungen');
+		const exemplare = namen(['view_books', 'delete_books'], 'Buchakte: Exemplare');
+		expect(exemplare).toEqual(expect.arrayContaining(['Alle auswählen', 'Löschen']));
+		expect(exemplare).not.toContain('Standort ändern');
 	});
 
 	it('Hinweis und Blatt zum Scanner findet, wer scannen kann, die Lehrkraft im Portal nicht', () => {
