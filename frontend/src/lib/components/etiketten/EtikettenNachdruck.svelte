@@ -21,6 +21,7 @@
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
 	import Segmente from '../ui/Segmente.svelte';
+	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { fehlertext } from '../../utils/fehlertext.js';
@@ -244,57 +245,6 @@
 					{ wert: 'alle', text: 'Alle' }
 				]}
 			/>
-
-			{#if status === 'erledigt' || onUebergeben}
-				<Button
-					size="lg"
-					onclick={hauptaktion.tun}
-					disabled={hauptaktion.anzahl === 0 || arbeitet}
-					class="px-5"
-				>
-					{#if status === 'erledigt'}
-						<Icon name="undo" />
-					{:else}
-						<Icon name="print" />
-					{/if}
-					{hauptaktion.anzahl === 0
-						? hauptaktion.leer
-						: `${formatZahl(hauptaktion.anzahl)} ${hauptaktion.text}`}
-				</Button>
-			{/if}
-
-			<!-- Die Nebenwege stehen in derselben Zeile, nicht in einem Kasten, der bei
-			     Auswahl aufspringt: M3 kennt dafür den Text-Button neben dem gefüllten. -->
-			{#if status !== 'erledigt' && gewaehltOffen.length > 0}
-				<Button
-					variant="ghost"
-					size="lg"
-					disabled={arbeitet}
-					onclick={alsGedrucktMarkieren}
-					data-tip="Etikett ist schon am Buch, z. B. vom Lieferanten oder aus dem Altsystem"
-				>
-					<Icon name="ink_eraser" />
-					{formatZahl(gewaehltOffen.length)} als erledigt vermerken
-				</Button>
-			{/if}
-			{#if status !== 'erledigt' && gewaehltErledigt.length > 0}
-				<Button
-					variant="ghost"
-					size="lg"
-					disabled={arbeitet}
-					onclick={wiederOeffnen}
-					data-tip="Etikett fehlt doch, z. B. nach einem Papierstau"
-				>
-					<Icon name="undo" />
-					{formatZahl(gewaehltErledigt.length)} wieder als offen vermerken
-				</Button>
-			{/if}
-			{#if status === 'erledigt' && gewaehltErledigt.length > 0 && onUebergeben}
-				<Button variant="ghost" size="lg" disabled={arbeitet} onclick={uebergeben}>
-					<Icon name="print" />
-					{formatZahl(gewaehltErledigt.length)} noch einmal drucken
-				</Button>
-			{/if}
 		</div>
 	</div>
 	{#if laedt}
@@ -338,5 +288,53 @@
 			onumschalten={umschalten}
 			onalleUmschalten={alleUmschalten}
 		/>
+		{#if gewaehlt.length > 0}
+			<!-- Unten wie in Buchakte und Wareneingang (docs/sweeps.md, Toolbars): Wer markiert,
+			     scrollt durch die Liste, ein Knopf oben wäre dann aus dem Bild. -->
+			<AuswahlLeiste
+				satz="{formatZahl(gewaehlt.length)} ausgewählt"
+				beschriftung="Aktionen für die ausgewählten Exemplare"
+				onleeren={() => (gewaehlt = [])}
+			>
+				{#if status === 'erledigt' || onUebergeben}
+					<Button onclick={hauptaktion.tun} disabled={hauptaktion.anzahl === 0 || arbeitet}>
+						<Icon name={status === 'erledigt' ? 'undo' : 'print'} />
+						{hauptaktion.anzahl === 0
+							? hauptaktion.leer
+							: `${formatZahl(hauptaktion.anzahl)} ${hauptaktion.text}`}
+					</Button>
+				{/if}
+				<!-- Die Nebenwege als Text-Button neben dem gefüllten (M3 Buttons: „The text button style
+				     should be used for the lowest priority actions“). -->
+				{#if status !== 'erledigt' && gewaehltOffen.length > 0}
+					<Button
+						variant="ghost"
+						disabled={arbeitet}
+						onclick={alsGedrucktMarkieren}
+						data-tip="Etikett ist schon am Buch, z. B. vom Lieferanten oder aus dem Altsystem"
+					>
+						<Icon name="ink_eraser" />
+						{formatZahl(gewaehltOffen.length)} als erledigt vermerken
+					</Button>
+				{/if}
+				{#if status !== 'erledigt' && gewaehltErledigt.length > 0}
+					<Button
+						variant="ghost"
+						disabled={arbeitet}
+						onclick={wiederOeffnen}
+						data-tip="Etikett fehlt doch, z. B. nach einem Papierstau"
+					>
+						<Icon name="undo" />
+						{formatZahl(gewaehltErledigt.length)} wieder als offen vermerken
+					</Button>
+				{/if}
+				{#if status === 'erledigt' && gewaehltErledigt.length > 0 && onUebergeben}
+					<Button variant="ghost" disabled={arbeitet} onclick={uebergeben}>
+						<Icon name="print" />
+						{formatZahl(gewaehltErledigt.length)} noch einmal drucken
+					</Button>
+				{/if}
+			</AuswahlLeiste>
+		{/if}
 	{/if}
 </div>
