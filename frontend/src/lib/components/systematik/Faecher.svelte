@@ -5,7 +5,8 @@
 	import { onMount } from 'svelte';
 	// apiPost, apiPut und apiDelete werfen im Fehlerfall und haben die Meldung des Servers dann schon
 	// gezeigt. Ein zweiter Toast im catch verdeckte den Grund („Dieses Fach gibt es schon").
-	import { apiDelete, apiGet, apiPost, apiPut } from '../../apiFetch.js';
+	import { apiClient, apiDelete, apiGet, leseApiFehler } from '../../apiFetch.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
@@ -49,24 +50,29 @@
 	}
 	onMount(lade);
 
+	const anfrage = erzeugeDialogAnfrage(() => auftrag !== null);
 	async function speichere() {
 		if (!auftrag) return;
 		sendet = true;
+		const lauf = anfrage.beginne();
+		const titel = neu ? 'Nicht angelegt' : 'Nicht umbenannt';
 		try {
 			const daten = { bezeichnung: name.trim() };
-			if (neu) {
-				await apiPost('/api/systematics', daten);
-				snackbars.addToast('Fach angelegt', 'success');
-			} else {
-				// Der Name zieht an den Büchern mit (buecher_titel.subject).
-				const mit = (await apiPut(`/api/systematics/${auftrag.id}`, daten))?.titel_mitgezogen ?? 0;
-				const auch = mit > 0 ? `, auch an ${anzahlText(mit, 'Buch', 'Büchern')}` : '';
-				snackbars.addToast(`Fach umbenannt${auch}`, 'success');
+			const res = neu
+				? await apiClient.post('/api/systematics', daten)
+				: await apiClient.put(`/api/systematics/${auftrag.id}`, daten);
+			if (!res.ok) {
+				lauf.scheitert(await leseApiFehler(res, 'Fehler beim Speichern'), titel, speichere);
+				return;
 			}
-			auftrag = null;
+			// Der Name zieht an den Büchern mit (buecher_titel.subject).
+			const mit = neu ? 0 : ((await res.json().catch(() => null))?.titel_mitgezogen ?? 0);
+			const auch = mit > 0 ? `, auch an ${anzahlText(mit, 'Buch', 'Büchern')}` : '';
+			snackbars.addToast(neu ? 'Fach angelegt' : `Fach umbenannt${auch}`, 'success');
+			if (lauf.nochOffen()) auftrag = null;
 			await lade();
 		} catch {
-			/* Meldung kam bereits; der Dialog bleibt offen. */
+			lauf.scheitert('Netzwerkfehler beim Speichern', titel, speichere);
 		} finally {
 			sendet = false;
 		}

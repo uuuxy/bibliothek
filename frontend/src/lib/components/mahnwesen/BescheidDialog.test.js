@@ -4,11 +4,21 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte';
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiGet: vi.fn(),
-	apiPost: vi.fn()
+	apiClient: { post: vi.fn() }
 }));
 
-import { apiGet, apiPost } from '../../apiFetch.js';
+import { apiGet, apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import BescheidDialog from './BescheidDialog.svelte';
+
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPost = apiClient.post;
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 import { authStore } from '../../stores/authStore.svelte.js';
@@ -47,7 +57,9 @@ describe('BescheidDialog: Brief öffnen', () => {
 			],
 			ausleihen: []
 		});
-		vi.mocked(apiPost).mockResolvedValue({ id: 'b1', referenznummer: '4711 2026 1234 0001' });
+		vi.mocked(apiPost).mockResolvedValue(
+			antwort({ id: 'b1', referenznummer: '4711 2026 1234 0001' })
+		);
 		const meldung = vi.spyOn(snackbars, 'addToast');
 		const screen = render(BescheidDialog, {
 			schuelerId: 's1',
@@ -165,5 +177,39 @@ describe('BescheidDialog: fehlende Angaben', () => {
 		});
 		await screen.findByText('Es fehlen Angaben für den Bescheid');
 		expect(screen.getByText(satz)).toBeTruthy();
+	});
+});
+
+// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+// appear in a basic dialog when the confirming action fails.“
+describe('BescheidDialog: Erstellen scheitert', () => {
+	it('nennt die Ablehnung im Dialog „Nicht erstellt“ und erstellt auf Wunsch noch einmal', async () => {
+		bestaetigungStore.antworten(null);
+		vi.mocked(apiGet).mockResolvedValue({
+			frist_bis: '2026-12-01',
+			fehlende_angaben: [],
+			positionen: [
+				{ schadensfall_id: 'f1', art: 'beschaedigt', titel: 'Mathe 7', betrag: 12, topf: 'land' }
+			],
+			ausleihen: []
+		});
+		vi.mocked(apiPost).mockReset();
+		vi.mocked(apiPost).mockResolvedValue(
+			antwort({ error: 'Forderung schon beschieden' }, false, 409)
+		);
+		const onclose = vi.fn();
+		const screen = render(BescheidDialog, { schuelerId: 's1', onclose, onErstellt: vi.fn() });
+
+		await screen.findByText('Mathe 7');
+		await fireEvent.click(screen.getByRole('button', { name: 'Bescheid erstellen' }));
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht erstellt'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Forderung schon beschieden');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(onclose).not.toHaveBeenCalled();
+
+		vi.mocked(apiPost).mockResolvedValue(antwort({ id: 'b1', referenznummer: '1' }));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
+		expect(apiPost).toHaveBeenCalledTimes(2);
 	});
 });

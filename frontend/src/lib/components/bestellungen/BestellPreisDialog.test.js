@@ -3,22 +3,34 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
-	apiPut: vi.fn()
+	apiClient: { put: vi.fn() }
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
-import { apiPut } from '../../apiFetch.js';
+import { apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import BestellPreisDialog from './BestellPreisDialog.svelte';
 
 const position = { id: 'pos-1', titel_name: 'Mathe 7', menge: 2, einzelpreis: 9.5 };
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPut = apiClient.put;
 
 // Der Preis laut Rechnung: Das Feld steht auf dem gespeicherten Preis, ein neuer Preis geht an die
 // Position dieser Bestellung, und ohne Änderung bleibt der Knopf gesperrt.
 describe('BestellPreisDialog', () => {
-	beforeEach(() => vi.clearAllMocks());
+	beforeEach(() => {
+		vi.clearAllMocks();
+		bestaetigungStore.antworten(null);
+		vi.mocked(apiPut).mockResolvedValue(antwort({ einzelpreis: 12.4, von: 9.5 }));
+	});
 
 	it('schickt den neuen Preis an die Position und lädt danach neu', async () => {
-		vi.mocked(apiPut).mockResolvedValueOnce({ einzelpreis: 12.4, von: 9.5 });
 		const onAktualisieren = vi.fn();
 		const onclose = vi.fn();
 		const screen = render(BestellPreisDialog, {
@@ -73,5 +85,30 @@ describe('BestellPreisDialog', () => {
 		await fireEvent.input(feld, { target: { value: '99999,99' } });
 		await fireEvent.click(knopf);
 		expect(apiPut, 'der höchste Preis geht durch').toHaveBeenCalledOnce();
+	});
+
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('nennt eine Ablehnung im Dialog „Nicht geändert“ und ändert auf Wunsch noch einmal', async () => {
+		vi.mocked(apiPut).mockResolvedValue(
+			antwort({ error: 'Bestellung ist abgeschlossen' }, false, 409)
+		);
+		const onclose = vi.fn();
+		const screen = render(BestellPreisDialog, {
+			props: { bestellungId: 'best-1', position, onclose, onAktualisieren: vi.fn() }
+		});
+		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Einzelpreis*'));
+		await fireEvent.input(feld, { target: { value: '12.4' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Preis ändern' }));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht geändert'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Bestellung ist abgeschlossen');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(onclose).not.toHaveBeenCalled();
+
+		vi.mocked(apiPut).mockResolvedValue(antwort({ einzelpreis: 12.4, von: 9.5 }));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
+		expect(apiPut).toHaveBeenCalledTimes(2);
 	});
 });

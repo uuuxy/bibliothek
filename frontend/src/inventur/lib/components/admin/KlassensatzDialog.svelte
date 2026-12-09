@@ -1,6 +1,6 @@
 <script>
-	import { apiFetch, leseApiFehler } from '../../../../lib/apiFetch.js';
-	import { snackbars } from '../../../../lib/stores/snackbars.svelte.js';
+	import { apiClient, leseApiFehler } from '../../../../lib/apiFetch.js';
+	import { erzeugeDialogAnfrage } from '../../../../lib/components/ui/dialogAnfrage.svelte.js';
 	import { vorauswahlAusGruppe } from './klassensatzVorauswahl.js';
 	import { erstelleTitelListe } from '../../titelListe.svelte.js';
 	import { onMount } from 'svelte';
@@ -87,27 +87,19 @@
 		}
 	}
 
+	const anfrage = erzeugeDialogAnfrage(() => isOpen);
 	async function speichereZuweisungen() {
 		if (gewaehlteKlassen.length === 0) return;
 		if (!initialGroup && gewaehlteKennungen.size === 0) return;
 
 		speichert = true;
+		const lauf = anfrage.beginne();
 		try {
 			const endpoint = initialGroup ? '/api/admin/class-books' : '/api/admin/class-books/add';
-			const payload = {
+			const res = await apiClient.post(endpoint, {
 				classNames: gewaehlteKlassen,
 				bookIds: Array.from(gewaehlteKennungen),
 				oldClassName: initialGroup ? initialGroup.className : undefined
-			};
-
-			const headers = /** @type {Record<string, string>} */ ({
-				'Content-Type': 'application/json'
-			});
-
-			const res = await apiFetch(endpoint, {
-				method: 'POST',
-				headers,
-				body: JSON.stringify(payload)
 			});
 
 			if (res.ok) {
@@ -115,13 +107,14 @@
 					classes: gewaehlteKlassen,
 					count: gewaehlteKennungen.size
 				});
-				onClose();
+				if (lauf.nochOffen()) onClose();
 			} else {
-				snackbars.addToast(await leseApiFehler(res, 'Zuweisung nicht gespeichert'), 'error');
+				const text = await leseApiFehler(res, 'Zuweisung nicht gespeichert');
+				lauf.scheitert(text, 'Nicht gespeichert', speichereZuweisungen);
 			}
-		} catch (e) {
-			console.error('Netzwerkfehler', e);
-			snackbars.addToast('Fehler beim Speichern der Zuweisung', 'error');
+		} catch {
+			const text = 'Netzwerkfehler beim Speichern der Zuweisung';
+			lauf.scheitert(text, 'Nicht gespeichert', speichereZuweisungen);
 		} finally {
 			speichert = false;
 		}

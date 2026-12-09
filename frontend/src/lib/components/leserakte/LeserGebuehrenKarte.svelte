@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
@@ -49,6 +50,7 @@
 		stornoVerlangt = false;
 	}
 
+	const anfrage = erzeugeDialogAnfrage(() => stornoFall !== null);
 	async function storniere() {
 		stornoVerlangt = true;
 		if (stornoGrund.trim() === '') {
@@ -56,25 +58,32 @@
 			document.getElementById('storno-grund')?.focus();
 			return;
 		}
-		erledige(`/api/schadensfaelle/${stornoFall.id}/storno`, 'Gebühr storniert');
+		const lauf = anfrage.beginne();
+		const url = `/api/schadensfaelle/${stornoFall.id}/storno`;
+		const scheitert = (/** @type {string} */ text) =>
+			lauf.scheitert(text, 'Nicht storniert', storniere);
+		if ((await erledige(url, 'Gebühr storniert', scheitert)) && lauf.nochOffen()) schliesseStorno();
 	}
 
-	async function erledige(url, erfolgsMeldung) {
+	/** Bezahlt meldet ein Scheitern mit der Snackbar, der Storno-Dialog in einem eigenen Dialog. */
+	async function erledige(
+		url,
+		erfolgsMeldung,
+		scheitert = (/** @type {string} */ text) => snackbars.addToast(text, 'error')
+	) {
 		laeuft = true;
 		try {
 			const res = await apiClient.post(url, stornoFall ? { grund: stornoGrund.trim() } : {});
-			if (res.ok) {
-				snackbars.addToast(erfolgsMeldung, 'success');
-			} else {
-				snackbars.addToast(await leseApiFehler(res, 'Aktion fehlgeschlagen'), 'error');
-			}
 			// Auch nach einem Fehler-STATUS neu laden (nur bei Netzwerkfehler nicht):
 			// 409 heisst am Mehrplatz-System "eine Kollegin war schneller" — die Akte
 			// muss danach den echten Zustand zeigen, nicht den veralteten Knopf.
-			schliesseStorno();
 			onChanged?.();
+			if (res.ok) snackbars.addToast(erfolgsMeldung, 'success');
+			else scheitert(await leseApiFehler(res, 'Aktion fehlgeschlagen'));
+			return res.ok;
 		} catch {
-			snackbars.addToast('Netzwerkfehler', 'error');
+			scheitert('Netzwerkfehler');
+			return false;
 		} finally {
 			laeuft = false;
 		}

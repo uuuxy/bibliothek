@@ -1,0 +1,53 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, fireEvent, waitFor } from '@testing-library/svelte';
+
+// importOriginal: Die Ablehnung des Servers liest das echte leseApiFehler.
+vi.mock('../../../../lib/apiFetch.js', async (original) => ({
+	.../** @type {any} */ (await original()),
+	apiFetch: vi.fn(async () => ({ ok: true, status: 200, json: async () => [] })),
+	apiClient: { post: vi.fn() }
+}));
+
+import { apiClient } from '../../../../lib/apiFetch.js';
+import { bestaetigungStore } from '../../../../lib/stores/bestaetigung.svelte.js';
+import KlassensatzDialog from './KlassensatzDialog.svelte';
+
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+
+// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+// appear in a basic dialog when the confirming action fails.“
+describe('Klassensatz: Scheitern beim Speichern', () => {
+	beforeEach(() => bestaetigungStore.antworten(null));
+
+	it('nennt eine Ablehnung im Dialog „Nicht gespeichert“ und speichert auf Wunsch noch einmal', async () => {
+		vi.mocked(apiClient.post).mockResolvedValue(antwort({ error: 'Klasse unbekannt' }, false, 400));
+		const onClose = vi.fn();
+		const onSaved = vi.fn();
+		const screen = render(KlassensatzDialog, {
+			props: {
+				vorhandeneGruppen: [],
+				initialGroup: { className: '5c', books: [{ id: 9 }] },
+				onClose,
+				onSaved
+			}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gespeichert'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Klasse unbekannt');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(onClose).not.toHaveBeenCalled();
+
+		vi.mocked(apiClient.post).mockResolvedValue(antwort({}));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+		expect(onSaved).toHaveBeenCalledTimes(1);
+		expect(apiClient.post).toHaveBeenCalledTimes(2);
+	});
+});

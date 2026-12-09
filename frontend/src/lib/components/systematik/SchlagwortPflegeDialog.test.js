@@ -1,15 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 
-vi.mock('../../apiFetch.js', () => ({
+// importOriginal: Die Ablehnung des Servers liest das echte leseApiFehler.
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
 	apiGet: vi.fn(async () => ({ zeilen: [] })),
-	apiPost: vi.fn(async () => ({})),
-	apiPut: vi.fn(async () => ({ wort: 'Neu' }))
+	apiClient: { post: vi.fn(), put: vi.fn() }
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
-import { apiGet, apiPost, apiPut } from '../../apiFetch.js';
+import { apiGet, apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import SchlagwortPflegeDialog from './SchlagwortPflegeDialog.svelte';
+
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPost = apiClient.post;
+const apiPut = apiClient.put;
 
 // Jede Art des Dialogs geht an ihre Tür: Umbenennen ändert das Wort, ein Verweis legt eine neue
 // Schreibweise an. Vertauscht, legte ein Umbenennen still einen Verweis an.
@@ -22,7 +34,12 @@ const dialog = (art) =>
 	});
 
 describe('SchlagwortPflegeDialog', () => {
-	beforeEach(() => vi.clearAllMocks());
+	beforeEach(() => {
+		vi.clearAllMocks();
+		bestaetigungStore.antworten(null);
+		vi.mocked(apiPost).mockResolvedValue(antwort({}));
+		vi.mocked(apiPut).mockResolvedValue(antwort({ wort: 'Neu' }));
+	});
 
 	// Eine unveränderte Schreibweise ist noch keine Wahl: gesperrt. Ein leeres Feld oder ein
 	// Ziel, das es nicht gibt, nennt beim Klick das Feld und geht an keine Tür.
@@ -209,5 +226,39 @@ describe('SchlagwortPflegeDialog', () => {
 			})
 		);
 		expect(apiPut).not.toHaveBeenCalled();
+	});
+
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('nennt eine Ablehnung im Dialog „Nicht umbenannt“ und benennt auf Wunsch noch einmal um', async () => {
+		vi.mocked(apiPut).mockResolvedValue(antwort({ error: 'Das Wort gibt es schon' }, false, 409));
+		const onclose = vi.fn();
+		const { getByLabelText, getByRole } = render(SchlagwortPflegeDialog, {
+			auftrag: { art: 'umbenennen', zeile: { id: 's1', wort: 'Alt', titel: 3, verweise: [] } },
+			onclose,
+			onfertig: async () => {}
+		});
+		await fireEvent.input(getByLabelText('Neue Schreibweise*'), { target: { value: 'Neu' } });
+		await fireEvent.click(getByRole('button', { name: 'Umbenennen' }));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht umbenannt'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Das Wort gibt es schon');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(onclose).not.toHaveBeenCalled();
+
+		vi.mocked(apiPut).mockResolvedValue(antwort({ wort: 'Neu' }));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
+		expect(apiPut).toHaveBeenCalledTimes(2);
+	});
+
+	it('nennt ohne Netz den Netzwerkfehler im Dialog „Nicht angelegt“', async () => {
+		vi.mocked(apiPost).mockRejectedValue(new TypeError('Failed to fetch'));
+		const { getByLabelText, getByRole } = dialog('verweis');
+		await fireEvent.input(getByLabelText('Schreibweise*'), { target: { value: 'Ald' } });
+		await fireEvent.click(getByRole('button', { name: 'Verweis anlegen' }));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht angelegt'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Netzwerkfehler beim Speichern');
 	});
 });

@@ -3,13 +3,13 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte';
 import LeserGebuehrenKarte from './LeserGebuehrenKarte.svelte';
 import { apiClient } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 
-// apiGet/apiPost: der Bescheid-Dialog importiert sie; er öffnet in diesen Tests nie.
+// apiGet: der Bescheid-Dialog lädt damit; er öffnet in diesen Tests nie.
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiClient: { post: vi.fn() },
-	apiGet: vi.fn(),
-	apiPost: vi.fn()
+	apiGet: vi.fn()
 }));
 
 /**
@@ -94,6 +94,39 @@ describe('LeserGebuehrenKarte', () => {
 		expect(onChanged).toHaveBeenCalled();
 		// Modal zu, Grund geleert — beim nächsten Fall darf nichts vorausgefüllt sein.
 		expect(screen.queryByLabelText(/Stornierungsgrund/)).toBeNull();
+	});
+
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('nennt eine Ablehnung des Stornos im Dialog „Nicht storniert“ und lässt den Grund stehen', async () => {
+		bestaetigungStore.antworten(null);
+		vi.mocked(apiClient.post).mockResolvedValue(
+			serverAntwort(409, { error: 'Schadensfall wurde bereits bezahlt oder storniert' })
+		);
+		const onChanged = vi.fn();
+		const screen = render(LeserGebuehrenKarte, {
+			props: { gebuehren: [OFFEN], darfBearbeiten: true, onChanged }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: /^Stornieren$/ }));
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText(/Stornierungsgrund/));
+		await fireEvent.input(feld, { target: { value: 'Kulanz' } });
+		const knoepfe = screen.getAllByRole('button', { name: /Stornieren/ });
+		await fireEvent.click(/** @type {HTMLElement} */ (knoepfe.find((b) => b.closest('.fixed'))));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht storniert'));
+		expect(bestaetigungStore.anfrage?.text).toBe(
+			'Schadensfall wurde bereits bezahlt oder storniert'
+		);
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(onChanged).toHaveBeenCalled();
+		expect(feld.value).toBe('Kulanz');
+
+		vi.mocked(apiClient.post).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({}) })
+		);
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(screen.queryByLabelText(/Stornierungsgrund/)).toBeNull());
+		expect(apiClient.post).toHaveBeenCalledTimes(2);
 	});
 
 	it('Bezahlt schickt keinen Body-Betrag — der kommt aus der Datenbank', async () => {

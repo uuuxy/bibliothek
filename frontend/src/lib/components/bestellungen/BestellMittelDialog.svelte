@@ -17,8 +17,9 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import Radio from '../ui/Radio.svelte';
-	import { apiPut } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { MITTEL, MITTEL_REIHENFOLGE, mittelBeschriftung } from './mittel.js';
 
 	/**
@@ -54,6 +55,7 @@
 	const gesperrt = $derived(unveraendert || sendet);
 	const grundFehlt = $derived(verlangt && grund.trim() === '');
 
+	const anfrage = erzeugeDialogAnfrage(() => open);
 	async function speichern() {
 		if (gesperrt) return;
 		verlangt = true;
@@ -63,16 +65,22 @@
 			return;
 		}
 		sendet = true;
+		const lauf = anfrage.beginne();
 		try {
-			await apiPut(`/api/bestellungen/${bestellungId}/mittel`, {
+			const res = await apiClient.put(`/api/bestellungen/${bestellungId}/mittel`, {
 				mittel: gewaehlt,
 				grund: grund.trim()
 			});
+			if (!res.ok) {
+				const text = await leseApiFehler(res, 'Fehler beim Ändern des Topfs');
+				lauf.scheitert(text, 'Nicht geändert', speichern);
+				return;
+			}
 			snackbars.addToast(`Topf geändert: ${mittelBeschriftung(gewaehlt)}`, 'success');
 			await onAktualisieren();
-			onclose();
+			if (lauf.nochOffen()) onclose();
 		} catch {
-			/* apiFetch zeigt den Fehler-Toast */
+			lauf.scheitert('Netzwerkfehler beim Ändern des Topfs', 'Nicht geändert', speichern);
 		} finally {
 			sendet = false;
 		}

@@ -8,7 +8,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
-	import { apiPost, apiPut } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { signaturMitKuerzel } from '../../utils/signaturen.js';
 
@@ -49,13 +49,20 @@
 		if (!auftrag) return;
 		const daten = { signatur: benennen?.signatur ?? kuerzel.trim(), name: name.trim() };
 		const lauf = anfrage.beginne();
+		const titel = benennen ? 'Nicht gespeichert' : 'Nicht angelegt';
 		sendet = true;
 		try {
-			await (benennen ? apiPut : apiPost)('/api/signaturen', daten);
+			const res = benennen
+				? await apiClient.put('/api/signaturen', daten)
+				: await apiClient.post('/api/signaturen', daten);
+			if (!res.ok) {
+				lauf.scheitert(await leseApiFehler(res, 'Fehler beim Speichern'), titel, speichern);
+				return;
+			}
 			snackbars.addToast(benennen ? 'Name gespeichert' : 'Signatur angelegt', 'success');
 			if (lauf.nochOffen()) onfertig(daten.signatur);
 		} catch {
-			/* apiFetch zeigt die Meldung; der Dialog bleibt offen. */
+			lauf.scheitert('Netzwerkfehler beim Speichern', titel, speichern);
 		} finally {
 			sendet = false;
 		}

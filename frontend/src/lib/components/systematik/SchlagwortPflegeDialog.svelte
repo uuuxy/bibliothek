@@ -9,8 +9,8 @@
 	 * vorhandenes anderes Wort trifft — ein neues Wort anzulegen ist Umbenennen, nicht
 	 * Zusammenführen. Die Vorschläge sucht der Dialog selbst am Server, mit derselben Suche
 	 * wie die Pflegeseite (schlagwortPflegeListe.svelte.js), damit er auch ein Ziel jenseits
-	 * der Zeilen der Seite findet. Fehler des Servers (409 „gibt es schon", Regel verletzt)
-	 * zeigt apiFetch als Meldung mit seinem Satz; der Dialog bleibt dann offen.
+	 * der Zeilen der Seite findet. Einen Fehler des Servers (409 „gibt es schon", Regel verletzt)
+	 * nennt ein eigener Dialog mit seinem Satz und „Erneut versuchen“; dieser bleibt dann offen.
 	 *
 	 * Umbenennen und Zusammenführen fragen mit einem Kästchen, ob die alte Schreibweise als
 	 * Verweis stehen bleibt, vorbelegt mit ja:
@@ -22,8 +22,9 @@
 	 * @prop {() => void} onclose
 	 * @prop {() => Promise<void>} onfertig - lädt die Liste neu.
 	 */
-	import { apiPost, apiPut } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import EingabeDialog from '../ui/EingabeDialog.svelte';
 	import VorschlagFeld from '../ui/VorschlagFeld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
@@ -113,37 +114,58 @@
 					: 'Kein Schlagwort mit dieser Schreibweise, bitte eines aus der Liste wählen'
 	);
 
+	const anfrage = erzeugeDialogAnfrage(() => auftrag !== null);
 	async function ausfuehren() {
 		if (!auftrag || laeuft || !gueltig) return;
 		const { art, zeile } = auftrag;
+		const titel =
+			art === 'umbenennen'
+				? 'Nicht umbenannt'
+				: art === 'verweis'
+					? 'Nicht angelegt'
+					: 'Nicht zusammengeführt';
 		laeuft = true;
+		const lauf = anfrage.beginne();
+		// Die Antwort als Daten; eine Ablehnung hält ihren Satz für den Dialog „Nicht …“ fest.
+		let abgelehnt = '';
+		const daten = async (/** @type {Promise<Response>} */ antwort) => {
+			const res = await antwort;
+			if (res.ok) return res.json().catch(() => null);
+			abgelehnt = await leseApiFehler(res, 'Fehler beim Speichern');
+			throw new Error(abgelehnt);
+		};
 		try {
 			if (art === 'umbenennen') {
-				const r = await apiPut(`/api/schlagworte/${zeile.id}/wort`, {
-					wort: neu,
-					alte_als_verweis: wahl && behalten
-				});
+				const r = await daten(
+					apiClient.put(`/api/schlagworte/${zeile.id}/wort`, {
+						wort: neu,
+						alte_als_verweis: wahl && behalten
+					})
+				);
 				const rest = r?.verweise ? `„${zeile.wort}“ bleibt als Verweis` : '';
 				snackbars.addToast(verbindeSaetze(`Umbenannt in „${r?.wort ?? neu}“`, rest), 'success');
 			} else if (art === 'zusammenfuehren' && ziel) {
-				const r = await apiPost(`/api/schlagworte/${zeile.id}/zusammenfuehren`, {
-					ziel_id: ziel.id,
-					alte_als_verweis: behalten
-				});
+				const r = await daten(
+					apiClient.post(`/api/schlagworte/${zeile.id}/zusammenfuehren`, {
+						ziel_id: ziel.id,
+						alte_als_verweis: behalten
+					})
+				);
 				snackbars.addToast(
 					`Zusammengeführt: ${r?.titel ?? 0} Titel ${r?.titel === 1 ? 'trägt' : 'tragen'} jetzt „${ziel.wort}“`,
 					'success'
 				);
 			} else {
-				await apiPost('/api/schlagworte/verweise', { wort: neu, ziel_id: zeile.id });
+				await daten(apiClient.post('/api/schlagworte/verweise', { wort: neu, ziel_id: zeile.id }));
 				snackbars.addToast(`„${neu}“ verweist jetzt auf „${zeile.wort}“`, 'success');
 			}
 		} catch {
-			return; // Meldung kam bereits aus apiFetch; der Dialog bleibt offen.
+			lauf.scheitert(abgelehnt || 'Netzwerkfehler beim Speichern', titel, ausfuehren);
+			return;
 		} finally {
 			laeuft = false;
 		}
-		onclose();
+		if (lauf.nochOffen()) onclose();
 		await onfertig();
 	}
 </script>
