@@ -848,7 +848,9 @@ nachtragen, ändern lässt sie sich nur in „Benutzer & Rechte" (`internal/api/
 
 **Lehnt der Server beim Anlegen eines Lesers eine Angabe ab, steht sein Satz an ihrem Feld** wie
 bei den Konten (§12.2): eine ungültige, fremde oder schon vergebene Schul-E-Mail, eine vergebene
-Ausweisnummer oder die Nummer eines Buchs, Klasse und Geburtsdatum (`feld` in der Antwort). Was
+Ausweisnummer oder die Nummer eines Buchs, Klasse und Geburtsdatum (`feld` in der Antwort).
+Wechselt die Art danach zu einer ohne Zugang, ist die Schul-E-Mail gesperrt und geht nicht mit;
+dann steht an ihrem Feld der Hinweis statt des Satzes. Was
 fehlt, steht nach „Speichern“ an jedem Feld auf einmal. Ein Doppeleintrag (beim Schüler Name und
 Geburtsdatum, beim Kollegium der Name) betrifft kein Feld allein; ihn meldet wie jeden anderen
 Fehler der Dialog „Nicht angelegt“ mit „Erneut versuchen“.
