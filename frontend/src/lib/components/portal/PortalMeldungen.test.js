@@ -48,7 +48,7 @@ describe('PortalMeldungen', () => {
 		expect(within(offen).getByText('Klasse 8G3')).toBeTruthy();
 		expect(within(offen).getByText('Offen')).toBeTruthy();
 		expect(within(erledigt).getByText('Wunsch: Natura 2')).toBeTruthy();
-		expect(within(erledigt).getByText(/· Bibliothek: „liegt bereit"/)).toBeTruthy();
+		expect(within(erledigt).getByText(/· Bibliothek: „liegt bereit“/)).toBeTruthy();
 		expect(within(erledigt).getByText('Erledigt')).toBeTruthy();
 		/** @param {HTMLElement} li */
 		const stand = (li) => li.querySelector('[data-chip]')?.className;

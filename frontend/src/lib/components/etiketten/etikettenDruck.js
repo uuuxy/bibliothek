@@ -39,7 +39,7 @@ async function vermerkeGedruckt(gedruckt) {
 	}
 	if (!grund) return;
 	snackbars.addToast(
-		`Nicht als gedruckt vermerkt: ${grund.replace(/\.$/, '')}. Die Etiketten stehen weiter unter „Fehlende Etiketten".`,
+		`Nicht als gedruckt vermerkt: ${grund.replace(/\.$/, '')}. Die Etiketten stehen weiter unter „Fehlende Etiketten“.`,
 		'warning'
 	);
 }

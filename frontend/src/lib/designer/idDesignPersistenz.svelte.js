@@ -184,7 +184,7 @@ export function erzeugeDesignAblage() {
 		async vorlageAnwenden(kennung) {
 			const name = AUSWEIS_VORLAGEN.find((v) => v.value === kennung)?.label ?? kennung;
 			const ok = await bestaetigen({
-				titel: `Design-Vorlage „${name}" anwenden?`,
+				titel: `Design-Vorlage „${name}“ anwenden?`,
 				text:
 					'Vorder- und Rückseite werden ersetzt; eigene Anpassungen gehen verloren, ' +
 					'auch für die anderen Arbeitsplätze, da das Design zentral gespeichert wird',

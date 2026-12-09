@@ -30,9 +30,9 @@ const MATHE8 = { id: 'ex-8', titel: 'Mathe 8' };
 const IDA = { id: 'ida', vorname: 'Ida', art: 'schueler' };
 
 const SATZ_AUFLAGEN =
-	'„Mathe 7" ist 4. Aufl. · 2023, eine andere Auflage als in der 07B: 12 Kinder haben 3. Aufl. · 2019';
+	'„Mathe 7“ ist 4. Aufl. · 2023, eine andere Auflage als in der 07B: 12 Kinder haben 3. Aufl. · 2019';
 const SATZ_KLASSE =
-	'„Mathe 7" hat sonst niemand in der 08G1. 19 von 28 Kindern haben ihre Schulbücher schon.';
+	'„Mathe 7“ hat sonst niemand in der 08G1. 19 von 28 Kindern haben ihre Schulbücher schon.';
 
 /** @type {ReturnType<typeof erzeugeOmniboxStore>[]} */
 const stores = [];
@@ -87,7 +87,7 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 			doppelt_hinweis: true,
 			klassen_hinweis: KLASSE
 		});
-		expect(texte(store)).toEqual(['Ida hat „Mathe 7" jetzt zweimal', SATZ_KLASSE]);
+		expect(texte(store)).toEqual(['Ida hat „Mathe 7“ jetzt zweimal', SATZ_KLASSE]);
 	});
 
 	// Beim Bücherstapel kommt der nächste Scan nach einer Sekunde: Die Zeile muss ihn überstehen,
@@ -102,7 +102,7 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 			book: { id: 'ex-8b', titel: 'Mathe 8' },
 			doppelt_hinweis: true
 		});
-		expect(texte(store)).toEqual([SATZ_KLASSE, 'Ida hat „Mathe 8" jetzt zweimal']);
+		expect(texte(store)).toEqual([SATZ_KLASSE, 'Ida hat „Mathe 8“ jetzt zweimal']);
 	});
 
 	it('nimmt die Zeile weg, wenn das Buch zurückkommt', async () => {
@@ -110,7 +110,7 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 		await scanne(store, { type: 'ausleihe', book: MATHE7, klassen_hinweis: KLASSE });
 		await scanne(store, { type: 'ausleihe', book: MATHE8, doppelt_hinweis: true });
 		await scanne(store, { type: 'rueckgabe', book: MATHE7 });
-		expect(texte(store)).toEqual(['Ida hat „Mathe 8" jetzt zweimal']);
+		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt zweimal']);
 	});
 
 	it('leert sich, wenn ein anderer Leser kommt, nicht beim selben', async () => {

@@ -112,8 +112,8 @@ var protokollAngaben = []ProtokollAngabe{
 // keine Map: Eine Map mit dem Schlüssel schueler_id hält die Ratsche der Tilgung für einen
 // Protokolleintrag.
 var protokollOhneAngabe = []struct{ Schluessel, Grund string }{
-	{"schueler_id", "Kennung des Lesers; sie steht als „Interne ID\" bei den Stammdaten"},
-	{"ziel_id", "Kennung des Zugangskontos; sie steht als „Interne ID\" beim Konto"},
+	{"schueler_id", "Kennung des Lesers; sie steht als „Interne ID“ bei den Stammdaten"},
+	{"ziel_id", "Kennung des Zugangskontos; sie steht als „Interne ID“ beim Konto"},
 	{"id", "Kennung der Zeile im Abbild eines Datensatzes"},
 	{"aufgeloest_id", "Kennung der zusammengeführten, danach gelöschten Leserzeile"},
 	{"exemplar_id", "Kennung des Exemplars; das Blatt nennt Titel und Buchnummer"},

@@ -91,7 +91,7 @@
 			aktiven Admin-Konten. Ein Alarm, der niemanden erreicht, ist keiner.
 		</p>
 		<p>
-			Mit „Auch Warnungen mailen" nennt die Mail zusätzlich die Warnungen: im Log, in der
+			Mit „Auch Warnungen mailen“ nennt die Mail zusätzlich die Warnungen: im Log, in der
 			Betriebsbereitschaft, einen abgewiesenen LUSD-Abgleich und das Ergebnis der Littera-Übernahme
 		</p>
 	{/snippet}

@@ -81,5 +81,5 @@ export function auflagenHinweisText(h, titel) {
 				`${a.kinder} ${a.kinder === 1 ? 'Kind hat' : 'Kinder haben'} ${auflagenBeschriftung(a)}`
 		)
 		.join(', ');
-	return `„${titel}" ist ${auflagenBeschriftung(h)}, eine andere Auflage als in der ${h.klasse}: ${andere}`;
+	return `„${titel}“ ist ${auflagenBeschriftung(h)}, eine andere Auflage als in der ${h.klasse}: ${andere}`;
 }

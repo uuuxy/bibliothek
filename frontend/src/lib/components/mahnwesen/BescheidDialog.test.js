@@ -149,7 +149,7 @@ describe('BescheidDialog: fehlende Angaben', () => {
 		[['manage_claims'], 'Eintragen braucht das Recht „Schule und Ausleihregeln einstellen“'],
 		[
 			['manage_claims', 'manage_school_settings'],
-			'Einzutragen in den Einstellungen unter „Schadensersatz"'
+			'Einzutragen in den Einstellungen unter „Schadensersatz“'
 		]
 	])('mit %j steht da: %s', async (permissions, satz) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });

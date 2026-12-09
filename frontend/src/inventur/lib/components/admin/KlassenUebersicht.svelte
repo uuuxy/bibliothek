@@ -158,7 +158,7 @@
 			<SuchZustand
 				symbol="menu_book"
 				titel="Keine Klasse gefunden"
-				hinweis={`Zu „${klassenSuche}" gibt es keinen Klassensatz. Suchfeld leeren zeigt wieder alle.`}
+				hinweis={`Zu „${klassenSuche}“ gibt es keinen Klassensatz. Suchfeld leeren zeigt wieder alle.`}
 			/>
 		{:else}
 			<SuchZustand

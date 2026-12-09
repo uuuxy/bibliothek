@@ -65,7 +65,7 @@ func (t *Tueren) erstelleBescheid(w http.ResponseWriter, r *http.Request, besche
 	// Ohne die Pflichtangaben entsteht kein Bescheid: Ein Brief ohne Referenznummer
 	// oder ohne Aufsichtsbehörde ist keiner, und die Nummer wäre verbraucht.
 	if fehlt := angaben.FehlendeAngaben(schule); len(fehlt) > 0 {
-		meldung := fmt.Sprintf("Es fehlen Angaben für den Bescheid: %s. Bitte in den Einstellungen unter „Schadensersatz\" eintragen.",
+		meldung := fmt.Sprintf("Es fehlen Angaben für den Bescheid: %s. Bitte in den Einstellungen unter „Schadensersatz“ eintragen.",
 			strings.Join(fehlt, ", "))
 		return apierrors.Conflict(meldung, errors.New("bescheid-angaben unvollständig"))
 	}

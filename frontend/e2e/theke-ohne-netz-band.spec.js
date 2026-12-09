@@ -139,7 +139,7 @@ test('Ohne Netz: alle Buchformen und zwei Ausweise im Band, keine Sperre, danach
 		for (const [scan, nummer] of reihe) {
 			await scanne(page, scan);
 			if (nummer === '') {
-				await expect(page.getByText(`Ohne Netz gemerkt: Ausweis „${scan}"`)).toBeVisible();
+				await expect(page.getByText(`Ohne Netz gemerkt: Ausweis „${scan}“`)).toBeVisible();
 			} else {
 				abgelegt++;
 				await expect.poll(() => warteschlange(page).then((q) => q.length)).toBe(abgelegt);

@@ -307,6 +307,9 @@ dieser Grenze trägt das Feld in Go den deutschen Namen und sein Tag den Namen d
   steht er für einen fehlenden Wert. `pruefung/nebenzeichen_ratsche_test.go` hält es für die Texte
   des Servers, `frontend-hygiene-satzzeichen.test.js` für die der Oberfläche, auch für Teile, die
   klein beginnen; Fehlertexte und Log bleiben außen vor.
+- Ein Zitat steht in deutschen Anführungszeichen („Gebühren & Schäden“); ein gerades `"` schließt
+  keins. M3 (Content design, Grammar and punctuation) regelt die Form nicht. Beide Prüfungen oben
+  halten es mit denselben Fällen.
 - Einen Fehler aus einer tieferen Schicht oder einer fremden Bibliothek gibt die Tür nicht als
   Meldung weiter, auch nicht mit `err.Error()`: Sein Text beginnt klein und ist oft englisch
   (`unexpected EOF`). Die Tür erkennt ihn am Wert und setzt ihren Satz; `tuer.LeseAnfrage` tut

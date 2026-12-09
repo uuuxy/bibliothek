@@ -103,7 +103,7 @@ func (p *Postausgang) IstKonfiguriert(ctx context.Context) bool {
 		// Ohne die Zeile meldete der Mahnlauf nach einem Wechsel des Schlüssels nur „SMTP nicht
 		// konfiguriert", während Host, Port und Benutzer stimmen, und der Admin suchte an der
 		// falschen Stelle.
-		slog.Error("SMTP-Konfiguration nicht lesbar — Versand wird als „nicht konfiguriert\" behandelt",
+		slog.Error("SMTP-Konfiguration nicht lesbar — Versand wird als „nicht konfiguriert“ behandelt",
 			"fehler", err)
 		return false
 	}

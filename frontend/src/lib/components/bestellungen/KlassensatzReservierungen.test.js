@@ -29,7 +29,7 @@ describe('KlassensatzReservierungen', () => {
 		vi.mocked(apiFetch).mockReset();
 	});
 
-	it('unterscheidet „niemand wartet" von „nicht geladen"', async () => {
+	it('unterscheidet „niemand wartet“ von „nicht geladen“', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: false,
@@ -101,7 +101,7 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 	});
 
 	// Die Notiz steht in der Bereit-Mail und danach in „Zuletzt bereitgestellt".
-	it('schickt die Notiz mit und zeigt sie in „Zuletzt bereitgestellt"', async () => {
+	it('schickt die Notiz mit und zeigt sie in „Zuletzt bereitgestellt“', async () => {
 		vi.mocked(apiFetch).mockReset();
 		vi.mocked(apiFetch).mockImplementation(
 			/** @type {any} */ (
@@ -123,10 +123,10 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		expect(JSON.parse(/** @type {any} */ (ruf?.[1]).body)).toEqual({ notiz: ' 24 von 25 ' });
 		// Die Zeile wandert in den zugeklappten Abschnitt; die Zahl daran steigt.
 		const aufklappen = await screen.findByRole('button', { name: 'Zuletzt bereitgestellt: 1' });
-		expect(screen.queryByText(/Notiz: „24 von 25"/)).toBeNull();
+		expect(screen.queryByText(/Notiz: „24 von 25“/)).toBeNull();
 		await fireEvent.click(aufklappen);
 		expect(aufklappen.getAttribute('aria-expanded')).toBe('true');
-		expect(await screen.findByText(/Notiz: „24 von 25"/)).toBeTruthy();
+		expect(await screen.findByText(/Notiz: „24 von 25“/)).toBeTruthy();
 	});
 
 	// „Zuletzt bereitgestellt“ nennt das zuletzt Bereitgestellte zuerst, wie der Server nach dem
@@ -200,7 +200,7 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		expect(screen.queryByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeNull();
 	});
 
-	it('schließt die Rückfrage mit „Abbrechen", ohne etwas zu schicken', async () => {
+	it('schließt die Rückfrage mit „Abbrechen“, ohne etwas zu schicken', async () => {
 		vi.mocked(apiFetch).mockReset();
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({ ok: true, status: 200, json: async () => [ZEILE] })
@@ -341,7 +341,7 @@ describe('KlassensatzReservierungen: das Buch der Reservierung', () => {
 
 	it('nennt an der offenen Klasse, Person, Tag, Zitat, Bestand und Menge', async () => {
 		const { text } = await zeile({ notiz: 'bitte bis Montag' });
-		expect(text).toContain('Klasse 07A · A. Beispiel · 01.12.2026 · „bitte bis Montag"');
+		expect(text).toContain('Klasse 07A · A. Beispiel · 01.12.2026 · „bitte bis Montag“');
 		expect(text).toContain('30 verfügbar');
 		expect(text).toMatch(/25 ?Exemplare/);
 	});
@@ -353,7 +353,7 @@ describe('KlassensatzReservierungen: das Buch der Reservierung', () => {
 			erledigt_am: '02.12.2026',
 			erledigt_notiz: '24 von 25'
 		});
-		expect(text).toContain('Klasse 07A · A. Beispiel · 02.12.2026 · Notiz: „24 von 25"');
+		expect(text).toContain('Klasse 07A · A. Beispiel · 02.12.2026 · Notiz: „24 von 25“');
 		expect(text).toMatch(/1 ?Exemplar$/);
 		expect(within(li).queryByRole('button', { name: 'Bereitstellen' })).toBeNull();
 	});
@@ -420,7 +420,7 @@ describe('KlassensatzReservierungen: Liste drucken', () => {
 		expect(fenster.print).toHaveBeenCalledTimes(1);
 	});
 
-	it('sperrt „Liste drucken", solange niemand wartet', async () => {
+	it('sperrt „Liste drucken“, solange niemand wartet', async () => {
 		const screen = zeige([ERLEDIGT]);
 		await screen.findByText('Keine offenen Klassensatz-Reservierungen');
 		expect(screen.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);

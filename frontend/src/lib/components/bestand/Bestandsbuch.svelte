@@ -190,7 +190,7 @@
 		<!-- Der Satz erklärt die Liste „ohne Zuordnung"; ist sie nicht zu sehen, erklärt er nichts. -->
 		{#if gezeigt.some((a) => a.topf === '' && a.zeilen.length > 0)}
 			<p class="text-sm text-on-surface-variant border-t border-outline-variant pt-3">
-				Zu den Exemplaren unter „ohne Zuordnung" ist keine Bestellung hinterlegt: Altbestand,
+				Zu den Exemplaren unter „ohne Zuordnung“ ist keine Bestellung hinterlegt: Altbestand,
 				Handanlage oder Bestandskorrektur. Aus welchen Mitteln sie bezahlt wurden, ist deshalb nicht
 				belegt, und ihr Zugangsdatum ist der Tag, an dem sie im Programm angelegt wurden.
 			</p>

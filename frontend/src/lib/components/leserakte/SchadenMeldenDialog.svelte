@@ -121,14 +121,14 @@
 					ist Sache der Schulleitung, nicht der Bücherei.
 				{:else if geraet}
 					Die Ausleihe wird beendet, das Gerät steht danach als {geraetZustand} in der Geräteverwaltung
-					und ist nicht ausleihbar. Die Forderung steht danach unter „Gebühren &amp; Schäden" und wird
+					und ist nicht ausleihbar. Die Forderung steht danach unter „Gebühren &amp; Schäden“ und wird
 					dort bezahlt; einen Bescheid gibt es für Geräte nicht.
 				{:else if ohneForderung}
 					Die Ausleihe wird beendet und das Exemplar ausgesondert. Eine Forderung entsteht nicht:
 					Ersatz von einer Lehrkraft zu verlangen ist Sache der Schulleitung, nicht der Bücherei.
 				{:else}
 					Die Ausleihe wird beendet und eine Forderung angelegt; sie steht danach unter „Gebühren
-					&amp; Schäden" und im Mahnwesen unter „Schadensersatz". Der Bescheid an die Eltern ist der
+					&amp; Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Bescheid an die Eltern ist der
 					nächste, eigene Schritt.
 				{/if}
 			</p>

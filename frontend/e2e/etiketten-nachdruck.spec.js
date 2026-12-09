@@ -83,7 +83,7 @@ test('Nach dem Druck sind die Exemplare als gedruckt vermerkt', async ({ page, c
 	// Und damit ist das Exemplar aus der Liste verschwunden.
 	await page.getByRole('tab', { name: /Fehlende Etiketten/ }).click();
 	await page.getByLabel('Exemplare filtern').fill(`E2E-VER-${s}`);
-	await expect(page.getByText(`Kein Exemplar ohne Etikett passt zu „E2E-VER-${s}"`)).toBeVisible();
+	await expect(page.getByText(`Kein Exemplar ohne Etikett passt zu „E2E-VER-${s}“`)).toBeVisible();
 });
 
 // Die Verbindung, die vorher fehlte: Der Bedarf entsteht im Bestellwesen ("30 Bücher sind

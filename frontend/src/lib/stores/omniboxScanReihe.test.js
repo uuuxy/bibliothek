@@ -208,7 +208,7 @@ describe('Scan während der laufenden Buchung', () => {
 		theke.aktiverLeser = null;
 		buch.beantworte(antwort({ type: 'ausleihe', book: BUCH, student: MIA }));
 		await laeuft;
-		expect(snackbars.addToast).toHaveBeenCalledWith('„Natura 2" ausgeliehen an Mia', 'success');
+		expect(snackbars.addToast).toHaveBeenCalledWith('„Natura 2“ ausgeliehen an Mia', 'success');
 	});
 
 	it('bleibt eine Reihe, auch wenn die Theke währenddessen neu geöffnet wird', async () => {
@@ -758,7 +758,7 @@ describe('Bei Ungespeichertem in der Akte', () => {
 // Mit Person läse der Server ein inzwischen freies Buch als Ausleihe an sie. So ging es beim
 // Doppelklick, wenn der erste Klick schon gebucht war, und bei einer Akte, die nicht nachgeladen
 // war, nachdem ein anderer Platz das Buch zurückgenommen hatte.
-describe('„Buch zurückgeben" aus der Akte', () => {
+describe('„Buch zurückgeben“ aus der Akte', () => {
 	it('schickt den geladenen Leser nicht mit, auch beim zweiten Klick', async () => {
 		const theke = neueTheke();
 		theke.aktiverLeser = MIA;

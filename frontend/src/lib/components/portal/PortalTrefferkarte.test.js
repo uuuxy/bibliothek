@@ -47,7 +47,7 @@ describe('PortalTrefferkarte', () => {
 	it('nennt den Zulauf auch, wenn im Haus gerade nichts frei ist', () => {
 		const s = aufbau({ gesamt: 10, verfuegbar: 0, im_zulauf: 20 });
 
-		expect(s.getByText('nicht verfügbar (10 im Bestand)')).toBeTruthy();
+		expect(s.getByText('nicht verfügbar, 10 im Bestand')).toBeTruthy();
 		expect(s.getByText('20 bestellt')).toBeTruthy();
 	});
 

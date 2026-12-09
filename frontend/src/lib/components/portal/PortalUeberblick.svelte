@@ -66,7 +66,7 @@
 						coverUrl={r.cover_url}
 						isbn={r.isbn}
 						klasse={r.klasse}
-						neben={r.erledigt_notiz ? `Bibliothek: „${r.erledigt_notiz}"` : ''}
+						neben={r.erledigt_notiz ? `Bibliothek: „${r.erledigt_notiz}“` : ''}
 						chip={{ text: r.erledigt_am ? `bereit · ${r.erledigt_am}` : 'bereit', ton: 'erfolg' }}
 					/>
 				{/each}

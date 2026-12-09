@@ -33,7 +33,7 @@ describe('AnliegenListe', () => {
 		vi.mocked(apiFetch).mockReset();
 	});
 
-	it('unterscheidet „nichts zu tun" von „nicht geladen"', async () => {
+	it('unterscheidet „nichts zu tun“ von „nicht geladen“', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: false,
@@ -194,7 +194,7 @@ describe('AnliegenListe: das Buch der Meldung', () => {
 	it('nennt Klasse, Person, Tag und was nicht stimmt', async () => {
 		const [zeile] = await liste({ kommentar: 'falsche Auflage' });
 		expect(zeile.textContent?.replace(/\s+/g, ' ')).toContain(
-			'Klasse 8G3 · A. Beispiel · 01.12.2026 · „falsche Auflage"'
+			'Klasse 8G3 · A. Beispiel · 01.12.2026 · „falsche Auflage“'
 		);
 	});
 
@@ -353,7 +353,7 @@ describe('AnliegenListe: Liste drucken', () => {
 		expect(html.indexOf('Neue Meldung')).toBeLessThan(html.indexOf('Alter Wunsch'));
 	});
 
-	it('sperrt „Liste drucken", wenn nichts offen ist', async () => {
+	it('sperrt „Liste drucken“, wenn nichts offen ist', async () => {
 		const s = zeige([]);
 		await s.findByText('Keine offenen Meldungen');
 		expect(s.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);

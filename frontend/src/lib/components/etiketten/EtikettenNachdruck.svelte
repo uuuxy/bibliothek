@@ -255,11 +255,11 @@
 	{:else if offen.length === 0}
 		<div class="py-16 text-center text-on-surface-variant">
 			{#if suche.trim() && status === 'erledigt'}
-				Kein erledigtes Exemplar passt zu „{suche.trim()}"
+				Kein erledigtes Exemplar passt zu „{suche.trim()}“
 			{:else if suche.trim() && status === 'alle'}
-				Kein Exemplar passt zu „{suche.trim()}"
+				Kein Exemplar passt zu „{suche.trim()}“
 			{:else if suche.trim()}
-				Kein Exemplar ohne Etikett passt zu „{suche.trim()}"
+				Kein Exemplar ohne Etikett passt zu „{suche.trim()}“
 			{:else if status === 'erledigt'}
 				Noch kein Exemplar als erledigt vermerkt
 			{:else if status === 'alle'}

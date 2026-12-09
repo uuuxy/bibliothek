@@ -114,7 +114,7 @@ describe('druckeBogen', () => {
 		expect(fenster?.location.replace).toHaveBeenCalledWith('blob:probe');
 		expect(snackbars.addToast).toHaveBeenCalledWith(
 			expect.stringMatching(
-				/^Nicht als gedruckt vermerkt: (Die Datenbank antwortet nicht|Keine Verbindung zum Server)\. Die Etiketten stehen weiter unter „Fehlende Etiketten"\.$/
+				/^Nicht als gedruckt vermerkt: (Die Datenbank antwortet nicht|Keine Verbindung zum Server)\. Die Etiketten stehen weiter unter „Fehlende Etiketten“\.$/
 			),
 			'warning'
 		);

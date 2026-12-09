@@ -65,6 +65,8 @@ function verstoesse(roh, ohneSchlusspunkt = false) {
 // developer documentation style guide (Slashes): „Avoid using slashes, except in code.“ Ein Kürzel
 // trägt zwei Großbuchstaben und kein Leerzeichen (SMTP, HSchG), eine Quelle beginnt mit Art., §
 // oder DIN. Was in Anführungszeichen steht, ist ein Beispiel aus den Daten („LMF Deu 7 / Bie“).
+// Ein Zitat, das deutsch mit „ beginnt, schließt mit “ und nicht mit dem geraden "; M3 (Grammar
+// and punctuation) regelt die Form nicht, die Oberfläche setzt überall die deutsche.
 const KUERZEL = /^(?=(?:[^\p{Lu}]*\p{Lu}){2})[\p{L}\d.-]+$|^(?:Art\.|§|DIN) /u;
 // Code: ein Pfad, eine Adresse, ein Dateityp, und was weder Leerzeichen noch Großbuchstaben trägt.
 const CODE = /^\.{0,2}\/|^data:|https?:\/\/|^[^\s\p{Lu}]+$/u;
@@ -84,6 +86,7 @@ function nebenzeichen(roh) {
 	const ohneZitat = t.replace(/„[^“]*“|"[^"]*"/g, '„…“').replace(ADRESSE, '…');
 	if (!CODE.test(ohneZitat) && /[\p{L}}]\s?\/\s?[\p{L}{]/u.test(ohneZitat))
 		funde.push('Schrägstrich');
+	for (const m of t.matchAll(/„[^“"]*"/g)) funde.push(`Anführungszeichen ${m[0]}`);
 	return funde;
 }
 
@@ -141,6 +144,7 @@ function texte(quelle, svelte) {
 				if (k.type === 'ExpressionTag') return (js(k.expression, k), '{…}');
 				if (k.type === 'RegularElement' && INLINE.has(k.name))
 					return (attribute(k), lauf(k.fragment.nodes));
+				if (k.type.endsWith('Block')) besuche(k, true);
 				return '';
 			})
 			.join('');
@@ -240,12 +244,12 @@ describe('Satzzeichen in den Texten der Oberfläche', () => {
 		).toEqual([]);
 	});
 
-	it('setzt Klammern nur um Kürzel und Quellen, keinen Schrägstrich zwischen Wörtern', () => {
+	it('setzt Klammern nur um Kürzel und Quellen, keinen Schrägstrich zwischen Wörtern, „…“ deutsch', () => {
 		expect(
 			zeichenFunde,
 			'Nach M3 gehört ein Nebengedanke in den Satz, eine Zahl in den Text („12 Exemplare“) oder ' +
 				'als Badge in den Reiter, eine Einheit rechts ins Feld (Snippet nachlaufend). Statt des ' +
-				'Schrägstrichs „oder“, „und“, bei Zahlen „von“.'
+				'Schrägstrichs „oder“, „und“, bei Zahlen „von“. Ein Zitat schließt mit “.'
 		).toEqual([]);
 	});
 
