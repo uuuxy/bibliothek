@@ -33,7 +33,7 @@ import { srcRoot, sammleQuelldateien, relPfad, koepfe } from './hygiene-quellen.
  * keiner — man gewöhnt sich an rote Meldungen und liest sie irgendwann nicht mehr.
  */
 const KEIN_TEXTFELD = /\btype="(?:checkbox|radio|date|number|file|hidden|color|range)"/;
-const SUCHTEXT = /\b(?:placeholder|aria-label)="[^"]*(?:[Ss]uch|[Ff]ilter)[^"]*"/;
+const SUCHTEXT = /\b(?:placeholder|aria-label|etikett)="[^"]*(?:[Ss]uch|[Ff]ilter)[^"]*"/;
 
 /** Die Köpfe der Suchfelder einer Quelle. @param {string} quelle */
 const suchfelder = (quelle) =>

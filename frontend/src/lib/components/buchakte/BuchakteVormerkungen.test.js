@@ -207,7 +207,7 @@ describe('BuchakteVormerkungen', () => {
 		expect(nichts()).toBeNull();
 	});
 
-	// Der Knopf ist gesperrt, solange gesucht wird, Enter im Feld nicht.
+	// Enter schickt das Formular ab, auch während eine Suche läuft: Nur die jüngste schreibt.
 	it('eine ältere Antwort überschreibt die jüngere Suche nicht', async () => {
 		/** @type {Record<string, (antwort: any) => void>} */
 		const offen = {};
@@ -224,7 +224,7 @@ describe('BuchakteVormerkungen', () => {
 		const feld = screen.getByLabelText('Schüler suchen');
 		for (const wort of ['Meier', 'Schulz']) {
 			await fireEvent.input(feld, { target: { value: wort } });
-			await fireEvent.keyDown(feld, { key: 'Enter' });
+			await fireEvent.submit(/** @type {HTMLFormElement} */ (feld.closest('form')));
 		}
 		offen.Schulz(
 			antwort([{ id: 's2', vorname: 'Uwe', nachname: 'Schulz', klasse: '07A', barcode_id: 'A-2' }])

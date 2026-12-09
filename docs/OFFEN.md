@@ -182,7 +182,7 @@ Nur, was kein Test leisten kann.
 - [x] Medienkatalog: Der Hinweis „Neu laden zeigt ihn.“ nennt einen Knopf, den es dort nicht gibt.
   (5.262)
 - [x] Ladekreis: 84 von 99 Ladekreisen sagen dem Screenreader nur „Lädt“, nicht was lädt. (5.263)
-- [ ] Buchakte › Vormerken: Die Schülersuche ist ein ui/Feld mit Knopf „Suchen“, kein
+- [x] Buchakte › Vormerken: Die Schülersuche ist ein ui/Feld mit Knopf „Suchen“, kein
   ui/Suchfeld. (5.264)
 
 ### Termin
@@ -247,14 +247,6 @@ Kreuz). Kreise ohne Text (`BuchKarteCover`, `BuchCoverUpload`, `HilfeStrecke`,
 Nächster Schritt: je Stelle klären, ob ui/StatusChip passt; die gewählte Klasse mit Kreuz ist eher
 ein Eingabe-Chip (M3 Chips). Sichtbar, also vorher Bilder. Eine Ratsche nur mit Zählstand, ihr
 Detektor muss die Kreise ohne Text auslassen.
-
-### 5.264 Schülersuche beim Vormerken
-
-`buchakte/BuchakteVormerken.svelte` sucht Schüler über ein `ui/Feld` mit dem Etikett „Schüler
-suchen“ und einen Knopf „Suchen“, nicht über `ui/Suchfeld`. Die Suchfeld-Ratsche sieht das Wort
-im Etikett nicht (docs/sweeps.md, Landkarte).
-
-Nächster Schritt: klären, ob ui/Suchfeld hier passt. Sichtbar, also vorher Bilder.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
