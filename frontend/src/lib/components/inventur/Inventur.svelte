@@ -83,8 +83,9 @@
 				<span>Inventur starten</span>
 			</Button>
 		{/snippet}
-		<!-- Läuft eine Inventur, steht sie oben (InventurLaeufe); ein Leerzustand darüber widerspräche ihr. -->
-		{#if ablauf.nichtGeladen.laeufe || ablauf.offeneLaeufe.length === 0}
+		<!-- Läuft eine Inventur, steht sie oben (InventurLaeufe); ein Leerzustand darüber widerspräche ihr.
+		     Kam die Liste nicht, steht dort nur der Ladefehler: „Keine Inventur aktiv“ wäre geraten. -->
+		{#if !ablauf.nichtGeladen.laeufe && ablauf.offeneLaeufe.length === 0}
 			<SuchZustand
 				symbol="fact_check"
 				titel="Keine Inventur aktiv"
