@@ -133,15 +133,13 @@
 	Keine Ladenhüter, der Bestand ist in Bewegung
 {/snippet}
 
-{#snippet rennerTabelle()}
-	<Tabelle beschriftung="Renner: meistausgeliehene Titel" sticky>
-		{@render spaltenKopf([
-			{ label: 'Titel' },
-			{ label: 'Autor' },
-			{ label: 'Ausleihen', right: true }
-		])}
+<!-- Renner und Ladenhüter sind Zeilen derselben Art: Cover, Titel, Autor; nur die letzte Spalte
+     nennt etwas anderes. -->
+{#snippet titelTabelle(beschriftung, letzte, zeilen, wert)}
+	<Tabelle {beschriftung} sticky>
+		{@render spaltenKopf([{ label: 'Titel' }, { label: 'Autor' }, { label: letzte, right: true }])}
 		<tbody>
-			{#each topRenner as book (book.id)}
+			{#each zeilen as book (book.id)}
 				<tr>
 					<td>
 						<div class="flex items-center gap-3 min-w-0">
@@ -158,34 +156,21 @@
 						</div>
 					</td>
 					<td class="truncate max-w-48" data-tip={book.autor}>{book.autor}</td>
-					<td class="tabular-nums text-right text-body-medium-emphasized">{num(book.count)}×</td>
+					{@render wert(book)}
 				</tr>
 			{/each}
 		</tbody>
 	</Tabelle>
 {/snippet}
 
-{#snippet ladenhueterTabelle()}
-	<Tabelle beschriftung="Ladenhüter: seit über zwei Jahren nicht ausgeliehen" sticky>
-		{@render spaltenKopf([
-			{ label: 'Titel' },
-			{ label: 'Autor' },
-			{ label: 'Zuletzt geliehen', right: true }
-		])}
-		<tbody>
-			{#each topWarmers as book (book.id)}
-				<tr>
-					<td class="truncate max-w-64 text-body-medium-emphasized" data-tip={book.titel}>
-						{book.titel}
-					</td>
-					<td class="truncate max-w-48" data-tip={book.autor}>{book.autor}</td>
-					<td class="text-warning tabular-nums text-right text-body-medium-emphasized">
-						{book.letzte_aus}
-					</td>
-				</tr>
-			{/each}
-		</tbody>
-	</Tabelle>
+{#snippet ausleihZahl(book)}
+	<td class="tabular-nums text-right text-body-medium-emphasized">{num(book.count)}×</td>
+{/snippet}
+
+{#snippet zuletztGeliehen(book)}
+	<td class="text-warning tabular-nums text-right text-body-medium-emphasized">
+		{book.letzte_aus}
+	</td>
 {/snippet}
 
 <!-- Skeleton in der Geometrie des fertigen Layouts: beim Filterwechsel springt nichts. -->
@@ -314,9 +299,19 @@
 				{:else if aktiveListe.length === 0}
 					{@render leerFlaeche(analyse === 'renner' ? keineAusleihen : keineLadenhueter)}
 				{:else if analyse === 'renner'}
-					{@render rennerTabelle()}
+					{@render titelTabelle(
+						'Renner: meistausgeliehene Titel',
+						'Ausleihen',
+						topRenner,
+						ausleihZahl
+					)}
 				{:else}
-					{@render ladenhueterTabelle()}
+					{@render titelTabelle(
+						'Ladenhüter: seit über zwei Jahren nicht ausgeliehen',
+						'Zuletzt geliehen',
+						topWarmers,
+						zuletztGeliehen
+					)}
 				{/if}
 			</div>
 		</div>

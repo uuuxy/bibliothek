@@ -30,8 +30,8 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "subject", "signatur", "erscheinungsjahr", "count"}).
 			AddRow("t1", "LMF-Mathe 7", "Verlag", "978-3", "", "Mathematik", "Ma 7", 2023, 42))
 	mock.ExpectQuery(`MAX\(a\.ausgeliehen_am\) AS last_loan[\s\S]*AND t\.ist_lernmittel`).
-		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "subject", "signatur", "erscheinungsjahr", "last_loan"}).
-			AddRow("sw1", "LMF-Physik 9", "", "978-1", "Physik", "Ph 9", 2019, nil))
+		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "subject", "signatur", "erscheinungsjahr", "last_loan"}).
+			AddRow("sw1", "LMF-Physik 9", "", "978-1", "https://bilder.example/ph9.jpg", "Physik", "Ph 9", 2019, nil))
 	mock.ExpectQuery(`aktive_ausleihen AS \([\s\S]*wiederbeschaffung[\s\S]*AND t\.ist_lernmittel`).
 		WillReturnRows(pgxmock.NewRows([]string{"gesamt", "aktiv", "verliehen", "verlorene", "wiederbeschaffung", "verlust_quote", "zirkulationsquote"}).
 			AddRow(200, 190, 57, 4, 129.90, 2.0, 30.0))
@@ -54,6 +54,7 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		`"systematik":"Ph 9"`,
 		`"erscheinungsjahr":2023`,
 		`"letzte_aus":"Nie ausgeliehen"`,
+		`"cover_url":"https://bilder.example/ph9.jpg"`,
 		`"aktuell_verliehen":57`,
 		`"nicht_gelesen":[]`,
 	} {
@@ -86,8 +87,8 @@ func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
 			}{
 				{"renner", `COUNT\(a\.id\) AS count`, pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "subject", "signatur", "erscheinungsjahr", "count"}).
 					AddRow("t1", "Momo", "Ende", "978-3", "", "Deutsch", "De 1", 2001, 7)},
-				{"ladenhueter", `MAX\(a\.ausgeliehen_am\) AS last_loan`, pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "subject", "signatur", "erscheinungsjahr", "last_loan"}).
-					AddRow("t2", "Krabat", "Preußler", "", "Deutsch", "De 2", 1971, nil)},
+				{"ladenhueter", `MAX\(a\.ausgeliehen_am\) AS last_loan`, pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "subject", "signatur", "erscheinungsjahr", "last_loan"}).
+					AddRow("t2", "Krabat", "Preußler", "", "", "Deutsch", "De 2", 1971, nil)},
 				{"kennzahlen", `aktive_ausleihen AS \(`, pgxmock.NewRows([]string{"gesamt", "aktiv", "verliehen", "verlorene", "wiederbeschaffung", "verlust_quote", "zirkulationsquote"}).
 					AddRow(10, 9, 2, 0, 0.0, 0.0, 22.2)},
 				{"monats_trend", `WITH monate AS \(`, pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben"}).AddRow("2026-10", 3, 1)},

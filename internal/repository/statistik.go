@@ -30,10 +30,12 @@ type Ladenhueter struct {
 	// eindeutige Schlüssel. Zwei Titel dürfen legitim gleich heissen und beide keine
 	// ISBN haben (etwa zwei Ausgaben desselben Werks) — ohne ID kollidierten sie im
 	// Frontend zu einem doppelten each-Key und rissen die Statistik-Ansicht ab.
-	ID               string `json:"id"`
-	Titel            string `json:"titel"`
-	Autor            string `json:"autor"`
-	ISBN             string `json:"isbn"`
+	ID    string `json:"id"`
+	Titel string `json:"titel"`
+	Autor string `json:"autor"`
+	ISBN  string `json:"isbn"`
+	// CoverURL: Die Zeile zeigt das gespeicherte Cover wie die der Renner (Statistik, Detailseite).
+	CoverURL         string `json:"cover_url"`
 	LetzteAusleihe   string `json:"letzte_aus"`
 	Fachbereich      string `json:"fachbereich,omitempty"`
 	Systematik       string `json:"systematik,omitempty"`
@@ -209,14 +211,14 @@ func LadeLadenhueter(ctx context.Context, db Datenbank, typFilter string, limit 
 	// t.id mitliefern: Es wird ohnehin danach gruppiert (eine Zeile je Titel), war aber
 	// nicht Teil der Projektion — dem Client fehlte damit der eindeutige Schlüssel.
 	q := fmt.Sprintf(`
-		SELECT t.id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''),
+		SELECT t.id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''), coalesce(t.cover_url, ''),
 		       coalesce(t.subject, ''), coalesce(t.signatur, ''), coalesce(t.erscheinungsjahr, 0),
 		       MAX(a.ausgeliehen_am) AS last_loan
 		FROM buecher_titel t
 		LEFT JOIN buecher_exemplare e ON t.id = e.titel_id
 		LEFT JOIN ausleihen a ON e.id = a.exemplar_id
 		WHERE 1=1 %s
-		GROUP BY t.id, t.titel, t.autor, t.isbn, t.subject, t.signatur, t.erscheinungsjahr
+		GROUP BY t.id, t.titel, t.autor, t.isbn, t.cover_url, t.subject, t.signatur, t.erscheinungsjahr
 		HAVING count(e.id) FILTER (WHERE %s) > 0
 		   AND NOT coalesce(bool_or(a.id IS NOT NULL AND a.rueckgabe_am IS NULL), false)
 		   AND (MAX(a.ausgeliehen_am) < NOW() - INTERVAL '2 years'
@@ -232,7 +234,7 @@ func LadeLadenhueter(ctx context.Context, db Datenbank, typFilter string, limit 
 	for rows.Next() {
 		var l Ladenhueter
 		var letzteAusleihe *time.Time
-		if err := rows.Scan(&l.ID, &l.Titel, &l.Autor, &l.ISBN, &l.Fachbereich, &l.Systematik, &l.Erscheinungsjahr, &letzteAusleihe); err != nil {
+		if err := rows.Scan(&l.ID, &l.Titel, &l.Autor, &l.ISBN, &l.CoverURL, &l.Fachbereich, &l.Systematik, &l.Erscheinungsjahr, &letzteAusleihe); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		l.LetzteAusleihe = "Nie ausgeliehen"
