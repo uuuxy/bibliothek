@@ -9,6 +9,7 @@
 	import { anzahlText } from '../../utils/format.js';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import { authStore } from '../../stores/authStore.svelte.js';
@@ -136,14 +137,10 @@
 							<p class="mt-0.5 text-xs italic text-on-surface-variant">{g.zustand_notiz}</p>
 						{/if}
 					</div>
-					<span
-						class="shrink-0 rounded-full px-2 py-0.5 text-label-small {verliehen
-							? 'bg-secondary-container text-on-secondary-container'
-							: g.ist_ausleihbar
-								? 'bg-primary-container text-on-primary-container'
-								: 'bg-error-container text-on-error-container'}"
-					>
-						{verliehen
+					<!-- Töne wie beim Exemplar in der Buchakte: verfügbar grün, ausgeliehen wartend. -->
+					<StatusChip
+						ton={verliehen ? 'warten' : g.ist_ausleihbar ? 'erfolg' : 'fehler'}
+						text={verliehen
 							? g.ausgeliehen_an
 								? `verliehen an ${g.ausgeliehen_an}`
 								: 'verliehen'
@@ -152,7 +149,7 @@
 								: g.ist_ausleihbar
 									? 'im Schrank'
 									: 'defekt oder gesperrt'}
-					</span>
+					/>
 					<!-- Bearbeiten als Symbolknopf wie in jeder Zeile; „Defekt melden" schaltet einen Zustand
 					     um, den ein Symbol allein nicht sagt. 16 px Abstand für die Trefferfläche. -->
 					<!-- Ein verlorenes Gerät hat nur „Wieder freigeben“: Taucht es auf, holt der Knopf es zurück. -->

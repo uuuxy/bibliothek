@@ -239,3 +239,37 @@ describe('GeraeteVerwaltung: verloren und defekt', () => {
 		);
 	});
 });
+
+// Der Stand ist ein Status-Chip mit den Tönen des Exemplars in der Buchakte.
+describe('GeraeteVerwaltung: Stand als Status-Chip', () => {
+	it('zeigt im Schrank grün, verliehen wartend, defekt und verloren rot', async () => {
+		vi.mocked(apiFetch).mockReset();
+		const geraet = (id, ausleihbar, ausgesondert, an) => ({
+			id,
+			modellname: `Tablet ${id}`,
+			barcode_id: `G-${id}`,
+			ist_ausleihbar: ausleihbar,
+			ist_ausgesondert: ausgesondert,
+			ausgeliehen_an: an
+		});
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => [
+					geraet('1', true, false, null),
+					geraet('2', true, false, 'Finn Fichte'),
+					geraet('3', false, false, null),
+					geraet('4', false, true, null)
+				]
+			})
+		);
+		const screen = render(GeraeteVerwaltung);
+		const chip = (/** @type {string} */ text) => screen.getByText(text).closest('[data-chip]');
+
+		await screen.findByText('im Schrank');
+		expect(chip('im Schrank')?.className).toContain('bg-success-container');
+		expect(chip('verliehen an Finn Fichte')?.className).toContain('bg-warning-container');
+		expect(chip('defekt oder gesperrt')?.className).toContain('bg-error-container');
+		expect(chip('verloren')?.className).toContain('bg-error-container');
+	});
+});

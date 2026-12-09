@@ -6,6 +6,7 @@
 	import Button from '../ui/Button.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Ladekreis from '../ui/Ladekreis.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import { anzahlText } from '../../utils/format.js';
 	import { vormerkungStand } from '../../utils/vormerkungStand.js';
 
@@ -50,11 +51,12 @@
 			<div class="border-b border-outline-variant py-4 flex items-start justify-between">
 				<div class="flex flex-col gap-1">
 					<h4 class="text-on-surface text-title-medium">{v.titel}</h4>
-					<div class="flex items-center gap-2 text-body-small-emphasized text-on-surface-variant">
-						<!-- Ein Span, Text je Status (vormerkungStand, wie in der Buchakte). -->
-						<span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container">
-							{vormerkungStand(v)}
-						</span>
+					<!-- Text wie in der Buchakte (vormerkungStand); abholbereit grün wie „bereit“ im Portal. -->
+					<div class="flex items-center gap-2">
+						<StatusChip
+							ton={v.status === 'abholbereit' ? 'erfolg' : 'warten'}
+							text={vormerkungStand(v)}
+						/>
 					</div>
 					{#if v.notiz}
 						<p class="text-sm text-on-surface-variant mt-1 italic">Notiz: {v.notiz}</p>
