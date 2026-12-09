@@ -9,6 +9,7 @@
 	import StatusChip from '../ui/StatusChip.svelte';
 	import { anzahlText } from '../../utils/format.js';
 	import { vormerkungStand } from '../../utils/vormerkungStand.js';
+	import { omniboxStore } from '../../stores/omnibox.svelte.js';
 
 	/** @type {{ vormerkungen: any[] }} */
 	let { vormerkungen = $bindable() } = $props();
@@ -24,7 +25,12 @@
 		try {
 			const res = await apiFetch(`/api/vormerkungen/${id}`, { method: 'DELETE' });
 			if (res.ok) {
+				const weg = vormerkungen.find((v) => v.id === id);
 				vormerkungen = vormerkungen.filter((v) => v.id !== id);
+				// Lag das Buch für den Leser an der Theke im Abholfach, nennt der Hinweis dort es nicht mehr.
+				const anDerTheke = !!weg?.schueler_id && weg.schueler_id === omniboxStore.aktiverLeser?.id;
+				if (weg?.status === 'abholbereit' && anDerTheke)
+					omniboxStore.nimmAusDemAbholfach(weg.titel);
 				melde('Vormerkung gelöscht', 'success');
 			} else {
 				melde(await leseApiFehler(res, 'Fehler beim Löschen'), 'error');

@@ -1,8 +1,10 @@
-// Die Rückmeldung der Theke auf einen Scan: Leuchten von Bildschirm und Rand, Wackeln und das
-// Fehlerbanner samt der Nummern, die eine Reihe nicht gebucht hat. Nur der Omnibox-Store lädt
+// Die Rückmeldung der Theke auf einen Scan: Leuchten von Bildschirm und Rand, Wackeln, Fehlerton und
+// das Fehlerbanner samt der Nummern, die eine Reihe nicht gebucht hat. Nur der Omnibox-Store lädt
 // diese Datei (frontend-hygiene-omnibox-teile.test.js), damit jeder Test, der ihre Zeitgeber
 // startet, über ihn geht (frontend-hygiene-thekenzeitgeber.test.js).
 import { ohnePruefzeichen } from '../utils/code39Pruefzeichen.js';
+import { spieleFehlerton } from '../utils/audio.js';
+import { fehlertext } from '../utils/fehlertext.js';
 
 // Derselbe Ausweis, auch wenn eine alte Karte in Code 39 ihr Prüfzeichen mitliefert: Unter der
 // Karte und am Konto steht die Nummer ohne, und der Server findet sie auch so. Ein Konto ohne
@@ -107,6 +109,17 @@ export function erzeugeOmniboxRueckmeldung() {
 		zeichneBanner();
 	}
 
+	// Eine Antwort kam an, ihre Auswertung warf: Ein Scan, der nichts gebucht hat, ist zu sehen
+	// und zu hören (nach einem gescheiterten Ausweis steht noch der Leser davor). Bei einer Sperre
+	// spricht der Dialog (BLOCK_ALERT); sonst nur das Banner, kein Toast: Er stünde doppelt da.
+	/** @param {unknown} e */
+	function verarbeiteAntwortfehler(e) {
+		leuchteBildschirm('error');
+		spieleFehlerton();
+		if (e instanceof Error && e.message === 'BLOCK_ALERT') return;
+		zeigeFehlerBanner(`Fehler: ${fehlertext(e)}`);
+	}
+
 	// Leert das Fehlerbanner ganz, auch die Nummern der nicht gebuchten Scans.
 	function clearFehlerBanner() {
 		stoppeBannerUhr();
@@ -177,6 +190,7 @@ export function erzeugeOmniboxRueckmeldung() {
 		leuchteRand,
 		stoppeZeitgeber,
 		zeigeFehlerBanner,
+		verarbeiteAntwortfehler,
 		clearFehlerBanner,
 		vergissNichtGebucht,
 		beginneScan,
