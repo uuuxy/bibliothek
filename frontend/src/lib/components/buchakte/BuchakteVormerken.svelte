@@ -9,6 +9,7 @@
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
+	import Suchfeld from '../ui/Suchfeld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Icon from '../ui/Icon.svelte';
 
@@ -104,19 +105,26 @@
 		{:else}
 			<!-- Flex statt Raster: Die Suche trägt neben sich einen Knopf, die Notiz nicht. -->
 			<div class="flex flex-col sm:flex-row items-end gap-4">
-				<div class="flex flex-1 w-full items-end gap-2">
-					<Feld
+				<!-- Ein Formular wie im Dialog „Neue Auflage“: Enter und der Knopf suchen, auch während eine
+				     Suche läuft (der Knopf bleibt dafür frei; sonst schickte Enter nichts ab). -->
+				<form
+					class="flex flex-1 w-full items-end gap-2"
+					onsubmit={(e) => {
+						e.preventDefault();
+						sucheLeser();
+					}}
+				>
+					<Suchfeld
 						id="student-search-input"
 						etikett="Schüler suchen"
-						bind:value={suche}
-						onkeydown={(e) => e.key === 'Enter' && sucheLeser()}
-						placeholder="Name oder Ausweisnummer"
-						class="flex-1"
+						bind:wert={suche}
+						platzhalter="Name oder Ausweisnummer"
+						klasse="flex-1"
 					/>
-					<Button variant="secondary" onclick={sucheLeser} disabled={isSearching}>
+					<Button type="submit" variant="secondary">
 						{isSearching ? 'Wird gesucht …' : 'Suchen'}
 					</Button>
-				</div>
+				</form>
 				<Feld
 					id="notiz-input"
 					etikett="Interne Notiz"
