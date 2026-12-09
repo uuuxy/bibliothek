@@ -170,6 +170,10 @@ Nur, was kein Test leisten kann.
   Rechte. (5.255)
 - [x] Inventur › Fehlbestand: Scheitert „als gefunden markieren“, kommt die Fehlermeldung, das
   Kästchen bleibt aber angehakt. (5.256)
+- [ ] Theke: Wird eine abholbereite Vormerkung in der Buchakte oder an einem anderen Platz
+  gelöscht, nennt der Hinweis „liegt im Abholfach bereit“ das Buch weiter. (5.257)
+- [ ] Dialoge: Sieben Dialoge melden eine gescheiterte Aktion noch mit der Snackbar statt mit einem
+  eigenen Dialog und „Erneut versuchen“. (5.258)
 
 ### Termin
 
@@ -220,6 +224,39 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
+
+### 5.257 Abholfach-Hinweis nach dem Löschen einer Vormerkung anderswo
+
+Der Hinweis an der Theke („… liegt im Abholfach bereit, bitte direkt mitgeben“) steht in
+`omniboxStore.abholbereit` und entsteht beim Scan des Ausweises. Beim Löschen in der Leserakte nimmt
+`LeserVormerkungenKarte` das Buch heraus (`nimmAusDemAbholfach`, 5.239). Löscht jemand die
+abholbereite Vormerkung in der Buchakte (`BuchakteVormerkungen.svelte`) oder an einem anderen
+Platz, bleibt der Hinweis stehen: Die Buchakte ruft `nimmAusDemAbholfach` nicht, und
+`VormerkungLoeschen` (`internal/api/theke/vormerkungen.go`) meldet das Löschen keinem anderen
+Platz. Falsch buchen lässt sich dadurch nichts, beim Ausleihen prüft der Server die Vormerkung
+(`pruefeVormerkungKonflikt`); der Hinweis nennt aber ein Buch, das nicht mehr bereitliegt.
+
+Vorschlag: Die Buchakte nimmt das Buch beim Löschen ebenfalls aus dem Hinweis, wenn die Vormerkung
+dem Leser an der Theke gehört. Für die anderen Plätze meldet der Server das Löschen über die
+Live-Leitung, und die Theke führt den Hinweis nach.
+
+Nächster Schritt: bauen, mit je einem Test für die Buchakte und für die Meldung an die anderen
+Plätze.
+
+### 5.258 Sieben Dialoge melden ihr Scheitern mit der Snackbar
+
+M3 Dialogs: „General errors such as network issues preventing saving or submitting should appear
+in a basic dialog when the confirming action fails.“ So halten es die Dialoge aus 5.245
+(`dialogAnfrage.scheitert`) und Konten (`nichtGespeichert`). Sieben Dialoge mit `ui/Dialog` melden
+eine gescheiterte Aktion noch mit der Snackbar und bieten kein „Erneut versuchen“: Topf der
+Bestellung (`BestellMittelDialog`), Eigentum und Standort von Exemplaren
+(`ExemplarEigentumDialog`, `ExemplarStandortDialog`), Klassensatz (`KlassensatzDialog`), Bescheid
+(`bescheidFormular.svelte.js`), Storno einer Gebühr (`LeserGebuehrenKarte`, der Dialog schließt
+auch nach einer Ablehnung) und Schaden melden (`SchadenMeldenDialog`, gemeldet in
+`useLeserakte.meldeSchaden`).
+
+Nächster Schritt: auf `dialogAnfrage.scheitert` umstellen wie in 5.245. Sichtbar, also vorher
+Bilder.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
