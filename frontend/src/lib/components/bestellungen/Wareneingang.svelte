@@ -90,7 +90,7 @@
 	}
 </script>
 
-<div bind:this={wurzel} class="w-full h-full flex flex-col gap-6 p-6 animate-fade-in">
+<div bind:this={wurzel} class="w-full h-full flex flex-col gap-6 animate-fade-in">
 	<!-- Der Wareneingang ist ein Reiter: Kein Weg „zurück", und die Überschrift bleibt nur für die
 	     Gliederung, sichtbar stünde sie unter dem gleichnamigen Reiter. -->
 	<div class="pb-4 border-b border-outline-variant space-y-1">
