@@ -62,9 +62,7 @@
 	// Wer "5f1" eintippt, will diesen Satz sehen und nicht noch einmal klicken. Bei
 	// mehreren Treffern bleibt alles zu, sonst waere die Uebersicht wieder verdeckt.
 	$effect(() => {
-		if (sichtbareGruppen.length === 1) {
-			offeneKlasse = sichtbareGruppen[0].className;
-		}
+		if (sichtbareGruppen.length === 1) offeneKlasse = sichtbareGruppen[0].className;
 	});
 
 	async function ladeKlassen() {
@@ -102,6 +100,7 @@
 				{ method: 'DELETE', credentials: 'include' }
 			);
 			if (!res.ok) throw new Error(await leseApiFehler(res, 'Fehler beim Löschen'));
+			melde(`Buchliste von ${className} gelöscht`, 'success');
 			ladeKlassen();
 		} catch (err) {
 			melde(fehlertext(err), 'error');

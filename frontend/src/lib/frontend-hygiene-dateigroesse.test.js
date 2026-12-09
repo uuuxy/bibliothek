@@ -11,7 +11,7 @@ import { srcRoot, relPfad, sammleQuelldateien } from './hygiene-quellen.js';
 //   - Eine Datei aus dem Bestand, die weiter wächst, ist rot; die Ausnahme ist kein Freibrief.
 //   - Wer eine Datei unter 200 bringt, trägt sie aus: Der Bestand ist eine Arbeitsliste.
 const BESTAND = {
-	'src/inventur/lib/components/admin/KlassenUebersicht.svelte': 209,
+	'src/inventur/lib/components/admin/KlassenUebersicht.svelte': 208,
 	'src/lib/components/statistik/Statistik.svelte': 324,
 	'src/lib/components/leserakte/Leserakte.svelte': 201,
 	'src/lib/components/benutzer/Konten.svelte': 201,

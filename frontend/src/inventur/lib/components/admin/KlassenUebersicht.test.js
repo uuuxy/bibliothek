@@ -107,6 +107,20 @@ describe('KlassenUebersicht', () => {
 		expect(screen.getAllByRole('button', { name: 'Buchliste löschen' })).toHaveLength(2);
 	});
 
+	// Nach dem Löschen steht das Ergebnis in einer Zeile, wie bei Fächern und Signaturen.
+	it('meldet nach „Buchliste löschen", welche Liste gelöscht ist', async () => {
+		alsBenutzerMit(['view_books', 'edit_books']);
+		const screen = render(KlassenUebersicht);
+		await screen.findByText('09z1');
+		vi.mocked(melde).mockClear();
+
+		await fireEvent.click(screen.getAllByRole('button', { name: 'Buchliste löschen' })[0]);
+
+		await vi.waitFor(() =>
+			expect(melde).toHaveBeenCalledWith('Buchliste von 09z1 gelöscht', 'success')
+		);
+	});
+
 	// Der Ladefehler bietet einen zweiten Versuch an, und ein gelungener Versuch räumt ihn ab.
 	it('zeigt nach „Erneut versuchen" die Liste statt der Fehlermeldung', async () => {
 		alsBenutzerMit(['view_books']);
