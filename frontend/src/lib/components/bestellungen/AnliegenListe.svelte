@@ -147,7 +147,14 @@
 			Meldungen der Lehrkräfte aus dem Kollegiums-Portal, je die ältesten zuerst. „Abhaken" schließt
 			die Meldung ab und schickt der Lehrkraft eine Mail, mit deiner Notiz, wenn du eine schreibst.
 		</p>
-		<Button variant="secondary" onclick={druck.druckeListe} disabled={druck.leer}>
+		<!-- Mit einer Auswahl druckt nur die Leiste unten, wie in Gmail und im Mahnwesen; unsichtbar
+		     statt weg, damit die Liste beim ersten Haken nicht springt. -->
+		<Button
+			variant="secondary"
+			onclick={druck.druckeListe}
+			disabled={druck.leer}
+			class={druck.markierte.length > 0 ? 'invisible' : ''}
+		>
 			<Icon name="print" />
 			Liste drucken
 		</Button>
