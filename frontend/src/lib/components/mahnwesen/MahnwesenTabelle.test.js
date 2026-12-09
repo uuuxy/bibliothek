@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, within } from '@testing-library/svelte';
+import { render, within, fireEvent } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import MahnwesenTabelle from './MahnwesenTabelle.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
@@ -92,5 +93,33 @@ describe('MahnwesenTabelle', () => {
 		expect(zeichen.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('mail_off');
 		const ida = within(liste.getByRole('row', { name: /Ida Zweimal/ }));
 		expect(ida.queryByRole('img', { name: 'Keine Eltern-E-Mail hinterlegt' })).toBeNull();
+	});
+});
+
+// „Auswahl aufheben“ in der Werkzeugzeile leert die Auswahl, die Haken der Tabelle müssen mitgehen.
+// Nach einem Klick hielt das Kästchen seinen Haken fest, weil die Seite ihn schon im Klick umschaltet
+// (ui/Kaestchen): „Alle auswählen“ blieb angehakt, obwohl nichts mehr ausgewählt war.
+describe('MahnwesenTabelle: Haken nach „Auswahl aufheben“', () => {
+	it('nimmt den Haken im Kopf und in der Zeile weg', async () => {
+		const liste = render(MahnwesenTabelle);
+		const kopf = /** @type {HTMLInputElement} */ (
+			liste.getByLabelText('Alle überfälligen Schüler auswählen')
+		);
+		try {
+			await fireEvent.click(kopf);
+			expect(mahnwesenStore.gewaehlteKennungen.size).toBe(2);
+			mahnwesenStore.waehleKeine();
+			await tick();
+			expect(kopf.checked, 'der Kopf blieb angehakt').toBe(false);
+
+			const zeile = /** @type {HTMLInputElement} */ (liste.getByLabelText('Ida Zweimal auswählen'));
+			await fireEvent.click(zeile);
+			expect(zeile.checked).toBe(true);
+			mahnwesenStore.waehleKeine();
+			await tick();
+			expect(zeile.checked, 'die Zeile blieb angehakt').toBe(false);
+		} finally {
+			mahnwesenStore.waehleKeine();
+		}
 	});
 });
