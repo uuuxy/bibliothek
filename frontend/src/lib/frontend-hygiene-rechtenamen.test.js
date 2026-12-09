@@ -8,6 +8,9 @@ import { rechteBeschreibungen } from './components/benutzer/rechteKategorien.js'
 // Recht mit dem Namen, unter dem es in „Benutzer & Rechte“ steht (rechteKategorien.js samt
 // rechteAdministration.js). Ändert sich dort ein Name, nennt der Hinweis still den alten, und
 // wer das Recht erteilen soll, findet es nicht.
+//
+// Blind für einen Namen, vor dem nicht „Recht“ oder „Rechte“ steht, für einen aus Variablen
+// zusammengesetzten Text und dafür, ob das genannte Recht das ist, das die Tür verlangt.
 
 const NAMEN = new Set(rechteBeschreibungen.flatMap((k) => k.items.map((i) => i.label)));
 const HILFE = join(srcRoot, 'lib', 'components', 'hilfe', 'text');
