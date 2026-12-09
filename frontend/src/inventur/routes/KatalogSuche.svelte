@@ -61,6 +61,16 @@
 	const titelDesExemplars = $derived(
 		exemplar.titelId ? (buecher.find((b) => b.id === exemplar.titelId) ?? null) : null
 	);
+	// Kam der Titel nach dem Laden der Liste dazu, fehlt er ihr: Sie holt sich je Titel einmal neu,
+	// statt die Person nach einem Knopf suchen zu lassen.
+	let nachgeladenFuer = '';
+	$effect(() => {
+		const id = exemplar.titelId;
+		if (!id || exemplar.ausgesondert || !geladen || titelDesExemplars) return;
+		if (id === nachgeladenFuer) return;
+		nachgeladenFuer = id;
+		liste.lade();
+	});
 
 	// Ein Buch in mehreren Auflagen ist eine Kachel.
 	let gefilterteTitel = $derived(

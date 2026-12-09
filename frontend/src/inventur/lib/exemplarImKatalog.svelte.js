@@ -119,8 +119,9 @@ export function hinweisOhneTreffer(text, exemplar) {
 		return `Kein Titel passt zu „${text}“. Ob ein Exemplar diese Nummer trägt, ließ sich nicht prüfen.`;
 	if (exemplar.titelId && exemplar.ausgesondert)
 		return `Exemplar ${exemplar.barcode} ist ausgesondert. Sein Titel hat kein Exemplar mehr im Bestand und steht in der Titelliste unter „Ohne Exemplare“.`;
+	// Die Katalogsuche lädt die Liste dann einmal neu; der Satz bleibt nur, wenn der Titel auch danach fehlt.
 	if (exemplar.titelId)
-		return `Exemplar ${exemplar.barcode} gehört zu einem Titel, der in dieser Liste noch fehlt. Neu laden zeigt ihn.`;
+		return `Exemplar ${exemplar.barcode} gehört zu einem Titel, der in dieser Liste fehlt`;
 	if (siehtAusWieNummer(text)) return `Weder ein Titel noch ein Exemplar passt zu „${text}“`;
 	return `Kein Titel passt zu „${text}“`;
 }

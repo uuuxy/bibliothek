@@ -57,7 +57,7 @@ describe('Hinweis ohne Treffer zu einem gefundenen Exemplar', () => {
 
 	it('nennt bei einem Exemplar im Bestand den fehlenden Titel', () => {
 		expect(hinweisOhneTreffer('B-7', antwort(false))).toBe(
-			'Exemplar B-7 gehört zu einem Titel, der in dieser Liste noch fehlt. Neu laden zeigt ihn.'
+			'Exemplar B-7 gehört zu einem Titel, der in dieser Liste fehlt'
 		);
 	});
 });

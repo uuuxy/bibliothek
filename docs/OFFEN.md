@@ -179,7 +179,7 @@ Nur, was kein Test leisten kann.
   Dialogen. (5.260)
 - [x] Portal: Das Seitenblatt eines Schulbuchs setzt den Fokus weder beim Öffnen noch beim
   Schließen. (5.261)
-- [ ] Medienkatalog: Der Hinweis „Neu laden zeigt ihn.“ nennt einen Knopf, den es dort nicht gibt.
+- [x] Medienkatalog: Der Hinweis „Neu laden zeigt ihn.“ nennt einen Knopf, den es dort nicht gibt.
   (5.262)
 - [ ] Ladekreis: 84 von 99 Ladekreisen sagen dem Screenreader nur „Lädt“, nicht was lädt. (5.263)
 - [ ] Buchakte › Vormerken: Die Schülersuche ist ein ui/Feld mit Knopf „Suchen“, kein
@@ -261,17 +261,6 @@ Seite für den Händler drei (`BestellBestaetigung`). Dazu `AdressabgleichEinste
 Offene Frage: Gilt „ein Satz“ auch für den Text in einem Dialog?
 
 Nächster Schritt: nach der Antwort kürzen. Sichtbar, also vorher Bilder.
-
-### 5.262 „Neu laden zeigt ihn.“ in der Katalogsuche
-
-Findet die Katalogsuche ein Exemplar, dessen Titel in der Liste fehlt, sagt
-`hinweisOhneTreffer` (`inventur/lib/exemplarImKatalog.svelte.js`): „Neu laden zeigt ihn.“ Einen
-Knopf „Neu laden“ hat die Katalogsuche nicht. „Neu laden“ heißt im Programm der Knopf für eine neue
-Fassung (`layout/NeueFassung`), „Aktualisieren“ der, der eine Liste neu holt (Logbuch,
-Verwaltungsprotokoll, Fehler im Log, Mahnwesen; 45416872a).
-
-Nächster Schritt: klären, was die Person tun soll (Seite neu laden oder Liste neu holen), und den
-Satz danach benennen.
 
 ### 5.263 Ladekreise ohne Etikett
 
