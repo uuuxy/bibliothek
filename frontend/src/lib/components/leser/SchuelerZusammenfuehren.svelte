@@ -30,11 +30,11 @@
 			{#if istKollegium(leser)}
 				Steht dieselbe Person zweimal in der Leserdatei, etwa weil sie von Hand eingetragen wurde
 				und sich später über „Mein Portal“ selbst angemeldet hat, lassen sich beide Datensätze zu
-				einem zusammenführen. Ausweis, Ausleihen und Historie bleiben erhalten.
+				einem zusammenführen
 			{:else}
 				Steht dieselbe Person zweimal in der Kartei, etwa nach einer Namensänderung in der LUSD, die
 				der Export ohne Schüler-ID nicht wiedererkannt hat, lassen sich beide Datensätze zu einem
-				zusammenführen. Ausweis, Ausleihen und Historie bleiben erhalten.
+				zusammenführen
 			{/if}
 		</p>
 	</div>

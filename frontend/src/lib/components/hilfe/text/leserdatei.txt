@@ -94,7 +94,7 @@
 1. Such den anderen Datensatz. Beide stehen danach nebeneinander.
 2. Wähl unter „Welcher Datensatz bleibt?“ den, dessen Ausweis die Person in der Hand hat.
 3. Klick auf „Zusammenführen“. Das lässt sich nicht rückgängig machen.
-* Ausleihen, Gebühren, Vormerkungen und Foto wandern zum bleibenden Datensatz.
+* Ausleihen, Gebühren, Vormerkungen, Historie und Foto wandern zum bleibenden Datensatz.
 ## Akte: Löschen | Akte › Stammdaten & Adresse › Gefahrenzone | view_students+delete_students
 ~ Schüler löschen, archivieren, entfernen
 @ klick leserloeschen

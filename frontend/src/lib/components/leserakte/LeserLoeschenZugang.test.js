@@ -138,7 +138,7 @@ describe('Löschen in der Akte: vom Zugang nur, wenn es einen gibt', () => {
 
 	it('Schüler: der bisherige Satz, ohne Zugang', () => {
 		const text = zone(schueler);
-		expect(text).toMatch(/Das Löschen dieses Schülerprofils/);
+		expect(text).toMatch(/Das Löschen entfernt die Person aus dem regulären System;/);
 		expect(text).not.toMatch(/Zugang/);
 	});
 
@@ -166,8 +166,8 @@ describe('Löschen in der Akte: einen Zugang löscht nur, wer Konten verwaltet',
 		authStore.currentUser = mitarbeiter;
 		expect(knopf(lehrkraft).disabled).toBe(true);
 		expect(zone(lehrkraft).replace(/\s+/g, ' ')).toContain(
-			'Diese Person hat einen Zugang zu „Mein Portal“. Löschen kann sie nur, wer „Benutzer & ' +
-				'Rechte verwalten“ darf.'
+			'Diese Person hat einen Zugang zu „Mein Portal“; löschen kann sie nur, wer „Benutzer & ' +
+				'Rechte verwalten“ darf'
 		);
 	});
 

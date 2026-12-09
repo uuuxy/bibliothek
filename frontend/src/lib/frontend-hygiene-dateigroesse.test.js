@@ -16,7 +16,7 @@ const BESTAND = {
 	'src/lib/components/leserakte/Leserakte.svelte': 201,
 	'src/lib/components/etiketten/EtikettenNachdruck.svelte': 340,
 	'src/lib/components/statistik/StatistikVerlauf.svelte': 236,
-	'src/lib/components/leser/LusdImport.svelte': 296,
+	'src/lib/components/leser/LusdImport.svelte': 295,
 	'src/lib/apiFetch.js': 291,
 	'src/lib/designer/ausweisVorlagen.js': 436,
 	'src/lib/designer/idDesignerStore.svelte.js': 517,

@@ -99,9 +99,8 @@
 	<div>
 		<h3 id="sommerferien-titel" class="text-title-medium text-on-surface">Sommerferien</h3>
 		<p class="mt-1 max-w-3xl text-sm text-on-surface-variant">
-			Der LMF-Plan endet am Donnerstag vor den Sommerferien und beginnt am ersten Schultag danach.
 			Das Programm kennt die Jahre des aktuellen KMK-Beschlusses; spätere Jahre trägst du hier ein
-			(kmk.org/service/ferienregelung).
+			(kmk.org/service/ferienregelung)
 		</p>
 	</div>
 
