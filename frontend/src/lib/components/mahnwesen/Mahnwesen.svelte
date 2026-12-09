@@ -119,6 +119,7 @@
 	aktion="anmahnen"
 	hinweis="Leer lassen = an die regulären Klassenleitungen. Der Namensteil genügt, die Schul-Domäne wird ergänzt."
 	klassen={mahnwesenStore.versandKlassen}
+	vorwahl={mahnwesenStore.gewaehlteKlasse}
 	onclose={() => (mahnlaufOffen = false)}
 	onconfirm={(auswahl) => {
 		mahnlaufOffen = false;

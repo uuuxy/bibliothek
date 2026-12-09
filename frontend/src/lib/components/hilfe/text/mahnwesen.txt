@@ -30,6 +30,7 @@
 3. Klick auf „… Klassen anmahnen“.
 = Alternative Empfänger-E-Mail: Schickt alles an diese Adresse. Leer gehen die Mails an die Klassenleitungen.
 * Jede Klassenleitung bekommt je Kind ein Blatt zum Austeilen. Wer welche Klasse hat: Einstellungen › Klassenleitungen.
+* Ist die Liste nach einer Klasse gefiltert, ist im Fenster nur sie angehakt.
 ! Es läuft bereits ein Mahnlauf: Wart, bis der andere fertig ist.
 ! Mahnwesen blockiert: An diesem Rechner warten noch Buchungen. Ist das Netz wieder da, ist es von selbst frei.
 ## Schadensersatz | Mahnwesen › Schadensersatz | view_students

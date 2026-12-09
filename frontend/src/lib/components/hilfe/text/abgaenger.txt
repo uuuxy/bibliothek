@@ -13,3 +13,4 @@
 @ karte kontoauszuege
 - Kontoauszüge drucken: Druckt, was die Liste zeigt.
 - An Klassenleitungen mailen: Je Klasse eine Mail, darin ein Blatt je Abgänger. {send_dunning}
+* Ist die Liste nach einer Klasse gefiltert, ist beim Mailen nur sie angehakt. {send_dunning}
