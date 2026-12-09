@@ -101,17 +101,16 @@
 										{schueler.name}
 									</button>
 									{#if !schueler.eltern_email}
-										<!-- Dezentes „keine Eltern-E-Mail"-Icon statt lautem Dauer-Label auf jeder Zeile.
-										     role="img": Auf einem nackten <span> ist aria-label verboten
-										     (aria-prohibited-attr); als Bild mit
-										     Namen liest der Screenreader es vor, statt es zu ignorieren. -->
+										<!-- Durchgestrichener Umschlag statt Dauer-Label: Der bloße Umschlag heißt überall sonst
+										     „E-Mail“ (M3 Icons: „Icon meaning should always be unambiguous“). role="img", weil
+										     aria-label auf einem nackten <span> verboten ist (aria-prohibited-attr). -->
 										<span
 											role="img"
 											class="text-on-surface-variant shrink-0 flex items-center"
 											data-tip="Keine Eltern-E-Mail hinterlegt"
 											aria-label="Keine Eltern-E-Mail hinterlegt"
 										>
-											<Icon name="mail" groesse={18} />
+											<Icon name="mail_off" groesse={18} />
 										</span>
 									{/if}
 								</div>
