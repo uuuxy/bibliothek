@@ -162,7 +162,7 @@ Nur, was kein Test leisten kann.
   stehen. (5.251)
 - [x] Datenverwaltung › Listenimport: Der Hinweis unter der Überschrift hat drei Sätze statt
   einem. (5.252)
-- [ ] Etiketten-Nachdruck: Eine Suche behält die Auswahl, der Wechsel der Stufe leert sie. Eine
+- [x] Etiketten-Nachdruck: Eine Suche behält die Auswahl, der Wechsel der Stufe leert sie. Eine
   Regel für alle Listen mit Auswahlleiste festlegen. (5.253)
 - [ ] Wareneingang: Der Kopf einer Lieferung steht 24 px vom Rand, die Zellen darunter 16 px.
   (5.254)
@@ -243,15 +243,6 @@ Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehr
 Nachzählen: `grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
 
 Nächster Schritt: je Dialog die Meldungen des Servers sortieren wie bei den Konten. Vorher Bilder.
-
-### 5.253 Etiketten-Nachdruck: Auswahl bei Suche und Stufe
-
-`etiketten/EtikettenNachdruck.svelte`: Nach einer Suche bleibt die Auswahl der Zeilen, die noch zu
-sehen sind (`laden()`, `gewaehlt.filter`); der Wechsel der Stufe (offen, erledigt, alle) leert sie
-(`stufeWechseln`). Zwei Regeln in einer Liste.
-
-Nächster Schritt: nachlesen, was Google zur Auswahl bei neuer Suche vorgibt, dann eine Regel für
-alle Listen mit `ui/AuswahlLeiste`.
 
 ### 5.254 Wareneingang: Kopf der Lieferung eingerückt
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import Bestandstabelle from './Bestandstabelle.svelte';
+import { appState } from '$lib/store.svelte.js';
 
 // Die Auswahl für Massenaktionen darf nur enthalten, was in der Liste steht
 // (Rasterdurchgang 06.09.2026).
@@ -53,6 +54,21 @@ describe('Bestandstabelle: Auswahl und Massenaktion', () => {
 		// … und wer löscht, trifft auch nur sie.
 		await fireEvent.click(getByRole('button', { name: 'Löschen' }));
 		expect(geloescht.mock.calls[0][0], 'die Massenaktion traf unsichtbare Zeilen').toEqual(['1']);
+	});
+
+	// docs/sweeps.md, „Unsichtbar markiert“: Eine neue Suche leert die Markierung, auch was danach
+	// noch in der Liste steht. Nachgeladen bleibt sie (oben).
+	it('leert die Markierung mit einer neuen Suche', async () => {
+		const { getByLabelText, getByText, queryByText } = zeige([
+			buch('1', 'Mathe 5'),
+			buch('2', 'Deutsch 5')
+		]);
+		await fireEvent.click(getByLabelText('Alle Bücher auswählen'));
+		expect(getByText('2 ausgewählt')).toBeTruthy();
+
+		await fireEvent.input(getByLabelText('Titel durchsuchen'), { target: { value: 'Mathe' } });
+		expect(queryByText('2 ausgewählt')).toBeNull();
+		appState.searchQuery = '';
 	});
 });
 

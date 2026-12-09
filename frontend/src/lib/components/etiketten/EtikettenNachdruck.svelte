@@ -81,8 +81,7 @@
 
 			offen = liste;
 			gesamt = zaehler?.anzahl ?? liste.length;
-			// Auswahl auf das beschränken, was noch in der Liste steht — sonst übergäbe ein
-			// Klick auf "Drucken" Exemplare, die der Benutzer gar nicht mehr sieht.
+			// Nachgeladen zählt nur, was noch in der Liste steht (docs/sweeps.md, „Unsichtbar markiert“).
 			const sichtbar = new Set(offen.map((e) => e.barcode_id));
 			gewaehlt = gewaehlt.filter((b) => sichtbar.has(b));
 		} catch (err) {
@@ -106,6 +105,7 @@
 	});
 
 	function sucheAngestossen() {
+		gewaehlt = []; // eine neue Suche leert die Markierung wie der Wechsel der Stufe
 		if (offen.length === 0) laedt = true; // nach der neuen Eingabe ist noch nicht gefragt
 		clearTimeout(sucheTimer);
 		sucheTimer = setTimeout(laden, 300);

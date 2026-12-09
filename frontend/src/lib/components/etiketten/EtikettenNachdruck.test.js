@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/svelte';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/svelte';
 
 // Kommt die Liste der fehlenden Etiketten nicht, steht ihr Grund da. „Für alle Exemplare wurden
 // Etiketten gedruckt" wäre eine falsche Entwarnung, und eine zweite, allgemeine Meldung neben
@@ -138,5 +138,21 @@ describe('EtikettenNachdruck: Aktionen in der Auswahlleiste', () => {
 		expect(
 			screen.queryByRole('region', { name: 'Aktionen für die ausgewählten Exemplare' })
 		).toBeNull();
+	});
+
+	// docs/sweeps.md, „Unsichtbar markiert“: Eine neue Suche leert die Markierung wie der Wechsel
+	// der Stufe, auch wenn das markierte Exemplar wieder unter den Treffern steht.
+	it('leert die Markierung mit einer neuen Suche', async () => {
+		render(EtikettenNachdruck, { onUebergeben: vi.fn() });
+		await fireEvent.click(await screen.findByLabelText('B-1 von „Natura 2“ auswählen'));
+		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
+
+		await fireEvent.input(screen.getByRole('searchbox', { name: 'Exemplare filtern' }), {
+			target: { value: 'Natura' }
+		});
+		await waitFor(() =>
+			expect(apiGet).toHaveBeenLastCalledWith(expect.stringContaining('q=Natura'))
+		);
+		expect(screen.queryByText('1 ausgewählt')).toBeNull();
 	});
 });
