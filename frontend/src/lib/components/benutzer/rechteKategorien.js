@@ -78,7 +78,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'edit_books',
 				label: 'Medienkatalog bearbeiten',
-				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus und Geräte; am Buch eine neue Signatur anlegen'
+				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus und Geräte; am Buch eine neue Signatur anlegen; unter „Klassensätze“ einer Klasse Bücher zuweisen und ihre Buchliste löschen'
 			},
 			{
 				key: 'edit_systematik',
@@ -98,7 +98,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'delete_books',
 				label: 'Titel und Exemplare löschen',
-				desc: 'Exemplare und ganze Titel endgültig löschen'
+				desc: 'Exemplare und ganze Titel endgültig löschen; zwei Titel desselben Buchs zusammenführen'
 			},
 			{
 				key: 'inventory_scan',
