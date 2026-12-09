@@ -188,9 +188,7 @@
 	<NeueAuflageDialog
 		zeile={neueAuflageFuer}
 		onschliessen={() => (neueAuflageFuer = null)}
-		onbestellt={(titel) => {
-			const menge = neueAuflageFuer?.fehlen;
-			neueAuflageFuer = null;
+		onbestellt={(titel, menge) => {
 			onAddToCart?.(titel, menge);
 			bestellStore.loadRecommendations();
 		}}

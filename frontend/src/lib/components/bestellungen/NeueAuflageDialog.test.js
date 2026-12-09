@@ -8,6 +8,7 @@ vi.mock('../../apiFetch.js', () => ({
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
 import { apiClient } from '../../apiFetch.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import NeueAuflageDialog from './NeueAuflageDialog.svelte';
 
@@ -17,7 +18,7 @@ import NeueAuflageDialog from './NeueAuflageDialog.svelte';
 // der DNB angelegter Titel ist noch kein Lernmittel — vorher wird er eins, sonst wiese der
 // Server das Zusammenfassen ab.
 
-const zeile = { id: 'alt', titel: 'Lambacher Schweizer 7', auflagen: undefined };
+const zeile = { id: 'alt', titel: 'Lambacher Schweizer 7', auflagen: undefined, fehlen: 4 };
 const antwort = (/** @type {any} */ body, ok = true, status = 200) => ({
 	ok,
 	status,
@@ -34,13 +35,14 @@ const neu = {
 async function bisZumVorschlag(/** @type {any} */ gefunden = neu) {
 	vi.mocked(apiClient.post).mockResolvedValueOnce(/** @type {any} */ (antwort(gefunden)));
 	const onbestellt = vi.fn();
-	const screen = render(NeueAuflageDialog, { zeile, onschliessen: vi.fn(), onbestellt });
+	const onschliessen = vi.fn();
+	const screen = render(NeueAuflageDialog, { zeile, onschliessen, onbestellt });
 	await fireEvent.input(screen.getByLabelText('ISBN der neuen Auflage'), {
 		target: { value: '9783120000026' }
 	});
 	await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 	await screen.findByText(gefunden.titel);
-	return { screen, onbestellt };
+	return { screen, onbestellt, onschliessen };
 }
 
 beforeEach(() => {
@@ -57,7 +59,7 @@ describe('NeueAuflageDialog', () => {
 	});
 
 	it('macht den Titel zum Lernmittel, fasst zusammen und reicht die neue Auflage weiter', async () => {
-		const { screen, onbestellt } = await bisZumVorschlag();
+		const { screen, onbestellt, onschliessen } = await bisZumVorschlag();
 		expect(apiClient.post).toHaveBeenCalledWith('/api/buecher/aus-isbn', { isbn: '9783120000026' });
 		expect(screen.getByText(/als Lernmittel geführt/)).toBeTruthy();
 
@@ -73,6 +75,31 @@ describe('NeueAuflageDialog', () => {
 			titel_id: 'neu'
 		});
 		expect(onbestellt.mock.calls[0][0]).toMatchObject({ id: 'neu', ist_lernmittel: true });
+		expect(onbestellt.mock.calls[0][1]).toBe(4);
+		expect(onschliessen).toHaveBeenCalledTimes(1);
+	});
+
+	// Die Anfrage läuft weiter, wenn der Dialog schließt (ui/dialogAnfrage). Ihre Antwort gilt der
+	// Zeile und dem Titel vom Klick: Die Auflage kommt mit deren Menge in den Warenkorb.
+	it('legt die Auflage in den Warenkorb, wenn der Dialog vor der Antwort zuging', async () => {
+		const { screen, onbestellt, onschliessen } = await bisZumVorschlag({
+			...neu,
+			ist_lernmittel: true
+		});
+		vi.mocked(snackbars.addToast).mockClear();
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise((r) => (antworte = r)));
+		await fireEvent.click(screen.getByRole('button', { name: 'Zuordnen und bestellen' }));
+		await screen.rerender({ zeile: null });
+		antworte(antwort({ auflagen: [] }));
+		await vi.waitFor(() => expect(onbestellt).toHaveBeenCalled());
+
+		expect(onbestellt.mock.calls[0][0]).toMatchObject({ id: 'neu', ist_lernmittel: true });
+		expect(onbestellt.mock.calls[0][1]).toBe(4);
+		expect(onschliessen).not.toHaveBeenCalled();
+		expect(snackbars.addToast).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(snackbars.addToast).mock.calls[0][1]).toBe('success');
 	});
 
 	it('schlägt die Auflage aus der Zeile nicht als neue vor', async () => {

@@ -9,6 +9,8 @@ vi.mock('../../../../lib/apiFetch.js', () => ({
 vi.mock('$lib/store.svelte.js', () => ({ melde: vi.fn() }));
 
 import { apiFetch, apiClient } from '../../../../lib/apiFetch.js';
+import { melde } from '$lib/store.svelte.js';
+import { snackbars } from '../../../../lib/stores/snackbars.svelte.js';
 import { bestaetigungStore } from '../../../../lib/stores/bestaetigung.svelte.js';
 import AuflageZuordnenDialog from './AuflageZuordnenDialog.svelte';
 
@@ -156,5 +158,31 @@ describe('AuflageZuordnenDialog', () => {
 		);
 		expect(bestaetigungStore.anfrage?.text).not.toContain('nicht erreicht');
 		expect(onZugeordnet).not.toHaveBeenCalled();
+	});
+
+	// Die Anfrage läuft weiter, wenn der Dialog schließt (ui/dialogAnfrage). Ihre Antwort gilt der
+	// Wahl vom Klick und meldet den Erfolg, nicht einen Fehler.
+	it('meldet die Zuordnung, wenn der Dialog vor der Antwort zuging', async () => {
+		vi.mocked(apiFetch)
+			.mockResolvedValueOnce(/** @type {any} */ (buecher([treffer])))
+			.mockResolvedValueOnce(/** @type {any} */ (buecher([])))
+			.mockResolvedValueOnce(/** @type {any} */ (auflagen(1)));
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise((r) => (antworte = r)));
+		vi.mocked(melde).mockClear();
+		const toast = vi.spyOn(snackbars, 'addToast');
+		const { screen, onZugeordnet } = await bisZumTreffer();
+		await fireEvent.click(screen.getByRole('button', { name: /4\. Aufl\. · 2023/ }));
+		await vi.advanceTimersByTimeAsync(0);
+		await fireEvent.click(screen.getByRole('button', { name: 'Zuordnen' }));
+		await screen.rerender({ open: false });
+		antworte(auflagen(2));
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(onZugeordnet).toHaveBeenCalledWith([{ id: 'a0' }, { id: 'a1' }]);
+		expect(melde).toHaveBeenCalledWith('Zugeordnet: 4. Aufl. · 2023', 'success');
+		expect(toast).not.toHaveBeenCalled();
+		toast.mockRestore();
 	});
 });
