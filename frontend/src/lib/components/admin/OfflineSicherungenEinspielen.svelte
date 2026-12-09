@@ -60,17 +60,7 @@
 <div>
 	<h3 class="text-title-medium text-on-surface">Offline-Sicherungen einspielen</h3>
 	<p class="mt-2 max-w-2xl text-sm text-on-surface-variant">
-		Fällt an einem Rechner der Theke das Netz aus, werden Rückgaben dort zwischengespeichert und die
-		Kraft speichert vor dem Ausschalten eine Sicherungsdatei. Diese Dateien werden hier eingespielt,
-		mehrere auf einmal, eine je Rechner.
-	</p>
-	<p class="mt-2 max-w-2xl text-sm text-on-surface-variant">
-		<span class="font-medium">Wann:</span> immer dann, wenn an einem Arbeitsplatz eine Sicherung gespeichert
-		wurde. Das System kann das nicht selbst erkennen, denn der betroffene Rechner war ja offline.
-	</p>
-	<p class="mt-2 max-w-2xl text-sm text-on-surface-variant">
-		Zweimaliges Einspielen derselben Datei ist unschädlich: Jeder Vorgang trägt einen Schlüssel, den
-		der Server wiedererkennt
+		Spielt die Sicherungsdateien ein, die ein Rechner der Theke ohne Netz gespeichert hat
 	</p>
 
 	<div class="mt-6 flex items-center gap-4">

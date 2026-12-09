@@ -95,16 +95,10 @@
 	     Gliederung, sichtbar stünde sie unter dem gleichnamigen Reiter. -->
 	<div class="pb-4 border-b border-outline-variant space-y-1">
 		<h2 class="sr-only">Wareneingang</h2>
+		<!-- Der Satz sagt vor dem Einbuchen, warum es nötig ist: Erst die Buchung trägt das Exemplar
+		     mit ihrem Tag ins Zugangsbuch ein (Migration 129). -->
 		<p class="text-sm text-on-surface-variant">
-			Wähle die Positionen aus, die eingetroffen sind und ins System aufgenommen werden sollen
-		</p>
-		<!-- Der Hinweis steht hier und nicht in einer Meldung nach dem Einbuchen: Er erklärt,
-		     warum das Einbuchen überhaupt nötig ist. Seit Migration 129 ist das Datum im
-		     Zugangsbuch der Tag dieser Buchung; was im Zulauf bleibt, steht in keinem
-		     Nachweis. M3: supporting text in body-medium auf on-surface-variant. -->
-		<p class="text-sm text-on-surface-variant">
-			Eingebuchte Exemplare erscheinen mit dem heutigen Tag unter Berichte → Zugangsbuch. Was im
-			Zulauf bleibt, steht in keinem Bestandsnachweis.
+			Wähle aus, was eingetroffen ist; erst eingebucht steht es mit dem heutigen Tag im Zugangsbuch
 		</p>
 	</div>
 

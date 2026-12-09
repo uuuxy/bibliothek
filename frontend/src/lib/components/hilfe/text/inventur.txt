@@ -27,6 +27,7 @@
 - Liste drucken: Die fehlenden Bücher nach Signatur, zum Abhaken am Regal.
 - endgültig löschen: Entfernt die weiterhin fehlenden aus dem Katalog.
 - Fehlbestandsbericht schließen: Geht zurück.
+* Die Liste steht nach Signatur, in der Reihenfolge des Regals.
 ## Laufende und frühere Inventuren | Inventur | inventory_scan
 ~ fortsetzen, verwerfen, löschen
 @ karte inventuren

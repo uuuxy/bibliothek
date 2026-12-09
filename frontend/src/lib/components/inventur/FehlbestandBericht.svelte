@@ -82,13 +82,11 @@
 				</h2>
 				<p class="mt-0.5 text-sm text-on-surface-variant">
 					{eintraege.length}
-					{eintraege.length === 1 ? 'Exemplar wurde' : 'Exemplare wurden'} als Verlust gebucht. Die Liste
-					ist nach Signatur sortiert, in dieser Reihenfolge lässt sich das Regal absuchen.
-					{#if offene.length !== eintraege.length}
-						<span class="font-medium text-success">
-							{eintraege.length - offene.length} bereits geklärt.
-						</span>
-					{/if}
+					{eintraege.length === 1 ? 'Exemplar wurde' : 'Exemplare wurden'} als Verlust gebucht{#if offene.length !== eintraege.length}<span
+							class="font-medium text-success"
+						>
+							, {eintraege.length - offene.length} davon bereits geklärt
+						</span>{/if}
 				</p>
 			</div>
 		</div>

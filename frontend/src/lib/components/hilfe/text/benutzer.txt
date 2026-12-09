@@ -29,3 +29,4 @@
 ## Rollen & Rechte | Benutzer & Rechte › Rollen & Rechte | manage_users
 ~ Recht vergeben, Schalter, Matrix
 > Je Recht ein Schalter für jede Rolle. Wirkt sofort. Ändern kann nur ein Admin. „Administrator hat immer alle Rechte“.
+* Weicht eine Rolle von der Vorgabe des Programms ab, meldet es die Betriebsbereitschaft.

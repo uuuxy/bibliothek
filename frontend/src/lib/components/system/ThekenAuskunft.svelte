@@ -54,8 +54,8 @@
 	<div class="space-y-1">
 		<h2 class="text-title-medium text-on-surface">Wem gehörte dieses Buch?</h2>
 		<p class="text-sm text-on-surface-variant">
-			Schlägt zu einem Buch-Barcode die protokollierte Ausleihhistorie nach, auch für längst
-			gelöschte Exemplare. Jeder Abruf steht im Verwaltungsprotokoll.
+			Nennt zu einem Buch-Barcode die Ausleihen, auch bei gelöschten Exemplaren; jeder Abruf steht
+			im Verwaltungsprotokoll
 		</p>
 	</div>
 
