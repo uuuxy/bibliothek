@@ -86,4 +86,19 @@ describe('Inventur: die laufende zuerst', () => {
 		expect(leer.getByRole('button', { name: 'Inventur starten' })).toBeTruthy();
 		expect(leer.queryByRole('button', { name: 'Fortsetzen' })).toBeNull();
 	});
+
+	// Kam die Liste nicht, weiß die Seite nicht, ob eine läuft: Dann steht nur der Ladefehler mit
+	// „Erneut versuchen“, kein „Keine Inventur aktiv“, das zum Start einlädt.
+	it('behauptet ohne die Liste keinen Leerzustand', async () => {
+		melde(['inventory_scan', 'manage_inventory']);
+		vi.mocked(apiFetch).mockImplementation(async (pfad) => {
+			if (String(pfad).startsWith('/api/inventur/sessions'))
+				throw new Error('Die Datenbank antwortet nicht');
+			return /** @type {any} */ ({ ok: true, status: 200, json: async () => [] });
+		});
+		const screen = render(Inventur);
+		expect(await screen.findByText('Laufende Inventuren nicht geladen')).toBeTruthy();
+		expect(screen.queryByText('Keine Inventur aktiv')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Inventur starten' })).toBeNull();
+	});
 });

@@ -9,10 +9,11 @@ import { sammleQuelldateien, srcRoot, relPfad } from './hygiene-quellen.js';
 // beim Bestellbedarf „Kein Schulbuch fehlt", im Etiketten-Nachdruck „Für alle Exemplare wurden
 // Etiketten gedruckt", während nur der Abruf scheiterte. Jeder Zweig des Markups, der nach einer
 // leeren Liste fragt, steht deshalb hinter einer Prüfung des Ladefehlers: in einem Zweig davor
-// derselben if-Kette, in seiner eigenen Bedingung oder in einem umgebenden if. Als Leerzustand
-// zählen auch die Zweige hinter einer Frage nach der vollen Liste (`{#if x.length > 0}…{:else}`)
-// und der `{:else}`-Zweig eines `{#each}`; eine Variable aus `$derived(…length === 0…)` fragt
-// wie ihr Ausdruck.
+// derselben if-Kette, in seiner eigenen Bedingung oder in einem umgebenden if. „Fehler oder leer“
+// (`{#if fehler || x.length === 0}`) prüft nichts: Der Leerzustand stünde auch beim Fehler. Als
+// Leerzustand zählen auch die Zweige hinter einer Frage nach der vollen Liste
+// (`{#if x.length > 0}…{:else}`) und der `{:else}`-Zweig eines `{#each}`; eine Variable aus
+// `$derived(…length === 0…)` fragt wie ihr Ausdruck.
 //
 // Sieht nicht: einen Ladefehler unter einem Namen ohne fehler/error/nichtGeladen/fehlend, einen
 // Leerzustand ohne Frage nach `.length` (`{#if !liste}`, eine Zahl statt der Liste), eine Frage
@@ -208,6 +209,25 @@ function fragtFehler(test) {
 }
 
 /**
+ * Fragt der Ausdruck „Fehler oder leer“ (`fehler || liste.length === 0`)? Dann steht der
+ * Leerzustand auch im Fehlerfall, die Frage nach dem Fehler schützt ihn nicht.
+ * @param {any} test
+ * @param {Namen} namen
+ */
+function fehlerOderLeer(test, namen) {
+	let ja = false;
+	walk(test, {
+		enter(/** @type {any} */ k) {
+			if (k.type !== 'LogicalExpression' || k.operator !== '||') return;
+			const { left: l, right: r } = k;
+			if ((fragtFehler(l) && fragtLeer(r, namen)) || (fragtFehler(r) && fragtLeer(l, namen)))
+				ja = true;
+		}
+	});
+	return ja;
+}
+
+/**
  * Beginnt der Zweig mit einer Frage nach dem Ladefehler? Dann steht sein Leerzustand dahinter
  * (`{:else}{#if ladefehler}…{:else}<p>Keine</p>{/if}`).
  * @param {any} zweig
@@ -276,7 +296,7 @@ export function leerOhneFehlerpruefung(quelle) {
 					if (!geprueft) funde.push(`${zeile(stelle)}: ${zweig}`);
 				};
 				for (let glied = k; glied;) {
-					geprueft ||= fragtFehler(glied.test);
+					geprueft ||= fragtFehler(glied.test) && !fehlerOderLeer(glied.test, namen);
 					if (fragtLeer(glied.test, namen) || nachVoll)
 						melde(glied.start, `{#if ${quelle.slice(glied.test.start, glied.test.end)}}`);
 					nachVoll ||= fragtVoll(glied.test, namen);
@@ -337,6 +357,8 @@ describe('Leerzustand nur nach der Prüfung des Ladefehlers', () => {
 			'{#if laeuft}<Ladekreis />{:else if liste.length === 0}<p>Nichts offen.</p>{/if}',
 			'{#if fehler}<p>{fehler}</p>{/if}\n{#if !liste.length}<p>Nichts da</p>{/if}',
 			'{#if offen && treffer.length == 0}<p>Keine Treffer</p>{/if}',
+			'{#if a.nichtGeladen.laeufe || a.laeufe.length === 0}<p>Keine aktiv</p>{/if}',
+			'{#if liste.length === 0 || fehler}<p>Nichts da</p>{/if}',
 			'{#if zeilen.length < 1}<p>Leer</p>{:else}<Tabelle />{/if}',
 			'{#if offen && treffer?.length}<Liste />{:else if offen && treffer}<p>Keine Treffer</p>{/if}',
 			'{#if !liste?.length}<p>Nichts da</p>{/if}',
