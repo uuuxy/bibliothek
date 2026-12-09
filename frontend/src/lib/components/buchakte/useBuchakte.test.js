@@ -200,16 +200,17 @@ describe('useBuchakte.ladeAlles', () => {
 		expect(akte.fehlendeListen).toEqual([]);
 	});
 
-	// Die zweite Hälfte der Kette: Die Liste nützt nur, solange der Reiter sie fragt.
+	// Die zweite Hälfte der Kette: Die Liste nützt nur, solange der Kopf sie fragt.
 	// Am Quelltext OHNE Kommentare — sonst genügte der erklärende Satz daneben.
-	it('der Reiter zeigt keine ungeprüfte Null', () => {
+	it('der Kopf zeigt keine ungeprüfte Null', () => {
 		const quelle = ohneKommentare(
 			readFileSync(join(srcRoot, 'lib', 'components', 'buchakte', 'Buchakte.svelte'), 'utf8')
 		);
 		expect(quelle).toMatch(
 			/fehlt = \(name\) => akte\.fehlendeListen\.some\(\(l\) => l\.name === name\)/
 		);
-		expect(quelle).toMatch(/fehlt\(name\)\s*\?\s*undefined/);
+		expect(quelle).toMatch(/!fehlt\('Ausleiher'\)\s*\?\s*akte\.ausleiher\s*:\s*undefined/);
+		expect(quelle).toMatch(/fehlt\('Exemplare'\)\s*\?\s*undefined/);
 	});
 });
 

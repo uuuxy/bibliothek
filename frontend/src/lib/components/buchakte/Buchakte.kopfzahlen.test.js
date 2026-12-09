@@ -16,9 +16,8 @@ import { appState } from '../../../inventur/lib/store.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import Buchakte from './Buchakte.svelte';
 
-// „1 von 2 verfügbar" im Kopf und „Exemplare 2" am Reiter zählen dieselben Karten. Aus dem Katalog
-// geöffnet kam die Zahl im Kopf mit dem Titel und blieb stehen, wenn jemand ein Exemplar als verloren
-// vermerkte oder mehrere löschte.
+// „1 von 2 verfügbar" im Kopf zählt die Karten der Akte. Aus dem Katalog geöffnet kam die Zahl mit
+// dem Titel und blieb stehen, wenn jemand ein Exemplar als verloren vermerkte oder mehrere löschte.
 describe('Buchakte: der Kopf zählt die Karten', () => {
 	const imRegal = (/** @type {string} */ id) => ({
 		id,
@@ -93,8 +92,7 @@ describe('Buchakte: der Kopf zählt die Karten', () => {
 		await fireEvent.click(await screen.findByRole('option', { name: /Verloren/ }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
 
-		expect(await screen.findByRole('tab', { name: 'Exemplare 1 im Bestand' })).toBeTruthy();
-		expect(kopf(screen)).toBe('1 von 1');
+		await waitFor(() => expect(kopf(screen)).toBe('1 von 1'));
 	});
 
 	it('nach dem Löschen mehrerer markierter Exemplare', async () => {
@@ -104,8 +102,7 @@ describe('Buchakte: der Kopf zählt die Karten', () => {
 		}
 		await fireEvent.click(screen.getByRole('button', { name: 'Löschen' }));
 
-		expect(await screen.findByRole('tab', { name: 'Exemplare 1 im Bestand' })).toBeTruthy();
-		expect(kopf(screen)).toBe('1 von 1');
+		await waitFor(() => expect(kopf(screen)).toBe('1 von 1'));
 	});
 
 	// Ein bestelltes Exemplar stand nie im Bestand, sein Löschen ändert die Zahl nicht.
@@ -127,5 +124,50 @@ describe('Buchakte: der Kopf zählt die Karten', () => {
 		exemplareScheitern = true;
 		const screen = await oeffne();
 		expect(kopf(screen)).toBe('7 von 9');
+	});
+});
+
+// Die Reiter tragen keine Zahl: Ein Zähler am Reiter meldet etwas, das beim Ansehen verschwindet
+// (M3 Tabs, Badges). Bestand und Ausleiher nennt der Kopf; kam die Liste nicht, nennt er keine Zahl.
+describe('Buchakte: die Zahlen stehen im Kopf, nicht an den Reitern', () => {
+	const ausleiher = { schueler_name: 'Mia', schueler_nachname: 'Ast', klasse: '7b' };
+	/** @param {string} [scheitert] Teil der Adresse, deren Abruf scheitert */
+	function oeffne(scheitert) {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		appState.selectedBook = /** @type {any} */ ({ id: 't1', title: 'Momo' });
+		const listen = /** @type {Record<string, any[]>} */ ({
+			'/exemplare': [{ id: 'e1', barcode_id: 'B-e1', im_bestand: true, ist_ausleihbar: true }],
+			'/ausleiher': [ausleiher, { ...ausleiher, schueler_name: 'Ben' }],
+			'/api/vormerkungen': [{ id: 'v1', erstellt_am: '2026-09-20T10:00:00Z', schueler_name: 'Ida' }]
+		});
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockImplementation(async (url) => {
+			if (scheitert && String(url).includes(scheitert)) return serverAntwort(500, { error: 'weg' });
+			const liste = Object.entries(listen).find(([teil]) => String(url).includes(teil));
+			return serverAntwort(200, liste ? liste[1] : []);
+		});
+		return render(Buchakte, { titelId: 't1', onBack: vi.fn() });
+	}
+	/** @param {any} screen @param {string} wort */
+	const zahl = (screen, wort) =>
+		screen
+			.queryByText(wort, { selector: 'dt' })
+			?.parentElement.querySelector('dd')
+			.textContent.trim();
+
+	it('nennt Ausleiher und Bestand im Kopf, die Reiter nur mit ihrem Namen', async () => {
+		const screen = oeffne();
+		await waitFor(() => expect(zahl(screen, 'Ausleiher')).toBe('2'));
+		expect(zahl(screen, 'verfügbar')).toBe('0 von 1');
+		const leiste = screen.getByRole('tablist', { name: 'Bereiche der Buchakte' });
+		const namen = [...leiste.querySelectorAll('[role="tab"]')].map((r) => r.textContent?.trim());
+		expect(namen).toEqual(['Ausleiher', 'Exemplare', 'Vormerkungen', 'Historie']);
+	});
+
+	it('nennt keine Ausleiher, wenn ihre Liste nicht kam', async () => {
+		const screen = oeffne('/ausleiher');
+		expect(await screen.findByText(/Nicht geladen: Ausleiher/)).toBeTruthy();
+		expect(zahl(screen, 'verfügbar')).toBe('0 von 1');
+		expect(zahl(screen, 'Ausleiher')).toBeUndefined();
 	});
 });

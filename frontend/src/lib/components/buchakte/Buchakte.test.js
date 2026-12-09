@@ -138,6 +138,13 @@ describe('Buchakte: Zahlen zu den Exemplaren', () => {
 		}
 	];
 
+	/** @param {any} screen */
+	const verfuegbar = (screen) =>
+		screen
+			.getByText('verfügbar', { selector: 'dt' })
+			.parentElement.querySelector('dd')
+			.textContent.trim();
+
 	/** @param {any[]} liste */
 	function antworteMitExemplaren(liste) {
 		vi.mocked(apiFetch).mockImplementation(
@@ -150,12 +157,12 @@ describe('Buchakte: Zahlen zu den Exemplaren', () => {
 		);
 	}
 
-	it('der Reiter zählt den Bestand, der Kopf nennt die bestellten', async () => {
+	it('der Kopf zählt den Bestand und nennt die bestellten', async () => {
 		antworteMitExemplaren(exemplare);
 		const screen = render(Buchakte, { titelId: 'A', onBack: vi.fn() });
 
-		expect(await screen.findByRole('tab', { name: 'Exemplare 2 im Bestand' })).toBeTruthy();
-		const bestellt = screen.getByText('bestellt', { selector: 'dt' });
+		const bestellt = await screen.findByText('bestellt', { selector: 'dt' });
+		expect(verfuegbar(screen)).toBe('1 von 2');
 		expect(bestellt.parentElement?.querySelector('dd')?.textContent?.trim()).toBe('1');
 		expect(screen.queryByText('Exemplare', { selector: 'dt' })).toBeNull();
 	});
@@ -164,7 +171,7 @@ describe('Buchakte: Zahlen zu den Exemplaren', () => {
 		antworteMitExemplaren(exemplare.filter((ex) => ex.im_bestand));
 		const screen = render(Buchakte, { titelId: 'A', onBack: vi.fn() });
 
-		expect(await screen.findByRole('tab', { name: 'Exemplare 2 im Bestand' })).toBeTruthy();
+		await vi.waitFor(() => expect(verfuegbar(screen)).toBe('1 von 2'));
 		expect(screen.queryByText('bestellt', { selector: 'dt' })).toBeNull();
 		expect(screen.queryByText('Exemplare', { selector: 'dt' })).toBeNull();
 	});
