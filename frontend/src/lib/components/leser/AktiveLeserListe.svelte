@@ -172,16 +172,8 @@
 									{s.klasse ? `Kl. ${s.klasse}` : 'Klasse unbekannt'}
 								{/if}
 							</td>
-							<td class="text-right">
-								<span
-									class="inline-flex items-center px-2 py-0.5 rounded-full text-label-medium {s.ausgeliehen_count >
-									0
-										? 'bg-primary-container text-on-primary-container'
-										: 'bg-surface-container text-on-surface-variant'}"
-								>
-									{s.ausgeliehen_count || 0}
-								</span>
-							</td>
+							<!-- Eine Zahl in einer Spalte, wie in jeder Tabelle des Programms. -->
+							<td class="text-right tabular-nums">{s.ausgeliehen_count || 0}</td>
 							<td class="text-right">
 								{@render statusBadge(s)}
 							</td>

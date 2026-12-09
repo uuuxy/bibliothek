@@ -10,6 +10,7 @@
 <script>
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import Icon from '../ui/Icon.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import WarenkorbPosition, { STELLEN, SPALTEN } from './WarenkorbPosition.svelte';
 	import { formatEuro, anzahlText } from '../../utils/format.js';
 </script>
@@ -18,11 +19,7 @@
 	<div class="flex items-center justify-between">
 		<span class="text-xs font-medium text-on-surface-variant">Warenkorb</span>
 		{#if bestellStore.cart.length}
-			<span
-				class="text-label-medium text-on-surface-variant bg-surface-container rounded-full px-2 py-0.5 tabular-nums"
-			>
-				{anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare')}
-			</span>
+			<StatusChip text={anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare')} />
 		{/if}
 	</div>
 

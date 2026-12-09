@@ -2,6 +2,7 @@
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import BuchCover from '../../../../lib/components/ui/BuchCover.svelte';
 	import Icon from '../../../../lib/components/ui/Icon.svelte';
+	import StatusChip from '../../../../lib/components/ui/StatusChip.svelte';
 	import { ausAusleihenOhneEintrag } from './klassensatzVorauswahl.js';
 	let {
 		gewaehlteKlassen = [],
@@ -62,9 +63,7 @@
 	class="px-4 sm:px-6 py-4 sm:py-6 border-b border-outline-variant flex items-center justify-between"
 >
 	<h3 class="text-xl text-on-surface">Auswahl</h3>
-	<div class="bg-surface-container-high px-3 py-1.5 rounded-full text-label-large text-on-surface">
-		{gewaehlteKennungen.size + ausAusleihen.length}
-	</div>
+	<StatusChip text={String(gewaehlteKennungen.size + ausAusleihen.length)} />
 </div>
 
 <div class="flex-1 overflow-y-auto p-4 space-y-2">

@@ -46,7 +46,7 @@
 	 *   eigene Liste noch nicht kennt; ihr Etikett sagt „neu".
 	 * @prop {string} [angeboteNeuEtikett] - Name der zweiten Zeile.
 	 */
-	import Icon from './Icon.svelte';
+	import EingabeChip from './EingabeChip.svelte';
 	import ChipAngebote from './ChipAngebote.svelte';
 	import VorschlagFeld from './VorschlagFeld.svelte';
 
@@ -162,21 +162,13 @@
 		     Screenreader als dasselbe an. -->
 		<ul class="flex flex-wrap gap-2" aria-label="{etikett ?? ariaLabel}: gewählt">
 			{#each liste as wert (schluessel(wert))}
-				<li
-					class="inline-flex h-8 items-center gap-1 rounded-md border border-outline pl-4 text-label-large text-on-surface-variant"
-				>
-					{wert}
-					<button
-						type="button"
-						onclick={() => entferne(wert)}
-						{disabled}
-						class="icon-btn h-8 w-8 disabled:cursor-default disabled:opacity-40"
-						data-tip="„{wert}“ entfernen"
-						aria-label="„{wert}“ entfernen"
-					>
-						<Icon name="close" groesse={18} />
-					</button>
-				</li>
+				<EingabeChip
+					tag="li"
+					text={wert}
+					entfernen="„{wert}“ entfernen"
+					onentfernen={() => entferne(wert)}
+					{disabled}
+				/>
 			{/each}
 		</ul>
 	{/if}

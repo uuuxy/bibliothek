@@ -72,8 +72,7 @@ const LOESCH_SYMBOL = /<Icon name="(?:delete|link_off)"/;
 const KEIN_LOESCHKNOPF = {
 	// Das Kreuz gehört zum Eingabe-Chip und behält beim Zeigen seine Farbe (material-web, input
 	// chip: hover-trailing-icon-color gleich trailing-icon-color).
-	'src/lib/components/ui/ChipFeld.svelte': 'Kreuz des Eingabe-Chips',
-	'src/inventur/lib/components/admin/KlassensatzKlassenwahl.svelte': 'Kreuz des Eingabe-Chips',
+	'src/lib/components/ui/EingabeChip.svelte': 'Kreuz des Eingabe-Chips',
 	// „Endgültig löschen“ steht schon auf einer Fläche in der Fehlerfarbe (error-container).
 	'src/lib/components/leser/Papierkorb.svelte': 'Fläche in error-container'
 };

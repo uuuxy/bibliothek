@@ -70,10 +70,13 @@ describe('Bücher verwalten: Klasse wechseln', () => {
 		const screen = render(KlassensatzDialog, {
 			props: { vorhandeneGruppen, initialGroup: verwaltet }
 		});
-		await vi.waitFor(() => expect(screen.getByText('1', { selector: 'div' })).toBeTruthy());
+		// Die Zahl der gewählten Bücher steht neben der Überschrift „Auswahl“.
+		const auswahl = () =>
+			screen.getByRole('heading', { name: 'Auswahl' }).nextElementSibling?.textContent?.trim();
+		await vi.waitFor(() => expect(auswahl()).toBe('1'));
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Klasse 5c entfernen' }));
 
-		expect(screen.getByText('1', { selector: 'div' })).toBeTruthy();
+		expect(auswahl()).toBe('1');
 	});
 });

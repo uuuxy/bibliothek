@@ -2,6 +2,7 @@
 	import Icon from '../../../../lib/components/ui/Icon.svelte';
 	import BuchCover from '../../../../lib/components/ui/BuchCover.svelte';
 	import Suchpille from '../../../../lib/components/ui/Suchpille.svelte';
+	import StatusChip from '../../../../lib/components/ui/StatusChip.svelte';
 	import { jahrgangSpanne, anzahlText } from '../../../../lib/utils/format.js';
 	import { buecherSuchen } from '../../titelsuche.js';
 	// buecherFehler: Der Abruf der Bücher ist gescheitert. Ein leeres Gitter sähe sonst aus
@@ -62,11 +63,7 @@
 </div>
 
 {#snippet nachlaufend()}
-	<span
-		class="shrink-0 whitespace-nowrap rounded-full bg-on-surface/5 px-3 py-1 text-label-medium text-on-surface-variant"
-	>
-		{gefilterteTitel.length} Treffer
-	</span>
+	<StatusChip text="{gefilterteTitel.length} Treffer" />
 {/snippet}
 
 <!-- Ab 1440 px so viele Spalten, wie passen, mindestens 12rem breit wie in „Suche & Filter“

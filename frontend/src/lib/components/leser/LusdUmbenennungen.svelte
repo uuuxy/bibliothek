@@ -9,6 +9,7 @@
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { anzahlText } from '../../utils/format.js';
@@ -91,26 +92,11 @@
 									{p.neu_nachname}
 									<span class="font-mono text-on-surface-variant">{p.neu_klasse}</span>
 								</span>
-								{#if p.sicher}
-									<span
-										class="rounded-full bg-primary-container text-on-primary-container px-2 py-0.5 text-label-small"
-									>
-										sicher
-									</span>
-								{:else}
-									<span
-										class="rounded-full bg-surface-container-high text-on-surface-variant px-2 py-0.5 text-label-small"
-									>
-										vermutlich
-									</span>
-								{/if}
-								{#if p.war_abgaenger}
-									<span
-										class="rounded-full bg-surface-container-high text-on-surface-variant px-2 py-0.5 text-label-small"
-									>
-										bereits ehemalig
-									</span>
-								{/if}
+								<StatusChip
+									ton={p.sicher ? 'erfolg' : 'neutral'}
+									text={p.sicher ? 'sicher' : 'vermutlich'}
+								/>
+								{#if p.war_abgaenger}<StatusChip text="bereits ehemalig" />{/if}
 								{#if abgeschlossen && p.bestaetigt}
 									<span class="text-primary text-body-small-emphasized">bestätigt</span>
 								{/if}
