@@ -136,6 +136,21 @@ describe('LeserGebuehrenKarte', () => {
 // „Bescheid erstellen" steht an der Gebühren-Karte, weil die Forderung dort entsteht
 // (15.09.2026). Der Knopf gehört nur zu einer offenen Forderung, die noch auf keinem Brief
 // steht — sonst führte er in einen leeren Dialog.
+// Der Stand ist ein Status-Chip mit den Tönen der Bescheide darunter.
+describe('LeserGebuehrenKarte: Stand als Status-Chip', () => {
+	it('zeigt bezahlt grün, offen rot und storniert neutral', () => {
+		const BEZAHLT = { ...OFFEN, id: 'sf-3', ist_bezahlt: true };
+		const screen = render(LeserGebuehrenKarte, {
+			props: { gebuehren: [OFFEN, BEZAHLT, STORNIERT], darfBearbeiten: false, onChanged: () => {} }
+		});
+		const chip = (/** @type {string} */ text) => screen.getByText(text).closest('[data-chip]');
+
+		expect(chip('bezahlt')?.className).toContain('bg-success-container');
+		expect(chip('offen')?.className).toContain('bg-error-container');
+		expect(chip('storniert')?.className).toContain('bg-surface-container');
+	});
+});
+
 describe('LeserGebuehrenKarte: Bescheid erstellen', () => {
 	const props = (gebuehr, darfBearbeiten = true) => ({
 		props: { schuelerId: 's1', gebuehren: [gebuehr], darfBearbeiten, onChanged: () => {} }

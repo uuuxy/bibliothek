@@ -7,6 +7,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Dialog from '../ui/Dialog.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import { anzahlText, formatDatum, formatEuro as euro } from '../../utils/format.js';
 	import BescheidDialog from '../mahnwesen/BescheidDialog.svelte';
 
@@ -102,27 +103,16 @@
 						<h4 class="text-on-surface truncate text-title-medium">
 							{f.titel || f.beschreibung}
 						</h4>
-						<div class="flex flex-wrap items-center gap-2 text-body-small-emphasized">
-							<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">
-								{euro(f.betrag)}
-							</span>
-							<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">
-								{formatDatum(f.erstellt_am)}
-							</span>
+						<!-- Töne wie bei den Bescheiden darunter: erledigt grün, abgeschlossen neutral. -->
+						<div class="flex flex-wrap items-center gap-2">
+							<StatusChip text={euro(f.betrag)} />
+							<StatusChip text={formatDatum(f.erstellt_am)} />
 							{#if f.storniert_am}
-								<span
-									class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container"
-								>
-									storniert
-								</span>
+								<StatusChip text="storniert" />
 							{:else if f.ist_bezahlt}
-								<span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container">
-									bezahlt
-								</span>
+								<StatusChip ton="erfolg" text="bezahlt" />
 							{:else}
-								<span class="px-2 py-0.5 rounded-md bg-error-container text-on-error-container">
-									offen
-								</span>
+								<StatusChip ton="fehler" text="offen" />
 							{/if}
 						</div>
 						{#if f.titel}
