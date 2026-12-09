@@ -227,7 +227,7 @@ Bestand beider zählen zusammen (`TestLadeBestellbedarf_ZaehltAmBuch`).
 | Der Prüfwert des Passworts lebt nicht länger als die Anmeldung: Abmelden, Ablauf und das Löschen des Kontos nehmen die Zeile mit; Deaktivieren und eine neue Anmeldekennung (Adresse bei IMAP, Kennung bei LDAP, anderes Verfahren) beenden die Sitzungen des Kontos bis auf die des Bearbeiters | 🟢 FK mit CASCADE, 🟡 Abmelden und Abräumen, 🟡 PG-Test | `sitzungen` (`benutzer_id`), `internal/auth/sperre_pg_test.go`, `internal/repository/konto.go` (`Aendere`), `internal/repository/konto_sitzungen_enden_pg_test.go` |
 
 > **Zum Rollen-Vokabular:** `lehrer` ist als Klassenname gesperrt
-> (`internal/api/leser/leser_klasse_regel.go`); eine Lehrkraft steht in `leser` mit
+> (`internal/api/leser/leser_angaben.go`); eine Lehrkraft steht in `leser` mit
 > `art = 'lehrkraft'` (Migration 123). Dass das Kollegium nur `create_reservations` hält
 > (Migration 070), ist eine **Vorgabe**, keine Invariante: Die Zeile darüber gilt, ein Administrator darf mehr erteilen. Siehe
 > [FACHKONZEPT §12](FACHKONZEPT.md).

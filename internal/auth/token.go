@@ -33,7 +33,7 @@ const (
 	// Namen. Das sind fast alle.
 	//
 	// Der Wert heißt nicht „lehrer", damit er nicht mit dem gesperrten Klassennamen 'lehrer'
-	// verwechselt wird (internal/api/leser/leser_klasse_regel.go).
+	// verwechselt wird (internal/api/leser/leser_angaben.go).
 	RolleKollegium Rolle = "KOLLEGIUM"
 	// RolleLeitung ist die Leitung der Bibliothek: alles außer der Systempflege, manage_users
 	// (Benutzer & Rechte) und den drei Rechten der Einstellungen. Der Admin erhebt sie
