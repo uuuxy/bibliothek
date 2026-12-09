@@ -5,7 +5,7 @@
 @ karte zugangsbuch
 - Von, Bis: Der Zeitraum, höchstens ein Jahr. Vorbelegt ist das vorige Schulhalbjahr.
 - Anzeigen: Zeigt die Liste.
-- Ausdrucken: Öffnet das Blatt.
+- Ausdrucken: Öffnet das Blatt. Ist eine Mittelherkunft gewählt, steht nur sie darauf.
 - Nach Mittelherkunft filtern: Land, Schulträger oder Spende.
 - Mehr laden: Zeigt die nächsten Zeilen.
 ## Abgangsbuch | Berichte › Abgangsbuch | view_books

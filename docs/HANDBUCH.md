@@ -253,7 +253,7 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 - Das **Zugangsbuch** nennt Eingangsdatum, Titel, Anzahl, Barcodes und Lieferant, das
   **Abgangsbuch** Datum, Titel, Signatur, Grund, Anzahl und Barcodes. Die Schulhalbjahre wechseln am
   15.3. und 15.9. Land, Schulträger und Spende stehen getrennt. Stückzahl und Ausdruck umfassen immer
-  alle Zeilen, nicht nur die geladenen.
+  alle Zeilen, nicht nur die geladenen. Ist ein Topf gewählt, druckt „Ausdrucken“ nur ihn.
 - Ein bestelltes Buch erscheint im Zugangsbuch erst nach dem Einbuchen im Wareneingang, mit dem Tag
   der Lieferung. Gelöschte Bücher bleiben in beiden Büchern, ein abgehefteter Ausdruck stimmt also
   auch danach. Was nicht auf dem Blatt steht, nennt es als Zahl darunter. Bücher ohne Bestellung und

@@ -42,7 +42,7 @@
 
 	// Die Töpfe stehen als Felder mit ihrer Zahl unter dem Zeitraum. Ein leerer Topf belegt
 	// unten keinen Abschnitt: Dass nichts kam oder ging, sagt die Null im Feld. Ein Klick zeigt
-	// einen Topf allein; der Ausdruck bleibt das ganze Buch. Das Feld trägt den Namen des Topfs
+	// einen Topf allein, und der Ausdruck folgt dieser Wahl. Das Feld trägt den Namen des Topfs
 	// wie Überschrift und Blatt, auch wo er länger ist als die 20 Zeichen, die M3 für Chips nennt.
 	let nurTopf = $state(/** @type {string | null} */ (null));
 	const felder = $derived(
@@ -60,13 +60,17 @@
 	// Der Ausdruck nimmt den geladenen Zeitraum, nicht den in den Eingabefeldern: Wer ein Datum
 	// ändert und ohne „Anzeigen" druckt, heftete sonst ein Blatt ab, dessen Zeitraum nie auf dem
 	// Bildschirm stand. Vor der ersten Antwort bleibt die Adresse ohne Zeitraum; der Server
-	// nimmt dann seine Vorgabe.
-	const druckZeitraum = $derived(
-		buch
-			? `?von=${encodeURIComponent(String(buch.von).slice(0, 10))}&bis=${encodeURIComponent(String(buch.bis).slice(0, 10))}`
-			: ''
-	);
-	const druckAdresse = $derived(`/api/bestand/${pfad}/pdf${druckZeitraum}`);
+	// nimmt dann seine Vorgabe. Ein gewählter Topf geht mit, der leere Wert heißt „ohne Zuordnung“.
+	const druckAdresse = $derived.by(() => {
+		const abfrage = /** @type {Record<string, string>} */ ({});
+		if (buch) {
+			abfrage.von = String(buch.von).slice(0, 10);
+			abfrage.bis = String(buch.bis).slice(0, 10);
+		}
+		if (wahl !== null) abfrage.topf = wahl;
+		const text = new URLSearchParams(abfrage).toString();
+		return `/api/bestand/${pfad}/pdf${text ? `?${text}` : ''}`;
+	});
 
 	// Was jemand in den Zeitraum tippt oder im Kalender wählt, während das Buch lädt, bleibt
 	// stehen: Die Antwort füllt nur die Felder, die seit der Anfrage niemand angefasst hat.
