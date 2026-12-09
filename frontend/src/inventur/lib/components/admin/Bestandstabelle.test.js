@@ -137,7 +137,10 @@ describe('Bestandstabelle: Werkzeugzeile bei Auswahl', () => {
 
 		await fireEvent.click(getByLabelText('Alle Bücher auswählen'));
 		expect(getByText('2 ausgewählt')).toBeTruthy();
-		expect(getByRole('button', { name: 'Zum Klassensatz hinzufügen' })).toBeTruthy();
+		// Die Hauptaktion zur Auswahl steht tonal (docs/sweeps.md, Buttons).
+		expect(getByRole('button', { name: 'Zum Klassensatz hinzufügen' }).className).toContain(
+			'bg-secondary-container'
+		);
 		expect(getByRole('button', { name: 'Löschen' })).toBeTruthy();
 		expect(queryByRole('button', { name: 'Titel anlegen' })).toBeNull();
 		expect(queryByRole('button', { name: 'Cover herunterladen' })).toBeNull();

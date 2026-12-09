@@ -82,9 +82,9 @@
 		</Button>
 	{/if}
 	{#if darfBescheid && einzelnMarkiert}
-		<!-- Getönt, nicht gefüllt: In diesem Bereich ist „Mahnbriefe drucken" die eine
-		     gefüllte Aktion (M3). -->
-		<Button variant="secondary" onclick={() => onBescheid(einzelnMarkiert)}>
+		<!-- Tonal, nicht gefüllt: In diesem Bereich ist „Mahnbriefe drucken" die eine
+		     gefüllte Aktion (M3); tonal wie „Bescheid erstellen" in Schadensersatz und Leserakte. -->
+		<Button variant="tonal" onclick={() => onBescheid(einzelnMarkiert)}>
 			<Icon name="description" />
 			Bescheid erstellen
 		</Button>
