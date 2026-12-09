@@ -330,28 +330,28 @@
 		"bild": {
 			"name": "k-aktegebuehren",
 			"b": 1114,
-			"h": 513
+			"h": 521
 		},
 		"stellen": {
 			"Bezahlt": {
 				"x": 73.74,
-				"y": 82.46,
+				"y": 81.96,
 				"b": 9.84,
-				"h": 7.02,
+				"h": 6.91,
 				"ecke": "rechts"
 			},
 			"Stornieren": {
 				"x": 84.3,
-				"y": 82.46,
+				"y": 81.96,
 				"b": 11.48,
-				"h": 7.02,
+				"h": 6.91,
 				"ecke": "rechts"
 			},
 			"Bescheid erstellen": {
 				"x": 79.7,
-				"y": 40.74,
+				"y": 40.12,
 				"b": 16.08,
-				"h": 7.02,
+				"h": 6.91,
 				"ecke": "rechts"
 			}
 		}
@@ -428,7 +428,7 @@
 				"y": 65.17,
 				"b": 20.65,
 				"h": 20.22,
-				"ecke": "unten"
+				"ecke": "rechts"
 			},
 			"Neue Auflage bestellen …": {
 				"x": 94.86,
@@ -438,9 +438,9 @@
 				"ecke": "unten"
 			},
 			"Als PDF": {
-				"x": 76.07,
+				"x": 83.42,
 				"y": 2.25,
-				"b": 23.36,
+				"b": 16,
 				"h": 20.22,
 				"ecke": "unten"
 			}
@@ -573,21 +573,21 @@
 		"bild": {
 			"name": "k-bestellhistorie",
 			"b": 1114,
-			"h": 474
+			"h": 473
 		},
 		"stellen": {
 			"Lernmittelfreiheit · Land, Schülerbücherei · Schulträger, Spende · ohne Topf": {
 				"x": 2.06,
-				"y": 40.51,
+				"y": 40.59,
 				"b": 52.09,
-				"h": 6.75,
+				"h": 6.77,
 				"ecke": "rechts"
 			},
 			"Zeile": {
-				"x": 2.15,
-				"y": 61.08,
-				"b": 95.69,
-				"h": 11.92,
+				"x": 2.06,
+				"y": 60.99,
+				"b": 95.87,
+				"h": 11.95,
 				"ecke": "rechts"
 			}
 		}
@@ -835,49 +835,49 @@
 		"bild": {
 			"name": "k-eausleihe",
 			"b": 708,
-			"h": 519
+			"h": 539
 		},
 		"stellen": {
 			"Leihfrist Bücher": {
 				"x": 0.56,
-				"y": 28.13,
+				"y": 27.09,
 				"b": 21.33,
-				"h": 6.94,
+				"h": 6.68,
 				"ecke": "rechts"
 			},
 			"Leihfrist Medien": {
 				"x": 26.41,
-				"y": 28.13,
+				"y": 27.09,
 				"b": 21.33,
-				"h": 6.94,
+				"h": 6.68,
 				"ecke": "rechts"
 			},
 			"Leihfrist Geräte": {
 				"x": 52.26,
-				"y": 28.13,
+				"y": 27.09,
 				"b": 21.33,
-				"h": 6.94,
+				"h": 6.68,
 				"ecke": "rechts"
 			},
 			"Max. Ausleihen": {
 				"x": 78.11,
-				"y": 28.13,
+				"y": 27.09,
 				"b": 21.33,
-				"h": 6.94,
+				"h": 6.68,
 				"ecke": "rechts"
 			},
 			"Eingangsjahrgänge": {
 				"x": 0.56,
-				"y": 47.59,
+				"y": 45.83,
 				"b": 21.33,
-				"h": 6.94,
+				"h": 6.68,
 				"ecke": "rechts"
 			},
 			"Ferien-Leseclub": {
 				"x": 92.09,
-				"y": 72.83,
+				"y": 70.13,
 				"b": 7.34,
-				"h": 6.17,
+				"h": 5.94,
 				"ecke": "unten"
 			}
 		}
@@ -916,28 +916,28 @@
 		"bild": {
 			"name": "k-edaten",
 			"b": 708,
-			"h": 869
+			"h": 733
 		},
 		"stellen": {
 			"Listenimport nach ISBN und Stückzahl": {
 				"x": 0.56,
-				"y": 20.38,
+				"y": 24.16,
 				"b": 98.87,
-				"h": 2.3,
+				"h": 2.73,
 				"ecke": "rechts"
 			},
 			"Katalog als CSV herunterladen": {
 				"x": 0.56,
-				"y": 58.43,
+				"y": 69.28,
 				"b": 38.36,
-				"h": 4.61,
+				"h": 5.46,
 				"ecke": "rechts"
 			},
 			"Offline-Sicherungen einspielen": {
 				"x": 0.56,
-				"y": 70.52,
+				"y": 83.62,
 				"b": 98.87,
-				"h": 2.76,
+				"h": 3.28,
 				"ecke": "rechts"
 			}
 		}
@@ -1041,28 +1041,28 @@
 		"bild": {
 			"name": "k-ehemalige",
 			"b": 1114,
-			"h": 303
+			"h": 291
 		},
 		"stellen": {
 			"Ehemalige suchen": {
 				"x": 6.1,
-				"y": 20.44,
+				"y": 21.28,
 				"b": 58.71,
-				"h": 15.17,
+				"h": 15.79,
 				"ecke": "rechts"
 			},
 			"Zeile": {
 				"x": 2.06,
-				"y": 78.64,
+				"y": 77.76,
 				"b": 95.87,
-				"h": 12.13,
+				"h": 12.63,
 				"ecke": "rechts"
 			},
 			"Kästchen": {
 				"x": 2.51,
-				"y": 65.58,
+				"y": 64.16,
 				"b": 3.59,
-				"h": 13.19,
+				"h": 13.73,
 				"ecke": "unten"
 			}
 		}
@@ -1359,28 +1359,28 @@
 				"y": 51.18,
 				"b": 2.87,
 				"h": 3.43,
-				"ecke": "rechts"
+				"ecke": "unten"
 			},
 			"Barcode zuweisen oder ändern": {
 				"x": 50.04,
 				"y": 51.18,
 				"b": 2.87,
 				"h": 3.43,
-				"ecke": "rechts"
+				"ecke": "unten"
 			},
 			"Status ändern": {
 				"x": 43.38,
 				"y": 56.32,
 				"b": 2.87,
 				"h": 3.43,
-				"ecke": "rechts"
+				"ecke": "unten"
 			},
 			"Exemplar löschen": {
 				"x": 47.69,
 				"y": 56.32,
 				"b": 2.87,
 				"h": 3.43,
-				"ecke": "rechts"
+				"ecke": "unten"
 			},
 			"Alle auswählen": {
 				"x": 29.07,
@@ -1474,35 +1474,35 @@
 		"bild": {
 			"name": "k-fehlbestand",
 			"b": 1114,
-			"h": 248
+			"h": 209
 		},
 		"stellen": {
 			"Als gefunden markieren": {
 				"x": 90.06,
-				"y": 72.53,
+				"y": 67.41,
 				"b": 3.59,
-				"h": 16.16,
+				"h": 19.17,
 				"ecke": "unten"
 			},
 			"Liste drucken": {
-				"x": 20.7,
-				"y": 35.15,
+				"x": 72.29,
+				"y": 11.98,
 				"b": 12.54,
-				"h": 12.93,
+				"h": 15.34,
 				"ecke": "rechts"
 			},
 			"endgültig löschen": {
-				"x": 3.95,
-				"y": 35.15,
+				"x": 55.54,
+				"y": 11.98,
 				"b": 16.03,
-				"h": 12.93,
+				"h": 15.34,
 				"ecke": "rechts"
 			},
 			"Fehlbestandsbericht schließen": {
-				"x": 33.95,
-				"y": 35.15,
+				"x": 85.55,
+				"y": 11.98,
 				"b": 10.5,
-				"h": 12.93,
+				"h": 15.34,
 				"ecke": "rechts"
 			}
 		}
@@ -1511,28 +1511,28 @@
 		"bild": {
 			"name": "k-fehlende",
 			"b": 1114,
-			"h": 475
+			"h": 614
 		},
 		"stellen": {
 			"Offen, Erledigt, Alle": {
 				"x": 2.15,
-				"y": 32,
+				"y": 24.43,
 				"b": 29.03,
-				"h": 7.16,
+				"h": 5.54,
 				"ecke": "rechts"
 			},
 			"Exemplare filtern": {
 				"x": 6.1,
-				"y": 18.11,
+				"y": 14.01,
 				"b": 58.71,
-				"h": 9.68,
+				"h": 7.49,
 				"ecke": "rechts"
 			},
 			"als erledigt vermerken": {
-				"x": 54.6,
-				"y": 31.37,
+				"x": 54.61,
+				"y": 89.58,
 				"b": 19.31,
-				"h": 8.42,
+				"h": 5.86,
 				"ecke": "rechts"
 			}
 		}
@@ -1541,70 +1541,63 @@
 		"bild": {
 			"name": "k-geraete",
 			"b": 1114,
-			"h": 747
+			"h": 699
 		},
 		"stellen": {
-			"Gerät anlegen": {
-				"x": 2.06,
-				"y": 17,
-				"b": 13.5,
-				"h": 4.82,
-				"ecke": "rechts"
-			},
 			"Gerät bearbeiten": {
 				"x": 80.69,
-				"y": 81.26,
+				"y": 79.97,
 				"b": 2.87,
-				"h": 4.28,
+				"h": 4.58,
 				"ecke": "unten"
 			},
 			"Defekt melden": {
 				"x": 85,
-				"y": 81.26,
+				"y": 79.97,
 				"b": 12.94,
-				"h": 4.28,
+				"h": 4.58,
 				"ecke": "rechts"
 			},
 			"Wieder freigeben": {
 				"x": 83.55,
-				"y": 91.97,
+				"y": 91.42,
 				"b": 14.38,
-				"h": 4.28,
+				"h": 4.58,
 				"ecke": "rechts"
 			},
 			"Modellname": {
 				"x": 3.59,
-				"y": 36.28,
+				"y": 31.9,
 				"b": 45.87,
-				"h": 4.82,
+				"h": 5.15,
 				"ecke": "rechts"
 			},
 			"Barcode": {
 				"x": 50.54,
-				"y": 36.28,
+				"y": 31.9,
 				"b": 45.87,
-				"h": 4.82,
+				"h": 5.15,
 				"ecke": "rechts"
 			},
 			"Seriennummer": {
 				"x": 3.59,
-				"y": 47.39,
+				"y": 43.78,
 				"b": 45.87,
-				"h": 4.82,
+				"h": 5.15,
 				"ecke": "rechts"
 			},
 			"Zubehör": {
 				"x": 50.54,
-				"y": 47.39,
+				"y": 43.78,
 				"b": 45.87,
-				"h": 4.82,
+				"h": 5.15,
 				"ecke": "rechts"
 			},
 			"Zustandsnotiz": {
 				"x": 3.59,
-				"y": 60.24,
+				"y": 57.51,
 				"b": 92.82,
-				"h": 4.82,
+				"h": 5.15,
 				"ecke": "rechts"
 			}
 		}
@@ -1636,28 +1629,28 @@
 		"bild": {
 			"name": "k-inventuren",
 			"b": 1114,
-			"h": 711
+			"h": 367
 		},
 		"stellen": {
 			"Fortsetzen": {
 				"x": 79.51,
-				"y": 64.74,
+				"y": 17.46,
 				"b": 8.44,
-				"h": 4.5,
+				"h": 8.73,
 				"ecke": "rechts"
 			},
 			"Verwerfen": {
 				"x": 88.67,
-				"y": 64.74,
+				"y": 17.46,
 				"b": 8.19,
-				"h": 4.5,
+				"h": 8.73,
 				"ecke": "rechts"
 			},
 			"Löschen": {
 				"x": 85.73,
-				"y": 89.3,
+				"y": 79.26,
 				"b": 11.13,
-				"h": 6.76,
+				"h": 13.1,
 				"ecke": "rechts"
 			}
 		}
@@ -1924,7 +1917,7 @@
 				"y": 62.53,
 				"b": 5.13,
 				"h": 4.11,
-				"ecke": "rechts"
+				"ecke": "unten"
 			}
 		}
 	},
@@ -2002,14 +1995,14 @@
 		"stellen": {
 			"Kästchen oben": {
 				"x": 2.51,
-				"y": 33,
+				"y": 34.6,
 				"b": 3.59,
 				"h": 6.99,
 				"ecke": "unten"
 			},
 			"Kästchen vorn": {
 				"x": 2.51,
-				"y": 62.33,
+				"y": 63.92,
 				"b": 3.59,
 				"h": 6.99,
 				"ecke": "unten"
@@ -2027,21 +2020,21 @@
 		"bild": {
 			"name": "k-papierkorb",
 			"b": 1114,
-			"h": 290
+			"h": 233
 		},
 		"stellen": {
 			"Wiederherstellen": {
 				"x": 89.32,
-				"y": 59.14,
+				"y": 49.14,
 				"b": 2.87,
-				"h": 11.03,
+				"h": 13.73,
 				"ecke": "unten"
 			},
 			"Endgültig löschen": {
 				"x": 93.63,
-				"y": 59.14,
+				"y": 49.14,
 				"b": 2.87,
-				"h": 11.03,
+				"h": 13.73,
 				"ecke": "unten"
 			}
 		}
@@ -2205,21 +2198,21 @@
 		"bild": {
 			"name": "k-portalklassen",
 			"b": 1114,
-			"h": 468
+			"h": 548
 		},
 		"stellen": {
 			"Klasse": {
 				"x": 2.06,
-				"y": 17.3,
+				"y": 29.37,
 				"b": 95.87,
-				"h": 6.83,
+				"h": 5.84,
 				"ecke": "rechts"
 			},
 			"Buch": {
 				"x": 2.06,
-				"y": 27.55,
+				"y": 38.13,
 				"b": 18.02,
-				"h": 64.33,
+				"h": 54.94,
 				"ecke": "rechts"
 			}
 		}
@@ -2244,42 +2237,42 @@
 		"bild": {
 			"name": "k-portalschulbuecher",
 			"b": 1114,
-			"h": 378
+			"h": 450
 		},
 		"stellen": {
 			"Schulbücher durchsuchen": {
-				"x": 2.06,
-				"y": 18.25,
-				"b": 25.85,
-				"h": 9.52,
+				"x": 6.1,
+				"y": 17.33,
+				"b": 58.71,
+				"h": 10.22,
 				"ecke": "rechts"
 			},
 			"Nach Jahrgang filtern": {
-				"x": 28.99,
-				"y": 18.25,
+				"x": 2.06,
+				"y": 31.33,
 				"b": 15.8,
-				"h": 9.52,
+				"h": 8,
 				"ecke": "rechts"
 			},
 			"Nach Schulzweig filtern": {
-				"x": 45.87,
-				"y": 18.25,
+				"x": 18.94,
+				"y": 31.33,
 				"b": 17.24,
-				"h": 9.52,
+				"h": 8,
 				"ecke": "rechts"
 			},
 			"Fach": {
 				"x": 2.06,
-				"y": 84.13,
+				"y": 86.67,
 				"b": 84.38,
-				"h": 8.47,
+				"h": 7.11,
 				"ecke": "rechts"
 			},
 			"Als PDF": {
 				"x": 87.88,
-				"y": 35.19,
+				"y": 45.56,
 				"b": 10.06,
-				"h": 9.52,
+				"h": 8,
 				"ecke": "rechts"
 			}
 		}
@@ -2516,14 +2509,14 @@
 				"y": 10.87,
 				"b": 30.76,
 				"h": 5.96,
-				"ecke": "unten"
+				"ecke": "rechts"
 			},
 			"Alle, Schuljahr, Monat": {
 				"x": 65.9,
 				"y": 10.87,
 				"b": 31.94,
 				"h": 5.96,
-				"ecke": "unten"
+				"ecke": "rechts"
 			},
 			"Aktivität pro Monat": {
 				"x": 3.95,
@@ -2545,56 +2538,42 @@
 		"bild": {
 			"name": "k-titelverwaltung",
 			"b": 1114,
-			"h": 493
+			"h": 445
 		},
 		"stellen": {
 			"Mit Exemplaren": {
-				"x": 10.78,
-				"y": 28.83,
+				"x": 8.63,
+				"y": 31.95,
 				"b": 14.58,
-				"h": 6.9,
+				"h": 7.65,
 				"ecke": "rechts"
 			},
 			"Ohne Exemplare": {
-				"x": 25.36,
-				"y": 28.83,
+				"x": 23.2,
+				"y": 31.95,
 				"b": 14.58,
-				"h": 6.9,
+				"h": 7.65,
 				"ecke": "rechts"
 			},
 			"Titel": {
 				"x": 15.17,
-				"y": 90.25,
+				"y": 89.2,
 				"b": 11.15,
-				"h": 4.06,
-				"ecke": "rechts"
-			},
-			"Titel anlegen": {
-				"x": 41.1,
-				"y": 28.63,
-				"b": 12.95,
-				"h": 7.31,
-				"ecke": "rechts"
-			},
-			"Cover herunterladen": {
-				"x": 55.13,
-				"y": 28.63,
-				"b": 17.14,
-				"h": 7.31,
+				"h": 4.5,
 				"ecke": "rechts"
 			},
 			"Zum Klassensatz hinzufügen": {
-				"x": 4.22,
-				"y": 38.38,
-				"b": 25.84,
-				"h": 7.31,
+				"x": 53.7,
+				"y": 31.72,
+				"b": 22.07,
+				"h": 8.1,
 				"ecke": "rechts"
 			},
 			"Löschen": {
-				"x": 31.14,
-				"y": 38.38,
-				"b": 13.92,
-				"h": 7.31,
+				"x": 76.86,
+				"y": 31.72,
+				"b": 10.39,
+				"h": 8.1,
 				"ecke": "rechts"
 			}
 		}
@@ -2615,14 +2594,14 @@
 			},
 			"Anzeigen": {
 				"x": 36.54,
-				"y": 19.22,
+				"y": 16.04,
 				"b": 8.35,
 				"h": 5.2,
 				"ecke": "rechts"
 			},
 			"Ausdrucken": {
 				"x": 85.58,
-				"y": 19.22,
+				"y": 16.04,
 				"b": 12.35,
 				"h": 5.2,
 				"ecke": "rechts"

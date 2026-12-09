@@ -68,7 +68,7 @@
 - Titel: Ein Klick öffnet „Titel bearbeiten“. {edit_books}
 - Titel anlegen: Öffnet ein leeres Formular. {edit_books}
 - Cover herunterladen: Holt Buchbilder, die noch im Internet liegen, auf den Server. {edit_books}
-- Zum Klassensatz hinzufügen: Erscheint mit dem ersten Kästchen statt „Titel anlegen“. Für die gewählten Titel. {edit_books}
+- Zum Klassensatz hinzufügen: Erscheint mit dem ersten Kästchen statt „Titel anlegen“ und „Cover herunterladen“. Für die gewählten Titel. {edit_books}
 - Löschen: Für die gewählten Titel. {delete_books}
 - Weitere Bücher laden: Zeigt die nächsten Zeilen.
 * Fehlende Buchbilder sucht das Programm alle sechs Stunden auch von selbst.
