@@ -183,7 +183,7 @@
      unter ihn. -->
 {#snippet nachlaufend()}
 	{#if suche.laedt}
-		<Ladekreis size="sm" />
+		<Ladekreis etikett="Suche läuft" size="sm" />
 	{/if}
 {/snippet}
 

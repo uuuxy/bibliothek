@@ -96,7 +96,7 @@
 
 <div class="space-y-4 pt-2">
 	{#if laedt}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16"><Ladekreis etikett="Fächer laden" size="lg" /></div>
 	{:else if ladefehler && faecher.length === 0}
 		<LadeFehler titel="Fächer nicht geladen" text={ladefehler} onerneut={lade} />
 	{:else}

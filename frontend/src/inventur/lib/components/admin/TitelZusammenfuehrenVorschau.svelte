@@ -11,7 +11,7 @@
 </script>
 
 {#if laedt}
-	<div class="flex justify-center py-4"><Ladekreis size="md" /></div>
+	<div class="flex justify-center py-4"><Ladekreis etikett="Vorschau lädt" size="md" /></div>
 {:else if fehler}
 	<div
 		role="alert"

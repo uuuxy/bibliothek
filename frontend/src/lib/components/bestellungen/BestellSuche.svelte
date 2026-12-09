@@ -141,14 +141,14 @@
 			<div
 				class="absolute z-10 w-full mt-1 bg-surface-container rounded-sm shadow-level2 px-4 py-3 flex items-center gap-2 text-sm text-on-surface-variant"
 			>
-				<Ladekreis size="sm" />
+				<Ladekreis etikett="Suche läuft" size="sm" />
 				Suche läuft …
 			</div>
 		{:else if resolvingDnb}
 			<div
 				class="absolute z-10 w-full mt-1 bg-surface-container rounded-sm shadow-level2 px-4 py-3 flex items-center gap-2 text-sm text-on-surface-variant"
 			>
-				<Ladekreis size="sm" />
+				<Ladekreis etikett="Titel wird angelegt" size="sm" />
 				Titel wird im Katalog angelegt …
 			</div>
 		{/if}

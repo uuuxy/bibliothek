@@ -95,7 +95,7 @@
 </script>
 
 {#if laedt}
-	<div class="flex justify-center py-20"><Ladekreis size="lg" verzoegert /></div>
+	<div class="flex justify-center py-20"><Ladekreis etikett="Adressabgleich lädt" size="lg" /></div>
 {:else if ladeFehler}
 	<LadeFehler onerneut={laden} />
 {:else}

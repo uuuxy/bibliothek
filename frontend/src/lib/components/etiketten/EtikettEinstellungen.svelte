@@ -59,7 +59,7 @@
 					>
 						{#snippet nachlaufend()}
 							{#if etikettenStore.sucht}
-								<Ladekreis size="sm" />
+								<Ladekreis etikett="Suche läuft" size="sm" />
 							{/if}
 						{/snippet}
 					</Suchfeld>

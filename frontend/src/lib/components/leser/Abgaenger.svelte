@@ -165,7 +165,7 @@
 
 	{#if laedt}
 		<div class="py-12 flex justify-center items-center">
-			<Ladekreis size="lg" verzoegert />
+			<Ladekreis etikett="Abgänger laden" size="lg" />
 		</div>
 	{:else}
 		<div class="w-full">

@@ -53,12 +53,18 @@ describe('Ladeindikator kommt aus ui/', () => {
 	// Erlaubt bleibt der Text in einem Knopf und direkt hinter einem Ladekreis. Sieht nicht: Text
 	// aus einem Ausdruck ({laedt ? 'Lade …' : ''}) und andere Wörter als „Lade …“ und „geladen …“.
 	const LADETEXT = /^(?:Lade\s.+|(?:.*\s)?(?:[Ww]ird|[Ww]erden) geladen)\s*(?:…|\.\.\.)$/s;
-	/** Bloßer Ladetext im Markup einer .svelte-Quelle. @param {string} quelle */
-	const ladetexte = (quelle) => {
-		const markup = ohneKommentare(quelle).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
-		const knoepfe = /** @type {('Button' | 'button')[]} */ (['Button', 'button']).flatMap((tag) =>
+	/** Das Markup einer .svelte-Quelle, ohne Kommentare, Skript und Stil. @param {string} quelle */
+	const nurMarkup = (quelle) =>
+		ohneKommentare(quelle).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+	/** Anfang und Ende jedes Knopfs im Markup. @param {string} markup */
+	const knopfBereiche = (markup) =>
+		/** @type {('Button' | 'button')[]} */ (['Button', 'button']).flatMap((tag) =>
 			elemente(markup, tag).map((e) => [e.start, e.start + e.kopf.length + e.inhalt.length])
 		);
+	/** Bloßer Ladetext im Markup einer .svelte-Quelle. @param {string} quelle */
+	const ladetexte = (quelle) => {
+		const markup = nurMarkup(quelle);
+		const knoepfe = knopfBereiche(markup);
 		return [...markup.matchAll(/[>}]([^<>{}]+)(?=[<{])/g)]
 			.filter((m) => LADETEXT.test(m[1].trim()))
 			.filter((m) => !knoepfe.some(([von, bis]) => m.index > von && m.index <= bis))
@@ -92,20 +98,43 @@ describe('Ladeindikator kommt aus ui/', () => {
 		for (const b of darfNicht) expect(ladetexte(b), `fälschlich erkannt: ${b}`).toEqual([]);
 	});
 
-	// Der große Ladekreis steht für eine Seite oder einen Bereich und blendet erst nach 200 ms
-	// ein (M3, Loading indicator: „Instant (under 200ms): No indicator“).
-	const GROSS = /<Ladekreis\b[^>]*\bsize="lg"[^>]*>/g;
-	it('zeigt einen großen Ladekreis erst nach 200 ms', () => {
+	// Ein Ladekreis, der allein steht, sagt dem Screenreader, was lädt (M3, Progress indicators,
+	// Accessibility: „The label should include the process, such as "loading," and the affected
+	// content“). Im Knopf sagt es dessen Beschriftung, auch aus einem Snippet, das nur in Knöpfen
+	// steht. Sieht nicht: ein Etikett, das nichts sagt (etikett="Lädt").
+	/** Ladekreise ohne Etikett außerhalb eines Knopfs. @param {string} quelle */
+	const ohneEtikett = (quelle) => {
+		const markup = nurMarkup(quelle);
+		const knoepfe = knopfBereiche(markup);
+		const imKnopf = (/** @type {number} */ i) => knoepfe.some(([von, bis]) => i > von && i <= bis);
+		const snippetsImKnopf = [...markup.matchAll(/\{#snippet\s+(\w+)[\s\S]*?\{\/snippet\}/g)]
+			.filter((s) => {
+				const aufrufe = [...markup.matchAll(new RegExp(String.raw`\{@render\s+${s[1]}\(`, 'g'))];
+				return aufrufe.length > 0 && aufrufe.every((a) => imKnopf(a.index));
+			})
+			.map((s) => [s.index, s.index + s[0].length]);
+		return [...markup.matchAll(/<Ladekreis\b[^>]*>/g)].filter(
+			(m) =>
+				!/\betikett=/.test(m[0]) &&
+				!imKnopf(m.index) &&
+				!snippetsImKnopf.some(([von, bis]) => m.index > von && m.index < bis)
+		).length;
+	};
+	it('nennt bei einem Ladekreis außerhalb eines Knopfs, was lädt', () => {
 		const treffer = [];
-		let gesehen = 0;
 		for (const datei of sammleQuelldateien(srcRoot)) {
 			if (!datei.endsWith('.svelte')) continue;
-			for (const tag of ohneKommentare(readFileSync(datei, 'utf8')).match(GROSS) || []) {
-				gesehen++;
-				if (!/\bverzoegert\b/.test(tag)) treffer.push(relPfad(datei));
-			}
+			const n = ohneEtikett(readFileSync(datei, 'utf8'));
+			if (n) treffer.push(`${relPfad(datei)} (${n})`);
 		}
-		expect(gesehen, 'Das Muster findet die großen Ladekreise nicht mehr').toBeGreaterThan(20);
-		expect(treffer, 'Großer Ladekreis ohne verzoegert').toEqual([]);
+		expect(treffer, 'Ladekreis ohne Etikett: etikett="… lädt" setzen').toEqual([]);
+	});
+	it('erkennt den Ladekreis ohne Etikett', () => {
+		const snippet = '{#snippet s()}<Ladekreis size="sm" />{/snippet}';
+		expect(ohneEtikett('<div><Ladekreis size="lg" verzoegert /></div>')).toBe(1);
+		expect(ohneEtikett('<div><Ladekreis etikett="Fächer laden" /></div>')).toBe(0);
+		expect(ohneEtikett('<Button>{#if l}<Ladekreis size="sm" />{/if} Speichern</Button>')).toBe(0);
+		expect(ohneEtikett(`${snippet}<Button>{@render s()}</Button>`)).toBe(0);
+		expect(ohneEtikett(`${snippet}<Button>{@render s()}</Button><p>{@render s()}</p>`)).toBe(1);
 	});
 });

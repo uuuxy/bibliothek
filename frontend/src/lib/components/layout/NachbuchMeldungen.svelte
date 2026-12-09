@@ -79,7 +79,7 @@
 		{#if m.ladefehler}
 			<LadeFehler titel="Meldungen nicht geladen" text={m.ladefehler} onerneut={() => m.lade()} />
 		{:else if m.laeuft && m.liste.length === 0}
-			<Ladekreis />
+			<Ladekreis etikett="Meldungen laden" />
 		{:else if m.liste.length === 0}
 			<p class="py-6 text-center text-sm text-on-surface-variant">
 				{m.auchQuittierte ? 'Keine Meldungen' : 'Nichts offen'}

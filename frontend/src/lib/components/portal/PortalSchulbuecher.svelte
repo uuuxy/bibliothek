@@ -159,7 +159,7 @@
 	{#if fehler}
 		<LadeFehler titel="Schulbücher nicht geladen" text={fehler} onerneut={lade} />
 	{:else if laedt && faecher.length === 0}
-		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-16"><Ladekreis etikett="Schulbücher laden" size="lg" /></div>
 	{:else if faecher.length === 0}
 		<p class="py-4 text-sm text-on-surface-variant">
 			{suche.trim() || jahrgang || zweig

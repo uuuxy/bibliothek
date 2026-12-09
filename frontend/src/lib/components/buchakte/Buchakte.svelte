@@ -74,7 +74,7 @@
 
 	{#if akte.laedt}
 		<div class="flex justify-center items-center py-32">
-			<Ladekreis size="lg" verzoegert />
+			<Ladekreis etikett="Titel lädt" size="lg" />
 		</div>
 	{:else if akte.buch}
 		<BuchakteKopf

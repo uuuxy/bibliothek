@@ -113,11 +113,13 @@
 						class="w-full shadow-level3 transition-opacity {laedt ? 'opacity-60' : ''}"
 					/>
 					{#if laedt}
-						<div class="absolute inset-0 flex items-center justify-center"><Ladekreis /></div>
+						<div class="absolute inset-0 flex items-center justify-center">
+							<Ladekreis etikett="Vorschau lädt" />
+						</div>
 					{/if}
 				</div>
 			{:else}
-				<div class="py-12"><Ladekreis /></div>
+				<div class="py-12"><Ladekreis etikett="Vorschau lädt" /></div>
 			{/if}
 		</div>
 		{#if bogenZahl > 1}

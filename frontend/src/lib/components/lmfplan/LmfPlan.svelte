@@ -115,7 +115,7 @@
 
 	{#if z.laedt}
 		<div class="flex items-center justify-center py-12">
-			<Ladekreis size="lg" verzoegert />
+			<Ladekreis etikett="Plan lädt" size="lg" />
 		</div>
 	{:else if z.ladeFehler}
 		<LadeFehler

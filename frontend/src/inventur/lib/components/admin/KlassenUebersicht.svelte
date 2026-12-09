@@ -148,7 +148,7 @@
 	</div>
 
 	{#if laedt}
-		<div class="flex justify-center py-12"><Ladekreis size="lg" verzoegert /></div>
+		<div class="flex justify-center py-12"><Ladekreis etikett="Klassen laden" size="lg" /></div>
 	{:else if fehler}
 		<LadeFehler titel="Klassensätze nicht geladen" text={fehler} onerneut={ladeKlassen} />
 	{:else if sichtbareGruppen.length === 0}

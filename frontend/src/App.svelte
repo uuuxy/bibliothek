@@ -109,7 +109,7 @@
 		{#if !authStore.sessionChecked}
 			<!-- Boot-Restore läuft — kurzer neutraler Zustand statt Login-Flackern -->
 			<div class="fixed inset-0 flex items-center justify-center">
-				<Ladekreis size="lg" verzoegert />
+				<Ladekreis etikett="Programm lädt" size="lg" />
 			</div>
 		{:else if !authStore.isLoggedIn}
 			<Anmeldung />

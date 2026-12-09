@@ -114,7 +114,7 @@
 		</div>
 	{:else if laedt && !vorschlaege.length}
 		<div class="flex justify-center border-t border-outline-variant py-8">
-			<Ladekreis size="lg" verzoegert etikett="Bestellbedarf lädt" />
+			<Ladekreis size="lg" etikett="Bestellbedarf lädt" />
 		</div>
 	{:else if !vorschlaege.length}
 		{#if grundlage.ausgeschaltet}

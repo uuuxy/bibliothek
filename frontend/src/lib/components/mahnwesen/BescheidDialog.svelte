@@ -104,7 +104,8 @@
 
 		{#if formular.laedt}
 			<div class="flex items-center gap-2 py-8 text-sm text-on-surface-variant">
-				<Ladekreis size="sm" /> Überfällige Bücher und offene Forderungen werden geladen …
+				<Ladekreis etikett="Bücher und Forderungen laden" size="sm" /> Überfällige Bücher und offene Forderungen
+				werden geladen …
 			</div>
 		{:else if formular.ladefehler}
 			<!-- Nicht „weder ein überfälliges Buch noch eine Forderung": Der Vorschlag kam nicht. -->

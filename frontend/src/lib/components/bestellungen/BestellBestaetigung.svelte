@@ -117,7 +117,7 @@
 <main class="bg-surface min-h-screen px-4 py-10">
 	<div class="mx-auto max-w-2xl space-y-6">
 		{#if zustand === 'laedt'}
-			<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
+			<div class="flex justify-center py-16"><Ladekreis etikett="Bestellung lädt" size="lg" /></div>
 		{:else if zustand === 'gestoert'}
 			<LadeFehler titel="Bestellung nicht geladen" text={ladefehler} onerneut={laden} />
 		{:else if zustand === 'ungueltig'}
