@@ -166,8 +166,13 @@ describe('Bestellwesen: die Warnung zur öffentlichen Adresse', () => {
 	});
 
 	it('steht mit view_orders, wenn die Adresse fehlt', async () => {
+		// Nur die Konfiguration weicht ab: bestellStore hält, was er lädt, 60 Sekunden für frisch,
+		// und ein leerer Bestellbedarf stünde sonst auch in den Tests, die die CI danach mischt.
+		const sonst = /** @type {(url: string) => Promise<any>} */ (
+			vi.mocked(apiGet).getMockImplementation()
+		);
 		vi.mocked(apiGet).mockImplementation(async (url) =>
-			url === '/api/bestellungen/konfiguration' ? { bestelllink_ohne_adresse: true } : []
+			url === '/api/bestellungen/konfiguration' ? { bestelllink_ohne_adresse: true } : sonst(url)
 		);
 		seiteMit(['view_orders']);
 		expect(await screen.findByText(WARNUNG)).toBeTruthy();
