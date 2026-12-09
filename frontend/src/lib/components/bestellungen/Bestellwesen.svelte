@@ -32,26 +32,13 @@
 
 	let gewaehlt = $state('bestellungen');
 
-	/**
-	 * Exemplare im Zulauf; speist das Badge am Wareneingang-Reiter. M3 zeigt eine solche Zahl
-	 * als Badge am Ziel, ein Banner kennt es nicht mehr.
-	 */
-	const zulaufExemplare = $derived(
-		bestellStore.incomingShipments.reduce(
-			(/** @type {number} */ summe, /** @type {any} */ lieferung) =>
-				summe +
-				lieferung.items.reduce((/** @type {number} */ s, /** @type {any} */ i) => s + i.menge, 0),
-			0
-		)
-	);
-
-	// Die Reiter, die dieses Konto öffnen darf. Die Zahlen an Klassensätzen und Meldungen zählt die
-	// Seitenleiste an „Bestellungen“ mit (wartendeArbeit).
+	// Die Reiter, die dieses Konto öffnen darf. Eine Zahl trägt nur ein Reiter, in dem Arbeit wartet
+	// (ui/Reiter): Klassensätze und Meldungen, dieselben zählt die Seitenleiste an „Bestellungen“
+	// (wartendeArbeit). Was unterwegs ist, nennt der Wareneingang selbst („n Exemplare erwartet“).
 	const reiter = $derived(
 		BESTELLWESEN_REITER.filter((r) => hatRecht(authStore.currentUser, r.recht)).map((r) => ({
 			...r,
 			anzahl: /** @type {Record<string, number>} */ ({
-				wareneingang: zulaufExemplare,
 				klassensaetze: uiStore.pendingReservierungen,
 				anliegen: uiStore.offeneAnliegen
 			})[r.id]
