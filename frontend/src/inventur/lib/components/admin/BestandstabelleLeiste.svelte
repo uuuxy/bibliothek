@@ -14,6 +14,7 @@
 	 *   anzahlGewaehlt?: number,
 	 *   loescht?: boolean,
 	 *   onleeren?: () => void,
+	 *   onsuche?: () => void,
 	 *   onDelete?: () => void,
 	 *   onAssignClass?: () => void,
 	 *   onCreateNew?: () => void,
@@ -26,6 +27,7 @@
 		anzahlGewaehlt = 0,
 		loescht = false,
 		onleeren,
+		onsuche,
 		onDelete,
 		onAssignClass,
 		onCreateNew,
@@ -39,6 +41,7 @@
 		autofokus
 		id="titelverwaltung-suchfeld"
 		bind:wert={appState.searchQuery}
+		oninput={onsuche}
 		platzhalter="Titel, Autor oder ISBN eingeben …"
 		etikett="Titel durchsuchen"
 	/>

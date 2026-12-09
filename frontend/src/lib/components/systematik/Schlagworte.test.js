@@ -104,4 +104,27 @@ describe('Schlagworte', () => {
 		await fireEvent.input(feld, { target: { value: 'Fantas' } });
 		expect(screen.container.textContent).not.toContain('Kein Schlagwort passt');
 	});
+
+	// docs/sweeps.md, „Unsichtbar markiert“: Eine neue Suche leert die Markierung, auch wenn das
+	// markierte Wort wieder unter den Treffern steht.
+	it('leert die Markierung mit einer neuen Suche', async () => {
+		vi.mocked(apiGet).mockResolvedValue({
+			zeilen: [zeile('Fantasy')],
+			gesamt: 1,
+			verweise: 0,
+			filter: 0,
+			treffer: 1
+		});
+		const screen = render(Schlagworte);
+		await fireEvent.click(await screen.findByLabelText('„Fantasy“ auswählen'));
+		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
+
+		await fireEvent.input(screen.getByLabelText('Schlagwort suchen'), {
+			target: { value: 'Fanta' }
+		});
+		await waitFor(() =>
+			expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege?suche=Fanta')
+		);
+		expect(screen.queryByText('1 ausgewählt')).toBeNull();
+	});
 });

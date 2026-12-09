@@ -35,8 +35,8 @@
 
 	const sichtbar = $derived(liste?.zeilen ?? []);
 
-	// Markiert zählt nur, was zu sehen ist (wie leserAuswahl.svelte.js): Wer die Suche ändert,
-	// löscht nicht, was er nicht mehr vor sich hat.
+	// Markiert zählt nur, was zu sehen ist (wie leserAuswahl.svelte.js); eine neue Suche leert die
+	// Markierung (docs/sweeps.md, „Unsichtbar markiert“).
 	const auswahl = new SvelteSet();
 	const markiert = $derived(sichtbar.filter((z) => auswahl.has(z.id)));
 	/** @param {string} id */
@@ -91,7 +91,10 @@
 	<Suchpille
 		id="schlagworte-suchfeld"
 		bind:wert={pflege.suche}
-		oninput={pflege.angestossen}
+		oninput={() => {
+			auswahl.clear();
+			pflege.angestossen();
+		}}
 		etikett="Schlagwort suchen"
 		platzhalter="Schlagwort suchen …"
 	/>

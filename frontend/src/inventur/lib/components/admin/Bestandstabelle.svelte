@@ -60,8 +60,8 @@
 	}
 
 	function ordneKlasseZu() {
-		// Auswahl bleibt bestehen, bis der Dialog abgeschlossen/abgebrochen ist —
-		// der Picker hält die IDs bereits über seine Prop.
+		// Die Markierung bleibt auch nach dem Zuordnen: Der Dialog nimmt eine Klasse, und dieselben
+		// Titel gehen oft an mehrere Klassen eines Jahrgangs.
 		onAssignClass?.(auswahl.ids);
 	}
 </script>
@@ -73,6 +73,7 @@
 		anzahlGewaehlt={auswahl.anzahl}
 		{loescht}
 		onleeren={auswahl.leeren}
+		onsuche={auswahl.leeren}
 		onDelete={onDelete && loesche}
 		onAssignClass={onAssignClass && ordneKlasseZu}
 		{onCreateNew}
