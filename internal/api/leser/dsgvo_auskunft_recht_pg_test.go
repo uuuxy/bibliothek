@@ -21,11 +21,11 @@ import (
 )
 
 // Die Auskunft über einen Leser mit Zugangskonto verlangt das Recht für Konten
-// (manage_users), nicht nur das Sonderrecht der Schülerverwaltung.
+// (manage_users), nicht nur das Recht der Auskunft.
 //
 // Die Auskunft gibt es für jeden Leser. Beim Kollegen mit Konto nennt sie
 // das Konto, die Kontoereignisse aus dem Verwaltungsprotokoll und jeden selbst bearbeiteten
-// Vorgang, Verwaltungseingriffe samt IP-Adresse. Die Route verlangt manage_students_admin: ab
+// Vorgang, Verwaltungseingriffe samt IP-Adresse. Die Route verlangt disclose_student_data: ab
 // Werk hat es die Leitung, und laut internal/db/rechte_vorgabe.go (RechteOptional) ist es zum Delegieren ans
 // Sekretariat gedacht. Konten und Verwaltungsprotokoll zeigt die Anwendung sonst nur mit
 // manage_users (GET /api/benutzer, GET /api/admin/auditlog), und das hat die Leitung bewusst

@@ -24,14 +24,14 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	mux.Handle("PATCH /api/admin/students/{id}/lock", s.verlangeRecht("edit_students")(s.leser().LeserSperren(protokollAbfragen)))
 	mux.Handle("DELETE /api/schueler/{id}", s.verlangeRecht("delete_students")(s.leser().LeserLoeschen(leserAbfragen)))
 	// Die angekreuzten Ehemaligen auf einmal, mit denselben Regeln; ihre Bücher als Verlust nur
-	// mit „Leserdatei: Sonderrechte“ (die Tür prüft es selbst, wenn der Auftrag es verlangt).
+	// mit „Leser endgültig löschen“ (die Tür prüft es selbst, wenn der Auftrag es verlangt).
 	mux.Handle("DELETE /api/schueler", s.verlangeRecht("delete_students")(s.leser().MarkierteLeserLoeschen(leserAbfragen)))
 
-	// Die Auskunft nach Art. 15 DSGVO hängt an manage_students_admin: Sie bündelt alle
-	// personenbezogenen Daten eines Lesers. Zeigt auf ihn ein Zugangskonto, verlangt die Tür
-	// zusätzlich manage_users (dsgvoKontoRecht).
-	mux.Handle("GET /api/schueler/{id}/dsgvo-auskunft", s.verlangeRecht("manage_students_admin")(s.leser().DSGVOAuskunft()))
-	mux.Handle("GET /api/schueler/{id}/dsgvo-auskunft/pdf", s.verlangeRecht("manage_students_admin")(s.leser().DSGVOAuskunftPDF()))
+	// Die Auskunft nach Art. 15 DSGVO hat ein eigenes Recht: Sie bündelt alle personenbezogenen
+	// Daten eines Lesers. Zeigt auf ihn ein Zugangskonto, verlangt die Tür zusätzlich manage_users
+	// (dsgvoKontoRecht).
+	mux.Handle("GET /api/schueler/{id}/dsgvo-auskunft", s.verlangeRecht("disclose_student_data")(s.leser().DSGVOAuskunft()))
+	mux.Handle("GET /api/schueler/{id}/dsgvo-auskunft/pdf", s.verlangeRecht("disclose_student_data")(s.leser().DSGVOAuskunftPDF()))
 
 	// Zusammenführen zweier Datensätze (umbenannt ohne Schüler-ID, Dublette aus Handanlage und
 	// Import): das Recht der Verwaltung wie beim endgültigen Löschen, weil es nicht umkehrbar ist
@@ -79,7 +79,7 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	mux.Handle("POST /api/lusd/import", s.verlangeRecht("import_students")(s.leser().LUSDImport()))
 
 	// Schuljahreswechsel
-	mux.Handle("POST /api/students/promote", s.verlangeRecht("manage_students_admin")(s.leser().Schuljahreswechsel()))
+	mux.Handle("POST /api/students/promote", s.verlangeRecht("promote_students")(s.leser().Schuljahreswechsel()))
 
 	// Abgänger
 	mux.Handle("GET /api/abgaenger", s.verlangeRecht("view_graduates")(s.mahnwesen().Abgaenger()))

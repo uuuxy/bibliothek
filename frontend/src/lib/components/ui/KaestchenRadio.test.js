@@ -34,11 +34,11 @@ describe('Kästchen nach M3', () => {
 	it('trägt den Hinweis unter der Beschriftung, eingerückt und als Beschreibung des Kästchens', () => {
 		const { getByRole, getByText } = render(Kaestchen, {
 			etikett: 'Bücher als Verlust ausbuchen',
-			hint: 'Nur mit dem Recht „Leserdatei: Sonderrechte“',
+			hint: 'Nur mit dem Recht „Leser endgültig löschen“',
 			disabled: true
 		});
 		const kaestchen = getByRole('checkbox', { name: 'Bücher als Verlust ausbuchen' });
-		const hinweis = getByText('Nur mit dem Recht „Leserdatei: Sonderrechte“');
+		const hinweis = getByText('Nur mit dem Recht „Leser endgültig löschen“');
 		expect(hinweis.id).toBeTruthy();
 		expect(kaestchen.getAttribute('aria-describedby')).toBe(hinweis.id);
 		expect(klassen(hinweis)).toContain('pl-7.5');

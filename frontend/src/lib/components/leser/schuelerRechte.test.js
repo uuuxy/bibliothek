@@ -6,7 +6,7 @@ import { schuelerRechte, darfAuskunftUeber } from './schuelerRechte.js';
 // bietet den Knopf nach derselben Regel an — sonst stünde er bei der Leitung da und endete
 // mit 403.
 describe('darfAuskunftUeber', () => {
-	const leitung = { rolle: 'leitung', permissions: ['view_students', 'manage_students_admin'] };
+	const leitung = { rolle: 'leitung', permissions: ['view_students', 'disclose_student_data'] };
 	const mitKontenrecht = { ...leitung, permissions: [...leitung.permissions, 'manage_users'] };
 	const kollegeMitKonto = { email: 'kora@schule.invalid' };
 	const ohneKonto = { email: '' };
@@ -24,6 +24,16 @@ describe('darfAuskunftUeber', () => {
 	it('ohne das Recht der Route nie', () => {
 		const nurKonten = { rolle: 'mitarbeiter', permissions: ['manage_users'] };
 		expect(darfAuskunftUeber(schuelerRechte(nurKonten), ohneKonto)).toBe(false);
+	});
+
+	// Die Auskunft war Teil von „Leserdatei: Sonderrechte“; das Recht dazu heißt jetzt „Leser
+	// endgültig löschen“ und öffnet sie nicht mehr.
+	it('das Recht zum endgültigen Löschen öffnet sie nicht', () => {
+		const nurLoeschen = {
+			rolle: 'mitarbeiter',
+			permissions: ['view_students', 'manage_students_admin']
+		};
+		expect(darfAuskunftUeber(schuelerRechte(nurLoeschen), ohneKonto)).toBe(false);
 	});
 });
 

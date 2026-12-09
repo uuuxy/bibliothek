@@ -18,7 +18,7 @@ function seedUsers() {
     `);
 }
 
-test('Mitarbeiter: Admin-Endpoints (manage_settings/manage_students_admin) liefern 403, Admin-UI bleibt verborgen', async ({
+test('Mitarbeiter: Admin-Endpoints (manage_settings/disclose_student_data) liefern 403, Admin-UI bleibt verborgen', async ({
 	page
 }) => {
 	seedUsers();
@@ -36,7 +36,7 @@ test('Mitarbeiter: Admin-Endpoints (manage_settings/manage_students_admin) liefe
 	expect(created.ok(), `Schüler-Seeding als Mitarbeiter: ${created.status()}`).toBeTruthy();
 	const { id: studentId } = await created.json();
 
-	// DSGVO-Auskunft bündelt ALLE Daten eines Kindes → nur manage_students_admin
+	// DSGVO-Auskunft bündelt ALLE Daten eines Kindes → nur disclose_student_data
 	const auskunft = await page.request.get(`/api/schueler/${studentId}/dsgvo-auskunft`);
 	expect(auskunft.status(), 'DSGVO-Auskunft für Mitarbeiter').toBe(403);
 	expect(await auskunft.text()).not.toContain(`Rbac-${suffix}`);

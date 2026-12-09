@@ -32,7 +32,7 @@ export function schuelerRechte(user) {
 		mitBuechernLoeschen: hatRecht(user, 'manage_students_admin'),
 		// GET /api/schueler/{id}/dsgvo-auskunft — über einen Leser mit Zugangskonto nur
 		// zusammen mit auskunftMitKonto (darfAuskunftUeber)
-		auskunft: hatRecht(user, 'manage_students_admin'),
+		auskunft: hatRecht(user, 'disclose_student_data'),
 		// Zeigt auf den Leser ein Zugangskonto, verlangt der Server zusätzlich manage_users: Die
 		// Auskunft nennt dann Konto, Kontoereignisse und selbst bearbeitete Vorgänge mit
 		// IP-Adresse (internal/api/leser/dsgvo_auskunft.go, dsgvoKontoRecht).

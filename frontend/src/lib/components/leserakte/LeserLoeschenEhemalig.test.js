@@ -13,7 +13,7 @@ import { apiFetch } from '../../apiFetch.js';
 
 // In der Akte gilt dieselbe Regel wie in der Liste „Ehemalige“: Ein Ehemaliger mit Büchern geht nur
 // mit dem eigenen Kästchen in den Papierkorb, die Bücher als Verlust; das Kästchen verlangt
-// „Leserdatei: Sonderrechte“. Ein Aktiver mit Büchern lässt sich weiter nicht löschen.
+// „Leser endgültig löschen“. Ein Aktiver mit Büchern lässt sich weiter nicht löschen.
 const ida = {
 	id: '11111111-1111-1111-1111-111111111111',
 	vorname: 'Ida',
@@ -68,11 +68,11 @@ describe('LeserLoeschenDialog: Ehemalige mit Büchern', () => {
 		).toBeTruthy();
 	});
 
-	it('sperrt das Kästchen ohne „Leserdatei: Sonderrechte“ und nennt das Recht', () => {
+	it('sperrt das Kästchen ohne „Leser endgültig löschen“ und nennt das Recht', () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['delete_students'] };
 		const screen = zeige(ida);
 		expect(/** @type {HTMLInputElement} */ (screen.getByRole('checkbox')).disabled).toBe(true);
-		expect(screen.getByText('Nur mit dem Recht „Leserdatei: Sonderrechte“')).toBeTruthy();
+		expect(screen.getByText('Nur mit dem Recht „Leser endgültig löschen“')).toBeTruthy();
 	});
 
 	it('lässt einen Aktiven mit Büchern weiter nicht löschen', () => {

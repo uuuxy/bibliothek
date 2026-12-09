@@ -51,7 +51,7 @@
 - Ausweisseiten wählen: „Beides“, „Nur Vorderseite“ oder „Nur Rückseite“.
 - Kontoauszug: Alle offenen Ausleihen auf einem Blatt (PDF).
 - Ersatzforderung: Nur wenn ein Schaden offen ist, der auf keinem Bescheid steht. Für den gilt der Bescheid.
-- DSGVO-Auskunft: Alles, was über die Person gespeichert ist. Lies es durch, bevor du es aushändigst. {manage_students_admin}
+- DSGVO-Auskunft: Alles, was über die Person gespeichert ist. Lies es durch, bevor du es aushändigst. {disclose_student_data}
 * Strg + P (Mac: Cmd + P) druckt die „Ausleih-Quittung“ mit den offenen Ausleihen.
 = Gültig bis: Das Jahr auf dem Ausweis, aus der Klasse gerechnet. Für einen Druck änderbar.
 ! Ohne Ausweisnummer lässt sich keine Karte drucken: Trag sie über „Bearbeiten“ ein.
@@ -100,7 +100,7 @@
 @ klick leserloeschen
 1. Klick auf „Schüler archivieren oder löschen“ (bei Lehrkräften „Kollegen archivieren oder löschen“).
 2. Lies das Fenster („Schüler löschen“ oder „Kollegen löschen“) und klick auf „In den Papierkorb“.
-! Löschen nicht möglich: Es sind noch Bücher oder Forderungen offen. Erst abschließen. Bei Ehemaligen bietet das Fenster ein Kästchen an, das offene Bücher und Geräte als Verlust ausbucht (mit „Leserdatei: Sonderrechte“).
+! Löschen nicht möglich: Es sind noch Bücher oder Forderungen offen. Erst abschließen. Bei Ehemaligen bietet das Fenster ein Kästchen an, das offene Bücher und Geräte als Verlust ausbucht (mit „Leser endgültig löschen“).
 ## Ausweise für mehrere Leser | Leserdatei › Aktive Leser › Kästchen | view_students
 ~ Ausweise drucken, Etiketten, Stapel
 @ klick ausweise
@@ -114,7 +114,7 @@
 - Ehemalige suchen: Name oder Ausweisnummer.
 - Zeile: Ein Klick öffnet die Akte.
 - Kästchen: Wählt Ehemalige aus. Unten steht dann „Löschen“. {delete_students}
-* „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leserdatei: Sonderrechte“. {delete_students}
+* „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leser endgültig löschen“. {delete_students}
 * Offene Bücher der Ehemaligen stehen im Mahnwesen.
 * Wer im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
 ## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students
