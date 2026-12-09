@@ -130,3 +130,29 @@ describe('Meldungen: Zettel für markierte', () => {
 		expect(html).toContain('<h1>Herr Beispiel</h1>');
 	});
 });
+
+// Mit einer Auswahl steht nur ein Druckknopf da, wie in Gmail und im Mahnwesen. „Liste drucken"
+// behält seinen Platz (invisible), damit die Liste beim ersten Haken nicht springt.
+describe('„Liste drucken" weicht der Auswahl', () => {
+	it.each([
+		[
+			'Klassensatz-Reservierungen',
+			KlassensatzReservierungen,
+			RESERVIERUNGEN,
+			'Natura 7',
+			'Natura 7 für Klasse 07A auswählen'
+		],
+		['Meldungen', AnliegenListe, MELDUNGEN, 'Atlas', 'Atlas für Klasse 05C auswählen']
+	])('%s: nur ohne Auswahl sichtbar', async (_, Liste, eintraege, titel, kaestchen) => {
+		const screen = zeige(Liste, eintraege);
+		await screen.findByText(titel);
+		const liste = screen.getByRole('button', { name: 'Liste drucken' });
+		expect(liste.classList.contains('invisible')).toBe(false);
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: kaestchen }));
+		expect(liste.classList.contains('invisible')).toBe(true);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Auswahl aufheben' }));
+		expect(liste.classList.contains('invisible')).toBe(false);
+	});
+});

@@ -273,7 +273,8 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
   Kästchen zum Abhaken mit dem Stift.
   Wer Reservierungen auswählt, bekommt unten die Leiste „Zettel drucken“: je Reservierung ein Blatt
   für den zurückgelegten Stapel, oben groß die Klasse, darunter Titel, Anzahl, wer wann angefragt
-  hat und die Notiz. Nach dem Druck ist nichts mehr ausgewählt.
+  hat und die Notiz. Nach dem Druck ist nichts mehr ausgewählt. Solange etwas ausgewählt ist,
+  steht oben kein „Liste drucken“.
   Liste, Zahl im Menü und Bereitstellen gelten nur für den Bestand, für den das Konto zuständig
   ist (§12.2, „Zuständig für“); einen Eintrag außerhalb lehnt der Server mit 403 und Grund ab.
   Die Schlange im Portal (`…/klassensatz/offen`) zeigt der Lehrkraft weiter alle.
@@ -353,7 +354,8 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   eigener Überschrift, je Zeile ein Kästchen zum Abhaken mit dem Stift.
 - Wer Meldungen auswählt, bekommt unten die Leiste „Zettel drucken“: je Meldung ein Blatt für den
   zurückgelegten Stapel, oben groß die Klasse, ohne Klasse die Lehrkraft, darunter Titel, wer wann
-  gemeldet hat und der Text der Meldung.
+  gemeldet hat und der Text der Meldung. Solange etwas ausgewählt ist, steht oben kein „Liste
+  drucken“.
 - Liste, Zahl im Menü und Abhaken gelten nur für den Bestand, für den das Konto zuständig ist
   (§12.2, „Zuständig für“); eine Meldung ohne Buch aus dem Katalog sehen alle.
 - Bewusst NICHT gebaut: Prioritäten, Kommentar-Threads, Genehmigungsketten,

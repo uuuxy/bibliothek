@@ -157,7 +157,14 @@
 		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
 			Von Lehrkräften angefragte Klassensätze, die älteste zuerst
 		</p>
-		<Button variant="secondary" onclick={druck.druckeListe} disabled={druck.leer}>
+		<!-- Mit einer Auswahl druckt nur die Leiste unten, wie in Gmail und im Mahnwesen; unsichtbar
+		     statt weg, damit die Liste beim ersten Haken nicht springt. -->
+		<Button
+			variant="secondary"
+			onclick={druck.druckeListe}
+			disabled={druck.leer}
+			class={druck.markierte.length > 0 ? 'invisible' : ''}
+		>
 			<Icon name="print" />
 			Liste drucken
 		</Button>

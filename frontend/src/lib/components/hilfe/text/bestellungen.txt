@@ -63,7 +63,7 @@
 2. Schreib, wenn nötig, eine Notiz für die Mail.
 3. Klick auf „Bereitstellen & Mail senden“. Die Lehrkraft bekommt die Mail.
 - Liste drucken: Die offenen Reservierungen, zum Abhaken mit dem Stift.
-- Zettel drucken: Hak die Kästchen der Reservierungen an, die du zurücklegst. Je Reservierung kommt ein Blatt mit der Klasse für den Stapel.
+- Zettel drucken: Hak die Kästchen der Reservierungen an, die du zurücklegst. Je Reservierung kommt ein Blatt mit der Klasse für den Stapel. Solange etwas angehakt ist, ist „Liste drucken“ weg.
 - Verfügbar: Was im Regal steht, abzüglich der Reservierungen desselben Titels davor, etwa „nur 9 frei nach 11t4“. Rot heißt: Es reicht nicht.
 * „Zuletzt bereitgestellt“ steht zugeklappt unter der Liste. Ein Klick klappt es auf.
 ## Meldungen der Lehrkräfte | Bestellungen › Meldungen | view_orders+handle_requests
@@ -73,4 +73,4 @@
 2. Schreib, wenn nötig, eine Notiz für die Mail.
 3. Klick auf „Erledigt & Mail senden“. Die Lehrkraft bekommt die Mail.
 - Liste drucken: Die offenen Meldungen, zum Abhaken mit dem Stift.
-- Zettel drucken: Hak die Kästchen der Meldungen an, die du zurücklegst. Je Meldung kommt ein Blatt mit der Klasse, ohne Klasse mit der Lehrkraft, für den Stapel.
+- Zettel drucken: Hak die Kästchen der Meldungen an, die du zurücklegst. Je Meldung kommt ein Blatt mit der Klasse, ohne Klasse mit der Lehrkraft, für den Stapel. Solange etwas angehakt ist, ist „Liste drucken“ weg.
