@@ -167,7 +167,7 @@ Nur, was kein Test leisten kann.
   Regel für alle Listen mit Auswahlleiste festlegen. (5.253)
 - [ ] Wareneingang: Der Kopf einer Lieferung steht 24 px vom Rand, die Zellen darunter 16 px.
   (5.254)
-- [ ] Hinweise „… braucht das Recht …“: Kein Test hält die genannten Namen gegen die Liste der
+- [x] Hinweise „… braucht das Recht …“: Kein Test hält die genannten Namen gegen die Liste der
   Rechte. (5.255)
 - [x] Inventur › Fehlbestand: Scheitert „als gefunden markieren“, kommt die Fehlermeldung, das
   Kästchen bleibt aber angehakt. (5.256)
@@ -297,13 +297,6 @@ alle Listen mit `ui/AuswahlLeiste`.
 `bestellungen/WareneingangTabelle.svelte`: Der haftende Kopf je Lieferung (Händler, Stand,
 „Bestellt am“) hat `px-6`, also 24 px; die Zellen der Tabelle darunter haben 16 px
 (`ui/Tabelle.svelte`, `padding: 0 1rem`).
-
-### 5.255 Rechte-Namen in Hinweisen ohne Test
-
-Hinweise der Form „… braucht das Recht „…““ nennen ein Recht mit seinem Namen aus
-`benutzer/rechteKategorien.js` und `benutzer/rechteAdministration.js`. Heute steht jeder der sechs
-genannten Namen dort. Ein Test, der das festhält, fehlt; ändert sich ein Name, nennt der Hinweis
-still den alten. Nachzählen: `grep -rn 'braucht das Recht' frontend/src | grep -v '\.test\.'`.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
