@@ -11,6 +11,7 @@
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import KlassenBuchKachel from '../../../inventur/lib/components/admin/KlassenBuchKachel.svelte';
 	import { RASTER_ABSTAND } from '../../../inventur/lib/components/BuchKarte.svelte';
 	import { anzahlText, formatZahl } from '../../utils/format.js';
@@ -47,10 +48,8 @@
 				name="expand_more"
 				class="text-on-surface-variant transition-transform {offen ? '' : '-rotate-90'}"
 			/>
-			<span
-				class="inline-flex min-w-26 shrink-0 justify-center rounded-full bg-secondary-container px-3 py-0.5 text-label-medium tabular-nums text-on-secondary-container"
-			>
-				{anzahlText(fach.gesamt, 'Exemplar', 'Exemplare')}
+			<span class="inline-flex min-w-26 shrink-0">
+				<StatusChip text={anzahlText(fach.gesamt, 'Exemplar', 'Exemplare')} />
 			</span>
 			<span class="truncate text-base font-medium text-on-surface">{name}</span>
 			<span class="shrink-0 text-sm tabular-nums text-on-surface-variant">

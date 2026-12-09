@@ -174,7 +174,7 @@ Nur, was kein Test leisten kann.
   gelöscht, nennt der Hinweis „liegt im Abholfach bereit“ das Buch weiter. (5.257)
 - [x] Dialoge: Sieben Dialoge melden eine gescheiterte Aktion noch mit der Snackbar statt mit einem
   eigenen Dialog und „Erneut versuchen“. (5.258)
-- [ ] Oberfläche: Elf Pillen mit Text sind von Hand gebaut statt aus ui/StatusChip. (5.259)
+- [x] Oberfläche: Elf Pillen mit Text sind von Hand gebaut statt aus ui/StatusChip. (5.259)
 - [x] Hinweise: 18 Hinweise direkt unter einer Überschrift haben mehr als einen Satz, fünf davon in
   Dialogen. (5.260)
 - [x] Portal: Das Seitenblatt eines Schulbuchs setzt den Fokus weder beim Öffnen noch beim
@@ -234,19 +234,6 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
-
-### 5.259 Pillen mit Text von Hand statt ui/StatusChip
-
-Elf Pillen mit Text sind von Hand gebaut (`rounded-full`, Container-Farbe, `px-2 py-0.5`):
-`portal/PortalTrefferkarte` (vier, Verfügbarkeit), `leser/LusdUmbenennungen` (drei, „sicher“ und
-„vermutlich“), `leser/AktiveLeserListe`, `portal/FachKarte` und `bestellungen/Warenkorb`
-(Stückzahlen) sowie `inventur/lib/components/admin/KlassensatzKlassenwahl` (gewählte Klasse mit
-Kreuz). Kreise ohne Text (`BuchKarteCover`, `BuchCoverUpload`, `HilfeStrecke`,
-`monitor/FolieLmfHeute`) sind keine Pillen.
-
-Nächster Schritt: je Stelle klären, ob ui/StatusChip passt; die gewählte Klasse mit Kreuz ist eher
-ein Eingabe-Chip (M3 Chips). Sichtbar, also vorher Bilder. Eine Ratsche nur mit Zählstand, ihr
-Detektor muss die Kreise ohne Text auslassen.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

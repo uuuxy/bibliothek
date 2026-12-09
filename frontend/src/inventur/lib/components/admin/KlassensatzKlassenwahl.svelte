@@ -4,7 +4,7 @@
 	// der Schüler und die Klassen, die schon eine Buchliste haben (wie in
 	// KlassensatzZuweisenDialog).
 	import { onMount } from 'svelte';
-	import Icon from '../../../../lib/components/ui/Icon.svelte';
+	import EingabeChip from '../../../../lib/components/ui/EingabeChip.svelte';
 	import Select from '../../../../lib/components/ui/Select.svelte';
 	import {
 		erzeugeKlassenVorschlaege,
@@ -44,19 +44,11 @@
 	<label for="class-input" class="text-sm font-medium text-on-surface-variant">Zielklassen</label>
 	<div class="flex flex-wrap items-center gap-2">
 		{#each gewaehlteKlassen as selectedClass (selectedClass)}
-			<span
-				class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-secondary-container text-on-secondary-container rounded-full text-label-large"
-			>
-				{selectedClass}
-				<button
-					onclick={() => entferneKlasse(selectedClass)}
-					class="icon-btn -my-1.5 -mr-3"
-					aria-label="Klasse {selectedClass} entfernen"
-					data-tip="Klasse entfernen"
-				>
-					<Icon name="close" />
-				</button>
-			</span>
+			<EingabeChip
+				text={selectedClass}
+				entfernen="Klasse {selectedClass} entfernen"
+				onentfernen={() => entferneKlasse(selectedClass)}
+			/>
 		{/each}
 		<Select
 			id="class-input"

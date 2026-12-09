@@ -6,6 +6,7 @@
 	import Suchpille from '../ui/Suchpille.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import NeueFassung from '../layout/NeueFassung.svelte';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
@@ -80,12 +81,7 @@
 				<p class="text-sm text-on-surface-variant">Öffentlicher Medienkatalog</p>
 			</div>
 		</div>
-		<div
-			class="text-xs text-on-surface-variant font-medium flex items-center gap-1.5 bg-surface-container-high px-3 py-1.5 rounded-full"
-		>
-			<Icon name="verified_user" groesse={18} />
-			DSGVO-konform · Keine Ausleihdaten sichtbar
-		</div>
+		<StatusChip icon="verified_user" text="DSGVO-konform · Keine Ausleihdaten sichtbar" />
 	</header>
 
 	<!-- Search bar: mittig wie die ganze Seite; die Pille selbst ist höchstens 720 px breit. -->

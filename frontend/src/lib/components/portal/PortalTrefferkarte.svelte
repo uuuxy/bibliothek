@@ -20,7 +20,9 @@
 	import KlassensatzFormular from './KlassensatzFormular.svelte';
 	import ProblemFormular from './ProblemFormular.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
-	import { bestandSatz, zulaufSatz } from '../../utils/format.js';
+	import StatusChip from '../ui/StatusChip.svelte';
+	import { BESTAND_PUNKT } from '../../../inventur/lib/components/BestandChip.svelte';
+	import { bestandLage, bestandSatz, zulaufSatz } from '../../utils/format.js';
 	import { freiNachSchlange, summeDerSchlange } from '../../utils/klassensatzSchlange.js';
 
 	/** @type {{ treffer: any, formular: any, meldung: import('./problemMeldung.svelte.js').MeldeFormular, warteschlange: { klasse: string, anzahl: number, erstellt_am: string }[], ontoggle: () => void, onsenden: () => void, onmelden: () => void, onmeldungsenden: () => Promise<boolean>, onmeldungabbrechen: () => void }} */
@@ -69,6 +71,14 @@
 	// im Medienkatalog. „nicht verfügbar (0 im Bestand)" läse sich wie ein Titel, den es
 	// nicht gibt — reservieren lässt er sich aber schon.
 	const nurBestellt = $derived(treffer.gesamt === 0 && treffer.im_zulauf > 0);
+	// Die Farbe des Bestands wie im Medienkatalog (BestandChip): Nichts im Regal ist grau.
+	const bestand = $derived(
+		nurBestellt
+			? bestandSatz(treffer.gesamt, treffer.verfuegbar, treffer.im_zulauf)
+			: treffer.verfuegbar > 0
+				? `${treffer.verfuegbar} von ${treffer.gesamt} verfügbar`
+				: `nicht verfügbar, ${treffer.gesamt} im Bestand`
+	);
 
 	// Steht etwas im Regal und ist Weiteres bestellt, nennt ein zweites Abzeichen den Zulauf:
 	// Die Obergrenze der Reservierung zählt ihn mit.
@@ -101,38 +111,22 @@
 			     es überhaupt gibt. „3 verfügbar" allein sagt einer Lehrkraft nicht, ob der
 			     Titel für 28 Schüler je reichen kann. -->
 			{#if treffer.verfuegbar != null}
-				<p class="mt-1.5 text-xs">
-					<span
-						class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-small {nurBestellt
-							? 'bg-surface-container-high text-on-surface-variant'
-							: treffer.verfuegbar > 0
-								? 'bg-secondary-container text-on-secondary-container'
-								: 'bg-error-container text-on-error-container'}"
-					>
-						{#if nurBestellt}
-							{bestandSatz(treffer.gesamt, treffer.verfuegbar, treffer.im_zulauf)}
-						{:else if treffer.verfuegbar > 0}
-							{treffer.verfuegbar} von {treffer.gesamt} verfügbar
-						{:else}
-							nicht verfügbar, {treffer.gesamt} im Bestand
-						{/if}
-					</span>
-					{#if zulaufDazu}
-						<span
-							class="ml-1 inline-flex items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 text-label-small text-on-surface-variant"
-						>
-							{zulaufSatz(treffer.im_zulauf)}
-						</span>
-					{/if}
+				<p class="mt-1.5 flex flex-wrap gap-1">
+					<StatusChip
+						text={bestand}
+						punkt={BESTAND_PUNKT[bestandLage(treffer.gesamt, treffer.verfuegbar)]}
+						kuerzen
+						tip={bestand}
+					/>
+					{#if zulaufDazu}<StatusChip text={zulaufSatz(treffer.im_zulauf)} />{/if}
 					{#if vorgemerkt > 0 && rechnerischFrei != null}
-						<span
-							class="ml-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-small {rechnerischFrei >
-							0
-								? 'bg-surface-container-high text-on-surface-variant'
-								: 'bg-error-container text-on-error-container'}"
-						>
-							{vorgemerkt} vorgemerkt · {rechnerischFrei} rechnerisch frei
-						</span>
+						{@const frei = `${vorgemerkt} vorgemerkt · ${rechnerischFrei} rechnerisch frei`}
+						<StatusChip
+							ton={rechnerischFrei > 0 ? 'neutral' : 'fehler'}
+							text={frei}
+							kuerzen
+							tip={frei}
+						/>
 					{/if}
 				</p>
 			{/if}
@@ -141,13 +135,8 @@
 			     Titel will, stellt sich an. Ohne diese Zeile erführe die Lehrkraft erst aus
 			     der Bestätigung, dass die 8a vor ihr dran ist. -->
 			{#each warteschlange as o, _i (_i)}
-				<p class="mt-1 text-xs">
-					<span
-						class="inline-flex items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 text-label-small text-on-surface-variant"
-					>
-						{o.anzahl} reserviert für {o.klasse} seit {o.erstellt_am}
-					</span>
-				</p>
+				{@const satz = `${o.anzahl} reserviert für ${o.klasse} seit ${o.erstellt_am}`}
+				<p class="mt-1 flex"><StatusChip text={satz} kuerzen tip={satz} /></p>
 			{/each}
 		</div>
 

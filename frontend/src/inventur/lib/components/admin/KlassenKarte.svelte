@@ -4,6 +4,7 @@
 	import { sortiereNachFachUndTitel } from '$lib/titelSortierung.js';
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Icon from '../../../../lib/components/ui/Icon.svelte';
+	import StatusChip from '../../../../lib/components/ui/StatusChip.svelte';
 
 	/**
 	 * @type {{
@@ -36,10 +37,6 @@
 		gewaehltId = null
 	} = $props();
 	const zeilenTitel = 'truncate text-base font-medium text-on-surface';
-	// Feste Mindestbreite und Tabellenziffern: Sonst ist der Chip bei „28 Bücher" breiter als
-	// bei „5 Bücher", und der Klassenname rutscht je Zeile nach rechts.
-	const zaehlerChip =
-		'bg-secondary-container text-on-secondary-container inline-flex min-w-26 shrink-0 justify-center rounded-full px-3 py-0.5 text-label-medium tabular-nums';
 
 	let sortierteTitel = $derived([...group.books].sort(sortiereNachFachUndTitel));
 	const rasterID = $derived(`klassensatz-${group.className.replace(/\s+/g, '-')}`);
@@ -63,9 +60,10 @@
 				name="expand_more"
 				class="text-on-surface-variant transition-transform {offen ? '' : '-rotate-90'}"
 			/>
-			<span class={zaehlerChip}>
-				{group.books.length}
-				{group.books.length === 1 ? 'Buch' : 'Bücher'}
+			<!-- Feste Mindestbreite: Sonst steht der Chip bei „28 Bücher" breiter als bei „5 Bücher",
+			     und der Klassenname rutscht je Zeile nach rechts. -->
+			<span class="inline-flex min-w-26 shrink-0">
+				<StatusChip text="{group.books.length} {group.books.length === 1 ? 'Buch' : 'Bücher'}" />
 			</span>
 			<span class={zeilenTitel}>{group.className}</span>
 		</button>
