@@ -133,8 +133,7 @@ Nur, was kein Test leisten kann.
   nach einem Mausklick; nachlesen, wie Google es regelt, und mit Bildern entscheiden. (5.236)
 - [x] Benutzer & Rechte: Liegt eine Zugangsanfrage vor, steht ihre Zeile über der Suchpille statt
   darunter. (5.237)
-- [ ] Etiketten-Vorschau: In Chrome vor Version 140 meldet sie „a.toHex is not a function“;
-  pdf.js in der Fassung `legacy/` einbinden. (5.238)
+- [x] Etiketten-Vorschau: Die Hilfe nennt die Browser-Versionen, die das Programm braucht. (5.238)
 - [x] Theke: Wer in der Leserakte eine abholbereite Vormerkung löscht, behält den Hinweis „liegt im
   Abholfach bereit, bitte direkt mitgeben“ bis zum nächsten Scan des Lesers. (5.239)
 - [x] Hilfe: Die Bilder zu „Ohne Netz“ und „Nachbuchen“ zeigen das Band noch über dem Scanfeld;
@@ -221,28 +220,6 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
-
-### 5.238 Etiketten-Vorschau in älterem Chrome
-
-Ein Rechner mit Chrome 134 zeigt im Druck-Center statt des Blatts „Vorschau nicht geladen“ mit
-„a.toHex is not a function“. Drucken geht dort: Das PDF öffnet Chromes eigene Anzeige
-(`zeigePdf`), nur das Bild der Vorschau fehlt. `etiketten/pdfSeite.js` lädt pdf.js in der üblichen
-Fassung (`pdfjs-dist`, `build/pdf.worker.min.mjs`); deren Worker ruft für den Fingerabdruck des
-PDFs `Uint8Array.prototype.toHex` auf, das es erst ab Chrome 140 gibt, schon in 6.4.299, mit der
-die Vorschau kam. Dieselbe Fassung braucht auch `toBase64`, `fromBase64`, `Math.sumPrecise`,
-`getOrInsert` und `Float16Array`. pdf.js, FAQ „Which browsers/environments are supported?“: „By
-default we produce a non-translated/non-polyfilled build, intended for *the latest* browsers.
-However, we also provide a translated/polyfilled build for older browsers in a separate bundle
-(with a `legacy` suffix).“ Die `legacy`-Fassung trägt dort Chrome ab 125; ihr Worker rüstet
-`toHex` selbst nach.
-
-Nächster Schritt: In `pdfSeite.js` `pdfjs-dist/legacy/build/pdf.mjs` und
-`pdfjs-dist/legacy/build/pdf.worker.min.mjs?url` laden. Test in `e2e/druck-center-vorschau.spec.js`:
-Chrome 134 nachstellen, indem `page.addInitScript` die genannten Funktionen im Fenster löscht und
-`page.route` auf `/pdf\.worker[^/]*\.mjs$/` dieselben Zeilen vor die Datei des Workers stellt
-(`serviceWorkers: 'block'`); erwartet das Blatt `etiketten-blatt` und kein „Vorschau nicht
-geladen“. Mit der üblichen Fassung wird er rot mit genau der Meldung des Rechners. ARCHITEKTUR
-(Druck-Center, Vorschau) um die Fassung ergänzen.
 
 ### 5.245 Dialoge: Meldungen des Servers am Feld oder als eigener Dialog
 
