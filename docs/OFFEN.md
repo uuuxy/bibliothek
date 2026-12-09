@@ -144,8 +144,8 @@ Nur, was kein Test leisten kann.
 - [x] Bestellungen: „Liste drucken“ über Klassensatz-Reservierungen und Meldungen. (5.242)
 - [x] Benutzer & Rechte: „Zuständig für“ am Konto; Klassensätze und Meldungen zeigen nur den
   Bestand, für den das Konto zuständig ist. (5.243)
-- [ ] Dialoge: Ist der Inhalt höher als das Fenster, rollt er unter dem stehenden Titel; die
-  Knöpfe rollen noch mit, Google heftet sie unten an. (5.244)
+- [x] Dialoge: Die Knöpfe rollen mit dem Inhalt, obwohl Google sie unten anheftet; Abweichung mit
+  Grund in sweeps.md, Zeile Dialogs. (5.244)
 - [ ] Dialoge: Eine Ablehnung des Servers steht als Band über dem Formular; Google will Fehler
   eines Feldes am Feld und allgemeine Fehler als eigenen Dialog. (5.245)
 - [x] Bestellungen: Ausgewählte Reservierungen und Meldungen druckt „Zettel drucken“, je Eintrag ein
@@ -262,19 +262,6 @@ Nächster Schritt: Die vorhandene Tür `nimmAusDemAbholfach` (bisher nur in den 
 (`frontend-hygiene-dateigroesse.test.js`) und wird vorher nach Thema geteilt. Test: Nach dem
 Löschen fehlt der Titel in `omniboxStore.abholbereit`; gehört die Vormerkung einem anderen Leser,
 bleibt der Hinweis.
-
-### 5.244 Dialoge: Knöpfe beim Rollen unten anheften
-
-M3, Dialogs, Guidelines, Scrolling: „Even when scrolling is required, the dialog title is pinned
-at the top, with buttons pinned at the bottom.“ `ui/Dialog` rollt den Inhalt eines Dialogs, der
-höher ist als das Fenster, und hält den Titel (Gate `e2e/barrierefreiheit-dialog.spec.js`). Die
-Knöpfe stehen im Inhalt jedes Dialogs (`{@render children()}`) und rollen mit; 27 Dateien öffnen
-`ui/Dialog`. Betroffen ist heute „Benutzer anlegen“/„Benutzer bearbeiten“ unter etwa 900 px
-Fensterhöhe (867 px hoch).
-
-Nächster Schritt: `ui/Dialog` bekommt einen eigenen Platz für die Knöpfe (Snippet unter dem
-rollenden Inhalt); die Dialoge ziehen ihre Knopfzeile dorthin, zuerst „Benutzer anlegen“. Vorher
-Bilder.
 
 ### 5.245 Dialoge: Meldungen des Servers am Feld oder als eigener Dialog
 
