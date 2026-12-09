@@ -70,7 +70,7 @@
 	<span class="text-body-medium-emphasized text-on-surface">
 		{mahnwesenStore.gewaehlteKennungen.size} ausgewählt
 	</span>
-	<!-- Der Druck zählt die Mahnung: nur mit dem Recht der Route dahinter (create_orders). -->
+	<!-- Der Druck zählt die Mahnung: nur mit dem Recht der Route dahinter (send_dunning). -->
 	{#if darfMahnen}
 		<Button onclick={mahnwesenStore.druckeGewaehlteMahnungen} disabled={mahnwesenStore.drucktPdf}>
 			{#if mahnwesenStore.drucktPdf}
@@ -103,33 +103,37 @@
 		Aktualisieren
 	</Button>
 
-	<Button
-		variant="secondary"
-		onclick={listeDrucken}
-		disabled={mahnwesenStore.gefilterteSchueler.length === 0}
-	>
-		<Icon name="print" />
-		Liste drucken
-	</Button>
+	<!-- Beide Knöpfe wirken auf die Mahnliste; im Reiter „Schadensersatz“ zeigt die Seite die
+	     Forderungen, also stehen sie dort nicht (M3 Toolbars: „actions related to the current page“). -->
+	{#if mahnwesenStore.stufenFilter !== 'Schadensersatz'}
+		<Button
+			variant="secondary"
+			onclick={listeDrucken}
+			disabled={mahnwesenStore.gefilterteSchueler.length === 0}
+		>
+			<Icon name="print" />
+			Liste drucken
+		</Button>
 
-	<!-- „Alle anmahnen" ist die einzige E-Mail-Aktion, nur hier steht das Umschlag-Symbol.
-	     Nur mit dem Recht der Route dahinter (create_orders, entschieden in Mahnwesen.svelte).
+		<!-- „Alle anmahnen" ist die einzige E-Mail-Aktion, nur hier steht das Umschlag-Symbol.
+	     Nur mit dem Recht der Route dahinter (send_dunning, entschieden in Mahnwesen.svelte).
 	     „Liste drucken" bleibt: Das Blatt entsteht im Browser und zählt keine Mahnung. Solange
 	     ein Mahnlauf läuft, startet kein zweiter (sammelversand.svelte.js). -->
-	{#if darfMahnen && countAlle > 0}
-		<Button
-			variant="danger"
-			onclick={() => onMahnlauf()}
-			disabled={mahnwesenStore.mahnlauf.laeuft}
-			aria-label="Alle anmahnen: Mahnlauf konfigurieren und per E-Mail versenden"
-			class="shrink-0"
-		>
-			{#if mahnwesenStore.mahnlauf.laeuft}
-				<Ladekreis size="sm" farbe="aktuell" etikett="Mahnlauf läuft" />
-			{:else}
-				<Icon name="mail" />
-			{/if}
-			Alle anmahnen
-		</Button>
+		{#if darfMahnen && countAlle > 0}
+			<Button
+				variant="danger"
+				onclick={() => onMahnlauf()}
+				disabled={mahnwesenStore.mahnlauf.laeuft}
+				aria-label="Alle anmahnen: Mahnlauf konfigurieren und per E-Mail versenden"
+				class="shrink-0"
+			>
+				{#if mahnwesenStore.mahnlauf.laeuft}
+					<Ladekreis size="sm" farbe="aktuell" etikett="Mahnlauf läuft" />
+				{:else}
+					<Icon name="mail" />
+				{/if}
+				Alle anmahnen
+			</Button>
+		{/if}
 	{/if}
 {/if}
