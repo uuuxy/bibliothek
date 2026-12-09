@@ -45,7 +45,7 @@ describe('Bestandstabelle: Auswahl und Massenaktion', () => {
 		// Suche eingegrenzt: nur noch ein Titel in der Liste.
 		await rerender({ titelListe: [buch('1', 'Mathe 5')] });
 
-		// Die Auswahlleiste zählt jetzt nur noch die sichtbare Zeile …
+		// Die Werkzeugzeile zählt jetzt nur noch die sichtbare Zeile …
 		expect(
 			getByText('1 ausgewählt'),
 			'die Leiste zählt weiter die unsichtbaren Zeilen'
@@ -86,7 +86,7 @@ describe('Bestandstabelle: Löschen der markierten Titel', () => {
 
 		await rerender({ titelListe: [] });
 
-		expect(queryByRole('region', { name: 'Aktionen für die ausgewählten Titel' })).toBeNull();
+		expect(queryByRole('button', { name: 'Löschen' })).toBeNull();
 	});
 
 	it('schickt keinen zweiten Auftrag, solange der erste läuft', async () => {
@@ -107,27 +107,28 @@ describe('Bestandstabelle: Löschen der markierten Titel', () => {
 	});
 });
 
-// Die Aktionen für markierte Titel stehen in der Auswahlleiste wie in Leserdatei und Buchakte: mit
-// der Zahl, ohne „Titel anlegen“ und „Cover herunterladen“, die nicht auf die Auswahl wirken, und
-// mit dem X, das sie aufhebt.
-describe('Bestandstabelle: Auswahlleiste', () => {
-	it('zeigt die Aktionen der Auswahl unten und hebt sie mit dem X auf', async () => {
-		const { getByLabelText, getByRole, queryByRole } = zeige([
+// Mit dem ersten Kästchen tauscht die Werkzeugzeile wie im Mahnwesen (docs/sweeps.md, Toolbars):
+// „Titel anlegen“ und „Cover herunterladen“ wirken nicht auf die Auswahl und machen ihren Aktionen
+// Platz, das X hebt sie auf.
+describe('Bestandstabelle: Werkzeugzeile bei Auswahl', () => {
+	it('tauscht die Knöpfe gegen die Aktionen der Auswahl und hebt sie mit dem X auf', async () => {
+		const { getByLabelText, getByRole, queryByRole, getByText } = zeige([
 			buch('1', 'Mathe 5'),
 			buch('2', 'Deutsch 5')
 		]);
-		expect(queryByRole('region', { name: 'Aktionen für die ausgewählten Titel' })).toBeNull();
+		expect(getByRole('button', { name: 'Titel anlegen' })).toBeTruthy();
+		expect(queryByRole('button', { name: 'Löschen' })).toBeNull();
 
 		await fireEvent.click(getByLabelText('Alle Bücher auswählen'));
-		const leiste = getByRole('region', { name: 'Aktionen für die ausgewählten Titel' });
-		const knoepfe = [...leiste.querySelectorAll('button')].map((b) =>
-			(b.getAttribute('aria-label') ?? b.textContent ?? '').trim()
-		);
-		expect(knoepfe).toEqual(['Zum Klassensatz hinzufügen', 'Löschen', 'Auswahl aufheben']);
-		expect(leiste.textContent).toContain('2 ausgewählt');
+		expect(getByText('2 ausgewählt')).toBeTruthy();
+		expect(getByRole('button', { name: 'Zum Klassensatz hinzufügen' })).toBeTruthy();
+		expect(getByRole('button', { name: 'Löschen' })).toBeTruthy();
+		expect(queryByRole('button', { name: 'Titel anlegen' })).toBeNull();
+		expect(queryByRole('button', { name: 'Cover herunterladen' })).toBeNull();
 
 		await fireEvent.click(getByRole('button', { name: 'Auswahl aufheben' }));
-		expect(queryByRole('region', { name: 'Aktionen für die ausgewählten Titel' })).toBeNull();
+		expect(queryByRole('button', { name: 'Löschen' })).toBeNull();
+		expect(getByRole('button', { name: 'Titel anlegen' })).toBeTruthy();
 		expect(/** @type {HTMLInputElement} */ (getByLabelText('Alle Bücher auswählen')).checked).toBe(
 			false
 		);

@@ -56,30 +56,35 @@ describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
 		uiStore.activeTab = 'kiosk';
 	});
 
+	// Ohne Auswahl stehen die Knöpfe für die Liste da, mit Auswahl tauscht die Zeile gegen die für
+	// die markierten Titel (wie im Mahnwesen).
 	it.each([
-		[['view_books'], []],
-		[['view_books', 'delete_books'], ['Löschen']],
+		[['view_books'], [], []],
+		[['view_books', 'delete_books'], [], ['Löschen']],
 		[
 			['view_books', 'edit_books'],
-			['Titel anlegen', 'Cover herunterladen', 'Zum Klassensatz hinzufügen']
+			['Titel anlegen', 'Cover herunterladen'],
+			['Zum Klassensatz hinzufügen']
 		],
 		[
 			['view_books', 'edit_books', 'delete_books'],
-			['Titel anlegen', 'Cover herunterladen', 'Zum Klassensatz hinzufügen', 'Löschen']
+			['Titel anlegen', 'Cover herunterladen'],
+			['Zum Klassensatz hinzufügen', 'Löschen']
 		]
-	])('mit %j stehen nur die Aktionen dieser Rechte da', async (rechte, erwartet) => {
+	])('mit %j stehen nur die Aktionen dieser Rechte da', async (rechte, liste, auswahl) => {
 		const screen = await seiteMit(rechte);
+		const alle = ['Titel anlegen', 'Cover herunterladen', 'Zum Klassensatz hinzufügen', 'Löschen'];
+		const da = () => alle.filter((name) => screen.queryByRole('button', { name }));
+		expect(da(), 'ohne Auswahl').toEqual(liste);
 
 		const kaestchen = screen.queryByLabelText('Buch auswählen');
-		const aktionen = erwartet.some((name) =>
-			['Zum Klassensatz hinzufügen', 'Löschen'].includes(name)
-		);
+		const aktionen = auswahl.length > 0;
 		expect(Boolean(kaestchen), 'ein Kästchen nur, wo danach etwas geschieht').toBe(aktionen);
 		expect(Boolean(screen.queryByLabelText('Alle Bücher auswählen'))).toBe(aktionen);
-		if (kaestchen) await fireEvent.click(kaestchen);
-
-		const alle = ['Titel anlegen', 'Cover herunterladen', 'Zum Klassensatz hinzufügen', 'Löschen'];
-		expect(alle.filter((name) => screen.queryByRole('button', { name }))).toEqual(erwartet);
+		if (kaestchen) {
+			await fireEvent.click(kaestchen);
+			expect(da(), 'mit Auswahl').toEqual(auswahl);
+		}
 	});
 
 	it.each([
