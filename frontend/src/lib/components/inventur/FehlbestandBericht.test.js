@@ -83,6 +83,26 @@ describe('FehlbestandBericht', () => {
 		expect(bericht.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);
 	});
 
+	// Scheitert das Verbuchen, meldet useFehlbestand es und lässt den Eintrag offen. Der Haken des
+	// Klicks darf dann nicht stehen bleiben: Er zeigte ein Buch als gefunden, das weiter fehlt.
+	it('nimmt den Haken zurück, wenn der Fund nicht verbucht wurde', async () => {
+		/** @type {() => void} */
+		let antworte = () => {};
+		const onGefunden = vi.fn(() => new Promise((fertig) => (antworte = () => fertig([]))));
+		const bericht = render(FehlbestandBericht, { ...PROPS, onGefunden, eintraege: [OFFEN] });
+		const haken = /** @type {HTMLInputElement} */ (
+			bericht.getByRole('checkbox', { name: /als gefunden markieren/ })
+		);
+
+		await fireEvent.click(haken);
+		expect(onGefunden).toHaveBeenCalledWith('e-1');
+		expect(haken.checked).toBe(true);
+
+		antworte();
+		await vi.waitFor(() => expect(haken.disabled).toBe(false));
+		expect(haken.checked).toBe(false);
+	});
+
 	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {
 		vi.spyOn(window, 'open').mockReturnValue(null);
 		const meldung = vi.spyOn(snackbars, 'addToast').mockImplementation(() => {});

@@ -169,7 +169,7 @@ Nur, was kein Test leisten kann.
   (5.254)
 - [ ] Hinweise „… braucht das Recht …“: Kein Test hält die genannten Namen gegen die Liste der
   Rechte. (5.255)
-- [ ] Inventur › Fehlbestand: Scheitert „als gefunden markieren“, kommt die Fehlermeldung, das
+- [x] Inventur › Fehlbestand: Scheitert „als gefunden markieren“, kommt die Fehlermeldung, das
   Kästchen bleibt aber angehakt. (5.256)
 
 ### Termin
@@ -304,14 +304,6 @@ Hinweise der Form „… braucht das Recht „…““ nennen ein Recht mit sei
 `benutzer/rechteKategorien.js` und `benutzer/rechteAdministration.js`. Heute steht jeder der sechs
 genannten Namen dort. Ein Test, der das festhält, fehlt; ändert sich ein Name, nennt der Hinweis
 still den alten. Nachzählen: `grep -rn 'braucht das Recht' frontend/src | grep -v '\.test\.'`.
-
-### 5.256 Fehlbestand: Haken nach gescheitertem Fund
-
-`inventur/FehlbestandBericht.svelte`: Das Kästchen „als gefunden markieren“ trägt `checked={false}`
-und ruft beim Klick `gefunden()`. Scheitert der Aufruf, meldet `useFehlbestand.svelte.js` „Fund
-konnte nicht verbucht werden“; der Wert `checked` ändert sich nicht, Svelte nimmt den Haken des
-Browsers darum nicht zurück. Die Zeile zeigt ein angehaktes Kästchen für ein Buch, das weiter
-fehlt.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
