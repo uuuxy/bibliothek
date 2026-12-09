@@ -151,13 +151,13 @@
 			{/each}
 		</div>
 
-		<!-- Zwei Aktionen in zwei Gewichten: die häufige als umrandeter Knopf, die seltene als
-		     Textknopf; der gefüllte Knopf bleibt dem Absenden im Formular. Die Bestätigung
-		     ersetzt den Knopf nicht: Wer den Titel für die 8a reserviert hat, braucht ihn
-		     direkt danach für die 8b. -->
+		<!-- Zwei Aktionen in zwei Gewichten: die häufige tonal, die seltene als Textknopf; der
+		     gefüllte Knopf bleibt dem Absenden im Formular, „Abbrechen“ steht umrandet. Die
+		     Bestätigung ersetzt den Knopf nicht: Wer den Titel für die 8a reserviert hat, braucht
+		     ihn direkt danach für die 8b. -->
 		<div class="ml-auto flex max-w-full shrink-0 flex-col items-end gap-2">
 			<div class="flex flex-wrap items-center justify-end gap-1">
-				<Button variant="secondary" size="sm" onclick={ontoggle}>
+				<Button variant={formular.open ? 'secondary' : 'tonal'} size="sm" onclick={ontoggle}>
 					{#if formular.open}
 						Abbrechen
 					{:else if formular.success}
