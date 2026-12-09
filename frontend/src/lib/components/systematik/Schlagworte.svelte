@@ -139,6 +139,13 @@
 				</details>
 			</div>
 
+			<!-- Die Kappung steht über der ersten Zeile wie in Leserdatei und Bestellhistorie: Unter
+			     200 Zeilen sähe sie nur, wer bis ans Ende scrollt. -->
+			{#if liste.treffer > sichtbar.length}
+				<p class="text-sm text-on-surface-variant">
+					{sichtbar.length} von {liste.treffer} angezeigt, die Suche grenzt ein
+				</p>
+			{/if}
 			<SchlagwortTabelle
 				zeilen={sichtbar}
 				{auswahl}
@@ -151,10 +158,6 @@
 			<!-- Nach der neuen Eingabe ist noch nicht gefragt: Der Satz gälte der Suche davor. -->
 			{#if !pflege.sucht && liste.treffer === 0}
 				<p class="text-sm text-on-surface-variant">Kein Schlagwort passt zur Suche</p>
-			{:else if liste.treffer > sichtbar.length}
-				<p class="text-sm text-on-surface-variant">
-					{sichtbar.length} von {liste.treffer} angezeigt, die Suche grenzt ein
-				</p>
 			{/if}
 			{#if markiert.length > 0}
 				<AuswahlLeiste

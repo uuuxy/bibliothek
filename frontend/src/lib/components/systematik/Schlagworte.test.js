@@ -72,6 +72,21 @@ describe('Schlagworte', () => {
 		expect(screen.container.textContent).not.toMatch(/angezeigt/);
 	});
 
+	// Wie in Leserdatei und Bestellhistorie: Unter 200 Zeilen sähe die Kappung nur, wer bis ans Ende scrollt.
+	it('nennt die Kappung über der Liste', async () => {
+		vi.mocked(apiGet).mockResolvedValue({
+			zeilen: Array.from({ length: 200 }, (_, i) => zeile(`Wort ${i}`)),
+			gesamt: 250,
+			verweise: 0,
+			filter: 0,
+			treffer: 250
+		});
+		const screen = render(Schlagworte);
+		const hinweis = await screen.findByText('200 von 250 angezeigt, die Suche grenzt ein');
+		const folgt = hinweis.compareDocumentPosition(screen.getByRole('table'));
+		expect(folgt & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
 	// Zwischen Tippen und Antwort liegen 300 ms und die Anfrage: So lange gälte der Satz der Suche davor.
 	it('„Kein Schlagwort passt“ geht mit dem nächsten Tastendruck', async () => {
 		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ pfad) => ({
