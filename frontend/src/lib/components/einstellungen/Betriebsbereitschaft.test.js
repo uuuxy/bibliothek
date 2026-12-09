@@ -34,3 +34,21 @@ describe('Betriebsbereitschaft: Laden und Ladefehler', () => {
 		expect(screen.getByRole('button', { name: 'Neu prüfen' })).toBeTruthy();
 	});
 });
+
+// Die Leitfrage steht schon in der Liste und im Kopf der Kategorie; die Ansicht beginnt wie „Fehler
+// im Log“ mit dem Stand neben dem Knopf.
+describe('Betriebsbereitschaft: Kopfzeile', () => {
+	it('nennt den Stand neben „Neu prüfen“ und wiederholt die Leitfrage nicht', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			serverAntwort(200, {
+				gesamt: 'warnung',
+				befunde: [{ bereich: 'Auslagerung', stufe: 'warnung', befund: 'Kein Ziel außer Haus' }]
+			})
+		);
+		const screen = render(Betriebsbereitschaft);
+		const stand = await screen.findByText('1 Punkt offen');
+		const knopf = screen.getByRole('button', { name: /Neu prüfen/ });
+		expect(stand.parentElement).toBe(knopf.parentElement);
+		expect(screen.queryByText(/Was ist eingerichtet/)).toBeNull();
+	});
+});
