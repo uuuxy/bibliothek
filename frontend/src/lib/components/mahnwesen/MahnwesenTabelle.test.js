@@ -27,6 +27,7 @@ beforeAll(async () => {
 							schueler_id: 's1',
 							name: 'Ida Zweimal',
 							klasse: '07H2',
+							eltern_email: 'eltern@example.org',
 							medien: [
 								{
 									ausleihe_id: 'a1',
@@ -80,5 +81,16 @@ describe('MahnwesenTabelle', () => {
 		expect(
 			within(liste.getByRole('row', { name: /Timo Nochnie/ })).getByText(/1 Ausleihe\b/)
 		).toBeTruthy();
+	});
+
+	// Der bloße Umschlag heißt überall sonst „E-Mail“; das Fehlen der Adresse zeigt der
+	// durchgestrichene.
+	it('kennzeichnet ein Kind ohne Eltern-E-Mail mit dem durchgestrichenen Umschlag', () => {
+		const liste = render(MahnwesenTabelle);
+		const timo = within(liste.getByRole('row', { name: /Timo Nochnie/ }));
+		const zeichen = timo.getByRole('img', { name: 'Keine Eltern-E-Mail hinterlegt' });
+		expect(zeichen.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('mail_off');
+		const ida = within(liste.getByRole('row', { name: /Ida Zweimal/ }));
+		expect(ida.queryByRole('img', { name: 'Keine Eltern-E-Mail hinterlegt' })).toBeNull();
 	});
 });
