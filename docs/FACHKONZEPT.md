@@ -237,7 +237,9 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
 **Reservieren heißt Anstellen, nicht Sperren** (entschieden am 16.08.2026):
 
 - Eine Lehrkraft reserviert in „Mein Portal“ Titel + Klasse + Anzahl. Die einzige
-  harte Grenze: nicht mehr, als die Bibliothek physisch besitzt.
+  harte Grenze: nicht mehr, als die Bibliothek besitzt oder bestellt hat; ausgesonderte
+  Exemplare zählen nicht. Bis die bestellten Bücher da sind, zeigt die Liste der Bibliothek an
+  der Reservierung rot „nur 0 verfügbar“.
 - Die Reservierung **blockiert nichts** — weder Exemplare noch Rückgaben. Sie ist ein
   Arbeitsauftrag an die Bibliothek und reiht sich in eine **sichtbare Warteschlange**
   ein (älteste zuerst).

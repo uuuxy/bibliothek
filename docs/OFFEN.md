@@ -157,8 +157,8 @@ Nur, was kein Test leisten kann.
   „Bereitstellen“. (5.248)
 - [ ] Klassensatz-Reservierungen: In „Zuletzt bereitgestellt“ fehlt der Name der Lehrkraft; die
   Liste liefert ihn schon (`angefordert_von`). (5.249)
-- [ ] Klassensatz für einen nur bestellten Titel: Das Portal bietet die Reservierung an, der
-  Server lehnt sie ab. Deine Entscheidung steht aus. (5.250)
+- [x] Klassensatz für einen nur bestellten Titel: Die Obergrenze der Reservierung zählt Regal
+  und Bestelltes. (5.250)
 - [ ] Druck-Center › Fehlende Etiketten: Die Kopfzeile der Tabelle bleibt beim Rollen nicht oben
   stehen. (5.251)
 - [ ] Datenverwaltung › Listenimport: Der Hinweis unter der Überschrift hat drei Sätze statt
@@ -285,22 +285,6 @@ Offen, mit Band über dem Formular: `AuflageZuordnenDialog`, `TitelZusammenfuehr
 Nachzählen: `grep -rl "<Dialog\b" frontend/src --include="*.svelte" | xargs grep -l 'role="alert"'`.
 
 Nächster Schritt: je Dialog die Meldungen des Servers sortieren wie bei den Konten. Vorher Bilder.
-
-### 5.250 Klassensatz für einen nur bestellten Titel
-
-Ein Titel ohne Exemplar im Regal, aber mit bestellten, trägt im Portal „N bestellt“ und den Knopf
-„Klassensatz reservieren“ (`PortalTrefferkarte.svelte`, `nurBestellt`). Der Server prüft die
-Anzahl gegen `ZaehleTitelBestand`, und das zählt seit ee4826b80 nur, was im Bestand steht
-(`SQLExemplarImBestand`, ohne bestellt und im Zulauf). Jede Reservierung eines solchen Titels endet
-mit „Nur 0 Exemplare im Bestand, N lassen sich nicht reservieren“. FACHKONZEPT §4.2 sagt beides:
-„Die einzige harte Grenze: nicht mehr, als die Bibliothek physisch besitzt“ und, für den Titel
-mit „N bestellt“, „lässt sich reservieren“. Der Kommentar an `zulaufDazu` („Die Obergrenze der
-Reservierung zählt ihn mit“) stimmt ebenfalls nicht mehr.
-
-Frage: Soll eine Lehrkraft einen Klassensatz auch für bestellte, noch nicht gelieferte Bücher
-reservieren können? Empfehlung ja: Die Obergrenze zählt Regal und Bestelltes, die Liste der
-Bücherei zeigt weiter rot „nur 0 verfügbar“, bis die Bücher da sind. Bei nein bietet das Portal an
-einem nur bestellten Titel keinen Knopf an und sagt, dass Reservieren mit der Lieferung geht.
 
 ### 5.251 Fehlende Etiketten: Die Kopfzeile haftet nicht
 

@@ -61,7 +61,7 @@ export function verfuegbarChip(r, davor) {
 			: {
 					text: `nur ${frei} verfügbar`,
 					ton: 'fehler',
-					tip: 'Regal-Blick: verliehene oder ausgesonderte Exemplare fehlen gerade'
+					tip: 'Regal-Blick: verliehene, bestellte oder ausgesonderte Exemplare fehlen gerade'
 				};
 	}
 	const nach = `frei nach ${davor.map((o) => o.klasse).join(', ')}`;
