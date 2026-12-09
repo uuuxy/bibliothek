@@ -95,6 +95,21 @@ describe('MahnwesenAktionen', () => {
 		}
 	});
 
+	// Der Reiter „Schadensersatz“ zeigt die Forderungen. „Liste drucken“ und „Alle anmahnen“
+	// wirken auf die Mahnliste; dort stünde das eine immer gesperrt und das andere mahnte die
+	// Bücher der anderen Reiter an.
+	it('zeigt im Reiter „Schadensersatz“ nur „Aktualisieren“', () => {
+		mahnwesenStore.stufenFilter = 'Schadensersatz';
+		try {
+			const r = render(MahnwesenAktionen, { ...PROPS, darfBescheid: true, darfMahnen: true });
+			expect(r.queryByRole('button', { name: 'Aktualisieren' })).toBeTruthy();
+			expect(r.queryByRole('button', { name: 'Liste drucken' })).toBeNull();
+			expect(r.queryByRole('button', { name: /Alle anmahnen/ })).toBeNull();
+		} finally {
+			mahnwesenStore.stufenFilter = 'Alle';
+		}
+	});
+
 	// Der Bescheid ist ein Einzelfall: Jede Referenznummer wird unwiderruflich verbraucht. Der
 	// Knopf erscheint bei genau einer Markierung und trägt deren Kennung.
 	it('zeigt den Bescheid nur bei genau einer Markierung, für genau diese', async () => {

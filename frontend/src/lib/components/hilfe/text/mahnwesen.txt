@@ -39,6 +39,7 @@
 - Bescheid erstellen: Der Brief fehlt noch. {manage_claims}
 - Nachdruck: Druckt denselben Brief noch einmal. „Angaben getilgt“ heißt, der Name ist nach der Frist gelöscht.
 - Übergeben: Die Frist ist abgelaufen, der Fall geht an die Aufsicht. {manage_claims}
+* „Liste drucken“ und „Alle anmahnen“ gibt es in diesem Reiter nicht: Beide gehören zur Mahnliste.
 ! Kein Bescheid des Landes: Bücher der Schülerbücherei und Geräte bekommen keinen. Bezahlt wird in der Akte.
 ## Schadensersatz-Bescheid erstellen | Mahnwesen › Kästchen › Schadensersatz-Bescheid | view_students+manage_claims
 ~ Bescheid, Brief, Rechnung an Eltern
