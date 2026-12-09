@@ -25,7 +25,7 @@ const BESTAND = {
 	'src/lib/components/lmfplan/lmfplanPlaner.svelte.js': 224,
 	'src/lib/menue.js': 220,
 	'src/lib/stores/authStore.svelte.js': 348,
-	'src/lib/stores/bestellStore.svelte.js': 486,
+	'src/lib/stores/bestellStore.svelte.js': 484,
 	'src/lib/stores/etiketten.svelte.js': 332,
 	'src/lib/stores/leerlaufSperre.svelte.js': 379,
 	'src/lib/stores/mahnwesen.svelte.js': 210,

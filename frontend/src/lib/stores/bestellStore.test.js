@@ -12,7 +12,14 @@ vi.mock('./snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn() }
 }));
 
-import { apiClient, apiGet, apiPost, apiPut, FRIST_MAILVERSAND_MS } from '../apiFetch.js';
+import {
+	apiClient,
+	apiDelete,
+	apiGet,
+	apiPost,
+	apiPut,
+	FRIST_MAILVERSAND_MS
+} from '../apiFetch.js';
 import { bestellStore } from './bestellStore.svelte.js';
 import { warenkorb } from './warenkorb.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
@@ -768,6 +775,17 @@ describe('bestellStore: Lieferant anlegen und ändern', () => {
 		apiPostMock.mockResolvedValueOnce({});
 		await bestellStore.addSupplier('Neu', 'neu@example.org', 'K-1');
 		expect(apiGet).toHaveBeenCalledWith('/api/lieferanten');
+	});
+
+	// Die Tür antwortet mit 204 und ohne Meldung; ohne eigene verschwand die Zeile still.
+	it('meldet das Löschen, aber nicht, wenn der Server ablehnt', async () => {
+		await bestellStore.removeSupplier('s1');
+		expect(snackbars.addToast).toHaveBeenCalledWith('Lieferant gelöscht', 'success');
+
+		vi.mocked(snackbars.addToast).mockClear();
+		vi.mocked(apiDelete).mockRejectedValueOnce(new Error('abgelehnt'));
+		await bestellStore.removeSupplier('s1');
+		expect(snackbars.addToast).not.toHaveBeenCalledWith('Lieferant gelöscht', 'success');
 	});
 });
 

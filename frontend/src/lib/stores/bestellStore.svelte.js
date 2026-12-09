@@ -276,14 +276,12 @@ class BestellStore {
 		snackbars.addToast('Lieferant aktualisiert', 'success');
 	}
 
-	/** @param {string} id */
+	/** Meldet das Löschen wie das Ändern; einen Fehler meldet apiFetch. @param {string} id */
 	async removeSupplier(id) {
-		try {
-			await apiDelete(`/api/lieferanten/${id}`);
-			await this.loadSuppliers();
-		} catch {
-			/* apiFetch zeigt Fehler-Toast */
-		}
+		await apiDelete(`/api/lieferanten/${id}`)
+			.then(() => this.loadSuppliers())
+			.then(() => snackbars.addToast('Lieferant gelöscht', 'success'))
+			.catch(() => {});
 	}
 
 	handleSearchInput() {
