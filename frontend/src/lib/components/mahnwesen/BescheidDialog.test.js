@@ -1,12 +1,17 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 
-vi.mock('../../apiFetch.js', () => ({ apiGet: vi.fn(), apiPost: vi.fn() }));
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	apiGet: vi.fn(),
+	apiPost: vi.fn()
+}));
 
 import { apiGet, apiPost } from '../../apiFetch.js';
 import BescheidDialog from './BescheidDialog.svelte';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
+import { authStore } from '../../stores/authStore.svelte.js';
 
 // Kommt der Vorschlag nicht, sagte der Dialog „Für dieses Kind gibt es weder ein überfälliges
 // Buch noch eine offene Forderung": eine Entwarnung, während nur der Abruf scheiterte. Den Grund
@@ -129,5 +134,36 @@ describe('BescheidDialog: Betrag', () => {
 
 		await fireEvent.click(screen.getByLabelText('Physik 8 in den Bescheid aufnehmen'));
 		expect(knopf.disabled).toBe(true);
+	});
+});
+
+// Fehlen Angaben, zeigt der Satz auf die Kategorie „Schadensersatz“. Wer sie nicht öffnen darf,
+// liest das Recht, das sie öffnet, statt eines Wegs, den sein Menü nicht hat.
+describe('BescheidDialog: fehlende Angaben', () => {
+	const vorher = authStore.currentUser;
+	afterEach(() => {
+		authStore.currentUser = vorher;
+	});
+
+	it.each([
+		[['manage_claims'], 'Eintragen braucht das Recht „Schule und Ausleihregeln einstellen“'],
+		[
+			['manage_claims', 'manage_school_settings'],
+			'Einzutragen in den Einstellungen unter „Schadensersatz"'
+		]
+	])('mit %j steht da: %s', async (permissions, satz) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		vi.mocked(apiGet).mockResolvedValue({
+			fehlende_angaben: ['Anschrift der Schule'],
+			positionen: [],
+			ausleihen: []
+		});
+		const screen = render(BescheidDialog, {
+			schuelerId: 's1',
+			onclose: vi.fn(),
+			onErstellt: vi.fn()
+		});
+		await screen.findByText('Es fehlen Angaben für den Bescheid');
+		expect(screen.getByText(satz)).toBeTruthy();
 	});
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -7,6 +7,8 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 }));
 import { apiFetch } from '../../apiFetch.js';
 import LusdImport from './LusdImport.svelte';
+import SchuljahreswechselBereich from '../admin/SchuljahreswechselBereich.svelte';
+import { authStore } from '../../stores/authStore.svelte.js';
 
 // Die Massenabgang-Bremse (409 vom Server) ist eine Bestätigung für GENAU EINE Datei.
 //
@@ -66,5 +68,39 @@ describe('LusdImport: Massenabgang-Bestätigung', () => {
 		await fireEvent.click(getByRole('button', { name: /Vorschau laden/ }));
 		await findByRole('button', { name: /Import finalisieren/ });
 		expect(queryByRole('button', { name: /Massenabgang/ })).toBeNull();
+	});
+});
+
+// Die Vorschau sagt, wo die Karenz der Abgänger eingestellt wird. Den Weg nennt sie nur einem Konto,
+// das „Datenschutz & Sitzung“ öffnet; das Recht reicht die Einstellungs-Kategorie herein.
+describe('LUSD-Vorschau unter „LUSD & Versetzung“: Weg zur Karenz', () => {
+	const vorher = authStore.currentUser;
+	beforeEach(() => {
+		vi.mocked(apiFetch).mockReset();
+	});
+	afterEach(() => {
+		authStore.currentUser = vorher;
+	});
+
+	const weg = 'einstellbar unter Einstellungen › Datenschutz & Sitzung';
+	const recht = 'die Karenz einzustellen braucht das Recht „Technik einstellen“';
+	it.each([
+		[['import_students'], recht, weg],
+		[['import_students', 'manage_settings'], weg, recht]
+	])('mit %j: %s', async (permissions, satz, nichtDer) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		vi.mocked(apiFetch).mockResolvedValueOnce(
+			/** @type {any} */ (antwort(true, 200, { ...vorschau, karenz_tage: 90 }))
+		);
+		const { container, getByRole, findByRole } = render(SchuljahreswechselBereich, {
+			props: { daten: {} }
+		});
+
+		await waehleDatei(container, 'export.csv');
+		await fireEvent.click(getByRole('button', { name: /Vorschau laden/ }));
+		await findByRole('button', { name: /Import finalisieren/ });
+		expect(container.textContent).toContain('nach 90 Tagen Karenz anonymisiert');
+		expect(container.textContent).toContain(satz);
+		expect(container.textContent).not.toContain(nichtDer);
 	});
 });

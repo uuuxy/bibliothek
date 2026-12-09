@@ -26,10 +26,11 @@
 	 *   pfad: string,
 	 *   buchname: string,
 	 *   wortSingular: string,
-	 *   spalten: {kopf: string, feld: string, klasse?: string}[]
+	 *   spalten: {kopf: string, feld: string, klasse?: string}[],
+	 *   darfLogs?: boolean
 	 * }}
 	 */
-	let { pfad, buchname, wortSingular, spalten } = $props();
+	let { pfad, buchname, wortSingular, spalten, darfLogs = false } = $props();
 
 	let von = $state('');
 	let bis = $state('');
@@ -183,6 +184,7 @@
 					Abgangsgrund sind mit ihm gelöscht worden; es steht deshalb in keiner Liste oben. Seine
 					Nummer ist in den System-Logs nachschlagbar.
 				{/if}
+				{darfLogs ? '' : ' Das Nachschlagen dort braucht das Recht „System-Logs einsehen“.'}
 			</p>
 		{/if}
 		<!-- Der Satz erklärt die Liste „ohne Zuordnung"; ist sie nicht zu sehen, erklärt er nichts. -->

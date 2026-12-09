@@ -28,6 +28,8 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { formatEuro } from '../../utils/format.js';
 	import { zeigePdfAdresse, PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
+	import { hatRecht } from '../../menue.js';
 
 	/**
 	 * @type {{
@@ -49,6 +51,8 @@
 
 	/** @type {HTMLDivElement | undefined} */
 	let inhalt = $state();
+	// Die Angaben stehen in der Kategorie „Schadensersatz“; ohne ihr Recht nennt der Satz das Recht.
+	const darfEintragen = $derived(hatRecht(authStore.currentUser, 'manage_school_settings'));
 
 	// Der Knopf bleibt bedienbar: Fehlt ein Betrag oder die Frist, führt der Klick zum Feld,
 	// das den Grund nennt (ARCHITEKTUR, „Felder und Eingabe“).
@@ -111,7 +115,11 @@
 				<ul class="mt-1 list-inside list-disc">
 					{#each formular.fehlt as f (f)}<li>{f}</li>{/each}
 				</ul>
-				<p class="mt-2">Einzutragen in den Einstellungen unter „Schadensersatz"</p>
+				<p class="mt-2">
+					{darfEintragen
+						? 'Einzutragen in den Einstellungen unter „Schadensersatz"'
+						: 'Eintragen braucht das Recht „Schule und Ausleihregeln einstellen“'}
+				</p>
 			</div>
 		{:else if formular.positionen.length === 0}
 			<p class="py-8 text-sm text-on-surface-variant">
