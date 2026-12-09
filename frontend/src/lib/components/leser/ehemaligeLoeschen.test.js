@@ -51,9 +51,9 @@ describe('baueEhemaligeFrage', () => {
 		});
 	});
 
-	it('sperrt das Kästchen ohne „Leserdatei: Sonderrechte“ und nennt das Recht', () => {
+	it('sperrt das Kästchen ohne „Leser endgültig löschen“ und nennt das Recht', () => {
 		expect(baueEhemaligeFrage(SECHS, false).zusatz?.gesperrt).toBe(
-			'Nur mit dem Recht „Leserdatei: Sonderrechte“'
+			'Nur mit dem Recht „Leser endgültig löschen“'
 		);
 	});
 
@@ -146,7 +146,7 @@ describe('loescheEhemaligeMitRueckfrage', () => {
 		expect(
 			/** @type {HTMLInputElement} */ (screen.getByLabelText(/Auch diese 3 löschen/)).disabled
 		).toBe(true);
-		expect(screen.getByText('Nur mit dem Recht „Leserdatei: Sonderrechte“')).toBeTruthy();
+		expect(screen.getByText('Nur mit dem Recht „Leser endgültig löschen“')).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
 		expect(await lauf).toBeNull();
 		expect(apiFetch).not.toHaveBeenCalled();

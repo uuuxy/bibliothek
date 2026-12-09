@@ -10,7 +10,7 @@
 	/**
 	 * @typedef {Object} Props
 	 * @property {any} leser
-	 * @property {boolean} [darfAuskunft]  manage_students_admin — DSGVO-Auskunft (Art. 15)
+	 * @property {boolean} [darfAuskunft]  disclose_student_data — DSGVO-Auskunft (Art. 15)
 	 * @property {boolean} kontoauszugLaedt
 	 * @property {boolean} rechnungLaedt
 	 * @property {() => void} zeigeKontoauszug

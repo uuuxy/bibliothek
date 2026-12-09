@@ -92,13 +92,13 @@
 - Listenimport nach ISBN und Stückzahl: Legt aus einer Tabelle Titel und Exemplare an. „CSV- oder Excel-Datei auswählen …“, dann „Liste importieren“. {import_export_books}
 - Katalog als CSV herunterladen: Eine Zeile je Exemplar. {import_export_books}
 - Offline-Sicherungen einspielen: „Sicherungsdateien auswählen“. Zweimal schadet nicht. {perform_actions}
-## LUSD & Versetzung | Einstellungen › LUSD & Versetzung | import_students|manage_students_admin|manage_settings
+## LUSD & Versetzung | Einstellungen › LUSD & Versetzung | import_students|promote_students|manage_settings
 ~ Schülerdaten, Import, Versetzung, neues Schuljahr, Ferien
 @ karte elusd
 - LUSD-Import: „LUSD-CSV oder -Excel auswählen oder reinziehen“ („Andere Datei wählen“ wechselt sie, „Weitere Datei importieren“ beginnt neu), „Vorschau laden“, prüfen, „Import finalisieren“. Vorher ändert sich nichts. {import_students}
 - Vermutlich dieselbe Person: Bestätige Paare nach einer Namensänderung („sicher“, „vermutlich“, „bereits ehemalig“). Ausweis und Bücher bleiben dann. {import_students}
 - Massenabgang bestätigen & endgültig importieren: Nur wenn auffällig viele Schüler fehlen. Datei genau prüfen. {import_students}
-- Schuljahreswechsel: „Vorschau berechnen“, dann „Schuljahr wechseln“ und „Ja, unwiderruflich ausführen“. Alle rücken eine Klasse auf, die Abschlussklassen werden Ehemalige. Es gibt keinen Weg zurück. {manage_students_admin}
+- Schuljahreswechsel: „Vorschau berechnen“, dann „Schuljahr wechseln“ und „Ja, unwiderruflich ausführen“. Alle rücken eine Klasse auf, die Abschlussklassen werden Ehemalige. Es gibt keinen Weg zurück. {promote_students}
 - Sommerferien: Beginn und Ende je Jahr. „Jahr aufnehmen“, dann „Sommerferien speichern“. Das Kreuz an der Zeile entfernt einen eigenen Eintrag. {manage_settings}
 * Neue Klassen legt der LUSD-Import selbst an. „5a“, „5 A“ und „05A“ sind für das Programm dieselbe Klasse.
 * Stehen die Sommerferien nur noch bis zum nächsten Jahr da, warnt die Betriebsbereitschaft. Die Daten stehen bei kmk.org unter „Ferienregelung“.

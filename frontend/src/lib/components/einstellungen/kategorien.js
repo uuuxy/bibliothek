@@ -111,9 +111,9 @@ export const KATEGORIEN = [
 		titel: 'LUSD & Versetzung',
 		kurz: 'LUSD-Abgleich, Versetzung, Sommerferien',
 		icon: 'school',
-		// LUSD → import_students, Versetzung → manage_students_admin, Sommerferien →
+		// LUSD → import_students, Versetzung → promote_students, Sommerferien →
 		// manage_settings; eines genügt.
-		rechte: ['import_students', 'manage_students_admin', 'manage_settings']
+		rechte: ['import_students', 'promote_students', 'manage_settings']
 	},
 	{
 		id: 'sicherung',

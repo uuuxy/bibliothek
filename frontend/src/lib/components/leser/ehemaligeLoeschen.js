@@ -2,7 +2,7 @@
  * Ehemalige löschen: der eine Weg für die angekreuzten Zeilen unter „Ehemalige“. Die Rückfrage
  * nennt, wer noch Bücher oder Geräte hat. Die gehen nur mit dem eigenen Kästchen mit, und was sie
  * haben, wird dann als Verlust ausgebucht, ohne Forderung (DELETE /api/schueler mit „verlust“).
- * Das Kästchen verlangt „Leserdatei: Sonderrechte“; ohne das Recht steht es gesperrt da und nennt
+ * Das Kästchen verlangt „Leser endgültig löschen“; ohne das Recht steht es gesperrt da und nennt
  * das Recht (M3, Dialogs: „Disable confirming actions until a choice is made.“).
  */
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
@@ -54,13 +54,13 @@ const name = (z) => `${z.vorname} ${z.nachname}`;
 const mitKlasse = (z) => (z.klasse ? `${name(z)} aus der ${z.klasse}` : name(z));
 
 /** Der Satz unter dem gesperrten Kästchen. */
-const GESPERRT = 'Nur mit dem Recht „Leserdatei: Sonderrechte“';
+const GESPERRT = 'Nur mit dem Recht „Leser endgültig löschen“';
 
 /**
  * Das Kästchen für einen Ehemaligen mit Büchern oder Geräten, in der Liste mit nur einer Zeile und
  * in der Akte.
  * @param {Ehemaliger} z
- * @param {boolean} darfVerlust „Leserdatei: Sonderrechte“
+ * @param {boolean} darfVerlust „Leser endgültig löschen“
  */
 export function kaestchenFuerEinen(z, darfVerlust) {
 	const o = offenBei(z);
@@ -95,7 +95,7 @@ function frageFuerEinen(z, darfVerlust) {
 /**
  * Baut die Rückfrage für die angekreuzten Ehemaligen.
  * @param {Ehemaliger[]} zeilen
- * @param {boolean} darfVerlust „Leserdatei: Sonderrechte“
+ * @param {boolean} darfVerlust „Leser endgültig löschen“
  * @returns {import('../../stores/bestaetigung.svelte.js').Rueckfrage}
  */
 export function baueEhemaligeFrage(zeilen, darfVerlust) {

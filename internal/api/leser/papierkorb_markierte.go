@@ -99,7 +99,7 @@ type papierkorbErgebnis struct {
 // MarkierteLeserLoeschen legt die angekreuzten Leser in den Papierkorb, jeden in eigener
 // Transaktion mit den Regeln von LeserLoeschen; wer nicht geht, steht mit seinem Grund in der
 // Antwort. Mit "verlust" gehen auch Ehemalige mit Büchern oder Geräten, die dann als Verlust
-// ohne Forderung gebucht werden; das verlangt zusätzlich „Leserdatei: Sonderrechte“.
+// ohne Forderung gebucht werden; das verlangt zusätzlich „Leser endgültig löschen“.
 func (t *Tueren) MarkierteLeserLoeschen(leserAbfragen *repository.LeserAbfragen) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var eingabe leserLoeschauftrag
@@ -114,7 +114,7 @@ func (t *Tueren) MarkierteLeserLoeschen(leserAbfragen *repository.LeserAbfragen)
 		}
 		if eingabe.Verlust && !t.HatRecht(r, "manage_students_admin") {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusForbidden,
-				"Bücher als Verlust ausbuchen darf nur, wer „Leserdatei: Sonderrechte“ hat", nil)
+				"Bücher als Verlust ausbuchen darf nur, wer „Leser endgültig löschen“ hat", nil)
 			return
 		}
 		claims, ok := auth.ClaimsAusKontext(r.Context())

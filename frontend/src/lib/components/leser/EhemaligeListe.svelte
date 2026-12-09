@@ -23,7 +23,7 @@
 
 	/** @type {{ onSelect: (student: any) => void, rechte?: ReturnType<typeof import('./schuelerRechte.js').schuelerRechte> }} */
 	let { onSelect, rechte = undefined } = $props();
-	// Ankreuzen nur, wer löschen darf; Ehemalige mit Ausleihen nur mit „Leserdatei: Sonderrechte“.
+	// Ankreuzen nur, wer löschen darf; Ehemalige mit Ausleihen nur mit „Leser endgültig löschen“.
 	const darfLoeschen = $derived(!!rechte?.loeschen);
 	const darfVerlust = $derived(!!rechte?.mitBuechernLoeschen);
 

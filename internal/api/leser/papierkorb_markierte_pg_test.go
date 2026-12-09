@@ -122,7 +122,7 @@ func TestMarkierteLeserLoeschen(t *testing.T) {
 		}
 	})
 
-	t.Run("ohne „Leserdatei: Sonderrechte“ gibt es kein Häkchen", func(t *testing.T) {
+	t.Run("ohne „Leser endgültig löschen“ gibt es kein Häkchen", func(t *testing.T) {
 		finn := testdaten.LegeAbgaengerAn(t, pool, "S-EH-4", "Finn", "08B")
 		testdaten.LegeOffeneAusleiheAn(t, pool, finn, "eh4")
 

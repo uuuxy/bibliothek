@@ -12,7 +12,8 @@ func beginneMitFrischenRechten(t *testing.T, d *Verbindung) {
 	ctx := context.Background()
 	setze := func() {
 		if _, err := d.Pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = ANY($1)`,
-			[]string{"manage_users", "manage_settings", "manage_students_admin", "merge_students"}); err != nil {
+			[]string{"manage_users", "manage_settings", "manage_students_admin", "merge_students",
+				"promote_students", "disclose_student_data"}); err != nil {
 			t.Fatalf("Rechte entfernen: %v", err)
 		}
 		if err := d.SchreibeRechteVorgabe(ctx); err != nil {
@@ -314,5 +315,55 @@ func TestRechteVererbung_Erledigen(t *testing.T) {
 	}
 	if allowed("MITARBEITER") {
 		t.Error("ein Start gibt den Mitarbeitern das Erledigen zurück, das der Admin ihnen genommen hat")
+	}
+}
+
+// Versetzung und DSGVO-Auskunft gingen aus manage_students_admin hervor, das nur noch das
+// endgültige Löschen trägt. Beim Update erben beide je Rolle dessen Wert: Ein Sekretariat, dem der
+// Admin das alte Sonderrecht gegeben hatte, behält Versetzung und Auskunft, und eine Rolle, der er
+// es genommen hatte, bekommt keines von beiden dazu.
+func TestRechteVererbung_Sonderrechte(t *testing.T) {
+	pool := pgTestPool(t)
+	ctx := context.Background()
+	d := &Verbindung{Pool: pool}
+	beginneMitFrischenRechten(t, d)
+	allowed := func(role, perm string) bool {
+		var v bool
+		if err := pool.QueryRow(ctx,
+			`SELECT allowed FROM role_permissions WHERE role = $1 AND permission = $2`, role, perm).Scan(&v); err != nil {
+			t.Fatalf("%s/%s fehlt: %v", role, perm, err)
+		}
+		return v
+	}
+	neue := []string{"promote_students", "disclose_student_data"}
+
+	// Frische Anlage: wie das Ursprungsrecht, also Admin und Leitung.
+	for _, neu := range neue {
+		for rolle, soll := range map[string]bool{"ADMIN": true, "LEITUNG": true, "MITARBEITER": false, "KOLLEGIUM": false, "HELFER": false} {
+			if allowed(rolle, neu) != soll {
+				t.Errorf("frische Anlage: %s/%s = %v, Vorgabe %v", rolle, neu, allowed(rolle, neu), soll)
+			}
+		}
+	}
+
+	// Eine Anlage vor der Aufteilung: Das Sonderrecht hat der Admin dem Sekretariat gegeben und der
+	// Leitung genommen; die Zeilen der neuen Rechte fehlen noch.
+	if _, err := pool.Exec(ctx, `UPDATE role_permissions SET allowed = (role = 'MITARBEITER')
+		WHERE role IN ('MITARBEITER', 'LEITUNG') AND permission = 'manage_students_admin'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `DELETE FROM role_permissions WHERE permission = ANY($1)`, neue); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SchreibeRechteVorgabe(ctx); err != nil {
+		t.Fatalf("SchreibeRechteVorgabe (Update): %v", err)
+	}
+	for _, neu := range neue {
+		if !allowed("MITARBEITER", neu) {
+			t.Errorf("MITARBEITER hatte das Sonderrecht und verliert nach dem Update %s", neu)
+		}
+		if allowed("LEITUNG", neu) {
+			t.Errorf("LEITUNG hatte das Sonderrecht nicht und bekommt nach dem Update %s dazu", neu)
+		}
 	}
 }

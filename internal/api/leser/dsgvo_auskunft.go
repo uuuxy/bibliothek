@@ -141,7 +141,7 @@ type dsgvoDaten struct {
 // gelöschtes, seine Einträge im Verwaltungsprotokoll und jeden Vorgang, den die Person selbst
 // bearbeitet hat, bei Verwaltungseingriffen mit IP-Adresse. Konten und dieses Protokoll zeigt
 // die Anwendung sonst nur mit manage_users (GET /api/benutzer, GET /api/admin/auditlog). Das
-// Recht der Route, manage_students_admin, hat ab Werk auch die Leitung, und es ist zum
+// Recht der Route, disclose_student_data, hat ab Werk auch die Leitung, und es ist zum
 // Delegieren ans Sekretariat gedacht (internal/db/rechte_vorgabe.go, RechteOptional). Gate:
 // TestDSGVOAuskunft_KontoVerlangtKontenrecht.
 const dsgvoKontoRecht = "manage_users"

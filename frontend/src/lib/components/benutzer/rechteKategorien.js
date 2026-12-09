@@ -172,8 +172,18 @@ export const rechteBeschreibungen = [
 			},
 			{
 				key: 'manage_students_admin',
-				label: 'Leserdatei: Sonderrechte',
-				desc: 'Versetzung im Schuljahreswechsel und DSGVO-Auskunft (Art. 15) über alle Daten eines Lesers, bei einem Leser mit Zugangskonto nur zusammen mit „Benutzer & Rechte verwalten"; außerdem das sofortige endgültige Löschen aus dem Papierkorb mit dem Knopf „Endgültig löschen" und, zusammen mit „Leser löschen", das Löschen von Ehemaligen, die noch Bücher oder Geräte haben: Bücher und Geräte werden dabei als Verlust ausgebucht, ohne Forderung. Ohne den Knopf löscht der nächtliche Löschjob gelöschte Leser nach 180 Tagen endgültig, sofern nichts mehr offen ist.'
+				label: 'Leser endgültig löschen',
+				desc: 'Einen Leser sofort und unwiderruflich aus dem Papierkorb löschen, mit dem Knopf „Endgültig löschen", und, zusammen mit „Leser löschen", Ehemalige löschen, die noch Bücher oder Geräte haben: Bücher und Geräte werden dabei als Verlust ausgebucht, ohne Forderung. Ohne das Recht löscht der nächtliche Löschjob gelöschte Leser nach 180 Tagen endgültig, sofern nichts mehr offen ist.'
+			},
+			{
+				key: 'promote_students',
+				label: 'Versetzung durchführen',
+				desc: 'Im Schuljahreswechsel unter Einstellungen › LUSD & Versetzung alle Schüler eine Klasse aufrücken lassen; die Abschlussklassen werden Ehemalige. Das lässt sich nicht zurücknehmen.'
+			},
+			{
+				key: 'disclose_student_data',
+				label: 'DSGVO-Auskunft geben',
+				desc: 'Die Auskunft nach Art. 15 DSGVO über alle Daten eines Lesers abrufen und drucken, bei einem Leser mit Zugangskonto nur zusammen mit „Benutzer & Rechte verwalten"'
 			},
 			{
 				key: 'merge_students',
@@ -183,7 +193,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'manage_users',
 				label: 'Benutzer & Rechte verwalten',
-				desc: 'Benutzerkonten anlegen und ändern, Rechte je Rolle festlegen, Verwaltungsprotokoll einsehen. Öffnet den Menüpunkt „Benutzer & Rechte". Zusammen mit „Leserdatei: Sonderrechte" auch die DSGVO-Auskunft über einen Leser mit Zugangskonto, zusammen mit „Leser löschen" das Löschen eines Kollegen mit Zugang in der Leserdatei.'
+				desc: 'Benutzerkonten anlegen und ändern, Rechte je Rolle festlegen, Verwaltungsprotokoll einsehen. Öffnet den Menüpunkt „Benutzer & Rechte". Zusammen mit „DSGVO-Auskunft geben" auch die DSGVO-Auskunft über einen Leser mit Zugangskonto, zusammen mit „Leser löschen" das Löschen eines Kollegen mit Zugang in der Leserdatei.'
 			}
 		]
 	}

@@ -194,7 +194,7 @@ export const menueGruppen = [
 					'edit_lmf_plan',
 					'import_export_books',
 					'import_students',
-					'manage_students_admin',
+					'promote_students',
 					// Lieferanten-Kategorie; Schreiben verlangt create_orders.
 					'create_orders'
 				]

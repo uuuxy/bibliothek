@@ -10,12 +10,12 @@
 
 	// Drei Werkzeuge, drei Rechte — jedes folgt seiner Route:
 	//   LUSD-Abgleich  POST /api/lusd/preview|import  → import_students
-	//   Versetzung     POST /api/students/promote     → manage_students_admin
+	//   Versetzung     POST /api/students/promote     → promote_students
 	//   Sommerferien   PUT  /api/einstellungen        → manage_settings
 	// Wer nur eines davon hat, sieht nur dieses; die Kategorie „LUSD & Versetzung"
 	// selbst öffnet sich mit einem der Rechte (kategorien.js).
 	const darfLusd = $derived(hatRecht(authStore.currentUser, 'import_students'));
-	const darfVersetzen = $derived(hatRecht(authStore.currentUser, 'manage_students_admin'));
+	const darfVersetzen = $derived(hatRecht(authStore.currentUser, 'promote_students'));
 	const darfEinstellen = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
 </script>
 

@@ -15,8 +15,8 @@ import (
 	"bibliothek/internal/tuertest"
 )
 
-// Die Türen, die aus „Medienkatalog bearbeiten“, „Ausleihen verlängern“ und „Bestellungen
-// verwalten“ herausgelöst sind, öffnet nur ihr eigenes Recht: Mit dem alten allein antworten sie 403
+// Die Türen, die aus „Medienkatalog bearbeiten“, „Ausleihen verlängern“, „Bestellungen
+// verwalten“ und „Leser endgültig löschen“ herausgelöst sind, öffnet nur ihr eigenes Recht: Mit dem alten allein antworten sie 403
 // wegen des Rechts, mit dem neuen nicht. Die Anfragen tragen einen leeren Rumpf; mit dem Recht
 // scheitern die schreibenden an der Prüfung des Inhalts (400) oder an der unbekannten Kennung
 // (404), geschrieben wird nichts.
@@ -80,6 +80,9 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodPost, "/api/books/import", "edit_books", "import_export_books", http.StatusBadRequest},
 		{http.MethodPut, "/api/reservierungen/klassensatz/" + keineKennung + "/erledigen", "create_orders", "handle_requests", http.StatusNotFound},
 		{http.MethodPut, "/api/anliegen/" + keineKennung + "/erledigen", "create_orders", "handle_requests", http.StatusNotFound},
+		{http.MethodPost, "/api/students/promote", "manage_students_admin", "promote_students", http.StatusBadRequest},
+		{http.MethodGet, "/api/schueler/" + keineKennung + "/dsgvo-auskunft", "manage_students_admin", "disclose_student_data", http.StatusNotFound},
+		{http.MethodGet, "/api/schueler/" + keineKennung + "/dsgvo-auskunft/pdf", "manage_students_admin", "disclose_student_data", http.StatusNotFound},
 	}
 	for _, f := range faelle {
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, f.alt)

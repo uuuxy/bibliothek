@@ -300,6 +300,10 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Bescheide_ (bezahlt, storniert, Bescheid) und _Ausleihen verlängern und Fristen ändern_. Ab Werk hat
   sie, wer _Bestellungen verwalten_, _Leser bearbeiten_ bzw. _Medienkatalog bearbeiten_ darf; in der
   Matrix lassen sie sich getrennt vergeben, etwa Schäden melden ohne Forderungen erlassen.
+- **Versetzung, DSGVO-Auskunft und endgültiges Löschen sind eigene Rechte:** _Versetzung durchführen_,
+  _DSGVO-Auskunft geben_ und _Leser endgültig löschen_ (dazu gehört, Ehemalige mit offenen Büchern
+  ohne Forderung auszubuchen). Ab Werk haben sie Admin und Leitung; wer dem Sekretariat die
+  Versetzung gibt, gibt ihm damit weder das endgültige Löschen noch die Auskunft über jeden Leser.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ gelöscht; der Zugang geht dabei mit.

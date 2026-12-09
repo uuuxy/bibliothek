@@ -55,7 +55,12 @@ var RechteVorgabe = []RechteEintrag{
 	{"ADMIN", "audit_details", true},
 	{"ADMIN", "manage_users", true},
 	{"ADMIN", "manage_settings", true},
+	// „Leser endgültig löschen“. Versetzung und DSGVO-Auskunft gingen daraus hervor
+	// (sqlVererbeAbgespalteneRechte): Wer dem Sekretariat die Versetzung gibt, gibt ihm damit
+	// nicht das endgültige Löschen und nicht die Auskunft über jeden Leser.
 	{"ADMIN", "manage_students_admin", true},
+	{"ADMIN", "promote_students", true},
+	{"ADMIN", "disclose_student_data", true},
 	{"ADMIN", "merge_students", true},
 	// Drei Rechte, die aus breiteren hervorgingen (sqlVererbeAbgespalteneRechte): Mahnen aus
 	// „Bestellungen verwalten“, Forderungen und Bescheide aus „Leser bearbeiten“, Verlängern und
@@ -111,6 +116,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"LEITUNG", "manage_users", false},
 	{"LEITUNG", "manage_settings", false},
 	{"LEITUNG", "manage_students_admin", true},
+	{"LEITUNG", "promote_students", true},
+	{"LEITUNG", "disclose_student_data", true},
 	{"LEITUNG", "merge_students", true},
 	{"LEITUNG", "send_dunning", true},
 	{"LEITUNG", "manage_claims", true},
@@ -144,6 +151,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"MITARBEITER", "manage_users", false},
 	{"MITARBEITER", "manage_settings", false},
 	{"MITARBEITER", "manage_students_admin", false},
+	{"MITARBEITER", "promote_students", false},
+	{"MITARBEITER", "disclose_student_data", false},
 	{"MITARBEITER", "merge_students", false},
 	{"MITARBEITER", "send_dunning", true},
 	{"MITARBEITER", "manage_claims", true},
@@ -184,6 +193,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"KOLLEGIUM", "manage_users", false},
 	{"KOLLEGIUM", "manage_settings", false},
 	{"KOLLEGIUM", "manage_students_admin", false},
+	{"KOLLEGIUM", "promote_students", false},
+	{"KOLLEGIUM", "disclose_student_data", false},
 	{"KOLLEGIUM", "merge_students", false},
 	{"KOLLEGIUM", "send_dunning", false},
 	{"KOLLEGIUM", "manage_claims", false},
@@ -227,6 +238,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"HELFER", "manage_users", false},
 	{"HELFER", "manage_settings", false},
 	{"HELFER", "manage_students_admin", false},
+	{"HELFER", "promote_students", false},
+	{"HELFER", "disclose_student_data", false},
 	{"HELFER", "merge_students", false},
 	{"HELFER", "send_dunning", false},
 	{"HELFER", "manage_claims", false},
@@ -244,10 +257,12 @@ var RechteVorgabe = []RechteEintrag{
 // Dauerwarnungen gewöhnt man sich.
 var RechteOptional = mitLeitungAlsStartwert(map[string]bool{
 	"HELFER/manage_vormerkungen": true,
-	// Diese beiden Rechte sind dafür da, ans Sekretariat (Rolle MITARBEITER) abgegeben zu
-	// werden; stünden sie nicht hier, wäre jede Abgabe eine Dauerwarnung.
+	// Diese Rechte sind dafür da, ans Sekretariat (Rolle MITARBEITER) abgegeben zu werden;
+	// stünden sie nicht hier, wäre jede Abgabe eine Dauerwarnung.
 	"MITARBEITER/manage_settings":       true,
 	"MITARBEITER/manage_students_admin": true,
+	"MITARBEITER/promote_students":      true,
+	"MITARBEITER/disclose_student_data": true,
 	// Das Zusammenführen zweier Datensätze ebenso.
 	"MITARBEITER/merge_students": true,
 	// Die abgespaltenen Rechte, die Mitarbeiter ab Werk haben, gibt es, damit der Admin sie ihnen
@@ -306,15 +321,16 @@ const sqlVererbeZusammenfuehren = `
 	ON CONFLICT (role, permission) DO NOTHING
 `
 
-// sqlVererbeAbgespalteneRechte gibt den drei Rechten, die aus breiteren hervorgingen, je Rolle
-// den Wert ihres Ursprungs. So behält eine Rolle beim Update, was sie konnte, und bekommt nichts
+// sqlVererbeAbgespalteneRechte gibt den Rechten, die aus breiteren hervorgingen, je Rolle den
+// Wert ihres Ursprungs. So behält eine Rolle beim Update, was sie konnte, und bekommt nichts
 // dazu, was der Admin ihr genommen hatte.
 const sqlVererbeAbgespalteneRechte = `
 	INSERT INTO role_permissions (role, permission, allowed)
 	SELECT rp.role, neu.permission, rp.allowed
 	FROM role_permissions rp
 	JOIN (VALUES ('send_dunning', 'create_orders'), ('manage_claims', 'edit_students'),
-		('extend_loans', 'edit_books')) AS neu(permission, ursprung) ON rp.permission = neu.ursprung
+		('extend_loans', 'edit_books'), ('promote_students', 'manage_students_admin'),
+		('disclose_student_data', 'manage_students_admin')) AS neu(permission, ursprung) ON rp.permission = neu.ursprung
 	ON CONFLICT (role, permission) DO NOTHING
 `
 
@@ -344,7 +360,7 @@ func (v *Verbindung) SchreibeRechteVorgabe(ctx context.Context) error {
 		return fmt.Errorf("vererbung manage_students_admin → merge_students: %w", err)
 	}
 	if _, err := v.Pool.Exec(ctx, sqlVererbeAbgespalteneRechte); err != nil {
-		return fmt.Errorf("vererbung der abgespaltenen Rechte send_dunning, manage_claims, extend_loans: %w", err)
+		return fmt.Errorf("vererbung der abgespaltenen Rechte send_dunning, manage_claims, extend_loans, promote_students, disclose_student_data: %w", err)
 	}
 	if _, err := v.Pool.Exec(ctx, sqlVererbeOhneMitarbeiter); err != nil {
 		return fmt.Errorf("vererbung edit_lmf_plan, edit_systematik, import_export_books aus edit_books, handle_requests aus create_orders: %w", err)
