@@ -109,7 +109,7 @@
 		/>
 
 		<Button onclick={verlaengereAlle} disabled={isExtending || !klasse.trim()} class="mt-6.5 px-6">
-			{isExtending ? 'Wird verarbeitet …' : 'Klassen-LMF global verlängern'}
+			{isExtending ? 'Wird verarbeitet …' : 'Ausleihen der Klasse verlängern'}
 		</Button>
 	</div>
 	<!-- Unter der Zeile, nicht unter der Auswahl: Auswahl, Feld und Knopf stehen bündig unten. -->

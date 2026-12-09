@@ -52,7 +52,7 @@
 - Auf anderem Weg bestellt: Nimmt den Hinweis „Mail nicht versendet“ weg, ohne zu senden. {create_orders}
 - Link erzeugen, Neuen Link erzeugen: Der Bestätigungs-Link für den Händler. „Kopieren“ legt ihn in die Zwischenablage. {create_orders}
 - Kleine Etiketten, Große Etiketten: Trägt die Zusage des Händlers von Hand nach. {create_orders}
-- Titelsatz öffnen: Öffnet den Titel. {view_books}
+- Buchakte öffnen: Öffnet die Buchakte des Titels. {view_books}
 - Etiketten nachdrucken: Die Zahl der fehlenden Etiketten führt ins Druck-Center. {edit_books}
 - Zurück zur Bestellhistorie: Der Pfeil oben links.
 ## Klassensatz-Reservierungen | Bestellungen › Klassensatz-Reservierungen | handle_requests

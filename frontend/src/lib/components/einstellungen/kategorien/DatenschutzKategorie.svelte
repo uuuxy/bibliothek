@@ -107,7 +107,7 @@
 		</p>
 		<p>
 			Anliegen: Tage nach der Erledigung, nach denen ein Wunsch, eine Meldung oder eine
-			Klassensatz-Reservierung aus dem Kollegiums-Portal gelöscht wird. Offene haben keine Frist.
+			Klassensatz-Reservierung aus „Mein Portal“ gelöscht wird. Offene haben keine Frist.
 		</p>
 		<p>
 			Sitzung: Minuten ohne Bedienung, bis die Theke den geladenen Schüler fallen lässt bzw. der

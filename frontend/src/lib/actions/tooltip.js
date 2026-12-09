@@ -7,7 +7,7 @@
  * Hälfte den nativen title-Tooltip: Optik des Betriebssystems, rund eine Sekunde
  * Verzögerung, und bei Tastaturbedienung erscheint er überhaupt nicht.
  *
- * Verwendung: `data-tip="Titelsatz öffnen"` an das Element schreiben. Mehr nicht. Wiederholt die
+ * Verwendung: `data-tip="Buchakte öffnen"` an das Element schreiben. Mehr nicht. Wiederholt die
  * Blase nur Text, der ganz dasteht, bleibt sie weg (`blaseUeberfluessig.js`).
  *
  * Warum EIN delegierter Zuhörer am document und keine Action pro Element:

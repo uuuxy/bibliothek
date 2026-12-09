@@ -144,8 +144,8 @@
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<h2 class="sr-only">Meldungen</h2>
 		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
-			Meldungen der Lehrkräfte aus dem Kollegiums-Portal, je die ältesten zuerst. „Abhaken" schließt
-			die Meldung ab und schickt der Lehrkraft eine Mail, mit deiner Notiz, wenn du eine schreibst.
+			Meldungen der Lehrkräfte aus „Mein Portal“, je die ältesten zuerst. „Abhaken" schließt die
+			Meldung ab und schickt der Lehrkraft eine Mail, mit deiner Notiz, wenn du eine schreibst.
 		</p>
 		<!-- Mit einer Auswahl druckt nur die Leiste unten, wie in Gmail und im Mahnwesen; unsichtbar
 		     statt weg, damit die Liste beim ersten Haken nicht springt. -->

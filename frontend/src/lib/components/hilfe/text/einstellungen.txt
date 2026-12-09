@@ -23,7 +23,7 @@
 = Ab x Medien sperren: Ab wie vielen überfälligen Büchern.
 ## Klassenleitungen | Einstellungen › Klassenleitungen | assign_class_teachers
 ~ Klassenlehrer, E-Mail, Empfänger
-> „E-Mail Routing für Mahnungen“: wer die Mahnliste einer Klasse bekommt.
+> „E-Mail-Adressen der Klassenleitungen“: wer die Mahnliste einer Klasse bekommt.
 @ karte eklassenleitung
 = Klasse: Welche Klasse.
 = E-Mail: Wer die Mahnliste bekommt.
@@ -84,7 +84,7 @@
 ~ alle verlängern, Klasse verlängern
 @ klick lmfaktion
 1. Unter „LMF-Verlängerung für eine Klasse“: Wähl die Klasse und trag „Neues Rückgabedatum“ ein.
-2. Klick auf „Klassen-LMF global verlängern“ und bestätige.
+2. Klick auf „Ausleihen der Klasse verlängern“ und bestätige.
 ## Datenverwaltung | Einstellungen › Datenverwaltung | import_export_books|manage_settings
 ~ Import, Export, Littera, Excel, CSV, Sicherung
 @ karte edaten
