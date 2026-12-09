@@ -197,9 +197,15 @@ describe('Einstellungs-Kategorien', () => {
 			const kategorie = KATEGORIEN.find((k) => k.id === id);
 			if (rechte.length !== 1) return [`${datei}: Felder mit ${rechte.join(' und ')}`];
 			if (!kategorie) return [`${datei}: in keinem Zweig von KategorieDetail`];
-			return rechteVon(kategorie).includes(String(rechte[0]))
-				? []
-				: [`${datei}: Felder verlangen ${rechte[0]}, ${id} öffnet ${rechteVon(kategorie)}`];
+			const oeffnet = rechteVon(kategorie);
+			if (!oeffnet.includes(String(rechte[0])))
+				return [`${datei}: Felder verlangen ${rechte[0]}, ${id} öffnet ${oeffnet}`];
+			// Mehrere Rechte darf nur eine Kategorie tragen, die ihre Felder in einem Bereich zeigt, der
+			// jeden Teil hinter dessen Recht stellt (SchuljahreswechselBereich.test.js).
+			const direkt = readFileSync(SHELL, 'utf8').includes(`<${datei.replace('.svelte', '')} `);
+			return direkt && oeffnet.length > 1
+				? [`${datei}: Felder verlangen ${rechte[0]}, ${id} öffnet auch mit ${oeffnet}`]
+				: [];
 		});
 		expect(falsch).toEqual([]);
 	});
