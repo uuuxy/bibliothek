@@ -321,3 +321,19 @@ describe('BuchakteVormerkungen: ein Auftrag zur Zeit', () => {
 		await waitFor(() => expect(knopf.disabled).toBe(false));
 	});
 });
+
+// Die Primärfarbe trägt, was man anklickt (Material 3, Buttons: „the label text color must always
+// be recognizable from non-button text and elements“). Der Name hier ist kein Knopf.
+describe('BuchakteVormerkungen: der Name', () => {
+	it('steht in der Textfarbe, nicht in der Farbe eines Knopfes', () => {
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [VORMERKUNG],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
+		const name = screen.getByText('Ida Imker');
+		expect(name.closest('button')).toBeNull();
+		expect(name.classList.contains('text-primary')).toBe(false);
+		expect(name.classList.contains('text-on-surface')).toBe(true);
+	});
+});

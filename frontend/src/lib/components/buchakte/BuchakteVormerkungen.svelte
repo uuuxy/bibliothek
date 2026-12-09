@@ -64,7 +64,8 @@
 					<tr>
 						<!-- Wie in der Leserakte: Eine abholbereite Vormerkung nennt ihre Abholfrist. -->
 						<td class="font-medium">{vormerkungStand(v)}</td>
-						<td class="text-primary text-body-medium-emphasized">
+						<!-- In der Textfarbe: Die Primärfarbe trägt, was man anklickt, und der Name ist kein Knopf. -->
+						<td class="text-on-surface text-body-medium-emphasized">
 							{v.schueler_name || 'Unbekannt'}
 						</td>
 						<td>
