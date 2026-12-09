@@ -9,8 +9,9 @@
 	import EingabeDialog from '../ui/EingabeDialog.svelte';
 	import VorschlagFeld from '../ui/VorschlagFeld.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
-	import { apiPut } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { ladeStandorte } from '../../utils/standorte.js';
 	import { anzahlText } from '../../utils/format.js';
 
@@ -47,16 +48,23 @@
 	/** @param {number} n */
 	const exemplare = (n) => anzahlText(n, 'Exemplar', 'Exemplare');
 
+	const anfrage = erzeugeDialogAnfrage(() => open);
 	async function speichern() {
 		if (sendet || !gueltig) return;
 		const weg = entfernen;
 		sendet = true;
+		const lauf = anfrage.beginne();
 		try {
-			const antwort = await apiPut('/api/exemplare/standort', {
+			const res = await apiClient.put('/api/exemplare/standort', {
 				exemplar_ids: exemplarIds,
 				standort: weg ? '' : neu
 			});
-			const n = antwort?.geaendert ?? 0;
+			if (!res.ok) {
+				const text = await leseApiFehler(res, 'Fehler beim Ändern des Standorts');
+				lauf.scheitert(text, 'Nicht geändert', speichern);
+				return;
+			}
+			const n = (await res.json())?.geaendert ?? 0;
 			snackbars.addToast(
 				n === 0
 					? 'Der Standort war schon so eingetragen'
@@ -64,9 +72,9 @@
 				'success'
 			);
 			await onGeaendert();
-			onclose();
+			if (lauf.nochOffen()) onclose();
 		} catch {
-			/* apiFetch zeigt den Fehler-Toast */
+			lauf.scheitert('Netzwerkfehler beim Ändern des Standorts', 'Nicht geändert', speichern);
 		} finally {
 			sendet = false;
 		}

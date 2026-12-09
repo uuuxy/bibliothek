@@ -4,8 +4,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/sve
 vi.mock('../../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
 	apiGet: vi.fn(),
-	apiPost: vi.fn(),
-	apiPut: vi.fn(),
+	apiClient: { post: vi.fn(), put: vi.fn() },
 	apiDelete: vi.fn()
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
@@ -14,13 +13,18 @@ vi.mock('../../stores/bestaetigung.svelte.js', async (original) => ({
 	loeschenBestaetigen: vi.fn(async () => true)
 }));
 
-import { apiDelete, apiGet, apiPost, apiPut } from '../../apiFetch.js';
+import { apiDelete, apiGet, apiClient } from '../../apiFetch.js';
 import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { appState, beginneSystematikVorn } from '../../../inventur/lib/store.svelte.js';
 import Signaturen from './Signaturen.svelte';
+
+const apiPost = apiClient.post;
+const apiPut = apiClient.put;
+/** Die Antwort des Servers mit diesem Rumpf. @param {any} daten */
+const ok = (daten) => /** @type {any} */ ({ ok: true, status: 200, json: async () => daten });
 
 const Kri = { signatur: 'Kri', name: 'Krimi', titel: 12, exemplare: 20 };
 const KLIMA = { signatur: 'Klima', name: 'Klima und Umwelt', titel: 0, exemplare: 0 };
@@ -138,7 +142,7 @@ describe('Signaturen', () => {
 	it('legt eine Signatur an, wählt sie und hebt die Suche auf', async () => {
 		vi.mocked(apiPost).mockImplementation(async (_, daten) => {
 			liste = [...liste, { ...daten, titel: 0, exemplare: 0 }];
-			return daten;
+			return ok(daten);
 		});
 		await oeffne();
 		await fireEvent.input(screen.getByLabelText('Signatur suchen'), {
@@ -157,7 +161,7 @@ describe('Signaturen', () => {
 	it('benennt eine Signatur um, ohne ihre Bücher neu zu laden', async () => {
 		vi.mocked(apiPut).mockImplementation(async (_, daten) => {
 			liste = [{ ...Kri, name: daten.name }];
-			return daten;
+			return ok(daten);
 		});
 		await oeffne();
 		await fireEvent.click(zeile('Krimi'));

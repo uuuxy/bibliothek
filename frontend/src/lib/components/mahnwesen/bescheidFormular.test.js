@@ -1,8 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../../apiFetch.js', () => ({ apiGet: vi.fn(), apiPost: vi.fn() }));
+// importOriginal: Die Ablehnung des Servers liest das echte leseApiFehler.
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	apiGet: vi.fn(),
+	apiClient: { post: vi.fn() }
+}));
 
-import { apiGet, apiPost } from '../../apiFetch.js';
+import { apiGet, apiClient } from '../../apiFetch.js';
+
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPost = apiClient.post;
 import { BescheidFormular, zeilenAus } from './bescheidFormular.svelte.js';
 
 // Stufe 2 des Mahnverfahrens: Der Dialog zeigt überfällige Bücher ohne Forderung und
@@ -130,7 +144,9 @@ describe('BescheidFormular', () => {
 
 	it('schickt beim Erstellen den Rumpf und liefert den Brief', async () => {
 		vi.mocked(apiGet).mockResolvedValue(vorschlag);
-		vi.mocked(apiPost).mockResolvedValue({ id: 'b1', referenznummer: '4711 2026 1234 0001' });
+		vi.mocked(apiPost).mockResolvedValue(
+			antwort({ id: 'b1', referenznummer: '4711 2026 1234 0001' })
+		);
 		const f = new BescheidFormular('s1');
 		await f.laden();
 		const brief = await f.erstellen();
@@ -152,13 +168,23 @@ describe('BescheidFormular', () => {
 		expect(f.bereit).toBe(true);
 	});
 
-	it('liefert null, wenn der Server abweist, und bleibt bedienbar', async () => {
+	it('liefert null mit dem Grund, wenn der Server abweist, und bleibt bedienbar', async () => {
 		vi.mocked(apiGet).mockResolvedValue(vorschlag);
-		vi.mocked(apiPost).mockRejectedValue(new Error('409'));
+		vi.mocked(apiPost).mockResolvedValue(antwort({ error: 'Schon beschieden' }, false, 409));
 		const f = new BescheidFormular('s1');
 		await f.laden();
 		expect(await f.erstellen()).toBeNull();
+		expect(f.fehlschlag).toBe('Schon beschieden');
 		expect(f.sendet).toBe(false);
 		expect(f.bereit).toBe(true);
+	});
+
+	it('nennt ohne Netz den Netzwerkfehler als Grund', async () => {
+		vi.mocked(apiGet).mockResolvedValue(vorschlag);
+		vi.mocked(apiPost).mockRejectedValue(new TypeError('Failed to fetch'));
+		const f = new BescheidFormular('s1');
+		await f.laden();
+		expect(await f.erstellen()).toBeNull();
+		expect(f.fehlschlag).toBe('Netzwerkfehler beim Erstellen des Bescheids');
 	});
 });

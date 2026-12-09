@@ -3,15 +3,25 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
-	apiPost: vi.fn(),
-	apiPut: vi.fn()
+	apiClient: { post: vi.fn(), put: vi.fn() }
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
-import { apiPost, apiPut } from '../../apiFetch.js';
+import { apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { tippe } from '../../utils/scanTippen.js';
 import SignaturDialog from './SignaturDialog.svelte';
+
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPost = apiClient.post;
+const apiPut = apiClient.put;
 
 const onclose = vi.fn();
 const onfertig = vi.fn();
@@ -72,7 +82,7 @@ describe('SignaturDialog: anlegen', () => {
 	});
 
 	it('meldet die angelegte Signatur', async () => {
-		vi.mocked(apiPost).mockResolvedValue({});
+		vi.mocked(apiPost).mockResolvedValue(antwort({}));
 		oeffne({ art: 'anlegen' });
 		await trage(/^Kürzel/, ' Klima ');
 		await trage(/^Name/, ' Klima und Umwelt ');
@@ -85,24 +95,34 @@ describe('SignaturDialog: anlegen', () => {
 		expect(snackbars.addToast).toHaveBeenCalledWith('Signatur angelegt', 'success');
 	});
 
-	// Gibt es das Kürzel schon, nennt die Meldung von apiFetch den Grund; die Eingabe bleibt stehen.
+	// Gibt es das Kürzel schon, nennt der Dialog „Nicht angelegt“ den Grund (M3, Dialogs: „General
+	// errors … should appear in a basic dialog when the confirming action fails.“); die Eingabe
+	// bleibt stehen, und „Erneut versuchen“ schickt sie noch einmal.
 	it('bleibt offen, wenn der Server ablehnt', async () => {
-		vi.mocked(apiPost).mockRejectedValue(
-			Object.assign(new Error('Diese Signatur gibt es schon'), { handled: true })
+		bestaetigungStore.antworten(null);
+		vi.mocked(apiPost).mockResolvedValue(
+			antwort({ error: 'Diese Signatur gibt es schon' }, false, 409)
 		);
 		oeffne({ art: 'anlegen', kuerzel: 'Kri' });
 		await trage(/^Name/, 'Krimi');
 		await fireEvent.click(knopf('Anlegen'));
-		await waitFor(() => expect(knopf('Anlegen').disabled).toBe(false));
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht angelegt'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Diese Signatur gibt es schon');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
 		expect(onfertig).not.toHaveBeenCalled();
 		expect(feld(/^Name/).value).toBe('Krimi');
+
+		vi.mocked(apiPost).mockResolvedValue(antwort({}));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Kri'));
+		expect(apiPost).toHaveBeenCalledTimes(2);
 	});
 
 	it('schickt keinen zweiten Auftrag, solange der erste läuft', async () => {
 		/** @type {() => void} */
 		let fertig = () => {};
 		vi.mocked(apiPost).mockImplementation(
-			() => new Promise((weiter) => (fertig = () => weiter({})))
+			() => new Promise((weiter) => (fertig = () => weiter(antwort({}))))
 		);
 		oeffne({ art: 'anlegen', kuerzel: 'Kri' });
 		await trage(/^Name/, 'Krimi');
@@ -119,7 +139,7 @@ describe('SignaturDialog: anlegen', () => {
 		/** @type {() => void} */
 		let fertig = () => {};
 		vi.mocked(apiPost).mockImplementation(
-			() => new Promise((weiter) => (fertig = () => weiter({})))
+			() => new Promise((weiter) => (fertig = () => weiter(antwort({}))))
 		);
 		const k = oeffne({ art: 'anlegen', kuerzel: 'Kri' });
 		await trage(/^Name/, 'Krimi');
@@ -146,7 +166,7 @@ describe('SignaturDialog: benennen', () => {
 	beforeEach(() => vi.resetAllMocks());
 
 	it('ändert nur den Namen; unverändert bleibt der Knopf gesperrt', async () => {
-		vi.mocked(apiPut).mockResolvedValue({});
+		vi.mocked(apiPut).mockResolvedValue(antwort({}));
 		oeffne({ art: 'benennen', signatur: 'Kri', name: 'Krimi' });
 		expect(screen.getByRole('dialog', { name: '„Kri“ umbenennen' })).toBeTruthy();
 		expect(screen.queryByLabelText(/^Kürzel/)).toBeNull();

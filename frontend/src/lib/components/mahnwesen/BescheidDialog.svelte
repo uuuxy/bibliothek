@@ -26,6 +26,7 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { BescheidFormular } from './bescheidFormular.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { formatEuro } from '../../utils/format.js';
 	import { zeigePdfAdresse, PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
@@ -56,6 +57,8 @@
 
 	// Der Knopf bleibt bedienbar: Fehlt ein Betrag oder die Frist, führt der Klick zum Feld,
 	// das den Grund nennt (ARCHITEKTUR, „Felder und Eingabe“).
+	// Offen, solange er eingehängt ist: Der Aufrufer nimmt ihn beim Schließen heraus.
+	const anfrage = erzeugeDialogAnfrage(() => true);
 	async function erstellen() {
 		if (formular.gesperrt) return;
 		formular.verlangt = true;
@@ -66,8 +69,12 @@
 			)?.focus();
 			return;
 		}
+		const lauf = anfrage.beginne();
 		const bescheid = await formular.erstellen();
-		if (!bescheid) return;
+		if (!bescheid) {
+			lauf.scheitert(formular.fehlschlag, 'Nicht erstellt', erstellen);
+			return;
+		}
 		snackbars.addToast(`Bescheid ${bescheid.referenznummer ?? ''} erstellt`, 'success', {
 			label: 'Brief öffnen',
 			onClick: () => {
@@ -76,7 +83,7 @@
 			}
 		});
 		await onErstellt();
-		onclose();
+		if (lauf.nochOffen()) onclose();
 	}
 </script>
 

@@ -172,7 +172,7 @@ Nur, was kein Test leisten kann.
   Kästchen bleibt aber angehakt. (5.256)
 - [x] Theke: Wird eine abholbereite Vormerkung in der Buchakte oder an einem anderen Platz
   gelöscht, nennt der Hinweis „liegt im Abholfach bereit“ das Buch weiter. (5.257)
-- [ ] Dialoge: Sieben Dialoge melden eine gescheiterte Aktion noch mit der Snackbar statt mit einem
+- [x] Dialoge: Sieben Dialoge melden eine gescheiterte Aktion noch mit der Snackbar statt mit einem
   eigenen Dialog und „Erneut versuchen“. (5.258)
 - [ ] Oberfläche: Elf Pillen mit Text sind von Hand gebaut statt aus ui/StatusChip. (5.259)
 - [ ] Hinweise: 18 Hinweise direkt unter einer Überschrift haben mehr als einen Satz, fünf davon in
@@ -234,21 +234,6 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
-
-### 5.258 Sieben Dialoge melden ihr Scheitern mit der Snackbar
-
-M3 Dialogs: „General errors such as network issues preventing saving or submitting should appear
-in a basic dialog when the confirming action fails.“ So halten es die Dialoge aus 5.245
-(`dialogAnfrage.scheitert`) und Konten (`nichtGespeichert`). Sieben Dialoge mit `ui/Dialog` melden
-eine gescheiterte Aktion noch mit der Snackbar und bieten kein „Erneut versuchen“: Topf der
-Bestellung (`BestellMittelDialog`), Eigentum und Standort von Exemplaren
-(`ExemplarEigentumDialog`, `ExemplarStandortDialog`), Klassensatz (`KlassensatzDialog`), Bescheid
-(`bescheidFormular.svelte.js`), Storno einer Gebühr (`LeserGebuehrenKarte`, der Dialog schließt
-auch nach einer Ablehnung) und Schaden melden (`SchadenMeldenDialog`, gemeldet in
-`useLeserakte.meldeSchaden`).
-
-Nächster Schritt: auf `dialogAnfrage.scheitert` umstellen wie in 5.245. Sichtbar, also vorher
-Bilder.
 
 ### 5.259 Pillen mit Text von Hand statt ui/StatusChip
 

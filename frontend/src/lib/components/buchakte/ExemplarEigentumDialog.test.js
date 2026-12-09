@@ -1,11 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 
-vi.mock('../../apiFetch.js', () => ({ apiPut: vi.fn() }));
+// importOriginal: Die Ablehnung des Servers liest das echte leseApiFehler.
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	apiClient: { put: vi.fn() }
+}));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
-import { apiPut } from '../../apiFetch.js';
+import { apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import ExemplarEigentumDialog from './ExemplarEigentumDialog.svelte';
+
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPut = apiClient.put;
 
 // Das Eigentum markierter Exemplare (docs/OFFEN.md 4.24, Stufe 3). Zwei Fehler wären teuer:
 // eine Änderung ohne Grund (sie wirkt auf Etikett, Bestandsbücher und Schadensersatz, und
@@ -19,7 +33,8 @@ const text = (/** @type {any} */ getByRole) =>
 describe('ExemplarEigentumDialog', () => {
 	beforeEach(() => {
 		vi.mocked(apiPut).mockReset();
-		vi.mocked(apiPut).mockResolvedValue({ geaendert: 2 });
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 2 }));
+		bestaetigungStore.antworten(null);
 	});
 
 	// Ohne Auswahl ist keine Wahl getroffen: gesperrt. Ein fehlender Grund sperrt nicht; der
@@ -67,8 +82,8 @@ describe('ExemplarEigentumDialog', () => {
 			eigentum: 'schultraeger',
 			grund: 'aus Mitteln des Kreises'
 		});
+		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
 		expect(onGeaendert).toHaveBeenCalledTimes(1);
-		expect(onclose).toHaveBeenCalledTimes(1);
 	});
 
 	it('schickt „Vorgabe" als leeres Eigentum', async () => {
@@ -90,5 +105,31 @@ describe('ExemplarEigentumDialog', () => {
 			eigentum: '',
 			grund: 'irrtümlich gesetzt'
 		});
+	});
+
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('nennt eine Ablehnung im Dialog „Nicht geändert“ und ändert auf Wunsch noch einmal', async () => {
+		vi.mocked(apiPut).mockResolvedValue(antwort({ error: 'Exemplar ausgesondert' }, false, 409));
+		const onclose = vi.fn();
+		const { getByRole, getByLabelText } = render(ExemplarEigentumDialog, {
+			open: true,
+			exemplarIds: ['e1'],
+			onclose,
+			onGeaendert: vi.fn()
+		});
+		await fireEvent.click(getByLabelText('Schulträger'));
+		await fireEvent.input(getByLabelText(/Grund der Änderung/), { target: { value: 'Kreis' } });
+		await fireEvent.click(aendern(getByRole));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht geändert'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Exemplar ausgesondert');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(onclose).not.toHaveBeenCalled();
+
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 1 }));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
+		expect(apiPut).toHaveBeenCalledTimes(2);
 	});
 });

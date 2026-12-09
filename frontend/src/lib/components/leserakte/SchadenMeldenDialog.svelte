@@ -11,6 +11,7 @@
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	// `book.ohneForderung` = der Entleiher ist ein Kollege. Gesetzt wird es beim Öffnen
 	// (useLeserakte: oeffneSchaden), damit die Entscheidung an einer Stelle steht. Dann
@@ -20,7 +21,8 @@
 	// die Schulleitung fest, nicht die Bücherei. Gebucht wird trotzdem, was den Bestand
 	// angeht. Entschieden wird es am Server (internal/repository/schaden_melden.go); hier steht nur,
 	// was der Dialog zeigt und fragt.
-	/** @type {{ ausleihe: any, onCancel: () => void, onSubmit: (grund: string, betrag: number, art: string) => void, isSubmitting?: boolean }} */
+	/** onSubmit liefert den Grund, wenn die Meldung scheiterte.
+	 *  @type {{ ausleihe: any, onCancel: () => void, onSubmit: (grund: string, betrag: number, art: string) => Promise<string> | void, isSubmitting?: boolean }} */
 	let { ausleihe, onCancel, onSubmit, isSubmitting } = $props();
 	const ohneForderung = $derived(!!ausleihe?.ohneForderung);
 	// Ein Gerät bleibt in der Geräteverwaltung: beschädigt als defekt, verloren als verloren
@@ -97,6 +99,7 @@
 		};
 	});
 
+	const anfrage = erzeugeDialogAnfrage(() => !!ausleihe);
 	async function melde() {
 		verlangt = true;
 		if (!grund.trim() || betragFehlt) {
@@ -104,7 +107,9 @@
 			document.getElementById(!grund.trim() ? 'damage-reason' : 'damage-amount')?.focus();
 			return;
 		}
-		onSubmit(grund, ohneForderung ? 0 : Number(schadensbetrag), art);
+		const lauf = anfrage.beginne();
+		const fehler = await onSubmit(grund, ohneForderung ? 0 : Number(schadensbetrag), art);
+		if (fehler) lauf.scheitert(fehler, 'Nicht gemeldet', melde);
 	}
 </script>
 

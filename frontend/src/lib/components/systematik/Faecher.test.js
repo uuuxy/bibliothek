@@ -4,8 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 vi.mock('../../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
 	apiGet: vi.fn(),
-	apiPost: vi.fn(),
-	apiPut: vi.fn(),
+	apiClient: { post: vi.fn(), put: vi.fn() },
 	apiDelete: vi.fn()
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
@@ -14,11 +13,20 @@ vi.mock('../../stores/bestaetigung.svelte.js', async (original) => ({
 	loeschenBestaetigen: vi.fn(async () => true)
 }));
 
-import { apiGet, apiPost, apiPut, apiDelete } from '../../apiFetch.js';
-import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
+import { apiGet, apiClient, apiDelete } from '../../apiFetch.js';
+import { loeschenBestaetigen, bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import Faecher from './Faecher.svelte';
 
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPost = apiClient.post;
+const apiPut = apiClient.put;
 const DEUTSCH = { id: 'f1', bezeichnung: 'Deutsch' };
 /** @param {string} name */
 const knopf = (name) => /** @type {HTMLButtonElement} */ (screen.getByRole('button', { name }));
@@ -36,12 +44,13 @@ async function oeffne() {
 describe('Fächer', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
+		bestaetigungStore.antworten(null);
 		vi.mocked(apiGet).mockResolvedValue([DEUTSCH]);
 		vi.mocked(loeschenBestaetigen).mockResolvedValue(true);
 	});
 
 	it('legt ein Fach mit seinem Namen an und lädt die Liste neu', async () => {
-		vi.mocked(apiPost).mockResolvedValue({});
+		vi.mocked(apiPost).mockResolvedValue(antwort({}));
 		await oeffne();
 		expect(screen.getByRole('heading', { name: '1 Fach' })).toBeTruthy();
 		vi.mocked(apiGet).mockResolvedValue([DEUTSCH, { id: 'f2', bezeichnung: 'Klimakunde' }]);
@@ -66,7 +75,7 @@ describe('Fächer', () => {
 	});
 
 	it('benennt um und sagt, an wie vielen Büchern der Name mitgeht', async () => {
-		vi.mocked(apiPut).mockResolvedValue({ titel_mitgezogen: 12 });
+		vi.mocked(apiPut).mockResolvedValue(antwort({ titel_mitgezogen: 12 }));
 		await oeffne();
 		await fireEvent.click(knopf('„Deutsch“ umbenennen'));
 		expect(screen.getByRole('dialog', { name: '„Deutsch“ umbenennen' })).toBeTruthy();
@@ -85,7 +94,7 @@ describe('Fächer', () => {
 	});
 
 	it('sagt ohne Bücher nur, dass es umbenannt ist', async () => {
-		vi.mocked(apiPut).mockResolvedValue({ titel_mitgezogen: 0 });
+		vi.mocked(apiPut).mockResolvedValue(antwort({ titel_mitgezogen: 0 }));
 		await oeffne();
 		await fireEvent.click(knopf('„Deutsch“ umbenennen'));
 		await trage('Germanistik');
@@ -95,15 +104,24 @@ describe('Fächer', () => {
 		);
 	});
 
-	// Die Meldung des Servers („Dieses Fach gibt es schon") kommt aus apiFetch; die Eingabe bleibt.
+	// Die Meldung des Servers („Dieses Fach gibt es schon") steht im Dialog „Nicht angelegt“ (M3,
+	// Dialogs: „General errors … should appear in a basic dialog when the confirming action
+	// fails.“); die Eingabe bleibt.
 	it('bleibt offen, wenn der Server ablehnt, und beginnt danach wieder leer', async () => {
-		vi.mocked(apiPost).mockRejectedValue(new Error('Dieses Fach gibt es schon'));
+		vi.mocked(apiPost).mockResolvedValue(
+			antwort({ error: 'Dieses Fach gibt es schon' }, false, 409)
+		);
 		await oeffne();
 		await fireEvent.click(knopf('Fach anlegen'));
 		await trage('Deutsch');
 		await fireEvent.click(knopf('Anlegen'));
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht angelegt'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Dieses Fach gibt es schon');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		bestaetigungStore.antworten(false);
 		await waitFor(() => expect(knopf('Anlegen').disabled).toBe(false));
 		expect(feld().value).toBe('Deutsch');
+		expect(apiPost).toHaveBeenCalledTimes(1);
 
 		await fireEvent.click(knopf('Abbrechen'));
 		await fireEvent.click(knopf('Fach anlegen'));
@@ -114,7 +132,7 @@ describe('Fächer', () => {
 		/** @type {() => void} */
 		let fertig = () => {};
 		vi.mocked(apiPost).mockImplementation(
-			() => new Promise((weiter) => (fertig = () => weiter({})))
+			() => new Promise((weiter) => (fertig = () => weiter(antwort({}))))
 		);
 		await oeffne();
 		await fireEvent.click(knopf('Fach anlegen'));

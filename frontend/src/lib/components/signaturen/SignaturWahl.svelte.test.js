@@ -5,13 +5,17 @@ import { tick } from 'svelte';
 vi.mock('../../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
 	apiFetch: vi.fn(),
-	apiPost: vi.fn()
+	apiClient: { post: vi.fn() }
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
-import { apiFetch, apiPost } from '../../apiFetch.js';
+import { apiFetch, apiClient } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import SignaturWahl from './SignaturWahl.svelte';
+
+const apiPost = apiClient.post;
+/** Die Antwort des Servers mit diesem Rumpf. @param {any} daten */
+const ok = (daten) => /** @type {any} */ ({ ok: true, status: 200, json: async () => daten });
 
 // Das Feld „Signatur“ am Buch und bei der Bestellung: Wer ein Wort tippt, das es als Signatur noch
 // nicht gibt, legt sie hier an. Angeboten wird das nur mit edit_books und nur für ein neues Wort;
@@ -101,7 +105,7 @@ describe('SignaturWahl', () => {
 	it('legt eine neue Signatur an und trägt sie mit dem Kürzel des Buchs ein', async () => {
 		vi.mocked(apiPost).mockImplementation(async (_, daten) => {
 			liste = [...BESTAND, { ...daten, titel: 0, exemplare: 0 }];
-			return daten;
+			return ok(daten);
 		});
 		const { props, eingabe } = await oeffne();
 		await tippe(eingabe, 'Klima');

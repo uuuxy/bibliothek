@@ -1,11 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 
-vi.mock('../../apiFetch.js', () => ({ apiPut: vi.fn(), apiFetch: vi.fn() }));
+// importOriginal: Die Ablehnung des Servers liest das echte leseApiFehler.
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	apiClient: { put: vi.fn() },
+	apiFetch: vi.fn()
+}));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
-import { apiFetch, apiPut } from '../../apiFetch.js';
+import { apiFetch, apiClient } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { tippe } from '../../utils/scanTippen.js';
 import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
 
@@ -14,6 +20,14 @@ import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
 // „entfernen" als Wort statt als leerer Wert an den Server, und ein Scan ins offene Feld,
 // der zum Standort würde.
 
+const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
+	/** @type {any} */ ({
+		ok,
+		status,
+		json: async () => daten,
+		text: async () => JSON.stringify(daten)
+	});
+const apiPut = apiClient.put;
 const aendern = (/** @type {any} */ getByRole) => getByRole('button', { name: 'Standort ändern' });
 const feld = (/** @type {any} */ getByLabelText) =>
 	/** @type {HTMLInputElement} */ (getByLabelText('Standort'));
@@ -31,7 +45,8 @@ const dialog = (zusatz = {}) =>
 describe('ExemplarStandortDialog', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(apiPut).mockResolvedValue({ geaendert: 2 });
+		bestaetigungStore.antworten(null);
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 2 }));
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: true,
@@ -88,7 +103,7 @@ describe('ExemplarStandortDialog', () => {
 	});
 
 	it('schickt „entfernen" als leeren Standort, auch wenn im Feld noch etwas steht', async () => {
-		vi.mocked(apiPut).mockResolvedValue({ geaendert: 1 });
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 1 }));
 		const { getByRole, getByLabelText } = dialog({ exemplarIds: ['e1'] });
 		expect(getByRole('dialog').textContent).toContain('Gilt für 1 Exemplar');
 		await fireEvent.input(feld(getByLabelText), { target: { value: 'Keller' } });
@@ -101,18 +116,28 @@ describe('ExemplarStandortDialog', () => {
 		);
 	});
 
-	it('bleibt nach einem Fehler des Servers offen und meldet keinen Erfolg', async () => {
-		vi.mocked(apiPut).mockImplementation(() => Promise.reject(new Error('404')));
+	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“
+	it('bleibt nach einem Fehler des Servers offen und nennt ihn im Dialog „Nicht geändert“', async () => {
+		vi.mocked(apiPut).mockResolvedValue(antwort({ error: 'Exemplar nicht gefunden' }, false, 404));
 		const onGeaendert = vi.fn();
 		const onclose = vi.fn();
 		const { getByRole, getByLabelText } = dialog({ onclose, onGeaendert });
 		await fireEvent.input(feld(getByLabelText), { target: { value: 'Keller' } });
 		await fireEvent.click(aendern(getByRole));
 
-		await waitFor(() => expect(aendern(getByRole).disabled).toBe(false));
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht geändert'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Exemplar nicht gefunden');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(aendern(getByRole).disabled).toBe(false);
 		expect(onclose).not.toHaveBeenCalled();
 		expect(onGeaendert).not.toHaveBeenCalled();
 		expect(snackbars.addToast).not.toHaveBeenCalled();
+
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 2 }));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
+		expect(apiPut).toHaveBeenCalledTimes(2);
 	});
 
 	it('schlägt die Standorte aus dem Bestand vor, den häufigsten zuerst', async () => {

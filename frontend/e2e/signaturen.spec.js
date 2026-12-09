@@ -125,12 +125,17 @@ test('Signaturen: anlegen, umbenennen, löschen', async ({ page }) => {
 		await expect(rechts(page).getByText('Noch kein Buch trägt diese Signatur')).toBeVisible();
 		expect(name()).toBe(`Neu ${s}`);
 
-		// Dasselbe Kürzel noch einmal, klein geschrieben: abgelehnt, der Dialog bleibt offen.
+		// Dasselbe Kürzel noch einmal, klein geschrieben: abgelehnt im Dialog „Nicht angelegt“, der
+		// Dialog mit den Eingaben bleibt offen.
 		await page.getByRole('button', { name: 'Signatur anlegen' }).click();
 		await page.locator('#signatur-kuerzel').fill(kuerzel.toLowerCase());
 		await page.locator('#signatur-name').fill('Noch einmal');
 		await page.getByRole('button', { name: 'Anlegen', exact: true }).click();
-		await expect(page.getByText('Diese Signatur gibt es schon')).toBeVisible();
+		const meldung = page.getByRole('dialog', { name: 'Nicht angelegt' });
+		await expect(meldung).toContainText('Diese Signatur gibt es schon');
+		await meldung.getByRole('button', { name: 'Abbrechen' }).click();
+		await expect(meldung).toBeHidden();
+		await expect(page.locator('#signatur-name')).toHaveValue('Noch einmal');
 		await page.getByRole('button', { name: 'Abbrechen' }).click();
 
 		await page.getByRole('button', { name: `„${kuerzel}“ umbenennen` }).click();

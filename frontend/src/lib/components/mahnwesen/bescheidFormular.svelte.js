@@ -10,7 +10,7 @@
 // Verlust und schreibt den Brief in einer Transaktion. Der Rumpf trennt die Quellen
 // wieder, wie der Server sie kennt.
 
-import { apiGet, apiPost } from '../../apiFetch.js';
+import { apiClient, apiGet, leseApiFehler } from '../../apiFetch.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 
 /**
@@ -49,6 +49,8 @@ export class BescheidFormular {
 	/** Der Grund, wenn der Vorschlag nicht kam. Ohne ihn hieße die leere Liste „nichts offen". */
 	ladefehler = $state('');
 	sendet = $state(false);
+	/** Der Grund, wenn das letzte Erstellen scheiterte; der Dialog nennt ihn in „Nicht erstellt“. */
+	fehlschlag = '';
 	/** @type {Record<string, boolean>} */
 	gewaehlt = $state({});
 	/** @type {Record<string, number>} */
@@ -121,17 +123,21 @@ export class BescheidFormular {
 		};
 	}
 
-	/** Erstellt den Brief; null, wenn es scheiterte (apiPost meldet den Grund, auch ohne Netz).
+	/** Erstellt den Brief; null, wenn es scheiterte, den Grund nennt dann `fehlschlag`.
 	 *  @returns {Promise<any>} */
 	async erstellen() {
 		if (!this.bereit) return null;
 		this.sendet = true;
+		this.fehlschlag = '';
 		try {
-			return await apiPost(`/api/schueler/${this.#schuelerId}/bescheide`, this.rumpf());
+			const res = await apiClient.post(`/api/schueler/${this.#schuelerId}/bescheide`, this.rumpf());
+			if (res.ok) return await res.json();
+			this.fehlschlag = await leseApiFehler(res, 'Bescheid nicht erstellt');
 		} catch {
-			return null;
+			this.fehlschlag = 'Netzwerkfehler beim Erstellen des Bescheids';
 		} finally {
 			this.sendet = false;
 		}
+		return null;
 	}
 }

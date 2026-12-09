@@ -154,10 +154,11 @@ export function useLeserakte() {
 		schadenOffen = true;
 	}
 
+	/** Liefert den Grund, wenn die Meldung scheiterte; der Dialog nennt ihn in „Nicht gemeldet“. */
 	async function meldeSchaden(studentId, reason, amount, art) {
 		// Festgehalten: Schließt der Dialog vor der Antwort, steht hier ein anderes Buch oder keins.
 		const exemplar = schadenExemplar;
-		if (!exemplar) return;
+		if (!exemplar) return '';
 		meldetSchaden = true;
 		try {
 			const res = await apiClient.post(`/api/damage/report`, {
@@ -170,17 +171,14 @@ export function useLeserakte() {
 				art,
 				betrag: amount
 			});
-			if (res.ok) {
-				// Der Bescheid ist ein eigener Schritt: „Bescheid erstellen" an der Gebühren-Karte.
-				snackbars.addToast(schadenGebuchtSatz(exemplar, art), 'success');
-				if (schadenExemplar === exemplar) schadenOffen = false;
-				if (geoeffnet === studentId) ladeNeu();
-			} else {
-				snackbars.addToast(await leseApiFehler(res, 'Fehler beim Melden'), 'error');
-			}
-		} catch (e) {
-			console.error('Schaden melden fehlgeschlagen:', e);
-			snackbars.addToast('Netzwerkfehler', 'error');
+			if (!res.ok) return await leseApiFehler(res, 'Fehler beim Melden');
+			// Der Bescheid ist ein eigener Schritt: „Bescheid erstellen" an der Gebühren-Karte.
+			snackbars.addToast(schadenGebuchtSatz(exemplar, art), 'success');
+			if (schadenExemplar === exemplar) schadenOffen = false;
+			if (geoeffnet === studentId) ladeNeu();
+			return '';
+		} catch {
+			return 'Netzwerkfehler beim Melden des Schadens';
 		} finally {
 			meldetSchaden = false;
 		}

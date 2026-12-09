@@ -15,8 +15,9 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import Radio from '../ui/Radio.svelte';
-	import { apiPut } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { MITTEL, MITTEL_REIHENFOLGE } from '../bestellungen/mittel.js';
 
@@ -44,6 +45,7 @@
 	const gesperrt = $derived(gewaehlt === '' || sendet);
 	const grundFehlt = $derived(verlangt && grund.trim() === '');
 
+	const anfrage = erzeugeDialogAnfrage(() => open);
 	async function speichern() {
 		if (gesperrt) return;
 		verlangt = true;
@@ -53,13 +55,19 @@
 			return;
 		}
 		sendet = true;
+		const lauf = anfrage.beginne();
 		try {
-			const antwort = await apiPut('/api/exemplare/eigentum', {
+			const res = await apiClient.put('/api/exemplare/eigentum', {
 				exemplar_ids: exemplarIds,
 				eigentum: gewaehlt === VORGABE ? '' : gewaehlt,
 				grund: grund.trim()
 			});
-			const n = antwort?.geaendert ?? 0;
+			if (!res.ok) {
+				const text = await leseApiFehler(res, 'Fehler beim Ändern des Eigentums');
+				lauf.scheitert(text, 'Nicht geändert', speichern);
+				return;
+			}
+			const n = (await res.json())?.geaendert ?? 0;
 			snackbars.addToast(
 				n === 0
 					? 'Eigentum war schon so eingetragen'
@@ -67,9 +75,9 @@
 				'success'
 			);
 			await onGeaendert();
-			onclose();
+			if (lauf.nochOffen()) onclose();
 		} catch {
-			/* apiFetch zeigt den Fehler-Toast */
+			lauf.scheitert('Netzwerkfehler beim Ändern des Eigentums', 'Nicht geändert', speichern);
 		} finally {
 			sendet = false;
 		}

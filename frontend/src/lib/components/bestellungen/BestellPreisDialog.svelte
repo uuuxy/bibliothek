@@ -9,8 +9,9 @@
 	import EingabeDialog from '../ui/EingabeDialog.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
-	import { apiPut } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 
 	/**
@@ -47,18 +48,24 @@
 	const unveraendert = $derived(gueltig && zahl === Number(position?.einzelpreis));
 	const falsch = $derived(verlangt && !gueltig);
 
+	const anfrage = erzeugeDialogAnfrage(() => position !== null);
 	async function speichern() {
 		if (sendet || !gueltig || !position) return;
 		sendet = true;
+		const lauf = anfrage.beginne();
+		const adresse = `/api/bestellungen/${bestellungId}/positionen/${position.id}/einzelpreis`;
 		try {
-			await apiPut(`/api/bestellungen/${bestellungId}/positionen/${position.id}/einzelpreis`, {
-				einzelpreis: Math.round(zahl * 100) / 100
-			});
+			const res = await apiClient.put(adresse, { einzelpreis: Math.round(zahl * 100) / 100 });
+			if (!res.ok) {
+				const text = await leseApiFehler(res, 'Fehler beim Ändern des Preises');
+				lauf.scheitert(text, 'Nicht geändert', speichern);
+				return;
+			}
 			snackbars.addToast('Preis geändert', 'success');
 			await onAktualisieren();
-			onclose();
+			if (lauf.nochOffen()) onclose();
 		} catch {
-			/* apiFetch zeigt den Fehler-Toast */
+			lauf.scheitert('Netzwerkfehler beim Ändern des Preises', 'Nicht geändert', speichern);
 		} finally {
 			sendet = false;
 		}
