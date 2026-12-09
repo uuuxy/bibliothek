@@ -117,7 +117,7 @@
 								{#if z.quittiert_am}
 									<span class="text-on-surface-variant">erledigt {zeit(z.quittiert_am)}</span>
 								{:else}
-									<Button variant="secondary" size="sm" onclick={() => m.quittiere(z.id)}>
+									<Button variant="tonal" size="sm" onclick={() => m.quittiere(z.id)}>
 										Erledigt
 									</Button>
 								{/if}

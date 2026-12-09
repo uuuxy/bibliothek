@@ -62,13 +62,13 @@
 			<span class="sr-only">Bestand, gemessen am Bedarf im nächsten Schuljahr:</span>
 			{r.gesamt_bestand} von {r.bedarf}
 		</div>
-		<!-- Ein Knopf mit der Zahl statt eines Plus: Was er tut, steht da, ohne zu zeigen. M3 Buttons:
-		     „The outlined style is ideal for medium-emphasis buttons which contain actions that are
-		     important, but aren't the primary action"; das Symbol „on the leading side". Der Name
+		<!-- Ein Knopf mit der Zahl statt eines Plus: Was er tut, steht da, ohne zu zeigen. Als
+		     Hauptaktion der Zeile tonal (M3 Buttons: „slightly more emphasis than an outline“),
+		     gefüllt bleibt „Bestellung auslösen“; das Symbol „on the leading side". Der Name
 		     beginnt mit dem sichtbaren Text, der Titel dahinter unterscheidet die Zeilen. -->
 		<div class="{SPALTEN.knopf} flex justify-end">
 			{#if onAddToCart}
-				<Button variant="secondary" data-hinzufuegen onclick={() => onAddToCart(r, r.fehlen)}>
+				<Button variant="tonal" data-hinzufuegen onclick={() => onAddToCart(r, r.fehlen)}>
 					<Icon name="add" />
 					{r.fehlen} hinzufügen<span class="sr-only">: {r.titel}</span>
 				</Button>

@@ -1,8 +1,8 @@
 <!-- @component InventurLaeufe — die laufenden und die früheren Inventuren. Läuft eine, steht sie
-     ganz oben mit „Fortsetzen“ als einziger gefüllter Aktion, „Inventur starten“ als Nebenknopf
-     darunter (M3 Buttons: filled „ideally for only one action on a page“). Kam eine Liste nicht,
-     steht ihr Grund an ihrer Stelle: Ohne die laufenden lüde die Seite zu einem zweiten Lauf ein,
-     und der Server verwiese „unten" auf eine Liste, die fehlt. -->
+     ganz oben mit „Fortsetzen“ tonal als Hauptaktion ihrer Zeile, „Inventur starten“ umrandet
+     darunter (M3 Buttons: tonal, wo ein Knopf „slightly more emphasis than an outline“ braucht).
+     Kam eine Liste nicht, steht ihr Grund an ihrer Stelle: Ohne die laufenden lüde die Seite zu
+     einem zweiten Lauf ein, und der Server verwiese „unten" auf eine Liste, die fehlt. -->
 <script>
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -83,7 +83,7 @@
 					</div>
 				</div>
 				<div class="flex items-center gap-2 shrink-0">
-					<Button variant="secondary" size="sm" onclick={() => ablauf.setzeLaufFort(session)}>
+					<Button variant="tonal" size="sm" onclick={() => ablauf.setzeLaufFort(session)}>
 						Fortsetzen
 					</Button>
 					{#if darfVerwalten}

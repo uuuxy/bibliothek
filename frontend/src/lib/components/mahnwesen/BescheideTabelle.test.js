@@ -212,9 +212,9 @@ describe('BescheideTabelle', () => {
 		bescheideStore.uebergibt = '';
 	});
 
-	// M3 Buttons: gefüllt „ideally for only one action on a page“; eine Aktion je Zeile ist
-	// umrandet wie „Nachdruck“ daneben.
-	it('setzt die Aktionen der Zeilen umrandet, nicht gefüllt', () => {
+	// M3 Buttons: gefüllt „ideally for only one action on a page“; die Hauptaktion einer Zeile
+	// steht tonal, „Nachdruck“ daneben umrandet.
+	it('setzt die Hauptaktion der Zeile tonal, nicht gefüllt', () => {
 		bescheideStore.ausstehend = [
 			{
 				schueler_id: 's1',
@@ -231,8 +231,11 @@ describe('BescheideTabelle', () => {
 
 		for (const name of ['Bescheid erstellen', 'Übergeben']) {
 			const k = screen.getByRole('button', { name }).className;
-			expect(k).toContain('border-outline-variant');
+			expect(k).toContain('bg-secondary-container');
 			expect(k).not.toContain('bg-primary');
 		}
+		expect(screen.getByRole('button', { name: /Nachdruck/ }).className).toContain(
+			'border-outline-variant'
+		);
 	});
 });

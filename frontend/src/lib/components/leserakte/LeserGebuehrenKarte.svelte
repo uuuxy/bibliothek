@@ -89,7 +89,7 @@
 				{anzahlText(gebuehren.length, 'Forderung', 'Forderungen')}
 			</h3>
 			{#if bescheidMoeglich}
-				<Button variant="secondary" onclick={() => (bescheidOffen = true)}>
+				<Button variant="tonal" onclick={() => (bescheidOffen = true)}>
 					<Icon name="description" />
 					Bescheid erstellen
 				</Button>
@@ -128,7 +128,7 @@
 					{#if darfBearbeiten && !f.ist_bezahlt}
 						<div class="flex items-center gap-2 shrink-0">
 							<Button
-								variant="secondary"
+								variant="tonal"
 								onclick={() => erledige(`/api/schadensfaelle/${f.id}/bezahlt`, 'Zahlung verbucht')}
 								disabled={laeuft}
 							>

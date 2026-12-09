@@ -141,11 +141,10 @@
 							<!-- Gesperrt, solange eine Vormerkung angelegt wird; der Ladekreis steht nur im
 							     gewählten Knopf (M3, Progress indicators). -->
 							<Button
-								variant="secondary"
+								variant="tonal"
 								size="sm"
 								onclick={() => legeVormerkungAn(r.id)}
 								disabled={legtAn !== null}
-								class="border-transparent bg-secondary-container text-on-secondary-container"
 							>
 								{#if legtAn === r.id}
 									<Ladekreis size="sm" farbe="aktuell" />
