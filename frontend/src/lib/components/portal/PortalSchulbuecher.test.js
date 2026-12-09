@@ -104,3 +104,27 @@ describe('PortalSchulbuecher: das Seitenblatt', () => {
 		expect(screen.queryByRole('complementary')).toBeNull();
 	});
 });
+
+// Dieselben Bausteine wie in den anderen Reitern: die Suchpille mit Lupe, der Ladekreis und
+// der Ladefehler (docs/sweeps.md: ui/Suchpille, ui/Ladekreis, ui/LadeFehler).
+describe('PortalSchulbuecher: Suche, Laden, Ladefehler', () => {
+	it('sucht in der Pille und zeigt beim Laden den Ladekreis', () => {
+		vi.mocked(apiFetch).mockReturnValue(new Promise(() => {}));
+		const screen = render(PortalSchulbuecher);
+
+		const feld = screen.getByRole('searchbox', { name: 'Schulbücher durchsuchen' });
+		expect(feld.closest('.rounded-full')?.className).toContain('h-12');
+		expect(screen.getByRole('progressbar')).toBeTruthy();
+		expect(screen.queryByText('Wird geladen …')).toBeNull();
+	});
+
+	it('zeigt den Ladefehler mit Titel', async () => {
+		vi.mocked(apiFetch).mockRejectedValue(new Error('Netz weg'));
+		const screen = render(PortalSchulbuecher);
+
+		expect(await screen.findByText('Schulbücher nicht geladen')).toBeTruthy();
+		expect(screen.getByRole('alert').textContent).toContain(
+			'Schulbücher konnten nicht geladen werden'
+		);
+	});
+});

@@ -43,6 +43,12 @@ const PILLEN = [
 		id: 'klassensaetze-suchfeld',
 		oeffne: 'Klassensätze'
 	},
+	{
+		name: 'Mein Portal › Schulbücher',
+		pfad: '/kollegium-portal',
+		id: 'schulbuecher-suche',
+		oeffne: 'Schulbücher'
+	},
 	{ name: 'Benutzer & Rechte', pfad: '/berechtigungen', id: 'benutzer-suchfeld' },
 	{ name: 'Signaturen', pfad: '/systematik', id: 'signaturen-suchfeld' },
 	{ name: 'Schlagworte', pfad: '/systematik', id: 'schlagworte-suchfeld', oeffne: 'Schlagworte' },
@@ -446,6 +452,13 @@ const STARTLINIE = [
 		id: 'klassensaetze-suchfeld',
 		reiter: true,
 		oeffne: 'Klassensätze'
+	},
+	{
+		name: 'Mein Portal › Schulbücher',
+		pfad: '/kollegium-portal',
+		id: 'schulbuecher-suche',
+		reiter: true,
+		oeffne: 'Schulbücher'
 	},
 	{ name: 'Signaturen', pfad: '/systematik', id: 'signaturen-suchfeld', reiter: true },
 	{

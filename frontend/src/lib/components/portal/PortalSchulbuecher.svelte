@@ -15,8 +15,9 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
-	import Feld from '../ui/Feld.svelte';
-	import Button from '../ui/Button.svelte';
+	import Suchpille from '../ui/Suchpille.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
+	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Select from '../ui/Select.svelte';
 	import FachKarte from './FachKarte.svelte';
 	import SchulbuchBlatt from './SchulbuchBlatt.svelte';
@@ -95,7 +96,7 @@
 		} catch {
 			if (seq === lauf) fehler = 'Schulbücher konnten nicht geladen werden';
 		} finally {
-			// Auch „Wird geladen …" gehört dem neuesten Lauf: Ein überholter Lauf darf die Anzeige
+			// Auch der Ladekreis gehört dem neuesten Lauf: Ein überholter Lauf darf die Anzeige
 			// nicht auf „fertig" stellen, während der aktuelle noch unterwegs ist.
 			if (seq === lauf) laedt = false;
 		}
@@ -127,16 +128,18 @@
 </script>
 
 <div class="flex flex-col gap-4 pt-2 {gewaehlt ? SEITENBLATT_PLATZ : ''}">
-	<div class="flex flex-wrap items-center gap-3">
-		<Feld
+	<!-- Die eine Suche des Reiters ist die Pille wie in den anderen Reitern, die Filter stehen
+	     darunter wie im Mahnwesen; `mt-2` setzt sie auf dieselbe Linie unter den Reitern. -->
+	<div class="mt-2">
+		<Suchpille
 			id="schulbuecher-suche"
-			type="search"
-			bind:value={suche}
+			bind:wert={suche}
 			oninput={tippen}
-			placeholder="Titel, ISBN, Autor oder Fach"
-			aria-label="Schulbücher durchsuchen"
-			feld="w-full sm:w-72"
+			platzhalter="Titel, ISBN, Autor oder Fach"
+			etikett="Schulbücher durchsuchen"
 		/>
+	</div>
+	<div class="flex flex-wrap items-center gap-3">
 		<Select
 			bind:value={jahrgang}
 			options={JAHRGAENGE}
@@ -154,12 +157,9 @@
 	</div>
 
 	{#if fehler}
-		<p role="alert" class="text-body-medium-emphasized text-error">
-			{fehler}
-			<Button variant="ghost" size="sm" onclick={lade}>Erneut versuchen</Button>
-		</p>
+		<LadeFehler titel="Schulbücher nicht geladen" text={fehler} onerneut={lade} />
 	{:else if laedt && faecher.length === 0}
-		<p class="py-4 text-sm text-on-surface-variant">Wird geladen …</p>
+		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
 	{:else if faecher.length === 0}
 		<p class="py-4 text-sm text-on-surface-variant">
 			{suche.trim() || jahrgang || zweig
