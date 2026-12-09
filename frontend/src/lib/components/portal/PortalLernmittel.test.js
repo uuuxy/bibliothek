@@ -17,6 +17,7 @@ describe('PortalLernmittel: die Klassensätze kommen nicht', () => {
 			.mockResolvedValue(/** @type {any} */ ({ ok: true, status: 200, json: async () => [] }));
 		const screen = render(PortalLernmittel);
 		expect(await screen.findByText(/Klassensätze konnten nicht geladen werden/)).toBeTruthy();
+		expect(screen.getByText('Klassensätze nicht geladen')).toBeTruthy();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 

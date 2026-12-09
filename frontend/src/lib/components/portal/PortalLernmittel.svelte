@@ -12,7 +12,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
-	import Button from '../ui/Button.svelte';
+	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { apiFetch } from '../../apiFetch.js';
 	import KlassenKarte from '../../../inventur/lib/components/admin/KlassenKarte.svelte';
 	import KlassenSuchfeld from '../../../inventur/lib/components/KlassenSuchfeld.svelte';
@@ -83,11 +83,11 @@
 			<Ladekreis size="lg" verzoegert />
 		</div>
 	{:else if ladefehler}
-		<p class="py-4 text-body-medium-emphasized text-error" role="alert">
-			Die Klassensätze konnten nicht geladen werden. Das hier bedeutet NICHT, dass keine zugeordnet
-			sind.
-			<Button variant="ghost" size="sm" onclick={lade}>Erneut versuchen</Button>
-		</p>
+		<LadeFehler
+			titel="Klassensätze nicht geladen"
+			text="Die Klassensätze konnten nicht geladen werden. Das heißt nicht, dass keine zugeordnet sind."
+			onerneut={lade}
+		/>
 	{:else if klassensaetze.length === 0}
 		<p class="py-4 text-sm text-on-surface-variant">Noch keine Klassensätze zugeordnet</p>
 	{:else if treffer.gruppen.length === 0}

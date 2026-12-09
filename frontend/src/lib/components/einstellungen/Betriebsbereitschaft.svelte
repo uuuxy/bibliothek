@@ -3,6 +3,8 @@
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
+	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { fehlertext } from '../../utils/fehlertext.js';
 
 	let bericht = $state(/** @type {{ gesamt: string, befunde: any[] } | null} */ (null));
@@ -65,11 +67,10 @@
 	</div>
 
 	{#if fehler}
-		<p role="alert" class="rounded-xl bg-error-container px-4 py-3 text-sm text-on-error-container">
-			{fehler}
-		</p>
+		<!-- Ohne eigenen Knopf: „Neu prüfen“ darüber lädt noch einmal. -->
+		<LadeFehler titel="Betriebsbereitschaft nicht geladen" text={fehler} />
 	{:else if laedt && !bericht}
-		<p class="py-16 text-center text-sm text-on-surface-variant">Wird geprüft …</p>
+		<div class="flex justify-center py-16"><Ladekreis size="lg" verzoegert /></div>
 	{:else if bericht}
 		<p class="text-sm font-medium text-on-surface-variant">
 			{#if offen === 0}
