@@ -64,8 +64,9 @@
 		await bestellStore.loadIncomingShipments();
 		bestellStore.loadRecommendations();
 		// Zaehlt das Badge am Druck-Center neu: Frisch eingebuchte Exemplare tragen noch
-		// kein Etikett, die Arbeit ist also gerade dorthin gewandert.
-		uiStore.fetchOffeneEtiketten();
+		// kein Etikett, die Arbeit ist also gerade dorthin gewandert. Die Zahl verlangt edit_books
+		// wie in hintergrundAbrufe; wer nur einbucht, bekaeme eine Ablehnung.
+		if (hatRecht(authStore.currentUser, 'edit_books')) uiStore.fetchOffeneEtiketten();
 
 		// Der stehende Streifen ist weg, die ÜBERGABE aber nicht: Wer gerade eingebucht hat,
 		// soll genau DIESE Exemplare drucken koennen — nicht sie zwischen tausenden offenen

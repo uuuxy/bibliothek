@@ -115,7 +115,8 @@ describe('Bestellwesen: die Reiter folgen den Rechten', () => {
 });
 
 // „Etiketten drucken“ öffnet im Druck-Center den Reiter „Buch-Etiketten“. Ohne dessen Rechte sprang
-// der Klick auf einen anderen Reiter oder zur Theke.
+// der Klick auf einen anderen Reiter oder zur Theke. Die Zahl am Druck-Center fragt nur, wer
+// edit_books hat: Die Tür verlangt es, ohne das Recht kam bei jedem Einbuchen eine Ablehnung.
 describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 	it.each([
 		['mit dem Recht auf die Etiketten', ['view_books', 'edit_books'], 'Etiketten drucken'],
@@ -127,11 +128,14 @@ describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 		seiteMit(['view_orders', 'receive_deliveries', ...zusatz]);
 		await fireEvent.click(await screen.findByRole('tab', { name: /^Wareneingang/ }));
 		await fireEvent.click(await screen.findByRole('checkbox', { name: 'Titel A auswählen' }));
+		vi.mocked(apiFetch).mockClear();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
 
 		await vi.waitFor(() => expect(snackbars.toasts).toHaveLength(1));
 		expect(snackbars.toasts[0].message).toContain('braucht noch ein Etikett');
 		expect(snackbars.toasts[0].aktion?.label).toBe(aktion);
+		const gezaehlt = JSON.stringify(vi.mocked(apiFetch).mock.calls).includes('etiketten-offen');
+		expect(gezaehlt).toBe(zusatz.includes('edit_books'));
 	});
 });
