@@ -300,6 +300,35 @@ describe('Neuen Leser anlegen', () => {
 		expect(koerper.email).toBe('');
 	});
 
+	// Eine Ablehnung des Servers steht an ihrem Feld (FACHKONZEPT 12.3). Ein gesperrtes Feld
+	// geht nicht mit, also gilt dort auch keine Ablehnung.
+	it('nimmt die Ablehnung der Schul-E-Mail vom Feld, solange die Art keinen Zugang bekommt', async () => {
+		const satz = 'Unter kai@schule.invalid steht bereits ein Zugang';
+		vi.mocked(apiClient.post).mockResolvedValue(ablehnung(409, { error: satz, feld: 'email' }));
+		const screen = render(LeserAnlegenDialog, {
+			open: true,
+			klassen: [],
+			onclose: vi.fn(),
+			onsuccess: vi.fn()
+		});
+		await waehleArt(screen, 'Lehrkraft');
+		await fireEvent.input(screen.getByLabelText('Vorname*'), { target: { value: 'Kai' } });
+		await fireEvent.input(screen.getByLabelText('Nachname*'), { target: { value: 'Muster' } });
+		await fireEvent.input(screen.getByLabelText('Schul-E-Mail*'), {
+			target: { value: 'kai@schule.invalid' }
+		});
+		await fireEvent.click(screen.getByText('Speichern'));
+		await waitFor(() => expect(satzAm(screen.getByLabelText('Schul-E-Mail*'))).toBe(satz));
+
+		await waehleArt(screen, 'Praktikum');
+		const gesperrt = screen.getByLabelText('Schul-E-Mail');
+		expect(gesperrt.getAttribute('aria-invalid')).toBeNull();
+		expect(satzAm(gesperrt)).toContain('bekommen keinen Zugang');
+
+		await waehleArt(screen, 'Lehrkraft');
+		expect(satzAm(screen.getByLabelText('Schul-E-Mail*'))).toBe(satz);
+	});
+
 	it('verlangt vom Schüler weiterhin Klasse und Geburtsdatum', async () => {
 		const screen = await anlegen('schueler', 'Lena', 'Hoffmann');
 

@@ -61,18 +61,18 @@
 		}
 	});
 
-	// Die Felder dieses Dialogs unter den Schlüsseln der Anfrage; nur an ihnen steht ein Satz des
-	// Servers, jeder andere kommt als eigener Dialog.
+	// Die Felder, die man in diesem Dialog ausfüllen kann, unter den Schlüsseln der Anfrage; nur an
+	// ihnen steht ein Satz des Servers, jeder andere kommt als eigener Dialog.
 	/** @type {Record<string, string>} */
 	const werte = $derived({
 		vorname: newVorname,
 		nachname: newNachname,
-		...(kollege ? { email: newEmail } : { geburtsdatum: newGeburtsdatum, klasse: newKlasse }),
+		...(kollege ? {} : { geburtsdatum: newGeburtsdatum, klasse: newKlasse }),
+		...(mitKonto ? { email: newEmail } : {}),
 		barcode_id: newBarcode
 	});
 	const meldungen = $derived.by(() => {
-		/** @type {Record<string, string>} */
-		const m = verlangt ? fehlendeAngaben() : {};
+		const m = verlangt ? fehlendeAngaben() : /** @type {Record<string, string>} */ ({});
 		const f = feldFehler;
 		if (f && werte[f.feld] === f.wert) m[f.feld] ??= f.meldung;
 		return m;
