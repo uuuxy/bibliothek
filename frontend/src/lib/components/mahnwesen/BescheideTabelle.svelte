@@ -130,7 +130,9 @@
 							</td>
 							<td class="text-right whitespace-nowrap">
 								{#if darfSchreiben && z.land}
-									<Button onclick={() => onBescheid(z.schueler_id)}>Bescheid erstellen</Button>
+									<Button variant="secondary" onclick={() => onBescheid(z.schueler_id)}>
+										Bescheid erstellen
+									</Button>
 								{/if}
 							</td>
 						</tr>
@@ -172,6 +174,7 @@
 								</Button>
 								{#if darfSchreiben && b.status === 'offen' && b.frist_abgelaufen}
 									<Button
+										variant="secondary"
 										onclick={() => bescheideStore.uebergebe(b.id)}
 										disabled={bescheideStore.uebergibt !== ''}
 									>
