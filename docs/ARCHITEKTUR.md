@@ -57,7 +57,7 @@ der Grund meist als Randbedingung in Kapitel 2 oder in [Kapitel 9](#9-architektu
 | F4  | Mahnstufe steigt nur beim PDF-Druck; Listen gehen an die Klassenleitung                              | `internal/api/mahnwesen/mahnbriefe.go`                                         |
 | F5  | Schülerdaten unter DSGVO: Fristen, Karenz, Anonymisierung, verschlüsselte Fotos, Auskunft, Protokoll | `internal/jobs/cron_dsgvo*.go`, `internal/crypto`, [SECURITY.md](SECURITY.md) |
 | F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten, nie Personendaten                        | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`                |
-| F7  | Kollegiums-Portal mit Selbstanmeldung, Klassensatz-Reservierung und Meldungen                        | `internal/auth/selbstanmeldung.go`, `frontend/src/lib/components/portal/KollegiumPortal.svelte` |
+| F7  | „Mein Portal“ mit Selbstanmeldung, Klassensatz-Reservierung und Meldungen                            | `internal/auth/selbstanmeldung.go`, `frontend/src/lib/components/portal/KollegiumPortal.svelte` |
 | F8  | Übernahme des Littera-Altbestands, verlustfrei und nachweisbar                                       | `internal/littera`, `internal/litteraexcel`, `internal/uebernahme`, `cmd/littera-altbestand`, `cmd/littera-paket` |
 | F9  | Bestellwesen bis zum Wareneingang, mit Bestätigungslink für Händler                                  | `internal/api/bestellung/bestellbestaetigung*.go`                              |
 | F10 | Eine Funktion, die still nichts tut, meldet sich                                                     | `internal/bereitschaft/bereitschaft.go`, FACHKONZEPT §15                       |
