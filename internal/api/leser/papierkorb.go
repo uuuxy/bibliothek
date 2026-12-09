@@ -333,6 +333,8 @@ func (t *Tueren) LeserEndgueltigLoeschen(leserAbfragen *repository.LeserAbfragen
 		}
 
 		t.ProtokolliereVerwaltung(ctx, "PURGE_STUDENT", map[string]any{"schueler_id": id})
+		// Mit dem Leser gehen seine Vormerkungen, und der Nächste rückt nach (LoescheVormerkungenUndRueckeNach).
+		t.MeldeAusleihAenderung("")
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":  "success",

@@ -54,8 +54,16 @@ var liveSignale = []liveSignal{
 		ausgenommen: map[string]string{
 			"(*bibliothek/internal/repository.BescheidAbfragen).VermerkeDruck": "die Oberfläche zeigt den Druckvermerk nirgends",
 		},
+	},
+	{
+		// Die Warteliste zeigt die Akte des Lesers, das Abholfach der Hinweis an der Theke; beide laden
+		// auf dasselbe Signal neu wie bei einer Ausleihe.
+		name:       "Änderung an einer Vormerkung (action)",
+		schreibt:   schreibtIn("vormerkungen"),
+		sender:     []string{"(*bibliothek/internal/api/tuer.Basis).SendeThekenEreignis"},
+		mindestens: 19,
 		ohneSignal: map[string]string{
-			"DELETE /api/schueler/deleted/{id}": "Leser im Papierkorb: Seine Akte öffnet sich nicht mehr, und erledigte Forderungen zeigt der Reiter „Schadensersatz“ nicht",
+			"GET /api/buecher/titel/{id}/zusammenfuehren": "Vorschau: rechnet in einer Transaktion und nimmt sie zurück",
 		},
 	},
 	{

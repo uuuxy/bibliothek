@@ -96,8 +96,9 @@ func TestVormerkungLoeschen_AbholbereitRuecktNach(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := NewVormerkungsAbfragen(pool).Loesche(ctx, va); err != nil {
-		t.Fatalf("Loesche: %v", err)
+	// Rückt Ben nach, ändern sich zwei Akten; geliefert wird dann kein Leser.
+	if leser, err := NewVormerkungsAbfragen(pool).Loesche(ctx, va); err != nil || leser != "" {
+		t.Fatalf("Loesche: Leser %q, Fehler %v; erwartet keinen Leser, weil Ben nachrückt", leser, err)
 	}
 	var status string
 	var bereit *string
@@ -107,5 +108,9 @@ func TestVormerkungLoeschen_AbholbereitRuecktNach(t *testing.T) {
 	}
 	if status != "abholbereit" || bereit == nil || *bereit != ex {
 		t.Errorf("Nächster nicht bedient: Status %q, Exemplar %v, erwartet abholbereit auf %s", status, bereit, ex)
+	}
+	// Wartet niemand mehr, ändert sich nur Bens Akte.
+	if leser, err := NewVormerkungsAbfragen(pool).Loesche(ctx, vb); err != nil || leser != b {
+		t.Errorf("Loesche: Leser %q, Fehler %v; erwartet Ben %s", leser, err, b)
 	}
 }

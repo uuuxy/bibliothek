@@ -17,9 +17,42 @@
 	 *    eine Snackbar ginge nicht, M3: „Only one snackbar may be displayed at a time", und sie
 	 *    verschwindet von selbst.
 	 */
+	import { onMount } from 'svelte';
 	import Icon from '../ui/Icon.svelte';
 	import { omniboxStore } from '../../stores/omnibox.svelte.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
+	import { apiFetch } from '../../apiFetch.js';
+	import { hatRecht } from '../../menue.js';
 	import { formatDatum } from '../../utils/format.js';
+	import { ladeAkteBeiAenderung } from '../leserakte/leserakteLive.js';
+
+	// Löscht ein anderer Platz eine Vormerkung des Lesers, meldet der Server das über die
+	// Live-Leitung; der Hinweis nennt dann nur noch, was laut Warteliste bereitliegt. Hinzu kommt
+	// nichts: Was er beim Scan nennt, wählt der Server enger aus (LadeAbholbereiteTitel).
+	onMount(() =>
+		ladeAkteBeiAenderung(
+			() => (omniboxStore.abholbereit.length > 0 ? omniboxStore.aktiverLeser?.id : undefined),
+			gleicheAbholfachAb
+		)
+	);
+
+	async function gleicheAbholfachAb() {
+		const id = omniboxStore.aktiverLeser?.id;
+		if (!id || !hatRecht(authStore.currentUser, 'manage_vormerkungen')) return true;
+		try {
+			const res = await apiFetch(`/api/vormerkungen?schueler_id=${id}`);
+			if (!res.ok) return false;
+			/** @type {{ titel: string, status: string }[]} */
+			const liste = await res.json();
+			const bereit = new Set(liste.filter((v) => v.status === 'abholbereit').map((v) => v.titel));
+			if (omniboxStore.aktiverLeser?.id !== id) return true;
+			for (const v of omniboxStore.abholbereit)
+				if (!bereit.has(v.titel)) omniboxStore.nimmAusDemAbholfach(v.titel);
+			return true;
+		} catch {
+			return false;
+		}
+	}
 </script>
 
 {#if omniboxStore.letzteFremdrueckgabe}

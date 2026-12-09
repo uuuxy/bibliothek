@@ -90,6 +90,8 @@ func (t *Tueren) VormerkungAnlegen(vormerkungsAbfragen vormerkungsAnlage) http.H
 			}
 			return apierrors.Internal("Fehler beim Erstellen der Vormerkung", err)
 		}
+		// Eine offene Akte des Lesers an einem anderen Platz zeigt die neue Vormerkung.
+		t.MeldeAusleihAenderung(req.SchuelerID)
 
 		tuer.AntworteJSON(w, http.StatusCreated, map[string]string{"id": id})
 		return nil
@@ -106,12 +108,16 @@ func (t *Tueren) VormerkungLoeschen(vormerkungsAbfragen *repository.VormerkungsA
 
 		ctx := r.Context()
 
-		if err := vormerkungsAbfragen.Loesche(ctx, id); err != nil {
+		leserID, err := vormerkungsAbfragen.Loesche(ctx, id)
+		if err != nil {
 			if errors.Is(err, repository.ErrVormerkungNichtGefunden) {
 				return apierrors.NotFound("Vormerkung nicht gefunden", err)
 			}
 			return apierrors.Internal("Fehler beim Löschen der Vormerkung", err)
 		}
+		// Die Akte des Lesers zeigt die Warteliste, die Theke den Hinweis aufs Abholfach: An jedem
+		// Platz holen beide auf diese Meldung neu.
+		t.MeldeAusleihAenderung(leserID)
 
 		w.Header().Set("Content-Type", "application/json")
 		httpresp.Schreibe(w, []byte(`{"status":"gelöscht"}`))

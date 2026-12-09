@@ -100,8 +100,8 @@ func (b *Basis) SendeThekenEreignis(art, leserID string) {
 }
 
 // MeldeAusleihAenderung sagt den übrigen Arbeitsplätzen, dass sich an laufenden Ausleihen etwas geändert
-// hat, das weder Ausleihe noch Rückgabe ist: Frist, Mahnstufe, Verlust, Leser, Titel, eine Forderung
-// oder ein Bescheid. Eine Meldung je Vorgang, nach dem Commit. leserID nennt den Betroffenen; leer sind
+// hat, das weder Ausleihe noch Rückgabe ist: Frist, Mahnstufe, Verlust, Leser, Titel, eine Forderung,
+// ein Bescheid oder eine Vormerkung. Eine Meldung je Vorgang, nach dem Commit. leserID nennt den Betroffenen; leer sind
 // es mehrere, oder die Tür kennt ihn nicht (die Rückkehr eines Verlusts), und jede offene Akte lädt neu.
 func (b *Basis) MeldeAusleihAenderung(leserID string) {
 	b.SendeThekenEreignis("aenderung", leserID)

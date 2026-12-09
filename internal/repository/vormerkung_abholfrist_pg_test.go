@@ -153,7 +153,7 @@ func TestAbholfrist_LoeschenVonHand(t *testing.T) {
 	pool := pgTestPool(t)
 	resetInventurDaten(t, pool)
 	noraVormerkung, _, nils := abholLage(t, pool, "AFL")
-	if err := vormerkungenMitUhr(pool, um10(2026, time.September, 16)).Loesche(context.Background(), noraVormerkung); err != nil {
+	if _, err := vormerkungenMitUhr(pool, um10(2026, time.September, 16)).Loesche(context.Background(), noraVormerkung); err != nil {
 		t.Fatalf("Löschen: %v", err)
 	}
 	if ist, soll := abholfristVon(t, pool, nils), abholfristEnde(2026, time.September, 21); !ist.Equal(soll) {

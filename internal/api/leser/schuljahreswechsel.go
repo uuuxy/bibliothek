@@ -68,6 +68,11 @@ func (t *Tueren) Schuljahreswechsel() http.HandlerFunc {
 			return
 		}
 		antwort.Probelauf = anfrage.Probelauf
+		// Klassen ändern sich, Vormerkungen der Abgänger fallen weg und der Nächste rückt nach: Jede
+		// offene Akte lädt neu.
+		if !anfrage.Probelauf {
+			t.MeldeAusleihAenderung("")
+		}
 		tuer.AntworteJSON(w, http.StatusOK, antwort)
 	}
 }

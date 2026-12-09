@@ -75,7 +75,7 @@ export function erzeugeOmniboxStore() {
 	});
 
 	// Nimmt einen Titel aus dem Hinweis zum Abholfach: nach seiner Ausleihe (omniboxAntwort) und
-	// nach dem Löschen seiner Vormerkung in der Leserakte (LeserVormerkungenKarte).
+	// nach dem Löschen seiner Vormerkung (utils/vormerkungLoeschen.js, OmniboxThekeHinweise).
 	/** @param {string} titel */
 	const nimmAusDemAbholfach = (titel) => {
 		abholbereit = abholbereit.filter((v) => v.titel !== titel);

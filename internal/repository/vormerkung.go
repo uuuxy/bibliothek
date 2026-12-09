@@ -282,35 +282,44 @@ func (a *VormerkungsAbfragen) pruefeSchuelerFuerVormerkung(ctx context.Context, 
 //
 // Lag für die Vormerkung schon ein Exemplar im Abholfach, rückt der Nächste in derselben
 // Transaktion nach (vormerkung_nachruecken.go); sonst bliebe er für immer wartend, und das
-// Exemplar gälte als frei.
-func (a *VormerkungsAbfragen) Loesche(ctx context.Context, id string) error {
+// Exemplar gälte als frei. Geliefert wird der Leser, dessen Akte sich geändert hat; leer, wenn ein
+// zweiter nachgerückt ist.
+func (a *VormerkungsAbfragen) Loesche(ctx context.Context, id string) (string, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer db.Verwerfe(ctx, tx)
 	if err := sperreAbholfach(ctx, tx, `id = $1`, id); err != nil {
-		return err
+		return "", err
 	}
-	var titelID string
+	var titelID, leserID string
 	var bereitgestellt *string
 	err = tx.QueryRow(ctx, `
 		DELETE FROM vormerkungen WHERE id = $1
-		RETURNING titel_id::text, CASE WHEN status = 'abholbereit' THEN bereitgestellt_exemplar_id::text END`,
-		id).Scan(&titelID, &bereitgestellt)
+		RETURNING titel_id::text, COALESCE(schueler_id::text, ''),
+		          CASE WHEN status = 'abholbereit' THEN bereitgestellt_exemplar_id::text END`,
+		id).Scan(&titelID, &leserID, &bereitgestellt)
 	// Keine Zeile heißt unbekannte ID; „gelöscht" wäre dann falsch.
 	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrVormerkungNichtGefunden
+		return "", ErrVormerkungNichtGefunden
 	}
 	if err != nil {
-		return err
+		return "", err
 	}
 	if bereitgestellt != nil {
-		if _, err := bedieneNaechstenWartenden(ctx, tx, *bereitgestellt, titelID, a.uhr()); err != nil {
-			return err
+		nachgerueckt, err := bedieneNaechstenWartenden(ctx, tx, *bereitgestellt, titelID, a.uhr())
+		if err != nil {
+			return "", err
+		}
+		if nachgerueckt {
+			leserID = ""
 		}
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return "", err
+	}
+	return leserID, nil
 }
 
 // ErrVormerkungNichtGefunden meldet eine unbekannte ID einer Vormerkung.
