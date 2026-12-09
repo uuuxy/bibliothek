@@ -162,8 +162,10 @@
 								{#if istGefunden}
 									<StatusChip ton="erfolg" text="Gefunden" />
 								{:else if e.exemplar_id}
+									<!-- Der Haken steht, solange der Fund verbucht wird; scheitert er, geht er weg,
+									     sonst stünde ein Buch als gefunden da, das weiter fehlt. -->
 									<Kaestchen
-										checked={false}
+										checked={gefundenLaeuft === e.exemplar_id}
 										disabled={gefundenLaeuft === e.exemplar_id}
 										onclick={() => gefunden(e.exemplar_id)}
 										aria-label="{e.titel} als gefunden markieren und zurück in Umlauf bringen"
