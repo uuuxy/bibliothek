@@ -5,7 +5,7 @@ import PortalUeberblick from './PortalUeberblick.svelte';
 // Kamen die eigenen Reservierungen nicht, steht der Grund da. „Zurzeit wartet keine Reservierung"
 // hieße, es gebe keine, und lüde dazu ein, denselben Satz noch einmal zu reservieren.
 describe('PortalUeberblick: die eigenen Reservierungen kommen nicht', () => {
-	it('zeigt den Grund statt „Zurzeit wartet keine Reservierung" und lädt auf Wunsch neu', async () => {
+	it('zeigt den Grund statt „Zurzeit wartet keine Reservierung“ und lädt auf Wunsch neu', async () => {
 		const onerneut = vi.fn();
 		render(PortalUeberblick, {
 			props: { reservierungen: [], ladefehler: 'Keine Verbindung zum Server', onerneut }
@@ -66,13 +66,13 @@ describe('PortalUeberblick: die eigenen Reservierungen', () => {
 			erledigt_notiz: 'hinter der Theke',
 			erledigt_am: '02.12.2026'
 		});
-		expect(text(li)).toContain('Klasse 8G3 · Bibliothek: „hinter der Theke"');
+		expect(text(li)).toContain('Klasse 8G3 · Bibliothek: „hinter der Theke“');
 		expect(li.querySelector('[data-chip]')?.textContent?.trim()).toBe('bereit · 02.12.2026');
 		expect(li.querySelector('[data-chip]')?.className).toContain('bg-success-container');
 	});
 
 	// Reservierungen aus der Zeit vor dem Zeitpunkt des Abschlusses haben keinen Tag.
-	it('sagt ohne Tag nur „bereit"', () => {
+	it('sagt ohne Tag nur „bereit“', () => {
 		expect(zeile({ erledigt: true }).querySelector('[data-chip]')?.textContent?.trim()).toBe(
 			'bereit'
 		);

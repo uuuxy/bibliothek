@@ -121,7 +121,7 @@ describe('KollegiumPortal', () => {
 		);
 
 		// „nicht verfügbar" allein hieße für die Lehrkraft: gibt es hier gar nicht.
-		expect(await screen.findByText('nicht verfügbar (30 im Bestand)')).toBeTruthy();
+		expect(await screen.findByText('nicht verfügbar, 30 im Bestand')).toBeTruthy();
 	});
 
 	// Ein Titel, dessen Exemplare bestellt und noch nicht eingetroffen sind, steht in der

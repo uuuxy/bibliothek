@@ -13,7 +13,7 @@ export const rechteAdministration = {
 		{
 			key: 'audit_logs',
 			label: 'System-Logs einsehen',
-			desc: 'Allgemeines Logbuch der Systemereignisse einsehen. Das Verwaltungsprotokoll braucht zusätzlich „Benutzer & Rechte verwalten".'
+			desc: 'Allgemeines Logbuch der Systemereignisse einsehen. Das Verwaltungsprotokoll braucht zusätzlich „Benutzer & Rechte verwalten“.'
 		},
 		{
 			key: 'audit_details',
@@ -38,7 +38,7 @@ export const rechteAdministration = {
 		{
 			key: 'manage_students_admin',
 			label: 'Leser endgültig löschen',
-			desc: 'Einen Leser sofort und unwiderruflich aus dem Papierkorb löschen, mit dem Knopf „Endgültig löschen", und, zusammen mit „Leser löschen", Ehemalige löschen, die noch Bücher oder Geräte haben: Bücher und Geräte werden dabei als Verlust ausgebucht, ohne Forderung. Ohne das Recht löscht der nächtliche Löschjob gelöschte Leser nach 180 Tagen endgültig, sofern nichts mehr offen ist.'
+			desc: 'Einen Leser sofort und unwiderruflich aus dem Papierkorb löschen, mit dem Knopf „Endgültig löschen“, und, zusammen mit „Leser löschen“, Ehemalige löschen, die noch Bücher oder Geräte haben: Bücher und Geräte werden dabei als Verlust ausgebucht, ohne Forderung. Ohne das Recht löscht der nächtliche Löschjob gelöschte Leser nach 180 Tagen endgültig, sofern nichts mehr offen ist.'
 		},
 		{
 			key: 'promote_students',
@@ -48,17 +48,17 @@ export const rechteAdministration = {
 		{
 			key: 'disclose_student_data',
 			label: 'DSGVO-Auskunft geben',
-			desc: 'Die Auskunft nach Art. 15 DSGVO über alle Daten eines Lesers abrufen und drucken, bei einem Leser mit Zugangskonto nur zusammen mit „Benutzer & Rechte verwalten"'
+			desc: 'Die Auskunft nach Art. 15 DSGVO über alle Daten eines Lesers abrufen und drucken, bei einem Leser mit Zugangskonto nur zusammen mit „Benutzer & Rechte verwalten“'
 		},
 		{
 			key: 'merge_students',
 			label: 'Leser zusammenführen',
-			desc: 'Zwei Datensätze derselben Person zu einem vereinen, über „Doppelter Datensatz?" im Reiter Stammdaten & Adresse der Leserakte oder im Reiter „Vielleicht doppelt" der Leserdatei, der zwei verschiedene Menschen auch als „Nicht doppelt" vermerkt. Unumkehrbar: Ausleihen, Gebühren und Historie wandern, der zweite Datensatz wird endgültig gelöscht. Hat eine der beiden Personen einen Zugang zu „Mein Portal", nur zusammen mit „Benutzer & Rechte verwalten", ein Administrator-Konto nur als Administrator. Ohne das Recht ist der Knopf unsichtbar.'
+			desc: 'Zwei Datensätze derselben Person zu einem vereinen, über „Doppelter Datensatz?“ im Reiter Stammdaten & Adresse der Leserakte oder im Reiter „Vielleicht doppelt“ der Leserdatei, der zwei verschiedene Menschen auch als „Nicht doppelt“ vermerkt. Unumkehrbar: Ausleihen, Gebühren und Historie wandern, der zweite Datensatz wird endgültig gelöscht. Hat eine der beiden Personen einen Zugang zu „Mein Portal“, nur zusammen mit „Benutzer & Rechte verwalten“, ein Administrator-Konto nur als Administrator. Ohne das Recht ist der Knopf unsichtbar.'
 		},
 		{
 			key: 'manage_users',
 			label: 'Benutzer & Rechte verwalten',
-			desc: 'Benutzerkonten anlegen und ändern, Rechte je Rolle festlegen, Verwaltungsprotokoll einsehen. Öffnet den Menüpunkt „Benutzer & Rechte". Zusammen mit „DSGVO-Auskunft geben" auch die DSGVO-Auskunft über einen Leser mit Zugangskonto, zusammen mit „Leser löschen" das Löschen eines Kollegen mit Zugang in der Leserdatei.'
+			desc: 'Benutzerkonten anlegen und ändern, Rechte je Rolle festlegen, Verwaltungsprotokoll einsehen. Öffnet den Menüpunkt „Benutzer & Rechte“. Zusammen mit „DSGVO-Auskunft geben“ auch die DSGVO-Auskunft über einen Leser mit Zugangskonto, zusammen mit „Leser löschen“ das Löschen eines Kollegen mit Zugang in der Leserdatei.'
 		}
 	]
 };

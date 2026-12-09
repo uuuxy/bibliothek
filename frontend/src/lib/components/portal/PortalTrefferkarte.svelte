@@ -114,7 +114,7 @@
 						{:else if treffer.verfuegbar > 0}
 							{treffer.verfuegbar} von {treffer.gesamt} verfügbar
 						{:else}
-							nicht verfügbar ({treffer.gesamt} im Bestand)
+							nicht verfügbar, {treffer.gesamt} im Bestand
 						{/if}
 					</span>
 					{#if zulaufDazu}

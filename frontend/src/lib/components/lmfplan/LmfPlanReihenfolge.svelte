@@ -144,7 +144,7 @@
 		</Tabelle>
 		{#if zeilen.length === 0}
 			<p class="px-4 py-6 text-sm text-on-surface-variant">
-				Noch keine Zeile. Eine Klasse aus „Noch nicht im Plan" einplanen.
+				Noch keine Zeile. Eine Klasse aus „Noch nicht im Plan“ einplanen.
 			</p>
 		{/if}
 		<div class="px-2 pt-2">

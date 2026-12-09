@@ -168,10 +168,10 @@
 					{d.name}
 					{d.herkunft}{d.ausweis ? `, Ausweis ${d.ausweis}` : ''}:
 					{#if darfZuordnen && istZuordenbar(d)}
-						Beide Einträge gehören zusammen — dann hängen Ausweis, Ausleihen und Anmeldung an einem.
+						Beide Einträge gehören zusammen; dann hängen Ausweis, Ausleihen und Anmeldung an einem.
 					{:else}
 						Beide Einträge gehören zusammen. Wer Einträge zusammenführen darf, kann daraus einen
-						machen — sonst hat die Person zwei.
+						machen, sonst hat die Person zwei.
 					{/if}
 				</span>
 				{#if darfZuordnen && istZuordenbar(d)}

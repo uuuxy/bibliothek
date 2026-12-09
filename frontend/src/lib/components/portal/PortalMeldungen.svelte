@@ -35,7 +35,7 @@
 					isbn={a.isbn}
 					ohneBuch={!a.titel_id}
 					klasse={a.klasse}
-					neben={a.erledigt_am && a.erledigt_notiz ? `Bibliothek: „${a.erledigt_notiz}"` : ''}
+					neben={a.erledigt_am && a.erledigt_notiz ? `Bibliothek: „${a.erledigt_notiz}“` : ''}
 					chip={a.erledigt_am ? { text: 'Erledigt', ton: 'erfolg' } : { text: 'Offen' }}
 				/>
 			{/each}

@@ -65,7 +65,7 @@
 		auswahl = undefined
 	} = $props();
 
-	const rest = $derived([neben, notiz ? `„${notiz}"` : ''].filter(Boolean).join(' · '));
+	const rest = $derived([neben, notiz ? `„${notiz}“` : ''].filter(Boolean).join(' · '));
 </script>
 
 <li

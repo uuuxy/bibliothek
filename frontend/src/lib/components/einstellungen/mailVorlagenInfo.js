@@ -20,7 +20,7 @@ export const vorlagenInfo = {
 	BESTELLUNG_HAENDLER: {
 		name: 'Bestellung an den Händler',
 		verwendung:
-			'Bestellmail an den Buchhändler. Fehlt {{.BestaetigungsLink}} im Text, hängt das System den Bestätigungs-Link automatisch als eigenen Absatz an. {{.LinkGueltigBis}} ist das Ablaufdatum des Links aus der Einstellung „Bestellwesen". {{.Mittel}} ist der Topf der Bestellung, „Lernmittelfreiheit" oder „Schülerbücherei". Fehlt er, ergänzt das System Betreff und Text automatisch um den Vermerk.',
+			'Bestellmail an den Buchhändler. Fehlt {{.BestaetigungsLink}} im Text, hängt das System den Bestätigungs-Link automatisch als eigenen Absatz an. {{.LinkGueltigBis}} ist das Ablaufdatum des Links aus der Einstellung „Bestellwesen“. {{.Mittel}} ist der Topf der Bestellung, „Lernmittelfreiheit“ oder „Schülerbücherei“. Fehlt er, ergänzt das System Betreff und Text automatisch um den Vermerk.',
 		platzhalter: [
 			'{{.Datum}}',
 			'{{.Kundennummer}}',

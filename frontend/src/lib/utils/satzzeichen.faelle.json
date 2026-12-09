@@ -53,7 +53,8 @@
 			"Plan (kmk.org/service/x)",
 			"Steht unter kmk.org/service/x bereit",
 			"Der Befehl steht im Betriebshandbuch (docs/DEPLOYMENT.md)",
-			"Vorher scripts/entferne_demo_daten.sql ausführen"
+			"Vorher scripts/entferne_demo_daten.sql ausführen",
+			"Kein Exemplar passt zu „{…}“"
 		],
 		"mit": [
 			"Notiz (optional)",
@@ -62,7 +63,8 @@
 			"Schüler/in",
 			"Klasse / Kurs",
 			"{…} / {…} erfasst",
-			"N/A"
+			"N/A",
+			"Kein Exemplar passt zu „{…}\""
 		]
 	}
 }

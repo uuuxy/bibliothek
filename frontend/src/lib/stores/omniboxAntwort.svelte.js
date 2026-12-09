@@ -67,7 +67,7 @@ export function erzeugeOmniboxAntwort({
 		const nachsatz = aktiv ? `Erneut scannen, um es an ${aktiv} auszuleihen` : '';
 		melde(
 			verbindeSaetze(
-				`„${daten.book?.titel ?? daten.geraet?.modellname}" war auf ${prevName} verbucht und wurde dort zurückgegeben`,
+				`„${daten.book?.titel ?? daten.geraet?.modellname}“ war auf ${prevName} verbucht und wurde dort zurückgegeben`,
 				nachsatz
 			),
 			'warning'
@@ -89,8 +89,8 @@ export function erzeugeOmniboxAntwort({
 			// In der Schnellrückgabe erscheint kein Konto: Die Meldung nennt, bei wem das Buch war.
 			melde(
 				leseSchnellrueckgabe() && daten.student
-					? `„${titel}" zurückgegeben, war bei ${leserMitKlasse(daten.student)}`
-					: `„${titel}" erfolgreich zurückgegeben`
+					? `„${titel}“ zurückgegeben, war bei ${leserMitKlasse(daten.student)}`
+					: `„${titel}“ erfolgreich zurückgegeben`
 			);
 		}
 		zeigeVormerkung(daten);
@@ -142,7 +142,7 @@ export function erzeugeOmniboxAntwort({
 		leuchteBildschirm(mitHinweis ? 'warning' : 'success');
 		spieleErfolgston('ausleihe');
 		leuchteRand(mitHinweis ? 'orange' : 'green');
-		melde(`„${daten.book?.titel ?? daten.geraet?.modellname}" ausgeliehen an ${vorname}`);
+		melde(`„${daten.book?.titel ?? daten.geraet?.modellname}“ ausgeliehen an ${vorname}`);
 		const freigabe = regalfreigabeSatz(daten);
 		if (freigabe) melde(`Hinweis: ${freigabe}`, 'warning');
 		// Das Exemplar war abgeschrieben und ist beim Scan zurückgeholt worden (die

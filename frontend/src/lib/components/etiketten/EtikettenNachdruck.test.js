@@ -23,7 +23,7 @@ describe('Fehlende Etiketten: die Liste kommt nicht', () => {
 		vi.mocked(snackbars.addToast).mockClear();
 	});
 
-	it('zeigt den Grund statt „Für alle Exemplare wurden Etiketten gedruckt" und lädt neu', async () => {
+	it('zeigt den Grund statt „Für alle Exemplare wurden Etiketten gedruckt“ und lädt neu', async () => {
 		vi.mocked(apiGet).mockRejectedValue(new Error('Die Datenbank antwortet nicht'));
 		render(EtikettenNachdruck);
 
@@ -79,7 +79,7 @@ describe('Fehlende Etiketten: der Leerzustand', () => {
 			target: { value: 'Mathe' }
 		});
 		expect(screen.queryByText(/passt zu/)).toBeNull();
-		expect(await screen.findByText(/Kein Exemplar ohne Etikett passt zu „Mathe"/)).toBeTruthy();
+		expect(await screen.findByText(/Kein Exemplar ohne Etikett passt zu „Mathe“/)).toBeTruthy();
 	});
 });
 

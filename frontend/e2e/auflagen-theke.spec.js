@@ -35,9 +35,9 @@ test('Theke: Hinweis, wenn eine Klasse gemischte Auflagen bekommt', async ({ pag
 
 		await scan.fill(`B-AUFN${s}`);
 		await scan.press('Enter');
-		await expect(page.getByText(`„E2E-Auflagen-Theke ${s}" ausgeliehen an Ben`)).toBeVisible();
+		await expect(page.getByText(`„E2E-Auflagen-Theke ${s}“ ausgeliehen an Ben`)).toBeVisible();
 		await expect(page.getByRole('status').filter({ hasText: 'andere Auflage' })).toHaveText(
-			`„E2E-Auflagen-Theke ${s}" ist 4. Aufl. · 2023, eine andere Auflage als in der 07B: 1 Kind hat 3. Aufl. · 2019`
+			`„E2E-Auflagen-Theke ${s}“ ist 4. Aufl. · 2023, eine andere Auflage als in der 07B: 1 Kind hat 3. Aufl. · 2019`
 		);
 	} finally {
 		seedSQL(`
@@ -96,30 +96,30 @@ test('Theke: Hinweise beim Bücherstapel stehen, bis das nächste Kind kommt', a
 		for (let i = 0; i < 5; i++) {
 			await ladeKind(i);
 			await scanne(`B-STP8-${i}${s}`);
-			await expect(page.getByText(`„${mathe8}" ausgeliehen an ${namen[i]}`)).toBeVisible();
+			await expect(page.getByText(`„${mathe8}“ ausgeliehen an ${namen[i]}`)).toBeVisible();
 		}
 		await expect(fremdZeile).toHaveCount(0);
 
 		// Fia bekommt Mathe 7: Mit ihr haben sechs von acht ihre Bücher, und keines hat Mathe 7.
 		await ladeKind(5);
 		await scanne(`B-STP7${s}`);
-		const fremd = `„${mathe7}" hat sonst niemand in der 08Q${nr}. 6 von 8 Kindern haben ihre Schulbücher schon.`;
+		const fremd = `„${mathe7}“ hat sonst niemand in der 08Q${nr}. 6 von 8 Kindern haben ihre Schulbücher schon.`;
 		await expect(fremdZeile).toHaveText(fremd);
 
 		// Der nächste Scan nimmt die Zeile nicht weg: Fia bekommt Mathe 8 wie alle.
 		await scanne(`B-STP8-5${s}`);
-		await expect(page.getByText(`„${mathe8}" ausgeliehen an Fia`)).toBeVisible();
+		await expect(page.getByText(`„${mathe8}“ ausgeliehen an Fia`)).toBeVisible();
 		await expect(fremdZeile).toHaveText(fremd);
 		await expect(doppeltZeile).toHaveCount(0);
 
 		// Ein zweites Mathe 8 bringt die zweite Zeile; die erste bleibt.
 		await scanne(`B-STP8-6${s}`);
-		await expect(doppeltZeile).toHaveText(`Fia hat „${mathe8}" jetzt zweimal`);
+		await expect(doppeltZeile).toHaveText(`Fia hat „${mathe8}“ jetzt zweimal`);
 		await expect(fremdZeile).toHaveText(fremd);
 
 		// Zurückgenommen (erneuter Scan): Die Zeile dieses Buchs fällt weg, die andere bleibt.
 		await scanne(`B-STP8-6${s}`);
-		await expect(page.getByText(`„${mathe8}" erfolgreich zurückgegeben`)).toBeVisible();
+		await expect(page.getByText(`„${mathe8}“ erfolgreich zurückgegeben`)).toBeVisible();
 		await expect(doppeltZeile).toHaveCount(0);
 		await expect(fremdZeile).toHaveText(fremd);
 

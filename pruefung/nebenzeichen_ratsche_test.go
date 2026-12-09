@@ -25,7 +25,9 @@ import (
 // frontend/src/lib/utils/satzzeichen.faelle.json).
 //
 // Regel: In keiner Zeichenkette unter internal/ steht eine Klammer außer um ein Kürzel oder eine
-// Quelle, kein Schrägstrich zwischen Wörtern und kein Gedankenstrich. Ein Platzhalter (%s, {{.Datum}}) zählt wie {…}
+// Quelle, kein Schrägstrich zwischen Wörtern und kein Gedankenstrich. Ein Zitat, das mit „ beginnt,
+// schließt mit “ und nicht mit dem geraden "; M3 regelt die Form nicht, das Programm setzt überall
+// die deutsche. Ein Platzhalter (%s, {{.Datum}}) zählt wie {…}
 // in der Oberfläche. Code bleibt außen vor: SQL, reguläre Ausdrücke, Routen, Kopfzeilen und
 // Medientypen, Zeitzonen, Rechte in der Form ROLLE/recht, der User-Agent der Katalogdienste und
 // Muster, mit denen der Server fremde Daten vergleicht (strings.HasPrefix). Ein Dateipfad ist
@@ -43,6 +45,7 @@ var (
 	nebenCode    = regexp.MustCompile(`^\.{0,2}/|^data:|https?://|^[^\s\p{Lu}]+$`)
 	nebenAdresse = regexp.MustCompile(`[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/[^\s()]*|(?:[\w-]+/)+[\w-]+\.[a-z]{2,4}\b`)
 	nebenZitat   = regexp.MustCompile(`„[^“]*“|"[^"]*"`)
+	nebenGerade  = regexp.MustCompile(`„[^“"]*"`)
 	nebenStrich  = regexp.MustCompile(`[\p{L}}]\s?/\s?[\p{L}{]`)
 	nebenCSS     = regexp.MustCompile(`^[a-z-]+: |^[a-z-]+\(|:not\(|^\([a-z-]+(?::| [<>])`)
 	nebenLeer    = regexp.MustCompile(`\s+`)
@@ -96,6 +99,9 @@ func nebenzeichen(roh string) []string {
 	ohneZitat := nebenAdresse.ReplaceAllString(nebenZitat.ReplaceAllString(t, "„…“"), "…")
 	if !nebenCode.MatchString(ohneZitat) && nebenStrich.MatchString(ohneZitat) {
 		funde = append(funde, "Schrägstrich")
+	}
+	for _, m := range nebenGerade.FindAllString(t, -1) {
+		funde = append(funde, "Anführungszeichen "+m)
 	}
 	// Der Gedankenstrich wie in satzzeichenVerstoss; die Oberfläche prüft ihn in verstoesse().
 	// Der kurze Strich ohne Leerzeichen bleibt, für einen fehlenden Wert („–“) und zwischen

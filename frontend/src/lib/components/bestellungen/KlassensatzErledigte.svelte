@@ -54,7 +54,7 @@
 						neben={[
 							r.angefordert_von,
 							r.erledigt_am,
-							r.erledigt_notiz && `Notiz: „${r.erledigt_notiz}"`
+							r.erledigt_notiz && `Notiz: „${r.erledigt_notiz}“`
 						]
 							.filter(Boolean)
 							.join(' · ')}

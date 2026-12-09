@@ -1,16 +1,16 @@
 // Ganze Sätze statt zusammengesetzter Teile: Die Satzzeichen prüft frontend-hygiene-satzzeichen.
 const SAETZE = {
 	geraetVerloren:
-		'Verlust oder Schaden gebucht, das Gerät steht in der Geräteverwaltung als verloren. Die Forderung steht unter „Gebühren & Schäden".',
+		'Verlust oder Schaden gebucht, das Gerät steht in der Geräteverwaltung als verloren. Die Forderung steht unter „Gebühren & Schäden“.',
 	geraetDefekt:
-		'Verlust oder Schaden gebucht, das Gerät steht in der Geräteverwaltung als defekt. Die Forderung steht unter „Gebühren & Schäden".',
+		'Verlust oder Schaden gebucht, das Gerät steht in der Geräteverwaltung als defekt. Die Forderung steht unter „Gebühren & Schäden“.',
 	geraetVerlorenKollegium:
 		'Verlust oder Schaden gebucht, das Gerät steht in der Geräteverwaltung als verloren. Eine Forderung entsteht bei einem Kollegen nicht.',
 	geraetDefektKollegium:
 		'Verlust oder Schaden gebucht, das Gerät steht in der Geräteverwaltung als defekt. Eine Forderung entsteht bei einem Kollegen nicht.',
 	buchKollegium:
 		'Verlust oder Schaden gebucht, das Exemplar ist ausgesondert. Eine Forderung entsteht bei einem Kollegen nicht.',
-	buch: 'Verlust oder Schaden gebucht. Die Forderung steht unter „Gebühren & Schäden"; der Bescheid ist ein eigener Schritt.'
+	buch: 'Verlust oder Schaden gebucht. Die Forderung steht unter „Gebühren & Schäden“; der Bescheid ist ein eigener Schritt.'
 };
 
 /**

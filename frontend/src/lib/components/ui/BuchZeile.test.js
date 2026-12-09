@@ -55,14 +55,14 @@ describe('BuchZeile: das Bild vorn', () => {
 describe('BuchZeile: der Text', () => {
 	it('nennt die Klasse zuerst und betont, danach den Nebentext und das Zitat', () => {
 		const s = zeile({ klasse: '8G3', neben: 'A. Beispiel · 01.12.2026', notiz: 'bitte bald' });
-		expect(s.text()).toContain('Klasse 8G3 · A. Beispiel · 01.12.2026 · „bitte bald"');
+		expect(s.text()).toContain('Klasse 8G3 · A. Beispiel · 01.12.2026 · „bitte bald“');
 		expect(s.getByText('Klasse 8G3').className).toContain('text-body-medium-emphasized');
 	});
 
 	it.each([
 		['ohne Klasse', { neben: 'A. Beispiel' }, 'A. Beispiel'],
 		['nur mit Klasse', { klasse: '8G3' }, 'Klasse 8G3'],
-		['nur mit Zitat', { klasse: '8G3', notiz: 'bitte bald' }, 'Klasse 8G3 · „bitte bald"']
+		['nur mit Zitat', { klasse: '8G3', notiz: 'bitte bald' }, 'Klasse 8G3 · „bitte bald“']
 	])('setzt %s keinen Trennpunkt ohne Nachbarn', (_, props, text) => {
 		const s = zeile(props);
 		const zweite = s.container.querySelector('p + p')?.textContent;

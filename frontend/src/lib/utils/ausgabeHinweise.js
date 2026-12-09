@@ -20,7 +20,7 @@ import { anzahlText } from './format.js';
  * @param {string} titel
  */
 export function klassenHinweisText(h, titel) {
-	return `„${titel}" hat sonst niemand in der ${h.klasse}. ${h.mit_buechern} von ${anzahlText(h.kinder, 'Kind', 'Kindern')} ${h.mit_buechern === 1 ? 'hat seine' : 'haben ihre'} Schulbücher schon.`;
+	return `„${titel}“ hat sonst niemand in der ${h.klasse}. ${h.mit_buechern} von ${anzahlText(h.kinder, 'Kind', 'Kindern')} ${h.mit_buechern === 1 ? 'hat seine' : 'haben ihre'} Schulbücher schon.`;
 }
 
 /**
@@ -29,7 +29,7 @@ export function klassenHinweisText(h, titel) {
  * @param {string} titel
  */
 export function doppeltHinweisText(vorname, titel) {
-	return `${vorname || 'Das Kind'} hat „${titel}" jetzt zweimal`;
+	return `${vorname || 'Das Kind'} hat „${titel}“ jetzt zweimal`;
 }
 
 /**

@@ -117,7 +117,7 @@ describe('Theke: Ausleihe', () => {
 		const neuLaden = await scanne(store, { type: 'ausleihe', book: { titel: 'Mathe 7' } });
 
 		expect(snackbars.addToast).toHaveBeenCalledTimes(1);
-		expect(snackbars.addToast).toHaveBeenCalledWith('„Mathe 7" ausgeliehen an Ida', 'success');
+		expect(snackbars.addToast).toHaveBeenCalledWith('„Mathe 7“ ausgeliehen an Ida', 'success');
 		expect(neuLaden).toHaveBeenCalledTimes(1);
 		expect(store.rueckmeldung.randLeuchten).toBe('green');
 		expect(spieleErfolgston).toHaveBeenCalledTimes(1);
@@ -153,7 +153,7 @@ describe('Theke: Ausleihe', () => {
 
 		await scanne(store, { type: 'ausleihe', geraet: { modellname: 'Tablet 9' } });
 
-		expect(snackbars.addToast).toHaveBeenCalledWith('„Tablet 9" ausgeliehen an Ida', 'success');
+		expect(snackbars.addToast).toHaveBeenCalledWith('„Tablet 9“ ausgeliehen an Ida', 'success');
 	});
 
 	// Ein Gerät hat kein `book`: Die Meldung der Fremdrückgabe nennt das Modell.
@@ -166,7 +166,7 @@ describe('Theke: Ausleihe', () => {
 			vorbesitzer: OLE
 		});
 		expect(snackbars.addToast).toHaveBeenCalledWith(
-			expect.stringContaining('„Tablet 9" war auf Ole Kern verbucht'),
+			expect.stringContaining('„Tablet 9“ war auf Ole Kern verbucht'),
 			'warning'
 		);
 		expect(store.rueckmeldung.randLeuchten).toBe('orange');

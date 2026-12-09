@@ -43,7 +43,7 @@
 	async function andersBestellt() {
 		const ja = await bestaetigen({
 			titel: 'Auf anderem Weg bestellt?',
-			text: 'Der Hinweis „Mail nicht versendet" wird entfernt. Danach lässt sich die Bestellung nicht mehr von hier aus senden.',
+			text: 'Der Hinweis „Mail nicht versendet“ wird entfernt. Danach lässt sich die Bestellung nicht mehr von hier aus senden.',
 			aktion: 'Hinweis entfernen',
 			gefaehrlich: true
 		});

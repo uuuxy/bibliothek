@@ -117,7 +117,7 @@
 				</ul>
 				<p class="mt-2">
 					{darfEintragen
-						? 'Einzutragen in den Einstellungen unter „Schadensersatz"'
+						? 'Einzutragen in den Einstellungen unter „Schadensersatz“'
 						: 'Eintragen braucht das Recht „Schule und Ausleihregeln einstellen“'}
 				</p>
 			</div>

@@ -95,7 +95,7 @@
 				return;
 			}
 			snackbars.addToast(
-				`„${gefunden.titel}" als neue Auflage zugeordnet und in den Warenkorb gelegt`,
+				`„${gefunden.titel}“ als neue Auflage zugeordnet und in den Warenkorb gelegt`,
 				'success'
 			);
 			onbestellt({ ...gefunden, id: gefunden.titel_id, ist_lernmittel: true });
@@ -115,7 +115,7 @@
 	{/snippet}
 	<div class="space-y-5 px-6 py-6 text-on-surface">
 		<p class="text-sm text-on-surface-variant">
-			Für „{zeile?.titel}" gibt es eine neue Auflage? Die ISBN der neuen Auflage eingeben oder
+			Für „{zeile?.titel}“ gibt es eine neue Auflage? Die ISBN der neuen Auflage eingeben oder
 			scannen. Sie wird als Auflage desselben Buchs zugeordnet und kommt in den Warenkorb.
 		</p>
 

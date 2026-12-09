@@ -81,7 +81,7 @@
 	<div class="rounded-xl border border-outline-variant py-10 text-center">
 		<p class="text-on-surface text-body-large-emphasized">Keine offenen Schadensersatz-Fälle</p>
 		<p class="mt-1 text-sm text-on-surface-variant">
-			Ein Fall beginnt in der Leserakte mit „Verlust oder Schaden melden" an der Ausleihzeile. Er
+			Ein Fall beginnt in der Leserakte mit „Verlust oder Schaden melden“ an der Ausleihzeile. Er
 			steht dann hier, bis der Bescheid erstellt, die Frist abgelaufen und der Fall übergeben ist.
 		</p>
 	</div>

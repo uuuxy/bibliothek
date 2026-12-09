@@ -52,7 +52,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'delete_students',
 				label: 'Leser löschen',
-				desc: 'Schüler und Kollegen in den Papierkorb verschieben, Papierkorb einsehen und Einträge wiederherstellen. Mit einem Kollegen fällt sein Zugang zu „Mein Portal"; hat er einen, nur zusammen mit „Benutzer & Rechte verwalten", ein Administrator-Konto nur als Administrator.'
+				desc: 'Schüler und Kollegen in den Papierkorb verschieben, Papierkorb einsehen und Einträge wiederherstellen. Mit einem Kollegen fällt sein Zugang zu „Mein Portal“; hat er einen, nur zusammen mit „Benutzer & Rechte verwalten“, ein Administrator-Konto nur als Administrator.'
 			},
 			{
 				key: 'import_students',
@@ -103,7 +103,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'inventory_scan',
 				label: 'Inventur durchführen',
-				desc: 'Laufende Inventur einsehen und Exemplare einscannen. Öffnet den Menüpunkt „Inventur".'
+				desc: 'Laufende Inventur einsehen und Exemplare einscannen. Öffnet den Menüpunkt „Inventur“.'
 			},
 			{
 				key: 'manage_inventory',

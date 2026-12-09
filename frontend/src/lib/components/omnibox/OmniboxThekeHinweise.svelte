@@ -60,8 +60,8 @@
 		<span>
 			Für {omniboxStore.aktiverLeser.vorname} liegt im Abholfach bereit, bitte direkt mitgeben:
 			{#each omniboxStore.abholbereit as v, i (i)}
-				{i > 0 ? ' · ' : ''}<strong class="font-medium">„{v.titel}"</strong>{v.bereitgestellt_bis
-					? ` (bis ${formatDatum(v.bereitgestellt_bis)})`
+				{i > 0 ? ' · ' : ''}<strong class="font-medium">„{v.titel}“</strong>{v.bereitgestellt_bis
+					? ` bis ${formatDatum(v.bereitgestellt_bis)}`
 					: ''}
 			{/each}
 		</span>

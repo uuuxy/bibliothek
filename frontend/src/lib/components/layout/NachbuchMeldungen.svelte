@@ -59,7 +59,7 @@
 	<div bind:this={inhalt} tabindex="-1" class="p-4 outline-none">
 		<p class="mb-3 text-sm text-on-surface-variant">
 			Hier steht, was beim Nachbuchen der ohne Netz gescannten Vorgänge anders lief als beim Scan
-			oder noch zu tun ist. „Erledigt" heißt: angesehen und in Ordnung gebracht.
+			oder noch zu tun ist. „Erledigt“ heißt: angesehen und in Ordnung gebracht.
 		</p>
 
 		<div class="mb-3">

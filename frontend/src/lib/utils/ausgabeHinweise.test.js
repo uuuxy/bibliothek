@@ -10,13 +10,13 @@ import {
 describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 	it('nennt beim fremden Buch Titel, Klasse und woran es gemessen ist', () => {
 		expect(klassenHinweisText({ klasse: '08G1', mit_buechern: 19, kinder: 28 }, 'Mathe 7')).toBe(
-			'„Mathe 7" hat sonst niemand in der 08G1. 19 von 28 Kindern haben ihre Schulbücher schon.'
+			'„Mathe 7“ hat sonst niemand in der 08G1. 19 von 28 Kindern haben ihre Schulbücher schon.'
 		);
 	});
 
-	it('nennt beim doppelten Buch das Kind, ohne Vornamen „Das Kind"', () => {
-		expect(doppeltHinweisText('Ida', 'Mathe 8')).toBe('Ida hat „Mathe 8" jetzt zweimal');
-		expect(doppeltHinweisText('', 'Mathe 8')).toBe('Das Kind hat „Mathe 8" jetzt zweimal');
+	it('nennt beim doppelten Buch das Kind, ohne Vornamen „Das Kind“', () => {
+		expect(doppeltHinweisText('Ida', 'Mathe 8')).toBe('Ida hat „Mathe 8“ jetzt zweimal');
+		expect(doppeltHinweisText('', 'Mathe 8')).toBe('Das Kind hat „Mathe 8“ jetzt zweimal');
 	});
 
 	it('liest die Hinweise einer Antwort in der Reihenfolge der Theke', () => {

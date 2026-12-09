@@ -89,7 +89,7 @@ describe('auflagenHinweisText', () => {
 				'Mathe 7'
 			)
 		).toBe(
-			'„Mathe 7" ist 4. Aufl. · 2023, eine andere Auflage als in der 07B: 12 Kinder haben 3. Aufl. · 2019, 1 Kind hat 2. Aufl. · 2015'
+			'„Mathe 7“ ist 4. Aufl. · 2023, eine andere Auflage als in der 07B: 12 Kinder haben 3. Aufl. · 2019, 1 Kind hat 2. Aufl. · 2015'
 		);
 	});
 
@@ -100,7 +100,7 @@ describe('auflagenHinweisText', () => {
 				'Mathe 7'
 			)
 		).toBe(
-			'„Mathe 7" ist Ausgabe 2023, eine andere Auflage als in der 07B: 3 Kinder haben Auflage ohne Angabe'
+			'„Mathe 7“ ist Ausgabe 2023, eine andere Auflage als in der 07B: 3 Kinder haben Auflage ohne Angabe'
 		);
 	});
 });

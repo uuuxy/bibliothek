@@ -29,7 +29,7 @@
 				Achtung: Exemplar nicht ins Regal stellen!
 			</p>
 			{#if omniboxStore.vormerkungHinweis.titel}
-				<p class="text-sm text-on-surface-variant mb-2">„{omniboxStore.vormerkungHinweis.titel}"</p>
+				<p class="text-sm text-on-surface-variant mb-2">„{omniboxStore.vormerkungHinweis.titel}“</p>
 			{/if}
 			{#if omniboxStore.vormerkungHinweis.user}
 				<p

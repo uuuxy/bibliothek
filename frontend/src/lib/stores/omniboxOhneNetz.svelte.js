@@ -143,7 +143,7 @@ export function erzeugeOmniboxOhneNetz({
 		leuchteBildschirm('warning');
 		spieleErfolgston();
 		melde(
-			`Ohne Netz gemerkt: Ausweis „${nummer}". Die folgenden Bücher werden ihm zugeordnet.`,
+			`Ohne Netz gemerkt: Ausweis „${nummer}“. Die folgenden Bücher werden ihm zugeordnet.`,
 			'warning'
 		);
 	}

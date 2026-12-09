@@ -62,7 +62,7 @@ test('Klassensatz-Reservierung "erledigen"', async ({ page }) => {
 		.locator('li')
 		.filter({ hasText: `Klasse k8b${s}` })
 		.filter({ hasText: 'Notiz:' });
-	await expect(bereitgestellt.getByText('Notiz: „24 von 25, eines fehlt noch"')).toBeVisible();
+	await expect(bereitgestellt.getByText('Notiz: „24 von 25, eines fehlt noch“')).toBeVisible();
 
 	// 8. Und der Abschlusszeitpunkt (Migration 089) steht in der Zeile.
 	await expect
@@ -102,7 +102,7 @@ test('Klassensatz: Bibliotheks-Notiz und Bereit-Status stehen im Portal der Lehr
 	await expect(page.getByText('Bereitgestellt', { exact: true })).toBeVisible();
 	await expect(page.getByText(`E2E Notizweg Buch ${s}`)).toBeVisible();
 	await expect(
-		page.getByText('Bibliothek: „Steht hinter der Theke, bitte bis Freitag"')
+		page.getByText('Bibliothek: „Steht hinter der Theke, bitte bis Freitag“')
 	).toBeVisible();
 });
 
