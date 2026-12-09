@@ -10,11 +10,12 @@ export const DRUCK_CENTER_REITER = [
 	{ id: 'labels', label: 'Buch-Etiketten', rechte: ['view_books', 'edit_books'] },
 	// GET /api/exemplare/etiketten-offen, POST /api/exemplare/etiketten-gedruckt
 	{ id: 'nachdruck', label: 'Fehlende Etiketten', rechte: ['edit_books'] },
-	// GET /api/ausweis-layout
-	{ id: 'ids', label: 'Ausweis-Design', rechte: ['view_students'] },
 	// GET /api/schueler?klasse=, POST /api/print/schueler-etiketten (beide view_students); das
-	// Wort „drucken" steht im Seitentitel, wie bei den Buch-Etiketten.
-	{ id: 'klassen', label: 'Ausweise je Klasse', rechte: ['view_students'] }
+	// Wort „drucken" steht im Seitentitel, wie bei den Buch-Etiketten. Gedruckt wird zu jedem
+	// Schuljahr, das Design einmal eingerichtet: Das Häufige steht vor dem Seltenen.
+	{ id: 'klassen', label: 'Ausweise je Klasse', rechte: ['view_students'] },
+	// GET /api/ausweis-layout
+	{ id: 'ids', label: 'Ausweis-Design', rechte: ['view_students'] }
 ];
 
 /**

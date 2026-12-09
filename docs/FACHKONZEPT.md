@@ -584,7 +584,7 @@ in der Gruppe der Ehemaligen (§3); das Mahnwesen kennt nur die Frist.
 ## 9. Druck-Center und Ausweise
 
 Das Druck-Center hat vier Reiter (`DruckCenter.svelte`): _Buch-Etiketten_, _Fehlende
-Etiketten_, _Ausweis-Design_ und _Ausweise je Klasse_.
+Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
 
 - **Buch-Etiketten:** PDF-Bögen mit Strichcode (Code 128) oder QR-Code für vorgestanzte
   Etikettenbögen, in den drei Rastern aus §7, mit Startposition für einen angebrochenen
