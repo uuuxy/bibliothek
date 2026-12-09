@@ -373,7 +373,7 @@ steht im Kopfkommentar der Datei.
 | `frontend-hygiene-farben.test.js` | Nur literale Klassen; eine zusammengesetzte Klasse, ein Farbwert in `style`, in einer `.css`-Datei oder in einem SVG-Attribut nicht. Die Farben der Ausweiskarte (`designer/kartenFarben.js`) sind Werte und nicht gemeint. |
 | `frontend-hygiene-icons.test.js` | Datei-granular; SVG in CSS und `data:`-URIs. Namen nur an `<Icon name="…">` und losen Werten `icon:`/`symbol:` (sonst prüft svelte-check den Typ `IconName`, wo er angegeben ist). Ob die Schrift jedes Icon zeichnet, folgt aus `.namen.txt`, nicht aus der Datei; Testdateien und `e2e/` nicht. Eine zu kleine Hülle nur am direkten HTML-Elternelement mit `size-`, `w-` oder `h-` aus der Skala. |
 | `frontend-hygiene-felder.test.js` | Nur literale `<input>`- und `<textarea>`-Tags; die gerenderte Höhe misst `control-hoehen.spec.js`. |
-| `frontend-hygiene-suchfelder.test.js` | Erkennung am Beschriftungstext („Such/Filter“): ein anderer Platzhalter rutscht durch. |
+| `frontend-hygiene-suchfelder.test.js` | Nur `<input>` und `ui/Feld` mit `type="search"` oder „Such/Filter“ in Platzhalter oder `aria-label`; ein Textfeld mit anderem Platzhalter, mit dem Wort nur im Etikett (`etikett="Schüler suchen"` an `ui/Feld`) oder mit Text aus einem Ausdruck nicht. |
 | `frontend-hygiene-reiter.test.js` | Nur `role="tab"` im Markup. |
 | `frontend-hygiene-cover.test.js` | Nur zwei Bezeichner (`coverKandidaten`, `coverSrc(`); eine Kopie unter anderem Namen. |
 | `frontend-hygiene-bauform.test.js` | Ob ein Schatten malt, ob `ring-*` Fokus ist, ob die Erhebung nur im `:hover` gilt; Klassen aus Variablen oder `clsx`. |

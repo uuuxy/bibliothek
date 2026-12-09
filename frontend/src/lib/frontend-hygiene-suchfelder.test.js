@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { srcRoot, sammleQuelldateien, relPfad } from './hygiene-quellen.js';
+import { srcRoot, sammleQuelldateien, relPfad, koepfe } from './hygiene-quellen.js';
 
 // Sechste Struktur-Invariante, gleiche Bauart wie die Farb- und Symbol-Ratschen:
 // Suchfelder kommen aus einem Bauteil, nicht aus der Zwischenablage.
@@ -18,20 +18,28 @@ import { srcRoot, sammleQuelldateien, relPfad } from './hygiene-quellen.js';
 //     Knöpfen und Auswahlfeldern und teilt deren Grundlinie.
 
 /**
- * Ein Feld gilt als Suchfeld, wenn sein Platzhalter oder aria-label nach Suchen oder
- * Filtern klingt — und es kein Ankreuzfeld, Datum oder Zahlenfeld ist.
+ * Ein <input> oder ui/Feld gilt als Suchfeld, wenn es `type="search"` trägt oder sein
+ * Platzhalter oder aria-label nach Suchen oder Filtern klingt — und es kein Ankreuzfeld, Datum
+ * oder Zahlenfeld ist.
  *
- * Bewusst am TEXT und nicht an `type="search"`: Genau die Hälfte der Fundstellen stand auf
- * `type="text"`, und eine Regel, die nur die halbe Menge sieht, meldet Erfolg, wo keiner
- * ist.
+ * Text und Typ, denn jedes allein sieht nur einen Teil: Die Hälfte der ersten Fundstellen stand
+ * auf `type="text"`, und ein Feld mit `type="search"` braucht kein Wort vom Suchen. ui/Feld zählt
+ * mit, weil das Suchfeld im Portal eines war und nur deshalb ungesehen blieb. Den Kopf liest
+ * koepfe() bis zu seinem „>“, auch hinter onclick={() => …}.
  *
  * Der erste Anlauf suchte nach der Silbe „uch" und fing damit drei Felder, die nichts mit
  * Suche zu tun haben: „Buch auswählen" (ein Ankreuzfeld), „z. B. BIB Jugendbuch" und
  * „braucht es dringend für Referat". Ein Detektor mit Fehltreffern ist schlimmer als
  * keiner — man gewöhnt sich an rote Meldungen und liest sie irgendwann nicht mehr.
  */
-const SUCH_INPUT =
-	/<input\b(?![^>]*type="(?:checkbox|radio|date|number|file|hidden|color|range)")[^>]*(?:placeholder|aria-label)="[^"]*(?:[Ss]uch|[Ff]ilter)[^"]*"[^>]*>/gs;
+const KEIN_TEXTFELD = /\btype="(?:checkbox|radio|date|number|file|hidden|color|range)"/;
+const SUCHTEXT = /\b(?:placeholder|aria-label)="[^"]*(?:[Ss]uch|[Ff]ilter)[^"]*"/;
+
+/** Die Köpfe der Suchfelder einer Quelle. @param {string} quelle */
+const suchfelder = (quelle) =>
+	['input', 'Feld']
+		.flatMap((tag) => koepfe(quelle, tag))
+		.filter((k) => !KEIN_TEXTFELD.test(k) && (/\btype="search"/.test(k) || SUCHTEXT.test(k)));
 
 // ── Ratsche ─────────────────────────────────────────────────────────────────
 // Diese Zahl darf NUR sinken. Wer eine Fundstelle auf ein Bauteil umstellt, trägt den
@@ -62,7 +70,7 @@ function zaehleProDatei() {
 		// Die Bauteile selbst enthalten naturgemäß ein solches <input>.
 		if (pfad.endsWith('ui/Suchpille.svelte') || pfad.endsWith('ui/Suchfeld.svelte')) continue;
 
-		const treffer = (readFileSync(f, 'utf8').match(SUCH_INPUT) ?? []).length;
+		const treffer = suchfelder(readFileSync(f, 'utf8')).length;
 		if (treffer > 0) out.push({ datei: pfad, treffer });
 	}
 	return out.sort((a, b) => b.treffer - a.treffer);
@@ -101,13 +109,13 @@ describe('Suchfeld-Hygiene', () => {
 		const trefferMuss = [
 			'<input type="search" placeholder="Schüler suchen …" />',
 			'<input type="text" aria-label="Klasse suchen" bind:value={q} />',
-			'<input\n\ttype="text"\n\tplaceholder="In 12 Titeln filtern …"\n/>' // mehrzeilig
+			'<input\n\ttype="text"\n\tplaceholder="In 12 Titeln filtern …"\n/>', // mehrzeilig
+			'<input oninput={(e) => (q = e.target.value)} placeholder="Schüler suchen" />',
+			'<Feld type="search" placeholder="Titel, ISBN, Autor oder Fach" bind:value={q} />',
+			'<Feld etikett="Klasse" placeholder="Klasse filtern" />'
 		];
 		for (const beispiel of trefferMuss) {
-			expect(
-				(beispiel.match(new RegExp(SUCH_INPUT.source, 'gis')) ?? []).length,
-				`nicht erkannt: ${beispiel}`
-			).toBe(1);
+			expect(suchfelder(beispiel).length, `nicht erkannt: ${beispiel}`).toBe(1);
 		}
 
 		// Die drei Fehltreffer des ersten Anlaufs stehen hier als feste Beispiele: Sie sollen
@@ -118,13 +126,13 @@ describe('Suchfeld-Hygiene', () => {
 			'<input type="checkbox" aria-label="Buch auswählen" />',
 			'<input type="text" placeholder="z. B. BIB Jugendbuch" />',
 			'<input type="text" placeholder="z.B. Braucht es dringend für Referat" />',
-			'<textarea placeholder="Notiz zur Suche"></textarea>' // kein <input>
+			'<textarea placeholder="Notiz zur Suche"></textarea>', // kein <input>
+			'<Feld type="text" etikett="Vorname" placeholder="z. B. Lena" />',
+			'<Feld type="date" etikett="Rückgabe" aria-label="Rückgabe suchen" />',
+			'<Feldgruppe placeholder="Suche" />' // ein anderes Bauteil
 		];
 		for (const beispiel of trefferDarfNicht) {
-			expect(
-				(beispiel.match(new RegExp(SUCH_INPUT.source, 'gis')) ?? []).length,
-				`fälschlich erkannt: ${beispiel}`
-			).toBe(0);
+			expect(suchfelder(beispiel).length, `fälschlich erkannt: ${beispiel}`).toBe(0);
 		}
 	});
 });
