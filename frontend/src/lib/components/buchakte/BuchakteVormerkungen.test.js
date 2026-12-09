@@ -334,6 +334,10 @@ describe('BuchakteVormerkungen: der Name', () => {
 		const name = screen.getByText('Ida Imker');
 		expect(name.closest('button')).toBeNull();
 		expect(name.classList.contains('text-primary')).toBe(false);
-		expect(name.classList.contains('text-on-surface')).toBe(true);
+		// Die Zelle erbt die Textfarbe von ui/Tabelle.
+		expect(
+			[...name.classList].filter((k) => /^text-(primary|on-|error|secondary|tertiary)/.test(k))
+		).toEqual([]);
+		expect(name.closest('table')?.classList.contains('text-on-surface')).toBe(true);
 	});
 });
