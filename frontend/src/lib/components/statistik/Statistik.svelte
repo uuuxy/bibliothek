@@ -135,8 +135,8 @@
 
 <!-- Renner und Ladenhüter sind Zeilen derselben Art: Cover, Titel, Autor; nur die letzte Spalte
      nennt etwas anderes. -->
-{#snippet titelTabelle(beschriftung, letzte, zeilen, wert)}
-	<Tabelle {beschriftung} sticky>
+{#snippet titelTabelle(name, letzte, zeilen, wert)}
+	<Tabelle beschriftung={name} sticky>
 		{@render spaltenKopf([{ label: 'Titel' }, { label: 'Autor' }, { label: letzte, right: true }])}
 		<tbody>
 			{#each zeilen as book (book.id)}
