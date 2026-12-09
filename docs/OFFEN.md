@@ -177,7 +177,7 @@ Nur, was kein Test leisten kann.
 - [ ] Oberfläche: Elf Pillen mit Text sind von Hand gebaut statt aus ui/StatusChip. (5.259)
 - [ ] Hinweise: 18 Hinweise direkt unter einer Überschrift haben mehr als einen Satz, fünf davon in
   Dialogen. (5.260)
-- [ ] Portal: Das Seitenblatt eines Schulbuchs setzt den Fokus weder beim Öffnen noch beim
+- [x] Portal: Das Seitenblatt eines Schulbuchs setzt den Fokus weder beim Öffnen noch beim
   Schließen. (5.261)
 - [ ] Medienkatalog: Der Hinweis „Neu laden zeigt ihn.“ nennt einen Knopf, den es dort nicht gibt.
   (5.262)
@@ -261,14 +261,6 @@ Seite für den Händler drei (`BestellBestaetigung`). Dazu `AdressabgleichEinste
 Offene Frage: Gilt „ein Satz“ auch für den Text in einem Dialog?
 
 Nächster Schritt: nach der Antwort kürzen. Sichtbar, also vorher Bilder.
-
-### 5.261 Seitenblatt ohne Fokus
-
-`ui/Seitenblatt.svelte` setzt den Fokus weder beim Öffnen noch beim Schließen. Es steht an einer
-Stelle, dem Blatt eines Schulbuchs im Portal (`portal/SchulbuchBlatt`).
-
-Nächster Schritt: M3 Side sheets, Accessibility, lesen; dann den Fokus wie `ui/Dialog` hinein und
-zurück an den Auslöser geben.
 
 ### 5.262 „Neu laden zeigt ihn.“ in der Katalogsuche
 
