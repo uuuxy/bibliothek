@@ -39,3 +39,38 @@ for (const [klasse, breite, soll] of /** @type {const} */ ([
 		}
 	});
 }
+
+// Den Rand setzt der Rahmen einmal (docs/sweeps.md, Layout, Spacing). Drei Reiter setzten ihn ein
+// zweites Mal; ihr Inhalt sprang beim Umschalten 24 px nach innen, die Nachbarreiter nicht.
+test('Der Inhalt eines Reiters beginnt an der Kante der Reiterleiste', async ({ page }) => {
+	await page.setViewportSize({ width: 1366, height: 900 });
+	await uiLogin(page);
+	/** @type {[string, string, (p: import('@playwright/test').Page) => import('@playwright/test').Locator][]} */
+	const faelle = [
+		[
+			'/bestellungen',
+			'Wareneingang',
+			(p) => p.getByRole('heading', { name: 'Wareneingang', exact: true }).locator('..')
+		],
+		[
+			'/system-logs',
+			'Theken-Auskunft',
+			(p) => p.getByRole('heading', { name: 'Wem gehörte dieses Buch?' })
+		],
+		[
+			'/medienkatalog',
+			'Titel-Verwaltung',
+			(p) => p.locator('#titelverwaltung-suchfeld').locator('..')
+		]
+	];
+	for (const [pfad, reiter, ziel] of faelle) {
+		await gehZu(page, pfad);
+		await page.getByRole('tab', { name: new RegExp(`^${reiter}`) }).click();
+		await expect(ziel(page)).toBeVisible();
+		const leiste = await page.getByRole('tablist').first().boundingBox();
+		const inhalt = await ziel(page).boundingBox();
+		expect
+			.soft(Math.round(inhalt?.x ?? -1), `${pfad} › ${reiter}`)
+			.toBe(Math.round(leiste?.x ?? -2));
+	}
+});

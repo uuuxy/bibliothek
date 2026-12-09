@@ -36,7 +36,7 @@
 				<VerwaltungsProtokoll />
 			</div>
 		{:else if aktiverReiter === 'thekenauskunft'}
-			<div class="animate-fade-in h-full p-6">
+			<div class="animate-fade-in h-full">
 				<ThekenAuskunft />
 			</div>
 		{/if}

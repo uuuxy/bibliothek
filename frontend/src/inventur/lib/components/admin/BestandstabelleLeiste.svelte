@@ -33,7 +33,7 @@
 	} = $props();
 </script>
 
-<div class="flex flex-col gap-4 border-b border-outline-variant px-4 py-4 md:px-6">
+<div class="flex flex-col gap-4 border-b border-outline-variant py-4">
 	<Suchpille
 		kamera
 		autofokus
