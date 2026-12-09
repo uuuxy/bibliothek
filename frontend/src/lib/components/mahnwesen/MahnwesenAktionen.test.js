@@ -122,12 +122,12 @@ describe('MahnwesenAktionen', () => {
 				darfBescheid: true,
 				darfMahnen: false
 			});
-			await fireEvent.click(r.getByRole('button', { name: 'Schadensersatz-Bescheid' }));
+			await fireEvent.click(r.getByRole('button', { name: 'Bescheid erstellen' }));
 			expect(onBescheid).toHaveBeenCalledWith('s1');
 
 			mahnwesenStore.gewaehlteKennungen.add('s2');
 			await tick();
-			expect(r.queryByRole('button', { name: 'Schadensersatz-Bescheid' })).toBeNull();
+			expect(r.queryByRole('button', { name: 'Bescheid erstellen' })).toBeNull();
 		} finally {
 			mahnwesenStore.waehleKeine();
 		}

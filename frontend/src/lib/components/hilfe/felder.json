@@ -192,7 +192,7 @@
 				"h": 4.32,
 				"ecke": "rechts"
 			},
-			"Barcodes drucken": {
+			"Etiketten drucken": {
 				"x": 68.13,
 				"y": 74.34,
 				"b": 29.55,
@@ -437,7 +437,7 @@
 				"h": 17.98,
 				"ecke": "unten"
 			},
-			"PDF-Bestellliste": {
+			"Als PDF": {
 				"x": 76.07,
 				"y": 2.25,
 				"b": 23.36,

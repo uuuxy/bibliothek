@@ -51,6 +51,6 @@ await t('planeinplanen', async () => {
 });
 await t('bedarf', async () => {
 	seedSQL(sechs);
-	const p = await seite('mitarbeit@schule.example', { b: 1180, h: 900, scale: 2 }); await geh(p, '/bestellungen', 1500); console.log('  Bedarf:', (await p.locator('section[aria-label=Bestellbedarf]').innerText()).replace(/\s+/g, ' ').slice(0, 200)); await karte(p, 'bedarf', { raum: p.locator('section[aria-label=Bestellbedarf]'), bis: p.locator('section[aria-label=Bestellbedarf] li').last(), ueber: { '… hinzufügen': p.locator('section[aria-label=Bestellbedarf] [data-hinzufuegen]').first(), 'Neue Auflage bestellen …': p.getByRole('button', { name: /^Weitere Aktionen zu/ }).first(), 'PDF-Bestellliste': p.getByRole('link', { name: 'PDF-Bestellliste' }), 'Weitere … anzeigen': null } }); await frei(p);
+	const p = await seite('mitarbeit@schule.example', { b: 1180, h: 900, scale: 2 }); await geh(p, '/bestellungen', 1500); console.log('  Bedarf:', (await p.locator('section[aria-label=Bestellbedarf]').innerText()).replace(/\s+/g, ' ').slice(0, 200)); await karte(p, 'bedarf', { raum: p.locator('section[aria-label=Bestellbedarf]'), bis: p.locator('section[aria-label=Bestellbedarf] li').last(), ueber: { '… hinzufügen': p.locator('section[aria-label=Bestellbedarf] [data-hinzufuegen]').first(), 'Neue Auflage bestellen …': p.getByRole('button', { name: /^Weitere Aktionen zu/ }).first(), 'Als PDF': p.getByRole('link', { name: 'Bestellliste als PDF' }), 'Weitere … anzeigen': null } }); await frei(p);
 });
 await browser.close();

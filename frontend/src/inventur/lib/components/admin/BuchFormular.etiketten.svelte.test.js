@@ -20,7 +20,7 @@ import { druckWarteschlange } from '../../../../lib/stores/druckWarteschlange.sv
 import BuchFormular from './BuchFormular.svelte';
 import { leeresBuchFormular } from './buchFormularRegeln.js';
 
-// „Barcodes drucken" in der Maske eines Titels druckt im Druck-Center, auf dem Bogen, der dort
+// „Etiketten drucken" in der Maske eines Titels druckt im Druck-Center, auf dem Bogen, der dort
 // gewählt ist, und über dieselbe Tür wie jedes andere Etikett (POST /api/print/labels).
 
 /** Rendert die Maske eines vorhandenen Titels und liefert den Knopf (oder null). */
@@ -39,7 +39,7 @@ function knopf() {
 		onCoverNeuHolen: () => {},
 		onAssignClass: () => {}
 	});
-	return screen.queryByRole('button', { name: 'Barcodes drucken' });
+	return screen.queryByRole('button', { name: 'Etiketten drucken' });
 }
 
 beforeEach(() => {
@@ -59,7 +59,7 @@ beforeEach(() => {
 	uiStore.requestedDruckCenterTab = null;
 });
 
-describe('Barcodes drucken in der Maske eines Titels', () => {
+describe('Etiketten drucken in der Maske eines Titels', () => {
 	it('öffnet das Druck-Center mit dem Titel und seinen Exemplaren', async () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
 		// Ein Auftrag, der noch in der Warteschlange liegt, ginge sonst statt des Titels auf den Bogen.

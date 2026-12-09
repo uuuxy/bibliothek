@@ -57,7 +57,7 @@
 		{/if}
 		<Button variant="secondary" onclick={laden} disabled={laedt} class="shrink-0">
 			<Icon name="refresh" class={laedt ? 'animate-spin' : ''} />
-			Neu laden
+			Aktualisieren
 		</Button>
 	</div>
 

@@ -107,7 +107,7 @@
 				variant="secondary"
 				onclick={() => dienst.ladePdf().catch((e) => snackbars.addToast(fehlertext(e), 'error'))}
 			>
-				<Icon name="print" />
+				<Icon name="download" />
 				Als PDF
 			</Button>
 		{/snippet}

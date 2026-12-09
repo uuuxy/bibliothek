@@ -22,8 +22,8 @@ await t('anmahnen', async () => {
 	await p.locator('div.fixed [role=status], div.fixed [role=alert]').filter({ hasText: /versendet|Klasse/ }).first().waitFor(); console.log('  Meldung:', await meldung(p)); await s.ende('Die Klassenleitung hat ihre Mail.'); await frei(p);
 });
 await t('bescheid', async () => {
-	const p = await seite('admin@schule.example', S1); await geh(p, '/mahnwesen'); const s = strecke(p, 'bescheid'); await box(p, 'Finn Fichte auswählen').click({ force: true }); await ruhe(p, 600); const k = p.getByRole('button', { name: 'Schadensersatz-Bescheid' });
-	await s.stand(1, k, 'Schadensersatz-Bescheid'); await k.click(); await ruhe(p, 1200); const d = p.getByRole('dialog'); const e8 = d.getByText('Englisch 8').first();
+	const p = await seite('admin@schule.example', S1); await geh(p, '/mahnwesen'); const s = strecke(p, 'bescheid'); await box(p, 'Finn Fichte auswählen').click({ force: true }); await ruhe(p, 600); const k = p.getByRole('button', { name: 'Bescheid erstellen' });
+	await s.stand(1, k, 'Bescheid erstellen'); await k.click(); await ruhe(p, 1200); const d = p.getByRole('dialog'); const e8 = d.getByText('Englisch 8').first();
 	await s.stand(2, e8.locator('xpath=ancestor::*[.//input[@type="checkbox"]][1]'), 'Bücher und Beträge prüfen', 'oben'); await s.stand(3, d.getByRole('textbox', { name: /frist/i }).last(), 'Zahlungsfrist prüfen', 'oben');
 	const b = d.getByRole('button', { name: 'Bescheid erstellen', exact: true }); await s.stand(4, b, 'Bescheid erstellen', 'oben'); await b.click(); const o = p.getByRole('button', { name: 'Brief öffnen' }); await o.waitFor();
 	console.log('  Meldung:', await meldung(p)); await s.stand(4, o, 'Brief öffnen', 'oben'); const [pop] = await Promise.all([p.waitForEvent('popup').catch(() => null), o.click()]); await ruhe(p, 900); console.log('  Fenster:', !!pop); await pop?.close().catch(() => {}); await s.ende('Der Brief öffnet sich zum Drucken.'); await frei(p);

@@ -42,10 +42,10 @@
 - Übergeben: Die Frist ist abgelaufen, der Fall geht an die Aufsicht. {manage_claims}
 * „Liste drucken“ und „Alle anmahnen“ gibt es in diesem Reiter nicht: Beide gehören zur Mahnliste.
 ! Kein Bescheid des Landes: Bücher der Schülerbücherei und Geräte bekommen keinen. Bezahlt wird in der Akte.
-## Schadensersatz-Bescheid erstellen | Mahnwesen › Kästchen › Schadensersatz-Bescheid | view_students+manage_claims
+## Schadensersatz-Bescheid erstellen | Mahnwesen › Kästchen › Bescheid erstellen | view_students+manage_claims
 ~ Bescheid, Brief, Rechnung an Eltern
 @ klick bescheid
-1. Wähl genau einen Schüler und klick auf „Schadensersatz-Bescheid“.
+1. Wähl genau einen Schüler und klick auf „Bescheid erstellen“.
 2. Prüf die Bücher und Beträge. Das Kästchen „in den Bescheid aufnehmen“ wählt eine Zeile ab, der Betrag lässt sich ändern.
 3. Prüf die Zahlungsfrist.
 4. Klick auf „Bescheid erstellen“, dann „Brief öffnen“.

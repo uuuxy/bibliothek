@@ -151,7 +151,7 @@
 								data-tip="Etiketten dieses Titels im Druck-Center drucken"
 							>
 								<Icon name="print" />
-								Barcodes drucken
+								Etiketten drucken
 							</Button>
 						{/if}
 						<Button

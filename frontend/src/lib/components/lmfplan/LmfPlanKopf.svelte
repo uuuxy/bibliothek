@@ -50,7 +50,7 @@
 		{#if !ladeFehler && !laedt}
 			<div class="flex items-center gap-2">
 				<Button variant="secondary" onclick={onpdf}>
-					<Icon name="print" />
+					<Icon name="download" />
 					Als PDF
 				</Button>
 				<Button

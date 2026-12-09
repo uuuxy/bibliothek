@@ -162,7 +162,7 @@
 	<!-- Download -->
 	<section class="space-y-3">
 		<Button href={downloadURL} disabled={!canDownload} target="_blank" rel="noopener">
-			<Icon name="print" />
+			<Icon name="download" />
 			Als PDF
 		</Button>
 		<p class="text-xs text-on-surface-variant">

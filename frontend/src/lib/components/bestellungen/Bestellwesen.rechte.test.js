@@ -75,7 +75,7 @@ describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
 		seiteMit(['view_orders']);
 
 		expect(await screen.findByText('Physik 8')).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'PDF-Bestellliste' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Bestellliste als PDF' })).toBeTruthy();
 		expect(screen.queryByRole('button', { name: /hinzufügen/ })).toBeNull();
 		expect(screen.queryByRole('button', { name: /Weitere Aktionen/ })).toBeNull();
 		expect(screen.queryByLabelText('Titel suchen & hinzufügen')).toBeNull();

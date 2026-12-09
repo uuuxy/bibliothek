@@ -86,7 +86,7 @@
 		     gefüllte Aktion (M3). -->
 		<Button variant="secondary" onclick={() => onBescheid(einzelnMarkiert)}>
 			<Icon name="description" />
-			Schadensersatz-Bescheid
+			Bescheid erstellen
 		</Button>
 	{/if}
 {:else}

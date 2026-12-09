@@ -115,4 +115,4 @@
 ## Fehler im Log | Einstellungen › Fehler im Log | manage_settings
 ~ Fehlermeldung, Absturz
 > Was in den letzten 24 Stunden schiefgegangen ist, mit Ursache.
-- Neu laden: Lädt neu.
+- Aktualisieren: Lädt die Liste neu.
