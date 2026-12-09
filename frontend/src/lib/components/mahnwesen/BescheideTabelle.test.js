@@ -211,4 +211,28 @@ describe('BescheideTabelle', () => {
 		expect(knopf.disabled).toBe(true);
 		bescheideStore.uebergibt = '';
 	});
+
+	// M3 Buttons: gefüllt „ideally for only one action on a page“; eine Aktion je Zeile ist
+	// umrandet wie „Nachdruck“ daneben.
+	it('setzt die Aktionen der Zeilen umrandet, nicht gefüllt', () => {
+		bescheideStore.ausstehend = [
+			{
+				schueler_id: 's1',
+				schueler_name: 'Mira Muster',
+				klasse: '07B',
+				anzahl: 1,
+				summe: 10,
+				seit: '2026-09-01T00:00:00Z',
+				land: true
+			}
+		];
+		bescheideStore.liste = [faellig];
+		const screen = render(BescheideTabelle, { darfSchreiben: true, onBescheid: vi.fn() });
+
+		for (const name of ['Bescheid erstellen', 'Übergeben']) {
+			const k = screen.getByRole('button', { name }).className;
+			expect(k).toContain('border-outline-variant');
+			expect(k).not.toContain('bg-primary');
+		}
+	});
 });

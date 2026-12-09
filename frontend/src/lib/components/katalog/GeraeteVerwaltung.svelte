@@ -90,7 +90,9 @@
 				bestätigt
 			</p>
 		</div>
-		{#if darfBearbeiten}
+		<!-- Bei offenem Formular ist dessen Knopf die eine gefüllte Aktion; ein Klick hier
+		     leerte außerdem still, was dort schon steht. -->
+		{#if darfBearbeiten && !formularOffen}
 			<Button variant="primary" onclick={oeffneAnlegen}>
 				<Icon name="add" />
 				Gerät anlegen

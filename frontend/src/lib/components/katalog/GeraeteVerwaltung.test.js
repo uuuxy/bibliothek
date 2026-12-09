@@ -67,6 +67,25 @@ describe('GeraeteVerwaltung: Speichern', () => {
 		await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(1));
 		await waitFor(() => expect(screen.queryByLabelText(/Modell/)).toBeNull());
 	});
+
+	// M3 Buttons: gefüllt „ideally for only one action on a page“. Bei offener Maske ist das ihr
+	// „Anlegen“; „Gerät anlegen“ kehrt nach „Abbrechen“ zurück.
+	it('zeigt bei offener Maske nur deren Knopf gefüllt', async () => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: true, json: async () => [] }));
+		const screen = render(GeraeteVerwaltung);
+		await screen.findByText('Noch keine Geräte erfasst');
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Gerät anlegen' }));
+		expect(screen.queryByRole('button', { name: 'Gerät anlegen' })).toBeNull();
+		const gefuellt = screen
+			.getAllByRole('button')
+			.filter((b) => b.classList.contains('bg-primary'));
+		expect(gefuellt.map((b) => b.textContent?.trim())).toEqual(['Anlegen']);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		expect(screen.getByRole('button', { name: 'Gerät anlegen' })).toBeTruthy();
+	});
 });
 
 // Beim Bearbeiten bleibt nur der Barcode gesperrt, er klebt am Gerät. Die Seriennummer lässt sich
