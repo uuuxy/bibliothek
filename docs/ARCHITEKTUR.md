@@ -1576,7 +1576,20 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   auf kein Etikett (`chk_exemplar_barcode_keine_lmf_nummer`). Nichts reicht über die Kante eines
   Etiketts (`TestBuchEtikett_NichtsReichtUeberSeineKante`).
 - **Die Vorschau im Druck-Center ist das Druck-PDF,** gezeichnet von pdf.js (`etiketten/pdfSeite.js`);
-  der Browser kennt die Maße der Etiketten nicht.
+  der Browser kennt die Maße der Etiketten nicht. pdf.js kommt in der üblichen Fassung, nicht aus
+  `legacy/`: Die FAQ von pdf.js nennt die übliche „intended for *the latest* browsers“ und
+  testet nur sie; die `legacy`-Fassung ist dieselbe Ausgabe, mit Babel übersetzt und um core-js
+  ergänzt (33 Bausteine im Worker), dort mit „Automated testing: None“. Die Vorschau braucht
+  deshalb einen aktuellen Browser, die Hilfe nennt ihn („Anmelden“): Chrome und Edge ab 147,
+  Firefox ab 144, Safari ab 26.2. Die Grenze setzen Aufrufe ohne Ausweichweg in pdfjs-dist 6.5.438,
+  Zahlen aus MDN (browser-compat-data): `Math.sumPrecise` (Chrome 147, Firefox 137, Safari 26.2),
+  `Map.prototype.getOrInsertComputed` (145, 144, 26.2), `Uint8Array.prototype.toHex`, `toBase64`
+  und `fromBase64` (140, 133, 18.2), `Promise.try` (128, 134, 18.2). Der Rest der Oberfläche
+  braucht weniger (Tailwind: Chrome 111, Firefox 128, Safari 16.4). In einem älteren Browser
+  scheitert nur die Vorschau („Vorschau nicht geladen“); Drucken geht, weil `zeigePdf` das PDF in
+  der Anzeige des Browsers öffnet. Die Abhilfe ist das Update des Browsers am Rechner. Handgriff
+  beim Update von pdfjs-dist: `build/pdf.mjs` und `build/pdf.worker.mjs` nach neu genutzten
+  Funktionen durchsuchen, bei MDN nachschlagen, die Zahlen hier und in der Hilfe nachziehen.
 - **Ein PDF geht im Tab auf, nicht in den Download-Ordner,** damit nichts auf dem Arbeitsplatz
   liegen bleibt: `zeigePdf` öffnet den Tab beim Klick, vor der Anfrage; blockiert der Browser ihn,
   geht keine Anfrage hinaus. Die Adresse im Speicher gibt `zeigePdf` erst frei, wenn der Tab zu ist,
