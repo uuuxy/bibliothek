@@ -441,7 +441,7 @@ steht im Kopfkommentar der Datei.
 | `kaestchen-mittig.spec.js` | Nur Leserdatei und Titel-Verwaltung; Kästchen außerhalb einer Tabellenzelle nicht. |
 | `kontrast.spec.js` | Text über Bildern, Verläufen, halbtransparenten Flächen (übersprungen, die Zahl steht in der Ausgabe); nur 5 Seiten. |
 | `feldbreite.spec.js` | Nur zwei Fenster, 1710 und 2560 px; Felder in Dialogen nicht. |
-| `abstaende.spec.js` | Nur den linken Rand der Arbeitsfläche auf drei Seiten je Fensterklasse; den rechten Rand, Seiten außerhalb der Anwendung und den Abstand zwischen zwei Bereichen nicht. |
+| `abstaende.spec.js` | Nur den linken Rand der Arbeitsfläche auf drei Seiten je Fensterklasse und den Beginn des Inhalts an der Kante der Reiterleiste in drei Reitern (Wareneingang, Theken-Auskunft, Titel-Verwaltung); den rechten Rand, Seiten außerhalb der Anwendung, die übrigen Reiter und den Abstand zwischen zwei Bereichen nicht. |
 | `erhebung.spec.js` | Schatten an `::before` und `::after`; Seiten und Zustände außer dem Dialog „Leser anlegen“ mit Kalender und Auswahlfeld und der Snackbar an der Theke; Ringe und Schatten nach innen zählen nicht als Erhebung. |
 | `zustaende.spec.js` | Fokusstopps nach den ersten 30 je Seite, Zustände hinter Dialogen und Menüs. Die Schicht nur an den ersten acht freien Knöpfen je Seite, nicht an Zeilen, Etiketten und Links mit `.m3-state`; die Welle an einem Knopf mit Zeiger und einem über die Tastatur. |
 | `ecken.spec.js` | Ecken an `::before` und `::after`; Seiten und Zustände außer dem geöffneten Dialog „Leser anlegen“ mit Kalender und Auswahlfeld. Ein Textfeld erkennt es am Rahmen der Eingabe oder der drei nächsten Vorfahren, eine Suchleiste an voller Rundung und 40 px Höhe. |

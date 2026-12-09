@@ -174,6 +174,16 @@ Nur, was kein Test leisten kann.
   gelöscht, nennt der Hinweis „liegt im Abholfach bereit“ das Buch weiter. (5.257)
 - [ ] Dialoge: Sieben Dialoge melden eine gescheiterte Aktion noch mit der Snackbar statt mit einem
   eigenen Dialog und „Erneut versuchen“. (5.258)
+- [ ] Oberfläche: Elf Pillen mit Text sind von Hand gebaut statt aus ui/StatusChip. (5.259)
+- [ ] Hinweise: 18 Hinweise direkt unter einer Überschrift haben mehr als einen Satz, fünf davon in
+  Dialogen. (5.260)
+- [ ] Portal: Das Seitenblatt eines Schulbuchs setzt den Fokus weder beim Öffnen noch beim
+  Schließen. (5.261)
+- [ ] Medienkatalog: Der Hinweis „Neu laden zeigt ihn.“ nennt einen Knopf, den es dort nicht gibt.
+  (5.262)
+- [ ] Ladekreis: 84 von 99 Ladekreisen sagen dem Screenreader nur „Lädt“, nicht was lädt. (5.263)
+- [ ] Buchakte › Vormerken: Die Schülersuche ist ein ui/Feld mit Knopf „Suchen“, kein
+  ui/Suchfeld. (5.264)
 
 ### Termin
 
@@ -257,6 +267,69 @@ auch nach einer Ablehnung) und Schaden melden (`SchadenMeldenDialog`, gemeldet i
 
 Nächster Schritt: auf `dialogAnfrage.scheitert` umstellen wie in 5.245. Sichtbar, also vorher
 Bilder.
+
+### 5.259 Pillen mit Text von Hand statt ui/StatusChip
+
+Elf Pillen mit Text sind von Hand gebaut (`rounded-full`, Container-Farbe, `px-2 py-0.5`):
+`portal/PortalTrefferkarte` (vier, Verfügbarkeit), `leser/LusdUmbenennungen` (drei, „sicher“ und
+„vermutlich“), `leser/AktiveLeserListe`, `portal/FachKarte` und `bestellungen/Warenkorb`
+(Stückzahlen) sowie `inventur/lib/components/admin/KlassensatzKlassenwahl` (gewählte Klasse mit
+Kreuz). Kreise ohne Text (`BuchKarteCover`, `BuchCoverUpload`, `HilfeStrecke`,
+`monitor/FolieLmfHeute`) sind keine Pillen.
+
+Nächster Schritt: je Stelle klären, ob ui/StatusChip passt; die gewählte Klasse mit Kreuz ist eher
+ein Eingabe-Chip (M3 Chips). Sichtbar, also vorher Bilder. Eine Ratsche nur mit Zählstand, ihr
+Detektor muss die Kreise ohne Text auslassen.
+
+### 5.260 Hinweise mit mehreren Sätzen unter einer Überschrift
+
+Die Hinweiszeile ist ein Satz unter der Überschrift (CLAUDE.md, Abschnitt 1); 05491210e kürzte
+acht. 18 Hinweise haben mehr als einen Satz. In Dialogen: `KontoLoeschenDialog`,
+`BestellMittelDialog`, `ExemplarEigentumDialog`, `SchadenMeldenDialog`, `BescheidDialog`. Auf der
+Seite für den Händler drei (`BestellBestaetigung`). Dazu `AdressabgleichEinstellungen`,
+`LitteraPaket`, `BestaetigungEtiketten`, `ErreichbarkeitKategorie`, `MailKategorie`,
+`SommerferienKategorie`, `LusdImport`, `SchuelerZusammenfuehren`, `Schuljahreswechsel` und
+`LeserGebuehrenKarte`.
+
+Offene Frage: Gilt „ein Satz“ auch für den Text in einem Dialog?
+
+Nächster Schritt: nach der Antwort kürzen. Sichtbar, also vorher Bilder.
+
+### 5.261 Seitenblatt ohne Fokus
+
+`ui/Seitenblatt.svelte` setzt den Fokus weder beim Öffnen noch beim Schließen. Es steht an einer
+Stelle, dem Blatt eines Schulbuchs im Portal (`portal/SchulbuchBlatt`).
+
+Nächster Schritt: M3 Side sheets, Accessibility, lesen; dann den Fokus wie `ui/Dialog` hinein und
+zurück an den Auslöser geben.
+
+### 5.262 „Neu laden zeigt ihn.“ in der Katalogsuche
+
+Findet die Katalogsuche ein Exemplar, dessen Titel in der Liste fehlt, sagt
+`hinweisOhneTreffer` (`inventur/lib/exemplarImKatalog.svelte.js`): „Neu laden zeigt ihn.“ Einen
+Knopf „Neu laden“ hat die Katalogsuche nicht. „Neu laden“ heißt im Programm der Knopf für eine neue
+Fassung (`layout/NeueFassung`), „Aktualisieren“ der, der eine Liste neu holt (Logbuch,
+Verwaltungsprotokoll, Fehler im Log, Mahnwesen; 45416872a).
+
+Nächster Schritt: klären, was die Person tun soll (Seite neu laden oder Liste neu holen), und den
+Satz danach benennen.
+
+### 5.263 Ladekreise ohne Etikett
+
+`ui/Ladekreis` trägt als Vorgabe das Etikett „Lädt“. 84 von 99 Ladekreisen behalten es; 15 sagen,
+was lädt („Signaturen laden“, „Schadensersatz lädt“). M3 Loading indicator, Accessibility:
+„Loading indicator labels should explain which items are loading“.
+
+Nächster Schritt: zählen, wie viele allein stehen (in einem Knopf sagt die Beschriftung, was
+läuft), und dort ein Etikett setzen. Nur für den Screenreader, am Bildschirm ändert sich nichts.
+
+### 5.264 Schülersuche beim Vormerken
+
+`buchakte/BuchakteVormerken.svelte` sucht Schüler über ein `ui/Feld` mit dem Etikett „Schüler
+suchen“ und einen Knopf „Suchen“, nicht über `ui/Suchfeld`. Die Suchfeld-Ratsche sieht das Wort
+im Etikett nicht (docs/sweeps.md, Landkarte).
+
+Nächster Schritt: klären, ob ui/Suchfeld hier passt. Sichtbar, also vorher Bilder.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 
