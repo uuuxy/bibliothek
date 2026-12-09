@@ -60,7 +60,7 @@
 			</div>
 		{:else}
 			<div class="flex items-center gap-3">
-				{#if darfBearbeiten}
+				{#if darfBearbeiten || darfLoeschen}
 					<Kaestchen
 						checked={gewaehlt}
 						onchange={onToggleSelect}

@@ -61,6 +61,23 @@ describe('Buchakte: markierte Exemplare löschen', () => {
 		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
 	});
 
+	// delete_books ist ein eigenes Recht: Wer nur löschen darf, löscht Markiertes gemeinsam, sieht
+	// aber Standort und Eigentum nicht, deren Türen edit_books verlangen.
+	it('lässt ohne edit_books markieren und gemeinsam löschen', async () => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['view_books', 'delete_books']
+		});
+		const exemplare = [{ id: 'e1', barcode_id: 'B-1', ist_verfuegbar: true, im_bestand: true }];
+		const screen = render(BuchakteExemplare, {
+			props: { exemplare, titel: { id: 't-1', title: 'Momo' }, ladeAlles: () => {} }
+		});
+		await fireEvent.click(screen.getByLabelText('Exemplar B-1 auswählen'));
+		expect(screen.getByRole('button', { name: 'Löschen' })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Standort ändern' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Eigentum ändern' })).toBeNull();
+	});
+
 	// Sonst blieb die Leiste stehen, und „Löschen“ fragte nach der internen Kennung des gelöschten.
 	it('ein einzeln gelöschtes Exemplar ist nicht mehr markiert', async () => {
 		const exemplare = ['e1', 'e3'].map((id) => ({
