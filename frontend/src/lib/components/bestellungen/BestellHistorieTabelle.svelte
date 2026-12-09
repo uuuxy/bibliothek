@@ -30,7 +30,9 @@
 	let { bestellungen, euro, datum, onOeffnen } = $props();
 </script>
 
-<div class="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
+<!-- Flach auf der Seite wie jede Liste: Ein Rahmen machte sie zur Karte (docs/ARCHITEKTUR.md,
+     Flächen und Form). -->
+<div class="overflow-x-auto">
 	<Tabelle beschriftung="Bestellhistorie">
 		<thead>
 			<tr>
