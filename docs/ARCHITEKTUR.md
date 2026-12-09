@@ -1932,7 +1932,7 @@ Schüler und Kollegium stehen in `leser` mit `art` (`schueler`, `lehrkraft`, `li
 vorher über die Klasse `lehrer` und teils doppelt in der Datei. Was wirklich Schüler meint, liest die
 Sicht; Preis ist die stille 404 (R3). `chk_leser_nur_schueler_werden_abgaenger` hält die Art eines
 Schülers fest. Fundstelle: `docs/schreibpfade_gegen_sicht_test.go`,
-`internal/db/sicht_schueler_vollstaendig_pg_test.go`, `internal/api/leser/leser_klasse_regel.go`.
+`internal/db/sicht_schueler_vollstaendig_pg_test.go`, `internal/api/leser/leser_angaben.go`.
 
 ### A11 — `kollegium` ist Grundzustand, keine Rolle
 

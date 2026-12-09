@@ -77,7 +77,7 @@ var dateienOhneTuer = []string{
 	"katalog/katalog.go",
 	"lernmittel/lernmittel.go",
 	"leser/leser.go",
-	"leser/leser_klasse_regel.go",
+	"leser/leser_angaben.go",
 	"mahnwesen/abgaenger_fenster.go",
 	"mahnwesen/mahnwesen.go",
 	"mahnwesen/mahnwesen_mail.go",
