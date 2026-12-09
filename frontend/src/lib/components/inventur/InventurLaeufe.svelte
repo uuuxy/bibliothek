@@ -83,7 +83,9 @@
 					</div>
 				</div>
 				<div class="flex items-center gap-2 shrink-0">
-					<Button size="sm" onclick={() => ablauf.setzeLaufFort(session)}>Fortsetzen</Button>
+					<Button variant="secondary" size="sm" onclick={() => ablauf.setzeLaufFort(session)}>
+						Fortsetzen
+					</Button>
 					{#if darfVerwalten}
 						<Button variant="secondary" size="sm" onclick={() => verwerfen(session)}>
 							Verwerfen

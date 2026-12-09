@@ -22,7 +22,7 @@ import { srcRoot, sammleQuelldateien, relPfad, ohneKommentare } from './hygiene-
  * @param {string} quelle
  */
 function knoepfe(quelle) {
-	/** @type {{ kopf: string, inhalt: string }[]} */
+	/** @type {{ start: number, kopf: string, inhalt: string }[]} */
 	const gefunden = [];
 	for (let start = quelle.indexOf('<Button'); start !== -1;) {
 		let i = start + '<Button'.length;
@@ -39,7 +39,7 @@ function knoepfe(quelle) {
 		}
 		const ende = quelle.indexOf('</Button>', i);
 		if (istKnopf && ende !== -1 && quelle[i - 1] !== '/') {
-			gefunden.push({ kopf: quelle.slice(start, i), inhalt: quelle.slice(i + 1, ende) });
+			gefunden.push({ start, kopf: quelle.slice(start, i), inhalt: quelle.slice(i + 1, ende) });
 		}
 		start = quelle.indexOf('<Button', i);
 	}
@@ -121,6 +121,45 @@ describe('Textknopf und Symbolknopf sind zwei Varianten', () => {
 		// Hieße eine Variante eines Tages anders, bliebe die Ratsche sonst still grün.
 		expect(fundstellen('ghost').length).toBeGreaterThan(0);
 		expect(fundstellen('symbol').length).toBeGreaterThan(0);
+	});
+});
+
+// M3, Buttons: „Since they have such strong emphasis, the filled style should be used sparingly,
+// ideally for only one action on a page.“ Die Aktion einer Zeile ist umrandet (BescheideTabelle).
+// Sieht nicht: einen Knopf in einem Bauteil oder Snippet, dessen Schleife anderswo steht, eine
+// Variante aus einem Ausdruck, zwei verschiedene gefüllte Knöpfe in einem Bereich.
+describe('Ein gefüllter Knopf steht nicht in jeder Zeile einer Liste', () => {
+	/** Von {#each} bis {:else} oder {/each}: was je Zeile dasteht. @param {string} quelle */
+	const zeilen = (quelle) => {
+		/** @type {number[][]} */
+		const bereiche = [];
+		/** @type {{ art: string, von: number }[]} */
+		const offen = [];
+		for (const m of quelle.matchAll(/\{([#:/])(\w+)/g)) {
+			const oben = offen.at(-1);
+			if (m[1] === '#') offen.push({ art: m[2], von: m.index });
+			else if (oben?.art === 'each' && oben.von >= 0 && (m[1] === '/' || m[2] === 'else')) {
+				bereiche.push([oben.von, m.index]);
+				oben.von = -1;
+			}
+			if (m[1] === '/') offen.pop();
+		}
+		return bereiche;
+	};
+	it('setzt keinen gefüllten Knopf in ein {#each}', () => {
+		const treffer = [];
+		for (const datei of sammleQuelldateien(srcRoot)) {
+			if (!datei.endsWith('.svelte')) continue;
+			const quelle = ohneKommentare(readFileSync(datei, 'utf8'));
+			const bereiche = zeilen(quelle);
+			for (const k of knoepfe(quelle)) {
+				const variante = k.kopf.match(/\bvariant=("[^"]*"|\{)/)?.[1] ?? '"primary"';
+				if (!['"primary"', '"danger-solid"'].includes(variante)) continue;
+				if (bereiche.some(([von, bis]) => k.start > von && k.start < bis))
+					treffer.push(`${relPfad(datei)}: ${k.inhalt.replace(/\s+/g, ' ').trim()}`);
+			}
+		}
+		expect(treffer, 'Gefüllter Knopf in jeder Zeile, bitte variant="secondary"').toEqual([]);
 	});
 });
 
