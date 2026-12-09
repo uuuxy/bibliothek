@@ -16,10 +16,11 @@ import (
 )
 
 // Die Türen, die aus „Medienkatalog bearbeiten“, „Ausleihen verlängern“, „Bestellungen
-// verwalten“, „Leser endgültig löschen“ und „Technik einstellen“ herausgelöst sind, öffnet nur ihr
-// eigenes Recht: Mit dem alten allein antworten sie 403 wegen des Rechts, mit dem neuen nicht. Die
-// Anfragen tragen einen leeren oder unlesbaren Rumpf; mit dem Recht scheitern die schreibenden an
-// der Prüfung des Inhalts (400) oder an der unbekannten Kennung (404), geschrieben wird nichts.
+// verwalten“, „Leser endgültig löschen“, „Technik einstellen“ und „Leser bearbeiten“ herausgelöst
+// sind, öffnet nur ihr eigenes Recht: Mit dem alten allein antworten sie 403 wegen des Rechts, mit
+// dem neuen nicht. Die Anfragen tragen einen leeren oder unlesbaren Rumpf, die Sperre einen ohne
+// Grund; mit dem Recht scheitern die schreibenden an der Prüfung des Inhalts (400) oder an der
+// unbekannten Kennung (404), geschrieben wird nichts.
 // Die Einstellungen öffnet jedes ihrer zwei Rechte, ein Feld nur seines.
 func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -95,6 +96,9 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodGet, "/api/einstellungen", "assign_class_teachers", "manage_school_settings", http.StatusOK, ""},
 		{http.MethodPut, "/api/einstellungen", "manage_settings", "manage_school_settings", http.StatusBadRequest, `{"frist_buch_tage": 0}`},
 		{http.MethodPut, "/api/einstellungen", "manage_school_settings", "manage_settings", http.StatusBadRequest, `{"sperre_minuten": -1}`},
+		{http.MethodPatch, "/api/admin/students/" + keineKennung + "/lock", "edit_students", "lock_students", http.StatusBadRequest, `{"is_locked": true}`},
+		{http.MethodPost, "/api/damage/report", "edit_students", "report_damage", http.StatusBadRequest, ""},
+		{http.MethodGet, "/api/buecher/exemplare/" + keineKennung + "/ersatzwert-vorschlag", "edit_students", "report_damage", http.StatusNotFound, ""},
 	}
 	for _, f := range faelle {
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, f.alt)

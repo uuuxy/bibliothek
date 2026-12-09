@@ -10,11 +10,11 @@
 	/** @type {{ onReload: () => void }} */
 	let { onReload } = $props();
 
-	// Beide Knöpfe folgen dem Recht ihrer Route (edit_students): override_block wirkt am
+	// Beide Knöpfe folgen dem Recht ihrer Route (lock_students): override_block wirkt am
 	// Server nur damit (internal/api/theke/eingabe.go) und PATCH …/lock verlangt es. Ohne das Recht verwürfe
 	// der Server den Klick, und der Dialog käme wieder. Sichtbarkeit = Recht, nicht Rolle
 	// (frontend-hygiene-rechte.test.js).
-	const darf = $derived(schuelerRechte(authStore.currentUser).bearbeiten);
+	const darf = $derived(schuelerRechte(authStore.currentUser).sperren);
 
 	// Das Merkmal des Servers entscheidet, was der Dialog anbietet:
 	// Eine Sperre am Leser — von Hand oder die der Ehemaligen — lässt sich nicht übergehen,
@@ -105,7 +105,7 @@
 				{/if}
 				{#if !darf}
 					<p class="text-sm text-on-surface-variant">
-						{amLeser ? 'Aufheben' : 'Übergehen'} braucht das Recht „Leser bearbeiten“
+						{amLeser ? 'Aufheben' : 'Übergehen'} braucht das Recht „Ausleihsperre setzen und aufheben“
 					</p>
 				{:else if amLeser}
 					<Button

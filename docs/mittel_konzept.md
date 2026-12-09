@@ -180,8 +180,8 @@ Erstellen schreibt der Bescheid seinen Betrag in die Forderung.
 | Bezahlt / Storno                                                                                      | unverändert (`/api/schadensfaelle/{id}/bezahlt`, `/storno`). Brief gilt als `erledigt`, wenn keine Position mehr offen ist (abgeleitet, nicht doppelt gespeichert).                                                                                                                                                                                                                                                                                      |
 | `GET /api/bescheide?status=`                                                                          | Liste für das Sekretariat. Gebaut ist nur `status=offen` (nicht übergeben), ohne Parameter alle; Frist abgelaufen, übergeben und „Rückgabe nach Übergabe" zeigt die Liste als Zustand je Bescheid, nicht als Filter.                                                                                                                                                                                                                                     |
 
-Recht: `edit_students` zum Erstellen und Übergeben, `view_students` zum Lesen
-(`internal/api/routen_leser.go`), kein eigenes Recht (4.7). PII-Stufe 3 → PII-Matrix + Antwort-Gate.
+Recht: `manage_claims` („Forderungen und Bescheide“) zum Erstellen und Übergeben, `view_students`
+zum Lesen (`internal/api/routen_leser.go`, 4.7). PII-Stufe 3 → PII-Matrix + Antwort-Gate.
 
 ### 4.4 Briefe: ein Renderer, zwei Varianten (`internal/pdf/bescheid.go`)
 

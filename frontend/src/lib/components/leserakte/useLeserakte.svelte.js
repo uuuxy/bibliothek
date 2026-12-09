@@ -193,7 +193,7 @@ export function useLeserakte() {
 			akte.is_manually_blocked = updated.is_manually_blocked;
 			akte.ist_gesperrt = updated.ist_gesperrt;
 			// Dann wie nach Bearbeiten und Foto neu laden: Den Sperrgrund trägt die Antwort auf das
-			// Sperren nicht (er steht hinter view_students, das Sperren hinter edit_students).
+			// Sperren nicht (er steht hinter view_students, das Sperren hinter lock_students).
 			ladeNeu();
 		}
 	}

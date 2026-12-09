@@ -31,7 +31,12 @@ var RechteVorgabe = []RechteEintrag{
 	// Admin
 	{"ADMIN", "perform_actions", true},
 	{"ADMIN", "view_students", true},
+	// „Leser bearbeiten“ ändert Stammdaten und Abgangsjahr. Sperre und Schadensmeldung gingen daraus
+	// hervor (sqlVererbeAbgespalteneRechte): Wer eine Adresse korrigieren darf, hebt damit keine Sperre
+	// auf und stellt keinem Schüler einen Schaden in Rechnung.
 	{"ADMIN", "edit_students", true},
+	{"ADMIN", "lock_students", true},
+	{"ADMIN", "report_damage", true},
 	{"ADMIN", "create_students", true},
 	{"ADMIN", "delete_students", true},
 	{"ADMIN", "import_students", true},
@@ -101,6 +106,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"LEITUNG", "perform_actions", true},
 	{"LEITUNG", "view_students", true},
 	{"LEITUNG", "edit_students", true},
+	{"LEITUNG", "lock_students", true},
+	{"LEITUNG", "report_damage", true},
 	{"LEITUNG", "create_students", true},
 	{"LEITUNG", "delete_students", true},
 	{"LEITUNG", "import_students", true},
@@ -138,6 +145,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"MITARBEITER", "perform_actions", true},
 	{"MITARBEITER", "view_students", true},
 	{"MITARBEITER", "edit_students", true},
+	{"MITARBEITER", "lock_students", true},
+	{"MITARBEITER", "report_damage", true},
 	{"MITARBEITER", "create_students", true},
 	{"MITARBEITER", "delete_students", true},
 	{"MITARBEITER", "import_students", true},
@@ -183,6 +192,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"KOLLEGIUM", "perform_actions", false},
 	{"KOLLEGIUM", "view_students", false},
 	{"KOLLEGIUM", "edit_students", false},
+	{"KOLLEGIUM", "lock_students", false},
+	{"KOLLEGIUM", "report_damage", false},
 	{"KOLLEGIUM", "create_students", false},
 	{"KOLLEGIUM", "delete_students", false},
 	{"KOLLEGIUM", "import_students", false},
@@ -221,6 +232,8 @@ var RechteVorgabe = []RechteEintrag{
 	{"HELFER", "perform_actions", true},
 	{"HELFER", "view_students", false},
 	{"HELFER", "edit_students", false},
+	{"HELFER", "lock_students", false},
+	{"HELFER", "report_damage", false},
 	{"HELFER", "create_students", false},
 	{"HELFER", "delete_students", false},
 	{"HELFER", "import_students", false},
@@ -284,6 +297,8 @@ var RechteOptional = mitLeitungAlsStartwert(map[string]bool{
 	// nehmen kann; tut er es, ist das eine Entscheidung und keine Abweichung.
 	"MITARBEITER/send_dunning":    true,
 	"MITARBEITER/manage_claims":   true,
+	"MITARBEITER/lock_students":   true,
+	"MITARBEITER/report_damage":   true,
 	"MITARBEITER/extend_loans":    true,
 	"MITARBEITER/handle_requests": true,
 	// LMF-Plan, Systematik, Listenimport und „Mein Portal“ sind ab Werk zu; gibt der Admin sie
@@ -311,58 +326,6 @@ func mitLeitungAlsStartwert(m map[string]bool) map[string]bool {
 	}
 	return m
 }
-
-// sqlVererbeAufgeteilteRechte gibt manage_settings und manage_students_admin den Wert, den die
-// Rolle für manage_users hat, bevor die Vorgabe fehlende Zeilen auffüllt. Beide gingen aus
-// manage_users hervor; ohne das Erbe verlöre eine Rolle, die es hatte, beim Update still
-// Einstellungen, Versetzung, Auskunft und Papierkorb. Steht die Zeile schon, geschieht nichts.
-const sqlVererbeAufgeteilteRechte = `
-	INSERT INTO role_permissions (role, permission, allowed)
-	SELECT rp.role, neu.permission, rp.allowed
-	FROM role_permissions rp
-	CROSS JOIN (VALUES ('manage_settings'), ('manage_students_admin')) AS neu(permission)
-	WHERE rp.permission = 'manage_users'
-	ON CONFLICT (role, permission) DO NOTHING
-`
-
-// sqlVererbeZusammenfuehren gibt merge_students den Wert von manage_students_admin, aus dem das
-// Recht hervorging: Eine Anlage, die das Sonderrecht ans Sekretariat abgegeben hat, behält so
-// den Knopf zum Zusammenführen zweier Datensätze.
-const sqlVererbeZusammenfuehren = `
-	INSERT INTO role_permissions (role, permission, allowed)
-	SELECT rp.role, 'merge_students', rp.allowed
-	FROM role_permissions rp
-	WHERE rp.permission = 'manage_students_admin'
-	ON CONFLICT (role, permission) DO NOTHING
-`
-
-// sqlVererbeAbgespalteneRechte gibt den Rechten, die aus breiteren hervorgingen, je Rolle den
-// Wert ihres Ursprungs. So behält eine Rolle beim Update, was sie konnte, und bekommt nichts
-// dazu, was der Admin ihr genommen hatte.
-const sqlVererbeAbgespalteneRechte = `
-	INSERT INTO role_permissions (role, permission, allowed)
-	SELECT rp.role, neu.permission, rp.allowed
-	FROM role_permissions rp
-	JOIN (VALUES ('send_dunning', 'create_orders'), ('manage_claims', 'edit_students'),
-		('extend_loans', 'edit_books'), ('promote_students', 'manage_students_admin'),
-		('disclose_student_data', 'manage_students_admin'), ('manage_school_settings', 'manage_settings'),
-		('assign_class_teachers', 'manage_settings')) AS neu(permission, ursprung) ON rp.permission = neu.ursprung
-	ON CONFLICT (role, permission) DO NOTHING
-`
-
-// sqlVererbeOhneMitarbeiter gibt den Rechten, die aus edit_books oder create_orders hervorgingen,
-// je Rolle den Wert ihres Ursprungs, außer den Mitarbeitern: Ihre Zeile kommt aus RechteVorgabe,
-// bei den drei aus edit_books mit false (der Admin gibt sie), bei handle_requests mit true.
-const sqlVererbeOhneMitarbeiter = `
-	INSERT INTO role_permissions (role, permission, allowed)
-	SELECT rp.role, neu.permission, rp.allowed
-	FROM role_permissions rp
-	JOIN (VALUES ('edit_lmf_plan', 'edit_books'), ('edit_systematik', 'edit_books'),
-		('import_export_books', 'edit_books'), ('handle_requests', 'create_orders'))
-		AS neu(permission, ursprung) ON rp.permission = neu.ursprung
-	WHERE rp.role <> 'MITARBEITER'
-	ON CONFLICT (role, permission) DO NOTHING
-`
 
 // SchreibeRechteVorgabe schreibt die Zeilen aus RechteVorgabe, die in role_permissions fehlen;
 // bestehende fasst sie nicht an. Vorher erben die abgespaltenen Rechte den Wert des Rechts, aus

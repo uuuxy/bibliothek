@@ -89,7 +89,7 @@
 				{onDeselect}
 				{leftActions}
 				{offen}
-				onLock={rechte.bearbeiten ? () => (st.sperreOffen = true) : undefined}
+				onLock={rechte.sperren ? () => (st.sperreOffen = true) : undefined}
 				onEdit={rechte.bearbeiten ? () => (st.bearbeitenOffen = true) : undefined}
 			/>
 
@@ -123,7 +123,7 @@
 							bind:vormerkungen={st.vormerkungen}
 							fehlendeListen={st.fehlendeListen.filter((l) => l.name === 'Vormerkungen')}
 							{onReturnClick}
-							onDamageClick={rechte.bearbeiten ? st.oeffneSchaden : undefined}
+							onDamageClick={rechte.schadenMelden ? st.oeffneSchaden : undefined}
 							onChanged={() => st.ladeNeu()}
 							{rightTop}
 						/>

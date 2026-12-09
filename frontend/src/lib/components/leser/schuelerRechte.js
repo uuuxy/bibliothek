@@ -8,7 +8,7 @@ import { hatRecht } from '../../menue.js';
 
 /**
  * @param {any} user  authStore.currentUser
- * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, forderungen: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
+ * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, sperren: boolean, schadenMelden: boolean, forderungen: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
  */
 export function schuelerRechte(user) {
 	return {
@@ -16,8 +16,13 @@ export function schuelerRechte(user) {
 		einsehen: hatRecht(user, 'view_students'),
 		// POST /api/schueler
 		anlegen: hatRecht(user, 'create_students'),
-		// Stammdaten, Abgangsjahr, Sperre, Schadensmeldung (PATCH /api/schueler/{id}, …)
+		// Stammdaten und Abgangsjahr (PATCH /api/schueler/{id})
 		bearbeiten: hatRecht(user, 'edit_students'),
+		// Sperren und Aufheben (PATCH /api/admin/students/{id}/lock), an der Theke auch das
+		// einmalige Übergehen eines Hinweises (override_block)
+		sperren: hatRecht(user, 'lock_students'),
+		// Verlust oder Schaden melden (POST /api/damage/report, GET …/ersatzwert-vorschlag)
+		schadenMelden: hatRecht(user, 'report_damage'),
 		// Forderungen als bezahlt buchen oder stornieren (POST /api/schadensfaelle/{id}/…)
 		forderungen: hatRecht(user, 'manage_claims'),
 		// Papierkorb: DELETE /api/schueler/{id}, GET …/deleted, POST …/restore

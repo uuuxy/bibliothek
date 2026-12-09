@@ -76,7 +76,7 @@
 ! Das Rückgabedatum liegt vor dem Tag der Ausleihe: Wähl ein späteres Datum.
 * Es gilt genau der Tag, den du einträgst. Wochenenden und Ferien prüft das Programm hier nicht.
 * Zeigst du auf das Datum, steht da „Geliehen am …“, bei einem überfälligen Buch „Überfällig, geliehen am …“.
-## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | view_students+edit_students
+## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | view_students+report_damage
 ~ Buch verloren, Buch kaputt, Wasserschaden, beschädigt, Ersatz
 @ klick schaden
 1. Klick an der Buchzeile auf das rote Dreieck („Verlust oder Schaden melden“).
@@ -129,10 +129,10 @@
 1. Scanne das Buch. Kommt das Fenster „Ausleihe blockiert“, lies den Grund.
 2. Soll der Leser das Buch bekommen, klick auf „Sperre aufheben“. Sonst auf „Abbrechen“.
 3. Unten steht: „… ausgeliehen an …“.
-- Sperre aufheben: Steht da, wenn der Leser von Hand gesperrt ist. Die Sperre ist danach ganz weg. {edit_students}
-- Einmalig ignorieren: Steht da bei einer offenen Forderung oder überfälligen Büchern. Es gilt nur für dieses Buch, beim nächsten fragt das Fenster wieder. {edit_students} [bild fenster-forderung]
+- Sperre aufheben: Steht da, wenn der Leser von Hand gesperrt ist. Die Sperre ist danach ganz weg. {lock_students}
+- Einmalig ignorieren: Steht da bei einer offenen Forderung oder überfälligen Büchern. Es gilt nur für dieses Buch, beim nächsten fragt das Fenster wieder. {lock_students} [bild fenster-forderung]
 - Abbrechen: Es wird nichts ausgeliehen.
-! Du siehst nur „Abbrechen“: Dir fehlt das Recht „Leser bearbeiten“. Frag die Bibliotheksleitung. [bild fenster-helfer]
+! Du siehst nur „Abbrechen“: Dir fehlt das Recht „Ausleihsperre setzen und aufheben“. Frag die Bibliotheksleitung. [bild fenster-helfer]
 * Zurückgeben geht immer. Ein Schulbuch geht trotz offener Forderung hinaus, nur eine Sperre von Hand hält es an.
 * Überfällige Bücher sperren von selbst. Ab wie vielen Büchern und nach wie vielen Tagen, steht unter Einstellungen › Mahnwesen. Sind sie zurück, ist die Sperre weg.
 ## Die Warnzeilen bei Schulbüchern | Ausleihe | perform_actions

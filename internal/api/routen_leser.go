@@ -17,11 +17,13 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	// der Ausweis-Stapeldruck: Es ist derselbe Vorgang mit anderem Papier, und die
 	// Angaben darauf stehen ohnehin schon in der Liste, aus der markiert wurde.
 	mux.Handle("POST /api/print/schueler-etiketten", s.verlangeRecht("view_students")(s.druck().SchuelerEtiketten(leserAbfragen)))
-	// Ändern und Sperren hängen an edit_students, nicht an create_students: Stammdaten pflegen
-	// ist nicht dasselbe wie jemanden neu anlegen. Beide Rechte haben ab Werk dieselben Rollen
-	// (Admin, Leitung und Mitarbeiter ja, Kollegium und Helfer nein; internal/db/rechte_vorgabe.go).
+	// Ändern hängt an edit_students, nicht an create_students: Stammdaten pflegen ist nicht dasselbe
+	// wie jemanden neu anlegen. Sperren und Aufheben hängen an lock_students, das aus edit_students
+	// hervorging: Wer eine Adresse korrigieren darf, hebt damit keine Sperre auf. Ab Werk haben alle
+	// drei Rechte dieselben Rollen (Admin, Leitung und Mitarbeiter ja, Kollegium und Helfer nein;
+	// internal/db/rechte_vorgabe.go).
 	mux.Handle("PATCH /api/schueler/{id}", s.verlangeRecht("edit_students")(s.leser().LeserAendern(protokollAbfragen)))
-	mux.Handle("PATCH /api/admin/students/{id}/lock", s.verlangeRecht("edit_students")(s.leser().LeserSperren(protokollAbfragen)))
+	mux.Handle("PATCH /api/admin/students/{id}/lock", s.verlangeRecht("lock_students")(s.leser().LeserSperren(protokollAbfragen)))
 	mux.Handle("DELETE /api/schueler/{id}", s.verlangeRecht("delete_students")(s.leser().LeserLoeschen(leserAbfragen)))
 	// Die angekreuzten Ehemaligen auf einmal, mit denselben Regeln; ihre Bücher als Verlust nur
 	// mit „Leser endgültig löschen“ (die Tür prüft es selbst, wenn der Auftrag es verlangt).
@@ -90,7 +92,8 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 
 	// Schäden
 	schadensAbfragen := repository.NewSchadensAbfragen(s.DB.Pool)
-	mux.Handle("POST /api/damage/report", s.verlangeRecht("edit_students")(s.schaden().SchadenMelden(schadensAbfragen)))
+	// Einen Schaden melden legt eine Forderung an; das Recht ging aus edit_students hervor.
+	mux.Handle("POST /api/damage/report", s.verlangeRecht("report_damage")(s.schaden().SchadenMelden(schadensAbfragen)))
 	// Gebühren-Erledigung: Lesen wie die Akte (view_students), Erledigen mit manage_claims; die
 	// Begründung steht im Kopf von internal/api/schaden/forderung_erledigen.go.
 	mux.Handle("GET /api/schueler/{id}/schadensfaelle", s.verlangeRecht("view_students")(s.schaden().SchadensfaelleDesSchuelers(schadensAbfragen)))
@@ -100,12 +103,12 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	// Rechte wie beim Erledigen der Forderungen: lesen mit view_students (die Akte zeigt die
 	// Briefe eines Schülers, die Arbeitsliste die offenen), schreiben mit manage_claims; wer eine
 	// Forderung stornieren darf, schreibt auch den Brief dazu. Das Recht erbt seine Halter von
-	// edit_students (internal/db/rechte_vorgabe.go), ab Werk hat es also, wer es vorher hatte.
+	// edit_students (internal/db/rechte_vererbung.go), ab Werk hat es also, wer es vorher hatte.
 	bescheidAbfragen := repository.NewBescheidAbfragen(s.DB.Pool)
 	mux.Handle("GET /api/schueler/{id}/bescheid-vorschlag", s.verlangeRecht("manage_claims")(s.schaden().BescheidVorschlag(bescheidAbfragen)))
 	// Der Vorschlag für den Betrag im Dialog zum Melden: dasselbe Recht wie das Melden selbst;
 	// wer die Forderung anlegen darf, darf auch den Vorschlag dafür sehen.
-	mux.Handle("GET /api/buecher/exemplare/{id}/ersatzwert-vorschlag", s.verlangeRecht("edit_students")(s.schaden().ErsatzwertVorschlag(bescheidAbfragen)))
+	mux.Handle("GET /api/buecher/exemplare/{id}/ersatzwert-vorschlag", s.verlangeRecht("report_damage")(s.schaden().ErsatzwertVorschlag(bescheidAbfragen)))
 	mux.Handle("GET /api/schueler/{id}/bescheide", s.verlangeRecht("view_students")(s.schaden().BescheideDesSchuelers(bescheidAbfragen)))
 	mux.Handle("POST /api/schueler/{id}/bescheide", s.verlangeRecht("manage_claims")(s.schaden().BescheidErstellen(bescheidAbfragen)))
 	mux.Handle("GET /api/bescheide", s.verlangeRecht("view_students")(s.schaden().Bescheide(bescheidAbfragen)))

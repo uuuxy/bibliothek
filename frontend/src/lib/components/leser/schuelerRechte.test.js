@@ -73,3 +73,17 @@ describe('forderungen', () => {
 		expect(schuelerRechte(mitForderungen).forderungen).toBe(true);
 	});
 });
+
+// Sperren und Schaden melden haben je ein eigenes Recht, getrennt vom Bearbeiten der Stammdaten
+// (PATCH …/lock, POST /api/damage/report): Wer eine Adresse korrigiert, hebt damit keine Sperre auf.
+describe('sperren und schadenMelden', () => {
+	it('folgen lock_students und report_damage, nicht edit_students', () => {
+		const nurBearbeiten = { rolle: 'mitarbeiter', permissions: ['view_students', 'edit_students'] };
+		expect(schuelerRechte(nurBearbeiten).sperren).toBe(false);
+		expect(schuelerRechte(nurBearbeiten).schadenMelden).toBe(false);
+		const mitBeiden = { rolle: 'mitarbeiter', permissions: ['lock_students', 'report_damage'] };
+		expect(schuelerRechte(mitBeiden).sperren).toBe(true);
+		expect(schuelerRechte(mitBeiden).schadenMelden).toBe(true);
+		expect(schuelerRechte(mitBeiden).bearbeiten).toBe(false);
+	});
+});

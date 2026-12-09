@@ -80,8 +80,8 @@ Das System unterscheidet zwischen verschiedenen Medien und Leihertypen:
 
 - **Ausleihlimit:** Es gibt ein konfigurierbares Maximum an gleichzeitigen Ausleihen pro Schüler (LMF-Bücher ausgenommen). Geräte zählen nicht mit: Ein Gerät kann immer ausgeliehen werden; eine Sperre am Leser hält es wie beim Buch auf.
 - **Sperren: ein Prüfweg für Buch, Gerät und Nachbuchen** (entschieden am 24.09.2026, `pruefeAusleihSperren` in `internal/service/ausleih_sperren.go`). Die Regel richtet sich danach, wer gesperrt hat:
-  - **Sperre am Leser** — von Hand (Akte → „Schüler sperren", Begründung Pflicht) oder vom Programm für Ehemalige (Versetzung, LUSD-Import). An der Theke geht dann nur die Rückgabe. Aufgehoben wird sie in der Akte oder im Sperr-Dialog der Theke („Sperre aufheben"), beides mit dem Recht `edit_students` über dieselbe Tür (`PATCH /api/admin/students/{id}/lock`); Aufheben nimmt beide Sperren weg.
-  - **Hinweise** — eine unbezahlte Forderung, gleich aus welchem Topf (ein Konto je Leser), und die Überfällig-Automatik: ab `UeberfaelligSperreAbMedien` Medien, die länger als `UeberfaelligKarenzTage` überfällig sind. Wer das Recht „Leser bearbeiten“ hat, übergeht sie einmalig („Einmalig ignorieren", `override_block`).
+  - **Sperre am Leser** — von Hand (Akte → „Schüler sperren", Begründung Pflicht) oder vom Programm für Ehemalige (Versetzung, LUSD-Import). An der Theke geht dann nur die Rückgabe. Aufgehoben wird sie in der Akte oder im Sperr-Dialog der Theke („Sperre aufheben"), beides mit dem Recht „Ausleihsperre setzen und aufheben“ (`lock_students`) über dieselbe Tür (`PATCH /api/admin/students/{id}/lock`); Aufheben nimmt beide Sperren weg.
+  - **Hinweise** — eine unbezahlte Forderung, gleich aus welchem Topf (ein Konto je Leser), und die Überfällig-Automatik: ab `UeberfaelligSperreAbMedien` Medien, die länger als `UeberfaelligKarenzTage` überfällig sind. Wer das Recht „Ausleihsperre setzen und aufheben“ hat, übergeht sie einmalig („Einmalig ignorieren", `override_block`).
   - **Lernmittel** (Entscheidung der Schule vom 22.09.2026, Grundlage: Lernmittelfreiheit in Hessen): Beim Schulbuch hält nur die Sperre von Hand auf. Keine automatische Sperre, auch keine übergehbare — auch nicht die der Ehemaligen, und auch nicht bei der Verlängerung (entschieden am 28.09.2026). Dieselbe Regel fragen Einzelverlängerung und Frist von Hand (`PruefeSperreAmLeser`), Klassenverlängerung und LMF-Plan (`repository.sqlSchulbuchFristGehtMit`). Das gilt auch zum Schuljahresbeginn, wenn die Oberstufe die Schulbücher des Vorjahres erst nach ihrer Frist, dem 31. Juli, zurückgibt: Neue Schulbücher bekommt sie ohne Sperre und ohne Hinweis auf die überfälligen; hat sie dasselbe Buch noch, nennt die Theke es wie jedes Doppel (§18.6), ohne anzuhalten. Ein überfälliges Schulbuch zählt aber in der Überfällig-Automatik mit, die ein Bibliotheksbuch und ein Gerät anhält (übergehbar, siehe Hinweise), und es steht in der Mahnliste; gemahnt wird nur von Hand (§3).
   - **Kollegen** werden nie gesperrt (entschieden am 16.09.2026, bestätigt am 24.09.2026): keine Frist, keine Forderung, und der Knopf in ihrer Akte ist verschlossen. Eine ältere Sperre an ihrem Konto zählt nicht.
   - **Anonymisierte Datensätze** bekommen nichts, auch kein Schulbuch; ihre Sperre lässt sich nicht aufheben.
@@ -1114,7 +1114,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
 ## 14. Schadensmanagement
 
 - **Eine Forderung entsteht, wenn jemand in der Leserakte ein verliehenes Buch als verloren oder
-  beschädigt meldet** („Verlust oder Schaden melden“, `POST /api/damage/report`, Recht `edit_students`).
+  beschädigt meldet** („Verlust oder Schaden melden“, `POST /api/damage/report`, Recht „Schaden
+  melden“, `report_damage`).
   Die Inventur legt keine an, sie bucht nur Bücher aus dem Regal aus (§6). Offene Forderungen halten
   die DSGVO-Löschung eines Schülers auf und lassen sich als PDF-Rechnung drucken („Ersatzforderung“
   in der Akte), soweit sie auf keinem Bescheid stehen: Für die übrigen gilt der Bescheid, und stehen
