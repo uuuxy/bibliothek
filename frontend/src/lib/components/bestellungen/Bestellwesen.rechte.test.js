@@ -11,6 +11,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 import { apiFetch, apiGet, apiPost } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { warenkorb } from '../../stores/warenkorb.svelte.js';
+import { bestellStore } from '../../stores/bestellStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import Bestellwesen from './Bestellwesen.svelte';
 
@@ -137,5 +138,38 @@ describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 		expect(snackbars.toasts[0].aktion?.label).toBe(aktion);
 		const gezaehlt = JSON.stringify(vi.mocked(apiFetch).mock.calls).includes('etiketten-offen');
 		expect(gezaehlt).toBe(zusatz.includes('edit_books'));
+	});
+});
+
+// Die Warnung zur fehlenden öffentlichen Adresse gehört zum Bestellen; die Konfiguration lädt nur,
+// wer view_orders hat. Nach einem Kontowechsel ohne Neuladen stand sonst die Warnung des vorigen.
+describe('Bestellwesen: die Warnung zur öffentlichen Adresse', () => {
+	const WARNUNG = 'Bestellungen gehen ohne Bestätigungs-Link raus';
+	afterEach(() => {
+		bestellStore.bestelllinkOhneAdresse = false;
+	});
+
+	it('steht ohne view_orders nicht, auch wenn die vorige Anmeldung sie trug', async () => {
+		// Die Reiter dieses Kontos laden Listen über apiFetch.
+		const sonst = vi.mocked(apiFetch).getMockImplementation();
+		vi.mocked(apiFetch).mockImplementation(
+			async () => /** @type {any} */ ({ ok: true, json: async () => [] })
+		);
+		try {
+			bestellStore.bestelllinkOhneAdresse = true;
+			seiteMit(['handle_requests']);
+			await screen.findByRole('tab', { name: /^Klassensatz-Reservierungen/ });
+			expect(screen.queryByText(WARNUNG)).toBeNull();
+		} finally {
+			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
+		}
+	});
+
+	it('steht mit view_orders, wenn die Adresse fehlt', async () => {
+		vi.mocked(apiGet).mockImplementation(async (url) =>
+			url === '/api/bestellungen/konfiguration' ? { bestelllink_ohne_adresse: true } : []
+		);
+		seiteMit(['view_orders']);
+		expect(await screen.findByText(WARNUNG)).toBeTruthy();
 	});
 });

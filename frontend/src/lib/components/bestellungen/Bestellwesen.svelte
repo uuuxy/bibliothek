@@ -98,8 +98,12 @@
 
 <Seitenrahmen>
 	<!-- Über den Reitern und nicht in einem von ihnen: Die fehlende Adresse betrifft das
-	     Bestellen (Mail ohne Link) UND die Historie (Bestätigung, die nie kommt). -->
-	<BestelllinkHinweis />
+	     Bestellen (Mail ohne Link) UND die Historie (Bestätigung, die nie kommt). Nur mit
+	     view_orders: Ohne das Recht lädt die Seite die Konfiguration nicht, und der Hinweis
+	     stammte von der vorigen Anmeldung. -->
+	{#if hatRecht(authStore.currentUser, 'view_orders')}
+		<BestelllinkHinweis />
+	{/if}
 
 	<!-- Reiterzeile: reine Navigation, keine Aktionen. Deshalb steht „Nachdrucken" nicht hier:
 	     In M3 wechseln Reiter gleichrangige Ansichten eines Ziels, sie führen keine Aktionen
