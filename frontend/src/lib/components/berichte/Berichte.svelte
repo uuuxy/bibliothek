@@ -30,6 +30,8 @@
 	// Nur die Reiter, deren Routen das Konto öffnen darf: Der Menüpunkt öffnet mit jedem ihrer
 	// Rechte, und ein Reiter dahinter, der nur 403 erntet, wäre eine Tür ins Leere.
 	const reiter = $derived(BERICHTE_REITER.filter((r) => hatRecht(authStore.currentUser, r.recht)));
+	// Ohne das Recht nennt das Bestandsbuch zu den gelöschten Exemplaren das Recht statt des Menüpunkts.
+	const darfLogs = $derived(hatRecht(authStore.currentUser, 'audit_logs'));
 
 	// Zugang zuerst: Die Leserichtung der Arbeitshilfe ist „was kam, dann was ging“. Ein angeforderter
 	// Reiter gilt schon beim Aufbau, sonst lädt davor das ganze Zugangsbuch.
@@ -51,6 +53,7 @@
 	{#if aktiv === 'zugangsbuch'}
 		<Bestandsbuch
 			pfad="zugangsbuch"
+			{darfLogs}
 			buchname="Zugangsbuch"
 			wortSingular="Zugang"
 			spalten={[
@@ -64,6 +67,7 @@
 	{:else if aktiv === 'abgangsbuch'}
 		<Bestandsbuch
 			pfad="abgangsbuch"
+			{darfLogs}
 			buchname="Abgangsbuch"
 			wortSingular="Abgang"
 			spalten={[

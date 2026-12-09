@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import LmfPlan from './LmfPlan.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { VORSCHAU_ENTPRELLUNG_MS } from './lmfplanDienst.js';
 import { melde } from '../../../inventur/lib/store.svelte.js';
+import { authStore } from '../../stores/authStore.svelte.js';
 
 // Scheitert das Laden, darf der Planer NICHT erscheinen.
 //
@@ -21,6 +22,12 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn()
 }));
 vi.mock('../../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
+
+// Zwei Fälle setzen das Konto für den Hinweis zu den Sommerferien; die übrigen laufen ohne.
+const vorherKonto = authStore.currentUser;
+afterEach(() => {
+	authStore.currentUser = vorherKonto;
+});
 
 const STAND = {
 	plan: null,
@@ -263,6 +270,10 @@ describe('LmfPlan: Anker am Ende des Büchertauschs', () => {
 			sommerferien: { jahr: 2031, von: '', bis: '', bekannt: false },
 			vorschlag: { ...STAND.vorschlag, rahmen: { ...RAHMEN, letzter_tag: '' } }
 		});
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['edit_lmf_plan', 'manage_school_settings']
+		});
 		render(LmfPlan);
 		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText(/^Letzter Tag/));
 		expect(feld.value).toBe('');
@@ -286,6 +297,27 @@ describe('LmfPlan: Anker am Ende des Büchertauschs', () => {
 		expect(feld.getAttribute('aria-invalid')).toBe('true');
 		await vi.waitFor(() => expect(document.activeElement).toBe(feld));
 		expect(gesendet).toHaveLength(0);
+	});
+
+	// Wer die Einstellung nicht hat, liest statt des Wegs dorthin das Recht, das ihn öffnet; den
+	// Tag von Hand setzen kann er weiter.
+	it('nennt ohne das Recht der Einstellung das Recht statt des Wegs', async () => {
+		antworte({
+			...STAND,
+			sommerferien: { jahr: 2031, von: '', bis: '', bekannt: false },
+			vorschlag: { ...STAND.vorschlag, rahmen: { ...RAHMEN, letzter_tag: '' } }
+		});
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['edit_lmf_plan']
+		});
+		render(LmfPlan);
+		await screen.findByLabelText(/^Letzter Tag/);
+		const hinweis = screen.getByTestId('lmf-zeitraum-hinweis').textContent ?? '';
+		expect(hinweis).toContain('Sommerferien 2031 sind noch nicht hinterlegt');
+		expect(hinweis).toContain('Den letzten Tag hier von Hand setzen');
+		expect(hinweis).toContain('braucht das Recht „Schule und Ausleihregeln einstellen“');
+		expect(hinweis).not.toContain('Einstellungen →');
 	});
 });
 

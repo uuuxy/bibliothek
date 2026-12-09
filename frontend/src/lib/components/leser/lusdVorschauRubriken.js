@@ -36,10 +36,15 @@ export function modusInfo(modus) {
 /**
  * Was der Abgänger-Lauf mit den Betroffenen tut — hängt an der Karenzzeit.
  * @param {number} karenzTage
+ * @param {boolean} [darfKarenz]  Das Konto öffnet „Datenschutz & Sitzung“ (manage_settings); sonst
+ *   nennt der Satz das Recht statt des Wegs.
  */
-export function abgaengerHinweis(karenzTage) {
+export function abgaengerHinweis(karenzTage, darfKarenz = false) {
+	const weg = darfKarenz
+		? ', einstellbar unter Einstellungen › Datenschutz & Sitzung'
+		: '; die Karenz einzustellen braucht das Recht „Technik einstellen“';
 	return karenzTage > 0
-		? `Fehlen in der Datei und werden als Ehemalige gesperrt; ohne offene Vorgänge nach ${anzahlText(karenzTage, 'Tag', 'Tagen')} Karenz anonymisiert, einstellbar unter Einstellungen › Datenschutz & Sitzung`
+		? `Fehlen in der Datei und werden als Ehemalige gesperrt; ohne offene Vorgänge nach ${anzahlText(karenzTage, 'Tag', 'Tagen')} Karenz anonymisiert${weg}`
 		: 'Fehlen in der Datei und werden als Ehemalige markiert; ohne offene Vorgänge sofort anonymisiert, weil die Karenzzeit 0 ist';
 }
 
@@ -84,11 +89,13 @@ export function dateiZahlen(r) {
 }
 
 /**
- * Die Rubriken in Anzeigereihenfolge.
- * @param {LusdPreviewResult} r
+ * Die Rubriken in Anzeigereihenfolge; ohne Ergebnis keine.
+ * @param {LusdPreviewResult | null} r
+ * @param {boolean} [darfKarenz]  wie bei abgaengerHinweis
  * @returns {Rubrik[]}
  */
-export function rubriken(r) {
+export function rubriken(r, darfKarenz = false) {
+	if (!r) return [];
 	return [
 		{
 			key: 'new',
@@ -123,7 +130,7 @@ export function rubriken(r) {
 			label: 'Ehemalige',
 			// Rückfall 90, nicht 0: So rechnet der Server ohne Einstellung
 			// (AbgaengerKarenzTageVorgabe). Eine 0 hier versprach „sofort anonymisiert“ — und log.
-			hint: abgaengerHinweis(r.karenz_tage ?? 90),
+			hint: abgaengerHinweis(r.karenz_tage ?? 90, darfKarenz),
 			items: r.graduates || [],
 			valueClass: 'text-error'
 		},

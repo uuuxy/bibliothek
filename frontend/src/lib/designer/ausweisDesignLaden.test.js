@@ -9,6 +9,7 @@ import { defaultFrontElements, idStore, PLATZHALTER_SCHULNAME } from './idDesign
 import { vergissDesignLadezustand } from './designSitzung.js';
 import { apiFetch } from '../apiFetch.js';
 import { snackbars } from '../stores/snackbars.svelte.js';
+import { authStore } from '../stores/authStore.svelte.js';
 import { ohneKommentare, relPfad, sammleQuelldateien, srcRoot } from '../hygiene-quellen.js';
 import { serverAntwort } from '../serverAntwort.js';
 
@@ -215,6 +216,36 @@ describe('designFuerDruck: Musterschule auf der Karte', () => {
 			expect.stringContaining('Musterschule'),
 			'warning'
 		);
+	});
+
+	// Die Kategorie „Schule“ hat nur, wer manage_school_settings hat. Den anderen nennt die Meldung
+	// das Recht statt eines Wegs, den ihr Menü nicht zeigt.
+	it.each([
+		[
+			['view_students'],
+			'Name und Anschrift einzutragen braucht das Recht „Schule und Ausleihregeln einstellen“.'
+		],
+		[
+			['view_students', 'manage_school_settings'],
+			'Name und Anschrift fehlen in den Einstellungen unter „Schule“.'
+		]
+	])('sagt mit %j: %s', async (permissions, satz) => {
+		const vorher = authStore.currentUser;
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		try {
+			vi.mocked(apiFetch).mockResolvedValue(
+				antwort({ front: { elements: defaultFrontElements() } })
+			);
+
+			expect(await designFuerDruck()).toBe(true);
+
+			expect(snackbars.addToast).toHaveBeenCalledWith(
+				`Auf dem Ausweis steht noch die Musterschule. ${satz}`,
+				'warning'
+			);
+		} finally {
+			authStore.currentUser = vorher;
+		}
 	});
 
 	it('schweigt, wenn die Schule eingetragen ist', async () => {

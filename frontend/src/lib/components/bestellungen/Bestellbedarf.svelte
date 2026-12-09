@@ -13,6 +13,8 @@
 	import { offenerBedarf } from './bedarfFilter.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
+	import { hatRecht } from '../../menue.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
 	/**
 	 * onAddToCart kommt nur mit dem Recht create_orders (Bestellwesen); ohne stehen „hinzufügen“ und
 	 * das Menü mit „Neue Auflage bestellen …“ nicht da.
@@ -27,6 +29,8 @@
 	// Worauf die Rechnung fußt: Daran unterscheidet die leere Liste „nichts fehlt" von „noch kein
 	// Schulbuch ausgegeben" und „ausgeschaltet" (internal/api/bestellung/bestellbedarf.go).
 	const grundlage = $derived(bestellStore.bedarfGrundlage);
+	// Ohne das Recht hat das Konto die Kategorie „Bestellwesen“ nicht; der Satz nennt dann das Recht.
+	const darfEinschalten = $derived(hatRecht(authStore.currentUser, 'manage_school_settings'));
 	const grundlageText = $derived(
 		`gerechnet mit den Schulbüchern von ${grundlage.kinder_mit_schulbuch} der ${grundlage.kinder} Kinder`
 	);
@@ -109,7 +113,9 @@
 		{#if grundlage.ausgeschaltet}
 			{@render zeile(
 				'Bestellbedarf ausgeschaltet',
-				'Einschalten unter Einstellungen, Bestellwesen'
+				darfEinschalten
+					? 'Einschalten unter Einstellungen, Bestellwesen'
+					: 'Einschalten braucht das Recht „Schule und Ausleihregeln einstellen“'
 			)}
 		{:else if !grundlage.kinder_mit_schulbuch}
 			{@render zeile(

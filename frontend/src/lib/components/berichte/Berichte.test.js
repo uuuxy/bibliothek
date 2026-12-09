@@ -34,6 +34,7 @@ vi.mock('../../apiFetch.js', async (original) => ({
 	})
 }));
 
+import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
@@ -64,6 +65,40 @@ describe('Berichte', () => {
 		uiStore.requestedBerichteReiter = null;
 		authStore.currentUser = vorher;
 	});
+
+	// Die Nummern gelöschter Exemplare führen in die System-Logs. Berichte gibt weiter, ob das Konto
+	// sie öffnen darf; ohne das Recht nennt der Satz es.
+	it.each([
+		[['view_books', 'audit_logs'], false],
+		[['view_books'], true]
+	])(
+		'mit %j nennt der Satz zu gelöschten Exemplaren das Recht: %s',
+		async (permissions, nenntRecht) => {
+			meldeAn(permissions);
+			const sonst = vi.mocked(apiFetch).getMockImplementation();
+			vi.mocked(apiFetch).mockImplementation(
+				async () =>
+					/** @type {any} */ ({
+						ok: true,
+						json: async () => ({
+							von: '2026-03-16',
+							bis: '2026-09-15',
+							abschnitte: [],
+							gesamt: 0,
+							aus_katalog_geloescht: 1
+						})
+					})
+			);
+			try {
+				render(Berichte);
+				const satz =
+					(await screen.findByText(/in den System-Logs nachschlagbar/)).textContent ?? '';
+				expect(satz.includes('braucht das Recht „System-Logs einsehen“')).toBe(nenntRecht);
+			} finally {
+				vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
+			}
+		}
+	);
 
 	it('trägt drei Reiter und beginnt mit dem Zugangsbuch', async () => {
 		render(Berichte);

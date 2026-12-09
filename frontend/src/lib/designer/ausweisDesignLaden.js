@@ -2,6 +2,8 @@ import { tick } from 'svelte';
 import { apiFetch, leseApiFehler } from '../apiFetch.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { snackbars } from '../stores/snackbars.svelte.js';
+import { authStore } from '../stores/authStore.svelte.js';
+import { hatRecht } from '../menue.js';
 import {
 	applyDesign,
 	idStore,
@@ -112,8 +114,11 @@ async function bereiteDruckVor() {
 	// Gedruckt wird trotzdem: Der Druckdialog zeigt die Karte, und wer gerade drucken muss, soll es
 	// können. Ohne den Satz fiele die falsche Schule erst an der fertigen Karte auf.
 	if (tragtMusterkopf()) {
+		// Die Kategorie „Schule“ öffnet nur manage_school_settings; ohne das Recht nennt der Satz es.
 		snackbars.addToast(
-			'Auf dem Ausweis steht noch die Musterschule. Name und Anschrift fehlen in den Einstellungen unter „Schule“.',
+			hatRecht(authStore.currentUser, 'manage_school_settings')
+				? 'Auf dem Ausweis steht noch die Musterschule. Name und Anschrift fehlen in den Einstellungen unter „Schule“.'
+				: 'Auf dem Ausweis steht noch die Musterschule. Name und Anschrift einzutragen braucht das Recht „Schule und Ausleihregeln einstellen“.',
 			'warning'
 		);
 	}

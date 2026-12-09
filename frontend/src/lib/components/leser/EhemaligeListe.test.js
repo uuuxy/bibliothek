@@ -3,7 +3,8 @@ import { render, fireEvent } from '@testing-library/svelte';
 import EhemaligeListe from './EhemaligeListe.svelte';
 import { apiFetch } from '../../apiFetch.js';
 
-vi.mock('../../apiFetch.js', () => ({
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn(),
 	// Die echte Auspack-Logik steht in apiFetch.test.js; hier genügt die Form
 	// {"error": …}, die das Backend einheitlich liefert (apierrors.schreibeFehlerJSON).

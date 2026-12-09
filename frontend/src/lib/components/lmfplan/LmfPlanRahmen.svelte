@@ -22,6 +22,8 @@
 	import LmfPlanFreieTage from './LmfPlanFreieTage.svelte';
 	import { STUNDEN } from './lmfplanDienst.js';
 	import { anzahlText } from '../../utils/format.js';
+	import { hatRecht } from '../../menue.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
 
 	/** @type {{ art: string, entwurf: import('./lmfplanDienst.js').PlanEntwurf, ausfaelle: import('./lmfplanDienst.js').Ausfall[], sommerferien: import('./lmfplanDienst.js').Sommerferien | null, ankerFehlt?: boolean }} */
 	let { art, entwurf = $bindable(), ausfaelle, sommerferien, ankerFehlt = false } = $props();
@@ -38,9 +40,13 @@
 	});
 
 	// Zeigt auf die Einstellung, nicht auf ein Programm-Update; die Selbstprüfung sagt dasselbe.
+	// Ohne das Recht hat das Konto das Feld nicht; der Satz nennt dann das Recht.
+	const darfFerien = $derived(hatRecht(authStore.currentUser, 'manage_school_settings'));
 	const ferienText = $derived(
 		sommerferien && !sommerferien.bekannt
-			? `Die Sommerferien ${sommerferien.jahr} sind noch nicht hinterlegt. Unter Einstellungen → LUSD & Versetzung → Sommerferien eintragen, oder den ${ende ? 'letzten' : 'ersten'} Tag hier von Hand setzen.`
+			? darfFerien
+				? `Die Sommerferien ${sommerferien.jahr} sind noch nicht hinterlegt. Unter Einstellungen → LUSD & Versetzung → Sommerferien eintragen, oder den ${ende ? 'letzten' : 'ersten'} Tag hier von Hand setzen.`
+				: `Die Sommerferien ${sommerferien.jahr} sind noch nicht hinterlegt. Den ${ende ? 'letzten' : 'ersten'} Tag hier von Hand setzen; die Sommerferien einzutragen braucht das Recht „Schule und Ausleihregeln einstellen“.`
 			: ''
 	);
 </script>

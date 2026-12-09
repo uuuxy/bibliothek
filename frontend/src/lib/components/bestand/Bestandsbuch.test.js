@@ -308,3 +308,35 @@ describe('Bestandsbuch: Zeitraum über ein Jahr', () => {
 		);
 	});
 });
+
+// Die gelöschten Exemplare stehen in keiner Liste, ihre Nummern führen in die System-Logs. Wer den
+// Menüpunkt nicht hat, liest dazu das Recht, das ihn öffnet; Berichte gibt es mit darfLogs weiter.
+describe('Bestandsbuch: aus dem Katalog gelöschte Exemplare', () => {
+	it.each([
+		[false, true],
+		[true, false]
+	])('mit darfLogs %s nennt der Satz das Recht: %s', async (darfLogs, nenntRecht) => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => ({
+					von: '2026-09-16',
+					bis: '2027-03-15',
+					abschnitte: [],
+					aus_katalog_geloescht: 2
+				})
+			})
+		);
+		const screen = render(Bestandsbuch, {
+			pfad: 'abgangsbuch',
+			buchname: 'Abgangsbuch',
+			wortSingular: 'Abgang',
+			spalten,
+			darfLogs
+		});
+		const satz = (await screen.findByText(/in den System-Logs nachschlagbar/)).textContent ?? '';
+		const mitRecht =
+			/nachschlagbar\.\s+Das Nachschlagen dort braucht das Recht „System-Logs einsehen“\./;
+		expect(mitRecht.test(satz)).toBe(nenntRecht);
+	});
+});

@@ -5,6 +5,7 @@ import BedarfZeile from './BedarfZeile.svelte';
 import Bestellbedarf from './Bestellbedarf.svelte';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
 import { warenkorb } from '../../stores/warenkorb.svelte.js';
+import { authStore } from '../../stores/authStore.svelte.js';
 
 // Der Bestellbedarf zählt am Buch: Gehört ein Titel zu einem
 // Buch mit mehreren Auflagen, ist die Zeile das Buch — Titel und ISBN der neuesten Auflage,
@@ -211,10 +212,22 @@ describe('Bestellbedarf: Kopf und Leerzustand', () => {
 		expect(screen.queryByText('Kein Schulbuch fehlt')).toBeNull();
 	});
 
-	it('sagt, wenn der Bestellbedarf ausgeschaltet ist', () => {
-		bestellStore.bedarfGrundlage = { kinder: 0, kinder_mit_schulbuch: 0, ausgeschaltet: true };
-		const screen = render(Bestellbedarf, { vorschlaege: [], onAddToCart: vi.fn() });
-		expect(screen.getByText('Bestellbedarf ausgeschaltet')).toBeTruthy();
-		expect(screen.queryByText('Kein Schulbuch fehlt')).toBeNull();
+	// Einschalten liegt unter Einstellungen, Bestellwesen. Wer die Kategorie nicht hat, liest das
+	// Recht, das sie öffnet, statt einen Weg, den sein Menü nicht zeigt.
+	it.each([
+		[['view_orders', 'manage_school_settings'], 'Einschalten unter Einstellungen, Bestellwesen'],
+		[['view_orders'], 'Einschalten braucht das Recht „Schule und Ausleihregeln einstellen“']
+	])('sagt mit %j, wenn der Bestellbedarf ausgeschaltet ist', (permissions, satz) => {
+		const vorher = authStore.currentUser;
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		try {
+			bestellStore.bedarfGrundlage = { kinder: 0, kinder_mit_schulbuch: 0, ausgeschaltet: true };
+			const screen = render(Bestellbedarf, { vorschlaege: [], onAddToCart: vi.fn() });
+			expect(screen.getByText('Bestellbedarf ausgeschaltet')).toBeTruthy();
+			expect(screen.getByText(satz)).toBeTruthy();
+			expect(screen.queryByText('Kein Schulbuch fehlt')).toBeNull();
+		} finally {
+			authStore.currentUser = vorher;
+		}
 	});
 });

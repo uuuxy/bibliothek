@@ -23,8 +23,8 @@
 
 	/** @typedef {import('./lusdVorschauRubriken.js').LusdPreviewResult} LusdPreviewResult */
 
-	/** @type {{ onImported?: (result: LusdPreviewResult) => void }} */
-	let { onImported = () => {} } = $props();
+	/** @type {{ onImported?: (result: LusdPreviewResult) => void, darfKarenz?: boolean }} */
+	let { onImported = () => {}, darfKarenz = false } = $props();
 
 	let gewaehlteDatei = $state(/** @type {File | null} */ (null));
 	let stage = $state(/** @type {'upload' | 'preview' | 'done'} */ ('upload'));
@@ -39,7 +39,7 @@
 
 	const angezeigtesErgebnis = $derived(stage === 'done' ? importErgebnis : probeErgebnis);
 	const info = $derived(modusInfo(angezeigtesErgebnis?.modus));
-	const uebersichtZeilen = $derived(angezeigtesErgebnis ? rubriken(angezeigtesErgebnis) : []);
+	const uebersichtZeilen = $derived(rubriken(angezeigtesErgebnis, darfKarenz));
 
 	// Bezugsgröße ist der aktive DB-Bestand vom Server, nicht die CSV-Zeilenzahl: Sonst rutschte
 	// ein Teilexport unter die Schwelle. Die zweite Bestätigung verlangt der Server nach eigener

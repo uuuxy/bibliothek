@@ -12,8 +12,12 @@
 	import { istKollegium, leserArtText } from '../leser/leserArt.js';
 	import Icon from '../ui/Icon.svelte';
 	import { formatDatum } from '../../utils/format.js';
+	import { hatRecht } from '../../menue.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
 
 	const kollege = $derived(istKollegium(leser));
+	// Ohne das Recht hat das Konto den Menüpunkt nicht; der Hinweis nennt dann, was ihn öffnet.
+	const darfKonten = $derived(hatRecht(authStore.currentUser, 'manage_users'));
 
 	function formatDate(dateString) {
 		return formatDatum(dateString) || 'Keine Angabe';
@@ -108,6 +112,7 @@
 				stehen nicht hier, sondern in
 				<span class="text-body-medium-emphasized">Benutzer &amp; Rechte</span>. Die Anmeldung
 				erkennt eine Person an ihrer E-Mail-Adresse, darum wird sie an genau einer Stelle gepflegt.
+				{#if !darfKonten}Die Pflege dort braucht das Recht „Benutzer & Rechte verwalten“.{/if}
 			</p>
 		</div>
 	{/if}
