@@ -346,21 +346,21 @@ describe('KlassensatzReservierungen: das Buch der Reservierung', () => {
 		expect(text).toMatch(/25 ?Exemplare/);
 	});
 
-	it('nennt an der bereitgestellten Klasse, Tag, Notiz und Menge, ohne Aktion', async () => {
+	it('nennt an der bereitgestellten Klasse, Person, Tag, Notiz und Menge, ohne Aktion', async () => {
 		const { li, text } = await zeile({
 			anzahl: 1,
 			erledigt: true,
 			erledigt_am: '02.12.2026',
 			erledigt_notiz: '24 von 25'
 		});
-		expect(text).toContain('Klasse 07A · 02.12.2026 · Notiz: „24 von 25"');
+		expect(text).toContain('Klasse 07A · A. Beispiel · 02.12.2026 · Notiz: „24 von 25"');
 		expect(text).toMatch(/1 ?Exemplar$/);
 		expect(within(li).queryByRole('button', { name: 'Bereitstellen' })).toBeNull();
 	});
 
-	it('sagt ohne Tag und Notiz nur die Klasse', async () => {
+	it('sagt ohne Tag und Notiz nur Klasse und Person', async () => {
 		const { text } = await zeile({ erledigt: true, titel_name: 'N' });
-		expect(text).toMatch(/Klasse 07A ?25 ?Exemplare$/);
+		expect(text).toMatch(/Klasse 07A · A\. Beispiel ?25 ?Exemplare$/);
 	});
 });
 

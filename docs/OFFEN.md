@@ -154,7 +154,7 @@ Nur, was kein Test leisten kann.
   Bestätigung im Portal nennt, wer laut Server davor steht. (5.247)
 - [x] Hilfe: Die Strecke `abschliessen` zeigt in Bildern und Beschriftungen den Knopf
   „Bereitstellen“. (5.248)
-- [ ] Klassensatz-Reservierungen: In „Zuletzt bereitgestellt“ fehlt der Name der Lehrkraft; die
+- [x] Klassensatz-Reservierungen: In „Zuletzt bereitgestellt“ fehlt der Name der Lehrkraft; die
   Liste liefert ihn schon (`angefordert_von`). (5.249)
 - [x] Klassensatz für einen nur bestellten Titel: Die Obergrenze der Reservierung zählt Regal
   und Bestelltes. (5.250)
