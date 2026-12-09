@@ -81,6 +81,18 @@ describe('Exemplarkarte: Knöpfe nach Rechten', () => {
 		expect(knopf(nurLoeschen, 'Status ändern')).toBe(false);
 		expect(knopf(nurLoeschen, 'Exemplar löschen')).toBe(true);
 	});
+
+	// Markierte Exemplare löscht die Leiste gemeinsam; dazu braucht auch, wer nur löschen darf,
+	// das Kästchen. Ohne beide Rechte gibt es nichts, wofür man auswählt.
+	it('bietet das Kästchen an, wer ändern oder löschen darf', () => {
+		const kaestchen = (/** @type {any} */ k) =>
+			k.queryByRole('checkbox', { name: 'Exemplar B-1 auswählen' }) !== null;
+		expect(kaestchen(karte({ darfLoeschen: true }))).toBe(true);
+		cleanup();
+		expect(kaestchen(karte({ darfBearbeiten: true }))).toBe(true);
+		cleanup();
+		expect(kaestchen(karte({}))).toBe(false);
+	});
 });
 
 // Lehnt der Server einen Barcode ab, steht sein Grund ungekürzt am Feld und ist dessen

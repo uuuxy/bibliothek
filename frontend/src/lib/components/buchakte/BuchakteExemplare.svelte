@@ -29,7 +29,7 @@
 	// DELETE, und nach dem Erfolg des ersten stand „Exemplar nicht gefunden oder schon ausgebucht".
 	const loescht = new SvelteSet();
 	const markierteLoeschen = $derived(markiert.every((id) => loescht.has(id)));
-	// Auswahl/Löschen/Barcode/Status hängen an edit_books — nicht an der Rolle.
+	// Barcode, Status, Standort, Eigentum: edit_books. Auswählen darf auch, wer nur löschen darf.
 	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
 	// Löschen hängt am Server an delete_books (routen_katalog.go) — die Leiste zeigt den Knopf
 	// nur, wer ihn auch benutzen darf (UI entscheidet nach Recht).
@@ -53,11 +53,8 @@
 
 	/** @param {string} id */
 	function toggleSelect(id) {
-		if (gewaehlteExemplare.has(id)) {
-			gewaehlteExemplare.delete(id);
-		} else {
-			gewaehlteExemplare.add(id);
-		}
+		if (gewaehlteExemplare.has(id)) gewaehlteExemplare.delete(id);
+		else gewaehlteExemplare.add(id);
 	}
 
 	/** Wie Littera „Exemplare: Alle" — ein Klassensatz hat 30 Bände und mehr. */
@@ -158,7 +155,7 @@
 	</div>
 	<!-- M3 Selection/Toolbars: die gemeinsame schwebende Leiste unter der Liste, wie auf der
 	     Pflegeseite der Schlagworte. -->
-	{#if markiert.length > 0 && darfBearbeiten}
+	{#if markiert.length > 0 && (darfBearbeiten || darfLoeschen)}
 		<AuswahlLeiste
 			satz="{markiert.length} ausgewählt"
 			beschriftung="Aktionen für die ausgewählten Exemplare"
@@ -168,9 +165,11 @@
 				<Button variant="ghost" onclick={alleAuswaehlen}>Alle auswählen</Button>
 			{/if}
 			<!-- M3 Toolbars: „Avoid emphasizing more than one action at a time" — eine gefüllte
-			     Aktion, die zweite umrandet. -->
-			<Button variant="secondary" onclick={() => (standortOffen = true)}>Standort ändern</Button>
-			<Button onclick={() => (eigentumOffen = true)}>Eigentum ändern</Button>
+			     Aktion, die zweite umrandet. Beide Türen verlangen edit_books. -->
+			{#if darfBearbeiten}
+				<Button variant="secondary" onclick={() => (standortOffen = true)}>Standort ändern</Button>
+				<Button onclick={() => (eigentumOffen = true)}>Eigentum ändern</Button>
+			{/if}
 			{#if darfLoeschen}
 				<Button variant="danger" onclick={loescheGewaehlte} disabled={markierteLoeschen}>
 					{#if markierteLoeschen}
