@@ -103,8 +103,7 @@
 		loescht = false;
 		const offen = () => loeschfrageOffen && zuLoeschen === konto;
 		if (ergebnis.ok) {
-			loeschfrageOffen = false;
-			zuLoeschen = null;
+			if (offen()) loeschfrageOffen = false;
 			snackbars.addToast(ergebnis.meldung, 'success');
 			ladeKonten();
 		} else if (!offen()) {
