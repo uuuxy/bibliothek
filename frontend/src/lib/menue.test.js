@@ -4,6 +4,7 @@ import { DRUCK_CENTER_REITER } from './components/etiketten/druckCenterReiter.js
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { BERICHTE_REITER } from './components/berichte/berichteReiter.js';
+import { BESTELLWESEN_REITER } from './components/bestellungen/bestellwesenReiter.js';
 import {
 	darfSehen,
 	erlaubteBildschirme,
@@ -283,6 +284,33 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(darfSehen(berichte, kollegium), 'Kollegium').toBe(false);
 	});
 
+	it('zeigt „Bestellungen“ genau dann, wenn einer seiner Reiter aufgeht', () => {
+		// Bestellungen, Wareneingang und Historie hängen an view_orders wie ihre Routen, die Listen
+		// der Klassensätze und Meldungen an handle_requests (internal/api/routen_katalog.go): Wer
+		// nur diese Listen abarbeitet, erreicht sie ohne die Bestellungen.
+		const bestellungen = allePunkte.find((i) => i.id === 'orders');
+		if (!bestellungen) throw new Error('Menüpunkt orders fehlt — Test läuft ins Leere');
+		expect(BESTELLWESEN_REITER.map((r) => [r.id, r.recht])).toEqual([
+			['bestellungen', 'view_orders'],
+			['wareneingang', 'view_orders'],
+			['historie', 'view_orders'],
+			['klassensaetze', 'handle_requests'],
+			['anliegen', 'handle_requests']
+		]);
+		for (const rechte of [
+			[],
+			['view_orders'],
+			['handle_requests'],
+			['create_orders'],
+			['view_orders', 'handle_requests']
+		]) {
+			const reiterAuf = BESTELLWESEN_REITER.some((r) => rechte.includes(r.recht));
+			const nutzer = { rolle: 'mitarbeiter', permissions: rechte };
+			expect(darfSehen(bestellungen, nutzer), rechte.join(', ') || 'ohne Recht').toBe(reiterAuf);
+		}
+		expect(darfSehen(bestellungen, kollegium), 'Kollegium').toBe(false);
+	});
+
 	it('führt die Bestellberichte an EINER Stelle: unter „Berichte“, nicht zusätzlich im Bestellwesen', () => {
 		// M3 zu Reitern: „As a set, all tabs are unified by a shared topic" (Tabs, Guidelines). Die
 		// Leiste im Bestellwesen trägt das Etikett „Bereiche des Bestellwesens"; ein Berichtsreiter
@@ -302,11 +330,13 @@ describe('Menü-Sichtbarkeit', () => {
 		);
 
 		// Nicht-leer-Garantie: Ohne sie wäre der Test auch dann grün, wenn die Reiterliste
-		// ganz verschwindet und die Muster unten ins Leere greifen.
-		expect(quelle).toMatch(/id: 'wareneingang'/);
-		expect(quelle).toMatch(/id: 'historie'/);
+		// ganz verschwindet und die Muster unten ins Leere greifen. Die Liste steht in
+		// bestellwesenReiter.js, die Seite nimmt sie von dort.
+		const reiter = BESTELLWESEN_REITER.map((r) => r.id);
+		expect(reiter).toEqual(expect.arrayContaining(['wareneingang', 'historie']));
+		expect(quelle).toMatch(/BESTELLWESEN_REITER/);
 
-		expect(quelle).not.toMatch(/id: 'berichte'/);
+		expect(reiter).not.toContain('berichte');
 		expect(quelle).not.toMatch(/BestellBerichte/);
 		expect(allePunkte.filter((i) => i.id === 'bestellberichte')).toEqual([]);
 	});

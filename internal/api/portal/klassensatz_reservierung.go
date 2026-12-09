@@ -155,7 +155,7 @@ func (t *Tueren) KlassensatzReservierungenAnzahl() http.HandlerFunc {
 // OffeneKlassensatzReservierungen liefert die Warteschlange für das
 // Kollegiums-Portal: wer vor der eigenen Reservierung steht (Titel, Klasse, Menge) —
 // bewusst ohne Personendaten des Anfordernden. Eigener Endpunkt, weil die volle
-// Liste (GET /api/reservierungen/klassensatz) hinter view_orders liegt und dem
+// Liste (GET /api/reservierungen/klassensatz) hinter handle_requests liegt und dem
 // Kollegium verschlossen bleibt.
 // GET /api/reservierungen/klassensatz/offen
 func (t *Tueren) OffeneKlassensatzReservierungen() http.HandlerFunc {

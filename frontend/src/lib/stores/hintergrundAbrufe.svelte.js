@@ -2,7 +2,7 @@
 // Etiketten) und die Offline-Warteschlange des Kiosks.
 //
 // Jeder Abruf hängt am Recht seiner Route, nicht an der Rolle: So bekommt ein Helfer mit
-// view_orders sein Reservierungs-Badge, und ein Helfer ohne das Recht sammelt nicht alle
+// handle_requests sein Reservierungs-Badge, und ein Helfer ohne das Recht sammelt nicht alle
 // 30 s einen 403.
 import { hatRecht } from '../menue.js';
 import { uiStore } from './uiStore.svelte.js';
@@ -27,8 +27,8 @@ export function starteHintergrundAbrufe(user) {
 			nachbuchMeldungen.init()
 		);
 	}
-	if (hatRecht(user, 'view_orders')) {
-		// GET /api/reservierungen/klassensatz/anzahl + /api/anliegen/anzahl — beide view_orders,
+	if (hatRecht(user, 'handle_requests')) {
+		// GET /api/reservierungen/klassensatz/anzahl + /api/anliegen/anzahl — beide handle_requests,
 		// beide speisen das Badge an „Bestellungen".
 		const bestellArbeit = () => {
 			uiStore.fetchPendingReservierungen();

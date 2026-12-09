@@ -15,10 +15,10 @@ import (
 	"bibliothek/internal/tuertest"
 )
 
-// Die Türen, die aus „Medienkatalog bearbeiten“, „Ausleihen verlängern“, „Bestellungen
-// verwalten“, „Leser endgültig löschen“, „Technik einstellen“ und „Leser bearbeiten“ herausgelöst
-// sind, öffnet nur ihr eigenes Recht: Mit dem alten allein antworten sie 403 wegen des Rechts, mit
-// dem neuen nicht. Die Anfragen tragen einen leeren oder unlesbaren Rumpf, die Sperre einen ohne
+// Die Türen, die aus „Medienkatalog bearbeiten“, „Ausleihen verlängern“, „Bestellungen anzeigen“
+// und „… verwalten“, „Leser endgültig löschen“, „Technik einstellen“ und „Leser bearbeiten“
+// herausgelöst sind, öffnet nur ihr eigenes Recht: Mit dem alten allein antworten sie 403 wegen des
+// Rechts, mit dem neuen nicht. Die Anfragen tragen einen leeren oder unlesbaren Rumpf, die Sperre einen ohne
 // Grund; mit dem Recht scheitern die schreibenden an der Prüfung des Inhalts (400) oder an der
 // unbekannten Kennung (404), geschrieben wird nichts.
 // Die Einstellungen öffnet jedes ihrer zwei Rechte, ein Feld nur seines.
@@ -86,6 +86,10 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodPost, "/api/books/import", "edit_books", "import_export_books", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/reservierungen/klassensatz/" + keineKennung + "/erledigen", "create_orders", "handle_requests", http.StatusNotFound, ""},
 		{http.MethodPut, "/api/anliegen/" + keineKennung + "/erledigen", "create_orders", "handle_requests", http.StatusNotFound, ""},
+		{http.MethodGet, "/api/reservierungen/klassensatz", "view_orders", "handle_requests", http.StatusOK, ""},
+		{http.MethodGet, "/api/reservierungen/klassensatz/anzahl", "view_orders", "handle_requests", http.StatusOK, ""},
+		{http.MethodGet, "/api/anliegen/offen", "view_orders", "handle_requests", http.StatusOK, ""},
+		{http.MethodGet, "/api/anliegen/anzahl", "view_orders", "handle_requests", http.StatusOK, ""},
 		{http.MethodPost, "/api/students/promote", "manage_students_admin", "promote_students", http.StatusBadRequest, ""},
 		{http.MethodGet, "/api/schueler/" + keineKennung + "/dsgvo-auskunft", "manage_students_admin", "disclose_student_data", http.StatusNotFound, ""},
 		{http.MethodGet, "/api/schueler/" + keineKennung + "/dsgvo-auskunft/pdf", "manage_students_admin", "disclose_student_data", http.StatusNotFound, ""},

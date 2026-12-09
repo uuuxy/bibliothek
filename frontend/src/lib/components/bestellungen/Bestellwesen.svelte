@@ -19,16 +19,18 @@
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
+	import { BESTELLWESEN_REITER } from './bestellwesenReiter.js';
 
-	// Die Seite geht mit view_orders auf. Suchen, Warenkorb und Absenden laufen über Türen mit
-	// create_orders; wer nur ansehen darf, sieht den Bestellbedarf.
+	// Die Seite geht mit view_orders oder handle_requests auf (bestellwesenReiter.js). Suchen,
+	// Warenkorb und Absenden laufen über Türen mit create_orders; wer nur ansehen darf, sieht den
+	// Bestellbedarf.
 	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
 	// Wer den Reiter „Buch-Etiketten“ nicht öffnen darf, landete mit dem Druck auf einer anderen Seite.
 	const darfEtiketten = $derived(
 		rechteDesReiters('labels').every((recht) => hatRecht(authStore.currentUser, recht))
 	);
 
-	let aktiverReiter = $state('bestellungen');
+	let gewaehlt = $state('bestellungen');
 
 	/**
 	 * Exemplare im Zulauf; speist das Badge am Wareneingang-Reiter. M3 zeigt eine solche Zahl
@@ -43,7 +45,24 @@
 		)
 	);
 
+	// Die Reiter, die dieses Konto öffnen darf. Die Zahlen an Klassensätzen und Meldungen zählt die
+	// Seitenleiste an „Bestellungen“ mit (wartendeArbeit).
+	const reiter = $derived(
+		BESTELLWESEN_REITER.filter((r) => hatRecht(authStore.currentUser, r.recht)).map((r) => ({
+			...r,
+			anzahl: /** @type {Record<string, number>} */ ({
+				wareneingang: zulaufExemplare,
+				klassensaetze: uiStore.pendingReservierungen,
+				anliegen: uiStore.offeneAnliegen
+			})[r.id]
+		}))
+	);
+	const aktiv = $derived(reiter.some((r) => r.id === gewaehlt) ? gewaehlt : (reiter[0]?.id ?? ''));
+
 	onMount(() => {
+		// Bedarf, Zulauf, Lieferanten und Konfiguration verlangen view_orders; ohne das Recht
+		// meldete jeder Abruf einen 403.
+		if (!hatRecht(authStore.currentUser, 'view_orders')) return;
 		bestellStore.init();
 		// Zusätzlich zu init(): Das Laden dort ist 60 Sekunden lang gecacht. Wer die
 		// öffentliche Adresse gerade in den Einstellungen nachgetragen hat und zurückkommt,
@@ -54,7 +73,7 @@
 
 	/** @param {any[]} receivedItems */
 	async function beiWareneingang(receivedItems) {
-		aktiverReiter = 'bestellungen';
+		gewaehlt = 'bestellungen';
 		await bestellStore.loadIncomingShipments();
 		bestellStore.loadRecommendations();
 		// Zaehlt das Badge am Druck-Center neu: Frisch eingebuchte Exemplare tragen noch
@@ -100,26 +119,15 @@
 	     trägt sein Badge dort (Seitenleiste.svelte). -->
 	<Reiter
 		etikett="Bereiche des Bestellwesens"
-		aktiv={aktiverReiter}
-		onwahl={(id) => (aktiverReiter = id)}
+		{aktiv}
+		onwahl={(id) => (gewaehlt = id)}
 		klasse="shrink-0"
-		reiter={[
-			{ id: 'bestellungen', label: 'Bestellungen' },
-			{ id: 'wareneingang', label: 'Wareneingang', anzahl: zulaufExemplare },
-			{ id: 'historie', label: 'Bestellhistorie' },
-			{
-				id: 'klassensaetze',
-				label: 'Klassensatz-Reservierungen',
-				anzahl: uiStore.pendingReservierungen
-			},
-			// Dieselbe Zahl, die die Seitenleiste an „Bestellungen“ mitzählt (wartendeArbeit).
-			{ id: 'anliegen', label: 'Meldungen', anzahl: uiStore.offeneAnliegen }
-		]}
+		{reiter}
 	/>
 
-	{#if aktiverReiter === 'bestellungen' && !darfBestellen}
+	{#if aktiv === 'bestellungen' && !darfBestellen}
 		<Bestellbedarf vorschlaege={bestellStore.recommendations} />
-	{:else if aktiverReiter === 'bestellungen'}
+	{:else if aktiv === 'bestellungen'}
 		{#key 'bestellungen'}
 			<!-- Aufteilung wie im Warenkorb des Google Store: breit die Bestellung mit dem
 			     Bestellbedarf darunter, daneben die Zusammenfassung. M3 Canonical layouts,
@@ -150,7 +158,7 @@
 		{/key}
 	{/if}
 
-	{#if aktiverReiter === 'wareneingang'}
+	{#if aktiv === 'wareneingang'}
 		<!-- Eigener Reiter statt Unteransicht hinter einem Banner. Vorher fuehrte der einzige
 		     Weg hierher ueber einen Streifen ueber dem Bestellbedarf; wer ihn wegdachte, fand
 		     den Wareneingang nicht mehr. Als Reiter steht er gleichrangig neben den anderen
@@ -159,15 +167,15 @@
 		<Wareneingang incomingShipments={bestellStore.incomingShipments} onReceived={beiWareneingang} />
 	{/if}
 
-	{#if aktiverReiter === 'historie'}
+	{#if aktiv === 'historie'}
 		<BestellHistorie />
 	{/if}
 
-	{#if aktiverReiter === 'klassensaetze'}
+	{#if aktiv === 'klassensaetze'}
 		<KlassensatzReservierungen />
 	{/if}
 
-	{#if aktiverReiter === 'anliegen'}
+	{#if aktiv === 'anliegen'}
 		<AnliegenListe />
 	{/if}
 </Seitenrahmen>

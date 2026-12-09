@@ -318,6 +318,10 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Wareneingang). _Bestellungen verwalten_ legt Bestellungen an und bestätigt sie, ändert den Preis
   laut Rechnung und verschickt die Bestellmail. Ab Werk hat das neue Recht, wer _Bestellungen
   verwalten_ darf; wer nur das Paket auspackt, bucht ein, ohne bei Händlern zu bestellen.
+- **Klassensätze und Meldungen ohne die Bestellungen:** Die Listen der Klassensatz-Reservierungen und
+  der Meldungen hängen an _Klassensätze und Meldungen erledigen_, nicht an _Bestellungen anzeigen_.
+  Wer nur dieses Recht hat, sieht unter _Bestellungen_ nur diese zwei Reiter; wer nur _Bestellungen
+  anzeigen_ hat, sieht sie nicht.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ gelöscht; der Zugang geht dabei mit.
