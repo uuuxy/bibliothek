@@ -120,13 +120,13 @@ test.describe('Schadensersatz-Bescheid', () => {
 		await gehZu(page, '/mahnwesen');
 
 		// Ohne Markierung gibt es den Knopf nicht — der Bescheid ist ein Einzelfall.
-		await expect(page.getByRole('button', { name: /Schadensersatz-Bescheid/ })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Bescheid erstellen' })).toHaveCount(0);
 
 		// Genau EINEN Schüler markieren. Erst suchen: Die Liste zeigt zuerst 50 Zeilen, die am
 		// längsten überfälligen oben.
 		await page.getByRole('searchbox', { name: 'Schüler oder Klasse suchen' }).fill(NACHNAME);
 		await page.getByRole('checkbox', { name: new RegExp(`${NACHNAME}.*auswählen`) }).click();
-		const knopf = page.getByRole('button', { name: /Schadensersatz-Bescheid/ });
+		const knopf = page.getByRole('button', { name: 'Bescheid erstellen' });
 		await expect(knopf).toBeVisible();
 		await knopf.click();
 
@@ -182,7 +182,7 @@ test.describe('Schadensersatz-Bescheid', () => {
 		// Inhalt — vorher war er hier eine leere Tür. Erst suchen, wie oben.
 		await page.getByRole('searchbox', { name: 'Schüler oder Klasse suchen' }).fill(VERLUSTKIND);
 		await page.getByRole('checkbox', { name: new RegExp(`${VERLUSTKIND}.*auswählen`) }).click();
-		await page.getByRole('button', { name: /Schadensersatz-Bescheid/ }).click();
+		await page.getByRole('button', { name: 'Bescheid erstellen' }).click();
 
 		const dialog = page.getByRole('dialog');
 		await expect(dialog.getByText(`LMF-Verlustbuch ${suffix}`)).toBeVisible();

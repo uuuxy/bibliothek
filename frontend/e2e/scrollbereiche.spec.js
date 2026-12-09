@@ -224,7 +224,7 @@ test('Buchmaske: zwanzig Exemplare ohne eigenen Scrollkasten, und nur der Kopf b
 		// Was die Maske auslöst, bleibt neben einer langen Liste erreichbar.
 		for (const name of [
 			'Speichern',
-			'Barcodes drucken',
+			'Etiketten drucken',
 			'Zum Klassensatz hinzufügen',
 			'Zusammenführen',
 			'Titel löschen'

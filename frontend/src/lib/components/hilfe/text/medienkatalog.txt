@@ -119,7 +119,7 @@
 @ karte knoepfe
 - Cover ändern: Lädt ein eigenes Bild hoch.
 - Cover neu holen: Sucht das Bild noch einmal.
-- Barcodes drucken: Öffnet das Druck-Center mit diesem Titel.
+- Etiketten drucken: Öffnet das Druck-Center mit diesem Titel.
 - Zum Klassensatz hinzufügen: Trägt den Titel bei einer Klasse ein.
 - Zusammenführen: Macht aus zwei Einträgen desselben Buchs einen. {delete_books}
 - Titel löschen: Mit Grund. {delete_books}

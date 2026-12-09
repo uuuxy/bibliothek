@@ -120,6 +120,24 @@ describe('Icons', () => {
 		expect(muster, 'workbox.globPatterns in vite.config.js').toMatch(/woff2/);
 	});
 
+	// „Als PDF“ legt eine Datei ab (die Türen antworten mit tuer.Speichern); das Symbol ist der
+	// Download, nicht der Drucker. M3 Icons: „Icon meaning should always be unambiguous“.
+	it('gibt „Als PDF“ das Download-Symbol', () => {
+		/** @type {string[]} */
+		const treffer = [];
+		let gesehen = 0;
+		for (const [rel, text] of quellen()) {
+			for (const [knopf] of ohneKommentare(text).matchAll(/<Button\b[\s\S]*?<\/Button>/g)) {
+				if (!/\bAls PDF\b/.test(knopf)) continue;
+				gesehen++;
+				const icon = /<Icon\b[^>]*?\bname="([^"]+)"/.exec(knopf)?.[1];
+				if (icon !== 'download') treffer.push(`${rel}: ${icon ?? 'ohne Symbol'}`);
+			}
+		}
+		expect(gesehen).toBeGreaterThan(3);
+		expect(treffer, '„Als PDF“ mit einem anderen Symbol als download').toEqual([]);
+	});
+
 	// Eine Hülle fester Größe, die kleiner ist als ihr Icon: Es ragt heraus und frisst den Abstand
 	// zum Nachbarn, oder die Hülle schneidet es ab. Gelesen am Baum; die Größe des Icons aus
 	// groesse, sonst die Vorgabe von 20 px. Ein Icon in einem Bauteil oder Snippet misst der

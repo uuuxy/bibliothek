@@ -76,9 +76,16 @@
 </script>
 
 {#snippet pdf()}
-	<Button href="/api/bestellungen/pdf" download variant="secondary" class="shrink-0">
-		<Icon name="print" />
-		<span class="hidden sm:inline">PDF-Bestellliste</span>
+	<Button
+		href="/api/bestellungen/pdf"
+		download
+		variant="secondary"
+		class="shrink-0"
+		aria-label="Bestellliste als PDF"
+		data-tip="Bestellliste als PDF"
+	>
+		<Icon name="download" />
+		<span class="hidden sm:inline">Als PDF</span>
 	</Button>
 {/snippet}
 

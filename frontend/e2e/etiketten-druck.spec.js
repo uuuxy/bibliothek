@@ -3,10 +3,10 @@ import { uiLogin, seedSQL, csrfToken, uniqueSuffix, menuepunkt, gehZu } from './
 
 // Etikettendruck — die Brücke zur physischen Welt: ohne funktionierende
 // Barcode-Bögen kann das Sekretariat keine neuen Bücher auszeichnen.
-// „Barcodes drucken" in der Maske eines Titels führt ins Druck-Center; gedruckt wird dort wie
+// „Etiketten drucken" in der Maske eines Titels führt ins Druck-Center; gedruckt wird dort wie
 // jedes Etikett über /api/print/labels, und der Bogen ist ein echtes PDF.
 
-test('Etiketten: „Barcodes drucken" druckt im Druck-Center ein echtes PDF', async ({ page }) => {
+test('Etiketten: „Etiketten drucken" druckt im Druck-Center ein echtes PDF', async ({ page }) => {
 	const s = uniqueSuffix();
 
 	seedSQL(`
@@ -21,13 +21,13 @@ test('Etiketten: „Barcodes drucken" druckt im Druck-Center ein echtes PDF', as
 
 	await uiLogin(page);
 
-	// 1. „Barcodes drucken" in der Maske: Das Druck-Center öffnet sich mit dem Titel, beide
+	// 1. „Etiketten drucken" in der Maske: Das Druck-Center öffnet sich mit dem Titel, beide
 	// Exemplare sind angehakt, und der Druck schickt genau sie.
 	await gehZu(page, '/medienkatalog');
 	await page.getByRole('tab', { name: 'Titel-Verwaltung' }).click();
 	await page.getByRole('searchbox', { name: 'Titel durchsuchen' }).fill(`E2E Etikettenbuch ${s}`);
 	await page.getByText(`E2E Etikettenbuch ${s}`).first().click();
-	await page.getByRole('button', { name: 'Barcodes drucken', exact: true }).click();
+	await page.getByRole('button', { name: 'Etiketten drucken', exact: true }).click();
 	await expect(page.getByText('Exemplare auswählen: 2 von 2')).toBeVisible();
 
 	const [druck] = await Promise.all([

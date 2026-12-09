@@ -243,14 +243,14 @@ function entferne({ leser, titel }) {
  * Die Zeilen des Bestellbedarfs mit diesem Text. Die Liste zeigt 60 Titel auf einmal; der Helfer
  * blättert über „Weitere … anzeigen", bis die Zeile dasteht oder die Liste zu Ende ist. Danach
  * belegt `toHaveCount(0)` auch, dass es die Zeile nicht gibt. Gewartet wird auf die Antwort:
- * „PDF-Bestellliste" steht in jedem Zustand außer Laden und Ladefehler.
+ * „Als PDF" steht in jedem Zustand außer Laden und Ladefehler.
  * @param {import('@playwright/test').Page} page
  * @param {string} text
  */
 export async function bedarfZeile(page, text) {
 	const { expect } = await import('@playwright/test');
 	const bereich = page.getByRole('region', { name: 'Bestellbedarf' });
-	await expect(bereich.getByRole('link', { name: /PDF-Bestellliste/ })).toBeVisible({
+	await expect(bereich.getByRole('link', { name: 'Bestellliste als PDF' })).toBeVisible({
 		timeout: 15_000
 	});
 	const zeilen = bereich.getByRole('listitem').filter({ hasText: text });

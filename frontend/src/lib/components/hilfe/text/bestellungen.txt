@@ -24,7 +24,7 @@
 @ karte bedarf
 - … hinzufügen: Legt die fehlende Menge in den Warenkorb. {create_orders}
 - Neue Auflage bestellen …: Im Menü der Zeile. ISBN der neuen Auflage eingeben, „Suchen“, „Zuordnen und bestellen“. {create_orders}
-- PDF-Bestellliste: Die Liste zum Ausdrucken.
+- Als PDF: Die Bestellliste als Datei zum Ausdrucken.
 - Weitere … anzeigen: Zeigt die nächsten Zeilen.
 * Wie viele fehlen, rechnet das Programm: An den Ausleihen dieses Schuljahres sieht es, welcher Jahrgang das Buch braucht, und zählt die Kinder, die nachrücken. Verliehene und bestellte Bücher zählen als Bestand mit.
 * „gerechnet mit den Schulbüchern von … Kinder“: Haben noch nicht alle ihre Schulbücher über das Programm bekommen, ist der Bedarf zu niedrig.
