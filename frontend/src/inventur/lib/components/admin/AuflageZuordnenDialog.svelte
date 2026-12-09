@@ -61,16 +61,18 @@
 	async function zuordnen() {
 		if (!gewaehlt || laeuft) return;
 		laeuft = true;
+		// „Abbrechen“ leert die Wahl, während die Anfrage läuft; ihre Antwort gilt dieser.
+		const wahl = gewaehlt;
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post(`/api/buecher/titel/${titelId}/auflagen`, {
-				titel_id: gewaehlt.id
+				titel_id: wahl.id
 			});
 			if (!res.ok) return lauf.scheitert(await leseApiFehler(res), 'Nicht zugeordnet', zuordnen);
 			const antwort = await res.json();
 			onZugeordnet(antwort.auflagen ?? []);
-			melde(`Zugeordnet: ${auflagenBeschriftung(gewaehlt)}`, 'success');
-			open = false;
+			melde(`Zugeordnet: ${auflagenBeschriftung(wahl)}`, 'success');
+			if (lauf.nochOffen()) open = false;
 		} catch (err) {
 			// Ob die Zuordnung ankam, sagt ein Netzfehler nicht. Ein zweiter Klick ordnet nichts
 			// doppelt zu (repository.verbindeWerke).

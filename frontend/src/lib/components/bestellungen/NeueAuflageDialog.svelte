@@ -17,7 +17,7 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
-	/** @type {{ zeile: any | null, onschliessen: () => void, onbestellt: (titel: any) => void }} */
+	/** @type {{ zeile: any | null, onschliessen: () => void, onbestellt: (titel: any, menge: any) => void }} */
 	let { zeile, onschliessen, onbestellt } = $props();
 
 	let isbn = $state('');
@@ -79,25 +79,29 @@
 	async function zuordnen() {
 		if (!gefunden || schonDabei || laeuft || !zeile) return;
 		laeuft = true;
+		// „Abbrechen“ leert Vorschlag und Zeile, während die Anfrage läuft; ihre Antwort gilt diesen.
+		const titel = gefunden;
+		const alt = zeile;
 		const lauf = anfrage.beginne();
 		try {
 			// Die neue Auflage eines Schulbuchs ist ein Schulbuch. Ein eben aus der DNB angelegter
 			// Titel ist es noch nicht, und zusammengefasst werden nur Lernmittel.
-			if (!gefunden.ist_lernmittel) {
-				const lm = await apiClient.put(`/api/buecher/titel/${gefunden.titel_id}/lernmittel`, {
+			if (!titel.ist_lernmittel) {
+				const lm = await apiClient.put(`/api/buecher/titel/${titel.titel_id}/lernmittel`, {
 					ist_lernmittel: true
 				});
 				if (!lm.ok) return lauf.scheitert(await leseApiFehler(lm), 'Nicht zugeordnet', zuordnen);
 			}
-			const res = await apiClient.post(`/api/buecher/titel/${zeile.id}/neue-auflage`, {
-				titel_id: gefunden.titel_id
+			const res = await apiClient.post(`/api/buecher/titel/${alt.id}/neue-auflage`, {
+				titel_id: titel.titel_id
 			});
 			if (!res.ok) return lauf.scheitert(await leseApiFehler(res), 'Nicht zugeordnet', zuordnen);
 			snackbars.addToast(
-				`„${gefunden.titel}“ als neue Auflage zugeordnet und in den Warenkorb gelegt`,
+				`„${titel.titel}“ als neue Auflage zugeordnet und in den Warenkorb gelegt`,
 				'success'
 			);
-			onbestellt({ ...gefunden, id: gefunden.titel_id, ist_lernmittel: true });
+			onbestellt({ ...titel, id: titel.titel_id, ist_lernmittel: true }, alt.fehlen);
+			if (lauf.nochOffen()) onschliessen();
 		} catch (err) {
 			// Ob die Zuordnung ankam, sagt ein Netzfehler nicht. Ein zweiter Versuch ordnet nichts
 			// doppelt zu (repository.verbindeWerke), in den Warenkorb kommt der Titel erst danach.
