@@ -76,12 +76,7 @@ func (t *Tueren) schliesseInventurAb(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	imAbholfach, err := abfragen.ZaehleVerloreneImAbholfach(ctx, lauf.ID, lauf.Bereich())
-	if err != nil {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
-		return
-	}
-	verloren, err := abfragen.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), claims.KontoID)
+	verloren, imAbholfach, err := abfragen.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), claims.KontoID)
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return

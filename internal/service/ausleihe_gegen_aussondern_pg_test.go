@@ -121,7 +121,7 @@ func TestBucheAmLeser_EbenAlsVerlustGebuchtesExemplar(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Verwerfe(ctx, abschluss)
-	verloren, err := repository.NewInventurAbfragen(abschluss).SchliesseLaufAb(ctx, w.inventurLauf,
+	verloren, _, err := repository.NewInventurAbfragen(abschluss).SchliesseLaufAb(ctx, w.inventurLauf,
 		repository.InventurBereich{Signatur: &w.signatur}, w.bearbeiter)
 	if err != nil || verloren != 1 {
 		t.Fatalf("SchliesseLaufAb = %d, %v, erwartet 1 Verlust", verloren, err)
@@ -183,7 +183,7 @@ func (w *aussonderWelt) pruefeAbschlussNachAusleihe(t *testing.T, gescannt *time
 			return
 		}
 		defer db.Verwerfe(ctx, tx)
-		n, err := repository.NewInventurAbfragen(tx).SchliesseLaufAb(ctx, w.inventurLauf,
+		n, _, err := repository.NewInventurAbfragen(tx).SchliesseLaufAb(ctx, w.inventurLauf,
 			repository.InventurBereich{Signatur: &w.signatur}, w.bearbeiter)
 		if err == nil {
 			err = tx.Commit(ctx)

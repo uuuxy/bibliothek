@@ -43,7 +43,7 @@ func TestLadeAbgeschlosseneLaeufe(t *testing.T) {
 				t.Fatalf("Scan %s: %v", f.signatur, err)
 			}
 		}
-		if _, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &signatur}, bearbeiter); err != nil {
+		if _, _, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &signatur}, bearbeiter); err != nil {
 			t.Fatalf("Abschluss %s: %v", f.signatur, err)
 		}
 	}
@@ -139,7 +139,7 @@ func schliesseLaeufeAb(t *testing.T, pool *pgxpool.Pool, repo *InventurAbfragen,
 		if err != nil {
 			t.Fatalf("Lauf %s anlegen: %v", name, err)
 		}
-		if _, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &signatur}, bearbeiter); err != nil {
+		if _, _, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &signatur}, bearbeiter); err != nil {
 			t.Fatalf("Abschluss %s: %v", name, err)
 		}
 		ids[name] = sess.ID

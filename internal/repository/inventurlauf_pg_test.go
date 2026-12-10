@@ -44,7 +44,7 @@ func TestInventurParallelbetrieb(t *testing.T) {
 	}
 
 	// A schließt ab: genau die 2 nicht gescannten Mathe-Exemplare gelten als Verlust.
-	verloren, err := repo.SchliesseLaufAb(ctx, sessA.ID, InventurBereich{Signatur: &mathe}, bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, sessA.ID, InventurBereich{Signatur: &mathe}, bearbeiter)
 	if err != nil {
 		t.Fatalf("Finish A: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestInventurAusgelieheneNichtVerloren(t *testing.T) {
 	if stand != (LaufStand{Erwartet: 2, Fehlend: 2}) {
 		t.Errorf("Stand mit 1 verliehenen = %+v, erwartet 2 erwartet und 2 fehlend", stand)
 	}
-	verloren, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &physik}, bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &physik}, bearbeiter)
 	if err != nil {
 		t.Fatalf("Finish: %v", err)
 	}
@@ -185,7 +185,7 @@ func TestInventurBereichFachUndJahrgang(t *testing.T) {
 	}
 
 	// Nichts scannen, abschließen: Genau das eine Exemplar im Bereich fehlt.
-	verloren, err := repo.SchliesseLaufAb(ctx, sess.ID, scope, bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, sess.ID, scope, bearbeiter)
 	if err != nil {
 		t.Fatalf("Finish: %v", err)
 	}
@@ -273,7 +273,7 @@ func TestZaehleStand_NenntWasDerAbschlussBucht(t *testing.T) {
 		t.Errorf("Stand nach drei Scans = %+v, erwartet 2 erwartet und 1 fehlend", stand)
 	}
 
-	verloren, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
 	if err != nil {
 		t.Fatalf("Abschluss: %v", err)
 	}

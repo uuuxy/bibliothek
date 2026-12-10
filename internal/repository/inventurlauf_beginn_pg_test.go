@@ -51,7 +51,7 @@ func TestSchliesseLaufAb_WasWaehrendDesLaufsInsRegalKommtIstKeinVerlust(t *testi
 	if stand != (LaufStand{Erwartet: 1, Fehlend: 1}) {
 		t.Errorf("Stand = %+v, erwartet 1 erwartet und 1 fehlend: nur das Buch vom Beginn", stand)
 	}
-	verloren, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
 	if err != nil {
 		t.Fatalf("Abschluss: %v", err)
 	}
@@ -102,7 +102,7 @@ func TestSchliesseLaufAb_BuchImAbholfachIstKeinVerlust(t *testing.T) {
 	if stand != (LaufStand{Erwartet: 1, Fehlend: 1}) {
 		t.Errorf("Stand = %+v, erwartet 1 erwartet und 1 fehlend: nur das Buch im Regal", stand)
 	}
-	verloren, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
 	if err != nil {
 		t.Fatalf("Abschluss: %v", err)
 	}
@@ -175,7 +175,7 @@ func TestSchliesseLaufAb_BuchVerlaesstDasAbholfachWaehrendDesLaufs(t *testing.T)
 	if stand != (LaufStand{Erwartet: 1, Fehlend: 1}) {
 		t.Errorf("Stand = %+v, erwartet 1 erwartet und 1 fehlend: nur das Buch im Regal", stand)
 	}
-	verloren, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter)
 	if err != nil {
 		t.Fatalf("Abschluss: %v", err)
 	}

@@ -50,7 +50,7 @@ func TestSchliesseLaufAb_ScanEinesGleichzeitigenLaufsZaehlt(t *testing.T) {
 			}
 
 			// Der Lauf für Jahrgang 5 schließt zuerst ab, wie im Befund.
-			if verloren, err := repo.SchliesseLaufAb(ctx, lauf5.ID, lauf5.Bereich(), bearbeiter); err != nil {
+			if verloren, _, err := repo.SchliesseLaufAb(ctx, lauf5.ID, lauf5.Bereich(), bearbeiter); err != nil {
 				t.Fatalf("Abschluss Jahrgang 5: %v", err)
 			} else if verloren != 0 {
 				t.Errorf("Abschluss Jahrgang 5 buchte %d Verluste, erwartet 0", verloren)
@@ -63,7 +63,7 @@ func TestSchliesseLaufAb_ScanEinesGleichzeitigenLaufsZaehlt(t *testing.T) {
 			if stand != (LaufStand{Erwartet: 1, Fehlend: 0}) {
 				t.Errorf("Stand Jahrgang 6 = %+v, erwartet 1 erwartet und 0 fehlend", stand)
 			}
-			if verloren, err := repo.SchliesseLaufAb(ctx, lauf6.ID, lauf6.Bereich(), bearbeiter); err != nil {
+			if verloren, _, err := repo.SchliesseLaufAb(ctx, lauf6.ID, lauf6.Bereich(), bearbeiter); err != nil {
 				t.Fatalf("Abschluss Jahrgang 6: %v", err)
 			} else if verloren != 0 {
 				t.Errorf("Abschluss Jahrgang 6 buchte %d Verluste, erwartet 0", verloren)
@@ -98,7 +98,7 @@ func TestLoescheAbgeschlossenenLauf_WartetAufGleichzeitigenLauf(t *testing.T) {
 	if _, err := repo.VerbucheScan(ctx, lauf5.ID, lauf5.Bereich(), band); err != nil {
 		t.Fatalf("Scan im Lauf für Jahrgang 5: %v", err)
 	}
-	if _, err := repo.SchliesseLaufAb(ctx, lauf5.ID, lauf5.Bereich(), bearbeiter); err != nil {
+	if _, _, err := repo.SchliesseLaufAb(ctx, lauf5.ID, lauf5.Bereich(), bearbeiter); err != nil {
 		t.Fatalf("Abschluss Jahrgang 5: %v", err)
 	}
 
@@ -108,7 +108,7 @@ func TestLoescheAbgeschlossenenLauf_WartetAufGleichzeitigenLauf(t *testing.T) {
 	if n := erfassungsZahl(t, pool, lauf5.ID); n != 1 {
 		t.Fatalf("%d Erfassungen im Lauf für Jahrgang 5, erwartet die eine", n)
 	}
-	if verloren, err := repo.SchliesseLaufAb(ctx, lauf6.ID, lauf6.Bereich(), bearbeiter); err != nil {
+	if verloren, _, err := repo.SchliesseLaufAb(ctx, lauf6.ID, lauf6.Bereich(), bearbeiter); err != nil {
 		t.Fatalf("Abschluss Jahrgang 6: %v", err)
 	} else if verloren != 0 {
 		t.Errorf("Abschluss Jahrgang 6 buchte %d Verluste, erwartet 0", verloren)
@@ -136,7 +136,7 @@ func TestSchliesseLaufAb_ScanEinesFrueherenLaufsZaehltNicht(t *testing.T) {
 	if _, err := repo.VerbucheScan(ctx, lauf5.ID, lauf5.Bereich(), band); err != nil {
 		t.Fatalf("Scan im Lauf für Jahrgang 5: %v", err)
 	}
-	if _, err := repo.SchliesseLaufAb(ctx, lauf5.ID, lauf5.Bereich(), bearbeiter); err != nil {
+	if _, _, err := repo.SchliesseLaufAb(ctx, lauf5.ID, lauf5.Bereich(), bearbeiter); err != nil {
 		t.Fatalf("Abschluss Jahrgang 5: %v", err)
 	}
 	// Der erste Lauf liegt eine Stunde zurück, damit die Reihenfolge nicht an Mikrosekunden hängt.
@@ -156,7 +156,7 @@ func TestSchliesseLaufAb_ScanEinesFrueherenLaufsZaehltNicht(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Lauf für Jahrgang 6 anlegen: %v", err)
 	}
-	if verloren, err := repo.SchliesseLaufAb(ctx, lauf6.ID, lauf6.Bereich(), bearbeiter); err != nil {
+	if verloren, _, err := repo.SchliesseLaufAb(ctx, lauf6.ID, lauf6.Bereich(), bearbeiter); err != nil {
 		t.Fatalf("Abschluss Jahrgang 6: %v", err)
 	} else if verloren != 1 {
 		t.Errorf("Abschluss Jahrgang 6 buchte %d Verluste, erwartet 1", verloren)

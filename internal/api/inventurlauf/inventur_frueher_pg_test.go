@@ -83,7 +83,7 @@ func TestAbgeschlosseneInventurLoeschen(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Lauf anlegen: %v", err)
 	}
-	if _, err := invRepo.SchliesseLaufAb(ctx, fertig.ID, fertig.Bereich(), bearbeiter); err != nil {
+	if _, _, err := invRepo.SchliesseLaufAb(ctx, fertig.ID, fertig.Bereich(), bearbeiter); err != nil {
 		t.Fatalf("Abschluss: %v", err)
 	}
 	offen, err := invRepo.LegeLaufAn(ctx, "signature", repository.InventurBereich{Signatur: &sigOffen}, "Offen", "")
@@ -139,7 +139,7 @@ func schliesseInventurenAb(t *testing.T, pool *pgxpool.Pool, n int) []string {
 		if err != nil {
 			t.Fatalf("Lauf %d anlegen: %v", i, err)
 		}
-		if _, err := invRepo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter); err != nil {
+		if _, _, err := invRepo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter); err != nil {
 			t.Fatalf("Abschluss %d: %v", i, err)
 		}
 		ids = append(ids, lauf.ID)

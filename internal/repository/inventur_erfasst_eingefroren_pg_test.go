@@ -62,7 +62,7 @@ func TestInventurErgebnisAendertSichNichtNachtraeglich(t *testing.T) {
 		}
 	}
 
-	if _, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &praefix}, bearbeiter); err != nil {
+	if _, _, err := repo.SchliesseLaufAb(ctx, sess.ID, InventurBereich{Signatur: &praefix}, bearbeiter); err != nil {
 		t.Fatalf("Session abschließen: %v", err)
 	}
 

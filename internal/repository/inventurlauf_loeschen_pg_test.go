@@ -30,7 +30,7 @@ func TestLoescheAbgeschlossenenLauf(t *testing.T) {
 	if _, err := repo.VerbucheScan(ctx, lauf.ID, lauf.Bereich(), exemplare[0]); err != nil {
 		t.Fatalf("Scan: %v", err)
 	}
-	if _, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter); err != nil {
+	if _, _, err := repo.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), bearbeiter); err != nil {
 		t.Fatalf("Abschluss: %v", err)
 	}
 	// Die Gegenprobe vorher: Ohne Erfassung und Bericht bewiese das Löschen nichts.

@@ -1497,8 +1497,15 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4, für Bestellungen und Warenkorb in 7.
 - Was ein Trigger schreibt, sieht die Tür nicht: Nimmt sie ein Buch aus dem Umlauf, setzt
   `trg_exemplar_aus_dem_umlauf` (Migration 112) die Vormerkung im Abholfach zurück auf wartend. Solche
-  Türen zählen vor dem Schreiben (`zaehleAbholbereite`, `InventurAbfragen.ZaehleVerloreneImAbholfach`)
-  und melden dann `aenderung` ohne Leser.
+  Türen zählen in derselben Transaktion nach der Sperre der Exemplare und vor der Anweisung, die den
+  Trigger auslöst (`zaehleAbholbereite`, `SchliesseLaufAb`, `sondereExemplareImHausAus`; das Löschen
+  eines Titels sperrt den Titel und zählt die Vormerkungen, die mit ihm fallen), und melden dann
+  `aenderung` ohne Leser.
+- Die nächtlichen Löschläufe (Papierkorb nach 180 Tagen, Abgänger) melden nichts: Ein Leser im
+  Papierkorb oder ein Abgänger hat kein Buch im Abholfach (`gibAbholfachFrei` beim Hineinlegen,
+  `LoescheVormerkungenUndRueckeNach` beim Schuljahreswechsel), und das Nachrücken übergeht Gelöschte
+  und Gesperrte (`sqlWartenderDarfAbholen`). Sie löschen nur wartende Vormerkungen, und keine Akte
+  zeigt den Platz in der Warteschlange.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
   der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf. Nennt der Server
   ein anderes Konto, weil in einem anderen Fenster ab- und neu angemeldet wurde, beginnt das Fenster
