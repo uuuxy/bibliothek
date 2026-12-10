@@ -147,4 +147,30 @@ describe('SignaturWahl', () => {
 		expect(props.value).toBe('Klima');
 		expect(apiPost).not.toHaveBeenCalled();
 	});
+
+	// Kommt die Antwort erst nach „Abbrechen“, gibt es die Signatur; ins Feld kommt sie nicht.
+	it('lässt das Feld, wenn der Dialog vor der Antwort zuging, und bietet die Signatur an', async () => {
+		/** @type {() => void} */
+		let fertig = () => {};
+		vi.mocked(apiPost).mockImplementation(
+			(_, daten) =>
+				new Promise((weiter) => {
+					fertig = () => {
+						liste = [...BESTAND, { ...daten, titel: 0, exemplare: 0 }];
+						weiter(ok(daten));
+					};
+				})
+		);
+		const { props, eingabe } = await oeffne();
+		await tippe(eingabe, 'Klima');
+		await fireEvent.click(/** @type {HTMLElement} */ (anlegenZeile()));
+		await fireEvent.input(await screen.findByLabelText(/^Name/), { target: { value: 'Klima' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Anlegen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		fertig();
+		await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
+		expect(props.value).toBe('Klima');
+		await tippe(eingabe, 'klima');
+		expect(zeilen()).toEqual(['Klima · Klima 0 Titel']);
+	});
 });

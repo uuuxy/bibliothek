@@ -62,7 +62,6 @@
 	const druck = erzeugeAusweisdruck();
 
 	function beiLeserAngelegt() {
-		anlegenOffen = false;
 		suche.lade();
 		klassen.lade(); // Klassenliste aktualisieren
 	}

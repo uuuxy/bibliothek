@@ -56,3 +56,34 @@ describe('Inventur starten: nach Fach oder Klasse', () => {
 		expect(lauf.fehler).toBe('Bitte wähle mindestens ein Fach oder eine Klasse');
 	});
 });
+
+// Kommt die Antwort erst, nachdem der Start-Dialog zu- und wieder aufging, gilt sie dem alten
+// Dialog: Der neue bleibt offen (Antwort mit Start oder mit 409 „läuft bereits“).
+describe('Inventur starten: eine späte Antwort', () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it.each([
+		['Start', GESTARTET],
+		['läuft bereits', /** @type {any} */ ({ ok: false, status: 409 })]
+	])('schließt nach „%s“ den wieder geöffneten Dialog nicht', async (_, antwort) => {
+		/** @type {() => void} */
+		let antworte = () => {};
+		vi.mocked(starteLauf).mockReturnValueOnce(new Promise((r) => (antworte = () => r(antwort))));
+		const lauf = useInventurlauf();
+		lauf.startOffen = true;
+		const start = lauf.starteInventur();
+		lauf.startOffen = false;
+		lauf.startOffen = true;
+		antworte();
+		await start;
+		expect(lauf.startOffen).toBe(true);
+	});
+
+	it('schließt den Dialog, wenn der Start gelingt', async () => {
+		vi.mocked(starteLauf).mockResolvedValueOnce(GESTARTET);
+		const lauf = useInventurlauf();
+		lauf.startOffen = true;
+		await lauf.starteInventur();
+		expect(lauf.startOffen).toBe(false);
+	});
+});

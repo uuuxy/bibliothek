@@ -32,6 +32,8 @@ export function useInventurlauf(opts = {}) {
 	// Die Zahlen des Servers, gezählt wie beim Abschluss: fehlend bucht er als Verlust.
 	let stand = $state({ erwartet: 0, fehlend: 0, label: '' });
 	let startOffen = $state(false);
+	// Zählt jedes Öffnen: Eine Antwort nach „Abbrechen“ schließt den wieder offenen Dialog nicht.
+	let oeffnungen = 0;
 	let fehler = $state('');
 
 	async function ladeSignaturen() {
@@ -63,6 +65,7 @@ export function useInventurlauf(opts = {}) {
 
 	async function starteInventur() {
 		fehler = '';
+		const oeffnung = oeffnungen;
 		const payload = { type: bereichArt };
 		if (bereichArt === 'signature') {
 			if (!gewaehlteSignatur.trim()) {
@@ -84,16 +87,15 @@ export function useInventurlauf(opts = {}) {
 			laufKennung = r.data.session_id;
 			stand = { erwartet: r.data.erwartet, fehlend: r.data.fehlend, label: r.data.label };
 			status = 'active';
-			startOffen = false;
+			if (oeffnung === oeffnungen) startOffen = false;
 			onActivate?.();
 			return;
 		}
 		if (r.status === 409) {
-			// Für diesen Bereich läuft bereits eine Inventur — statt sie zu überschreiben
-			// (der alte Datenverlust-Bug), die laufende anzeigen und zum Fortsetzen anbieten.
+			// Für diesen Bereich läuft schon eine: anzeigen und zum Fortsetzen anbieten, nicht überschreiben.
 			fehler = 'Für diesen Bereich läuft bereits eine Inventur. Unten fortsetzen oder verwerfen.';
 			await ladeOffeneLaeufe();
-			startOffen = false;
+			if (oeffnung === oeffnungen) startOffen = false;
 			return;
 		}
 		fehler = r.error || 'Fehler beim Starten der Inventur';
@@ -180,6 +182,7 @@ export function useInventurlauf(opts = {}) {
 			return startOffen;
 		},
 		set startOffen(v) {
+			if (v && !startOffen) oeffnungen++;
 			startOffen = v;
 		},
 		get fehler() {

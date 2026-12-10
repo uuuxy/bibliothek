@@ -20,6 +20,7 @@
 	import { signaturVorschlaege } from '../../utils/signaturen.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	const KLASSEN = [
 		{ value: '', label: 'Alle Klassen' },
@@ -54,6 +55,7 @@
 	// schickte einen zweiten Start, den der Server ablehnt; nach dem Abschluss stand dann „Für
 	// diesen Bereich läuft bereits eine Inventur", obwohl keine lief.
 	let startet = $state(false);
+	const anfrage = erzeugeDialogAnfrage(() => open);
 	async function starte() {
 		if (startet || ohneAuswahl) return;
 		verlangt = true;
@@ -63,6 +65,7 @@
 			return;
 		}
 		startet = true;
+		const lauf = anfrage.beginne();
 		try {
 			await onStart();
 		} finally {
@@ -72,9 +75,9 @@
 		// M3 Dialogs: „General errors such as network issues preventing saving or submitting should
 		// appear in a basic dialog when the confirming action fails.“ Das Band der Seite leert sich.
 		const satz = ablauf.fehler;
-		if (!open || !satz) return;
+		if (!lauf.nochOffen() || !satz) return;
 		ablauf.leereFehler();
-		if ((await nichtGespeichert(satz, 'Nicht gestartet')) && open) starte();
+		if ((await nichtGespeichert(satz, 'Nicht gestartet')) && lauf.nochOffen()) starte();
 	}
 
 	// Fach und Klasse sind eine Auswahl: Ohne eins von beiden ist beim Filter keine Wahl

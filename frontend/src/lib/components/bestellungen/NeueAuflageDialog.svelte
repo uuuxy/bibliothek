@@ -58,8 +58,12 @@
 		laeuft = true;
 		fehler = '';
 		gefunden = null;
+		// Nach „Abbrechen“ gehört die Antwort nicht mehr in den Dialog, auch nicht in den der
+		// nächsten Zeile, und sein Knopf bleibt gesperrt, solange dessen eigene Anfrage läuft.
+		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post('/api/buecher/aus-isbn', { isbn: wert });
+			if (!lauf.nochOffen()) return;
 			if (!res.ok) {
 				fehler = await leseApiFehler(res);
 				return;
@@ -68,9 +72,9 @@
 		} catch (err) {
 			// Ob die Anfrage ankam, sagt ein Netzfehler nicht; ein Titel, den sie angelegt hat,
 			// findet der zweite Versuch über die ISBN (internal/api/katalog/isbn_zu_titel.go).
-			fehler = fehlertext(err);
+			if (lauf.nochOffen()) fehler = fehlertext(err);
 		} finally {
-			laeuft = false;
+			if (lauf.nochOffen()) laeuft = false;
 		}
 	}
 
@@ -107,7 +111,7 @@
 			// doppelt zu (repository.verbindeWerke), in den Warenkorb kommt der Titel erst danach.
 			lauf.scheitert(fehlertext(err), 'Nicht zugeordnet', zuordnen);
 		} finally {
-			laeuft = false;
+			if (lauf.nochOffen()) laeuft = false;
 		}
 	}
 </script>
