@@ -1,7 +1,7 @@
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
-import { schliesseAb } from './inventurApi.js';
-import { anzahlText, formatZahl } from '../../utils/format.js';
+import { brichAb, schliesseAb } from './inventurApi.js';
+import { anzahlText, formatZahl, verbindeSaetze } from '../../utils/format.js';
 
 /**
  * Was die Rückfrage vor dem Abschluss sagt: wie viele Bücher als verloren gebucht werden.
@@ -26,6 +26,9 @@ export function nichtsGescanntText(erwartet) {
 		? 'Das Buch dieser Inventur ist noch nicht gescannt. Verwerfen beendet die Inventur, kein Buch wird als verloren markiert. Abschließen würde es aussondern.'
 		: `Von den ${formatZahl(erwartet)} Büchern dieser Inventur ist noch keines gescannt. Verwerfen beendet die Inventur, kein Buch wird als verloren markiert. Abschließen würde alle aussondern.`;
 }
+
+const INZWISCHEN_GESCANNT =
+	'In dieser Inventur wurde inzwischen gescannt, deshalb wird sie nicht verworfen';
 
 /**
  * Der Abschluss einer laufenden Inventur: Rückfrage, dann Abschluss oder, ohne einen Scan,
@@ -63,12 +66,24 @@ export function useInventurAbschluss({ lauf, fb, warteAufScans, zurueckZumStart 
 		if (schliesstAb) return;
 		// Erst wenn jeder Scan gebucht ist, stimmt die Zahl in der Rückfrage.
 		await warteAufScans();
+		if (await frageUndSchliesseAb(focusInput, false)) await frageUndSchliesseAb(focusInput, true);
+	}
+
+	/**
+	 * Die Rückfrage und, nach „ja“, Abschluss oder Verwerfen.
+	 * @param {Function | undefined} focusInput
+	 * @param {boolean} inzwischenGescannt Der Server hat das Verwerfen eben abgelehnt.
+	 * @returns {Promise<boolean>} true, wenn der Server das Verwerfen ablehnt
+	 */
+	async function frageUndSchliesseAb(focusInput, inzwischenGescannt) {
 		// Ein anderes Gerät kann im selben Lauf gescannt haben; es zählt der Stand des Servers.
 		await lauf.ladeOffeneLaeufe();
 		const aktuell = (lauf.offeneLaeufe ?? []).find((l) => l.session_id === lauf.laufKennung);
 		if (aktuell)
 			Object.assign(lauf.stand, { erwartet: aktuell.erwartet, fehlend: aktuell.fehlend });
-		const nichtsGescannt = lauf.stand.erwartet > 0 && lauf.stand.fehlend >= lauf.stand.erwartet;
+		// Nach der Ablehnung bietet die Rückfrage kein Verwerfen an, auch wenn der neue Stand nicht kam.
+		const nichtsGescannt =
+			!inzwischenGescannt && lauf.stand.erwartet > 0 && lauf.stand.fehlend >= lauf.stand.erwartet;
 		const ja = await bestaetigen(
 			nichtsGescannt
 				? {
@@ -81,23 +96,31 @@ export function useInventurAbschluss({ lauf, fb, warteAufScans, zurueckZumStart 
 					}
 				: {
 						titel: 'Inventur abschließen?',
-						text: abschlussText(lauf.stand.fehlend),
+						text: verbindeSaetze(
+							inzwischenGescannt && INZWISCHEN_GESCANNT,
+							abschlussText(lauf.stand.fehlend)
+						),
 						aktion: 'Abschließen',
 						gefaehrlich: true
 					}
 		);
 		if (!ja) {
 			focusInput?.();
-			return;
+			return false;
 		}
 		schliesstAb = true;
 		try {
-			if (nichtsGescannt) {
-				await lauf.verwerfeLauf({ session_id: lauf.laufKennung });
-				await zurueckZumStart();
-			} else {
+			if (!nichtsGescannt) {
 				await schliesseInventurAb();
+				return false;
 			}
+			// Der Server verwirft nur, solange nichts gescannt ist: Ein zweites Gerät kann seit der
+			// Rückfrage gescannt haben, oder sein Stand kam eben nicht an.
+			const r = await brichAb(lauf.laufKennung, true);
+			if (r.status === 409) return true;
+			if (!r.ok) snackbars.addToast(r.error || 'Fehler beim Verwerfen der Inventur', 'error');
+			await zurueckZumStart();
+			return false;
 		} finally {
 			schliesstAb = false;
 		}

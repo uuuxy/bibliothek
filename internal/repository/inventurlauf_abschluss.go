@@ -4,6 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+
+	"bibliothek/internal/db"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // SperreLaufFuerAbschluss lädt den offenen Lauf und sperrt seine Zeile mit FOR UPDATE, das
@@ -161,4 +165,45 @@ func (a *InventurAbfragen) VerwerfeLauf(ctx context.Context, laufID string) erro
 		}
 	}
 	return nil
+}
+
+// ErrInventurlaufNichtLeer meldet beim Verwerfen ohne Scan, dass im Lauf inzwischen gescannt
+// wurde, etwa an einem zweiten Gerät.
+var ErrInventurlaufNichtLeer = errors.New("inventur-session hat erfassungen")
+
+// VerwerfeLeerenLauf verwirft einen offenen Lauf nur, solange in ihm nichts gescannt ist: für die
+// Rückfrage beim Abschluss, die das Verwerfen anbietet, weil kein Buch gescannt war. FOR UPDATE
+// wartet auf jeden Scan, der den Lauf mit FOR SHARE hält; erst die Anweisung danach sieht dessen
+// Erfassung, und ein späterer Scan findet den Lauf abgeschlossen.
+func (a *InventurAbfragen) VerwerfeLeerenLauf(ctx context.Context, laufID string) error {
+	tx, err := a.db.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("leeren lauf verwerfen: transaktion starten fehlgeschlagen: %w", err)
+	}
+	defer db.Verwerfe(ctx, tx) // nach dem Commit ohne Wirkung
+
+	var offen bool
+	if err := tx.QueryRow(ctx,
+		`SELECT abgeschlossen_am IS NULL FROM inventur_sessions WHERE id = $1 FOR UPDATE`, laufID,
+	).Scan(&offen); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrInventurlaufNichtGefunden
+		}
+		return fmt.Errorf("leeren lauf verwerfen: session sperren fehlgeschlagen: %w", err)
+	}
+	if offen {
+		var gescannt bool
+		if err := tx.QueryRow(ctx,
+			`SELECT EXISTS(SELECT 1 FROM inventur_erfassungen WHERE session_id = $1)`, laufID,
+		).Scan(&gescannt); err != nil {
+			return fmt.Errorf("leeren lauf verwerfen: erfassungen prüfen fehlgeschlagen: %w", err)
+		}
+		if gescannt {
+			return ErrInventurlaufNichtLeer
+		}
+	}
+	if err := NewInventurAbfragen(tx).VerwerfeLauf(ctx, laufID); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }

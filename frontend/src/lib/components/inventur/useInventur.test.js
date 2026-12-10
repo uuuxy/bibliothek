@@ -83,9 +83,61 @@ describe('Inventur abschließen', () => {
 				gefaehrlich: true
 			})
 		);
-		expect(brichAb).toHaveBeenCalledWith('s1');
+		expect(brichAb).toHaveBeenCalledWith('s1', true);
 		expect(abschluss).not.toHaveBeenCalled();
 		expect(inventur.status).toBe('idle');
+	});
+
+	// Der Server verwirft auf diesem Weg nur einen Lauf ohne Scan. Scannt ein zweites Gerät, während
+	// die Rückfrage offen steht, lehnt er ab (409), und es folgt der Abschluss mit seiner Rückfrage.
+	it('schließt ab statt zu verwerfen, wenn inzwischen gescannt wurde', async () => {
+		const lauf = { session_id: 's1', erwartet: 9, fehlend: 9, label: 'Alles' };
+		let gescannt = false;
+		vi.mocked(ladeOffeneSessions).mockImplementation(async () => [
+			gescannt ? { ...lauf, fehlend: 4 } : lauf
+		]);
+		vi.mocked(brichAb).mockImplementation(async () => {
+			gescannt = true;
+			return /** @type {any} */ ({ ok: false, status: 409, error: 'inzwischen gescannt' });
+		});
+		frage.mockResolvedValue(true);
+		abschluss.mockResolvedValue(
+			/** @type {any} */ ({ ok: true, data: { verloren_gemeldet: 4, fehlbestand: [] } })
+		);
+		const inventur = useInventur();
+		inventur.setzeLaufFort(lauf);
+		await inventur.abschliessenNachRueckfrage();
+
+		expect(frage).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				titel: 'Inventur abschließen?',
+				text: `In dieser Inventur wurde inzwischen gescannt, deshalb wird sie nicht verworfen. ${abschlussText(4)}`
+			})
+		);
+		expect(abschluss).toHaveBeenCalledTimes(1);
+		expect(inventur.fehler).toBe('');
+	});
+
+	// Kommt nach der Ablehnung der neue Stand nicht, bietet die Rückfrage nicht noch einmal das
+	// Verwerfen an: Der Server hat eben gesagt, dass gescannt wurde.
+	it('bietet nach der Ablehnung kein zweites Verwerfen an, auch ohne neuen Stand', async () => {
+		const lauf = { session_id: 's1', erwartet: 9, fehlend: 9, label: 'Alles' };
+		vi.mocked(ladeOffeneSessions)
+			.mockResolvedValueOnce([lauf])
+			.mockRejectedValue(new Error('Netzwerkfehler'));
+		vi.mocked(brichAb).mockResolvedValue(/** @type {any} */ ({ ok: false, status: 409 }));
+		frage.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+		const inventur = useInventur();
+		inventur.setzeLaufFort(lauf);
+		await inventur.abschliessenNachRueckfrage();
+
+		expect(frage).toHaveBeenCalledTimes(2);
+		expect(frage).toHaveBeenLastCalledWith(
+			expect.objectContaining({ titel: 'Inventur abschließen?' })
+		);
+		expect(brichAb).toHaveBeenCalledTimes(1);
+		expect(abschluss).not.toHaveBeenCalled();
+		expect(inventur.status).toBe('active');
 	});
 
 	// Ein zweites Gerät scannt im selben Lauf mit; sein Stand liegt nur am Server. Verwerfen nach dem
