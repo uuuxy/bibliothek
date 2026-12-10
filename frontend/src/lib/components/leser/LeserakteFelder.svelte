@@ -66,98 +66,102 @@
 	const pflicht = $derived(kollege ? undefined : 'true');
 </script>
 
-<!-- ── Persönliche Daten ──────────────────────────────── -->
-<section>
-	<Abschnitt titel="Persönliche Daten" />
-	<Pflichthinweis klasse="mb-4" />
+<!-- Persönliche Daten und Schuldaten stehen in einer Hülle: In einem breiten Fenster sind sie die
+     linke Spalte und die Kontaktdaten die rechte (LeserBearbeiten). -->
+<div class="space-y-8">
+	<!-- ── Persönliche Daten ──────────────────────────────── -->
+	<section>
+		<Abschnitt titel="Persönliche Daten" />
+		<Pflichthinweis klasse="mb-4" />
 
-	<!-- Die Art, wie bei Littera in den Stammdaten: eine Auswahlliste (sieben Arten), im
+		<!-- Die Art, wie bei Littera in den Stammdaten: eine Auswahlliste (sieben Arten), im
 	     selben Raster wie die Felder darunter und so breit wie eines davon. -->
-	<div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-		<LeserArtWahl
-			id="art"
-			bind:art={eingaben.art}
-			gesperrt={gesperrteArten}
-			hint={kollege
-				? 'Innerhalb des Kollegiums wechselbar. Ein Schüler kommt aus der LUSD, dorthin führt kein Weg.'
-				: 'Ein Schüler kommt aus der LUSD und bleibt Schüler'}
-		/>
-	</div>
-
-	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-		<Feld id="vorname" etikett="Vorname" aria-required="true" bind:value={eingaben.vorname} />
-		<Feld id="nachname" etikett="Nachname" aria-required="true" bind:value={eingaben.nachname} />
-		<Datumsfeld
-			id="geburtsdatum"
-			etikett="Geburtsdatum"
-			aria-required={pflicht}
-			bind:value={eingaben.geburtsdatum}
-			hint={kollege ? undefined : 'Der Schlüssel, an dem der LUSD-Import wiedererkennt'}
-		/>
-	</div>
-</section>
-
-<!-- ── Schuldaten ─────────────────────────────────────── -->
-<section>
-	<Abschnitt titel="Schuldaten" />
-
-	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-		<!-- Wie ui/Feld mit Beschriftung: drei Zeilen im Subgrid, damit die Nachbarn fluchten. -->
-		<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
-			<label for="klasse" class="text-sm font-medium text-on-surface-variant">
-				Klasse{#if pflicht}<span aria-hidden="true">*</span>{/if}
-			</label>
-			<Select
-				id="klasse"
-				bind:value={eingaben.klasse}
-				options={klassenOptionen}
-				placeholder="Klasse wählen"
-				disabled={kollege}
-				aria-required={pflicht}
+		<div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+			<LeserArtWahl
+				id="art"
+				bind:art={eingaben.art}
+				gesperrt={gesperrteArten}
+				hint={kollege
+					? 'Innerhalb des Kollegiums wechselbar. Ein Schüler kommt aus der LUSD, dorthin führt kein Weg.'
+					: 'Ein Schüler kommt aus der LUSD und bleibt Schüler'}
 			/>
-			{#if kollege}
-				<span class="text-xs text-on-surface-variant">Nur ein Schüler hat eine Klasse</span>
-			{:else if klassenFehler}
-				<!-- Zur Wahl steht dann nur die eigene Klasse; der Fehlertext sagt, warum. -->
-				<span role="alert" class="text-xs text-error">{klassenLadefehler(klassenFehler)}</span>
-			{/if}
 		</div>
-		<Feld
-			id="abgangsjahr"
-			etikett="Abgangsjahr"
-			type="number"
-			bind:value={eingaben.abgaenger_jahr}
-			disabled={kollege}
-			hint={kollege ? 'Gehört zur Klasse' : undefined}
-		/>
-		<!-- Die LUSD-ID ist beim Schüler kontrolliert nachtragbar: nur setzbar, solange sie
+
+		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+			<Feld id="vorname" etikett="Vorname" aria-required="true" bind:value={eingaben.vorname} />
+			<Feld id="nachname" etikett="Nachname" aria-required="true" bind:value={eingaben.nachname} />
+			<Datumsfeld
+				id="geburtsdatum"
+				etikett="Geburtsdatum"
+				aria-required={pflicht}
+				bind:value={eingaben.geburtsdatum}
+				hint={kollege ? undefined : 'Der Schlüssel, an dem der LUSD-Import wiedererkennt'}
+			/>
+		</div>
+	</section>
+
+	<!-- ── Schuldaten ─────────────────────────────────────── -->
+	<section>
+		<Abschnitt titel="Schuldaten" />
+
+		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+			<!-- Wie ui/Feld mit Beschriftung: drei Zeilen im Subgrid, damit die Nachbarn fluchten. -->
+			<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
+				<label for="klasse" class="text-sm font-medium text-on-surface-variant">
+					Klasse{#if pflicht}<span aria-hidden="true">*</span>{/if}
+				</label>
+				<Select
+					id="klasse"
+					bind:value={eingaben.klasse}
+					options={klassenOptionen}
+					placeholder="Klasse wählen"
+					disabled={kollege}
+					aria-required={pflicht}
+				/>
+				{#if kollege}
+					<span class="text-xs text-on-surface-variant">Nur ein Schüler hat eine Klasse</span>
+				{:else if klassenFehler}
+					<!-- Zur Wahl steht dann nur die eigene Klasse; der Fehlertext sagt, warum. -->
+					<span role="alert" class="text-xs text-error">{klassenLadefehler(klassenFehler)}</span>
+				{/if}
+			</div>
+			<Feld
+				id="abgangsjahr"
+				etikett="Abgangsjahr"
+				type="number"
+				bind:value={eingaben.abgaenger_jahr}
+				disabled={kollege}
+				hint={kollege ? 'Gehört zur Klasse' : undefined}
+			/>
+			<!-- Die LUSD-ID ist beim Schüler kontrolliert nachtragbar: nur setzbar, solange sie
 		     leer ist (Waise adoptieren). Ist sie gesetzt, bleibt sie schreibgeschützt — der
 		     Server lehnt Änderung und Leerung ohnehin ab. -->
-		<Feld
-			id="lusd_id"
-			etikett="LUSD-ID"
-			bind:value={eingaben.lusd_id}
-			feld="font-mono"
-			disabled={kollege || lusdVerknuepft}
-			hint={kollege
-				? 'Durch die LUSD kommen nur Schüler'
-				: lusdVerknuepft
-					? 'Bereits mit der LUSD verknüpft, Änderung nur über den Import'
-					: 'Nachtragbar: verknüpft diesen Schüler mit der LUSD'}
-		/>
-		<Feld
-			id="barcode"
-			etikett="Ausweisnummer"
-			aria-required={pflicht}
-			bind:value={eingaben.barcode_id}
-			feld="font-mono"
-		/>
+			<Feld
+				id="lusd_id"
+				etikett="LUSD-ID"
+				bind:value={eingaben.lusd_id}
+				feld="font-mono"
+				disabled={kollege || lusdVerknuepft}
+				hint={kollege
+					? 'Durch die LUSD kommen nur Schüler'
+					: lusdVerknuepft
+						? 'Bereits mit der LUSD verknüpft, Änderung nur über den Import'
+						: 'Nachtragbar: verknüpft diesen Schüler mit der LUSD'}
+			/>
+			<Feld
+				id="barcode"
+				etikett="Ausweisnummer"
+				aria-required={pflicht}
+				bind:value={eingaben.barcode_id}
+				feld="font-mono"
+			/>
 
-		<!-- Kein Status-Dropdown: „status" ist ein abgeleiteter Lesewert
+			<!-- Kein Status-Dropdown: „status" ist ein abgeleiteter Lesewert
 		     (aktiv/gesperrt/abgaenger aus ist_gesperrt/ist_abgaenger) ohne eigene
 		     DB-Spalte. Sperren läuft übers Lock-Modal, Abgänger über das Abgangsjahr —
 		     ein editierbares Feld hier wurde vom Backend still verworfen. -->
-	</div>
-</section>
+		</div>
+	</section>
+</div>
 
 <LeserKontaktFelder {eingaben} {kontoVorhanden} />

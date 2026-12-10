@@ -106,10 +106,15 @@
 	</header>
 
 	<!-- ── Scrollable Body ────────────────────────────────────────────────── -->
-	<div class="flex-1 overflow-y-auto px-8 py-6 space-y-8">
+	<div class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8">
 		<!-- Die Felder enden an der Breite der Masken (max-w-maske) wie in der Buchmaske; Kopf
-		     und Bildlauf bleiben breit. -->
-		<div class="max-w-maske space-y-8">
+		     und Bildlauf bleiben breit. Haben zwei Masken von mindestens 616 px Platz (@7xl),
+		     stehen die Kontaktdaten rechts daneben, und die Seite passt ohne Scrollen ins Fenster
+		     (M3 Layout, Large & extra-large: „A two-pane layout is recommended for large and
+		     extra-large breakpoints“). -->
+		<div
+			class="flex max-w-maske flex-col gap-8 @7xl:grid @7xl:max-w-none @7xl:grid-cols-[repeat(2,minmax(0,var(--container-maske)))] @7xl:items-start @7xl:gap-x-12"
+		>
 			<LeserakteFelder
 				{eingaben}
 				klassen={klassenListe.liste}
