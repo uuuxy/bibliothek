@@ -12,8 +12,8 @@ import WebcamAufnahme from './WebcamAufnahme.svelte';
 
 // Scheitert die Aufnahme selbst, holt „Erneut versuchen" eine zweite Kamera. Die erste muss davor
 // angehalten sein: Sonst liefe sie weiter, auch nach dem Schließen des Dialogs, in Chromium,
-// Firefox und WebKit. Ein gescheitertes Speichern nennt dagegen ein eigener Dialog, und die Kamera
-// läuft weiter (WebcamAufnahme.test.js).
+// Firefox und WebKit. Ein gescheitertes Speichern nennt dagegen ein eigener Dialog, und der
+// Zuschnitt bleibt stehen (WebcamAufnahme.test.js).
 describe('Passbild: der zweite Versuch nach einer gescheiterten Aufnahme', () => {
 	/** @type {{ stop: import('vitest').Mock }[]} */
 	let spuren;
@@ -78,6 +78,7 @@ describe('Passbild: der zweite Versuch nach einer gescheiterten Aufnahme', () =>
 		await erstesBild();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Foto aufnehmen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
 		await vi.advanceTimersByTimeAsync(50);
 		expect(onCapture).toHaveBeenCalledTimes(1);
 

@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, oeffneSchuelerProfil, uniqueSuffix } from './helpers.js';
 
 // Die Aufnahme des Passbilds geht aus der Leserakte auf, auch an der Theke. Der Handscanner
-// tippt blind und endet mit Enter: Läge der erste Fokus auf „Foto aufnehmen", nähme ein
-// gescanntes Buch ein Foto auf und ersetzte das vorhandene. Der erste Fokus liegt deshalb auf
-// „Schließen" im Kopf des Dialogs.
+// tippt blind und endet mit Enter: Läge der Fokus auf „Speichern“, ersetzte ein gescanntes Buch
+// das vorhandene Foto. Der erste Fokus liegt deshalb auf „Schließen" im Kopf des Dialogs und im
+// Zuschnitt auf dem Rahmen.
 
 /**
  * Ein Kamerabild ohne Kamera: der Strom einer Zeichenfläche. Sie zeichnet weiter, weil der
@@ -75,14 +75,35 @@ test('Passbild: ein Scan bei offener Aufnahme nimmt kein Foto auf', async ({ pag
 	}
 });
 
-// Gegenprobe am Horcher: Mit dem Fokus auf der Aufnahme löst dasselbe Enter den Upload aus.
-// Ohne sie bliebe der Test oben auch dann grün, wenn er Uploads gar nicht sähe.
-test('Passbild: mit dem Fokus auf der Aufnahme löst Enter den Upload aus', async ({ page }) => {
+// Im Zuschnitt liegt der Fokus auf dem Rahmen. Die Gegenprobe am Horcher steht im selben Test:
+// Enter auf „Speichern“ lädt genau einmal hoch, ein Upload des Scans wäre der zweite.
+test('Passbild: ein Scan im Zuschnitt speichert nichts', async ({ page }) => {
+	const { dialog, uploads, aufraeumen } = await oeffneAufnahme(page);
+	try {
+		await dialog.getByRole('button', { name: 'Foto aufnehmen' }).click();
+		await expect(dialog.getByRole('button', { name: 'Ausschnitt verschieben' })).toBeFocused();
+
+		await page.keyboard.type('B-12345', { delay: 20 });
+		await page.keyboard.press('Enter');
+		await expect(dialog.getByRole('button', { name: 'Speichern' })).toBeVisible();
+
+		await dialog.getByRole('button', { name: 'Speichern' }).focus();
+		await page.keyboard.press('Enter');
+		await expect(dialog, 'nach dem Speichern schließt die Aufnahme').toBeHidden();
+		expect(uploads, 'nur „Speichern“ lädt hoch').toHaveLength(1);
+	} finally {
+		aufraeumen();
+	}
+});
+
+// Mit dem Fokus auf der Aufnahme hält Enter das Bild nur an; hochgeladen wird erst mit „Speichern“.
+test('Passbild: Enter auf „Foto aufnehmen“ lädt noch nichts hoch', async ({ page }) => {
 	const { dialog, uploads, aufraeumen } = await oeffneAufnahme(page);
 	try {
 		await dialog.getByRole('button', { name: 'Foto aufnehmen' }).focus();
 		await page.keyboard.press('Enter');
-		await expect.poll(() => uploads.length, 'der Upload wird gesehen').toBe(1);
+		await expect(dialog.getByRole('button', { name: 'Speichern' })).toBeVisible();
+		expect(uploads, 'die Aufnahme allein lädt nichts hoch').toEqual([]);
 	} finally {
 		aufraeumen();
 	}

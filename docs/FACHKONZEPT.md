@@ -1400,9 +1400,12 @@ gedacht für Laptops oder Tablets ohne Scanner. Ein-/Ausschalter neben dem Omnib
 ### 18.2 Passbild per Webcam
 
 In der Theke lässt sich ein Passbild aufnehmen (`WebcamAufnahme.svelte`,
-`POST /api/schueler/{id}/photo`). Das Bild wird **verschlüsselt** gespeichert
-(`schueler_fotos.foto_encrypted`, AES). Aufnehmen verlangt das Recht `upload_photos`,
-ausgeliefert wird es nur mit `view_students`.
+`POST /api/schueler/{id}/photo`). „Foto aufnehmen“ hält das Kamerabild an; den Rahmen im
+Hochformat 4:5 verschiebt man und zieht ihn an einer Ecke größer oder kleiner, wie beim Profilbild
+im Google-Konto (`PassbildZuschnitt.svelte`). Er beginnt am hellen Ausschnitt des Suchers, wird
+nicht kleiner als ein Viertel davon, und nur sein Inhalt wird zum Passbild. Das Bild wird
+**verschlüsselt** gespeichert (`schueler_fotos.foto_encrypted`, AES). Aufnehmen verlangt das Recht
+`upload_photos`, ausgeliefert wird es nur mit `view_students`.
 
 ### 18.3 Theke leeren und Sperrbildschirm
 

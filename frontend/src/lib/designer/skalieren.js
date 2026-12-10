@@ -1,20 +1,31 @@
 /**
  * Die neuen Maße eines Elements beim Ziehen an einer Ecke, in mm: Die gegenüberliegende Ecke bleibt
  * stehen. Mindestens 5 mm breit und 3 mm hoch; ein proportionales Element (Foto, Logo, Strichcode)
- * behält sein Seitenverhältnis, seine Höhe folgt der Breite.
+ * behält sein Seitenverhältnis, seine Höhe folgt der Breite. Mit `rand` hält die gezogene Ecke an
+ * den Rändern einer Fläche dieser Größe an, und die Mindestbreite ist `rand.mindestBreite`; so
+ * zieht auch der Rahmen des Passbilds seine Ecken (leserakte/passbildAusschnitt.js).
  * @param {'nw'|'ne'|'sw'|'se'} ecke
  * @param {{ x: number, y: number, width: number, height: number, proportional?: boolean }} start
  * @param {number} dx  Weg des Zeigers nach rechts in mm
  * @param {number} dy  Weg des Zeigers nach unten in mm
+ * @param {{ breite: number, hoehe: number, mindestBreite: number }} [rand]
  * @returns {{ x: number, y: number, width: number, height: number }}
  */
-export function skaliere(ecke, start, dx, dy) {
+export function skaliere(ecke, start, dx, dy, rand) {
 	const { x, y, width: breite, height: hoehe } = start;
 	const rechts = ecke === 'ne' || ecke === 'se';
 	const unten = ecke === 'sw' || ecke === 'se';
-	const width = Math.max(5, rechts ? breite + dx : breite - dx);
-	const freieHoehe = Math.max(3, unten ? hoehe + dy : hoehe - dy);
-	const height = start.proportional ? width / (breite / hoehe) : freieHoehe;
+	// Platz von der stehenden Ecke bis zum Rand, in der Richtung der gezogenen.
+	const platzX = !rand ? Infinity : rechts ? rand.breite - x : x + breite;
+	const platzY = !rand ? Infinity : unten ? rand.hoehe - y : y + hoehe;
+	const verhaeltnis = breite / hoehe;
+	const width = Math.min(
+		Math.max(rand?.mindestBreite ?? 5, rechts ? breite + dx : breite - dx),
+		platzX,
+		start.proportional ? platzY * verhaeltnis : Infinity
+	);
+	const freieHoehe = Math.min(Math.max(3, unten ? hoehe + dy : hoehe - dy), platzY);
+	const height = start.proportional ? width / verhaeltnis : freieHoehe;
 	return {
 		x: rechts ? x : Math.max(0, x + (breite - width)),
 		y: unten ? y : Math.max(0, y + (hoehe - height)),
