@@ -223,3 +223,37 @@ func protokolliereOffeneSchaeden(ctx context.Context, tx pgx.Tx, offene []offene
 	}
 	return nil
 }
+
+// Die Merker der Spuren, die eine Titel-Löschung zu einer Person hinterlässt. Konstanten aus
+// demselben Grund: Das Auskunftsblatt nennt den Vorgang über sie in Worten
+// (internal/auskunft/blatt_protokoll.go), bei einem anderen Text stünde dort „DELETE (ausleihen)".
+const (
+	// ProtokollAktionTitelMitAusleihe: Der Titel ging, während ein Exemplar verliehen war.
+	ProtokollAktionTitelMitAusleihe = "titel_geloescht_mit_offener_ausleihe"
+	// ProtokollAktionTitelMitForderung: Der Titel ging, während eine Forderung offen stand.
+	ProtokollAktionTitelMitForderung = "titel_geloescht_mit_offener_forderung"
+	// ProtokollAktionTitelMitBezug: Der Titel ging, während eine Vormerkung oder Reservierung
+	// wartete oder ein Klassensatz ihn führte (ProtokolliereWartendeBezuege).
+	ProtokollAktionTitelMitBezug = "titel_geloescht_mit_offenem_bezug"
+)
+
+// protokolliereWasMitDenTitelnFiel schreibt fest, was das Löschen mitgenommen hat: unbezahlte
+// Forderungen, Wartende und laufende Ausleihen, dann je Titel den Eintrag mit dem Bearbeiter und
+// die Barcodes seiner Exemplare, wie beim Löschen eines einzelnen Titels.
+func protokolliereWasMitDenTitelnFiel(ctx context.Context, tx pgx.Tx, schaeden []offenerSchaden, wartende []WartenderBezug, ausleihen []offeneAusleihe, titel []titelVorDemLoeschen, bearbeiterID string) error {
+	if err := protokolliereOffeneSchaeden(ctx, tx, schaeden); err != nil {
+		return err
+	}
+	if err := ProtokolliereWartendeBezuege(ctx, tx, wartende); err != nil {
+		return err
+	}
+	if err := protokolliereOffeneAusleihen(ctx, tx, ausleihen); err != nil {
+		return err
+	}
+	for _, vorher := range titel {
+		if err := protokolliereTitelLoeschung(ctx, tx, vorher, bearbeiterID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
