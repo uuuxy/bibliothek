@@ -24,3 +24,24 @@ describe('Leserakte, Stammdaten: der Hinweis zum Konto', () => {
 		).toBe(nenntRecht);
 	});
 });
+
+// Jedes Feld der Anschrift ist freiwillig; PLZ und Ort ohne Straße sind trotzdem eine Anschrift.
+describe('Leserakte, Stammdaten: die Postanschrift', () => {
+	const anschrift = (/** @type {any} */ felder) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: [] });
+		const { container } = render(LeserakteStammdaten, {
+			leser: { id: 's1', art: 'schueler', ...felder }
+		});
+		return (container.textContent ?? '').replace(/\s+/g, ' ');
+	};
+
+	it('zeigt PLZ und Ort auch ohne Straße', () => {
+		const text = anschrift({ strasse: '', hausnummer: '', plz: '12345', ort: 'Musterstadt' });
+		expect(text).toContain('12345 Musterstadt');
+		expect(text).not.toContain('Keine Adresse hinterlegt');
+	});
+
+	it('sagt „Keine Adresse hinterlegt“, wenn kein Feld gefüllt ist', () => {
+		expect(anschrift({ strasse: '', plz: null, ort: null })).toContain('Keine Adresse hinterlegt');
+	});
+});

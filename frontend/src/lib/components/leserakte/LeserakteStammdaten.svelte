@@ -53,12 +53,17 @@
 		<div class="space-y-6">
 			<div>
 				<p class="text-xs font-medium text-on-surface-variant mb-1">Postanschrift</p>
-				{#if leser.strasse}
-					<p class="text-on-surface text-body-large-emphasized">
-						{leser.strasse}
-						{leser.hausnummer}
-					</p>
-					<p class="text-on-surface text-body-large-emphasized">{leser.plz} {leser.ort}</p>
+				<!-- Jedes Feld der Anschrift ist freiwillig: Fehlt die Straße, stehen PLZ und Ort allein da. -->
+				{#if leser.strasse || leser.hausnummer || leser.plz || leser.ort}
+					{#if leser.strasse || leser.hausnummer}
+						<p class="text-on-surface text-body-large-emphasized">
+							{leser.strasse}
+							{leser.hausnummer}
+						</p>
+					{/if}
+					{#if leser.plz || leser.ort}
+						<p class="text-on-surface text-body-large-emphasized">{leser.plz} {leser.ort}</p>
+					{/if}
 				{:else}
 					<p class="text-on-surface-variant italic text-sm">Keine Adresse hinterlegt</p>
 				{/if}
