@@ -211,27 +211,36 @@ func (t *Tueren) bucheEintragNach(ctx context.Context, dienst nachbuchung, e nac
 		// einer Person kommen, die ihn nicht lesen darf.
 		out.Grund = service.MeldungAus(ohneSperrgrund(erg.Schranke, false))
 	}
-	// Die übrigen Arbeitsplätze erfahren es wie nach einer Buchung an der Theke, die Rücknahme beim
-	// Vorbesitzer auch dann, wenn die Ausleihe danach scheitert.
-	if erg.ZurueckgenommenBei != nil {
-		t.SendeThekenEreignis("fremdrueckgabe", *erg.ZurueckgenommenBei)
-	}
 	if erg.Gebucht != nil {
 		out.Daten = zurEingabeAntwort(service.OmniboxErgebnisAus(erg.Gebucht))
-		t.sendeThekenEreignis(*out.Daten)
 	}
-	// Wie an der Theke: eine stornierte Forderung oder ein Wartender, dem das Buch ins Abholfach geht.
-	wartender := erg.AbholfachFuer != "" ||
-		(erg.Gebucht != nil && (erg.Gebucht.HatVormerkung || erg.Gebucht.AbholfachJetztFuer != ""))
-	if erg.ForderungGeaendert || wartender {
-		t.MeldeAusleihAenderung("")
-	}
+	t.meldeNachbuchung(erg, out.Daten)
 	t.legeNachbuchErgebnisAb(ctx, out)
 	if erg.Schranke != nil {
 		// Die Antwort an diesen Absender kürzt dieselbe Funktion wie an der Online-Theke.
 		out.Grund = service.MeldungAus(ohneSperrgrund(erg.Schranke, absender.darfSperrgrundSehen))
 	}
 	return out
+}
+
+// meldeNachbuchung sagt es den übrigen Arbeitsplätzen wie nach einer Buchung an der Theke, einmal
+// je Akte: Eine stornierte Forderung oder ein Wartender, dem das Buch ins Abholfach geht, lädt mit
+// der Meldung ohne Leser jede offene Akte. Sonst nennt sie den Leser, die Rücknahme beim
+// Vorbesitzer auch dann, wenn die Ausleihe danach scheitert. gebucht ist die Antwort der Buchung,
+// nil ohne Buchung.
+func (t *Tueren) meldeNachbuchung(erg *service.NachbuchErgebnis, gebucht *eingabeAntwort) {
+	wartender := erg.AbholfachFuer != "" ||
+		(erg.Gebucht != nil && (erg.Gebucht.HatVormerkung || erg.Gebucht.AbholfachJetztFuer != ""))
+	if erg.ForderungGeaendert || wartender {
+		t.MeldeAusleihAenderung("")
+		return
+	}
+	if erg.ZurueckgenommenBei != nil {
+		t.SendeThekenEreignis("fremdrueckgabe", *erg.ZurueckgenommenBei)
+	}
+	if gebucht != nil {
+		t.sendeThekenEreignis(*gebucht)
+	}
 }
 
 // meldeBereitsGebucht hält fest, was nach einer Buchung am Netz noch zu tun ist: Ihre Antwort kam nicht

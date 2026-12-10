@@ -76,9 +76,9 @@ func TestNachbuchen_RundrufNenntDenVorbesitzer(t *testing.T) {
 	}
 }
 
-// Geht das zurückgegebene Buch an einen Wartenden ins Abholfach, ändert sich auch dessen Akte: Nach der
-// Rückgabe folgt eine Meldung ohne Leser, wie an der Theke.
-func TestNachbuchen_RundrufNenntDenWartenden(t *testing.T) {
+// Geht das zurückgegebene Buch an einen Wartenden ins Abholfach, ändert sich auch dessen Akte: Eine
+// Meldung ohne Leser lädt jede offene Akte einmal, Bens eingeschlossen, wie an der Theke.
+func TestNachbuchen_RundrufGiltAuchDemWartenden(t *testing.T) {
 	w := baueNachbuchWelt(t)
 	broker, rundrufeNach := tuertest.HoereRundrufe(t)
 	w.srv.Broker = broker
@@ -93,8 +93,8 @@ func TestNachbuchen_RundrufNenntDenWartenden(t *testing.T) {
 	rundrufe := rundrufeNach(func() {
 		ergebnis = w.nachbuchen(t, w.eintrag(uuid.NewString(), "rueckgabe", nil, start.Add(time.Minute)))[0].Ergebnis
 	})
-	if ergebnis != "zurueckgegeben" || len(rundrufe) != 2 || !strings.Contains(rundrufe[0], `"event":"rueckgabe"`) ||
-		!strings.Contains(rundrufe[1], `"event":"aenderung"`) || strings.Contains(rundrufe[1], "student_id") {
-		t.Errorf("Rückgabe ins Abholfach: %q mit Rundrufen %q — erwartet die Rückgabe bei Ben, dann „aenderung“ ohne Leser", ergebnis, rundrufe)
+	if ergebnis != "zurueckgegeben" || len(rundrufe) != 1 ||
+		!strings.Contains(rundrufe[0], `"event":"aenderung"`) || strings.Contains(rundrufe[0], "student_id") {
+		t.Errorf("Rückgabe ins Abholfach: %q mit Rundrufen %q — erwartet genau einen „aenderung“ ohne Leser", ergebnis, rundrufe)
 	}
 }
