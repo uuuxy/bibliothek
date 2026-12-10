@@ -6,7 +6,15 @@ import { anlageNutzlast } from './leserNutzlast.js';
 import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 // Die Felder, an denen die Seite einen Satz des Servers zeigt; jeder andere kommt als Dialog.
-const FELDER_MIT_SATZ = ['vorname', 'nachname', 'geburtsdatum', 'klasse', 'barcode_id', 'email'];
+const FELDER_MIT_SATZ = [
+	'vorname',
+	'nachname',
+	'geburtsdatum',
+	'klasse',
+	'barcode_id',
+	'email',
+	'ldap_kennung'
+];
 
 /**
  * „Leser anlegen“ auf der Seite der Akte (LeserBearbeiten ohne Leser). Was fehlt, steht nach

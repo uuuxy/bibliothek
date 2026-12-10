@@ -23,7 +23,9 @@ const LEER = Object.freeze({
 	bemerkung: '',
 	// Die Schul-Adresse (benutzer.email): Sie steht am Konto, und die Akte zeigt sie, weil die
 	// Anmeldung die Person an ihr erkennt (wo ein Zugang zur Art gehört).
-	email: ''
+	email: '',
+	// Die LDAP-Kennung am Konto: beim Anlegen eingebbar, in der Akte Anzeige.
+	ldap_kennung: ''
 });
 
 /**
@@ -96,7 +98,8 @@ export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 			eltern_email: leser.eltern_email || '',
 			telefon: leser.telefon || '',
 			bemerkung: leser.bemerkung || '',
-			email: leser.email || ''
+			email: leser.email || '',
+			ldap_kennung: leser.ldap_kennung || ''
 		};
 		Object.assign(eingaben, werte);
 		kontoVorhanden = !!leser.email;

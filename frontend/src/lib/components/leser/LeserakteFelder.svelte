@@ -197,4 +197,4 @@
 	</section>
 </div>
 
-<LeserKontaktFelder {eingaben} {kontoVorhanden} {fehler} />
+<LeserKontaktFelder {eingaben} {kontoVorhanden} {neu} {fehler} />

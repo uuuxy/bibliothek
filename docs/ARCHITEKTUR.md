@@ -2094,6 +2094,9 @@ Mailserver fragt, ob es das Postfach gibt.
 
 - Die Kennung öffnet ein Konto wie die E-Mail und geht durch dieselbe Tür (`manage_users`,
   Admin-Schutz, Protokoll); das eigene Verfahren und die eigene Kennung ändert niemand selbst (`pruefeSelbstschutz`).
+- „Leser anlegen“ gibt einem neuen Konto des Kollegiums die Kennung gleich mit, mit derselben Prüfung
+  (`internal/api/tuer/ldap_kennung.go`) und einem Eintrag im Protokoll; ohne `manage_users` bleibt das
+  Konto ein Antrag. Geändert wird sie nur in der Benutzerverwaltung, die Akte zeigt sie.
 - `uniq_benutzer_ldap_kennung_lower` hält die Kennung eindeutig, die Tür lehnt eine Kennung ab, die
   die E-Mail eines anderen Kontos ist (`IstLDAPKennungVergeben`); trifft eine Eingabe zwei
   Konten, wird keines angemeldet (`repository.ErrAnmeldungMehrdeutig`).
@@ -2106,9 +2109,9 @@ Mailserver fragt, ob es das Postfach gibt.
 - Rollen kommen nicht aus LDAP-Gruppen. Die Selbstanmeldung prüft nur am Mailserver.
 - `INITIAL_ADMIN_LDAP_KENNUNG` legt den ersten Admin ohne Mailserver an.
 
-Fundstelle: `internal/auth/ldap.go`, `internal/auth/anmelden.go`, `internal/api/benutzer/konto_pruefungen.go`;
-Gates `internal/auth/ldap_test.go`, `internal/auth/anmelden_verfahren_test.go`,
-`internal/repository/anmeldeverfahren_pg_test.go`.
+Fundstelle: `internal/auth/ldap.go`, `internal/auth/anmelden.go`, `internal/api/benutzer/konto_pruefungen.go`,
+`internal/api/tuer/ldap_kennung.go`; Gates `internal/auth/ldap_test.go`, `internal/auth/anmelden_verfahren_test.go`,
+`internal/repository/anmeldeverfahren_pg_test.go`, `internal/api/leser/leser_anlegen_ldap_pg_test.go`.
 
 ---
 

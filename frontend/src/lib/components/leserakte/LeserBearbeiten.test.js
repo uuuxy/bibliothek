@@ -123,3 +123,32 @@ describe('Stammdaten bearbeiten: Pflichtfelder nur beim Schüler, wie in ui/Feld
 		expect(lehrkraft.getByLabelText(/^Geburtsdatum/).getAttribute('aria-required')).toBeNull();
 	});
 });
+
+// Die LDAP-Kennung ist in der Akte Anzeige wie die Schul-E-Mail mit Konto: geändert wird sie in der
+// Benutzerverwaltung (ARCHITEKTUR A30), und das Speichern der Akte schickt sie nie mit.
+describe('Stammdaten bearbeiten: die LDAP-Kennung', () => {
+	it('steht lesbar da und geht beim Speichern nicht mit', async () => {
+		const lehrkraft = {
+			id: 'leser-2',
+			art: 'lehrkraft',
+			vorname: 'Katrin',
+			nachname: 'Wendland',
+			barcode_id: 'A-00042',
+			email: 'katrin.wendland@schule.invalid',
+			ldap_kennung: 'WeK'
+		};
+		const onSave = vi.fn();
+		const screen = render(LeserBearbeiten, { leser: lehrkraft, onClose: () => {}, onSave });
+		const kennung = /** @type {HTMLInputElement} */ (screen.getByLabelText('LDAP-Kennung'));
+		expect(kennung.value).toBe('WeK');
+		expect(kennung.readOnly).toBe(true);
+		expect(
+			document.getElementById(String(kennung.getAttribute('aria-describedby')))?.textContent
+		).toBe('Wird in der Benutzerverwaltung eingetragen und geändert');
+
+		await fireEvent.input(screen.getByLabelText(/^Vorname/), { target: { value: 'Katja' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+		await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+		expect(apiClient.patch).toHaveBeenCalledWith('/api/schueler/leser-2', { vorname: 'Katja' });
+	});
+});

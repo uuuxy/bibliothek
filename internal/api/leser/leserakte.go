@@ -69,6 +69,9 @@ type leserakteAntwort struct {
 	// Leer heißt: Diese Person hat noch kein Konto, die Adresse ist in der Akte
 	// nachtragbar. Bei einem Schüler steht hier nie etwas.
 	Email string `json:"email"`
+	// LDAPKennung ist der Name, mit dem sich ein LDAP-Konto anmeldet; die Akte zeigt sie, geändert
+	// wird sie in der Benutzerverwaltung (ARCHITEKTUR A30).
+	LDAPKennung string `json:"ldap_kennung"`
 	// HatZugang sagt, ob sich mit dem Konto jemand anmeldet; das Konto einer aus Littera
 	// übernommenen Lehrkraft trägt eine Ersatzadresse und tut es nie. Am Zugang hängen der Satz
 	// beim Löschen und das zusätzliche Recht dafür (kontoregel).
@@ -137,10 +140,10 @@ func (t *Tueren) gibLeserakte(w http.ResponseWriter, r *http.Request, leserAbfra
 		return apierrors.Internal("Fehler beim Laden der offenen Forderungen", err)
 	}
 
-	// 3.6 Die Schul-Adresse am Konto — nur beim Kollegium (ein Schüler hat keins).
-	schulEmail, hatZugang := "", false
+	// 3.6 Schul-Adresse und LDAP-Kennung am Konto — nur beim Kollegium (ein Schüler hat keins).
+	schulEmail, ldapKennung, hatZugang := "", "", false
 	if !leserart.IstSchueler(leser.Art) {
-		schulEmail, hatZugang, err = t.kontoZugang(ctx, leser.ID)
+		schulEmail, ldapKennung, hatZugang, err = t.kontoZugang(ctx, leser.ID)
 		if err != nil {
 			return apierrors.Internal("Fehler beim Laden des Zugangs", err)
 		}
@@ -173,6 +176,7 @@ func (t *Tueren) gibLeserakte(w http.ResponseWriter, r *http.Request, leserAbfra
 		Telefon:            leser.Telefon,
 		Bemerkung:          leser.Bemerkung,
 		Email:              schulEmail,
+		LDAPKennung:        ldapKennung,
 		HatZugang:          hatZugang,
 		EntlieheneBuecher:  entliehen,
 	}

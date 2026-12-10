@@ -43,9 +43,13 @@ type leserAnlegenAnfrage struct {
 	// Doppeleintrag, um den es hier geht — meldet sich die Lehrkraft später über „Mein
 	// Portal" selbst an, findet die Selbstanmeldung ihr Konto und legt keine zweite
 	// Leserzeile an.
-	Email     string `json:"email"`
-	Klasse    string `json:"klasse"`
-	BarcodeID string `json:"barcode_id"`
+	Email string `json:"email"`
+	// LDAPKennung ist der Name, mit dem sich die Person über den Verzeichnisdienst anmeldet, etwa
+	// ihr Kürzel; mit ihr entsteht das Konto als LDAP-Konto (ARCHITEKTUR A30). Nur wo ein Zugang
+	// dazugehört, wie die Schul-E-Mail; leer meldet sich das Konto am Mailserver an.
+	LDAPKennung string `json:"ldap_kennung"`
+	Klasse      string `json:"klasse"`
+	BarcodeID   string `json:"barcode_id"`
 	// Geburtsdatum (JJJJ-MM-TT) ist Pflicht für einen Schüler, geprüft in der Tür mit
 	// eigener Meldung, weil der Grund erklärt werden muss (LUSD-Wiedererkennung), siehe
 	// meldungGeburtsdatumPflicht.
@@ -111,17 +115,16 @@ func (t *Tueren) LeserAnlegen() http.HandlerFunc {
 		req.Nachname = strings.TrimSpace(req.Nachname)
 		req.Klasse = strings.TrimSpace(req.Klasse)
 		req.BarcodeID = strings.TrimSpace(req.BarcodeID)
+		req.LDAPKennung = strings.TrimSpace(req.LDAPKennung)
 		req.Art = strings.TrimSpace(req.Art)
 		if req.Art == "" {
 			req.Art = leserart.Schueler
 		}
 
-		if feld, err := pruefeLeserAngaben(&req); err != nil {
-			apierrors.AntworteFeldFehler(w, http.StatusBadRequest, feld, "", err)
+		ctx := r.Context()
+		if !t.pruefeAnlageAngaben(ctx, w, &req) {
 			return
 		}
-
-		ctx := r.Context()
 
 		// Geburtsdatum ist Pflicht für einen Schüler — nicht als Stammdatum, sondern als
 		// Schlüssel: Der LUSD-Export der Schule hat keine Schüler-ID; der Import erkennt
@@ -159,6 +162,18 @@ func (t *Tueren) LeserAnlegen() http.HandlerFunc {
 			"barcode_id": barcodeID,
 		})
 	}
+}
+
+// pruefeAnlageAngaben prüft die Angaben an der Art und eine LDAP-Kennung so wie Benutzer & Rechte:
+// Eine Kennung, die ein anderes Konto als Kennung oder E-Mail trägt, öffnete zwei Konten.
+// false: die Fehlerantwort wurde bereits geschrieben.
+func (t *Tueren) pruefeAnlageAngaben(ctx context.Context, w http.ResponseWriter, req *leserAnlegenAnfrage) bool {
+	if feld, err := pruefeLeserAngaben(req); err != nil {
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, feld, "", err)
+		return false
+	}
+	return req.LDAPKennung == "" ||
+		tuer.PruefeLDAPKennungFrei(ctx, w, repository.NewKontoAbfragen(t.DB.Pool), req.LDAPKennung, "")
 }
 
 // legeLeserAn wickelt die Neuanlage in einer Transaktion ab (Duplikatsprüfung,
@@ -230,11 +245,12 @@ func (t *Tueren) legeLeserAn(ctx context.Context, w http.ResponseWriter, req les
 		// darf auch die Zeile nicht stehen bleiben (die belegte Adresse ist der häufige
 		// Fall und heißt: Die Person steht schon da).
 		params := repository.KollegiumskontoNeu{
-			Vorname:  req.Vorname,
-			Nachname: req.Nachname,
-			Email:    req.Email,
-			LeserID:  leserID,
-			Aktiv:    darfFreischalten,
+			Vorname:     req.Vorname,
+			Nachname:    req.Nachname,
+			Email:       req.Email,
+			LeserID:     leserID,
+			Aktiv:       darfFreischalten,
+			LDAPKennung: req.LDAPKennung,
 		}
 		if kontoID, err = repository.LegeKollegiumskontoAn(ctx, tx, params); err != nil {
 			antworteAufKontoFehler(w, err, strings.ToLower(strings.TrimSpace(req.Email)))
@@ -249,9 +265,13 @@ func (t *Tueren) legeLeserAn(ctx context.Context, w http.ResponseWriter, req les
 	// Dieselbe Spur wie über Benutzer & Rechte: Auch ein Konto, das über die Leserdatei
 	// entsteht, hinterlässt einen Eintrag im Protokoll.
 	if kontoID != "" {
+		verfahren := repository.AnmeldeverfahrenIMAP
+		if req.LDAPKennung != "" {
+			verfahren = repository.AnmeldeverfahrenLDAP
+		}
 		t.ProtokolliereKontoAnlage(ctx, tuer.KontoAnlage{
 			KontoID: kontoID, Email: strings.ToLower(strings.TrimSpace(req.Email)), Rolle: "kollegium",
-			Vorname: req.Vorname, Nachname: req.Nachname, Anmeldeverfahren: repository.AnmeldeverfahrenIMAP,
+			Vorname: req.Vorname, Nachname: req.Nachname, Anmeldeverfahren: verfahren, LDAPKennung: req.LDAPKennung,
 		})
 	}
 	return leserID, barcodeID, true

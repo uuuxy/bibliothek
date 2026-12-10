@@ -292,3 +292,61 @@ describe('Leser anlegen: was fehlt und was der Server ablehnt', () => {
 		expect(text()).toContain('Keine Klassen');
 	});
 });
+
+// Die LDAP-Kennung macht das Konto zu einem LDAP-Konto: Die Person meldet sich gleich mit ihrem
+// Kürzel an, ohne den zweiten Schritt in Benutzer & Rechte (ARCHITEKTUR A30).
+describe('Leser anlegen: die LDAP-Kennung', () => {
+	it('geht bei einer Lehrkraft mit, leer gar nicht', async () => {
+		const s = seite();
+		await s.waehleArt('Lehrkraft');
+		await s.tippe('Vorname*', 'Katrin');
+		await s.tippe('Nachname*', 'Wendland');
+		await s.tippe('Schul-E-Mail *', 'katrin.wendland@schule.invalid');
+		const kennung = s.screen.getByLabelText('LDAP-Kennung');
+		expect(kennung.hasAttribute('disabled')).toBe(false);
+		expect(satzAm(kennung)).toBe('Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel');
+		await s.speichere();
+		await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(1));
+		expect('ldap_kennung' in gesendet()).toBe(false);
+
+		await s.tippe('LDAP-Kennung', 'WeK');
+		await s.speichere();
+		await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(2));
+		expect(gesendet().ldap_kennung).toBe('WeK');
+	});
+
+	it('ist beim Schüler und beim Praktikum verschlossen und geht nicht mit', async () => {
+		const s = seite();
+		const kennung = s.screen.getByLabelText('LDAP-Kennung');
+		expect(kennung.hasAttribute('disabled')).toBe(true);
+		expect(satzAm(kennung)).toBe('Gehört zum Zugang');
+
+		await s.waehleArt('Lehrkraft');
+		await s.tippe('LDAP-Kennung', 'WeK');
+		await s.waehleArt('Praktikum');
+		expect(s.screen.getByLabelText('LDAP-Kennung').hasAttribute('disabled')).toBe(true);
+		await s.tippe('Vorname*', 'Paul');
+		await s.tippe('Nachname*', 'Praktikant');
+		await s.speichere();
+		await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(1));
+		expect('ldap_kennung' in gesendet()).toBe(false);
+	});
+
+	it('stellt die Ablehnung des Servers an das Feld', async () => {
+		const satz = 'Diese LDAP-Kennung gehört schon zu einem anderen Konto';
+		vi.mocked(apiClient.post).mockResolvedValue(
+			ablehnung(400, { error: satz, feld: 'ldap_kennung' })
+		);
+		const s = seite();
+		await s.waehleArt('Lehrkraft');
+		await s.tippe('Vorname*', 'Katrin');
+		await s.tippe('Nachname*', 'Wendland');
+		await s.tippe('Schul-E-Mail *', 'katrin.wendland@schule.invalid');
+		await s.tippe('LDAP-Kennung', 'WeK');
+		await s.speichere();
+		const kennung = s.screen.getByLabelText('LDAP-Kennung');
+		await waitFor(() => expect(kennung.getAttribute('aria-invalid')).toBe('true'));
+		expect(satzAm(kennung)).toBe(satz);
+		expect(bestaetigungStore.anfrage).toBeNull();
+	});
+});

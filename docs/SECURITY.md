@@ -25,6 +25,12 @@ füllt er nur, wenn ein Administrator ihn auslöst, nie über den Zeitplan (Gate
 `TestAdressabgleich_KontoEinesAdministrators`). Für die Konten darunter bestimmt, wer
 Einstellungen ändern darf, über die Quelle des Abgleichs mit, welche Adresse ein Konto mit
 Ersatzadresse bekommt.
+Ein neues Konto des Kollegiums entsteht auch in der Leserdatei: unter „Leser anlegen“ mit Schul-E-Mail
+und, wenn angegeben, LDAP-Kennung, in der Akte über eine nachgetragene Schul-E-Mail. Ein bestehendes
+Konto ändern beide Wege nicht. Die Kennung prüft „Leser anlegen“ wie die Benutzerverwaltung
+(`internal/api/tuer/ldap_kennung.go`); jede Anlage steht im Protokoll, und ohne `manage_users` bleibt
+das Konto ein Antrag (Gates `internal/api/leser/leser_anlegen_ldap_pg_test.go`,
+`internal/api/leser/leser_schul_email_nachtragen_pg_test.go`).
 
 Die Anmeldung liest **zuerst das Konto** und fragt erst dann den Server
 (`internal/auth/anmelden.go`, `pruefeZugang`). Eine Eingabe ohne Konto erreicht weder Mailserver noch
