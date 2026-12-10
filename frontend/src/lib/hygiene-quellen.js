@@ -61,7 +61,7 @@ export function vergleicheMitBestand(betroffen, bestand) {
  * Alle Elemente eines Tags mit Kopf und Inhalt. Der Kopf endet am ersten „>" außerhalb von
  * Klammern und Anführungszeichen: In onclick={() => …} steht selbst eines.
  * @param {string} quelle
- * @param {'button' | 'Button' | 'Dialog' | 'EingabeDialog' | 'BestaetigungsDialog'} tag
+ * @param {'button' | 'Button' | 'Dialog' | 'EingabeDialog' | 'BestaetigungsDialog' | 'AuswahlLeiste'} tag
  */
 export function elemente(quelle, tag) {
 	/** @type {{ start: number, kopf: string, inhalt: string }[]} */
