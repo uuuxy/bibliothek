@@ -87,7 +87,7 @@ describe('SignaturDialog: anlegen', () => {
 		await trage(/^Kürzel/, ' Klima ');
 		await trage(/^Name/, ' Klima und Umwelt ');
 		await fireEvent.click(knopf('Anlegen'));
-		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Klima'));
+		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Klima', true));
 		expect(apiPost).toHaveBeenCalledWith('/api/signaturen', {
 			signatur: 'Klima',
 			name: 'Klima und Umwelt'
@@ -114,7 +114,7 @@ describe('SignaturDialog: anlegen', () => {
 
 		vi.mocked(apiPost).mockResolvedValue(antwort({}));
 		bestaetigungStore.antworten(true);
-		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Kri'));
+		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Kri', true));
 		expect(apiPost).toHaveBeenCalledTimes(2);
 	});
 
@@ -135,7 +135,9 @@ describe('SignaturDialog: anlegen', () => {
 	});
 
 	// „Abbrechen“ ist nie gesperrt: Was danach ankommt, ändert das Feld am Buch nicht mehr.
-	it('ändert nach dem Abbrechen nichts mehr am Feld', async () => {
+	// Ging der Dialog vor der Antwort zu, erfährt das Feld, dass es die Signatur gibt, aber nicht,
+	// dass es sie nehmen soll (SignaturWahl, Signaturen).
+	it('sagt nach dem Abbrechen, dass der Dialog zu ist', async () => {
 		/** @type {() => void} */
 		let fertig = () => {};
 		vi.mocked(apiPost).mockImplementation(
@@ -149,7 +151,7 @@ describe('SignaturDialog: anlegen', () => {
 		await waitFor(() =>
 			expect(snackbars.addToast).toHaveBeenCalledWith('Signatur angelegt', 'success')
 		);
-		expect(onfertig).not.toHaveBeenCalled();
+		expect(onfertig).toHaveBeenCalledWith('Kri', false);
 	});
 
 	it('beginnt jeden Auftrag mit leeren Feldern', async () => {
@@ -174,11 +176,27 @@ describe('SignaturDialog: benennen', () => {
 
 		await trage(/^Name/, 'Krimi und Thriller');
 		await fireEvent.click(knopf('Umbenennen'));
-		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Kri'));
+		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Kri', true));
 		expect(apiPut).toHaveBeenCalledWith('/api/signaturen', {
 			signatur: 'Kri',
 			name: 'Krimi und Thriller'
 		});
+	});
+
+	// Nach „Abbrechen“ ist der Auftrag leer; die Meldung nennt trotzdem, was geschah.
+	it('meldet „Name gespeichert“ auch, wenn der Dialog vor der Antwort zuging', async () => {
+		/** @type {() => void} */
+		let fertig = () => {};
+		vi.mocked(apiPut).mockImplementation(
+			() => new Promise((weiter) => (fertig = () => weiter(antwort({}))))
+		);
+		const k = oeffne({ art: 'benennen', signatur: 'Kri', name: 'Krimi' });
+		await trage(/^Name/, 'Krimi und Thriller');
+		await fireEvent.click(knopf('Umbenennen'));
+		await k.rerender({ auftrag: null });
+		fertig();
+		await waitFor(() => expect(onfertig).toHaveBeenCalledWith('Kri', false));
+		expect(snackbars.addToast).toHaveBeenCalledWith('Name gespeichert', 'success');
 	});
 
 	it('sagt „benennen“, wo noch kein Name steht', () => {

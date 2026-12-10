@@ -54,13 +54,19 @@
 	}
 	onMount(lade);
 
-	/** Nach dem Anlegen steht die neue gewählt in der Liste, auch wenn die Suche sie ausließe. @param {string} signatur */
-	async function uebernimm(signatur) {
-		if (auftrag?.art === 'anlegen') {
-			suche = '';
-			appState.systematikSignatur = signatur;
+	/**
+	 * Nach dem Anlegen steht die neue gewählt in der Liste, auch wenn die Suche sie ausließe. Ging
+	 * der Dialog vor der Antwort zu, lädt nur die Liste neu: Ein neuer Auftrag bleibt offen.
+	 * @param {string} signatur @param {boolean} offen
+	 */
+	async function uebernimm(signatur, offen) {
+		if (offen) {
+			if (auftrag?.art === 'anlegen') {
+				suche = '';
+				appState.systematikSignatur = signatur;
+			}
+			auftrag = null;
 		}
-		auftrag = null;
 		await lade();
 	}
 

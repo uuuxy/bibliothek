@@ -102,6 +102,50 @@ describe('NeueAuflageDialog', () => {
 		expect(vi.mocked(snackbars.addToast).mock.calls[0][1]).toBe('success');
 	});
 
+	// Nach „Abbrechen“ steht schon der Dialog der nächsten Zeile offen; die späte Antwort der
+	// vorigen gibt seinen Knopf nicht frei, solange seine eigene Suche läuft.
+	it('lässt den Knopf der nächsten Zeile gesperrt, wenn die Antwort der vorigen spät kommt', async () => {
+		const { screen, onbestellt } = await bisZumVorschlag({ ...neu, ist_lernmittel: true });
+		/** @type {(antwort: any) => void} */
+		let antworteA = () => {};
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise((r) => (antworteA = r)));
+		await fireEvent.click(screen.getByRole('button', { name: 'Zuordnen und bestellen' }));
+		await screen.rerender({ zeile: null });
+		await screen.rerender({ zeile: { ...zeile, id: 'b', titel: 'Fokus Deutsch 8' } });
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise(() => {}));
+		await fireEvent.input(screen.getByLabelText('ISBN der neuen Auflage'), {
+			target: { value: '9783120000033' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+		expect(screen.getByRole('button', { name: 'Wird gesucht …' }).hasAttribute('disabled')).toBe(
+			true
+		);
+
+		antworteA(antwort({ auflagen: [] }));
+		await vi.waitFor(() => expect(onbestellt).toHaveBeenCalled());
+		expect(screen.getByRole('button', { name: 'Wird gesucht …' }).hasAttribute('disabled')).toBe(
+			true
+		);
+	});
+
+	// Die Suche der vorigen Zeile schlägt in der nächsten keinen Titel vor.
+	it('zeigt die späte Antwort einer Suche nicht im Dialog der nächsten Zeile', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise((r) => (antworte = r)));
+		const screen = render(NeueAuflageDialog, { zeile, onschliessen: vi.fn(), onbestellt: vi.fn() });
+		await fireEvent.input(screen.getByLabelText('ISBN der neuen Auflage'), {
+			target: { value: '9783120000026' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+		await screen.rerender({ zeile: null });
+		await screen.rerender({ zeile: { ...zeile, id: 'b', titel: 'Fokus Deutsch 8' } });
+		antworte(antwort(neu));
+		await new Promise((r) => setTimeout(r, 0));
+		expect(screen.queryByText(neu.titel)).toBeNull();
+		expect(screen.getByRole('button', { name: 'Suchen' })).toBeTruthy();
+	});
+
 	it('schlägt die Auflage aus der Zeile nicht als neue vor', async () => {
 		const { screen } = await bisZumVorschlag({ ...neu, titel_id: 'alt', ist_lernmittel: true });
 		expect(screen.getByText(/gehört schon zu diesem Buch/)).toBeTruthy();

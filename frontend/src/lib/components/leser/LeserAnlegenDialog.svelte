@@ -1,9 +1,8 @@
 <!-- @component LeserAnlegenDialog — „Neuen Leser anlegen".
 
-     Fragt zuerst nach der Art: An ihr hängt, welche Angaben Pflicht sind. Ein Schüler
-     braucht Klasse und Geburtsdatum, denn der LUSD-Import erkennt ihn nur daran wieder; ein
-     Kollege hat beides nicht und bekommt statt Stammdaten den Hinweis, dass hier kein
-     Zugang entsteht.
+     Fragt zuerst nach der Art: An ihr hängt, welche Angaben Pflicht sind. Ein Schüler braucht
+     Klasse und Geburtsdatum, denn der LUSD-Import erkennt ihn nur daran wieder; ein Kollege hat
+     beides nicht und bekommt statt Stammdaten den Hinweis, dass hier kein Zugang entsteht.
 
      Die Regeln stehen doppelt: hier als verständliche Meldung vor dem Absenden, im
      Backend als Bedingung (pruefeLeserAngaben). Das Backend ist die Wahrheit; diese
@@ -134,11 +133,12 @@
 			if (res.ok) {
 				lauf.erfolg(`${name} ist angelegt`);
 				onsuccess?.();
+				// Nach „Abbrechen“ kann der Dialog schon für den nächsten Leser offen stehen.
+				if (lauf.nochOffen()) onclose?.();
 				return;
 			}
-			// Der Server erklärt den Doppeleintrag, seine Meldung nennt den Fall
-			// (Namensgleichheit beim Kollegium, Name + Geburtsdatum beim Schüler): Ein fester
-			// Satz träfe nur eine der Arten.
+			// Der Server erklärt den Doppeleintrag, seine Meldung nennt den Fall (Namensgleichheit beim
+			// Kollegium, Name + Geburtsdatum beim Schüler): Ein fester Satz träfe nur eine der Arten.
 			const { meldung, daten } = await leseApiFehlerMitDaten(
 				res,
 				res.status === 409 ? 'Diese Person gibt es bereits' : `Fehler beim Anlegen: ${artText}`

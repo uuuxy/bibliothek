@@ -19,7 +19,7 @@
 	 *   auftrag: { art: 'anlegen', kuerzel?: string, buch?: { autor: string, titel: string } }
 	 *     | { art: 'benennen', signatur: string, name: string } | null,
 	 *   onclose: () => void,
-	 *   onfertig: (signatur: string) => void
+	 *   onfertig: (signatur: string, offen: boolean) => void
 	 * }}
 	 */
 	let { auftrag, onclose, onfertig } = $props();
@@ -49,6 +49,8 @@
 		if (!auftrag) return;
 		const daten = { signatur: benennen?.signatur ?? kuerzel.trim(), name: name.trim() };
 		const lauf = anfrage.beginne();
+		// Nach „Abbrechen“ ist der Auftrag leer; die Meldung gilt dem, der gesendet wurde.
+		const erfolg = benennen ? 'Name gespeichert' : 'Signatur angelegt';
 		const titel = benennen ? 'Nicht gespeichert' : 'Nicht angelegt';
 		sendet = true;
 		try {
@@ -59,8 +61,8 @@
 				lauf.scheitert(await leseApiFehler(res, 'Fehler beim Speichern'), titel, speichern);
 				return;
 			}
-			snackbars.addToast(benennen ? 'Name gespeichert' : 'Signatur angelegt', 'success');
-			if (lauf.nochOffen()) onfertig(daten.signatur);
+			snackbars.addToast(erfolg, 'success');
+			onfertig(daten.signatur, lauf.nochOffen());
 		} catch {
 			lauf.scheitert('Netzwerkfehler beim Speichern', titel, speichern);
 		} finally {

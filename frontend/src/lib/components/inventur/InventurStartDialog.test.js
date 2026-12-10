@@ -138,4 +138,42 @@ describe('InventurStartDialog: gescheiterter Start', () => {
 		await waitFor(() => expect(onStart).toHaveBeenCalledTimes(2));
 		expect(bestaetigungStore.anfrage).toBeNull();
 	});
+
+	// Ging der Dialog zu und wieder auf, gehört der Grund nicht über den neuen: „Erneut versuchen“
+	// startete sonst mit dessen Auswahl. Er bleibt im Band der Seite.
+	it('nennt das Scheitern eines früheren Starts nicht über dem wieder geöffneten Dialog', async () => {
+		bestaetigungStore.antworten(null);
+		/** @type {any} */
+		const ablauf = {
+			bereichArt: 'global',
+			gewaehlteSignatur: '',
+			gewaehltesFach: '',
+			gewaehlterJahrgang: '',
+			signaturen: [],
+			faecher: [],
+			fehler: '',
+			leereFehler: () => (ablauf.fehler = '')
+		};
+		/** @type {() => void} */
+		let scheitere = () => {};
+		const onStart = vi.fn(
+			() =>
+				new Promise((weiter) => {
+					scheitere = () => {
+						ablauf.fehler = 'Die Datenbank antwortet nicht';
+						weiter(undefined);
+					};
+				})
+		);
+		const k = render(InventurStartDialog, {
+			props: { open: true, ablauf, onClose: vi.fn(), onStart }
+		});
+		await fireEvent.click(k.getByRole('button', { name: 'Starten' }));
+		await k.rerender({ open: false });
+		await k.rerender({ open: true });
+		scheitere();
+		await new Promise((r) => setTimeout(r, 0));
+		expect(bestaetigungStore.anfrage).toBeNull();
+		expect(ablauf.fehler).toBe('Die Datenbank antwortet nicht');
+	});
 });

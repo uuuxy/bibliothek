@@ -75,9 +75,12 @@
 			? null
 			: { art: 'anlegen', kuerzel: anzulegen, buch: { autor, titel } }}
 		onclose={() => (anzulegen = null)}
-		onfertig={(signatur) => {
-			value = signaturMitKuerzel(signatur, autor, titel);
-			anzulegen = null;
+		onfertig={(signatur, offen) => {
+			// Nach „Abbrechen“ bleibt das Feld, wie es ist; die neue Signatur steht dann zur Wahl.
+			if (offen) {
+				value = signaturMitKuerzel(signatur, autor, titel);
+				anzulegen = null;
+			}
 			lade();
 		}}
 	/>

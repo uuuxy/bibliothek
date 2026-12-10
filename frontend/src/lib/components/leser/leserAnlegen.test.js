@@ -152,6 +152,43 @@ describe('Neuen Leser anlegen', () => {
 		);
 	});
 
+	/** Eine Lehrkraft bis „Speichern“, mit eigenen Rückrufen. @param {Promise<any>} [antwort] */
+	async function lehrkraftSpeichern(antwort) {
+		if (antwort) vi.mocked(apiClient.post).mockReturnValueOnce(antwort);
+		const onclose = vi.fn();
+		const onsuccess = vi.fn();
+		const screen = render(LeserAnlegenDialog, { open: true, klassen: [], onclose, onsuccess });
+		await waehleArt(screen, 'Lehrkraft');
+		await fireEvent.input(screen.getByLabelText('Vorname*'), { target: { value: 'Anna' } });
+		await fireEvent.input(screen.getByLabelText('Nachname*'), { target: { value: 'Beispiel' } });
+		await fireEvent.input(screen.getByLabelText('Schul-E-Mail*'), {
+			target: { value: 'anna.beispiel@schule.invalid' }
+		});
+		await fireEvent.click(screen.getByText('Speichern'));
+		return { screen, onclose, onsuccess };
+	}
+
+	it('schließt nach dem Anlegen und lädt die Liste neu', async () => {
+		const { onclose, onsuccess } = await lehrkraftSpeichern();
+		await waitFor(() => expect(onsuccess).toHaveBeenCalledTimes(1));
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	// Nach „Abbrechen“ steht der Dialog vielleicht schon für den nächsten Leser offen: Die späte
+	// Antwort zum ersten lädt die Liste neu, schließt ihn aber nicht.
+	it('schließt nach einer späten Antwort nicht den wieder geöffneten Dialog', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		const { screen, onclose, onsuccess } = await lehrkraftSpeichern(
+			new Promise((r) => (antworte = r))
+		);
+		await screen.rerender({ open: false });
+		await screen.rerender({ open: true });
+		antworte({ ok: true, json: async () => ({ status: 'success' }) });
+		await waitFor(() => expect(onsuccess).toHaveBeenCalledTimes(1));
+		expect(onclose).not.toHaveBeenCalled();
+	});
+
 	it('lässt eine Lehrkraft ohne Schul-E-Mail gar nicht erst los', async () => {
 		const screen = render(LeserAnlegenDialog, {
 			open: true,
