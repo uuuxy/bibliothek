@@ -29,7 +29,7 @@
 = Vorname, Nachname: Pflicht.
 = Ausweisnummer: Leer lassen, dann vergibt das Programm eine.
 = Schul-E-Mail: Pflicht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
-= LDAP-Kennung: Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel. Ändern lässt er sich danach unter Benutzer & Rechte.
+= LDAP-Kennung: Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel. Nur bei Lehrkraft, LiV und Sekretariat; U-plus meldet sich mit der Schul-E-Mail an. Ändern lässt er sich danach unter Benutzer & Rechte.
 * Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“.
 * Eine Rolle bekommt die Person hier nicht, die vergibt man unter Benutzer & Rechte.
 ## Akte: Kopf | Leserdatei › Name anklicken | view_students
@@ -87,8 +87,8 @@
 = LUSD-ID: Verknüpft den Schüler mit der LUSD. Danach nur noch über den Import änderbar.
 = Ausweisnummer: Ohne sie lässt sich keine Karte drucken.
 = Straße, Nr., PLZ, Ort: Für den Mahnbrief. Nur bei Schülern.
-= Schul-E-Mail: Steht nur im Kollegium. Damit entsteht der Zugang zu „Mein Portal“.
-= LDAP-Kennung: Steht nur im Kollegium: der Name für die Anmeldung. Eingetragen und geändert wird er unter Benutzer & Rechte.
+= Schul-E-Mail: Steht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
+= LDAP-Kennung: Steht bei Lehrkraft, LiV und Sekretariat: der Name für die Anmeldung. Eingetragen und geändert wird er unter Benutzer & Rechte.
 = Eltern E-Mail: E-Mail der Eltern.
 = Telefon: Bei Schülern das der Eltern.
 = Bemerkung: Nur für die Bibliothek.

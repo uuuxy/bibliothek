@@ -14,24 +14,28 @@
          Person, und an ihr hängt der Schutz vor dem Doppeleintrag.
 
      Daneben die LDAP-Kennung am Konto (benutzer.ldap_kennung), etwa das Kürzel: „Leser anlegen“
-     nimmt sie mit, wo ein Zugang zur Art gehört, und das Konto meldet sich dann über den
-     Verzeichnisdienst an. In der Akte ist sie Anzeige; eingetragen und geändert wird sie in der
+     nimmt sie mit, wo die Art sich über den Verzeichnisdienst anmeldet (artMitLDAPKennung; U-plus
+     meldet sich mit der Schul-E-Mail am Mailserver an), und das Konto meldet sich dann dort an.
+     In der Akte ist sie Anzeige; eingetragen und geändert wird sie in der
      Benutzerverwaltung (ARCHITEKTUR A30).
 
-     Beide Felder des Zugangs stehen nur im Kollegium. Ein Schüler bekommt keinen Zugang, und ein
-     gesperrtes Feld dafür erklärte in seiner Maske nichts.
+     Die Felder des Zugangs stehen nur, wo die Art sie bekommt: die Schul-E-Mail bei Lehrkraft,
+     LiV, Sekretariat und U-plus (artMitKonto), die LDAP-Kennung ohne U-plus. Schüler, Praktikum
+     und Fachbereich bekommen keinen Zugang, und ein gesperrtes Feld dafür erklärte in ihrer Maske
+     nichts.
 
      Nachtragen, nicht ändern: Steht am Konto bereits eine Adresse, ist das Feld eine
      Anzeige (readonly, damit man sie lesen und kopieren kann). Geändert wird sie in der
      Benutzerverwaltung: Sie ist die Identität des Kontos, und von zwei Türen zu demselben
      Zustand kennt nur eine die Regeln (internal/api/leser/leser_schul_email.go).
 
-     Praktikum und Fachbereich bekommen keinen Zugang (artMitKonto): Bei ihnen
-     ist das Feld verschlossen — außer ein Konto besteht schon, dann bleibt es die Anzeige. -->
+     Besteht schon ein Konto (etwa nach dem Zusammenführen mit einer Selbstanmeldung), zeigt die
+     Akte, was daran steht, auch bei einer Art ohne Zugang: die Adresse immer, die LDAP-Kennung,
+     wenn das Konto eine trägt. -->
 <script>
 	import Feld from '../ui/Feld.svelte';
 	import Abschnitt from '../ui/Abschnitt.svelte';
-	import { istKollegium, artMitKonto } from './leserArt.js';
+	import { istKollegium, artMitKonto, artMitLDAPKennung } from './leserArt.js';
 
 	// `fehler`: der Satz je Feld wie in LeserakteFelder; beim Anlegen trifft er hier die Schul-E-Mail
 	// und die LDAP-Kennung. `neu`: Die Maske legt einen Leser an (LeserBearbeiten ohne Leser).
@@ -42,8 +46,12 @@
 	// Nachtragbar ist die Adresse nur, wo ein Zugang zur Art gehört und noch keiner besteht.
 	const nachtragbar = $derived(artMitKonto(eingaben.art) && !kontoVorhanden);
 	// Eingeben lässt sich die Kennung nur beim Anlegen; in der Akte zeigt sie, was am Konto steht.
-	const kennungEingebbar = $derived(neu && artMitKonto(eingaben.art));
+	const kennungEingebbar = $derived(neu && artMitLDAPKennung(eingaben.art));
 	const kennungAnzeige = $derived(!neu && kontoVorhanden);
+	const mitEmail = $derived(kollege && (artMitKonto(eingaben.art) || kontoVorhanden));
+	const mitKennung = $derived(
+		kollege && (artMitLDAPKennung(eingaben.art) || (kennungAnzeige && !!eingaben.ldap_kennung))
+	);
 </script>
 
 <section>
@@ -87,7 +95,7 @@
 			disabled={kollege}
 		/>
 
-		{#if kollege}
+		{#if mitEmail}
 			<Feld
 				id="schul_email"
 				etikett={nachtragbar ? 'Schul-E-Mail *' : 'Schul-E-Mail'}
@@ -95,16 +103,15 @@
 				type="email"
 				bind:value={eingaben.email}
 				placeholder={nachtragbar ? 'vorname.nachname@schule.de' : ''}
-				disabled={!nachtragbar && !kontoVorhanden}
 				readonly={kontoVorhanden}
 				ungueltig={!!fehler.email}
 				hint={fehler.email ||
 					(kontoVorhanden
 						? 'Der Zugang besteht. Die Adresse ist die Anmeldung selbst, geändert wird sie in der Benutzerverwaltung.'
-						: nachtragbar
-							? 'Damit entsteht der Zugang zu „Mein Portal“. Meldet sich die Person später selbst an, findet die Anmeldung diesen Eintrag statt einen zweiten anzulegen.'
-							: 'Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“')}
+						: 'Damit entsteht der Zugang zu „Mein Portal“. Meldet sich die Person später selbst an, findet die Anmeldung diesen Eintrag statt einen zweiten anzulegen.')}
 			/>
+		{/if}
+		{#if mitKennung}
 			<Feld
 				id="ldap_kennung"
 				etikett="LDAP-Kennung"
@@ -116,15 +123,15 @@
 				hint={fehler.ldap_kennung ||
 					(kennungEingebbar
 						? 'Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel'
-						: kennungAnzeige || nachtragbar
-							? 'Wird in der Benutzerverwaltung eingetragen und geändert'
-							: 'Gehört zum Zugang')}
+						: 'Wird in der Benutzerverwaltung eingetragen und geändert')}
 			/>
 		{/if}
+		<!-- md:col-start-1: Fehlt neben der Schul-E-Mail die LDAP-Kennung (U-plus), bleibt ihr Platz
+		     leer, und Eltern E-Mail und Telefon stehen in ihrer Zeile wie bei jedem Kollegen. -->
 		<Feld
 			id="eltern_email"
 			etikett="Eltern E-Mail"
-			class="col-span-4"
+			class="col-span-4 md:col-start-1"
 			type="email"
 			bind:value={eingaben.eltern_email}
 			placeholder={kollege ? '' : 'eltern@schule.de'}

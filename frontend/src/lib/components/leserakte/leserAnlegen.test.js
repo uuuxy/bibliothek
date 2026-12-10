@@ -176,9 +176,7 @@ describe('Leser anlegen: was hinausgeht', () => {
 		await s.waehleArt('Lehrkraft');
 		await s.tippe('Schul-E-Mail *', 'erdkunde@schule.invalid');
 		await s.waehleArt('Fachbereich');
-		expect(/** @type {HTMLInputElement} */ (s.screen.getByLabelText('Schul-E-Mail')).disabled).toBe(
-			true
-		);
+		expect(s.screen.queryByLabelText(/Schul-E-Mail/)).toBeNull();
 		await s.tippe('Vorname*', 'Fachbereich');
 		await s.tippe('Nachname*', 'Erdkunde');
 		await s.speichere();
@@ -231,17 +229,16 @@ describe('Leser anlegen: was fehlt und was der Server ablehnt', () => {
 		expect(satzAm(ausweis)).toBe('Wird automatisch vergeben, wenn leer');
 	});
 
-	// Ein gesperrtes Feld geht nicht mit, also gilt dort auch keine Ablehnung.
-	it('nimmt die Ablehnung der Schul-E-Mail vom Feld, solange die Art keinen Zugang bekommt', async () => {
+	// Ein Feld, das fehlt, geht nicht mit, also gilt dort auch keine Ablehnung; mit der Art kommt
+	// sie zurück.
+	it('nimmt die Schul-E-Mail samt Ablehnung weg, solange die Art keinen Zugang bekommt', async () => {
 		const satz = 'Unter kai@schule.invalid steht bereits ein Zugang';
 		vi.mocked(apiClient.post).mockResolvedValue(ablehnung(409, { error: satz, feld: 'email' }));
 		const s = await kollegeAnlegen('Lehrkraft', 'Kai', 'Muster');
 		await waitFor(() => expect(satzAm(s.screen.getByLabelText('Schul-E-Mail *'))).toBe(satz));
 
 		await s.waehleArt('Praktikum');
-		const gesperrt = s.screen.getByLabelText('Schul-E-Mail');
-		expect(gesperrt.getAttribute('aria-invalid')).toBeNull();
-		expect(satzAm(gesperrt)).toContain('bekommen keinen Zugang');
+		expect(s.screen.queryByLabelText(/Schul-E-Mail/)).toBeNull();
 
 		await s.waehleArt('Lehrkraft');
 		expect(satzAm(s.screen.getByLabelText('Schul-E-Mail *'))).toBe(satz);
@@ -315,7 +312,8 @@ describe('Leser anlegen: die LDAP-Kennung', () => {
 		expect(gesendet().ldap_kennung).toBe('WeK');
 	});
 
-	it('fehlt beim Schüler; beim Praktikum ist sie verschlossen und geht nicht mit', async () => {
+	// U-plus bekommt einen Zugang, meldet sich aber mit der Schul-E-Mail am Mailserver an.
+	it('fehlt bei Schüler, Praktikum und U-plus und geht dort nicht mit', async () => {
 		const s = seite();
 		expect(s.screen.queryByLabelText('LDAP-Kennung')).toBeNull();
 		expect(s.screen.queryByLabelText(/Schul-E-Mail/)).toBeNull();
@@ -323,13 +321,15 @@ describe('Leser anlegen: die LDAP-Kennung', () => {
 		await s.waehleArt('Lehrkraft');
 		await s.tippe('LDAP-Kennung', 'WeK');
 		await s.waehleArt('Praktikum');
-		const kennung = s.screen.getByLabelText('LDAP-Kennung');
-		expect(kennung.hasAttribute('disabled')).toBe(true);
-		expect(satzAm(kennung)).toBe('Gehört zum Zugang');
-		await s.tippe('Vorname*', 'Paul');
-		await s.tippe('Nachname*', 'Praktikant');
+		expect(s.screen.queryByLabelText('LDAP-Kennung')).toBeNull();
+		await s.waehleArt('U-plus');
+		expect(s.screen.queryByLabelText('LDAP-Kennung')).toBeNull();
+		await s.tippe('Vorname*', 'Uwe');
+		await s.tippe('Nachname*', 'Umfeld');
+		await s.tippe('Schul-E-Mail *', 'uwe.umfeld@schule.invalid');
 		await s.speichere();
 		await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(1));
+		expect(gesendet()).toMatchObject({ art: 'uplus', email: 'uwe.umfeld@schule.invalid' });
 		expect('ldap_kennung' in gesendet()).toBe(false);
 	});
 

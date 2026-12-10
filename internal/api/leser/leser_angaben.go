@@ -126,17 +126,18 @@ func pruefeEmailZurArt(art, email string) error {
 	return apierrors.BadRequest(meldungKeinZugang, nil)
 }
 
-// meldungKennungOhneZugang weist eine LDAP-Kennung ab, wo kein Zugang zur Art gehört.
-const meldungKennungOhneZugang = "Eine LDAP-Kennung gehört zu einem Zugang, und den bekommen Schüler, Praktikum und Fachbereich nicht"
+// meldungKennungOhneLDAP weist eine LDAP-Kennung ab, wo die Art keine bekommt.
+const meldungKennungOhneLDAP = "Eine LDAP-Kennung bekommen nur Lehrkraft, LiV und Sekretariat. U-plus meldet sich mit der Schul-E-Mail an; Schüler, Praktikum und Fachbereich bekommen keinen Zugang."
 
-// pruefeLDAPKennungZurArt paart die LDAP-Kennung an die Art wie die Schul-E-Mail: nur, wo ein
-// Zugang dazugehört. Leer ist sie überall erlaubt; das Konto meldet sich dann am Mailserver an.
+// pruefeLDAPKennungZurArt paart die LDAP-Kennung an die Art: nur, wo die Anmeldung über den
+// Verzeichnisdienst geht (leserart.HatLDAPKennung). Leer ist sie überall erlaubt; das Konto meldet
+// sich dann am Mailserver an.
 func pruefeLDAPKennungZurArt(art, kennung string) error {
 	switch {
 	case kennung == "":
 		return nil
-	case !leserart.HatKonto(art):
-		return apierrors.BadRequest(meldungKennungOhneZugang, nil)
+	case !leserart.HatLDAPKennung(art):
+		return apierrors.BadRequest(meldungKennungOhneLDAP, nil)
 	case tuer.IstLDAPKennungZuLang(kennung):
 		return apierrors.BadRequest(tuer.MeldungLDAPKennungZuLang, nil)
 	}

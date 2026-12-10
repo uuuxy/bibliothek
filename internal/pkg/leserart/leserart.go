@@ -6,10 +6,10 @@
 // (frontend/src/lib/components/leser/leserArt.faelle.json); internal/pkg/leserart/leserart_pg_test.go hält sie zusätzlich
 // gegen die Datenbank.
 //
-// Entschieden wird an der Art zweierlei: Schüler oder nicht (IstSchueler, IstKollegium) und,
-// im Kollegium, ob ein Zugang zu „Mein Portal" dazugehört (HatKonto). Alles andere ist
-// Bezeichnung. Das Paket steht unter internal/pkg/, weil Türen, Fachlogik und Abfragen dieselbe
-// Antwort brauchen und internal/repository/ und internal/service/ internal/api/ nicht einbinden können.
+// Entschieden wird an der Art dreierlei: Schüler oder nicht (IstSchueler, IstKollegium), im
+// Kollegium, ob ein Zugang zu „Mein Portal" dazugehört (HatKonto), und ob er über den
+// Verzeichnisdienst geht (HatLDAPKennung). Alles andere ist Bezeichnung. Das Paket steht unter
+// internal/pkg/, weil Türen, Fachlogik und Abfragen dieselbe Antwort brauchen und internal/repository/ und internal/service/ internal/api/ nicht einbinden können.
 package leserart
 
 import "strings"
@@ -63,6 +63,18 @@ func IstKollegium(art string) bool { return art != "" && art != Schueler }
 func HatKonto(art string) bool {
 	switch art {
 	case "lehrkraft", "liv", "sekretariat", "uplus":
+		return true
+	}
+	return false
+}
+
+// HatLDAPKennung sagt, ob zum Zugang dieser Art eine LDAP-Kennung gehört, mit der sich die Person
+// am Verzeichnisdienst anmeldet: Lehrkraft, LiV und Sekretariat. U-plus hat dort kein Konto und
+// meldet sich mit der Schul-E-Mail am Mailserver an; die übrigen Arten bekommen keinen Zugang
+// (HatKonto).
+func HatLDAPKennung(art string) bool {
+	switch art {
+	case "lehrkraft", "liv", "sekretariat":
 		return true
 	}
 	return false

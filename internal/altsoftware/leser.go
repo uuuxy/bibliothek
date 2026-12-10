@@ -47,8 +47,8 @@ const (
 	ArtLiV
 	// ArtSekretariat ist das Sekretariat: Kollegium mit Konto, wie eine Lehrkraft.
 	ArtSekretariat
-	// ArtUPlus sind die Vertretungskräfte aus „U-plus": Kollegium mit Konto, wie eine
-	// Lehrkraft.
+	// ArtUPlus sind die Vertretungskräfte aus „U-plus": Kollegium mit Konto wie eine
+	// Lehrkraft, aber ohne Kürzel als LDAP-Kennung; sie melden sich am Mailserver an.
 	ArtUPlus
 	// ArtFachbereich sind die Sammelkonten der Fachbereiche („Fachbereich Erdkunde"): keine
 	// Person, sondern ein Konto, das die Kollegen des Fachs benutzen. Kollegium ohne Konto.

@@ -141,6 +141,9 @@ func TestLeserAnlegen_MitLDAPKennung(t *testing.T) {
 			`{"art":"schueler","vorname":"Emil","nachname":"Kennunganlage","klasse":"07G","geburtsdatum":"2013-05-06","ldap_kennung":"em1"}`, "Emil"},
 		{"Praktikum mit Kennung",
 			`{"art":"praktikum","vorname":"Fritz","nachname":"Kennunganlage","ldap_kennung":"fr1"}`, "Fritz"},
+		// U-plus bekommt einen Zugang, aber über den Mailserver (leserart.HatLDAPKennung).
+		{"U-plus mit Kennung",
+			`{"art":"uplus","vorname":"Gerd","nachname":"Kennunganlage","email":"gerd.kennunganlage@schule.invalid","ldap_kennung":"ge1"}`, "Gerd"},
 	}
 	for _, f := range abgelehnt {
 		t.Run(f.name, func(t *testing.T) {

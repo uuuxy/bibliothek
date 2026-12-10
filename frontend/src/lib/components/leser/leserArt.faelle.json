@@ -6,6 +6,7 @@
 			"text": "Schüler",
 			"kollegium": false,
 			"mitKonto": false,
+			"mitLDAPKennung": false,
 			"ausweis": "Schülerausweis"
 		},
 		{
@@ -13,6 +14,7 @@
 			"text": "Lehrkraft",
 			"kollegium": true,
 			"mitKonto": true,
+			"mitLDAPKennung": true,
 			"ausweis": "Lehrerausweis"
 		},
 		{
@@ -20,6 +22,7 @@
 			"text": "LiV",
 			"kollegium": true,
 			"mitKonto": true,
+			"mitLDAPKennung": true,
 			"ausweis": "Lehrerausweis"
 		},
 		{
@@ -27,6 +30,7 @@
 			"text": "Praktikum",
 			"kollegium": true,
 			"mitKonto": false,
+			"mitLDAPKennung": false,
 			"ausweis": "Leserausweis"
 		},
 		{
@@ -34,6 +38,7 @@
 			"text": "Sekretariat",
 			"kollegium": true,
 			"mitKonto": true,
+			"mitLDAPKennung": true,
 			"ausweis": "Leserausweis"
 		},
 		{
@@ -41,6 +46,7 @@
 			"text": "U-plus",
 			"kollegium": true,
 			"mitKonto": true,
+			"mitLDAPKennung": false,
 			"ausweis": "Leserausweis"
 		},
 		{
@@ -48,6 +54,7 @@
 			"text": "Fachbereich",
 			"kollegium": true,
 			"mitKonto": false,
+			"mitLDAPKennung": false,
 			"ausweis": "Leserausweis"
 		}
 	]

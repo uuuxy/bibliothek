@@ -1,6 +1,6 @@
 // Die Nutzlast der Leser-Maske: was „Speichern“ an den Server schickt, beim Ändern einer Akte
 // (PATCH, nur das Geänderte) und beim Anlegen eines Lesers (POST).
-import { istKollegium, artMitKonto } from '../leser/leserArt.js';
+import { istKollegium, artMitKonto, artMitLDAPKennung } from '../leser/leserArt.js';
 
 /**
  * Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-E-Mail gehören dem Schüler, die Schul-Adresse dem
@@ -13,13 +13,13 @@ import { istKollegium, artMitKonto } from '../leser/leserArt.js';
 function schulfelder(daten, leser, hatKonto) {
 	const ausweis = { barcode_id: daten.barcode_id };
 	if (istKollegium({ art: daten.art })) {
-		// Ohne Zugang zur Art und ohne Konto ist das Feld verschlossen: Eine davor getippte
-		// Adresse geht nicht mit.
+		// Ohne Zugang zur Art und ohne Konto fehlt das Feld: Eine davor getippte Adresse geht
+		// nicht mit, ebenso eine LDAP-Kennung, wo die Art keine bekommt.
 		/** @type {Record<string, unknown>} */
 		const felder = { ...ausweis, email: artMitKonto(daten.art) || hatKonto ? daten.email : '' };
 		// Die LDAP-Kennung geht nur beim Anlegen mit (ohne geladenen Leser); in der Akte ist sie
 		// Anzeige, geändert wird sie in der Benutzerverwaltung.
-		if (!leser) felder.ldap_kennung = artMitKonto(daten.art) ? daten.ldap_kennung : '';
+		if (!leser) felder.ldap_kennung = artMitLDAPKennung(daten.art) ? daten.ldap_kennung : '';
 		return felder;
 	}
 	// Das Abgangsjahr geht nicht mit, wenn die Klasse wechselt und niemand es angefasst

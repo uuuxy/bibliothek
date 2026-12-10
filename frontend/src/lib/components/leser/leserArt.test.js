@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { LESER_ARTEN, leserArtText, istKollegium, artMitKonto, ausweisTitel } from './leserArt.js';
+import {
+	LESER_ARTEN,
+	leserArtText,
+	istKollegium,
+	artMitKonto,
+	artMitLDAPKennung,
+	ausweisTitel
+} from './leserArt.js';
 import pruefung from './leserArt.faelle.json';
 
 // Die Arten eines Lesers, Browser-Seite der geteilten Prüffälle. Der Server liest dieselbe
@@ -17,10 +24,11 @@ describe('Arten eines Lesers, geteilte Prüffälle', () => {
 	});
 
 	for (const fall of pruefung.arten) {
-		it(`${fall.art}: Wort, Kollegium, Zugang und Ausweis`, () => {
+		it(`${fall.art}: Wort, Kollegium, Zugang, LDAP-Kennung und Ausweis`, () => {
 			expect(leserArtText(fall.art)).toBe(fall.text);
 			expect(istKollegium({ art: fall.art })).toBe(fall.kollegium);
 			expect(artMitKonto(fall.art)).toBe(fall.mitKonto);
+			expect(artMitLDAPKennung(fall.art)).toBe(fall.mitLDAPKennung);
 			expect(ausweisTitel(fall.art)).toBe(fall.ausweis);
 		});
 	}
