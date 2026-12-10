@@ -35,7 +35,7 @@
 ## Akte: Kopf | Leserdatei › Name anklicken | view_students
 ~ Leserakte, Schülerakte, Passbild, Foto
 @ karte aktekopf
-- Passbild mit Webcam aufnehmen: Klick auf das Bild, dann „Foto aufnehmen“. {upload_photos}
+- Passbild mit Webcam aufnehmen: Klick auf das Bild, dann „Foto aufnehmen“. Den Rahmen verschieben oder an einer Ecke ziehen, dann „Speichern“. {upload_photos}
 - Abgang: Das Jahr, in dem der Schüler geht. Ein Klick ändert es, „Neu berechnen“ rechnet es aus der Klasse. {edit_students}
 - Akte schließen: Das Kreuz.
 ## Akte: Konto-Status und Sperre | Akte | view_students+lock_students

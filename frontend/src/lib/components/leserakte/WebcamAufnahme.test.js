@@ -24,6 +24,9 @@ afterEach(cleanup);
 /** @param {any} screen */
 const knopf = (screen) =>
 	/** @type {HTMLButtonElement} */ (screen.getByRole('button', { name: 'Foto aufnehmen' }));
+/** @param {any} screen */
+const speichern = (screen) =>
+	/** @type {HTMLButtonElement} */ (screen.getByRole('button', { name: 'Speichern' }));
 
 /** Das erste Bild der Kamera. @param {HTMLElement} wurzel */
 async function erstesBild(wurzel) {
@@ -68,7 +71,7 @@ describe('WebcamAufnahme', () => {
 	});
 
 	// M3 Dialogs: „General errors such as network issues preventing saving or submitting should
-	// appear in a basic dialog when the confirming action fails.“ Der Sucher bleibt stehen.
+	// appear in a basic dialog when the confirming action fails.“ Der Zuschnitt bleibt stehen.
 	it('nennt ein abgelehntes Hochladen im Dialog „Nicht gespeichert“ und schickt dasselbe Bild noch einmal', async () => {
 		bestaetigungStore.antworten(null);
 		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
@@ -92,13 +95,13 @@ describe('WebcamAufnahme', () => {
 		const screen = render(WebcamAufnahme, { leserKennung: 's1', onCapture, onClose: vi.fn() });
 		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled());
 		await erstesBild(document.body);
-		spur.stop.mockClear();
 		await fireEvent.click(knopf(screen));
+		await fireEvent.click(speichern(screen));
 
 		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gespeichert'));
 		expect(bestaetigungStore.anfrage?.text).toBe('Der Speicher ist voll');
 		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
-		expect(spur.stop).not.toHaveBeenCalled();
+		expect(speichern(screen)).toBeTruthy();
 		expect(screen.queryByRole('alert')).toBeNull();
 
 		bestaetigungStore.antworten(true);
@@ -126,10 +129,65 @@ describe('WebcamAufnahme', () => {
 		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled());
 		await erstesBild(document.body);
 		await fireEvent.click(knopf(screen));
+		await fireEvent.click(speichern(screen));
 		await waitFor(() => expect(apiClient.post).toHaveBeenCalled());
 
 		screen.unmount();
 		antworte({ ok: true, json: async () => ({ url: '/p.jpg' }) });
 		await waitFor(() => expect(onCapture).toHaveBeenCalledWith('/p.jpg', false));
+	});
+
+	// Das Bild steht, die Kamera ist aus. Gespeichert wird erst mit „Speichern“ der Rahmen, und der
+	// beginnt am hellen Ausschnitt des Suchers.
+	it('hält das Bild an und speichert erst mit „Speichern“ den Rahmen', async () => {
+		const ctx = { drawImage: vi.fn() };
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(/** @type {any} */ (ctx));
+		vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+			'data:image/jpeg;base64,QQ=='
+		);
+		vi.mocked(apiClient.post).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ url: '/p.jpg' }) })
+		);
+		const onCapture = vi.fn();
+		const screen = render(WebcamAufnahme, { leserKennung: 's1', onCapture, onClose: vi.fn() });
+		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled());
+		await erstesBild(document.body);
+		spur.stop.mockClear();
+		await fireEvent.click(knopf(screen));
+
+		expect(spur.stop, 'die Kamera geht aus').toHaveBeenCalled();
+		expect(screen.queryByRole('button', { name: 'Foto aufnehmen' })).toBeNull();
+		expect(apiClient.post).not.toHaveBeenCalled();
+
+		await fireEvent.click(speichern(screen));
+		expect(ctx.drawImage).toHaveBeenLastCalledWith(
+			expect.any(HTMLCanvasElement),
+			...[528, 0, 864, 1080, 0, 0, 864, 1080]
+		);
+		await waitFor(() => expect(onCapture).toHaveBeenCalledWith('/p.jpg', true));
+		expect(vi.mocked(apiClient.post).mock.calls).toEqual([
+			['/api/schueler/s1/photo', { photo_data: 'data:image/jpeg;base64,QQ==' }]
+		]);
+	});
+
+	// Zurück zur Kamera: Wieder zählt erst ihr erstes Bild, und der Fokus steht im Dialog statt auf
+	// einem Knopf, den es nicht mehr gibt.
+	it('„Neu aufnehmen“ holt die Kamera zurück', async () => {
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+			/** @type {any} */ ({ drawImage: vi.fn() })
+		);
+		vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+			'data:image/jpeg;base64,QQ=='
+		);
+		const screen = oeffne();
+		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1));
+		await erstesBild(document.body);
+		await fireEvent.click(knopf(screen));
+		await fireEvent.click(screen.getByRole('button', { name: 'Neu aufnehmen' }));
+
+		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(2));
+		expect(knopf(screen).disabled).toBe(true);
+		expect(document.activeElement).toBe(screen.getByRole('dialog'));
+		expect(apiClient.post).not.toHaveBeenCalled();
 	});
 });

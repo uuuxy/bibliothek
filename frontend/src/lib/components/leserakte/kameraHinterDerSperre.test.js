@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent } from '@testing-library/svelte';
 
 vi.mock('$lib/components/scanner/barcodeErkennung.js', () => ({
 	erzeugeBarcodeErkenner: vi.fn(async () => ({ detector: { detect: async () => [] } }))
@@ -72,5 +72,32 @@ describe('Kamera hinter der Sperre', () => {
 
 		unmount();
 		expect(spuren[1].stop).toHaveBeenCalled();
+	});
+
+	// Ein angehaltenes Bild braucht keine Kamera: Nach dem Aufschließen bleibt sie aus, und der
+	// Zuschnitt steht noch da.
+	it('lässt die Kamera im Zuschnitt auch nach dem Aufschließen aus', async () => {
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+			/** @type {any} */ ({ drawImage: vi.fn() })
+		);
+		vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+			'data:image/jpeg;base64,QQ=='
+		);
+		const { container, getByRole } = render(WebcamAufnahme, {
+			props: { leserKennung: 's1', onCapture: vi.fn(), onClose: vi.fn() }
+		});
+		await vi.advanceTimersByTimeAsync(400);
+		const video = /** @type {HTMLVideoElement} */ (container.querySelector('video'));
+		Object.defineProperty(video, 'videoWidth', { configurable: true, value: 1920 });
+		Object.defineProperty(video, 'videoHeight', { configurable: true, value: 1080 });
+		await fireEvent(video, new Event('loadedmetadata'));
+		await fireEvent.click(getByRole('button', { name: 'Foto aufnehmen' }));
+		expect(spuren[0].stop, 'das angehaltene Bild braucht die Kamera nicht').toHaveBeenCalled();
+
+		await stelle(container, true);
+		await stelle(container, false);
+		expect(kamera, 'das Aufschließen holt keine Kamera').toHaveBeenCalledTimes(1);
+		expect(getByRole('button', { name: 'Speichern' })).toBeTruthy();
+		vi.restoreAllMocks();
 	});
 });

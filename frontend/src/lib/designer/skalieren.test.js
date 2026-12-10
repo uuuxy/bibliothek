@@ -37,3 +37,27 @@ describe('skaliere: die gegenüberliegende Ecke bleibt stehen', () => {
 		expect(skaliere('nw', START, -40, -40)).toMatchObject({ x: 0, y: 0 });
 	});
 });
+
+// Der Rahmen des Passbilds: Die Fläche ist das Kamerabild, die Ecke hält an seinem Rand an, und die
+// Form bleibt. Hier 100 × 50, der Rahmen hat die Form 4:5.
+describe('skaliere mit Rand', () => {
+	const RAND = { breite: 100, hoehe: 50, mindestBreite: 8 };
+	const RAHMEN = { x: 60, y: 10, width: 20, height: 25, proportional: true };
+
+	it.each(
+		/** @type {const} */ ([
+			['nw', { x: 52, y: 0, width: 28, height: 35 }],
+			['ne', { x: 60, y: 0, width: 28, height: 35 }],
+			['sw', { x: 48, y: 10, width: 32, height: 40 }],
+			['se', { x: 60, y: 10, width: 32, height: 40 }]
+		])
+	)('Griff %s wächst bis zum Rand, die gegenüberliegende Ecke steht', (ecke, erwartet) => {
+		const neu = skaliere(ecke, RAHMEN, ecke.endsWith('e') ? 500 : -500, 0, RAND);
+		expect(neu).toEqual(erwartet);
+		expect(ecken(neu)[GEGENUEBER[ecke]]).toEqual(ecken(RAHMEN)[GEGENUEBER[ecke]]);
+	});
+
+	it('schrumpft bis zur Mindestbreite, nicht bis 5', () => {
+		expect(skaliere('se', RAHMEN, -500, 0, RAND)).toEqual({ x: 60, y: 10, width: 8, height: 10 });
+	});
+});
