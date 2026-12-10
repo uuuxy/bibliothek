@@ -7,7 +7,7 @@ import { uiLogin, gehZu, seedSQL, uniqueSuffix } from './helpers.js';
 // Was auf dem Bildschirm außerhalb eines .no-print-Bereichs steht, druckt mit: Es schiebt die
 // Karte nach unten, und ihr unterer Rand mit dem Strichcode fällt von der Seite.
 // ausweis-stapeldruck.spec.js prüft, welche Karten im Druckbereich stehen; hier wird gemessen,
-// wo sie auf der Seite liegen.
+// wo sie auf der Seite liegen und ob ein Rahmen darüber sie abschneidet.
 
 // Der Druckdialog hält den Test an. Die Attrappe bricht ab, bevor der Auslöser Betriebsart
 // und Seitenmaß wieder abräumt: Die Seite steht dann so da wie in dem Moment, in dem der
@@ -46,7 +46,25 @@ async function druckseite(page) {
 		});
 		// Die gestrichelte Linie des sicheren Rands gehört zur Leinwand des Designers, nicht zur Karte.
 		const linie = [...document.querySelectorAll('[data-sicherheitsrand]')].some(sichtbar);
-		return { betriebsart: document.body.dataset.printMode ?? '', fremd, karten, linie };
+		// Ein Vorfahr, der nicht überlaufen lässt und vor dem unteren Rand einer Karte endet, schneidet
+		// sie ab: Die Lage der Karte stimmt dann, auf dem Papier steht trotzdem nichts.
+		const abgeschnitten = new Set();
+		for (const karte of document.querySelectorAll('.print-card-box')) {
+			if (!sichtbar(karte)) continue;
+			const unten = karte.getBoundingClientRect().bottom;
+			for (let el = karte.parentElement; el; el = el.parentElement) {
+				if (getComputedStyle(el).overflowY === 'visible') continue;
+				if (unten > el.getBoundingClientRect().bottom + 1)
+					abgeschnitten.add(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`);
+			}
+		}
+		return {
+			betriebsart: document.body.dataset.printMode ?? '',
+			fremd,
+			karten,
+			linie,
+			abgeschnitten: [...abgeschnitten]
+		};
 	});
 	await page.emulateMedia({ media: 'screen' });
 	return lage;
@@ -73,6 +91,7 @@ function erwarteNurKarten(lage, wo) {
 	expect(lage.karten.length, `${wo}: Im Druck steht keine Karte.`).toBeGreaterThan(0);
 	expect(lage.fremd, `${wo}: Neben der Karte druckt Text der Oberfläche mit.`).toEqual([]);
 	expect(lage.linie, `${wo}: Die Linie des sicheren Rands druckt mit.`).toBe(false);
+	expect(lage.abgeschnitten, `${wo}: Vorfahren, die die Karte im Druck abschneiden`).toEqual([]);
 	expect(lage.karten[0].oben, `${wo}: Die erste Karte beginnt nicht am Seitenanfang.`).toBeCloseTo(
 		0,
 		0
