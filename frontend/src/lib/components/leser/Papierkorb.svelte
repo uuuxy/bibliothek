@@ -12,6 +12,7 @@
 	import Tabelle from '../ui/Tabelle.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Icon from '../ui/Icon.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
 	import PapierkorbLoeschenDialog from './PapierkorbLoeschenDialog.svelte';
 	import { erzeugePapierkorb, istAnonymisiert } from './papierkorbListe.svelte.js';
 	import { istKollegium, leserArtText } from './leserArt.js';
@@ -19,6 +20,9 @@
 	let { onRestoreSuccess = () => {}, darfEndgueltigLoeschen = false } = $props();
 
 	// In eine Closure gewickelt: `onRestoreSuccess` ist eine Prop und darf nicht bei der
+	const ANONYMISIERT =
+		'Der nächtliche DSGVO-Lauf hat Name, Adresse und Geburtsdatum getilgt. Diese Zeile lässt sich nicht mehr wiederherstellen und wird nach 180 Tagen im Papierkorb endgültig gelöscht.';
+
 	// Erzeugung eingefroren werden (state_referenced_locally) — der Elternbildschirm darf
 	// sie austauschen.
 	const papierkorb = erzeugePapierkorb(() => onRestoreSuccess());
@@ -125,18 +129,12 @@
 										<!-- Kein Wiederherstellen-Knopf: Der Server antwortet hier mit 409,
 										     und ein Knopf, der nur scheitern kann, ist keine Aktion,
 										     sondern eine Falle. -->
-										<span
-											class="inline-flex items-center gap-1.5 rounded-lg bg-surface-container px-2 py-1 text-label-medium text-on-surface-variant"
-											data-tip="Der nächtliche DSGVO-Lauf hat Name, Adresse und Geburtsdatum getilgt. Diese Zeile lässt sich nicht mehr wiederherstellen und wird nach 180 Tagen im Papierkorb endgültig gelöscht."
-										>
-											<Icon name="remove_moderator" />
-											anonymisiert (DSGVO)
-											<span class="sr-only">
-												Der nächtliche DSGVO-Lauf hat Name, Adresse und Geburtsdatum getilgt. Diese
-												Zeile lässt sich nicht mehr wiederherstellen und wird nach 180 Tagen im
-												Papierkorb endgültig gelöscht.
-											</span>
-										</span>
+										<StatusChip
+											icon="remove_moderator"
+											text="anonymisiert (DSGVO)"
+											tip={ANONYMISIERT}
+											vorlesen="anonymisiert (DSGVO). {ANONYMISIERT}"
+										/>
 									{:else}
 										<!-- Gesperrt mit Ladekreis, solange die Anfrage läuft, wie „Verlängern" in der
 										     Leserakte: Ein zweiter Klick schickte sonst eine zweite. -->

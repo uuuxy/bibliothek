@@ -14,9 +14,10 @@ import {
 // Er erklärt, was die Aktion bewirkt (M3, Dialogs: „concisely explains what's involved in the
 // request“), wenn nötig in mehreren Sätzen.
 //
-// Sieht nicht: eine Hinweiszeile, die nicht direkt auf die Überschrift folgt, Text aus einem
+// Eine Zeile, die nur unter einer Bedingung dasteht ({#if …} direkt nach der Überschrift), zählt
+// mit. Sieht nicht: eine Hinweiszeile, die nicht direkt auf die Überschrift folgt, Text aus einem
 // Ausdruck und einen zweiten Satz, der mit einer Zahl oder einem kleinen Buchstaben beginnt.
-const HINWEIS = /<\/h[1-6]>\s*<p\b[^>]*>([\s\S]*?)<\/p>/g;
+const HINWEIS = /<\/h[1-6]>\s*(?:\{#if\b[^}]*\}\s*)?<p\b[^>]*>([\s\S]*?)<\/p>/g;
 const SATZGRENZE = /[.!?…][“”")]?\s+(?=[A-ZÄÖÜ„{])/;
 /** @type {('Dialog' | 'EingabeDialog' | 'BestaetigungsDialog')[]} */
 const DIALOGE = ['Dialog', 'EingabeDialog', 'BestaetigungsDialog'];
@@ -56,6 +57,9 @@ describe('Hinweiszeile: ein Satz', () => {
 	it('erkennt den zweiten Satz', () => {
 		expect(mehrereSaetze('<h2>Titel</h2>\n<p class="x">Ein Satz. Noch einer.</p>')).toHaveLength(1);
 		expect(mehrereSaetze('<h2>Titel</h2><p>Ein Satz; noch einer</p>')).toEqual([]);
+		expect(mehrereSaetze('<h3>T</h3>{#if n}<p>Fehlt: {n}. Sie stehen dort.</p>{/if}')).toHaveLength(
+			1
+		);
 		expect(mehrereSaetze('<h2>T</h2><p>Am {datum(b.am)}; Sie müssen nichts tun</p>')).toEqual([]);
 		expect(mehrereSaetze('<Dialog><h2>T</h2><p>Ein Satz. Noch einer.</p></Dialog>')).toEqual([]);
 	});

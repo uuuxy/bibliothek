@@ -27,8 +27,8 @@ func seitenZahl(t *testing.T, b []byte) int {
 }
 
 const (
-	lmfRueckgabeSatz = "Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen. " +
-		"„Nur Rückgabe“: Abschlussklassen und Klassen, die zum neuen Schuljahr neu gebildet werden."
+	lmfRueckgabeSatz = "Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen; „Nur Rückgabe“ " +
+		"gilt für Abschlussklassen und für Klassen, die zum neuen Schuljahr neu gebildet werden"
 	lmfAusgabeSatz = "Die Eingangsjahrgänge 5 und 7 bekommen ihre Bücher; die übrigen Klassen haben sie " +
 		"beim Tausch vor den Ferien erhalten."
 )

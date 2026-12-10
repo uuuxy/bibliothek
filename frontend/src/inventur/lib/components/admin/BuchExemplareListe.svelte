@@ -99,7 +99,7 @@
 	</h3>
 	{#if nichtImBestand}
 		<p class="text-sm text-on-surface-variant">
-			Nicht im Bestand: {nichtImBestand}. Sie stehen in der Buchakte.
+			Nicht im Bestand: {nichtImBestand}; sie stehen in der Buchakte
 		</p>
 	{/if}
 

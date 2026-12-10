@@ -74,7 +74,7 @@ describe('BuchExemplareListe', () => {
 		expect(screen.queryByText('B-3')).toBeNull();
 		expect(screen.queryByText('B-5')).toBeNull();
 		expect(
-			screen.getByText('Nicht im Bestand: 2 ausgesondert, 1 bestellt. Sie stehen in der Buchakte.')
+			screen.getByText('Nicht im Bestand: 2 ausgesondert, 1 bestellt; sie stehen in der Buchakte')
 		).toBeTruthy();
 		expect(screen.getAllByRole('button', { name: 'Exemplar löschen' })).toHaveLength(2);
 	});
@@ -100,7 +100,7 @@ describe('BuchExemplareListe', () => {
 				body: JSON.stringify({ grund: 'BESCHAEDIGUNG' })
 			})
 		);
-		expect(screen.getByText(/Nicht im Bestand: 1 ausgesondert\./)).toBeTruthy();
+		expect(screen.getByText(/Nicht im Bestand: 1 ausgesondert;/)).toBeTruthy();
 		expect(formular.stock, 'die Zahl im Feld kommt vom Server').toBe(1);
 	});
 
@@ -147,7 +147,7 @@ describe('BuchExemplareListe', () => {
 		const screen = render(BuchExemplareListe, { formular: { id: 't-1', stock: 0 } });
 
 		expect(await screen.findByText('Kein Exemplar im Bestand')).toBeTruthy();
-		expect(screen.getByText(/Nicht im Bestand: 1 ausgesondert\./)).toBeTruthy();
+		expect(screen.getByText(/Nicht im Bestand: 1 ausgesondert;/)).toBeTruthy();
 	});
 });
 

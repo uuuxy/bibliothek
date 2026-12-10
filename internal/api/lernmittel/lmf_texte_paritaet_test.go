@@ -58,8 +58,8 @@ func TestLMFTexte_GoUndJavaScriptSagenDasselbe(t *testing.T) {
 	}
 	saetze := map[string]string{
 		repository.LMFTerminAusgabe: "Nur die neu gebildeten Klassen in Jahrgang ${jahrgaengeText(eingang)} bekommen ihre Schulbücher",
-		repository.LMFTerminRueckgabe: "Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen. " +
-			"„Nur Rückgabe“: Abschlussklassen und Klassen, die zum neuen Schuljahr neu gebildet werden.",
+		repository.LMFTerminRueckgabe: "Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen; „Nur Rückgabe“ " +
+			"gilt für Abschlussklassen und für Klassen, die zum neuen Schuljahr neu gebildet werden",
 	}
 	for art, jsSatz := range saetze {
 		if !strings.Contains(js, jsSatz) {
