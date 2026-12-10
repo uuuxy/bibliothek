@@ -92,6 +92,27 @@ func (z *Zeitplan) PlaneAdressabgleich(ctx context.Context, lauf func(context.Co
 	}
 }
 
+// PlaneVormerkungsVerfall meldet den Verfall der Abholfristen beim Cron an und lässt ihn einmal
+// gleich laufen. melde sagt den offenen Seiten, dass Vormerkungen verfallen und Wartende nachgerückt
+// sind (tuer.Basis.MeldeAusleihAenderung); der Server reicht es nach seinem Aufbau herein.
+func (z *Zeitplan) PlaneVormerkungsVerfall(ctx context.Context, melde func(leserID string)) {
+	lauf := func() {
+		if z.fuehreVormerkungsVerfallAus(ctx) > 0 {
+			melde("")
+		}
+	}
+	// Stündlich abgelaufene Vormerkungen im Zustand „abholbereit" verfallen lassen (wer nicht
+	// abholt, verliert den Platz) und das Exemplar dem nächsten Wartenden zuteilen. Ohne den
+	// Lauf bliebe eine nicht abgeholte Vormerkung für immer 'abholbereit', und die Wartenden
+	// dahinter kämen nie an die Reihe.
+	if _, err := z.cron.AddFunc(zeitVormerkungsVerfall, lauf); err != nil {
+		slog.Error("Scheduler: Failed to register vormerkung expiry job", "fehler", err)
+	}
+	// Einmal beim Start: Lief der Server zur vollen Stunde nach einem Fristende nicht, bliebe das
+	// Buch sonst bis zum nächsten Lauf für den reserviert, dessen Frist schon um ist.
+	go safego.FuehreAus("zeitplan", lauf)
+}
+
 // Starte meldet alle Läufe beim Cron an und startet ihn. Die Läufe bekommen ctx, den Kontext
 // des Servers: Fährt er herunter, brechen sie ab. Den Abgleich der Cover teilt er mit dem Start
 // und dem Server, damit nie zwei Läufe zugleich laufen.
@@ -149,17 +170,6 @@ func (z *Zeitplan) Starte(ctx context.Context, coverAbgleich *service.CoverDiens
 		slog.Error("Scheduler: Failed to register cover resync job", "fehler", err)
 	}
 
-	// Stündlich abgelaufene Vormerkungen im Zustand „abholbereit" verfallen lassen (wer nicht
-	// abholt, verliert den Platz) und das Exemplar dem nächsten Wartenden zuteilen. Ohne den
-	// Lauf bliebe eine nicht abgeholte Vormerkung für immer 'abholbereit', und die Wartenden
-	// dahinter kämen nie an die Reihe.
-	if _, err := z.cron.AddFunc(zeitVormerkungsVerfall, func() { z.fuehreVormerkungsVerfallAus(ctx) }); err != nil {
-		slog.Error("Scheduler: Failed to register vormerkung expiry job", "fehler", err)
-	}
-	// Einmal beim Start: Lief der Server zur vollen Stunde nach einem Fristende nicht, bliebe das
-	// Buch sonst bis zum nächsten Lauf für den reserviert, dessen Frist schon um ist.
-	go safego.FuehreAus("zeitplan", func() { z.fuehreVormerkungsVerfallAus(ctx) })
-
 	// Wöchentlich die Restore-Probe, Sonntag 03:30 UTC, nach der Sicherung (02:30) und der
 	// Aufbewahrung des Protokolls (03:00), damit sie die jüngste Datei prüft und keinem Lauf in
 	// die Quere kommt. Sie belegt, dass die echten Dateien auf der Platte sich wiederherstellen
@@ -200,19 +210,21 @@ func (z *Zeitplan) fuehreIdempotenzBereinigungAus(ctx context.Context) {
 }
 
 // fuehreVormerkungsVerfallAus lässt abgelaufene Vormerkungen im Zustand „abholbereit"
-// verfallen und teilt das Exemplar dem nächsten Wartenden zu (LasseAbgelaufeneVerfallen).
-func (z *Zeitplan) fuehreVormerkungsVerfallAus(ctx context.Context) {
+// verfallen und teilt das Exemplar dem nächsten Wartenden zu (LasseAbgelaufeneVerfallen). Geliefert
+// wird die Zahl der verfallenen.
+func (z *Zeitplan) fuehreVormerkungsVerfallAus(ctx context.Context) int {
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
 
 	verfallen, neuBereit, err := repository.NewVormerkungsAbfragen(z.pool).LasseAbgelaufeneVerfallen(ctx)
 	if err != nil {
 		slog.Error("Scheduler Vormerkung-Verfall fehlgeschlagen", "fehler", err)
-		return
+		return 0
 	}
 	if verfallen > 0 {
 		slog.Info("Scheduler Vormerkung-Verfall: abgelaufene Abhol-Reservierungen verfallen, Exemplare an den nächsten Wartenden zugeteilt", "verfallen", verfallen, "zugeteilt", neuBereit)
 	}
+	return verfallen
 }
 
 // fuehreNaechtlicheDSGVOAus führt die Läufe der Nacht nach DSGVO nacheinander aus. Sie ist
