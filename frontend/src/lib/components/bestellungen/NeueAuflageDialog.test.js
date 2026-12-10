@@ -156,7 +156,7 @@ describe('NeueAuflageDialog', () => {
 
 	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
 	// appear in a basic dialog when the confirming action fails.“
-	it('meldet eine Abweisung beim Zuordnen im Dialog „Nicht zugeordnet“ und legt nichts in den Warenkorb', async () => {
+	it('meldet eine Abweisung beim Zuordnen im Dialog „Nicht zugeordnet“, legt nichts in den Warenkorb und ordnet auf Wunsch noch einmal zu', async () => {
 		const { screen, onbestellt } = await bisZumVorschlag({ ...neu, ist_lernmittel: true });
 		vi.mocked(apiClient.post).mockResolvedValueOnce(
 			/** @type {any} */ (antwort({ error: 'nein' }, false, 400))
@@ -168,6 +168,16 @@ describe('NeueAuflageDialog', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(apiClient.put).not.toHaveBeenCalled();
 		expect(onbestellt).not.toHaveBeenCalled();
+
+		// return lauf.scheitert(…) wartet nicht auf die Antwort: Das finally gibt die Sperre gleich
+		// frei, und „Erneut versuchen“ ordnet wirklich noch einmal zu.
+		vi.mocked(apiClient.post).mockResolvedValueOnce(/** @type {any} */ (antwort({})));
+		bestaetigungStore.antworten(true);
+		await vi.waitFor(() => expect(onbestellt).toHaveBeenCalledTimes(1));
+		const zuordnungen = vi
+			.mocked(apiClient.post)
+			.mock.calls.filter(([pfad]) => String(pfad).endsWith('/neue-auflage'));
+		expect(zuordnungen).toHaveLength(2);
 	});
 
 	// Nach einer Zeitüberschreitung hat die Anfrage den Server erreicht und vielleicht einen Titel

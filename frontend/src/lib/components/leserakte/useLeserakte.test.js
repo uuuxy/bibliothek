@@ -444,3 +444,15 @@ describe('useLeserakte.zeigeKontoauszug', () => {
 		expect(meldung).not.toHaveBeenCalled();
 	});
 });
+
+describe('useLeserakte.nachFoto', () => {
+	// Eine späte Antwort trifft nur die Aufnahme, aus der sie kam (ui/dialogAnfrage.svelte.js).
+	it('schließt nur die Aufnahme, aus der das Foto kam', () => {
+		const st = useLeserakte();
+		st.kameraOffen = true;
+		st.nachFoto('/p.jpg', false);
+		expect(st.kameraOffen, 'eine später geöffnete Aufnahme schließt').toBe(true);
+		st.nachFoto('/p.jpg', true);
+		expect(st.kameraOffen).toBe(false);
+	});
+});

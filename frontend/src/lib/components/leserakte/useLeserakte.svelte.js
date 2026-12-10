@@ -105,9 +105,9 @@ export function useLeserakte() {
 		if (nachladen) ladeNeu();
 	}
 
-	function nachFoto() {
+	function nachFoto(/** @type {string} */ _url, /** @type {boolean} */ nochOffen) {
 		fotoStand = Date.now();
-		kameraOffen = false;
+		if (nochOffen) kameraOffen = false; // eine später geöffnete Aufnahme bleibt offen
 		ladeNeu();
 	}
 
