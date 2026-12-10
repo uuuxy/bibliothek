@@ -14,12 +14,14 @@
 1. Scanne jedes Buch im Regal in das Feld „Barcode scannen“. Oben steht, wie viele schon erfasst sind.
 * Ein verliehenes Buch im Regal bucht der Scan zurück, wenn du die Theke bedienen darfst. Sonst steht nur ein Hinweis da.
 * Beim Abschluss bucht das Programm als Verlust, was im Bereich stehen musste und nicht gescannt ist. Verliehene Bücher und Bücher im Abholfach zählt es nicht mit.
+* Der Pfeil oben links führt zurück zur Übersicht und lässt die Inventur offen. Dort geht es mit „Fortsetzen“ weiter, oder du verwirfst sie.
 ## Inventur abschließen | Inventur › Inventur abschließen | inventory_scan+manage_inventory
 ~ fertig, Verlust, Fehlbestand
 @ klick inventurende
 1. Klick auf „Inventur abschließen“.
 2. Lies die Zahl in der Rückfrage: So viele Bücher werden als Verlust gebucht.
 3. Bestätige.
+* Ist noch kein Buch gescannt, bietet die Rückfrage „Verwerfen“ an. Dann wird nichts als Verlust gebucht.
 ## Fehlbestand | Inventur › Frühere Inventuren › Fehlbestand | inventory_scan+manage_inventory
 ~ fehlende Bücher, verloren, wiedergefunden
 @ karte fehlbestand

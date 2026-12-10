@@ -193,6 +193,63 @@ test('Inventur: verworfen steht nicht als vollständig in der Liste', async ({ p
 	}
 });
 
+// Ohne einen Scan sonderte „Abschließen“ den ganzen Bereich aus; am Testserver traf ein Fehlklick
+// auf „Komplette Bibliothek“ so den ganzen Katalog. Ohne Scan bietet die Rückfrage deshalb
+// „Verwerfen“ an. Aus der laufenden Inventur führt „Zurück zur Übersicht“, ohne sie zu beenden.
+test('Inventur: ohne Scan zurück zur Übersicht und verwerfen statt aussondern', async ({
+	page
+}) => {
+	await uiLogin(page);
+	const suffix = uniqueSuffix();
+	const sigName = `E2E-NULL-${suffix}`;
+	const label = `Signatur ${sigName}`;
+
+	try {
+		seedSQL(`
+            WITH t AS (
+                INSERT INTO buecher_titel (titel, signatur)
+                VALUES ('E2E-Nullbuch-${suffix}', '${sigName}') RETURNING id
+            )
+            INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+            SELECT id, b, true FROM t, unnest(ARRAY['B-NULLA-${suffix}', 'B-NULLB-${suffix}']) AS b;
+        `);
+
+		await menuepunkt(page, 'Inventur').click();
+		await page.getByRole('button', { name: 'Inventur starten' }).click();
+		await page.getByText('Nur bestimmte Signatur').click();
+		await bewegungVorbei(page.getByRole('dialog'));
+		await page.getByLabel('Signatur auswählen').fill(sigName);
+		await page.getByRole('button', { name: 'Starten', exact: true }).click();
+		await expect(page.getByPlaceholder('Barcode scannen …')).toBeVisible();
+
+		await page.getByRole('button', { name: 'Zurück zur Übersicht' }).click();
+		const zeile = page.getByText(label, { exact: true }).locator('../..');
+		await zeile.getByRole('button', { name: 'Fortsetzen' }).click();
+
+		await page.getByRole('button', { name: 'Inventur abschließen' }).click();
+		const rueckfrage = page.getByRole('dialog', { name: `Inventur „${label}“ verwerfen?` });
+		await expect(rueckfrage).toContainText('Von den 2 Büchern dieser Inventur ist noch keines');
+		await rueckfrage.getByRole('button', { name: 'Verwerfen' }).click();
+		await expect(page.getByRole('button', { name: 'Inventur starten' })).toBeVisible();
+
+		expect(querySQL(`SELECT verworfen FROM inventur_sessions WHERE scope_label = '${label}'`)).toBe(
+			't'
+		);
+		expect(
+			querySQL(
+				`SELECT count(*) FROM buecher_exemplare WHERE barcode_id IN ('B-NULLA-${suffix}', 'B-NULLB-${suffix}') AND ist_ausgesondert`
+			),
+			'kein Buch ist ausgesondert'
+		).toBe('0');
+	} finally {
+		seedSQL(`
+            DELETE FROM inventur_sessions WHERE scope_label = '${label}';
+            DELETE FROM buecher_exemplare WHERE barcode_id IN ('B-NULLA-${suffix}', 'B-NULLB-${suffix}');
+            DELETE FROM buecher_titel WHERE titel = 'E2E-Nullbuch-${suffix}';
+        `);
+	}
+});
+
 // Unter „Frühere Inventuren" standen nur die zehn jüngsten; ältere waren samt
 // Fehlbestandsbericht nicht mehr erreichbar. „Mehr laden" holt sie, und eine
 // frühere Inventur lässt sich nach der Rückfrage löschen.

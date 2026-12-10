@@ -20,7 +20,8 @@ import {
 	deuteScanErgebnis,
 	brichAb
 } from './inventurApi.js';
-import { useInventur, abschlussText } from './useInventur.svelte.js';
+import { useInventur } from './useInventur.svelte.js';
+import { abschlussText, nichtsGescanntText } from './useInventurAbschluss.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
 
 const frage = vi.mocked(bestaetigen);
@@ -62,6 +63,64 @@ describe('Inventur abschließen', () => {
 		await useInventur().abschliessenNachRueckfrage();
 
 		expect(abschluss).toHaveBeenCalledTimes(1);
+	});
+
+	// Ohne einen Scan sonderte der Abschluss den ganzen Bereich aus: am Testserver einmal der
+	// ganze Katalog, nach einem Fehlklick auf „komplette Bibliothek“.
+	it('bietet ohne einen Scan „Verwerfen“ an und sondert nichts aus', async () => {
+		const lauf = { session_id: 's1', erwartet: 9, fehlend: 9, label: 'Alles' };
+		vi.mocked(ladeOffeneSessions).mockResolvedValue([lauf]);
+		vi.mocked(brichAb).mockResolvedValue(/** @type {any} */ ({ ok: true }));
+		frage.mockResolvedValue(true);
+		const inventur = useInventur();
+		inventur.setzeLaufFort(lauf);
+		await inventur.abschliessenNachRueckfrage();
+
+		expect(frage).toHaveBeenCalledWith(
+			expect.objectContaining({
+				aktion: 'Verwerfen',
+				text: nichtsGescanntText(9),
+				gefaehrlich: true
+			})
+		);
+		expect(brichAb).toHaveBeenCalledWith('s1');
+		expect(abschluss).not.toHaveBeenCalled();
+		expect(inventur.status).toBe('idle');
+	});
+
+	// Ein zweites Gerät scannt im selben Lauf mit; sein Stand liegt nur am Server. Verwerfen nach dem
+	// Stand dieses Geräts würfe dessen Scans weg.
+	it('fragt nach dem Stand des Servers, wenn ein anderes Gerät gescannt hat', async () => {
+		vi.mocked(ladeOffeneSessions).mockResolvedValue([
+			{ session_id: 's1', erwartet: 9, fehlend: 4, label: 'Alles' }
+		]);
+		frage.mockResolvedValue(false);
+		const inventur = useInventur();
+		inventur.setzeLaufFort({ session_id: 's1', erwartet: 9, fehlend: 9, label: 'Alles' });
+		await inventur.abschliessenNachRueckfrage();
+
+		expect(frage).toHaveBeenCalledWith(
+			expect.objectContaining({ titel: 'Inventur abschließen?', text: abschlussText(4) })
+		);
+		expect(brichAb).not.toHaveBeenCalled();
+	});
+
+	it('sperrt den Knopf bis zur Antwort und schließt nicht doppelt ab', async () => {
+		frage.mockResolvedValue(true);
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		abschluss.mockReturnValue(new Promise((fertig) => (antworte = fertig)));
+		const inventur = useInventur();
+		const erster = inventur.abschliessenNachRueckfrage();
+		await vi.waitFor(() => expect(abschluss).toHaveBeenCalledTimes(1));
+		expect(inventur.schliesstAb).toBe(true);
+
+		await inventur.abschliessenNachRueckfrage();
+		expect(abschluss).toHaveBeenCalledTimes(1);
+
+		antworte({ ok: true, data: { verloren_gemeldet: 0, fehlbestand: [] } });
+		await erster;
+		expect(inventur.schliesstAb).toBe(false);
 	});
 });
 
@@ -138,6 +197,26 @@ describe('Scan während der Anfrage', () => {
 		ersterFertig(treffer('B-1', 8));
 		await Promise.all([laufend, abschlussFrage]);
 		expect(frage).toHaveBeenCalledTimes(1);
+	});
+
+	it('„Zurück zur Übersicht“ bucht eingereihte Scans und lässt die Inventur offen', async () => {
+		/** @type {(antwort: any) => void} */
+		let ersterFertig = () => {};
+		scan.mockImplementationOnce(() => new Promise((fertig) => (ersterFertig = fertig)));
+		const inventur = useInventur();
+		inventur.setzeLaufFort({ session_id: 's1', erwartet: 9, fehlend: 9, label: 'Alles' });
+
+		const laufend = inventur.verarbeiteScan('B-1');
+		const zurueck = inventur.zurueckZurUebersicht();
+		await Promise.resolve();
+		expect(inventur.status, 'erst wenn der Scan gebucht ist').toBe('active');
+
+		ersterFertig(treffer('B-1', 8));
+		await Promise.all([laufend, zurueck]);
+		expect(scan).toHaveBeenCalledWith('s1', 'B-1');
+		expect(inventur.status).toBe('idle');
+		expect(brichAb).not.toHaveBeenCalled();
+		expect(abschluss).not.toHaveBeenCalled();
 	});
 });
 
@@ -351,7 +430,8 @@ describe('Abschluss ohne Antwort', () => {
 
 		expect(snackbars.addToast).toHaveBeenCalledWith(antwort.error, 'error');
 		expect(ablauf.status).toBe('idle');
-		expect(ladeOffeneSessions).toHaveBeenCalledTimes(1);
+		// Einmal für den Stand vor der Rückfrage, einmal danach für den Startschirm.
+		expect(ladeOffeneSessions).toHaveBeenCalledTimes(2);
 		expect(ablauf.frueher.laeufe).toEqual(frueher);
 	});
 
@@ -364,6 +444,7 @@ describe('Abschluss ohne Antwort', () => {
 		await ablauf.abschliessenNachRueckfrage();
 
 		expect(ablauf.status).toBe('active');
-		expect(ladeOffeneSessions).not.toHaveBeenCalled();
+		// Nur der Stand vor der Rückfrage; danach lädt die Seite nichts, sie bleibt beim Scanfeld.
+		expect(ladeOffeneSessions).toHaveBeenCalledTimes(1);
 	});
 });

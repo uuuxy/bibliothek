@@ -1,24 +1,9 @@
-import { snackbars } from '../../stores/snackbars.svelte.js';
-import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
-import { scanne, schliesseAb, deuteScanErgebnis } from './inventurApi.js';
+import { scanne, deuteScanErgebnis } from './inventurApi.js';
 import { useFehlbestand } from './useFehlbestand.svelte.js';
 import { useFruehereInventuren } from './useFruehereInventuren.svelte.js';
 import { useInventurlauf } from './useInventurlauf.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
-import { anzahlText } from '../../utils/format.js';
-
-/**
- * Was die Rückfrage vor dem Abschluss sagt: wie viele Bücher als verloren gebucht werden.
- * @param {number} fehlend erwartete, nicht gescannte Exemplare, wie der Server sie zählt
- */
-export function abschlussText(fehlend) {
-	if (fehlend <= 0) {
-		return 'Alle Bücher aus dem Bereich dieser Inventur sind gescannt. Es wird keines als verloren markiert.';
-	}
-	return fehlend === 1
-		? '1 Buch aus dem Bereich dieser Inventur ist nicht gescannt. Es wird unwiderruflich als verloren markiert und ausgesondert.'
-		: `${fehlend} Bücher aus dem Bereich dieser Inventur sind nicht gescannt. Sie werden unwiderruflich als verloren markiert und ausgesondert.`;
-}
+import { useInventurAbschluss } from './useInventurAbschluss.svelte.js';
 
 /**
  * Hook für die Inventur. Der Fortschritt hängt an einer session_id (inventur_sessions); mehrere
@@ -41,6 +26,12 @@ export function useInventur() {
 	const wartend = [];
 	// Löst sich auf, sobald kein Scan mehr unterwegs oder eingereiht ist.
 	let scansGebucht = Promise.resolve();
+	const abschluss = useInventurAbschluss({
+		lauf,
+		fb,
+		warteAufScans: () => scansGebucht,
+		zurueckZumStart
+	});
 
 	/** @param {string} barcode */
 	async function bucheScan(barcode) {
@@ -88,23 +79,6 @@ export function useInventur() {
 		return scansGebucht;
 	}
 
-	async function schliesseInventurAb() {
-		const r = await schliesseAb(lauf.laufKennung);
-		if (r.ok) {
-			const verloren = anzahlText(r.data.verloren_gemeldet, 'Buch wurde', 'Bücher wurden');
-			snackbars.addToast(`Inventur abgeschlossen. ${verloren} als verloren markiert.`, 'success');
-			// Die Liste vor dem Zurücksetzen sichern: Mit der Zahl allein geht niemand ins Regal, und
-			// nach der Aussonderung fallen die Exemplare aus dem Bereich der Inventur.
-			fb.setzeFehlbestand(r.data.fehlbestand ?? [], lauf.stand.label, lauf.laufKennung);
-			await zurueckZumStart();
-		} else {
-			snackbars.addToast(r.error || 'Fehler beim Abschließen der Inventur', 'error');
-			// Ohne Antwort (status 0) oder mit „kein laufender Lauf" (404) kann der Server schon
-			// abgeschlossen haben; die Seite zeigt dann seinen Stand statt des Scanfelds.
-			if (r.status === 0 || r.status === 404) await zurueckZumStart();
-		}
-	}
-
 	// Zurück zum Startschirm; ein Fehlbestand bleibt stehen. Beide Listen kommen neu vom Server, die
 	// beendete Inventur steht damit sofort unter den früheren, ohne dass jemand die Seite neu lädt.
 	async function zurueckZumStart() {
@@ -115,24 +89,12 @@ export function useInventur() {
 	}
 
 	/**
-	 * Fragt vor dem Abschluss nach. Bei „nein" läuft die Inventur weiter, und der Fokus geht
-	 * zurück ins Scanfeld, damit der nächste Scan gezählt wird.
-	 * @param {Function} [focusInput]
+	 * Zur Übersicht, ohne abzuschließen: Dort lässt sich die Inventur fortsetzen oder verwerfen.
+	 * Eingereihte Scans werden vorher gebucht, sonst gingen sie an keinen Lauf mehr.
 	 */
-	async function abschliessenNachRueckfrage(focusInput) {
-		// Erst wenn jeder Scan gebucht ist, stimmt die Zahl in der Rückfrage.
+	async function zurueckZurUebersicht() {
 		await scansGebucht;
-		const ja = await bestaetigen({
-			titel: 'Inventur abschließen?',
-			text: abschlussText(lauf.stand.fehlend),
-			aktion: 'Abschließen',
-			gefaehrlich: true
-		});
-		if (!ja) {
-			focusInput?.();
-			return;
-		}
-		await schliesseInventurAb();
+		await zurueckZumStart();
 	}
 
 	/** @param {any} offene laufende Session aus offeneLaeufe */
@@ -210,6 +172,9 @@ export function useInventur() {
 		get scanLaeuft() {
 			return scanLaeuft;
 		},
+		get schliesstAb() {
+			return abschluss.schliesstAb;
+		},
 		get startOffen() {
 			return lauf.startOffen;
 		},
@@ -227,6 +192,7 @@ export function useInventur() {
 		setzeLaufFort: lauf.setzeLaufFort,
 		verwerfeLauf,
 		verarbeiteScan,
-		abschliessenNachRueckfrage
+		abschliessenNachRueckfrage: abschluss.abschliessenNachRueckfrage,
+		zurueckZurUebersicht
 	});
 }
