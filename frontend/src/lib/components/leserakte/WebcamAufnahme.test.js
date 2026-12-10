@@ -7,6 +7,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 }));
 
 import { apiClient } from '../../apiFetch.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import WebcamAufnahme from './WebcamAufnahme.svelte';
 
 const spur = { stop: vi.fn() };
@@ -64,5 +65,47 @@ describe('WebcamAufnahme', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 		await waitFor(() => expect(knopf(screen)).toBeTruthy());
 		expect(knopf(screen).disabled).toBe(true);
+	});
+
+	// M3 Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“ Der Sucher bleibt stehen.
+	it('nennt ein abgelehntes Hochladen im Dialog „Nicht gespeichert“ und schickt dasselbe Bild noch einmal', async () => {
+		bestaetigungStore.antworten(null);
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+			/** @type {any} */ ({ drawImage: vi.fn() })
+		);
+		vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+			'data:image/jpeg;base64,QQ=='
+		);
+		vi.mocked(apiClient.post)
+			.mockResolvedValueOnce(
+				/** @type {any} */ ({
+					ok: false,
+					status: 507,
+					text: async () => JSON.stringify({ error: 'Der Speicher ist voll' })
+				})
+			)
+			.mockResolvedValueOnce(
+				/** @type {any} */ ({ ok: true, json: async () => ({ url: '/p.jpg' }) })
+			);
+		const onCapture = vi.fn();
+		const screen = render(WebcamAufnahme, { leserKennung: 's1', onCapture, onClose: vi.fn() });
+		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled());
+		await erstesBild(document.body);
+		spur.stop.mockClear();
+		await fireEvent.click(knopf(screen));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gespeichert'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Der Speicher ist voll');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(spur.stop).not.toHaveBeenCalled();
+		expect(screen.queryByRole('alert')).toBeNull();
+
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(onCapture).toHaveBeenCalledWith('/p.jpg'));
+		expect(vi.mocked(apiClient.post).mock.calls.map((c) => c[1])).toEqual([
+			{ photo_data: 'data:image/jpeg;base64,QQ==' },
+			{ photo_data: 'data:image/jpeg;base64,QQ==' }
+		]);
 	});
 });

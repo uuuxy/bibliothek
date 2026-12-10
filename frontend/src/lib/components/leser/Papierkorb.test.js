@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/svelte';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/svelte';
 import Papierkorb from './Papierkorb.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -139,6 +140,28 @@ describe('Papierkorb', () => {
 				'error'
 			)
 		);
+	});
+
+	// M3 Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“ Die Rückfrage bleibt stehen.
+	it('nennt ein gescheitertes endgültiges Löschen im Dialog „Nicht gelöscht“', async () => {
+		bestaetigungStore.antworten(null);
+		vi.mocked(apiFetch).mockImplementation(async (_url, opts) =>
+			opts?.method === 'DELETE'
+				? /** @type {any} */ (antwort({ error: 'Endgültiges Löschen blockiert' }, { ok: false }))
+				: /** @type {any} */ (antwort([NORMAL]))
+		);
+		render(Papierkorb, { props: { darfEndgueltigLoeschen: true } });
+		await fireEvent.click(await screen.findByRole('button', { name: 'Endgültig löschen' }));
+		const frage = screen.getByRole('dialog', { name: 'Endgültig löschen?' });
+		await fireEvent.click(within(frage).getByRole('button', { name: 'Endgültig löschen' }));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gelöscht'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Endgültiges Löschen blockiert');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(screen.getByRole('dialog', { name: 'Endgültig löschen?' })).toBeTruthy();
+		expect(snackbars.addToast).not.toHaveBeenCalledWith('Endgültiges Löschen blockiert', 'error');
+		bestaetigungStore.antworten(null);
 	});
 
 	// Ein Doppelklick schickte zwei Anfragen; die zweite meldete „Schüler nicht im Papierkorb

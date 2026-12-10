@@ -75,13 +75,14 @@ export function useFehlbestand() {
 			: [];
 	}
 
-	/** @param {string[]} exemplarIds */
+	/**
+	 * Liefert den Grund, wenn der Server ablehnte, sonst ''; den nennt die Rückfrage
+	 * (FehlbestandBericht).
+	 * @param {string[]} exemplarIds
+	 */
 	async function fehlbestandEndgueltigLoeschen(exemplarIds) {
 		const r = await loescheVerlustEndgueltig(exemplarIds);
-		if (!r.ok) {
-			snackbars.addToast(r.error || 'Löschen fehlgeschlagen', 'error');
-			return;
-		}
+		if (!r.ok) return r.error || 'Löschen fehlgeschlagen';
 		// Entfernt wird, was der Server WIRKLICH gelöscht hat — nicht, was angefragt
 		// wurde. Vorher filterte diese Zeile über `exemplarIds`: Wer fünf auswählte, von
 		// denen zwei inzwischen als „gefunden" markiert oder gar nicht als Verlust
@@ -112,6 +113,7 @@ export function useFehlbestand() {
 				'success'
 			);
 		}
+		return '';
 	}
 
 	/** @param {{session_id: string, label: string, abgeschlossen_am: string}} inventur */

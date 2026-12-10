@@ -23,14 +23,11 @@
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import VerlustLoeschenDialog from './VerlustLoeschenDialog.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
-	/**
-	 * @type {{
-	 *   eintraege: any[], etikett?: string, onSchliessen: () => void,
+	/** @type {{ eintraege: any[], etikett?: string, onSchliessen: () => void,
 	 *   onGefunden: (exemplarId: string) => Promise<void>,
-	 *   onEndgueltigLoeschen: (exemplarIds: string[]) => Promise<void>
-	 * }}
-	 */
+	 *   onEndgueltigLoeschen: (exemplarIds: string[]) => Promise<string> }} */
 	let { eintraege, etikett = '', onSchliessen, onGefunden, onEndgueltigLoeschen } = $props();
 
 	let loeschDialogOffen = $state(false);
@@ -39,8 +36,7 @@
 	// nimmt der ersten weder Haken noch Sperre.
 	const gefundenLaeuft = new SvelteSet();
 
-	// Offen = noch nicht gefunden UND noch da (exemplar_id vorhanden — sonst wurde es
-	// bereits auf einem anderen Weg endgültig gelöscht und es gibt nichts mehr zu tun).
+	// Offen: nicht gefunden und noch da; ohne exemplar_id ist es anderswo schon endgültig gelöscht.
 	let offene = $derived(eintraege.filter((e) => !e.gefunden_am && e.exemplar_id));
 
 	// Auf das Blatt kommt, was noch zu suchen ist; Geklärtes steht dort nur als Zahl.
@@ -59,11 +55,15 @@
 		}
 	}
 
+	// Scheitert das Löschen, bleibt die Rückfrage stehen, und ein Dialog nennt den Grund (M3 Dialogs).
+	const anfrage = erzeugeDialogAnfrage(() => loeschDialogOffen);
 	async function endgueltigLoeschen() {
 		loeschtGerade = true;
+		const lauf = anfrage.beginne();
 		try {
-			await onEndgueltigLoeschen(offene.map((e) => e.exemplar_id));
-			loeschDialogOffen = false;
+			const grund = await onEndgueltigLoeschen(offene.map((e) => e.exemplar_id));
+			if (grund) return lauf.scheitert(grund, 'Nicht gelöscht', endgueltigLoeschen);
+			if (lauf.nochOffen()) loeschDialogOffen = false;
 		} finally {
 			loeschtGerade = false;
 		}

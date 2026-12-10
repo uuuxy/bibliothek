@@ -104,6 +104,16 @@ describe('Fehlbestand: endgültig löschen', () => {
 
 		expect(snackbars.addToast).toHaveBeenCalledWith(expect.stringContaining(text), art);
 	});
+
+	// Den Grund einer Ablehnung nennt die Rückfrage im Bericht, solange sie offen ist.
+	it('liefert den Grund einer Ablehnung, statt ihn selbst zu melden', async () => {
+		vi.mocked(loescheVerlustEndgueltig).mockResolvedValue(
+			/** @type {any} */ ({ ok: false, error: 'Das Exemplar hat eine offene Forderung' })
+		);
+		const grund = await useFehlbestand().fehlbestandEndgueltigLoeschen(['ex-1']);
+		expect(grund).toBe('Das Exemplar hat eine offene Forderung');
+		expect(snackbars.addToast).not.toHaveBeenCalled();
+	});
 });
 
 // Ein gelöschter Lauf nimmt nur seinen eigenen Bericht mit; ein offener Bericht zu einem anderen

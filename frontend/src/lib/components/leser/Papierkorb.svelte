@@ -14,15 +14,16 @@
 	import Icon from '../ui/Icon.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import PapierkorbLoeschenDialog from './PapierkorbLoeschenDialog.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { erzeugePapierkorb, istAnonymisiert } from './papierkorbListe.svelte.js';
 	import { istKollegium, leserArtText } from './leserArt.js';
 
 	let { onRestoreSuccess = () => {}, darfEndgueltigLoeschen = false } = $props();
 
-	// In eine Closure gewickelt: `onRestoreSuccess` ist eine Prop und darf nicht bei der
 	const ANONYMISIERT =
 		'Der nächtliche DSGVO-Lauf hat Name, Adresse und Geburtsdatum getilgt. Diese Zeile lässt sich nicht mehr wiederherstellen und wird nach 180 Tagen im Papierkorb endgültig gelöscht.';
 
+	// In eine Closure gewickelt: `onRestoreSuccess` ist eine Prop und darf nicht bei der
 	// Erzeugung eingefroren werden (state_referenced_locally) — der Elternbildschirm darf
 	// sie austauschen.
 	const papierkorb = erzeugePapierkorb(() => onRestoreSuccess());
@@ -34,12 +35,16 @@
 		await papierkorb.laden();
 	}
 
+	// Scheitert das Löschen, bleibt die Rückfrage stehen, und ein eigener Dialog nennt den Grund
+	// (M3 Dialogs: „General errors … should appear in a basic dialog when the confirming action
+	// fails.“). Nach „Abbrechen“ kann schon die Rückfrage zu einem anderen Leser offen stehen.
+	const anfrage = erzeugeDialogAnfrage(() => loeschKandidat !== null);
 	async function loescheEndgueltig() {
 		if (!loeschKandidat) return;
-		const id = loeschKandidat.id;
-		await papierkorb.endgueltigLoeschen(id);
-		// Nach „Abbrechen" kann schon die Rückfrage zu einem anderen Leser offen stehen.
-		if (loeschKandidat?.id === id) loeschKandidat = null;
+		const lauf = anfrage.beginne();
+		const grund = await papierkorb.endgueltigLoeschen(loeschKandidat.id);
+		if (grund) return lauf.scheitert(grund, 'Nicht gelöscht', loescheEndgueltig);
+		if (lauf.nochOffen()) loeschKandidat = null;
 	}
 
 	onMount(() => {
