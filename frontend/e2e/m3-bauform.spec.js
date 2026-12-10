@@ -162,14 +162,21 @@ test.describe('Material 3: Bauform', () => {
 	});
 
 	// Die Öffner sind Pflicht, nicht Kür: Ohne sie prüft dieser Test elf Dialoge nicht,
-	// und genau dort sass der Befund, den die erste Messung übersehen hat.
+	// und genau dort sass der Befund, den die erste Messung übersehen hat. „Leser anlegen“ öffnet
+	// eine Seite ohne eigene Adresse; an ihr steht die Überschrift statt des Dialogs.
 	const DIALOGE = [
 		{ name: 'Benutzer anlegen', pfad: '/berechtigungen', knopf: /Benutzer anlegen/ },
-		{ name: 'Leser anlegen', pfad: '/schuelerdatei', knopf: /Leser anlegen/ }
+		{
+			name: 'Leser anlegen',
+			pfad: '/schuelerdatei',
+			knopf: /Leser anlegen/,
+			seite: 'Schüler anlegen'
+		}
 	];
 
 	for (const d of DIALOGE) {
-		test(`keine Fläche trägt Rahmen und Erhebung zugleich — Dialog „${d.name}"`, async ({
+		const art = d.seite ? 'Seite' : 'Dialog';
+		test(`keine Fläche trägt Rahmen und Erhebung zugleich — ${art} „${d.name}"`, async ({
 			page
 		}) => {
 			test.setTimeout(60_000);
@@ -187,12 +194,14 @@ test.describe('Material 3: Bauform', () => {
 			).toBeVisible();
 			await oeffner.click();
 
-			const dialog = page.getByRole('dialog');
-			await expect(dialog).toBeVisible();
+			const offen = d.seite
+				? page.getByRole('heading', { name: d.seite })
+				: page.getByRole('dialog');
+			await expect(offen).toBeVisible();
 			await zurRuhe(page);
 
 			const funde = await page.evaluate(FUNDE);
-			expect(funde.length === 0 ? '' : melde(funde, `Dialog „${d.name}"`)).toBe('');
+			expect(funde.length === 0 ? '' : melde(funde, `${art} „${d.name}"`)).toBe('');
 		});
 	}
 });

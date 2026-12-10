@@ -8,6 +8,7 @@
 	import { verwerfenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 	import { schuetzeUngespeichertes } from '../../stores/verlassenSchutz.svelte.js';
 	import { useLeserakteFormular } from './useLeserakteFormular.svelte.js';
+	import { useLeserAnlage } from './useLeserAnlage.svelte.js';
 	import { leserArtText } from '../leser/leserArt.js';
 	import Icon from '../ui/Icon.svelte';
 
@@ -16,10 +17,12 @@
 	onMount(klassenListe.lade);
 
 	/**
+	 * Ohne `leser` legt die Seite einen neuen Leser an (Leserdatei, „Leser anlegen“): dieselbe Maske,
+	 * leer, und `onSave` bekommt die Kennung des neuen Lesers.
 	 * @type {{
 	 *   leser: any,
 	 *   onClose: () => void,
-	 *   onSave: () => void,
+	 *   onSave: (id?: string) => void,
 	 * }}
 	 */
 	let { leser, onClose, onSave } = $props();
@@ -43,6 +46,16 @@
 		showSnackbar: (msg, type) => snackbars.addToast(msg, type)
 	});
 	const { eingaben, uebernimmLeser, speichere, hatUngespeichertes } = formular;
+
+	/** @type {HTMLElement | undefined} */
+	let bereich = $state();
+	const anlage = useLeserAnlage({
+		eingaben,
+		getBereich: () => bereich,
+		onAngelegt: (id) => onSave(id),
+		showSnackbar: (msg, type) => snackbars.addToast(msg, type)
+	});
+	const speichert = $derived(formular.speichert || anlage.speichert);
 
 	// Der Effekt verfolgt `student` über den Getter in uebernimmLeser — wechselt das Prop,
 	// wird das Formular neu befüllt statt die alten Werte zu behalten.
@@ -81,20 +94,27 @@
 
 			<div class="min-w-0">
 				<!-- Der Titel nennt die Art statt fest „Schüler": Hier wird jeder Leser bearbeitet,
-				     auch eine Lehrkraft. -->
+				     auch eine Lehrkraft, und beim Anlegen die gewählte Art. -->
 				<h2 class="text-xl text-on-surface leading-tight">
-					{leserArtText(leser?.art)} bearbeiten
+					{#if leser}{leserArtText(leser.art)} bearbeiten{:else}{leserArtText(eingaben.art)} anlegen{/if}
 				</h2>
-				<p class="text-sm text-on-surface-variant font-medium mt-0.5">
-					{leser?.vorname}
-					{leser?.nachname}{leser?.barcode_id ? ` · ${leser.barcode_id}` : ''}
-				</p>
+				{#if leser}
+					<p class="text-sm text-on-surface-variant font-medium mt-0.5">
+						{leser.vorname}
+						{leser.nachname}{leser.barcode_id ? ` · ${leser.barcode_id}` : ''}
+					</p>
+				{/if}
 			</div>
 		</div>
 
 		<div class="flex items-center gap-3 shrink-0">
-			<Button size="lg" onclick={speichere} disabled={formular.speichert} class="px-6">
-				{#if formular.speichert}
+			<Button
+				size="lg"
+				onclick={leser ? speichere : anlage.legeAn}
+				disabled={speichert}
+				class="px-6"
+			>
+				{#if speichert}
 					<Ladekreis size="sm" farbe="aktuell" />
 					Wird gespeichert …
 				{:else}
@@ -106,7 +126,7 @@
 	</header>
 
 	<!-- ── Scrollable Body ────────────────────────────────────────────────── -->
-	<div class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8">
+	<div bind:this={bereich} class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8">
 		<!-- Die Felder enden an der Breite der Masken (max-w-maske) wie in der Buchmaske; Kopf
 		     und Bildlauf bleiben breit. Haben zwei Masken von mindestens 616 px Platz (@7xl),
 		     stehen die Kontaktdaten rechts daneben, und die Seite passt ohne Scrollen ins Fenster
@@ -121,6 +141,8 @@
 				klassenFehler={klassenListe.ladefehler}
 				lusdVerknuepft={!!leser?.lusd_id}
 				kontoVorhanden={formular.kontoVorhanden}
+				neu={!leser}
+				fehler={anlage.meldungen}
 			/>
 		</div>
 

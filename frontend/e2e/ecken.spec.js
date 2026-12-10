@@ -103,29 +103,31 @@ test('Ecken nach M3 auf jeder Seite', async ({ page }) => {
 		await pruefe(seite);
 	}
 
-	// Geöffnete Bauteile: Dialog, darin das Auswahlfeld mit seinem Menü und der Kalender.
+	// Geöffnete Bauteile: ein Dialog, die Seite „Leser anlegen“, dort das Auswahlfeld mit seinem
+	// Menü und der Kalender.
 	const ecke = (/** @type {import('@playwright/test').Locator} */ l) =>
 		l.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
-	await gehZu(page, '/schuelerdatei');
-	await page.getByRole('button', { name: 'Leser anlegen', exact: true }).click();
-	const dialog = page.getByRole('dialog', { name: /Leser anlegen/ });
+	await gehZu(page, '/berechtigungen');
+	await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
+	const dialog = page.getByRole('dialog', { name: 'Benutzer anlegen' });
 	await expect(dialog).toBeVisible();
 	expect.soft(await ecke(dialog), 'Dialog: corner-extra-large').toBe(28);
-	await pruefe('Dialog Leser anlegen', '[role=dialog]');
-	await dialog.getByRole('button', { name: 'Kalender öffnen' }).click();
+	await pruefe('Dialog Benutzer anlegen', '[role=dialog]');
+	await gehZu(page, '/schuelerdatei');
+	await page.getByRole('button', { name: 'Leser anlegen', exact: true }).click();
+	await expect(page.getByRole('heading', { name: 'Schüler anlegen' })).toBeVisible();
+	await pruefe('Seite Leser anlegen');
+	await page.getByRole('button', { name: 'Kalender öffnen' }).click();
 	const kalender = page.getByRole('dialog', { name: 'Datum wählen' });
 	await expect(kalender).toBeVisible();
 	expect.soft(await ecke(kalender), 'angedockter Kalender: corner-large').toBe(16);
 	await page.keyboard.press('Escape');
 	await expect(kalender).toBeHidden();
-	const auswahl = dialog.getByRole('combobox').first();
-	if (await auswahl.count()) {
-		await auswahl.click();
-		const liste = page.getByRole('listbox').first();
-		await expect(liste).toBeVisible();
-		expect.soft(await ecke(liste), 'Menü des Auswahlfelds: corner-extra-small').toBe(4);
-		await page.keyboard.press('Escape');
-	}
+	await page.getByRole('combobox', { name: 'Art des Lesers' }).click();
+	const liste = page.getByRole('listbox').first();
+	await expect(liste).toBeVisible();
+	expect.soft(await ecke(liste), 'Menü des Auswahlfelds: corner-extra-small').toBe(4);
+	await page.keyboard.press('Escape');
 
 	// Selbstschutz: Bricht eine Navigation oder ein Selektor, misst der Test still nichts mehr.
 	// Die Schwellen hält auch die frische Datenbank der CI (dort 591 Elemente).

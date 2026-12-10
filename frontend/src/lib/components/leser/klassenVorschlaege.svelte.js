@@ -2,7 +2,7 @@ import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 
 /**
- * Die Klassen der Schule für jede Klassenauswahl — Anlegen-Dialog, Leserakte,
+ * Die Klassen der Schule für jede Klassenauswahl — Leserakte samt Anlegen,
  * Klassenleitungen, Klassensätze, LMF-Verlängerung. Eigene Datei aus demselben Grund wie
  * schuelerSuche.svelte.js und ausweisdruck.svelte.js: Schuelerdatei steht an der
  * Größen-Ratsche (200 Zeilen), und das Nachschlagen der Klassen hat mit dem Führen der

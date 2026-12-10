@@ -90,12 +90,15 @@ test('Jeder Schatten ist eine Stufe von Google, geöffnete Bauteile tragen ihre 
 	/** @param {string} wahl */
 	const stufeVon = (wahl) => page.evaluate(messeErhebung, { wahl, stufen: STUFEN });
 
+	await gehZu(page, '/berechtigungen');
+	await page.getByRole('button', { name: 'Benutzer anlegen', exact: true }).click();
+	await expect(page.getByRole('dialog', { name: 'Benutzer anlegen' })).toBeVisible();
+	expect.soft(await stufeVon('[role=dialog]'), 'Dialog: md.comp.dialog level3').toBe('level3');
+	await page.keyboard.press('Escape');
 	await gehZu(page, '/schuelerdatei');
 	await page.getByRole('button', { name: 'Leser anlegen', exact: true }).click();
-	const dialog = page.getByRole('dialog', { name: /Leser anlegen/ });
-	await expect(dialog).toBeVisible();
-	expect.soft(await stufeVon('[role=dialog]'), 'Dialog: md.comp.dialog level3').toBe('level3');
-	await dialog.getByRole('button', { name: 'Kalender öffnen' }).click();
+	await expect(page.getByRole('heading', { name: 'Schüler anlegen' })).toBeVisible();
+	await page.getByRole('button', { name: 'Kalender öffnen' }).click();
 	await expect(page.getByRole('dialog', { name: 'Datum wählen' })).toBeVisible();
 	expect
 		.soft(
@@ -104,13 +107,9 @@ test('Jeder Schatten ist eine Stufe von Google, geöffnete Bauteile tragen ihre 
 		)
 		.toBe('level3');
 	await page.keyboard.press('Escape');
-	const auswahl = dialog.getByRole('combobox').first();
-	if (await auswahl.count()) {
-		await auswahl.click();
-		await expect(page.getByRole('listbox').first()).toBeVisible();
-		expect.soft(await stufeVon('[role=listbox]'), 'Menü: md.comp.menu level2').toBe('level2');
-		await page.keyboard.press('Escape');
-	}
+	await page.getByRole('combobox', { name: 'Art des Lesers' }).click();
+	await expect(page.getByRole('listbox').first()).toBeVisible();
+	expect.soft(await stufeVon('[role=listbox]'), 'Menü: md.comp.menu level2').toBe('level2');
 	await page.keyboard.press('Escape');
 
 	// Snackbar: eine unbekannte Nummer an der Theke.
