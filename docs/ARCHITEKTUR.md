@@ -653,11 +653,11 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   (`symbol`, `frontend-hygiene-knoepfe.test.js`); die Beschriftung nennt die Handlung.
 - Gefüllt steht ein Knopf höchstens einmal je Bereich, als abschließende Aktion (Speichern,
   „Bestellung auslösen“). Die Hauptaktion einer Listenzeile steht tonal („Fortsetzen“, „Bescheid
-  erstellen“, „Bezahlt“), ebenso jede Hauptaktion eines Bereichs, die nicht abschließt
-  („Veröffentlichen“ im LMF-Plan); weitere Aktionen daneben umrandet oder als Text
-  (`frontend-hygiene-zeilenknoepfe.test.js`, M3 Buttons). Umrandet bleiben Werkzeuge (Drucken,
-  PDF, Aktualisieren, Mehr laden, Datei wählen), Nachschlagen, Abbrechen und ein Knopf, der allein
-  steht.
+  erstellen“, „Bezahlt“), ebenso jede Hauptaktion eines Bereichs, die nicht abschließt (Probelauf
+  und Abgleich der Adressen); weitere Aktionen daneben umrandet oder als Text
+  (`frontend-hygiene-zeilenknoepfe.test.js`, M3 Buttons). In einer Werkzeugzeile trägt nur eine
+  Aktion Gewicht (M3 Toolbars). Umrandet bleiben Werkzeuge (Drucken, PDF, Aktualisieren, Mehr
+  laden, Datei wählen), Nachschlagen, Abbrechen und ein Knopf, der allein steht.
 - Ein Knopf steht bei dem Inhalt, den er betrifft („<Sache> anlegen“ vorn bei der Liste). Die
   Aktionen einer Zeile sind Symbolknöpfe mit Sprechblase, 16 px Abstand; Text bleibt, wo ein Symbol
   den Zustand nicht sagt („Defekt melden“).

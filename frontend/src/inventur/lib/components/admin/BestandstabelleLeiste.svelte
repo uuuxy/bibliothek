@@ -80,9 +80,9 @@
 				{formatZahl(anzahlGewaehlt)} ausgewählt
 			</span>
 			{#if onAssignClass}
-				<!-- Tonal: die Hauptaktion zur Auswahl; umrandet wöge sie weniger als „Löschen“ daneben
-				     auf der roten Fläche (M3 Buttons: „slightly more emphasis than an outline“). -->
-				<Button variant="tonal" onclick={onAssignClass}>
+				<!-- Umrandet: Mit „Löschen“ auf der roten Fläche daneben trügen sonst zwei Aktionen der
+				     Werkzeugzeile Gewicht (M3 Toolbars: „Avoid emphasizing more than one action at a time“). -->
+				<Button variant="secondary" onclick={onAssignClass}>
 					<Icon name="menu_book" />
 					Zum Klassensatz hinzufügen
 				</Button>

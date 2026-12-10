@@ -111,9 +111,9 @@ describe('LmfPlan: Entwurf und Veröffentlichung', () => {
 	it('bietet „Veröffentlichen“ für einen Entwurf an und nennt ihn Entwurf', async () => {
 		antworte({ ...STAND, plan: PLAN, zeilen: ZEILEN, vorschlag: undefined });
 		render(LmfPlan);
-		// Tonal: der nächste Schritt neben dem gefüllten „Plan speichern“ (docs/sweeps.md, Buttons).
+		// Umrandet: In der Werkzeugzeile trägt nur „Plan speichern“ Gewicht (docs/sweeps.md, Toolbars).
 		expect((await screen.findByRole('button', { name: 'Veröffentlichen' })).className).toContain(
-			'bg-secondary-container'
+			'border-outline-variant'
 		);
 		// Ohne Datum: oben stünde der gespeicherte Beginn, unter „Zeitraum" der gerechnete.
 		expect(screen.getByTestId('lmf-plan-hinweis').textContent.trim()).toBe(

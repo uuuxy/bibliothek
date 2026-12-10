@@ -13,11 +13,13 @@ import {
 // Hauptaktion einer Zeile steht tonal: „useful in contexts where a lower-priority button requires
 // slightly more emphasis than an outline would give“, und „Buttons with primary actions should
 // have a higher visual emphasis through size, color, or shape“. Weitere Aktionen daneben stehen
-// umrandet oder als Text.
+// umrandet oder als Text. In einer Auswahlleiste, einer Werkzeugzeile, trägt nur eine Aktion
+// Gewicht, gefüllt, tonal oder getönt (M3 Toolbars: „Avoid emphasizing more than one action at a
+// time“).
 //
 // Sieht nicht: Zeilen, die ein eigenes Bauteil zeichnet (BedarfZeile im {#each} der Elternseite),
-// eine Variante aus einem Ausdruck, Knöpfe in Zweigen, die nie zugleich dastehen, und ob eine
-// einzelne Aktion einer Zeile deren Hauptaktion ist.
+// Werkzeugzeilen ohne ui/AuswahlLeiste, eine Variante aus einem Ausdruck, Knöpfe in Zweigen, die
+// nie zugleich dastehen, und ob eine einzelne Aktion einer Zeile deren Hauptaktion ist.
 
 /** Von {#each} bis {:else} oder {/each}: was je Zeile dasteht. @param {string} quelle */
 function zeilen(quelle) {
@@ -38,10 +40,20 @@ function zeilen(quelle) {
 }
 
 /**
- * Die Knöpfe je Zeile: zu jeder innersten Zeile die Varianten und Inhalte ihrer <Button>.
- * Ohne variant ist ein Knopf gefüllt (ui/Button: variant = 'primary').
- * @param {string} quelle
+ * Variante und Inhalt eines <Button>. Ohne variant ist er gefüllt (ui/Button: variant = 'primary').
+ * @param {{ kopf: string, inhalt: string }} k
  */
+const knopf = (k) => ({
+	variante:
+		k.kopf.match(/\bvariant=(?:"([^"]*)"|\{)/)?.[1] ??
+		(/\bvariant=/.test(k.kopf) ? '{…}' : 'primary'),
+	text: k.inhalt
+		.replace(/<(?:=>|[^>])*>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+});
+
+/** Die Knöpfe je Zeile: zu jeder innersten Zeile die ihrer <Button>. @param {string} quelle */
 function knoepfeJeZeile(quelle) {
 	const bereiche = zeilen(quelle);
 	/** @type {Map<number, { variante: string, text: string }[]>} */
@@ -50,17 +62,20 @@ function knoepfeJeZeile(quelle) {
 		const innen = bereiche.filter(([von, bis]) => k.start > von && k.start < bis);
 		if (innen.length === 0) continue;
 		const von = Math.max(...innen.map(([v]) => v));
-		const variante =
-			k.kopf.match(/\bvariant=(?:"([^"]*)"|\{)/)?.[1] ??
-			(/\bvariant=/.test(k.kopf) ? '{…}' : 'primary');
-		const text = k.inhalt
-			.replace(/<(?:=>|[^>])*>/g, ' ')
-			.replace(/\s+/g, ' ')
-			.trim();
-		jeZeile.set(von, [...(jeZeile.get(von) ?? []), { variante, text }]);
+		jeZeile.set(von, [...(jeZeile.get(von) ?? []), knopf(k)]);
 	}
 	return [...jeZeile.values()];
 }
+
+const GEWICHT = new Set(['primary', 'tonal', 'danger', 'danger-solid', 'success']);
+
+/** Auswahlleisten mit mehr als einer Aktion, die Gewicht trägt. @param {string} quelle */
+const mehrGewichtInLeiste = (quelle) =>
+	elemente(quelle, 'AuswahlLeiste')
+		.map((l) => elemente(l.inhalt, 'Button').map(knopf))
+		.map((leiste) => leiste.filter((k) => GEWICHT.has(k.variante)))
+		.filter((schwer) => schwer.length > 1)
+		.map((schwer) => schwer.map((k) => k.text).join(' · '));
 
 /** Zeilen mit einem gefüllten Knopf. @param {string} quelle */
 const gefuellteInZeile = (quelle) =>
@@ -120,6 +135,25 @@ describe('Knöpfe in den Zeilen einer Liste', () => {
 		expect(
 			imQuellbaum(ohneHauptaktion),
 			'Zwei gleich schwere Aktionen in einer Zeile: die Hauptaktion variant="tonal"'
+		).toEqual([]);
+	});
+});
+
+describe('Knöpfe in einer Auswahlleiste', () => {
+	it('der Detektor zählt gefüllte, tonale und getönte Knöpfe', () => {
+		/** @param {string} a @param {string} b */
+		const leiste = (a, b) =>
+			`<AuswahlLeiste {n}><Button ${a}>A</Button><Button variant="${b}">B</Button></AuswahlLeiste>`;
+		expect(mehrGewichtInLeiste(leiste('', 'danger'))).toEqual(['A · B']);
+		expect(mehrGewichtInLeiste(leiste('variant="tonal"', 'primary'))).toEqual(['A · B']);
+		expect(mehrGewichtInLeiste(leiste('variant="secondary"', 'danger'))).toEqual([]);
+		expect(mehrGewichtInLeiste(leiste('variant="ghost"', 'primary'))).toEqual([]);
+	});
+
+	it('hebt in einer Auswahlleiste nur eine Aktion hervor', () => {
+		expect(
+			imQuellbaum(mehrGewichtInLeiste),
+			'Mehr als eine hervorgehobene Aktion in der Leiste: die übrigen variant="secondary"'
 		).toEqual([]);
 	});
 });

@@ -164,11 +164,12 @@
 			{#if markiert.length < exemplare.length}
 				<Button variant="ghost" onclick={alleAuswaehlen}>Alle auswählen</Button>
 			{/if}
-			<!-- M3 Toolbars: „Avoid emphasizing more than one action at a time" — eine gefüllte
-			     Aktion, die zweite umrandet. Beide Türen verlangen edit_books. -->
+			<!-- M3 Toolbars: „Avoid emphasizing more than one action at a time" — Gewicht trägt
+			     „Löschen“ auf der roten Fläche; beide Änderungen öffnen erst einen Dialog und stehen
+			     umrandet wie in der Auswahl der Bestandstabelle. Beide Türen verlangen edit_books. -->
 			{#if darfBearbeiten}
 				<Button variant="secondary" onclick={() => (standortOffen = true)}>Standort ändern</Button>
-				<Button onclick={() => (eigentumOffen = true)}>Eigentum ändern</Button>
+				<Button variant="secondary" onclick={() => (eigentumOffen = true)}>Eigentum ändern</Button>
 			{/if}
 			{#if darfLoeschen}
 				<Button variant="danger" onclick={loescheGewaehlte} disabled={markierteLoeschen}>
