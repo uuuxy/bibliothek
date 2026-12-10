@@ -183,9 +183,11 @@ func (t *Tueren) LaufendeInventuren() http.HandlerFunc {
 	}
 }
 
-// verwerfenAnfrage nennt den Lauf, der verworfen wird.
+// verwerfenAnfrage nennt den Lauf, der verworfen wird. NurWennLeer verwirft ihn nur, solange in
+// ihm nichts gescannt ist: die Rückfrage beim Abschluss ohne Scan (VerwerfeLeerenLauf).
 type verwerfenAnfrage struct {
-	LaufID string `json:"session_id" validate:"omitempty,uuid_oder_leer"`
+	LaufID      string `json:"session_id" validate:"omitempty,uuid_oder_leer"`
+	NurWennLeer bool   `json:"nur_wenn_leer"`
 }
 
 // InventurVerwerfen verwirft einen Lauf, ohne Verluste zu buchen, etwa eine abgebrochene oder
@@ -203,9 +205,17 @@ func (t *Tueren) InventurVerwerfen() http.HandlerFunc {
 
 		ctx := r.Context()
 		abfragen := repository.NewInventurAbfragen(t.DB.Pool)
-		if err := abfragen.VerwerfeLauf(ctx, req.LaufID); err != nil {
+		verwirf := abfragen.VerwerfeLauf
+		if req.NurWennLeer {
+			verwirf = abfragen.VerwerfeLeerenLauf
+		}
+		if err := verwirf(ctx, req.LaufID); err != nil {
 			if errors.Is(err, repository.ErrInventurlaufNichtGefunden) {
 				apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Inventur nicht gefunden", err)
+				return
+			}
+			if errors.Is(err, repository.ErrInventurlaufNichtLeer) {
+				apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, "In dieser Inventur wurde inzwischen gescannt", err)
 				return
 			}
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)

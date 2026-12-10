@@ -168,12 +168,15 @@ export async function ladeFehlbestand(sessionId) {
 	return sende(`/api/inventur/fehlbestand?session_id=${encodeURIComponent(sessionId)}`);
 }
 
-/** @param {string} sessionId */
-export async function brichAb(sessionId) {
+/**
+ * @param {string} sessionId
+ * @param {boolean} [nurWennLeer] Der Server verwirft nur, solange nichts gescannt ist; sonst 409.
+ */
+export async function brichAb(sessionId, nurWennLeer = false) {
 	return sende('/api/inventur/abort', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ session_id: sessionId })
+		body: JSON.stringify({ session_id: sessionId, ...(nurWennLeer && { nur_wenn_leer: true }) })
 	});
 }
 
