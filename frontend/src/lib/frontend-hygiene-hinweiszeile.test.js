@@ -18,7 +18,9 @@ import {
 // mit. Sieht nicht: eine Hinweiszeile, die nicht direkt auf die Überschrift folgt, Text aus einem
 // Ausdruck und einen zweiten Satz, der mit einer Zahl oder einem kleinen Buchstaben beginnt.
 const HINWEIS = /<\/h[1-6]>\s*(?:\{#if\b[^}]*\}\s*)?<p\b[^>]*>([\s\S]*?)<\/p>/g;
-const SATZGRENZE = /[.!?…][“”")]?\s+(?=[A-ZÄÖÜ„{])/;
+// Zwischen Satzzeichen und schließender Klammer oder Anführung darf Leerraum stehen: Ein Tag dort wird
+// unten zu einem Leerzeichen, etwa bei „(<em>Hinweis.</em>) Weiter“.
+const SATZGRENZE = /[.!?…](?:\s*[“”")])?\s+(?=[A-ZÄÖÜ„{])/;
 /** @type {('Dialog' | 'EingabeDialog' | 'BestaetigungsDialog')[]} */
 const DIALOGE = ['Dialog', 'EingabeDialog', 'BestaetigungsDialog'];
 
@@ -62,5 +64,9 @@ describe('Hinweiszeile: ein Satz', () => {
 		);
 		expect(mehrereSaetze('<h2>T</h2><p>Am {datum(b.am)}; Sie müssen nichts tun</p>')).toEqual([]);
 		expect(mehrereSaetze('<Dialog><h2>T</h2><p>Ein Satz. Noch einer.</p></Dialog>')).toEqual([]);
+		expect(mehrereSaetze('<h2>T</h2><p>Ein Satz (<em>Hinweis.</em>) Noch einer</p>')).toHaveLength(
+			1
+		);
+		expect(mehrereSaetze('<h2>T</h2><p>„<em>Ein Satz.</em>“ Noch einer</p>')).toHaveLength(1);
 	});
 });
