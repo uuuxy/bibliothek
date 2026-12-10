@@ -56,6 +56,26 @@ describe('Medienkatalog: Exemplar eines Titels, der nach dem Laden dazukam', () 
 		expect(screen.queryByText(/in dieser Liste fehlt/)).toBeNull();
 	});
 
+	// Der Satz gilt erst, wenn die neu geholte Liste den Titel auch nicht hat.
+	it('sagt nicht „fehlt in dieser Liste“, solange die Liste neu kommt', async () => {
+		/** @type {(liste: any[]) => void} */
+		let liefere = () => {};
+		vi.mocked(holeBuecherListe)
+			.mockResolvedValueOnce([ALT])
+			.mockReturnValueOnce(new Promise((r) => (liefere = r)));
+		render(Katalogseite);
+		await screen.findByText('Green Line 3');
+
+		await scanne('B-9001');
+		await vi.waitFor(() => expect(holeBuecherListe).toHaveBeenCalledTimes(2));
+		expect(screen.queryByText(/in dieser Liste fehlt/)).toBeNull();
+
+		liefere([ALT]);
+		expect(
+			await screen.findByText('Exemplar B-9001 gehört zu einem Titel, der in dieser Liste fehlt')
+		).toBeTruthy();
+	});
+
 	it('fragt je Titel einmal und nennt ihn danach als fehlend', async () => {
 		vi.mocked(holeBuecherListe).mockResolvedValue([ALT]);
 		render(Katalogseite);

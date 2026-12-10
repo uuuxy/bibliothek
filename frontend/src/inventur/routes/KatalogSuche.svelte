@@ -61,6 +61,10 @@
 	const titelDesExemplars = $derived(
 		exemplar.titelId ? (buecher.find((b) => b.id === exemplar.titelId) ?? null) : null
 	);
+	// Solange die Liste den Titel des Exemplars holt, sagt die Seite noch nicht, er fehle ihr.
+	const titelKommtNoch = $derived(
+		Boolean(exemplar.titelId) && !exemplar.ausgesondert && !titelDesExemplars && liste.wirdGeladen
+	);
 	// Kam der Titel nach dem Laden der Liste dazu, fehlt er ihr: Sie holt sich je Titel einmal neu,
 	// statt die Person nach einem Knopf suchen zu lassen.
 	let nachgeladenFuer = '';
@@ -113,7 +117,7 @@
 		<!-- Ohne Liste sagte jede Suche „Keine Titel gefunden"; den Grund nennt titelListe.svelte.js. -->
 		{#if liste.ladefehler}
 			<LadeFehler titel="Katalog nicht geladen" text={liste.ladefehler} onerneut={liste.lade} />
-		{:else if geladen && suche.trim() !== '' && gefilterteTitel.length === 0 && exemplar.stand !== 'laeuft'}
+		{:else if geladen && suche.trim() !== '' && gefilterteTitel.length === 0 && exemplar.stand !== 'laeuft' && !titelKommtNoch}
 			<SuchZustand
 				symbol="search"
 				titel="Keine Titel gefunden"
