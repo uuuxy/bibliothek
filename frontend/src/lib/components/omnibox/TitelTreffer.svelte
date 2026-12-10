@@ -3,16 +3,13 @@
 
 	let { treffer, index, gewaehlt, onSelect } = $props();
 
-	// Vierte Spalte: der Bestand, denn auch Bücher ohne Exemplare stehen in der Trefferliste.
-	// Verstecken wäre falsch (ein Titel ohne Exemplare ist ein legitimer Zustand: angelegt
-	// ohne Bestandsangabe, Altbestand aus Littera); die Liste muss es sagen.
+	// Vierte Spalte: der Bestand. Ein Titel ohne Exemplar steht in keiner Trefferliste
+	// (sqlTitelHatExemplar), hier steht also „1 von 2 verfügbar“ oder „2 bestellt“.
 	//
 	// Fehlt die Zahl, bleibt die Spalte leer: `bestand` ist ein Zeiger und nur die
 	// Suchabfragen füllen ihn (internal/repository/titel.go). „Keine Exemplare" über einen
 	// Titel zu schreiben, den niemand gezählt hat, wäre eine Behauptung.
 	const satz = $derived(bestandSatz(treffer.bestand, treffer.verfuegbar, treffer.im_zulauf));
-	// „2 bestellt" ist kein Titel ohne Bestand: Die Bücher kommen.
-	const ohneBestand = $derived(treffer.bestand === 0 && !treffer.im_zulauf);
 </script>
 
 <!-- Gleiches Spaltenraster wie LeserTreffer, damit beide Gruppen im selben
@@ -42,20 +39,5 @@
 	<span class="truncate font-medium">{treffer.titel}</span>
 	<span class="text-sm truncate text-on-surface-variant">{treffer.signatur}</span>
 	<span class="text-sm truncate text-on-surface-variant">{treffer.autor}</span>
-	<!-- „Keine Exemplare" wird abgesetzt, „0 von 5 verfügbar" nicht: Das eine ist ein
-	     Titel ohne Bestand — dort ist nichts zu holen, auch nicht morgen —, das andere
-	     der Normalfall im Schuljahr, in dem fast jedes Lernmittel verliehen ist. Ein
-	     Hinweis, der bei beidem gleich aussieht, sagt nichts (derselbe Grund wie auf
-	     der Katalog-Kachel). -->
-	{#if satz}
-		<span
-			class="text-sm truncate justify-self-start {ohneBestand
-				? 'rounded-sm bg-error-container px-2 py-0.5 text-on-error-container'
-				: 'text-on-surface-variant'}"
-		>
-			{satz}
-		</span>
-	{:else}
-		<span></span>
-	{/if}
+	<span class="text-sm truncate text-on-surface-variant">{satz}</span>
 </div>
