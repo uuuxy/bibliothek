@@ -51,3 +51,24 @@ describe('Klassensatz: Scheitern beim Speichern', () => {
 		expect(apiClient.post).toHaveBeenCalledTimes(2);
 	});
 });
+
+// Ein Titel des Klassensatzes ohne Exemplar im Bestand fehlt in der Titelliste. Gezählt und
+// gespeichert wird er trotzdem; früher stand oben „Auswahl 5“ und darunter „noch leer“.
+describe('Klassensatz: Titel ohne Exemplar', () => {
+	it('zeigt ihn in der Auswahl, und er lässt sich entfernen', async () => {
+		const screen = render(KlassensatzDialog, {
+			props: {
+				vorhandeneGruppen: [],
+				initialGroup: {
+					className: '05F3',
+					books: [{ id: 't-ohne', title: 'Deutschbuch 5', isbn: '', coverUrl: '' }]
+				}
+			}
+		});
+		await waitFor(() => expect(screen.getByText('Deutschbuch 5')).toBeTruthy());
+		expect(screen.queryByText('Deine Auswahl ist noch leer')).toBeNull();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Buch entfernen' }));
+		await waitFor(() => expect(screen.getByText('Deine Auswahl ist noch leer')).toBeTruthy());
+	});
+});

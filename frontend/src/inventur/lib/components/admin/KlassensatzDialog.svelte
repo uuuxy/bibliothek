@@ -44,9 +44,17 @@
 		await buecher.lade();
 	});
 
-	const gewaehlteTitel = $derived(
-		buecher.buecher.filter((/** @type {any} */ b) => gewaehlteKennungen.has(b.id))
-	);
+	// Die Liste kennt nur Titel mit einem Exemplar im Bestand. Ein Titel des Klassensatzes ohne
+	// Exemplar zählt trotzdem und wird mitgespeichert; er steht deshalb mit den Angaben aus dem
+	// Klassensatz da, sonst nennte der Zähler Bücher, die niemand sieht und entfernen kann.
+	const gewaehlteTitel = $derived.by(() => {
+		const ausListe = buecher.buecher.filter((/** @type {any} */ b) => gewaehlteKennungen.has(b.id));
+		const gezeigt = new Set(ausListe.map((/** @type {any} */ b) => b.id));
+		const ausSatz = (initialGroup?.books ?? []).filter(
+			(/** @type {any} */ b) => gewaehlteKennungen.has(b.id) && !gezeigt.has(b.id)
+		);
+		return [...ausListe, ...ausSatz];
+	});
 
 	// „Bücher verwalten" ersetzt: aendereKlassensaetze löscht die Zuweisungen aller Zielklassen und
 	// schreibt danach die Auswahl hinein (internal/repository/klassensaetze.go). Wer zu 05F1 noch 06A2
