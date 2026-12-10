@@ -63,7 +63,10 @@
 			<!-- Feste Mindestbreite: Sonst steht der Chip bei „28 Bücher" breiter als bei „5 Bücher",
 			     und der Klassenname rutscht je Zeile nach rechts. -->
 			<span class="inline-flex min-w-26 shrink-0">
-				<StatusChip text="{group.books.length} {group.books.length === 1 ? 'Buch' : 'Bücher'}" />
+				<StatusChip
+					ton="tonal"
+					text="{group.books.length} {group.books.length === 1 ? 'Buch' : 'Bücher'}"
+				/>
 			</span>
 			<span class={zeilenTitel}>{group.className}</span>
 		</button>
