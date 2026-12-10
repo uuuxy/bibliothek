@@ -122,9 +122,10 @@ describe('MahnwesenAktionen', () => {
 				darfBescheid: true,
 				darfMahnen: false
 			});
-			// Tonal neben dem gefüllten „Mahnbriefe drucken“ (docs/sweeps.md, Buttons).
+			// Umrandet: In der Werkzeugzeile trägt nur „Mahnbriefe drucken“ Gewicht (docs/sweeps.md,
+			// Toolbars).
 			expect(r.getByRole('button', { name: 'Bescheid erstellen' }).className).toContain(
-				'bg-secondary-container'
+				'border-outline-variant'
 			);
 			await fireEvent.click(r.getByRole('button', { name: 'Bescheid erstellen' }));
 			expect(onBescheid).toHaveBeenCalledWith('s1');

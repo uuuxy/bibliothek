@@ -82,9 +82,10 @@
 		</Button>
 	{/if}
 	{#if darfBescheid && einzelnMarkiert}
-		<!-- Tonal, nicht gefüllt: In diesem Bereich ist „Mahnbriefe drucken" die eine
-		     gefüllte Aktion (M3); tonal wie „Bescheid erstellen" in Schadensersatz und Leserakte. -->
-		<Button variant="tonal" onclick={() => onBescheid(einzelnMarkiert)}>
+		<!-- Umrandet: In der Werkzeugzeile trägt allein „Mahnbriefe drucken" Gewicht (M3 Toolbars:
+		     „Avoid emphasizing more than one action at a time“). In einer Zeile der Forderungen ist
+		     „Bescheid erstellen" dagegen die Hauptaktion und steht tonal. -->
+		<Button variant="secondary" onclick={() => onBescheid(einzelnMarkiert)}>
 			<Icon name="description" />
 			Bescheid erstellen
 		</Button>

@@ -62,10 +62,9 @@
 					Plan verwerfen
 				</Button>
 				{#if laufend && !veroeffentlicht}
-					<!-- Tonal: der nächste Schritt nach dem Speichern, gewichtiger als PDF und Verwerfen
-					     daneben (M3 Buttons: „Buttons with primary actions should have a higher visual
-					     emphasis“). Gefüllt bleibt allein „Plan speichern“. -->
-					<Button variant="tonal" onclick={onveroeffentlichen} disabled={speichert}>
+					<!-- Umrandet: In der Werkzeugzeile trägt allein „Plan speichern“ Gewicht (M3 Toolbars:
+					     „Avoid emphasizing more than one action at a time“). -->
+					<Button variant="secondary" onclick={onveroeffentlichen} disabled={speichert}>
 						<Icon name="send" />
 						Veröffentlichen
 					</Button>

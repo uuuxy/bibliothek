@@ -137,9 +137,9 @@ describe('Bestandstabelle: Werkzeugzeile bei Auswahl', () => {
 
 		await fireEvent.click(getByLabelText('Alle Bücher auswählen'));
 		expect(getByText('2 ausgewählt')).toBeTruthy();
-		// Die Hauptaktion zur Auswahl steht tonal (docs/sweeps.md, Buttons).
+		// Umrandet: In der Werkzeugzeile trägt nur „Löschen“ eine Fläche (docs/sweeps.md, Toolbars).
 		expect(getByRole('button', { name: 'Zum Klassensatz hinzufügen' }).className).toContain(
-			'bg-secondary-container'
+			'border-outline-variant'
 		);
 		expect(getByRole('button', { name: 'Löschen' })).toBeTruthy();
 		expect(queryByRole('button', { name: 'Titel anlegen' })).toBeNull();
