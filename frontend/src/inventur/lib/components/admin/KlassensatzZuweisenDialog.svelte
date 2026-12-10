@@ -73,7 +73,8 @@
 				const meldung = await leseApiFehler(res, 'Zuweisung fehlgeschlagen');
 				return lauf.scheitert(meldung, 'Nicht zugewiesen', weiseZu);
 			}
-			onAssigned();
+			// Schloss der Dialog vor der Antwort, ist ein offener ein anderer (dialogAnfrage).
+			if (lauf.nochOffen()) onAssigned();
 		} catch (err) {
 			lauf.scheitert(fehlertext(err), 'Nicht zugewiesen', weiseZu);
 		} finally {

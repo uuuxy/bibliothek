@@ -18,7 +18,7 @@
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
-	/** @type {{ leserKennung: string, onCapture: (url: string) => void, onClose: () => void }} */
+	/** @type {{ leserKennung: string, onCapture: (url: string, nochOffen: boolean) => void, onClose: () => void }} */
 	let { leserKennung, onCapture, onClose } = $props();
 
 	/** @type {HTMLVideoElement | null} */
@@ -106,7 +106,7 @@
 				const grund = await leseApiFehler(res, 'Upload fehlgeschlagen');
 				return auftrag.scheitert(grund, 'Nicht gespeichert', nochmal);
 			}
-			onCapture((await res.json()).url);
+			onCapture((await res.json()).url, auftrag.nochOffen());
 		} catch (err) {
 			auftrag.scheitert(fehlertext(err), 'Nicht gespeichert', nochmal);
 		} finally {

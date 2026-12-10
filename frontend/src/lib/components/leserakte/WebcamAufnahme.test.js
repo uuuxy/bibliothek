@@ -102,10 +102,34 @@ describe('WebcamAufnahme', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 
 		bestaetigungStore.antworten(true);
-		await waitFor(() => expect(onCapture).toHaveBeenCalledWith('/p.jpg'));
+		await waitFor(() => expect(onCapture).toHaveBeenCalledWith('/p.jpg', true));
 		expect(vi.mocked(apiClient.post).mock.calls.map((c) => c[1])).toEqual([
 			{ photo_data: 'data:image/jpeg;base64,QQ==' },
 			{ photo_data: 'data:image/jpeg;base64,QQ==' }
 		]);
+	});
+
+	// Eine späte Antwort trifft nur die Aufnahme, aus der sie kam (ui/dialogAnfrage.svelte.js): Wer
+	// schließt und neu öffnet, behält die neue offen.
+	it('meldet ein Foto, das erst nach dem Schließen ankommt, als nicht mehr offen', async () => {
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+			/** @type {any} */ ({ drawImage: vi.fn() })
+		);
+		vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+			'data:image/jpeg;base64,QQ=='
+		);
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValue(new Promise((fertig) => (antworte = fertig)));
+		const onCapture = vi.fn();
+		const screen = render(WebcamAufnahme, { leserKennung: 's1', onCapture, onClose: vi.fn() });
+		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled());
+		await erstesBild(document.body);
+		await fireEvent.click(knopf(screen));
+		await waitFor(() => expect(apiClient.post).toHaveBeenCalled());
+
+		screen.unmount();
+		antworte({ ok: true, json: async () => ({ url: '/p.jpg' }) });
+		await waitFor(() => expect(onCapture).toHaveBeenCalledWith('/p.jpg', false));
 	});
 });

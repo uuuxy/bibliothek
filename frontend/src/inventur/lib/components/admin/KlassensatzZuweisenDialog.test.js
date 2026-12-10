@@ -78,4 +78,22 @@ describe('KlassensatzZuweisenDialog', () => {
 		await waitFor(() => expect(onAssigned).toHaveBeenCalledTimes(1));
 		expect(apiClient.post).toHaveBeenCalledTimes(2);
 	});
+
+	// Eine späte Antwort trifft nur den Dialog, aus dem sie kam (ui/dialogAnfrage.svelte.js): Ein
+	// inzwischen neu geöffneter bleibt offen.
+	it('schließt nach einer Antwort, die erst nach dem Schließen kommt, keinen anderen Dialog', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValue(new Promise((fertig) => (antworte = fertig)));
+		const { screen, onAssigned } = dialog();
+		await fireEvent.click(screen.getByRole('combobox', { name: 'Klasse' }));
+		await fireEvent.click(await screen.findByRole('option', { name: '07A' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Zuweisen' }));
+		await waitFor(() => expect(apiClient.post).toHaveBeenCalled());
+
+		screen.unmount();
+		antworte(antwort({}));
+		await new Promise((weiter) => setTimeout(weiter, 0));
+		expect(onAssigned).not.toHaveBeenCalled();
+	});
 });

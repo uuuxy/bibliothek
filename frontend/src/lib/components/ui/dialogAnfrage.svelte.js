@@ -40,7 +40,8 @@ export function erzeugeDialogAnfrage(offen) {
 				 * ist, sagt es ein eigener Dialog darüber, und der Dialog bleibt mit den Eingaben
 				 * stehen (Material 3, Dialogs: „General errors such as network issues preventing
 				 * saving or submitting should appear in a basic dialog when the confirming action
-				 * fails."); sonst die Snackbar.
+				 * fails."); sonst die Snackbar. Aufrufer schreiben `return lauf.scheitert(…)` ohne
+				 * `await`: Ihr finally gibt die Sperre gleich frei, sonst fände „Erneut versuchen“ sie zu.
 				 * @param {string} text
 				 * @param {string} titel was nicht geschah („Nicht gelöscht“)
 				 * @param {() => void} erneut läuft nach „Erneut versuchen“, wenn der Dialog noch offen ist
