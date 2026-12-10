@@ -31,6 +31,7 @@
 = Schul-E-Mail: Pflicht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
 * Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“.
 * Eine Rolle bekommt die Person hier nicht, die vergibt man unter Benutzer & Rechte.
+* Meldet sich die Person mit ihrem Kürzel an, muss danach unter Benutzer & Rechte bei ihr „Anmeldung über“ auf „Verzeichnisdienst (LDAP)“ stehen und das Kürzel als „LDAP-Kennung“ eingetragen sein.
 ## Akte: Kopf | Leserdatei › Name anklicken | view_students
 ~ Leserakte, Schülerakte, Passbild, Foto
 @ karte aktekopf
