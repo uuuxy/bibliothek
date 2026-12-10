@@ -12,7 +12,8 @@ import (
 )
 
 // Der Start lässt abgelaufene Abholfristen verfallen. Lief der Server zur vollen Stunde nach
-// einem Fristende nicht, gäbe sonst erst der nächste stündliche Lauf das Buch frei.
+// einem Fristende nicht, gäbe sonst erst der nächste stündliche Lauf das Buch frei. Die offenen
+// Seiten erfahren es einmal, ohne Leser: Die Akte des Säumigen und die des Nachrückers ändern sich.
 func TestZeitplan_StartLaesstAbgelaufeneVormerkungVerfallen(t *testing.T) {
 	adminDSN := os.Getenv(datenbankVariable)
 	if adminDSN == "" {
@@ -38,7 +39,8 @@ func TestZeitplan_StartLaesstAbgelaufeneVormerkungVerfallen(t *testing.T) {
 	}
 
 	z := NewZeitplan(pool, repository.NewProtokollAbfragen(pool))
-	z.Starte(ctx, nil)
+	gemeldet := make(chan string, 4)
+	z.PlaneVormerkungsVerfall(ctx, func(leserID string) { gemeldet <- leserID })
 	t.Cleanup(z.Stoppe)
 
 	frist := time.Now().Add(10 * time.Second)
@@ -48,11 +50,19 @@ func TestZeitplan_StartLaesstAbgelaufeneVormerkungVerfallen(t *testing.T) {
 			t.Fatalf("Vormerkungen zählen: %v", err)
 		}
 		if offen == 0 {
-			return
+			break
 		}
 		if time.Now().After(frist) {
 			t.Fatal("die abgelaufene Vormerkung steht zehn Sekunden nach dem Start noch da")
 		}
 		time.Sleep(50 * time.Millisecond)
+	}
+	select {
+	case leser := <-gemeldet:
+		if leser != "" {
+			t.Errorf("die Meldung nennt %q, erwartet keinen Leser", leser)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("der Verfall kam nicht als Meldung bei den offenen Seiten an")
 	}
 }
