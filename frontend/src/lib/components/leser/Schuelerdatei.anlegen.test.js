@@ -35,7 +35,7 @@ describe('Leserdatei: Leser anlegen', () => {
 		await fireEvent.click(screen.getByRole('option', { name: 'Lehrkraft' }));
 		await fireEvent.input(screen.getByLabelText('Vorname*'), { target: { value: 'Anna' } });
 		await fireEvent.input(screen.getByLabelText('Nachname*'), { target: { value: 'Beispiel' } });
-		await fireEvent.input(screen.getByLabelText('Schul-E-Mail *'), {
+		await fireEvent.input(screen.getByLabelText('Schul-E-Mail*'), {
 			target: { value: 'anna.beispiel@schule.invalid' }
 		});
 	}

@@ -56,7 +56,7 @@ async function kollegeAnlegen(art = 'Lehrkraft', vorname = 'Katrin', nachname = 
 	await s.tippe('Vorname*', vorname);
 	await s.tippe('Nachname*', nachname);
 	if (art === 'Lehrkraft' || art === 'LiV')
-		await s.tippe('Schul-E-Mail *', `${vorname}.${nachname}@schule.invalid`.toLowerCase());
+		await s.tippe('Schul-E-Mail*', `${vorname}.${nachname}@schule.invalid`.toLowerCase());
 	await s.speichere();
 	return s;
 }
@@ -174,7 +174,7 @@ describe('Leser anlegen: was hinausgeht', () => {
 	it('schickt beim Fachbereich auch eine vorher getippte Schul-E-Mail nicht mit', async () => {
 		const s = seite();
 		await s.waehleArt('Lehrkraft');
-		await s.tippe('Schul-E-Mail *', 'erdkunde@schule.invalid');
+		await s.tippe('Schul-E-Mail*', 'erdkunde@schule.invalid');
 		await s.waehleArt('Fachbereich');
 		expect(s.screen.queryByLabelText(/Schul-E-Mail/)).toBeNull();
 		await s.tippe('Vorname*', 'Fachbereich');
@@ -192,7 +192,7 @@ describe('Leser anlegen: was fehlt und was der Server ablehnt', () => {
 		await s.tippe('Nachname*', 'Mail');
 		await s.speichere();
 		expect(vi.mocked(apiClient.post)).not.toHaveBeenCalled();
-		expect(satzAm(s.screen.getByLabelText('Schul-E-Mail *'))).toContain('E-Mail-Adresse fehlt');
+		expect(satzAm(s.screen.getByLabelText('Schul-E-Mail*'))).toContain('E-Mail-Adresse fehlt');
 	});
 
 	// M3, Text fields: „replace supporting text with error text“; der Fokus geht zum Feld.
@@ -235,13 +235,13 @@ describe('Leser anlegen: was fehlt und was der Server ablehnt', () => {
 		const satz = 'Unter kai@schule.invalid steht bereits ein Zugang';
 		vi.mocked(apiClient.post).mockResolvedValue(ablehnung(409, { error: satz, feld: 'email' }));
 		const s = await kollegeAnlegen('Lehrkraft', 'Kai', 'Muster');
-		await waitFor(() => expect(satzAm(s.screen.getByLabelText('Schul-E-Mail *'))).toBe(satz));
+		await waitFor(() => expect(satzAm(s.screen.getByLabelText('Schul-E-Mail*'))).toBe(satz));
 
 		await s.waehleArt('Praktikum');
 		expect(s.screen.queryByLabelText(/Schul-E-Mail/)).toBeNull();
 
 		await s.waehleArt('Lehrkraft');
-		expect(satzAm(s.screen.getByLabelText('Schul-E-Mail *'))).toBe(satz);
+		expect(satzAm(s.screen.getByLabelText('Schul-E-Mail*'))).toBe(satz);
 	});
 
 	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
@@ -298,7 +298,7 @@ describe('Leser anlegen: die LDAP-Kennung', () => {
 		await s.waehleArt('Lehrkraft');
 		await s.tippe('Vorname*', 'Katrin');
 		await s.tippe('Nachname*', 'Wendland');
-		await s.tippe('Schul-E-Mail *', 'katrin.wendland@schule.invalid');
+		await s.tippe('Schul-E-Mail*', 'katrin.wendland@schule.invalid');
 		const kennung = s.screen.getByLabelText('LDAP-Kennung');
 		expect(kennung.hasAttribute('disabled')).toBe(false);
 		expect(satzAm(kennung)).toBe('Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel');
@@ -326,7 +326,7 @@ describe('Leser anlegen: die LDAP-Kennung', () => {
 		expect(s.screen.queryByLabelText('LDAP-Kennung')).toBeNull();
 		await s.tippe('Vorname*', 'Uwe');
 		await s.tippe('Nachname*', 'Umfeld');
-		await s.tippe('Schul-E-Mail *', 'uwe.umfeld@schule.invalid');
+		await s.tippe('Schul-E-Mail*', 'uwe.umfeld@schule.invalid');
 		await s.speichere();
 		await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(1));
 		expect(gesendet()).toMatchObject({ art: 'uplus', email: 'uwe.umfeld@schule.invalid' });
@@ -342,7 +342,7 @@ describe('Leser anlegen: die LDAP-Kennung', () => {
 		await s.waehleArt('Lehrkraft');
 		await s.tippe('Vorname*', 'Katrin');
 		await s.tippe('Nachname*', 'Wendland');
-		await s.tippe('Schul-E-Mail *', 'katrin.wendland@schule.invalid');
+		await s.tippe('Schul-E-Mail*', 'katrin.wendland@schule.invalid');
 		await s.tippe('LDAP-Kennung', 'WeK');
 		await s.speichere();
 		const kennung = s.screen.getByLabelText('LDAP-Kennung');

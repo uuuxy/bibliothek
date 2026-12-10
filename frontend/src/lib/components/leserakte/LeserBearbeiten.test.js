@@ -121,6 +121,10 @@ describe('Stammdaten bearbeiten: Pflichtfelder nur beim Schüler, wie in ui/Feld
 			onSave: () => {}
 		});
 		expect(lehrkraft.getByLabelText(/^Geburtsdatum/).getAttribute('aria-required')).toBeNull();
+		// Pflicht ist die Schul-E-Mail nur beim Anlegen; in der Akte lässt sie sich nachtragen.
+		expect(lehrkraft.getByLabelText('Schul-E-Mail').getAttribute('aria-required')).toBeNull();
+		for (const label of lehrkraft.container.querySelectorAll('label'))
+			expect(label.textContent, 'Sternchen mit Leerzeichen im Text').not.toMatch(/\s\*/);
 	});
 });
 
