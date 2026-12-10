@@ -12,7 +12,8 @@ import { LESER_ARTEN } from './leserArt.js';
 // wäre — nicht, was mir vorsichtig erschien.
 //
 // Dieser Test prüft die FORM, nicht die Werte: dieselben Felder, an derselben Stelle, in
-// derselben Reihenfolge. Verschlossen (disabled) darf etwas sein, verschwinden nicht.
+// derselben Reihenfolge. Verschlossen (disabled) darf etwas sein, verschwinden nicht; nur die
+// zwei Felder des Zugangs fehlen beim Schüler, denn er bekommt keinen.
 // Ein Render-Test ist hier richtig und kein Quelltext-Vergleich: Die Frage ist, was am
 // Ende im Browser steht, und ein `{#if}` mehr fiele in einer Quelltext-Prüfung nicht auf.
 describe('Leser-Maske hat für jeden dieselbe Form', () => {
@@ -54,9 +55,20 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 			.filter(Boolean);
 	}
 
-	it('zeigt einem Kollegen genau dieselben Felder wie einem Schüler', () => {
-		for (const art of LESER_ARTEN) {
-			expect(felderVon(art), `Felder bei art=${art}`).toEqual(felderVon('schueler'));
+	const ZUGANG = ['schul_email', 'ldap_kennung'];
+
+	it('zeigt einem Kollegen dieselben Felder wie einem Schüler und dazu die zwei des Zugangs', () => {
+		const schueler = felderVon('schueler');
+		for (const art of LESER_ARTEN.filter((a) => a !== 'schueler')) {
+			const felder = felderVon(art);
+			expect(
+				felder.filter((f) => !ZUGANG.includes(f)),
+				`Felder bei art=${art}`
+			).toEqual(schueler);
+			expect(
+				felder.filter((f) => ZUGANG.includes(f)),
+				`Zugang bei art=${art}`
+			).toEqual(ZUGANG);
 		}
 	});
 
@@ -111,13 +123,14 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 		}
 	});
 
-	// Die Gegenrichtung: Dem Schüler sind genau die Felder des Zugangs verschlossen,
-	// Schul-Adresse und LDAP-Kennung. Sie sind keine Kontaktfelder, sondern das Konto — „Ein
-	// Schüler bekommt kein Konto und keine E-Mail-Adresse" weist auch der Server ab
-	// (pruefeSchulEmail), und eine Kennung speichert er in der Akte nicht. Ein offenes Feld, das
-	// beim Speichern mit 400 zurückkommt oder verloren geht, wäre die schlechtere Auskunft.
-	it('verschliesst dem Schüler nur die Felder des Zugangs', () => {
-		expect(verschlossen('schueler')).toEqual(['ldap_kennung', 'schul_email']);
+	// Die Gegenrichtung: Dem Schüler ist nichts verschlossen, und die zwei Felder des Zugangs,
+	// Schul-Adresse und LDAP-Kennung, fehlen ganz. Sie sind keine Kontaktfelder, sondern das
+	// Konto, und das bekommt ein Schüler nie: „Ein Schüler bekommt kein Konto und keine
+	// E-Mail-Adresse" weist auch der Server ab (pruefeSchulEmail). Ein gesperrtes Feld dafür
+	// erklärte in seiner Maske nichts.
+	it('zeigt dem Schüler die Felder des Zugangs nicht und verschliesst ihm nichts', () => {
+		expect(felderVon('schueler').filter((f) => ZUGANG.includes(f))).toEqual([]);
+		expect(verschlossen('schueler')).toEqual([]);
 	});
 
 	// Die Art selbst: Die Grenze zum Schüler ist in BEIDE Richtungen zu, und zwar als

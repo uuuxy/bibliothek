@@ -18,14 +18,16 @@
      Verzeichnisdienst an. In der Akte ist sie Anzeige; eingetragen und geändert wird sie in der
      Benutzerverwaltung (ARCHITEKTUR A30).
 
+     Beide Felder des Zugangs stehen nur im Kollegium. Ein Schüler bekommt keinen Zugang, und ein
+     gesperrtes Feld dafür erklärte in seiner Maske nichts.
+
      Nachtragen, nicht ändern: Steht am Konto bereits eine Adresse, ist das Feld eine
      Anzeige (readonly, damit man sie lesen und kopieren kann). Geändert wird sie in der
      Benutzerverwaltung: Sie ist die Identität des Kontos, und von zwei Türen zu demselben
      Zustand kennt nur eine die Regeln (internal/api/leser/leser_schul_email.go).
 
      Praktikum und Fachbereich bekommen keinen Zugang (artMitKonto): Bei ihnen
-     ist das Feld verschlossen wie beim Schüler — außer ein Konto besteht schon, dann bleibt
-     es die Anzeige. -->
+     ist das Feld verschlossen — außer ein Konto besteht schon, dann bleibt es die Anzeige. -->
 <script>
 	import Feld from '../ui/Feld.svelte';
 	import Abschnitt from '../ui/Abschnitt.svelte';
@@ -41,7 +43,7 @@
 	const nachtragbar = $derived(artMitKonto(eingaben.art) && !kontoVorhanden);
 	// Eingeben lässt sich die Kennung nur beim Anlegen; in der Akte zeigt sie, was am Konto steht.
 	const kennungEingebbar = $derived(neu && artMitKonto(eingaben.art));
-	const kennungAnzeige = $derived(!neu && kollege && kontoVorhanden);
+	const kennungAnzeige = $derived(!neu && kontoVorhanden);
 </script>
 
 <section>
@@ -85,40 +87,40 @@
 			disabled={kollege}
 		/>
 
-		<Feld
-			id="schul_email"
-			etikett={nachtragbar ? 'Schul-E-Mail *' : 'Schul-E-Mail'}
-			class="col-span-4"
-			type="email"
-			bind:value={eingaben.email}
-			placeholder={nachtragbar ? 'vorname.nachname@schule.de' : ''}
-			disabled={!nachtragbar && !(kollege && kontoVorhanden)}
-			readonly={kollege && kontoVorhanden}
-			ungueltig={!!fehler.email}
-			hint={fehler.email ||
-				(!kollege
-					? 'Ein Schüler hat keinen Zugang'
-					: kontoVorhanden
+		{#if kollege}
+			<Feld
+				id="schul_email"
+				etikett={nachtragbar ? 'Schul-E-Mail *' : 'Schul-E-Mail'}
+				class="col-span-4"
+				type="email"
+				bind:value={eingaben.email}
+				placeholder={nachtragbar ? 'vorname.nachname@schule.de' : ''}
+				disabled={!nachtragbar && !kontoVorhanden}
+				readonly={kontoVorhanden}
+				ungueltig={!!fehler.email}
+				hint={fehler.email ||
+					(kontoVorhanden
 						? 'Der Zugang besteht. Die Adresse ist die Anmeldung selbst, geändert wird sie in der Benutzerverwaltung.'
 						: nachtragbar
 							? 'Damit entsteht der Zugang zu „Mein Portal“. Meldet sich die Person später selbst an, findet die Anmeldung diesen Eintrag statt einen zweiten anzulegen.'
 							: 'Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“')}
-		/>
-		<Feld
-			id="ldap_kennung"
-			etikett="LDAP-Kennung"
-			class="col-span-4"
-			bind:value={eingaben.ldap_kennung}
-			disabled={!kennungEingebbar && !kennungAnzeige}
-			readonly={kennungAnzeige}
-			ungueltig={!!fehler.ldap_kennung}
-			hint={fehler.ldap_kennung ||
-				(kennungEingebbar
-					? 'Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel'
-					: kennungAnzeige || nachtragbar
-						? 'Wird in der Benutzerverwaltung eingetragen und geändert'
-						: 'Gehört zum Zugang')}
-		/>
+			/>
+			<Feld
+				id="ldap_kennung"
+				etikett="LDAP-Kennung"
+				class="col-span-4"
+				bind:value={eingaben.ldap_kennung}
+				disabled={!kennungEingebbar && !kennungAnzeige}
+				readonly={kennungAnzeige}
+				ungueltig={!!fehler.ldap_kennung}
+				hint={fehler.ldap_kennung ||
+					(kennungEingebbar
+						? 'Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel'
+						: kennungAnzeige || nachtragbar
+							? 'Wird in der Benutzerverwaltung eingetragen und geändert'
+							: 'Gehört zum Zugang')}
+			/>
+		{/if}
 		<Feld
 			id="eltern_email"
 			etikett="Eltern E-Mail"

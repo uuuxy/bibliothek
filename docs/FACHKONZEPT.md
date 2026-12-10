@@ -842,7 +842,9 @@ Anschrift und Eltern-E-Mail: Für das Kollegium führt das Programm keine Anschr
 (`chk_leser_anschrift_nur_schueler`). Geburtsdatum, Telefon, Bemerkung und
 Ausweisnummer stehen jedem offen. Beim Kollegen fragt das Programm nicht nach dem Geburtsdatum; ein
 eingetragenes oder aus Littera übernommenes lässt sich in der Akte wieder löschen (beim Schüler nicht, es ist der Schlüssel des LUSD-Abgleichs); eine
-Ausweisnummer hat jeder mit freigeschaltetem Zugang, das Programm vergibt sie.
+Ausweisnummer hat jeder mit freigeschaltetem Zugang, das Programm vergibt sie. Nur die zwei Felder des
+Zugangs, Schul-E-Mail und LDAP-Kennung, fehlen beim Schüler ganz: Er bekommt keinen Zugang, und ein
+gesperrtes Feld dafür erklärte in seiner Maske nichts.
 
 **Die Schul-E-Mail ist beim Anlegen von Lehrkraft, LiV, Sekretariat und U-plus Pflicht.**
 Bei Praktikum und Fachbereich muss sie leer bleiben — dort entsteht kein Konto, weder beim
@@ -860,8 +862,8 @@ nachtragen, ändern lässt sie sich nur in „Benutzer & Rechte" (`internal/api/
 **Lehnt der Server beim Anlegen eines Lesers eine Angabe ab, steht sein Satz an ihrem Feld** wie
 bei den Konten (§12.2): eine ungültige, fremde oder schon vergebene Schul-E-Mail, eine vergebene
 Ausweisnummer oder die Nummer eines Buchs, Klasse und Geburtsdatum (`feld` in der Antwort).
-Wechselt die Art danach zu einer ohne Zugang, ist die Schul-E-Mail gesperrt und geht nicht mit;
-dann steht an ihrem Feld der Hinweis statt des Satzes. Was
+Wechselt die Art danach zu Praktikum oder Fachbereich, ist die Schul-E-Mail gesperrt, und an ihrem
+Feld steht der Hinweis statt des Satzes; beim Schüler fällt das Feld weg. Mit geht sie in beiden Fällen nicht. Was
 fehlt, steht nach „Speichern“ an jedem Feld auf einmal. Ein Doppeleintrag (beim Schüler Name und
 Geburtsdatum, beim Kollegium der Name) betrifft kein Feld allein; ihn meldet wie jeden anderen
 Fehler der Dialog „Nicht angelegt“ mit „Erneut versuchen“.

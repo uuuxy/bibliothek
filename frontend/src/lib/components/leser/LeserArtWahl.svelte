@@ -15,8 +15,9 @@
 	import { LESER_ARTEN, leserArtText } from './leserArt.js';
 
 	/**
-	 * Alle Arten stehen immer in der Liste, die Maske hat für jeden dieselbe Form. Was nicht
-	 * gewählt werden darf, steht in `gesperrt` und ist abgeschaltet statt versteckt.
+	 * Alle Arten stehen immer in der Liste, die Maske hat für jeden dieselbe Form (beim Schüler ohne
+	 * die Felder des Zugangs). Was nicht gewählt werden darf, steht in `gesperrt` und ist
+	 * abgeschaltet statt versteckt.
 	 *
 	 * Beim Anlegen ist nichts gesperrt. Beim Ändern einer bestehenden Akte ist es die Grenze
 	 * zum Schüler, und zwar in beide Richtungen: Ein Schüler kommt aus der LUSD und bleibt
