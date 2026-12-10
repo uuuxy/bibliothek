@@ -66,8 +66,8 @@ func lmfArtErklaerung(art string, eingang []int) string {
 		}
 		return "Nur die neu gebildeten Klassen in Jahrgang " + jahrgaengeText(eingang) + " bekommen ihre Schulbücher"
 	}
-	return "Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen. " +
-		"„Nur Rückgabe“: Abschlussklassen und Klassen, die zum neuen Schuljahr neu gebildet werden."
+	return "Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen; „Nur Rückgabe“ " +
+		"gilt für Abschlussklassen und für Klassen, die zum neuen Schuljahr neu gebildet werden"
 }
 
 // jahrgaengeText: „5 und 7", „5, 7 und 11".

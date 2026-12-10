@@ -71,8 +71,9 @@ describe('Papierkorb', () => {
 		const knoepfe = screen.getAllByRole('button', { name: 'Wiederherstellen' });
 		expect(knoepfe).toHaveLength(1);
 
-		// Und die andere Zeile sagt, warum sie keinen hat.
-		expect(screen.getByText(/anonymisiert \(DSGVO\)/i)).toBeTruthy();
+		// Und die andere Zeile sagt, warum sie keinen hat, dem Screenreader im ganzen Satz.
+		expect(screen.getByText('anonymisiert (DSGVO)')).toBeTruthy();
+		expect(screen.getByText(/^anonymisiert \(DSGVO\)\. Der nächtliche DSGVO-Lauf/)).toBeTruthy();
 	});
 
 	// Der Server zeigt die jüngsten Löschungen bis zu seiner Grenze. Ohne den Satz sähe eine

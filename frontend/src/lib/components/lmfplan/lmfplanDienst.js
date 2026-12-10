@@ -54,7 +54,7 @@ export function artErklaerung(art, eingang) {
 		return (eingang ?? []).length === 0
 			? 'Nur die neu gebildeten Klassen bekommen ihre Schulbücher'
 			: `Nur die neu gebildeten Klassen in Jahrgang ${jahrgaengeText(eingang)} bekommen ihre Schulbücher`;
-	return 'Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen. „Nur Rückgabe“: Abschlussklassen und Klassen, die zum neuen Schuljahr neu gebildet werden.';
+	return 'Alle Klassen geben die alten Schulbücher ab und bekommen direkt die neuen; „Nur Rückgabe“ gilt für Abschlussklassen und für Klassen, die zum neuen Schuljahr neu gebildet werden';
 }
 
 export const STUNDEN = Array.from({ length: 12 }, (_, i) => i + 1);

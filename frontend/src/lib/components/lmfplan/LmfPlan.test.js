@@ -318,7 +318,7 @@ describe('LmfPlan: Anker am Ende des Büchertauschs', () => {
 		await screen.findByLabelText(/^Letzter Tag/);
 		const hinweis = screen.getByTestId('lmf-zeitraum-hinweis').textContent ?? '';
 		expect(hinweis).toContain('Sommerferien 2031 sind noch nicht hinterlegt');
-		expect(hinweis).toContain('Den letzten Tag hier von Hand setzen');
+		expect(hinweis).toContain('den letzten Tag hier von Hand setzen');
 		expect(hinweis).toContain('braucht das Recht „Schule und Ausleihregeln einstellen“');
 		expect(hinweis).not.toContain('Einstellungen →');
 	});

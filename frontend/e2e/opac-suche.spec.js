@@ -24,10 +24,10 @@ test('OPAC: öffentliche Suche ohne Login zeigt Verfügbarkeit, leakt keine Pers
 	await expect(page.getByText('Öffentlicher Medienkatalog')).toBeVisible();
 	await expect(page.getByText('DSGVO-konform')).toBeVisible();
 
-	// Suche (debounced) findet den geseedeten Titel mit Verfügbarkeits-Badge
+	// Suche (debounced) findet den geseedeten Titel mit dem Chip zur Verfügbarkeit
 	await page.getByPlaceholder('Titel, Autor oder ISBN eingeben …').fill(`E2E Opactitel ${s}`);
 	await expect(page.getByText(`E2E Opactitel ${s}`).first()).toBeVisible();
-	await expect(page.getByText('✓ Verfügbar').first()).toBeVisible();
+	await expect(page.getByText('Verfügbar', { exact: true }).first()).toBeVisible();
 
 	// DSGVO-Check auf API-Ebene: die öffentliche Antwort enthält keine
 	// Ausleiher-/Personenfelder.

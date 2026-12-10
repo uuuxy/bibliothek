@@ -110,18 +110,10 @@
 				     unbekannt, und die Karte trägt keine Marke dafür. -->
 				<div class="flex flex-wrap gap-1.5 items-start">
 					{#if book.subject}
-						<span
-							class="px-2.5 py-0.5 bg-primary-container text-on-primary-container text-label-medium rounded-lg"
-						>
-							{book.subject}
-						</span>
+						<StatusChip text={book.subject} />
 					{/if}
 					{#if jahrgang}
-						<span
-							class="px-2.5 py-0.5 bg-surface-container-high text-on-surface-variant text-label-medium rounded-lg"
-						>
-							Jg. {jahrgang}
-						</span>
+						<StatusChip text="Jg. {jahrgang}" />
 					{/if}
 				</div>
 				<div>

@@ -174,7 +174,7 @@ test.describe.serial('Buchmaske: Bestand', () => {
 		await expect(page.getByRole('heading', { name: '5 Exemplare' })).toBeVisible();
 		await expect(page.getByText(/^B-BM-Z[12]-/)).toHaveCount(0);
 		await expect(
-			page.getByText('Nicht im Bestand: 2 ausgesondert, 2 bestellt. Sie stehen in der Buchakte.')
+			page.getByText('Nicht im Bestand: 2 ausgesondert, 2 bestellt; sie stehen in der Buchakte')
 		).toBeVisible();
 
 		await page.getByRole('button', { name: 'Exemplar löschen' }).first().click();
@@ -182,7 +182,7 @@ test.describe.serial('Buchmaske: Bestand', () => {
 		await expect(page.getByText('Exemplar erfolgreich gelöscht')).toBeVisible();
 		await expect(page.locator('#buch-bestand')).toHaveValue('4');
 		await expect(page.getByRole('heading', { name: '4 Exemplare' })).toBeVisible();
-		await expect(page.getByText(/Nicht im Bestand: 3 ausgesondert, 2 bestellt\./)).toBeVisible();
+		await expect(page.getByText(/Nicht im Bestand: 3 ausgesondert, 2 bestellt;/)).toBeVisible();
 		expect(stand()).toBe('4/2/3');
 
 		await speichern(page);

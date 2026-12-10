@@ -133,16 +133,12 @@
 								nurGespeichert
 								dekorativ
 							/>
+							<!-- Nichts im Regal ist grau, nicht rot, wie im Katalog und im Portal (BestandChip). -->
 							<div class="absolute top-2 right-2">
-								{#if book.verfuegbar > 0}
-									<span class="px-2 py-1 rounded-lg bg-success text-on-success text-label-medium">
-										✓ Verfügbar
-									</span>
-								{:else}
-									<span class="px-2 py-1 rounded-lg bg-error text-on-error text-label-medium">
-										Ausgeliehen
-									</span>
-								{/if}
+								<StatusChip
+									text={book.verfuegbar > 0 ? 'Verfügbar' : 'Ausgeliehen'}
+									punkt={book.verfuegbar > 0 ? 'erfolg' : 'aus'}
+								/>
 							</div>
 						</div>
 						<div class="flex flex-col gap-1 text-sm text-on-surface-variant">
