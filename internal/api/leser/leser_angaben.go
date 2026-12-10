@@ -77,6 +77,11 @@ func pruefeLeserAngaben(req *leserAnlegenAnfrage) (feld string, err error) {
 	if req.Klasse != "" {
 		return "klasse", apierrors.BadRequest(meldungNurSchuelerHatKlasse, nil)
 	}
+	// Wie beim Ändern (pruefeSchuelerfelder): Die Datenbank lehnte die Anschrift eines Kollegen
+	// mit chk_leser_anschrift_nur_schueler als 500 ab.
+	if feld := req.anschriftFeld(); feld != "" {
+		return feld, apierrors.BadRequest(meldungNurSchuelerHatAnschrift, nil)
+	}
 	return "", nil
 }
 

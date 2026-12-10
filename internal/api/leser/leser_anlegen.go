@@ -50,6 +50,47 @@ type leserAnlegenAnfrage struct {
 	// eigener Meldung, weil der Grund erklärt werden muss (LUSD-Wiedererkennung), siehe
 	// meldungGeburtsdatumPflicht.
 	Geburtsdatum *string `json:"geburtsdatum"`
+	// Anschrift, Elternkontakt, Telefon und Bemerkung: dieselben Felder wie beim Ändern
+	// (leserAendernAnfrage), geschrieben über denselben Weg (repository.AendereLeser) in der
+	// Transaktion der Anlage. So steht die Adresse gleich beim Anlegen da, und wer Leser nur
+	// anlegen, aber nicht bearbeiten darf, braucht dafür keine zweite Anfrage. Anschrift und
+	// Eltern-E-Mail gehören dem Schüler (pruefeLeserAngaben).
+	Strasse     *string `json:"strasse"`
+	Hausnummer  *string `json:"hausnummer"`
+	Plz         *string `json:"plz"`
+	Ort         *string `json:"ort"`
+	ElternEmail *string `json:"eltern_email"`
+	Telefon     *string `json:"telefon"`
+	Bemerkung   *string `json:"bemerkung"`
+}
+
+// anschriftFeld nennt das erste mitgeschickte Feld der Anschrift oder des Elternkontakts, leer,
+// wenn keines kam. Es zählt wie beim Ändern jedes genannte Feld, auch ein leeres.
+func (req *leserAnlegenAnfrage) anschriftFeld() string {
+	for _, f := range []struct {
+		name string
+		wert *string
+	}{
+		{"strasse", req.Strasse}, {"hausnummer", req.Hausnummer}, {"plz", req.Plz},
+		{"ort", req.Ort}, {"eltern_email", req.ElternEmail},
+	} {
+		if f.wert != nil {
+			return f.name
+		}
+	}
+	return ""
+}
+
+// kontaktAenderung sind die Kontaktfelder der Anfrage als Änderung der neuen Leserzeile, nil,
+// wenn keines kam.
+func (req *leserAnlegenAnfrage) kontaktAenderung() *repository.LeserAenderung {
+	if req.anschriftFeld() == "" && req.Telefon == nil && req.Bemerkung == nil {
+		return nil
+	}
+	return &repository.LeserAenderung{
+		Strasse: req.Strasse, Hausnummer: req.Hausnummer, Plz: req.Plz, Ort: req.Ort,
+		ElternEmail: req.ElternEmail, Telefon: req.Telefon, Bemerkung: req.Bemerkung,
+	}
 }
 
 // meldungLeserNamensdublette warnt vor dem häufigsten Fall: Der Kollege hat sich längst
@@ -169,6 +210,12 @@ func (t *Tueren) legeLeserAn(ctx context.Context, w http.ResponseWriter, req les
 	if err != nil {
 		antworteAufAnlegeFehler(w, err, barcodeID)
 		return "", "", false
+	}
+	if k := req.kontaktAenderung(); k != nil {
+		if _, err := repository.AendereLeser(ctx, tx, leserID, *k); err != nil {
+			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("kontaktdaten des neuen lesers: %w", err))
+			return "", "", false
+		}
 	}
 
 	// 4. Das Konto einer Lehrkraft — in derselben Transaktion. Praktikum und Fachbereich
