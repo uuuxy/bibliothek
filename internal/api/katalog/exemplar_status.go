@@ -121,7 +121,7 @@ func (t *Tueren) aendereExemplarStatus(w http.ResponseWriter, r *http.Request, k
 		antwort["im_bestand"] = imBestand
 	}
 	t.MeldeBestellstand()
-	if befund.HatForderungGeaendert() {
+	if befund.HatAktenGeaendert() {
 		t.MeldeAusleihAenderung("")
 	}
 	tuer.AntworteJSON(w, http.StatusOK, antwort)

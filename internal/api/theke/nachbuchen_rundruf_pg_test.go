@@ -75,3 +75,26 @@ func TestNachbuchen_RundrufNenntDenVorbesitzer(t *testing.T) {
 		t.Errorf("gesperrte Anna: %q mit Rundrufen %q — erwartet nur die Rückgabe bei Ben", ergebnis, rundrufe)
 	}
 }
+
+// Geht das zurückgegebene Buch an einen Wartenden ins Abholfach, ändert sich auch dessen Akte: Nach der
+// Rückgabe folgt eine Meldung ohne Leser, wie an der Theke.
+func TestNachbuchen_RundrufNenntDenWartenden(t *testing.T) {
+	w := baueNachbuchWelt(t)
+	broker, rundrufeNach := tuertest.HoereRundrufe(t)
+	w.srv.Broker = broker
+
+	start := time.Now().Add(-5 * time.Minute)
+	rundrufeNach(func() { w.nachbuchen(t, w.eintrag(uuid.NewString(), "ausleihe", &w.ben, start)) })
+	if _, err := w.pool.Exec(t.Context(), `INSERT INTO vormerkungen (titel_id, schueler_id, status, erstellt_am)
+		SELECT titel_id, $2, 'wartend', now() FROM buecher_exemplare WHERE id = $1`, w.exemplarID, w.anna); err != nil {
+		t.Fatal(err)
+	}
+	var ergebnis string
+	rundrufe := rundrufeNach(func() {
+		ergebnis = w.nachbuchen(t, w.eintrag(uuid.NewString(), "rueckgabe", nil, start.Add(time.Minute)))[0].Ergebnis
+	})
+	if ergebnis != "zurueckgegeben" || len(rundrufe) != 2 || !strings.Contains(rundrufe[0], `"event":"rueckgabe"`) ||
+		!strings.Contains(rundrufe[1], `"event":"aenderung"`) || strings.Contains(rundrufe[1], "student_id") {
+		t.Errorf("Rückgabe ins Abholfach: %q mit Rundrufen %q — erwartet die Rückgabe bei Ben, dann „aenderung“ ohne Leser", ergebnis, rundrufe)
+	}
+}

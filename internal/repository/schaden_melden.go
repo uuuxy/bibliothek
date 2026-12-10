@@ -28,26 +28,27 @@ type schadensMeldung struct {
 }
 
 // meldeSchaden bucht einen Verlust oder Schaden an einer Ausleihe: Exemplar aussondern und
-// protokollieren, Forderung anlegen, Ausleihe beenden, Abholfach lösen. Die Transaktion gehört
-// dem Rufer, weil der Schadensersatz-Bescheid Verluste zusammen mit Nummer und Brief bucht:
-// Sonst gäbe es einen Brief über ein Buch, dessen Ausleihe weiterläuft, oder eine beendete
-// Ausleihe ohne Brief.
+// protokollieren, Forderung anlegen, Ausleihe beenden, Abholfach lösen. Geliefert werden der
+// Schadensfall und ob das Buch für einen Wartenden im Abholfach lag (zaehleAbholbereite). Die
+// Transaktion gehört dem Rufer, weil der Schadensersatz-Bescheid Verluste zusammen mit Nummer
+// und Brief bucht: Sonst gäbe es einen Brief über ein Buch, dessen Ausleihe weiterläuft, oder
+// eine beendete Ausleihe ohne Brief.
 //
 // Der Grund der Aussonderung folgt der Fallgruppe: „nicht zurückgegeben" ist VERLUST,
 // „beschädigt" BESCHAEDIGUNG. Der Fund im Fehlbestandsbericht und das endgültige Löschen dort
 // kennen nur VERLUST (inventur_verluste.go); die Verlustquote (statistik.go) zählt
 // beide.
-func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (string, error) {
+func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (string, bool, error) {
 	ausleihe, err := ladeSchadensAusleihe(ctx, tx, meldung)
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 	if err := sperreSchadensGegenstand(ctx, tx, ausleihe); err != nil {
-		return "", err
+		return "", false, err
 	}
 	vorhanden, erledigt, err := pruefeSchadensmeldung(ctx, tx, meldung, ausleihe)
 	if err != nil || erledigt {
-		return vorhanden, err
+		return vorhanden, false, err
 	}
 	schuldnerID, exemplarID, ohneForderung := ausleihe.schuelerID, ausleihe.exemplarID, ausleihe.ohneForderung
 
@@ -56,7 +57,14 @@ func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (stri
 		grund = "VERLUST"
 	}
 	if ausleihe.geraetID != "" {
-		return meldeGeraeteSchaden(ctx, tx, meldung, ausleihe, grund)
+		// Ein Gerät liegt in keinem Abholfach.
+		id, err := meldeGeraeteSchaden(ctx, tx, meldung, ausleihe, grund)
+		return id, false, err
+	}
+	// Lag das Buch schon für den Nächsten im Abholfach, nimmt das Aussondern es dort heraus.
+	abholbereite, err := zaehleAbholbereite(ctx, tx, []string{exemplarID})
+	if err != nil {
+		return "", false, err
 	}
 	if _, err := tx.Exec(ctx, `
 		UPDATE buecher_exemplare
@@ -65,7 +73,7 @@ func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (stri
 		    letzte_bewegung_am = `+sqlStempelJetzt+`
 		WHERE id = $3
 	`, grund, meldung.beschreibung, exemplarID); err != nil {
-		return "", err
+		return "", false, err
 	}
 
 	// Wurde das Exemplar bei der Rückgabe gerade einem Wartenden als abholbereit zugewiesen,
@@ -77,7 +85,7 @@ func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (stri
 		SET status = 'wartend', bereitgestellt_exemplar_id = NULL, bereitgestellt_bis = NULL
 		WHERE bereitgestellt_exemplar_id = $1 AND status = 'abholbereit'
 	`, exemplarID); err != nil {
-		return "", err
+		return "", false, err
 	}
 
 	var schadensID string
@@ -87,7 +95,7 @@ func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (stri
 			VALUES ($1, $2, $3, $4, $5, $6)
 			RETURNING id
 		`, exemplarID, meldung.ausleiheID, schuldnerID, meldung.beschreibung, meldung.betrag, string(meldung.art)).Scan(&schadensID); err != nil {
-			return "", err
+			return "", false, err
 		}
 	}
 
@@ -99,16 +107,16 @@ func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (stri
 		zusatz = map[string]any{"schadensfall_id": schadensID}
 	}
 	if err := protokolliereAussonderung(ctx, tx, []string{exemplarID}, meldung.bearbeiterID, meldung.weg, zusatz); err != nil {
-		return "", err
+		return "", false, err
 	}
 
 	if err := beendeGemeldeteAusleihe(ctx, tx, meldung); err != nil {
-		return "", err
+		return "", false, err
 	}
 	// Ohne Forderung ist die Kennung leer: Es gibt keinen Schadensfall, auf den sie zeigen
 	// könnte. Der Bescheid (bescheid_verlust.go) kommt hier nie mit einem Kollegen an, seine
 	// Liste liest die Sicht schueler.
-	return schadensID, nil
+	return schadensID, abholbereite > 0, nil
 }
 
 // beendeGemeldeteAusleihe beendet die Ausleihe einer Meldung. Die Bedingung rueckgabe_am IS

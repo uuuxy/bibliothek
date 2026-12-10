@@ -35,25 +35,33 @@ func (t *Tueren) ExemplarAussondern(katalogAbfragen *repository.KatalogAbfragen)
 
 		ctx := r.Context()
 
-		err := katalogAbfragen.SondereExemplarAus(ctx, id, grund, claims.KontoID)
+		abholfachGeraeumt, err := katalogAbfragen.SondereExemplarAus(ctx, id, grund, claims.KontoID)
 		if err != nil {
-			// Am Fehlerwert erkannt, nicht am Text der Meldung: Eine umformulierte Meldung machte
-			// aus der Auskunft sonst einen Serverfehler.
-			if errors.Is(err, repository.ErrExemplarNochVerliehen) {
-				apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungExemplarVerliehen, err)
-				return
-			}
-			if errors.Is(err, repository.ErrExemplarNichtGefunden) {
-				apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungExemplarNichtGefunden, err)
-				return
-			}
-			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+			antworteAussonderungsFehler(w, err)
 			return
 		}
 
-		// Aussondern holt ein bestelltes Exemplar aus dem Zulauf.
+		// Aussondern holt ein bestelltes Exemplar aus dem Zulauf. Lag es für einen Wartenden im
+		// Abholfach, zeigt dessen Akte jetzt wieder „wartet“.
 		t.MeldeBestellstand()
+		if abholfachGeraeumt {
+			t.MeldeAusleihAenderung("")
+		}
 		tuer.AntworteErfolg(w)
+	}
+}
+
+// antworteAussonderungsFehler ordnet den Fehler eines Aussonderns Status und Satz zu, am
+// Fehlerwert und nicht am Text der Meldung: Eine umformulierte Meldung machte aus der Auskunft sonst
+// einen Serverfehler.
+func antworteAussonderungsFehler(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, repository.ErrExemplarNochVerliehen):
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungExemplarVerliehen, err)
+	case errors.Is(err, repository.ErrExemplarNichtGefunden):
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungExemplarNichtGefunden, err)
+	default:
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 	}
 }
 

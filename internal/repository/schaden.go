@@ -99,8 +99,9 @@ var ErrAusleiheOhneBuch = errors.New("ausleihe ohne buch")
 // Melde bucht einen Verlust oder Schaden an einer Ausleihe in eigener Transaktion, für
 // „Verlust oder Schaden melden" in der Akte. Schuldner und Exemplar nimmt es nicht entgegen: Beide
 // stehen an der Ausleihe. Den Rumpf (meldeSchaden) ruft auch der Bescheid, in seiner Transaktion.
-// Geliefert werden der Schadensfall (leer ohne Forderung) und der Leser der Ausleihe (leer, wenn sie von
-// ihm getrennt ist).
+// Geliefert werden der Schadensfall (leer ohne Forderung) und der Leser, dessen Akte sich ändert: der
+// der Ausleihe, leer, wenn sie von ihm getrennt ist oder das Buch schon für einen Wartenden im
+// Abholfach lag (dann sind es zwei Akten).
 func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, beschreibung string, art SchadensArt, hoehe betrag.Cent) (schadensID, leserID string, err error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
@@ -108,7 +109,9 @@ func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, 
 	}
 	defer db.Verwerfe(ctx, tx)
 
-	schadensID, err = meldeSchaden(ctx, tx, schadensMeldung{
+	// Beschädigt zurückgegeben lässt sich auch nach der Rückgabe melden, wenn das Buch schon für
+	// den Nächsten im Abholfach liegt; meldeSchaden nimmt es dort heraus.
+	schadensID, imAbholfach, err := meldeSchaden(ctx, tx, schadensMeldung{
 		ausleiheID:   ausleiheID,
 		bearbeiterID: bearbeiterID,
 		beschreibung: beschreibung,
@@ -125,6 +128,9 @@ func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, 
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return "", "", err
+	}
+	if imAbholfach {
+		leserID = ""
 	}
 	return schadensID, leserID, nil
 }

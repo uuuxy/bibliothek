@@ -158,7 +158,7 @@ func bucheVerluste(ctx context.Context, tx pgx.Tx, e BescheidEingabe, referenznu
 		case zurueck:
 			return nil, ErrAusleiheInzwischenZurueck
 		}
-		schadensfallID, err := meldeSchaden(ctx, tx, schadensMeldung{
+		schadensfallID, _, err := meldeSchaden(ctx, tx, schadensMeldung{
 			ausleiheID:   v.AusleiheID,
 			bearbeiterID: e.ErstelltVon,
 			beschreibung: beschreibung,

@@ -61,7 +61,7 @@ func (t *Tueren) MarkierteTitelLoeschen() http.HandlerFunc {
 		case fehler != nil:
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusInternalServerError, "Interner Serverfehler beim Löschen der Bücher", fmt.Errorf("markierte titel löschen: %w", fehler))
 		default:
-			if ergebnis.LaufendeAusleihen > 0 {
+			if ergebnis.HatAktenGeaendert() {
 				t.MeldeAusleihAenderung("")
 			}
 			// Bestellte Exemplare sind mit dem Titel weg, und seine Bestellpositionen haben keinen mehr.

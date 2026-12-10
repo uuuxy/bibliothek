@@ -265,8 +265,9 @@ func (t *Tueren) verarbeiteEingabe(w http.ResponseWriter, r *http.Request, omnib
 	if antwort.Art == "info" {
 		t.MeldeBestellstand()
 	}
-	// War es verloren, kann eine Forderung storniert sein; wessen, weiß hier niemand.
-	if ergebnis.ForderungGeaendert {
+	// War es verloren, kann eine Forderung storniert sein. Legt der Scan einem Wartenden ein Buch
+	// ins Abholfach, ändert sich auch dessen Akte. Wessen, weiß hier niemand.
+	if ergebnis.ForderungGeaendert || ergebnis.HatVormerkung || ergebnis.AbholfachJetztFuer != "" {
 		t.MeldeAusleihAenderung("")
 	}
 

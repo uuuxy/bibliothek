@@ -102,6 +102,10 @@ func TestTitelLoeschen(t *testing.T) {
 		mock.ExpectQuery(`SELECT e\.titel_id::text, e\.id::text FROM buecher_exemplare e`).
 			WithArgs(pgxmock.AnyArg()).
 			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "id"}))
+		// Vor dem Löschen gezählt: die Vormerkungen, deren Akte sich ändert.
+		mock.ExpectQuery(`SELECT count\(\*\) FROM vormerkungen`).
+			WithArgs(pgxmock.AnyArg(), pgxmock.AnyArg()).
+			WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(0))
 		erwarteAuflagenSperre(mock, pgxmock.AnyArg())
 
 		// Die drei Kinder des Titels über CASCADE im Protokoll: Vormerkungen, Reservierungen und

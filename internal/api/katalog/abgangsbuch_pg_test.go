@@ -146,7 +146,7 @@ func TestAbgangsbuch_NieEingetroffenesIstKeinAbgang(t *testing.T) {
 	titelID := testdaten.LegeTitelMitSignaturAn(t, pool, "Nie geliefert", "Nie 1")
 
 	geloescht := testdaten.LegeExemplarImZulaufAn(t, pool, titelID, "AB-ZULAUF-LOESCHEN")
-	if err := repository.NewKatalogAbfragen(pool).SondereExemplarAus(ctx, geloescht, "AUSSORTIERT", bearbeiter); err != nil {
+	if _, err := repository.NewKatalogAbfragen(pool).SondereExemplarAus(ctx, geloescht, "AUSSORTIERT", bearbeiter); err != nil {
 		t.Fatalf("bestelltes Exemplar löschen: %v", err)
 	}
 	ausgesondert := testdaten.LegeExemplarImZulaufAn(t, pool, titelID, "AB-ZULAUF-STATUS")
@@ -155,7 +155,7 @@ func TestAbgangsbuch_NieEingetroffenesIstKeinAbgang(t *testing.T) {
 	}
 	// Gegenprobe: Dieselbe Tür an einem Exemplar aus dem Bestand ist ein Abgang.
 	imBestand := testdaten.LegeExemplarAn(t, pool, titelID, "AB-BESTAND", true, "")
-	if err := repository.NewKatalogAbfragen(pool).SondereExemplarAus(ctx, imBestand, "AUSSORTIERT", bearbeiter); err != nil {
+	if _, err := repository.NewKatalogAbfragen(pool).SondereExemplarAus(ctx, imBestand, "AUSSORTIERT", bearbeiter); err != nil {
 		t.Fatalf("Exemplar aus dem Bestand löschen: %v", err)
 	}
 

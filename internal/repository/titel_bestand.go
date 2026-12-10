@@ -16,6 +16,12 @@ type Bestandsangabe struct {
 	BearbeiterID string
 }
 
+// IstSenkung sagt, ob die Angabe den Bestand senkt und damit Exemplare aussondert, die aus dem
+// Abholfach zuletzt (gleicheExemplareAn). Ohne gesehene Zahl ändert sie ihn nie (setzeBestand).
+func (b *Bestandsangabe) IstSenkung() bool {
+	return b != nil && b.Gesehen != nil && b.Soll < *b.Gesehen
+}
+
 // BestandVeraltet lehnt eine Bestandsänderung ab, deren Maske einen anderen Stand gesehen
 // hat, als jetzt gilt: Zwischen Öffnen und Speichern hat jemand Exemplare angelegt,
 // ausgesondert oder eingebucht. Die Tür antwortet mit 409 und nennt den Stand.

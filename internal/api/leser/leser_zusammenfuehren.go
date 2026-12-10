@@ -69,8 +69,13 @@ func (t *Tueren) LeserZusammenfuehren() http.HandlerFunc {
 		}
 
 		// Zwei Akten ändern sich: Die eine hat die Ausleihen der anderen, und die gibt es nicht mehr.
-		t.MeldeAusleihAenderung(erg.ZielID)
-		t.MeldeAusleihAenderung(rumpf.QuelleID)
+		// Fiel eine doppelte Vormerkung, kann ein Dritter ins Abholfach nachgerückt sein.
+		if erg.DoppelteVormerkungen > 0 {
+			t.MeldeAusleihAenderung("")
+		} else {
+			t.MeldeAusleihAenderung(erg.ZielID)
+			t.MeldeAusleihAenderung(rumpf.QuelleID)
+		}
 
 		// Protokoll der Verwaltung (audit_logs): welcher Datensatz in welchem aufging, samt
 		// Barcodes. Der Rückweg (Stammdaten der Quelle, gewanderte Zeilen) steht in audit_log am

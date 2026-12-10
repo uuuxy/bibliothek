@@ -189,7 +189,7 @@ func TestBewegungsstempel_LangeTransaktionSetztIhnNichtZurueck(t *testing.T) {
 	}
 	zuletzt := stempel()
 
-	if _, err := meldeSchaden(ctx, lang, schadensMeldung{
+	if _, _, err := meldeSchaden(ctx, lang, schadensMeldung{
 		ausleiheID:   loan.ID,
 		bearbeiterID: f.bearbeiterID,
 		beschreibung: "Stempel-Test",

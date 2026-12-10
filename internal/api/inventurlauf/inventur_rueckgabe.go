@@ -59,6 +59,10 @@ func (t *Tueren) hinweiseZumVerliehenen(r *http.Request, rueckgabe rueckgabeBuch
 		leserID = erg.Leser.ID
 	}
 	t.SendeThekenEreignis("rueckgabe", leserID)
+	// Wartet jemand auf das Buch, liegt es jetzt für ihn im Abholfach, und seine Akte ändert sich mit.
+	if erg.HatVormerkung {
+		t.MeldeAusleihAenderung("")
+	}
 	return append([]string{hinweisZurueckgebucht}, hinweisAbholfach(erg)...)
 }
 

@@ -89,7 +89,8 @@ func offeneAusleihen(t *testing.T, pool *pgxpool.Pool, barcode string) int {
 
 // Ein verliehenes Buch steht im Regal und wird in der Inventur gescannt: Der Scan bucht es zurück
 // wie die Theke. Die Ausleihe endet, die Vormerkung eines anderen Kindes ist bedient, die Karte
-// sagt „ins Abholfach", und die übrigen Arbeitsplätze bekommen die Meldung „action". Der Stand
+// sagt „ins Abholfach", und die übrigen Arbeitsplätze bekommen die Meldung „action", danach eine
+// ohne Leser für die Akte des wartenden Kindes. Der Stand
 // bleibt: Das Buch war beim Beginn des Laufs verliehen, der Abschluss erwartet es nicht. Die
 // Meldung wird am Strom gelesen: Was nach „connected" ankommt, hat der Scan gesendet.
 func TestScanVerbuchen_VerliehenesBuchWirdZurueckgebucht(t *testing.T) {
@@ -175,6 +176,16 @@ func TestScanVerbuchen_VerliehenesBuchWirdZurueckgebucht(t *testing.T) {
 	}
 	if ereignis.Art != "rueckgabe" || ereignis.LeserID != regal.kind {
 		t.Errorf("Meldung %+v, erwartet rueckgabe für das Kind %s", ereignis, regal.kind)
+	}
+	if z := naechste(); z != "event: action" {
+		t.Fatalf("zweite Meldung %q, erwartet event: action", z)
+	}
+	ereignis.Art, ereignis.LeserID = "", ""
+	if err := json.Unmarshal([]byte(strings.TrimPrefix(naechste(), "data: ")), &ereignis); err != nil {
+		t.Fatalf("Daten der zweiten Meldung lesen: %v", err)
+	}
+	if ereignis.Art != "aenderung" || ereignis.LeserID != "" {
+		t.Errorf("zweite Meldung %+v, erwartet aenderung ohne Leser", ereignis)
 	}
 }
 

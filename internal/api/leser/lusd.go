@@ -93,6 +93,9 @@ func (t *Tueren) verarbeiteLUSDDatei(w http.ResponseWriter, r *http.Request, ueb
 		// Protokoll gehen Akteur, Modus und Zähler, keine Namen.
 		t.protokolliereLUSDImport(r, res, lauf.MassenabgangBestaetigt)
 		t.gleicheLMFPlaeneAb(r, klassenVorher)
+		// Klassen und Namen ändern sich, die Vormerkungen der Abgänger fallen weg, und der Nächste
+		// rückt nach: Jede offene Akte lädt neu, einmal, auch für Fristen aus dem LMF-Plan.
+		t.MeldeAusleihAenderung("")
 	}
 	tuer.AntworteJSON(w, http.StatusOK, res)
 }
@@ -271,7 +274,6 @@ func (t *Tueren) gleicheLMFPlaeneAb(r *http.Request, klassenVorher []repository.
 	if len(abgleiche) == 0 {
 		return
 	}
-	var fristen int64
 	for _, a := range abgleiche {
 		t.ProtokolliereVerwaltung(ctx, aktionLMFPlanAbgeglichen, map[string]any{
 			"art":               a.Art,
@@ -280,7 +282,7 @@ func (t *Tueren) gleicheLMFPlaeneAb(r *http.Request, klassenVorher []repository.
 			"herausgenommen":    a.Herausgenommen,
 			"fristen_angepasst": a.FristenAngepasst,
 		})
-		fristen += a.FristenAngepasst
 	}
-	t.MeldeLMFPlanAenderung(fristen)
+	// Die Akten, auch die mit verschobener Frist, meldet der Import danach selbst.
+	t.MeldeLMFPlanAenderung(0)
 }

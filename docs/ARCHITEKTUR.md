@@ -1495,6 +1495,10 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
 - Dass jede Route, die an `ausleihen`, an Forderungen und Bescheiden, an Vormerkungen, an Bestellungen oder am Warenkorb
   schreibt oder ein bestelltes Exemplar aus dem Zulauf nimmt, es meldet, hält `pruefung/live_signal_ratsche_test.go` am Aufrufgraphen; was
   gemeldet wird und wer nachlädt, steht im [FACHKONZEPT.md](FACHKONZEPT.md) 2.4, für Bestellungen und Warenkorb in 7.
+- Was ein Trigger schreibt, sieht die Tür nicht: Nimmt sie ein Buch aus dem Umlauf, setzt
+  `trg_exemplar_aus_dem_umlauf` (Migration 112) die Vormerkung im Abholfach zurück auf wartend. Solche
+  Türen zählen vor dem Schreiben (`zaehleAbholbereite`, `InventurAbfragen.ZaehleVerloreneImAbholfach`)
+  und melden dann `aenderung` ohne Leser.
 - Nach jedem Abriss fragt der Client `/api/auth/me` (`stores/leitungsAbriss.js`): gesperrt kommt
   der Sperrbildschirm, abgemeldet die Anmeldung, sonst baut `liveEvents.js` neu auf. Nennt der Server
   ein anderes Konto, weil in einem anderen Fenster ab- und neu angemeldet wurde, beginnt das Fenster

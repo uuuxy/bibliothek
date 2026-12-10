@@ -55,7 +55,8 @@ func TestSondereExemplarAus_SiehtDieAusleiheDerTheke(t *testing.T) {
 	defer db.Verwerfe(ctx, theke)
 	fertig := make(chan error, 1)
 	go func() {
-		fertig <- NewKatalogAbfragen(pool).SondereExemplarAus(ctx, f.exemplarID, "AUSSORTIERT", f.bearbeiterID)
+		_, err := NewKatalogAbfragen(pool).SondereExemplarAus(ctx, f.exemplarID, "AUSSORTIERT", f.bearbeiterID)
+		fertig <- err
 	}()
 	ueberschneidung(t, pool, theke, fertig)
 	if err := theke.Commit(ctx); err != nil {

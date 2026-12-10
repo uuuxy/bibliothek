@@ -113,6 +113,25 @@ func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, b
 	return verloren, nil
 }
 
+// ZaehleVerloreneImAbholfach zählt, was SchliesseLaufAb als Verlust buchen wird und noch für einen
+// Wartenden im Abholfach liegt: Die Abholfrist lief vor dem Beginn des Laufs ab, und der stündliche
+// Lauf hat das Buch noch nicht freigegeben. Sondert der Abschluss es aus, setzt
+// trg_exemplar_aus_dem_umlauf die Vormerkung zurück auf wartend (zaehleAbholbereite).
+func (a *InventurAbfragen) ZaehleVerloreneImAbholfach(ctx context.Context, laufID string, bereich InventurBereich) (int, error) {
+	bedingung, args := bereich.bedingung(laufID)
+	var anzahl int
+	if err := a.db.QueryRow(ctx, fmt.Sprintf(`
+		SELECT count(*) FROM buecher_exemplare e
+		JOIN buecher_titel t ON t.id = e.titel_id
+		WHERE %s
+		  AND %s
+		  AND EXISTS (SELECT 1 FROM vormerkungen v WHERE v.bereitgestellt_exemplar_id = e.id AND v.status = 'abholbereit')
+	`, bedingung, nichtErfasst), args...).Scan(&anzahl); err != nil {
+		return 0, fmt.Errorf("verluste im abholfach zählen: %w", err)
+	}
+	return anzahl, nil
+}
+
 // ErrInventurlaufNichtGefunden meldet beim Verwerfen eine unbekannte Kennung, beim Löschen eine,
 // zu der es keinen abgeschlossenen Lauf gibt.
 var ErrInventurlaufNichtGefunden = errors.New("inventur-session nicht gefunden")

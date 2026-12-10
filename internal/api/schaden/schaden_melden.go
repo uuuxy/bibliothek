@@ -65,6 +65,7 @@ func (t *Tueren) SchadenMelden(schadensAbfragen schadensMeldung) http.HandlerFun
 			}
 			return apierrors.Internal("Fehler beim Melden des Schadens", err)
 		}
+		// Leer, wenn die Ausleihe keinen Leser mehr hat oder ein Wartender das Buch im Abholfach verlor.
 		t.MeldeAusleihAenderung(leserID)
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]string{"status": "ok", "schadens_id": schadensID})

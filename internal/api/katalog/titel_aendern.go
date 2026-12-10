@@ -19,70 +19,79 @@ import (
 // TitelAendern verarbeitet PUT-Anfragen für ein bestehendes Buch. Geschrieben
 // werden die Felder, die der Rumpf nennt; die Maske schickt die, die sie geändert hat.
 func (t *Tueren) TitelAendern() http.HandlerFunc {
-	return func(antwort http.ResponseWriter, anfrage *http.Request) {
-		id, ok := titelKennungAusPfad(antwort, anfrage)
-		if !ok {
-			return
-		}
+	return t.aendereTitel
+}
 
-		eingabe, felder, fehler := leseAenderung(antwort, anfrage)
-		if fehler != nil {
-			tuer.AntworteUnlesbar(antwort, fehler)
-			return
-		}
-
-		if validierungsFehler := bereinigeTitelEingabe(&eingabe); validierungsFehler != nil {
-			apierrors.AntworteFehler(antwort, http.StatusBadRequest, validierungsFehler)
-			return
-		}
-		schlagworte, fehler := schlagworteAusAnfrage(eingabe.Schlagworte)
-		if fehler != nil {
-			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungSchlagworteNichtGespeichert, fehler), nil)
-			return
-		}
-
-		// Beim Ändern ist ein leerer Titel ein Fehler, kein Anlass für einen Platzhalter: Davor
-		// steht ein Mensch, der das Feld geleert hat, oder ein Formular, das es nie befüllt hat.
-		// Die Katalogdienste füllen hier nichts nach — sonst wartete das Speichern auf sie, und
-		// in der Akte stünde, was niemand eingetragen und niemand gesehen hat.
-		if slices.Contains(felder, "title") && eingabe.Titel == "" {
-			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, "Der Titel darf nicht leer sein. Beim Ändern setzt das Programm keinen Platzhalter ein.", nil)
-
-			return
-		}
-
-		buch := repository.KatalogTitel{
-			ISBN:                    eingabe.ISBN,
-			Titel:                   eingabe.Titel,
-			Autor:                   eingabe.Autor,
-			CoverURL:                eingabe.CoverURL,
-			Fach:                    eingabe.Fach,
-			Zweig:                   eingabe.Schulzweig,
-			IstLernmittel:           eingabe.IstLernmittel,
-			ZuletztGezaehlt:         eingabe.ZaehlDatum,
-			Medientyp:               eingabe.Medientyp,
-			JahrgangVon:             eingabe.JahrgangVon,
-			JahrgangBis:             eingabe.JahrgangBis,
-			Mehrjahresband:          eingabe.Mehrjahresband,
-			Untertitel:              eingabe.Untertitel,
-			Auflage:                 strings.TrimSpace(eingabe.Auflage),
-			Listenpreis:             eingabe.Listenpreis,
-			Verlag:                  eingabe.Verlag,
-			Erscheinungsjahr:        eingabe.Erscheinungsjahr,
-			Signatur:                strings.TrimSpace(eingabe.Signatur),
-			ErweiterteEigenschaften: eingabe.ErweiterteEigenschaften,
-			Schlagworte:             schlagworte,
-		}
-
-		if fehler := t.titelAbfragen().AendereTitel(anfrage.Context(), id, buch, felder,
-			bestandsangabe(anfrage, eingabe), standortangabe(anfrage, eingabe)); fehler != nil {
-			antworteAufAenderungsfehler(antwort, id, fehler)
-			return
-		}
-
-		buch.ID = id
-		tuer.AntworteJSON(antwort, http.StatusOK, t.gespeichert(anfrage.Context(), buch))
+// aendereTitel ist der Rumpf von TitelAendern. Er steht auf der obersten Ebene, weil eine Closure
+// für die Komplexitätsmessung als eigene Ebene zählt.
+func (t *Tueren) aendereTitel(antwort http.ResponseWriter, anfrage *http.Request) {
+	id, ok := titelKennungAusPfad(antwort, anfrage)
+	if !ok {
+		return
 	}
+
+	eingabe, felder, fehler := leseAenderung(antwort, anfrage)
+	if fehler != nil {
+		tuer.AntworteUnlesbar(antwort, fehler)
+		return
+	}
+
+	if validierungsFehler := bereinigeTitelEingabe(&eingabe); validierungsFehler != nil {
+		apierrors.AntworteFehler(antwort, http.StatusBadRequest, validierungsFehler)
+		return
+	}
+	schlagworte, fehler := schlagworteAusAnfrage(eingabe.Schlagworte)
+	if fehler != nil {
+		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungSchlagworteNichtGespeichert, fehler), nil)
+		return
+	}
+
+	// Beim Ändern ist ein leerer Titel ein Fehler, kein Anlass für einen Platzhalter: Davor
+	// steht ein Mensch, der das Feld geleert hat, oder ein Formular, das es nie befüllt hat.
+	// Die Katalogdienste füllen hier nichts nach — sonst wartete das Speichern auf sie, und
+	// in der Akte stünde, was niemand eingetragen und niemand gesehen hat.
+	if slices.Contains(felder, "title") && eingabe.Titel == "" {
+		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, "Der Titel darf nicht leer sein. Beim Ändern setzt das Programm keinen Platzhalter ein.", nil)
+
+		return
+	}
+
+	buch := repository.KatalogTitel{
+		ISBN:                    eingabe.ISBN,
+		Titel:                   eingabe.Titel,
+		Autor:                   eingabe.Autor,
+		CoverURL:                eingabe.CoverURL,
+		Fach:                    eingabe.Fach,
+		Zweig:                   eingabe.Schulzweig,
+		IstLernmittel:           eingabe.IstLernmittel,
+		ZuletztGezaehlt:         eingabe.ZaehlDatum,
+		Medientyp:               eingabe.Medientyp,
+		JahrgangVon:             eingabe.JahrgangVon,
+		JahrgangBis:             eingabe.JahrgangBis,
+		Mehrjahresband:          eingabe.Mehrjahresband,
+		Untertitel:              eingabe.Untertitel,
+		Auflage:                 strings.TrimSpace(eingabe.Auflage),
+		Listenpreis:             eingabe.Listenpreis,
+		Verlag:                  eingabe.Verlag,
+		Erscheinungsjahr:        eingabe.Erscheinungsjahr,
+		Signatur:                strings.TrimSpace(eingabe.Signatur),
+		ErweiterteEigenschaften: eingabe.ErweiterteEigenschaften,
+		Schlagworte:             schlagworte,
+	}
+
+	bestand := bestandsangabe(anfrage, eingabe)
+	if fehler := t.titelAbfragen().AendereTitel(anfrage.Context(), id, buch, felder,
+		bestand, standortangabe(anfrage, eingabe)); fehler != nil {
+		antworteAufAenderungsfehler(antwort, id, fehler)
+		return
+	}
+	// Trifft die Senkung ein Buch im Abholfach, wartet dessen Leser wieder.
+	if bestand.IstSenkung() {
+		t.MeldeAusleihAenderung("")
+	}
+
+	buch.ID = id
+	tuer.AntworteJSON(antwort, http.StatusOK, t.gespeichert(anfrage.Context(), buch))
 }
 
 // leseAenderung liest den Rumpf einer Änderung: die Werte und die Namen der Felder, die er
