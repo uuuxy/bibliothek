@@ -184,7 +184,7 @@ Nur, was kein Test leisten kann.
 - [x] Ladekreis: 84 von 99 Ladekreisen sagen dem Screenreader nur „Lädt“, nicht was lädt. (5.263)
 - [x] Buchakte › Vormerken: Die Schülersuche ist ein ui/Feld mit Knopf „Suchen“, kein
   ui/Suchfeld. (5.264)
-- [ ] Titel anlegen › ISBN scannen: Das Kamerafenster ist von Hand gebaut und dunkelt die Seite zu
+- [x] Titel anlegen › ISBN scannen: Das Kamerafenster ist von Hand gebaut und dunkelt die Seite zu
   80 % ab, jeder Dialog zu 32 %; als ui/Dialog bauen, vorher mit Bildern entscheiden. (5.265)
 
 ### Termin
@@ -236,19 +236,6 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
-
-### 5.265 Kamerafenster zur ISBN als ui/Dialog
-
-Der Kamera-Knopf am ISBN-Feld der Maske „Titel anlegen“ öffnet
-`inventur/lib/components/scanner/StrichcodeScannerOverlay.svelte`, gebaut von Hand neben
-`ui/Dialog`. Fokus, Escape, Rolle und Titel halten es schon wie ein Dialog. Anders ist die Fläche
-dahinter: `bg-scrim/80` mit `backdrop-blur-sm`, jeder `ui/Dialog` `bg-scrim/32` mit
-`backdrop-blur-xs` (die Rolle scrim mit 32 %, M3 Elevation; M3 Dialogs: „surfaces behind the
-container are scrimmed with a temporary overlay to make them less prominent“). Eine Abweichung mit
-Grund steht dazu nicht in `docs/sweeps.md`.
-
-Als `ui/Dialog` würde vor allem die Seite dahinter heller und schärfer. Nächster Schritt: Bilder
-beider Fassungen, dann entscheiden.
 
 ### 7.2 Littera-Übernahme mit frischem Paket
 

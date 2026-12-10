@@ -78,16 +78,16 @@ test('Die Kamera im ISBN-Feld der Maske „Titel anlegen" läuft und lässt die 
 		await expect(page.getByRole('heading', { name: 'ISBN scannen' })).toBeVisible();
 		await erwarteLaufendeKamera(page);
 
-		// In einem niedrigen Fenster rollt die Karte wie ui/Dialog, statt oben und unten
-		// abgeschnitten zu werden: Sonst wären „Scanner schließen“ und die Zeile zur Kamera weg.
+		// In einem niedrigen Fenster rollt der Dialog, statt oben und unten abgeschnitten zu
+		// werden: Sonst wären „Schließen“ und die Zeile zur Kamera weg.
 		await page.setViewportSize({ width: 1280, height: 260 });
-		const karte = page.getByRole('heading', { name: 'ISBN scannen' }).locator('..');
+		const karte = page.getByRole('dialog', { name: 'ISBN scannen' });
 		expect(await imFenster(karte), 'die Karte liegt ganz im Fenster').toBe(true);
 		const zustand = karte.getByText('Kamera aktiv', { exact: false });
 		await zustand.scrollIntoViewIfNeeded();
 		expect(await imFenster(zustand), 'die Zeile zur Kamera im niedrigen Fenster').toBe(true);
 
-		await page.getByRole('button', { name: 'Scanner schließen' }).click();
+		await karte.getByRole('button', { name: 'Schließen', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'ISBN scannen' })).toHaveCount(0);
 		await expect(page.getByRole('heading', { name: 'Titel anlegen' })).toBeVisible();
 		await expect(page.locator('#buch-isbn')).toHaveValue('');
