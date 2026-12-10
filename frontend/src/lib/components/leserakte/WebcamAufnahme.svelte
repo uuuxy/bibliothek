@@ -15,6 +15,8 @@
 	import { ruhtWennTraege } from '../../actions/ruhtWennTraege.js';
 	import { passbildAusschnitt, PASSBILD_BILDFORM } from './passbildAusschnitt.js';
 	import { kamerafehlertext } from '../../utils/kamerafehler.js';
+	import { fehlertext } from '../../utils/fehlertext.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	/** @type {{ leserKennung: string, onCapture: (url: string) => void, onClose: () => void }} */
 	let { leserKennung, onCapture, onClose } = $props();
@@ -35,6 +37,7 @@
 
 	// Jeder Halt zählt weiter: Kommt die Kamera eines Starts erst danach, hält er sie gleich an.
 	let lauf = 0;
+	const anfrage = erzeugeDialogAnfrage(() => true);
 
 	function leseBildform() {
 		const { videoWidth: breite = 0, videoHeight: hoehe = 0 } = videoEl ?? {};
@@ -69,45 +72,44 @@
 
 	async function nehmeFotoAuf() {
 		if (!videoEl || !stream || !bildDa || isCapturing) return;
-		isCapturing = true;
-
+		let bildDaten;
 		try {
 			const a = passbildAusschnitt(videoEl.videoWidth, videoEl.videoHeight);
 			const canvas = document.createElement('canvas');
 			canvas.width = a.breite;
 			canvas.height = a.hoehe;
 			const ctx = canvas.getContext('2d');
-
-			// Lieber eine Fehlermeldung mit „Erneut versuchen" als ein Dialog, in dem nichts mehr passiert.
-			if (!ctx) {
-				throw new Error('Zeichenfläche nicht verfügbar');
-			}
-
+			if (!ctx) throw new Error('Zeichenfläche nicht verfügbar');
 			ctx.drawImage(videoEl, a.x, a.y, a.breite, a.hoehe, 0, 0, a.breite, a.hoehe);
+			bildDaten = canvas.toDataURL('image/jpeg', 0.95);
+		} catch (err) {
+			// Die Meldung mit „Erneut versuchen“ steht anstelle des Suchers; dahinter liefe die Kamera weiter.
+			stoppeKamera();
+			kameraFehler = 'Aufnahme fehlgeschlagen: ' + /** @type {any} */ (err).message;
+			return;
+		}
+		await hochladen(bildDaten);
+	}
 
-			// Export high-quality JPEG
-			const bildDaten = canvas.toDataURL('image/jpeg', 0.95);
-
-			// Upload to backend
+	// Scheitert das Hochladen, bleibt der Sucher stehen, ein eigener Dialog nennt den Grund, und „Erneut
+	// versuchen“ schickt dasselbe Bild (M3 Dialogs: „basic dialog when the confirming action fails“).
+	/** @param {string} bildDaten */
+	async function hochladen(bildDaten) {
+		isCapturing = true;
+		const auftrag = anfrage.beginne();
+		const nochmal = () => hochladen(bildDaten);
+		try {
 			const res = await apiClient.post(`/api/schueler/${leserKennung}/photo`, {
 				photo_data: bildDaten
 			});
-
 			if (!res.ok) {
-				throw new Error(await leseApiFehler(res, 'Upload fehlgeschlagen'));
+				const grund = await leseApiFehler(res, 'Upload fehlgeschlagen');
+				return auftrag.scheitert(grund, 'Nicht gespeichert', nochmal);
 			}
-
-			const daten = await res.json();
-			onCapture(daten.url);
+			onCapture((await res.json()).url);
 		} catch (err) {
-			const fehler = /** @type {any} */ (err);
-			// Die Meldung steht anstelle des Suchers; dahinter liefe die Kamera sonst weiter.
-			stoppeKamera();
-			kameraFehler = 'Aufnahme fehlgeschlagen: ' + fehler.message;
+			auftrag.scheitert(fehlertext(err), 'Nicht gespeichert', nochmal);
 		} finally {
-			// Auch im Erfolgsfall zurücksetzen. Heute schließt der Aufrufer das Overlay
-			// direkt danach, die Komponente verschwindet also ohnehin — aber daran darf
-			// der Aufnahmeknopf nicht hängen.
 			isCapturing = false;
 		}
 	}

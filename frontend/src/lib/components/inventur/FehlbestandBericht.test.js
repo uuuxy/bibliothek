@@ -1,14 +1,15 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fireEvent, render } from '@testing-library/svelte';
+import { fireEvent, render, waitFor, within } from '@testing-library/svelte';
 import FehlbestandBericht from './FehlbestandBericht.svelte';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
 
 const PROPS = {
 	etikett: 'Lehrbuchsammlung',
 	onSchliessen: () => {},
 	onGefunden: async () => {},
-	onEndgueltigLoeschen: async () => {}
+	onEndgueltigLoeschen: async () => ''
 };
 const OFFEN = {
 	exemplar_id: 'e-1',
@@ -127,6 +128,26 @@ describe('FehlbestandBericht', () => {
 		antworte['e-1']();
 		await vi.waitFor(() => expect(erster.disabled).toBe(false));
 		expect([zweiter.checked, zweiter.disabled]).toEqual([true, true]);
+	});
+
+	// M3 Dialogs: „General errors such as network issues preventing saving or submitting should
+	// appear in a basic dialog when the confirming action fails.“ Die Rückfrage bleibt stehen.
+	it('nennt ein gescheitertes endgültiges Löschen im Dialog „Nicht gelöscht“', async () => {
+		bestaetigungStore.antworten(null);
+		const onEndgueltigLoeschen = vi.fn(async () => 'Das Exemplar hat eine offene Forderung');
+		const k = render(FehlbestandBericht, {
+			props: { ...PROPS, eintraege: [OFFEN], onEndgueltigLoeschen }
+		});
+		await fireEvent.click(k.getByRole('button', { name: '1 endgültig löschen' }));
+		const frage = k.getByRole('dialog', { name: 'Endgültig löschen?' });
+		await fireEvent.click(within(frage).getByRole('button', { name: '1 endgültig löschen' }));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gelöscht'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Das Exemplar hat eine offene Forderung');
+		expect(bestaetigungStore.anfrage?.aktion).toBe('Erneut versuchen');
+		expect(k.getByRole('dialog', { name: 'Endgültig löschen?' })).toBeTruthy();
+		expect(onEndgueltigLoeschen).toHaveBeenCalledWith(['e-1']);
+		bestaetigungStore.antworten(null);
 	});
 
 	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {

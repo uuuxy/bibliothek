@@ -107,23 +107,22 @@ export function erzeugePapierkorb(onRestoreSuccess = () => {}) {
 			}
 		},
 
-		/** @param {string} id */
+		/**
+		 * Liefert den Grund, wenn es scheiterte, sonst ''; den nennt die Rückfrage, solange sie
+		 * offen ist (Papierkorb).
+		 * @param {string} id
+		 */
 		async endgueltigLoeschen(id) {
 			loeschtGerade = true;
 			try {
 				const res = await apiFetch(`/api/schueler/deleted/${id}`, { method: 'DELETE' });
-				if (res.ok) {
-					snackbars.addToast('Schüler endgültig gelöscht', 'success');
-					await this.laden();
-				} else {
-					snackbars.addToast(
-						await leseApiFehler(res, 'Endgültiges Löschen fehlgeschlagen'),
-						'error'
-					);
-				}
+				if (!res.ok) return await leseApiFehler(res, 'Endgültiges Löschen fehlgeschlagen');
+				snackbars.addToast('Schüler endgültig gelöscht', 'success');
+				await this.laden();
+				return '';
 			} catch (err) {
-				snackbars.addToast('Netzwerkfehler beim endgültigen Löschen', 'error');
 				console.error(err);
+				return 'Netzwerkfehler beim endgültigen Löschen';
 			} finally {
 				loeschtGerade = false;
 			}

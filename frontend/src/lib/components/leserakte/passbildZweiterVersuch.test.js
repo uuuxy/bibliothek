@@ -10,10 +10,11 @@ import { apiClient } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
 import WebcamAufnahme from './WebcamAufnahme.svelte';
 
-// Scheitert das Speichern des Passbilds, holt „Erneut versuchen" eine zweite Kamera. Die erste muss
-// davor angehalten sein: Sonst liefe sie weiter, auch nach dem Schließen des Dialogs, in Chromium,
-// Firefox und WebKit.
-describe('Passbild: der zweite Versuch nach einem gescheiterten Speichern', () => {
+// Scheitert die Aufnahme selbst, holt „Erneut versuchen" eine zweite Kamera. Die erste muss davor
+// angehalten sein: Sonst liefe sie weiter, auch nach dem Schließen des Dialogs, in Chromium,
+// Firefox und WebKit. Ein gescheitertes Speichern nennt dagegen ein eigener Dialog, und die Kamera
+// läuft weiter (WebcamAufnahme.test.js).
+describe('Passbild: der zweite Versuch nach einer gescheiterten Aufnahme', () => {
 	/** @type {{ stop: import('vitest').Mock }[]} */
 	let spuren;
 	/** @type {import('vitest').Mock} */
@@ -52,9 +53,12 @@ describe('Passbild: der zweite Versuch nach einem gescheiterten Speichern', () =
 	}
 
 	it('hält die erste Kamera an, bevor es die zweite holt', async () => {
-		vi.mocked(apiClient.post)
-			.mockRejectedValueOnce(new Error('Keine Verbindung zum Server'))
-			.mockResolvedValueOnce(serverAntwort(200, { url: '/api/schueler/s1/photo' }));
+		vi.mocked(HTMLCanvasElement.prototype.toDataURL).mockImplementationOnce(() => {
+			throw new Error('Zeichenfläche verloren');
+		});
+		vi.mocked(apiClient.post).mockResolvedValueOnce(
+			serverAntwort(200, { url: '/api/schueler/s1/photo' })
+		);
 		const onCapture = vi.fn();
 		const { unmount } = render(WebcamAufnahme, {
 			props: { leserKennung: 's1', onCapture, onClose: vi.fn() }
@@ -64,7 +68,7 @@ describe('Passbild: der zweite Versuch nach einem gescheiterten Speichern', () =
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Foto aufnehmen' }));
 		await vi.advanceTimersByTimeAsync(50);
-		expect(screen.getByText('Aufnahme fehlgeschlagen: Keine Verbindung zum Server')).toBeTruthy();
+		expect(screen.getByText('Aufnahme fehlgeschlagen: Zeichenfläche verloren')).toBeTruthy();
 		expect(spuren[0].stop, 'hinter der Meldung läuft die Kamera weiter').toHaveBeenCalled();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
