@@ -916,28 +916,28 @@
 		"bild": {
 			"name": "k-edaten",
 			"b": 708,
-			"h": 733
+			"h": 673
 		},
 		"stellen": {
 			"Listenimport nach ISBN und Stückzahl": {
 				"x": 0.56,
-				"y": 24.16,
+				"y": 26.32,
 				"b": 98.87,
-				"h": 2.73,
+				"h": 2.97,
 				"ecke": "rechts"
 			},
 			"Katalog als CSV herunterladen": {
 				"x": 0.56,
-				"y": 69.28,
+				"y": 66.54,
 				"b": 38.36,
-				"h": 5.46,
+				"h": 5.95,
 				"ecke": "rechts"
 			},
 			"Offline-Sicherungen einspielen": {
 				"x": 0.56,
-				"y": 83.62,
+				"y": 82.16,
 				"b": 98.87,
-				"h": 3.28,
+				"h": 3.57,
 				"ecke": "rechts"
 			}
 		}
@@ -1159,28 +1159,28 @@
 		"bild": {
 			"name": "k-elusd",
 			"b": 708,
-			"h": 1361
+			"h": 1281
 		},
 		"stellen": {
 			"LUSD-Import": {
 				"x": 0.56,
-				"y": 6.61,
+				"y": 7.03,
 				"b": 94.92,
-				"h": 1.76,
+				"h": 1.87,
 				"ecke": "rechts"
 			},
 			"Schuljahreswechsel": {
 				"x": 0.56,
-				"y": 39.02,
+				"y": 39.89,
 				"b": 94.92,
-				"h": 1.76,
+				"h": 1.87,
 				"ecke": "rechts"
 			},
 			"Sommerferien": {
 				"x": 0.56,
-				"y": 54.37,
+				"y": 53.08,
 				"b": 98.87,
-				"h": 45.33,
+				"h": 46.6,
 				"ecke": "rechts"
 			}
 		}
@@ -1606,21 +1606,21 @@
 		"bild": {
 			"name": "k-haendler",
 			"b": 1000,
-			"h": 904
+			"h": 884
 		},
 		"stellen": {
 			"Bestellung jetzt bestätigen": {
 				"x": 19.6,
-				"y": 89.6,
+				"y": 89.36,
 				"b": 20.36,
-				"h": 4.43,
+				"h": 4.53,
 				"ecke": "rechts"
 			},
 			"Kleine Etiketten auf A4-Bogen, Große Lernmittel-Etiketten, 4 je A4-Blatt": {
 				"x": 19.6,
-				"y": 63.92,
+				"y": 65.37,
 				"b": 52.37,
-				"h": 4.43,
+				"h": 4.53,
 				"ecke": "rechts"
 			}
 		}
