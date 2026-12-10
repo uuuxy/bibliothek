@@ -84,20 +84,22 @@ test('Eine Meldung rückt über die Auswahlleiste, die unten am Rand klebt', asy
 		// wo die Meldung ohne sie stünde.
 		expect(720 - (l.y + l.height), 'Die Leiste klebt nicht unten.').toBeCloseTo(40, 0);
 
-		// Der Server lehnt ab; die Markierung und mit ihr die Leiste bleiben stehen.
-		await page.route('**/api/exemplare/standort', (route) =>
-			route.fulfill({
-				status: 409,
-				contentType: 'application/json',
-				body: JSON.stringify({ error: 'Probe: Standort abgelehnt.' })
-			})
+		// Der Server lehnt das Löschen ab; die Markierung und mit ihr die Leiste bleiben stehen, die
+		// Meldung kommt als Snackbar. Eine Ablehnung in einem Dialog nennt dagegen ein eigener Dialog.
+		await page.route('**/api/buecher/exemplare/*', (route) =>
+			route.request().method() === 'DELETE'
+				? route.fulfill({
+						status: 409,
+						contentType: 'application/json',
+						body: JSON.stringify({ error: 'Probe: Löschen abgelehnt.' })
+					})
+				: route.fallback()
 		);
-		await leiste.getByRole('button', { name: 'Standort ändern' }).click();
-		const dialog = page.getByRole('dialog', { name: 'Standort ändern' });
-		await dialog.getByLabel('Standort', { exact: true }).fill('Probe');
-		await dialog.getByRole('button', { name: 'Standort ändern' }).click();
+		await leiste.getByRole('button', { name: 'Löschen' }).click();
+		const frage = page.getByRole('dialog', { name: `Exemplar B-mu-${s}-1 löschen?` });
+		await frage.getByRole('button', { name: 'Löschen' }).click();
 
-		const meldung = page.getByRole('alert').filter({ hasText: 'Probe: Standort abgelehnt.' });
+		const meldung = page.getByRole('alert').filter({ hasText: 'Probe: Löschen abgelehnt.' });
 		await expect(meldung).toBeVisible();
 		await expect
 			.poll(async () => {
