@@ -49,7 +49,7 @@
 				class="text-on-surface-variant transition-transform {offen ? '' : '-rotate-90'}"
 			/>
 			<span class="inline-flex min-w-26 shrink-0">
-				<StatusChip text={anzahlText(fach.gesamt, 'Exemplar', 'Exemplare')} />
+				<StatusChip ton="tonal" text={anzahlText(fach.gesamt, 'Exemplar', 'Exemplare')} />
 			</span>
 			<span class="truncate text-base font-medium text-on-surface">{name}</span>
 			<span class="shrink-0 text-sm tabular-nums text-on-surface-variant">

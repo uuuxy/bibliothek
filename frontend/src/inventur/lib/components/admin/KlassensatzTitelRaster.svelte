@@ -110,7 +110,7 @@
 				     unbekannt, und die Karte trägt keine Marke dafür. -->
 				<div class="flex flex-wrap gap-1.5 items-start">
 					{#if book.subject}
-						<StatusChip text={book.subject} />
+						<StatusChip ton="tonal" text={book.subject} />
 					{/if}
 					{#if jahrgang}
 						<StatusChip text="Jg. {jahrgang}" />

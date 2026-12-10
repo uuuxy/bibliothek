@@ -31,6 +31,17 @@ describe('Klassenzuweisung: die Marke für den Jahrgang', () => {
 		expect(spanne).toContain('Jg. 7–10');
 	});
 
+	it('steht neutral neben dem Fach, das tonal hervortritt', () => {
+		const { container } = render(KlassensatzTitelRaster, {
+			titelListe: [buch({ jahrgangVon: 7, jahrgangBis: 7 })]
+		});
+		const marken = [...container.querySelectorAll('button [data-chip]')];
+		const marke = (/** @type {string} */ text) =>
+			marken.find((m) => m.textContent?.includes(text))?.className;
+		expect(marke('Biologie')).toContain('bg-secondary-container');
+		expect(marke('Jg. 7')).toContain('bg-surface-container');
+	});
+
 	it('trägt ohne „von … bis" keine Marke', () => {
 		const [karte] = karten([buch({ jahrgangVon: 0, jahrgangBis: 0 })]);
 		expect(karte).toContain('Natura');

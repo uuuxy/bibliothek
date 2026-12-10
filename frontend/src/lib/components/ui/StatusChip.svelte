@@ -30,6 +30,9 @@
 		erfolg: 'bg-success-container text-on-success-container',
 		warten: 'bg-warning-container text-on-warning-container',
 		neutral: 'bg-surface-container text-on-surface-variant',
+		// Hebt eine Angabe ohne Zustand hervor (Zähler im Kopf einer Gruppe, Fach im Titelraster),
+		// in der Farbe des tonalen Knopfs (M3 Buttons: „Tonal buttons use the secondary color mapping“).
+		tonal: 'bg-secondary-container text-on-secondary-container',
 		// Etwas stimmt nicht (Meldung, Bestand reicht nicht).
 		fehler: 'bg-error-container text-on-error-container'
 	};
