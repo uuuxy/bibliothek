@@ -281,6 +281,9 @@ describe('Zählung der Scans', () => {
 
 	beforeEach(async () => {
 		vi.clearAllMocks();
+		// clearAllMocks lässt die Antwort des vorigen Tests stehen; in gemischter Reihenfolge wäre das
+		// auch einer, der nie antwortet.
+		vi.mocked(ladeOffeneSessions).mockResolvedValue([]);
 		const echt = /** @type {any} */ (await vi.importActual('./inventurApi.js'));
 		vi.mocked(deuteScanErgebnis).mockImplementation(echt.deuteScanErgebnis);
 	});
