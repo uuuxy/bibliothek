@@ -177,4 +177,44 @@ describe('Ausweis-Designer: der Rahmen in der Form des Bildes', () => {
 			})
 		);
 	});
+
+	it('ohne den Haken sind Breite und Höhe frei, mit ihm liegt der Rahmen wieder eng', async () => {
+		const [kennung] = fuegeZweiBilderHinzu();
+		const bild = /** @type {any} */ (idStore.front.elements.find((e) => e.id === kennung));
+		const ansicht = render(Eigenschaften, { gewaehlteKennung: kennung, side: 'front' });
+		const haken = /** @type {HTMLInputElement} */ (
+			ansicht.getByLabelText('Proportionale Skalierung')
+		);
+		expect(haken.checked).toBe(true);
+
+		await fireEvent.click(haken);
+		expect(bild).toMatchObject({ proportional: false, stretch: true });
+		await fireEvent.input(ansicht.getByLabelText('Höhe'), { target: { value: '8' } });
+		expect([bild.width, bild.height]).toEqual([20, 8]);
+
+		await fireEvent.click(haken);
+		await waitFor(() =>
+			expect(bild).toMatchObject({ x: 10, y: 11.5, width: 20, height: 5, proportional: true })
+		);
+		expect('stretch' in bild).toBe(false);
+	});
+
+	it('ohne den Haken füllt auch ein getauschtes Bild den Rahmen', async () => {
+		const [kennung] = fuegeZweiBilderHinzu();
+		const bild = /** @type {any} */ (idStore.front.elements.find((e) => e.id === kennung));
+		Object.assign(bild, { proportional: false, stretch: true });
+		const ansicht = render(Eigenschaften, { gewaehlteKennung: kennung, side: 'front' });
+		const haken = /** @type {HTMLInputElement} */ (
+			ansicht.getByLabelText('Proportionale Skalierung')
+		);
+		expect(haken.checked).toBe(false);
+		const feld = /** @type {HTMLInputElement} */ (
+			ansicht.container.querySelector('input[type="file"]')
+		);
+		await fireEvent.change(feld, { target: { files: [datei()] } });
+		await waitFor(() => expect(bild.content).toMatch(/^data:image\/png/));
+		// Das Bild meldet seine Maße erst danach.
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(bild).toMatchObject({ x: 10, y: 10, width: 20, height: 10, stretch: true });
+	});
 });

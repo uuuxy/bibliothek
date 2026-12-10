@@ -126,6 +126,29 @@ describe('Kartenseite: leere Bildfelder', () => {
 	});
 });
 
+describe('Kartenseite: Bild im Rahmen', () => {
+	it('ein Bild ohne den Haken „Proportionale Skalierung“ füllt seinen Rahmen, die übrigen nicht', () => {
+		idStore.front.elements[0].content = 'data:image/png;base64,AAAA';
+		idStore.front.elements.push({
+			...idStore.front.elements[0],
+			id: 'band',
+			type: 'image',
+			content: 'data:image/png;base64,BBBB',
+			proportional: false,
+			stretch: true
+		});
+
+		const { container } = render(Kartenseite, {
+			props: { side: 'front', leser: SCHUELER_OHNE_FOTO, barcodeType: 'code39' }
+		});
+
+		const klassen = (/** @type {string} */ ende) =>
+			container.querySelector(`img[src$="${ende}"]`)?.classList;
+		expect(klassen('AAAA')?.contains('object-contain')).toBe(true);
+		expect(klassen('BBBB')?.contains('object-fill')).toBe(true);
+	});
+});
+
 // Auf dem Papier war die Barcode-Höhe fest (8 mm, QR 11 mm),
 // während die Leinwand das Bild ins Element skalierte. Wer das Element im Designer höher
 // zog, sah es auf dem Bildschirm größer und auf dem Ausweis unverändert. Jetzt füllt das

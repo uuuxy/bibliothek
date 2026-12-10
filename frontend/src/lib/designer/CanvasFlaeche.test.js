@@ -234,6 +234,22 @@ describe('CanvasFlaeche: die Karte als Grenze', () => {
 		Object.defineProperty(img, 'naturalHeight', { value: 100 });
 		zieheAn(ziel, 0);
 		expect(gezeichnet).toMatchObject({ x: 10, y: 12.5, width: 20, height: 5, proportional: true });
+		expect(img.classList.contains('object-contain')).toBe(true);
+		vi.restoreAllMocks();
+	});
+
+	it('ein Bild ohne Haken behält beim ersten Griff seinen Rahmen und füllt ihn', () => {
+		const bild = { ...text({ x: 10, y: 10, width: 20, height: 10 }), type: 'image', stretch: true };
+		const { container, ziel, gezeichnet } = greife(
+			{ ...bild, content: 'data:image/png;base64,AA==' },
+			'[data-ausweis-vorschau] [role="presentation"]'
+		);
+		const img = /** @type {HTMLImageElement} */ (container.querySelector('img'));
+		Object.defineProperty(img, 'naturalWidth', { value: 400 });
+		Object.defineProperty(img, 'naturalHeight', { value: 100 });
+		zieheAn(ziel, 0);
+		expect(gezeichnet).toMatchObject({ x: 10, y: 10, width: 20, height: 10, stretch: true });
+		expect(img.classList.contains('object-fill')).toBe(true);
 		vi.restoreAllMocks();
 	});
 });

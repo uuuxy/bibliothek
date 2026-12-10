@@ -50,6 +50,6 @@
 = Zoom: Wie groß du die Karte siehst.
 = Position & Größe: Lage, Breite und Höhe des Elements; es bleibt immer ganz auf der Karte. „Ebene“ legt es nach vorn oder hinten.
 = Fläche: Farbe und runde Ecken.
-= Bild: Tauscht das Bild aus. Der Rahmen liegt immer eng um das Bild und behält dessen Form.
+= Bild: Tauscht das Bild aus. Mit „Proportionale Skalierung“ liegt der Rahmen eng um das Bild und behält dessen Form. Ohne den Haken sind Breite und Höhe frei, und das Bild füllt den Rahmen genau aus, auch verzerrt.
 = Textformatierung: Inhalt, Schriftart, Größe, Farbe, Fett, Linksbündig, Zentriert, Rechtsbündig.
 * Die gestrichelte Linie: Bis dorthin druckt der Kartendrucker sicher. Wird sie rot, sagt der Satz darunter, warum.

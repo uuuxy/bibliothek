@@ -82,7 +82,11 @@
 			class="w-full h-full border border-dashed border-outline-variant bg-surface/50 flex items-center justify-center overflow-hidden rounded-xs"
 		>
 			{#if el.content}
-				<img src={el.content} class="w-full h-full object-contain pointer-events-none" alt="" />
+				<img
+					src={el.content}
+					class="w-full h-full pointer-events-none {el.stretch ? 'object-fill' : 'object-contain'}"
+					alt=""
+				/>
 			{:else}
 				<span class="text-[5px] text-on-surface-variant font-bold pointer-events-none">
 					{el.type === 'logo' ? 'LOGO' : 'BILD'}
