@@ -10,11 +10,12 @@
          (repository.AbgaengerJahr), also gehören beide zusammen.
        - Die Art über die Schüler-Grenze: Ein Schüler bleibt Schüler.
 
-     Die Art steht zuerst: An ihr hängt, welche Felder überhaupt leben, und der Anlege-Dialog
-     fragt ebenfalls zuerst nach ihr (LeserAnlegenDialog.svelte). Die LUSD-ID steht bei den
+     Die Art steht zuerst: An ihr hängt, welche Felder überhaupt leben. Die LUSD-ID steht bei den
      Schuldaten, nicht bei den persönlichen Daten: Sie ist keine Angabe über die Person,
      sondern die Kennung der Schulverwaltung. Die Ausweisnummer steht als Letztes im
-     Abschnitt, denn bei einem Kollegen ist sie das einzige bediente Feld. -->
+     Abschnitt, denn bei einem Kollegen ist sie das einzige bediente Feld. Beim Anlegen (`neu`,
+     LeserBearbeiten ohne Leser) ist jede Art wählbar; LUSD-ID und Abgangsjahr folgen danach,
+     die Ausweisnummer vergibt der Server, wenn sie leer bleibt. -->
 <script>
 	import Feld from '../ui/Feld.svelte';
 	import Datumsfeld from '../ui/Datumsfeld.svelte';
@@ -24,21 +25,23 @@
 	import LeserArtWahl from './LeserArtWahl.svelte';
 	import LeserKontaktFelder from './LeserKontaktFelder.svelte';
 	import { istKollegium, LESER_ARTEN } from './leserArt.js';
-	import { klassenLadefehler } from './klassenVorschlaege.svelte.js';
+	import { klassenLadefehler, klassenPlatzhalter } from './klassenVorschlaege.svelte.js';
 
 	/**
-	 * `eingaben` ist der $state-Proxy aus useLeserakteFormular und wird hier direkt an den
-	 * Feldern gebunden — kein $bindable: Gebunden werden die EIGENSCHAFTEN des Objekts,
-	 * das Objekt selbst wird nie ersetzt. Ein $bindable verlangte vom Aufrufer ein
-	 * `bind:`, und dort ist eingaben ein `const` aus der Hook-Destrukturierung.
-	 * @type {{ eingaben: any, klassen?: string[], klassenFehler?: string, lusdVerknuepft?: boolean, kontoVorhanden?: boolean }}
+	 * `eingaben` ist der $state-Proxy aus useLeserakteFormular; gebunden werden seine Eigenschaften,
+	 * deshalb kein $bindable (das verlangte beim Aufrufer ein `bind:` an einem `const`).
+	 * `fehler`: der Satz je Feld unter dem Schlüssel der Anfrage; er ersetzt den Hilfetext
+	 * (M3 Text fields: „replace supporting text with error text“).
+	 * @type {{ eingaben: any, klassen?: string[], klassenFehler?: string, lusdVerknuepft?: boolean, kontoVorhanden?: boolean, neu?: boolean, fehler?: Record<string, string> }}
 	 */
 	let {
 		eingaben,
 		klassen = [],
 		klassenFehler = '',
 		lusdVerknuepft = false,
-		kontoVorhanden = false
+		kontoVorhanden = false,
+		neu = false,
+		fehler = {}
 	} = $props();
 
 	// Auswählen statt tippen: Ein Tippfehler legte sonst eine Klasse an, die es an der Schule
@@ -54,9 +57,10 @@
 	const kollege = $derived(istKollegium({ art: eingaben.art }));
 
 	// Die Grenze verläuft in BEIDE Richtungen: Wer Schüler ist, kann nur Schüler bleiben;
-	// wer keiner ist, wird keiner. Gesperrt ist deshalb immer die jeweils andere Seite.
+	// wer keiner ist, wird keiner. Gesperrt ist deshalb immer die jeweils andere Seite; beim
+	// Anlegen ist noch nichts entschieden.
 	const gesperrteArten = $derived(
-		kollege ? ['schueler'] : LESER_ARTEN.filter((a) => a !== 'schueler')
+		neu ? [] : kollege ? ['schueler'] : LESER_ARTEN.filter((a) => a !== 'schueler')
 	);
 
 	// Der Stern markiert, was der Server verlangt — und er hängt an der ART, wie die
@@ -81,21 +85,39 @@
 				id="art"
 				bind:art={eingaben.art}
 				gesperrt={gesperrteArten}
-				hint={kollege
-					? 'Innerhalb des Kollegiums wechselbar. Ein Schüler kommt aus der LUSD, dorthin führt kein Weg.'
-					: 'Ein Schüler kommt aus der LUSD und bleibt Schüler'}
+				hint={neu
+					? undefined
+					: kollege
+						? 'Innerhalb des Kollegiums wechselbar. Ein Schüler kommt aus der LUSD, dorthin führt kein Weg.'
+						: 'Ein Schüler kommt aus der LUSD und bleibt Schüler'}
 			/>
 		</div>
 
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-			<Feld id="vorname" etikett="Vorname" aria-required="true" bind:value={eingaben.vorname} />
-			<Feld id="nachname" etikett="Nachname" aria-required="true" bind:value={eingaben.nachname} />
+			<Feld
+				id="vorname"
+				etikett="Vorname"
+				aria-required="true"
+				bind:value={eingaben.vorname}
+				ungueltig={!!fehler.vorname}
+				hint={fehler.vorname}
+			/>
+			<Feld
+				id="nachname"
+				etikett="Nachname"
+				aria-required="true"
+				bind:value={eingaben.nachname}
+				ungueltig={!!fehler.nachname}
+				hint={fehler.nachname}
+			/>
 			<Datumsfeld
 				id="geburtsdatum"
 				etikett="Geburtsdatum"
 				aria-required={pflicht}
 				bind:value={eingaben.geburtsdatum}
-				hint={kollege ? undefined : 'Der Schlüssel, an dem der LUSD-Import wiedererkennt'}
+				ungueltig={!!fehler.geburtsdatum}
+				hint={fehler.geburtsdatum ||
+					(kollege ? '' : 'Der Schlüssel, an dem der LUSD-Import wiedererkennt')}
 			/>
 		</div>
 	</section>
@@ -114,15 +136,22 @@
 					id="klasse"
 					bind:value={eingaben.klasse}
 					options={klassenOptionen}
-					placeholder="Klasse wählen"
+					placeholder={klassenPlatzhalter(klassenOptionen.length, klassenFehler)}
 					disabled={kollege}
 					aria-required={pflicht}
+					aria-invalid={!!fehler.klasse || undefined}
 				/>
-				{#if kollege}
+				{#if fehler.klasse}
+					<span role="alert" class="text-xs text-error">{fehler.klasse}</span>
+				{:else if kollege}
 					<span class="text-xs text-on-surface-variant">Nur ein Schüler hat eine Klasse</span>
 				{:else if klassenFehler}
 					<!-- Zur Wahl steht dann nur die eigene Klasse; der Fehlertext sagt, warum. -->
 					<span role="alert" class="text-xs text-error">{klassenLadefehler(klassenFehler)}</span>
+				{:else if !klassenOptionen.length}
+					<span class="text-xs text-on-surface-variant">
+						Die Klassen kommen mit dem LUSD-Abgleich
+					</span>
 				{/if}
 			</div>
 			<Feld
@@ -130,8 +159,8 @@
 				etikett="Abgangsjahr"
 				type="number"
 				bind:value={eingaben.abgaenger_jahr}
-				disabled={kollege}
-				hint={kollege ? 'Gehört zur Klasse' : undefined}
+				disabled={kollege || neu}
+				hint={kollege ? 'Gehört zur Klasse' : neu ? 'Ergibt sich aus der Klasse' : undefined}
 			/>
 			<!-- Die LUSD-ID ist beim Schüler kontrolliert nachtragbar: nur setzbar, solange sie
 		     leer ist (Waise adoptieren). Ist sie gesetzt, bleibt sie schreibgeschützt — der
@@ -141,19 +170,23 @@
 				etikett="LUSD-ID"
 				bind:value={eingaben.lusd_id}
 				feld="font-mono"
-				disabled={kollege || lusdVerknuepft}
+				disabled={kollege || lusdVerknuepft || neu}
 				hint={kollege
 					? 'Durch die LUSD kommen nur Schüler'
-					: lusdVerknuepft
-						? 'Bereits mit der LUSD verknüpft, Änderung nur über den Import'
-						: 'Nachtragbar: verknüpft diesen Schüler mit der LUSD'}
+					: neu
+						? 'Nach dem Anlegen nachtragbar'
+						: lusdVerknuepft
+							? 'Bereits mit der LUSD verknüpft, Änderung nur über den Import'
+							: 'Nachtragbar: verknüpft diesen Schüler mit der LUSD'}
 			/>
 			<Feld
 				id="barcode"
 				etikett="Ausweisnummer"
-				aria-required={pflicht}
+				aria-required={neu ? undefined : pflicht}
 				bind:value={eingaben.barcode_id}
 				feld="font-mono"
+				ungueltig={!!fehler.barcode_id}
+				hint={fehler.barcode_id || (neu ? 'Wird automatisch vergeben, wenn leer' : undefined)}
 			/>
 
 			<!-- Kein Status-Dropdown: „status" ist ein abgeleiteter Lesewert
@@ -164,4 +197,4 @@
 	</section>
 </div>
 
-<LeserKontaktFelder {eingaben} {kontoVorhanden} />
+<LeserKontaktFelder {eingaben} {kontoVorhanden} {fehler} />

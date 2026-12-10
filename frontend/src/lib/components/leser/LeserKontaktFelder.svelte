@@ -26,8 +26,9 @@
 	import Abschnitt from '../ui/Abschnitt.svelte';
 	import { istKollegium, artMitKonto } from './leserArt.js';
 
-	/** @type {{ eingaben: any, kontoVorhanden?: boolean }} */
-	let { eingaben, kontoVorhanden = false } = $props();
+	// `fehler`: der Satz je Feld wie in LeserakteFelder; beim Anlegen trifft er hier die Schul-E-Mail.
+	/** @type {{ eingaben: any, kontoVorhanden?: boolean, fehler?: Record<string, string> }} */
+	let { eingaben, kontoVorhanden = false, fehler = {} } = $props();
 
 	const kollege = $derived(istKollegium({ art: eingaben.art }));
 	// Nachtragbar ist die Adresse nur, wo ein Zugang zur Art gehört und noch keiner besteht.
@@ -84,13 +85,15 @@
 			placeholder={nachtragbar ? 'vorname.nachname@schule.de' : ''}
 			disabled={!nachtragbar && !(kollege && kontoVorhanden)}
 			readonly={kollege && kontoVorhanden}
-			hint={!kollege
-				? 'Ein Schüler hat keinen Zugang'
-				: kontoVorhanden
-					? 'Der Zugang besteht. Die Adresse ist die Anmeldung selbst, geändert wird sie in der Benutzerverwaltung.'
-					: nachtragbar
-						? 'Damit entsteht der Zugang zu „Mein Portal“. Meldet sich die Person später selbst an, findet die Anmeldung diesen Eintrag statt einen zweiten anzulegen.'
-						: 'Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“'}
+			ungueltig={!!fehler.email}
+			hint={fehler.email ||
+				(!kollege
+					? 'Ein Schüler hat keinen Zugang'
+					: kontoVorhanden
+						? 'Der Zugang besteht. Die Adresse ist die Anmeldung selbst, geändert wird sie in der Benutzerverwaltung.'
+						: nachtragbar
+							? 'Damit entsteht der Zugang zu „Mein Portal“. Meldet sich die Person später selbst an, findet die Anmeldung diesen Eintrag statt einen zweiten anzulegen.'
+							: 'Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“')}
 		/>
 		<Feld
 			id="eltern_email"

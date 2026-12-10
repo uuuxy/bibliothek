@@ -3,7 +3,7 @@
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Leserakte from '../leserakte/Leserakte.svelte';
 	import { ladeAkteBeiAenderung } from '../leserakte/leserakteLive.js';
-	import LeserAnlegenDialog from './LeserAnlegenDialog.svelte';
+	import LeserBearbeiten from '../leserakte/LeserBearbeiten.svelte';
 	import EhemaligeListe from './EhemaligeListe.svelte';
 	import AktiveLeserListe from './AktiveLeserListe.svelte';
 	import Papierkorb from './Papierkorb.svelte';
@@ -14,7 +14,6 @@
 	import AusweisStapeldruck from './AusweisStapeldruck.svelte';
 	import { erzeugeAusweisdruck, mitAusweisnummer } from './ausweisdruck.svelte.js';
 	import { erzeugeSchuelerSuche } from './schuelerSuche.svelte.js';
-	import { erzeugeKlassenVorschlaege } from './klassenVorschlaege.svelte.js';
 	import { erzeugeLeserAuswahl } from './leserAuswahl.svelte.js';
 	import Reiter from '../ui/Reiter.svelte';
 	import { authStore } from '../../stores/authStore.svelte.js';
@@ -41,9 +40,9 @@
 		)
 	);
 
-	// Die Klassen des Anlegen-Dialogs (eigene Datei, Größen-Ratsche).
-	const klassen = erzeugeKlassenVorschlaege();
-	let anlegenOffen = $state(false);
+	// „Leser anlegen“ öffnet die Seite „Stammdaten bearbeiten“ leer (LeserBearbeiten ohne Leser);
+	// nach dem Speichern steht die Akte des neuen Lesers da.
+	let neuerLeser = $state(false);
 
 	// Markierung für den Ausweis-Stapeldruck (leserAuswahl.svelte.js, Größen-Ratsche).
 	const gewaehlt = erzeugeLeserAuswahl(() => suche.schueler);
@@ -60,13 +59,6 @@
 	// Ausweiskarten oder Klebeetiketten — die Entscheidung steht im zentral
 	// gespeicherten Design, die Wege dahinter sind grundverschieden (ausweisdruck.svelte.js).
 	const druck = erzeugeAusweisdruck();
-
-	function beiLeserAngelegt() {
-		suche.lade();
-		klassen.lade(); // Klassenliste aktualisieren
-	}
-
-	onMount(klassen.lade);
 
 	// Reiter nach Absicht (siehe Leserakte): Wer hier selbst gesucht hat, will
 	// Stammdaten — Elternkontakt, Adressabgleich, Abgangsjahr. Wer aus Mahnwesen oder
@@ -87,7 +79,19 @@
 </script>
 
 <div class="w-full h-full flex flex-col text-on-surface">
-	{#if geoeffneterLeser}
+	{#if neuerLeser}
+		<div class="animate-fade-in flex-1 overflow-y-auto">
+			<LeserBearbeiten
+				leser={null}
+				onClose={() => (neuerLeser = false)}
+				onSave={(id) => {
+					neuerLeser = false;
+					profilReiter = 'stammdaten';
+					geoeffneterLeser = { id };
+				}}
+			/>
+		</div>
+	{:else if geoeffneterLeser}
 		<div class="animate-fade-in flex-1 overflow-y-auto">
 			<Leserakte
 				bind:this={leserakte}
@@ -123,12 +127,7 @@
 						suchend={suche.suchend}
 						gekuerzt={suche.gekuerzt}
 						onsearch={gewaehlt.leereUnd(suche.angestossen)}
-						oncreate={() => {
-							// Frisch laden: Die Liste ist die einzige Wahl, und ein Abruf, der beim
-							// Öffnen der Leserdatei scheiterte, bliebe sonst bis zum Neuladen stehen.
-							klassen.lade();
-							anlegenOffen = true;
-						}}
+						oncreate={() => (neuerLeser = true)}
 					/>
 
 					<div class="mt-6">
@@ -171,24 +170,13 @@
 				<div class="w-full animate-fade-in space-y-6">
 					<Papierkorb
 						darfEndgueltigLoeschen={rechte.endgueltigLoeschen}
-						onRestoreSuccess={() => {
-							suche.lade();
-							klassen.lade();
-						}}
+						onRestoreSuccess={() => suche.lade()}
 					/>
 				</div>
 			{/if}
 		</Seitenrahmen>
 	{/if}
 </div>
-
-<LeserAnlegenDialog
-	open={anlegenOffen}
-	klassen={klassen.liste}
-	klassenFehler={klassen.ladefehler}
-	onclose={() => (anlegenOffen = false)}
-	onsuccess={beiLeserAngelegt}
-/>
 
 <!-- Außerhalb des .no-print-Wrappers, sonst blendet die Druck-CSS die Fläche aus (wie die
      Ausweiskarte im Profil). Nur mit Markierung, sonst hinge ein unsichtbarer Kartensatz im DOM;

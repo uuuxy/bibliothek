@@ -18,7 +18,7 @@ import (
 // Die Art eines Lesers (Migration 123) über die Akte ändern — und die eine Grenze, die
 // dabei zu halten ist.
 //
-// Die Art steht in der Datenbank, im Anlege-Dialog und in der Akte; kennte der PATCH sie
+// Die Art steht in der Datenbank, beim Anlegen und in der Akte; kennte der PATCH sie
 // nicht, ließe sie sich nirgends berichtigen, und ein Kollege, der als Lehrkraft angelegt
 // wurde und in Wahrheit LiV ist, bliebe es für immer.
 //

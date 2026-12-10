@@ -11,22 +11,24 @@
 ## Leser anlegen: Schüler | Leserdatei › Leser anlegen | view_students+create_students
 ~ neuer Schüler, aufnehmen
 @ karte leseranlegen
-1. Klick auf „Leser anlegen“. Die „Art des Lesers“ steht schon auf Schüler.
-2. Füll die Felder aus und klick auf „Speichern“.
+1. Klick auf „Leser anlegen“. Die Seite „Schüler anlegen“ öffnet sich, die „Art des Lesers“ steht schon auf Schüler.
+2. Füll die Felder aus und klick oben rechts auf „Speichern“. Danach siehst du die Akte des neuen Schülers.
 = Art des Lesers: Schüler.
 = Vorname, Nachname: Pflicht.
 = Geburtsdatum: Pflicht. Daran erkennt der LUSD-Import den Schüler wieder.
-= Klasse: Pflicht.
+= Klasse: Pflicht. Das Abgangsjahr ergibt sich aus der Klasse.
 = Ausweisnummer: Leer lassen, dann vergibt das Programm eine.
+* Anschrift, Eltern E-Mail, Telefon und Bemerkung stehen darunter bei den Kontaktdaten und werden gleich mitgespeichert.
+* Die LUSD-ID trägst du nach dem Anlegen in der Akte nach.
 ! Diese Person gibt es bereits: Such sie in der Leserdatei.
 ## Leser anlegen: Kollegium | Leserdatei › Leser anlegen | view_students+create_students
 ~ neue Lehrkraft, LiV, Praktikum, Sekretariat, U-plus, Fachbereich
 @ karte kollegiumanlegen
-1. Klick auf „Leser anlegen“ und wähl bei „Art des Lesers“: Lehrkraft, LiV, Praktikum, Sekretariat, U-plus oder Fachbereich.
-2. Füll die Felder aus und klick auf „Speichern“.
+1. Klick auf „Leser anlegen“ und wähl bei „Art des Lesers“: Lehrkraft, LiV, Praktikum, Sekretariat, U-plus oder Fachbereich. Die Überschrift nennt die gewählte Art.
+2. Füll die Felder aus und klick oben rechts auf „Speichern“. Danach siehst du die Akte der neuen Person.
 = Vorname, Nachname: Pflicht.
-= Schul-E-Mail: Pflicht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
 = Ausweisnummer: Leer lassen, dann vergibt das Programm eine.
+= Schul-E-Mail: Pflicht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
 * Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“.
 * Eine Rolle bekommt die Person hier nicht, die vergibt man unter Benutzer & Rechte.
 ## Akte: Kopf | Leserdatei › Name anklicken | view_students

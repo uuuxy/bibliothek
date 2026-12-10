@@ -23,20 +23,19 @@
 	 * Schüler, ein Kollege wird keiner.
 	 * Dieselbe Grenze hält der Server (pruefeUndSetzeArt) — hier steht sie, damit niemand
 	 * erst auf Speichern drücken muss, um es zu erfahren.
-	 * `id` wie bei ui/Feld: Die Akte gibt eine feste (ihre Felder heißen alle fest), der
-	 * Anlegen-Dialog nicht — dann vergibt Svelte eine.
-	 * @type {{ art: string, disabled?: boolean, gesperrt?: string[], hint?: string, class?: string, id?: string }}
+	 * `id` wie bei ui/Feld: Die Akte gibt eine feste (ihre Felder heißen alle fest); fehlt sie,
+	 * vergibt Svelte eine.
+	 * @type {{ art: string, gesperrt?: string[], hint?: string, class?: string, id?: string }}
 	 */
 	let {
 		art = $bindable(),
-		disabled = false,
 		gesperrt = [],
 		hint = '',
 		class: className = '',
 		id = undefined
 	} = $props();
 
-	// Eine eigene Kennung je Einbau: Akte und Anlegen-Dialog dürfen sich keine teilen.
+	// Eine eigene Kennung je Einbau: Zwei Einbauten dürfen sich keine teilen.
 	const eigen = $props.id();
 	const kennung = $derived(id ?? `${eigen}-art`);
 
@@ -53,7 +52,7 @@
      in einem Raster fluchten. -->
 <div class="row-span-3 grid grid-rows-subgrid gap-y-1.5 {className}">
 	<label for={kennung} class="text-sm font-medium text-on-surface-variant">Art des Lesers</label>
-	<Select id={kennung} bind:value={art} options={optionen} {disabled} />
+	<Select id={kennung} bind:value={art} options={optionen} />
 	{#if hint}
 		<span class="text-xs text-on-surface-variant">{hint}</span>
 	{/if}

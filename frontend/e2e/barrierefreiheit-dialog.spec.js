@@ -22,8 +22,8 @@ test('Dialog: Fokus wandert hinein, kreist darin und kehrt zum Auslöser zurück
 	page
 }) => {
 	await uiLogin(page);
-	await gehZu(page, '/schuelerdatei');
-	const ausloeser = page.getByRole('button', { name: 'Leser anlegen', exact: true });
+	await gehZu(page, '/berechtigungen');
+	const ausloeser = page.getByRole('button', { name: 'Benutzer anlegen', exact: true });
 	await ausloeser.click();
 	await expect(page.getByRole('dialog')).toBeVisible();
 
@@ -48,8 +48,8 @@ test('Dialog: Das Kreuz zeigt seine Blase nur, wenn die Tastatur den Dialog geö
 	page
 }) => {
 	await uiLogin(page);
-	await gehZu(page, '/schuelerdatei');
-	const ausloeser = page.getByRole('button', { name: 'Leser anlegen', exact: true });
+	await gehZu(page, '/berechtigungen');
+	const ausloeser = page.getByRole('button', { name: 'Benutzer anlegen', exact: true });
 	const kreuz = page.getByRole('dialog').getByRole('button', { name: 'Schließen', exact: true });
 	const blase = page.locator('[data-tooltip-blase]');
 

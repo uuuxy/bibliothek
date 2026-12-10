@@ -1,23 +1,23 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu, einstellungsKategorie } from './helpers.js';
 
-// Das Datumsfeld nach M3 (Docked date picker) im echten Browser, im Dialog „Leser anlegen“:
+// Das Datumsfeld nach M3 (Docked date picker) im echten Browser, auf der Seite „Leser anlegen“:
 // Was die Komponententests in jsdom nicht sehen, ist die Lage (der Kalender steht mit
-// position: fixed in einem Dialog mit Schleier), der Fokus nach einem Klick (Safari setzt ihn
-// nicht auf Knöpfe) und Escape zwischen Kalender, Dialog und Router.
+// position: fixed über einer rollenden Fläche), der Fokus nach einem Klick (Safari setzt ihn
+// nicht auf Knöpfe) und Escape zwischen Kalender, Seite und Router.
 
 /** @param {string} iso */
 const deutsch = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 
-test('Datumsfeld im Dialog: Kalender zuoberst im Fenster, Tastatur, Klick, Escape schließt nur ihn', async ({
+test('Datumsfeld auf „Leser anlegen“: Kalender zuoberst im Fenster, Tastatur, Klick, Escape schließt nur ihn', async ({
 	page
 }) => {
 	await uiLogin(page);
 	await gehZu(page, '/schuelerdatei');
 	await page.getByRole('button', { name: 'Leser anlegen', exact: true }).click();
-	const dialog = page.getByRole('dialog').first();
-	const feld = dialog.getByLabel('Geburtsdatum');
-	const knopf = dialog.getByRole('button', { name: 'Kalender öffnen' });
+	const titel = page.getByRole('heading', { name: 'Schüler anlegen' });
+	const feld = page.getByLabel('Geburtsdatum');
+	const knopf = page.getByRole('button', { name: 'Kalender öffnen' });
 	const kalender = page.getByRole('dialog', { name: 'Datum wählen' });
 
 	await knopf.click();
@@ -30,7 +30,7 @@ test('Datumsfeld im Dialog: Kalender zuoberst im Fenster, Tastatur, Klick, Escap
 			imFenster: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth
 		};
 	});
-	expect(lage, 'Der Kalender liegt ganz im Fenster und über dem Dialog').toEqual({
+	expect(lage, 'Der Kalender liegt ganz im Fenster und über der Seite').toEqual({
 		zuoberst: true,
 		imFenster: true
 	});
@@ -49,12 +49,12 @@ test('Datumsfeld im Dialog: Kalender zuoberst im Fenster, Tastatur, Klick, Escap
 	await expect(feld).toHaveValue(deutsch(morgen));
 	await expect(knopf, 'Der Fokus kehrt zum Knopf zurück').toBeFocused();
 
-	// Escape schließt den Kalender, nicht den Dialog, und die Seite bleibt.
+	// Escape schließt den Kalender, nicht die Seite „Leser anlegen“, und die Adresse bleibt.
 	await knopf.click();
 	await expect(kalender).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(kalender).toHaveCount(0);
-	await expect(dialog).toBeVisible();
+	await expect(titel).toBeVisible();
 	await expect(page).toHaveURL(/\/schuelerdatei$/);
 	await expect(feld).toHaveValue(deutsch(morgen));
 
@@ -67,17 +67,17 @@ test('Datumsfeld im Dialog: Kalender zuoberst im Fenster, Tastatur, Klick, Escap
 	await kalender.getByRole('button', { name: 'OK', exact: true }).click();
 	await expect(feld).toHaveValue(deutsch(gewaehlt));
 
-	// Ein Klick neben den Kalender schließt ihn, der Dialog bleibt. Links vom Feld liegt der
-	// Innenabstand des Dialogs, dorthin reicht der Kalender nie; auf halber Höhe, weil die Ecken
-	// rund sind und ein Klick dort den Schleier träfe.
+	// Ein Klick neben den Kalender schließt ihn, die Seite bleibt: rechts neben die Felder auf Höhe
+	// des Kalenders, wo nichts Bedienbares steht. Er öffnet je nach Platz nach oben oder unten.
 	await knopf.click();
 	await expect(kalender).toBeVisible();
-	const flaeche = /** @type {{ x: number, y: number, height: number }} */ (
-		await dialog.boundingBox()
+	const felder = /** @type {{ x: number, width: number }} */ (
+		await page.getByRole('heading', { name: 'Persönliche Daten' }).boundingBox()
 	);
-	await page.mouse.click(flaeche.x + 8, flaeche.y + flaeche.height / 2);
+	const blatt = /** @type {{ y: number, height: number }} */ (await kalender.boundingBox());
+	await page.mouse.click(felder.x + felder.width + 24, blatt.y + blatt.height / 2);
 	await expect(kalender).toHaveCount(0);
-	await expect(dialog).toBeVisible();
+	await expect(titel).toBeVisible();
 	await expect(feld).toHaveValue(deutsch(gewaehlt));
 });
 

@@ -1,61 +1,30 @@
 import { apiClient, leseApiFehler } from '../../apiFetch.js';
-import { istKollegium, artMitKonto } from '../leser/leserArt.js';
+import { nutzlast } from './leserNutzlast.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { nurGeaendertes } from '../../utils/geaendert.js';
 import { mitVereinheitlichterNummer } from '../../utils/scanEinordnen.js';
 
-/**
- * Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-E-Mail gehören dem Schüler, die Schul-Adresse dem
- * Kollegium: Die Felder der anderen Seite gehen nicht mit; auch ein leeres käme als 400 zurück.
- * @param {any} daten Werte der Maske
- * @param {any} leser der geladene Leser
- * @param {boolean} hatKonto
- * @returns {Record<string, unknown>}
- */
-function schulfelder(daten, leser, hatKonto) {
-	const ausweis = { barcode_id: daten.barcode_id };
-	if (istKollegium({ art: daten.art })) {
-		// Ohne Zugang zur Art und ohne Konto ist das Feld verschlossen: Eine davor getippte
-		// Adresse geht nicht mit.
-		return { ...ausweis, email: artMitKonto(daten.art) || hatKonto ? daten.email : '' };
-	}
-	// Das Abgangsjahr geht nicht mit, wenn die Klasse wechselt und niemand es angefasst
-	// hat: Dann leitet der Server es aus der neuen Klasse ab (repository.AbgaengerJahr).
-	const geladenesJahr = leser?.abgaenger_jahr ? String(leser.abgaenger_jahr) : '';
-	const jahrAngefasst = daten.abgaenger_jahr !== geladenesJahr;
-	const klasseGeaendert = daten.klasse !== (leser?.klasse || '');
-
-	/** @type {Record<string, unknown>} */
-	const felder = { ...ausweis, lusd_id: daten.lusd_id, klasse: daten.klasse };
-	for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email'])
-		felder[feld] = daten[feld];
-	if (!(klasseGeaendert && !jahrAngefasst)) {
-		felder.abgaenger_jahr = daten.abgaenger_jahr ? Number.parseInt(daten.abgaenger_jahr, 10) : null;
-	}
-	return felder;
-}
-
-/**
- * Die Maske in der Form, in der sie an den Server geht. Geräumte Felder sind leere Strings:
- * JSON-null hieße dort „nicht mitgeschickt", und Löschen wäre nicht möglich. Nur das
- * Geburtsdatum eines Schülers geht leer als null hinaus: Es ist der Schlüssel des LUSD-Abgleichs,
- * und der Server lässt es sich nicht leeren; das eines Kollegen lässt sich löschen.
- * @param {any} daten
- * @param {any} leser
- * @param {boolean} hatKonto
- * @returns {Record<string, unknown>}
- */
-function nutzlast(daten, leser, hatKonto) {
-	return {
-		vorname: daten.vorname,
-		nachname: daten.nachname,
-		art: daten.art,
-		geburtsdatum: daten.geburtsdatum || (istKollegium({ art: daten.art }) ? '' : null),
-		telefon: daten.telefon,
-		bemerkung: daten.bemerkung,
-		...schulfelder(daten, leser, hatKonto)
-	};
-}
+// Die leere Maske: Anfang eines neuen Lesers und Maßstab, ob an ihm schon etwas eingetragen ist.
+const LEER = Object.freeze({
+	vorname: '',
+	nachname: '',
+	art: 'schueler',
+	geburtsdatum: '',
+	lusd_id: '',
+	klasse: '',
+	barcode_id: '',
+	abgaenger_jahr: '',
+	strasse: '',
+	hausnummer: '',
+	plz: '',
+	ort: '',
+	eltern_email: '',
+	telefon: '',
+	bemerkung: '',
+	// Die Schul-Adresse (benutzer.email): Sie steht am Konto, und die Akte zeigt sie, weil die
+	// Anmeldung die Person an ihr erkennt (wo ein Zugang zur Art gehört).
+	email: ''
+});
 
 /**
  * Custom hook to manage the state and submission of the student edit form.
@@ -84,26 +53,7 @@ function nutzlast(daten, leser, hatKonto) {
 export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 	let speichert = $state(false);
 
-	let eingaben = $state({
-		vorname: '',
-		nachname: '',
-		art: 'schueler',
-		geburtsdatum: '',
-		lusd_id: '',
-		klasse: '',
-		barcode_id: '',
-		abgaenger_jahr: '',
-		strasse: '',
-		hausnummer: '',
-		plz: '',
-		ort: '',
-		eltern_email: '',
-		telefon: '',
-		bemerkung: '',
-		// Die Schul-Adresse (benutzer.email): Sie steht am Konto, und die Akte zeigt sie, weil die
-		// Anmeldung die Person an ihr erkennt (wo ein Zugang zur Art gehört).
-		email: ''
-	});
+	let eingaben = $state({ ...LEER });
 
 	// Ob zu dieser Leserzeile bereits ein Konto besteht. Es ist nicht dasselbe wie „das
 	// Feld ist ausgefüllt": Nachgetragen wird nur in eine LEERE Adresse, danach ist das
@@ -121,7 +71,11 @@ export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 	 */
 	function uebernimmLeser() {
 		const leser = getStudent();
-		if (!leser) return;
+		if (!leser) {
+			// Ein neuer Leser: Ungespeichert ist, was von der leeren Maske abweicht.
+			geladen = nutzlast(LEER, null, false);
+			return;
+		}
 		// Erst ein schlichtes Objekt: Der Aufrufer ruft uebernimmLeser in einem $effect, und wer dort
 		// eingaben läse, füllte die Maske bei jedem Tastendruck neu.
 		const werte = {
