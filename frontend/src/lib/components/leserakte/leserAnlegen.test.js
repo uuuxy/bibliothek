@@ -315,16 +315,17 @@ describe('Leser anlegen: die LDAP-Kennung', () => {
 		expect(gesendet().ldap_kennung).toBe('WeK');
 	});
 
-	it('ist beim Schüler und beim Praktikum verschlossen und geht nicht mit', async () => {
+	it('fehlt beim Schüler; beim Praktikum ist sie verschlossen und geht nicht mit', async () => {
 		const s = seite();
-		const kennung = s.screen.getByLabelText('LDAP-Kennung');
-		expect(kennung.hasAttribute('disabled')).toBe(true);
-		expect(satzAm(kennung)).toBe('Gehört zum Zugang');
+		expect(s.screen.queryByLabelText('LDAP-Kennung')).toBeNull();
+		expect(s.screen.queryByLabelText(/Schul-E-Mail/)).toBeNull();
 
 		await s.waehleArt('Lehrkraft');
 		await s.tippe('LDAP-Kennung', 'WeK');
 		await s.waehleArt('Praktikum');
-		expect(s.screen.getByLabelText('LDAP-Kennung').hasAttribute('disabled')).toBe(true);
+		const kennung = s.screen.getByLabelText('LDAP-Kennung');
+		expect(kennung.hasAttribute('disabled')).toBe(true);
+		expect(satzAm(kennung)).toBe('Gehört zum Zugang');
 		await s.tippe('Vorname*', 'Paul');
 		await s.tippe('Nachname*', 'Praktikant');
 		await s.speichere();
