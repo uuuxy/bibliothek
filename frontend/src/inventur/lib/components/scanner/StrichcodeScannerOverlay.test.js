@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 
 vi.mock('$lib/components/scanner/barcodeErkennung.js', () => ({
 	erzeugeBarcodeErkenner: vi.fn(async () => ({ detector: { detect: async () => [] } }))
@@ -7,9 +7,8 @@ vi.mock('$lib/components/scanner/barcodeErkennung.js', () => ({
 
 import StrichcodeScannerOverlay from './StrichcodeScannerOverlay.svelte';
 
-// Das Fenster zum ISBN-Scannen deckt die Buchmaske ab und ist modal wie ui/Dialog: Der Fokus geht
-// hinein, Tab bleibt darin, und beim Schließen kehrt er an den Kamera-Knopf zurück (M3 Dialogs,
-// Accessibility: „focus should automatically land on the first interactive element“).
+// Das Fenster zum ISBN-Scannen deckt die Buchmaske ab und ist ein ui/Dialog: Der Fokus geht hinein,
+// Tab bleibt darin, und beim Schließen kehrt er an den Kamera-Knopf zurück (M3 Dialogs, Accessibility: „focus should automatically land on the first interactive element“).
 describe('StrichcodeScannerOverlay: Fokus wie in einem Dialog', () => {
 	beforeEach(() => {
 		// Die Kamera antwortet nie; das Fenster steht, ohne dass ein Bild kommt.
@@ -38,7 +37,7 @@ describe('StrichcodeScannerOverlay: Fokus wie in einem Dialog', () => {
 
 		const dialog = screen.getByRole('dialog', { name: 'ISBN scannen' });
 		expect(dialog.getAttribute('aria-modal')).toBe('true');
-		const kreuz = screen.getByRole('button', { name: 'Scanner schließen' });
+		const kreuz = within(dialog).getByRole('button', { name: 'Schließen' });
 		await waitFor(() => expect(document.activeElement).toBe(kreuz));
 
 		// Tab vom letzten Halt führt zurück in den Dialog, nicht auf die Seite dahinter.
