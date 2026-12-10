@@ -14,6 +14,7 @@
 	import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 	import InventurLaeufe from './InventurLaeufe.svelte';
 	import ScanRueckmeldung from './ScanRueckmeldung.svelte';
+	import InventurLaufAktionen from './InventurLaufAktionen.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import { formatZahl } from '../../utils/format.js';
@@ -109,7 +110,20 @@
 		<InventurLaeufe {ablauf} {darfVerwalten} />
 	{:else}
 		<div class="space-y-6">
-			<!-- Progress & Stats -->
+			<!-- M3 App bars: „A back arrow, which returns to the previous screen“. Die Inventur
+			     bleibt offen und steht in der Übersicht mit „Fortsetzen“. -->
+			<div class="flex h-16 items-center">
+				<Button
+					variant="symbol"
+					class="-ml-1.5"
+					aria-label="Zurück zur Übersicht"
+					data-tip="Zurück zur Übersicht"
+					onclick={ablauf.zurueckZurUebersicht}
+					disabled={ablauf.schliesstAb}
+				>
+					<Icon name="arrow_back" />
+				</Button>
+			</div>
 			<div class="p-6">
 				<div class="flex justify-between items-end mb-4">
 					<div>
@@ -169,18 +183,7 @@
 				</div>
 			{/if}
 
-			{#if darfVerwalten}
-				<div class="pt-8 border-t border-outline-variant flex justify-end">
-					<Button
-						variant="danger"
-						size="lg"
-						onclick={() => ablauf.abschliessenNachRueckfrage(focusInput)}
-						class="px-6"
-					>
-						Inventur abschließen
-					</Button>
-				</div>
-			{/if}
+			<InventurLaufAktionen {ablauf} {darfVerwalten} {focusInput} />
 		</div>
 	{/if}
 </Seitenrahmen>
