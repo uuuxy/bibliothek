@@ -84,27 +84,22 @@ func TestEingabeVerarbeiten_RundrufBeiAusleiheUndRueckgabe(t *testing.T) {
 		!strings.Contains(rundrufe[0], `"event":"aenderung"`) || strings.Contains(rundrufe[0], "student_id") {
 		t.Errorf("nach der Rückkehr eines Verlusts: Rundrufe %q — erwartet genau einen „aenderung“ ohne Leser", rundrufe)
 	}
-	// Legt der Scan einem Wartenden ein Buch ins Abholfach, ändert sich auch dessen Akte: Nach der
-	// Buchung folgt eine Meldung ohne Leser.
+	// Legt der Scan einem Wartenden ein Buch ins Abholfach, ändert sich auch dessen Akte: Eine Meldung
+	// ohne Leser lädt jede offene Akte einmal, die des Lesers eingeschlossen.
 	for _, f := range []struct {
-		name, ereignis string
-		ergebnis       *service.OmniboxErgebnis
+		name     string
+		ergebnis *service.OmniboxErgebnis
 	}{
-		{"einer Rückgabe für einen Wartenden", "rueckgabe",
+		{"einer Rückgabe für einen Wartenden",
 			&service.OmniboxErgebnis{Art: "rueckgabe", Exemplar: buch, Leser: leser, HatVormerkung: true}},
-		{"einer Ausleihe, die das Abholfach weitergibt", "ausleihe",
+		{"einer Ausleihe, die das Abholfach weitergibt",
 			&service.OmniboxErgebnis{Art: "ausleihe", Exemplar: buch, Leser: leser, AbholfachJetztFuer: "Ben, 8G2"}},
-		{"der Rückkehr eines gesperrten Buchs für einen Wartenden", "",
+		{"der Rückkehr eines gesperrten Buchs für einen Wartenden",
 			&service.OmniboxErgebnis{Art: "info", Exemplar: buch, HatVormerkung: true}},
 	} {
-		rundrufe := rundrufeNach(scan(f.ergebnis))
-		erwartet := 2
-		if f.ereignis == "" {
-			erwartet = 1
-		}
-		if len(rundrufe) != erwartet || (f.ereignis != "" && !strings.Contains(rundrufe[0], `"event":"`+f.ereignis+`"`)) ||
-			!strings.Contains(rundrufe[erwartet-1], `"event":"aenderung"`) || strings.Contains(rundrufe[erwartet-1], "student_id") {
-			t.Errorf("nach %s: Rundrufe %q — erwartet zuletzt „aenderung“ ohne Leser", f.name, rundrufe)
+		if rundrufe := rundrufeNach(scan(f.ergebnis)); len(rundrufe) != 1 ||
+			!strings.Contains(rundrufe[0], `"event":"aenderung"`) || strings.Contains(rundrufe[0], "student_id") {
+			t.Errorf("nach %s: Rundrufe %q — erwartet genau einen „aenderung“ ohne Leser", f.name, rundrufe)
 		}
 	}
 }

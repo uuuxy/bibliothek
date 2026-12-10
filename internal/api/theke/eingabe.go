@@ -258,17 +258,19 @@ func (t *Tueren) verarbeiteEingabe(w http.ResponseWriter, r *http.Request, omnib
 
 	t.legeAntwortAb(ctx, req.IdempotenzSchluessel, antwort, http.StatusOK)
 
-	// Nach Ausleihe und Rückgabe erfahren es die übrigen Arbeitsplätze über die Live-Leitung.
-	t.sendeThekenEreignis(*antwort)
+	// Nach Ausleihe und Rückgabe erfahren es die übrigen Arbeitsplätze über die Live-Leitung, einmal
+	// je Akte. War das Buch verloren, kann eine Forderung storniert sein; legt der Scan einem Wartenden
+	// ein Buch ins Abholfach, ändert sich auch dessen Akte. Wessen, weiß hier niemand: Dann lädt die
+	// Meldung ohne Leser jede offene Akte, die des Lesers eingeschlossen.
+	if ergebnis.ForderungGeaendert || ergebnis.HatVormerkung || ergebnis.AbholfachJetztFuer != "" {
+		t.MeldeAusleihAenderung("")
+	} else {
+		t.sendeThekenEreignis(*antwort)
+	}
 	// „info“ heißt, der Scan hat ein gesperrtes Exemplar zurückgeholt: Ein bestelltes ist damit
 	// aus dem Zulauf.
 	if antwort.Art == "info" {
 		t.MeldeBestellstand()
-	}
-	// War es verloren, kann eine Forderung storniert sein. Legt der Scan einem Wartenden ein Buch
-	// ins Abholfach, ändert sich auch dessen Akte. Wessen, weiß hier niemand.
-	if ergebnis.ForderungGeaendert || ergebnis.HatVormerkung || ergebnis.AbholfachJetztFuer != "" {
-		t.MeldeAusleihAenderung("")
 	}
 
 	tuer.AntworteJSON(w, http.StatusOK, antwort)

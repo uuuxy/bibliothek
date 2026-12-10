@@ -657,7 +657,8 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   und Abgleich der Adressen); weitere Aktionen daneben umrandet oder als Text
   (`frontend-hygiene-zeilenknoepfe.test.js`, M3 Buttons). In einer Werkzeugzeile trägt nur eine
   Aktion Gewicht (M3 Toolbars). Umrandet bleiben Werkzeuge (Drucken, PDF, Aktualisieren, Mehr
-  laden, Datei wählen), Nachschlagen, Abbrechen und ein Knopf, der allein steht.
+  laden, Datei wählen), Nachschlagen und Nachdrucken in einer Zeile („Fehlbestand“, „Nachdruck“),
+  Abbrechen und ein Knopf, der allein steht.
 - Ein Knopf steht bei dem Inhalt, den er betrifft („<Sache> anlegen“ vorn bei der Liste). Die
   Aktionen einer Zeile sind Symbolknöpfe mit Sprechblase, 16 px Abstand; Text bleibt, wo ein Symbol
   den Zustand nicht sagt („Defekt melden“).

@@ -188,8 +188,13 @@ Nachrücken nach einem Wareneingang, dem Schuljahreswechsel, dem Zusammenführen
 endgültigen Löschen eines Lesers, die Rückgabe an einen Wartenden (Theke, Nachbuchen, Inventur), der
 Verfall der Abholfrist und jedes Buch, das aus dem Abholfach fällt: Aussondern, Sperren, ein kleinerer
 Bestand, Schaden, Verlust in der Inventur, das Löschen des Titels, der Papierkorb, das Zusammenführen
-zweier Leser und der LUSD-Abgleich. Gemeldet wird je Vorgang einmal, auch wenn er
-dreißig Bücher trifft, und nur, wenn sich etwas geändert hat. Die Meldung nennt weder Namen noch Buch.
+zweier Leser und der LUSD-Abgleich. Jede offene Akte lädt je Vorgang einmal, auch wenn er dreißig
+Bücher trifft: Die Meldung nennt den Leser, und trifft der Vorgang zwei bekannte Leser (Rücknahme beim
+Vorbesitzer beim Nachbuchen, Zusammenführen), geht je eine an beide. Trifft er Leser, die die Tür nicht
+kennt, geht eine Meldung ohne Leser an jede offene Akte und keine daneben. Gemeldet wird nur, wenn sich
+etwas geändert hat; ohne zu zählen melden der kleinere Bestand (genau zu zählen hieße, das Ergebnis durch
+drei Schichten zu reichen) und die Übernahme aus der LUSD (sie ändert Klassen, Namen, Fristen und
+Vormerkungen auf einmal). Die Meldung nennt weder Namen noch Buch.
 
 - **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste und die Abgängerliste;
   die Mahnliste nicht nach einer Ausleihe, sie macht nichts überfällig. Nennt die Meldung einen Leser,

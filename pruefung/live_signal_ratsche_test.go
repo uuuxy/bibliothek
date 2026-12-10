@@ -120,7 +120,8 @@ func schreibtIn(tabellen ...string) *regexp.Regexp {
 // schreibt und nicht meldet, während ein anderer meldet, für SQL, das erst zur Laufzeit die Tabelle nennt,
 // für Schreibwege außerhalb der Routen (Nachtläufe, cmd/) und für das, was ein Trigger schreibt: Nimmt
 // eine Tür ein Buch aus dem Umlauf, setzt trg_exemplar_aus_dem_umlauf die Vormerkung im Abholfach
-// zurück, ohne dass ihr SQL die Tabelle nennt. Solche Türen zählen vorher (zaehleAbholbereite).
+// zurück, ohne dass ihr SQL die Tabelle nennt. Solche Türen zählen nach ihrer Sperre und vor dem
+// Schreiben (zaehleAbholbereite, ARCHITEKTUR 8.8).
 func TestLiveSignale_JedeSchreibendeRouteMeldet(t *testing.T) {
 	wechsleInDieWurzel(t)
 	graph := newAufrufgraph()
