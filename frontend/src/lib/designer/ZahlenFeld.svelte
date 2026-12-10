@@ -4,7 +4,9 @@
      Text-Bereich es benutzen, ohne dass beide dasselbe zweimal beschreiben.
 
      Rundet auf eine Nachkommastelle: Der Designer rechnet in mm mit
-     Fließkommazahlen, ungerundet stünden im Feld sonst Werte wie 12.300000000001. -->
+     Fließkommazahlen, ungerundet stünden im Feld sonst Werte wie 12.300000000001.
+     Nach der Eingabe steht im Feld der Wert, der gilt: Ein Maß über die Karte hinaus nimmt der
+     Designer nicht an, und das Feld zeigte sonst weiter die getippte Zahl. -->
 <script>
 	import Feld from '../components/ui/Feld.svelte';
 
@@ -25,6 +27,9 @@
 	{step}
 	value={Math.round(value * 10) / 10}
 	oninput={(e) => onInput(parseFloat(/** @type {HTMLInputElement} */ (e.currentTarget).value) || 0)}
+	onchange={(e) => {
+		/** @type {HTMLInputElement} */ (e.currentTarget).value = String(Math.round(value * 10) / 10);
+	}}
 >
 	{#snippet nachlaufend()}{einheit}{/snippet}
 </Feld>

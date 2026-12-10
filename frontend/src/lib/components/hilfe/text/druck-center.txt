@@ -48,8 +48,8 @@
 = Barcode-Typ: Strichcode oder QR-Code.
 = Karten-Hintergrund: Die Farbe der Karte.
 = Zoom: Wie groß du die Karte siehst.
-= Position & Größe: Breite und Höhe des Elements. „Ebene“ legt es nach vorn oder hinten.
+= Position & Größe: Lage, Breite und Höhe des Elements; es bleibt immer ganz auf der Karte. „Ebene“ legt es nach vorn oder hinten.
 = Fläche: Farbe und runde Ecken.
-= Bild: Das Bild und „Proportionale Skalierung“.
+= Bild: Tauscht das Bild aus. Der Rahmen liegt immer eng um das Bild und behält dessen Form.
 = Textformatierung: Inhalt, Schriftart, Größe, Farbe, Fett, Linksbündig, Zentriert, Rechtsbündig.
 * Die gestrichelte Linie: Bis dorthin druckt der Kartendrucker sicher. Wird sie rot, sagt der Satz darunter, warum.

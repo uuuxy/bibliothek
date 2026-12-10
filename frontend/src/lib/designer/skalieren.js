@@ -3,7 +3,8 @@
  * stehen. Mindestens 5 mm breit und 3 mm hoch; ein proportionales Element (Foto, Logo, Strichcode)
  * behält sein Seitenverhältnis, seine Höhe folgt der Breite. Mit `rand` hält die gezogene Ecke an
  * den Rändern einer Fläche dieser Größe an, und die Mindestbreite ist `rand.mindestBreite`; so
- * zieht auch der Rahmen des Passbilds seine Ecken (leserakte/passbildAusschnitt.js).
+ * bleibt ein Element des Ausweis-Designers auf der Karte (kartenRand.js, KARTENFLAECHE), und so
+ * zieht der Rahmen des Passbilds seine Ecken (leserakte/passbildAusschnitt.js).
  * @param {'nw'|'ne'|'sw'|'se'} ecke
  * @param {{ x: number, y: number, width: number, height: number, proportional?: boolean }} start
  * @param {number} dx  Weg des Zeigers nach rechts in mm

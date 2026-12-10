@@ -100,3 +100,72 @@ export function rasteEin(el) {
 	const y = rasteAchse(el.y, el.height, KARTE_HOEHE_MM, soll.oben, soll.unten);
 	return { x: x.lage, y: y.lage, eingerastet: x.eingerastet || y.eingerastet };
 }
+
+/** Die Karte als Fläche für `skaliere`: Eine gezogene Ecke hält an ihrem Rand an. */
+export const KARTENFLAECHE = { breite: KARTE_BREITE_MM, hoehe: KARTE_HOEHE_MM, mindestBreite: 5 };
+
+const zwischen = (
+	/** @type {number} */ wert,
+	/** @type {number} */ unten,
+	/** @type {number} */ oben
+) => Math.max(unten, Math.min(oben, wert));
+
+/**
+ * Die Maße eines Elements mit einer neuen Lage oder Größe, eingetragen oder gezogen: Es bleibt an
+ * allen vier Kanten auf der Karte, und ein proportionales behält sein Seitenverhältnis. Eine
+ * leere Breite oder Höhe ändert nichts, sie steht nur im Feld, während die neue Zahl getippt wird.
+ * @param {{ x: number, y: number, width: number, height: number, proportional?: boolean }} el
+ * @param {'x'|'y'|'width'|'height'} feld
+ * @param {number} wert
+ * @returns {{ x: number, y: number, width: number, height: number }}
+ */
+export function mitMass(el, feld, wert) {
+	const { x, y, width, height } = el;
+	if (feld === 'x') return { x: zwischen(wert, 0, KARTE_BREITE_MM - width), y, width, height };
+	if (feld === 'y') return { x, y: zwischen(wert, 0, KARTE_HOEHE_MM - height), width, height };
+	if (!(wert > 0)) return { x, y, width, height };
+	const platzBreite = KARTE_BREITE_MM - x;
+	const platzHoehe = KARTE_HOEHE_MM - y;
+	if (el.proportional && width > 0 && height > 0) {
+		const verhaeltnis = width / height;
+		const soll = feld === 'width' ? wert : wert * verhaeltnis;
+		const breite = Math.min(soll, platzBreite, platzHoehe * verhaeltnis);
+		return { x, y, width: breite, height: breite / verhaeltnis };
+	}
+	if (feld === 'width') return { x, y, width: Math.min(wert, platzBreite), height };
+	return { x, y, width, height: Math.min(wert, platzHoehe) };
+}
+
+/**
+ * Legt den Rahmen eng um das Bild und hält ihn in dieser Form: Die Karte zeigt ein Bild unverzerrt
+ * mittig im Rahmen, ein Rahmen anderer Form hätte leere Streifen, die am Kartenrand anstoßen. Das
+ * Bild bleibt dabei stehen, nur was über die Karte ragte, rückt auf sie.
+ * @param {{ x: number, y: number, width: number, height: number, proportional?: boolean }} el
+ * @param {number} verhaeltnis  Breite durch Höhe des Bildes
+ */
+export function legeRahmenUmsBild(el, verhaeltnis) {
+	if (!Number.isFinite(verhaeltnis) || verhaeltnis <= 0) return;
+	const breite = Math.min(
+		el.width,
+		el.height * verhaeltnis,
+		KARTE_BREITE_MM,
+		KARTE_HOEHE_MM * verhaeltnis
+	);
+	const hoehe = breite / verhaeltnis;
+	const eng = {
+		x: zwischen(el.x + (el.width - breite) / 2, 0, KARTE_BREITE_MM - breite),
+		y: zwischen(el.y + (el.height - hoehe) / 2, 0, KARTE_HOEHE_MM - hoehe),
+		width: breite,
+		height: hoehe
+	};
+	// Liegt er schon eng, bleibt er: Reste der Gleitkommarechnung wären sonst bei jedem Griff eine
+	// Änderung, die gespeichert wird.
+	const abweichung = Math.max(
+		Math.abs(eng.x - el.x),
+		Math.abs(eng.y - el.y),
+		Math.abs(eng.width - el.width),
+		Math.abs(eng.height - el.height)
+	);
+	if (abweichung >= 0.05) Object.assign(el, eng);
+	el.proportional = true;
+}

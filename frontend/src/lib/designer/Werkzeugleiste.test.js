@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 
-vi.mock('./kartenBild.js', () => ({ leseKartenBild: vi.fn() }));
+vi.mock('./kartenBild.js', () => ({ leseKartenBild: vi.fn(), passeRahmenAnsBild: vi.fn() }));
 
 import Werkzeugleiste from './Werkzeugleiste.svelte';
 import { idStore, resetDesign } from './idDesignerStore.svelte.js';

@@ -3,7 +3,7 @@ import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';
 import CanvasFlaeche from './CanvasFlaeche.svelte';
 import { idStore, resetDesign } from './idDesignerStore.svelte.js';
-import { SICHERHEITSRAND_MM } from './kartenRand.js';
+import { KARTE_BREITE_MM, KARTE_HOEHE_MM, SICHERHEITSRAND_MM } from './kartenRand.js';
 
 // Die Leinwand zeigt den sicheren Rand als gestrichelte Linie über den Elementen. Sie fängt
 // keinen Zeiger ab: Ein Element unter ihr lässt sich weiter greifen und bis an den Rand ziehen.
@@ -155,6 +155,85 @@ describe('CanvasFlaeche: Einrasten an der Linie', () => {
 		window.dispatchEvent(new MouseEvent('pointerup'));
 		await tick();
 		expect(inset(container)).toEqual(['3mm', '3mm', '3mm', '3mm']);
+		vi.restoreAllMocks();
+	});
+});
+
+// Kein Element ragt über die Karte, auch nicht beim Ziehen an einer Ecke; die Gegenecke bleibt
+// stehen. Ein Bild mit weiterem Rahmen liegt ab dem ersten Griff eng.
+describe('CanvasFlaeche: die Karte als Grenze', () => {
+	beforeEach(() => resetDesign());
+
+	/** @param {any} el  das einzige Element der Vorderseite @param {string} wahl  was gegriffen wird */
+	function greife(el, wahl) {
+		idStore.front.elements = [el];
+		const { container } = render(CanvasFlaeche, {
+			props: {
+				side: 'front',
+				gewaehlteKennung: el.id,
+				onSelect: () => {},
+				leser: LESER,
+				zoom: 100,
+				barcodeType: 'code39'
+			}
+		});
+		// 856 Pixel Breite: 10 Pixel sind 1 mm.
+		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+			/** @type {any} */ ({ left: 0, top: 0, width: 856, height: 540 })
+		);
+		const ziel = /** @type {HTMLElement} */ (container.querySelector(wahl));
+		return { container, ziel, gezeichnet: /** @type {any} */ (idStore.front.elements[0]) };
+	}
+	const text = (/** @type {object} */ lage) => ({
+		id: 't',
+		type: 'text',
+		content: 'A',
+		zIndex: 1,
+		show: true,
+		style: {},
+		proportional: false,
+		...lage
+	});
+	/** @param {HTMLElement} ziel @param {number} weg  Pixel nach rechts und unten */
+	const zieheAn = (ziel, weg) => {
+		ziel.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 0, clientY: 0 }));
+		window.dispatchEvent(new MouseEvent('pointermove', { clientX: weg, clientY: weg }));
+		window.dispatchEvent(new MouseEvent('pointerup'));
+	};
+
+	it('die Ecke unten rechts hält am rechten und unteren Kartenrand an', () => {
+		const { ziel, gezeichnet } = greife(
+			text({ x: 70, y: 40, width: 10, height: 5 }),
+			'.cursor-se-resize'
+		);
+		zieheAn(ziel, 200);
+		expect(gezeichnet.width).toBeCloseTo(KARTE_BREITE_MM - 70);
+		expect(gezeichnet.height).toBeCloseTo(KARTE_HOEHE_MM - 40);
+		expect([gezeichnet.x, gezeichnet.y]).toEqual([70, 40]);
+		vi.restoreAllMocks();
+	});
+
+	it('die Ecke oben links hält am linken und oberen Rand an, die Gegenecke bleibt', () => {
+		const { ziel, gezeichnet } = greife(
+			text({ x: 5, y: 4, width: 10, height: 5 }),
+			'.cursor-nw-resize'
+		);
+		zieheAn(ziel, -200);
+		expect(gezeichnet).toMatchObject({ x: 0, y: 0, width: 15, height: 9 });
+		vi.restoreAllMocks();
+	});
+
+	it('ein Bild mit Rahmen 2:1 und Inhalt 4:1 liegt nach dem ersten Griff eng, an derselben Stelle', () => {
+		const bild = { ...text({ x: 10, y: 10, width: 20, height: 10 }), type: 'image' };
+		const { container, ziel, gezeichnet } = greife(
+			{ ...bild, content: 'data:image/png;base64,AA==' },
+			'[data-ausweis-vorschau] [role="presentation"]'
+		);
+		const img = /** @type {HTMLImageElement} */ (container.querySelector('img'));
+		Object.defineProperty(img, 'naturalWidth', { value: 400 });
+		Object.defineProperty(img, 'naturalHeight', { value: 100 });
+		zieheAn(ziel, 0);
+		expect(gezeichnet).toMatchObject({ x: 10, y: 12.5, width: 20, height: 5, proportional: true });
 		vi.restoreAllMocks();
 	});
 });
