@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/repository"
 )
@@ -153,8 +154,6 @@ func meldeAusweisKollision(w http.ResponseWriter, err error) bool {
 const (
 	meldungAnmeldeverfahrenUnbekannt = "Das Anmeldeverfahren ist IMAP oder LDAP"
 	meldungLDAPKennungFehlt          = "Ein LDAP-Konto braucht eine LDAP-Kennung"
-	meldungLDAPKennungVergeben       = "Diese LDAP-Kennung gehört schon zu einem anderen Konto"
-	meldungLDAPKennungZuLang         = "Die LDAP-Kennung hat höchstens 255 Zeichen"
 	meldungLDAPKennungOhneVerfahren  = "Mit der LDAP-Kennung bitte auch das Anmeldeverfahren angeben"
 )
 
@@ -186,13 +185,7 @@ func pruefeAnmeldeverfahren(ctx context.Context, w http.ResponseWriter, kontoAbf
 	if kennung == nil {
 		return verfahren, nil, true
 	}
-	vergeben, err := kontoAbfragen.IstLDAPKennungVergeben(ctx, *kennung, p.ausgenommeneID)
-	if err != nil {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
-		return nil, nil, false
-	}
-	if vergeben {
-		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungVergeben, nil)
+	if !tuer.PruefeLDAPKennungFrei(ctx, w, kontoAbfragen, *kennung, p.ausgenommeneID) {
 		return nil, nil, false
 	}
 	return verfahren, kennung, true
@@ -230,8 +223,8 @@ func leseAnmeldeverfahren(p anmeldePruefung) (verfahren, kennung *string, meldun
 		// Ob das Konto LDAP ist, steht nur in der Datenbank; ohne Verfahren bliebe die Kennung
 		// eines IMAP-Kontos stillschweigend liegen.
 		return nil, nil, meldungLDAPKennungOhneVerfahren
-	case len(*kennung) > 255:
-		return nil, nil, meldungLDAPKennungZuLang
+	case tuer.IstLDAPKennungZuLang(*kennung):
+		return nil, nil, tuer.MeldungLDAPKennungZuLang
 	}
 	return verfahren, kennung, ""
 }
@@ -242,7 +235,7 @@ func leseAnmeldeverfahren(p anmeldePruefung) (verfahren, kennung *string, meldun
 func meldeLDAPKennungFehler(w http.ResponseWriter, err error) bool {
 	switch {
 	case repository.IstLDAPKennungKollision(err):
-		apierrors.AntworteFeldFehler(w, http.StatusConflict, "ldap_kennung", meldungLDAPKennungVergeben, nil)
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "ldap_kennung", tuer.MeldungLDAPKennungVergeben, nil)
 		return true
 	case repository.IstLDAPKennungFehlend(err):
 		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "ldap_kennung", meldungLDAPKennungFehlt, nil)

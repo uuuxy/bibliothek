@@ -65,18 +65,17 @@ func LadeLeserArtUndKontoEmail(ctx context.Context, pool db.Pool, leserID string
 	return art, email, err
 }
 
-// LadeKontoZugang liefert die Schul-Adresse am Konto dieser Leserzeile ("" = kein Konto) und ob
-// sich mit dem Konto jemand anmeldet (IstZugangskonto).
-func LadeKontoZugang(ctx context.Context, pool db.Pool, leserID string) (email string, zugang bool, err error) {
-	var ldapKennung string
+// LadeKontoZugang liefert Schul-Adresse und LDAP-Kennung am Konto dieser Leserzeile ("" = kein
+// Konto) und ob sich mit dem Konto jemand anmeldet (IstZugangskonto).
+func LadeKontoZugang(ctx context.Context, pool db.Pool, leserID string) (email, ldapKennung string, zugang bool, err error) {
 	err = pool.QueryRow(ctx, `
 		SELECT COALESCE(email, ''), COALESCE(ldap_kennung, '') FROM benutzer
 		WHERE leser_id = $1
 		ORDER BY erstellt_am, id LIMIT 1`, leserID).Scan(&email, &ldapKennung)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", false, nil // kein Konto ist kein Fehler
+		return "", "", false, nil // kein Konto ist kein Fehler
 	}
-	return email, IstZugangskonto(email, ldapKennung), err
+	return email, ldapKennung, IstZugangskonto(email, ldapKennung), err
 }
 
 // IstZugangskonto sagt, ob sich mit einem Konto jemand anmeldet. Am Verzeichnisdienst zählt die
@@ -125,6 +124,9 @@ type KollegiumskontoNeu struct {
 	Email    string
 	LeserID  string
 	Aktiv    bool
+	// LDAPKennung macht das Konto zu einem LDAP-Konto (ARCHITEKTUR A30); leer meldet es sich am
+	// Mailserver an.
+	LDAPKennung string
 }
 
 // LegeKollegiumskontoAn hängt an eine Leserzeile das Anmeldekonto.
@@ -144,10 +146,13 @@ type KollegiumskontoNeu struct {
 func LegeKollegiumskontoAn(ctx context.Context, q KontoSchreiber, neu KollegiumskontoNeu) (string, error) {
 	var kontoID string
 	err := q.QueryRow(ctx, `
-		INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, leser_id, zugang_beantragt_am)
-		VALUES ($1, $2, $3, 'kollegium', $4, $5, CASE WHEN $4 THEN NULL ELSE CURRENT_TIMESTAMP END)
+		INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, leser_id, zugang_beantragt_am,
+		                      anmeldeverfahren, ldap_kennung)
+		VALUES ($1, $2, $3, 'kollegium', $4, $5, CASE WHEN $4 THEN NULL ELSE CURRENT_TIMESTAMP END,
+		        CASE WHEN $6 = '' THEN 'imap' ELSE 'ldap' END, NULLIF($6, ''))
 		RETURNING id::text
-	`, neu.Vorname, neu.Nachname, strings.ToLower(strings.TrimSpace(neu.Email)), neu.Aktiv, neu.LeserID).Scan(&kontoID)
+	`, neu.Vorname, neu.Nachname, strings.ToLower(strings.TrimSpace(neu.Email)), neu.Aktiv, neu.LeserID,
+		strings.TrimSpace(neu.LDAPKennung)).Scan(&kontoID)
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && kontoID == "") {
 		return "", ErrKontoNichtEntstanden
 	}

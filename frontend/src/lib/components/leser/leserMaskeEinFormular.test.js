@@ -78,18 +78,22 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 	//                        „eltern@schule.de", auch in der Akte einer Lehrkraft.
 	//   strasse/hausnummer/plz/ort — für das Kollegium führt das Programm keine Anschrift
 	//                        (chk_leser_anschrift_nur_schueler).
+	//   ldap_kennung       — öffnet ein Konto wie die Schul-Adresse und wird in der
+	//                        Benutzerverwaltung geändert (ARCHITEKTUR A30); offen ist sie nur
+	//                        bei „Leser anlegen“, mit Konto steht sie hier lesbar.
 	// Verschlossen heisst hier disabled: sichtbar an derselben Stelle, aber nicht zu füllen.
 	const VERSCHLOSSEN_IM_KOLLEGIUM = [
 		'abgangsjahr',
 		'eltern_email',
 		'hausnummer',
 		'klasse',
+		'ldap_kennung',
 		'lusd_id',
 		'ort',
 		'plz',
 		'strasse'
 	];
-	it('verschliesst dem Kollegen Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-Adresse — mehr nicht', () => {
+	it('verschliesst dem Kollegen Klasse, Abgangsjahr, LUSD-ID, Anschrift, Eltern-Adresse und LDAP-Kennung — mehr nicht', () => {
 		expect(verschlossen('lehrkraft')).toEqual(VERSCHLOSSEN_IM_KOLLEGIUM);
 	});
 
@@ -107,12 +111,13 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 		}
 	});
 
-	// Die Gegenrichtung: Dem Schüler ist genau EIN Feld verschlossen, die Schul-Adresse.
-	// Sie ist kein Kontaktfeld, sondern das Konto — „Ein Schüler bekommt kein Konto und
-	// keine E-Mail-Adresse" weist auch der Server ab (pruefeSchulEmail). Ein offenes Feld,
-	// das beim Speichern mit 400 zurückkommt, wäre die schlechtere Auskunft.
-	it('verschliesst dem Schüler nur die Schul-Adresse', () => {
-		expect(verschlossen('schueler')).toEqual(['schul_email']);
+	// Die Gegenrichtung: Dem Schüler sind genau die Felder des Zugangs verschlossen,
+	// Schul-Adresse und LDAP-Kennung. Sie sind keine Kontaktfelder, sondern das Konto — „Ein
+	// Schüler bekommt kein Konto und keine E-Mail-Adresse" weist auch der Server ab
+	// (pruefeSchulEmail), und eine Kennung speichert er in der Akte nicht. Ein offenes Feld, das
+	// beim Speichern mit 400 zurückkommt oder verloren geht, wäre die schlechtere Auskunft.
+	it('verschliesst dem Schüler nur die Felder des Zugangs', () => {
+		expect(verschlossen('schueler')).toEqual(['ldap_kennung', 'schul_email']);
 	});
 
 	// Die Art selbst: Die Grenze zum Schüler ist in BEIDE Richtungen zu, und zwar als

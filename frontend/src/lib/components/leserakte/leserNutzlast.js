@@ -15,7 +15,12 @@ function schulfelder(daten, leser, hatKonto) {
 	if (istKollegium({ art: daten.art })) {
 		// Ohne Zugang zur Art und ohne Konto ist das Feld verschlossen: Eine davor getippte
 		// Adresse geht nicht mit.
-		return { ...ausweis, email: artMitKonto(daten.art) || hatKonto ? daten.email : '' };
+		/** @type {Record<string, unknown>} */
+		const felder = { ...ausweis, email: artMitKonto(daten.art) || hatKonto ? daten.email : '' };
+		// Die LDAP-Kennung geht nur beim Anlegen mit (ohne geladenen Leser); in der Akte ist sie
+		// Anzeige, geändert wird sie in der Benutzerverwaltung.
+		if (!leser) felder.ldap_kennung = artMitKonto(daten.art) ? daten.ldap_kennung : '';
+		return felder;
 	}
 	// Das Abgangsjahr geht nicht mit, wenn die Klasse wechselt und niemand es angefasst
 	// hat: Dann leitet der Server es aus der neuen Klasse ab (repository.AbgaengerJahr).
@@ -56,9 +61,18 @@ export function nutzlast(daten, leser, hatKonto) {
 }
 
 // Felder, die erst nach dem Anlegen gehen (das Abgangsjahr leitet der Server aus der Klasse ab, die
-// LUSD-ID ist nachtragbar), und Kontaktfelder, die leer bleiben dürfen.
+// LUSD-ID ist nachtragbar), und Felder, die leer bleiben dürfen und dann nicht mitgehen.
 const NACH_DEM_ANLEGEN = ['lusd_id', 'abgaenger_jahr'];
-const KONTAKT = ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email', 'telefon', 'bemerkung'];
+const LEER_WEGLASSEN = [
+	'strasse',
+	'hausnummer',
+	'plz',
+	'ort',
+	'eltern_email',
+	'telefon',
+	'bemerkung',
+	'ldap_kennung'
+];
 
 /**
  * Die Maske eines neuen Lesers in der Form der Anlage (POST /api/schueler): dieselbe Nutzlast
@@ -70,7 +84,8 @@ const KONTAKT = ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email', 'telefon
 export function anlageNutzlast(daten) {
 	return Object.fromEntries(
 		Object.entries(nutzlast(daten, null, false)).filter(
-			([feld, wert]) => !NACH_DEM_ANLEGEN.includes(feld) && !(KONTAKT.includes(feld) && wert === '')
+			([feld, wert]) =>
+				!NACH_DEM_ANLEGEN.includes(feld) && !(LEER_WEGLASSEN.includes(feld) && wert === '')
 		)
 	);
 }

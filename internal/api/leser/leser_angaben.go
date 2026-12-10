@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/pkg/leserart"
@@ -65,6 +66,9 @@ func pruefeLeserAngaben(req *leserAnlegenAnfrage) (feld string, err error) {
 	if err := pruefeEmailZurArt(req.Art, req.Email); err != nil {
 		return "email", err
 	}
+	if err := pruefeLDAPKennungZurArt(req.Art, req.LDAPKennung); err != nil {
+		return "ldap_kennung", err
+	}
 	if leserart.IstSchueler(req.Art) {
 		if req.Klasse == "" {
 			return "klasse", apierrors.BadRequest("Klasse fehlt. Ein Schüler ohne Klasse fällt aus jeder Klassenliste und jeder Mahnung.", nil)
@@ -120,6 +124,23 @@ func pruefeEmailZurArt(art, email string) error {
 		return apierrors.BadRequest(meldungSchuelerOhneZugang, nil)
 	}
 	return apierrors.BadRequest(meldungKeinZugang, nil)
+}
+
+// meldungKennungOhneZugang weist eine LDAP-Kennung ab, wo kein Zugang zur Art gehört.
+const meldungKennungOhneZugang = "Eine LDAP-Kennung gehört zu einem Zugang, und den bekommen Schüler, Praktikum und Fachbereich nicht"
+
+// pruefeLDAPKennungZurArt paart die LDAP-Kennung an die Art wie die Schul-E-Mail: nur, wo ein
+// Zugang dazugehört. Leer ist sie überall erlaubt; das Konto meldet sich dann am Mailserver an.
+func pruefeLDAPKennungZurArt(art, kennung string) error {
+	switch {
+	case kennung == "":
+		return nil
+	case !leserart.HatKonto(art):
+		return apierrors.BadRequest(meldungKennungOhneZugang, nil)
+	case tuer.IstLDAPKennungZuLang(kennung):
+		return apierrors.BadRequest(tuer.MeldungLDAPKennungZuLang, nil)
+	}
+	return nil
 }
 
 // meldungSchuelerOhneZugang weist eine Schul-E-Mail bei einem Schüler ab, beim Anlegen wie in der

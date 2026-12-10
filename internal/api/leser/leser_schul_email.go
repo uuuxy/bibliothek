@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/pkg/leserart"
 	"bibliothek/internal/repository"
@@ -101,6 +102,12 @@ func (t *Tueren) pruefeSchulEmail(ctx context.Context, w http.ResponseWriter, id
 // Auskunft und kein Fehler: Wer sie liest, soll den vorhandenen Eintrag suchen und nicht
 // einen zweiten bauen.
 func antworteAufKontoFehler(w http.ResponseWriter, err error, email string) {
+	// Vor der Adresse: IstAdressenKollision erkennt jede verletzte Eindeutigkeit, auch die der
+	// Kennung, die zwei Plätze zugleich eintragen.
+	if repository.IstLDAPKennungKollision(err) {
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "ldap_kennung", tuer.MeldungLDAPKennungVergeben, err)
+		return
+	}
 	if repository.IstAdressenKollision(err) {
 		apierrors.AntworteFeldFehler(w, http.StatusConflict, "email",
 			fmt.Sprintf("Unter %s steht bereits ein Zugang. Die Person ist schon in der Leserdatei. Bitte dort suchen, statt einen zweiten Eintrag anzulegen.", email), err)
@@ -176,12 +183,12 @@ func (t *Tueren) pruefeAusweisLeerung(ctx context.Context, w http.ResponseWriter
 	return true
 }
 
-// kontoZugang liefert die Schul-Adresse am Konto dieser Leserzeile ("" = kein Konto) und ob sich
-// mit dem Konto jemand anmeldet.
+// kontoZugang liefert Schul-Adresse und LDAP-Kennung am Konto dieser Leserzeile ("" = kein Konto)
+// und ob sich mit dem Konto jemand anmeldet.
 //
 // Die Akte fragt sie nur für Kollegium ab: Ein Schüler hat kein Konto, und an der Theke
 // ist das Schülerprofil der häufige Fall — eine Abfrage, die immer leer zurückkommt,
 // gehört nicht in jeden Aufruf.
-func (t *Tueren) kontoZugang(ctx context.Context, leserID string) (email string, zugang bool, err error) {
+func (t *Tueren) kontoZugang(ctx context.Context, leserID string) (email, ldapKennung string, zugang bool, err error) {
 	return repository.LadeKontoZugang(ctx, t.DB.Pool, leserID)
 }

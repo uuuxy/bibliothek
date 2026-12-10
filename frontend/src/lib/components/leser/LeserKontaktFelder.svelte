@@ -13,6 +13,11 @@
          Kontaktangabe, sondern der Schlüssel: An ihr erkennt die Anmeldung (IMAP) die
          Person, und an ihr hängt der Schutz vor dem Doppeleintrag.
 
+     Daneben die LDAP-Kennung am Konto (benutzer.ldap_kennung), etwa das Kürzel: „Leser anlegen“
+     nimmt sie mit, wo ein Zugang zur Art gehört, und das Konto meldet sich dann über den
+     Verzeichnisdienst an. In der Akte ist sie Anzeige; eingetragen und geändert wird sie in der
+     Benutzerverwaltung (ARCHITEKTUR A30).
+
      Nachtragen, nicht ändern: Steht am Konto bereits eine Adresse, ist das Feld eine
      Anzeige (readonly, damit man sie lesen und kopieren kann). Geändert wird sie in der
      Benutzerverwaltung: Sie ist die Identität des Kontos, und von zwei Türen zu demselben
@@ -26,13 +31,17 @@
 	import Abschnitt from '../ui/Abschnitt.svelte';
 	import { istKollegium, artMitKonto } from './leserArt.js';
 
-	// `fehler`: der Satz je Feld wie in LeserakteFelder; beim Anlegen trifft er hier die Schul-E-Mail.
-	/** @type {{ eingaben: any, kontoVorhanden?: boolean, fehler?: Record<string, string> }} */
-	let { eingaben, kontoVorhanden = false, fehler = {} } = $props();
+	// `fehler`: der Satz je Feld wie in LeserakteFelder; beim Anlegen trifft er hier die Schul-E-Mail
+	// und die LDAP-Kennung. `neu`: Die Maske legt einen Leser an (LeserBearbeiten ohne Leser).
+	/** @type {{ eingaben: any, kontoVorhanden?: boolean, neu?: boolean, fehler?: Record<string, string> }} */
+	let { eingaben, kontoVorhanden = false, neu = false, fehler = {} } = $props();
 
 	const kollege = $derived(istKollegium({ art: eingaben.art }));
 	// Nachtragbar ist die Adresse nur, wo ein Zugang zur Art gehört und noch keiner besteht.
 	const nachtragbar = $derived(artMitKonto(eingaben.art) && !kontoVorhanden);
+	// Eingeben lässt sich die Kennung nur beim Anlegen; in der Akte zeigt sie, was am Konto steht.
+	const kennungEingebbar = $derived(neu && artMitKonto(eingaben.art));
+	const kennungAnzeige = $derived(!neu && kollege && kontoVorhanden);
 </script>
 
 <section>
@@ -94,6 +103,21 @@
 						: nachtragbar
 							? 'Damit entsteht der Zugang zu „Mein Portal“. Meldet sich die Person später selbst an, findet die Anmeldung diesen Eintrag statt einen zweiten anzulegen.'
 							: 'Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“')}
+		/>
+		<Feld
+			id="ldap_kennung"
+			etikett="LDAP-Kennung"
+			class="col-span-4"
+			bind:value={eingaben.ldap_kennung}
+			disabled={!kennungEingebbar && !kennungAnzeige}
+			readonly={kennungAnzeige}
+			ungueltig={!!fehler.ldap_kennung}
+			hint={fehler.ldap_kennung ||
+				(kennungEingebbar
+					? 'Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel'
+					: kennungAnzeige || nachtragbar
+						? 'Wird in der Benutzerverwaltung eingetragen und geändert'
+						: 'Gehört zum Zugang')}
 		/>
 		<Feld
 			id="eltern_email"

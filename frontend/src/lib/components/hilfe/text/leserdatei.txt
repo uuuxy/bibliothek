@@ -29,9 +29,9 @@
 = Vorname, Nachname: Pflicht.
 = Ausweisnummer: Leer lassen, dann vergibt das Programm eine.
 = Schul-E-Mail: Pflicht bei Lehrkraft, LiV, Sekretariat und U-plus. Damit entsteht der Zugang zu „Mein Portal“.
+= LDAP-Kennung: Der Name, mit dem sich die Person anmeldet, etwa ihr Kürzel. Ändern lässt er sich danach unter Benutzer & Rechte.
 * Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal“.
 * Eine Rolle bekommt die Person hier nicht, die vergibt man unter Benutzer & Rechte.
-* Meldet sich die Person mit ihrem Kürzel an, muss danach unter Benutzer & Rechte bei ihr „Anmeldung über“ auf „Verzeichnisdienst (LDAP)“ stehen und das Kürzel als „LDAP-Kennung“ eingetragen sein.
 ## Akte: Kopf | Leserdatei › Name anklicken | view_students
 ~ Leserakte, Schülerakte, Passbild, Foto
 @ karte aktekopf
@@ -88,6 +88,7 @@
 = Ausweisnummer: Ohne sie lässt sich keine Karte drucken.
 = Straße, Nr., PLZ, Ort: Für den Mahnbrief. Nur bei Schülern.
 = Schul-E-Mail: Im Kollegium entsteht damit der Zugang zu „Mein Portal“. Ein Schüler hat keinen.
+= LDAP-Kennung: Im Kollegium der Name für die Anmeldung. Eingetragen und geändert wird er unter Benutzer & Rechte.
 = Eltern E-Mail: E-Mail der Eltern.
 = Telefon: Bei Schülern das der Eltern.
 = Bemerkung: Nur für die Bibliothek.
