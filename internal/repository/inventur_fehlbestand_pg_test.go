@@ -55,7 +55,7 @@ func TestInventurFehlbestandNenntDieBuecher(t *testing.T) {
 		t.Fatalf("Scan erfassen: %v", err)
 	}
 
-	verloren, err := repo.SchliesseLaufAb(ctx, sessionID, InventurBereich{}, bearbeiter)
+	verloren, _, err := repo.SchliesseLaufAb(ctx, sessionID, InventurBereich{}, bearbeiter)
 	if err != nil {
 		t.Fatalf("Abschluss: %v", err)
 	}
@@ -149,7 +149,7 @@ func TestInventurScanUndAbschlussAbgestimmt(t *testing.T) {
 				finishErr = err
 				return
 			}
-			if _, err := txRepo.SchliesseLaufAb(ctx, s.ID, s.Bereich(), bearbeiter); err != nil {
+			if _, _, err := txRepo.SchliesseLaufAb(ctx, s.ID, s.Bereich(), bearbeiter); err != nil {
 				finishErr = err
 				return
 			}

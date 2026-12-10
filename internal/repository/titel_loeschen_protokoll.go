@@ -28,11 +28,13 @@ type titelExemplar struct {
 // Kennung fehlt in der Antwort. Die Theken-Auskunft findet gelöschte Exemplare nur über
 // Protokollzeilen mit tabelle='buecher_exemplare' und details->>'barcode_id'
 // (FindeThekenExemplare); ohne sie hieße ein später gescanntes Buch „nie gesehen" statt
-// „gelöscht am …".
+// „gelöscht am …". Es sperrt die Titel bis zum Commit, vor ihren Exemplaren wie TitelAendern:
+// Eine Vormerkung, die jetzt angelegt wird, wartet an ihrem Fremdschlüssel, und das Löschen
+// zählt genau die Vormerkungen, die mit dem Titel fallen (loescheGanzeTitel).
 func leseTitelFuersProtokoll(ctx context.Context, tx pgx.Tx, ids []string) ([]titelVorDemLoeschen, error) {
 	rows, err := tx.Query(ctx,
 		`SELECT id::text, coalesce(titel,''), coalesce(autor,''), coalesce(isbn,'')
-		 FROM buecher_titel WHERE id = ANY($1::uuid[]) ORDER BY id`, ids)
+		 FROM buecher_titel WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`, ids)
 	if err != nil {
 		return nil, fmt.Errorf("failed to snapshot titles for audit: %w", err)
 	}

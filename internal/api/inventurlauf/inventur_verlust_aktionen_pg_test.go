@@ -52,7 +52,7 @@ func verlustLage(t *testing.T, pool *pgxpool.Pool, barcodes ...string) map[strin
 		`INSERT INTO inventur_sessions (scope_type) VALUES ('global') RETURNING id`).Scan(&laufID); err != nil {
 		t.Fatalf("Inventur anlegen: %v", err)
 	}
-	gebucht, err := repository.NewInventurAbfragen(pool).SchliesseLaufAb(ctx, laufID, repository.InventurBereich{}, testdaten.LegeBearbeiterAn(t, pool))
+	gebucht, _, err := repository.NewInventurAbfragen(pool).SchliesseLaufAb(ctx, laufID, repository.InventurBereich{}, testdaten.LegeBearbeiterAn(t, pool))
 	if err != nil {
 		t.Fatalf("Inventur abschließen: %v", err)
 	}

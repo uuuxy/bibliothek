@@ -34,7 +34,7 @@ func legeVerlorenesExemplarAn(t *testing.T, ctx context.Context, repo *InventurA
 	).Scan(&sessionID); err != nil {
 		t.Fatalf("Session anlegen: %v", err)
 	}
-	if _, err := repo.SchliesseLaufAb(ctx, sessionID, InventurBereich{}, bearbeiterID); err != nil {
+	if _, _, err := repo.SchliesseLaufAb(ctx, sessionID, InventurBereich{}, bearbeiterID); err != nil {
 		t.Fatalf("Session abschliessen (Exemplar als Verlust buchen): %v", err)
 	}
 	return exemplarID

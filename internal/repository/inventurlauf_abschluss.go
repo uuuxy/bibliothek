@@ -34,9 +34,12 @@ func (a *InventurAbfragen) SperreLaufFuerAbschluss(ctx context.Context, id strin
 //
 // bearbeiterID nennt, wer abschließt: Der Lauf trägt nur, wer ihn begonnen hat, und jedes als
 // Verlust gebuchte Exemplar steht mit dieser Person im Protokoll (protokolliereAussonderung).
-func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, bereich InventurBereich, bearbeiterID string) (int, error) {
+// imAbholfach zählt die Verluste, die noch für einen Wartenden im Abholfach lagen: Die Abholfrist
+// lief vor dem Beginn des Laufs ab, und der stündliche Lauf hat das Buch noch nicht freigegeben.
+// Deren Vormerkung setzt trg_exemplar_aus_dem_umlauf zurück auf wartend.
+func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, bereich InventurBereich, bearbeiterID string) (verloren, imAbholfach int, err error) {
 	if bearbeiterID == "" {
-		return 0, ErrAussonderungOhneBearbeiter
+		return 0, 0, ErrAussonderungOhneBearbeiter
 	}
 	// Die Bedingung kommt aus der einen Quelle; die ID des Laufs steht in $1.
 	bedingung, args := bereich.bedingung(laufID)
@@ -53,7 +56,18 @@ func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, b
 		ORDER BY e.id
 		FOR UPDATE OF e
 	`, bedingung, nichtErfasst), args...); err != nil {
-		return 0, fmt.Errorf("verluste sperren fehlgeschlagen: %w", err)
+		return 0, 0, fmt.Errorf("verluste sperren fehlgeschlagen: %w", err)
+	}
+	// Erst nach der Sperre gezählt, in eigener Anweisung: Was der stündliche Lauf oder die Theke an
+	// diesen Exemplaren eben geändert hat, ist dann sichtbar, und bis zum Commit ändert sich nichts.
+	if err := a.db.QueryRow(ctx, fmt.Sprintf(`
+		SELECT count(*) FROM buecher_exemplare e
+		JOIN buecher_titel t ON t.id = e.titel_id
+		WHERE %s
+		  AND %s
+		  AND EXISTS (SELECT 1 FROM vormerkungen v WHERE v.bereitgestellt_exemplar_id = e.id AND v.status = 'abholbereit')
+	`, bedingung, nichtErfasst), args...).Scan(&imAbholfach); err != nil {
+		return 0, 0, fmt.Errorf("verluste im abholfach zählen: %w", err)
 	}
 	// Die Verluste werden mitgeschrieben und nicht nur gezählt: Nach der Aussonderung fallen
 	// die Exemplare aus der Bedingung des Bereichs, und ohne die Mitschrift ließe sich weder
@@ -91,12 +105,12 @@ func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, b
 	`, bedingung, nichtErfasst)
 	var verlorenIDs []string
 	if err := a.db.QueryRow(ctx, query, args...).Scan(&verlorenIDs); err != nil {
-		return 0, fmt.Errorf("verluste markieren fehlgeschlagen: %w", err)
+		return 0, 0, fmt.Errorf("verluste markieren fehlgeschlagen: %w", err)
 	}
-	verloren := len(verlorenIDs)
+	verloren = len(verlorenIDs)
 	if err := protokolliereAussonderung(ctx, a.db, verlorenIDs, bearbeiterID, AussonderungsWegInventur,
 		map[string]any{"inventur_session_id": laufID}); err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 
 	// erfasst_gemeldet wird mit eingefroren: inventur_erfassungen fällt per ON DELETE CASCADE
@@ -108,28 +122,9 @@ func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, b
 		    erfasst_gemeldet = (SELECT count(*) FROM inventur_erfassungen WHERE session_id = $1)
 		WHERE id = $1 AND abgeschlossen_am IS NULL
 	`, laufID, verloren); err != nil {
-		return 0, fmt.Errorf("session abschliessen fehlgeschlagen: %w", err)
+		return 0, 0, fmt.Errorf("session abschliessen fehlgeschlagen: %w", err)
 	}
-	return verloren, nil
-}
-
-// ZaehleVerloreneImAbholfach zählt, was SchliesseLaufAb als Verlust buchen wird und noch für einen
-// Wartenden im Abholfach liegt: Die Abholfrist lief vor dem Beginn des Laufs ab, und der stündliche
-// Lauf hat das Buch noch nicht freigegeben. Sondert der Abschluss es aus, setzt
-// trg_exemplar_aus_dem_umlauf die Vormerkung zurück auf wartend (zaehleAbholbereite).
-func (a *InventurAbfragen) ZaehleVerloreneImAbholfach(ctx context.Context, laufID string, bereich InventurBereich) (int, error) {
-	bedingung, args := bereich.bedingung(laufID)
-	var anzahl int
-	if err := a.db.QueryRow(ctx, fmt.Sprintf(`
-		SELECT count(*) FROM buecher_exemplare e
-		JOIN buecher_titel t ON t.id = e.titel_id
-		WHERE %s
-		  AND %s
-		  AND EXISTS (SELECT 1 FROM vormerkungen v WHERE v.bereitgestellt_exemplar_id = e.id AND v.status = 'abholbereit')
-	`, bedingung, nichtErfasst), args...).Scan(&anzahl); err != nil {
-		return 0, fmt.Errorf("verluste im abholfach zählen: %w", err)
-	}
-	return anzahl, nil
+	return verloren, imAbholfach, nil
 }
 
 // ErrInventurlaufNichtGefunden meldet beim Verwerfen eine unbekannte Kennung, beim Löschen eine,

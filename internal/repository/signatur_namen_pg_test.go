@@ -157,7 +157,7 @@ func TestInventurNachSignatur_VorhandeneMeintNurSich(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	verloren, err := NewInventurAbfragen(tx).SchliesseLaufAb(ctx, laufEng.ID, gesperrt.Bereich(), bearbeiter)
+	verloren, _, err := NewInventurAbfragen(tx).SchliesseLaufAb(ctx, laufEng.ID, gesperrt.Bereich(), bearbeiter)
 	if err != nil {
 		t.Fatal(err)
 	}
