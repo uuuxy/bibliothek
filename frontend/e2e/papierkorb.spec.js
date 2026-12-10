@@ -132,16 +132,17 @@ test('Papierkorb: Endgültig löschen mit Rückfrage — und Blockade zeigt den 
 	await expect(dialog.getByText(`E2E Purge-${suffix}`)).toBeVisible();
 	await dialog.getByRole('button', { name: 'Endgültig löschen' }).click();
 
-	// Servertext der 409-Blockade erreicht den Bildschirm, die Zeile bleibt.
-	await expect(page.getByText(/Löschen blockiert: .*unbezahlte/)).toBeVisible();
+	// Den Servertext der 409-Blockade nennt ein eigener Dialog über der Rückfrage; die Zeile bleibt.
+	const nichtGeloescht = page.getByRole('dialog', { name: 'Nicht gelöscht' });
+	await expect(nichtGeloescht.getByText(/Löschen blockiert: .*unbezahlte/)).toBeVisible();
 	await expect(zeile).toBeVisible();
 
-	// Blockade auflösen, dann der echte Löschweg.
+	// Blockade auflösen; „Erneut versuchen“ schickt dieselbe Anfrage aus der stehenden Rückfrage.
 	seedSQL(`UPDATE schadensfaelle SET ist_bezahlt = true WHERE schueler_id = '${studentId}';`);
-	await zeile.getByRole('button', { name: 'Endgültig löschen' }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Endgültig löschen' }).click();
+	await nichtGeloescht.getByRole('button', { name: 'Erneut versuchen' }).click();
 
 	await expect(page.getByText('Schüler endgültig gelöscht')).toBeVisible();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(zeile).not.toBeVisible();
 
 	// Beleg an der DB: der Datensatz ist weg, nicht nur die Bildschirmzeile.
