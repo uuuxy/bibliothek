@@ -132,3 +132,74 @@ func TestLeserAnlegen_ArtEntscheidet(t *testing.T) {
 		t.Errorf("unbekannte Art: Status %d, erwartet 400 — %s", rec.Code, rec.Body.String())
 	}
 }
+
+// „Leser anlegen“ ist die Seite mit allen Feldern der Akte: Anschrift, Elternkontakt, Telefon
+// und Bemerkung kommen mit der Anlage und stehen danach in der Leserzeile. Ein Kollege hat
+// keine Anschrift; die Anlage lehnt sie an ihrem Feld ab und legt nichts an.
+func TestLeserAnlegen_MitKontaktdaten(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	claims := &auth.Claims{KontoID: "00000000-0000-0000-0000-00000000a128", Rolle: auth.RolleAdmin}
+	t.Cleanup(func() {
+		if _, err := pool.Exec(ctx, `DELETE FROM leser WHERE nachname = 'Kontaktanlage'`); err != nil {
+			t.Errorf("aufräumen: %v", err)
+		}
+	})
+	anlegen := func(t *testing.T, koerper string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodPost, "/api/schueler", strings.NewReader(koerper))
+		req.Header.Set("Content-Type", "application/json")
+		req = req.WithContext(context.WithValue(req.Context(), auth.ClaimsSchluessel, claims))
+		rec := httptest.NewRecorder()
+		srv.LeserAnlegen().ServeHTTP(rec, req)
+		return rec
+	}
+
+	rec := anlegen(t, `{"art":"schueler","vorname":"Lena","nachname":"Kontaktanlage","klasse":"07G",
+		"geburtsdatum":"2013-05-06","strasse":"Lindenweg","hausnummer":"12","plz":"12345",
+		"ort":"Beispielhausen","eltern_email":"eltern@example.org","telefon":"0123 456789",
+		"bemerkung":"Neu im Halbjahr"}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("Schüler mit Kontaktdaten anlegen: Status %d, %s", rec.Code, rec.Body.String())
+	}
+	var antwort struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &antwort); err != nil {
+		t.Fatalf("Antwort lesen: %v", err)
+	}
+	var strasse, hausnummer, plz, ort, eltern, telefon, bemerkung string
+	if err := pool.QueryRow(ctx, `SELECT strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung
+		FROM leser WHERE id = $1`, antwort.ID).Scan(&strasse, &hausnummer, &plz, &ort, &eltern, &telefon, &bemerkung); err != nil {
+		t.Fatalf("Leserzeile lesen: %v", err)
+	}
+	got := []string{strasse, hausnummer, plz, ort, eltern, telefon, bemerkung}
+	want := []string{"Lindenweg", "12", "12345", "Beispielhausen", "eltern@example.org", "0123 456789", "Neu im Halbjahr"}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("Feld %d: %q, erwartet %q", i, got[i], want[i])
+		}
+	}
+
+	rec = anlegen(t, `{"art":"praktikum","vorname":"Paul","nachname":"Kontaktanlage","strasse":"Lindenweg"}`)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("Praktikum mit Anschrift: Status %d, erwartet 400, %s", rec.Code, rec.Body.String())
+	}
+	var fehler struct {
+		Feld string `json:"feld"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &fehler); err != nil {
+		t.Fatalf("Fehler lesen: %v", err)
+	}
+	if fehler.Feld != "strasse" || !strings.Contains(rec.Body.String(), "Nur ein Schüler hat eine Anschrift") {
+		t.Errorf("Ablehnung = %s, erwartet am Feld „strasse“ mit der Regel", rec.Body.String())
+	}
+	var angelegt int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM leser WHERE vorname = 'Paul' AND nachname = 'Kontaktanlage'`).Scan(&angelegt); err != nil {
+		t.Fatalf("zählen: %v", err)
+	}
+	if angelegt != 0 {
+		t.Errorf("abgelehnte Anlage hat %d Leserzeilen hinterlassen", angelegt)
+	}
+}
