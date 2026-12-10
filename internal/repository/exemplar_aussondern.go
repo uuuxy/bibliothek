@@ -51,11 +51,12 @@ func sperreExemplareDerTitel(ctx context.Context, q Datenbank, titelIDs []string
 // Buchakte) und schreibt den Eintrag dazu. Die Zeile bleibt in der Tabelle und steht im
 // Abgangsbuch; Ausleihen und Schadensfälle hängen an ihr. Ein verliehenes Exemplar lehnt es ab:
 // Ein verlorenes Buch wird in der Leserakte als Verlust gemeldet. Die Zustandsnotiz bleibt, wie sie
-// ist.
-func (a *KatalogAbfragen) SondereExemplarAus(ctx context.Context, exemplarID, grund, bearbeiterID string) error {
+// ist. abholfachGeraeumt sagt, dass das Exemplar für einen Wartenden im Abholfach lag: Seine
+// Vormerkung wartet jetzt wieder (zaehleAbholbereite).
+func (a *KatalogAbfragen) SondereExemplarAus(ctx context.Context, exemplarID, grund, bearbeiterID string) (abholfachGeraeumt bool, err error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer db.Verwerfe(ctx, tx)
 
@@ -74,36 +75,43 @@ func (a *KatalogAbfragen) SondereExemplarAus(ctx context.Context, exemplarID, gr
 		exemplarID,
 	).Scan(&barcode, &titelID, &titel)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrExemplarNichtGefunden
+		return false, ErrExemplarNichtGefunden
 	}
 	if err != nil {
-		return fmt.Errorf("failed to snapshot copy for audit: %w", err)
+		return false, fmt.Errorf("failed to snapshot copy for audit: %w", err)
 	}
 
 	var offeneAusleihen int
 	err = tx.QueryRow(ctx, "SELECT count(*) FROM ausleihen WHERE exemplar_id = $1 AND rueckgabe_am IS NULL", exemplarID).Scan(&offeneAusleihen)
 	if err != nil {
-		return fmt.Errorf("failed to check active loans for copy: %w", err)
+		return false, fmt.Errorf("failed to check active loans for copy: %w", err)
 	}
 	if offeneAusleihen > 0 {
-		return ErrExemplarNochVerliehen
+		return false, ErrExemplarNochVerliehen
+	}
+	abholbereite, err := zaehleAbholbereite(ctx, tx, []string{exemplarID})
+	if err != nil {
+		return false, fmt.Errorf("abholfach des exemplars: %w", err)
 	}
 
 	// Die Bedingung ist_ausgesondert = false macht den zweiten Klick zu „nicht gefunden" statt zu
 	// einem zweiten Erfolg, der Tag und Grund eines längst ausgesonderten Exemplars überschriebe.
 	tag, err := tx.Exec(ctx, "UPDATE buecher_exemplare SET "+sqlSetzeAusgesondert+" WHERE id = $1 AND ist_ausgesondert = false", exemplarID, grund)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if tag.RowsAffected() == 0 {
-		return ErrExemplarNichtGefunden
+		return false, ErrExemplarNichtGefunden
 	}
 
 	// Barcode und Titel stehen im Eintrag, damit die Theke das Buch auch dann findet, wenn es
 	// später mit seinem Titel gelöscht wird.
 	if err := protokolliereAussonderung(ctx, tx, []string{exemplarID}, bearbeiterID, AussonderungsWegExemplarLoeschen,
 		map[string]any{"barcode_id": barcode, "titel_id": titelID, "titel": titel}); err != nil {
-		return err
+		return false, err
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return false, err
+	}
+	return abholbereite > 0, nil
 }

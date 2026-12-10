@@ -55,12 +55,17 @@ func sendeExemplarStatus(t *testing.T, handler http.HandlerFunc, body string) *h
 const statusBearbeiter = "bearbeiter-1"
 
 // erwarteStatusSpeichern erwartet den Ablauf von AendereExemplarStatus bis zur Anweisung: die
-// Transaktion, den Stand vor dem Wechsel unter Sperre und die Anweisung selbst.
+// Transaktion, den Stand vor dem Wechsel unter Sperre, beim Sperren und Aussondern die Zählung im
+// Abholfach und die Anweisung selbst. args beginnt mit ist_ausleihbar und ist_ausgesondert.
 func erwarteStatusSpeichern(mock pgxmock.PgxPoolIface, muster string, args ...any) {
 	mock.ExpectBegin()
 	mock.ExpectQuery(`SELECT ist_ausleihbar, ist_ausgesondert, titel_id FROM buecher_exemplare WHERE id = \$1 FOR UPDATE`).
 		WithArgs("ex-1").
 		WillReturnRows(pgxmock.NewRows([]string{"ist_ausleihbar", "ist_ausgesondert", "titel_id"}).AddRow(true, false, "titel-1"))
+	if args[0] == false || args[1] == true {
+		mock.ExpectQuery(`SELECT count\(\*\) FROM vormerkungen`).WithArgs([]string{"ex-1"}).
+			WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(0))
+	}
 	mock.ExpectExec(muster).WithArgs(args...).WillReturnResult(pgxmock.NewResult("UPDATE", 1))
 }
 

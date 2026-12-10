@@ -190,7 +190,7 @@ func bucheVerlusteDesEhemaligen(ctx context.Context, tx pgx.Tx, z zeileZumLoesch
 		return 0, fmt.Errorf("offene ausleihen lesen: %w", err)
 	}
 	for _, ausleiheID := range ausleihen {
-		if _, err := meldeSchaden(ctx, tx, schadensMeldung{
+		if _, _, err := meldeSchaden(ctx, tx, schadensMeldung{
 			ausleiheID:    ausleiheID,
 			bearbeiterID:  bearbeiterID,
 			beschreibung:  verlustNotizEhemaliger,

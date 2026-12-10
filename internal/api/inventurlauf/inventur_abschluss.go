@@ -76,6 +76,11 @@ func (t *Tueren) schliesseInventurAb(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	imAbholfach, err := abfragen.ZaehleVerloreneImAbholfach(ctx, lauf.ID, lauf.Bereich())
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		return
+	}
 	verloren, err := abfragen.SchliesseLaufAb(ctx, lauf.ID, lauf.Bereich(), claims.KontoID)
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
@@ -94,6 +99,10 @@ func (t *Tueren) schliesseInventurAb(w http.ResponseWriter, r *http.Request) {
 	if err := tx.Commit(ctx); err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return
+	}
+	// Ging ein Buch verloren, das noch im Abholfach lag, wartet dessen Leser wieder.
+	if imAbholfach > 0 {
+		t.MeldeAusleihAenderung("")
 	}
 
 	tuer.AntworteJSON(w, http.StatusOK, abschlussAntwort{

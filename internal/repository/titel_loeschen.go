@@ -37,6 +37,15 @@ type TitelLoeschergebnis struct {
 	Geblieben []string `json:"geblieben"`
 	// LaufendeAusleihen zählt die laufenden Ausleihen, die mit den Titeln fielen.
 	LaufendeAusleihen int `json:"-"`
+	// Vormerkungen zählt die Vormerkungen, deren Akte sich ändert: alle auf den Titeln, die gehen,
+	// und die abholbereiten auf denen, die bleiben, weil ihr Exemplar im Haus ausgesondert wird.
+	Vormerkungen int `json:"-"`
+}
+
+// HatAktenGeaendert sagt, ob Akten an den übrigen Plätzen einen alten Stand zeigen: Mit den Titeln
+// fielen laufende Ausleihen oder Vormerkungen, oder ein Buch im Abholfach wurde ausgesondert.
+func (e TitelLoeschergebnis) HatAktenGeaendert() bool {
+	return e.LaufendeAusleihen > 0 || e.Vormerkungen > 0
 }
 
 // LoescheTitel löscht Titel samt allem, was an ihnen hängt: Schadensfälle, Ausleihen, Exemplare,
@@ -79,6 +88,10 @@ func (a *TitelAbfragen) LoescheTitel(ctx context.Context, auftrag TitelLoeschauf
 	if err != nil {
 		return ergebnis, err
 	}
+	vormerkungen, err := zaehleBetroffeneVormerkungen(ctx, tx, kennungenDer(ganz), kennungenDer(bleiben))
+	if err != nil {
+		return ergebnis, err
+	}
 	if err := sondereExemplareImHausAus(ctx, tx, kennungenDer(bleiben), auftrag.Grund, auftrag.BearbeiterID); err != nil {
 		return ergebnis, err
 	}
@@ -95,7 +108,22 @@ func (a *TitelAbfragen) LoescheTitel(ctx context.Context, auftrag TitelLoeschauf
 	ergebnis.Geloescht = kennungenDer(ganz)
 	ergebnis.Geblieben = kennungenDer(bleiben)
 	ergebnis.LaufendeAusleihen = laufende
+	ergebnis.Vormerkungen = vormerkungen
 	return ergebnis, nil
+}
+
+// zaehleBetroffeneVormerkungen zählt vor dem Löschen, wessen Vormerkung sich ändert: Auf den Titeln,
+// die ganz gehen, fällt jede mit dem Titel; auf denen, die bleiben, setzt das Aussondern der
+// Exemplare im Haus die abholbereiten zurück auf wartend (trg_exemplar_aus_dem_umlauf).
+func zaehleBetroffeneVormerkungen(ctx context.Context, tx pgx.Tx, ganz, bleiben []string) (int, error) {
+	var anzahl int
+	err := tx.QueryRow(ctx, `SELECT count(*) FROM vormerkungen
+		WHERE titel_id = ANY($1::uuid[])
+		   OR (titel_id = ANY($2::uuid[]) AND status = 'abholbereit')`, ganz, bleiben).Scan(&anzahl)
+	if err != nil {
+		return 0, fmt.Errorf("betroffene vormerkungen zählen: %w", err)
+	}
+	return anzahl, nil
 }
 
 // teileNachBestaetigung trennt die Titel, die ganz gehen, von denen, die bleiben: Ein Titel

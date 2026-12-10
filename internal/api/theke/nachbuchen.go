@@ -220,7 +220,10 @@ func (t *Tueren) bucheEintragNach(ctx context.Context, dienst nachbuchung, e nac
 		out.Daten = zurEingabeAntwort(service.OmniboxErgebnisAus(erg.Gebucht))
 		t.sendeThekenEreignis(*out.Daten)
 	}
-	if erg.ForderungGeaendert {
+	// Wie an der Theke: eine stornierte Forderung oder ein Wartender, dem das Buch ins Abholfach geht.
+	wartender := erg.AbholfachFuer != "" ||
+		(erg.Gebucht != nil && (erg.Gebucht.HatVormerkung || erg.Gebucht.AbholfachJetztFuer != ""))
+	if erg.ForderungGeaendert || wartender {
 		t.MeldeAusleihAenderung("")
 	}
 	t.legeNachbuchErgebnisAb(ctx, out)

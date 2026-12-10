@@ -196,6 +196,8 @@ func (t *Tueren) LeserLoeschen(leserAbfragen *repository.LeserAbfragen) http.Han
 			antworteLoeschenAbgelehnt(w, err)
 			return
 		}
+		// Er liegt im Papierkorb, sein Abholfach ist geräumt, und der Nächste in der Warteschlange rückt nach.
+		t.MeldeAusleihAenderung("")
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status": "success",

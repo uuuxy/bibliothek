@@ -33,15 +33,14 @@ type papierkorbAuftrag struct {
 
 // legeInPapierkorb ist der eine Weg der Türen in den Papierkorb, für einen Leser: Regeln und
 // Verluste stehen in der Transaktion (repository.LegeLeserInPapierkorb), die Tür schreibt danach
-// das Protokoll der Verwaltung und meldet beendete Ausleihen an die offenen Seiten.
+// das Protokoll der Verwaltung. Den offenen Seiten meldet es der Aufrufer, einmal je Anfrage.
 func (t *Tueren) legeInPapierkorb(ctx context.Context, leserAbfragen *repository.LeserAbfragen, auftrag papierkorbAuftrag, id string) error {
 	if auftrag.eigene != "" && auftrag.eigene == id {
 		return errEigenerEintrag
 	}
-	verluste := 0
 	var err error
 	if auftrag.mitVerlust {
-		verluste, err = leserAbfragen.LegeEhemaligenMitVerlustInPapierkorb(ctx, id, auftrag.kontoID, "Manuelle Löschung", auftrag.regel)
+		_, err = leserAbfragen.LegeEhemaligenMitVerlustInPapierkorb(ctx, id, auftrag.kontoID, "Manuelle Löschung", auftrag.regel)
 	} else {
 		err = leserAbfragen.LegeLeserInPapierkorb(ctx, id, auftrag.kontoID, "Manuelle Löschung", auftrag.regel)
 	}
@@ -51,9 +50,6 @@ func (t *Tueren) legeInPapierkorb(ctx context.Context, leserAbfragen *repository
 	// Schlüssel `schueler_id` wie überall: Auskunft und Tilgung fragen genau diesen Schlüssel ab
 	// (Migration 091 hat die alte `student_id`-Form umgeschlüsselt).
 	t.ProtokolliereVerwaltung(ctx, "DELETE_STUDENT", map[string]any{"schueler_id": id})
-	if verluste > 0 {
-		t.MeldeAusleihAenderung(id)
-	}
 	return nil
 }
 
@@ -144,6 +140,13 @@ func (t *Tueren) MarkierteLeserLoeschen(leserAbfragen *repository.LeserAbfragen)
 // gelöschten bleiben gelöscht, und die Liste lädt danach ohnehin neu.
 func (t *Tueren) legeMarkierteInPapierkorb(ctx context.Context, leserAbfragen *repository.LeserAbfragen, auftrag papierkorbAuftrag, ids []string) (papierkorbErgebnis, error) {
 	ergebnis := papierkorbErgebnis{ImPapierkorb: []string{}, Geblieben: []gebliebenerLeser{}}
+	// Eine Meldung für alle, auch nach einer Störung: Wer schon im Papierkorb liegt, hat sein
+	// Abholfach geräumt, und der Nächste in der Warteschlange ist nachgerückt.
+	defer func() {
+		if len(ergebnis.ImPapierkorb) > 0 {
+			t.MeldeAusleihAenderung("")
+		}
+	}()
 	for _, id := range ids {
 		err := t.legeInPapierkorb(ctx, leserAbfragen, auftrag, id)
 		if err == nil {

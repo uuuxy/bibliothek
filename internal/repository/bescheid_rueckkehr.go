@@ -21,7 +21,8 @@ type rueckkehrForderung struct {
 	referenznummer string
 }
 
-// RueckkehrBefund sagt, was das Wiederauftauchen eines Exemplars ausgelöst hat.
+// RueckkehrBefund sagt, was das Wiederauftauchen eines Exemplars oder ein Statuswechsel ausgelöst
+// hat.
 type RueckkehrBefund struct {
 	// StornierteForderungen zählt die Forderungen, die die Schule selbst beendet hat.
 	StornierteForderungen int
@@ -32,6 +33,9 @@ type RueckkehrBefund struct {
 	// AbholfachFuer nennt Name und Klasse des Wartenden, dem das Exemplar zugeteilt wurde
 	// (HoleExemplarZurueck, AendereExemplarStatus); leer heißt: Es gehört ins Regal.
 	AbholfachFuer string
+	// AbholfachGeraeumt sagt, dass das Exemplar für einen Wartenden im Abholfach lag und der
+	// Statuswechsel es dort herausnahm: Seine Vormerkung wartet wieder (zaehleAbholbereite).
+	AbholfachGeraeumt bool
 }
 
 // AufsichtHinweis ist der Satz für den Fall, den das Programm nicht erledigen kann: Der
@@ -49,6 +53,12 @@ func (b RueckkehrBefund) AufsichtHinweis() string {
 // Bescheid markiert hat: Dann zeigen Akte und Mahnliste an den übrigen Plätzen einen alten Stand.
 func (b RueckkehrBefund) HatForderungGeaendert() bool {
 	return b.StornierteForderungen > 0 || len(b.AufsichtInformieren) > 0
+}
+
+// HatAktenGeaendert sagt, ob Akten an den übrigen Plätzen einen alten Stand zeigen: Eine Forderung
+// hat sich geändert, oder die Vormerkung eines Wartenden ging ins Abholfach oder aus ihm heraus.
+func (b RueckkehrBefund) HatAktenGeaendert() bool {
+	return b.HatForderungGeaendert() || b.AbholfachFuer != "" || b.AbholfachGeraeumt
 }
 
 // verbucheRueckkehr schreibt, was folgt, wenn ein Exemplar wieder aufgetaucht ist: Der

@@ -68,7 +68,8 @@ type ExemplarStatusStand struct {
 //
 // Kommt ein ausgesondertes Exemplar so in den Bestand zurück, endet seine Forderung wie an der
 // Theke (verbucheRueckkehr); der Befund nennt, was storniert ist. Wird ein Exemplar ausleihbar,
-// das es nicht war, bekommt es der nächste Wartende; der Befund nennt ihn in AbholfachFuer.
+// das es nicht war, bekommt es der nächste Wartende; der Befund nennt ihn in AbholfachFuer. Geht es
+// aus dem Umlauf, während es für einen Wartenden im Abholfach liegt, sagt es AbholfachGeraeumt.
 func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, bisher *ExemplarStatusStand, neu ExemplarStatusStand, zustandNotiz string, zustandAbwertungProzent *int, bearbeiterID string) (RueckkehrBefund, error) {
 	var befund RueckkehrBefund
 	if neu.IstAusgesondert && bearbeiterID == "" {
@@ -85,6 +86,12 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 	vorher, titelID, err := sperreExemplarStatus(ctx, tx, id, bisher)
 	if err != nil {
 		return befund, err
+	}
+	abholbereite := 0
+	if !neu.IstAusleihbar || neu.IstAusgesondert {
+		if abholbereite, err = zaehleAbholbereite(ctx, tx, []string{id}); err != nil {
+			return befund, fmt.Errorf("status: abholfach: %w", err)
+		}
 	}
 
 	query := `
@@ -123,6 +130,7 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 	if err := tx.Commit(ctx); err != nil {
 		return RueckkehrBefund{}, fmt.Errorf("status: commit: %w", err)
 	}
+	befund.AbholfachGeraeumt = abholbereite > 0
 	return befund, nil
 }
 

@@ -54,7 +54,7 @@ func (t *Tueren) meldeFund(w http.ResponseWriter, r *http.Request) error {
 	if err := tx.Commit(ctx); err != nil {
 		return apierrors.Internal("Transaktion konnte nicht abgeschlossen werden", err)
 	}
-	if befund.HatForderungGeaendert() {
+	if befund.HatAktenGeaendert() {
 		t.MeldeAusleihAenderung("")
 	}
 	// Die Folge für die Forderung steht in der Antwort: Der Bericht sagt, dass die

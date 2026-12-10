@@ -183,14 +183,17 @@ Jede Änderung an einer laufenden Ausleihe geht sofort an alle Arbeitsplätze: A
 Fristen aus dem LMF-Plan, Verlust oder Schaden, Bescheid, Mahndruck, das Zusammenführen zweier Leser
 und das Löschen eines Titels mit verliehenen Büchern. Ebenso jede Änderung an Forderung oder Bescheid:
 Bezahlt, Stornieren, Übergabe an die Aufsicht, die Rückkehr eines verlorenen Buchs oder Geräts und
-„Verluste endgültig löschen“. Ebenso jede Änderung an einer Vormerkung: Anlegen, Löschen und das
+„Verluste endgültig löschen“. Ebenso jede Änderung an einer Vormerkung: Anlegen, Löschen, das
 Nachrücken nach einem Wareneingang, dem Schuljahreswechsel, dem Zusammenführen zweier Titel und dem
-endgültigen Löschen eines Lesers. Gemeldet wird je Vorgang einmal, auch wenn er
+endgültigen Löschen eines Lesers, die Rückgabe an einen Wartenden (Theke, Nachbuchen, Inventur), der
+Verfall der Abholfrist und jedes Buch, das aus dem Abholfach fällt: Aussondern, Sperren, ein kleinerer
+Bestand, Schaden, Verlust in der Inventur, das Löschen des Titels, der Papierkorb, das Zusammenführen
+zweier Leser und der LUSD-Abgleich. Gemeldet wird je Vorgang einmal, auch wenn er
 dreißig Bücher trifft, und nur, wenn sich etwas geändert hat. Die Meldung nennt weder Namen noch Buch.
 
 - **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste und die Abgängerliste;
   die Mahnliste nicht nach einer Ausleihe, sie macht nichts überfällig. Nennt die Meldung einen Leser,
-  lädt nur seine Akte; trifft der Vorgang mehrere (Klasse, Plan, Mahndruck, Titel), jede offene,
+  lädt nur seine Akte; trifft der Vorgang mehrere (Klasse, Plan, Mahndruck, Titel, Abholfach), jede offene,
   ebenso nach der Rückkehr eines Verlusts, deren Leser die Tür nicht kennt. Die Mahnliste lädt die
   Forderungen und Bescheide des Reiters „Schadensersatz“ mit.
   Katalog und Buchakte laden nicht nach: Die Meldung müsste das Buch nennen, und mit der Kennung des

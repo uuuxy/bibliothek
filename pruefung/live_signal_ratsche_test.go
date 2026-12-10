@@ -118,7 +118,9 @@ func schreibtIn(tabellen ...string) *regexp.Regexp {
 // SQL die Tabelle steht, und sie meldet, wenn sie einen Sender erreicht. Ein Aufruf über eine Schnittstelle
 // zählt für jeden Typ des Moduls, der sie erfüllt. Blind ist die Prüfung für einen Zweig einer Tür, der
 // schreibt und nicht meldet, während ein anderer meldet, für SQL, das erst zur Laufzeit die Tabelle nennt,
-// und für Schreibwege außerhalb der Routen (Nachtläufe, cmd/).
+// für Schreibwege außerhalb der Routen (Nachtläufe, cmd/) und für das, was ein Trigger schreibt: Nimmt
+// eine Tür ein Buch aus dem Umlauf, setzt trg_exemplar_aus_dem_umlauf die Vormerkung im Abholfach
+// zurück, ohne dass ihr SQL die Tabelle nennt. Solche Türen zählen vorher (zaehleAbholbereite).
 func TestLiveSignale_JedeSchreibendeRouteMeldet(t *testing.T) {
 	wechsleInDieWurzel(t)
 	graph := newAufrufgraph()

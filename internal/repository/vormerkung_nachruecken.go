@@ -277,3 +277,13 @@ func sammleFreigaben(rows pgx.Rows) ([]freigewordenesExemplar, error) {
 	}
 	return freigaben, rows.Err()
 }
+
+// zaehleAbholbereite zählt die Vormerkungen, für die eines der Exemplare im Abholfach liegt. Geht
+// es aus dem Umlauf, setzt trg_exemplar_aus_dem_umlauf die Vormerkung zurück auf wartend
+// (Migration 112). Wer vorher zählt, weiß, dass sich die Akte eines Wartenden ändert.
+func zaehleAbholbereite(ctx context.Context, q Datenbank, exemplarIDs []string) (int, error) {
+	var anzahl int
+	err := q.QueryRow(ctx, `SELECT count(*) FROM vormerkungen
+		WHERE status = 'abholbereit' AND bereitgestellt_exemplar_id = ANY($1::uuid[])`, exemplarIDs).Scan(&anzahl)
+	return anzahl, err
+}
