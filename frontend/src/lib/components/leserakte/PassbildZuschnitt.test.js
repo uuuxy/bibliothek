@@ -95,4 +95,21 @@ describe('PassbildZuschnitt', () => {
 		);
 		expect(knoepfe.map((k) => k.disabled)).toEqual([true, true]);
 	});
+
+	// Über einem Kamerabild zeichnet Google helle Linien auf dunklem Schleier (ML Kit Material
+	// Showcase). Im dunklen Schema ist on-surface fast weiß, in beiden Designs gleich.
+	it('zeichnet Rahmen, Oval und Ecken hell auf dunklem Grund, im hellen wie im dunklen Design', () => {
+		const { screen, rahmen } = oeffne();
+		const flaeche = rahmen.closest('.schema-dunkel');
+		const ecken = screen.getAllByRole('button', { name: /^Ecke/ });
+		const linien = [rahmen, rahmen.firstElementChild, ...ecken.map((e) => e.lastElementChild)];
+
+		expect(ecken).toHaveLength(4);
+		expect(linien.map((l) => l?.classList.contains('border-on-surface'))).toEqual(
+			linien.map(() => true)
+		);
+		expect(flaeche?.querySelector('img')?.parentElement?.classList.contains('bg-surface')).toBe(
+			true
+		);
+	});
 });

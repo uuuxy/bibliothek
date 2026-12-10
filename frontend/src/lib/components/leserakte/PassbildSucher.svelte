@@ -1,7 +1,9 @@
 <!-- @component PassbildSucher — das laufende Kamerabild der Passbild-Aufnahme (WebcamAufnahme).
 
      Ein Kamerabild steht auf Schwarz, die Hilfslinien gehören zum Bild. Der helle Bereich ist der
-     Ausschnitt, mit dem der Zuschnitt beginnt (passbildAusschnitt.js). -->
+     Ausschnitt, mit dem der Zuschnitt beginnt (passbildAusschnitt.js). Der Sucher steht in beiden
+     Designs dunkel, die Linien hell: So zeichnet Google über einem Kamerabild (weißer Rahmen auf
+     dunklem Schleier, ML Kit Material Showcase). -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
@@ -17,7 +19,7 @@
      Bild liegt links und rechts (hochkant: oben und unten) ein Schleier; der helle Bereich
      dazwischen hat die Form des Passbilds, das Oval darin ist die Hilfslinie fürs Gesicht. -->
 <div
-	class="relative mx-auto overflow-hidden rounded-xl bg-inverse-surface"
+	class="schema-dunkel relative mx-auto overflow-hidden rounded-xl bg-surface"
 	style:aspect-ratio={bildform}
 	style:width="min(100%, calc(60vh * {bildform}))"
 >
@@ -33,13 +35,13 @@
 		<div class="flex-1 bg-scrim/32"></div>
 		<div
 			data-testid="passbild-ausschnitt"
-			class="flex aspect-4/5 shrink-0 items-center justify-center border border-outline-variant {hochkant
+			class="flex aspect-4/5 shrink-0 items-center justify-center border border-on-surface {hochkant
 				? 'w-full'
 				: 'h-full'}"
 		>
 			<!-- Helle Striche auf einem dunklen Ring: zu sehen vor heller wie vor dunkler Wand. -->
 			<div
-				class="h-[72%] w-[72%] rounded-[50%] border border-dashed border-outline-variant outline outline-scrim/32"
+				class="h-[72%] w-[72%] rounded-[50%] border border-dashed border-on-surface outline outline-scrim/32"
 			></div>
 		</div>
 		<div class="flex-1 bg-scrim/32"></div>

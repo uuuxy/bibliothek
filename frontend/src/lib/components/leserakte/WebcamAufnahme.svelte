@@ -112,7 +112,7 @@
 		starteKamera();
 	}
 
-	// Scheitert das Hochladen, bleibt der Sucher stehen, ein eigener Dialog nennt den Grund, und „Erneut
+	// Scheitert das Hochladen, bleibt der Zuschnitt stehen, ein eigener Dialog nennt den Grund, und „Erneut
 	// versuchen“ schickt dasselbe Bild (M3 Dialogs: „basic dialog when the confirming action fails“).
 	/** @param {string} bildDaten */
 	async function hochladen(bildDaten) {

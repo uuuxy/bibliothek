@@ -2,10 +2,11 @@
 
      Wie beim Profilbild im Google-Konto (Google-Hilfe „Change your Google Account picture, name &
      other info“): Der Rahmen lässt sich als Ganzes verschieben und an einer Ecke größer oder
-     kleiner ziehen, mit dem Zeiger wie mit den Pfeiltasten („Move the entire crop square“, „Crop your photo from a
-     corner“). Er beginnt am hellen Ausschnitt des Suchers, behält die Form des Passbilds und bleibt
-     im Bild (passbildAusschnitt.js). Der erste Fokus liegt auf dem Rahmen: Das Enter des
-     Handscanners löst dort nichts aus. -->
+     kleiner ziehen, mit dem Zeiger wie mit den Pfeiltasten („Move the entire crop square“, „Crop
+     your photo from a corner“). Er beginnt am hellen Ausschnitt des Suchers, behält die Form des
+     Passbilds und bleibt im Bild (passbildAusschnitt.js). Wie der Sucher steht er in beiden Designs
+     dunkel mit hellen Linien. Der erste Fokus liegt auf dem Rahmen: Das Enter des Handscanners
+     löst dort nichts aus. -->
 <script>
 	import { onMount } from 'svelte';
 	import Button from '../ui/Button.svelte';
@@ -103,11 +104,11 @@
      stehen nebeneinander, weil ein Knopf keine Knöpfe enthalten darf. -->
 <div
 	bind:this={flaeche}
-	class="relative mx-auto select-none"
+	class="schema-dunkel relative mx-auto select-none"
 	style:aspect-ratio={bildform}
 	style:width="min(100%, calc(60vh * {bildform}))"
 >
-	<div class="absolute inset-0 overflow-hidden rounded-xl bg-inverse-surface">
+	<div class="absolute inset-0 overflow-hidden rounded-xl bg-surface">
 		<img src={bild.url} alt="Aufnahme" draggable="false" class="h-full w-full object-cover" />
 		<div class="absolute inset-x-0 top-0 bg-scrim/32" style:height="{oben}%"></div>
 		<div class="absolute inset-x-0 bottom-0 bg-scrim/32" style:height="{100 - oben - hoehe}%"></div>
@@ -131,7 +132,7 @@
 		tabindex="0"
 		aria-label="Ausschnitt verschieben"
 		aria-keyshortcuts={PFEILTASTEN}
-		class="absolute flex cursor-move touch-none items-center justify-center border border-outline-variant"
+		class="absolute flex cursor-move touch-none items-center justify-center border border-on-surface"
 		style:left="{links}%"
 		style:top="{oben}%"
 		style:width="{breite}%"
@@ -139,7 +140,7 @@
 		{...griff()}
 	>
 		<div
-			class="h-[72%] w-[72%] rounded-[50%] border border-dashed border-outline-variant outline outline-scrim/32"
+			class="h-[72%] w-[72%] rounded-[50%] border border-dashed border-on-surface outline outline-scrim/32"
 		></div>
 	</div>
 	<!-- 48 px Trefferfläche, mittig auf jeder Ecke. Der Winkel ist hell auf einem dunklen Rand wie
@@ -156,8 +157,7 @@
 			{...griff(ecke)}
 		>
 			<span class="absolute top-4.5 left-4.5 size-5.5 border-t-8 border-l-8 border-scrim/32"></span>
-			<span class="absolute top-5 left-5 size-5 border-t-4 border-l-4 border-outline-variant"
-			></span>
+			<span class="absolute top-5 left-5 size-5 border-t-4 border-l-4 border-on-surface"></span>
 		</span>
 	{/each}
 </div>
