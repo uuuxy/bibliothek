@@ -4,6 +4,7 @@
 
 import { verkleinereBild } from '../utils/bildVerkleinern.js';
 import { formatDateigroesse } from '../utils/format.js';
+import { legeRahmenUmsBild } from './kartenRand.js';
 
 // Bis hierher bleibt die Datei, wie sie ist: Ein kleines Logo verliert so nichts.
 const UNVERAENDERT_BIS_BYTES = 300_000;
@@ -52,4 +53,22 @@ export async function leseKartenBild(datei) {
 		);
 	}
 	return alsDatenAdresse(bild);
+}
+
+/**
+ * Legt den Rahmen eines Bild-Elements eng um sein Bild, sobald der Browser dessen Maße kennt.
+ * Ein Bild, das er nicht lesen kann, behält seinen Rahmen.
+ * @param {{ content: string, x: number, y: number, width: number, height: number, proportional?: boolean }} el
+ * @returns {Promise<void>}
+ */
+export function passeRahmenAnsBild(el) {
+	return new Promise((resolve) => {
+		const bild = new Image();
+		bild.onload = () => {
+			legeRahmenUmsBild(el, bild.naturalWidth / bild.naturalHeight);
+			resolve();
+		};
+		bild.onerror = () => resolve();
+		bild.src = el.content;
+	});
 }

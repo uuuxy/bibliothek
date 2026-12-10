@@ -416,6 +416,7 @@ export function fuegeRahmenHinzu(side) {
  * Add one or more image elements to the given side.
  * @param {'front'|'back'} side
  * @param {string[]} dataUrls - base64 data-URLs of the uploaded images
+ * @returns {any[]} die neuen Elemente, wie die Karte sie hält
  */
 export function fuegeBilderHinzu(side, dataUrls) {
 	const newEls = dataUrls.map((url, i) => ({
@@ -430,11 +431,9 @@ export function fuegeBilderHinzu(side, dataUrls) {
 		show: true,
 		proportional: true
 	}));
-	if (side === 'front') {
-		idStore.front.elements = [...idStore.front.elements, ...newEls];
-	} else {
-		idStore.back.elements = [...idStore.back.elements, ...newEls];
-	}
+	const seite = side === 'front' ? idStore.front : idStore.back;
+	seite.elements = [...seite.elements, ...newEls];
+	return seite.elements.slice(seite.elements.length - newEls.length);
 }
 
 /**

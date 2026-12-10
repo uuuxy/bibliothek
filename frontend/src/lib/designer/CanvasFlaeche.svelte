@@ -12,7 +12,9 @@
 	import { kartenStil } from './kartenFarben.js';
 	import {
 		KARTE_BREITE_MM,
-		KARTE_HOEHE_MM,
+		KARTENFLAECHE,
+		legeRahmenUmsBild,
+		mitMass,
 		rasteEin,
 		sichererAbstand,
 		stehtImRand
@@ -85,6 +87,11 @@
 		const els = side === 'front' ? idStore.front.elements : idStore.back.elements;
 		const el = els.find((x) => x.id === elId);
 		if (!el) return;
+		// Ein Bild, dessen Rahmen weiter ist als das Bild, liegt ab dem ersten Griff eng. Das gezeichnete
+		// img kennt seine Maße, so steht der Rahmen fest, bevor die Bewegung beginnt.
+		const bild = /** @type {HTMLElement | null} */ (e.currentTarget)?.querySelector('img');
+		if ((el.type === 'image' || el.type === 'logo') && bild?.naturalWidth)
+			legeRahmenUmsBild(el, bild.naturalWidth / bild.naturalHeight);
 
 		onSelect(elId);
 		const scale = pxToMm();
@@ -98,8 +105,8 @@
 			const dx = (mv.clientX - startX) * scale;
 			const dy = (mv.clientY - startY) * scale;
 			const lage = rasteEin({ ...el, x: ix + dx, y: iy + dy });
-			el.x = Math.max(0, Math.min(KARTE_BREITE_MM - el.width, lage.x));
-			el.y = Math.max(0, Math.min(KARTE_HOEHE_MM - el.height, lage.y));
+			Object.assign(el, mitMass(el, 'x', lage.x));
+			Object.assign(el, mitMass(el, 'y', lage.y));
 			eingerastet = lage.eingerastet;
 		}
 		gezogen = el;
@@ -130,7 +137,7 @@
 		verfolge((mv) => {
 			const dx = (mv.clientX - startX) * scale;
 			const dy = (mv.clientY - startY) * scale;
-			Object.assign(el, skaliere(corner, { ...start, proportional }, dx, dy));
+			Object.assign(el, skaliere(corner, { ...start, proportional }, dx, dy, KARTENFLAECHE));
 		});
 	}
 </script>

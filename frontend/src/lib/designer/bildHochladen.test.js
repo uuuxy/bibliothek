@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 import Eigenschaften from './Eigenschaften.svelte';
 import Werkzeugleiste from './Werkzeugleiste.svelte';
@@ -127,6 +127,54 @@ describe('Ausweis-Designer: Bild hochladen', () => {
 			expect(idStore.front.elements.find((e) => e.id === kennung)?.content).toMatch(
 				/^data:image\/png/
 			)
+		);
+	});
+});
+
+// Der Rahmen legt sich eng um das Bild, nach dem Hochladen wie nach dem Tausch der Datei.
+describe('Ausweis-Designer: der Rahmen in der Form des Bildes', () => {
+	beforeEach(() => {
+		resetDesign();
+		// jsdom liest keine Bilder: Dieses meldet 4:1, sobald es eine Quelle bekommt.
+		vi.stubGlobal(
+			'Image',
+			class {
+				naturalWidth = 400;
+				naturalHeight = 100;
+				/** @type {(() => void) | null} */
+				onload = null;
+				/** @type {(() => void) | null} */
+				onerror = null;
+				set src(/** @type {string} */ _quelle) {
+					queueMicrotask(() => this.onload?.());
+				}
+			}
+		);
+	});
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('nach dem Hochladen', async () => {
+		const { container } = render(Werkzeugleiste, LEISTE);
+		const feld = /** @type {HTMLInputElement} */ (container.querySelector('input[type="file"]'));
+		await fireEvent.change(feld, { target: { files: [datei()] } });
+		await waitFor(() =>
+			expect(idStore.front.elements.at(-1)).toMatchObject({ x: 10, y: 12.5, width: 20, height: 5 })
+		);
+	});
+
+	it('nach dem Tausch der Datei, wo das Bild stand', async () => {
+		const [kennung] = fuegeZweiBilderHinzu();
+		const { container } = render(Eigenschaften, { gewaehlteKennung: kennung, side: 'front' });
+		const feld = /** @type {HTMLInputElement} */ (container.querySelector('input[type="file"]'));
+		await fireEvent.change(feld, { target: { files: [datei()] } });
+		await waitFor(() =>
+			expect(idStore.front.elements.find((e) => e.id === kennung)).toMatchObject({
+				x: 10,
+				y: 12.5,
+				width: 20,
+				height: 5,
+				proportional: true
+			})
 		);
 	});
 });

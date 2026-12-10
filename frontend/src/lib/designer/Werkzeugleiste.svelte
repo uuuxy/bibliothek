@@ -22,7 +22,7 @@
 	import Segmente from '../components/ui/Segmente.svelte';
 	import WerkzeugleisteAuswahl from './WerkzeugleisteAuswahl.svelte';
 	import WerkzeugleisteDruck from './WerkzeugleisteDruck.svelte';
-	import { leseKartenBild } from './kartenBild.js';
+	import { leseKartenBild, passeRahmenAnsBild } from './kartenBild.js';
 	import { snackbars } from '../stores/snackbars.svelte.js';
 	import { fehlertext } from '../utils/fehlertext.js';
 
@@ -83,7 +83,8 @@
 			else fehler.push(fehlertext(g.reason));
 		}
 		if (fehler.length > 0) snackbars.addToast(fehler.join(' · '), 'error');
-		if (bildDaten.length > 0) fuegeBilderHinzu(side, bildDaten);
+		const neue = bildDaten.length > 0 ? fuegeBilderHinzu(side, bildDaten) : [];
+		for (const neu of neue) passeRahmenAnsBild(neu);
 		// Leeren, damit sich dieselbe Datei noch einmal wählen lässt.
 		feld.value = '';
 	}

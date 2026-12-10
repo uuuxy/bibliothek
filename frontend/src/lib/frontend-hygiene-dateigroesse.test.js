@@ -19,7 +19,7 @@ const BESTAND = {
 	'src/lib/components/leser/LusdImport.svelte': 295,
 	'src/lib/apiFetch.js': 291,
 	'src/lib/designer/ausweisVorlagen.js': 436,
-	'src/lib/designer/idDesignerStore.svelte.js': 517,
+	'src/lib/designer/idDesignerStore.svelte.js': 516,
 	'src/lib/components/lmfplan/lmfplanDienst.js': 371,
 	'src/lib/components/lmfplan/lmfplanPlaner.svelte.js': 224,
 	'src/lib/menue.js': 220,

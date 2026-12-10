@@ -9,6 +9,8 @@ import {
 	STRICHCODE_RAND_MM,
 	rasteEin,
 	reichtBisAnDenRand,
+	legeRahmenUmsBild,
+	mitMass,
 	sichererAbstand,
 	stehtImRand
 } from './kartenRand.js';
@@ -174,5 +176,76 @@ describe('rasteEin: Widerstand an der Linie', () => {
 			y: 2.6,
 			eingerastet: false
 		});
+	});
+});
+
+// Im Seitenfeld gilt dieselbe Regel wie beim Ziehen: Kein Element ragt über die Karte.
+describe('mitMass: eingetragene Zahlen bleiben auf der Karte', () => {
+	const text = { x: 10, y: 20, width: 20, height: 5 };
+
+	it('Lage und Größe enden an jeder Kante der Karte', () => {
+		expect(mitMass(text, 'x', 80).x).toBeCloseTo(KARTE_BREITE - 20);
+		expect(mitMass(text, 'x', -4).x).toBe(0);
+		expect(mitMass(text, 'y', 60).y).toBeCloseTo(KARTE_HOEHE - 5);
+		expect(mitMass(text, 'width', 100).width).toBeCloseTo(KARTE_BREITE - 10);
+		expect(mitMass(text, 'height', 100).height).toBeCloseTo(KARTE_HOEHE - 20);
+		expect(mitMass(text, 'width', 30)).toEqual({ x: 10, y: 20, width: 30, height: 5 });
+	});
+
+	it('ein proportionales Element behält sein Seitenverhältnis, auch am Rand', () => {
+		const bild = { x: 10, y: 10, width: 20, height: 10, proportional: true };
+		expect(mitMass(bild, 'width', 40)).toEqual({ x: 10, y: 10, width: 40, height: 20 });
+		expect(mitMass(bild, 'height', 5)).toEqual({ x: 10, y: 10, width: 10, height: 5 });
+		const amRand = mitMass(bild, 'width', 100);
+		expect(amRand.width).toBeCloseTo(KARTE_BREITE - 10);
+		expect(amRand.width / amRand.height).toBeCloseTo(2);
+	});
+
+	it('eine leere Breite oder Höhe ändert nichts', () => {
+		const bild = { x: 10, y: 10, width: 20, height: 10, proportional: true };
+		expect(mitMass(bild, 'width', 0)).toEqual({ x: 10, y: 10, width: 20, height: 10 });
+		expect(mitMass(text, 'height', 0)).toEqual(text);
+	});
+});
+
+// Die Karte zeigt ein Bild unverzerrt mittig im Rahmen. Der Rahmen legt sich eng darum, das Bild
+// bleibt dabei stehen.
+describe('legeRahmenUmsBild', () => {
+	it('ein breites Bild im Rahmen 2:1: die Höhe nach dem Bild, mittig wie vorher', () => {
+		const el = { x: 10, y: 10, width: 20, height: 10, proportional: false };
+		legeRahmenUmsBild(el, 4);
+		expect(el).toEqual({ x: 10, y: 12.5, width: 20, height: 5, proportional: true });
+	});
+
+	it('ein hohes Bild: die Breite nach dem Bild', () => {
+		const el = { x: 10, y: 10, width: 20, height: 10 };
+		legeRahmenUmsBild(el, 0.5);
+		expect(el).toMatchObject({ x: 17.5, y: 10, width: 5, height: 10 });
+	});
+
+	it('ein Rahmen über die Karte hinaus rückt auf sie, das Bild bleibt, wo es zu sehen war', () => {
+		// 100 mm breit, 10 mm hoch: Das Bild im Verhältnis 1535 zu 345 stand 44,5 mm breit mittig darin.
+		const el = { x: 0, y: 14.1, width: 100, height: 10 };
+		legeRahmenUmsBild(el, 1535 / 345);
+		expect(el.x).toBeCloseTo(27.75, 1);
+		expect(el.width).toBeCloseTo(44.49, 1);
+		expect(el.y).toBeCloseTo(14.1);
+	});
+
+	it('ein Bild größer als die Karte wird so groß wie sie', () => {
+		const el = { x: 0, y: 0, width: 200, height: 100 };
+		legeRahmenUmsBild(el, 2);
+		expect(el.width).toBeCloseTo(KARTE_BREITE);
+		expect(el.height).toBeCloseTo(KARTE_BREITE / 2);
+		expect(el.x).toBe(0);
+		expect(el.y + el.height).toBeLessThanOrEqual(KARTE_HOEHE + 1e-9);
+	});
+
+	it('ein enger Rahmen bleibt, wie er ist, und ein unlesbares Bild ändert nichts', () => {
+		const el = { x: 10, y: 12.5, width: 20, height: 5.00001, proportional: true };
+		legeRahmenUmsBild(el, 4);
+		legeRahmenUmsBild(el, NaN);
+		legeRahmenUmsBild(el, Infinity);
+		expect(el).toEqual({ x: 10, y: 12.5, width: 20, height: 5.00001, proportional: true });
 	});
 });

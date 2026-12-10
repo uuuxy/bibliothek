@@ -11,10 +11,10 @@
 	import EigenschaftenLeer from './EigenschaftenLeer.svelte';
 	import { elementName } from './elementName.js';
 	import ZahlenFeld from './ZahlenFeld.svelte';
-	import Kaestchen from '../components/ui/Kaestchen.svelte';
+	import { KARTE_BREITE_MM, KARTE_HOEHE_MM, mitMass } from './kartenRand.js';
 	import Switch from '../components/ui/Switch.svelte';
 	import { nimmDatei } from '../utils/dateiwahl.js';
-	import { leseKartenBild } from './kartenBild.js';
+	import { leseKartenBild, passeRahmenAnsBild } from './kartenBild.js';
 	import { snackbars } from '../stores/snackbars.svelte.js';
 	import { fehlertext } from '../utils/fehlertext.js';
 	import Icon from '../components/ui/Icon.svelte';
@@ -56,6 +56,7 @@
 		if (!file || !element) return;
 		try {
 			element.content = await leseKartenBild(file);
+			passeRahmenAnsBild(element);
 		} catch (err) {
 			snackbars.addToast(fehlertext(err), 'error');
 		}
@@ -105,33 +106,33 @@
 					etikett="X"
 					value={el.x}
 					min={0}
-					max={80}
+					max={KARTE_BREITE_MM - el.width}
 					step={0.5}
-					onInput={(v) => (el.x = v)}
+					onInput={(v) => Object.assign(el, mitMass(el, 'x', v))}
 				/>
 				<ZahlenFeld
 					etikett="Y"
 					value={el.y}
 					min={0}
-					max={50}
+					max={KARTE_HOEHE_MM - el.height}
 					step={0.5}
-					onInput={(v) => (el.y = v)}
+					onInput={(v) => Object.assign(el, mitMass(el, 'y', v))}
 				/>
 				<ZahlenFeld
 					etikett="Breite"
 					value={el.width}
 					min={3}
-					max={85}
+					max={KARTE_BREITE_MM - el.x}
 					step={0.5}
-					onInput={(v) => (el.width = v)}
+					onInput={(v) => Object.assign(el, mitMass(el, 'width', v))}
 				/>
 				<ZahlenFeld
 					etikett="Höhe"
 					value={el.height}
 					min={2}
-					max={53}
+					max={KARTE_HOEHE_MM - el.y}
 					step={0.5}
-					onInput={(v) => (el.height = v)}
+					onInput={(v) => Object.assign(el, mitMass(el, 'height', v))}
 				/>
 			</div>
 		</div>
@@ -191,7 +192,6 @@
 					onchange={ladeBildHoch}
 					class="w-full text-xs text-on-surface-variant file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-label-small file:bg-surface-container file:text-on-surface hover:file:bg-surface-container-highest cursor-pointer"
 				/>
-				<Kaestchen bind:checked={el.proportional} etikett="Proportionale Skalierung" />
 			</div>
 		{/if}
 	{/if}
