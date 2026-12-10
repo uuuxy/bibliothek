@@ -19,10 +19,11 @@ func TestArten_WieInDenPrueffaellen(t *testing.T) {
 	}
 	var pruefung struct {
 		Arten []struct {
-			Art       string `json:"art"`
-			Text      string `json:"text"`
-			Kollegium bool   `json:"kollegium"`
-			MitKonto  bool   `json:"mitKonto"`
+			Art            string `json:"art"`
+			Text           string `json:"text"`
+			Kollegium      bool   `json:"kollegium"`
+			MitKonto       bool   `json:"mitKonto"`
+			MitLDAPKennung bool   `json:"mitLDAPKennung"`
 		} `json:"arten"`
 	}
 	if err := json.Unmarshal(roh, &pruefung); err != nil {
@@ -50,6 +51,12 @@ func TestArten_WieInDenPrueffaellen(t *testing.T) {
 		}
 		if ist := HatKonto(a.Art); ist != a.MitKonto {
 			t.Errorf("%s: HatKonto = %v, erwartet %v", a.Art, ist, a.MitKonto)
+		}
+		if ist := HatLDAPKennung(a.Art); ist != a.MitLDAPKennung {
+			t.Errorf("%s: HatLDAPKennung = %v, erwartet %v", a.Art, ist, a.MitLDAPKennung)
+		}
+		if a.MitLDAPKennung && !a.MitKonto {
+			t.Errorf("%s: LDAP-Kennung ohne Zugang", a.Art)
 		}
 		wort := a.Text
 		if !a.Kollegium {
@@ -97,6 +104,9 @@ func TestArten_LeerUndUnbekannt(t *testing.T) {
 	}
 	if HatKonto("") || HatKonto("lehrer") {
 		t.Error("eine leere oder unbekannte Art bekäme ein Konto")
+	}
+	if HatLDAPKennung("") || HatLDAPKennung("lehrer") {
+		t.Error("eine leere oder unbekannte Art bekäme eine LDAP-Kennung")
 	}
 	if ist := Bezeichnung("lehrer"); ist != "lehrer" {
 		t.Errorf("Bezeichnung einer unbekannten Art = %q, erwartet den gespeicherten Wert", ist)

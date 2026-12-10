@@ -15,6 +15,13 @@ func lehrkraft(id, vorname, nachname, kuerzel string) Leser {
 	return l
 }
 
+// uplus ist eine U-plus-Kraft des Altbestands mit Namen und Kürzel.
+func uplus(id, vorname, nachname, kuerzel string) Leser {
+	l := lehrkraft(id, vorname, nachname, kuerzel)
+	l.Art = ArtUPlus
+	return l
+}
+
 // kontoVon nennt Anmeldung, Kennung, Rolle und Ausweis des Kontos zu einem Namen.
 func kontoVon(t *testing.T, pool *pgxpool.Pool, nachname string) string {
 	t.Helper()
@@ -29,7 +36,8 @@ func kontoVon(t *testing.T, pool *pgxpool.Pool, nachname string) string {
 
 // Das Kürzel wird die Kennung des Kontos. Ein Kürzel, das Littera bei
 // zwei Personen führt oder das schon zu einem fremden Konto gehört, bekommt niemand: Wer sich damit
-// anmeldet, stünde sonst vor den Büchern eines anderen.
+// anmeldet, stünde sonst vor den Büchern eines anderen. U-plus meldet sich am Mailserver an und
+// bekommt keins, auch keine Warnung, wenn es nicht ihr allein gehört.
 func TestKuerzelWirdKennung(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -46,6 +54,8 @@ func TestKuerzelWirdKennung(t *testing.T) {
 		lehrkraft("4", "Olga", "Ohne", ""),
 		// Das Kürzel ALT gehört am Server inzwischen einer anderen Person.
 		lehrkraft("5", "Alma", "Altkraft", "ALT"),
+		uplus("6", "Uwe", "Umfeld", "UWU"),
+		uplus("7", "Ulla", "Ulmen", "ALT"),
 	}})
 	if err != nil {
 		t.Fatalf("schreibePersonen: %v", err)
@@ -57,6 +67,7 @@ func TestKuerzelWirdKennung(t *testing.T) {
 	for nachname, soll := range map[string]string{
 		"Eindeutig": "ldap|EIN|kollegium|L1", "Doppelt": "imap|-|kollegium|L2", "Dopplung": "imap|-|kollegium|L3",
 		"Ohne": "imap|-|kollegium|L4", "Altkraft": "imap|-|kollegium|L5",
+		"Umfeld": "imap|-|kollegium|L6", "Ulmen": "imap|-|kollegium|L7",
 	} {
 		if ist := kontoVon(t, pool, nachname); ist != soll {
 			t.Errorf("Konto %s = %s, erwartet %s", nachname, ist, soll)
@@ -211,7 +222,8 @@ func TestZaehleLeserangaben(t *testing.T) {
 	sammelkonto.Kuerzel = "BIO"
 	allein := leser("6", "106", "FB Erd", ArtFachbereich)
 	allein.Kuerzel = "ERD"
-	alle := []Leser{schueler, kollege, lehrkraft("3", "Bea", "Bio", "Bio"), sammelkonto, lehrkraft("5", "Olga", "Ohne", ""), allein}
+	alle := []Leser{schueler, kollege, lehrkraft("3", "Bea", "Bio", "Bio"), sammelkonto, lehrkraft("5", "Olga", "Ohne", ""), allein,
+		uplus("7", "Uwe", "Umfeld", "UWU"), uplus("8", "Ulla", "Ulmen", "erd")}
 
 	want := LeserBilanz{Telefon: 2, Bemerkung: 1, SchuelerMail: 1, Kuerzel: 1, KuerzelMehrfach: 1}
 	if got := ZaehleLeserangaben(&Altbestand{Leser: alle}); got != want {

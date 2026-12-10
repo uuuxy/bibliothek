@@ -6,8 +6,9 @@
 // Stünde die Zuordnung an jeder Stelle einzeln, hieße derselbe Mensch an der Theke
 // „LiV" und in der Leserdatei „Referendar".
 //
-// Entschieden wird an der Art nur zweierlei: Schüler oder Kollegium (istKollegium) und, im
-// Kollegium, ob ein Zugang zu „Mein Portal" dazugehört (artMitKonto). Alles andere ist
+// Entschieden wird an der Art nur dreierlei: Schüler oder Kollegium (istKollegium), im
+// Kollegium, ob ein Zugang zu „Mein Portal" dazugehört (artMitKonto), und ob er über den
+// Verzeichnisdienst geht (artMitLDAPKennung). Alles andere ist
 // Bezeichnung — ausleihen darf jeder aktive Leser. Dieselben Werte stehen im Server
 // (internal/pkg/leserart); beide Seiten prüft leserArt.faelle.json.
 
@@ -63,6 +64,17 @@ export function istKollegium(leser) {
  */
 export function artMitKonto(art) {
 	return art === 'lehrkraft' || art === 'liv' || art === 'sekretariat' || art === 'uplus';
+}
+
+/**
+ * Gehört zum Zugang dieser Art eine LDAP-Kennung, mit der sich die Person am Verzeichnisdienst
+ * anmeldet? Lehrkraft, LiV und Sekretariat ja; U-plus hat dort kein Konto und meldet sich mit der
+ * Schul-E-Mail am Mailserver an. Die übrigen Arten bekommen keinen Zugang.
+ * @param {string | null | undefined} art
+ * @returns {boolean}
+ */
+export function artMitLDAPKennung(art) {
+	return art === 'lehrkraft' || art === 'liv' || art === 'sekretariat';
 }
 
 /**

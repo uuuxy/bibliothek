@@ -65,11 +65,12 @@ func (k *kontenlauf) zaehleKuerzel(leser []Leser) {
 	}
 }
 
-// kuerzel ist die Kennung, mit der sich eine Person künftig anmeldet, leer ohne. Ein Kürzel, das
+// kuerzel ist die Kennung, mit der sich eine Person künftig anmeldet, leer ohne. Mit ihr meldet sich
+// nur an, wessen Art über den Verzeichnisdienst geht (leserart.HatLDAPKennung). Ein Kürzel, das
 // Littera bei zwei Personen führt oder das schon zu einem Konto gehört, bekommt niemand: Wer sich
 // damit anmeldet, stünde sonst vor den Büchern eines anderen.
 func (k *kontenlauf) kuerzel(l Leser) string {
-	if !leserart.HatKonto(l.Art.zielArt()) || k.istOffen(l) {
+	if !leserart.HatLDAPKennung(l.Art.zielArt()) || k.istOffen(l) {
 		return ""
 	}
 	return l.Kuerzel
@@ -137,7 +138,7 @@ func (p *personenlauf) bucheKonto(l Leser, neu Zielleser) {
 				"was dort anders steht, bei den Altdaten der Person")
 	case neu.kuerzel != "":
 		p.bericht.Kuerzel++
-	case p.konten.istOffen(l):
+	case leserart.HatLDAPKennung(l.Art.zielArt()) && p.konten.istOffen(l):
 		p.bericht.KuerzelOffen++
 		p.s.prot.Warnung(l.ID, l.Lesernummer,
 			"das Kürzel gehört nicht dieser Person allein; nicht übernommen, in der Benutzerverwaltung nachtragen")
@@ -170,7 +171,7 @@ func ZaehleLeserangaben(ab *Altbestand) LeserBilanz {
 		switch {
 		case konten.kuerzel(l) != "":
 			b.Kuerzel++
-		case leserart.HatKonto(art) && konten.istOffen(l):
+		case leserart.HatLDAPKennung(art) && konten.istOffen(l):
 			b.KuerzelMehrfach++
 		}
 	}

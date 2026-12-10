@@ -109,7 +109,8 @@ Regel wie Handanlage und LUSD-Import (`repository.AbgaengerJahrAm`). Telefon und
 1.5 und 1.15).
 **Kürzel und Konten:** Littera hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
 Lesers, sonst im zweiten Titel. Es wird die LDAP-Kennung ihres Kontos, und sie kann sich bei „Mein
-Portal“ anmelden. Ein Kürzel, das Littera bei zwei Personen führt oder das schon zu einem
+Portal“ anmelden. Bei U-plus nicht: Es meldet sich mit der Schul-E-Mail am Mailserver an
+(`leserart.HatLDAPKennung`). Ein Kürzel, das Littera bei zwei Personen führt oder das schon zu einem
 anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Littera führt auch Kürzel von
 Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in Littera ohne Kürzel
 steht, meldet sich sonst am Konto des Vorgängers an. Die Konten deshalb vor der ersten Anmeldung unter

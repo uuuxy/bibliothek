@@ -56,10 +56,22 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 	}
 
 	const ZUGANG = ['schul_email', 'ldap_kennung'];
+	// Die Felder des Zugangs je Art: die Schul-E-Mail, wo ein Zugang dazugehört, die LDAP-Kennung,
+	// wo er über den Verzeichnisdienst geht. U-plus meldet sich am Mailserver an.
+	/** @type {Record<string, string[]>} */
+	const ZUGANG_JE_ART = {
+		schueler: [],
+		lehrkraft: ZUGANG,
+		liv: ZUGANG,
+		praktikum: [],
+		sekretariat: ZUGANG,
+		uplus: ['schul_email'],
+		fachbereich: []
+	};
 
-	it('zeigt einem Kollegen dieselben Felder wie einem Schüler und dazu die zwei des Zugangs', () => {
+	it('zeigt jedem dieselben Felder und dazu die des Zugangs, die zu seiner Art gehören', () => {
 		const schueler = felderVon('schueler');
-		for (const art of LESER_ARTEN.filter((a) => a !== 'schueler')) {
+		for (const art of LESER_ARTEN) {
 			const felder = felderVon(art);
 			expect(
 				felder.filter((f) => !ZUGANG.includes(f)),
@@ -68,7 +80,7 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 			expect(
 				felder.filter((f) => ZUGANG.includes(f)),
 				`Zugang bei art=${art}`
-			).toEqual(ZUGANG);
+			).toEqual(ZUGANG_JE_ART[art]);
 		}
 	});
 
@@ -109,18 +121,34 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 		expect(verschlossen('lehrkraft')).toEqual(VERSCHLOSSEN_IM_KOLLEGIUM);
 	});
 
-	// Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal" (30.09.2026): Ihnen ist
-	// zusätzlich die Schul-Adresse verschlossen. Sekretariat und U-plus behalten sie wie eine
+	// Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal", U-plus keine LDAP-Kennung:
+	// Was ihnen nicht zusteht, fehlt, statt verschlossen dazustehen. Sekretariat steht wie eine
 	// Lehrkraft.
-	it('verschliesst Praktikum und Fachbereich auch die Schul-Adresse', () => {
-		for (const art of ['praktikum', 'fachbereich']) {
-			expect(verschlossen(art), `art=${art}`).toEqual(
-				[...VERSCHLOSSEN_IM_KOLLEGIUM, 'schul_email'].sort()
-			);
+	it('verschliesst Praktikum, Fachbereich und U-plus, was jedem Kollegen verschlossen ist, ohne die LDAP-Kennung', () => {
+		const ohneKennung = VERSCHLOSSEN_IM_KOLLEGIUM.filter((f) => f !== 'ldap_kennung');
+		for (const art of ['praktikum', 'fachbereich', 'uplus']) {
+			expect(verschlossen(art), `art=${art}`).toEqual(ohneKennung);
 		}
-		for (const art of ['sekretariat', 'uplus']) {
-			expect(verschlossen(art), `art=${art}`).toEqual(verschlossen('lehrkraft'));
-		}
+		expect(verschlossen('sekretariat')).toEqual(verschlossen('lehrkraft'));
+	});
+
+	// Besteht schon ein Konto (etwa nach dem Zusammenführen mit einer Selbstanmeldung), zeigt die
+	// Akte, was daran steht, auch bei einer Art ohne Zugang: die Adresse immer, die LDAP-Kennung,
+	// wenn das Konto eine trägt.
+	it('zeigt ein vorhandenes Konto auch bei einer Art ohne Zugang', () => {
+		/** @param {string} art @param {string} ldap_kennung @returns {string[]} */
+		const zugangMitKonto = (art, ldap_kennung) => {
+			const { container } = render(LeserakteFelder, {
+				eingaben: { ...formular(art), email: 'person@schule.invalid', ldap_kennung },
+				kontoVorhanden: true
+			});
+			return ZUGANG.filter((id) => container.querySelector(`#${id}`)?.hasAttribute('readonly'));
+		};
+		expect(zugangMitKonto('praktikum', 'PrK')).toEqual(ZUGANG);
+		expect(zugangMitKonto('praktikum', '')).toEqual(['schul_email']);
+		expect(zugangMitKonto('uplus', 'UpK')).toEqual(ZUGANG);
+		expect(zugangMitKonto('uplus', '')).toEqual(['schul_email']);
+		expect(zugangMitKonto('lehrkraft', '')).toEqual(ZUGANG);
 	});
 
 	// Die Gegenrichtung: Dem Schüler ist nichts verschlossen, und die zwei Felder des Zugangs,

@@ -826,7 +826,9 @@ Stelle nur `art = 'schueler'` gegen den Rest; für die vier gilt deshalb alles, 
 Kollegium gilt (Dauerleihe, keine Mahnung, keine Forderung). Praktikum und Fachbereich haben
 **kein Zugangskonto** (`leserart.HatKonto`): Ein Fachbereich ist keine Person, sondern ein
 Sammelkonto, das die Kollegen des Fachs benutzen; ein Praktikant leiht aus, braucht aber
-„Mein Portal" nicht.
+„Mein Portal" nicht. U-plus hat ein Zugangskonto, aber **keine LDAP-Kennung**
+(`leserart.HatLDAPKennung`): Es meldet sich mit der Schul-E-Mail am Mailserver an, und auch die
+Littera-Übernahme macht sein Kürzel nicht zur Kennung.
 
 **`schueler` ist eine Sicht**, keine Tabelle: `WHERE art = 'schueler'`
 mit `WITH CHECK OPTION`. Das trägt die alte Bedeutung weiter — Klassenlisten,
@@ -843,8 +845,10 @@ Anschrift und Eltern-E-Mail: Für das Kollegium führt das Programm keine Anschr
 Ausweisnummer stehen jedem offen. Beim Kollegen fragt das Programm nicht nach dem Geburtsdatum; ein
 eingetragenes oder aus Littera übernommenes lässt sich in der Akte wieder löschen (beim Schüler nicht, es ist der Schlüssel des LUSD-Abgleichs); eine
 Ausweisnummer hat jeder mit freigeschaltetem Zugang, das Programm vergibt sie. Nur die zwei Felder des
-Zugangs, Schul-E-Mail und LDAP-Kennung, fehlen beim Schüler ganz: Er bekommt keinen Zugang, und ein
-gesperrtes Feld dafür erklärte in seiner Maske nichts.
+Zugangs stehen, wo die Art sie bekommt: die Schul-E-Mail bei Lehrkraft, LiV, Sekretariat und U-plus,
+die LDAP-Kennung bei Lehrkraft, LiV und Sekretariat. Schüler, Praktikum und Fachbereich bekommen
+keinen Zugang, bei ihnen fehlen beide ganz; ein gesperrtes Feld dafür erklärte in ihrer Maske
+nichts. Besteht schon ein Konto, zeigt die Akte, was daran steht.
 
 **Die Schul-E-Mail ist beim Anlegen von Lehrkraft, LiV, Sekretariat und U-plus Pflicht.**
 Bei Praktikum und Fachbereich muss sie leer bleiben — dort entsteht kein Konto, weder beim
@@ -862,8 +866,8 @@ nachtragen, ändern lässt sie sich nur in „Benutzer & Rechte" (`internal/api/
 **Lehnt der Server beim Anlegen eines Lesers eine Angabe ab, steht sein Satz an ihrem Feld** wie
 bei den Konten (§12.2): eine ungültige, fremde oder schon vergebene Schul-E-Mail, eine vergebene
 Ausweisnummer oder die Nummer eines Buchs, Klasse und Geburtsdatum (`feld` in der Antwort).
-Wechselt die Art danach zu Praktikum oder Fachbereich, ist die Schul-E-Mail gesperrt, und an ihrem
-Feld steht der Hinweis statt des Satzes; beim Schüler fällt das Feld weg. Mit geht sie in beiden Fällen nicht. Was
+Wechselt die Art danach zu Schüler, Praktikum oder Fachbereich, fällt das Feld samt Satz weg, und
+die Adresse geht nicht mit; bei U-plus ebenso die LDAP-Kennung. Was
 fehlt, steht nach „Speichern“ an jedem Feld auf einmal. Ein Doppeleintrag (beim Schüler Name und
 Geburtsdatum, beim Kollegium der Name) betrifft kein Feld allein; ihn meldet wie jeden anderen
 Fehler der Dialog „Nicht angelegt“ mit „Erneut versuchen“.
