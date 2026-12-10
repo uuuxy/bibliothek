@@ -38,3 +38,20 @@ describe('VorlagenGalerie: Escape', () => {
 		expect(escapeIstBelegt()).toBe(false);
 	});
 });
+
+// Ohne Fokus im Fenster stünde er hinter ihm; beim Schließen geht er zurück an den Auslöser
+// (fokusFalle.js, nimmFokus, wie ui/Seitenblatt).
+describe('VorlagenGalerie: Fokus', () => {
+	it('geht beim Öffnen auf die erste Vorlage und beim Schließen zurück', async () => {
+		const s = render(VorlagenGalerie, { onVorlage: vi.fn() });
+		const knopf = s.getByRole('button', { name: /Vorlage wählen/ });
+		knopf.focus();
+		await fireEvent.click(knopf);
+		const fenster = s.getByRole('dialog', { name: 'Design-Vorlagen' });
+		await vi.waitFor(() => expect(document.activeElement).toBe(fenster.querySelector('button')));
+
+		await fireEvent.keyDown(/** @type {Element} */ (document.activeElement), { key: 'Escape' });
+		expect(s.queryByRole('dialog')).toBeNull();
+		expect(document.activeElement).toBe(knopf);
+	});
+});

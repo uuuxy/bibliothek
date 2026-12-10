@@ -56,6 +56,29 @@ export function gibFokusZurueck(ausloeser, node) {
 }
 
 /**
+ * `use:nimmFokus` — für ein Blatt oder ein aufgeklapptes Fenster ohne Falle: Beim Öffnen bekommt
+ * der erste Knopf darin den Fokus, beim Schließen bekommt ihn zurück, was ihn zuletzt davor hatte
+ * (gibFokusZurueck). Gehalten wird er nicht; daneben bleibt die Seite bedienbar.
+ * @param {HTMLElement} node
+ */
+export function nimmFokus(node) {
+	let ausloeser = document.activeElement;
+	/** @param {FocusEvent} e */
+	const beiFokus = (e) => {
+		const vorher = e.relatedTarget;
+		if (vorher instanceof HTMLElement && !node.contains(vorher)) ausloeser = vorher;
+	};
+	node.addEventListener('focusin', beiFokus);
+	queueMicrotask(() => node.querySelector('button')?.focus({ preventScroll: true }));
+	return {
+		destroy() {
+			node.removeEventListener('focusin', beiFokus);
+			gibFokusZurueck(ausloeser, node);
+		}
+	};
+}
+
+/**
  * `use:fokusFalle` — ein Dialog nimmt den Fokus, hält ihn und gibt ihn zurück. Sonst
  * bliebe der Fokus auf dem Knopf, der den Dialog geöffnet hat, und ein Tab wanderte durch
  * die Seite dahinter; für Tastatur- und Screenreader-Nutzung wäre der Dialog nur ein Bild.

@@ -10,6 +10,7 @@
 <script>
 	import Icon from '../components/ui/Icon.svelte';
 	import { escapeSchliesst } from '../components/ui/escapeSchliesst.js';
+	import { nimmFokus } from '../components/ui/fokusFalle.js';
 	import { AUSWEIS_VORLAGEN } from './ausweisVorlagen.js';
 	import VorlageMiniatur from './VorlageMiniatur.svelte';
 
@@ -54,9 +55,12 @@
 	</button>
 
 	{#if offen}
+		<!-- Der Fokus geht auf die erste Vorlage und beim Schließen zurück an „Vorlage wählen“, wie
+		     bei ui/Seitenblatt; sonst stünde er hinter dem Fenster. -->
 		<div
 			role="dialog"
 			aria-label="Design-Vorlagen"
+			use:nimmFokus
 			use:escapeSchliesst={() => (offen = false)}
 			class="absolute top-full left-0 z-50 mt-1 grid w-max max-w-[calc(100vw-4rem)] grid-cols-2 gap-1 rounded-sm bg-surface-container p-2 shadow-level2 sm:grid-cols-3 md:grid-cols-4"
 		>

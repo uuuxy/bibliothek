@@ -14,7 +14,7 @@
 <script>
 	import Icon from './Icon.svelte';
 	import { escapeSchliesst } from './escapeSchliesst.js';
-	import { gibFokusZurueck } from './fokusFalle.js';
+	import { nimmFokus } from './fokusFalle.js';
 
 	/** @type {{ titel: string, onschliessen: () => void, children: import('svelte').Snippet }} */
 	let { titel, onschliessen, children } = $props();
@@ -23,24 +23,8 @@
 	// schmal deckt das Blatt alles ab, der Fokus bliebe sonst unsichtbar dahinter. Gehalten wird er
 	// nicht, daneben bleibt der Inhalt bedienbar (M3, Side sheets, Accessibility: „Actions within a
 	// side sheet can be focused by tab order using a keyboard or switch control“). Beim Schließen
-	// bekommt ihn zurück, was ihn zuletzt vor dem Blatt hatte, meist die angetippte Kachel.
-	/** @param {HTMLElement} node */
-	function nimmFokus(node) {
-		let ausloeser = document.activeElement;
-		/** @param {FocusEvent} e */
-		const beiFokus = (e) => {
-			const vorher = e.relatedTarget;
-			if (vorher instanceof HTMLElement && !node.contains(vorher)) ausloeser = vorher;
-		};
-		node.addEventListener('focusin', beiFokus);
-		queueMicrotask(() => node.querySelector('button')?.focus({ preventScroll: true }));
-		return {
-			destroy() {
-				node.removeEventListener('focusin', beiFokus);
-				gibFokusZurueck(ausloeser, node);
-			}
-		};
-	}
+	// bekommt ihn zurück, was ihn zuletzt vor dem Blatt hatte, meist die angetippte Kachel
+	// (fokusFalle.js, nimmFokus).
 </script>
 
 <aside
