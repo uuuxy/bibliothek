@@ -3,20 +3,17 @@
 	 * @file Eigenschaften.svelte
 	 * Eigenschaften des ausgewählten Ausweis-Elements. Was JEDES Element hat, steht
 	 * hier: Lage, Größe, Ebene, Sichtbarkeit. Die artspezifischen Teile hängen an
-	 * el.type — Schrift in EigenschaftenText, Bild-Upload weiter unten; photo und
+	 * el.type — Schrift in EigenschaftenText, Bild in EigenschaftenBild; photo und
 	 * barcode bringen ihre Bedienung am Element selbst mit.
 	 */
 	import { idStore, bringForward, sendBackward, entferne } from './idDesignerStore.svelte.js';
 	import EigenschaftenText from './EigenschaftenText.svelte';
 	import EigenschaftenLeer from './EigenschaftenLeer.svelte';
+	import EigenschaftenBild from './EigenschaftenBild.svelte';
 	import { elementName } from './elementName.js';
 	import ZahlenFeld from './ZahlenFeld.svelte';
 	import { KARTE_BREITE_MM, KARTE_HOEHE_MM, mitMass } from './kartenRand.js';
 	import Switch from '../components/ui/Switch.svelte';
-	import { nimmDatei } from '../utils/dateiwahl.js';
-	import { leseKartenBild, passeRahmenAnsBild } from './kartenBild.js';
-	import { snackbars } from '../stores/snackbars.svelte.js';
-	import { fehlertext } from '../utils/fehlertext.js';
 	import Icon from '../components/ui/Icon.svelte';
 	import Button from '../components/ui/Button.svelte';
 
@@ -47,20 +44,6 @@
 		{ label: 'Serif', value: 'Georgia, serif' },
 		{ label: 'Monospace', value: 'ui-monospace, monospace' }
 	];
-
-	/** @param {Event} e */
-	async function ladeBildHoch(e) {
-		const file = nimmDatei(e);
-		// Das Element von jetzt: Bis die Datei gelesen ist, kann schon ein anderes gewählt sein.
-		const element = el;
-		if (!file || !element) return;
-		try {
-			element.content = await leseKartenBild(file);
-			passeRahmenAnsBild(element);
-		} catch (err) {
-			snackbars.addToast(fehlertext(err), 'error');
-		}
-	}
 
 	function loesche() {
 		if (!el) return;
@@ -183,16 +166,7 @@
 		{/if}
 
 		{#if isImageType}
-			<div class="space-y-3 pt-2 border-t border-outline-variant">
-				<span class="text-xs font-medium text-on-surface-variant block">Bild</span>
-				<input
-					type="file"
-					accept="image/*"
-					aria-label="Bild"
-					onchange={ladeBildHoch}
-					class="w-full text-xs text-on-surface-variant file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-label-small file:bg-surface-container file:text-on-surface hover:file:bg-surface-container-highest cursor-pointer"
-				/>
-			</div>
+			<EigenschaftenBild {el} />
 		{/if}
 	{/if}
 </div>

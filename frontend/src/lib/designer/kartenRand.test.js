@@ -248,4 +248,10 @@ describe('legeRahmenUmsBild', () => {
 		legeRahmenUmsBild(el, Infinity);
 		expect(el).toEqual({ x: 10, y: 12.5, width: 20, height: 5.00001, proportional: true });
 	});
+
+	it('ein Bild ohne Haken behält seinen Rahmen, es füllt ihn', () => {
+		const el = { x: 10, y: 10, width: 20, height: 10, proportional: false, stretch: true };
+		legeRahmenUmsBild(el, 4);
+		expect(el).toEqual({ x: 10, y: 10, width: 20, height: 10, proportional: false, stretch: true });
+	});
 });

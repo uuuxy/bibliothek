@@ -22,11 +22,11 @@ import {
  * style.color string   text color — for 'box' the fill color (editable in the panel)
  * style.radius number  'box' only: corner radius in mm
  * x, y        number   position in mm from top-left
- * width       number   bounding box width in mm
- * height      number   bounding box height in mm
+ * width, height number bounding box size in mm
  * zIndex      number   stacking order (higher = on top)
  * show        boolean  visibility toggle
  * proportional boolean lock aspect ratio during resize (images)
+ * stretch     boolean  image fills its box exactly, even distorted (images, ratio unlocked)
  * style       object   (text-type elements only)
  *   fontFamily  string CSS font-family value
  *   fontSize    number pt size

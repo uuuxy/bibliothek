@@ -139,12 +139,13 @@ export function mitMass(el, feld, wert) {
 /**
  * Legt den Rahmen eng um das Bild und hält ihn in dieser Form: Die Karte zeigt ein Bild unverzerrt
  * mittig im Rahmen, ein Rahmen anderer Form hätte leere Streifen, die am Kartenrand anstoßen. Das
- * Bild bleibt dabei stehen, nur was über die Karte ragte, rückt auf sie.
- * @param {{ x: number, y: number, width: number, height: number, proportional?: boolean }} el
+ * Bild bleibt dabei stehen, nur was über die Karte ragte, rückt auf sie. Ein Bild ohne den Haken
+ * „Proportionale Skalierung“ (stretch) füllt seinen Rahmen und behält ihn.
+ * @param {{ x: number, y: number, width: number, height: number, proportional?: boolean, stretch?: boolean }} el
  * @param {number} verhaeltnis  Breite durch Höhe des Bildes
  */
 export function legeRahmenUmsBild(el, verhaeltnis) {
-	if (!Number.isFinite(verhaeltnis) || verhaeltnis <= 0) return;
+	if (el.stretch || !Number.isFinite(verhaeltnis) || verhaeltnis <= 0) return;
 	const breite = Math.min(
 		el.width,
 		el.height * verhaeltnis,
