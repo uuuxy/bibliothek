@@ -98,7 +98,8 @@
 		{#if mitEmail}
 			<Feld
 				id="schul_email"
-				etikett={nachtragbar ? 'Schul-E-Mail *' : 'Schul-E-Mail'}
+				etikett="Schul-E-Mail"
+				aria-required={neu && nachtragbar ? 'true' : undefined}
 				class="col-span-4"
 				type="email"
 				bind:value={eingaben.email}
