@@ -21,22 +21,39 @@ import {
 // Werkzeugzeilen ohne ui/AuswahlLeiste, eine Variante aus einem Ausdruck, Knöpfe in Zweigen, die
 // nie zugleich dastehen, und ob eine einzelne Aktion einer Zeile deren Hauptaktion ist.
 
-/** Von {#each} bis {:else} oder {/each}: was je Zeile dasteht. @param {string} quelle */
+/**
+ * Von {#each} bis {:else} oder {/each}: was je Zeile dasteht. Dazu jedes {#snippet}, das eine
+ * Zeile mit {@render} zeichnet: Dort steht die Zeile außerhalb des {#each}.
+ * @param {string} quelle
+ */
 function zeilen(quelle) {
 	/** @type {number[][]} */
 	const bereiche = [];
-	/** @type {{ art: string, von: number }[]} */
+	/** @type {{ name: string, von: number, bis: number }[]} */
+	const snippets = [];
+	/** @type {{ art: string, von: number, name: string }[]} */
 	const offen = [];
 	for (const m of quelle.matchAll(/\{([#:/])(\w+)/g)) {
 		const oben = offen.at(-1);
-		if (m[1] === '#') offen.push({ art: m[2], von: m.index });
-		else if (oben?.art === 'each' && oben.von >= 0 && (m[1] === '/' || m[2] === 'else')) {
+		if (m[1] === '#') {
+			const name = quelle.slice(m.index).match(/^\{#snippet\s+(\w+)/)?.[1] ?? '';
+			offen.push({ art: m[2], von: m.index, name });
+		} else if (oben?.art === 'each' && oben.von >= 0 && (m[1] === '/' || m[2] === 'else')) {
 			bereiche.push([oben.von, m.index]);
 			oben.von = -1;
 		}
-		if (m[1] === '/') offen.pop();
+		if (m[1] !== '/') continue;
+		const zu = offen.pop();
+		if (zu?.art === 'snippet' && zu.name)
+			snippets.push({ name: zu.name, von: zu.von, bis: m.index });
 	}
-	return bereiche;
+	const inZeile = (/** @type {number} */ i) => bereiche.some(([von, bis]) => i > von && i < bis);
+	const gezeichnet = snippets.filter((s) =>
+		[...quelle.matchAll(new RegExp(String.raw`\{@render\s+${s.name}\(`, 'g'))].some((r) =>
+			inZeile(r.index)
+		)
+	);
+	return [...bereiche, ...gezeichnet.map((s) => [s.von, s.bis])];
 }
 
 /**
@@ -122,6 +139,10 @@ describe('Knöpfe in den Zeilen einer Liste', () => {
 			gefuellteInZeile('{#each l as x}<Button onclick={() => a > b}>Los</Button>{/each}')
 		).toEqual(['Los']);
 		expect(gefuellteInZeile('{#each l as x}{:else}<Button>Neu</Button>{/each}')).toEqual([]);
+		// Ein Snippet ist eine Zeile, wenn ein {#each} es zeichnet.
+		const snippet = '{#snippet zeile(x)}<Button>Los</Button>{/snippet}';
+		expect(gefuellteInZeile(`${snippet}{#each l as x}{@render zeile(x)}{/each}`)).toEqual(['Los']);
+		expect(gefuellteInZeile(`${snippet}{@render zeile(1)}`)).toEqual([]);
 	});
 
 	it('setzt keinen gefüllten Knopf in eine Zeile', () => {

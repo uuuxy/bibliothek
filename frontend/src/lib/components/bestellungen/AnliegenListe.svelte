@@ -119,7 +119,7 @@
 		{#snippet aktion()}
 			{#if confirmingId !== a.id}
 				{#if darfErledigen}
-					<Button variant="primary" onclick={() => requestConfirm(a.id)}>
+					<Button variant="tonal" onclick={() => requestConfirm(a.id)}>
 						<Icon name="check" />
 						Abhaken
 					</Button>
