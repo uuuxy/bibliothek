@@ -964,6 +964,15 @@ Der Text geht als `text/plain` in quoted-printable hinter der zufälligen Grenze
 Links in Mails nehmen die eingestellte Adresse (`AdresseFuerLinks`), nie den Host der Anfrage.
 Eine Meldung dieser Regel ist erst ein Befund, wenn einer dieser Wege aufgeht.
 
+### Streichen mit `replace` in Tests: ein Leerzeichen statt nichts
+
+CodeQL meldet `js/incomplete-multi-character-sanitization` an `replace(muster, '')`, sobald das
+Muster mehr als ein Zeichen trifft: Aus den Resten kann wieder ein Tag entstehen
+(`<scr<script>ipt>`). In den Tests ist das kein Befund, sie lesen nur eigenen Quelltext; offen
+bleibt die Meldung trotzdem. Darum ersetzen die Hygiene-Tests Tags und Blöcke durch ein
+Leerzeichen, `frontend/src/lib/hygiene-quellen.js` überspringt Kommentare mit einem Scanner, und
+Tests, die erzeugtes HTML lesen, nehmen `DOMParser` und `textContent`.
+
 ### Lieferkette
 
 - **Keine Installationsskripte:** npm führt beim Installieren keine Skripte der Abhängigkeiten

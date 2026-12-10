@@ -55,7 +55,7 @@ describe('Ladeindikator kommt aus ui/', () => {
 	const LADETEXT = /^(?:Lade\s.+|(?:.*\s)?(?:[Ww]ird|[Ww]erden) geladen)\s*(?:…|\.\.\.)$/s;
 	/** Das Markup einer .svelte-Quelle, ohne Kommentare, Skript und Stil. @param {string} quelle */
 	const nurMarkup = (quelle) =>
-		ohneKommentare(quelle).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+		ohneKommentare(quelle).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ');
 	/** Anfang und Ende jedes Knopfs im Markup. @param {string} markup */
 	const knopfBereiche = (markup) =>
 		/** @type {('Button' | 'button')[]} */ (['Button', 'button']).flatMap((tag) =>

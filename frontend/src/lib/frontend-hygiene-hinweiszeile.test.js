@@ -32,7 +32,7 @@ const hinweise = (quelle) => {
 		.filter((m) => !dialoge.some(([von, bis]) => m.index > von && m.index < bis))
 		.map((m) =>
 			m[1]
-				.replace(/<[^>]+>/g, '')
+				.replace(/<[^>]+>/g, ' ')
 				.replace(/\s+/g, ' ')
 				.trim()
 		);
