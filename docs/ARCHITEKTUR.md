@@ -643,6 +643,9 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
 - Farben nur aus den Rollen in `styles/rollen.css`, hell und dunkel; `.schema-dunkel` steht an
   `<html>` und an Bereichen, die immer dunkel sind (Flur-Monitor, Kamera-Sucher), und gilt nur in
   `@media screen`, gedruckt wird hell; ein Papier-Bereich trägt `.schema-hell` (`rollen-schema.test.js`, `frontend/e2e/barrierefreiheit-axe.spec.js`).
+  Die Klasse färbt auch den Fokusring der Bedienelemente darin (secondary): Reicht ein Ring über
+  den dunklen Bereich hinaus, bleibt das Element im Schema der Seite, und nur seine Linien tragen
+  die Klasse (Passbild-Zuschnitt).
   „Dunkles Design“ schaltet jeder Rechner für sich wie bei Gemini, als Schalter unten in der
   Seitenleiste; die Wahl steht im Browser (`bibliothek.darstellung`), `public/darstellung.js`
   setzt sie vor dem ersten Bild (`darstellung.test.js`).

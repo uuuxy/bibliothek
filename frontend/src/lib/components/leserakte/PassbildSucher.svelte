@@ -41,7 +41,7 @@
 		>
 			<!-- Helle Striche auf einem dunklen Ring: zu sehen vor heller wie vor dunkler Wand. -->
 			<div
-				class="h-[72%] w-[72%] rounded-[50%] border border-dashed border-on-surface outline outline-scrim/32"
+				class="h-[72%] w-[72%] rounded-[50%] border border-dashed border-on-surface outline outline-scrim/60"
 			></div>
 		</div>
 		<div class="flex-1 bg-scrim/32"></div>
