@@ -91,7 +91,7 @@
 		// img kennt seine Maße, so steht der Rahmen fest, bevor die Bewegung beginnt.
 		const bild = /** @type {HTMLElement | null} */ (e.currentTarget)?.querySelector('img');
 		if ((el.type === 'image' || el.type === 'logo') && bild?.naturalWidth)
-			legeRahmenUmsBild(el, bild.naturalWidth / bild.naturalHeight);
+			legeRahmenUmsBild(el, bild.naturalWidth, bild.naturalHeight);
 
 		onSelect(elId);
 		const scale = pxToMm();

@@ -103,3 +103,30 @@ test('Ein großes Foto kommt verkleinert auf die Karte', async ({ page }) => {
 	expect(masse).toMatchObject({ breite: 1200, hoehe: 800 });
 	expect(masse.laenge).toBeLessThan(buffer.length);
 });
+
+// Das Wellen-Motiv ist ein SVG ohne eigene Maße; der Browser nennt dafür gerundete (300 × 25 für
+// 856 × 70). Der erste Griff legt den Rahmen eng um das Bild (designer/kartenRand.js) und darf das
+// Motiv dabei nicht schmaler machen als die Karte. jsdom kennt die Maße eines Bilds nicht, deshalb
+// steht die Probe hier.
+test('Ein Klick auf das Wellen-Motiv lässt es über die ganze Karte reichen', async ({ page }) => {
+	await page.getByRole('button', { name: /Vorlage wählen/ }).click();
+	await page
+		.getByRole('dialog', { name: 'Design-Vorlagen' })
+		.getByRole('button', { name: 'Welle' })
+		.click();
+	await page.getByRole('button', { name: 'Anwenden' }).click();
+
+	const welle = page
+		.locator('[data-ausweis-vorschau]')
+		.first()
+		.locator('img[src^="data:image/svg"]')
+		.first();
+	const rahmen = welle.locator('xpath=ancestor::*[@role="presentation"][1]');
+	await expect(rahmen).toHaveAttribute('style', /left: 0mm;.*width: 85\.6mm;/s);
+
+	await welle.click({ force: true });
+
+	// Der Griff hat das Motiv erreicht: Er setzt den Haken, der in der Vorlage fehlt.
+	await expect(page.getByRole('checkbox', { name: 'Proportionale Skalierung' })).toBeChecked();
+	await expect(rahmen).toHaveAttribute('style', /left: 0mm;.*width: 85\.6mm;/s);
+});

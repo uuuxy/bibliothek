@@ -213,20 +213,20 @@ describe('mitMass: eingetragene Zahlen bleiben auf der Karte', () => {
 describe('legeRahmenUmsBild', () => {
 	it('ein breites Bild im Rahmen 2:1: die Höhe nach dem Bild, mittig wie vorher', () => {
 		const el = { x: 10, y: 10, width: 20, height: 10, proportional: false };
-		legeRahmenUmsBild(el, 4);
+		legeRahmenUmsBild(el, 400, 100);
 		expect(el).toEqual({ x: 10, y: 12.5, width: 20, height: 5, proportional: true });
 	});
 
 	it('ein hohes Bild: die Breite nach dem Bild', () => {
 		const el = { x: 10, y: 10, width: 20, height: 10 };
-		legeRahmenUmsBild(el, 0.5);
+		legeRahmenUmsBild(el, 100, 200);
 		expect(el).toMatchObject({ x: 17.5, y: 10, width: 5, height: 10 });
 	});
 
 	it('ein Rahmen über die Karte hinaus rückt auf sie, das Bild bleibt, wo es zu sehen war', () => {
 		// 100 mm breit, 10 mm hoch: Das Bild im Verhältnis 1535 zu 345 stand 44,5 mm breit mittig darin.
 		const el = { x: 0, y: 14.1, width: 100, height: 10 };
-		legeRahmenUmsBild(el, 1535 / 345);
+		legeRahmenUmsBild(el, 1535, 345);
 		expect(el.x).toBeCloseTo(27.75, 1);
 		expect(el.width).toBeCloseTo(44.49, 1);
 		expect(el.y).toBeCloseTo(14.1);
@@ -234,7 +234,7 @@ describe('legeRahmenUmsBild', () => {
 
 	it('ein Bild größer als die Karte wird so groß wie sie', () => {
 		const el = { x: 0, y: 0, width: 200, height: 100 };
-		legeRahmenUmsBild(el, 2);
+		legeRahmenUmsBild(el, 200, 100);
 		expect(el.width).toBeCloseTo(KARTE_BREITE);
 		expect(el.height).toBeCloseTo(KARTE_BREITE / 2);
 		expect(el.x).toBe(0);
@@ -243,15 +243,26 @@ describe('legeRahmenUmsBild', () => {
 
 	it('ein enger Rahmen bleibt, wie er ist, und ein unlesbares Bild ändert nichts', () => {
 		const el = { x: 10, y: 12.5, width: 20, height: 5.00001, proportional: true };
-		legeRahmenUmsBild(el, 4);
-		legeRahmenUmsBild(el, NaN);
-		legeRahmenUmsBild(el, Infinity);
+		legeRahmenUmsBild(el, 400, 100);
+		legeRahmenUmsBild(el, 0, 0);
+		legeRahmenUmsBild(el, 400, 0);
 		expect(el).toEqual({ x: 10, y: 12.5, width: 20, height: 5.00001, proportional: true });
+	});
+
+	// Für ein SVG ohne eigene Maße nennt der Browser gerundete: Das Wellen-Motiv (viewBox 856 × 70)
+	// meldet in Chromium und Firefox 300 × 25, in WebKit 300 × 24. Als Form genommen, machte der
+	// erste Griff das Motiv 1,6 mm schmaler als die Karte.
+	it('ein Rahmen, der bis auf einen Bildpunkt zum Bild passt, bleibt: die Welle über die ganze Karte', () => {
+		for (const hoehePx of [25, 24]) {
+			const el = { x: 0, y: 13, width: KARTE_BREITE, height: 7, proportional: false };
+			legeRahmenUmsBild(el, 300, hoehePx);
+			expect(el).toEqual({ x: 0, y: 13, width: KARTE_BREITE, height: 7, proportional: true });
+		}
 	});
 
 	it('ein Bild ohne Haken behält seinen Rahmen, es füllt ihn', () => {
 		const el = { x: 10, y: 10, width: 20, height: 10, proportional: false, stretch: true };
-		legeRahmenUmsBild(el, 4);
+		legeRahmenUmsBild(el, 400, 100);
 		expect(el).toEqual({ x: 10, y: 10, width: 20, height: 10, proportional: false, stretch: true });
 	});
 });

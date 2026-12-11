@@ -65,7 +65,7 @@ export function passeRahmenAnsBild(el) {
 	return new Promise((resolve) => {
 		const bild = new Image();
 		bild.onload = () => {
-			legeRahmenUmsBild(el, bild.naturalWidth / bild.naturalHeight);
+			legeRahmenUmsBild(el, bild.naturalWidth, bild.naturalHeight);
 			resolve();
 		};
 		bild.onerror = () => resolve();
