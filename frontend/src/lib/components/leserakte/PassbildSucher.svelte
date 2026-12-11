@@ -2,8 +2,8 @@
 
      Ein Kamerabild steht auf Schwarz, die Hilfslinien gehören zum Bild. Der helle Bereich ist der
      Ausschnitt, mit dem der Zuschnitt beginnt (passbildAusschnitt.js). Der Sucher steht in beiden
-     Designs dunkel, die Linien hell: So zeichnet Google über einem Kamerabild (weißer Rahmen auf
-     dunklem Schleier, ML Kit Material Showcase). -->
+     Designs dunkel, die Linien hell: Googles Kamera-Beispiel legt außen einen dunklen Schleier über das
+     Bild und zeichnet den Ring beim Suchen weiß (ML Kit Material Showcase). -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
