@@ -135,7 +135,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 
 | #   | Randbedingung                                  | Folge                                                                                                  |
 | --- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| T1  | Go 1.27.4, gleich in `go.mod` und `Dockerfile` | Methoden-Routing im `net/http`-Mux, `os.OpenRoot` gegen Path-Traversal, `slog`                         |
+| T1  | Go 1.27.5, gleich in `go.mod` und `Dockerfile` | Methoden-Routing im `net/http`-Mux, `os.OpenRoot` gegen Path-Traversal, `slog`                         |
 | T2  | Kein Web-Framework, `net/http` mit `ServeMux`  | Routing, Kette und Rechte sind Eigenbau (`internal/api/router.go`, `internal/api/middleware.go`, `internal/api/tuer/`); die Reihenfolge hält `geschuetzte_routen_test.go` |
 | T3  | PostgreSQL 18 über `pgx/v5`, kein ORM          | SQL steht sichtbar im Repository-Paket; Constraints sind Entwurfsmittel ([invarianten.md](invarianten.md)) |
 | T4  | `CGO_ENABLED=1` für das Hauptprogramm          | `chai2010/webp` braucht CGO; die Kommandozeilen-Werkzeuge bauen ohne                                   |
@@ -1186,7 +1186,7 @@ Fristen, die zueinander passen müssen:
 | Stufe                | Basis                  | Erzeugnis                                                                  |
 | -------------------- | ---------------------- | -------------------------------------------------------------------------- |
 | 1 `frontend-builder` | `node:26-alpine`       | `npm ci`, `npm run build` → `frontend/dist`                                |
-| 2 `backend-builder`  | `golang:1.27.4-alpine` | `main` mit CGO; `rotate-encryption-key`, `restore-backup`, `encrypt-backup` ohne |
+| 2 `backend-builder`  | `golang:1.27.5-alpine` | `main` mit CGO; `rotate-encryption-key`, `restore-backup`, `encrypt-backup` ohne |
 | 3 Laufzeit           | `alpine:3.24`          | `ca-certificates`, `tzdata`, `postgresql18-client`; Programme, Schema, Migrationen, `dist`; `USER appuser`; `HEALTHCHECK` |
 
 Die Werkzeuge liegen im Image, weil der Schulserver kein Go hat (`docs/werkzeuge_im_image_test.go`).
