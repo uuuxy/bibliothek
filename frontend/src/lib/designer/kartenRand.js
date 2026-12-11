@@ -141,11 +141,21 @@ export function mitMass(el, feld, wert) {
  * mittig im Rahmen, ein Rahmen anderer Form hätte leere Streifen, die am Kartenrand anstoßen. Das
  * Bild bleibt dabei stehen, nur was über die Karte ragte, rückt auf sie. Ein Bild ohne den Haken
  * „Proportionale Skalierung“ (stretch) füllt seinen Rahmen und behält ihn.
+ *
+ * Der Browser nennt die Maße eines Bilds in ganzen Bildpunkten, bei einem SVG ohne eigene Maße auf
+ * 300 Bildpunkte Breite gerechnet. Passt die Form des Rahmens bis auf einen Bildpunkt dazu, gilt
+ * sie: Ein Motiv über die ganze Karte würde sonst beim ersten Griff um die Rundung schmaler.
  * @param {{ x: number, y: number, width: number, height: number, proportional?: boolean, stretch?: boolean }} el
- * @param {number} verhaeltnis  Breite durch Höhe des Bildes
+ * @param {number} breitePx  Breite des Bildes, wie der Browser sie nennt (naturalWidth)
+ * @param {number} hoehePx  Höhe des Bildes (naturalHeight)
  */
-export function legeRahmenUmsBild(el, verhaeltnis) {
-	if (el.stretch || !Number.isFinite(verhaeltnis) || verhaeltnis <= 0) return;
+export function legeRahmenUmsBild(el, breitePx, hoehePx) {
+	if (el.stretch || !(breitePx > 0) || !(hoehePx > 0)) return;
+	const rahmen = el.width / el.height;
+	const passt =
+		rahmen >= (breitePx - 1) / (hoehePx + 1) && rahmen <= (breitePx + 1) / (hoehePx - 1);
+	const verhaeltnis = passt ? rahmen : breitePx / hoehePx;
+	if (!Number.isFinite(verhaeltnis) || verhaeltnis <= 0) return;
 	const breite = Math.min(
 		el.width,
 		el.height * verhaeltnis,
