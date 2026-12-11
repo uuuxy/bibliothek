@@ -14,7 +14,7 @@
      (Klassenkachel) oder auf dem Knopf im Cover (group/cover, Katalog-Kachel). Fach und Titel
      sind für Hilfstechnik verborgen, sie stehen dort schon als Name. -->
 <div
-	class="pointer-events-none absolute inset-x-0 top-0 max-h-full overflow-hidden rounded-t-lg {PLATZHALTER.flaeche} text-left opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-has-[:focus-visible]/cover:opacity-100"
+	class="pointer-events-none absolute inset-x-0 top-0 max-h-full overflow-hidden rounded-t-lg {PLATZHALTER.flaeche} text-left opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-has-focus-visible/cover:opacity-100"
 	data-einblendung
 >
 	<div aria-hidden="true">
