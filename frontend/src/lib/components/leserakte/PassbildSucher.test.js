@@ -20,5 +20,8 @@ describe('PassbildSucher', () => {
 		expect(
 			[rahmen, rahmen.firstElementChild].map((l) => l?.classList.contains('border-on-surface'))
 		).toEqual([true, true]);
+		// Der Ring unter dem Oval ist so dicht wie Googles Schleier über dem Kamerabild
+		// (#99000000, 60 %): Mit 32 % verschwände die Linie vor einer hellen Wand.
+		expect(rahmen.firstElementChild?.classList.contains('outline-scrim/60')).toBe(true);
 	});
 });

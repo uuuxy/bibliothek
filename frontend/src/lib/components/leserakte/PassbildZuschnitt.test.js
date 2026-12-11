@@ -97,19 +97,27 @@ describe('PassbildZuschnitt', () => {
 	});
 
 	// Über einem Kamerabild zeichnet Google helle Linien auf dunklem Schleier (ML Kit Material
-	// Showcase). Im dunklen Schema ist on-surface fast weiß, in beiden Designs gleich.
-	it('zeichnet Rahmen, Oval und Ecken hell auf dunklem Grund, im hellen wie im dunklen Design', () => {
+	// Showcase). Im dunklen Schema ist on-surface fast weiß, in beiden Designs gleich. Rahmen und
+	// Ecken selbst bleiben im Schema der Seite: Ihr Fokusring reicht über das Bild hinaus.
+	it('zeichnet die Linien hell auf dunklem Grund und den Fokusring in den Farben der Seite', () => {
 		const { screen, rahmen } = oeffne();
-		const flaeche = rahmen.closest('.schema-dunkel');
 		const ecken = screen.getAllByRole('button', { name: /^Ecke/ });
-		const linien = [rahmen, rahmen.firstElementChild, ...ecken.map((e) => e.lastElementChild)];
+		const linien = [...rahmen.children, ...ecken.map((e) => e.lastElementChild)];
+		const bild = screen.getByRole('img', { name: 'Aufnahme' });
 
 		expect(ecken).toHaveLength(4);
-		expect(linien.map((l) => l?.classList.contains('border-on-surface'))).toEqual(
+		expect(linien.map((l) => l?.matches('.schema-dunkel.border-on-surface'))).toEqual(
 			linien.map(() => true)
 		);
-		expect(flaeche?.querySelector('img')?.parentElement?.classList.contains('bg-surface')).toBe(
-			true
+		expect(bild.parentElement?.matches('.schema-dunkel.bg-surface')).toBe(true);
+		expect([rahmen, ...ecken].map((k) => k.closest('.schema-dunkel'))).toEqual(
+			[rahmen, ...ecken].map(() => null)
+		);
+		// Der Ring unter den Linien ist so dicht wie Googles Schleier über dem Kamerabild
+		// (#99000000, 60 %): Mit 32 % verschwänden die Linien vor einer hellen Wand.
+		expect(rahmen.children[1].classList.contains('outline-scrim/60')).toBe(true);
+		expect(ecken.map((e) => e.firstElementChild?.classList.contains('border-scrim/60'))).toEqual(
+			ecken.map(() => true)
 		);
 	});
 });
