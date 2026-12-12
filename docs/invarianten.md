@@ -402,9 +402,11 @@ veraltet ist. Die Bugklassen dazu stehen in [sweeps.md](sweeps.md).
   Ein Feld, in das gescannt wird, hat nach dem Öffnen den Fokus und hört auf Enter
   (`frontend/e2e/buch-anlegen-handscanner.spec.js`); das Enter eines Scans drückt in den
   Rückfragen der Theke keinen Knopf (`frontend/src/lib/components/omnibox/scanOhneFokus.js`,
-  `frontend/e2e/theke-scan-reihe.spec.js`), und im Passwortfeld gilt ein Scan nicht als
-  Passwort (`frontend/src/lib/utils/scanErkennung.js`, `frontend/e2e/sperre-scan.spec.js`). In einem
-  Eingabe-Dialog bleibt er ohne Wirkung (`frontend/src/lib/components/ui/EingabeDialog.test.js`). Hält die
+  `frontend/e2e/theke-scan-reihe.spec.js`) und schließt den Hinweis „Ins Abholfach legen“ in keiner
+  Ansicht (`frontend/src/lib/components/ui/AbholfachDialog.theke.test.js`), und im Passwortfeld gilt
+  ein Scan nicht als Passwort (`frontend/src/lib/utils/scanErkennung.js`,
+  `frontend/e2e/sperre-scan.spec.js`). In einem Eingabe-Dialog bleibt er ohne Wirkung
+  (`frontend/src/lib/components/ui/EingabeDialog.test.js`). Hält die
   Akte ungespeicherte Stammdaten, bucht die Theke keinen Scan; ein Scan in ein Feld der Maske
   bleibt dort (`frontend/e2e/theke-stammdaten-offen.spec.js`).
 - **17 · Ausfall.** Das Speichern eines Titels fragt keinen Katalogdienst

@@ -69,21 +69,22 @@ export function erzeugeScanErkennung() {
 }
 
 /**
- * `use:scanSchutz={beiScan}` an einer Maske, die Enter abschickt: Das Enter eines Scans schickt
- * sie nicht ab und drückt keinen Knopf darin; das Feld, in das der Scanner getippt hat, steht
- * danach wieder wie vor dem Scan, und beiScan läuft. Ein Feld mit `data-nimmt-scan` (eine
- * Ausweisnummer) behält die gescannte Nummer. In der Capture-Phase, damit das Enter abgefangen
- * ist, bevor Feld oder Knopf es bekommen.
- * @param {HTMLElement} node
- * @param {(() => void) | undefined} [beiScan]
+ * Hält das Enter eines Scans an, solange `gilt` ja sagt, und ruft beiScan. Das Feld, in das der
+ * Scanner getippt hat, steht danach wieder wie vor dem Scan; eines mit `data-nimmt-scan` (eine
+ * Ausweisnummer) behält die gescannte Nummer. Für einen Zuhörer in der Capture-Phase, damit das
+ * Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
+ *
+ * Geht ein Fenster von selbst auf, während jemand scannt, hört er auf die ganze Seite: Gezählt wird
+ * auch, was vor dem Aufgehen ins Feld dahinter ging, sonst gälte der Rest des Scans als getippt.
+ * @param {() => boolean} gilt
+ * @param {() => void} beiScan
+ * @returns {(e: KeyboardEvent) => boolean} true, wenn die Taste angehalten ist
  */
-export function scanSchutz(node, beiScan) {
+export function erzeugeScanSchutz(gilt, beiScan) {
 	const erkennung = erzeugeScanErkennung();
 	/** @type {{ feld: HTMLInputElement | HTMLTextAreaElement, wert: string } | null} */
 	let vorDemScan = null;
-
-	/** @param {KeyboardEvent} e */
-	function beiTaste(e) {
+	return (e) => {
 		const scan = erkennung.taste(e);
 		// Beim ersten Zeichen einer Folge steht das Feld noch wie davor: Der Tastendruck kommt
 		// vor dem Einsetzen.
@@ -92,7 +93,7 @@ export function scanSchutz(node, beiScan) {
 			const istFeld = ziel instanceof HTMLInputElement || ziel instanceof HTMLTextAreaElement;
 			vorDemScan = istFeld ? { feld: ziel, wert: ziel.value } : null;
 		}
-		if (!scan) return;
+		if (!scan || !gilt()) return false;
 		e.preventDefault();
 		e.stopPropagation();
 		if (vorDemScan?.feld.isConnected && !('nimmtScan' in vorDemScan.feld.dataset)) {
@@ -101,8 +102,22 @@ export function scanSchutz(node, beiScan) {
 			vorDemScan.feld.dispatchEvent(new Event('input', { bubbles: true }));
 		}
 		vorDemScan = null;
-		beiScan?.();
-	}
+		beiScan();
+		return true;
+	};
+}
+
+/**
+ * `use:scanSchutz={beiScan}` an einer Maske, die Enter abschickt: Das Enter eines Scans schickt
+ * sie nicht ab und drückt keinen Knopf darin (erzeugeScanSchutz).
+ * @param {HTMLElement} node
+ * @param {(() => void) | undefined} [beiScan]
+ */
+export function scanSchutz(node, beiScan) {
+	const beiTaste = erzeugeScanSchutz(
+		() => true,
+		() => beiScan?.()
+	);
 	node.addEventListener('keydown', beiTaste, true);
 	return {
 		/** @param {(() => void) | undefined} [neu] */

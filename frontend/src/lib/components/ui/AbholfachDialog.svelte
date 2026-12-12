@@ -8,20 +8,33 @@
      information that requires a specific user task, decision, or acknowledgement“ und „A single
      action may be provided only if it’s an acknowledgement“.
 
-     Er hängt einmal in App.svelte und liest stores/abholfach. Steht eine Rückfrage, wartet er: „full-screen
-     dialogs are the only dialogs over which other dialogs can appear“, und Escape gehörte sonst dem
-     verdeckten der beiden. -->
+     Er hängt einmal in App.svelte und liest stores/abholfach. Steht eine Rückfrage, auch eine der
+     Theke, wartet er: „full-screen dialogs are the only dialogs over which other dialogs can appear“,
+     und Escape gehörte sonst dem verdeckten der beiden. -->
 <script>
 	import Dialog from './Dialog.svelte';
 	import Button from './Button.svelte';
 	import { abholfachStore } from '../../stores/abholfach.svelte.js';
 	import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+	import { omniboxStore } from '../../stores/omnibox.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
+	import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 
 	const exemplare = $derived(abholfachStore.exemplare);
+	const steht = $derived(
+		abholfachStore.offen && !bestaetigungStore.anfrage && !omniboxStore.rueckfrageOffen()
+	);
+
+	// Er kann über jeder Ansicht aufgehen, in der gescannt wird: Das Enter des nächsten Scans drückte
+	// „Verstanden“, ungelesen. Gemeldet wird der Scan wie bei einer Rückfrage der Theke.
+	$effect(() => {
+		const beiTaste = erzeugeScanSchutz(() => steht, omniboxStore.scanBeiRueckfrage);
+		window.addEventListener('keydown', beiTaste, true);
+		return () => window.removeEventListener('keydown', beiTaste, true);
+	});
 </script>
 
-{#if exemplare.length > 0 && !bestaetigungStore.anfrage}
+{#if steht}
 	<Dialog
 		open={true}
 		onclose={abholfachStore.verstanden}
