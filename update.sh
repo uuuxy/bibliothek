@@ -228,11 +228,27 @@ case "${UPDATE_STAND}" in
         ;;
 esac
 
+# Ohne laufende Datenbank gibt es keine Sicherung, und zurück geht es nur über sie. Weiter geht es
+# dann nur, wo nichts zu sichern ist: bei der Ersteinrichtung. Ob es Daten gibt, sagt das Volume,
+# nicht der Container, denn `docker compose down` nimmt nur den Container weg.
+SKIP_BACKUP=false
 if ! docker ps --filter "name=${DB_CONTAINER}" --filter "status=running" --format '{{.Names}}' | grep -q "${DB_CONTAINER}"; then
-    log_warn "DB-Container '${DB_CONTAINER}' läuft nicht. Backup wird übersprungen."
+    # Der Name aus der Compose-Datei, mit der Schritt 3 startet. Die Ausgabe von `config` trägt die
+    # Kennwörter der .env; sie geht nur durch awk und nie auf den Bildschirm.
+    DB_VOLUME="$(docker compose -f "${COMPOSE_FILE}" config \
+        | awk '/^volumes:/ {v=1} v && /^  postgres_data:/ {p=1} p && /^    name:/ {print $2; p=0}')" || DB_VOLUME=""
+    if [ -z "${DB_VOLUME}" ] || ! VOLUMES_DA="$(docker volume ls -q)"; then
+        log_error "Die Datenbank läuft nicht, und ob es schon Daten gibt, ließ sich nicht feststellen."
+        log_error "Dieses Update tut nichts."
+        exit 1
+    fi
+    if grep -qxF -- "${DB_VOLUME}" <<< "${VOLUMES_DA}"; then
+        log_error "Die Datenbank läuft nicht. Ohne Sicherung gibt es kein Update; dieses tut nichts."
+        log_error "Erst die Datenbank starten, dann das Update:"
+        log_error "  docker compose up -d --wait postgres-db && ./update.sh"
+        exit 1
+    fi
     SKIP_BACKUP=true
-else
-    SKIP_BACKUP=false
 fi
 
 # Der Rückweg der Rollback-Anleitung ist der Commit, aus dem das laufende Image gebaut wurde
@@ -253,7 +269,7 @@ log_ok "Voraussetzungen erfüllt."
 log_step "Schritt 1: Datenbank-Backup erstellen"
 
 if [ "${SKIP_BACKUP}" = "true" ]; then
-    log_warn "Backup übersprungen (DB-Container läuft nicht)."
+    log_info "Es gibt noch keine Datenbank (Ersteinrichtung), also nichts zu sichern."
 else
     log_info "Erstelle Backup → ${BACKUP_FILE}"
 

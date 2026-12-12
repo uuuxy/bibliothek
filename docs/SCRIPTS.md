@@ -413,8 +413,10 @@ aufräumen. Bei Fehlschlag: Abbruch mit Rollback-Anleitung, die auf das eben erz
 Backup zeigt und auf den Commit des laufenden Images (`GIT_COMMIT`) — nicht auf HEAD, das
 nach dem vorgezogenen `git pull` schon der neue Stand ist.
 
-Läuft die Datenbank noch nicht (Ersteinrichtung), überspringt `update.sh` das Backup und
-macht den Rest; einen zweiten Weg für die Einrichtung gibt es nicht.
+Gibt es noch keine Datenbank (Ersteinrichtung), entfällt das Backup, und `update.sh` macht den
+Rest; einen zweiten Weg für die Einrichtung gibt es nicht. Gibt es sie und läuft sie nicht, bricht
+`update.sh` ab, bevor es etwas tut, und nennt den Befehl zum Starten: Zurück geht es nur über das
+Backup.
 
 `./update_caddy.sh` schreibt die Caddy-Konfiguration des Testservers neu
 (`/root/caddy/Caddyfile`, alle Dienste des Hosts); am Schulserver wird der Abschnitt der
