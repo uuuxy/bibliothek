@@ -4,6 +4,7 @@
 	import { schuelerRechte } from '../leser/schuelerRechte.js';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { escapeSchliesst } from '../ui/escapeSchliesst.js';
 	import { fokusFalle } from '../ui/fokusFalle.js';
 
@@ -54,26 +55,31 @@
 
 	// Aufheben über dieselbe Tür wie der Knopf in der Akte (PATCH …/lock, mit Protokoll).
 	// Danach geht der Scan ohne Übergehen durch. Scheitert es, steht der Grund im Dialog
-	// (M3: Fehler der bestätigenden Aktion erscheinen im Dialog).
+	// (M3: Fehler der bestätigenden Aktion erscheinen im Dialog). Nach „Abbrechen“ meldet die
+	// Snackbar das Ergebnis: Der Dialog zeigt dann womöglich schon den Hinweis zum nächsten Leser.
+	const anfrage = erzeugeDialogAnfrage(() => Boolean(omniboxStore.sperrHinweis));
 	async function hebeSperreAuf() {
 		const leser = omniboxStore.aktiverLeser;
 		if (!leser?.id) return;
 		fehler = '';
+		const lauf = anfrage.beginne();
+		const imDialog = (/** @type {string} */ text) => (fehler = text);
 		try {
 			const res = await apiClient.patch(`/api/admin/students/${leser.id}/lock`, {
 				is_locked: false
 			});
 			if (!res.ok) {
-				fehler = await leseApiFehler(res, 'Die Sperre ließ sich nicht aufheben');
-				return;
+				const grund = await leseApiFehler(res, 'Die Sperre ließ sich nicht aufheben');
+				return lauf.fehler(grund, imDialog);
 			}
 			const neu = await res.json();
 			leser.is_manually_blocked = neu.is_manually_blocked;
 			leser.ist_gesperrt = neu.ist_gesperrt;
-			nochmal(false);
+			lauf.erfolg(`Sperre für ${leser.vorname} ${leser.nachname} aufgehoben`);
+			if (lauf.nochOffen()) nochmal(false);
 		} catch (e) {
 			console.error(e);
-			fehler = 'Netzwerkfehler.';
+			lauf.fehler('Netzwerkfehler', imDialog);
 		}
 	}
 </script>

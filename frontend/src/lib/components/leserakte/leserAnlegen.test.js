@@ -104,7 +104,7 @@ describe('Leser anlegen: die Seite', () => {
 
 	it('übergibt nach dem Anlegen die Kennung des neuen Lesers und meldet ihn', async () => {
 		const { onSave } = await kollegeAnlegen();
-		await waitFor(() => expect(onSave).toHaveBeenCalledWith('neu-1'));
+		await waitFor(() => expect(onSave).toHaveBeenCalledWith('neu-1', true));
 		expect(snackbars.toasts.map((t) => t.message)).toEqual(['Katrin Wendland ist angelegt']);
 	});
 });
@@ -262,7 +262,7 @@ describe('Leser anlegen: was fehlt und was der Server ablehnt', () => {
 			expect(screen.getByLabelText('Nachname*')).toHaveProperty('value', 'Wendland');
 
 			bestaetigungStore.antworten(true);
-			await waitFor(() => expect(onSave).toHaveBeenCalledWith('neu-1'));
+			await waitFor(() => expect(onSave).toHaveBeenCalledWith('neu-1', true));
 			expect(vi.mocked(apiClient.post)).toHaveBeenCalledTimes(2);
 		}
 	);

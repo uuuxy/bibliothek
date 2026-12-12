@@ -186,7 +186,7 @@ describe('Akte neu laden, während der nächste Leser lädt', () => {
 
 	it('eine gespeicherte Maske, ein Foto und eine Sperre des vorigen holen ihn nicht zurück', async () => {
 		const { st, ben } = await annaOffenBenLaedt();
-		st.nachBearbeiten();
+		st.nachBearbeiten('A', true);
 		st.nachFoto('/p.jpg', true);
 		st.nachSperre({ id: 'A', is_manually_blocked: true, ist_gesperrt: true });
 		await ben;

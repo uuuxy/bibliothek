@@ -20,34 +20,40 @@
 
 	let { titelListe = $bindable(), istBearbeitung = $bindable(), formular = $bindable() } = $props();
 
+	// Bis eine Antwort da ist, kann die Maske zu und ein anderer Titel offen sein: Die Antwort
+	// gilt dem Titel, aus dessen Maske sie kam, und lässt den anderen, wie er ist.
+
 	/** Löschen aus der Maske: derselbe Dialog wie in der Buchakte (titelLoeschen.js). */
 	export async function titelLoeschen() {
-		if (!formular.id) return;
+		const maske = formular;
+		if (!maske.id) return;
 		try {
-			const ergebnis = await loescheTitelMitRueckfrage([formular.id], formular.title);
+			const ergebnis = await loescheTitelMitRueckfrage([maske.id], maske.title);
 			if (!ergebnis) return;
 			titelListe = titelListe.filter((/** @type {any} */ b) => !ergebnis.geloescht.includes(b.id));
-			istBearbeitung = false;
+			if (formular === maske) istBearbeitung = false;
 			melde(meldungZumErgebnis(ergebnis), 'success');
 		} catch (fehler) {
 			melde(fehlertext(fehler), 'error');
 		}
 	}
 
-	// Ein zweiter Klick, solange das Speichern läuft, schickt nichts: Seine Anfrage träfe den
-	// Stand der ersten und käme als Ablehnung zurück.
-	let speichert = false;
+	// Ein zweiter Klick in der Maske, deren Speichern läuft, schickt nichts: Seine Anfrage träfe
+	// den Stand der ersten und käme als Ablehnung zurück.
+	/** @type {any} */
+	let speichernde = null;
 
 	/** Speichert die Maske. Pflicht ist der Titel, das prüft der Knopf (BuchFormular). */
 	export async function speichereAenderungen() {
-		if (speichert) return;
-		speichert = true;
+		const maske = formular;
+		if (speichernde === maske) return;
+		speichernde = maske;
 		try {
-			const frage = verringernRueckfrage(formular);
+			const frage = verringernRueckfrage(maske);
 			if (frage && !(await bestaetigen(frage))) return;
 
-			const neu = !formular.id;
-			const updated = await speichereMitFrage(formular);
+			const neu = !maske.id;
+			const updated = await speichereMitFrage(maske);
 			// Die Frage nach dem gleichnamigen Titel führte zu ihm oder blieb ohne Antwort.
 			if (!updated) return;
 			// Die Antwort ist der gespeicherte Titel samt Bestand; die Zeile der Liste wird sie.
@@ -63,9 +69,7 @@
 				appState.selectedBook = updated;
 			}
 
-			if (istBearbeitung) {
-				istBearbeitung = false;
-			}
+			if (formular === maske) istBearbeitung = false;
 			melde(
 				neu && bestand === 0
 					? 'Titel ohne Exemplar gespeichert. Er steht unter „Ohne Exemplare“.'
@@ -74,18 +78,18 @@
 			);
 		} catch (e) {
 			// Neue Maske: Statt nur abzulehnen, führt sie zum Titel, der die ISBN schon trägt.
-			if (e instanceof DubletteFehler && !formular.id) {
+			if (e instanceof DubletteFehler && !maske.id) {
 				await frageVorhandenenOeffnen(e.message, e.vorhanden);
 				return;
 			}
 			// Ein anderer Platz hat den Bestand geändert: Das Feld zeigt den neuen Stand, die
 			// übrigen Eingaben der Maske bleiben stehen.
 			if (e instanceof BestandVeraltetFehler) {
-				formular.stock = formular.stockGesehen = e.bestand;
+				maske.stock = maske.stockGesehen = e.bestand;
 			}
 			melde(fehlertext(e), 'error');
 		} finally {
-			speichert = false;
+			if (speichernde === maske) speichernde = null;
 		}
 	}
 
@@ -96,15 +100,22 @@
 		return new File([blob], file.name.replace(/\.[^/.]+$/, '.webp'), { type: 'image/webp' });
 	}
 
+	/**
+	 * Zeigt das gespeicherte Cover in der Maske und in der Zeile seines Titels.
+	 * @param {string} id
+	 * @param {string} coverUrl
+	 */
+	function zeigeCover(id, coverUrl) {
+		if (formular.id === id) uebernimmGespeichert(formular, 'coverUrl', coverUrl);
+		titelListe = titelListe.map((/** @type {any} */ b) => (b.id === id ? { ...b, coverUrl } : b));
+	}
+
 	/** „Cover neu holen": nur das Bild, Titel und Autor bleiben (Server-Regel). */
 	export async function holeCoverNeu() {
-		if (!formular.id) return;
+		const { id } = formular;
+		if (!id) return;
 		try {
-			const coverUrl = await coverNeuHolen(formular.id);
-			uebernimmGespeichert(formular, 'coverUrl', coverUrl);
-			titelListe = titelListe.map((/** @type {any} */ b) =>
-				b.id === formular.id ? { ...b, coverUrl } : b
-			);
+			zeigeCover(id, await coverNeuHolen(id));
 			melde('Cover neu geholt', 'success');
 		} catch (err) {
 			melde(fehlertext(err), 'error');
@@ -115,7 +126,8 @@
 	export async function ladeCoverHoch(e) {
 		const target = /** @type {HTMLInputElement} */ (e.target);
 		let file = target.files ? target.files[0] : null;
-		if (!file || !formular.id) return;
+		const { id } = formular;
+		if (!file || !id) return;
 
 		try {
 			if (file.type.startsWith('image/')) {
@@ -128,18 +140,14 @@
 		const fd = new FormData();
 		fd.append('cover', /** @type {File} */ (file));
 		try {
-			const res = await apiFetch(`/api/books/${formular.id}/cover-upload`, {
+			const res = await apiFetch(`/api/books/${id}/cover-upload`, {
 				method: 'POST',
 				credentials: 'include',
 				headers: {},
 				body: fd
 			});
 			if (!res.ok) throw new Error(await leseApiFehler(res, 'Upload fehlgeschlagen'));
-			const json = await res.json();
-			uebernimmGespeichert(formular, 'coverUrl', json.coverUrl);
-			titelListe = titelListe.map((/** @type {any} */ b) =>
-				b.id === formular.id ? { ...b, coverUrl: json.coverUrl } : b
-			);
+			zeigeCover(id, (await res.json()).coverUrl);
 			melde('Cover erfolgreich hochgeladen', 'success');
 		} catch (err) {
 			melde(fehlertext(err), 'error');

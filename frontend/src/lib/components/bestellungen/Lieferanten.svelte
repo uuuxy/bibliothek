@@ -86,16 +86,16 @@
 		}
 	}
 
-	// Die Zeile schließt erst, wenn gespeichert ist; sonst gingen die Änderungen mit ihr.
-	/** @param {Record<string, any>} aenderung die seit dem Öffnen geänderten Felder */
-	async function speichereAenderung(aenderung) {
-		if (!bearbeiteteKennung) return;
+	// Die Zeile schließt erst, wenn gespeichert ist; sonst gingen die Änderungen mit ihr. Eine
+	// andere, die jemand bis zur Antwort geöffnet hat, bleibt offen.
+	/** @param {string} id @param {Record<string, any>} aenderung die seit dem Öffnen geänderten Felder */
+	async function speichereAenderung(id, aenderung) {
 		try {
-			await onEditSupplier(bearbeiteteKennung, aenderung);
+			await onEditSupplier(id, aenderung);
 		} catch {
 			return;
 		}
-		bearbeiteteKennung = null;
+		if (bearbeiteteKennung === id) bearbeiteteKennung = null;
 	}
 </script>
 
@@ -187,7 +187,7 @@
 									loescht={loeschtKennung === s.id}
 									onEdit={(z) => (bearbeiteteKennung = z.id)}
 									onRemove={loesche}
-									onSave={speichereAenderung}
+									onSave={(aenderung) => speichereAenderung(s.id, aenderung)}
 									onCancel={() => (bearbeiteteKennung = null)}
 								/>
 							{/key}

@@ -10,6 +10,7 @@
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { abgangsjahrAm } from './abgangsjahr.js';
 
 	/** @type {{ leser: any, darfBearbeiten?: boolean }} */
@@ -26,6 +27,8 @@
 		bearbeiten = true;
 	}
 
+	// Die Antwort kommt womöglich erst, wenn das Feld zu ist oder die Akte einen anderen Leser zeigt.
+	const anfrage = erzeugeDialogAnfrage(() => bearbeiten);
 	async function speichere() {
 		const jahr = parseInt(String(eingabe), 10);
 		if (isNaN(jahr) || jahr < 2000 || jahr > 2100) {
@@ -34,16 +37,19 @@
 		}
 		speichert = true;
 		fehler = '';
+		const { id } = leser;
+		const lauf = anfrage.beginne();
+		const amFeld = (/** @type {string} */ text) => (fehler = text);
 		try {
-			const res = await apiClient.patch(`/api/schueler/${leser.id}`, { abgaenger_jahr: jahr });
+			const res = await apiClient.patch(`/api/schueler/${id}`, { abgaenger_jahr: jahr });
 			if (res.ok) {
-				leser.abgaenger_jahr = jahr;
-				bearbeiten = false;
+				if (leser?.id === id) leser.abgaenger_jahr = jahr;
+				if (lauf.nochOffen()) bearbeiten = false;
 			} else {
-				fehler = await leseApiFehler(res, 'Fehler beim Speichern');
+				lauf.fehler(await leseApiFehler(res, 'Fehler beim Speichern'), amFeld);
 			}
 		} catch {
-			fehler = 'Netzwerkfehler';
+			lauf.fehler('Netzwerkfehler', amFeld);
 		} finally {
 			speichert = false;
 		}

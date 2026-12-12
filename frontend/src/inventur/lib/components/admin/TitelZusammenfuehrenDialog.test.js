@@ -177,7 +177,7 @@ describe('TitelZusammenfuehrenDialog', () => {
 		expect(apiClient.post).toHaveBeenCalledWith('/api/buecher/titel/klein/zusammenfuehren', {
 			quelle_id: 'gross'
 		});
-		expect(onZusammengefuehrt).toHaveBeenCalledWith('klein');
+		expect(onZusammengefuehrt).toHaveBeenCalledWith('klein', 'gross');
 		expect(vi.mocked(snackbars.addToast).mock.calls[0]).toEqual([
 			'Zusammengeführt: „Natur und Technik - Biologie 7/10“ hat jetzt 59 Exemplare',
 			'success'

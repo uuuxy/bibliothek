@@ -96,6 +96,16 @@
 		istBearbeitenModus = true;
 	}
 
+	/**
+	 * Nach dem Zusammenführen zeigt die Maske den Titel, der bleibt. Wer sie inzwischen geschlossen
+	 * oder einen anderen geöffnet hat, bleibt dort (`von`: der Titel, aus dessen Maske es kam).
+	 * @param {string} id @param {string} von
+	 */
+	async function nachZusammenfuehren(id, von) {
+		if (istBearbeitenModus && formular.id === von) await oeffneDetails({ id });
+		await aktualisiereBuecher();
+	}
+
 	// Wer nicht ändern darf, bekommt den Titel zum Ansehen: die Akte, wie von „Suche & Filter“ aus.
 	/** @param {any} buch */
 	function zurAkte(buch) {
@@ -154,9 +164,7 @@
 			onCoverNeuHolen={() => buchAktionen.holeCoverNeu()}
 			onAssignClass={() => (klassenZuweisenIds = formular.id ? [formular.id] : [])}
 			onDelete={darfLoeschen ? () => buchAktionen.titelLoeschen() : undefined}
-			onZusammengefuehrt={darfLoeschen
-				? (/** @type {string} */ id) => oeffneDetails({ id }).then(aktualisiereBuecher)
-				: undefined}
+			onZusammengefuehrt={darfLoeschen ? nachZusammenfuehren : undefined}
 		/>
 	{:else if titelKommt}
 		<div class="flex justify-center py-32"><Ladekreis etikett="Titel lädt" size="lg" /></div>

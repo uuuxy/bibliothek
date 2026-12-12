@@ -101,6 +101,30 @@ describe('Lieferanten', () => {
 			'die Zeile ist noch in Bearbeitung'
 		).toBeTruthy();
 	});
+
+	// „Abbrechen“ geht auch, solange das Speichern läuft; danach steht womöglich eine andere Zeile offen.
+	it('eine späte Antwort schließt nur die Zeile, aus der sie kam', async () => {
+		/** @type {(wert?: unknown) => void} */
+		let fertig = () => {};
+		const onEditSupplier = vi.fn(() => new Promise((aufloesen) => (fertig = aufloesen)));
+		const zwei = { ...LIEFERANT, id: 's2', name: 'Verlag Zwei' };
+		const ansicht = baue({ suppliers: [LIEFERANT, zwei], onEditSupplier });
+		const klicke = (/** @type {string} */ name) =>
+			fireEvent.click(ansicht.getByRole('button', { name }));
+
+		await klicke('Lieferant Buchhandlung Alt bearbeiten');
+		await klicke('Änderungen für Lieferant Buchhandlung Alt speichern');
+		await klicke('Änderungen für Lieferant Buchhandlung Alt abbrechen');
+		await klicke('Lieferant Verlag Zwei bearbeiten');
+		await fireEvent.input(ansicht.getByDisplayValue('Verlag Zwei'), {
+			target: { value: 'Verlag Zwei GmbH' }
+		});
+		fertig();
+		await tick();
+		await tick();
+
+		expect(ansicht.queryByDisplayValue('Verlag Zwei GmbH'), 'die zweite Zeile').not.toBeNull();
+	});
 });
 
 // Ein zweiter Klick auf „Löschen" vor der Antwort schickte ein zweites DELETE, und nach dem

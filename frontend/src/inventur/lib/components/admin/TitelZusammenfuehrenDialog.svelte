@@ -16,7 +16,7 @@
 	import { erzeugeAuflagenSuche } from './auflagenSuche.svelte.js';
 	import { erzeugeZusammenfuehrenVorschau, exemplare } from './zusammenfuehrenVorschau.svelte.js';
 
-	/** @type {{ open: boolean, titel: any, onZusammengefuehrt: (titelId: string) => void }} */
+	/** @type {{ open: boolean, titel: any, onZusammengefuehrt: (titelId: string, vonId: string) => void }} */
 	let { open = $bindable(false), titel, onZusammengefuehrt } = $props();
 
 	/** @type {any | null} */
@@ -62,6 +62,7 @@
 	async function zusammenfuehren() {
 		if (!v.vorschau || laeuft) return;
 		laeuft = true;
+		const von = titel.id;
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post(`/api/buecher/titel/${ziel}/zusammenfuehren`, {
@@ -77,7 +78,7 @@
 				'success'
 			);
 			if (lauf.nochOffen()) open = false;
-			onZusammengefuehrt(erg.titel_id);
+			onZusammengefuehrt(erg.titel_id, von);
 		} catch {
 			lauf.scheitert(
 				'Netzwerkfehler beim Zusammenführen',
