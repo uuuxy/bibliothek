@@ -48,9 +48,7 @@ test('LUSD-Import: Preview und Ausführung', async ({ page }) => {
 	// Schlimmer noch andersherum — griffe die Bremse eines Tages NICHT mehr, liefe der
 	// Test genauso durch und behauptete, alles sei in Ordnung.
 	const erfolgsmeldung = page.getByText('LUSD-Import erfolgreich übernommen');
-	const overrideButton = page.getByRole('button', {
-		name: 'Ja, Import trotz hoher Abgängerquote erzwingen'
-	});
+	const overrideButton = page.getByRole('button', { name: /Massenabgang bestätigen/ });
 	// Eines von beidem MUSS erscheinen — hier wird der Wächter ehrlich: Kommt keins,
 	// ist der Test an dieser Zeile rot, nicht drei Zeilen später aus einem anderen Grund.
 	await expect(erfolgsmeldung.or(overrideButton)).toBeVisible();
