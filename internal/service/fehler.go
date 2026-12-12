@@ -21,6 +21,10 @@ var (
 	ErrUngueltigerZustand = errors.New("ungültiger Transaktionszustand")
 )
 
+// meldungBuchEbenGeloescht steht zu ErrNichtGefunden, wenn ein anderer Platz den Titel zwischen dem
+// Lesen des Aufklebers und der Buchung gelöscht hat.
+const meldungBuchEbenGeloescht = "Das Buch wurde eben an einem anderen Platz gelöscht"
+
 // meldung liefert einen Fehler der Art art (ErrNichtGefunden, ErrKonflikt,
 // ErrUngueltigerZustand) mit dem Satz, den die Theke zeigt. Der Satz ist ein Feld des Fehlers,
 // das MeldungAus liefert; Error beginnt mit dem Text der Art, der eine interne Bezeichnung ist

@@ -43,11 +43,15 @@ type ExemplarStand struct {
 }
 
 // SperreExemplarzeile sperrt die Zeile des Exemplars bis zum Ende der Transaktion und liefert
-// seinen Stand.
+// seinen Stand. ErrExemplarNichtGefunden heißt: Ein anderer Platz hat den Titel seit dem Lesen
+// gelöscht.
 func SperreExemplarzeile(ctx context.Context, tx pgx.Tx, exemplarID string) (ExemplarStand, error) {
 	var s ExemplarStand
 	err := tx.QueryRow(ctx, `SELECT ist_ausleihbar, ist_ausgesondert, letzte_bewegung_am
 		FROM buecher_exemplare WHERE id = $1 FOR UPDATE`, exemplarID).Scan(&s.Ausleihbar, &s.Ausgesondert, &s.LetzteBewegung)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return s, ErrExemplarNichtGefunden
+	}
 	return s, err
 }
 

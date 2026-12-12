@@ -62,6 +62,9 @@ func istEigeneRueckgabe(vorgang *ausleihVorgang, offeneAusleihe *repository.Ausl
 // Inventur, entsteht keine Ausleihe, und der nächste Scan holt es zurück wie jedes andere.
 func sperreUndPruefeExemplar(ctx context.Context, tx pgx.Tx, exemplarID string, neueAusleihe bool) error {
 	stand, err := repository.SperreExemplarzeile(ctx, tx, exemplarID)
+	if errors.Is(err, repository.ErrExemplarNichtGefunden) {
+		return meldung(ErrNichtGefunden, meldungBuchEbenGeloescht)
+	}
 	if err != nil || !neueAusleihe {
 		return err
 	}
