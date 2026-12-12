@@ -202,18 +202,9 @@ class BestellStore {
 	}
 
 	/**
-	 * Anzeige-Regeln des Bestellwesens laden.
-	 *
-	 * Die Zuweisungen stehen im try, aber die Werte bleiben bei einem Fehler stehen:
-	 * bestelllinkOhneAdresse steuert den Wächter über dem Bestellwesen (BestelllinkHinweis).
-	 * Fiele das Feld bei einem Fehler auf seinen Anfangswert `false`, verschwände der
-	 * Hinweis genau in dem Moment, in dem das System eine Frage nicht beantworten kann, etwa
-	 * bei einem 429 der Ratenbegrenzung. Wer dann bestellt, verschickt Mails ohne
-	 * Bestätigungs-Link, und die Bestellhistorie wartet auf eine Bestätigung, die niemand
-	 * geben kann.
-	 *
-	 * apiGet meldet den Fehler bereits als Toast: Der Benutzer sieht also, dass etwas nicht
-	 * geladen wurde, statt eine stille Falschaussage zu bekommen.
+	 * Anzeige-Regeln des Bestellwesens laden. Bei einem Fehler, den apiGet meldet, bleiben die Werte
+	 * stehen: Fiele bestelllinkOhneAdresse auf `false`, verschwände der Hinweis darauf
+	 * (BestelllinkHinweis), und die nächsten Bestellmails gingen ohne Bestätigungs-Link hinaus.
 	 */
 	async loadKonfiguration() {
 		try {
@@ -289,7 +280,13 @@ class BestellStore {
 		const raw = this.searchQuery.trim();
 		// „Keine Titel gefunden“ gilt der Suche davor; was gefunden ist, bleibt beim Weitertippen stehen.
 		if (raw.length < 2 || this.searchResults.length === 0) this.#leereTreffer();
-		if (raw.length >= 2) this.#searchTimeout = setTimeout(() => this.#performSearch(raw), 300);
+		if (raw.length >= 2) {
+			this.#searchTimeout = setTimeout(() => this.#performSearch(raw), 300);
+			return;
+		}
+		// Auch was noch unterwegs ist, gilt nicht mehr: Die Liste ginge unter dem leeren Feld wieder auf.
+		this.#searchSeq++;
+		this.searchLoading = false;
 	}
 
 	/**
@@ -339,9 +336,10 @@ class BestellStore {
 		this.showDropdown = false;
 	}
 
+	/** Leert das Feld auf demselben Weg wie jemand, der es von Hand löscht. */
 	resetSearch() {
 		this.searchQuery = '';
-		this.#leereTreffer();
+		this.handleSearchInput();
 	}
 
 	/**

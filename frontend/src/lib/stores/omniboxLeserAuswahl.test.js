@@ -177,3 +177,56 @@ describe('Omnibox: Enter auf dem markierten Treffer', () => {
 		);
 	});
 });
+
+// Enter und der Klick auf einen Treffer leeren das Feld, während zum letzten Buchstaben noch gesucht
+// wird. Ginge die Liste mit dieser Antwort wieder auf, nähme das Enter des nächsten Scans den
+// Schüler, der allein darin steht, und das Buch wäre nicht gebucht.
+describe('Omnibox: das Feld ist geleert, die letzte Suche läuft noch', () => {
+	const MIA = { id: 's1', vorname: 'Mia', nachname: 'Muster', art: 'schueler' };
+	const TOM = { id: 's2', vorname: 'Tom', nachname: 'Musil', art: 'schueler' };
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiClient.post).mockReset();
+	});
+	afterEach(() => vi.useRealTimers());
+
+	/** @typedef {ReturnType<typeof erzeugeOmniboxStore>} Theke */
+	it.each([
+		['Enter', (/** @type {Theke} */ t) => t.fuehreAktionAus(null, null)],
+		['Klick auf einen Schüler', (/** @type {Theke} */ t) => t.suche.waehleTreffer(0, null)],
+		['Klick auf ein Buch', (/** @type {Theke} */ t) => t.suche.waehleTreffer(2, vi.fn())]
+	])('%s: der nächste Scan bucht, und die Liste bleibt zu', async (_name, leere) => {
+		const theke = erzeugeOmniboxStore();
+		/** @type {(antwort: Response) => void} */
+		let gib = () => {};
+		vi.mocked(apiFetch)
+			.mockImplementationOnce(
+				async () =>
+					/** @type {any} */ ({
+						ok: true,
+						json: async () => ({ students: [MIA, TOM], books: [{ id: 'b1', titel: 'Muster' }] })
+					})
+			)
+			.mockImplementationOnce(() => new Promise((ja) => (gib = ja)));
+		vi.mocked(apiClient.post).mockImplementation(async () => geladen(MIA));
+		for (const text of ['Mus', 'Must']) {
+			theke.eingabe = text;
+			theke.suche.verarbeiteEingabe();
+			await vi.advanceTimersByTimeAsync(150);
+		}
+
+		leere(theke);
+		gib(trefferliste(MIA));
+		await vi.advanceTimersByTimeAsync(0);
+		const offen = theke.suche.trefferlisteOffen;
+		theke.eingabe = 'B-4711';
+		theke.fuehreAktionAus(null, null);
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(vi.mocked(apiClient.post).mock.lastCall?.[1]).toMatchObject({ query: 'B-4711' });
+		expect(offen, 'die Liste ging unter dem leeren Feld auf').toBe(false);
+		theke.stoppeZeitgeber();
+	});
+});
