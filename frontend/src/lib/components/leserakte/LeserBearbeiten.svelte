@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { verwerfenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 	import { schuetzeUngespeichertes } from '../../stores/verlassenSchutz.svelte.js';
@@ -18,14 +19,17 @@
 
 	/**
 	 * Ohne `leser` legt die Seite einen neuen Leser an (Leserdatei, „Leser anlegen“): dieselbe Maske,
-	 * leer, und `onSave` bekommt die Kennung des neuen Lesers.
+	 * leer, und `onSave` bekommt die Kennung des neuen Lesers. `nochOffen` ist falsch, wenn die Maske
+	 * schon zu war, als die Antwort kam: Dann schließt der Aufrufer keine später geöffnete.
 	 * @type {{
 	 *   leser: any,
 	 *   onClose: () => void,
-	 *   onSave: (id?: string) => void,
+	 *   onSave: (id: string, nochOffen: boolean) => void,
 	 * }}
 	 */
 	let { leser, onClose, onSave } = $props();
+	// Jedes Öffnen baut die Maske neu auf: nochOffen() ist falsch, sobald diese hier zu ist.
+	const { nochOffen } = erzeugeDialogAnfrage(() => true).beginne();
 
 	// Getter statt Werte: So liest der Hook bei jedem Zugriff das aktuelle Prop. Direkt
 	// übergeben wären es Schnappschüsse vom Aufbau der Komponente — `speichere()` hätte das
@@ -42,7 +46,7 @@
 	// mit dem Speichern, eine eigene Meldung verschwände mit ihr.
 	const formular = useLeserakteFormular({
 		getStudent: () => leser,
-		onSave: () => onSave(),
+		onSave: (id) => onSave(id, nochOffen()),
 		showSnackbar: (msg, type) => snackbars.addToast(msg, type)
 	});
 	const { eingaben, uebernimmLeser, speichere, hatUngespeichertes } = formular;
@@ -52,7 +56,7 @@
 	const anlage = useLeserAnlage({
 		eingaben,
 		getBereich: () => bereich,
-		onAngelegt: (id) => onSave(id),
+		onAngelegt: (id) => onSave(id, nochOffen()),
 		showSnackbar: (msg, type) => snackbars.addToast(msg, type)
 	});
 	const speichert = $derived(formular.speichert || anlage.speichert);

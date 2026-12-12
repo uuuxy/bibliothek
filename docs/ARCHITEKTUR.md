@@ -674,8 +674,13 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   keine getönte Kopfzeile, keine Linie, Knöpfe rechts mit 8 px (`frontend-hygiene-dialogtitel.test.js`).
   Ausgenommen sind die zwei Alarme der Theke.
 - „Abbrechen“ ist nie gesperrt; ein abgeschickter Auftrag läuft zu Ende, und ein Dialog, der Fehler
-  bei sich zeigt, meldet nach dem Schließen Erfolg und Fehler über die Snackbar; eine späte Antwort trifft nur das, wofür sie abgeschickt wurde (`ui/dialogAnfrage.svelte.js`,
-  `frontend-hygiene-abbrechen.test.js`).
+  bei sich zeigt, meldet nach dem Schließen Erfolg und Fehler über die Snackbar; eine späte Antwort
+  trifft nur das, wofür sie abgeschickt wurde (`ui/dialogAnfrage.svelte.js`,
+  `frontend-hygiene-abbrechen.test.js`). Auch ein Rückruf des Aufrufers (`onSaved`, `onAssigned`)
+  schließt nur bei `lauf.nochOffen()`, sonst nimmt die Antwort zur ersten Klasse das Fenster der
+  zweiten weg. Dasselbe gilt für eine Maske oder Zeile ohne Dialog: Bevor die Antwort sie schließt
+  oder etwas hineinschreibt, steht der Vergleich, ob noch derselbe Datensatz offen ist
+  (`AdminBuchAktionen`, `AbgangsjahrFeld`, `Lieferanten`).
 - Meldungen gehen über `snackbars.addToast` und stehen unten mittig, eine zur Zeit (eine neue ersetzt die
   stehende, auch eine mit Folgehandlung), 5 s, mit Folgehandlung 10 s, Maus oder Fokus halten die Zeit an; eine Leiste am Rand trägt sich mit `use:meldungenWeichenAus` ein
   (`frontend/e2e/meldungen-unten.spec.js`).

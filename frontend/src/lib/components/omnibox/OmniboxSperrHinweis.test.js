@@ -34,6 +34,7 @@ afterEach(() => omniboxStore.stoppeZeitgeber());
 import { authStore } from '../../stores/authStore.svelte.js';
 import OmniboxSperrHinweis from './OmniboxSperrHinweis.svelte';
 import { serverAntwort } from '../../serverAntwort.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 
 /** @param {'leser' | 'uebergehbar'} art */
 function sperre(art) {
@@ -55,7 +56,13 @@ const ohneRecht = () =>
 describe('OmniboxSperrHinweis', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		omniboxStore.aktiverLeser = { id: 's1', vorname: 'Anna', is_manually_blocked: true };
+		for (const toast of [...snackbars.toasts]) snackbars.removeToast(toast.id);
+		omniboxStore.aktiverLeser = {
+			id: 's1',
+			vorname: 'Anna',
+			nachname: 'Probe',
+			is_manually_blocked: true
+		};
 	});
 
 	it('Sperre am Leser: nur Aufheben, kein Übergehen', () => {
@@ -150,5 +157,44 @@ describe('OmniboxSperrHinweis', () => {
 		);
 		expect(apiClient.post).not.toHaveBeenCalled();
 		expect(omniboxStore.sperrHinweis).not.toBeNull();
+	});
+
+	// „Abbrechen“ geht auch, solange das Aufheben läuft. Danach steht womöglich schon der Hinweis
+	// zum nächsten Leser da; die Antwort gehört nicht zu ihm.
+	describe('Antwort nach „Abbrechen“', () => {
+		/** Aufheben, abbrechen, der nächste Hinweis; @param {any} antwort kommt erst danach. */
+		async function spaet(antwort) {
+			mitRecht();
+			sperre('leser');
+			/** @type {(wert: any) => void} */
+			let gib = () => {};
+			vi.mocked(apiClient.patch).mockReturnValue(
+				/** @type {any} */ (new Promise((ja) => (gib = ja)))
+			);
+			const screen = render(OmniboxSperrHinweis, { onReload: () => {} });
+			await fireEvent.click(screen.getByRole('button', { name: 'Sperre aufheben' }));
+			await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+			sperre('uebergehbar');
+			await vi.waitFor(() => expect(screen.getByText(/Einmalig ignorieren/)).toBeTruthy());
+			gib(antwort);
+			return screen;
+		}
+
+		it('ein Fehler steht in der Snackbar, nicht im nächsten Hinweis', async () => {
+			const screen = await spaet(serverAntwort(409, { error: 'Bleibt gesperrt.' }));
+			await vi.waitFor(() =>
+				expect(snackbars.toasts.map((m) => m.message)).toEqual(['Bleibt gesperrt.'])
+			);
+			expect(screen.queryByRole('alert')).toBeNull();
+		});
+
+		it('ein Erfolg lässt den nächsten Hinweis stehen und wiederholt keinen Scan', async () => {
+			await spaet(serverAntwort(200, { is_manually_blocked: false, ist_gesperrt: false }));
+			await vi.waitFor(() =>
+				expect(snackbars.toasts.map((m) => m.message)).toEqual(['Sperre für Anna Probe aufgehoben'])
+			);
+			expect(omniboxStore.sperrHinweis?.art).toBe('uebergehbar');
+			expect(apiClient.post).not.toHaveBeenCalled();
+		});
 	});
 });

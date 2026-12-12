@@ -48,7 +48,7 @@ const LEER = Object.freeze({
  *
  * @param {Object} props
  * @param {() => any} props.getStudent - Liefert den aktuell bearbeiteten Schüler
- * @param {() => void} props.onSave - Callback when the save is successful
+ * @param {(id: string) => void} props.onSave - Nach dem Speichern, mit der Kennung des Lesers
  * @param {(msg: string, type: 'success' | 'error') => void} props.showSnackbar - Callback to show notifications
  * @returns {{ eingaben: any, speichert: boolean, kontoVorhanden: boolean, uebernimmLeser: () => void, speichere: () => Promise<void>, hatUngespeichertes: () => boolean }}
  */
@@ -124,7 +124,7 @@ export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 		// Ohne Änderung gibt es nichts zu schicken; der Server wiese den leeren Rumpf ab.
 		if (Object.keys(payload).length === 0) {
 			showSnackbar('Änderungen gespeichert', 'success');
-			onSave();
+			onSave(leser.id);
 			return;
 		}
 		speichert = true;
@@ -132,7 +132,7 @@ export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 			const res = await apiClient.patch(`/api/schueler/${leser.id}`, payload);
 			if (!res.ok) throw new Error(await leseApiFehler(res, 'Speichern fehlgeschlagen'));
 			showSnackbar('Änderungen gespeichert', 'success');
-			onSave();
+			onSave(leser.id);
 		} catch (e) {
 			showSnackbar(fehlertext(e), 'error');
 		} finally {

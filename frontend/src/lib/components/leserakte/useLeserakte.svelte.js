@@ -95,8 +95,8 @@ export function useLeserakte() {
 		onDeselect?.();
 	}
 
-	function nachBearbeiten() {
-		bearbeitenOffen = false;
+	function nachBearbeiten(/** @type {string} */ _id, /** @type {boolean} */ nochOffen) {
+		if (nochOffen) bearbeitenOffen = false; // eine später geöffnete Maske bleibt offen
 		ladeNeu();
 	}
 
