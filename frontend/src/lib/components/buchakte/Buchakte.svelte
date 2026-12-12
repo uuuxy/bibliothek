@@ -15,6 +15,7 @@
 	import { nenneFehlende } from '../../utils/aktenTeile.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { untrack } from 'svelte';
 
 	/**
@@ -54,6 +55,16 @@
 		const id = titelId;
 		if (id) untrack(() => akte.ladeAlles(id));
 	});
+
+	// Was aus der Akte noch unterwegs ist, kommt womöglich erst an, wenn sie einen anderen Titel zeigt
+	// oder zu ist. Das Löschen führt dann nicht zurück, und ein Reiter lädt den anderen nicht neu.
+	const anfrage = erzeugeDialogAnfrage(() => true);
+	function loesche() {
+		const id = titelId;
+		const { nochOffen } = anfrage.beginne();
+		return akte.loescheTitel(melde, onBack, () => nochOffen() && id === titelId);
+	}
+	const ladeNeu = async (/** @type {string} */ id) => id === titelId && akte.ladeAlles(id);
 </script>
 
 <Seitenrahmen>
@@ -82,7 +93,7 @@
 			ausleiher={akte.darfPersonen && !fehlt('Ausleiher') ? akte.ausleiher : undefined}
 			exemplare={fehlt('Exemplare') ? undefined : akte.exemplare}
 			onEdit={darfBearbeiten ? akte.bearbeiteTitel : undefined}
-			onDelete={darfLoeschen ? () => akte.loescheTitel(melde, onBack) : undefined}
+			onDelete={darfLoeschen ? loesche : undefined}
 		/>
 
 		{#if akte.fehlendeListen.length > 0}
@@ -111,18 +122,14 @@
 			{#if aktiv === 'ausleiher'}
 				<BuchakteAusleiher ausleiher={akte.ausleiher} titel={akte.buch} {onBack} />
 			{:else if aktiv === 'exemplare'}
-				<BuchakteExemplare
-					bind:exemplare={akte.exemplare}
-					titel={akte.buch}
-					ladeAlles={akte.ladeAlles}
-				/>
+				<BuchakteExemplare bind:exemplare={akte.exemplare} titel={akte.buch} ladeAlles={ladeNeu} />
 			{:else if aktiv === 'historie'}
 				<BuchakteHistorie verlauf={akte.verlauf} />
 			{:else if aktiv === 'vormerkungen'}
 				<BuchakteVormerkungen
 					bind:vormerkungen={akte.vormerkungen}
 					titel={akte.buch}
-					ladeAlles={akte.ladeAlles}
+					ladeAlles={ladeNeu}
 				/>
 			{/if}
 		</div>
