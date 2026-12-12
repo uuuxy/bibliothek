@@ -17,7 +17,7 @@ import (
 // ist_bezahlt = false); deshalb braucht jede einen Weg zu ihrem Ende.
 //
 // Recht: manage_claims, nicht bloß eine Sitzung: Arbeitsplätze am Kiosk sind dauerhaft mit der
-// Rolle Helfer angemeldet. Getrennt vom Anlegen (POST /api/damage/report, edit_students), damit
+// Rolle Helfer angemeldet. Getrennt vom Anlegen (POST /api/damage/report, report_damage), damit
 // eine Schule das Melden eines Schadens erlauben kann, ohne das Erlassen einer Forderung.
 
 // zahlungsBuchung verbucht die Zahlung einer offenen Forderung (repository.SchadensAbfragen);

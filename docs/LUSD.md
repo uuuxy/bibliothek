@@ -86,7 +86,8 @@ bleiben unangetastet („nicht im Export"; `istHandanlage` in `internal/lusd/kla
 
 **Die Datei muss deshalb alle Klassen enthalten.** Fehlt eine, werden auch ihre Schüler zu
 Ehemaligen; die Vorschau nennt sie vorher, ab 30 % verlangt der Server eine zweite Bestätigung
-(§6). Die vollständige Datei holt sie zurück, mit Geburtsdatum von selbst, ohne als Paar (§3).
+(§6). Die vollständige Datei holt sie in der Karenzzeit zurück (§4), mit Geburtsdatum von
+selbst, ohne als Paar (§3).
 
 **Ohne Geburtsdatum** zählt in der Stufe Name + Geburtsdatum der Name: Trägt ihn keine Zeile oder
 nur eine jenseits eines Klassensprungs (unten), fehlt der Schüler. Trägt ihn eine Zeile, die der

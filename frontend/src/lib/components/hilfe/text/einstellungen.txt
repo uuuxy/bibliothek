@@ -100,7 +100,7 @@
 - Massenabgang bestätigen & endgültig importieren: Nur wenn auffällig viele Schüler fehlen. Datei genau prüfen. {import_students}
 - Schuljahreswechsel: „Vorschau berechnen“, dann „Schuljahr wechseln“ und „Ja, unwiderruflich ausführen“. Alle rücken eine Klasse auf, die Abschlussklassen werden Ehemalige. Es gibt keinen Weg zurück. Sitzenbleiber und einzelne Klassenwechsel korrigiert danach der LUSD-Import. {promote_students}
 - Sommerferien: Beginn und Ende je Jahr. „Jahr aufnehmen“, dann „Sommerferien speichern“. Das Kreuz an der Zeile entfernt einen eigenen Eintrag. Der LMF-Plan endet am Donnerstag vor den Sommerferien und beginnt am ersten Schultag danach. {manage_school_settings}
-* Die Datei muss alle Klassen enthalten. Wer darin fehlt, wird Ehemaliger. Nur Schüler, die du von Hand angelegt hast, bleiben stehen.
+* Die Datei muss alle Klassen enthalten. Wer darin fehlt, wird Ehemaliger. Nur Schüler, die du in diesem Programm von Hand angelegt hast, bleiben stehen.
 * Neue Klassen legt der LUSD-Import selbst an. „5a“, „5 A“ und „05A“ sind für das Programm dieselbe Klasse.
 * Stehen die Sommerferien nur noch bis zum nächsten Jahr da, warnt die Betriebsbereitschaft. Die Daten stehen bei kmk.org unter „Ferienregelung“.
 * Die Vorschau zeigt: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig.
