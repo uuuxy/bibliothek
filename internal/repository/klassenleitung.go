@@ -83,17 +83,17 @@ func LoescheKlassenleitung(ctx context.Context, db Datenbank, klasse string) (in
 	return tag.RowsAffected(), nil
 }
 
-// KlassenleitungVersetzung ist eine Zeile der Zuordnung mit ihrem Namen nach dem
+// klassenleitungVersetzung ist eine Zeile der Zuordnung mit ihrem Namen nach dem
 // Schuljahreswechsel. Entfaellt heißt: Die Klasse gibt es danach nicht mehr (Abschlussklasse)
 // oder sie wird neu gebildet (nach der 6 und nach der 10).
-type KlassenleitungVersetzung struct {
+type klassenleitungVersetzung struct {
 	Alt, Neu  string
 	Entfaellt bool
 }
 
-// LadeKlassenleitungVersetzungen liest die Zuordnungen absteigend nach Stufe und liest sie ganz,
+// ladeKlassenleitungVersetzungen liest die Zuordnungen absteigend nach Stufe und liest sie ganz,
 // bevor die Transaktion wieder schreibt.
-func LadeKlassenleitungVersetzungen(ctx context.Context, db Datenbank) ([]KlassenleitungVersetzung, error) {
+func ladeKlassenleitungVersetzungen(ctx context.Context, db Datenbank) ([]klassenleitungVersetzung, error) {
 	rows, err := db.Query(ctx, `
 		SELECT klasse,
 		       lpad((substring(klasse from '^\d+')::int + 1)::text,
@@ -107,9 +107,9 @@ func LadeKlassenleitungVersetzungen(ctx context.Context, db Datenbank) ([]Klasse
 	if err != nil {
 		return nil, err
 	}
-	var zeilen []KlassenleitungVersetzung
+	var zeilen []klassenleitungVersetzung
 	for rows.Next() {
-		var z KlassenleitungVersetzung
+		var z klassenleitungVersetzung
 		if err := rows.Scan(&z.Alt, &z.Neu, &z.Entfaellt); err != nil {
 			rows.Close()
 			return nil, err
@@ -123,17 +123,75 @@ func LadeKlassenleitungVersetzungen(ctx context.Context, db Datenbank) ([]Klasse
 	return zeilen, nil
 }
 
-// IstKlassenleitungVorhanden sagt, ob es für die Klasse in irgendeiner Schreibweise eine
+// istKlassenleitungVorhanden sagt, ob es für die Klasse in irgendeiner Schreibweise eine
 // Zuordnung gibt (klassen_normkey).
-func IstKlassenleitungVorhanden(ctx context.Context, db Datenbank, klasse string) (bool, error) {
+func istKlassenleitungVorhanden(ctx context.Context, db Datenbank, klasse string) (bool, error) {
 	var vorhanden bool
 	err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM klassen_lehrer_mapping
 		WHERE klassen_normkey(klasse) = klassen_normkey($1))`, klasse).Scan(&vorhanden)
 	return vorhanden, err
 }
 
-// BenenneKlassenleitungUm hängt die Zuordnung einer Klasse an deren neuen Namen.
-func BenenneKlassenleitungUm(ctx context.Context, db Datenbank, neu, alt string) error {
+// Klassenleitungswechsel sind die Zahlen von VersetzeKlassenleitungen: mit aufgerückte und
+// entfernte Zuordnungen, dazu die, deren neuer Name schon belegt war („09A -> 10A“).
+type Klassenleitungswechsel struct {
+	Versetzt, Entfernt int
+	Konflikte          []string
+}
+
+// VersetzeKlassenleitungen zählt die Klassen der Zuordnung hoch, wie VersetzeSchueler die der
+// Schüler; die Versetzung und der LUSD-Import mit den Klassen des neuen Schuljahrs rufen sie auf.
+// Absteigend nach Stufe, damit '9a' erst nach dem Wegzug von '10a' auf den freien Namen rückt.
+// Zeilen der Abschlussklassen fallen weg, ebenso die der Jahrgänge 6 und 10: Danach bildet die
+// Schule die Klassen neu (aus der Förderstufe werden die Zweige, aus der 10 die Oberstufe).
+// Hochgezählt landete die Zuordnung auf „07F1" oder „11G1", Klassen, die es nicht gibt.
+//
+// Ein belegter Name lässt die Zeile stehen und wird genannt. Seit dem Klassen-Vokabular
+// (Migration 079) kann er nicht mehr entstehen; der Zweig bleibt, damit ein Namenskonflikt den
+// Schuljahreswechsel nie scheitern lässt.
+func VersetzeKlassenleitungen(ctx context.Context, db Datenbank) (Klassenleitungswechsel, error) {
+	var wechsel Klassenleitungswechsel
+	zeilen, err := ladeKlassenleitungVersetzungen(ctx, db)
+	if err != nil {
+		return wechsel, err
+	}
+	for _, z := range zeilen {
+		if z.Entfaellt {
+			if _, err := LoescheKlassenleitung(ctx, db, z.Alt); err != nil {
+				return wechsel, err
+			}
+			wechsel.Entfernt++
+			continue
+		}
+		belegt, err := istKlassenleitungVorhanden(ctx, db, z.Neu)
+		if err != nil {
+			return wechsel, err
+		}
+		if belegt {
+			wechsel.Konflikte = append(wechsel.Konflikte, z.Alt+" -> "+z.Neu)
+			continue
+		}
+		if err := benenneKlassenleitungUm(ctx, db, z.Neu, z.Alt); err != nil {
+			return wechsel, err
+		}
+		wechsel.Versetzt++
+	}
+	return wechsel, nil
+}
+
+// LoescheKlassenleitungenDerEinfuehrungsphase entfernt die Zuordnungen von ET1, E2 und so weiter und
+// nennt ihre Zahl. Den Namen tragen nach dem Wechsel andere Schüler, und hochzählen lässt er sich
+// nicht: Die Gruppen der 12 bildet die Schule neu.
+func LoescheKlassenleitungenDerEinfuehrungsphase(ctx context.Context, db Datenbank) (int, error) {
+	tag, err := db.Exec(ctx, `DELETE FROM klassen_lehrer_mapping WHERE klasse ILIKE 'e%'`)
+	if err != nil {
+		return 0, err
+	}
+	return int(tag.RowsAffected()), nil
+}
+
+// benenneKlassenleitungUm hängt die Zuordnung einer Klasse an deren neuen Namen.
+func benenneKlassenleitungUm(ctx context.Context, db Datenbank, neu, alt string) error {
 	_, err := db.Exec(ctx, `UPDATE klassen_lehrer_mapping SET klasse = $1 WHERE klasse = $2`, neu, alt)
 	return err
 }

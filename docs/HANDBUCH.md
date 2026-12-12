@@ -184,8 +184,9 @@ _Ausleihe (Theke)_.
   eine Klassenleitung nicht an, nennt die Rückmeldung die Klasse, und die übrigen bekommen ihre Mail;
   das gilt auch für die Kontoauszüge der Abgänger. Ehemalige stehen unter „Ehemalige“ statt unter
   ihrer früheren Klasse; an eine Klassenleitung geht für sie nichts, den Mahnbrief bekommen sie über
-  die Auswahl. Die Versetzung rückt die Klassenleitungen eine Stufe hoch, außer von 6 nach 7 und von
-  10 in die Oberstufe, wo die Klassen neu gebildet werden; die Oberstufe hat keine Klassenleitung (§3).
+  die Auswahl. Zum neuen Schuljahr rücken die Klassenleitungen eine Stufe hoch, mit der Versetzung wie
+  mit dem LUSD-Import, außer von 6 nach 7 und von 10 in die Oberstufe, wo die Klassen neu gebildet
+  werden; die Oberstufe hat keine Klassenleitung (§3).
 - **Schadensersatz:** Erledigte Briefe stehen nur noch in der Akte. _Bescheid erstellen_ braucht keine
   Verlustmeldung vorher; es vergibt die Referenznummer (nie zweimal), setzt die Frist und öffnet den
   Brief, alles oder nichts.

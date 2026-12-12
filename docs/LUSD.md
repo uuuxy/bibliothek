@@ -250,20 +250,24 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
    (Massenabgang): beim ersten Import nach der Übernahme aus Littera möglich, weil dort längst
    Gegangene als aktiv stehen, sonst fehlen der Datei vermutlich Klassen.
 5. Gegenprobe: je Rubrik zwei, drei Schüler in der Leserdatei aufrufen.
-6. Die Versetzung (Klassen hochzählen) nur, wenn die Datei noch die alten Klassen trug. Trug sie
-   schon die neuen, ist der Wechsel mit dem Import fertig: Die Versetzung setzte die Klassen ein
-   zweites Mal hoch und machte die neuen Abschlussklassen zu Ehemaligen. Ihr Schutz gegen den
-   Doppellauf kennt nur frühere Versetzungen, keinen Import. Zurück führt dieselbe Datei noch
-   einmal; wer als Rückkehrer noch Bücher hat, behält dabei die Sperre (§4), bis sie jemand in der
-   Akte aufhebt.
-7. Klassenleitungen: Die Versetzung nimmt sie mit hoch, außer von 6 nach 7 und von
-   10 in die Oberstufe: Dort entfällt die Zuordnung, und die neuen Klassen bekommen sie unter
-   _Einstellungen → Klassenleitungen_ von Hand. Der Import nimmt sie nicht mit: Nach einem Wechsel
-   allein über die Datei steht bei jeder Klasse noch die Lehrkraft des Vorjahrs und bekommt die
-   Mahnliste, bis sie jemand umträgt. Die Selbstprüfung merkt es nicht: Sie meldet nur Klassen ohne
-   Lehrkraft und Lehrkräfte ohne Klasse.
-8. Eine zweite Versetzung geht erst ein halbes Jahr nach der letzten; bis dahin nennt schon die
-   Vorschau Tag und Uhrzeit des letzten Laufs. Kommt nach _Ja, unwiderruflich ausführen_ keine
+6. Trug die Datei die Klassen des neuen Schuljahrs, ist der Wechsel damit fertig. Der Import
+   erkennt ihn selbst (`internal/lusd/schuljahreswechsel.go`): Mehr als die Hälfte der schon von
+   einem Abgleich bestätigten Schüler, mindestens zehn, rückt genau einen Jahrgang auf. Er trägt den
+   Wechsel ins Protokoll ein, und die Versetzung ist ein halbes Jahr gesperrt; sie setzte die
+   Klassen ein zweites Mal hoch und machte die neuen Abschlussklassen zu Ehemaligen. Die Versetzung
+   (Klassen hochzählen) ist nur der Weg für eine Schule, deren Datei noch die alten Klassen trägt;
+   die Datei mit den neuen Klassen berichtigt danach Sitzenbleiber und neu gebildete Klassen. Wer die
+   Versetzung versehentlich ausgeführt hat, spielt die Datei mit den richtigen Klassen ein: Sie holt
+   die Schüler zurück, die Klassenleitungen nicht.
+7. Klassenleitungen: Sie rücken mit dem Wechsel auf, gleich ob der Import oder die Versetzung ihn
+   macht (`repository.VersetzeKlassenleitungen`). Von 6 nach 7 und von 10 in die Oberstufe entfällt
+   die Zuordnung, weil die Schule die Klassen neu bildet; die der Einführungsphase entfällt, sobald
+   die Datei deren Schüler in die 12 setzt. Von Hand einzutragen bleiben unter
+   _Einstellungen → Klassenleitungen_ die 5. und 7. Klassen; bis Jahrgang 10 nennt die Selbstprüfung
+   jede Klasse ohne Lehrkraft. Das geschieht nach dem Import: Was vorher schon für das neue Jahr
+   eingetragen ist, rückt mit auf.
+8. Eine zweite Versetzung geht erst ein halbes Jahr nach dem letzten Wechsel; bis dahin nennt schon
+   die Vorschau dessen Tag und Uhrzeit. Kommt nach _Ja, unwiderruflich ausführen_ keine
    Antwort, fragt die Seite selbst nach, ob er lief.
 
 ## 7. Datenschutz in einem Absatz
@@ -286,11 +290,12 @@ auf PII-Stufe 2 (kein Adressfeld in der Antwort, Gate `pii_antwort_pg_test.go`).
 | Umbenennungs-Paare, Klassensprung                                    | `internal/lusd/paarung.go`, `internal/lusd/klassensprung.go`                                                                                                |
 | Anwenden: Batch, Neuanlage, Ehemalige, Karenz                        | `internal/lusd/anwenden.go` (Reihenfolge und Regeln), `internal/repository/lusd_import.go` (die Anweisungen)                                                            |
 | Lauf, Bremse des Massenabgangs                                       | `internal/lusd/lauf.go`                                                                                                                                |
+| Schuljahreswechsel an der Datei erkennen, Klassenleitungen           | `internal/lusd/schuljahreswechsel.go`, `internal/repository/klassenleitung.go`                                                                         |
 | Tür: Upload, Wahl des Admins, Audit                                  | `internal/api/leser/lusd.go`                                                                                                                                          |
 | Zusammenführen                                                       | `internal/repository/leser_zusammenfuehren.go`, `internal/api/leser/leser_zusammenfuehren.go`                                                                             |
 | Karenz-Prädikat, Job, Wächter                                        | `internal/repository/loeschfristen.go`, `internal/jobs/cron_dsgvo.go`, `internal/repository/loeschrueckstand.go`; Uhr: `migrations/137_letzter_vorgang_am_leser.sql`              |
 | Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `SchuelerZusammenfuehren*.svelte` |
-| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/api/leser/lusd_littera_abgang_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
+| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/api/leser/lusd_littera_abgang_pg_test.go`, `internal/api/leser/lusd_schuljahreswechsel_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
 
 Zwei Tests halten fest, was ein Umbau des Schreibens nicht verlieren darf.
 `internal/api/leser/lusd_klassenwechsel_pg_test.go` prüft die Paarung: Jeder Schüler bekommt die Klasse, die

@@ -94,8 +94,8 @@ func AbschlussklasseSQL(spalte string) string {
 // einen Rückfallwert.
 func AbschlussJahrgang(klasse string) (jahrgang, abschluss int, ok bool) {
 	klasse = strings.ToLower(strings.TrimSpace(klasse))
-	if strings.HasPrefix(klasse, "e") {
-		return 11, 13, true // Einführungsphase: ET, E1, E2 — Jahrgang 11
+	if IstEinfuehrungsphase(klasse) {
+		return 11, 13, true
 	}
 
 	ziffern := ""
@@ -122,6 +122,12 @@ func AbschlussJahrgang(klasse string) (jahrgang, abschluss int, ok bool) {
 	default:
 		return zahl, 13, true
 	}
+}
+
+// IstEinfuehrungsphase sagt, ob eine Klasse zum ersten Jahr der Oberstufe gehört und ohne Ziffer
+// am Anfang geschrieben ist: ET1, E1, E2, Jahrgang 11.
+func IstEinfuehrungsphase(klasse string) bool {
+	return strings.HasPrefix(strings.ToLower(strings.TrimSpace(klasse)), "e")
 }
 
 // IstAbschlussklasse sagt, ob eine Klasse am Ende des Schuljahres abgeht, wie AbschlussklasseSQL:

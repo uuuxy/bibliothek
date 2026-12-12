@@ -10,6 +10,8 @@ import (
 
 	"bibliothek/internal/db"
 	"bibliothek/internal/repository"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // VorschauSchueler ist ein Schüler-Eintrag der Vorschau. ID ist der Listenschlüssel der
@@ -65,6 +67,9 @@ type Vorschau struct {
 	// Vorschau nennt sie beim Namen, damit ein stiller Zusammenfall zweier Schüler
 	// (gleicher Name, Tippfehler im Geburtsdatum) vor dem Import auffällt.
 	DublettenAbweichend []VorschauSchueler `json:"dubletten_abweichend"`
+	// Klassenleitungen: was ein übernommener Lauf an den Zuordnungen geändert hat
+	// (begleiteSchuljahreswechsel); es geht ins Protokoll, nicht in die Antwort.
+	Klassenleitungen repository.Klassenleitungswechsel `json:"-"`
 }
 
 // massenabgangSchwelleProzent: Ab diesem Anteil an Abgängern, bezogen auf die abgleichbaren
@@ -73,9 +78,9 @@ type Vorschau struct {
 // eine Datei mit nur einem Jahrgang.
 const massenabgangSchwelleProzent = 30
 
-// massenabgangMindestbestand hält die Schwelle von sehr kleinen Beständen fern
-// (Ersteinrichtung, Testsysteme).
-const massenabgangMindestbestand = 10
+// mindestbestand hält die Schwellen des Massenabgangs und des Schuljahreswechsels von sehr
+// kleinen Beständen fern (Ersteinrichtung, Testsysteme).
+const mindestbestand = 10
 
 // MassenabgangFehler meldet, dass der Lauf die Schwelle überschritte und die Bestätigung
 // fehlt. Er trägt die Zahlen für die Antwort der Tür.
@@ -92,11 +97,13 @@ func (e *MassenabgangFehler) Error() string {
 
 // Lauf sind die Vorgaben eines Laufs: Vorschau oder Anwenden, ob der Massenabgang bestätigt
 // ist, welche Umbenennungs-Paare gewählt sind und wie viele Tage ein Abgänger ohne offene
-// Vorgänge nur gesperrt bleibt, bevor er anonymisiert wird (0 = sofort).
+// Vorgänge nur gesperrt bleibt, bevor er anonymisiert wird (0 = sofort). KontoID nennt, wer den
+// Abgleich übernimmt; sie steht am Eintrag eines Schuljahreswechsels.
 type Lauf struct {
 	Anwenden, MassenabgangBestaetigt bool
 	Umbenennungen                    []UmbenennungWahl
 	KarenzTage                       int
+	KontoID                          string
 }
 
 // FuehreAus vergleicht die Datei mit dem Bestand in einer Transaktion und liefert die Vorschau
@@ -112,11 +119,10 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 	}
 	defer db.Verwerfe(ctx, tx)
 
-	// Beim Anwenden reiht die Sperre gleichzeitige Läufe ein (repository.SperreLUSDImport).
-	// Die Vorschau liest nur und nimmt sie nicht.
+	// Die Vorschau liest nur und nimmt die Sperren nicht.
 	if anwenden {
-		if err := repository.SperreLUSDImport(ctx, tx); err != nil {
-			return nil, fmt.Errorf("lusd-import sperren fehlgeschlagen: %w", err)
+		if err := sperreLauf(ctx, tx); err != nil {
+			return nil, err
 		}
 	}
 
@@ -165,27 +171,49 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 	// Die Schwelle des Massenabgangs gilt hier, am Server: Die Behandlung der Abgänger sperrt
 	// und anonymisiert bei Karenz 0 sofort; das ist nicht umkehrbar.
 	if !lauf.MassenabgangBestaetigt &&
-		vorschau.AktiveImBestand >= massenabgangMindestbestand &&
+		vorschau.AktiveImBestand >= mindestbestand &&
 		len(vorschau.Abgaenger)*100 >= vorschau.AktiveImBestand*massenabgangSchwelleProzent {
 		return nil, &MassenabgangFehler{Abgaenger: len(vorschau.Abgaenger), Aktive: vorschau.AktiveImBestand,
 			SchwelleProzent: massenabgangSchwelleProzent}
 	}
 
-	// Adoptionen zuerst: Sie heften die LUSD-ID an den vorhandenen Schüler ohne ID. Danach
-	// findet WendeAenderungenAn ihn über repository.FindeAktivenSchuelerZuLUSDID und
-	// übernimmt Klasse und Kontaktdaten wie bei jedem Schüler des Bestands, statt ihn ein
-	// zweites Mal anzulegen.
-	if err := adoptiereWaisen(ctx, tx, zuordnung.adoptionen); err != nil {
-		return nil, err
-	}
-	if err := WendeAenderungenAn(ctx, tx, datei, zuordnung); err != nil {
-		return nil, err
-	}
-	if err := behandleAbgaenger(ctx, tx, zuordnung.abgaengerIDs, vorschau.KarenzTage); err != nil {
+	if vorschau.Klassenleitungen, err = uebernimmDatei(ctx, tx, datei, bestand, zuordnung, lauf); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
 	}
 	return vorschau, nil
+}
+
+// sperreLauf reiht gleichzeitige Läufe ein (repository.SperreLUSDImport). Die Sperre der
+// Versetzung kommt vor der ersten Leserzeile, wie dort: Sonst hielte der eine sie und wartete auf
+// die Zeilen, der andere umgekehrt.
+func sperreLauf(ctx context.Context, tx pgx.Tx) error {
+	if err := repository.SperreLUSDImport(ctx, tx); err != nil {
+		return fmt.Errorf("lusd-import sperren fehlgeschlagen: %w", err)
+	}
+	if err := repository.SperreSchuljahreswechsel(ctx, tx); err != nil {
+		return fmt.Errorf("schuljahreswechsel sperren fehlgeschlagen: %w", err)
+	}
+	return nil
+}
+
+// uebernimmDatei schreibt, was die Zuordnung ergeben hat, und nennt, was sich an den
+// Klassenleitungen geändert hat.
+func uebernimmDatei(ctx context.Context, tx pgx.Tx, datei Datei, bestand []bestandsSchueler, z Zuordnung, lauf Lauf) (repository.Klassenleitungswechsel, error) {
+	// Adoptionen zuerst: Sie heften die LUSD-ID an den vorhandenen Schüler ohne ID. Danach
+	// findet WendeAenderungenAn ihn über repository.FindeAktivenSchuelerZuLUSDID und
+	// übernimmt Klasse und Kontaktdaten wie bei jedem Schüler des Bestands, statt ihn ein
+	// zweites Mal anzulegen.
+	if err := adoptiereWaisen(ctx, tx, z.adoptionen); err != nil {
+		return repository.Klassenleitungswechsel{}, err
+	}
+	if err := WendeAenderungenAn(ctx, tx, datei, z); err != nil {
+		return repository.Klassenleitungswechsel{}, err
+	}
+	if err := behandleAbgaenger(ctx, tx, z.abgaengerIDs, lauf.KarenzTage); err != nil {
+		return repository.Klassenleitungswechsel{}, err
+	}
+	return begleiteSchuljahreswechsel(ctx, tx, lauf.KontoID, datei, bestand, z)
 }

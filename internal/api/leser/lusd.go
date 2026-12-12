@@ -12,6 +12,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/auth"
 	"bibliothek/internal/lusd"
 	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/pkg/csvutil"
@@ -74,6 +75,9 @@ func (t *Tueren) verarbeiteLUSDDatei(w http.ResponseWriter, r *http.Request, ueb
 			return
 		}
 		klassenVorher = t.ladeKlassenVorDemImport(r)
+	}
+	if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
+		lauf.KontoID = claims.KontoID
 	}
 	// Die Karenzzeit vor der Transaktion des Laufs lesen: eine Einstellung, kein Teil des
 	// Bestands, den der Lauf vergleicht.
@@ -240,8 +244,12 @@ func (t *Tueren) protokolliereLUSDImport(r *http.Request, res *lusd.Vorschau, ma
 		"mehrdeutig":               len(res.Mehrdeutig),
 		"dubletten_abweichend":     len(res.DublettenAbweichend),
 		"umbenennungen_bestaetigt": zaehleBestaetigte(res.Umbenennungen),
-		"karenz_tage":              res.KarenzTage,
-		"massenabgang_bestaetigt":  massenabgangBestaetigt,
+		// Ungleich null nur, wenn die Datei die Klassen des neuen Schuljahrs trug.
+		"klassenleitungen_versetzt":  res.Klassenleitungen.Versetzt,
+		"klassenleitungen_entfernt":  res.Klassenleitungen.Entfernt,
+		"klassenleitungen_konflikte": res.Klassenleitungen.Konflikte,
+		"karenz_tage":                res.KarenzTage,
+		"massenabgang_bestaetigt":    massenabgangBestaetigt,
 	})
 }
 

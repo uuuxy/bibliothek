@@ -70,8 +70,11 @@ func TestLUSDAenderungen_MassenabgangHaeltVorJedemSchreiben(t *testing.T) {
 	// 10 aktive Schüler in der DB, CSV enthält nur 2 davon → 8 Abgänger (80%).
 	erwarteEinstellungen(mock)
 	mock.ExpectBegin()
-	// uebernehmen=true: Zuerst kommt der Advisory-Lock des Imports; er reiht parallele Läufe.
-	mock.ExpectExec(`pg_advisory_xact_lock`).WithArgs(pgxmock.AnyArg()).WillReturnResult(pgxmock.NewResult("SELECT", 1))
+	// uebernehmen=true: Zuerst kommen die Sperren des Imports und der Versetzung; sie reihen
+	// parallele Läufe.
+	for range 2 {
+		mock.ExpectExec(`pg_advisory_xact_lock`).WithArgs(pgxmock.AnyArg()).WillReturnResult(pgxmock.NewResult("SELECT", 1))
+	}
 	mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).
 		WillReturnRows(lusdSchuelerZeilen(10))
 	// Keine Exec-Erwartungen: Die Bremse muss vor der ersten schreibenden Anweisung

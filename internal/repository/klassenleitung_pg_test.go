@@ -36,8 +36,8 @@ func TestKlassenleitung_TrifftDieKlasseInJederSchreibweise(t *testing.T) {
 		WHERE klassen_normkey(klasse) = '7z9'`).Scan(&zeilen); err != nil || zeilen != 1 {
 		t.Errorf("%d Zeilen für die Klasse (%v), erwartet eine", zeilen, err)
 	}
-	if vorhanden, err := IstKlassenleitungVorhanden(ctx, tx, "7Z9"); err != nil || !vorhanden {
-		t.Errorf("IstKlassenleitungVorhanden(7Z9) = %v, %v; erwartet true", vorhanden, err)
+	if vorhanden, err := istKlassenleitungVorhanden(ctx, tx, "7Z9"); err != nil || !vorhanden {
+		t.Errorf("istKlassenleitungVorhanden(7Z9) = %v, %v; erwartet true", vorhanden, err)
 	}
 	if getroffen, err := LoescheKlassenleitung(ctx, tx, "7z9"); err != nil || getroffen != 1 {
 		t.Errorf("LoescheKlassenleitung(7z9) = %d, %v; erwartet eine Zeile", getroffen, err)
