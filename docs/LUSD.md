@@ -40,6 +40,12 @@ verschlüsselte Littera-Export (`Littera_Export.txt`) ist für dieses System unb
 | `Schueler_Eintritt_AktuelleSchule`                         | empfohlen    | **zweiter Schlüssel** gegen Namensänderungen (§3)         |
 | `Schueler_Straße`, `Schueler_Postleitzahl`, `Schueler_Ort` | optional     | Anschrift für Mahnbrief und Ersatzforderung               |
 
+Mehr als diese acht Spalten braucht der Bericht nicht, und mehr soll er nicht enthalten: Jede
+weitere (Konfession, Förderbedarf, Fehltage) verlässt die LUSD ohne Zweck. Die Datei darf 10 MB
+groß sein; mit acht Spalten bleibt sie weit darunter, mit 150 Spalten und mehreren Zeilen je Schüler
+überschreitet sie die Grenze bei knapp 2.900 Schülern und wird abgewiesen. `Schueler_Status` liest
+das Programm nicht: Wer in der Datei steht, zählt als anwesend, auch ein Abgemeldeter.
+
 Nicht gelesen (bewusst): `Ansprechpartner_Alle_*` — mehrere Kontakte je Schüler, Adresse
 und Mail der Eltern wären ein Ratespiel („letzte Zeile gewinnt" = Großeltern). Eltern-Mail bleibt leer: Es gibt bewusst keine Eltern-Mahnmail (Datenschutz A3, 22.08.2026); wer
 sie einführt, klärt vorher den Kontakt und ergänzt VVT und Datenschutzhinweis.
@@ -244,12 +250,21 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
    (Massenabgang): beim ersten Import nach der Übernahme aus Littera möglich, weil dort längst
    Gegangene als aktiv stehen, sonst fehlen der Datei vermutlich Klassen.
 5. Gegenprobe: je Rubrik zwei, drei Schüler in der Leserdatei aufrufen.
-6. Danach die Versetzung (Klassen hochzählen), falls der Export noch die alten Klassen trug.
-   Die eingetragenen Klassenleitungen rücken mit hoch, außer von 6 nach 7 und von
+6. Die Versetzung (Klassen hochzählen) nur, wenn die Datei noch die alten Klassen trug. Trug sie
+   schon die neuen, ist der Wechsel mit dem Import fertig: Die Versetzung setzte die Klassen ein
+   zweites Mal hoch und machte die neuen Abschlussklassen zu Ehemaligen. Ihr Schutz gegen den
+   Doppellauf kennt nur frühere Versetzungen, keinen Import. Zurück führt dieselbe Datei noch
+   einmal; wer als Rückkehrer noch Bücher hat, behält dabei die Sperre (§4), bis sie jemand in der
+   Akte aufhebt.
+7. Klassenleitungen: Die Versetzung nimmt sie mit hoch, außer von 6 nach 7 und von
    10 in die Oberstufe: Dort entfällt die Zuordnung, und die neuen Klassen bekommen sie unter
-   _Einstellungen → Klassenleitungen_ von Hand. Ein zweiter Wechsel geht erst ein halbes Jahr
-   nach dem letzten; bis dahin nennt schon die Vorschau Tag und Uhrzeit des letzten Laufs. Kommt
-   nach _Ja, unwiderruflich ausführen_ keine Antwort, fragt die Seite selbst nach, ob er lief.
+   _Einstellungen → Klassenleitungen_ von Hand. Der Import nimmt sie nicht mit: Nach einem Wechsel
+   allein über die Datei steht bei jeder Klasse noch die Lehrkraft des Vorjahrs und bekommt die
+   Mahnliste, bis sie jemand umträgt. Die Selbstprüfung merkt es nicht: Sie meldet nur Klassen ohne
+   Lehrkraft und Lehrkräfte ohne Klasse.
+8. Eine zweite Versetzung geht erst ein halbes Jahr nach der letzten; bis dahin nennt schon die
+   Vorschau Tag und Uhrzeit des letzten Laufs. Kommt nach _Ja, unwiderruflich ausführen_ keine
+   Antwort, fragt die Seite selbst nach, ob er lief.
 
 ## 7. Datenschutz in einem Absatz
 
