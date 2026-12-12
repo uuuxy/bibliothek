@@ -1,6 +1,7 @@
 package katalog
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -80,7 +81,7 @@ func (t *Tueren) aendereKlassensaetze(w http.ResponseWriter, r *http.Request) {
 	}
 	err := t.titelAbfragen().AendereKlassensaetze(r.Context(), alterName, zielKlassen, eingabe.TitelIDs)
 	if err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "klassenbücher konnten nicht aktualisiert werden", fmt.Errorf("klassenbücher aktualisieren: %w", err))
+		antworteKlassensatzFehler(w, "klassenbücher konnten nicht aktualisiert werden", fmt.Errorf("klassenbücher aktualisieren: %w", err))
 		return
 	}
 
@@ -171,9 +172,20 @@ func (t *Tueren) ordneKlassensaetzeZu(w http.ResponseWriter, r *http.Request) {
 	}
 	err := t.titelAbfragen().OrdneTitelKlassenZu(r.Context(), zielKlassen, eingabe.TitelIDs)
 	if err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "bücher konnten nicht hinzugefügt werden", fmt.Errorf("bücher der klasse hinzufügen: %w", err))
+		antworteKlassensatzFehler(w, "bücher konnten nicht hinzugefügt werden", fmt.Errorf("bücher der klasse hinzufügen: %w", err))
 		return
 	}
 
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{"message": "Hinzugefügt"})
+}
+
+// antworteKlassensatzFehler antwortet für beide Türen, die Titel einer Klasse zuordnen: Einen Titel,
+// den ein anderer Platz inzwischen gelöscht hat, nennt sie als Grund, alles andere ist eine Störung.
+func antworteKlassensatzFehler(w http.ResponseWriter, meldung string, ursache error) {
+	if errors.Is(ursache, repository.ErrTitelNichtGefunden) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound,
+			"Ein gewählter Titel steht nicht mehr im Katalog, geändert wurde nichts. Bitte die Seite neu laden.", ursache)
+		return
+	}
+	apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, meldung, ursache)
 }

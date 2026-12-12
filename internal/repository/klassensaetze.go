@@ -3,14 +3,18 @@ package repository
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // legeKlassensatzZuordnungenAn schreibt das Kreuzprodukt aus Klassen × Büchern per
-// unnest-INSERT in class_books. Leere Eingaben werden ignoriert (kein Insert).
-func legeKlassensatzZuordnungenAn(ctx context.Context, tx pgx.Tx, neueKlassen, titelIDs []string) error {
+// unnest-INSERT in class_books. Leere Eingaben werden ignoriert (kein Insert). Vorhandene
+// Zuordnungen bleiben: „7a“ und „07A“ sind dieselbe Klasse, also ein Eintrag. Einen Titel, den ein
+// anderer Platz inzwischen gelöscht hat, meldet der Fremdschlüssel als ErrTitelNichtGefunden.
+func legeKlassensatzZuordnungenAn(ctx context.Context, db Datenbank, neueKlassen, titelIDs []string) error {
 	if len(titelIDs) == 0 || len(neueKlassen) == 0 {
 		return nil
 	}
@@ -24,9 +28,15 @@ func legeKlassensatzZuordnungenAn(ctx context.Context, tx pgx.Tx, neueKlassen, t
 		}
 	}
 
-	if _, err := tx.Exec(ctx, `
+	_, err := db.Exec(ctx, `
 		INSERT INTO class_books (class_name, book_id)
-		SELECT class_name, book_id::uuid FROM unnest($1::text[], $2::text[]) AS t(class_name, book_id)`, klassenZeilen, titelZeilen); err != nil {
+		SELECT class_name, book_id::uuid FROM unnest($1::text[], $2::text[]) AS t(class_name, book_id)
+		ON CONFLICT (class_name, book_id) DO NOTHING`, klassenZeilen, titelZeilen)
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23503" && pgErr.ConstraintName == "class_books_book_id_fkey" {
+		return ErrTitelNichtGefunden
+	}
+	if err != nil {
 		return fmt.Errorf("neue zuweisung konnte nicht gespeichert werden: %w", err)
 	}
 	return nil
@@ -280,31 +290,5 @@ func (a *TitelAbfragen) LoescheKlassensatzGruppe(ctx context.Context, klassen []
 // OrdneTitelKlassenZu ergänzt Titel in mehreren Klassensätzen, ohne die bestehende
 // Zuordnung zu ersetzen — anders als aendereKlassensaetze, das sie neu schreibt.
 func (a *TitelAbfragen) OrdneTitelKlassenZu(ctx context.Context, klassen []string, titelIDs []string) error {
-	if len(klassen) == 0 || len(titelIDs) == 0 {
-		return nil
-	}
-
-	var klassenZeilen []string
-	var titelZeilen []string
-
-	for _, klasse := range klassen {
-		for _, titelID := range titelIDs {
-			klassenZeilen = append(klassenZeilen, klasse)
-			titelZeilen = append(titelZeilen, titelID)
-		}
-	}
-
-	// ON CONFLICT DO NOTHING: Vorhandene Zuordnungen bleiben und entstehen nicht doppelt.
-	abfrage := `
-		INSERT INTO class_books (class_name, book_id)
-		SELECT class_name, book_id::uuid FROM unnest($1::text[], $2::text[]) AS t(class_name, book_id)
-		ON CONFLICT (class_name, book_id) DO NOTHING
-	`
-
-	_, err := a.pool.Exec(ctx, abfrage, klassenZeilen, titelZeilen)
-	if err != nil {
-		return fmt.Errorf("fehler beim hinzufügen der bücher zu den klassen: %w", err)
-	}
-
-	return nil
+	return legeKlassensatzZuordnungenAn(ctx, a.pool, klassen, titelIDs)
 }
