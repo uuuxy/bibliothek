@@ -9,6 +9,7 @@ import (
 	"bibliothek/internal/pkg/schulzeit"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // Reservierung ist die Reservierung eines Klassensatzes durch eine Lehrkraft, wie die
@@ -81,7 +82,8 @@ func (a *ReservierungsAbfragen) ZaehleReservierbare(ctx context.Context, titelID
 }
 
 // LegeAn legt eine Reservierung an; der zweite Wert ist false, wenn dieselbe Anfrage schon
-// angelegt war.
+// angelegt war. Einen Titel, den ein anderer Platz inzwischen gelöscht hat, meldet der
+// Fremdschlüssel als ErrTitelNichtGefunden.
 func (a *ReservierungsAbfragen) LegeAn(ctx context.Context, titelID, klasse string, anzahl int, notiz *string, angefordertVon string, idempotenzSchluessel *string) (string, bool, error) {
 	// Schutz vor dem Doppelklick: Mit demselben idempotenz_schluessel läuft das zweite INSERT
 	// auf den partiellen Unique-Index, DO NOTHING liefert keine Zeile, und zurück geht die
@@ -104,6 +106,10 @@ func (a *ReservierungsAbfragen) LegeAn(ctx context.Context, titelID, klasse stri
 			`SELECT id FROM klassensatz_reservierungen WHERE idempotenz_schluessel = $1`,
 			*idempotenzSchluessel).Scan(&id)
 		return id, false, errBestehend
+	}
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23503" && pgErr.ConstraintName == "klassensatz_reservierungen_titel_id_fkey" {
+		return "", false, ErrTitelNichtGefunden
 	}
 	return "", false, err
 }
