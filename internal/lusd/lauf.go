@@ -40,7 +40,7 @@ type VorschauAdoption struct {
 
 // Vorschau ist die Vorschau, anhand derer das Sekretariat Namen und
 // Klassenwechsel prüft, bevor es bestätigt. AktiveImBestand ist die Bezugsgröße der
-// Abgänger-Quote (abgleichbare aktive Schüler), nicht die Zahl der Zeilen in der Datei.
+// Abgänger-Quote (bestandsIndex.zaehleAktive), nicht die Zahl der Zeilen in der Datei.
 type Vorschau struct {
 	Modus            string             `json:"modus"` // "lusd_id" oder "name_geburtsdatum" (Modus.String)
 	Neuzugaenge      []VorschauSchueler `json:"new_students"`
@@ -48,8 +48,8 @@ type Vorschau struct {
 	Adoptionen       []VorschauAdoption `json:"adoptions"`         // ID-Modus: ID-lose Bestandsschüler bekommen ihre LUSD-ID
 	Rueckkehrer      []VorschauSchueler `json:"rueckkehrer"`       // Abgänger, die wieder im Export stehen — werden reaktiviert
 	Abgaenger        []VorschauSchueler `json:"graduates"`         // Abgänger (im Bestand, fehlen in der Datei)
-	NichtImExport    []VorschauSchueler `json:"nicht_im_export"`   // Namensmodus: nie bestätigte Handanlagen — bleiben unverändert
-	NichtAbgleichbar []VorschauSchueler `json:"nicht_abgleichbar"` // Namensmodus: ohne Geburtsdatum — bleiben unverändert
+	NichtImExport    []VorschauSchueler `json:"nicht_im_export"`   // Namensmodus: Handanlagen (istHandanlage) — bleiben unverändert
+	NichtAbgleichbar []VorschauSchueler `json:"nicht_abgleichbar"` // Namensmodus: ohne Geburtsdatum, über den Namen nicht zu klären — bleiben unverändert
 	Mehrdeutig       []VorschauSchueler `json:"mehrdeutig"`        // gleicher Schlüssel mehrfach — wird nicht angefasst
 	// Umbenennungen: Abgänger + Neuzugang, die nach Geburtsdatum/Schuleintritt/Klasse/
 	// Anschrift dieselbe Person sind (paarung.go). Der Admin bestätigt je Paar.
@@ -138,7 +138,7 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 		Mehrdeutig:       []VorschauSchueler{},
 		Umbenennungen:    []VorschauUmbenennung{},
 		ZeilenInDatei:    len(datei.Zeilen),
-		AktiveImBestand:  len(index.aktiv),
+		AktiveImBestand:  index.zaehleAktive(),
 		DublettenInDatei: datei.DublettenInDatei,
 		KarenzTage:       lauf.KarenzTage,
 	}
@@ -150,7 +150,7 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 	vorschau.Adoptionen = append(vorschau.Adoptionen, zuordnung.adoptionen...)
 	// Neuzugänge mit Abgängern und stehen gelassenen Bestandsschülern paaren; beim Anwenden
 	// die Wahl des Admins einarbeiten (bestätigte Paare verlassen ihre Listen).
-	vorschau.Umbenennungen = append(vorschau.Umbenennungen, findeUmbenennungen(datei, bestand, index, zuordnung)...)
+	vorschau.Umbenennungen = append(vorschau.Umbenennungen, findeUmbenennungen(datei, bestand, zuordnung)...)
 	vorschau.Umbenennungen = klassenSprungPaare(datei, zuordnung, vorschau.Umbenennungen)
 	if anwenden {
 		if err := uebernimmUmbenennungen(datei, lauf.Umbenennungen, vorschau.Umbenennungen, &zuordnung, vorschau); err != nil {

@@ -125,9 +125,8 @@ func TestFindeUmbenennungen_KonkurrenzUndModus(t *testing.T) {
 		{Nr: 3, Vorname: "Anna", Nachname: "Mueller", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, // sicher
 	}}
 	z := Zuordnung{neuZeilen: []int{0, 1}, abgaengerIDs: []string{"alt", "weg"}}
-	idx := bestandsIndex{abgaenger: map[string]*bestandsSchueler{}}
 
-	paare := findeUmbenennungen(datei, bestand, idx, z)
+	paare := findeUmbenennungen(datei, bestand, z)
 	if len(paare) != 1 || paare[0].Zeile != 3 || paare[0].SchuelerID != "alt" || !paare[0].Sicher {
 		t.Fatalf("findeUmbenennungen(…) = %+v, erwartet genau das sichere Paar Zeile 3 ↔ alt", paare)
 	}
@@ -136,7 +135,7 @@ func TestFindeUmbenennungen_KonkurrenzUndModus(t *testing.T) {
 	}
 
 	datei.Modus = ModusNurName
-	if p := findeUmbenennungen(datei, bestand, idx, z); len(p) != 1 || p[0].Zeile != 3 || p[0].Sicher {
+	if p := findeUmbenennungen(datei, bestand, z); len(p) != 1 || p[0].Zeile != 3 || p[0].Sicher {
 		t.Errorf("Nur-Name-Modus: %+v, erwartet dasselbe Paar, nie vorangekreuzt", p)
 	}
 }
@@ -161,15 +160,14 @@ func TestFindeUmbenennungen_UnbestaetigterBestand(t *testing.T) {
 			datei := Datei{Modus: f.modus, Zeilen: []Zeile{
 				{Nr: 2, Vorname: "Anna", Nachname: "Beispiel", Klasse: "8b", Geburtsdatum: f.zeileGeb},
 			}}
-			index := baueIndex(bestand, datei.Modus)
 			vorschau := leereVorschau()
-			z := klassifiziere(datei, index, vorschau)
+			z := klassifiziere(datei, baueIndex(bestand, datei.Modus), vorschau)
 			stehen := len(vorschau.NichtImExport) + len(vorschau.NichtAbgleichbar)
 			if len(vorschau.Neuzugaenge) != 1 || stehen != 1 || len(z.unveraendertIDs) != 1 {
 				t.Fatalf("Neuzugänge %+v, stehen gelassen %d, unveraendertIDs %v; erwartet je einen",
 					vorschau.Neuzugaenge, stehen, z.unveraendertIDs)
 			}
-			paare := findeUmbenennungen(datei, bestand, index, z)
+			paare := findeUmbenennungen(datei, bestand, z)
 			if len(paare) != 1 || paare[0].SchuelerID != "anna" || paare[0].Sicher || strings.Contains(paare[0].Grund, "Korrektur") {
 				t.Fatalf("findeUmbenennungen(…) = %+v, erwartet Zeile 2 ↔ anna, nicht vorangekreuzt, ohne Datumskorrektur", paare)
 			}
@@ -190,11 +188,10 @@ func TestFindeUmbenennungen_FruehereAbgaenger(t *testing.T) {
 	alt.IstAbgaenger = true
 	anon := bestandsZeile("anon", "Abgänger", "Anonymisiert-x", "ABG", nil, nil)
 	anon.IstAbgaenger, anon.Anonymisiert = true, true
-	idx := bestandsIndex{abgaenger: map[string]*bestandsSchueler{"k1": &alt, "k2": &anon}}
 	datei := Datei{Modus: ModusName, Zeilen: []Zeile{
 		{Nr: 2, Vorname: "Anna", Nachname: "Müller-Klein", Klasse: "06F1", Geburtsdatum: geb},
 	}}
-	paare := findeUmbenennungen(datei, nil, idx, Zuordnung{neuZeilen: []int{0}})
+	paare := findeUmbenennungen(datei, []bestandsSchueler{alt, anon}, Zuordnung{neuZeilen: []int{0}})
 	if len(paare) != 1 || paare[0].SchuelerID != "alt" || !paare[0].WarAbgaenger {
 		t.Fatalf("findeUmbenennungen(…) = %+v, erwartet das Paar mit dem früheren Abgänger (war_abgaenger)", paare)
 	}
@@ -286,10 +283,9 @@ func TestWaehlePaare_GleichstandKeinPaarUndReihenfolgeEgal(t *testing.T) {
 	datei := Datei{Modus: ModusName, Zeilen: []Zeile{
 		{Nr: 2, Vorname: "Mia", Nachname: "Müller", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt},
 	}}
-	idx := bestandsIndex{abgaenger: map[string]*bestandsSchueler{}}
 	for _, reihenfolge := range [][]bestandsSchueler{{anna, lena}, {lena, anna}} {
 		z := Zuordnung{neuZeilen: []int{0}, abgaengerIDs: []string{reihenfolge[0].ID, reihenfolge[1].ID}}
-		if p := findeUmbenennungen(datei, reihenfolge, idx, z); len(p) != 0 {
+		if p := findeUmbenennungen(datei, reihenfolge, z); len(p) != 0 {
 			t.Errorf("Gleichstand darf kein Paar ergeben, Reihenfolge %s/%s: %+v", reihenfolge[0].ID, reihenfolge[1].ID, p)
 		}
 	}
@@ -298,7 +294,7 @@ func TestWaehlePaare_GleichstandKeinPaarUndReihenfolgeEgal(t *testing.T) {
 	datei.Zeilen[0].Vorname = "Lena-Marie"
 	for _, reihenfolge := range [][]bestandsSchueler{{anna, lena}, {lena, anna}} {
 		z := Zuordnung{neuZeilen: []int{0}, abgaengerIDs: []string{reihenfolge[0].ID, reihenfolge[1].ID}}
-		p := findeUmbenennungen(datei, reihenfolge, idx, z)
+		p := findeUmbenennungen(datei, reihenfolge, z)
 		if len(p) != 1 || p[0].SchuelerID != "lena" {
 			t.Errorf("Reihenfolge %s/%s = %+v, erwartet genau Lena", reihenfolge[0].ID, reihenfolge[1].ID, p)
 		}
@@ -315,7 +311,7 @@ func TestFindeUmbenennungen_NurImNamensmodus(t *testing.T) {
 		{Nr: 2, LUSDID: "L-NEU", Vorname: "Anna", Nachname: "Mueller", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt},
 	}}
 	z := Zuordnung{neuZeilen: []int{0}, abgaengerIDs: []string{"alt"}}
-	if p := findeUmbenennungen(datei, bestand, bestandsIndex{abgaenger: map[string]*bestandsSchueler{}}, z); len(p) != 0 {
+	if p := findeUmbenennungen(datei, bestand, z); len(p) != 0 {
 		t.Errorf("ID-Modus darf keine Paare bilden: %+v", p)
 	}
 }
@@ -327,13 +323,12 @@ func TestFindeUmbenennungen_RueckkehrerIstKeinKandidat(t *testing.T) {
 	geb := tag(2013, 5, 4)
 	alt := bestandsZeile("alt", "Anna", "Müller", "05F1", geb, nil)
 	alt.IstAbgaenger = true
-	idx := bestandsIndex{abgaenger: map[string]*bestandsSchueler{"k1": &alt}}
 	datei := Datei{Modus: ModusName, Zeilen: []Zeile{
 		{Nr: 2, Vorname: "Anna", Nachname: "Müller", Klasse: "06F1", Geburtsdatum: geb},       // Rückkehrer per Schlüssel
 		{Nr: 3, Vorname: "Anna", Nachname: "Müller-Klein", Klasse: "06F1", Geburtsdatum: geb}, // sähe wie ein Paar aus
 	}}
 	z := Zuordnung{neuZeilen: []int{1}, zielID: map[int]string{0: "alt"}}
-	if p := findeUmbenennungen(datei, nil, idx, z); len(p) != 0 {
+	if p := findeUmbenennungen(datei, []bestandsSchueler{alt}, z); len(p) != 0 {
 		t.Errorf("schon zugeordneter Rückkehrer darf kein Paar-Kandidat sein: %+v", p)
 	}
 }
