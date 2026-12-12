@@ -198,6 +198,8 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 			'success'
 		);
 		expect(screen.queryByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeNull();
+		// Die Zahl am Menüpunkt zählte die Zeile noch mit, die gerade verschwunden ist.
+		expect(apiFetch).toHaveBeenCalledWith('/api/reservierungen/klassensatz/anzahl');
 	});
 
 	it('schließt die Rückfrage mit „Abbrechen“, ohne etwas zu schicken', async () => {

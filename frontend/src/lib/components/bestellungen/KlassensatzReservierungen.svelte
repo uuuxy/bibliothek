@@ -74,6 +74,7 @@
 				// Bereits anderweitig erledigt (z. B. zweiter Admin) — lokal genauso entfernen
 				reservierungen.entferne(id);
 				if (confirmingId === id) confirmingId = null;
+				uiStore.fetchPendingReservierungen();
 				snackbars.addToast('Der Klassensatz war schon bereitgestellt', 'success');
 				return;
 			}
