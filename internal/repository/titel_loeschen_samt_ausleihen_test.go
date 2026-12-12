@@ -89,6 +89,7 @@ func TestLoescheTitel(t *testing.T) {
 		abfragen := NewTitelAbfragen(mock)
 
 		erwarteLeser(mock, "")
+		erwarteSperreDerZeilen(mock)
 		mock.ExpectQuery(`DELETE FROM schadensfaelle sf`).
 			WithArgs(ids).
 			WillReturnRows(pgxmock.NewRows(schadenSpalten))
@@ -119,6 +120,7 @@ func TestLoescheTitel(t *testing.T) {
 		// Offene Forderungen und laufende Ausleihen kommen als Spur aus dem Befehl des Löschens selbst
 		// (RETURNING): Eine unbezahlte Forderung ist Geld, das ein Schüler schuldet, und darf nicht
 		// spurlos mit dem Titel verschwinden.
+		erwarteSperreDerZeilen(mock)
 		mock.ExpectQuery(`DELETE FROM schadensfaelle sf`).
 			WithArgs(ids).
 			WillReturnRows(pgxmock.NewRows(schadenSpalten))
@@ -158,6 +160,7 @@ func TestLoescheTitel(t *testing.T) {
 		abfragen := NewTitelAbfragen(mock)
 
 		erwarteLeser(mock, "/uploads/cover1.jpg")
+		erwarteSperreDerZeilen(mock)
 		mock.ExpectQuery(`DELETE FROM schadensfaelle sf`).
 			WithArgs(ids).
 			WillReturnRows(pgxmock.NewRows(schadenSpalten))

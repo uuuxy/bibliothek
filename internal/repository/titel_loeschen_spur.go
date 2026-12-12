@@ -140,6 +140,21 @@ type offenerSchaden struct {
 	Seit       string
 }
 
+// sperreAusleihenUndExemplare sperrt, was mit den Titeln fällt, in der Reihenfolge der Theke: erst
+// die Ausleihen, dann die Exemplare. Eine Schadensmeldung im selben Augenblick ist danach durch, und
+// loescheSchaedenMitSpur nimmt ihre Forderung mit; sonst hielte sie das Exemplar fest.
+func sperreAusleihenUndExemplare(ctx context.Context, tx pgx.Tx, ids []string) error {
+	if _, err := tx.Exec(ctx, `SELECT a.id FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id
+		WHERE e.titel_id = ANY($1::uuid[]) ORDER BY a.id FOR UPDATE OF a`, ids); err != nil {
+		return fmt.Errorf("ausleihen sperren: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `SELECT id FROM buecher_exemplare
+		WHERE titel_id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`, ids); err != nil {
+		return fmt.Errorf("exemplare sperren: %w", err)
+	}
+	return nil
+}
+
 // loescheSchaedenMitSpur entfernt alle Schadensfälle der Titel und liefert die unbezahlten, nicht
 // stornierten als Spur zurück, aus demselben Befehl wie bei den Ausleihen.
 //
@@ -150,6 +165,9 @@ type offenerSchaden struct {
 // LUSD und die Bedingung der Löschung nach DSGVO. Mit dem Titel verschwände die Forderung samt
 // allen sechs Wirkungen, und niemand könnte es später sehen.
 func loescheSchaedenMitSpur(ctx context.Context, tx pgx.Tx, ids []string) ([]offenerSchaden, error) {
+	if err := sperreAusleihenUndExemplare(ctx, tx, ids); err != nil {
+		return nil, err
+	}
 	zeilen, err := tx.Query(ctx, `
 		WITH weg AS (
 			DELETE FROM schadensfaelle sf

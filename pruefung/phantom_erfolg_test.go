@@ -102,6 +102,10 @@ var phantomBestand = map[string]int{
 	// Anweisung sperrt und schreibt nicht; null Zeilen heißt, kein Exemplar steht mehr im Bestand,
 	// und die folgende Anweisung sondert dann auch nichts aus.
 	"internal/repository/exemplar_aussondern.go:sperreExemplareDerTitel": 1,
+	// Sperre der Ausleihen und Exemplare, bevor das Löschen eines Titels seine Forderungen sucht.
+	// Beide Anweisungen sperren und schreiben nicht; null Zeilen heißt, der Titel hat keine, und
+	// die folgenden Anweisungen löschen dann auch nichts.
+	"internal/repository/titel_loeschen_spur.go:sperreAusleihenUndExemplare": 2,
 	// Sperre der offenen Forderungen eines Briefs vor seiner Übergabe. Die Anweisung sperrt und
 	// schreibt nicht; null Zeilen heißt, alles ist bezahlt, und die Bedingung der Übergabe greift.
 	"internal/repository/bescheid.go:Uebergebe": 1,
