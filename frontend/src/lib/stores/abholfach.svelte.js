@@ -20,6 +20,9 @@ export const abholfachStore = /** @satisfies {object} */ ({
 	get exemplare() {
 		return ungelesen;
 	},
+	get offen() {
+		return ungelesen.length > 0;
+	},
 	verstanden() {
 		const weiter = wartende;
 		wartende = [];

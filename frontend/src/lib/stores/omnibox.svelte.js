@@ -8,6 +8,7 @@ import { spieleFehlerton } from '../utils/audio.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
 import { snackbars } from './snackbars.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
+import { abholfachStore } from './abholfach.svelte.js';
 import { escapeIstBelegt } from '../components/ui/escapeSchliesst.js';
 import { erzeugeOmniboxRueckmeldung } from './omniboxRueckmeldung.svelte.js';
 import { erzeugeOmniboxSuche } from './omniboxSuche.svelte.js';
@@ -249,7 +250,7 @@ export function erzeugeOmniboxStore() {
 	 * landen seine Zeichen im Nichts. Der $effect in Omnibox.svelte hilft hier nicht, er läuft
 	 * nur ohne geladenen Leser (`!belegt`).
 	 *
-	 * Nicht, solange eine Rückfrage offen ist oder die Kamera scannt: Der Fokussprung machte den
+	 * Nicht, solange ein Fenster offen ist oder die Kamera scannt: Der Fokussprung machte den
 	 * Dialog wegtippbar.
 	 */
 	function scanfeldWiederScharfstellen() {
@@ -264,12 +265,11 @@ export function erzeugeOmniboxStore() {
 		spieleFehlerton();
 	}
 
-	// Eine offene Rückfrage oder die laufende Kamera: Beide behalten ihre Eingabe.
-	const entscheidungOffen = () => kameraOffen || rueckfrageOffen();
+	// Rückfrage, laufende Kamera und der Hinweis aufs Abholfach behalten ihre Eingabe.
+	const entscheidungOffen = () => kameraOffen || rueckfrageOffen() || abholfachStore.offen;
 
 	// Darf ein Zeichen, das ohne Fokus getippt wird, ins Scanfeld (scanOhneFokus.js)? Auch
-	// während einer Buchung: Der Scan wird eingereiht (bucheReihe). Nicht, solange eine
-	// Rückfrage offen ist oder die Kamera scannt.
+	// während einer Buchung: Der Scan wird eingereiht (bucheReihe).
 	const scanfeldBereit = () => !entscheidungOffen();
 
 	// Die einzige Stelle, an der ein Zeitgeber dieses Stores die Seite anfasst (stoppeZeitgeber).

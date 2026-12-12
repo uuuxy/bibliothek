@@ -5,6 +5,7 @@ import AbholfachDialog from './AbholfachDialog.svelte';
 import BestaetigungsDialog from './BestaetigungsDialog.svelte';
 import { abholfachStore, erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 
 // Der Dialog steht, bis jemand gelesen hat, welche Exemplare ins Abholfach gehören; was bis dahin
 // dazukommt, steht mit darin. Woher die Hinweise kommen, prüfen Wareneingang.test.js,
@@ -35,6 +36,17 @@ describe('AbholfachDialog', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Verstanden' }));
 		expect(gelesen).toEqual(['Anna', 'Ben']);
 		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	// In jeder Ansicht, nicht nur an der Theke (AbholfachDialog.theke.test.js).
+	it('hält das Enter eines Scans an, das eines Menschen nicht', async () => {
+		const screen = render(AbholfachDialog);
+		void erzeugeAbholfachHinweis()([anna]);
+		await tick();
+		const knopf = screen.getByRole('button', { name: 'Verstanden' });
+
+		expect(tippe(knopf, 'B-4711').defaultPrevented).toBe(true);
+		expect(tippe(knopf, '').defaultPrevented).toBe(false);
 	});
 
 	// Beide lägen auf derselben Ebene: Zu sehen wäre die Rückfrage, Escape schlösse den Hinweis darunter.

@@ -3,7 +3,7 @@
 // — eine Regel für die ganze Seite statt eines Rückrufs je Knopf. Steht er in einer Rückfrage,
 // drückt das Enter des Scans dort keinen Knopf.
 
-import { erzeugeScanErkennung } from '../../utils/scanErkennung.js';
+import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 
 // Elemente, die Getipptes selbst entgegennehmen. Kästchen und Knöpfe sind <input>, tippen aber
 // nichts.
@@ -59,7 +59,7 @@ function liegtFrei(feld) {
  * Tastendruck an der Theke: Fiele das Zeichen ins Leere, bekommt das Scanfeld den Fokus, bevor
  * der Browser das Zeichen einsetzt.
  * @param {KeyboardEvent} e
- * @param {() => boolean} bereit false, solange eine Rückfrage der Theke offen ist oder die Kamera scannt
+ * @param {() => boolean} bereit false, solange ein Fenster offen ist oder die Kamera scannt
  */
 export function tasteInsScanfeld(e, bereit) {
 	if (!istTippzeichen(e) || nimmtTastenAn(document.activeElement)) return;
@@ -71,21 +71,13 @@ export function tasteInsScanfeld(e, bereit) {
 /**
  * Die Tasten der Theke, für einen Zuhörer der ganzen Seite in der Capture-Phase. Solange eine
  * Rückfrage offen ist, gilt das Enter eines Scans nicht: Sie bleibt stehen, bis ein Mensch sie
- * beantwortet, gebucht wird nichts, und scanBeiRueckfrage meldet es. Gezählt wird jede Taste
- * der Seite, damit ein Scan ganz zählt, bei dessen ersten Zeichen die Rückfrage noch nicht
- * offen war.
+ * beantwortet, gebucht wird nichts, und scanBeiRueckfrage meldet es.
  * @param {{ scanfeldBereit: () => boolean, rueckfrageOffen: () => boolean, scanBeiRueckfrage: () => void }} theke
  * @returns {(e: KeyboardEvent) => void}
  */
 export function thekenTasten(theke) {
-	const erkennung = erzeugeScanErkennung();
+	const haeltAn = erzeugeScanSchutz(theke.rueckfrageOffen, theke.scanBeiRueckfrage);
 	return (e) => {
-		if (erkennung.taste(e) && theke.rueckfrageOffen()) {
-			e.preventDefault();
-			e.stopPropagation();
-			theke.scanBeiRueckfrage();
-			return;
-		}
-		tasteInsScanfeld(e, theke.scanfeldBereit);
+		if (!haeltAn(e)) tasteInsScanfeld(e, theke.scanfeldBereit);
 	};
 }
