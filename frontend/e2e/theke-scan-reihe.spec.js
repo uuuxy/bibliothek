@@ -7,14 +7,17 @@ import {
 	querySQL,
 	uniqueSuffix,
 	scanneWieScanner,
-	imFenster
+	imFenster,
+	menuepunkt,
+	seedBestellung
 } from './helpers.js';
 
 /**
  * Ein Handscanner wartet nicht auf die Antwort des Servers. Kommt sie spät (langsames Netz,
  * wartende Datenbank), trifft der nächste Scan ein, solange die Buchung läuft. Die Theke
  * reiht ihn ein und bucht ihn danach; dieselbe Nummer noch einmal verwirft sie. Trifft er
- * auf eine offene Rückfrage, bleibt sie stehen, und er wird nicht gebucht.
+ * auf eine offene Rückfrage oder den Hinweis aufs Abholfach, bleibt das Fenster stehen, und er
+ * wird nicht gebucht.
  *
  * Gescannt wird blind, ohne Klick ins Feld, und belegt wird an den Ausleihen in der
  * Datenbank. Die Antwort auf den ersten Scan kommt jeweils nach anderthalb Sekunden.
@@ -347,6 +350,116 @@ test('Ein Scan bei offenem Vormerk-Hinweis lässt ihn stehen und wird nicht gebu
 			})
 			.toBe('1/0');
 	} finally {
+		raeumeAuf(s);
+	}
+});
+
+/**
+ * Wählt die bestellten Exemplare im Wareneingang und bucht sie ein.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} marke  aus seedBestellung
+ */
+async function bucheLieferungEin(page, marke) {
+	await menuepunkt(page, 'Bestellungen').click();
+	await page.getByRole('tab', { name: /^Wareneingang/ }).click();
+	await page.getByRole('checkbox', { name: `${marke} auswählen` }).check();
+	await page.getByRole('button', { name: 'Einbuchen' }).click();
+}
+
+/**
+ * Merkt den bestellten Titel für einen Leser vor.
+ * @param {string} marke  aus seedBestellung
+ * @param {string} ausweis
+ */
+function merkeVor(marke, ausweis) {
+	seedSQL(`
+		INSERT INTO vormerkungen (titel_id, schueler_id)
+		SELECT t.id, l.id FROM buecher_titel t, leser l
+		WHERE t.titel = '${marke}' AND l.barcode_id = '${ausweis}';
+	`);
+}
+
+test('Ein Scan bei offenem Abholfach-Hinweis lässt ihn stehen und wird nicht gebucht', async ({
+	page
+}) => {
+	const { s, ben, buch } = await theke(page);
+	const { marke, aufraeumen } = seedBestellung();
+	try {
+		merkeVor(marke, ben);
+		// Die Antwort kommt, wenn der Arbeitsplatz schon wieder an der Ausleihe ist.
+		await page.route('**/api/bestellungen/bulk-receive', async (route) => {
+			const antwort = await route.fetch();
+			await new Promise((weiter) => setTimeout(weiter, 1500));
+			await route.fulfill({ response: antwort });
+		});
+		await bucheLieferungEin(page, marke);
+		await menuepunkt(page, 'Ausleihe').click();
+		await expect.poll(() => fokus(page)).toBe('omnibox-input');
+
+		const hinweis = page.getByRole('dialog', { name: 'Ins Abholfach legen' });
+		await expect(hinweis).toBeVisible();
+		await expect(hinweis).toContainText(`für Ben Reihe-${s}, 07A`);
+
+		// Das Enter des nächsten Scans träfe „Verstanden", und das vorgemerkte Buch ginge ins Regal.
+		await scanneWieScanner(page, buch.y);
+		await page.waitForTimeout(500);
+		await expect(hinweis, 'der Scan hat den Hinweis geschlossen').toBeVisible();
+		expect(ausleihen(buch.y), 'der Scan bei offenem Hinweis ist gebucht').toBe('1/1');
+
+		await hinweis.getByRole('button', { name: 'Verstanden' }).click();
+		await expect(hinweis).toHaveCount(0);
+		await expect.poll(() => fokus(page), 'der nächste Scan landet im Feld').toBe('omnibox-input');
+		await expect(page.locator('#omnibox-input')).toHaveValue('');
+		await scanneWieScanner(page, buch.y);
+		await expect
+			.poll(() => ausleihen(buch.y), {
+				message: 'nach dem Hinweis bucht der Scan wieder',
+				timeout: 10_000
+			})
+			.toBe('1/0');
+	} finally {
+		aufraeumen();
+		raeumeAuf(s);
+	}
+});
+
+test('Der Abholfach-Hinweis steht im Wareneingang, auch wenn an der Ausleihe eine Rückfrage wartet', async ({
+	page
+}) => {
+	const { s, anna, ben, buch } = await theke(page);
+	const { marke, aufraeumen } = seedBestellung();
+	try {
+		merkeVor(marke, anna);
+		const benId = querySQL(`SELECT id FROM leser WHERE barcode_id = '${ben}';`);
+		const gesperrt = await apiPatch(page, `/api/admin/students/${benId}/lock`, {
+			is_locked: true,
+			reason: 'E2E: Rückfrage hinter dem Wareneingang'
+		});
+		expect(gesperrt.ok(), `Sperren: ${gesperrt.status()}`).toBeTruthy();
+		await scanneWieScanner(page, ben);
+		await expect(page.getByRole('heading', { name: new RegExp(`Ben.*Reihe-${s}`) })).toBeVisible();
+		await expect.poll(() => fokus(page)).toBe('omnibox-input');
+
+		// Die Rückfrage zum gesperrten Konto kommt erst, wenn die Ausleihe nicht mehr zu sehen ist.
+		await ersteAntwortKommtSpaet(page);
+		const sperreKommt = page.waitForResponse('**/api/action');
+		await scanneWieScanner(page, buch.p);
+		await menuepunkt(page, 'Bestellungen').click();
+		await sperreKommt;
+		await bucheLieferungEin(page, marke);
+
+		const hinweis = page.getByRole('dialog', { name: 'Ins Abholfach legen' });
+		await expect(hinweis, 'der Hinweis wartet auf eine Rückfrage, die niemand sieht').toBeVisible();
+		await hinweis.getByRole('button', { name: 'Verstanden' }).click();
+		await expect(hinweis).toHaveCount(0);
+
+		await menuepunkt(page, 'Ausleihe').click();
+		await expect(
+			page.getByRole('alertdialog').getByRole('heading', { name: 'Ausleihe blockiert' })
+		).toBeVisible();
+		expect(ausleihen(buch.p), 'das gesperrte Buch ist gebucht').toBe('0/0');
+	} finally {
+		aufraeumen();
 		raeumeAuf(s);
 	}
 });
