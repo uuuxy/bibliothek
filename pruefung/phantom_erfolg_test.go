@@ -115,6 +115,8 @@ var phantomBestand = map[string]int{
 	// Sperre der Exemplare vor der Freigabe. Die Anweisung schreibt nicht; null Zeilen heißt, für
 	// diese Vormerkungen liegt nichts im Abholfach, der Normalfall.
 	"internal/repository/vormerkung_nachruecken.go:sperreAbholfach": 1,
+	// Sperre der bestellten Titel. Fehlt einer, meldet ihn danach LadeTitel mit seiner Position.
+	"internal/repository/titel.go:SperreTitel": 1,
 	// Sperre der Exemplare beider Titel vor dem Zusammenführen. Null Zeilen heißt, keiner hat eines.
 	"internal/repository/titel_zusammenfuehren.go:verschiebeTitelZeilen": 1,
 	// Räumt eine abgelaufene Vormerkung auf demselben Exemplar ab; null Zeilen heißt, es gab keine.

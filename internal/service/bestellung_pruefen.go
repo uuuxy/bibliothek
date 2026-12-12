@@ -1,8 +1,11 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"fmt"
+
+	"github.com/jackc/pgx/v5"
 
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
@@ -72,4 +75,28 @@ func pruefePositionen(positionen []BestellAuftragPosition) error {
 		return fmt.Errorf("%w, angegeben sind %d", ErrZuVieleExemplare, exemplare)
 	}
 	return nil
+}
+
+// nimmAusWarenkorb nimmt die bestellten Titel aus dem Warenkorb der Bücherei, in der Transaktion der
+// Bestellung: Scheitert sie, bleiben sie liegen. Fehlt einer, hat ihn ein anderer Platz bestellt
+// oder herausgenommen; seine Bestellung wartet bis zum Commit, dann fehlen die Zeilen. So wird
+// keine Zeile zweimal bestellt.
+func nimmAusWarenkorb(ctx context.Context, tx pgx.Tx, positionen []BestellAuftragPosition) error {
+	genommen, err := repository.LoescheAusWarenkorb(ctx, tx, titelDerPositionen(positionen)...)
+	if err != nil {
+		return err
+	}
+	if genommen < int64(len(positionen)) {
+		return ErrNichtImWarenkorb
+	}
+	return nil
+}
+
+// titelDerPositionen nennt die Titel eines Warenkorbs in seiner Reihenfolge.
+func titelDerPositionen(positionen []BestellAuftragPosition) []string {
+	titelIDs := make([]string, 0, len(positionen))
+	for _, position := range positionen {
+		titelIDs = append(titelIDs, position.TitelID)
+	}
+	return titelIDs
 }
