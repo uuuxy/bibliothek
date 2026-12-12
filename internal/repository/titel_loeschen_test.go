@@ -100,6 +100,14 @@ func erwarteAuflagenSperre(mock pgxmock.PgxPoolIface, ids []string) {
 		WillReturnRows(pgxmock.NewRows([]string{"werk_id"}))
 }
 
+// erwarteSperreDerZeilen: Vor dem ersten Löschbefehl sperrt sperreAusleihenUndExemplare, was mit
+// den Titeln fällt.
+func erwarteSperreDerZeilen(mock pgxmock.PgxPoolIface) {
+	for _, sperre := range []string{`FOR UPDATE OF a`, `SELECT id FROM buecher_exemplare`} {
+		mock.ExpectExec(sperre).WithArgs(pgxmock.AnyArg()).WillReturnResult(pgxmock.NewResult("SELECT", 1))
+	}
+}
+
 // Das Löschen räumt nur laufende Ausleihen ab, deren Exemplar der Mensch bestätigt hat. Eine,
 // die nach der Rückfrage zustande kam, bricht es ab, statt das Buch ungesehen auszutragen.
 func TestPruefeVerlieheneBestaetigt(t *testing.T) {

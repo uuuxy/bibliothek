@@ -120,6 +120,10 @@ func TestTitelLoeschen(t *testing.T) {
 			WithArgs(pgxmock.AnyArg()).
 			WillReturnRows(pgxmock.NewRows([]string{"cover_url"}).AddRow("/uploads/cover.jpg"))
 
+		for _, sperre := range []string{`FOR UPDATE OF a`, `SELECT id FROM buecher_exemplare`} {
+			mock.ExpectExec(sperre).WithArgs(pgxmock.AnyArg()).WillReturnResult(pgxmock.NewResult("SELECT", 1))
+		}
+
 		// Offene Forderungen und laufende Ausleihen kommen als Spur aus dem Löschbefehl
 		// selbst (hier: keine).
 		mock.ExpectQuery(`DELETE FROM schadensfaelle sf`).
