@@ -15,6 +15,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -317,6 +318,15 @@ func TestScanHoltGesperrtesExemplarZurueck(t *testing.T) {
 	}
 	if !ausleihbar {
 		t.Error("das Exemplar ist nach dem Scan weiter gesperrt")
+	}
+}
+
+// Löscht ein anderer Platz das gesperrte Exemplar zwischen dem Lesen und dem Zurückholen, ist es
+// nicht gefunden wie ein unbekannter Aufkleber, und keine Störung des Servers.
+func TestHoleExemplarZurueck_EbenGeloeschtesExemplar(t *testing.T) {
+	dienst := &OmniboxDienst{pool: pgtest.Pool(t)}
+	if _, err := dienst.holeExemplarZurueck(context.Background(), uuid.NewString(), ""); !errors.Is(err, ErrNichtGefunden) {
+		t.Errorf("holeExemplarZurueck = %v, erwartet ErrNichtGefunden", err)
 	}
 }
 

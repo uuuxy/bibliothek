@@ -113,6 +113,29 @@ func TestBucheAmLeser_EbenAusgesondertesExemplar(t *testing.T) {
 	w.pruefeAbgewiesen(t, aussondern, w.scanne(t))
 }
 
+// Löscht ein anderer Platz den Titel im selben Augenblick, ist das Buch nicht gefunden wie bei jedem
+// unbekannten Aufkleber, und keine Störung des Servers.
+func TestBucheAmLeser_EbenGeloeschtesExemplar(t *testing.T) {
+	w := newAussonderWelt(t)
+	ctx := context.Background()
+	loeschen, err := w.pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Verwerfe(ctx, loeschen)
+	if _, err := loeschen.Exec(ctx, `DELETE FROM buecher_exemplare WHERE id = $1`, w.exemplarID); err != nil {
+		t.Fatalf("Exemplar löschen: %v", err)
+	}
+	fertig := w.scanne(t)
+	warteAufWartende(t, w.pool, loeschen, 1)
+	if err := loeschen.Commit(ctx); err != nil {
+		t.Fatalf("Löschen festschreiben: %v", err)
+	}
+	if err := <-fertig; !errors.Is(err, ErrNichtGefunden) {
+		t.Errorf("BucheAmLeser = %v, erwartet ErrNichtGefunden", err)
+	}
+}
+
 func TestBucheAmLeser_EbenAlsVerlustGebuchtesExemplar(t *testing.T) {
 	w := newAussonderWelt(t)
 	ctx := context.Background()

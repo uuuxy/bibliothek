@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"bibliothek/internal/db"
@@ -54,6 +55,9 @@ func (d *OmniboxDienst) holeExemplarZurueck(ctx context.Context, exemplarID, bea
 	defer db.Verwerfe(ctx, tx)
 
 	befund, err := repository.HoleExemplarZurueck(ctx, tx, exemplarID, bearbeiterID)
+	if errors.Is(err, repository.ErrExemplarNichtGefunden) {
+		return repository.RueckkehrBefund{}, meldung(ErrNichtGefunden, meldungBuchEbenGeloescht)
+	}
 	if err != nil {
 		return repository.RueckkehrBefund{}, err
 	}
