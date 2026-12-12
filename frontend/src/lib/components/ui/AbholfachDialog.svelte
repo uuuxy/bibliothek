@@ -17,13 +17,15 @@
 	import { abholfachStore } from '../../stores/abholfach.svelte.js';
 	import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 	import { omniboxStore } from '../../stores/omnibox.svelte.js';
+	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 
 	const exemplare = $derived(abholfachStore.exemplare);
-	const steht = $derived(
-		abholfachStore.offen && !bestaetigungStore.anfrage && !omniboxStore.rueckfrageOffen()
-	);
+	// Ihre Rückfrage zeigt die Theke nur selbst: Endet ein Scan erst nach dem Wechsel der Ansicht mit
+	// einer Sperre, wartete der Hinweis sonst auf ein Fenster, das niemand sieht.
+	const thekeFragt = $derived(uiStore.activeTab === 'kiosk' && omniboxStore.rueckfrageOffen());
+	const steht = $derived(abholfachStore.offen && !bestaetigungStore.anfrage && !thekeFragt);
 
 	// Er kann über jeder Ansicht aufgehen, in der gescannt wird: Das Enter des nächsten Scans drückte
 	// „Verstanden“, ungelesen. Gemeldet wird der Scan wie bei einer Rückfrage der Theke.
