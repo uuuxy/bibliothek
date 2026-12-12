@@ -63,4 +63,26 @@ describe('KameraScanner: ein Code wird einmal gemeldet', () => {
 		// Hält die Schleife an, bevor das Aufräumen die Attrappen zurücknimmt.
 		ansicht.unmount();
 	});
+
+	// Angehalten wird, wenn die Theke geleert, der Bildschirm gesperrt oder die Kamera geschlossen
+	// wird. Das letzte Bild steckt dann womöglich noch in der Erkennung.
+	it('meldet aus dem Bild vor dem Anhalten nichts mehr und liest danach nur in einer Schleife', async () => {
+		/** @type {((codes: { rawValue: string }[]) => void)[]} */
+		const gib = [];
+		const haengt = () => new Promise((/** @type {(codes: any) => void} */ ja) => gib.push(ja));
+		detect.mockImplementationOnce(haengt).mockImplementationOnce(haengt);
+		const onDecode = vi.fn();
+		const ansicht = render(KameraScanner, { props: { onDecode, onStatusChange: vi.fn() } });
+		await waitFor(() => expect(gib).toHaveLength(1), { timeout: 2000 });
+
+		ansicht.component.stopScanner();
+		ansicht.component.startScanner();
+		await waitFor(() => expect(gib).toHaveLength(2), { timeout: 2000 });
+		gib[0]([{ rawValue: 'B-1' }]);
+		await new Promise((weiter) => setTimeout(weiter, 150));
+
+		expect(onDecode, 'der Code von vor dem Anhalten').not.toHaveBeenCalled();
+		expect(detect, 'die alte Schleife läuft neben der neuen').toHaveBeenCalledTimes(2);
+		ansicht.unmount();
+	});
 });

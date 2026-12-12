@@ -26,9 +26,8 @@ import { warenkorb } from './warenkorb.svelte.js';
  * Leert die Theke: kein geladener Schüler/Lehrer, keine Suchreste, keine Kamera.
  *
  * Der Kamera-Scanner dekodiert den Stream unabhängig von der Sichtbarkeit; liefe er
- * weiter, buchte ein vor die Kamera gehaltener Barcode hinter der Sperre. Stop ist
- * fire-and-forget; der Store-Zeiger wird sofort genullt,
- * damit kein Decode-Callback mehr in fuehreAktionAus läuft.
+ * weiter, buchte ein vor die Kamera gehaltener Barcode hinter der Sperre. Ab dem Aufruf von
+ * stop meldet er nichts mehr, auch nicht aus dem Bild, das noch in der Erkennung steckt.
  */
 export function thekeLeeren() {
 	// Zuerst: Eine Antwort auf einen Scan, der noch unterwegs ist, lüde sonst danach den Leser
