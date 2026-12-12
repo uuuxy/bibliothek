@@ -5,6 +5,8 @@ import AbholfachDialog from './AbholfachDialog.svelte';
 import BestaetigungsDialog from './BestaetigungsDialog.svelte';
 import { abholfachStore, erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
+import { omniboxStore } from '../../stores/omnibox.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 import { tippe } from '../../utils/scanTippen.js';
 
 // Der Dialog steht, bis jemand gelesen hat, welche Exemplare ins Abholfach gehören; was bis dahin
@@ -16,7 +18,12 @@ const ben = { barcode_id: 'B-8', titel: 'Wolkenfahrt', abholfach: 'Ben Warte, 07
 const FENSTER = { name: 'Ins Abholfach legen' };
 
 beforeEach(() => abholfachStore.verwirf());
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	omniboxStore.stoppeZeitgeber();
+	omniboxStore.sperrHinweis = null;
+	uiStore.activeTab = 'kiosk';
+});
 
 describe('AbholfachDialog', () => {
 	it('nennt auch, was vor dem Lesen dazukommt, und entlässt dann alle', async () => {
@@ -47,6 +54,21 @@ describe('AbholfachDialog', () => {
 
 		expect(tippe(knopf, 'B-4711').defaultPrevented).toBe(true);
 		expect(tippe(knopf, '').defaultPrevented).toBe(false);
+	});
+
+	// Antwortet ein Scan erst, wenn jemand die Ausleihe verlassen hat, zeigt sie ihre Rückfrage beim
+	// Zurückkommen. Wartete der Hinweis darauf, stünde das Buch bis dahin ohne ihn da.
+	it('wartet nicht auf eine Rückfrage der Theke, die niemand sieht', async () => {
+		uiStore.activeTab = 'orders';
+		omniboxStore.sperrHinweis = { message: 'Zu viele überfällig', query: 'B-1', art: 'leser' };
+		const screen = render(AbholfachDialog);
+		void erzeugeAbholfachHinweis()([anna]);
+		await tick();
+		expect(screen.queryByRole('dialog', FENSTER)).not.toBeNull();
+
+		uiStore.activeTab = 'kiosk';
+		await tick();
+		expect(screen.queryByRole('dialog', FENSTER), 'an der Theke steht ihre Rückfrage').toBeNull();
 	});
 
 	// Beide lägen auf derselben Ebene: Zu sehen wäre die Rückfrage, Escape schlösse den Hinweis darunter.
