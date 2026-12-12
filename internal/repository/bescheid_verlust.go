@@ -47,6 +47,7 @@ type BescheidVerlustEingabe struct {
 // sich die Lage änderte, und neu öffnen genügt.
 var (
 	ErrAusleiheInzwischenZurueck = errors.New("ausleihe inzwischen zurückgegeben")
+	ErrSchuldnerAnonymisiert     = errors.New("schuldner inzwischen anonymisiert")
 	ErrAusleiheSchonGemeldet     = errors.New("ausleihe hat schon eine forderung")
 	ErrAusleiheFremd             = errors.New("ausleihe gehört nicht zu diesem schüler")
 	ErrAusleiheWeg               = errors.New("ausleihe gibt es nicht mehr")

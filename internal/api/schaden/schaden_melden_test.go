@@ -39,6 +39,8 @@ func TestSchadenMelden_Meldungen(t *testing.T) {
 			"Ein gewähltes Buch ist inzwischen zurückgegeben. Bitte den Dialog neu öffnen."},
 		{"gelöscht", repository.ErrAusleiheWeg, http.StatusConflict,
 			"Diese Ausleihe gibt es nicht mehr. Bitte die Akte neu laden."},
+		{"anonymisiert", repository.ErrSchuldnerAnonymisiert, http.StatusConflict,
+			"Dieser Leser ist inzwischen anonymisiert, eine Forderung an ihn ist nicht mehr möglich"},
 		{"Geräteausleihe", repository.ErrAusleiheOhneBuch, http.StatusConflict,
 			"Verlust und Schaden lassen sich hier nur für ein ausgeliehenes Buch buchen, nicht für ein Gerät"},
 		{"Störung", errors.New("verbindung abgerissen"), http.StatusInternalServerError,
