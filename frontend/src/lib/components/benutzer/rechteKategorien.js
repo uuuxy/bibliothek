@@ -57,7 +57,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'import_students',
 				label: 'LUSD-Import',
-				desc: 'LUSD-Export als CSV- oder Excel-Datei in der Vorschau prüfen und einspielen'
+				desc: 'LUSD-Export als CSV- oder Excel-Datei in der Vorschau prüfen und einspielen; nennt die Datei die Klassenleitungen, trägt der Import auch sie ein'
 			},
 			{
 				key: 'upload_photos',

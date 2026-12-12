@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 
+	"bibliothek/internal/adressabgleich"
 	"bibliothek/internal/db"
 	"bibliothek/internal/repository"
 
@@ -67,9 +68,11 @@ type Vorschau struct {
 	// Vorschau nennt sie beim Namen, damit ein stiller Zusammenfall zweier Schüler
 	// (gleicher Name, Tippfehler im Geburtsdatum) vor dem Import auffällt.
 	DublettenAbweichend []VorschauSchueler `json:"dubletten_abweichend"`
-	// Klassenleitungen: was ein übernommener Lauf an den Zuordnungen geändert hat
-	// (begleiteSchuljahreswechsel); es geht ins Protokoll, nicht in die Antwort.
-	Klassenleitungen repository.Klassenleitungswechsel `json:"-"`
+	// Klassenleitungen: die Lehrkräfte, die die Datei nennt; null, wenn sie keine nennt.
+	Klassenleitungen *VorschauKlassenleitungen `json:"klassenleitungen"`
+	// Klassenleitungswechsel: was ein übernommener Lauf sonst an den Zuordnungen geändert hat, beim
+	// Schuljahreswechsel und wo die Datei jemanden ohne Konto nennt; es geht nur ins Protokoll.
+	Klassenleitungswechsel repository.Klassenleitungswechsel `json:"-"`
 }
 
 // massenabgangSchwelleProzent: Ab diesem Anteil an Abgängern, bezogen auf die abgleichbaren
@@ -98,18 +101,20 @@ func (e *MassenabgangFehler) Error() string {
 // Lauf sind die Vorgaben eines Laufs: Vorschau oder Anwenden, ob der Massenabgang bestätigt
 // ist, welche Umbenennungs-Paare gewählt sind und wie viele Tage ein Abgänger ohne offene
 // Vorgänge nur gesperrt bleibt, bevor er anonymisiert wird (0 = sofort). KontoID nennt, wer den
-// Abgleich übernimmt; sie steht am Eintrag eines Schuljahreswechsels.
+// Abgleich übernimmt; sie steht am Eintrag eines Schuljahreswechsels. Unter den Konten sucht der
+// Lauf die Klassenleitungen der Datei; eingetragen werden nur Adressen der SchulDomain.
 type Lauf struct {
 	Anwenden, MassenabgangBestaetigt bool
 	Umbenennungen                    []UmbenennungWahl
 	KarenzTage                       int
 	KontoID                          string
+	Konten                           []adressabgleich.Konto
+	SchulDomain                      string
 }
 
 // FuehreAus vergleicht die Datei mit dem Bestand in einer Transaktion und liefert die Vorschau
-// oder wendet die Änderungen an, samt der gewählten Umbenennungen. Die Karenzzeit liest der
-// Rufer vorher aus den Einstellungen, weil sie nicht zu dem Stand gehört, den die Transaktion
-// sieht.
+// oder wendet die Änderungen an, samt der gewählten Umbenennungen. Karenzzeit und Konten liest der
+// Rufer vorher, weil sie nicht zu dem Stand gehören, den der Lauf ändert.
 func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vorschau, error) {
 	anwenden := lauf.Anwenden
 	// Eine Transaktion für den ganzen Lauf; bei einem frühen Rückweg wird zurückgerollt.
@@ -158,6 +163,10 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 	// die Wahl des Admins einarbeiten (bestätigte Paare verlassen ihre Listen).
 	vorschau.Umbenennungen = append(vorschau.Umbenennungen, findeUmbenennungen(datei, bestand, zuordnung)...)
 	vorschau.Umbenennungen = klassenSprungPaare(datei, zuordnung, vorschau.Umbenennungen)
+	zuordnung.klassenleitungen = leseKlassenleitungen(datei, lauf.Konten, lauf.SchulDomain)
+	if err := ergaenzeKlassenleitungen(ctx, tx, vorschau, zuordnung.klassenleitungen); err != nil {
+		return nil, err
+	}
 	if anwenden {
 		if err := uebernimmUmbenennungen(datei, lauf.Umbenennungen, vorschau.Umbenennungen, &zuordnung, vorschau); err != nil {
 			return nil, err
@@ -177,7 +186,7 @@ func FuehreAus(ctx context.Context, pool db.Pool, datei Datei, lauf Lauf) (*Vors
 			SchwelleProzent: massenabgangSchwelleProzent}
 	}
 
-	if vorschau.Klassenleitungen, err = uebernimmDatei(ctx, tx, datei, bestand, zuordnung, lauf); err != nil {
+	if vorschau.Klassenleitungswechsel, err = uebernimmDatei(ctx, tx, datei, bestand, zuordnung, lauf); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -199,8 +208,8 @@ func sperreLauf(ctx context.Context, tx pgx.Tx) error {
 	return nil
 }
 
-// uebernimmDatei schreibt, was die Zuordnung ergeben hat, und nennt, was sich an den
-// Klassenleitungen geändert hat.
+// uebernimmDatei schreibt, was die Zuordnung ergeben hat, und nennt, was dabei an Klassenleitungen
+// aufgerückt und weggefallen ist.
 func uebernimmDatei(ctx context.Context, tx pgx.Tx, datei Datei, bestand []bestandsSchueler, z Zuordnung, lauf Lauf) (repository.Klassenleitungswechsel, error) {
 	// Adoptionen zuerst: Sie heften die LUSD-ID an den vorhandenen Schüler ohne ID. Danach
 	// findet WendeAenderungenAn ihn über repository.FindeAktivenSchuelerZuLUSDID und
@@ -215,5 +224,12 @@ func uebernimmDatei(ctx context.Context, tx pgx.Tx, datei Datei, bestand []besta
 	if err := behandleAbgaenger(ctx, tx, z.abgaengerIDs, lauf.KarenzTage); err != nil {
 		return repository.Klassenleitungswechsel{}, err
 	}
-	return begleiteSchuljahreswechsel(ctx, tx, lauf.KontoID, datei, bestand, z)
+	leitungen, err := begleiteSchuljahreswechsel(ctx, tx, lauf.KontoID, datei, bestand, z)
+	if err != nil {
+		return leitungen, err
+	}
+	// Erst aufrücken, dann die Namen der Datei: Sie gelten für die Klassen des neuen Schuljahrs.
+	entfernt, err := trageKlassenleitungenEin(ctx, tx, z.klassenleitungen, lauf.Konten)
+	leitungen.Entfernt += entfernt
+	return leitungen, err
 }

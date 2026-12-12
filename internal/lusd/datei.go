@@ -23,6 +23,8 @@ type Zeile struct {
 	PLZ          string
 	Ort          string
 	ElternEmail  string
+	// Klassenleitung ist die Lehrkraft der Klasse, „Nachname, Vorname“; leer ohne Spalte.
+	Klassenleitung string
 	// EintrittAm ist der Schuleintritt laut Bericht (Schueler_Eintritt_AktuelleSchule) —
 	// der zweite Schlüssel der Umbenennungs-Paarung (paarung.go); nil ohne Spalte.
 	EintrittAm *time.Time
@@ -75,6 +77,8 @@ const (
 	// spalteEintritt: Eintritt an der aktuellen Schule. Optional; ohne die Spalte bleibt
 	// die Umbenennungs-Paarung auf Geburtsdatum, Klasse, Name und Anschrift angewiesen.
 	spalteEintritt = "eintritt"
+	// spalteKlassenleitung: die Lehrkraft der Klasse, in jeder Zeile der Klasse dieselbe.
+	spalteKlassenleitung = "klassenleitung"
 )
 
 // Modus sagt, worüber der Import die Schüler zuordnet — die Datei entscheidet.
@@ -200,19 +204,20 @@ func leseZeile(quelle tabellenZeile, spalten map[string]int) (Zeile, error) {
 
 	geb := leseDatum(zellen, spalten, spalteGeburtsdatum)
 	return Zeile{
-		LUSDID:       spaltenWert(zellen, spalten, spalteID),
-		Vorname:      vorname,
-		Nachname:     nachname,
-		Klasse:       klasse,
-		Geburtsdatum: geb,
-		EintrittAm:   plausiblerEintritt(leseDatum(zellen, spalten, spalteEintritt), geb),
-		Strasse:      spaltenWert(zellen, spalten, spalteStrasse),
-		Hausnummer:   spaltenWert(zellen, spalten, spalteHausnummer),
-		PLZ:          spaltenWert(zellen, spalten, spaltePLZ),
-		Ort:          spaltenWert(zellen, spalten, spalteOrt),
-		ElternEmail:  spaltenWert(zellen, spalten, spalteElternEmail),
-		Nr:           quelle.nr,
-		fundstelle:   quelle.fundstelle,
+		LUSDID:         spaltenWert(zellen, spalten, spalteID),
+		Vorname:        vorname,
+		Nachname:       nachname,
+		Klasse:         klasse,
+		Geburtsdatum:   geb,
+		EintrittAm:     plausiblerEintritt(leseDatum(zellen, spalten, spalteEintritt), geb),
+		Strasse:        spaltenWert(zellen, spalten, spalteStrasse),
+		Hausnummer:     spaltenWert(zellen, spalten, spalteHausnummer),
+		PLZ:            spaltenWert(zellen, spalten, spaltePLZ),
+		Ort:            spaltenWert(zellen, spalten, spalteOrt),
+		ElternEmail:    spaltenWert(zellen, spalten, spalteElternEmail),
+		Klassenleitung: spaltenWert(zellen, spalten, spalteKlassenleitung),
+		Nr:             quelle.nr,
+		fundstelle:     quelle.fundstelle,
 	}, nil
 }
 

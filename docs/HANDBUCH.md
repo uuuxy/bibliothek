@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-03. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-12. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -186,7 +186,8 @@ _Ausleihe (Theke)_.
   ihrer früheren Klasse; an eine Klassenleitung geht für sie nichts, den Mahnbrief bekommen sie über
   die Auswahl. Zum neuen Schuljahr rücken die Klassenleitungen eine Stufe hoch, mit der Versetzung wie
   mit dem LUSD-Import, außer von 6 nach 7 und von 10 in die Oberstufe, wo die Klassen neu gebildet
-  werden; die Oberstufe hat keine Klassenleitung (§3).
+  werden. Nennt die LUSD-Datei die Klassenleitungen, trägt der Import sie ein, auch die der
+  Oberstufe ([LUSD.md](LUSD.md) §6).
 - **Schadensersatz:** Erledigte Briefe stehen nur noch in der Akte. _Bescheid erstellen_ braucht keine
   Verlustmeldung vorher; es vergibt die Referenznummer (nie zweimal), setzt die Frist und öffnet den
   Brief, alles oder nichts.

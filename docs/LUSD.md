@@ -39,10 +39,11 @@ verschlüsselte Littera-Export (`Littera_Export.txt`) ist für dieses System unb
 | `Schueler_Geburtsdatum`                                    | **dringend** | der Zuordnungsschlüssel — ohne Datum nur Stufe „nur Name" |
 | `Schueler_Eintritt_AktuelleSchule`                         | empfohlen    | **zweiter Schlüssel** gegen Namensänderungen (§3)         |
 | `Schueler_Straße`, `Schueler_Postleitzahl`, `Schueler_Ort` | optional     | Anschrift für Mahnbrief und Ersatzforderung               |
+| `Klassen_Klassenleitung`                                   | empfohlen    | Lehrkraft der Klasse, sie bekommt die Mahnliste (§6)      |
 
-Mehr als diese acht Spalten braucht der Bericht nicht, und mehr soll er nicht enthalten: Jede
+Mehr als diese neun Spalten braucht der Bericht nicht, und mehr soll er nicht enthalten: Jede
 weitere (Konfession, Förderbedarf, Fehltage) verlässt die LUSD ohne Zweck. Die Datei darf 20 MB
-groß sein: Mit acht Spalten wiegt sie bei 3.000 Schülern 0,14 MB, mit 150 Spalten und mehreren
+groß sein: Mit neun Spalten wiegt sie bei 3.000 Schülern 0,15 MB, mit 150 Spalten und mehreren
 Zeilen je Schüler knapp 11 MB (§9). `Schueler_Status` liest das Programm nicht: Wer in der Datei
 steht, zählt als anwesend, auch ein Abgemeldeter.
 
@@ -245,7 +246,8 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
 2. Admin: _Einstellungen → LUSD & Versetzung_ → Datei → **Vorschau laden**.
 3. Banner lesen (Stufe), dann die Rubriken: **Vermutlich dieselbe Person** zuerst — Paare
    prüfen und ankreuzen; dann Neue, Zusammengeführt (Geburtsdatum/ID nachgetragen),
-   Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Mehrdeutig.
+   Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Mehrdeutig; nennt die
+   Datei die Klassenleitungen, dazu die neuen und geänderten und die ohne Konto (Nr. 7).
 4. **Import finalisieren.** Ab 30 % Ehemaligen verlangt der Server die zweite Bestätigung
    (Massenabgang): beim ersten Import nach der Übernahme aus Littera möglich, weil dort längst
    Gegangene als aktiv stehen, sonst fehlen der Datei vermutlich Klassen.
@@ -258,14 +260,27 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
    (Klassen hochzählen) ist nur der Weg für eine Schule, deren Datei noch die alten Klassen trägt;
    die Datei mit den neuen Klassen berichtigt danach Sitzenbleiber und neu gebildete Klassen. Wer die
    Versetzung versehentlich ausgeführt hat, spielt die Datei mit den richtigen Klassen ein: Sie holt
-   die Schüler zurück, die Klassenleitungen nicht.
+   die Schüler zurück, die Klassenleitungen nur, wo sie eine nennt und der Import ihr Konto findet
+   (Nr. 7).
 7. Klassenleitungen: Sie rücken mit dem Wechsel auf, gleich ob der Import oder die Versetzung ihn
    macht (`repository.VersetzeKlassenleitungen`). Von 6 nach 7 und von 10 in die Oberstufe entfällt
    die Zuordnung, weil die Schule die Klassen neu bildet; die der Einführungsphase entfällt, sobald
-   die Datei deren Schüler in die 12 setzt. Von Hand einzutragen bleiben unter
-   _Einstellungen → Klassenleitungen_ die 5. und 7. Klassen; bis Jahrgang 10 nennt die Selbstprüfung
-   jede Klasse ohne Lehrkraft. Das geschieht nach dem Import: Was vorher schon für das neue Jahr
-   eingetragen ist, rückt mit auf.
+   die Datei deren Schüler in die 12 setzt. Danach trägt der Import ein, wen die Datei nennt, bei
+   jedem Lauf und auch in der Oberstufe (`internal/lusd/klassenleitungen.go`):
+   - Die LUSD nennt nur den Namen. Der Import nimmt die Adresse des aktiven Kontos, dessen Name
+     passt: genau, tolerant oder als Teil eines Doppelnamens, wie der Adressabgleich
+     (`adressabgleich.FindeKonten`). Passt keins oder mehr als eins, ist das Konto nicht aktiv oder
+     liegt seine Adresse nicht unter `SELBSTANMELDUNG_DOMAIN`, trägt er niemanden ein. Ein Konto aus
+     Littera mit Platzhalter-Adresse passt erst, wenn es die Adresse der Schule hat, von Hand oder
+     aus dem Adressabgleich mit dem Webmail. Die Vorschau zeigt den Namen am Konto, nicht den der
+     Datei: Eine Verwechslung fällt dort auf.
+   - Was die LUSD nennt, ersetzt den Eintrag von Hand, auch den für eine Vertretung.
+   - Ohne Konto bleibt der Eintrag, den es gibt, außer er gehört sicher einer anderen Lehrkraft
+     (Vor- und Nachname verschieden): Dann entfällt er, sonst ginge die Mahnliste an die falsche.
+   - Von Hand einzutragen bleiben unter _Einstellungen → Klassenleitungen_ die Klassen ohne Konto;
+     fehlt der Datei die Spalte, sind es die 5. und 7. Klassen. Bis Jahrgang 10 nennt die
+     Selbstprüfung jede Klasse ohne Lehrkraft. Das geschieht nach dem Import: Was vorher schon für
+     das neue Jahr eingetragen ist, rückt mit auf.
 8. Eine zweite Versetzung geht erst ein halbes Jahr nach dem letzten Wechsel; bis dahin nennt schon
    die Vorschau dessen Tag und Uhrzeit. Kommt nach _Ja, unwiderruflich ausführen_ keine
    Antwort, fragt die Seite selbst nach, ob er lief.
@@ -277,7 +292,9 @@ Neu gespeichert wird nur `schul_eintritt_am` (Datum, keine besondere Kategorie; 
 wenigsten personenbezogene Feld). Es wird mit dem Datensatz anonymisiert und steht in der
 Art.-15-Auskunft. Die Karenzzeit (Vorgabe 90 Tage) verlängert keine Aufbewahrung:
 Wer offene Vorgänge hat, bleibt ohnehin stehen. Die Kandidatensuche und die Vorschau liegen
-auf PII-Stufe 2 (kein Adressfeld in der Antwort, Gate `pii_antwort_pg_test.go`).
+auf PII-Stufe 2 (kein Adressfeld in der Antwort, Gate `pii_antwort_pg_test.go`). Der Name der
+Klassenleitung dient nur der Suche nach ihrem Konto: Gespeichert wird die Adresse des Kontos, die
+Vorschau zeigt den Namen, das Protokoll nennt nur die Klasse.
 
 ## 8. Für die Entwicklung: wo steht was
 
@@ -290,12 +307,13 @@ auf PII-Stufe 2 (kein Adressfeld in der Antwort, Gate `pii_antwort_pg_test.go`).
 | Umbenennungs-Paare, Klassensprung                                    | `internal/lusd/paarung.go`, `internal/lusd/klassensprung.go`                                                                                                |
 | Anwenden: Batch, Neuanlage, Ehemalige, Karenz                        | `internal/lusd/anwenden.go` (Reihenfolge und Regeln), `internal/repository/lusd_import.go` (die Anweisungen)                                                            |
 | Lauf, Bremse des Massenabgangs                                       | `internal/lusd/lauf.go`                                                                                                                                |
-| Schuljahreswechsel an der Datei erkennen, Klassenleitungen           | `internal/lusd/schuljahreswechsel.go`, `internal/repository/klassenleitung.go`                                                                         |
+| Schuljahreswechsel erkennen, Klassenleitungen rücken auf             | `internal/lusd/schuljahreswechsel.go`, `internal/repository/klassenleitung.go`                                                                         |
+| Klassenleitungen aus der Datei, Suche des Kontos zum Namen           | `internal/lusd/klassenleitungen.go`, `internal/adressabgleich/namenssuche.go`                                                                         |
 | Tür: Upload, Wahl des Admins, Audit                                  | `internal/api/leser/lusd.go`                                                                                                                                          |
 | Zusammenführen                                                       | `internal/repository/leser_zusammenfuehren.go`, `internal/api/leser/leser_zusammenfuehren.go`                                                                             |
 | Karenz-Prädikat, Job, Wächter                                        | `internal/repository/loeschfristen.go`, `internal/jobs/cron_dsgvo.go`, `internal/repository/loeschrueckstand.go`; Uhr: `migrations/137_letzter_vorgang_am_leser.sql`              |
-| Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `SchuelerZusammenfuehren*.svelte` |
-| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/api/leser/lusd_littera_abgang_pg_test.go`, `internal/api/leser/lusd_schuljahreswechsel_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
+| Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `lusdKlassenleitungen.js`, `SchuelerZusammenfuehren*.svelte` |
+| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/api/leser/lusd_littera_abgang_pg_test.go`, `internal/api/leser/lusd_schuljahreswechsel_pg_test.go`, `internal/api/leser/lusd_klassenleitungen_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
 
 Zwei Tests halten fest, was ein Umbau des Schreibens nicht verlieren darf.
 `internal/api/leser/lusd_klassenwechsel_pg_test.go` prüft die Paarung: Jeder Schüler bekommt die Klasse, die
@@ -322,24 +340,28 @@ im Bericht ergibt kein Paar — dann §5.
 
 Am 12.12.2026 lief der Import an einer erzeugten Schule mit 3.000 Schülern in gut 100 Klassen samt
 Oberstufe: zuerst auf einen Bestand wie aus Littera mit 1.500 längst Gegangenen, dann über acht
-Schuljahre, bis die ersten Fünftklässler in der 13 standen. Jede Datei hatte die Form des Berichts mit
+Schuljahre, bis die ersten Fünftklässler in der 13 standen. Die Dateien hatten die Form des Berichts mit
 150 Spalten und mehreren Zeilen je Schüler (16.000 bis 17.600 Zeilen, 10,3 bis 11,3 MB). Je Halbjahr
 rückten alle Daten der Testdatenbank sechs Monate zurück, und der Nachtlauf folgte. Nach jedem Schritt
 wurde jeder Schüler mit der Liste der Simulation verglichen: Klasse, Name, Ausweis, offene Bücher,
-Sperre, Forderung. Ein zweiter Durchlauf enthielt drei Versehen.
+Sperre, Forderung. Ein zweiter Durchlauf enthielt drei Versehen. Ein dritter, auch mit ihnen, las die
+Klassenleitungen aus Dateien mit neun Spalten (0,3 MB); von 190 Lehrkräften hatten 43 kein Konto, das
+eindeutig passt.
 
 | Was im Schuljahr geschah                                                                  | Ergebnis in jedem der acht Jahre                                                                                                                                              |
 | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Datei mit den neuen Klassen: rund 2.600 Klassenwechsel, 450 Neue, 390 bis 480 Gegangene   | jede Klasse wie in der Datei, kein Datensatz doppelt, jedes Buch beim richtigen Leser                                                                                         |
 | 46 Schüler mit geändertem Namen oder Geburtsdatum                                         | alle behielten Ausweis und Bücher; 38 oder 39 Paare waren vorangekreuzt, keins davon falsch, die übrigen kreuzt der Admin an; höchstens drei falsche standen ohne Haken dabei |
 | 7 bis 15 Rückkehrer, 3 bis 7 davon mit offenen Büchern                                    | keiner gesperrt; wer schon anonymisiert war, bekam einen neuen Ausweis                                                                                                        |
-| Klassenleitungen                                                                          | in Jahrgang 6, 8, 9, 10 und 13 mit aufgerückt, in 5, 7, der Einführungsphase und 12 leer, nirgends die falsche                                                                |
-| Datei im Februar mit 33 bis 42 Klassenwechseln                                            | keine Klassenleitung verändert, kein Schuljahreswechsel eingetragen                                                                                                           |
-| Versehen: Versetzung vor der Datei, die alte Datei nach der neuen, dieselbe Datei zweimal | nach der richtigen Datei derselbe Stand wie ohne das Versehen                                                                                                                 |
+| Klassenleitungen ohne die Spalte                                                          | in Jahrgang 6, 8, 9, 10 und 13 mit aufgerückt, in 5, 7, der Einführungsphase und 12 leer, nirgends die falsche                                                                |
+| Klassenleitungen aus der Datei                                                            | je Lauf 73 bis 84 von 103 Klassen mit dem Konto der genannten Lehrkraft, nie mit einem falschen; die übrigen leer oder von Hand eingetragen, zweimal noch die bisherige       |
+| Datei im Februar mit 33 bis 42 Klassenwechseln                                            | keine Klassenleitung verändert außer denen, die die Datei neu nennt; kein Schuljahreswechsel eingetragen                                                                      |
+| Versehen: Versetzung vor der Datei, die alte Datei nach der neuen, dieselbe Datei zweimal | nach der richtigen Datei derselbe Stand wie ohne das Versehen; nach der alten fehlen die von Hand eingetragenen Klassenleitungen                                              |
 
 Von Hand blieben je Wechsel die Haken bei 7 oder 8 Paaren, 1 bis 13 Namensgleiche unter „Vielleicht
-doppelt" und die leeren Klassenleitungen. Einmal kam ein längst Gegangener ohne Geburtsdatum dazu, der
-heißt wie ein Schüler: Er bleibt „nicht abgleichbar" und aktiv (§2), bis jemand das Datum nachträgt.
+doppelt" und die leeren Klassenleitungen: 43 ohne die Spalte, 8 bis 12 mit ihr. Einmal kam ein längst
+Gegangener ohne Geburtsdatum dazu, der heißt wie ein Schüler: Er bleibt „nicht abgleichbar" und aktiv
+(§2), bis jemand das Datum nachträgt.
 
 Vorschau und Import brauchten je höchstens 6 Sekunden. Der Arbeitsspeicher des Servers stieg dabei auf
 58 MB bei acht Spalten, 420 MB bei 10,3 MB und 560 MB bei einer Datei mit 5.600 Schülern und 19,5 MB.

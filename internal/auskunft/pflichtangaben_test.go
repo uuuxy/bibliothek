@@ -39,3 +39,11 @@ func TestDSGVOHerkunft_NenntDieUebernahme(t *testing.T) {
 		}
 	}
 }
+
+// Welche Klasse eine Lehrkraft leitet, trägt auch der LUSD-Import ein (internal/lusd/klassenleitungen.go).
+func TestDSGVOHerkunft_NenntDieKlassenleitungAusDerSchuelerliste(t *testing.T) {
+	va := dsgvoVerarbeitungsangabenKollegium(FristWerte{LesehistorieTage: 90, LernmittelTage: 730, KarenzTage: 90, ProtokollMonate: 24, AnliegenTage: 365})
+	if !strings.Contains(va.Herkunft, "welche Klasse die Person leitet, aus der Schülerliste des Schulverwaltungsprogramms") {
+		t.Errorf("die Herkunft der Klassenleitung fehlt: %q", va.Herkunft)
+	}
+}

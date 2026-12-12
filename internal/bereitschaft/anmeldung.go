@@ -40,7 +40,7 @@ func pruefeSelbstanmeldung(l Lage) Befund {
 	if l.SelbstanmeldeDomain == "" {
 		b.Stufe = StufeWarnung
 		b.Befund = "SELBSTANMELDUNG_DOMAIN ist leer. Lehrkräfte können sich nicht selbst anmelden."
-		b.Folge = "Eine Lehrkraft ohne Konto bekommt trotz richtigem Passwort „Anmeldung fehlgeschlagen“; jedes Kollegiums-Konto muss unter Benutzer & Rechte von Hand angelegt werden. Im Sammelversand an die Klassenleitungen braucht eine abweichende Adresse die volle Domain."
+		b.Folge = "Eine Lehrkraft ohne Konto bekommt trotz richtigem Passwort „Anmeldung fehlgeschlagen“; jedes Kollegiums-Konto muss unter Benutzer & Rechte von Hand angelegt werden. Im Sammelversand an die Klassenleitungen braucht eine abweichende Adresse die volle Domain, und der LUSD-Import trägt keine Klassenleitung ein."
 		b.Abhilfe = "Die Schul-Maildomain eintragen, etwa SELBSTANMELDUNG_DOMAIN=musterschule.example, damit neue Konten inaktiv entstehen und unter Benutzer & Rechte freigeschaltet werden"
 		return b
 	}

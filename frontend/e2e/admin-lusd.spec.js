@@ -1,16 +1,22 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, uniqueSuffix, einstellungsKategorie } from './helpers.js';
+import { uiLogin, uniqueSuffix, einstellungsKategorie, seedSQL } from './helpers.js';
 
 test('LUSD-Import: Preview und Ausführung', async ({ page }) => {
 	await uiLogin(page);
+
+	// Eine Lehrkraft mit Konto: Nennt die Datei sie, trägt der Import ihre Adresse ein. Die Domain ist
+	// SELBSTANMELDUNG_DOMAIN des Stacks; eine fremde nimmt der Import nicht.
+	const s = uniqueSuffix();
+	const leitung = `leitung-${s}@test.local`;
+	seedSQL(`INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv)
+		VALUES ('Lena', 'Leitung${s}', '${leitung}', 'kollegium', true);`);
 
 	// 1. Navigation zu Einstellungen -> LUSD & Versetzung
 	await page.goto('/einstellungen');
 	await einstellungsKategorie(page, 'LUSD & Versetzung').click();
 
 	// 2. CSV generieren (1 neuer Schüler)
-	const s = uniqueSuffix();
-	const csvContent = `lusd_id,vorname,nachname,klasse,geburtsdatum\nLUSD_NEW_${s},Neu_${s},Schueler_${s},05a,01.01.2015`;
+	const csvContent = `lusd_id,vorname,nachname,klasse,geburtsdatum,klassenleitung\nLUSD_NEW_${s},Neu_${s},Schueler_${s},05a,01.01.2015,"Leitung${s}, Lena"`;
 
 	// 3. Datei-Upload simulieren via FileChooser
 	const fileChooserPromise = page.waitForEvent('filechooser');
@@ -34,6 +40,11 @@ test('LUSD-Import: Preview und Ausführung', async ({ page }) => {
 	// Verifikation der Vorschau (Akkordeon)
 	await expect(page.getByText('Import abgeschlossen')).not.toBeVisible();
 	await expect(page.getByText(`Neu_${s}`)).toBeVisible();
+	const klassenleitungen = page
+		.locator('details')
+		.filter({ hasText: 'Laut LUSD neu oder geändert' });
+	await klassenleitungen.locator('summary').click();
+	await expect(klassenleitungen.getByRole('listitem')).toHaveText(`Lena Leitung${s}05a`);
 
 	// 5. Finalisieren
 	await page.getByRole('button', { name: 'Import finalisieren' }).click();
@@ -58,6 +69,8 @@ test('LUSD-Import: Preview und Ausführung', async ({ page }) => {
 
 	// 7. Erfolg verifizieren
 	await expect(erfolgsmeldung).toBeVisible();
+	await einstellungsKategorie(page, 'Klassenleitungen').click();
+	await expect(page.getByRole('row').filter({ hasText: leitung })).toContainText('05A');
 });
 
 // Schrottdatei-Pfad: falsche Header und Binärmüll dürfen keinen 500er

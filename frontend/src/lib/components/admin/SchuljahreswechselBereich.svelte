@@ -19,6 +19,8 @@
 	const darfEinstellen = $derived(hatRecht(authStore.currentUser, 'manage_school_settings'));
 	// Die Karenz der Abgänger, auf die die LUSD-Vorschau zeigt, steht unter „Datenschutz & Sitzung“.
 	const darfKarenz = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
+	// Findet der Import zu einer Lehrkraft kein Konto, trägt man sie unter „Klassenleitungen“ nach.
+	const darfZuordnen = $derived(hatRecht(authStore.currentUser, 'assign_class_teachers'));
 </script>
 
 {#if darfLusd || darfVersetzen || darfEinstellen}
@@ -26,7 +28,7 @@
 	     vom KategorieRahmen. -->
 	<div class="divide-y divide-outline-variant [&>*+*]:pt-8 [&>*+*]:mt-8">
 		{#if darfLusd}
-			<LusdImport {darfKarenz} />
+			<LusdImport {darfKarenz} {darfZuordnen} />
 		{/if}
 
 		{#if darfVersetzen}

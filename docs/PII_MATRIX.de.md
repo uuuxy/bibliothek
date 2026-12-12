@@ -25,7 +25,7 @@ Das Antwort-Gate prüft auch den Kopf: Eine Antwort ab Stufe 1
 muss `Cache-Control: no-store` tragen, damit der Browser sie nicht ablegt
 (`pruefeKeinAblegen`), ebenso eine Route der Stufe 0, deren Adresse eine
 Personenkennung trägt (`adresseTraegtPersonendaten`, zurzeit `GET /api/barcode`).
-Stand: 02.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
+Stand: 12.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
 stichprobenartig am laufenden System belegt; neue und geänderte Routen sind danach am Code
 nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 
@@ -87,7 +87,7 @@ ausschließlich hinter `view_students`/`disclose_student_data`.
 | `GET /api/klassen-mapping`                             | assign_class_teachers | 0     | Klasse + Lehrkraft-Mail (Personal)                                                                                                                                                                                                                                       |
 | `POST /api/klassen-mapping`                            | assign_class_teachers | 0     | nur Status                                                                                                                                                                                                                                                               |
 | `DELETE /api/klassen-mapping/{klasse}`                 | assign_class_teachers | 0     | 204 ohne Body                                                                                                                                                                                                                                                            |
-| `POST /api/lusd/preview`                               | import_students       | 2     | Diff: LUSD-ID, Name, Klassenwechsel                                                                                                                                                                                                                                      |
+| `POST /api/lusd/preview`                               | import_students       | 2     | Diff: LUSD-ID, Name, Klassenwechsel; dazu Name und Klasse der Klassenleitungen aus der Datei                                                                                                                                                                             |
 | `POST /api/lusd/import`                                | import_students       | 2     | dasselbe Diff nach Ausführung                                                                                                                                                                                                                                            |
 | `POST /api/students/promote`                           | promote_students      | 0     | nur Zähler + Konflikt-Klassennamen                                                                                                                                                                                                                                       |
 | `GET /api/abgaenger`                                   | view_graduates        | 2     | Name, Klasse, offene Ausleihen                                                                                                                                                                                                                                           |

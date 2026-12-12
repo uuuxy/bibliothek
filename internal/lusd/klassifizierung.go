@@ -30,6 +30,8 @@ type Zuordnung struct {
 	// klassenSprung sind Namenstreffer, deren Klassen mehr als einen Jahrgang auseinanderliegen
 	// (meldeKlassenSprung): Die Zeile wird Neuzugang, das Paar steht zur Entscheidung.
 	klassenSprung []paarKandidat
+	// klassenleitungen sind die Lehrkräfte, die die Datei nennt, mit ihren Konten.
+	klassenleitungen []genannteKlassenleitung
 }
 
 var fuehrendeNullen = regexp.MustCompile(`^0+(\d)`)
