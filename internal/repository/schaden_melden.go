@@ -184,11 +184,16 @@ func ladeSchadensAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldun
 		return a, ErrAusleiheOhneBuch
 	}
 	if a.schuelerID != nil {
-		var kollegium bool
+		var kollegium, anonymisiert bool
 		if err := tx.QueryRow(ctx,
-			`SELECT art <> 'schueler' FROM leser WHERE id = $1`, *a.schuelerID,
-		).Scan(&kollegium); err != nil {
+			`SELECT art <> 'schueler', anonymized_at IS NOT NULL FROM leser WHERE id = $1`, *a.schuelerID,
+		).Scan(&kollegium, &anonymisiert); err != nil {
 			return a, err
+		}
+		// Die Akte stand offen, als die Karenz des Ehemaligen endete. Eine Forderung an ihn könnte
+		// niemand zustellen, und unbezahlt hielte sie den Datensatz vor der Löschung fest.
+		if anonymisiert {
+			return a, ErrSchuldnerAnonymisiert
 		}
 		a.ohneForderung = a.ohneForderung || kollegium
 	}

@@ -157,6 +157,37 @@ func TestSchadenMelden_Normalfall(t *testing.T) {
 	}
 }
 
+// Endet die Karenz eines Ehemaligen, während seine Akte offen steht, entsteht keine Forderung mehr:
+// Niemand könnte sie ihm zustellen, und unbezahlt hielte sie den anonymisierten Datensatz fest.
+func TestSchadenMelden_AnonymisierterSchuldner(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+
+	exemplar := legeSignaturMitExemplarenAn(t, pool, "AnonymTest", 1)[0]
+	schueler := legeSchuelerAn(t, pool, "ANON-A", "Cora", "10a")
+	bearbeiter := legeBearbeiterAn(t, pool)
+	ausleihe := legeAusleiheAn(t, pool, exemplar, schueler, bearbeiter)
+	for _, sql := range []string{
+		`UPDATE ausleihen SET rueckgabe_am = now() - interval '200 days', ausgeliehen_am = now() - interval '230 days' WHERE schueler_id = $1`,
+		`UPDATE leser SET ist_abgaenger = true, abgaenger_seit = now() - interval '200 days' WHERE id = $1`,
+	} {
+		if _, err := pool.Exec(ctx, sql, schueler); err != nil {
+			t.Fatalf("Ehemaligen vorbereiten: %v", err)
+		}
+	}
+	if n, err := AnonymisiereSchueler(ctx, pool, 90); err != nil || n == 0 {
+		t.Fatalf("AnonymisiereSchueler = %d, %v, erwartet mindestens einen", n, err)
+	}
+
+	if _, _, err := NewSchadensAbfragen(pool).Melde(ctx, ausleihe, bearbeiter, "Wasserschaden", SchadensArtBeschaedigt, 500); !errors.Is(err, ErrSchuldnerAnonymisiert) {
+		t.Errorf("Melde = %v, erwartet ErrSchuldnerAnonymisiert", err)
+	}
+	if n := ausgesonderteZahl(t, pool, []string{exemplar}); n != 0 {
+		t.Errorf("%d Exemplare ausgesondert, erwartet 0: Die Meldung ist abgelehnt", n)
+	}
+}
+
 // Ein doppelt abgeschickter Klick auf „Schaden melden" mit derselben Ausleihe belastet den
 // Schüler nicht zweimal: Der zweite Aufruf liefert den vorhandenen Schadensfall, und es
 // entsteht genau einer. Die Sperre auf der Zeile der Ausleihe (FOR UPDATE) reiht auch zwei
