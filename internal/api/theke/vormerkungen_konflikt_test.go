@@ -45,6 +45,8 @@ func TestVormerkungAnlegen_ZweiteIstKonflikt(t *testing.T) {
 			"Für Ehemalige und Leser im Papierkorb lässt sich nichts vormerken"},
 		{"Exemplar frei", repository.ErrVormerkungExemplarFrei, http.StatusConflict,
 			"Ein Exemplar steht frei im Regal, bitte ausleihen statt vormerken"},
+		{"Titel inzwischen gelöscht", repository.ErrTitelNichtGefunden, http.StatusNotFound,
+			tuer.MeldungTitelNichtGefunden},
 		{"echte Störung", errors.New("connection reset by peer"), http.StatusInternalServerError,
 			"Fehler beim Erstellen der Vormerkung"},
 	}

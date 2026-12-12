@@ -201,27 +201,29 @@ func (a *VormerkungsAbfragen) LadeListe(ctx context.Context, titelID, schuelerID
 }
 
 // LegeAn legt eine Vormerkung an. Mit schuelerID prüft es erst den Schüler
-// (pruefeSchuelerFuerVormerkung); eine Vormerkung ohne Schüler ist davon nicht betroffen.
+// (pruefeSchuelerFuerVormerkung); eine Vormerkung ohne Schüler ist davon nicht betroffen. Fehlt der
+// Titel, weil ihn ein anderer Platz inzwischen gelöscht hat, ist das ErrTitelNichtGefunden.
+//
+// Geprüft wird unter den Sperren von Schüler, Titel und Exemplaren: Eine Rückgabe im selben
+// Augenblick sähe die Vormerkung sonst nicht, und der Schüler wartete auf ein Buch, das im Regal
+// steht.
 func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuelerID string) (string, error) {
+	tx, err := a.db.Begin(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer db.Verwerfe(ctx, tx)
 	if schuelerID != "" {
-		if err := a.pruefeSchuelerFuerVormerkung(ctx, titelID, schuelerID); err != nil {
+		if err := pruefeSchuelerFuerVormerkung(ctx, tx, titelID, schuelerID); err != nil {
 			return "", err
 		}
 	}
-
-	// Frei heißt verfügbar wie im Katalog: im Bestand, ausleihbar, nicht verliehen, nicht im
-	// Abholfach. Ein bestelltes oder ganz verliehenes Buch lässt sich vormerken.
-	var frei int
-	if err := a.db.QueryRow(ctx, `SELECT `+SQLBestandVerfuegbar+` FROM buecher_titel b WHERE b.id = $1`,
-		titelID).Scan(&frei); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+	if err := pruefeTitelFuerVormerkung(ctx, tx, titelID); err != nil {
 		return "", err
-	}
-	if frei > 0 {
-		return "", ErrVormerkungExemplarFrei
 	}
 
 	var id string
-	err := a.db.QueryRow(ctx, `
+	err = tx.QueryRow(ctx, `
 		INSERT INTO vormerkungen (titel_id, notiz, schueler_id)
 		VALUES ($1, NULLIF($2, ''), NULLIF($3, '')::uuid)
 		RETURNING id
@@ -234,7 +236,37 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "vormerkungen_titel_id_schueler_id_key" {
 		return "", ErrVormerkungBereitsVorhanden
 	}
-	return id, err
+	if err != nil {
+		return "", err
+	}
+	return id, tx.Commit(ctx)
+}
+
+// pruefeTitelFuerVormerkung lehnt einen Titel ab, den es nicht gibt (ErrTitelNichtGefunden) oder
+// von dem ein Exemplar frei ist (ErrVormerkungExemplarFrei). Frei heißt verfügbar wie im Katalog:
+// im Bestand, ausleihbar, nicht verliehen, nicht im Abholfach. Ein bestelltes oder ganz
+// verliehenes Buch lässt sich vormerken. Erst der Titel, dann die Exemplare: wie beim Löschen.
+func pruefeTitelFuerVormerkung(ctx context.Context, tx pgx.Tx, titelID string) error {
+	var gefunden string
+	err := tx.QueryRow(ctx, `SELECT id::text FROM buecher_titel WHERE id = $1 FOR KEY SHARE`, titelID).Scan(&gefunden)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrTitelNichtGefunden
+	}
+	if err != nil {
+		return err
+	}
+	if err := sperreExemplareDerTitel(ctx, tx, []string{titelID}); err != nil {
+		return err
+	}
+	var frei int
+	if err := tx.QueryRow(ctx, `SELECT `+SQLBestandVerfuegbar+` FROM buecher_titel b WHERE b.id = $1`,
+		titelID).Scan(&frei); err != nil {
+		return err
+	}
+	if frei > 0 {
+		return ErrVormerkungExemplarFrei
+	}
+	return nil
 }
 
 // pruefeSchuelerFuerVormerkung lehnt ab, für wen nicht vorgemerkt wird: eine Kennung, die keinem
@@ -245,11 +277,14 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 // Gegen die Sicht schueler, mit Absicht: Es ist dieselbe Frage, die die Warteschlange beim Bedienen
 // stellt. Aktiv heißt wie in der Liste „Aktive Schüler“, aus der die Oberfläche anbietet, und nicht
 // anonymisiert.
-func (a *VormerkungsAbfragen) pruefeSchuelerFuerVormerkung(ctx context.Context, titelID, schuelerID string) error {
+//
+// Die Zeile bleibt bis zum Ende der Transaktion gesperrt: Der LUSD-Import, der den Schüler eben zum
+// Ehemaligen macht, hat dessen Vormerkungen schon gelöscht und fände eine neue nicht mehr.
+func pruefeSchuelerFuerVormerkung(ctx context.Context, tx pgx.Tx, titelID, schuelerID string) error {
 	var aktiv bool
-	err := a.db.QueryRow(ctx, `
+	err := tx.QueryRow(ctx, `
 		SELECT deleted_at IS NULL AND COALESCE(ist_abgaenger, false) = false AND anonymized_at IS NULL
-		FROM schueler WHERE id = $1`, schuelerID).Scan(&aktiv)
+		FROM schueler WHERE id = $1 FOR SHARE`, schuelerID).Scan(&aktiv)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrVormerkungNurFuerSchueler
 	}
@@ -261,7 +296,7 @@ func (a *VormerkungsAbfragen) pruefeSchuelerFuerVormerkung(ctx context.Context, 
 	}
 
 	var bereitsAusgeliehen bool
-	if err := a.db.QueryRow(ctx, `
+	if err := tx.QueryRow(ctx, `
 		SELECT EXISTS (
 			SELECT 1
 			FROM ausleihen a

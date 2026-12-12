@@ -141,6 +141,7 @@ Vorname, Nachname, Ausweisnummer und Klasse lehnt die Tür leer mit 400 ab
 | Invariante                                         | Durchsetzung               | Fundstelle                                |
 | -------------------------------------------------- | -------------------------- | ----------------------------------------- |
 | Ein Schüler merkt einen Titel höchstens einmal vor | 🟢 UNIQUE                  | `vormerkungen (titel_id, schueler_id)`    |
+| Vorgemerkt wird nur ein Titel, den es gibt und von dem kein Exemplar frei ist, für einen aktiven Schüler; auch wenn im selben Augenblick das Buch zurückkommt, der LUSD-Import den Schüler zum Ehemaligen macht oder ein anderer Platz den Titel löscht | 🟡 `LegeAn` prüft und schreibt in einer Transaktion unter den Sperren von Schüler, Titel und Exemplaren; PG-Test je Fall mit zwei Transaktionen, vor dem Bau rot | `internal/repository/vormerkung.go`, `internal/repository/vormerkung_anlegen_zugleich_pg_test.go` |
 | **[G2]** Status ∈ {`wartend`, `abholbereit`}       | 🟢 `chk_vormerkung_status` | `migrations/040`                          |
 | Bereitgestelltes Exemplar existiert                | 🟢 FK ON DELETE SET NULL   | `vormerkungen.bereitgestellt_exemplar_id` |
 | Ins Abholfach kommt nur ein ausleihbares Exemplar, auch wenn es verliehen gesperrt wurde und so zurückkommt; die Vormerkung wartet dann weiter | 🟢 Rückgabe liest den Stand unter der Zeilensperre (`bedieneVormerkung`), Nachrücken in der Bedingung (`bedieneNaechstenWartenden`) | `internal/service/rueckgabe_gesperrt_pg_test.go` |
