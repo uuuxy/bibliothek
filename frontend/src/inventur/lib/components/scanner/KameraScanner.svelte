@@ -78,7 +78,7 @@
 			onStatusChange('Kamera aktiv. Barcode scannen.');
 
 			// Scan-Schleife starten
-			scanLoop();
+			scanLoop(meiner);
 		} catch (error) {
 			if (meiner !== lauf) return;
 			console.error('Kamerafehler:', error);
@@ -89,18 +89,21 @@
 		}
 	}
 
-	function scanLoop() {
-		if (!scanning || !videoEl || !erkenner) return;
+	/** Endet mit ihrem Lauf: Auch ein Bild, das beim Halt in der Erkennung steckt, bucht nichts mehr.
+	 * @param {number} meiner */
+	function scanLoop(meiner) {
+		if (meiner !== lauf || !videoEl || !erkenner) return;
 
 		animFrameId = requestAnimationFrame(async () => {
-			if (!scanning || !videoEl || videoEl.readyState < 2) {
+			if (!videoEl || videoEl.readyState < 2) {
 				// Video noch nicht bereit, nächsten Frame abwarten
-				scanLoop();
+				scanLoop(meiner);
 				return;
 			}
 
 			try {
 				const barcodes = await erkenner.detect(videoEl);
+				if (meiner !== lauf) return;
 				fehlerInFolge = 0;
 				if (barcodes && barcodes.length > 0) {
 					const code = barcodes[0].rawValue;
@@ -114,6 +117,7 @@
 					}
 				}
 			} catch (fehler) {
+				if (meiner !== lauf) return;
 				// Ein einzelnes misslungenes Bild ist belanglos. Scheitert jedes Bild, arbeitet
 				// die Erkennung nicht, und das sähe aus wie „Kamera läuft, findet nur nichts":
 				// Nach drei Bildern in Folge wird der Grund gemeldet; danach wird weiter
@@ -126,9 +130,7 @@
 			}
 
 			// Nächsten Frame nach kurzer Pause analysieren (~15fps)
-			if (scanning) {
-				setTimeout(() => scanLoop(), 66);
-			}
+			setTimeout(() => scanLoop(meiner), 66);
 		});
 	}
 
