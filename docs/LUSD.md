@@ -167,9 +167,9 @@ Wer in der Datei fehlt und keine Handanlage ist (§2), zählt zu den Ehemaligen:
 | nichts offen, Karenz = 0                 | sofort anonymisiert, in derselben Form wie im nächtlichen Job (`repository.sqlAnonymisierung`)                    |
 
 Der Grund nennt keinen Zustand, der sich ändert: „wegen offener Vorgänge" stünde nach der letzten
-Rückgabe falsch in der Akte. Nur wer wieder im Export steht und aus der Zeit als Ehemaliger noch
-etwas offen hat, bleibt mit dem Grund „Automatisierte Ehemaligen-Sperre wegen offener Vorgänge"
-gesperrt, bis ein Abgleich nichts Offenes mehr findet.
+Rückgabe falsch in der Akte. Wer wieder im Export steht, ist kein Ehemaliger mehr, und die
+automatische Sperre fällt, auch wenn noch ein Buch oder eine Forderung offen ist: Dafür gelten dann
+dieselben Regeln wie für jeden anderen Schüler. Eine Sperre von Hand bleibt.
 
 Die **Karenzzeit** steht in _Einstellungen → Datenschutz & Sitzung → Karenzzeit für Ehemalige_
 (Vorgabe **90 Tage**, Schlüssel `abgaenger_karenz_tage`). Ihre Uhr läuft ab dem späteren
@@ -222,8 +222,8 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
   ein **aktiver** Datensatz schlägt dabei einen Ehemaligen (der Ehemalige ist der Stand, den
   die LUSD nicht mehr kennt — etwa wenn das umbenannte Kind von Hand neu angelegt wurde
   und der alte Datensatz wegen des Ausweises bleibt); leere Felder füllt der andere.
-- Das Ziel ist danach aktiv; eine automatische Ehemaligen-Sperre fällt, sofern nichts offen
-  ist (sonst „Sperre wegen offener Vorgänge"). Waren beide Ehemalige, bleibt das Ziel ein
+- Das Ziel ist danach aktiv, und eine automatische Ehemaligen-Sperre fällt, auch mit offenen
+  Büchern oder Forderungen. Waren beide Ehemalige, bleibt das Ziel ein
   Ehemaliger, mit dem Abgangsjahr des führenden Datensatzes, dem früheren Abgang und seiner
   Sperre: Sonst fiele die Person aus Anonymisierung und Löschung. Eine **manuelle Sperre bleibt — auf beiden
   Seiten:** War die Quelle manuell gesperrt (Ausweis gestohlen, Hausverbot), trägt das

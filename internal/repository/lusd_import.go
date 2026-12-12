@@ -111,13 +111,11 @@ type LUSDAktualisierung struct {
 // Export ohne Adressspalten löscht also keine Adressen. Mit einer anderen Klasse kommt das
 // voraussichtliche Abgangsjahr neu aus AbgaengerJahr.
 //
-// Wer wieder im Export steht, ist kein Abgänger mehr: Der Name kommt immer aus dem Export, und
-// der Abgänger-Stand wird zurückgesetzt. Ein anonymisierter Abgänger wird entsperrt, er hatte
-// keine offenen Vorgänge. Eine automatische Sperre fällt, wenn weder eine Ausleihe noch ein
-// unbezahlter Schaden offen ist; sonst bleibt sie mit dem Grund AbgaengerSperrgrundOffen, an
-// dessen Präfix spätere Wege die Automatik erkennen. Eine Sperre aus anderem Grund bleibt
-// unberührt. Die CASE-Ausdrücke lesen die alten Werte der Zeile, weil Postgres die rechte
-// Seite vor der Zuweisung auswertet.
+// Wer wieder im Export steht, ist kein Abgänger mehr: Der Name kommt immer aus dem Export, der
+// Abgänger-Stand wird zurückgesetzt, und die automatische Sperre fällt, auch mit offenen Büchern
+// oder einer Forderung. Dafür gelten dann dieselben Regeln wie für jeden anderen Schüler. Eine
+// Sperre aus anderem Grund bleibt unberührt. Die CASE-Ausdrücke lesen die alten Werte der Zeile,
+// weil Postgres die rechte Seite vor der Zuweisung auswertet.
 //
 // Die Verbindung bleibt bis zum Close vom Batch belegt; der Aufrufer nutzt die Transaktion
 // danach weiter. Close steht deshalb vor jedem Rückweg, und sein Fehler wird gemeldet: Er
@@ -152,22 +150,12 @@ func AendereLUSDBestand(ctx context.Context, tx pgx.Tx, zeilen []LUSDAktualisier
 			ist_abgaenger = false,
 			abgaenger_seit = NULL,
 			ist_gesperrt = CASE
-				WHEN anonymized_at IS NOT NULL THEN false
-				WHEN `+sqlAbgaengerSperreAutomatisch+`
-				     AND NOT EXISTS (SELECT 1 FROM ausleihen WHERE schueler_id = $9 AND rueckgabe_am IS NULL)
-				     AND NOT EXISTS (SELECT 1 FROM schadensfaelle WHERE schueler_id = $9 AND ist_bezahlt = false)
-				THEN false
+				WHEN anonymized_at IS NOT NULL OR `+sqlAbgaengerSperreAutomatisch+` THEN false
 				ELSE ist_gesperrt END,
 			-- block_reason konsistent zu ist_gesperrt setzen: chk_schueler_block_reason
 			-- verlangt einen Grund nur solange ist_gesperrt = true.
 			block_reason = CASE
-				WHEN anonymized_at IS NOT NULL THEN NULL
-				WHEN `+sqlAbgaengerSperreAutomatisch+`
-				     AND NOT EXISTS (SELECT 1 FROM ausleihen WHERE schueler_id = $9 AND rueckgabe_am IS NULL)
-				     AND NOT EXISTS (SELECT 1 FROM schadensfaelle WHERE schueler_id = $9 AND ist_bezahlt = false)
-				THEN NULL
-				WHEN `+sqlAbgaengerSperreAutomatisch+`
-				THEN '`+AbgaengerSperrgrundOffen+`'
+				WHEN anonymized_at IS NOT NULL OR `+sqlAbgaengerSperreAutomatisch+` THEN NULL
 				ELSE block_reason END,
 			aktualisiert_am = NOW()
 		WHERE id = $9`,

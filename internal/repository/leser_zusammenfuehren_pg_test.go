@@ -72,8 +72,8 @@ func TestZusammenfuehren_QuelleGehtImZielAuf(t *testing.T) {
 	if vorname != "Neu" || !lusd.IstKlasseGleich(klasse, "08A") || strasse != "Neuweg" {
 		t.Errorf("Stammdaten nicht von der LUSD-frischen Seite: vorname=%q klasse=%q strasse=%q", vorname, klasse, strasse)
 	}
-	// Kein Abgänger mehr; die Sperre bleibt wegen der offenen Ausleihe — mit sachlichem Grund.
-	if abg || seit || !gesperrt || grund != repository.AbgaengerSperrgrundOffen {
+	// Kein Abgänger mehr, und die automatische Sperre fällt auch mit der offenen Ausleihe.
+	if abg || seit || gesperrt || grund != "" {
 		t.Errorf("Status falsch: abg=%v seit=%v gesperrt=%v grund=%q", abg, seit, gesperrt, grund)
 	}
 	if n := zfZaehle(t, pool, `SELECT count(*) FROM ausleihen WHERE schueler_id = $1 AND rueckgabe_am IS NULL`, ziel); n != 1 {

@@ -81,19 +81,13 @@ func TestLUSDImport_ReturningBlockedAbgaenger(t *testing.T) {
 		}
 	})
 
-	t.Run("Rückkehrer mit offener Ausleihe bleibt gesperrt, Grund umbenannt", func(t *testing.T) {
+	// Mit offenen Büchern fällt die automatische Sperre ebenso: Wer wieder im Export steht, ist an
+	// der Schule, und für seine Bücher gelten dieselben Fristen wie für alle.
+	t.Run("Rückkehrer mit offener Ausleihe ist frei und behält sie", func(t *testing.T) {
 		testdaten.LeereBestandsdaten(t, pool)
 		ctx := context.Background()
 		id := legeGesperrtenAbgaengerAn(t, pool, "OLD-2", "L-DEBT")
-
-		// Noch offene Ausleihe des Rückkehrers.
-		titelID := testdaten.LegeTitelAn(t, pool, "Schuldbuch")
-		exID := testdaten.LegeExemplarAn(t, pool, titelID, "EX-DEBT", true, "")
-		if _, err := pool.Exec(ctx,
-			`INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
-			 VALUES ($1, $2, now() + interval '14 days')`, exID, id); err != nil {
-			t.Fatalf("offene Ausleihe anlegen: %v", err)
-		}
+		testdaten.LegeOffeneAusleiheAn(t, pool, id, "DEBT")
 
 		s := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 		if _, err := s.berechneLUSDAenderungen(ctx, []lusd.Zeile{
@@ -103,49 +97,16 @@ func TestLUSDImport_ReturningBlockedAbgaenger(t *testing.T) {
 		}
 
 		gesperrt, abgaenger, reason, _ := testdaten.LadeSchuelerStatus(t, pool, id)
-		if !gesperrt {
-			t.Error("Rückkehrer mit offener Ausleihe muss gesperrt bleiben")
+		if gesperrt || abgaenger || reason != nil {
+			t.Errorf("Rückkehrer: gesperrt=%v abgaenger=%v Grund=%v, erwartet aktiv und frei", gesperrt, abgaenger, reason)
 		}
-		if abgaenger {
-			t.Error("ist_abgaenger muss dennoch zurückgesetzt sein (wieder aktiv)")
-		}
-		// Der Grund sagt jetzt „offene Vorgänge", trägt aber weiter das Präfix der
-		// Automatik — sonst erkennt kein späterer Weg die Sperre als automatisch wieder.
-		if reason == nil || *reason != "Automatisierte Ehemaligen-Sperre wegen offener Vorgänge" {
-			t.Errorf("Grund muss „offene Vorgänge“ nennen UND das Automatik-Präfix tragen, war %v", reason)
-		}
-	})
-
-	// Der Rückweg am Ergebnis: Hieße der umbenannte Grund „Sperre wegen offener Vorgänge", ohne
-	// das Präfix der Automatik, höbe nach der Rückgabe nichts die Sperre mehr auf; der nächste
-	// Import hielte sie für eine manuelle und ließe sie stehen. Ein aktiver Schüler bliebe
-	// dauerhaft gesperrt, und die Oberfläche kann ist_gesperrt ohne manuelle Sperre nicht
-	// aufheben.
-	t.Run("Rückkehrer: nach der Rückgabe hebt der nächste Import die Sperre auf", func(t *testing.T) {
-		testdaten.LeereBestandsdaten(t, pool)
-		ctx := context.Background()
-		id := legeGesperrtenAbgaengerAn(t, pool, "OLD-3", "L-DEBT3")
-		titelID := testdaten.LegeTitelAn(t, pool, "Schuldbuch-3")
-		exID := testdaten.LegeExemplarAn(t, pool, titelID, "EX-DEBT3", true, "")
-		if _, err := pool.Exec(ctx,
-			`INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
-			 VALUES ($1, $2, now() + interval '14 days')`, exID, id); err != nil {
-			t.Fatalf("offene Ausleihe anlegen: %v", err)
-		}
-		s := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-		zeile := []lusd.Zeile{{LUSDID: "L-DEBT3", Vorname: "Max", Nachname: "Muster", Klasse: "E1"}}
-		if _, err := s.berechneLUSDAenderungen(ctx, zeile, true, true); err != nil {
-			t.Fatalf("erster Import: %v", err)
-		}
-		if _, err := pool.Exec(ctx, `UPDATE ausleihen SET rueckgabe_am = now() WHERE schueler_id = $1`, id); err != nil {
+		var offen int
+		if err := pool.QueryRow(ctx,
+			`SELECT count(*) FROM ausleihen WHERE schueler_id = $1 AND rueckgabe_am IS NULL`, id).Scan(&offen); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := s.berechneLUSDAenderungen(ctx, zeile, true, true); err != nil {
-			t.Fatalf("zweiter Import: %v", err)
-		}
-		gesperrt, _, reason, _ := testdaten.LadeSchuelerStatus(t, pool, id)
-		if gesperrt || reason != nil {
-			t.Errorf("nach der Rückgabe noch gesperrt (Grund %v) — die Sperre wird nie mehr aufgehoben", reason)
+		if offen != 1 {
+			t.Errorf("offene Ausleihen = %d, erwartet weiterhin 1", offen)
 		}
 	})
 }
