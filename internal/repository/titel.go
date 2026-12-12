@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -74,6 +75,17 @@ func leseTitelMitZusatz(row scanner, zusatz ...any) (*Titel, error) {
 		return nil, err
 	}
 	return &t, nil
+}
+
+// SperreTitel hält die genannten Titel bis zum Ende der Transaktion fest, nach Kennung wie das
+// Löschen (leseTitelFuersProtokoll). Löscht ein anderer Platz gerade einen davon, wartet die
+// Bestellung hier und findet ihn danach beim Laden nicht mehr; ohne die Sperre scheiterte erst das
+// Anlegen der Exemplare am Fremdschlüssel.
+func (a *KatalogAbfragen) SperreTitel(ctx context.Context, tx pgx.Tx, ids []string) error {
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM buecher_titel WHERE id = ANY($1::uuid[]) ORDER BY id FOR KEY SHARE`, ids); err != nil {
+		return fmt.Errorf("titel sperren: %w", err)
+	}
+	return nil
 }
 
 // LadeTitel liest Titel, Autor, ISBN, Verlag und Signatur eines Titels in der Transaktion des

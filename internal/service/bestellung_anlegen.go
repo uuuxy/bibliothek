@@ -122,25 +122,6 @@ type positionsErgebnis struct {
 	betrag          betrag.Cent
 }
 
-// nimmAusWarenkorb nimmt die bestellten Titel aus dem Warenkorb der Bücherei, in der Transaktion der
-// Bestellung: Scheitert sie, bleiben sie liegen. Fehlt einer, hat ihn ein anderer Platz bestellt
-// oder herausgenommen; seine Bestellung wartet bis zum Commit, dann fehlen die Zeilen. So wird
-// keine Zeile zweimal bestellt.
-func nimmAusWarenkorb(ctx context.Context, tx pgx.Tx, positionen []BestellAuftragPosition) error {
-	titelIDs := make([]string, 0, len(positionen))
-	for _, position := range positionen {
-		titelIDs = append(titelIDs, position.TitelID)
-	}
-	genommen, err := repository.LoescheAusWarenkorb(ctx, tx, titelIDs...)
-	if err != nil {
-		return err
-	}
-	if genommen < int64(len(titelIDs)) {
-		return ErrNichtImWarenkorb
-	}
-	return nil
-}
-
 // LegeAn legt die Bestellung in einer Transaktion an und reserviert ihre Barcodes.
 func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*BestellErgebnis, error) {
 	// Topf, Mengen und Preise werden vor jedem Datenbankzugriff geprüft, damit keine Barcodes
@@ -239,6 +220,9 @@ type bestellPosten struct {
 // Etiketten und Summen der Bestellung.
 func (d *BestellDienst) verarbeitePositionen(ctx context.Context, tx pgx.Tx, auftrag BestellAuftrag, lieferant *repository.Lieferant) (bestellPosten, error) {
 	posten := bestellPosten{etiketten: make([]BestellEtikett, 0), bestellteTitel: make([]BestellterTitel, 0)}
+	if err := d.katalogAbfragen.SperreTitel(ctx, tx, titelDerPositionen(auftrag.Positionen)); err != nil {
+		return bestellPosten{}, err
+	}
 	for i, position := range auftrag.Positionen {
 		erg, err := d.verarbeitePosition(ctx, tx, position, lieferant)
 		if err != nil {
