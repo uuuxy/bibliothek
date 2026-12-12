@@ -683,7 +683,8 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   (`AdminBuchAktionen`, `AbgangsjahrFeld`, `Lieferanten`).
 - Wartet ein Klick erst und sendet oder fragt dann, gilt `nochOffen()` auch davor: Sonst legt
   „Speichern“ nach „Verwerfen“ den Titel doch an (`BuchFormular`), und „Titel öffnen?“ steht über der
-  nächsten Maske (`buch_vorhanden.js`). Nach einem `await` zeigt eine Prop womöglich schon auf den
+  nächsten Maske (`buch_vorhanden.js`). Steht gerade eine Rückfrage offen, gilt ihre Antwort, und
+  gesendet wird nichts (`AdminBuchAktionen`). Nach einem `await` zeigt eine Prop womöglich schon auf den
   nächsten Datensatz oder auf `null`, auch im abgebauten Bauteil: Ein Bauteil, das zu einem Datensatz
   gehört, hält ihn im Aufbau fest (`untrack(() => angabe)` in `TrefferPruefung`, `BuchakteExemplare`).
   Was jemand lesen muss, steht in einem Speicher mit dem Dialog in `App.svelte`, nicht im Zustand der

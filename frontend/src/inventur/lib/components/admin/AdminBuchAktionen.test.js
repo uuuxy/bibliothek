@@ -6,6 +6,7 @@ vi.mock('../../../../lib/apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn()
 }));
 vi.mock('../../../../lib/stores/bestaetigung.svelte.js', () => ({
+	bestaetigungStore: { anfrage: null },
 	bestaetigen: vi.fn(),
 	fragen: vi.fn(),
 	loeschenMitGrund: vi.fn()
