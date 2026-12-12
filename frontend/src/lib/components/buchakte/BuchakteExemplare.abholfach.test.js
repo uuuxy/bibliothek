@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import BuchakteExemplare from './BuchakteExemplare.svelte';
+import AbholfachDialog from '../ui/AbholfachDialog.svelte';
+import { abholfachStore } from '../../stores/abholfach.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { apiClient } from '../../apiFetch.js';
 
@@ -16,11 +18,13 @@ vi.mock('../../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
 
 const titel = { id: 't-1', title: 'Sternenfahrt', author: 'Anna Autorin' };
 
-/** @param {object} antwort @param {object} [exemplar] */
+/** @param {object} antwort auch als Promise @param {object} [exemplar] */
 async function speichereStatus(antwort, exemplar = {}) {
 	vi.mocked(apiClient.put).mockResolvedValue(
 		/** @type {any} */ ({ ok: true, json: async () => antwort })
 	);
+	// Der Dialog hängt in App.svelte, neben der Akte.
+	render(AbholfachDialog);
 	const ladeAlles = vi.fn();
 	const exemplare = [
 		{
@@ -38,6 +42,7 @@ async function speichereStatus(antwort, exemplar = {}) {
 }
 
 beforeEach(() => {
+	abholfachStore.verwirf();
 	authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
 	vi.mocked(apiClient.put).mockReset();
 });
@@ -50,6 +55,18 @@ describe('Buchakte: Exemplar für einen Wartenden', () => {
 		expect(fenster.textContent).toContain('Sternenfahrt');
 		expect(fenster.textContent).toContain('B-40025 · für Nora Eiche, 07A');
 		expect(ladeAlles).toHaveBeenCalledWith('t-1');
+	});
+
+	it('zeigt das Fenster auch, wenn die Akte inzwischen zu ist', async () => {
+		/** @type {(antwort: object) => void} */
+		let gib = () => {};
+		const { screen } = await speichereStatus(new Promise((ja) => (gib = ja)));
+		screen.unmount();
+
+		gib({ abholfach_fuer: 'Nora Eiche, 07A' });
+
+		const fenster = await screen.findByRole('dialog', { name: 'Ins Abholfach legen' });
+		expect(fenster.textContent).toContain('B-40025 · für Nora Eiche, 07A');
 	});
 
 	it('zeigt kein Fenster, wenn niemand wartet', async () => {

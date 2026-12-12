@@ -60,7 +60,8 @@
 
 	/** @param {any[]} receivedItems */
 	async function beiWareneingang(receivedItems) {
-		gewaehlt = 'bestellungen';
+		// Wer während des Einbuchens einen anderen Reiter geöffnet hat, bleibt dort.
+		if (gewaehlt === 'wareneingang') gewaehlt = 'bestellungen';
 		await bestellStore.loadIncomingShipments();
 		bestellStore.loadRecommendations();
 		// Zaehlt das Badge am Druck-Center neu: Frisch eingebuchte Exemplare tragen noch

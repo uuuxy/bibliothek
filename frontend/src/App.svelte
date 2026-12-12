@@ -18,6 +18,7 @@
 	import Anwendungsrahmen from './lib/components/layout/Anwendungsrahmen.svelte';
 	import OfflineAnzeige from './lib/components/layout/OfflineAnzeige.svelte';
 	import SnackbarAnzeige from './lib/components/layout/SnackbarAnzeige.svelte';
+	import AbholfachDialog from './lib/components/ui/AbholfachDialog.svelte';
 	import BestaetigungsDialog from './lib/components/ui/BestaetigungsDialog.svelte';
 	import ThekenDaten from './lib/components/layout/ThekenDaten.svelte';
 	import { initTooltips } from './lib/actions/tooltip.js';
@@ -126,11 +127,12 @@
 			{/if}
 		{/if}
 	{/if}
-	<!-- Meldungen und eine offene Rückfrage nennen Namen und Titel: Hinter der Sperre sind
-	     sie nicht zu sehen. Die Rückfrage bleibt gestellt und steht nach dem Aufschließen
-	     wieder da. -->
+	<!-- Meldungen, der Hinweis aufs Abholfach und eine offene Rückfrage nennen Namen und Titel:
+	     Hinter der Sperre sind sie nicht zu sehen. Hinweis und Rückfrage stehen nach dem
+	     Aufschließen wieder da. -->
 	{#if !leerlaufSperre.gesperrt}
 		<SnackbarAnzeige />
+		<AbholfachDialog />
 		<BestaetigungsDialog />
 	{/if}
 </div>

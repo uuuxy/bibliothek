@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiGet: vi.fn(async () => []),
+	apiPost: vi.fn(),
 	apiFetch: vi.fn(async () => ({ ok: true, json: async () => ({}) }))
 }));
 
-import { apiGet } from '../../apiFetch.js';
+import { apiGet, apiPost } from '../../apiFetch.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
@@ -65,5 +67,36 @@ describe('Bestellwesen: keine Zahl am Wareneingang', () => {
 			bestellStore.incomingShipments = [];
 			uiStore.pendingReservierungen = 0;
 		}
+	});
+});
+
+// Nach dem Einbuchen zeigt das Bestellwesen den Reiter „Bestellungen“. Das Buchen einer Lieferung
+// dauert; wer inzwischen einen anderen Reiter geöffnet hat, bleibt dort.
+describe('Bestellwesen: nach dem Einbuchen', () => {
+	it.each([
+		['Wareneingang', 'Bestellungen'],
+		['Bestellhistorie', 'Bestellhistorie']
+	])('im Reiter „%s“ steht danach „%s“', async (offen, danach) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		const position = { titel_id: 't1', titel: 'Momo', menge: 1, exemplar_ids: ['e1'] };
+		const zulauf = [{ id: 'l1', supplierName: 'Händler', date: '30.09.2026', items: [position] }];
+		vi.mocked(apiGet).mockImplementation(async (url) =>
+			url === '/api/bestellungen/zulauf' ? zulauf : []
+		);
+		let gib = () => {};
+		vi.mocked(apiPost).mockImplementation(
+			() => new Promise((ja) => (gib = () => ja({ received_items: [{ barcode_id: 'B-1' }] })))
+		);
+		render(Bestellwesen);
+		await fireEvent.click(await screen.findByRole('tab', { name: 'Wareneingang' }));
+		await fireEvent.click(await screen.findByRole('checkbox', { name: 'Momo auswählen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
+		await fireEvent.click(screen.getByRole('tab', { name: offen }));
+
+		gib();
+		await waitFor(() => expect(snackbars.toasts.at(-1)?.message).toMatch(/^Eingebucht/));
+
+		expect(screen.getByRole('tab', { name: danach }).ariaSelected).toBe('true');
+		for (const toast of [...snackbars.toasts]) snackbars.removeToast(toast.id);
 	});
 });
