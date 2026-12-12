@@ -123,7 +123,6 @@ describe('TitelVerwaltung: „Verwerfen“, während „Speichern“ auf die ISB
 		);
 		await klicke('Speichern');
 		expect(gesendet(), 'wartet noch').toEqual([]);
-		await schliesse();
 	}
 	const antworte = async () => {
 		gib(serverAntwort(200, { title: 'Drachenreiter' }));
@@ -132,12 +131,47 @@ describe('TitelVerwaltung: „Verwerfen“, während „Speichern“ auf die ISB
 
 	it('der verworfene Titel wird nicht angelegt', async () => {
 		await speichernWartet();
+		await schliesse();
 		await antworte();
 		expect(gesendet()).toEqual([]);
 	});
 
+	// Die Maske blendet im Browser aus und lebt so lange noch; die Attrappe in vitest.setup.js
+	// meldet jede Bewegung sofort als beendet.
+	it('auch nicht, während die Maske ausblendet', async () => {
+		await speichernWartet();
+		const bewegung = vi.spyOn(Element.prototype, 'animate').mockImplementation((_bilder, dauer) => {
+			const animation = /** @type {any} */ ({ onfinish: null, cancel: () => {}, currentTime: 0 });
+			const ms = typeof dauer === 'object' ? Number(dauer.duration) : 0;
+			setTimeout(() => animation.onfinish?.(), ms);
+			return animation;
+		});
+		try {
+			await klicke('Schließen');
+			bestaetigungStore.antworten(true);
+			await antworte();
+			expect(feld('buch-titel'), 'die Maske blendet noch aus').not.toBeNull();
+			expect(gesendet()).toEqual([]);
+		} finally {
+			bewegung.mockRestore();
+		}
+	});
+
+	it('steht die Frage noch da, gilt ihre Antwort: „Bleiben“ lässt die Maske, wie sie ist', async () => {
+		await speichernWartet();
+		await klicke('Schließen');
+		await antworte();
+		expect(gesendet(), 'gespeichert, bevor jemand geantwortet hat').toEqual([]);
+		bestaetigungStore.antworten(false);
+		expect(feld('buch-titel')?.value).toBe('Drachenreiter');
+
+		await klicke('Speichern');
+		await waitFor(() => expect(gesendet()).toEqual(['POST /api/books']));
+	});
+
 	it('der inzwischen geöffnete Titel wird nicht gespeichert und bleibt offen', async () => {
 		await speichernWartet();
+		await schliesse();
 		await oeffne('Deutsch 9');
 		await tippe('buch-titel', 'Deutsch 9 ne');
 		await antworte();

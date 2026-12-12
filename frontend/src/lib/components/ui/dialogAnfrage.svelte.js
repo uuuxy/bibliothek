@@ -7,7 +7,8 @@ import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
  * nicht mehr der Dialog, sondern die Snackbar (Material 3, Snackbar: „Snackbars inform users
  * of a process that an app has performed").
  *
- * Im Aufbau des Bauteils aufrufen; `offen` liest die Prop, die den Dialog öffnet.
+ * Im Aufbau des Bauteils aufrufen; `offen` liest die Prop, die den Dialog öffnet. Mit `() => true`
+ * zählt nur der Abbau, und der kommt bei einem Bauteil mit `out:` erst nach dem Ausblenden.
  * @param {() => boolean} offen
  */
 export function erzeugeDialogAnfrage(offen) {

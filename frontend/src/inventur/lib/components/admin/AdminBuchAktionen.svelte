@@ -1,6 +1,6 @@
 <script>
 	import { apiFetch, leseApiFehler } from '../../../../lib/apiFetch.js';
-	import { bestaetigen } from '../../../../lib/stores/bestaetigung.svelte.js';
+	import { bestaetigen, bestaetigungStore } from '../../../../lib/stores/bestaetigung.svelte.js';
 	import { appState, melde } from '$lib/store.svelte.js';
 	import { coverNeuHolen } from '../../admin_api.js';
 	import {
@@ -47,7 +47,9 @@
 	export async function speichereAenderungen() {
 		const maske = formular;
 		const nochOffen = () => istBearbeitung && formular === maske;
-		if (speichernde === maske) return;
+		// „Speichern“ wartet auf die ISBN-Abfrage. Ging die Maske inzwischen zu (sie blendet noch aus),
+		// ist verworfen; steht eine Frage davor, gilt ihre Antwort und nicht der Klick von vorhin.
+		if (!istBearbeitung || bestaetigungStore.anfrage || speichernde === maske) return;
 		speichernde = maske;
 		try {
 			const frage = verringernRueckfrage(maske);
