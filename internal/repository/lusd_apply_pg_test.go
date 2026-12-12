@@ -62,9 +62,9 @@ func TestAnonymisiereAbgaenger_LoeschtFoto(t *testing.T) {
 
 // Bug 5 (Permanent Ghost-Block): Ein Abgänger, der wegen offener Vorgänge nur gesperrt (nicht
 // anonymisiert) wurde, behielt seine "Automatisierte Ehemaligen-Sperre" beim LUSD-Wiedereintritt
-// dauerhaft. repository.AendereLUSDBestand muss beim Rückkehrer prüfen, ob noch Vorgänge offen
-// sind, und andernfalls automatisch entsperren. Der Kern ist SQL-CASE-Logik mit Sub-Selects —
-// nur ein echter DB-Test (nicht pgxmock) prüft sie.
+// dauerhaft. repository.AendereLUSDBestand hebt sie bei der Rückkehr auf, auch mit offenen
+// Vorgängen; eine Sperre von Hand bleibt. Der Kern ist CASE-Logik in SQL: Nur ein Test an der
+// echten Datenbank (nicht pgxmock) prüft sie.
 
 // legeGesperrtenAbgaengerAn legt einen als Abgänger gesperrten Schüler an und liefert die ID.
 func legeGesperrtenAbgaengerAn(t *testing.T, pool *pgxpool.Pool, barcode, vorname, nachname, klasse, sperrgrund string) string {
@@ -123,7 +123,7 @@ func TestAktualisiereBestandsschueler_Rueckkehrer(t *testing.T) {
 		}
 	})
 
-	t.Run("gesperrter Abgänger mit offener Ausleihe bleibt gesperrt, Grund umbenannt", func(t *testing.T) {
+	t.Run("gesperrter Abgänger mit offener Ausleihe wird entsperrt", func(t *testing.T) {
 		testdaten.LeereBestandsdaten(t, pool)
 		id := legeGesperrtenAbgaengerAn(t, pool, "R-B", "Lea", "Klein", "ABG",
 			"Automatisierte Ehemaligen-Sperre wegen offener Vorgänge")
@@ -132,18 +132,13 @@ func TestAktualisiereBestandsschueler_Rueckkehrer(t *testing.T) {
 		fuehreAktualisierungAus(t, pool, repository.LUSDAktualisierung{Vorname: "Lea", Nachname: "Klein", Klasse: "9a"}, id)
 
 		gesperrt, abgaenger, reason, _ := testdaten.LadeSchuelerStatus(t, pool, id)
-		if !gesperrt {
-			t.Error("mit offener Ausleihe muss die Sperre bestehen bleiben")
-		}
-		if abgaenger {
-			t.Error("ist_abgaenger muss trotzdem zurückgesetzt sein (er ist wieder aktiv)")
-		}
-		if reason == nil || *reason != "Automatisierte Ehemaligen-Sperre wegen offener Vorgänge" {
-			t.Errorf("irreführender Abgänger-Grund muss umbenannt werden, war %v", reason)
+		if gesperrt || abgaenger || reason != nil {
+			t.Errorf("Rückkehrer mit offener Ausleihe: gesperrt=%v abgaenger=%v Grund=%v, erwartet aktiv und frei",
+				gesperrt, abgaenger, reason)
 		}
 	})
 
-	t.Run("gesperrter Abgänger mit unbezahltem Schaden bleibt gesperrt", func(t *testing.T) {
+	t.Run("gesperrter Abgänger mit unbezahltem Schaden wird entsperrt", func(t *testing.T) {
 		testdaten.LeereBestandsdaten(t, pool)
 		id := legeGesperrtenAbgaengerAn(t, pool, "R-C", "Tom", "Groß", "ABG",
 			"Automatisierte Ehemaligen-Sperre wegen offener Vorgänge")
@@ -151,12 +146,8 @@ func TestAktualisiereBestandsschueler_Rueckkehrer(t *testing.T) {
 
 		fuehreAktualisierungAus(t, pool, repository.LUSDAktualisierung{Vorname: "Tom", Nachname: "Groß", Klasse: "9a"}, id)
 
-		gesperrt, _, reason, _ := testdaten.LadeSchuelerStatus(t, pool, id)
-		if !gesperrt {
-			t.Error("mit unbezahltem Schaden muss die Sperre bestehen bleiben")
-		}
-		if reason == nil || *reason != "Automatisierte Ehemaligen-Sperre wegen offener Vorgänge" {
-			t.Errorf("Grund muss umbenannt werden, war %v", reason)
+		if gesperrt, _, reason, _ := testdaten.LadeSchuelerStatus(t, pool, id); gesperrt || reason != nil {
+			t.Errorf("Rückkehrer mit unbezahltem Schaden: gesperrt=%v Grund=%v, erwartet frei", gesperrt, reason)
 		}
 	})
 

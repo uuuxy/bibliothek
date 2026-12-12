@@ -100,11 +100,9 @@ func TestLitteraSchueler_FehltImExportWirdEhemaligerUndKommtZurueck(t *testing.T
 		t.Fatalf("zweites Anwenden: %v", err)
 	}
 	zurueck := stand{Bestaetigt: true, Nachname: "Altbestand"}
-	mitOffenem := zurueck
-	mitOffenem.Gesperrt, mitOffenem.Grund = true, repository.AbgaengerSperrgrundOffen
-	for id, soll := range map[string]stand{mitBuch: mitOffenem, ohneBuch: zurueck, ohneDatum: zurueck} {
-		if z := lies(id); z != soll {
-			t.Errorf("nach der vollständigen Datei = %+v, erwartet %+v", z, soll)
+	for _, id := range []string{mitBuch, ohneBuch, ohneDatum} {
+		if z := lies(id); z != zurueck {
+			t.Errorf("nach der vollständigen Datei = %+v, erwartet %+v", z, zurueck)
 		}
 	}
 	if n := zaehle(t, pool, "nachname = 'Altbestand'"); n != 5 {

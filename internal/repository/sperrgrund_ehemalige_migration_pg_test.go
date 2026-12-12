@@ -87,8 +87,9 @@ func TestSperrgrundDerEhemaligen_Migration180(t *testing.T) {
 			t.Errorf("%s: Grund %q, erwartet %q", name, g, AbgaengerSperrgrund)
 		}
 	}
-	if g := lies(rueckkehr).grund; g != AbgaengerSperrgrundOffen {
-		t.Errorf("Rückkehrer mit offenen Vorgängen: Grund %q, erwartet %q", g, AbgaengerSperrgrundOffen)
+	const grundRueckkehr = "Automatisierte Ehemaligen-Sperre wegen offener Vorgänge"
+	if g := lies(rueckkehr).grund; g != grundRueckkehr {
+		t.Errorf("Rückkehrer mit offenen Vorgängen: Grund %q, erwartet %q", g, grundRueckkehr)
 	}
 	if s := lies(rueckkehr); s.seit != nil {
 		t.Errorf("Rückkehrer: abgaenger_seit = %v, erwartet leer — er ist nicht weg", s.seit)

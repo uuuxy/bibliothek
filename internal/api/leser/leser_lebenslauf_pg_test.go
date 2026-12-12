@@ -304,7 +304,7 @@ func TestAbgaengerRetentionKette(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := repository.SperreAbgaenger(ctx, tx, sid, repository.AbgaengerSperrgrundOffen); err != nil {
+	if err := repository.SperreAbgaenger(ctx, tx, sid, repository.AbgaengerSperrgrund); err != nil {
 		t.Fatalf("repository.SperreAbgaenger: %v", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
