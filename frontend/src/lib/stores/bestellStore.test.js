@@ -207,16 +207,6 @@ describe('bestellStore.addToCart', () => {
 		await bestellStore.addToCart({ id: 'weg', titel: 'Atlas', isbn: '978-63' });
 		expect(apiClient.post).not.toHaveBeenCalled();
 	});
-
-	it('setzt den Such-Zustand nach dem Hinzufügen zurück', async () => {
-		bestellStore.searchQuery = 'faust';
-		bestellStore.searchResults = [{ titel: 'x' }];
-		bestellStore.showDropdown = true;
-		await bestellStore.addToCart({ id: 't1', titel: 'Faust', isbn: '978-1' });
-		expect(bestellStore.searchQuery).toBe('');
-		expect(bestellStore.searchResults).toEqual([]);
-		expect(bestellStore.showDropdown).toBe(false);
-	});
 });
 
 describe('bestellStore Summen', () => {
@@ -517,6 +507,22 @@ describe('bestellStore Suche', () => {
 		bestellStore.resetSearch();
 		expect(bestellStore.dnbAusfall).toBe(false);
 		expect(bestellStore.showDropdown).toBe(false);
+	});
+
+	// Zwei Scans kurz nacheinander: Dem ersten gehört nicht, was gerade in der Liste steht. Ein
+	// einzelner Treffer davon ginge sonst als sein Buch ins Fenster (scanTreffer.js, Regel 2).
+	it('gibt einem überholten Scan keine Treffer', async () => {
+		let antworte = () => {};
+		bestellStore.searchResults = [{ titel: 'Momo', source: 'local' }];
+		vi.mocked(apiClient.post)
+			.mockImplementationOnce(
+				() => new Promise((ja) => (antworte = () => ja(suchAntwort([{ titel: 'Faust' }]))))
+			)
+			.mockImplementationOnce(() => new Promise(() => {}));
+		const erster = bestellStore.sucheSofort('978-1');
+		void bestellStore.sucheSofort('978-2');
+		antworte();
+		expect(await erster).toEqual([]);
 	});
 
 	it('meldet eine abgewiesene Suche und zeigt keine Treffer', async () => {

@@ -21,40 +21,52 @@
 	import { untrack } from 'svelte';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	/**
+	 * treffer — lokal oder eben über /aus-isbn angelegt; onDone schließt das Fenster, ob
+	 * übernommen oder abgebrochen.
 	 * @type {{ treffer: any, onDone: () => void }}
-	 * book — der Treffer (lokal oder eben über /aus-isbn angelegt); onDone schließt das
-	 * Fenster, ob übernommen oder abgebrochen.
 	 */
-	let { treffer, onDone } = $props();
+	let { treffer: gewaehlt, onDone } = $props();
 
-	// Bewusst der ANFANGSWERT des Treffers (untrack): Das Fenster ist ein Formular über
-	// einem Treffer, BestellSuche hängt es je Treffer neu ein ({#key}). Folgte es dem Prop
-	// weiter, überschriebe ein Nachladen die Eingabe.
+	// Bewusst der Anfangswert: Das Fenster ist ein Formular über einem Treffer, BestellSuche hängt
+	// es je Treffer neu ein ({#key}). Folgte es dem Prop weiter, überschriebe ein Nachladen die
+	// Eingabe, und was nach dem Klick noch speichert, träfe den nächsten gewählten Titel.
+	const treffer = untrack(() => gewaehlt);
 	let menge = $state(1);
 	let generateBarcodes = $state(true);
-	let signatur = $state(untrack(() => treffer.signatur ?? ''));
-	let istLernmittel = $state(untrack(() => Boolean(treffer.ist_lernmittel)));
+	let signatur = $state(treffer.signatur ?? '');
+	let istLernmittel = $state(Boolean(treffer.ist_lernmittel));
 	// Vergleichswerte, um beim Bestätigen zu erkennen, ob tatsächlich bearbeitet wurde —
 	// unverändert übernommen wird nie ein zusätzlicher Request ausgelöst (weder für einen
 	// unangetasteten Vorschlag noch für eine bereits vorhandene Angabe).
-	const signaturBeiStart = untrack(() => treffer.signatur ?? '');
+	const signaturBeiStart = treffer.signatur ?? '';
 
 	/** @type {{ speichereWennGeaendert: () => Promise<void> } | undefined} */
 	let schlagwortTeil = $state();
 	// Die Schlagworte des Titels liest nur, wer den Medienkatalog sehen darf (beide GET hinter
 	// view_books); ohne das Recht stünde das Feld mit zweimal 403 gesperrt da.
 	const darfSchlagworte = $derived(hatRecht(authStore.currentUser, 'view_books'));
-	const lernmittelBeiStart = untrack(() => Boolean(treffer.ist_lernmittel));
+	const lernmittelBeiStart = Boolean(treffer.ist_lernmittel);
 	let laeuft = $state(false);
+	let abgebrochen = false;
+	const anfrage = erzeugeDialogAnfrage(() => true);
+
+	function brichAb() {
+		abgebrochen = true;
+		onDone();
+	}
 
 	// Gesperrt, bis der Titel im Warenkorb liegt: Ein zweiter Klick, während Signatur oder
 	// Kennzeichen noch gespeichert wurden, legte ihn ein zweites Mal hinein.
 	async function uebernehmen() {
 		if (laeuft) return;
 		laeuft = true;
+		const { nochOffen } = anfrage.beginne();
 		const neueSignatur = signatur.trim();
+		// Vor dem ersten Warten: Wählt jemand den nächsten Titel, ist das Feld danach abgebaut.
+		const schlagworteGespeichert = schlagwortTeil?.speichereWennGeaendert();
 		if (neueSignatur !== signaturBeiStart) {
 			try {
 				await apiPut(`/api/buecher/titel/${treffer.id}/signatur`, { signatur: neueSignatur });
@@ -66,7 +78,7 @@
 				);
 			}
 		}
-		await schlagwortTeil?.speichereWennGeaendert();
+		await schlagworteGespeichert;
 		if (istLernmittel !== lernmittelBeiStart) {
 			try {
 				await apiPut(`/api/buecher/titel/${treffer.id}/lernmittel`, {
@@ -79,6 +91,7 @@
 				);
 			}
 		}
+		if (abgebrochen) return;
 		// Der Warenkorb bekommt den GEPRÜFTEN Stand, nicht den Treffer: Daraus wird der
 		// Vorschlag für den Topf der Bestellung.
 		bestellStore.addToCart(
@@ -86,7 +99,7 @@
 			menge,
 			generateBarcodes
 		);
-		onDone();
+		if (nochOffen()) onDone();
 	}
 </script>
 
@@ -159,7 +172,7 @@
 	</div>
 
 	<div class="flex items-center gap-2">
-		<Button variant="ghost" onclick={onDone}>Abbrechen</Button>
+		<Button variant="ghost" onclick={brichAb}>Abbrechen</Button>
 		<Button onclick={uebernehmen} disabled={laeuft} class="flex-1">In den Warenkorb</Button>
 	</div>
 </div>

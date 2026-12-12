@@ -27,8 +27,10 @@
 		<Warenkorb />
 		<Bestellbedarf
 			vorschlaege={bestellStore.recommendations}
-			onAddToCart={(/** @type {any} */ book, /** @type {number} */ menge) =>
-				bestellStore.addToCart(book, menge)}
+			onAddToCart={(/** @type {any} */ book, /** @type {number} */ menge) => {
+				bestellStore.resetSearch();
+				bestellStore.addToCart(book, menge);
+			}}
 		/>
 	</div>
 </div>
