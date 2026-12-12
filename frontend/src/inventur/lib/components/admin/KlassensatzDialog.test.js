@@ -10,6 +10,7 @@ vi.mock('../../../../lib/apiFetch.js', async (original) => ({
 
 import { apiClient } from '../../../../lib/apiFetch.js';
 import { bestaetigungStore } from '../../../../lib/stores/bestaetigung.svelte.js';
+import { snackbars } from '../../../../lib/stores/snackbars.svelte.js';
 import KlassensatzDialog from './KlassensatzDialog.svelte';
 
 const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
@@ -49,6 +50,31 @@ describe('Klassensatz: Scheitern beim Speichern', () => {
 		await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 		expect(onSaved).toHaveBeenCalledTimes(1);
 		expect(apiClient.post).toHaveBeenCalledTimes(2);
+	});
+
+	// Der offene Dialog zeigt den Erfolg, indem er schließt. Nach „Abbrechen“ sagt es die Snackbar,
+	// sonst hielte man die Buchliste für unverändert.
+	it('meldet den Erfolg, wenn die Antwort erst nach dem Schließen kommt', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValue(new Promise((fertig) => (antworte = fertig)));
+		const onClose = vi.fn();
+		const onSaved = vi.fn();
+		const screen = render(KlassensatzDialog, {
+			props: {
+				vorhandeneGruppen: [],
+				initialGroup: { className: '5c', books: [{ id: 9 }] },
+				onClose,
+				onSaved
+			}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+		screen.unmount();
+		antworte(antwort({}));
+
+		await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+		expect(onClose).not.toHaveBeenCalled();
+		expect(snackbars.toasts.map((t) => t.message)).toContain('Buchliste von 5c gespeichert');
 	});
 });
 

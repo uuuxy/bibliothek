@@ -14,6 +14,7 @@
 		klassenLadefehler
 	} from '../../../../lib/components/leser/klassenVorschlaege.svelte.js';
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
+	import { anzahlText } from '../../../../lib/utils/format.js';
 	import { erzeugeDialogAnfrage } from '../../../../lib/components/ui/dialogAnfrage.svelte.js';
 
 	/** @type {{ titelIds: string[], onClose: () => void, onAssigned: () => void }} */
@@ -64,6 +65,7 @@
 		if (!name) return tick().then(() => document.getElementById('klasse-name')?.focus());
 		speichert = true;
 		const lauf = anfrage.beginne();
+		const buecher = anzahlText(titelIds.length, 'Buch', 'Bücher');
 		try {
 			const res = await apiClient.post('/api/admin/class-books/add', {
 				classNames: [name],
@@ -73,6 +75,7 @@
 				const meldung = await leseApiFehler(res, 'Zuweisung fehlgeschlagen');
 				return lauf.scheitert(meldung, 'Nicht zugewiesen', weiseZu);
 			}
+			lauf.erfolg(`${buecher} der Klasse ${name} zugewiesen`);
 			// Schloss der Dialog vor der Antwort, ist ein offener ein anderer (dialogAnfrage).
 			if (lauf.nochOffen()) onAssigned();
 		} catch (err) {
@@ -89,8 +92,7 @@
 	<div class="p-6 space-y-5">
 		<h3 class="dialog-titel">Zum Klassensatz hinzufügen</h3>
 		<p class="text-sm text-on-surface-variant">
-			{titelIds.length}
-			{titelIds.length === 1 ? 'Buch' : 'Bücher'} einer Schulklasse zuweisen
+			{anzahlText(titelIds.length, 'Buch', 'Bücher')} einer Schulklasse zuweisen
 		</p>
 
 		<div class="grid gap-y-1.5">

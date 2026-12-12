@@ -10,6 +10,7 @@ vi.mock('../../../../lib/apiFetch.js', async (importOriginal) => ({
 
 import { apiFetch, apiClient } from '../../../../lib/apiFetch.js';
 import { bestaetigungStore } from '../../../../lib/stores/bestaetigung.svelte.js';
+import { snackbars } from '../../../../lib/stores/snackbars.svelte.js';
 import KlassensatzZuweisenDialog from './KlassensatzZuweisenDialog.svelte';
 
 // „Zum Klassensatz hinzufügen“: Eine fehlende Klasse steht am Auswahlfeld, ein Scheitern beim
@@ -95,5 +96,7 @@ describe('KlassensatzZuweisenDialog', () => {
 		antworte(antwort({}));
 		await new Promise((weiter) => setTimeout(weiter, 0));
 		expect(onAssigned).not.toHaveBeenCalled();
+		// Zugewiesen ist trotzdem: Ohne den Satz hielte man es nach „Abbrechen“ für nicht geschehen.
+		expect(snackbars.toasts.map((t) => t.message)).toContain('1 Buch der Klasse 07A zugewiesen');
 	});
 });

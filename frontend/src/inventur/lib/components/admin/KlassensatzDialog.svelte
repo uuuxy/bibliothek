@@ -102,6 +102,7 @@
 
 		speichert = true;
 		const lauf = anfrage.beginne();
+		const klassen = gewaehlteKlassen.join(', ');
 		try {
 			const endpoint = initialGroup ? '/api/admin/class-books' : '/api/admin/class-books/add';
 			const res = await apiClient.post(endpoint, {
@@ -111,6 +112,7 @@
 			});
 
 			if (res.ok) {
+				lauf.erfolg(`Buchliste von ${klassen} gespeichert`);
 				onSaved({
 					classes: gewaehlteKlassen,
 					count: gewaehlteKennungen.size

@@ -195,9 +195,6 @@
 		initialGroup={managingGroup}
 		vorhandeneGruppen={gruppen}
 		onClose={() => (isManaging = false)}
-		onSaved={() => {
-			isManaging = false;
-			ladeKlassen();
-		}}
+		onSaved={ladeKlassen}
 	/>
 {/if}

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import KlassenUebersicht from './KlassenUebersicht.svelte';
-import { apiFetch } from '../../../../lib/apiFetch.js';
+import { apiClient, apiFetch } from '../../../../lib/apiFetch.js';
 import { authStore } from '../../../../lib/stores/authStore.svelte.js';
 import { serverAntwort } from '../../../../lib/serverAntwort.js';
 import { melde } from '$lib/store.svelte.js';
@@ -9,6 +9,7 @@ import { melde } from '$lib/store.svelte.js';
 vi.mock('../../../../lib/apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn(),
+	apiClient: { post: vi.fn() },
 	registriereSitzungAbgelaufenHandler: vi.fn()
 }));
 vi.mock('$lib/store.svelte.js', async (importOriginal) => ({
@@ -119,6 +120,31 @@ describe('KlassenUebersicht', () => {
 		await vi.waitFor(() =>
 			expect(melde).toHaveBeenCalledWith('Buchliste von 09z1 gelöscht', 'success')
 		);
+	});
+
+	// „Abbrechen“ ist auch während des Speicherns frei. Die Antwort der ersten Klasse trifft dann
+	// auf das Fenster der zweiten; schlösse sie es, wäre deren Auswahl weg.
+	it('lässt „Bücher verwalten" der nächsten Klasse offen, wenn die Antwort der vorigen kommt', async () => {
+		alsBenutzerMit(['view_books', 'edit_books']);
+		vi.mocked(apiFetch).mockImplementation(async (adresse) =>
+			serverAntwort(200, String(adresse).startsWith('/api/class-books?') ? GRUPPEN : [])
+		);
+		let antworte = /** @type {(antwort: any) => void} */ (() => {});
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise((fertig) => (antworte = fertig)));
+		const screen = render(KlassenUebersicht);
+		await screen.findByText('09z1');
+		const geladen = () =>
+			vi.mocked(apiFetch).mock.calls.filter((c) => String(c[0]).startsWith('/api/class-books?'));
+
+		await fireEvent.click(screen.getAllByRole('button', { name: 'Bücher verwalten' })[0]);
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		await fireEvent.click(screen.getAllByRole('button', { name: 'Bücher verwalten' })[1]);
+		expect(geladen()).toHaveLength(1);
+		antworte(serverAntwort(200, {}));
+
+		await vi.waitFor(() => expect(geladen()).toHaveLength(2));
+		expect(screen.getByRole('dialog', { name: 'Klasse & Bücher zuweisen' })).toBeTruthy();
 	});
 
 	// Der Ladefehler bietet einen zweiten Versuch an, und ein gelungener Versuch räumt ihn ab.
