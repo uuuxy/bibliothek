@@ -11,6 +11,7 @@
 
 import { beginneKatalogVorn, beginneSystematikVorn } from '../../inventur/lib/store.svelte.js';
 import { vergissTitelListen } from '../../inventur/lib/titelListe.svelte.js';
+import { abholfachStore } from './abholfach.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
 import { bestaetigungStore } from './bestaetigung.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
@@ -77,9 +78,10 @@ export function thekeLeeren() {
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
-	// Rückfrage und Meldung liegen in App.svelte neben der Anmeldung und nennen Namen. Die Rückfrage
-	// gilt damit als nicht beantwortet.
+	// Rückfrage, Meldung und der Hinweis aufs Abholfach liegen in App.svelte neben der Anmeldung und
+	// nennen Namen. Die Rückfrage gilt damit als nicht beantwortet.
 	bestaetigungStore.antworten(null);
+	abholfachStore.verwirf();
 	for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	mahnwesenStore.verwirf();
 	bescheideStore.verwirf();

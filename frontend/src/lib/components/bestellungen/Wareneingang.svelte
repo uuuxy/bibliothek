@@ -2,10 +2,10 @@
 	import { onMount, untrack } from 'svelte';
 	import { apiPost } from '../../apiFetch.js';
 	import { abonniereNeuladen } from '../../liveEvents.js';
+	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import WareneingangTabelle from './WareneingangTabelle.svelte';
-	import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
 	import Button from '../ui/Button.svelte';
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
@@ -26,16 +26,8 @@
 		return abonniereNeuladen('bestellstand', () => bestellStore.loadIncomingShipments());
 	});
 
+	const nenneAbholfach = erzeugeAbholfachHinweis();
 	let laeuft = $state(false);
-	/** Was der letzte Klick einbuchte, bis die Ansicht wechselt. @type {any[]} */
-	let eingebucht = $state([]);
-	const insAbholfach = $derived(eingebucht.filter((e) => e.abholfach));
-
-	function fertig() {
-		const exemplare = eingebucht;
-		eingebucht = [];
-		onReceived(exemplare);
-	}
 
 	/** @type {string[]} */
 	let gewaehlteExemplare = $state([]);
@@ -78,10 +70,12 @@
 				exemplar_ids: gewaehlteExemplare
 			});
 			gewaehlteExemplare = [];
-			eingebucht = daten.received_items ?? [];
+			/** @type {any[]} */
+			const eingebucht = daten.received_items ?? [];
 			// Wartet jemand auf den Titel, geht das Exemplar wie bei einer Rückgabe an ihn. Die Ansicht
 			// wechselt erst, wenn jemand gelesen hat, welches ins Abholfach gehört.
-			if (insAbholfach.length === 0) fertig();
+			await nenneAbholfach(eingebucht.filter((e) => e.abholfach));
+			onReceived(eingebucht);
 		} catch {
 			// API handler shows error toast
 		} finally {
@@ -126,5 +120,3 @@
 		</AuswahlLeiste>
 	{/if}
 </div>
-
-<AbholfachDialog exemplare={insAbholfach} onverstanden={fertig} />

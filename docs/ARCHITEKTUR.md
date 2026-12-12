@@ -681,6 +681,13 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   zweiten weg. Dasselbe gilt für eine Maske oder Zeile ohne Dialog: Bevor die Antwort sie schließt
   oder etwas hineinschreibt, steht der Vergleich, ob noch derselbe Datensatz offen ist
   (`AdminBuchAktionen`, `AbgangsjahrFeld`, `Lieferanten`).
+- Wartet ein Klick erst und sendet oder fragt dann, gilt `nochOffen()` auch davor: Sonst legt
+  „Speichern“ nach „Verwerfen“ den Titel doch an (`BuchFormular`), und „Titel öffnen?“ steht über der
+  nächsten Maske (`buch_vorhanden.js`). Nach einem `await` zeigt eine Prop womöglich schon auf den
+  nächsten Datensatz oder auf `null`, auch im abgebauten Bauteil: Ein Bauteil, das zu einem Datensatz
+  gehört, hält ihn im Aufbau fest (`untrack(() => angabe)` in `TrefferPruefung`, `BuchakteExemplare`).
+  Was jemand lesen muss, steht in einem Speicher mit dem Dialog in `App.svelte`, nicht im Zustand der
+  Ansicht, mit der es verloren ginge (`stores/abholfach.svelte.js`).
 - Meldungen gehen über `snackbars.addToast` und stehen unten mittig, eine zur Zeit (eine neue ersetzt die
   stehende, auch eine mit Folgehandlung), 5 s, mit Folgehandlung 10 s, Maus oder Fokus halten die Zeit an; eine Leiste am Rand trägt sich mit `use:meldungenWeichenAus` ein
   (`frontend/e2e/meldungen-unten.spec.js`).

@@ -4,6 +4,7 @@
 	import { slide } from 'svelte/transition';
 	import { standardAccelerate, standardDecelerate } from '../../utils/bewegung.js';
 	import { useInventur } from './useInventur.svelte.js';
+	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
 	import InventurStartDialog from './InventurStartDialog.svelte';
@@ -11,7 +12,6 @@
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import FehlbestandBericht from './FehlbestandBericht.svelte';
-	import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 	import InventurLaeufe from './InventurLaeufe.svelte';
 	import ScanRueckmeldung from './ScanRueckmeldung.svelte';
 	import InventurLaufAktionen from './InventurLaufAktionen.svelte';
@@ -31,9 +31,7 @@
 	let barcodeInputEl = $state();
 
 	// Ein gefundenes Buch, auf das jemand wartet, gehört ins Abholfach (wie nach dem Wareneingang).
-	let insAbholfach = $state(
-		/** @type {{ barcode_id: string, titel: string, abholfach: string }[]} */ ([])
-	);
+	const nenneAbholfach = erzeugeAbholfachHinweis();
 
 	$effect(() => {
 		if (ablauf.status === 'active' && barcodeInputEl && !ablauf.scanLaeuft) {
@@ -71,7 +69,7 @@
 			etikett={ablauf.fehlbestandBezeichnung}
 			onSchliessen={ablauf.fehlbestandSchliessen}
 			onGefunden={async (id) => {
-				insAbholfach = await ablauf.fehlbestandGefunden(id);
+				void nenneAbholfach(await ablauf.fehlbestandGefunden(id));
 			}}
 			onEndgueltigLoeschen={ablauf.fehlbestandEndgueltigLoeschen}
 		/>
@@ -197,4 +195,3 @@
 	}}
 	onStart={ablauf.starteInventur}
 />
-<AbholfachDialog exemplare={insAbholfach} onverstanden={() => (insAbholfach = [])} />

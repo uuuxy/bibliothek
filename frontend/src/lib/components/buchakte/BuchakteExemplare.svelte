@@ -1,6 +1,7 @@
 <script>
 	import { melde } from '../../../inventur/lib/store.svelte.js';
 	import { frageGrundFuerExemplare, loescheExemplarMitGrund } from './exemplareLoeschen.js';
+	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
 	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
@@ -13,7 +14,6 @@
 	import ExemplarEigentumDialog from './ExemplarEigentumDialog.svelte';
 	import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
-	import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 	import Button from '../ui/Button.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
@@ -62,11 +62,12 @@
 		for (const ex of exemplare) gewaehlteExemplare.add(ex.id);
 	}
 
-	let insAbholfach = $state(/** @type {any[]} */ ([]));
+	const nenneAbholfach = erzeugeAbholfachHinweis();
 
 	/** Der Status hat das Abholfach berührt: Die Akte lädt neu, einen Wartenden nennt das Fenster. */
 	function insAbholfachLegen(/** @type {any} */ ex, /** @type {string} */ fuer) {
-		if (fuer) insAbholfach = [{ barcode_id: ex.barcode_id, titel: titel.title, abholfach: fuer }];
+		if (fuer)
+			void nenneAbholfach([{ barcode_id: ex.barcode_id, titel: titel.title, abholfach: fuer }]);
 		if (titel?.id) ladeAlles(titel.id);
 	}
 
@@ -197,4 +198,3 @@
 	onclose={() => (standortOffen = false)}
 	onGeaendert={nachAenderung}
 />
-<AbholfachDialog exemplare={insAbholfach} onverstanden={() => (insAbholfach = [])} />

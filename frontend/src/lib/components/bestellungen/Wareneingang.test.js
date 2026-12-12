@@ -25,8 +25,10 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 import { apiGet, apiPost } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { abholfachStore } from '../../stores/abholfach.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 import Wareneingang from './Wareneingang.svelte';
 
 const holen = vi.mocked(apiGet);
@@ -157,17 +159,21 @@ describe('Wareneingang: der Zulauf bleibt aktuell', () => {
 // Abholfach gehören, steht da, bis es jemand gelesen hat; erst dann wechselt die Ansicht, deren Meldung
 // jede Meldung von hier ersetzte.
 describe('Wareneingang: vorgemerkte Exemplare', () => {
+	beforeEach(() => abholfachStore.verwirf());
+
 	const frei = { barcode_id: 'B-9', titel: 'Titel A' };
 	const vorgemerkt = [
 		{ barcode_id: 'B-7', titel: 'Titel A', abholfach: 'Anna Warte, 07B' },
 		{ barcode_id: 'B-8', titel: 'Titel A', abholfach: 'Ben Warte, 07C' }
 	];
 
-	/** @param {any[]} received_items */
-	async function bucheEin(received_items) {
+	/** @param {any[] | Promise<any[]>} eingebucht */
+	async function bucheEin(eingebucht) {
 		const onReceived = vi.fn(() => snackbars.addToast('Eingebucht.', 'success'));
 		holen.mockResolvedValue([gruppe(['e1'])]);
-		vi.mocked(apiPost).mockResolvedValue({ received_count: received_items.length, received_items });
+		vi.mocked(apiPost).mockImplementation(async () => ({ received_items: await eingebucht }));
+		// Der Dialog hängt in App.svelte, neben der Ansicht.
+		render(AbholfachDialog);
 		const screen = render(Wareneingang, { onReceived, incomingShipments: [gruppe(['e1'])] });
 		await fireEvent.click(screen.getByRole('checkbox', { name: 'Titel A auswählen' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
@@ -208,6 +214,18 @@ describe('Wareneingang: vorgemerkte Exemplare', () => {
 		expect(dialog.textContent?.replace(/\s+/g, ' ')).toContain(
 			'1 Exemplar ist vorgemerkt und gehört nicht ins Regal'
 		);
+	});
+
+	it('nennt sie auch, wenn der Reiter inzwischen zu ist', async () => {
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		const { screen } = await bucheEin(new Promise((ja) => (gib = ja)));
+		screen.unmount();
+
+		gib([vorgemerkt[0]]);
+
+		const dialog = await screen.findByRole('dialog', { name: 'Ins Abholfach legen' });
+		expect(dialog.textContent).toContain('B-7 · für Anna Warte, 07B');
 	});
 
 	it('fragt nichts, wenn niemand wartet', async () => {

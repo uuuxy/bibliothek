@@ -1,0 +1,56 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { tick } from 'svelte';
+import AbholfachDialog from './AbholfachDialog.svelte';
+import BestaetigungsDialog from './BestaetigungsDialog.svelte';
+import { abholfachStore, erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
+import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
+
+// Der Dialog steht, bis jemand gelesen hat, welche Exemplare ins Abholfach gehören; was bis dahin
+// dazukommt, steht mit darin. Woher die Hinweise kommen, prüfen Wareneingang.test.js,
+// BuchakteExemplare.abholfach.test.js und Inventur.abholfach.test.js.
+
+const anna = { barcode_id: 'B-7', titel: 'Sternenfahrt', abholfach: 'Anna Warte, 07B' };
+const ben = { barcode_id: 'B-8', titel: 'Wolkenfahrt', abholfach: 'Ben Warte, 07C' };
+const FENSTER = { name: 'Ins Abholfach legen' };
+
+beforeEach(() => abholfachStore.verwirf());
+afterEach(cleanup);
+
+describe('AbholfachDialog', () => {
+	it('nennt auch, was vor dem Lesen dazukommt, und entlässt dann alle', async () => {
+		const screen = render(AbholfachDialog);
+		const nenne = erzeugeAbholfachHinweis();
+		/** @type {string[]} */
+		const gelesen = [];
+		void nenne([anna]).then(() => gelesen.push('Anna'));
+		void nenne([ben]).then(() => gelesen.push('Ben'));
+		await tick();
+
+		const fenster = screen.getByRole('dialog', FENSTER);
+		expect(fenster.textContent).toContain('B-7 · für Anna Warte, 07B');
+		expect(fenster.textContent).toContain('B-8 · für Ben Warte, 07C');
+		expect(gelesen).toEqual([]);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Verstanden' }));
+		expect(gelesen).toEqual(['Anna', 'Ben']);
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	// Beide lägen auf derselben Ebene: Zu sehen wäre die Rückfrage, Escape schlösse den Hinweis darunter.
+	it('wartet, solange eine Rückfrage steht', async () => {
+		render(AbholfachDialog);
+		const screen = render(BestaetigungsDialog);
+		const antwort = bestaetigen({ titel: 'Titel löschen?' });
+		void erzeugeAbholfachHinweis()([anna]);
+		await tick();
+
+		expect(screen.getAllByRole('dialog')).toEqual([
+			screen.getByRole('dialog', { name: 'Titel löschen?' })
+		]);
+		await fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+		expect(await antwort).toBe(false);
+		expect(screen.getByRole('dialog', FENSTER).textContent).toContain('B-7 · für Anna Warte, 07B');
+	});
+});

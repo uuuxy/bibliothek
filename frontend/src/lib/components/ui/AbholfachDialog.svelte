@@ -6,18 +6,29 @@
      nächsten ersetzt, und das Buch stünde im Regal, während jemand darauf wartet. M3, Snackbar:
      „messages that are minimally interruptive and don’t require user action“; Dialogs: „critical
      information that requires a specific user task, decision, or acknowledgement“ und „A single
-     action may be provided only if it’s an acknowledgement“. -->
+     action may be provided only if it’s an acknowledgement“.
+
+     Er hängt einmal in App.svelte und liest stores/abholfach. Steht eine Rückfrage, wartet er: „full-screen
+     dialogs are the only dialogs over which other dialogs can appear“, und Escape gehörte sonst dem
+     verdeckten der beiden. -->
 <script>
 	import Dialog from './Dialog.svelte';
 	import Button from './Button.svelte';
+	import { abholfachStore } from '../../stores/abholfach.svelte.js';
+	import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 
-	/** @type {{ exemplare: { barcode_id: string, titel: string, abholfach: string }[], onverstanden: () => void }} */
-	let { exemplare, onverstanden } = $props();
+	const exemplare = $derived(abholfachStore.exemplare);
 </script>
 
-{#if exemplare.length > 0}
-	<Dialog open={true} onclose={onverstanden} size="lg" beschriftetDurch="abholfach-titel">
+{#if exemplare.length > 0 && !bestaetigungStore.anfrage}
+	<Dialog
+		open={true}
+		onclose={abholfachStore.verstanden}
+		size="lg"
+		ebene="oberst"
+		beschriftetDurch="abholfach-titel"
+	>
 		<div class="space-y-4 p-6">
 			<h2 id="abholfach-titel" class="dialog-titel">Ins Abholfach legen</h2>
 			<p class="text-sm text-on-surface-variant">
@@ -26,7 +37,7 @@
 			</p>
 			<!-- M3, Dialogs: Titel und Knopf bleiben stehen, nur die Liste scrollt. -->
 			<ul class="max-h-[50vh] overflow-y-auto">
-				{#each exemplare as e (e.barcode_id)}
+				{#each exemplare as e, i (i)}
 					<li class="py-2">
 						<p class="text-base text-on-surface">{e.titel}</p>
 						<p class="text-sm text-on-surface-variant">{e.barcode_id} · für {e.abholfach}</p>
@@ -34,7 +45,7 @@
 				{/each}
 			</ul>
 			<div class="flex justify-end">
-				<Button onclick={onverstanden}>Verstanden</Button>
+				<Button onclick={abholfachStore.verstanden}>Verstanden</Button>
 			</div>
 		</div>
 	</Dialog>

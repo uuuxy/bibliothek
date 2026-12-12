@@ -13,6 +13,7 @@ afterEach(() => omniboxStore.stoppeZeitgeber());
 import { uiStore } from './uiStore.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
+import { abholfachStore, erzeugeAbholfachHinweis } from './abholfach.svelte.js';
 import { bestaetigen, bestaetigungStore } from './bestaetigung.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 import { appState } from '../../inventur/lib/store.svelte.js';
@@ -108,6 +109,22 @@ describe('Theken-Übergabe', () => {
 		expect(bestaetigungStore.anfrage).toBeNull();
 		expect(await antwort, 'geschlossen heißt nein').toBe(false);
 		expect(snackbars.toasts).toEqual([]);
+	});
+
+	// Auch der Hinweis aufs Abholfach liegt dort und nennt Namen. Die Ansicht, die einbuchte, ist nach
+	// dem Abmelden weg, ihre Antwort kommt trotzdem.
+	it('Abmelden nimmt den Hinweis aufs Abholfach mit, auch den einer späten Antwort', () => {
+		const nenne = erzeugeAbholfachHinweis();
+		const exemplar = { barcode_id: 'B-7', titel: 'Sternenfahrt', abholfach: 'Mia Muster, 05A' };
+		void nenne([exemplar]);
+
+		leerlaufSperre.thekeLeeren();
+		expect(abholfachStore.exemplare).toEqual([exemplar]);
+
+		authStore.handleLogout();
+		expect(abholfachStore.exemplare).toEqual([]);
+		void nenne([exemplar]);
+		expect(abholfachStore.exemplare, 'stünde neben der Anmeldemaske').toEqual([]);
 	});
 
 	it('nach dem Ablauf der Sitzung steht nur deren Meldung da', () => {
