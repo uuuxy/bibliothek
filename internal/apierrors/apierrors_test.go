@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // leseFehlermeldung liest die eine Form der Fehlerantwort {"error": "..."} und bricht ab, wenn
@@ -345,5 +346,38 @@ func TestAntworteFeldFehler_NenntDasFeld(t *testing.T) {
 	AntworteFeldFehler(rec, http.StatusInternalServerError, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits", nil)
 	if meldung := leseFehlermeldung(t, rec.Body.String()); meldung != meldungInternerFehler {
 		t.Errorf("AntworteFeldFehler(500) = %q, erwartet %q", meldung, meldungInternerFehler)
+	}
+}
+
+// Ein Text, der nicht in seine Spalte passt, ist eine Eingabe, die sich kürzen lässt: 400 mit der
+// Grenze, gleich wie die Tür den Fehler weitergibt, und keine Störung mit Mail an die Verwaltung.
+func TestFehlerantwort_ZuLangeAngabeNenntDieGrenze(t *testing.T) {
+	ursache := fmt.Errorf("titel anlegen: %w", &pgconn.PgError{Code: "22001", Message: "value too long for type character varying(255)"})
+	const erwartet = "Eine Angabe ist zu lang, höchstens 255 Zeichen"
+	wege := map[string]func(w http.ResponseWriter, r *http.Request){
+		"AntworteFehler": func(w http.ResponseWriter, _ *http.Request) {
+			AntworteFehler(w, http.StatusInternalServerError, ursache)
+		},
+		"AntworteFehlerMitMeldung": func(w http.ResponseWriter, _ *http.Request) {
+			AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Der Titel ließ sich nicht anlegen", ursache)
+		},
+		"MitFehlerantwort, eigener Fehler": MitFehlerantwort(func(http.ResponseWriter, *http.Request) error {
+			return Internal("Fehler beim Speichern", ursache)
+		}),
+		"MitFehlerantwort, fremder Fehler": MitFehlerantwort(func(http.ResponseWriter, *http.Request) error {
+			return ursache
+		}),
+	}
+	for name, antworte := range wege {
+		t.Run(name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			antworte(rec, httptest.NewRequest(http.MethodPost, "/", nil))
+			if rec.Code != http.StatusBadRequest {
+				t.Errorf("Status %d, erwartet 400", rec.Code)
+			}
+			if got := leseFehlermeldung(t, rec.Body.String()); got != erwartet {
+				t.Errorf("Meldung %q, erwartet %q", got, erwartet)
+			}
+		})
 	}
 }
