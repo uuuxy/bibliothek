@@ -3,6 +3,7 @@ package katalog
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -51,7 +52,8 @@ func listenpreisAusNachschlagen(vorhanden *betrag.Cent, gefunden betrag.Cent) *b
 
 // speichereNeuenTitel legt das Buch an und setzt buch.ID. anderesMedium ist die Antwort der
 // Maske auf die Frage nach dem gleichnamigen Titel. ok=false: die Fehlerantwort (409 bei
-// vergebener ISBN oder gleichnamigem Titel, sonst 400) wurde bereits geschrieben.
+// vergebener ISBN oder gleichnamigem Titel, 400 bei einer Angabe, die nicht geht, sonst 500) wurde
+// bereits geschrieben.
 func (t *Tueren) speichereNeuenTitel(ctx context.Context, antwort http.ResponseWriter, buch *repository.KatalogTitel, anderesMedium bool) bool {
 	anlegen := t.titelAbfragen().LegeTitelAn
 	if anderesMedium {
@@ -72,8 +74,7 @@ func (t *Tueren) speichereNeuenTitel(ctx context.Context, antwort http.ResponseW
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungStandortNichtGespeichert, fehler), nil)
 			return false
 		}
-		slog.Error("Fehler beim Erstellen eines Titels", "isbn", buch.ISBN, "fehler", fehler)
-		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, "Der Titel ließ sich nicht anlegen", nil)
+		apierrors.AntworteFehler(antwort, http.StatusInternalServerError, fmt.Errorf("titel anlegen: %w", fehler))
 		return false
 	}
 	buch.ID = erstellteID

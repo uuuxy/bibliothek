@@ -9,7 +9,10 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strings"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // MeldungAnfrageUnlesbar ist die Meldung zu einem Rumpf oder Cookie, der sich nicht in die
@@ -125,25 +128,29 @@ func antworteAbbruch(w http.ResponseWriter) {
 // Fehler geht mit seinem Status und seiner Meldung hinaus, jeder andere als neutraler 500.
 func MitFehlerantwort(tuer TuerMitFehler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		err := tuer(w, r)
-		if err != nil {
-			// Der Kontext der Anfrage ist die sicherste Quelle: Auch ein Fehler, der
-			// context.Canceled nicht einwickelt, ist nach einem Abbruch kein Serverfehler.
-			if istAbbruch(err) || errors.Is(r.Context().Err(), context.Canceled) {
-				antworteAbbruch(w)
-				return
-			}
-			var fehler *Fehler
-			if errors.As(err, &fehler) {
-				if zeile, ok := logZeile(fehler.Meldung, fehler.Ursache); ok && fehler.Status >= 500 {
-					schreibeLogzeile(w, fehler.Status, zeile, fehler.Ursache)
-				}
-				schreibeFehlerJSON(w, fehler.Status, fehler.Meldung, "")
-			} else {
-				AntworteFehler(w, http.StatusInternalServerError, err)
-			}
+		if err := tuer(w, r); err != nil {
+			antworteAufFehler(w, r, err)
 		}
 	}
+}
+
+// antworteAufFehler schreibt die Antwort zu dem Fehler, den eine TuerMitFehler zurückgibt.
+func antworteAufFehler(w http.ResponseWriter, r *http.Request, err error) {
+	// Der Kontext der Anfrage ist die sicherste Quelle: Auch ein Fehler, der
+	// context.Canceled nicht einwickelt, ist nach einem Abbruch kein Serverfehler.
+	if istAbbruch(err) || errors.Is(r.Context().Err(), context.Canceled) {
+		antworteAbbruch(w)
+		return
+	}
+	var fehler *Fehler
+	if _, zuLang := meldungZuLang(err); zuLang || !errors.As(err, &fehler) {
+		AntworteFehler(w, http.StatusInternalServerError, err)
+		return
+	}
+	if zeile, ok := logZeile(fehler.Meldung, fehler.Ursache); ok && fehler.Status >= 500 {
+		schreibeLogzeile(w, fehler.Status, zeile, fehler.Ursache)
+	}
+	schreibeFehlerJSON(w, fehler.Status, fehler.Meldung, "")
 }
 
 // AntworteFehler schreibt den Fehler ins Log und antwortet mit einer Meldung, die keine
@@ -179,6 +186,9 @@ func antworte(w http.ResponseWriter, status int, meldung, feld string, ursache e
 	if istAbbruch(ursache) {
 		antworteAbbruch(w)
 		return
+	}
+	if zuLang, ok := meldungZuLang(ursache); ok {
+		status, meldung, feld = http.StatusBadRequest, zuLang, ""
 	}
 	if zeile, ok := logZeile(meldung, ursache); ok {
 		schreibeLogzeile(w, status, zeile, ursache)
@@ -297,6 +307,27 @@ func istDatenbankFehler(text string) bool {
 		strings.Contains(text, "select ") ||
 		strings.Contains(text, "update ") ||
 		strings.Contains(text, "delete from")
+}
+
+// textZuLang ist der SQLSTATE zu einem Text, der nicht in seine Spalte passt.
+const textZuLang = "22001"
+
+// laengeDerSpalte findet die Grenze in der Meldung dazu, „value too long for type character
+// varying(255)“. Ein eigenes Feld hat der Fehler dafür nicht.
+var laengeDerSpalte = regexp.MustCompile(`\((\d+)\)`)
+
+// meldungZuLang nennt zu einem Text, der nicht in seine Spalte passt, die Grenze; ok ist false für
+// jede andere Ursache. Hier und nicht an jeder Tür: Die Länge steht an der Spalte, und eine Tür, die
+// sie nicht selbst prüft, meldete sonst eine Störung, wo eine kürzere Eingabe genügt.
+func meldungZuLang(ursache error) (meldung string, ok bool) {
+	var ausDerDatenbank *pgconn.PgError
+	if !errors.As(ursache, &ausDerDatenbank) || ausDerDatenbank.Code != textZuLang {
+		return "", false
+	}
+	if grenze := laengeDerSpalte.FindStringSubmatch(ausDerDatenbank.Message); grenze != nil {
+		return "Eine Angabe ist zu lang, höchstens " + grenze[1] + " Zeichen", true
+	}
+	return "Eine Angabe ist zu lang", true
 }
 
 // neutraleMeldung liefert die Meldung für einen Fehler im Server; zwei bekannte Verletzungen
