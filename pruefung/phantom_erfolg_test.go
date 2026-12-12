@@ -121,7 +121,6 @@ var phantomBestand = map[string]int{
 	"internal/repository/vormerkung_theke.go:StelleVormerkungBereit": 1,
 	// Legt das Passbild an oder ersetzt es: Die Anweisung trifft immer genau eine Zeile.
 	"internal/repository/leser_foto.go:SchreibeFoto":                          1,
-	"internal/repository/klassensaetze.go:OrdneTitelKlassenZu":                1,
 	"internal/repository/klassensaetze.go:LoescheKlassensatzGruppe":           1,
 	"internal/repository/klassensaetze.go:AendereKlassensaetze":               2,
 	"internal/repository/klassensaetze.go:legeKlassensatzZuordnungenAn":       1,
