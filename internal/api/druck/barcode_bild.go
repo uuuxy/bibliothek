@@ -29,6 +29,10 @@ func (t *Tueren) BarcodeBild() http.HandlerFunc {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Der Barcode wäre zu groß", err)
 			return
 		}
+		if errors.Is(err, strichcode.ErrNichtDarstellbar) {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die Nummer enthält ein Zeichen, das ein Strichcode nicht kennt", err)
+			return
+		}
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return

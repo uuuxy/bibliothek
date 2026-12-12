@@ -24,8 +24,12 @@ const maxSeite = 2000
 // github.com/boombuler/barcode/code128.
 const maxInhalt = 80
 
-// ErrZuGross meldet einen Inhalt über maxInhalt oder ein Bild über maxSeite.
-var ErrZuGross = errors.New("strichcode zu groß")
+// ErrZuGross meldet einen Inhalt über maxInhalt oder ein Bild über maxSeite, ErrNichtDarstellbar
+// ein Zeichen, das der Strichcode nicht kennt, etwa einen Umlaut in Code 128.
+var (
+	ErrZuGross          = errors.New("strichcode zu groß")
+	ErrNichtDarstellbar = errors.New("inhalt lässt sich nicht als strichcode darstellen")
+)
 
 // PNG liefert den Strichcode als PNG in der gewünschten Größe: Code 128, oder QR, wenn alsQR
 // gesetzt ist.
@@ -77,7 +81,7 @@ func kodiere(inhalt string, alsQR bool) (barcode.Barcode, error) {
 	}
 
 	if err != nil {
-		return nil, fmt.Errorf("failed to encode barcode: %w", err)
+		return nil, fmt.Errorf("%w: %w", ErrNichtDarstellbar, err)
 	}
 	return code, nil
 }
