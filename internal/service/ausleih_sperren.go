@@ -17,7 +17,7 @@ import (
 //     Littera: „Eine Rückgabe von Medien ist auch bei gesperrten Lesern möglich! Für eine
 //     Ausleihe muss jedoch die Sperre zunächst in den Leserstammdaten aufgehoben werden!"
 //   - Eine offene Forderung und die Überfällig-Automatik sind Hinweise des Programms. Wer
-//     Schülerdaten ändern darf, übergeht sie (override_block wirkt nur mit edit_students,
+//     Leser sperren darf, übergeht sie (override_block wirkt nur mit lock_students,
 //     internal/api/theke/eingabe.go); das Protokoll hält es fest. Gezählt wird jede offene Forderung,
 //     gleich aus welchem Topf: ein Konto je Leser wie in Littera.
 //   - Beim Lernmittel gilt nur die Sperre von Hand, die Entscheidung eines Menschen. Die

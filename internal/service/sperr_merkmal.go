@@ -7,7 +7,7 @@ import "errors"
 // (OmniboxSperrHinweis.svelte):
 //
 //   - uebergehbar: ein Hinweis des Programms (offene Forderung, Überfällig-Automatik). Wer
-//     Schülerdaten ändern darf, übergeht ihn einmalig (override_block).
+//     Leser sperren darf, übergeht ihn einmalig (override_block).
 //   - leser: eine Sperre am Leser, von Hand oder die der Ehemaligen. Sie lässt nur die
 //     Rückgabe zu; der Dialog bietet an, sie aufzuheben (PATCH …/lock).
 //

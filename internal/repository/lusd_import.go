@@ -131,13 +131,8 @@ func AendereLUSDBestand(ctx context.Context, tx pgx.Tx, zeilen []LUSDAktualisier
 			nachname     = COALESCE(NULLIF($2, ''), nachname),
 			schul_eintritt_am = COALESCE($10::date, schul_eintritt_am),
 			geburtsdatum = COALESCE($11::date, geburtsdatum),
-			-- Wie die sieben Felder ringsum: ein leerer Exportwert darf den Bestand nicht
-			-- loeschen. klasse stand hier als einziges ungeschuetzt da (seit 4219a2e, nie
-			-- bewusst entschieden). Dieselbe Bugklasse hat 96c2f8c im Buch-Importer bereits
-			-- behoben (autor/verlag/jahr). Heute faengt lusd_parser.go:82 eine leere Klasse
-			-- schon beim Parsen ab — aber diese Zeile ist die zweite Tuer zum selben Zustand,
-			-- und die Klasse ist die Angabe, an der Ausleihlimit, Mahnweg und Abgaengerlauf
-			-- haengen. Ein leerer Wert hier ist nie eine gewollte Aussage.
+			-- Ein leerer Wert im Export löscht nichts, auch nicht die Klasse: An ihr hängen
+			-- Ausleihlimit, Mahnweg und Abgängerlauf.
 			klasse       = COALESCE(NULLIF($3, ''), klasse),
 			-- Eine andere Klasse rechnet das voraussichtliche Abgangsjahr neu, wie die Änderung
 			-- von Hand; die Rückkehr auch, denn der Abgang hat das Jahr des Abgangs eingetragen.

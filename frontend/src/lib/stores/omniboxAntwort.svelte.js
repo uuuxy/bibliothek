@@ -7,6 +7,7 @@ import { spieleErfolgston, spieleFehlerton } from '../utils/audio.js';
 import { verbindeSaetze } from '../utils/format.js';
 import { ausgabeHinweiseAus, ohneExemplar } from '../utils/ausgabeHinweise.js';
 import { regalfreigabeSatz } from '../utils/abholfach.js';
+import { istKollegium } from '../components/leser/leserArt.js';
 
 // Name des Vorbesitzers bei einer Fremdrückgabe, ob Schüler oder Kollege.
 function formatVorbesitzerName(daten) {
@@ -123,7 +124,7 @@ export function erzeugeOmniboxAntwort({
 		// Bei einem Kollegen sagen, was der Scan bedeutet: Die Karte daneben zeigt
 		// keine Klasse, und ohne Ansage sieht ein geladener Kollege aus wie ein
 		// Schüler mit fehlender Angabe.
-		if (daten.student?.art && daten.student.art !== 'schueler') {
+		if (istKollegium(daten.student)) {
 			melde(`Geladen: ${daten.student.vorname} ${daten.student.nachname}`);
 		}
 	}

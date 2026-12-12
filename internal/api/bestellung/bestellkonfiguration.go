@@ -24,10 +24,10 @@ type bestellKonfiguration struct {
 // BestellKonfiguration liefert die Anzeige-Regeln des Bestellwesens.
 //
 // Eigene, schmale Route statt GET /api/einstellungen: Die vollständigen Einstellungen
-// verlangen manage_settings, das Bestellwesen aber nur view_orders. Wer bestellen darf,
-// müsste sonst das Recht auf alle Einstellungen bekommen, nur damit sein Warenkorb weiss, ob
-// er ein Preisfeld zeigen soll; ein Recht auszuweiten, um eine Anzeige zu steuern, ist der
-// falsche Weg herum.
+// verlangen manage_school_settings oder manage_settings, das Bestellwesen aber nur view_orders.
+// Wer bestellen darf, müsste sonst das Recht auf die Einstellungen bekommen, nur damit sein
+// Warenkorb weiß, ob er ein Preisfeld zeigen soll; ein Recht auszuweiten, um eine Anzeige zu
+// steuern, ist der falsche Weg herum.
 //
 // Zugeschnitten auf das Bestellwesen und auch so benannt: Braucht später eine andere
 // Ansicht eine Anzeige-Regel, gehört sie nicht hierher, sondern an ihre eigene Domäne —
