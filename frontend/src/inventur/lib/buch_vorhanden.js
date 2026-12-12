@@ -68,14 +68,17 @@ async function frageGleichenTitel(meldung, vorhanden) {
  * Speichert den Titel der Maske. Heißt beim Anlegen ohne ISBN ein vorhandener gleich, fragt
  * sie und schickt denselben Titel nach „Anderes Medium" noch einmal.
  * @param {any} formular
+ * @param {() => boolean} nochOffen ob die Maske noch offen ist; nach dem Schließen fragt sie nicht
+ *   mehr, dann bleibt es bei der Ablehnung
  * @returns {Promise<any | null>} der gespeicherte Titel; null, wenn die Frage zum vorhandenen
  *   Titel führte oder ohne Antwort blieb
  */
-export async function speichereMitFrage(formular) {
+export async function speichereMitFrage(formular, nochOffen) {
 	try {
 		return await speichereBuch(formular);
 	} catch (err) {
-		if (!(err instanceof DubletteFehler && err.gleicherTitel) || formular.id) throw err;
+		const fraglich = err instanceof DubletteFehler && err.gleicherTitel;
+		if (!fraglich || formular.id || !nochOffen()) throw err;
 		if (!(await frageGleichenTitel(err.message, err.vorhanden))) return null;
 		return speichereBuch(formular, { anderesMedium: true });
 	}
@@ -86,17 +89,18 @@ export async function speichereMitFrage(formular) {
  * nicht erst beim Speichern, wenn alles eingetragen ist. Lässt sich der Katalog nicht fragen,
  * geht es mit einer Meldung weiter; das Speichern prüft dieselbe Regel noch einmal.
  * @param {string} isbn
- * @returns {Promise<boolean>} ob die ISBN vergeben ist
+ * @param {() => boolean} nochOffen ob die Maske noch offen ist; sonst fragt und meldet sie nichts
+ * @returns {Promise<boolean>} ob die Maske gefragt hat
  */
-export async function frageWennVergeben(isbn) {
+export async function frageWennVergeben(isbn, nochOffen) {
 	let treffer;
 	try {
 		treffer = await vorhandenerTitel(isbn);
 	} catch {
-		melde('Ob es diese ISBN schon gibt, ließ sich nicht prüfen', 'warning');
+		if (nochOffen()) melde('Ob es diese ISBN schon gibt, ließ sich nicht prüfen', 'warning');
 		return false;
 	}
-	if (!treffer) return false;
+	if (!treffer || !nochOffen()) return false;
 	await frageVorhandenenOeffnen(treffer.meldung, treffer.vorhanden);
 	return true;
 }

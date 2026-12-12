@@ -5,6 +5,8 @@ vi.mock('../../../../lib/stores/bestaetigung.svelte.js', () => ({ bestaetigen: v
 vi.mock('$lib/store.svelte.js', () => ({ appState: { bookToEdit: null }, melde: vi.fn() }));
 
 import { apiFetch } from '../../../../lib/apiFetch.js';
+import { bestaetigen } from '../../../../lib/stores/bestaetigung.svelte.js';
+import { melde } from '$lib/store.svelte.js';
 import { erzeugeIsbnAbfrage } from './isbnAbfrage.svelte.js';
 
 const A = '9783791504650';
@@ -156,6 +158,52 @@ describe('isbnAbfrage: eine andere ISBN in derselben Maske', () => {
 			title: 'Vorhandener Titel',
 			author: 'Autor A'
 		});
+	});
+});
+
+// Die Katalogdienste brauchen Sekunden. Wer die Maske in der Zeit schließt, hat mit der ISBN nichts
+// mehr vor: Eine Frage oder Meldung dazu stünde über dem, was er danach geöffnet hat.
+describe('isbnAbfrage: die Maske ist zu, bevor die Antwort kommt', () => {
+	/** @param {string} pfad dessen Antwort auf sich warten lässt */
+	function maskeMitSpaeterAntwort(pfad) {
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		const sonst = /** @type {any} */ (vi.mocked(apiFetch).getMockImplementation());
+		vi.mocked(apiFetch).mockImplementation((url) =>
+			String(url).startsWith(pfad) ? new Promise((ja) => (gib = ja)) : sonst(url)
+		);
+		const formular = /** @type {any} */ ({ id: null, isbn: A, title: '', author: '' });
+		let offen = true;
+		const lauf = erzeugeIsbnAbfrage(
+			() => (offen ? formular : null),
+			() => undefined
+		).nachschlagen(false);
+		return {
+			formular,
+			async schliesseUndAntworte(/** @type {any} */ daten) {
+				await vi.waitFor(() => expect(vi.mocked(apiFetch).mock.calls.at(-1)?.[0]).toContain(pfad));
+				offen = false;
+				gib(antwort(200, daten));
+				return lauf;
+			}
+		};
+	}
+
+	it('fragt nicht nach dem vorhandenen Titel und nicht weiter bei den Diensten', async () => {
+		const maske = maskeMitSpaeterAntwort('/api/books/vorhanden');
+		const vorhanden = { id: 't1', title: 'Buch A' };
+		await maske.schliesseUndAntworte({ vorhanden, meldung: 'Diese ISBN trägt schon „Buch A“.' });
+
+		expect(bestaetigen).not.toHaveBeenCalled();
+		expect(abfragenZu(A)).toBe(0);
+	});
+
+	it('meldet keine übernommenen Angaben', async () => {
+		const maske = maskeMitSpaeterAntwort('/api/lookup/');
+		await maske.schliesseUndAntworte(DIENSTE[A]);
+
+		expect(melde).not.toHaveBeenCalled();
+		expect(maske.formular.title).toBe('');
 	});
 });
 

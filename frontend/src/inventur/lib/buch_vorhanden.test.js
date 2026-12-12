@@ -6,7 +6,9 @@ vi.mock('./store.svelte.js', () => ({ appState: { bookToEdit: null }, melde: vi.
 import { apiFetch } from '../../lib/apiFetch.js';
 import { bestaetigen } from '../../lib/stores/bestaetigung.svelte.js';
 import { appState, melde } from './store.svelte.js';
-import { vorhandenerTitel, frageWennVergeben } from './buch_vorhanden.js';
+import { vorhandenerTitel, frageWennVergeben as frageFuerMaske } from './buch_vorhanden.js';
+
+const frageWennVergeben = (/** @type {string} */ isbn) => frageFuerMaske(isbn, () => true);
 
 /** @param {number} status @param {any} koerper */
 const antwort = (status, koerper) =>

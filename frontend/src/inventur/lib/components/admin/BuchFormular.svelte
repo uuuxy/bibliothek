@@ -8,6 +8,7 @@
 	import TitelZusammenfuehrenDialog from './TitelZusammenfuehrenDialog.svelte';
 	import { signaturFehlt } from './buchFormularRegeln.js';
 	import Button from '../../../../lib/components/ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../../../../lib/components/ui/dialogAnfrage.svelte.js';
 	import { erzeugeDnbSchlagwortVorschlag } from '../../../../lib/utils/dnbSchlagwortVorschlag.svelte.js';
 	import { erzeugeIsbnAbfrage } from './isbnAbfrage.svelte.js';
 	import { enterSpeichert } from '../../../../lib/utils/scanErkennung.js';
@@ -41,8 +42,10 @@
 	// Der Schlagwort-Vorschlag der DNB: Die ISBN-Abfrage holt ihn nach einem Treffer dazu; bei
 	// einem Titel ohne Schlagworte kommt er von selbst, sonst holt ihn der Knopf darunter.
 	const dnbVorschlag = erzeugeDnbSchlagwortVorschlag();
+	// Jedes Öffnen baut die Maske neu auf: nochOffen() ist falsch, sobald diese hier zu ist.
+	const { nochOffen } = erzeugeDialogAnfrage(() => true).beginne();
 	const abfrage = erzeugeIsbnAbfrage(
-		() => formular,
+		() => (nochOffen() ? formular : null),
 		() => dnbVorschlag
 	);
 
@@ -80,9 +83,10 @@
 
 	// Ein Klick auf „Speichern" verlässt das ISBN-Feld und stößt dessen Abfrage an. Gespeichert
 	// wird erst mit ihren Angaben: Der Server trägt nichts nach. Hat sie nach einem
-	// vorhandenen Titel gefragt, entscheidet die Antwort darauf und nicht dieser Klick.
+	// vorhandenen Titel gefragt, entscheidet die Antwort darauf und nicht dieser Klick. Wer in der
+	// Zeit schließt, hat verworfen; onSave speicherte sonst, was dann offen ist.
 	async function speichern() {
-		if (await abfrage.ruht()) return;
+		if ((await abfrage.ruht()) || !nochOffen()) return;
 		// Der Knopf bleibt bedienbar: Fehlt ein Pflichtfeld, führt der Klick zum Feld, das den
 		// Grund nennt.
 		verlangt = true;
