@@ -8,6 +8,20 @@ import (
 	"github.com/pashagolub/pgxmock/v6"
 )
 
+// erwarteTitelOhneFreiesExemplar erwartet die Prüfung von titel-1: Zeile halten, Exemplare
+// sperren, freie zählen.
+func erwarteTitelOhneFreiesExemplar(mock pgxmock.PgxPoolIface) {
+	mock.ExpectQuery("FROM buecher_titel WHERE id").
+		WithArgs("titel-1").
+		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("titel-1"))
+	mock.ExpectExec("FROM buecher_exemplare e").
+		WithArgs([]string{"titel-1"}).
+		WillReturnResult(pgxmock.NewResult("SELECT", 1))
+	mock.ExpectQuery("FROM buecher_titel b").
+		WithArgs("titel-1").
+		WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(0))
+}
+
 // Hat der Schüler ein Exemplar des Titels selbst ausgeliehen, merkt er ihn nicht zusätzlich
 // vor; sonst bekäme er das Buch bei der Rückgabe sofort wieder. LegeAn liefert
 // ErrTitelBereitsAusgeliehen und unterlässt das INSERT.
@@ -20,6 +34,7 @@ func TestVormerkungLegeAn_LehntAbWennTitelSchonAusgeliehen(t *testing.T) {
 
 	repo := NewVormerkungsAbfragen(mock)
 
+	mock.ExpectBegin()
 	// Zuerst die Tür-Frage: Ist die Id ein Schüler? (ErrVormerkungNurFuerSchueler)
 	mock.ExpectQuery("FROM schueler WHERE id").
 		WithArgs("schueler-1").
@@ -28,6 +43,7 @@ func TestVormerkungLegeAn_LehntAbWennTitelSchonAusgeliehen(t *testing.T) {
 		WithArgs("titel-1", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(true))
 	// Kein ExpectQuery("INSERT …"): Bei bestehender Ausleihe entsteht keine Vormerkung.
+	mock.ExpectRollback()
 
 	_, err = repo.LegeAn(context.Background(), "titel-1", "Notiz", "schueler-1")
 	if !errors.Is(err, ErrTitelBereitsAusgeliehen) {
@@ -48,6 +64,7 @@ func TestVormerkungLegeAn_ErlaubtWennNichtAusgeliehen(t *testing.T) {
 
 	repo := NewVormerkungsAbfragen(mock)
 
+	mock.ExpectBegin()
 	// Zuerst die Tür-Frage: Ist die Id ein Schüler? (ErrVormerkungNurFuerSchueler)
 	mock.ExpectQuery("FROM schueler WHERE id").
 		WithArgs("schueler-1").
@@ -55,12 +72,11 @@ func TestVormerkungLegeAn_ErlaubtWennNichtAusgeliehen(t *testing.T) {
 	mock.ExpectQuery("FROM ausleihen a").
 		WithArgs("titel-1", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(false))
-	mock.ExpectQuery("FROM buecher_titel b").
-		WithArgs("titel-1").
-		WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(0))
+	erwarteTitelOhneFreiesExemplar(mock)
 	mock.ExpectQuery("INSERT INTO vormerkungen").
 		WithArgs("titel-1", "Notiz", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("vorm-1"))
+	mock.ExpectCommit()
 
 	id, err := repo.LegeAn(context.Background(), "titel-1", "Notiz", "schueler-1")
 	if err != nil {
@@ -85,12 +101,12 @@ func TestVormerkungLegeAn_OhneSchuelerKeinePruefung(t *testing.T) {
 	repo := NewVormerkungsAbfragen(mock)
 
 	// Keine Prüfung mit EXISTS erwartet; vor dem INSERT nur, ob ein Exemplar frei ist.
-	mock.ExpectQuery("FROM buecher_titel b").
-		WithArgs("titel-1").
-		WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(0))
+	mock.ExpectBegin()
+	erwarteTitelOhneFreiesExemplar(mock)
 	mock.ExpectQuery("INSERT INTO vormerkungen").
 		WithArgs("titel-1", "", "").
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("vorm-2"))
+	mock.ExpectCommit()
 
 	id, err := repo.LegeAn(context.Background(), "titel-1", "", "")
 	if err != nil {

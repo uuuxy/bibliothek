@@ -78,6 +78,9 @@ func (t *Tueren) VormerkungAnlegen(vormerkungsAbfragen vormerkungsAnlage) http.H
 
 		id, err := vormerkungsAbfragen.LegeAn(ctx, req.TitelID, req.Notiz, req.SchuelerID)
 		if err != nil {
+			if errors.Is(err, repository.ErrTitelNichtGefunden) {
+				return apierrors.NotFound(tuer.MeldungTitelNichtGefunden, err)
+			}
 			// Fünf fachliche Konflikte (409), kein Serverfehler: Der Schüler hat den Titel
 			// bereits selbst ausgeliehen und darf ihn nicht zusätzlich vormerken, er steht
 			// längst auf der Liste (UNIQUE(titel_id, schueler_id)), die Id gehört keinem
