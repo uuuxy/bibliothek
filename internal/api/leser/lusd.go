@@ -53,8 +53,8 @@ func (t *Tueren) lusdTuer(uebernehmen bool) http.HandlerFunc {
 
 // verarbeiteLUSDDatei liest die Datei, fährt den Lauf und antwortet mit Vorschau oder Ergebnis.
 func (t *Tueren) verarbeiteLUSDDatei(w http.ResponseWriter, r *http.Request, uebernehmen bool) {
-	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
-	if err := r.ParseMultipartForm(10 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, lusdHoechstens)
+	if err := r.ParseMultipartForm(lusdHoechstens); err != nil {
 		meldeAbweisung(r, meldungLUSDHochladen)
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungLUSDHochladen, err)
 		return
@@ -112,9 +112,13 @@ func meldeAbweisung(r *http.Request, grund string) {
 	slog.Warn("LUSD-Abgleich abgewiesen", "route", r.Pattern, "fehler", grund)
 }
 
+// lusdHoechstens ist die Grenze für die Datei aus der LUSD: 20 MB. Ein Bericht mit allen 150
+// Spalten und mehreren Zeilen je Schüler wiegt bei 3.000 Schülern knapp 11 MB.
+const lusdHoechstens = 20 << 20
+
 // Sätze zum Hochladen und Lesen der Datei aus der LUSD.
 const (
-	meldungLUSDHochladen       = "Die Datei ließ sich nicht hochladen. Möglich sind CSV und .xlsx bis 10 MB."
+	meldungLUSDHochladen       = "Die Datei ließ sich nicht hochladen. Möglich sind CSV und .xlsx bis 20 MB."
 	meldungLUSDDateiFehlt      = "Bitte die Exportdatei aus der LUSD auswählen"
 	meldungLUSDDateiUnlesbar   = "Die Datei ließ sich nicht lesen"
 	meldungUmbenennungUnlesbar = "Die Auswahl der Umbenennungen ließ sich nicht lesen. Bitte die Vorschau neu laden."

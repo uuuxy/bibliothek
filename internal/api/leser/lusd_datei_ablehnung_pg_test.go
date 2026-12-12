@@ -173,6 +173,15 @@ func TestLUSDDatei_AblehnungenUeberDieRoute(t *testing.T) {
 		erwarteMeldung(t, sendeDatei(t, "/api/lusd/import", mappe, map[string]string{"umbenennungen": wahl}),
 			http.StatusBadRequest, "Die Zuordnung für Zeile 2 im Blatt „7b“ ist nicht mehr gültig. Bitte die Vorschau neu laden.")
 	})
+	t.Run("Datei über 20 MB", func(t *testing.T) {
+		erwarteMeldung(t, sendeDatei(t, "/api/lusd/preview", []byte(export+strings.Repeat("x", 20<<20)), nil),
+			http.StatusBadRequest, "Die Datei ließ sich nicht hochladen. Möglich sind CSV und .xlsx bis 20 MB.")
+	})
+	t.Run("Bericht mit vielen Spalten, 12 MB", func(t *testing.T) {
+		breit := strings.ReplaceAll(export, "geburtsdatum\n", "geburtsdatum,bemerkung\n")
+		breit = strings.ReplaceAll(breit, "-01-01\n", "-01-01,"+strings.Repeat("x", 12<<20)+"\n")
+		erwarte(t, sendeDatei(t, "/api/lusd/preview", []byte(breit), nil), http.StatusOK, `"graduates"`)
+	})
 	t.Run("Massenabgang ohne Bestätigung", func(t *testing.T) {
 		const meldung = "4 von 10 aktiven Schülern würden zu Ehemaligen, die Schwelle liegt bei 30%. Bitte die Datei prüfen. Ist der " +
 			"Massenabgang zum Schuljahreswechsel beabsichtigt, den Import mit Bestätigung wiederholen."
