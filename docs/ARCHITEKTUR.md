@@ -1055,6 +1055,7 @@ Datei (xlsx oder Semikolon-CSV mit BOM)
    ├─ Vorschau: neu · geändert · »vermutlich dieselbe Person«; mehrdeutig → gemeldet, nicht angefasst
    ├─ Anwenden: jede gefundene oder angelegte Zeile stempelt lusd_bestaetigt_am
    ├─ die Mehrheit rückt einen Jahrgang auf → Klassenleitungen mit, Versetzung ein halbes Jahr gesperrt
+   ├─ Klassenleitung in der Datei → Konto mit dem Namen suchen, seine Adresse eintragen; ohne Konto niemand
    └─ Ehemalige = bestätigt oder aus Altsoftware, fehlt in der Datei
          ├─ offene Ausleihe oder Schaden → gesperrt, Name und Anschrift bleiben
          ├─ nichts offen, Karenz > 0     → gesperrt; abgaenger_seit startet die Uhr
@@ -1291,7 +1292,7 @@ Der Rückweg steht in [resilience_and_recovery.md](resilience_and_recovery.md).
 
 ## 8. Querschnittliche Konzepte
 
-Stand: 09.12.2026
+Stand: 12.12.2026
 
 Was hier steht, gilt quer über alle Bausteine; wer es anfasst, ändert das System an vielen
 Stellen zugleich.
@@ -1659,7 +1660,8 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Treffer muss in beide Richtungen eindeutig sein. Geschrieben wird über `KontoAbfragen.Aendere` mit
   `EmailBisher`: Eine inzwischen von Hand gesetzte Adresse bleibt. Jede Übernahme steht als
   `ADRESSE_AUS_WEBMAIL` im Protokoll. Am Ersten jedes Monats (`zeitAdressabgleich`, 04:30 UTC) und
-  auf Knopfdruck, ohne Bestätigung je Konto; der Probelauf rechnet nur.
+  auf Knopfdruck, ohne Bestätigung je Konto; der Probelauf rechnet nur. Mit derselben Namenssuche
+  findet der LUSD-Import das Konto einer Klassenleitung (`FindeKonten`).
 - **STARTTLS erzwungen** mit Zertifikatsprüfung (`errSMTPKlartext`, Ausnahme nur mit
   `SMTP_ALLOW_PLAINTEXT=true`); Kopfzeilen an der Schreibstelle gehärtet.
 - **Jede Verbindung hat eine Frist:** 10 s Aufbau, 60 s Sitzung (`internal/mailservice/versand.go`).

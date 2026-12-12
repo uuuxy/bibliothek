@@ -29,6 +29,8 @@
 = E-Mail: Wer die Mahnliste bekommt.
 - Hinzufügen: Trägt die Zuordnung ein.
 - Zuordnung löschen: Das Symbol an der Zeile.
+* Der LUSD-Import trägt sie selbst ein, wenn die Datei die Klassenleitungen nennt. Was die LUSD nennt, ersetzt deinen Eintrag.
+* Von Hand brauchst du nur, wen der Import nicht findet: Die Lehrkraft braucht ein aktives Konto mit Schuladresse unter demselben Namen. Wer fehlt, steht in der Vorschau unter „Klassenleitungen ohne Konto“.
 ## Bestellwesen | Einstellungen › Bestellwesen | manage_school_settings
 ~ Bedarf, Preise, Link
 @ karte ebestellwesen
@@ -103,7 +105,7 @@
 * Die Datei muss alle Klassen enthalten. Wer darin fehlt, wird Ehemaliger. Nur Schüler, die du in diesem Programm von Hand angelegt hast, bleiben stehen.
 * Neue Klassen legt der LUSD-Import selbst an. „5a“, „5 A“ und „05A“ sind für das Programm dieselbe Klasse.
 * Stehen die Sommerferien nur noch bis zum nächsten Jahr da, warnt die Betriebsbereitschaft. Die Daten stehen bei kmk.org unter „Ferienregelung“.
-* Die Vorschau zeigt: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig.
+* Die Vorschau zeigt: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig. Nennt die Datei die Klassenleitungen, kommen dazu: Klassenleitungen, Klassenleitungen ohne Konto.
 ## Sicherung | Einstellungen › Sicherung | manage_settings
 ~ Backup, Datensicherung
 = Jede Nacht selbst sichern: Einschalten, wenn der Server der Schule nicht selbst gesichert wird.

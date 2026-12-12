@@ -42,7 +42,8 @@ var kopfSchreibweisen = map[string][]string{
 	spalteElternEmail:  {"eltern_email", "email", "ansprechpartner_email", "erziehungsberechtigte_email", "erziehungsberechtigter_email", "slr_email"},
 	// Schuleintritt: So heißt die Spalte im Individuellen Bericht der LUSD
 	// („All_Inklusiv"-Demo-Export geprüft); die kurzen Formen für handgebaute Listen.
-	spalteEintritt: {"eintritt", "eintrittsdatum", "schueler_eintritt_aktuelleschule", "eintritt_aktuelleschule", "schueler_eintritt", "slr_eintritt", "aufnahmedatum"},
+	spalteEintritt:       {"eintritt", "eintrittsdatum", "schueler_eintritt_aktuelleschule", "eintritt_aktuelleschule", "schueler_eintritt", "slr_eintritt", "aufnahmedatum"},
+	spalteKlassenleitung: {"klassenleitung", "klassen_klassenleitung"},
 }
 
 // pflichtspalten müssen in jedem Export stehen. Den Schlüssel der Zuordnung bestimmt
@@ -50,8 +51,8 @@ var kopfSchreibweisen = map[string][]string{
 // Name — der LANIS-Klassenlisten-Export der Schule hat genau diese drei Spalten.
 var pflichtspalten = []string{spalteVorname, spalteNachname, spalteKlasse}
 
-// optionaleSpalten sind die Adress-/Kontaktspalten und der Schuleintritt (dürfen fehlen).
-var optionaleSpalten = []string{spalteStrasse, spalteHausnummer, spaltePLZ, spalteOrt, spalteElternEmail, spalteEintritt}
+// optionaleSpalten sind die Adress-/Kontaktspalten, der Schuleintritt und die Klassenleitung (dürfen fehlen).
+var optionaleSpalten = []string{spalteStrasse, spalteHausnummer, spaltePLZ, spalteOrt, spalteElternEmail, spalteEintritt, spalteKlassenleitung}
 
 // spalteZuKopf mappt jede normalisierte Alias-Schreibweise auf ihr logisches Feld.
 var spalteZuKopf = baueSpalteZuKopf()

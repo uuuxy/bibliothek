@@ -3,12 +3,13 @@
 // Server liefert, heißt hier so, wie der Admin es lesen soll.
 
 import { anzahlText } from '../../utils/format.js';
+import { klassenleitungsRubriken } from './lusdKlassenleitungen.js';
 
 /**
  * @typedef {{ id: string, vorname: string, nachname: string, alte_klasse?: string, neue_klasse?: string }} StudentDiff
  * @typedef {{ schueler_id: string, lusd_id: string, vorname: string, nachname: string, geburtsdatum: string, alte_klasse?: string, neue_klasse?: string }} AdoptionDiff
  * @typedef {{ zeile: number, schueler_id: string, alt_vorname: string, alt_nachname: string, alt_klasse: string, alt_geburtsdatum?: string, neu_vorname: string, neu_nachname: string, neu_klasse: string, neu_geburtsdatum?: string, grund: string, sicher: boolean, war_abgaenger: boolean, bestaetigt: boolean }} UmbenennungDiff
- * @typedef {{ modus: 'lusd_id' | 'name_geburtsdatum' | 'name', new_students: StudentDiff[], class_changes: StudentDiff[], adoptions: AdoptionDiff[], rueckkehrer: StudentDiff[], graduates: StudentDiff[], nicht_im_export: StudentDiff[], nicht_abgleichbar: StudentDiff[], mehrdeutig: StudentDiff[], umbenennungen: UmbenennungDiff[], karenz_tage: number, total_csv_records: number, active_db_students: number, skipped_no_id: number, dubletten_in_datei: number, dubletten_abweichend?: StudentDiff[] }} LusdPreviewResult
+ * @typedef {{ modus: 'lusd_id' | 'name_geburtsdatum' | 'name', new_students: StudentDiff[], class_changes: StudentDiff[], adoptions: AdoptionDiff[], rueckkehrer: StudentDiff[], graduates: StudentDiff[], nicht_im_export: StudentDiff[], nicht_abgleichbar: StudentDiff[], mehrdeutig: StudentDiff[], umbenennungen: UmbenennungDiff[], karenz_tage: number, total_csv_records: number, active_db_students: number, skipped_no_id: number, dubletten_in_datei: number, dubletten_abweichend?: StudentDiff[], klassenleitungen?: import('./lusdKlassenleitungen.js').KlassenleitungenVorschau | null }} LusdPreviewResult
  * @typedef {{ key: string, label: string, hint: string, items: StudentDiff[], valueClass: string }} Rubrik
  */
 
@@ -92,9 +93,10 @@ export function dateiZahlen(r) {
  * Die Rubriken in Anzeigereihenfolge; ohne Ergebnis keine.
  * @param {LusdPreviewResult | null} r
  * @param {boolean} [darfKarenz]  wie bei abgaengerHinweis
+ * @param {boolean} [darfZuordnen]  wie bei klassenleitungsRubriken
  * @returns {Rubrik[]}
  */
-export function rubriken(r, darfKarenz = false) {
+export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 	if (!r) return [];
 	return [
 		{
@@ -161,7 +163,8 @@ export function rubriken(r, darfKarenz = false) {
 			hint: 'Gleicher Name mehrfach in der Datei oder im Bestand, wird nicht angefasst, bitte von Hand klären',
 			items: r.mehrdeutig || [],
 			valueClass: 'text-error'
-		}
+		},
+		...klassenleitungsRubriken(r.klassenleitungen, darfZuordnen)
 	];
 }
 

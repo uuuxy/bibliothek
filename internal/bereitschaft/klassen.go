@@ -54,8 +54,8 @@ func fehlendeEintraege(menge, referenz []string) []string {
 }
 
 // pruefeKlassenDrift zeigt, wo Schüler, Zuordnung der Klassenleitung und Bücherlisten nicht
-// mehr am selben Klassennamen hängen. Der Jahreswechsel versetzt die Zuordnung mit
-// (internal/api/leser/schuljahreswechsel.go), eine Umbenennung von Hand oder ein LUSD-Import nicht.
+// mehr am selben Klassennamen hängen. Der Jahreswechsel versetzt die Zuordnung mit, im Programm wie
+// im LUSD-Import, eine Umbenennung von Hand nicht.
 // Eine Warnung, weil eine Klasse ohne Zuordnung gewollt sein kann; man soll nur sehen,
 // dass ihre Mahnmail niemanden erreicht.
 func pruefeKlassenDrift(l Lage) Befund {

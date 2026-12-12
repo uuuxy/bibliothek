@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strings"
 
+	"bibliothek/internal/adressabgleich"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
@@ -28,6 +29,19 @@ func (t *Tueren) abgaengerKarenzTage(ctx context.Context) int {
 		return repository.AbgaengerKarenzTageVorgabe
 	}
 	return repository.AbgaengerKarenzTageOderVorgabe(einst)
+}
+
+// ladeKontenFuerKlassenleitungen liest die Konten, unter denen der Lauf die Lehrkräfte der Datei sucht.
+func (t *Tueren) ladeKontenFuerKlassenleitungen(ctx context.Context) ([]adressabgleich.Konto, error) {
+	alle, err := repository.NewKontoAbfragen(t.DB.Pool).LadeAlle(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("konten für die klassenleitungen: %w", err)
+	}
+	konten := make([]adressabgleich.Konto, len(alle))
+	for i, k := range alle {
+		konten[i] = adressabgleich.Konto{ID: k.ID, Vorname: k.Vorname, Nachname: k.Nachname, Email: k.Email, Aktiv: k.Aktiv}
+	}
+	return konten, nil
 }
 
 // leseLUSDDatei liest die hochgeladene Datei und übergibt sie dem Parser des Pakets lusd.
@@ -79,9 +93,14 @@ func (t *Tueren) verarbeiteLUSDDatei(w http.ResponseWriter, r *http.Request, ueb
 	if claims, ok := auth.ClaimsAusKontext(r.Context()); ok {
 		lauf.KontoID = claims.KontoID
 	}
-	// Die Karenzzeit vor der Transaktion des Laufs lesen: eine Einstellung, kein Teil des
-	// Bestands, den der Lauf vergleicht.
+	// Karenzzeit und Konten vor der Transaktion des Laufs lesen: Sie sind kein Teil des Bestands,
+	// den der Lauf ändert.
 	lauf.KarenzTage = t.abgaengerKarenzTage(r.Context())
+	lauf.SchulDomain = auth.SelbstanmeldeDomain()
+	if lauf.Konten, err = t.ladeKontenFuerKlassenleitungen(r.Context()); err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		return
+	}
 	res, err := lusd.FuehreAus(r.Context(), t.DB.Pool, datei, lauf)
 	if err != nil {
 		status, meldung := lusdLaufFehler(err)
@@ -235,6 +254,13 @@ func (t *Tueren) protokolliereLUSDImport(r *http.Request, res *lusd.Vorschau, ma
 	if res == nil {
 		return
 	}
+	klassen, ohneKonto := []string{}, 0
+	if k := res.Klassenleitungen; k != nil {
+		for _, geaendert := range k.Geaendert {
+			klassen = append(klassen, geaendert.Klasse)
+		}
+		ohneKonto = len(k.OhneKonto)
+	}
 	t.ProtokolliereVerwaltung(r.Context(), "LUSD_IMPORT", map[string]any{
 		"modus":                    res.Modus,
 		"zeilen":                   res.ZeilenInDatei,
@@ -248,12 +274,14 @@ func (t *Tueren) protokolliereLUSDImport(r *http.Request, res *lusd.Vorschau, ma
 		"mehrdeutig":               len(res.Mehrdeutig),
 		"dubletten_abweichend":     len(res.DublettenAbweichend),
 		"umbenennungen_bestaetigt": zaehleBestaetigte(res.Umbenennungen),
-		// Ungleich null nur, wenn die Datei die Klassen des neuen Schuljahrs trug.
-		"klassenleitungen_versetzt":  res.Klassenleitungen.Versetzt,
-		"klassenleitungen_entfernt":  res.Klassenleitungen.Entfernt,
-		"klassenleitungen_konflikte": res.Klassenleitungen.Konflikte,
-		"karenz_tage":                res.KarenzTage,
-		"massenabgang_bestaetigt":    massenabgangBestaetigt,
+		// Aufgerückt wird nur, wenn die Datei die Klassen des neuen Schuljahrs trug.
+		"klassenleitungen_versetzt":   res.Klassenleitungswechsel.Versetzt,
+		"klassenleitungen_entfernt":   res.Klassenleitungswechsel.Entfernt,
+		"klassenleitungen_konflikte":  res.Klassenleitungswechsel.Konflikte,
+		"klassenleitungen_aus_datei":  klassen,
+		"klassenleitungen_ohne_konto": ohneKonto,
+		"karenz_tage":                 res.KarenzTage,
+		"massenabgang_bestaetigt":     massenabgangBestaetigt,
 	})
 }
 

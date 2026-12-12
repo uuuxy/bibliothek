@@ -19,8 +19,9 @@
 ## 1. LUSD-Import (Schuljahreswechsel-Datenabgleich)
 
 **Vorbereitung:** Individuellen Bericht der LUSD als **XLSX** (oder CSV) bereitlegen —
-Pflichtspalten Vorname, Nachname, Klasse; **Geburtsdatum** und **Schuleintritt**
-(`Schueler_Eintritt_AktuelleSchule`) mit exportieren (Spaltenliste: [LUSD.md](LUSD.md) §1).
+Pflichtspalten Vorname, Nachname, Klasse; **Geburtsdatum**, **Schuleintritt**
+(`Schueler_Eintritt_AktuelleSchule`) und **Klassenleitung** (`Klassen_Klassenleitung`) mit
+exportieren (Spaltenliste: [LUSD.md](LUSD.md) §1).
 Eine Schüler-ID enthält kein LUSD-Bericht — das ist bekannt und vorgesehen.
 
 **Zuordnungsstufe zuerst lesen.** Der Import erkennt aus der Datei selbst, worüber er
@@ -86,9 +87,9 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
 ⏰ **Deadline: vor dem Schuljahreswechsel.** Abgenommen wird zuerst der LUSD-Import (§1). Welcher
 der beiden Wege den Wechsel macht, entscheidet die Datei der LUSD:
 
-- **Sie trägt schon die neuen Klassen:** nur der Import. Er nimmt die Klassenleitungen mit und
-  sperrt die Versetzung für ein halbes Jahr; von Hand einzutragen sind danach die Lehrkräfte der
-  5. und 7. Klassen ([LUSD.md](LUSD.md) §6).
+- **Sie trägt schon die neuen Klassen:** nur der Import. Er trägt die Klassenleitungen ein und
+  sperrt die Versetzung für ein halbes Jahr; von Hand einzutragen sind danach die Lehrkräfte, die
+  die Vorschau „Klassenleitungen ohne Konto“ nennt ([LUSD.md](LUSD.md) §6).
 - **Es gibt noch keine Datei mit den neuen Klassen:** die Versetzung, und der Import, sobald die
   Datei da ist. Er berichtigt Sitzenbleiber, Wiederholer und neu gebildete Klassen.
 

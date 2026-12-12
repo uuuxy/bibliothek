@@ -14,7 +14,8 @@ import (
 //
 // Woran jede Aussage im Code hängt:
 //   - Klassenleitung: klassen_lehrer_mapping speist die Mahnliste der Klasse und den Versand
-//     der Abgänger-Kontoauszüge (internal/api/mahnwesen/abgaenger_mail.go).
+//     der Abgänger-Kontoauszüge (internal/api/mahnwesen/abgaenger_mail.go); gefüllt wird sie von
+//     Hand und vom LUSD-Import (internal/lusd/klassenleitungen.go).
 //   - Namen am Anliegen und an der Reservierung sieht das Bibliothekspersonal
 //     (internal/repository/anliegen.go, reservierung.go); die Kontenliste verlangt
 //     manage_users, das Protokoll audit_logs (internal/api/routen_system.go).
@@ -56,7 +57,7 @@ func dsgvoVerarbeitungsangabenKollegium(f FristWerte) Verarbeitungsangaben {
 			"Protokolle " + fmt.Sprintf("%d", f.ProtokollMonate) + " Monate. Leserdatensatz und Zugangskonto bis zum Ausscheiden; gelöscht werden sie von Hand durch die Schule, das Zugangskonto dabei sofort. " +
 			"Der gelöschte Leserdatensatz liegt 180 Tage im Papierkorb und wird danach automatisch endgültig gelöscht, solange keine Ausleihe und keine unbezahlte Forderung offen ist. " +
 			dsgvoSicherungen,
-		Herkunft:          "Anlage durch die Bibliothek oder die Verwaltung der Zugangskonten, die eigene Anmeldung mit der dienstlichen E-Mail-Adresse oder die Übernahme aus dem bisherigen Bibliotheksprogramm mit Name, Ausweisnummer, Kürzel, Geburtsdatum, Telefon, E-Mail, Bemerkung, Foto, Ausleihen und allen weiteren Angaben, die dort standen; Protokolleinträge entstehen bei der Arbeit im System",
+		Herkunft:          "Anlage durch die Bibliothek oder die Verwaltung der Zugangskonten, die eigene Anmeldung mit der dienstlichen E-Mail-Adresse oder die Übernahme aus dem bisherigen Bibliotheksprogramm mit Name, Ausweisnummer, Kürzel, Geburtsdatum, Telefon, E-Mail, Bemerkung, Foto, Ausleihen und allen weiteren Angaben, die dort standen; welche Klasse die Person leitet, aus der Schülerliste des Schulverwaltungsprogramms oder von Hand eingetragen; Protokolleinträge entstehen bei der Arbeit im System",
 		Betroffenenrechte: dsgvoBetroffenenrechte,
 	}
 }

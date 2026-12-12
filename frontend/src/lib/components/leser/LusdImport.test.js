@@ -71,9 +71,10 @@ describe('LusdImport: Massenabgang-Bestätigung', () => {
 	});
 });
 
-// Die Vorschau sagt, wo die Karenz der Abgänger eingestellt wird. Den Weg nennt sie nur einem Konto,
-// das „Datenschutz & Sitzung“ öffnet; das Recht reicht die Einstellungs-Kategorie herein.
-describe('LUSD-Vorschau unter „LUSD & Versetzung“: Weg zur Karenz', () => {
+// Die Vorschau sagt, wo die Karenz der Abgänger eingestellt und eine Klassenleitung nachgetragen
+// wird. Den Weg nennt sie nur einem Konto, das die Seite öffnet; die Rechte reicht die
+// Einstellungs-Kategorie herein.
+describe('LUSD-Vorschau unter „LUSD & Versetzung“: Wege und Rechte', () => {
 	const vorher = authStore.currentUser;
 	beforeEach(() => {
 		vi.mocked(apiFetch).mockReset();
@@ -82,15 +83,27 @@ describe('LUSD-Vorschau unter „LUSD & Versetzung“: Weg zur Karenz', () => {
 		authStore.currentUser = vorher;
 	});
 
-	const weg = 'einstellbar unter Einstellungen › Datenschutz & Sitzung';
-	const recht = 'die Karenz einzustellen braucht das Recht „Technik einstellen“';
+	const karenzWeg = 'einstellbar unter Einstellungen › Datenschutz & Sitzung';
+	const karenzRecht = 'die Karenz einzustellen braucht das Recht „Technik einstellen“';
+	const leitungWeg = 'nachtragen unter Einstellungen › Klassenleitungen';
+	const leitungRecht = 'nachtragen braucht das Recht „Klassenleitungen eintragen“';
 	it.each([
-		[['import_students'], recht, weg],
-		[['import_students', 'manage_settings'], weg, recht]
-	])('mit %j: %s', async (permissions, satz, nichtDer) => {
+		[['import_students'], [karenzRecht, leitungRecht], [karenzWeg, leitungWeg]],
+		[
+			['import_students', 'manage_settings'],
+			[karenzWeg, leitungRecht],
+			[karenzRecht, leitungWeg]
+		],
+		[
+			['import_students', 'assign_class_teachers'],
+			[karenzRecht, leitungWeg],
+			[karenzWeg, leitungRecht]
+		]
+	])('mit %j: %j', async (permissions, saetze, nichtDiese) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		const klassenleitungen = { geaendert: [], ohne_konto: [] };
 		vi.mocked(apiFetch).mockResolvedValueOnce(
-			/** @type {any} */ (antwort(true, 200, { ...vorschau, karenz_tage: 90 }))
+			/** @type {any} */ (antwort(true, 200, { ...vorschau, karenz_tage: 90, klassenleitungen }))
 		);
 		const { container, getByRole, findByRole } = render(SchuljahreswechselBereich, {
 			props: { daten: {} }
@@ -100,7 +113,7 @@ describe('LUSD-Vorschau unter „LUSD & Versetzung“: Weg zur Karenz', () => {
 		await fireEvent.click(getByRole('button', { name: /Vorschau laden/ }));
 		await findByRole('button', { name: /Import finalisieren/ });
 		expect(container.textContent).toContain('nach 90 Tagen Karenz anonymisiert');
-		expect(container.textContent).toContain(satz);
-		expect(container.textContent).not.toContain(nichtDer);
+		for (const satz of saetze) expect(container.textContent).toContain(satz);
+		for (const satz of nichtDiese) expect(container.textContent).not.toContain(satz);
 	});
 });
