@@ -2210,7 +2210,7 @@ Der Nachweis nennt das Gate, das rot wird, wenn die Zusage nicht mehr gilt.
 
 | Kennzahl             | Auslegung                                                                     |
 | -------------------- | ----------------------------------------------------------------------------- |
-| Leser                | ~1.900 (LUSD-Simulation mit 1.890 Schülern über drei Schuljahre)               |
+| Leser                | ~1.900, der LUSD-Import geprüft mit 3.000 ([LUSD.md](LUSD.md) §9)               |
 | Arbeitsplätze        | bis 8 Stationen mit dauerhafter SSE-Verbindung                                |
 | Scan                 | Die Theke soll nicht warten; die Fristen der Middleware begrenzen die Dauer   |
 | Rate-Limit           | 100 Anfragen je Sekunde und Anmeldung (ohne Anmeldung je IP), je IP zusammen 1000. Gemessen an der Theke: ein Scan 9 Anfragen, 15 Bücher im Abstand von 0,3 s höchstens 27 in einer Sekunde; die Anmeldeseite eines Browsers ohne Programmdateien 51, davon 45 unter `/assets/` (ausgenommen) |

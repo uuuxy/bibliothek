@@ -6,7 +6,7 @@ Zuordnung repariert. Der Code steht in `internal/api/leser/lusd.go` und
 `internal/repository/lusd_bestand.go`; die fachliche Kurzfassung im [Fachkonzept §8](FACHKONZEPT.md),
 die Bedienung in der Hilfe (Einstellungen › LUSD & Versetzung), die Abnahme in der
 [Abnahme-Checkliste §1](abnahme_checkliste.md). Was eine Simulation in Schulgröße ergab
-(1.890 Schüler, drei Schuljahre), steht in §9.
+(3.000 Schüler, acht Schuljahre), steht in §9.
 
 **Für wen welcher Abschnitt:**
 
@@ -41,10 +41,10 @@ verschlüsselte Altsoftware-Export (`Altsoftware_Export.txt`) ist für dieses Sy
 | `Schueler_Straße`, `Schueler_Postleitzahl`, `Schueler_Ort` | optional     | Anschrift für Mahnbrief und Ersatzforderung               |
 
 Mehr als diese acht Spalten braucht der Bericht nicht, und mehr soll er nicht enthalten: Jede
-weitere (Konfession, Förderbedarf, Fehltage) verlässt die LUSD ohne Zweck. Die Datei darf 10 MB
-groß sein; mit acht Spalten bleibt sie weit darunter, mit 150 Spalten und mehreren Zeilen je Schüler
-überschreitet sie die Grenze bei knapp 2.900 Schülern und wird abgewiesen. `Schueler_Status` liest
-das Programm nicht: Wer in der Datei steht, zählt als anwesend, auch ein Abgemeldeter.
+weitere (Konfession, Förderbedarf, Fehltage) verlässt die LUSD ohne Zweck. Die Datei darf 20 MB
+groß sein: Mit acht Spalten wiegt sie bei 3.000 Schülern 0,14 MB, mit 150 Spalten und mehreren
+Zeilen je Schüler knapp 11 MB (§9). `Schueler_Status` liest das Programm nicht: Wer in der Datei
+steht, zählt als anwesend, auch ein Abgemeldeter.
 
 Nicht gelesen (bewusst): `Ansprechpartner_Alle_*` — mehrere Kontakte je Schüler, Adresse
 und Mail der Eltern wären ein Ratespiel („letzte Zeile gewinnt" = Großeltern). Eltern-Mail bleibt leer: Es gibt bewusst keine Eltern-Mahnmail (Datenschutz A3, 22.08.2026); wer
@@ -320,19 +320,31 @@ im Bericht ergibt kein Paar — dann §5.
 
 ## 9. Geprüft in Schulgröße
 
-Am 02.09.2026 lief der Import am lokalen Stack über die Oberfläche: zuerst mit zwei echten
-Exporten der Schule, dann mit einem erzeugten Bestand über drei
-Schuljahre. Gezählt wurde nach jedem Schritt an der Datenbank.
+Am 12.12.2026 lief der Import an einer erzeugten Schule mit 3.000 Schülern in gut 100 Klassen samt
+Oberstufe: zuerst auf einen Bestand wie aus Altsoftware mit 1.500 längst Gegangenen, dann über acht
+Schuljahre, bis die ersten Fünftklässler in der 13 standen. Jede Datei hatte die Form des Berichts mit
+150 Spalten und mehreren Zeilen je Schüler (16.000 bis 17.600 Zeilen, 10,3 bis 11,3 MB). Je Halbjahr
+rückten alle Daten der Testdatenbank sechs Monate zurück, und der Nachtlauf folgte. Nach jedem Schritt
+wurde jeder Schüler mit der Liste der Simulation verglichen: Klasse, Name, Ausweis, offene Bücher,
+Sperre, Forderung. Ein zweiter Durchlauf enthielt drei Versehen.
 
-| Schritt                    | Was die Datei enthielt                                                                                                              | Ergebnis                                                                                                                             |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Jahr 1, Erstimport         | 1.890 Schüler in 80 Klassen, Namen mit Umlauten, Bindestrich und Apostroph, 20 Namensdoppel mit verschiedenem Geburtsdatum          | 1.890 angelegt, keine Dublette, keine falsche Klasse, Dauer unter 2 Sekunden; danach jedem drei Bücher ausgeliehen (5.670 Ausleihen) |
-| Jahr 2, Schuljahreswechsel | 1.587 Klassenwechsel, 202 Abgänge, 251 Neue, davon 6 mit dem Namen eines vorhandenen Schülers                                       | jede Klasse wie in der Datei, kein Ausweis geändert, alle 5.670 Ausleihen an vorhandenen Lesern, Abgänger mit Büchern gesperrt       |
-| Jahr 3                     | 10 Ehemalige ohne und 10 mit offenen Büchern, 5 Rückkehrer, zwei Zeilen mit gleichem Namen und Geburtsdatum in verschiedenen Klassen | Rückkehrer mit derselben Kennung wieder aktiv, keine Dublette; die zwei Zeilen wurden eine Person                                   |
+| Was im Schuljahr geschah                                                                  | Ergebnis in jedem der acht Jahre                                                                                                                                              |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Datei mit den neuen Klassen: rund 2.600 Klassenwechsel, 450 Neue, 390 bis 480 Gegangene   | jede Klasse wie in der Datei, kein Datensatz doppelt, jedes Buch beim richtigen Leser                                                                                         |
+| 46 Schüler mit geändertem Namen oder Geburtsdatum                                         | alle behielten Ausweis und Bücher; 38 oder 39 Paare waren vorangekreuzt, keins davon falsch, die übrigen kreuzt der Admin an; höchstens drei falsche standen ohne Haken dabei |
+| 7 bis 15 Rückkehrer, 3 bis 7 davon mit offenen Büchern                                    | keiner gesperrt; wer schon anonymisiert war, bekam einen neuen Ausweis                                                                                                        |
+| Klassenleitungen                                                                          | in Jahrgang 6, 8, 9, 10 und 13 mit aufgerückt, in 5, 7, der Einführungsphase und 12 leer, nirgends die falsche                                                                |
+| Datei im Februar mit 33 bis 42 Klassenwechseln                                            | keine Klassenleitung verändert, kein Schuljahreswechsel eingetragen                                                                                                           |
+| Versehen: Versetzung vor der Datei, die alte Datei nach der neuen, dieselbe Datei zweimal | nach der richtigen Datei derselbe Stand wie ohne das Versehen                                                                                                                 |
 
-Ohne die Paarung bei Umbenennung (§3), die Karenzzeit vor der Anonymisierung (§4) und das
-Zusammenführen von Hand (§5) entstanden in diesem Lauf im zweiten Jahr aus 8
-Nachnamensänderungen und 5 berichtigten Geburtsdaten 13 doppelte Datensätze, und im dritten
-verloren Ehemalige ohne offene Bücher ihren Namen noch im Import. Das
-Messprotokoll mit allen Zahlen steht im Verlauf des Repositorys:
+Von Hand blieben je Wechsel die Haken bei 7 oder 8 Paaren, 1 bis 13 Namensgleiche unter „Vielleicht
+doppelt" und die leeren Klassenleitungen. Einmal kam ein längst Gegangener ohne Geburtsdatum dazu, der
+heißt wie ein Schüler: Er bleibt „nicht abgleichbar" und aktiv (§2), bis jemand das Datum nachträgt.
+
+Vorschau und Import brauchten je höchstens 6 Sekunden. Der Arbeitsspeicher des Servers stieg dabei auf
+58 MB bei acht Spalten, 420 MB bei 10,3 MB und 560 MB bei einer Datei mit 5.600 Schülern und 19,5 MB.
+Entpackt wiegt ein solcher Bericht das Siebenfache; die Grenze dafür liegt bei 256 MB
+(`internal/pkg/xlsxgrenze`).
+
+Einen früheren Lauf mit 1.890 Schülern und zwei echten Exporten zeigt der Verlauf des Repositorys:
 `git show 424f186a:docs/lusd-simulation-2026-09-02.md`.
