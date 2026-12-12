@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 09.12.2026
+Stand: 12.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -254,9 +254,10 @@ Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, 
    bauen (Excel-Mappe, Etikettendruck und Fotos vom selben Tag). Nach der Übernahme, bevor sich das
    Kollegium anmeldet, die Kürzel ausgeschiedener Lehrkräfte unter Benutzer & Rechte durchsehen. Vor der
    Übernahme die Karenzzeit für Ehemalige einstellen
-   (Einstellungen → Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt, den
-   anonymisiert das Programm sonst 90 Tage danach, und es soll nichts gelöscht werden. Die Frist legt
-   die Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7). Ebenso die Fristen der
+   (Einstellungen → Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt und
+   wer danach in der LUSD-Datei fehlt, den anonymisiert das Programm nach dieser Frist (Vorgabe 90
+   Tage), sobald nichts mehr offen ist. Die Frist legt die Schule fest
+   ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7). Ebenso die Fristen der
    Lesehistorie auf derselben Seite: Die früheren Ausleihen kommen mit, und was älter ist als die Frist,
    verliert in der ersten Nacht seine Person (0 = nie).
 2. Ob die Theke die kurze Nummer der Littera-Etiketten annehmen muss

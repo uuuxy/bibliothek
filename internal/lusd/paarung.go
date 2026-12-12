@@ -1,6 +1,7 @@
 package lusd
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -76,17 +77,17 @@ type paarKandidat struct {
 
 // findeUmbenennungen bildet die Paare. Kandidaten auf der Bestandsseite sind die Abgänger
 // dieses Laufs (aktive, die im Export fehlen), die noch nicht anonymisierten früherer Läufe
-// und wen der Lauf stehen lässt, etwa eine nie bestätigte Littera-Übernahme; auf der
-// Dateiseite die Zeilen, die neu angelegt würden.
+// und wen der Lauf stehen lässt, etwa eine Handanlage; auf der Dateiseite die Zeilen, die neu
+// angelegt würden.
 //
 // Nur in den Namensmodi: Im ID-Modus findet die LUSD-ID eine Umbenennung selbst; ein Paar
 // behielte dort die alte lusd_id und erschiene beim nächsten Lauf erneut als Abgänger und
 // Neuzugang. Im Modus Nur Name trägt kein Datum die Entscheidung: nie vorangekreuzt.
-func findeUmbenennungen(datei Datei, bestand []bestandsSchueler, index bestandsIndex, z Zuordnung) []VorschauUmbenennung {
+func findeUmbenennungen(datei Datei, bestand []bestandsSchueler, z Zuordnung) []VorschauUmbenennung {
 	if datei.Modus == ModusID || len(z.neuZeilen) == 0 {
 		return nil
 	}
-	seite := umbenennungsSeite(bestand, index, z)
+	seite := umbenennungsSeite(bestand, z)
 
 	var kandidaten []paarKandidat
 	for _, i := range z.neuZeilen {
@@ -102,26 +103,22 @@ func findeUmbenennungen(datei Datei, bestand []bestandsSchueler, index bestandsI
 
 // umbenennungsSeite sammelt die Bestandsschüler, die für ein Paar in Frage kommen, nach ID
 // sortiert. Wen dieser Lauf schon per Schlüssel zuordnet (Rückkehrer in z.zielID), der
-// bleibt draußen: Sonst zeigten zwei Zeilen auf dieselbe ID.
-func umbenennungsSeite(bestand []bestandsSchueler, index bestandsIndex, z Zuordnung) []*bestandsSchueler {
-	nachID := make(map[string]*bestandsSchueler, len(bestand))
-	for i := range bestand {
-		nachID[bestand[i].ID] = &bestand[i]
+// bleibt draußen: Sonst zeigten zwei Zeilen auf dieselbe ID. Die früheren Abgänger kommen aus dem
+// Bestand und nicht aus dem Index: Dem fehlen die ohne Geburtsdatum.
+func umbenennungsSeite(bestand []bestandsSchueler, z Zuordnung) []*bestandsSchueler {
+	inFrage := make(map[string]bool, len(z.abgaengerIDs)+len(z.unveraendertIDs))
+	for _, id := range slices.Concat(z.abgaengerIDs, z.unveraendertIDs) {
+		inFrage[id] = true
 	}
 	schonZugeordnet := make(map[string]bool, len(z.zielID))
 	for _, id := range z.zielID {
 		schonZugeordnet[id] = true
 	}
 	var seite []*bestandsSchueler
-	for _, ids := range [][]string{z.abgaengerIDs, z.unveraendertIDs} {
-		for _, id := range ids {
-			if s := nachID[id]; s != nil && !schonZugeordnet[id] {
-				seite = append(seite, s)
-			}
-		}
-	}
-	for _, s := range index.abgaenger {
-		if s != nil && !s.Anonymisiert && !schonZugeordnet[s.ID] {
+	for i := range bestand {
+		s := &bestand[i]
+		frueher := s.IstAbgaenger && !s.Anonymisiert
+		if (inFrage[s.ID] || frueher) && !schonZugeordnet[s.ID] {
 			seite = append(seite, s)
 		}
 	}

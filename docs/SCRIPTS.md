@@ -14,12 +14,13 @@ Die Importe hängen aneinander; die Reihenfolge steht sonst nur im Code:
    ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 3. **LUSD-Import** (All_Inklusiv-Bericht, der einzige Export mit Schüleradresse). Er erkennt
    Littera-Schüler an Name + Geburtsdatum und übernimmt sie samt Klasse und Anschrift, statt
-   sie doppelt anzulegen. Der Littera-Personenlauf kann das NICHT: nach einem LUSD-Import
+   sie doppelt anzulegen. Die Datei muss alle Klassen enthalten: Wer darin fehlt, wird
+   Ehemaliger ([LUSD.md](LUSD.md) §2). Der Littera-Personenlauf kann das NICHT: nach einem LUSD-Import
    legt er jeden Schüler ein zweites Mal an — seine Wiederholungssperre zählt nur
    Littera-Zeilen.
 
-Das Geburtsdatum ist die Brücke: Fehlt es im Littera-Backup, legt die LUSD den Schüler
-doppelt an. Vor dem Lauf am frischen Backup prüfen.
+Das Geburtsdatum ist die Brücke: Fehlt es in Littera, ordnet der LUSD-Import allein über den Namen
+zu, und bei zweien gleichen Namens gar nicht.
 
 ## 1. LITTERA-Altbestand (`cmd/littera-altbestand`)
 
@@ -240,12 +241,11 @@ Lehrer …) oder, für eine neue Gruppenbezeichnung, in `artAusUntergruppe`
 (`internal/littera/leser.go`).
 
 **Alles, was sich übernehmen lässt, kommt mit** (entschieden am 28.11.2026): Leser einer Gruppe ohne
-Art kommen mit `-gruppe` als Schüler an, nicht als „Abgegangen“. Als Schüler bleiben sie aktiv, auch
-wenn sie in der LUSD fehlen: Der Abgleich macht nur zu Ehemaligen, wen ein Export schon bestätigt hat
-(`sammleAbgaenger`, `internal/lusd/klassifizierung.go`). Als „Abgegangen“ liefen sie nach der Karenz
-aus. Wen Littera selbst als abgegangen führt, der kommt als Ehemaliger an wie nach einem Abgang im
-LUSD-Abgleich (gesperrt, an der Theke nur Rückgabe, Klasse `ABG`), und für ihn gilt sie. Auch
-die Standorte kommen alle mit.
+Art kommen mit `-gruppe` als Schüler an, nicht als „Abgegangen“. Aktiv sind sie wie alle Schüler
+aus Littera bis zum LUSD-Import: Wer in dessen Datei fehlt, wird Ehemaliger (`sammleAbgaenger`,
+`internal/lusd/klassifizierung.go`), und mit dem Abgang beginnt die Karenz. Wen Littera selbst als
+abgegangen führt, der kommt gleich als Ehemaliger an wie nach einem Abgang im LUSD-Abgleich
+(gesperrt, an der Theke nur Rückgabe, Klasse `ABG`). Auch die Standorte kommen alle mit.
 
 **Woher die Art kommt** (`artDerGruppe`): In älteren Ständen steht sie in der Untergruppe
 („Schüler“, die Klasse in der Kurzbezeichnung). Heute steht in der Untergruppe die Klasse („05F1“)

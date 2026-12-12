@@ -1,6 +1,6 @@
 # LUSD-Import — Schülerdaten ohne Schüler-ID
 
-Stand: 2026-10-31. **Das eine Dokument zum LUSD-Import:** Was die Schule exportieren muss,
+Stand: 2026-12-12. **Das eine Dokument zum LUSD-Import:** Was die Schule exportieren muss,
 wie der Import Schüler wiedererkennt, was mit Ehemaligen passiert, und wie man eine falsche
 Zuordnung repariert. Der Code steht in `internal/api/leser/lusd.go` und
 `internal/repository/lusd_bestand.go`; die fachliche Kurzfassung im [Fachkonzept §8](FACHKONZEPT.md),
@@ -74,12 +74,24 @@ Der Namensschlüssel beider Namensstufen ist die Normalform `suchnorm` (Migratio
 Go-Zwilling `repository.suchnorm`, Parität geratscht): Müller ≡ Mueller ≡ MÜLLER,
 Öztürk ≡ Oeztuerk. Mit lower+trim allein fände der Export „Anna Mueller" die Handanlage
 „Anna Müller" nie (Neuanlage + „nicht im Export"). Fallen zwei
-Bestandsschüler erst in der Normalform zusammen (Bauer/Baur), meldet die Vorschau sie als
-mehrdeutig und fasst sie nicht an — weder Zuordnung noch Abgang.
+Bestandsschüler erst in der Normalform zusammen (Bauer/Baur) und trägt eine Zeile der Datei
+diesen Schlüssel, meldet die Vorschau sie als mehrdeutig und fasst sie nicht an — weder
+Zuordnung noch Abgang. Ohne eine solche Zeile fehlen beide wie jeder andere.
 
 Gedächtnis `lusd_bestaetigt_am`: Jeder Import stempelt jede Zeile, die er im Export
-wiedergefunden oder angelegt hat. Zu den **Ehemaligen** zählt, wer bestätigt war und jetzt fehlt.
-Handanlagen, die nie in einem Export standen, bleiben unangetastet („nicht im Export").
+wiedergefunden oder angelegt hat. Zu den **Ehemaligen** zählt, wer in der Datei fehlt und diesen
+Stempel trägt oder aus Littera kam (Marke `littera:…` in `lusd_id`): Littera führt auch Schüler
+als aktiv, die seit Jahren gegangen sind. Von Hand Angelegte ohne beides, etwa Gastschüler,
+bleiben unangetastet („nicht im Export"; `istHandanlage` in `internal/lusd/klassifizierung.go`).
+
+**Die Datei muss deshalb alle Klassen enthalten.** Fehlt eine, werden auch ihre Schüler zu
+Ehemaligen; die Vorschau nennt sie vorher, ab 30 % verlangt der Server eine zweite Bestätigung
+(§6). Die vollständige Datei holt sie zurück, mit Geburtsdatum von selbst, ohne als Paar (§3).
+
+**Ohne Geburtsdatum** zählt in der Stufe Name + Geburtsdatum der Name: Trägt ihn keine Zeile oder
+nur eine jenseits eines Klassensprungs (unten), fehlt der Schüler. Trägt ihn eine Zeile, die der
+Import einem anderen zuordnet oder die zwei meinen kann, bleibt er stehen („nicht abgleichbar"),
+ebenso jede Handanlage ohne Datum. In der Stufe LUSD-ID fehlt nur, wer eine LUSD-ID trägt.
 
 **Klassensprung:** Trifft eine Zeile einen Bestandsschüler nur über den Namen (Stufe nur Name;
 in der Stufe Name + Geburtsdatum ein Bestandsschüler ohne Datum) und liegt zwischen den Klassen
@@ -101,9 +113,9 @@ Abgängerliste zum Abhaken). Die Antwort darauf sind §3 bis §5.
 ## 3. Umbenennung erkennen: die Vorschau schlägt Paare vor
 
 Aus den Neuzugängen **einer** Vorschau und den Ehemaligen oder den Bestandsschülern, die der
-Lauf stehen lässt („nicht im Export", „nicht abgleichbar", etwa eine Littera-Übernahme, die noch
-kein Export bestätigt hat), bildet der Import Paare, die nach allem, was der Export sonst
-hergibt, dieselbe Person sind (`internal/lusd/paarung.go`). Signale, absteigend nach Gewicht:
+Lauf stehen lässt („nicht im Export", „nicht abgleichbar", etwa eine Handanlage), bildet der
+Import Paare, die nach allem, was der Export sonst hergibt, dieselbe Person sind
+(`internal/lusd/paarung.go`). Signale, absteigend nach Gewicht:
 
 1. **Schuleintritt** (`Schueler_Eintritt_AktuelleSchule` → `schueler.schul_eintritt_am`,
    Migration 094) — übersteht jede Umbenennung. Ein „Neuzugang", dessen Eintritt Jahre
@@ -126,10 +138,11 @@ die Zeile wird neu angelegt, und der Admin führt bei Bedarf über die Akte zusa
 Der **Admin** (Recht `import_students`) kreuzt an. Bestätigt heißt: derselbe Datensatz
 übernimmt die Zeile (Name, Klasse, Geburtsdatum), gilt als bestätigt und behält UUID,
 Ausweis-Barcode, Ausleihen und Historie. Nicht bestätigt: Die Zeile wird neu angelegt, der
-Datensatz gilt als nicht im Export (Ehemaliger, wenn er bestätigt war). Jeder Bestandsschüler
+Datensatz gilt als nicht im Export (Ehemaliger, außer bei einer Handanlage). Jeder Bestandsschüler
 und jede Zeile stehen in höchstens einem Paar; bei Konkurrenz gewinnt das stärkere. Auch
 Ehemalige **früherer** Läufe sind Kandidaten, solange sie nicht anonymisiert sind — dafür
-gibt es die Karenzzeit (§4). Paare gibt es in beiden Namensmodi; im Modus nur Name trägt kein
+gibt es die Karenzzeit (§4). Ein Ehemaliger ohne Geburtsdatum kommt nur so zurück, denn der Name
+allein macht keinen Rückkehrer. Paare gibt es in beiden Namensmodi; im Modus nur Name trägt kein
 Datum die Entscheidung, dort ist kein Paar vorangekreuzt. Im ID-Modus löst die LUSD-ID jede
 Umbenennung selbst. Dazu kommen die Paare aus einem Klassensprung (§2), nie vorangekreuzt.
 
@@ -138,7 +151,7 @@ Kombination wird mit 400 abgewiesen, nicht geraten.
 
 ## 4. Ehemalige: Karenzzeit statt sofortiger Anonymisierung
 
-Wer bestätigt war und im Export fehlt, zählt zu den Ehemaligen:
+Wer in der Datei fehlt und keine Handanlage ist (§2), zählt zu den Ehemaligen:
 
 | Zustand                                  | Was passiert                                                                                                      |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -220,13 +233,15 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
 
 ## 6. Der Ablauf beim Schuljahreswechsel
 
-1. Sekretariat: Bericht mit den Spalten aus §1 exportieren (Geburtsdatum und Schuleintritt!).
+1. Sekretariat: Bericht über alle Klassen mit den Spalten aus §1 exportieren (Geburtsdatum und
+   Schuleintritt!).
 2. Admin: _Einstellungen → LUSD & Versetzung_ → Datei → **Vorschau laden**.
 3. Banner lesen (Stufe), dann die Rubriken: **Vermutlich dieselbe Person** zuerst — Paare
    prüfen und ankreuzen; dann Neue, Zusammengeführt (Geburtsdatum/ID nachgetragen),
    Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Mehrdeutig.
-4. **Import finalisieren.** Bei mehr als 30 % Ehemaligen verlangt der Server die zweite
-   Bestätigung (Massenabgang) — beim echten Schuljahreswechsel normal.
+4. **Import finalisieren.** Ab 30 % Ehemaligen verlangt der Server die zweite Bestätigung
+   (Massenabgang): beim ersten Import nach der Übernahme aus Littera möglich, weil dort längst
+   Gegangene als aktiv stehen, sonst fehlen der Datei vermutlich Klassen.
 5. Gegenprobe: je Rubrik zwei, drei Schüler in der Leserdatei aufrufen.
 6. Danach die Versetzung (Klassen hochzählen), falls der Export noch die alten Klassen trug.
    Die eingetragenen Klassenleitungen rücken mit hoch, außer von 6 nach 7 und von
@@ -259,7 +274,7 @@ auf PII-Stufe 2 (kein Adressfeld in der Antwort, Gate `pii_antwort_pg_test.go`).
 | Zusammenführen                                                       | `internal/repository/leser_zusammenfuehren.go`, `internal/api/leser/leser_zusammenfuehren.go`                                                                             |
 | Karenz-Prädikat, Job, Wächter                                        | `internal/repository/loeschfristen.go`, `internal/jobs/cron_dsgvo.go`, `internal/repository/loeschrueckstand.go`; Uhr: `migrations/137_letzter_vorgang_am_leser.sql`              |
 | Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `SchuelerZusammenfuehren*.svelte` |
-| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
+| Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/api/leser/lusd_littera_abgang_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
 
 Zwei Tests halten fest, was ein Umbau des Schreibens nicht verlieren darf.
 `internal/api/leser/lusd_klassenwechsel_pg_test.go` prüft die Paarung: Jeder Schüler bekommt die Klasse, die

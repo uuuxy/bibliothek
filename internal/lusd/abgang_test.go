@@ -1,0 +1,163 @@
+package lusd
+
+import (
+	"sort"
+	"testing"
+	"time"
+
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
+)
+
+// litteraBestand ist ein Bestandsschüler aus der Littera-Übernahme, den kein Export bestätigt hat.
+func litteraBestand(id, vorname, nachname, klasse string, geb *time.Time) bestandsSchueler {
+	s := sprungBestand(id, vorname, nachname, klasse, geb, false)
+	s.AusLittera = true
+	return s
+}
+
+// listenIDs nennt die Kennungen einer Liste der Vorschau, sortiert: Der Lauf füllt sie aus einer Karte.
+func listenIDs(liste []VorschauSchueler) []string {
+	ids := make([]string, 0, len(liste))
+	for _, s := range liste {
+		ids = append(ids, s.ID)
+	}
+	sort.Strings(ids)
+	return ids
+}
+
+// Wer in der Datei fehlt: Aus Littera Übernommene und Bestätigte werden Ehemalige, von Hand
+// Angelegte bleiben stehen. Ohne Geburtsdatum zählt der Name; trägt ihn eine Zeile in einem
+// passenden Jahrgang, ist offen, wer gemeint ist, und der Schüler bleibt stehen.
+func TestKlassifiziere_WerInDerDateiFehlt(t *testing.T) {
+	geb, anderes := tag(2012, 3, 4), tag(2011, 8, 9)
+	vonHand := func(s bestandsSchueler) bestandsSchueler { s.AusLittera = false; return s }
+	bestaetigt := func(s bestandsSchueler) bestandsSchueler { s.AusLittera, s.LUSDBestaetigt = false, true; return s }
+	fremd := Zeile{Nr: 9, Vorname: "Erika", Nachname: "Anders", Klasse: "5a", Geburtsdatum: tag(2015, 1, 1)}
+
+	for _, f := range []struct {
+		name    string
+		modi    []Modus
+		bestand []bestandsSchueler
+		zeilen  []Zeile
+		ab      []string // Ehemalige
+		stehen  []string // nicht im Export
+		offen   []string // nicht abgleichbar
+		doppelt int      // mehrdeutig: Bestand und Zeilen
+	}{
+		{name: "aus Littera", modi: []Modus{ModusName, ModusNurName},
+			bestand: []bestandsSchueler{litteraBestand("alt", "Max", "Muster", "7a", geb)}, ab: []string{"alt"}},
+		{name: "von Hand", modi: []Modus{ModusName, ModusNurName},
+			bestand: []bestandsSchueler{vonHand(litteraBestand("gast", "Max", "Muster", "7a", geb))}, stehen: []string{"gast"}},
+		{name: "ohne Datum, Name in keiner Zeile", modi: []Modus{ModusName},
+			bestand: []bestandsSchueler{litteraBestand("alt", "Max", "Muster", "7a", nil),
+				bestaetigt(litteraBestand("lanis", "Lea", "Muster", "8a", nil)),
+				vonHand(litteraBestand("gast", "Tom", "Muster", "7a", nil))},
+			ab: []string{"alt", "lanis"}, offen: []string{"gast"}},
+		{name: "ohne Datum, die Zeile gehört einem anderen gleichen Namens", modi: []Modus{ModusName},
+			bestand: []bestandsSchueler{litteraBestand("offen", "Max", "Muster", "7a", nil),
+				litteraBestand("treffer", "Max", "Muster", "7b", geb)},
+			zeilen: []Zeile{{Nr: 2, Vorname: "Max", Nachname: "Muster", Klasse: "8b", Geburtsdatum: geb}},
+			offen:  []string{"offen"}},
+		{name: "ohne Datum, nur ein Namensvetter in einem fernen Jahrgang", modi: []Modus{ModusName},
+			bestand: []bestandsSchueler{litteraBestand("alt", "Max", "Muster", "10a", nil)},
+			zeilen:  []Zeile{{Nr: 2, Vorname: "Max", Nachname: "Muster", Klasse: "5a", Geburtsdatum: geb}},
+			ab:      []string{"alt"}},
+		{name: "doppelt im Bestand, keine Zeile", modi: []Modus{ModusName, ModusNurName},
+			bestand: []bestandsSchueler{litteraBestand("a", "Tom", "Bauer", "7a", geb),
+				bestaetigt(litteraBestand("b", "Tom", "Baur", "7b", geb)), vonHand(litteraBestand("c", "Tom", "Bauer", "7c", geb))},
+			ab: []string{"a", "b"}, stehen: []string{"c"}},
+		{name: "doppelt im Bestand, eine Zeile", modi: []Modus{ModusName, ModusNurName},
+			bestand: []bestandsSchueler{litteraBestand("a", "Tom", "Bauer", "7a", geb), litteraBestand("b", "Tom", "Baur", "7b", geb)},
+			zeilen:  []Zeile{{Nr: 2, Vorname: "Tom", Nachname: "Bauer", Klasse: "8a", Geburtsdatum: geb}},
+			doppelt: 3},
+		{name: "gleicher Name, anderes Datum", modi: []Modus{ModusName},
+			bestand: []bestandsSchueler{litteraBestand("alt", "Max", "Muster", "7a", anderes)},
+			zeilen:  []Zeile{{Nr: 2, Vorname: "Max", Nachname: "Muster", Klasse: "8a", Geburtsdatum: geb}},
+			ab:      []string{"alt"}},
+	} {
+		for _, modus := range f.modi {
+			t.Run(f.name+", "+modus.String(), func(t *testing.T) {
+				datei := Datei{Modus: modus, Zeilen: append([]Zeile{fremd}, f.zeilen...)}
+				vorschau := leereVorschau()
+				z := klassifiziere(datei, baueIndex(f.bestand, modus), vorschau)
+
+				if d := cmp.Diff(f.ab, listenIDs(vorschau.Abgaenger), cmpopts.EquateEmpty()); d != "" {
+					t.Errorf("Ehemalige (-erwartet +ist):\n%s", d)
+				}
+				sort.Strings(z.abgaengerIDs)
+				if d := cmp.Diff(f.ab, z.abgaengerIDs, cmpopts.EquateEmpty()); d != "" {
+					t.Errorf("abgaengerIDs (-erwartet +ist):\n%s", d)
+				}
+				if d := cmp.Diff(f.stehen, listenIDs(vorschau.NichtImExport), cmpopts.EquateEmpty()); d != "" {
+					t.Errorf("nicht im Export (-erwartet +ist):\n%s", d)
+				}
+				if d := cmp.Diff(f.offen, listenIDs(vorschau.NichtAbgleichbar), cmpopts.EquateEmpty()); d != "" {
+					t.Errorf("nicht abgleichbar (-erwartet +ist):\n%s", d)
+				}
+				if len(vorschau.Mehrdeutig) != f.doppelt {
+					t.Errorf("mehrdeutig %+v, erwartet %d", vorschau.Mehrdeutig, f.doppelt)
+				}
+			})
+		}
+	}
+}
+
+// Die Vorschau nennt die Ehemaligen nach Klasse und Name: Aus einer zufälligen Reihenfolge von
+// tausend Namen liest niemand, dass eine ganze Klasse in der Datei fehlt.
+func TestKlassifiziere_OrdnetDieListenNachKlasseUndName(t *testing.T) {
+	var bestand []bestandsSchueler
+	for i, s := range [][3]string{
+		{"Zoe", "Ölmann", "7b"}, {"Mia", "Adler", "10a"}, {"Ben", "Oelmann", "7b"}, {"Tom", "Paul", "7b"},
+		{"Lea", "Adler", "5a"}, {"Ida", "Zander", "5a"}, {"Max", "Maurer", "7b"}, {"Eva", "Bach", "ABG"},
+	} {
+		bestand = append(bestand, litteraBestand(s[0], s[0], s[1], s[2], tag(2012, 1, 1+i)))
+	}
+	vorschau := leereVorschau()
+	klassifiziere(Datei{Modus: ModusName}, baueIndex(bestand, ModusName), vorschau)
+	var ids []string
+	for _, s := range vorschau.Abgaenger {
+		ids = append(ids, s.ID)
+	}
+	if d := cmp.Diff([]string{"Lea", "Ida", "Max", "Ben", "Zoe", "Tom", "Mia", "Eva"}, ids); d != "" {
+		t.Errorf("Ehemalige der Vorschau (-erwartet +ist):\n%s", d)
+	}
+}
+
+// Die Bezugsgröße der Abgänger-Quote zählt jeden, der Ehemaliger werden kann: auch den ohne
+// Geburtsdatum und jeden von zweien gleichen Namens. Fehlten sie, stünden in der Quote mehr
+// Abgänger als Aktive, und bei einem kleinen Rest griffe der Mindestbestand.
+func TestZaehleAktive(t *testing.T) {
+	geb := tag(2012, 3, 4)
+	gegangen := litteraBestand("weg", "Lea", "Alt", "ABG", geb)
+	gegangen.IstAbgaenger = true
+	bestand := []bestandsSchueler{
+		litteraBestand("a", "Tom", "Bauer", "7a", geb), litteraBestand("b", "Tom", "Baur", "7b", geb),
+		litteraBestand("c", "Max", "Muster", "7a", nil), litteraBestand("d", "Max", "Muster", "8a", nil),
+		litteraBestand("e", "Erika", "Anders", "8a", geb), gegangen,
+	}
+	for _, modus := range []Modus{ModusName, ModusNurName} {
+		if n := baueIndex(bestand, modus).zaehleAktive(); n != 5 {
+			t.Errorf("zaehleAktive() = %d im Modus %s, erwartet 5", n, modus)
+		}
+	}
+}
+
+// Ein Ehemaliger ohne Geburtsdatum steht wieder im Export. Allein über den Namen ordnet der Lauf
+// ihn nicht zu, es kann ein anderes Kind sein; ohne Paar legte er den Schüler still ein zweites
+// Mal an, und Ausweis und Bücher blieben am alten Datensatz.
+func TestFindeUmbenennungen_EhemaligerOhneDatumStehtZurEntscheidung(t *testing.T) {
+	alt := litteraBestand("alt", "Max", "Muster", "7a", nil)
+	alt.IstAbgaenger = true
+	getilgt := litteraBestand("getilgt", "Max", "Muster", "7a", nil)
+	getilgt.IstAbgaenger, getilgt.Anonymisiert = true, true
+	bestand := []bestandsSchueler{alt, getilgt}
+	datei := Datei{Modus: ModusName, Zeilen: []Zeile{
+		{Nr: 2, Vorname: "Max", Nachname: "Muster", Klasse: "8a", Geburtsdatum: tag(2013, 5, 4)},
+	}}
+	z := klassifiziere(datei, baueIndex(bestand, datei.Modus), leereVorschau())
+	paare := findeUmbenennungen(datei, bestand, z)
+	if len(paare) != 1 || paare[0].SchuelerID != "alt" || paare[0].Sicher || !paare[0].WarAbgaenger {
+		t.Fatalf("findeUmbenennungen(…) = %+v, erwartet das nicht vorangekreuzte Paar mit dem Ehemaligen", paare)
+	}
+}

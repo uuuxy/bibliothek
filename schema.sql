@@ -177,7 +177,7 @@ CREATE TABLE leser (
     abgaenger_jahr INTEGER,                           -- Graduation/leaving year (useful for batch archiving); NULL bei Nicht-Schuelern
     ist_gesperrt BOOLEAN NOT NULL DEFAULT false,      -- Flag to suspend borrowing privileges
     lusd_id VARCHAR(64),                              -- Integrated LUSD ID (Eindeutigkeit: partieller Index uniq_schueler_lusd_id_active, nur aktive Zeilen)
-    lusd_bestaetigt_am TIMESTAMP WITH TIME ZONE,      -- zuletzt in einem LUSD-Export wiedergefunden/angelegt; NULL = nie (Handanlage/Littera). Migration 084, Namensmodus-Abgänger hängen daran
+    lusd_bestaetigt_am TIMESTAMP WITH TIME ZONE,      -- zuletzt in einem LUSD-Export wiedergefunden/angelegt; NULL = nie (Handanlage/Littera). Migration 084; wer in der Datei fehlt, wird im Namensmodus Abgänger, wenn er sie oder die Littera-Marke in lusd_id trägt
     ist_abgaenger BOOLEAN NOT NULL DEFAULT false,     -- Integrated ist_abgaenger
     -- Zweiter Zuordnungsschlüssel des LUSD-Imports (Migration 094): Eintritt an der
     -- aktuellen Schule laut LUSD-Bericht. Übersteht Namensänderung und Datumskorrektur;

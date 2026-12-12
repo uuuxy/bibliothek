@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 09.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 12.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -855,7 +855,7 @@ Routen gegen Aufrufer: `./scripts/api_inventar.sh` → [api_inventar.md](api_inv
 
 ## 6. Laufzeitsicht
 
-Stand: 26.11.2026
+Stand: 12.12.2026
 
 Zehn Abläufe, in denen die Architektur arbeitet; der Normalfall „Liste laden“ erklärt nichts.
 
@@ -1041,7 +1041,7 @@ Datei (xlsx oder Semikolon-CSV mit BOM)
    │     Schlüssel ist die Normalform »suchnorm« (Müller ≡ Mueller ≡ MÜLLER)
    ├─ Vorschau: neu · geändert · »vermutlich dieselbe Person«; mehrdeutig → gemeldet, nicht angefasst
    ├─ Anwenden: jede gefundene oder angelegte Zeile stempelt lusd_bestaetigt_am
-   └─ Ehemalige = war bestätigt, fehlt jetzt
+   └─ Ehemalige = bestätigt oder aus Littera, fehlt in der Datei
          ├─ offene Ausleihe oder Schaden → gesperrt, Name und Anschrift bleiben
          ├─ nichts offen, Karenz > 0     → gesperrt; abgaenger_seit startet die Uhr
          └─ nichts offen, Karenz = 0     → sofort anonymisiert
@@ -1049,7 +1049,8 @@ Datei (xlsx oder Semikolon-CSV mit BOM)
 
 Import, Nachtlauf und Selbstprüfung lesen denselben Schlüssel (`abgaenger_karenz_tage`, Vorgabe
 90 Tage) und dasselbe Prädikat (`repository.PraedikatAnonymisierung`). Handanlagen, die nie im
-Export standen, bleiben unangetastet. Mehr in [LUSD.md](LUSD.md).
+Export standen, bleiben unangetastet; die Datei muss deshalb alle Klassen enthalten, denn jeder
+andere, der darin fehlt, wird Ehemaliger. Mehr in [LUSD.md](LUSD.md).
 
 ---
 

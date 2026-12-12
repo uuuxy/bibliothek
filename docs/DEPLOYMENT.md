@@ -719,7 +719,8 @@ Datenverwaltung → Übernahme aus Littera:
    oder angepasst würde, und kann Namen nennen. Es liegt nur im Speicher des Programms und ist nach
    einem Neustart weg.
 3. „Jetzt übernehmen“. Die Übernahme ist eine Transaktion: Entweder kommt alles an oder nichts.
-   Danach kommt der LUSD-Import.
+   Danach kommt der LUSD-Import mit einer Datei über alle Klassen: Wer aus Littera kam und darin
+   fehlt, wird Ehemaliger ([LUSD.md](LUSD.md) §2).
 
 Den Bereich zeigt das Programm nur, solange es leer ist. Konten stören nicht: Wer eins hat, bekommt
 Ausweis und Ausleihen an dessen Leserzeile, Rolle und Anmeldung bleiben. Das Recht dafür ist

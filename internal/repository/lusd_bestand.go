@@ -10,9 +10,8 @@ import (
 
 // litteraHerkunftPraefix ist die Marke, die der Littera-Altbestandsimport in schueler.lusd_id
 // schreibt ('littera:<Buchungsnummer>', internal/littera). Sie ist keine LUSD-ID: Für den
-// Landesabgleich gilt ein solcher Schüler als ID-los. Er muss per Name und Geburtsdatum
-// zugeordnet werden und darf nicht als „LUSD-verwaltet" gelten, sonst stünde er bei jedem
-// Import als Abgänger da (seine Marke steht nie in der CSV) und würde anonymisiert.
+// Landesabgleich gilt ein solcher Schüler als ID-los und wird per Name und Geburtsdatum
+// zugeordnet. Ihre zweite Aussage trägt LUSDBestandsSchueler.AusLittera.
 const litteraHerkunftPraefix = "littera:"
 
 // sqlLUSDID ist die LUSD-ID einer Leserzeile, NULL ohne eine. Gelesen wird sie nur so, wo sie jemand sieht
@@ -65,7 +64,9 @@ func NamensteilNorm(s string) string {
 // LUSDBestandsSchueler ist eine nicht gelöschte schueler-Zeile, so wie der LUSD-Import sie
 // sieht. LUSDID ist "" ohne echte Kennung (NULL oder Littera-Marke), Schluessel der Schlüssel
 // aus Name und Geburtsdatum ("" ohne Datum), Namensschluessel der Schlüssel nur aus dem Namen,
-// LUSDBestaetigt spiegelt lusd_bestaetigt_am IS NOT NULL.
+// LUSDBestaetigt spiegelt lusd_bestaetigt_am IS NOT NULL. AusLittera sagt, dass die Zeile die
+// Littera-Marke trägt: Fehlt ein solcher Schüler im Export, hat er wie ein bestätigter die
+// Schule verlassen.
 //
 // Geburtsdatum, EintrittAm, Strasse und PLZ trägt die Zeile roh mit: Die Umbenennungs-Paarung
 // (internal/lusd/paarung.go) vergleicht damit einen Abgänger mit einem vermeintlichen
@@ -78,7 +79,7 @@ type LUSDBestandsSchueler struct {
 	Strasse, PLZ                         string
 	Geburtsdatum, EintrittAm             *time.Time
 	IstAbgaenger, LUSDBestaetigt         bool
-	Anonymisiert                         bool
+	AusLittera, Anonymisiert             bool
 }
 
 // LadeLUSDBestand liest alle Schüler außerhalb des Papierkorbs, aktive und Abgänger. Beide
@@ -118,6 +119,7 @@ func LadeLUSDBestand(ctx context.Context, tx pgx.Tx) ([]LUSDBestandsSchueler, er
 		if hatEchteLUSDID(lusdID) {
 			s.LUSDID = *lusdID
 		}
+		s.AusLittera = lusdID != nil && strings.HasPrefix(*lusdID, litteraHerkunftPraefix)
 		s.Schluessel = LUSDSchluessel(s.Vorname, s.Nachname, s.Geburtsdatum)
 		s.Namensschluessel = LUSDNamensSchluessel(s.Vorname, s.Nachname)
 		bestand = append(bestand, s)

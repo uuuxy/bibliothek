@@ -1,6 +1,6 @@
 # Abnahme-Checkliste: Admin-Flows mit echten Daten
 
-> Stand: 2026-11-01. Für die Abnahme mit dem Sekretariat.
+> Stand: 2026-12-12. Für die Abnahme mit dem Sekretariat.
 > Alle vier Flows sind technisch fertig und durch automatische Tests (Go, Vitest, E2E)
 > abgesichert — die Abnahme prüft nur noch, ob die **echten Daten** (Spaltenformat der
 > LUSD-Exportdatei, reale Klassenbezeichnungen, gewachsener Buchbestand) so aussehen wie
@@ -41,16 +41,20 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
        ein Schüler aus dem Bestand und eine Zeile der Datei, die dieselbe Person sein
        könnten; den Grund nennt das Paar. „sicher" ist vorangekreuzt, „vermutlich" nicht — jedes
        Paar lesen und entscheiden; angekreuzt behält der Schüler seinen Datensatz.
-       Darunter bis zu **sieben** Gruppen — die letzten vier sind die, bei denen das
-       System bewusst NICHTS tut:
+       Darunter bis zu **neun** Gruppen; bei „Nicht im Export", „Nicht abgleichbar" und
+       „Mehrdeutig" tut das System bewusst NICHTS:
    - **Neue Schüler** → Stichprobe: echte Neuzugänge?
    - **Klassenwechsel** → Stichprobe: stimmen alte und neue Klasse?
    - **Zusammengeführt** (Bestandsschüler, den der Export eindeutig trifft) → bekommt
      fehlende LUSD-ID bzw. fehlendes Geburtsdatum nachgetragen, **kein** Duplikat
-   - **Ehemalige** → Stichprobe: sind die wirklich weg? (Ohne offene Vorgänge bleiben sie
-     für die Karenzzeit gesperrt erhalten, Vorgabe 90 Tage ab dem letzten Vorgang — erst danach anonymisiert und erst danach endgültig gelöscht.)
+   - **Ehemalige** → Stichprobe: sind die wirklich weg? Stehen dort alle aus einer Klasse, fehlt
+     sie in der Datei: nicht importieren, den Bericht über alle Klassen holen. (Ohne offene Vorgänge
+     bleiben sie für die Karenzzeit gesperrt erhalten, Vorgabe 90 Tage ab dem letzten Vorgang — erst
+     danach anonymisiert und erst danach endgültig gelöscht.)
    - **Rückkehrer** → ein Ehemaliger steht wieder in der Datei; prüfen, ob das
      dieselbe Person ist
+   - **Nicht im Export** → von Hand angelegt und noch nie in einem Export; bleibt unverändert
+   - **Doppelt in der Datei** → dieselbe Person mit zwei Klassen; die spätere Zeile gilt
    - **Mehrdeutig** → Name kommt mehrfach vor; bleibt unverändert
    - **Nicht abgleichbar** → im Bestand fehlt das Geburtsdatum; bleibt unverändert.
      Abhilfe: Geburtsdatum im Profil nachtragen, dann beim nächsten Import erneut prüfen

@@ -51,8 +51,8 @@ type bestandsIndex struct {
 	// fehlt, adoptiert ihn statt ein Duplikat anzulegen.
 	waisen map[string]*bestandsSchueler
 	// ohneSchluessel gibt es nur im Name+Geburtsdatum-Modus: aktive Schüler ohne
-	// Geburtsdatum. Sie sind nicht über den Schlüssel abgleichbar — die Vorschau meldet
-	// sie. (Im Nur-Name-Modus hat jeder Schüler einen Schlüssel.)
+	// Geburtsdatum. Sie sind nicht über den Schlüssel abgleichbar, nur über den Namen.
+	// (Im Nur-Name-Modus hat jeder Schüler einen Schlüssel.)
 	ohneSchluessel []bestandsSchueler
 	// ohneDatumNachName: dieselben Schüler, nach Name nachschlagbar (nil = mehrdeutig).
 	// Rückfallstufe für den Wechsel des Modus: Eine Schule, die erst mit der LANIS-Liste (nur
@@ -60,8 +60,8 @@ type bestandsIndex struct {
 	// Bestandsschüler als „neu" ein zweites Mal an. Ein eindeutiger Namenstreffer wird
 	// zugeordnet und bekommt das Datum nachgetragen.
 	ohneDatumNachName map[string]*bestandsSchueler
-	// mehrdeutigAktiv sind die aktiven Zeilen hinter nil-Einträgen in aktiv — damit
-	// die Vorschau die Paare nennen kann, auch wenn keine CSV-Zeile sie trifft.
+	// mehrdeutigAktiv sind die aktiven Zeilen hinter nil-Einträgen in aktiv. Trägt eine
+	// Zeile der Datei ihren Schlüssel, ist offen, wen sie meint, und keiner wird angefasst.
 	mehrdeutigAktiv []bestandsSchueler
 }
 
@@ -98,6 +98,18 @@ func baueIndex(bestand []bestandsSchueler, modus Modus) bestandsIndex {
 		}
 	}
 	return index
+}
+
+// zaehleAktive ist die Bezugsgröße der Abgänger-Quote: jeder aktive Schüler, den der Modus
+// abgleichen und damit zum Abgänger machen kann, auch ohne Geburtsdatum oder namensgleich.
+func (index bestandsIndex) zaehleAktive() int {
+	n := len(index.ohneSchluessel) + len(index.mehrdeutigAktiv)
+	for _, s := range index.aktiv {
+		if s != nil {
+			n++
+		}
+	}
+	return n
 }
 
 // trageEin setzt den Eintrag — oder markiert den Schlüssel bei Kollision als mehrdeutig.

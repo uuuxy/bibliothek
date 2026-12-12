@@ -512,9 +512,10 @@ Hand zusammengeführt werden (`merge_students`), steht in [LUSD.md](LUSD.md) §1
 was dort fehlt:
 
 - In der Stufe Name + Geburtsdatum ist das Datum in jeder Zeile Pflicht; fehlt es, bricht der
-  Import ab, statt still zu überspringen. Bestandsschüler ohne Geburtsdatum meldet die Vorschau als
-  „nicht abgleichbar“. Im ID-Modus übernimmt der Import Bestandsschüler ohne ID (Handanlage und
-  Littera-Übernahme, `lusd_id='littera:…'`) über Name und Geburtsdatum, statt sie zu verdoppeln.
+  Import ab, statt still zu überspringen. Bestandsschüler ohne Geburtsdatum gleicht er über den
+  Namen ab; was offen bleibt, meldet die Vorschau als „nicht abgleichbar“. Im ID-Modus übernimmt
+  der Import Bestandsschüler ohne ID (Handanlage und Littera-Übernahme, `lusd_id='littera:…'`) über
+  Name und Geburtsdatum, statt sie zu verdoppeln.
   Die Marke ist keine LUSD-ID: Akte, Suche und Auskunft zeigen sie nicht, die Akte lässt die
   richtige nachtragen, und beim Zusammenführen geht eine LUSD-ID vor (`repository.sqlLUSDID`).
   Blätter ohne Kopfzeile (Deckblatt) überspringt er, die Spaltenfolge darf je Blatt abweichen.
@@ -532,8 +533,9 @@ was dort fehlt:
 
 ### 8.2. DSGVO und Lösch-Routinen (Ehemalige)
 
-- Fehlt ein bestätigter Schüler im LUSD-Export, gehört er zu den **Ehemaligen**
-  (`ist_abgaenger = true`): Er ist weg. „Abgänger“ heißen nur die Abschlussklassen, die noch da
+- Fehlt ein Schüler im LUSD-Export, gehört er zu den **Ehemaligen** (`ist_abgaenger = true`), wenn
+  ein früherer Export ihn bestätigt hat oder er aus Littera kam: Er ist weg. Nur von Hand Angelegte
+  bleiben stehen ([LUSD.md](LUSD.md) §2). „Abgänger“ heißen nur die Abschlussklassen, die noch da
   sind (Abgänger-Ansicht, §8.x); der Code sagt für beide „abgaenger“.
 - **Karenzzeit und Sperre:** Ein Ehemaliger wird gesperrt, nicht sofort anonymisiert; der nächtliche
   Job anonymisiert ihn nach der Karenzzeit (`abgaenger_karenz_tage`, Vorgabe 90 Tage, 0 = sofort),

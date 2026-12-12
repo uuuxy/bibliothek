@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"bibliothek/internal/pkg/ordnung"
 )
 
 // Zuordnung ist das Ergebnis der Klassifizierung — je CSV-Zeile das Ziel. Die
@@ -58,10 +60,15 @@ func vorschauAusBestand(s *bestandsSchueler, id string) VorschauSchueler {
 }
 
 type klassifizierungsLauf struct {
+	modus    Modus
 	index    bestandsIndex
 	vorschau *Vorschau
 	z        *Zuordnung
-	gesehen  map[string]bool
+	// gesehen sind die Schlüssel, die eine Zeile der Datei trägt und deren Schüler deshalb nicht
+	// fehlen; ein Klassensprung zählt nicht dazu (meldeKlassenSprung).
+	gesehen map[string]bool
+	// klassenNachNamen nennt je Namensschlüssel die Klassen seiner Zeilen, in den Namensmodi.
+	klassenNachNamen map[string][]string
 }
 
 // klassifiziere ordnet die CSV-Zeilen (rein klassifizierend, ohne Schreibzugriff)
@@ -69,12 +76,13 @@ type klassifizierungsLauf struct {
 func klassifiziere(datei Datei, index bestandsIndex, vorschau *Vorschau) Zuordnung {
 	z := Zuordnung{zielID: map[int]string{}, ueberspringen: map[int]bool{}, datumNachgetragen: map[string]bool{}, geburtsdatumSetzen: map[int]bool{}}
 	lauf := klassifizierungsLauf{
-		index:    index,
-		vorschau: vorschau,
-		z:        &z,
-		gesehen:  map[string]bool{},
+		modus:            datei.Modus,
+		index:            index,
+		vorschau:         vorschau,
+		z:                &z,
+		gesehen:          map[string]bool{},
+		klassenNachNamen: leseKlassenNachNamen(datei),
 	}
-	namenInDatei := zaehleNamenInDatei(datei)
 	for i, zeile := range datei.Zeilen {
 		switch datei.Modus {
 		case ModusID:
@@ -84,7 +92,7 @@ func klassifiziere(datei Datei, index bestandsIndex, vorschau *Vorschau) Zuordnu
 		default:
 			// Nur-Name: Derselbe Name zweimal in der Datei sind zwei Menschen, die sich
 			// nicht auseinanderhalten lassen — beide melden, keinen anfassen.
-			if namenInDatei[zeile.namensschluessel()] > 1 {
+			if len(lauf.klassenNachNamen[zeile.namensschluessel()]) > 1 {
 				lauf.vorschau.Mehrdeutig = append(lauf.vorschau.Mehrdeutig, vorschauAusZeile(zeile.zeilenKennung(), zeile, "", zeile.Klasse))
 				lauf.z.ueberspringen[i] = true
 				// Der Name steht im Export, ein bestätigter Bestandsschüler dieses Namens ist also nicht
@@ -96,20 +104,21 @@ func klassifiziere(datei Datei, index bestandsIndex, vorschau *Vorschau) Zuordnu
 			lauf.klassifiziereZeileName(i, zeile, datei.Modus)
 		}
 	}
-	lauf.sammleAbgaenger(datei.Modus)
+	lauf.sammleAbgaenger()
 	return z
 }
 
-// zaehleNamenInDatei zählt im Nur-Name-Modus, wie oft jeder Name in der Datei steht.
-func zaehleNamenInDatei(datei Datei) map[string]int {
-	n := map[string]int{}
-	if datei.Modus != ModusNurName {
-		return n
+// leseKlassenNachNamen ordnet die Klassen der Zeilen ihren Namen zu; im ID-Modus zählt kein Name.
+func leseKlassenNachNamen(datei Datei) map[string][]string {
+	klassen := map[string][]string{}
+	if datei.Modus == ModusID {
+		return klassen
 	}
 	for _, zeile := range datei.Zeilen {
-		n[zeile.namensschluessel()]++
+		name := zeile.namensschluessel()
+		klassen[name] = append(klassen[name], zeile.Klasse)
 	}
-	return n
+	return klassen
 }
 
 // klassifiziereZeileID: Schlüssel LUSD-ID. Reihenfolge: aktiver Bestand → Rückkehrer
@@ -186,6 +195,7 @@ func (l *klassifizierungsLauf) ordneAktivemZu(i int, zeile Zeile, schluessel str
 	if s == nil {
 		l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusZeile(zeile.zeilenKennung(), zeile, "", zeile.Klasse))
 		l.z.ueberspringen[i] = true
+		l.gesehen[schluessel] = true
 		return true
 	}
 	if nurName && istKlassenSprung(s.Klasse, zeile.Klasse) {
@@ -254,35 +264,73 @@ func (l *klassifizierungsLauf) ordneUeberNamenZu(i int, zeile Zeile) bool {
 	return true
 }
 
-// sammleAbgaenger: Wer aktiv ist und nicht im Export steht, geht ab — im ID-Modus jeder
-// mit echter LUSD-ID, in den Namensmodi nur, wer schon einmal von einem Export bestätigt
-// wurde (lusd_bestaetigt_am). Nie bestätigte Handanlagen bleiben stehen und werden als
-// „nicht im Export" gemeldet; Schüler ohne Geburtsdatum sind nicht abgleichbar.
-func (l *klassifizierungsLauf) sammleAbgaenger(modus Modus) {
+// istHandanlage sagt, ob der Schüler nur im Programm angelegt ist: Weder ein Export noch Littera
+// hat ihn je geführt. Dass er in der Datei fehlt, heißt dann nicht, dass er gegangen ist.
+func istHandanlage(s *bestandsSchueler) bool { return !s.LUSDBestaetigt && !s.AusLittera }
+
+// sammleAbgaenger: Wer aktiv ist und in der Datei fehlt, geht ab — im ID-Modus jeder mit echter
+// LUSD-ID, in den Namensmodi jeder außer den Handanlagen. Sie bleiben stehen und werden als
+// „nicht im Export" gemeldet.
+func (l *klassifizierungsLauf) sammleAbgaenger() {
 	for schluessel, s := range l.index.aktiv {
-		if s == nil || l.gesehen[schluessel] {
-			continue
+		if s != nil && !l.gesehen[schluessel] {
+			l.meldeFehlenden(s)
 		}
-		if modus != ModusID && !s.LUSDBestaetigt {
-			l.vorschau.NichtImExport = append(l.vorschau.NichtImExport, vorschauAusBestand(s, s.ID))
-			l.z.unveraendertIDs = append(l.z.unveraendertIDs, s.ID)
-			continue
-		}
-		listenID := schluessel // ID-Modus: die LUSD-ID
-		if modus != ModusID {
-			listenID = s.ID
-		}
-		l.vorschau.Abgaenger = append(l.vorschau.Abgaenger, vorschauAusBestand(s, listenID))
-		l.z.abgaengerIDs = append(l.z.abgaengerIDs, s.ID)
-	}
-	for i := range l.index.ohneSchluessel {
-		if l.z.datumNachgetragen[l.index.ohneSchluessel[i].ID] {
-			continue // über den Namen zugeordnet, Datum wird nachgetragen
-		}
-		l.vorschau.NichtAbgleichbar = append(l.vorschau.NichtAbgleichbar, vorschauAusBestand(&l.index.ohneSchluessel[i], l.index.ohneSchluessel[i].ID))
-		l.z.unveraendertIDs = append(l.z.unveraendertIDs, l.index.ohneSchluessel[i].ID)
 	}
 	for i := range l.index.mehrdeutigAktiv {
-		l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusBestand(&l.index.mehrdeutigAktiv[i], l.index.mehrdeutigAktiv[i].ID))
+		s := &l.index.mehrdeutigAktiv[i]
+		if l.gesehen[bestandsSchluessel(s, l.modus)] {
+			l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusBestand(s, s.ID))
+			continue
+		}
+		l.meldeFehlenden(s)
 	}
+	for i := range l.index.ohneSchluessel {
+		s := &l.index.ohneSchluessel[i]
+		switch {
+		case l.z.datumNachgetragen[s.ID]: // über den Namen zugeordnet
+		case istHandanlage(s) || !l.fehltDemNamenNach(s):
+			l.vorschau.NichtAbgleichbar = append(l.vorschau.NichtAbgleichbar, vorschauAusBestand(s, s.ID))
+			l.z.unveraendertIDs = append(l.z.unveraendertIDs, s.ID)
+		default:
+			l.meldeFehlenden(s)
+		}
+	}
+	for _, liste := range [][]VorschauSchueler{l.vorschau.Abgaenger, l.vorschau.NichtImExport, l.vorschau.NichtAbgleichbar} {
+		ordneNachKlasse(liste)
+	}
+}
+
+// ordneNachKlasse ordnet eine Liste aus dem Bestand nach Klasse und Name. Gesammelt wird aus einer
+// Karte ohne feste Reihenfolge; geordnet zeigt die Vorschau, wenn eine ganze Klasse fehlt.
+func ordneNachKlasse(liste []VorschauSchueler) {
+	ordnung.Sortiere(liste, func(s VorschauSchueler) string { return s.Nachname + " " + s.Vorname + " " + s.ID })
+	ordnung.Sortiere(liste, func(s VorschauSchueler) string { return s.AlteKlasse })
+}
+
+// meldeFehlenden führt einen Schüler, der in der Datei fehlt, als Abgänger oder als „nicht im Export".
+func (l *klassifizierungsLauf) meldeFehlenden(s *bestandsSchueler) {
+	if l.modus != ModusID && istHandanlage(s) {
+		l.vorschau.NichtImExport = append(l.vorschau.NichtImExport, vorschauAusBestand(s, s.ID))
+		l.z.unveraendertIDs = append(l.z.unveraendertIDs, s.ID)
+		return
+	}
+	listenID := s.ID
+	if l.modus == ModusID {
+		listenID = s.LUSDID
+	}
+	l.vorschau.Abgaenger = append(l.vorschau.Abgaenger, vorschauAusBestand(s, listenID))
+	l.z.abgaengerIDs = append(l.z.abgaengerIDs, s.ID)
+}
+
+// fehltDemNamenNach entscheidet für einen Schüler ohne Geburtsdatum: Er fehlt, wenn keine Zeile
+// seinen Namen trägt oder nur solche, zwischen deren Klasse und seiner ein Klassensprung liegt.
+// Sonst kann eine Zeile ihn meinen, die einem anderen gleichen Namens zugeordnet ist.
+func (l *klassifizierungsLauf) fehltDemNamenNach(s *bestandsSchueler) bool {
+	for _, klasse := range l.klassenNachNamen[s.Namensschluessel] {
+		if !istKlassenSprung(s.Klasse, klasse) {
+			return false
+		}
+	}
+	return true
 }

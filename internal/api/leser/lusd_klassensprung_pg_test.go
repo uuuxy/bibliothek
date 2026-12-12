@@ -16,7 +16,7 @@ import (
 // Ein Gegangener aus der 10a steht aus Littera noch aktiv im Bestand, ein neuer Fünftklässler
 // gleichen Namens kommt über die LUSD. Allein über den Namen landete das Kind auf dem alten
 // Datensatz, mit dessen Ausweis und Ausleihen. Der Klassensprung geht deshalb zur Entscheidung:
-// ohne Bestätigung ein neuer Datensatz, mit Bestätigung derselbe.
+// ohne Bestätigung ein neuer Datensatz, und der alte wird Ehemaliger; mit Bestätigung derselbe.
 func TestKlassensprung_NamensvetterLandetNichtAufAltemDatensatz(t *testing.T) {
 	for _, modus := range []struct {
 		name  string
@@ -61,19 +61,20 @@ func TestKlassensprung_NamensvetterLandetNichtAufAltemDatensatz(t *testing.T) {
 					t.Fatalf("Anwenden: %v", err)
 				}
 				var klasse string
-				if err := pool.QueryRow(ctx, `SELECT klasse FROM schueler WHERE id = $1`, alt).Scan(&klasse); err != nil {
+				var ehemalig bool
+				if err := pool.QueryRow(ctx, `SELECT klasse, ist_abgaenger FROM schueler WHERE id = $1`, alt).Scan(&klasse, &ehemalig); err != nil {
 					t.Fatal(err)
 				}
 				n := zaehle(t, pool, "lower(nachname) = 'muster'")
 				if bestaetigen {
-					if n != 1 || !lusd.IstKlasseGleich(klasse, "5a") || len(res.NichtImExport)+len(res.NichtAbgleichbar) != 0 {
-						t.Errorf("bestätigt: %d Datensätze, alter in %q, Listen %+v %+v; erwartet einer, in der 5a",
-							n, klasse, res.NichtImExport, res.NichtAbgleichbar)
+					if n != 1 || !lusd.IstKlasseGleich(klasse, "5a") || ehemalig || len(res.Abgaenger)+len(res.NichtImExport)+len(res.NichtAbgleichbar) != 0 {
+						t.Errorf("bestätigt: %d Datensätze, alter in %q, ehemalig %v, Listen %+v %+v %+v; erwartet einer, aktiv in der 5a",
+							n, klasse, ehemalig, res.Abgaenger, res.NichtImExport, res.NichtAbgleichbar)
 					}
 					return
 				}
-				if n != 2 || !lusd.IstKlasseGleich(klasse, "10a") {
-					t.Errorf("unbestätigt: %d Datensätze, alter in %q; erwartet zwei, der alte in der 10a", n, klasse)
+				if n != 2 || !lusd.IstKlasseGleich(klasse, "10a") || !ehemalig {
+					t.Errorf("unbestätigt: %d Datensätze, alter in %q, ehemalig %v; erwartet zwei, der alte ehemalig aus der 10a", n, klasse, ehemalig)
 				}
 			})
 		}
