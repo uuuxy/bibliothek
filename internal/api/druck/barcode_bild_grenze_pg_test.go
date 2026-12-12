@@ -32,6 +32,8 @@ func TestBarcodeBild_GroesseUndInhaltSindBegrenzt(t *testing.T) {
 		"zu hoch":        "/api/barcode?content=B-10001&width=300&height=5000",
 		"QR zu groß":     "/api/barcode?content=B-10001&qr=true&width=5000&height=5000",
 		"Inhalt zu lang": "/api/barcode?content=" + strings.Repeat("9", 81),
+		// Code 128 kennt keinen Umlaut; das ist eine Angabe, die nicht geht, und keine Störung.
+		"Umlaut in der Nummer": "/api/barcode?content=B%C3%BC-1",
 	} {
 		if rec := rufe(t, http.MethodGet, pfad, ""); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: Status %d, erwartet 400", name, rec.Code)
