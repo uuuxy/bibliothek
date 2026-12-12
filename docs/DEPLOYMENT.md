@@ -1,6 +1,6 @@
 # Deployment Guide
 
-> Zuletzt aktualisiert: 2026-11-04
+> Zuletzt aktualisiert: 2026-12-12
 
 ---
 
@@ -245,8 +245,8 @@ eine Rollback-Anleitung samt Pfad zum eben erzeugten Backup aus. Den Commit, auf
 zurückführt, liest es aus dem laufenden Image (`GIT_COMMIT`), nicht aus dem
 Arbeitsverzeichnis — nach dem vorgezogenen `git pull` stünde dort schon der neue Stand.
 
-Läuft die Datenbank noch nicht (Ersteinrichtung), überspringt das Skript das Backup und
-macht den Rest. Einzelheiten: [SCRIPTS.md](SCRIPTS.md).
+Gibt es noch keine Datenbank (Ersteinrichtung), entfällt das Backup. Gibt es sie und läuft sie
+nicht, bricht das Skript ab, bevor es etwas tut. Einzelheiten: [SCRIPTS.md](SCRIPTS.md).
 
 ### 2.5 Selbstanmeldung des Kollegiums einschalten
 

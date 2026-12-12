@@ -13,7 +13,9 @@ import (
 // echte Skript in einem Wegwerf-Repo: drei Commits auf main, die ersten zwei als v1.0.0 und
 // v1.1.0 getaggt, der Server auf dem ersten. docker ist ein Stellvertreter im PATH, der jeden
 // Aufruf mitschreibt und nach dem Bau dessen Commit als den des laufenden Images meldet. Nach
-// `up -d` meldet er einen neuen Backend-Container, außer GLEICHER_CONTAINER ist gesetzt.
+// `up -d` meldet er einen neuen Backend-Container, außer GLEICHER_CONTAINER ist gesetzt. Die
+// Datenbank läuft, außer DATENBANK_STEHT ist gesetzt; VOLUMES sind die vorhandenen Volumes. Mit
+// VOLUMES_SCHEITERN oder CONFIG_SCHEITERT schlägt die Frage danach fehl.
 
 // updateLauf ist das Ergebnis eines Laufs: Ausgabe, Fehler, der Commit des Servers danach, die
 // Aufrufe von docker und die Commits des Ursprungs (alt, Release v1.1.0, Spitze von main).
@@ -102,7 +104,8 @@ func fahreUpdate(t *testing.T, envZeile string, mitTags, serverVorn bool, vorher
 	schreibe(filepath.Join(bin, "docker"), `#!/bin/sh
 echo "$*" >> "`+protokoll+`"
 case "$1" in
-  ps) echo bibliothek-db ;;
+  ps) [ -n "$DATENBANK_STEHT" ] || echo bibliothek-db ;;
+  volume) [ -z "$VOLUMES_SCHEITERN" ] || exit 1; printf '%s\n' $VOLUMES ;;
   exec)
     case "$*" in
       *"printenv GIT_COMMIT"*) cat "`+gebaut+`" 2>/dev/null || echo alt ;;
@@ -116,6 +119,11 @@ case "$1" in
   logs) echo '{"level":"INFO","msg":"Zeile aus dem alten Container"}' ;;
   compose)
     case "$*" in
+      *" config"*)
+        [ -z "$CONFIG_SCHEITERT" ] || exit 1
+        printf 'services:\n  postgres-db:\n    volumes:\n      - source: postgres_data\n'
+        printf 'volumes:\n  bibliothek_backups:\n    name: server_bibliothek_backups\n'
+        printf '  postgres_data:\n    name: server_postgres_data\n' ;;
       *build*) printf '%s' "$GIT_COMMIT" > "`+gebaut+`" ;;
       *"up -d"*) [ -n "$GLEICHER_CONTAINER" ] || echo neuer-container > "`+kennung+`" ;;
     esac ;;
@@ -233,4 +241,41 @@ func TestUpdate_SichertMitBenutzerUndDatenbankAusDerEnv(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Läuft die Datenbank nicht, gibt es keine Sicherung, und zurück geht es nur über sie. Das Update
+// bricht ab, bevor es etwas tut, und nennt den Befehl zum Starten.
+func TestUpdate_OhneSicherungKeinUpdate(t *testing.T) {
+	for _, fall := range []struct{ name, umgebung, meldung string }{
+		{"Daten da", "VOLUMES=fremd_postgres_data server_postgres_data", "docker compose up -d --wait postgres-db"},
+		{"Compose-Datei nicht lesbar", "CONFIG_SCHEITERT=1", "ließ sich nicht feststellen"},
+		{"Volumes nicht lesbar", "VOLUMES_SCHEITERN=1", "ließ sich nicht feststellen"},
+	} {
+		t.Run(fall.name, func(t *testing.T) {
+			lauf := fahreUpdate(t, "", true, false, func(string) []string {
+				return []string{"DATENBANK_STEHT=1", fall.umgebung}
+			})
+			if lauf.err == nil || !strings.Contains(lauf.ausgabe, fall.meldung) {
+				t.Fatalf("update.sh hätte ohne Sicherung abbrechen und %q nennen sollen (err=%v):\n%s", fall.meldung, lauf.err, lauf.ausgabe)
+			}
+			if lauf.kopf != lauf.alt || strings.Contains(lauf.docker, "build") || strings.Contains(lauf.docker, "up -d") {
+				t.Errorf("vor dem Abbruch lief schon etwas (Server %s, docker: %s)", lauf.kopf, lauf.docker)
+			}
+		})
+	}
+}
+
+// Beim Einrichten gibt es noch kein Volume der Datenbank und nichts zu sichern; das einer anderen
+// Anlage auf demselben Host zählt nicht.
+func TestUpdate_ErsteinrichtungLaeuftOhneSicherung(t *testing.T) {
+	lauf := fahreUpdate(t, "", true, false, func(string) []string {
+		return []string{"DATENBANK_STEHT=1", "VOLUMES=fremd_server_postgres_data server_bibliothek_backups"}
+	})
+	if lauf.err != nil {
+		t.Fatalf("update.sh: %v\n%s", lauf.err, lauf.ausgabe)
+	}
+	if lauf.kopf != lauf.spitze || strings.Contains(lauf.docker, "pg_dump") {
+		t.Errorf("Server steht auf %s, erwartet %s ohne Sicherung; docker:\n%s", lauf.kopf, lauf.spitze, lauf.docker)
+	}
+	pruefeFrischeImages(t, lauf)
 }
