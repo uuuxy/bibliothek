@@ -11,6 +11,7 @@ vi.mock('../../utils/audio.js', () => ({
 	spieleFehlerton: vi.fn()
 }));
 
+import { apiFetch } from '../../apiFetch.js';
 import { escapeAnDerTheke } from './thekeEscape.js';
 import { omniboxStore } from '../../stores/omnibox.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
@@ -60,6 +61,22 @@ describe('Escape an der Theke', () => {
 			expect(omniboxStore.aktiverLeser).toBeNull();
 			expect(omniboxStore.eingabe).toBe('');
 		}
+	});
+
+	// Die Antwort zum letzten Buchstaben öffnete die Liste sonst wieder, unter dem leeren Feld.
+	it('verwirft die Suche, die noch läuft', async () => {
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		vi.mocked(apiFetch).mockImplementation(() => new Promise((ja) => (gib = ja)));
+		omniboxStore.eingabe = 'Mus';
+		omniboxStore.suche.verarbeiteEingabe();
+		await vi.waitFor(() => expect(apiFetch).toHaveBeenCalled());
+
+		await escape(element('input', 'omnibox-input'));
+		gib({ ok: true, json: async () => ({ students: [MIA], books: [] }) });
+		await new Promise((weiter) => setTimeout(weiter, 0));
+
+		expect(omniboxStore.suche.trefferlisteOffen).toBe(false);
 	});
 
 	it('nimmt die Nummern nicht gebuchter Scans weg, auch ohne offene Akte', async () => {

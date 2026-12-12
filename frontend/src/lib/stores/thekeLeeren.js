@@ -51,10 +51,7 @@ export function thekeLeeren() {
 	// Die Schnellrückgabe endet mit: Wer nach der Pause an die Theke kommt, findet sie im
 	// gewöhnlichen Betrieb vor.
 	omniboxStore.schalteSchnellrueckgabe(false);
-	omniboxStore.eingabe = '';
-	// Derselbe Weg wie ein geleertes Suchfeld: Er zählt den Suchlauf hoch, sonst füllte eine
-	// Suche, die noch unterwegs ist, die Trefferliste danach wieder mit Namen.
-	omniboxStore.suche.verarbeiteEingabe();
+	omniboxStore.suche.leere();
 	// Die Meldungsliste nennt Namen und Klassen: Sie geht mit zu, wenn die Theke geleert
 	// wird — sonst stünde sie nach fünf Minuten Pause offen vor dem nächsten Bediener.
 	nachbuchMeldungen.schliesse();

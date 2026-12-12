@@ -90,6 +90,16 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 		}, WARTEZEIT_MS);
 	}
 
+	/**
+	 * Leert das Feld samt der Liste: nach einem Scan, einer Wahl, Escape und „Theke leeren“. Ein Abruf,
+	 * der noch läuft, gilt danach nicht mehr. Ginge die Liste mit seiner Antwort wieder auf, nähme das
+	 * Enter des nächsten Scans den Schüler, der allein darin steht, und das Buch wäre nicht gebucht.
+	 */
+	function leere() {
+		setzeEingabe('');
+		verarbeiteEingabe();
+	}
+
 	// Ein Leser aus der Trefferliste wird über seine ID geladen, weil ein Kollege aus der
 	// Selbstanmeldung keine Ausweisnummer hat; auf demselben Weg wie ein Scan (POST /api/action),
 	// damit Abholfach-Hinweis und Sperrprüfung an beiden Wegen gleich sind.
@@ -102,8 +112,7 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 			fuehreAktionAus(null, null); // Ohne Event
 		} else {
 			const buch = books[index - students.length];
-			setzeEingabe('');
-			trefferlisteOffen = false;
+			leere();
 			if (onSelectBook) onSelectBook(buch);
 		}
 	}
@@ -132,6 +141,7 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 		},
 		stoppeZeitgeber,
 		verarbeiteEingabe,
+		leere,
 		waehleTreffer
 	});
 }

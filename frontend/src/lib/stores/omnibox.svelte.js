@@ -140,7 +140,7 @@ export function erzeugeOmniboxStore() {
 		verwirfLaufendeAntworten,
 		rueckfrageOffen,
 		ungespeichert: () => !!uiStore.verlassenSperre?.(),
-		leereEingabe: () => (eingabe = ''),
+		leereEingabe: suche.leere,
 		verarbeiteAntwortfehler: rueckmeldung.verarbeiteAntwortfehler,
 		scanfeldWiederScharfstellen,
 		leuchteBildschirm,
@@ -239,8 +239,7 @@ export function erzeugeOmniboxStore() {
 		const q = normalisiereScan(eingabe);
 		if (!q) return;
 
-		eingabe = '';
-		suche.trefferlisteOffen = false;
+		suche.leere();
 
 		return reiheEin({ q, reloadProfileCb, overrideBlock, confirmedChecklist, absicht });
 	}

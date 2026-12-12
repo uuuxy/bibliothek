@@ -448,6 +448,41 @@ describe('bestellStore Suche', () => {
 		expect(bestellStore.dnbAusfall).toBe(false);
 	});
 
+	// Die DNB antwortet erst nach Sekunden. Wer in der Zeit einen Titel aus der Liste wählt oder das
+	// Feld leert, sucht nicht mehr: Die Liste ginge sonst unter dem leeren Feld wieder auf.
+	const leereFeld = () => {
+		bestellStore.searchQuery = '';
+		bestellStore.handleSearchInput();
+	};
+	it.each([
+		['ein Titel gewählt ist', () => bestellStore.resetSearch()],
+		['das Feld geleert ist', leereFeld]
+	])('öffnet die Liste nicht mehr, wenn %s', async (_n, leere) => {
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		vi.mocked(apiClient.post).mockImplementation(() => new Promise((ja) => (gib = ja)));
+		bestellStore.searchQuery = 'faust';
+		bestellStore.handleSearchInput();
+		await vi.advanceTimersByTimeAsync(300);
+		expect(bestellStore.searchLoading).toBe(true);
+
+		leere();
+		expect(bestellStore.searchLoading).toBe(false);
+		gib(suchAntwort([{ titel: 'Faust', source: 'local' }]));
+		await vi.advanceTimersByTimeAsync(1);
+
+		expect(bestellStore.showDropdown).toBe(false);
+		expect(bestellStore.searchResults).toEqual([]);
+	});
+
+	it('sucht gar nicht erst, wenn gleich nach dem letzten Buchstaben ein Titel gewählt ist', async () => {
+		bestellStore.searchQuery = 'faust';
+		bestellStore.handleSearchInput();
+		bestellStore.resetSearch();
+		await vi.advanceTimersByTimeAsync(400);
+		expect(apiClient.post).not.toHaveBeenCalled();
+	});
+
 	// Ohne Treffer öffnet die Liste und sagt es; mit dem nächsten Tastendruck geht der Satz, denn
 	// er gilt der Suche davor. Was gefunden ist, bleibt beim Weitertippen stehen (OFFEN 5.228).
 	it.each([
