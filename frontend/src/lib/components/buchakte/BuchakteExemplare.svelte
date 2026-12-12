@@ -5,6 +5,7 @@
 	import { hatRecht } from '../../menue.js';
 	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
 	import { druckWarteschlange } from '../../stores/druckWarteschlange.svelte.js';
+	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import ExemplarKarte from './ExemplarKarte.svelte';
@@ -20,7 +21,9 @@
 	import { anzahlText } from '../../utils/format.js';
 
 	/** @type {{ exemplare: any[], titel: any, ladeAlles: (id: string) => void }} */
-	let { exemplare = $bindable([]), titel, ladeAlles } = $props();
+	let { exemplare = $bindable([]), titel: angabe, ladeAlles } = $props();
+	// Der Reiter gehört zu einem Titel: Was hier noch läuft, meint nie den, der inzwischen dasteht.
+	const titel = untrack(() => angabe);
 
 	const gewaehlteExemplare = new SvelteSet();
 	// Was nicht mehr dasteht, hier oder an einem anderen Platz gelöscht, ist nicht mehr markiert.
@@ -31,12 +34,10 @@
 	const markierteLoeschen = $derived(markiert.every((id) => loescht.has(id)));
 	// Barcode, Status, Standort, Eigentum: edit_books. Auswählen darf auch, wer nur löschen darf.
 	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
-	// Löschen hängt am Server an delete_books (routen_katalog.go) — die Leiste zeigt den Knopf
-	// nur, wer ihn auch benutzen darf (UI entscheidet nach Recht).
+	// Löschen hängt am Server an delete_books (routen_katalog.go).
 	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
-	// Eigentum markierter Exemplare (4.24, Stufe 3): Dialog wie „Topf der Bestellung ändern".
+	// Eigentum und Standort markierter Exemplare: je ein eigener Dialog.
 	let eigentumOffen = $state(false);
-	// Standort markierter Exemplare (5.53): derselbe Weg, eigener Dialog.
 	let standortOffen = $state(false);
 	// Das Etikett entsteht im Druck-Center, im Reiter „Buch-Etiketten". Wer ihn
 	// nicht öffnen darf, bekäme statt des Bogens einen anderen Reiter.
@@ -51,8 +52,7 @@
 		];
 	}
 
-	/** @param {string} id */
-	function toggleSelect(id) {
+	function toggleSelect(/** @type {string} */ id) {
 		if (gewaehlteExemplare.has(id)) gewaehlteExemplare.delete(id);
 		else gewaehlteExemplare.add(id);
 	}

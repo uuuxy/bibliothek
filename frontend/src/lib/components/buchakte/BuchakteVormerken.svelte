@@ -12,6 +12,7 @@
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Icon from '../ui/Icon.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	/** @type {{ vormerkungen: any[], titel: any }} */
 	let { vormerkungen = $bindable(), titel } = $props();
@@ -55,11 +56,13 @@
 		}
 	}
 
+	const anfrage = erzeugeDialogAnfrage(() => true);
 	const NACHLADEN_GESCHEITERT = 'Vormerkung angelegt, die Liste konnte nicht neu geladen werden';
 	/** @param {string} studentId */
 	async function legeVormerkungAn(studentId) {
 		if (legtAn) return;
 		legtAn = studentId;
+		const { nochOffen } = anfrage.beginne();
 		try {
 			const res = await apiClient.post('/api/vormerkungen', {
 				titel_id: titel.id,
@@ -74,8 +77,13 @@
 				notiz = '';
 				const listenAntwort = await apiFetch(`/api/vormerkungen?titel_id=${titel.id}`);
 				// Angelegt ist angelegt — schweigt die Liste, legt jemand sie ein zweites Mal an.
-				if (listenAntwort.ok) vormerkungen = await listenAntwort.json();
-				else melde(`${NACHLADEN_GESCHEITERT}: ${await leseApiFehler(listenAntwort)}`, 'error');
+				if (!listenAntwort.ok) {
+					melde(`${NACHLADEN_GESCHEITERT}: ${await leseApiFehler(listenAntwort)}`, 'error');
+					return;
+				}
+				const liste = await listenAntwort.json();
+				// Steht inzwischen ein anderer Titel da, gehört diese Liste nicht in seine Akte.
+				if (nochOffen()) vormerkungen = liste;
 			} else {
 				melde(await leseApiFehler(res, 'Fehler beim Hinzufügen'), 'error');
 			}

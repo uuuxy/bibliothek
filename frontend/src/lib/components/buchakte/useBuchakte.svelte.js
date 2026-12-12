@@ -115,15 +115,18 @@ export function useBuchakte() {
 		laedt = false;
 	}
 
-	// Bleibt der Titel, weil verliehene Exemplare nicht bestätigt waren, lädt die Akte neu.
-	async function loescheTitel(melde, onBack) {
+	// Bleibt der Titel, weil verliehene Exemplare nicht bestätigt waren, lädt die Akte neu. Steht sie
+	// nicht mehr da oder zeigt sie schon den nächsten (nochOffen), gibt es nur die Meldung.
+	async function loescheTitel(melde, onBack, nochOffen = () => true) {
 		if (!buch) return;
+		const { id, title } = buch;
 		try {
-			const ergebnis = await loescheTitelMitRueckfrage([buch.id], buch.title);
+			const ergebnis = await loescheTitelMitRueckfrage([id], title);
 			if (!ergebnis) return;
 			if (melde) melde(meldungZumErgebnis(ergebnis), 'success');
+			if (!nochOffen()) return;
 			if (ergebnis.geloescht.length > 0) onBack?.();
-			else await ladeAlles(buch.id);
+			else await ladeAlles(id);
 		} catch (e) {
 			if (melde) melde(fehlertext(e), 'error');
 		}

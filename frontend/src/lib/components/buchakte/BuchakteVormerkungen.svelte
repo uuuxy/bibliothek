@@ -7,9 +7,12 @@
 	import { loescheVormerkung, loeschtVormerkung } from '../../utils/vormerkungLoeschen.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
+	import { untrack } from 'svelte';
 
 	/** @type {{ vormerkungen: any[], titel: any, ladeAlles: (id: string) => void }} */
-	let { vormerkungen = $bindable(), titel, ladeAlles } = $props();
+	let { vormerkungen = $bindable(), titel: angabe, ladeAlles } = $props();
+	// Der Reiter gehört zu einem Titel: Was hier noch läuft, meint nie den, der inzwischen dasteht.
+	const titel = untrack(() => angabe);
 
 	// Eine abholbereite gibt ihr Exemplar frei: Der Nächste rückt nach, oder es geht ins Regal.
 	// Beides ändert eine andere Vormerkung und das Exemplar, deshalb lädt die Akte dann neu.
