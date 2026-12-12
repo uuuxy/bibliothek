@@ -14,7 +14,9 @@ if (!Element.prototype.scrollIntoView) {
 }
 
 // jsdom kennt auch `animate` nicht: Jedes Bauteil mit `transition:` wirft sonst beim Rendern.
-// Die Attrappe meldet die Animation gleich als beendet, der Übergang läuft damit durch.
+// Die Attrappe meldet die Animation gleich als beendet, der Übergang läuft damit durch. Was im
+// Browser während des Ausblendens noch geschieht, zeigt erst eine mit Dauer
+// (TitelVerwaltung.spaeteAntwort.test.js).
 if (!Element.prototype.animate) {
 	/** @type {any} */ (Element.prototype).animate = () => {
 		/** @type {{ onfinish: (() => void) | null, cancel: () => void, currentTime: number, playState: string }} */
