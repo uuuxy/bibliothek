@@ -16,29 +16,35 @@
 	let katalogTreffer = $derived(bestellStore.searchResults.filter((r) => r.source === 'local'));
 	let dnbTreffer = $derived(bestellStore.searchResults.filter((r) => r.source === 'dnb'));
 
+	// Das Anlegen fragt die DNB und dauert Sekunden. Es öffnet sich das Fenster der letzten Wahl, und
+	// eine Suche, die inzwischen im Feld steht, bleibt.
+	let wahlNr = 0;
+
 	/** @param {any} book */
 	async function waehleTitel(book) {
-		if (book.source !== 'dnb') return stelleTitelBereit(book);
-		resolvingDnb = true;
+		const meine = ++wahlNr;
+		const suche = bestellStore.searchQuery;
+		resolvingDnb = book.source === 'dnb';
+		if (!resolvingDnb) return stelleTitelBereit(book, suche);
 		try {
 			// Die Tür nimmt den Titel aus dem Katalog oder legt ihn aus der DNB an (ausIsbn.js).
 			const katalogTitel = await apiPost('/api/buecher/aus-isbn', { isbn: book.isbn });
 			if (katalogTitel && katalogTitel.titel_id) {
-				stelleTitelBereit(fensterAusAntwort(katalogTitel, book));
+				if (meine === wahlNr) stelleTitelBereit(fensterAusAntwort(katalogTitel, book), suche);
 			} else {
 				snackbars.addToast('Fehler beim Anlegen des DNB-Buchs', 'error');
 			}
 		} catch {
 			/* apiPost meldet jeden Fehler selbst, mit dem Grund */
 		} finally {
-			resolvingDnb = false;
+			if (meine === wahlNr) resolvingDnb = false;
 		}
 	}
 
-	/** @param {any} book */
-	function stelleTitelBereit(book) {
+	/** @param {any} book @param {string} suche aus der die Wahl kam */
+	function stelleTitelBereit(book, suche) {
 		gewaehlterTitel = book;
-		bestellStore.resetSearch();
+		if (bestellStore.searchQuery === suche) bestellStore.resetSearch();
 	}
 </script>
 

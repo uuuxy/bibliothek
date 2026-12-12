@@ -293,16 +293,17 @@ class BestellStore {
 	}
 
 	/**
-	 * Sofort suchen statt nach 300 ms — für den Scanner. Ein gescannter Code ist
-	 * vollständig; die Wartezeit der Tippsuche bremst hier nur. Bewusst derselbe Weg
-	 * (#performSearch), damit es nicht zwei Suchen mit verschiedenen Regeln gibt.
+	 * Sofort suchen statt nach 300 ms, für den Scanner: Ein gescannter Code ist vollständig. Derselbe
+	 * Weg (#performSearch), damit es nicht zwei Suchen mit verschiedenen Regeln gibt. Hat der nächste
+	 * Scan diesen überholt, bekommt er keine Treffer: Was in der Liste steht, gehört nicht zu ihm.
 	 * @param {string} query
 	 */
 	async sucheSofort(query) {
 		clearTimeout(this.#searchTimeout);
 		this.searchQuery = query;
+		const seq = this.#searchSeq + 1; // die Nummer, die #performSearch jetzt vergibt
 		await this.#performSearch(String(query).trim());
-		return this.searchResults;
+		return seq === this.#searchSeq ? this.searchResults : [];
 	}
 
 	/** @param {string} query */
@@ -357,7 +358,6 @@ class BestellStore {
 		// Der DNB-Ladenpreis (MARC21 020 $c) als VORSCHLAG: Der Warenkorb unterscheidet damit einen
 		// übernommenen Preis von einem getippten.
 		const vorschlag = Number(book.preis_vorschlag) || 0;
-		this.resetSearch();
 		const kam = await warenkorb.lege({
 			titel_id: titelId,
 			menge,
