@@ -52,15 +52,14 @@ const istLeer = (wert) => wert === null || wert === undefined || wert === '';
  * Die ISBN-Abfrage einer Buchmaske, für jeden Weg der Eingabe dieselbe: erst der eigene
  * Katalog, dann die Katalogdienste. In einer neuen Maske führt eine ISBN, die schon ein Titel
  * trägt, zu ihm, statt Angaben für ein zweites Buch zu laden.
- * @param {() => any} maske liefert das Formular der Maske
+ * @param {() => any} maske liefert ihr Formular, geschlossen `null`: Dann schweigt die Abfrage
  * @param {() => ({ lade: (isbn: string) => void } | undefined)} dnbVorschlag holt nach einem
  *   Treffer die Schlagworte der DNB dazu
  */
 export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 	let aktiv = $state(false);
-	// Der Ausgang einer Abfrage ohne Treffer bleibt stehen, bis neu gefragt oder die ISBN
-	// geändert wird: Eine Meldung, die nach Sekunden verschwindet, sähe aus wie „nichts
-	// bekannt", auch wenn nur der Dienst kurz fort war.
+	// Bleibt stehen, bis neu gefragt oder die ISBN geändert wird: Eine Meldung, die nach Sekunden
+	// verschwindet, sähe aus wie „nichts bekannt", auch wenn nur der Dienst kurz fort war.
 	/** @type {Ausgang | null} */
 	let ausgang = $state(null);
 	// Ein Klick auf den Knopf verlässt zugleich das Feld: Der zweite Auslöser schließt sich
@@ -108,7 +107,7 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 		const isbn = formular.isbn;
 		// Die ISBN hat sich während der Abfrage geändert, etwa durch einen zweiten Scan: Die
 		// Antwort gehört zum vorigen Buch und stünde sonst unter der neuen Nummer.
-		const veraltet = () => formular.isbn !== isbn;
+		const veraltet = () => maske() !== formular || formular.isbn !== isbn;
 		// Was jemand tippt, während die Dienste antworten, bleibt stehen.
 		const beimBeginn = { ...formular };
 		aktiv = true;
@@ -147,8 +146,9 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 	async function durchlauf(formular) {
 		const isbn = formular.isbn;
 		if (formular !== uebernommenIn || isbn !== uebernommenZu) nimmZurueck(formular);
-		if (!formular.id && (await frageWennVergeben(isbn))) return true;
-		if (formular.isbn === isbn && (aufWunsch || !formular.title)) await holeAngaben(formular);
+		if (!formular.id && (await frageWennVergeben(isbn, () => maske() === formular))) return true;
+		const gilt = maske() === formular && formular.isbn === isbn;
+		if (gilt && (aufWunsch || !formular.title)) await holeAngaben(formular);
 		return false;
 	}
 
@@ -160,11 +160,12 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 	 */
 	async function ablauf() {
 		const formular = maske();
-		for (;;) {
+		while (formular) {
 			const isbn = formular.isbn;
 			if (await durchlauf(formular)) return true;
-			if (maske() !== formular || !formular.isbn || formular.isbn === isbn) return false;
+			if (maske() !== formular || !formular.isbn || formular.isbn === isbn) break;
 		}
+		return false;
 	}
 
 	/** @param {boolean} wunsch true: der Knopf lädt auch, wenn schon ein Titel dasteht */

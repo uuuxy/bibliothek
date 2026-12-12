@@ -53,6 +53,7 @@ function server(wartend) {
 		const pfad = String(url);
 		const methode = optionen?.method ?? 'GET';
 		if (`${methode} ${pfad}` === wartend) return /** @type {any} */ (spaeter());
+		if (pfad.startsWith('/api/books/vorhanden')) return serverAntwort(200, { vorhanden: null });
 		if (pfad.includes('loeschfolgen'))
 			return serverAntwort(200, { titel: 1, im_haus: 1, verliehen: [] });
 		if (pfad.includes('/zusammenfuehren?')) return serverAntwort(200, VORSCHAU);
@@ -87,6 +88,7 @@ async function schliesse() {
 }
 
 beforeEach(() => {
+	vi.clearAllMocks();
 	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
 	vergissTitelListen();
 	appState.searchQuery = '';
@@ -96,6 +98,52 @@ afterEach(() => {
 	for (const toast of [...snackbars.toasts]) snackbars.removeToast(toast.id);
 	bestaetigungStore.antworten(null);
 	authStore.currentUser = null;
+});
+
+// „Speichern“ wartet auf eine laufende ISBN-Abfrage, damit deren Angaben mitgehen. Wer in der Zeit
+// verwirft, will nichts speichern: weder den verworfenen Titel noch den, der jetzt offen ist.
+describe('TitelVerwaltung: „Verwerfen“, während „Speichern“ auf die ISBN-Abfrage wartet', () => {
+	const ISBN = '9783791504544';
+	const gesendet = () =>
+		vi
+			.mocked(apiFetch)
+			.mock.calls.filter(([, o]) => ['POST', 'PUT'].includes(o?.method ?? ''))
+			.map(([url, o]) => `${o?.method} ${url}`);
+
+	/** Neuer Titel mit ISBN und Signatur, „Speichern“ wartet auf die Katalogdienste. */
+	async function speichernWartet() {
+		server(`GET /api/lookup/${ISBN}`);
+		render(TitelVerwaltung);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Titel anlegen' }));
+		await tippe('buch-isbn', ISBN);
+		await tippe('buch-signatur', 'Dra 1');
+		await fireEvent.blur(feld('buch-isbn'));
+		await waitFor(() =>
+			expect(vi.mocked(apiFetch).mock.calls.map(([url]) => url)).toContain(`/api/lookup/${ISBN}`)
+		);
+		await klicke('Speichern');
+		expect(gesendet(), 'wartet noch').toEqual([]);
+		await schliesse();
+	}
+	const antworte = async () => {
+		gib(serverAntwort(200, { title: 'Drachenreiter' }));
+		await new Promise((r) => setTimeout(r, 30));
+	};
+
+	it('der verworfene Titel wird nicht angelegt', async () => {
+		await speichernWartet();
+		await antworte();
+		expect(gesendet()).toEqual([]);
+	});
+
+	it('der inzwischen geöffnete Titel wird nicht gespeichert und bleibt offen', async () => {
+		await speichernWartet();
+		await oeffne('Deutsch 9');
+		await tippe('buch-titel', 'Deutsch 9 ne');
+		await antworte();
+		expect(gesendet()).toEqual([]);
+		expect(feld('buch-titel')?.value).toBe('Deutsch 9 ne');
+	});
 });
 
 describe('TitelVerwaltung: die Antwort kommt, wenn schon ein anderer Titel offen ist', () => {
@@ -144,6 +192,33 @@ describe('TitelVerwaltung: die Antwort kommt, wenn schon ein anderer Titel offen
 
 		expect(feld('buch-bestand').value).toBe('1');
 	});
+
+	// Beide Ablehnungen stellen sonst eine Frage: „Die Eingaben dieser Maske werden dabei verworfen“
+	// meinte dann die Maske des anderen.
+	it.each([
+		['die ISBN ist vergeben', {}],
+		['ein Titel ohne ISBN heißt gleich', { gleicherTitel: true }]
+	])(
+		'Speichern: %s, als Meldung statt als Frage über der Maske des anderen',
+		async (_fall, art) => {
+			server('POST /api/books');
+			render(TitelVerwaltung);
+			await fireEvent.click(await screen.findByRole('button', { name: 'Titel anlegen' }));
+			await tippe('buch-titel', 'Mathe 9');
+			await tippe('buch-signatur', 'Ma 9');
+			await klicke('Speichern');
+			await schliesse();
+			await oeffne('Deutsch 9');
+			await tippe('buch-titel', 'Deutsch 9 neu');
+
+			gib(serverAntwort(409, { error: 'Den Titel gibt es schon', vorhanden: { id: 'a' }, ...art }));
+			await waitFor(() => expect(bestaetigungStore.anfrage ?? meldungen()[0]).toBeTruthy());
+
+			expect(bestaetigungStore.anfrage).toBeNull();
+			expect(meldungen()).toEqual(['Den Titel gibt es schon']);
+			expect(feld('buch-titel')?.value).toBe('Deutsch 9 neu');
+		}
+	);
 
 	it('Cover neu holen: ein neuer Titel bekommt das Cover des vorigen nicht', async () => {
 		server('POST /api/books/a/refresh-cover');

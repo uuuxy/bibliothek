@@ -46,6 +46,7 @@
 	/** Speichert die Maske. Pflicht ist der Titel, das prüft der Knopf (BuchFormular). */
 	export async function speichereAenderungen() {
 		const maske = formular;
+		const nochOffen = () => istBearbeitung && formular === maske;
 		if (speichernde === maske) return;
 		speichernde = maske;
 		try {
@@ -53,7 +54,7 @@
 			if (frage && !(await bestaetigen(frage))) return;
 
 			const neu = !maske.id;
-			const updated = await speichereMitFrage(maske);
+			const updated = await speichereMitFrage(maske, nochOffen);
 			// Die Frage nach dem gleichnamigen Titel führte zu ihm oder blieb ohne Antwort.
 			if (!updated) return;
 			// Die Antwort ist der gespeicherte Titel samt Bestand; die Zeile der Liste wird sie.
@@ -69,7 +70,7 @@
 				appState.selectedBook = updated;
 			}
 
-			if (formular === maske) istBearbeitung = false;
+			if (nochOffen()) istBearbeitung = false;
 			melde(
 				neu && bestand === 0
 					? 'Titel ohne Exemplar gespeichert. Er steht unter „Ohne Exemplare“.'
@@ -78,7 +79,7 @@
 			);
 		} catch (e) {
 			// Neue Maske: Statt nur abzulehnen, führt sie zum Titel, der die ISBN schon trägt.
-			if (e instanceof DubletteFehler && !maske.id) {
+			if (e instanceof DubletteFehler && !maske.id && nochOffen()) {
 				await frageVorhandenenOeffnen(e.message, e.vorhanden);
 				return;
 			}
