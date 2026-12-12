@@ -111,7 +111,7 @@ func TestVersetzungNimmtKlassenlehrerMit(t *testing.T) {
 // '9a' und '09A' existieren nebeneinander und laufen beide auf '10A' — ist seit dem
 // Klassen-Vokabular (Migration 079) unmöglich: Der Kanonisierungs-Trigger zieht '9a'
 // beim Schreiben auf die registrierte Form '09A', und der Primärschlüssel weist die
-// Dublette ab. Der Konflikt-Zweig in versetzeKlassenlehrerZuordnung bleibt als
+// Dublette ab. Der Konflikt-Zweig in repository.VersetzeKlassenleitungen bleibt als
 // Rückfallebene bestehen; der Lauf selbst ist konfliktfrei.
 func TestVersetzungNamenskonflikteStrukturellEliminiert(t *testing.T) {
 	pool := pgtest.Pool(t)

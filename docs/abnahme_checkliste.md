@@ -86,9 +86,9 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
 ⏰ **Deadline: vor dem Schuljahreswechsel.** Abgenommen wird zuerst der LUSD-Import (§1). Welcher
 der beiden Wege den Wechsel macht, entscheidet die Datei der LUSD:
 
-- **Sie trägt schon die neuen Klassen:** nur der Import, keine Versetzung. Die Versetzung setzte
-  die Klassen ein zweites Mal hoch und machte die neuen Abschlussklassen zu Ehemaligen; davor warnt
-  das Programm nicht. Die Klassenleitungen danach von Hand umtragen ([LUSD.md](LUSD.md) §6).
+- **Sie trägt schon die neuen Klassen:** nur der Import. Er nimmt die Klassenleitungen mit und
+  sperrt die Versetzung für ein halbes Jahr; von Hand einzutragen sind danach die Lehrkräfte der
+  5. und 7. Klassen ([LUSD.md](LUSD.md) §6).
 - **Es gibt noch keine Datei mit den neuen Klassen:** die Versetzung, und der Import, sobald die
   Datei da ist. Er berichtigt Sitzenbleiber, Wiederholer und neu gebildete Klassen.
 

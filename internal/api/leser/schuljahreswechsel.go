@@ -120,10 +120,13 @@ func (t *Tueren) fuehreSchuljahreswechselAus(ctx context.Context, w http.Respons
 	// bewusst unangetastet: Sie hängen am Stufen-Namen ("die 8a liest Markl 2"
 	// gilt für jede künftige 8a), nicht an den Menschen; zwei Bedeutungen von
 	// "Klasse", die der Jahreswechsel nicht verwechseln darf.
-	if err := versetzeKlassenlehrerZuordnung(ctx, tx, &antwort); err != nil {
+	leitungen, err := repository.VersetzeKlassenleitungen(ctx, tx)
+	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return antwort, false
 	}
+	antwort.ZuordnungenVersetzt, antwort.ZuordnungenEntfernt = leitungen.Versetzt, leitungen.Entfernt
+	antwort.Zuordnungskonflikte = leitungen.Konflikte
 
 	if !anfrage.Probelauf {
 		if !t.finalisiereSchuljahreswechsel(ctx, tx, w, kontoID, antwort.Versetzt, antwort.Archiviert) {
@@ -131,50 +134,6 @@ func (t *Tueren) fuehreSchuljahreswechselAus(ctx context.Context, w http.Respons
 		}
 	}
 	return antwort, true
-}
-
-// versetzeKlassenlehrerZuordnung zählt die Klassennamen der Lehrer-Zuordnung mit
-// derselben Regel hoch wie repository.VersetzeSchueler die Schüler. Absteigend nach
-// Stufe, damit '9a' erst nach dem Wegzug von '10a' auf den freien Namen rücken
-// kann; Abschlussklassen-Zeilen werden entfernt (die Kohorte verlässt die
-// Schule). Ebenso die Zeilen der Jahrgänge 6 und 10: Nach
-// der 6 und nach der 10 bildet die Schule die Klassen neu — aus der Förderstufe
-// werden die Zweige, aus der 10 die Oberstufe —, und die neuen Klassen bekommen
-// neue Klassenleitungen. Hochgezählt landete die Zuordnung auf „07F1" oder
-// „11G1", Klassen, die es an der Schule nicht gibt, mit der alten Lehrkraft.
-// Der Konflikt-Zweig (Zielname belegt → Zeile bleibt stehen und wird
-// gemeldet) ist seit dem Klassen-Vokabular (Migration 079) Rückfallebene: Die
-// klassische Ursache — '9a' und '09a' nebeneinander, beide → '10a' — kann durch
-// die Kanonisierung nicht mehr entstehen. Er bleibt, damit ein Namenskonflikt
-// den Schuljahreswechsel auch künftig nie scheitern lässt.
-func versetzeKlassenlehrerZuordnung(ctx context.Context, tx pgx.Tx, antwort *schuljahreswechselAntwort) error {
-	zeilen, err := repository.LadeKlassenleitungVersetzungen(ctx, tx)
-	if err != nil {
-		return err
-	}
-
-	for _, z := range zeilen {
-		if z.Entfaellt {
-			if _, err := repository.LoescheKlassenleitung(ctx, tx, z.Alt); err != nil {
-				return err
-			}
-			antwort.ZuordnungenEntfernt++
-			continue
-		}
-		belegt, err := repository.IstKlassenleitungVorhanden(ctx, tx, z.Neu)
-		if err != nil {
-			return err
-		}
-		if belegt {
-			antwort.Zuordnungskonflikte = append(antwort.Zuordnungskonflikte, z.Alt+" -> "+z.Neu)
-			continue
-		}
-		if err := repository.BenenneKlassenleitungUm(ctx, tx, z.Neu, z.Alt); err != nil {
-			return err
-		}
-		antwort.ZuordnungenVersetzt++
-	}
-	return nil
 }
 
 // leseSchuljahreswechselAnfrage liest den Rumpf der Anfrage und verlangt die ausdrückliche

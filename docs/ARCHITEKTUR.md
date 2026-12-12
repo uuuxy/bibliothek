@@ -1054,6 +1054,7 @@ Datei (xlsx oder Semikolon-CSV mit BOM)
    │     Schlüssel ist die Normalform »suchnorm« (Müller ≡ Mueller ≡ MÜLLER)
    ├─ Vorschau: neu · geändert · »vermutlich dieselbe Person«; mehrdeutig → gemeldet, nicht angefasst
    ├─ Anwenden: jede gefundene oder angelegte Zeile stempelt lusd_bestaetigt_am
+   ├─ die Mehrheit rückt einen Jahrgang auf → Klassenleitungen mit, Versetzung ein halbes Jahr gesperrt
    └─ Ehemalige = bestätigt oder aus Altsoftware, fehlt in der Datei
          ├─ offene Ausleihe oder Schaden → gesperrt, Name und Anschrift bleiben
          ├─ nichts offen, Karenz > 0     → gesperrt; abgaenger_seit startet die Uhr
@@ -1817,8 +1818,8 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
   (`sichtbarkeit_ratsche_test.go`): Sonst sind die Typen einer neueren Go-Fassung ungültig, und
   `types.Implements` sagt für einen ungültigen Typ ja. Eine Prüfung, die ab einem relativen Ordner
   liest, trägt eine Untergrenze, sonst bleibt sie nach einem Umzug grün.
-- Ein Schuljahreswechsel sperrt den nächsten über den Eintrag `SCHULJAHRESWECHSEL` in `audit_logs`;
-  Tests löschen ihn vorher.
+- Ein Schuljahreswechsel sperrt den nächsten über den Eintrag `SCHULJAHRESWECHSEL` in `audit_logs`,
+  auch einer über die LUSD-Datei; Tests löschen ihn vorher.
 - Browser-Tests verschicken keine Mail (`frontend/e2e/mailserver.js`); eine Probe mit eigener
   Konfiguration läuft ohne das Setup der Suite und erreicht den eingetragenen Mailserver, Türen, die
   Mail verschicken, beantwortet sie deshalb selbst (`route.fulfill`). Die Rollen stehen in
