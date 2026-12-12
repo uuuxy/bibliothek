@@ -155,7 +155,10 @@ Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: 
 Verfasser eingetragen hat (etwa „Bibliothek Klassensatz Regal 11", „LMF", „Schulseelsorge").
 Der Vermerk am Titel gilt für jedes Exemplar des Titels ohne eigenen Sonderstandort und steht
 nicht als Verfasser am Buch. Nennt er „LMF", kommt der Titel als Lernmittel an, auch ohne
-LMF-Signatur. Der Trockenlauf listet jeden Wert beider Stellen mit seiner Zahl. Ein Vermerk
+LMF-Signatur. Ein Schulbuch ohne beides kommt als Bibliotheksbuch an: mit der Frist und dem
+Ausleihlimit der Schülerbücherei, im öffentlichen Katalog und in der Statistik unter „Freihand“. Dort
+steht es nach der Übernahme unter Renner → „Alle anzeigen“; umgestellt wird es am Titel unter „An der
+Schule“. Der Trockenlauf listet jeden Wert beider Stellen mit seiner Zahl. Ein Vermerk
 ist jeder Eintrag der dritten Verfasserstelle ohne Komma; darunter fällt auch ein Verfasser in
 der Form „Vorname Nachname". Die Liste deshalb vor dem Lauf lesen und, was kein Standort ist, beim
 Bauen des Pakets ausnehmen (`littera-paket -kein-standort "Hörbuch"`, mehrfach möglich). Ein

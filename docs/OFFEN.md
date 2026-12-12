@@ -16,7 +16,7 @@ Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Litter
 (entschieden am 28.09.2026). R7, R8 und R9 sind Risiken aus [ARCHITEKTUR.md](ARCHITEKTUR.md)
 11.1.
 
-- [ ] Littera-Übernahme am Schulserver mit dem Paket der Schule
+- [x] Littera-Übernahme am Schulserver mit dem Paket der Schule
   ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). (7.2)
 - [ ] Am Schulserver einrichten: Netze der Schule für den Eingang ([DEPLOYMENT.md](DEPLOYMENT.md),
   Abschnitt 3), verschlüsselte Platte (7.13), Sicherung außer Haus (7.3, R8),
@@ -30,6 +30,8 @@ Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Litter
 
 Nur, was kein Test leisten kann.
 
+- [ ] Frage: Kleben Etiketten mit einer Nummer „B-…“ aus der Zeit am Testserver an Büchern? (7.2)
+- [ ] Schulbücher, die in Littera kein „LMF“ trugen, auf „Lernmittel“ umstellen. (7.2)
 - [ ] Die Blätter des Programms einmal auf Papier ansehen. (7.10)
 - [ ] Mit dem Scanner je ein Littera-Etikett, ein gedrucktes Etikett und eine ISBN mit Preiszusatz
   scannen. (7.10)
@@ -50,8 +52,7 @@ Nur, was kein Test leisten kann.
   Regel wie 5.203 gilt. (5.211)
 - [x] Oberstufe zum Schuljahresbeginn: Schulbücher hält nur die Sperre von Hand auf, auch mit
   Büchern des Vorjahres; festgehalten in FACHKONZEPT 2.2. (5.181)
-- [ ] Adressabgleich mit dem Webmail einrichten: Zugang eintragen, Probelauf, die Konten ohne
-  Treffer ansehen. (5.182)
+- [x] Adressen der Lehrkräfte: Die Konten aus Littera haben die Adresse der Schule. (5.182)
 - [x] Vorschlag fürs neue Schuljahr: Eine Klasse, die das Vorjahr nicht kannte, steht hinter
   „Aufräumen“ statt hinter ihrem Jahrgang. (5.234)
 - [x] Das Preisfeld im Warenkorb zeigt „7,9“ statt „7,90“. (5.200)
@@ -205,16 +206,6 @@ Neue Etiketten der Schülerbücherei tragen den Wortlaut der alten Littera-Etike
 am 28.09.2026). Er wird beim Einrichten unter Einstellungen → Schule eingetragen; ohne Eintrag
 trägt ein neues Etikett keinen Vermerk.
 
-### 5.182 Adressabgleich mit dem Webmail einrichten
-
-Konten aus Littera tragen eine Platzhalter-Adresse (`…@littera.invalid`); die Mails aus Mein
-Portal an sie kommen nie an. Der Abgleich (ARCHITEKTUR 8.10, Einstellungen → Mail) trägt die
-Adresse der Schule aus dem globalen Adressbuch ein, über das Kürzel oder den Namen.
-
-Nächster Schritt: am Testserver und am Schulserver den Zugang eintragen und „Probelauf“ wählen.
-Bleiben viele Konten ohne Treffer, an den Gründen ablesen, welche Schreibweise fehlt. Kürzel bringt
-die Übernahme aus Littera mit.
-
 ### 5.235 Lange Barcode-Zeilen in Zugangs- und Abgangsbuch
 
 Eine Zeile des Bestandsbuchs trägt alle Barcodes eines Titels von einem Tag; fortlaufende ab drei
@@ -237,44 +228,23 @@ vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
 
-### 7.2 Littera-Übernahme mit frischem Paket
+### 7.2 Nach der Littera-Übernahme
 
-Die Schule führt Littera mit SQL Server. Ihre Daten kommen als Excel-Mappe, deren Datenmodell
-(Power Pivot) die Tabellen trägt, dazu der Etikettendruck „Barcode – Leser“ aller Leser mit den
-Ausweisnummern und der Fotoordner. `cmd/littera-paket` baut daraus eine verschlüsselte Datei, das
-Programm spielt sie ein: Probelauf, dann Übernahme ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1a,
-[DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). Beides ist mit den Daten der Schule an einer
-Wegwerf-Datenbank durchgegangen, im Browser über die Seite; Theke, Mahnbriefe, Fotos, Nachtsicherung,
-Wiederherstellung und Löschlauf danach ohne Abweichung. Was Littera speichert, steht in
-[littera_schema_befund.md](littera_schema_befund.md).
-
-1. Am Schulserver das Paket einspielen. Vorher die Programmfassung mit der Seite einspielen und, falls
-   dort schon Bücher oder Leser stehen, `scripts/bestand_leeren.sql` ausführen: Konten und
-   Einstellungen bleiben ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9). Das Paket aus frischen Quellen
-   bauen (Excel-Mappe, Etikettendruck und Fotos vom selben Tag). Nach der Übernahme, bevor sich das
-   Kollegium anmeldet, die Kürzel ausgeschiedener Lehrkräfte unter Benutzer & Rechte durchsehen. Vor der
-   Übernahme die Karenzzeit für Ehemalige einstellen
-   (Einstellungen → Datenschutz & Sitzung, höchstens 3650 Tage): Wen Littera als abgegangen führt und
-   wer danach in der LUSD-Datei fehlt, den anonymisiert das Programm nach dieser Frist (Vorgabe 90
-   Tage), sobald nichts mehr offen ist. Die Frist legt die Schule fest
-   ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7). Ebenso die Fristen der
-   Lesehistorie auf derselben Seite: Die früheren Ausleihen kommen mit, und was älter ist als die Frist,
-   verliert in der ersten Nacht seine Person (0 = nie).
-2. Ob die Theke die kurze Nummer der Littera-Etiketten annehmen muss
+1. Ob die Theke die kurze Nummer der Littera-Etiketten annehmen muss
    ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
-3. Exemplare mit LMF-Nummer: Am Testserver sind sie Sammelbestände, die Nummer klebt auf keinem Buch;
+2. Exemplare mit LMF-Nummer: Am Testserver sind sie Sammelbestände, die Nummer klebt auf keinem Buch;
    fast alle ihre Titel stehen mit derselben ISBN in Littera. Was dort fehlt und in der Schule steht,
    kommt über den Listenimport herein, der es ohne Etikett anlegt.
-4. Etiketten mit `B-`-Nummern aus der Zeit am Testserver: Dort sind welche als gedruckt vermerkt, und
+3. Etiketten mit `B-`-Nummern aus der Zeit am Testserver: Dort sind welche als gedruckt vermerkt, und
    die neue Datenbank vergibt ab `B-10001` neu. Klebt ein solches Etikett an einem Buch der Schule,
-   bekäme ein anderes Buch dieselbe Nummer. Am Umstiegstag, vor der Übernahme, `barcode_seq` über die
-   höchste des Testservers setzen; dann muss niemand die Regale absuchen:
+   bekäme ein anderes Buch dieselbe Nummer. Dann gehört `barcode_seq` über die höchste des
+   Testservers, bevor die Schule neue Etiketten druckt:
    `SELECT max(substr(barcode_id, 3)::bigint) FROM buecher_exemplare WHERE barcode_id ~ '^B-[0-9]{1,15}$';` am
    Testserver, `SELECT setval('barcode_seq', <höchste>);` am Schulserver.
-
-**Am Umstiegstag:** in der Reihenfolge aus SCRIPTS.md Abschnitt 0, auf einer neu angelegten
-Datenbank (entschieden am 28.09.2026); vorher das Löschkonzept gegenüber Littera
-([datenschutz/nachweis.md](datenschutz/nachweis.md), Abschnitt 10, B7).
+4. Schulbücher ohne „LMF“ in Littera kamen als Bibliotheksbücher an ([SCRIPTS.md](SCRIPTS.md),
+   Abschnitt 1a). Finden: Statistik, Bestand „Freihand“, Renner, „Alle anzeigen“ (bis 100 Titel).
+   Umstellen: Titel-Verwaltung, Titel anklicken, „An der Schule“, „Lernmittel“. Laufende Ausleihen
+   behalten ihre Frist.
 
 ### 7.3 Sicherung außer Haus
 

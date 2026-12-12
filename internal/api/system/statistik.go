@@ -27,7 +27,7 @@ func leseListenGrenze(wert string) int {
 // Statistik liefert die Kennzahlen und Listen der Statistik. Parameter, beide wahlweise:
 //   - ?zeitraum=all|schuljahr|monat grenzt das Ranking der Renner zeitlich ein.
 //   - ?type=lmf|freihand grenzt alle Kennzahlen und Listen auf den Bestand der Lernmittel
-//     (Titel mit dem Anfang „lmf-") oder die Schülerbücherei ein.
+//     (Titel mit dem Kennzeichen „Lernmittel") oder die Schülerbücherei ein.
 //     Ohne Parameter: der ganze Bestand.
 //
 // nicht_gelesen nennt die Abschnitte, deren Abfrage scheiterte: renner, ladenhueter,
