@@ -86,7 +86,8 @@ describe('TitelVerwaltung: Aktionen der Leiste', () => {
 		await fireEvent.click(screen.getByLabelText('Buch auswählen'));
 		await fireEvent.click(screen.getByRole('button', { name: 'Löschen' }));
 
-		await waitFor(() => expect(loescheTitelMitRueckfrage).toHaveBeenCalledWith(['t1']));
+		// Mit dem Namen: Nach dem Umsortieren kann der markierte Titel außer Sicht stehen.
+		await waitFor(() => expect(loescheTitelMitRueckfrage).toHaveBeenCalledWith(['t1'], 'Mathe 9'));
 		await waitFor(() => expect(screen.queryByText('Mathe 9')).toBeNull());
 		expect(snackbars.toasts.map((t) => t.message)).toContain('Titel gelöscht');
 	});

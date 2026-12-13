@@ -69,9 +69,8 @@
 		istBearbeitenModus = true;
 	}
 
-	// Schließen-Symbol, Wechsel der Seite und Neuladen fragen, bevor sie Ungespeichertes der Maske
-	// verwerfen (M3, Dialogs, „Dismissing"). „Speichern" schließt die Maske selbst
-	// (AdminBuchAktionen) und kommt hier nicht vorbei.
+	// Schließen-Symbol, Wechsel der Seite und Neuladen fragen, bevor sie Ungespeichertes verwerfen
+	// (M3, Dialogs, „Dismissing"). „Speichern" schließt die Maske selbst (AdminBuchAktionen).
 	const ungespeichert = () =>
 		istBearbeitenModus && hatUngespeichertes(formular, leeresBuchFormular());
 	schuetzeUngespeichertes(ungespeichert);
@@ -117,7 +116,8 @@
 	async function aktionBuecherLoeschen(ids) {
 		if (!ids.length) return;
 		try {
-			const ergebnis = await loescheTitelMitRueckfrage(ids);
+			const name = liste.buecher.find((b) => b.id === ids[0])?.title;
+			const ergebnis = await loescheTitelMitRueckfrage(ids, name);
 			if (!ergebnis) return;
 			liste.buecher = liste.buecher.filter((b) => !ergebnis.geloescht.includes(b.id));
 			melde(meldungZumErgebnis(ergebnis), 'success');
