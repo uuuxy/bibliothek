@@ -50,6 +50,9 @@ func Verbinde(ctx context.Context, dsn string) (*Verbindung, error) {
 	konfig.MaxConnLifetime = 30 * time.Minute
 	konfig.MaxConnIdleTime = 15 * time.Minute
 	konfig.HealthCheckPeriod = 1 * time.Minute
+	// PostgreSQL übersetzt eine Abfrage mit hoch geschätzten Kosten erst in Maschinencode (JIT). Das
+	// lohnt für lange Auswertungen; hier dauert es ein Vielfaches der Abfrage.
+	konfig.ConnConfig.RuntimeParams["jit"] = "off"
 
 	pool, err := pgxpool.NewWithConfig(ctx, konfig)
 	if err != nil {

@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -106,6 +108,33 @@ func TestFindeTitelUnscharf_GesamtzahlTrotzLimit(t *testing.T) {
 	}
 	if gesamt != 4 {
 		t.Errorf("Gesamtzahl sollte 4 sein, war %d", gesamt)
+	}
+}
+
+// Ein eingefügter Text von zehntausend Wörtern wird keine Abfrage mit zehntausend Bedingungen,
+// und ein Titel, der länger ist als die Obergrenze, findet sich über seinen vollen Text.
+func TestFindeTitelUnscharf_SehrLangerText(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+
+	woerter := make([]string, 0, 10_000)
+	for i := range cap(woerter) {
+		woerter = append(woerter, fmt.Sprintf("w%d", i))
+	}
+	if _, args := sqlTitelTrifft("b", strings.Join(woerter, " "), 1); len(args) > 2*titelSuchwoerterMax {
+		t.Errorf("%d Parameter für zehntausend Wörter, erwartet höchstens zwei je Wort bis %d", len(args), titelSuchwoerterMax)
+	}
+
+	langerTitel := strings.Join(woerter[:titelSuchwoerterMax+10], " ")
+	legeSuchTitelAn(t, pool, langerTitel, "Bernhard Schlink", "978-3-257-06065-3", "SIG-A1")
+	legeSuchTitelAn(t, pool, "w1 w2", "Thomas Mann", "978-3-596-29431-2", "SIG-D4")
+
+	treffer, gesamt, err := NewKatalogAbfragen(pool).FindeTitelUnscharf(context.Background(), langerTitel, 10)
+	if err != nil {
+		t.Fatalf("Suche: %v", err)
+	}
+	if gesamt != 1 || len(treffer) != 1 || treffer[0].Titel != langerTitel {
+		t.Errorf("%d Treffer %v, erwartet nur den langen Titel", gesamt, titelDerTreffer(treffer))
 	}
 }
 
