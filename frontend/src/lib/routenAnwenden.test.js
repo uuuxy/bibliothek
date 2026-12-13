@@ -8,6 +8,7 @@ import { erlaubteBildschirme } from './menue.js';
 import { uiStore } from './stores/uiStore.svelte.js';
 import {
 	appState,
+	beginneBerichteVorn,
 	beginneKatalogVorn,
 	beginneSystematikVorn
 } from '../inventur/lib/store.svelte.js';
@@ -43,11 +44,14 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		expect(uiStore.activeTab).toBe('systematik');
 	});
 
-	it('wer eine der beiden Seiten verlassen hat, beginnt dort vorn; die andere bleibt', () => {
+	it('wer eine der drei Seiten verlassen hat, beginnt dort vorn; die anderen bleiben', () => {
+		const statistik = { zeitraum: 'monat', medientyp: 'lmf', analyse: 'ladenhueter' };
 		Object.assign(appState, {
 			katalogReiter: 'admin',
 			systematikReiter: 'schlagworte',
-			systematikSignatur: 'Kri'
+			systematikSignatur: 'Kri',
+			berichteReiter: 'statistiken',
+			statistikAuswahl: statistik
 		});
 		beginneKatalogVorn();
 		expect(appState.katalogReiter).toBe('catalog');
@@ -60,6 +64,17 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		beginneSystematikVorn();
 		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['signaturen', '']);
 		expect(appState.katalogReiter).toBe('admin');
+		expect([appState.berichteReiter, appState.statistikAuswahl]).toEqual([
+			'statistiken',
+			statistik
+		]);
+
+		beginneBerichteVorn();
+		expect([appState.berichteReiter, appState.statistikAuswahl]).toEqual([
+			'zugangsbuch',
+			{ zeitraum: 'all', medientyp: '', analyse: 'renner' }
+		]);
+		expect(appState.katalogReiter).toBe('admin');
 	});
 });
 
@@ -68,7 +83,7 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 describe('Adresse → Bildschirm: Berichte', () => {
 	const zuruecksetzen = () => {
 		uiStore.activeTab = 'kiosk';
-		uiStore.requestedBerichteReiter = null;
+		beginneBerichteVorn();
 	};
 	beforeEach(zuruecksetzen);
 	afterEach(zuruecksetzen);
@@ -76,18 +91,27 @@ describe('Adresse → Bildschirm: Berichte', () => {
 	it.each([
 		['/bestandsbuecher', 'zugangsbuch'],
 		['/bestellberichte', 'bestellberichte'],
-		['/statistiken', 'statistiken']
+		['/statistiken', 'statistiken'],
+		['/statistiken/ladenhueter', 'statistiken']
 	])('%s öffnet „Berichte“ mit dem Reiter %s', (adresse, reiter) => {
 		applyPathToState(adresse);
 		expect(uiStore.activeTab).toBe('berichte');
-		expect(uiStore.requestedBerichteReiter).toBe(reiter);
+		expect(appState.berichteReiter).toBe(reiter);
 		expect(currentTargetPath()).toBe('/berichte');
 	});
 
-	it('die eigene Adresse fordert keinen Reiter an', () => {
+	// „Zurück“ des Browsers aus der Buchakte: Dort steht der Reiter, von dem aus sie geöffnet wurde.
+	it('die eigene Adresse lässt den Reiter, wie er ist', () => {
+		appState.berichteReiter = 'statistiken';
 		applyPathToState('/berichte');
 		expect(uiStore.activeTab).toBe('berichte');
-		expect(uiStore.requestedBerichteReiter).toBeNull();
+		expect(appState.berichteReiter).toBe('statistiken');
+	});
+
+	it('die beliebtesten Titel haben ihre eigene Adresse', () => {
+		applyPathToState('/statistiken/renner');
+		expect(uiStore.activeTab).toBe('stats_detail');
+		expect(currentTargetPath()).toBe('/statistiken/renner');
 	});
 });
 

@@ -1,9 +1,18 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin } from './helpers.js';
+import {
+	uiLogin,
+	menuepunkt,
+	seedSQL,
+	seedTitelMitExemplar,
+	uniqueSuffix,
+	raeumtNachJedemFallAuf
+} from './helpers.js';
 
-// Smoke-Flow Statistik-Drill-Down: Kachel-Header öffnet das Sidepanel,
-// der Filter arbeitet rein clientseitig, Escape schließt.
-test('Statistik: Drill-Down-Panel öffnen, filtern, schließen', async ({ page }) => {
+const angelegt = raeumtNachJedemFallAuf(test);
+
+// Die Detailseite der Renner: „Alle anzeigen“ öffnet sie, der Filter arbeitet rein clientseitig, der
+// Pfeil führt zurück.
+test('Statistik: beliebteste Titel öffnen, filtern, schließen', async ({ page }) => {
 	await uiLogin(page);
 
 	// Die Statistiken sind ein Reiter von „Berichte“; der Punkt steht unter „Verwaltung“ und ist
@@ -23,13 +32,11 @@ test('Statistik: Drill-Down-Panel öffnen, filtern, schließen', async ({ page }
 	await page.getByRole('button', { name: 'Gesamt', exact: true }).click();
 	await expect(page.getByText('Zirkulationsquote')).toBeVisible();
 
-	// „Bestands-Analysen" zeigt Renner UND Ladenhüter in EINER Card; das Segmented Control
-	// schaltet um, „Alle anzeigen" führt in die jeweils aktive Detailansicht.
-	await page.getByRole('button', { name: 'Ladenhüter', exact: true }).click();
+	// „Bestands-Analysen“ beginnt mit den Rennern.
 	await page.getByRole('button', { name: 'Alle anzeigen', exact: true }).click();
 
 	const panel = page.getByRole('main');
-	await expect(panel.getByRole('heading', { name: 'Ladenhüter' })).toBeVisible();
+	await expect(panel.getByRole('heading', { name: 'Beliebteste Titel' })).toBeVisible();
 	await expect(panel.getByText(/von \d+ Einträgen/)).toBeVisible();
 
 	// Clientseitiger Filter: Nonsens-Suchbegriff leert die Liste ohne API-Call
@@ -44,8 +51,7 @@ test('Statistik: Drill-Down-Panel öffnen, filtern, schließen', async ({ page }
 	// Zurück zur Übersicht über den Pfeil der Leiste.
 	await page.getByRole('button', { name: 'Zurück zur Statistik', exact: true }).click();
 
-	// Verlassen der Detailseite über ihr eigenes Suchfeld prüfen — NICHT über die
-	// Überschrift „Ladenhüter": die gibt es auf dem Dashboard als Kachel-Header auch.
+	// Das Suchfeld gibt es nur auf der Detailseite.
 	await expect(page.getByPlaceholder('Titel oder Autor …')).toBeHidden();
 	await expect(page.getByText('Zirkulationsquote')).toBeVisible();
 	// Zurück heißt auf den Reiter der Statistiken, nicht auf das Zugangsbuch, mit dem „Berichte“
@@ -54,4 +60,87 @@ test('Statistik: Drill-Down-Panel öffnen, filtern, schließen', async ({ page }
 		'aria-selected',
 		'true'
 	);
+});
+
+// Aus der Statistik geht es zum Buch und zur ganzen Liste: Der Titel öffnet seine Akte, „Alle
+// anzeigen“ bei den Ladenhütern die Titel-Verwaltung. Aus der Akte zurück steht die Seite, wie sie
+// war; wer sie verlässt, beginnt dort vorn.
+test('Statistik: vom Titel in die Buchakte und zurück', async ({ page }) => {
+	const s = uniqueSuffix();
+	const [ladenhueter, renner] = [`E2E-Ladenhüter ${s}`, `E2E-Renner ${s}`];
+	seedTitelMitExemplar(angelegt, ladenhueter, renner);
+	// Nie ausgeliehen und am längsten im Haus: So steht er in beiden Listen vorn. Der andere ist im
+	// letzten Monat oft genug ausgeliehen, um unter den ersten hundert zu stehen.
+	seedSQL(`
+		UPDATE buecher_exemplare SET zugang_am = '1900-01-01'
+		WHERE titel_id = (SELECT id FROM buecher_titel WHERE titel = '${ladenhueter}');
+		INSERT INTO ausleihen (exemplar_id, ausgeliehen_am, rueckgabe_frist, rueckgabe_am)
+		SELECT e.id, tag, tag + interval '1 day', tag + interval '1 hour'
+		FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id,
+			generate_series(now() - interval '25 days', now() - interval '1 day', interval '10 hours') tag
+		WHERE t.titel = '${renner}';
+	`);
+
+	await uiLogin(page);
+	await page.getByRole('button', { name: 'Berichte', exact: true }).click();
+	await page.getByRole('tab', { name: 'Statistiken' }).click();
+	await page.getByRole('button', { name: 'Monat', exact: true }).click();
+	await page.getByRole('button', { name: 'Ladenhüter', exact: true }).click();
+
+	/** @param {string} titel */
+	const oeffneAkte = async (titel) => {
+		await page.getByRole('button', { name: titel, exact: true }).click();
+		await expect(page).toHaveURL(/\/medienkatalog\/buch\//);
+		await expect(page.getByRole('heading', { name: titel })).toBeVisible();
+	};
+	const statistikWieVorher = async () => {
+		await expect(page.getByRole('tab', { name: 'Statistiken' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		for (const name of ['Monat', 'Ladenhüter']) {
+			await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+		}
+	};
+
+	await oeffneAkte(ladenhueter);
+	await page.getByRole('button', { name: 'Zurück zur Statistik', exact: true }).click();
+	await statistikWieVorher();
+
+	await oeffneAkte(ladenhueter);
+	await page.goBack();
+	await statistikWieVorher();
+
+	await page.getByRole('button', { name: 'Alle anzeigen', exact: true }).click();
+	await expect(page.getByRole('tab', { name: 'Titel-Verwaltung' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await expect(page.getByRole('columnheader', { name: /Zuletzt geliehen/ })).toHaveAttribute(
+		'aria-sort',
+		'ascending'
+	);
+	const erste = page.getByRole('main').locator('tbody tr').first();
+	await expect(erste).toContainText(ladenhueter);
+	await expect(erste).toContainText('Nie');
+
+	await menuepunkt(page, 'Berichte').click();
+	await expect(page.getByRole('tab', { name: 'Zugangsbuch' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+
+	// Von den beliebtesten Titeln führt der Pfeil der Akte wieder dorthin.
+	await page.getByRole('tab', { name: 'Statistiken' }).click();
+	await page.getByRole('button', { name: 'Monat', exact: true }).click();
+	await page.getByRole('button', { name: 'Alle anzeigen', exact: true }).click();
+	await oeffneAkte(renner);
+	await page
+		.getByRole('button', { name: 'Zurück zu den beliebtesten Titeln', exact: true })
+		.click();
+	await expect(page).toHaveURL(/\/statistiken\/renner$/);
+	await expect(page.getByText('in den letzten 30 Tagen')).toBeVisible();
 });

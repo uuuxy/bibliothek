@@ -21,13 +21,6 @@ export function applyPathToState(path) {
 		appState.activeBookId = path.replace('/medienkatalog/buch/', '');
 		return;
 	}
-	// Parametrisierte Sonderroute: der Tab braucht einen Zusatzparameter, passt nicht in pfadJeBildschirm.
-	const statistikArt = path.startsWith('/statistiken/') && path.replace('/statistiken/', '');
-	if (statistikArt && ['renner', 'ladenhueter'].includes(statistikArt)) {
-		uiStore.activeTab = 'stats_detail';
-		uiStore.statsDetailKind = /** @type {'renner'|'ladenhueter'} */ (statistikArt);
-		return;
-	}
 	// Die Signaturen sind ein Reiter von „Systematik & Schlagworte“; ein alter Link führt dorthin.
 	if (path === '/signaturen') {
 		uiStore.activeTab = 'systematik';
@@ -39,11 +32,12 @@ export function applyPathToState(path) {
 	const alterReiter = {
 		'/bestandsbuecher': 'zugangsbuch',
 		'/bestellberichte': 'bestellberichte',
-		'/statistiken': 'statistiken'
+		'/statistiken': 'statistiken',
+		'/statistiken/ladenhueter': 'statistiken'
 	}[path];
 	if (alterReiter) {
 		uiStore.activeTab = 'berichte';
-		uiStore.requestedBerichteReiter = alterReiter;
+		appState.berichteReiter = alterReiter;
 		return;
 	}
 	const passenderBildschirm = Object.keys(pfadJeBildschirm).find(
@@ -64,13 +58,10 @@ export function verlasseGesperrtenBildschirm(erlaubt) {
 	return true;
 }
 
-/** Zielpfad für den aktuellen Tab — inkl. der parametrisierten Sonderrouten. */
+/** Zielpfad für den aktuellen Tab — auch der der Buchakte, der die Kennung des Titels trägt. */
 export function currentTargetPath() {
 	if (uiStore.activeTab === 'book_detail' && appState.activeBookId) {
 		return `/medienkatalog/buch/${appState.activeBookId}`;
-	}
-	if (uiStore.activeTab === 'stats_detail') {
-		return `/statistiken/${uiStore.statsDetailKind}`;
 	}
 	return pfadJeBildschirm[uiStore.activeTab];
 }

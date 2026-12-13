@@ -21,8 +21,8 @@
 	import Suchpille from '../ui/Suchpille.svelte';
 	import MahnwesenAktionen from './MahnwesenAktionen.svelte';
 
-	/** @type {{ onMahnlauf: () => void, onBescheid: (schuelerId: string) => void, darfBescheid: boolean, darfMahnen: boolean }} */
-	let { onMahnlauf, onBescheid, darfBescheid, darfMahnen } = $props();
+	/** @type {{ onMahnlauf: () => void, darfMahnen: boolean }} */
+	let { onMahnlauf, darfMahnen } = $props();
 
 	// Eine Klassenliste für alle Reiter: die der Mahnliste und die der Forderungen, sortiert wie
 	// auf dem Server (COLLATE deutsch = de-u-kn), die Ehemaligen am Ende.
@@ -55,8 +55,15 @@
 			aria-label="Nach Klasse filtern"
 		/>
 
-		<div class="ml-auto flex flex-wrap items-center gap-2">
-			<MahnwesenAktionen {onMahnlauf} {onBescheid} {darfBescheid} {darfMahnen} />
+		<!-- Solange Kinder angekreuzt sind, gelten die Aktionen der Leiste unten: „Alle anmahnen“
+		     daneben träfe die ganze Liste, und „Aktualisieren“ verwürfe die Auswahl. Unsichtbar statt
+		     weg, damit die Liste beim ersten Haken nicht springt. -->
+		<div
+			class="ml-auto flex flex-wrap items-center gap-2 {mahnwesenStore.gewaehlteKennungen.size > 0
+				? 'invisible'
+				: ''}"
+		>
+			<MahnwesenAktionen {onMahnlauf} {darfMahnen} />
 		</div>
 	</div>
 </div>

@@ -3,8 +3,8 @@
 	import MahnwesenReiter from './MahnwesenReiter.svelte';
 	import MahnwesenSuchleiste from './MahnwesenSuchleiste.svelte';
 
-	/** @type {{ onMahnlauf: () => void, onBescheid: (schuelerId: string) => void, darfBescheid: boolean, darfMahnen: boolean }} */
-	let { onMahnlauf, onBescheid, darfBescheid, darfMahnen } = $props();
+	/** @type {{ onMahnlauf: () => void, darfMahnen: boolean }} */
+	let { onMahnlauf, darfMahnen } = $props();
 </script>
 
 <!-- Register nach Dringlichkeit, darunter Suche, Filter und Knöpfe.
@@ -15,4 +15,4 @@
 {#if mahnwesenStore.daten && !mahnwesenStore.laedt}
 	<MahnwesenReiter />
 {/if}
-<MahnwesenSuchleiste {onMahnlauf} {onBescheid} {darfBescheid} {darfMahnen} />
+<MahnwesenSuchleiste {onMahnlauf} {darfMahnen} />

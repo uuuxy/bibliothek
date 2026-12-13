@@ -5,6 +5,7 @@
 	import { abonniereNeuladen } from '../../liveEvents.js';
 	import MahnwesenFilters from './MahnwesenFilters.svelte';
 	import MahnwesenTabelle from './MahnwesenTabelle.svelte';
+	import MahnwesenAuswahl from './MahnwesenAuswahl.svelte';
 	import BescheideTabelle from './BescheideTabelle.svelte';
 	import BescheidDialog from './BescheidDialog.svelte';
 	import { bescheideStore } from '../../stores/bescheide.svelte.js';
@@ -81,16 +82,12 @@
 		</div>
 	{:else}
 		<Seitenrahmen>
-			<MahnwesenFilters
-				onMahnlauf={() => (mahnlaufOffen = true)}
-				onBescheid={(id) => (bescheidFuer = id)}
-				{darfBescheid}
-				{darfMahnen}
-			/>
+			<MahnwesenFilters onMahnlauf={() => (mahnlaufOffen = true)} {darfMahnen} />
 			{#if mahnwesenStore.stufenFilter === 'Schadensersatz'}
 				<BescheideTabelle darfSchreiben={darfBescheid} onBescheid={(id) => (bescheidFuer = id)} />
 			{:else}
 				<MahnwesenTabelle />
+				<MahnwesenAuswahl onBescheid={(id) => (bescheidFuer = id)} {darfBescheid} {darfMahnen} />
 			{/if}
 		</Seitenrahmen>
 	{/if}

@@ -1,12 +1,20 @@
 <script>
 	import { erzeugeAuswahl } from './bestandstabelleAuswahl.svelte.js';
+	import { appState } from '$lib/store.svelte.js';
+	import { sortiereTitelliste } from '$lib/titelSortierung.js';
 	import Tabelle from '../../../../lib/components/ui/Tabelle.svelte';
+	import TabelleSortierKopf, {
+		naechsteSortierung
+	} from '../../../../lib/components/ui/TabelleSortierKopf.svelte';
+	import AuswahlLeiste from '../../../../lib/components/ui/AuswahlLeiste.svelte';
 	import BestandstabelleLeiste from '$lib/components/admin/BestandstabelleLeiste.svelte';
 	import BestandstabelleZeile from '$lib/components/admin/BestandstabelleZeile.svelte';
 	import Button from '../../../../lib/components/ui/Button.svelte';
+	import Icon from '../../../../lib/components/ui/Icon.svelte';
 	import Kaestchen from '../../../../lib/components/ui/Kaestchen.svelte';
 	import Ladekreis from '../../../../lib/components/ui/Ladekreis.svelte';
 	import { mehrfachauswahl } from '../../../../lib/actions/mehrfachauswahl.js';
+	import { formatZahl } from '../../../../lib/utils/format.js';
 
 	/**
 	 * Eine Aktion, zu der das Recht fehlt, kommt nicht mit (TitelVerwaltung) und steht nicht da.
@@ -45,6 +53,12 @@
 	// Performance: Begrenzung der gerenderten DOM-Elemente
 	let maxVisible = $state(50);
 
+	// Geordnet wird die ganze Liste und erst danach gekürzt: Oben steht, was in ihr vorn liegt.
+	const geordnet = $derived(sortiereTitelliste(titelListe, appState.titelSortierung));
+	/** @param {string} spalte */
+	const sortiere = (spalte) =>
+		(appState.titelSortierung = naechsteSortierung(appState.titelSortierung, spalte));
+
 	// Die Markierung bleibt: Was gelöscht ist, verlässt die Liste und mit ihr die Auswahl
 	// (angleichen); nach einer Ablehnung oder „Abbrechen" steht sie noch da. Solange das Löschen
 	// läuft, geht kein zweiter Auftrag hinaus.
@@ -70,12 +84,7 @@
 	<BestandstabelleLeiste
 		titelAnzahl={titelListe.length}
 		{sichtLaedt}
-		anzahlGewaehlt={auswahl.anzahl}
-		{loescht}
-		onleeren={auswahl.leeren}
 		onsuche={auswahl.leeren}
-		onDelete={onDelete && loesche}
-		onAssignClass={onAssignClass && ordneKlasseZu}
 		{onCreateNew}
 		{onRetryCovers}
 	/>
@@ -100,20 +109,30 @@
 							</th>
 						{/if}
 						<th class="w-20">Cover</th>
-						<th>Titel</th>
+						<TabelleSortierKopf
+							sortierung={appState.titelSortierung}
+							onsortiere={sortiere}
+							spalte="titel"
+							text="Titel"
+						/>
 						<th>Fach</th>
 						<th>Jahrgang</th>
 						<th>Art</th>
 						<th>Standort</th>
-						<th class="text-right">Zuletzt geprüft</th>
+						<TabelleSortierKopf
+							sortierung={appState.titelSortierung}
+							onsortiere={sortiere}
+							spalte="geliehen"
+							text="Zuletzt geliehen"
+							class="text-right"
+						/>
 						<th class="text-right">Bestand</th>
 						<th class="w-10"></th>
 					</tr>
 				</thead>
 
 				<tbody>
-					<!-- Die Reihenfolge kommt vom Server: nach dem Titel (GET /api/books). -->
-					{#each titelListe.slice(0, maxVisible) as book (book.id)}
+					{#each geordnet.slice(0, maxVisible) as book (book.id)}
 						<BestandstabelleZeile
 							titel={book}
 							gewaehlt={auswahl.enthaelt(book.id)}
@@ -138,5 +157,32 @@
 				</div>
 			{/if}
 		</div>
+	{/if}
+
+	{#if auswahl.anzahl > 0}
+		<AuswahlLeiste
+			satz="{formatZahl(auswahl.anzahl)} ausgewählt"
+			beschriftung="Aktionen für die ausgewählten Titel"
+			onleeren={auswahl.leeren}
+		>
+			{#if onAssignClass}
+				<!-- Umrandet: Mit „Löschen“ auf der roten Fläche daneben trügen sonst zwei Aktionen der
+				     Leiste Gewicht (M3 Toolbars: „Avoid emphasizing more than one action at a time“). -->
+				<Button variant="secondary" onclick={ordneKlasseZu}>
+					<Icon name="menu_book" />
+					Zum Klassensatz hinzufügen
+				</Button>
+			{/if}
+			{#if onDelete}
+				<Button variant="danger" onclick={loesche} disabled={loescht}>
+					{#if loescht}
+						<Ladekreis size="sm" farbe="aktuell" />
+					{:else}
+						<Icon name="delete" />
+					{/if}
+					Löschen
+				</Button>
+			{/if}
+		</AuswahlLeiste>
 	{/if}
 </div>

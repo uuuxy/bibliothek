@@ -72,8 +72,8 @@ describe('Seitengeruest', () => {
 	// taeglich benutzt. Ich hatte beides am 07.08. auf allen 14 Seiten wieder eingebaut
 	// — am 08.08. wurde es beanstandet. Diese Regel merkt es beim naechsten Mal.
 	it('gibt keiner Route einen eigenen Seitentitel', () => {
-		// Genau eine Ausnahme, und die ist keine: Die Statistik-Detailseite sagt, WELCHE
-		// Liste man sieht (Renner oder Ladenhueter). Das kann die Navigation nicht.
+		// Genau eine Ausnahme, und die ist keine: „Beliebteste Titel“ steht in keinem Menüpunkt,
+		// die Detailseite der Statistik nennt ihre Liste selbst.
 		const AUSNAHMEN = ['lib/components/statistik/StatistikDetail.svelte'];
 
 		const gefunden = routenKomponenten()

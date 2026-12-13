@@ -1,7 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import StatistikDetail from './StatistikDetail.svelte';
 import { apiFetch } from '../../apiFetch.js';
+import { appState, beginneBerichteVorn } from '../../../inventur/lib/store.svelte.js';
+import { authStore } from '../../stores/authStore.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -19,15 +21,14 @@ beforeEach(() => {
 	vi.mocked(apiFetch).mockResolvedValue(
 		/** @type {any} */ ({ ok: true, json: async () => ({ popular_titles: RENNER }) })
 	);
-	uiStore.statsDetailKind = 'renner';
-	uiStore.statsDetailFilter = { zeitraum: 'all', medientyp: '' };
+	beginneBerichteVorn();
 });
 
 // Die Detailseite lud immer ohne Zeitraum und Bestand und sagte trotzdem „im gewählten
 // Zeitraum". Jetzt lädt sie die Auswahl der Übersicht und nennt sie.
 describe('Statistik-Detailseite: Auswahl der Übersicht', () => {
 	it('lädt Zeitraum und Bestand und nennt sie unter der Überschrift', async () => {
-		uiStore.statsDetailFilter = { zeitraum: 'monat', medientyp: 'lmf' };
+		Object.assign(appState.statistikAuswahl, { zeitraum: 'monat', medientyp: 'lmf' });
 		const screen = render(StatistikDetail);
 		await screen.findByText('Brücke nach Terabithia');
 		expect(String(vi.mocked(apiFetch).mock.calls.at(-1)?.[0])).toBe(
@@ -43,15 +44,6 @@ describe('Statistik-Detailseite: Auswahl der Übersicht', () => {
 		await screen.findByText('Brücke nach Terabithia');
 		expect(String(vi.mocked(apiFetch).mock.calls.at(-1)?.[0])).toBe('/api/statistiken?limit=100');
 		expect(screen.getByText('Nach Anzahl der Ausleihen, alle Zeiträume')).toBeTruthy();
-	});
-
-	it('nennt bei den Ladenhütern nur den Bestand', async () => {
-		uiStore.statsDetailKind = 'ladenhueter';
-		uiStore.statsDetailFilter = { zeitraum: 'monat', medientyp: 'freihand' };
-		const screen = render(StatistikDetail);
-		expect(
-			await screen.findByText('Seit über 2 Jahren nicht ausgeliehen oder noch nie, nur Freihand')
-		).toBeTruthy();
 	});
 });
 
@@ -88,18 +80,27 @@ describe('Statistik-Detailseite', () => {
 	});
 });
 
-// Der Satz unter der Überschrift erklärt, wonach die Liste geht; beim Ladenhüter ist es das Gegenteil.
-describe('Statistik-Detailseite: Hinweis je Liste', () => {
-	it('nennt je Liste ihren eigenen Maßstab', async () => {
-		const renner = render(StatistikDetail);
-		expect(await renner.findByText('Nach Anzahl der Ausleihen, alle Zeiträume')).toBeTruthy();
-		renner.unmount();
+// Wie in der Übersicht: Der Titel öffnet die Buchakte, wenn das Konto sie öffnen darf.
+describe('Statistik-Detailseite: Weg zum Buch', () => {
+	const vorher = authStore.currentUser;
+	afterEach(() => {
+		authStore.currentUser = vorher;
+		appState.activeBookId = null;
+		uiStore.activeTab = 'kiosk';
+	});
 
-		uiStore.statsDetailKind = 'ladenhueter';
-		const ladenhueter = render(StatistikDetail);
-		expect(
-			await ladenhueter.findByText('Seit über 2 Jahren nicht ausgeliehen oder noch nie')
-		).toBeTruthy();
+	it.each([
+		[
+			['view_stats', 'view_books'],
+			['book_detail', 't2']
+		],
+		[['view_stats'], ['stats_detail', null]]
+	])('mit %j führt der Klick auf den Titel nach %j', async (permissions, ziel) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		uiStore.activeTab = 'stats_detail';
+		const screen = render(StatistikDetail);
+		await fireEvent.click(await screen.findByText('Momo'));
+		expect([uiStore.activeTab, appState.activeBookId]).toEqual(ziel);
 	});
 });
 
@@ -140,7 +141,6 @@ describe('Statistik-Detailseite: Rückweg', () => {
 		const screen = render(StatistikDetail);
 		await fireEvent.click(screen.getByRole('button', { name: 'Zurück zur Statistik' }));
 		expect(uiStore.activeTab).toBe('berichte');
-		expect(uiStore.requestedBerichteReiter).toBe('statistiken');
-		uiStore.requestedBerichteReiter = null;
+		expect(appState.berichteReiter).toBe('statistiken');
 	});
 });

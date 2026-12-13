@@ -186,15 +186,73 @@ func (a *TitelAbfragen) LadeTitelListe(ctx context.Context, fach string, suchanf
 	if err != nil {
 		return nil, err
 	}
-	standorte, err := ladeStandorteDerTitel(ctx, a.pool, ids)
-	if err != nil {
-		return nil, err
-	}
 	for i := range eintraege {
 		eintraege[i].Suchwoerter = suchwoerter[eintraege[i].ID]
-		eintraege[i].Standorte = standorte[eintraege[i].ID]
+	}
+	if err := a.ergaenzeExemplarangaben(ctx, eintraege, ids); err != nil {
+		return nil, err
 	}
 	return eintraege, nil
+}
+
+// ergaenzeExemplarangaben ergänzt, was die Liste und der Einzelabruf aus den Exemplaren der Titel zeigen:
+// die Standorte und wann zuletzt eines ausgeliehen wurde. Beide nehmen denselben Weg, weil die Zeile
+// der Titelliste nach dem Speichern die Antwort des Einzelabrufs übernimmt.
+func (a *TitelAbfragen) ergaenzeExemplarangaben(ctx context.Context, eintraege []KatalogTitel, ids []string) error {
+	standorte, err := ladeStandorteDerTitel(ctx, a.pool, ids)
+	if err != nil {
+		return err
+	}
+	ausleihstaende, err := ladeAusleihstandDerTitel(ctx, a.pool, ids)
+	if err != nil {
+		return err
+	}
+	for i := range eintraege {
+		id := eintraege[i].ID
+		eintraege[i].Standorte = standorte[id]
+		eintraege[i].LetzteAusleihe = ausleihstaende[id].letzteAusleihe
+		eintraege[i].AeltesterZugang = ausleihstaende[id].aeltesterZugang
+	}
+	return nil
+}
+
+// ausleihstand sagt, wann ein Titel zuletzt ausgeliehen wurde; ohne Ausleihe, seit wann er im Haus ist.
+type ausleihstand struct {
+	letzteAusleihe, aeltesterZugang *string
+}
+
+// ladeAusleihstandDerTitel liest je Titel den Tag der letzten Ausleihe, für einen nie ausgeliehenen
+// den ältesten Zugang. Gezählt wird über alle Exemplare, wie bei den Ladenhütern (LadeLadenhueter),
+// und der Tag ist der in der Zeitzone der Schule. Ein Titel ohne Exemplar fehlt in der Antwort.
+func ladeAusleihstandDerTitel(ctx context.Context, q Datenbank, titelIDs []string) (map[string]ausleihstand, error) {
+	jeTitel := make(map[string]ausleihstand, len(titelIDs))
+	if len(titelIDs) == 0 {
+		return jeTitel, nil
+	}
+	zeilen, err := q.Query(ctx, `
+		SELECT e.titel_id::text,
+		       to_char(max(a.ausgeliehen_am) AT TIME ZONE `+sqlSchulzone+`, 'YYYY-MM-DD') AS letzte_ausleihe,
+		       CASE WHEN max(a.ausgeliehen_am) IS NULL THEN to_char(min(e.zugang_am), 'YYYY-MM-DD') END AS aeltester_zugang
+		FROM buecher_exemplare e
+		LEFT JOIN ausleihen a ON a.exemplar_id = e.id
+		WHERE e.titel_id = ANY($1::uuid[])
+		GROUP BY e.titel_id`, titelIDs)
+	if err != nil {
+		return nil, fmt.Errorf("ausleihstand der titel lesen: %w", err)
+	}
+	defer zeilen.Close()
+	for zeilen.Next() {
+		var titelID string
+		var stand ausleihstand
+		if err := zeilen.Scan(&titelID, &stand.letzteAusleihe, &stand.aeltesterZugang); err != nil {
+			return nil, fmt.Errorf("ausleihstand der titel lesen: %w", err)
+		}
+		jeTitel[titelID] = stand
+	}
+	if err := zeilen.Err(); err != nil {
+		return nil, fmt.Errorf("ausleihstand der titel lesen: %w", err)
+	}
+	return jeTitel, nil
 }
 
 // LadeTitelMitFremdemCover liefert bis zu grenze Titel, deren Cover noch auf einer fremden
@@ -242,7 +300,7 @@ func (a *TitelAbfragen) LadeSchlagworte(ctx context.Context, id string) ([]strin
 // LadeTitelNachIDs liefert die Titel zu den Kennungen, mit dem vollen Datensatz samt Signatur
 // und Bestandszählung: Daran hängt GET /api/books/{id} (Titel-Akte, „Titel bearbeiten"). Ohne
 // Signatur und Zahlen der Exemplare erschienen sie in der Oberfläche leer. Die Standorte
-// braucht das Feld „Standort" der Maske.
+// braucht das Feld „Standort" der Maske, den Ausleihstand die Zeile der Titelliste nach dem Speichern.
 func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]KatalogTitel, error) {
 	if len(ids) == 0 {
 		return []KatalogTitel{}, nil
@@ -262,12 +320,8 @@ func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]K
 	if err != nil {
 		return nil, err
 	}
-	standorte, err := ladeStandorteDerTitel(ctx, a.pool, ids)
-	if err != nil {
+	if err := a.ergaenzeExemplarangaben(ctx, eintraege, ids); err != nil {
 		return nil, err
-	}
-	for i := range eintraege {
-		eintraege[i].Standorte = standorte[eintraege[i].ID]
 	}
 	return eintraege, nil
 }

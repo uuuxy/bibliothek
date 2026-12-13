@@ -21,7 +21,7 @@
 	 *     verfuegbar: number,
 	 *     gesamt: number,
 	 *     coverUrl: string,
-	 *     lastCounted: string,
+	 *     letzteAusleihe?: string,
 	 *     standorte?: import('../../../../lib/utils/standorte.js').StandortZahl[]
 	 *   },
 	 *   gewaehlt: boolean,
@@ -105,9 +105,13 @@
 		{/if}
 	</td>
 
+	<!-- „Nie“ ist eine Auskunft. Ohne Exemplar im Bestand gibt es sie nicht: Mit einem gelöschten
+	     Exemplar sind auch seine Ausleihen gelöscht. -->
 	<td class="text-right tabular-nums">
-		{#if titel.lastCounted}
-			{formatDatum(titel.lastCounted)}
+		{#if titel.letzteAusleihe}
+			{formatDatum(titel.letzteAusleihe)}
+		{:else if titel.gesamt > 0}
+			Nie
 		{:else}
 			<span class="text-on-surface-variant">–</span>
 		{/if}

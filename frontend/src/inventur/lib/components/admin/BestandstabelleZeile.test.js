@@ -16,7 +16,7 @@ const buch = (zusatz = {}) => ({
 	verfuegbar: 10,
 	gesamt: 12,
 	coverUrl: '',
-	lastCounted: '2026-09-01T10:00:00Z',
+	letzteAusleihe: '2026-09-01',
 	standorte: [
 		{ standort: 'Lehrerschrank', anzahl: 2 },
 		{ standort: 'Raum 12', anzahl: 10 }
@@ -46,7 +46,7 @@ const schildchen = (/** @type {HTMLElement} */ container) =>
 // Die Zeile der Titel-Verwaltung: Was man nur liest, steht als Text, auch der Bestand. Ein
 // Schildchen (ui/StatusChip) trägt nur die Art „Lernmittel“, wie in der Leserakte.
 describe('Titel-Verwaltung: Zeile', () => {
-	it('zeigt Fach, Standort, Prüfdatum und Bestand als Text und die Art als Schildchen', () => {
+	it('zeigt Fach, Standort, letzte Ausleihe und Bestand als Text und die Art als Schildchen', () => {
 		const { container } = zeile(buch());
 		expect(schildchen(container)).toEqual(['Lernmittel']);
 		const text = container.textContent ?? '';
@@ -54,7 +54,7 @@ describe('Titel-Verwaltung: Zeile', () => {
 			'Die Räuber',
 			'Friedrich Schiller',
 			'Deutsch',
-			'Raum 12: 10 · Lehrerschrank: 2',
+			'Raum 12:\u00a010 · Lehrerschrank:\u00a02',
 			'01.09.2026',
 			'12'
 		])
@@ -75,13 +75,20 @@ describe('Titel-Verwaltung: Zeile', () => {
 				subject: '',
 				jahrgangVon: 0,
 				jahrgangBis: 0,
-				lastCounted: '',
 				standorte: undefined
 			})
 		);
 		expect(schildchen(container)).toEqual([]);
 		expect(container.textContent ?? '').toContain('Bibliothek');
-		expect((container.textContent ?? '').match(/–/g) ?? []).toHaveLength(4);
+		expect((container.textContent ?? '').match(/–/g) ?? []).toHaveLength(3);
+	});
+
+	// „Nie“ ist eine Auskunft: Danach sucht, wer Ladenhüter aussondert. Ohne Exemplar weiß sie niemand,
+	// die Ausleihen eines gelöschten sind mit ihm gelöscht.
+	it('nennt einen Titel ohne Ausleihe „Nie“, einen ohne Exemplar nicht', () => {
+		const ohneAusleihe = (/** @type {number} */ gesamt) =>
+			zellen(zeile(buch({ letzteAusleihe: undefined, gesamt })).container)[7];
+		expect([ohneAusleihe(1), ohneAusleihe(0)]).toEqual(['Nie', '–']);
 	});
 
 	// Unter fünf Exemplaren stand die Zahl rot hinterlegt. Das traf fast jeden Titel der

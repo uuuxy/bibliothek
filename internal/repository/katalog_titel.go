@@ -72,6 +72,11 @@ type KatalogTitel struct {
 	// (ladeStandorteDerTitel). In der Katalogliste für die Spalte „Standort" der
 	// Titel-Verwaltung, im Einzelabruf für das Feld „Standort" der Titelmaske.
 	Standorte []StandortZahl `json:"standorte,omitempty"`
+	// LetzteAusleihe: der Tag der jüngsten Ausleihe aller Exemplare, auch der ausgesonderten. nil heißt
+	// „nie ausgeliehen"; nur dann nennt AeltesterZugang, seit wann der Titel im Haus ist. Nach beiden
+	// ordnet die Titel-Verwaltung (ladeAusleihstandDerTitel). Nur Ausgabe.
+	LetzteAusleihe  *string `json:"letzteAusleihe,omitempty"`
+	AeltesterZugang *string `json:"aeltesterZugang,omitempty"`
 	// Standort gilt nur beim Anlegen über die Maske: Die Exemplare des Bestands bekommen ihn
 	// mit (legeBestandAn). Beim Ändern trägt ihn die Standortangabe, mit der Person fürs
 	// Protokoll.

@@ -37,7 +37,7 @@ vi.mock('../../apiFetch.js', async (original) => ({
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
-import { uiStore } from '../../stores/uiStore.svelte.js';
+import { appState, beginneBerichteVorn } from '../../../inventur/lib/store.svelte.js';
 import Berichte from './Berichte.svelte';
 
 /** @param {string[]} permissions */
@@ -58,11 +58,11 @@ describe('Berichte', () => {
 	const vorher = authStore.currentUser;
 	beforeEach(() => {
 		gerufen.length = 0;
-		uiStore.requestedBerichteReiter = null;
+		beginneBerichteVorn();
 		meldeAn(['view_stock_books', 'view_orders']);
 	});
 	afterEach(() => {
-		uiStore.requestedBerichteReiter = null;
+		beginneBerichteVorn();
 		authStore.currentUser = vorher;
 	});
 
@@ -157,34 +157,33 @@ describe('Berichte', () => {
 		lade.mockRestore();
 	});
 
-	it('öffnet den angeforderten Reiter einmal, der nächste Aufruf beginnt vorn', async () => {
-		uiStore.requestedBerichteReiter = 'bestellberichte';
+	// Ein alter Link und der Weg zurück aus der Buchakte setzen den Reiter, bevor die Seite steht.
+	it('öffnet auf dem gemerkten Reiter; vorn beginnt, wer die Seite verlassen hat', async () => {
+		appState.berichteReiter = 'bestellberichte';
 		const { unmount } = render(Berichte);
-		await waitFor(() => expect(gewaehlt()).toEqual(['Bestellberichte']));
-		expect(uiStore.requestedBerichteReiter).toBeNull();
+		expect(gewaehlt()).toEqual(['Bestellberichte']);
 		// Das Zugangsbuch lädt davor nicht: Es kann Zehntausende Zeilen lang sein.
 		expect(gerufen.filter((url) => url.startsWith('/api/bestand/'))).toEqual([]);
 		unmount();
 
+		beginneBerichteVorn();
 		render(Berichte);
 		expect(gewaehlt()).toEqual(['Zugangsbuch']);
 	});
 
 	// Die Zurück-Taste des Browsers führt auf die alte Adresse, während die Seite offen ist.
-	it('wechselt auf einen Reiter, der bei offener Seite angefordert wird', async () => {
+	it('wechselt auf einen Reiter, den bei offener Seite ein alter Link nennt', async () => {
 		render(Berichte);
 		expect(gewaehlt()).toEqual(['Zugangsbuch']);
-		uiStore.requestedBerichteReiter = 'bestellberichte';
+		appState.berichteReiter = 'bestellberichte';
 		await waitFor(() => expect(gewaehlt()).toEqual(['Bestellberichte']));
-		expect(uiStore.requestedBerichteReiter).toBeNull();
 	});
 
 	// Ein alter Link auf die Bestellberichte, aber ohne ihr Recht: Es öffnet, was da ist.
-	it('ein angeforderter Reiter ohne sein Recht öffnet den ersten erlaubten', async () => {
+	it('ein gemerkter Reiter ohne sein Recht öffnet den ersten erlaubten', () => {
 		meldeAn(['view_stock_books']);
-		uiStore.requestedBerichteReiter = 'bestellberichte';
+		appState.berichteReiter = 'bestellberichte';
 		render(Berichte);
-		await waitFor(() => expect(uiStore.requestedBerichteReiter).toBeNull());
 		expect(gewaehlt()).toEqual(['Zugangsbuch']);
 	});
 });

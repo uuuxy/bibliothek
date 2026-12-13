@@ -159,6 +159,3 @@
 		{/if}
 	</div>
 {/if}
-
-<!-- Die Auswahl-Aktion („Mahnbriefe drucken") lebt jetzt in der kontextuellen Toolbar oben
-     (MahnwesenFilters) — kein separater Schwebe-Balken mehr. -->

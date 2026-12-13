@@ -30,11 +30,8 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
  *
  * Dieselbe Lücke wie beim Abgänger-Mail-Knopf (AbgaengerKopfzeile.test.js, 12.09.2026),
  * dieselbe Regel: Sichtbarkeit einer Aktion = hatRecht(user, '<Recht der Route>').
- *
- * „Mahnbriefe drucken" hängt am selben Recht: Der Druck zählt die Mahnung
- * (POST /api/admin/mahnungen/bulk-print, internal/api/routen_system.go).
  */
-const PROPS = { onMahnlauf: () => {}, onBescheid: () => {} };
+const PROPS = { onMahnlauf: () => {} };
 
 beforeEach(async () => {
 	// Der Knopf setzt geladene Überfällige voraus — ohne sie wäre „kein Knopf" auch ohne
@@ -63,36 +60,16 @@ beforeEach(async () => {
 
 describe('MahnwesenAktionen', () => {
 	it('zeigt „Alle anmahnen" nur mit dem Recht der Route (darfMahnen)', () => {
-		const mit = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: true });
+		const mit = render(MahnwesenAktionen, { ...PROPS, darfMahnen: true });
 		expect(mit.queryByRole('button', { name: /Alle anmahnen/ })).toBeTruthy();
 		mit.unmount();
 
-		const ohne = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: false });
+		const ohne = render(MahnwesenAktionen, { ...PROPS, darfMahnen: false });
 		expect(ohne.queryByRole('button', { name: /Alle anmahnen/ })).toBeNull();
 		// Die Seite bleibt bedienbar: „Aktualisieren" und „Liste drucken" hängen an view_dunning,
 		// also am Recht, mit dem sie überhaupt offen ist. Die Liste zählt keine Mahnung.
 		expect(ohne.queryByRole('button', { name: 'Aktualisieren' })).toBeTruthy();
 		expect(ohne.queryByRole('button', { name: 'Liste drucken' })).toBeTruthy();
-	});
-
-	it('zeigt „Mahnbriefe drucken" nur mit dem Recht der Route (darfMahnen)', () => {
-		// Der Knopf gehört zur Auswahl: Ohne ein markiertes Kind wäre „kein Knopf" auch ohne
-		// Rechteprüfung wahr.
-		mahnwesenStore.waehleAlle();
-		try {
-			expect(mahnwesenStore.gewaehlteKennungen.size).toBe(1);
-			const mit = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: true });
-			expect(mit.queryByRole('button', { name: 'Mahnbriefe drucken' })).toBeTruthy();
-			mit.unmount();
-
-			const ohne = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: false });
-			expect(ohne.queryByRole('button', { name: 'Mahnbriefe drucken' })).toBeNull();
-			// Die Auswahl selbst bleibt bedienbar.
-			expect(ohne.queryByText('1 ausgewählt')).toBeTruthy();
-			expect(ohne.queryByRole('button', { name: 'Auswahl aufheben' })).toBeTruthy();
-		} finally {
-			mahnwesenStore.waehleKeine();
-		}
 	});
 
 	// Der Reiter „Schadensersatz“ zeigt die Forderungen. „Liste drucken“ und „Alle anmahnen“
@@ -101,40 +78,12 @@ describe('MahnwesenAktionen', () => {
 	it('zeigt im Reiter „Schadensersatz“ nur „Aktualisieren“', () => {
 		mahnwesenStore.stufenFilter = 'Schadensersatz';
 		try {
-			const r = render(MahnwesenAktionen, { ...PROPS, darfBescheid: true, darfMahnen: true });
+			const r = render(MahnwesenAktionen, { ...PROPS, darfMahnen: true });
 			expect(r.queryByRole('button', { name: 'Aktualisieren' })).toBeTruthy();
 			expect(r.queryByRole('button', { name: 'Liste drucken' })).toBeNull();
 			expect(r.queryByRole('button', { name: /Alle anmahnen/ })).toBeNull();
 		} finally {
 			mahnwesenStore.stufenFilter = 'Alle';
-		}
-	});
-
-	// Der Bescheid ist ein Einzelfall: Jede Referenznummer wird unwiderruflich verbraucht. Der
-	// Knopf erscheint bei genau einer Markierung und trägt deren Kennung.
-	it('zeigt den Bescheid nur bei genau einer Markierung, für genau diese', async () => {
-		const onBescheid = vi.fn();
-		mahnwesenStore.gewaehlteKennungen.add('s1');
-		try {
-			const r = render(MahnwesenAktionen, {
-				...PROPS,
-				onBescheid,
-				darfBescheid: true,
-				darfMahnen: false
-			});
-			// Umrandet: In der Werkzeugzeile trägt nur „Mahnbriefe drucken“ Gewicht (docs/sweeps.md,
-			// Toolbars).
-			expect(r.getByRole('button', { name: 'Bescheid erstellen' }).className).toContain(
-				'border-outline-variant'
-			);
-			await fireEvent.click(r.getByRole('button', { name: 'Bescheid erstellen' }));
-			expect(onBescheid).toHaveBeenCalledWith('s1');
-
-			mahnwesenStore.gewaehlteKennungen.add('s2');
-			await tick();
-			expect(r.queryByRole('button', { name: 'Bescheid erstellen' })).toBeNull();
-		} finally {
-			mahnwesenStore.waehleKeine();
 		}
 	});
 
@@ -148,7 +97,6 @@ describe('MahnwesenAktionen', () => {
 		try {
 			const zeile = render(MahnwesenAktionen, {
 				...PROPS,
-				darfBescheid: false,
 				darfMahnen: false
 			});
 			await fireEvent.click(zeile.getByRole('button', { name: 'Liste drucken' }));
@@ -165,7 +113,6 @@ describe('MahnwesenAktionen', () => {
 			mahnwesenStore.suche = 'gibt es nicht';
 			const leer = render(MahnwesenAktionen, {
 				...PROPS,
-				darfBescheid: false,
 				darfMahnen: false
 			});
 			expect(leer.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);
@@ -179,7 +126,7 @@ describe('MahnwesenAktionen', () => {
 		const meldung = vi.spyOn(snackbars, 'addToast');
 		const oeffnen = vi.spyOn(window, 'open');
 		try {
-			const zeile = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: false });
+			const zeile = render(MahnwesenAktionen, { ...PROPS, darfMahnen: false });
 			const knopf = zeile.getByRole('button', { name: 'Liste drucken' });
 
 			oeffnen.mockReturnValue(
@@ -212,7 +159,7 @@ describe('MahnwesenAktionen', () => {
 			() => new Promise((fertig) => (antworte = fertig))
 		);
 		const lauf = mahnwesenStore.mahnlauf.sende({ klassen: ['5a'] });
-		const zeile = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: true });
+		const zeile = render(MahnwesenAktionen, { ...PROPS, darfMahnen: true });
 		const knopf = zeile.getByRole('button', { name: /Alle anmahnen/ });
 		expect(knopf).toHaveProperty('disabled', true);
 		expect(knopf.querySelector('[role="progressbar"]')).not.toBeNull();
@@ -266,7 +213,7 @@ describe('MahnwesenAktionen', () => {
 		expect(mahnwesenStore.klassen).toHaveLength(1);
 		expect(mahnwesenStore.versandKlassen).toEqual([]);
 
-		const zeile = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: true });
+		const zeile = render(MahnwesenAktionen, { ...PROPS, darfMahnen: true });
 		expect(zeile.queryByRole('button', { name: /Alle anmahnen/ })).toBeNull();
 		expect(zeile.queryByRole('button', { name: 'Aktualisieren' })).toBeTruthy();
 	});
