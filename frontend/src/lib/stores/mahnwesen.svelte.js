@@ -76,16 +76,17 @@ function erzeugeMahnwesen() {
 	let laufNr = 0;
 	let gueltigAb = 0;
 	/**
-	 * Lädt die Liste. Eine überholte Antwort gilt nur, solange noch nichts dasteht; danach überschriebe
-	 * sie den neueren Stand. still: das Nachladen nach einer Rückgabe an einem anderen Platz; es behält
-	 * die Auswahl, soweit die Kinder in der Ansicht noch dastehen, zeigt keinen Ladekreis und meldet ein
-	 * Scheitern mit false (neuer Versuch). Steht noch nichts da, zeigt auch es den Fehler: Leer hieße
-	 * „keine“. Ein fehlendes Recht ist kein gestörtes Auffrischen: Die Liste von vorhin nennt Namen.
+	 * Lädt die Liste; die Auswahl geht gleich mit der Tabelle. Eine überholte Antwort gilt nur, solange
+	 * noch nichts dasteht. still: das Nachladen nach einer Rückgabe an einem anderen Platz; es behält die
+	 * Auswahl, soweit die Kinder noch dastehen, zeigt keinen Ladekreis und meldet ein Scheitern mit false
+	 * (neuer Versuch). Steht noch nichts da, zeigt auch es den Fehler: Leer hieße „keine“. Ein fehlendes
+	 * Recht ist kein gestörtes Auffrischen: Die Liste von vorhin nennt Namen.
 	 * @param {{ still?: boolean }} [art]
 	 */
 	async function lade({ still = false } = {}) {
 		const lauf = ++laufNr;
 		if (!still) laedt = true;
+		if (!still) gewaehlteKennungen.clear();
 		let ohneRecht = false;
 		try {
 			const res = await apiFetch('/api/mahnwesen');
@@ -96,7 +97,7 @@ function erzeugeMahnwesen() {
 			daten = neu;
 			fehler = null;
 			const da = new Set(gefilterteSchueler.map((/** @type {any} */ s) => s.schueler_id));
-			for (const id of gewaehlteKennungen) if (!still || !da.has(id)) gewaehlteKennungen.delete(id);
+			for (const id of gewaehlteKennungen) if (!da.has(id)) gewaehlteKennungen.delete(id);
 			return true;
 		} catch (e) {
 			if (lauf === laufNr && ohneRecht) leere();
@@ -123,9 +124,8 @@ function erzeugeMahnwesen() {
 		suche = '';
 	}
 
-	// WICHTIG: gewaehlteKennungen ist ein reaktives SvelteSet, aber KEIN $state-Binding. Deshalb muss
-	// es IN-PLACE mutiert werden (add/delete/clear) — eine Neuzuweisung (gewaehlteKennungen = neuesSet)
-	// wäre nicht reaktiv, die Checkboxen und die Auswahl-Toolbar würden nicht reagieren.
+	// gewaehlteKennungen ist ein SvelteSet ohne $state, also nur mit add, delete und clear ändern: Eine
+	// Zuweisung wäre nicht reaktiv, Kästchen und Leiste blieben stehen.
 	/** @param {string} id */
 	function schalteAuswahl(id) {
 		if (gewaehlteKennungen.has(id)) gewaehlteKennungen.delete(id);

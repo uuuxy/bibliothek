@@ -243,6 +243,24 @@ it('der Ladekreis gehört dem Laden, nicht dem stillen Nachladen', async () => {
 	await nachladen;
 });
 
+// Beim Laden steht der Ladekreis an der Stelle der Tabelle, nach einem Fehler dessen Meldung. Die Leiste
+// mit „Mahnbriefe drucken“ hinge sonst an Kindern, die gerade niemand sieht.
+it('das Laden nimmt die Auswahl gleich mit, auch wenn es scheitert', async () => {
+	/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+		ok: true,
+		json: async () => liste(['s1', 's2'])
+	});
+	await mahnwesenStore.lade();
+	mahnwesenStore.schalteAuswahl('s1');
+
+	/** @type {any} */ (apiFetch).mockRejectedValueOnce(new Error('Netz weg'));
+	const laden = mahnwesenStore.lade();
+	expect(mahnwesenStore.gewaehlteKennungen.size, 'solange geladen wird').toBe(0);
+	await laden;
+	expect(mahnwesenStore.fehler).toContain('Netz weg');
+	expect(mahnwesenStore.gewaehlteKennungen.size, 'nach dem Fehler').toBe(0);
+});
+
 // Nach einem gescheiterten Laden lädt die nächste Rückgabe an einem anderen Platz still nach: Steht
 // die Liste dann da, stünde der alte Fehler sonst weiter über ihr.
 it('ein gescheitertes Laden nennt den Fehler, das nächste gelungene nimmt ihn zurück', async () => {
