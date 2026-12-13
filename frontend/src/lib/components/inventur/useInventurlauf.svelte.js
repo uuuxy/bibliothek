@@ -1,6 +1,7 @@
 import { apiFetch } from '../../apiFetch.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { ladeOffeneSessions, starteLauf, brichAb } from './inventurApi.js';
+import { bereichNutzlast } from './inventurBereich.js';
 
 /**
  * Session-Start und -Verwaltung: Scope wählen (global/Signatur/Filter), Inventur
@@ -64,25 +65,17 @@ export function useInventurlauf(opts = {}) {
 	}
 
 	async function starteInventur() {
-		fehler = '';
 		const oeffnung = oeffnungen;
-		const payload = { type: bereichArt };
-		if (bereichArt === 'signature') {
-			if (!gewaehlteSignatur.trim()) {
-				fehler = 'Bitte wähle eine Signatur aus';
-				return;
-			}
-			payload.signatur = gewaehlteSignatur.trim();
-		} else if (bereichArt === 'filter') {
-			if (!gewaehltesFach && !gewaehlterJahrgang) {
-				fehler = 'Bitte wähle mindestens ein Fach oder eine Klasse';
-				return;
-			}
-			if (gewaehltesFach) payload.subject = gewaehltesFach;
-			if (gewaehlterJahrgang) payload.grade = Number(gewaehlterJahrgang);
-		}
+		const { nutzlast, fehlt = '' } = bereichNutzlast({
+			art: bereichArt,
+			signatur: gewaehlteSignatur,
+			fach: gewaehltesFach,
+			jahrgang: gewaehlterJahrgang
+		});
+		fehler = fehlt;
+		if (!nutzlast) return;
 
-		const r = await starteLauf(payload);
+		const r = await starteLauf(nutzlast);
 		if (r.ok) {
 			laufKennung = r.data.session_id;
 			stand = { erwartet: r.data.erwartet, fehlend: r.data.fehlend, label: r.data.label };

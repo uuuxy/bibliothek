@@ -205,6 +205,8 @@ describe('mitMass: eingetragene Zahlen bleiben auf der Karte', () => {
 		const bild = { x: 10, y: 10, width: 20, height: 10, proportional: true };
 		expect(mitMass(bild, 'width', 0)).toEqual({ x: 10, y: 10, width: 20, height: 10 });
 		expect(mitMass(text, 'height', 0)).toEqual(text);
+		// `wert <= 0` allein ließe NaN durch, und das Element verlöre seine Breite.
+		expect(mitMass(text, 'width', Number.NaN)).toEqual(text);
 	});
 });
 
