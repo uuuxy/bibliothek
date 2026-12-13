@@ -38,6 +38,7 @@ const meldungen = {
 };
 // `buchen` steht für perform_actions, `wert` für jedes andere Recht.
 const recht = { wert: true, buchen: true };
+const anmeldung = { currentUser: { rolle: 'admin' }, isLoggedIn: true };
 
 vi.mock('../../stores/offlineSync.svelte.js', () => ({ offlineSync: sync }));
 vi.mock('../../stores/nachbuchMeldungen.svelte.js', () => ({ nachbuchMeldungen: meldungen }));
@@ -45,9 +46,7 @@ vi.mock('../../menue.js', () => ({
 	hatRecht: (/** @type {any} */ _, /** @type {string} */ r) =>
 		r === 'perform_actions' ? recht.buchen : recht.wert
 }));
-vi.mock('../../stores/authStore.svelte.js', () => ({
-	authStore: { currentUser: { rolle: 'admin' } }
-}));
+vi.mock('../../stores/authStore.svelte.js', () => ({ authStore: anmeldung }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
 const { default: OfflineAnzeige } = await import('./OfflineAnzeige.svelte');
@@ -64,6 +63,7 @@ describe('Offline-Band', () => {
 		meldungen.geoeffnet = false;
 		recht.wert = true;
 		recht.buchen = true;
+		anmeldung.isLoggedIn = true;
 		vi.clearAllMocks();
 	});
 
@@ -138,6 +138,22 @@ describe('Offline-Band', () => {
 		// Nicht die leise Fassung: Hier muss jemand etwas tun.
 		expect(text).not.toContain('noch nicht im System');
 		expect(screen.container.querySelector('div')?.className).toContain('bg-error');
+	});
+
+	// Ein Konto ohne Theken-Recht schickt die Warteschlange nicht ab, also lehnt auch niemand ab: Das
+	// Band sagt von sich aus, wer weiterhelfen kann. Vor der Anmeldung steht noch nicht fest, wer kommt.
+	it('sagt einem Konto ohne Theken-Recht, mit welcher Anmeldung es weitergeht', () => {
+		sync.wartendeAnzahl = 2;
+		recht.buchen = false;
+		const angemeldet = render(OfflineAnzeige, {});
+		const text = () => (document.body.textContent ?? '').replace(/\s+/g, ' ');
+		expect(text()).toContain('2 Vorgänge warten, diese Anmeldung darf an der Theke nicht buchen');
+		expect(text()).toContain('Bitte mit dem Bibliotheks-Konto anmelden');
+		angemeldet.unmount();
+
+		anmeldung.isLoggedIn = false;
+		render(OfflineAnzeige, {});
+		expect(text()).toContain('2 Vorgänge nur auf diesem Rechner, noch nicht im System');
 	});
 
 	it('nennt eine andere Ablehnung, ohne den Menschen mit einer Zahl allein zu lassen', () => {
