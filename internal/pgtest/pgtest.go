@@ -57,7 +57,8 @@ var (
 // database)" (Googles Best Practices zu Go, „When to use a custom TestMain entrypoint"). Pool
 // meldet das Zurücksetzen dafür mit t.Cleanup an, das „also works with test helpers" (ebenda,
 // „Error handling in test helpers"). Ein Untertest setzt nicht zurück: Er teilt oft, was sein
-// Test vorher angelegt hat; zurückgesetzt wird am Ende des Tests, zu dem er gehört.
+// Test vorher angelegt hat; zurückgesetzt wird am Ende des Tests, zu dem er gehört. Hat kein Test
+// über ihm den Pool geholt, gibt es nichts zu teilen, und er setzt selbst zurück.
 func Pool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 
@@ -74,7 +75,7 @@ func Pool(t *testing.T) *pgxpool.Pool {
 	if fehler != nil {
 		t.Fatalf("Test-DB konnte nicht vorbereitet werden: %v", fehler)
 	}
-	if !strings.Contains(t.Name(), "/") {
+	if setztZurueck(t.Name()) {
 		t.Cleanup(func() {
 			if err := grund.setzeZurueck(context.Background(), pool); err != nil {
 				t.Errorf("Testdatenbank nicht zurückgesetzt: %v", err)
@@ -82,6 +83,24 @@ func Pool(t *testing.T) *pgxpool.Pool {
 		})
 	}
 	return pool
+}
+
+// geholt nennt die Tests, an deren Ende die Datenbank zurückgesetzt wird.
+var geholt sync.Map
+
+// setztZurueck meldet, ob das Ende des Tests name die Datenbank zurücksetzt: ja, wenn kein Test
+// über ihm es tut.
+func setztZurueck(name string) bool {
+	for i, zeichen := range name {
+		if zeichen != '/' {
+			continue
+		}
+		if _, ja := geholt.Load(name[:i]); ja {
+			return false
+		}
+	}
+	geholt.Store(name, true)
+	return true
 }
 
 // schemaPfad findet schema.sql von dieser Datei aus, gleich aus welchem Paketordner das
