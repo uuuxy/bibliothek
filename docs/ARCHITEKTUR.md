@@ -1444,6 +1444,13 @@ Eine Migrationsnummer ist kein haltbarer Beleg; die Dokumentation nennt das lebe
 `erweiterte_eigenschaften` an Titel und Exemplar und `audit_logs.details` sind `JSONB` für
 Attribute ohne Schemaschritt.
 
+Die Verbindungen des Programms laufen ohne JIT (`db.Verbinde`): PostgreSQL übersetzt eine Abfrage
+mit hoch geschätzten Kosten sonst erst in Maschinencode, und eine Suche mit 50 Wörtern dauert 160
+statt 25 ms. Wer eine Abfrage in `psql` nachmisst, stellt dort `SET jit = off` ein. Eine Titelsuche
+nimmt die ersten 50 Wörter (`titelSuchwoerterMax`): Jedes Wort ist eine Bedingung der Abfrage, und
+einige tausend davon brauchen so viel Speicher, dass der Datenbankserver endet und alle Verbindungen
+abreißen.
+
 ---
 
 ### 8.5 Nebenläufigkeit

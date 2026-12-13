@@ -32,6 +32,29 @@ func TestVerbinde_Erfolg(t *testing.T) {
 	}
 }
 
+// Mit JIT übersetzt PostgreSQL eine Suche mit vielen Wörtern länger, als sie läuft.
+func TestVerbinde_OhneJIT(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("TEST_DATABASE_URL nicht gesetzt")
+	}
+
+	ctx := context.Background()
+	db, err := Verbinde(ctx, dsn)
+	if err != nil {
+		t.Fatalf("Verbinde: %v", err)
+	}
+	defer db.Close()
+
+	var jit string
+	if err := db.Pool.QueryRow(ctx, "SHOW jit").Scan(&jit); err != nil {
+		t.Fatalf("SHOW jit: %v", err)
+	}
+	if jit != "off" {
+		t.Errorf("jit = %q, erwartet \"off\"", jit)
+	}
+}
+
 func TestVerbinde_UnlesbareAdresse(t *testing.T) {
 	ctx := context.Background()
 
