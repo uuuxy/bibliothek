@@ -1038,7 +1038,12 @@ sequenceDiagram
   (`bereits_ausgeliehen`).
 - 502, 503 und 504 (Neustart hinter dem Proxy) und 423 (Sperre der Anmeldung: Die Tür lehnte vor der
   Buchung ab, nach dem Aufschließen bucht die Warteschlange nach) legen den Scan ab wie ein
-  Netzausfall (`nichtErreicht` in `omniboxBuchung.svelte.js`); ein 500 wird gezeigt.
+  Netzausfall (`nichtErreicht` in `offlineNachbuchAntwort.js`); ein 500 wird gezeigt.
+- Was wartet, geht vor dem nächsten Scan hinaus (`offlineReihenfolge.js`). Wird der Server dabei nicht
+  erreicht, reiht sich der Scan ein; steht danach nur noch ein Eintrag zu demselben Buch aus
+  (`wiederholen`), wartet allein dessen Scan. Eine Warteschlange, die der Server ablehnt, hält keinen auf.
+- Los geht die Warteschlange, wenn das Netz zurückkommt, wenn sich die Live-Leitung wieder meldet
+  (fehlte nur der Server, meldet der Browser nichts), mit dem nächsten Scan und jede Minute.
 - Endgültig sind `ausgeliehen`, `umgebucht`, `bereits_ausgeliehen`, `zurueckgegeben`,
   `nur_reaktiviert`, `nicht_gebucht`, `veraltet`, `bereits_gebucht`; bei `wiederholen` oder ohne
   Antwort bleibt der Eintrag liegen, und die Runde endet, statt gegen dieselbe Wand zu laufen.

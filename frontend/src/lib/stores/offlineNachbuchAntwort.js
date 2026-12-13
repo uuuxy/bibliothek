@@ -6,6 +6,10 @@ import { zuPruefendeFuer } from './offlinePruefung.js';
 // Die Antwort der Nachbuch-Tür: Was der Server entschieden hat, verlässt die Warteschlange, und was
 // ein Mensch ansehen muss, sagt die Theke an. offlineSync.svelte.js schickt die Portionen.
 
+// 502 bis 504 und 423: Gebucht hat der Server nicht (Neustart, Sitzung nicht lesbar, gesperrt).
+export const nichtErreicht = (/** @type {Response} */ res) =>
+	[423, 502, 503, 504].includes(res.status);
+
 // Endgueltige Ergebnisse: Der Eintrag ist erledigt und fliegt aus der Warteschlange.
 // „wiederholen" ist das einzige, das NICHT endgueltig ist (Server nicht erreichbar, oder
 // der Schluessel wird gerade gebucht) — dort endet die Runde.

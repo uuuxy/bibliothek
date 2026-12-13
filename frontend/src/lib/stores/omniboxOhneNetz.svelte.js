@@ -124,7 +124,8 @@ export function erzeugeOmniboxOhneNetz({
 			offlineSync.zaehleNeu();
 			return false;
 		}
-		offlineSync.zaehleNeu();
+		// Gewartet wird darauf: Der nächste Scan fragt die Zahl, ob er sich einreihen muss.
+		await offlineSync.zaehleNeu();
 		leuchteBildschirm('warning');
 		spieleErfolgston();
 		melde(`Offline: Aktion für „${eintrag.barcode}“ gespeichert`, 'warning');

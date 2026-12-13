@@ -34,6 +34,7 @@ import { snackbars } from './snackbars.svelte.js';
 import { omniboxStore } from './omnibox.svelte.js';
 import { thekeLeeren } from './thekeLeeren.js';
 import { ladeWarteschlange, dequeueOfflineAction } from './offlineWarteschlange.js';
+import { offlineSync } from './offlineSync.svelte.js';
 
 const MIA = { id: 'leser-1', art: 'schueler', vorname: 'Mia', nachname: 'Muster', klasse: '07B' };
 const BUCH = { titel: 'Natura 2' };
@@ -74,6 +75,7 @@ beforeEach(async () => {
 	thekeLeeren();
 	vi.clearAllMocks();
 	for (const eintrag of await ladeWarteschlange()) await dequeueOfflineAction(eintrag.id);
+	await offlineSync.zaehleNeu();
 });
 afterEach(() => omniboxStore.stoppeZeitgeber());
 
