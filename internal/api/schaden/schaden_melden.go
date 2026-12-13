@@ -10,6 +10,7 @@ import (
 	"bibliothek/internal/auth"
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 )
 
 // schadensMeldung bucht einen Verlust oder Schaden an einer Ausleihe und liefert die ID des
@@ -54,6 +55,9 @@ func (t *Tueren) SchadenMelden(schadensAbfragen schadensMeldung) http.HandlerFun
 		// scheiterte sonst erst an der Regel der Datenbank, als Serverfehler ohne Grund.
 		if req.Betrag < 0 {
 			return apierrors.BadRequest("Der Betrag darf nicht negativ sein", errors.New("betrag negativ"))
+		}
+		if req.Betrag > service.HoechsterEinzelpreis {
+			return apierrors.BadRequest("Der Betrag darf höchstens 99.999,99 € betragen", errors.New("betrag zu hoch"))
 		}
 
 		schadensID, leserID, err := schadensAbfragen.Melde(r.Context(), req.AusleiheID, claims.KontoID, req.Beschreibung, art, req.Betrag)

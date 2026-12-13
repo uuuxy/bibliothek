@@ -53,3 +53,38 @@ func TestPruefeBescheidAnfrage_Betraege(t *testing.T) {
 		})
 	}
 }
+
+// Eine ISBN, die der Scanner ins Betragsfeld schreibt, passt in keine Spalte: Die Antwort nennt die
+// Grenze, statt erst beim Buchen als Serverfehler zu enden.
+func TestPruefeBescheidAnfrage_NenntDenHoechstenBetrag(t *testing.T) {
+	for _, f := range []struct {
+		name, betrag string
+		gueltig      bool
+	}{
+		{"an der Grenze", "99999.99", true},
+		{"einen Cent darüber", "100000", false},
+		{"ISBN", "9783123456789", false},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			var req bescheidErstellenAnfrage
+			rumpf := `{"topf":"land","frist_bis":"` + schulzeit.Jetzt().AddDate(0, 0, 28).Format("2006-01-02") + `","positionen":[{"schadensfall_id":"s1","betrag":` + f.betrag + `}]}`
+			if err := json.Unmarshal([]byte(rumpf), &req); err != nil {
+				t.Fatalf("Rumpf %s: %v", rumpf, err)
+			}
+			_, err := pruefeBescheidAnfrage(req)
+			if f.gueltig {
+				if err != nil {
+					t.Fatalf("pruefeBescheidAnfrage: %v, erwartet gültig", err)
+				}
+				return
+			}
+			var apiErr *apierrors.Fehler
+			if !errors.As(err, &apiErr) || apiErr.Status != http.StatusBadRequest {
+				t.Fatalf("pruefeBescheidAnfrage: %v, erwartet 400", err)
+			}
+			if apiErr.Meldung != "Bitte für jedes Buch einen Betrag bis 99.999,99 € eintragen" {
+				t.Errorf("Meldung %q", apiErr.Meldung)
+			}
+		})
+	}
+}

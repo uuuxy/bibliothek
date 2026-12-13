@@ -445,20 +445,19 @@ func baueLeserAenderung(w http.ResponseWriter, req *leserAendernAnfrage) (*repos
 			return nil, false
 		}
 	}
+	if err := pruefeAbgangsjahr(req.AbgaengerJahr); err != nil {
+		apierrors.AntworteFehler(w, http.StatusBadRequest, err)
+		return nil, false
+	}
 	// Bei Klassenänderung ohne explizites Abgängerjahr dieses automatisch ableiten.
 	if req.Klasse != nil && req.AbgaengerJahr == nil {
 		neuesJahr := repository.AbgaengerJahr(*req.Klasse)
 		req.AbgaengerJahr = &neuesJahr
 	}
 
-	// Pflichtfelder lassen sich nicht über den PATCH wegräumen.
-	//
-	// Beim Anlegen sind vorname/nachname/klasse `validate:"required"` (leser_anlegen.go); ohne
-	// die Prüfung hier käme ein leerer String mit 200 durch: Der Leser verlöre Namen und
-	// Klasse, die Oberfläche meldete "Änderungen gespeichert", und aus dem leeren Klassennamen
-	// leitete repository.AbgaengerJahr noch ein Abgängerjahr ab. Dass ein Formular geräumte
-	// Felder als JSON-null schickt (im *string nil, „nicht mitgeschickt"), ist Zufall und keine
-	// Regel.
+	// Pflichtfelder lassen sich nicht über den PATCH wegräumen: Ein leerer Text käme sonst mit 200
+	// durch, der Leser verlöre Namen und Klasse, und die Oberfläche meldete „Änderungen
+	// gespeichert“. Leere Felder schickt sie als null; darauf verlässt sich die Tür nicht.
 	//
 	// Die Ausweisnummer steht nicht in dieser Liste: Ihre Pflicht ist an die Art
 	// gepaart, wie in der Datenbank (chk_leser_schueler_pflichtfelder), und die Art steht

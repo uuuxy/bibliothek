@@ -166,7 +166,7 @@ func (t *Tueren) TitelAnlegen() http.HandlerFunc {
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, meldungMehrjahresband, nil)
 			return
 		}
-		if fehler := pruefeListenpreis(eingabe.Listenpreis); fehler != nil {
+		if fehler := pruefeJahrUndPreis(&eingabe); fehler != nil {
 			apierrors.AntworteFehler(antwort, http.StatusBadRequest, fehler)
 			return
 		}

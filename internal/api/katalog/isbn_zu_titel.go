@@ -21,11 +21,13 @@ func leseErscheinungsjahr(roh string) *int {
 		return nil
 	}
 	var j int
-	if _, err := fmt.Sscanf(roh, "%d", &j); err == nil && j > 1000 && j < 2100 {
+	if _, err := fmt.Sscanf(roh, "%d", &j); err == nil && istErscheinungsjahr(j) {
 		return &j
 	}
 	return nil
 }
+
+func istErscheinungsjahr(jahr int) bool { return jahr > 1000 && jahr < 2100 }
 
 // findeLokalenTitel sucht den Titel, der die ISBN trägt, in jeder Schreibweise und in beiden
 // Längen. Die Rückgabe (nil, nil) heißt: nicht im Katalog.

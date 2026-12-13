@@ -42,6 +42,15 @@ func pruefeKollegiumEmail(roh string) error {
 	return nil
 }
 
+// pruefeAbgangsjahr weist ab, was kein Jahr ist: Erst wenn es vorbei ist, löscht der Nachtlauf einen
+// Ehemaligen (repository/loeschfristen.go), mit 20262 also nie. nil heißt, das Feld kam nicht mit.
+func pruefeAbgangsjahr(jahr *int) error {
+	if jahr != nil && (*jahr < 2000 || *jahr > 2100) {
+		return apierrors.BadRequest("Das Abgangsjahr muss zwischen 2000 und 2100 liegen", nil)
+	}
+	return nil
+}
+
 // pruefeLeserAngaben verlangt die Namen und paart die übrigen Pflichtfelder an die Art —
 // dieselbe Paarung, die chk_leser_schueler_pflichtfelder in der Datenbank hält.
 //
