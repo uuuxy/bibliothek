@@ -2,6 +2,7 @@ package mahnwesen
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"bibliothek/internal/pkg/schulzeit"
@@ -43,8 +44,9 @@ func abgaengerFensterFuer(jetzt time.Time) AbgaengerFenster {
 	}
 }
 
-// meldungAusserhalbDerSaison ist die Meldung für Druck und Versand außerhalb des Fensters.
+// meldungAusserhalbDerSaison ist die Meldung für Druck und Versand außerhalb des Fensters. Das
+// Enddatum steht am Satzende und gibt seinen Punkt an den Satz ab.
 func meldungAusserhalbDerSaison(f AbgaengerFenster) string {
 	return fmt.Sprintf("Die Abgängerliste zeigt die Abschlussklassen vom %s bis %s. Außerhalb dieser Zeit gibt es "+
-		"keine Kontoauszüge.", f.Von, f.Bis)
+		"keine Kontoauszüge.", f.Von, strings.TrimSuffix(f.Bis, "."))
 }
