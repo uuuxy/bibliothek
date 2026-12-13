@@ -9,6 +9,7 @@ internal/pgtest/pgtest.go: unreachable func: Pool
 internal/pgtest/pgtest.go: unreachable func: baueTestDB
 internal/pgtest/pgtest.go: unreachable func: pruefeTestDatenbank
 internal/pgtest/pgtest.go: unreachable func: schemaPfad
+internal/pgtest/pgtest.go: unreachable func: setztZurueck
 internal/pgtest/grundzustand.go: unreachable func: leseGrundzustand
 internal/pgtest/grundzustand.go: unreachable func: grundzustand.setzeZurueck
 internal/pgtest/grundzustand.go: unreachable func: grundzustand.leereBelegte
