@@ -4,6 +4,9 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn() }
 }));
 vi.mock('../../stores/bestaetigung.svelte.js', () => ({ bestaetigen: vi.fn() }));
+vi.mock('../../stores/authStore.svelte.js', () => ({
+	authStore: { currentUser: { rolle: 'mitarbeiter', permissions: ['manage_inventory'] } }
+}));
 vi.mock('./inventurApi.js');
 vi.mock('../../apiFetch.js', () => ({
 	apiFetch: vi.fn(async () => ({ ok: false, json: async () => ({}) }))

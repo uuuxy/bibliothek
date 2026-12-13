@@ -13,7 +13,7 @@
 ! Bitte erlaube Popups, um das PDF zu öffnen: Der Browser hat das Fenster gesperrt. Erlaube es in der Adresszeile und klick noch einmal. Gedruckt ist nichts.
 ## Fehlende Etiketten | Druck-Center › Fehlende Etiketten | edit_copies
 ~ Nachdruck, noch kein Etikett, offene Etiketten, Barcode fehlt, kein Barcode
-> Alle Exemplare ohne Etikett. Die Zahl steht am Reiter.
+> Alle Exemplare ohne Etikett. Die Zahl steht am Reiter. Drucken braucht auch das Recht „Medienkatalog anzeigen“.
 @ karte fehlende
 1. Wähl die Exemplare.
 2. Klick auf „An den Druck übergeben“.
@@ -21,7 +21,7 @@
 - Exemplare filtern: Titel oder Nummer.
 - als erledigt vermerken: Das Etikett ist schon am Buch.
 - wieder als offen vermerken: Das Etikett fehlt doch, zum Beispiel nach einem Papierstau.
-- noch einmal drucken: Für schon erledigte.
+- noch einmal drucken: Für schon erledigte. {view_books}
 * Neue Bücher kommen von selbst auf die Liste. Bücher vom Hauptlieferanten nicht, er beklebt sie selbst.
 ## Ausweise je Klasse | Druck-Center › Ausweise je Klasse | view_students
 ~ Schülerausweise drucken, ganze Klasse

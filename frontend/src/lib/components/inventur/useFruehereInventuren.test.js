@@ -5,6 +5,9 @@ vi.mock('./inventurApi.js', () => ({
 	loescheAbgeschlosseneInventur: vi.fn()
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
+vi.mock('../../stores/authStore.svelte.js', () => ({
+	authStore: { currentUser: { rolle: 'mitarbeiter', permissions: ['manage_inventory'] } }
+}));
 
 import { ladeAbgeschlosseneInventuren, loescheAbgeschlosseneInventur } from './inventurApi.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';

@@ -101,10 +101,10 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	// Eigentum markierter Exemplare: edit_copies wie Barcode und Status, Grund
 	// Pflicht, jede Änderung im Protokoll.
 	mux.Handle("PUT /api/exemplare/eigentum", s.verlangeRecht("edit_copies")(s.katalog().ExemplarEigentumSetzen()))
-	// Standort markierter Exemplare: edit_copies wie das Eigentum daneben, jede Änderung
-	// im Protokoll. Die Vorschläge liest nur der Dialog, der ändert.
+	// Standort markierter Exemplare: edit_copies wie das Eigentum daneben, jede Änderung im
+	// Protokoll. Die Vorschläge liest auch das Feld „Standort“ der Titelmaske (edit_books).
 	mux.Handle("PUT /api/exemplare/standort", s.verlangeRecht("edit_copies")(s.katalog().ExemplarStandortSetzen()))
-	mux.Handle("GET /api/exemplare/standorte", s.verlangeRecht("edit_copies")(s.katalog().ExemplarStandorte()))
+	mux.Handle("GET /api/exemplare/standorte", s.verlangeRecht("edit_copies", "edit_books")(s.katalog().ExemplarStandorte()))
 
 	// Abgangs- und Zugangsbuch: welche Exemplare in einem Zeitraum aus dem Bestand gingen oder
 	// hineinkamen. Ein eigenes Recht neben view_books: Die Nachweise nennen Lieferanten, Mittelherkunft
