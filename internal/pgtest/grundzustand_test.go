@@ -64,3 +64,26 @@ func TestPool_UntertestSetztNichtZurueck(t *testing.T) {
 		t.Errorf("nach dem Untertest %d Zeilen in systematik_kategorien, erwartet 1", n)
 	}
 }
+
+// Holt den Pool erst ein Untertest, setzt er selbst zurück: Sonst fände der nächste Test seine
+// Zeilen vor, und je nach Reihenfolge der Tests wäre er rot.
+func TestPool_ErstImUntertestGeholt_SetztZurueck(t *testing.T) {
+	t.Run("legt an", func(t *testing.T) {
+		p := Pool(t)
+		if _, err := p.Exec(context.Background(),
+			`INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ('ZR', 'Zurücksetzen')`); err != nil {
+			t.Fatalf("Kategorie anlegen: %v", err)
+		}
+		t.Run("teilt", func(t *testing.T) {
+			Pool(t)
+		})
+		if n := ZaehleZeilen(t, p, `SELECT count(*) FROM systematik_kategorien`); n != 1 {
+			t.Errorf("nach dem Untertest des Untertests %d Zeilen, erwartet 1", n)
+		}
+	})
+	t.Run("findet nichts vor", func(t *testing.T) {
+		if n := ZaehleZeilen(t, Pool(t), `SELECT count(*) FROM systematik_kategorien`); n != 0 {
+			t.Errorf("%d Zeilen des vorigen Untertests in systematik_kategorien, erwartet 0", n)
+		}
+	})
+}

@@ -258,6 +258,8 @@ var paketwerteOhneZustand = map[string]string{
 		"embed.FS lässt sich nur lesen",
 	"internal/pgtest/pgtest.go: fehler": "eine Verbindung zur Testdatenbank je Testlauf; nur Tests " +
 		"binden das Paket ein",
+	"internal/pgtest/pgtest.go: geholt": "welche Tests am Ende zurücksetzen, je Testlauf; nur Tests " +
+		"binden das Paket ein",
 	"internal/pgtest/pgtest.go: grund": "der Zustand nach dem Einspielen des Schemas, einmal je " +
 		"Testlauf gelesen; nur Tests binden das Paket ein",
 	"internal/pgtest/pgtest.go: once": "eine Verbindung zur Testdatenbank je Testlauf; nur Tests " +
