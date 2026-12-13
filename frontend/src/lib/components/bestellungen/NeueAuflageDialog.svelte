@@ -50,29 +50,34 @@
 		fehler = '';
 	}
 
+	// Der Vorschlag gilt der Nummer, nach der gesucht wurde: Unter einer geänderten ordnete der
+	// Knopf sonst das vorige Buch zu.
+	function verwirfVorschlag() {
+		gefunden = null;
+		fehler = '';
+	}
+
 	/** @param {string} [code] */
 	async function suchen(code) {
 		const wert = (code ?? isbn).trim();
 		if (!wert || laeuft) return;
 		isbn = wert;
 		laeuft = true;
-		fehler = '';
-		gefunden = null;
+		verwirfVorschlag();
 		// Nach „Abbrechen“ gehört die Antwort nicht mehr in den Dialog, auch nicht in den der
 		// nächsten Zeile, und sein Knopf bleibt gesperrt, solange dessen eigene Anfrage läuft.
 		const lauf = anfrage.beginne();
+		const gilt = () => lauf.nochOffen() && isbn.trim() === wert;
 		try {
 			const res = await apiClient.post('/api/buecher/aus-isbn', { isbn: wert });
-			if (!lauf.nochOffen()) return;
-			if (!res.ok) {
-				fehler = await leseApiFehler(res);
-				return;
-			}
-			gefunden = await res.json();
+			const antwort = res.ok ? await res.json() : await leseApiFehler(res);
+			if (!gilt()) return;
+			if (res.ok) gefunden = antwort;
+			else fehler = antwort;
 		} catch (err) {
 			// Ob die Anfrage ankam, sagt ein Netzfehler nicht; ein Titel, den sie angelegt hat,
 			// findet der zweite Versuch über die ISBN (internal/api/katalog/isbn_zu_titel.go).
-			if (lauf.nochOffen()) fehler = fehlertext(err);
+			if (gilt()) fehler = fehlertext(err);
 		} finally {
 			if (lauf.nochOffen()) laeuft = false;
 		}
@@ -139,6 +144,7 @@
 				etikett="ISBN der neuen Auflage"
 				kamera
 				onscan={(code) => suchen(code)}
+				oninput={verwirfVorschlag}
 				autofokus
 			/>
 			{#if fehler}
