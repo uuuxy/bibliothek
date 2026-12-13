@@ -1,15 +1,12 @@
-import {
-	ladeWarteschlange,
-	enqueueOfflineAction,
-	normalisiereEintrag
-} from './offlineWarteschlange.js';
+import { ladeWarteschlange } from './offlineWarteschlange.js';
 import { baueNachbuchPayload } from './offlineNachbuchPayload.js';
 import { apiClient, leseApiFehler } from '../apiFetch.js';
 import { spieleErfolgston } from '../utils/audio.js';
 import { netzLage } from './netzLage.svelte.js';
 import { abonniere } from '../liveEvents.js';
 import { anzahlText } from '../utils/format.js';
-import { exportiereWarteschlange } from './offlineSicherung.js';
+import { exportiereWarteschlange, importiereWarteschlange } from './offlineSicherung.js';
+import { beobachteWarteschlange, meldeWarteschlange } from './fensterSignale.js';
 import {
 	nichtErreicht,
 	verarbeiteNachbuchErgebnisse,
@@ -26,14 +23,27 @@ function erzeugeOfflineSync() {
 	let abgelehnt = $state(null);
 	let erreicht = true; // der Server beim letzten Versand, die Antwort von starteAbgleich
 
+	// Die Warteschlange teilen sich alle Fenster des Browsers, die Zahl hat jedes für sich. Ohne das
+	// Signal hielte ein anderes Fenster sie für leer, und seine Rückgabe überholte die Ausleihe von hier.
 	async function zaehleNeu() {
 		try {
-			const q = await ladeWarteschlange();
-			wartendeAnzahl = q.length;
+			const anzahl = (await ladeWarteschlange()).length;
+			if (anzahl !== wartendeAnzahl) meldeWarteschlange();
+			wartendeAnzahl = anzahl;
 			warteschlangeFehler = false;
 		} catch {
 			warteschlangeFehler = true;
 		}
+	}
+
+	// Ab dem Programmstart, auch vor der Anmeldung und für Konten ohne Theken-Recht: Sichern kann
+	// jeder, und das Mahnwesen fragt, ob noch etwas wartet.
+	let beobachtet = false;
+	function beobachte() {
+		if (beobachtet) return;
+		beobachtet = true;
+		zaehleNeu();
+		beobachteWarteschlange(zaehleNeu);
 	}
 
 	// Abmelden beendet die Runde nach der Portion, die schon unterwegs ist: Die nächste ginge ohne
@@ -142,50 +152,6 @@ function erzeugeOfflineSync() {
 		}
 	}
 
-	/**
-	 * Spielt eine Notfall-Sicherung zurück in die lokale Warteschlange; der Auto-Sync
-	 * schiebt sie danach zum Server.
-	 *
-	 * item.id muss mitwandern: Sie ist der Idempotenz-Schlüssel, den der Server kennt
-	 * (internal/api/theke/nachbuchen_schluessel.go). Ohne sie buchte dieselbe Datei, zweimal
-	 * eingespielt, jeden Vorgang zweimal.
-	 *
-	 * Sicherungen in Format 1 (`action_type`/`barcode_id`) und
-	 * Format 2 (`art`/`barcode`, mit Scan-Zeitpunkt) werden gleich behandelt.
-	 * @param {File} file
-	 */
-	async function importiereWarteschlange(file) {
-		try {
-			const items = JSON.parse(await file.text());
-			if (!Array.isArray(items)) throw new Error('Invalid format');
-
-			// Was schon wartet, bleibt stehen: Die zweite Sicherung eines Rechners trägt die Vorgänge
-			// der ersten noch einmal. Ein zweites Einreihen derselben ID wiese IndexedDB ab, und die
-			// Datei gälte als unlesbar, obwohl ihre übrigen Vorgänge schon eingereiht sind.
-			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- lebt nur in diesem Aufruf
-			const wartend = new Set((await ladeWarteschlange()).map((e) => e.id));
-			let gelesen = 0;
-			try {
-				for (const roh of items) {
-					const eintrag = normalisiereEintrag(roh);
-					if (!eintrag) continue;
-					gelesen++;
-					if (wartend.has(eintrag.id)) continue;
-					wartend.add(eintrag.id);
-					await enqueueOfflineAction(eintrag);
-				}
-			} finally {
-				// Auch nach einem Abbruch mittendrin: Was eingereiht ist, zählt und geht hinaus.
-				await zaehleNeu();
-				starteAbgleich();
-			}
-			return gelesen;
-		} catch (e) {
-			console.error(e);
-			throw new Error('Die Sicherungsdatei ist nicht lesbar');
-		}
-	}
-
 	// Der Dialog nennt den Ausweg, nicht nur die Gefahr: "Nicht ausschalten" ist an
 	// einem Schulrechner keine Handlungsanweisung, die jemand bis Feierabend
 	// durchhalten kann. Verlassen darf man sich darauf ohnehin nicht — beim
@@ -211,7 +177,7 @@ function erzeugeOfflineSync() {
 		queueMicrotask(() => angemeldet && wartendeAnzahl > 0 && starteAbgleich());
 		if (!initialisiert && typeof window !== 'undefined') {
 			initialisiert = true;
-			zaehleNeu();
+			beobachte();
 			// Ob das Netz da ist, misst netzLage — navigator.onLine allein ist eine Behauptung.
 			netzLage.beiRueckkehr(() => angemeldet && starteAbgleich());
 			// War nur der Server weg, meldet der Browser nichts; die Live-Leitung kommt dann wieder.
@@ -242,11 +208,17 @@ function erzeugeOfflineSync() {
 		get abgelehnt() {
 			return abgelehnt;
 		},
+		beobachte,
 		zaehleNeu,
 		starteAbgleich,
 		beendeRunde,
 		exportiereWarteschlange,
-		importiereWarteschlange,
+		/** @param {File} file */
+		importiereWarteschlange: (file) =>
+			importiereWarteschlange(file, async () => {
+				await zaehleNeu();
+				starteAbgleich();
+			}),
 		init
 	});
 }

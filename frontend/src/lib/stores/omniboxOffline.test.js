@@ -11,7 +11,8 @@ import 'fake-indexeddb/auto';
 //
 // Geprüft wird der ECHTE Weg: fuehreAktionAus mit einem Netzwerkfehler, so wie er im
 // WLAN-Loch entsteht.
-vi.mock('../apiFetch.js', () => ({
+vi.mock('../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn(async () => {
 		throw new TypeError('Failed to fetch');
 	}),
@@ -135,6 +136,30 @@ describe('Omnibox offline', () => {
 		).toHaveLength(0);
 		expect(omniboxStore.rueckmeldung.fehler, 'der Fehler wird gezeigt, nicht versteckt').toMatch(
 			/Fehler/
+		);
+	});
+
+	// Bricht die Verbindung mitten in der Antwort ab, ist sie nicht angekommen. Gebucht ist
+	// vielleicht schon, das weiß der Server am Schlüssel. Ein roter Fehler schickte das Buch ein
+	// zweites Mal unter den Scanner, und der zweite Scan gäbe es zurück.
+	it('reiht ein Buch ein, dessen Antwort mitten im Lesen abbricht', async () => {
+		vi.mocked(apiClient.post).mockResolvedValueOnce(
+			/** @type {any} */ ({
+				ok: true,
+				status: 200,
+				json: async () => {
+					throw new TypeError('network error');
+				}
+			})
+		);
+		omniboxStore.aktiverLeser = { id: 'schueler-7', vorname: 'Anna', nachname: 'Müller' };
+		omniboxStore.eingabe = 'B-10234';
+		await omniboxStore.fuehreAktionAus(new Event('submit'));
+
+		const q = await ladeWarteschlange();
+		expect(q).toMatchObject([{ barcode: 'B-10234', art: 'ausleihe', leser_id: 'schueler-7' }]);
+		expect(q[0].id, 'mit dem Schlüssel des Scans, sonst buchte der Server zweimal').toBe(
+			vi.mocked(apiClient.post).mock.calls[0][1].idempotency_key
 		);
 	});
 
@@ -365,6 +390,48 @@ describe('Omnibox offline', () => {
 				['LMF-2025-0007', 0],
 				['LMF-2025-0008', 20000],
 				['LMF-2025-0009', 1000]
+			]);
+		});
+
+		// Fällt das Netz wieder aus, nachdem der Server den gemerkten Ausweis aufgelöst hat, steht
+		// dieselbe Person an der Theke. Begänne ihr Besuch dann neu, gälte ein Buch von vorhin als
+		// schon vorher ausgeliehen, und ein zweiter Scan gäbe es zurück.
+		it('derselbe Besuch läuft weiter, wenn der gemerkte Ausweis aufgelöst ist', async () => {
+			let uhr = 0;
+			const jetzt = vi.spyOn(performance, 'now').mockImplementation(() => uhr);
+			/** @param {string} code @param {number} ms */
+			const scanne = async (code, ms) => {
+				uhr = ms;
+				omniboxStore.eingabe = code;
+				await omniboxStore.fuehreAktionAus(new Event('submit'));
+			};
+			try {
+				await scanne('S-10001', 1000);
+				await scanne('LMF-2025-0007', 5000);
+
+				netz(true);
+				vi.mocked(apiClient.post).mockImplementation(async (pfad, body) => {
+					if (pfad !== '/api/action') {
+						const ergebnisse = body.eintraege.map((/** @type {any} */ e) => ({
+							schluessel: e.schluessel,
+							ergebnis: 'ausgeliehen'
+						}));
+						return antwort({ ergebnisse });
+					}
+					return body.query === 'S-10001'
+						? antwort({ type: 'student', student: { id: 'leser-1', vorname: 'Mia' } })
+						: antwort({ type: 'ausleihe', book: { titel: 'Momo' } });
+				});
+				await scanne('LMF-2025-0008', 25000);
+				expect(omniboxStore.aktiverLeser?.id, 'die Person ist geladen').toBe('leser-1');
+
+				vi.mocked(apiClient.post).mockRejectedValue(new TypeError('Failed to fetch'));
+				await scanne('LMF-2025-0007', 40000);
+			} finally {
+				jetzt.mockRestore();
+			}
+			expect(await ladeWarteschlange()).toMatchObject([
+				{ barcode: 'LMF-2025-0007', leser_id: 'leser-1', besuch_seit_ms: 35000 }
 			]);
 		});
 

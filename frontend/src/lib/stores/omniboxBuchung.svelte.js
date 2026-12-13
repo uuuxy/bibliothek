@@ -88,9 +88,9 @@ export function erzeugeOmniboxBuchung({
 			idempotency_key: crypto.randomUUID()
 		});
 		if (nichtErreicht(res)) throw new Error('Server antwortet nicht');
+		const rumpf = await leseRumpf(res);
 
 		try {
-			const rumpf = await leseRumpf(res);
 			if (ueberholt()) return false;
 			if (!res.ok) verarbeiteAktionsFehler(res, rumpf, gemerkt); // wirft immer
 			verarbeiteAktionsErgebnis(rumpf, reloadProfileCb, gemerkt);
@@ -163,10 +163,10 @@ export function erzeugeOmniboxBuchung({
 			}
 		}
 
-		// Scheitert der Versand oder arbeitet der Server nicht (nichtErreicht), geht der Schnappschuss
-		// in die Warteschlange. Eine Antwort reiht nicht ein: Nach Ablauf des Idempotenz-Caches (24 h)
-		// buchte der Server zweimal. Rot erst im Fehlerfall, sonst verdeckte es Grün und Orange.
-		let res;
+		// Kommt keine ganze Antwort (kein Netz, Abbruch, nichtErreicht), geht der Schnappschuss in die
+		// Warteschlange. Eine ganze nie: Nach Ablauf des Idempotenz-Caches (24 h) buchte der Server
+		// zweimal. Rot erst im Fehlerfall, sonst verdeckte es Grün und Orange.
+		let res, rumpf;
 		try {
 			res = await apiClient.post('/api/action', {
 				query: q,
@@ -176,12 +176,12 @@ export function erzeugeOmniboxBuchung({
 				idempotency_key: eintrag.id
 			});
 			if (nichtErreicht(res)) throw new Error('Server antwortet nicht');
+			rumpf = await leseRumpf(res);
 		} catch (e) {
 			return legeAb(e);
 		}
 
 		try {
-			const rumpf = await leseRumpf(res);
 			if (ueberholt()) return true;
 			if (!res.ok) verarbeiteAktionsFehler(res, rumpf, q); // wirft immer
 			// Erst jetzt fällt ein gemerkter Ausweis: Nach einem unbekannten bleibt er wie online
