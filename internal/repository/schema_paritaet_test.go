@@ -39,6 +39,8 @@ var nichtVonAendereTitel = map[string]string{
 	"werk_id": "gehört internal/repository/auflagen.go (FasseAuflagenZusammen, LoeseAuflage, Migration 148): " +
 		"Dort stehen die Regeln — nur Lernmittel, zwei Gruppen werden eine, ein Werk mit weniger " +
 		"als zwei Titeln fällt. AendereTitel schriebe den Wert ohne sie.",
+	"letzte_ausleihe_geloeschter": "schreiben das endgültige Löschen von Verlusten (LoescheVerlusteEndgueltig) und das " +
+		"Zusammenführen (schreibeTitelStand); in der Titelmaske steht der Wert nicht",
 }
 
 // spaltenAusSchema liest die Spalten einer Tabelle aus schema.sql — aus dem CREATE TABLE

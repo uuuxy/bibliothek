@@ -112,6 +112,49 @@ func (a *InventurAbfragen) MarkiereVerlustAlsGefunden(ctx context.Context, exemp
 	return true, befund, nil
 }
 
+// sperreTitelDerExemplare sperrt die Titel, an denen das endgültige Löschen schreibt, bevor es die
+// Exemplare sperrt: dieselbe Reihenfolge wie beim Löschen und beim Zusammenführen von Titeln, sonst
+// warten beide aufeinander (40P01). Die Sperre ist die des UPDATE; eine Vormerkung wartet nicht auf sie.
+func (a *InventurAbfragen) sperreTitelDerExemplare(ctx context.Context, exemplarIDs []string) error {
+	if _, err := a.db.Exec(ctx, `
+		SELECT FROM buecher_titel WHERE id IN (SELECT titel_id FROM buecher_exemplare WHERE id = ANY($1))
+		ORDER BY id FOR NO KEY UPDATE`, exemplarIDs); err != nil {
+		return fmt.Errorf("titel der verlust-exemplare sperren: %w", err)
+	}
+	return nil
+}
+
+// verlustExemplar ist ein als Verlust gebuchtes Exemplar, wie es vor dem endgültigen Löschen steht.
+type verlustExemplar struct {
+	id, barcode, lmfBarcode, titel string
+	warImBestand                   bool
+}
+
+// sperreVerlustExemplare sperrt die als Verlust gebuchten unter den genannten Exemplaren und liefert sie.
+// Kommt eines zugleich an der Theke zurück, wartet die Abfrage und prüft danach neu; ohne Sperre
+// löschte LoescheVerlusteEndgueltig das gerade zurückgeholte Buch mit.
+func (a *InventurAbfragen) sperreVerlustExemplare(ctx context.Context, exemplarIDs []string) ([]verlustExemplar, error) {
+	rows, err := a.db.Query(ctx, `
+		SELECT e.id, e.barcode_id, coalesce(e.lmf_barcode, ''), t.titel, `+sqlWarImBestand+`
+		FROM buecher_exemplare e
+		JOIN buecher_titel t ON t.id = e.titel_id
+		WHERE e.id = ANY($1) AND e.ist_ausgesondert = true AND e.aussonderung_grund = 'VERLUST'
+		FOR UPDATE OF e
+	`, exemplarIDs)
+	if err != nil {
+		return nil, fmt.Errorf("zu löschende Verlust-Exemplare lesen fehlgeschlagen: %w", err)
+	}
+	verluste, err := pgx.CollectRows(rows, func(zeile pgx.CollectableRow) (verlustExemplar, error) {
+		var v verlustExemplar
+		err := zeile.Scan(&v.id, &v.barcode, &v.lmfBarcode, &v.titel, &v.warImBestand)
+		return v, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("zu löschende Verlust-Exemplare lesen fehlgeschlagen: %w", err)
+	}
+	return verluste, nil
+}
+
 // LoescheVerlusteEndgueltig entfernt als Verlust gebuchte Exemplare aus dem Katalog. Der
 // Fehlbestandsbericht bleibt lesbar (ON DELETE SET NULL, die Textspalten sind eine Abschrift).
 // Die Transaktion gehört dem Rufer.
@@ -125,33 +168,11 @@ func (a *InventurAbfragen) LoescheVerlusteEndgueltig(ctx context.Context, exempl
 		return nil, nil
 	}
 
-	// FOR UPDATE: Kommt ein Exemplar zugleich an der Theke zurück, wartet das Löschen und prüft
-	// danach neu. Ohne Sperre löschte es das gerade zurückgeholte Buch mit.
-	rows, err := a.db.Query(ctx, `
-		SELECT e.id, e.barcode_id, coalesce(e.lmf_barcode, ''), t.titel, `+sqlWarImBestand+`
-		FROM buecher_exemplare e
-		JOIN buecher_titel t ON t.id = e.titel_id
-		WHERE e.id = ANY($1) AND e.ist_ausgesondert = true AND e.aussonderung_grund = 'VERLUST'
-		FOR UPDATE OF e
-	`, exemplarIDs)
+	if err := a.sperreTitelDerExemplare(ctx, exemplarIDs); err != nil {
+		return nil, err
+	}
+	treffer, err := a.sperreVerlustExemplare(ctx, exemplarIDs)
 	if err != nil {
-		return nil, fmt.Errorf("zu löschende Verlust-Exemplare lesen fehlgeschlagen: %w", err)
-	}
-	type snapshot struct {
-		id, barcode, lmfBarcode, titel string
-		warImBestand                   bool
-	}
-	var treffer []snapshot
-	for rows.Next() {
-		var s snapshot
-		if err := rows.Scan(&s.id, &s.barcode, &s.lmfBarcode, &s.titel, &s.warImBestand); err != nil {
-			rows.Close()
-			return nil, fmt.Errorf("verlust-exemplar lesen fehlgeschlagen: %w", err)
-		}
-		treffer = append(treffer, s)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 	if len(treffer) == 0 {
@@ -183,8 +204,20 @@ func (a *InventurAbfragen) LoescheVerlusteEndgueltig(ctx context.Context, exempl
 	); err != nil {
 		return nil, fmt.Errorf("erledigte schadensfälle der verlust-exemplare löschen fehlgeschlagen: %w", err)
 	}
-	if _, err := a.db.Exec(ctx,
-		`DELETE FROM ausleihen WHERE exemplar_id = ANY($1) AND rueckgabe_am IS NOT NULL`, ids,
+	// Der Tag der letzten Ausleihe bleibt am Titel (sqlLetzteAusleihe), sonst hieße ein gefragter
+	// Titel danach „nie ausgeliehen“ und stünde vorn bei den Ladenhütern.
+	if _, err := a.db.Exec(ctx, `
+		WITH weg AS (
+			DELETE FROM ausleihen WHERE exemplar_id = ANY($1) AND rueckgabe_am IS NOT NULL
+			RETURNING exemplar_id, ausgeliehen_am
+		), juengste AS (
+			SELECT e.titel_id, max(w.ausgeliehen_am) AS ausgeliehen_am
+			FROM weg w JOIN buecher_exemplare e ON e.id = w.exemplar_id
+			GROUP BY e.titel_id
+		)
+		UPDATE buecher_titel t
+		SET letzte_ausleihe_geloeschter = greatest(t.letzte_ausleihe_geloeschter, j.ausgeliehen_am)
+		FROM juengste j WHERE t.id = j.titel_id`, ids,
 	); err != nil {
 		return nil, fmt.Errorf("ausleihhistorie der verlust-exemplare löschen fehlgeschlagen: %w", err)
 	}

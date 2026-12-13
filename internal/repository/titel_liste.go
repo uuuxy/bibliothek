@@ -222,21 +222,22 @@ type ausleihstand struct {
 }
 
 // ladeAusleihstandDerTitel liest je Titel den Tag der letzten Ausleihe, für einen nie ausgeliehenen
-// den ältesten Zugang. Gezählt wird über alle Exemplare, wie bei den Ladenhütern (LadeLadenhueter),
-// und der Tag ist der in der Zeitzone der Schule. Ein Titel ohne Exemplar fehlt in der Antwort.
+// den ältesten Zugang. Gezählt wird wie bei den Ladenhütern (sqlLetzteAusleihe), und der Tag ist der
+// in der Zeitzone der Schule.
 func ladeAusleihstandDerTitel(ctx context.Context, q Datenbank, titelIDs []string) (map[string]ausleihstand, error) {
 	jeTitel := make(map[string]ausleihstand, len(titelIDs))
 	if len(titelIDs) == 0 {
 		return jeTitel, nil
 	}
 	zeilen, err := q.Query(ctx, `
-		SELECT e.titel_id::text,
-		       to_char(max(a.ausgeliehen_am) AT TIME ZONE `+sqlSchulzone+`, 'YYYY-MM-DD') AS letzte_ausleihe,
-		       CASE WHEN max(a.ausgeliehen_am) IS NULL THEN to_char(min(e.zugang_am), 'YYYY-MM-DD') END AS aeltester_zugang
-		FROM buecher_exemplare e
+		SELECT t.id::text,
+		       to_char(`+sqlLetzteAusleihe+` AT TIME ZONE `+sqlSchulzone+`, 'YYYY-MM-DD') AS letzte_ausleihe,
+		       CASE WHEN `+sqlLetzteAusleihe+` IS NULL THEN to_char(min(e.zugang_am), 'YYYY-MM-DD') END AS aeltester_zugang
+		FROM buecher_titel t
+		LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
 		LEFT JOIN ausleihen a ON a.exemplar_id = e.id
-		WHERE e.titel_id = ANY($1::uuid[])
-		GROUP BY e.titel_id`, titelIDs)
+		WHERE t.id = ANY($1::uuid[])
+		GROUP BY t.id`, titelIDs)
 	if err != nil {
 		return nil, fmt.Errorf("ausleihstand der titel lesen: %w", err)
 	}
