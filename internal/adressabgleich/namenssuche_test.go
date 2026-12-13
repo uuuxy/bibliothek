@@ -49,6 +49,15 @@ func TestFindeKonten(t *testing.T) {
 			[]Name{{"Muster", "Erika"}}, map[Name]string{}},
 		{"nicht freigeschaltet, und jemand heißt ähnlich", []Konto{inaktiv("erika", "Erika", "Muster"), aktiv("andere", "Erika", "Muster-Beispiel")},
 			[]Name{{"Muster", "Erika"}}, map[Name]string{}},
+		{"ein Teil des Nachnamens passt auf zwei Personen, eine davon stillgelegt", []Konto{
+			inaktiv("erste", "Erika", "Muster-Beispiel"), aktiv("zweite", "Erika", "Muster-Lang")},
+			[]Name{{"Muster", "Erika"}}, map[Name]string{}},
+		{"ein Teil des Nachnamens passt auf zwei Personen, eine davon ohne Adresse der Schule", []Konto{
+			mitAdresse("erste", "Erika", "Muster-Beispiel", "altsoftware-1@altsoftware.invalid"), aktiv("zweite", "Erika", "Muster-Lang")},
+			[]Name{{"Muster", "Erika"}}, map[Name]string{}},
+		{"ein Teil des Nachnamens passt auf zwei Konten einer Person, eins davon stillgelegt", []Konto{
+			inaktiv("eins", "Erika", "Muster-Beispiel"), aktiv("zwei", "Erika", "Muster Beispiel")},
+			[]Name{{"Muster", "Erika"}}, map[Name]string{{"Muster", "Erika"}: "zwei"}},
 		{"keine Adresse der Schule", []Konto{
 			mitAdresse("land", "Erika", "Muster", "erika.muster@land.example"),
 			mitAdresse("unter", "Max", "Beispiel", "max@mail.schule.example"),
