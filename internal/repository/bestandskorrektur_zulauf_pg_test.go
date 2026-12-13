@@ -92,3 +92,45 @@ func TestBestandskorrektur_RechnetOhneDenZulauf(t *testing.T) {
 		}
 	}
 }
+
+// Verringern nimmt zurück, was zuletzt angelegt wurde: Wer 5 statt 3 eintippt und sich verbessert,
+// verliert die zwei Nummern ohne Etikett und nicht zwei Bücher aus dem Regal.
+func TestBestandskorrektur_NimmtDieZuletztAngelegten(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	abfragen := NewTitelAbfragen(pool)
+	marke := fmt.Sprintf("ZULETZT%d", time.Now().UnixNano())
+
+	var titelID string
+	if err := pool.QueryRow(ctx, `INSERT INTO buecher_titel (titel) VALUES ($1) RETURNING id`, marke).Scan(&titelID); err != nil {
+		t.Fatalf("Titel anlegen: %v", err)
+	}
+	t.Cleanup(func() {
+		for _, sql := range []string{`DELETE FROM buecher_exemplare WHERE titel_id = $1`, `DELETE FROM buecher_titel WHERE id = $1`} {
+			if _, err := pool.Exec(context.Background(), sql, titelID); err != nil {
+				t.Errorf("Aufräumen: %v", err)
+			}
+		}
+	})
+	// Nummern nach Littera-Art, die in der Ordnung hinter „B-…“ stünden: Es zählt der Tag, nicht die Nummer.
+	if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, erstellt_am)
+		SELECT $1, $2 || '-' || n, now() - interval '1 year' FROM generate_series(1, 3) n`, titelID, marke); err != nil {
+		t.Fatalf("Exemplare im Regal anlegen: %v", err)
+	}
+
+	bearbeiter := bearbeiterFuerAussonderung(t, pool)
+	for _, soll := range []int{5, 4, 3} {
+		if err := abfragen.gleicheBestandAb(ctx, pool, titelID, soll, bearbeiter); err != nil {
+			t.Fatalf("Bestand auf %d: %v", soll, err)
+		}
+	}
+	var ausDemRegal, uebrig int
+	if err := pool.QueryRow(ctx, `
+		SELECT count(*) FILTER (WHERE barcode_id LIKE $2 || '-%'), count(*)
+		FROM buecher_exemplare WHERE titel_id = $1 AND NOT ist_ausgesondert`, titelID, marke).Scan(&ausDemRegal, &uebrig); err != nil {
+		t.Fatalf("zählen: %v", err)
+	}
+	if ausDemRegal != 3 || uebrig != 3 {
+		t.Errorf("%d von 3 Büchern im Regal sind geblieben, im Bestand sind %d; erwartet 3 und 3", ausDemRegal, uebrig)
+	}
+}
