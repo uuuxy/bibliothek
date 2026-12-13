@@ -13,9 +13,6 @@ import {
 import { passtZurSuche } from '../utils/suchnorm.js';
 import { SvelteSet } from 'svelte/reactivity';
 
-/**
- * Creates the central Mahnwesen store.
- */
 function erzeugeMahnwesen() {
 	let daten = $state(/** @type {{ klassen: any[] } | null} */ (null));
 	let laedt = $state(true);
@@ -24,15 +21,12 @@ function erzeugeMahnwesen() {
 	// Filter und Auswahl
 	let gewaehlteKlasse = $state(''); // Klassenfilter (leer = alle)
 	let suche = $state(''); // Freitextsuche über Name, Klasse und Ausweisnummer
-
-	// MD3 Filter & Bulk Actions
 	let stufenFilter = $state('Alle'); // "Alle", "1. Erinnerung", "Mahnung"
 	let gewaehlteKennungen = /** @type {Set<string>} */ (new SvelteSet());
 
 	const pdfStore = useMahnwesenPdf();
 	const mailStore = useMahnwesenMail();
 
-	// Abgeleitete Werte
 	let klassen = $derived(daten?.klassen ?? []);
 	// Die Gruppe der Ehemaligen ist keine Klasse; Versand und Klassendruck bieten sie nicht an.
 	let versandKlassen = $derived(klassen.filter((/** @type {any} */ k) => !k.ehemalige));
@@ -85,8 +79,10 @@ function erzeugeMahnwesen() {
 	 */
 	async function lade({ still = false } = {}) {
 		const lauf = ++laufNr;
-		if (!still) laedt = true;
-		if (!still) gewaehlteKennungen.clear();
+		if (!still) {
+			laedt = true;
+			gewaehlteKennungen.clear();
+		}
 		let ohneRecht = false;
 		try {
 			const res = await apiFetch('/api/mahnwesen');
@@ -96,8 +92,7 @@ function erzeugeMahnwesen() {
 			if (lauf < gueltigAb || (lauf !== laufNr && daten)) return true;
 			daten = neu;
 			fehler = null;
-			const da = new Set(gefilterteSchueler.map((/** @type {any} */ s) => s.schueler_id));
-			for (const id of gewaehlteKennungen) if (!da.has(id)) gewaehlteKennungen.delete(id);
+			gleicheAuswahlAn();
 			return true;
 		} catch (e) {
 			if (lauf === laufNr && ohneRecht) leere();
@@ -106,6 +101,12 @@ function erzeugeMahnwesen() {
 		} finally {
 			if (lauf === laufNr) laedt = false;
 		}
+	}
+
+	/** Behält von der Auswahl, wer noch in der Liste steht. */
+	function gleicheAuswahlAn() {
+		const da = new Set(gefilterteSchueler.map((/** @type {any} */ s) => s.schueler_id));
+		for (const id of gewaehlteKennungen) if (!da.has(id)) gewaehlteKennungen.delete(id);
 	}
 
 	function leere() {
@@ -141,7 +142,6 @@ function erzeugeMahnwesen() {
 		gewaehlteKennungen.clear();
 	}
 
-	/** Wrapper for bulk printing that supplies needed state context. */
 	async function druckeGewaehlteMahnungen() {
 		await pdfStore.druckeGewaehlteMahnungen(gewaehlteKennungen, () => gefilterteSchueler, lade);
 	}
