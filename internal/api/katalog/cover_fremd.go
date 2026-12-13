@@ -91,7 +91,7 @@ func (t *Tueren) ladeCoverErneut(ctx context.Context, eintrag repository.Katalog
 		return coverGescheitert
 	}
 
-	if aenderFehler := t.titelAbfragen().AendereTitelMetadaten(ctx, eintrag.ID, "", "", nachschlagen.CoverURL); aenderFehler != nil {
+	if aenderFehler := t.titelAbfragen().ErsetzeCover(ctx, eintrag.ID, nachschlagen.CoverURL); aenderFehler != nil {
 		return coverGescheitert
 	}
 	return coverAktualisiert

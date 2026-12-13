@@ -173,9 +173,7 @@ func TestUploadsLiefertWasDerUploadAblegt(t *testing.T) {
 		reihenfolgeBuchID, "9781234567890", "Titel", "Autor", "", "", "", "", 1, nil, 1, "Buch", 5, 10, nil, "",
 	)
 	mock.ExpectQuery("(?s)SELECT id, COALESCE.*").WithArgs(reihenfolgeBuchID).WillReturnRows(zeile)
-	mock.ExpectExec("(?s)UPDATE buecher_titel.*").
-		WithArgs("", "", pgxmock.AnyArg(), reihenfolgeBuchID).
-		WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+	erwarteErsetzeCover(mock, reihenfolgeBuchID, nil)
 
 	upload := httptest.NewRecorder()
 	(&Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}}).CoverHochladen()(upload, coverUploadAnfrage(t, reihenfolgeBuchID))

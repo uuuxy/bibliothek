@@ -250,13 +250,9 @@ func TestCoverAktualisieren_KeinCoverIst404OhneSchreiben(t *testing.T) {
 // und Autor gehen mit leeren Werten an aendereTitelMetadaten, das einen leeren Wert übergeht
 // (NULLIF auf den leeren Text, dann COALESCE mit dem alten Wert); die Antwort trägt den alten
 // Titel und den neuen lokalen Cover-Pfad.
-func TestCoverAktualisieren_Erfolg(t *testing.T) {
-	mock, err := pgxmock.NewPool()
-	if err != nil {
-		t.Fatalf("failed to create pgxmock: %v", err)
-	}
-	defer mock.Close()
-
+// dienstMitCover stellt die Katalogdienste nach: Google kennt den Titel, die DNB liefert ein Bild.
+func dienstMitCover(t *testing.T) *mockTransportCover {
+	t.Helper()
 	bild := image.NewRGBA(image.Rect(0, 0, 15, 15))
 	for x := 0; x < 15; x++ {
 		for y := 0; y < 15; y++ {
@@ -268,7 +264,7 @@ func TestCoverAktualisieren_Erfolg(t *testing.T) {
 		t.Fatalf("png encode: %v", err)
 	}
 
-	mockTr := &mockTransportCover{
+	return &mockTransportCover{
 		roundTripFunc: func(anfrage *http.Request) (*http.Response, error) {
 			if strings.Contains(anfrage.URL.String(), "portal.dnb.de/opac/mvb/cover") {
 				antwort := &http.Response{
@@ -302,7 +298,16 @@ func TestCoverAktualisieren_Erfolg(t *testing.T) {
 			}, nil
 		},
 	}
-	metadaten := metadatenUeber(&http.Client{Transport: mockTr})
+}
+
+func TestCoverAktualisieren_Erfolg(t *testing.T) {
+	mock, err := pgxmock.NewPool()
+	if err != nil {
+		t.Fatalf("failed to create pgxmock: %v", err)
+	}
+	defer mock.Close()
+
+	metadaten := metadatenUeber(&http.Client{Transport: dienstMitCover(t)})
 
 	tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}, Katalogdienste: metadaten}
 
@@ -315,10 +320,8 @@ func TestCoverAktualisieren_Erfolg(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "stock", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis", "erweiterte_eigenschaften", "auflage"}).
 			AddRow(titelID, "9783161484100", "Old Title", "Old Author", "Sig", "", "Subject", "Track", 1, &zuletztGezaehlt, 1, "Buch", 5, 10, map[string]any{}, "4. Aufl. 2023"))
 
-	// mock aendereTitelMetadaten: Titel und Autor leer, nur das Cover.
-	mock.ExpectExec(`UPDATE buecher_titel`).
-		WithArgs("", "", pgxmock.AnyArg(), titelID).
-		WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+	// Geschrieben wird nur das Cover; Titel und Autor bleiben.
+	erwarteErsetzeCover(mock, titelID, nil)
 
 	anfrage := httptest.NewRequest(http.MethodPost, "/api/books/"+titelID+"/refresh-cover", nil)
 	anfrage.SetPathValue("id", titelID)
@@ -345,6 +348,45 @@ func TestCoverAktualisieren_Erfolg(t *testing.T) {
 
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Errorf("unfulfilled expectations: %s", err)
+	}
+}
+
+// Während der Suche bei den Diensten kann der Titel gelöscht werden: Das ist ein fehlender Titel,
+// kein Serverfehler.
+func TestCoverAktualisieren_TitelWaehrendDerSucheGeloescht(t *testing.T) {
+	mock, err := pgxmock.NewPool()
+	if err != nil {
+		t.Fatalf("pgxmock: %v", err)
+	}
+	defer mock.Close()
+	const titelID, isbn = "44444444-4444-4444-4444-444444444444", "9783161484100"
+	t.Cleanup(func() {
+		dateien, err := filepath.Glob(filepath.Join("uploads", "cover_auto_"+isbn+"_*"))
+		if err != nil || len(dateien) != 1 {
+			t.Fatalf("geholtes Testbild in uploads/: %v, %v; erwartet eins", dateien, err)
+		}
+		if err := os.Remove(dateien[0]); err != nil {
+			t.Errorf("geholtes Testbild aufräumen: %v", err)
+		}
+	})
+	mock.ExpectQuery(`SELECT id, COALESCE\(isbn, ''\)`).WithArgs(titelID).
+		WillReturnRows(pgxmock.NewRows([]string{"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "stock", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis", "erweiterte_eigenschaften", "auflage"}).
+			AddRow(titelID, isbn, "Titel", "Autor", "Sig", "", "", "", 0, nil, 0, "Buch", 0, 0, map[string]any{}, ""))
+	mock.ExpectBegin()
+	mock.ExpectExec("SELECT 1 FROM buecher_titel .* FOR UPDATE").WithArgs(titelID).WillReturnResult(pgxmock.NewResult("SELECT", 0))
+	mock.ExpectRollback()
+
+	tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}, Katalogdienste: metadatenUeber(&http.Client{Transport: dienstMitCover(t)})}
+	anfrage := httptest.NewRequest(http.MethodPost, "/api/books/"+titelID+"/refresh-cover", nil)
+	anfrage.SetPathValue("id", titelID)
+	rec := httptest.NewRecorder()
+	tueren.CoverAktualisieren()(rec, anfrage)
+
+	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "Titel nicht gefunden") {
+		t.Errorf("Status %d, %s; erwartet 404 „Titel nicht gefunden“", rec.Code, rec.Body.String())
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Error(err)
 	}
 }
 

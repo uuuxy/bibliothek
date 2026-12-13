@@ -97,6 +97,9 @@ var phantomBestand = map[string]int{
 	// ist gelöscht; der Abgleich geht zum nächsten Titel.
 	"internal/repository/titel_cover.go:SetzeGefundenesCover": 1,
 	"internal/repository/titel_cover.go:SetzeCoverStatus":     1,
+	// Das Ersetzen eines Covers sperrt den Titel davor mit FOR UPDATE und meldet dort, wenn es ihn
+	// nicht gibt (ErrTitelNichtGefunden → 404); das Ergebnis misst titel_cover_pg_test.go.
+	"internal/repository/titel_cover.go:ErsetzeCover": 1,
 	// Zeilensperre an den Lesern vor dem Zählen ihrer offenen Vorgänge (Abgang aus der LUSD). Die
 	// Anweisung sperrt und schreibt nicht; null Zeilen meldet hier niemand als Erfolg.
 	"internal/repository/ausleihe_zeilensperren.go:SperreLeserzeilen": 1,
