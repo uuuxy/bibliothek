@@ -15,6 +15,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/testdaten"
 )
 
 // Die Schlagworte gehen im Buchformular mit dem ganzen Titel hin und her:
@@ -90,6 +91,12 @@ func TestSchlagworte_BuchformularUnterscheidetFehlendLeerUndListe(t *testing.T) 
 		return koerper
 	}
 
+	// Beim Anlegen gilt dieselbe Grenze: Die Maske nennt sie, und es entsteht kein Titel.
+	zuViele := sende(http.MethodPost, "", titel(map[string]any{"schlagworte": zuVieleSchlagworte()}))
+	if zuViele.Code != http.StatusBadRequest || !strings.Contains(zuViele.Body.String(), "Schlagworte nicht gespeichert: höchstens") {
+		t.Errorf("Anlegen mit zu vielen: %d %s, erwartet 400 mit der Grenze im Text", zuViele.Code, zuViele.Body.String())
+	}
+
 	angelegt := sende(http.MethodPost, "", titel(map[string]any{"schlagworte": []string{"Fantasy", "fantasy", "  Drachen "}}))
 	if angelegt.Code != http.StatusCreated {
 		t.Fatalf("Anlegen: %d %s", angelegt.Code, angelegt.Body.String())
@@ -124,6 +131,50 @@ func TestSchlagworte_BuchformularUnterscheidetFehlendLeerUndListe(t *testing.T) 
 		}
 		if got := lies(id); !slices.Equal(got, s.erwarte) {
 			t.Errorf("%s: Schlagworte %q, erwartet %q", s.name, got, s.erwarte)
+		}
+	}
+}
+
+// Nach dem Zusammenführen kann ein Titel mehr Schlagworte tragen, als die Grenze erlaubt. In der Maske
+// lässt sich trotzdem ein einzelnes entfernen; eins dazu lehnt das Speichern ab und nennt die Grenze.
+func TestSchlagworte_BuchformularKuerztUebervolleListe(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	if _, err := pool.Exec(context.Background(), `TRUNCATE schlagworte CASCADE`); err != nil {
+		t.Fatal(err)
+	}
+	tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}, Katalogdienste: offlineMetadatenClient()}
+	id := legeUebervollenTitelAn(t, pool)
+	vorhanden, err := repository.LadeSchlagworteDesTitels(context.Background(), pool, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, schritt := range []struct {
+		name    string
+		eingabe []string
+		code    int
+		danach  int
+	}{
+		{"eins dazu", append(slices.Clone(vorhanden), "Pilz"), http.StatusBadRequest, len(vorhanden)},
+		{"eins weg", vorhanden[1:], http.StatusOK, len(vorhanden) - 1},
+	} {
+		rumpf, err := json.Marshal(map[string]any{"schlagworte": schritt.eingabe})
+		if err != nil {
+			t.Fatal(err)
+		}
+		anfrage := httptest.NewRequest(http.MethodPut, "/api/books/"+id, bytes.NewReader(rumpf))
+		anfrage.SetPathValue("id", id)
+		rec := httptest.NewRecorder()
+		tueren.TitelAendern()(rec, anfrage)
+		if rec.Code != schritt.code {
+			t.Errorf("%s: Status %d, erwartet %d: %s", schritt.name, rec.Code, schritt.code, rec.Body.String())
+		}
+		if schritt.code == http.StatusBadRequest && !strings.Contains(rec.Body.String(), "Schlagworte nicht gespeichert: höchstens") {
+			t.Errorf("%s: Die Meldung nennt die Grenze nicht: %s", schritt.name, rec.Body.String())
+		}
+		if da, err := repository.LadeSchlagworteDesTitels(context.Background(), pool, id); err != nil || len(da) != schritt.danach {
+			t.Errorf("%s: danach %d Schlagworte (%v), erwartet %d", schritt.name, len(da), err, schritt.danach)
 		}
 	}
 }

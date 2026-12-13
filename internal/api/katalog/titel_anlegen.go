@@ -74,6 +74,10 @@ func (t *Tueren) speichereNeuenTitel(ctx context.Context, antwort http.ResponseW
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungStandortNichtGespeichert, fehler), nil)
 			return false
 		}
+		if errors.Is(fehler, repository.ErrSchlagwortUngueltig) {
+			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungSchlagworteNichtGespeichert, fehler), nil)
+			return false
+		}
 		apierrors.AntworteFehler(antwort, http.StatusInternalServerError, fmt.Errorf("titel anlegen: %w", fehler))
 		return false
 	}
@@ -270,7 +274,8 @@ type titelAnfrage struct {
 
 // schlagworteAusAnfrage prüft und normalisiert die Schlagworte einer Eingabe vor dem
 // Schreiben, damit ein Verstoß als 400 mit Text zurückgeht (die Regel selbst steht in
-// repository.NormalisiereSchlagworte). nil bleibt nil: nichts gesagt, nichts geändert.
+// repository.NormalisiereSchlagworte). Wie viele es sein dürfen, prüft erst SetzeSchlagworte: Das
+// hängt am Titel. nil bleibt nil: nichts gesagt, nichts geändert.
 func schlagworteAusAnfrage(eingabe *[]string) ([]string, error) {
 	if eingabe == nil {
 		return nil, nil

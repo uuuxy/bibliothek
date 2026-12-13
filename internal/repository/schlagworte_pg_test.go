@@ -148,6 +148,50 @@ func TestSetzeSchlagworte_Grenzen(t *testing.T) {
 	}
 }
 
+// Beim Zusammenführen zweier Titel kommen ihre Schlagworte zusammen, auch über die Grenze hinaus. Kürzen
+// lässt sich die Liste dann Wort für Wort; länger wird sie nicht.
+func TestSetzeSchlagworte_UeberDerGrenzeNurKuerzen(t *testing.T) {
+	pool := pgTestPool(t)
+	resetSchlagworte(t, pool)
+	ctx := context.Background()
+	woerter := func(praefix string, n int) []string {
+		liste := make([]string, n)
+		for i := range liste {
+			liste[i] = fmt.Sprintf("%s %03d", praefix, i)
+		}
+		return liste
+	}
+	ziel, quelle := legeSchlagwortTitelAn(t, pool, "Pflanzen"), legeSchlagwortTitelAn(t, pool, "Pflanzen")
+	for id, liste := range map[string][]string{ziel: woerter("Alge", 200), quelle: woerter("Baum", 150)} {
+		if _, err := SetzeSchlagworte(ctx, pool, id, liste); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := FuehreTitelZusammen(ctx, pool, TitelZusammenfuehrenAuftrag{ZielID: ziel, QuelleID: quelle}); err != nil {
+		t.Fatal(err)
+	}
+	vereint, err := LadeSchlagworteDesTitels(ctx, pool, ziel)
+	if err != nil || len(vereint) != 350 {
+		t.Fatalf("nach dem Zusammenführen %d Schlagworte (%v), erwartet 350", len(vereint), err)
+	}
+
+	// Eins dazu: abgelehnt, und nichts ist verloren.
+	if _, err := SetzeSchlagworte(ctx, pool, ziel, append(slices.Clone(vereint), "Pilz")); !errors.Is(err, ErrSchlagwortUngueltig) {
+		t.Errorf("351 statt 350 Wörter: Fehler %v, erwartet ErrSchlagwortUngueltig", err)
+	}
+	if da, err := LadeSchlagworteDesTitels(ctx, pool, ziel); err != nil || !slices.Equal(da, vereint) {
+		t.Errorf("nach der Ablehnung %d Schlagworte (%v), erwartet die 350 von vorher", len(da), err)
+	}
+	// Eins weg: gespeichert.
+	if got, err := SetzeSchlagworte(ctx, pool, ziel, vereint[1:]); err != nil || !slices.Equal(got, vereint[1:]) {
+		t.Errorf("349 statt 350 Wörter: %d gespeichert, Fehler %v", len(got), err)
+	}
+	// Die alte Länge ist danach keine mehr.
+	if _, err := SetzeSchlagworte(ctx, pool, ziel, vereint); !errors.Is(err, ErrSchlagwortUngueltig) {
+		t.Errorf("wieder 350 Wörter: Fehler %v, erwartet ErrSchlagwortUngueltig", err)
+	}
+}
+
 func TestSchlagwortVorschlaege_HaeufigsteZuerstGekapptOhneWaisen(t *testing.T) {
 	pool := pgTestPool(t)
 	resetSchlagworte(t, pool)

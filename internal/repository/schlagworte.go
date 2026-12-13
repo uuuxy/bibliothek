@@ -72,10 +72,24 @@ func NormalisiereSchlagworte(roh []string) ([]string, error) {
 		gesehen[schluessel] = true
 		woerter = append(woerter, wort)
 	}
-	if len(woerter) > SchlagworteJeTitelMax {
-		return nil, regelVerletzt(ErrSchlagwortUngueltig, "höchstens %d Schlagworte je Titel, genannt waren %d", SchlagworteJeTitelMax, len(woerter))
-	}
 	return woerter, nil
+}
+
+// pruefeSchlagwortzahl hält SchlagworteJeTitelMax an einem Titel, dessen Zeile der Rufer gesperrt hat.
+// Das Zusammenführen zweier Titel legt ihre Schlagworte zusammen, auch über die Grenze hinaus; ein
+// solcher Titel lässt sich kürzen, länger wird er nicht.
+func pruefeSchlagwortzahl(ctx context.Context, tx pgx.Tx, titelID string, zahl int) error {
+	if zahl <= SchlagworteJeTitelMax {
+		return nil
+	}
+	var vorhanden int
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM titel_schlagworte WHERE titel_id = $1`, titelID).Scan(&vorhanden); err != nil {
+		return fmt.Errorf("schlagworte des titels zählen: %w", err)
+	}
+	if zahl > vorhanden {
+		return regelVerletzt(ErrSchlagwortUngueltig, "höchstens %d Schlagworte je Titel, genannt waren %d", SchlagworteJeTitelMax, zahl)
+	}
+	return nil
 }
 
 // SchlagwortAufbereitung sagt, was SchlagworteAusFremddaten weggelassen hat.
@@ -147,6 +161,9 @@ func SetzeSchlagworte(ctx context.Context, q Datenbank, titelID string, roh []st
 	}
 	if err != nil {
 		return nil, fmt.Errorf("schlagworte: titel sperren: %w", err)
+	}
+	if err := pruefeSchlagwortzahl(ctx, tx, titelID, len(woerter)); err != nil {
+		return nil, err
 	}
 
 	// Anlegen, was es noch nicht gibt. Der Konflikt auf lower(wort) ist genau der Fall

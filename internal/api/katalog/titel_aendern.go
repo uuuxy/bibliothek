@@ -129,7 +129,7 @@ func leseAenderung(antwort http.ResponseWriter, anfrage *http.Request) (titelAnf
 // antworteAufAenderungsfehler ordnet ein, warum ein Titel sich nicht ändern ließ: doppelte
 // ISBN, veralteter Bestand, unbekannter Titel, geleerter Autor, ISBN-Format, halbe Spanne,
 // Mehrjahresband ohne Spanne, kleinerer Bestand ohne Sitzung, Standort ohne Exemplar oder zu
-// lang; alles andere 500.
+// lang, zu viele Schlagworte; alles andere 500.
 func antworteAufAenderungsfehler(antwort http.ResponseWriter, id string, fehler error) {
 	if errors.Is(fehler, repository.ErrISBNDoppelt) {
 		schreibeDubletteISBN(antwort, fehler)
@@ -170,6 +170,10 @@ func antworteAufAenderungsfehler(antwort http.ResponseWriter, id string, fehler 
 	}
 	if errors.Is(fehler, repository.ErrStandortUngueltig) {
 		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungStandortNichtGespeichert, fehler), nil)
+		return
+	}
+	if errors.Is(fehler, repository.ErrSchlagwortUngueltig) {
+		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungSchlagworteNichtGespeichert, fehler), nil)
 		return
 	}
 	if errors.Is(fehler, repository.ErrAussonderungOhneBearbeiter) {
