@@ -3,6 +3,7 @@ package bestelllink
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // Unter einem Tag gilt die Vorgabe, jeder andere Wert gilt, wie er eingestellt ist.
@@ -15,6 +16,28 @@ func TestTage(t *testing.T) {
 	}
 	if TageVorgabe < 1 {
 		t.Errorf("die Vorgabe ist %d Tage, ein Link ohne Frist darf nicht entstehen", TageVorgabe)
+	}
+}
+
+// Der Link gilt den ganzen letzten Tag, zu welcher Uhrzeit auch bestellt wurde: über die
+// Zeitumstellung hinweg und nach Mitternacht, wenn UTC noch den Vortag zählt.
+func TestGueltigBis(t *testing.T) {
+	faelle := []struct {
+		ab   string
+		tage int
+		will string
+	}{
+		{"2026-10-05T08:00:00+02:00", 21, "2026-10-26T23:59:59+01:00"},
+		{"2026-07-01T22:30:00Z", 1, "2026-07-03T23:59:59+02:00"},
+	}
+	for _, f := range faelle {
+		ab, err := time.Parse(time.RFC3339, f.ab)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ist := GueltigBis(ab, f.tage).Format(time.RFC3339); ist != f.will {
+			t.Errorf("GueltigBis(%s, %d) = %s, erwartet %s", f.ab, f.tage, ist, f.will)
+		}
 	}
 }
 

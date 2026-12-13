@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/pkg/bestelllink"
 	"bibliothek/internal/pkg/mitteltopf"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 	"bibliothek/internal/testdaten"
@@ -22,7 +23,7 @@ import (
 
 // Die unter „Bestellwesen" eingestellte Frist kommt an beiden Stellen an, die einen
 // Bestätigungs-Link erzeugen: beim Bestellen und bei „Neuen Link erzeugen". Gemessen wird am
-// Ablauf in der Datenbank, in Tagen ab jetzt.
+// Ablauf in der Datenbank: Er ist das Ende des Tages, den Mail und Seite nennen.
 
 // setzeLinkFrist hinterlegt die Frist direkt in der Tabelle und nimmt sie nach dem Test weg.
 func setzeLinkFrist(t *testing.T, pool *pgxpool.Pool, tage string) {
@@ -41,16 +42,23 @@ func setzeLinkFrist(t *testing.T, pool *pgxpool.Pool, tage string) {
 	})
 }
 
-// linkTageAbJetzt liest, in wie vielen Tagen der Link der Bestellung abläuft.
-func linkTageAbJetzt(t *testing.T, pool *pgxpool.Pool, bestellungID string) int {
+// pruefeLinkEnde vergleicht den Ablauf des Links mit dem Ende des Tages in so vielen Tagen.
+func pruefeLinkEnde(t *testing.T, was string, ist time.Time, tage int) {
 	t.Helper()
-	var tage int
-	if err := pool.QueryRow(context.Background(), `
-		SELECT round(extract(epoch FROM token_gueltig_bis - now()) / 86400)::int
-		FROM bestellungen_verlauf WHERE id = $1`, bestellungID).Scan(&tage); err != nil {
+	if will := schulzeit.TagesEnde(schulzeit.Jetzt().AddDate(0, 0, tage)); !ist.Equal(will) {
+		t.Errorf("%s: der Link läuft am %s ab, erwartet %s", was, ist.In(schulzeit.Zone()), will)
+	}
+}
+
+// linkEnde liest, wann der Link der Bestellung abläuft.
+func linkEnde(t *testing.T, pool *pgxpool.Pool, bestellungID string) time.Time {
+	t.Helper()
+	var ende time.Time
+	if err := pool.QueryRow(context.Background(),
+		`SELECT token_gueltig_bis FROM bestellungen_verlauf WHERE id = $1`, bestellungID).Scan(&ende); err != nil {
 		t.Fatalf("Ablauf des Links lesen: %v", err)
 	}
-	return tage
+	return ende
 }
 
 func TestBestelllinkFrist_BeimBestellenGiltDieEinstellung(t *testing.T) {
@@ -75,22 +83,16 @@ func TestBestelllinkFrist_BeimBestellenGiltDieEinstellung(t *testing.T) {
 	}
 
 	ohne := bestelle()
-	if tage := linkTageAbJetzt(t, pool, ohne.BestellungID); tage != bestelllink.TageVorgabe {
-		t.Errorf("ohne Einstellung läuft der Link in %d Tagen ab, erwartet die Vorgabe %d", tage, bestelllink.TageVorgabe)
-	}
+	pruefeLinkEnde(t, "ohne Einstellung", linkEnde(t, pool, ohne.BestellungID), bestelllink.TageVorgabe)
 
 	setzeLinkFrist(t, pool, "45")
 	mit := bestelle()
-	if tage := linkTageAbJetzt(t, pool, mit.BestellungID); tage != 45 {
-		t.Errorf("eingestellt sind 45 Tage, der Link läuft in %d Tagen ab", tage)
-	}
+	pruefeLinkEnde(t, "eingestellt sind 45 Tage", linkEnde(t, pool, mit.BestellungID), 45)
 	// Die Mail nennt den Ablauf aus dem Ergebnis; er ist derselbe wie in der Datenbank.
 	if mit.LinkGueltigBis == nil {
 		t.Fatal("das Ergebnis der Bestellung nennt keinen Ablauf des Links")
 	}
-	if tage := int(time.Until(*mit.LinkGueltigBis).Round(24*time.Hour) / (24 * time.Hour)); tage != 45 {
-		t.Errorf("das Ergebnis der Bestellung nennt einen Ablauf in %d Tagen, erwartet 45", tage)
-	}
+	pruefeLinkEnde(t, "Ergebnis der Bestellung", *mit.LinkGueltigBis, 45)
 }
 
 func TestBestelllinkFrist_NeuerLinkBekommtDieEingestellteFrist(t *testing.T) {
@@ -111,16 +113,12 @@ func TestBestelllinkFrist_NeuerLinkBekommtDieEingestellteFrist(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("Status = %d, erwartet 200: %s", rec.Code, rec.Body.String())
 	}
-	if tage := linkTageAbJetzt(t, pool, bestellungID); tage != 45 {
-		t.Errorf("eingestellt sind 45 Tage, der neue Link läuft in %d Tagen ab", tage)
-	}
+	pruefeLinkEnde(t, "neuer Link", linkEnde(t, pool, bestellungID), 45)
 	var antwort struct {
 		GueltigBis time.Time `json:"gueltig_bis"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &antwort); err != nil {
 		t.Fatalf("Antwort lesen: %v", err)
 	}
-	if tage := int(time.Until(antwort.GueltigBis).Round(24*time.Hour) / (24 * time.Hour)); tage != 45 {
-		t.Errorf("die Antwort nennt einen Ablauf in %d Tagen, erwartet 45", tage)
-	}
+	pruefeLinkEnde(t, "Antwort", antwort.GueltigBis, 45)
 }

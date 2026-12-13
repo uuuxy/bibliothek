@@ -250,7 +250,7 @@ Zuschnitt begrenzt den Schaden:
   Schülerdaten, keine Preise, kein Zugriff auf den Bestand.
 - **Einmalig und atomar:** Bestätigen läuft über `WHERE bestaetigt_am IS NULL`; der zweite
   Klick bekommt 409 statt eines stillen Überschreibens.
-- **Ablauf und Rückruf:** 21 Tage gültig, als Vorgabe; die Schule stellt die Frist unter
+- **Ablauf und Rückruf:** 21 Tage gültig bis zum Ende des letzten Tages, als Vorgabe; die Schule stellt die Frist unter
   Einstellungen → Bestellwesen ein (`bestelllink_gueltigkeit_tage`), ein laufender Link behält
   sein Ablaufdatum. Ein neu erzeugter Link entwertet den alten sofort.
 - **Ungültig ist immer 404** — abgelaufen, zurückgezogen und nie existiert sehen von außen

@@ -11,7 +11,7 @@ import (
 
 // BestellkopfNeu sind die Werte eines neuen Bestellkopfs. Name, Adresse und Kundennummer des
 // Lieferanten stehen als Abschrift an der Bestellung. TokenHash ist leer, wenn die Bestellung
-// keinen Bestätigungs-Link bekommt; IdempotenzSchluessel ist nil ohne Schlüssel.
+// keinen Bestätigungs-Link bekommt, und LinkGueltigBis gilt dann nicht; IdempotenzSchluessel ist nil ohne Schlüssel.
 type BestellkopfNeu struct {
 	LieferantID          string
 	LieferantName        string
@@ -20,7 +20,7 @@ type BestellkopfNeu struct {
 	Gesamtbetrag         betrag.Cent
 	Menge                int
 	TokenHash            string
-	LinkTage             int
+	LinkGueltigBis       time.Time
 	IdempotenzSchluessel *string
 	Mittel               string
 }
@@ -35,12 +35,12 @@ func LegeBestellkopfAn(ctx context.Context, tx pgx.Tx, k BestellkopfNeu) (id str
 			(lieferant_id, lieferant_name, lieferant_email, kundennummer, gesamtbetrag, anzahl_exemplare,
 			 bestaetigungs_token_hash, token_gueltig_bis, idempotenz_schluessel, mittel)
 		VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''),
-		        CASE WHEN $7 = '' THEN NULL ELSE now() + make_interval(days => $8) END,
+		        CASE WHEN $7 = '' THEN NULL ELSE $8::timestamptz END,
 		        $9, $10)
 		ON CONFLICT (idempotenz_schluessel) WHERE idempotenz_schluessel IS NOT NULL DO NOTHING
 		RETURNING id, token_gueltig_bis`,
 		k.LieferantID, k.LieferantName, k.LieferantEmail, k.Kundennummer,
-		k.Gesamtbetrag, k.Menge, k.TokenHash, k.LinkTage,
+		k.Gesamtbetrag, k.Menge, k.TokenHash, k.LinkGueltigBis,
 		k.IdempotenzSchluessel, k.Mittel,
 	).Scan(&id, &linkGueltigBis)
 	return id, linkGueltigBis, err

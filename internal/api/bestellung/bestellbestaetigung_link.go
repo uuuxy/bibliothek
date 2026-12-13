@@ -9,6 +9,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/pkg/bestelllink"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 
@@ -81,8 +82,8 @@ func (t *Tueren) erneuereBestaetigungsToken(ctx context.Context, bestellungID st
 	if err != nil {
 		return "", time.Time{}, err
 	}
-	gueltigBis, err = repository.ErneuereBestaetigungsToken(ctx, t.DB.Pool, bestellungID, hash, service.LadeBestelllinkTage(ctx, t.DB.Pool))
-	if err != nil {
+	gueltigBis = bestelllink.GueltigBis(schulzeit.Jetzt(), service.LadeBestelllinkTage(ctx, t.DB.Pool))
+	if err := repository.ErneuereBestaetigungsToken(ctx, t.DB.Pool, bestellungID, hash, gueltigBis); err != nil {
 		return "", time.Time{}, err
 	}
 	return token, gueltigBis, nil
