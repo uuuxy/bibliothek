@@ -513,9 +513,10 @@ was dort fehlt:
 
 - In der Stufe Name + Geburtsdatum ist das Datum in jeder Zeile Pflicht; fehlt es, bricht der
   Import ab, statt still zu überspringen. Bestandsschüler ohne Geburtsdatum gleicht er über den
-  Namen ab; was offen bleibt, meldet die Vorschau als „nicht abgleichbar“. Im ID-Modus übernimmt
-  der Import Bestandsschüler ohne ID (Handanlage und Altsoftware-Übernahme, `lusd_id='altsoftware:…'`) über
-  Name und Geburtsdatum, statt sie zu verdoppeln.
+  Namen ab: Trägt ihn keine Zeile oder nur eine jenseits eines Klassensprungs, wird der Schüler
+  Ehemaliger; eine Handanlage und wer über den Namen allein nicht zu entscheiden ist, bleiben stehen
+  („nicht abgleichbar“). Im ID-Modus übernimmt der Import Bestandsschüler ohne ID (Handanlage und
+  Altsoftware-Übernahme, `lusd_id='altsoftware:…'`) über Name und Geburtsdatum, statt sie zu verdoppeln.
   Die Marke ist keine LUSD-ID: Akte, Suche und Auskunft zeigen sie nicht, die Akte lässt die
   richtige nachtragen, und beim Zusammenführen geht eine LUSD-ID vor (`repository.sqlLUSDID`).
   Blätter ohne Kopfzeile (Deckblatt) überspringt er, die Spaltenfolge darf je Blatt abweichen.
