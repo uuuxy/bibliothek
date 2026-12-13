@@ -213,7 +213,7 @@ func LadeLadenhueter(ctx context.Context, db Datenbank, typFilter string, limit 
 	q := fmt.Sprintf(`
 		SELECT t.id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''), coalesce(t.cover_url, ''),
 		       coalesce(t.subject, ''), coalesce(t.signatur, ''), coalesce(t.erscheinungsjahr, 0),
-		       MAX(a.ausgeliehen_am) AS last_loan
+		       `+sqlLetzteAusleihe+` AS last_loan
 		FROM buecher_titel t
 		LEFT JOIN buecher_exemplare e ON t.id = e.titel_id
 		LEFT JOIN ausleihen a ON e.id = a.exemplar_id
@@ -221,8 +221,8 @@ func LadeLadenhueter(ctx context.Context, db Datenbank, typFilter string, limit 
 		GROUP BY t.id, t.titel, t.autor, t.isbn, t.cover_url, t.subject, t.signatur, t.erscheinungsjahr
 		HAVING count(e.id) FILTER (WHERE %s) > 0
 		   AND NOT coalesce(bool_or(a.id IS NOT NULL AND a.rueckgabe_am IS NULL), false)
-		   AND (MAX(a.ausgeliehen_am) < NOW() - INTERVAL '2 years'
-		        OR (MAX(a.ausgeliehen_am) IS NULL AND MIN(e.zugang_am) < %s - INTERVAL '2 years'))
+		   AND (`+sqlLetzteAusleihe+` < NOW() - INTERVAL '2 years'
+		        OR (`+sqlLetzteAusleihe+` IS NULL AND MIN(e.zugang_am) < %s - INTERVAL '2 years'))
 		ORDER BY last_loan ASC NULLS FIRST, MIN(e.zugang_am) ASC, t.titel COLLATE deutsch ASC, t.id
 		LIMIT %d
 	`, typFilter, SQLExemplarImBestand, schulzeit.SQLHeute, limit)

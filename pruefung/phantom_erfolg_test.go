@@ -189,6 +189,9 @@ var phantomBestand = map[string]int{
 	// Zeilen heißt, kein Lauf führt es als Verlust. Ob das Exemplar da ist, prüft das UPDATE davor
 	// (HoleExemplarZurueck, AendereExemplarStatus).
 	"internal/repository/inventur_verluste.go:trageFundEin": 1,
+	// Sperre der Titel vor dem endgültigen Löschen ihrer Verluste. Die Anweisung sperrt und schreibt
+	// nicht; null Zeilen heißt, die genannten Exemplare gibt es nicht mehr, und gelöscht wird dann keines.
+	"internal/repository/inventur_verluste.go:sperreTitelDerExemplare": 1,
 	// Der Abschluss einer Inventur: die Sperre der erwarteten, nicht erfassten Exemplare (kein
 	// Schreibvorgang) und das Ende des Laufs, dessen Zeile SperreLaufFuerAbschluss davor sperrt.
 	"internal/repository/inventurlauf_abschluss.go:SchliesseLaufAb": 2,

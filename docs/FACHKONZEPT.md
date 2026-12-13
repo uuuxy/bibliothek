@@ -712,10 +712,11 @@ Warnübersicht für Schäden und Mahnungen und einen Export der Statistik gibt e
 Zwei Listen (Abfragen in `internal/repository/statistik.go`): **Renner** sind die
 meistausgeliehenen Titel des gewählten Zeitraums; **Ladenhüter** sind Titel, die seit mehr als zwei
 Jahren nicht mehr ausgeliehen wurden — oder nie, wenn ihr erstes Exemplar vor mehr als zwei Jahren
-ins Haus kam (`zugang_am`). Nie ausgeliehene stehen vorn, nach dem Zugang. Gezählt werden die
-Ausleihen der Exemplare, die das Programm führt, auch der ausgesonderten. Mit einem endgültig
-gelöschten Exemplar verschwinden seine Ausleihen, und zu einem schon in Altsoftware ausgesonderten gibt es
-keine: Bleibt vom Titel nur ein jüngeres Exemplar, steht er als nie ausgeliehen da. Ein Titel ohne
+ins Haus kam (`zugang_am`). Nie ausgeliehene stehen vorn, nach dem Zugang. Es zählen die Ausleihen
+aller Exemplare, auch der ausgesonderten. Mit einem endgültig gelöschten Exemplar verschwinden seine
+Ausleihen; den Tag der letzten behält der Titel (`letzte_ausleihe_geloeschter`, Migration 203). Keine
+Angabe gibt es zu einem schon in Altsoftware ausgesonderten Exemplar und zu einem vor dieser Migration
+gelöschten: Bleibt vom Titel nur ein jüngeres Exemplar, steht er als nie ausgeliehen da. Ein Titel ohne
 Exemplar im Bestand ist schon ausgesondert, einer mit offener Ausleihe in Gebrauch (Mehrjahresband);
 beide stehen nicht unter den Ladenhütern. Das `?limit=`-Argument ist serverseitig gedeckelt. Beide Listen
 enthalten keine Schülerdaten — sie zählen Ausleihen, nicht Ausleiher (siehe PII_MATRIX).

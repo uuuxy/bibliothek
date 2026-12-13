@@ -538,6 +538,9 @@ CREATE TABLE buecher_titel (
     -- Ersatzbetrag von 0,00 € in einem Bescheid an Eltern.
     listenpreis DECIMAL(10, 2) CONSTRAINT chk_listenpreis_nonneg
         CHECK (listenpreis IS NULL OR listenpreis >= 0),
+    -- Migration 203: die jüngste Ausleihe der endgültig gelöschten Exemplare. Ihre Ausleihen fallen mit
+    -- ihnen, und ohne diesen Tag hieße der Titel „nie ausgeliehen" (repository.sqlLetzteAusleihe).
+    letzte_ausleihe_geloeschter TIMESTAMP WITH TIME ZONE,
     erstellt_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     aktualisiert_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     
@@ -2058,7 +2061,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('199_mitarbeiter_ohne_portal.sql'),
 ('200_zustaendig_je_konto.sql'),
 ('201_frist_bis_tagesende.sql'),
-('202_inventur_bezeichnung_ohne_grenze.sql')
+('202_inventur_bezeichnung_ohne_grenze.sql'),
+('203_letzte_ausleihe_geloeschter.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

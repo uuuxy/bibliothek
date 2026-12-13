@@ -134,7 +134,7 @@ func TestTitelListe(t *testing.T) {
 					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "standort", "anzahl"}).
 						AddRow("b1", "Lehrerschrank", 2))
 				// Die letzte Ausleihe je Titel (repository.ladeAusleihstandDerTitel).
-				m.ExpectQuery("(?s)SELECT e.titel_id::text,.*letzte_ausleihe").
+				m.ExpectQuery("(?s)SELECT t.id::text,.*letzte_ausleihe").
 					WithArgs([]string{"b1"}).
 					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "letzte_ausleihe", "aeltester_zugang"}).
 						AddRow("b1", &letzteAusleihe, nil))

@@ -105,8 +105,8 @@
 		{/if}
 	</td>
 
-	<!-- „Nie“ ist eine Auskunft. Ohne Exemplar im Bestand gibt es sie nicht: Mit einem gelöschten
-	     Exemplar sind auch seine Ausleihen gelöscht. -->
+	<!-- „Nie“ ist eine Auskunft über die Exemplare im Bestand. Ein Titel ohne eines hatte entweder nie
+	     eines, oder es ist gelöscht, und von vor Migration 203 gelöschten kennt niemand den Tag. -->
 	<td class="text-right tabular-nums">
 		{#if titel.letzteAusleihe}
 			{formatDatum(titel.letzteAusleihe)}

@@ -62,6 +62,12 @@ const (
 // als `e` joinen (Katalogliste, Klassenbücher) statt je Titel zu zählen.
 const sqlFilterImZulauf = `COUNT(e.id) FILTER (WHERE e.ist_ausgesondert = false AND e.bestellstatus IS NOT NULL)`
 
+// sqlLetzteAusleihe ist die jüngste Ausleihe eines Titels, NULL für einen nie ausgeliehenen: über seine
+// Exemplare im Bestand und die ausgesonderten, dazu über die endgültig gelöschten, deren Ausleihen mit
+// ihnen gefallen sind (LoescheVerlusteEndgueltig). Einzusetzen in eine Abfrage, die den Titel als `t` und
+// die Ausleihen seiner Exemplare als `a` bindet und nach t.id gruppiert.
+const sqlLetzteAusleihe = `greatest(max(a.ausgeliehen_am), t.letzte_ausleihe_geloeschter)`
+
 // sqlTitelHatExemplar sagt, ob ein Titel überhaupt ein Exemplar hat, das nicht ausgesondert
 // ist: im Regal, verliehen oder im Zulauf. Ein Titel ohne ein solches Exemplar erscheint in
 // keinem Katalog. Der Zulauf zählt als vorhanden: Die Bücher kommen, und wer die Bestellung
