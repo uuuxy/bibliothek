@@ -1066,8 +1066,10 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   die 500 häufigsten, beim Tippen die Treffer über alle Wörter). Buchformular und Bestellkorb schreiben
   über einen Pfad, `repository.SetzeSchlagworte`: Leerraum wird zusammengezogen, Doppelte fallen,
   höchstens 300 Wörter je Titel (Altsoftware führt bis zu 282) und 80 Zeichen je Wort, das Eingabefeld
-  sperrt an denselben Grenzen (`ui/ChipFeld`, `internal/repository/schlagworte_grenzen_zwilling_test.go`);
-  eine vorhandene Schreibweise gewinnt, denn die Identität eines Worts ist seine Kleinschreibung
+  sperrt an denselben Grenzen (`ui/ChipFeld`, `internal/repository/schlagworte_grenzen_zwilling_test.go`).
+  Gehen zwei Titel ineinander auf, können es mehr als 300 sein: Keins fällt weg, und die Liste lässt sich
+  danach kürzen, aber nicht verlängern.
+  Eine vorhandene Schreibweise gewinnt, denn die Identität eines Worts ist seine Kleinschreibung
   (eindeutiger Index auf `lower(wort)`).
   - **Pflege** im Reiter _Schlagworte_ (`edit_keywords`): Gesucht wird am Server über Wörter
     und Verweise, höchstens 200 Zeilen je Antwort mit der Zahl der Treffer (Altsoftware bringt tausende Wörter mit).

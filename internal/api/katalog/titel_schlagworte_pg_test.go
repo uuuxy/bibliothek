@@ -15,6 +15,8 @@ import (
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/testdaten"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Die Tür des Bestellkorbs für Schlagworte (Migration 138): GET liest die vorhandenen,
@@ -90,6 +92,13 @@ func TestTitelSchlagworte_TuerDesBestellkorbs(t *testing.T) {
 		t.Errorf("zu viele: %d %s, erwartet 400 mit der Grenze im Text", code, text)
 	}
 
+	// Dieselbe Liste an einem Titel, der nach dem Zusammenführen noch eins mehr trägt, kürzt ihn.
+	code, antwort, text = aufruf(http.MethodPut, legeUebervollenTitelAn(t, pool), `{"schlagworte":[`+strings.Join(zuViele, ",")+`]}`)
+	if code != http.StatusOK || len(antwort.Schlagworte) != len(zuViele) {
+		t.Errorf("eins weniger am übervollen Titel: %d mit %d Wörtern, erwartet 200 mit %d: %s",
+			code, len(antwort.Schlagworte), len(zuViele), text)
+	}
+
 	if code, antwort, text := aufruf(http.MethodPut, id, `{"schlagworte":[]}`); code != http.StatusOK || len(antwort.Schlagworte) != 0 {
 		t.Errorf("leere Liste: %d %q %s, erwartet 200 und []", code, antwort.Schlagworte, text)
 	}
@@ -103,6 +112,22 @@ func TestTitelSchlagworte_TuerDesBestellkorbs(t *testing.T) {
 			t.Errorf("%s ohne UUID: %d, erwartet 400: %s", methode, code, text)
 		}
 	}
+}
+
+// legeUebervollenTitelAn legt einen Titel mit zwei Schlagworten über der Grenze an („Wort 0“, „Wort 1“ …), wie
+// ihn das Zusammenführen zweier Titel hinterlässt.
+func legeUebervollenTitelAn(t *testing.T, pool *pgxpool.Pool) string {
+	t.Helper()
+	id := testdaten.LegeTitelAn(t, pool, "Pflanzen und Tiere")
+	if _, err := pool.Exec(context.Background(), `
+		WITH neu AS (
+			INSERT INTO schlagworte (wort) SELECT 'Wort ' || g FROM generate_series(0, $2::int - 1) g
+			ON CONFLICT (lower(wort)) DO UPDATE SET wort = excluded.wort RETURNING id)
+		INSERT INTO titel_schlagworte (titel_id, schlagwort_id) SELECT $1, id FROM neu`,
+		id, repository.SchlagworteJeTitelMax+2); err != nil {
+		t.Fatalf("Titel mit zu vielen Schlagworten: %v", err)
+	}
+	return id
 }
 
 func TestSchlagwortVorschlaege_AusDemBestand(t *testing.T) {
