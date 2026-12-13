@@ -12,7 +12,8 @@
 import {
 	beginneBerichteVorn,
 	beginneKatalogVorn,
-	beginneSystematikVorn
+	beginneSystematikVorn,
+	vergissGesuchtes
 } from '../../inventur/lib/store.svelte.js';
 import { vergissTitelListen } from '../../inventur/lib/titelListe.svelte.js';
 import { abholfachStore } from './abholfach.svelte.js';
@@ -73,8 +74,8 @@ export function thekeLeeren() {
 /**
  * Beim Abmelden auch, was der Inaktivitäts-Wächter stehen lässt, weil hinter ihm dieselbe Person
  * weiterarbeitet. Diese Speicher überleben das Abmelden wie die der Theke: Mahnliste und Bescheide
- * nennen Namen, im Medienkatalog stünde der Nächste im Reiter und vor den Kreuzen des Vorigen, unter
- * „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf dessen Reiter.
+ * nennen Namen, im Medienkatalog stünde der Nächste im Reiter, vor den Kreuzen und im Suchwort des
+ * Vorigen, unter „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf dessen Reiter.
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
@@ -90,6 +91,7 @@ export function leereBeimAbmelden() {
 	// Die Warteschlange ohne Netz bleibt für die nächste Anmeldung liegen; ihre laufende Runde endet.
 	offlineSync.beendeRunde();
 	beginneKatalogVorn();
+	vergissGesuchtes();
 	beginneSystematikVorn();
 	beginneBerichteVorn();
 	// Die Titelliste des Medienkatalogs lädt das nächste Konto selbst, mit seinen Rechten.

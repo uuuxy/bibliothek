@@ -32,6 +32,24 @@ export function beginneKatalogVorn() {
 	leereAuswahl();
 }
 
+/** Suchwort, Sicht und geöffneter Titel der Titel-Verwaltung; sie bleiben bis zum Abmelden. */
+export function vergissGesuchtes() {
+	appState.searchQuery = '';
+	appState.bestandsAnsicht = 'mit';
+	appState.selectedBook = null;
+	appState.activeBookId = null;
+	appState.bookToEdit = null;
+}
+
+/**
+ * Nach dem Löschen und Zusammenführen: Die Akte nimmt ihren Kopf vom zuletzt geöffneten Titel und
+ * zeigte über „Zurück“ sonst ein Buch, das es nicht mehr gibt.
+ * @param {string[]} ids
+ */
+export function vergissTitel(ids) {
+	if (ids.includes(appState.selectedBook?.id)) appState.selectedBook = null;
+}
+
 /** Dasselbe für „Systematik & Schlagworte“. */
 export function beginneSystematikVorn() {
 	appState.systematikReiter = 'signaturen';

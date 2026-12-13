@@ -79,8 +79,11 @@ describe('Theken-Übergabe', () => {
 		appState.berichteReiter = 'statistiken';
 		appState.statistikAuswahl.medientyp = 'lmf';
 		schalteAuswahlUm(buch, 'Wetter');
+		const offen = { searchQuery: 'Wetter', bestandsAnsicht: 'ohne', activeBookId: 'b1' };
+		Object.assign(appState, offen, { selectedBook: buch, bookToEdit: buch });
 
 		leerlaufSperre.thekeLeeren();
+		expect(appState).toMatchObject({ ...offen, selectedBook: buch, bookToEdit: buch });
 		expect(namen()).toHaveLength(3);
 		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
 		expect(titel.buecher).toHaveLength(1);
@@ -100,6 +103,13 @@ describe('Theken-Übergabe', () => {
 			''
 		]);
 		expect(istGewaehlt(buch)).toBe(false);
+		expect(appState).toMatchObject({
+			searchQuery: '',
+			bestandsAnsicht: 'mit',
+			activeBookId: null,
+			selectedBook: null,
+			bookToEdit: null
+		});
 	});
 
 	// Beide liegen in App.svelte außerhalb der Anwendung. Über „Abmelden“ am Sperrbildschirm stünde die

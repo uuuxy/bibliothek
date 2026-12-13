@@ -14,6 +14,7 @@ vi.mock('../../../../lib/stores/bestaetigung.svelte.js', () => ({
 vi.mock('../../../../lib/stores/authStore.svelte.js', () => ({ authStore: { currentUser: null } }));
 vi.mock('$lib/store.svelte.js', () => ({
 	appState: { bestandsAnsicht: 'mit', bookToEdit: null, selectedBook: null },
+	vergissTitel: vi.fn(),
 	melde: vi.fn()
 }));
 

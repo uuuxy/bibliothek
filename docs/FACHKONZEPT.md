@@ -1448,7 +1448,8 @@ nach `sperre_minuten` (Vorgabe 15) erscheint der Sperrbildschirm — die Anwendu
 mehr im DOM; entsperrt wird mit dem Passwort, nicht mit Maus oder Tastatur. Beides ist
 Datenschutz an einer Theke, an der Schüler mitlesen können (Kategorie Datenschutz & Sitzung).
 Das Abmelden leert die Theke ebenso, dazu die Mahnliste und die Bescheide; eine offene Rückfrage gilt
-als nicht beantwortet, die letzte Meldung geht, und der Medienkatalog beginnt vorn und ohne Kreuze.
+als nicht beantwortet, die letzte Meldung geht, und der Medienkatalog beginnt vorn, ohne Kreuze,
+Suchwort und den zuletzt geöffneten Titel.
 Das nächste Konto beginnt auf seinem ersten Bildschirm wie nach dem Laden der Seite, nicht auf dem
 des vorigen, auf welchem Weg auch immer abgemeldet wurde. Kommt die Antwort auf einen Scan oder eine Suche erst danach an, öffnet sie keine
 Akte, keine Rückfrage und keine Trefferliste mehr; was der Server gebucht hat, bleibt gebucht, und ein

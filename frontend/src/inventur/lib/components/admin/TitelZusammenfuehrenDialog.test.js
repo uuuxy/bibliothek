@@ -12,6 +12,7 @@ vi.mock('../../../../lib/stores/snackbars.svelte.js', () => ({
 
 import { apiFetch, apiClient } from '../../../../lib/apiFetch.js';
 import { snackbars } from '../../../../lib/stores/snackbars.svelte.js';
+import { appState } from '$lib/store.svelte.js';
 import TitelZusammenfuehrenDialog from './TitelZusammenfuehrenDialog.svelte';
 
 // „Mit anderem Titel zusammenführen": suchen, antippen, eine Zeile Vorschau des Servers,
@@ -185,6 +186,20 @@ describe('TitelZusammenfuehrenDialog', () => {
 	});
 
 	// Zwei ISBN sind zwei Ausgaben; der Server lehnt ab, und der Dialog sagt warum.
+	// Über „Zurück“ nähme die Akte ihren Kopf sonst von dem Titel, der in dem anderen aufgegangen ist.
+	it('vergisst den geöffneten Titel, wenn er nicht bleibt', async () => {
+		server();
+		appState.selectedBook = dieser;
+		vi.mocked(apiClient.post).mockResolvedValue(
+			antwort(200, { titel_id: 'klein', titel: anderer.title, exemplare_danach: 59 })
+		);
+		const { screen } = await bisZurVorschau();
+		await fireEvent.click(screen.getByRole('button', { name: 'Zusammenführen' }));
+		await vi.advanceTimersByTimeAsync(0);
+		expect(snackbars.addToast).toHaveBeenCalledWith(expect.any(String), 'success');
+		expect(appState.selectedBook).toBeNull();
+	});
+
 	it('zeigt die Ablehnung des Servers und lässt „Zusammenführen" gesperrt', async () => {
 		server(antwort(409, { error: 'Beide Titel tragen eine ISBN, sind also zwei Ausgaben.' }));
 		const { screen } = await bisZurVorschau();

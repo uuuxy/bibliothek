@@ -9,6 +9,7 @@ vi.mock('../../stores/bestaetigung.svelte.js', () => ({ loeschenMitGrund: vi.fn(
 
 import { apiFetch } from '../../apiFetch.js';
 import { loeschenMitGrund } from '../../stores/bestaetigung.svelte.js';
+import { appState } from '../../../inventur/lib/store.svelte.js';
 import { baueLoeschfrage, loescheTitelMitRueckfrage, meldungZumErgebnis } from './titelLoeschen.js';
 
 /** @param {number} status @param {any} koerper */
@@ -195,6 +196,22 @@ describe('loescheTitelMitRueckfrage', () => {
 				body: JSON.stringify({ ids: ['t-1'], grund: 'VERLUST', verliehene: ['ex-1', 'ex-2'] })
 			})
 		);
+	});
+
+	// Die Akte nimmt ihren Kopf vom Titel, der zuletzt geöffnet war. Über „Zurück“ stünde dort sonst
+	// das gelöschte Buch statt „nicht gefunden“.
+	it.each([
+		[{ geloescht: ['t-1'], geblieben: [] }, null],
+		[{ geloescht: [], geblieben: ['t-1'] }, 't-1'],
+		[{ geloescht: ['t-9'], geblieben: [] }, 't-1']
+	])('vergisst den geöffneten Titel nur, wenn er weg ist: %j', async (ergebnis, bleibt) => {
+		appState.selectedBook = { id: 't-1', title: 'X' };
+		vi.mocked(apiFetch)
+			.mockResolvedValueOnce(antwort(200, folgen))
+			.mockResolvedValueOnce(antwort(200, ergebnis));
+		vi.mocked(loeschenMitGrund).mockResolvedValue({ grund: 'AUSSORTIERT', zusatz: false });
+		await loescheTitelMitRueckfrage(['t-1'], 'X');
+		expect(appState.selectedBook?.id ?? null).toBe(bleibt);
 	});
 
 	it('nennt die Meldung des Servers', async () => {
