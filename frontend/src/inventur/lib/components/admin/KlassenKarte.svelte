@@ -71,8 +71,8 @@
 			<span class={zeilenTitel}>{group.className}</span>
 		</button>
 
-		<!-- Ohne edit_books bleibt die Karte lesbar und verliert nur die Aktionen. Der
-		     Server entscheidet ohnehin (POST/DELETE hängen an edit_books) — hier geht
+		<!-- Ohne edit_class_sets bleibt die Karte lesbar und verliert nur die Aktionen. Der
+		     Server entscheidet ohnehin (POST/DELETE hängen an edit_class_sets) — hier geht
 		     es darum, niemandem einen Knopf anzubieten, der im 403 endet. -->
 		{#if darfPflegen}
 			<!-- Symbolknöpfe mit Sprechblase wie in den Zeilen von Gmail und Drive; 16 px Abstand,

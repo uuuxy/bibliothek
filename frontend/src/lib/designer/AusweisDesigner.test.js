@@ -131,7 +131,7 @@ describe('AusweisDesigner: Auto-Save nur nach einer Änderung', () => {
 	});
 });
 
-describe('AusweisDesigner: ohne das Recht „Schule und Ausleihregeln einstellen“', () => {
+describe('AusweisDesigner: ohne das Recht „Ausweis-Design bearbeiten“', () => {
 	beforeEach(() => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['view_students'] };
 	});
@@ -168,16 +168,14 @@ describe('AusweisDesigner: ohne das Recht „Schule und Ausleihregeln einstellen
 
 		expect(knopf(/Testdruck/).disabled).toBe(false);
 		expect(knopf(/Rückseite/).disabled).toBe(false);
-		expect(
-			screen.getByText(/Ändern braucht das Recht „Schule und Ausleihregeln einstellen“/)
-		).toBeTruthy();
+		expect(screen.getByText(/Ändern braucht das Recht „Ausweis-Design bearbeiten“/)).toBeTruthy();
 		expect(leinwandTraege()).toBe(true);
 	});
 
 	it('zeigt dieselbe Bedienung ungesperrt, sobald das Recht da ist', async () => {
 		authStore.currentUser = {
 			rolle: 'leitung',
-			permissions: ['view_students', 'manage_school_settings']
+			permissions: ['view_students', 'edit_card_layout']
 		};
 		const screen = render(AusweisDesigner);
 		await stillhalten();
@@ -188,11 +186,14 @@ describe('AusweisDesigner: ohne das Recht „Schule und Ausleihregeln einstellen
 		expect(leinwandTraege()).toBe(false);
 	});
 
-	// Das Ausweis-Design gehört zur Schule, nicht zur Technik (PUT /api/ausweis-layout).
-	it('bleibt mit „Technik einstellen“ allein gesperrt', async () => {
+	// Das Ausweis-Design hat sein eigenes Recht (PUT /api/ausweis-layout).
+	it.each([
+		['Technik einstellen', 'manage_settings'],
+		['Schule und Ausleihregeln einstellen', 'manage_school_settings']
+	])('bleibt mit „%s“ allein gesperrt', async (_name, recht) => {
 		authStore.currentUser = {
 			rolle: 'mitarbeiter',
-			permissions: ['view_students', 'manage_settings']
+			permissions: ['view_students', recht]
 		};
 		const screen = render(AusweisDesigner);
 		await stillhalten();

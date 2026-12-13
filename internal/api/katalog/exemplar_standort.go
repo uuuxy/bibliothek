@@ -22,7 +22,7 @@ type exemplarStandortAnfrage struct {
 // ExemplarStandortSetzen setzt den Standort markierter Exemplare. Die Buchakte ruft die Tür im
 // Reiter „Exemplare" über „Standort ändern".
 //
-// Recht edit_books wie Barcode, Status und Eigentum desselben Exemplars. Jede Änderung steht
+// Recht edit_copies wie Barcode, Status und Eigentum desselben Exemplars. Jede Änderung steht
 // mit altem und neuem Wert im Protokoll (repository.SetzeExemplarStandort).
 func (t *Tueren) ExemplarStandortSetzen() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {

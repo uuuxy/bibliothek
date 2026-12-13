@@ -8,7 +8,7 @@
 - Klassen nach Zweig filtern: Zeigt nur einen Zweig oder „Nur Oberstufe“.
 - Sortierung: „Aufsteigend 5–13“ oder „Absteigend 13–5“.
 - Klasse: Ein Klick zeigt ihre Bücher.
-- Buch: Ein Klick öffnet „Klasse & Bücher zuweisen“ für diese Klasse, wie der Stift. {edit_books}
+- Buch: Ein Klick öffnet „Klasse & Bücher zuweisen“ für diese Klasse, wie der Stift. {edit_class_sets}
 - Zahl am Buch: Zum Beispiel „2 von 3“: Von den 3 Büchern der Schule sind 2 verfügbar. Ein grüner Punkt: alle sind da.
 - aus Ausleihen: Dieses Buch steht von selbst da. Die Zahl dahinter sagt, wie viele Kinder der Klasse es gerade haben.
 ! Bei einer Klasse steht ein Buch, das niemand eingetragen hat: Es ist ein Lernmittel, und mehr als die Hälfte der Klasse hat es ausgeliehen, mindestens fünf Kinder. Unter dem Bild steht dann „aus Ausleihen“. Entfernen kannst du es nicht. Ist das nicht mehr so, etwa nach der Rückgabe, verschwindet es von selbst.
@@ -18,7 +18,7 @@
 * Was du selbst einträgst, bleibt beim Namen der Klasse, bis es jemand ändert.
 * „Auflagen in der Klasse“: Einige Kinder haben eine andere Auflage.
 * Für „aus Ausleihen“ zählen zusammengefasste Auflagen eines Buchs zusammen.
-## Klassensatz anlegen | Klassensätze › Klassensatz anlegen | view_books+edit_books
+## Klassensatz anlegen | Klassensätze › Klassensatz anlegen | view_books+edit_class_sets
 ~ Bücher einer Klasse zuweisen, Klassensatz
 @ klick klassensatz
 1. Klick auf „Klassensatz anlegen“.
@@ -28,7 +28,7 @@
 5. Klick auf „Speichern“.
 * Hat eine Klasse schon eingetragene Bücher, kommen die neuen dazu.
 * Zur Wahl stehen die Klassen der aktiven Schüler und die mit einer Buchliste. Neue Klassen kommen mit dem LUSD-Abgleich.
-## Klassensatz ändern oder löschen | Klassensätze › Klasse | view_books+edit_books
+## Klassensatz ändern oder löschen | Klassensätze › Klasse | view_books+edit_class_sets
 ~ Buchliste ändern, bearbeiten, Bücher verwalten, Stift, Buch herausnehmen, Buchliste löschen
 @ klick klassensatzaendern
 1. Klick auf ein Buch der Klasse oder rechts auf den Stift. Beides öffnet „Klasse & Bücher zuweisen“.

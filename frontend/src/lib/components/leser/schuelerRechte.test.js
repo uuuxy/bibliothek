@@ -58,9 +58,9 @@ describe('loeschenMitZugang', () => {
 	});
 });
 
-// Forderungen erledigen (bezahlt, storniert, Bescheid) hat ein eigenes Recht, getrennt vom
-// Bearbeiten der Stammdaten (POST /api/schadensfaelle/{id}/…, internal/api/routen_leser.go).
-// Die Gebühren-Karte der Akte fragt es; wer nur Adressen pflegt, sieht die Knöpfe nicht.
+// Forderungen erledigen (bezahlt, storniert) hat ein eigenes Recht, getrennt vom Bearbeiten der
+// Stammdaten (POST /api/schadensfaelle/{id}/…, internal/api/routen_leser.go), der Bescheid wieder
+// eines. Die Gebühren-Karte der Akte fragt beide; wer nur Adressen pflegt, sieht die Knöpfe nicht.
 describe('forderungen', () => {
 	it('folgt manage_claims, nicht edit_students', () => {
 		const nurBearbeiten = { rolle: 'mitarbeiter', permissions: ['view_students', 'edit_students'] };
@@ -71,6 +71,12 @@ describe('forderungen', () => {
 			permissions: ['view_students', 'manage_claims']
 		};
 		expect(schuelerRechte(mitForderungen).forderungen).toBe(true);
+		expect(schuelerRechte(mitForderungen).bescheidErstellen).toBe(false);
+	});
+
+	it('der Bescheid folgt issue_notices, nicht manage_claims', () => {
+		const rechte = schuelerRechte({ rolle: 'mitarbeiter', permissions: ['issue_notices'] });
+		expect([rechte.bescheidErstellen, rechte.forderungen]).toEqual([true, false]);
 	});
 });
 
@@ -85,5 +91,11 @@ describe('sperren und schadenMelden', () => {
 		expect(schuelerRechte(mitBeiden).sperren).toBe(true);
 		expect(schuelerRechte(mitBeiden).schadenMelden).toBe(true);
 		expect(schuelerRechte(mitBeiden).bearbeiten).toBe(false);
+		expect(schuelerRechte(mitBeiden).hinweisUebergehen).toBe(false);
+	});
+
+	it('einen Hinweis übergehen folgt override_warnings, nicht lock_students', () => {
+		const rechte = schuelerRechte({ rolle: 'helfer', permissions: ['override_warnings'] });
+		expect([rechte.hinweisUebergehen, rechte.sperren]).toEqual([true, false]);
 	});
 });

@@ -26,8 +26,8 @@
 		fehler = null;
 		try {
 			const res = await apiFetch('/api/admin/auditlog');
-			// Auch ein 403 mit der Meldung des Servers: Die Liste hängt am Recht „Benutzer & Rechte
-			// verwalten", nicht an der Rolle Administrator.
+			// Auch ein 403 mit der Meldung des Servers: Die Liste hängt am Recht „Verwaltungsprotokoll
+			// ansehen“, nicht an der Rolle Administrator.
 			if (!res.ok)
 				throw new Error(await leseApiFehler(res, 'Fehler beim Laden des Admin-Logbuchs'));
 			grenze = grenzeAus(res);

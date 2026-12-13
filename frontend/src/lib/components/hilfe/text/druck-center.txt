@@ -1,6 +1,6 @@
 # Druck-Center | druck-center | print
 > Etiketten für Bücher und Ausweise für Leser
-## Buch-Etiketten drucken | Druck-Center › Buch-Etiketten | view_books+edit_books
+## Buch-Etiketten drucken | Druck-Center › Buch-Etiketten | view_books+edit_copies
 ~ Barcode drucken, Etikett, Aufkleber, Rückenetikett
 @ klick etiketten
 1. Such den Titel, oder wähl „Aus Klasse laden“ und „Buch aus Klasse“.
@@ -11,7 +11,7 @@
 = Startposition auf dem A4-Bogen: Für angebrochene Bögen: auf welchem Feld der Druck beginnt.
 = Barcode-Ausgabe: Strichcode (Code 128) oder QR-Code.
 ! Bitte erlaube Popups, um das PDF zu öffnen: Der Browser hat das Fenster gesperrt. Erlaube es in der Adresszeile und klick noch einmal. Gedruckt ist nichts.
-## Fehlende Etiketten | Druck-Center › Fehlende Etiketten | edit_books
+## Fehlende Etiketten | Druck-Center › Fehlende Etiketten | edit_copies
 ~ Nachdruck, noch kein Etikett, offene Etiketten, Barcode fehlt, kein Barcode
 > Alle Exemplare ohne Etikett. Die Zahl steht am Reiter.
 @ karte fehlende
@@ -33,17 +33,17 @@
 * Einzelne Schüler druckt die Leserdatei.
 ## Ausweis-Design | Druck-Center › Ausweis-Design | view_students
 ~ Schülerausweis gestalten, Karte, Vorlage, Logo
-> Wie die Ausweiskarte aussieht. Gespeichert wird von selbst, für alle Arbeitsplätze. Ändern braucht das Recht „Schule und Ausleihregeln einstellen“.
+> Wie die Ausweiskarte aussieht. Gespeichert wird von selbst, für alle Arbeitsplätze. Ändern braucht das Recht „Ausweis-Design bearbeiten“.
 @ karte design
 - Vorderseite, Rückseite: Welche Seite du siehst.
-- Vorlage wählen …: Fertige Entwürfe. {manage_school_settings}
-- + Text, + Fläche, + Bild: Setzt ein neues Element auf die Karte. {manage_school_settings}
-- Ziehen: Verschiebt ein Element. An den Ecken ziehen ändert die Größe. {manage_school_settings}
-- Sichtbar auf der Vorderseite: Schaltet ein Element ein oder aus, zum Beispiel Adresse, Logo oder Passbild. {manage_school_settings}
-- Element löschen: Das Symbol am gewählten Element. {manage_school_settings}
+- Vorlage wählen …: Fertige Entwürfe. {edit_card_layout}
+- + Text, + Fläche, + Bild: Setzt ein neues Element auf die Karte. {edit_card_layout}
+- Ziehen: Verschiebt ein Element. An den Ecken ziehen ändert die Größe. {edit_card_layout}
+- Sichtbar auf der Vorderseite: Schaltet ein Element ein oder aus, zum Beispiel Adresse, Logo oder Passbild. {edit_card_layout}
+- Element löschen: Das Symbol am gewählten Element. {edit_card_layout}
 - Testdruck Vorderseite: Druckt eine Musterkarte. Beim Etikettenbogen heißt der Knopf „Muster-Etikett drucken“.
-- Standardwerte wiederherstellen: Setzt das Design zurück, nach einer Rückfrage. {manage_school_settings}
-- Erneut speichern: Wenn das Speichern nicht geklappt hat. {manage_school_settings}
+- Standardwerte wiederherstellen: Setzt das Design zurück, nach einer Rückfrage. {edit_card_layout}
+- Erneut speichern: Wenn das Speichern nicht geklappt hat. {edit_card_layout}
 = Kartendrucker, Etikettenbogen: Womit gedruckt wird. Beim Bogen dazu das Etikettenformat.
 = Barcode-Typ: Strichcode oder QR-Code.
 = Karten-Hintergrund: Die Farbe der Karte.

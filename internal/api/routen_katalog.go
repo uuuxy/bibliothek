@@ -8,7 +8,8 @@ import (
 
 func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *repository.KatalogAbfragen, protokollAbfragen *repository.ProtokollAbfragen) {
 	// ── Medienkatalog: Titelliste, Buchmaske, Import, Export, Cover, Klassensätze ──
-	// Lesend view_books, schreibend edit_books. Die Kennung des Titels steht als Platzhalter in
+	// Lesend view_books, die Angaben zum Titel edit_books; was an einzelnen Exemplaren, Geräten und
+	// Klassensätzen geschieht, hat je ein eigenes Recht (internal/db/rechte_vererbung.go). Die Kennung des Titels steht als Platzhalter in
 	// der Adresse statt in einer Sammelroute mit selbst zerlegtem Pfad: Nur einen Platzhalter
 	// sieht uuidPfadMiddleware in verlangeRecht, und eine falsche Kennung wird so 400 statt 500.
 	mux.Handle("GET /api/books", s.verlangeRecht("view_books")(s.katalog().TitelListe()))
@@ -21,19 +22,20 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	// Löschen eines einzelnen Titels delete_books verlangt, stünde die größere Handlung unter dem
 	// kleineren Recht.
 	mux.Handle("DELETE /api/books", s.verlangeRecht("delete_books")(s.katalog().MarkierteTitelLoeschen()))
-	// Listenimport und Export des ganzen Katalogs: ein eigenes Recht, weil sie viele Titel auf einmal
-	// anlegen oder hinausgeben.
+	// Listenimport und Export des ganzen Katalogs: je ein eigenes Recht. Der Import legt viele Titel
+	// auf einmal an, der Export gibt nur eine Datei hinaus; import_export_books heißt weiter so, weil
+	// der Schlüssel in jeder Anlage steht.
 	mux.Handle("POST /api/books/import", s.verlangeRecht("import_export_books")(s.katalog().ExcelImport()))
-	mux.Handle("GET /api/admin/books/export", s.verlangeRecht("import_export_books")(s.katalog().CSVExport()))
+	mux.Handle("GET /api/admin/books/export", s.verlangeRecht("export_books")(s.katalog().CSVExport()))
 	mux.Handle("POST /api/books/{id}/refresh-cover", s.verlangeRecht("edit_books")(s.katalog().CoverAktualisieren()))
 	mux.Handle("POST /api/books/{id}/cover-upload", s.verlangeRecht("edit_books")(s.katalog().CoverHochladen()))
 	mux.Handle("GET /api/admin/books/external-covers", s.verlangeRecht("edit_books")(s.katalog().FremdeCoverListe()))
 	mux.Handle("POST /api/admin/books/retry-covers", s.verlangeRecht("edit_books")(s.katalog().FremdeCoverNeuLaden()))
 	mux.Handle("GET /api/class-books", s.verlangeRecht("view_books")(s.katalog().Klassensaetze()))
-	mux.Handle("GET /api/admin/class-books", s.verlangeRecht("edit_books")(s.katalog().Klassensaetze()))
-	mux.Handle("POST /api/admin/class-books", s.verlangeRecht("edit_books")(s.katalog().KlassensaetzeAendern()))
-	mux.Handle("POST /api/admin/class-books/add", s.verlangeRecht("edit_books")(s.katalog().KlassensaetzeZuordnen()))
-	mux.Handle("DELETE /api/admin/class-books", s.verlangeRecht("edit_books")(s.katalog().KlassensatzGruppeLoeschen()))
+	mux.Handle("GET /api/admin/class-books", s.verlangeRecht("edit_class_sets")(s.katalog().Klassensaetze()))
+	mux.Handle("POST /api/admin/class-books", s.verlangeRecht("edit_class_sets")(s.katalog().KlassensaetzeAendern()))
+	mux.Handle("POST /api/admin/class-books/add", s.verlangeRecht("edit_class_sets")(s.katalog().KlassensaetzeZuordnen()))
+	mux.Handle("DELETE /api/admin/class-books", s.verlangeRecht("edit_class_sets")(s.katalog().KlassensatzGruppeLoeschen()))
 	// Lehrerportal: Das Kollegium sieht Bestand und Mengen der Lernmittel und die Zuordnung der
 	// Klassensätze hinter der Anmeldung, aber ohne view_books: Das Recht öffnete der Rolle auch den
 	// ganzen Medienkatalog im Menü. Die Antworten tragen nur Buch- und Zähldaten, keine Ausleih-
@@ -44,10 +46,10 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 
 	// ── Titel und Exemplare ──
 	mux.Handle("GET /api/buecher/titel/loeschfolgen", s.verlangeRecht("delete_books")(s.katalog().TitelLoeschfolgen()))
-	// Zwei Titel desselben Buchs zu einem: delete_books wie das Löschen, denn danach gibt es einen
-	// der beiden nicht mehr. Die Vorschau läuft durch denselben Weg und nimmt ihn am Ende zurück.
-	mux.Handle("GET /api/buecher/titel/{id}/zusammenfuehren", s.verlangeRecht("delete_books")(s.katalog().TitelZusammenfuehrungVorschau()))
-	mux.Handle("POST /api/buecher/titel/{id}/zusammenfuehren", s.verlangeRecht("delete_books")(s.katalog().FuehreTitelZusammen()))
+	// Zwei Titel desselben Buchs zu einem: ein eigenes Recht neben dem Löschen. Beides nimmt einen
+	// Titel weg, hier bleiben aber Exemplare, Ausleihen und Vormerkungen am anderen. Die Vorschau läuft durch denselben Weg und nimmt ihn am Ende zurück.
+	mux.Handle("GET /api/buecher/titel/{id}/zusammenfuehren", s.verlangeRecht("merge_books")(s.katalog().TitelZusammenfuehrungVorschau()))
+	mux.Handle("POST /api/buecher/titel/{id}/zusammenfuehren", s.verlangeRecht("merge_books")(s.katalog().FuehreTitelZusammen()))
 	// Die Signatur aus dem Bestellkorb korrigieren: create_orders, nicht edit_books, dasselbe
 	// Recht wie das Anlegen des Titels über /aus-isbn (internal/api/katalog/isbn_zu_titel.go).
 	mux.Handle("PUT /api/buecher/titel/{id}/signatur", s.verlangeRecht("create_orders")(s.katalog().TitelSignaturSetzen()))
@@ -90,32 +92,33 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("POST /api/print/labels", s.verlangeRecht("view_books")(s.druck().Etikettenbogen()))
 
 	// Nachdruck: Welche Exemplare haben noch kein Etikett, und Gegenbuchung nach dem Druck.
-	// edit_books statt view_books, weil die Gegenbuchung Bestandsdaten ändert.
-	mux.Handle("GET /api/exemplare/etiketten-offen", s.verlangeRecht("edit_books")(s.druck().EtikettenOffen()))
-	mux.Handle("GET /api/exemplare/etiketten-offen/anzahl", s.verlangeRecht("edit_books")(s.druck().EtikettenOffenAnzahl()))
-	mux.Handle("POST /api/exemplare/etiketten-gedruckt", s.verlangeRecht("edit_books")(s.druck().EtikettenGedrucktVermerken()))
+	// edit_copies statt view_books, weil die Gegenbuchung das Exemplar ändert.
+	mux.Handle("GET /api/exemplare/etiketten-offen", s.verlangeRecht("edit_copies")(s.druck().EtikettenOffen()))
+	mux.Handle("GET /api/exemplare/etiketten-offen/anzahl", s.verlangeRecht("edit_copies")(s.druck().EtikettenOffenAnzahl()))
+	mux.Handle("POST /api/exemplare/etiketten-gedruckt", s.verlangeRecht("edit_copies")(s.druck().EtikettenGedrucktVermerken()))
 	// Der Weg zurück nach einem Papierstau.
-	mux.Handle("POST /api/exemplare/etiketten-zuruecksetzen", s.verlangeRecht("edit_books")(s.druck().EtikettenZuruecksetzen()))
-	// Eigentum markierter Exemplare: edit_books wie Barcode und Status, Grund
+	mux.Handle("POST /api/exemplare/etiketten-zuruecksetzen", s.verlangeRecht("edit_copies")(s.druck().EtikettenZuruecksetzen()))
+	// Eigentum markierter Exemplare: edit_copies wie Barcode und Status, Grund
 	// Pflicht, jede Änderung im Protokoll.
-	mux.Handle("PUT /api/exemplare/eigentum", s.verlangeRecht("edit_books")(s.katalog().ExemplarEigentumSetzen()))
-	// Standort markierter Exemplare: edit_books wie das Eigentum daneben, jede Änderung
+	mux.Handle("PUT /api/exemplare/eigentum", s.verlangeRecht("edit_copies")(s.katalog().ExemplarEigentumSetzen()))
+	// Standort markierter Exemplare: edit_copies wie das Eigentum daneben, jede Änderung
 	// im Protokoll. Die Vorschläge liest nur der Dialog, der ändert.
-	mux.Handle("PUT /api/exemplare/standort", s.verlangeRecht("edit_books")(s.katalog().ExemplarStandortSetzen()))
-	mux.Handle("GET /api/exemplare/standorte", s.verlangeRecht("edit_books")(s.katalog().ExemplarStandorte()))
+	mux.Handle("PUT /api/exemplare/standort", s.verlangeRecht("edit_copies")(s.katalog().ExemplarStandortSetzen()))
+	mux.Handle("GET /api/exemplare/standorte", s.verlangeRecht("edit_copies")(s.katalog().ExemplarStandorte()))
 
-	// Das Abgangsbuch: welche Exemplare in einem Zeitraum aus dem Bestand gingen. view_books wie
-	// der übrige Blick auf den Bestand; es ist ein Nachweis, der nichts ändert.
-	mux.Handle("GET /api/bestand/abgangsbuch", s.verlangeRecht("view_books")(s.katalog().Abgangsbuch()))
-	mux.Handle("GET /api/bestand/abgangsbuch/pdf", s.verlangeRecht("view_books")(s.katalog().AbgangsbuchPDF()))
-	mux.Handle("GET /api/bestand/zugangsbuch", s.verlangeRecht("view_books")(s.katalog().Zugangsbuch()))
-	mux.Handle("GET /api/bestand/zugangsbuch/pdf", s.verlangeRecht("view_books")(s.katalog().ZugangsbuchPDF()))
+	// Abgangs- und Zugangsbuch: welche Exemplare in einem Zeitraum aus dem Bestand gingen oder
+	// hineinkamen. Ein eigenes Recht neben view_books: Die Nachweise nennen Lieferanten, Mittelherkunft
+	// und Abgangsgrund, und wer ein Buch sucht, braucht sie nicht.
+	mux.Handle("GET /api/bestand/abgangsbuch", s.verlangeRecht("view_stock_books")(s.katalog().Abgangsbuch()))
+	mux.Handle("GET /api/bestand/abgangsbuch/pdf", s.verlangeRecht("view_stock_books")(s.katalog().AbgangsbuchPDF()))
+	mux.Handle("GET /api/bestand/zugangsbuch", s.verlangeRecht("view_stock_books")(s.katalog().Zugangsbuch()))
+	mux.Handle("GET /api/bestand/zugangsbuch/pdf", s.verlangeRecht("view_stock_books")(s.katalog().ZugangsbuchPDF()))
 
-	mux.Handle("DELETE /api/buecher/exemplare/{id}", s.verlangeRecht("delete_books")(s.katalog().ExemplarAussondern(katalogAbfragen)))
+	mux.Handle("DELETE /api/buecher/exemplare/{id}", s.verlangeRecht("delete_copies")(s.katalog().ExemplarAussondern(katalogAbfragen)))
 
 	// Einzelne Felder eines Exemplars ändern
-	mux.Handle("PUT /api/buecher/exemplare/{id}/barcode", s.verlangeRecht("edit_books")(s.katalog().ExemplarBarcodeSetzen(katalogAbfragen)))
-	mux.Handle("PUT /api/buecher/exemplare/{id}/status", s.verlangeRecht("edit_books")(s.katalog().ExemplarStatusAendern(katalogAbfragen, repository.NewBescheidAbfragen(s.DB.Pool))))
+	mux.Handle("PUT /api/buecher/exemplare/{id}/barcode", s.verlangeRecht("edit_copies")(s.katalog().ExemplarBarcodeSetzen(katalogAbfragen)))
+	mux.Handle("PUT /api/buecher/exemplare/{id}/status", s.verlangeRecht("edit_copies")(s.katalog().ExemplarStatusAendern(katalogAbfragen, repository.NewBescheidAbfragen(s.DB.Pool))))
 
 	// ── Ausleihen ──
 	// Verlängern und Fristen setzen haben ein eigenes Recht (extend_loans), getrennt vom Pflegen
@@ -183,11 +186,12 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("GET /api/reservierungen/klassensatz/katalog", s.verlangeRecht("create_reservations")(s.portal().KollegiumKatalogSuche()))
 	mux.Handle("GET /api/reservierungen/klassensatz/katalog/filter", s.verlangeRecht("create_reservations")(s.portal().KollegiumKatalogFilter()))
 
-	// Geräte (ein Bereich im Medienkatalog): Geräte sind Bestand, Rechte wie für Bücher.
+	// Geräte (ein Bereich im Medienkatalog): Geräte sind Bestand, gelesen wird mit
+	// view_books. Anlegen und Ändern haben ein eigenes Recht: Geräte betreut oft jemand anderes.
 	geraeteAbfragen := repository.NewGeraeteAbfragen(s.DB.Pool)
 	mux.Handle("GET /api/geraete", s.verlangeRecht("view_books")(s.katalog().Geraete(geraeteAbfragen)))
-	mux.Handle("POST /api/geraete", s.verlangeRecht("edit_books")(s.katalog().GeraetAnlegen(geraeteAbfragen)))
-	mux.Handle("PUT /api/geraete/{id}", s.verlangeRecht("edit_books")(s.katalog().GeraetAendern(geraeteAbfragen)))
+	mux.Handle("POST /api/geraete", s.verlangeRecht("manage_devices")(s.katalog().GeraetAnlegen(geraeteAbfragen)))
+	mux.Handle("PUT /api/geraete/{id}", s.verlangeRecht("manage_devices")(s.katalog().GeraetAendern(geraeteAbfragen)))
 	// Abschließen schickt der Lehrkraft die Bereit-Mail; das eigene Recht trennt es vom Bestellen
 	// bei Händlern (create_orders), das die Bücherei nicht braucht.
 	mux.Handle("PUT /api/reservierungen/klassensatz/{id}/erledigen", s.verlangeRecht("handle_requests")(s.portal().KlassensatzReservierungErledigen()))
@@ -195,11 +199,11 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	// Anliegen der Lehrkräfte (Wunsch oder Meldung): Anlegen und die eigene Statusliste laufen
 	// wie die Reservierung eines Klassensatzes über create_reservations, das Recht des Kollegiums
 	// im Portal, nicht über view_students (siehe die Route der Klassensätze). Die Arbeitsliste, ihre
-	// Zahl und das Abhaken gehören der Bibliothek und hängen an handle_requests, wie Liste und
-	// Abschließen eines Klassensatzes.
+	// Zahl und das Abhaken gehören der Bibliothek und hängen an handle_reports, getrennt vom
+	// Bereitstellen der Klassensätze (handle_requests).
 	mux.Handle("POST /api/anliegen", s.verlangeRecht("create_reservations")(s.portal().AnliegenAnlegen()))
 	mux.Handle("GET /api/anliegen/eigene", s.verlangeRecht("create_reservations")(s.portal().EigeneAnliegen()))
-	mux.Handle("GET /api/anliegen/offen", s.verlangeRecht("handle_requests")(s.portal().OffeneAnliegen()))
-	mux.Handle("GET /api/anliegen/anzahl", s.verlangeRecht("handle_requests")(s.portal().OffeneAnliegenAnzahl()))
-	mux.Handle("PUT /api/anliegen/{id}/erledigen", s.verlangeRecht("handle_requests")(s.portal().AnliegenErledigen()))
+	mux.Handle("GET /api/anliegen/offen", s.verlangeRecht("handle_reports")(s.portal().OffeneAnliegen()))
+	mux.Handle("GET /api/anliegen/anzahl", s.verlangeRecht("handle_reports")(s.portal().OffeneAnliegenAnzahl()))
+	mux.Handle("PUT /api/anliegen/{id}/erledigen", s.verlangeRecht("handle_reports")(s.portal().AnliegenErledigen()))
 }

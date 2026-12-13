@@ -139,8 +139,8 @@ type dsgvoDaten struct {
 // dsgvoKontoRecht verlangt die Auskunft zusätzlich zum Recht der Route, sobald auf den Leser
 // ein Zugangskonto zeigt oder einmal gezeigt hat. Dann nennt sie das Konto, auch ein
 // gelöschtes, seine Einträge im Verwaltungsprotokoll und jeden Vorgang, den die Person selbst
-// bearbeitet hat, bei Verwaltungseingriffen mit IP-Adresse. Konten und dieses Protokoll zeigt
-// die Anwendung sonst nur mit manage_users (GET /api/benutzer, GET /api/admin/auditlog). Das
+// bearbeitet hat, bei Verwaltungseingriffen mit IP-Adresse. Konten zeigt die Anwendung sonst
+// nur mit manage_users (GET /api/benutzer), das Protokoll nur mit view_admin_log. Das
 // Recht der Route, disclose_student_data, hat ab Werk auch die Leitung, und es ist zum
 // Delegieren ans Sekretariat gedacht (internal/db/rechte_vorgabe.go, RechteOptional). Gate:
 // TestDSGVOAuskunft_KontoVerlangtKontenrecht.

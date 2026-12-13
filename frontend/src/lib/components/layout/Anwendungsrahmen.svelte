@@ -37,9 +37,9 @@
 	>
 		<!-- Systemzustand, der eine Handlung braucht, steht über dem Inhalt —
 		     nicht in der Navigation. Die neue Fassung sieht jeder; den Backup-Status alle, die
-		     ihn lesen dürfen (GET /api/admin/system/backup-status verlangt manage_settings). -->
+		     ihn lesen dürfen (GET /api/admin/system/backup-status verlangt view_system_status). -->
 		<NeueFassung />
-		{#if hatRecht(authStore.currentUser, 'manage_settings')}
+		{#if hatRecht(authStore.currentUser, 'view_system_status')}
 			<BackupHinweis />
 		{/if}
 		<Hauptbereich><Router /></Hauptbereich>

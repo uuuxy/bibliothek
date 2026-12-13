@@ -1,6 +1,6 @@
 <!-- @component TitelZusammenfuehren — der Knopf „Zusammenführen" in der Maske eines Titels; er
      öffnet TitelZusammenfuehrenDialog („Mit anderem Titel zusammenführen"). Die Maske zeigt ihn nur mit dem Recht
-     delete_books: Danach gibt es einen der beiden Titel nicht mehr, wie nach „Titel löschen".
+     merge_books: Danach gibt es einen der beiden Titel nicht mehr, und niemand trennt sie wieder.
      Der Dialog hängt nicht hier, sondern an der Wurzel der Maske: In der stehenden Spalte
      (sticky) läge er unter der Exemplarliste. -->
 <script>

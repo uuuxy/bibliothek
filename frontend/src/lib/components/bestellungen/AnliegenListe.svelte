@@ -22,9 +22,9 @@
 	import { erzeugeDruckAuswahl } from './druckAuswahl.svelte.js';
 	import ZettelLeiste from './ZettelLeiste.svelte';
 
-	// Die Tür verlangt handle_requests; ohne das Recht scheiterte der Klick mit 403. Wie in
+	// Die Tür verlangt handle_reports; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
-	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_requests'));
+	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_reports'));
 
 	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string }} Anliegen */
 

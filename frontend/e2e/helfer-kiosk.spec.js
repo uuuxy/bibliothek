@@ -130,8 +130,8 @@ test('Helfer: Ein Scan zeigt Name und Klasse ohne Ablehnung, und das Buch ist ge
 	expect(stoerungen).toEqual([]);
 });
 
-// Der Katalog ist für den Helfer zum Nachsehen da: Was der Server nur mit edit_books oder
-// delete_books annimmt, steht nicht da, und ein Titel öffnet sich zum Ansehen statt als Maske, deren
+// Der Katalog ist für den Helfer zum Nachsehen da: Was der Server nur mit einem Recht zum Pflegen
+// oder Löschen annimmt, steht nicht da, und ein Titel öffnet sich zum Ansehen statt als Maske, deren
 // „Speichern“ der Server ablehnt.
 test('Helfer: Die Titel-Verwaltung zeigt keine Aktion, ein Titel öffnet die Akte', async ({
 	page

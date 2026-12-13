@@ -14,12 +14,12 @@
 	import { bescheideStore } from '../../stores/bescheide.svelte.js';
 	import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
 	import { passtZurSuche } from '../../utils/suchnorm.js';
-	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import Button from '../ui/Button.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
+	import NameZurAkte from './NameZurAkte.svelte';
 	import { bescheidStatus } from './bescheidStatus.js';
 	import Icon from '../ui/Icon.svelte';
 	import { formatDatum as datum, formatEuro } from '../../utils/format.js';
@@ -28,11 +28,6 @@
 
 	/** @type {{ darfSchreiben: boolean, onBescheid: (schuelerId: string) => void }} */
 	let { darfSchreiben, onBescheid } = $props();
-
-	/** Öffnet die Akte auf „Gebühren & Schäden" — dort wird bezahlt und storniert. @param {string} id */
-	function oeffneAkte(id) {
-		uiStore.oeffneAkte(id, 'gebuehren');
-	}
 
 	/** @param {any} b */
 	function nachdruck(b) {
@@ -53,15 +48,15 @@
 	const zeilen = $derived(bescheideStore.zeilen.filter(passt));
 </script>
 
+<!-- Der Name führt auf „Gebühren & Schäden": Dort wird bezahlt und storniert. -->
 {#snippet schueler(id, name, klasse)}
-	<button
-		type="button"
-		onclick={() => oeffneAkte(id)}
-		class="text-on-surface text-left hover:underline cursor-pointer rounded text-body-large-emphasized"
-		aria-label="Akte von {name} öffnen"
-	>
-		{name || 'Angaben getilgt'}
-	</button>
+	<NameZurAkte
+		{id}
+		name={name || 'Angaben getilgt'}
+		etikett="Akte von {name} öffnen"
+		rolle="text-body-large-emphasized"
+		reiter="gebuehren"
+	/>
 	{#if klasse}
 		<span class="text-on-surface-variant"> · {klasse}</span>
 	{/if}

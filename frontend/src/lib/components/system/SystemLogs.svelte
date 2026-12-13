@@ -6,21 +6,14 @@
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import Reiter from '../ui/Reiter.svelte';
 	import { hatRecht } from '../../menue.js';
+	import { SYSTEM_LOGS_REITER } from './systemLogsReiter.js';
 
 	let wahl = $state('system');
-	// Das Verwaltungsprotokoll liest GET /api/admin/auditlog, und die Route verlangt
-	// manage_users — der Reiter folgt demselben Recht, nicht der Rolle.
-	const darfAdminLog = $derived(hatRecht(authStore.currentUser, 'manage_users'));
-	// Theken-Auskunft: GET /api/audit/tresen-auskunft verlangt audit_details.
-	const darfThekenAuskunft = $derived(hatRecht(authStore.currentUser, 'audit_details'));
-
-	const reiter = $derived([
-		{ id: 'system', label: 'Allgemeines Logbuch' },
-		...(darfAdminLog ? [{ id: 'admin', label: 'Verwaltungsprotokoll' }] : []),
-		...(darfThekenAuskunft ? [{ id: 'thekenauskunft', label: 'Theken-Auskunft' }] : [])
-	]);
+	const reiter = $derived(
+		SYSTEM_LOGS_REITER.filter((r) => hatRecht(authStore.currentUser, r.recht))
+	);
 	// Ein Reiter, der nicht dasteht, zeigt auch nichts: Das Recht kann beim Entsperren fehlen.
-	const aktiverReiter = $derived(reiter.some((r) => r.id === wahl) ? wahl : 'system');
+	const aktiverReiter = $derived(reiter.some((r) => r.id === wahl) ? wahl : (reiter[0]?.id ?? ''));
 </script>
 
 <Seitenrahmen>

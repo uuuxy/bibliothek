@@ -18,7 +18,7 @@ function seedUsers() {
     `);
 }
 
-test('Mitarbeiter: Admin-Endpoints (manage_settings/disclose_student_data) liefern 403, Admin-UI bleibt verborgen', async ({
+test('Mitarbeiter: Admin-Endpoints (view_system_status/disclose_student_data) liefern 403, Admin-UI bleibt verborgen', async ({
 	page
 }) => {
 	seedUsers();
@@ -49,7 +49,7 @@ test('Mitarbeiter: Admin-Endpoints (manage_settings/disclose_student_data) liefe
 	expect(kandidaten.status(), 'Zusammenführen-Kandidaten für Mitarbeiter').toBe(403);
 	expect(await kandidaten.text()).not.toContain(`Rbac-${suffix}`);
 
-	// Backup-Status verlangt manage_settings — Mitarbeiter haben es ab Werk nicht
+	// Backup-Status verlangt view_system_status — Mitarbeiter haben es ab Werk nicht
 	const backup = await page.request.get('/api/admin/system/backup-status');
 	expect(backup.status(), 'Backup-Status für Mitarbeiter').toBe(403);
 

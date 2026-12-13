@@ -104,8 +104,8 @@
 		</div>
 
 		<div class="border-outline-variant mt-auto border-t">
-			<!-- Backup-Wächter: dasselbe Recht wie seine Route (manage_settings) -->
-			{#if hatRecht(authStore.currentUser, 'manage_settings')}
+			<!-- Backup-Wächter: dasselbe Recht wie seine Route (view_system_status) -->
+			{#if hatRecht(authStore.currentUser, 'view_system_status')}
 				<BackupStatusBadge collapsed={schmal} />
 			{/if}
 

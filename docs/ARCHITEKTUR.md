@@ -93,9 +93,9 @@ verliert (Q2 vor Q4).
 
 | Rolle                              | Erwartung                                                         | Folge in der Architektur                                                                   |
 | ---------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Bibliotheksleitung                 | Überblick, Mahnwesen, Bestellung, Statistik; keine Systempflege   | Rolle `leitung` = Admin ohne `manage_users` und die Rechte der Einstellungen, abgeleitet (Migration 122)  |
+| Bibliotheksleitung                 | Überblick, Mahnwesen, Bestellung, Statistik; keine Systempflege   | Rolle `leitung` = Admin ohne die Rechte der Konten und der Einstellungen, abgeleitet (Migration 122)      |
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
-| Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Zwei Rechte (`perform_actions`, `view_books`); die Akte hängt an `view_students`           |
+| Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Drei Rechte (`perform_actions`, `view_books`, `view_stock_books`); die Akte hängt an `view_students` |
 | Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
 | Schüler und Eltern                 | Sehen, ob ein Buch da ist, ohne Konto                             | Öffentlicher Katalog und Monitor nur mit Titeldaten                                        |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
@@ -1613,7 +1613,7 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Designer; die Größe des Strichcodes rechnet eine Funktion für beide; Farbflächen sind Elemente `box`.
 - **Das Design liegt am Server** (`GET`/`PUT /api/ausweis-layout`) mit Name und Anschrift der Schule.
   Steht nur `schule` in der Antwort, ist noch keines gespeichert; ein gescheitertes Lesen beantwortet
-  der Server deshalb mit einem Fehler. Ohne `manage_school_settings` ist das Speichern gesperrt, Ansehen und
+  der Server deshalb mit einem Fehler. Ohne `edit_card_layout` ist das Speichern gesperrt, Ansehen und
   Testdruck bleiben offen.
   Gespeichert wird nur eine Änderung und nur auf dem geladenen Stand (`?stand=`; sonst 409 und
   „Neu laden und verwerfen“, `repository.SchreibeAusweisLayout`), nacheinander. Vor jedem Druck
@@ -1995,9 +1995,9 @@ jeder freigeschalteten Lehrkraft mit genau einem Recht (`create_reservations`), 
 
 ### A12 — Rolle `leitung` wird abgeleitet, nicht abgeschrieben
 
-`leitung` = Admin ohne `manage_users` und die drei Rechte der Einstellungen (`manage_settings`,
-`manage_school_settings`, `assign_class_teachers`); Migration 122 erzeugt die Zeilen aus
-denen des Admins, `internal/db/rolle_leitung_test.go` leitet dasselbe ab. `manage_users` fehlt, weil
+`leitung` = Admin ohne die Rechte der Konten (`manage_users`, `view_admin_log`) und der Einstellungen;
+Migration 122 erzeugt die Zeilen aus denen des Admins, `internal/db/rolle_leitung_test.go` leitet
+dasselbe ab und nennt die Ausnahmen. `manage_users` fehlt, weil
 es die E-Mail eines Kontos ändert (A2); ein Admin-Konto bleibt der Leitung auch mit dem Recht
 verschlossen (`internal/api/benutzer/admin_schutz.go`).
 
@@ -2518,7 +2518,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Klassensatz            | Exemplare eines Titels für eine Klasse                                      | `class_books`, `klassensatz_reservierungen`             |
 | Kollegium              | Grundzustand jeder Lehrkraft mit einem Recht                                | `benutzer_rolle = 'kollegium'`                          |
 | Leser, Leserdatei      | Jeder Entleiher; die Liste in der Oberfläche                                | `leser`, `components/leser/Schuelerdatei.svelte`        |
-| Leitung                | Admin ohne `manage_users` und die Rechte der Einstellungen, abgeleitet      | Migration 122                                           |
+| Leitung                | Admin ohne die Rechte der Konten und der Einstellungen, abgeleitet          | Migration 122                                           |
 | Littera                | Die Vorgängersoftware; ihre Barcodes bleiben                                | `internal/littera`                                      |
 | LiV                    | Lehrkraft im Vorbereitungsdienst                                            | `leser.art = 'liv'`                                     |
 | LMF, LMF-Plan          | Lernmittelfreiheit mit Stichtag; Termine je Klasse verschieben die Frist    | `internal/pkg/lmf`, `lmf_plaene`, `internal/pkg/lmfplan` |
@@ -2570,9 +2570,9 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Rolle / Zustand | Vergeben durch                    | Kurzbeschreibung                                    | Rechte (Vorgabe)                                 |
 | --------------- | --------------------------------- | --------------------------------------------------- | ------------------------------------------------ |
 | Admin           | Admin                             | Uneingeschränkt                                     | alle                                             |
-| Leitung         | Admin                             | Führt die Bibliothek ohne Systempflege              | Admin ohne `manage_users`, Einstellungen         |
+| Leitung         | Admin                             | Führt die Bibliothek ohne Systempflege              | Admin ohne Konten und Einstellungen              |
 | Mitarbeiter     | Admin                             | Tagesgeschäft                                       | Fachrechte ohne „Mein Portal“; von „System“ nur „LUSD & Versetzung“ und „Lieferanten“ |
-| Helfer          | Admin                             | Theke und Katalog lesen                             | `perform_actions`, `view_books`                  |
+| Helfer          | Admin                             | Theke und Katalog lesen                             | `perform_actions`, `view_books`, `view_stock_books` |
 | Kollegium       | niemand, Grundzustand             | Eigenes Portal                                      | `create_reservations`                            |
 
 Ein Helfer braucht ein Postfach am Schul-Mailserver oder ein LDAP-Konto (A2, A30). Welche Seiten

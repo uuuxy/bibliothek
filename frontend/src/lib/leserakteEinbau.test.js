@@ -89,16 +89,17 @@ describe('Einbauorte der Schülerakte', () => {
 		});
 	}
 
-	// Die Knöpfe der Gebühren-Karte (bezahlt, storniert, Bescheid) folgen manage_claims wie ihre
-	// Routen, nicht dem Bearbeiten der Stammdaten.
-	it('gibt der Gebühren-Karte das Recht der Forderungen', () => {
-		const akte = dateien.find((p) => p.endsWith('/components/leserakte/Leserakte.svelte'));
-		expect(akte, 'Leserakte.svelte nicht gefunden').toBeTruthy();
-		const tags = einbauorte(
-			readFileSync(/** @type {string} */ (akte), 'utf8'),
-			'LeserakteGebuehren'
-		);
+	// Die Knöpfe der Gebühren-Karte folgen manage_claims (bezahlt, storniert) und issue_notices
+	// (Bescheid) wie ihre Routen, nicht dem Bearbeiten der Stammdaten. Welches Recht welchen Knopf
+	// öffnet, prüft LeserGebuehrenKarte.test.js; ohne die Rechte zeigte die Karte keinen.
+	it.each([
+		['Leserakte', 'LeserakteGebuehren'],
+		['LeserakteGebuehren', 'LeserGebuehrenKarte']
+	])('reicht in %s die Rechte an %s durch', (ort, komponente) => {
+		const datei = dateien.find((p) => p.endsWith(`/components/leserakte/${ort}.svelte`));
+		expect(datei, `${ort}.svelte nicht gefunden`).toBeTruthy();
+		const tags = einbauorte(readFileSync(/** @type {string} */ (datei), 'utf8'), komponente);
 		expect(tags).toHaveLength(1);
-		expect(tags[0]).toMatch(/darfBearbeiten=\{rechte\.forderungen\}/);
+		expect(tags[0]).toMatch(/\{rechte\}/);
 	});
 });

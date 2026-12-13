@@ -13,7 +13,7 @@
 	import { authStore } from '../../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../../menue.js';
 
-	// Die Kategorie öffnet mit create_orders, das Pflegen verlangt es. Die Liste steht hinter
+	// Die Kategorie öffnet mit manage_suppliers, das Pflegen verlangt es. Die Liste steht hinter
 	// view_orders (internal/api/routen_bestellung.go); ohne sie gäbe es nichts zu pflegen.
 	const darfLesen = $derived(hatRecht(authStore.currentUser, 'view_orders'));
 

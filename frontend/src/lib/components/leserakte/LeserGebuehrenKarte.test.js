@@ -46,7 +46,7 @@ beforeEach(() => {
 describe('LeserGebuehrenKarte', () => {
 	it('zeigt Aktionen nur am offenen Fall — und nur mit Bearbeitungsrecht', () => {
 		const screen = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN, STORNIERT], darfBearbeiten: true, onChanged: () => {} }
+			props: { gebuehren: [OFFEN, STORNIERT], rechte: { forderungen: true }, onChanged: () => {} }
 		});
 		// Ein offener Fall: je ein Bezahlt-/Storno-Knopf; der stornierte Fall trägt keine.
 		expect(screen.getAllByRole('button', { name: /Bezahlt/ })).toHaveLength(1);
@@ -56,7 +56,7 @@ describe('LeserGebuehrenKarte', () => {
 		screen.unmount();
 
 		const ohneRecht = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN], darfBearbeiten: false, onChanged: () => {} }
+			props: { gebuehren: [OFFEN], rechte: {}, onChanged: () => {} }
 		});
 		expect(ohneRecht.queryByRole('button', { name: /Bezahlt/ })).toBeNull();
 	});
@@ -67,7 +67,7 @@ describe('LeserGebuehrenKarte', () => {
 		);
 		const onChanged = vi.fn();
 		const screen = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN], darfBearbeiten: true, onChanged }
+			props: { gebuehren: [OFFEN], rechte: { forderungen: true }, onChanged }
 		});
 
 		await fireEvent.click(screen.getByRole('button', { name: /^Stornieren$/ }));
@@ -105,7 +105,7 @@ describe('LeserGebuehrenKarte', () => {
 		);
 		const onChanged = vi.fn();
 		const screen = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN], darfBearbeiten: true, onChanged }
+			props: { gebuehren: [OFFEN], rechte: { forderungen: true }, onChanged }
 		});
 		await fireEvent.click(screen.getByRole('button', { name: /^Stornieren$/ }));
 		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText(/Stornierungsgrund/));
@@ -134,7 +134,7 @@ describe('LeserGebuehrenKarte', () => {
 			/** @type {any} */ ({ ok: true, json: async () => ({}) })
 		);
 		const screen = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN], darfBearbeiten: true, onChanged: () => {} }
+			props: { gebuehren: [OFFEN], rechte: { forderungen: true }, onChanged: () => {} }
 		});
 		await fireEvent.click(screen.getByRole('button', { name: /Bezahlt/ }));
 		expect(apiClient.post).toHaveBeenCalledWith('/api/schadensfaelle/sf-1/bezahlt', {});
@@ -149,7 +149,7 @@ describe('LeserGebuehrenKarte', () => {
 		);
 		const onChanged = vi.fn();
 		const screen = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN], darfBearbeiten: true, onChanged }
+			props: { gebuehren: [OFFEN], rechte: { forderungen: true }, onChanged }
 		});
 		await fireEvent.click(screen.getByRole('button', { name: /Bezahlt/ }));
 		await vi.waitFor(() => expect(onChanged).toHaveBeenCalled());
@@ -159,7 +159,7 @@ describe('LeserGebuehrenKarte', () => {
 		vi.mocked(apiClient.post).mockRejectedValue(new Error('offline'));
 		const onChanged = vi.fn();
 		const screen = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN], darfBearbeiten: true, onChanged }
+			props: { gebuehren: [OFFEN], rechte: { forderungen: true }, onChanged }
 		});
 		await fireEvent.click(screen.getByRole('button', { name: /Bezahlt/ }));
 		expect(onChanged).not.toHaveBeenCalled();
@@ -174,7 +174,7 @@ describe('LeserGebuehrenKarte: Stand als Status-Chip', () => {
 	it('zeigt bezahlt grün, offen rot und storniert neutral', () => {
 		const BEZAHLT = { ...OFFEN, id: 'sf-3', ist_bezahlt: true };
 		const screen = render(LeserGebuehrenKarte, {
-			props: { gebuehren: [OFFEN, BEZAHLT, STORNIERT], darfBearbeiten: false, onChanged: () => {} }
+			props: { gebuehren: [OFFEN, BEZAHLT, STORNIERT], rechte: {}, onChanged: () => {} }
 		});
 		const chip = (/** @type {string} */ text) => screen.getByText(text).closest('[data-chip]');
 
@@ -185,8 +185,8 @@ describe('LeserGebuehrenKarte: Stand als Status-Chip', () => {
 });
 
 describe('LeserGebuehrenKarte: Bescheid erstellen', () => {
-	const props = (gebuehr, darfBearbeiten = true) => ({
-		props: { schuelerId: 's1', gebuehren: [gebuehr], darfBearbeiten, onChanged: () => {} }
+	const props = (gebuehr, rechte = /** @type {any} */ ({ bescheidErstellen: true })) => ({
+		props: { schuelerId: 's1', gebuehren: [gebuehr], rechte, onChanged: () => {} }
 	});
 
 	it('bietet den Bescheid bei einer offenen Forderung ohne Brief an', () => {
@@ -203,8 +203,15 @@ describe('LeserGebuehrenKarte: Bescheid erstellen', () => {
 		expect(screen.queryByRole('button', { name: /Bescheid erstellen/ })).toBeNull();
 	});
 
-	it('bietet ihn ohne Schreibrecht nicht an', () => {
-		const screen = render(LeserGebuehrenKarte, props(OFFEN, false));
-		expect(screen.queryByRole('button', { name: /Bescheid erstellen/ })).toBeNull();
+	// Zwei Rechte, zwei Aufgaben: Wer Briefe schreibt, nimmt damit noch kein Geld an und erlässt
+	// nichts, und umgekehrt.
+	it('hängt den Bescheid und das Abschließen der Forderung an je ein eigenes Recht', () => {
+		const brief = render(LeserGebuehrenKarte, props(OFFEN));
+		expect(brief.queryByRole('button', { name: /Bezahlt|Stornieren/ })).toBeNull();
+		brief.unmount();
+
+		const kasse = render(LeserGebuehrenKarte, props(OFFEN, { forderungen: true }));
+		expect(kasse.getByRole('button', { name: /Bezahlt/ })).toBeTruthy();
+		expect(kasse.queryByRole('button', { name: /Bescheid erstellen/ })).toBeNull();
 	});
 });

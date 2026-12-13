@@ -155,11 +155,11 @@ describe('BuchExemplareListe', () => {
 // gelöscht" stand „Exemplar nicht gefunden oder schon ausgebucht", in Chromium, Firefox und
 // WebKit.
 describe('BuchExemplareListe: Exemplar löschen', () => {
-	// Die Maske öffnet mit edit_books; DELETE /api/buecher/exemplare/{id} verlangt delete_books.
-	it('steht ohne delete_books an keinem Exemplar', async () => {
+	// Die Maske öffnet mit edit_books; DELETE /api/buecher/exemplare/{id} verlangt delete_copies.
+	it('steht ohne delete_copies an keinem Exemplar', async () => {
 		authStore.currentUser = /** @type {any} */ ({
 			rolle: 'mitarbeiter',
-			permissions: ['view_books', 'edit_books']
+			permissions: ['view_books', 'edit_books', 'delete_books']
 		});
 		vi.mocked(apiFetch).mockResolvedValue(antwort([exemplar('1')]));
 		const screen = render(BuchExemplareListe, { formular: { id: 't-1', stock: 1 } });

@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import SicherungKategorie from './SicherungKategorie.svelte';
 import { speichereKategorie } from '../einstellungenSpeichern.js';
+import { authStore } from '../../../stores/authStore.svelte.js';
+import { backupStatus } from '../../../stores/backupStatus.svelte.js';
 
 // Der Schalter der eigenen Nachtsicherung: Vorgabe aus, gespeichert wird „sicherung_an“ mit dem
 // Stand beim Öffnen wie in jeder Kategorie (einstellungenSpeichern.js).
@@ -33,5 +35,30 @@ describe('SicherungKategorie', () => {
 		expect(
 			getByRole('switch', { name: 'Nächtliche Sicherung umschalten' }).getAttribute('aria-checked')
 		).toBe('true');
+	});
+
+	// Den Stand der Sicherung liest nur, wer den Systemzustand ansehen darf: Ohne das Recht käme
+	// nach jedem Speichern eine Ablehnung.
+	it.each([
+		[['manage_settings'], 0],
+		[['manage_settings', 'view_system_status'], 1]
+	])('holt nach dem Speichern mit %j den Stand %i-mal', async (permissions, mal) => {
+		const vorher = authStore.currentUser;
+		const hole = vi.spyOn(backupStatus, 'aktualisiere').mockResolvedValue(undefined);
+		vi.mocked(speichereKategorie).mockImplementation(async ({ onSaved }) => {
+			await onSaved?.();
+			return true;
+		});
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+		try {
+			const { getByRole } = render(SicherungKategorie, { daten: {} });
+			await fireEvent.click(getByRole('switch', { name: 'Nächtliche Sicherung umschalten' }));
+			await fireEvent.click(getByRole('button', { name: 'Sicherung speichern' }));
+			await vi.waitFor(() => expect(speichereKategorie).toHaveBeenCalledOnce());
+			expect(hole).toHaveBeenCalledTimes(mal);
+		} finally {
+			authStore.currentUser = vorher;
+			hole.mockRestore();
+		}
 	});
 });

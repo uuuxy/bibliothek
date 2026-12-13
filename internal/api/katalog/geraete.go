@@ -2,7 +2,8 @@ package katalog
 
 // Die Pflege der Geräte, die die Bücherei verleiht (ein Bereich im Medienkatalog).
 //
-// Rechte wie beim Buchbestand: Lesen view_books, Pflegen edit_books, denn Geräte sind Bestand.
+// Lesen darf sie, wer den Katalog sieht (view_books), denn Geräte sind Bestand; das Pflegen hat
+// ein eigenes Recht (manage_devices).
 // Die Vorsilbe G- ist Pflicht: Die Omnibox leitet einen Scan darüber zum Gerätedienst
 // (internal/service/geraet.go); ein Gerät ohne G- fände die Theke nicht, weil die Auflösung
 // ohne Vorsilbe nur Buch, Ausweis und Suche kennt.

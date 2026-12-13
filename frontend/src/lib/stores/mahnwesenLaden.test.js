@@ -127,7 +127,7 @@ it('das stille Nachladen nimmt die Markierung von Kindern, die aus der Ansicht f
 
 const keinRecht = () => new Response('{"error":"Keine Berechtigung"}', { status: 403 });
 
-// Wird während der Sitzung das Recht view_students entzogen, nennt die Liste von vorhin weiter Namen.
+// Wird während der Sitzung das Recht view_dunning entzogen, nennt die Liste von vorhin weiter Namen.
 // Der nächste Versuch brächte dasselbe, deshalb true.
 it.each([{ still: true }, { still: false }])(
 	'ein entzogenes Recht nimmt die Liste und wird nicht nachgeholt (%o)',

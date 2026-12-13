@@ -294,38 +294,45 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 
 - **Vier Rollen: Admin, Leitung, Mitarbeit, Helfer.** Helfer sehen die Theke ohne Leserakten und
   lesend den Bestand (Medienkatalog, Klassensätze, Zugangs- und Abgangsbuch), Mitarbeitende den
-  Thekenbetrieb, Admins alles. Die Leitung darf alles außer Benutzer & Rechte und den drei Rechten
-  der Einstellungen; unter _Einstellungen_ bedient sie LUSD & Versetzung, Datenverwaltung,
+  Thekenbetrieb, Admins alles. Die Leitung darf alles außer Benutzer & Rechte, dem
+  Verwaltungsprotokoll und den Rechten der Einstellungen; unter _Einstellungen_ bedient sie LUSD & Versetzung, Datenverwaltung,
   LMF-Aktionen und Lieferanten. Der Grund: Wer Konten ändert, ändert
   E-Mail-Adressen, und die Adresse ist die Anmeldung. **Kollegium steht nicht in der Matrix:** Es ist
   der Ausgangszustand jeder Lehrkraft, die sich über „Mein Portal“ selbst anmeldet und freigeschaltet
   wird; wer mehr können soll, bekommt eine der vier Rollen (§12).
-- **Mahnen, Forderungen und Verlängern sind eigene Rechte:** _Mahnungen versenden_, _Forderungen und
-  Bescheide_ (bezahlt, storniert, Bescheid) und _Ausleihen verlängern und Fristen ändern_. Ab Werk hat
-  sie, wer _Bestellungen verwalten_, _Leser bearbeiten_ bzw. _Medienkatalog bearbeiten_ darf; in der
-  Matrix lassen sie sich getrennt vergeben, etwa Schäden melden ohne Forderungen erlassen.
+- **Ein Recht steht für eine Aufgabe.** Ansehen, Ändern, Löschen und Verschicken lassen sich einzeln
+  vergeben. Bringt ein Update ein neues Recht, bekommt es jede Rolle, die die Aufgabe schon durfte:
+  Niemand verliert oder gewinnt etwas, bis ein Admin ein Häkchen ändert.
+- **Mahnwesen und Forderungen:** _Mahnwesen anzeigen_ (Liste sehen und drucken), _Mahnungen versenden_,
+  _Bescheide erstellen_, _Forderungen verwalten_ (bezahlt, storniert) und _Ausleihen verlängern und
+  Fristen ändern_. So meldet jemand einen Schaden, ohne eine Forderung erlassen zu können.
+- **Bestand:** _Titel bearbeiten_ ändert die Angaben eines Buchs, _Exemplare bearbeiten_ Barcode,
+  Zustand, Standort und Eigentum der einzelnen Bücher. Löschen ist getrennt: _Titel löschen_,
+  _Exemplare löschen_, _Titel zusammenführen_, _Verluste endgültig löschen_. Eine Grenze bleibt: In der
+  Titelmaske steht auch die Zahl der Exemplare; wer sie senkt, sondert Bücher aus.
 - **Versetzung, DSGVO-Auskunft und endgültiges Löschen sind eigene Rechte:** _Versetzung durchführen_,
   _DSGVO-Auskunft geben_ und _Leser endgültig löschen_ (dazu gehört, Ehemalige mit offenen Büchern
   ohne Forderung auszubuchen). Ab Werk haben sie Admin und Leitung; wer dem Sekretariat die
   Versetzung gibt, gibt ihm damit weder das endgültige Löschen noch die Auskunft über jeden Leser.
-- **Die Einstellungen sind drei Rechte:** _Schule und Ausleihregeln einstellen_ (Schule, Ausleihe &
-  Fristen, Mahnwesen, Bestellwesen, Schadensersatz, Sommerferien, Ausweis-Design), _Klassenleitungen
-  eintragen_ und _Technik einstellen_ (Datenschutz & Sitzung, Erreichbarkeit & Alarme, Mail,
-  Sicherung, Betriebsbereitschaft, Fehler im Log, Übernahme aus Littera). Ab Werk hat sie nur der
+- **Die Einstellungen:** _Schule und Ausleihregeln einstellen_ (Schule, Ausleihe & Fristen, Mahnwesen,
+  Bestellwesen, Schadensersatz, Sommerferien), _Ausweis-Design bearbeiten_, _Klassenleitungen
+  eintragen_, _Technik einstellen_ (Datenschutz & Sitzung, Erreichbarkeit & Alarme, Postausgang,
+  Adressen aus dem Webmail, Sicherung), _Mail-Vorlagen bearbeiten_, _Systemzustand ansehen_
+  (Betriebsbereitschaft, Fehler im Log) und _Daten aus Littera übernehmen_. Ab Werk hat sie nur der
   Admin; wer dem Sekretariat die Klassenleitungen gibt, gibt ihm damit weder Mailserver noch
   Löschfristen.
-- **Sperre und Schadensmeldung sind eigene Rechte:** _Ausleihsperre setzen und aufheben_ (in der Akte
-  sperren und aufheben, an der Theke einen Hinweis einmalig übergehen) und _Schaden melden_ („Verlust
-  oder Schaden melden“). _Leser bearbeiten_ ändert nur noch Stammdaten und Abgangsjahr. Ab Werk hat
-  beide, wer _Leser bearbeiten_ darf; wer eine Adresse korrigieren darf, hebt damit keine Sperre auf.
-- **Lieferungen einbuchen ist ein eigenes Recht:** _Lieferungen einbuchen_ („Einbuchen“ im
-  Wareneingang). _Bestellungen verwalten_ legt Bestellungen an und bestätigt sie, ändert den Preis
-  laut Rechnung und verschickt die Bestellmail. Ab Werk hat das neue Recht, wer _Bestellungen
-  verwalten_ darf; wer nur das Paket auspackt, bucht ein, ohne bei Händlern zu bestellen.
-- **Klassensätze und Meldungen ohne die Bestellungen:** Die Listen der Klassensatz-Reservierungen und
-  der Meldungen hängen an _Klassensätze und Meldungen erledigen_, nicht an _Bestellungen anzeigen_.
-  Wer nur dieses Recht hat, sieht unter _Bestellungen_ nur diese zwei Reiter; wer nur _Bestellungen
-  anzeigen_ hat, sieht sie nicht.
+- **Sperren, Hinweise und Schäden:** _Ausleihsperre setzen und aufheben_ (in der Akte und im Fenster
+  der Theke), _Hinweise an der Theke übergehen_ (einmalig, für diese eine Ausleihe) und _Schaden
+  melden_ („Verlust oder Schaden melden“). _Leser bearbeiten_ ändert Stammdaten und Abgangsjahr; wer
+  eine Adresse korrigieren darf, hebt damit keine Sperre auf.
+- **Bestellungen:** _Bestellungen verwalten_ legt Bestellungen an und bestätigt sie, ändert den Preis
+  laut Rechnung und verschickt die Bestellmail. _Lieferungen einbuchen_ („Einbuchen“ im Wareneingang)
+  und _Lieferanten verwalten_ sind eigene Rechte; wer nur das Paket auspackt, bucht ein, ohne bei
+  Händlern zu bestellen.
+- **Klassensätze und Meldungen ohne die Bestellungen:** Die Liste der Klassensatz-Reservierungen hängt
+  an _Klassensätze bereitstellen_, die der Meldungen an _Meldungen erledigen_. Wer nur eines der beiden
+  hat, sieht unter _Bestellungen_ nur diesen Reiter; wer nur _Bestellungen anzeigen_ hat, sieht sie
+  nicht.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ gelöscht; der Zugang geht dabei mit.

@@ -1,6 +1,8 @@
 package api
 
 import (
+	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -17,7 +19,8 @@ import (
 //
 //   - `frontend/src/lib/components/benutzer/rechteKategorien.js` — die Schalter, die ein Admin umlegt,
 //     samt Beschriftung; `menue.js` blendet Menüpunkte danach ein.
-//   - die `verlangeRecht("…")` an den Routen — was der Server tatsächlich prüft.
+//   - die `verlangeRecht("…")` an den Routen und die `HatRecht(r, "…")` in den Türen — was der
+//     Server tatsächlich prüft.
 //
 // Läuft ein Name nur in einer der beiden Listen, ist der Schaden still und geht in
 // beide Richtungen:
@@ -34,18 +37,19 @@ import (
 // bleibt eine Urteilsfrage; dass es überhaupt an einer hängt, ist mechanisch.
 func TestRechteInOberflaecheUndRoutenSindDeckungsgleich(t *testing.T) {
 	inOberflaeche := rechteAusOberflaeche(t)
-	anRouten := rechteAnRouten(t)
+	amServer := rechteAnRouten(t)
+	maps.Copy(amServer, rechteInTueren(t))
 
 	for _, recht := range sortiert(inOberflaeche) {
-		if !anRouten[recht] {
-			t.Errorf("Recht %q steht in rechteKategorien.js, wird aber von KEINER Route verlangt — "+
-				"ein Schalter ohne Wirkung. Entweder an die zuständige Route hängen oder aus der "+
+		if !amServer[recht] {
+			t.Errorf("Recht %q steht in rechteKategorien.js, wird aber von KEINER Route und in keiner Tür "+
+				"verlangt — ein Schalter ohne Wirkung. Entweder an die zuständige Route hängen oder aus der "+
 				"Oberfläche nehmen.", recht)
 		}
 	}
-	for _, recht := range sortiert(anRouten) {
+	for _, recht := range sortiert(amServer) {
 		if !inOberflaeche[recht] {
-			t.Errorf("Route verlangt %q, aber die Rechte-Oberfläche kennt es nicht — niemand kann es "+
+			t.Errorf("Der Server verlangt %q, aber die Rechte-Oberfläche kennt es nicht — niemand kann es "+
 				"erteilen. Zeile in frontend/src/lib/components/benutzer/rechteKategorien.js ergänzen.", recht)
 		}
 	}
@@ -114,9 +118,8 @@ func rechteAusOberflaeche(t *testing.T) map[string]bool {
 	t.Helper()
 	muster := regexp.MustCompile(`key:\s*'([a-z_]+)'`)
 	menge := map[string]bool{}
-	// rechteKategorien.js setzt die Matrix zusammen, die Kategorie „Administration & System“
-	// steht in einer eigenen Datei.
-	for _, datei := range []string{"rechteKategorien.js", "rechteAdministration.js"} {
+	// rechteKategorien.js setzt die Matrix aus den Dateien der übrigen Kategorien zusammen.
+	for _, datei := range []string{"rechteKategorien.js", "rechteMedien.js", "rechteEinstellungen.js", "rechteAdministration.js"} {
 		roh, err := os.ReadFile(filepath.Join("..", "..", "frontend", "src", "lib", "components", "benutzer", datei))
 		if err != nil {
 			t.Fatalf("%s lesen: %v", datei, err)
@@ -160,6 +163,34 @@ func rechteAnRouten(t *testing.T) map[string]bool {
 	}
 	if len(menge) == 0 {
 		t.Fatal("keine verlangeRecht-Aufrufe gefunden — der Detektor greift ins Leere")
+	}
+	return menge
+}
+
+// rechteInTueren liest die Rechte, die eine Tür selbst prüft (HatRecht): ein Zusatz zur Route, etwa
+// das Übergehen eines Hinweises beim Scannen.
+func rechteInTueren(t *testing.T) map[string]bool {
+	t.Helper()
+	muster := regexp.MustCompile(`HatRecht\(r, "([a-z_]+)"\)`)
+	menge := map[string]bool{}
+	err := filepath.WalkDir(".", func(pfad string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(pfad, ".go") || strings.HasSuffix(pfad, "_test.go") {
+			return err
+		}
+		roh, err := os.ReadFile(pfad)
+		if err != nil {
+			return err
+		}
+		for _, m := range muster.FindAllStringSubmatch(string(roh), -1) {
+			menge[m[1]] = true
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("Türen lesen: %v", err)
+	}
+	if len(menge) == 0 {
+		t.Fatal("keine HatRecht-Aufrufe gefunden — der Detektor greift ins Leere")
 	}
 	return menge
 }

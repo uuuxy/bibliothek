@@ -158,9 +158,9 @@ describe('BescheidDialog: fehlende Angaben', () => {
 	});
 
 	it.each([
-		[['manage_claims'], 'Eintragen braucht das Recht „Schule und Ausleihregeln einstellen“'],
+		[['issue_notices'], 'Eintragen braucht das Recht „Schule und Ausleihregeln einstellen“'],
 		[
-			['manage_claims', 'manage_school_settings'],
+			['issue_notices', 'manage_school_settings'],
 			'Einzutragen in den Einstellungen unter „Schadensersatz“'
 		]
 	])('mit %j steht da: %s', async (permissions, satz) => {

@@ -18,14 +18,14 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 /**
  * „Alle anmahnen" schickt an POST /api/mail/send-bulk-overdue, und diese Route verlangt
- * send_dunning (internal/api/routen_leser.go). Die Seite selbst hängt an view_students — wer
+ * send_dunning (internal/api/routen_leser.go). Die Seite selbst hängt an view_dunning — wer
  * sie sehen darf, darf also nicht zwangsläufig mahnen.
  *
  * Bis zum 18.09.2026 stand der Knopf trotzdem für jeden da: Er erschien allein, sobald
  * überfällige Schüler geladen waren. Wer ihn ohne das Recht drückte, bekam nach dem
  * Versanddialog samt Klassenauswahl einen 403 — nachgestellt am 18.09.2026 an der echten
  * Route mit der echten Middleware. Ab Werk trifft es niemanden (alle Rollen mit
- * view_students haben auch send_dunning); die Berechtigungsseite erlaubt die Kombination
+ * view_dunning haben auch send_dunning); die Berechtigungsseite erlaubt die Kombination
  * aber, und „mahnen ja, bestellen nein" ist eine, die eine Schule plausibel will.
  *
  * Dieselbe Lücke wie beim Abgänger-Mail-Knopf (AbgaengerKopfzeile.test.js, 12.09.2026),
@@ -69,7 +69,7 @@ describe('MahnwesenAktionen', () => {
 
 		const ohne = render(MahnwesenAktionen, { ...PROPS, darfBescheid: false, darfMahnen: false });
 		expect(ohne.queryByRole('button', { name: /Alle anmahnen/ })).toBeNull();
-		// Die Seite bleibt bedienbar: „Aktualisieren" und „Liste drucken" hängen an view_students,
+		// Die Seite bleibt bedienbar: „Aktualisieren" und „Liste drucken" hängen an view_dunning,
 		// also am Recht, mit dem sie überhaupt offen ist. Die Liste zählt keine Mahnung.
 		expect(ohne.queryByRole('button', { name: 'Aktualisieren' })).toBeTruthy();
 		expect(ohne.queryByRole('button', { name: 'Liste drucken' })).toBeTruthy();
@@ -239,7 +239,7 @@ describe('MahnwesenAktionen', () => {
 			'utf8'
 		);
 		// Bekannte Zeile als Nicht-leer-Garantie: Sie steht seit dem Bescheid-Knopf dort.
-		expect(seite).toContain("hatRecht(authStore.currentUser, 'manage_claims')");
+		expect(seite).toContain("hatRecht(authStore.currentUser, 'issue_notices')");
 		expect(seite).toContain(
 			"const darfMahnen = $derived(hatRecht(authStore.currentUser, 'send_dunning'))"
 		);

@@ -9,6 +9,8 @@
 	import Switch from '../../ui/Switch.svelte';
 	import KategorieRahmen from '../KategorieRahmen.svelte';
 	import { backupStatus } from '../../../stores/backupStatus.svelte.js';
+	import { authStore } from '../../../stores/authStore.svelte.js';
+	import { hatRecht } from '../../../menue.js';
 
 	/** @type {{ daten: Record<string, any>, onSaved?: () => void | Promise<void> }} */
 	let { daten, onSaved } = $props();
@@ -23,10 +25,11 @@
 
 	const eingabe = () => ({ geladen, felder: { sicherung_an: gesichert } });
 
-	// Der Hinweis über dem Inhalt (BackupHinweis) fragt den Stand nur beim Laden der Seite ab.
+	// Der Hinweis über dem Inhalt (BackupHinweis) fragt den Stand nur beim Laden der Seite ab. Er
+	// steht nur bei dem, der den Systemzustand ansehen darf; ohne das Recht gibt es nichts zu holen.
 	async function nachDemSpeichern() {
 		await onSaved?.();
-		await backupStatus.aktualisiere();
+		if (hatRecht(authStore.currentUser, 'view_system_status')) await backupStatus.aktualisiere();
 	}
 </script>
 

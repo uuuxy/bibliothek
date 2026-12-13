@@ -15,10 +15,10 @@
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
 
-	// Anlegen, Ändern und „Defekt melden" hängen am Server an edit_books (routen_katalog.go), die
+	// Anlegen, Ändern und „Defekt melden" hängen am Server an manage_devices (routen_katalog.go), die
 	// Liste an view_books. Ohne das Recht bleibt die Liste lesbar und verliert nur die Aktionen, wie
 	// KlassenKarte und Signaturen: niemandem einen Knopf anbieten, der im 403 endet.
-	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'manage_devices'));
 
 	/**
 	 * Geräte-Verwaltung, ein Bereich im Medienkatalog und kein eigener Menüpunkt: Ausgebucht

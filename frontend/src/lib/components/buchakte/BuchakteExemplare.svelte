@@ -32,10 +32,10 @@
 	// DELETE, und nach dem Erfolg des ersten stand „Exemplar nicht gefunden oder schon ausgebucht".
 	const loescht = new SvelteSet();
 	const markierteLoeschen = $derived(markiert.every((id) => loescht.has(id)));
-	// Barcode, Status, Standort, Eigentum: edit_books. Auswählen darf auch, wer nur löschen darf.
-	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
-	// Löschen hängt am Server an delete_books (routen_katalog.go).
-	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
+	// Barcode, Status, Standort, Eigentum: edit_copies. Auswählen darf auch, wer nur löschen darf.
+	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_copies'));
+	// Löschen hängt am Server an delete_copies (routen_katalog.go).
+	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_copies'));
 	// Eigentum und Standort markierter Exemplare: je ein eigener Dialog.
 	let eigentumOffen = $state(false);
 	let standortOffen = $state(false);
@@ -167,7 +167,7 @@
 			{/if}
 			<!-- M3 Toolbars: „Avoid emphasizing more than one action at a time" — Gewicht trägt
 			     „Löschen“ auf der roten Fläche; beide Änderungen öffnen erst einen Dialog und stehen
-			     umrandet wie in der Auswahl der Bestandstabelle. Beide Türen verlangen edit_books. -->
+			     umrandet wie in der Auswahl der Bestandstabelle. Beide Türen verlangen edit_copies. -->
 			{#if darfBearbeiten}
 				<Button variant="secondary" onclick={() => (standortOffen = true)}>Standort ändern</Button>
 				<Button variant="secondary" onclick={() => (eigentumOffen = true)}>Eigentum ändern</Button>

@@ -133,7 +133,7 @@
 							gebuehren={st.gebuehren}
 							bescheide={st.bescheide}
 							fehlendeListen={st.fehlendeListen.filter((l) => l.name !== 'Vormerkungen')}
-							darfBearbeiten={rechte.forderungen}
+							{rechte}
 							onChanged={() => st.ladeNeu()}
 						/>
 					{:else if st.aktiverReiter === 'stammdaten'}

@@ -73,7 +73,7 @@
 @ karte aktegebuehren
 - Bezahlt: Bucht die Forderung aus. {manage_claims}
 - Stornieren: Erlässt sie, nach der Frage „Gebühr wirklich stornieren?“. Verlangt einen „Stornierungsgrund“. {manage_claims}
-- Bescheid erstellen: Der Brief an die Eltern. {manage_claims}
+- Bescheid erstellen: Der Brief an die Eltern. {issue_notices}
 - Nachdruck: Druckt denselben Bescheid noch einmal.
 ## Akte: Stammdaten & Adresse | Akte › Bearbeiten | view_students+edit_students
 ~ Adresse ändern, Klasse ändern, Name ändern, Ausweisnummer

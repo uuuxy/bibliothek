@@ -15,7 +15,7 @@
 	 *   gebuehren: any[],
 	 *   bescheide: any[],
 	 *   fehlendeListen?: { name: string, grund: string }[],
-	 *   darfBearbeiten: boolean,
+	 *   rechte?: { forderungen?: boolean, bescheidErstellen?: boolean },
 	 *   onChanged: () => void
 	 * }}
 	 */
@@ -24,7 +24,7 @@
 		gebuehren = [],
 		bescheide = [],
 		fehlendeListen = [],
-		darfBearbeiten = false,
+		rechte = {},
 		onChanged
 	} = $props();
 </script>
@@ -36,7 +36,7 @@
 		<SuchZustand symbol="receipt_long" titel="Keine Gebühren oder Schäden" />
 	{/if}
 
-	<LeserGebuehrenKarte {schuelerId} {gebuehren} {darfBearbeiten} {onChanged} />
+	<LeserGebuehrenKarte {schuelerId} {gebuehren} {rechte} {onChanged} />
 
 	<LeserBescheideKarte {bescheide} />
 </div>

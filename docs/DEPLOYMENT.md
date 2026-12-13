@@ -724,7 +724,7 @@ Datenverwaltung → Übernahme aus Littera:
 
 Den Bereich zeigt das Programm nur, solange es leer ist. Konten stören nicht: Wer eins hat, bekommt
 Ausweis und Ausleihen an dessen Leserzeile, Rolle und Anmeldung bleiben. Das Recht dafür ist
-`manage_settings`, ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server bleibt nichts
+„Daten aus Littera übernehmen“ (`import_littera`), ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server bleibt nichts
 davon liegen. Die Buchcover lädt das Programm danach selbst nach (Abschnitt 6).
 
 **Stehen schon Bücher, Schüler oder Ausleihen im Programm**, etwa aus der Erprobung oder einer früheren

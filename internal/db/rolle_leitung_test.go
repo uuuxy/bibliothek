@@ -2,18 +2,21 @@ package db
 
 import "testing"
 
-// leitungVerschlossen sind die Türen, die der Leitung ab Werk verschlossen bleiben.
-// „Systempflege" ist kein eigenes Recht: Was nur der Admin braucht, heißt manage_users
-// (Benutzer & Rechte) und, in drei Rechten, Einstellungen.
+// leitungVerschlossen sind die Türen, die der Leitung ab Werk verschlossen bleiben: die Konten und
+// die Einstellungen, jeweils mit den Rechten, die eine Aufgabe daraus lösen.
 var leitungVerschlossen = map[string]bool{
 	"manage_users":           true,
+	"view_admin_log":         true,
 	"manage_settings":        true,
+	"edit_mail_templates":    true,
+	"view_system_status":     true,
+	"import_littera":         true,
 	"manage_school_settings": true,
+	"edit_card_layout":       true,
 	"assign_class_teachers":  true,
 }
 
-// Die Leitung beginnt mit allen Rechten außer „Benutzer & Rechte" und den drei Rechten der
-// Einstellungen.
+// Die Leitung beginnt mit allen Rechten außer denen der Konten und der Einstellungen.
 //
 // Der Test prüft die Paarung, keine abgeschriebene Liste: Er leitet das Soll aus den Zeilen des
 // Admins in derselben Vorgabe ab. Eine von Hand gepflegte Liste liefe beim nächsten neuen Recht
@@ -55,11 +58,11 @@ func TestRechteVorgabeLeitung(t *testing.T) {
 	for perm := range leitung {
 		if _, vorhanden := admin[perm]; !vorhanden {
 			t.Errorf("LEITUNG/%s steht in der Vorgabe, ADMIN nicht — die Leitung ist "+
-				"ADMIN minus zwei Türen, nicht eine eigene Rechteliste", perm)
+				"ADMIN ohne Konten und Einstellungen, nicht eine eigene Rechteliste", perm)
 		}
 	}
 
-	// Die beiden Türen ausdrücklich, damit der Zweck der Rolle im Test lesbar bleibt
+	// Die verschlossenen Türen ausdrücklich, damit der Zweck der Rolle im Test lesbar bleibt
 	// und nicht nur aus der Ableitung oben folgt.
 	for perm := range leitungVerschlossen {
 		if leitung[perm] {

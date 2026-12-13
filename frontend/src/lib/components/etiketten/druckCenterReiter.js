@@ -1,15 +1,15 @@
 // Die Reiter des Druck-Centers mit den Rechten der Routen dahinter; ein Reiter braucht jedes
 // seiner Rechte. Der Menüpunkt ist ein Sammelpunkt über ihnen (menue.js): Hinge er an einem
-// einzigen Recht, erreichte wer nur Bücher pflegt seine Etiketten nicht.
+// einzigen Recht, erreichte wer nur Exemplare pflegt seine Etiketten nicht.
 
 /** @type {{ id: string, label: string, rechte: string[] }[]} */
 export const DRUCK_CENTER_REITER = [
 	// Gedruckt wird über POST /api/print/labels (view_books), danach vermerkt über
-	// POST /api/exemplare/etiketten-gedruckt (edit_books). Ohne den Vermerk bliebe jedes
+	// POST /api/exemplare/etiketten-gedruckt (edit_copies). Ohne den Vermerk bliebe jedes
 	// gedruckte Exemplar unter „Fehlende Etiketten" stehen.
-	{ id: 'labels', label: 'Buch-Etiketten', rechte: ['view_books', 'edit_books'] },
+	{ id: 'labels', label: 'Buch-Etiketten', rechte: ['view_books', 'edit_copies'] },
 	// GET /api/exemplare/etiketten-offen, POST /api/exemplare/etiketten-gedruckt
-	{ id: 'nachdruck', label: 'Fehlende Etiketten', rechte: ['edit_books'] },
+	{ id: 'nachdruck', label: 'Fehlende Etiketten', rechte: ['edit_copies'] },
 	// GET /api/schueler?klasse=, POST /api/print/schueler-etiketten (beide view_students); das
 	// Wort „drucken" steht im Seitentitel, wie bei den Buch-Etiketten. Gedruckt wird zu jedem
 	// Schuljahr, das Design einmal eingerichtet: Das Häufige steht vor dem Seltenen.
@@ -23,7 +23,7 @@ export const DRUCK_CENTER_REITER = [
  * allein einen Reiter, und jeder Reiter braucht eines davon. So ist der Punkt genau dann
  * sichtbar, wenn ein Reiter aufgeht (menue.test.js).
  */
-export const DRUCK_RECHTE = ['edit_books', 'view_students'];
+export const DRUCK_RECHTE = ['edit_copies', 'view_students'];
 
 /**
  * Die Rechte des Reiters mit dieser Kennung. Eine Übergabe an den Etikettendruck braucht die

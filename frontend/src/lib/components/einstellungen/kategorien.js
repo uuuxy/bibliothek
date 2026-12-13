@@ -63,13 +63,13 @@ export const KATEGORIEN = [
 		rechte: ['manage_school_settings']
 	},
 	{
-		// Konfiguration, keine Tagesarbeit, deshalb hier und nicht im Bestellwesen. Rechte wie
-		// die Lieferanten-Routen in routen_bestellung.go: Schreiben verlangt create_orders.
+		// Konfiguration, keine Tagesarbeit, deshalb hier und nicht im Bestellwesen. POST, PUT und
+		// DELETE /api/lieferanten verlangen manage_suppliers (routen_bestellung.go).
 		id: 'lieferanten',
 		titel: 'Lieferanten',
 		kurz: 'Händler, Kundennummern, Hauptlieferant',
 		icon: 'local_shipping',
-		rechte: ['create_orders']
+		rechte: ['manage_suppliers']
 	},
 	{
 		// Angaben für den Schadensersatz-Bescheid (Migration 110). Kein eigenes Recht:
@@ -98,7 +98,9 @@ export const KATEGORIEN = [
 		id: 'mail',
 		titel: 'Mail',
 		kurz: 'Postausgang, Vorlagen, Adressen aus dem Webmail',
-		icon: 'mail'
+		icon: 'mail',
+		// Postausgang und Webmail → manage_settings, die Vorlagen → edit_mail_templates.
+		rechte: ['manage_settings', 'edit_mail_templates']
 	},
 	{
 		// Bei den anderen seltenen Eingriffen, kein eigener Menüpunkt: Das Werkzeug wird fast
@@ -117,10 +119,10 @@ export const KATEGORIEN = [
 		titel: 'Datenverwaltung',
 		kurz: 'Import, Export, Offline-Sicherungen',
 		icon: 'database',
-		// Listenimport und Export → import_export_books, die Übernahme aus Littera →
-		// manage_settings. Die Offline-Sicherungen zeigt die Seite dazu nur, wer an der Theke buchen
+		// Listenimport → import_export_books, Export → export_books, die Übernahme aus Littera →
+		// import_littera. Die Offline-Sicherungen zeigt die Seite dazu nur, wer an der Theke buchen
 		// darf (perform_actions).
-		rechte: ['import_export_books', 'manage_settings']
+		rechte: ['import_export_books', 'export_books', 'import_littera']
 	},
 	{
 		// Eine eigene Kategorie der Einstellungen, nicht in der Datenverwaltung vergraben. Der
@@ -144,14 +146,16 @@ export const KATEGORIEN = [
 		id: 'betrieb',
 		titel: 'Betriebsbereitschaft',
 		kurz: 'Eingerichtet, aber nicht in Betrieb?',
-		icon: 'monitor_heart'
+		icon: 'monitor_heart',
+		rechte: ['view_system_status']
 	},
 	{
 		// Neben der Betriebsbereitschaft, nicht in ihr: Sie nennt Zustände, das Log Ereignisse.
 		id: 'fehler',
 		titel: 'Fehler im Log',
 		kurz: 'Was ist im Betrieb schiefgegangen?',
-		icon: 'assignment_late'
+		icon: 'assignment_late',
+		rechte: ['view_system_status']
 	}
 ];
 

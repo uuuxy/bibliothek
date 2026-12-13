@@ -1,7 +1,7 @@
 <!-- @component KlassenUebersicht — der eine Ort für Klassensätze.
 
      Wer nur lesen darf, sieht diese Seite ohne die Aktionen. Deshalb liest sie über
-     /api/class-books (view_books) statt über /api/admin/class-books (edit_books): Sonst
+     /api/class-books (view_books) statt über /api/admin/class-books (edit_class_sets): Sonst
      liefe die Seite für die Helfer ins 403. -->
 <script>
 	import Icon from '../../../../lib/components/ui/Icon.svelte';
@@ -22,7 +22,7 @@
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Select from '../../../../lib/components/ui/Select.svelte';
 
-	const darfPflegen = $derived(hatRecht(authStore.currentUser, 'edit_books'));
+	const darfPflegen = $derived(hatRecht(authStore.currentUser, 'edit_class_sets'));
 
 	const ZWEIGE = [
 		{ value: '', label: 'Alle anzeigen' },

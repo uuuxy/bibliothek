@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu, seedSQL, seedBenutzer, querySQL, uniqueSuffix } from './helpers.js';
 
-// Den Designer öffnet, wer Ausweise druckt; das Design ändern darf nur, wer die Einstellungen
-// verwaltet (internal/api/routen_system.go). Das Öffnen schickte das unveränderte Design an den Server:
+// Den Designer öffnet, wer Ausweise druckt; das Design ändern darf nur, wer edit_card_layout hat
+// (internal/api/routen_system.go). Das Öffnen schickte das unveränderte Design an den Server:
 // Mitarbeiter und Leitung lasen danach „Speichern fehlgeschlagen: Keine Berechtigung".
 
 /** @param {import('@playwright/test').Page} page */
@@ -64,7 +64,7 @@ test('Ohne das Recht: gesperrt, kein Schreiben, keine Meldung; der Testdruck ble
 	await expect(page.getByRole('combobox', { name: 'Barcode-Typ' })).toBeDisabled();
 	await expect(page.getByRole('button', { name: /Testdruck Vorderseite/ })).toBeEnabled();
 	await expect(
-		page.getByText('Ändern braucht das Recht „Schule und Ausleihregeln einstellen“.', {
+		page.getByText('Ändern braucht das Recht „Ausweis-Design bearbeiten“.', {
 			exact: false
 		})
 	).toBeVisible();

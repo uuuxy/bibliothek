@@ -24,9 +24,10 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	mux.Handle("GET /api/einstellungen/sitzung", s.VerlangeAnmeldung()(s.system().SitzungsEinstellungen(einstellungsAbfragen)))
 
 	// Ausweis-Design (zentral, für alle vernetzten Arbeitsplätze). Lesen breit (jeder,
-	// der Ausweise druckt), Speichern nur administrativ.
+	// der Ausweise druckt), Speichern mit eigenem Recht: Wer die Karte gestaltet, stellt deshalb
+	// nicht Fristen und Beträge ein.
 	mux.Handle("GET /api/ausweis-layout", s.verlangeRecht("view_students")(s.druck().AusweisLayout()))
-	mux.Handle("PUT /api/ausweis-layout", s.verlangeRecht("manage_school_settings")(s.druck().AusweisLayoutSchreiben()))
+	mux.Handle("PUT /api/ausweis-layout", s.verlangeRecht("edit_card_layout")(s.druck().AusweisLayoutSchreiben()))
 
 	mailEinstellungsAbfragen := repository.NewMailEinstellungsAbfragen(pool)
 	mux.Handle("GET /api/admin/settings/mail", s.verlangeRecht("manage_settings")(s.system().MailEinstellungen(mailEinstellungsAbfragen)))
@@ -39,17 +40,18 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 
 	// Rechte
 	mux.Handle("GET /api/admin/permissions", s.verlangeRecht("manage_users")(s.benutzer().RechteMatrix()))
-	mux.Handle("GET /api/admin/system/backup-status", s.verlangeRecht("manage_settings")(s.system().BackupStand()))
+	mux.Handle("GET /api/admin/system/backup-status", s.verlangeRecht("view_system_status")(s.system().BackupStand()))
 	// Die Verallgemeinerung des Wächters über das Backup: Was ist eingerichtet, aber nicht in
-	// Betrieb? Siehe internal/bereitschaft/bereitschaft.go.
+	// Betrieb? Siehe internal/bereitschaft/bereitschaft.go. Ansehen ist ein eigenes Recht: Wer den
+	// Betrieb überwacht, ändert dafür keine Einstellung.
 	//
 	// Bewusst eine Zeile: pii_matrix_test.go liest die Registrierungen zeilenweise und sähe bei
 	// einem Umbruch das Recht nicht. Lieber eine lange Zeile als eine Prüfung, die man entschärfen
 	// muss.
-	mux.Handle("GET /api/admin/system/betriebsbereitschaft", s.verlangeRecht("manage_settings")(s.system().Betriebsbereitschaft(einstellungsAbfragen, mailEinstellungsAbfragen, repository.NewBetriebszustandAbfragen(pool))))
+	mux.Handle("GET /api/admin/system/betriebsbereitschaft", s.verlangeRecht("view_system_status")(s.system().Betriebsbereitschaft(einstellungsAbfragen, mailEinstellungsAbfragen, repository.NewBetriebszustandAbfragen(pool))))
 	// Die Fehler im Log stehen neben der Betriebsbereitschaft, nicht in ihr: Sie nennen Ereignisse,
 	// keine Zustände (internal/api/system/fehler_im_log.go).
-	mux.Handle("GET /api/admin/system/fehler-im-log", s.verlangeRecht("manage_settings")(s.system().FehlerImLog()))
+	mux.Handle("GET /api/admin/system/fehler-im-log", s.verlangeRecht("view_system_status")(s.system().FehlerImLog()))
 	mux.Handle("PUT /api/admin/permissions", s.verlangeRecht("manage_users")(s.benutzer().RollenRechtSetzen()))
 
 	// Protokoll
@@ -58,9 +60,9 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	// jeder Abruf schreibt sich selbst ins Protokoll (internal/api/system/theken_auskunft.go).
 	mux.Handle("GET /api/audit/tresen-auskunft", s.verlangeRecht("audit_details")(s.system().ThekenAuskunft(protokollAbfragen)))
 
-	// Vorlagen der Mails
-	mux.Handle("GET /api/mail-templates", s.verlangeRecht("manage_settings")(s.system().MailVorlagen()))
-	mux.Handle("PUT /api/mail-templates/{id}", s.verlangeRecht("manage_settings")(s.system().MailVorlageAendern()))
+	// Vorlagen der Mails: Texte an Eltern und Händler, getrennt vom Postausgang (manage_settings).
+	mux.Handle("GET /api/mail-templates", s.verlangeRecht("edit_mail_templates")(s.system().MailVorlagen()))
+	mux.Handle("PUT /api/mail-templates/{id}", s.verlangeRecht("edit_mail_templates")(s.system().MailVorlageAendern()))
 
 	// Druck und Berichte
 	mux.Handle("GET /api/print/rechnung/{schueler_id}", s.verlangeRecht("view_students")(s.schaden().RechnungPDF()))
@@ -89,14 +91,14 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	// Die Auswahl der Fächer beim Start einer Inventur, ihr einziger Leser.
 	mux.Handle("GET /api/faecher", s.verlangeRecht("manage_inventory")(s.katalog().Faecher()))
 
-	// Protokoll der Verwaltung
-	mux.Handle("GET /api/admin/auditlog", s.verlangeRecht("manage_users")(s.system().VerwaltungsProtokoll()))
+	// Protokoll der Verwaltung: Wer es prüft, braucht dafür nicht die Rechte aller Konten.
+	mux.Handle("GET /api/admin/auditlog", s.verlangeRecht("view_admin_log")(s.system().VerwaltungsProtokoll()))
 
 	// Barcodes & Etiketten
-	// edit_books statt view_books: Der Endpunkt zeigt keine Nummer an, er vergibt eine aus
+	// edit_copies statt view_books: Der Endpunkt zeigt keine Nummer an, er vergibt eine aus
 	// barcode_seq, und die gezogene Nummer ist danach verbraucht. Wer sie nicht
-	// speichern darf (das Barcode-PUT verlangt edit_books), soll sie auch nicht ziehen.
-	mux.Handle("GET /api/barcode/next", s.verlangeRecht("edit_books")(s.katalog().ExemplarBarcodeZiehen()))
+	// speichern darf (das Barcode-PUT verlangt edit_copies), soll sie auch nicht ziehen.
+	mux.Handle("GET /api/barcode/next", s.verlangeRecht("edit_copies")(s.katalog().ExemplarBarcodeZiehen()))
 	// view_students: Das Bild holen nur der Ausweis und sein Designer, und beide hängen an diesem
 	// Recht. Buch-Etiketten zeichnet der Server selbst (POST /api/print/labels).
 	mux.Handle("GET /api/barcode", s.verlangeRecht("view_students")(s.druck().BarcodeBild()))
@@ -118,14 +120,14 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	// und das Nachbestellen. Recht wie die Liste darüber und wie GET /api/lookup/{isbn}, das
 	// dieselbe DNB fragt; der Vorschlag liest nur, eingetragen wird über die Türen des Titels.
 	mux.Handle("GET /api/schlagworte/dnb-vorschlag", s.verlangeRecht("view_books")(s.katalog().DNBSchlagwortVorschlag()))
-	// Pflege der Schlagworte: wie die Fächer mit edit_systematik; die Pflege ändert den Katalog,
-	// nicht den Bestand an Exemplaren.
-	mux.Handle("GET /api/schlagworte/pflege", s.verlangeRecht("edit_systematik")(s.katalog().SchlagworteZurPflege()))
-	mux.Handle("PUT /api/schlagworte/{id}/wort", s.verlangeRecht("edit_systematik")(s.katalog().SchlagwortUmbenennen()))
-	mux.Handle("PUT /api/schlagworte/{id}/filter", s.verlangeRecht("edit_systematik")(s.katalog().SchlagwortFilterSetzen()))
-	mux.Handle("POST /api/schlagworte/{id}/zusammenfuehren", s.verlangeRecht("edit_systematik")(s.katalog().SchlagworteZusammenfuehren()))
-	mux.Handle("POST /api/schlagworte/verweise", s.verlangeRecht("edit_systematik")(s.katalog().SchlagwortVerweisSetzen()))
-	mux.Handle("POST /api/schlagworte/loeschen", s.verlangeRecht("edit_systematik")(s.katalog().SchlagworteLoeschen()))
+	// Pflege der Schlagworte: ein eigenes Recht neben Signaturen und Fächern (edit_systematik). Die
+	// Systematik ordnet die Regale, die Schlagworte dienen der Suche.
+	mux.Handle("GET /api/schlagworte/pflege", s.verlangeRecht("edit_keywords")(s.katalog().SchlagworteZurPflege()))
+	mux.Handle("PUT /api/schlagworte/{id}/wort", s.verlangeRecht("edit_keywords")(s.katalog().SchlagwortUmbenennen()))
+	mux.Handle("PUT /api/schlagworte/{id}/filter", s.verlangeRecht("edit_keywords")(s.katalog().SchlagwortFilterSetzen()))
+	mux.Handle("POST /api/schlagworte/{id}/zusammenfuehren", s.verlangeRecht("edit_keywords")(s.katalog().SchlagworteZusammenfuehren()))
+	mux.Handle("POST /api/schlagworte/verweise", s.verlangeRecht("edit_keywords")(s.katalog().SchlagwortVerweisSetzen()))
+	mux.Handle("POST /api/schlagworte/loeschen", s.verlangeRecht("edit_keywords")(s.katalog().SchlagworteLoeschen()))
 
 	// Der Live-Strom: nur Sitzung, kein Fachrecht. Jede angemeldete Oberfläche öffnet ihn
 	// (authStore und die Omnibox der Theke), und an ihm hängt der Herzschlag für die Anzeige

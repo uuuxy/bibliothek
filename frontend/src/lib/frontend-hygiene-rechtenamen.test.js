@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { srcRoot, sammleQuelldateien, relPfad } from './hygiene-quellen.js';
+import { srcRoot, repoFrontend, sammleQuelldateien, relPfad } from './hygiene-quellen.js';
 import { rechteBeschreibungen } from './components/benutzer/rechteKategorien.js';
 
 // Hinweise wie „Einschalten braucht das Recht „Schule und Ausleihregeln einstellen““ nennen ein
@@ -14,6 +14,7 @@ import { rechteBeschreibungen } from './components/benutzer/rechteKategorien.js'
 
 const NAMEN = new Set(rechteBeschreibungen.flatMap((k) => k.items.map((i) => i.label)));
 const HILFE = join(srcRoot, 'lib', 'components', 'hilfe', 'text');
+const BROWSERTESTS = join(repoFrontend, 'e2e');
 
 /**
  * Die Namen in Anführungszeichen nach „Recht“ oder „Rechte“, auch mehrere („… und „…““) und
@@ -40,7 +41,12 @@ function nennungen(dateien) {
 
 const QUELLEN = {
 	Quelltext: nennungen(sammleQuelldateien(srcRoot)),
-	Hilfe: nennungen(readdirSync(HILFE).map((f) => join(HILFE, f)))
+	Hilfe: nennungen(readdirSync(HILFE).map((f) => join(HILFE, f))),
+	Browsertests: nennungen(
+		readdirSync(BROWSERTESTS)
+			.filter((f) => f.endsWith('.js'))
+			.map((f) => join(BROWSERTESTS, f))
+	)
 };
 
 describe('Namen der Rechte in Hinweisen', () => {

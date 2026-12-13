@@ -76,7 +76,7 @@ func TestWegweiserNennenOrteDieEsGibt(t *testing.T) {
 // zählt nur an einem Text, den die Prüfung sonst beanstanden könnte.
 var wegKeinWeg = []struct{ datei, stueck, grund string }{
 	{"internal/repository/schuljahreswechsel.go", "Abgänger werden gesperrt → chk_schueler_block_reason", "Kommentar in einer Abfrage"},
-	{"internal/db/rechte_vorgabe.go", "vererbung manage_", "Fehlertext über zwei Rechte"},
+	{"internal/db/rechte_vererbung.go", "vererbung manage_", "Fehlertext über zwei Rechte"},
 	{"frontend/src/lib/components/benutzer/Zugangsanfragen.svelte", "„Bearbeiten“ → Aktiv", "Knopf und Wert im Dialog"},
 	{"frontend/src/lib/components/einstellungen/kategorien.js", "Klasse → Lehrkraft", "Zuordnung, die die Kategorie pflegt"},
 }

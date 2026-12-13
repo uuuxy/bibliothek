@@ -30,7 +30,7 @@ afterEach(cleanup);
 // Die Statistik öffnet mit view_stats, das Mahnwesen nicht: Der Knopf führte dann auf die Startseite.
 describe('UeberfaelligQuote: der Weg ins Mahnwesen', () => {
 	it('fehlt, wenn das Konto das Mahnwesen nicht öffnen darf', async () => {
-		melde(['view_stats']);
+		melde(['view_stats', 'view_students']);
 		const screen = render(UeberfaelligQuote);
 
 		await screen.findByText('Keine überfälligen Ausleihen');
@@ -38,7 +38,7 @@ describe('UeberfaelligQuote: der Weg ins Mahnwesen', () => {
 	});
 
 	it('steht da, wenn das Konto das Mahnwesen öffnen darf', async () => {
-		melde(['view_stats', 'view_students']);
+		melde(['view_stats', 'view_dunning']);
 		const screen = render(UeberfaelligQuote);
 
 		await screen.findByText('Keine überfälligen Ausleihen');

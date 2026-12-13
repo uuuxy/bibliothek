@@ -25,14 +25,14 @@
 	import { authStore } from '../../../lib/stores/authStore.svelte.js';
 	import { uiStore } from '../../../lib/stores/uiStore.svelte.js';
 
-	// Die Liste liest, wer den Katalog sehen darf (view_books). Was der Server nur mit einem weiteren
-	// Recht annimmt, steht nur mit diesem Recht da.
-	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
-	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
+	// Die Liste liest view_books; eine Aktion steht nur mit dem Recht da, das ihre Tür verlangt.
+	/** @param {string} recht */
+	const darf = (recht) => hatRecht(authStore.currentUser, recht);
+	/** @param {string[]} ids */
+	const zuweisen = (ids) => (klassenZuweisenIds = ids);
 
 	// Laden und Ändern der Liste und wann sie lädt: titelListe.svelte.js.
 	const liste = erstelleTitelListe();
-	const aktualisiereBuecher = liste.lade;
 	// Dieselbe Suche wie in „Suche & Filter": Beide Reiter finden zu einer Eingabe dasselbe.
 	const treffer = $derived(buecherSuchen(liste.buecher, appState.searchQuery));
 	let istBearbeitenModus = $state(false);
@@ -42,8 +42,8 @@
 
 	let formular = $state(leeresBuchFormular());
 
-	ladeNachWechsel(aktualisiereBuecher);
-	onMount(aktualisiereBuecher);
+	ladeNachWechsel(liste.lade);
+	onMount(liste.lade);
 
 	// Ein Titel, mit dem jemand zum Bearbeiten kommt, wird sofort geholt: Die Maske braucht
 	// nur ihn, nicht die Liste. Solange er unterwegs ist, steht die Tabelle nicht da.
@@ -103,7 +103,7 @@
 	 */
 	async function nachZusammenfuehren(id, von) {
 		if (istBearbeitenModus && formular.id === von) await oeffneDetails({ id });
-		await aktualisiereBuecher();
+		await liste.lade();
 	}
 
 	// Wer nicht ändern darf, bekommt den Titel zum Ansehen: die Akte, wie von „Suche & Filter“ aus.
@@ -143,7 +143,7 @@
 
 			const ids = externe.map((/** @type {any} */ b) => b.id);
 			const ergebnis = await retryExterneCover(ids);
-			await aktualisiereBuecher();
+			await liste.lade();
 			melde(
 				`Cover heruntergeladen: ${ergebnis.updated} gespeichert, ${ergebnis.skipped} übersprungen, ${ergebnis.failed} Fehler`,
 				'info'
@@ -162,9 +162,9 @@
 			onSave={() => buchAktionen.speichereAenderungen()}
 			onCoverUpload={(/** @type {any} */ ereignis) => buchAktionen.ladeCoverHoch(ereignis)}
 			onCoverNeuHolen={() => buchAktionen.holeCoverNeu()}
-			onAssignClass={() => (klassenZuweisenIds = formular.id ? [formular.id] : [])}
-			onDelete={darfLoeschen ? () => buchAktionen.titelLoeschen() : undefined}
-			onZusammengefuehrt={darfLoeschen ? nachZusammenfuehren : undefined}
+			onAssignClass={darf('edit_class_sets') ? zuweisen : undefined}
+			onDelete={darf('delete_books') ? () => buchAktionen.titelLoeschen() : undefined}
+			onZusammengefuehrt={darf('merge_books') ? nachZusammenfuehren : undefined}
 		/>
 	{:else if titelKommt}
 		<div class="flex justify-center py-32"><Ladekreis etikett="Titel lädt" size="lg" /></div>
@@ -175,11 +175,11 @@
 			titelListe={treffer}
 			laedt={liste.wirdGeladen}
 			sichtLaedt={liste.sichtLaedt}
-			onOpenDetail={darfBearbeiten ? oeffneDetails : zurAkte}
-			onCreateNew={darfBearbeiten ? neuesBuchErstellen : undefined}
-			onDelete={darfLoeschen ? aktionBuecherLoeschen : undefined}
-			onAssignClass={darfBearbeiten ? (ids) => (klassenZuweisenIds = ids) : undefined}
-			onRetryCovers={darfBearbeiten ? aktionExterneCoverRetry : undefined}
+			onOpenDetail={darf('edit_books') ? oeffneDetails : zurAkte}
+			onCreateNew={darf('edit_books') ? neuesBuchErstellen : undefined}
+			onDelete={darf('delete_books') ? aktionBuecherLoeschen : undefined}
+			onAssignClass={darf('edit_class_sets') ? zuweisen : undefined}
+			onRetryCovers={darf('edit_books') ? aktionExterneCoverRetry : undefined}
 		/>
 	{/if}
 

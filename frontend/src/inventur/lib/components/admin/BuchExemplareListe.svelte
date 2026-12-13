@@ -21,8 +21,8 @@
 
 	let { formular = $bindable() } = $props();
 
-	// Die Maske öffnet mit edit_books, das Löschen eines Exemplars verlangt delete_books.
-	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_books'));
+	// Die Maske öffnet mit edit_books, das Löschen eines Exemplars verlangt delete_copies.
+	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_copies'));
 
 	// Der Abschnitt „Exemplare": die Zahl im Feld „Aktueller Bestand" und darunter die Liste,
 	// die denselben Bestand zeigt. Das Feld legt beim Speichern Exemplare an oder sondert aus;

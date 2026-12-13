@@ -1,6 +1,6 @@
 # Berichte | berichte | description
 > Blätter zum Ausdrucken und Abheften, dazu die Zahlen der Bibliothek
-## Zugangsbuch | Berichte › Zugangsbuch | view_books
+## Zugangsbuch | Berichte › Zugangsbuch | view_stock_books
 ~ neue Bücher, Zugang, Nachweis
 @ karte zugangsbuch
 - Von, Bis: Der Zeitraum, höchstens ein Jahr. Vorbelegt ist das vorige Schulhalbjahr.
@@ -8,7 +8,7 @@
 - Ausdrucken: Öffnet das Blatt. Ist eine Mittelherkunft gewählt, steht nur sie darauf.
 - Nach Mittelherkunft filtern: Land, Schulträger oder Spende.
 - Mehr laden: Zeigt die nächsten Zeilen.
-## Abgangsbuch | Berichte › Abgangsbuch | view_books
+## Abgangsbuch | Berichte › Abgangsbuch | view_stock_books
 ~ ausgesondert, gelöscht, Abgang
 > Wie das Zugangsbuch, mit Grund. Vorbelegt ist das laufende Schulhalbjahr.
 ## Bestellberichte | Berichte › Bestellberichte | view_orders
