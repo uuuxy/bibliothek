@@ -121,11 +121,11 @@ func TestFindeTitelUnscharf_SehrLangerText(t *testing.T) {
 	for i := range cap(woerter) {
 		woerter = append(woerter, fmt.Sprintf("w%d", i))
 	}
-	if _, args := sqlTitelTrifft("b", strings.Join(woerter, " "), 1); len(args) > 2*titelSuchwoerterMax {
-		t.Errorf("%d Parameter für zehntausend Wörter, erwartet höchstens zwei je Wort bis %d", len(args), titelSuchwoerterMax)
+	if _, args := sqlTitelTrifft("b", strings.Join(woerter, " "), 1); len(args) > 2*suchwoerterMax {
+		t.Errorf("%d Parameter für zehntausend Wörter, erwartet höchstens zwei je Wort bis %d", len(args), suchwoerterMax)
 	}
 
-	langerTitel := strings.Join(woerter[:titelSuchwoerterMax+10], " ")
+	langerTitel := strings.Join(woerter[:suchwoerterMax+10], " ")
 	legeSuchTitelAn(t, pool, langerTitel, "Bernhard Schlink", "978-3-257-06065-3", "SIG-A1")
 	legeSuchTitelAn(t, pool, "w1 w2", "Thomas Mann", "978-3-596-29431-2", "SIG-D4")
 

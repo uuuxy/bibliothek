@@ -44,7 +44,7 @@ func (a *LeserAbfragen) findeMit(ctx context.Context, bedingung string, arg any)
 // LIKE-Metazeichen. Ohne das Escaping wäre ein getipptes "%" eine Wildcard, die
 // die halbe Schülerschaft zurückgibt, und "_" ein Platzhalter für ein Zeichen.
 func suchTokens(suchtext string) []string {
-	felder := strings.Fields(suchtext)
+	felder := suchwoerter(suchtext)
 	tokens := make([]string, 0, len(felder))
 	for _, f := range felder {
 		entschaerft := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(f)

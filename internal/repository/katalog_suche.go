@@ -51,7 +51,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 	bedingungen := []string{s.Sichtbar}
 	// $1 trägt die Wörter für die Ordnung. Ohne Suchtext, nur mit einem Schlagwort, sind es keine,
 	// und es bleibt die Ordnung nach dem Titel.
-	args := []any{strings.Fields(s.Suchtext)}
+	args := []any{suchwoerter(s.Suchtext)}
 	woerterSQL, ordnung := sqlTitelanfangZuerst("bt", "$1")
 	if s.Suchtext != "" {
 		trifft, suchArgs := sqlTitelTrifft("bt", s.Suchtext, 2)

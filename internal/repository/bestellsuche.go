@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -51,7 +50,7 @@ func FindeTitelZumBestellen(ctx context.Context, db Datenbank, suchtext string) 
 			WHERE titel_id = mt.id AND ist_ausgesondert = false
 		) e ON true
 		ORDER BY ts_rank(mt.search_vector, plainto_tsquery('german', $1)) DESC, `+ordnungMT+`
-	`, append([]any{TiteltextNormalform(suchtext), strings.Fields(suchtext)}, args...)...)
+	`, append([]any{TiteltextNormalform(suchtext), suchwoerter(suchtext)}, args...)...)
 	if err != nil {
 		return nil, err
 	}

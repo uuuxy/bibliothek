@@ -53,14 +53,20 @@ type titelSuchwort struct {
 	istJahrgang bool
 }
 
-// titelSuchwoerterMax ist, wie viele Wörter einer Eingabe zählen, mehr als ein Buchtitel hat. Jedes
-// Wort ist eine Bedingung der Abfrage, und einige tausend davon kosten die Datenbank Gigabytes.
-const titelSuchwoerterMax = 50
+// suchwoerterMax ist, wie viele Wörter einer Eingabe zählen, mehr als ein Buchtitel oder ein Name
+// hat. Jedes Wort prüft die Datenbank für sich: Einige tausend kosten sie in der Titelsuche
+// Gigabytes, in der Lesersuche Sekunden. Der Zwilling im Browser prüft alle Wörter.
+const suchwoerterMax = 50
+
+// suchwoerter zerlegt den Text einer Suche in Wörter, höchstens suchwoerterMax.
+func suchwoerter(eingabe string) []string {
+	woerter := strings.Fields(eingabe)
+	return woerter[:min(len(woerter), suchwoerterMax)]
+}
 
 // titelSuchwoerter zerlegt eine Eingabe nach der Regel der Titelsuche.
 func titelSuchwoerter(eingabe string) []titelSuchwort {
-	felder := strings.Fields(strings.ToLower(eingabe))
-	felder = felder[:min(len(felder), titelSuchwoerterMax)]
+	felder := suchwoerter(strings.ToLower(eingabe))
 	hatZahl := false
 	for _, f := range felder {
 		if _, ok := zahlAmAnfang(f); ok {
