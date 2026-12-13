@@ -63,10 +63,9 @@
 		neu ? [] : kollege ? ['schueler'] : LESER_ARTEN.filter((a) => a !== 'schueler')
 	);
 
-	// Der Stern markiert, was der Server verlangt — und er hängt an der ART, wie die
-	// Pflicht selbst (chk_leser_schueler_pflichtfelder). Ohne ihn erfährt man erst beim
-	// Speichern, dass ein Feld nicht leer bleiben darf. Er kommt über aria-required wie in ui/Feld:
-	// ohne Leerzeichen, und der Screenreader hört „erforderlich“ statt „Stern“.
+	// Der Stern markiert, was der Server verlangt, und hängt wie die Pflicht an der Art
+	// (chk_leser_schueler_pflichtfelder); sonst erführe man sie erst beim Speichern. Er kommt über
+	// aria-required wie in ui/Feld: Der Screenreader hört „erforderlich“ statt „Stern“.
 	const pflicht = $derived(kollege ? undefined : 'true');
 </script>
 
@@ -158,6 +157,7 @@
 				id="abgangsjahr"
 				etikett="Abgangsjahr"
 				type="number"
+				aria-required={neu ? undefined : pflicht}
 				bind:value={eingaben.abgaenger_jahr}
 				disabled={kollege || neu}
 				hint={kollege ? 'Gehört zur Klasse' : neu ? 'Ergibt sich aus der Klasse' : undefined}

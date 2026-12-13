@@ -33,16 +33,16 @@ function schulfelder(daten, leser, hatKonto) {
 	for (const feld of ['strasse', 'hausnummer', 'plz', 'ort', 'eltern_email'])
 		felder[feld] = daten[feld];
 	if (!(klasseGeaendert && !jahrAngefasst)) {
-		felder.abgaenger_jahr = daten.abgaenger_jahr ? Number.parseInt(daten.abgaenger_jahr, 10) : null;
+		felder.abgaenger_jahr = Number.parseInt(daten.abgaenger_jahr, 10) || 0;
 	}
 	return felder;
 }
 
 /**
- * Die Maske in der Form, in der sie an den Server geht. Geräumte Felder sind leere Strings:
- * JSON-null hieße dort „nicht mitgeschickt", und Löschen wäre nicht möglich. Nur das
- * Geburtsdatum eines Schülers geht leer als null hinaus: Es ist der Schlüssel des LUSD-Abgleichs,
- * und der Server lässt es sich nicht leeren; das eines Kollegen lässt sich löschen.
+ * Die Maske in der Form, in der sie an den Server geht. Geräumte Felder sind leere Strings, ein
+ * geleertes Abgangsjahr ist die 0: JSON-null hieße dort „nicht mitgeschickt". Was sich nicht leeren
+ * lässt, lehnt der Server ab, etwa Geburtsdatum und Abgangsjahr eines Schülers; die Maske meldete
+ * sonst „Änderungen gespeichert“ und behielte den alten Wert.
  * @param {any} daten
  * @param {any} leser
  * @param {boolean} hatKonto
@@ -53,7 +53,7 @@ export function nutzlast(daten, leser, hatKonto) {
 		vorname: daten.vorname,
 		nachname: daten.nachname,
 		art: daten.art,
-		geburtsdatum: daten.geburtsdatum || (istKollegium({ art: daten.art }) ? '' : null),
+		geburtsdatum: daten.geburtsdatum || '',
 		telefon: daten.telefon,
 		bemerkung: daten.bemerkung,
 		...schulfelder(daten, leser, hatKonto)

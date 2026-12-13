@@ -102,9 +102,9 @@ describe('Stammdaten bearbeiten: Ungespeichertes geht nur nach Rückfrage verlor
 // Beschriftung und ist für den Screenreader ausgeblendet; er hört „erforderlich“ aus
 // aria-required. Ein Sternchen im Text der Beschriftung läse er mit.
 describe('Stammdaten bearbeiten: Pflichtfelder nur beim Schüler, wie in ui/Feld', () => {
-	it('markiert Geburtsdatum, Klasse und Ausweisnummer eines Schülers, einer Lehrkraft nicht', () => {
+	it('markiert Geburtsdatum, Klasse, Abgangsjahr und Ausweisnummer eines Schülers, einer Lehrkraft nicht', () => {
 		const schueler = render(LeserBearbeiten, { leser: MIA, onClose: () => {}, onSave: () => {} });
-		for (const name of [/^Geburtsdatum/, /^Ausweisnummer/])
+		for (const name of [/^Geburtsdatum/, /^Abgangsjahr/, /^Ausweisnummer/])
 			expect(schueler.getByLabelText(name).getAttribute('aria-required'), String(name)).toBe(
 				'true'
 			);
@@ -120,7 +120,8 @@ describe('Stammdaten bearbeiten: Pflichtfelder nur beim Schüler, wie in ui/Feld
 			onClose: () => {},
 			onSave: () => {}
 		});
-		expect(lehrkraft.getByLabelText(/^Geburtsdatum/).getAttribute('aria-required')).toBeNull();
+		for (const name of [/^Geburtsdatum/, /^Abgangsjahr/])
+			expect(lehrkraft.getByLabelText(name).getAttribute('aria-required')).toBeNull();
 		// Pflicht ist die Schul-E-Mail nur beim Anlegen; in der Akte lässt sie sich nachtragen.
 		expect(lehrkraft.getByLabelText('Schul-E-Mail').getAttribute('aria-required')).toBeNull();
 		for (const label of lehrkraft.container.querySelectorAll('label'))
