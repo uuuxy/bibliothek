@@ -12,6 +12,7 @@
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Suchfeld from '../../../../lib/components/ui/Suchfeld.svelte';
 	import { erzeugeDialogAnfrage } from '../../../../lib/components/ui/dialogAnfrage.svelte.js';
+	import { vergissTitel } from '$lib/store.svelte.js';
 	import TitelZusammenfuehrenVorschau from './TitelZusammenfuehrenVorschau.svelte';
 	import { erzeugeAuflagenSuche } from './auflagenSuche.svelte.js';
 	import { erzeugeZusammenfuehrenVorschau, exemplare } from './zusammenfuehrenVorschau.svelte.js';
@@ -63,16 +64,18 @@
 		if (!v.vorschau || laeuft) return;
 		laeuft = true;
 		const von = titel.id;
+		const aufgegangen = quelle;
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.post(`/api/buecher/titel/${ziel}/zusammenfuehren`, {
-				quelle_id: quelle
+				quelle_id: aufgegangen
 			});
 			if (!res.ok) {
 				lauf.scheitert(await leseApiFehler(res), 'Nicht zusammengeführt', zusammenfuehren);
 				return;
 			}
 			const erg = await res.json();
+			vergissTitel([aufgegangen]);
 			snackbars.addToast(
 				`Zusammengeführt: „${erg.titel}“ hat jetzt ${exemplare(erg.exemplare_danach)}`,
 				'success'

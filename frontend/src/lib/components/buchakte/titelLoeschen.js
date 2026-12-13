@@ -5,6 +5,7 @@
  * ihrem Leser. Sie bleiben beim Leser, bis jemand ihr eigenes Kästchen ankreuzt; nur dann gehen
  * ihre Kennungen mit (DELETE /api/books), und der Server löscht genau diese.
  */
+import { vergissTitel } from '../../../inventur/lib/store.svelte.js';
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { loeschenMitGrund } from '../../stores/bestaetigung.svelte.js';
 import { anzahlText, verbindeSaetze } from '../../utils/format.js';
@@ -132,5 +133,8 @@ export async function loescheTitelMitRueckfrage(ids, name) {
 		body: JSON.stringify({ ids, grund: wahl.grund, verliehene })
 	});
 	if (!res.ok) throw new Error(await leseApiFehler(res, 'Der Titel ließ sich nicht löschen'));
-	return await res.json();
+	/** @type {Loeschergebnis} */
+	const ergebnis = await res.json();
+	vergissTitel(ergebnis.geloescht);
+	return ergebnis;
 }
