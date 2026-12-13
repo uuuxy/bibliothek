@@ -1188,6 +1188,9 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   und der ist ein Schreiben an Erziehungsberechtigte; er braucht Klasse und Anschrift, die von einer Lehrkraft
   nirgends stehen. Ersatz von einer Lehrkraft zu verlangen ist Sache der Schulleitung gegenüber dem Dienstherrn
   und dort auch nur bei Vorsatz oder grober Fahrlässigkeit.
+- **Ein verlorenes Buch oder Gerät bleibt verloren**, auch wenn danach ein Schaden an einer früheren
+  Ausleihe gemeldet wird: Nur so bringen „Gefunden“ im Fehlbestandsbericht und „Wieder freigeben“ in der
+  Geräteverwaltung es in den Umlauf zurück und stornieren die Forderung „nicht zurückgegeben“.
 - **Auch beim Löschen eines Ehemaligen samt Büchern oder Geräten entsteht keine Forderung** (§8.2): Wer
   ihn löscht, schreibt sie ab, statt sie zu fordern; gebucht wird, was den Bestand angeht.
 - **Gelöscht ist gelöscht, auch im Bescheid:** Wer einen Titel löscht, nimmt die Forderungen
