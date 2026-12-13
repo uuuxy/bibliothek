@@ -54,7 +54,9 @@
 			background: white !important;
 			overflow: hidden !important;
 		}
-		:global(main, .min-h-screen, .flex) {
+		/* Nicht auf der Karte: Dort verschöbe die Regel den Strichcode und legte Weiß hinter jedes
+		   Bild. :where zählt nicht zum Gewicht; schwerer als .no-print zeigte sie Verstecktes. */
+		:global(main, .min-h-screen, .flex:not(:where(.print-card-box *))) {
 			margin: 0 !important;
 			padding: 0 !important;
 			display: block !important;

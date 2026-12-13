@@ -18,7 +18,7 @@
 
 	// Vor „Alle anmahnen" steht ein Dialog statt eines window.confirm, das nur alles oder
 	// nichts kennt. Er liegt auf oberster Ebene, nicht in der Aktionszeile: Ein Overlay hat in
-	// einem Flex-Container mit print:hidden nichts verloren. Die Knopfzeile steht unter der
+	// einem Flex-Container mit no-print nichts verloren. Die Knopfzeile steht unter der
 	// Suchpille (MahnwesenSuchleiste), damit die Pille beginnt wie auf jeder anderen Seite.
 	let mahnlaufOffen = $state(false);
 	// Der Bescheid-Dialog trägt die ID des einen markierten Schülers; leer = zu.
@@ -95,7 +95,7 @@
 
 {#if bescheidFuer}
 	<!-- Auf oberster Ebene wie der Mahnlauf-Dialog: Ein Overlay gehört nicht in den
-	     Flex-Container mit print:hidden. {#key}: je Schüler ein frisches Formular. -->
+	     Flex-Container mit no-print. {#key}: je Schüler ein frisches Formular. -->
 	{#key bescheidFuer}
 		<BescheidDialog
 			schuelerId={bescheidFuer}

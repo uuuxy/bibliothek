@@ -37,7 +37,7 @@
 	});
 </script>
 
-<div class="mt-4 flex flex-col gap-3 print:hidden">
+<div class="no-print mt-4 flex flex-col gap-3">
 	<Suchpille
 		id="mahnwesen-suchfeld"
 		bind:wert={mahnwesenStore.suche}
