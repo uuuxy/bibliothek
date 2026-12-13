@@ -15,12 +15,12 @@ import (
 // die alle Schüler ein zweites Mal hochsetzte.
 
 // istAufgerueckt sagt, ob mehr als die Hälfte der Schüler einer Gruppe mit der Datei genau einen
-// Jahrgang aufrückt. gehoertDazu wählt die Gruppe nach der bisherigen Klasse. Es zählt, wen schon
+// Jahrgang aufrückt. gehoertDazu wählt die Gruppe nach dem bisherigen Stand. Es zählt, wen schon
 // ein früherer Abgleich bestätigt hat oder wer älter ist als das Schuljahr
 // (repository.LUSDBestandsSchueler). Sonst bliebe offen, ob die Schüler aufrücken oder ob Altsoftware
 // Klassen führt, die schon bei der Übernahme ein Jahr alt waren. Zum Schuljahreswechsel rücken
 // rund 95 % auf, in jeder anderen Datei höchstens 10 %.
-func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoertDazu func(klasse string) bool) bool {
+func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoertDazu func(*bestandsSchueler) bool) bool {
 	neueKlasse := make(map[string]string, len(z.zielID)+len(z.adoptionen))
 	for i, id := range z.zielID {
 		neueKlasse[id] = datei.Zeilen[i].Klasse
@@ -30,8 +30,9 @@ func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoer
 	}
 
 	verglichen, aufgerueckt := 0, 0
-	for _, s := range bestand {
-		if s.IstAbgaenger || (!s.LUSDBestaetigt && !s.AusVorjahr) || !gehoertDazu(s.Klasse) {
+	for i := range bestand {
+		s := &bestand[i]
+		if (!s.LUSDBestaetigt && !s.AusVorjahr) || !gehoertDazu(s) {
 			continue
 		}
 		alt, _, okAlt := repository.AbschlussJahrgang(s.Klasse)
@@ -47,6 +48,15 @@ func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoer
 	return verglichen >= mindestbestand && aufgerueckt*2 > verglichen
 }
 
+// istAktiver wählt die Schule ohne die Ehemaligen.
+func istAktiver(s *bestandsSchueler) bool { return !s.IstAbgaenger }
+
+// warInEinfuehrungsphase wählt die Einführungsphase, auch Ehemalige: Fehlte der ersten Datei die 12,
+// wurden ihre Schüler ehemalig, und erst die vollständige Datei setzt sie weiter.
+func warInEinfuehrungsphase(s *bestandsSchueler) bool {
+	return repository.IstEinfuehrungsphase(s.Klasse)
+}
+
 // begleiteSchuljahreswechsel lässt die Klassenleitungen mit aufrücken und trägt den Wechsel ein,
 // wenn die Datei die Klassen des neuen Schuljahrs trägt; es liefert, was es an den Zuordnungen
 // geändert hat. Steht schon ein Wechsel im Protokoll, nach dem noch keiner geht, sind die
@@ -57,7 +67,7 @@ func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoer
 // Datei setzt sie in die 12.
 func begleiteSchuljahreswechsel(ctx context.Context, tx pgx.Tx, kontoID string, datei Datei, bestand []bestandsSchueler, z Zuordnung) (repository.Klassenleitungswechsel, error) {
 	var leitungen repository.Klassenleitungswechsel
-	if istAufgerueckt(datei, bestand, z, func(string) bool { return true }) {
+	if istAufgerueckt(datei, bestand, z, istAktiver) {
 		letzter, err := repository.FindeJuengstenSchuljahreswechsel(ctx, tx)
 		if err != nil {
 			return leitungen, fmt.Errorf("letzten schuljahreswechsel lesen: %w", err)
@@ -73,7 +83,7 @@ func begleiteSchuljahreswechsel(ctx context.Context, tx pgx.Tx, kontoID string, 
 		}
 	}
 
-	if istAufgerueckt(datei, bestand, z, repository.IstEinfuehrungsphase) {
+	if istAufgerueckt(datei, bestand, z, warInEinfuehrungsphase) {
 		entfernt, err := repository.LoescheKlassenleitungenDerEinfuehrungsphase(ctx, tx)
 		if err != nil {
 			return leitungen, fmt.Errorf("klassenleitungen der einführungsphase: %w", err)
