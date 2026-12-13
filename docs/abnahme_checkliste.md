@@ -42,7 +42,7 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
        ein Schüler aus dem Bestand und eine Zeile der Datei, die dieselbe Person sein
        könnten; den Grund nennt das Paar. „sicher" ist vorangekreuzt, „vermutlich" nicht — jedes
        Paar lesen und entscheiden; angekreuzt behält der Schüler seinen Datensatz.
-       Darunter bis zu **neun** Gruppen; bei „Nicht im Export", „Nicht abgleichbar" und
+       Darunter bis zu **elf** Gruppen; bei „Nicht im Export", „Nicht abgleichbar" und
        „Mehrdeutig" tut das System bewusst NICHTS:
    - **Neue Schüler** → Stichprobe: echte Neuzugänge?
    - **Klassenwechsel** → Stichprobe: stimmen alte und neue Klasse?
@@ -57,8 +57,13 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
    - **Nicht im Export** → von Hand angelegt und noch nie in einem Export; bleibt unverändert
    - **Doppelt in der Datei** → dieselbe Person mit zwei Klassen; die spätere Zeile gilt
    - **Mehrdeutig** → Name kommt mehrfach vor; bleibt unverändert
-   - **Nicht abgleichbar** → im Bestand fehlt das Geburtsdatum; bleibt unverändert.
-     Abhilfe: Geburtsdatum im Profil nachtragen, dann beim nächsten Import erneut prüfen
+   - **Nicht abgleichbar** → im Bestand fehlt das Geburtsdatum, und der Name allein
+     entscheidet nicht; bleibt unverändert. Abhilfe: Geburtsdatum im Profil nachtragen, dann beim
+     nächsten Import erneut prüfen
+   - **Klassenleitungen** (nur wenn die Datei sie nennt) → Stichprobe: An diese Lehrkraft geht
+     künftig die Mahnliste der Klasse
+   - **Klassenleitungen ohne Konto** → kein Konto passt eindeutig zum Namen; unter Einstellungen →
+     Klassenleitungen von Hand eintragen
 4. [ ] **„Import finalisieren"** → Erfolgsmeldung „Import abgeschlossen".
 5. [ ] Gegenprobe: 2–3 Schüler aus jeder Gruppe in der Leserdatei suchen und prüfen.
 6. [ ] Bei „Mehrdeutig" oder „Nicht abgleichbar": stichprobenartig einen Fall im Profil
