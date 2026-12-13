@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -341,6 +342,14 @@ func TestFindeUnscharf_LeereEingabe(t *testing.T) {
 		if len(treffer) != 0 || gesamt != 0 {
 			t.Errorf("leere Eingabe %q lieferte %d Treffer (gesamt %d)", eingabe, len(treffer), gesamt)
 		}
+	}
+}
+
+// Jedes Wort prüft die Datenbank an jedem Leser, den das erste trifft: Ein eingefügter Text von
+// zwanzigtausend Wörtern hält sie sonst bis zur Zeitgrenze der Anfrage fest.
+func TestSuchTokens_Obergrenze(t *testing.T) {
+	if tokens := suchTokens(strings.Repeat("a ", 20_000)); len(tokens) != suchwoerterMax {
+		t.Errorf("%d Wörter, erwartet %d", len(tokens), suchwoerterMax)
 	}
 }
 

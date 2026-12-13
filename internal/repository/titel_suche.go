@@ -1,9 +1,6 @@
 package repository
 
-import (
-	"context"
-	"strings"
-)
+import "context"
 
 // FindeTitel sucht mit der Titelsuche des Programms (sqlTitelTrifft) und liefert höchstens 50
 // Titel mit einem Exemplar (sqlTitelHatExemplar); vorn steht, was der Volltext am besten trifft.
@@ -43,7 +40,7 @@ func (a *KatalogAbfragen) FindeTitel(ctx context.Context, suchtext string) ([]Ti
 // (sqlTitelTrifft), höchstens limit Titel mit einem Exemplar, und liefert zusätzlich die
 // Gesamtzahl der Treffer (nicht nur die des Limits), in der Ordnung sqlTitelanfangZuerst.
 func (a *KatalogAbfragen) FindeTitelUnscharf(ctx context.Context, suchtext string, limit int) ([]Titel, int, error) {
-	woerter := strings.Fields(suchtext)
+	woerter := suchwoerter(suchtext)
 	if len(woerter) == 0 {
 		return nil, 0, nil
 	}
