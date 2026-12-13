@@ -37,6 +37,7 @@ import { snackbars } from './snackbars.svelte.js';
 import { erzeugeOmniboxStore } from './omnibox.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
 import { ladeWarteschlange, dequeueOfflineAction } from './offlineWarteschlange.js';
+import { offlineSync } from './offlineSync.svelte.js';
 
 const MIA = { id: 'leser-1', art: 'schueler', vorname: 'Mia', nachname: 'Muster', klasse: '07B' };
 const TOM = { id: 'leser-2', art: 'schueler', vorname: 'Tom', nachname: 'Test', klasse: '07B' };
@@ -69,6 +70,7 @@ afterEach(() => {
 beforeEach(async () => {
 	vi.clearAllMocks();
 	for (const eintrag of await ladeWarteschlange()) await dequeueOfflineAction(eintrag.id);
+	await offlineSync.zaehleNeu();
 });
 
 /** Scannt, ohne auf die Buchung zu warten. @param {ReturnType<typeof erzeugeOmniboxStore>} store @param {string} code */

@@ -1,5 +1,5 @@
-// Die Buchung eines Scans über POST /api/action: Schnappschuss, vorher die Auflösung eines ohne
-// Netz gemerkten Ausweises, Versand und Auswertung der Antwort. Der Versand an /api/action steht
+// Die Buchung eines Scans über POST /api/action: Schnappschuss, dann was noch wartet und ein ohne
+// Netz gemerkter Ausweis, Versand und Auswertung der Antwort. Der Versand an /api/action steht
 // nur hier (frontend-hygiene-action-endpunkt.test.js); geladen wird die Datei nur vom Omnibox-Store
 // (frontend-hygiene-omnibox-teile.test.js), der Zustand, Merker und Rückmeldung hereinreicht.
 
@@ -8,9 +8,9 @@ import { spieleFehlerton } from '../utils/audio.js';
 import { buchBarcodes } from './buchBarcodes.svelte.js';
 import { ordneScanEin } from '../utils/scanEinordnen.js';
 import { leserFuerVersand } from './offlineWarteschlange.js';
-
-// 502 bis 504 und 423: Gebucht hat der Server nicht (Neustart, Sitzung nicht lesbar, gesperrt).
-const nichtErreicht = (/** @type {Response} */ res) => [423, 502, 503, 504].includes(res.status);
+import { nichtErreicht } from './offlineNachbuchAntwort.js';
+import { offlineSync } from './offlineSync.svelte.js';
+import { mussInWarteschlange } from './offlineReihenfolge.js';
 
 /**
  * Ein Scan und was der Aufrufer dazu vorgibt.
@@ -111,11 +111,10 @@ export function erzeugeOmniboxBuchung({
 		return false;
 	}
 
-	// Bucht einen Scan. Das Ergebnis sagt, ob er glatt durchging: Leser geladen, gebucht, für
-	// später abgelegt oder nach dem Leeren der Theke ohne Wirkung auf sie.
 	/**
 	 * @param {Auftrag} auftrag
-	 * @returns {Promise<boolean>}
+	 * @returns {Promise<boolean>} true, wenn der Scan glatt durchging: Leser geladen, gebucht, für
+	 *   später abgelegt oder nach dem Leeren der Theke ohne Wirkung auf sie
 	 */
 	async function bucheScan({ q, reloadProfileCb, overrideBlock, confirmedChecklist, absicht }) {
 		const standBeimScan = stand;
@@ -140,9 +139,11 @@ export function erzeugeOmniboxBuchung({
 			return buch ? verarbeiteVersandfehler(grund, eintrag) : true;
 		}
 
-		// Steht ein ohne Netz gemerkter Ausweis, gehört ihm das nächste Buch: erst auflösen, dann
-		// buchen (merkerAufgeloest). Geht das nicht, trägt der Schnappschuss den Ausweis in die
-		// Warteschlange; online ginge das Buch ohne Leser hinaus und wäre am Server eine Rückgabe.
+		// Was wartet, geht vor. Wird die Theke dabei geleert, ist ein gemerkter Ausweis weg.
+		if (offlineSync.wartendeAnzahl > 0 && ((await mussInWarteschlange(q)) || ueberholt()))
+			return legeAb(new Error('Davor wartet noch etwas'));
+
+		// Steht ein ohne Netz gemerkter Ausweis, gehört ihm das nächste Buch (merkerAufgeloest).
 		if (leseMerker()) {
 			/** @type {boolean} */
 			let aufgeloest;
@@ -163,9 +164,8 @@ export function erzeugeOmniboxBuchung({
 		}
 
 		// Scheitert der Versand oder arbeitet der Server nicht (nichtErreicht), geht der Schnappschuss
-		// in die Warteschlange. Eine Antwort des Servers zeigt ihren Fehler und reiht nicht ein: Nach
-		// Ablauf des Idempotenz-Caches (24 h) buchte er sonst zweimal. Rot nur im Fehlerfall, sonst
-		// überschriebe es das Grün des Erfolgs und das Orange der Fremdrückgabe.
+		// in die Warteschlange. Eine Antwort reiht nicht ein: Nach Ablauf des Idempotenz-Caches (24 h)
+		// buchte der Server zweimal. Rot erst im Fehlerfall, sonst verdeckte es Grün und Orange.
 		let res;
 		try {
 			res = await apiClient.post('/api/action', {

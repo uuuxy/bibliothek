@@ -1470,14 +1470,16 @@ am Server, und der ist dann nicht erreichbar). Geleert wird die Theke weiter. Wa
 fällig, wenn die Verbindung zurückkommt, überträgt der Rechner erst die Warteschlange und sperrt
 dann.
 
-**Nachbuchen.** Kommt die Verbindung zurück, schickt der Rechner die Warteschlange in Portionen
-an `POST /api/action/nachbuchen`. Der Server bucht die Wirklichkeit: Lag das Buch bei jemand
-anderem, nimmt er es dort zurück und leiht es neu aus; lag es schon vor dem Besuch bei der
-Person selbst, nimmt er es zurück wie am Netz (der Rechner schickt mit, wie lange sie schon an
-der Theke stand); eine Rückgabe hinter einer neueren Buchung weist er ab. Gebucht wird mit dem Scan-Zeitpunkt (höchstens der Serverzeit), und jeder
-Schlüssel genau einmal. Ohne Anmeldung ruht das Nachbuchen: Wer mitten darin abmeldet, beendet es
-nach der Portion, die schon unterwegs ist; was deren Antwort zu prüfen gibt, sagt dann nur die
-Meldung (unten). Mit der nächsten Anmeldung eines Kontos mit Theken-Recht geht hinaus, was wartet.
+**Nachbuchen.** Kommt die Verbindung zurück, schickt der Rechner die Warteschlange in Portionen an
+`POST /api/action/nachbuchen`, spätestens mit dem nächsten Scan und vor ihm: Überholte die Rückgabe
+eines Buchs seine wartende Ausleihe, stünde es danach bei dem Kind, das es abgegeben hat. Der Server
+bucht die Wirklichkeit: Lag das Buch bei jemand anderem, nimmt er es dort zurück und leiht es neu
+aus; lag es schon vor dem Besuch bei der Person selbst, nimmt er es zurück wie am Netz (der Rechner
+schickt mit, wie lange sie schon an der Theke stand); eine Rückgabe hinter einer neueren Buchung
+weist er ab. Gebucht wird mit dem Scan-Zeitpunkt (höchstens der Serverzeit), und jeder Schlüssel
+genau einmal. Ohne Anmeldung ruht das Nachbuchen: Wer mitten darin abmeldet, beendet es nach der
+Portion, die schon unterwegs ist; was deren Antwort zu prüfen gibt, sagt dann nur die Meldung
+(unten). Mit der nächsten Anmeldung eines Kontos mit Theken-Recht geht hinaus, was wartet.
 
 **Meldungen.** Jede Abweichung vom Scan hält der Server fest, und bei einer gebuchten Wirkung, was
 noch zu tun ist: das Buch ins Abholfach legen, ein reserviertes zurück ins Regal, die Aufsicht

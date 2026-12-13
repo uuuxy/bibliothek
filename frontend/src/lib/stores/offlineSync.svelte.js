@@ -7,9 +7,14 @@ import { baueNachbuchPayload } from './offlineNachbuchPayload.js';
 import { apiClient, leseApiFehler } from '../apiFetch.js';
 import { spieleErfolgston } from '../utils/audio.js';
 import { netzLage } from './netzLage.svelte.js';
+import { abonniere } from '../liveEvents.js';
 import { anzahlText } from '../utils/format.js';
 import { exportiereWarteschlange } from './offlineSicherung.js';
-import { verarbeiteNachbuchErgebnisse, meldeZuPruefende } from './offlineNachbuchAntwort.js';
+import {
+	nichtErreicht,
+	verarbeiteNachbuchErgebnisse,
+	meldeZuPruefende
+} from './offlineNachbuchAntwort.js';
 
 function erzeugeOfflineSync() {
 	let wartendeAnzahl = $state(0);
@@ -19,6 +24,7 @@ function erzeugeOfflineSync() {
 	// Der Server hat den Stapel abgelehnt, und Warten hilft nicht (4xx): Status und Grund.
 	/** @type {{ status: number, grund: string } | null} */
 	let abgelehnt = $state(null);
+	let erreicht = true; // der Server beim letzten Versand, die Antwort von starteAbgleich
 
 	async function zaehleNeu() {
 		try {
@@ -46,8 +52,10 @@ function erzeugeOfflineSync() {
 	// so nicht mehr". Deshalb merkt sich der Store solche Antworten, und das Band sagt sie an.
 	async function sendeBatch(payload, batchItems, queueLength) {
 		const standVorher = stand;
+		erreicht = false;
 		try {
 			const res = await apiClient.post('/api/action/nachbuchen', payload);
+			erreicht = !nichtErreicht(res);
 			if (!res.ok) {
 				// 5xx, 429 und 423 (gesperrt nach Inaktivität, bis jemand aufschließt): Warten
 				// hilft. Sonst 4xx: Warten hilft nicht — das gehört gesagt.
@@ -65,16 +73,10 @@ function erzeugeOfflineSync() {
 			await zaehleNeu();
 			if (!weiter) return false;
 
-			// Network Jitter: 200-500 ms Pause vor dem nächsten Batch, damit mehrere
-			// Geräte nach einer Offline-Phase nicht im Gleichtakt auf den Server laufen.
-			//
-			// Math.random() ist hier bewusst richtig und kein Sicherheitsmangel
-			// (SonarQube javascript:S2245 meldet jede Verwendung): Das Ergebnis ist eine
-			// Wartedauer, kein Geheimnis. Es schützt nichts, identifiziert nichts und ist
-			// für niemanden von Vorteil, wenn er es vorhersagt. Eine kryptografische
-			// Quelle brächte hier keinerlei Schutz — nur Aufwand.
+			// 200 bis 500 ms Pause vor der nächsten Portion, damit mehrere Geräte nach einem
+			// Ausfall nicht im Gleichtakt auf den Server laufen.
 			if (queueLength > 50) {
-				const jitter = 200 + Math.random() * 300; // NOSONAR — Jitter, kein Sicherheitskontext (siehe Kommentar oben; S2245 ist hier ein False Positive)
+				const jitter = 200 + Math.random() * 300; // NOSONAR — S2245: eine Wartedauer, kein Geheimnis
 				await new Promise((resolve) => setTimeout(resolve, jitter));
 			}
 			return true;
@@ -85,11 +87,12 @@ function erzeugeOfflineSync() {
 	}
 
 	// Ein Lauf zur Zeit. Wer während eines Laufs ruft, wartet auf dessen Ende — die Sperre
-	// nach Inaktivität lässt so erst die Warteschlange durch (leerlaufSperre).
-	/** @type {Promise<void> | null} */
+	// nach Inaktivität lässt so erst die Warteschlange durch (leerlaufSperre). Das Ergebnis ist
+	// false, wenn der Server nicht erreicht wurde (offlineReihenfolge.js).
+	/** @type {Promise<boolean> | null} */
 	let laufenderSync = null;
 	function starteAbgleich() {
-		if (netzLage.offline) return Promise.resolve();
+		if (netzLage.offline) return Promise.resolve(false);
 		laufenderSync ??= sendeWarteschlange().finally(() => {
 			laufenderSync = null;
 		});
@@ -98,12 +101,14 @@ function erzeugeOfflineSync() {
 
 	async function sendeWarteschlange() {
 		gleichtAb = true;
+		erreicht = true;
 		// finally: Wirft etwas in der Runde, bliebe die Anzeige sonst für immer auf „gleicht ab".
 		try {
 			await sendeRunden();
 		} finally {
 			gleichtAb = false;
 		}
+		return erreicht && !netzLage.offline;
 	}
 
 	async function sendeRunden() {
@@ -122,11 +127,8 @@ function erzeugeOfflineSync() {
 			}
 			if (q.length === 0 || stand !== standBeimStart) break;
 
-			// ladeWarteschlange liefert nach Scan-Zeitpunkt geordnet.
-			//
-			// Portion 25 (Vorgabe des Plans): Die Tuer nimmt bis zu 50, aber jede Portion
-			// laeuft in EINER Transaktion je Eintrag, und eine kleinere Portion laesst nach
-			// einem Abbruch weniger erneut laufen.
+			// ladeWarteschlange liefert nach Scan-Zeitpunkt geordnet. Die Tür nimmt bis zu 50; von 25
+			// läuft nach einem Abbruch weniger noch einmal.
 			const batchItems = q.slice(0, 25);
 			const payload = baueNachbuchPayload(batchItems);
 
@@ -144,13 +146,9 @@ function erzeugeOfflineSync() {
 	 * Spielt eine Notfall-Sicherung zurück in die lokale Warteschlange; der Auto-Sync
 	 * schiebt sie danach zum Server.
 	 *
-	 * item.id muss mitwandern: Diese ID ist der Idempotenz-Schlüssel, den der Server kennt
-	 * (siehe baueNachbuchPayload und internal/api/theke/nachbuchen_schluessel.go). Ohne sie vergibt
-	 * normalisiereEintrag eine frische UUID, und dieselbe Datei zweimal eingespielt würde
-	 * jede Aktion zweimal ausführen. Bei zehn Kiosk-Rechnern mit
-	 * einem gemeinsamen Sicherungsordner ist doppeltes Einspielen der Normalfall,
-	 * nicht der Ausnahmefall: Zwei Admins, oder einer, der unsicher ist, ob er es
-	 * schon getan hat. Mit dem Schlüssel ist der zweite Durchlauf wirkungslos.
+	 * item.id muss mitwandern: Sie ist der Idempotenz-Schlüssel, den der Server kennt
+	 * (internal/api/theke/nachbuchen_schluessel.go). Ohne sie buchte dieselbe Datei, zweimal
+	 * eingespielt, jeden Vorgang zweimal.
 	 *
 	 * Sicherungen in Format 1 (`action_type`/`barcode_id`) und
 	 * Format 2 (`art`/`barcode`, mit Scan-Zeitpunkt) werden gleich behandelt.
@@ -216,6 +214,8 @@ function erzeugeOfflineSync() {
 			zaehleNeu();
 			// Ob das Netz da ist, misst netzLage — navigator.onLine allein ist eine Behauptung.
 			netzLage.beiRueckkehr(() => angemeldet && starteAbgleich());
+			// War nur der Server weg, meldet der Browser nichts; die Live-Leitung kommt dann wieder.
+			abonniere('connected', () => angemeldet && wartendeAnzahl > 0 && starteAbgleich());
 			window.addEventListener('beforeunload', warneVorDemSchliessen);
 			// Jede Minute ein Anlauf: Das online-Ereignis kann fehlen, und nach 5xx/429 endet die Runde.
 			setInterval(() => {

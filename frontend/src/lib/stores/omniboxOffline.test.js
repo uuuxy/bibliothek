@@ -47,6 +47,7 @@ import { thekeLeeren } from './thekeLeeren.js';
 afterEach(() => omniboxStore.stoppeZeitgeber());
 
 import { ladeWarteschlange, dequeueOfflineAction } from './offlineWarteschlange.js';
+import { offlineSync } from './offlineSync.svelte.js';
 
 /**
  * Eine Server-Antwort, wie apiClient.post sie liefert.
@@ -66,6 +67,7 @@ function proxyFehler(status) {
 
 async function leere() {
 	for (const item of await ladeWarteschlange()) await dequeueOfflineAction(item.id);
+	await offlineSync.zaehleNeu();
 }
 
 describe('Omnibox offline', () => {
