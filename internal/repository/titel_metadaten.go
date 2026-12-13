@@ -47,27 +47,3 @@ func (a *TitelAbfragen) LadeTitel(ctx context.Context, id string) (*KatalogTitel
 	}
 	return &eintrag, nil
 }
-
-// AendereTitelMetadaten schreibt die bibliografischen Angaben eines Titels — der Weg, über
-// den ein DNB-Treffer im Katalog landet.
-func (a *TitelAbfragen) AendereTitelMetadaten(ctx context.Context, id string, titelText, autor, coverURL string) error {
-	abfrage := `
-		UPDATE buecher_titel
-		SET titel = COALESCE(NULLIF($1, ''), titel),
-		    autor = COALESCE(NULLIF($2, ''), autor),
-		    cover_url = COALESCE(NULLIF($3, ''), cover_url),
-		    -- Wer ein Cover setzt (Hand-Upload, DNB-Übernahme), hat es gefunden. Ohne das
-		    -- blieb ein neuer Titel auf 'PENDING', und der Cover-Sync überschrieb das von
-		    -- Hand hochgeladene Cover beim nächsten Lauf (Bestands-Durchgang 10.09.2026).
-		    cover_status = CASE WHEN NULLIF($3, '') IS NOT NULL THEN 'FOUND' ELSE cover_status END
-		WHERE id = $4::uuid`
-
-	ergebnis, err := a.pool.Exec(ctx, abfrage, titelText, autor, coverURL, id)
-	if err != nil {
-		return fmt.Errorf("metadaten konnten nicht aktualisiert werden: %w", err)
-	}
-	if ergebnis.RowsAffected() == 0 {
-		return ErrTitelNichtGefunden
-	}
-	return nil
-}

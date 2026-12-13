@@ -120,11 +120,11 @@ func (t *Tueren) schreibeHochgeladenesCover(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// Reihenfolge: erst der Titel, dann die Datei, dann das UPDATE, zuletzt das alte Cover. Sonst
-	// läge die neue Datei schon auf der Platte, wenn sich herausstellt, dass es den Titel nicht
-	// gibt, und das alte Cover wäre schon gelöscht, wenn das UPDATE scheitert; die Datenbank zeigte
-	// dann auf eine Datei, die fehlt (cover_upload_reihenfolge_test.go).
-	buch, err := t.titelAbfragen().LadeTitel(r.Context(), id)
+	// Reihenfolge: erst der Titel, dann die Datei, dann die Datenbank, zuletzt das alte Cover
+	// (ErsetzeCover). Sonst läge die neue Datei schon auf der Platte, wenn sich herausstellt, dass
+	// es den Titel nicht gibt, und das alte Cover wäre schon gelöscht, wenn das UPDATE scheitert;
+	// die Datenbank zeigte dann auf eine Datei, die fehlt (cover_upload_reihenfolge_test.go).
+	_, err = t.titelAbfragen().LadeTitel(r.Context(), id)
 	if errors.Is(err, repository.ErrTitelNichtGefunden) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Titel nicht gefunden", nil)
 		return
@@ -141,7 +141,7 @@ func (t *Tueren) schreibeHochgeladenesCover(w http.ResponseWriter, r *http.Reque
 
 	// Scheitert das UPDATE, geht die neue Datei wieder weg — sonst läge sie verwaist in
 	// uploads/, während die Datenbank weiter auf das alte Cover zeigt.
-	err = t.titelAbfragen().AendereTitelMetadaten(r.Context(), id, "", "", coverURL)
+	err = t.titelAbfragen().ErsetzeCover(r.Context(), id, coverURL)
 	if errors.Is(err, repository.ErrTitelNichtGefunden) {
 		loescheCoverDatei(coverURL)
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Titel nicht gefunden", nil)
@@ -153,14 +153,7 @@ func (t *Tueren) schreibeHochgeladenesCover(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// Trägt das alte Cover denselben Namen wie das neue, ist es das neue und darf nicht gelöscht
-	// werden.
-	if buch.CoverURL != coverURL {
-		loescheCoverDatei(buch.CoverURL)
-	}
-
 	tuer.AntworteJSON(w, http.StatusOK, map[string]string{"id": id, "coverUrl": coverURL})
-
 }
 
 // leseCoverUpload liest und validiert das hochgeladene Bild (Größe, Nicht-Leer,

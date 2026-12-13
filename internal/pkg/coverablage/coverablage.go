@@ -14,6 +14,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -30,6 +31,15 @@ const (
 	MaxBreite = 600
 	MaxHoehe  = 900
 )
+
+// PraefixGeholt beginnt den Namen jedes Covers, das ein Katalogdienst geliefert hat. Ein von Hand
+// hochgeladenes heißt nach seinem Titel.
+const PraefixGeholt = "cover_auto_"
+
+// IstGeholt sagt, ob die Cover-URL ein Cover aus einem Katalogdienst nennt.
+func IstGeholt(coverURL string) bool {
+	return strings.HasPrefix(path.Base(coverURL), PraefixGeholt)
+}
 
 // Zerlege prüft die Cover-URL und liefert den Dateipfad zweimal: einmal relativ zur Wurzel
 // (so verlangt es os.Root) und einmal vollständig, weil die PDF-Erzeuger ihn als Namen ihres

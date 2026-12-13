@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 
+	"bibliothek/internal/db"
 	"bibliothek/internal/pkg/coverablage"
 )
 
@@ -17,8 +19,9 @@ type titelCoverLeser interface {
 
 // ladeLokaleCoverNurDieserTitel liefert die lokal gespeicherten Cover (/uploads/…) der Titel,
 // die kein weiterer Titel trägt: die Dateien, die nach dem Löschen dieser Titel niemandem
-// mehr gehören. Beide Lösch-Türen eines Titels fragen hier, vor dem Löschen und in derselben
-// Transaktion; entfernt werden die Dateien erst nach dem Commit (loescheCoverDateien).
+// mehr gehören. Beide Lösch-Türen eines Titels und das Ersetzen eines Covers fragen hier, vor dem
+// Schreiben und in derselben Transaktion; entfernt werden die Dateien erst nach dem Commit
+// (loescheCoverDateien).
 func ladeLokaleCoverNurDieserTitel(ctx context.Context, q titelCoverLeser, ids []string) ([]string, error) {
 	rows, err := q.Query(ctx, `
 		SELECT t.cover_url FROM buecher_titel t
@@ -36,15 +39,49 @@ func ladeLokaleCoverNurDieserTitel(ctx context.Context, q titelCoverLeser, ids [
 	return cover, nil
 }
 
-// loescheCoverDateien entfernt die Dateien gelöschter Titel. Erst nach dem Commit aufrufen:
+// loescheCoverDateien entfernt Dateien, die kein Titel mehr zeigt. Erst nach dem Commit aufrufen:
 // Eine Datei kommt nicht zurück, wenn die Transaktion doch scheitert. Ein Fehler hält nichts
-// auf, der Titel ist gelöscht.
+// auf, in der Datenbank ist das Löschen oder Ersetzen fertig.
 func loescheCoverDateien(coverURLs []string) {
 	for _, coverURL := range coverURLs {
 		if err := coverablage.Loesche(coverURL); err != nil {
 			slog.Warn("Cover-Datei nicht entfernt", "url", coverURL, "fehler", err)
 		}
 	}
+}
+
+// ErsetzeCover trägt am Titel ein neues Cover ein und entfernt nach dem Commit die Datei eines von
+// Hand hochgeladenen alten. Ein geholtes bleibt liegen: Sein Name kommt aus der ISBN und dem Bild.
+// Nach einer berichtigten ISBN zeigt es auch der neue Titel mit der alten, und eine Suche, die
+// gerade läuft, trägt die Datei wieder ein, ohne sie noch einmal zu schreiben. Das alte Cover liest
+// sie unter der Sperre der Zeile; aus einem früheren Lesen bliebe beim zweiten von zwei
+// gleichzeitigen Uploads die Datei des ersten liegen. FOUND hält den Cover-Abgleich fern.
+func (a *TitelAbfragen) ErsetzeCover(ctx context.Context, id, coverURL string) error {
+	tx, err := a.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("cover eintragen: transaktion öffnen: %w", err)
+	}
+	defer db.Verwerfe(ctx, tx)
+	tag, err := tx.Exec(ctx, `SELECT 1 FROM buecher_titel WHERE id = $1::uuid FOR UPDATE`, id)
+	if err != nil {
+		return fmt.Errorf("cover eintragen: titel sperren: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrTitelNichtGefunden
+	}
+	alte, err := ladeLokaleCoverNurDieserTitel(ctx, tx, []string{id})
+	if err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx,
+		`UPDATE buecher_titel SET cover_url = $2, cover_status = 'FOUND' WHERE id = $1::uuid`, id, coverURL); err != nil {
+		return fmt.Errorf("cover eintragen: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("cover eintragen: commit: %w", err)
+	}
+	loescheCoverDateien(slices.DeleteFunc(alte, coverablage.IstGeholt))
+	return nil
 }
 
 // CoverAbgleichAuswahl wählt die Titel, die der Cover-Abgleich anfasst: noch nie versuchte,

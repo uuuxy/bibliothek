@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"errors"
-	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -101,69 +100,6 @@ func TestLadeTitel(t *testing.T) {
 		}
 		if eintrag != nil {
 			t.Errorf("eintrag = %v, erwartet nil", eintrag)
-		}
-	})
-}
-
-func TestAendereTitelMetadaten(t *testing.T) {
-	ctx := context.Background()
-	abfrageMuster := `UPDATE buecher_titel`
-
-	t.Run("success", func(t *testing.T) {
-		mock, err := pgxmock.NewPool()
-		if err != nil {
-			t.Fatalf("pgxmock.NewPool: %v", err)
-		}
-		defer mock.Close()
-		abfragen := NewTitelAbfragen(mock)
-
-		mock.ExpectExec(abfrageMuster).
-			WithArgs("New Title", "New Author", "http://new-cover", "valid-id").
-			WillReturnResult(pgxmock.NewResult("UPDATE", 1))
-
-		err = abfragen.AendereTitelMetadaten(ctx, "valid-id", "New Title", "New Author", "http://new-cover")
-		if err != nil {
-			t.Fatalf("abfragen.AendereTitelMetadaten: %v", err)
-		}
-	})
-
-	t.Run("not found", func(t *testing.T) {
-		mock, err := pgxmock.NewPool()
-		if err != nil {
-			t.Fatalf("pgxmock.NewPool: %v", err)
-		}
-		defer mock.Close()
-		abfragen := NewTitelAbfragen(mock)
-
-		mock.ExpectExec(abfrageMuster).
-			WithArgs("New Title", "New Author", "http://new-cover", "invalid-id").
-			WillReturnResult(pgxmock.NewResult("UPDATE", 0))
-
-		err = abfragen.AendereTitelMetadaten(ctx, "invalid-id", "New Title", "New Author", "http://new-cover")
-		if !errors.Is(err, ErrTitelNichtGefunden) {
-			t.Errorf("abfragen.AendereTitelMetadaten: Fehler %v, erwartet %v", err, ErrTitelNichtGefunden)
-		}
-	})
-
-	t.Run("error", func(t *testing.T) {
-		mock, err := pgxmock.NewPool()
-		if err != nil {
-			t.Fatalf("pgxmock.NewPool: %v", err)
-		}
-		defer mock.Close()
-		abfragen := NewTitelAbfragen(mock)
-
-		attrappenFehler := errors.New("db error")
-		mock.ExpectExec(abfrageMuster).
-			WithArgs("New Title", "New Author", "http://new-cover", "error-id").
-			WillReturnError(attrappenFehler)
-
-		err = abfragen.AendereTitelMetadaten(ctx, "error-id", "New Title", "New Author", "http://new-cover")
-		if err == nil {
-			t.Error("abfragen.AendereTitelMetadaten: kein Fehler, erwartet einen")
-		}
-		if got := err.Error(); !strings.Contains(got, "metadaten konnten nicht aktualisiert werden: db error") {
-			t.Errorf("err.Error() = %q, erwartet darin %q", got, "metadaten konnten nicht aktualisiert werden: db error")
 		}
 	})
 }

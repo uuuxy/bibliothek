@@ -84,6 +84,27 @@ func altesCover(t *testing.T, id string) (name string, zeile *pgxmock.Rows) {
 	return name, zeile
 }
 
+// erwarteErsetzeCover spielt die Anweisungen von TitelAbfragen.ErsetzeCover nach. alt sind die
+// Dateien, die nur dieser Titel zeigt; mit updateFehler endet es ohne Commit.
+func erwarteErsetzeCover(mock pgxmock.PgxPoolIface, id string, updateFehler error, alt ...string) {
+	mock.ExpectBegin()
+	mock.ExpectExec("SELECT 1 FROM buecher_titel .* FOR UPDATE").WithArgs(id).
+		WillReturnResult(pgxmock.NewResult("SELECT", 1))
+	zeilen := pgxmock.NewRows([]string{"cover_url"})
+	for _, datei := range alt {
+		zeilen.AddRow(datei)
+	}
+	mock.ExpectQuery("(?s)SELECT t.cover_url FROM buecher_titel t.*").WithArgs([]string{id}).WillReturnRows(zeilen)
+	update := mock.ExpectExec("UPDATE buecher_titel SET cover_url").WithArgs(id, pgxmock.AnyArg())
+	if updateFehler != nil {
+		update.WillReturnError(updateFehler)
+		mock.ExpectRollback()
+		return
+	}
+	update.WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+	mock.ExpectCommit()
+}
+
 func TestCoverUpload_UnbekanntesBuchHinterlaesstKeineDatei(t *testing.T) {
 	raeumeCoverDateienAuf(t, reihenfolgeBuchID)
 	mock, err := pgxmock.NewPool()
@@ -116,9 +137,7 @@ func TestCoverUpload_GescheitertesUpdateLaesstAltesCoverStehen(t *testing.T) {
 	}
 	defer mock.Close()
 	mock.ExpectQuery("(?s)SELECT id, COALESCE.*").WithArgs(reihenfolgeBuchID).WillReturnRows(zeile)
-	mock.ExpectExec("(?s)UPDATE buecher_titel.*").
-		WithArgs("", "", pgxmock.AnyArg(), reihenfolgeBuchID).
-		WillReturnError(errTest)
+	erwarteErsetzeCover(mock, reihenfolgeBuchID, errTest, "/uploads/"+alt)
 
 	rec := httptest.NewRecorder()
 	(&Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}}).CoverHochladen()(rec, coverUploadAnfrage(t, reihenfolgeBuchID))
@@ -145,9 +164,7 @@ func TestCoverUpload_ErfolgErsetztAltesCover(t *testing.T) {
 	}
 	defer mock.Close()
 	mock.ExpectQuery("(?s)SELECT id, COALESCE.*").WithArgs(reihenfolgeBuchID).WillReturnRows(zeile)
-	mock.ExpectExec("(?s)UPDATE buecher_titel.*").
-		WithArgs("", "", pgxmock.AnyArg(), reihenfolgeBuchID).
-		WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+	erwarteErsetzeCover(mock, reihenfolgeBuchID, nil, "/uploads/"+alt)
 
 	rec := httptest.NewRecorder()
 	(&Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}}).CoverHochladen()(rec, coverUploadAnfrage(t, reihenfolgeBuchID))

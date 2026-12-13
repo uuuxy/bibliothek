@@ -326,9 +326,7 @@ func TestCoverHochladen(t *testing.T) {
 						uploadTestBuchID, "9781234567890", "Test Title", "Test Author", "", "/uploads/old_cover.jpg", "", "", 1, nil, 1, "Buch", 5, 10, nil, "",
 					))
 
-				m.ExpectExec("(?s)UPDATE buecher_titel.*").
-					WithArgs("", "", pgxmock.AnyArg(), uploadTestBuchID).
-					WillReturnResult(pgxmock.NewResult("UPDATE", 1))
+				erwarteErsetzeCover(m, uploadTestBuchID, nil, "/uploads/old_cover.jpg")
 			},
 			expectedStatus: http.StatusOK,
 		},

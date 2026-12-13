@@ -48,7 +48,7 @@ func (h *coverHindernis) merke(err error) {
 // Bild bekommt einen anderen Namen, sodass kein Browser das alte weiter zeigt.
 func speichereCoverDatei(fertig []byte, isbn, endung string) (string, error) {
 	summe := sha256.Sum256(fertig)
-	dateiname := fmt.Sprintf("cover_auto_%s_%x%s", filepath.Base(isbn), summe[:6], endung)
+	dateiname := fmt.Sprintf(coverablage.PraefixGeholt+"%s_%x%s", filepath.Base(isbn), summe[:6], endung)
 
 	if coverablage.IstVorhanden(dateiname) {
 		return "/uploads/" + dateiname, nil

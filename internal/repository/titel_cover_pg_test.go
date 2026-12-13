@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -72,5 +73,74 @@ func TestLoescheTitel_NimmtDasLokaleCoverMit(t *testing.T) {
 	}
 	if vorhanden(geteilt) {
 		t.Errorf("%s liegt noch da, beide Titel sind gelöscht", geteilt)
+	}
+}
+
+// Ein neues Cover nimmt die Datei eines hochgeladenen alten mit, wenn kein weiterer Titel sie zeigt.
+// Ein geholtes bleibt: Nach einer berichtigten ISBN trägt auch der neue Titel mit der alten ISBN
+// dieselbe Datei und zeigte sonst auf nichts. Der Cover-Abgleich holt sie nicht nach, für ihn hat
+// der Titel ein Cover. Das gilt auch, wenn gerade kein Titel es zeigt: Eine Suche, die in dem
+// Augenblick läuft, findet die Datei vor und trägt sie wieder ein.
+func TestErsetzeCover_NimmtNurDasEigeneHochgeladeneMit(t *testing.T) {
+	pool := pgTestPool(t)
+	resetAuflagen(t, pool)
+	ctx := context.Background()
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir("uploads", 0o750); err != nil {
+		t.Fatal(err)
+	}
+	const (
+		geholt, geholtAllein = "cover_auto_9783551551672_0a1b.webp", "cover_auto_9783551551689_2c3d.webp"
+		hand1, hand2         = "cover_hand_1.jpg", "cover_hand_2.jpg"
+	)
+	for _, name := range []string{geholt, geholtAllein, hand1, hand2} {
+		if err := os.WriteFile(filepath.Join("uploads", name), []byte("bild"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	titelMit := func(name, cover string) (id string) {
+		t.Helper()
+		if err := pool.QueryRow(ctx,
+			`INSERT INTO buecher_titel (titel, cover_url) VALUES ($1, $2) RETURNING id::text`,
+			name, "/uploads/"+cover).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	berichtigt, einziger := titelMit("ISBN berichtigt", geholt), titelMit("Geholtes Cover allein", geholtAllein)
+	titelMit("Trägt jetzt die alte ISBN", geholt)
+	allein, zuZweit := titelMit("Eigener Upload", hand1), titelMit("Upload an zwei Titeln", hand2)
+	titelMit("Upload an zwei Titeln, der andere", hand2)
+	abfragen := NewTitelAbfragen(pool)
+
+	schritte := []struct {
+		was, id string
+		bleiben []string
+	}{
+		{"geholtes, das ein zweiter Titel zeigt, ersetzt", berichtigt, []string{geholt, geholtAllein, hand1, hand2}},
+		{"geholtes, das kein Titel mehr zeigt, ersetzt", einziger, []string{geholt, geholtAllein, hand1, hand2}},
+		{"eigenen Upload ersetzt", allein, []string{geholt, geholtAllein, hand2}},
+		{"Upload, den ein zweiter Titel zeigt, ersetzt", zuZweit, []string{geholt, geholtAllein, hand2}},
+	}
+	for _, s := range schritte {
+		if err := abfragen.ErsetzeCover(ctx, s.id, "/uploads/neu.jpg"); err != nil {
+			t.Fatalf("%s: ErsetzeCover: %v", s.was, err)
+		}
+		eintraege, err := os.ReadDir("uploads")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var da []string
+		for _, e := range eintraege {
+			da = append(da, e.Name())
+		}
+		if !slices.Equal(da, s.bleiben) {
+			t.Errorf("%s: in uploads/ liegen %v, erwartet %v", s.was, da, s.bleiben)
+		}
+	}
+
+	err := abfragen.ErsetzeCover(ctx, "00000000-0000-4000-8000-000000000000", "/uploads/neu.jpg")
+	if !errors.Is(err, ErrTitelNichtGefunden) {
+		t.Errorf("ErsetzeCover an einem unbekannten Titel = %v, erwartet %v", err, ErrTitelNichtGefunden)
 	}
 }

@@ -52,7 +52,12 @@ func (t *Tueren) holeCoverNeu(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = t.titelAbfragen().AendereTitelMetadaten(r.Context(), id, "", "", coverURL)
+	err = t.titelAbfragen().ErsetzeCover(r.Context(), id, coverURL)
+	if errors.Is(err, repository.ErrTitelNichtGefunden) {
+		// Die Suche bei den Diensten dauert Sekunden; in der Zeit kann der Titel gelöscht sein.
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Titel nicht gefunden", nil)
+		return
+	}
 	if err != nil {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "cover konnte nicht gespeichert werden", fmt.Errorf("cover neu holen, speichern: %w", err))
 		return
