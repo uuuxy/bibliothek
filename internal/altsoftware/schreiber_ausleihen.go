@@ -6,6 +6,7 @@ import (
 	"sort"
 	"time"
 
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/uebernahme"
 
 	"github.com/jackc/pgx/v5"
@@ -220,6 +221,7 @@ func (l *ausleihlauf) verarbeiteAusleihe(ctx context.Context, tx pgx.Tx, a buchb
 
 func (l *ausleihlauf) schreibeAusleihe(ctx context.Context, tx pgx.Tx, a buchbar) error {
 	person := l.entleiher[a.LeserID]
+	a.AusgeliehenAm = l.verleihdatum(a)
 
 	// ist_handapparat kennzeichnet die Dauerleihe an jemanden, der kein Schüler ist —
 	// dieselbe Bedeutung, die die Anwendung dem Feld gibt.
@@ -246,15 +248,30 @@ func zeitOderNil(t time.Time) *time.Time {
 	return &t
 }
 
-// frist liefert die Rückgabefrist. ausleihen.rueckgabe_frist ist NOT NULL; im Altbestand
-// trägt jede Zeile eine Frist. Fehlt sie doch einmal, gilt das Verleihdatum —
-// die Ausleihe erscheint dann als überfällig, was näher an der Wahrheit liegt als eine
-// erfundene Frist in der Zukunft.
+// verleihdatum liefert den Tag der Ausgabe. ausleihen.ausgeliehen_am ist NOT NULL; fehlt er in Altsoftware,
+// gilt der Tag der Rückgabe, bei einer laufenden Ausleihe der Tag der Übernahme. Die Zeile entfällt
+// nicht: Sonst stünde das Buch als verfügbar da, während es bei jemandem liegt.
+func (l *ausleihlauf) verleihdatum(a buchbar) time.Time {
+	if !a.AusgeliehenAm.IsZero() {
+		return a.AusgeliehenAm
+	}
+	if a.RueckgabeAm != nil && !a.RueckgabeAm.IsZero() {
+		l.s.prot.Warnung(a.ID, a.ExemplarID, "kein Verleihdatum im Altbestand, Tag der Rückgabe eingesetzt")
+		return *a.RueckgabeAm
+	}
+	l.s.prot.Warnung(a.ID, a.ExemplarID, "kein Verleihdatum im Altbestand, Tag der Übernahme eingesetzt")
+	return l.s.opt.Jetzt
+}
+
+// frist liefert die Rückgabefrist: den Tag aus Altsoftware, wie jede Frist des Programms bis zum Ende des
+// Tages. ausleihen.rueckgabe_frist ist NOT NULL; im Altbestand trägt jede Zeile eine Frist. Fehlt sie
+// doch einmal, gilt das Verleihdatum — die Ausleihe erscheint dann als überfällig, was näher an der
+// Wahrheit liegt als eine erfundene Frist in der Zukunft.
 func (l *ausleihlauf) frist(a Ausleihe) time.Time {
 	if !a.Frist.IsZero() {
-		return a.Frist
+		return schulzeit.TagesEnde(a.Frist)
 	}
 	l.s.prot.Warnung(a.ID, a.ExemplarID,
 		"keine Rückgabefrist im Altbestand, Verleihdatum eingesetzt (rueckgabe_frist ist NOT NULL)")
-	return a.AusgeliehenAm
+	return schulzeit.TagesEnde(a.AusgeliehenAm)
 }
