@@ -34,6 +34,11 @@
 	// Eingespieltes bucht der Abgleich unter dem nächsten Konto mit Buchungsrecht. Einspielen darf daher
 	// nur, wer selbst an der Theke buchen darf, nicht die Anmeldemaske und kein Konto ohne das Recht.
 	let darfEinspielen = $derived(hatRecht(authStore.currentUser, 'perform_actions'));
+	// Ein Konto ohne das Recht schickt die Warteschlange nicht ab, also lehnt auch kein Server ab.
+	let falscheAnmeldung = $derived(
+		[401, 403].includes(offlineSync.abgelehnt?.status ?? 0) ||
+			(offlineSync.wartendeAnzahl > 0 && authStore.isLoggedIn && !darfEinspielen)
+	);
 	let sichtbar = $derived(
 		offlineSync.wartendeAnzahl > 0 ||
 			ohneNetz ||
@@ -108,7 +113,7 @@
 				{#if offlineSync.warteschlangeFehler}
 					Warteschlange nicht lesbar: Offline-Scans werden auf diesem Rechner NICHT gespeichert.
 					Bitte an einem anderen Rechner weiterarbeiten.
-				{:else if offlineSync.abgelehnt?.status === 401 || offlineSync.abgelehnt?.status === 403}
+				{:else if falscheAnmeldung}
 					<!-- Warten hilft hier nicht: Die Vorgänge sind gespeichert, aber diese Anmeldung
 					     darf sie nicht buchen. Ohne diesen Satz lief der Versuch jede Minute ins
 					     Leere, und das Band zeigte weiter nur „noch nicht im System". -->

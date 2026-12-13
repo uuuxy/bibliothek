@@ -1511,7 +1511,8 @@ schickt mit, wie lange sie schon an der Theke stand); eine Rückgabe hinter eine
 weist er ab. Gebucht wird mit dem Scan-Zeitpunkt (höchstens der Serverzeit), und jeder Schlüssel
 genau einmal. Ohne Anmeldung ruht das Nachbuchen: Wer mitten darin abmeldet, beendet es nach der
 Portion, die schon unterwegs ist; was deren Antwort zu prüfen gibt, sagt dann nur die Meldung
-(unten). Mit der nächsten Anmeldung eines Kontos mit Theken-Recht geht hinaus, was wartet.
+(unten). Mit der nächsten Anmeldung eines Kontos mit Theken-Recht geht hinaus, was wartet; ein Konto
+ohne das Recht liest im Band, dass es dafür eine andere Anmeldung braucht.
 
 **Meldungen.** Jede Abweichung vom Scan hält der Server fest, und bei einer gebuchten Wirkung, was
 noch zu tun ist: das Buch ins Abholfach legen, ein reserviertes zurück ins Regal, die Aufsicht
