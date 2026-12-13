@@ -9,7 +9,11 @@
 // Zwei Kopien dieser Liste wären die schlechtere Lösung: Dann räumt die eine Stelle künftig
 // ein Feld ab, das die andere stehen lässt.
 
-import { beginneKatalogVorn, beginneSystematikVorn } from '../../inventur/lib/store.svelte.js';
+import {
+	beginneBerichteVorn,
+	beginneKatalogVorn,
+	beginneSystematikVorn
+} from '../../inventur/lib/store.svelte.js';
 import { vergissTitelListen } from '../../inventur/lib/titelListe.svelte.js';
 import { abholfachStore } from './abholfach.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
@@ -70,7 +74,7 @@ export function thekeLeeren() {
  * Beim Abmelden auch, was der Inaktivitäts-Wächter stehen lässt, weil hinter ihm dieselbe Person
  * weiterarbeitet. Diese Speicher überleben das Abmelden wie die der Theke: Mahnliste und Bescheide
  * nennen Namen, im Medienkatalog stünde der Nächste im Reiter und vor den Kreuzen des Vorigen, unter
- * „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf dem Reiter seines alten Links.
+ * „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf dessen Reiter.
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
@@ -87,9 +91,9 @@ export function leereBeimAbmelden() {
 	offlineSync.beendeRunde();
 	beginneKatalogVorn();
 	beginneSystematikVorn();
+	beginneBerichteVorn();
 	// Die Titelliste des Medienkatalogs lädt das nächste Konto selbst, mit seinen Rechten.
 	vergissTitelListen();
-	uiStore.requestedBerichteReiter = null;
 	// Das nächste Konto beginnt wie nach dem Laden der Seite: Der Bildschirm des vorigen bleibt
 	// nicht offen, und seine Adresse ersetzt Router.svelte, statt sie im Verlauf zu lassen. Der
 	// Wächter einer Maske mit Ungespeichertem fragt nicht mehr: Wer abmeldet, hat entschieden.

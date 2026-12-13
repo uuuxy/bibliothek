@@ -14,6 +14,20 @@
      Ohne `onsortiere` ist das Bauteil ein gewöhnlicher Kopf. Dieselbe Liste steht auch
      dort, wo Sortieren nichts bewirkt (Kiosk, Abgänger, Schülersuche der Vormerkung) —
      ein Pfeil, der nichts tut, wäre dort schlimmer als keiner. -->
+<script module>
+	/**
+	 * Die Ordnung nach einem Klick auf einen Spaltenkopf: fremde Spalte → aufsteigend, dieselbe →
+	 * Richtung umdrehen. Kein dritter Zustand „unsortiert“: Eine Liste ist immer irgendwie sortiert,
+	 * und ein Klick, der die Ordnung wegnimmt, verwirrt mehr als er hilft.
+	 * @param {{ spalte: string, absteigend: boolean }} jetzt
+	 * @param {string} spalte
+	 */
+	export const naechsteSortierung = (jetzt, spalte) => ({
+		spalte,
+		absteigend: jetzt.spalte === spalte && !jetzt.absteigend
+	});
+</script>
+
 <script>
 	import Icon from './Icon.svelte';
 

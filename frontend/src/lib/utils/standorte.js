@@ -53,6 +53,10 @@ export function standorteAusExemplaren(exemplare) {
 	);
 }
 
+/** Das Leerzeichen vor der Zahl ist geschützt: In einer schmalen Spalte stünde sie sonst allein in der
+ *  nächsten Zeile. @param {StandortZahl} s */
+const zahlAmOrt = (s) => `${s.standort}:\u00a0${s.anzahl}`;
+
 /**
  * Die Standorte eines Titels in einer Zeile, der häufigste zuerst: „Bibliothek, Regal 3B: 2
  * · Lehrerschrank: 1". Getrennt wird mit dem Punkt, weil ein Standort selbst Kommas trägt.
@@ -66,7 +70,7 @@ export function standortZeile(standorte) {
 		.sort(
 			(a, b) => b.anzahl - a.anzahl || a.standort.localeCompare(b.standort, 'de', { numeric: true })
 		)
-		.map((s) => `${s.standort}: ${s.anzahl}`)
+		.map(zahlAmOrt)
 		.join(' · ');
 }
 
@@ -98,6 +102,8 @@ export function standortAufteilung(standorte, bestand) {
 	if (liste.length === 0 || gemeinsamerStandort(liste, bestand)) return '';
 	const ohne = Number(bestand) - liste.reduce((summe, s) => summe + s.anzahl, 0);
 	const teile =
-		ohne > 0 ? [standortZeile(liste), `ohne Standort: ${ohne}`] : [standortZeile(liste)];
+		ohne > 0
+			? [standortZeile(liste), zahlAmOrt({ standort: 'ohne Standort', anzahl: ohne })]
+			: [standortZeile(liste)];
 	return `Verschieden: ${teile.join(' · ')}. Ein Eintrag gilt für alle Exemplare.`;
 }

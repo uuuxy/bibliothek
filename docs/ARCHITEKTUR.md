@@ -2412,9 +2412,11 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   „Suche & Filter“, „Titel-Verwaltung“ und „Klasse & Bücher zuweisen“ (`titelListe.svelte.js`).
   Jeder Wechsel zeigt sofort den zuletzt geladenen Stand und lädt ihn im Hintergrund neu; so
   erscheint auch der Stand anderer Plätze. Gewartet wird nur beim ersten Öffnen. Gemessen lokal mit
-  rund 15.000 Titeln: rund 0,3 s für die Antwort, 1,7 MB über das Netz; vom Klick auf
-  „Titel-Verwaltung“ bis zur ersten Zeile rund 0,07 s, beim ersten Öffnen rund 0,8 s. Anlass: Das
-  Neuladen belastet den Server spürbar; dann 304 wie bei den Buchnummern der Theke.
+  15.500 erfundenen Titeln, 70.200 Exemplaren und 62.000 Ausleihen: rund 0,3 s für die Antwort, davon
+  0,07 s für die letzte Ausleihe je Titel, 0,9 MB über das Netz (mit längeren Texten 1,7 MB); vom
+  Klick auf „Titel-Verwaltung“ bis zur ersten Zeile rund 0,03 s, beim ersten Öffnen rund 0,6 s; nach
+  einer Spalte geordnet ist die Liste in rund 0,03 s. Anlass: Das Neuladen belastet den Server
+  spürbar; dann 304 wie bei den Buchnummern der Theke.
 - **Das Startpaket trägt fast alle Bildschirme** (1,32 MB, 412 KB gzip), auch für Katalog, Monitor
   und Bestellbestätigung ohne Anmeldung. Gemessen am lokalen Stack mit vierfach gebremstem
   Prozessor, Median aus fünf Läufen: Die Anmeldung steht beim ersten Besuch nach 200 ms, danach

@@ -67,7 +67,7 @@ describe('standortZeile', () => {
 				{ standort: 'Lehrerschrank', anzahl: 1 },
 				{ standort: 'Bibliothek, Regal 3B', anzahl: 2 }
 			])
-		).toBe('Bibliothek, Regal 3B: 2 · Lehrerschrank: 1');
+		).toBe('Bibliothek, Regal 3B:\u00a02 · Lehrerschrank:\u00a01');
 	});
 
 	it('ordnet gleich häufige nach dem Namen, Umlaute wie im Deutschen', () => {
@@ -77,7 +77,7 @@ describe('standortZeile', () => {
 				{ standort: 'Ärztezimmer', anzahl: 1 },
 				{ standort: 'Bibliothek', anzahl: 1 }
 			])
-		).toBe('Ärztezimmer: 1 · Bibliothek: 1 · Zimmer 12: 1');
+		).toBe('Ärztezimmer:\u00a01 · Bibliothek:\u00a01 · Zimmer 12:\u00a01');
 	});
 
 	it('ändert die übergebene Liste nicht', () => {
@@ -134,7 +134,7 @@ describe('gemeinsamerStandort und standortAufteilung', () => {
 	it('eines ohne Standort: Feld leer, der Text zählt es mit', () => {
 		expect(gemeinsamerStandort([schrank(3)], 4)).toBe('');
 		expect(standortAufteilung([schrank(3)], '4')).toBe(
-			'Verschieden: Lehrerschrank: 3 · ohne Standort: 1. Ein Eintrag gilt für alle Exemplare.'
+			'Verschieden: Lehrerschrank:\u00a03 · ohne Standort:\u00a01. Ein Eintrag gilt für alle Exemplare.'
 		);
 	});
 
@@ -142,7 +142,7 @@ describe('gemeinsamerStandort und standortAufteilung', () => {
 		const zwei = [schrank(1), { standort: 'DAZ', anzahl: 2 }];
 		expect(gemeinsamerStandort(zwei, 3)).toBe('');
 		expect(standortAufteilung(zwei, 3)).toBe(
-			'Verschieden: DAZ: 2 · Lehrerschrank: 1. Ein Eintrag gilt für alle Exemplare.'
+			'Verschieden: DAZ:\u00a02 · Lehrerschrank:\u00a01. Ein Eintrag gilt für alle Exemplare.'
 		);
 	});
 

@@ -1,6 +1,5 @@
-<!-- @component StatistikDetail — Vollwertige, deep-linkbare Detailseite für die
-     Statistik-Listen (Renner / Ladenhüter). Ersetzt das frühere Slide-in-Panel: eigene
-     URL (/statistiken/renner|ladenhueter), funktionierender Zurück-Button, refresh-fest.
+<!-- @component StatistikDetail — die beliebtesten Titel, mit eigener Adresse (/statistiken/renner).
+     Alle Ladenhüter stehen in der Titel-Verwaltung, nach „Zuletzt geliehen“ geordnet.
      Lädt die volle Liste selbst (limit=100) mit Zeitraum und Bestand der Übersicht; die
      Filter der Seite laufen rein clientseitig. -->
 <script>
@@ -8,7 +7,9 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { statistikAbruf, statistikParameter, statistikSatz } from './statistikAbruf.svelte.js';
 	import BuchCover from '../ui/BuchCover.svelte';
+	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
+	import TitelZurAkte from './TitelZurAkte.svelte';
 	import Select from '../ui/Select.svelte';
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
@@ -23,28 +24,21 @@
 		...werte.map((w) => ({ value: w, label: w }))
 	];
 
-	/** @typedef {{ id?: string, titel: string, autor: string, isbn?: string, cover_url?: string, fachbereich?: string, systematik?: string, erscheinungsjahr?: number, count?: number, letzte_aus?: string }} StatRow */
+	/** @typedef {{ id: string, titel: string, autor: string, isbn?: string, cover_url?: string, fachbereich?: string, systematik?: string, erscheinungsjahr?: number, count?: number }} StatRow */
 
-	const kind = $derived(uiStore.statsDetailKind);
-	const title = $derived(kind === 'renner' ? 'Beliebteste Titel' : 'Ladenhüter');
 	// Zeitraum und Bestand der Übersicht: „Alle anzeigen" zeigt dieselbe Auswahl wie die Karte.
-	const filter = $derived(uiStore.statsDetailFilter);
-	const hint = $derived(statistikSatz(kind, filter));
+	const filter = $derived(appState.statistikAuswahl);
 
 	// Refresh-fest: die Seite lädt ihre Daten selbst (kein Übergabe-Prop vom Dashboard).
 	// Reihenfolge-Schutz und Fehlerzustand: statistikAbruf.
 	const abruf = statistikAbruf();
 	/** @type {StatRow[]} */
-	const items = $derived(
-		(kind === 'renner' ? abruf.daten?.popular_titles : abruf.daten?.shelf_warmers) ?? []
-	);
+	const items = $derived(abruf.daten?.popular_titles ?? []);
 	const fetchListe = () => abruf.laden(statistikParameter(filter));
 	// Eine leere Liste, die der Server nicht lesen konnte, ist kein leerer Bestand.
-	const nichtGeladen = $derived(abruf.fehler || abruf.fehlt(kind));
+	const nichtGeladen = $derived(abruf.fehler || abruf.fehlt('renner'));
 
 	$effect(() => {
-		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
-		kind; // bei Wechsel Renner↔Ladenhüter neu laden; die Auswahl liest fetchListe selbst
 		fetchListe();
 	});
 
@@ -81,7 +75,7 @@
 			aria-label="Zurück zur Statistik"
 			data-tip="Zurück zur Statistik"
 			onclick={() => {
-				uiStore.requestedBerichteReiter = 'statistiken';
+				appState.berichteReiter = 'statistiken';
 				uiStore.activeTab = 'berichte';
 			}}
 		>
@@ -91,8 +85,8 @@
 
 	<header class="space-y-4">
 		<div>
-			<h1 class="text-xl text-on-surface">{title}</h1>
-			<p class="mt-1 text-sm text-on-surface-variant">{hint}</p>
+			<h1 class="text-xl text-on-surface">Beliebteste Titel</h1>
+			<p class="mt-1 text-sm text-on-surface-variant">{statistikSatz(filter)}</p>
 		</div>
 
 		<!-- Lokale Filterzeile -->
@@ -151,9 +145,7 @@
 						dekorativ
 					/>
 					<div class="min-w-0 flex-1">
-						<p class="text-body-medium-emphasized text-on-surface truncate" data-tip={row.titel}>
-							{row.titel}
-						</p>
+						<TitelZurAkte id={row.id} titel={row.titel} />
 						<p class="text-xs text-on-surface-variant truncate">
 							{row.autor || '–'}
 							{#if row.fachbereich}· {row.fachbereich}{/if}
@@ -162,14 +154,10 @@
 						</p>
 					</div>
 					<div class="shrink-0 text-right">
-						{#if kind === 'renner'}
-							<span class="text-body-medium-emphasized text-on-surface tabular-nums">
-								{row.count}×
-							</span>
-							<span class="block text-body-small-emphasized text-on-surface-variant">geliehen</span>
-						{:else}
-							<span class="text-body-small-emphasized text-warning">{row.letzte_aus}</span>
-						{/if}
+						<span class="text-body-medium-emphasized text-on-surface tabular-nums">
+							{row.count}×
+						</span>
+						<span class="block text-body-small-emphasized text-on-surface-variant">geliehen</span>
 					</div>
 				</li>
 			{/each}

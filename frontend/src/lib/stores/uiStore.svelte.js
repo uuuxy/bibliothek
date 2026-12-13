@@ -79,11 +79,6 @@ class UIStore {
 	// Menüpunkt zeigt sie auch dem, der gerade nichts bestellen will.
 	offeneAnliegen = $state(0);
 	isInitialRouteMatched = $state(false);
-	/** Welche Statistik-Detailliste die stats_detail-Seite zeigt (deep-linkbar via URL). */
-	statsDetailKind = $state(/** @type {'renner' | 'ladenhueter'} */ ('renner'));
-	/** Zeitraum und Bestand der Übersicht, mit denen „Alle anzeigen" die Detailseite öffnet. Wer
-	 *  die Adresse direkt aufruft, bekommt alle Zeiträume und den ganzen Bestand. */
-	statsDetailFilter = $state({ zeitraum: 'all', medientyp: '' });
 	/**
 	 * Aus einer anderen Ansicht (Mahnwesen/Abgänger) angefordertes Schülerprofil.
 	 * Zentral im Store, bewusst NICHT localStorage: welches Profil DU gerade ansiehst,
@@ -126,8 +121,6 @@ class UIStore {
 	 * noch einmal von Hand durchsuchen zu lassen, obwohl das Programm den Titel kennt.
 	 */
 	requestedEtikettenFilter = $state(/** @type {string | null} */ (null));
-	/** Angeforderter Reiter der Berichte, gleiche Mechanik: ein alter Link auf eines der Blätter. */
-	requestedBerichteReiter = $state(/** @type {string | null} */ (null));
 
 	async fetchPendingReservierungen() {
 		try {

@@ -4,6 +4,7 @@
 	import { leerlaufSperre } from './stores/leerlaufSperre.svelte.js';
 	import {
 		appState,
+		beginneBerichteVorn,
 		beginneKatalogVorn,
 		beginneSystematikVorn
 	} from '../inventur/lib/store.svelte.js';
@@ -51,8 +52,14 @@
 		uiStore.activeTab = 'book_detail';
 	}
 
-	// Woher die Buchakte geöffnet wurde: Der Pfeil führt dorthin zurück.
+	// Woher die Buchakte geöffnet wurde: Der Pfeil führt dorthin zurück, sonst in den Katalog.
 	let akteAus = $state('media_catalog');
+	/** @type {Record<string, string>} */
+	const WEG_ZURUECK = {
+		systematik: 'zu den Signaturen',
+		berichte: 'zur Statistik',
+		stats_detail: 'zu den beliebtesten Titeln'
+	};
 
 	// Routing effects
 	$effect(() => {
@@ -77,9 +84,10 @@
 			// Aus der Buchakte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn.
 			const offen = uiStore.activeTab;
 			if (offen !== 'book_detail') {
-				akteAus = offen === 'systematik' ? 'systematik' : 'media_catalog';
+				akteAus = offen in WEG_ZURUECK ? offen : 'media_catalog';
 				if (offen !== 'media_catalog') beginneKatalogVorn();
 				if (offen !== 'systematik') beginneSystematikVorn();
+				if (offen !== 'berichte' && offen !== 'stats_detail') beginneBerichteVorn();
 			}
 
 			const targetPath = currentTargetPath();
@@ -166,7 +174,7 @@
 		<div class="w-full animate-fade-in">
 			<Buchakte
 				titelId={appState.activeBookId}
-				zurueck={akteAus === 'systematik' ? 'zu den Signaturen' : undefined}
+				zurueck={WEG_ZURUECK[akteAus]}
 				onBack={() => {
 					uiStore.activeTab = akteAus;
 					appState.activeBookId = null;

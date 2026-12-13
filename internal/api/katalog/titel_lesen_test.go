@@ -115,6 +115,7 @@ func TestTitelListe(t *testing.T) {
 			adresse: "/api/books",
 			setupMock: func(m pgxmock.PgxPoolIface) {
 				dateStr := "2023-01-01"
+				letzteAusleihe := "2024-09-03"
 				m.ExpectQuery("(?s)SELECT.*").
 					WithArgs("", 50000).
 					WillReturnRows(pgxmock.NewRows([]string{
@@ -132,13 +133,19 @@ func TestTitelListe(t *testing.T) {
 					WithArgs([]string{"b1"}).
 					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "standort", "anzahl"}).
 						AddRow("b1", "Lehrerschrank", 2))
+				// Die letzte Ausleihe je Titel (repository.ladeAusleihstandDerTitel).
+				m.ExpectQuery("(?s)SELECT e.titel_id::text,.*letzte_ausleihe").
+					WithArgs([]string{"b1"}).
+					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "letzte_ausleihe", "aeltester_zugang"}).
+						AddRow("b1", &letzteAusleihe, nil))
 			},
 			expectedStatus: http.StatusOK,
 			// schlagworte: null heißt „nicht geladen" — die Liste bleibt schlank;
 			// nur der Einzel-Read lädt sie, und ein PUT mit null lässt sie unangetastet.
 			// suchwoerter trägt die Wörter, über die die Suche im Browser den Titel findet,
-			// standorte die Standorte der Exemplare für die Spalte der Titel-Verwaltung.
-			expectedBody: `[{"id":"b1","isbn":"123","title":"Book 1","author":"Author 1","signatur":"Sig 1","coverUrl":"url","subject":"Math","track":"G","istLernmittel":false,"stock":10,"verfuegbar":5,"gesamt":10,"verliehen":4,"imZulauf":2,"lastCounted":"2023-01-01","sortOrder":0,"medientyp":"Buch","jahrgangVon":5,"jahrgangBis":10,"mehrjahresband":false,"untertitel":"Sub","auflage":"4. Aufl. 2023","listenpreis":null,"verlag":"Ver","erscheinungsjahr":2020,"erweiterteEigenschaften":{},"schlagworte":null,"suchwoerter":["Fantasy","Tierfantasy"],"standorte":[{"standort":"Lehrerschrank","anzahl":2}]}]`,
+			// standorte die Standorte der Exemplare für die Spalte der Titel-Verwaltung,
+			// letzteAusleihe den Tag, nach dem sie ordnet.
+			expectedBody: `[{"id":"b1","isbn":"123","title":"Book 1","author":"Author 1","signatur":"Sig 1","coverUrl":"url","subject":"Math","track":"G","istLernmittel":false,"stock":10,"verfuegbar":5,"gesamt":10,"verliehen":4,"imZulauf":2,"lastCounted":"2023-01-01","sortOrder":0,"medientyp":"Buch","jahrgangVon":5,"jahrgangBis":10,"mehrjahresband":false,"untertitel":"Sub","auflage":"4. Aufl. 2023","listenpreis":null,"verlag":"Ver","erscheinungsjahr":2020,"erweiterteEigenschaften":{},"schlagworte":null,"suchwoerter":["Fantasy","Tierfantasy"],"standorte":[{"standort":"Lehrerschrank","anzahl":2}],"letzteAusleihe":"2024-09-03"}]`,
 		},
 		{
 			// Ein Kürzel sucht das Wort und seine Langform (repository.titelKuerzel).

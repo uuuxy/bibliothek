@@ -17,8 +17,8 @@
      einem Tag zusammen, mit Anzahl und Barcodes; welche zusammengehören, entscheidet der Server
      (internal/bestandsbuch). -->
 <script>
+	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
-	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
 	import Bestandsbuch from '../bestand/Bestandsbuch.svelte';
 	import BestellBerichte from '../bestellungen/BestellBerichte.svelte';
@@ -33,22 +33,17 @@
 	// Ohne das Recht nennt das Bestandsbuch zu den gelöschten Exemplaren das Recht statt des Menüpunkts.
 	const darfLogs = $derived(hatRecht(authStore.currentUser, 'audit_logs'));
 
-	// Zugang zuerst: Die Leserichtung der Arbeitshilfe ist „was kam, dann was ging“. Ein angeforderter
-	// Reiter gilt schon beim Aufbau, sonst lädt davor das ganze Zugangsbuch.
-	let gewaehlt = $state(uiStore.requestedBerichteReiter ?? 'zugangsbuch');
-	const aktiv = $derived(reiter.some((r) => r.id === gewaehlt) ? gewaehlt : (reiter[0]?.id ?? ''));
-
-	// Ein alter Link auf eines der Blätter bestimmt den Reiter. Sofort zurücksetzen, sonst klebt die
-	// Wahl am nächsten Aufruf der Seite.
-	$effect(() => {
-		if (!uiStore.requestedBerichteReiter) return;
-		gewaehlt = uiStore.requestedBerichteReiter;
-		uiStore.requestedBerichteReiter = null;
-	});
+	// Zugang zuerst: Die Leserichtung der Arbeitshilfe ist „was kam, dann was ging“. Ein Reiter, der
+	// nicht dasteht, zeigt auch nichts; dann gilt der erste.
+	const aktiv = $derived(
+		reiter.some((r) => r.id === appState.berichteReiter)
+			? appState.berichteReiter
+			: (reiter[0]?.id ?? '')
+	);
 </script>
 
 <Seitenrahmen>
-	<Reiter etikett="Berichte" {reiter} {aktiv} onwahl={(id) => (gewaehlt = id)} />
+	<Reiter etikett="Berichte" {reiter} {aktiv} onwahl={(id) => (appState.berichteReiter = id)} />
 
 	{#if aktiv === 'zugangsbuch'}
 		<Bestandsbuch

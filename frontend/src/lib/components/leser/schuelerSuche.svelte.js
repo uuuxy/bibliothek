@@ -2,6 +2,7 @@ import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { normalisiereScan } from '../../utils/scanEinordnen.js';
 import { grenzeAus, istGekappt } from '../../utils/listenGrenze.js';
+import { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 
 /**
  * Die Serversuche der Schülerdatei. Eigene Datei wie ausweisdruck.svelte.js:
@@ -152,17 +153,11 @@ export function erzeugeSchuelerSuche() {
 		get sortierung() {
 			return { spalte: sortierSpalte, absteigend: sortierAbsteigend };
 		},
-		/** Ein Klick auf einen Spaltenkopf: fremde Spalte → aufsteigend, dieselbe →
-		 *  Richtung umdrehen. Kein dritter Zustand „unsortiert": Eine Liste ist immer
-		 *  irgendwie sortiert, und ein Klick, der die Ordnung wegnimmt, verwirrt mehr
-		 *  als er hilft. */
+		/** Ein Klick auf einen Spaltenkopf; geordnet wird am Server. */
 		sortiere(spalte) {
-			if (sortierSpalte === spalte) {
-				sortierAbsteigend = !sortierAbsteigend;
-			} else {
-				sortierSpalte = spalte;
-				sortierAbsteigend = false;
-			}
+			const neu = naechsteSortierung(this.sortierung, spalte);
+			sortierSpalte = neu.spalte;
+			sortierAbsteigend = neu.absteigend;
 			lade();
 		},
 		get suchend() {

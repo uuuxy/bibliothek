@@ -26,13 +26,12 @@ const BESTAND_SATZ = /** @type {Record<string, string>} */ ({
 
 /**
  * Der Satz unter der Überschrift der Detailseite: was die Liste zeigt, mit der Auswahl, die sie
- * geladen hat. Die Ladenhüter hängen nicht am Zeitraum (zwei Jahre ohne Ausleihe).
- * @param {'renner' | 'ladenhueter'} art @param {StatistikFilter} filter
+ * geladen hat.
+ * @param {StatistikFilter} filter
  */
-export function statistikSatz(art, { zeitraum, medientyp }) {
-	const bestand = BESTAND_SATZ[medientyp] ?? '';
-	if (art === 'ladenhueter') return `Seit über 2 Jahren nicht ausgeliehen oder noch nie${bestand}`;
-	return `Nach Anzahl der Ausleihen${ZEITRAUM_SATZ[zeitraum] ?? ', alle Zeiträume'}${bestand}`;
+export function statistikSatz({ zeitraum, medientyp }) {
+	const zeit = ZEITRAUM_SATZ[zeitraum] ?? ', alle Zeiträume';
+	return `Nach Anzahl der Ausleihen${zeit}${BESTAND_SATZ[medientyp] ?? ''}`;
 }
 
 /**

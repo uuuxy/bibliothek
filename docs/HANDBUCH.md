@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-12. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-13. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -79,6 +79,10 @@ _Ausleihe (Theke)_.
   genauso. Ein Buch mit zusammengefassten Auflagen ist eine Karte mit der Summe
   aller Auflagen („Bestand aus 2 Auflagen: 16 Exemplare der 4. Aufl. · 2023, 42 Exemplare
   der 3. Aufl. · 2019“); die Titel-Verwaltung listet jede einzeln (§13).
+- **Titel-Verwaltung, „Zuletzt geliehen“:** Der erste Klick auf den Spaltenkopf stellt die Ladenhüter
+  nach oben: zuerst, was nie ausgeliehen war, der älteste Zugang vorn, dann die älteste Ausleihe.
+  Gerade Verliehenes und ganz Gesperrtes (Präsenzbestand, nicht auffindbar) steht am Ende. Der zweite
+  Klick stellt die jüngste Ausleihe nach oben; ein Klick auf „Titel“ ordnet wieder nach dem Titel. (§11)
 - **Bücherliste:** Nach dem ersten Kästchen steht es an allen Karten, und ein Klick kreuzt an, statt
   die Akte zu öffnen. _Liste drucken_ nennt je Buch Titel, Autor, den Standort, wenn es nicht an
   seinem Platz nach der Signatur steht, und ob es zurzeit da, verliehen oder nicht ausleihbar ist;
@@ -267,6 +271,8 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt Euro. (§7)
 - Die **Statistiken** sind der vierte Reiter. Überfällige Geräte stehen im Mahnwesen, nicht in der
   Verteilung nach Dauer. Ein **Ladenhüter** hat ein Exemplar im Bestand und keine offene Ausleihe.
+  Auf der Karte stehen acht; alle stehen in der Titel-Verwaltung, sobald sie nach „Zuletzt geliehen“
+  geordnet ist.
   Ein bestelltes Buch zählt erst zum Bestand, wenn es eingetroffen ist. (§11)
 
 ---

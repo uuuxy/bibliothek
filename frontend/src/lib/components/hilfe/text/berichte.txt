@@ -27,11 +27,13 @@
 - Aktivität pro Monat: Ausleihen und Rückgaben der letzten 12 Monate.
 - Überfällige Ausleihen: Wie viele und wie lange („Verteilung nach Dauer“). „Im Mahnwesen bearbeiten“ führt hin.
 * Oben stehen Gesamtbestand, aktuell verliehen, Zirkulationsquote sowie Verluste & Schäden mit dem Wiederbeschaffungswert.
-## Renner und Ladenhüter | Berichte › Statistiken › Renner oder Ladenhüter › Alle anzeigen | view_stats
-~ beliebt, meistausgeliehen, nie ausgeliehen
+## Renner und Ladenhüter | Berichte › Statistiken › Renner oder Ladenhüter | view_stats
+~ beliebt, meistausgeliehen, nie ausgeliehen, aussondern
 @ karte renner
-- Renner: Die meistausgeliehenen Titel.
+- Renner: Die meistausgeliehenen Titel. „Alle anzeigen“ öffnet die ganze Liste.
 - Ladenhüter: Seit über zwei Jahren nicht ausgeliehen.
-- Titel oder Autor suchen: In der ganzen Liste.
+- Alle Ladenhüter: „Alle anzeigen“ öffnet dafür die Titel-Verwaltung. Dort stehen sie oben und lassen sich löschen. {view_books}
+- Titel: Ein Klick öffnet die Buchakte. {view_books}
+- Titel oder Autor suchen: In der ganzen Liste der Renner.
 - Nach Fachbereich filtern, Nach Systematik filtern: Grenzt die Liste ein.
 - Zurück zur Statistik: Der Pfeil oben links.

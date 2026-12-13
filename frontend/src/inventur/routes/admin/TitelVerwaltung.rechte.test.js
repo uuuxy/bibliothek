@@ -57,8 +57,8 @@ describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
 		uiStore.activeTab = 'kiosk';
 	});
 
-	// Ohne Auswahl stehen die Knöpfe für die Liste da, mit Auswahl tauscht die Zeile gegen die für
-	// die markierten Titel (wie im Mahnwesen).
+	// Die Knöpfe für die Liste bleiben stehen; mit einer Auswahl kommen die für die markierten Titel
+	// in der Leiste unten dazu.
 	it.each([
 		[['view_books'], [], []],
 		[['view_books', 'delete_books'], [], ['Löschen']],
@@ -81,7 +81,7 @@ describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
 		expect(Boolean(screen.queryByLabelText('Alle Bücher auswählen'))).toBe(aktionen);
 		if (kaestchen) {
 			await fireEvent.click(kaestchen);
-			expect(da(), 'mit Auswahl').toEqual(auswahl);
+			expect(da(), 'mit Auswahl').toEqual([...liste, ...auswahl]);
 		}
 	});
 

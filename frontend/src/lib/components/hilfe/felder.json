@@ -2291,6 +2291,13 @@
 			"h": 616
 		},
 		"stellen": {
+			"Titel": {
+				"x": 5.89,
+				"y": 44.32,
+				"b": 11.15,
+				"h": 3.25,
+				"ecke": "rechts"
+			},
 			"Titel oder Autor suchen": {
 				"x": 2.06,
 				"y": 26.62,
@@ -2538,42 +2545,63 @@
 		"bild": {
 			"name": "k-titelverwaltung",
 			"b": 1114,
-			"h": 445
+			"h": 614
 		},
 		"stellen": {
 			"Mit Exemplaren": {
 				"x": 8.63,
-				"y": 31.95,
+				"y": 23.13,
 				"b": 14.58,
-				"h": 7.65,
+				"h": 5.54,
 				"ecke": "rechts"
 			},
 			"Ohne Exemplare": {
 				"x": 23.2,
-				"y": 31.95,
+				"y": 23.13,
 				"b": 14.58,
-				"h": 7.65,
+				"h": 5.54,
 				"ecke": "rechts"
 			},
 			"Titel": {
 				"x": 15.17,
-				"y": 89.2,
+				"y": 64.58,
 				"b": 11.15,
-				"h": 4.5,
+				"h": 3.26,
+				"ecke": "rechts"
+			},
+			"Zuletzt geliehen": {
+				"x": 72.69,
+				"y": 33.18,
+				"b": 11.11,
+				"h": 3.26,
+				"ecke": "rechts"
+			},
+			"Titel anlegen": {
+				"x": 38.95,
+				"y": 22.96,
+				"b": 12.95,
+				"h": 5.86,
+				"ecke": "rechts"
+			},
+			"Cover herunterladen": {
+				"x": 52.98,
+				"y": 22.96,
+				"b": 17.14,
+				"h": 5.86,
 				"ecke": "rechts"
 			},
 			"Zum Klassensatz hinzufügen": {
-				"x": 53.7,
-				"y": 31.72,
+				"x": 37.09,
+				"y": 89.58,
 				"b": 22.07,
-				"h": 8.1,
+				"h": 5.86,
 				"ecke": "rechts"
 			},
 			"Löschen": {
-				"x": 76.86,
-				"y": 31.72,
+				"x": 59.88,
+				"y": 89.58,
 				"b": 10.39,
-				"h": 8.1,
+				"h": 5.86,
 				"ecke": "rechts"
 			}
 		}

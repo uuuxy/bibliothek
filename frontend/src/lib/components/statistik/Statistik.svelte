@@ -1,12 +1,10 @@
 <script>
-	import Tabelle from '../ui/Tabelle.svelte';
 	import { anzahlText, formatEuro as euro, formatZahl as num } from '../../utils/format.js';
-	import { uiStore } from '../../stores/uiStore.svelte.js';
+	import { appState } from '../../../inventur/lib/store.svelte.js';
+	import StatistikAnalysen from './StatistikAnalysen.svelte';
 	import UeberfaelligQuote from './UeberfaelligQuote.svelte';
 	import StatistikVerlauf from './StatistikVerlauf.svelte';
-	import Button from '../ui/Button.svelte';
 	import Segmente from '../ui/Segmente.svelte';
-	import BuchCover from '../ui/BuchCover.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { statistikAbruf, statistikParameter } from './statistikAbruf.svelte.js';
 	import Icon from '../ui/Icon.svelte';
@@ -17,19 +15,8 @@
 	// State Runes (Svelte 5). Abruf, Reihenfolge-Schutz und Fehlerzustand: statistikAbruf.
 	const abruf = statistikAbruf();
 	const kennzahlen = $derived(abruf.daten);
-	let zeitraum = $state('all');
-	/** Bestandsfilter: '' = Gesamt, 'freihand' = Schülerbücherei, 'lmf' = Lernmittel */
-	let medientyp = $state('');
-	/** Segmented Control der „Bestands-Analysen"-Card. @type {'renner' | 'ladenhueter'} */
-	let analyse = $state('renner');
-
-	/** Drill-Down: navigiert auf die eigene Detailseite (deep-linkbar), kein Slide-in mehr.
-	 *  @param {'renner' | 'ladenhueter'} kind */
-	function openDetail(kind) {
-		uiStore.statsDetailKind = kind;
-		uiStore.statsDetailFilter = { zeitraum, medientyp };
-		uiStore.activeTab = 'stats_detail';
-	}
+	// Zeitraum und Bestand; gemerkt für den Weg zurück von der Buchakte und der Detailseite.
+	const auswahl = $derived(appState.statistikAuswahl);
 
 	const TIMEFRAMES = [
 		{ wert: 'all', text: 'Alle' },
@@ -43,25 +30,12 @@
 		{ wert: 'lmf', text: 'LMF' }
 	];
 
-	// Die beiden Sichten der „Bestands-Analysen"-Card.
-	const ANALYSEN = [
-		{ wert: 'renner', text: 'Renner' },
-		{ wert: 'ladenhueter', text: 'Ladenhüter' }
-	];
-
-	// Die Card zeigt Top 8 (eine Tabelle statt zwei → mehr Platz pro Zeile);
-	// die volle Liste liegt auf der Detailseite.
-	const topRenner = $derived(kennzahlen?.popular_titles?.slice(0, 8) ?? []);
-	const topWarmers = $derived(kennzahlen?.shelf_warmers?.slice(0, 8) ?? []);
-	const aktiveListe = $derived(analyse === 'renner' ? topRenner : topWarmers);
-	const analyseName = $derived(ANALYSEN.find((a) => a.wert === analyse)?.text);
-
 	// Verluste werden erst rot, wenn es etwas zu melden gibt, bei 0 bleiben sie grün: So behält
 	// Rot seine Signalwirkung. Das Warn-Dreieck trägt die Aussage ohne Farbe mit (WCAG 1.4.1).
 	const hatVerluste = $derived((kennzahlen?.loss_stats?.verlorene_exemplare ?? 0) > 0);
 
 	// Dieselbe Anfrage stellt die Detailseite für „Alle anzeigen" (statistikParameter).
-	const ladeKennzahlen = () => abruf.laden(statistikParameter({ zeitraum, medientyp }));
+	const ladeKennzahlen = () => abruf.laden(statistikParameter(auswahl));
 
 	// Lädt neu, sobald Zeitraum oder Bestand wechseln: ladeKennzahlen liest beide.
 	$effect(() => {
@@ -82,95 +56,6 @@
 		</span>
 		<span class="text-sm text-on-surface-variant leading-snug">{hint}</span>
 	</div>
-{/snippet}
-
-<!-- Kopfzeile jeder großen Card: Label links, optionale Aktionen rechts. -->
-{#snippet cardTitel(label)}
-	<h3 class="text-title-medium text-on-surface-variant">{label}</h3>
-{/snippet}
-
-{#snippet drillDownButton()}
-	<Button
-		variant="secondary"
-		size="sm"
-		type="button"
-		onclick={() => openDetail(analyse)}
-		class="shrink-0 gap-1"
-	>
-		Alle anzeigen
-		<Icon name="chevron_right" groesse={18} />
-	</Button>
-{/snippet}
-
-<!-- Leerzustand als eigene Fläche statt als Tabellenzeile: nur so lässt er sich in der
-     fixen Boxhöhe zentrieren (eine <td> würde oben kleben). -->
-{#snippet leerFlaeche(inhalt)}
-	<div
-		class="h-full flex flex-col items-center justify-center text-center text-xs text-on-surface-variant font-medium"
-	>
-		{@render inhalt()}
-	</div>
-{/snippet}
-
-{#snippet spaltenKopf(spalten)}
-	<thead>
-		<tr>
-			{#each spalten as s (s.label)}
-				<th class={s.right ? 'text-right' : 'text-left'}>{s.label}</th>
-			{/each}
-		</tr>
-	</thead>
-{/snippet}
-
-{#snippet keineAusleihen()}
-	<Icon name="bar_chart" groesse={24} class="mx-auto mb-2" />
-	Noch keine Ausleihen registriert
-{/snippet}
-
-{#snippet keineLadenhueter()}
-	<!-- „Keine Ladenhüter" ist ein GUTER Zustand (kein toter Bestand): ruhiges Grün. -->
-	<Icon name="check_circle" groesse={24} class="mx-auto mb-2 text-success" />
-	Keine Ladenhüter, der Bestand ist in Bewegung
-{/snippet}
-
-<!-- Renner und Ladenhüter sind Zeilen derselben Art: Cover, Titel, Autor; nur die letzte Spalte
-     nennt etwas anderes. -->
-{#snippet titelTabelle(name, letzte, zeilen, wert)}
-	<Tabelle beschriftung={name} sticky>
-		{@render spaltenKopf([{ label: 'Titel' }, { label: 'Autor' }, { label: letzte, right: true }])}
-		<tbody>
-			{#each zeilen as book (book.id)}
-				<tr>
-					<td>
-						<div class="flex items-center gap-3 min-w-0">
-							<BuchCover
-								coverUrl={book.cover_url}
-								isbn={book.isbn}
-								titel={book.titel}
-								nurGespeichert
-								dekorativ
-							/>
-							<span class="truncate text-body-medium-emphasized" data-tip={book.titel}>
-								{book.titel}
-							</span>
-						</div>
-					</td>
-					<td class="truncate max-w-48" data-tip={book.autor}>{book.autor}</td>
-					{@render wert(book)}
-				</tr>
-			{/each}
-		</tbody>
-	</Tabelle>
-{/snippet}
-
-{#snippet ausleihZahl(book)}
-	<td class="tabular-nums text-right text-body-medium-emphasized">{num(book.count)}×</td>
-{/snippet}
-
-{#snippet zuletztGeliehen(book)}
-	<td class="text-warning tabular-nums text-right text-body-medium-emphasized">
-		{book.letzte_aus}
-	</td>
 {/snippet}
 
 <!-- Skeleton in der Geometrie des fertigen Layouts: beim Filterwechsel springt nichts. -->
@@ -197,8 +82,8 @@
 			<Segmente
 				etikett="Bestand filtern"
 				optionen={BESTAND_TYPES}
-				wert={medientyp}
-				onwahl={(v) => (medientyp = v)}
+				wert={auswahl.medientyp}
+				onwahl={(v) => (auswahl.medientyp = v)}
 			/>
 		</div>
 		<div class="flex items-center gap-2">
@@ -206,8 +91,8 @@
 			<Segmente
 				etikett="Zeitraum filtern"
 				optionen={TIMEFRAMES}
-				wert={zeitraum}
-				onwahl={(v) => (zeitraum = v)}
+				wert={auswahl.zeitraum}
+				onwahl={(v) => (auswahl.zeitraum = v)}
 			/>
 		</div>
 	</div>
@@ -269,51 +154,18 @@
 			</div>
 			<!-- Überfälligkeit NEUTRAL (kein Rot-Alarm): Analyse-Kontext, kein Einsatzleitstand. -->
 			<div class="{FLAECHE} p-5 h-72 flex flex-col">
-				<UeberfaelligQuote {medientyp} />
+				<UeberfaelligQuote medientyp={auswahl.medientyp} />
 			</div>
 		</div>
 
 		<!-- 3) Bestands-Analysen: EINE Card, Segmented Control schaltet Renner ↔ Ladenhüter.
 			     flex-1: füllt die Resthöhe bis zum Viewport-Rand aus. -->
 		<div class="flex-1 min-h-0 {FLAECHE} p-5 flex flex-col">
-			<div class="shrink-0 flex flex-wrap items-center justify-between gap-3 mb-3">
-				{@render cardTitel('Bestands-Analysen')}
-				<div class="flex items-center gap-2">
-					<Segmente
-						etikett="Analyse umschalten"
-						optionen={ANALYSEN}
-						wert={analyse}
-						onwahl={(v) => (analyse = v === 'ladenhueter' ? 'ladenhueter' : 'renner')}
-					/>
-					{@render drillDownButton()}
-				</div>
-			</div>
-
-			<!-- Feste Resthöhe statt max-h: Die Liste scrollt in der Box, und beim Umschalten
-				     Renner ↔ Ladenhüter springt nichts; erst unter min-h-48 scrollt die Seite. -->
-			<div class="flex-1 min-h-48 overflow-y-auto overflow-x-auto">
-				{#if abruf.fehlt(analyse)}
-					<div class="h-full flex items-center justify-center">
-						<LadeFehler knapp titel="{analyseName} nicht geladen" />
-					</div>
-				{:else if aktiveListe.length === 0}
-					{@render leerFlaeche(analyse === 'renner' ? keineAusleihen : keineLadenhueter)}
-				{:else if analyse === 'renner'}
-					{@render titelTabelle(
-						'Renner: meistausgeliehene Titel',
-						'Ausleihen',
-						topRenner,
-						ausleihZahl
-					)}
-				{:else}
-					{@render titelTabelle(
-						'Ladenhüter: seit über zwei Jahren nicht ausgeliehen',
-						'Zuletzt geliehen',
-						topWarmers,
-						zuletztGeliehen
-					)}
-				{/if}
-			</div>
+			<StatistikAnalysen
+				renner={kennzahlen.popular_titles ?? []}
+				ladenhueter={kennzahlen.shelf_warmers ?? []}
+				nichtGeladen={abruf.fehlt}
+			/>
 		</div>
 	{/if}
 </div>

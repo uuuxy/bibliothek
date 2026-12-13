@@ -49,6 +49,10 @@ func TestTitelAbfragen_LadeTitelListe(t *testing.T) {
 			WithArgs([]string{"book-1"}).
 			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "standort", "anzahl"}).
 				AddRow("book-1", "Lehrerschrank", 2))
+		mock.ExpectQuery(`SELECT e.titel_id::text,.+letzte_ausleihe`).
+			WithArgs([]string{"book-1"}).
+			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "letzte_ausleihe", "aeltester_zugang"}).
+				AddRow("book-1", &zuletztGezaehlt, nil))
 
 		eintraege, err := abfragen.LadeTitelListe(ctx, "Math", "algebra", false)
 		if err != nil {
@@ -299,6 +303,9 @@ func TestTitelAbfragen_LadeTitelNachIDs(t *testing.T) {
 			WithArgs(ids).
 			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "standort", "anzahl"}).
 				AddRow("book-1", "Lehrerschrank", 3))
+		mock.ExpectQuery(`SELECT e.titel_id::text,.+letzte_ausleihe`).
+			WithArgs(ids).
+			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "letzte_ausleihe", "aeltester_zugang"}))
 
 		eintraege, err := abfragen.LadeTitelNachIDs(ctx, ids)
 		if err != nil {

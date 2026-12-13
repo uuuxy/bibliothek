@@ -60,16 +60,17 @@
 ~ frühere Ausleihen, wer hatte
 > Die letzten Ausleihen dieses Buchs, von wann bis wann.
 ## Titel-Verwaltung | Medienkatalog › Titel-Verwaltung | view_books
-~ Titelliste, Tabelle, Bestand
-> Alle Titel als Liste: Bild, Titel, Fach, Jahrgang, Art, Standort, zuletzt geprüft, Bestand.
+~ Titelliste, Tabelle, Bestand, Ladenhüter, aussondern, sortieren
+> Alle Titel als Liste: Bild, Titel, Fach, Jahrgang, Art, Standort, zuletzt geliehen, Bestand.
 @ karte titelverwaltung
 - Mit Exemplaren: Titel, von denen es Bücher gibt.
 - Ohne Exemplare: Titel ohne Buch. Hier bekommen sie Exemplare oder werden gelöscht.
 - Titel: Ein Klick öffnet „Titel bearbeiten“. {edit_books}
+- Zuletzt geliehen: Ein Klick auf den Spaltenkopf stellt die Ladenhüter nach oben, „Nie“ zuerst. Was gerade verliehen ist, steht am Ende. Ein Klick auf den Kopf „Titel“ ordnet wieder nach dem Titel.
 - Titel anlegen: Öffnet ein leeres Formular. {edit_books}
 - Cover herunterladen: Holt Buchbilder, die noch im Internet liegen, auf den Server. {edit_books}
-- Zum Klassensatz hinzufügen: Erscheint mit dem ersten Kästchen statt „Titel anlegen“ und „Cover herunterladen“. Für die gewählten Titel. {edit_class_sets}
-- Löschen: Für die gewählten Titel. {delete_books}
+- Zum Klassensatz hinzufügen: Die Leiste unten erscheint mit dem ersten Kästchen. Für die gewählten Titel. {edit_class_sets}
+- Löschen: In der Leiste unten. Für die gewählten Titel. {delete_books}
 - Weitere Bücher laden: Zeigt die nächsten Zeilen.
 * Fehlende Buchbilder sucht das Programm alle sechs Stunden auch von selbst.
 ## Titel anlegen | Medienkatalog › Titel-Verwaltung › Titel anlegen | view_books+edit_books

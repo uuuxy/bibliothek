@@ -84,9 +84,13 @@ describe('baueBuecherlisteDruckHtml', () => {
 	it.each([
 		['', 2, undefined],
 		['Lehrerschrank', 2, [{ standort: 'Lehrerschrank', anzahl: 2 }]],
-		['Nach Signatur: 2 · Lehrerschrank: 1', 3, [{ standort: 'Lehrerschrank', anzahl: 1 }]],
 		[
-			'Regal 10: 2 · Lehrerschrank: 1',
+			'Nach Signatur:\u00a02 · Lehrerschrank:\u00a01',
+			3,
+			[{ standort: 'Lehrerschrank', anzahl: 1 }]
+		],
+		[
+			'Regal 10:\u00a02 · Lehrerschrank:\u00a01',
 			3,
 			[
 				{ standort: 'Lehrerschrank', anzahl: 1 },

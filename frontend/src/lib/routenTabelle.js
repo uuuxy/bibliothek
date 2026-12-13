@@ -9,8 +9,7 @@
  * Beanspruchten beide denselben, landete ein angemeldeter Benutzer nach F5 im öffentlichen
  * Katalog, und die UI-Gates (control-hoehen, icon-trefferflaechen) vermäßen still den OPAC.
  *
- * Parametrisierte Sonderrouten (Buchakte, Statistik-Detail) stehen nicht hier: Sie tragen
- * einen Wert im Pfad und werden im Router eigens behandelt.
+ * Die Buchakte steht nicht hier: Ihr Pfad trägt die Kennung des Titels (routenAnwenden.js).
  *
  * @type {Record<string, string>}
  */
@@ -22,6 +21,7 @@ export const pfadJeBildschirm = {
 	orders: '/bestellungen',
 	media_catalog: '/medienkatalog',
 	berichte: '/berichte',
+	stats_detail: '/statistiken/renner',
 	graduates: '/abgaenger',
 	schuljahr: '/schuljahr',
 	systematik: '/systematik',

@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import Bestandstabelle from './Bestandstabelle.svelte';
-import { appState } from '$lib/store.svelte.js';
+import { appState, beginneKatalogVorn } from '$lib/store.svelte.js';
 
 // Die Auswahl für Massenaktionen darf nur enthalten, was in der Liste steht
 // (Rasterdurchgang 06.09.2026).
@@ -46,7 +46,7 @@ describe('Bestandstabelle: Auswahl und Massenaktion', () => {
 		// Suche eingegrenzt: nur noch ein Titel in der Liste.
 		await rerender({ titelListe: [buch('1', 'Mathe 5')] });
 
-		// Die Werkzeugzeile zählt jetzt nur noch die sichtbare Zeile …
+		// Die Auswahlleiste zählt jetzt nur noch die sichtbare Zeile …
 		expect(
 			getByText('1 ausgewählt'),
 			'die Leiste zählt weiter die unsichtbaren Zeilen'
@@ -123,33 +123,81 @@ describe('Bestandstabelle: Löschen der markierten Titel', () => {
 	});
 });
 
-// Mit dem ersten Kästchen tauscht die Werkzeugzeile wie im Mahnwesen (docs/sweeps.md, Toolbars):
-// „Titel anlegen“ und „Cover herunterladen“ wirken nicht auf die Auswahl und machen ihren Aktionen
-// Platz, das X hebt sie auf.
-describe('Bestandstabelle: Werkzeugzeile bei Auswahl', () => {
-	it('tauscht die Knöpfe gegen die Aktionen der Auswahl und hebt sie mit dem X auf', async () => {
-		const { getByLabelText, getByRole, queryByRole, getByText } = zeige([
+// Die Aktionen für markierte Titel stehen unten in der Auswahlleiste wie in Leserdatei und Buchakte:
+// Wer markiert, rollt durch die Liste, und oben wären sie nach wenigen Zeilen aus dem Bild.
+describe('Bestandstabelle: Auswahlleiste', () => {
+	const LEISTE = { name: 'Aktionen für die ausgewählten Titel' };
+
+	it('zeigt die Aktionen der Auswahl unten, lässt die Zeile oben stehen und hebt sie mit dem X auf', async () => {
+		const { getByLabelText, getByRole, queryByRole } = zeige([
 			buch('1', 'Mathe 5'),
 			buch('2', 'Deutsch 5')
 		]);
-		expect(getByRole('button', { name: 'Titel anlegen' })).toBeTruthy();
-		expect(queryByRole('button', { name: 'Löschen' })).toBeNull();
+		expect(queryByRole('region', LEISTE)).toBeNull();
 
 		await fireEvent.click(getByLabelText('Alle Bücher auswählen'));
-		expect(getByText('2 ausgewählt')).toBeTruthy();
-		// Umrandet: In der Werkzeugzeile trägt nur „Löschen“ eine Fläche (docs/sweeps.md, Toolbars).
+		const leiste = getByRole('region', LEISTE);
+		const knoepfe = [...leiste.querySelectorAll('button')].map((b) =>
+			(b.getAttribute('aria-label') ?? b.textContent ?? '').trim()
+		);
+		expect(knoepfe).toEqual(['Zum Klassensatz hinzufügen', 'Löschen', 'Auswahl aufheben']);
+		expect(leiste.textContent).toContain('2 ausgewählt');
+		// Umrandet: In der Leiste trägt nur „Löschen“ eine Fläche (docs/sweeps.md, Toolbars).
 		expect(getByRole('button', { name: 'Zum Klassensatz hinzufügen' }).className).toContain(
 			'border-outline-variant'
 		);
-		expect(getByRole('button', { name: 'Löschen' })).toBeTruthy();
-		expect(queryByRole('button', { name: 'Titel anlegen' })).toBeNull();
-		expect(queryByRole('button', { name: 'Cover herunterladen' })).toBeNull();
+		for (const name of ['Titel anlegen', 'Cover herunterladen'])
+			expect(leiste.contains(getByRole('button', { name })), `${name} bleibt oben`).toBe(false);
 
 		await fireEvent.click(getByRole('button', { name: 'Auswahl aufheben' }));
-		expect(queryByRole('button', { name: 'Löschen' })).toBeNull();
-		expect(getByRole('button', { name: 'Titel anlegen' })).toBeTruthy();
+		expect(queryByRole('region', LEISTE)).toBeNull();
 		expect(/** @type {HTMLInputElement} */ (getByLabelText('Alle Bücher auswählen')).checked).toBe(
 			false
 		);
+	});
+});
+
+// Die Köpfe „Titel“ und „Zuletzt geliehen“ ordnen die Liste, wie in der Leserdatei. Welche Reihenfolge
+// entsteht, prüft titelSortierung.test.js.
+describe('Bestandstabelle: Ordnen nach einer Spalte', () => {
+	afterEach(beginneKatalogVorn);
+
+	const zeilen = (/** @type {HTMLElement} */ container) =>
+		[...container.querySelectorAll('tbody tr')].map((z) => z.querySelector('button')?.textContent);
+	const titel = (/** @type {string} */ title, /** @type {string} */ letzteAusleihe) => ({
+		...buch(title, title),
+		title,
+		letzteAusleihe
+	});
+
+	it('holt mit „Zuletzt geliehen“ die älteste Ausleihe nach oben, auch aus dem Teil unter „Weitere Bücher laden“', async () => {
+		const viele = Array.from({ length: 60 }, (_, i) =>
+			titel(`Band ${i}`, `${2025 - Math.floor(i / 12)}-01-0${(i % 9) + 1}`)
+		);
+		viele.push(titel('Zuletzt in der Liste', '2001-01-01'));
+		const { container, getByRole } = zeige(viele);
+		expect(zeilen(container)[0]?.trim()).toBe('Band 0');
+
+		await fireEvent.click(getByRole('button', { name: 'Nach Zuletzt geliehen sortieren' }));
+		expect(zeilen(container)[0]?.trim()).toBe('Zuletzt in der Liste');
+		expect(getByRole('columnheader', { name: /Zuletzt geliehen/ }).getAttribute('aria-sort')).toBe(
+			'ascending'
+		);
+
+		await fireEvent.click(
+			getByRole('button', { name: 'Nach Zuletzt geliehen absteigend sortieren' })
+		);
+		expect(zeilen(container)[0]?.trim()).toBe('Band 8');
+	});
+
+	it('behält die Ordnung, wenn die Maske die Tabelle abbaut, und beginnt nach dem Verlassen vorn', async () => {
+		const zwei = [titel('A', '2024-01-01'), titel('B', '2003-01-01')];
+		const erste = zeige(zwei);
+		await fireEvent.click(erste.getByRole('button', { name: 'Nach Zuletzt geliehen sortieren' }));
+		erste.unmount();
+		expect(zeilen(zeige(zwei).container).map((t) => t?.trim())).toEqual(['B', 'A']);
+
+		beginneKatalogVorn();
+		expect(appState.titelSortierung).toEqual({ spalte: '', absteigend: false });
 	});
 });

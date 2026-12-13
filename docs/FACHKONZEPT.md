@@ -698,7 +698,8 @@ nur LMF:
 
 - Bestand, aktuell verliehen, Zirkulationsquote, Wiederbeschaffungswert; Ausleihen pro Monat;
   Überfällige Bücher nach Dauer in vollen Tagen wie im Mahnwesen (überfällige Geräte stehen dort).
-- Hitlisten: Renner (meistausgeliehen) und Ladenhüter, mit Detailseite und Filter.
+- Hitlisten: Renner (meistausgeliehen) mit Detailseite und Filter; Ladenhüter, alle davon in der
+  Titel-Verwaltung.
 
 Gezählt werden Ausleihen, nicht Personen. Eine Auswertung je Jahrgang oder Klasse, eine
 Warnübersicht für Schäden und Mahnungen und einen Export der Statistik gibt es nicht.
@@ -707,16 +708,26 @@ Warnübersicht für Schäden und Mahnungen und einen Export der Statistik gibt e
 
 ### 11.x Renner und Ladenhüter
 
-Zwei Listen mit Detailseite (`/statistiken/renner`, `/statistiken/ladenhueter`; Abfragen in
-`internal/repository/statistik.go`): **Renner** sind die meistausgeliehenen Titel des gewählten
-Zeitraums; **Ladenhüter** sind Titel, die seit mehr als zwei Jahren nicht mehr ausgeliehen
-wurden — oder nie, wenn ihr erstes Exemplar vor mehr als zwei Jahren ins Haus kam (`zugang_am`). Nie
-ausgeliehene stehen vorn, nach dem Zugang. Ein
-Titel ohne Exemplar im Bestand ist schon ausgesondert, einer mit offener Ausleihe in Gebrauch
-(Mehrjahresband); beide stehen nicht unter den Ladenhütern. Beide Listen lassen sich
-nach Fachbereich und Systematik filtern und clientseitig nach Titel/Autor durchsuchen; das
-`?limit=`-Argument ist serverseitig gedeckelt. Beide Listen enthalten keine Schülerdaten —
-sie zählen Ausleihen, nicht Ausleiher (siehe PII_MATRIX).
+Zwei Listen (Abfragen in `internal/repository/statistik.go`): **Renner** sind die
+meistausgeliehenen Titel des gewählten Zeitraums; **Ladenhüter** sind Titel, die seit mehr als zwei
+Jahren nicht mehr ausgeliehen wurden — oder nie, wenn ihr erstes Exemplar vor mehr als zwei Jahren
+ins Haus kam (`zugang_am`). Nie ausgeliehene stehen vorn, nach dem Zugang. Ein Titel ohne Exemplar im
+Bestand ist schon ausgesondert, einer mit offener Ausleihe in Gebrauch (Mehrjahresband); beide
+stehen nicht unter den Ladenhütern. Das `?limit=`-Argument ist serverseitig gedeckelt. Beide Listen
+enthalten keine Schülerdaten — sie zählen Ausleihen, nicht Ausleiher (siehe PII_MATRIX).
+
+Die Karte zeigt je acht. „Alle anzeigen“ führt bei den Rennern auf ihre Detailseite
+(`/statistiken/renner`), die sich nach Fachbereich und Systematik filtern und nach Titel und Autor
+durchsuchen lässt, bei den Ladenhütern in die Titel-Verwaltung, nach „Zuletzt geliehen“ geordnet:
+Wer Ladenhüter sucht, will sie ansehen und löschen, und das geht dort. Geordnet statt gefiltert,
+weil Ladenhüter in einem alten Bestand die meisten Titel stellen; ein Filter blendete kaum etwas
+aus. Zuerst steht, was nie ausgeliehen war, der älteste Zugang vorn, dann die älteste Ausleihe.
+Gerade Verliehenes und ganz Gesperrtes (Präsenzbestand, nicht auffindbar) steht am Ende: Es ist nicht
+auszusondern.
+
+Ein Klick auf einen Titel öffnet die Buchakte, und der Pfeil dort führt in die Statistik zurück. Die
+Statistik verlangt `view_stats`, Buchakte und Titel-Verwaltung `view_books`: Wer das nicht hat,
+sieht den Titel als Text und bei den Ladenhütern kein „Alle anzeigen“.
 
 ## 12. Authentifizierung & Rollenmodell (RBAC)
 
