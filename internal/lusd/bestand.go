@@ -112,6 +112,13 @@ func (index bestandsIndex) zaehleAktive() int {
 	return n
 }
 
+// kennt sagt, ob ein Aktiver oder ein Ehemaliger diesen Schlüssel trägt.
+func (index bestandsIndex) kennt(schluessel string) bool {
+	_, aktiv := index.aktiv[schluessel]
+	_, ehemalig := index.abgaenger[schluessel]
+	return aktiv || ehemalig
+}
+
 // trageEin setzt den Eintrag — oder markiert den Schlüssel bei Kollision als mehrdeutig.
 func trageEin(m map[string]*bestandsSchueler, schluessel string, s *bestandsSchueler) {
 	if _, belegt := m[schluessel]; belegt {

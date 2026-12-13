@@ -71,6 +71,9 @@ type klassifizierungsLauf struct {
 	gesehen map[string]bool
 	// klassenNachNamen nennt je Namensschlüssel die Klassen seiner Zeilen, in den Namensmodi.
 	klassenNachNamen map[string][]string
+	// offeneNachNamen nennt davon nur die Zeilen, die über Name und Geburtsdatum niemanden treffen:
+	// Eine von ihnen kann ein Schüler ohne Geburtsdatum sein.
+	offeneNachNamen map[string][]string
 }
 
 // klassifiziere ordnet die CSV-Zeilen (rein klassifizierend, ohne Schreibzugriff)
@@ -83,7 +86,8 @@ func klassifiziere(datei Datei, index bestandsIndex, vorschau *Vorschau) Zuordnu
 		vorschau:         vorschau,
 		z:                &z,
 		gesehen:          map[string]bool{},
-		klassenNachNamen: leseKlassenNachNamen(datei),
+		klassenNachNamen: leseKlassenNachNamen(datei, func(Zeile) bool { return true }),
+		offeneNachNamen:  leseKlassenNachNamen(datei, func(z Zeile) bool { return !index.kennt(z.schluesselFuer(datei.Modus)) }),
 	}
 	for i, zeile := range datei.Zeilen {
 		switch datei.Modus {
@@ -110,15 +114,18 @@ func klassifiziere(datei Datei, index bestandsIndex, vorschau *Vorschau) Zuordnu
 	return z
 }
 
-// leseKlassenNachNamen ordnet die Klassen der Zeilen ihren Namen zu; im ID-Modus zählt kein Name.
-func leseKlassenNachNamen(datei Datei) map[string][]string {
+// leseKlassenNachNamen ordnet die Klassen der Zeilen, die gehoertDazu wählt, ihren Namen zu; im
+// ID-Modus zählt kein Name.
+func leseKlassenNachNamen(datei Datei, gehoertDazu func(Zeile) bool) map[string][]string {
 	klassen := map[string][]string{}
 	if datei.Modus == ModusID {
 		return klassen
 	}
 	for _, zeile := range datei.Zeilen {
-		name := zeile.namensschluessel()
-		klassen[name] = append(klassen[name], zeile.Klasse)
+		if gehoertDazu(zeile) {
+			name := zeile.namensschluessel()
+			klassen[name] = append(klassen[name], zeile.Klasse)
+		}
 	}
 	return klassen
 }
@@ -235,7 +242,8 @@ func (l *klassifizierungsLauf) ordneAbgaengerZu(i int, zeile Zeile, schluessel s
 
 // ordneUeberNamenZu ist die Rückfallstufe im Modus Name + Geburtsdatum: Ein Bestandsschüler
 // ohne Geburtsdatum wird über den Namen zugeordnet und bekommt das Datum aus dem Export; bei
-// mehreren Treffern wird gemeldet und nichts angelegt. Ohne diese Stufe entstünde nach dem
+// mehreren Treffern wird gemeldet und nichts angelegt, auch wenn zwei Zeilen ihn meinen können:
+// Sonst trüge ein Kind Ausweis und Bücher seines Namensvetters. Ohne diese Stufe entstünde nach dem
 // Wechsel von der Liste ohne Datum zum Export mit Datum jeder Bestandsschüler doppelt.
 func (l *klassifizierungsLauf) ordneUeberNamenZu(i int, zeile Zeile) bool {
 	if zeile.Geburtsdatum == nil {
@@ -246,14 +254,18 @@ func (l *klassifizierungsLauf) ordneUeberNamenZu(i int, zeile Zeile) bool {
 	if !ok {
 		return false
 	}
-	if w == nil {
-		l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusZeile(zeile.zeilenKennung(), zeile, "", zeile.Klasse))
-		l.z.ueberspringen[i] = true
-		return true
-	}
-	if istKlassenSprung(w.Klasse, zeile.Klasse) {
+	passende := l.zaehlePassendeOffene(w, namensSchluessel)
+	sprung := w != nil && istKlassenSprung(w.Klasse, zeile.Klasse)
+	switch {
+	case sprung && passende > 0:
+		return false // ein anderes Kind: Zu seiner Klasse passt eine andere Zeile dieses Namens.
+	case sprung:
 		delete(l.index.ohneDatumNachName, namensSchluessel)
 		l.meldeKlassenSprung(i, zeile, w)
+		return true
+	case w == nil || passende > 1:
+		l.vorschau.Mehrdeutig = append(l.vorschau.Mehrdeutig, vorschauAusZeile(zeile.zeilenKennung(), zeile, "", zeile.Klasse))
+		l.z.ueberspringen[i] = true
 		return true
 	}
 	l.z.zielID[i] = w.ID
@@ -264,6 +276,21 @@ func (l *klassifizierungsLauf) ordneUeberNamenZu(i int, zeile Zeile) bool {
 	})
 	delete(l.index.ohneDatumNachName, namensSchluessel) // verbraucht: zwei Zeilen beanspruchen nie denselben
 	return true
+}
+
+// zaehlePassendeOffene zählt die offenen Zeilen dieses Namens, zwischen deren Klasse und der des
+// Schülers kein Klassensprung liegt; ohne eindeutigen Schüler keine.
+func (l *klassifizierungsLauf) zaehlePassendeOffene(s *bestandsSchueler, namensSchluessel string) int {
+	if s == nil {
+		return 0
+	}
+	n := 0
+	for _, klasse := range l.offeneNachNamen[namensSchluessel] {
+		if !istKlassenSprung(s.Klasse, klasse) {
+			n++
+		}
+	}
+	return n
 }
 
 // istHandanlage sagt, ob der Schüler nur im Programm angelegt ist: Weder ein Export noch Altsoftware

@@ -99,7 +99,9 @@ selbst, ohne als Paar (§3).
 **Ohne Geburtsdatum** zählt in der Stufe Name + Geburtsdatum der Name: Trägt ihn keine Zeile oder
 nur eine jenseits eines Klassensprungs (unten), fehlt der Schüler. Trägt ihn eine Zeile, die der
 Import einem anderen zuordnet oder die zwei meinen kann, bleibt er stehen („nicht abgleichbar"),
-ebenso jede Handanlage ohne Datum. In der Stufe LUSD-ID fehlt nur, wer eine LUSD-ID trägt.
+ebenso jede Handanlage ohne Datum. Passen zwei Zeilen dieses Namens zu seiner Klasse, sagt erst das
+Geburtsdatum, welche ihn meint: Der Import fasst beide nicht an („mehrdeutig"). Das Datum in der Akte
+nachtragen und die Datei noch einmal einspielen. In der Stufe LUSD-ID fehlt nur, wer eine LUSD-ID trägt.
 
 **Klassensprung:** Trifft eine Zeile einen Bestandsschüler nur über den Namen (Stufe nur Name;
 in der Stufe Name + Geburtsdatum ein Bestandsschüler ohne Datum) und liegt zwischen den Klassen
