@@ -128,16 +128,17 @@ func (t *Tueren) verbucheScan(w http.ResponseWriter, r *http.Request, rueckgabe 
 
 	stand, err := abfragen.VerbucheScan(ctx, req.LaufID, lauf.Bereich(), exemplar.ExemplarID)
 	if err != nil {
-		switch {
 		// Der Lauf wurde inzwischen an einem anderen Scanner abgeschlossen: Der Scan ist
 		// gegenstandslos, aber kein Fehler des Servers (409).
-		case errors.Is(err, repository.ErrInventurAbgeschlossen):
+		if errors.Is(err, repository.ErrInventurAbgeschlossen) {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, "Die Inventur wurde gerade abgeschlossen. Dieser Scan wurde nicht mehr erfasst.", nil)
-		case errors.Is(err, repository.ErrExemplarNichtGefunden):
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungUnbekannterBarcode, nil)
-		default:
-			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+			return
 		}
+		if errors.Is(err, repository.ErrExemplarNichtGefunden) {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungUnbekannterBarcode, nil)
+			return
+		}
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return
 	}
 
