@@ -16,9 +16,11 @@ const (
 
 // meldeGeraeteSchaden bucht Verlust oder Schaden an einer Geräteausleihe. Die Ausleihe endet, und
 // das Gerät ist nicht mehr ausleihbar, bleibt aber in der Geräteverwaltung stehen: beschädigt als
-// defekt, bis es repariert wieder freigegeben wird, verloren als verloren (ist_ausgesondert). Die
-// Forderung entsteht wie beim Buch, beim Kollegium nicht (ohneForderung); auf einen Bescheid
-// kommt ein Gerät nicht (bucheVerluste).
+// defekt, bis es repariert wieder freigegeben wird, verloren als verloren (ist_ausgesondert). Ein
+// verlorenes bleibt es auch nach einer späten Meldung an einer früheren Ausleihe; erst
+// holeVerlorenesGeraetZurueck holt es zurück und storniert die Forderung. Die Forderung entsteht
+// wie beim Buch, beim Kollegium nicht (ohneForderung); auf einen Bescheid kommt ein Gerät nicht
+// (bucheVerluste).
 func meldeGeraeteSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung, a schadensAusleihe, grund string) (string, error) {
 	if meldung.bearbeiterID == "" {
 		return "", ErrAussonderungOhneBearbeiter
@@ -26,7 +28,7 @@ func meldeGeraeteSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung
 	verloren := meldung.art == SchadensArtNichtZurueck
 	tag, err := tx.Exec(ctx, `
 		UPDATE geraete
-		SET ist_ausleihbar = false, ist_ausgesondert = $3, zustand_notiz = $1,
+		SET ist_ausleihbar = false, ist_ausgesondert = ist_ausgesondert OR $3, zustand_notiz = $1,
 		    aktualisiert_am = CURRENT_TIMESTAMP
 		WHERE id = $2`, meldung.beschreibung, a.geraetID, verloren)
 	if err != nil {

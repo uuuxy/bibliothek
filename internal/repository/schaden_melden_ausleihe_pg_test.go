@@ -50,6 +50,48 @@ func TestSchadenMelden_InzwischenNeuVerliehen(t *testing.T) {
 	}
 }
 
+// Dieselbe späte Meldung an einem Gerät, das danach bei einem anderen verloren ging: Es bleibt
+// verloren. Daran erkennt „Wieder freigeben“, dass dessen Forderung „nicht zurückgegeben“ zu
+// stornieren ist; als defekt käme das Gerät zurück, und die Forderung bliebe offen.
+func TestSchadenMelden_VerlorenesGeraetBleibtVerloren(t *testing.T) {
+	ctx := context.Background()
+	tx := beginne(t, pgTestPool(t))
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Errorf("zurückrollen: %v", err)
+		}
+	}()
+	geraet, _, bearbeiter := geraeteAufbau(t, tx, "verloren-spaet")
+	leihe := func(nachname string, zurueck bool) string {
+		t.Helper()
+		var id string
+		if err := tx.QueryRow(ctx, `
+			WITH kind AS (INSERT INTO leser (vorname, nachname, art, klasse, barcode_id, abgaenger_jahr)
+				VALUES ('Probe', $1, 'schueler', '07F1', $1, 2030) RETURNING id)
+			INSERT INTO ausleihen (geraet_id, schueler_id, bearbeiter_id, rueckgabe_frist, rueckgabe_am)
+			SELECT $2::uuid, id, $3::uuid, CURRENT_DATE + 14, CASE WHEN $4::boolean THEN CURRENT_TIMESTAMP END FROM kind
+			RETURNING id::text`, nachname, geraet, bearbeiter, zurueck).Scan(&id); err != nil {
+			t.Fatalf("Ausleihe anlegen: %v", err)
+		}
+		return id
+	}
+	melde := func(ausleihe string, art SchadensArt) {
+		t.Helper()
+		if _, _, err := meldeSchaden(ctx, tx, schadensMeldung{ausleiheID: ausleihe, bearbeiterID: bearbeiter,
+			beschreibung: "Probe", art: art, betrag: 500, weg: AussonderungsWegSchaden}); err != nil {
+			t.Fatalf("meldeSchaden(%s) = %v", art, err)
+		}
+	}
+	frueher, jetzt := leihe("Frueher", true), leihe("Jetzt", false)
+	melde(jetzt, SchadensArtNichtZurueck)
+	melde(frueher, SchadensArtBeschaedigt)
+
+	zurueck, befund, err := holeVerlorenesGeraetZurueck(ctx, tx, geraet, bearbeiter)
+	if err != nil || !zurueck || befund.StornierteForderungen != 1 {
+		t.Errorf("holeVerlorenesGeraetZurueck(…) = %v, %d Forderungen storniert, %v; erwartet true, 1", zurueck, befund.StornierteForderungen, err)
+	}
+}
+
 // Schadensmeldung und Ausleihe im selben Augenblick: Die Theke hat das zurückgegebene Buch oder
 // Gerät unter der Sperre seiner Zeile neu verliehen und noch nicht abgeschlossen, als die Meldung
 // an der alten Ausleihe kommt. Die Meldung wartet auf die Zeile und findet danach die neue
