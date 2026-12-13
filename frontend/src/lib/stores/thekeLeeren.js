@@ -19,6 +19,8 @@ import { vergissTitelListen } from '../../inventur/lib/titelListe.svelte.js';
 import { abholfachStore } from './abholfach.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
 import { bestaetigungStore } from './bestaetigung.svelte.js';
+import { bestellStore } from './bestellStore.svelte.js';
+import { etikettenStore } from './etiketten.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
 import { nachbuchMeldungen } from './nachbuchMeldungen.svelte.js';
 import { offlineSync } from './offlineSync.svelte.js';
@@ -88,6 +90,13 @@ export function leereBeimAbmelden() {
 	bescheideStore.verwirf();
 	// Ein Konto ohne das Recht zu bestellen sähe sonst im Bestellbedarf den Warenkorb des vorigen.
 	warenkorb.verwirf();
+	bestellStore.resetSearch();
+	// Den liegen gebliebenen Bogen druckte das nächste Konto noch einmal. Papier und Startfeld gehören
+	// zum Drucker und bleiben.
+	etikettenStore.leereDruckauftrag();
+	etikettenStore.suche = etikettenStore.gewaehlteKlasse = '';
+	etikettenStore.verarbeiteSuche();
+	etikettenStore.wechsleKlasse();
 	// Die Warteschlange ohne Netz bleibt für die nächste Anmeldung liegen; ihre laufende Runde endet.
 	offlineSync.beendeRunde();
 	beginneKatalogVorn();

@@ -20,6 +20,9 @@ import { appState } from '../../inventur/lib/store.svelte.js';
 import { offlineSync } from './offlineSync.svelte.js';
 import { istGewaehlt, schalteAuswahlUm } from '../../inventur/lib/buecherAuswahl.svelte.js';
 import { erstelleTitelListe } from '../../inventur/lib/titelListe.svelte.js';
+import { bestellStore } from './bestellStore.svelte.js';
+import { druckWarteschlange } from './druckWarteschlange.svelte.js';
+import { etikettenStore } from './etiketten.svelte.js';
 
 // Der Bedienerwechsel an der Theke.
 //
@@ -179,6 +182,48 @@ describe('Theken-Übergabe', () => {
 			uiStore.verlassenSperre = null;
 			uiStore.blockierterWechsel = null;
 		}
+	});
+
+	// Den Bogen, der im Druck-Center liegen blieb, druckte sonst das nächste Konto noch einmal.
+	it('Abmelden leert auch Etikettenbogen, Titelwahl im Druck-Center und die Suche der Bestellung', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => Response.json([{ id: 'e1', barcode_id: 'B-1' }]))
+		);
+		await etikettenStore.waehleTitel({ id: 't1', titel: 'Faust' });
+		druckWarteschlange.copies = [{ barcode_id: 'B-2', titel: 'Woyzeck' }];
+		bestellStore.searchQuery = 'Faust';
+		bestellStore.searchResults = [{ titel: 'Faust' }];
+		const steht = () => ({
+			auftrag: druckWarteschlange.copies?.length ?? 0,
+			titel: etikettenStore.gewaehlterTitel?.id ?? null,
+			exemplare: etikettenStore.vorhandeneExemplare.length,
+			suche: etikettenStore.suche,
+			bestellsuche: bestellStore.searchQuery,
+			treffer: bestellStore.searchResults.length
+		});
+
+		const vorher = steht();
+		expect(vorher).toEqual({
+			auftrag: 1,
+			titel: 't1',
+			exemplare: 1,
+			suche: 'Faust',
+			bestellsuche: 'Faust',
+			treffer: 1
+		});
+		leerlaufSperre.thekeLeeren();
+		expect(steht(), 'hinter dem Wächter arbeitet dieselbe Person weiter').toEqual(vorher);
+		authStore.handleLogout();
+		expect(steht()).toEqual({
+			auftrag: 0,
+			titel: null,
+			exemplare: 0,
+			suche: '',
+			bestellsuche: '',
+			treffer: 0
+		});
+		expect(etikettenStore.bogen).toEqual([]);
 	});
 
 	// Die Warteschlange ohne Netz bleibt liegen, ihre nächste Portion ginge ohne Sitzung hinaus. Hinter
