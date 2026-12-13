@@ -94,8 +94,8 @@ _Ausleihe (Theke)_.
   Exemplaren.
 - **Titel anlegen:** _Ist es dasselbe Medium?_ fragt die Maske, wenn ohne ISBN schon ein Titel mit
   demselben Autor gleich heißt.
-- **Bestand ändern:** Nach unten sondert die Maske zuerst nicht ausgeliehene Exemplare aus, bestellte
-  nie.
+- **Bestand ändern:** Nach unten sondert die Maske nicht ausgeliehene Exemplare aus, die zuletzt
+  angelegten zuerst; bestellte nie.
 - **Schlagworte aus der DNB:** Bei einem vorhandenen Titel ohne Schlagworte kommen die Vorschläge
   beim Öffnen von selbst. Eingetragen wird nur, was jemand anklickt, und erst mit dem Speichern (§13).
 - **Löschen:** Die Exemplare im Haus kommen mit dem Titel ins Abgangsbuch (§13).

@@ -131,10 +131,10 @@ func (a *TitelAbfragen) gleicheBestandAb(ctx context.Context, q Datenbank, titel
 }
 
 // gleicheExemplareAn legt fehlende Exemplare an oder sondert überzählige aus, bis der Bestand
-// expectedStock erreicht. Ausgesondert wird nur aus dem Bestand und nur, was nicht verliehen
-// ist: Bestellte und verliehene Exemplare lassen sich über die Zahl nicht aussondern, eins im
-// Abholfach kommt zuletzt an die Reihe. Ein neues Exemplar erbt den Standort der vorhandenen
-// (sqlGeerbterStandort). Jedes ausgesonderte Exemplar steht mit bearbeiterID im
+// erwarteterBestand erreicht. Ausgesondert wird nur aus dem Bestand und nur, was nicht verliehen
+// ist: Bestellte und verliehene Exemplare lassen sich über die Zahl nicht aussondern. Das zuletzt
+// Angelegte geht zuerst, ein Exemplar im Abholfach zuletzt. Ein neues Exemplar erbt den Standort der
+// vorhandenen (sqlGeerbterStandort). Jedes ausgesonderte Exemplar steht mit bearbeiterID im
 // Protokoll (protokolliereAussonderung); ohne sie sondert der Abgleich nichts aus.
 func (a *TitelAbfragen) gleicheExemplareAn(ctx context.Context, q Datenbank, titelID string, aktuellerBestand, erwarteterBestand int, bearbeiterID string) error {
 	if erwarteterBestand > aktuellerBestand {
@@ -179,8 +179,9 @@ func (a *TitelAbfragen) gleicheExemplareAn(ctx context.Context, q Datenbank, tit
 				FROM buecher_exemplare e
 				LEFT JOIN ausleihen a ON a.exemplar_id = e.id AND a.rueckgabe_am IS NULL
 				WHERE e.titel_id = $1 AND ` + SQLExemplarImBestand + ` AND a.id IS NULL
-				-- Zuerst aus dem Regal: Ein Exemplar im Abholfach liegt für einen Leser bereit.
-				ORDER BY (` + sqlExemplarNichtImAbholfach + `) DESC
+				-- Ein Exemplar im Abholfach liegt für einen Leser bereit und kommt zuletzt. Sonst geht
+				-- zuerst, was zuletzt angelegt wurde: Es ist das Versehen, das die Zahl berichtigt.
+				ORDER BY (` + sqlExemplarNichtImAbholfach + `) DESC, e.erstellt_am DESC, e.barcode_id DESC
 				LIMIT $2
 			)
 			RETURNING id::text
