@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"bibliothek/internal/pkg/schulzeit"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -66,7 +68,8 @@ func NamensteilNorm(s string) string {
 // aus Name und Geburtsdatum ("" ohne Datum), Namensschluessel der Schlüssel nur aus dem Namen,
 // LUSDBestaetigt spiegelt lusd_bestaetigt_am IS NOT NULL. AusAltsoftware sagt, dass die Zeile die
 // Altsoftware-Marke trägt: Fehlt ein solcher Schüler im Export, hat er wie ein bestätigter die
-// Schule verlassen.
+// Schule verlassen. KlasseVomVorjahr sagt, dass seit Beginn des Schuljahrs niemand die Zeile
+// geändert hat: Ihre Klasse stammt aus einem früheren, auch wenn kein Abgleich sie bestätigt hat.
 //
 // Geburtsdatum, EintrittAm, Strasse und PLZ trägt die Zeile roh mit: Die Umbenennungs-Paarung
 // (internal/lusd/paarung.go) vergleicht damit einen Abgänger mit einem vermeintlichen
@@ -80,6 +83,7 @@ type LUSDBestandsSchueler struct {
 	Geburtsdatum, EintrittAm             *time.Time
 	IstAbgaenger, LUSDBestaetigt         bool
 	AusAltsoftware, Anonymisiert             bool
+	KlasseVomVorjahr                     bool
 }
 
 // LadeLUSDBestand liest alle Schüler außerhalb des Papierkorbs, aktive und Abgänger. Beide
@@ -101,8 +105,9 @@ func LadeLUSDBestand(ctx context.Context, tx pgx.Tx) ([]LUSDBestandsSchueler, er
 	rows, err := tx.Query(ctx, `
 		SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger,
 		       lusd_bestaetigt_am IS NOT NULL, schul_eintritt_am,
-		       COALESCE(strasse, ''), COALESCE(plz, ''), anonymized_at IS NOT NULL
-		FROM schueler WHERE deleted_at IS NULL AND art = 'schueler'`)
+		       COALESCE(strasse, ''), COALESCE(plz, ''), anonymized_at IS NOT NULL,
+		       aktualisiert_am < $1
+		FROM schueler WHERE deleted_at IS NULL AND art = 'schueler'`, schulzeit.SchuljahrBeginn(schulzeit.Jetzt()))
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +118,7 @@ func LadeLUSDBestand(ctx context.Context, tx pgx.Tx) ([]LUSDBestandsSchueler, er
 		var s LUSDBestandsSchueler
 		var lusdID *string
 		if err := rows.Scan(&s.ID, &s.Klasse, &s.Vorname, &s.Nachname, &lusdID, &s.Geburtsdatum, &s.IstAbgaenger,
-			&s.LUSDBestaetigt, &s.EintrittAm, &s.Strasse, &s.PLZ, &s.Anonymisiert); err != nil {
+			&s.LUSDBestaetigt, &s.EintrittAm, &s.Strasse, &s.PLZ, &s.Anonymisiert, &s.KlasseVomVorjahr); err != nil {
 			return nil, err
 		}
 		if hatEchteLUSDID(lusdID) {

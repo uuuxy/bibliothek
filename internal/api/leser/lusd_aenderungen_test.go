@@ -42,12 +42,12 @@ func TestGenerateImportBarcode_WieDieHandanlage(t *testing.T) {
 
 func lusdSchuelerZeilen(n int) *pgxmock.Rows {
 	rows := pgxmock.NewRows([]string{"id", "klasse", "vorname", "nachname", "lusd_id", "geburtsdatum", "ist_abgaenger", "bestaetigt",
-		"schul_eintritt_am", "strasse", "plz", "anonymisiert"})
+		"schul_eintritt_am", "strasse", "plz", "anonymisiert", "klasse_vom_vorjahr"})
 	for i := 0; i < n; i++ {
 		id := string(rune('a' + i))
 		lusdID := "L-" + id // Pointer: die Spalte wird als *string gescannt (nullable)
 		rows.AddRow("uuid-"+id, "7A", "Vor"+id, "Nach"+id, &lusdID, (*time.Time)(nil), false, true,
-			(*time.Time)(nil), "", "", false)
+			(*time.Time)(nil), "", "", false, false)
 	}
 	return rows
 }
@@ -75,7 +75,7 @@ func TestLUSDAenderungen_MassenabgangHaeltVorJedemSchreiben(t *testing.T) {
 	for range 2 {
 		mock.ExpectExec(`pg_advisory_xact_lock`).WithArgs(pgxmock.AnyArg()).WillReturnResult(pgxmock.NewResult("SELECT", 1))
 	}
-	mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).
+	mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).WithArgs(pgxmock.AnyArg()).
 		WillReturnRows(lusdSchuelerZeilen(10))
 	// Keine Exec-Erwartungen: Die Bremse muss vor der ersten schreibenden Anweisung
 	// greifen. Unerwartete Exec-Aufrufe ließen die Attrappe fehlschlagen.
@@ -109,7 +109,7 @@ func TestLUSDAenderungen_VorschauSchreibtNie(t *testing.T) {
 
 	erwarteEinstellungen(mock)
 	mock.ExpectBegin()
-	mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).
+	mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).WithArgs(pgxmock.AnyArg()).
 		WillReturnRows(lusdSchuelerZeilen(10))
 	mock.ExpectRollback()
 
@@ -147,7 +147,7 @@ func TestLUSDVorschau_NenntZusammengelegteDubletten(t *testing.T) {
 
 	erwarteEinstellungen(mock)
 	mock.ExpectBegin()
-	mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).
+	mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).WithArgs(pgxmock.AnyArg()).
 		WillReturnRows(lusdSchuelerZeilen(2))
 	mock.ExpectRollback()
 
@@ -201,7 +201,7 @@ func TestLUSDVorschau_LesefehlerDesBestandsIstFehler(t *testing.T) {
 
 			erwarteEinstellungen(mock)
 			mock.ExpectBegin()
-			fall.antwort(mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`))
+			fall.antwort(mock.ExpectQuery(`SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger`).WithArgs(pgxmock.AnyArg()))
 			mock.ExpectRollback()
 
 			res, err := s.berechneLUSDAenderungen(t.Context(), []lusd.Zeile{
