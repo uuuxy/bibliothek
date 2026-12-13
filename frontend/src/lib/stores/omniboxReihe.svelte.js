@@ -21,7 +21,7 @@ import { buchBarcodes } from './buchBarcodes.svelte.js';
  *   leuchteBildschirm: (type: string) => void,
  *   leuchteRand: (farbe: string) => void,
  *   zeigeFehlerBanner: (meldung: string) => void,
- *   nenneNichtGebucht: (nummern: string[]) => void
+ *   nenneNichtGebucht: (nummern: string[], gescheitert?: string) => void
  * }} theke
  */
 export function erzeugeOmniboxReihe({
@@ -95,6 +95,7 @@ export function erzeugeOmniboxReihe({
 	/** @param {Auftrag} erster */
 	async function bucheReihe(erster) {
 		const haelt = () => rueckfrageOffen() || ungespeichert();
+		let gescheitert = '';
 		try {
 			/** @type {Auftrag | undefined} */
 			let auftrag = erster;
@@ -102,6 +103,7 @@ export function erzeugeOmniboxReihe({
 				laufendeNummer = auftrag.q;
 				const glatt = await bucheScan(auftrag);
 				laufendeNummer = '';
+				if (!glatt) gescheitert = auftrag.q;
 				if (haelt()) {
 					// Die Rückfrage hat jetzt die Tastatur. Was vom nächsten Scan schon im Feld
 					// steht, stünde sonst vor dem übernächsten.
@@ -113,11 +115,12 @@ export function erzeugeOmniboxReihe({
 		} catch (e) {
 			// Unerwartet abgebrochen: Ob der laufende Scan gebucht ist, weiß hier niemand.
 			console.error('Buchung abgebrochen:', e);
+			gescheitert = laufendeNummer;
 			leuchteRand('red');
 			verarbeiteAntwortfehler(e);
 		} finally {
 			laufendeNummer = '';
-			verwirfWartende();
+			verwirfWartende(gescheitert);
 			buchungLaeuft = false;
 			scanfeldWiederScharfstellen();
 		}
@@ -127,7 +130,8 @@ export function erzeugeOmniboxReihe({
 	// sind oder das Konto wechselt; der Ton sagt es dem, der nicht hinsieht. Ein Ausweis, der
 	// noch unterwegs ist, öffnet danach kein Konto und wird ohne Netz nicht gemerkt; die Antwort
 	// auf ein Buch kommt an, sonst scannte man es noch einmal (49ffa173e).
-	function verwirfWartende() {
+	/** @param {string} [gescheitert] der Scan, an dem die Reihe hielt */
+	function verwirfWartende(gescheitert) {
 		if (laufendeNummer && ordneScanEin(laufendeNummer, buchBarcodes.istBuch).art === 'ausweis') {
 			verwirfLaufendeAntworten();
 		}
@@ -136,7 +140,7 @@ export function erzeugeOmniboxReihe({
 		leuchteBildschirm('error');
 		spieleFehlerton();
 		leuchteRand('red');
-		nenneNichtGebucht(nummern);
+		nenneNichtGebucht(nummern, gescheitert);
 	}
 
 	return /** @satisfies {object} */ ({ reiheEin, verwirfWartende });

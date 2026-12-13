@@ -90,10 +90,8 @@ export function erzeugeOmniboxRueckmeldung() {
 	}
 
 	function stoppeBannerUhr() {
-		if (meldungsZeitgeber) {
-			clearTimeout(meldungsZeitgeber);
-			meldungsZeitgeber = null;
-		}
+		clearTimeout(meldungsZeitgeber);
+		meldungsZeitgeber = null;
 	}
 
 	// Zeigt die Meldung im Fehlerbanner an der Omnibox. Eine laufende Uhr wird verworfen,
@@ -160,12 +158,14 @@ export function erzeugeOmniboxRueckmeldung() {
 	}
 
 	// Nennt im Banner die Nummern, die eine Reihe nicht gebucht hat, nach denen, die schon dastehen.
-	// Die Meldung des Scans davor bleibt als Grund: Lag es am Ausweis, ist noch das Konto davor offen.
-	/** @param {string[]} nummern */
-	function nenneNichtGebucht(nummern) {
+	// Die Meldung des gescheiterten Scans bleibt als Grund, mit seiner Nummer: In der Liste fehlt er,
+	// und lag es am Ausweis, ist noch das Konto davor offen.
+	/** @param {string[]} nummern @param {string} [gescheitert] */
+	function nenneNichtGebucht(nummern, gescheitert = '') {
 		if (bannerMeldung) {
 			stoppeBannerUhr();
-			grund = bannerMeldung;
+			const wer = bannerMeldung.includes(gescheitert) ? '' : ` bei „${gescheitert}“`;
+			grund = bannerMeldung.replace(/^Fehler/, (fehlerwort) => fehlerwort + wer);
 			bannerMeldung = '';
 		}
 		nichtGebucht = [...nichtGebucht.filter((n) => !nummern.includes(n)), ...nummern];
