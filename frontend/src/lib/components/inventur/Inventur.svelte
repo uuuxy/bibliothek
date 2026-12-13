@@ -24,6 +24,8 @@
 	// Der Menüpunkt hängt an inventory_scan. Starten, Abschließen, Verwerfen und die früheren Läufe
 	// verlangen manage_inventory (internal/api/routen_theke.go); ohne das Recht bleibt das Scannen.
 	const darfVerwalten = $derived(hatRecht(authStore.currentUser, 'manage_inventory'));
+	// Was fehlt, endgültig aus dem Katalog zu nehmen lässt sich nicht zurücknehmen: ein eigenes Recht.
+	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_losses'));
 
 	// $state, nicht `let`: Das Feld wird per bind:this gefüllt und unten in einem $effect
 	// gelesen. Es entsteht erst, wenn die Inventur läuft; ohne $state liefe der Effekt nur
@@ -71,7 +73,7 @@
 			onGefunden={async (id) => {
 				void nenneAbholfach(await ablauf.fehlbestandGefunden(id));
 			}}
-			onEndgueltigLoeschen={ablauf.fehlbestandEndgueltigLoeschen}
+			onEndgueltigLoeschen={darfLoeschen ? ablauf.fehlbestandEndgueltigLoeschen : undefined}
 		/>
 	{/if}
 

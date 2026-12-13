@@ -26,21 +26,21 @@ describe('Druck-Center', () => {
 		return screen.queryAllByRole('tab').map((t) => t.textContent?.trim().replace(/\s*\d+$/, ''));
 	};
 
-	it('zeigt mit edit_books nur die fehlenden Etiketten', () => {
-		expect(reiter(['edit_books'])).toEqual(['Fehlende Etiketten']);
+	it('zeigt mit edit_copies nur die fehlenden Etiketten', () => {
+		expect(reiter(['edit_copies'])).toEqual(['Fehlende Etiketten']);
 	});
 
-	it('zeigt die Buch-Etiketten nur mit view_books und edit_books', () => {
-		// Gedruckt wird mit view_books, vermerkt mit edit_books; der Helfer ab Werk hat nur das
+	it('zeigt die Buch-Etiketten nur mit view_books und edit_copies', () => {
+		// Gedruckt wird mit view_books, vermerkt mit edit_copies; der Helfer ab Werk hat nur das
 		// erste und sieht das Druck-Center nicht (menue.test.js).
-		expect(reiter(['view_books', 'edit_books'])).toEqual(['Buch-Etiketten', 'Fehlende Etiketten']);
-		expect(reiter(['view_books'])).toEqual([]);
+		expect(reiter(['view_books', 'edit_copies'])).toEqual(['Buch-Etiketten', 'Fehlende Etiketten']);
+		expect(reiter(['view_books', 'edit_books'])).toEqual([]);
 	});
 
 	// Den Weg in den Druck gibt es nur mit dem Reiter „Buch-Etiketten“ (OFFEN 5.227).
 	it.each([
-		[['edit_books'], false],
-		[['view_books', 'edit_books'], true]
+		[['edit_copies'], false],
+		[['view_books', 'edit_copies'], true]
 	])('mit %j bieten die fehlenden Etiketten den Druck an: %s', async (rechte, druck) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: rechte });
 		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>

@@ -80,7 +80,7 @@ describe('Signaturen', () => {
 
 	// Anlegen gehört zum Buch (POST /api/signaturen, edit_books); wer nur die Listen pflegt, benennt
 	// und löscht, bekommt den Knopf nicht.
-	it('bietet „Signatur anlegen“ nur mit „Medienkatalog bearbeiten“ an', async () => {
+	it('bietet „Signatur anlegen“ nur mit „Titel bearbeiten“ an', async () => {
 		authStore.currentUser = {
 			rolle: 'mitarbeiter',
 			permissions: ['view_books', 'edit_systematik']

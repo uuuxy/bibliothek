@@ -7,7 +7,7 @@
 
      Das Absuchen hat zwei Ausgänge, und beide stehen hier: Ein wiedergefundenes Buch kommt
      über „Gefunden" zurück in Umlauf, ein endgültig fehlendes über den Lösch-Knopf aus dem
-     Katalog.
+     Katalog. Der Knopf steht nur da, wenn `onEndgueltigLoeschen` kommt (Recht delete_losses).
 
      Sortiert kommt die Liste nach Signatur und Titel vom Server, in der Reihenfolge des
      Regals. Der Bericht bleibt stehen, bis er ausdrücklich geschlossen wird, auch über das
@@ -27,7 +27,7 @@
 
 	/** @type {{ eintraege: any[], etikett?: string, onSchliessen: () => void,
 	 *   onGefunden: (exemplarId: string) => Promise<void>,
-	 *   onEndgueltigLoeschen: (exemplarIds: string[]) => Promise<string> }} */
+	 *   onEndgueltigLoeschen?: (exemplarIds: string[]) => Promise<string> }} */
 	let { eintraege, etikett = '', onSchliessen, onGefunden, onEndgueltigLoeschen } = $props();
 
 	let loeschDialogOffen = $state(false);
@@ -61,7 +61,7 @@
 		loeschtGerade = true;
 		const lauf = anfrage.beginne();
 		try {
-			const grund = await onEndgueltigLoeschen(offene.map((e) => e.exemplar_id));
+			const grund = await onEndgueltigLoeschen?.(offene.map((e) => e.exemplar_id));
 			if (grund) return lauf.scheitert(grund, 'Nicht gelöscht', endgueltigLoeschen);
 			if (lauf.nochOffen()) loeschDialogOffen = false;
 		} finally {
@@ -93,7 +93,7 @@
 			</div>
 		</div>
 		<div class="flex items-center gap-2 no-print">
-			{#if offene.length > 0}
+			{#if onEndgueltigLoeschen && offene.length > 0}
 				<Button
 					variant="danger"
 					size="sm"

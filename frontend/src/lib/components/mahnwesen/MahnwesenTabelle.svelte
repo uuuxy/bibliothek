@@ -3,7 +3,7 @@
 	import Tabelle from '../ui/Tabelle.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
-	import { uiStore } from '../../stores/uiStore.svelte.js';
+	import NameZurAkte from './NameZurAkte.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import Button from '../ui/Button.svelte';
@@ -15,11 +15,6 @@
 	// halten einen langsamen Rechner spürbar an. Auswahl, Liste und Druck umfassen alle Treffer.
 	const SCHRITT = 50;
 	let grenze = $state(SCHRITT);
-
-	/** Öffnet das Profil des überfälligen Schülers in der Schülerdatei (zentraler Request). */
-	function zeigeAkte(schuelerId) {
-		uiStore.oeffneAkte(schuelerId);
-	}
 
 	// Derived state for 'Select All' checkbox
 	let alleGewaehlt = $derived(
@@ -93,14 +88,12 @@
 							</td>
 							<td>
 								<div class="flex items-center gap-1.5">
-									<button
-										type="button"
-										onclick={() => zeigeAkte(schueler.schueler_id)}
-										class="text-on-surface text-left hover:underline cursor-pointer rounded text-body-medium-emphasized"
-										aria-label="Profil von {schueler.name} anzeigen"
-									>
-										{schueler.name}
-									</button>
+									<NameZurAkte
+										id={schueler.schueler_id}
+										name={schueler.name}
+										etikett="Profil von {schueler.name} anzeigen"
+										rolle="text-body-medium-emphasized"
+									/>
 									{#if !schueler.eltern_email}
 										<!-- Durchgestrichener Umschlag statt Dauer-Label: Der bloße Umschlag heißt überall sonst
 										     „E-Mail“ (M3 Icons: „Icon meaning should always be unambiguous“). role="img", weil

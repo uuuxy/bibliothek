@@ -1,6 +1,6 @@
 # Mahnwesen | mahnwesen | notifications
 > Wer Bücher zu spät hat und wer Geld schuldet
-## Wer ist überfällig? | Mahnwesen | view_students
+## Wer ist überfällig? | Mahnwesen | view_dunning
 ~ Mahnung, überfällig, zu spät, Mahnliste
 @ karte mahnliste
 - Alle: Jeder mit überfälligen Büchern.
@@ -9,20 +9,20 @@
 - Schadensersatz: Wer Geld schuldet.
 - Schüler oder Klasse suchen: Name, Klasse oder Ausweis.
 - Nach Klasse filtern: Zeigt nur eine Klasse.
-- Name: Ein Klick öffnet die Akte.
+- Name: Ein Klick öffnet die Akte. {view_students}
 - Aktualisieren: Lädt die Liste neu.
 * „Keine Eltern-E-Mail hinterlegt“ steht als Symbol an der Zeile.
 * Von selbst mahnt das Programm niemanden. Es druckt und verschickt nur, was du auslöst.
-## Mahnliste drucken | Mahnwesen › Liste drucken | view_students
+## Mahnliste drucken | Mahnwesen › Liste drucken | view_dunning
 ~ Liste, Ausdruck
 > Druckt, was Reiter, Filter und Suche gerade zeigen. Zählt nicht als Mahnung.
-## Mahnbriefe drucken | Mahnwesen › Kästchen › Mahnbriefe drucken | view_students+send_dunning
+## Mahnbriefe drucken | Mahnwesen › Kästchen › Mahnbriefe drucken | view_dunning+send_dunning
 ~ Brief an die Eltern, Mahnschreiben
 @ klick mahnbriefe
 1. Setz die Kästchen an den Kindern.
 2. Klick auf „Mahnbriefe drucken“.
 * Der Druck zählt als Mahnung, höchstens einmal am Tag je Buch. Wer 18 ist, bekommt den Brief selbst.
-## Alle anmahnen (Mail an Klassenleitungen) | Mahnwesen › Alle anmahnen | view_students+send_dunning
+## Alle anmahnen (Mail an Klassenleitungen) | Mahnwesen › Alle anmahnen | view_dunning+send_dunning
 ~ Mahnlauf, Sammelmahnung, Klassenlehrer, E-Mail
 @ klick anmahnen
 1. Klick auf „Alle anmahnen“.
@@ -33,16 +33,16 @@
 * Ist die Liste nach einer Klasse gefiltert, ist im Fenster nur sie angehakt.
 ! Es läuft bereits ein Mahnlauf: Wart, bis der andere fertig ist.
 ! Mahnwesen blockiert: An diesem Rechner warten noch Buchungen. Ist das Netz wieder da, ist es von selbst frei.
-## Schadensersatz | Mahnwesen › Schadensersatz | view_students
+## Schadensersatz | Mahnwesen › Schadensersatz | view_dunning
 ~ Forderung, Bescheid, Ersatz, Verlust
 > Jeder Fall mit Nummer, Betrag, Frist, Stand und nächstem Schritt. Der Reiter zeigt, was als Nächstes zu tun ist.
 @ karte schadensliste
-- Bescheid erstellen: Der Brief fehlt noch. {manage_claims}
+- Bescheid erstellen: Der Brief fehlt noch. {issue_notices}
 - Nachdruck: Druckt denselben Brief noch einmal. „Angaben getilgt“ heißt, der Name ist nach der Frist gelöscht.
-- Übergeben: Die Frist ist abgelaufen, der Fall geht an die Aufsicht. {manage_claims}
+- Übergeben: Die Frist ist abgelaufen, der Fall geht an die Aufsicht. {issue_notices}
 * „Liste drucken“ und „Alle anmahnen“ gibt es in diesem Reiter nicht: Beide gehören zur Mahnliste.
 ! Kein Bescheid des Landes: Bücher der Schülerbücherei und Geräte bekommen keinen. Bezahlt wird in der Akte.
-## Schadensersatz-Bescheid erstellen | Mahnwesen › Kästchen › Bescheid erstellen | view_students+manage_claims
+## Schadensersatz-Bescheid erstellen | Mahnwesen › Kästchen › Bescheid erstellen | view_dunning+issue_notices
 ~ Bescheid, Brief, Rechnung an Eltern
 @ klick bescheid
 1. Wähl genau einen Schüler und klick auf „Bescheid erstellen“.

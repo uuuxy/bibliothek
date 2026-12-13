@@ -37,7 +37,7 @@
 = Bestellbedarf-Warnung: Meldet Schulbücher, die nicht reichen.
 = Preise erfassen: Aus heißt, es werden Exemplare gezählt statt Euro.
 = Bestätigungs-Link gültig: Wie viele Tage der Händler bestätigen kann.
-## Lieferanten | Einstellungen › Lieferanten | view_orders+create_orders
+## Lieferanten | Einstellungen › Lieferanten | view_orders+manage_suppliers
 ~ Händler, Buchhandlung, Kundennummer
 @ karte elieferanten
 = Name, E-Mail: Der Händler und wohin die Bestellung geht.
@@ -73,26 +73,25 @@
 = Alarm-Empfänger: Wer Fehler gemeldet bekommt.
 = Auch Warnungen mailen: Nicht nur Fehler.
 - Öffentliche Seiten: Die Adressen von Katalog und Monitor. „Adresse kopieren“ legt sie in die Zwischenablage. Die Seiten zeigen keine Personendaten.
-## Mail | Einstellungen › Mail | manage_settings
+## Mail | Einstellungen › Mail | manage_settings|edit_mail_templates
 ~ E-Mail, SMTP, Vorlage, Absender
 @ karte email
-= SMTP Host, SMTP Port, Benutzername, Absender-E-Mail, Passwort: Der „Postausgang (SMTP)“. „Postausgang speichern“ merkt ihn sich.
-= Zweiter Absender: Die angehakten Mails gehen über ihn: Mein Portal, Mahnlisten, Abgänger-Auszüge, Bestellmails.
-= Test-Empfänger: Unter „Verbindung testen“. „Test-E-Mail senden“ prüft die Verbindung.
-= Webmail-Adresse: „Adressen aus dem Webmail“ trägt Konten die Adresse der Schule ein. „Probelauf“ zeigt es vorher, „Jetzt abgleichen“ tut es, „Zugang speichern“ merkt sich den Zugang.
-- Mail-Vorlagen: Betreff und Text-Inhalt von Mahnbrief und Bestellmail. „Vorlage speichern“. Darunter steht, was geht: „Erlaubte Platzhalter“ und „Ohne Wirkung“.
-* Ist der Zugang zum Webmail eingetragen, gleicht das Programm die Adressen am Ersten jedes Monats von selbst ab. Eine vorhandene Adresse ändert der Abgleich nie.
+= SMTP Host, SMTP Port, Benutzername, Absender-E-Mail, Passwort: Der „Postausgang (SMTP)“. „Postausgang speichern“ merkt ihn sich. {manage_settings}
+= Zweiter Absender: Die angehakten Mails gehen über ihn: Mein Portal, Mahnlisten, Abgänger-Auszüge, Bestellmails. {manage_settings}
+= Test-Empfänger: Unter „Verbindung testen“. „Test-E-Mail senden“ prüft die Verbindung. {manage_settings}
+= Webmail-Adresse: „Adressen aus dem Webmail“ trägt Konten die Adresse der Schule ein. „Probelauf“ zeigt es vorher, „Jetzt abgleichen“ tut es, „Zugang speichern“ merkt sich den Zugang. Dann gleicht das Programm die Adressen am Ersten jedes Monats von selbst ab. Eine vorhandene Adresse ändert der Abgleich nie. {manage_settings}
+- Mail-Vorlagen: Betreff und Text-Inhalt von Mahnbrief und Bestellmail. „Vorlage speichern“. Darunter steht, was geht: „Erlaubte Platzhalter“ und „Ohne Wirkung“. {edit_mail_templates}
 ## LMF-Aktionen | Einstellungen › LMF-Aktionen | edit_lmf_plan
 ~ alle verlängern, Klasse verlängern
 @ klick lmfaktion
 1. Unter „LMF-Verlängerung für eine Klasse“: Wähl die Klasse und trag „Neues Rückgabedatum“ ein.
 2. Klick auf „Ausleihen der Klasse verlängern“ und bestätige.
-## Datenverwaltung | Einstellungen › Datenverwaltung | import_export_books|manage_settings
+## Datenverwaltung | Einstellungen › Datenverwaltung | import_export_books|export_books|import_altsoftware
 ~ Import, Export, Altsoftware, Excel, CSV, Sicherung
 @ karte edaten
-- Übernahme aus Altsoftware: Einmal, in ein leeres Programm. Die Option erscheint nur, solange kein Buch, kein Schüler und keine Ausleihe im Programm steht, auch kein gelöschter Leser im Papierkorb. Konten stören nicht. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. Der Probelauf schreibt nichts. „Protokoll ansehen“ zeigt das Ergebnis. {manage_settings}
+- Übernahme aus Altsoftware: Einmal, in ein leeres Programm. Die Option erscheint nur, solange kein Buch, kein Schüler und keine Ausleihe im Programm steht, auch kein gelöschter Leser im Papierkorb. Konten stören nicht. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. Der Probelauf schreibt nichts. „Protokoll ansehen“ zeigt das Ergebnis. {import_altsoftware}
 - Listenimport nach ISBN und Stückzahl: Legt aus einer Tabelle Titel und Exemplare an. Spalten sind ISBN, Titel, Autor, Fach, Klasse und Bestand; Pflicht ist nur die ISBN. Ohne Kopfzeile erkennt das Programm die Spalten am Inhalt. Je Zeile entsteht ein Titel mit so vielen Exemplaren, wie im Bestand steht, jedes mit einer neuen B-Nummer; ihre Etiketten stehen danach im Druck-Center unter „Fehlende Etiketten“. „CSV- oder Excel-Datei auswählen …“, dann „Liste importieren“. {import_export_books}
-- Katalog als CSV herunterladen: Eine Zeile je Exemplar. {import_export_books}
+- Katalog als CSV herunterladen: Eine Zeile je Exemplar. {export_books}
 - Offline-Sicherungen einspielen: Immer, wenn ein Rechner der Theke ohne Netz eine Sicherung gespeichert hat; das Programm merkt es nicht selbst. „Sicherungsdateien auswählen“, mehrere auf einmal. Zweimal schadet nicht. {perform_actions}
 ## LUSD & Versetzung | Einstellungen › LUSD & Versetzung | import_students|promote_students|manage_school_settings
 ~ Schülerdaten, Import, Versetzung, neues Schuljahr, Ferien
@@ -109,13 +108,13 @@
 ## Sicherung | Einstellungen › Sicherung | manage_settings
 ~ Backup, Datensicherung
 = Jede Nacht selbst sichern: Einschalten, wenn der Server der Schule nicht selbst gesichert wird.
-! Noch kein Backup vorhanden, Seit … kein Backup: Der Hinweis steht oben auf jeder Seite. Klick auf „Betriebsbereitschaft öffnen“. Dort steht, was zu tun ist.
 * Ist sie an, prüft das Programm jeden Sonntag, ob sich die Sicherung wieder einspielen lässt.
-## Betriebsbereitschaft | Einstellungen › Betriebsbereitschaft | manage_settings
+## Betriebsbereitschaft | Einstellungen › Betriebsbereitschaft | view_system_status
 ~ Prüfung, was fehlt, Selbstprüfung
 > Was eingerichtet, aber nicht in Betrieb ist, mit Abhilfe.
 - Neu prüfen: Prüft noch einmal.
-## Fehler im Log | Einstellungen › Fehler im Log | manage_settings
+! Noch kein Backup vorhanden, Seit … kein Backup: Der Hinweis steht oben auf jeder Seite. Klick auf „Betriebsbereitschaft öffnen“. Dort steht, was zu tun ist.
+## Fehler im Log | Einstellungen › Fehler im Log | view_system_status
 ~ Fehlermeldung, Absturz
 > Was in den letzten 24 Stunden schiefgegangen ist, mit Ursache.
 - Aktualisieren: Lädt die Liste neu.

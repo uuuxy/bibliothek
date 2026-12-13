@@ -44,6 +44,6 @@ func (s *Server) registriereThekenUndInventurRouten(mux *http.ServeMux, leserAbf
 	mux.Handle("POST /api/inventur/abort", s.verlangeRecht("manage_inventory")(s.inventurlauf().InventurVerwerfen()))
 	// Handlungsspielraum für den Fehlbestandsbericht: wiedergefunden oder endgültig weg.
 	mux.Handle("POST /api/buecher/exemplare/{id}/gefunden", s.verlangeRecht("manage_inventory")(s.inventurlauf().FundMelden()))
-	mux.Handle("POST /api/buecher/exemplare/verlust-endgueltig-loeschen", s.verlangeRecht("manage_inventory")(s.inventurlauf().VerlusteEndgueltigLoeschen()))
+	mux.Handle("POST /api/buecher/exemplare/verlust-endgueltig-loeschen", s.verlangeRecht("delete_losses")(s.inventurlauf().VerlusteEndgueltigLoeschen()))
 
 }

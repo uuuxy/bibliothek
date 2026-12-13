@@ -64,6 +64,33 @@ describe('Inventur nach Rechten', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Fortsetzen' }));
 		expect(screen.getByRole('button', { name: 'Inventur abschließen' })).toBeTruthy();
 	});
+
+	// Das Löschen nimmt niemand zurück; den Bericht lesen und Gefundenes zurückbuchen geht ohne.
+	it.each([
+		[['inventory_scan', 'manage_inventory'], false],
+		[['inventory_scan', 'manage_inventory', 'delete_losses'], true]
+	])('mit %j steht im Fehlbestand „endgültig löschen“: %s', async (rechte, da) => {
+		const fehlt = { exemplar_id: 'e1', barcode_id: 'B-1', signatur: 'Kri', titel: 'Momo' };
+		/** @type {Record<string, any>} */
+		const antworten = {
+			'/api/inventur/abgeschlossen': { laeufe: [{ session_id: 's0', label: 'Alles', fehlend: 1 }] },
+			'/api/inventur/fehlbestand?session_id=s0': [fehlt]
+		};
+		vi.mocked(apiFetch).mockImplementation(
+			async (pfad) =>
+				/** @type {any} */ ({
+					ok: true,
+					status: 200,
+					json: async () => antworten[String(pfad)] ?? []
+				})
+		);
+		melde(rechte);
+		const screen = render(Inventur);
+
+		await fireEvent.click(await screen.findByRole('button', { name: 'Fehlbestand' }));
+		expect(await screen.findByText('Momo')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: '1 endgültig löschen' }) !== null).toBe(da);
+	});
 });
 
 // Läuft eine Inventur, steht sie oben mit „Fortsetzen“; „Inventur starten“ folgt als Nebenknopf.

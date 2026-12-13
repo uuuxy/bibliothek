@@ -298,7 +298,7 @@ func TestRechteVererbung_Erledigen(t *testing.T) {
 		t.Fatalf("SchreibeRechteVorgabe (Update): %v", err)
 	}
 	if allowed("LEITUNG") {
-		t.Error("LEITUNG hatte create_orders nicht und darf nach dem Update Klassensätze und Meldungen erledigen")
+		t.Error("LEITUNG hatte create_orders nicht und darf nach dem Update Klassensätze bereitstellen")
 	}
 	if !allowed("HELFER") {
 		t.Error("HELFER hatte create_orders und verliert nach dem Update das Erledigen")

@@ -32,7 +32,8 @@ async function seiteMit(permissions) {
 	return screen;
 }
 
-// Der Server nimmt Anlegen, Cover und Zuordnen nur mit edit_books an, Löschen nur mit delete_books.
+// Der Server nimmt Anlegen und Cover nur mit edit_books an, Zuordnen nur mit edit_class_sets, Löschen
+// nur mit delete_books.
 // Die Liste liest jeder mit view_books, ab Werk auch der Helfer: Ihm standen alle vier Knöpfe da,
 // und jeder Klick endete mit „Keine Berechtigung für diese Aktion“.
 describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
@@ -61,13 +62,10 @@ describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
 	it.each([
 		[['view_books'], [], []],
 		[['view_books', 'delete_books'], [], ['Löschen']],
+		[['view_books', 'edit_class_sets'], [], ['Zum Klassensatz hinzufügen']],
+		[['view_books', 'edit_books'], ['Titel anlegen', 'Cover herunterladen'], []],
 		[
-			['view_books', 'edit_books'],
-			['Titel anlegen', 'Cover herunterladen'],
-			['Zum Klassensatz hinzufügen']
-		],
-		[
-			['view_books', 'edit_books', 'delete_books'],
+			['view_books', 'edit_books', 'edit_class_sets', 'delete_books'],
 			['Titel anlegen', 'Cover herunterladen'],
 			['Zum Klassensatz hinzufügen', 'Löschen']
 		]
@@ -106,5 +104,26 @@ describe('TitelVerwaltung: was jemand ohne das Recht sieht', () => {
 
 		expect(await screen.findByText('Titel bearbeiten')).toBeTruthy();
 		expect(uiStore.activeTab).toBe('media_catalog');
+	});
+
+	// Je Knopf der Maske ein Recht. Wer Titel bearbeitet, druckt, ordnet zu, führt zusammen und
+	// löscht damit noch nicht.
+	it.each([
+		[null, []],
+		['edit_copies', ['Etiketten drucken']],
+		['edit_class_sets', ['Zum Klassensatz hinzufügen']],
+		['merge_books', ['Zusammenführen']],
+		['delete_books', ['Titel löschen']]
+	])('in der Maske steht mit edit_books und %s nur: %j', async (recht, erwartet) => {
+		const screen = await seiteMit(['view_books', 'edit_books', ...(recht ? [recht] : [])]);
+		await fireEvent.click(screen.getByRole('button', { name: 'Mathe 9' }));
+		await screen.findByText('Titel bearbeiten');
+		const alle = [
+			'Etiketten drucken',
+			'Zum Klassensatz hinzufügen',
+			'Zusammenführen',
+			'Titel löschen'
+		];
+		expect(alle.filter((name) => screen.queryByRole('button', { name }))).toEqual(erwartet);
 	});
 });

@@ -39,7 +39,7 @@ func (o *sperrOmnibox) VerarbeiteEingabe(context.Context, service.OmniboxEingabe
 // es geliefert, und liefert b.
 func helferOhneRechte(b *tuer.Basis) *tuer.Basis {
 	b.Rechte.MerkeFuerTest("helfer", "view_students", false)
-	b.Rechte.MerkeFuerTest("helfer", "lock_students", false)
+	b.Rechte.MerkeFuerTest("helfer", "override_warnings", false)
 	return b
 }
 

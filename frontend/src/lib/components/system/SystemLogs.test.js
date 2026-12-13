@@ -8,6 +8,7 @@ vi.mock('../../apiFetch.js', async (original) => ({
 	apiGet: vi.fn(async () => [])
 }));
 
+import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import SystemLogs from './SystemLogs.svelte';
 
@@ -24,10 +25,25 @@ describe('System-Logs: Das Recht des offenen Reiters fällt weg', () => {
 
 		authStore.currentUser = /** @type {any} */ ({
 			rolle: 'mitarbeiter',
-			permissions: ['view_logs']
+			permissions: ['audit_logs']
 		});
 		await tick();
 		expect(screen.queryByRole('tab', { name })).toBeNull();
 		expect(screen.getByRole('tab', { name: 'Allgemeines Logbuch' }).ariaSelected).toBe('true');
+	});
+
+	// Ohne audit_logs beginnt die Seite mit dem ersten Reiter, der dasteht, und fragt das Logbuch
+	// nicht ab: Der Server lehnte es ab.
+	it.each([
+		['view_admin_log', 'Verwaltungsprotokoll'],
+		['audit_details', 'Theken-Auskunft']
+	])('%s allein zeigt nur „%s“', async (recht, name) => {
+		vi.mocked(apiFetch).mockClear();
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: [recht] });
+		render(SystemLogs);
+		await tick();
+		expect(screen.getAllByRole('tab').map((r) => r.textContent?.trim())).toEqual([name]);
+		expect(screen.getByRole('tab', { name }).ariaSelected).toBe('true');
+		expect(vi.mocked(apiFetch).mock.calls.map(([pfad]) => pfad)).not.toContain('/api/audit');
 	});
 });

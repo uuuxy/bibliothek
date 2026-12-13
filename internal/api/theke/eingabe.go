@@ -223,17 +223,16 @@ func (t *Tueren) verarbeiteEingabe(w http.ResponseWriter, r *http.Request, omnib
 		return
 	}
 
-	// Einen Hinweis übergehen ist ein Verwaltungsakt, kein Theken-Vorgang: override_block wirkt
-	// nur mit lock_students, demselben Recht, das auch das Sperren und Entsperren erlaubt. Wer
-	// das Feld ohne das Recht setzt, wird behandelt, als hätte er es nicht gesetzt. Übergangen
-	// werden am Buch wie am Gerät nur die Hinweise (offene Forderung, Überfällig-Automatik),
-	// keine Sperre am Leser.
+	// Einen Hinweis übergehen gehört nicht von selbst zur Theke: override_block wirkt nur mit
+	// override_warnings. Wer das Feld ohne das Recht setzt, wird behandelt, als hätte er es nicht
+	// gesetzt. Übergangen werden am Buch wie am Gerät nur die Hinweise (offene Forderung,
+	// Überfällig-Automatik), keine Sperre am Leser; die hebt lock_students auf.
 	ergebnis, err := omnibox.VerarbeiteEingabe(ctx, service.OmniboxEingabe{
 		Text:                 req.Text,
 		AktiverLeserID:       req.AktiverLeserID,
 		ChecklisteBestaetigt: req.ChecklisteBestaetigt,
 		BearbeiterID:         claims.KontoID,
-		SperreUebergehen:     req.SperreUebergehen && t.HatRecht(r, "lock_students"),
+		SperreUebergehen:     req.SperreUebergehen && t.HatRecht(r, "override_warnings"),
 	})
 
 	if err != nil {

@@ -29,7 +29,7 @@ describe('Systematik & Schlagworte', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		beginneSystematikVorn();
-		meldeAn(['view_books', 'edit_systematik']);
+		meldeAn(['view_books', 'edit_systematik', 'edit_keywords']);
 	});
 	afterEach(() => {
 		beginneSystematikVorn();
@@ -74,7 +74,7 @@ describe('Systematik & Schlagworte', () => {
 	// Der Server liest Fächer und die Bücher einer Signatur nur mit view_books; ohne das Recht ernteten
 	// ihre Reiter 403 (frontend/e2e/rundgang-rechte.spec.js).
 	describe('ohne view_books', () => {
-		beforeEach(() => meldeAn(['edit_systematik']));
+		beforeEach(() => meldeAn(['edit_systematik', 'edit_keywords']));
 
 		it('steht nur „Schlagworte“ da, und die beiden anderen laden nicht', async () => {
 			render(Systematik);
@@ -92,5 +92,23 @@ describe('Systematik & Schlagworte', () => {
 			expect(gewaehlt()).toEqual(['Schlagworte']);
 			expect(appState.systematikReiter).toBe('faecher');
 		});
+	});
+
+	// Signaturen ordnen die Regale, Schlagworte dienen der Suche: zwei Aufgaben, zwei Rechte.
+	it('zeigt ohne edit_keywords nur Signaturen und Fächer', () => {
+		meldeAn(['view_books', 'edit_systematik']);
+		render(Systematik);
+		expect(screen.getAllByRole('tab').map((r) => r.textContent?.trim())).toEqual([
+			'Signaturen',
+			'Fächer'
+		]);
+	});
+
+	it('nennt das fehlende Recht, wenn die Pflege ohne den Medienkatalog erlaubt ist', () => {
+		meldeAn(['edit_systematik']);
+		render(Systematik);
+		expect(screen.queryByRole('tablist')).toBeNull();
+		expect(screen.getByText(/brauchen zusätzlich das Recht „Medienkatalog anzeigen“/)).toBeTruthy();
+		expect(apiGet).not.toHaveBeenCalled();
 	});
 });

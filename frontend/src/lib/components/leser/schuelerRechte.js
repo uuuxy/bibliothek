@@ -8,7 +8,7 @@ import { hatRecht } from '../../menue.js';
 
 /**
  * @param {any} user  authStore.currentUser
- * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, sperren: boolean, schadenMelden: boolean, forderungen: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
+ * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, sperren: boolean, hinweisUebergehen: boolean, schadenMelden: boolean, forderungen: boolean, bescheidErstellen: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
  */
 export function schuelerRechte(user) {
 	return {
@@ -18,13 +18,16 @@ export function schuelerRechte(user) {
 		anlegen: hatRecht(user, 'create_students'),
 		// Stammdaten und Abgangsjahr (PATCH /api/schueler/{id})
 		bearbeiten: hatRecht(user, 'edit_students'),
-		// Sperren und Aufheben (PATCH /api/admin/students/{id}/lock), an der Theke auch das
-		// einmalige Übergehen eines Hinweises (override_block)
+		// Sperren und Aufheben (PATCH /api/admin/students/{id}/lock)
 		sperren: hatRecht(user, 'lock_students'),
+		// Einen Hinweis an der Theke einmalig übergehen (override_block beim Scan)
+		hinweisUebergehen: hatRecht(user, 'override_warnings'),
 		// Verlust oder Schaden melden (POST /api/damage/report, GET …/ersatzwert-vorschlag)
 		schadenMelden: hatRecht(user, 'report_damage'),
 		// Forderungen als bezahlt buchen oder stornieren (POST /api/schadensfaelle/{id}/…)
 		forderungen: hatRecht(user, 'manage_claims'),
+		// Einen Bescheid über den Schaden erstellen (POST /api/schueler/{id}/bescheide)
+		bescheidErstellen: hatRecht(user, 'issue_notices'),
 		// Papierkorb: DELETE /api/schueler/{id}, GET …/deleted, POST …/restore
 		loeschen: hatRecht(user, 'delete_students'),
 		// Hängt am Leser ein Zugang (`hat_zugang`), verlangt das Löschen zusätzlich manage_users:

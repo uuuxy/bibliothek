@@ -61,12 +61,12 @@ describe('Buchakte: markierte Exemplare löschen', () => {
 		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
 	});
 
-	// delete_books ist ein eigenes Recht: Wer nur löschen darf, löscht Markiertes gemeinsam, sieht
-	// aber Standort und Eigentum nicht, deren Türen edit_books verlangen.
-	it('lässt ohne edit_books markieren und gemeinsam löschen', async () => {
+	// delete_copies ist ein eigenes Recht: Wer nur löschen darf, löscht Markiertes gemeinsam, sieht
+	// aber Standort und Eigentum nicht, deren Türen edit_copies verlangen.
+	it('lässt ohne edit_copies markieren und gemeinsam löschen', async () => {
 		authStore.currentUser = /** @type {any} */ ({
 			rolle: 'mitarbeiter',
-			permissions: ['view_books', 'delete_books']
+			permissions: ['view_books', 'delete_copies']
 		});
 		const exemplare = [{ id: 'e1', barcode_id: 'B-1', ist_verfuegbar: true, im_bestand: true }];
 		const screen = render(BuchakteExemplare, {

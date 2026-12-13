@@ -21,9 +21,8 @@
 	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
 	import { BESTELLWESEN_REITER } from './bestellwesenReiter.js';
 
-	// Die Seite geht mit view_orders oder handle_requests auf (bestellwesenReiter.js). Suchen,
-	// Warenkorb und Absenden laufen über Türen mit create_orders; wer nur ansehen darf, sieht den
-	// Bestellbedarf.
+	// Die Seite geht mit jedem Recht ihrer Reiter auf (bestellwesenReiter.js). Suchen, Warenkorb und
+	// Absenden laufen über Türen mit create_orders; wer nur ansehen darf, sieht den Bestellbedarf.
 	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
 	// Wer den Reiter „Buch-Etiketten“ nicht öffnen darf, landete mit dem Druck auf einer anderen Seite.
 	const darfEtiketten = $derived(
@@ -65,9 +64,9 @@
 		await bestellStore.loadIncomingShipments();
 		bestellStore.loadRecommendations();
 		// Zaehlt das Badge am Druck-Center neu: Frisch eingebuchte Exemplare tragen noch
-		// kein Etikett, die Arbeit ist also gerade dorthin gewandert. Die Zahl verlangt edit_books
+		// kein Etikett, die Arbeit ist also gerade dorthin gewandert. Die Zahl verlangt edit_copies
 		// wie in hintergrundAbrufe; wer nur einbucht, bekaeme eine Ablehnung.
-		if (hatRecht(authStore.currentUser, 'edit_books')) uiStore.fetchOffeneEtiketten();
+		if (hatRecht(authStore.currentUser, 'edit_copies')) uiStore.fetchOffeneEtiketten();
 
 		// Der stehende Streifen ist weg, die ÜBERGABE aber nicht: Wer gerade eingebucht hat,
 		// soll genau DIESE Exemplare drucken koennen — nicht sie zwischen tausenden offenen

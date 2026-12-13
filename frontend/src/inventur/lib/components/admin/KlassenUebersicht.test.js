@@ -24,11 +24,11 @@ vi.mock('../../../../lib/stores/bestaetigung.svelte.js', async (importOriginal) 
 // Die Seite steht jedem mit view_books offen, auch den Bibliotheks-Helfern:
 //
 //   1. Der Menüpunkt hängt an view_books        (menue.js)
-//   2. Gelesen wird über /api/class-books       (view_books, nicht edit_books)
+//   2. Gelesen wird über /api/class-books       (view_books, nicht edit_class_sets)
 //
 // Wer nicht pflegen darf, sieht deshalb keine Verwaltungsknöpfe — sie liefen ins 403.
 //
-// Kein E2E-Test: Im lokalen Stack trägt jede Rolle edit_books, ein Benutzer ohne das
+// Kein E2E-Test: Im lokalen Stack trägt jede Rolle edit_class_sets, ein Benutzer ohne das
 // Recht müsste erst role_permissions umschreiben — also genau die Konfiguration, die
 // ein E2E-Teardown schon einmal mitgenommen hat.
 
@@ -84,8 +84,8 @@ describe('KlassenUebersicht', () => {
 		expect(gescheitert.queryByText('Keine Klasse gefunden')).toBeNull();
 	});
 
-	it('zeigt ohne edit_books die Klassensätze, aber keine Verwaltungsknöpfe', async () => {
-		alsBenutzerMit(['view_books']);
+	it('zeigt ohne edit_class_sets die Klassensätze, aber keine Verwaltungsknöpfe', async () => {
+		alsBenutzerMit(['view_books', 'edit_books']);
 		const screen = render(KlassenUebersicht);
 
 		// Die Liste selbst muss da sein — sonst prüft der Test nur eine kaputte Seite.
@@ -97,8 +97,8 @@ describe('KlassenUebersicht', () => {
 		expect(screen.queryByRole('button', { name: 'Buchliste löschen' })).toBeNull();
 	});
 
-	it('zeigt die Verwaltungsknöpfe mit edit_books', async () => {
-		alsBenutzerMit(['view_books', 'edit_books']);
+	it('zeigt die Verwaltungsknöpfe mit edit_class_sets', async () => {
+		alsBenutzerMit(['view_books', 'edit_class_sets']);
 		const screen = render(KlassenUebersicht);
 
 		await screen.findByText('09z1');
@@ -110,7 +110,7 @@ describe('KlassenUebersicht', () => {
 
 	// Nach dem Löschen steht das Ergebnis in einer Zeile, wie bei Fächern und Signaturen.
 	it('meldet nach „Buchliste löschen", welche Liste gelöscht ist', async () => {
-		alsBenutzerMit(['view_books', 'edit_books']);
+		alsBenutzerMit(['view_books', 'edit_class_sets']);
 		const screen = render(KlassenUebersicht);
 		await screen.findByText('09z1');
 		vi.mocked(melde).mockClear();
@@ -125,7 +125,7 @@ describe('KlassenUebersicht', () => {
 	// „Abbrechen“ ist auch während des Speicherns frei. Die Antwort der ersten Klasse trifft dann
 	// auf das Fenster der zweiten; schlösse sie es, wäre deren Auswahl weg.
 	it('lässt „Bücher verwalten" der nächsten Klasse offen, wenn die Antwort der vorigen kommt', async () => {
-		alsBenutzerMit(['view_books', 'edit_books']);
+		alsBenutzerMit(['view_books', 'edit_class_sets']);
 		vi.mocked(apiFetch).mockImplementation(async (adresse) =>
 			serverAntwort(200, String(adresse).startsWith('/api/class-books?') ? GRUPPEN : [])
 		);
@@ -178,7 +178,7 @@ describe('KlassenUebersicht', () => {
 	});
 
 	it('nennt beim Löschen den Grund, den der Server angibt', async () => {
-		alsBenutzerMit(['view_books', 'edit_books']);
+		alsBenutzerMit(['view_books', 'edit_class_sets']);
 		const screen = render(KlassenUebersicht);
 		await screen.findByText('09z1');
 		vi.mocked(apiFetch).mockResolvedValueOnce(

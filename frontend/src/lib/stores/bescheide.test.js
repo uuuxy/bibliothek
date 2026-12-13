@@ -76,7 +76,7 @@ describe('bescheideStore', () => {
 	});
 	const LEER = { liste: 0, ausstehend: 0, geladen: false };
 
-	// Wird das Recht view_students während der Sitzung entzogen, nennen die alten Listen weiter Namen.
+	// Wird das Recht view_dunning während der Sitzung entzogen, nennen die alten Listen weiter Namen.
 	it('ohne Recht gehen auch die alten Listen', async () => {
 		apiGetMock.mockImplementation(zweiListen);
 		await bescheideStore.lade();

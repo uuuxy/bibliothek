@@ -259,13 +259,13 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 	});
 });
 
-// Die Tür verlangt handle_requests, nicht „Bestellungen verwalten“: Ohne das Recht lehnte sie das
+// Die Tür verlangt handle_requests, nicht „Meldungen erledigen“: Ohne das Recht lehnte sie das
 // Bereitstellen mit 403 ab, und der Knopf steht nicht da; mit ihm steht er da, auch ohne bestellen zu
 // dürfen.
 describe('KlassensatzReservierungen: Recht zum Erledigen', () => {
 	it.each([
 		[['view_orders'], false],
-		[['view_orders', 'create_orders'], false],
+		[['view_orders', 'create_orders', 'handle_reports'], false],
 		[['view_orders', 'handle_requests'], true]
 	])('mit %j steht „Bereitstellen“ da: %s', async (permissions, da) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });

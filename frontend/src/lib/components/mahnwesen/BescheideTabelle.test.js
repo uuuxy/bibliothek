@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 
-vi.mock('../../apiFetch.js', () => ({ apiGet: vi.fn(), apiPost: vi.fn() }));
+vi.mock('../../apiFetch.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	apiGet: vi.fn(),
+	apiPost: vi.fn()
+}));
 
 import { tick } from 'svelte';
 import { bescheideStore } from '../../stores/bescheide.svelte.js';

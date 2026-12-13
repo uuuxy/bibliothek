@@ -130,9 +130,9 @@
 2. Soll der Leser das Buch bekommen, klick auf „Sperre aufheben“. Sonst auf „Abbrechen“.
 3. Unten steht: „… ausgeliehen an …“.
 - Sperre aufheben: Steht da, wenn der Leser von Hand gesperrt ist. Die Sperre ist danach ganz weg. {lock_students}
-- Einmalig ignorieren: Steht da bei einer offenen Forderung oder überfälligen Büchern. Es gilt nur für dieses Buch, beim nächsten fragt das Fenster wieder. {lock_students} [bild fenster-forderung]
+- Einmalig ignorieren: Steht da bei einer offenen Forderung oder überfälligen Büchern. Es gilt nur für dieses Buch, beim nächsten fragt das Fenster wieder. {override_warnings} [bild fenster-forderung]
 - Abbrechen: Es wird nichts ausgeliehen.
-! Du siehst nur „Abbrechen“: Dir fehlt das Recht „Ausleihsperre setzen und aufheben“. Frag die Bibliotheksleitung. [bild fenster-helfer]
+! Du siehst nur „Abbrechen“: Bei einer Sperre von Hand fehlt dir das Recht „Ausleihsperre setzen und aufheben“, sonst das Recht „Hinweise an der Theke übergehen“. Frag die Bibliotheksleitung. [bild fenster-helfer]
 * Zurückgeben geht immer. Ein Schulbuch geht trotz offener Forderung hinaus, nur eine Sperre von Hand hält es an.
 * Überfällige Bücher sperren von selbst. Ab wie vielen Büchern und nach wie vielen Tagen, steht unter Einstellungen › Mahnwesen. Sind sie zurück, ist die Sperre weg.
 ## Die Warnzeilen bei Schulbüchern | Ausleihe | perform_actions

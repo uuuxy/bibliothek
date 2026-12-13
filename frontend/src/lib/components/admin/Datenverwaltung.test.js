@@ -39,7 +39,7 @@ const uebernahme = (screen) => screen.queryByRole('heading', { name: 'Übernahme
 
 beforeEach(() => {
 	vi.useFakeTimers();
-	melde(['import_export_books', 'manage_inventory', 'manage_settings']);
+	melde(['import_export_books', 'manage_inventory', 'import_altsoftware']);
 	vi.mocked(apiFetch).mockReset();
 });
 
@@ -79,7 +79,7 @@ describe('Datenverwaltung: Die Übernahme aus Altsoftware steht nur da, solange 
 		expect(screen.getByText(nurTabelle)).toBeTruthy();
 	});
 
-	it('fragt ohne das Recht der Einrichtung nicht und zeigt sie nicht', async () => {
+	it('fragt ohne das Recht der Übernahme nicht und zeigt sie nicht', async () => {
 		melde(['import_export_books', 'manage_inventory']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, leer));
 		const screen = await seite();
@@ -88,7 +88,7 @@ describe('Datenverwaltung: Die Übernahme aus Altsoftware steht nur da, solange 
 	});
 
 	it('zeigt keine leere Karte, wenn es nichts zu importieren gibt', async () => {
-		melde(['manage_inventory', 'manage_settings', 'perform_actions']);
+		melde(['manage_inventory', 'import_altsoftware', 'perform_actions']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
 		const screen = await seite();
 		expect(screen.queryByText('Daten importieren')).toBeNull();
@@ -99,7 +99,7 @@ describe('Datenverwaltung: Die Übernahme aus Altsoftware steht nur da, solange 
 	// Eingespieltes bucht der Abgleich unter dem nächsten Konto, das buchen darf. Wer die Seite nur für den
 	// Katalog oder die Einrichtung öffnet, schöbe sonst Buchungen unter fremdem Namen unter.
 	it('bietet die Offline-Sicherungen nur an, wer an der Theke buchen darf', async () => {
-		melde(['manage_inventory', 'manage_settings', 'import_export_books']);
+		melde(['manage_inventory', 'import_altsoftware', 'import_export_books']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
 		const screen = await seite();
 		expect(screen.queryByText('Offline-Sicherungen einspielen')).toBeNull();
@@ -139,8 +139,11 @@ describe('Datenverwaltung: Die Übernahme aus Altsoftware steht nur da, solange 
 // anbietet.
 describe('Datenverwaltung: Rechte', () => {
 	it.each([
-		[['manage_settings'], true],
+		[['import_altsoftware'], true],
 		[['import_export_books'], true],
+		[['export_books'], true],
+		// Technik einstellen ist eine andere Aufgabe als Daten übernehmen.
+		[['manage_settings'], false],
 		// Bücher und Inventur öffnen die Seite nicht mehr: Listenimport und Export haben ein eigenes Recht.
 		[['edit_books'], false],
 		[['manage_inventory'], false],
@@ -151,17 +154,17 @@ describe('Datenverwaltung: Rechte', () => {
 	});
 
 	it.each([
-		['nur die Übernahme', ['manage_settings'], leer, 'Übernimmt die Daten aus Altsoftware'],
+		['nur die Übernahme', ['import_altsoftware'], leer, 'Übernimmt die Daten aus Altsoftware'],
 		[
 			'nur die Übernahme, Stand unbekannt',
-			['manage_settings'],
+			['import_altsoftware'],
 			null,
 			'Übernimmt die Daten aus Altsoftware'
 		],
 		['nur die Tabelle', ['import_export_books'], leer, nurTabelle],
 		[
 			'beides',
-			['manage_settings', 'import_export_books'],
+			['import_altsoftware', 'import_export_books'],
 			leer,
 			'Übernimmt die Daten aus Altsoftware oder legt neue Titel und Exemplare aus einer Tabelle an'
 		]
@@ -172,5 +175,20 @@ describe('Datenverwaltung: Rechte', () => {
 		);
 		const screen = await seite();
 		expect(screen.getByText(satz)).toBeTruthy();
+	});
+
+	// Hinein und hinaus sind zwei Rechte: Wer Listen einliest, nimmt den Katalog nicht als Datei mit.
+	it('trennt den Listenimport vom Export', async () => {
+		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
+		melde(['import_export_books']);
+		const hinein = await seite();
+		expect(hinein.getByText('Daten importieren')).toBeTruthy();
+		expect(hinein.queryByText('Daten exportieren')).toBeNull();
+		hinein.unmount();
+
+		melde(['export_books']);
+		const hinaus = await seite();
+		expect(hinaus.queryByText('Daten importieren')).toBeNull();
+		expect(hinaus.getByText('Katalog als CSV herunterladen')).toBeTruthy();
 	});
 });

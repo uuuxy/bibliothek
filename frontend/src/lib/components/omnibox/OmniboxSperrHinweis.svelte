@@ -11,11 +11,11 @@
 	/** @type {{ onReload: () => void }} */
 	let { onReload } = $props();
 
-	// Beide Knöpfe folgen dem Recht ihrer Route (lock_students): override_block wirkt am
-	// Server nur damit (internal/api/theke/eingabe.go) und PATCH …/lock verlangt es. Ohne das Recht verwürfe
-	// der Server den Klick, und der Dialog käme wieder. Sichtbarkeit = Recht, nicht Rolle
-	// (frontend-hygiene-rechte.test.js).
-	const darf = $derived(schuelerRechte(authStore.currentUser).sperren);
+	// Jeder Knopf folgt dem Recht seiner Tür: PATCH …/lock verlangt lock_students, und
+	// override_block wirkt am Server nur mit override_warnings (internal/api/theke/eingabe.go). Ohne
+	// das Recht verwürfe der Server den Klick, und der Dialog käme wieder. Sichtbarkeit = Recht,
+	// nicht Rolle (frontend-hygiene-rechte.test.js).
+	const rechte = $derived(schuelerRechte(authStore.currentUser));
 
 	// Das Merkmal des Servers entscheidet, was der Dialog anbietet:
 	// Eine Sperre am Leser — von Hand oder die der Ehemaligen — lässt sich nicht übergehen,
@@ -24,6 +24,7 @@
 	// Gebührenlimit übersteuert man im Verleih. Höchstens zwei Aktionen, die bestätigende
 	// oben (M3, Dialogs: „Dialogs should contain a maximum of two actions").
 	const amLeser = $derived(omniboxStore.sperrHinweis?.art === 'leser');
+	const darf = $derived(amLeser ? rechte.sperren : rechte.hinweisUebergehen);
 	let fehler = $state('');
 
 	// Der erste Fokus steht auf „Abbrechen", wie im BestaetigungsDialog bei einer gefährlichen
@@ -111,7 +112,9 @@
 				{/if}
 				{#if !darf}
 					<p class="text-sm text-on-surface-variant">
-						{amLeser ? 'Aufheben' : 'Übergehen'} braucht das Recht „Ausleihsperre setzen und aufheben“
+						{amLeser
+							? 'Aufheben braucht das Recht „Ausleihsperre setzen und aufheben“'
+							: 'Übergehen braucht das Recht „Hinweise an der Theke übergehen“'}
 					</p>
 				{:else if amLeser}
 					<Button

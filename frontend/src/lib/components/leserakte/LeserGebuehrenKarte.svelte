@@ -15,16 +15,16 @@
 	/**
 	 * Gebühren/Schäden eines Schülers mit den beiden Erledigungs-Wegen:
 	 * "Bezahlt" (Barzahlung an der Theke) und "Stornieren" (Erlass, mit Pflicht-Grund).
-	 * Buttons nur mit dem Recht „Forderungen und Bescheide“ — das Backend erzwingt
-	 * manage_claims unabhängig davon.
+	 * Beide nur mit dem Recht „Forderungen verwalten“ — das Backend erzwingt manage_claims
+	 * unabhängig davon. Den Bescheid erstellt, wer issue_notices hat.
 	 *
 	 * „Bescheid erstellen" steht hier, weil die Forderung hier entsteht: „Verlust oder Schaden
 	 * melden" beendet die Ausleihe, und das Kind fällt damit aus der Mahnliste. Derselbe
 	 * Dialog wie im Mahnwesen; er entscheidet selbst, welche Forderung auf den Brief des
 	 * Landes darf.
-	 * @type {{ schuelerId?: string, gebuehren: any[], darfBearbeiten: boolean, onChanged: () => void }}
+	 * @type {{ schuelerId?: string, gebuehren: any[], rechte?: { forderungen?: boolean, bescheidErstellen?: boolean }, onChanged: () => void }}
 	 */
-	let { schuelerId = '', gebuehren = [], darfBearbeiten = false, onChanged } = $props();
+	let { schuelerId = '', gebuehren = [], rechte = {}, onChanged } = $props();
 
 	let stornoFall = $state(/** @type {any} */ (null));
 	let stornoGrund = $state('');
@@ -37,7 +37,7 @@
 
 	// Ein Brief braucht eine offene Forderung, die noch auf keinem Brief steht.
 	const bescheidMoeglich = $derived(
-		darfBearbeiten &&
+		rechte.bescheidErstellen &&
 			schuelerId !== '' &&
 			gebuehren.some((f) => !f.ist_bezahlt && !f.storniert_am && !f.bescheid_id)
 	);
@@ -134,7 +134,7 @@
 						{/if}
 					</div>
 
-					{#if darfBearbeiten && !f.ist_bezahlt}
+					{#if rechte.forderungen && !f.ist_bezahlt}
 						<div class="flex items-center gap-2 shrink-0">
 							<Button
 								variant="tonal"

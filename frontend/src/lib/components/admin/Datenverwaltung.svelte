@@ -19,15 +19,15 @@
 	import { hatRecht } from '../../menue.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 
-	// Listenimport und Export hängen an import_export_books (POST /api/books/import,
-	// GET /api/admin/books/export), nicht an edit_books.
-	const darfKatalog = $derived(hatRecht(authStore.currentUser, 'import_export_books'));
+	// Hinein und hinaus sind zwei Rechte: Der Listenimport legt Titel an (POST /api/books/import),
+	// der Export gibt den ganzen Katalog als Datei heraus (GET /api/admin/books/export).
+	const darfImport = $derived(hatRecht(authStore.currentUser, 'import_export_books'));
+	const darfExport = $derived(hatRecht(authStore.currentUser, 'export_books'));
 	// Eingespieltes bucht der Abgleich unter dem nächsten Konto mit Buchungsrecht; einspielen darf daher
 	// nur, wer selbst an der Theke buchen darf, wie im Band (OfflineAnzeige.svelte).
 	const darfEinspielen = $derived(hatRecht(authStore.currentUser, 'perform_actions'));
-	// Die Übernahme bringt auch Leser und Fotos mit; der Server verlangt dafür das Recht der
-	// Einrichtung.
-	const darfUebernehmen = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
+	// Die Übernahme bringt auch Leser und Fotos mit und hat deshalb ein eigenes Recht.
+	const darfUebernehmen = $derived(hatRecht(authStore.currentUser, 'import_altsoftware'));
 	const uebernahme = new Uebernahme();
 	const zeigtUebernahme = $derived(
 		darfUebernehmen && (uebernahme.sichtbar || uebernahme.nichtGeladen)
@@ -35,7 +35,7 @@
 
 	// Der Satz nennt, was die Karte diesem Konto anbietet.
 	const importBeitext = $derived(
-		!darfKatalog
+		!darfImport
 			? 'Übernimmt die Daten aus Altsoftware'
 			: uebernahme.sichtbar
 				? 'Übernimmt die Daten aus Altsoftware oder legt neue Titel und Exemplare aus einer Tabelle an'
@@ -108,7 +108,7 @@
 			{:else}
 				<AltsoftwarePaket paket={uebernahme} />
 			{/if}
-			{#if darfKatalog}
+			{#if darfImport}
 				<div class="border-t border-outline-variant"></div>
 			{/if}
 		{/if}
@@ -127,10 +127,10 @@
 <!-- Titel und Beitext kommen vom KategorieRahmen (KategorieDetail.svelte). -->
 <div class="space-y-8">
 	<div class="grid grid-cols-1 gap-8">
-		{#if darfKatalog || zeigtUebernahme}
+		{#if darfImport || zeigtUebernahme}
 			{@render adminCard('Daten importieren', importBeitext, 'upload', importContent)}
 		{/if}
-		{#if darfKatalog}
+		{#if darfExport}
 			{@render adminCard(
 				'Daten exportieren',
 				'Lädt den ganzen Katalog als CSV-Datei herunter, zum Weiterbearbeiten in einer Tabelle oder zum Aufheben',

@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 
 // „Einmalig ignorieren" und „Sperre aufheben" folgen dem Recht ihrer Route:
-// Der Server lässt override_block nur mit lock_students wirken (internal/api/theke/eingabe.go),
-// und PATCH …/lock verlangt dasselbe Recht. Sichtbarkeit = hatRecht
+// Der Server lässt override_block nur mit override_warnings wirken (internal/api/theke/eingabe.go),
+// und PATCH …/lock verlangt lock_students. Sichtbarkeit = hatRecht
 // (frontend-hygiene-rechte.test.js), nicht Rolle.
 //
 // Seit dem 24.09.2026 entscheidet das Merkmal des Servers, welcher der beiden Knöpfe steht:
@@ -48,8 +48,9 @@ function sperre(art) {
 	};
 }
 
-const mitRecht = () =>
-	(authStore.currentUser = { rolle: 'helfer', permissions: ['lock_students'] });
+/** @param {string[]} [permissions] */
+const mitRecht = (permissions = ['lock_students', 'override_warnings']) =>
+	(authStore.currentUser = { rolle: 'helfer', permissions });
 const ohneRecht = () =>
 	(authStore.currentUser = { rolle: 'helfer', permissions: ['view_students', 'edit_students'] });
 
@@ -82,7 +83,7 @@ describe('OmniboxSperrHinweis', () => {
 		expect(screen.queryByText(/Sperre aufheben/)).toBeNull();
 	});
 
-	it('ohne lock_students, auch mit „Leser bearbeiten“: kein Knopf, der Satz nennt, was fehlt', () => {
+	it('ohne das Recht, auch mit „Leser bearbeiten“: kein Knopf, der Satz nennt, was fehlt', () => {
 		ohneRecht();
 		sperre('leser');
 		let screen = render(OmniboxSperrHinweis, { onReload: () => {} });
@@ -96,9 +97,28 @@ describe('OmniboxSperrHinweis', () => {
 		sperre('uebergehbar');
 		screen = render(OmniboxSperrHinweis, { onReload: () => {} });
 		expect(
-			screen.getByText(/Übergehen braucht das Recht „Ausleihsperre setzen und aufheben“/)
+			screen.getByText(/Übergehen braucht das Recht „Hinweise an der Theke übergehen“/)
 		).toBeTruthy();
 		expect(screen.queryByText(/Einmalig ignorieren/)).toBeNull();
+	});
+
+	// Zwei Rechte, zwei Türen: Wer Sperren aufhebt, übergeht damit noch keinen Hinweis, und umgekehrt.
+	it.each(
+		/** @type {const} */ ([
+			['leser', 'lock_students', /Sperre aufheben/],
+			['uebergehbar', 'override_warnings', /Einmalig ignorieren/]
+		])
+	)('der Knopf zu „%s“ folgt nur %s', (art, recht, knopf) => {
+		const anderes = recht === 'lock_students' ? 'override_warnings' : 'lock_students';
+		mitRecht([anderes]);
+		sperre(art);
+		const ohne = render(OmniboxSperrHinweis, { onReload: () => {} });
+		expect(ohne.queryByRole('button', { name: knopf })).toBeNull();
+		ohne.unmount();
+
+		mitRecht([recht]);
+		const mit = render(OmniboxSperrHinweis, { onReload: () => {} });
+		expect(mit.getByRole('button', { name: knopf })).toBeTruthy();
 	});
 
 	// Ein Handscanner schickt nach jedem Scan ein Enter. Der erste Fokus steht deshalb auf

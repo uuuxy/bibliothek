@@ -27,7 +27,7 @@
 @ karte fehlbestand
 - Als gefunden markieren: Das Kästchen holt ein Buch zurück in den Umlauf.
 - Liste drucken: Die fehlenden Bücher nach Signatur, zum Abhaken am Regal.
-- endgültig löschen: Entfernt die weiterhin fehlenden aus dem Katalog.
+- endgültig löschen: Entfernt die weiterhin fehlenden aus dem Katalog. {delete_losses}
 - Fehlbestandsbericht schließen: Geht zurück.
 * Die Liste steht nach Signatur, in der Reihenfolge des Regals.
 ## Laufende und frühere Inventuren | Inventur | inventory_scan

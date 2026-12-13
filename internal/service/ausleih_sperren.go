@@ -16,8 +16,8 @@ import (
 //     Aufgehoben wird sie in der Akte (PATCH /api/admin/students/{id}/lock). So hält es
 //     Altsoftware: „Eine Rückgabe von Medien ist auch bei gesperrten Lesern möglich! Für eine
 //     Ausleihe muss jedoch die Sperre zunächst in den Leserstammdaten aufgehoben werden!"
-//   - Eine offene Forderung und die Überfällig-Automatik sind Hinweise des Programms. Wer
-//     Leser sperren darf, übergeht sie (override_block wirkt nur mit lock_students,
+//   - Eine offene Forderung und die Überfällig-Automatik sind Hinweise des Programms. Wer das
+//     Recht dazu hat, übergeht sie (override_block wirkt nur mit override_warnings,
 //     internal/api/theke/eingabe.go); das Protokoll hält es fest. Gezählt wird jede offene Forderung,
 //     gleich aus welchem Topf: ein Konto je Leser wie in Altsoftware.
 //   - Beim Lernmittel gilt nur die Sperre von Hand, die Entscheidung eines Menschen. Die

@@ -35,7 +35,7 @@ beforeEach(() => {
 
 describe('Etikett aus der Buchakte', () => {
 	it('übergibt das Exemplar mit Titel und Autor an das Druck-Center', async () => {
-		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
+		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_copies', 'view_books'] };
 
 		await fireEvent.click(/** @type {HTMLElement} */ (etikettKnopf()));
 
@@ -45,9 +45,13 @@ describe('Etikett aus der Buchakte', () => {
 	});
 
 	it('bietet den Knopf nicht an, wer die Buch-Etiketten nicht öffnen darf', () => {
-		// edit_books öffnet das Druck-Center (Reiter „Fehlende Etiketten"), view_students die
+		// edit_copies öffnet das Druck-Center (Reiter „Fehlende Etiketten"), view_students die
 		// Ausweise; gedruckt wird das Etikett aber im Reiter „Buch-Etiketten".
-		for (const rechte of [['edit_books'], ['edit_books', 'view_students']]) {
+		for (const rechte of [
+			['edit_copies'],
+			['edit_copies', 'view_students'],
+			['edit_books', 'view_books']
+		]) {
 			authStore.currentUser = { rolle: 'mitarbeiter', permissions: rechte };
 			expect(etikettKnopf(), rechte.join(', ')).toBeNull();
 		}
@@ -56,7 +60,7 @@ describe('Etikett aus der Buchakte', () => {
 	// Ein Buch aus Altsoftware trägt die 13 Ziffern seines alten Etiketts als Nummer. Bis zum
 	// 30.09.2026 gab es den Knopf nur bei „B-", also für keines dieser Bücher.
 	it('bietet den Knopf auch bei einem Buch aus Altsoftware an', () => {
-		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
+		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_copies', 'view_books'] };
 
 		expect(etikettKnopf('7688700012351')).not.toBeNull();
 	});
@@ -66,7 +70,7 @@ describe('Etikett aus der Buchakte', () => {
 		(nummer) => {
 			authStore.currentUser = {
 				rolle: 'mitarbeiter',
-				permissions: ['edit_books', 'view_books']
+				permissions: ['edit_copies', 'view_books']
 			};
 
 			expect(etikettKnopf(nummer)).toBeNull();

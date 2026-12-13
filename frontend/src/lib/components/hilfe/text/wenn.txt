@@ -14,7 +14,7 @@
 ! Dieser Scan wird gerade gebucht: Wart einen Moment und scanne noch einmal.
 ! Gescannt und NICHT gebucht: Die Nummern stehen rot unter dem Scanfeld, davor der Grund. Scanne jede noch einmal, bevor der nächste Ausweis kommt. Mit ihm gehen sie weg.
 ! Nicht gebucht, erst die Eingaben in der Maske speichern oder verwerfen: In „Stammdaten bearbeiten“ ist etwas offen.
-## Beim Drucken | Druck-Center, Leserdatei, Mahnwesen | view_students|edit_books
+## Beim Drucken | Druck-Center, Leserdatei, Mahnwesen | view_students|view_dunning|edit_copies
 ~ Drucker, PDF, Popup
 ! Bitte erlaube Popups: Erlaube sie in der Adresszeile und klick noch einmal.
 ! Nicht gedruckt, das Ausweis-Design ist nicht geladen: Klick noch einmal.
@@ -27,7 +27,7 @@
 ! … nicht geladen: Die Liste ist nicht leer, sie kam nicht an. Klick auf „Erneut versuchen“.
 ! Ansicht nicht gefunden: Klick auf „Zur Startseite“.
 ! Keine Verbindung: Arbeite an der Theke weiter (Kapitel Ausleihe, „Ohne Netz weiterarbeiten“).
-## Wenn eine Mail nicht ankommt | Bestellungen, Mahnwesen | view_orders|view_students
+## Wenn eine Mail nicht ankommt | Bestellungen, Mahnwesen | view_orders|view_dunning
 ~ E-Mail, nicht angekommen
 ! Mail nicht versendet: Öffne die Bestellung und klick auf „Erneut senden“.
 ! Die Mahnliste kommt bei niemandem an: Unter Einstellungen › Klassenleitungen fehlt die Lehrkraft der Klasse.

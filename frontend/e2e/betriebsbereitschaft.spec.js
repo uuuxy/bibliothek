@@ -117,14 +117,14 @@ test('Betriebsbereitschaft hängt am Verwaltungsrecht', async ({ page }) => {
 	const antwort = await page.request.get('/api/admin/system/betriebsbereitschaft');
 	expect(
 		antwort.status(),
-		'ohne manage_settings darf der Endpunkt keine Auskunft geben'
+		'ohne view_system_status darf der Endpunkt keine Auskunft geben'
 	).toBeGreaterThanOrEqual(400);
 
 	// Die Meldungen im Log nennen Pfade, Adressen und Ursachen aus dem Betrieb; dasselbe Recht.
 	const fehlerImLog = await page.request.get('/api/admin/system/fehler-im-log');
 	expect(
 		fehlerImLog.status(),
-		'ohne manage_settings darf auch das Log keine Auskunft geben'
+		'ohne view_system_status darf auch das Log keine Auskunft geben'
 	).toBeGreaterThanOrEqual(400);
 
 	// Und der Bildschirm selbst bleibt zu.

@@ -22,7 +22,7 @@
 	let weggeklickt = $state(false);
 
 	// Ziel ist die Betriebsbereitschaft: Dort steht der Backup-Befund samt Anleitung, und
-	// sie verlangt dasselbe Recht wie dieser Alert (manage_settings).
+	// sie verlangt dasselbe Recht wie dieser Alert (view_system_status).
 	function openBetriebsbereitschaft() {
 		uiStore.requestedSettingsTab = 'betrieb';
 		uiStore.activeTab = 'settings';

@@ -18,10 +18,10 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 // 12.09.2026 stand derselbe Satz da, wenn der Abruf gescheitert war — mit der Einladung,
 // Laptops ein zweites Mal anzulegen, die längst im Bestand stehen (Register,
 // Bestands-Durchgang 10.09.2026).
-// Jeder Test beginnt mit edit_books, der Test ohne das Recht nimmt es sich selbst. Die CI mischt
+// Jeder Test beginnt mit manage_devices, der Test ohne das Recht nimmt es sich selbst. Die CI mischt
 // die Reihenfolge (--sequence.shuffle): Ein Recht aus dem Test davor gilt dort nicht.
 beforeEach(() => {
-	authStore.currentUser = { permissions: ['view_books', 'edit_books'] };
+	authStore.currentUser = { permissions: ['view_books', 'manage_devices'] };
 });
 
 describe('GeraeteVerwaltung', () => {
@@ -119,11 +119,11 @@ describe('GeraeteVerwaltung: Bearbeiten', () => {
 	});
 });
 
-// Anlegen, Ändern und „Defekt melden" verlangt der Server mit edit_books, die Liste nur mit
-// view_books. Ein Konto ohne edit_books sah die Knöpfe und bekam erst nach dem Ausfüllen ein 403.
-describe('GeraeteVerwaltung ohne edit_books', () => {
+// Anlegen, Ändern und „Defekt melden" verlangt der Server mit manage_devices, die Liste nur mit
+// view_books. Ein Konto ohne manage_devices sah die Knöpfe und bekam erst nach dem Ausfüllen ein 403.
+describe('GeraeteVerwaltung ohne manage_devices', () => {
 	it('zeigt die Liste ohne Anlegen, Bearbeiten und Defekt melden', async () => {
-		authStore.currentUser = { permissions: ['view_books'] };
+		authStore.currentUser = { permissions: ['view_books', 'edit_books'] };
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: true,
@@ -145,7 +145,7 @@ describe('GeraeteVerwaltung ohne edit_books', () => {
 // Gerät ist trotzdem verliehen; „im Schrank" wäre an der Theke die falsche Auskunft.
 describe('GeraeteVerwaltung ohne view_students', () => {
 	it('zeigt ein verliehenes Gerät als verliehen, ohne Namen', async () => {
-		authStore.currentUser = { permissions: ['view_books'] };
+		authStore.currentUser = { permissions: ['view_books', 'edit_books'] };
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: true,

@@ -63,7 +63,7 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	mux.Handle("GET /api/schueler/{barcode_id}/photo", s.verlangeRecht("view_students")(s.leser().Foto()))
 
 	// Klassen. Die Namen sind keine Schülerdaten, und gewählt wird die Klasse mit verschiedenen
-	// Rechten: Leserdatei (view_students), Klassensätze (edit_books), LMF-Verlängerung
+	// Rechten: Leserdatei (view_students), Klassensätze (edit_class_sets), LMF-Verlängerung
 	// (edit_lmf_plan), Klassenleitungen (assign_class_teachers). Hinge die Liste an einem davon,
 	// sähen die anderen „Klassen nicht geladen".
 	mux.Handle("GET /api/klassen", s.VerlangeAnmeldung()(s.leser().Klassen(leserAbfragen)))
@@ -100,26 +100,26 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 
 	// ── Bescheide über Schadensersatz ──
 	//
-	// Rechte wie beim Erledigen der Forderungen: lesen mit view_students (die Akte zeigt die
-	// Briefe eines Schülers, die Arbeitsliste die offenen), schreiben mit manage_claims; wer eine
-	// Forderung stornieren darf, schreibt auch den Brief dazu. Das Recht erbt seine Halter von
-	// edit_students (internal/db/rechte_vererbung.go), ab Werk hat es also, wer es vorher hatte.
+	// Die Briefe eines Schülers liest, wer seine Akte sieht (view_students); die Arbeitsliste aller
+	// Schüler steht im Mahnwesen und folgt dessen Recht (view_dunning). Den Brief selbst druckt beides
+	// nach. Schreiben und Übergeben haben ein eigenes Recht: Der Bescheid ist ein Verwaltungsakt,
+	// eine Zahlung buchen (manage_claims) ist Kasse.
 	bescheidAbfragen := repository.NewBescheidAbfragen(s.DB.Pool)
-	mux.Handle("GET /api/schueler/{id}/bescheid-vorschlag", s.verlangeRecht("manage_claims")(s.schaden().BescheidVorschlag(bescheidAbfragen)))
+	mux.Handle("GET /api/schueler/{id}/bescheid-vorschlag", s.verlangeRecht("issue_notices")(s.schaden().BescheidVorschlag(bescheidAbfragen)))
 	// Der Vorschlag für den Betrag im Dialog zum Melden: dasselbe Recht wie das Melden selbst;
 	// wer die Forderung anlegen darf, darf auch den Vorschlag dafür sehen.
 	mux.Handle("GET /api/buecher/exemplare/{id}/ersatzwert-vorschlag", s.verlangeRecht("report_damage")(s.schaden().ErsatzwertVorschlag(bescheidAbfragen)))
 	mux.Handle("GET /api/schueler/{id}/bescheide", s.verlangeRecht("view_students")(s.schaden().BescheideDesSchuelers(bescheidAbfragen)))
-	mux.Handle("POST /api/schueler/{id}/bescheide", s.verlangeRecht("manage_claims")(s.schaden().BescheidErstellen(bescheidAbfragen)))
-	mux.Handle("GET /api/bescheide", s.verlangeRecht("view_students")(s.schaden().Bescheide(bescheidAbfragen)))
-	mux.Handle("GET /api/bescheide/ausstehend", s.verlangeRecht("view_students")(s.schaden().BescheideAusstehend(bescheidAbfragen)))
-	mux.Handle("GET /api/bescheide/{id}/pdf", s.verlangeRecht("view_students")(s.schaden().BescheidPDF(bescheidAbfragen)))
-	mux.Handle("POST /api/bescheide/{id}/uebergeben", s.verlangeRecht("manage_claims")(s.schaden().BescheidUebergeben(bescheidAbfragen)))
+	mux.Handle("POST /api/schueler/{id}/bescheide", s.verlangeRecht("issue_notices")(s.schaden().BescheidErstellen(bescheidAbfragen)))
+	mux.Handle("GET /api/bescheide", s.verlangeRecht("view_dunning")(s.schaden().Bescheide(bescheidAbfragen)))
+	mux.Handle("GET /api/bescheide/ausstehend", s.verlangeRecht("view_dunning")(s.schaden().BescheideAusstehend(bescheidAbfragen)))
+	mux.Handle("GET /api/bescheide/{id}/pdf", s.verlangeRecht("view_students", "view_dunning")(s.schaden().BescheidPDF(bescheidAbfragen)))
+	mux.Handle("POST /api/bescheide/{id}/uebergeben", s.verlangeRecht("issue_notices")(s.schaden().BescheidUebergeben(bescheidAbfragen)))
 	mux.Handle("POST /api/schadensfaelle/{id}/bezahlt", s.verlangeRecht("manage_claims")(s.schaden().ZahlungVerbuchen(schadensAbfragen)))
 	mux.Handle("POST /api/schadensfaelle/{id}/storno", s.verlangeRecht("manage_claims")(s.schaden().ForderungStornieren(schadensAbfragen)))
 
 	// Mahnwesen
-	mux.Handle("GET /api/mahnwesen", s.verlangeRecht("view_students")(s.mahnwesen().UeberfaelligeAusleihen(mahnAbfragen)))
+	mux.Handle("GET /api/mahnwesen", s.verlangeRecht("view_dunning")(s.mahnwesen().UeberfaelligeAusleihen(mahnAbfragen)))
 	// Massenversand: je überfällige Klasse eine Mahnliste an die Klassenleitung
 	// (nie direkt an Schüler, Datenschutz durch Gestaltung; internal/api/mahnwesen/mahnlisten_versand.go).
 	mux.Handle("POST /api/mail/send-bulk-overdue", s.verlangeRecht("send_dunning")(s.mahnwesen().MahnlistenVersenden(mahnAbfragen)))

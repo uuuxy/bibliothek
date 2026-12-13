@@ -17,10 +17,10 @@ import (
 	"bibliothek/internal/tuertest"
 )
 
-// Die Klasse wählt man in der Leserdatei (view_students), in den Klassensätzen und der
-// LMF-Verlängerung (edit_books) und in den Klassenleitungen (manage_settings). Die Liste der
-// Klassen hängt deshalb an der Sitzung und nicht an einem dieser Rechte. Am echten Router: Mit
-// jedem der drei Rechte allein kommt die Liste, ohne Sitzung kommt sie nicht.
+// Die Klasse wählt man in der Leserdatei (view_students), in den Klassensätzen (edit_class_sets),
+// in der LMF-Verlängerung (edit_lmf_plan) und in den Klassenleitungen (assign_class_teachers). Die
+// Liste der Klassen hängt deshalb an der Sitzung und nicht an einem dieser Rechte. Am echten
+// Router: Mit jedem der vier Rechte allein kommt die Liste, ohne Sitzung kommt sie nicht.
 func TestKlassen_JedeRolleMitKlassenauswahlBekommtDieListe(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -70,7 +70,7 @@ func TestKlassen_JedeRolleMitKlassenauswahlBekommtDieListe(t *testing.T) {
 		return rec
 	}
 
-	for _, recht := range []string{"view_students", "edit_books", "manage_settings"} {
+	for _, recht := range []string{"view_students", "edit_class_sets", "edit_lmf_plan", "assign_class_teachers"} {
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, recht)
 		rec := hole(true)
 		if rec.Code != http.StatusOK {

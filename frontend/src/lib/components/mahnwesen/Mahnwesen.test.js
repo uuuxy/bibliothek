@@ -74,7 +74,7 @@ describe('Mahnwesen', () => {
 		wartend.mockRestore();
 	});
 
-	// Das Recht view_students steht an beiden Listen der Seite. Wird es entzogen, während jemand im
+	// Das Recht view_dunning steht an beiden Listen der Seite. Wird es entzogen, während jemand im
 	// Reiter „Schadensersatz“ steht, blieben dort sonst Namen und Beträge stehen.
 	it('ist das Recht entzogen, gehen mit der Mahnliste auch die Forderungen', async () => {
 		const abgelehnt = () =>
@@ -149,7 +149,7 @@ describe('Mahnwesen: Mahnlauf bei gewählter Klasse', () => {
 	it('hakt nur die gewählte Klasse vor', async () => {
 		authStore.currentUser = /** @type {any} */ ({
 			rolle: 'mitarbeiter',
-			permissions: ['view_students', 'send_dunning']
+			permissions: ['view_dunning', 'send_dunning']
 		});
 		const kind = (/** @type {string} */ id, /** @type {string} */ klasse) => ({
 			schueler_id: id,

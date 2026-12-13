@@ -43,7 +43,7 @@ async function speichereStatus(antwort, exemplar = {}) {
 
 beforeEach(() => {
 	abholfachStore.verwirf();
-	authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
+	authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_copies', 'view_books'] };
 	vi.mocked(apiClient.put).mockReset();
 });
 

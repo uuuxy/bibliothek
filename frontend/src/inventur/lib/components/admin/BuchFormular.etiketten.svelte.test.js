@@ -61,7 +61,10 @@ beforeEach(() => {
 
 describe('Etiketten drucken in der Maske eines Titels', () => {
 	it('öffnet das Druck-Center mit dem Titel und seinen Exemplaren', async () => {
-		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
+		authStore.currentUser = {
+			rolle: 'mitarbeiter',
+			permissions: ['edit_books', 'edit_copies', 'view_books']
+		};
 		// Ein Auftrag, der noch in der Warteschlange liegt, ginge sonst statt des Titels auf den Bogen.
 		druckWarteschlange.copies = [{ barcode_id: 'B-ALT', titel: 'Anderes Buch' }];
 
@@ -83,7 +86,10 @@ describe('Etiketten drucken in der Maske eines Titels', () => {
 	// Hält die Maske Ungespeichertes, fragt der Knopf zuerst. Wer bleibt, findet das Druck-Center,
 	// wie es war; wer verwirft, kommt mit dem Titel hinein.
 	it('fragt vor dem Wechsel und ändert nach „Bleiben" nichts im Druck-Center', async () => {
-		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books', 'view_books'] };
+		authStore.currentUser = {
+			rolle: 'mitarbeiter',
+			permissions: ['edit_books', 'edit_copies', 'view_books']
+		};
 		const wartend = [{ barcode_id: 'B-ALT', titel: 'Anderes Buch' }];
 		druckWarteschlange.copies = wartend;
 		uiStore.verlassenSperre = () => true;
@@ -108,8 +114,12 @@ describe('Etiketten drucken in der Maske eines Titels', () => {
 	});
 
 	it('bietet den Knopf nicht an, wer die Buch-Etiketten nicht öffnen darf', () => {
-		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_books'] };
-
-		expect(knopf()).toBeNull();
+		for (const rechte of [
+			['edit_books', 'view_books'],
+			['edit_books', 'edit_copies']
+		]) {
+			authStore.currentUser = { rolle: 'mitarbeiter', permissions: rechte };
+			expect(knopf(), rechte.join(', ')).toBeNull();
+		}
 	});
 });

@@ -1,5 +1,16 @@
 package db
 
+import (
+	"context"
+	"fmt"
+)
+
+const sqlFehlendesRecht = `
+		INSERT INTO role_permissions (role, permission, allowed)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (role, permission) DO NOTHING
+	`
+
 // sqlVererbeAufgeteilteRechte gibt manage_settings und manage_students_admin den Wert, den die
 // Rolle für manage_users hat, bevor die Vorgabe fehlende Zeilen auffüllt. Beide gingen aus
 // manage_users hervor; ohne das Erbe verlöre eine Rolle, die es hatte, beim Update still
@@ -53,3 +64,53 @@ const sqlVererbeOhneMitarbeiter = `
 	WHERE rp.role <> 'MITARBEITER'
 	ON CONFLICT (role, permission) DO NOTHING
 `
+
+// sqlVererbeEinzelrechte gibt den Rechten, die je eine Aufgabe aus einem breiteren herauslösen, je
+// Rolle den Wert dieses Rechts. Es läuft nach den übrigen: Ein Teil der Quellen (etwa
+// manage_claims) ist selbst abgespalten und hat bei einem Sprung über mehrere Fassungen seine Zeile
+// erst dann.
+const sqlVererbeEinzelrechte = `
+	INSERT INTO role_permissions (role, permission, allowed)
+	SELECT rp.role, neu.permission, rp.allowed
+	FROM role_permissions rp
+	JOIN (VALUES ('view_dunning', 'view_students'), ('issue_notices', 'manage_claims'),
+		('override_warnings', 'lock_students'), ('view_stock_books', 'view_books'),
+		('edit_copies', 'edit_books'), ('edit_class_sets', 'edit_books'), ('manage_devices', 'edit_books'),
+		('delete_copies', 'delete_books'), ('merge_books', 'delete_books'),
+		('export_books', 'import_export_books'), ('edit_keywords', 'edit_systematik'),
+		('delete_losses', 'manage_inventory'), ('manage_suppliers', 'create_orders'),
+		('handle_reports', 'handle_requests'), ('edit_mail_templates', 'manage_settings'),
+		('view_system_status', 'manage_settings'), ('import_altsoftware', 'manage_settings'),
+		('edit_card_layout', 'manage_school_settings'), ('view_admin_log', 'manage_users'))
+		AS neu(permission, ursprung) ON rp.permission = neu.ursprung
+	ON CONFLICT (role, permission) DO NOTHING
+`
+
+// SchreibeRechteVorgabe schreibt die Zeilen aus RechteVorgabe, die in role_permissions fehlen;
+// bestehende fasst sie nicht an. Vorher erben die abgespaltenen Rechte den Wert des Rechts, aus
+// dem sie hervorgingen. Der Start schreibt nur Daten, das Schema kommt aus den Migrationen
+// (kein_ddl_im_schreibpfad_test.go).
+func (v *Verbindung) SchreibeRechteVorgabe(ctx context.Context) error {
+	if _, err := v.Pool.Exec(ctx, sqlVererbeAufgeteilteRechte); err != nil {
+		return fmt.Errorf("vererbung manage_users → manage_settings/manage_students_admin: %w", err)
+	}
+	if _, err := v.Pool.Exec(ctx, sqlVererbeZusammenfuehren); err != nil {
+		return fmt.Errorf("vererbung manage_students_admin → merge_students: %w", err)
+	}
+	if _, err := v.Pool.Exec(ctx, sqlVererbeAbgespalteneRechte); err != nil {
+		return fmt.Errorf("vererbung der abgespaltenen Rechte: %w", err)
+	}
+	if _, err := v.Pool.Exec(ctx, sqlVererbeOhneMitarbeiter); err != nil {
+		return fmt.Errorf("vererbung edit_lmf_plan, edit_systematik, import_export_books aus edit_books, handle_requests aus create_orders: %w", err)
+	}
+	if _, err := v.Pool.Exec(ctx, sqlVererbeEinzelrechte); err != nil {
+		return fmt.Errorf("vererbung der Rechte für je eine Aufgabe: %w", err)
+	}
+	for _, e := range RechteVorgabe {
+		_, err := v.Pool.Exec(ctx, sqlFehlendesRecht, e.Rolle, e.Recht, e.Erlaubt)
+		if err != nil {
+			return fmt.Errorf("failed to seed permission default (%s, %s): %w", e.Rolle, e.Recht, err)
+		}
+	}
+	return nil
+}

@@ -3,7 +3,7 @@
 
 export const rechteAdministration = {
 	category: 'Administration & System',
-	icon: 'settings',
+	icon: 'verified_user',
 	items: [
 		{
 			key: 'view_stats',
@@ -13,37 +13,22 @@ export const rechteAdministration = {
 		{
 			key: 'audit_logs',
 			label: 'System-Logs einsehen',
-			desc: 'Allgemeines Logbuch der Systemereignisse einsehen. Das Verwaltungsprotokoll braucht zusätzlich „Benutzer & Rechte verwalten“.'
+			desc: 'Allgemeines Logbuch der Systemereignisse einsehen. Öffnet den Menüpunkt „System-Logs“ mit diesem Reiter.'
+		},
+		{
+			key: 'view_admin_log',
+			label: 'Verwaltungsprotokoll ansehen',
+			desc: 'Nachsehen, wer Konten, Rechte, Einstellungen, Fristen und Sperren geändert hat. Öffnet den Menüpunkt „System-Logs“ mit diesem Reiter.'
 		},
 		{
 			key: 'audit_details',
 			label: 'Theken-Auskunft über gelöschte Exemplare',
-			desc: 'Zu einem Buch-Barcode die protokollierte Ausleihhistorie nachschlagen, auch wenn das Exemplar längst gelöscht ist. Nennt Entleiher mit Namen; jeder Abruf wird selbst protokolliert. Der Reiter erscheint unter System-Logs.'
-		},
-		{
-			key: 'manage_settings',
-			label: 'Technik einstellen',
-			desc: 'Unter Einstellungen Datenschutz & Sitzung, Erreichbarkeit & Alarme, Mail mit Postausgang, Vorlagen und Adressen aus dem Webmail, Sicherung, Betriebsbereitschaft und Fehler im Log; unter Datenverwaltung die Übernahme aus Altsoftware; dazu der Hinweis, wenn die Sicherung ausbleibt'
-		},
-		{
-			key: 'manage_school_settings',
-			label: 'Schule und Ausleihregeln einstellen',
-			desc: 'Unter Einstellungen Schule, Ausleihe & Fristen, Mahnwesen, Bestellwesen und Schadensersatz, unter LUSD & Versetzung die Sommerferien; im Druck-Center das Design der Ausweise'
-		},
-		{
-			key: 'assign_class_teachers',
-			label: 'Klassenleitungen eintragen',
-			desc: 'Unter Einstellungen › Klassenleitungen jeder Klasse ihre Lehrkraft zuordnen; an sie gehen die Mahnlisten und die Kontoauszüge der Abgänger'
+			desc: 'Zu einem Buch-Barcode die protokollierte Ausleihhistorie nachschlagen, auch wenn das Exemplar längst gelöscht ist. Nennt Entleiher mit Namen; jeder Abruf wird selbst protokolliert. Öffnet den Menüpunkt „System-Logs“ mit diesem Reiter.'
 		},
 		{
 			key: 'manage_students_admin',
 			label: 'Leser endgültig löschen',
 			desc: 'Einen Leser sofort und unwiderruflich aus dem Papierkorb löschen, mit dem Knopf „Endgültig löschen“, und, zusammen mit „Leser löschen“, Ehemalige löschen, die noch Bücher oder Geräte haben: Bücher und Geräte werden dabei als Verlust ausgebucht, ohne Forderung. Ohne das Recht löscht der nächtliche Löschjob gelöschte Leser nach 180 Tagen endgültig, sofern nichts mehr offen ist.'
-		},
-		{
-			key: 'promote_students',
-			label: 'Versetzung durchführen',
-			desc: 'Im Schuljahreswechsel unter Einstellungen › LUSD & Versetzung alle Schüler eine Klasse aufrücken lassen; die Abschlussklassen werden Ehemalige. Das lässt sich nicht zurücknehmen.'
 		},
 		{
 			key: 'disclose_student_data',
@@ -58,7 +43,7 @@ export const rechteAdministration = {
 		{
 			key: 'manage_users',
 			label: 'Benutzer & Rechte verwalten',
-			desc: 'Benutzerkonten anlegen und ändern, Rechte je Rolle festlegen, Verwaltungsprotokoll einsehen. Öffnet den Menüpunkt „Benutzer & Rechte“. Zusammen mit „DSGVO-Auskunft geben“ auch die DSGVO-Auskunft über einen Leser mit Zugangskonto, zusammen mit „Leser löschen“ das Löschen eines Kollegen mit Zugang in der Leserdatei.'
+			desc: 'Benutzerkonten anlegen und ändern, Rechte je Rolle ansehen; ändern kann sie nur ein Administrator. Öffnet den Menüpunkt „Benutzer & Rechte“. Zusammen mit „DSGVO-Auskunft geben“ auch die DSGVO-Auskunft über einen Leser mit Zugangskonto, zusammen mit „Leser löschen“ das Löschen eines Kollegen mit Zugang in der Leserdatei.'
 		}
 	]
 };

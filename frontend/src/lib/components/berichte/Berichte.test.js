@@ -59,7 +59,7 @@ describe('Berichte', () => {
 	beforeEach(() => {
 		gerufen.length = 0;
 		uiStore.requestedBerichteReiter = null;
-		meldeAn(['view_books', 'view_orders']);
+		meldeAn(['view_stock_books', 'view_orders']);
 	});
 	afterEach(() => {
 		uiStore.requestedBerichteReiter = null;
@@ -69,8 +69,8 @@ describe('Berichte', () => {
 	// Die Nummern gelöschter Exemplare führen in die System-Logs. Berichte gibt weiter, ob das Konto
 	// sie öffnen darf; ohne das Recht nennt der Satz es.
 	it.each([
-		[['view_books', 'audit_logs'], false],
-		[['view_books'], true]
+		[['view_stock_books', 'audit_logs'], false],
+		[['view_stock_books'], true]
 	])(
 		'mit %j nennt der Satz zu gelöschten Exemplaren das Recht: %s',
 		async (permissions, nenntRecht) => {
@@ -123,10 +123,10 @@ describe('Berichte', () => {
 		expect(screen.queryByRole('link', { name: /Ausdrucken/ })).toBeNull();
 	});
 
-	// Der Server gibt die Bestellberichte nur mit view_orders her, die Bücher nur mit view_books; ein
+	// Der Server gibt die Bestellberichte nur mit view_orders her, die Bücher nur mit view_stock_books; ein
 	// Reiter ohne sein Recht erntete 403 (frontend/e2e/rundgang-rechte.spec.js).
 	it('ohne view_orders stehen nur die zwei Bücher da, wie beim Helfer ab Werk', () => {
-		meldeAn(['view_books']);
+		meldeAn(['view_stock_books']);
 		render(Berichte);
 		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch']);
 	});
@@ -134,7 +134,7 @@ describe('Berichte', () => {
 	// Die Statistiken hängen an view_stats wie ihre Route (GET /api/statistiken); der Helfer hat das
 	// Recht ab Werk nicht.
 	it('trägt mit view_stats die Statistiken als vierten Reiter', async () => {
-		meldeAn(['view_books', 'view_orders', 'view_stats']);
+		meldeAn(['view_stock_books', 'view_orders', 'view_stats']);
 		render(Berichte);
 		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch', 'Bestellberichte', 'Statistiken']);
 		await waehle('Statistiken');
@@ -146,8 +146,8 @@ describe('Berichte', () => {
 		expect(screen.queryByRole('link', { name: /Ausdrucken/ })).toBeNull();
 	});
 
-	it('ohne view_books stehen nur die Bestellberichte da, und kein Buch lädt', async () => {
-		meldeAn(['view_orders']);
+	it('ohne view_stock_books stehen nur die Bestellberichte da, und kein Buch lädt', async () => {
+		meldeAn(['view_books', 'view_orders']);
 		const lade = vi.spyOn(bestellStore, 'loadSuppliers').mockResolvedValue(true);
 		render(Berichte);
 		expect(reiter()).toEqual(['Bestellberichte']);
@@ -181,7 +181,7 @@ describe('Berichte', () => {
 
 	// Ein alter Link auf die Bestellberichte, aber ohne ihr Recht: Es öffnet, was da ist.
 	it('ein angeforderter Reiter ohne sein Recht öffnet den ersten erlaubten', async () => {
-		meldeAn(['view_books']);
+		meldeAn(['view_stock_books']);
 		uiStore.requestedBerichteReiter = 'bestellberichte';
 		render(Berichte);
 		await waitFor(() => expect(uiStore.requestedBerichteReiter).toBeNull());

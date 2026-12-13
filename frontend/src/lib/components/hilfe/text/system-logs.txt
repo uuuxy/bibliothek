@@ -4,11 +4,11 @@
 ~ Protokoll, wer hat gebucht
 > Jede Buchung mit Zeit, Aktion, Bereich, Kennung und Bearbeiter.
 - Aktualisieren: Lädt neu.
-## Verwaltungsprotokoll | System-Logs › Verwaltungsprotokoll | audit_logs+manage_users
+## Verwaltungsprotokoll | System-Logs › Verwaltungsprotokoll | view_admin_log
 ~ wer hat geändert, Änderungen
 > Wer wann was geändert hat.
 - Aktualisieren: Lädt neu.
-## Theken-Auskunft | System-Logs › Theken-Auskunft | audit_logs+audit_details
+## Theken-Auskunft | System-Logs › Theken-Auskunft | audit_details
 ~ wem gehörte das Buch, gelöschtes Buch
 @ klick auskunft
 1. Scanne oder tipp unter „Wem gehörte dieses Buch?“ den Buch-Barcode.

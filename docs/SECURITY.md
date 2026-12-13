@@ -158,7 +158,7 @@ Gates: `TestErmittler_LanClientHinterProxy`, `TestErmittler_DurchgereichterHeade
 
 ### `manage_users` ist nicht Administrator
 
-`manage_users` ist ein **delegierbares** Recht (Konten, Rechte-Matrix und Verwaltungsprotokoll; Einstellungen, Versetzung, DSGVO-Auskunft und endgültiges Löschen sind eigene Rechte) — die Benutzerverwaltung bietet es auch für
+`manage_users` ist ein **delegierbares** Recht (Konten und der Blick in die Rechte-Matrix; Verwaltungsprotokoll, Einstellungen, Versetzung, DSGVO-Auskunft und endgültiges Löschen sind eigene Rechte) — die Benutzerverwaltung bietet es auch für
 MITARBEITER, KOLLEGIUM und HELFER an. Drei Wege führten von ihm zum Administrator; jeder ist
 geschlossen (`internal/api/benutzer/admin_schutz.go`):
 
@@ -190,9 +190,9 @@ Lehrkraft; die fachliche Beschreibung steht in [FACHKONZEPT.md](FACHKONZEPT.md) 
 Route in [PII_MATRIX.de.md](PII_MATRIX.de.md). Sicherheitsrelevant daran:
 
 - `admin` hat Vollzugriff (`["*"]`), die Rechte kommen beim Login aus `role_permissions`.
-- `leitung` hat die Rechte des Admins **minus** `manage_users` und die drei Rechte der Einstellungen
-  (`manage_settings`, `manage_school_settings`, `assign_class_teachers`), abgeleitet aus der
-  Admin-Zeile, nicht abgeschrieben. `manage_users` fehlt, weil man mit ihm die E-Mail-Adresse eines
+- `leitung` hat die Rechte des Admins **minus** die Rechte der Konten (`manage_users`, `view_admin_log`)
+  und der Einstellungen (`leitungVerschlossen` in `internal/db/rolle_leitung_test.go`), abgeleitet aus
+  der Admin-Zeile, nicht abgeschrieben. `manage_users` fehlt, weil man mit ihm die E-Mail-Adresse eines
   Kontos ändert und die Anmeldung eine Person allein an ihrer E-Mail erkennt: Die Rechtevergabe wäre
   der Weg in jedes Konto.
 - `helfer` scannt, leiht aus, nimmt zurück und liest den Katalog, ohne Schülerlisten und Mahnwesen.

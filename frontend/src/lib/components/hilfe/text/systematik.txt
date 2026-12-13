@@ -18,7 +18,7 @@
 - Umbenennen: Der neue Name gilt an allen Büchern mit.
 - Löschen: Nur wenn kein Buch es trägt.
 = Name: Der Name des Fachs.
-## Schlagworte | Systematik & Schlagworte › Schlagworte | edit_systematik
+## Schlagworte | Systematik & Schlagworte › Schlagworte | edit_keywords
 ~ Schlagwort umbenennen, zusammenführen, Verweis, Filter
 @ karte schlagworte
 - Schlagwort suchen: Findet Wörter und Verweise.

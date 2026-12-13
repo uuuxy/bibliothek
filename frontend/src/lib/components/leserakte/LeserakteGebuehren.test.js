@@ -23,7 +23,7 @@ const daten = {
 			status: 'offen'
 		}
 	],
-	darfBearbeiten: true,
+	rechte: { forderungen: true, bescheidErstellen: true },
 	onChanged: () => {}
 };
 

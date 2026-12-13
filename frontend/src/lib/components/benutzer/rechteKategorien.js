@@ -8,6 +8,8 @@
 // die Zeile hier nach.
 
 import { rechteAdministration } from './rechteAdministration.js';
+import { rechteEinstellungen } from './rechteEinstellungen.js';
+import { rechteMedienkatalog, rechteSystematikUndInventur } from './rechteMedien.js';
 
 export const rechteBeschreibungen = [
 	{
@@ -17,7 +19,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'view_students',
 				label: 'Leserdatei anzeigen',
-				desc: 'Leserdatei und Klassen einsehen, Ausleihhistorie eines Titels; Mahnwesen einsehen und die Mahnliste drucken; Kontoauszug, Ersatzforderung, Schüler-Etiketten und Ausweise drucken, im Druck-Center auch klassenweise'
+				desc: 'Leserdatei und Klassen einsehen, Ausleihhistorie eines Titels; Kontoauszug, Ersatzforderung, Schüler-Etiketten und Ausweise drucken, im Druck-Center auch klassenweise'
 			},
 			{
 				key: 'create_students',
@@ -32,7 +34,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'lock_students',
 				label: 'Ausleihsperre setzen und aufheben',
-				desc: 'In der Akte einen Leser sperren und die Sperre aufheben, an der Theke auch im Sperr-Dialog; dort einen Hinweis wie eine offene Forderung oder überfällige Bücher mit „Einmalig ignorieren“ übergehen'
+				desc: 'In der Akte einen Leser sperren und die Sperre aufheben, an der Theke auch im Sperr-Dialog'
 			},
 			{
 				key: 'report_damage',
@@ -41,13 +43,23 @@ export const rechteBeschreibungen = [
 			},
 			{
 				key: 'manage_claims',
-				label: 'Forderungen und Bescheide',
-				desc: 'Schadensfälle als bezahlt buchen oder stornieren, Bescheide über Schadensersatz erstellen und als übergeben vermerken'
+				label: 'Forderungen verwalten',
+				desc: 'Schadensfälle in der Akte als bezahlt buchen oder mit Angabe des Grunds stornieren'
+			},
+			{
+				key: 'issue_notices',
+				label: 'Bescheide erstellen',
+				desc: 'Bescheide über Schadensersatz erstellen, in der Akte oder im Mahnwesen, und nach Ablauf der Frist als übergeben vermerken'
+			},
+			{
+				key: 'view_dunning',
+				label: 'Mahnwesen anzeigen',
+				desc: 'Überfällige Ausleihen, offene Forderungen und Bescheide aller Schüler einsehen, die Mahnliste drucken und Bescheide nachdrucken. Öffnet den Menüpunkt „Mahnwesen“.'
 			},
 			{
 				key: 'send_dunning',
 				label: 'Mahnungen versenden',
-				desc: 'Mahnbriefe drucken, was die Mahnung zählt, sowie Mahnlisten und die Kontoauszüge der Abgänger an die Klassenleitungen mailen'
+				desc: 'Mahnbriefe drucken, was die Mahnung zählt, und Mahnlisten an die Klassenleitungen mailen, zusammen mit „Mahnwesen anzeigen“; ebenso die Kontoauszüge der Abgänger, zusammen mit „Abgängerliste einsehen“'
 			},
 			{
 				key: 'delete_students',
@@ -66,52 +78,8 @@ export const rechteBeschreibungen = [
 			}
 		]
 	},
-	{
-		category: 'Medien & Inventar',
-		icon: 'menu_book',
-		items: [
-			{
-				key: 'view_books',
-				label: 'Medienkatalog anzeigen',
-				desc: 'Titel, Exemplare und Geräte einsehen; Buch-Etiketten drucken, im Druck-Center zusammen mit „Medienkatalog bearbeiten“; Schulklassen-Übersicht'
-			},
-			{
-				key: 'edit_books',
-				label: 'Medienkatalog bearbeiten',
-				desc: 'Titel und Exemplare anlegen und ändern: Barcode, Status, Schadensnotiz, Defekt, Aussonderung; Etiketten-Druckstatus und Geräte; am Buch eine neue Signatur anlegen; unter „Klassensätze“ einer Klasse Bücher zuweisen und ihre Buchliste löschen'
-			},
-			{
-				key: 'edit_systematik',
-				label: 'Systematik & Schlagworte pflegen',
-				desc: 'Die Listen unter „Systematik & Schlagworte“ pflegen: Signaturen, Fächer und Schlagworte umbenennen, zusammenführen und löschen; Signaturen und Fächer zusammen mit „Medienkatalog anzeigen“. Öffnet den Menüpunkt „Systematik & Schlagworte“.'
-			},
-			{
-				key: 'import_export_books',
-				label: 'Listen importieren und exportieren',
-				desc: 'Bücher aus einer CSV- oder Excel-Liste übernehmen und den Katalog als CSV herunterladen, unter Einstellungen → Datenverwaltung. Wer auch die Theke bedienen darf, spielt dort die Offline-Sicherungen anderer Rechner ein.'
-			},
-			{
-				key: 'edit_lmf_plan',
-				label: 'LMF-Plan bearbeiten',
-				desc: 'Rückgabe- und Ausgabetermine je Klasse planen, den Entwurf als PDF drucken und veröffentlichen; ein veröffentlichter Rückgabe-Plan setzt die Fristen der Lernmittel. Unter Einstellungen → LMF-Aktionen die Lernmittel einer ganzen Klasse auf ein neues Datum verlängern. Öffnet den Menüpunkt „Schuljahreswechsel“.'
-			},
-			{
-				key: 'delete_books',
-				label: 'Titel und Exemplare löschen',
-				desc: 'Exemplare und ganze Titel endgültig löschen; zwei Titel desselben Buchs zusammenführen'
-			},
-			{
-				key: 'inventory_scan',
-				label: 'Inventur durchführen',
-				desc: 'Laufende Inventur einsehen und Exemplare einscannen. Öffnet den Menüpunkt „Inventur“.'
-			},
-			{
-				key: 'manage_inventory',
-				label: 'Bestand verwalten',
-				desc: 'Inventuren starten, abbrechen und abschließen; Fehlbestand als gefunden buchen oder endgültig löschen'
-			}
-		]
-	},
+	rechteMedienkatalog,
+	rechteSystematikUndInventur,
 	{
 		category: 'Bestellungen & Theke',
 		icon: 'shopping_cart',
@@ -120,6 +88,11 @@ export const rechteBeschreibungen = [
 				key: 'perform_actions',
 				label: 'Theke bedienen',
 				desc: 'Ausleihe, Rückgabe, Scan und Suche an der Theke, die Kernfunktion der Helfer-Rolle, ohne Leserdatei und Mahnwesen'
+			},
+			{
+				key: 'override_warnings',
+				label: 'Hinweise an der Theke übergehen',
+				desc: 'Einen Hinweis wie eine offene Forderung oder überfällige Bücher im Sperr-Dialog der Theke mit „Einmalig ignorieren“ übergehen. Eine Ausleihsperre hebt das nicht auf.'
 			},
 			{
 				key: 'extend_loans',
@@ -144,7 +117,12 @@ export const rechteBeschreibungen = [
 			{
 				key: 'create_orders',
 				label: 'Bestellungen verwalten',
-				desc: 'Bestellungen anlegen und bestätigen; Titel per ISBN anlegen und Signatur setzen; Lieferanten pflegen'
+				desc: 'Bestellungen anlegen und bestätigen; Titel per ISBN anlegen und Signatur setzen'
+			},
+			{
+				key: 'manage_suppliers',
+				label: 'Lieferanten verwalten',
+				desc: 'Unter Einstellungen → Lieferanten Händler anlegen, ändern und löschen, zusammen mit „Bestellungen anzeigen“'
 			},
 			{
 				key: 'receive_deliveries',
@@ -153,8 +131,13 @@ export const rechteBeschreibungen = [
 			},
 			{
 				key: 'handle_requests',
-				label: 'Klassensätze und Meldungen erledigen',
-				desc: 'Die Klassensatz-Reservierungen und die Meldungen der Lehrkräfte sehen, Klassensätze bereitstellen und Meldungen abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Bestellungen“ mit diesen beiden Listen.'
+				label: 'Klassensätze bereitstellen',
+				desc: 'Die Klassensatz-Reservierungen der Lehrkräfte sehen und als bereitgestellt abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Bestellungen“ mit dieser Liste.'
+			},
+			{
+				key: 'handle_reports',
+				label: 'Meldungen erledigen',
+				desc: 'Die Meldungen der Lehrkräfte aus „Mein Portal“ sehen und abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Bestellungen“ mit dieser Liste.'
 			},
 			{
 				key: 'view_graduates',
@@ -163,5 +146,6 @@ export const rechteBeschreibungen = [
 			}
 		]
 	},
+	rechteEinstellungen,
 	rechteAdministration
 ];

@@ -27,17 +27,18 @@ export function starteHintergrundAbrufe(user) {
 			nachbuchMeldungen.init()
 		);
 	}
+	// Beide Zahlen speisen das Badge an „Bestellungen", jede mit dem Recht ihrer Route.
 	if (hatRecht(user, 'handle_requests')) {
-		// GET /api/reservierungen/klassensatz/anzahl + /api/anliegen/anzahl — beide handle_requests,
-		// beide speisen das Badge an „Bestellungen".
-		const bestellArbeit = () => {
-			uiStore.fetchPendingReservierungen();
-			uiStore.fetchOffeneAnliegen();
-		};
-		bestellArbeit();
-		timer.push(setInterval(bestellArbeit, 30_000));
+		// GET /api/reservierungen/klassensatz/anzahl
+		uiStore.fetchPendingReservierungen();
+		timer.push(setInterval(() => uiStore.fetchPendingReservierungen(), 30_000));
 	}
-	if (hatRecht(user, 'edit_books')) {
+	if (hatRecht(user, 'handle_reports')) {
+		// GET /api/anliegen/anzahl
+		uiStore.fetchOffeneAnliegen();
+		timer.push(setInterval(() => uiStore.fetchOffeneAnliegen(), 30_000));
+	}
+	if (hatRecht(user, 'edit_copies')) {
 		// GET /api/exemplare/etiketten-offen/anzahl — speist das Badge an „Druck-Center".
 		// Seltener als die Reservierungen: Offene Etiketten ändern sich nur beim
 		// Einbuchen und beim Drucken, nicht im Minutentakt.

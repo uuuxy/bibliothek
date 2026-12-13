@@ -5,6 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { BERICHTE_REITER } from './components/berichte/berichteReiter.js';
 import { BESTELLWESEN_REITER } from './components/bestellungen/bestellwesenReiter.js';
+import { SYSTEM_LOGS_REITER } from './components/system/systemLogsReiter.js';
+import { SYSTEMATIK_RECHTE, SYSTEMATIK_REITER } from './components/systematik/systematikReiter.js';
 import {
 	darfSehen,
 	erlaubteBildschirme,
@@ -158,18 +160,40 @@ describe('Menü-Sichtbarkeit', () => {
 		);
 	});
 
-	it('stellt „Systematik & Schlagworte“ unter System an edit_systematik', () => {
-		// Die Listen darin sind zum Pflegen da; ihre Türen verlangen edit_systematik. Wer Bücher nur
-		// ansehen oder bearbeiten darf, findet sie über „Suche & Filter“ und hat den Punkt nicht im Menü.
+	it('stellt „Systematik & Schlagworte“ unter System an die Rechte der Pflege', () => {
+		// Die Listen darin sind zum Pflegen da; ihre Türen verlangen edit_systematik oder edit_keywords.
+		// Wer Bücher nur ansehen oder bearbeiten darf, findet sie über „Suche & Filter“ und hat den
+		// Punkt nicht im Menü.
 		const system = menueGruppen.find((g) => g.name === 'System');
 		const punkt = system?.items.find((i) => i.id === 'systematik');
 		if (!punkt) throw new Error('Menüpunkt systematik fehlt — Test läuft ins Leere');
 		expect(punkt.label).toBe('Systematik & Schlagworte');
 		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['edit_systematik'] })).toBe(true);
+		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['edit_keywords'] })).toBe(true);
 		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['edit_books'] })).toBe(false);
 		expect(darfSehen(punkt, { rolle: 'mitarbeiter', permissions: ['view_books'] })).toBe(false);
 		expect(darfSehen(punkt, helfer), 'Helfer').toBe(false);
 		expect(bildschirmGesperrt('systematik', erlaubteBildschirme(helfer))).toBe(true);
+		// Jeder Reiter braucht eines der Rechte, die den Punkt öffnen: keiner ohne Tür.
+		const ohneTuer = SYSTEMATIK_REITER.filter(
+			(r) => !r.rechte.some((recht) => SYSTEMATIK_RECHTE.includes(recht))
+		);
+		expect(ohneTuer.map((r) => r.id)).toEqual([]);
+	});
+
+	it('öffnet „System-Logs“ mit jedem der drei Rechte, und jedes zeigt sein Protokoll', () => {
+		// Hing der Punkt am Recht des ersten Reiters, hatte die Theken-Auskunft allein keine Tür.
+		const logs = allePunkte.find((i) => i.id === 'system-logs');
+		if (!logs) throw new Error('Menüpunkt system-logs fehlt — Test läuft ins Leere');
+		expect(SYSTEM_LOGS_REITER.map((r) => [r.id, r.recht])).toEqual([
+			['system', 'audit_logs'],
+			['admin', 'view_admin_log'],
+			['thekenauskunft', 'audit_details']
+		]);
+		for (const { recht } of SYSTEM_LOGS_REITER) {
+			expect(darfSehen(logs, { rolle: 'mitarbeiter', permissions: [recht] }), recht).toBe(true);
+		}
+		expect(darfSehen(logs, { rolle: 'mitarbeiter', permissions: ['manage_users'] })).toBe(false);
 	});
 
 	it('nennt am Menüpunkt „Einstellungen" genau die Rechte der Kategorien', () => {
@@ -255,39 +279,41 @@ describe('Menü-Sichtbarkeit', () => {
 	});
 
 	it('zeigt „Berichte“ genau dann, wenn einer seiner Reiter aufgeht', () => {
-		// Die Bücher hängen an view_books wie ihre vier Routen (internal/api/routen_katalog.go), die
-		// Bestellberichte an view_orders, die Statistiken an view_stats wie ihre: über die
+		// Die Bücher hängen an view_stock_books wie ihre vier Routen (internal/api/routen_katalog.go),
+		// die Bestellberichte an view_orders, die Statistiken an view_stats wie ihre: über die
 		// Verteilungen der drei Rechte geprüft.
 		const berichte = allePunkte.find((i) => i.id === 'berichte');
 		if (!berichte) throw new Error('Menüpunkt berichte fehlt — Test läuft ins Leere');
 		expect(BERICHTE_REITER.map((r) => [r.id, r.recht])).toEqual([
-			['zugangsbuch', 'view_books'],
-			['abgangsbuch', 'view_books'],
+			['zugangsbuch', 'view_stock_books'],
+			['abgangsbuch', 'view_stock_books'],
 			['bestellberichte', 'view_orders'],
 			['statistiken', 'view_stats']
 		]);
 		for (const rechte of [
 			[],
 			['view_books'],
+			['view_stock_books'],
 			['view_orders'],
 			['view_stats'],
-			['view_books', 'view_orders'],
-			['view_books', 'view_orders', 'view_stats']
+			['view_stock_books', 'view_orders'],
+			['view_stock_books', 'view_orders', 'view_stats']
 		]) {
 			const reiterAuf = BERICHTE_REITER.some((r) => rechte.includes(r.recht));
 			const nutzer = { rolle: 'mitarbeiter', permissions: rechte };
 			expect(darfSehen(berichte, nutzer), rechte.join(', ') || 'ohne Recht').toBe(reiterAuf);
 		}
-		// Der Helfer ab Werk hat view_books und nicht view_orders: Er behält den Bestandsnachweis.
+		// Der Helfer ab Werk hat view_stock_books und nicht view_orders: Er hat den Bestandsnachweis.
 		expect(darfSehen(berichte, helfer), 'Helfer').toBe(true);
 		expect(hatRecht(helfer, 'view_orders'), 'Helfer ohne Bestellberichte').toBe(false);
 		expect(darfSehen(berichte, kollegium), 'Kollegium').toBe(false);
 	});
 
 	it('zeigt „Bestellungen“ genau dann, wenn einer seiner Reiter aufgeht', () => {
-		// Bestellungen, Wareneingang und Historie hängen an view_orders wie ihre Routen, die Listen
-		// der Klassensätze und Meldungen an handle_requests (internal/api/routen_katalog.go): Wer
-		// nur diese Listen abarbeitet, erreicht sie ohne die Bestellungen.
+		// Bestellungen, Wareneingang und Historie hängen an view_orders wie ihre Routen, die
+		// Klassensätze an handle_requests und die Meldungen an handle_reports
+		// (internal/api/routen_katalog.go): Wer nur eine der Listen abarbeitet, erreicht sie ohne die
+		// Bestellungen.
 		const bestellungen = allePunkte.find((i) => i.id === 'orders');
 		if (!bestellungen) throw new Error('Menüpunkt orders fehlt — Test läuft ins Leere');
 		expect(BESTELLWESEN_REITER.map((r) => [r.id, r.recht])).toEqual([
@@ -295,12 +321,13 @@ describe('Menü-Sichtbarkeit', () => {
 			['wareneingang', 'view_orders'],
 			['historie', 'view_orders'],
 			['klassensaetze', 'handle_requests'],
-			['anliegen', 'handle_requests']
+			['anliegen', 'handle_reports']
 		]);
 		for (const rechte of [
 			[],
 			['view_orders'],
 			['handle_requests'],
+			['handle_reports'],
 			['create_orders'],
 			['view_orders', 'handle_requests']
 		]) {

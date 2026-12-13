@@ -312,7 +312,7 @@ describe('BestellDetail: der Stand kommt, während die Bestellung offen ist', ()
 describe('BestellDetail: ein Sprung steht nur mit dem Recht der Seite da', () => {
 	it.each([
 		[['view_orders'], []],
-		[['view_orders', 'edit_books'], ['1 Etikett für Titel A nachdrucken']],
+		[['view_orders', 'edit_copies'], ['1 Etikett für Titel A nachdrucken']],
 		[['view_orders', 'view_books'], ['Buchakte von Titel A öffnen']]
 	])('mit %j', async (permissions, erwartet) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });

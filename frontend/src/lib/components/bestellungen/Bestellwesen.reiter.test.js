@@ -17,7 +17,7 @@ import Bestellwesen from './Bestellwesen.svelte';
 
 // Die Seitenleiste zählt an „Bestellungen“ die offenen Meldungen der Lehrkräfte mit
 // (SeitenleisteZiele, wartendeArbeit). Der Reiter „Meldungen“ trägt dieselbe Zahl; ohne sie
-// führte die Zahl in der Seitenleiste ins Leere. Beide hängen an handle_requests.
+// führte die Zahl in der Seitenleiste ins Leere. Beide hängen an handle_reports.
 const vorher = authStore.currentUser;
 afterEach(() => {
 	authStore.currentUser = vorher;
@@ -27,7 +27,7 @@ describe('Bestellwesen: die Zahlen an den Reitern', () => {
 	it('zeigt die offenen Meldungen am Reiter „Meldungen“', async () => {
 		authStore.currentUser = /** @type {any} */ ({
 			rolle: 'mitarbeiter',
-			permissions: ['view_orders', 'handle_requests']
+			permissions: ['view_orders', 'handle_reports']
 		});
 		uiStore.offeneAnliegen = 2;
 		uiStore.pendingReservierungen = 0;

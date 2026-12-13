@@ -84,7 +84,6 @@ describe('Seite „Hilfe“', () => {
 			'Ausleihe (Theke)',
 			'Medienkatalog',
 			'Klassensätze',
-			'Berichte',
 			'Ohne Anmeldung',
 			'Was mache ich, wenn …',
 			'Wörter erklärt'

@@ -203,10 +203,10 @@ describe('Wer findet was in der Hilfe', () => {
 	});
 
 	// Ein Eintrag zeigt sich mit dem Recht des Knopfs oder Menüpunkts, den er nennt, nicht mit dem
-	// eines Nachbarn: Listenimport und Export hängen an import_export_books, „Systematik &
-	// Schlagworte“ an edit_systematik, „Signatur anlegen“ an edit_books, die Suche unter
-	// Bestellungen an create_orders, „Alle auswählen“ und „Löschen“ der Buchakte an delete_books.
-	// Ein Konto mit delete_books ohne edit_books wählt und löscht dort Exemplare.
+	// eines Nachbarn: der Listenimport an import_export_books, der Export an export_books, die
+	// Schlagworte an edit_keywords, „Signatur anlegen“ an edit_books, die Suche unter Bestellungen an
+	// create_orders, „Alle auswählen“ und „Löschen“ der Buchakte an delete_copies. Ein Konto mit
+	// delete_copies ohne edit_copies wählt und löscht dort Exemplare.
 	it('ein Eintrag folgt dem Recht dessen, was er beschreibt', () => {
 		/** @param {string[]} permissions @param {string} blatt */
 		const namen = (permissions, blatt) =>
@@ -214,12 +214,12 @@ describe('Wer findet was in der Hilfe', () => {
 				.flatMap((k) => k.blaetter)
 				.find((b) => b.titel === blatt)
 				?.eintraege.map((e) => e.name) ?? [];
-		expect(namen(['import_export_books'], 'Datenverwaltung')).toEqual(
-			expect.arrayContaining([
-				'Listenimport nach ISBN und Stückzahl',
-				'Katalog als CSV herunterladen'
-			])
-		);
+		expect(namen(['import_export_books'], 'Datenverwaltung')).toEqual([
+			'Listenimport nach ISBN und Stückzahl'
+		]);
+		expect(namen(['export_books'], 'Datenverwaltung')).toEqual(['Katalog als CSV herunterladen']);
+		expect(namen(['import_altsoftware'], 'Datenverwaltung')).toEqual(['Übernahme aus Altsoftware']);
+		expect(namen(['edit_mail_templates'], 'Mail')).toEqual(['Mail-Vorlagen']);
 		expect(namen(['edit_systematik', 'view_books'], 'Signaturen')).not.toContain(
 			'Signatur anlegen'
 		);
@@ -227,12 +227,11 @@ describe('Wer findet was in der Hilfe', () => {
 			'Signatur anlegen'
 		);
 		const suche = 'Wo finde ich welche Suche?';
-		expect(namen(abWerk('MITARBEITER').permissions, suche)).not.toContain(
-			'Systematik & Schlagworte'
-		);
+		expect(namen(abWerk('MITARBEITER').permissions, suche).join()).not.toContain('Systematik');
+		expect(namen(['edit_keywords'], suche)).toContain('Systematik & Schlagworte › Schlagworte');
 		expect(namen(['view_orders'], suche)).not.toContain('Bestellungen');
 		expect(namen(['view_orders', 'create_orders'], suche)).toContain('Bestellungen');
-		const exemplare = namen(['view_books', 'delete_books'], 'Buchakte: Exemplare');
+		const exemplare = namen(['view_books', 'delete_copies'], 'Buchakte: Exemplare');
 		expect(exemplare).toEqual(expect.arrayContaining(['Alle auswählen', 'Löschen']));
 		expect(exemplare).not.toContain('Standort ändern');
 	});

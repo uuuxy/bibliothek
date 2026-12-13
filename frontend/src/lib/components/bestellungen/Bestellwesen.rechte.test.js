@@ -87,12 +87,13 @@ describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
 	});
 });
 
-// Jeder Reiter hängt am Recht seiner Routen (bestellwesenReiter.js): „Klassensätze und Meldungen
-// erledigen“ öffnet die Seite allein mit ihren zwei Listen und fragt keine Tür der Bestellungen, die
+// Jeder Reiter hängt am Recht seiner Routen (bestellwesenReiter.js): „Klassensätze bereitstellen“ und
+// „Meldungen erledigen“ öffnen die Seite je mit ihrer Liste und fragen keine Tür der Bestellungen, die
 // mit 403 antwortete; „Bestellungen anzeigen“ allein zeigt die beiden Listen nicht.
 describe('Bestellwesen: die Reiter folgen den Rechten', () => {
 	it.each([
-		[['handle_requests'], ['Klassensatz-Reservierungen', 'Meldungen']],
+		[['handle_requests'], ['Klassensatz-Reservierungen']],
+		[['handle_reports'], ['Meldungen']],
 		[['view_orders'], ['Bestellungen', 'Wareneingang', 'Bestellhistorie']]
 	])('mit %j', async (permissions, erwartet) => {
 		// Die Listen der Klassensätze und Meldungen kommen über apiFetch als Liste.
@@ -117,11 +118,11 @@ describe('Bestellwesen: die Reiter folgen den Rechten', () => {
 
 // „Etiketten drucken“ öffnet im Druck-Center den Reiter „Buch-Etiketten“. Ohne dessen Rechte sprang
 // der Klick auf einen anderen Reiter oder zur Theke. Die Zahl am Druck-Center fragt nur, wer
-// edit_books hat: Die Tür verlangt es, ohne das Recht kam bei jedem Einbuchen eine Ablehnung.
+// edit_copies hat: Die Tür verlangt es, ohne das Recht kam bei jedem Einbuchen eine Ablehnung.
 describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 	it.each([
-		['mit dem Recht auf die Etiketten', ['view_books', 'edit_books'], 'Etiketten drucken'],
-		['ohne das Recht auf die Etiketten', ['view_books'], undefined]
+		['mit dem Recht auf die Etiketten', ['view_books', 'edit_copies'], 'Etiketten drucken'],
+		['ohne das Recht auf die Etiketten', ['view_books', 'edit_books'], undefined]
 	])('%s', async (_name, zusatz, aktion) => {
 		vi.mocked(apiPost).mockResolvedValue({
 			received_items: [{ id: 'e1', barcode_id: 'B-1', etikett_gedruckt: false }]
@@ -137,7 +138,7 @@ describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 		expect(snackbars.toasts[0].message).toContain('braucht noch ein Etikett');
 		expect(snackbars.toasts[0].aktion?.label).toBe(aktion);
 		const gezaehlt = JSON.stringify(vi.mocked(apiFetch).mock.calls).includes('etiketten-offen');
-		expect(gezaehlt).toBe(zusatz.includes('edit_books'));
+		expect(gezaehlt).toBe(zusatz.includes('edit_copies'));
 	});
 });
 

@@ -23,7 +23,7 @@ type exemplarEigentumAnfrage struct {
 // ExemplarEigentumSetzen setzt das Eigentum markierter Exemplare. Die Buchakte ruft die Tür im
 // Reiter „Exemplare" über „Eigentum ändern".
 //
-// Recht edit_books wie Barcode und Status desselben Exemplars. Der Grund ist Pflicht; jede
+// Recht edit_copies wie Barcode und Status desselben Exemplars. Der Grund ist Pflicht; jede
 // Änderung steht mit altem und neuem Wert im Protokoll (repository.SetzeExemplarEigentum).
 func (t *Tueren) ExemplarEigentumSetzen() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {

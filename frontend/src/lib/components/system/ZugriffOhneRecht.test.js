@@ -11,7 +11,7 @@ import Konten from '../benutzer/Konten.svelte';
 import Logbuch from './Logbuch.svelte';
 import VerwaltungsProtokoll from './VerwaltungsProtokoll.svelte';
 
-// Die drei Listen hängen an vergebbaren Rechten (manage_users, audit_logs), nicht an der Rolle
+// Die drei Listen hängen an vergebbaren Rechten (manage_users, audit_logs, view_admin_log), nicht an der Rolle
 // Administrator. Bei 403 stand dort „Nur für System-Administratoren", auch wenn eine andere
 // Rolle das Recht bekommen hatte oder es einem Administrator genommen war. Jetzt steht da, was
 // der Server sagt.

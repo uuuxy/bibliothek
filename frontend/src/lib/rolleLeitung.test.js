@@ -114,7 +114,7 @@ describe('Login-Weiche', () => {
 	}
 
 	it('eine Leitung kommt in die Verwaltung, nicht ins Portal', async () => {
-		// Rechte einer Leitung ab Werk: alles außer manage_users/manage_settings.
+		// Rechte einer Leitung ab Werk: alles außer Konten und Einstellungen.
 		await meldeAn('leitung', ['perform_actions', 'view_students', 'view_books']);
 		expect(appState.adminAuthenticated).toBe(true);
 	});

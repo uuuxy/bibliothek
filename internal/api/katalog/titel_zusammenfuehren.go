@@ -12,7 +12,7 @@ import (
 
 // Zwei Titel desselben Buchs zu einem. Regeln und SQL stehen in
 // internal/repository/titel_zusammenfuehren.go; hier nur Recht, Rumpf, Fehlerbild und Protokoll. Das
-// Recht ist delete_books wie beim Löschen eines Titels: Danach gibt es einen der beiden nicht mehr.
+// Recht ist merge_books: Danach gibt es einen der beiden Titel nicht mehr.
 
 // meldungZweiISBN lehnt zwei Titel ab, die beide eine ISBN tragen.
 const meldungZweiISBN = "Beide Titel tragen eine ISBN, sind also zwei Ausgaben. Zwei Ausgaben bleiben eigene Titel; für sie gibt es „Andere Auflage zuordnen“."

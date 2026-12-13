@@ -253,11 +253,11 @@ func (s *Server) registriereAnmeldeRouten(mux *http.ServeMux) {
 }
 
 func (s *Server) registriereImportRouten(mux *http.ServeMux) {
-	// Die Übernahme aus Altsoftware bringt auch Leser, Fotos und Ausleihen mit und gehört deshalb zur
-	// Einrichtung des Programms (manage_settings).
-	mux.Handle("POST /api/import/altsoftware-paket", s.verlangeRecht("manage_settings")(s.system().AltsoftwarePaketEinspielen(s.uebernahme)))
-	mux.Handle("GET /api/import/altsoftware-paket", s.verlangeRecht("manage_settings")(s.system().AltsoftwarePaketStand(s.uebernahme)))
-	mux.Handle("GET /api/import/altsoftware-paket/protokoll", s.verlangeRecht("manage_settings")(s.system().AltsoftwarePaketProtokoll(s.uebernahme)))
+	// Die Übernahme aus Altsoftware bringt auch Leser, Fotos und Ausleihen mit: ein eigenes Recht, kein
+	// Teil der Technik-Einstellungen und keiner des Listenimports.
+	mux.Handle("POST /api/import/altsoftware-paket", s.verlangeRecht("import_altsoftware")(s.system().AltsoftwarePaketEinspielen(s.uebernahme)))
+	mux.Handle("GET /api/import/altsoftware-paket", s.verlangeRecht("import_altsoftware")(s.system().AltsoftwarePaketStand(s.uebernahme)))
+	mux.Handle("GET /api/import/altsoftware-paket/protokoll", s.verlangeRecht("import_altsoftware")(s.system().AltsoftwarePaketProtokoll(s.uebernahme)))
 }
 
 // registriereOberflaechenRouten liefert den Stand der Oberfläche, den jede Antwort nennt.

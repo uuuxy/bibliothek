@@ -40,21 +40,27 @@ describe('Hintergrund-Abrufe', () => {
 		expect(nachbuch.init).not.toHaveBeenCalled();
 	});
 
-	// Beide Zahlen kommen von Routen mit handle_requests; wer nur Bestellungen ansehen darf, holt sie
-	// nicht und sammelt keinen 403.
+	// Jede Zahl kommt von einer Route mit eigenem Recht; wer eines nicht hat, holt sie nicht und
+	// sammelt keinen 403.
 	it.each([
-		[['view_orders'], false],
-		[['handle_requests'], true]
-	])('holt die Zahlen der Klassensätze und Meldungen mit %j: %s', (permissions, holt) => {
+		[['view_orders', 'edit_books'], []],
+		[['handle_requests'], ['fetchPendingReservierungen']],
+		[['handle_reports'], ['fetchOffeneAnliegen']],
+		[['edit_copies'], ['fetchOffeneEtiketten']]
+	])('holt mit %j nur die Zahlen dieses Rechts: %j', (permissions, geholt) => {
 		starteHintergrundAbrufe({ rolle: 'mitarbeiter', permissions })();
-		expect(uiStore.fetchPendingReservierungen).toHaveBeenCalledTimes(holt ? 1 : 0);
-		expect(uiStore.fetchOffeneAnliegen).toHaveBeenCalledTimes(holt ? 1 : 0);
+		const zahlen = /** @type {const} */ ([
+			'fetchPendingReservierungen',
+			'fetchOffeneAnliegen',
+			'fetchOffeneEtiketten'
+		]);
+		expect(zahlen.filter((name) => uiStore[name].mock.calls.length > 0)).toEqual(geholt);
 	});
 
 	it('das Aufräumen nimmt die Zahlen an der Seitenleiste mit', () => {
 		const aufraeumen = starteHintergrundAbrufe({
 			rolle: 'admin',
-			permissions: ['view_orders', 'edit_books']
+			permissions: ['view_orders', 'edit_copies']
 		});
 		Object.assign(uiStore, { pendingReservierungen: 3, offeneAnliegen: 2, offeneEtiketten: 7 });
 		aufraeumen();

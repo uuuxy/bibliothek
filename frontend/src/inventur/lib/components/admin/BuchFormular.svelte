@@ -22,8 +22,8 @@
 	import TitelLoeschen from '../../../../lib/components/buchakte/TitelLoeschen.svelte';
 
 	/**
-	 * onDelete und onZusammengefuehrt kommen nur mit dem Recht delete_books (TitelVerwaltung) —
-	 * ohne Recht gibt es die Knöpfe nicht.
+	 * onAssignClass, onDelete und onZusammengefuehrt kommen nur mit dem Recht ihrer Tür
+	 * (TitelVerwaltung) — ohne Recht gibt es die Knöpfe nicht.
 	 */
 	let {
 		formular = $bindable(),
@@ -31,7 +31,7 @@
 		onSave,
 		onCoverUpload,
 		onCoverNeuHolen,
-		onAssignClass,
+		onAssignClass = undefined,
 		onDelete = undefined,
 		onZusammengefuehrt = undefined
 	} = $props();
@@ -158,15 +158,17 @@
 								Etiketten drucken
 							</Button>
 						{/if}
-						<Button
-							variant="secondary"
-							onclick={onAssignClass}
-							class="w-full sm:w-auto"
-							data-tip="Diesen Titel dem Klassensatz einer Schulklasse hinzufügen"
-						>
-							<Icon name="menu_book" />
-							Zum Klassensatz hinzufügen
-						</Button>
+						{#if onAssignClass}
+							<Button
+								variant="secondary"
+								onclick={() => onAssignClass([formular.id])}
+								class="w-full sm:w-auto"
+								data-tip="Diesen Titel dem Klassensatz einer Schulklasse hinzufügen"
+							>
+								<Icon name="menu_book" />
+								Zum Klassensatz hinzufügen
+							</Button>
+						{/if}
 						{#if onZusammengefuehrt}
 							<TitelZusammenfuehren bind:offen={zusammenfuehrenOffen} />
 						{/if}

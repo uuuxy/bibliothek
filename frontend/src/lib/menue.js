@@ -1,6 +1,8 @@
 import { BERICHTE_RECHTE, BERICHTE_REITER } from './components/berichte/berichteReiter.js';
 import { BESTELL_RECHTE } from './components/bestellungen/bestellwesenReiter.js';
 import { DRUCK_RECHTE } from './components/etiketten/druckCenterReiter.js';
+import { SYSTEM_LOGS_RECHTE } from './components/system/systemLogsReiter.js';
+import { SYSTEMATIK_RECHTE } from './components/systematik/systematikReiter.js';
 import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
 
 /**
@@ -112,9 +114,8 @@ export const menueGruppen = [
 			{ id: 'media_catalog', label: 'Medienkatalog', icon: 'catalog', permission: 'view_books' },
 			{ id: 'druck-center', label: 'Druck-Center', icon: 'printer', permissions: DRUCK_RECHTE },
 			{
-				// view_books, nicht manage_users: Wer den Bestand sehen darf, sieht auch die
-				// Klassensätze, auch die Bibliotheks-Helfer. Die Verwaltungsaktionen darin
-				// hängen an edit_books, geprüft in KlassenUebersicht.
+				// Wer den Bestand sehen darf, sieht auch die Klassensätze, auch die Bibliotheks-Helfer.
+				// Die Zuweisung darin verlangt edit_class_sets (KlassenUebersicht.svelte).
 				id: 'schulklassen',
 				// „Klassensätze“ statt „Schulklassen“: Die Seite zeigt Bücher je Klasse, keine
 				// Klassen. Route und id bleiben.
@@ -132,14 +133,11 @@ export const menueGruppen = [
 			// view_students — es ist dasselbe Verzeichnis, nur vollständig.
 			{ id: 'students_dir', label: 'Leserdatei', icon: 'users', permission: 'view_students' },
 			{
-				// Unter Verwaltung, nicht an der Theke: Mahnen ist Schülerarbeit, keine
-				// Thekenarbeit. view_students wie die Mahnliste (/api/mahnwesen): Mit einem
-				// anderen Recht als seine Route sähe, wer mahnen darf, den Punkt nicht. Geprüft
-				// in internal/api/rechte_paritaet_test.go.
+				// Unter Verwaltung: Mahnen ist Schülerarbeit, keine Thekenarbeit.
 				id: 'mahnwesen',
 				label: 'Mahnwesen',
 				icon: 'bell',
-				permission: 'view_students'
+				permission: 'view_dunning'
 			},
 			{ id: 'graduates', label: 'Abgänger', icon: 'academic-cap', permission: 'view_graduates' },
 			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permissions: BESTELL_RECHTE },
@@ -153,7 +151,7 @@ export const menueGruppen = [
 	{
 		name: 'System',
 		items: [
-			{ id: 'system-logs', label: 'System-Logs', icon: 'shield', permission: 'audit_logs' },
+			{ id: 'system-logs', label: 'System-Logs', icon: 'shield', permissions: SYSTEM_LOGS_RECHTE },
 			{
 				// „Schuljahreswechsel" = der LMF-Plan: Rückgabe- und Ausgabetermine je Klasse, ein-
 				// bis zweimal im Jahr gebraucht, deshalb unter System und nicht dauerhaft im
@@ -165,12 +163,11 @@ export const menueGruppen = [
 				permission: 'edit_lmf_plan'
 			},
 			{
-				// Drei Listen, ein paar Mal im Jahr gepflegt, mit eigenem Recht statt edit_books; was ihre
-				// Reiter verlangen: Systematik.svelte.
+				// Drei Listen, ein paar Mal im Jahr gepflegt, mit eigenen Rechten statt edit_books.
 				id: 'systematik',
 				label: 'Systematik & Schlagworte',
 				icon: 'label',
-				permission: 'edit_systematik'
+				permissions: SYSTEMATIK_RECHTE
 			},
 			{
 				// Ein eigener Punkt, nicht ein Reiter der Einstellungen: Auf die Rechte-Verwaltung
@@ -193,10 +190,13 @@ export const menueGruppen = [
 					'assign_class_teachers',
 					'edit_lmf_plan',
 					'import_export_books',
+					'export_books',
+					'import_altsoftware',
 					'import_students',
 					'promote_students',
-					// Lieferanten-Kategorie; Schreiben verlangt create_orders.
-					'create_orders'
+					'manage_suppliers',
+					'edit_mail_templates',
+					'view_system_status'
 				]
 			}
 		]
