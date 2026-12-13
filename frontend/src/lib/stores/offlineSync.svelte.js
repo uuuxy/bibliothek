@@ -44,6 +44,7 @@ function erzeugeOfflineSync() {
 		beobachtet = true;
 		zaehleNeu();
 		beobachteWarteschlange(zaehleNeu);
+		window.addEventListener('beforeunload', warneVorDemSchliessen);
 	}
 
 	// Abmelden beendet die Runde nach der Portion, die schon unterwegs ist: Die nächste ginge ohne
@@ -182,7 +183,6 @@ function erzeugeOfflineSync() {
 			netzLage.beiRueckkehr(() => angemeldet && starteAbgleich());
 			// War nur der Server weg, meldet der Browser nichts; die Live-Leitung kommt dann wieder.
 			abonniere('connected', () => angemeldet && wartendeAnzahl > 0 && starteAbgleich());
-			window.addEventListener('beforeunload', warneVorDemSchliessen);
 			// Jede Minute ein Anlauf: Das online-Ereignis kann fehlen, und nach 5xx/429 endet die Runde.
 			setInterval(() => {
 				if (angemeldet && wartendeAnzahl > 0 && !netzLage.offline) starteAbgleich();
