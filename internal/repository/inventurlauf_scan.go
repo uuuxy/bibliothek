@@ -8,6 +8,7 @@ import (
 	"bibliothek/internal/db"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // InventurExemplar ist, was ein Scan der Inventur vom Exemplar braucht. BarcodeID ist die
@@ -55,6 +56,7 @@ var ErrInventurAbgeschlossen = errors.New("inventur bereits abgeschlossen")
 // Der Abschluss nimmt sie mit FOR UPDATE (SperreLaufFuerAbschluss), wartet also auf den Scan
 // und sieht dessen Erfassung sicher. Ist der Lauf schon abgeschlossen, findet der Scan keine
 // offene Zeile und wird abgewiesen, statt ein Buch, das vorliegt, als Verlust zurückzulassen.
+// ErrExemplarNichtGefunden heißt: Ein anderer Platz hat das Buch seit dem Lesen gelöscht.
 func (a *InventurAbfragen) VerbucheScan(ctx context.Context, laufID string, bereich InventurBereich, exemplarID string) (LaufStand, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
@@ -77,6 +79,10 @@ func (a *InventurAbfragen) VerbucheScan(ctx context.Context, laufID string, bere
 		VALUES ($1, $2)
 		ON CONFLICT (session_id, exemplar_id) DO NOTHING
 	`, laufID, exemplarID); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" && pgErr.ConstraintName == "inventur_erfassungen_exemplar_id_fkey" {
+			return LaufStand{}, ErrExemplarNichtGefunden
+		}
 		return LaufStand{}, fmt.Errorf("scan verbuchen fehlgeschlagen: %w", err)
 	}
 
