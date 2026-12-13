@@ -44,18 +44,17 @@ func BestaetigeBestellung(ctx context.Context, db Datenbank, bestellungID, groes
 	return tag.RowsAffected() == 0, nil
 }
 
-// ErneuereBestaetigungsToken speichert den Hash eines neuen Bestätigungs-Links mit neuer Frist
-// und nennt ihr Ende. Gespeichert ist immer nur der Hash des einen gültigen Links; ein
-// früherer ist damit ungültig.
-func ErneuereBestaetigungsToken(ctx context.Context, db Datenbank, bestellungID, hash string, tage int) (time.Time, error) {
-	var gueltigBis time.Time
-	err := db.QueryRow(ctx, `
+// ErneuereBestaetigungsToken speichert den Hash eines neuen Bestätigungs-Links mit dem Ende seiner
+// Frist; pgx.ErrNoRows, wenn es die Bestellung nicht gibt. Gespeichert ist immer nur der Hash des
+// einen gültigen Links; ein früherer ist damit ungültig.
+func ErneuereBestaetigungsToken(ctx context.Context, db Datenbank, bestellungID, hash string, gueltigBis time.Time) error {
+	var id string
+	return db.QueryRow(ctx, `
 		UPDATE bestellungen_verlauf
-		SET bestaetigungs_token_hash = $1, token_gueltig_bis = now() + make_interval(days => $2)
+		SET bestaetigungs_token_hash = $1, token_gueltig_bis = $2
 		WHERE id = $3
-		RETURNING token_gueltig_bis
-	`, hash, tage, bestellungID).Scan(&gueltigBis)
-	return gueltigBis, err
+		RETURNING id
+	`, hash, gueltigBis, bestellungID).Scan(&id)
 }
 
 // LadeBestellungZuTokenHash liefert die Bestellung, zu der der Hash eines gültigen

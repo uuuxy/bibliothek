@@ -365,7 +365,7 @@ func (d *BestellDienst) schreibeBestellkopf(ctx context.Context, tx pgx.Tx, auft
 		Gesamtbetrag:         posten.gesamtbetrag,
 		Menge:                posten.menge,
 		TokenHash:            tokenHash,
-		LinkTage:             linkTage,
+		LinkGueltigBis:       bestelllink.GueltigBis(schulzeit.Jetzt(), linkTage),
 		IdempotenzSchluessel: leerAlsNil(auftrag.IdempotenzSchluessel),
 		Mittel:               auftrag.Mittel,
 	})

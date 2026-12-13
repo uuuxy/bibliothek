@@ -16,6 +16,9 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"strings"
+	"time"
+
+	"bibliothek/internal/pkg/schulzeit"
 )
 
 // TageVorgabe ist die Frist eines Links, solange die Schule unter „Bestellwesen" nichts anderes
@@ -32,6 +35,12 @@ func Tage(eingestellt int) int {
 		return TageVorgabe
 	}
 	return eingestellt
+}
+
+// GueltigBis liefert das Ende eines neuen Links: das Ende des letzten Tages seiner Frist. Mail und
+// Seite nennen nur das Datum, und der Lieferant liest es als den ganzen Tag.
+func GueltigBis(ab time.Time, tage int) time.Time {
+	return schulzeit.TagesEnde(ab.In(schulzeit.Zone()).AddDate(0, 0, tage))
 }
 
 // 32 Byte aus crypto/rand sind 256 Bit Zufall; erraten lässt sich das auch ohne Begrenzung der
