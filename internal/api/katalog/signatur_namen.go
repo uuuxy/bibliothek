@@ -36,8 +36,6 @@ func (a *signaturAnfrage) pruefe() error {
 		return apierrors.BadRequest("Bitte ein Kürzel eintragen", nil)
 	case a.Name == "":
 		return apierrors.BadRequest("Bitte einen Namen eintragen", nil)
-	case len([]rune(a.Signatur)) > hoechstensZeichenSignatur:
-		return apierrors.BadRequest("Das Kürzel ist zu lang, höchstens 50 Zeichen", nil)
 	case len([]rune(a.Name)) > hoechstensZeichenName:
 		return apierrors.BadRequest("Der Name ist zu lang, höchstens 100 Zeichen", nil)
 	case strings.Contains(a.Signatur, repository.SignaturTrenner):
@@ -56,6 +54,10 @@ func (t *Tueren) SignaturAnlegen() http.HandlerFunc {
 		req.normalisiere()
 		if err := req.pruefe(); err != nil {
 			return err
+		}
+		// Nur hier: Ein Kürzel aus Altsoftware ist manchmal länger und bekommt seinen Namen trotzdem.
+		if len([]rune(req.Signatur)) > hoechstensZeichenSignatur {
+			return apierrors.BadRequest("Das Kürzel ist zu lang, höchstens 50 Zeichen", nil)
 		}
 		if err := repository.LegeSignaturAn(r.Context(), t.DB.Pool, req.Signatur, req.Name); err != nil {
 			if errors.Is(err, repository.ErrSignaturVorhanden) {
