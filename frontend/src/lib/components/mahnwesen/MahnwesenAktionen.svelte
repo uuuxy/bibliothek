@@ -9,8 +9,7 @@
   Leiste (MahnwesenAuswahl).
 
   Den Mahnlauf-Dialog rendert nicht diese Komponente, sondern Mahnwesen.svelte auf
-  oberster Ebene: Ein Overlay hat in einem Flex-Container mit `print:hidden` nichts
-  verloren.
+  oberster Ebene: Ein Overlay hat in einem Flex-Container mit `no-print` nichts verloren.
 -->
 <script>
 	import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';

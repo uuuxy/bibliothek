@@ -48,5 +48,4 @@
 	reiter={register}
 	aktiv={mahnwesenStore.stufenFilter}
 	onwahl={(id) => (mahnwesenStore.stufenFilter = id)}
-	klasse="print:hidden"
 />

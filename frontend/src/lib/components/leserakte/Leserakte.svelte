@@ -79,7 +79,7 @@
 {:else if st.akte}
 	{#if !st.bearbeitenOffen}
 		<div
-			class="w-full grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] items-stretch text-on-surface animate-fade-in no-print print:hidden font-sans"
+			class="w-full grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] items-stretch text-on-surface animate-fade-in no-print font-sans"
 		>
 			<LeserakteKopf
 				bind:leser={st.akte}

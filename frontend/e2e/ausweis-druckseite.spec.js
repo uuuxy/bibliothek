@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu, seedSQL, uniqueSuffix } from './helpers.js';
+import { oeffneTheke, scanne } from './ohne-netz.js';
 
-// Die Druckseite einer Ausweiskarte trägt die Karte und nichts sonst.
+// Die Druckseite einer Ausweiskarte trägt die Karte und nichts sonst, und die Karte sieht aus wie am
+// Bildschirm.
 //
 // Die Karte wird über die Druck-CSS des Browsers auf eine Seite von 85,6 × 53,98 mm gesetzt.
 // Was auf dem Bildschirm außerhalb eines .no-print-Bereichs steht, druckt mit: Es schiebt die
@@ -21,12 +23,39 @@ async function druckdialogAnhalten(page) {
 }
 
 /**
- * Was im Druck zu sehen ist: die Karten und jeder Text, der nicht auf einer Karte steht.
+ * Lage und Aussehen jedes Teils einer Karte, der wievielten im Dokument.
+ * @param {import('@playwright/test').Page} page
+ * @param {number} nummer
+ */
+const kartenteile = (page, nummer) =>
+	page.evaluate((nr) => {
+		const karte = document.querySelectorAll('.print-card-box')[nr];
+		const ecke = karte.getBoundingClientRect();
+		return [...karte.querySelectorAll('*')].map((teil) => {
+			const r = teil.getBoundingClientRect();
+			const stil = getComputedStyle(teil);
+			return {
+				teil: `${teil.tagName.toLowerCase()} ${teil.textContent?.trim().slice(0, 20)}`,
+				lage: [r.left - ecke.left, r.top - ecke.top, r.width, r.height].map(Math.round).join(' '),
+				farben: `${stil.color} auf ${stil.backgroundColor}`,
+				rahmen: stil.borderTopStyle
+			};
+		});
+	}, nummer);
+
+/**
+ * Was im Druck zu sehen ist: die Karten und jeder Text, der nicht auf einer Karte steht; dazu die
+ * Teile der ersten Karte im Druck und am Bildschirm.
  * @param {import('@playwright/test').Page} page
  */
 async function druckseite(page) {
 	// Vor dem Druckdialog holt der Druck das Design vom Server; erst danach steht die Betriebsart.
 	await expect(page.locator('body')).toHaveAttribute('data-print-mode', /.+/);
+	await page.waitForFunction(() =>
+		[...document.querySelectorAll('.print-card-box img')].every(
+			(bild) => /** @type {HTMLImageElement} */ (bild).complete
+		)
+	);
 	await page.emulateMedia({ media: 'print' });
 	const lage = await page.evaluate(() => {
 		const sichtbar = (/** @type {Element} */ e) => {
@@ -62,12 +91,19 @@ async function druckseite(page) {
 			betriebsart: document.body.dataset.printMode ?? '',
 			fremd,
 			karten,
+			erste: [...document.querySelectorAll('.print-card-box')].findIndex(sichtbar),
 			linie,
 			abgeschnitten: [...abgeschnitten]
 		};
 	});
+	const imDruck = await kartenteile(page, lage.erste);
 	await page.emulateMedia({ media: 'screen' });
-	return lage;
+	// Am Bildschirm ist die Druckfläche ausgeblendet; für den Vergleich steht sie hier offen.
+	await page.evaluate((nr) => {
+		const flaeche = document.querySelectorAll('.print-card-box')[nr].parentElement;
+		flaeche?.style.setProperty('display', 'block', 'important');
+	}, lage.erste);
+	return { ...lage, imDruck, amBildschirm: await kartenteile(page, lage.erste) };
 }
 
 /**
@@ -100,6 +136,9 @@ function erwarteNurKarten(lage, wo) {
 	// 85,6 × 53,98 mm bei 96 dpi.
 	expect(lage.karten[0].breite).toBeCloseTo(323.5, 0);
 	expect(lage.karten[0].hoehe).toBeCloseTo(204, 0);
+	expect(lage.imDruck, `${wo}: Die Karte sieht im Druck anders aus als am Bildschirm.`).toEqual(
+		lage.amBildschirm
+	);
 }
 
 test.describe('Ausweis: die Druckseite trägt nur die Karte', () => {
@@ -144,6 +183,26 @@ test.describe('Ausweis: die Druckseite trägt nur die Karte', () => {
 		const lage = await druckseite(page);
 		expect(lage.betriebsart).toBe('card-single');
 		erwarteNurKarten(lage, 'Einzeldruck');
+	});
+
+	test('Einzeldruck an der Theke, während eine Fehlermeldung steht', async ({ page }) => {
+		await druckdialogAnhalten(page);
+		await oeffneTheke(page);
+		await scanne(page, ausweis);
+		const drucken = page.getByRole('button', { name: 'Ausweis drucken', exact: true });
+		await expect(drucken).toBeVisible();
+		await page.route('**/api/action', (route) =>
+			route.fulfill({ status: 409, json: { error: 'Das Buch ist gesperrt' } })
+		);
+		await scanne(page, `B-ADS-${s}`);
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Das Buch ist gesperrt' })
+		).toBeVisible();
+		await drucken.click();
+
+		const lage = await druckseite(page);
+		expect(lage.betriebsart).toBe('card-single');
+		erwarteNurKarten(lage, 'Einzeldruck an der Theke');
 	});
 
 	// Was am Bildschirm über allem liegt, hat auf dem Papier nichts zu suchen: Die Warnung vor der
