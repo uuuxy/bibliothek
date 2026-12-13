@@ -2057,7 +2057,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('198_verluste_zurueck_im_fehlbestand.sql'),
 ('199_mitarbeiter_ohne_portal.sql'),
 ('200_zustaendig_je_konto.sql'),
-('201_frist_bis_tagesende.sql')
+('201_frist_bis_tagesende.sql'),
+('202_inventur_bezeichnung_ohne_grenze.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2178,7 +2179,7 @@ CREATE TABLE IF NOT EXISTS inventur_sessions (
     scope_genau       BOOLEAN NOT NULL DEFAULT false,
     scope_subject     TEXT,                             -- 'filter'-Scope: Fach (buecher_titel.subject)
     scope_grade       SMALLINT,                         -- 'filter'-Scope: Klasse (jahrgang_von..bis enthält)
-    scope_label       VARCHAR(255) NOT NULL DEFAULT '',
+    scope_label       TEXT NOT NULL DEFAULT '',
     gestartet_von     UUID REFERENCES benutzer(id) ON DELETE SET NULL,
     gestartet_am      TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     abgeschlossen_am  TIMESTAMP WITH TIME ZONE,
