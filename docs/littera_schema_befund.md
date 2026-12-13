@@ -342,7 +342,8 @@ andere kommt mit, und was kein Feld hat, in die Altdaten ([SCRIPTS.md](SCRIPTS.m
 Für die E-Mail der Schüler führt das Programm die der Eltern; wem die in Littera gehört, steht dort nicht.
 Die Anschrift kommt mit: Mahnung und Rechnung brauchen sie, nicht jeder Bericht der LUSD führt sie, und Ehemalige stehen in keinem. Straße und
 Hausnummer stehen in Littera in einem Feld und kommen so in die Straße. Eine Anschrift aus der LUSD
-ersetzt sie.
+ersetzt sie; nennt sie eine andere Straße ohne eigene Hausnummer, fällt die alte Nummer mit, auch eine
+von Hand abgetrennte (`repository.AendereLUSDBestand`, ebenso beim Zusammenführen).
 Das Geburtsdatum kommt mit, weil `unique_schueler_name_gebdatum` nur dann greift: Ohne es
 legt der spätere LUSD-Import dieselben Schüler ein zweites Mal an.
 
