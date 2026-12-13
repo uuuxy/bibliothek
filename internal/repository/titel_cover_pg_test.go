@@ -80,7 +80,8 @@ func TestLoescheTitel_NimmtDasLokaleCoverMit(t *testing.T) {
 // Ein geholtes bleibt: Nach einer berichtigten ISBN trägt auch der neue Titel mit der alten ISBN
 // dieselbe Datei und zeigte sonst auf nichts. Der Cover-Abgleich holt sie nicht nach, für ihn hat
 // der Titel ein Cover. Das gilt auch, wenn gerade kein Titel es zeigt: Eine Suche, die in dem
-// Augenblick läuft, findet die Datei vor und trägt sie wieder ein.
+// Augenblick läuft, findet die Datei vor und trägt sie wieder ein. Ein Upload bleibt auch, wenn das
+// neue Cover denselben Namen trägt: Zwei Uploads im selben Augenblick bilden denselben.
 func TestErsetzeCover_NimmtNurDasEigeneHochgeladeneMit(t *testing.T) {
 	pool := pgTestPool(t)
 	resetAuflagen(t, pool)
@@ -114,16 +115,17 @@ func TestErsetzeCover_NimmtNurDasEigeneHochgeladeneMit(t *testing.T) {
 	abfragen := NewTitelAbfragen(pool)
 
 	schritte := []struct {
-		was, id string
-		bleiben []string
+		was, id, neu string
+		bleiben      []string
 	}{
-		{"geholtes, das ein zweiter Titel zeigt, ersetzt", berichtigt, []string{geholt, geholtAllein, hand1, hand2}},
-		{"geholtes, das kein Titel mehr zeigt, ersetzt", einziger, []string{geholt, geholtAllein, hand1, hand2}},
-		{"eigenen Upload ersetzt", allein, []string{geholt, geholtAllein, hand2}},
-		{"Upload, den ein zweiter Titel zeigt, ersetzt", zuZweit, []string{geholt, geholtAllein, hand2}},
+		{"geholtes, das ein zweiter Titel zeigt, ersetzt", berichtigt, "neu.jpg", []string{geholt, geholtAllein, hand1, hand2}},
+		{"geholtes, das kein Titel mehr zeigt, ersetzt", einziger, "neu.jpg", []string{geholt, geholtAllein, hand1, hand2}},
+		{"eigenen Upload mit demselben Namen eingetragen", allein, hand1, []string{geholt, geholtAllein, hand1, hand2}},
+		{"eigenen Upload ersetzt", allein, "neu.jpg", []string{geholt, geholtAllein, hand2}},
+		{"Upload, den ein zweiter Titel zeigt, ersetzt", zuZweit, "neu.jpg", []string{geholt, geholtAllein, hand2}},
 	}
 	for _, s := range schritte {
-		if err := abfragen.ErsetzeCover(ctx, s.id, "/uploads/neu.jpg"); err != nil {
+		if err := abfragen.ErsetzeCover(ctx, s.id, "/uploads/"+s.neu); err != nil {
 			t.Fatalf("%s: ErsetzeCover: %v", s.was, err)
 		}
 		eintraege, err := os.ReadDir("uploads")
