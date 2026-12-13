@@ -11,7 +11,6 @@
 - Nach Klasse filtern: Zeigt nur eine Klasse.
 - Name: Ein Klick öffnet die Akte. {view_students}
 - Aktualisieren: Lädt die Liste neu.
-* „Keine Eltern-E-Mail hinterlegt“ steht als Symbol an der Zeile.
 * Von selbst mahnt das Programm niemanden. Es druckt und verschickt nur, was du auslöst.
 ## Mahnliste drucken | Mahnwesen › Liste drucken | view_dunning
 ~ Liste, Ausdruck

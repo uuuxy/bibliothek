@@ -4,7 +4,6 @@
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import NameZurAkte from './NameZurAkte.svelte';
-	import Icon from '../ui/Icon.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import Button from '../ui/Button.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
@@ -87,27 +86,12 @@
 								/>
 							</td>
 							<td>
-								<div class="flex items-center gap-1.5">
-									<NameZurAkte
-										id={schueler.schueler_id}
-										name={schueler.name}
-										etikett="Profil von {schueler.name} anzeigen"
-										rolle="text-body-medium-emphasized"
-									/>
-									{#if !schueler.eltern_email}
-										<!-- Durchgestrichener Umschlag statt Dauer-Label: Der bloße Umschlag heißt überall sonst
-										     „E-Mail“ (M3 Icons: „Icon meaning should always be unambiguous“). role="img", weil
-										     aria-label auf einem nackten <span> verboten ist (aria-prohibited-attr). -->
-										<span
-											role="img"
-											class="text-on-surface-variant shrink-0 flex items-center"
-											data-tip="Keine Eltern-E-Mail hinterlegt"
-											aria-label="Keine Eltern-E-Mail hinterlegt"
-										>
-											<Icon name="mail_off" groesse={18} />
-										</span>
-									{/if}
-								</div>
+								<NameZurAkte
+									id={schueler.schueler_id}
+									name={schueler.name}
+									etikett="Profil von {schueler.name} anzeigen"
+									rolle="text-body-medium-emphasized"
+								/>
 							</td>
 							<td>
 								<span class="text-sm text-on-surface-variant">

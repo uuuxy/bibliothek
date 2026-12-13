@@ -75,7 +75,6 @@ export const ICON_NAMEN = /** @type {const} */ ([
 	'lock_open',
 	'logout',
 	'mail',
-	'mail_off',
 	'manage_search',
 	'menu_book',
 	'merge',
