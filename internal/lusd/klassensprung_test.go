@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestIstKlassenSprung(t *testing.T) {
@@ -114,5 +116,54 @@ func TestKlassenSprungPaare_ZeileNurEinmal(t *testing.T) {
 	vorhanden := []VorschauUmbenennung{{Zeile: 2, SchuelerID: "anderer"}}
 	if paare := klassenSprungPaare(datei, z, vorhanden); len(paare) != 1 || paare[0].SchuelerID != "anderer" {
 		t.Errorf("klassenSprungPaare(…) = %+v, erwartet nur das vorhandene Paar", paare)
+	}
+}
+
+// Zwei Schüler gleichen Namens stehen in der Datei, einer im Bestand ohne Geburtsdatum: Die Zeile, die
+// in der Datei zuerst kommt, darf ihn nicht übernehmen, sonst trägt ein Kind Ausweis und Bücher des
+// anderen. Zugeordnet wird nur, wenn eine einzige offene Zeile zu seiner Klasse passt.
+func TestKlassifiziere_ZweiZeilenGleichenNamensUndEinSchuelerOhneDatum(t *testing.T) {
+	zeile := func(nr int, klasse string, geb *time.Time) Zeile {
+		return Zeile{Nr: nr, Vorname: "Max", Nachname: "Muster", Klasse: klasse, Geburtsdatum: geb}
+	}
+	januar, september := tag(2013, 1, 10), tag(2013, 9, 20)
+	faelle := []struct {
+		name          string
+		zeilen        []Zeile
+		namensvetter  bool // im Bestand steht außerdem ein Max Muster mit dem Datum vom Januar
+		zugeordnet    map[int]string
+		neu, mehrfach int
+	}{
+		{name: "beide passen zu seiner Klasse", zeilen: []Zeile{zeile(2, "07G1", januar), zeile(3, "07G2", september)},
+			zugeordnet: map[int]string{}, mehrfach: 2},
+		{name: "nur die zweite passt", zeilen: []Zeile{zeile(2, "05F1", januar), zeile(3, "08G2", september)},
+			zugeordnet: map[int]string{1: "max"}, neu: 1},
+		{name: "nur die erste passt", zeilen: []Zeile{zeile(2, "08G2", september), zeile(3, "05F1", januar)},
+			zugeordnet: map[int]string{0: "max"}, neu: 1},
+		{name: "die andere Zeile gehört dem Namensvetter", namensvetter: true,
+			zeilen:     []Zeile{zeile(2, "08G1", januar), zeile(3, "08G2", september)},
+			zugeordnet: map[int]string{0: "vetter", 1: "max"}},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			bestand := []bestandsSchueler{sprungBestand("max", "Max", "Muster", "07G2", nil, true)}
+			if f.namensvetter {
+				bestand = append(bestand, sprungBestand("vetter", "Max", "Muster", "07G1", januar, true))
+			}
+			datei, vorschau := Datei{Modus: ModusName, Zeilen: f.zeilen}, leereVorschau()
+			z := klassifiziere(datei, baueIndex(bestand, datei.Modus), vorschau)
+
+			if diff := cmp.Diff(f.zugeordnet, z.zielID); diff != "" {
+				t.Errorf("Zuordnung (-erwartet +ist):\n%s", diff)
+			}
+			if len(vorschau.Neuzugaenge) != f.neu || len(vorschau.Mehrdeutig) != f.mehrfach || len(z.ueberspringen) != f.mehrfach {
+				t.Errorf("Neuzugänge %+v, mehrdeutig %+v, übersprungen %v; erwartet %d neue und %d mehrdeutige",
+					vorschau.Neuzugaenge, vorschau.Mehrdeutig, z.ueberspringen, f.neu, f.mehrfach)
+			}
+			bleibtStehen := len(vorschau.NichtAbgleichbar) == 1 && len(vorschau.Abgaenger) == 0
+			if f.mehrfach > 0 && !bleibtStehen {
+				t.Errorf("nicht abgleichbar %+v, Abgänger %+v; erwartet, dass Max stehen bleibt", vorschau.NichtAbgleichbar, vorschau.Abgaenger)
+			}
+		})
 	}
 }
