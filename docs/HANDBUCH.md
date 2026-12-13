@@ -315,7 +315,8 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 - **Bestand:** _Titel bearbeiten_ ändert die Angaben eines Buchs, _Exemplare bearbeiten_ Barcode,
   Zustand, Standort und Eigentum der einzelnen Bücher. Löschen ist getrennt: _Titel löschen_,
   _Exemplare löschen_, _Titel zusammenführen_, _Verluste endgültig löschen_. Eine Grenze bleibt: In der
-  Titelmaske steht auch die Zahl der Exemplare; wer sie senkt, sondert Bücher aus.
+  Titelmaske stehen auch die Zahl der Exemplare und ihr Standort; wer die Zahl senkt, sondert Bücher
+  aus, und ein neuer Standort gilt für alle.
 - **Versetzung, DSGVO-Auskunft und endgültiges Löschen sind eigene Rechte:** _Versetzung durchführen_,
   _DSGVO-Auskunft geben_ und _Leser endgültig löschen_ (dazu gehört, Ehemalige mit offenen Büchern
   ohne Forderung auszubuchen). Ab Werk haben sie Admin und Leitung; wer dem Sekretariat die

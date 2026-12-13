@@ -1,4 +1,6 @@
+import { authStore } from '../../stores/authStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { hatRecht } from '../../menue.js';
 import { ladeAbgeschlosseneInventuren, loescheAbgeschlosseneInventur } from './inventurApi.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 
@@ -18,6 +20,9 @@ export function useFruehereInventuren(nichtGeladen, nachLoeschen) {
 
 	/** Die erste Seite, neu vom Server: nach dem Öffnen, nach Abschluss und nach Verwerfen. */
 	async function lade() {
+		// Wer nur scannt, kommt mit „Zurück zur Übersicht“ auch hierher. Der Server lehnte ihn ab, und
+		// die Seite meldete einen Fehler, den „Erneut versuchen“ nicht behebt.
+		if (!hatRecht(authStore.currentUser, 'manage_inventory')) return;
 		try {
 			const seite = await ladeAbgeschlosseneInventuren();
 			laeufe = seite.laeufe;

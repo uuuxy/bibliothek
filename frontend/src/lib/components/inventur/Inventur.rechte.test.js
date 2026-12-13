@@ -46,6 +46,21 @@ describe('Inventur nach Rechten', () => {
 		expect(screen.queryByRole('button', { name: 'Inventur abschließen' })).toBeNull();
 	});
 
+	// „Zurück zur Übersicht“ lädt die Listen neu. Ohne manage_inventory lehnt der Server die früheren
+	// Inventuren ab, und unter der laufenden stünde eine Fehlermeldung, die niemand beheben kann.
+	it('fragt auch auf dem Rückweg aus dem Scannen nur die laufenden ab', async () => {
+		melde(['inventory_scan']);
+		const screen = render(Inventur);
+
+		await fireEvent.click(await screen.findByRole('button', { name: 'Fortsetzen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Zurück zur Übersicht' }));
+
+		await screen.findByRole('button', { name: 'Fortsetzen' });
+		await waitFor(() => expect(abgerufen().length).toBeGreaterThan(1));
+		await new Promise((weiter) => setTimeout(weiter, 0));
+		expect(abgerufen()).toEqual(['/api/inventur/sessions', '/api/inventur/sessions']);
+	});
+
 	it('bietet mit manage_inventory alles an und lädt die Listen für den Start', async () => {
 		melde(['inventory_scan', 'manage_inventory']);
 		const screen = render(Inventur);

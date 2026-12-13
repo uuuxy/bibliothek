@@ -118,7 +118,6 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodPost, "/api/exemplare/etiketten-zuruecksetzen", "edit_books", "edit_copies", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/exemplare/eigentum", "edit_books", "edit_copies", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/exemplare/standort", "edit_books", "edit_copies", http.StatusBadRequest, ""},
-		{http.MethodGet, "/api/exemplare/standorte", "edit_books", "edit_copies", http.StatusOK, ""},
 		{http.MethodPut, "/api/buecher/exemplare/" + keineKennung + "/barcode", "edit_books", "edit_copies", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/buecher/exemplare/" + keineKennung + "/status", "edit_books", "edit_copies", http.StatusNotFound, ""},
 		{http.MethodGet, "/api/barcode/next", "edit_books", "edit_copies", http.StatusOK, ""},
@@ -161,6 +160,15 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		if rec := rufe(f.methode, f.pfad, f.rumpf); rec.Code != f.mitNeu {
 			t.Errorf("mit %s: %s %s = %d %s, erwartet %d",
 				f.neu, f.methode, f.pfad, rec.Code, rec.Body.String(), f.mitNeu)
+		}
+	}
+	// Die Vorschläge zum Standort liest die Buchakte mit edit_copies und die Titelmaske mit edit_books.
+	for recht, erwartet := range map[string]int{
+		"edit_copies": http.StatusOK, "edit_books": http.StatusOK, "view_books": http.StatusForbidden,
+	} {
+		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, recht)
+		if rec := rufe(http.MethodGet, "/api/exemplare/standorte", ""); rec.Code != erwartet {
+			t.Errorf("mit %s: GET /api/exemplare/standorte = %d %s, erwartet %d", recht, rec.Code, rec.Body.String(), erwartet)
 		}
 	}
 	// Ein Speichern über Felder beider Rechte verlangt beide.
