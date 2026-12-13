@@ -160,8 +160,8 @@ var eindeutigkeitBestand = []string{
 	"schadensersatz_bescheide_referenznummer_key @ schadensersatz_bescheide (referenznummer)",
 	// Befragt, mit den beiden Regeln der Bezeichnung: Anlegen und Ändern einer Sachgruppe antworten
 	// mit 409 und einem Satz, der das Feld nennt (meldungDoppelteSachgruppe). Die Importe legen
-	// fehlende Fächer an (registriereFach): Ein besetztes Kürzel bekommt eine Endung aus einem
-	// Hash, eine besetzte Bezeichnung übergehen sie und lesen die vorhandene.
+	// fehlende Fächer an (registriereFach): Ein besetztes Kürzel bekommt eine zufällige Endung, eine
+	// besetzte Bezeichnung übergehen sie und lesen die vorhandene.
 	"systematik_kategorien_kuerzel_key @ systematik_kategorien (kuerzel)",
 	// Befragt: Die Ausleihe an der Theke und das Nachbuchen schreiben mit ON CONFLICT DO NOTHING
 	// (sqlAusleihe). Die Theke gibt bei demselben Leser die bestehende Ausleihe zurück und weist
