@@ -272,14 +272,16 @@ Druck. Sie kommen aus dem Etikettendruck „Barcode – Leser“ (SCRIPTS.md, Ab
   abgegangen ist, trägt das Jahr der Übernahme, wie ein Abgang im LUSD-Abgleich.
   Eine Klasse ohne Jahrgang („AUS") bekommt das Jahr der Handanlage (Kalenderjahr + 5,
   `repository.AbgangsjahrOhneKlasse`) und eine Warnung im Protokoll.
-* **Ausleihen — erledigt** (`leseAusleihen`, `NurOffene`, `OhneExemplar`, `OhneFrist`).
+* **Ausleihen — erledigt** (`leseAusleihen`, `NurOffene`, `OhneExemplar`, `OhneFrist`). Littera kennt von
+  einer Frist nur den Tag; sie läuft wie jede andere bis zu dessen Ende (`schulzeit.TagesEnde`).
 * **Schreibpfad nach Postgres — erledigt** (`cmd/littera-altbestand`, siehe unten).
 
 ## Der Schreibpfad
 
 Die Härtung steht in `internal/uebernahme`. Bedienung: `docs/SCRIPTS.md`. Erprobt ist er in der
 Generalprobe (`scripts/generalprobe/`, frische Datenbank aus den Migrationen). Abgewertet kommen an:
-doppelte ISBN, ungültige Prüfziffer, Frist vor dem Verleihdatum, Platzhalter-Mail, leerer
+doppelte ISBN, ungültige Prüfziffer, Frist vor dem Verleihdatum, Ausleihe ohne Verleihdatum (es gilt
+der Tag der Rückgabe, sonst der Übernahme), Platzhalter-Mail, leerer
 Haupttitel, Klasse ohne Jahrgang, Ersatz-Barcode, Ersatz-Ausweis. Ausfälle sind Doppelbelegungen und
 Ausleihen auf ein Exemplar, das es nicht gibt. Jede Zeile steht mit ihrem Littera-Schlüssel im
 Protokoll.

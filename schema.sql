@@ -2056,7 +2056,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('197_leser_nicht_doppelt.sql'),
 ('198_verluste_zurueck_im_fehlbestand.sql'),
 ('199_mitarbeiter_ohne_portal.sql'),
-('200_zustaendig_je_konto.sql')
+('200_zustaendig_je_konto.sql'),
+('201_frist_bis_tagesende.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

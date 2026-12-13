@@ -5,6 +5,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"bibliothek/internal/pkg/schulzeit"
+	"bibliothek/internal/repository"
 )
 
 // ausleihWelt legt einen kleinen Bestand mit Personen an und liefert die beiden Berichte,
@@ -66,6 +69,46 @@ func TestAusleiheTrifftDieRichtigeSpalte(t *testing.T) {
 		 JOIN leser l ON l.id = a.schueler_id
 		WHERE l.art = 'lehrkraft' AND a.ist_handapparat`); n != 1 {
 		t.Errorf("die Lehrerausleihe muss an der Leserzeile der Lehrkraft hängen und Dauerleihe sein, gefunden: %d", n)
+	}
+}
+
+// TestHeuteFaelligIstNichtUeberfaellig: Ein Buch, das laut Littera heute zurück soll, gehört erst morgen
+// auf die Mahnliste. Und eine laufende Ausleihe ohne Verleihdatum bleibt bei ihrem Leser.
+func TestHeuteFaelligIstNichtUeberfaellig(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, _ := testSchreiber(t, pool, func(o *Optionen) { o.Jetzt = schulzeit.Jetzt() })
+
+	ab := bestand(titel("1", "Ein Buch", ""), titel("2", "Noch eins", ""))
+	ab.Leser = []Leser{leser("S1", "101", "07H1", ArtSchueler)}
+	heute := schulzeit.Jetzt()
+	faellig := ausleihe("A1", "E1", "S1", 0)
+	faellig.Frist = time.Date(heute.Year(), heute.Month(), heute.Day(), 0, 0, 0, 0, time.UTC)
+	ohneTag := ausleihe("A2", "E2", "S1", 0)
+	ohneTag.AusgeliehenAm, ohneTag.Frist = time.Time{}, faellig.Frist.AddDate(0, 0, 1)
+	ab.Ausleihen = []Ausleihe{faellig, ohneTag}
+	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	if err != nil {
+		t.Fatalf("schreibeAusleihen: %v", err)
+	}
+	if bericht.Geschrieben != 2 || !bericht.AbgleichOK {
+		t.Errorf("2 Ausleihen erwartet, gemeldet: %+v", bericht)
+	}
+
+	mahnliste, err := repository.NewMahnwesenAbfragen(pool).LadeUeberfaelligeNachKlasse(context.Background(), "")
+	if err != nil {
+		t.Fatalf("Mahnliste: %v", err)
+	}
+	if len(mahnliste) != 0 {
+		t.Errorf("heute fällig steht schon auf der Mahnliste: %+v", mahnliste)
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM ausleihen
+		WHERE (rueckgabe_frist AT TIME ZONE 'Europe/Berlin')::date = `+schulzeit.SQLHeute); n != 1 {
+		t.Error("der Tag der Rückgabe hat sich verschoben")
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM ausleihen WHERE ausgeliehen_am < '1900-01-01'`); n != 0 {
+		t.Error("eine Ausleihe ohne Verleihdatum steht im Jahr 1")
 	}
 }
 

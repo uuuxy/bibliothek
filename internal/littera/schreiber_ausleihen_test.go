@@ -1,6 +1,7 @@
 package littera
 
 import (
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/uebernahme"
 	"os"
 	"path/filepath"
@@ -73,8 +74,8 @@ func TestKeineFristWirdDurchVerleihdatumErsetzt(t *testing.T) {
 	}
 	frist := l.frist(a)
 
-	if !frist.Equal(start) {
-		t.Errorf("l.frist(a) = %v, erwartet Frist = Verleihdatum", frist)
+	if !frist.Equal(schulzeit.TagesEnde(start)) {
+		t.Errorf("l.frist(a) = %v, erwartet das Ende des Tags der Ausleihe", frist)
 	}
 
 	text := protokoll()
@@ -95,21 +96,50 @@ func TestBuchbarIstOffen(t *testing.T) {
 	}
 }
 
-func TestFristRegulaerBleibtErhalten(t *testing.T) {
+// TestFristEndetAmTagesende: Littera kennt nur den Tag der Rückgabe. Um Mitternacht wäre das Buch an
+// diesem Tag schon überfällig; es gilt das Tagesende der Schule, im Winter wie im Sommer.
+func TestFristEndetAmTagesende(t *testing.T) {
 	s, _ := testSchreiberOhneDB(t, nil)
+	l := &ausleihlauf{s: s, bericht: &AusleihBericht{}}
 
-	start := time.Date(2010, 9, 1, 8, 0, 0, 0, time.UTC)
-	fristVor := start.AddDate(0, 0, 10)
-	a := Ausleihe{ID: "A1", ExemplarID: "E1", LeserID: "S1", AusgeliehenAm: start, Frist: fristVor}
-
-	l := &ausleihlauf{
-		s:       s,
-		bericht: &AusleihBericht{},
+	for _, f := range []struct{ littera, erwartet string }{
+		{"01/15/27", "2027-01-15 23:59:59 +0100"},
+		{"07/02/27 00:00:00", "2027-07-02 23:59:59 +0200"},
+	} {
+		frist, ok := datumAus(f.littera)
+		if !ok {
+			t.Fatalf("datumAus(%q) liest nichts", f.littera)
+		}
+		ist := l.frist(Ausleihe{ID: "A1", ExemplarID: "E1", LeserID: "S1", AusgeliehenAm: frist.AddDate(0, 0, -28), Frist: frist})
+		if got := ist.Format("2006-01-02 15:04:05 -0700"); got != f.erwartet {
+			t.Errorf("Frist %s = %s, erwartet %s", f.littera, got, f.erwartet)
+		}
 	}
-	fristNach := l.frist(a)
+}
 
-	if !fristNach.Equal(fristVor) {
-		t.Errorf("l.frist(a) = %v, erwartet Frist = %v", fristNach, fristVor)
+// TestOhneVerleihdatum: Wer das Buch hat, geht nicht verloren, weil der Tag der Ausgabe fehlt. Eine
+// laufende Ausleihe bekommt den Tag der Übernahme, eine zurückgegebene den der Rückgabe.
+func TestOhneVerleihdatum(t *testing.T) {
+	s, protokoll := testSchreiberOhneDB(t, nil)
+	l := &ausleihlauf{s: s, bericht: &AusleihBericht{}}
+
+	zurueck := time.Date(2020, 3, 4, 0, 0, 0, 0, time.UTC)
+	if ist := l.verleihdatum(buchbar{Ausleihe: Ausleihe{ID: "A1", ExemplarID: "E1"}}); !ist.Equal(s.opt.Jetzt) {
+		t.Errorf("laufende Ausleihe: %v, erwartet den Tag der Übernahme %v", ist, s.opt.Jetzt)
+	}
+	if ist := l.verleihdatum(buchbar{Ausleihe: Ausleihe{ID: "A2", ExemplarID: "E2"}, RueckgabeAm: &zurueck}); !ist.Equal(zurueck) {
+		t.Errorf("zurückgegebene Ausleihe: %v, erwartet den Tag der Rückgabe %v", ist, zurueck)
+	}
+	text := protokoll()
+	for _, kennung := range []string{"littera_id=A1", "littera_id=A2"} {
+		if !strings.Contains(text, kennung) {
+			t.Errorf("%s steht nicht im Protokoll:\n%s", kennung, text)
+		}
+	}
+
+	start := time.Date(2010, 9, 1, 0, 0, 0, 0, time.UTC)
+	if ist := l.verleihdatum(buchbar{Ausleihe: Ausleihe{ID: "A3", AusgeliehenAm: start}}); !ist.Equal(start) {
+		t.Errorf("mit Verleihdatum: %v, erwartet %v", ist, start)
 	}
 }
 
