@@ -103,7 +103,7 @@ func TestLaufendeAusleihe_JedeAenderungGehtAnAlleArbeitsplaetze(t *testing.T) {
 		{"Frist von Hand, ohne Leser", "PATCH", "/api/admin/ausleihen/" + ohneLeser + "/faelligkeit",
 			`{"faellig_am":"` + tag(5) + `"}`, http.StatusOK, alle},
 		{"Schaden melden, ohne Leser", "POST", "/api/damage/report",
-			`{"loan_id":"` + ohneLeser + `","beschreibung":"nass","art":"beschaedigt","betrag":0}`, http.StatusOK, alle},
+			`{"loan_id":"` + ohneLeser + `","beschreibung":"nass","art":"beschaedigt","betrag":0}`, http.StatusConflict, keine},
 		{"Klasse verlängern", "POST", "/api/ausleihen/global-extend-lmf",
 			`{"klasse":"8G2","neues_rueckgabe_datum":"` + tag(40) + `"}`, http.StatusOK, alle},
 		{"Klasse verlängern, nichts zu tun", "POST", "/api/ausleihen/global-extend-lmf",
