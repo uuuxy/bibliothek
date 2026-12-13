@@ -256,6 +256,26 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		expect(theke.rueckmeldung.randLeuchten).toBe('red');
 	});
 
+	// Ein Serverfehler nennt keine Nummer: Wer nur die Liste nachscannt, ließe das gescheiterte Buch
+	// ungebucht mitgehen, und nach einem Ausweis gingen die Bücher an Tom.
+	it.each([
+		['ein Buch', 'B-1'],
+		['ein Ausweis', 'A-9']
+	])('der Grund nennt auch den gescheiterten Scan: %s', async (_, nummer) => {
+		const theke = neueTheke();
+		theke.aktiverLeser = TOM;
+		const buchung = haltendeBuchung();
+
+		const laeuft = scanne(theke, nummer);
+		scanne(theke, 'B-2');
+		buchung.beantworte(ablehnung('Interner Serverfehler', 500));
+		await laeuft;
+
+		expect(theke.rueckmeldung.fehler).toBe(
+			`Fehler bei „${nummer}“: Interner Serverfehler · ${genannt(['B-2'])}`
+		);
+	});
+
 	it('nach einer Sperre: Die Rückfrage entscheidet ein Mensch', async () => {
 		const theke = neueTheke();
 		theke.aktiverLeser = MIA;

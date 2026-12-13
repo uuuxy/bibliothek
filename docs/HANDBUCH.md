@@ -58,7 +58,8 @@ _Ausleihe (Theke)_.
 - **Schnelle Scans** bucht die Theke der Reihe nach, auch bevor der vorige beantwortet ist; dieselbe
   Nummer zweimal hintereinander zählt einmal. Was nach einem Scan kommt, der nicht glatt durchging,
   steht rot unter dem Scanfeld, bis es noch einmal gescannt ist, ein anderer Ausweis kommt oder die
-  Akte schließt (auch mit Escape).
+  Akte schließt (auch mit Escape). Ist der Scan davor gescheitert, stehen dort auch seine Nummer
+  und der Grund; gebucht ist er nicht.
 - Nach einem unbekannten Ausweis ist das Konto davor noch geöffnet.
 - Die **Schnellrückgabe** endet auch, wenn sich die Theke von selbst leert.
 - Die Warnzeile zu einer anderen Auflage kommt nur bei zusammengefassten Auflagen (§18.6).

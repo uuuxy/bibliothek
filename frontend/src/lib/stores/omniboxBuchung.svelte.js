@@ -105,7 +105,7 @@ export function erzeugeOmniboxBuchung({
 		leuchteBildschirm('error');
 		spieleFehlerton();
 		zeigeFehlerBanner(
-			`Der ohne Netz gemerkte Ausweis \u201e${gemerkt}\u201c ließ sich nicht laden. Dieser Scan wurde NICHT gebucht. ` +
+			`Der ohne Netz gemerkte Ausweis \u201e${gemerkt}\u201c ließ sich nicht laden. \u201e${q}\u201c wurde NICHT gebucht. ` +
 				`Bitte den Ausweis erneut scannen.`
 		);
 		return false;

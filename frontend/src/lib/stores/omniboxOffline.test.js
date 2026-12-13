@@ -546,7 +546,7 @@ describe('Omnibox offline', () => {
 			await omniboxStore.fuehreAktionAus(new Event('submit'));
 
 			expect(await ladeWarteschlange(), 'nicht gebucht und nicht eingereiht').toHaveLength(0);
-			expect(omniboxStore.rueckmeldung.fehler).toMatch(/NICHT gebucht/);
+			expect(omniboxStore.rueckmeldung.fehler).toContain('„LMF-2025-0007“ wurde NICHT gebucht');
 			expect(omniboxStore.rueckmeldung.fehler).toContain('S-10001');
 			expect(omniboxStore.offlineAusweis, 'der Merker ist verbraucht').toBe('');
 			expect(
