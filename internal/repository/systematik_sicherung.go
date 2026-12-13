@@ -2,7 +2,7 @@ package repository
 
 import (
 	"context"
-	"crypto/sha256"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"strings"
@@ -72,9 +72,10 @@ func sichereEinFach(ctx context.Context, db fachSchreiber, fach string) (string,
 }
 
 // registriereFach legt das Fach als Sachgruppe an und sagt, ob es neu ist. Das Kürzel zeigt niemand;
-// die Spalte verlangt nur, dass es eindeutig ist. Kandidat ist die Bezeichnung ohne Leerzeichen;
-// kollidiert er mit einem bestehenden Kürzel, entscheidet ein Hash-Suffix. Der Konflikt auf
-// lower(bezeichnung) heißt: Das Fach gibt es schon, etwa vom anderen zweier Importe.
+// die Spalte verlangt nur, dass es eindeutig ist. Kandidat ist die Bezeichnung ohne Leerzeichen; ist
+// er besetzt, kommt eine zufällige Endung dazu. Eine aus der Bezeichnung berechnete wäre selbst
+// besetzt, sobald jemand das Fach zweimal umbenannt hat. Der Konflikt auf lower(bezeichnung) heißt:
+// Das Fach gibt es schon, etwa vom anderen zweier Importe.
 func registriereFach(ctx context.Context, db fachSchreiber, fach string) (bool, error) {
 	// ON CONFLICT ohne Ziel übergeht auch ein besetztes Kürzel, statt zu scheitern: Ein Fehler
 	// bräche die Transaktion der Importe ab, und der zweite Versuch mit Endung käme nie an (25P02).
@@ -91,8 +92,7 @@ func registriereFach(ctx context.Context, db fachSchreiber, fach string) (bool, 
 
 	// Nichts angelegt: Das Kürzel ist besetzt, oder die Bezeichnung gibt es schon. Im zweiten
 	// Fall legt auch dieser Versuch nichts an, und sichereEinFach liest die vorhandene.
-	h := sha256.Sum256([]byte(strings.ToLower(fach)))
-	suffix := fmt.Sprintf("~%x", h[:4]) // "~" + 8 Hex-Zeichen
+	suffix := "~" + rand.Text()[:8]
 	kuerzel = kuerzeRunen(kuerzel, 50-len(suffix)) + suffix
 	tag, err = db.Exec(ctx, einfuegen, kuerzel, fach)
 	return err == nil && tag.RowsAffected() == 1, err

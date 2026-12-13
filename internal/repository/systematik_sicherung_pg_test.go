@@ -3,6 +3,7 @@ package repository_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -62,6 +63,26 @@ func TestStelleFaecherSicher_KuerzelBesetztInDerTransaktion(t *testing.T) {
 	}
 	if !strings.HasPrefix(kuerzel, "Kollisionsprobe~") {
 		t.Errorf("Kürzel des neuen Fachs = %q, erwartet „Kollisionsprobe~“ mit Endung", kuerzel)
+	}
+}
+
+// Ein umbenanntes Fach behält sein Kürzel. Legt jemand den alten Namen danach wieder an, braucht das
+// neue Fach jedes Mal ein eigenes: Sonst hieße es „gibt es schon“, und jeder Titel und jede Liste mit
+// diesem Fach scheiterte.
+func TestLegeSachgruppeAn_NachMehrmaligemUmbenennen(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	t.Cleanup(func() {
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE bezeichnung LIKE 'Kuerzelprobe%'`)
+	})
+	for i := range 4 {
+		id, err := repository.LegeSachgruppeAn(ctx, pool, "Kuerzelprobe")
+		if err != nil {
+			t.Fatalf("Anlegen nach %d-mal Umbenennen: %v", i, err)
+		}
+		if err := repository.BenenneSachgruppeUm(ctx, pool, id, fmt.Sprintf("Kuerzelprobe %d", i)); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 

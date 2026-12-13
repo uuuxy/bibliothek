@@ -93,7 +93,7 @@ func TestStelleFaecherSicher_KuerzelKollision(t *testing.T) {
 		WithArgs("Mathe", "Mathe").
 		WillReturnResult(pgxmock.NewResult("INSERT", 0))
 
-	// Das zweite gelingt mit angehängtem Hash.
+	// Das zweite gelingt mit angehängter Endung.
 	mock.ExpectExec(`INSERT INTO systematik_kategorien \(kuerzel, bezeichnung\)`).
 		WithArgs(pgxmock.AnyArg(), "Mathe").
 		WillReturnResult(pgxmock.NewResult("INSERT", 1))
