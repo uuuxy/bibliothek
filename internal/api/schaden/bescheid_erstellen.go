@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -170,6 +171,10 @@ func pruefeBescheidBetraege(req bescheidErstellenAnfrage) error {
 		if b <= 0 {
 			return apierrors.BadRequest("Bitte für jedes Buch einen Betrag über 0 € eintragen",
 				fmt.Errorf("betrag %d cent nicht über 0", b))
+		}
+		if b > service.HoechsterEinzelpreis {
+			return apierrors.BadRequest("Bitte für jedes Buch einen Betrag bis 99.999,99 € eintragen",
+				fmt.Errorf("betrag %d cent zu hoch", b))
 		}
 	}
 	return nil

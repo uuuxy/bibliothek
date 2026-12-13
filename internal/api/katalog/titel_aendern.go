@@ -14,6 +14,7 @@ import (
 	"bibliothek/internal/auth"
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 )
 
 // TitelAendern verarbeitet PUT-Anfragen für ein bestehendes Buch. Geschrieben
@@ -226,7 +227,7 @@ func bereinigeTitelEingabe(eingabe *titelAnfrage) error {
 	if eingabe.BestandGesehen != nil && *eingabe.BestandGesehen < 0 {
 		return apierrors.BadRequest("Der gesehene Bestand darf nicht negativ sein", nil)
 	}
-	return pruefeListenpreis(eingabe.Listenpreis)
+	return pruefeJahrUndPreis(eingabe)
 }
 
 // pruefeBestand prüft das Feld „Bestand" beim Anlegen und beim Ändern, bevor eine Exemplarnummer
@@ -252,7 +253,19 @@ func pruefeListenpreis(preis *betrag.Cent) error {
 	if preis != nil && *preis < 0 {
 		return apierrors.BadRequest("Der Listenpreis darf nicht negativ sein. Leer lassen, wenn er unbekannt ist.", nil)
 	}
+	if preis != nil && *preis > service.HoechsterEinzelpreis {
+		return apierrors.BadRequest("Der Listenpreis darf höchstens 99.999,99 € betragen", nil)
+	}
 	return nil
+}
+
+// pruefeJahrUndPreis prüft die beiden Felder, in die ein Scan mit dem Cursor am falschen Ort eine
+// ISBN schreibt: Sie passt in keine der Spalten. Beim Jahr heißt 0 „nicht erfasst“.
+func pruefeJahrUndPreis(eingabe *titelAnfrage) error {
+	if eingabe.Erscheinungsjahr != 0 && !istErscheinungsjahr(eingabe.Erscheinungsjahr) {
+		return apierrors.BadRequest("Das Erscheinungsjahr muss zwischen 1001 und 2099 liegen. Leer lassen, wenn es unbekannt ist.", nil)
+	}
+	return pruefeListenpreis(eingabe.Listenpreis)
 }
 
 // Sätze zu den beiden Regeln für die Oberfläche; die Fehlerwerte oben stehen im Log.
