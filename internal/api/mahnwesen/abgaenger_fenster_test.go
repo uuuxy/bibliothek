@@ -39,6 +39,13 @@ func TestAbgaengerFenster_Raender(t *testing.T) {
 	}
 }
 
+func TestMeldungAusserhalbDerSaison(t *testing.T) {
+	erwartet := "Die Abgängerliste zeigt die Abschlussklassen vom 01.05. bis 31.07. Außerhalb dieser Zeit gibt es keine Kontoauszüge."
+	if meldung := meldungAusserhalbDerSaison(AbgaengerFenster{Von: "01.05.", Bis: "31.07."}); meldung != erwartet {
+		t.Errorf("Meldung %q, erwartet %q", meldung, erwartet)
+	}
+}
+
 // Ohne gesetzte Uhr läuft der Server nach der Schulzeit — kein Test darf still eine
 // Nulluhr (Jahr 1) bekommen, die immer „außerhalb" wäre.
 func TestServerJetzt_OhneUhrIstSchulzeit(t *testing.T) {
