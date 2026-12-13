@@ -53,7 +53,7 @@ func inventurGestartet(t *testing.T, rec *httptest.ResponseRecorder) startAntwor
 func inventurFach(t *testing.T, pool *pgxpool.Pool, fach string) {
 	t.Helper()
 	if _, err := pool.Exec(context.Background(),
-		`INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ($1, $1)`, fach); err != nil {
+		`INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES (left($1::text, 50), $1::text)`, fach); err != nil {
 		t.Fatalf("Fach %q eintragen: %v", fach, err)
 	}
 	t.Cleanup(func() {
@@ -161,6 +161,39 @@ func TestInventurStarten_FilterNachFachUndKlasse(t *testing.T) {
 	}
 	if n := offeneInventuren(t, pool); n != 2 {
 		t.Errorf("%d offene Inventuren, erwartet 2 nebeneinander", n)
+	}
+}
+
+// Die Bezeichnung nennt Fach oder Signatur und ein Wort dazu. Beide fassen am Titel 255 Zeichen, und
+// auch dann startet die Inventur und nennt sie ganz.
+func TestInventurStarten_LangesFachUndLangeSignatur(t *testing.T) {
+	pool := pgtest.Pool(t)
+	leereInventur(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	admin := testdaten.LegeBearbeiterAn(t, pool)
+
+	fach := "Inventurfach " + strings.Repeat("Ä", 255-len("Inventurfach "))
+	// Sechs Zeichen kürzer: inventurTitel bildet aus ihr den Namen des Titels, „Titel BIB ÜÜ…“.
+	signatur := "BIB " + strings.Repeat("Ü", 255-len("Titel BIB "))
+	inventurFach(t, pool, fach)
+	inventurTitel(t, pool, "LMF Lang 5", fach, 5, 6, "IS-L1")
+	inventurTitel(t, pool, signatur, "", 5, 6, "IS-L2", "IS-L3")
+
+	for _, fall := range []struct {
+		rumpf, bezeichnung string
+		erwartet           int
+	}{
+		{`{"type":"filter","subject":"` + fach + `","grade":5}`, fach + " · Kl. 5", 1},
+		{`{"type":"signature","signatur":"` + signatur + `"}`, "Signatur " + signatur, 2},
+	} {
+		antwort := inventurGestartet(t, inventurStarten(t, srv, admin, fall.rumpf))
+		if antwort.Bezeichnung != fall.bezeichnung || antwort.Erwartet != fall.erwartet {
+			t.Errorf("Antwort %+v, erwartet %q und %d Exemplare", antwort, fall.bezeichnung, fall.erwartet)
+		}
+		if n := pgtest.ZaehleZeilen(t, pool,
+			`SELECT count(*) FROM inventur_sessions WHERE id = $1 AND scope_label = $2`, antwort.LaufID, fall.bezeichnung); n != 1 {
+			t.Errorf("%q steht nicht ganz in der Datenbank", fall.bezeichnung)
+		}
 	}
 }
 
