@@ -119,7 +119,7 @@ func (a *BescheidAbfragen) LadeListe(ctx context.Context, nurOffen bool) ([]Besc
 		FROM schadensersatz_bescheide b
 		LEFT JOIN schueler s ON s.id = b.schueler_id
 		`+bedingung+`
-		ORDER BY `+bescheidFristAbgelaufen+` DESC, b.brief_datum DESC
+		ORDER BY `+bescheidFristAbgelaufen+` DESC, b.brief_datum DESC, b.erstellt_am DESC, b.id
 		LIMIT 500`)
 	if err != nil {
 		return nil, err
@@ -134,7 +134,7 @@ func (a *BescheidAbfragen) LadeZuSchueler(ctx context.Context, schuelerID string
 		FROM schadensersatz_bescheide b
 		LEFT JOIN schueler s ON s.id = b.schueler_id
 		WHERE b.schueler_id = $1
-		ORDER BY b.brief_datum DESC`, schuelerID)
+		ORDER BY b.brief_datum DESC, b.erstellt_am DESC, b.id`, schuelerID)
 	if err != nil {
 		return nil, err
 	}
@@ -218,7 +218,7 @@ func (a *BescheidAbfragen) LadePositionen(ctx context.Context, id string) ([]Bes
 		LEFT JOIN buecher_exemplare e ON e.id = f.exemplar_id
 		LEFT JOIN buecher_titel t ON t.id = e.titel_id
 		WHERE f.bescheid_id = $1
-		ORDER BY f.art, coalesce(t.titel, f.beschreibung) COLLATE deutsch`, id)
+		ORDER BY f.art, coalesce(t.titel, f.beschreibung) COLLATE deutsch, f.id`, id)
 	if err != nil {
 		return nil, err
 	}

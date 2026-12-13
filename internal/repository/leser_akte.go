@@ -64,7 +64,7 @@ func (a *LeserAbfragen) ZaehleOffeneSchaeden(ctx context.Context, leserID string
 }
 
 // LadeLaufendeAusleihen liest die offenen Ausleihen des Lesers mit Exemplar und Titel oder mit
-// dem Gerät, die jüngste zuerst.
+// dem Gerät, die jüngste zuerst, am selben Tag nach Titel.
 func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID string) ([]LaufendeAusleihe, error) {
 	query := `
 		SELECT
@@ -85,7 +85,7 @@ func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID strin
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
 		LEFT JOIN geraete g ON a.geraet_id = g.id
 		WHERE a.schueler_id = $1 AND a.rueckgabe_am IS NULL
-		ORDER BY a.ausgeliehen_am DESC
+		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, COALESCE(e.barcode_id, g.barcode_id)
 	`
 	rows, err := a.db.Query(ctx, query, leserID)
 	if err != nil {

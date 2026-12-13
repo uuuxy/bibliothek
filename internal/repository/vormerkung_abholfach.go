@@ -23,7 +23,7 @@ func LadeAbholbereiteTitel(ctx context.Context, q Datenbank, leserID string) ([]
 		WHERE v.schueler_id = $1 AND v.status = 'abholbereit'
 		  AND NOT EXISTS (SELECT 1 FROM ausleihen a
 		                  WHERE a.exemplar_id = v.bereitgestellt_exemplar_id AND a.rueckgabe_am IS NULL)
-		ORDER BY v.bereitgestellt_bis ASC NULLS LAST
+		ORDER BY v.bereitgestellt_bis ASC NULLS LAST, t.titel COLLATE deutsch, v.id
 		LIMIT 5`, leserID)
 	if err != nil {
 		return nil, err

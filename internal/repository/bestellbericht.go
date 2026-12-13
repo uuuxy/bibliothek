@@ -49,7 +49,7 @@ func LadeBerichtBestellungen(ctx context.Context, db Datenbank, von, bisExklusiv
 			args = append(args, arg)
 		}
 	}
-	sqlBestellungen += " ORDER BY bestelldatum ASC"
+	sqlBestellungen += " ORDER BY bestelldatum ASC, id"
 
 	zeilen, err := db.Query(ctx, sqlBestellungen, args...)
 	if err != nil {
@@ -88,7 +88,7 @@ func LadeBerichtPositionen(ctx context.Context, db Datenbank, bestellungen []Ber
 		SELECT bestellung_id, titel_name, isbn, menge, einzelpreis
 		FROM bestellungen_positionen
 		WHERE bestellung_id = ANY($1::uuid[])
-		ORDER BY bestellung_id, titel_name COLLATE deutsch`, ids)
+		ORDER BY bestellung_id, titel_name COLLATE deutsch, id`, ids)
 	if err != nil {
 		return err
 	}

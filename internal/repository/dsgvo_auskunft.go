@@ -138,7 +138,7 @@ func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAus
 		LEFT JOIN buecher_titel t ON t.id = e.titel_id
 		LEFT JOIN geraete g ON g.id = a.geraet_id
 		WHERE a.schueler_id = $1
-		ORDER BY a.ausgeliehen_am DESC`, func(r pgx.Rows) (DSGVOAusleiheZeile, error) {
+		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, a.id`, func(r pgx.Rows) (DSGVOAusleiheZeile, error) {
 		var a DSGVOAusleiheZeile
 		return a, r.Scan(&a.Gegenstand, &a.Barcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.RueckgabeAm, &a.IstHandapparat)
 	}, id)
@@ -160,7 +160,7 @@ func LadeDSGVOSchadensfaelle(ctx context.Context, q Datenbank, id string) ([]DSG
 		SELECT beschreibung, betrag::text, ist_bezahlt, erstellt_am, storniert_am, stornierungsgrund
 		FROM schadensfaelle
 		WHERE schueler_id = $1
-		ORDER BY erstellt_am DESC`, func(r pgx.Rows) (DSGVOSchadensfallZeile, error) {
+		ORDER BY erstellt_am DESC, id`, func(r pgx.Rows) (DSGVOSchadensfallZeile, error) {
 		var f DSGVOSchadensfallZeile
 		return f, r.Scan(&f.Beschreibung, &f.Betrag, &f.IstBezahlt, &f.ErstelltAm, &f.StorniertAm, &f.Stornierungsgrund)
 	}, id)
@@ -229,7 +229,7 @@ func LadeDSGVOBescheide(ctx context.Context, q Datenbank, id string) ([]DSGVOBes
 		SELECT b.referenznummer, b.brief_datum, b.frist_bis, b.gesamtbetrag::text, `+bescheidStatus+`
 		FROM schadensersatz_bescheide b
 		WHERE b.schueler_id = $1
-		ORDER BY b.brief_datum DESC`, func(r pgx.Rows) (DSGVOBescheidZeile, error) {
+		ORDER BY b.brief_datum DESC, b.erstellt_am DESC, b.id`, func(r pgx.Rows) (DSGVOBescheidZeile, error) {
 		var b DSGVOBescheidZeile
 		return b, r.Scan(&b.Referenznummer, &b.BriefDatum, &b.FristBis, &b.Gesamtbetrag, &b.Status)
 	}, id)

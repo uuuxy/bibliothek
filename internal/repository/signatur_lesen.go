@@ -84,7 +84,7 @@ func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, 
 			WHERE %[2]s = btrim($1)
 			  AND (NOT $3 OR %[3]s)
 			GROUP BY t.id, t.signatur, t.titel, t.autor, t.isbn, t.cover_url
-			ORDER BY btrim(t.signatur) COLLATE deutsch, t.titel COLLATE deutsch
+			ORDER BY btrim(t.signatur) COLLATE deutsch, t.titel COLLATE deutsch, t.id
 			LIMIT $2
 		`, SQLExemplarImBestand, sqlSignaturRegaladresse("t.signatur"), sqlHatCover("t.cover_url")), signatur, limit, nurMitCover)
 	if err != nil {

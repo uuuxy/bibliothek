@@ -69,7 +69,7 @@ func (a *SchadensAbfragen) LadeZuLeser(ctx context.Context, leserID string) ([]S
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
 		LEFT JOIN geraete g ON sf.geraet_id = g.id
 		WHERE sf.schueler_id = $1
-		ORDER BY sf.erstellt_am DESC
+		ORDER BY sf.erstellt_am DESC, COALESCE(t.titel, g.modellname) COLLATE deutsch, sf.id
 	`, leserID)
 	if err != nil {
 		return nil, err

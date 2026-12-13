@@ -66,7 +66,7 @@ const dsgvoEigeneVorgaengeSQL = `
 		       NULL
 		FROM sitzungen s WHERE s.benutzer_id = $1
 	) v
-	ORDER BY zeitpunkt DESC NULLS LAST`
+	ORDER BY zeitpunkt DESC NULLS LAST, handlung, ip`
 
 // ladeDSGVOEigeneVorgaenge liest die selbst bearbeiteten Vorgänge eines Kontos. Die Liste
 // ist nicht begrenzt: Eine Auskunft ist vollständig oder falsch. Bei einer Bibliothekskraft

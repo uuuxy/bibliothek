@@ -193,7 +193,7 @@ func (a *MonitorAbfragen) ladeMeistgelesene(ctx context.Context, tage, anzahl in
 		  AND `+cover+`
 		  AND `+OeffentlichSichtbar("bt")+`
 		GROUP BY bt.id, bt.titel, bt.autor, bt.cover_url, bt.isbn
-		ORDER BY COUNT(*) DESC, bt.titel COLLATE deutsch ASC
+		ORDER BY COUNT(*) DESC, bt.titel COLLATE deutsch ASC, bt.id
 		LIMIT $2::int`, tage, anzahl)
 }
 
@@ -206,7 +206,7 @@ func (a *MonitorAbfragen) ladeNeuEingetroffene(ctx context.Context, anzahl int) 
 		CROSS JOIN LATERAL (SELECT MIN(ze.zugang_am) AS am FROM buecher_exemplare ze WHERE ze.titel_id = bt.id) zugang
 		WHERE `+monitorMitCover()+`
 		  AND `+OeffentlichSichtbar("bt")+`
-		ORDER BY zugang.am DESC, bt.erstellt_am DESC, bt.titel COLLATE deutsch ASC
+		ORDER BY zugang.am DESC, bt.erstellt_am DESC, bt.titel COLLATE deutsch ASC, bt.id
 		LIMIT $1::int`, anzahl)
 }
 

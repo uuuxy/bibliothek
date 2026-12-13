@@ -178,7 +178,7 @@ func (a *TitelAbfragen) LadeLernmittelTitel(ctx context.Context, fach string, al
 	jeBuch, suchArgs := lernmittelJeBuchSQL(f.Suche, 5)
 	zeilen, err := a.pool.Query(ctx, jeBuch+`
 		WHERE ($3 OR v.subject = $4)
-		ORDER BY (v.subject = ''), v.subject COLLATE deutsch, NULLIF(v.jahrgang_von, 0) NULLS LAST, v.titel COLLATE deutsch`,
+		ORDER BY (v.subject = ''), v.subject COLLATE deutsch, NULLIF(v.jahrgang_von, 0) NULLS LAST, v.titel COLLATE deutsch, v.id`,
 		append([]any{f.Jahrgang, f.Zweig, alleFaecher, fach}, suchArgs...)...)
 	if err != nil {
 		return nil, fmt.Errorf("lernmittel eines fachs: %w", err)

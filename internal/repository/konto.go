@@ -66,7 +66,7 @@ func (a *KontoAbfragen) LadeAlle(ctx context.Context) ([]Konto, error) {
 		       b.anmeldeverfahren, coalesce(b.ldap_kennung, ''), b.zustaendig
 		FROM benutzer b
 		LEFT JOIN leser l ON l.id = b.leser_id
-		ORDER BY b.nachname COLLATE deutsch, b.vorname COLLATE deutsch
+		ORDER BY b.nachname COLLATE deutsch, b.vorname COLLATE deutsch, b.id
 	`
 	rows, err := a.pool.Query(ctx, query)
 	if err != nil {

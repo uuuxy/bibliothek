@@ -168,6 +168,38 @@ func TestThekenAuskunftFindetGeloeschtesExemplar(t *testing.T) {
 	}
 }
 
+// Das Nachbuchen bucht ein Buch, das noch auf dem vorigen Leser steht, in einem Zug auf den nächsten
+// um; Rückgabe und Ausleihe tragen dieselbe Zeit. Oben steht, wer das Buch hat: Mit der Rückgabe
+// oben läse sich ein verliehenes Buch als zurückgegeben.
+func TestThekenAuskunft_UmbuchungAusleiheStehtOben(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	vorher, nachher := baueThekenWelt(t, pool), baueThekenWelt(t, pool)
+	if _, err := pool.Exec(ctx, `UPDATE schueler SET vorname = 'Nora', nachname = 'Nachfolge' WHERE id = $1`, nachher.schuelerID); err != nil {
+		t.Fatal(err)
+	}
+
+	protokoll := repository.NewProtokollAbfragen(pool)
+	pgtest.InTx(t, pool, func(tx pgx.Tx) error {
+		if err := protokoll.ProtokolliereRueckgabe(ctx, tx, vorher.exemplarID, vorher.schuelerID, "", vorher.adminID); err != nil {
+			return err
+		}
+		return protokoll.ProtokolliereAusleihe(ctx, tx, vorher.exemplarID, nachher.schuelerID, "", vorher.adminID)
+	})
+
+	ereignisse := rufeThekenAuskunft(t, srv, vorher.adminID, vorher.barcode).Ereignisse
+	if len(ereignisse) != 2 {
+		t.Fatalf("len(ereignisse) = %d, erwartet Rückgabe und Ausleihe", len(ereignisse))
+	}
+	if e := ereignisse[0]; e.Aktion != "CHECKOUT" || e.Entleiher != "Nora Nachfolge" {
+		t.Errorf("oben steht %s von %s, erwartet die Ausleihe an Nora Nachfolge", e.Aktion, e.Entleiher)
+	}
+	if e := ereignisse[1]; e.Aktion != "RETURN" || e.Entleiher != "Selma Suchspur" {
+		t.Errorf("darunter steht %s von %s, erwartet die Rückgabe von Selma Suchspur", e.Aktion, e.Entleiher)
+	}
+}
+
 // Nach der DSGVO-Tilgung darf auch dieser Leseweg nichts mehr zuordnen — der
 // Vorgang bleibt sichtbar (das Exemplar war unterwegs), aber ausdrücklich als
 // „Personenbezug getilgt", nicht als leere Zelle.

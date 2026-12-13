@@ -86,7 +86,8 @@ func (a *MahnwesenAbfragen) LadeUeberfaelligeNachKlasse(ctx context.Context, kla
 		args = append(args, klassenFilter)
 	}
 	q += ` ORDER BY s.ist_abgaenger, CASE WHEN s.ist_abgaenger THEN '' ELSE s.klasse END COLLATE deutsch,
-		s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, a.rueckgabe_frist`
+		s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id,
+		a.rueckgabe_frist, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, COALESCE(e.barcode_id, g.barcode_id)`
 
 	rows, err := a.db.Query(ctx, q, args...)
 	if err != nil {

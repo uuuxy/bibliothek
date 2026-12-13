@@ -97,7 +97,7 @@ func LadeBestellVerlauf(ctx context.Context, db Datenbank, limit int, mittel str
 		}
 	}
 	abfrage += `
-		ORDER BY b.bestelldatum DESC
+		ORDER BY b.bestelldatum DESC, b.id
 		LIMIT $1`
 
 	rows, err := db.Query(ctx, abfrage, args...)
@@ -145,7 +145,7 @@ func LadeBestellVerlaufPositionen(ctx context.Context, db Datenbank, bestellunge
 			GROUP BY titel_id
 		) e_counts ON e_counts.titel_id = p.titel_id
 		WHERE p.bestellung_id = ANY($1)
-		ORDER BY p.bestellung_id, p.titel_name COLLATE deutsch
+		ORDER BY p.bestellung_id, p.titel_name COLLATE deutsch, p.id
 	`, geladeneIDs(platzJeBestellung))
 	if err != nil {
 		return err

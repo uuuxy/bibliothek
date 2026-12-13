@@ -106,7 +106,7 @@ func (a *BetriebszustandAbfragen) LadeAktiveAdmins(ctx context.Context) ([]Admin
 	rows, err := a.pool.Query(ctx, `
 		SELECT btrim(vorname || ' ' || nachname), email
 		FROM benutzer WHERE rolle = 'admin' AND aktiv = true AND email <> ''
-		ORDER BY erstellt_am`)
+		ORDER BY erstellt_am, nachname COLLATE deutsch, vorname COLLATE deutsch, id`)
 	if err != nil {
 		return nil, err
 	}
