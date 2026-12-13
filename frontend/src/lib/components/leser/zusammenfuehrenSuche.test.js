@@ -82,6 +82,32 @@ describe('Kandidatensuche beim Zusammenführen', () => {
 		expect([suche.fehler !== '', suche.ohneTreffer]).toEqual([true, false]);
 	});
 
+	it('zeigt unter dem geleerten Feld sofort keine Treffer mehr, auch keine verspäteten', async () => {
+		vi.useFakeTimers();
+		/** @type {(wert: any) => void} */
+		let antworte = () => {};
+		const einer = /** @type {any} */ ({ ok: true, json: async () => [{ id: 'k1' }] });
+		vi.mocked(apiFetch).mockResolvedValue(einer);
+		const suche = erzeugeKandidatenSuche(() => 'p1');
+		suche.suche = 'Linde';
+		suche.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		expect(suche.treffer).toHaveLength(1);
+		suche.suche = '';
+		suche.tippen();
+		expect(suche.treffer).toEqual([]);
+
+		vi.mocked(apiFetch).mockImplementation(() => new Promise((fertig) => (antworte = fertig)));
+		suche.suche = 'Linde';
+		suche.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		suche.suche = '';
+		suche.tippen();
+		antworte(einer);
+		await vi.advanceTimersByTimeAsync(100);
+		expect(suche.treffer).toEqual([]);
+	});
+
 	it('liest in einer gescannten Nummer ein ß hinter der Vorsilbe als Bindestrich', async () => {
 		vi.useFakeTimers();
 		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: true, json: async () => [] }));

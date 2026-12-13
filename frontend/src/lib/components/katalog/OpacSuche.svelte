@@ -60,9 +60,14 @@
 	}
 
 	function onInput() {
+		clearTimeout(debounce);
+		// Ein geleertes Feld wartet nicht: Die Treffer gehen gleich, auch die noch unterwegs sind.
+		if (!suche.trim()) {
+			starteSuche();
+			return;
+		}
 		// „Keine Titel gefunden“ gilt der Suche davor, nach der neuen Eingabe ist noch nicht gefragt.
 		if (ergebnisse.length === 0) laedt = searched;
-		clearTimeout(debounce);
 		debounce = setTimeout(starteSuche, 400);
 	}
 </script>

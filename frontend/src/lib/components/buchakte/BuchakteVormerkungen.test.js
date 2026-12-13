@@ -235,6 +235,65 @@ describe('BuchakteVormerkungen', () => {
 		expect(screen.getByRole('button', { name: 'Auswählen' })).toBeTruthy();
 	});
 
+	// Die Treffer gehören zum Suchtext: Unter dem leeren Feld wählte man sonst aus einer Liste, zu der
+	// keine Suche mehr dasteht.
+	it('zeigt unter dem geleerten Feld keine Treffer, auch keine verspäteten', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiFetch).mockImplementation(() => new Promise((fertig) => (antworte = fertig)));
+		const ida = [{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }];
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		const feld = screen.getByLabelText('Schüler suchen');
+		const sucheIda = async () => {
+			await fireEvent.input(feld, { target: { value: 'Ida' } });
+			await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+		};
+
+		await sucheIda();
+		antworte(antwort(ida));
+		await screen.findByRole('button', { name: 'Auswählen' });
+		await fireEvent.input(feld, { target: { value: '' } });
+		expect(screen.queryByRole('button', { name: 'Auswählen' })).toBeNull();
+
+		await sucheIda();
+		await fireEvent.input(feld, { target: { value: '' } });
+		antworte(antwort(ida));
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(screen.queryByRole('button', { name: 'Auswählen' })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Suchen' })).toBeTruthy();
+	});
+
+	it('beginnt nach „Abbrechen“ leer, auch wenn die Suche danach noch antwortet', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiFetch).mockImplementation(() => new Promise((fertig) => (antworte = fertig)));
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
+		await fireEvent.input(screen.getByLabelText('Interne Notiz'), { target: { value: 'Referat' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		antworte(
+			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
+		);
+		await new Promise((weiter) => setTimeout(weiter));
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		const wert = (/** @type {string} */ name) =>
+			/** @type {HTMLInputElement} */ (screen.getByLabelText(name)).value;
+		expect([wert('Schüler suchen'), wert('Interne Notiz')]).toEqual(['', '']);
+		expect(screen.queryByRole('button', { name: 'Auswählen' })).toBeNull();
+	});
+
 	it('schreibt das Datum der Vormerkung als TT.MM.JJJJ', () => {
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [VORMERKUNG],

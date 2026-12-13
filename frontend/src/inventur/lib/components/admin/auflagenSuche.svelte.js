@@ -75,9 +75,11 @@ export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
 		get ohneTreffer() {
 			return gesucht !== '' && gesucht === suche.trim() && treffer.length === 0;
 		},
+		/** Ein geleertes Feld wartet nicht: Die Treffer gehen gleich, auch die noch unterwegs sind. */
 		tippen() {
 			clearTimeout(timer);
-			timer = setTimeout(suchen, 250);
+			if (suche.trim().length < 2) suchen();
+			else timer = setTimeout(suchen, 250);
 		},
 		zuruecksetzen() {
 			clearTimeout(timer);
