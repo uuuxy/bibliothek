@@ -153,9 +153,9 @@
 	{#if zustandBearbeiten}
 		<ExemplarStatusBearbeiten
 			{ex}
-			onDone={(fuer, gespeichert) => {
-				zustandBearbeiten = false;
-				if (fuer || (gespeichert && ex.im_abholfach)) onAbholfach?.(fuer ?? '');
+			onDone={() => (zustandBearbeiten = false)}
+			onGespeichert={(fuer) => {
+				if (fuer || ex.im_abholfach) onAbholfach?.(fuer ?? '');
 			}}
 		/>
 	{:else}

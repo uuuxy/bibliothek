@@ -61,6 +61,29 @@ describe('KlassenUebersicht', () => {
 		expect(angefragt.some((u) => u.includes('/api/admin/class-books'))).toBe(false);
 	});
 
+	// Zweig und Reihenfolge laden neu, und Antworten überholen sich: Es gilt die zur Auswahl, die
+	// gerade da steht.
+	it('zeigt die Klassen der jüngsten Auswahl, auch wenn die ältere Antwort zuletzt kommt', async () => {
+		alsBenutzerMit(['view_books']);
+		/** @type {((gruppen: any[]) => void)[]} */
+		const antworte = [];
+		vi.mocked(apiFetch).mockImplementation(
+			() =>
+				/** @type {any} */ (new Promise((ja) => antworte.push((g) => ja(serverAntwort(200, g)))))
+		);
+		const screen = render(KlassenUebersicht);
+		await fireEvent.click(screen.getByRole('combobox', { name: 'Klassen nach Zweig filtern' }));
+		await fireEvent.click(await screen.findByRole('option', { name: 'Nur Oberstufe' }));
+		expect(antworte).toHaveLength(2);
+
+		antworte[1]([{ className: '11', books: [] }]);
+		await screen.findByText('11');
+		antworte[0](GRUPPEN);
+		await new Promise((r) => setTimeout(r, 20));
+		expect(screen.queryByText('09z1')).toBeNull();
+		expect(screen.getByText('11')).toBeTruthy();
+	});
+
 	// Das Feld öffnet seine Liste beim Anklicken; die Klassen können dann noch unterwegs sein.
 	it('sagt „Keine Klasse gefunden“ erst, wenn die Klassen da sind, und nicht nach einem Fehler', async () => {
 		alsBenutzerMit(['view_books']);

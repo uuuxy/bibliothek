@@ -7,6 +7,7 @@
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { zeilen } from './schuljahreswechselZeilen.js';
 
 	/** @typedef {import('./schuljahreswechselZeilen.js').PromoteStudentsResponse} PromoteStudentsResponse */
@@ -55,19 +56,24 @@
 	// Beides zusammen zeigte dieselbe Meldung doppelt (im Erfolgs- wie im Fehlerfall).
 	// Die Ansicht ist kurz, die Banner stehen direkt beim Vorgang, und der Ergebnisblock
 	// bleibt bis „Fertig" stehen — ein Toast, der nach Sekunden verschwindet, kann für
-	// einen irreversiblen Massenvorgang ohnehin nicht der tragende Kanal sein.
+	// einen irreversiblen Massenvorgang ohnehin nicht der tragende Kanal sein. Nur wer die
+	// Ansicht verlässt, solange der Wechsel läuft, bekommt den Ausgang als Toast.
 	//
 	// Die Bestätigung erscheint an der Stelle von „Schuljahr wechseln", der zweite Klick eines
 	// Doppelklicks träfe sie: detail zählt die Klicks in Folge, die Tastatur liefert 0.
+	const anfrage = erzeugeDialogAnfrage(() => true);
 	/** @param {MouseEvent} e */
 	async function executePromotion(e) {
 		if (laedt || e.detail > 1) return;
 		laedt = true;
 		fehler = null;
+		const lauf = anfrage.beginne();
 		try {
 			ergebnis = await sendeWechsel({ confirm: true });
+			lauf.erfolg('Schuljahreswechsel abgeschlossen');
 		} catch (err) {
-			await frageNach(err);
+			const grund = await frageNach(err);
+			lauf.fehler(`Schuljahreswechsel: ${grund}`, () => (fehler = grund));
 		} finally {
 			awaitingConfirmation = false;
 			laedt = false;
@@ -82,9 +88,9 @@
 		probe = null;
 		try {
 			probe = await sendeWechsel({ dry_run: true });
-			fehler = fehlertext(err);
+			return fehlertext(err);
 		} catch (nachfrage) {
-			fehler = fehlertext(nachfrage);
+			return fehlertext(nachfrage);
 		}
 	}
 </script>

@@ -128,25 +128,25 @@ class NachbuchMeldungen {
 	}
 
 	/**
-	 * Eine Meldung quittieren. Entschieden wird an der WIRKUNG: Erst wenn der Server
-	 * zugestimmt hat, verschwindet die Zeile. Eine schon quittierte ist 404 — dann hat ein
-	 * anderer Arbeitsplatz sie erledigt, und die Liste wird neu geholt statt zu behaupten,
-	 * hier sei etwas schiefgegangen.
+	 * Eine Meldung quittieren. Erst wenn der Server zugestimmt hat, verschwindet die Zeile. Bei 404
+	 * hat ein anderer Arbeitsplatz sie erledigt, und die Liste wird neu geholt. Ist sie inzwischen
+	 * zu, lädt sie keine Namen nach, und den Grund eines Fehlers nennt die Snackbar.
 	 * @param {string} id
 	 */
 	async quittiere(id) {
 		this.fehler = '';
+		let grund = '';
 		try {
 			const res = await apiClient.post(`/api/action/nachbuch-meldungen/${id}/quittieren`, {});
-			if (!res.ok && res.status !== 404) {
-				this.fehler = await leseApiFehler(res, `Quittieren fehlgeschlagen: HTTP ${res.status}`);
-				return;
-			}
+			if (!res.ok && res.status !== 404)
+				grund = await leseApiFehler(res, `Quittieren fehlgeschlagen: HTTP ${res.status}`);
 		} catch (err) {
-			this.fehler = err instanceof Error ? err.message : 'Quittieren fehlgeschlagen';
-			return;
+			grund = err instanceof Error ? err.message : 'Quittieren fehlgeschlagen';
 		}
-		await this.lade();
+		if (this.geoeffnet) {
+			if (grund) this.fehler = grund;
+			else await this.lade();
+		} else if (grund) snackbars.addToast(grund, 'error');
 	}
 
 	oeffne() {

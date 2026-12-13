@@ -116,6 +116,46 @@ describe('Mail-Vorlagen', () => {
 
 	// Die Kategorie trägt die Überschrift „Mail-Vorlagen" schon; eine zweite, größere
 	// darunter kehrte die Ordnung der Seite um.
+	// Bis die Antwort kommt, kann eine andere Vorlage gewählt sein. Über ihr stünde der Fehler bei
+	// der falschen, und nach einem Wechsel der Kategorie stünde er nirgends.
+	describe('die Ablehnung kommt nach dem Weiterklicken', () => {
+		/** @type {(v: any) => void} */
+		let gib = () => {};
+		const meldung = [
+			'Vorlage „Bestellung an den Händler“ nicht gespeichert: Platzhalter unbekannt',
+			'error'
+		];
+		async function speichereErste() {
+			vi.mocked(apiClient.put).mockReturnValue(
+				/** @type {any} */ (new Promise((ja) => (gib = ja)))
+			);
+			const screen = await vorlagen();
+			await fireEvent.click(screen.getByRole('button', { name: 'Vorlage speichern' }));
+			return screen;
+		}
+
+		it('nennt die Vorlage in der Snackbar und nichts über der nächsten', async () => {
+			const screen = await speichereErste();
+			await fireEvent.click(screen.getByRole('button', { name: /Mahnbrief an die Eltern/ }));
+			gib(serverAntwort(400, { error: 'Platzhalter unbekannt' }));
+
+			await waitFor(() =>
+				expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([meldung])
+			);
+			expect(screen.queryByRole('alert')).toBeNull();
+		});
+
+		it('nennt sie auch, wenn die Kategorie schon gewechselt ist', async () => {
+			const screen = await speichereErste();
+			screen.unmount();
+			gib(serverAntwort(400, { error: 'Platzhalter unbekannt' }));
+
+			await waitFor(() =>
+				expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([meldung])
+			);
+		});
+	});
+
 	it('trägt keine zweite Überschrift neben der der Kategorie', async () => {
 		const screen = await vorlagen();
 		expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);

@@ -2,6 +2,7 @@
 	import { apiFetch, apiClient, leseApiFehler } from '../../apiFetch.js';
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
 
 	/**
@@ -30,6 +31,7 @@
 			: barcodeFehler
 	);
 
+	const anfrage = erzeugeDialogAnfrage(() => true);
 	async function speichereBarcode() {
 		if (speichert) return;
 		const barcode = normalisiereScan(neuerBarcode);
@@ -38,26 +40,32 @@
 		if (barcode === ex.barcode_id) return onDone();
 		barcodeFehler = '';
 		speichert = true;
+		const lauf = anfrage.beginne();
+		const amFeld = (/** @type {string} */ text) => (barcodeFehler = text);
 		try {
 			const res = await apiClient.put(`/api/buecher/exemplare/${ex.id}/barcode`, { barcode });
 			if (res.ok) {
 				ex.barcode_id = barcode;
-				onDone();
+				lauf.erfolg(`Barcode ${barcode} gespeichert`);
+				if (lauf.nochOffen()) onDone();
 			} else {
-				barcodeFehler = await leseApiFehler(res, 'Fehler beim Speichern');
+				lauf.fehler(await leseApiFehler(res, 'Fehler beim Speichern'), amFeld);
 			}
 		} catch {
-			barcodeFehler = 'Netzwerkfehler';
+			lauf.fehler('Netzwerkfehler beim Speichern', amFeld);
 		} finally {
 			speichert = false;
 		}
 	}
 
 	async function generateInternalId() {
+		const vorher = neuerBarcode;
 		try {
 			const res = await apiFetch('/api/barcode/next');
 			if (res.ok) {
 				const daten = await res.json();
+				// Was inzwischen gescannt oder getippt ist, bleibt stehen.
+				if (neuerBarcode !== vorher) return;
 				neuerBarcode = daten.next_barcode;
 				barcodeFehler = '';
 			} else {

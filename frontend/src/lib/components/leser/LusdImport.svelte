@@ -11,6 +11,7 @@
 	import { nimmDatei } from '../../utils/dateiwahl.js';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import LusdUmbenennungen from './LusdUmbenennungen.svelte';
 	import {
 		dateiZahlen,
@@ -41,9 +42,8 @@
 	const info = $derived(modusInfo(angezeigtesErgebnis?.modus));
 	const uebersichtZeilen = $derived(rubriken(angezeigtesErgebnis, darfKarenz, darfZuordnen));
 
-	// Bezugsgröße ist der aktive DB-Bestand vom Server, nicht die CSV-Zeilenzahl: Sonst rutschte
-	// ein Teilexport unter die Schwelle. Die zweite Bestätigung verlangt der Server nach eigener
-	// Schwelle (lusd/lauf.go), deshalb verspricht der Hinweis sie nicht.
+	// Gemessen am aktiven Bestand, nicht an der Datei: Sonst rutschte ein Teilexport durch. Die zweite
+	// Bestätigung verlangt der Server nach eigener Schwelle (lusd/lauf.go); der Hinweis verspricht sie nicht.
 	const vieleAbgaenger = $derived(
 		!!probeErgebnis &&
 			probeErgebnis.active_db_students > 0 &&
@@ -98,17 +98,18 @@
 				gewaehltePaare.add(z);
 			stage = 'preview';
 		} catch (err) {
-			// Nur das Inline-Banner unten — kein zusätzlicher Toast mit identischem Text.
 			fehler = fehlertext(err);
 		} finally {
 			probeLaeuft = false;
 		}
 	}
 
+	const anfrage = erzeugeDialogAnfrage(() => true);
 	async function finalizeImport(confirmGraduates = false) {
 		if (!gewaehlteDatei || importLaeuft) return;
 		importLaeuft = true;
 		fehler = null;
+		const lauf = anfrage.beginne();
 		try {
 			importErgebnis = await submitLusdFile('/api/lusd/import', confirmGraduates);
 			stage = 'done';
@@ -116,9 +117,8 @@
 			snackbars.addToast('LUSD-Import erfolgreich übernommen', 'success');
 			onImported(/** @type {LusdPreviewResult} */ (importErgebnis));
 		} catch (err) {
-			// 409 = serverseitige Massenabgang-Bremse: bewusste zweite Bestätigung anbieten.
 			needsGraduateConfirm = /** @type {any} */ (err).status === 409;
-			fehler = fehlertext(err);
+			lauf.fehler(`LUSD-Import: ${fehlertext(err)}`, () => (fehler = fehlertext(err)));
 		} finally {
 			importLaeuft = false;
 		}

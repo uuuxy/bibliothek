@@ -78,6 +78,7 @@ describe('Meldungen aus dem Nachbuchen', () => {
 	it('quittiert und holt die Liste danach neu', async () => {
 		postMock.mockResolvedValue(antwort({ status: 'ok' }));
 		fetchMock.mockResolvedValue(antwort([zeile('b')]));
+		m.geoeffnet = true;
 
 		await m.quittiere('a');
 
@@ -90,6 +91,7 @@ describe('Meldungen aus dem Nachbuchen', () => {
 	it('behandelt eine schon quittierte Meldung (404) nicht als Fehler', async () => {
 		postMock.mockResolvedValue(antwort({}, 404));
 		fetchMock.mockResolvedValue(antwort([]));
+		m.geoeffnet = true;
 
 		await m.quittiere('a');
 
@@ -99,6 +101,7 @@ describe('Meldungen aus dem Nachbuchen', () => {
 
 	it('meldet einen echten Fehlschlag beim Quittieren', async () => {
 		postMock.mockResolvedValue(antwort({}, 500));
+		m.geoeffnet = true;
 		await m.quittiere('a');
 		expect(m.fehler).toMatch(/500/);
 	});
@@ -109,8 +112,47 @@ describe('Meldungen aus dem Nachbuchen', () => {
 		postMock.mockResolvedValue(
 			serverAntwort(500, { error: 'Nachbuch-Meldung konnte nicht quittiert werden' })
 		);
+		m.geoeffnet = true;
 		await m.quittiere('a');
 		expect(m.fehler).toBe('Nachbuch-Meldung konnte nicht quittiert werden');
+	});
+
+	// Wer die Liste schließt oder sich abmeldet, solange das Quittieren läuft: Den Grund nennt die
+	// Snackbar, beim nächsten Öffnen stünde er über fremden Zeilen. Und die geschlossene Liste lädt
+	// keine Namen nach.
+	describe('die Antwort aufs Quittieren kommt nach dem Schließen', () => {
+		/** @type {(wert: any) => void} */
+		let gib = () => {};
+		beforeEach(() => {
+			for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
+			postMock.mockImplementation(() => new Promise((ja) => (gib = ja)));
+			fetchMock.mockResolvedValue(antwort([zeile('a')]));
+		});
+
+		it('eine Ablehnung nennt die Snackbar, nicht die nächste Liste', async () => {
+			m.oeffne();
+			const laeuft = m.quittiere('a');
+			m.schliesse();
+			gib(serverAntwort(500, { error: 'Nachbuch-Meldung konnte nicht quittiert werden' }));
+			await laeuft;
+
+			expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([
+				['Nachbuch-Meldung konnte nicht quittiert werden', 'error']
+			]);
+			expect(m.fehler).toBe('');
+		});
+
+		it('nach dem Erfolg lädt die geschlossene Liste nicht', async () => {
+			m.oeffne();
+			const laeuft = m.quittiere('a');
+			m.schliesse();
+			fetchMock.mockClear();
+			gib(antwort({ status: 'ok' }));
+			await laeuft;
+
+			expect(fetchMock).not.toHaveBeenCalled();
+			expect(m.liste).toEqual([]);
+		});
 	});
 
 	it('nennt beim Laden den Grund, den der Server angibt', async () => {

@@ -3,6 +3,8 @@ import { render, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import KollegiumPortal from './KollegiumPortal.svelte';
 import { apiFetch } from '../../apiFetch.js';
+import { serverAntwort } from '../../serverAntwort.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -165,6 +167,37 @@ describe('KollegiumPortal', () => {
 		expect(screen.queryByText(/^✓ Reservierungsanfrage gesendet/)).toBeNull();
 		expect(screen.getByRole('button', { name: /Anfrage senden/ }).hasAttribute('disabled')).toBe(
 			false
+		);
+	});
+
+	// Die Absage steht im Formular. Ist es zu, wenn sie kommt, hielte die Lehrkraft den Satz für
+	// reserviert; dann nennt sie die Snackbar.
+	it.each([
+		['„Abbrechen“', 'button', 'Abbrechen'],
+		['einem anderen Reiter', 'tab', 'Klassensätze']
+	])('nennt eine Absage nach %s in der Snackbar', async (_, rolle, name) => {
+		for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		vi.mocked(apiFetch).mockImplementation(
+			/** @type {any} */ (
+				async (/** @type {string} */ url) => {
+					if (url.startsWith('/api/reservierungen/klassensatz/katalog')) return suchtreffer();
+					if (url === '/api/reservierungen/klassensatz') return new Promise((ja) => (gib = ja));
+					return serverAntwort(200, []);
+				}
+			)
+		);
+		const screen = render(KollegiumPortal, { konto: { klasse: '' } });
+		await sucheUndOeffneFormular(screen);
+		await fireEvent.click(screen.getByRole(rolle, { name }));
+		expect(screen.queryByLabelText('Klasse oder Kurs*')).toBeNull();
+
+		gib(serverAntwort(409, { error: 'Nur 2 Exemplare im Bestand' }));
+		await vi.waitFor(() =>
+			expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([
+				['Nur 2 Exemplare im Bestand', 'error']
+			])
 		);
 	});
 });

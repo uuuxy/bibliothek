@@ -60,27 +60,26 @@
 		if (sichtbareGruppen.length === 1) offeneKlasse = sichtbareGruppen[0].className;
 	});
 
+	// Zweig und Reihenfolge laden neu: Es gilt die Antwort zur jüngsten Auswahl.
+	let lauf = 0;
 	async function ladeKlassen() {
+		const meiner = ++lauf;
 		laedt = true;
 		// Ein neuer Versuch beginnt ohne den Fehler des letzten, sonst bliebe die Meldung stehen.
 		fehler = null;
 		try {
-			const parameter = new URLSearchParams({
-				branch: filterBranch,
-				sort: reihenfolge
-			});
-			const res = await apiFetch(`/api/class-books?${parameter.toString()}`, {
-				credentials: 'include'
-			});
+			const parameter = new URLSearchParams({ branch: filterBranch, sort: reihenfolge });
+			const res = await apiFetch(`/api/class-books?${parameter}`, { credentials: 'include' });
 			if (!res.ok)
 				throw new Error(
 					await leseApiFehler(res, 'Die Klassensätze konnten nicht abgerufen werden')
 				);
-			gruppen = await res.json();
+			const geladen = await res.json();
+			if (meiner === lauf) gruppen = geladen;
 		} catch (err) {
-			fehler = fehlertext(err);
+			if (meiner === lauf) fehler = fehlertext(err);
 		} finally {
-			laedt = false;
+			if (meiner === lauf) laedt = false;
 		}
 	}
 

@@ -4,6 +4,7 @@
 	import Select from '../ui/Select.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { formatEuro } from '../../utils/format.js';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { ersatzwertBekannt } from './exemplarErsatzwert.js';
@@ -16,11 +17,11 @@
 
 	/**
 	 * Status-Editor eines Exemplars (Verfügbar / Gesperrt / Verloren).
-	 * Initialisiert sich aus ex; speichert in-place und schließt via onDone, nach dem Speichern mit
-	 * dem Wartenden, dem der Server das Exemplar zugeteilt hat (fürs Abholfach), und `gespeichert`.
-	 * @type {{ ex: any, onDone: (abholfachFuer?: string, gespeichert?: boolean) => void }}
+	 * Initialisiert sich aus ex; speichert in-place und schließt via onDone. `onGespeichert` kommt
+	 * auch nach „Abbrechen“, mit dem Wartenden, dem der Server das Exemplar zugeteilt hat.
+	 * @type {{ ex: any, onDone: () => void, onGespeichert?: (abholfachFuer?: string) => void }}
 	 */
-	let { ex, onDone } = $props();
+	let { ex, onDone, onGespeichert } = $props();
 
 	// Der Compiler schlaegt hier $derived vor ("captures the initial value of ex").
 	// BEWUSST NICHT: Das sind Arbeitskopien im Editor. Als $derived wuerde jede
@@ -49,6 +50,7 @@
 		ist_ausgesondert: ex.ist_ausgesondert === true
 	};
 	let fehler = $state('');
+	let speichert = $state(false);
 
 	// Kommt ein verlorenes Buch zurück, endet seine Forderung wie an der Theke; der Satz nennt sie.
 	/** @param {{ stornierte_forderungen?: number, stornierter_betrag?: number }} antwort */
@@ -60,8 +62,14 @@
 		return `Status gespeichert, ${n} Forderungen über zusammen ${betrag} sind storniert`;
 	}
 
+	const anfrage = erzeugeDialogAnfrage(() => true);
 	async function speichereStatus() {
+		// Ein zweiter Auftrag trüge den Status vom Öffnen, und der Server wiese ihn als überholt ab.
+		if (speichert) return;
+		speichert = true;
 		fehler = '';
+		const lauf = anfrage.beginne();
+		const zeigeFehler = (/** @type {string} */ text) => (fehler = text);
 		try {
 			const isAusleihbar = neuerStatus === 'Verfügbar';
 			const isAusgesondert = neuerStatus === 'Verloren' ? true : false;
@@ -108,16 +116,19 @@
 					// Zahl nicht mehr passt — oder ließe sie weg, obwohl es jetzt eine gibt.
 					ex.ersatzwert_bekannt = antwort.ersatzwert_bekannt === true;
 				}
-				onDone(antwort.abholfach_fuer, true);
+				if (lauf.nochOffen()) onDone();
+				onGespeichert?.(antwort.abholfach_fuer);
 				melde(gespeichertSatz(antwort), 'success');
 				// Liegt der Bescheid schon bei der Aufsicht, bleibt die Forderung offen; der Server
 				// sagt, wen jemand anrufen muss.
 				if (antwort.hinweis) melde(antwort.hinweis, 'warning');
 			} else {
-				fehler = await leseApiFehler(res, 'Fehler beim Speichern');
+				lauf.fehler(await leseApiFehler(res, 'Fehler beim Speichern'), zeigeFehler);
 			}
 		} catch {
-			fehler = 'Netzwerkfehler';
+			lauf.fehler('Netzwerkfehler beim Speichern', zeigeFehler);
+		} finally {
+			speichert = false;
 		}
 	}
 </script>
@@ -174,7 +185,7 @@
 	{/if}
 	<div class="flex items-center justify-between gap-2">
 		<Button variant="ghost" size="sm" onclick={() => onDone()}>Abbrechen</Button>
-		<Button size="sm" onclick={speichereStatus}>Speichern</Button>
+		<Button size="sm" onclick={speichereStatus} disabled={speichert}>Speichern</Button>
 	</div>
 	{#if fehler}
 		<p role="alert" class="text-label-small text-error mt-1">{fehler}</p>

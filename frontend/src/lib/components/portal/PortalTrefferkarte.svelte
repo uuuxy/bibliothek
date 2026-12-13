@@ -10,7 +10,7 @@
 	 * @prop {import('./problemMeldung.svelte.js').MeldeFormular} meldung - Meldung zu diesem Titel.
 	 * @prop {{ klasse: string, anzahl: number, erstellt_am: string }[]} warteschlange
 	 * @prop {() => void} ontoggle
-	 * @prop {() => void} onsenden
+	 * @prop {() => Promise<void>} onsenden
 	 * @prop {() => void} onmelden - öffnet oder schließt „Problem melden".
 	 * @prop {() => Promise<boolean>} onmeldungsenden - true, wenn die Meldung angenommen ist.
 	 * @prop {() => void} onmeldungabbrechen
@@ -25,7 +25,7 @@
 	import { bestandLage, bestandSatz, zulaufSatz } from '../../utils/format.js';
 	import { freiNachSchlange, summeDerSchlange } from '../../utils/klassensatzSchlange.js';
 
-	/** @type {{ treffer: any, formular: any, meldung: import('./problemMeldung.svelte.js').MeldeFormular, warteschlange: { klasse: string, anzahl: number, erstellt_am: string }[], ontoggle: () => void, onsenden: () => void, onmelden: () => void, onmeldungsenden: () => Promise<boolean>, onmeldungabbrechen: () => void }} */
+	/** @type {{ treffer: any, formular: any, meldung: import('./problemMeldung.svelte.js').MeldeFormular, warteschlange: { klasse: string, anzahl: number, erstellt_am: string }[], ontoggle: () => void, onsenden: () => Promise<void>, onmelden: () => void, onmeldungsenden: () => Promise<boolean>, onmeldungabbrechen: () => void }} */
 	let {
 		treffer,
 		formular,
