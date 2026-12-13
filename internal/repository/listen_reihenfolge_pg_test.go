@@ -89,8 +89,8 @@ type listenAbfrage struct {
 
 // gleichstand nennt die Datensätze, an denen die Zeilen mit gleichem Sortierwert hängen.
 type gleichstand struct {
-	leser, titel, bestellung, bescheid, konto string
-	ausleihen, exemplare                      []string
+	leser, titel, bestellung, bescheid, konto, leserDesKontos string
+	ausleihen, exemplare                                      []string
 }
 
 func (g gleichstand) abfragen(ctx context.Context, pool *pgxpool.Pool, heute time.Time) []listenAbfrage {
@@ -120,6 +120,7 @@ func (g gleichstand) abfragen(ctx context.Context, pool *pgxpool.Pool, heute tim
 		{"Bescheide", func() (any, error) { return bescheide.LadeListe(ctx, false) }},
 		{"Bescheide des Schülers", func() (any, error) { return bescheide.LadeZuSchueler(ctx, g.leser) }},
 		{"Positionen des Bescheids", func() (any, error) { return bescheide.LadePositionen(ctx, g.bescheid) }},
+		{"Forderungen ohne Bescheid", func() (any, error) { return bescheide.LadeForderungenOhneBescheid(ctx) }},
 		{"Vorschlag: Forderungen", func() (any, error) { return bescheide.LadeOffeneForderungen(ctx, g.leser) }},
 		{"Vorschlag: überfällige Bücher", func() (any, error) { return bescheide.LadeUeberfaelligeAusleihen(ctx, g.leser) }},
 
@@ -181,6 +182,10 @@ func (g gleichstand) abfragen(ctx context.Context, pool *pgxpool.Pool, heute tim
 		{"Auskunft: Forderungen", func() (any, error) { return LadeDSGVOSchadensfaelle(ctx, pool, g.leser) }},
 		{"Auskunft: Bescheide", func() (any, error) { return LadeDSGVOBescheide(ctx, pool, g.leser) }},
 		{"Auskunft: Vorgänge des Kontos", func() (any, error) { return ladeDSGVOEigeneVorgaenge(ctx, pool, g.konto) }},
+		{"Auskunft: Datensatz-Historie", func() (any, error) { return LadeDSGVOProtokollEintraege(ctx, pool, g.leser) }},
+		{"Auskunft: Verwaltungsprotokoll", func() (any, error) { return LadeDSGVOVerwaltungsEintraege(ctx, pool, g.leser) }},
+		{"Auskunft: Zugangskonto", func() (any, error) { return LadeDSGVOZugangskonto(ctx, pool, g.leserDesKontos) }},
+		{"Auskunft: frühere Zugangskonten", func() (any, error) { return LadeDSGVOFruehereZugangskonten(ctx, pool, g.leser) }},
 
 		{"Protokoll", func() (any, error) { return LadeProtokoll(ctx, pool, 100) }},
 		{"Protokoll der Verwaltung", func() (any, error) { return LadeAdminProtokoll(ctx, pool, 100) }},
@@ -252,6 +257,11 @@ func legeGleichstaendeAn(t *testing.T, pool *pgxpool.Pool) gleichstand {
 		        CASE WHEN substr(e.barcode_id, 6)::int <= 4 THEN b.id END
 		 FROM buecher_exemplare e, schadensersatz_bescheide b
 		 WHERE e.barcode_id LIKE 'GL-1-%' AND b.referenznummer = 'GL-1'`,
+		// Eine Forderung je weiterem Schüler, noch auf keinem Bescheid.
+		`INSERT INTO schadensfaelle (exemplar_id, schueler_id, beschreibung, betrag, art, erstellt_am)
+		 SELECT e.id, s.id, 'Verloren', 5, 'nicht_zurueckgegeben', date_trunc('day', now())
+		 FROM schueler s JOIN buecher_exemplare e ON e.barcode_id = 'GL-2-' || substr(s.barcode_id, 6)
+		 WHERE s.barcode_id <> 'S-GL-1'`,
 
 		`INSERT INTO lieferanten (name, email, kundennummer)
 		 SELECT 'Gleicher Name', 'lieferant' || n || '@example.org', 'K' || n FROM generate_series(1, 4) n`,
@@ -275,6 +285,17 @@ func legeGleichstaendeAn(t *testing.T, pool *pgxpool.Pool) gleichstand {
 		 WHERE e.barcode_id LIKE 'GL-1-%' AND k.email = 'admin1@example.org' AND s.barcode_id = vorgang.ausweis`,
 		`INSERT INTO audit_logs (admin_id, aktion, ip_adresse)
 		 SELECT id, 'EINGRIFF_' || n, '127.0.0.' || n FROM benutzer, generate_series(1, 5) n WHERE email = 'admin1@example.org'`,
+		// Einträge über den ersten Schüler, über ein Konto und über drei gelöschte Konten, je Gruppe in
+		// einer Transaktion und damit zur selben Zeit.
+		`INSERT INTO audit_logs (aktion, details)
+		 SELECT 'EINTRAG_' || n, jsonb_build_object('schueler_id', s.id) FROM schueler s, generate_series(1, 5) n WHERE s.barcode_id = 'S-GL-1'`,
+		`INSERT INTO audit_log (tabelle, aktion, datensatz_id, details)
+		 SELECT 'benutzer', 'DELETE', gen_random_uuid(), jsonb_build_object('schueler_id', s.id, 'email', 'weg' || n || '@example.org')
+		 FROM schueler s, generate_series(1, 3) n WHERE s.barcode_id = 'S-GL-1'`,
+		`INSERT INTO audit_logs (aktion, details)
+		 SELECT 'KONTO_' || n, jsonb_build_object('ziel_id', k.id)
+		 FROM (SELECT id FROM benutzer WHERE email = 'admin1@example.org'
+		       UNION ALL SELECT datensatz_id FROM audit_log WHERE tabelle = 'benutzer' AND aktion = 'DELETE') k, generate_series(1, 4) n`,
 		`INSERT INTO vormerkungen (titel_id, schueler_id, status, bereitgestellt_bis)
 		 SELECT t.id, s.id, 'abholbereit', date_trunc('day', now()) + interval '3 days'
 		 FROM buecher_titel t, schueler s WHERE s.barcode_id = 'S-GL-1' AND t.autor IN ('Autor 1', 'Autor 2', 'Autor 3')`,
@@ -296,9 +317,10 @@ func legeGleichstaendeAn(t *testing.T, pool *pgxpool.Pool) gleichstand {
 		       (SELECT id::text FROM bestellungen_verlauf WHERE kundennummer = 'K1'),
 		       (SELECT id::text FROM schadensersatz_bescheide WHERE referenznummer = 'GL-1'),
 		       (SELECT id::text FROM benutzer WHERE email = 'admin1@example.org'),
+		       (SELECT leser_id::text FROM benutzer WHERE email = 'admin1@example.org'),
 		       (SELECT array_agg(id::text) FROM ausleihen WHERE rueckgabe_am IS NULL),
 		       (SELECT array_agg(id::text) FROM buecher_exemplare WHERE barcode_id LIKE 'GL-1-%')`).
-		Scan(&g.leser, &g.titel, &g.bestellung, &g.bescheid, &g.konto, &g.ausleihen, &g.exemplare); err != nil {
+		Scan(&g.leser, &g.titel, &g.bestellung, &g.bescheid, &g.konto, &g.leserDesKontos, &g.ausleihen, &g.exemplare); err != nil {
 		t.Fatal(err)
 	}
 	return g

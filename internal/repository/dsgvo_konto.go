@@ -105,7 +105,7 @@ const dsgvoKontoEreignisseSQL = `
 	   OR (aktion = 'SELBSTANMELDUNG' AND admin_id = $1::uuid)
 	   OR (aktion = 'USER_CREATE' AND NOT details ? 'ziel_id'
 	       AND lower(details->>'email') = lower($2) AND zeitstempel >= $3)
-	ORDER BY zeitstempel DESC`
+	ORDER BY zeitstempel DESC, id`
 
 // LadeDSGVOZugangskonto liest das Konto, das auf diesen Leser zeigt, samt allem, was daran
 // hängt. Ohne Konto: nil, kein Fehler.
@@ -188,13 +188,13 @@ const dsgvoFruehereKontenSQL = `
 	SELECT datensatz_id::text, timestamp, coalesce(details->>'email', ''), coalesce(details->>'rolle', '')
 	FROM audit_log
 	WHERE tabelle = 'benutzer' AND aktion = 'DELETE' AND details->>'schueler_id' = $1::text
-	ORDER BY timestamp DESC`
+	ORDER BY timestamp DESC, id`
 
 const dsgvoFruehereKontoEreignisseSQL = `
 	SELECT aktion, zeitstempel, details
 	FROM audit_logs
 	WHERE details->>'ziel_id' = $1::text
-	ORDER BY zeitstempel DESC`
+	ORDER BY zeitstempel DESC, id`
 
 // LadeDSGVOFruehereZugangskonten liest die gelöschten Konten dieses Lesers. Leer statt nil,
 // damit die abgerufene Auskunft „keine" sagt und nicht „unbekannt".

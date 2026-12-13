@@ -254,15 +254,15 @@ type DSGVOProtokollZeile struct {
 // gelöscht wurde. Den Löscheintrag eines Zugangskontos liest LadeDSGVOFruehereZugangskonten.
 func LadeDSGVOProtokollEintraege(ctx context.Context, q Datenbank, id string) ([]DSGVOProtokollZeile, error) {
 	return sammle(ctx, q, `
-		SELECT al.tabelle, al.aktion, al.akteur, al.timestamp, al.kontext, COALESCE(al.details, 'null'::jsonb),
+		SELECT l.tabelle, l.aktion, l.akteur, l.timestamp, l.kontext, COALESCE(l.details, 'null'::jsonb),
 		       COALESCE(t.titel, g.modellname, ''), COALESCE(e.barcode_id, g.barcode_id, '')
-		FROM audit_log al
-		LEFT JOIN buecher_exemplare e ON al.tabelle = 'ausleihen' AND e.id = al.datensatz_id
+		FROM audit_log l
+		LEFT JOIN buecher_exemplare e ON l.tabelle = 'ausleihen' AND e.id = l.datensatz_id
 		LEFT JOIN buecher_titel t ON t.id = e.titel_id
-		LEFT JOIN geraete g ON al.tabelle = 'ausleihen' AND g.id = al.datensatz_id
-		WHERE (al.tabelle = 'schueler' AND al.datensatz_id = $1::uuid)
-		   OR (al.tabelle <> 'benutzer' AND al.details->>'schueler_id' = $1::text)
-		ORDER BY al.timestamp DESC`, func(r pgx.Rows) (DSGVOProtokollZeile, error) {
+		LEFT JOIN geraete g ON l.tabelle = 'ausleihen' AND g.id = l.datensatz_id
+		WHERE (l.tabelle = 'schueler' AND l.datensatz_id = $1::uuid)
+		   OR (l.tabelle <> 'benutzer' AND l.details->>'schueler_id' = $1::text)
+		ORDER BY `+sqlProtokollJuengsteZuerst, func(r pgx.Rows) (DSGVOProtokollZeile, error) {
 		var e DSGVOProtokollZeile
 		return e, r.Scan(&e.Tabelle, &e.Aktion, &e.Akteur, &e.Zeitpunkt, &e.Kontext, &e.Details, &e.Gegenstand, &e.Barcode)
 	}, id)
@@ -282,7 +282,7 @@ func LadeDSGVOVerwaltungsEintraege(ctx context.Context, q Datenbank, id string) 
 		SELECT aktion, zeitstempel, COALESCE(details, '{}'::jsonb)
 		FROM audit_logs
 		WHERE details->>'schueler_id' = $1
-		ORDER BY zeitstempel DESC`, func(r pgx.Rows) (DSGVOVerwaltungZeile, error) {
+		ORDER BY zeitstempel DESC, id`, func(r pgx.Rows) (DSGVOVerwaltungZeile, error) {
 		var e DSGVOVerwaltungZeile
 		return e, r.Scan(&e.Aktion, &e.Zeitpunkt, &e.Details)
 	}, id)
