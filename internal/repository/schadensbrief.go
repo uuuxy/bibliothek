@@ -55,6 +55,7 @@ func LadeOffeneForderungenOhneBescheid(ctx context.Context, db Datenbank, schuel
 		LEFT JOIN ausleihen a ON sf.ausleihe_id = a.id
 		WHERE sf.schueler_id = $1 AND sf.ist_bezahlt = false
 		  AND sf.bescheid_id IS NULL
+		ORDER BY COALESCE(t.titel, g.modellname, sf.beschreibung) COLLATE deutsch, sf.id
 	`
 	rows, err := db.Query(ctx, query, schuelerID)
 	if err != nil {

@@ -108,7 +108,7 @@ func (a *GeraeteAbfragen) LadeAlle(ctx context.Context) ([]GeraetMitStatus, erro
 		-- leser, nicht die Sicht schueler: Sonst stünde bei einem Gerät in der Hand
 		-- eines Kollegen kein Name.
 		LEFT JOIN leser l ON l.id = a.schueler_id
-		ORDER BY g.ist_ausgesondert, g.erstellt_am DESC
+		ORDER BY g.ist_ausgesondert, g.erstellt_am DESC, g.barcode_id
 	`)
 	if err != nil {
 		return nil, err

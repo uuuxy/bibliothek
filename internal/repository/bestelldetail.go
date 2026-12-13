@@ -164,7 +164,7 @@ func (a *BestelldetailAbfragen) ladePositionen(ctx context.Context, bestellungID
 		FROM bestellungen_positionen p
 		LEFT JOIN buecher_titel t ON t.id = p.titel_id
 		WHERE p.bestellung_id = $1
-		ORDER BY p.titel_name COLLATE deutsch
+		ORDER BY p.titel_name COLLATE deutsch, p.id
 	`, bestellungID)
 	if err != nil {
 		return nil, err

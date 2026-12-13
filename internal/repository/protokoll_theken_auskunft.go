@@ -101,7 +101,7 @@ func FindeThekenEreignisse(ctx context.Context, db Datenbank, exemplarIDs []stri
 		WHERE l.tabelle = 'ausleihen'
 		  AND l.aktion IN ('CHECKOUT', 'RETURN')
 		  AND l.datensatz_id = ANY($1::uuid[])
-		ORDER BY l.timestamp DESC
+		ORDER BY ` + sqlProtokollJuengsteZuerst + `
 		LIMIT $2`
 	rows, err := db.Query(ctx, q, exemplarIDs, limit)
 	if err != nil {

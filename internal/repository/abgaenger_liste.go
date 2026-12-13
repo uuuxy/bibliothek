@@ -30,7 +30,7 @@ type AbgaengerMitAusleihen struct {
 }
 
 // LadeAbgaengerMitOffenenAusleihen liefert eine Zeile je Abgänger mit offenen Ausleihen, nach
-// Klasse und Nachname geordnet.
+// Klasse und Name geordnet.
 func LadeAbgaengerMitOffenenAusleihen(ctx context.Context, db Datenbank) ([]AbgaengerMitAusleihen, error) {
 	query := `
 		SELECT s.id, s.barcode_id, s.vorname, s.nachname, s.klasse, s.abgaenger_jahr, s.ist_gesperrt,
@@ -48,7 +48,7 @@ func LadeAbgaengerMitOffenenAusleihen(ctx context.Context, db Datenbank) ([]Abga
 		WHERE ` + abgaengerBedingung + `
 		  AND a.rueckgabe_am IS NULL
 		GROUP BY s.id, s.barcode_id, s.vorname, s.nachname, s.klasse, s.abgaenger_jahr, s.ist_gesperrt, s.is_manually_blocked, m.lehrer_email
-		ORDER BY s.klasse COLLATE deutsch, s.nachname COLLATE deutsch
+		ORDER BY s.klasse COLLATE deutsch, s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id
 	`
 	rows, err := db.Query(ctx, query)
 	if err != nil {
@@ -83,7 +83,7 @@ type AbgaengerAusleihe struct {
 	IstGeraet bool
 }
 
-// LadeAbgaengerAusleihen liefert die offenen Ausleihen der Abgänger nach Klasse, Nachname und
+// LadeAbgaengerAusleihen liefert die offenen Ausleihen der Abgänger nach Klasse, Name und
 // Titel geordnet. Eine leere Klasse heißt alle; nurIDs engt auf die genannten Schüler ein
 // (nil = keine Einengung) und ist ein Schnitt mit der Abgängerliste, keine zweite Auswahl.
 func LadeAbgaengerAusleihen(ctx context.Context, db Datenbank, klasse string, nurIDs []string) ([]AbgaengerAusleihe, error) {
@@ -102,7 +102,8 @@ func LadeAbgaengerAusleihen(ctx context.Context, db Datenbank, klasse string, nu
 		WHERE ` + abgaengerBedingung + `
 		  AND ($1 = '' OR s.klasse = $1)
 		  AND ($2::uuid[] IS NULL OR s.id = ANY($2::uuid[]))
-		ORDER BY s.klasse COLLATE deutsch, s.nachname COLLATE deutsch, COALESCE(t.titel, g.modellname, '') COLLATE deutsch
+		ORDER BY s.klasse COLLATE deutsch, s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id,
+		         COALESCE(t.titel, g.modellname, '') COLLATE deutsch, COALESCE(e.barcode_id, g.barcode_id)
 	`
 	rows, err := db.Query(ctx, detailQuery, klasse, nurIDs)
 	if err != nil {

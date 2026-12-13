@@ -210,9 +210,9 @@ func klassenSortierung(zweig, reihenfolge string) string {
 
 	stufeZahl := JahrgangSQL("cb.class_name")
 	if reihenfolge == "desc" {
-		return sortierung + stufeZahl + ` DESC, cb.class_name COLLATE deutsch DESC, b.titel COLLATE deutsch ASC`
+		return sortierung + stufeZahl + ` DESC, cb.class_name COLLATE deutsch DESC, b.titel COLLATE deutsch ASC, b.id`
 	}
-	return sortierung + stufeZahl + ` ASC, cb.class_name COLLATE deutsch ASC, b.titel COLLATE deutsch ASC`
+	return sortierung + stufeZahl + ` ASC, cb.class_name COLLATE deutsch ASC, b.titel COLLATE deutsch ASC, b.id`
 }
 
 // leseKlassensatzTitel liest eine Zeile der Klassenübersicht: die Klasse und ihr Buch, mit der

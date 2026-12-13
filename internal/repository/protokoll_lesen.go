@@ -20,6 +20,11 @@ type ProtokollZeile struct {
 	Akteur             string
 }
 
+// sqlProtokollJuengsteZuerst ist die Reihenfolge der Einträge aus audit_log (Alias l). Bucht das
+// Nachbuchen ein Buch vom vorigen Leser auf den nächsten um, tragen Rückgabe und Ausleihe dieselbe
+// Zeit; die Rückgabe ging voraus und steht unter der Ausleihe.
+const sqlProtokollJuengsteZuerst = `l.timestamp DESC, (l.aktion = 'RETURN'), l.id`
+
 // LadeProtokoll liefert die jüngsten Einträge des Protokolls der Vorgänge, höchstens grenze.
 //
 // LEFT JOIN, weil Vorgänge des Programms selbst (Bereinigung, Sicherung, automatische Sperre)
@@ -33,7 +38,7 @@ func LadeProtokoll(ctx context.Context, db Datenbank, grenze int) ([]ProtokollZe
 			       l.akteur
 			FROM audit_log l
 			LEFT JOIN benutzer b ON l.bearbeiter_id = b.id
-			ORDER BY l.timestamp DESC
+			ORDER BY ` + sqlProtokollJuengsteZuerst + `
 			LIMIT $1`
 	rows, err := db.Query(ctx, query, grenze)
 	if err != nil {
@@ -75,7 +80,7 @@ func LadeAdminProtokoll(ctx context.Context, db Datenbank, grenze int) ([]AdminP
 				a.aktion, a.details, coalesce(a.ip_adresse, ''), a.zeitstempel
 			FROM audit_logs a
 			LEFT JOIN benutzer b ON a.admin_id = b.id
-			ORDER BY a.zeitstempel DESC
+			ORDER BY a.zeitstempel DESC, a.id
 			LIMIT $1
 		`
 	rows, err := db.Query(ctx, query, grenze)

@@ -69,7 +69,7 @@ func (a *LMFAbfragen) LadeTermine(ctx context.Context, ab time.Time, f LMFListen
 		JOIN lmf_plaene p ON p.id = t.plan_id
 		WHERE ($1::date IS NULL OR t.datum >= $1::date)
 		  AND ($2 OR p.veroeffentlicht_am IS NOT NULL)
-		ORDER BY t.datum, t.stunde, t.position`, nullbaresDatum(ab), f.MitEntwuerfen)
+		ORDER BY t.datum, t.stunde, t.position, t.id`, nullbaresDatum(ab), f.MitEntwuerfen)
 }
 
 // LadeNaechstenPlan liefert die Termine des veröffentlichten Plans, der als nächster dran ist:
@@ -84,7 +84,7 @@ func (a *LMFAbfragen) LadeNaechstenPlan(ctx context.Context, tag time.Time) ([]L
 			SELECT n.plan_id FROM lmf_termine n
 			JOIN lmf_plaene p ON p.id = n.plan_id
 			WHERE p.veroeffentlicht_am IS NOT NULL AND n.datum >= $1::date
-			ORDER BY n.datum, n.stunde, n.position
+			ORDER BY n.datum, n.stunde, n.position, n.id
 			LIMIT 1)
 		ORDER BY t.datum, t.stunde, t.position`, tag.In(schulzeit.Zone()).Format("2006-01-02"))
 }

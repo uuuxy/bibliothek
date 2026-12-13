@@ -138,7 +138,7 @@ func LadeBestellbedarf(ctx context.Context, db Datenbank, heute time.Time) ([]Be
 		JOIN buch b ON b.buch = d.buch
 		JOIN neueste n ON n.buch = d.buch
 		WHERE d.kinder > b.gesamt
-		ORDER BY (d.kinder - b.gesamt) DESC, n.titel COLLATE deutsch ASC
+		ORDER BY (d.kinder - b.gesamt) DESC, n.titel COLLATE deutsch ASC, n.id
 	`, sqlBedarfKinder, sqlSchulbuchImSchuljahr, neueste, neueste, sqlCoverOderDNB("n"))
 
 	rows, err := db.Query(ctx, query, beginn, beginn.AddDate(1, 0, 0))

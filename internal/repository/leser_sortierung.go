@@ -71,7 +71,7 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 
 	switch s.Spalte {
 	case SortiereName:
-		return gruppe + "s.nachname COLLATE deutsch" + richtung + ", s.vorname COLLATE deutsch" + richtung
+		return gruppe + "s.nachname COLLATE deutsch" + richtung + ", s.vorname COLLATE deutsch" + richtung + ", s.id"
 	case SortiereKlasse:
 		return gruppe + "s.klasse COLLATE deutsch" + richtung + ", " + sqlNamenfolge
 	case SortiereAusgeliehen:
@@ -95,5 +95,6 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 }
 
 // sqlNamenfolge ordnet Leser nach Nachname und Vorname in der deutschen Kollation (Migration 165):
-// In der Vorgabe der Datenbank stünde „Öztürk“ hinter „Zimmermann“.
-const sqlNamenfolge = "s.nachname COLLATE deutsch, s.vorname COLLATE deutsch"
+// In der Vorgabe der Datenbank stünde „Öztürk“ hinter „Zimmermann“. Die Kennung am Ende gibt
+// zwei Lesern gleichen Namens eine feste Reihenfolge.
+const sqlNamenfolge = "s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id"

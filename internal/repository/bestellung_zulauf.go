@@ -45,7 +45,7 @@ func LadeExemplareImZulauf(ctx context.Context, db Datenbank) ([]ZulaufExemplar,
 		WHERE e.ist_ausleihbar = false
 		  AND e.bestellstatus IS NOT NULL
 		  AND e.ist_ausgesondert = false
-		ORDER BY e.erstellt_am DESC
+		ORDER BY e.erstellt_am DESC, t.titel COLLATE deutsch, e.barcode_id
 	`)
 	if err != nil {
 		return nil, err

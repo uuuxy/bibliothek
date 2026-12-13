@@ -31,7 +31,7 @@ func LadeKontoauszugBuecher(ctx context.Context, db Datenbank, schuelerID uuid.U
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
 		LEFT JOIN geraete g ON a.geraet_id = g.id
 		WHERE a.schueler_id = $1 AND a.rueckgabe_am IS NULL
-		ORDER BY a.rueckgabe_frist ASC
+		ORDER BY a.rueckgabe_frist, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, COALESCE(e.barcode_id, g.barcode_id)
 	`
 	rows, err := db.Query(ctx, query, schuelerID)
 	if err != nil {

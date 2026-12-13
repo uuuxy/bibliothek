@@ -12,7 +12,7 @@ func (a *KatalogAbfragen) FindeTitel(ctx context.Context, suchtext string) ([]Ti
 			` + SQLBestandGesamt + `, ` + SQLBestandVerfuegbar + `, ` + SQLBestandImZulauf + `
 		FROM buecher_titel b
 		WHERE ` + trifft + ` AND ` + sqlTitelHatExemplar("b") + `
-		ORDER BY ts_rank(b.search_vector, plainto_tsquery('german', $1::text)) DESC, b.titel COLLATE deutsch ASC
+		ORDER BY ts_rank(b.search_vector, plainto_tsquery('german', $1::text)) DESC, b.titel COLLATE deutsch ASC, b.id
 		LIMIT 50
 	`
 	rows, err := a.db.Query(ctx, query, append([]any{TiteltextNormalform(suchtext)}, args...)...)

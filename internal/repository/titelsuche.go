@@ -117,7 +117,7 @@ func sqlLikeMuster(ausdruck string) string {
 }
 
 // sqlTitelanfangZuerst ist die eine Ordnung der Trefferlisten am Server: vorn, wessen Titel mit
-// den meisten eingegebenen Wörtern beginnt, dann nach dem Titel. suchtext beginnt mit dem
+// den meisten eingegebenen Wörtern beginnt, dann nach dem Titel und der Kennung. suchtext beginnt mit dem
 // normalisierten Titel, und ein Wort ohne Zeilenumbruch reicht nicht über ihn hinaus. woerterSQL
 // gehört in die WITH-Klausel und bringt die Wörter im Parameter platz (text[]) einmal nach
 // suchnorm: Ohne MATERIALIZED rechnet Postgres sie für jeden Treffer neu, bei einem Buchstaben
@@ -126,7 +126,7 @@ func sqlLikeMuster(ausdruck string) string {
 func sqlTitelanfangZuerst(alias, platz string) (woerterSQL, ordnung string) {
 	woerterSQL = "woerter AS MATERIALIZED (SELECT suchnorm(w) AS norm FROM unnest(" + platz + "::text[]) AS w)"
 	ordnung = "(SELECT count(*) FROM woerter WHERE " + alias + ".suchtext LIKE " +
-		sqlLikeMuster("woerter.norm") + " || '%') DESC, " + alias + ".titel COLLATE deutsch ASC"
+		sqlLikeMuster("woerter.norm") + " || '%') DESC, " + alias + ".titel COLLATE deutsch ASC, " + alias + ".id"
 	return woerterSQL, ordnung
 }
 

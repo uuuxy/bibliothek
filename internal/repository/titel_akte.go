@@ -82,7 +82,7 @@ type TitelAusleiher struct {
 }
 
 // LadeAusleiherDesTitels liefert die offenen Ausleihen eines Titels, die früheste Frist
-// zuerst.
+// zuerst, bei gleicher Frist nach Namen.
 //
 // LEFT JOIN auf beide Ausleiher-Arten: Eine Ausleihe an eine Lehrkraft trägt keine
 // schueler_id, und der frühere INNER JOIN auf schueler ließ sie damit verschwinden
@@ -105,7 +105,7 @@ func LadeAusleiherDesTitels(ctx context.Context, db Datenbank, titelID string) (
 			JOIN buecher_exemplare e ON a.exemplar_id = e.id
 			LEFT JOIN leser l ON a.schueler_id = l.id
 			WHERE e.titel_id = $1 AND a.rueckgabe_am IS NULL
-			ORDER BY a.rueckgabe_frist ASC
+			ORDER BY a.rueckgabe_frist, l.nachname COLLATE deutsch, l.vorname COLLATE deutsch, e.barcode_id
 		`
 	rows, err := db.Query(ctx, query, titelID)
 	if err != nil {
@@ -150,7 +150,7 @@ func LadeAusleihhistorieDesTitels(ctx context.Context, db Datenbank, titelID str
 			JOIN buecher_exemplare e ON a.exemplar_id = e.id
 			LEFT JOIN leser l ON a.schueler_id = l.id
 			WHERE e.titel_id = $1
-			ORDER BY a.ausgeliehen_am DESC
+			ORDER BY a.ausgeliehen_am DESC, l.nachname COLLATE deutsch, l.vorname COLLATE deutsch, a.id
 			LIMIT 200
 		`
 	rows, err := db.Query(ctx, query, titelID)
