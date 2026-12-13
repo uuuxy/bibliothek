@@ -76,10 +76,12 @@ export function erzeugeKandidatenSuche(profilId) {
 			return gesucht !== '' && gesucht === normalisiereScan(suche) && treffer.length === 0;
 		},
 
-		// 250 ms Entprellung: Der Dialog ist eine Tastatur-Eingabe, kein Scan.
+		// 250 ms Entprellung: Der Dialog ist eine Tastatur-Eingabe, kein Scan. Ein geleertes Feld
+		// wartet nicht: Die Treffer gehen gleich, auch die noch unterwegs sind.
 		tippen() {
 			clearTimeout(timer);
-			timer = setTimeout(suchen, 250);
+			if (normalisiereScan(suche).length < 2) suchen();
+			else timer = setTimeout(suchen, 250);
 		},
 
 		zuruecksetzen() {

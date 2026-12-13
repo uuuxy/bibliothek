@@ -172,6 +172,34 @@ describe('OpacSuche: Reihenfolge der Antworten', () => {
 		expect(screen.queryByRole('heading', { name: 'Malbuch' })).toBeNull();
 		expect(screen.getByRole('heading', { name: 'Mathematik 7 Arbeitsheft' })).toBeTruthy();
 	});
+
+	it('zeigt unter dem geleerten Feld sofort keine Treffer mehr, auch keine verspäteten', async () => {
+		vi.useFakeTimers();
+		/** @type {(wert: any) => void} */
+		let spaeteAntwort = () => {};
+		vi.stubGlobal(
+			'fetch',
+			vi
+				.fn()
+				.mockImplementationOnce(async () => antwort(3, 3))
+				.mockImplementationOnce(() => new Promise((erfuelle) => (spaeteAntwort = erfuelle)))
+		);
+		const screen = render(OpacSuche);
+		const leere = () =>
+			fireEvent.input(screen.getByRole('searchbox', { name: 'Im Medienkatalog suchen' }), {
+				target: { value: '' }
+			});
+		await suche(screen, 'Buch');
+		expect(screen.getByText('3 Treffer')).toBeTruthy();
+		await leere();
+		expect(screen.queryByText('3 Treffer')).toBeNull();
+
+		await suche(screen, 'Buch');
+		await leere();
+		spaeteAntwort(antwort(3, 3));
+		await vi.advanceTimersByTimeAsync(100);
+		expect(screen.queryByText('3 Treffer')).toBeNull();
+	});
 });
 
 // Zwischen Tippen und Anfrage liegen 400 ms. Der Satz der Suche davor stünde sonst zum neuen Wort da.

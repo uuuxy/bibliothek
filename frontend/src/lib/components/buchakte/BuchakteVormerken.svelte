@@ -56,6 +56,19 @@
 		}
 	}
 
+	// Ohne Suchtext leert sucheLeser die Treffer, und eine Antwort, die noch unterwegs ist, gilt nicht mehr.
+	function leereBeiLeeremFeld() {
+		if (!suche.trim()) sucheLeser();
+	}
+
+	/** Nach dem Anlegen und mit „Abbrechen“: Das nächste Öffnen beginnt ohne Suche und Notiz. */
+	function schliesse() {
+		isAdding = false;
+		suche = '';
+		notiz = '';
+		sucheLeser();
+	}
+
 	const anfrage = erzeugeDialogAnfrage(() => true);
 	const NACHLADEN_GESCHEITERT = 'Vormerkung angelegt, die Liste konnte nicht neu geladen werden';
 	/** @param {string} studentId */
@@ -71,10 +84,7 @@
 			});
 			if (res.ok) {
 				melde('Erfolgreich vorgemerkt', 'success');
-				isAdding = false;
-				suche = '';
-				treffer = [];
-				notiz = '';
+				schliesse();
 				const listenAntwort = await apiFetch(`/api/vormerkungen?titel_id=${titel.id}`);
 				// Angelegt ist angelegt — schweigt die Liste, legt jemand sie ein zweites Mal an.
 				if (!listenAntwort.ok) {
@@ -97,7 +107,7 @@
 
 <!-- Vorn bei der Liste wie „<Sache> anlegen“ (ARCHITEKTUR 5.3), das Plus als Symbol. -->
 <div class="flex">
-	<Button onclick={() => (isAdding = !isAdding)}>
+	<Button onclick={() => (isAdding ? schliesse() : (isAdding = true))}>
 		{#if !isAdding}<Icon name="add" />{/if}
 		{isAdding ? 'Abbrechen' : 'Schüler vormerken'}
 	</Button>
@@ -126,6 +136,7 @@
 						id="student-search-input"
 						etikett="Schüler suchen"
 						bind:wert={suche}
+						oninput={leereBeiLeeremFeld}
 						platzhalter="Name oder Ausweisnummer"
 						klasse="flex-1"
 					/>

@@ -126,6 +126,33 @@ describe('erzeugeAuflagenSuche', () => {
 		expect([s.fehler !== '', s.ohneTreffer]).toEqual([true, false]);
 	});
 
+	it('zeigt unter dem geleerten Feld sofort keine Treffer mehr, auch keine verspäteten', async () => {
+		/** @type {(wert: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ (antwort([titel('A', 'Mathe 7', 2019)]))
+		);
+		const s = erzeugeAuflagenSuche(() => []);
+		s.suche = 'Mathe';
+		s.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		expect(s.treffer).toHaveLength(1);
+		s.suche = '';
+		s.tippen();
+		expect(s.treffer).toEqual([]);
+
+		vi.mocked(apiFetch).mockImplementation(() => new Promise((fertig) => (antworte = fertig)));
+		s.suche = 'Mathe';
+		s.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		s.suche = '';
+		s.tippen();
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([])));
+		antworte(antwort([titel('A', 'Mathe 7', 2019)]));
+		await vi.advanceTimersByTimeAsync(100);
+		expect(s.treffer).toEqual([]);
+	});
+
 	it('fragt beide Hälften der Titel-Verwaltung ab', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([])));
 		const s = erzeugeAuflagenSuche(() => []);
