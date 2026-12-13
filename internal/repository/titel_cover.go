@@ -55,7 +55,8 @@ func loescheCoverDateien(coverURLs []string) {
 // Nach einer berichtigten ISBN zeigt es auch der neue Titel mit der alten, und eine Suche, die
 // gerade läuft, trägt die Datei wieder ein, ohne sie noch einmal zu schreiben. Das alte Cover liest
 // sie unter der Sperre der Zeile; aus einem früheren Lesen bliebe beim zweiten von zwei
-// gleichzeitigen Uploads die Datei des ersten liegen. FOUND hält den Cover-Abgleich fern.
+// gleichzeitigen Uploads die Datei des ersten liegen. Tragen beide denselben Namen, weil er aus der
+// Uhrzeit kommt, ist das alte Cover das neue und bleibt. FOUND hält den Cover-Abgleich fern.
 func (a *TitelAbfragen) ErsetzeCover(ctx context.Context, id, coverURL string) error {
 	tx, err := a.pool.Begin(ctx)
 	if err != nil {
@@ -80,7 +81,9 @@ func (a *TitelAbfragen) ErsetzeCover(ctx context.Context, id, coverURL string) e
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("cover eintragen: commit: %w", err)
 	}
-	loescheCoverDateien(slices.DeleteFunc(alte, coverablage.IstGeholt))
+	loescheCoverDateien(slices.DeleteFunc(alte, func(alt string) bool {
+		return alt == coverURL || coverablage.IstGeholt(alt)
+	}))
 	return nil
 }
 
