@@ -193,6 +193,31 @@ func TestLUSDImport_NachDerVersetzungBleibenDieKlassenleitungen(t *testing.T) {
 	p.erwarteWechselEintraege(t, "nach dem Import", 1)
 }
 
+// Der ersten Datei des neuen Schuljahrs fehlt die 12, und wer bisher in der Einführungsphase war, wird
+// Ehemaliger. Mit der vollständigen Datei kommen sie zurück, in der 12: Ihre frühere Lehrkraft bekäme
+// sonst die Mahnliste der neuen ET1.
+func TestLUSDImport_FehltDie12ZuerstEntfaelltDieLeitungDerEinfuehrungsphaseMitDerZweitenDatei(t *testing.T) {
+	p := baueSchuljahrProbe(t)
+	_, neu := schuljahrDateien()
+	var ohne12 []string
+	for zeile := range strings.Lines(neu) {
+		if !strings.Contains(zeile, ",12T1,") {
+			ohne12 = append(ohne12, zeile)
+		}
+	}
+
+	p.spieleEin(t, "/api/lusd/import", strings.Join(ohne12, ""))
+	if n := zaehle(t, p.pool, "klasse = 'ET1' AND ist_abgaenger"); n != 10 {
+		t.Fatalf("%d Ehemalige aus der ET1 nach der Datei ohne die 12, erwartet 10", n)
+	}
+	p.spieleEin(t, "/api/lusd/import", neu)
+	if n := zaehle(t, p.pool, "klasse = '12T1' AND NOT ist_abgaenger"); n != 10 {
+		t.Fatalf("%d Schüler in der 12T1 nach der vollständigen Datei, erwartet 10", n)
+	}
+	p.erwarteKlassenleitungen(t, "nach der vollständigen Datei", leitungenNeu)
+	p.erwarteWechselEintraege(t, "nach der vollständigen Datei", 1)
+}
+
 // Alle Schüler kommen aus Littera, und es ist die erste Datei aus der LUSD. Kommt sie nach den
 // Sommerferien, sind die Klassen im Programm die des Vorjahrs: Das ist der Wechsel. Kommt sie im
 // Schuljahr der Übernahme, sind die Klassen aus Littera nur ein Jahr alt, und die Klassenleitungen
