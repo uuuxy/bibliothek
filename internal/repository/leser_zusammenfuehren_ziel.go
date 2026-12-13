@@ -35,6 +35,7 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 			seit = p.Andere.abgaengerSeit
 		}
 	}
+	strasse, hausnummer := ersteStrasse(p.Fuehrend, p.Andere)
 	tag, err := tx.Exec(ctx, `
 		UPDATE leser SET
 			vorname = $2, nachname = $3,
@@ -70,7 +71,7 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 		WHERE id = $1`,
 		p.ZielID, p.Fuehrend.vorname, p.Fuehrend.nachname, p.Fuehrend.klasse,
 		ersteZeit(p.Fuehrend.geburtsdatum, p.Andere.geburtsdatum), ersteZeit(p.Fuehrend.eintritt, p.Andere.eintritt),
-		erster(p.Fuehrend.strasse, p.Andere.strasse), erster(p.Fuehrend.hausnummer, p.Andere.hausnummer), erster(p.Fuehrend.plz, p.Andere.plz),
+		strasse, hausnummer, erster(p.Fuehrend.plz, p.Andere.plz),
 		erster(p.Fuehrend.ort, p.Andere.ort), erster(p.Fuehrend.elternEmail, p.Andere.elternEmail),
 		ersteLUSDID(p.Fuehrend.lusdID, p.Andere.lusdID), ersteZeit(p.Fuehrend.bestaetigtAm, p.Andere.bestaetigtAm), jahr,
 		p.Quelle.manuellGesperrt, p.Quelle.sperrgrund,
@@ -84,4 +85,18 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 	}
 	// Sonst hieße dieselbe Person an der Theke anders als in der Benutzerverwaltung (wie AendereLeser).
 	return schreibeNamenAnsKonto(ctx, tx, p.ZielID)
+}
+
+// ersteStrasse nimmt Straße und Hausnummer von derselben Seite: Die Nummer der anderen gehört zu deren
+// Straße und gilt nur, wenn beide dieselbe nennen.
+func ersteStrasse(fuehrend, andere *zusammenfuehrenZeile) (strasse, hausnummer *string) {
+	strasse = erster(fuehrend.strasse, nil)
+	zweite := erster(andere.strasse, nil)
+	switch {
+	case strasse == nil:
+		return zweite, erster(andere.hausnummer, nil)
+	case zweite != nil && *strasse == *zweite:
+		return strasse, erster(fuehrend.hausnummer, andere.hausnummer)
+	}
+	return strasse, erster(fuehrend.hausnummer, nil)
 }

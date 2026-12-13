@@ -108,7 +108,8 @@ type LUSDAktualisierung struct {
 
 // AendereLUSDBestand übernimmt Klasse, Name und Kontaktdaten aus dem Export, alle Zeilen
 // als ein Batch. Ein leerer Wert des Exports überschreibt nichts (COALESCE(NULLIF(...))); ein
-// Export ohne Adressspalten löscht also keine Adressen. Mit einer anderen Klasse kommt das
+// Export ohne Adressspalten löscht also keine Adressen. Nur die Hausnummer fällt, wenn der Export
+// eine andere Straße nennt und keine Nummer dazu. Mit einer anderen Klasse kommt das
 // voraussichtliche Abgangsjahr neu aus AbgaengerJahr.
 //
 // Wer wieder im Export steht, ist kein Abgänger mehr: Der Name kommt immer aus dem Export, der
@@ -141,7 +142,12 @@ func AendereLUSDBestand(ctx context.Context, tx pgx.Tx, zeilen []LUSDAktualisier
 				THEN $12::int
 				ELSE abgaenger_jahr END,
 			strasse     = COALESCE(NULLIF($4, ''), strasse),
-			hausnummer   = COALESCE(NULLIF($5, ''), hausnummer),
+			-- Eine Hausnummer gehört zu ihrer Straße: Viele Berichte führen beide in einem Feld,
+			-- und die alte Nummer stünde sonst hinter der neuen Straße auf dem Brief.
+			hausnummer   = CASE
+				WHEN NULLIF($5, '') IS NOT NULL THEN $5
+				WHEN NULLIF($4, '') IS NOT NULL AND strasse IS DISTINCT FROM $4 THEN NULL
+				ELSE hausnummer END,
 			plz          = COALESCE(NULLIF($6, ''), plz),
 			ort          = COALESCE(NULLIF($7, ''), ort),
 			eltern_email = COALESCE(NULLIF($8, ''), eltern_email),
