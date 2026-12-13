@@ -42,7 +42,7 @@ func TestGenerateImportBarcode_WieDieHandanlage(t *testing.T) {
 
 func lusdSchuelerZeilen(n int) *pgxmock.Rows {
 	rows := pgxmock.NewRows([]string{"id", "klasse", "vorname", "nachname", "lusd_id", "geburtsdatum", "ist_abgaenger", "bestaetigt",
-		"schul_eintritt_am", "strasse", "plz", "anonymisiert", "klasse_vom_vorjahr"})
+		"schul_eintritt_am", "strasse", "plz", "anonymisiert", "aus_vorjahr"})
 	for i := 0; i < n; i++ {
 		id := string(rune('a' + i))
 		lusdID := "L-" + id // Pointer: die Spalte wird als *string gescannt (nullable)

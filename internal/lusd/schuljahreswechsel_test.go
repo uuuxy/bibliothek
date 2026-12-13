@@ -15,7 +15,7 @@ func TestIstAufgerueckt(t *testing.T) {
 		anzahl       int
 		alt, neu     string
 		unbestaetigt bool
-		vomVorjahr   bool
+		ausVorjahr   bool
 		abgaenger    bool
 	}
 	alle := func(string) bool { return true }
@@ -32,7 +32,7 @@ func TestIstAufgerueckt(t *testing.T) {
 		{"mitten im Jahr, Wechsel in die Parallelklasse", []gruppe{{anzahl: 12, alt: "07A", neu: "07B"}}, alle, false},
 		{"Datei des alten Schuljahrs", []gruppe{{anzahl: 12, alt: "08A", neu: "07A"}}, alle, false},
 		{"Klassen aus Littera, von keinem Abgleich bestätigt", []gruppe{{anzahl: 12, alt: "07A", neu: "08A", unbestaetigt: true}}, alle, false},
-		{"Klassen aus Littera, seit den Ferien unverändert", []gruppe{{anzahl: 12, alt: "07A", neu: "08A", unbestaetigt: true, vomVorjahr: true}}, alle, true},
+		{"Klassen aus Littera, im Vorjahr übernommen", []gruppe{{anzahl: 12, alt: "07A", neu: "08A", unbestaetigt: true, ausVorjahr: true}}, alle, true},
 		{"Ehemalige zählen nicht", []gruppe{{anzahl: 12, alt: "07A", neu: "08A", abgaenger: true}}, alle, false},
 		{"Klassen ohne Jahrgang zählen nicht", []gruppe{{anzahl: 12, alt: "IKL1", neu: "IKL2"}}, alle, false},
 		{"von der 10 in die Einführungsphase und weiter in die 12", []gruppe{{anzahl: 6, alt: "10G1", neu: "ET1"}, {anzahl: 6, alt: "ET1", neu: "12T1"}}, alle, true},
@@ -49,7 +49,7 @@ func TestIstAufgerueckt(t *testing.T) {
 			for _, g := range f.gruppen {
 				for range g.anzahl {
 					id := fmt.Sprintf("s%d", len(bestand))
-					bestand = append(bestand, bestandsSchueler{ID: id, Klasse: g.alt, LUSDBestaetigt: !g.unbestaetigt, KlasseVomVorjahr: g.vomVorjahr, IstAbgaenger: g.abgaenger})
+					bestand = append(bestand, bestandsSchueler{ID: id, Klasse: g.alt, LUSDBestaetigt: !g.unbestaetigt, AusVorjahr: g.ausVorjahr, IstAbgaenger: g.abgaenger})
 					z.zielID[len(datei.Zeilen)] = id
 					datei.Zeilen = append(datei.Zeilen, Zeile{Klasse: g.neu})
 				}

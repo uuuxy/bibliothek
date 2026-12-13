@@ -68,8 +68,9 @@ func NamensteilNorm(s string) string {
 // aus Name und Geburtsdatum ("" ohne Datum), Namensschluessel der Schlüssel nur aus dem Namen,
 // LUSDBestaetigt spiegelt lusd_bestaetigt_am IS NOT NULL. AusLittera sagt, dass die Zeile die
 // Littera-Marke trägt: Fehlt ein solcher Schüler im Export, hat er wie ein bestätigter die
-// Schule verlassen. KlasseVomVorjahr sagt, dass seit Beginn des Schuljahrs niemand die Zeile
-// geändert hat: Ihre Klasse stammt aus einem früheren, auch wenn kein Abgleich sie bestätigt hat.
+// Schule verlassen. AusVorjahr sagt, dass die Zeile älter ist als das Schuljahr: Ihre Klasse stammt
+// aus einem früheren, auch wenn kein Abgleich sie bestätigt hat, sofern niemand sie geändert hat. Der
+// Stempel der letzten Änderung taugt dafür nicht, eine Migration kann ihn bei allen neu setzen.
 //
 // Geburtsdatum, EintrittAm, Strasse und PLZ trägt die Zeile roh mit: Die Umbenennungs-Paarung
 // (internal/lusd/paarung.go) vergleicht damit einen Abgänger mit einem vermeintlichen
@@ -83,7 +84,7 @@ type LUSDBestandsSchueler struct {
 	Geburtsdatum, EintrittAm             *time.Time
 	IstAbgaenger, LUSDBestaetigt         bool
 	AusLittera, Anonymisiert             bool
-	KlasseVomVorjahr                     bool
+	AusVorjahr                           bool
 }
 
 // LadeLUSDBestand liest alle Schüler außerhalb des Papierkorbs, aktive und Abgänger. Beide
@@ -106,7 +107,7 @@ func LadeLUSDBestand(ctx context.Context, tx pgx.Tx) ([]LUSDBestandsSchueler, er
 		SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger,
 		       lusd_bestaetigt_am IS NOT NULL, schul_eintritt_am,
 		       COALESCE(strasse, ''), COALESCE(plz, ''), anonymized_at IS NOT NULL,
-		       aktualisiert_am < $1
+		       erstellt_am < $1
 		FROM schueler WHERE deleted_at IS NULL AND art = 'schueler'`, schulzeit.SchuljahrBeginn(schulzeit.Jetzt()))
 	if err != nil {
 		return nil, err
@@ -118,7 +119,7 @@ func LadeLUSDBestand(ctx context.Context, tx pgx.Tx) ([]LUSDBestandsSchueler, er
 		var s LUSDBestandsSchueler
 		var lusdID *string
 		if err := rows.Scan(&s.ID, &s.Klasse, &s.Vorname, &s.Nachname, &lusdID, &s.Geburtsdatum, &s.IstAbgaenger,
-			&s.LUSDBestaetigt, &s.EintrittAm, &s.Strasse, &s.PLZ, &s.Anonymisiert, &s.KlasseVomVorjahr); err != nil {
+			&s.LUSDBestaetigt, &s.EintrittAm, &s.Strasse, &s.PLZ, &s.Anonymisiert, &s.AusVorjahr); err != nil {
 			return nil, err
 		}
 		if hatEchteLUSDID(lusdID) {
