@@ -56,6 +56,9 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 			-- Beide Listen hintereinander; ohne eine bleibt die andere.
 			altdaten = COALESCE($19::jsonb || $20::jsonb, $19::jsonb, $20::jsonb),
 			ist_abgaenger = $21, abgaenger_seit = $22,
+			-- Die wandernden Ausleihen stempeln das Ziel selbst (leser_stempel_rueckgabe); eine schon vom
+			-- Namen getrennte steht nur noch in diesem Stempel der Quelle.
+			letzter_vorgang_am = GREATEST(letzter_vorgang_am, $24::timestamptz),
 			is_manually_blocked = COALESCE(is_manually_blocked, false) OR $15,
 			ist_gesperrt = CASE
 				WHEN $15 THEN true
@@ -76,7 +79,7 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 		ersteLUSDID(p.Fuehrend.lusdID, p.Andere.lusdID), ersteZeit(p.Fuehrend.bestaetigtAm, p.Andere.bestaetigtAm), jahr,
 		p.Quelle.manuellGesperrt, p.Quelle.sperrgrund,
 		erster(p.Fuehrend.telefon, p.Andere.telefon), beide(p.Fuehrend.bemerkung, p.Andere.bemerkung),
-		p.Fuehrend.altdaten, p.Andere.altdaten, ehemalig, seit, p.Quelle.barcode)
+		p.Fuehrend.altdaten, p.Andere.altdaten, ehemalig, seit, p.Quelle.barcode, p.Quelle.letzterVorgang)
 	if err != nil {
 		return fmt.Errorf("ziel schreiben: %w", err)
 	}
