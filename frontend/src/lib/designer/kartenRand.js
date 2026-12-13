@@ -123,7 +123,7 @@ export function mitMass(el, feld, wert) {
 	const { x, y, width, height } = el;
 	if (feld === 'x') return { x: zwischen(wert, 0, KARTE_BREITE_MM - width), y, width, height };
 	if (feld === 'y') return { x, y: zwischen(wert, 0, KARTE_HOEHE_MM - height), width, height };
-	if (!(wert > 0)) return { x, y, width, height };
+	if (Number.isNaN(wert) || wert <= 0) return { x, y, width, height };
 	const platzBreite = KARTE_BREITE_MM - x;
 	const platzHoehe = KARTE_HOEHE_MM - y;
 	if (el.proportional && width > 0 && height > 0) {
@@ -150,7 +150,7 @@ export function mitMass(el, feld, wert) {
  * @param {number} hoehePx  Höhe des Bildes (naturalHeight)
  */
 export function legeRahmenUmsBild(el, breitePx, hoehePx) {
-	if (el.stretch || !(breitePx > 0) || !(hoehePx > 0)) return;
+	if (el.stretch || breitePx <= 0 || hoehePx <= 0) return;
 	const rahmen = el.width / el.height;
 	const passt =
 		rahmen >= (breitePx - 1) / (hoehePx + 1) && rahmen <= (breitePx + 1) / (hoehePx - 1);

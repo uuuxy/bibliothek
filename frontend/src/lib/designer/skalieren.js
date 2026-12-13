@@ -17,8 +17,12 @@ export function skaliere(ecke, start, dx, dy, rand) {
 	const rechts = ecke === 'ne' || ecke === 'se';
 	const unten = ecke === 'sw' || ecke === 'se';
 	// Platz von der stehenden Ecke bis zum Rand, in der Richtung der gezogenen.
-	const platzX = !rand ? Infinity : rechts ? rand.breite - x : x + breite;
-	const platzY = !rand ? Infinity : unten ? rand.hoehe - y : y + hoehe;
+	let platzX = Infinity;
+	let platzY = Infinity;
+	if (rand) {
+		platzX = rechts ? rand.breite - x : x + breite;
+		platzY = unten ? rand.hoehe - y : y + hoehe;
+	}
 	const verhaeltnis = breite / hoehe;
 	const width = Math.min(
 		Math.max(rand?.mindestBreite ?? 5, rechts ? breite + dx : breite - dx),

@@ -57,6 +57,35 @@ describe('Inventur starten: nach Fach oder Klasse', () => {
 	});
 });
 
+describe('Inventur starten: nach Signatur', () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	/** @param {string} signatur */
+	function signaturInventur(signatur) {
+		const lauf = useInventurlauf();
+		lauf.bereichArt = 'signature';
+		lauf.gewaehlteSignatur = signatur;
+		return lauf;
+	}
+
+	it('schickt die Signatur ohne Leerzeichen am Rand', async () => {
+		vi.mocked(starteLauf).mockResolvedValue(GESTARTET);
+
+		await signaturInventur(' LMF Deu 7 ').starteInventur();
+
+		expect(starteLauf).toHaveBeenCalledWith({ type: 'signature', signatur: 'LMF Deu 7' });
+	});
+
+	it('ohne Signatur: ein Hinweis, kein Start', async () => {
+		const lauf = signaturInventur('  ');
+
+		await lauf.starteInventur();
+
+		expect(starteLauf).not.toHaveBeenCalled();
+		expect(lauf.fehler).toBe('Bitte wähle eine Signatur aus');
+	});
+});
+
 // Kommt die Antwort erst, nachdem der Start-Dialog zu- und wieder aufging, gilt sie dem alten
 // Dialog: Der neue bleibt offen (Antwort mit Start oder mit 409 „läuft bereits“).
 describe('Inventur starten: eine späte Antwort', () => {

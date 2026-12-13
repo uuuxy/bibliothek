@@ -62,8 +62,8 @@ export function nutzlast(daten, leser, hatKonto) {
 
 // Felder, die erst nach dem Anlegen gehen (das Abgangsjahr leitet der Server aus der Klasse ab, die
 // LUSD-ID ist nachtragbar), und Felder, die leer bleiben dürfen und dann nicht mitgehen.
-const NACH_DEM_ANLEGEN = ['lusd_id', 'abgaenger_jahr'];
-const LEER_WEGLASSEN = [
+const NACH_DEM_ANLEGEN = new Set(['lusd_id', 'abgaenger_jahr']);
+const LEER_WEGLASSEN = new Set([
 	'strasse',
 	'hausnummer',
 	'plz',
@@ -72,7 +72,7 @@ const LEER_WEGLASSEN = [
 	'telefon',
 	'bemerkung',
 	'ldap_kennung'
-];
+]);
 
 /**
  * Die Maske eines neuen Lesers in der Form der Anlage (POST /api/schueler): dieselbe Nutzlast
@@ -84,8 +84,7 @@ const LEER_WEGLASSEN = [
 export function anlageNutzlast(daten) {
 	return Object.fromEntries(
 		Object.entries(nutzlast(daten, null, false)).filter(
-			([feld, wert]) =>
-				!NACH_DEM_ANLEGEN.includes(feld) && !(LEER_WEGLASSEN.includes(feld) && wert === '')
+			([feld, wert]) => !NACH_DEM_ANLEGEN.has(feld) && !(LEER_WEGLASSEN.has(feld) && wert === '')
 		)
 	);
 }
