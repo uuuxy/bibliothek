@@ -733,9 +733,8 @@ ausgesonderten Buch kann einen Namen tragen.
 `bemerkung` ist Freitext über die Person: in der Akte, in der Auskunft, mit der Anonymisierung leer.
 
 **Was das System mit der Eltern-E-Mail tut:** Sie wird im Schülerprofil als `mailto:`-Link angezeigt
-(`LeserakteStammdaten.svelte`), im Mahnwesen als Hinweis-Symbol „Eltern-Mail
-vorhanden" geführt, und die Vorlage `MAHNUNG_ELTERN` füllt den **gedruckten**
-Elternbrief (`internal/pdf/mahnbrief.go`). **Es geht keine automatische E-Mail an Eltern** —
+(`LeserakteStammdaten.svelte`). Die Mahnliste nennt sie nicht, und die Vorlage
+`MAHNUNG_ELTERN` füllt den **gedruckten** Elternbrief (`internal/pdf/mahnbrief.go`). **Es geht keine automatische E-Mail an Eltern** —
 Mahn-Mails des Bulk-Laufs gehen an die **Klassenleitungen**
 (`internal/api/mahnwesen/mahnlisten_versand.go`). Entscheidung: **keine Eltern-Mahnmail** — § 15 SchDSV erlaubt die Eltern-E-Mail nur
 für erforderliche Schulkommunikation, und der gedruckte Brief plus Klassenleitung deckt
