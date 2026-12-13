@@ -79,6 +79,36 @@ describe('NeueAuflageDialog', () => {
 		expect(onschliessen).toHaveBeenCalledTimes(1);
 	});
 
+	// „Zuordnen und bestellen“ gilt der Nummer im Feld, nicht der zuletzt gesuchten.
+	it.each(['', '9783120000033'])(
+		'verwirft den Vorschlag, sobald „%s“ im Feld steht',
+		async (/** @type {string} */ nummer) => {
+			const { screen } = await bisZumVorschlag();
+			await fireEvent.input(screen.getByLabelText('ISBN der neuen Auflage'), {
+				target: { value: nummer }
+			});
+			expect(screen.queryByText(neu.titel)).toBeNull();
+			expect(screen.queryByRole('button', { name: 'Zuordnen und bestellen' })).toBeNull();
+			expect(screen.getByRole('button', { name: 'Suchen' })).toBeTruthy();
+		}
+	);
+
+	it('nimmt die Antwort nicht an, wenn inzwischen eine andere ISBN im Feld steht', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise((r) => (antworte = r)));
+		const screen = render(NeueAuflageDialog, { zeile, onschliessen: vi.fn(), onbestellt: vi.fn() });
+		const feld = screen.getByLabelText('ISBN der neuen Auflage');
+		await fireEvent.input(feld, { target: { value: '9783120000026' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+		await fireEvent.input(feld, { target: { value: '9783120000033' } });
+		antworte(antwort(neu));
+		await vi.waitFor(() =>
+			expect(screen.getByRole('button', { name: 'Suchen' }).hasAttribute('disabled')).toBe(false)
+		);
+		expect(screen.queryByText(neu.titel)).toBeNull();
+	});
+
 	// Die Anfrage läuft weiter, wenn der Dialog schließt (ui/dialogAnfrage). Ihre Antwort gilt der
 	// Zeile und dem Titel vom Klick: Die Auflage kommt mit deren Menge in den Warenkorb.
 	it('legt die Auflage in den Warenkorb, wenn der Dialog vor der Antwort zuging', async () => {
