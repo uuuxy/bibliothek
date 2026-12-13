@@ -56,6 +56,8 @@ var phantomBestand = map[string]int{
 	// Mit dem Konto fallen die Klassenleitungen seiner Adresse; null Zeilen heißt, die Adresse
 	// leitete keine Klasse. Ob es das Konto gab, prüft das DELETE davor.
 	"internal/repository/konto_loeschspur.go:entferneKonto": 1,
+	// Die Klassenleitungen eines Kontos mit neuer Adresse; null Zeilen heißt, es leitet keine Klasse.
+	"internal/repository/klassenleitung.go:verschiebeKlassenleitungen": 1,
 	// „Nicht doppelt“ (INSERT … ON CONFLICT DO NOTHING): null Zeilen heißt, das Paar steht schon
 	// da, etwa aus einem zweiten Fenster mit derselben Karte; das Nein gilt dann bereits. Einen
 	// unbekannten Leser meldet der Fremdschlüssel (ErrNichtDoppeltUnbekannt, 404).

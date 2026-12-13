@@ -286,7 +286,7 @@ func (a *KontoAbfragen) Aendere(ctx context.Context, p KontoAenderung) (KontoSta
 	// Cookie nach dem Reaktivieren wieder, und wer sich mit der früheren Adresse angemeldet hat,
 	// bliebe im Konto.
 	var leserID *string
-	var zugangEndet bool
+	adresseBisher, zugangEndet := "", false
 	err = tx.QueryRow(ctx, `
 		UPDATE benutzer
 		SET vorname = COALESCE($1, vorname), nachname = COALESCE($2, nachname),
@@ -301,12 +301,12 @@ func (a *KontoAbfragen) Aendere(ctx context.Context, p KontoAenderung) (KontoSta
 		    zustaendig = COALESCE($10::text[], zustaendig),
 		    aktualisiert_am = CURRENT_TIMESTAMP
 		WHERE id = $6 AND ($9::text IS NULL OR email = $9)
-		RETURNING leser_id::text, email, rolle::text, aktiv, anmeldeverfahren, coalesce(ldap_kennung, ''), zustaendig,
+		RETURNING leser_id::text, old.email, email, rolle::text, aktiv, anmeldeverfahren, coalesce(ldap_kennung, ''), zustaendig,
 		          NOT new.aktiv OR old.anmeldeverfahren IS DISTINCT FROM new.anmeldeverfahren
 		          OR CASE WHEN new.anmeldeverfahren = 'imap' THEN lower(old.email) IS DISTINCT FROM lower(new.email)
 		                  ELSE lower(old.ldap_kennung) IS DISTINCT FROM lower(new.ldap_kennung) END
 	`, p.Vorname, p.Nachname, p.Email, p.Rolle, p.Aktiv, p.ID, p.Anmeldeverfahren, p.LDAPKennung, p.EmailBisher, p.Zustaendig).Scan(
-		&leserID, &stand.Email, &stand.Rolle, &stand.Aktiv, &stand.Anmeldeverfahren, &stand.LDAPKennung, &stand.Zustaendig, &zugangEndet)
+		&leserID, &adresseBisher, &stand.Email, &stand.Rolle, &stand.Aktiv, &stand.Anmeldeverfahren, &stand.LDAPKennung, &stand.Zustaendig, &zugangEndet)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return stand, ErrKontoNichtGefunden
 	}
@@ -319,6 +319,9 @@ func (a *KontoAbfragen) Aendere(ctx context.Context, p KontoAenderung) (KontoSta
 			p.ID, p.SitzungBehalten); err != nil {
 			return stand, fmt.Errorf("sitzungen beenden: %w", err)
 		}
+	}
+	if err := verschiebeKlassenleitungen(ctx, tx, adresseBisher, stand.Email); err != nil {
+		return stand, err
 	}
 
 	// Die Leserzeile nur anfassen, wenn die Änderung eines ihrer Felder nennt.
