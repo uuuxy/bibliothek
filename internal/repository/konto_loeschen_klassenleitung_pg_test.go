@@ -39,6 +39,43 @@ func TestEntferneKonto_NimmtDieKlassenleitungenMit(t *testing.T) {
 	})
 }
 
+// Bekommt ein Konto eine andere Adresse, ziehen die Klassen mit, deren Leitung die bisherige ist, in
+// jeder Schreibweise. Sonst ginge die Mahnliste weiter an die alte Adresse, und mit dem Konto fiele
+// die Zuordnung später nicht mehr. Ohne neue Adresse und bei einer anderen Adresse bleibt sie.
+func TestAendere_NimmtDieKlassenleitungenMit(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+	konto, _ := legeZugangsanfrageAn(t, pool, "frueher.kl@schule.example")
+	testdaten.SetzeKlassenleitung(t, pool, "05A", "Frueher.KL@schule.example")
+	testdaten.SetzeKlassenleitung(t, pool, "05B", "bleibt.kl@schule.example")
+	adresse := func(klasse string) string {
+		t.Helper()
+		adressen, err := LadeKlassenleitungsAdressen(ctx, pool)
+		if err != nil {
+			t.Fatalf("Klassenleitungen lesen: %v", err)
+		}
+		return adressen[KlassenSchluessel(klasse)]
+	}
+
+	name, neu := "Anders", "spaeter.kl@schule.example"
+	if _, err := NewKontoAbfragen(pool).Aendere(ctx, KontoAenderung{ID: konto, Vorname: &name}); err != nil {
+		t.Fatalf("Namen ändern: %v", err)
+	}
+	if got := adresse("05A"); got != "Frueher.KL@schule.example" {
+		t.Errorf("nach einem neuen Namen: Klassenleitung der 05A = %q, erwartet unverändert", got)
+	}
+	if _, err := NewKontoAbfragen(pool).Aendere(ctx, KontoAenderung{ID: konto, Email: &neu}); err != nil {
+		t.Fatalf("Adresse ändern: %v", err)
+	}
+	if got := adresse("05A"); got != neu {
+		t.Errorf("nach einer neuen Adresse: Klassenleitung der 05A = %q, erwartet %q", got, neu)
+	}
+	if got := adresse("05B"); got != "bleibt.kl@schule.example" {
+		t.Errorf("Klassenleitung der 05B = %q, erwartet unverändert", got)
+	}
+}
+
 func pruefeKlassenleitungen(t *testing.T, pool *pgxpool.Pool, weg, bleibt string) {
 	t.Helper()
 	var wegDa, bleibtDa bool

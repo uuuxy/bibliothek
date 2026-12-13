@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"fmt"
+	"strings"
 	"time"
 )
 
@@ -194,4 +196,18 @@ func LoescheKlassenleitungenDerEinfuehrungsphase(ctx context.Context, db Datenba
 func benenneKlassenleitungUm(ctx context.Context, db Datenbank, neu, alt string) error {
 	_, err := db.Exec(ctx, `UPDATE klassen_lehrer_mapping SET klasse = $1 WHERE klasse = $2`, neu, alt)
 	return err
+}
+
+// verschiebeKlassenleitungen gibt den Klassen, deren Leitung die bisherige Adresse eines Kontos ist,
+// seine neue (dieselbe Bedingung wie entferneKonto). Sonst ginge die Mahnliste weiter an die alte
+// Adresse, bis die nächste LUSD-Datei kommt. Eine andere Schreibweise derselben Adresse ändert nichts.
+func verschiebeKlassenleitungen(ctx context.Context, db Datenbank, bisher, neu string) error {
+	if strings.EqualFold(bisher, neu) {
+		return nil
+	}
+	_, err := db.Exec(ctx, `UPDATE klassen_lehrer_mapping SET lehrer_email = $2 WHERE lower(lehrer_email) = lower($1)`, bisher, neu)
+	if err != nil {
+		return fmt.Errorf("klassenleitungen auf die neue adresse umstellen: %w", err)
+	}
+	return nil
 }

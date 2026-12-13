@@ -187,7 +187,8 @@ _Ausleihe (Theke)_.
   die Auswahl. Zum neuen Schuljahr rücken die Klassenleitungen eine Stufe hoch, mit der Versetzung wie
   mit dem LUSD-Import, außer von 6 nach 7 und von 10 in die Oberstufe, wo die Klassen neu gebildet
   werden. Nennt die LUSD-Datei die Klassenleitungen, trägt der Import sie ein, auch die der
-  Oberstufe ([LUSD.md](LUSD.md) §6).
+  Oberstufe ([LUSD.md](LUSD.md) §6). Bekommt eine Lehrkraft unter _Benutzer & Rechte_ eine andere
+  Adresse, gehen die Mails ihrer Klassen dorthin.
 - **Schadensersatz:** Erledigte Briefe stehen nur noch in der Akte. _Bescheid erstellen_ braucht keine
   Verlustmeldung vorher; es vergibt die Referenznummer (nie zweimal), setzt die Frist und öffnet den
   Brief, alles oder nichts.
