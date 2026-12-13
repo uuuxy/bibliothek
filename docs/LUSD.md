@@ -253,8 +253,11 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
    Gegangene als aktiv stehen, sonst fehlen der Datei vermutlich Klassen.
 5. Gegenprobe: je Rubrik zwei, drei Schüler in der Leserdatei aufrufen.
 6. Trug die Datei die Klassen des neuen Schuljahrs, ist der Wechsel damit fertig. Der Import
-   erkennt ihn selbst (`internal/lusd/schuljahreswechsel.go`): Mehr als die Hälfte der schon von
-   einem Abgleich bestätigten Schüler, mindestens zehn, rückt genau einen Jahrgang auf. Er trägt den
+   erkennt ihn selbst (`internal/lusd/schuljahreswechsel.go`): Mehr als die Hälfte der Schüler,
+   mindestens zehn, rückt genau einen Jahrgang auf. Es zählt, wen schon ein Abgleich bestätigt hat
+   oder wessen Eintrag seit dem 1. August niemand geändert hat; so erkennt er ihn auch in der ersten
+   Datei nach der Übernahme aus Littera. Kommt diese Datei noch im Schuljahr der Übernahme, zählen
+   die Schüler aus Littera nicht, weil deren Klassen ein Jahr alt sein können. Er trägt den
    Wechsel ins Protokoll ein, und die Versetzung ist ein halbes Jahr gesperrt; sie setzte die
    Klassen ein zweites Mal hoch und machte die neuen Abschlussklassen zu Ehemaligen. Die Versetzung
    (Klassen hochzählen) ist nur der Weg für eine Schule, deren Datei noch die alten Klassen trägt;

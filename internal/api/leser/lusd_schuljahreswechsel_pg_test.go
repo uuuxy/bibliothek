@@ -7,11 +7,13 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/testdaten"
 
 	"github.com/google/go-cmp/cmp"
@@ -189,6 +191,57 @@ func TestLUSDImport_NachDerVersetzungBleibenDieKlassenleitungen(t *testing.T) {
 	p.spieleEin(t, "/api/lusd/import", neu)
 	p.erwarteKlassenleitungen(t, "nach dem Import", leitungenNeu)
 	p.erwarteWechselEintraege(t, "nach dem Import", 1)
+}
+
+// Alle Schüler kommen aus Littera, und es ist die erste Datei aus der LUSD. Kommt sie nach den
+// Sommerferien, sind die Klassen im Programm die des Vorjahrs: Das ist der Wechsel. Kommt sie im
+// Schuljahr der Übernahme, sind die Klassen aus Littera nur ein Jahr alt, und die Klassenleitungen
+// stimmen schon.
+func TestLUSDImport_ErsteDateiNachDerUebernahmeAusLittera(t *testing.T) {
+	vorDenFerien := schulzeit.SchuljahrBeginn(schulzeit.Jetzt()).Add(-time.Second)
+	for _, f := range []struct {
+		name       string
+		geaendert  time.Time
+		leitungen  map[string]string
+		eintraege  int
+		versetzung int
+	}{
+		{"nach den Sommerferien", vorDenFerien, leitungenNeu, 1, http.StatusConflict},
+		{"im Schuljahr der Übernahme", schulzeit.Jetzt(), leitungenAlt, 0, http.StatusOK},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			p := baueSchuljahrProbe(t)
+			p.machZuLittera(t, f.geaendert)
+			_, neu := schuljahrDateien()
+			p.spieleEin(t, "/api/lusd/import", neu)
+			p.erwarteKlassenleitungen(t, "nach dem Import", f.leitungen)
+			p.erwarteWechselEintraege(t, "nach dem Import", f.eintraege)
+			if code, antwort := p.versetze(t); code != f.versetzung {
+				t.Errorf("Versetzung nach dem Import: Status %d, erwartet %d: %s", code, f.versetzung, antwort)
+			}
+		})
+	}
+}
+
+// machZuLittera nimmt den Schülern die Bestätigung durch den Abgleich; zuletzt geändert sind sie
+// zum Zeitpunkt geaendert. Den Stempel setzt sonst ein Trigger auf jetzt.
+func (p schuljahrProbe) machZuLittera(t *testing.T, geaendert time.Time) {
+	t.Helper()
+	tx, err := p.pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Verwerfe(t.Context(), tx)
+	if _, err := tx.Exec(t.Context(), `SET LOCAL session_replication_role = replica`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(t.Context(), `UPDATE leser SET lusd_bestaetigt_am = NULL, lusd_id = 'littera:' || id, aktualisiert_am = $1
+		WHERE art = 'schueler'`, geaendert); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Commit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // Mitten im Schuljahr ändert eine Datei nichts an den Klassenleitungen und sperrt nicht den Wechsel

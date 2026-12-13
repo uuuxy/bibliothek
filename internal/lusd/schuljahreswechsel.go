@@ -15,9 +15,11 @@ import (
 // die alle Schüler ein zweites Mal hochsetzte.
 
 // istAufgerueckt sagt, ob mehr als die Hälfte der Schüler einer Gruppe mit der Datei genau einen
-// Jahrgang aufrückt. gehoertDazu wählt die Gruppe nach der bisherigen Klasse. Es zählt nur, wen
-// schon ein früherer Abgleich bestätigt hat: Littera führt Klassen, die ein Jahr alt sein können.
-// Zum Schuljahreswechsel rücken rund 95 % auf, in jeder anderen Datei höchstens 10 %.
+// Jahrgang aufrückt. gehoertDazu wählt die Gruppe nach der bisherigen Klasse. Es zählt, wen schon
+// ein früherer Abgleich bestätigt hat oder wessen Klasse sicher vom Vorjahr ist
+// (repository.LUSDBestandsSchueler). Sonst bliebe offen, ob die Schüler aufrücken oder ob Littera
+// Klassen führt, die schon bei der Übernahme ein Jahr alt waren. Zum Schuljahreswechsel rücken
+// rund 95 % auf, in jeder anderen Datei höchstens 10 %.
 func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoertDazu func(klasse string) bool) bool {
 	neueKlasse := make(map[string]string, len(z.zielID)+len(z.adoptionen))
 	for i, id := range z.zielID {
@@ -29,7 +31,7 @@ func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoer
 
 	verglichen, aufgerueckt := 0, 0
 	for _, s := range bestand {
-		if s.IstAbgaenger || !s.LUSDBestaetigt || !gehoertDazu(s.Klasse) {
+		if s.IstAbgaenger || (!s.LUSDBestaetigt && !s.KlasseVomVorjahr) || !gehoertDazu(s.Klasse) {
 			continue
 		}
 		alt, _, okAlt := repository.AbschlussJahrgang(s.Klasse)
