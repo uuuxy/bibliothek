@@ -86,19 +86,22 @@
 				titel: `„${wort}“ umbenennen`,
 				aktion: 'Umbenennen',
 				label: 'Neue Schreibweise',
-				leer: 'Bitte die neue Schreibweise eintragen'
+				leer: 'Bitte die neue Schreibweise eintragen',
+				gescheitert: 'Nicht umbenannt'
 			},
 			zusammenfuehren: {
 				titel: `„${wort}“ zusammenführen`,
 				aktion: 'Zusammenführen',
 				label: 'Mit Schlagwort',
-				leer: 'Bitte das Schlagwort eintragen, mit dem es zusammengeführt wird'
+				leer: 'Bitte das Schlagwort eintragen, mit dem es zusammengeführt wird',
+				gescheitert: 'Nicht zusammengeführt'
 			},
 			verweis: {
 				titel: `Verweis auf „${wort}“`,
 				aktion: 'Verweis anlegen',
 				label: 'Schreibweise',
-				leer: 'Bitte die Schreibweise eintragen'
+				leer: 'Bitte die Schreibweise eintragen',
+				gescheitert: 'Nicht angelegt'
 			}
 		}[auftrag?.art ?? 'umbenennen']
 	);
@@ -117,13 +120,9 @@
 	const anfrage = erzeugeDialogAnfrage(() => auftrag !== null);
 	async function ausfuehren() {
 		if (!auftrag || laeuft || !gueltig) return;
+		// Festgehalten vor dem Warten: „Abbrechen“ nimmt den Auftrag weg, und mit ihm Ziel und Eingabe.
 		const { art, zeile } = auftrag;
-		const titel =
-			art === 'umbenennen'
-				? 'Nicht umbenannt'
-				: art === 'verweis'
-					? 'Nicht angelegt'
-					: 'Nicht zusammengeführt';
+		const [schreibweise, zielWort, gescheitert] = [neu, ziel, texte.gescheitert];
 		laeuft = true;
 		const lauf = anfrage.beginne();
 		// Die Antwort als Daten; eine Ablehnung hält ihren Satz für den Dialog „Nicht …“ fest.
@@ -138,29 +137,32 @@
 			if (art === 'umbenennen') {
 				const r = await daten(
 					apiClient.put(`/api/schlagworte/${zeile.id}/wort`, {
-						wort: neu,
+						wort: schreibweise,
 						alte_als_verweis: wahl && behalten
 					})
 				);
+				const satz = `Umbenannt in „${r?.wort ?? schreibweise}“`;
 				const rest = r?.verweise ? `„${zeile.wort}“ bleibt als Verweis` : '';
-				snackbars.addToast(verbindeSaetze(`Umbenannt in „${r?.wort ?? neu}“`, rest), 'success');
-			} else if (art === 'zusammenfuehren' && ziel) {
+				snackbars.addToast(verbindeSaetze(satz, rest), 'success');
+			} else if (art === 'zusammenfuehren' && zielWort) {
 				const r = await daten(
 					apiClient.post(`/api/schlagworte/${zeile.id}/zusammenfuehren`, {
-						ziel_id: ziel.id,
+						ziel_id: zielWort.id,
 						alte_als_verweis: behalten
 					})
 				);
 				snackbars.addToast(
-					`Zusammengeführt: ${r?.titel ?? 0} Titel ${r?.titel === 1 ? 'trägt' : 'tragen'} jetzt „${ziel.wort}“`,
+					`Zusammengeführt: ${r?.titel ?? 0} Titel ${r?.titel === 1 ? 'trägt' : 'tragen'} jetzt „${zielWort.wort}“`,
 					'success'
 				);
 			} else {
-				await daten(apiClient.post('/api/schlagworte/verweise', { wort: neu, ziel_id: zeile.id }));
-				snackbars.addToast(`„${neu}“ verweist jetzt auf „${zeile.wort}“`, 'success');
+				await daten(
+					apiClient.post('/api/schlagworte/verweise', { wort: schreibweise, ziel_id: zeile.id })
+				);
+				snackbars.addToast(`„${schreibweise}“ verweist jetzt auf „${zeile.wort}“`, 'success');
 			}
 		} catch {
-			lauf.scheitert(abgelehnt || 'Netzwerkfehler beim Speichern', titel, ausfuehren);
+			lauf.scheitert(abgelehnt || 'Netzwerkfehler beim Speichern', gescheitert, ausfuehren);
 			return;
 		} finally {
 			laeuft = false;

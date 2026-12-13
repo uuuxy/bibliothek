@@ -9,6 +9,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 import { apiFetch } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import Schuljahreswechsel from './Schuljahreswechsel.svelte';
 
 const apiFetchMock = vi.mocked(apiFetch);
@@ -115,5 +116,30 @@ describe('Schuljahreswechsel: nach einem Fehler beim Ausführen', () => {
 		expect(vorschauen()).toHaveLength(2);
 		expect(k.queryByText(/es wurde noch nichts geändert/)).toBeNull();
 		expect(k.getByRole('button', { name: 'Vorschau berechnen' })).toBeTruthy();
+	});
+});
+
+// Das Band steht in dieser Ansicht. Wer sie verlässt, solange der Wechsel läuft, erfährt den Ausgang
+// in der Snackbar; sonst bliebe offen, ob ein Vorgang lief, den niemand zurücknehmen kann.
+describe('Schuljahreswechsel: die Ansicht ist beim Ergebnis schon verlassen', () => {
+	it.each([
+		['Erfolg', serverAntwort(200, zahlen), 'Schuljahreswechsel abgeschlossen', 'success'],
+		['Grund', serverAntwort(409, { error: lief }), `Schuljahreswechsel: ${lief}`, 'error']
+	])('nennt den %s', async (_, ausgang, text, art) => {
+		for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		apiFetchMock.mockReset();
+		apiFetchMock.mockImplementation(async (_url, o) =>
+			JSON.parse(String(o?.body)).confirm === true ? new Promise((ja) => (gib = ja)) : vorschau()
+		);
+		const { k, ja } = await bisZurBestaetigung();
+		await fireEvent.click(ja, { detail: 1 });
+		k.unmount();
+
+		gib(ausgang);
+		await vi.waitFor(() =>
+			expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([[text, art]])
+		);
 	});
 });

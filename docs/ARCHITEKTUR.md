@@ -680,7 +680,8 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   schließt nur bei `lauf.nochOffen()`, sonst nimmt die Antwort zur ersten Klasse das Fenster der
   zweiten weg. Dasselbe gilt für eine Maske oder Zeile ohne Dialog: Bevor die Antwort sie schließt
   oder etwas hineinschreibt, steht der Vergleich, ob noch derselbe Datensatz offen ist
-  (`AdminBuchAktionen`, `AbgangsjahrFeld`, `Lieferanten`).
+  (`AdminBuchAktionen`, `AbgangsjahrFeld`, `Lieferanten`). Ein Vorgang von Sekunden (LUSD-Import,
+  Schuljahreswechsel) nennt seinen Ausgang auch, wenn seine Seite inzwischen verlassen ist.
 - Wartet ein Klick erst und sendet oder fragt dann, gilt `nochOffen()` auch davor: Sonst legt
   „Speichern“ nach „Verwerfen“ den Titel doch an (`BuchFormular`), und „Titel öffnen?“ steht über der
   nächsten Maske (`buch_vorhanden.js`). Steht gerade eine Rückfrage offen, gilt ihre Antwort, und

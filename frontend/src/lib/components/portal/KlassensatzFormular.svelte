@@ -2,11 +2,22 @@
      am Treffer. Der Zustand gehört dem Aufrufer (klassensatzReservierung.svelte.js). -->
 <script>
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 
-	/** @type {{ formular: any, reichtNicht: boolean, rechnerischFrei: number | null, warteschlange: { klasse: string }[], onsenden: () => void }} */
+	/** @type {{ formular: any, reichtNicht: boolean, rechnerischFrei: number | null, warteschlange: { klasse: string }[], onsenden: () => Promise<void> }} */
 	let { formular, reichtNicht, rechnerischFrei, warteschlange, onsenden } = $props();
+
+	// „Abbrechen“, ein anderer Reiter oder eine neue Suche nimmt das Formular weg: Eine Absage, die
+	// danach kommt, sähe hier niemand. Am offenen Formular steht sie schon.
+	const anfrage = erzeugeDialogAnfrage(() => true);
+	async function senden() {
+		const lauf = anfrage.beginne();
+		const gesendet = formular;
+		await onsenden();
+		if (gesendet.error) lauf.fehler(gesendet.error, () => {});
+	}
 </script>
 
 <div class="flex flex-col gap-4">
@@ -41,7 +52,7 @@
 		<p role="alert" class="text-xs text-error">{formular.error}</p>
 	{/if}
 	<div class="flex justify-end">
-		<Button onclick={onsenden} disabled={formular.loading}>
+		<Button onclick={senden} disabled={formular.loading}>
 			{formular.loading ? 'Wird gesendet …' : 'Anfrage senden'}
 		</Button>
 	</div>

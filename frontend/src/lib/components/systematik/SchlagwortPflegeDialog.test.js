@@ -11,6 +11,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 
 import { apiGet, apiClient } from '../../apiFetch.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import SchlagwortPflegeDialog from './SchlagwortPflegeDialog.svelte';
 
 const antwort = (/** @type {any} */ daten, ok = true, status = 200) =>
@@ -250,6 +251,60 @@ describe('SchlagwortPflegeDialog', () => {
 		bestaetigungStore.antworten(true);
 		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
 		expect(apiPut).toHaveBeenCalledTimes(2);
+	});
+
+	// Mit „Abbrechen“ ist der Auftrag weg, und mit ihm Ziel und Eingabe. Der Server hat trotzdem
+	// gespeichert: Die Meldung nennt, was geschah, und die Liste lädt neu.
+	describe('die Antwort nach „Abbrechen“', () => {
+		/** @param {any} auftrag @param {string} feld @param {string} eingabe @param {string} aktion */
+		async function speichereUndBrichAb(auftrag, feld, eingabe, aktion) {
+			/** @type {(v: any) => void} */
+			let antworte = () => {};
+			vi.mocked(apiPost).mockImplementationOnce(
+				() => /** @type {any} */ (new Promise((ja) => (antworte = ja)))
+			);
+			const onfertig = vi.fn(async () => {});
+			const screen = render(SchlagwortPflegeDialog, { auftrag, onclose: () => {}, onfertig });
+			await fireEvent.input(screen.getByLabelText(feld), { target: { value: eingabe } });
+			const knopf = /** @type {HTMLButtonElement} */ (screen.getByRole('button', { name: aktion }));
+			await waitFor(() => expect(knopf.disabled).toBe(false));
+			await fireEvent.click(knopf);
+			await waitFor(() => expect(apiPost).toHaveBeenCalledTimes(1));
+			await screen.rerender({ auftrag: null });
+			antworte(antwort({ titel: 4 }));
+			await waitFor(() => expect(snackbars.addToast).toHaveBeenCalled());
+			return onfertig;
+		}
+
+		it('nennt beim Zusammenführen das Ziel und lädt die Liste neu', async () => {
+			vi.mocked(apiGet).mockResolvedValueOnce({
+				zeilen: [{ id: 's2', wort: 'Krimi', titel: 4, verweise: [] }]
+			});
+			const zeile = { id: 's1', wort: 'Alt', titel: 3, verweise: [] };
+			const onfertig = await speichereUndBrichAb(
+				{ art: 'zusammenfuehren', zeile },
+				'Mit Schlagwort*',
+				'Krimi',
+				'Zusammenführen'
+			);
+			expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
+				['Zusammengeführt: 4 Titel tragen jetzt „Krimi“', 'success']
+			]);
+			expect(onfertig).toHaveBeenCalledTimes(1);
+		});
+
+		it('nennt beim Verweis die Schreibweise', async () => {
+			const zeile = { id: 's1', wort: 'Alt', titel: 3, verweise: [] };
+			await speichereUndBrichAb(
+				{ art: 'verweis', zeile },
+				'Schreibweise*',
+				'Ald',
+				'Verweis anlegen'
+			);
+			expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
+				['„Ald“ verweist jetzt auf „Alt“', 'success']
+			]);
+		});
 	});
 
 	it('nennt ohne Netz den Netzwerkfehler im Dialog „Nicht angelegt“', async () => {

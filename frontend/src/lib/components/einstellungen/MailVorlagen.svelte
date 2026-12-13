@@ -7,6 +7,7 @@
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import Button from '../ui/Button.svelte';
+	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import Feld from '../ui/Feld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import MailVorlagenPlatzhalter from './MailVorlagenPlatzhalter.svelte';
@@ -59,10 +60,21 @@
 		}
 	}
 
+	const anfrage = erzeugeDialogAnfrage(() => true);
 	async function speichereVorlage() {
-		// Festgehalten vor dem Warten: Bis die Antwort kommt, kann eine andere Vorlage gewählt sein.
+		// Festgehalten vor dem Warten: Bis die Antwort kommt, kann eine andere Vorlage gewählt oder
+		// die Kategorie gewechselt sein. Dann nennt die Snackbar den Fehler mit der Vorlage.
 		const vorlage = gewaehlteVorlage;
 		if (!vorlage) return;
+		const lauf = anfrage.beginne();
+		const scheitert = (/** @type {string} */ grund) => {
+			if (lauf.nochOffen() && gewaehlteKennung === vorlage.id) fehler = grund;
+			else
+				snackbars.addToast(
+					`Vorlage „${vorlagenName(vorlage.typ)}“ nicht gespeichert: ${grund}`,
+					'error'
+				);
+		};
 		speichert = true;
 		fehler = '';
 
@@ -76,11 +88,11 @@
 				merke(vorlage);
 				snackbars.addToast('Vorlage gespeichert', 'success');
 			} else {
-				fehler = await leseApiFehler(res, 'Fehler beim Speichern der Vorlage');
+				scheitert(await leseApiFehler(res, 'Fehler beim Speichern der Vorlage'));
 			}
 		} catch (error) {
 			console.error(error);
-			fehler = 'Netzwerkfehler beim Speichern';
+			scheitert('Netzwerkfehler beim Speichern');
 		} finally {
 			speichert = false;
 		}

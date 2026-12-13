@@ -9,6 +9,7 @@ import { apiFetch } from '../../apiFetch.js';
 import LusdImport from './LusdImport.svelte';
 import SchuljahreswechselBereich from '../admin/SchuljahreswechselBereich.svelte';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 
 // Die Massenabgang-Bremse (409 vom Server) ist eine Bestätigung für GENAU EINE Datei.
 //
@@ -69,6 +70,30 @@ describe('LusdImport: Massenabgang-Bestätigung', () => {
 		await findByRole('button', { name: /Import finalisieren/ });
 		expect(queryByRole('button', { name: /Massenabgang/ })).toBeNull();
 	});
+});
+
+// Der Import einer Schule dauert Sekunden. Wer inzwischen eine andere Kategorie aufschlägt, sieht das
+// Band nicht mehr und hielte einen gescheiterten Import für übernommen.
+it('nennt eine Ablehnung auch, wenn die Seite inzwischen verlassen ist', async () => {
+	for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
+	/** @type {(antwort: any) => void} */
+	let gib = () => {};
+	vi.mocked(apiFetch)
+		.mockReset()
+		.mockResolvedValueOnce(/** @type {any} */ (antwort(true, 200, vorschau)))
+		.mockImplementationOnce(() => new Promise((ja) => (gib = ja)));
+	const { container, getByRole, findByRole, unmount } = render(LusdImport);
+	await waehleDatei(container, 'export.csv');
+	await fireEvent.click(getByRole('button', { name: /Vorschau laden/ }));
+	await fireEvent.click(await findByRole('button', { name: /Import finalisieren/ }));
+	unmount();
+
+	gib(antwort(false, 500, { error: 'Der Import wurde abgebrochen' }));
+	await vi.waitFor(() =>
+		expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([
+			['LUSD-Import: Der Import wurde abgebrochen', 'error']
+		])
+	);
 });
 
 // Die Vorschau sagt, wo die Karenz der Abgänger eingestellt und eine Klassenleitung nachgetragen
