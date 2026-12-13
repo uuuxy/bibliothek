@@ -11,6 +11,8 @@ type Name struct{ Nachname, Vorname string }
 //     die Kollegin mit dem ähnlichen Namen, was der genannten gehört.
 //   - Auf dieser Stufe muss genau ein Konto aktiv sein und eine Adresse der Schule (schulDomain)
 //     tragen. Den Namen eines Kontos, das niemand freigeschaltet hat, hat auch niemand geprüft.
+//   - Ein zweites Konto darf dort nur dieselbe Person sein. Trägt es einen anderen Namen (zwei
+//     Doppelnamen mit einem gemeinsamen Teil), kann es das gemeinte sein, auch stillgelegt.
 //   - Passen zwei verschiedene Namen auf dasselbe Konto, bekommt es der mit der strengeren Stufe, bei
 //     gleicher Stufe keiner.
 func FindeKonten(gesucht []Name, konten []Konto, schulDomain string) map[Name]Konto {
@@ -48,20 +50,22 @@ func findeKonto(gesucht namen, kontoNamen []namen, brauchbar []bool) (kontoTreff
 		return kontoTreffer{}, false
 	}
 	for stufe := range anzahlStufen {
-		passende, brauchbare := 0, 0
+		var passende []namen
+		brauchbare, einePerson := 0, true
 		treffer := kontoTreffer{gesucht: gesucht.genau, stufe: stufe}
 		for i, k := range kontoNamen {
 			if !k.vollstaendig() || !passt(stufe, k, gesucht) {
 				continue
 			}
-			passende++
+			passende = append(passende, k)
+			einePerson = einePerson && passt(stufeTolerant, k, passende[0])
 			if brauchbar[i] {
 				brauchbare++
 				treffer.konto = i
 			}
 		}
-		if passende > 0 {
-			return treffer, brauchbare == 1
+		if len(passende) > 0 {
+			return treffer, brauchbare == 1 && einePerson
 		}
 	}
 	return kontoTreffer{}, false

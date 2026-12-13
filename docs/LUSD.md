@@ -273,7 +273,9 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
    - Die LUSD nennt nur den Namen. Der Import nimmt die Adresse des aktiven Kontos, dessen Name
      passt: genau, tolerant oder als Teil eines Doppelnamens, wie der Adressabgleich
      (`adressabgleich.FindeKonten`). Passt keins oder mehr als eins, ist das Konto nicht aktiv oder
-     liegt seine Adresse nicht unter `SELBSTANMELDUNG_DOMAIN`, trägt er niemanden ein. Ein Konto aus
+     liegt seine Adresse nicht unter `SELBSTANMELDUNG_DOMAIN`, trägt er niemanden ein. Nur ein zweites
+     Konto mit demselben Namen, das stillgelegt ist oder noch die Platzhalter-Adresse trägt, stört
+     nicht: Es gehört derselben Person. Ein Konto aus
      Littera mit Platzhalter-Adresse passt erst, wenn es die Adresse der Schule hat, von Hand oder
      aus dem Adressabgleich mit dem Webmail. Die Vorschau zeigt den Namen am Konto, nicht den der
      Datei: Eine Verwechslung fällt dort auf.
