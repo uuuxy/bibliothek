@@ -201,7 +201,7 @@ func TestLUSDImport_ErsteDateiNachDerUebernahmeAusAltsoftware(t *testing.T) {
 	vorDenFerien := schulzeit.SchuljahrBeginn(schulzeit.Jetzt()).Add(-time.Second)
 	for _, f := range []struct {
 		name       string
-		geaendert  time.Time
+		angelegt   time.Time
 		leitungen  map[string]string
 		eintraege  int
 		versetzung int
@@ -211,7 +211,7 @@ func TestLUSDImport_ErsteDateiNachDerUebernahmeAusAltsoftware(t *testing.T) {
 	} {
 		t.Run(f.name, func(t *testing.T) {
 			p := baueSchuljahrProbe(t)
-			p.machZuAltsoftware(t, f.geaendert)
+			p.machZuAltsoftware(t, f.angelegt)
 			_, neu := schuljahrDateien()
 			p.spieleEin(t, "/api/lusd/import", neu)
 			p.erwarteKlassenleitungen(t, "nach dem Import", f.leitungen)
@@ -223,23 +223,12 @@ func TestLUSDImport_ErsteDateiNachDerUebernahmeAusAltsoftware(t *testing.T) {
 	}
 }
 
-// machZuAltsoftware nimmt den Schülern die Bestätigung durch den Abgleich; zuletzt geändert sind sie
-// zum Zeitpunkt geaendert. Den Stempel setzt sonst ein Trigger auf jetzt.
-func (p schuljahrProbe) machZuAltsoftware(t *testing.T, geaendert time.Time) {
+// machZuAltsoftware nimmt den Schülern die Bestätigung durch den Abgleich und legt die Übernahme auf den
+// Zeitpunkt angelegt. Geändert sind alle heute, wie nach einer Migration über den ganzen Bestand.
+func (p schuljahrProbe) machZuAltsoftware(t *testing.T, angelegt time.Time) {
 	t.Helper()
-	tx, err := p.pool.Begin(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Verwerfe(t.Context(), tx)
-	if _, err := tx.Exec(t.Context(), `SET LOCAL session_replication_role = replica`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := tx.Exec(t.Context(), `UPDATE leser SET lusd_bestaetigt_am = NULL, lusd_id = 'altsoftware:' || id, aktualisiert_am = $1
-		WHERE art = 'schueler'`, geaendert); err != nil {
-		t.Fatal(err)
-	}
-	if err := tx.Commit(t.Context()); err != nil {
+	if _, err := p.pool.Exec(t.Context(), `UPDATE leser SET lusd_bestaetigt_am = NULL, lusd_id = 'altsoftware:' || id, erstellt_am = $1
+		WHERE art = 'schueler'`, angelegt); err != nil {
 		t.Fatal(err)
 	}
 }
