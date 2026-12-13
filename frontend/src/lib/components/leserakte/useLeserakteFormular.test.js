@@ -424,14 +424,33 @@ describe('useLeserakteFormular.save', () => {
 		});
 	});
 
-	it('lässt ein nie gesetztes Geburtsdatum als null durch (Altdaten bleiben speicherbar)', async () => {
+	// Geburtsdatum und Abgangsjahr eines Schülers lassen sich nicht leeren. Als null hieße die Angabe
+	// „nicht mitgeschickt“: Die Maske meldete „Änderungen gespeichert“, und der alte Wert stünde da.
+	it('schickt ein geleertes Geburtsdatum und Abgangsjahr so, dass der Server es ablehnt', async () => {
 		patchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true }));
 		const hook = baueFormular();
 
 		hook.eingaben.geburtsdatum = '';
+		hook.eingaben.abgaenger_jahr = null;
 		await hook.speichere();
 
 		const [, payload] = patchMock.mock.calls[0];
-		expect(payload.geburtsdatum).toBeNull();
+		expect(payload).toEqual({ geburtsdatum: '', abgaenger_jahr: 0 });
+	});
+
+	it('schickt ein nie gesetztes Geburtsdatum nicht mit (Altdaten bleiben speicherbar)', async () => {
+		patchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true }));
+		const hook = useLeserakteFormular({
+			getStudent: () => ({ ...schueler, geburtsdatum: null }),
+			onSave: () => {},
+			showSnackbar: () => {}
+		});
+		hook.uebernimmLeser();
+
+		hook.eingaben.strasse = 'Nebenstr';
+		await hook.speichere();
+
+		const [, payload] = patchMock.mock.calls[0];
+		expect(payload).toEqual({ strasse: 'Nebenstr' });
 	});
 });
