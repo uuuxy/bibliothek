@@ -44,7 +44,7 @@
 	);
 </script>
 
-<div class="rounded-2xl p-6 {ton.flaeche}">
+<div role={scan.success ? 'status' : 'alert'} class="rounded-2xl p-6 {ton.flaeche}">
 	<div class="flex items-start space-x-4">
 		<div class="p-2 rounded-full shrink-0 {ton.marke}">
 			<Icon name={ton.symbol} groesse={24} />

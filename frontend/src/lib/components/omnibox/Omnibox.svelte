@@ -145,7 +145,7 @@
 			<OmniboxSchnellrueckgabe />
 
 			{#if omniboxStore.rueckmeldung.fehler}
-				<div class="mt-1 w-full p-3 bg-error text-on-error text-center">
+				<div role="alert" class="mt-1 w-full p-3 bg-error text-on-error text-center">
 					{omniboxStore.rueckmeldung.fehler}
 				</div>
 			{/if}

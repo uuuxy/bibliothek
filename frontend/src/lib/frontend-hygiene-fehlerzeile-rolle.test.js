@@ -17,14 +17,14 @@ import { sammleQuelldateien, srcRoot, relPfad } from './hygiene-quellen.js';
 // Eine rot hervorgehobene Frist oder Mahnstufe in einer Liste ist keine Meldung. Als Rolle zählt
 // dann auch eine aus einem Ausdruck.
 //
-// Sieht nicht: einen Fehler ohne die Klassen text-error, text-on-error-container oder
-// bg-error-container; bei fester Fehlerfarbe einen Fehler unter einem Namen ohne fehler/error;
-// einen festen Satz in der Fehlerfarbe und eine Rolle an einem Element, das schon vor dem Fehler
-// steht und sich nicht ändert.
+// Sieht nicht: einen Fehler ohne eine Klasse der Fehlerrollen, auch wenn sie aus einer Konstanten im
+// Skript kommt (ScanRueckmeldung.svelte, Snackbars); bei fester Fehlerfarbe einen Fehler unter einem
+// Namen ohne fehler/error; einen festen Satz in der Fehlerfarbe und eine Rolle an einem Element, das
+// schon vor dem Fehler steht und sich nicht ändert.
 
 const FEHLERNAME = /fehler|error/i;
 const MELDUNGSNAME = /fehler|error|message|meldung/i;
-const FEHLERFARBE = /(^|\s)(text-error|text-on-error-container|bg-error-container)(\s|$)/;
+const FEHLERFARBE = /(^|\s)(text-error|(text-on|bg)-error(-container)?)(\s|$)/;
 
 /**
  * Ausnahmen mit Grund. Das ist ein Bestand bewusster Ausnahmen, KEINE Erlaubnis.
@@ -155,6 +155,7 @@ describe('Fehlerzeilen werden vorgelesen', () => {
 			'<span class="font-semibold text-error">Speichern fehlgeschlagen: {ablage.speicherfehler}</span>',
 			'<div class="py-4"><p class="text-error">{s.error}</p></div>',
 			'<div class="rounded-xl bg-error-container p-4 text-on-error-container">{exportFehler}</div>',
+			'<div class="w-full bg-error p-3 text-on-error">{theke.fehler}</div>',
 			'<p class="text-error" role="presentation"><strong>{klassenLadefehler(x)}</strong></p>',
 			`<div class="p-4 {e.type === 'error' ? 'bg-error-container' : 'bg-success-container'}">{e.message}</div>`,
 			'<p class:text-error={kaputt}>{meldung}</p>'
