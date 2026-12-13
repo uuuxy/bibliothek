@@ -37,7 +37,8 @@ type schadensMeldung struct {
 // Der Grund der Aussonderung folgt der Fallgruppe: „nicht zurückgegeben" ist VERLUST,
 // „beschädigt" BESCHAEDIGUNG. Der Fund im Fehlbestandsbericht und das endgültige Löschen dort
 // kennen nur VERLUST (inventur_verluste.go); die Verlustquote (statistik.go) zählt
-// beide.
+// beide. Ein verlorenes Buch bleibt deshalb VERLUST, auch wenn danach ein Schaden an einer
+// früheren Ausleihe gemeldet wird.
 func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (string, bool, error) {
 	ausleihe, err := ladeSchadensAusleihe(ctx, tx, meldung)
 	if err != nil {
@@ -68,7 +69,9 @@ func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (stri
 	}
 	if _, err := tx.Exec(ctx, `
 		UPDATE buecher_exemplare
-		SET ist_ausgesondert = true, ist_ausleihbar = false, aussonderung_grund = $1,
+		SET ist_ausgesondert = true, ist_ausleihbar = false,
+		    aussonderung_grund = CASE WHEN ist_ausgesondert AND aussonderung_grund = 'VERLUST'
+		                              THEN aussonderung_grund ELSE $1 END,
 		    zustand_notiz = $2, aktualisiert_am = CURRENT_TIMESTAMP,
 		    letzte_bewegung_am = `+sqlStempelJetzt+`
 		WHERE id = $3
@@ -134,9 +137,7 @@ func beendeGemeldeteAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMel
 
 // schadensAusleihe ist, was eine Meldung von der gesperrten Ausleihe liest.
 type schadensAusleihe struct {
-	// schuelerID ist nil bei einer anonymisierten Ausleihe; der Schadensfall bleibt dann
-	// ohne Person.
-	schuelerID *string
+	schuelerID string
 	exemplarID string
 	zurueck    bool
 	// geraetID ist bei einer Geräteausleihe gesetzt, exemplarID dann leer.
@@ -153,14 +154,15 @@ type schadensAusleihe struct {
 // Anfrage; mit einer fremden Kennung träfe die Forderung sonst ein unbeteiligtes Kind und die
 // Aussonderung ein Exemplar, das nie verliehen war. Eine Ausleihe ohne Buch ist eine
 // Geräteausleihe und bekommt ErrAusleiheOhneBuch. ErrAusleiheWeg heißt, dass ein anderer Platz
-// den Titel samt Ausleihe gelöscht hat, während der Dialog offen stand.
+// den Titel samt Ausleihe gelöscht oder der Nachtlauf die Person von ihr getrennt hat, während der
+// Dialog offen stand. Eine Forderung ohne Person stünde in keiner Akte und käme auf keinen Bescheid.
 //
 // Ein Kollege bekommt keine Forderung: Der Bescheid ist ein Schreiben an
 // Erziehungsberechtigte, und über den Ersatz einer Lehrkraft entscheidet die Schulleitung.
 // Gebucht wird trotzdem, was den Bestand angeht.
 func ladeSchadensAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (schadensAusleihe, error) {
 	a := schadensAusleihe{ohneForderung: meldung.ohneForderung}
-	var exemplarID, geraetID *string
+	var schuelerID, exemplarID, geraetID *string
 	err := tx.QueryRow(ctx, `
 		SELECT a.schueler_id, a.exemplar_id::text, a.geraet_id::text, a.rueckgabe_am IS NOT NULL,
 		       COALESCE(e.ist_ausgesondert, NOT g.ist_ausleihbar, false)
@@ -168,13 +170,17 @@ func ladeSchadensAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldun
 		LEFT JOIN buecher_exemplare e ON e.id = a.exemplar_id
 		LEFT JOIN geraete g ON g.id = a.geraet_id
 		WHERE a.id = $1 FOR UPDATE OF a`, meldung.ausleiheID,
-	).Scan(&a.schuelerID, &exemplarID, &geraetID, &a.zurueck, &a.stillgelegt)
+	).Scan(&schuelerID, &exemplarID, &geraetID, &a.zurueck, &a.stillgelegt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, ErrAusleiheWeg
 	}
 	if err != nil {
 		return a, err
 	}
+	if schuelerID == nil {
+		return a, ErrAusleiheWeg
+	}
+	a.schuelerID = *schuelerID
 	switch {
 	case exemplarID != nil:
 		a.exemplarID = *exemplarID
@@ -183,20 +189,18 @@ func ladeSchadensAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldun
 	default:
 		return a, ErrAusleiheOhneBuch
 	}
-	if a.schuelerID != nil {
-		var kollegium, anonymisiert bool
-		if err := tx.QueryRow(ctx,
-			`SELECT art <> 'schueler', anonymized_at IS NOT NULL FROM leser WHERE id = $1`, *a.schuelerID,
-		).Scan(&kollegium, &anonymisiert); err != nil {
-			return a, err
-		}
-		// Die Akte stand offen, als die Karenz des Ehemaligen endete. Eine Forderung an ihn könnte
-		// niemand zustellen, und unbezahlt hielte sie den Datensatz vor der Löschung fest.
-		if anonymisiert {
-			return a, ErrSchuldnerAnonymisiert
-		}
-		a.ohneForderung = a.ohneForderung || kollegium
+	var kollegium, anonymisiert bool
+	if err := tx.QueryRow(ctx,
+		`SELECT art <> 'schueler', anonymized_at IS NOT NULL FROM leser WHERE id = $1`, a.schuelerID,
+	).Scan(&kollegium, &anonymisiert); err != nil {
+		return a, err
 	}
+	// Die Akte stand offen, als die Karenz des Ehemaligen endete. Eine Forderung an ihn könnte
+	// niemand zustellen, und unbezahlt hielte sie den Datensatz vor der Löschung fest.
+	if anonymisiert {
+		return a, ErrSchuldnerAnonymisiert
+	}
+	a.ohneForderung = a.ohneForderung || kollegium
 	return a, nil
 }
 

@@ -92,6 +92,35 @@ func TestSchadenMelden_VerlorenesGeraetBleibtVerloren(t *testing.T) {
 	}
 }
 
+// Dasselbe an einem Buch. Nur mit dem Grund VERLUST bringt „Gefunden“ es in den Umlauf zurück und
+// storniert die Forderung „nicht zurückgegeben“.
+func TestSchadenMelden_VerlorenesBuchBleibtVerloren(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+	repo := NewSchadensAbfragen(pool)
+
+	exemplar := legeSignaturMitExemplarenAn(t, pool, "VerlorenSpaet", 1)[0]
+	bearbeiter := legeBearbeiterAn(t, pool)
+	frueher := legeAusleiheAn(t, pool, exemplar, legeSchuelerAn(t, pool, "VSP-A", "Anna", "7a"), bearbeiter)
+	bucheRueckgabe(t, pool, frueher)
+	jetzt := legeAusleiheAn(t, pool, exemplar, legeSchuelerAn(t, pool, "VSP-B", "Ben", "7b"), bearbeiter)
+
+	if _, _, err := repo.Melde(ctx, jetzt, bearbeiter, "nicht abgegeben", SchadensArtNichtZurueck, 1500); err != nil {
+		t.Fatalf("Verlust melden: %v", err)
+	}
+	if _, _, err := repo.Melde(ctx, frueher, bearbeiter, "Kaffeefleck", SchadensArtBeschaedigt, 500); err != nil {
+		t.Fatalf("späte Meldung an der früheren Ausleihe: %v", err)
+	}
+	if grund := aussonderungsGrund(t, pool, exemplar); grund != "VERLUST" {
+		t.Errorf("aussonderung_grund = %q, erwartet VERLUST", grund)
+	}
+	gefunden, befund, err := NewInventurAbfragen(pool).MarkiereVerlustAlsGefunden(ctx, exemplar, bearbeiter)
+	if err != nil || !gefunden || befund.StornierteForderungen != 1 {
+		t.Errorf("MarkiereVerlustAlsGefunden(…) = %v, %d Forderungen storniert, %v; erwartet true, 1", gefunden, befund.StornierteForderungen, err)
+	}
+}
+
 // Schadensmeldung und Ausleihe im selben Augenblick: Die Theke hat das zurückgegebene Buch oder
 // Gerät unter der Sperre seiner Zeile neu verliehen und noch nicht abgeschlossen, als die Meldung
 // an der alten Ausleihe kommt. Die Meldung wartet auf die Zeile und findet danach die neue
@@ -224,6 +253,33 @@ func TestSchadenMelden_AnonymisierterSchuldner(t *testing.T) {
 
 	if _, _, err := NewSchadensAbfragen(pool).Melde(ctx, ausleihe, bearbeiter, "Wasserschaden", SchadensArtBeschaedigt, 500); !errors.Is(err, ErrSchuldnerAnonymisiert) {
 		t.Errorf("Melde = %v, erwartet ErrSchuldnerAnonymisiert", err)
+	}
+	if n := ausgesonderteZahl(t, pool, []string{exemplar}); n != 0 {
+		t.Errorf("%d Exemplare ausgesondert, erwartet 0: Die Meldung ist abgelehnt", n)
+	}
+}
+
+// Trennt der Nachtlauf die Person von der Ausleihe, während ihre Akte offen steht, entsteht keine
+// Forderung ohne Person: Sie stünde in keiner Akte und käme auf keinen Bescheid.
+func TestSchadenMelden_PersonVonDerAusleiheGetrennt(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+
+	exemplar := legeSignaturMitExemplarenAn(t, pool, "GetrenntTest", 1)[0]
+	bearbeiter := legeBearbeiterAn(t, pool)
+	ausleihe := legeAusleiheAn(t, pool, exemplar, legeSchuelerAn(t, pool, "GETR-A", "Cora", "8a"), bearbeiter)
+	if _, err := pool.Exec(ctx, `
+		UPDATE ausleihen SET rueckgabe_am = now() - interval '100 days', ausgeliehen_am = now() - interval '130 days'
+		WHERE id = $1`, ausleihe); err != nil {
+		t.Fatalf("alte Ausleihe vorbereiten: %v", err)
+	}
+	if n, err := TrenneAusleihenVomLeser(ctx, pool, false, 90); err != nil || n != 1 {
+		t.Fatalf("TrenneAusleihenVomLeser = %d, %v, erwartet 1", n, err)
+	}
+
+	if _, _, err := NewSchadensAbfragen(pool).Melde(ctx, ausleihe, bearbeiter, "Wasserschaden", SchadensArtBeschaedigt, 500); !errors.Is(err, ErrAusleiheWeg) {
+		t.Errorf("Melde = %v, erwartet ErrAusleiheWeg", err)
 	}
 	if n := ausgesonderteZahl(t, pool, []string{exemplar}); n != 0 {
 		t.Errorf("%d Exemplare ausgesondert, erwartet 0: Die Meldung ist abgelehnt", n)
