@@ -82,6 +82,59 @@ func TestScanVerbuchen_FremderBereichNichtErfasst(t *testing.T) {
 	}
 }
 
+// Löscht ein anderer Platz das Buch, während der Scan läuft, gibt es zum Barcode kein Exemplar
+// mehr. „Das geht nicht, weil verknüpfte Daten bestehen“ schickte auf die falsche Spur.
+func TestScanVerbuchen_ImSelbenAugenblickGeloescht(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `TRUNCATE inventur_sessions RESTART IDENTITY CASCADE`); err != nil {
+		t.Fatalf("Sessions leeren: %v", err)
+	}
+	testdaten.LeereBestandsdaten(t, pool)
+	suffix := fmt.Sprintf("%d", time.Now().UnixNano())
+	barcode := "B-W-" + suffix
+	exemplar := testdaten.LegeExemplarMitSignaturAn(t, pool, "INV-Weg-"+suffix, barcode)
+	lauf, err := repository.NewInventurAbfragen(pool).LegeLaufAn(ctx, "global", repository.InventurBereich{}, "Komplette Bibliothek", "")
+	if err != nil {
+		t.Fatalf("Lauf anlegen: %v", err)
+	}
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatalf("Löschung beginnen: %v", err)
+	}
+	defer db.Verwerfe(ctx, tx)
+	var halter int
+	if err := tx.QueryRow(ctx, `DELETE FROM buecher_exemplare WHERE id = $1 RETURNING pg_backend_pid()`, exemplar).Scan(&halter); err != nil {
+		t.Fatalf("Exemplar löschen: %v", err)
+	}
+	fertig := make(chan *httptest.ResponseRecorder, 1)
+	go func() { fertig <- inventurScan(t, srv, lauf.ID, barcode) }()
+	for i := 0; ; i++ {
+		var wartet bool
+		if err := pool.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE $1 = ANY (pg_blocking_pids(pid)))`, halter).Scan(&wartet); err != nil {
+			t.Fatalf("Wartende zählen: %v", err)
+		}
+		if wartet {
+			break
+		}
+		if i > 500 {
+			t.Fatal("Der Scan wartet nicht auf die Löschung, der Test stellt den Augenblick nicht her")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatalf("Löschung abschließen: %v", err)
+	}
+
+	rec := <-fertig
+	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), meldungUnbekannterBarcode) {
+		t.Errorf("Antwort = %d %s, erwartet 404 mit %q", rec.Code, rec.Body.String(), meldungUnbekannterBarcode)
+	}
+}
+
 func inventurScan(t *testing.T, srv *Tueren, laufID, barcode string) *httptest.ResponseRecorder {
 	t.Helper()
 	body := fmt.Sprintf(`{"session_id":%q,"barcode_id":%q}`, laufID, barcode)
