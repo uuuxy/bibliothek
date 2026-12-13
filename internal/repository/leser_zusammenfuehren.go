@@ -105,7 +105,7 @@ type zusammenfuehrenZeile struct {
 	anonymisiert                                       bool
 	gesperrt, manuellGesperrt, abgaenger               bool
 	sperrgrund                                         *string
-	abgaengerSeit                                      *time.Time
+	abgaengerSeit, letzterVorgang                      *time.Time
 	abgaengerJahr                                      int
 	art                                                string
 }
@@ -130,12 +130,12 @@ func ladeZusammenfuehrenZeile(ctx context.Context, tx pgx.Tx, id string) (*zusam
 		       strasse, hausnummer, plz, ort, eltern_email, telefon, bemerkung, altdaten::text, lusd_id, lusd_bestaetigt_am,
 		       anonymized_at IS NOT NULL,
 		       ist_gesperrt, COALESCE(is_manually_blocked, false), ist_abgaenger, block_reason,
-		       abgaenger_seit, COALESCE(abgaenger_jahr, 0), art
+		       abgaenger_seit, letzter_vorgang_am, COALESCE(abgaenger_jahr, 0), art
 		FROM leser WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`, id).Scan(
 		&z.id, &z.barcode, &z.vorname, &z.nachname, &z.klasse, &z.geburtsdatum, &z.eintritt,
 		&z.strasse, &z.hausnummer, &z.plz, &z.ort, &z.elternEmail, &z.telefon, &z.bemerkung, &z.altdaten, &z.lusdID, &z.bestaetigtAm,
 		&z.anonymisiert, &z.gesperrt, &z.manuellGesperrt, &z.abgaenger, &z.sperrgrund,
-		&z.abgaengerSeit, &z.abgaengerJahr, &z.art)
+		&z.abgaengerSeit, &z.letzterVorgang, &z.abgaengerJahr, &z.art)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrZusammenfuehrenNichtGefunden
 	}

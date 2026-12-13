@@ -170,6 +170,30 @@ func TestAktualisiereBestandsschueler_Rueckkehrer(t *testing.T) {
 		}
 	})
 
+	// Wer die Sperre eines Ehemaligen aufhebt und später von Hand neu setzt, schreibt leicht den Grund
+	// hin, der vorher dastand. Erkannt nur am Text, scheiterte der ganze Import an dieser Zeile.
+	t.Run("Sperre von Hand mit dem Grund der Automatik bleibt", func(t *testing.T) {
+		testdaten.LeereBestandsdaten(t, pool)
+		id := legeGesperrtenAbgaengerAn(t, pool, "R-F", "Ida", "Berg", "ABG", repository.AbgaengerSperrgrund)
+		if _, err := repository.SetzeSperreVonHand(t.Context(), pool, id, false, ""); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := repository.SetzeSperreVonHand(t.Context(), pool, id, true, repository.AbgaengerSperrgrund); err != nil {
+			t.Fatal(err)
+		}
+
+		fuehreAktualisierungAus(t, pool, repository.LUSDAktualisierung{Vorname: "Ida", Nachname: "Berg", Klasse: "9a"}, id)
+
+		var vonHand bool
+		if err := pool.QueryRow(t.Context(), `SELECT is_manually_blocked FROM schueler WHERE id = $1`, id).Scan(&vonHand); err != nil {
+			t.Fatal(err)
+		}
+		_, abgaenger, reason, _ := testdaten.LadeSchuelerStatus(t, pool, id)
+		if !vonHand || abgaenger || reason == nil || *reason != repository.AbgaengerSperrgrund {
+			t.Errorf("von Hand gesperrt=%v, ehemalig=%v, Grund=%v; erwartet aktiv und weiter von Hand gesperrt", vonHand, abgaenger, reason)
+		}
+	})
+
 	t.Run("anonymisierter Abgänger wird entsperrt und umbenannt", func(t *testing.T) {
 		testdaten.LeereBestandsdaten(t, pool)
 		// Anonymisierte tragen den Ersatznamen, den festen Grund und anonymized_at; erkannt werden
