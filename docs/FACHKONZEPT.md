@@ -1495,7 +1495,9 @@ stehen wie online das Konto davor.
 **Warteschlange.** Die Scans liegen in einer lokalen IndexedDB (`offlineWarteschlange.js`) mit
 Scan-Zeitpunkt und Idempotenz-Schlüssel. Ein Band oben zeigt den Zustand; die Theke wird dabei
 nicht verdeckt, und ohne Netz sperrt auch der Inaktivitäts-Wächter nicht (aufgeschlossen wird
-am Server, und der ist dann nicht erreichbar). Geleert wird die Theke weiter. War die Sperre
+am Server, und der ist dann nicht erreichbar). Die Warteschlange teilen sich alle Fenster des
+Browsers: Jedes zeigt, was wartet, auch nach dem Neuladen auf der Anmeldeseite, und schickt es vor
+seinem nächsten Scan hinaus. Geleert wird die Theke weiter. War die Sperre
 fällig, wenn die Verbindung zurückkommt, überträgt der Rechner erst die Warteschlange und sperrt
 dann.
 

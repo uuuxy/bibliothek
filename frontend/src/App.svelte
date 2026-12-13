@@ -10,6 +10,7 @@
 	import { appState } from './inventur/lib/store.svelte.js';
 	import { druckWarteschlange } from './lib/stores/druckWarteschlange.svelte.js';
 	import { leerlaufSperre } from './lib/stores/leerlaufSperre.svelte.js';
+	import { offlineSync } from './lib/stores/offlineSync.svelte.js';
 	// Reißt die Live-Leitung ab, folgt die Anwendung der Anmeldung am Server.
 	import './lib/stores/leitungsAbriss.js';
 
@@ -33,6 +34,9 @@
 	// Boot-Restore: bestehende Session aus dem Cookie wiederherstellen,
 	// bevor Login-Screen oder App gerendert werden (sonst: F5 = UI-Logout).
 	authStore.restoreSession();
+
+	// Was auf diesem Rechner noch wartet, zeigt das Band jedem Konto und schon der Anmeldeseite.
+	if (!oeffentlich) offlineSync.beobachte();
 
 	// Ein Zuhörer für alle Sprechblasen (data-tip). Muss vor jedem Bildschirm stehen,
 	// weil er delegiert arbeitet und die Elemente erst später entstehen.

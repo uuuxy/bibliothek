@@ -18,7 +18,12 @@ import { serverAntwort } from '../serverAntwort.js';
 import { omniboxStore as theke } from './omnibox.svelte.js';
 import { thekeLeeren } from './thekeLeeren.js';
 import { offlineSync } from './offlineSync.svelte.js';
-import { ladeWarteschlange, dequeueOfflineAction } from './offlineWarteschlange.js';
+import {
+	ladeWarteschlange,
+	dequeueOfflineAction,
+	enqueueOfflineAction
+} from './offlineWarteschlange.js';
+import { meldeWarteschlange } from './fensterSignale.js';
 
 /** Was den Server erreicht hat, in der Reihenfolge der Ankunft. @type {string[]} */
 let angekommen = [];
@@ -52,6 +57,18 @@ const serverWeg = () => vi.mocked(apiClient.post).mockRejectedValue(new TypeErro
 async function scanne(nummer) {
 	theke.eingabe = nummer;
 	await theke.fuehreAktionAus(null, null);
+}
+
+/**
+ * `storage` feuert nur in den anderen Fenstern: hier von Hand, mit dem, was das Signal schreibt.
+ * @param {() => void} signal
+ */
+function ausDemAnderenFenster(signal) {
+	const schreibt = vi.spyOn(Storage.prototype, 'setItem');
+	signal();
+	const [key, newValue] = schreibt.mock.calls[0];
+	schreibt.mockRestore();
+	window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
 }
 
 const wartend = async () => (await ladeWarteschlange()).map((e) => `${e.art} ${e.barcode}`);
@@ -137,6 +154,29 @@ describe('Was auf dem Rechner wartet, geht vor dem nächsten Scan hinaus', () =>
 		serverLaeuft();
 		await scanne('B-2');
 		expect(angekommen).toEqual(['Nachbuchung B-1', 'Scan S-7', 'Scan B-2']);
+	});
+
+	// Zwei Fenster eines Browsers teilen die Warteschlange, aber nicht die gezählte Zahl. Ohne das
+	// Signal ginge die Rückgabe in diesem Fenster an der Ausleihe vorbei, die das andere abgelegt hat.
+	it('auch was ein anderes Fenster abgelegt hat, geht vor', async () => {
+		serverLaeuft();
+		await offlineSync.starteAbgleich();
+		const abmelden = offlineSync.init();
+		angekommen = [];
+		await enqueueOfflineAction({
+			id: crypto.randomUUID(),
+			art: 'ausleihe',
+			barcode: 'B-9',
+			leser_id: 'k-7',
+			gescannt_am: Date.now()
+		});
+		expect(offlineSync.wartendeAnzahl, 'dieses Fenster weiß davon noch nichts').toBe(0);
+		ausDemAnderenFenster(meldeWarteschlange);
+		await vi.waitFor(() => expect(offlineSync.wartendeAnzahl).toBe(1));
+		abmelden();
+
+		await scanne('B-9');
+		expect(angekommen).toEqual(['Nachbuchung B-9', 'Scan B-9']);
 	});
 
 	it('wird die Theke beim Warten geleert, geht das Buch nie ohne den gemerkten Ausweis hinaus', async () => {

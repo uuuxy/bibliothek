@@ -9,6 +9,8 @@ import { offlineSync } from './offlineSync.svelte.js';
 import { buchBarcodes } from './buchBarcodes.svelte.js';
 import { ordneScanEin } from '../utils/scanEinordnen.js';
 
+/** @typedef {import('./offlineWarteschlange.js').OfflineEintrag} OfflineEintrag */
+
 /**
  * @param {{
  *   leseLeser: () => any,
@@ -50,16 +52,22 @@ export function erzeugeOmniboxOhneNetz({
 		return mono - besuch.seit;
 	}
 
+	// Hat der Server den gemerkten Ausweis aufgelöst, ist die geladene Person die dahinter: Ihr Besuch
+	// läuft weiter. Begänne er neu, gäbe ein zweiter Scan ein Buch zurück, das sie eben auslieh.
+	function vergissMerker() {
+		if (offlineAusweis && besuch.person === offlineAusweis) besuch.person = leseLeser()?.id ?? '';
+		offlineAusweis = '';
+	}
+
 	// Der Schnappschuss des Scans, bevor die Anfrage hinausgeht: Escape oder „Theke leeren"
 	// während einer hängenden Anfrage ändern weder Person noch Absicht.
 	//
 	// Ohne Vorgabe ist der Scan eine Ausleihe, wenn ein Leser geladen oder ein Ausweis gemerkt
 	// ist, sonst eine Rückgabe; „Buch zurückgeben" in der Akte gibt die Rückgabe vor.
 	/**
-	 * @param {string} q
-	 * @param {string} idempotencyKey
+	 * @param {string} q @param {string} idempotencyKey
 	 * @param {'ausleihe' | 'rueckgabe' | null} absicht
-	 * @returns {import('./offlineWarteschlange.js').OfflineEintrag}
+	 * @returns {OfflineEintrag}
 	 */
 	function schnappschuss(q, idempotencyKey, absicht) {
 		const aktiverLeser = leseLeser();
@@ -86,10 +94,7 @@ export function erzeugeOmniboxOhneNetz({
 	// Legt einen Scan ohne Netz ab. Eingeordnet wird wie am Server (scanEinordnen.js), mit der
 	// Buchliste dieses Rechners; abgelegt wird die Nummer aus der Einordnung, weil ein
 	// Littera-Etikett eine EAN-13 trägt und der Server nur die Nummer darin kennt.
-	/**
-	 * @param {import('./offlineWarteschlange.js').OfflineEintrag} eintrag
-	 * @returns {Promise<boolean>} true: gespeichert oder als Ausweis gemerkt
-	 */
+	/** @param {OfflineEintrag} eintrag @returns {Promise<boolean>} gespeichert oder als Ausweis gemerkt */
 	async function speichereOfflineAktion(eintrag) {
 		const einordnung = ordneScanEin(eintrag.barcode, buchBarcodes.istBuch);
 		if (einordnung.art === 'ausweis') {
@@ -172,12 +177,9 @@ export function erzeugeOmniboxOhneNetz({
 		zeigeFehlerBanner(meldungen[einordnung.art] ?? 'Dieser Scan wurde ohne Netz NICHT gebucht');
 	}
 
-	// Der Versand ist gescheitert (Netzfehler, Timeout, CSRF-Bootstrap ohne Netz): Der
-	// Server hat den Scan nicht gesehen, der Schnappschuss geht in die Warteschlange.
-	/**
-	 * @param {unknown} e @param {import('./offlineWarteschlange.js').OfflineEintrag} eintrag
-	 * @returns {Promise<boolean>} true: gespeichert oder als Ausweis gemerkt
-	 */
+	// Kam keine ganze Antwort (Netzfehler, Frist, Abbruch), geht der Schnappschuss in die Warteschlange.
+	// Was der Server doch schon gebucht hat, erkennt er beim Nachbuchen am Schlüssel.
+	/** @param {unknown} e @param {OfflineEintrag} eintrag */
 	function verarbeiteVersandfehler(e, eintrag) {
 		console.warn('Scan nicht zugestellt, wird eingereiht:', e);
 		return speichereOfflineAktion(eintrag);
@@ -190,6 +192,7 @@ export function erzeugeOmniboxOhneNetz({
 		set offlineAusweis(v) {
 			offlineAusweis = v;
 		},
+		vergissMerker,
 		schnappschuss,
 		verarbeiteVersandfehler
 	});

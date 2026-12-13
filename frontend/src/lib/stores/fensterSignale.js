@@ -1,11 +1,15 @@
-// Signale zwischen den Fenstern eines Browsers für die Sperre nach Inaktivität.
+// Signale zwischen den Fenstern eines Browsers: für die Sperre nach Inaktivität und für die
+// Warteschlange der Theke.
 //
 // Die Anmeldung gehört dem ganzen Browser (ein Cookie), und der Server sperrt sie als Ganzes.
 // Ohne diese Signale sperrte ein Fenster, das niemand benutzt, die Arbeit im Fenster daneben.
-// Entschieden wird hier nichts: Ob gesperrt ist, sagt der Server. Ein Signal heißt nur „sieh nach".
+// Auch die Warteschlange gehört dem Browser, wie viel darin wartet, merkt sich aber jedes Fenster.
+// Entschieden wird hier nichts: Ob gesperrt ist, sagt der Server, was wartet, die Warteschlange.
+// Ein Signal heißt nur „sieh nach".
 
 const SPERRE = 'bibliothek.sperre';
 const AKTIVITAET = 'bibliothek.aktivitaet';
+const WARTESCHLANGE = 'bibliothek.warteschlange';
 
 /** @param {string} schluessel @param {string} wert */
 function sende(schluessel, wert) {
@@ -28,6 +32,21 @@ export function meldeAktivitaet(jetzt) {
  */
 export function meldeSperre(gesperrt) {
 	sende(SPERRE, `${gesperrt ? 'gesperrt' : 'offen'}:${Date.now()}`);
+}
+
+/** Sagt den anderen Fenstern, dass in der Warteschlange mehr oder weniger wartet als eben. */
+export function meldeWarteschlange() {
+	sende(WARTESCHLANGE, String(Date.now()));
+}
+
+/**
+ * Meldet, wenn ein anderes Fenster etwas eingereiht oder nachgebucht hat.
+ * @param {() => void} beiAenderung
+ */
+export function beobachteWarteschlange(beiAenderung) {
+	window.addEventListener('storage', (e) => {
+		if (e.key === WARTESCHLANGE) beiAenderung();
+	});
 }
 
 /**

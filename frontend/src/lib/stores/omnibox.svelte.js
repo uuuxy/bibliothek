@@ -117,12 +117,12 @@ export function erzeugeOmniboxStore() {
 		zeigeFehlerBanner,
 		melde
 	});
-	const { schnappschuss, verarbeiteVersandfehler } = ohneNetz;
+	const { schnappschuss, verarbeiteVersandfehler, vergissMerker } = ohneNetz;
 
 	const { bucheScan, verwirfLaufendeAntworten } = erzeugeOmniboxBuchung({
 		leseLeser: () => aktiverLeser,
 		leseMerker: () => ohneNetz.offlineAusweis,
-		vergissMerker: () => (ohneNetz.offlineAusweis = ''),
+		vergissMerker,
 		// Die Zeile zur Fremdrückgabe steht bis zum nächsten Scan.
 		leereHinweiszeilen: () => (letzteFremdrueckgabe = null),
 		schnappschuss,
