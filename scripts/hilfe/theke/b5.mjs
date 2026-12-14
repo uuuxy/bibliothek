@@ -14,7 +14,7 @@ if (los('warnzeilen')) {
 	await still(p); await scan(p, leser.lea); await still(p);
 	const s = strecke('warnzeilen', p); const band = p.locator('main .bg-warning-container[role=status]');
 	await s.stand(1, feld(p), 'Buch scannen');
-	await scan(p, 'B-40010'); pruefe('Zeile', (await band.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ')).join(' | '), /„Deutsch 9" hat sonst niemand in der 07A/); pruefe('Buch ist gebucht', bei('B-40010'), 'Lea'); console.log('  Meldung:', await alle(p));
+	await scan(p, 'B-40010'); pruefe('Zeile', (await band.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ')).join(' | '), /„Deutsch 9“ hat sonst niemand in der 07A/); pruefe('Buch ist gebucht', bei('B-40010'), 'Lea'); console.log('  Meldung:', await alle(p));
 	await still(p);
 	await s.stand(1, band.first(), 'Das steht dann da'); await teil(band.first(), 'zeile-klasse');
 	await s.stand(2, feld(p), 'Dasselbe Buch noch einmal scannen', 'unten');
@@ -22,7 +22,7 @@ if (los('warnzeilen')) {
 	await s.stand(2, meldung(p, 'zurückgegeben'), 'Das steht dann da', 'oben');
 	await still(p); await s.ende('Fertig. Das Buch ist zurück, die Zeile ist weg.');
 	await scan(p, 'B-50016'); pruefe('richtiges Buch: keine Zeile', await band.count(), 0); await still(p);
-	await scan(p, 'B-50017'); pruefe('doppelt', (await band.allInnerTexts()).join(' | ').replace(/\s+/g, ' '), /Lea hat „Mathematik 7" jetzt zweimal/); pruefe('doppeltes Buch ist gebucht', bei('B-50017'), 'Lea'); await still(p); await teil(band.first(), 'zeile-doppelt');
+	await scan(p, 'B-50017'); pruefe('doppelt', (await band.allInnerTexts()).join(' | ').replace(/\s+/g, ' '), /Lea hat „Mathematik 7“ jetzt zweimal/); pruefe('doppeltes Buch ist gebucht', bei('B-50017'), 'Lea'); await still(p); await teil(band.first(), 'zeile-doppelt');
 	await scan(p, 'B-50017'); await scan(p, 'B-50016'); await still(p); pruefe('beide zurück, Zeile weg', `${bei('B-50016')} ${bei('B-50017')} ${await band.count()}`, 'frei frei 0');
 	await scan(p, 'B-60001'); pruefe('andere Auflage', (await band.allInnerTexts()).join(' | ').replace(/\s+/g, ' '), /Auflage/); pruefe('andere Auflage ist gebucht', bei('B-60001'), 'Lea'); await still(p); await teil(band.first(), 'zeile-auflage');
 	await scan(p, leser.mia); pruefe('nächster Leser: Zeile weg', await band.count(), 0); await scan(p, leser.lea); pruefe('zurück zu Lea: Zeile', await band.count(), 0); await zu(p);
@@ -36,9 +36,9 @@ if (los('stapel')) {
 	await s.stand(1, k, 'Hier klicken');
 	await k.click(); await p.waitForTimeout(500); pruefe('Feld', await p.locator('#omnibox-input').getAttribute('placeholder'), 'Schnellrückgabe: Bücher scannen');
 	await s.stand(2, feld(p), 'Buch scannen');
-	await scan(p, 'B-40007'); pruefe('Meldung', await meldung(p, 'zurückgegeben').innerText(), /„Der Wald im Winter" zurückgegeben, war bei Mia Sommer aus der 07A/); pruefe('Buch', bei('B-40007'), 'frei'); pruefe('keine Akte', await akte(p), '');
+	await scan(p, 'B-40007'); pruefe('Meldung', await meldung(p, 'zurückgegeben').innerText(), /„Der Wald im Winter“ zurückgegeben, war bei Mia Sommer aus der 07A/); pruefe('Buch', bei('B-40007'), 'frei'); pruefe('keine Akte', await akte(p), '');
 	await s.stand(2, meldung(p, 'zurückgegeben'), 'Das steht dann da', 'oben');
-	await scan(p, 'B-40025'); pruefe('zweites Buch', `${bei('B-40025')} ${await alle(p)}`, /frei „Sternenfahrt" zurückgegeben, war bei Jonas Winter aus der 08B/); await still(p);
+	await scan(p, 'B-40025'); pruefe('zweites Buch', `${bei('B-40025')} ${await alle(p)}`, /frei „Sternenfahrt“ zurückgegeben, war bei Jonas Winter aus der 08B/); await still(p);
 	await s.stand(3, k, 'Hier klicken');
 	await k.click(); await p.waitForTimeout(500); pruefe('aus', await k.getAttribute('aria-pressed'), 'false');
 	await s.ende('Fertig. Die Theke ist wieder wie am Anfang.');

@@ -23,7 +23,7 @@ if (los('geraet')) {
 	await s.stand(3, d.locator('ul'), 'Ist alles da?', 'oben', { rand: 4 });
 	await s.stand(4, k, 'Hier klicken', 'unten', { alt: true });
 	await k.click(); await p.waitForTimeout(1300);
-	pruefe('danach', bei('G-00001'), 'Mia'); pruefe('Meldung', await meldung(p, 'ausgeliehen').innerText(), /„Tablet 10 Zoll" ausgeliehen an Mia/);
+	pruefe('danach', bei('G-00001'), 'Mia'); pruefe('Meldung', await meldung(p, 'ausgeliehen').innerText(), /„Tablet 10 Zoll“ ausgeliehen an Mia/);
 	await s.stand(4, meldung(p, 'ausgeliehen'), 'Das steht dann da', 'oben');
 	await still(p); await s.ende('Fertig. Das Gerät steht in der Liste.');
 	await zu(p);
@@ -59,7 +59,7 @@ if (los('fremd')) {
 	const s = strecke('fremd', p);
 	await s.stand(1, feld(p), 'Buch scannen');
 	await scan(p, 'B-40007');
-	pruefe('Buch', bei('B-40007'), 'frei'); pruefe('Meldung', await meldung(p, 'verbucht').innerText(), /„Der Wald im Winter" war auf Jonas Winter verbucht und wurde dort zurückgegeben\. Erneut scannen, um es an Mia auszuleihen/);
+	pruefe('Buch', bei('B-40007'), 'frei'); pruefe('Meldung', await meldung(p, 'verbucht').innerText(), /„Der Wald im Winter“ war auf Jonas Winter verbucht und wurde dort zurückgegeben\. Erneut scannen, um es an Mia auszuleihen/);
 	const band = p.locator('main .bg-warning-container').first(); pruefe('Zeile', (await band.innerText()).replace(/\s+/g, ' '), /Fremdrückgabe: Buch war auf Jonas Winter verbucht und wurde dort zurückgegeben und nicht auf Mia gebucht\. Erneut scannen, um es auszuleihen\./);
 	await s.stand(1, band, 'Das steht dann da');
 	await still(p);
