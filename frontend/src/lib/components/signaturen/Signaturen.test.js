@@ -128,6 +128,24 @@ describe('Signaturen', () => {
 		expect(await rechts().findByRole('button', { name: 'Der Fall' })).toBeTruthy();
 	});
 
+	// Ab 1024 px rollen die Bücher in ihrem eigenen Bereich.
+	it('steht dort, wo die Bücher standen; die einer anderen Signatur beginnen oben', async () => {
+		Object.assign(appState, {
+			systematikSignatur: 'Kri',
+			systematikStelle: { signatur: 'Kri', stand: 900 }
+		});
+		const bereich = async () =>
+			(await rechts().findByRole('table', { name: 'Bücher der Signatur' })).closest(
+				'.overflow-x-auto'
+			);
+		await oeffne();
+		expect((await bereich())?.scrollTop).toBe(900);
+
+		await fireEvent.click(zeile('Klima'));
+		await waitFor(() => expect(rechts().getByRole('heading').textContent).toContain('Klima'));
+		expect((await bereich())?.scrollTop).toBe(0);
+	});
+
 	it('sagt, wenn mehr Bücher da sind, als die Liste zeigt, und nennt die ganze Zahl', async () => {
 		liste = [{ ...Kri, titel: 601 }];
 		antwort = { buecher: [BUCH], gekappt: true };

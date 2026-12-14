@@ -1,7 +1,7 @@
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' } }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string } }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -15,19 +15,32 @@ export const appState = $state({
 	// Der Reiter des Medienkatalogs, der Reiter von „Systematik & Schlagworte“ und die dort gewählte
 	// Signatur: Der Weg zurück aus der Buchakte führt wieder dorthin.
 	katalogReiter: 'catalog',
+	// Das Suchwort von „Suche & Filter“ und wie viele Kacheln und Zeilen schon geladen sind, aus demselben
+	// Grund. Wo die Liste stand, hält rollstandBehalten fest.
+	katalogSuche: '',
+	katalogGezeigt: 50,
+	titelGezeigt: 50,
 	// Die Spalte, nach der die Titel-Verwaltung ordnet. Hier und nicht in der Tabelle: Maske und Akte
 	// bauen sie ab, und die Statistik öffnet sie mit den Ladenhütern oben.
 	titelSortierung: { spalte: '', absteigend: false },
 	systematikReiter: 'signaturen',
 	systematikSignatur: '',
-	// Der Reiter von „Berichte“ und die Auswahl der Statistik, aus demselben Grund.
+	systematikSuche: '',
+	// Wo die Bücher der Signatur standen: Sie rollen in ihrem eigenen Bereich.
+	systematikStelle: { signatur: '', stand: 0 },
+	// Der Reiter von „Berichte“, die Auswahl der Statistik und die Filter der beliebtesten Titel, aus
+	// demselben Grund.
 	berichteReiter: 'zugangsbuch',
-	statistikAuswahl: { zeitraum: 'all', medientyp: '', analyse: 'renner' }
+	statistikAuswahl: { zeitraum: 'all', medientyp: '', analyse: 'renner' },
+	rennerFilter: { suche: '', fach: 'alle', systematik: 'alle' }
 });
 
 /** Wer den Medienkatalog verlassen hat, beginnt dort das nächste Mal vorn. */
 export function beginneKatalogVorn() {
 	appState.katalogReiter = 'catalog';
+	appState.katalogSuche = '';
+	appState.katalogGezeigt = 50;
+	appState.titelGezeigt = 50;
 	appState.titelSortierung = { spalte: '', absteigend: false };
 	leereAuswahl();
 }
@@ -54,12 +67,20 @@ export function vergissTitel(ids) {
 export function beginneSystematikVorn() {
 	appState.systematikReiter = 'signaturen';
 	appState.systematikSignatur = '';
+	appState.systematikSuche = '';
+	appState.systematikStelle = { signatur: '', stand: 0 };
 }
 
 /** Dasselbe für „Berichte“ mit der Statistik. */
 export function beginneBerichteVorn() {
 	appState.berichteReiter = 'zugangsbuch';
 	appState.statistikAuswahl = { zeitraum: 'all', medientyp: '', analyse: 'renner' };
+	beginneRennerVorn();
+}
+
+/** Dasselbe für die beliebtesten Titel; die Übersicht der Statistik behält dabei ihre Auswahl. */
+export function beginneRennerVorn() {
+	appState.rennerFilter = { suche: '', fach: 'alle', systematik: 'alle' };
 }
 
 /**

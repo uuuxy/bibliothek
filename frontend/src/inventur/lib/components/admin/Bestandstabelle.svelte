@@ -50,10 +50,8 @@
 	// specific items to act on“). Ohne Aktion für markierte Titel gibt es keins.
 	const waehlbar = $derived(Boolean(onDelete || onAssignClass));
 
-	// Performance: Begrenzung der gerenderten DOM-Elemente
-	let maxVisible = $state(50);
-
-	// Geordnet wird die ganze Liste und erst danach gekürzt: Oben steht, was in ihr vorn liegt.
+	// Geordnet wird die ganze Liste und erst danach auf appState.titelGezeigt gekürzt, sonst stünden
+	// tausende Zeilen im Dokument: Oben steht, was in ihr vorn liegt.
 	const geordnet = $derived(sortiereTitelliste(titelListe, appState.titelSortierung));
 	/** @param {string} spalte */
 	const sortiere = (spalte) =>
@@ -132,7 +130,7 @@
 				</thead>
 
 				<tbody>
-					{#each geordnet.slice(0, maxVisible) as book (book.id)}
+					{#each geordnet.slice(0, appState.titelGezeigt) as book (book.id)}
 						<BestandstabelleZeile
 							titel={book}
 							gewaehlt={auswahl.enthaelt(book.id)}
@@ -149,10 +147,10 @@
 				</tbody>
 			</Tabelle>
 
-			{#if titelListe.length > maxVisible}
+			{#if titelListe.length > appState.titelGezeigt}
 				<div class="flex justify-center p-4">
-					<Button variant="secondary" onclick={() => (maxVisible += 50)}>
-						Weitere Bücher laden, noch {titelListe.length - maxVisible} übrig
+					<Button variant="secondary" onclick={() => (appState.titelGezeigt += 50)}>
+						Weitere Bücher laden, noch {titelListe.length - appState.titelGezeigt} übrig
 					</Button>
 				</div>
 			{/if}

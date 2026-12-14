@@ -5,15 +5,15 @@
      „Help content should be relevant to the user’s current location in an app“. Gezeigt wird nur,
      was dieser Benutzer darf. -->
 <script>
-	import { tick, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import { beginntOben } from '../../actions/beginntOben.js';
-	import { scrollbereich } from '../../actions/resthoehe.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { unteransichtBrauchtBildschirm } from '../../routenTabelle.js';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
+	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import KategorieListe from '../einstellungen/KategorieListe.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
@@ -37,26 +37,18 @@
 	const blatt = $derived(offen?.blaetter.find((b) => b.id === blattId));
 	const treffer = $derived(sucheBlaetter(kapitel, frage));
 
-	/** @type {HTMLElement | undefined} */
-	let ansicht = $state();
-	// Wo die Liste des Kapitels stand, als das Blatt aufging; zurück steht sie wieder dort.
-	let rollstand = 0;
-	const bereich = () => (ansicht ? scrollbereich(ansicht) : null);
+	// Aus einem Treffer der Suche zurück beginnt das Kapitel oben: Dort stand es noch nicht.
+	rollstandBehalten(
+		() => blattId,
+		() => `${gewaehlt} ${frage.trim()}`
+	);
 
 	/** @param {string} kapitelId @param {string} [id] */
 	function zeige(kapitelId, id = '') {
-		rollstand = id && !frage.trim() ? (bereich()?.scrollTop ?? 0) : 0;
 		gewaehlt = kapitelId;
 		blattId = id;
 		frage = '';
 		detailOffen = true;
-	}
-
-	async function zurueck() {
-		blattId = '';
-		await tick();
-		const b = bereich();
-		if (b) b.scrollTop = rollstand;
 	}
 </script>
 
@@ -97,7 +89,6 @@
 		</div>
 
 		<div
-			bind:this={ansicht}
 			use:beginntOben={`${gewaehlt} ${blattId}`}
 			class="min-w-0 flex-1 {detailOffen || frage.trim() ? 'block' : 'hidden lg:block'}"
 		>
@@ -117,7 +108,7 @@
 				{/if}
 			{:else if blatt && offen}
 				{#key blatt.id}
-					<HilfeBlatt kapitel={offen} {blatt} onzurueck={zurueck} />
+					<HilfeBlatt kapitel={offen} {blatt} onzurueck={() => (blattId = '')} />
 				{/key}
 			{:else if offen}
 				<section class="flex w-full max-w-4xl flex-col gap-3">

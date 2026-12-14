@@ -10,6 +10,7 @@ import {
 	appState,
 	beginneBerichteVorn,
 	beginneKatalogVorn,
+	beginneRennerVorn,
 	beginneSystematikVorn
 } from '../inventur/lib/store.svelte.js';
 
@@ -75,6 +76,34 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 			{ zeitraum: 'all', medientyp: '', analyse: 'renner' }
 		]);
 		expect(appState.katalogReiter).toBe('admin');
+	});
+
+	// Suchwort, Zahl der Zeilen und Rollstand bleiben nur für den Weg in die Buchakte und zurück.
+	it('auch das Gesuchte der Seiten beginnt vorn; die Auswahl der Statistik bleibt dabei', () => {
+		Object.assign(appState, { katalogSuche: 'Wetter', katalogGezeigt: 150, titelGezeigt: 100 });
+		beginneKatalogVorn();
+		expect([appState.katalogSuche, appState.katalogGezeigt, appState.titelGezeigt]).toEqual([
+			'',
+			50,
+			50
+		]);
+
+		Object.assign(appState, {
+			systematikSuche: 'Krimi',
+			systematikStelle: { signatur: 'Kri', stand: 900 }
+		});
+		beginneSystematikVorn();
+		expect(appState.systematikSuche).toBe('');
+		expect(appState.systematikStelle).toEqual({ signatur: '', stand: 0 });
+
+		appState.statistikAuswahl.zeitraum = 'monat';
+		appState.rennerFilter = { suche: 'Momo', fach: 'Deutsch', systematik: 'Kri' };
+		beginneRennerVorn();
+		expect(appState.rennerFilter).toEqual({ suche: '', fach: 'alle', systematik: 'alle' });
+		expect(appState.statistikAuswahl.zeitraum).toBe('monat');
+		appState.rennerFilter.suche = 'Momo';
+		beginneBerichteVorn();
+		expect(appState.rennerFilter.suche).toBe('');
 	});
 });
 

@@ -6,6 +6,7 @@
 		appState,
 		beginneBerichteVorn,
 		beginneKatalogVorn,
+		beginneRennerVorn,
 		beginneSystematikVorn
 	} from '../inventur/lib/store.svelte.js';
 	import { erlaubteBildschirme } from './menue.js';
@@ -88,6 +89,7 @@
 				if (offen !== 'media_catalog') beginneKatalogVorn();
 				if (offen !== 'systematik') beginneSystematikVorn();
 				if (offen !== 'berichte' && offen !== 'stats_detail') beginneBerichteVorn();
+				if (offen !== 'stats_detail') beginneRennerVorn();
 			}
 
 			const targetPath = currentTargetPath();

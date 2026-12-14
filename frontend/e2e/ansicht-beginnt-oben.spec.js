@@ -1,6 +1,7 @@
-// Der Hauptbereich bleibt beim Wechsel der Ansicht stehen. Ohne use:beginntOben gäbe er der neuen
-// Ansicht den Rollstand der alten: Wer unten in einer Liste klickt, sähe ihre Überschrift nicht.
-// Die Kapitel der Hilfe prüft hilfe.spec.js.
+// Der Hauptbereich bleibt beim Wechsel der Ansicht stehen. Ohne use:beginntOben und rollstandBehalten
+// gäbe er der neuen Ansicht den Rollstand der alten: Wer unten in einer Liste klickt, sähe ihre
+// Überschrift nicht. Die Kapitel der Hilfe prüft hilfe.spec.js, den Weg zurück in die Liste
+// liste-steht-wieder-da.spec.js.
 import { test, expect } from '@playwright/test';
 import { uiLogin, menuepunkt, seedSQL, uniqueSuffix } from './helpers.js';
 

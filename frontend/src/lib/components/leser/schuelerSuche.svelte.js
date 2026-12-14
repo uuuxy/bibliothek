@@ -53,9 +53,11 @@ export function erzeugeSchuelerSuche() {
 	// sonst der Server, welche Antwort zuletzt eintrifft.
 	let ladeNr = 0;
 
-	async function lade() {
+	/** still: Die Liste bleibt beim Nachladen stehen, etwa nach dem Schließen einer Akte.
+	 *  @param {{ still?: boolean }} [art] */
+	async function lade({ still = false } = {}) {
 		const nr = ++ladeNr;
-		laedt = true;
+		if (!still) laedt = true;
 		try {
 			const q = normalisiereScan(suchtext);
 			const text = q ? `&q=${encodeURIComponent(q)}` : '';

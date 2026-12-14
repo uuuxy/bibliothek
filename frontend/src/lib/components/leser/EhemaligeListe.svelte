@@ -21,8 +21,8 @@
 	import Suchpille from '../ui/Suchpille.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 
-	/** @type {{ onSelect: (student: any) => void, rechte?: ReturnType<typeof import('./schuelerRechte.js').schuelerRechte> }} */
-	let { onSelect, rechte = undefined } = $props();
+	/** @type {{ onSelect: (student: any) => void, rechte?: ReturnType<typeof import('./schuelerRechte.js').schuelerRechte>, suche?: string }} */
+	let { onSelect, rechte = undefined, suche = $bindable('') } = $props();
 	// Ankreuzen nur, wer löschen darf; Ehemalige mit Ausleihen nur mit „Leser endgültig löschen“.
 	const darfLoeschen = $derived(!!rechte?.loeschen);
 	const darfVerlust = $derived(!!rechte?.mitBuechernLoeschen);
@@ -34,7 +34,6 @@
 	let laedt = $state(true);
 	/** Leer heißt leer — ein Ladefehler heißt Ladefehler (wie im Papierkorb). */
 	let ladefehler = $state('');
-	let suche = $state('');
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let timer;
 	// Nur die jüngste Anfrage schreibt die Liste — sonst entschiede die Antwortreihenfolge.

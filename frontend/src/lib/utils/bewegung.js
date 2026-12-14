@@ -32,5 +32,3 @@ export const standardDecelerate = kurve(0, 0, 0, 1);
 export const standardAccelerate = kurve(0.3, 0, 1, 1);
 /** Fläche tritt auf den Bildschirm, 400 ms („Emphasized decelerate“). */
 export const emphasizedDecelerate = kurve(0.05, 0.7, 0.1, 1);
-/** Fläche verlässt den Bildschirm, 200 ms („Emphasized accelerate“). */
-export const emphasizedAccelerate = kurve(0.3, 0, 0.8, 0.15);

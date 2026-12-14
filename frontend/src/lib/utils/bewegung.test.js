@@ -1,17 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import {
-	standardDecelerate,
-	standardAccelerate,
-	emphasizedDecelerate,
-	emphasizedAccelerate
-} from './bewegung.js';
+import { standardDecelerate, standardAccelerate, emphasizedDecelerate } from './bewegung.js';
 
-const KURVEN = {
-	standardDecelerate,
-	standardAccelerate,
-	emphasizedDecelerate,
-	emphasizedAccelerate
-};
+const KURVEN = { standardDecelerate, standardAccelerate, emphasizedDecelerate };
 
 describe('M3-Kurven für Svelte-Übergänge', () => {
 	for (const [name, kurve] of Object.entries(KURVEN)) {
@@ -30,7 +20,6 @@ describe('M3-Kurven für Svelte-Übergänge', () => {
 	it('bremst beim Eintreten und beschleunigt beim Austreten', () => {
 		expect(emphasizedDecelerate(0.5)).toBeGreaterThan(0.9);
 		expect(standardDecelerate(0.5)).toBeGreaterThan(0.8);
-		expect(emphasizedAccelerate(0.5)).toBeLessThan(0.2);
 		expect(standardAccelerate(0.5)).toBeLessThan(0.4);
 	});
 

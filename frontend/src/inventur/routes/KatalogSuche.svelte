@@ -29,7 +29,15 @@
 		satzZumExemplar
 	} from '$lib/exemplarImKatalog.svelte.js';
 
-	let suche = $state('');
+	// Suchwort und Zahl der Kacheln stehen in appState: Die Buchakte baut die Seite ab, und zurück steht
+	// sie, wie sie war.
+	const suche = $derived(appState.katalogSuche);
+	/** Eine neue Suche zeigt wieder die ersten fünfzig. @param {string} wort */
+	function sucheNach(wort) {
+		appState.katalogSuche = wort;
+		appState.katalogGezeigt = 50;
+	}
+
 	// Der Stift auf der Kachel gehört nur denen, die bearbeiten dürfen. Vorher sah ihn
 	// jeder — und ohne Recht tat er dasselbe wie der Klick auf die Kachel.
 	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
@@ -81,14 +89,7 @@
 		buecherJeBuch(buecher, mitTitelDesExemplars(titelDesExemplars, buecherSuchen(buecher, suche)))
 	);
 
-	let displayLimit = $state(50);
-	let sichtbareTitel = $derived(gefilterteTitel.slice(0, displayLimit));
-
-	$effect(() => {
-		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
-		gefilterteTitel;
-		displayLimit = 50;
-	});
+	let sichtbareTitel = $derived(gefilterteTitel.slice(0, appState.katalogGezeigt));
 
 	const gewaehlt = $derived(gewaehlteBuecher(buecher));
 	// Ein gescanntes Exemplar ist kein Suchwort für die Überschrift der Liste.
@@ -105,7 +106,7 @@
 </script>
 
 <div class="w-full text-on-surface font-sans">
-	<StartseitenFilter bind:suche />
+	<StartseitenFilter bind:suche={() => suche, sucheNach} />
 
 	<div class="relative">
 		<!-- „Nichts gefunden" muss zu sehen sein: Eine leere Fläche sieht aus wie eine Suche,
@@ -144,10 +145,10 @@
 					}
 				: undefined}
 		/>
-		{#if displayLimit < gefilterteTitel.length}
+		{#if appState.katalogGezeigt < gefilterteTitel.length}
 			<div class="mt-8 flex justify-center">
-				<Button variant="secondary" onclick={() => (displayLimit += 50)} class="px-6">
-					Mehr laden, noch {gefilterteTitel.length - displayLimit} übrig
+				<Button variant="secondary" onclick={() => (appState.katalogGezeigt += 50)} class="px-6">
+					Mehr laden, noch {gefilterteTitel.length - appState.katalogGezeigt} übrig
 				</Button>
 			</div>
 		{/if}

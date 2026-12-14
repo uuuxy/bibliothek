@@ -3,8 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import Katalogseite from './KatalogSuche.svelte';
 import { holeBuecherListe } from '$lib/admin_api.js';
 import { vergissTitelListen } from '$lib/titelListe.svelte.js';
-import { appState } from '$lib/store.svelte.js';
-import { leereAuswahl } from '$lib/buecherAuswahl.svelte.js';
+import { appState, beginneKatalogVorn } from '$lib/store.svelte.js';
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { FENSTER_BLOCKIERT } from '../../lib/utils/listenDruck.js';
 import { apiFetch } from '../../lib/apiFetch.js';
@@ -43,7 +42,7 @@ let fenster;
 
 beforeEach(() => {
 	vergissTitelListen();
-	leereAuswahl();
+	beginneKatalogVorn();
 	appState.selectedBook = null;
 	vi.mocked(holeBuecherListe).mockResolvedValue(KATALOG);
 	vi.mocked(apiFetch).mockImplementation(
