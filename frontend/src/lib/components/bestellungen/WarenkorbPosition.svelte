@@ -67,7 +67,7 @@
 		<h4 class="text-title-small leading-snug text-on-surface">{position.titel}</h4>
 		<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-on-surface-variant">
 			<span class="font-mono">{position.isbn || '–'}</span>
-			{#if position.generate_barcodes}
+			{#if bestellStore.attachBarcodes}
 				<StatusChip
 					icon="label"
 					text={position.menge === 1 ? '1 Barcode' : `${position.menge} Barcodes`}

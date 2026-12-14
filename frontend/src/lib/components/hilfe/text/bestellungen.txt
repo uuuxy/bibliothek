@@ -11,8 +11,7 @@
 = Topf: Woraus bezahlt wird: Lernmittelfreiheit (Land), Schülerbücherei (Schulträger) oder Spende (ohne Topf). Das Programm schlägt ihn nach der Art des Buchs vor. Je Topf geht eine eigene Bestellung hinaus.
 = Preis: Nur wenn Preise erfasst werden.
 = Schulbuch der Lernmittelfreiheit: Haken für ein Schulbuch.
-= Barcodes generieren: Legt die Nummern gleich mit an.
-= Barcodes mitschicken: Die Etiketten gehen mit der Mail an den Händler.
+= Barcodes mitschicken: Die Etiketten gehen mit der Mail an den Händler, und er beklebt die Bücher. Der Haken gilt für die ganze Bestellung. Beim Hauptlieferanten ist er schon gesetzt, bei jedem anderen setzt du ihn selbst. Ohne ihn druckst du die Etiketten nach dem Einbuchen.
 - Menge verringern, Menge erhöhen: Minus und Plus im Warenkorb.
 - Entfernen: Nimmt eine Position aus dem Warenkorb.
 ! Die DNB ist nicht erreichbar: Im eigenen Bestand findet die Suche trotzdem. Versuch es später noch einmal.

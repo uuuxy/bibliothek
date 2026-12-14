@@ -108,7 +108,6 @@ const position = (id, isbn = '') => ({
 	menge: 1,
 	preis: 0,
 	preis_vorschlag: 0,
-	generate_barcodes: false,
 	ist_lernmittel: true,
 	mittel: /** @type {const} */ ('land')
 });

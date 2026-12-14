@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 12.12.2026
+Stand: 14.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -187,6 +187,8 @@ Nur, was kein Test leisten kann.
   ui/Suchfeld. (5.264)
 - [x] Titel anlegen › ISBN scannen: Das Kamerafenster ist von Hand gebaut und dunkelt die Seite zu
   80 % ab, jeder Dialog zu 32 %; als ui/Dialog bauen, vorher mit Bildern entscheiden. (5.265)
+- [ ] Warenkorb: Das Etiketten-Feld der Zeile entfernen; über die Etiketten entscheidet der Haken
+  der Bestellung. (5.266)
 
 ### Termin
 
@@ -227,6 +229,16 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
+
+### 5.266 Etiketten-Feld der Warenkorbzeile
+
+`warenkorb.mit_etiketten` (in der API `generate_barcodes`) liest nur noch ein Fenster, das vor dem
+Update geöffnet wurde; ohne das Feld bestellte es still ohne Etiketten. Das Programm schreibt
+deshalb fest `true` (`frontend/src/lib/stores/warenkorb.svelte.js`).
+
+Nächster Schritt: frühestens eine Version später das Feld im Fenster, am Server und in der Tabelle
+zusammen entfernen. Davor weist `POST /api/bestellungen` eine Position ohne `generate_barcodes` ab,
+statt sie ohne Etiketten zu bestellen.
 
 ### 7.2 Nach der Littera-Übernahme
 

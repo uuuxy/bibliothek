@@ -37,7 +37,6 @@ function position(menge, preis = 0) {
 			menge,
 			preis,
 			preis_vorschlag: 0,
-			generate_barcodes: false,
 			ist_lernmittel: true,
 			mittel: 'land'
 		}

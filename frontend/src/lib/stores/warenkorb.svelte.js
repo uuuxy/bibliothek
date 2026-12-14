@@ -10,7 +10,7 @@ import { fehlertext } from '../utils/fehlertext.js';
 import { snackbars } from './snackbars.svelte.js';
 
 /** @typedef {import('./bestellStore.svelte.js').CartItem} CartItem */
-/** @typedef {{ titel_id: string, menge: number, preis_vorschlag: number, generate_barcodes: boolean, mittel: string }} Zugang */
+/** @typedef {{ titel_id: string, menge: number, preis_vorschlag: number, mittel: string }} Zugang */
 
 class Warenkorb {
 	/** @type {CartItem[]} */
@@ -55,7 +55,10 @@ class Warenkorb {
 	 * @param {Zugang} zugang
 	 */
 	lege(zugang) {
-		return this.#stelleAn(() => apiPost('/api/warenkorb', zugang), true);
+		// Ob Etiketten mitgehen, sagt der Haken der Bestellung. Je Zeile liest es nur noch ein Fenster,
+		// das vor dem Update geöffnet wurde; ohne das Feld bestellte es still ohne Etiketten.
+		const rumpf = { ...zugang, generate_barcodes: true };
+		return this.#stelleAn(() => apiPost('/api/warenkorb', rumpf), true);
 	}
 
 	/**

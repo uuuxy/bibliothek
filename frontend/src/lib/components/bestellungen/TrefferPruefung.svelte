@@ -1,5 +1,5 @@
 <!-- @component Das Staging-Fenster der Bestellsuche: Ein Treffer wird geprüft, bevor er in
-     den Warenkorb kommt; Signatur, Menge, Barcodes und die Frage „Lernmittel?".
+     den Warenkorb kommt; Signatur, Menge und die Frage „Lernmittel?".
 
      Warum die Frage hier steht: Ein über die DNB neu angelegter Titel trägt von sich aus kein
      Lernmittel-Kennzeichen, und ein neues Schulbuch wäre damit ein Bücherei-Titel: falsche
@@ -35,7 +35,6 @@
 	// Eingabe, und was nach dem Klick noch speichert, träfe den nächsten gewählten Titel.
 	const treffer = untrack(() => gewaehlt);
 	let menge = $state(1);
-	let generateBarcodes = $state(true);
 	let signatur = $state(treffer.signatur ?? '');
 	let istLernmittel = $state(Boolean(treffer.ist_lernmittel));
 	// Vergleichswerte, um beim Bestätigen zu erkennen, ob tatsächlich bearbeitet wurde —
@@ -96,8 +95,7 @@
 		// Vorschlag für den Topf der Bestellung.
 		bestellStore.addToCart(
 			{ ...treffer, signatur: neueSignatur, ist_lernmittel: istLernmittel },
-			menge,
-			generateBarcodes
+			menge
 		);
 		if (nochOffen()) onDone();
 	}
@@ -155,20 +153,9 @@
 	     freiheit), alles andere die Schülerbücherei aus Mitteln des Schulträgers. -->
 	<Kaestchen bind:checked={istLernmittel} etikett="Schulbuch der Lernmittelfreiheit" />
 
-	<div class="flex items-center justify-between gap-3">
-		<div class="flex items-center gap-2">
-			<label for="stagedMengeInput" class="text-sm font-medium text-on-surface-variant">
-				Menge
-			</label>
-			<Feld
-				id="stagedMengeInput"
-				type="number"
-				min="1"
-				bind:value={menge}
-				feld="w-16 text-center"
-			/>
-		</div>
-		<Kaestchen bind:checked={generateBarcodes} etikett="Barcodes generieren" />
+	<div class="flex items-center gap-2">
+		<label for="stagedMengeInput" class="text-sm font-medium text-on-surface-variant">Menge</label>
+		<Feld id="stagedMengeInput" type="number" min="1" bind:value={menge} feld="w-16 text-center" />
 	</div>
 
 	<div class="flex items-center gap-2">
