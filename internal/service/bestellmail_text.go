@@ -50,8 +50,8 @@ type BestellMailWerte struct {
 	// Link ist der Bestätigungs-Link für Lieferanten, die selbst etikettieren. Er ist leer,
 	// wenn dieser Lieferant keinen bekommt oder keine öffentliche Adresse hinterlegt ist.
 	Link string
-	// GueltigBis ist der Ablauf des Links, nil ohne Link. Die Mail nennt ihn als Datum: Das
-	// kann der Händler in den Kalender schreiben, eine Tageszahl müsste er ausrechnen.
+	// GueltigBis ist der Ablauf des Links; ohne Link gilt er nicht. Die Mail nennt ihn als Datum:
+	// Das kann der Händler in den Kalender schreiben, eine Tageszahl müsste er ausrechnen.
 	GueltigBis *time.Time
 	// Mittel ist der Topf der Bestellung (mitteltopf.Land, mitteltopf.Schultraeger oder
 	// mitteltopf.Spende).
@@ -67,6 +67,9 @@ func LoeseBestellMailAuf(betreff, text string, werte BestellMailWerte) (betreffF
 	texte, err := mitteltopf.TexteFuer(werte.Mittel)
 	if err != nil {
 		texte = mitteltopf.Texte{}
+	}
+	if werte.Link == "" {
+		werte.GueltigBis = nil
 	}
 	ersetzer := strings.NewReplacer(
 		"{{.Datum}}", schulzeit.Jetzt().Format(datumsformatDE),

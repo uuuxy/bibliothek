@@ -2,9 +2,11 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"bibliothek/internal/db"
 	"bibliothek/internal/pkg/bestelllink"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 )
 
@@ -17,4 +19,16 @@ func LadeBestelllinkTage(ctx context.Context, pool db.Pool) int {
 		return bestelllink.TageVorgabe
 	}
 	return bestelllink.Tage(einstellungen.BestelllinkGueltigkeitTage)
+}
+
+// ladeLinkEnde liefert das Ende des Links einer neuen Bestellung. Ohne öffentliche Adresse geht die
+// Mail ohne ihn hinaus; er ist dann sofort abgelaufen, damit an der Bestellung steht, dass keiner
+// unterwegs ist, und sich dort einer erzeugen lässt.
+func ladeLinkEnde(ctx context.Context, pool db.Pool) time.Time {
+	jetzt := schulzeit.Jetzt()
+	einstellungen, err := repository.NewEinstellungsAbfragen(pool).Lade(ctx)
+	if err != nil || einstellungen.AdresseFuerLinks() == "" {
+		return jetzt
+	}
+	return bestelllink.GueltigBis(jetzt, bestelllink.Tage(einstellungen.BestelllinkGueltigkeitTage))
 }

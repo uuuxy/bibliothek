@@ -58,8 +58,8 @@
 			return 'Der Händler hat den Bestätigungs-Link nicht erhalten: Die Bestellmail ist nicht rausgegangen';
 		}
 		if (!b.link_aktiv) return 'Für diese Bestellung ist kein gültiger Link unterwegs';
-		const frist = b.link_gueltig_bis ? ` und gilt bis zum ${formatDatum(b.link_gueltig_bis)}` : '';
-		return `Der Bestätigungs-Link ging mit der Bestellmail raus${frist}. Sobald der Händler dort bestätigt, erscheint es hier von selbst.`;
+		const frist = b.link_gueltig_bis ? ` bis zum ${formatDatum(b.link_gueltig_bis)}` : '';
+		return `Der Bestätigungs-Link gilt${frist}. Sobald der Händler dort bestätigt, erscheint es hier von selbst.`;
 	});
 
 	async function linkErzeugen() {

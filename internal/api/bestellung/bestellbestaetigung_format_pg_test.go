@@ -54,9 +54,12 @@ func bestellungMitEtiketten(t *testing.T, srv *Tueren, pool *pgxpool.Pool, menge
 	return bestellungMitEtikettenAus(t, srv, pool, menge, mitteltopf.Land)
 }
 
-// bestellungMitEtikettenAus wie oben, aber mit wählbarem Topf.
+// bestellungMitEtikettenAus wie oben, aber mit wählbarem Topf. Ihr Link gilt nur mit hinterlegter
+// öffentlicher Adresse.
 func bestellungMitEtikettenAus(t *testing.T, srv *Tueren, pool *pgxpool.Pool, menge int, mittel string) string {
 	t.Helper()
+	testdaten.SetzeOeffentlicheAdresse(t, pool, "https://bib.example.invalid")
+	t.Cleanup(func() { testdaten.SetzeOeffentlicheAdresse(t, pool, "") })
 	ctx := context.Background()
 	svc := service.NewBestellDienst(srv.DB, repository.NewKatalogAbfragen(pool))
 

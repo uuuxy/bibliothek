@@ -38,6 +38,7 @@ const WARTET = {
 	gesamtbetrag: 0,
 	mit_bestaetigung: true,
 	link_aktiv: true,
+	link_gueltig_bis: '2026-10-22T21:59:59Z',
 	positionen: [],
 	exemplare: []
 };
@@ -64,7 +65,9 @@ describe('BestellDetail: die Knöpfe der Bestätigung', () => {
 		holen.mockResolvedValue(WARTET);
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
 		const screen = await geoeffnet();
-		expect(screen.getByText(/Der Bestätigungs-Link ging mit der Bestellmail raus/)).toBeTruthy();
+		expect(
+			screen.getByText(/Der Bestätigungs-Link gilt bis zum 22\.10\.2026\. Sobald/)
+		).toBeTruthy();
 		expect(KNOEPFE.filter((name) => screen.queryByRole('button', { name }))).toEqual(erwartet);
 		expect(!!screen.queryByText(/Hier nachtragen/)).toBe(erwartet.length > 0);
 	});

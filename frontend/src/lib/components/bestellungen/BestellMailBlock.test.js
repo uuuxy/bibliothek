@@ -160,16 +160,15 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 		});
 	});
 
-	// Der Block der Bestätigung behauptete nach einem gescheiterten Versand weiter, der Link
-	// sei mit der Bestellmail rausgegangen.
-	it('der Block der Bestätigung behauptet nicht, der Link sei mit der Mail rausgegangen', () => {
+	// Der Link stand nur in der Mail, die nicht rausging: Auch wenn er noch gilt, hat ihn niemand.
+	it('der Block der Bestätigung nennt den Link als nicht erhalten, nicht seinen Ablauf', () => {
 		const screen = render(BestellStatusBlock, {
 			b: gescheitert,
 			darfAendern: true,
 			onAktualisieren: async () => {}
 		});
 
-		expect(screen.queryByText(/ging mit der Bestellmail raus/)).toBeNull();
+		expect(screen.queryByText(/Der Bestätigungs-Link gilt/)).toBeNull();
 		expect(screen.getByText(/Der Händler hat den Bestätigungs-Link nicht erhalten/)).toBeTruthy();
 	});
 
@@ -182,7 +181,7 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 			onAktualisieren: async () => {}
 		});
 
-		expect(screen.queryByText(/ging mit der Bestellmail raus/)).toBeNull();
+		expect(screen.queryByText(/Der Bestätigungs-Link gilt/)).toBeNull();
 		expect(screen.getByText(/Der Händler hat den Bestätigungs-Link nicht erhalten/)).toBeTruthy();
 	});
 
