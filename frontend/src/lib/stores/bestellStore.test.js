@@ -31,7 +31,8 @@ function resetStore() {
 	serverKorb = [];
 	bestellStore.suppliers = [];
 	bestellStore.selectedSupplierId = '';
-	bestellStore.attachBarcodes = true;
+	// Ersetzt die Wahl aus dem Test davor: Ohne Lieferant gilt sie für keinen.
+	bestellStore.attachBarcodes = false;
 	bestellStore.searchQuery = '';
 	bestellStore.searchResults = [];
 	bestellStore.showDropdown = false;
@@ -162,18 +163,6 @@ describe('bestellStore.addToCart', () => {
 		expect(zugaenge()[0]).toMatchObject({ titel_id: 't1', menge: 3 });
 	});
 
-	// Der Fehler, den diese Tests festhalten: Eine Bestellung ging OHNE Barcodebogen hinaus, obwohl
-	// der Schalter "Barcodes mitschicken" an war. Der Bestellbedarf ruft addToCart mit EINEM Argument
-	// auf, und der Vorgabewert war `false`; beim Absenden wirkt der Schalter nur als Sperre.
-	it('übernimmt ohne dritten Parameter den Schalter „Barcodes mitschicken"', async () => {
-		bestellStore.attachBarcodes = true;
-		await bestellStore.addToCart({ id: 'bedarf-1', titel: 'Faust', isbn: '978-1' });
-		bestellStore.attachBarcodes = false;
-		await bestellStore.addToCart({ id: 'bedarf-2', titel: 'Faust', isbn: '978-2' });
-		await bestellStore.addToCart({ id: 'bedarf-3', titel: 'Faust', isbn: '978-3' }, 1, true);
-		expect(zugaenge().map((z) => z.generate_barcodes)).toEqual([true, false, true]);
-	});
-
 	it('schlägt den Topf aus dem Lernmittel-Kennzeichen vor', async () => {
 		await bestellStore.addToCart({ id: 'lmf', titel: 'Mathe 7', isbn: '1', ist_lernmittel: true });
 		await bestellStore.addToCart({ id: 'bib', titel: 'Panem', isbn: '2' });
@@ -251,7 +240,13 @@ describe('bestellStore.submitOrder', () => {
 		resetStore();
 		vi.clearAllMocks();
 		bestellStore.suppliers = [
-			{ id: 's1', name: 'Musterbuch', email: 'x@y.z', customerNumber: 'K1' }
+			{
+				id: 's1',
+				name: 'Musterbuch',
+				email: 'x@y.z',
+				customerNumber: 'K1',
+				ist_hauptlieferant: true
+			}
 		];
 		bestellStore.selectedSupplierId = 's1';
 	});
@@ -278,7 +273,7 @@ describe('bestellStore.submitOrder', () => {
 		);
 
 		bestellAntwort({ status: 'success', message: 'ok' });
-		imKorb(zeile('t8', { generate_barcodes: false }));
+		imKorb(zeile('t8'));
 		await bestellStore.submitOrder();
 		expect(snackbars.addToast).toHaveBeenLastCalledWith(
 			expect.not.stringContaining('reserviert'),
@@ -347,17 +342,6 @@ describe('bestellStore.submitOrder', () => {
 		expect(bestellStore.submitting).toBe(false);
 	});
 
-	it('unterdrückt generate_barcodes, wenn der globale Schalter aus ist', async () => {
-		bestellAntwort({ status: 'success' });
-		bestellStore.attachBarcodes = false;
-		imKorb(zeile('t1'));
-
-		await bestellStore.submitOrder();
-
-		const payload = bestellPayload(apiPostMock);
-		expect(payload.items[0].generate_barcodes).toBe(false);
-	});
-
 	it('behält den Warenkorb bei einem API-Fehler', async () => {
 		bestellAntwort(new Error('boom'), true);
 		imKorb(zeile('t1'));
@@ -367,6 +351,85 @@ describe('bestellStore.submitOrder', () => {
 
 		expect(bestellStore.cart).toHaveLength(1);
 		expect(bestellStore.submitting).toBe(false);
+	});
+});
+
+// Ein Haken je Bestellung. Vorbelegt ist er beim Hauptlieferanten, der die Bücher selbst beklebt;
+// jeder andere bekommt die Etiketten nur, wenn jemand ihn setzt.
+describe('bestellStore: „Barcodes mitschicken“', () => {
+	const HAUPT = {
+		id: 's1',
+		name: 'Haupt',
+		email: 'h@example.invalid',
+		customerNumber: 'K1',
+		ist_hauptlieferant: true
+	};
+	const ANDERER = { id: 's2', name: 'Zwei', email: 'z@example.invalid', customerNumber: 'K2' };
+	const DRITTER = { ...ANDERER, id: 's3', name: 'Drei' };
+
+	beforeEach(() => {
+		resetStore();
+		vi.clearAllMocks();
+		bestellStore.suppliers = [HAUPT, ANDERER, DRITTER];
+		bestellStore.selectedSupplierId = 's1';
+	});
+
+	/** Der Haken jedes Buchs in jeder abgesetzten Bestellung. */
+	const geschickt = () =>
+		apiPostMock.mock.calls
+			.filter((/** @type {any[]} */ c) => c[0] === '/api/bestellungen')
+			.map((/** @type {any[]} */ c) =>
+				c[1].items.map((/** @type {any} */ i) => i.generate_barcodes)
+			);
+
+	it('ist beim Hauptlieferanten gesetzt, bei jedem anderen nicht', () => {
+		expect(bestellStore.attachBarcodes).toBe(true);
+		bestellStore.selectedSupplierId = 's2';
+		expect(bestellStore.attachBarcodes).toBe(false);
+		bestellStore.selectedSupplierId = '';
+		expect(bestellStore.attachBarcodes).toBe(false);
+	});
+
+	it('behält eine Wahl von Hand für ihren Lieferanten, auch wenn die Liste neu lädt', () => {
+		bestellStore.selectedSupplierId = 's2';
+		bestellStore.attachBarcodes = true;
+		bestellStore.suppliers = [{ ...HAUPT }, { ...ANDERER }, { ...DRITTER }];
+		expect(bestellStore.attachBarcodes).toBe(true);
+
+		bestellStore.selectedSupplierId = 's3';
+		expect(bestellStore.attachBarcodes).toBe(false);
+		bestellStore.selectedSupplierId = 's2';
+		expect(bestellStore.attachBarcodes).toBe(true);
+	});
+
+	// An der Zeile steht, was ein Fenster von vor dem Update liest; über die Bestellung entscheidet
+	// allein der Haken.
+	it.each([true, false])('gilt für jedes Buch der Bestellung: %s', async (an) => {
+		bestellAntwort({ status: 'success', message: 'ok' });
+		bestellStore.attachBarcodes = an;
+		imKorb(zeile('t1', { generate_barcodes: false }), zeile('t2', { generate_barcodes: true }));
+		await bestellStore.submitOrder();
+		expect(geschickt()).toEqual([[an, an]]);
+	});
+
+	it('beginnt nach der Bestellung wieder mit der Vorbelegung', async () => {
+		bestellAntwort({ status: 'success', message: 'ok' });
+		bestellStore.attachBarcodes = false;
+		imKorb(zeile('t1'));
+		await bestellStore.submitOrder();
+		expect(bestellStore.attachBarcodes).toBe(true);
+	});
+
+	// Sonst ginge der zweite Versuch mit anderem Inhalt und damit unter neuem Schlüssel hinaus: War nur
+	// die Antwort verloren, bestellte er ein zweites Mal.
+	it('behält die Wahl, solange eine Bestellung nicht durch ist', async () => {
+		bestellAntwort(new Error('boom'), true);
+		bestellStore.attachBarcodes = false;
+		imKorb(zeile('t1'));
+		await bestellStore.submitOrder();
+		await warenkorb.abgeschlossen();
+		await bestellStore.submitOrder();
+		expect(geschickt()).toEqual([[false], [false]]);
 	});
 });
 
@@ -634,7 +697,13 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 		resetStore();
 		vi.clearAllMocks();
 		bestellStore.suppliers = [
-			{ id: 's1', name: 'Musterbuch', email: 'x@y.z', customerNumber: 'K1' }
+			{
+				id: 's1',
+				name: 'Musterbuch',
+				email: 'x@y.z',
+				customerNumber: 'K1',
+				ist_hauptlieferant: true
+			}
 		];
 		bestellStore.selectedSupplierId = 's1';
 	});

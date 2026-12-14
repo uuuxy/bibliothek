@@ -20,7 +20,7 @@ import { anzahlText, verbindeSaetze } from '../utils/format.js';
 
 /** @typedef {import('../components/bestellungen/mittel.js').Mittel} Mittel */
 /** @typedef {{ id: string, name: string, email: string, customerNumber: string, ist_hauptlieferant?: boolean, kundennummer_schultraeger?: string }} Supplier */
-/** @typedef {{ id: string, titel: string, autor: string, isbn: string, verlag: string, cover_url: string, menge: number, preis: number, preis_vorschlag: number, generate_barcodes: boolean, ist_lernmittel: boolean, mittel: Mittel }} CartItem */
+/** @typedef {{ id: string, titel: string, autor: string, isbn: string, verlag: string, cover_url: string, menge: number, preis: number, preis_vorschlag: number, ist_lernmittel: boolean, mittel: Mittel }} CartItem */
 /** @typedef {{ mittel: Mittel, label: string, traeger: string, items: CartItem[], menge: number, summe: number }} Warenkorbgruppe */
 
 class BestellStore {
@@ -70,8 +70,17 @@ class BestellStore {
 	 * @type {Partial<Record<Mittel, { signatur: string, key: string }>>}
 	 */
 	pendingIdempotencyKeys = {};
-	/** Globaler Schalter „Barcodes mitschicken" */
-	attachBarcodes = $state(true);
+	/** Die Wahl von Hand mit dem Lieferanten, für den sie gilt. @type {{ lieferant: string, an: boolean } | null} */
+	#barcodeWahl = $state(null);
+	/** „Barcodes mitschicken“, einmal je Bestellung; vorbelegt beim Hauptlieferanten, er beklebt selbst. */
+	get attachBarcodes() {
+		const wahl = this.#barcodeWahl;
+		if (wahl?.lieferant === this.selectedSupplierId) return wahl.an;
+		return Boolean(this.selectedSupplier?.ist_hauptlieferant);
+	}
+	set attachBarcodes(an) {
+		this.#barcodeWahl = { lieferant: this.selectedSupplierId, an };
+	}
 	/**
 	 * Arbeitet das Bestellwesen mit Preisen? Systemeinstellung, nicht Sitzungswahl —
 	 * geladen aus /api/bestellungen/konfiguration.
@@ -343,15 +352,11 @@ class BestellStore {
 	}
 
 	/**
-	 * Legt das Buch mit der Menge in den Warenkorb. Ohne dritten Parameter folgt die Barcode-Wahl
-	 * dem Schalter „Barcodes mitschicken": Beim Absenden wirkt er nur als Sperre
-	 * (`schalter ? wert : false`) und könnte eine Position nicht nachträglich einschalten. Liegt
-	 * das Buch schon darin, zählt der Server die Menge dazu; Topf und ein getippter Preis bleiben.
-	 * @param {any} book
-	 * @param {number} menge
-	 * @param {boolean} withBarcodes
+	 * Legt das Buch mit der Menge in den Warenkorb. Liegt es schon darin, zählt der Server die Menge
+	 * dazu; Topf und ein getippter Preis bleiben.
+	 * @param {any} book @param {number} menge
 	 */
-	async addToCart(book, menge = 1, withBarcodes = this.attachBarcodes) {
+	async addToCart(book, menge = 1) {
 		const titelId = book.titel_id ?? book.id;
 		// Der DNB-Ladenpreis (MARC21 020 $c) als VORSCHLAG: Der Warenkorb unterscheidet damit einen
 		// übernommenen Preis von einem getippten.
@@ -360,7 +365,6 @@ class BestellStore {
 			titel_id: titelId,
 			menge,
 			preis_vorschlag: vorschlag,
-			generate_barcodes: withBarcodes,
 			// Der Titel schlägt den Topf vor (Lernmittel → Land); die Position darf ihn überstimmen.
 			mittel: mittelVorschlag(book.ist_lernmittel)
 		});
@@ -414,6 +418,8 @@ class BestellStore {
 			for (const gruppe of this.gruppen) {
 				await this.#bestelleGruppe(lieferant.id, gruppe);
 			}
+			// Die nächste Bestellung beginnt mit der Vorbelegung, ein zweiter Versuch behält die Wahl.
+			if (!this.cart.length) this.#barcodeWahl = null;
 			void warenkorb.lade();
 			await this.loadIncomingShipments();
 			this.loadRecommendations();
@@ -438,19 +444,13 @@ class BestellStore {
 				// DNB-Vorschlag in die Bestellhistorie, obwohl das Preisfeld gar nicht
 				// sichtbar war — ein Betrag, den nie jemand gesehen oder bestaetigt hat.
 				preis: this.preiseErfassen ? Number(item.preis) || 0 : 0,
-				generate_barcodes: this.attachBarcodes ? item.generate_barcodes : false
+				generate_barcodes: this.attachBarcodes
 			}))
 		};
 
-		// Idempotenz-Schlüssel pro Absende-Vorgang UND Topf: Überholt ein Doppelklick den
-		// Guard (oder klemmt das Netz und der Client wiederholt), geht DERSELBE Schlüssel
-		// raus — der Server macht daraus ein No-op statt einer zweiten Bestellung + Mail.
-		//
-		// Der Schlüssel hängt am INHALT, nicht am Topf: Derselbe Warenkorb wiederholt
-		// denselben Schlüssel, ein GEÄNDERTER bekommt einen neuen. Sonst wäre die
-		// Wiederholung nach einer verlorenen Antwort eine stille Rückkehr zur alten
-		// Bestellung — die Änderung wäre weg, mit grüner Meldung. Die Signatur ist der
-		// Rumpf selbst; damit kann sie nicht vergessen, was mitgeschickt wird.
+		// Derselbe Inhalt geht mit demselben Schlüssel hinaus, ein geänderter mit einem neuen
+		// (pendingIdempotencyKeys). Verglichen wird der Rumpf selbst; damit kann der Vergleich nicht
+		// vergessen, was mitgeschickt wird.
 		const signatur = JSON.stringify(rumpf);
 		const offen = this.pendingIdempotencyKeys[gruppe.mittel];
 		const key = offen?.signatur === signatur ? offen.key : crypto.randomUUID();
