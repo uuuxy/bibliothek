@@ -17,6 +17,7 @@ import (
 	"bibliothek/internal/mailservice"
 	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/smtptest"
 	"bibliothek/internal/sse"
 	"bibliothek/internal/testdaten"
@@ -115,7 +116,7 @@ func (l *bestellmailLage) rufe(t *testing.T, methode, pfad, rumpf string) *httpt
 // ihre Kennung.
 func (l *bestellmailLage) bestelle(t *testing.T, lieferantID, titelID string) (string, *httptest.ResponseRecorder) {
 	t.Helper()
-	testdaten.LegeInWarenkorb(t, l.pool, titelID)
+	testdaten.LegeInWarenkorb(t, l.pool, mitteltopf.Land, 2, titelID)
 	rec := l.rufe(t, http.MethodPost, "/api/bestellungen", fmt.Sprintf(
 		`{"supplier_id":%q,"mittel":"land","items":[{"titel_id":%q,"menge":2,"preis":9.5,"generate_barcodes":true}]}`,
 		lieferantID, titelID))
@@ -385,7 +386,7 @@ func TestBestellmail_VermerkAuchWennDieAnfrageAbgebrochenIst(t *testing.T) {
 	l := bestellmailLageAnlegen(t, "abbruch")
 	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Buchhandlung-Abbruch", false)
 	titel := testdaten.LegeTitelAn(t, l.pool, "LMF-Mathe-Abbruch")
-	testdaten.LegeInWarenkorb(t, l.pool, titel)
+	testdaten.LegeInWarenkorb(t, l.pool, mitteltopf.Land, 1, titel)
 
 	// abgebrochen schickt die Anfrage und bricht sie ab, sobald der Versand begonnen hat.
 	abgebrochen := func(pfad, rumpf string) {

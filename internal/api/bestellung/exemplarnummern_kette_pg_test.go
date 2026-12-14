@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 	"bibliothek/internal/smtptest"
@@ -61,7 +62,7 @@ func TestExemplarnummern_VonDerBestellungBisZumScan(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Kette", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Kette")
-	testdaten.LegeInWarenkorb(t, pool, titel)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, titel)
 
 	rec := bestelleUeberTuer(t, srv, lieferant, titel)
 	if rec.Code != http.StatusOK {

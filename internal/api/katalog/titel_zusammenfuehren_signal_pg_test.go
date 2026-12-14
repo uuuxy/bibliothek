@@ -7,6 +7,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/testdaten"
 	"bibliothek/internal/tuertest"
 )
@@ -59,7 +60,7 @@ func TestTitelZusammenfuehren_SignalWarenkorb(t *testing.T) {
 	ziel := testdaten.LegeTitelAn(t, pool, "Chemie 8")
 	imWarenkorb := testdaten.LegeTitelAn(t, pool, "Chemie 8 im Warenkorb")
 	nichtImWarenkorb := testdaten.LegeTitelAn(t, pool, "Chemie 8 nicht im Warenkorb")
-	testdaten.LegeInWarenkorb(t, pool, imWarenkorb)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 1, imWarenkorb)
 
 	for _, s := range []struct {
 		name, quelle string

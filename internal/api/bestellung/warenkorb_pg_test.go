@@ -235,3 +235,29 @@ func TestWarenkorb_ZweiterPlatzBestelltNichtNochEinmal(t *testing.T) {
 		t.Errorf("%d Bestellungen, erwartet 1", bestellungen)
 	}
 }
+
+// Ein Fenster bestellt, was es zeigt. Hat ein anderer Platz gerade Menge oder Topf geändert, ginge
+// sonst der alte Stand an den Händler: Die Bestellung wird abgewiesen, und die Zeile bleibt liegen.
+func TestWarenkorb_GeaenderteZeileWirdNichtBestellt(t *testing.T) {
+	srv, pool, _ := baueWarenkorbTueren(t)
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Warenkorb-Händler", false)
+	titel := testdaten.LegeTitelAn(t, pool, "Warenkorb Geändert")
+	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", false, mitteltopf.Land)); rec.Code != http.StatusOK {
+		t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
+	}
+	for _, aenderung := range []string{`{"menge":3}`, `{"mittel":"spende"}`} {
+		if rec := rufeWarenkorb(srv, http.MethodPatch, titel, aenderung); rec.Code != http.StatusOK {
+			t.Fatalf("ändern %s: %d %s", aenderung, rec.Code, rec.Body.String())
+		}
+		rec := bestelleMitTopf(t, srv, lieferant, titel, mitteltopf.Land)
+		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), meldungNichtImWarenkorb) {
+			t.Errorf("Bestellung nach %s: %d %s, erwartet 409 mit %q", aenderung, rec.Code, rec.Body.String(), meldungNichtImWarenkorb)
+		}
+		if rec := rufeWarenkorb(srv, http.MethodPatch, titel, `{"menge":2,"mittel":"land"}`); rec.Code != http.StatusOK {
+			t.Fatalf("zurücksetzen: %d %s", rec.Code, rec.Body.String())
+		}
+	}
+	if rec := bestelleMitTopf(t, srv, lieferant, titel, mitteltopf.Land); rec.Code != http.StatusOK {
+		t.Errorf("Bestellung mit dem Stand des Warenkorbs: %d %s, erwartet 200", rec.Code, rec.Body.String())
+	}
+}

@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/routertest"
 	"bibliothek/internal/testdaten"
@@ -144,7 +145,7 @@ func TestBestellung_AbgelehnterWarenkorbBuchtNichts(t *testing.T) {
 	// Gegenprobe: Derselbe Warenkorb ohne die fehlerhafte Position wird gebucht. Ohne sie
 	// bestünde der Test auch an einer Tür, die jede Bestellung abweist.
 	t.Run("der berichtigte Warenkorb wird gebucht", func(t *testing.T) {
-		testdaten.LegeInWarenkorb(t, pool, titel)
+		testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, titel)
 		_, exemplareVorher := gebucht(t)
 		rec := bestelle(t, lieferant, position(titel, 2))
 		if rec.Code != http.StatusOK {

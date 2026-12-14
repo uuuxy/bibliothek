@@ -129,7 +129,7 @@ func (t *Tueren) WarenkorbPositionLoeschen() http.HandlerFunc {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
 		}
-		if geloescht > 0 {
+		if geloescht {
 			t.MeldeWarenkorb()
 		}
 		t.antworteMitWarenkorb(w, r)

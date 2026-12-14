@@ -20,7 +20,8 @@ func TestLegeBestellungAn_WartetAufDasLoeschenEinesTitels(t *testing.T) {
 	ctx := context.Background()
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Zugleich", false)
 	bleibt, geht := testdaten.LegeTitelAn(t, pool, "Bleibt"), testdaten.LegeTitelAn(t, pool, "Geht")
-	testdaten.LegeInWarenkorb(t, pool, bleibt, geht)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 1, bleibt)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, geht)
 
 	andere, err := pool.Begin(ctx)
 	if err != nil {
