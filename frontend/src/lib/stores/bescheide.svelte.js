@@ -43,6 +43,8 @@ class BescheideStore {
 	 *  ältere Antwort zuletzt an, stünde sonst der Stand vor der Übergabe da. */
 	#lauf = 0;
 
+	/** Wie die Mahnliste: false heißt, die Listen kamen nicht und sind nachzuholen; ein fehlendes Recht
+	 *  zählt nicht dazu. */
 	async lade() {
 		const meiner = ++this.#lauf;
 		this.laedt = true;
@@ -52,16 +54,19 @@ class BescheideStore {
 				apiGet('/api/bescheide'),
 				apiGet('/api/bescheide/ausstehend')
 			]);
-			if (meiner !== this.#lauf) return;
+			if (meiner !== this.#lauf) return true;
 			this.liste = liste || [];
 			this.ausstehend = ausstehend || [];
 			this.geladen = true;
+			return true;
 		} catch (e) {
-			if (meiner !== this.#lauf) return;
+			if (meiner !== this.#lauf) return true;
 			// Die Listen bleiben stehen, statt leer zu behaupten, es gäbe nichts. Ohne das Recht gehen
 			// sie: Sie nennen Namen.
-			if (/** @type {any} */ (e).status === 403) this.#leere();
+			const ohneRecht = /** @type {any} */ (e).status === 403;
+			if (ohneRecht) this.#leere();
 			this.ladefehler = fehlertext(e);
+			return ohneRecht;
 		} finally {
 			if (meiner === this.#lauf) this.laedt = false;
 		}

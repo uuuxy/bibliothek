@@ -59,7 +59,7 @@ describe('bescheideStore', () => {
 		expect(bescheideStore.beiDerSchule).toBe(3);
 
 		apiGetMock.mockRejectedValue(new Error('503'));
-		await bescheideStore.lade();
+		expect(await bescheideStore.lade(), 'nicht gekommen, also nachzuholen').toBe(false);
 
 		expect(bescheideStore.ausstehend).toHaveLength(2);
 		expect(bescheideStore.beiDerSchule).toBe(3);
@@ -79,13 +79,13 @@ describe('bescheideStore', () => {
 	// Wird das Recht view_dunning während der Sitzung entzogen, nennen die alten Listen weiter Namen.
 	it('ohne Recht gehen auch die alten Listen', async () => {
 		apiGetMock.mockImplementation(zweiListen);
-		await bescheideStore.lade();
+		expect(await bescheideStore.lade()).toBe(true);
 		expect(stand()).toEqual({ liste: 1, ausstehend: 1, geladen: true });
 
 		apiGetMock.mockRejectedValue(
 			Object.assign(new Error('Keine Berechtigung'), { handled: true, status: 403 })
 		);
-		await bescheideStore.lade();
+		expect(await bescheideStore.lade(), 'ein fehlendes Recht wird nicht nachgeholt').toBe(true);
 		expect(stand()).toEqual(LEER);
 		expect(bescheideStore.ladefehler).toBe('Keine Berechtigung');
 	});
