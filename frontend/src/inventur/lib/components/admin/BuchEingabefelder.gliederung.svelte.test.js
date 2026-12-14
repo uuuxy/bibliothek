@@ -111,7 +111,7 @@ describe('BuchEingabefelder: Reihenfolge und Gruppen', () => {
 		expect(feld.value).toBe('');
 		expect(
 			screen.getByText(
-				'Verschieden: Lehrerschrank: 3 · ohne Standort: 1. Ein Eintrag gilt für alle Exemplare.'
+				'Verschieden: Lehrerschrank: 3 Exemplare · ohne Standort: 1 Exemplar. Ein Eintrag gilt für alle Exemplare.'
 			)
 		).toBeTruthy();
 		await fireEvent.input(feld, { target: { value: 'Magazin' } });

@@ -23,16 +23,16 @@ function zurzeit(auflagen) {
 }
 
 /**
- * Wo die Exemplare stehen, wenn nicht an ihrem Platz nach der Signatur. Die Zahlen stehen nur
- * dabei, wenn sie sich verteilen.
+ * Wo die Exemplare stehen, wenn nicht an ihrem Platz nach der Signatur.
  * @param {any[]} auflagen
  */
 function standortText(auflagen) {
 	const standorte = standorteZusammen(auflagen.flatMap((a) => a.standorte ?? []));
 	if (standorte.length === 0) return '';
-	const uebrige = summe(auflagen, 'gesamt') - summe(standorte, 'anzahl');
+	const bestand = summe(auflagen, 'gesamt');
+	const uebrige = bestand - summe(standorte, 'anzahl');
 	if (uebrige > 0) standorte.push({ standort: 'Nach Signatur', anzahl: uebrige });
-	return standorte.length === 1 ? standorte[0].standort : standortZeile(standorte);
+	return standortZeile(standorte, bestand);
 }
 
 /**

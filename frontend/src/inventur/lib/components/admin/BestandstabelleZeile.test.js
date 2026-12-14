@@ -54,7 +54,7 @@ describe('Titel-Verwaltung: Zeile', () => {
 			'Die Räuber',
 			'Friedrich Schiller',
 			'Deutsch',
-			'Raum 12:\u00a010 · Lehrerschrank:\u00a02',
+			'Raum 12: 10\u00a0Exemplare · Lehrerschrank: 2\u00a0Exemplare',
 			'01.09.2026',
 			'12'
 		])
@@ -81,6 +81,12 @@ describe('Titel-Verwaltung: Zeile', () => {
 		expect(schildchen(container)).toEqual([]);
 		expect(container.textContent ?? '').toContain('Bibliothek');
 		expect((container.textContent ?? '').match(/–/g) ?? []).toHaveLength(3);
+	});
+
+	it('nennt den Standort ohne Zahl, wenn der ganze Bestand dort steht', () => {
+		const alle = buch({ standorte: [{ standort: 'Raum 12', anzahl: 12 }] });
+		expect(zellen(zeile(alle).container)[6]).toBe('Raum 12');
+		expect(zellen(zeile({ ...alle, gesamt: 14 }).container)[6]).toBe('Raum 12: 12\u00a0Exemplare');
 	});
 
 	// „Nie“ ist eine Auskunft: Danach sucht, wer Ladenhüter aussondert. Ohne Exemplar weiß sie niemand,

@@ -1032,8 +1032,12 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Exemplare ihn wie bei der Übernahme ohne Protokolleintrag. Ohne Exemplar lehnt das Speichern ab,
   statt den Wert still zu verwerfen. Die Exemplarliste der Maske nennt ihn nicht, weil das Feld ihn
   schon nennt (Wie Google: Drive zeigt den Ort an jeder Datei nur in Ansichten, die Dateien aus
-  verschiedenen Ordnern mischen). Die Bestandsliste nennt ihn je Exemplar. Bedienung: Hilfe, Blätter
-  „Buchakte: Exemplare“ und „Titel bearbeiten: An der Schule“.
+  verschiedenen Ordnern mischen). Die Bestandsliste nennt ihn je Exemplar. Am Titel steht nur der Ort,
+  wenn alle Exemplare im Bestand dort stehen, sonst an jedem Ort die Zahl mit dem Wort („Keller:
+  28 Exemplare · Lehrerschrank: 2 Exemplare“): Eine nackte Zahl hinter „Regal 3B“ läse sich als Teil
+  des Ortes. Eine Regel (`standortZeile` in `utils/standorte.js`) für Titel-Verwaltung, Buchakte,
+  Feld „Standort“ und Bücherliste. Bedienung: Hilfe, Blätter „Buchakte: Exemplare“ und „Titel
+  bearbeiten: An der Schule“.
 - **Bücherliste:** In „Suche & Filter“ angekreuzte Bücher kommen als Liste aufs Papier, nach Signatur
   geordnet, mit ihrem Namen als Zwischenüberschrift. Gedruckt wird im Browser aus der geladenen
   Katalogliste (`utils/buecherlisteDruck.js`, Gerüst `utils/listenDruck.js` wie Mahnliste und
@@ -1042,7 +1046,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   _verliehen_ steht nur, wenn ein Exemplar verliehen ist (`verliehen` in `GET /api/books`): Ein Titel,
   dessen Exemplare gesperrt sind oder im Abholfach liegen, hat ebenso wenig ein freies, und auf seine
   Rückgabe wartet man vergeblich; er heißt _nicht ausleihbar_. Verteilen sich die Exemplare auf mehrere
-  Plätze, nennt der Standort die Zahlen. Die Auswahl steht in `inventur/lib/buecherAuswahl.svelte.js`:
+  Plätze, nennt der Standort an jedem die Zahl. Die Auswahl steht in `inventur/lib/buecherAuswahl.svelte.js`:
   Sie überlebt eine andere Suche und einen anderen Reiter, aber nicht das Verlassen des Medienkatalogs.
   In die Überschrift kommen die Suchtexte, unter denen angekreuzt wurde; eine Nummer (Barcode, ISBN) ist
   kein Thema. Belegt: `buecherlisteDruck.test.js`, `buecherAuswahl.test.js`,
