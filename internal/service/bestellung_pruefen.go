@@ -28,10 +28,10 @@ var (
 	// ErrTitelDoppelt: Ein Titel steht in zwei Positionen. Die Exemplare hängen an Bestellung und
 	// Titel, nicht an der Position; eine spätere Preisänderung der einen träfe die Exemplare beider.
 	ErrTitelDoppelt = errors.New("der Titel steht schon in einer anderen Position")
-	// ErrNichtImWarenkorb: Ein Titel der Bestellung liegt nicht mehr im Warenkorb, weil ein
-	// anderer Platz ihn bestellt oder herausgenommen hat. Ohne die Ablehnung ginge er zweimal an
-	// den Händler.
-	ErrNichtImWarenkorb = errors.New("ein Titel liegt nicht mehr im Warenkorb")
+	// ErrNichtImWarenkorb: Ein Titel der Bestellung liegt nicht mehr so im Warenkorb, weil ein
+	// anderer Platz ihn bestellt, herausgenommen oder an ihm Menge oder Topf geändert hat. Ohne
+	// die Ablehnung ginge er zweimal oder mit dem alten Stand an den Händler.
+	ErrNichtImWarenkorb = errors.New("ein Titel liegt nicht mehr so im Warenkorb")
 )
 
 // HoechsterEinzelpreis begrenzt den Einzelpreis einer Position so, dass Menge mal Preis in die
@@ -78,15 +78,20 @@ func pruefePositionen(positionen []BestellAuftragPosition) error {
 }
 
 // nimmAusWarenkorb nimmt die bestellten Titel aus dem Warenkorb der Bücherei, in der Transaktion der
-// Bestellung: Scheitert sie, bleiben sie liegen. Fehlt einer, hat ihn ein anderer Platz bestellt
-// oder herausgenommen; seine Bestellung wartet bis zum Commit, dann fehlen die Zeilen. So wird
-// keine Zeile zweimal bestellt.
-func nimmAusWarenkorb(ctx context.Context, tx pgx.Tx, positionen []BestellAuftragPosition) error {
-	genommen, err := repository.LoescheAusWarenkorb(ctx, tx, titelDerPositionen(positionen)...)
+// Bestellung: Scheitert sie, bleiben sie liegen. Fehlt einer, hat ihn ein anderer Platz bestellt,
+// herausgenommen oder geändert; seine Bestellung wartet bis zum Commit, dann fehlen die Zeilen. So
+// wird keine Zeile zweimal bestellt und keine mit einem überholten Stand. Der Preis zählt nicht
+// mit: Er lässt sich nach der Bestellung jederzeit ändern und geht nicht an den Händler.
+func nimmAusWarenkorb(ctx context.Context, tx pgx.Tx, auftrag BestellAuftrag) error {
+	mengen := make([]int, 0, len(auftrag.Positionen))
+	for _, position := range auftrag.Positionen {
+		mengen = append(mengen, position.Menge)
+	}
+	genommen, err := repository.LoescheBestellteAusWarenkorb(ctx, tx, auftrag.Mittel, titelDerPositionen(auftrag.Positionen), mengen)
 	if err != nil {
 		return err
 	}
-	if genommen < int64(len(positionen)) {
+	if genommen < int64(len(auftrag.Positionen)) {
 		return ErrNichtImWarenkorb
 	}
 	return nil

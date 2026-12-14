@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 	"bibliothek/internal/smtptest"
@@ -105,7 +106,7 @@ func TestEtikettenkette_NormalerLieferantBleibtAufDerListeBisGedruckt(t *testing
 	srv := &Server{Basis: tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Cornelsen-Kette", false)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Etikettenkette")
-	testdaten.LegeInWarenkorb(t, pool, titel)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, titel)
 
 	bestellTuer := srv.bestellung().BestellungAnlegen(service.NewBestellDienst(srv.DB, repository.NewKatalogAbfragen(pool)))
 	if rec := tuertest.Bestelle(t, bestellTuer, lieferant, titel); rec.Code != http.StatusOK {
@@ -180,7 +181,7 @@ func TestEtikettenkette_HauptlieferantErscheintNieAufDerNachdruckListe(t *testin
 	srv := &Server{Basis: tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Etikettenkette", true)
 	titel := testdaten.LegeTitelAn(t, pool, "LMF-Beklebt")
-	testdaten.LegeInWarenkorb(t, pool, titel)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, titel)
 
 	bestellTuer := srv.bestellung().BestellungAnlegen(service.NewBestellDienst(srv.DB, repository.NewKatalogAbfragen(pool)))
 	if rec := tuertest.Bestelle(t, bestellTuer, lieferant, titel); rec.Code != http.StatusOK {

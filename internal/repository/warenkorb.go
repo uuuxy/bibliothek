@@ -151,16 +151,26 @@ func AendereWarenkorbPosition(ctx context.Context, q Datenbank, titelID string, 
 	return tag.RowsAffected() == 1, nil
 }
 
-// LoescheAusWarenkorb nimmt die Titel aus dem Warenkorb und sagt, wie viele Zeilen es waren; einen
-// Titel, der nicht darin liegt, übergeht es. Die Bestellung ruft es in ihrer Transaktion für die
-// Titel, die sie bestellt.
-func LoescheAusWarenkorb(ctx context.Context, q Datenbank, titelIDs ...string) (int64, error) {
-	if len(titelIDs) == 0 {
-		return 0, nil
-	}
-	tag, err := q.Exec(ctx, `DELETE FROM warenkorb WHERE titel_id = ANY($1::uuid[])`, titelIDs)
+// LoescheAusWarenkorb nimmt einen Titel aus dem Warenkorb und sagt, ob er darin lag.
+func LoescheAusWarenkorb(ctx context.Context, q Datenbank, titelID string) (bool, error) {
+	tag, err := q.Exec(ctx, `DELETE FROM warenkorb WHERE titel_id = $1`, titelID)
 	if err != nil {
-		return 0, fmt.Errorf("aus dem warenkorb nehmen: %w", err)
+		return false, fmt.Errorf("aus dem warenkorb nehmen: %w", err)
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
+// LoescheBestellteAusWarenkorb nimmt die Zeilen einer Bestellung aus dem Warenkorb, in ihrer
+// Transaktion, und sagt, wie viele es waren. mengen nennt zu jedem Titel die bestellte Menge. Eine
+// Zeile mit anderer Menge oder anderem Topf bleibt liegen: Ein anderer Platz hat sie geändert.
+func LoescheBestellteAusWarenkorb(ctx context.Context, tx pgx.Tx, mittel string, titelIDs []string, mengen []int) (int64, error) {
+	tag, err := tx.Exec(ctx, `
+		DELETE FROM warenkorb w
+		USING unnest($1::uuid[], $2::int[]) AS bestellt(titel_id, menge)
+		WHERE w.titel_id = bestellt.titel_id AND w.menge = bestellt.menge AND w.mittel = $3`,
+		titelIDs, mengen, mittel)
+	if err != nil {
+		return 0, fmt.Errorf("bestelltes aus dem warenkorb nehmen: %w", err)
 	}
 	return tag.RowsAffected(), nil
 }

@@ -452,10 +452,10 @@ Die Software verwaltet Bedarfe und Lieferungen:
   wenn er später ankommt. Jede Änderung meldet sich den übrigen
   Fenstern (`warenkorb`); ändern zwei Plätze dieselbe Zeile zugleich, gilt die letzte Änderung. Eine
   Bestellung nimmt ihre Titel in ihrer Transaktion heraus, scheitert sie, bleiben sie liegen. Bestellt
-  wird nur, was im Warenkorb liegt: Hat ein anderer Platz einen Titel inzwischen bestellt oder
-  herausgenommen, weist der Server die Bestellung ab (409), nichts geht an den Händler, und das
-  Fenster lädt den Warenkorb neu. Gehen Bestellungen für mehrere Töpfe hinaus, nennt eine Meldung
-  am Ende, was aus jeder geworden ist. Vor dem Bestellen wartet das Fenster, bis seine Änderungen
+  wird nur, was so im Warenkorb liegt: Hat ein anderer Platz einen Titel inzwischen bestellt,
+  herausgenommen oder Menge oder Topf geändert, weist der Server die Bestellung ab (409), nichts geht
+  an den Händler, und das Fenster lädt den Warenkorb neu. Gehen Bestellungen für mehrere Töpfe hinaus,
+  nennt eine Meldung am Ende, was aus jeder geworden ist. Vor dem Bestellen wartet das Fenster, bis seine Änderungen
   angekommen sind; scheitert eine, bestellt es nicht und zeigt wieder den Stand des Servers. Solange
   eine Änderung unterwegs ist, fragt der Browser vor dem Neuladen oder Schließen nach. Ein
   gelöschter Titel nimmt seine Zeile mit; beim Zusammenführen zweier Titel zählt die Zeile der Quelle

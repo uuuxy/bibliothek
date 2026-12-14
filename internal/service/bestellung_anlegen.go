@@ -183,7 +183,7 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 	if err := d.schreibeExemplareUndPositionen(ctx, tx, bestellungID, posten); err != nil {
 		return nil, err
 	}
-	if err := nimmAusWarenkorb(ctx, tx, auftrag.Positionen); err != nil {
+	if err := nimmAusWarenkorb(ctx, tx, auftrag); err != nil {
 		return nil, err
 	}
 

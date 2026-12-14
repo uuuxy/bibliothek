@@ -11,6 +11,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/pkg/bestelllink"
+	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/testdaten"
 	"bibliothek/internal/tuertest"
 )
@@ -133,7 +134,7 @@ func TestBestellung_SignalNurNachDemAnlegen(t *testing.T) {
 	if n := signale("bestellstand"); n != 0 {
 		t.Errorf("abgewiesene Bestellung: %d Signale, erwartet 0", n)
 	}
-	testdaten.LegeInWarenkorb(t, pool, titel)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, titel)
 	if rec := bestelleMitTopf(t, srv, lieferant, titel, "land"); rec.Code != http.StatusOK {
 		t.Fatalf("Bestellung: Status %d: %s", rec.Code, rec.Body.String())
 	}

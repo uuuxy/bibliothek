@@ -112,15 +112,15 @@ func SetzeOeffentlicheAdresse(t *testing.T, pool *pgxpool.Pool, adresse string) 
 	}
 }
 
-// LegeInWarenkorb legt die Titel in den Warenkorb der Bücherei, wie es das Bestellwesen vor jeder
-// Bestellung tut: Der Server bestellt nur, was dort liegt. Liegt ein Titel schon darin, bleibt
-// seine Zeile, wie sie ist.
-func LegeInWarenkorb(t *testing.T, pool *pgxpool.Pool, titelIDs ...string) {
+// LegeInWarenkorb legt die Titel mit Topf und Menge in den Warenkorb der Bücherei, wie es das
+// Bestellwesen vor jeder Bestellung tut: Der Server bestellt nur, was dort so liegt.
+func LegeInWarenkorb(t *testing.T, pool *pgxpool.Pool, mittel string, menge int, titelIDs ...string) {
 	t.Helper()
 	for _, titelID := range titelIDs {
 		if _, err := pool.Exec(context.Background(), `
-			INSERT INTO warenkorb (titel_id, menge, mittel) VALUES ($1, 1, 'land')
-			ON CONFLICT (titel_id) DO NOTHING`, titelID); err != nil {
+			INSERT INTO warenkorb (titel_id, menge, mittel) VALUES ($1, $2, $3)
+			ON CONFLICT (titel_id) DO UPDATE SET menge = EXCLUDED.menge, mittel = EXCLUDED.mittel`,
+			titelID, menge, mittel); err != nil {
 			t.Fatalf("Titel %s in den Warenkorb legen: %v", titelID, err)
 		}
 	}
