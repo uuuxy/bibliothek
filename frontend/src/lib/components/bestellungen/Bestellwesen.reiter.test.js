@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -13,12 +13,14 @@ import { snackbars } from '../../stores/snackbars.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import { appState, beginneBestellungenVorn } from '../../../inventur/lib/store.svelte.js';
 import Bestellwesen from './Bestellwesen.svelte';
 
 // Die Seitenleiste zählt an „Bestellungen“ die offenen Meldungen der Lehrkräfte mit
 // (SeitenleisteZiele, wartendeArbeit). Der Reiter „Meldungen“ trägt dieselbe Zahl; ohne sie
 // führte die Zahl in der Seitenleiste ins Leere. Beide hängen an handle_reports.
 const vorher = authStore.currentUser;
+beforeEach(() => beginneBestellungenVorn());
 afterEach(() => {
 	authStore.currentUser = vorher;
 });
@@ -67,6 +69,42 @@ describe('Bestellwesen: keine Zahl am Wareneingang', () => {
 			bestellStore.incomingShipments = [];
 			uiStore.pendingReservierungen = 0;
 		}
+	});
+});
+
+// Aus einer Bestellung der Historie geht die Buchakte auf und baut die Seite ab. Zurück steht sie, wie
+// sie war; ein anderer Reiter lässt die Historie vorn beginnen.
+describe('Bestellwesen: der Reiter und seine Historie', () => {
+	const gewaehlt = () => screen.getByRole('tab', { selected: true }).textContent?.trim();
+	const wahl = { topf: 'land', geoeffnet: null, stand: 300 };
+
+	beforeEach(() => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+	});
+
+	it('steht beim Wiederkommen auf demselben Reiter', async () => {
+		const seite = render(Bestellwesen);
+		expect(gewaehlt()).toBe('Bestellungen');
+		await fireEvent.click(screen.getByRole('tab', { name: 'Bestellhistorie' }));
+		appState.bestellhistorie = { ...wahl };
+		seite.unmount();
+
+		render(Bestellwesen);
+		expect(gewaehlt()).toBe('Bestellhistorie');
+		expect(appState.bestellhistorie).toEqual(wahl);
+	});
+
+	it('lässt sie beim Klick auf den offenen Reiter, wie sie ist, und beginnt sie nach einem anderen vorn', async () => {
+		render(Bestellwesen);
+		await fireEvent.click(screen.getByRole('tab', { name: 'Bestellhistorie' }));
+		appState.bestellhistorie = { ...wahl };
+		await fireEvent.click(screen.getByRole('tab', { name: 'Bestellhistorie' }));
+		expect(appState.bestellhistorie).toEqual(wahl);
+
+		await fireEvent.click(screen.getByRole('tab', { name: 'Wareneingang' }));
+		await fireEvent.click(screen.getByRole('tab', { name: 'Bestellhistorie' }));
+		expect(gewaehlt()).toBe('Bestellhistorie');
+		expect(appState.bestellhistorie).toEqual({ topf: '', geoeffnet: null, stand: 0 });
 	});
 });
 

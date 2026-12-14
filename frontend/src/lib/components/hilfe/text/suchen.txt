@@ -19,7 +19,7 @@
 > Das Feld auf der ersten Seite findet Leser und Bücher, auch über ein Schlagwort.
 @ klick suchetheke
 1. Tipp ein Wort. Darunter erscheinen Leser und Bücher.
-2. Klick auf ein Buch: Die Buchakte öffnet sich. Ausgeliehen wird dabei nichts. Ein Klick auf einen Leser öffnet seine Akte.
+2. Klick auf ein Buch: Die Buchakte öffnet sich, der Pfeil oben links führt zurück. Ausgeliehen wird dabei nichts. Ein Klick auf einen Leser öffnet seine Akte.
 ## Im Medienkatalog suchen | Medienkatalog › Suche & Filter | view_books
 ~ Katalog, OPAC, Bücher finden, Regal, wo steht
 > Findet wie oben, dazu die Nummer auf dem Buch.
