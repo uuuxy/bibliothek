@@ -533,6 +533,62 @@ describe('Benutzerliste: nach einem Fehler neu laden', () => {
 	});
 });
 
+// Die Liste bleibt beim Neuladen stehen, sonst begänne die Seite nach jedem Löschen wieder oben. Wer
+// zwei Konten schnell nacheinander löscht, hat dann zwei Abrufe nebeneinander.
+describe('Benutzerliste: zwei Abrufe zugleich', () => {
+	const zweites = { ...KONTO, id: 'u2', vorname: 'Ole', nachname: 'Ohne' };
+
+	it.each([
+		['bringt die ältere Antwort ein gelöschtes Konto nicht zurück', antwort([zweites])],
+		['bleibt der Fehler des älteren ungesagt', antwort({}, false, 500)]
+	])('%s', async (_name, aeltere) => {
+		/** @type {((res: any) => void)[]} */
+		const abrufe = [];
+		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
+			adresse === '/api/benutzer' && !optionen
+				? new Promise((fertig) => abrufe.push(fertig))
+				: antwort({ message: 'Gelöscht' })
+		);
+		const screen = render(Konten);
+		await waitFor(() => expect(abrufe).toHaveLength(1));
+		abrufe[0](antwort([KONTO, zweites]));
+		const tabelle = await screen.findByRole('table');
+
+		for (const [i, name] of ['Kora Muster', 'Ole Ohne'].entries()) {
+			await fireEvent.click(await screen.findByRole('button', { name: `${name} löschen` }));
+			await fireEvent.click(
+				within(screen.getByRole('dialog')).getByRole('button', { name: 'Löschen' })
+			);
+			await waitFor(() => expect(abrufe).toHaveLength(i + 2));
+			expect(screen.getByRole('table')).toBe(tabelle);
+		}
+		abrufe[2](antwort([]));
+		expect(await screen.findByText('Keine Benutzer gefunden')).toBeTruthy();
+		abrufe[1](aeltere);
+		await new Promise((r) => setTimeout(r));
+		expect(screen.queryByText('Ole Ohne')).toBeNull();
+		expect(screen.queryByText('Der Server meldet einen Fehler.')).toBeNull();
+	});
+
+	it('sagt nicht „Keine Benutzer gefunden“, solange der jüngere noch lädt', async () => {
+		/** @type {((res: any) => void)[]} */
+		const abrufe = [];
+		vi.mocked(apiFetch).mockImplementation(async (adresse, optionen) =>
+			adresse === '/api/benutzer' && !optionen
+				? new Promise((fertig) => abrufe.push(fertig))
+				: antwort({ id: 'u2' })
+		);
+		const screen = render(Konten);
+		await legeAn(screen);
+		await waitFor(() => expect(abrufe).toHaveLength(2));
+		abrufe[0](antwort([]));
+		await new Promise((r) => setTimeout(r));
+		expect(screen.queryByText('Keine Benutzer gefunden')).toBeNull();
+		abrufe[1](antwort([zweites]));
+		expect(await screen.findByText('Ole Ohne')).toBeTruthy();
+	});
+});
+
 // Vor der Antwort weiß niemand, ob es Benutzer gibt.
 describe('Benutzerliste: solange sie lädt', () => {
 	it('steht auch im ersten Bild nicht „Keine Benutzer gefunden“ da', () => {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu } from './helpers.js';
+import { uiLogin, gehZu, seedSQL, uniqueSuffix } from './helpers.js';
 
 // In der Benutzerliste brachen „Bearbeiten" und „Löschen" untereinander um und die
 // Ausweisnummer hinter dem Bindestrich, sobald Name oder Adresse lang waren. Die festen Teile
@@ -34,4 +34,27 @@ test('Benutzerliste: Knöpfe nebeneinander, Ausweisnummer in einer Zeile', async
 	expect(befund.zeilen, 'die Liste ist leer, es wurde nichts gemessen').toBeGreaterThan(0);
 	expect(befund.gestapelt, 'Zeilen, in denen die Knöpfe untereinander stehen').toEqual([]);
 	expect(befund.nummerGebrochen, 'Zeilen, in denen die Ausweisnummer umbricht').toEqual([]);
+});
+
+// „Zugang beantragt“ ist der breiteste Status. Kommt ein langer Nachname dazu, gibt er nach, notfalls
+// mitten im Wort, und „Löschen“ bleibt im Fenster.
+test('Benutzerliste: ein langer Name schiebt die Knöpfe nicht hinaus', async ({ page }) => {
+	const email = `e2e-lang-${uniqueSuffix()}@example.invalid`;
+	seedSQL(`INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, zugang_beantragt_am)
+		VALUES ('Probe', 'Langername${'n'.repeat(20)}', '${email}', 'kollegium', false, now())`);
+	try {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await uiLogin(page);
+		await gehZu(page, '/berechtigungen');
+		const tabelle = page.getByRole('table', { name: 'Benutzerkonten' });
+		await expect(tabelle.getByRole('row').filter({ hasText: email })).toBeVisible();
+		expect(
+			await tabelle.evaluate(({ parentElement: rahmen }) =>
+				rahmen ? rahmen.scrollWidth - rahmen.clientWidth : NaN
+			),
+			'so viele Pixel ragt die Tabelle über ihren Rahmen'
+		).toBe(0);
+	} finally {
+		seedSQL(`DELETE FROM benutzer WHERE email = '${email}'`);
+	}
 });

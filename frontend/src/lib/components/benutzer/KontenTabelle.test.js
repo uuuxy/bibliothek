@@ -150,6 +150,117 @@ describe('KontenTabelle', () => {
 		expect(namen.some((n) => n.includes('Kora Muster'))).toBe(false);
 	});
 
+	describe('Ordnung nach einem Spaltenkopf', () => {
+		// In der Reihenfolge des Servers: nach dem Nachnamen. Öztürk steht im Deutschen vor Zander.
+		const liste = [
+			konto({ id: 'u1', vorname: 'Zoe', nachname: 'Adam', rolle: 'mitarbeiter', aktiv: false }),
+			konto({ id: 'u2', vorname: 'Ben', nachname: 'Öztürk', anmeldeverfahren: 'ldap' }),
+			konto({
+				id: 'u3',
+				vorname: 'Ida',
+				nachname: 'Vogt',
+				aktiv: false,
+				zugang_beantragt_am: '2026-08-26T10:00:00Z'
+			}),
+			konto({ id: 'u4', vorname: 'Ada', nachname: 'Zander', rolle: 'admin' }),
+			konto({ id: 'u5', vorname: 'Ole', nachname: 'Zander', anmeldeverfahren: 'ldap' })
+		];
+		const namen = (/** @type {ReturnType<typeof tabelle>} */ screen) =>
+			screen
+				.getAllByRole('row')
+				.slice(1)
+				.map((z) => z.querySelector('td')?.textContent?.trim());
+		const kopf = (/** @type {ReturnType<typeof tabelle>} */ screen, /** @type {RegExp} */ name) =>
+			screen.getByRole('button', { name });
+
+		it('zeigt am Kopf „Name“, dass die Liste nach dem Nachnamen steht, und dreht sie mit einem Klick', async () => {
+			const screen = tabelle(liste);
+			const spalte = /** @type {HTMLElement} */ (kopf(screen, /^Nach Name /).closest('th'));
+			expect(spalte.getAttribute('aria-sort')).toBe('ascending');
+			expect(namen(screen)).toEqual([
+				'Zoe Adam',
+				'Ben Öztürk',
+				'Ida Vogt',
+				'Ada Zander',
+				'Ole Zander'
+			]);
+
+			await fireEvent.click(kopf(screen, /^Nach Name /));
+			expect(spalte.getAttribute('aria-sort')).toBe('descending');
+			expect(namen(screen)).toEqual([
+				'Ole Zander',
+				'Ada Zander',
+				'Ida Vogt',
+				'Ben Öztürk',
+				'Zoe Adam'
+			]);
+		});
+
+		// Geordnet wird nach dem Wort in der Spalte. Wer dasselbe Wort trägt, steht auch nach dem
+		// Umdrehen in der Reihenfolge des Nachnamens, wie in der Leserdatei.
+		it.each([
+			[
+				'Anmeldung',
+				['Zoe Adam', 'Ida Vogt', 'Ada Zander', 'Ben Öztürk', 'Ole Zander'],
+				['Ben Öztürk', 'Ole Zander', 'Zoe Adam', 'Ida Vogt', 'Ada Zander']
+			],
+			[
+				'Rolle',
+				['Ada Zander', 'Ben Öztürk', 'Ida Vogt', 'Ole Zander', 'Zoe Adam'],
+				['Zoe Adam', 'Ben Öztürk', 'Ida Vogt', 'Ole Zander', 'Ada Zander']
+			],
+			[
+				'Status',
+				['Ben Öztürk', 'Ada Zander', 'Ole Zander', 'Zoe Adam', 'Ida Vogt'],
+				['Ida Vogt', 'Zoe Adam', 'Ben Öztürk', 'Ada Zander', 'Ole Zander']
+			]
+		])('ordnet nach „%s“, beim zweiten Klick umgekehrt', async (spalte, auf, ab) => {
+			const screen = tabelle(liste);
+			const knopf = new RegExp(`^Nach ${spalte} `);
+			await fireEvent.click(kopf(screen, knopf));
+			expect(namen(screen)).toEqual(auf);
+			await fireEvent.click(kopf(screen, knopf));
+			expect(namen(screen)).toEqual(ab);
+		});
+
+		it('behält die Ordnung, wenn die Liste neu geladen oder durchsucht wird', async () => {
+			const screen = tabelle(liste);
+			await fireEvent.click(kopf(screen, /^Nach Status /));
+			await screen.rerender({ konten: liste.slice(1), suchtext: 'zander' });
+			expect(namen(screen)).toEqual(['Ada Zander', 'Ole Zander']);
+			await screen.rerender({ suchtext: '' });
+			expect(namen(screen)).toEqual(['Ben Öztürk', 'Ada Zander', 'Ole Zander', 'Ida Vogt']);
+		});
+	});
+
+	describe('fällt ein Konto weg', () => {
+		const eins = konto();
+		const zwei = konto({ id: 'u2', vorname: 'Ole', nachname: 'Ohne' });
+
+		it('bleibt jede andere Zeile die Zeile ihres Kontos', async () => {
+			const screen = tabelle([eins, zwei]);
+			const ole = screen.getByRole('button', { name: 'Ole Ohne bearbeiten' });
+			await screen.rerender({ konten: [zwei] });
+			expect(screen.getByRole('button', { name: 'Ole Ohne bearbeiten' })).toBe(ole);
+		});
+
+		// Nicht auf die nächste Zeile: Dort stünde er auf „Löschen“ eines anderen Kontos.
+		it('rückt der Fokus einer gelöschten Zeile auf den Anfang des Inhalts', async () => {
+			const anfang = document.createElement('main');
+			anfang.id = 'hauptinhalt';
+			anfang.tabIndex = -1;
+			document.body.append(anfang);
+			try {
+				const screen = tabelle([eins, zwei]);
+				screen.getByRole('button', { name: 'Kora Muster löschen' }).focus();
+				await screen.rerender({ konten: [zwei] });
+				expect(document.activeElement).toBe(anfang);
+			} finally {
+				anfang.remove();
+			}
+		});
+	});
+
 	it('sagt ohne Sinnbild, dass niemand gefunden wurde', () => {
 		const screen = tabelle([]);
 		expect(screen.container.textContent?.trim()).toBe('Keine Benutzer gefunden');
