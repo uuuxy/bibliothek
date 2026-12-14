@@ -46,6 +46,12 @@
 	const auswahl = erzeugeAuswahl();
 	$effect(() => auswahl.angleichen(sichtLaedt ? [] : titelListe));
 
+	/** Eine andere Suche oder Sicht beginnt mit den ersten fünfzig, und markiert ist nichts. */
+	function beginneVorn() {
+		auswahl.leeren();
+		appState.titelGezeigt = 50;
+	}
+
 	// Ein Kästchen wählt, womit danach etwas geschieht (M3, Lists: „Selection lets users choose
 	// specific items to act on“). Ohne Aktion für markierte Titel gibt es keins.
 	const waehlbar = $derived(Boolean(onDelete || onAssignClass));
@@ -82,7 +88,7 @@
 	<BestandstabelleLeiste
 		titelAnzahl={titelListe.length}
 		{sichtLaedt}
-		onsuche={auswahl.leeren}
+		onfilter={beginneVorn}
 		{onCreateNew}
 		{onRetryCovers}
 	/>

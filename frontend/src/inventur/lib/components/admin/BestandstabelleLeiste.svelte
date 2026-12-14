@@ -10,12 +10,12 @@
 	 * @type {{
 	 *   titelAnzahl: number,
 	 *   sichtLaedt?: boolean,
-	 *   onsuche?: () => void,
+	 *   onfilter?: () => void,
 	 *   onCreateNew?: () => void,
 	 *   onRetryCovers?: () => void
 	 * }}
 	 */
-	let { titelAnzahl, sichtLaedt = false, onsuche, onCreateNew, onRetryCovers } = $props();
+	let { titelAnzahl, sichtLaedt = false, onfilter, onCreateNew, onRetryCovers } = $props();
 </script>
 
 <div class="flex flex-col gap-4 border-b border-outline-variant py-4">
@@ -24,7 +24,7 @@
 		autofokus
 		id="titelverwaltung-suchfeld"
 		bind:wert={appState.searchQuery}
-		oninput={onsuche}
+		oninput={onfilter}
 		platzhalter="Titel, Autor oder ISBN eingeben …"
 		etikett="Titel durchsuchen"
 	/>
@@ -45,7 +45,10 @@
 				{ wert: 'ohne', text: 'Ohne Exemplare' }
 			]}
 			wert={appState.bestandsAnsicht}
-			onwahl={(wert) => (appState.bestandsAnsicht = wert === 'ohne' ? 'ohne' : 'mit')}
+			onwahl={(wert) => {
+				appState.bestandsAnsicht = wert === 'ohne' ? 'ohne' : 'mit';
+				onfilter?.();
+			}}
 		/>
 		<!-- Anlegen steht vorn bei der Liste wie in Leserdatei, Klassensätzen und Benutzern (M3,
 		     Spacing: „buttons should be close to the content they're affecting“). -->

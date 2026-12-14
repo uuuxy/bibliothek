@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import Bestandstabelle from './Bestandstabelle.svelte';
-import { appState, beginneKatalogVorn } from '$lib/store.svelte.js';
+import { appState, beginneKatalogVorn, vergissGesuchtes } from '$lib/store.svelte.js';
 
 // Die Auswahl für Massenaktionen darf nur enthalten, was in der Liste steht
 // (Rasterdurchgang 06.09.2026).
@@ -154,6 +154,30 @@ describe('Bestandstabelle: Auswahlleiste', () => {
 		expect(/** @type {HTMLInputElement} */ (getByLabelText('Alle Bücher auswählen')).checked).toBe(
 			false
 		);
+	});
+});
+
+// Wie im Katalog: „Weitere Bücher laden“ gilt der Liste, in der es jemand gedrückt hat.
+describe('Bestandstabelle: Zahl der gezeigten Titel', () => {
+	afterEach(() => {
+		beginneKatalogVorn();
+		vergissGesuchtes();
+	});
+
+	it('zeigt nach einer neuen Suche und in der anderen Sicht wieder die ersten fünfzig', async () => {
+		const viele = Array.from({ length: 120 }, (_, i) => buch(String(i), `Band ${i}`));
+		const { container, getByRole, getByLabelText } = zeige(viele);
+		const weitere = () => fireEvent.click(getByRole('button', { name: /^Weitere Bücher laden/ }));
+		const zahl = () => container.querySelectorAll('tbody tr').length;
+
+		await weitere();
+		expect(zahl()).toBe(100);
+		await fireEvent.input(getByLabelText('Titel durchsuchen'), { target: { value: 'Band' } });
+		expect(zahl(), 'neue Suche').toBe(50);
+
+		await weitere();
+		await fireEvent.click(getByRole('button', { name: 'Ohne Exemplare' }));
+		expect(zahl(), 'andere Sicht').toBe(50);
 	});
 });
 

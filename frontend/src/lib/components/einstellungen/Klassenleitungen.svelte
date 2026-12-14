@@ -17,16 +17,22 @@
 	// Zuordnung derselben Klasse, und die wäre gerade nicht zu sehen.
 	let ladeFehler = $state(false);
 
+	// Was dasteht, bleibt beim Nachladen stehen, sonst spränge die Seite nach oben. Von zwei Abrufen
+	// nebeneinander gilt der jüngere.
+	let ladeNr = 0;
 	async function fetchMapping() {
-		zuordnungLaedt = true;
+		const nr = ++ladeNr;
+		zuordnungLaedt = !mappingRows.length;
 		try {
-			mappingRows = (await apiGet('/api/klassen-mapping')) || [];
+			const zeilen = (await apiGet('/api/klassen-mapping')) || [];
+			if (nr !== ladeNr) return;
+			mappingRows = zeilen;
 			ladeFehler = false;
 		} catch {
 			// Scheitert nur das Neuladen, bleibt die Liste von vorhin stehen; den Grund meldet apiGet.
-			ladeFehler = mappingRows.length === 0;
+			if (nr === ladeNr) ladeFehler = mappingRows.length === 0;
 		} finally {
-			zuordnungLaedt = false;
+			if (nr === ladeNr) zuordnungLaedt = false;
 		}
 	}
 
@@ -93,7 +99,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each mappingRows as row, _i (_i)}
+				{#each mappingRows as row (row.klasse)}
 					<tr>
 						<td class="text-body-medium-emphasized">{row.klasse}</td>
 						<td>{row.lehrer_email}</td>

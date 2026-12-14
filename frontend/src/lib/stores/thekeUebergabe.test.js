@@ -192,7 +192,7 @@ describe('Theken-Übergabe', () => {
 	});
 
 	// Den Bogen, der im Druck-Center liegen blieb, druckte sonst das nächste Konto noch einmal.
-	it('Abmelden leert auch Etikettenbogen, Titelwahl im Druck-Center und die Suche der Bestellung', async () => {
+	it('Abmelden leert auch Etikettenbogen, Titelwahl im Druck-Center, Suche und Barcode-Wahl der Bestellung', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(async () => Response.json([{ id: 'e1', barcode_id: 'B-1' }]))
@@ -201,13 +201,15 @@ describe('Theken-Übergabe', () => {
 		druckWarteschlange.copies = [{ barcode_id: 'B-2', titel: 'Woyzeck' }];
 		bestellStore.searchQuery = 'Faust';
 		bestellStore.searchResults = [{ titel: 'Faust' }];
+		bestellStore.attachBarcodes = true;
 		const steht = () => ({
 			auftrag: druckWarteschlange.copies?.length ?? 0,
 			titel: etikettenStore.gewaehlterTitel?.id ?? null,
 			exemplare: etikettenStore.vorhandeneExemplare.length,
 			suche: etikettenStore.suche,
 			bestellsuche: bestellStore.searchQuery,
-			treffer: bestellStore.searchResults.length
+			treffer: bestellStore.searchResults.length,
+			barcodes: bestellStore.attachBarcodes
 		});
 
 		const vorher = steht();
@@ -217,7 +219,8 @@ describe('Theken-Übergabe', () => {
 			exemplare: 1,
 			suche: 'Faust',
 			bestellsuche: 'Faust',
-			treffer: 1
+			treffer: 1,
+			barcodes: true
 		});
 		leerlaufSperre.thekeLeeren();
 		expect(steht(), 'hinter dem Wächter arbeitet dieselbe Person weiter').toEqual(vorher);
@@ -228,7 +231,8 @@ describe('Theken-Übergabe', () => {
 			exemplare: 0,
 			suche: '',
 			bestellsuche: '',
-			treffer: 0
+			treffer: 0,
+			barcodes: false
 		});
 		expect(etikettenStore.bogen).toEqual([]);
 	});

@@ -64,6 +64,32 @@ describe('Statistik-Detailseite', () => {
 		expect(zurueck.getByLabelText('Titel oder Autor suchen')).toHaveProperty('value', 'Paterson');
 	});
 
+	// Wer in der Buchakte den letzten Titel eines Fachs löscht oder umträgt, kommt auf eine Liste
+	// ohne dieses Fach zurück: Das Feld zeigte „Bitte wählen“, und die Liste blieb leer.
+	it('hebt einen Filter auf, den die neue Liste nicht mehr kennt', async () => {
+		const titel = RENNER.map((t) => ({ ...t, fachbereich: 'Deutsch', systematik: 'Kri' }));
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ popular_titles: titel }) })
+		);
+		Object.assign(appState.rennerFilter, { fach: 'Musik', systematik: 'Kri' });
+		const screen = render(StatistikDetail);
+		expect(await screen.findByText('Momo')).toBeTruthy();
+		expect(appState.rennerFilter).toMatchObject({ fach: 'alle', systematik: 'Kri' });
+	});
+
+	it('behält den Filter, wenn die Liste nicht kam', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => ({ popular_titles: [], nicht_gelesen: ['renner'] })
+			})
+		);
+		appState.rennerFilter.fach = 'Musik';
+		const screen = render(StatistikDetail);
+		await screen.findByText('Statistik nicht geladen');
+		expect(appState.rennerFilter.fach).toBe('Musik');
+	});
+
 	it('nennt je Titel Zahl und Autor', async () => {
 		const screen = render(StatistikDetail);
 		expect(await screen.findByText('Brücke nach Terabithia')).toBeTruthy();
