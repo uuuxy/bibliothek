@@ -44,7 +44,7 @@ if (los('ohnenetz')) {
 	pruefe('Band', (await band(p).innerText()).replace(/\s+/g, ' '), /Keine Verbindung\. Scannen geht weiter, die Buchungen folgen von selbst\./);
 	await s.stand(1, band(p), 'Das steht oben');
 	await s.stand(2, feld(p), 'Ausweis scannen', 'unten', { alt: true });
-	await tippe(p, leser.mia); pruefe('Ausweis', await meldung(p, 'gemerkt').innerText(), /Ohne Netz gemerkt: Ausweis „S-10001"\. Die folgenden Bücher werden ihm zugeordnet\./); pruefe('keine Akte', await akte(p), '');
+	await tippe(p, leser.mia); pruefe('Ausweis', await meldung(p, 'gemerkt').innerText(), /Ohne Netz gemerkt: Ausweis „S-10001“\. Die folgenden Bücher werden ihm zugeordnet\./); pruefe('keine Akte', await akte(p), '');
 	await s.stand(2, meldung(p, 'gemerkt'), 'Das steht dann da', 'oben');
 	await still(p); await s.stand(3, feld(p), 'Buch scannen');
 	await tippe(p, 'B-40007'); pruefe('Buch', await meldung(p, 'gespeichert').innerText(), /Offline: Aktion für „B-40007“ gespeichert/); pruefe('Band', (await band(p).innerText()).replace(/\s+/g, ' '), /1 Vorgang nur auf diesem Rechner, noch nicht im System\. Sobald die Verbindung zurück ist, geschieht das von selbst\. Vorher bitte sichern\./);

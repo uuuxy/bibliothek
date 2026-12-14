@@ -11,7 +11,7 @@ if (los('ausleihen')) {
 	await s.stand(2, feld(p), 'Buch scannen');
 	await scan(p, 'B-40007');
 	pruefe('Buch bei', bei('B-40007'), 'Mia');
-	pruefe('Meldung', await meldung(p, 'ausgeliehen').innerText(), /„Der Wald im Winter" ausgeliehen an Mia/);
+	pruefe('Meldung', await meldung(p, 'ausgeliehen').innerText(), /„Der Wald im Winter“ ausgeliehen an Mia/);
 	await s.stand(2, meldung(p, 'ausgeliehen'), 'Das steht dann da', 'oben');
 	await still(p);
 	await s.stand(3, feld(p), 'Nächsten Ausweis scannen');
@@ -30,7 +30,7 @@ if (los('zuruecknehmen')) {
 	await s.stand(1, feld(p), 'Buch scannen');
 	await scan(p, 'B-40007');
 	pruefe('Buch', bei('B-40007'), 'frei');
-	pruefe('Meldung', await meldung(p, 'zurückgegeben').innerText(), /„Der Wald im Winter" erfolgreich zurückgegeben/);
+	pruefe('Meldung', await meldung(p, 'zurückgegeben').innerText(), /„Der Wald im Winter“ erfolgreich zurückgegeben/);
 	pruefe('Akte geht auf', await akte(p), 'Mia Sommer');
 	await s.stand(2, meldung(p, 'zurückgegeben'), 'Das steht dann da', 'oben');
 	await still(p);

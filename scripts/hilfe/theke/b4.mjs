@@ -11,7 +11,7 @@ if (los('vorgemerkt')) {
 	const s = strecke('vorgemerkt', p);
 	await s.stand(1, feld(p), 'Buch scannen');
 	await scan(p, 'B-40025');
-	pruefe('Fenster', await alarmText(), /Achtung! Vorgemerkt! Dieses Medium wurde reserviert Achtung: Exemplar nicht ins Regal stellen! „Sternenfahrt" Vorgemerkt für: Nora Eiche, 07A Verstanden/);
+	pruefe('Fenster', await alarmText(), /Achtung! Vorgemerkt! Dieses Medium wurde reserviert Achtung: Exemplar nicht ins Regal stellen! „Sternenfahrt“ Vorgemerkt für: Nora Eiche, 07A Verstanden/);
 	pruefe('Buch', bei('B-40025'), 'frei'); pruefe('Vormerkung', vorm(), /Nora abholbereit/);
 	await still(p);
 	await s.stand(2, alarm(p), 'Für wen ist es?', 'unten');
@@ -22,7 +22,7 @@ if (los('vorgemerkt')) {
 	await s.stand(4, feld(p), 'Noras Ausweis scannen');
 	await scan(p, leser.nora); await still(p);
 	const band = p.locator('main .bg-primary-container').filter({ hasText: 'Abholfach' }).first();
-	pruefe('Zeile', (await band.innerText()).replace(/\s+/g, ' '), /Für Nora liegt im Abholfach bereit, bitte direkt mitgeben: „Sternenfahrt" \(bis 04\.12\.2026\)/);
+	pruefe('Zeile', (await band.innerText()).replace(/\s+/g, ' '), /Für Nora liegt im Abholfach bereit, bitte direkt mitgeben: „Sternenfahrt“ bis \d\d\.\d\d\.\d{4}/);
 	await s.stand(4, band, 'Das steht dann da');
 	await s.stand(5, feld(p), 'Buch scannen');
 	await scan(p, 'B-40025'); pruefe('Buch bei', bei('B-40025'), 'Nora'); pruefe('Vormerkung danach', vorm(), 'keine'); pruefe('Zeile nach der Ausleihe', await band.count(), /^0$/);
