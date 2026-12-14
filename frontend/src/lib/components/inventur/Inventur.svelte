@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { slide } from 'svelte/transition';
+	import { beginntOben } from '../../actions/beginntOben.js';
 	import { standardAccelerate, standardDecelerate } from '../../utils/bewegung.js';
 	import { useInventur } from './useInventur.svelte.js';
 	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
@@ -16,10 +17,12 @@
 	import ScanRueckmeldung from './ScanRueckmeldung.svelte';
 	import InventurLaufAktionen from './InventurLaufAktionen.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
+	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 	import Icon from '../ui/Icon.svelte';
 	import { formatZahl } from '../../utils/format.js';
 
 	const ablauf = useInventur();
+	rollstandBehalten(() => ablauf.status !== 'idle' || ablauf.fehlbestand.length > 0);
 
 	// Der Menüpunkt hängt an inventory_scan. Starten, Abschließen, Verwerfen und die früheren Läufe
 	// verlangen manage_inventory (internal/api/routen_theke.go); ohne das Recht bleibt das Scannen.
@@ -27,9 +30,8 @@
 	// Was fehlt, endgültig aus dem Katalog zu nehmen lässt sich nicht zurücknehmen: ein eigenes Recht.
 	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_losses'));
 
-	// $state, nicht `let`: Das Feld wird per bind:this gefüllt und unten in einem $effect
-	// gelesen. Es entsteht erst, wenn die Inventur läuft; ohne $state liefe der Effekt nur
-	// einmal davor, das Feld bliebe ohne Fokus, und jeder Scan ginge ins Leere.
+	// $state, weil der $effect unten auf das Feld wartet: Es entsteht erst, wenn die Inventur läuft,
+	// und ohne Fokus ginge jeder Scan ins Leere.
 	let barcodeInputEl = $state();
 
 	// Ein gefundenes Buch, auf das jemand wartet, gehört ins Abholfach (wie nach dem Wareneingang).
@@ -62,19 +64,20 @@
 </script>
 
 <Seitenrahmen>
-	<!-- Steht GANZ OBEN und ueberlebt das Zuruecksetzen: Der Bericht ist das Ergebnis der
-	     Arbeit, nicht eine Randnotiz. Vorher endete eine Inventur mit einer Zahl im Toast,
-	     die drei Sekunden spaeter weg war. -->
+	<!-- Der Bericht steht oben und überlebt das Zurücksetzen. Wer ihn aus der Liste der früheren
+	     Inventuren öffnet, steht unter ihm; deshalb rollt die Seite jedes Mal nach oben. -->
 	{#if ablauf.fehlbestand.length > 0}
-		<FehlbestandBericht
-			eintraege={ablauf.fehlbestand}
-			etikett={ablauf.fehlbestandBezeichnung}
-			onSchliessen={ablauf.fehlbestandSchliessen}
-			onGefunden={async (id) => {
-				void nenneAbholfach(await ablauf.fehlbestandGefunden(id));
-			}}
-			onEndgueltigLoeschen={darfLoeschen ? ablauf.fehlbestandEndgueltigLoeschen : undefined}
-		/>
+		<div use:beginntOben={ablauf.fehlbestandNr}>
+			<FehlbestandBericht
+				eintraege={ablauf.fehlbestand}
+				etikett={ablauf.fehlbestandBezeichnung}
+				onSchliessen={ablauf.fehlbestandSchliessen}
+				onGefunden={async (id) => {
+					void nenneAbholfach(await ablauf.fehlbestandGefunden(id));
+				}}
+				onEndgueltigLoeschen={darfLoeschen ? ablauf.fehlbestandEndgueltigLoeschen : undefined}
+			/>
+		</div>
 	{/if}
 
 	{#if ablauf.status === 'idle'}
@@ -97,8 +100,7 @@
 			/>
 		{/if}
 		{#if ablauf.fehler}
-			<!-- role="alert": Die Meldung erscheint nach einem Klick, ohne dass der Fokus hierher
-			     wandert. -->
+			<!-- role="alert": Die Meldung erscheint, ohne dass der Fokus hierher wandert. -->
 			<div
 				role="alert"
 				class="w-full max-w-lg mx-auto p-3 bg-warning-container rounded-lg text-sm text-on-warning-container"
@@ -147,9 +149,8 @@
 				</div>
 			</div>
 
-			<!-- Dieselbe 48-px-Suchpille wie die Ausleihe-Omnibox: Werkzeug der Seite, kein
-			     Datenfeld in einer Leiste. Das Feld bleibt während einer Anfrage bedienbar: Der
-			     nächste Scan wird eingereiht (useInventur), gesperrt ginge er verloren. -->
+			<!-- Das Feld bleibt während einer Anfrage bedienbar: Der nächste Scan wird eingereiht
+			     (useInventur), gesperrt ginge er verloren. -->
 			<form
 				onsubmit={(e) => {
 					e.preventDefault();

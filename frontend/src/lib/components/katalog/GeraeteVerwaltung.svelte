@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import { beginntOben } from '../../actions/beginntOben.js';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { erzeugeGeraeteListe } from './geraeteListe.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
@@ -9,6 +10,7 @@
 	import { anzahlText } from '../../utils/format.js';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
+	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -34,6 +36,9 @@
 	/** @type {any} */
 	let formular = $state(leeresGeraetFormular());
 	let speichert = $state(false);
+
+	// Die Maske steht über der Liste: Wer unten ein Gerät bearbeitet, sähe sie sonst nicht.
+	rollstandBehalten(() => formularOffen);
 
 	onMount(geraete.lade);
 
@@ -102,7 +107,7 @@
 	</div>
 
 	{#if formularOffen}
-		<div class="rounded-xl border border-outline-variant p-4">
+		<div use:beginntOben={bearbeiteId} class="rounded-xl border border-outline-variant p-4">
 			<GeraetFelder bind:formular barcodeFest={bearbeiteId != null} />
 			<div class="mt-4 flex justify-end gap-2">
 				<Button variant="secondary" onclick={schliesseFormular}>Abbrechen</Button>

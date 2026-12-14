@@ -5,10 +5,8 @@ import { useInventurlauf } from './useInventurlauf.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
 import { useInventurAbschluss } from './useInventurAbschluss.svelte.js';
 
-/**
- * Hook für die Inventur. Der Fortschritt hängt an einer session_id (inventur_sessions); mehrere
- * Inventuren laufen parallel, ohne sich zu überschreiben.
- */
+/** Hook für die Inventur. Der Fortschritt hängt an einer session_id (inventur_sessions); mehrere
+ * Inventuren laufen parallel, ohne sich zu überschreiben. */
 export function useInventur() {
 	let letzterScan = $state(/** @type {any} */ (null));
 	let barcodeEingabe = $state('');
@@ -111,6 +109,9 @@ export function useInventur() {
 		},
 		get fehlbestandBezeichnung() {
 			return fb.fehlbestandBezeichnung;
+		},
+		get fehlbestandNr() {
+			return fb.fehlbestandNr;
 		},
 		fehlbestandSchliessen: fb.fehlbestandSchliessen,
 		fehlbestandGefunden: fb.fehlbestandGefunden,

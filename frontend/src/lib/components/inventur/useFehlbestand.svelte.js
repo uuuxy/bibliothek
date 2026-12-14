@@ -15,6 +15,8 @@ export function useFehlbestand() {
 	let fehlbestandBezeichnung = $state('');
 	// Der Lauf, zu dem der Bericht gehört: Wird er gelöscht, schließt sich der Bericht.
 	let fehlbestandLauf = '';
+	// Zählt jedes Zeigen: Danach rollt die Seite zum Bericht (Inventur.svelte).
+	let fehlbestandNr = $state(0);
 	let ladeFruehereLaeuft = $state(false);
 
 	/** Setzt den Bericht neu — Aufrufer ist der Session-Abschluss.
@@ -23,6 +25,7 @@ export function useFehlbestand() {
 		fehlbestand = liste;
 		fehlbestandBezeichnung = label;
 		fehlbestandLauf = laufId;
+		fehlbestandNr++;
 	}
 
 	function fehlbestandSchliessen() {
@@ -140,6 +143,9 @@ export function useFehlbestand() {
 		},
 		get fehlbestandBezeichnung() {
 			return fehlbestandBezeichnung;
+		},
+		get fehlbestandNr() {
+			return fehlbestandNr;
 		},
 		setzeFehlbestand,
 		fehlbestandSchliessen,
