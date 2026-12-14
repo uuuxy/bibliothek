@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { erzeugePlaner } from './lmfplanPlaner.svelte.js';
 import { apiFetch } from '../../apiFetch.js';
+import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
 import { serverAntwort } from '../../serverAntwort.js';
 
 // Der LMF-Plan meldet seine Änderungen über die SSE-Leitung (MeldeLMFPlanAenderung in
@@ -108,11 +109,14 @@ describe('LMF-Planer: Speichern auf einem überholten Stand', () => {
 	};
 	/** @type {any} */
 	let gesendet;
+	/** @type {any} */
+	let amServer;
 	beforeEach(() => {
 		gesendet = null;
+		amServer = MIT_PLAN;
 		vi.mocked(apiFetch).mockReset();
 		vi.mocked(apiFetch).mockImplementation(async (/** @type {any} */ url, /** @type {any} */ o) => {
-			if (o?.method !== 'PUT') return ok(MIT_PLAN);
+			if (o?.method !== 'PUT') return ok(amServer);
 			gesendet = JSON.parse(o.body);
 			if (gesendet.vorschau) return ok({ zeilen: [], ausfaelle: [] });
 			return serverAntwort(409, {
@@ -143,6 +147,24 @@ describe('LMF-Planer: Speichern auf einem überholten Stand', () => {
 		await planer.lade();
 		await planer.veroeffentlichen();
 		expect(planer.zustand.fremdeAenderung, 'kein Hinweis auf den anderen Platz').toBe(true);
+	});
+
+	// Solange die Frage „Plan veröffentlichen?“ offen ist, lädt der Planer auf ein Signal still nach. Hat
+	// der andere Platz den Entwurf verworfen, steht dann ein Vorschlag da, den niemand geprüft hat.
+	it('Veröffentlichen schickt den Entwurf von vor der Frage', async () => {
+		const planer = erzeugePlaner();
+		await planer.lade();
+		vi.mocked(bestaetigen).mockImplementationOnce(async () => {
+			amServer = STAND;
+			planer.fremdesSignal();
+			await vi.waitFor(() => expect(planer.zustand.stand?.plan).toBeNull());
+			return true;
+		});
+
+		await planer.veroeffentlichen();
+
+		expect(gesendet?.aktualisiert_am).toBe(MIT_PLAN.plan.aktualisiert_am);
+		expect(planer.zustand.fremdeAenderung, 'der neue Stand steht schon da').toBe(false);
 	});
 
 	it('ohne Plan geht ein leerer Stempel mit', async () => {
