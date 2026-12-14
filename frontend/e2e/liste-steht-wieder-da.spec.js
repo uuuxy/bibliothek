@@ -38,6 +38,8 @@ test.afterEach(() => {
 		DELETE FROM bestellungen_verlauf WHERE lieferant_name LIKE 'Zz${s} %';
 		DELETE FROM buecher_titel WHERE titel LIKE 'Zz${s} %';
 		DELETE FROM leser WHERE nachname LIKE 'Zz${s} %';
+		DELETE FROM geraete WHERE modellname LIKE 'Zz${s} %';
+		DELETE FROM inventur_sessions WHERE scope_signatur = 'Zz${s}';
 	`);
 });
 
@@ -180,4 +182,48 @@ test('Statistik: beliebteste Titel', async ({ page }) => {
 		knopf(page, 'Zurück zu den beliebtesten Titeln').click()
 	);
 	await expect(feld).toHaveValue(`Zz${s}`);
+});
+
+// Maske und Bericht stehen über der Liste, aus der sie aufgehen. Der Browser hält beim Einfügen fest,
+// was gerade im Bild ist: Ohne den Sprung nach oben sähe der Klick aus, als täte er nichts.
+test('Geräte: Maske eines Geräts', async ({ page }) => {
+	seedSQL(`INSERT INTO geraete (modellname, barcode_id)
+		SELECT 'Zz${s} ' || to_char(n, 'FM00'), 'G-${s}-' || n FROM generate_series(1, ${ANZAHL}) n;`);
+	await uiLogin(page);
+	await gehZu(page, '/medienkatalog');
+	await page.getByRole('tab', { name: /^Geräte/ }).click();
+	const modell = page.getByRole('textbox', { name: /^Modellname/ });
+	await stehtWiederDa(page, knopf(page, `${NAME} bearbeiten`), async () => {
+		await expect(modell).toHaveValue(NAME);
+		await expect(modell).toBeInViewport();
+		await knopf(page, `Zz${s} 54 bearbeiten`).click();
+		await expect(modell).toHaveValue(`Zz${s} 54`);
+		await expect(modell).toBeInViewport();
+		await knopf(page, 'Abbrechen').click();
+	});
+});
+
+test('Inventur: Fehlbestand einer früheren Inventur', async ({ page }) => {
+	seedSQL(`WITH lauf AS (
+			INSERT INTO inventur_sessions
+				(scope_type, scope_signatur, scope_label, abgeschlossen_am, erfasst_gemeldet, verloren_gemeldet)
+			SELECT 'signature', 'Zz${s}', 'Zz${s} ' || to_char(n, 'FM00'), now() - n * interval '1 second', 1, 1
+			FROM generate_series(1, 20) n RETURNING id, scope_label
+		)
+		INSERT INTO inventur_verluste (session_id, barcode_id, titel)
+		SELECT id, 'B-${s}', 'Fehlt in ' || scope_label FROM lauf;`);
+	await uiLogin(page);
+	await gehZu(page, '/inventur');
+	await page.getByRole('button', { name: /^Mehr laden/ }).click();
+	const zeigen = page.getByRole('button', { name: 'Fehlbestand', exact: true });
+	await expect(zeigen).toHaveCount(20);
+	const bericht = page.getByRole('heading', { name: /^Fehlbestand · / });
+	await stehtWiederDa(page, zeigen.nth(17), async () => {
+		await expect(bericht).toHaveText(`Fehlbestand · Zz${s} 18`);
+		await expect(bericht).toBeInViewport();
+		await zeigen.nth(16).click();
+		await expect(bericht).toHaveText(`Fehlbestand · Zz${s} 17`);
+		await expect(bericht).toBeInViewport();
+		await knopf(page, 'Fehlbestandsbericht schließen').click();
+	});
 });
