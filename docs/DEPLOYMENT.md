@@ -651,7 +651,7 @@ Release-Notiz, immer, auch bei einer Minor-Version.
 
 ```bash
 TAG=v1.2.3
-git tag -a "$TAG" -m "$TAG" && git push origin "$TAG"
+git tag -a "$TAG" -m "$TAG — drei Stichworte" -m "$(cat notiz.md)" && git push origin "$TAG"
 ```
 
 Nur das Muster `v<major>.<minor>.<patch>` (mit führendem „v") löst beides aus — derselbe
@@ -688,11 +688,10 @@ Wiedervorlage. Nachstellen lässt sich das Gate an jedem Commit:
 GITHUB_REPOSITORY=uuuxy/bibliothek GITHUB_SHA="$(git rev-parse origin/main)" ./scripts/tag-gate.sh
 ```
 
-Der Workflow legt die Notes als Docker-Zeile plus
-Commit-Liste an; der Abschnitt „Worum es in diesem Stand geht" wird danach von Hand
-davor gesetzt (`gh release edit vX.Y.Z --notes-file …`). Für die Tag-Annotation lohnt
-ein sprechender Text (`-m "vX.Y.Z — drei Stichworte"`), er ist die einzige Beschreibung
-in `git tag -n`.
+Die Notiz sagt den Leuten, die mit dem Programm arbeiten, was neu ist. Der Workflow setzt sie
+unter „Worum es in diesem Stand geht" an den Anfang der Release-Seite, vor die Docker-Zeile und
+die Commit-Liste; die erste Zeile der Marke steht nur in `git tag -n`. Zwischenüberschriften in
+der Notiz fett schreiben: Eine Zeile, die mit `#` beginnt, lässt git beim Anlegen der Marke weg.
 
 **Deploy-Weg bleibt `update.sh` mit lokalem Build** (am Schulserver das Release-Tag, am
 Testserver `git pull`); die ghcr-Images sind
