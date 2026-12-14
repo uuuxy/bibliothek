@@ -40,9 +40,11 @@ func pruefeBestellsumme(ctx context.Context, tx pgx.Tx, bestellungID string) err
 // und die Zahl der geänderten Exemplare; pgx.ErrNoRows, wenn die Position nicht zu dieser
 // Bestellung gehört.
 //
-// Ein Titel steht in einer Bestellung einmal, weil der Warenkorb gleiche Titel zusammenfasst;
-// titel_id trifft deshalb genau die Exemplare dieser Position. Ohne Titel (ON DELETE SET NULL)
-// gibt es keine Exemplare mehr, und nur Position und Summe ändern sich.
+// Ein Titel steht in einer Bestellung einmal (service.ErrTitelDoppelt); titel_id trifft deshalb
+// genau die Exemplare dieser Position. Nur wer zwei zusammen bestellte Titel später zusammenführt,
+// hat ihn zweimal: Dann gilt der Preis für die Exemplare beider Positionen, es ist dasselbe Buch
+// auf derselben Rechnung. Ohne Titel (ON DELETE SET NULL) gibt es keine Exemplare mehr, und nur
+// Position und Summe ändern sich.
 func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, positionID string, preis betrag.Cent) (titel string, alt betrag.Cent, exemplare int64, err error) {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
@@ -50,11 +52,14 @@ func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, posi
 	}
 	defer db.Verwerfe(ctx, tx)
 
+	// Gesperrt wird auch die Bestellung: Ändert ein anderer Platz zugleich eine andere Position,
+	// rechnet der zweite die Summe mit dem Preis des ersten.
 	var titelID *string
 	if err := tx.QueryRow(ctx, `
-		SELECT titel_name, einzelpreis, titel_id::text FROM bestellungen_positionen
-		WHERE id = $1 AND bestellung_id = $2
-		FOR UPDATE`, positionID, bestellungID).Scan(&titel, &alt, &titelID); err != nil {
+		SELECT p.titel_name, p.einzelpreis, p.titel_id::text
+		FROM bestellungen_verlauf b JOIN bestellungen_positionen p ON p.bestellung_id = b.id
+		WHERE p.id = $1 AND b.id = $2
+		FOR UPDATE OF b, p`, positionID, bestellungID).Scan(&titel, &alt, &titelID); err != nil {
 		return "", 0, 0, err
 	}
 	tag, err := tx.Exec(ctx, `UPDATE bestellungen_positionen SET einzelpreis = $2 WHERE id = $1`, positionID, preis)
