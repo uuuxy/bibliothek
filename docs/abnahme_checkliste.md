@@ -159,8 +159,8 @@ Kollegium“ grün. Eine Lehrkraft mit Schulpostfach, die **kein** Konto hat.
 2. [ ] System → Benutzer & Rechte: Über der Tabelle steht „1 Zugangsanfrage aus der
        Selbstanmeldung wartet auf Freischaltung: <Name>“; die Zeile trägt „Zugang beantragt“
        (nicht „Inaktiv“), als Rolle steht dort „Kollegium“ — das ist der Grundzustand und
-       keine Erhebung; im Bearbeiten-Dialog heißt der Eintrag „Kollegium (keine Rolle, nur
-       Portal)“ und steht deshalb ganz oben. Name aus der Adresse geraten.
+       keine Erhebung; im Bearbeiten-Dialog steht der Eintrag „Kollegium“ mit dem Zusatz
+       „keine Rolle, nur Portal“ deshalb ganz oben. Name aus der Adresse geraten.
 3. [ ] Person prüfen (ist das wirklich eine Lehrkraft?), „Bearbeiten“ → „Benutzerkonto ist
        aktiv“ → Speichern. Die Zeile über der Tabelle verschwindet.
 4. [ ] Die Lehrkraft meldet sich erneut an — jetzt kommt sie hinein und sieht **genau zwei**

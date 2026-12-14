@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 12.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 14.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -35,7 +35,7 @@ mit Zeilennummer; `docs/dateiverweise_test.go` hält jeden Pfad gegen das Reposi
 
 ## 1. Einführung und Ziele
 
-Stand: 09.12.2026
+Stand: 14.12.2026
 
 ---
 
@@ -106,17 +106,17 @@ verliert (Q2 vor Q4).
 
 ---
 
-### 1.4 Umfang in Zahlen (gemessen 03.12.2026)
+### 1.4 Umfang in Zahlen (gemessen 14.12.2026)
 
 | Gegenstand                         | Umfang                                                      |
 | ---------------------------------- | ----------------------------------------------------------- |
-| Go-Produktivcode                   | 93.365 Zeilen                                               |
-| Go-Tests                           | 171.210 Zeilen in 1.191 Testdateien                         |
-| Svelte/JavaScript (`frontend/src`) | 129.507 Zeilen in 1.118 Dateien, davon 355 `.svelte`        |
-| e2e (Playwright, `frontend/e2e`)   | 226 Dateien, davon 217 Specs                                |
-| Registrierte HTTP-Routen           | 237                                                         |
-| Datenbank-Migrationen              | 196 Dateien, die höchste Nummer ist 193                     |
-| Tabellen / Sichten in `schema.sql` | 47 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
+| Go-Produktivcode                   | 97.563 Zeilen                                               |
+| Go-Tests                           | 181.150 Zeilen in 1.255 Testdateien                         |
+| Svelte/JavaScript (`frontend/src`) | 145.109 Zeilen in 1.222 Dateien, davon 366 `.svelte`        |
+| e2e (Playwright, `frontend/e2e`)   | 232 Dateien, davon 223 Specs                                |
+| Registrierte HTTP-Routen           | 240                                                         |
+| Datenbank-Migrationen              | 206 Dateien, die höchste Nummer ist 203                     |
+| Tabellen / Sichten in `schema.sql` | 48 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
 
 Die Befehle zum Nachmessen stehen im [Anhang von Kapitel 5](#anhang-die-zahlen-selbst-nachmessen).
 
@@ -1145,7 +1145,7 @@ Migrationen laufen beim Start des neuen Containers (A6).
 
 ## 7. Verteilungssicht
 
-Stand: 31.10.2026 · Betriebsanleitung: [DEPLOYMENT.md](DEPLOYMENT.md)
+Stand: 14.12.2026 · Betriebsanleitung: [DEPLOYMENT.md](DEPLOYMENT.md)
 
 ---
 
@@ -1165,7 +1165,7 @@ Stand: 31.10.2026 · Betriebsanleitung: [DEPLOYMENT.md](DEPLOYMENT.md)
 │                 ▼                                                               │
 │  ┌──────────────────────────────────────────────┐                               │
 │  │ bibliothek-backend                           │  127.0.0.1:8083 → :8083      │
-│  │ alpine:3.24, USER appuser (non-root)          │  restart: unless-stopped     │
+│  │ alpine, USER appuser (non-root)               │  restart: unless-stopped     │
 │  │ HEALTHCHECK wget /health (10s/3s/30s, 3×)     │  logging json-file 3×10 MB   │
 │  │ Volumes: /app/uploads, /app/backups           │  ENV GIT_COMMIT (Build-Arg)  │
 │  └──────────────┬───────────────────────────────┘                               │
@@ -1210,7 +1210,7 @@ Fristen, die zueinander passen müssen:
 | -------------------- | ---------------------- | -------------------------------------------------------------------------- |
 | 1 `frontend-builder` | `node:26-alpine`       | `npm ci`, `npm run build` → `frontend/dist`                                |
 | 2 `backend-builder`  | `golang:1.27.5-alpine` | `main` mit CGO; `rotate-encryption-key`, `restore-backup`, `encrypt-backup` ohne |
-| 3 Laufzeit           | `alpine:3.24`          | `ca-certificates`, `tzdata`, `postgresql18-client`; Programme, Schema, Migrationen, `dist`; `USER appuser`; `HEALTHCHECK` |
+| 3 Laufzeit           | `alpine`               | `ca-certificates`, `tzdata`, `postgresql18-client`; Programme, Schema, Migrationen, `dist`; `USER appuser`; `HEALTHCHECK` |
 
 Die Werkzeuge liegen im Image, weil der Schulserver kein Go hat (`docs/werkzeuge_im_image_test.go`).
 Die Go-Version ist auf den Patch gepinnt und gleich in `go.mod` und `Dockerfile`
@@ -1270,7 +1270,8 @@ und was in die Datenbank, in 8.12.
 | `release.yml`        | Tag `v*.*.*`                      | Release nur bei grüner CI auf `main`                                                     |
 | `fuzz.yml`           | nachts, manuell                   | Je Fuzz-Test 15 Minuten; ein Fund macht den Lauf rot                                     |
 
-`scripts/install-hooks.sh` installiert pre-commit (Daten-Dateien, Formatierung, ESLint,
+`scripts/install-hooks.sh` installiert commit-msg (die Nachricht gegen die örtliche Wortliste,
+[SECURITY.md](SECURITY.md)), pre-commit (Wortliste, Daten-Dateien, Formatierung, ESLint,
 golangci-lint) und pre-push (Daten-Dateien, Tests, Linter, `svelte-check`, Vitest, Scanner, Deadcode, Skip-Bilanz). Der Linter
 läuft in der CI vor den Tests; bricht er ab, laufen auch die Tests nicht, deshalb kennt ihn der
 Hook vor dem Push: `go vet` meldet ungenutzte Typen nicht.
