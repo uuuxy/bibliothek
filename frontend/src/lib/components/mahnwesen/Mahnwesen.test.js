@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { fireEvent, render, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import Mahnwesen from './Mahnwesen.svelte';
@@ -7,6 +7,7 @@ import { bescheideStore } from '../../stores/bescheide.svelte.js';
 import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { offlineSync } from '../../stores/offlineSync.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -140,6 +141,36 @@ describe('Mahnwesen', () => {
 		expect(!!titel).toBe(bleibt);
 		mahnwesenStore.verwirf();
 		authStore.currentUser = null;
+	});
+});
+
+// Ein sichtbares Laden nimmt die Kreuze mit. Wer nur kurz in einer Akte nachsah, druckte danach Briefe für
+// weniger Kinder, ohne es zu merken.
+describe('Mahnwesen: zurück aus der Leserakte', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+		uiStore.activeTab = 'kiosk';
+	});
+	const ausDerAkte = () => {
+		uiStore.activeTab = 'mahnwesen';
+		uiStore.oeffneAkte('s1');
+		uiStore.activeTab = 'mahnwesen';
+	};
+	const ausDemMenue = () => (uiStore.activeTab = 'mahnwesen');
+	const STILL = [{ still: true }];
+	const SICHTBAR = /** @type {any[]} */ ([]);
+
+	it.each([
+		['aus der Akte still', ausDerAkte, true, [STILL]],
+		['aus der Akte sichtbar, wenn es still scheitert', ausDerAkte, false, [STILL, SICHTBAR]],
+		['aus dem Menü sichtbar', ausDemMenue, true, [SICHTBAR]]
+	])('lädt %s', async (_name, weg, gelingt, aufrufe) => {
+		vi.mocked(apiGet).mockResolvedValue([]);
+		const lade = vi.spyOn(mahnwesenStore, 'lade').mockResolvedValue(gelingt);
+		weg();
+		render(Mahnwesen);
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(lade.mock.calls).toEqual(aufrufe);
 	});
 });
 

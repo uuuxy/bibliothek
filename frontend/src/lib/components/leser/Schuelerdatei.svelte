@@ -60,6 +60,18 @@
 		geoeffneterLeser = s;
 	}
 
+	function schliesseAkte() {
+		// Aus Mahnwesen oder Abgängern aufgegangen: zurück in diese Liste, an dieselbe Stelle.
+		if (uiStore.leserakteAus) {
+			uiStore.activeTab = uiStore.leserakteAus;
+			return;
+		}
+		geoeffneterLeser = null;
+		suche.lade({ still: true });
+		doppelt.lade();
+		profilReiter = 'stammdaten';
+	}
+
 	// Ausweiskarten oder Klebeetiketten — die Entscheidung steht im zentral
 	// gespeicherten Design, die Wege dahinter sind grundverschieden (ausweisdruck.svelte.js).
 	const druck = erzeugeAusweisdruck();
@@ -102,12 +114,7 @@
 				leser={geoeffneterLeser}
 				startReiter={profilReiter}
 				onMerged={(id) => (geoeffneterLeser = { id })}
-				onDeselect={() => {
-					geoeffneterLeser = null;
-					suche.lade({ still: true });
-					doppelt.lade();
-					profilReiter = 'stammdaten';
-				}}
+				onDeselect={schliesseAkte}
 			/>
 		</div>
 	{:else}

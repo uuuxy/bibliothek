@@ -27,12 +27,24 @@ class UIStore {
 	/** Der Bildschirm vor dem jetzigen: Die Hilfe öffnet das Kapitel, das zu ihm gehört. */
 	vorigerBildschirm = 'kiosk';
 
+	/**
+	 * Die Seite, aus der die offene Leserakte aufging (Mahnwesen, Abgänger): Das Kreuz der Akte führt
+	 * dorthin zurück. null heißt, sie ging in der Leserdatei auf, oder es steht keine da.
+	 */
+	leserakteAus = $state(/** @type {string | null} */ (null));
+	/** Ob diese Seite wieder dasteht, weil ihre Leserakte zuging: Dann bleibt sie, wie sie war. */
+	zurueckAusLeserakte = false;
+
 	get activeTab() {
 		return this.#activeTab;
 	}
 	/** @param {string} id */
 	#wechsle(id) {
-		if (id !== this.#activeTab) this.vorigerBildschirm = this.#activeTab;
+		if (id !== this.#activeTab) {
+			this.zurueckAusLeserakte = id === this.leserakteAus;
+			this.leserakteAus = id === 'students_dir' && this.requestedStudentId ? this.#activeTab : null;
+			this.vorigerBildschirm = this.#activeTab;
+		}
 		this.#activeTab = id;
 		if (id === 'kiosk') this.beimWechselZurTheke?.();
 	}

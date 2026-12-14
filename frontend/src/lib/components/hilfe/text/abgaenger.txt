@@ -5,7 +5,7 @@
 @ karte abgaenger
 - Abgänger suchen: Name oder Klasse.
 - Alle Klassen: Zeigt nur eine Klasse.
-- Zeile: Ein Klick öffnet die Akte. {view_students}
+- Zeile: Ein Klick öffnet die Akte, das Kreuz führt in die Liste zurück. {view_students}
 ! Abschlussklassen erscheinen hier ab Mai: Außerhalb der Zeit ist die Liste leer.
 ! Alle Abgänger entlastet: Niemand hat mehr Bücher.
 ## Kontoauszüge für Abgänger | Abgänger | view_graduates

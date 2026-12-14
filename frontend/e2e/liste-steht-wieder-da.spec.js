@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test';
 import {
 	bewegungVorbei,
 	gehZu,
+	menuepunkt,
 	oeffneSystematik,
+	querySQL,
 	seedSQL,
 	uiLogin,
 	uniqueSuffix
@@ -16,7 +18,8 @@ const s = uniqueSuffix().slice(-6).toUpperCase();
 const ANZAHL = 60;
 const NAME = `Zz${s} 55`;
 
-test.use({ viewport: { width: 1280, height: 600 } });
+// Ohne Service Worker: In WebKit ginge die gestellte Antwort der Abgänger sonst an page.route vorbei.
+test.use({ viewport: { width: 1280, height: 600 }, serviceWorkers: 'block' });
 
 /** Leser „Probe Zz… 01“ bis „… 60“. @param {string} felder @param {string} werte */
 const leser = (felder = '', werte = '') => `
@@ -31,9 +34,13 @@ const titel = `
 		RETURNING id, titel
 	)
 	INSERT INTO buecher_exemplare (titel_id, barcode_id) SELECT id, 'B-${s}-' || right(titel, 2) FROM t;`;
+/** Zu jedem Leser das Exemplar mit derselben Nummer. */
+const jeLeser = `FROM buecher_exemplare e JOIN leser l ON right(l.nachname, 2) = right(e.barcode_id, 2)
+	WHERE e.barcode_id LIKE 'B-${s}-%' AND l.nachname LIKE 'Zz${s} %'`;
 
 test.afterEach(() => {
 	seedSQL(`
+		DELETE FROM schadensfaelle WHERE schueler_id IN (SELECT id FROM leser WHERE nachname LIKE 'Zz${s} %');
 		DELETE FROM ausleihen WHERE exemplar_id IN (SELECT id FROM buecher_exemplare WHERE barcode_id LIKE 'B-${s}-%');
 		DELETE FROM bestellungen_verlauf WHERE lieferant_name LIKE 'Zz${s} %';
 		DELETE FROM buecher_titel WHERE titel LIKE 'Zz${s} %';
@@ -108,6 +115,85 @@ test('Leserdatei: Ehemalige', async ({ page }) => {
 	const zeile = page.getByRole('row').filter({ hasText: NAME });
 	await stehtWiederDa(page, zeile, () => knopf(page, 'Akte schließen').click());
 	await expect(feld).toHaveValue(`Zz${s}`);
+});
+
+// Aus Mahnwesen und Abgängern geht die Akte in der Leserdatei auf. Zurück führt sie in die Liste, aus der
+// sie kam, nicht an den Anfang der Leserdatei.
+test('Mahnwesen: Mahnliste, über das Kreuz und über „Zurück“ des Browsers', async ({ page }) => {
+	seedSQL(`${leser()} ${titel}
+		INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist)
+		SELECT e.id, l.id, now() - interval '60 days', now() - interval '30 days' ${jeLeser};`);
+	await uiLogin(page);
+	await gehZu(page, '/mahnwesen');
+	const feld = page.getByRole('main').getByRole('searchbox');
+	await feld.fill(`Zz${s}`);
+	await page.getByRole('button', { name: /^Mehr laden/ }).click();
+	// Wer vor dem Nachsehen schon jemanden angekreuzt hat, findet auch das Kreuz wieder.
+	const kreuz = page.getByRole('checkbox', { name: `Probe Zz${s} 54 auswählen` });
+	await kreuz.check();
+	const name = knopf(page, `Profil von Probe ${NAME} anzeigen`);
+	await stehtWiederDa(page, name, () => knopf(page, 'Akte schließen').click());
+	await expect(page).toHaveURL(/\/mahnwesen$/);
+	await stehtWiederDa(page, name, async () => {
+		await expect(knopf(page, 'Akte schließen')).toBeVisible();
+		await page.goBack();
+	});
+	await expect(feld).toHaveValue(`Zz${s}`);
+	await expect(kreuz).toBeChecked();
+
+	// Über das Menü beginnt die Liste vorn.
+	await menuepunkt(page, 'Leserdatei').click();
+	await menuepunkt(page, 'Mahnwesen').click();
+	await expect(page.getByRole('button', { name: /^Mehr laden/ })).toBeVisible();
+});
+
+test('Mahnwesen: Schadensersatz', async ({ page }) => {
+	seedSQL(`${leser()} ${titel}
+		INSERT INTO schadensfaelle (exemplar_id, schueler_id, beschreibung, betrag, art)
+		SELECT e.id, l.id, 'Zz${s}', 12.50, 'beschaedigt' ${jeLeser};`);
+	await uiLogin(page);
+	await gehZu(page, '/mahnwesen');
+	await page.getByRole('tab', { name: /^Schadensersatz/ }).click();
+	const feld = page.getByRole('main').getByRole('searchbox');
+	await feld.fill(`Zz${s}`);
+	await stehtWiederDa(page, knopf(page, `Akte von Probe ${NAME} öffnen`), () =>
+		knopf(page, 'Akte schließen').click()
+	);
+	await expect(page.getByRole('tab', { name: /^Schadensersatz/ })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await expect(feld).toHaveValue(`Zz${s}`);
+});
+
+test('Abgänger', async ({ page }) => {
+	seedSQL(leser());
+	const abgaenger = querySQL(`
+		SELECT json_agg(json_build_object('id', id, 'vorname', vorname, 'nachname', nachname,
+			'klasse', klasse, 'barcode_id', barcode_id, 'offene_buecher', 1, 'ueberfaellig', 0))
+		FROM leser WHERE nachname LIKE 'Zz${s} %'`);
+	// Der Server zeigt die Abschlussklassen nur von Mai bis Juli; der Weg zurück gilt immer.
+	const fenster = { offen: true, von: '01.05.', bis: '31.07.' };
+	await page.route('**/api/abgaenger', (route) =>
+		route.fulfill({ json: { fenster, abgaenger: JSON.parse(abgaenger) } })
+	);
+	await uiLogin(page);
+	await gehZu(page, '/abgaenger');
+	const feld = page.getByRole('searchbox', { name: 'Abgänger suchen' });
+	await feld.fill(`Zz${s}`);
+	await page.getByRole('combobox', { name: 'Klasse' }).click();
+	await page.getByRole('option', { name: '07A' }).click();
+	const zeile = knopf(page, `07A Probe ${NAME} 1 Ausleihe Profil anzeigen`);
+	await stehtWiederDa(page, zeile, () => knopf(page, 'Akte schließen').click());
+	await expect(page).toHaveURL(/\/abgaenger$/);
+	await expect(feld).toHaveValue(`Zz${s}`);
+	await expect(page.getByRole('combobox', { name: 'Klasse' })).toContainText('07A');
+
+	// Über das Menü beginnt die Seite vorn.
+	await menuepunkt(page, 'Leserdatei').click();
+	await menuepunkt(page, 'Abgänger').click();
+	await expect(feld).toHaveValue('');
+	await expect(page.getByRole('combobox', { name: 'Klasse' })).toContainText('Alle Klassen');
 });
 
 test('Medienkatalog: „Suche & Filter“, über den Pfeil und über „Zurück“ des Browsers', async ({

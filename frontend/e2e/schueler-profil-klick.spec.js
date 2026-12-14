@@ -105,9 +105,9 @@ test('Profil-Reiter folgt der Absicht: Abgänger → Ausleihen, eigene Suche →
 	await expect(page.getByText(`E2E-Reiter-Titel ${s}`).first()).toBeVisible();
 
 	// Weg 2: in der Schülerdatei selbst gesucht — die Frage ist "wie erreiche ich die Eltern?"
-	// Erst das offene Profil schließen: Die Abgänger-Ansicht landet in DERSELBEN Ansicht,
-	// solange dort ein Profil offen ist, gibt es keine Liste zum Suchen.
+	// Das Kreuz führt in die Abgänger zurück, aus denen die Akte aufging, deshalb über das Menü.
 	await page.getByRole('button', { name: 'Akte schließen' }).click();
+	await menuepunkt(page, 'Leserdatei').click();
 	await page.getByLabel('Leser suchen').first().fill(`Reiteraktiv${s}`);
 	await page.getByText(`Reiteraktiv${s} Testschueler`).first().click();
 

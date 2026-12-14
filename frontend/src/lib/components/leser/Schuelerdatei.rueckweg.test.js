@@ -12,12 +12,16 @@ vi.mock('../../apiFetch.js', async (original) => ({
 
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 import Schuelerdatei from './Schuelerdatei.svelte';
 
 // Die Akte baut die Liste ab. Das Suchwort der aktiven Leser hält schuelerSuche.svelte.js.
 describe('Leserdatei: zurück aus der Akte', () => {
 	const vorher = authStore.currentUser;
-	afterEach(() => (authStore.currentUser = vorher));
+	afterEach(() => {
+		authStore.currentUser = vorher;
+		uiStore.activeTab = 'kiosk';
+	});
 
 	it('steht das Suchwort der Ehemaligen noch da, und die Liste dazu', async () => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
@@ -34,5 +38,14 @@ describe('Leserdatei: zurück aus der Akte', () => {
 		expect(await feld()).toHaveProperty('value', 'Wegge');
 		const gefragt = vi.mocked(apiFetch).mock.calls.map(([pfad]) => String(pfad));
 		expect(gefragt.filter((pfad) => pfad.includes('status=ehemalige')).at(-1)).toContain('q=Wegge');
+	});
+
+	it.each(['mahnwesen', 'graduates'])('führt das Kreuz dorthin zurück: %s', async (liste) => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		uiStore.activeTab = liste;
+		uiStore.oeffneAkte('e1');
+		render(Schuelerdatei);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Akte schließen' }));
+		expect(uiStore.activeTab).toBe(liste);
 	});
 });

@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import MahnwesenTabelle from './MahnwesenTabelle.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
+import { beginneMahnlisteVorn } from '../../../inventur/lib/store.svelte.js';
 
 // Nur apiFetch ersetzen, den Rest des Moduls behalten (siehe MahnwesenAktionen.test.js).
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -29,6 +30,8 @@ beforeAll(async () => {
 });
 
 describe('MahnwesenTabelle mit vielen Kindern', () => {
+	beforeEach(beginneMahnlisteVorn);
+
 	it('zeichnet zuerst 50 Zeilen und „Mehr laden" die übrigen; die Auswahl umfasst alle', async () => {
 		const liste = render(MahnwesenTabelle);
 
@@ -44,5 +47,13 @@ describe('MahnwesenTabelle mit vielen Kindern', () => {
 		await fireEvent.click(liste.getByRole('button', { name: 'Mehr laden, noch 1 Zeile übrig' }));
 		expect(liste.getByRole('row', { name: /Kind 50/ })).toBeTruthy();
 		expect(liste.queryByRole('button', { name: /Mehr laden/ })).toBeNull();
+	});
+
+	// Die Leserakte, die aus einer Zeile aufgeht, baut die Tabelle ab.
+	it('zeigt beim Wiederkommen, was schon geladen war', async () => {
+		const liste = render(MahnwesenTabelle);
+		await fireEvent.click(liste.getByRole('button', { name: /^Mehr laden/ }));
+		liste.unmount();
+		expect(render(MahnwesenTabelle).getByRole('row', { name: /Kind 50/ })).toBeTruthy();
 	});
 });

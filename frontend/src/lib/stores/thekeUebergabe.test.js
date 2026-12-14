@@ -54,7 +54,7 @@ describe('Theken-Übergabe', () => {
 
 	// Die Speicher hinter Mahnwesen und Medienkatalog überleben das Abmelden wie die der Theke. Hinter
 	// dem Inaktivitäts-Wächter arbeitet dieselbe Person weiter, dort bleiben sie.
-	it('Abmelden leert auch Mahnliste, Bescheide, Medienkatalog, Systematik und Berichte', async () => {
+	it('Abmelden leert auch Mahnliste, Bescheide, Abgänger, Medienkatalog, Systematik und Berichte', async () => {
 		const kind = { schueler_id: 's1', name: 'Mia Muster', klasse: '05A', medien: [] };
 		vi.stubGlobal(
 			'fetch',
@@ -81,7 +81,12 @@ describe('Theken-Übergabe', () => {
 		appState.systematikSignatur = 'Kri';
 		appState.berichteReiter = 'statistiken';
 		appState.statistikAuswahl.medientyp = 'lmf';
-		const gesucht = { katalogSuche: 'Wetter', systematikSuche: 'Krimi' };
+		const gesucht = {
+			katalogSuche: 'Wetter',
+			systematikSuche: 'Krimi',
+			abgaengerFilter: { suche: 'Mia', klasse: '10a' },
+			mahnlisteGezeigt: 150
+		};
 		Object.assign(appState, gesucht);
 		appState.rennerFilter.suche = 'Momo';
 		schalteAuswahlUm(buch, 'Wetter');
@@ -115,6 +120,8 @@ describe('Theken-Übergabe', () => {
 			searchQuery: '',
 			katalogSuche: '',
 			systematikSuche: '',
+			abgaengerFilter: { suche: '', klasse: '' },
+			mahnlisteGezeigt: 50,
 			bestandsAnsicht: 'mit',
 			activeBookId: null,
 			selectedBook: null,
