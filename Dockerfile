@@ -58,7 +58,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o encrypt-backup ./cmd/e
 # ==============================================================================
 # Stage 3: Runner container
 # ==============================================================================
-FROM alpine:3.24
+FROM alpine:3.25
 WORKDIR /app
 
 # ca-certificates: sichere ausgehende Verbindungen (Cover-/Metadaten-APIs).
