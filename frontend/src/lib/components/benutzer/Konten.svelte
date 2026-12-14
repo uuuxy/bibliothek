@@ -22,14 +22,11 @@
 	let konten = $state.raw([]);
 	let laedt = $state(true);
 	let suchtext = $state('');
-
-	/** @type {string | null} */
-	let fehler = $state(null);
+	let fehler = $state(/** @type {string | null} */ (null));
 	let ladefehler = $state('');
 
 	let formularOffen = $state(false);
-	// Aufbau, Übernahme und Nutzlast des Formulars: benutzerFormular.js. Ein Formular mit Kennung
-	// zeigt ein bestehendes Konto.
+	// Aufbau und Nutzlast: benutzerFormular.js. Mit Kennung zeigt das Formular ein bestehendes Konto.
 	/** @type {any} */
 	let formular = $state(leeresBenutzerFormular());
 	const istAenderung = $derived(!!formular.id);
@@ -38,27 +35,30 @@
 	let feldFehler = $state(null);
 
 	let loeschfrageOffen = $state(false);
-	/** @type {any} */
-	let zuLoeschen = $state(null);
+	let zuLoeschen = $state(/** @type {any} */ (null));
 	let loescht = $state(false);
 
+	// Was dasteht, bleibt beim Neuladen stehen und bedienbar: Mit dem Ladekreis an seiner Stelle rollte
+	// die Seite an den Anfang. Von zwei Abrufen nebeneinander gilt der jüngere.
+	let lauf = 0;
 	async function ladeKonten({ grund = /** @type {string | null} */ (null) } = {}) {
-		laedt = true;
+		const meiner = ++lauf;
+		laedt = !konten.length;
 		fehler = grund;
 		ladefehler = '';
 		try {
 			const res = await apiFetch('/api/benutzer');
-			// Auch ein 403 mit der Meldung des Servers: Die Liste hängt am Recht „Benutzer & Rechte
-			// verwalten", nicht an der Rolle Administrator.
+			// Auch ein 403 nennt den Satz des Servers: Die Liste hängt am Recht, nicht an der Rolle.
 			if (!res.ok) throw new Error(await leseApiFehler(res));
-			konten = await res.json();
+			const liste = await res.json();
+			if (meiner === lauf) konten = liste;
 		} catch (err) {
-			// Steht eine Liste von vorhin, bleibt sie, und der Grund steht im Band über ihr; sonst steht er
-			// an der Stelle der Liste.
+			if (meiner !== lauf) return;
+			// Eine Liste von vorhin bleibt, und der Grund steht im Band über ihr, sonst an ihrer Stelle.
 			if (konten.length) fehler = fehlertext(err);
 			else ladefehler = fehlertext(err);
 		} finally {
-			laedt = false;
+			if (meiner === lauf) laedt = false;
 		}
 	}
 

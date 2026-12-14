@@ -5,9 +5,12 @@
 	import StatusChip from '../ui/StatusChip.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
+	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
 	import { rollenName } from './benutzerRollen.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import { passtZurSuche } from '../../utils/suchnorm.js';
 
 	/**
@@ -38,6 +41,46 @@
 			passtZurSuche(suchtext, u.vorname, u.nachname, u.email, u.barcode_id, rollenName(u.rolle))
 		)
 	);
+
+	/** Welcher Server das Passwort prüft. @param {any} konto */
+	const anmeldung = (konto) => (konto.anmeldeverfahren === 'ldap' ? 'LDAP' : 'IMAP');
+
+	/**
+	 * Wer sich selbst angemeldet hat, wartet auf Freischaltung: kein bewusst abgeschaltetes Konto.
+	 * @param {any} konto
+	 * @returns {{ text: string, ton?: string }}
+	 */
+	function stand(konto) {
+		if (konto.aktiv) return { text: 'Aktiv', ton: 'erfolg' };
+		if (konto.zugang_beantragt_am) return { text: 'Zugang beantragt', ton: 'warten' };
+		return { text: 'Inaktiv' };
+	}
+
+	// Die übrigen Spalten ordnen nach dem Wort, das in ihnen steht.
+	/** @type {Record<string, (konto: any) => string>} */
+	const WORT = { anmeldung, rolle: (k) => rollenName(k.rolle), status: (k) => stand(k).text };
+
+	// Der Server schickt die Konten nach dem Nachnamen geordnet (KontoAbfragen.LadeAlle). Wer dasselbe
+	// Wort trägt, behält diese Reihenfolge, auch nach dem Umdrehen, wie in der Leserdatei.
+	let sortierung = $state.raw({ spalte: 'name', absteigend: false });
+	const geordnet = $derived.by(() => {
+		const { spalte, absteigend } = sortierung;
+		if (spalte === 'name') return absteigend ? [...gefiltert].reverse() : gefiltert;
+		const richtung = absteigend ? -1 : 1;
+		return [...gefiltert].sort(
+			(a, b) => richtung * ORDNUNG.compare(WORT[spalte](a), WORT[spalte](b))
+		);
+	});
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => (sortierung = naechsteSortierung(sortierung, spalte));
+
+	/** @type {HTMLElement | undefined} */
+	let liste = $state();
+	// Löschen nimmt die Zeile aus der Liste, auf deren Knopf der Fokus steht.
+	fokusAuffangen(
+		() => konten,
+		() => liste
+	);
 </script>
 
 {#if laedt}
@@ -50,33 +93,32 @@
 {:else if gefiltert.length === 0}
 	<SuchZustand symbol="search" titel="Keine Benutzer gefunden" />
 {:else}
-	<div class="overflow-x-auto">
+	<div bind:this={liste} class="overflow-x-auto">
 		<Tabelle beschriftung="Benutzerkonten">
 			<thead>
 				<tr>
-					<th>Name</th>
+					<TabelleSortierKopf {sortierung} {onsortiere} spalte="name" text="Name" />
 					<th>E-Mail</th>
-					<th>Anmeldung</th>
+					<TabelleSortierKopf {sortierung} {onsortiere} spalte="anmeldung" text="Anmeldung" />
 					<th>Ausweisnummer</th>
-					<th>Rolle</th>
-					<th>Status</th>
+					<TabelleSortierKopf {sortierung} {onsortiere} spalte="rolle" text="Rolle" />
+					<TabelleSortierKopf {sortierung} {onsortiere} spalte="status" text="Status" />
 					<th class="w-px text-right whitespace-nowrap">Aktionen</th>
 				</tr>
 			</thead>
 			<tbody class="font-medium">
-				{#each gefiltert as user, _i (_i)}
+				{#each geordnet as user (user.id)}
 					<!-- Das eigene Konto löscht niemand; der Server lehnt es ab, der Knopf sagt es vorher. -->
 					{@const eigenes = user.id === authStore.currentUser?.user_id}
 					<tr>
-						<td>
+						<!-- Name und Adresse geben nach, notfalls mitten im Wort: Sonst schöbe ein langer
+						     Nachname oder eine Adresse die Knöpfe aus dem Fenster. -->
+						<td class="min-w-32 wrap-anywhere">
 							<span class="text-body-medium-emphasized">{user.vorname} {user.nachname}</span>
 						</td>
-						<!-- Eine Adresse hat keine Leerzeichen; ohne Umbruch an beliebiger Stelle
-						     schöbe eine lange die Knöpfe aus dem Fenster. -->
 						<td class="min-w-32 wrap-anywhere">{user.email}</td>
-						<!-- Welcher Server das Passwort prüft; eine Eigenschaft, kein Zustand, deshalb
-						     ohne Abzeichen. -->
-						<td>{user.anmeldeverfahren === 'ldap' ? 'LDAP' : 'IMAP'}</td>
+						<!-- Eine Eigenschaft, kein Zustand, deshalb ohne Abzeichen. -->
+						<td>{anmeldung(user)}</td>
 						<td class="whitespace-nowrap">
 							{#if user.barcode_id}
 								<span class="font-mono">{user.barcode_id}</span>
@@ -87,17 +129,7 @@
 						<!-- Ein Abzeichen für jede Rolle: Grün und Gelb heißen im Programm „in Ordnung"
 						     und „Achtung", eine Farbe je Rolle sagte hier nichts davon. -->
 						<td><StatusChip text={rollenName(user.rolle)} /></td>
-						<td class="whitespace-nowrap">
-							{#if user.aktiv}
-								<StatusChip ton="erfolg" text="Aktiv" />
-							{:else if user.zugang_beantragt_am}
-								<!-- Selbstanmeldung: wartet auf Freischaltung, ist also kein bewusst
-								     abgeschaltetes Konto. -->
-								<StatusChip ton="warten" text="Zugang beantragt" />
-							{:else}
-								<StatusChip text="Inaktiv" />
-							{/if}
-						</td>
+						<td class="whitespace-nowrap"><StatusChip {...stand(user)} /></td>
 						<!-- Symbolknöpfe mit Sprechblase wie in den Zeilen von Gmail und Drive; 16 px Abstand,
 						     damit sich die Trefferflächen nicht berühren. -->
 						<td class="text-right whitespace-nowrap">

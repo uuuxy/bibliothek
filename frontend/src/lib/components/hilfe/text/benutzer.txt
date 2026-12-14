@@ -6,6 +6,7 @@
 1. Klick auf „Benutzer anlegen“ oder auf das Symbol „Bearbeiten“ („Benutzer bearbeiten“).
 2. Füll die Felder aus und klick auf „Speichern“.
 - Benutzer suchen: Name oder E-Mail.
+- Nach Name sortieren, Nach Anmeldung sortieren, Nach Rolle sortieren, Nach Status sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. „Name“ ordnet nach dem Nachnamen.
 = Vorname, Nachname: Pflicht.
 = E-Mail Adresse: Daran erkennt die Anmeldung die Person.
 = Ausweisnummer: Leer lassen, dann vergibt das Programm die nächste. Die alte Karte gilt dann nicht mehr.
