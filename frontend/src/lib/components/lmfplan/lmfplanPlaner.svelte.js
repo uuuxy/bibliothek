@@ -185,21 +185,21 @@ export function erzeugePlaner() {
 		}
 	}
 
-	// Mit der Sperre des Speicherns: Ein zweiter Auftrag vor der Antwort verwarf ein zweites Mal,
-	// und nach „Plan verworfen." stand „Kein Plan vorhanden".
+	// Mit der Sperre des Speicherns: Ein zweiter Auftrag vor der Antwort verwürfe ein zweites Mal.
+	// Gemeint ist der Plan aus der Frage; solange sie offen ist, kann ein Signal neu laden.
 	async function verwerfen() {
-		if (!zustand.stand?.plan || zustand.speichert) return;
-		const titel = `Plan vom ${dienst.datumKurz(zustand.stand.plan.erster_tag)} verwerfen?`;
+		const plan = zustand.stand?.plan;
+		if (!plan || zustand.speichert) return;
+		const titel = `Plan vom ${dienst.datumKurz(plan.erster_tag)} verwerfen?`;
 		if (!(await bestaetigen({ titel, aktion: 'Verwerfen', gefaehrlich: true }))) return;
 		zustand.speichert = true;
 		try {
-			const erg = await dienst.verwerfePlan(zustand.art);
+			const erg = await dienst.verwerfePlan(zustand.art, plan.aktualisiert_am);
 			melde(erg.meldung, erg.ok ? 'success' : 'error');
 		} catch (e) {
 			schreibfehler(e, 'Verwerfen');
 		} finally {
-			// Wie beim Veröffentlichen: Kam keine Antwort, ist der Plan womöglich schon weg; neu laden,
-			// sonst zeigt der Planer einen Plan, den es nicht mehr gibt.
+			// Wie beim Veröffentlichen: Ohne Antwort ist der Plan womöglich schon weg; deshalb neu laden.
 			await lade();
 			zustand.speichert = false;
 		}

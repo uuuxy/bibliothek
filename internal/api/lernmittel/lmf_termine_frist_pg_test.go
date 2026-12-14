@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -466,12 +467,15 @@ func ausleihtagImSchuljahr() time.Time {
 	return time.Date(2026, time.September, 1, 10, 0, 0, 0, schulzeit.Zone())
 }
 
-// lmfPlanAufruf ruft die Plan-Handler wie der Router: {art} im Pfad. Ein Speichern trägt den
-// Stand, den der Planer jetzt laden würde (mitGeladenemStand).
+// lmfPlanAufruf ruft die Plan-Handler wie der Router: {art} im Pfad. Speichern und Verwerfen tragen
+// den Stand, den der Planer jetzt laden würde (geladenerStand).
 func lmfPlanAufruf(t *testing.T, srv *Tueren, methode, art, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	if methode == http.MethodPut {
+	switch methode {
+	case http.MethodPut:
 		body = mitGeladenemStand(t, srv.DB.Pool, art, body)
+	case http.MethodDelete:
+		return verwirfLMFPlan(srv, art, geladenerStand(t, srv.DB.Pool, art))
 	}
 	req := httptest.NewRequest(methode, "/api/lmf-plan/"+art, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
@@ -485,8 +489,17 @@ func lmfPlanAufruf(t *testing.T, srv *Tueren, methode, art, body string) *httpte
 	case http.MethodPost:
 		srv.LMFPlanVeroeffentlichen()(rec, req)
 	default:
-		srv.LMFPlanVerwerfen()(rec, req)
+		t.Fatalf("keine Tür für %s", methode)
 	}
+	return rec
+}
+
+// verwirfLMFPlan ruft das Verwerfen mit dem Stand, den der Planer geladen hat.
+func verwirfLMFPlan(srv *Tueren, art, stand string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodDelete, "/api/lmf-plan/"+art+"?stand="+url.QueryEscape(stand), http.NoBody)
+	req.SetPathValue("art", art)
+	rec := httptest.NewRecorder()
+	srv.LMFPlanVerwerfen()(rec, req)
 	return rec
 }
 
@@ -502,17 +515,20 @@ func mitGeladenemStand(t *testing.T, pool db.Pool, art, body string) string {
 	if _, genannt := rumpf["aktualisiert_am"]; genannt {
 		return body
 	}
-	rumpf["aktualisiert_am"] = ""
-	stand, err := repository.NewLMFAbfragen(pool).LadeNeuestenPlan(context.Background(), art)
-	switch {
-	case err == nil:
-		rumpf["aktualisiert_am"] = stand.Plan.AktualisiertAm
-	case !errors.Is(err, pgx.ErrNoRows):
-		t.Fatalf("Plan %s lesen: %v", art, err)
-	}
+	rumpf["aktualisiert_am"] = geladenerStand(t, pool, art)
 	roh, err := json.Marshal(rumpf)
 	if err != nil {
 		t.Fatalf("Rumpf schreiben: %v", err)
 	}
 	return string(roh)
+}
+
+// geladenerStand ist der Stempel des Plans, den der Planer jetzt laden würde; leer ohne Plan.
+func geladenerStand(t *testing.T, pool db.Pool, art string) string {
+	t.Helper()
+	stand, err := repository.NewLMFAbfragen(pool).LadeNeuestenPlan(context.Background(), art)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("Plan %s lesen: %v", art, err)
+	}
+	return stand.Plan.AktualisiertAm
 }

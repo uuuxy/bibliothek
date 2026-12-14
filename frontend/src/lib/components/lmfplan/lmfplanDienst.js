@@ -227,11 +227,9 @@ export async function rechneVorschau(art, entwurf) {
 	return { plaetze: json.zeilen ?? [], ausfaelle: json.ausfaelle ?? [] };
 }
 
-/** Alles am Entwurf, wovon die Plätze abhängen — als EIN Text, den die Vorschau
- *  beobachtet: Rahmen, freie Tage, Anzahl der Zeilen und je Zeile der feste Platz.
- *  Klassen und Vermerke stehen nicht drin: Sie ändern keinen Platz. Ein fester Platz
- *  dagegen verschiebt die Zeilen um ihn herum, und sein Wechsel von Zeile zu Zeile
- *  (Umsortieren) ebenfalls.
+/** Alles am Entwurf, wovon die Plätze abhängen, als ein Text, den die Vorschau beobachtet:
+ *  Rahmen, freie Tage, Zahl der Zeilen und je Zeile der feste Platz. Klassen und Vermerke
+ *  stehen nicht drin, sie ändern keinen Platz.
  *  @param {PlanEntwurf} e */
 export function vorschauSchluessel(e) {
 	return [
@@ -275,9 +273,11 @@ export async function veroeffentlichePlan(art) {
 	return fristMeldung('Plan veröffentlicht', json);
 }
 
-/** @param {string} art @returns {Promise<{ ok: boolean, meldung: string }>} */
-export async function verwerfePlan(art) {
-	const res = await apiFetch(`/api/lmf-plan/${art}`, { method: 'DELETE' });
+/** Verwirft den Plan mit dem Stempel `stand`; gilt inzwischen ein anderer, lehnt der Server ab.
+ *  @param {string} art @param {string} stand @returns {Promise<{ ok: boolean, meldung: string }>} */
+export async function verwerfePlan(art, stand) {
+	const ziel = `/api/lmf-plan/${art}?stand=${encodeURIComponent(stand)}`;
+	const res = await apiFetch(ziel, { method: 'DELETE' });
 	if (!res.ok) return { ok: false, meldung: await leseApiFehler(res, 'Verwerfen fehlgeschlagen') };
 	const json = await res.json().catch(() => ({}));
 	return fristMeldung('Plan verworfen', json, 'auf den Stichtag zurückgesetzt');
