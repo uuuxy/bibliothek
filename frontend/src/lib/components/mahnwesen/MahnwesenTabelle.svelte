@@ -129,7 +129,7 @@
 											: 'text-on-surface-variant'}"
 									>
 										{schueler.maxTage === 0
-											? 'heute fällig'
+											? 'seit heute überfällig'
 											: `${schueler.maxTage} ${schueler.maxTage === 1 ? 'Tag' : 'Tage'} überfällig`}
 									</span>
 								</div>

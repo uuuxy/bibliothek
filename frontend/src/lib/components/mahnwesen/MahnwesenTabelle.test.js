@@ -133,3 +133,30 @@ describe('MahnwesenTabelle: Haken nach „Auswahl aufheben“', () => {
 		}
 	});
 });
+
+// Die Frist endet mit dem Tag: Am Tag danach steht das Buch in der Liste, mit null vollen Tagen.
+describe('MahnwesenTabelle: die Frist lief gestern ab', () => {
+	it('heißt „seit heute überfällig“, nicht „heute fällig“', async () => {
+		/** @type {any} */ (apiFetch).mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({
+				klassen: [
+					{
+						klasse: '07H2',
+						schueler: [0, 1].map((tage) => ({
+							schueler_id: `t${tage}`,
+							name: `Frist ${tage}`,
+							klasse: '07H2',
+							medien: [{ ausleihe_id: `t${tage}`, titel: 'Band', tage_ueberfaellig: tage }]
+						}))
+					}
+				]
+			})
+		});
+		await mahnwesenStore.lade();
+		const liste = render(MahnwesenTabelle);
+		const zeile = (/** @type {RegExp} */ name) => within(liste.getByRole('row', { name }));
+		expect(zeile(/Frist 0/).getByText('seit heute überfällig')).toBeTruthy();
+		expect(zeile(/Frist 1/).getByText('1 Tag überfällig')).toBeTruthy();
+	});
+});
