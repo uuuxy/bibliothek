@@ -18,16 +18,12 @@ export function useMahnwesenPdf() {
 
 		drucktPdf = true;
 		try {
-			const aktuelleListe = getFilteredSchueler();
-			const ausleihIds = [];
-			for (const schuelerId of gewaehlteKennungen) {
-				const s = aktuelleListe.find(/** @type {any} */ (x) => x.schueler_id === schuelerId);
-				if (s?.medien) {
-					for (const m of s.medien) {
-						if (m.ausleihe_id) ausleihIds.push(m.ausleihe_id);
-					}
-				}
-			}
+			const liste = getFilteredSchueler();
+			const ausleihIds = [...gewaehlteKennungen]
+				.map((id) => liste.find((/** @type {any} */ s) => s.schueler_id === id))
+				.flatMap((s) => s?.medien ?? [])
+				.map((m) => m.ausleihe_id)
+				.filter(Boolean);
 
 			if (ausleihIds.length === 0) {
 				snackbars.addToast(

@@ -60,7 +60,7 @@ test('Ehemalige: nach dem Löschen', async ({ page }) => {
 	await oeffne(page, '/schuelerdatei', /^Ehemalige/);
 	const kreuz = page.getByRole('checkbox', { name: `${name} auswählen` });
 	await bleibt(page, kreuz, async () => {
-		await kreuz.click({ force: true });
+		await kreuz.check();
 		await page.getByRole('button', { name: 'Löschen', exact: true }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'In den Papierkorb' }).click();
 		await expect(kreuz).toHaveCount(0);
@@ -116,7 +116,7 @@ test('Buchakte: nach „Standort ändern“', async ({ page }) => {
 	);
 	const kreuz = page.getByRole('checkbox', { name: `Exemplar B-${s}-${NR} auswählen` });
 	await bleibt(page, kreuz, async () => {
-		await kreuz.click({ force: true });
+		await kreuz.check();
 		await page.getByRole('button', { name: 'Standort ändern' }).click();
 		const dialog = page.getByRole('dialog', { name: 'Standort ändern' });
 		await dialog.getByLabel('Standort', { exact: true }).fill('Keller');
@@ -130,7 +130,7 @@ test('Fehlende Etiketten: nach „als erledigt vermerken“', async ({ page }) =
 	await oeffne(page, '/druck-center', /^Fehlende Etiketten/);
 	const kreuze = page.getByRole('checkbox', { name: new RegExp(`^B-${s}-`) });
 	await bleibt(page, kreuze.nth(NR - 1), async () => {
-		await kreuze.nth(NR - 1).click({ force: true });
+		await kreuze.nth(NR - 1).check();
 		await page.getByRole('button', { name: /als erledigt vermerken/ }).click();
 		await expect(kreuze).toHaveCount(ANZAHL - 1);
 	});
@@ -146,7 +146,7 @@ test('Mahnwesen: nach „Mahnbriefe drucken“', async ({ page }) => {
 	await gehZu(page, '/mahnwesen');
 	const zeile = page.getByRole('row').filter({ hasText: name });
 	await bleibt(page, zeile, async () => {
-		await zeile.getByRole('checkbox').click({ force: true });
+		await zeile.getByRole('checkbox').check();
 		await pdfImFenster(page, page.getByRole('button', { name: 'Mahnbriefe drucken' }));
 		await expect(zeile).toContainText('1× gemahnt');
 	});

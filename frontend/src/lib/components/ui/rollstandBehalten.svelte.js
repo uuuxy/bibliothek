@@ -12,9 +12,10 @@ const EINGRIFFE = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
  * @param {() => string} [liste] welche Liste dasteht; nur in dieselbe führt der Weg an die alte Stelle
  * @param {{ stand: number }} [ablage] hält die Stelle, wenn die Einzelansicht das Bauteil überlebt
  */
-export function rollstandBehalten(offen, liste = () => '', ablage = { stand: 0 }) {
+export function rollstandBehalten(offen, liste, ablage) {
 	const istOffen = $derived(Boolean(offen()));
-	const diese = $derived(liste());
+	const diese = $derived(liste?.() ?? '');
+	const stelle = ablage ?? { stand: 0 };
 	/** @type {boolean | undefined} */
 	let warOffen;
 	let von = '';
@@ -25,12 +26,12 @@ export function rollstandBehalten(offen, liste = () => '', ablage = { stand: 0 }
 		const zurueck = warOffen && !istOffen && diese === von;
 		if (bereich && istOffen && !warOffen) {
 			// Geht das Bauteil schon mit offener Einzelansicht auf, gilt die Stelle aus der Ablage.
-			if (warOffen === false) ablage.stand = bereich.scrollTop;
+			if (warOffen === false) stelle.stand = bereich.scrollTop;
 			bereich.scrollTop = 0;
 		}
 		if (!istOffen) von = diese;
 		warOffen = istOffen;
-		return bereich && zurueck ? untrack(() => rolleZurueck(bereich, ablage.stand)) : undefined;
+		return bereich && zurueck ? untrack(() => rolleZurueck(bereich, stelle.stand)) : undefined;
 	});
 }
 
