@@ -1,6 +1,7 @@
 package bestellung
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
+	"bibliothek/internal/mailservice"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
@@ -196,8 +198,8 @@ func TestWarenkorb_BestellungNimmtGenauIhreTitel(t *testing.T) {
 	if rec := bestelleMitTopf(t, srv, lieferant, a, mitteltopf.Land); rec.Code != http.StatusOK {
 		t.Fatalf("Bestellung: %d %s", rec.Code, rec.Body.String())
 	}
-	if n := signale("bestellstand"); n != 1 {
-		t.Errorf("%d Signale „bestellstand“, erwartet 1: Auf dieses lädt der Warenkorb neu", n)
+	if n := signale("bestellstand"); n != 2 {
+		t.Errorf("%d Signale „bestellstand“, erwartet 2: vor der Mail und mit ihrem Stand", n)
 	}
 	want := []string{"Warenkorb B 2 9,50 9,50 false land"}
 	if got := warenkorbZeilen(t, rufeWarenkorb(srv, http.MethodGet, "", "")); !slices.Equal(got, want) {
@@ -205,9 +207,20 @@ func TestWarenkorb_BestellungNimmtGenauIhreTitel(t *testing.T) {
 	}
 }
 
+// beimSenden ist ein Versand, der jede Mail annimmt und dabei den Test aufruft.
+type beimSenden func()
+
+func (f beimSenden) Sende(context.Context, mailservice.Nachricht) error {
+	f()
+	return nil
+}
+
+func (beimSenden) IstKonfiguriert(context.Context) bool { return true }
+
 // Zwei Plätze zeigen denselben Warenkorb. Bestellt der zweite, nachdem der erste bestellt hat, geht
-// keine zweite Bestellung samt Mail hinaus: Die Titel liegen nicht mehr im Warenkorb. Die übrigen
-// Fenster hören vom geleerten Warenkorb, bevor die Mail des ersten hinausgeht.
+// keine zweite Bestellung samt Mail hinaus: Die Titel liegen nicht mehr im Warenkorb. Warenkorb und
+// Bestellbedarf der übrigen Fenster laden, bevor die Mail des ersten hinausgeht: Auf dem alten Bedarf
+// stünde der Titel so lange wieder als fehlend da.
 func TestWarenkorb_ZweiterPlatzBestelltNichtNochEinmal(t *testing.T) {
 	srv, pool, signale := baueWarenkorbTueren(t)
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Warenkorb-Händler", false)
@@ -215,13 +228,18 @@ func TestWarenkorb_ZweiterPlatzBestelltNichtNochEinmal(t *testing.T) {
 	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", false, mitteltopf.Land)); rec.Code != http.StatusOK {
 		t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
 	}
-	signale("warenkorb")
+	signale("bestellstand")
 
+	vorDerMail := 0
+	srv.Mail = beimSenden(func() { vorDerMail = signale("bestellstand") })
 	if rec := bestelleMitTopf(t, srv, lieferant, titel, mitteltopf.Land); rec.Code != http.StatusOK {
 		t.Fatalf("erste Bestellung: %d %s", rec.Code, rec.Body.String())
 	}
-	if n := signale("warenkorb"); n != 1 {
-		t.Errorf("%d Signale „warenkorb“ nach der ersten Bestellung, erwartet 1", n)
+	if vorDerMail != 1 {
+		t.Errorf("%d Signale „bestellstand“ vor der Mail, erwartet 1", vorDerMail)
+	}
+	if n := signale("bestellstand"); n != 1 {
+		t.Errorf("%d Signale „bestellstand“ nach der Mail, erwartet 1 mit ihrem Stand", n)
 	}
 	rec := bestelleMitTopf(t, srv, lieferant, titel, mitteltopf.Land)
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), meldungNichtImWarenkorb) {

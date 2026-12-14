@@ -3,6 +3,7 @@
      „Für später gespeichert" unter den Artikeln im Warenkorb des Google Store; was hinzugefügt
      ist, steht oben mit der Marke „Bestellbedarf N" (bedarfFilter.js). -->
 <script>
+	import { onMount } from 'svelte';
 	import Icon from '../ui/Icon.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -11,6 +12,7 @@
 	import BedarfZeile, { STELLEN, SPALTEN } from './BedarfZeile.svelte';
 	import NeueAuflageDialog from './NeueAuflageDialog.svelte';
 	import { offenerBedarf } from './bedarfFilter.js';
+	import { abonniereNeuladen } from '../../liveEvents.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
@@ -21,6 +23,14 @@
 	 * @type {{ vorschlaege: any[], onAddToCart?: (titel: any, menge: any) => void }}
 	 */
 	let { vorschlaege, onAddToCart } = $props();
+
+	// Was ein anderer Platz bestellt, verlässt den gemeinsamen Warenkorb auch hier; auf dem Stand von
+	// vorhin stünde es danach wieder als fehlend da und ginge ein zweites Mal hinaus.
+	onMount(() => {
+		void bestellStore.loadRecommendations();
+		return abonniereNeuladen('bestellstand', () => bestellStore.loadRecommendations());
+	});
+
 	// Kam der Bedarf nicht, steht der Grund statt der leeren Liste da: „Kein Schulbuch fehlt" hieße,
 	// es sei nichts zu bestellen. Scheitert nur das Auffrischen, bleibt die Liste von vorhin stehen.
 	const ladefehler = $derived(bestellStore.nichtGeladen.bedarf);
@@ -55,14 +65,6 @@
 	// Nur die ersten Einträge ins DOM (Muster wie Bestandstabelle/Inventur-Startseite).
 	let maxVisible = $state(60);
 	let sichtbare = $derived(offene.slice(0, maxVisible));
-
-	// Nach einem Datenwechsel (z. B. Wareneingang) wieder von vorn. Nur gelesen, um die
-	// Abhängigkeit herzustellen; `void` statt des Komma-Operators, den die Typprüfung als
-	// wirkungslosen Ausdruck meldet.
-	$effect(() => {
-		void vorschlaege;
-		maxVisible = 60;
-	});
 
 	// Ein hinzugefügter Titel verlässt die Liste samt dem Knopf, auf dem der Fokus stand: Er rückt
 	// auf „hinzufügen" der nächsten Zeile, ohne Zeile auf den Anfang des Inhalts.

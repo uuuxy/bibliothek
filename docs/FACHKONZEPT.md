@@ -441,9 +441,12 @@ Die Software verwaltet Bedarfe und Lieferungen:
   der Kopf nennt, mit wie vielen Kindern gerechnet wurde, denn ohne Ausgabe über das Programm ist der
   Bedarf zu niedrig. Auflagen desselben Werks bilden eine Zeile, gezeigt wird die neueste, weil sie
   bestellt wird (§13). Die Bestellliste als PDF liest dieselbe Quelle (`bestellbedarfMitEinstellungen`).
+  Die Liste lädt beim Öffnen und auf das Signal `bestellstand` neu, das schon vor der Bestellmail
+  hinausgeht: Was ein anderer Platz bestellt, verlässt den gemeinsamen Warenkorb, und auf dem alten
+  Stand stünde es hier wieder als fehlend da.
   Belegt: `internal/repository/bestellbedarf_schuelerzahl_pg_test.go`,
   `internal/api/bestellung/bestellbedarf_test.go`, `internal/api/bestellung/bestellbedarf_pdf_pg_test.go`,
-  `BedarfZeile.test.js`, `frontend/e2e/auflagen-bestellbedarf.spec.js`.
+  `BedarfZeile.test.js`, `BestellEntwurf.test.js`, `frontend/e2e/auflagen-bestellbedarf.spec.js`.
 - **Warenkorb:** Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten dürfen
   (`create_orders`); er liegt auf dem Server (`GET`/`POST /api/warenkorb`,
   `PATCH`/`DELETE /api/warenkorb/{id}`, Tabelle `warenkorb`). Ein Titel steht darin höchstens einmal:

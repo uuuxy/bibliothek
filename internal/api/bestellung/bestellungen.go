@@ -103,9 +103,10 @@ func (t *Tueren) legeBestellungAn(w http.ResponseWriter, r *http.Request, bestel
 		return
 	}
 
-	// Die übrigen Fenster sehen den geleerten Warenkorb gleich, nicht erst nach der Mail.
-	t.MeldeWarenkorb()
-	// Zuletzt, mit dem Stand der Mail.
+	// Die übrigen Fenster sehen den geleerten Warenkorb und den kleineren Bedarf gleich, nicht erst
+	// nach der Mail.
+	t.MeldeBestellstand()
+	// Noch einmal zuletzt, mit dem Stand der Mail.
 	defer t.MeldeBestellstand()
 
 	if !t.Post().IstKonfiguriert(ctx) {
