@@ -151,11 +151,11 @@ export function erzeugePlaner() {
 		}
 	}
 
-	// Veröffentlichen speichert den Entwurf zuerst — was die Schulleitung im PDF sah und
-	// was das Kollegium gleich sieht, soll derselbe Stand sein.
+	// Veröffentlichen speichert den Entwurf zuerst, den von vor der Frage: Was die Schulleitung im PDF
+	// sah, sieht gleich das Kollegium. Solange sie offen ist, kann ein Signal neu laden.
 	async function veroeffentlichen() {
-		const fristen =
-			zustand.art === 'rueckgabe' ? ', und die Termine werden die Fristen der Klassen' : '';
+		const { art, entwurf } = zustand;
+		const fristen = art === 'rueckgabe' ? ', und die Termine werden die Fristen der Klassen' : '';
 		if (
 			!(await bestaetigen({
 				titel: 'Plan veröffentlichen?',
@@ -166,13 +166,13 @@ export function erzeugePlaner() {
 			return;
 		zustand.speichert = true;
 		try {
-			const gespeichert = await dienst.speicherePlan(zustand.art, zustand.entwurf);
+			const gespeichert = await dienst.speicherePlan(art, entwurf);
 			if (!gespeichert.ok) {
 				melde(gespeichert.meldung, 'error');
-				if (gespeichert.konflikt) zustand.fremdeAenderung = true;
+				if (gespeichert.konflikt) zustand.fremdeAenderung = zustand.entwurf === entwurf;
 				return;
 			}
-			const erg = await dienst.veroeffentlichePlan(zustand.art);
+			const erg = await dienst.veroeffentlichePlan(art);
 			melde(erg.meldung, erg.ok ? 'success' : 'error');
 			// Auch nach einem Fehlschlag neu laden: Kam keine Antwort, kann der Server den Plan
 			// schon veröffentlicht haben, und der Planer darf dann nicht weiter einen Entwurf zeigen.
@@ -186,7 +186,7 @@ export function erzeugePlaner() {
 	}
 
 	// Mit der Sperre des Speicherns: Ein zweiter Auftrag vor der Antwort verwürfe ein zweites Mal.
-	// Gemeint ist der Plan aus der Frage; solange sie offen ist, kann ein Signal neu laden.
+	// Wie beim Veröffentlichen gilt der Plan von vor der Frage.
 	async function verwerfen() {
 		const plan = zustand.stand?.plan;
 		if (!plan || zustand.speichert) return;
