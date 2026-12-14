@@ -302,9 +302,9 @@ func (t *Tueren) ladeKlassenVorDemImport(r *http.Request) []repository.KlasseImP
 // gleicheLMFPlaeneAb passt nach einem übernommenen Abgleich die LMF-Pläne an die Klassen an
 // (service.GleicheLMFPlaeneAb) und schreibt jede Änderung ins Protokoll: Sie verschiebt Zeiten und
 // beim Büchertausch Fristen, ohne dass jemand gespeichert hat. Der Import ist dann schon
-// geschrieben und gilt; ein Fehler am Plan steht im Log, die Antwort bleibt die des Imports, und
-// der nächste Abgleich holt es nach. Der Plan folgt auch, wenn der Browser die Antwort nicht mehr
-// abwartet.
+// geschrieben und gilt; ein Fehler am Plan steht im Log, und die Antwort bleibt die des Imports.
+// Neue Klassen setzt dann der nächste Abgleich ein; eine geleerte kennt er nicht mehr, sie steht bis
+// zum Herausnehmen im Planer da. Der Plan folgt auch, wenn der Browser die Antwort nicht mehr abwartet.
 func (t *Tueren) gleicheLMFPlaeneAb(r *http.Request, klassenVorher []repository.KlasseImPlan) {
 	ctx := context.WithoutCancel(r.Context())
 	abgleiche, err := service.GleicheLMFPlaeneAb(ctx, t.DB.Pool, t.Jetzt(), klassenVorher)
