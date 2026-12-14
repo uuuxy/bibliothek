@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, within, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import MahnwesenTabelle from './MahnwesenTabelle.svelte';
@@ -16,7 +16,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
  * gedruckt wurde. Vorher stand dort „1. Erinnerung" oder „Mahnung", gerechnet aus den Tagen
  * über der Frist, gleich ob je ein Brief gedruckt wurde.
  */
-beforeAll(async () => {
+beforeEach(async () => {
 	/** @type {any} */ (apiFetch).mockResolvedValue({
 		ok: true,
 		json: async () => ({
