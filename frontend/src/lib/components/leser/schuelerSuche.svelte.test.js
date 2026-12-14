@@ -70,6 +70,30 @@ describe('Leserdatei-Suche', () => {
 		}
 	});
 
+	// Nach dem Schließen einer Akte: Ohne Zeilen gäbe es die Stelle nicht, an die die Liste zurückrollt.
+	it('lädt still nach: Die Liste bleibt stehen, bis die neue da ist', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(ok(treffer));
+		/** @type {any} */
+		let suche;
+		const stopp = $effect.root(() => {
+			suche = erzeugeSchuelerSuche();
+		});
+		try {
+			await suche.lade();
+			vi.mocked(apiFetch).mockResolvedValue(ok([{ ...treffer[0], nachname: 'Neu' }]));
+			const still = suche.lade({ still: true });
+			expect([suche.beschaeftigt, suche.schueler.length]).toEqual([false, 1]);
+			await still;
+			expect(suche.schueler[0].nachname).toBe('Neu');
+
+			const laut = suche.lade();
+			expect(suche.beschaeftigt).toBe(true);
+			await laut;
+		} finally {
+			stopp();
+		}
+	});
+
 	// Auch das Lesen des Rumpfs dauert: Die Antwort der älteren Suche kann schon da sein, während
 	// ihr Rumpf erst nach der neueren gelesen ist.
 	it('lässt eine überholte Antwort nicht gewinnen, deren Rumpf zuletzt gelesen ist', async () => {

@@ -84,8 +84,13 @@
 	// dass der Scan verloren geht, ohne dass jemand einen Fehler sieht. Bewusst per
 	// .focus() statt per autofocus-Attribut: Das Attribut wirkt nur beim ersten Laden des
 	// Dokuments, und diese Oberfläche wechselt die Ansicht ohne Seitenwechsel.
+	//
+	// Steht noch ein Suchwort da, etwa nach dem Rückweg aus einer Akte, ist es markiert: Der nächste
+	// Scan ersetzt es, statt sich hinten anzuhängen und nichts zu finden.
 	$effect(() => {
-		if (autofokus) feld?.focus();
+		if (!autofokus) return;
+		feld?.focus();
+		feld?.select();
 	});
 </script>
 

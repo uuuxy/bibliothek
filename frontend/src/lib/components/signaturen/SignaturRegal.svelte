@@ -74,6 +74,13 @@
 		appState.activeBookId = titelId;
 		uiStore.activeTab = 'book_detail';
 	}
+
+	/** Aus der Buchakte zurück stehen die Bücher, wo sie standen; die einer anderen Signatur beginnen
+	 *  oben. @param {HTMLElement} node */
+	function zurStelle(node) {
+		const { signatur: von, stand } = appState.systematikStelle;
+		if (von === signatur) node.scrollTop = stand;
+	}
 </script>
 
 <!-- Der Kopf bleibt stehen, die Bücher darunter rollen. -->
@@ -129,7 +136,13 @@
 					Die ersten {buecher.length} Titel. Die übrigen findet die Suche unter „Suche & Filter“.
 				</p>
 			{/if}
-			<div use:resthoehe class="overflow-x-auto lg:max-h-(--resthoehe) lg:overflow-y-auto">
+			<div
+				use:resthoehe
+				use:zurStelle
+				onscroll={(e) =>
+					(appState.systematikStelle = { signatur, stand: e.currentTarget.scrollTop })}
+				class="overflow-x-auto lg:max-h-(--resthoehe) lg:overflow-y-auto"
+			>
 				<Tabelle beschriftung="Bücher der Signatur">
 					<thead>
 						<tr>

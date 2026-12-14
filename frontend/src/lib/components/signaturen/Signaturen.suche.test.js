@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/svelte';
+import { cleanup, render, screen, fireEvent } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
@@ -7,6 +7,7 @@ vi.mock('../../apiFetch.js', async (original) => ({
 }));
 
 import { apiGet } from '../../apiFetch.js';
+import { beginneSystematikVorn } from '../../../inventur/lib/store.svelte.js';
 import Signaturen from './Signaturen.svelte';
 
 // Die Suche über die Signaturen liest wie die übrigen Listen und die Titelsuche im Katalog:
@@ -15,6 +16,7 @@ import Signaturen from './Signaturen.svelte';
 // sie liefert.
 describe('Signaturen: Suche', () => {
 	beforeEach(() => {
+		beginneSystematikVorn();
 		vi.mocked(apiGet).mockReset();
 		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ pfad) =>
 			pfad === '/api/signaturen'
@@ -52,6 +54,15 @@ describe('Signaturen: Suche', () => {
 		expect(screen.getByText('LMF Deu 7')).toBeTruthy();
 		expect(screen.getByText('LMF Bio 7')).toBeTruthy();
 		expect(screen.queryByText('LMF Deu 8')).toBeNull();
+	});
+
+	it('steht nach dem Weg in die Buchakte und zurück noch da', async () => {
+		await suche('krimi');
+		cleanup();
+		render(Signaturen);
+		expect(await screen.findByText('D Mül')).toBeTruthy();
+		expect(screen.getByLabelText('Signatur suchen')).toHaveProperty('value', 'krimi');
+		expect(screen.queryByText('LMF Deu 7')).toBeNull();
 	});
 
 	it('findet die Wörter in jeder Folge', async () => {

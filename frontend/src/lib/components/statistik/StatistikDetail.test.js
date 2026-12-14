@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent } from '@testing-library/svelte';
+import { cleanup, render, fireEvent } from '@testing-library/svelte';
 import StatistikDetail from './StatistikDetail.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { appState, beginneBerichteVorn } from '../../../inventur/lib/store.svelte.js';
@@ -48,6 +48,22 @@ describe('Statistik-Detailseite: Auswahl der Übersicht', () => {
 });
 
 describe('Statistik-Detailseite', () => {
+	// Die Buchakte eines Titels baut die Seite ab.
+	it('behält Suchwort und Filter bis zum Weg zurück aus der Buchakte', async () => {
+		const hin = render(StatistikDetail);
+		await hin.findByText('Momo');
+		await fireEvent.input(hin.getByLabelText('Titel oder Autor suchen'), {
+			target: { value: 'Paterson' }
+		});
+		expect(hin.queryByText('Momo')).toBeNull();
+
+		cleanup();
+		const zurueck = render(StatistikDetail);
+		await zurueck.findByText('Brücke nach Terabithia');
+		expect(zurueck.queryByText('Momo')).toBeNull();
+		expect(zurueck.getByLabelText('Titel oder Autor suchen')).toHaveProperty('value', 'Paterson');
+	});
+
 	it('nennt je Titel Zahl und Autor', async () => {
 		const screen = render(StatistikDetail);
 		expect(await screen.findByText('Brücke nach Terabithia')).toBeTruthy();

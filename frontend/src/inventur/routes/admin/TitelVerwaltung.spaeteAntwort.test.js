@@ -136,9 +136,9 @@ describe('TitelVerwaltung: „Verwerfen“, während „Speichern“ auf die ISB
 		expect(gesendet()).toEqual([]);
 	});
 
-	// Die Maske blendet im Browser aus und lebt so lange noch; die Attrappe in vitest.setup.js
-	// meldet jede Bewegung sofort als beendet.
-	it('auch nicht, während die Maske ausblendet', async () => {
+	// Mit einem Ausblenden (`out:`) lebte die Maske so lange noch und stünde über der Liste. Die
+	// Attrappe in vitest.setup.js meldet jede Bewegung sofort als beendet, hier dauert sie wie im Browser.
+	it('die Maske ist sofort weg, ohne auszublenden', async () => {
 		await speichernWartet();
 		const bewegung = vi.spyOn(Element.prototype, 'animate').mockImplementation((_bilder, dauer) => {
 			const animation = /** @type {any} */ ({ onfinish: null, cancel: () => {}, currentTime: 0 });
@@ -150,7 +150,7 @@ describe('TitelVerwaltung: „Verwerfen“, während „Speichern“ auf die ISB
 			await klicke('Schließen');
 			bestaetigungStore.antworten(true);
 			await antworte();
-			expect(feld('buch-titel'), 'die Maske blendet noch aus').not.toBeNull();
+			expect(feld('buch-titel'), 'die Maske blendet noch aus').toBeNull();
 			expect(gesendet()).toEqual([]);
 		} finally {
 			bewegung.mockRestore();

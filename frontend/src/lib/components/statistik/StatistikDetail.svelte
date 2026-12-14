@@ -42,10 +42,8 @@
 		fetchListe();
 	});
 
-	// Lokale Filter — reine Client-Reaktivität, keine API-Calls
-	let filterFach = $state('alle');
-	let filterSystematik = $state('alle');
-	let suchbegriff = $state('');
+	// Filter über die geladene Liste, ohne Abruf; in appState, weil die Buchakte die Seite abbaut.
+	const auswahl = $derived(appState.rennerFilter);
 
 	// Deutsch und Zahlen nach Wert wie jede Liste (Intl.Collator('de', { numeric: true })).
 	/** @param {unknown} a @param {unknown} b */
@@ -59,10 +57,10 @@
 
 	const gefiltert = $derived(
 		items.filter((i) => {
-			if (filterFach !== 'alle' && i.fachbereich !== filterFach) return false;
-			if (filterSystematik !== 'alle' && i.systematik !== filterSystematik) return false;
+			if (auswahl.fach !== 'alle' && i.fachbereich !== auswahl.fach) return false;
+			if (auswahl.systematik !== 'alle' && i.systematik !== auswahl.systematik) return false;
 			// Die Suchregel der übrigen Listen: Umlaute, Akzente und die Folge der Wörter zählen nicht.
-			return passtZurSuche(suchbegriff, i.titel, i.autor);
+			return passtZurSuche(auswahl.suche, i.titel, i.autor);
 		})
 	);
 </script>
@@ -92,19 +90,19 @@
 		<!-- Lokale Filterzeile -->
 		<div class="flex flex-wrap items-center gap-3">
 			<Suchfeld
-				bind:wert={suchbegriff}
+				bind:wert={appState.rennerFilter.suche}
 				platzhalter="Titel oder Autor …"
 				etikett="Titel oder Autor suchen"
 				klasse="flex-1 min-w-40"
 			/>
 			<Select
-				bind:value={filterFach}
+				bind:value={appState.rennerFilter.fach}
 				options={mitAlle('Fachbereich: alle', fachOptionen)}
 				class="w-56"
 				aria-label="Nach Fachbereich filtern"
 			/>
 			<Select
-				bind:value={filterSystematik}
+				bind:value={appState.rennerFilter.systematik}
 				options={mitAlle('Systematik: alle', systematikOptionen)}
 				class="w-56"
 				aria-label="Nach Systematik filtern"

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import Katalogseite from './KatalogSuche.svelte';
+import { beginneKatalogVorn } from '$lib/store.svelte.js';
 import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 import { apiFetch } from '../../lib/apiFetch.js';
 
@@ -58,6 +59,7 @@ beforeAll(() => {
 // Zurück auf „kein Exemplar": Die Antwort eines Falls gälte sonst im nächsten weiter.
 beforeEach(() => {
 	vergissTitelListen();
+	beginneKatalogVorn();
 	vi.mocked(apiFetch).mockReset();
 });
 

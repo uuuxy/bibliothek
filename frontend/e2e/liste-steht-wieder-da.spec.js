@@ -1,0 +1,183 @@
+import { test, expect } from '@playwright/test';
+import {
+	bewegungVorbei,
+	gehZu,
+	oeffneSystematik,
+	seedSQL,
+	uiLogin,
+	uniqueSuffix
+} from './helpers.js';
+
+// Wer unten in einer Liste eine Zeile öffnet und wieder schließt, steht danach an derselben Stelle,
+// mit demselben Suchwort. Das sieht nur der Browser: jsdom rollt nicht. Die Hilfe prüft hilfe.spec.js,
+// den Anfang der Einzelansicht ansicht-beginnt-oben.spec.js.
+const s = uniqueSuffix().slice(-6).toUpperCase();
+// Mehr als die fünfzig, die Katalog und Titel-Verwaltung auf einmal zeigen.
+const ANZAHL = 60;
+const NAME = `Zz${s} 55`;
+
+test.use({ viewport: { width: 1280, height: 600 } });
+
+/** Leser „Probe Zz… 01“ bis „… 60“. @param {string} felder @param {string} werte */
+const leser = (felder = '', werte = '') => `
+	INSERT INTO leser (barcode_id, vorname, nachname, klasse, abgaenger_jahr${felder})
+	SELECT 'S-${s}-' || n, 'Probe', 'Zz${s} ' || to_char(n, 'FM00'), '07A', 2031${werte}
+	FROM generate_series(1, ${ANZAHL}) n;`;
+/** Titel „Zz… 01“ bis „… 60“ mit je einem Exemplar. */
+const titel = `
+	WITH t AS (
+		INSERT INTO buecher_titel (titel, autor, signatur)
+		SELECT 'Zz${s} ' || to_char(n, 'FM00'), 'Beyer', 'Zz${s}' FROM generate_series(1, ${ANZAHL}) n
+		RETURNING id, titel
+	)
+	INSERT INTO buecher_exemplare (titel_id, barcode_id) SELECT id, 'B-${s}-' || right(titel, 2) FROM t;`;
+
+test.afterEach(() => {
+	seedSQL(`
+		DELETE FROM ausleihen WHERE exemplar_id IN (SELECT id FROM buecher_exemplare WHERE barcode_id LIKE 'B-${s}-%');
+		DELETE FROM bestellungen_verlauf WHERE lieferant_name LIKE 'Zz${s} %';
+		DELETE FROM buecher_titel WHERE titel LIKE 'Zz${s} %';
+		DELETE FROM leser WHERE nachname LIKE 'Zz${s} %';
+	`);
+});
+
+/**
+ * Öffnet die Zeile, schließt die Einzelansicht wieder und vergleicht, wie weit gerollt ist.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} zeile
+ * @param {() => Promise<unknown>} schliesse
+ */
+async function stehtWiederDa(page, zeile, schliesse) {
+	// Alle Bereiche um die Zeile: Die Bücher einer Signatur rollen in einem eigenen.
+	const gerollt = () =>
+		zeile.evaluate((el) => {
+			let summe = 0;
+			for (let e = el.parentElement; e; e = e.parentElement) summe += e.scrollTop;
+			return Math.round(summe);
+		});
+	await zeile.scrollIntoViewIfNeeded();
+	const vorher = await gerollt();
+	expect(vorher, 'die Liste ist zu kurz, es wurde nichts gemessen').toBeGreaterThan(300);
+	await zeile.click();
+	await schliesse();
+	await expect(zeile, 'die Zeile ist nicht mehr im Bild').toBeInViewport();
+	await bewegungVorbei(page.locator('#hauptinhalt'));
+	expect(Math.abs((await gerollt()) - vorher), 'die Liste steht woanders').toBeLessThan(5);
+}
+
+/**
+ * Die Leserdatei sucht auf dem Server: Erst mit seiner Antwort steht die Liste, an der gemessen wird.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} feld
+ */
+async function sucheLeser(page, feld) {
+	const antwort = page.waitForResponse((a) => a.url().includes(`q=Zz${s}`));
+	await feld.fill(`Zz${s}`);
+	await (await antwort).finished();
+	await bewegungVorbei(page.locator('#hauptinhalt'));
+}
+
+/** @param {import('@playwright/test').Page} page @param {string} name */
+const knopf = (page, name) => page.getByRole('main').getByRole('button', { name, exact: true });
+
+test('Leserdatei: aktive Leser', async ({ page }) => {
+	seedSQL(leser());
+	await uiLogin(page);
+	await gehZu(page, '/schuelerdatei');
+	const feld = page.getByRole('searchbox', { name: 'Leser suchen' });
+	await sucheLeser(page, feld);
+	const zeile = page.getByRole('row').filter({ hasText: NAME });
+	await stehtWiederDa(page, zeile, () => knopf(page, 'Akte schließen').click());
+	await expect(feld).toHaveValue(`Zz${s}`);
+
+	// Das Suchwort ist markiert: Der nächste Scan ersetzt es, und die Seite holt das Feld ins Bild.
+	await page.keyboard.type(`Zz${s} 07`);
+	await expect(feld).toHaveValue(`Zz${s} 07`);
+	await expect(feld).toBeInViewport();
+});
+
+test('Leserdatei: Ehemalige', async ({ page }) => {
+	seedSQL(leser(', ist_abgaenger, abgaenger_seit', ', true, now()'));
+	await uiLogin(page);
+	await gehZu(page, '/schuelerdatei');
+	await page.getByRole('tab', { name: 'Ehemalige' }).click();
+	const feld = page.getByRole('main').getByRole('searchbox');
+	await sucheLeser(page, feld);
+	const zeile = page.getByRole('row').filter({ hasText: NAME });
+	await stehtWiederDa(page, zeile, () => knopf(page, 'Akte schließen').click());
+	await expect(feld).toHaveValue(`Zz${s}`);
+});
+
+test('Medienkatalog: „Suche & Filter“, über den Pfeil und über „Zurück“ des Browsers', async ({
+	page
+}) => {
+	seedSQL(titel);
+	await uiLogin(page);
+	await gehZu(page, '/medienkatalog');
+	const feld = page.locator('#katalog-suchfeld');
+	await feld.fill(`Zz${s}`);
+	await page.getByRole('button', { name: /^Mehr laden/ }).click();
+	const kachel = knopf(page, NAME);
+	await stehtWiederDa(page, kachel, () => knopf(page, 'Zurück zum Katalog').click());
+	await stehtWiederDa(page, kachel, async () => {
+		await expect(page.getByRole('heading', { name: NAME })).toBeVisible();
+		await page.goBack();
+	});
+	await expect(feld).toHaveValue(`Zz${s}`);
+});
+
+test('Medienkatalog: Titel-Verwaltung', async ({ page }) => {
+	seedSQL(titel);
+	await uiLogin(page);
+	await gehZu(page, '/medienkatalog');
+	await page.getByRole('tab', { name: 'Titel-Verwaltung' }).click();
+	const feld = page.getByRole('main').getByRole('searchbox');
+	await feld.fill(`Zz${s}`);
+	await page.getByRole('button', { name: /^Weitere Bücher laden/ }).click();
+	await stehtWiederDa(page, knopf(page, NAME), () => knopf(page, 'Schließen').click());
+	await expect(feld).toHaveValue(`Zz${s}`);
+});
+
+test('Bestellwesen: Bestellhistorie', async ({ page }) => {
+	seedSQL(`
+		INSERT INTO bestellungen_verlauf (lieferant_name, lieferant_email, bestelldatum)
+		SELECT 'Zz${s} ' || to_char(n, 'FM00'), 'e2e@example.invalid', now() - n * interval '1 minute'
+		FROM generate_series(1, ${ANZAHL}) n;`);
+	await uiLogin(page);
+	await gehZu(page, '/bestellungen');
+	await page.getByRole('tab', { name: 'Bestellhistorie' }).click();
+	const zeile = page.getByRole('button', { name: new RegExp(`${NAME}.*Bestellung öffnen`) });
+	await stehtWiederDa(page, zeile, () => knopf(page, 'Zurück zur Bestellhistorie').click());
+});
+
+// Ab 1024 px stehen Signaturen und Bücher nebeneinander und rollen jede für sich, darunter rollt die Seite.
+for (const breite of [1280, 800]) {
+	test(`Systematik: Bücher einer Signatur bei ${breite} px`, async ({ page }) => {
+		seedSQL(titel);
+		await page.setViewportSize({ width: breite, height: 600 });
+		await uiLogin(page);
+		await oeffneSystematik(page, 'Signaturen');
+		const feld = page.getByLabel('Signatur suchen');
+		await feld.fill(`Zz${s}`);
+		await page.getByRole('button', { name: new RegExp(`^Zz${s}`) }).click();
+		await stehtWiederDa(page, knopf(page, NAME), () =>
+			knopf(page, 'Zurück zu den Signaturen').click()
+		);
+		await expect(feld).toHaveValue(`Zz${s}`);
+	});
+}
+
+test('Statistik: beliebteste Titel', async ({ page }) => {
+	seedSQL(`${titel}
+		INSERT INTO ausleihen (exemplar_id, ausgeliehen_am, rueckgabe_frist, rueckgabe_am)
+		SELECT e.id, now() - interval '2 days', now(), now() - interval '1 day'
+		FROM buecher_exemplare e, generate_series(1, 5) WHERE e.barcode_id LIKE 'B-${s}-%';`);
+	await uiLogin(page);
+	await gehZu(page, '/statistiken/renner');
+	const feld = page.getByPlaceholder('Titel oder Autor …');
+	await feld.fill(`Zz${s}`);
+	await stehtWiederDa(page, knopf(page, NAME), () =>
+		knopf(page, 'Zurück zu den beliebtesten Titeln').click()
+	);
+	await expect(feld).toHaveValue(`Zz${s}`);
+});

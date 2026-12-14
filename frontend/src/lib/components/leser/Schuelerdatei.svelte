@@ -21,6 +21,7 @@
 	import { schuelerdateiReiter } from './schuelerdateiReiter.js';
 	import VielleichtDoppelt from './VielleichtDoppelt.svelte';
 	import { erzeugeVielleichtDoppelt } from './vielleichtDoppelt.svelte.js';
+	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 
 	const rechte = $derived(schuelerRechte(authStore.currentUser));
 	const doppelt = erzeugeVielleichtDoppelt(() => rechte.zusammenfuehren);
@@ -43,12 +44,15 @@
 	// „Leser anlegen“ öffnet die Seite „Stammdaten bearbeiten“ leer (LeserBearbeiten ohne Leser);
 	// nach dem Speichern steht die Akte des neuen Lesers da.
 	let neuerLeser = $state(false);
+	rollstandBehalten(() => geoeffneterLeser || neuerLeser);
 
 	// Markierung für den Ausweis-Stapeldruck (leserAuswahl.svelte.js, Größen-Ratsche).
 	const gewaehlt = erzeugeLeserAuswahl(() => suche.schueler);
 
 	// Suche und Liste: schuelerSuche.svelte.js (Größen-Ratsche); die erste Ladung stößt es selbst an.
 	const suche = erzeugeSchuelerSuche();
+	// Das Suchwort der Ehemaligen steht hier, weil die Akte ihre Liste abbaut.
+	let ehemaligeSuche = $state('');
 
 	/** Selbst gesucht und angeklickt = Datenpflege-Absicht: Profil öffnet Stammdaten. @param {any} s */
 	function oeffneStammdaten(s) {
@@ -100,7 +104,7 @@
 				onMerged={(id) => (geoeffneterLeser = { id })}
 				onDeselect={() => {
 					geoeffneterLeser = null;
-					suche.lade();
+					suche.lade({ still: true });
 					doppelt.lade();
 					profilReiter = 'stammdaten';
 				}}
@@ -163,7 +167,7 @@
 					{/if}
 				</div>
 			{:else if aktiverReiter === 'graduates'}
-				<EhemaligeListe onSelect={oeffneStammdaten} {rechte} />
+				<EhemaligeListe bind:suche={ehemaligeSuche} onSelect={oeffneStammdaten} {rechte} />
 			{:else if aktiverReiter === 'doppelt'}
 				<VielleichtDoppelt {doppelt} onZusammengefuehrt={() => suche.lade()} />
 			{:else if aktiverReiter === 'deleted'}

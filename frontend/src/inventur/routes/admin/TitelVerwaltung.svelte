@@ -7,7 +7,7 @@
 	import LadeFehler from '../../../lib/components/ui/LadeFehler.svelte';
 	import { appState, melde } from '$lib/store.svelte.js';
 	import { fehlertext } from '../../../lib/utils/fehlertext.js';
-	import { beginntOben } from '../../../lib/actions/beginntOben.js';
+	import { rollstandBehalten } from '../../../lib/components/ui/rollstandBehalten.svelte.js';
 	import Bestandstabelle from '$lib/components/admin/Bestandstabelle.svelte';
 	import BuchFormular from '$lib/components/admin/BuchFormular.svelte';
 	import AdminBuchAktionen from '$lib/components/admin/AdminBuchAktionen.svelte';
@@ -39,8 +39,8 @@
 	let buchAktionen = $state();
 	/** @type {string[]|null} Bücher-IDs, die gerade einer Klasse zugewiesen werden (Picker offen). */
 	let klassenZuweisenIds = $state(null);
-
 	let formular = $state(leeresBuchFormular());
+	rollstandBehalten(() => istBearbeitenModus);
 
 	ladeNachWechsel(liste.lade);
 	onMount(liste.lade);
@@ -154,7 +154,7 @@
 	}
 </script>
 
-<div use:beginntOben={istBearbeitenModus} class="relative min-h-[calc(100vh-8rem)]">
+<div class="relative min-h-[calc(100vh-8rem)]">
 	{#if istBearbeitenModus}
 		<BuchFormular
 			bind:formular

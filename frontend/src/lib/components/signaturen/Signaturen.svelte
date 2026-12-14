@@ -28,7 +28,7 @@
 	let signaturen = $state.raw(/** @type {import('../../utils/signaturen.js').Signatur[]} */ ([]));
 	let laedt = $state(true);
 	let ladefehler = $state('');
-	let suche = $state('');
+	const suche = $derived(appState.systematikSuche);
 	let loescht = $state(false);
 	/** @type {import('svelte').ComponentProps<typeof SignaturDialog>['auftrag']} */
 	let auftrag = $state(null);
@@ -62,7 +62,7 @@
 	async function uebernimm(signatur, offen) {
 		if (offen) {
 			if (auftrag?.art === 'anlegen') {
-				suche = '';
+				appState.systematikSuche = '';
 				appState.systematikSignatur = signatur;
 			}
 			auftrag = null;
@@ -92,7 +92,7 @@
 <div class="flex flex-col gap-4 pt-4">
 	<Suchpille
 		id="signaturen-suchfeld"
-		bind:wert={suche}
+		bind:wert={appState.systematikSuche}
 		etikett="Signatur suchen"
 		platzhalter="Signatur oder Name, zum Beispiel Krimi …"
 	/>

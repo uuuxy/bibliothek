@@ -9,6 +9,9 @@
      einen Seitentitel. Der Name kommt aus dem Menü (menue.js: bildschirmTitel), damit es
      keine zweite Liste von Bildschirmnamen gibt.
 
+     Jede Seite beginnt oben; aus der Buchakte zurück steht sie wieder dort, wo sie stand
+     (rollstandBehalten); was dort gewählt und gesucht war, steht in appState.
+
      id + tabindex: Ziel des Skip-Links (SkipLink.svelte); tabindex="-1" macht das
      Element programmatisch fokussierbar, ohne es in die Tab-Reihenfolge zu nehmen.
      Gate: e2e/barrierefreiheit-axe.spec.js (Gerüst).
@@ -21,9 +24,15 @@
 	import { beginntOben } from '../../actions/beginntOben.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { bildschirmTitel } from '../../menue.js';
+	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 
 	/** @type {{ children: import('svelte').Snippet }} */
 	let { children } = $props();
+
+	rollstandBehalten(
+		() => uiStore.activeTab === 'book_detail',
+		() => uiStore.activeTab
+	);
 </script>
 
 <main

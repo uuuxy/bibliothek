@@ -81,12 +81,16 @@ describe('Theken-Übergabe', () => {
 		appState.systematikSignatur = 'Kri';
 		appState.berichteReiter = 'statistiken';
 		appState.statistikAuswahl.medientyp = 'lmf';
+		const gesucht = { katalogSuche: 'Wetter', systematikSuche: 'Krimi' };
+		Object.assign(appState, gesucht);
+		appState.rennerFilter.suche = 'Momo';
 		schalteAuswahlUm(buch, 'Wetter');
 		const offen = { searchQuery: 'Wetter', bestandsAnsicht: 'ohne', activeBookId: 'b1' };
 		Object.assign(appState, offen, { selectedBook: buch, bookToEdit: buch });
 
 		leerlaufSperre.thekeLeeren();
 		expect(appState).toMatchObject({ ...offen, selectedBook: buch, bookToEdit: buch });
+		expect(appState).toMatchObject({ ...gesucht, rennerFilter: { suche: 'Momo' } });
 		expect(namen()).toHaveLength(3);
 		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
 		expect(titel.buecher).toHaveLength(1);
@@ -106,8 +110,11 @@ describe('Theken-Übergabe', () => {
 			''
 		]);
 		expect(istGewaehlt(buch)).toBe(false);
+		expect(appState.rennerFilter.suche).toBe('');
 		expect(appState).toMatchObject({
 			searchQuery: '',
+			katalogSuche: '',
+			systematikSuche: '',
 			bestandsAnsicht: 'mit',
 			activeBookId: null,
 			selectedBook: null,

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import Katalogseite from './KatalogSuche.svelte';
 import { holeBuecherListe } from '$lib/admin_api.js';
+import { beginneKatalogVorn } from '$lib/store.svelte.js';
 import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 
 // Die Frage nach einem Exemplar geht an den Server; ohne eigene Antwort trägt keine Nummer eines.
@@ -21,6 +22,7 @@ const BUCH = { id: 'b1', title: 'Green Line 3', isbn: '978-3-06-013076-4', autho
 describe('Medienkatalog: der Katalog lädt nicht', () => {
 	beforeEach(() => {
 		vergissTitelListen();
+		beginneKatalogVorn();
 		vi.mocked(holeBuecherListe).mockReset();
 	});
 

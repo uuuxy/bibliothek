@@ -4,7 +4,7 @@ import { tick } from 'svelte';
 import Katalogseite from './KatalogSuche.svelte';
 import { holeBuecherListe } from '$lib/admin_api.js';
 import { vergissTitelListen } from '$lib/titelListe.svelte.js';
-import { appState } from '$lib/store.svelte.js';
+import { appState, beginneKatalogVorn } from '$lib/store.svelte.js';
 
 vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -22,6 +22,7 @@ const BUCH = { id: 'b1', title: 'Green Line 3', isbn: '978-3-06-013076-4', autho
 describe('Medienkatalog: der offene Titel', () => {
 	beforeEach(() => {
 		vergissTitelListen();
+		beginneKatalogVorn();
 		vi.mocked(holeBuecherListe).mockReset();
 		vi.mocked(holeBuecherListe).mockResolvedValue([BUCH]);
 		appState.selectedBook = null;

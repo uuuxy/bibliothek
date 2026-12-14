@@ -8,6 +8,7 @@
 	import BestellHistorieKopf from './BestellHistorieKopf.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
+	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 	import { MITTEL, MITTEL_REIHENFOLGE, mittelBeschriftung } from './mittel.js';
 	import { formatEuro, anzahlText } from '../../utils/format.js';
 
@@ -23,6 +24,7 @@
 	let geladenerTopf = null;
 	/** @type {string|null} Bestellung, deren Detailansicht offen ist (null = Liste). */
 	let geoeffneteId = $state(null);
+	rollstandBehalten(() => geoeffneteId);
 
 	/** @type {{gesamt: number, gesamtbetrag: number, gesamt_exemplare: number, offene_bestaetigungen: number, nach_mittel: any[]}} */
 	let uebersicht = $state({

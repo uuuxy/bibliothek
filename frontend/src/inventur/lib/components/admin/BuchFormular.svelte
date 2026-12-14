@@ -1,6 +1,6 @@
 <script>
 	import { fade } from 'svelte/transition';
-	import { emphasizedAccelerate, emphasizedDecelerate } from '../../../../lib/utils/bewegung.js';
+	import { emphasizedDecelerate } from '../../../../lib/utils/bewegung.js';
 	import BuchCoverUpload from './BuchCoverUpload.svelte';
 	import BuchEingabefelder from './BuchEingabefelder.svelte';
 	import BuchExemplareListe from './BuchExemplareListe.svelte';
@@ -97,11 +97,11 @@
 </script>
 
 <!-- Enter speichert wie „Speichern", außer im ISBN-Feld, im Feld der Schlagworte und am Ende
-     eines Scans (enterSpeichert). -->
+     eines Scans (enterSpeichert). Die Maske geht ohne Ausblenden: Solange es liefe, stünde sie über
+     der Liste, und die läge um ihre Höhe daneben. -->
 <div
 	class="flex flex-col w-full my-4"
 	in:fade={{ duration: 400, easing: emphasizedDecelerate }}
-	out:fade={{ duration: 200, easing: emphasizedAccelerate }}
 	use:enterSpeichert={speichern}
 >
 	<!-- Der Kopf ist das einzige stehende Band der Maske: Schließen, Überschrift und die eine

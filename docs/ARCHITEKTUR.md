@@ -1552,6 +1552,8 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   geöffnet wurde, nicht was noch zu sehen ist; scheitert nur das Auffrischen, bleibt der Inhalt; ein
   stilles Laden, das ein eigenes überholt, gilt als eigenes; Zeilen hängen an ihrer Kennung; nach
   einer Aktion in einer Liste bleibt sie beim Nachladen stehen, sonst springt die Seite nach oben;
+  aus der Einzelansicht zurück steht die Liste, wo sie stand (`ui/rollstandBehalten.svelte.js`), und
+  ihr Suchwort steht deshalb nicht in ihr, sondern im Elternteil oder in `appState`;
   verschwindet der Fokus, fängt ihn `ui/fokusAuffangen.svelte.js` auf; eine Vorbelegung aus einem
   Prop liest ihn mit `untrack`; ein Abo in einem Store endet mit der Anmeldung
   (`starteHintergrundAbrufe`).

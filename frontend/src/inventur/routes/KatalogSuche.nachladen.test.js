@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/svelte';
 import Katalogseite from './KatalogSuche.svelte';
 import { holeBuecherListe } from '$lib/admin_api.js';
 import { apiFetch } from '../../lib/apiFetch.js';
+import { beginneKatalogVorn } from '$lib/store.svelte.js';
 import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 
 vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
@@ -40,6 +41,7 @@ async function scanne(/** @type {string} */ code) {
 describe('Medienkatalog: Exemplar eines Titels, der nach dem Laden dazukam', () => {
 	beforeEach(() => {
 		vergissTitelListen();
+		beginneKatalogVorn();
 		vi.mocked(holeBuecherListe).mockReset();
 		exemplarGehoertZuNeu();
 	});
