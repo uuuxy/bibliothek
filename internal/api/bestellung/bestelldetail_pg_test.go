@@ -154,6 +154,25 @@ func TestBestelldetail_ZeigtTitelangabenUndGelieferteExemplare(t *testing.T) {
 	}
 }
 
+// Die geöffnete Bestellung nennt, bis wann der Händler über seinen Link bestätigen kann
+// (BestellStatusBlock). Ohne das Feld stünde dort nur, dass ein Link unterwegs ist.
+func TestBestelldetail_NenntDenAblaufDesLinks(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+
+	mitLink := bestellungFuerLieferant(t, pool, testdaten.LegeLieferantAn(t, pool, "Musterbuch", true))
+	ist, will := holeDetail(t, srv, pool, mitLink).LinkGueltigBis, linkEnde(t, pool, mitLink)
+	if ist == nil || !ist.Equal(will) {
+		t.Errorf("Ablauf des Links = %v, erwartet %v", ist, will)
+	}
+
+	ohneLink := bestellungFuerLieferant(t, pool, testdaten.LegeLieferantAn(t, pool, "Buchhandlung", false))
+	if ist := holeDetail(t, srv, pool, ohneLink).LinkGueltigBis; ist != nil {
+		t.Errorf("Ablauf ohne Link = %v, erwartet keinen", ist)
+	}
+}
+
 // Eine unbekannte ID ist ein veralteter Verweis, keine Störung. 404 statt 500, sonst
 // ersetzt der Sanitizer die Meldung durch "interner Datenbankfehler" und der Benutzer
 // erfährt nie, dass die Bestellung schlicht nicht mehr existiert.

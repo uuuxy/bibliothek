@@ -31,11 +31,11 @@ type BestellungKopf struct {
 	BestaetigtAm    *time.Time  `json:"bestaetigt_am,omitempty"`
 	BestaetigtDurch *string     `json:"bestaetigt_durch,omitempty"`
 
-	// EtikettenGroesse und LinkAktiv heißen wie in der Bestellhistorie, damit die Detailansicht
-	// denselben Baustein der Oberfläche nutzen kann (BestellStatusBlock): Der Ablauf der
-	// Bestätigung steht an einer Stelle.
-	EtikettenGroesse *string `json:"etiketten_groesse,omitempty"`
-	LinkAktiv        bool    `json:"link_aktiv"`
+	// EtikettenGroesse, LinkAktiv und LinkGueltigBis heißen wie in der Bestellhistorie
+	// (BestellVerlaufEintrag); die Detailansicht zeigt sie im BestellStatusBlock.
+	EtikettenGroesse *string    `json:"etiketten_groesse,omitempty"`
+	LinkAktiv        bool       `json:"link_aktiv"`
+	LinkGueltigBis   *time.Time `json:"link_gueltig_bis,omitempty"`
 
 	// Mittel ist der Topf der Bestellung ('land', 'schultraeger' oder 'spende'). Leer bei einer alten
 	// Bestellung ohne eindeutige Zuordnung; die Oberfläche zeigt dann „ohne Zuordnung" und
@@ -138,12 +138,12 @@ func (a *BestelldetailAbfragen) ladeKopf(ctx context.Context, bestellungID strin
 		       bestaetigt_am, bestaetigt_durch, etiketten_groesse,
 		       (bestaetigungs_token_hash IS NOT NULL
 		        AND (token_gueltig_bis IS NULL OR token_gueltig_bis > now())),
-		       coalesce(mittel, ''), `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`
+		       token_gueltig_bis, coalesce(mittel, ''), `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`
 		FROM bestellungen_verlauf b
 		WHERE id = $1
 	`, bestellungID).Scan(&k.ID, &k.LieferantName, &k.LieferantEmail, &k.Kundennummer,
 		&k.Bestelldatum, &k.Gesamtbetrag, &k.AnzahlExemplare, &k.MitBestaetigung,
-		&k.BestaetigtAm, &k.BestaetigtDurch, &k.EtikettenGroesse, &k.LinkAktiv, &k.Mittel,
+		&k.BestaetigtAm, &k.BestaetigtDurch, &k.EtikettenGroesse, &k.LinkAktiv, &k.LinkGueltigBis, &k.Mittel,
 		&k.MailGescheitertAm, &k.LinkNichtErhalten)
 	if err != nil {
 		return nil, err
