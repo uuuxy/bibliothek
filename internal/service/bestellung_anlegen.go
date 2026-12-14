@@ -146,13 +146,13 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 	// bestätigt. Alle anderen bekämen eine Seite, auf der es nichts zu tun gibt; für sie bleibt
 	// es bei der Bestellmail.
 	var token, tokenHash string
-	linkTage := bestelllink.TageVorgabe
+	var linkEnde time.Time
 	if lieferant.IstHauptlieferant {
 		token, tokenHash, err = bestelllink.ErzeugeToken()
 		if err != nil {
 			return nil, fmt.Errorf("bestaetigungs-token: %w", err)
 		}
-		linkTage = LadeBestelllinkTage(ctx, d.datenbank.Pool)
+		linkEnde = ladeLinkEnde(ctx, d.datenbank.Pool)
 	}
 
 	tx, err := d.datenbank.Pool.Begin(ctx)
@@ -170,7 +170,7 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 	// erst, wenn der Kopf geschrieben ist. Keine der beiden Einfügungen liest die andere; die
 	// Barcodes sind in verarbeitePositionen schon reserviert, und der Kopf zählt nur die dort
 	// errechneten Summen.
-	bestellungID, linkGueltigBis, err := d.schreibeBestellkopf(ctx, tx, auftrag, lieferant, posten, tokenHash, linkTage)
+	bestellungID, linkGueltigBis, err := d.schreibeBestellkopf(ctx, tx, auftrag, lieferant, posten, tokenHash, linkEnde)
 	if errors.Is(err, errBestellungDuplikat) {
 		// Doppelklick: Dieselbe Bestellung lief schon durch. Die Transaktion wird zurückgerollt,
 		// die hier reservierten Exemplare verschwinden wieder, und gemeldet wird die bestehende
@@ -352,7 +352,7 @@ func (d *BestellDienst) verarbeitePosition(ctx context.Context, tx pgx.Tx, posit
 // schreibeBestellkopf schreibt den Bestellkopf und liefert die erzeugte Bestell-ID. Vom
 // Warenkorb stehen dort nur die Summen: Gesamtbetrag und Zahl der Exemplare. tokenHash ist
 // leer, wenn dieser Lieferant keinen Bestätigungs-Link bekommt.
-func (d *BestellDienst) schreibeBestellkopf(ctx context.Context, tx pgx.Tx, auftrag BestellAuftrag, lieferant *repository.Lieferant, posten bestellPosten, tokenHash string, linkTage int) (string, *time.Time, error) {
+func (d *BestellDienst) schreibeBestellkopf(ctx context.Context, tx pgx.Tx, auftrag BestellAuftrag, lieferant *repository.Lieferant, posten bestellPosten, tokenHash string, linkEnde time.Time) (string, *time.Time, error) {
 	// Die Kundennummer ist die des Topfs (Lieferant.KundennummerFuer): Händler führen Lernmittel
 	// und Bibliothek oft als getrennte Kundenkonten. Sie steht als Abschrift auf der
 	// Bestellung, wie Name und Adresse, damit der Beleg auch nach einer Änderung am Lieferanten
@@ -365,7 +365,7 @@ func (d *BestellDienst) schreibeBestellkopf(ctx context.Context, tx pgx.Tx, auft
 		Gesamtbetrag:         posten.gesamtbetrag,
 		Menge:                posten.menge,
 		TokenHash:            tokenHash,
-		LinkGueltigBis:       bestelllink.GueltigBis(schulzeit.Jetzt(), linkTage),
+		LinkGueltigBis:       linkEnde,
 		IdempotenzSchluessel: leerAlsNil(auftrag.IdempotenzSchluessel),
 		Mittel:               auftrag.Mittel,
 	})

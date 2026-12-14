@@ -114,6 +114,21 @@ func TestBestellversand_OhneAdresseWarntUndLegtDieBoegenBei(t *testing.T) {
 			t.Errorf("%s fehlt — der Händler hätte nichts zum Bekleben", name)
 		}
 	}
+
+	// An der Bestellung steht, dass kein Link unterwegs ist. Der Bestätigungsschritt bleibt: Dort
+	// entsteht der Link, sobald die Adresse eingetragen ist.
+	var bestellung string
+	if err := pool.QueryRow(context.Background(),
+		`SELECT id FROM bestellungen_verlauf WHERE lieferant_id = $1`, lieferant).Scan(&bestellung); err != nil {
+		t.Fatalf("Bestellung lesen: %v", err)
+	}
+	detail := holeDetail(t, srv, pool, bestellung)
+	if detail.LinkAktiv {
+		t.Error("die Bestellung nennt einen Link, den niemand bekommen hat")
+	}
+	if !detail.MitBestaetigung {
+		t.Error("der Bestätigungsschritt fehlt, an dem sich der Link nachträglich erzeugen lässt")
+	}
 }
 
 // Die Mail nennt die Kundennummer und zählt Titel und Exemplare: Ein Titel in zwei Exemplaren
