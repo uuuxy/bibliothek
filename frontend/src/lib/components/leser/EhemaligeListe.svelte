@@ -51,18 +51,20 @@
 			if (!ergebnis) return;
 			snackbars.addToast(meldungZumErgebnis(ergebnis, markierte), 'success');
 			gewaehlt.leeren();
-			await lade();
+			await lade({ still: true });
 		} catch (err) {
 			snackbars.addToast(fehlertext(err), 'error');
-			await lade();
+			await lade({ still: true });
 		} finally {
 			loescht = false;
 		}
 	}
 
-	async function lade() {
+	/** still: Nach dem Löschen bleibt die Liste beim Nachladen stehen, sonst spränge die Seite nach oben.
+	 *  @param {{ still?: boolean }} [art] */
+	async function lade({ still = false } = {}) {
 		const nr = ++ladeNr;
-		laedt = true;
+		if (!still) laedt = true;
 		try {
 			const q = normalisiereScan(suche);
 			const res = await apiFetch(

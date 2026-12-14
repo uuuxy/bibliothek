@@ -1550,7 +1550,8 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Holen mit wachsendem Abstand nachholt.
 - Regeln fürs Nachladen während der Arbeit: Es gilt die jüngste Anfrage, und sie meint, was zuletzt
   geöffnet wurde, nicht was noch zu sehen ist; scheitert nur das Auffrischen, bleibt der Inhalt; ein
-  stilles Laden, das ein eigenes überholt, gilt als eigenes; Zeilen hängen an ihrer Kennung;
+  stilles Laden, das ein eigenes überholt, gilt als eigenes; Zeilen hängen an ihrer Kennung; nach
+  einer Aktion in einer Liste bleibt sie beim Nachladen stehen, sonst springt die Seite nach oben;
   verschwindet der Fokus, fängt ihn `ui/fokusAuffangen.svelte.js` auf; eine Vorbelegung aus einem
   Prop liest ihn mit `untrack`; ein Abo in einem Store endet mit der Anmeldung
   (`starteHintergrundAbrufe`).

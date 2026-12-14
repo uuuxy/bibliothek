@@ -195,6 +195,39 @@ describe('Papierkorb', () => {
 	});
 });
 
+// Die Liste bleibt beim Nachladen stehen, sonst begänne die Seite nach jedem Wiederherstellen wieder
+// oben. Wer gleich den nächsten zurückholt, hat dann zwei Abrufe nebeneinander.
+describe('Papierkorb: zwei Abrufe zugleich', () => {
+	it('bringt die ältere Antwort einen wiederhergestellten Leser nicht zurück', async () => {
+		const zweite = { ...NORMAL, id: 's-3', barcode_id: 'B-3', vorname: 'Ole' };
+		/** @type {((liste: any[]) => void)[]} */
+		const abrufe = [];
+		vi.mocked(apiFetch).mockImplementation(async (_url, opts) =>
+			opts?.method === 'POST'
+				? /** @type {any} */ (antwort({}))
+				: new Promise((fertig) =>
+						abrufe.push((liste) => fertig(/** @type {any} */ (antwort(liste))))
+					)
+		);
+		render(Papierkorb, { props: {} });
+		await waitFor(() => expect(abrufe).toHaveLength(1));
+		abrufe[0]([NORMAL, zweite]);
+
+		const knoepfe = await screen.findAllByRole('button', { name: 'Wiederherstellen' });
+		await fireEvent.click(knoepfe[0]);
+		await waitFor(() => expect(abrufe).toHaveLength(2));
+		expect(screen.getAllByRole('button', { name: 'Wiederherstellen' })).toEqual(knoepfe);
+		await fireEvent.click(knoepfe[1]);
+		await waitFor(() => expect(abrufe).toHaveLength(3));
+
+		abrufe[2]([]);
+		expect(await screen.findByText('Der Papierkorb ist leer')).toBeTruthy();
+		abrufe[1]([zweite]);
+		await new Promise((r) => setTimeout(r));
+		expect(screen.queryByText(/Ole/)).toBeNull();
+	});
+});
+
 // Wie in der Leserdatei: Ein gelöschter Kollege stand als „Klasse unbekannt“ und ohne Ausweiszeile da.
 describe('Papierkorb: Kollegium', () => {
 	it('nennt beim Kollegen die Art statt einer Klasse und „ohne Ausweis“', async () => {

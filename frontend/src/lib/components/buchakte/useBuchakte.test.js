@@ -244,6 +244,41 @@ describe('useBuchakte.ladeAlles: Kopf und überholte Läufe', () => {
 		expect(abrufe(), 'die Listen lädt die Akte trotzdem').toHaveLength(4);
 	});
 
+	// Nach „Standort ändern" lädt die Akte neu. Verschwände sie so lange, spränge die Seite nach oben.
+	it('lässt die Akte desselben Titels beim Nachladen stehen', async () => {
+		vi.mocked(apiFetch).mockImplementation(antworten('A'));
+		const akte = useBuchakte();
+		await akte.ladeAlles('A');
+
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		const spaet = new Promise((fertig) => (gib = fertig));
+		vi.mocked(apiFetch).mockImplementation(async (url) =>
+			String(url).includes('/exemplare') ? spaet : antworten('A')(url)
+		);
+		vi.mocked(apiFetch).mockClear();
+		const laeuft = akte.ladeAlles('A');
+		await vi.waitFor(() => expect(abrufe()).toContain('/api/buecher/titel/A/exemplare'));
+		expect(akte.laedt).toBe(false);
+		expect(akte.buch?.id).toBe('A');
+		expect(akte.exemplare).toEqual([{ id: 'e-A' }]);
+
+		gib(ok([{ id: 'neu' }]));
+		await laeuft;
+		expect(akte.exemplare).toEqual([{ id: 'neu' }]);
+	});
+
+	it('zeigt beim Nachladen desselben Titels den Fehler statt der alten Akte', async () => {
+		vi.mocked(apiFetch).mockImplementation(antworten('A'));
+		const akte = useBuchakte();
+		await akte.ladeAlles('A');
+		vi.mocked(apiFetch).mockImplementation(antworten('A', true));
+		await akte.ladeAlles('A');
+		expect(akte.buch).toBeNull();
+		expect(akte.kopfFehler).not.toBe('');
+		expect(akte.laedt).toBe(false);
+	});
+
 	it('nennt den Netzwerkfehler, wenn der Kopf gar nicht ankommt', async () => {
 		const konsole = vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.mocked(apiFetch).mockImplementation(async (/** @type {any} */ url) => {

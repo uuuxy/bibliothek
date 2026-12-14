@@ -97,7 +97,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each papierkorb.liste as s, _i (_i)}
+					{#each papierkorb.liste as s (s.id)}
 						<tr>
 							<td class="text-body-medium-emphasized">
 								{s.vorname}

@@ -101,8 +101,9 @@
 			schuelerId={bescheidFuer}
 			onclose={() => (bescheidFuer = '')}
 			onErstellt={async () => {
-				await bescheideStore.lade();
-				await mahnwesenStore.lade();
+				// Still, damit die Seite an ihrer Stelle bleibt; Auswahl und Fehler wie nach dem Druck.
+				mahnwesenStore.waehleKeine();
+				if (!(await ladeStill())) await mahnwesenStore.lade();
 			}}
 		/>
 	{/key}

@@ -273,3 +273,45 @@ describe('GeraeteVerwaltung: Stand als Status-Chip', () => {
 		expect(chip('verloren')?.className).toContain('bg-error-container');
 	});
 });
+
+// Die Liste bleibt beim Nachladen stehen, sonst begänne die Seite nach jedem „Defekt melden“ wieder
+// oben. Wer gleich das nächste Gerät meldet, hat dann zwei Abrufe nebeneinander.
+describe('GeraeteVerwaltung: zwei Abrufe zugleich', () => {
+	it('zeigt den Stand des jüngeren, auch wenn der ältere zuletzt ankommt', async () => {
+		const geraet = (/** @type {number} */ nr, frei = true) => ({
+			id: `g${nr}`,
+			modellname: `Laptop ${nr}`,
+			barcode_id: `G-${nr}`,
+			ist_ausleihbar: frei
+		});
+		/** @type {((liste: any[]) => void)[]} */
+		const abrufe = [];
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockImplementation(
+			() =>
+				new Promise((fertig) =>
+					abrufe.push((liste) => fertig(/** @type {any} */ ({ ok: true, json: async () => liste })))
+				)
+		);
+		vi.mocked(apiClient.put).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({}) })
+		);
+		const screen = render(GeraeteVerwaltung);
+		abrufe[0]([geraet(1), geraet(2)]);
+
+		const melde = await screen.findAllByRole('button', { name: 'Defekt melden' });
+		await fireEvent.click(melde[0]);
+		await waitFor(() => expect(abrufe).toHaveLength(2));
+		expect(screen.getAllByRole('button', { name: 'Defekt melden' })).toEqual(melde);
+		await fireEvent.click(melde[1]);
+		await waitFor(() => expect(abrufe).toHaveLength(3));
+
+		abrufe[2]([geraet(1, false), geraet(2, false)]);
+		await waitFor(() =>
+			expect(screen.getAllByRole('button', { name: 'Wieder freigeben' })).toHaveLength(2)
+		);
+		abrufe[1]([geraet(1, false), geraet(2)]);
+		await new Promise((r) => setTimeout(r));
+		expect(screen.queryByRole('button', { name: 'Defekt melden' })).toBeNull();
+	});
+});

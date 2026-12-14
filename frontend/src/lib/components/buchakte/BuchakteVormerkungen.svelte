@@ -41,7 +41,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each vormerkungen as v, _i (_i)}
+				{#each vormerkungen as v (v.id)}
 					<tr>
 						<!-- Wie in der Leserakte: Eine abholbereite Vormerkung nennt ihre Abholfrist. -->
 						<td class="font-medium">{vormerkungStand(v)}</td>

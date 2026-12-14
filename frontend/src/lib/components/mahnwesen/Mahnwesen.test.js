@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/svelte';
+import { fireEvent, render, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import Mahnwesen from './Mahnwesen.svelte';
-import { apiFetch, apiGet } from '../../apiFetch.js';
+import { apiClient, apiFetch, apiGet } from '../../apiFetch.js';
 import { bescheideStore } from '../../stores/bescheide.svelte.js';
 import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
@@ -140,6 +140,49 @@ describe('Mahnwesen', () => {
 		expect(!!titel).toBe(bleibt);
 		mahnwesenStore.verwirf();
 		authStore.currentUser = null;
+	});
+});
+
+// Der Bescheid bucht die Bücher als verloren: Unter der alten Liste stünden sie weiter als überfällig.
+describe('Mahnwesen: nach einem Bescheid', () => {
+	it('lädt still nach und sichtbar, wenn das scheitert', async () => {
+		mahnwesenStore.verwirf();
+		bescheideStore.verwirf();
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+		vi.mocked(apiGet).mockImplementation(async (url) => {
+			if (url === '/api/bescheide') return [];
+			if (url === '/api/bescheide/ausstehend')
+				return [{ schueler_id: 's1', schueler_name: 'Mia Muster', klasse: '07A', land: true }];
+			return {
+				schueler_name: 'Mia Muster',
+				fehlende_angaben: [],
+				frist_bis: '2027-01-15',
+				positionen: [{ schadensfall_id: 'f1', titel: 'Band', betrag: 12, topf: 'land' }],
+				ausleihen: []
+			};
+		});
+		const sende = vi
+			.spyOn(apiClient, 'post')
+			.mockResolvedValue(/** @type {any} */ (new Response('{"id":"b1","referenznummer":"1"}')));
+		const lade = vi
+			.spyOn(mahnwesenStore, 'lade')
+			.mockImplementation(async ({ still = false } = {}) => !still);
+		try {
+			mahnwesenStore.stufenFilter = 'Schadensersatz';
+			const seite = render(Mahnwesen);
+			await fireEvent.click(await seite.findByRole('button', { name: 'Bescheid erstellen' }));
+			const fenster = within(await seite.findByRole('dialog'));
+			await fenster.findByText('Band');
+			lade.mockClear();
+			await fireEvent.click(fenster.getByRole('button', { name: 'Bescheid erstellen' }));
+			await vi.waitFor(() => expect(seite.queryByRole('dialog')).toBeNull());
+			expect(lade.mock.calls).toEqual([[{ still: true }], []]);
+		} finally {
+			lade.mockRestore();
+			sende.mockRestore();
+			mahnwesenStore.verwirf();
+			authStore.currentUser = null;
+		}
 	});
 });
 

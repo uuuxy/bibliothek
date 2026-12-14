@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import { appState } from '../../../inventur/lib/store.svelte.js';
 import { loescheTitelMitRueckfrage, meldungZumErgebnis } from './titelLoeschen.js';
 import { fehlertext } from '../../utils/fehlertext.js';
@@ -72,16 +73,21 @@ export function useBuchakte() {
 	 */
 	async function ladeAlles(id) {
 		const meine = ++laufNr;
-		laedt = true;
-		// Alles, was zum vorigen Titel gehört, geht mit ihm. Ein leerer Kopf ist die
-		// ehrliche Antwort auf „konnte nicht geladen werden" — der alte Kopf ist eine
-		// falsche.
-		buch = null;
-		ausleiher = [];
-		exemplare = [];
-		verlauf = [];
-		vormerkungen = [];
-		fehlendeListen = [];
+		// Derselbe Titel lädt nach einer Änderung neu; seine Akte bleibt dabei stehen wie die des
+		// Lesers (useLeserakte), sonst spränge die Seite nach oben.
+		const steht = untrack(() => buch?.id === id && fehlendeListen.length === 0);
+		if (!steht) {
+			laedt = true;
+			// Alles, was zum vorigen Titel gehört, geht mit ihm. Ein leerer Kopf ist die
+			// ehrliche Antwort auf „konnte nicht geladen werden" — der alte Kopf ist eine
+			// falsche.
+			buch = null;
+			ausleiher = [];
+			exemplare = [];
+			verlauf = [];
+			vormerkungen = [];
+			fehlendeListen = [];
+		}
 		kopfFehler = '';
 
 		// Der Kopf läuft durch eine LOKALE Variable, nie durch `buch` zurück: Dieser Lauf

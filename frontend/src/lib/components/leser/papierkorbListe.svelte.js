@@ -37,6 +37,9 @@ export function erzeugePapierkorb(onRestoreSuccess = () => {}) {
 	// Leser, deren Wiederherstellung läuft. Ein zweiter Klick vor der Antwort schickte eine zweite
 	// Anfrage, und deren „nicht im Papierkorb" stand nach dem Erfolg der ersten da.
 	const stelltHer = new SvelteSet();
+	// Was dasteht, bleibt beim Nachladen stehen und bedienbar, sonst spränge die Seite nach oben. Von
+	// zwei Abrufen nebeneinander gilt der jüngere.
+	let ladeNr = 0;
 
 	return /** @satisfies {object} */ ({
 		get liste() {
@@ -62,25 +65,31 @@ export function erzeugePapierkorb(onRestoreSuccess = () => {}) {
 		},
 
 		async laden() {
-			laedt = true;
+			const nr = ++ladeNr;
+			laedt = !liste.length;
 			try {
 				const res = await apiFetch('/api/schueler/deleted');
 				if (res.ok) {
+					const daten = (await res.json()) || [];
+					if (nr !== ladeNr) return;
 					grenze = grenzeAus(res);
-					liste = (await res.json()) || [];
+					liste = daten;
 					ladefehler = '';
 				} else {
+					const grund = await leseApiFehler(res, 'Der Papierkorb konnte nicht geladen werden');
+					if (nr !== ladeNr) return;
 					liste = [];
 					grenze = 0;
-					ladefehler = await leseApiFehler(res, 'Der Papierkorb konnte nicht geladen werden');
+					ladefehler = grund;
 				}
 			} catch (err) {
+				if (nr !== ladeNr) return;
 				liste = [];
 				grenze = 0;
 				ladefehler = 'Der Papierkorb konnte nicht geladen werden: Server nicht erreichbar';
 				console.error('Fehler beim Laden des Papierkorbs:', err);
 			} finally {
-				laedt = false;
+				if (nr === ladeNr) laedt = false;
 			}
 		},
 
