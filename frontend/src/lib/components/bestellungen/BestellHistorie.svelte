@@ -9,6 +9,7 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
+	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { MITTEL, MITTEL_REIHENFOLGE, mittelBeschriftung } from './mittel.js';
 	import { formatEuro, anzahlText } from '../../utils/format.js';
 
@@ -22,9 +23,10 @@
 	let ladeNr = 0;
 	/** @type {string|null} Der Topf der zuletzt geladenen Liste. */
 	let geladenerTopf = null;
-	/** @type {string|null} Bestellung, deren Detailansicht offen ist (null = Liste). */
-	let geoeffneteId = $state(null);
-	rollstandBehalten(() => geoeffneteId);
+	// Die offene Bestellung (null = Liste). Sie, der Topf und die Stelle der Liste stehen in appState,
+	// weil die Buchakte, die aus der Bestellung aufgeht, diese Seite abbaut.
+	const geoeffneteId = $derived(appState.bestellhistorie.geoeffnet);
+	rollstandBehalten(() => geoeffneteId, undefined, appState.bestellhistorie);
 
 	/** @type {{gesamt: number, gesamtbetrag: number, gesamt_exemplare: number, offene_bestaetigungen: number, nach_mittel: any[]}} */
 	let uebersicht = $state({
@@ -37,10 +39,9 @@
 	// Erst mit der ersten Antwort ist bekannt, ob etwas wartet.
 	let standBekannt = $state(false);
 
-	// Der Topf-Filter. Gefiltert wird SERVERSEITIG: Die Liste ist auf die neuesten 200
-	// Bestellungen gedeckelt, ein Filter im Browser zeigte also nur, was davon übrig
-	// bleibt.
-	let mittel = $state('');
+	// Den Topf filtert der Server: Die Liste ist auf die neuesten 200 Bestellungen gedeckelt, ein Filter
+	// im Browser zeigte nur, was davon übrig bleibt.
+	const mittel = $derived(appState.bestellhistorie.topf);
 	const mittelFilter = [
 		{ value: '', label: 'Alle Mittel' },
 		...MITTEL_REIHENFOLGE.map((m) => ({
@@ -126,28 +127,18 @@
 		});
 	}
 
-	/** @param {string} id */
-	function oeffne(id) {
-		geoeffneteId = id;
-	}
-
 	/**
-	 * Zurück aus dem Detail — und die Liste neu laden.
-	 *
-	 * Das Nachladen ist kein Beiwerk: Im Detail lässt sich die Bestellung bestätigen und
-	 * ein neuer Bestätigungs-Link erzeugen (BestellStatusBlock). Ohne das Neuladen stünde
-	 * in der Liste danach der alte Stand, und der Statuszähler im Kopf ebenso.
+	 * Zurück aus dem Detail lädt die Liste neu: Dort lässt sich die Bestellung bestätigen und ein
+	 * neuer Bestätigungs-Link erzeugen (BestellStatusBlock), und hier stünde sonst der alte Stand.
 	 */
 	function zurueck() {
-		geoeffneteId = null;
+		appState.bestellhistorie.geoeffnet = null;
 		ladeBestellungen();
 	}
 </script>
 
-<!-- Liste ODER Detail, nicht beides: dieselbe Bauart wie der Wareneingang im Reiter
-     nebenan (Bestellwesen). Kein eigener Router-Eintrag — die Bestellung ist ein
-     Zustand DIESES Reiters, und der Zurück-Knopf führt an die Stelle zurück, an der
-     man war. -->
+<!-- Liste oder Detail, nicht beides. Die Bestellung hat keine eigene Adresse, sie ist ein Zustand
+     dieses Reiters. -->
 {#if geoeffneteId}
 	<BestellDetail bestellungId={geoeffneteId} onBack={zurueck} />
 {:else}
@@ -162,7 +153,7 @@
 			{topfName}
 			{mittelFilter}
 			zeigeKennzahlen={bestellungen.length > 0}
-			bind:mittel
+			bind:mittel={appState.bestellhistorie.topf}
 			onFilterWechsel={ladeBestellungen}
 		/>
 
@@ -193,7 +184,12 @@
 					neuesten zuerst. Ältere stehen unter Berichte → Bestellberichte.
 				</p>
 			{/if}
-			<BestellHistorieTabelle {bestellungen} euro={formatEuro} {datum} onOeffnen={oeffne} />
+			<BestellHistorieTabelle
+				{bestellungen}
+				euro={formatEuro}
+				{datum}
+				onOeffnen={(id) => (appState.bestellhistorie.geoeffnet = id)}
+			/>
 		{/if}
 	</div>
 {/if}

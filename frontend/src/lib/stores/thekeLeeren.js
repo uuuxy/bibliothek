@@ -12,6 +12,7 @@
 import {
 	beginneAbgaengerVorn,
 	beginneBerichteVorn,
+	beginneBestellungenVorn,
 	beginneKatalogVorn,
 	beginneMahnlisteVorn,
 	beginneSystematikVorn,
@@ -80,7 +81,7 @@ export function thekeLeeren() {
  * weiterarbeitet. Diese Speicher überleben das Abmelden wie die der Theke: Mahnliste und Bescheide
  * nennen Namen, im Medienkatalog stünde der Nächste im Reiter, vor den Kreuzen und im Suchwort des
  * Vorigen, unter „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf dessen Reiter,
- * bei den Abgängern vor dessen Suchwort.
+ * bei den Abgängern vor dessen Suchwort, unter „Bestellungen“ vor dessen geöffneter Bestellung.
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
@@ -108,6 +109,7 @@ export function leereBeimAbmelden() {
 	beginneSystematikVorn();
 	beginneBerichteVorn();
 	beginneAbgaengerVorn();
+	beginneBestellungenVorn();
 	// Die Titelliste des Medienkatalogs lädt das nächste Konto selbst, mit seinen Rechten.
 	vergissTitelListen();
 	// Das nächste Konto beginnt wie nach dem Laden der Seite: Der Bildschirm des vorigen bleibt

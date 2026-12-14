@@ -12,24 +12,25 @@ describe('rollstandBehalten', () => {
 		aufraeumen = [];
 	});
 
-	/** Eine Seite, die zwischen einer Liste und der Einzelansicht wechselt; je Zeile 100 px, fünf im Bild. */
-	function seite() {
+	/**
+	 * Eine Seite, die zwischen einer Liste und der Einzelansicht wechselt; je Zeile 100 px, fünf im Bild.
+	 * @param {{ offen?: boolean, ablage?: { stand: number }, gerollt?: number }} [anfang]
+	 */
+	function seite({ offen = false, ablage, gerollt = 0 } = {}) {
 		const bereich = document.createElement('main');
 		bereich.id = 'hauptinhalt';
 		document.body.append(bereich);
-		let stand = 0;
+		let stand = gerollt;
 		const hoechstens = () => Math.max(0, bereich.childElementCount * 100 - 500);
 		Object.defineProperty(bereich, 'scrollTop', {
 			get: () => (stand = Math.min(stand, hoechstens())),
 			set: (wert) => (stand = Math.min(wert, hoechstens()))
 		});
+		if (gerollt) bereich.append(...Array.from({ length: 30 }, () => document.createElement('p')));
 
-		const zustand = $state({ offen: false, liste: 'a', zeilen: 30 });
+		const zustand = $state({ offen, liste: 'a', zeilen: 30 });
 		const beende = $effect.root(() => {
-			rollstandBehalten(
-				() => zustand.offen,
-				() => zustand.liste
-			);
+			rollstandBehalten(() => zustand.offen, ablage ? undefined : () => zustand.liste, ablage);
 			$effect.pre(() => {
 				const anzahl = zustand.offen ? 20 : zustand.zeilen;
 				bereich.replaceChildren(
@@ -141,6 +142,23 @@ describe('rollstandBehalten', () => {
 		bereich.append(...Array.from({ length: 40 }, () => document.createElement('p')));
 		await new Promise((weiter) => setTimeout(weiter));
 		expect(bereich.scrollTop).toBe(0);
+	});
+
+	// Aus der Bestellung geht die Buchakte auf und baut die Bestellhistorie ab: Danach steht die
+	// Bestellung wieder offen da, und der nächste Schritt zurück führt an die alte Stelle der Liste.
+	it('findet die Stelle auch wieder, wenn die Einzelansicht das Bauteil überlebt', async () => {
+		const ablage = $state({ stand: 0 });
+		const vorher = seite({ ablage });
+		vorher.bereich.scrollTop = 1800;
+		await vorher.zeige({ offen: true });
+		vorher.beende();
+		vorher.bereich.remove();
+
+		const { bereich, zeige } = seite({ offen: true, ablage, gerollt: 700 });
+		expect(bereich.scrollTop, 'die Einzelansicht beginnt oben').toBe(0);
+		bereich.scrollTop = 300;
+		await zeige({ offen: false });
+		expect(bereich.scrollTop).toBe(1800);
 	});
 
 	it('tut ohne Hauptbereich nichts', () => {

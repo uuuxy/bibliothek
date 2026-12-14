@@ -17,7 +17,7 @@
 @ karte buchakte
 - Titel bearbeiten: Öffnet das Formular mit allen Angaben. {edit_books}
 - Titel löschen: Löscht den Titel mit seinen Exemplaren. {delete_books}
-- Zurück zum Katalog: Der Pfeil oben links.
+- Zurück zum Katalog: Der Pfeil oben links. Er führt dorthin, wo du das Buch geöffnet hast, auch zur Ausleihe oder zu einer Bestellung.
 - ISBN: Ein Klick kopiert die Nummer.
 ## Buchakte: Ausleiher | Buchakte › Ausleiher | view_books+view_students
 ~ wer hat das Buch, verliehen an

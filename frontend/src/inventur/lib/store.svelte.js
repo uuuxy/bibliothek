@@ -1,7 +1,7 @@
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string } }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number } }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -36,7 +36,11 @@ export const appState = $state({
 	// Wie viele Zeilen der Mahnliste geladen sind, Suchwort und Klasse der Abgänger: Aus beiden Listen
 	// geht die Leserakte auf, und zurück stehen sie, wie sie waren.
 	mahnlisteGezeigt: 50,
-	abgaengerFilter: { suche: '', klasse: '' }
+	abgaengerFilter: { suche: '', klasse: '' },
+	// Der Reiter von „Bestellungen“, in der Bestellhistorie der Topf, die offene Bestellung und wo die
+	// Liste stand: Aus der Bestellung geht die Buchakte auf.
+	bestellReiter: 'bestellungen',
+	bestellhistorie: { topf: '', geoeffnet: null, stand: 0 }
 });
 
 /** Wer den Medienkatalog verlassen hat, beginnt dort das nächste Mal vorn. */
@@ -95,6 +99,15 @@ export function beginneMahnlisteVorn() {
 /** Dasselbe für die Abgänger. */
 export function beginneAbgaengerVorn() {
 	appState.abgaengerFilter = { suche: '', klasse: '' };
+}
+
+/**
+ * Dasselbe für „Bestellungen“. Auch wer dort den Reiter wechselt, findet die Bestellhistorie vorn.
+ * @param {string} [reiter]
+ */
+export function beginneBestellungenVorn(reiter = 'bestellungen') {
+	appState.bestellReiter = reiter;
+	appState.bestellhistorie = { topf: '', geoeffnet: null, stand: 0 };
 }
 
 /**

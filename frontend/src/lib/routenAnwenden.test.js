@@ -10,6 +10,7 @@ import {
 	appState,
 	beginneAbgaengerVorn,
 	beginneBerichteVorn,
+	beginneBestellungenVorn,
 	beginneKatalogVorn,
 	beginneMahnlisteVorn,
 	beginneRennerVorn,
@@ -113,6 +114,21 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		expect([appState.mahnlisteGezeigt, appState.abgaengerFilter]).toEqual([50, abgaengerFilter]);
 		beginneAbgaengerVorn();
 		expect(appState.abgaengerFilter).toEqual({ suche: '', klasse: '' });
+	});
+
+	it('auch „Bestellungen“ beginnt vorn: Reiter, Topf, offene Bestellung und Stelle der Historie', () => {
+		const bestellhistorie = { topf: 'land', geoeffnet: 'b1', stand: 900 };
+		Object.assign(appState, { bestellReiter: 'historie', bestellhistorie });
+		beginneBerichteVorn();
+		expect([appState.bestellReiter, appState.bestellhistorie]).toEqual([
+			'historie',
+			bestellhistorie
+		]);
+		beginneBestellungenVorn();
+		expect([appState.bestellReiter, appState.bestellhistorie]).toEqual([
+			'bestellungen',
+			{ topf: '', geoeffnet: null, stand: 0 }
+		]);
 	});
 });
 

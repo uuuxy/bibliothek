@@ -6,6 +6,7 @@
 		appState,
 		beginneAbgaengerVorn,
 		beginneBerichteVorn,
+		beginneBestellungenVorn,
 		beginneKatalogVorn,
 		beginneMahnlisteVorn,
 		beginneRennerVorn,
@@ -59,6 +60,8 @@
 	let akteAus = $state('media_catalog');
 	/** @type {Record<string, string>} */
 	const WEG_ZURUECK = {
+		kiosk: 'zur Ausleihe',
+		orders: 'zur Bestellung',
 		systematik: 'zu den Signaturen',
 		berichte: 'zur Statistik',
 		stats_detail: 'zu den beliebtesten Titeln'
@@ -94,6 +97,7 @@
 				if (offen !== 'stats_detail') beginneRennerVorn();
 				if (offen !== 'mahnwesen') beginneMahnlisteVorn();
 				if (offen !== 'graduates') beginneAbgaengerVorn();
+				if (offen !== 'orders') beginneBestellungenVorn();
 			}
 
 			const targetPath = currentTargetPath();

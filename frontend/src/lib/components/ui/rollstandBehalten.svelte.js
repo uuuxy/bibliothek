@@ -1,3 +1,5 @@
+import { untrack } from 'svelte';
+
 /** Womit jemand selbst weitermacht: Danach rollt ihm nichts mehr unter der Hand weg. */
 const EINGRIFFE = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
@@ -8,25 +10,27 @@ const EINGRIFFE = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
  * des Bauteils, das zwischen Liste und Einzelansicht wechselt.
  * @param {() => unknown} offen ob die Einzelansicht offen ist
  * @param {() => string} [liste] welche Liste dasteht; nur in dieselbe führt der Weg an die alte Stelle
+ * @param {{ stand: number }} [ablage] hält die Stelle, wenn die Einzelansicht das Bauteil überlebt
  */
-export function rollstandBehalten(offen, liste = () => '') {
+export function rollstandBehalten(offen, liste = () => '', ablage = { stand: 0 }) {
 	const istOffen = $derived(Boolean(offen()));
 	const diese = $derived(liste());
-	let warOffen = false;
+	/** @type {boolean | undefined} */
+	let warOffen;
 	let von = '';
-	let stand = 0;
 
 	// Vor dem Umbau der Seite: Danach ist die Liste weg und mit ihr der Rollstand.
 	$effect.pre(() => {
 		const bereich = document.getElementById('hauptinhalt');
 		const zurueck = warOffen && !istOffen && diese === von;
 		if (bereich && istOffen && !warOffen) {
-			stand = bereich.scrollTop;
+			// Geht das Bauteil schon mit offener Einzelansicht auf, gilt die Stelle aus der Ablage.
+			if (warOffen === false) ablage.stand = bereich.scrollTop;
 			bereich.scrollTop = 0;
 		}
 		if (!istOffen) von = diese;
 		warOffen = istOffen;
-		return bereich && zurueck ? rolleZurueck(bereich, stand) : undefined;
+		return bereich && zurueck ? untrack(() => rolleZurueck(bereich, ablage.stand)) : undefined;
 	});
 }
 

@@ -4,6 +4,7 @@
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { appState, beginneBestellungenVorn } from '../../../inventur/lib/store.svelte.js';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 
 	import BestellEntwurf from './BestellEntwurf.svelte';
@@ -29,8 +30,6 @@
 		rechteDesReiters('labels').every((recht) => hatRecht(authStore.currentUser, recht))
 	);
 
-	let gewaehlt = $state('bestellungen');
-
 	// Die Reiter, die dieses Konto öffnen darf. Eine Zahl trägt nur ein Reiter, in dem Arbeit wartet
 	// (ui/Reiter): Klassensätze und Meldungen, dieselben zählt die Seitenleiste an „Bestellungen“
 	// (wartendeArbeit). Was unterwegs ist, nennt der Wareneingang selbst („n Exemplare erwartet“).
@@ -43,7 +42,12 @@
 			})[r.id]
 		}))
 	);
-	const aktiv = $derived(reiter.some((r) => r.id === gewaehlt) ? gewaehlt : (reiter[0]?.id ?? ''));
+	// In appState, weil die Buchakte die Seite abbaut.
+	const aktiv = $derived(
+		reiter.some((r) => r.id === appState.bestellReiter)
+			? appState.bestellReiter
+			: (reiter[0]?.id ?? '')
+	);
 
 	onMount(() => {
 		// Bedarf, Zulauf, Lieferanten und Konfiguration verlangen view_orders; ohne das Recht
@@ -60,7 +64,7 @@
 	/** @param {any[]} receivedItems */
 	async function beiWareneingang(receivedItems) {
 		// Wer während des Einbuchens einen anderen Reiter geöffnet hat, bleibt dort.
-		if (gewaehlt === 'wareneingang') gewaehlt = 'bestellungen';
+		if (appState.bestellReiter === 'wareneingang') appState.bestellReiter = 'bestellungen';
 		await bestellStore.loadIncomingShipments();
 		bestellStore.loadRecommendations();
 		// Zaehlt das Badge am Druck-Center neu: Frisch eingebuchte Exemplare tragen noch
@@ -108,11 +112,12 @@
 	<!-- Reiterzeile: reine Navigation, keine Aktionen. Deshalb steht „Nachdrucken" nicht hier:
 	     In M3 wechseln Reiter gleichrangige Ansichten eines Ziels, sie führen keine Aktionen
 	     aus und springen nicht zu anderen Zielen. Das Nachdrucken liegt im Druck-Center und
-	     trägt sein Badge dort (Seitenleiste.svelte). -->
+	     trägt sein Badge dort (Seitenleiste.svelte). Ein Klick auf den offenen Reiter lässt ihn,
+	     wie er ist. -->
 	<Reiter
 		etikett="Bereiche des Bestellwesens"
 		{aktiv}
-		onwahl={(id) => (gewaehlt = id)}
+		onwahl={(id) => id !== aktiv && beginneBestellungenVorn(id)}
 		klasse="shrink-0"
 		{reiter}
 	/>

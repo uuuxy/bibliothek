@@ -23,7 +23,12 @@ vi.mock('../../apiFetch.js', async (original) => ({
 }));
 
 import { apiGet } from '../../apiFetch.js';
+import { beginneBestellungenVorn } from '../../../inventur/lib/store.svelte.js';
 import BestellHistorie from './BestellHistorie.svelte';
+
+// Topf und offene Bestellung überleben die Seite, damit sie nach der Buchakte noch dastehen; vorn
+// beginnt sie im Programm über den Router.
+beforeEach(() => beginneBestellungenVorn());
 
 const holen = vi.mocked(apiGet);
 const SUMMEN = {
@@ -109,6 +114,38 @@ describe('BestellHistorie', () => {
 
 		expect(screen.queryByText('Späte Antwort')).toBeNull();
 		expect(screen.getByText('Buchhandlung Süd')).toBeTruthy();
+	});
+});
+
+// Aus einem Titel der Bestellung geht die Buchakte auf, und sie baut die Seite ab.
+describe('BestellHistorie: beim Wiederkommen', () => {
+	it('steht die Bestellung noch offen, und dahinter gilt der gewählte Topf', async () => {
+		vi.clearAllMocks();
+		const eine = { ...bestellung('Buchhandlung Nord', 'land'), mit_bestaetigung: true };
+		const detail = { ...eine, positionen: [], exemplare: [], link_aktiv: true };
+		holen.mockImplementation(async (url) => {
+			if (String(url).includes('uebersicht')) return SUMMEN;
+			return String(url) === `/api/bestellhistorie/${eine.id}` ? detail : [eine];
+		});
+		const seite = render(BestellHistorie);
+		await seite.findByText('Buchhandlung Nord');
+		await fireEvent.click(seite.getByRole('button', { name: 'Lernmittelfreiheit · Land' }));
+		await fireEvent.click(seite.getByRole('button', { name: /Bestellung öffnen/ }));
+		await seite.findByText('Warten auf den Händler');
+		seite.unmount();
+
+		holen.mockClear();
+		const wieder = render(BestellHistorie);
+		await wieder.findByText('Warten auf den Händler');
+		await fireEvent.click(wieder.getByRole('button', { name: 'Zurück zur Bestellhistorie' }));
+		await wieder.findByRole('button', { name: /Bestellung öffnen/ });
+		expect(
+			wieder.getByRole('button', { name: 'Lernmittelfreiheit · Land' }).getAttribute('aria-pressed')
+		).toBe('true');
+		const listen = holen.mock.calls
+			.map(([url]) => String(url))
+			.filter((url) => /historie(\?|$)/.test(url));
+		expect(new Set(listen)).toEqual(new Set(['/api/bestellhistorie?mittel=land']));
 	});
 });
 

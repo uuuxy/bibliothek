@@ -13,6 +13,7 @@ import { authStore } from '../../stores/authStore.svelte.js';
 import { warenkorb } from '../../stores/warenkorb.svelte.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { beginneBestellungenVorn } from '../../../inventur/lib/store.svelte.js';
 import Bestellwesen from './Bestellwesen.svelte';
 
 const FEHLT = {
@@ -52,6 +53,7 @@ beforeEach(() => {
 		return url === '/api/bestellungen/zulauf' ? [LIEFERUNG] : [];
 	});
 	warenkorb.verwirf();
+	beginneBestellungenVorn();
 	for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
 });
 afterEach(() => {

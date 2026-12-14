@@ -55,8 +55,9 @@ test.afterEach(() => {
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Locator} zeile
  * @param {() => Promise<unknown>} schliesse
+ * @param {() => Promise<unknown>} [oeffne] wenn nicht ein Klick auf die Zeile die Einzelansicht öffnet
  */
-async function stehtWiederDa(page, zeile, schliesse) {
+async function stehtWiederDa(page, zeile, schliesse, oeffne = () => zeile.click()) {
 	// Alle Bereiche um die Zeile: Die Bücher einer Signatur rollen in einem eigenen.
 	const gerollt = () =>
 		zeile.evaluate((el) => {
@@ -67,7 +68,7 @@ async function stehtWiederDa(page, zeile, schliesse) {
 	await zeile.scrollIntoViewIfNeeded();
 	const vorher = await gerollt();
 	expect(vorher, 'die Liste ist zu kurz, es wurde nichts gemessen').toBeGreaterThan(300);
-	await zeile.click();
+	await oeffne();
 	await schliesse();
 	await expect(zeile, 'die Zeile ist nicht mehr im Bild').toBeInViewport();
 	await bewegungVorbei(page.locator('#hauptinhalt'));
@@ -236,6 +237,77 @@ test('Bestellwesen: Bestellhistorie', async ({ page }) => {
 	await page.getByRole('tab', { name: 'Bestellhistorie' }).click();
 	const zeile = page.getByRole('button', { name: new RegExp(`${NAME}.*Bestellung öffnen`) });
 	await stehtWiederDa(page, zeile, () => knopf(page, 'Zurück zur Bestellhistorie').click());
+});
+
+// Zwei Schritte zurück: Die Buchakte, die aus der Bestellung aufgeht, baut auch die Liste dahinter ab.
+test('Bestellwesen: Bestellhistorie, Bestellung und Buchakte', async ({ page }) => {
+	seedSQL(`${titel}
+		INSERT INTO bestellungen_verlauf (lieferant_name, lieferant_email, bestelldatum, mittel)
+		SELECT 'Zz${s} ' || to_char(n, 'FM00'), 'e2e@example.invalid', now() - n * interval '1 minute', 'land'
+		FROM generate_series(1, ${ANZAHL}) n;
+		INSERT INTO bestellungen_positionen (bestellung_id, titel_id, titel_name, menge)
+		SELECT b.id, t.id, t.titel, 1 FROM bestellungen_verlauf b, buecher_titel t
+		WHERE b.lieferant_name = '${NAME}' AND t.titel LIKE 'Zz${s} %';`);
+	await uiLogin(page);
+	await gehZu(page, '/bestellungen');
+	await page.getByRole('tab', { name: 'Bestellhistorie' }).click();
+	const topf = knopf(page, 'Lernmittelfreiheit · Land');
+	await topf.click();
+	await expect(topf).toHaveAttribute('aria-pressed', 'true');
+	const zeile = page.getByRole('button', { name: new RegExp(`${NAME}.*Bestellung öffnen`) });
+	const buch = knopf(page, `Buchakte von ${NAME} öffnen`);
+	await stehtWiederDa(page, zeile, async () => {
+		await stehtWiederDa(page, buch, () => knopf(page, 'Zurück zur Bestellung').click());
+		await expect(page).toHaveURL(/\/bestellungen$/);
+		await stehtWiederDa(page, buch, async () => {
+			await expect(page.getByRole('heading', { name: NAME })).toBeVisible();
+			await page.goBack();
+		});
+		await knopf(page, 'Zurück zur Bestellhistorie').click();
+	});
+	await expect(topf).toHaveAttribute('aria-pressed', 'true');
+
+	// Über das Menü beginnt die Seite vorn.
+	await menuepunkt(page, 'Leserdatei').click();
+	await menuepunkt(page, 'Bestellungen').click();
+	await expect(page.getByRole('tab', { name: /^Bestellungen/ })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await page.getByRole('tab', { name: 'Bestellhistorie' }).click();
+	await expect(topf).toHaveAttribute('aria-pressed', 'false');
+});
+
+// Wer in einer langen Akte an der Theke ein Buch nachsieht, steht danach wieder dort, beim selben
+// Leser, und der nächste Scan landet im Feld.
+test('Ausleihe: ein Buch nachsehen, während ein Leser offen ist', async ({ page }) => {
+	seedSQL(`${titel}
+		WITH l AS (
+			INSERT INTO leser (barcode_id, vorname, nachname, klasse, abgaenger_jahr)
+			VALUES ('S-${s}', 'Probe', 'Zz${s} Leser', '07A', 2031) RETURNING id
+		)
+		INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
+		SELECT e.id, l.id, CURRENT_DATE + 20 FROM buecher_exemplare e, l WHERE e.barcode_id LIKE 'B-${s}-%';`);
+	await uiLogin(page);
+	const feld = page.locator('#omnibox-input');
+	await expect(feld).toBeFocused();
+	await feld.fill(`S-${s}`);
+	await feld.press('Enter');
+	await expect(page.getByText(`${ANZAHL} Ausleihen`)).toBeVisible();
+	const anderes = `Zz${s} 07`;
+	await stehtWiederDa(
+		page,
+		page.getByRole('table').getByText(NAME, { exact: true }),
+		() => knopf(page, 'Zurück zur Ausleihe').click(),
+		async () => {
+			await feld.fill(anderes);
+			await page.locator('#omnibox-dropdown').getByText(anderes, { exact: true }).click();
+			await expect(page.getByRole('heading', { name: anderes })).toBeVisible();
+		}
+	);
+	await expect(page).toHaveURL(/\/kiosk$/);
+	await expect(feld).toBeFocused();
+	await expect(feld).toHaveValue('');
 });
 
 // Ab 1024 px stehen Signaturen und Bücher nebeneinander und rollen jede für sich, darunter rollt die Seite.
