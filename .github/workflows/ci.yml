@@ -195,7 +195,7 @@ jobs:
     # das Netz braucht es nur, wenn sich der Lockfile ändert, und eine gestörte Registry hält
     # den Lauf nicht auf.
     - name: Set up Node.js
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         # == Dockerfile frontend-builder: getestet wird mit der Node-Major, die das
         # ausgelieferte Bundle baut (docs/umgebung_paritaet_test.go hält das Paar).
@@ -247,7 +247,7 @@ jobs:
     # cache: npm — siehe frontend-test: die Registry wird nur noch bei
     # Lockfile-Änderungen gebraucht.
     - name: Set up Node.js
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         # == Dockerfile frontend-builder (siehe frontend-test-Job).
         node-version: 26
