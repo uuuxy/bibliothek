@@ -156,10 +156,6 @@
 
 		erkenner = null;
 	}
-
-	export function restart() {
-		stopScanner().then(() => startScanner());
-	}
 </script>
 
 <!-- Hinter der Sperre läuft keine Kamera: Der Bereich wird träge, der Strom ruht und läuft
