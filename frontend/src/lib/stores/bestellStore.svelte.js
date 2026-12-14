@@ -413,9 +413,14 @@ class BestellStore {
 		this.submitting = true;
 		try {
 			if (!(await warenkorb.abgeschlossen())) return;
+			const meldungen = [];
 			for (const gruppe of this.gruppen) {
-				await this.#bestelleGruppe(lieferant.id, gruppe);
+				meldungen.push(await this.#bestelleGruppe(lieferant.id, gruppe));
 			}
+			// Eine Meldung für alle Töpfe, weil die zweite die erste ersetzte.
+			const satz = verbindeSaetze(...meldungen.map((m) => m.satz));
+			const fehler = meldungen.some((m) => m.fehler);
+			if (satz) snackbars.addToast(satz, fehler ? 'error' : 'success');
 			// Die nächste Bestellung beginnt mit der Vorbelegung, ein zweiter Versuch behält die Wahl.
 			if (!this.cart.length) this.#barcodeWahl = null;
 			void warenkorb.lade();
@@ -427,8 +432,7 @@ class BestellStore {
 	}
 
 	/**
-	 * Eine Bestellung für einen Topf. Meldet true, wenn sie durch ist; bei einem Fehler
-	 * bleibt die Gruppe im Warenkorb (apiFetch zeigt den Fehler-Toast).
+	 * Eine Bestellung für einen Topf, mit ihrer Meldung; scheitert sie, bleibt er im Warenkorb.
 	 * @param {string} supplierId @param {Warenkorbgruppe} gruppe
 	 */
 	async #bestelleGruppe(supplierId, gruppe) {
@@ -438,9 +442,8 @@ class BestellStore {
 			items: gruppe.items.map((item) => ({
 				titel_id: item.id,
 				menge: item.menge,
-				// Ohne Preiserfassung wird auch nichts erfasst. Sonst wanderte der
-				// DNB-Vorschlag in die Bestellhistorie, obwohl das Preisfeld gar nicht
-				// sichtbar war — ein Betrag, den nie jemand gesehen oder bestaetigt hat.
+				// Ohne Preiserfassung geht kein Betrag mit: Den Vorschlag der DNB hat dann niemand
+				// gesehen, das Preisfeld fehlt.
 				preis: this.preiseErfassen ? Number(item.preis) || 0 : 0,
 				generate_barcodes: this.attachBarcodes
 			}))
@@ -466,13 +469,10 @@ class BestellStore {
 			delete this.pendingIdempotencyKeys[gruppe.mittel]; // erfolgreich → nächste Bestellung bekommt neuen Schlüssel
 			const n = antwort?.ordered_qty;
 			const info = n == null ? '' : `${anzahlText(n, 'Barcode', 'Barcodes')} reserviert`;
-			snackbars.addToast(
-				`${gruppe.label}: ${verbindeSaetze(antwort?.message ?? 'Bestellung ausgelöst', info)}`,
-				antwort?.status === 'warning' ? 'error' : 'success'
-			);
-			return true;
-		} catch {
-			return false; /* apiFetch zeigt Fehler-Toast */
+			const satz = verbindeSaetze(antwort?.message ?? 'Bestellung ausgelöst', info);
+			return { satz: `${gruppe.label}: ${satz}`, fehler: antwort?.status === 'warning' };
+		} catch (e) {
+			return { satz: `${gruppe.label}: ${fehlertext(e)}`, fehler: true };
 		}
 	}
 }

@@ -752,6 +752,12 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 		// zweite für den Doppelklick der ersten.
 		expect(payloads[0].idempotency_key).not.toBe(payloads[1].idempotency_key);
 		expect(bestellStore.cart).toEqual([]);
+		expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
+			[
+				'Lernmittelfreiheit: ok. 1 Barcode reserviert. Schülerbücherei: ok. 1 Barcode reserviert.',
+				'success'
+			]
+		]);
 	});
 
 	// Eine Spende ist eine eigene Bestellung ohne Topf, auch wenn der Titel ein Buch der
@@ -808,6 +814,11 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 		await bestellStore.submitOrder();
 		await warenkorb.abgeschlossen();
 
+		// Eine zweite Meldung ersetzte die erste: Dann stünde nur „boom“ da, und niemand erführe,
+		// dass die Lernmittel bestellt sind.
+		expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
+			['Lernmittelfreiheit: ok. Schülerbücherei: boom.', 'error']
+		]);
 		// Die Lernmittel-Bestellung ist durch und weg; die Bücherei-Position wartet.
 		expect(bestellStore.cart.map((i) => i.id)).toEqual(['bib']);
 		expect(bestellStore.submitting).toBe(false);

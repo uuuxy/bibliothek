@@ -149,7 +149,7 @@ const (
 	meldungSummeZuHoch        = "Die Summe der Bestellung darf 99.999.999,99 € nicht übersteigen"
 	meldungZuVieleExemplare   = "Die Bestellung darf zusammen höchstens 200.000 Exemplare umfassen"
 	meldungTitelDoppelt       = "Der Titel steht schon in einer anderen Position. Bitte die Menge dort erhöhen."
-	meldungNichtImWarenkorb   = "Nichts bestellt: Der Warenkorb wurde an einem anderen Platz geändert"
+	meldungNichtImWarenkorb   = "Nicht bestellt, der Warenkorb wurde an einem anderen Platz geändert"
 )
 
 // antworteAufBestellfehler ordnet den benannten Ablehnungen von BestellDienst.LegeAn Status und
