@@ -55,6 +55,14 @@
 		[...new Set(items.map((i) => i.systematik).filter((v) => v !== undefined))].sort(ordnung)
 	);
 
+	// Einen gemerkten Wert, den die neue Liste nicht mehr hat, zeigte das Feld als „Bitte wählen“, und
+	// gefiltert würde trotzdem danach.
+	$effect(() => {
+		if (abruf.loading || nichtGeladen) return;
+		if (!fachOptionen.includes(auswahl.fach)) auswahl.fach = 'alle';
+		if (!systematikOptionen.includes(auswahl.systematik)) auswahl.systematik = 'alle';
+	});
+
 	const gefiltert = $derived(
 		items.filter((i) => {
 			if (auswahl.fach !== 'alle' && i.fachbereich !== auswahl.fach) return false;

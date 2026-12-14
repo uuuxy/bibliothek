@@ -898,6 +898,22 @@ describe('bestellStore: Lieferant anlegen und ändern', () => {
 		await bestellStore.removeSupplier('s1');
 		expect(snackbars.addToast).not.toHaveBeenCalledWith('Lieferant gelöscht', 'success');
 	});
+
+	// Sonst bliebe er in der Liste und beim Bestellen gewählt, und die Bestellung ginge an niemanden.
+	it('nimmt den Gelöschten aus Liste und Auswahl, auch wenn das Neuladen scheitert', async () => {
+		const [weg, bleibt] = ['s1', 's2'].map((id) => ({
+			id,
+			name: id,
+			email: `${id}@example.invalid`,
+			customerNumber: 'K1'
+		}));
+		bestellStore.suppliers = [weg, bleibt];
+		bestellStore.selectedSupplierId = 's1';
+		vi.mocked(apiGet).mockRejectedValue(new Error('Netz weg'));
+		await bestellStore.removeSupplier('s1');
+		expect(bestellStore.suppliers).toEqual([bleibt]);
+		expect(bestellStore.selectedSupplierId).toBe('s2');
+	});
 });
 
 // Der Preisvorschlag kommt im Hintergrund. Hat inzwischen jemand selbst einen Preis getippt, fragt

@@ -149,6 +149,55 @@ describe('Klassenleitungen: Löschen', () => {
 	});
 });
 
+// docs/sweeps.md, „Ladekreis nimmt der Liste den Platz": Wiche die Liste ihm, stünde danach wieder
+// der Anfang der Seite im Bild.
+describe('Klassenleitungen: Nachladen', () => {
+	const A = { klasse: '05F', lehrer_email: 'a@schule.example' };
+	const B = { klasse: '06F', lehrer_email: 'b@schule.example' };
+	beforeEach(() => {
+		vi.mocked(apiGet).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ['05F'] })
+		);
+	});
+
+	it('lässt die Liste stehen, bis die neue da ist', async () => {
+		/** @type {(zeilen: any[]) => void} */
+		let antworte = () => {};
+		vi.mocked(apiGet)
+			.mockResolvedValueOnce([A, B])
+			.mockReturnValueOnce(new Promise((fertig) => (antworte = fertig)));
+		vi.mocked(apiDelete).mockResolvedValueOnce(undefined);
+		const screen = render(Klassenleitungen);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Zuordnung für 05F löschen' }));
+
+		await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(2));
+		expect(screen.getByText(B.lehrer_email)).toBeTruthy();
+		antworte([B]);
+		await waitFor(() => expect(screen.queryByText(A.lehrer_email)).toBeNull());
+		expect(screen.getByText(B.lehrer_email)).toBeTruthy();
+	});
+
+	it('zeigt von zwei Antworten die zur jüngeren Anfrage', async () => {
+		/** @type {(zeilen: any[]) => void} */
+		let spaet = () => {};
+		vi.mocked(apiGet)
+			.mockReturnValueOnce(new Promise((fertig) => (spaet = fertig)))
+			.mockResolvedValueOnce([A]);
+		vi.mocked(apiPost).mockResolvedValue({});
+		const screen = render(Klassenleitungen);
+		await fireEvent.click(await screen.findByRole('combobox'));
+		await fireEvent.click(await screen.findByRole('option', { name: '05F' }));
+		await fireEvent.input(screen.getByLabelText(/^E-Mail/), { target: { value: A.lehrer_email } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Hinzufügen' }));
+		expect(await screen.findByText(A.lehrer_email)).toBeTruthy();
+
+		spaet([]);
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(screen.getByText(A.lehrer_email)).toBeTruthy();
+	});
+});
+
 // Hinzufügen schreibt die Zuordnung mit Klasse und Adresse.
 describe('Klassenleitungen: Hinzufügen', () => {
 	it('schickt Klasse und Adresse an den Server', async () => {

@@ -90,7 +90,7 @@ export function leereBeimAbmelden() {
 	bescheideStore.verwirf();
 	// Ein Konto ohne das Recht zu bestellen sähe sonst im Bestellbedarf den Warenkorb des vorigen.
 	warenkorb.verwirf();
-	bestellStore.resetSearch();
+	bestellStore.verwirf();
 	// Den liegen gebliebenen Bogen druckte das nächste Konto noch einmal. Papier und Startfeld gehören
 	// zum Drucker und bleiben.
 	etikettenStore.leereDruckauftrag();

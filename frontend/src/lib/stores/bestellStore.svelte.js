@@ -81,23 +81,11 @@ class BestellStore {
 	set attachBarcodes(an) {
 		this.#barcodeWahl = { lieferant: this.selectedSupplierId, an };
 	}
-	/**
-	 * Arbeitet das Bestellwesen mit Preisen? Systemeinstellung, nicht Sitzungswahl —
-	 * geladen aus /api/bestellungen/konfiguration.
-	 *
-	 * Vorgabe AN wie im Backend: Waere sie AUS, verschwaenden Preisfeld und Betraege fuer
-	 * einen Wimpernschlag, bis die Antwort da ist — ein Flackern, das wie ein Datenverlust
-	 * aussieht.
-	 */
+	/** Systemeinstellung: Arbeitet das Bestellwesen mit Preisen? Vorgabe an wie im Backend, sonst
+	 * verschwänden Preisfeld und Beträge, bis die Antwort da ist. */
 	preiseErfassen = $state(true);
-	/**
-	 * Es gibt einen Hauptlieferanten, aber keine öffentliche Adresse — seine Bestellmails
-	 * gehen ohne Bestätigungs-Link raus.
-	 *
-	 * Vorgabe AUS, entgegengesetzt zu preiseErfassen: Eine Warnung, die für einen
-	 * Wimpernschlag aufblitzt und dann verschwindet, ist schlimmer als keine — man sucht
-	 * danach.
-	 */
+	/** Es gibt einen Hauptlieferanten, aber keine öffentliche Adresse: Seine Bestellmails gehen ohne
+	 * Bestätigungs-Link hinaus. Vorgabe aus, sonst blitzte die Warnung beim Öffnen auf. */
 	bestelllinkOhneAdresse = $state(false);
 
 	searchQuery = $state('');
@@ -279,7 +267,11 @@ class BestellStore {
 	/** Meldet das Löschen wie das Ändern; einen Fehler meldet apiFetch. @param {string} id */
 	async removeSupplier(id) {
 		await apiDelete(`/api/lieferanten/${id}`)
-			.then(() => this.loadSuppliers())
+			.then(() => {
+				// Auch ohne die neue Liste ist er weg: Sonst bliebe er beim Bestellen gewählt.
+				this.suppliers = this.suppliers.filter((s) => s.id !== id);
+				return this.loadSuppliers();
+			})
 			.then(() => snackbars.addToast('Lieferant gelöscht', 'success'))
 			.catch(() => {});
 	}
@@ -349,6 +341,12 @@ class BestellStore {
 	resetSearch() {
 		this.searchQuery = '';
 		this.handleSearchInput();
+	}
+
+	/** Beim Abmelden: Suche und Barcode-Wahl gehören dem, der sie getroffen hat. */
+	verwirf() {
+		this.resetSearch();
+		this.#barcodeWahl = null;
 	}
 
 	/**
