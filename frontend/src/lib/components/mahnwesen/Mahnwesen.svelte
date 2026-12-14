@@ -50,13 +50,13 @@
 
 	async function ladeStill() {
 		if (offlineSync.wartendeAnzahl > 0) return true;
-		const kam = await mahnwesenStore.lade({ still: true });
+		const listeKam = await mahnwesenStore.lade({ still: true });
 		// Forderungen und Bescheide ändern sich an anderen Plätzen wie die Mahnliste: Zahlung,
 		// Storno, Übergabe, ein zurückgebrachtes Buch. Ist das Recht entzogen, bleiben sie leer, und
 		// auch ein offener Bescheid geht: Er nennt Namen, Bücher und Beträge.
-		await bescheideStore.lade();
+		const forderungenKamen = await bescheideStore.lade();
 		if (!bescheideStore.geladen) bescheidFuer = '';
-		return kam;
+		return listeKam && forderungenKamen;
 	}
 
 	// Rückgabe, Verlängerung, Verlust und Mahnung an einem anderen Platz ändern die Liste; ohne
@@ -113,7 +113,8 @@
 			onErstellt={async () => {
 				// Still, damit die Seite an ihrer Stelle bleibt; Auswahl und Fehler wie nach dem Druck.
 				mahnwesenStore.waehleKeine();
-				if (!(await ladeStill())) await mahnwesenStore.lade();
+				await ladeListe(true);
+				await bescheideStore.lade();
 			}}
 		/>
 	{/key}

@@ -107,6 +107,19 @@ describe('Mahnwesen', () => {
 		expect(bescheideStore.ladefehler).toContain('Keine Berechtigung');
 	});
 
+	// Die Mahnliste und die Forderungen kommen mit eigenen Abrufen. Scheitert nur der zweite, stünde im
+	// Reiter „Schadensersatz“ der alte Stand, bis wieder jemand etwas bucht.
+	it('holt nach, wenn nur die Forderungen nicht kamen', async () => {
+		const lade = vi.spyOn(mahnwesenStore, 'lade').mockResolvedValue(true);
+		vi.mocked(apiGet).mockResolvedValue([]);
+		render(Mahnwesen);
+		expect(await leitung.holeNeu()).toBe(true);
+
+		vi.mocked(apiGet).mockRejectedValue(Object.assign(new Error('Störung'), { status: 500 }));
+		expect(await leitung.holeNeu()).toBe(false);
+		lade.mockRestore();
+	});
+
 	// Das Fenster nennt Namen, Bücher und Beträge. Scheitert nur das Nachladen, bleibt es: Darin
 	// stehen Beträge, die jemand gerade eingetragen hat.
 	it.each([
