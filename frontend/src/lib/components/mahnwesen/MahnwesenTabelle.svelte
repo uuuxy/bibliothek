@@ -76,7 +76,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each mahnwesenStore.gefilterteSchueler.slice(0, grenze) as schueler, _i (_i)}
+					{#each mahnwesenStore.gefilterteSchueler.slice(0, grenze) as schueler (schueler.schueler_id)}
 						<tr aria-selected={mahnwesenStore.gewaehlteKennungen.has(schueler.schueler_id)}>
 							<td class="w-12 text-center">
 								<Kaestchen

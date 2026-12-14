@@ -52,7 +52,9 @@ export function useMahnwesenPdf() {
 				throw new Error(await leseApiFehler(res, 'Die Mahnbriefe ließen sich nicht erzeugen'));
 
 			gewaehlteKennungen.clear();
-			await refreshData();
+			// Scheitert das stille Nachladen, zeigt das laute den Fehler: Die alte Liste verschwiege die
+			// gezählte Mahnung.
+			if ((await refreshData({ still: true })) === false) await refreshData();
 		} catch (e) {
 			snackbars.addToast(fehlertext(e), 'error');
 		} finally {

@@ -93,7 +93,20 @@ describe('useMahnwesenPdf.druckeGewaehlteMahnungen', () => {
 		expect(clicks, 'die Briefe tragen Namen und Anschriften; keine Datei').toEqual([]);
 		expect(gewaehlteKennungen.size).toBe(0);
 		expect(refreshData).toHaveBeenCalledTimes(1);
+		expect(refreshData).toHaveBeenCalledWith({ still: true });
 		expect(store.drucktPdf).toBe(false);
+	});
+
+	// Die Mahnung ist dann gezählt: Unter der alten Liste druckte sie jemand noch einmal.
+	it('lädt sichtbar neu, wenn das stille Nachladen scheitert', async () => {
+		apiFetchMock.mockResolvedValueOnce(mockPdfResponse());
+		const refreshData = vi.fn(async (/** @type {{ still?: boolean }} */ { still } = {}) => !still);
+		await useMahnwesenPdf().druckeGewaehlteMahnungen(
+			new Set(['s1']),
+			() => schuelerListe,
+			refreshData
+		);
+		expect(refreshData.mock.calls).toEqual([[{ still: true }], []]);
 	});
 
 	// Der Druck zählt die Mahnung (internal/api/mahnwesen/mahnbriefe.go). Ginge die Anfrage hinaus, obwohl

@@ -17,15 +17,22 @@ export function erzeugeGeraeteListe() {
 	let laedt = $state(true);
 	let ladefehler = $state('');
 
+	// Was dasteht, bleibt beim Nachladen stehen und bedienbar, sonst spränge die Seite nach oben. Von
+	// zwei Abrufen nebeneinander gilt der jüngere.
+	let ladeNr = 0;
+
 	async function lade() {
-		laedt = true;
+		const nr = ++ladeNr;
+		laedt = !liste.length;
 		try {
 			const res = await apiFetch('/api/geraete');
 			if (!res.ok) throw new Error(await leseApiFehler(res));
 			const daten = await res.json();
+			if (nr !== ladeNr) return;
 			liste = Array.isArray(daten) ? daten : [];
 			ladefehler = '';
 		} catch (err) {
+			if (nr !== ladeNr) return;
 			// Leer heißt leer — ein Ladefehler heißt Ladefehler.
 			liste = [];
 			ladefehler =
@@ -33,7 +40,7 @@ export function erzeugeGeraeteListe() {
 					? err.message
 					: 'Die Geräte konnten nicht geladen werden';
 		} finally {
-			laedt = false;
+			if (nr === ladeNr) laedt = false;
 		}
 	}
 

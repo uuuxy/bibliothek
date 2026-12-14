@@ -59,9 +59,9 @@
 	// Laufende Nummer der Abfrage: Die langsamere Antwort überschriebe sonst die schnellere.
 	let lauf = 0;
 
-	async function laden() {
+	async function laden({ still = false } = {}) {
 		const meiner = ++lauf;
-		laedt = true;
+		if (!still) laedt = true;
 		ladefehler = '';
 		try {
 			const q = normalisiereScan(suche);
@@ -193,7 +193,7 @@
 		try {
 			const daten = await apiPost(pfad, { barcode_ids: barcodes });
 			snackbars.addToast(meldung(daten?.markiert ?? daten?.zurueckgesetzt ?? 0), 'success');
-			await laden();
+			await laden({ still: true });
 		} catch {
 			/* apiPost meldet jeden Fehler selbst, mit dem Grund */
 		} finally {

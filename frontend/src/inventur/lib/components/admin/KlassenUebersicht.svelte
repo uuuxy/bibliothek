@@ -62,9 +62,9 @@
 
 	// Zweig und Reihenfolge laden neu: Es gilt die Antwort zur jüngsten Auswahl.
 	let lauf = 0;
-	async function ladeKlassen() {
+	async function ladeKlassen({ still = false } = {}) {
 		const meiner = ++lauf;
-		laedt = true;
+		if (!still) laedt = true;
 		// Ein neuer Versuch beginnt ohne den Fehler des letzten, sonst bliebe die Meldung stehen.
 		fehler = null;
 		try {
@@ -95,7 +95,7 @@
 			);
 			if (!res.ok) throw new Error(await leseApiFehler(res, 'Fehler beim Löschen'));
 			melde(`Buchliste von ${className} gelöscht`, 'success');
-			ladeKlassen();
+			ladeKlassen({ still: true });
 		} catch (err) {
 			melde(fehlertext(err), 'error');
 		}
@@ -194,6 +194,6 @@
 		initialGroup={managingGroup}
 		vorhandeneGruppen={gruppen}
 		onClose={() => (isManaging = false)}
-		onSaved={ladeKlassen}
+		onSaved={() => ladeKlassen({ still: true })}
 	/>
 {/if}
