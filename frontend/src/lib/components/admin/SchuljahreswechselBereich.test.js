@@ -3,7 +3,7 @@ import { render, cleanup } from '@testing-library/svelte';
 import { authStore } from '../../stores/authStore.svelte.js';
 import SchuljahreswechselBereich from './SchuljahreswechselBereich.svelte';
 
-const WERKZEUGE = ['LUSD-Import', 'Schuljahreswechsel', 'Sommerferien'];
+const WERKZEUGE = ['LUSD-Import', 'Klassen von Hand hochzählen', 'Sommerferien'];
 
 afterEach(() => {
 	cleanup();
@@ -13,7 +13,7 @@ afterEach(() => {
 describe('LUSD & Versetzung: Jedes Werkzeug folgt dem Recht seiner Route', () => {
 	it.each([
 		['import_students', ['LUSD-Import']],
-		['promote_students', ['Schuljahreswechsel']],
+		['promote_students', ['Klassen von Hand hochzählen']],
 		['manage_school_settings', ['Sommerferien']],
 		// Die Sommerferien gehören zu Schule und Ausleihregeln, nicht zur Technik.
 		['manage_settings', []],

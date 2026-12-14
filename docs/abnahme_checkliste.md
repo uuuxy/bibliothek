@@ -1,6 +1,6 @@
 # Abnahme-Checkliste: Admin-Flows mit echten Daten
 
-> Stand: 2026-12-12. Für die Abnahme mit dem Sekretariat.
+> Stand: 2026-12-14. Für die Abnahme mit dem Sekretariat.
 > Alle vier Flows sind technisch fertig und durch automatische Tests (Go, Vitest, E2E)
 > abgesichert — die Abnahme prüft nur noch, ob die **echten Daten** (Spaltenformat der
 > LUSD-Exportdatei, reale Klassenbezeichnungen, gewachsener Buchbestand) so aussehen wie
@@ -38,36 +38,43 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
 1. [ ] Datei auswählen → **„Vorschau laden"**. Es wird noch nichts geändert.
 2. [ ] **Banner lesen:** Welche Zuordnungsstufe gilt? Bei „nur Name" ist mit
        Mehrdeutigkeiten zu rechnen — das ist kein Fehler, sondern die Schutzmaßnahme.
-3. [ ] Vorschau prüfen. Zuoberst **„Vermutlich dieselbe Person"** (nur wenn es Paare gibt):
-       ein Schüler aus dem Bestand und eine Zeile der Datei, die dieselbe Person sein
-       könnten; den Grund nennt das Paar. „sicher" ist vorangekreuzt, „vermutlich" nicht — jedes
-       Paar lesen und entscheiden; angekreuzt behält der Schüler seinen Datensatz.
-       Darunter bis zu **elf** Gruppen; bei „Nicht im Export", „Nicht abgleichbar" und
-       „Mehrdeutig" tut das System bewusst NICHTS:
+3. [ ] Vorschau prüfen, drei Gruppen von oben nach unten. Was leer ist, fehlt. Bei „Nicht im
+       Export", „Nicht abgleichbar" und „Mehrdeutig" tut das System bewusst NICHTS.
+
+   **Zu klären**:
+   - **Vermutlich dieselbe Person** → ein Schüler aus dem Bestand und eine Zeile der Datei, die
+     dieselbe Person sein könnten; den Grund nennt das Paar. „sicher" ist vorangekreuzt,
+     „vermutlich" nicht — jedes Paar lesen und entscheiden; angekreuzt behält der Schüler seinen
+     Datensatz
+   - **Nicht abgleichbar** → im Bestand fehlt das Geburtsdatum, und der Name allein
+     entscheidet nicht; bleibt unverändert. Abhilfe: Geburtsdatum im Profil nachtragen, dann beim
+     nächsten Import erneut prüfen
+   - **Doppelt in der Datei** → dieselbe Person mit zwei Klassen; die spätere Zeile gilt
+   - **Mehrdeutig** → Name kommt mehrfach vor; bleibt unverändert
+   - **Klassenleitungen ohne Konto** → kein Konto passt eindeutig zum Namen; unter Einstellungen →
+     Klassenleitungen von Hand eintragen
+
+   **Ändert sich**:
    - **Neue Schüler** → Stichprobe: echte Neuzugänge?
-   - **Klassenwechsel** → Stichprobe: stimmen alte und neue Klasse?
    - **Zusammengeführt** (Bestandsschüler, den der Export eindeutig trifft) → bekommt
      fehlende LUSD-ID bzw. fehlendes Geburtsdatum nachgetragen, **kein** Duplikat
+   - **Klassenwechsel** → Stichprobe: stimmen alte und neue Klasse?
+   - **Rückkehrer** → ein Ehemaliger steht wieder in der Datei; prüfen, ob das
+     dieselbe Person ist
    - **Ehemalige** → Stichprobe: sind die wirklich weg? Stehen dort alle aus einer Klasse, fehlt
      sie in der Datei: nicht importieren, den Bericht über alle Klassen holen. (Ohne offene Vorgänge
      bleiben sie für die Karenzzeit gesperrt erhalten, Vorgabe 90 Tage ab dem letzten Vorgang — erst
      danach anonymisiert und erst danach endgültig gelöscht.)
-   - **Rückkehrer** → ein Ehemaliger steht wieder in der Datei; prüfen, ob das
-     dieselbe Person ist
-   - **Nicht im Export** → von Hand angelegt und noch nie in einem Export; bleibt unverändert
-   - **Doppelt in der Datei** → dieselbe Person mit zwei Klassen; die spätere Zeile gilt
-   - **Mehrdeutig** → Name kommt mehrfach vor; bleibt unverändert
-   - **Nicht abgleichbar** → im Bestand fehlt das Geburtsdatum, und der Name allein
-     entscheidet nicht; bleibt unverändert. Abhilfe: Geburtsdatum im Profil nachtragen, dann beim
-     nächsten Import erneut prüfen
    - **Klassenleitungen** (nur wenn die Datei sie nennt) → Stichprobe: An diese Lehrkraft geht
      künftig die Mahnliste der Klasse
-   - **Klassenleitungen ohne Konto** → kein Konto passt eindeutig zum Namen; unter Einstellungen →
-     Klassenleitungen von Hand eintragen
+
+   **Bleibt**:
+   - **Nicht im Export** → von Hand angelegt und noch nie in einem Export; bleibt unverändert
+
 4. [ ] **„Import finalisieren"** → Erfolgsmeldung „Import abgeschlossen".
-5. [ ] Gegenprobe: 2–3 Schüler aus jeder Gruppe in der Leserdatei suchen und prüfen.
+5. [ ] Gegenprobe: 2–3 Schüler aus jeder Zeile in der Leserdatei suchen und prüfen.
 6. [ ] Bei „Mehrdeutig" oder „Nicht abgleichbar": stichprobenartig einen Fall im Profil
-       nachpflegen und den Import wiederholen — die Gruppe muss kleiner werden.
+       nachpflegen und den Import wiederholen — die Zahl muss kleiner werden.
 7. [ ] **Umbenennungs-Probe:** In einer Testdatei einen bestehenden Schüler umbenennen
        (gleiches Geburtsdatum, gleicher Schuleintritt). Vorschau muss ihn unter „Vermutlich
        dieselbe Person" als _sicher_ zeigen; nach dem Import derselbe Datensatz (Barcode
@@ -87,7 +94,7 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
 
 ---
 
-## 2. Schuljahres-Versetzung (Klassen hochzählen)
+## 2. Notweg ins neue Schuljahr: „Klassen von Hand hochzählen“
 
 ⏰ **Deadline: vor dem Schuljahreswechsel.** Abgenommen wird zuerst der LUSD-Import (§1). Welcher
 der beiden Wege den Wechsel macht, entscheidet die Datei der LUSD:

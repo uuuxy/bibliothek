@@ -23,7 +23,7 @@ export const rechteEinstellungen = {
 		{
 			key: 'promote_students',
 			label: 'Versetzung durchführen',
-			desc: 'Im Schuljahreswechsel unter Einstellungen › LUSD & Versetzung alle Schüler eine Klasse aufrücken lassen; die Abschlussklassen werden Ehemalige. Das lässt sich nicht zurücknehmen.'
+			desc: 'Unter Einstellungen › LUSD & Versetzung alle Klassen von Hand hochzählen, wenn die LUSD-Datei noch die alten trägt; die Abschlussklassen werden Ehemalige. Das lässt sich nicht zurücknehmen.'
 		},
 		{
 			key: 'manage_settings',

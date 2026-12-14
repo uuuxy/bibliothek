@@ -1,7 +1,7 @@
 <!-- @component LusdImport — Vorschau, dann Import des LUSD-Schuljahreswechsels. Der Server hält
      keine Vorschau, deshalb geht dieselbe Datei beim Finalisieren samt bestätigten Umbenennungen
      erneut an /api/lusd/import. Die Zuordnung (LUSD-ID → Name + Geburtsdatum → nur Name) wählt
-     die Datei (internal/lusd/datei.go); Texte stehen in lusdVorschauRubriken.js. -->
+     die Datei (internal/lusd/datei.go); was sich ändert, zeigt LusdVorschau. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -12,11 +12,9 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import Button from '../ui/Button.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
-	import LusdUmbenennungen from './LusdUmbenennungen.svelte';
+	import LusdVorschau from './LusdVorschau.svelte';
 	import {
 		dateiZahlen,
-		modusInfo,
-		rubriken,
 		umbenennungenFormwert,
 		vorausgewaehlteZeilen
 	} from './lusdVorschauRubriken.js';
@@ -37,10 +35,6 @@
 	/** Vom Admin bestätigte Umbenennungs-Paare (Zeilennummern der Datei); wird in
 	 *  place geändert — SvelteSet ist selbst reaktiv, ein $state-Umschlag wäre doppelt. */
 	const gewaehltePaare = new SvelteSet();
-
-	const angezeigtesErgebnis = $derived(stage === 'done' ? importErgebnis : probeErgebnis);
-	const info = $derived(modusInfo(angezeigtesErgebnis?.modus));
-	const uebersichtZeilen = $derived(rubriken(angezeigtesErgebnis, darfKarenz, darfZuordnen));
 
 	// Gemessen am aktiven Bestand, nicht an der Datei: Sonst rutschte ein Teilexport durch. Die zweite
 	// Bestätigung verlangt der Server nach eigener Schwelle (lusd/lauf.go); der Hinweis verspricht sie nicht.
@@ -125,60 +119,6 @@
 	}
 </script>
 
-{#snippet diffSection(section)}
-	<details class="group py-1">
-		<summary
-			class="flex items-center justify-between py-3 cursor-pointer select-none marker:content-none [&::-webkit-details-marker]:hidden"
-		>
-			<div class="min-w-0 flex items-center gap-2 text-on-surface-variant">
-				<Icon name="chevron_right" groesse={18} class="transition-transform group-open:rotate-90" />
-				<div class="min-w-0">
-					<p class="text-label-large text-on-surface">{section.label}</p>
-					<p class="text-xs text-on-surface-variant mt-0.5">{section.hint}</p>
-				</div>
-			</div>
-			<span class="text-lg font-black tabular-nums shrink-0 ml-4 {section.valueClass}">
-				{section.items.length}
-			</span>
-		</summary>
-		<ul class="pb-2">
-			{#each section.items as item (item.id)}
-				<li class="py-2 pl-5 flex items-center justify-between gap-3 text-xs">
-					<span class="text-on-surface truncate text-body-small-emphasized">
-						{`${item.vorname} ${item.nachname}`}
-					</span><span class="text-on-surface-variant font-mono shrink-0">
-						{item.alte_klasse && item.neue_klasse
-							? `${item.alte_klasse} → ${item.neue_klasse}`
-							: item.neue_klasse || item.alte_klasse || '–'}
-					</span>
-				</li>
-			{/each}
-		</ul>
-	</details>
-{/snippet}
-
-{#snippet ergebnis(abgeschlossen)}
-	{#if angezeigtesErgebnis}
-		<p
-			class="text-body-small-emphasized rounded-xl p-3 {info.warn
-				? 'bg-error-container text-on-error-container'
-				: 'text-on-surface-variant'}"
-		>
-			{info.text}
-		</p>
-		<div class="divide-y divide-outline-variant">
-			<LusdUmbenennungen
-				paare={angezeigtesErgebnis.umbenennungen ?? []}
-				gewaehlt={gewaehltePaare}
-				{abgeschlossen}
-			/>
-			{#each uebersichtZeilen as section (section.key)}
-				{@render diffSection(section)}
-			{/each}
-		</div>
-	{/if}
-{/snippet}
-
 {#snippet spinner(text)}
 	<Ladekreis size="sm" farbe="aktuell" />
 	{text}
@@ -188,7 +128,8 @@
 	<div>
 		<h3 class="text-title-medium text-on-surface">LUSD-Import</h3>
 		<p class="mt-1 max-w-xl text-sm text-on-surface-variant">
-			Lade die LUSD-Exportdatei hoch und prüfe die Änderungen, bevor sie übernommen werden
+			Lade die LUSD-Exportdatei hoch, auch zum neuen Schuljahr, und prüfe die Änderungen, bevor sie
+			übernommen werden
 		</p>
 	</div>
 
@@ -208,7 +149,15 @@
 			<Icon name="check_circle" />
 			<span>Import abgeschlossen, der Bestand ist aktuell</span>
 		</div>
-		{@render ergebnis(true)}
+		{#if importErgebnis}
+			<LusdVorschau
+				ergebnis={importErgebnis}
+				gewaehlt={gewaehltePaare}
+				abgeschlossen
+				{darfKarenz}
+				{darfZuordnen}
+			/>
+		{/if}
 		<Button onclick={resetFlow}>Weitere Datei importieren</Button>
 	{:else}
 		<label
@@ -269,7 +218,12 @@
 					</div>
 				{/if}
 
-				{@render ergebnis(false)}
+				<LusdVorschau
+					ergebnis={probeErgebnis}
+					gewaehlt={gewaehltePaare}
+					{darfKarenz}
+					{darfZuordnen}
+				/>
 
 				<div class="flex justify-end gap-3 pt-2">
 					<Button variant="secondary" onclick={resetFlow}>Andere Datei wählen</Button>

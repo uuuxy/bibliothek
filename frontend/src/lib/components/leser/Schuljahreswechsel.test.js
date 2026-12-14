@@ -24,17 +24,17 @@ const zahlen = {
 const ausfuehrungen = () =>
 	apiFetchMock.mock.calls.filter(([, o]) => JSON.parse(String(o?.body)).confirm === true);
 
-/** Bis zur Bestätigung: Vorschau, dann „Schuljahr wechseln" mit einem ersten Klick. */
+/** Bis zur Bestätigung: Vorschau, dann „Klassen hochzählen“ mit einem ersten Klick. */
 async function bisZurBestaetigung() {
 	const k = render(Schuljahreswechsel);
 	await fireEvent.click(k.getByRole('button', { name: 'Vorschau berechnen' }));
-	await fireEvent.click(await k.findByRole('button', { name: 'Schuljahr wechseln' }), {
+	await fireEvent.click(await k.findByRole('button', { name: 'Klassen hochzählen' }), {
 		detail: 1
 	});
 	return { k, ja: k.getByRole('button', { name: 'Ja, unwiderruflich ausführen' }) };
 }
 
-// Ein Doppelklick auf „Schuljahr wechseln" führte den Wechsel aus: Die Bestätigung erscheint an
+// Ein Doppelklick auf „Klassen hochzählen“ führte den Wechsel aus: Die Bestätigung erscheint an
 // derselben Stelle, und der zweite Klick traf sie, in Chromium, Firefox und WebKit.
 describe('Schuljahreswechsel: die Bestätigung', () => {
 	beforeEach(() => {
@@ -57,7 +57,7 @@ describe('Schuljahreswechsel: die Bestätigung', () => {
 	])('führt %s aus (detail %i)', async (_weg, detail) => {
 		const { k, ja } = await bisZurBestaetigung();
 		await fireEvent.click(ja, { detail });
-		await k.findByText('Schuljahreswechsel abgeschlossen');
+		await k.findByText('Klassen hochgezählt');
 		expect(ausfuehrungen()).toHaveLength(1);
 	});
 });
@@ -96,7 +96,7 @@ describe('Schuljahreswechsel: nach einem Fehler beim Ausführen', () => {
 		await fireEvent.click(ja, { detail: 1 });
 		await k.findByText(lief);
 		expect(k.queryByText(/es wurde noch nichts geändert/)).toBeNull();
-		expect(k.queryByRole('button', { name: 'Schuljahr wechseln' })).toBeNull();
+		expect(k.queryByRole('button', { name: 'Klassen hochzählen' })).toBeNull();
 	});
 
 	it('zeigt nach einer Ablehnung den Grund und die neu gerechnete Vorschau', async () => {
@@ -123,8 +123,8 @@ describe('Schuljahreswechsel: nach einem Fehler beim Ausführen', () => {
 // in der Snackbar; sonst bliebe offen, ob ein Vorgang lief, den niemand zurücknehmen kann.
 describe('Schuljahreswechsel: die Ansicht ist beim Ergebnis schon verlassen', () => {
 	it.each([
-		['Erfolg', serverAntwort(200, zahlen), 'Schuljahreswechsel abgeschlossen', 'success'],
-		['Grund', serverAntwort(409, { error: lief }), `Schuljahreswechsel: ${lief}`, 'error']
+		['Erfolg', serverAntwort(200, zahlen), 'Klassen hochgezählt', 'success'],
+		['Grund', serverAntwort(409, { error: lief }), `Klassen hochzählen: ${lief}`, 'error']
 	])('nennt den %s', async (_, ausgang, text, art) => {
 		for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
 		/** @type {(antwort: any) => void} */

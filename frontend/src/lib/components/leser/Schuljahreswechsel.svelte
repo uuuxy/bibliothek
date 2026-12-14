@@ -1,4 +1,5 @@
-<!-- @component Schuljahreswechsel — Admin-Batch für den Schuljahreswechsel.
+<!-- @component Schuljahreswechsel — der Notweg ins neue Schuljahr, wenn die LUSD-Datei noch die alten
+     Klassen trägt: zählt alle Klassen hoch. Sonst erledigt den Wechsel der LUSD-Import (docs/LUSD.md 6).
      Dreistufig: Dry-Run-Vorschau (Server rechnet identisches SQL und rollt zurück)
      → Ausführen-Knopf → rote Bestätigung. Kein window.confirm/Modal. -->
 <script>
@@ -35,7 +36,7 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(body)
 		});
-		if (!res.ok) throw new Error(await leseApiFehler(res, 'Schuljahreswechsel fehlgeschlagen'));
+		if (!res.ok) throw new Error(await leseApiFehler(res, 'Klassen nicht hochgezählt'));
 		return res.json();
 	}
 
@@ -59,7 +60,7 @@
 	// einen irreversiblen Massenvorgang ohnehin nicht der tragende Kanal sein. Nur wer die
 	// Ansicht verlässt, solange der Wechsel läuft, bekommt den Ausgang als Toast.
 	//
-	// Die Bestätigung erscheint an der Stelle von „Schuljahr wechseln", der zweite Klick eines
+	// Die Bestätigung erscheint an der Stelle von „Klassen hochzählen“, der zweite Klick eines
 	// Doppelklicks träfe sie: detail zählt die Klicks in Folge, die Tastatur liefert 0.
 	const anfrage = erzeugeDialogAnfrage(() => true);
 	/** @param {MouseEvent} e */
@@ -70,10 +71,10 @@
 		const lauf = anfrage.beginne();
 		try {
 			ergebnis = await sendeWechsel({ confirm: true });
-			lauf.erfolg('Schuljahreswechsel abgeschlossen');
+			lauf.erfolg('Klassen hochgezählt');
 		} catch (err) {
 			const grund = await frageNach(err);
-			lauf.fehler(`Schuljahreswechsel: ${grund}`, () => (fehler = grund));
+			lauf.fehler(`Klassen hochzählen: ${grund}`, () => (fehler = grund));
 		} finally {
 			awaitingConfirmation = false;
 			laedt = false;
@@ -113,10 +114,10 @@
 
 <div class="w-full max-w-2xl space-y-8">
 	<div>
-		<h3 class="text-title-medium text-on-surface">Schuljahreswechsel</h3>
+		<h3 class="text-title-medium text-on-surface">Klassen von Hand hochzählen</h3>
 		<p class="mt-1 max-w-xl text-sm text-on-surface-variant">
-			Zählt die Klassenbezeichnung aller aktiven Schüler stur um eine Jahrgangsstufe hoch, aus 5a
-			wird 6a, und markiert Abschlussklassen automatisch als Ehemalige
+			Notweg, nur wenn die LUSD-Datei noch die alten Klassen trägt: Alle Schüler rücken eine Stufe
+			auf, aus 5a wird 6a, und die Abschlussklassen werden Ehemalige
 		</p>
 	</div>
 
@@ -134,7 +135,7 @@
 			class="flex items-center gap-2 rounded-xl bg-success-container px-4 py-3 text-sm text-on-success-container"
 		>
 			<Icon name="check_circle" />
-			<span>Schuljahreswechsel abgeschlossen</span>
+			<span>Klassen hochgezählt</span>
 		</div>
 		{@render summaryRows(ergebnis)}
 		<Button onclick={reset}>Fertig</Button>
@@ -142,7 +143,7 @@
 		<!-- Stufe 1: erst die unverbindliche Vorschau — der Server rechnet das
          identische SQL in einer Transaktion und rollt zurück. -->
 		<div class="flex justify-end">
-			<Button onclick={starteProbe} disabled={laedt}>
+			<Button variant="secondary" onclick={starteProbe} disabled={laedt}>
 				{#if laedt}
 					<Ladekreis size="sm" farbe="aktuell" /> Vorschau wird berechnet …
 				{:else}
@@ -174,7 +175,7 @@
 			<div class="flex justify-end gap-3">
 				<Button variant="secondary" onclick={reset}>Abbrechen</Button>
 				<Button onclick={() => (awaitingConfirmation = true)} disabled={laedt}>
-					Schuljahr wechseln
+					Klassen hochzählen
 				</Button>
 			</div>
 		{:else}

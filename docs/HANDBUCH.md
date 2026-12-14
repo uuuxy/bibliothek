@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-13. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-14. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -208,8 +208,8 @@ _Ausleihe (Theke)_.
 Abgänger sind die Abschlussklassen des laufenden Schuljahres (9H und das freiwillige 10H, 10R, 13).
 Sie leihen bis zuletzt aus. Mit der gewählten Klasse und der
 Suche lässt sich ein einzelner Kontoauszug nachdrucken. Eine Klasse, die mit keinem Jahrgang von 1
-bis 13 beginnt (14A, eine Buchnummer im Feld Klasse, die Einführungsphase ET1 bis ET3), versetzt der
-Schuljahreswechsel nicht; seine Vorschau nennt sie.
+bis 13 beginnt (14A, eine Buchnummer im Feld Klasse, die Einführungsphase ET1 bis ET3), bleibt bei
+„Klassen von Hand hochzählen“ stehen; die Vorschau dort nennt sie.
 
 Wer die Schule **verlassen** hat, bleibt bis zum Ende der **Karenzzeit** (Vorgabe 90 Tage, ab Abgang
 oder letzter Rückgabe, was später ist) gesperrt erhalten, damit sich eine falsche Zuordnung
