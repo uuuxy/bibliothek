@@ -1,5 +1,6 @@
 <script>
 	import Icon from './Icon.svelte';
+	import { fokussiereSuche } from './suchfokus.js';
 	import { tick } from 'svelte';
 
 	/**
@@ -44,11 +45,8 @@
 		onscan
 	} = $props();
 
-	// Fokus beim Betreten — dieselbe Begründung wie in Suchpille: Ohne ihn geht der erste
-	// Anschlag ins Leere, und bei einem Handscanner heißt das, der Scan ist weg, ohne dass
-	// jemand einen Fehler sieht.
 	$effect(() => {
-		if (autofokus) feld?.focus();
+		if (autofokus && feld) fokussiereSuche(feld);
 	});
 
 	/** @type {HTMLInputElement | undefined} */

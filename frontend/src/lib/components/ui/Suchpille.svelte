@@ -1,5 +1,6 @@
 <script>
 	import Icon from './Icon.svelte';
+	import { fokussiereSuche } from './suchfokus.js';
 	import { tick } from 'svelte';
 
 	/**
@@ -78,24 +79,8 @@
 		element = feld;
 	});
 
-	// Fokus beim Betreten der Seite.
-	//
-	// Ohne ihn geht der erste Anschlag ins Leere — bei einem Barcode-Scanner heißt das,
-	// dass der Scan verloren geht, ohne dass jemand einen Fehler sieht. Bewusst per
-	// .focus() statt per autofocus-Attribut: Das Attribut wirkt nur beim ersten Laden des
-	// Dokuments, und diese Oberfläche wechselt die Ansicht ohne Seitenwechsel.
-	//
-	// Steht noch ein Suchwort da, etwa nach dem Rückweg aus einer Akte, ist es markiert: Der nächste
-	// Scan ersetzt es, statt sich hinten anzuhängen und nichts zu finden.
-	//
-	// Der Fokus darf nicht zum Feld rollen, sonst steht die Liste nach dem Rückweg doch am Anfang
-	// (rollstandBehalten). Safari beachtet preventScroll erst, wenn das Feld ein Layout hat; das Messen
-	// davor erzwingt es.
 	$effect(() => {
-		if (!autofokus) return;
-		feld?.getBoundingClientRect();
-		feld?.focus({ preventScroll: true });
-		feld?.select();
+		if (autofokus && feld) fokussiereSuche(feld);
 	});
 </script>
 
