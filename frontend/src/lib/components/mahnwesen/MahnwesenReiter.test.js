@@ -27,7 +27,7 @@ const kind = (name, ...tage) => ({
 	medien: tage.map((t, i) => ({ ausleihe_id: `${name}${i}`, titel: 'Band', tage_ueberfaellig: t }))
 });
 
-// A ist seit heute fällig, B steht auf der Grenze, C einen Tag darüber; bei D und H zählt das
+// A ist seit heute überfällig, B steht auf der Grenze, C einen Tag darüber; bei D und H zählt das
 // längste Buch. I ist ehemalig und steht in der eigenen Gruppe am Ende.
 const KLASSEN = [
 	{

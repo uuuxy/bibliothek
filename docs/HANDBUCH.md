@@ -165,7 +165,8 @@ _Ausleihe (Theke)_.
 - **Gerät verloren:** Taucht es wieder auf, holt _Wieder freigeben_ (Medienkatalog → Geräte) es in
   den Schrank zurück, und die Forderung ist storniert.
 - **Ehemalige:** Im Mahnwesen steht ein Ehemaliger, sobald eine Frist abgelaufen ist; läuft sie noch
-  (Mehrjahresband), in der Akte das Rückgabedatum auf heute setzen.
+  (Mehrjahresband), in der Akte das Rückgabedatum auf gestern setzen. Das heutige Datum gilt bis
+  Mitternacht, dann steht er erst morgen dort.
 - **Löschen:** Mit einem Kollegen fällt sein Zugang zu „Mein Portal“ (dann nur mit _Benutzer &
   Rechte_, ein Admin-Konto nur durch einen Admin). Ein Ehemaliger lässt sich kürzer als 180 Tage
   wiederherstellen, wenn seine Karenzzeit früher endet (§8).
