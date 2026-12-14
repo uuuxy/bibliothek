@@ -30,6 +30,7 @@ export function klassenleitungsRubriken(vorschau, darfZuordnen = false) {
 	return [
 		{
 			key: 'classTeachers',
+			gruppe: 'aendert',
 			label: 'Klassenleitungen',
 			hint: 'Laut LUSD neu oder geändert, an sie geht künftig die Mahnliste der Klasse',
 			items: zeilen(vorschau.geaendert),
@@ -37,6 +38,7 @@ export function klassenleitungsRubriken(vorschau, darfZuordnen = false) {
 		},
 		{
 			key: 'classTeachersWithoutAccount',
+			gruppe: 'klaeren',
 			label: 'Klassenleitungen ohne Konto',
 			hint: `Kein aktives Konto mit Schuladresse passt eindeutig zum Namen. Eingetragen wird niemand, und ein Eintrag, der erkennbar jemand anderem gehört, entfällt; nachtragen ${weg}.`,
 			items: zeilen(vorschau.ohne_konto),

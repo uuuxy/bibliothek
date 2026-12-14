@@ -1,6 +1,6 @@
 # LUSD-Import — Schülerdaten ohne Schüler-ID
 
-Stand: 2026-12-12. **Das eine Dokument zum LUSD-Import:** Was die Schule exportieren muss,
+Stand: 2026-12-14. **Das eine Dokument zum LUSD-Import:** Was die Schule exportieren muss,
 wie der Import Schüler wiedererkennt, was mit Ehemaligen passiert, und wie man eine falsche
 Zuordnung repariert. Der Code steht in `internal/api/leser/lusd.go` und
 `internal/repository/lusd_bestand.go`; die fachliche Kurzfassung im [Fachkonzept §8](FACHKONZEPT.md),
@@ -246,10 +246,14 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
 1. Sekretariat: Bericht über alle Klassen mit den Spalten aus §1 exportieren (Geburtsdatum und
    Schuleintritt!).
 2. Admin: _Einstellungen → LUSD & Versetzung_ → Datei → **Vorschau laden**.
-3. Banner lesen (Stufe), dann die Rubriken: **Vermutlich dieselbe Person** zuerst — Paare
-   prüfen und ankreuzen; dann Neue, Zusammengeführt (Geburtsdatum/ID nachgetragen),
-   Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Mehrdeutig; nennt die
-   Datei die Klassenleitungen, dazu die neuen und geänderten und die ohne Konto (Nr. 7).
+3. Banner lesen (Stufe), dann die drei Gruppen; was leer ist, fehlt:
+   - **Zu klären** verlangt jemanden: zuerst die Paare unter „Vermutlich dieselbe Person“ prüfen und
+     ankreuzen, dann Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig und die Klassenleitungen
+     ohne Konto (Nr. 7).
+   - **Ändert sich** schreibt der Import: Neue, Zusammengeführt (Geburtsdatum/ID nachgetragen),
+     Klassenwechsel, Rückkehrer, Ehemalige und die neuen und geänderten Klassenleitungen. Nach dem
+     Import stehen hier auch die Paare, über sie ist dann entschieden.
+   - **Bleibt**: Nicht im Export.
 4. **Import finalisieren.** Ab 30 % Ehemaligen verlangt der Server die zweite Bestätigung
    (Massenabgang): beim ersten Import nach der Übernahme aus Altsoftware möglich, weil dort längst
    Gegangene als aktiv stehen, sonst fehlen der Datei vermutlich Klassen.
@@ -262,11 +266,11 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
    die Schüler aus Altsoftware nicht, weil deren Klassen ein Jahr alt sein können. Er trägt den
    Wechsel ins Protokoll ein, und die Versetzung ist ein halbes Jahr gesperrt; sie setzte die
    Klassen ein zweites Mal hoch und machte die neuen Abschlussklassen zu Ehemaligen. Die Versetzung
-   (Klassen hochzählen) ist nur der Weg für eine Schule, deren Datei noch die alten Klassen trägt;
-   die Datei mit den neuen Klassen berichtigt danach Sitzenbleiber und neu gebildete Klassen. Wer die
-   Versetzung versehentlich ausgeführt hat, spielt die Datei mit den richtigen Klassen ein: Sie holt
-   die Schüler zurück, die Klassenleitungen nur, wo sie eine nennt und der Import ihr Konto findet
-   (Nr. 7).
+   (auf der Seite „Klassen von Hand hochzählen“) ist der Notweg, nur wenn die Datei noch die alten
+   Klassen trägt; die Datei mit den neuen Klassen berichtigt danach Sitzenbleiber und neu gebildete
+   Klassen. Wer die Versetzung versehentlich ausgeführt hat, spielt die Datei mit den richtigen
+   Klassen ein: Sie holt die Schüler zurück, die Klassenleitungen nur, wo sie eine nennt und der
+   Import ihr Konto findet (Nr. 7).
 7. Klassenleitungen: Sie rücken mit dem Wechsel auf, gleich ob der Import oder die Versetzung ihn
    macht (`repository.VersetzeKlassenleitungen`). Von 6 nach 7 und von 10 in die Oberstufe entfällt
    die Zuordnung, weil die Schule die Klassen neu bildet; die der Einführungsphase entfällt, sobald
@@ -319,7 +323,7 @@ Vorschau zeigt den Namen, das Protokoll nennt nur die Klasse.
 | Tür: Upload, Wahl des Admins, Audit                                  | `internal/api/leser/lusd.go`                                                                                                                                          |
 | Zusammenführen                                                       | `internal/repository/leser_zusammenfuehren.go`, `internal/api/leser/leser_zusammenfuehren.go`                                                                             |
 | Karenz-Prädikat, Job, Wächter                                        | `internal/repository/loeschfristen.go`, `internal/jobs/cron_dsgvo.go`, `internal/repository/loeschrueckstand.go`; Uhr: `migrations/137_letzter_vorgang_am_leser.sql`              |
-| Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `lusdKlassenleitungen.js`, `SchuelerZusammenfuehren*.svelte` |
+| Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdVorschau.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `lusdKlassenleitungen.js`, `SchuelerZusammenfuehren*.svelte` |
 | Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/api/leser/lusd_altsoftware_abgang_pg_test.go`, `internal/api/leser/lusd_schuljahreswechsel_pg_test.go`, `internal/api/leser/lusd_klassenleitungen_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
 
 Zwei Tests halten fest, was ein Umbau des Schreibens nicht verlieren darf.

@@ -1,6 +1,6 @@
 // Die Rubriken der LUSD-Vorschau — Text und Ton je Kategorie, getrennt von der
-// Ansicht (LusdImport.svelte steht an der 200-Zeilen-Marke). Reine Daten: Was der
-// Server liefert, heißt hier so, wie der Admin es lesen soll.
+// Ansicht (LusdVorschau.svelte). Reine Daten: Was der Server liefert, heißt hier so, wie
+// der Admin es lesen soll, und steht in der Gruppe, in der er es sucht.
 
 import { anzahlText } from '../../utils/format.js';
 import { klassenleitungsRubriken } from './lusdKlassenleitungen.js';
@@ -10,7 +10,7 @@ import { klassenleitungsRubriken } from './lusdKlassenleitungen.js';
  * @typedef {{ schueler_id: string, lusd_id: string, vorname: string, nachname: string, geburtsdatum: string, alte_klasse?: string, neue_klasse?: string }} AdoptionDiff
  * @typedef {{ zeile: number, schueler_id: string, alt_vorname: string, alt_nachname: string, alt_klasse: string, alt_geburtsdatum?: string, neu_vorname: string, neu_nachname: string, neu_klasse: string, neu_geburtsdatum?: string, grund: string, sicher: boolean, war_abgaenger: boolean, bestaetigt: boolean }} UmbenennungDiff
  * @typedef {{ modus: 'lusd_id' | 'name_geburtsdatum' | 'name', new_students: StudentDiff[], class_changes: StudentDiff[], adoptions: AdoptionDiff[], rueckkehrer: StudentDiff[], graduates: StudentDiff[], nicht_im_export: StudentDiff[], nicht_abgleichbar: StudentDiff[], mehrdeutig: StudentDiff[], umbenennungen: UmbenennungDiff[], karenz_tage: number, total_csv_records: number, active_db_students: number, skipped_no_id: number, dubletten_in_datei: number, dubletten_abweichend?: StudentDiff[], klassenleitungen?: import('./lusdKlassenleitungen.js').KlassenleitungenVorschau | null }} LusdPreviewResult
- * @typedef {{ key: string, label: string, hint: string, items: StudentDiff[], valueClass: string }} Rubrik
+ * @typedef {{ key: string, gruppe: 'klaeren' | 'aendert' | 'bleibt', label: string, hint: string, items: StudentDiff[], valueClass: string }} Rubrik
  */
 
 /**
@@ -90,17 +90,17 @@ export function dateiZahlen(r) {
 }
 
 /**
- * Die Rubriken in Anzeigereihenfolge; ohne Ergebnis keine.
- * @param {LusdPreviewResult | null} r
+ * Die Rubriken, innerhalb ihrer Gruppe in Anzeigereihenfolge.
+ * @param {LusdPreviewResult} r
  * @param {boolean} [darfKarenz]  wie bei abgaengerHinweis
  * @param {boolean} [darfZuordnen]  wie bei klassenleitungsRubriken
  * @returns {Rubrik[]}
  */
 export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
-	if (!r) return [];
 	return [
 		{
 			key: 'new',
+			gruppe: 'aendert',
 			label: 'Neue Schüler',
 			hint: 'Werden neu angelegt',
 			items: r.new_students || [],
@@ -108,6 +108,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'adoptions',
+			gruppe: 'aendert',
 			label: 'Zusammengeführt',
 			hint: 'Bestehende Schüler, die der Export eindeutig trifft: ohne LUSD-ID, etwa von Hand oder aus Altsoftware angelegt, bekommen sie die ID, ohne Geburtsdatum das Datum aus dem Export nachgetragen, kein Duplikat',
 			items: (r.adoptions || []).map((a) => ({ ...a, id: a.schueler_id })),
@@ -115,6 +116,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'changes',
+			gruppe: 'aendert',
 			label: 'Klassenwechsel',
 			hint: 'Bestehende Schüler mit geänderter Klasse',
 			items: r.class_changes || [],
@@ -122,6 +124,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'returners',
+			gruppe: 'aendert',
 			label: 'Rückkehrer',
 			hint: 'Ehemalige, die wieder im Export stehen, werden reaktiviert',
 			items: r.rueckkehrer || [],
@@ -129,6 +132,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'graduates',
+			gruppe: 'aendert',
 			label: 'Ehemalige',
 			// Rückfall 90, nicht 0: So rechnet der Server ohne Einstellung
 			// (AbgaengerKarenzTageVorgabe). Eine 0 hier versprach „sofort anonymisiert“ — und log.
@@ -138,6 +142,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'notInExport',
+			gruppe: 'bleibt',
 			label: 'Nicht im Export',
 			hint: 'Standen noch nie in einem LUSD-Export, etwa Handanlagen und Gastschüler, und bleiben unverändert',
 			items: r.nicht_im_export || [],
@@ -145,6 +150,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'unmatchable',
+			gruppe: 'klaeren',
 			label: 'Nicht abgleichbar',
 			hint: 'Ohne Geburtsdatum im Bestand und nicht eindeutig über den Namen zuzuordnen, bleiben unverändert; Geburtsdatum im Profil nachtragen',
 			items: r.nicht_abgleichbar || [],
@@ -152,6 +158,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'mergedRows',
+			gruppe: 'klaeren',
 			label: 'Doppelt in der Datei',
 			hint: dublettenHinweis(r.modus),
 			items: r.dubletten_abweichend || [],
@@ -159,6 +166,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		},
 		{
 			key: 'ambiguous',
+			gruppe: 'klaeren',
 			label: 'Mehrdeutig',
 			hint: 'Gleicher Name mehrfach in der Datei oder im Bestand, wird nicht angefasst, bitte von Hand klären',
 			items: r.mehrdeutig || [],

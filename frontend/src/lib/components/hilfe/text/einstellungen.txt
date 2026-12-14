@@ -94,17 +94,17 @@
 - Katalog als CSV herunterladen: Eine Zeile je Exemplar. {export_books}
 - Offline-Sicherungen einspielen: Immer, wenn ein Rechner der Theke ohne Netz eine Sicherung gespeichert hat; das Programm merkt es nicht selbst. „Sicherungsdateien auswählen“, mehrere auf einmal. Zweimal schadet nicht. {perform_actions}
 ## LUSD & Versetzung | Einstellungen › LUSD & Versetzung | import_students|promote_students|manage_school_settings
-~ Schülerdaten, Import, Versetzung, neues Schuljahr, Ferien
+~ Schülerdaten, Import, Versetzung, Schuljahreswechsel, neues Schuljahr, Ferien
 @ karte elusd
-- LUSD-Import: „LUSD-CSV oder -Excel auswählen oder reinziehen“ („Andere Datei wählen“ wechselt sie, „Weitere Datei importieren“ beginnt neu), „Vorschau laden“, prüfen, „Import finalisieren“. Vorher ändert sich nichts. {import_students}
+- LUSD-Import: „LUSD-CSV oder -Excel auswählen oder reinziehen“ („Andere Datei wählen“ wechselt sie, „Weitere Datei importieren“ beginnt neu), „Vorschau laden“, prüfen, „Import finalisieren“. Vorher ändert sich nichts. So kommen die Klassen auch ins neue Schuljahr: Trägt die Datei schon die neuen, ist mit dem Import alles getan. {import_students}
 - Vermutlich dieselbe Person: Bestätige Paare nach einer Namensänderung („sicher“, „vermutlich“, „bereits ehemalig“). Ausweis und Bücher bleiben dann. {import_students}
 - Massenabgang bestätigen & endgültig importieren: Nur wenn auffällig viele Schüler fehlen. Datei genau prüfen. {import_students}
-- Schuljahreswechsel: „Vorschau berechnen“, dann „Schuljahr wechseln“ und „Ja, unwiderruflich ausführen“. Alle rücken eine Klasse auf, die Abschlussklassen werden Ehemalige. Eine Klasse ohne Jahrgang am Anfang, etwa in der Einführungsphase, bleibt stehen; die Vorschau nennt sie. Es gibt keinen Weg zurück. Sitzenbleiber, einzelne Klassenwechsel und die stehen gebliebenen Klassen korrigiert danach der LUSD-Import. {promote_students}
+- Klassen von Hand hochzählen: Notweg, nur wenn die LUSD-Datei noch die alten Klassen trägt. „Vorschau berechnen“, dann „Klassen hochzählen“ und „Ja, unwiderruflich ausführen“. Alle rücken eine Klasse auf, die Abschlussklassen werden Ehemalige. Eine Klasse ohne Jahrgang am Anfang, etwa in der Einführungsphase, bleibt stehen; die Vorschau nennt sie. Es gibt keinen Weg zurück. Sitzenbleiber, einzelne Klassenwechsel und die stehen gebliebenen Klassen korrigiert danach der LUSD-Import. {promote_students}
 - Sommerferien: Beginn und Ende je Jahr. „Jahr aufnehmen“, dann „Sommerferien speichern“. Das Kreuz an der Zeile entfernt einen eigenen Eintrag. Der LMF-Plan endet am Donnerstag vor den Sommerferien und beginnt am ersten Schultag danach. {manage_school_settings}
 * Die Datei muss alle Klassen enthalten. Wer darin fehlt, wird Ehemaliger. Nur Schüler, die du in diesem Programm von Hand angelegt hast, bleiben stehen.
 * Neue Klassen legt der LUSD-Import selbst an. „5a“, „5 A“ und „05A“ sind für das Programm dieselbe Klasse.
 * Stehen die Sommerferien nur noch bis zum nächsten Jahr da, warnt die Betriebsbereitschaft. Die Daten stehen bei kmk.org unter „Ferienregelung“.
-* Die Vorschau zeigt: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Nicht im Export, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig. Nennt die Datei die Klassenleitungen, kommen dazu: Klassenleitungen, Klassenleitungen ohne Konto.
+* Die Vorschau hat drei Gruppen, und was leer ist, fehlt. „Zu klären“: Vermutlich dieselbe Person, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig, Klassenleitungen ohne Konto. „Ändert sich“: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Klassenleitungen. „Bleibt“: Nicht im Export.
 ## Sicherung | Einstellungen › Sicherung | manage_settings
 ~ Backup, Datensicherung
 = Jede Nacht selbst sichern: Einschalten, wenn der Server der Schule nicht selbst gesichert wird.

@@ -78,7 +78,7 @@
 	{:else if aktiv === 'schuljahr' && sichtbar.has('schuljahr')}
 		<KategorieRahmen
 			titel="LUSD & Versetzung"
-			kurz="LUSD-Datenabgleich und Klassen-Versetzung zum Ende des Schuljahres"
+			kurz="LUSD-Datenabgleich, Wechsel ins neue Schuljahr und Sommerferien"
 		>
 			<SchuljahreswechselBereich {daten} {onSaved} />
 		</KategorieRahmen>

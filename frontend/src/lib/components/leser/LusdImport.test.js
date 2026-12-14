@@ -126,10 +126,12 @@ describe('LUSD-Vorschau unter „LUSD & Versetzung“: Wege und Rechte', () => {
 		]
 	])('mit %j: %j', async (permissions, saetze, nichtDiese) => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
-		const klassenleitungen = { geaendert: [], ohne_konto: [] };
-		vi.mocked(apiFetch).mockResolvedValueOnce(
-			/** @type {any} */ (antwort(true, 200, { ...vorschau, karenz_tage: 90, klassenleitungen }))
-		);
+		// Die Sätze stehen an ihrer Rubrik, und eine leere Rubrik zeigt die Vorschau nicht.
+		const graduates = [{ id: 's1', vorname: 'Ada', nachname: 'Muster', alte_klasse: '10A' }];
+		const ohne_konto = [{ klasse: '07G1', vorname: 'Max', nachname: 'Beispiel' }];
+		const klassenleitungen = { geaendert: [], ohne_konto };
+		const ergebnis = { ...vorschau, karenz_tage: 90, graduates, klassenleitungen };
+		vi.mocked(apiFetch).mockResolvedValueOnce(/** @type {any} */ (antwort(true, 200, ergebnis)));
 		const { container, getByRole, findByRole } = render(SchuljahreswechselBereich, {
 			props: { daten: {} }
 		});

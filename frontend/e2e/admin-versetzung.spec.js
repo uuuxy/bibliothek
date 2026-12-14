@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, uniqueSuffix, einstellungsKategorie } from './helpers.js';
 
-test('Schuljahreswechsel: Dry-Run und Ausführung', async ({ page }) => {
+test('Klassen von Hand hochzählen: Dry-Run und Ausführung', async ({ page }) => {
 	// 1. Seed two students (one in 05a, one in 10a)
 	const s = uniqueSuffix();
 	seedSQL(`
@@ -29,9 +29,9 @@ test('Schuljahreswechsel: Dry-Run und Ausführung', async ({ page }) => {
 	await expect(page.getByText('Neue Ehemalige')).toBeVisible();
 
 	// 6. Ausführen
-	await page.getByRole('button', { name: 'Schuljahr wechseln' }).click();
+	await page.getByRole('button', { name: 'Klassen hochzählen' }).click();
 	await page.getByRole('button', { name: 'Ja, unwiderruflich ausführen' }).click();
 
 	// 7. Erfolg verifizieren
-	await expect(page.getByText('Schuljahreswechsel abgeschlossen')).toBeVisible();
+	await expect(page.getByText('Klassen hochgezählt')).toBeVisible();
 });
