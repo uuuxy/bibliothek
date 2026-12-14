@@ -61,23 +61,44 @@ describe('standorteZusammen', () => {
 });
 
 describe('standortZeile', () => {
-	it('nennt den häufigsten Standort zuerst und trennt mit dem Punkt', () => {
+	it('zählt je Standort die Exemplare, der häufigste zuerst, und trennt mit dem Punkt', () => {
 		expect(
-			standortZeile([
-				{ standort: 'Lehrerschrank', anzahl: 1 },
-				{ standort: 'Bibliothek, Regal 3B', anzahl: 2 }
-			])
-		).toBe('Bibliothek, Regal 3B:\u00a02 · Lehrerschrank:\u00a01');
+			standortZeile(
+				[
+					{ standort: 'Lehrerschrank', anzahl: 1 },
+					{ standort: 'Bibliothek, Regal 3B', anzahl: 2 }
+				],
+				3
+			)
+		).toBe('Bibliothek, Regal 3B: 2\u00a0Exemplare · Lehrerschrank: 1\u00a0Exemplar');
+	});
+
+	// „Lehrerschrank 4: 30“ liest sich, als gehörte die 30 zum Ort.
+	it('nennt den Ort ohne Zahl, wenn alle Exemplare dort stehen', () => {
+		expect(standortZeile([{ standort: 'Lehrerschrank 4', anzahl: 30 }], 30)).toBe(
+			'Lehrerschrank 4'
+		);
+	});
+
+	it('zählt an einem einzigen Ort, wenn nicht alle Exemplare dort stehen', () => {
+		expect(standortZeile([{ standort: 'Keller', anzahl: 28 }], 30)).toBe(
+			'Keller: 28\u00a0Exemplare'
+		);
 	});
 
 	it('ordnet gleich häufige nach dem Namen, Umlaute wie im Deutschen', () => {
 		expect(
-			standortZeile([
-				{ standort: 'Zimmer 12', anzahl: 1 },
-				{ standort: 'Ärztezimmer', anzahl: 1 },
-				{ standort: 'Bibliothek', anzahl: 1 }
-			])
-		).toBe('Ärztezimmer:\u00a01 · Bibliothek:\u00a01 · Zimmer 12:\u00a01');
+			standortZeile(
+				[
+					{ standort: 'Zimmer 12', anzahl: 1 },
+					{ standort: 'Ärztezimmer', anzahl: 1 },
+					{ standort: 'Bibliothek', anzahl: 1 }
+				],
+				3
+			)
+		).toBe(
+			'Ärztezimmer: 1\u00a0Exemplar · Bibliothek: 1\u00a0Exemplar · Zimmer 12: 1\u00a0Exemplar'
+		);
 	});
 
 	it('ändert die übergebene Liste nicht', () => {
@@ -85,14 +106,14 @@ describe('standortZeile', () => {
 			{ standort: 'B', anzahl: 1 },
 			{ standort: 'A', anzahl: 5 }
 		];
-		standortZeile(liste);
+		standortZeile(liste, 6);
 		expect(liste[0].standort).toBe('B');
 	});
 
 	it('ist ohne Standorte leer', () => {
-		expect(standortZeile([])).toBe('');
-		expect(standortZeile(undefined)).toBe('');
-		expect(standortZeile(null)).toBe('');
+		expect(standortZeile([], 3)).toBe('');
+		expect(standortZeile(undefined, 3)).toBe('');
+		expect(standortZeile(null, undefined)).toBe('');
 	});
 });
 
@@ -134,7 +155,7 @@ describe('gemeinsamerStandort und standortAufteilung', () => {
 	it('eines ohne Standort: Feld leer, der Text zählt es mit', () => {
 		expect(gemeinsamerStandort([schrank(3)], 4)).toBe('');
 		expect(standortAufteilung([schrank(3)], '4')).toBe(
-			'Verschieden: Lehrerschrank:\u00a03 · ohne Standort:\u00a01. Ein Eintrag gilt für alle Exemplare.'
+			'Verschieden: Lehrerschrank: 3\u00a0Exemplare · ohne Standort: 1\u00a0Exemplar. Ein Eintrag gilt für alle Exemplare.'
 		);
 	});
 
@@ -142,7 +163,7 @@ describe('gemeinsamerStandort und standortAufteilung', () => {
 		const zwei = [schrank(1), { standort: 'DAZ', anzahl: 2 }];
 		expect(gemeinsamerStandort(zwei, 3)).toBe('');
 		expect(standortAufteilung(zwei, 3)).toBe(
-			'Verschieden: DAZ:\u00a02 · Lehrerschrank:\u00a01. Ein Eintrag gilt für alle Exemplare.'
+			'Verschieden: DAZ: 2\u00a0Exemplare · Lehrerschrank: 1\u00a0Exemplar. Ein Eintrag gilt für alle Exemplare.'
 		);
 	});
 

@@ -1,4 +1,5 @@
 import { apiFetch } from '../apiFetch.js';
+import { anzahlText } from './format.js';
 
 /**
  * @typedef {{ standort: string, anzahl: number }} StandortZahl
@@ -53,19 +54,26 @@ export function standorteAusExemplaren(exemplare) {
 	);
 }
 
-/** Das Leerzeichen vor der Zahl ist geschützt: In einer schmalen Spalte stünde sie sonst allein in der
- *  nächsten Zeile. @param {StandortZahl} s */
-const zahlAmOrt = (s) => `${s.standort}:\u00a0${s.anzahl}`;
+/** Das Leerzeichen hinter der Zahl ist geschützt: In einer schmalen Spalte bleibt sie bei ihrem Wort. Das
+ *  davor nicht, sonst drängte die Spalte „Standort“ der Titel-Verwaltung die übrigen zusammen.
+ *  @param {StandortZahl} s */
+const zahlAmOrt = (s) =>
+	`${s.standort}: ${anzahlText(s.anzahl, 'Exemplar', 'Exemplare').replace(' ', '\u00a0')}`;
 
 /**
- * Die Standorte eines Titels in einer Zeile, der häufigste zuerst: „Bibliothek, Regal 3B: 2
- * · Lehrerschrank: 1". Getrennt wird mit dem Punkt, weil ein Standort selbst Kommas trägt.
+ * Wo die Exemplare eines Titels stehen, in einer Zeile. Stehen alle am selben Ort, nennt sie nur ihn:
+ * „Regal 3B: 30“ läse sich, als gehörte die 30 zum Ort. Sonst zählt sie je Ort, der häufigste zuerst:
+ * „Bibliothek, Regal 3B: 2 Exemplare · Lehrerschrank: 1 Exemplar“. Getrennt wird mit dem Punkt, weil
+ * ein Standort selbst Kommas trägt.
  * Sortiert wird hier, damit Kopf der Akte und Titel-Verwaltung dieselbe Reihenfolge zeigen.
  *
  * @param {StandortZahl[] | null | undefined} standorte
+ * @param {number | string | null | undefined} bestand die Exemplare im Bestand
  * @returns {string} leer, wenn kein Exemplar einen Standort trägt
  */
-export function standortZeile(standorte) {
+export function standortZeile(standorte, bestand) {
+	const alleHier = gemeinsamerStandort(standorte, bestand);
+	if (alleHier) return alleHier;
 	return [...(standorte ?? [])]
 		.sort(
 			(a, b) => b.anzahl - a.anzahl || a.standort.localeCompare(b.standort, 'de', { numeric: true })
@@ -101,9 +109,7 @@ export function standortAufteilung(standorte, bestand) {
 	const liste = standorte ?? [];
 	if (liste.length === 0 || gemeinsamerStandort(liste, bestand)) return '';
 	const ohne = Number(bestand) - liste.reduce((summe, s) => summe + s.anzahl, 0);
-	const teile =
-		ohne > 0
-			? [standortZeile(liste), zahlAmOrt({ standort: 'ohne Standort', anzahl: ohne })]
-			: [standortZeile(liste)];
+	const teile = [standortZeile(liste, bestand)];
+	if (ohne > 0) teile.push(zahlAmOrt({ standort: 'ohne Standort', anzahl: ohne }));
 	return `Verschieden: ${teile.join(' · ')}. Ein Eintrag gilt für alle Exemplare.`;
 }

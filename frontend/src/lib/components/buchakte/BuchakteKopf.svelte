@@ -4,8 +4,8 @@
      (verfügbar, Ausleiher, bestellt) und die Aktionen als Knopfreihe. Das Cover steht
      rechts mit Luft.
 
-     Der Standort steht am Exemplar: Die Zeile nennt die Standorte der Exemplare im Bestand
-     mit ihrer Zahl, gezählt aus den Karten des Reiters „Exemplare", wie die Zahlenreihe. -->
+     Der Standort steht am Exemplar: Die Zeile nennt die Standorte der Exemplare im Bestand,
+     gezählt aus den Karten des Reiters „Exemplare", wie die Zahlenreihe. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
@@ -54,7 +54,6 @@
 		titel.medientyp === 'CD' || titel.medientyp === 'DVD' ? 'EAN' : 'ISBN'
 	);
 	const signatur = $derived(titel.signatur || '');
-	const standort = $derived(standortZeile(standorteAusExemplaren(exemplare ?? [])));
 	// Den Bestand nennt „1 von 2 verfügbar"; daneben steht nur, was diese Zahl nicht sagt. Gezählt wird
 	// an den Karten, sonst bliebe die Zahl stehen, wenn sich an einer etwas ändert.
 	const zahlen = $derived(
@@ -62,6 +61,7 @@
 			? exemplarZahlen(exemplare)
 			: { bestand: titel.gesamt ?? 0, verfuegbar: titel.verfuegbar ?? 0, bestellt: 0 }
 	);
+	const standort = $derived(standortZeile(standorteAusExemplaren(exemplare ?? []), zahlen.bestand));
 </script>
 
 <div class="flex flex-col-reverse gap-8 sm:flex-row sm:items-start">

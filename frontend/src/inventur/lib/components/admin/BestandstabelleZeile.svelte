@@ -32,7 +32,7 @@
 	let { titel, gewaehlt, onOpenDetail, onToggleSelect } = $props();
 
 	// Die Standorte der Exemplare im Bestand, gezählt vom Server.
-	const standort = $derived(standortZeile(titel.standorte));
+	const standort = $derived(standortZeile(titel.standorte, titel.gesamt));
 	const jahrgang = $derived(jahrgangSpanne(titel.jahrgangVon, titel.jahrgangBis));
 </script>
 
