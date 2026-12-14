@@ -30,11 +30,6 @@
 	/** @type {any} Schüler, für den die Endgültig-löschen-Rückfrage offen ist */
 	let loeschKandidat = $state(null);
 
-	/** Der Elternbildschirm lädt nach, wenn er selbst etwas gelöscht hat. */
-	export async function ladeGeloeschte() {
-		await papierkorb.laden();
-	}
-
 	// Scheitert das Löschen, bleibt die Rückfrage stehen, und ein eigener Dialog nennt den Grund
 	// (M3 Dialogs: „General errors … should appear in a basic dialog when the confirming action
 	// fails.“). Nach „Abbrechen“ kann schon die Rückfrage zu einem anderen Leser offen stehen.

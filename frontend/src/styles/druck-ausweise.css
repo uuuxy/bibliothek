@@ -101,30 +101,4 @@
 	body[data-print-mode='card-single'][data-print-card-side='back'] .single-card-front {
 		display: none !important;
 	}
-
-	/* Hier stand das 2×4-Raster des A4-Kartenbogens (a4_sheet). Es ist mit dem Bogen
-	   selbst entfallen (24.08.2026) — Schülerausweise gehen auf den Kartendrucker,
-	   Klebeetiketten kommen als PDF vom Server. */
-
-	/* ── Laufzettel A4 pages (one per graduate) ── */
-	.laufzettel-page {
-		display: block !important;
-		width: 210mm !important;
-		min-height: 297mm !important;
-		page-break-after: always !important;
-		break-after: page !important;
-		page-break-inside: avoid !important;
-		padding: 18mm 20mm 25mm !important;
-		box-sizing: border-box !important;
-		background: white !important;
-		color: black !important;
-		font-family: Arial, Helvetica, sans-serif !important;
-		-webkit-print-color-adjust: exact !important;
-		print-color-adjust: exact !important;
-	}
-
-	.laufzettel-page:last-child {
-		page-break-after: avoid !important;
-		break-after: avoid !important;
-	}
 }
