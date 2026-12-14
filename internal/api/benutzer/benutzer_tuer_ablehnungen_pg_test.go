@@ -230,3 +230,66 @@ func TestKonto_VergebeneEmailWirdAbgelehnt(t *testing.T) {
 		t.Errorf("Adresse nach dem Ändern %q, erwartet %q", got, "IDA@emailtuer.invalid")
 	}
 }
+
+// Zwei Plätze tragen dieselbe Adresse zugleich ein: Die Vorprüfung des zweiten sieht das Konto des
+// ersten noch nicht, erst die Datenbank lehnt ab. Der zweite bekommt den Satz an der E-Mail wie sonst
+// und keinen internen Fehler.
+func TestKonto_DieselbeAdresseZugleichEingetragen(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	konten := repository.NewKontoAbfragen(pool)
+	const legeAn = `INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv)
+		VALUES ($1, 'Zugleich', $2, 'mitarbeiter', true) RETURNING id::text`
+
+	var bert string
+	if err := pool.QueryRow(ctx, legeAn, "Bert", "bert@zugleich.example").Scan(&bert); err != nil {
+		t.Fatalf("Konto anlegen: %v", err)
+	}
+	for _, f := range []struct {
+		name, methode, rumpf string
+		tuer                 http.HandlerFunc
+	}{
+		{"Neuanlage", http.MethodPost,
+			`{"vorname":"Eva","nachname":"Neu","email":"eva@zugleich.example","rolle":"mitarbeiter"}`, srv.KontoAnlegen(konten)},
+		{"Änderung", http.MethodPut, `{"email":"eva@zugleich.example"}`, srv.KontoAendern(konten)},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			tx, err := pool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Verwerfe(ctx, tx)
+			var erstes string
+			if err := tx.QueryRow(ctx, legeAn, "Eva", "eva@zugleich.example").Scan(&erstes); err != nil {
+				t.Fatalf("das Konto des ersten Platzes: %v", err)
+			}
+			t.Cleanup(func() { pgtest.RaeumeAuf(t, pool, `DELETE FROM benutzer WHERE email = 'eva@zugleich.example'`) })
+
+			fertig := make(chan *httptest.ResponseRecorder, 1)
+			go func() {
+				req := anfrageAls(t, f.methode, "/api/benutzer/"+bert, f.rumpf, erstes, auth.RolleAdmin)
+				req.SetPathValue("id", bert)
+				rec := httptest.NewRecorder()
+				f.tuer(rec, req)
+				fertig <- rec
+			}()
+			select {
+			case rec := <-fertig:
+				t.Fatalf("die Tür wartete nicht auf das Konto des ersten Platzes: %d %s", rec.Code, rec.Body.String())
+			case <-time.After(300 * time.Millisecond):
+			}
+			if err := tx.Commit(ctx); err != nil {
+				t.Fatal(err)
+			}
+			rec := <-fertig
+			if rec.Code != http.StatusConflict {
+				t.Fatalf("Status %d, erwartet 409: %s", rec.Code, rec.Body.String())
+			}
+			if feld := tuertest.FehlerFeld(t, rec); feld != "email" {
+				t.Errorf("Feld der Ablehnung %q, erwartet email", feld)
+			}
+		})
+	}
+}

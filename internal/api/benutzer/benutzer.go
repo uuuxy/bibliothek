@@ -16,4 +16,5 @@ type Tueren struct {
 const (
 	meldungKontoNichtGefunden    = "Konto nicht gefunden"
 	meldungAusweisnummerVergeben = "Diese Ausweisnummer trägt bereits eine andere Person"
+	meldungEmailVergeben         = "Ein Konto mit dieser E-Mail-Adresse gibt es bereits"
 )
