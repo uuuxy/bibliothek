@@ -78,9 +78,20 @@ func pruefeEmailEindeutig(ctx context.Context, w http.ResponseWriter, kontoAbfra
 		return false
 	}
 	if vergeben {
-		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "email", "Ein Konto mit dieser E-Mail-Adresse gibt es bereits", nil)
+		apierrors.AntworteFeldFehler(w, http.StatusBadRequest, "email", meldungEmailVergeben, nil)
 		return false
 	}
+	return true
+}
+
+// meldeEmailKollision übersetzt die Ablehnung der Datenbank hinter der Vorprüfung: dieselbe Adresse
+// von zwei Plätzen gleichzeitig. Sie steht hinter den anderen Übersetzungen, denn
+// IstAdressenKollision erkennt jede verletzte Eindeutigkeit. false: ein anderer Fehler.
+func meldeEmailKollision(w http.ResponseWriter, err error) bool {
+	if !repository.IstAdressenKollision(err) {
+		return false
+	}
+	apierrors.AntworteFeldFehler(w, http.StatusConflict, "email", meldungEmailVergeben, nil)
 	return true
 }
 

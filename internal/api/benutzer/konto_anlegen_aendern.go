@@ -123,7 +123,7 @@ func (t *Tueren) legeKontoAn(w http.ResponseWriter, r *http.Request, kontoAbfrag
 		Zustaendig: zustaendig,
 	})
 	if err != nil {
-		if meldeAusweisKollision(w, err) || meldeLDAPKennungFehler(w, err) {
+		if meldeAusweisKollision(w, err) || meldeLDAPKennungFehler(w, err) || meldeEmailKollision(w, err) {
 			return
 		}
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
@@ -326,13 +326,13 @@ func kontoAenderungAus(ctx context.Context, w http.ResponseWriter, kontoAbfragen
 }
 
 // antworteAufKontoAenderungsfehler ordnet den Fehler beim Ändern eines Kontos ein: unbekannte
-// Kennung 404, belegter Ausweis 409, alles andere 500.
+// Kennung 404, belegter Ausweis, belegte LDAP-Kennung oder Adresse 409, alles andere 500.
 func antworteAufKontoAenderungsfehler(w http.ResponseWriter, err error) {
 	if errors.Is(err, repository.ErrKontoNichtGefunden) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungKontoNichtGefunden, err)
 		return
 	}
-	if meldeAusweisKollision(w, err) || meldeLDAPKennungFehler(w, err) {
+	if meldeAusweisKollision(w, err) || meldeLDAPKennungFehler(w, err) || meldeEmailKollision(w, err) {
 		return
 	}
 	apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
