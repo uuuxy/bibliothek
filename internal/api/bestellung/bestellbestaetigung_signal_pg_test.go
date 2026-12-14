@@ -138,7 +138,7 @@ func TestBestellung_SignalNurNachDemAnlegen(t *testing.T) {
 	if rec := bestelleMitTopf(t, srv, lieferant, titel, "land"); rec.Code != http.StatusOK {
 		t.Fatalf("Bestellung: Status %d: %s", rec.Code, rec.Body.String())
 	}
-	if n := signale("bestellstand"); n != 1 {
-		t.Errorf("neue Bestellung: %d Signale, erwartet 1", n)
+	if n := signale("bestellstand"); n != 2 {
+		t.Errorf("neue Bestellung: %d Signale, erwartet 2: gespeichert, und mit dem Stand der Mail", n)
 	}
 }

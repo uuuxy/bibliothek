@@ -121,8 +121,8 @@ class BestellStore {
 	 * Der Store ist ein Singleton, seine Daten überleben den Unmount der Ansicht, und Bestellwesen
 	 * wird bei jedem Tab-Wechsel neu aufgebaut. Deshalb stehen vorhandene Daten sofort da und
 	 * werden erst nach frischeDauerMs im Hintergrund aufgefrischt. Nach jeder verändernden
-	 * Aktion (Wareneingang, Bestellung) laden die Aufrufer ohnehin gezielt neu, den Zulauf
-	 * außerdem sein Reiter beim Öffnen (Wareneingang.svelte).
+	 * Aktion (Wareneingang, Bestellung) laden die Aufrufer ohnehin gezielt neu, Zulauf und Bedarf
+	 * außerdem ihre Reiter beim Öffnen (Wareneingang.svelte, Bestellbedarf.svelte).
 	 */
 	async init() {
 		const frischeDauerMs = 60_000;
