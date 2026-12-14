@@ -102,7 +102,7 @@ func TestBestellmail_FristStehtAlsDatumInDerMail(t *testing.T) {
 
 	// Ohne öffentliche Adresse steht kein Link in der Mail, also auch kein Ablauf.
 	_, body = LoeseBestellMailAuf("Betreff", "Gültig bis: {{.LinkGueltigBis}}.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, GueltigBis: &bis, Mittel: ""})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: &bis, Mittel: ""})
 	if !strings.Contains(body, "Gültig bis: .") {
 		t.Errorf("Die Mail nennt einen Ablauf, aber keinen Link:\n%s", body)
 	}

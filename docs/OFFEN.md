@@ -45,6 +45,8 @@ Nur, was kein Test leisten kann.
   der Bestellung. (5.266)
 - [ ] Mahnwesen und Abgänger: Nach dem Schließen einer Akte steht dort die Leserdatei; entscheiden,
   ob es zurück in die Liste geht, aus der die Akte aufging. (5.267)
+- [ ] Wareneingang: Das Kästchen bucht immer alle Exemplare eines Titels ein; entscheiden, ob sich
+  ein Teil einbuchen lässt. (5.268)
 
 ### Termin
 
@@ -107,6 +109,21 @@ Vorschlag: Das Kreuz führt in die Liste zurück, aus der die Akte aufging, mit 
 Ein Muster steht in `frontend/src/lib/Router.svelte` (`WEG_ZURUECK`).
 
 Nächster Schritt: entscheiden, ob das Kreuz zurückführt.
+
+### 5.268 Teillieferung im Wareneingang
+
+Der Wareneingang hat ein Kästchen je Titel und bucht damit alle bestellten Exemplare ein. Kommt erst
+ein Teil, bucht ihn nur der Scan an der Theke ein, und das nur, wenn die Etiketten schon auf den
+Büchern kleben; so steht es in der Hilfe.
+
+Daneben: Wer ein bestelltes Exemplar in der Buchakte mit einer Sperre speichert, verliert sie beim
+Einbuchen. Die Maske wählt für bestellte schon „Gesperrt“ vor, deshalb ist eine gewollte Sperre am
+Exemplar nicht zu erkennen.
+
+Vorschlag: neben dem Kästchen eine Zahl, vorbelegt mit allen; in der Buchakte ein eigener Stand
+„Bestellt“.
+
+Nächster Schritt: entscheiden, ob eines davon gebaut wird, vorher mit Bild.
 
 ### 7.2 Nach der Altsoftware-Übernahme
 

@@ -228,9 +228,9 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 - **Bestellbedarf:** Hat nur ein Zweig oder Wahlfach das Buch, zählt derselbe Anteil der Kinder; eine
   Reserve gibt es nicht. Ein neues Lehrwerk erscheint erst nach seiner ersten Ausgabe. Zusammengefasste
   Auflagen stehen einmal da, mit der neuesten Auflage für den Warenkorb und der Aufschlüsselung
-  darunter; das Filterfeld findet auch die ISBN einer älteren Auflage. Was _N hinzufügen_ in die
-  Bestellung legt, trägt dort die Marke _Bestellbedarf N_. _Neue Auflage bestellen_ führt die neue
-  Auflage als Lernmittel.
+  darunter. Was _N hinzufügen_ in die Bestellung legt, trägt dort die Marke _Bestellbedarf N_. _Neue
+  Auflage bestellen_ führt die neue Auflage als Lernmittel. Das Kästchen _Mehrjahresband_ kommt nicht
+  aus Altsoftware; bis es gesetzt ist, fehlt ein solcher Band in der Rechnung der Jahre vor seiner Frist.
 - **Schlagworte bei der Bestellung:** _Vorschläge aus der DNB_ sind Wörter, die es in der Liste schon
   gibt, _Neue Schlagworte aus der DNB_ kommen aus der Normdatei. Bei einem Titel aus dem eigenen
   Bestand ohne Schlagworte kommen die Vorschläge von selbst.
@@ -349,7 +349,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 
 ## Einstellungen
 
-- **Lieferanten:** Es gibt genau einen Hauptlieferanten.
+- **Lieferanten:** Es gibt höchstens einen Hauptlieferanten.
 - **Schadensersatz:** _Immer mit dem Einkaufspreis rechnen_ aus heißt der heutige Listenpreis (so
   verlangt es die Arbeitshilfe), an heißt der Preis, den die Schule damals bezahlt hat.
 - **Datenverwaltung:** Der Listenimport legt Titel samt Exemplaren mit B-Nummern an, höchstens 5.000
