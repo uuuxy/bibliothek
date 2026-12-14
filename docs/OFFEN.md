@@ -43,8 +43,6 @@ Nur, was kein Test leisten kann.
   „erste – letzte“; entscheiden, ob die Kurzform auch für sie gilt. (5.235)
 - [ ] Warenkorb: Das Etiketten-Feld der Zeile entfernen; über die Etiketten entscheidet der Haken
   der Bestellung. (5.266)
-- [ ] Mahnwesen und Abgänger: Nach dem Schließen einer Akte steht dort die Leserdatei; entscheiden,
-  ob es zurück in die Liste geht, aus der die Akte aufging. (5.267)
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 
@@ -97,18 +95,6 @@ deshalb fest `true` (`frontend/src/lib/stores/warenkorb.svelte.js`).
 Nächster Schritt: frühestens eine Version später das Feld im Fenster, am Server und in der Tabelle
 zusammen entfernen. Davor weist `POST /api/bestellungen` eine Position ohne `generate_barcodes` ab,
 statt sie ohne Etiketten zu bestellen.
-
-### 5.267 Rückweg aus der Akte ins Mahnwesen und zu den Abgängern
-
-Ein Klick auf den Namen im Mahnwesen oder bei den Abgängern öffnet die Akte in der Leserdatei
-(`uiStore.oeffneAkte`). Das Kreuz führt danach an den Anfang der Leserdatei, Suche und Stelle der
-ersten Liste sind weg. Aus Leserdatei, Katalog, Titel-Verwaltung, Bestellhistorie und Systematik
-geht es an die alte Stelle zurück.
-
-Vorschlag: Das Kreuz führt in die Liste zurück, aus der die Akte aufging, mit Suchwort und Stelle.
-Ein Muster steht in `frontend/src/lib/Router.svelte` (`WEG_ZURUECK`).
-
-Nächster Schritt: entscheiden, ob das Kreuz zurückführt.
 
 ### 5.268 Sperre an einem bestellten Exemplar
 

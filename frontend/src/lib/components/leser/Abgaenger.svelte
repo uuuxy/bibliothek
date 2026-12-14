@@ -11,7 +11,7 @@
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
-	import { melde } from '../../../inventur/lib/store.svelte.js';
+	import { appState, melde } from '../../../inventur/lib/store.svelte.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 	import KlassenVersandDialog from '../ui/KlassenVersandDialog.svelte';
@@ -34,24 +34,22 @@
 	let fenster = $state({ offen: true, von: '', bis: '' });
 	let ladefehler = $state(/** @type {string | null} */ (null));
 
-	// Klassenfilter: leerer Wert = alle Klassen. Filtert die Liste UND den Ausdruck.
-	let gewaehlteKlasse = $state('');
-	// Suche über Name und Klasse. Sie greift zusammen mit dem Klassenfilter und
-	// gilt genauso für den Ausdruck: Was auf dem Bildschirm steht, steht auf dem Papier.
-	let suche = $state('');
+	// Suchwort und Klasse (leer = alle) gelten zusammen, für die Liste und den Ausdruck: Was auf dem
+	// Bildschirm steht, steht auf dem Papier. In appState, weil die Leserakte die Seite abbaut.
+	const filter = $derived(appState.abgaengerFilter);
 	let classes = $derived(
 		[...new Set(alleAbgaenger.map((/** @type {any} */ s) => s.klasse))].sort((a, b) =>
 			String(a).localeCompare(String(b), 'de', { numeric: true })
 		)
 	);
 	let gefilterteAbgaenger = $derived(
-		(gewaehlteKlasse
-			? alleAbgaenger.filter((/** @type {any} */ s) => s.klasse === gewaehlteKlasse)
+		(filter.klasse
+			? alleAbgaenger.filter((/** @type {any} */ s) => s.klasse === filter.klasse)
 			: alleAbgaenger
 		)
 			// Dieselbe Regel wie an der Theke: Akzente, Bindestriche und die Reihenfolge zählen nicht.
 			.filter((/** @type {any} */ s) =>
-				passtZurSuche(suche, s.vorname, s.nachname, s.klasse, s.barcode_id)
+				passtZurSuche(filter.suche, s.vorname, s.nachname, s.klasse, s.barcode_id)
 			)
 			.slice()
 			// Dringlichkeit zuerst: überfällige oben, dann nach Anzahl offener Bücher, dann Klasse/Name.
@@ -71,7 +69,7 @@
 	async function druckeKontoauszuege() {
 		drucktKontoauszuege = true;
 		try {
-			if (!(await dienst.zeigeKontoauszuege(gewaehlteKlasse, suche, gefilterteAbgaenger))) {
+			if (!(await dienst.zeigeKontoauszuege(filter.klasse, filter.suche, gefilterteAbgaenger))) {
 				melde(PDF_BLOCKIERT, 'warning');
 			}
 		} catch (err) {
@@ -151,8 +149,8 @@
 
 <Seitenrahmen>
 	<AbgaengerKopfzeile
-		bind:suche
-		bind:klasse={gewaehlteKlasse}
+		bind:suche={appState.abgaengerFilter.suche}
+		bind:klasse={appState.abgaengerFilter.klasse}
 		klassen={classes}
 		gesamt={alleAbgaenger.length}
 		gefiltert={gefilterteAbgaenger.length}
@@ -189,7 +187,7 @@
 	aktion="senden"
 	hinweis="Leer lassen = jede Klasse an ihre eigene Klassenleitung. Der Namensteil genügt, die Schul-Domäne wird ergänzt."
 	klassen={klassenFuerVersand}
-	vorwahl={gewaehlteKlasse}
+	vorwahl={filter.klasse}
 	onclose={() => (versandOffen = false)}
 	onconfirm={(auswahl) => {
 		versandOffen = false;

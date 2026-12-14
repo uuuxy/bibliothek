@@ -4,8 +4,10 @@
 	import { leerlaufSperre } from './stores/leerlaufSperre.svelte.js';
 	import {
 		appState,
+		beginneAbgaengerVorn,
 		beginneBerichteVorn,
 		beginneKatalogVorn,
+		beginneMahnlisteVorn,
 		beginneRennerVorn,
 		beginneSystematikVorn
 	} from '../inventur/lib/store.svelte.js';
@@ -82,14 +84,16 @@
 			// pflegt ihre Rechte in menue.js und hier gar nichts.
 			if (verlasseGesperrtenBildschirm(erlaubt)) ersetzt = true;
 
-			// Aus der Buchakte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn.
-			const offen = uiStore.activeTab;
+			// Aus einer Akte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn.
+			const offen = uiStore.leserakteAus ?? uiStore.activeTab;
 			if (offen !== 'book_detail') {
 				akteAus = offen in WEG_ZURUECK ? offen : 'media_catalog';
 				if (offen !== 'media_catalog') beginneKatalogVorn();
 				if (offen !== 'systematik') beginneSystematikVorn();
 				if (offen !== 'berichte' && offen !== 'stats_detail') beginneBerichteVorn();
 				if (offen !== 'stats_detail') beginneRennerVorn();
+				if (offen !== 'mahnwesen') beginneMahnlisteVorn();
+				if (offen !== 'graduates') beginneAbgaengerVorn();
 			}
 
 			const targetPath = currentTargetPath();

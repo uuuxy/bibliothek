@@ -35,6 +35,7 @@ vi.mock('./abgaengerDienst.js', async (importOriginal) => ({
 
 import { ladeAbgaenger } from './abgaengerDienst.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { beginneAbgaengerVorn } from '../../../inventur/lib/store.svelte.js';
 import Abgaenger from './Abgaenger.svelte';
 
 const abrufe = () => vi.mocked(ladeAbgaenger).mock.calls.length;
@@ -57,6 +58,10 @@ const holeNeuAuf = async (/** @type {string} */ name, /** @type {object} */ date
 	const antworten = [...(leitung.hoerer.get(name) ?? [])].map((h) => h({ data }));
 	return (await Promise.all(antworten))[0];
 };
+
+// Suchwort und Klasse überleben die Seite, damit sie nach der Leserakte noch dastehen; vorn beginnt
+// sie im Programm über den Router.
+beforeEach(beginneAbgaengerVorn);
 
 // Ein zurückgegebenes Buch nimmt den Abgänger von selbst aus der Liste, auch wenn es an einem anderen
 // Arbeitsplatz zurückkam. Fiel die Rückgabe in eine Unterbrechung, meldet sie niemand nach.
@@ -205,5 +210,28 @@ describe('Abgaenger: die Suche', () => {
 
 		await waitFor(() => expect(seite.queryAllByText(/^Mia /)).toHaveLength(1));
 		expect(seite.getByText(gesucht)).toBeTruthy();
+	});
+
+	// Die Leserakte, die aus einer Zeile aufgeht, baut die Seite ab.
+	it('steht beim Wiederkommen noch da, mit der gewählten Klasse', async () => {
+		const alle = liste(abgaenger('a1', 'Öztürk'), { ...abgaenger('a2', 'Al-Kahil'), klasse: '9b' });
+		vi.mocked(ladeAbgaenger).mockResolvedValueOnce(alle).mockResolvedValueOnce(alle);
+		const seite = render(Abgaenger);
+		await seite.findByText('Mia Öztürk');
+		await fireEvent.input(seite.getByRole('searchbox', { name: 'Abgänger suchen' }), {
+			target: { value: 'mia' }
+		});
+		await fireEvent.click(seite.getByRole('combobox', { name: 'Klasse' }));
+		await fireEvent.click(seite.getByRole('option', { name: '9b' }));
+		seite.unmount();
+
+		const wieder = render(Abgaenger);
+		await wieder.findByText('Mia Al-Kahil');
+		expect(wieder.queryByText('Mia Öztürk')).toBeNull();
+		expect(wieder.getByRole('searchbox', { name: 'Abgänger suchen' })).toHaveProperty(
+			'value',
+			'mia'
+		);
+		expect(wieder.getByRole('combobox', { name: 'Klasse' }).textContent).toContain('9b');
 	});
 });

@@ -1,7 +1,7 @@
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string } }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string } }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -32,7 +32,11 @@ export const appState = $state({
 	// demselben Grund.
 	berichteReiter: 'zugangsbuch',
 	statistikAuswahl: { zeitraum: 'all', medientyp: '', analyse: 'renner' },
-	rennerFilter: { suche: '', fach: 'alle', systematik: 'alle' }
+	rennerFilter: { suche: '', fach: 'alle', systematik: 'alle' },
+	// Wie viele Zeilen der Mahnliste geladen sind, Suchwort und Klasse der Abgänger: Aus beiden Listen
+	// geht die Leserakte auf, und zurück stehen sie, wie sie waren.
+	mahnlisteGezeigt: 50,
+	abgaengerFilter: { suche: '', klasse: '' }
 });
 
 /** Wer den Medienkatalog verlassen hat, beginnt dort das nächste Mal vorn. */
@@ -81,6 +85,16 @@ export function beginneBerichteVorn() {
 /** Dasselbe für die beliebtesten Titel; die Übersicht der Statistik behält dabei ihre Auswahl. */
 export function beginneRennerVorn() {
 	appState.rennerFilter = { suche: '', fach: 'alle', systematik: 'alle' };
+}
+
+/** Dasselbe für die Mahnliste; Reiter, Klasse und Suchwort hält ihr Store bis zum Abmelden. */
+export function beginneMahnlisteVorn() {
+	appState.mahnlisteGezeigt = 50;
+}
+
+/** Dasselbe für die Abgänger. */
+export function beginneAbgaengerVorn() {
+	appState.abgaengerFilter = { suche: '', klasse: '' };
 }
 
 /**

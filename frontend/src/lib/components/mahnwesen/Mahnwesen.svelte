@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
 	import { offlineSync } from '../../stores/offlineSync.svelte.js';
+	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { abonniereNeuladen } from '../../liveEvents.js';
 	import MahnwesenFilters from './MahnwesenFilters.svelte';
 	import MahnwesenTabelle from './MahnwesenTabelle.svelte';
@@ -32,11 +33,20 @@
 	// hatRecht(user, '<Recht der Route>') — frontend-hygiene-rechte.test.js.
 	const darfMahnen = $derived(hatRecht(authStore.currentUser, 'send_dunning'));
 
+	// Aus der Leserakte zurück steht die Liste noch da, mit Auswahl und an ihrer Stelle: Sie lädt still
+	// nach, und nur wenn das scheitert, sichtbar mit dem Grund.
+	let ausAkte = uiStore.zurueckAusLeserakte;
 	$effect(() => {
-		if (offlineSync.wartendeAnzahl === 0) {
-			mahnwesenStore.lade();
-		}
+		if (offlineSync.wartendeAnzahl > 0) return;
+		void ladeListe(ausAkte);
+		ausAkte = false;
 	});
+
+	/** @param {boolean} still */
+	async function ladeListe(still) {
+		if (still && (await mahnwesenStore.lade({ still }))) return;
+		await mahnwesenStore.lade();
+	}
 
 	async function ladeStill() {
 		if (offlineSync.wartendeAnzahl > 0) return true;

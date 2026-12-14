@@ -9,8 +9,9 @@
      einen Seitentitel. Der Name kommt aus dem Menü (menue.js: bildschirmTitel), damit es
      keine zweite Liste von Bildschirmnamen gibt.
 
-     Jede Seite beginnt oben; aus der Buchakte zurück steht sie wieder dort, wo sie stand
-     (rollstandBehalten); was dort gewählt und gesucht war, steht in appState.
+     Jede Seite beginnt oben; aus der Buchakte und aus der Leserakte, die aus ihr aufging, zurück
+     steht sie wieder dort, wo sie stand (rollstandBehalten); was dort gewählt und gesucht war,
+     steht in appState.
 
      id + tabindex: Ziel des Skip-Links (SkipLink.svelte); tabindex="-1" macht das
      Element programmatisch fokussierbar, ohne es in die Tab-Reihenfolge zu nehmen.
@@ -30,7 +31,7 @@
 	let { children } = $props();
 
 	rollstandBehalten(
-		() => uiStore.activeTab === 'book_detail',
+		() => uiStore.activeTab === 'book_detail' || uiStore.leserakteAus,
 		() => uiStore.activeTab
 	);
 </script>

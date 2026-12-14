@@ -8,8 +8,10 @@ import { erlaubteBildschirme } from './menue.js';
 import { uiStore } from './stores/uiStore.svelte.js';
 import {
 	appState,
+	beginneAbgaengerVorn,
 	beginneBerichteVorn,
 	beginneKatalogVorn,
+	beginneMahnlisteVorn,
 	beginneRennerVorn,
 	beginneSystematikVorn
 } from '../inventur/lib/store.svelte.js';
@@ -78,7 +80,7 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		expect(appState.katalogReiter).toBe('admin');
 	});
 
-	// Suchwort, Zahl der Zeilen und Rollstand bleiben nur für den Weg in die Buchakte und zurück.
+	// Suchwort, Zahl der Zeilen und Rollstand bleiben nur für den Weg in die Akte und zurück.
 	it('auch das Gesuchte der Seiten beginnt vorn; die Auswahl der Statistik bleibt dabei', () => {
 		Object.assign(appState, { katalogSuche: 'Wetter', katalogGezeigt: 150, titelGezeigt: 100 });
 		beginneKatalogVorn();
@@ -104,6 +106,13 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		appState.rennerFilter.suche = 'Momo';
 		beginneBerichteVorn();
 		expect(appState.rennerFilter.suche).toBe('');
+
+		const abgaengerFilter = { suche: 'Mia', klasse: '10a' };
+		Object.assign(appState, { mahnlisteGezeigt: 150, abgaengerFilter });
+		beginneMahnlisteVorn();
+		expect([appState.mahnlisteGezeigt, appState.abgaengerFilter]).toEqual([50, abgaengerFilter]);
+		beginneAbgaengerVorn();
+		expect(appState.abgaengerFilter).toEqual({ suche: '', klasse: '' });
 	});
 });
 

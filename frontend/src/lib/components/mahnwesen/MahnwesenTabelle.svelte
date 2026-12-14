@@ -1,5 +1,6 @@
 <script>
 	import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
+	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
@@ -12,8 +13,9 @@
 
 	// Zuerst 50 Zeilen, „Mehr laden" die nächsten, wie im Bestandsbuch: Hunderte Zeilen auf einmal
 	// halten einen langsamen Rechner spürbar an. Auswahl, Liste und Druck umfassen alle Treffer.
+	// In appState, weil die Leserakte die Seite abbaut.
 	const SCHRITT = 50;
-	let grenze = $state(SCHRITT);
+	const grenze = $derived(appState.mahnlisteGezeigt);
 
 	// Derived state for 'Select All' checkbox
 	let alleGewaehlt = $derived(
@@ -148,7 +150,7 @@
 		</div>
 		{#if grenze < mahnwesenStore.gefilterteSchueler.length}
 			<div class="flex justify-center pt-2">
-				<Button variant="secondary" onclick={() => (grenze += SCHRITT)}>
+				<Button variant="secondary" onclick={() => (appState.mahnlisteGezeigt += SCHRITT)}>
 					Mehr laden, noch {anzahlText(
 						mahnwesenStore.gefilterteSchueler.length - grenze,
 						'Zeile',

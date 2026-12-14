@@ -94,3 +94,56 @@ describe('uiStore.activeTab: Wechsel zur Ausleihe', () => {
 		expect(haken).toHaveBeenCalledTimes(1);
 	});
 });
+
+// Aus Mahnwesen und Abgängern geht die Akte in der Leserdatei auf. Das Kreuz führt in die Liste zurück, aus
+// der sie kam, und nur auf diesem Weg steht die Liste noch, wie sie war.
+describe('uiStore: der Weg zurück aus der Leserakte', () => {
+	/** @type {import('./uiStore.svelte.js').uiStore} */
+	let store;
+	beforeEach(async () => {
+		vi.resetModules();
+		({ uiStore: store } = await import('./uiStore.svelte.js'));
+		store.activeTab = 'mahnwesen';
+		store.oeffneAkte('s1', 'gebuehren');
+		// Die Leserdatei nimmt die Anforderung an und setzt sie zurück (Schuelerdatei.svelte).
+		store.requestedStudentId = null;
+	});
+	const stand = () => ({
+		seite: store.activeTab,
+		akteAus: store.leserakteAus,
+		zurueck: store.zurueckAusLeserakte
+	});
+	const AKTE_OFFEN = { seite: 'students_dir', akteAus: 'mahnwesen', zurueck: false };
+	const ZURUECK = { seite: 'mahnwesen', akteAus: null, zurueck: true };
+
+	it('kennt die Liste, und zurück in ihr gilt der Weg als erledigt', () => {
+		expect(stand()).toEqual(AKTE_OFFEN);
+		store.activeTab = 'mahnwesen';
+		expect(stand()).toEqual(ZURUECK);
+		store.activeTab = 'berichte';
+		expect(stand()).toEqual({ seite: 'berichte', akteAus: null, zurueck: false });
+	});
+
+	it('wer aus der Akte anderswohin geht, beginnt die Liste danach vorn', () => {
+		store.activeTab = 'berichte';
+		expect(stand()).toEqual({ seite: 'berichte', akteAus: null, zurueck: false });
+		store.activeTab = 'mahnwesen';
+		expect(stand()).toEqual({ seite: 'mahnwesen', akteAus: null, zurueck: false });
+	});
+
+	it('die Leserdatei aus dem Menü hat keinen Weg zurück', () => {
+		store.activeTab = 'students_dir';
+		expect(stand(), 'sie ist schon offen: kein Wechsel').toEqual(AKTE_OFFEN);
+		store.activeTab = 'mahnwesen';
+		store.activeTab = 'students_dir';
+		expect(stand()).toEqual({ seite: 'students_dir', akteAus: null, zurueck: false });
+	});
+
+	it('hält der Verlassen-Schutz an, bleibt der Weg bekannt; nach „Verwerfen“ geht er zurück', () => {
+		store.verlassenSperre = () => true;
+		store.activeTab = 'mahnwesen';
+		expect(stand()).toEqual(AKTE_OFFEN);
+		store.erzwingeWechsel();
+		expect(stand()).toEqual(ZURUECK);
+	});
+});
