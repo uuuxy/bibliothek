@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import Suchpille from './Suchpille.svelte';
 
@@ -19,6 +19,21 @@ describe('Suchpille: Fokus beim Öffnen', () => {
 		zeige(true);
 		expect(document.activeElement).toBe(feld());
 		expect([feld().selectionStart, feld().selectionEnd]).toEqual([0, 6]);
+	});
+
+	// Firefox rollt ohne preventScroll zum Feld, Safari auch damit, solange das Feld kein Layout hat.
+	// jsdom rollt nicht, und Chromium, in dem die Browsertests laufen, zeigt den Unterschied nicht.
+	it('misst das Feld und rollt dann nicht zu ihm', () => {
+		/** @type {unknown[]} */
+		const folge = [];
+		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => {
+			folge.push('gemessen');
+			return new DOMRect();
+		});
+		vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation((wie) => void folge.push(wie));
+		zeige(true);
+		vi.restoreAllMocks();
+		expect(folge).toEqual(['gemessen', { preventScroll: true }]);
 	});
 
 	it('lässt den Fokus ohne autofokus, wo er ist', () => {

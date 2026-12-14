@@ -87,9 +87,14 @@
 	//
 	// Steht noch ein Suchwort da, etwa nach dem Rückweg aus einer Akte, ist es markiert: Der nächste
 	// Scan ersetzt es, statt sich hinten anzuhängen und nichts zu finden.
+	//
+	// Der Fokus darf nicht zum Feld rollen, sonst steht die Liste nach dem Rückweg doch am Anfang
+	// (rollstandBehalten). Safari beachtet preventScroll erst, wenn das Feld ein Layout hat; das Messen
+	// davor erzwingt es.
 	$effect(() => {
 		if (!autofokus) return;
-		feld?.focus();
+		feld?.getBoundingClientRect();
+		feld?.focus({ preventScroll: true });
 		feld?.select();
 	});
 </script>
