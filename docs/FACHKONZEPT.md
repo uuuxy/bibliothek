@@ -125,12 +125,12 @@ Verglichen wird wie im Planer: „05A" und „5a" sind dieselbe Klasse. Hat der 
 Rückgabe-Plan rechnet die Verteilung vom Ende rückwärts), bleibt er unangetastet, sonst wanderten
 vergangene Termine; dann setzt der Planer eine Klasse ohne Zeile beim Öffnen hinter ihren Jahrgang
 (`lmfplanEinplanen.js`), gespeichert ist sie erst mit „Plan speichern". Scheitert die
-Anpassung, bleibt der Import gültig und der Fehler wird gemeldet; der nächste Import holt sie
-nach. Fällt ein ganzer Jahrgang heraus, etwa wenn zwischen Versetzung und Import der neuen
-Klassen importiert wird, kommen seine Klassen danach hinter die letzte Klasse; den Platz hält
-eine feste Zeile. Die Oberstufe holt beim Büchertausch „Oberstufe einplanen" dazu. Was
-draußen bleibt, steht nur im Planer über der Tabelle (`LmfPlanVorrat.svelte`); das Portal
-zeigt den Plan, nicht die Lücken darin.
+Anpassung, bleibt der Import gültig und der Fehler wird gemeldet; der nächste Import holt die neuen
+Klassen nach, eine geleerte bleibt „ohne Schüler" stehen. Fällt ein ganzer Jahrgang heraus, etwa
+wenn zwischen Versetzung und Import der neuen Klassen importiert wird, kommen seine Klassen danach
+hinter die letzte Klasse; den Platz hält eine feste Zeile. Die Oberstufe holt beim Büchertausch
+„Oberstufe einplanen" dazu. Was draußen bleibt, steht nur im Planer über der Tabelle
+(`LmfPlanVorrat.svelte`); das Portal zeigt den Plan, nicht die Lücken darin.
 
 **Der Plan ist eine Reihenfolge, die der Server auf Schultage × Stunden verteilt,** keine Liste
 einzeln angelegter Zeilen. Beim Büchertausch steht das Ende fest (Donnerstag vor den Sommerferien,
@@ -142,19 +142,22 @@ umflossen); die Vorschau im Planer ist derselbe Aufruf, kein Zwilling in JavaScr
 Sommerferien kommen aus der Tabelle in `internal/pkg/lmfplan/sommerferien.go` (KMK bis 2030, ein
 Test erinnert vor dem Ende).
 
-Der **Vorschlag** für den nächsten Plan ist die Reihenfolge des Vorjahres (Klassennamen bleiben,
-die Versetzung verschiebt Schüler); Klassen ohne Schüler fallen heraus, und eine neue Klasse steht darin hinter ihrem Jahrgang wie im
-Planer (`service.lmfPlanNachbarZeile` und `nachbarZeile` in `lmfplanZeilen.js` prüfen dieselben
-Fälle, `lmfplanZeilen.faelle.json`). Ohne Vorjahr Abschlussklassen zuerst, dann Jahrgang
-absteigend. Jahrgang ab 11 oder ohne Ziffer gilt als Oberstufe und bleibt draußen;
-was ein Plan bewusst auslässt, lässt auch der nächste aus. Speichern im selben Schuljahr ersetzt
-den Plan, in einem anderen legt es einen neuen an. Portal und PDF zeigen nur den nächsten
+Der **Vorschlag** für den nächsten Plan ist die Reihenfolge des Vorjahres (Klassennamen bleiben, die
+Versetzung verschiebt Schüler); Klassen ohne Schüler fallen heraus, und eine neue Klasse steht darin
+hinter ihrem Jahrgang wie im Planer (`service.lmfPlanNachbarZeile` und `nachbarZeile` in
+`lmfplanZeilen.js` prüfen dieselben Fälle, `lmfplanZeilen.faelle.json`). Ohne Vorjahr
+Abschlussklassen zuerst, dann Jahrgang absteigend. Jahrgang ab 11 oder ohne Ziffer gilt als
+Oberstufe und bleibt draußen; was ein Plan bewusst auslässt, lässt auch der nächste aus. Speichern
+im selben Schuljahr ersetzt den Plan, in einem anderen legt es einen neuen an; der alte bleibt.
+Speichern und Verwerfen gelten nur für den Stand, den der Planer zeigt (sein Stempel
+`aktualisiert_am` geht mit), sonst antwortet die Tür mit 409: Verwerfen zwei Plätze denselben
+Entwurf, träfe der zweite sonst den Plan des Vorjahres. Portal und PDF zeigen nur den nächsten
 veröffentlichten Plan, einen laufenden bis einschließlich zu seinem letzten Tag
 (`LMFAbfragen.LadeNaechstenPlan`). Einzelne Termine haben keine eigene Route: Eine zweite Tür je
-Zeile gäbe zwei Wahrheiten. Fundstelle: `internal/api/lernmittel/lmf_plan.go` (alle `edit_lmf_plan`),
-Seite _System → Schuljahreswechsel_; Tests `internal/pkg/lmfplan/verteilung_test.go`,
-`internal/repository/lmf_termine_pg_test.go`, `internal/api/lernmittel/lmf_termine_frist_pg_test.go`,
-`frontend/e2e/lmf-plan.spec.js`.
+Zeile gäbe zwei Wahrheiten. Fundstelle: `internal/api/lernmittel/lmf_plan*.go` (alle
+`edit_lmf_plan`), Seite _System → Schuljahreswechsel_; Tests
+`internal/pkg/lmfplan/verteilung_test.go`, `internal/repository/lmf_termine_pg_test.go`,
+`internal/api/lernmittel/lmf_termine_frist_pg_test.go`, `frontend/e2e/lmf-plan.spec.js`.
 
 **Kopplung an die Fristen** (`internal/service/lmf_frist_kopplung.go`): Der Rückgabe-Termin einer Klasse ist die Frist ihrer Lernmittel. Beim Ausleihen
 liest `bestimmeFrist` die Lage (`LMFAbfragen.LadeRueckgabeTerminLage`): Hat der Büchertausch
