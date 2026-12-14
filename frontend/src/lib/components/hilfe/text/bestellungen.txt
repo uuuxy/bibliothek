@@ -34,6 +34,7 @@
 2. Klick auf „Einbuchen“.
 3. Klick in der Meldung auf „Etiketten drucken“.
 - Auswahl aufheben: Nimmt alle Kästchen weg.
+! Von einem Titel ist erst ein Teil da: Das Kästchen bucht immer alle ein. Kleben die Etiketten schon auf den Büchern, scann die angekommenen an der Theke: Sie meldet „Buch reaktiviert“, und der Rest bleibt in der Liste.
 ! Ins Abholfach legen: Ein eingebuchtes Buch ist vorgemerkt. Leg es ins Abholfach und klick auf „Verstanden“.
 * Was nicht eingebucht ist, steht in keinem Bestandsnachweis.
 ## Bestellhistorie | Bestellungen › Bestellhistorie | view_orders
