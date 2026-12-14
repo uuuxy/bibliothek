@@ -75,14 +75,9 @@ internal/smtptest/anhang.go: unreachable func: mimeGrenze
 internal/smtptest/text.go: unreachable func: TextAusMail
 internal/smtptest/text.go: unreachable func: leseText
 
-# Episodischer Altsoftware-Werkzeugkasten: Prüfwerkzeug für die noch ausstehende
-# Altsoftware-Migration (nächster Lauf nach frischem Altsoftware-Backup). barcodeInhalt
-# liest aus Altsoftwares Druckzeichenkette (dem EAN-13 in der Setzform einer
-# EAN-13-Schrift) Exemplar- und Bibliotheksnummer und dient als Gegenprobe zu den
-# Spalten. Der Lauf hängt an ALTSOFTWARE_CSV_DIR
-# und braucht die echten Altdaten, die nicht im Repo liegen. Den EAN-13 selbst
-# liest seit dem 28.09.2026 etikettZiffern im Schreibpfad (über entschluessele,
-# deshalb steht das hier nicht mehr); barcodeInhalt bleibt die Gegenprobe.
+# Gegenprobe zu einem Altsoftware-Paket (docs/SCRIPTS.md, Abschnitt 1b): Die Tests lesen das ausgepackte
+# Paket über ALTSOFTWARE_CSV_DIR; die echten Altdaten liegen nicht im Repo. barcodeInhalt liest aus Altsoftwares
+# Druckzeichenkette Exemplar- und Bibliotheksnummer und hält sie gegen die Spalten.
 internal/altsoftware/barcode.go: unreachable func: barcodeInhalt
 internal/altsoftware/barcode.go: unreachable func: entschluesseleZiffer
 internal/altsoftware/leser.go: unreachable func: nurArt

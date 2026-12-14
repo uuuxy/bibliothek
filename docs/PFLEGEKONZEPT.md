@@ -1,6 +1,6 @@
 # Pflegekonzept und Wartungshandbuch
 
-Stand: 31.10.2026 (Entwurf)
+Stand: 14.12.2026 (Entwurf)
 
 Dieses Dokument beantwortet zwei Fragen. Für die Schule und den Schulträger: Wer betreibt und
 pflegt das Programm, wie kommt eine Änderung auf den Server, und was geschieht, wenn die Pflege
@@ -405,7 +405,7 @@ Für die Entwicklung und für jeden, der sie übernimmt.
   die Rolle Mitarbeiter nacheinander auf einzelne Rechte und erst am Ende zurück. Bricht der Lauf ab,
   bleibt sie auf einem Recht stehen, und ein Neubau ändert das nicht: Die Vorgabe (`internal/db/rechte_vorgabe.go`)
   ergänzt nur fehlende Zeilen. Abhilfe: die Haken der Rolle unter Benutzer & Rechte nach der Vorgabe
-  setzen. Ab Werk hält sie 21 von 27 Rechten.
+  setzen.
 - **Das Seitenbild eines roten Browser-Tests zeigt eine Seite, die der Test nie geöffnet hat.**
   Zu einem roten Test legt Playwright Abzüge aller offenen Seiten des Browsers ab, und das
   Seitenbild in `error-context.md` kann von einer davon stammen. Ein Kontext aus
@@ -431,16 +431,16 @@ Für die Entwicklung und für jeden, der sie übernimmt.
 
 ## 6. Kann jemand anderes das Programm weiterführen?
 
-Gemessen am 31.10.2026 am Go-Code ohne Tests: 612 Dateien, 2.770 Funktionen.
+Gemessen am 14.12.2026 am Go-Code ohne Tests: 692 Dateien, 3.440 Funktionen.
 
 **Was trägt:**
 
 - Die Stelle findet sich über den Menüpunkt. Die Türen stehen in zwölf Ordnern nach den
-  Menüpunkten der Oberfläche, je 7 bis 41 Dateien, und tragen kein SQL. Den Einstieg gibt
+  Menüpunkten der Oberfläche, je 6 bis 41 Dateien, und tragen kein SQL. Den Einstieg gibt
   [WEGWEISER.md](WEGWEISER.md) auf einer Seite.
-- Eine Datei lässt sich in einem Zug lesen: Die Hälfte hat höchstens 109 Zeilen, neun von
-  zehn höchstens 270. 17 haben über 400, eine über 600.
-- Funktionen sind kurz: Die Hälfte hat höchstens 12 Zeilen, 23 haben über 80, die längste 187
+- Eine Datei lässt sich in einem Zug lesen: Die Hälfte hat höchstens 114 Zeilen, neun von
+  zehn höchstens 296. 16 haben über 400, keine über 600.
+- Funktionen sind kurz: Die Hälfte hat höchstens 12 Zeilen, 27 haben über 80, die längste 201
   (eine Liste von Adressen).
 - Namen und Kommentare folgen einem Regelwerk ([STIL.md](STIL.md)): Fachwörter deutsch, je
   Sache ein Wort; ein Datum steht in einem Kommentar nur zu einer Quelle.
@@ -455,12 +455,12 @@ Gemessen am 31.10.2026 am Go-Code ohne Tests: 612 Dateien, 2.770 Funktionen.
 
 - An der Grenze mischen sich die Sprachen: Adressen, Felder in JSON, Tabellen und Spalten
   behalten ihre Namen, deutsche wie englische ([STIL.md](STIL.md), Abschnitt 9).
-- Die Datenbankschicht ist ein Ordner mit 185 Dateien; gefunden wird dort über den Namen der
+- Die Datenbankschicht ist ein Ordner mit 197 Dateien; gefunden wird dort über den Namen der
   Datei. Warum sie ein Paket bleibt, steht in [ARCHITEKTUR.md](ARCHITEKTUR.md) A25.
-- Die größte Datei hat 635 Zeilen (`internal/repository/leser_zusammenfuehren.go`).
-- Um den Code: über 4.000 Commits seit dem 29.05.2026, die Zahl der Projektregeln (`CLAUDE.md`,
+- Die größte Datei hat 548 Zeilen (`internal/repository/leser_zusammenfuehren.go`).
+- Um den Code: über 5.300 Commits seit dem 29.05.2026, die Zahl der Projektregeln (`CLAUDE.md`,
   [invarianten.md](invarianten.md), [sweeps.md](sweeps.md)), ein Architektur-Dokument von
-  rund 2.400 Zeilen und Wissen außerhalb des Repositorys (Abschnitt 7).
+  rund 2.600 Zeilen und Wissen außerhalb des Repositorys (Abschnitt 7).
 
 ---
 

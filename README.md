@@ -65,19 +65,8 @@ die Bedienung steht in der Hilfe im Programm (Menüpunkt „Hilfe“), was dort 
 | Betrieb | Docker Compose hinter Caddy |
 | Lizenz | [EUPL-1.2](LICENSE) |
 
-Umfang, gemessen am 03.12.2026: rund 93.400 Zeilen Go im Produktivcode, dazu 171.200
-Zeilen in 1.191 Testdateien; etwa 129.500 Zeilen Svelte/JavaScript, davon 67.400 in
-Vitest-Dateien, und 226 e2e-Dateien. Die genauen Zahlen und alle Messbefehle stehen in
+Umfang und Messbefehle stehen in der
 [Architektur, Kapitel 1.4](docs/ARCHITEKTUR.md#1-einführung-und-ziele).
-
-Diese Zahlen altern; deshalb steht hier das Messdatum und darunter der Befehl, mit dem man
-sie in zehn Sekunden neu erhebt, statt einer gepflegten Behauptung:
-
-```bash
-ls migrations/*.sql | wc -l
-find . -name '*.go' -not -name '*_test.go' -not -path '*/node_modules/*' | xargs cat | wc -l
-find . -name '*_test.go' -not -path '*/node_modules/*' | wc -l
-```
 
 ---
 
@@ -116,8 +105,9 @@ Entwicklung und Tests akzeptiert `IMAP_HOST=mock` jedes Passwort.
 Der Anspruch ist nicht „es gibt Tests", sondern: **Jedes Gate muss man einmal rot gesehen
 haben.** Ein Gate, das seine Aussage nicht verlieren kann, prüft nichts.
 
-- **`scripts/install-hooks.sh`** installiert zwei Hooks: Beide halten zuerst Daten-Dateien
-  auf (Excel, CSV, PDF, Altsoftware-Sicherungen); pre-commit prüft dann Formatierung,
+- **`scripts/install-hooks.sh`** installiert drei Hooks: Alle drei halten Namen auf, die
+  nicht öffentlich werden ([SECURITY.md](docs/SECURITY.md)), pre-commit und pre-push dazu
+  Daten-Dateien (Excel, CSV, PDF, Altsoftware-Sicherungen). pre-commit prüft dann Formatierung,
   ESLint und `golangci-lint`; pre-push fährt neun Stufen — Go-Tests, `golangci-lint`,
   `svelte-check`, Vitest, `npm audit`, `govulncheck`, `gosec`, Trivy und `deadcode`. Der pre-push-Hook meldet außerdem, was
   er **nicht** geprüft hat: Die DB-Integrationstests überspringen sich ohne
