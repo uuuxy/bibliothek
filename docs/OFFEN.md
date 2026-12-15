@@ -55,7 +55,7 @@ Nur, was kein Test leisten kann.
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 - [ ] Etikettendruck: Vier Möglichkeiten aus Altsoftware fehlen, etwa farbige Signaturetiketten je Fach.
   (5.273)
-- [ ] Außerhalb des Etikettendrucks kann Altsoftware vier Dinge mehr, etwa die Selbstausleihe ohne Theke.
+- [ ] Viele Titel auf einmal mit den Katalogdiensten abgleichen, etwa alle eines Fachs, wie Altsoftware.
   (5.274)
 
 ### Termin
@@ -172,23 +172,14 @@ Möglichkeiten, die das Druck-Center nicht hat:
 
 Nächster Schritt: entscheiden, ob einer der Punkte gebraucht wird; gebaut wird nur auf Auftrag.
 
-### 5.274 Was Altsoftware sonst mehr kann
+### 5.274 Viele Titel auf einmal mit den Katalogdiensten abgleichen
 
-Die übrigen Kapitel des Altsoftware-Handbuchs beschreiben vier Möglichkeiten, die das Programm nicht
-hat:
+Altsoftware gleicht viele Titel auf einmal mit den Katalogdiensten ab, etwa alle eines Fachs. Hier geht
+es für einen Titel in „Titel bearbeiten“ über den Knopf neben der ISBN, der auch lädt, wenn schon
+ein Titel dasteht (`frontend/src/inventur/lib/components/admin/isbnAbfrage.svelte.js`); für die
+Cover gibt es den Sammellauf (`POST /api/admin/books/retry-covers`).
 
-1. Selbstausleihe: Schüler leihen an einem eigenen Platz ohne Theke aus und geben dort zurück (in
-   Altsoftware das Zusatzmodul „Selbstverbuchungs-Ausleihe“).
-2. Medienpakete: ein Buch mit CD oder DVD als ein Stück ausleihen. Zubehör führt das Programm nur
-   an Geräten (`geraete.zubehoer`).
-3. Zeitschriftenumlauf: ein Heft geht der Reihe nach durch das Kollegium. „Zeitschrift“ gibt es als
-   Medientyp, einen Umlauf nicht.
-4. Viele Titel auf einmal mit den Katalogdiensten abgleichen, etwa alle eines Fachs. Für einen
-   Titel geht es in „Titel bearbeiten“ über den Knopf neben der ISBN, der auch lädt, wenn schon ein
-   Titel dasteht (`frontend/src/inventur/lib/components/admin/isbnAbfrage.svelte.js`); für die
-   Cover gibt es den Sammellauf (`POST /api/admin/books/retry-covers`).
-
-Nächster Schritt: entscheiden, ob einer der Punkte gebraucht wird; gebaut wird nur auf Auftrag.
+Nächster Schritt: entscheiden, ob es gebraucht wird; gebaut wird nur auf Auftrag.
 
 ### 7.2 Nach der Altsoftware-Übernahme
 
