@@ -635,6 +635,9 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Etikettenbögen, in den drei Rastern aus §7, mit Startposition für einen angebrochenen
   Bogen (`POST /api/print/labels`). „Etiketten drucken" in der Maske eines Titels öffnet
   diesen Reiter mit dem Titel und seinen Exemplaren, wie der Etikett-Knopf der Exemplarkarte.
+  Statt des Codes druckt „Aufdruck: Signatur für den Buchrücken“ die Signatur auf denselben
+  Bögen (`alsSignatur`), wie in Altsoftware: jede Zeile mittig in ihrer Hälfte des Etiketts, damit sie
+  beim Umkleben auf dem Rücken liegt. Dieser Druck nimmt kein Exemplar von _Fehlende Etiketten_.
 - **Fehlende Etiketten:** die Exemplare, deren Etikett noch nicht gedruckt ist
   (`etikett_gedruckt = false`, §13); ihre Zahl steht am Menüpunkt und am Reiter.
 - **Das große Lernmittel-Etikett** mit Ausleihtabelle entsteht mit der Bestellung, als
