@@ -45,4 +45,25 @@ func TestBaueBestellmailErneut_OhneAdresseKeinLink(t *testing.T) {
 	if mitHash {
 		t.Error("die Bestellung hat ohne öffentliche Adresse einen Link-Hash bekommen")
 	}
+
+	// Ein Link, der mit der gescheiterten Mail nie ankam, läuft ab: An der Bestellung steht keiner mehr
+	// als gültig, und der Bestätigungsblock bleibt.
+	var mitLink string
+	if err := pool.QueryRow(ctx, `INSERT INTO bestellungen_verlauf
+		(lieferant_name, lieferant_email, lieferant_id, bestaetigungs_token_hash, token_gueltig_bis, mail_gescheitert_am)
+		VALUES ('Erneut', 'erneut@example.invalid', $1, $2, now() + interval '21 days', now()) RETURNING id`,
+		haupt, fmt.Sprintf("hash-erneut-%d", time.Now().UnixNano())).Scan(&mitLink); err != nil {
+		t.Fatalf("Bestellung mit Link anlegen: %v", err)
+	}
+	if _, err := srv.baueBestellmailErneut(ctx, mitLink, &repository.BestellmailAuftrag{Empfaenger: "erneut@example.invalid"}); err != nil {
+		t.Fatalf("baueBestellmailErneut: %v", err)
+	}
+	var gilt, hashDa bool
+	if err := pool.QueryRow(ctx, `SELECT token_gueltig_bis > now(), bestaetigungs_token_hash IS NOT NULL
+		FROM bestellungen_verlauf WHERE id = $1`, mitLink).Scan(&gilt, &hashDa); err != nil {
+		t.Fatalf("Bestellung lesen: %v", err)
+	}
+	if gilt || !hashDa {
+		t.Errorf("nach dem Versand ohne Link: Link gilt %v, Hash da %v; erwartet abgelaufen, Hash da", gilt, hashDa)
+	}
 }

@@ -127,7 +127,8 @@ func (t *Tueren) BestellmailVermerkNehmen() http.HandlerFunc {
 // baueBestellmailErneut stellt aus der gespeicherten Bestellung zusammen, was die erste Mail
 // aus dem Warenkorb bekam: Positionen, die Etiketten der Positionen mit Vorab-Barcode und,
 // wo die Bestellung einen Bestätigungsschritt hat, einen neuen Link. Der alte Link ist nicht
-// wiederherstellbar, gespeichert ist nur sein Hash.
+// wiederherstellbar, gespeichert ist nur sein Hash. Ohne öffentliche Adresse geht die Mail ohne
+// Link, und der alte läuft ab.
 func (t *Tueren) baueBestellmailErneut(ctx context.Context, bestellungID string, auftrag *repository.BestellmailAuftrag) (bestellmailDaten, error) {
 	daten := bestellmailDaten{
 		Empfaenger:   auftrag.Empfaenger,
@@ -152,14 +153,19 @@ func (t *Tueren) baueBestellmailErneut(ctx context.Context, bestellungID string,
 		return bestellmailDaten{}, err
 	}
 	daten.IstHauptlieferant = mitBestaetigung
-	if mitBestaetigung && t.oeffentlicheAdresse(ctx) != "" {
-		token, gueltigBis, err := t.erneuereBestaetigungsToken(ctx, bestellungID)
-		if err != nil {
-			return bestellmailDaten{}, err
-		}
-		daten.Token = token
-		daten.LinkGueltigBis = &gueltigBis
+	if !mitBestaetigung {
+		return daten, nil
 	}
+	if t.oeffentlicheAdresse(ctx) == "" {
+		// Die Mail geht ohne Link hinaus; der frühere kam mit der gescheiterten Mail nie an.
+		return daten, repository.LasseBestaetigungsLinkAblaufen(ctx, t.DB.Pool, bestellungID)
+	}
+	token, gueltigBis, err := t.erneuereBestaetigungsToken(ctx, bestellungID)
+	if err != nil {
+		return bestellmailDaten{}, err
+	}
+	daten.Token = token
+	daten.LinkGueltigBis = &gueltigBis
 	return daten, nil
 }
 
