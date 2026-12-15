@@ -8,11 +8,11 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 
 import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
-import { druckeBogen } from './etikettenDruck.js';
+import { druckBogen, druckeBogen } from './etikettenDruck.js';
 import { PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 import { serverAntwort } from '../../serverAntwort.js';
 
-const BOGEN = { formatId: 'zweckform_l4760', startFeld: 1, alsQR: false };
+const BOGEN = { formatId: 'zweckform_l4760', startFeld: 1, alsQR: false, alsSignatur: false };
 const ETIKETTEN = [
 	{ barcode_id: 'B-10001', titel: 'Natur und Technik', autor: '' },
 	{ barcode_id: 'B-10002', titel: 'Natur und Technik', autor: '' }
@@ -68,9 +68,11 @@ describe('druckeBogen', () => {
 	it('vermerkt nach dem Signaturetikett nichts als gedruckt', async () => {
 		vi.mocked(apiFetch).mockResolvedValueOnce(antwort(200));
 
-		await druckeBogen({ ...BOGEN, formatId: 'signatur_52' }, ETIKETTEN);
+		await druckeBogen({ ...BOGEN, formatId: 'herma_4610', alsSignatur: true }, ETIKETTEN);
 
-		expect(rumpfe('/api/print/labels').map((r) => r.formatId)).toEqual(['signatur_52']);
+		expect(rumpfe('/api/print/labels').map((r) => [r.formatId, r.alsSignatur])).toEqual([
+			['herma_4610', true]
+		]);
 		expect(rumpfe('/api/exemplare/etiketten-gedruckt')).toHaveLength(0);
 		expect(fenster?.location.replace).toHaveBeenCalledWith('blob:probe');
 	});
@@ -129,5 +131,27 @@ describe('druckeBogen', () => {
 
 		expect(apiFetch).not.toHaveBeenCalled();
 		expect(snackbars.addToast).toHaveBeenCalledWith(PDF_BLOCKIERT, 'warning');
+	});
+});
+
+describe('druckBogen', () => {
+	// Die Signatur steht auf jedem Bogen; das große Lernmittel-Etikett ist kein Bogen und trägt
+	// immer den Strichcode, auch wenn vorher bei einem Bogen „Signatur“ gewählt war.
+	it('druckt die Signatur auf jedem Bogen, nie auf dem großen Lernmittel-Etikett', () => {
+		for (const formatId of ['zweckform_l4760', 'standard_52', 'herma_4610']) {
+			expect(druckBogen({ formatId, startFeld: 3, aufdruck: 'signatur' })).toEqual({
+				formatId,
+				startFeld: 3,
+				alsQR: false,
+				alsSignatur: true
+			});
+		}
+		expect(
+			druckBogen({ formatId: 'lernmittel_gross', startFeld: 1, aufdruck: 'signatur' }).alsSignatur
+		).toBe(false);
+		expect(druckBogen({ formatId: 'herma_4610', startFeld: 1, aufdruck: 'qr' })).toMatchObject({
+			alsQR: true,
+			alsSignatur: false
+		});
 	});
 });

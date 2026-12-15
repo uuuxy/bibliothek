@@ -7,9 +7,24 @@ import { zeigePdf, PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 import { etikettFormat, startfeldAufBogen } from './etikettformate.js';
 
 /** @typedef {{ barcode_id?: string, titel?: string, autor?: string }} DruckEtikett */
-/** @typedef {{ formatId: string, startFeld: number, alsQR: boolean }} DruckBogen */
+/** @typedef {{ formatId: string, startFeld: number, alsQR: boolean, alsSignatur: boolean }} DruckBogen */
 
 const JSON_KOPF = { 'Content-Type': 'application/json' };
+
+/**
+ * Der Auftrag aus den Druckeinstellungen, für Vorschau und Druck derselbe. Die Signatur steht nur
+ * auf einem Bogen; das große Lernmittel-Etikett trägt immer den Strichcode.
+ * @param {{ formatId: string, startFeld: number, aufdruck: string }} einstellungen
+ * @returns {DruckBogen}
+ */
+export function druckBogen({ formatId, startFeld, aufdruck }) {
+	return {
+		formatId,
+		startFeld,
+		alsQR: aufdruck === 'qr',
+		alsSignatur: aufdruck === 'signatur' && !etikettFormat(formatId).ohneStartfeld
+	};
+}
 
 /**
  * Bucht den Druck gegen, damit die Nachdruck-Liste die Exemplare loswird.
@@ -57,6 +72,7 @@ export function sendeBogen(bogen, etiketten) {
 			formatId: bogen.formatId,
 			startPosition: startfeldAufBogen(bogen.startFeld, bogen.formatId),
 			isQR: bogen.alsQR,
+			alsSignatur: bogen.alsSignatur,
 			items: etiketten.map((l) => ({ BarcodeID: l.barcode_id, Titel: l.titel, Autor: l.autor }))
 		})
 	});
@@ -77,7 +93,7 @@ export async function druckeBogen(bogen, etiketten) {
 		} else if (res.ok) {
 			// Das Signaturetikett ersetzt das Etikett mit dem Strichcode nicht; das Exemplar bleibt
 			// unter „Fehlende Etiketten", bis sein Strichcode gedruckt ist.
-			if (!etikettFormat(bogen.formatId).ohneBarcode) await vermerkeGedruckt(etiketten);
+			if (!bogen.alsSignatur) await vermerkeGedruckt(etiketten);
 		} else {
 			console.error('Fehler beim Erstellen des PDFs');
 			snackbars.addToast(await leseApiFehler(res, 'Fehler beim Erstellen des PDFs'), 'error');

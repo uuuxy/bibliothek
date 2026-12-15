@@ -1,15 +1,15 @@
 # Druck-Center | druck-center | print
 > Etiketten für Bücher und Ausweise für Leser
 ## Buch-Etiketten drucken | Druck-Center › Buch-Etiketten | view_books+edit_copies
-~ Barcode drucken, Etikett, Aufkleber, Rückenetikett
+~ Barcode drucken, Etikett, Aufkleber, Rückenetikett, Signatur drucken, Signaturetikett
 @ klick etiketten
 1. Such den Titel, oder wähl „Aus Klasse laden“ und „Buch aus Klasse“.
 2. Wähl die Exemplare.
-3. Wähl das Etikettenformat und die Startposition.
+3. Wähl das Etikettenformat, die Startposition und den Aufdruck.
 4. Prüf rechts die Vorschau und klick auf „A4-Bogen drucken“.
-= Etikettenformat: Avery Zweckform L7160, 3475 oder 3650, HERMA 4609, 4610, 4615 oder 4677, Große Lernmittel-Etiketten (zum Ausschneiden) oder Signatur-Etiketten für den Buchrücken.
+= Etikettenformat: Avery Zweckform L7160, 3475 oder 3650, HERMA 4609, 4610, 4615 oder 4677 oder Große Lernmittel-Etiketten (zum Ausschneiden).
 = Startposition auf dem A4-Bogen: Für angebrochene Bögen: auf welchem Feld der Druck beginnt.
-= Barcode-Ausgabe: Strichcode (Code 128) oder QR-Code.
+= Aufdruck: Strichcode (Code 128), QR-Code oder Signatur für den Buchrücken. Die Signatur steht in der Mitte des Etiketts; kleb es um den Buchrücken.
 ! Bitte erlaube Popups, um das PDF zu öffnen: Der Browser hat das Fenster gesperrt. Erlaube es in der Adresszeile und klick noch einmal. Gedruckt ist nichts.
 ## Fehlende Etiketten | Druck-Center › Fehlende Etiketten | edit_copies
 ~ Nachdruck, noch kein Etikett, offene Etiketten, Barcode fehlt, kein Barcode

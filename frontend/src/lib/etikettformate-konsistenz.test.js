@@ -5,7 +5,6 @@ import { dirname, join } from 'node:path';
 import {
 	ETIKETT_FORMATE,
 	LERNMITTEL_ETIKETT,
-	SIGNATUR_ETIKETT,
 	felderProBogen,
 	startfeldAufBogen
 } from './components/etiketten/etikettformate.js';
@@ -119,18 +118,14 @@ describe('Etikettenformate: Go-Liste und Oberfläche', () => {
 		expect(felderProBogen(LERNMITTEL_ETIKETT.value)).toBe(4);
 	});
 
-	it('das Signaturetikett heißt wie beim Server und liegt im Raster der kleinen Barcodes', () => {
-		// Die Tür erkennt es an pdf.SignaturEtikettFormat und druckt es auf pdf.SignaturBogen; Vorschau
-		// und Startposition zählen mit dem Raster aus dieser Datei.
-		const goSignatur = readFileSync(
-			join(repoRoot, 'internal', 'pdf', 'etikett_signatur.go'),
+	it('die Signatur für den Buchrücken heißt im Auftrag wie bei der Tür', () => {
+		// Die Tür druckt sie auf dem gewählten Bogen, wenn der Auftrag alsSignatur trägt
+		// (etikettenbogenAnfrage); unter einem anderen Namen käme still der Strichcode heraus.
+		const goTuer = readFileSync(
+			join(repoRoot, 'internal', 'api', 'druck', 'etikettenbogen.go'),
 			'utf8'
 		);
-		expect(goSignatur).toContain(`SignaturEtikettFormat = "${SIGNATUR_ETIKETT.value}"`);
-		expect(goSignatur).toContain('SignaturBogen = "standard_52"');
-		const klein = goFormate.find((f) => f.id === 'standard_52');
-		expect([SIGNATUR_ETIKETT.spalten, SIGNATUR_ETIKETT.zeilen]).toEqual([klein?.cols, klein?.rows]);
-		expect(startfeldAufBogen(30, SIGNATUR_ETIKETT.value)).toBe(30);
+		expect(goTuer).toContain('`json:"alsSignatur"`');
 	});
 
 	it('keine zweite Formatliste im Frontend', () => {

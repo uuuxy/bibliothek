@@ -1,5 +1,5 @@
 <!-- @component EtikettLayoutOptionen — Schritt 3 des Druck-Centers: Wie das Blatt
-     bedruckt wird (Format, Startfeld auf angebrochenen Bögen, Barcode-Art). Steht
+     bedruckt wird (Format, Startfeld auf angebrochenen Bögen, Aufdruck). Steht
      getrennt, weil es die einzige Gruppe ist, die nichts über den INHALT der Etiketten
      sagt. -->
 <script>
@@ -7,18 +7,18 @@
 	import Select from '../ui/Select.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import { BUCH_ETIKETT_FORMATE, etikettFormat } from './etikettformate.js';
-	const BARCODE_AUSGABE = [
+	// Die Signatur für den Buchrücken steht auf denselben Bögen wie der Strichcode, wie in Littera.
+	const AUFDRUCK = [
 		// Der Wert heißt 'code39', gedruckt wird Code 128 (internal/pkg/strichcode). Der gespeicherte
 		// Wert bleibt, weil er in den Ausweis-Layouts steht; die Beschriftung sagt, was
 		// tatsächlich herauskommt.
 		{ value: 'code39', label: 'Strichcode', zusatz: 'Code 128' },
-		{ value: 'qr', label: 'QR-Code' }
+		{ value: 'qr', label: 'QR-Code' },
+		{ value: 'signatur', label: 'Signatur für den Buchrücken' }
 	];
 	// Das große Lernmittel-Etikett hat ein festes Raster und immer den Strichcode: Startfeld und
-	// Barcode-Art entfallen, statt wirkungslos stehen zu bleiben. Das Signaturetikett trägt keinen
-	// Code, die Barcode-Art entfällt dort ebenso.
+	// Aufdruck entfallen, statt wirkungslos stehen zu bleiben.
 	const grossesEtikett = $derived(etikettFormat(etikettenStore.formatId).ohneStartfeld === true);
-	const signaturEtikett = $derived(etikettFormat(etikettenStore.formatId).ohneBarcode === true);
 </script>
 
 <div class="py-5 space-y-4 border-b border-outline-variant">
@@ -34,10 +34,6 @@
 			/>
 			{#if grossesEtikett}
 				<p class="text-xs text-on-surface-variant mt-1">Zum Ausschneiden</p>
-			{:else if signaturEtikett}
-				<p class="text-xs text-on-surface-variant mt-1">
-					Regaladresse und Kürzel für den Buchrücken, auf dem Bogen Avery Zweckform 3650
-				</p>
 			{/if}
 		</div>
 
@@ -64,16 +60,15 @@
 				</p>
 			</div>
 
-			{#if !signaturEtikett}
-				<div class="space-y-1.5">
-					<span class="text-xs font-medium text-on-surface-variant block">Barcode-Ausgabe</span>
-					<Select
-						bind:value={etikettenStore.barcodeArt}
-						options={BARCODE_AUSGABE}
-						aria-label="Barcode-Ausgabe"
-					/>
-				</div>
-			{/if}
+			<div class="space-y-1.5">
+				<span class="text-xs font-medium text-on-surface-variant block">Aufdruck</span>
+				<Select bind:value={etikettenStore.aufdruck} options={AUFDRUCK} aria-label="Aufdruck" />
+				{#if etikettenStore.aufdruck === 'signatur'}
+					<p class="text-xs text-on-surface-variant mt-1">
+						In der Mitte des Etiketts, zum Umkleben um den Buchrücken
+					</p>
+				{/if}
+			</div>
 		{/if}
 	</div>
 </div>

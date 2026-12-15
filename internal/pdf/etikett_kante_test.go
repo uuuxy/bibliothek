@@ -17,6 +17,7 @@ type etikettStueck struct {
 	text                       string
 	bild                       bool
 	links, oben, rechts, unten float64
+	groesse                    float64 // Schriftgröße eines Texts in mm
 }
 
 // stueckImStrom findet im Inhaltsstrom von gofpdf die Wahl der Schrift (`/F1 8.00 Tf`), einen
@@ -52,7 +53,7 @@ func etikettStuecke(t *testing.T, roh []byte) []etikettStueck {
 		case m[2] != nil:
 			links, grundlinie := zahl(m[2]), a4HoeheMM-zahl(m[3])
 			stuecke = append(stuecke, etikettStueck{
-				text: pdftest.Klartext(m[4]), links: links, rechts: links,
+				text: pdftest.Klartext(m[4]), links: links, rechts: links, groesse: groesse,
 				oben: grundlinie - oberlaenge*groesse, unten: grundlinie + unterlaenge*groesse,
 			})
 		default:
