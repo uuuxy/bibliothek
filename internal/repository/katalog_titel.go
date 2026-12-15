@@ -72,6 +72,9 @@ type KatalogTitel struct {
 	// (ladeStandorteDerTitel). In der Katalogliste für die Spalte „Standort" der
 	// Titel-Verwaltung, im Einzelabruf für das Feld „Standort" der Titelmaske.
 	Standorte []StandortZahl `json:"standorte,omitempty"`
+	// Signaturen: die eigenen Signaturen von Exemplaren im Bestand, je mit ihren Zahlen
+	// (ladeSignaturenDerTitel). Leer, wenn alle unter der des Titels stehen. Nur Ausgabe.
+	Signaturen []SignaturBestand `json:"signaturen,omitempty"`
 	// LetzteAusleihe: der Tag der jüngsten Ausleihe aller Exemplare, auch der ausgesonderten und der
 	// endgültig gelöschten (sqlLetzteAusleihe). nil heißt „nie ausgeliehen"; nur dann nennt
 	// AeltesterZugang, seit wann der Titel im Haus ist. Nach beiden ordnet die Titel-Verwaltung

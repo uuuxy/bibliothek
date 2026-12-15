@@ -86,12 +86,14 @@ _Ausleihe (Theke)_.
 - **Bücherliste:** Nach dem ersten Kästchen steht es an allen Karten, und ein Klick kreuzt an, statt
   die Akte zu öffnen. _Liste drucken_ nennt je Buch Titel, Autor, den Standort, wenn es nicht an
   seinem Platz nach der Signatur steht, und ob es zurzeit da, verliehen oder nicht ausleihbar ist;
-  über der Liste stehen die Suchwörter (§13).
+  über der Liste stehen die Suchwörter (§13). Stehen Exemplare unter einer eigenen Signatur, steht das
+  Buch auch dort, mit diesen Exemplaren.
 - **Buchakte:** Beim Kollegium steht statt der Klasse die Art („Lehrkraft“, „Fachbereich“). Beim
   Eigentum steht, woher die Angabe kommt (Altsoftware, von Hand, Bestellung oder Vorgabe aus dem Titel).
   Ein neues Exemplar erbt den Standort, wenn alle Exemplare des Titels denselben tragen; an der
   Ausleihe ändert der Standort nichts: Ein Titel ist Bibliothek oder Lernmittel, mit allen
-  Exemplaren.
+  Exemplaren. Eine eigene Signatur (_Signatur ändern_) trägt ein Exemplar auf dem Etikett und in jeder
+  Liste; die Signatur des Titels ändert sie nicht mehr.
 - **Titel anlegen:** _Ist es dasselbe Medium?_ fragt die Maske, wenn ohne ISBN schon ein Titel mit
   demselben Autor gleich heißt.
 - **Bestand ändern:** Nach unten sondert die Maske nicht ausgeliehene Exemplare aus, die zuletzt
@@ -314,7 +316,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   _Bescheide erstellen_, _Forderungen verwalten_ (bezahlt, storniert) und _Ausleihen verlängern und
   Fristen ändern_. So meldet jemand einen Schaden, ohne eine Forderung erlassen zu können.
 - **Bestand:** _Titel bearbeiten_ ändert die Angaben eines Buchs, _Exemplare bearbeiten_ Barcode,
-  Zustand, Standort und Eigentum der einzelnen Bücher. Löschen ist getrennt: _Titel löschen_,
+  Zustand, Signatur, Standort und Eigentum der einzelnen Bücher. Löschen ist getrennt: _Titel löschen_,
   _Exemplare löschen_, _Titel zusammenführen_, _Verluste endgültig löschen_. Eine Grenze bleibt: In der
   Titelmaske stehen auch die Zahl der Exemplare und ihr Standort; wer die Zahl senkt, sondert Bücher
   aus, und ein neuer Standort gilt für alle.

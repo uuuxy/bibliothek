@@ -120,6 +120,15 @@ describe('Signaturen', () => {
 		uiStore.activeTab = 'kiosk';
 	});
 
+	// Ein Titel steht unter seiner Signatur und unter der eigenen von Exemplaren derselben Adresse.
+	it('zeigt einen Titel unter zwei Signaturen derselben Adresse in zwei Zeilen', async () => {
+		const zweite = { ...BUCH, signatur: 'Kri / Abc 2', exemplare: 1, verliehen: 0 };
+		antwort = { buecher: [BUCH, zweite], gekappt: false };
+		await oeffne();
+		await fireEvent.click(zeile('Krimi'));
+		expect(await rechts().findAllByRole('button', { name: 'Der Fall' })).toHaveLength(2);
+	});
+
 	// Der Weg zurück aus der Buchakte baut den Reiter neu auf; die Wahl steht noch.
 	it('beginnt mit der Signatur, die vorher gewählt war', async () => {
 		appState.systematikSignatur = 'Kri';

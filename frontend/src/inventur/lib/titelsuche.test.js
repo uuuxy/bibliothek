@@ -135,7 +135,9 @@ describe('buecherSuchen: jedes Feld für sich', () => {
 		buch({ author: 'Goethe' }),
 		buch({ subject: 'Deutsch' }),
 		buch({ signatur: 'Kla 12' }),
-		buch({ isbn: '978-3-06-031306-8' })
+		buch({ isbn: '978-3-06-031306-8' }),
+		// Die eigene Signatur von Exemplaren (GET /api/books, `signaturen`), wie am Server.
+		buch({ signatur: 'Pa / Fri', signaturen: [{ signatur: 'KS 11 / Fri', gesamt: 5 }] })
 	];
 
 	it.each([
@@ -143,7 +145,8 @@ describe('buecherSuchen: jedes Feld für sich', () => {
 		['goethe', 1],
 		['deutsch', 2],
 		['kla', 3],
-		['0313', 4]
+		['0313', 4],
+		['ks 11', 5]
 	])('„%s“ trifft genau das eine Buch', (suche, nr) => {
 		expect(buecherSuchen(katalog, suche)).toEqual([katalog[nr]]);
 	});

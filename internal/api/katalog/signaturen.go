@@ -25,9 +25,9 @@ type signaturGruppe struct {
 
 // Signaturen liefert die Regaladressen mit Namen und Umfang.
 //
-// Welche es gibt, sagt buecher_titel.signatur; signatur_namen ergänzt, was sie bedeuten, und die
-// angelegten, die noch kein Buch trägt. Eine eigene Tabelle aller Signaturen kennte die der Bücher
-// nicht.
+// Welche es gibt, sagen die Signaturen der Titel und Exemplare; signatur_namen ergänzt, was sie
+// bedeuten, und die angelegten, die noch kein Buch trägt. Eine eigene Tabelle aller Signaturen
+// kennte die der Bücher nicht.
 //
 // Zusammengefasst wird nach der Regaladresse (repository.sqlSignaturRegaladresse): „LMF Deu 7
 // / Bie" und „LMF Deu 7 / Gri" stehen im selben Regal. Das Kürzel dahinter ordnet in Altsoftware

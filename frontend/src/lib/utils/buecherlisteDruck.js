@@ -9,6 +9,12 @@ import { standorteZusammen, standortZeile } from './standorte.js';
 
 /** @param {any[]} liste @param {string} feld */
 const summe = (liste, feld) => liste.reduce((s, x) => s + (x[feld] ?? 0), 0);
+/** Die Exemplare an einem Standort. @param {any[]} standorte @param {string} standort */
+const anzahlAn = (standorte, standort) =>
+	summe(
+		standorte.filter((s) => s.standort === standort),
+		'anzahl'
+	);
 
 /**
  * Was man zurzeit vorfindet. Kein freies Exemplar heißt nicht verliehen: Die übrigen können
@@ -36,14 +42,37 @@ function standortText(auflagen) {
 }
 
 /**
- * Ein Buch ist eine Zeile, auch in mehreren Auflagen. Tragen sie verschiedene Signaturen, steht es
- * an jeder: Die Liste führt zum Platz.
+ * Die Auflage an jeder Signatur, unter der Exemplare stehen: je eigene Signatur von Exemplaren mit
+ * deren Zahlen und Standorten (`signaturen` aus GET /api/books), die übrigen unter der des Titels.
+ * @param {any} a
+ */
+function anJederSignatur(a) {
+	/** @type {any[]} */
+	const eigene = a.signaturen ?? [];
+	if (eigene.length === 0) return [a];
+	const abzug = eigene.flatMap((e) => e.standorte ?? []);
+	const rest = {
+		...a,
+		gesamt: (a.gesamt ?? 0) - summe(eigene, 'gesamt'),
+		verfuegbar: (a.verfuegbar ?? 0) - summe(eigene, 'verfuegbar'),
+		verliehen: (a.verliehen ?? 0) - summe(eigene, 'verliehen'),
+		standorte: (a.standorte ?? [])
+			.map((/** @type {any} */ s) => ({ ...s, anzahl: s.anzahl - anzahlAn(abzug, s.standort) }))
+			.filter((/** @type {any} */ s) => s.anzahl > 0)
+	};
+	const teile = eigene.map((e) => ({ ...a, ...e, imZulauf: 0, standorte: e.standorte ?? [] }));
+	return rest.gesamt > 0 || (rest.imZulauf ?? 0) > 0 ? [rest, ...teile] : teile;
+}
+
+/**
+ * Ein Buch ist eine Zeile, auch in mehreren Auflagen. Stehen Exemplare unter verschiedenen
+ * Signaturen, steht es an jeder: Die Liste führt zum Platz.
  * @param {any[]} auflagen die neueste zuerst
  */
 function zeilenDesBuchs(auflagen) {
 	/** @type {Map<string, any[]>} */
 	const jeSignatur = new Map();
-	for (const a of auflagen) {
+	for (const a of auflagen.flatMap(anJederSignatur)) {
 		const signatur = (a.signatur ?? '').trim();
 		jeSignatur.set(signatur, [...(jeSignatur.get(signatur) ?? []), a]);
 	}

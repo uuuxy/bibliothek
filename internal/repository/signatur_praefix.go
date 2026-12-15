@@ -36,6 +36,13 @@ func signaturPraefixBedingung(spalte string, platzhalter int) string {
 // signaturPraefixBedingung.
 const SignaturTrenner = " / "
 
+// sqlExemplarSignatur ist die Signatur, unter der ein Exemplar steht: seine eigene, sonst die seines
+// Titels (Migration 204). Wer ein Exemplar nach Signatur sucht, sortiert, zählt oder druckt, liest
+// sie hier; exemplar und titel sind die Aliasse der beiden Tabellen.
+func sqlExemplarSignatur(exemplar, titel string) string {
+	return "COALESCE(" + exemplar + ".signatur, " + titel + ".signatur)"
+}
+
 // sqlSignaturRegaladresse liefert den Ausdruck für die Regaladresse einer Signatur: den Teil
 // vor dem ersten Trenner, bei einer einteiligen Signatur sie selbst. In Altsoftware
 // trägt die erste Zeile der Aufschrift nie den Trenner, die zweite manchmal; geteilt wird

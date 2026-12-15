@@ -77,8 +77,8 @@ func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, b
 	// die Exemplare aus der Bedingung des Bereichs, und ohne die Mitschrift ließe sich weder
 	// nachsehen, welche fehlen, noch eine Liste zum Nachsuchen drucken. Titel, Autor und
 	// Signatur stehen dort als Abschrift, damit der Bericht lesbar bleibt, wenn Exemplar oder
-	// Titel später endgültig gelöscht werden; die Signatur ist t.signatur, der Text vom
-	// Buchrücken.
+	// Titel später endgültig gelöscht werden; die Signatur ist die des Exemplars (sqlExemplarSignatur), der
+	// Text vom Buchrücken.
 	//
 	// Gezählt wird die Aussonderung, nicht die Mitschrift: Die Zeilenzahl der ganzen Anweisung
 	// wäre die des abschließenden INSERT, und überspringt ON CONFLICT eine Zeile, meldete der
@@ -97,7 +97,7 @@ func (a *InventurAbfragen) SchliesseLaufAb(ctx context.Context, laufID string, b
 			  AND %s
 			  AND %s
 			RETURNING e.id, e.barcode_id, t.titel, coalesce(t.autor, '') AS autor,
-			          coalesce(btrim(t.signatur), '') AS signatur
+			          coalesce(btrim(`+sqlExemplarSignatur("e", "t")+`), '') AS signatur
 		), mitschrift AS (
 			INSERT INTO inventur_verluste (session_id, exemplar_id, barcode_id, titel, autor, signatur)
 			SELECT $1, v.id, v.barcode_id, v.titel, v.autor, v.signatur

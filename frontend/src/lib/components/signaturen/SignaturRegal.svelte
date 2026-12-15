@@ -154,7 +154,9 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each buecher as buch (buch.titel_id)}
+						<!-- Ein Titel kann zweimal kommen: unter seiner Signatur und unter der eigenen
+						     von Exemplaren, wenn beide zur Adresse gehören. -->
+						{#each buecher as buch (`${buch.titel_id} ${buch.signatur}`)}
 							<!-- Der Titel öffnet die Akte, nicht die Zeile: Eine Zeile mit onclick ist nur
 							     mit der Maus erreichbar. -->
 							<tr>

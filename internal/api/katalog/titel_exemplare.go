@@ -74,6 +74,8 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 		// Standort: wo das Exemplar steht, wenn nicht an seinem Platz nach der Signatur. Leer
 		// heißt: nach der Signatur.
 		Standort string `json:"standort"`
+		// Signatur: die eigene des Exemplars; fehlt sie, trägt es die seines Titels.
+		Signatur string `json:"signatur,omitempty"`
 	}
 
 	exemplare := make([]exemplarZeile, 0, len(zeilen))
@@ -93,6 +95,7 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 			EigentumHerkunft:        z.EigentumHerkunft,
 			AltsoftwareEigentumsvermerk: z.AltsoftwareEigentumsvermerk,
 			Standort:                z.Standort,
+			Signatur:                z.Signatur,
 		})
 	}
 

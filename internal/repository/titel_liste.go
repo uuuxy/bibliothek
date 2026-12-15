@@ -196,10 +196,14 @@ func (a *TitelAbfragen) LadeTitelListe(ctx context.Context, fach string, suchanf
 }
 
 // ergaenzeExemplarangaben ergänzt, was die Liste und der Einzelabruf aus den Exemplaren der Titel zeigen:
-// die Standorte und wann zuletzt eines ausgeliehen wurde. Beide nehmen denselben Weg, weil die Zeile
+// die Standorte, die eigenen Signaturen und wann zuletzt eines ausgeliehen wurde. Beide nehmen denselben Weg, weil die Zeile
 // der Titelliste nach dem Speichern die Antwort des Einzelabrufs übernimmt.
 func (a *TitelAbfragen) ergaenzeExemplarangaben(ctx context.Context, eintraege []KatalogTitel, ids []string) error {
 	standorte, err := ladeStandorteDerTitel(ctx, a.pool, ids)
+	if err != nil {
+		return err
+	}
+	signaturen, err := ladeSignaturenDerTitel(ctx, a.pool, ids)
 	if err != nil {
 		return err
 	}
@@ -210,6 +214,7 @@ func (a *TitelAbfragen) ergaenzeExemplarangaben(ctx context.Context, eintraege [
 	for i := range eintraege {
 		id := eintraege[i].ID
 		eintraege[i].Standorte = standorte[id]
+		eintraege[i].Signaturen = signaturen[id]
 		eintraege[i].LetzteAusleihe = ausleihstaende[id].letzteAusleihe
 		eintraege[i].AeltesterZugang = ausleihstaende[id].aeltesterZugang
 	}

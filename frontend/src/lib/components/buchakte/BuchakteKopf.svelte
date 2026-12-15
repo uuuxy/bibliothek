@@ -13,8 +13,9 @@
 	import TitelLoeschen from './TitelLoeschen.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import { standorteAusExemplaren, standortZeile } from '../../utils/standorte.js';
+	import { signaturenDerExemplare } from '../../utils/signaturen.js';
 	import { exemplarZahlen } from './exemplarStatus.js';
-	import { jahrgangSpanne } from '../../utils/format.js';
+	import { anzahlText, jahrgangSpanne } from '../../utils/format.js';
 
 	/**
 	 * @typedef {Object} Props
@@ -53,7 +54,12 @@
 	const nummerArt = $derived(
 		titel.medientyp === 'CD' || titel.medientyp === 'DVD' ? 'EAN' : 'ISBN'
 	);
-	const signatur = $derived(titel.signatur || '');
+	// Wo die Exemplare im Bestand stehen: Stehen sie unter mehreren Signaturen, nennt der Kopf jede mit
+	// ihrer Zahl, wie die Standorte; unter einer nur sie, ohne Exemplar die des Titels.
+	const signaturen = $derived(signaturenDerExemplare(exemplare ?? [], titel.signatur || ''));
+	const signatur = $derived(
+		signaturen.length === 1 ? signaturen[0].signatur : titel.signatur || ''
+	);
 	// Den Bestand nennt „1 von 2 verfügbar"; daneben steht nur, was diese Zahl nicht sagt. Gezählt wird
 	// an den Karten, sonst bliebe die Zahl stehen, wenn sich an einer etwas ändert.
 	const zahlen = $derived(
@@ -78,10 +84,18 @@
 
 		<div class="mt-4 flex flex-col gap-1 text-sm text-on-surface-variant">
 			<NummerKopieren nummer={titel.isbn} art={nummerArt} />
-			{#if signatur}
+			{#if signatur || signaturen.length > 1}
 				<span class="flex items-center gap-1.5">
 					<Icon name="location_on" groesse={18} />
-					<span class="font-mono">{signatur}</span>
+					{#if signaturen.length > 1}
+						<span>
+							{#each signaturen as s, i (s.signatur)}{i ? ' · ' : ''}<span class="font-mono">
+									{s.signatur}
+								</span>: {anzahlText(s.anzahl, 'Exemplar', 'Exemplare')}{/each}
+						</span>
+					{:else}
+						<span class="font-mono">{signatur}</span>
+					{/if}
 					{#if standort}<span>· {standort}</span>{/if}
 				</span>
 			{:else if standort}

@@ -26,6 +26,8 @@ type TitelExemplar struct {
 	EigentumHerkunft        string
 	AltsoftwareEigentumsvermerk string
 	Standort                string
+	// Signatur ist die eigene des Exemplars, leer, wenn es die seines Titels trägt (Migration 204).
+	Signatur string
 }
 
 // LadeExemplareDesTitels liefert alle Exemplare eines Titels, die ausgesonderten zuletzt,
@@ -40,7 +42,7 @@ func LadeExemplareDesTitels(ctx context.Context, db Datenbank, titelID string) (
 		       NOT (` + sqlExemplarNichtImAbholfach + `) AS im_abholfach,
 		       ` + ExemplarTopfSQL + `, ` + exemplarTopfHerkunftSQL + `,
 		       coalesce(e.erweiterte_eigenschaften->>'altsoftware_eigentumsvermerk', ''),
-		       coalesce(e.standort, '')
+		       coalesce(e.standort, ''), coalesce(e.signatur, '')
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON t.id = e.titel_id
 		` + ExemplarTopfJoin + `
@@ -58,7 +60,7 @@ func LadeExemplareDesTitels(ctx context.Context, db Datenbank, titelID string) (
 		var e TitelExemplar
 		if err := rows.Scan(&e.ID, &e.BarcodeID, &e.LMFBarcode, &e.ZustandNotiz, &e.IstAusleihbar,
 			&e.IstAusgesondert, &e.ImBestand, &e.ZustandAbwertungProzent, &e.IstVerfuegbar, &e.ImAbholfach,
-			&e.Eigentum, &e.EigentumHerkunft, &e.AltsoftwareEigentumsvermerk, &e.Standort); err != nil {
+			&e.Eigentum, &e.EigentumHerkunft, &e.AltsoftwareEigentumsvermerk, &e.Standort, &e.Signatur); err != nil {
 			return nil, err
 		}
 		exemplare = append(exemplare, e)

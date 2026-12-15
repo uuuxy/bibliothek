@@ -133,6 +133,11 @@ func TestTitelListe(t *testing.T) {
 					WithArgs([]string{"b1"}).
 					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "standort", "anzahl"}).
 						AddRow("b1", "Lehrerschrank", 2))
+				// Die eigenen Signaturen von Exemplaren (repository.ladeSignaturenDerTitel).
+				m.ExpectQuery("(?s)WITH je_standort AS.*FROM buecher_exemplare e").
+					WithArgs([]string{"b1"}).
+					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "signatur", "gesamt", "verfuegbar", "verliehen", "standorte"}).
+						AddRow("b1", "KS 11 / Fri", 3, 2, 1, []byte(`[{"standort":"Lehrerschrank","anzahl":1}]`)))
 				// Die letzte Ausleihe je Titel (repository.ladeAusleihstandDerTitel).
 				m.ExpectQuery("(?s)SELECT t.id::text,.*letzte_ausleihe").
 					WithArgs([]string{"b1"}).
@@ -144,8 +149,9 @@ func TestTitelListe(t *testing.T) {
 			// nur der Einzel-Read lädt sie, und ein PUT mit null lässt sie unangetastet.
 			// suchwoerter trägt die Wörter, über die die Suche im Browser den Titel findet,
 			// standorte die Standorte der Exemplare für die Spalte der Titel-Verwaltung,
+			// signaturen die eigenen der Exemplare mit ihren Standorten für Suche und Bücherliste,
 			// letzteAusleihe den Tag, nach dem sie ordnet.
-			expectedBody: `[{"id":"b1","isbn":"123","title":"Book 1","author":"Author 1","signatur":"Sig 1","coverUrl":"url","subject":"Math","track":"G","istLernmittel":false,"stock":10,"verfuegbar":5,"gesamt":10,"verliehen":4,"imZulauf":2,"lastCounted":"2023-01-01","sortOrder":0,"medientyp":"Buch","jahrgangVon":5,"jahrgangBis":10,"mehrjahresband":false,"untertitel":"Sub","auflage":"4. Aufl. 2023","listenpreis":null,"verlag":"Ver","erscheinungsjahr":2020,"erweiterteEigenschaften":{},"schlagworte":null,"suchwoerter":["Fantasy","Tierfantasy"],"standorte":[{"standort":"Lehrerschrank","anzahl":2}],"letzteAusleihe":"2024-09-03"}]`,
+			expectedBody: `[{"id":"b1","isbn":"123","title":"Book 1","author":"Author 1","signatur":"Sig 1","coverUrl":"url","subject":"Math","track":"G","istLernmittel":false,"stock":10,"verfuegbar":5,"gesamt":10,"verliehen":4,"imZulauf":2,"lastCounted":"2023-01-01","sortOrder":0,"medientyp":"Buch","jahrgangVon":5,"jahrgangBis":10,"mehrjahresband":false,"untertitel":"Sub","auflage":"4. Aufl. 2023","listenpreis":null,"verlag":"Ver","erscheinungsjahr":2020,"erweiterteEigenschaften":{},"schlagworte":null,"suchwoerter":["Fantasy","Tierfantasy"],"standorte":[{"standort":"Lehrerschrank","anzahl":2}],"signaturen":[{"signatur":"KS 11 / Fri","gesamt":3,"verfuegbar":2,"verliehen":1,"standorte":[{"standort":"Lehrerschrank","anzahl":1}]}],"letzteAusleihe":"2024-09-03"}]`,
 		},
 		{
 			// Ein Kürzel sucht das Wort und seine Langform (repository.titelKuerzel).

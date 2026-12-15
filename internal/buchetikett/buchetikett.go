@@ -29,7 +29,8 @@ type Etikett struct {
 	// AnschaffungsJahr ist das Jahr des Zugangs (zugang_am, sonst erworben_am) und steht als
 	// „Ansch.J. 2016" auf dem Etikett. Leer entfällt die Zeile.
 	AnschaffungsJahr string
-	// Signatur ist buecher_titel.signatur (etwa „LMF-Deutsch 5"). Leer entfällt die Zeile.
+	// Signatur ist die des Exemplars, sonst die seines Titels (etwa „LMF-Deutsch 5"). Leer entfällt
+	// die Zeile.
 	Signatur string
 	// Topf ist der Topf des Exemplars (repository.ExemplarTopfSQL) und entscheidet, welcher
 	// Eigentumsvermerk auf dem Etikett steht (Kopf.vermerkFuer). Er kommt nur vom Server,

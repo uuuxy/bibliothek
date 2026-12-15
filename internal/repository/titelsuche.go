@@ -173,8 +173,9 @@ func sqlTitelTrifft(alias, eingabe string, start int) (string, []any) {
 	return bedingung, args
 }
 
-// sqlTextfelderTreffen liefert die Bedingungen „Titel, Autor, Fach, Signatur oder ein
-// Schlagwort trifft das Suchwort“; vergleich ist sqlEnthaelt oder sqlEnthaeltZahl.
+// sqlTextfelderTreffen liefert die Bedingungen „Titel, Autor, Fach, Signatur, die eigene Signatur
+// eines Exemplars oder ein Schlagwort trifft das Suchwort“; vergleich ist sqlEnthaelt oder
+// sqlEnthaeltZahl.
 // Die vier Felder stehen schon normalisiert in suchtext (Migration 186): suchnorm je Feld und
 // Titel kostete jede Suche rund 40 ms. Ein Suchwort enthält keinen Zeilenumbruch, den Trenner
 // der Felder, und trifft deshalb nie über zwei Felder hinweg.
@@ -182,7 +183,16 @@ func sqlTextfelderTreffen(alias, vergleich string) []string {
 	return []string{
 		alias + ".suchtext " + vergleich,
 		sqlTitelUeberSchlagwort(alias, vergleich),
+		sqlTitelUeberExemplarSignatur(alias, vergleich),
 	}
+}
+
+// sqlTitelUeberExemplarSignatur ist die Bedingung „ein Exemplar des Titels im Haus trägt eine eigene
+// Signatur, die das Suchwort trifft“ (Migration 204). Die Unterabfrage hängt nicht vom Titel ab, und
+// Postgres rechnet sie einmal je Suche.
+func sqlTitelUeberExemplarSignatur(titelAlias, vergleich string) string {
+	return titelAlias + `.id IN (SELECT xs.titel_id FROM buecher_exemplare xs
+		WHERE xs.signatur IS NOT NULL AND NOT xs.ist_ausgesondert AND suchnorm(xs.signatur) ` + vergleich + `)`
 }
 
 // ganzeZahl ist ein Suchwort nur aus Ziffern. Es trifft im Text nur als ganze Zahl: „1“ steht

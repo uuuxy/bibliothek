@@ -159,8 +159,11 @@ function trifftBegriff(b, term, trifftFeld, isbnFormenDesBegriffs, istJahrgang) 
 		return true;
 	if (trifftFeld(b.author) || trifftFeld(b.subject)) return true;
 	if (b.istLernmittel && 'lernmittel'.includes(term)) return true;
-	// Die Signatur ist die Regaladresse (Handbuch).
+	// Die Signatur ist die Regaladresse (Handbuch). Die eigene eines Exemplars findet den Titel auch,
+	// wie die Suche am Server (repository.sqlTitelUeberExemplarSignatur).
 	if (trifftFeld(b.signatur)) return true;
+	if (b.signaturen?.some((/** @type {{ signatur: string }} */ s) => trifftFeld(s.signatur)))
+		return true;
 	// Schlagworte und die Verweise darauf (docs/OFFEN.md 4.20). Welche Wörter einen
 	// Titel finden, entscheidet der Server (repository.ladeSuchwoerterDerTitel) — dieselbe
 	// Regel, nach der die Titel-Verwaltung und das Portal am Server suchen.

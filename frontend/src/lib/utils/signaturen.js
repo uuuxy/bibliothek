@@ -121,6 +121,29 @@ function kuerzelAusTitel(titel) {
 	return kuerzel.charAt(0).toLocaleUpperCase('de') + kuerzel.slice(1);
 }
 
+/**
+ * Unter welchen Signaturen die Exemplare eines Titels stehen, je mit ihrer Zahl, die häufigste
+ * zuerst wie die Standorte (standortZeile). Gezählt werden die Exemplare im Bestand; eines ohne
+ * eigene steht unter der des Titels.
+ *
+ * @param {{ signatur?: string, im_bestand?: boolean }[]} exemplare
+ * @param {string} desTitels
+ * @returns {{ signatur: string, anzahl: number }[]}
+ */
+export function signaturenDerExemplare(exemplare, desTitels) {
+	/** @type {Map<string, number>} */
+	const zahl = new Map();
+	for (const ex of exemplare) {
+		const s = ex.im_bestand ? ex.signatur || desTitels : '';
+		if (s) zahl.set(s, (zahl.get(s) ?? 0) + 1);
+	}
+	return [...zahl]
+		.map(([signatur, anzahl]) => ({ signatur, anzahl }))
+		.sort(
+			(a, b) => b.anzahl - a.anzahl || a.signatur.localeCompare(b.signatur, 'de', { numeric: true })
+		);
+}
+
 /** Je Signatur eine Anfrage in LEBENSDAUER_MS: Wer im Menü auf und ab fährt, zeigt mehrmals auf
  *  dieselbe. Danach fragt das nächste Zeigen neu, sonst fehlte ein neues Cover oder zeigte ein
  *  umgezogener Titel bis zum Neuladen der Seite. */
@@ -131,8 +154,9 @@ const coverJeSignatur = new Map();
 /**
  * Bis zu zwei Titel mit gespeichertem Cover unter einer Signatur, für die Vorschau am
  * Vorschlagsmenü. Dieselbe Abfrage wie die Regalansicht, mit kleiner Grenze und nur Titeln mit
- * Cover. Antwortet der Server nicht, bleibt die Liste leer und wird beim nächsten Zeigen neu
- * erfragt.
+ * Cover. Ein Titel kommt nur einmal, auch wenn Exemplare unter einer zweiten Signatur derselben
+ * Adresse stehen. Antwortet der Server nicht, bleibt die Liste leer und wird beim nächsten Zeigen
+ * neu erfragt.
  *
  * @param {string} signatur
  * @returns {Promise<{ titel_id: string, titel: string, isbn: string, cover_url: string }[]>}
@@ -150,7 +174,9 @@ export function ladeCoverZurSignatur(signatur) {
 		antwort = apiFetch(`/api/signaturen/buecher?${frage}`)
 			.then(async (res) => {
 				if (!res.ok) return vergessen();
-				return (await res.json())?.buecher ?? [];
+				/** @type {{ titel_id: string, titel: string, isbn: string, cover_url: string }[]} */
+				const buecher = (await res.json())?.buecher ?? [];
+				return buecher.filter((b, i) => buecher.findIndex((c) => c.titel_id === b.titel_id) === i);
 			})
 			.catch(vergessen);
 		coverJeSignatur.set(signatur, { seit: Date.now(), antwort });

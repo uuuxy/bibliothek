@@ -117,6 +117,15 @@ describe('ladeCoverZurSignatur', () => {
 		);
 	});
 
+	// Ein Titel kommt zweimal, wenn Exemplare unter einer zweiten Signatur derselben Adresse stehen.
+	it('zeigt einen Titel nur einmal', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ buecher: [titel, titel] }) })
+		);
+
+		await expect(ladeCoverZurSignatur('Pa')).resolves.toEqual([titel]);
+	});
+
 	it('fragt je Signatur nur einmal, auch wenn der Zeiger zurückkehrt', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({ ok: true, json: async () => ({ buecher: [titel] }) })

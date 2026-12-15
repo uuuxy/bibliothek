@@ -85,7 +85,7 @@ func LadeAbgangsbuch(ctx context.Context, q Datenbank, von, bis time.Time) (Abga
 	rows, err := q.Query(ctx, `
 		SELECT datum, barcode, titel, signatur, grund, topf FROM (
 			SELECT e.ausgesondert_am AS datum, e.barcode_id AS barcode, t.titel AS titel,
-			       COALESCE(t.signatur, '') AS signatur, COALESCE(e.aussonderung_grund, '') AS grund,
+			       COALESCE(`+sqlExemplarSignatur("e", "t")+`, '') AS signatur, COALESCE(e.aussonderung_grund, '') AS grund,
 			       `+ExemplarTopfSQL+` AS topf
 			FROM buecher_exemplare e
 			JOIN buecher_titel t ON t.id = e.titel_id

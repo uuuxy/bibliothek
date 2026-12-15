@@ -816,6 +816,10 @@ CREATE TABLE buecher_exemplare (
     -- besonderer Standort.
     standort TEXT
         CONSTRAINT chk_exemplar_standort CHECK (standort IS NULL OR (btrim(standort) <> '' AND char_length(standort) <= 255)),
+    -- Signatur (Migration 204), wenn das Exemplar nicht unter der seines Titels steht. NULL = die des
+    -- Titels; es folgt ihr, wenn sie sich ändert. Gelesen wird über repository.sqlExemplarSignatur.
+    signatur TEXT
+        CONSTRAINT chk_exemplar_signatur CHECK (signatur IS NULL OR (btrim(signatur) <> '' AND char_length(signatur) <= 255)),
     -- Altes LMF-Etikett (Migration 166): Über diese Nummer finden Theke, Nachbuchen,
     -- Medienkatalog, Inventur und Theken-Auskunft das Exemplar wie über barcode_id. NULL = kein
     -- altes LMF-Etikett.
@@ -834,6 +838,8 @@ CREATE INDEX idx_exemplare_bestellstatus ON buecher_exemplare (bestellstatus) WH
 
 CREATE INDEX idx_buecher_exemplare_barcode ON buecher_exemplare (barcode_id);
 CREATE INDEX idx_buecher_exemplare_titel ON buecher_exemplare (titel_id);
+-- Migration 204: die wenigen Exemplare mit eigener Signatur, für die Suche (sqlTitelUeberExemplarSignatur).
+CREATE INDEX idx_exemplar_eigene_signatur ON buecher_exemplare (titel_id) WHERE signatur IS NOT NULL;
 
 CREATE TRIGGER trg_buecher_exemplare_aktualisiert_am
 BEFORE UPDATE ON buecher_exemplare
@@ -2062,7 +2068,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('200_zustaendig_je_konto.sql'),
 ('201_frist_bis_tagesende.sql'),
 ('202_inventur_bezeichnung_ohne_grenze.sql'),
-('203_letzte_ausleihe_geloeschter.sql')
+('203_letzte_ausleihe_geloeschter.sql'),
+('204_signatur_je_exemplar.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

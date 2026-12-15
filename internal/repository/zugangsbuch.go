@@ -71,7 +71,7 @@ func LadeZugangsbuch(ctx context.Context, q Datenbank, von, bis time.Time) (Zuga
 	rows, err := q.Query(ctx, `
 		SELECT datum, barcode, titel, signatur, lieferant, topf FROM (
 			SELECT e.zugang_am AS datum, e.barcode_id AS barcode, t.titel AS titel,
-			       COALESCE(t.signatur, '') AS signatur,
+			       COALESCE(`+sqlExemplarSignatur("e", "t")+`, '') AS signatur,
 			       `+exemplarLieferantSQL+` AS lieferant,
 			       COALESCE(`+exemplarTopfBelegtSQL+`, '') AS topf
 			FROM buecher_exemplare e

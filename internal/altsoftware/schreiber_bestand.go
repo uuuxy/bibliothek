@@ -7,7 +7,6 @@ import (
 	"maps"
 	"time"
 
-	"bibliothek/internal/pkg/lmf"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/uebernahme"
@@ -86,9 +85,9 @@ const sqlExemplarEinfuegen = `
 	INSERT INTO buecher_exemplare
 		(titel_id, barcode_id, erworben_am, einkaufspreis,
 		 erweiterte_eigenschaften, erstellt_am, etikett_gedruckt, eigentum, eigentum_quelle, standort,
-		 ist_ausleihbar, bestellstatus, zustand_notiz)
+		 ist_ausleihbar, bestellstatus, zustand_notiz, signatur)
 	VALUES ($1,$2,$3,$4,$5,$6,$7,NULLIF($8, ''), CASE WHEN $8 = '' THEN NULL ELSE 'altsoftware' END, $9,
-	        $10, NULLIF($11, ''), NULLIF($12, ''))
+	        $10, NULLIF($11, ''), NULLIF($12, ''), $13)
 	RETURNING id`
 
 // schreibeBestand überträgt Titel und Exemplare.
@@ -410,7 +409,9 @@ func (l *bestandslauf) reiheExemplarEin(batch *pgx.Batch, titelID string, e Exem
 		angabe.Eigentum,
 		uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: l.s.prot, QuellID: e.ID,
 			Kennung: e.Exemplarnummer, Feld: "standort", Wert: standort, Max: uebernahme.MaxFreitext}),
-		!zustand.Bestellt && !zustand.Gesperrt, bestellstatus, notizAus(zustand.Notiz, hinweis))
+		!zustand.Bestellt && !zustand.Gesperrt, bestellstatus, notizAus(zustand.Notiz, hinweis),
+		uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: l.s.prot, QuellID: e.ID,
+			Kennung: e.Exemplarnummer, Feld: "signatur", Wert: eigeneSignatur(e, l.ab.Signaturen[e.TitelID]), Max: uebernahme.MaxFreitext}))
 	return nil
 }
 
@@ -433,14 +434,6 @@ func exemplarEigenschaften(e Exemplar, vermerk, hinweis string, zustand exemplar
 	return jsonEigenschaften(werte)
 }
 
-// lernmittelfelder ist, was die Altsoftware-Signatur eines Titels über Lernmittel, Fach
-// und Jahrgang sagt.
-type lernmittelfelder struct {
-	IstLernmittel            bool
-	Fach                     string
-	JahrgangVon, JahrgangBis int
-}
-
 // lernmittel liefert Lernmittel, Fach und Jahrgang eines Titels.
 func (l *bestandslauf) lernmittel(t Titel) (lernmittelfelder, bool) {
 	return l.ab.lernmittelFuer(t.ID)
@@ -455,14 +448,6 @@ func (ab *Altbestand) lernmittelFuer(titelID string) (lernmittelfelder, bool) {
 		lern.IstLernmittel = true
 	}
 	return lern, ausSchlagworten
-}
-
-func lernmittelAusSignatur(signatur string) lernmittelfelder {
-	z, ok := lmf.Zerlege(signatur)
-	if !ok {
-		return lernmittelfelder{}
-	}
-	return lernmittelfelder{IstLernmittel: true, Fach: z.Fach, JahrgangVon: z.JahrgangVon, JahrgangBis: z.JahrgangBis}
 }
 
 // titelfelder sind die auf Spaltenbreite gebrachten Textfelder eines Titels.

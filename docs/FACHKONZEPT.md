@@ -1022,7 +1022,24 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     ISBN-Längen `internal/pkg/isbnutil/normalform_test.go`, `internal/repository/isbn_normalform_pg_test.go`,
     `internal/api/katalog/isbn_eine_laenge_pg_test.go`.
 - **Titel zusammenführen** (entschieden am 22.10.2026): Steht dasselbe Buch zweimal im Katalog, etwa einmal ohne und einmal mit ISBN angelegt, macht die Titelmaske einen Titel daraus (Knopf _Zusammenführen_, Dialog _Mit anderem Titel zusammenführen_; eigenes Recht `merge_books`, denn danach fehlt einer der beiden). Es bleibt der Titel mit ISBN, hat der andere keine, der offene; der Dialog fragt nicht danach (entschieden am 23.10.2026). Regeln in `internal/repository/titel_zusammenfuehren.go`: Der bleibende behält Kennung und Angaben, was ihm fehlt, füllt der andere auf, auch die ISBN (leer heißt unbekannt, außer beim Schulzweig, wo leer „für alle Zweige“ heißt; ist einer ein Lernmittel, ist es der bleibende auch; der Mehrjahresband kommt mit dem Jahrgang). Exemplare samt Ausleihen, Vormerkungen (von zweien desselben Lesers bleibt die fortgeschrittenere, sonst die ältere), Reservierungen, Bestellpositionen, Meldungen, Schlagworte und Klassenzuordnungen wandern; war der andere Titel Auflage eines Buchs, tritt der bleibende an seine Stelle. Hat ein Leser den einen Titel vorgemerkt und ein Exemplar des anderen ausgeliehen, fällt die Vormerkung wie nach einer Ausleihe, und ein Buch, das sie im Abholfach hielt, geht an den Nächsten (`loescheErfuellteVormerkungenUndRueckeNach`). Ein freies Exemplar des einen Titels bedient danach keinen, der auf den anderen wartet: Still zugeteilt hieße die Vormerkung abholbereit, während das Buch im Regal steht, und der Weg ist selten; der Wartende bekommt das nächste zurückgegebene Buch. Das Protokoll hält beide Stände und alle gewanderten Zeilen (`TITEL_ZUSAMMENGEFUEHRT`). Tragen beide eine ISBN, sind es zwei Ausgaben: 409 mit dem Hinweis auf _Andere Auflage zuordnen_. Die Vorschau läuft durch denselben Weg und nimmt ihn zurück; sie nennt den Titel danach mit ISBN und Zahl der Exemplare, und eine verdoppelte Zahl zeigt, dass beide dieselben Bücher trugen. Belegt: `internal/repository/titel_zusammenfuehren_pg_test.go`, `titel_zusammenfuehren_felder_test.go`, `internal/api/katalog/titel_zusammenfuehren_pg_test.go`, `TitelZusammenfuehrenDialog.test.js`, `zusammenfuehrenVorschau.test.js`, `BuchFormular.zusammenfuehren.svelte.test.js`, `frontend/e2e/titel-zusammenfuehren.spec.js`.
-- **Fächer & Signaturen:** Ein Buch trägt ein Fach (`systematik_kategorien`) und eine Signatur, die Aufschrift auf dem Buchrücken. Zur Signatur gehört ein Name (`signatur_namen`): Er kommt aus Altsoftware mit oder entsteht beim Anlegen, auch im Feld am Buch und bei der Bestellung. Welche Signaturen es gibt, sagen die Titel und diese Namen zusammen. Die DNB liefert weder Signatur noch Fach; das Fach schlägt das Programm aus dem Text des Titels vor (`automatischeKategorisierung` in `internal/katalogdienste/fach_und_jahrgang.go`), die Übernahme aus Altsoftware leitet es aus Signatur und Schlagworten ab (siehe unten).
+- **Fächer & Signaturen:** Ein Buch trägt ein Fach (`systematik_kategorien`) und eine Signatur, die Aufschrift auf dem Buchrücken. Zur Signatur gehört ein Name (`signatur_namen`): Er kommt aus Altsoftware mit oder entsteht beim Anlegen, auch im Feld am Buch und bei der Bestellung. Welche Signaturen es gibt, sagen die Titel, die eigenen Signaturen von Exemplaren und diese Namen zusammen. Die DNB liefert weder Signatur noch Fach; das Fach schlägt das Programm aus dem Text des Titels vor (`automatischeKategorisierung` in `internal/katalogdienste/fach_und_jahrgang.go`), die Übernahme aus Altsoftware leitet es aus Signatur und Schlagworten ab (siehe unten).
+- **Signatur am Exemplar:** Ein Exemplar kann unter einer anderen Signatur stehen als sein Titel, etwa
+  fünf von dreißig im Klassensatz-Regal (`buecher_exemplare.signatur`, Migration 204). Ohne eigene trägt
+  es die des Titels und folgt ihr, wenn die Titelmaske sie ändert; eine eigene bleibt dabei stehen. Wo
+  das Programm nach Signatur sucht, sortiert, zählt oder druckt, gilt die des Exemplars
+  (`repository.sqlExemplarSignatur`): Etikett, Theke, Signaturen-Liste und Regalansicht (ein Titel steht
+  unter jeder Signatur, die eines seiner Exemplare trägt, mit den Exemplaren dort), Suche, Inventur nach
+  Signatur, Zugangs- und Abgangsbuch, Bestandsexport und Bücherliste. Geändert wird sie in der Buchakte
+  für die markierten Exemplare (_Signatur ändern_, `PUT /api/exemplare/signatur`, Recht `edit_copies` wie
+  Standort und Eigentum). Das Feld schlägt vor wie das Feld „Signatur“ der Titelmaske; das Kästchen
+  _Signatur des Titels nehmen_ nimmt die eigene weg, eine Eingabe gleich der des Titels ebenso. Alter und
+  neuer Wert stehen im Protokoll. Stehen die Exemplare im Bestand unter mehreren Signaturen, nennt der
+  Kopf der Akte jede mit ihrer Zahl („Pa / Fri: 25 Exemplare · KS 11 / Fri: 5 Exemplare“), unter einer
+  nur sie; die Karte eines Exemplars nennt nur eine eigene. Altsoftware führt die Signatur am Exemplar: Die
+  Übernahme gibt dem Titel die häufigste und jedem Exemplar mit einer anderen diese als eigene.
+  Bedienung: Hilfe, Blatt „Buchakte: Exemplare“. Belegt: `internal/repository/exemplar_signatur_pg_test.go`,
+  `internal/api/katalog/exemplar_signatur_pg_test.go`, `internal/altsoftware/schreiber_pg_test.go`,
+  `ExemplarSignaturDialog.test.js`, `BuchakteKopf.signatur.test.js`, `ExemplarZustand.test.js`.
 - **Standort am Exemplar:** Der Standort sagt, wo ein Exemplar steht, wenn nicht an seinem Platz nach
   der Signatur („Bibliothek, Regal 3B“); er gehört zum Exemplar. Ein neues Exemplar erbt ihn, wenn alle
   Exemplare des Titels im Bestand denselben tragen (`repository.sqlGeerbterStandort`, eine Regel für
@@ -1047,7 +1064,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   geordnet, mit ihrem Namen als Zwischenüberschrift. Gedruckt wird im Browser aus der geladenen
   Katalogliste (`utils/buecherlisteDruck.js`, Gerüst `utils/listenDruck.js` wie Mahnliste und
   Fehlbestand), dieselben Zahlen wie auf den Kacheln. Ein Buch in mehreren Auflagen ist ein Kreuz und
-  eine Zeile; tragen die Auflagen verschiedene Signaturen, steht es an jeder.
+  eine Zeile; tragen die Auflagen oder einzelne Exemplare verschiedene Signaturen, steht es an jeder, mit
+  den Zahlen und Standorten der Exemplare dort (`signaturen` in `GET /api/books`).
   _verliehen_ steht nur, wenn ein Exemplar verliehen ist (`verliehen` in `GET /api/books`): Ein Titel,
   dessen Exemplare gesperrt sind oder im Abholfach liegen, hat ebenso wenig ein freies, und auf seine
   Rückgabe wartet man vergeblich; er heißt _nicht ausleihbar_. Verteilen sich die Exemplare auf mehrere
