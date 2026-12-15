@@ -91,7 +91,7 @@
 				Suche links einen Titel, dann erscheint hier die Vorschau
 			</span>
 		</div>
-	{:else if etikettenStore.bogen.length === 0}
+	{:else if exemplare.length === 0}
 		<div class="grow flex flex-col items-center justify-center text-on-surface-variant py-12">
 			<span>Keine Etiketten gewählt</span>
 			<span class="mt-1 text-xs text-on-surface-variant">

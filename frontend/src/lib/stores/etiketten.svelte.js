@@ -10,7 +10,6 @@ import { erzeugeKlassenBuecher } from './klassenBuecher.svelte.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
 import { exemplarZumScan, nummernDes } from '../components/etiketten/exemplarNummern.js';
-import { druckeBogen } from '../components/etiketten/etikettenDruck.js';
 
 function erzeugeEtikettenStore() {
 	let suche = $state('');
@@ -210,10 +209,7 @@ function erzeugeEtikettenStore() {
 
 	/** Druckt den Bogen. */
 	function drucke() {
-		return druckeBogen(
-			druckeinstellungen.auftrag,
-			bogen.filter((l) => !l.isBlank)
-		);
+		return druckeinstellungen.drucke(bogen.filter((l) => !l.isBlank));
 	}
 
 	return /** @satisfies {object} */ ({

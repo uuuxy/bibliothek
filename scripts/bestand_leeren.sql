@@ -51,7 +51,7 @@ INSERT INTO einordnung VALUES
     ('bestellungen_positionen', 'bleibt außer denen aus Altsoftware'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
     ('klassen_lehrer_mapping', 'bleibt'), ('lmf_plaene', 'bleibt'), ('lmf_termine', 'bleibt'),
     ('lmf_termin_klassen', 'bleibt'), ('lmf_plan_ausgelassen', 'bleibt'), ('lmf_plan_freie_tage', 'bleibt'),
-    ('systematik_kategorien', 'bleibt'), ('schadensersatz_nummern', 'bleibt'),
+    ('systematik_kategorien', 'bleibt'), ('schadensersatz_nummern', 'bleibt'), ('etikettenboegen', 'bleibt'),
     ('ausweisnummern_ausgeschieden', 'bleibt'), ('sitzungen', 'bleibt'), ('revoked_tokens', 'bleibt'),
     ('idempotency_keys', 'bleibt'), ('schema_migrations', 'bleibt');
 

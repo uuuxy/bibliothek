@@ -6,6 +6,7 @@ import {
 import { idStore } from '../../designer/idDesignerStore.svelte.js';
 import { felderProBogen } from '../etiketten/etikettformate.js';
 import { oeffneEtikettenbogen } from '../etiketten/schuelerEtiketten.js';
+import { bogenstand } from '../etiketten/etikettenboegen.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 
 /**
@@ -52,14 +53,20 @@ export function erzeugeAusweisdruck() {
 	// (AusweisStapeldruck) hängt nur im Baum, solange Karten markiert sind.
 	ladeAusweisDesign().then((geladen) => {
 		if (!geladen) meldeDesignNichtGeladen();
+		// Den Stand der Bögen braucht nur, wer Etiketten druckt.
+		else if (idStore.printMode === 'etikett') bogenstand.lade();
 	});
 
 	const etikettModus = $derived(idStore.printMode === 'etikett');
 
-	// Auf welchem Feld eines angebrochenen Klebebogens der Druck anfängt. Nicht im zentral
-	// gespeicherten Design: Wie viele Etiketten schon abgezogen sind, gilt für den Bogen in
-	// der Hand, nicht für die Schule.
-	let startPosition = $state(1);
+	// Auf welchem Feld eines angebrochenen Klebebogens der Druck anfängt. Nicht im Design: Den
+	// Stand des Bogens hält der Server bei jedem Druck fest, gemeinsam mit den Buch-Etiketten
+	// (etikettenboegen.svelte.js). Eine Zahl von Hand gilt bis zum nächsten Druck.
+	let startVonHand = $state(false);
+	let startEingabe = $state(1);
+	const startPosition = $derived(
+		startVonHand ? startEingabe : bogenstand.naechstesFeld(idStore.etikettFormat)
+	);
 	const maxPosition = $derived(felderProBogen(idStore.etikettFormat));
 
 	return /** @satisfies {object} */ ({
@@ -73,7 +80,8 @@ export function erzeugeAusweisdruck() {
 			return startPosition;
 		},
 		set startPosition(wert) {
-			startPosition = wert;
+			startEingabe = wert;
+			startVonHand = true;
 		},
 
 		/** @param {any[]} markierte */
@@ -85,11 +93,13 @@ export function erzeugeAusweisdruck() {
 			if (druckbar.length === 0) return;
 			if (!(await designFuerDruck())) return;
 			if (etikettModus) {
-				await oeffneEtikettenbogen({
+				const offen = await oeffneEtikettenbogen({
 					formatId: idStore.etikettFormat,
 					startPosition,
 					schuelerIds: druckbar.map((s) => s.id)
 				});
+				// Danach steht die Startposition auf dem nächsten freien Feld, das der Server festhielt.
+				if (offen && (await bogenstand.lade())) startVonHand = false;
 				return;
 			}
 			// Während das Design kam, kann die Liste neu geladen sein: Ohne Karte bliebe das Blatt leer.

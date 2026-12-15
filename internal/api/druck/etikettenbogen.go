@@ -1,6 +1,7 @@
 package druck
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -18,7 +19,9 @@ import (
 // etikettenbogenAnfrage ist ein Druckauftrag aus dem Druck-Center: Format, Startposition, Aufdruck
 // und die Etiketten. AlsSignatur druckt statt des Codes die Signatur für den Buchrücken, auf
 // denselben Bögen; MitSignatur setzt hinter das Etikett mit dem Code das Signaturetikett desselben
-// Exemplars. SignaturSchrift ist die Größe der Signatur in Punkt, 0 heißt die Vorgabe.
+// Exemplars. SignaturSchrift ist die Größe der Signatur in Punkt, 0 heißt die Vorgabe. Merken
+// schickt nur der Druck, nicht die Vorschau desselben Bogens: Dann merkt sich der Server das
+// nächste freie Feld.
 type etikettenbogenAnfrage struct {
 	FormatID        string                `json:"formatId"`
 	Startposition   int                   `json:"startPosition"`
@@ -26,6 +29,7 @@ type etikettenbogenAnfrage struct {
 	AlsSignatur     bool                  `json:"alsSignatur"`
 	MitSignatur     bool                  `json:"mitSignatur"`
 	SignaturSchrift float64               `json:"signaturSchrift"`
+	Merken          bool                  `json:"merken"`
 	Etiketten       []buchetikett.Etikett `json:"items"`
 }
 
@@ -43,73 +47,102 @@ func (t *Tueren) Etikettenbogen() http.HandlerFunc {
 		if !tuer.LeseAnfrage(w, r, &req) {
 			return
 		}
-
-		if len(req.Etiketten) == 0 {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Keine Exemplare angegeben", nil)
+		if fehler := pruefeEtikettenbogenAnfrage(&req); fehler != nil {
+			apierrors.AntworteFehler(w, http.StatusBadRequest, fehler)
 			return
 		}
-		if len(req.Etiketten) > MaxBuchEtiketten {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("Höchstens %d Etiketten je Druckauftrag, gewählt sind %d",
-				MaxBuchEtiketten, len(req.Etiketten)), nil)
-			return
-		}
-
-		if req.SignaturSchrift == 0 {
-			req.SignaturSchrift = pdf.SignaturSchriftVorgabe
-		}
-		if req.SignaturSchrift < pdf.SignaturSchriftKleinste || req.SignaturSchrift > pdf.SignaturSchriftGroesste {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("Die Schriftgröße der Signatur liegt zwischen %g und %g pt",
-				pdf.SignaturSchriftKleinste, pdf.SignaturSchriftGroesste), nil)
-			return
-		}
-
-		ctx := r.Context()
-		buchetikett.ErgaenzeServerfelder(ctx, t.DB.Pool, req.Etiketten)
-		if req.AlsSignatur {
-			antworteSignaturEtiketten(w, req)
-			return
-		}
-		kopf := buchetikett.LadeKopf(ctx, t.DB.Pool)
-
-		if req.FormatID == pdf.LernmittelEtikettFormat {
-			antworteLernmittelEtiketten(w, req.Etiketten, kopf)
-			return
-		}
-
-		antworteBuchEtiketten(w, req, kopf)
+		t.verarbeiteEtikettenbogen(r.Context(), w, req)
 	}
 }
 
-// antworteBuchEtiketten setzt die Etiketten auf einen der Bögen aus pdf.etikettFormate. Ein
-// unbekanntes Format druckte sonst still auf den Bogen der Vorgabe, und das fiele erst am
-// verdruckten Bogen auf; dieselbe Prüfung wie bei den Schüler-Etiketten.
-func antworteBuchEtiketten(w http.ResponseWriter, req etikettenbogenAnfrage, kopf buchetikett.Kopf) {
+// pruefeEtikettenbogenAnfrage prüft Menge und Schriftgröße des Auftrags und setzt für eine
+// Schriftgröße 0 die Vorgabe ein.
+func pruefeEtikettenbogenAnfrage(req *etikettenbogenAnfrage) error {
+	if len(req.Etiketten) == 0 {
+		return apierrors.BadRequest("Keine Exemplare angegeben", nil)
+	}
+	if len(req.Etiketten) > MaxBuchEtiketten {
+		return apierrors.BadRequest(fmt.Sprintf("Höchstens %d Etiketten je Druckauftrag, gewählt sind %d",
+			MaxBuchEtiketten, len(req.Etiketten)), nil)
+	}
+	if req.SignaturSchrift == 0 {
+		req.SignaturSchrift = pdf.SignaturSchriftVorgabe
+	}
+	if req.SignaturSchrift < pdf.SignaturSchriftKleinste || req.SignaturSchrift > pdf.SignaturSchriftGroesste {
+		return apierrors.BadRequest(fmt.Sprintf("Die Schriftgröße der Signatur liegt zwischen %g und %g pt",
+			pdf.SignaturSchriftKleinste, pdf.SignaturSchriftGroesste), nil)
+	}
+	return nil
+}
+
+// verarbeiteEtikettenbogen erzeugt den Bogen eines geprüften Auftrags und schickt ihn; der Druck
+// hält vorher fest, wo der nächste auf diesem Bogen beginnt.
+func (t *Tueren) verarbeiteEtikettenbogen(ctx context.Context, w http.ResponseWriter, req etikettenbogenAnfrage) {
+	buchetikett.ErgaenzeServerfelder(ctx, t.DB.Pool, req.Etiketten)
+	if req.FormatID == pdf.LernmittelEtikettFormat && !req.AlsSignatur {
+		antworteLernmittelEtiketten(w, req.Etiketten, buchetikett.LadeKopf(ctx, t.DB.Pool))
+		return
+	}
+	// Ein unbekanntes Format druckte sonst still auf den Bogen der Vorgabe, und das fiele erst am
+	// verdruckten Bogen auf; dieselbe Prüfung wie bei den Schüler-Etiketten.
 	if fehler := pruefeBogenParameter(req.FormatID, &req.Startposition); fehler != nil {
 		apierrors.AntworteFehler(w, http.StatusBadRequest, fehler)
 		return
 	}
-	etiketten := buchetikett.PDFEtiketten(req.Etiketten, kopf)
+
 	var bogen *gofpdf.Fpdf
-	if req.MitSignatur {
-		signaturen, ok := signaturEtiketten(w, req.Etiketten)
-		if !ok {
-			return
-		}
-		bogen = pdf.ErzeugeBuchEtikettenMitSignatur(req.FormatID, req.Startposition, req.AlsQR, req.SignaturSchrift, etiketten, signaturen)
+	dateiname := "etiketten_custom.pdf"
+	if req.AlsSignatur {
+		bogen, dateiname = baueSignaturBogen(w, req), "etiketten_signatur.pdf"
 	} else {
-		var err error
-		bogen, err = pdf.ErzeugeBuchEtiketten(req.FormatID, req.Startposition, req.AlsQR, etiketten)
-		if err != nil {
-			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("fehler bei der pdf generierung: %w", err))
-			return
-		}
+		bogen = baueBuchBogen(w, req, buchetikett.LadeKopf(ctx, t.DB.Pool))
 	}
-
-	tuer.SetzeDateiKopf(w, tuer.ContentTypePDF, tuer.Zeigen, "etiketten_custom.pdf")
-
+	if bogen == nil {
+		return
+	}
+	if req.Merken {
+		t.schreibeBogenstand(ctx, req.FormatID, req.Startposition, req.belegteFelder(), req.gedruckteSchrift())
+	}
+	tuer.SetzeDateiKopf(w, tuer.ContentTypePDF, tuer.Zeigen, dateiname)
 	if err := bogen.Output(w); err != nil {
 		slog.Error("Fehler beim Senden des PDFs", "fehler", err)
 	}
+}
+
+// belegteFelder zählt die Felder, die der Auftrag auf dem Bogen belegt: mit der Signatur hinter dem
+// Code zwei je Exemplar.
+func (req etikettenbogenAnfrage) belegteFelder() int {
+	if req.MitSignatur && !req.AlsSignatur {
+		return 2 * len(req.Etiketten)
+	}
+	return len(req.Etiketten)
+}
+
+// gedruckteSchrift ist die Schriftgröße der Signatur, wenn der Auftrag eine druckt, sonst 0.
+func (req etikettenbogenAnfrage) gedruckteSchrift() float64 {
+	if req.AlsSignatur || req.MitSignatur {
+		return req.SignaturSchrift
+	}
+	return 0
+}
+
+// baueBuchBogen setzt die Etiketten auf einen der Bögen aus pdf.etikettFormate, mit MitSignatur je
+// Exemplar das Signaturetikett dahinter. Bei nil ist die Fehlerantwort geschrieben.
+func baueBuchBogen(w http.ResponseWriter, req etikettenbogenAnfrage, kopf buchetikett.Kopf) *gofpdf.Fpdf {
+	etiketten := buchetikett.PDFEtiketten(req.Etiketten, kopf)
+	if req.MitSignatur {
+		signaturen, ok := signaturEtiketten(w, req.Etiketten)
+		if !ok {
+			return nil
+		}
+		return pdf.ErzeugeBuchEtikettenMitSignatur(req.FormatID, req.Startposition, req.AlsQR, req.SignaturSchrift, etiketten, signaturen)
+	}
+	bogen, err := pdf.ErzeugeBuchEtiketten(req.FormatID, req.Startposition, req.AlsQR, etiketten)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("fehler bei der pdf generierung: %w", err))
+		return nil
+	}
+	return bogen
 }
 
 // antworteLernmittelEtiketten liefert das große Lernmittel-Etikett mit demselben Erzeuger wie die
@@ -124,23 +157,14 @@ func antworteLernmittelEtiketten(w http.ResponseWriter, etiketten []buchetikett.
 	tuer.AntworteDatei(w, tuer.ContentTypePDF, tuer.Zeigen, "etiketten_gross.pdf", daten)
 }
 
-// antworteSignaturEtiketten liefert die Signaturetiketten für den Buchrücken auf dem Bogen des
-// Auftrags.
-func antworteSignaturEtiketten(w http.ResponseWriter, req etikettenbogenAnfrage) {
-	if fehler := pruefeBogenParameter(req.FormatID, &req.Startposition); fehler != nil {
-		apierrors.AntworteFehler(w, http.StatusBadRequest, fehler)
-		return
-	}
+// baueSignaturBogen setzt die Signaturetiketten für den Buchrücken auf den Bogen des Auftrags. Bei
+// nil ist die Fehlerantwort geschrieben.
+func baueSignaturBogen(w http.ResponseWriter, req etikettenbogenAnfrage) *gofpdf.Fpdf {
 	signaturen, ok := signaturEtiketten(w, req.Etiketten)
 	if !ok {
-		return
+		return nil
 	}
-
-	bogen := pdf.ErzeugeSignaturEtiketten(req.FormatID, req.Startposition, req.SignaturSchrift, signaturen)
-	tuer.SetzeDateiKopf(w, tuer.ContentTypePDF, tuer.Zeigen, "etiketten_signatur.pdf")
-	if err := bogen.Output(w); err != nil {
-		slog.Error("Fehler beim Senden des PDFs", "fehler", err)
-	}
+	return pdf.ErzeugeSignaturEtiketten(req.FormatID, req.Startposition, req.SignaturSchrift, signaturen)
 }
 
 // signaturEtiketten liefert je Etikett sein Signaturetikett. Die Signatur kommt vom Exemplar oder

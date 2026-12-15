@@ -443,6 +443,11 @@ var checkBedingungenBestand = []string{
 	// das nur Werte vorhandener Zeilen übernimmt und die Menge bei der Grenze einer Position kappt.
 	// Scheitert eine Bedingung doch, antwortet die Tür mit 500, und das Zusammenführen bricht ab.
 	"chk_warenkorb_menge", "chk_warenkorb_preis", "chk_warenkorb_preis_vorschlag", "chk_warenkorb_mittel",
+	// Migration 207: der angefangene Etikettenbogen je Format. Frage 12: Es schreibt nur der Druck
+	// (druck.schreibeBogenstand), mit einem Format, das pruefeBogenParameter kennt, einem Feld ab 1
+	// (naechstesFeld) und einer Schriftgröße, die die Tür auf 8 bis 48 pt begrenzt; 0 wird NULL.
+	// Scheitert eine Bedingung doch, steht es im Log, und das PDF geht trotzdem hinaus.
+	"chk_etikettenboegen_format", "chk_etikettenboegen_feld", "chk_etikettenboegen_schrift",
 }
 
 // Trigger ändern Daten, ohne dass eine Zeile Go-Code davon weiß. Hier stehen drei Sorten:

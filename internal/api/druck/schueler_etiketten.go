@@ -61,6 +61,10 @@ func (t *Tueren) SchuelerEtiketten(leserAbfragen *repository.LeserAbfragen) http
 			return
 		}
 
+		// Ohne Vorschau ist jeder Auftrag ein Druck, außer dem Muster des Ausweis-Designers.
+		if !req.Muster {
+			t.schreibeBogenstand(r.Context(), req.FormatID, req.Startposition, len(etiketten), 0)
+		}
 		tuer.SetzeDateiKopf(w, tuer.ContentTypePDF, tuer.Zeigen, "schueler_etiketten.pdf")
 		if err := bogen.Output(w); err != nil {
 			slog.Error("Fehler beim Senden des Etikettenbogens", "fehler", err)

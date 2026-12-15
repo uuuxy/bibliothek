@@ -2,6 +2,7 @@
 	import Icon from '../ui/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { etikettenStore } from '../../stores/etiketten.svelte.js';
+	import { bogenstand } from './etikettenboegen.svelte.js';
 	import EtikettEinstellungen from './EtikettEinstellungen.svelte';
 	import EtikettVorschau from './EtikettVorschau.svelte';
 	import Button from '../ui/Button.svelte';
@@ -9,6 +10,7 @@
 
 	onMount(() => {
 		etikettenStore.ladeKlassen();
+		bogenstand.lade();
 	});
 
 	// Ein zweiter Klick vor der Antwort schickte den Bogen noch einmal und öffnete ihn in einem

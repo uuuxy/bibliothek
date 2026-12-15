@@ -68,9 +68,12 @@ describe('erzeugeAusweisdruck: lädt das zentrale Design selbst', () => {
 			/** @type {any} */ ({ ok: true, json: async () => ({ printMode: 'etikett' }) })
 		);
 
+		// Gezählt wird nur das Design; im Etikettenmodus kommt der Stand der Bögen dazu.
+		const designAbrufe = () =>
+			vi.mocked(apiFetch).mock.calls.filter(([adresse]) => adresse === '/api/ausweis-layout');
 		erzeugeAusweisdruck();
 		await stillhalten();
-		expect(apiFetch).toHaveBeenCalledTimes(1);
+		expect(designAbrufe()).toHaveLength(1);
 
 		// Zweiter Bildschirm derselben Sitzung — z. B. Schülerdatei erneut geöffnet,
 		// nachdem der Designer inzwischen auf 'card' zurückgestellt hat (nur im Store).
@@ -78,7 +81,7 @@ describe('erzeugeAusweisdruck: lädt das zentrale Design selbst', () => {
 		const druck = erzeugeAusweisdruck();
 		await stillhalten();
 
-		expect(apiFetch).toHaveBeenCalledTimes(1);
+		expect(designAbrufe()).toHaveLength(1);
 		expect(druck.etikettModus).toBe(false); // der Store gilt, nicht der alte Serverstand
 	});
 });

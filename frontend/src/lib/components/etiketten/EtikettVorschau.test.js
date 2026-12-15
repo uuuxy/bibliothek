@@ -85,6 +85,8 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 				alsSignatur: false,
 				mitSignatur: false,
 				signaturSchrift: 14,
+				// Die Vorschau ist kein Druck: Der Server hält kein nächstes freies Feld fest.
+				merken: false,
 				items: [
 					{ BarcodeID: 'B-1000', Titel: 'Titel', Autor: 'Autorin' },
 					{ BarcodeID: 'B-1001', Titel: 'Titel', Autor: 'Autorin' }
@@ -204,5 +206,16 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 
 		await screen.findByAltText('Erster Bogen, wie er gedruckt wird');
 		expect(screen.queryByText(/^Bogen 1 von/)).toBeNull();
+	});
+
+	// Die übersprungenen Felder eines angefangenen Bogens sind keine Etiketten.
+	it('sagt „Keine Etiketten gewählt“ auch auf einem angefangenen Bogen', async () => {
+		server(0);
+		druckeinstellungen.startFeld = 8;
+		const screen = render(EtikettVorschau);
+		await waehleTitelMit(0);
+
+		expect(await screen.findByText('Keine Etiketten gewählt')).toBeTruthy();
+		expect(auftraege()).toHaveLength(0);
 	});
 });

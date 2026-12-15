@@ -841,6 +841,7 @@ Vollständig: `schema.sql` und [invarianten.md](invarianten.md).
 | `schadensfaelle`, `schadensersatz_bescheide`, `schadensersatz_nummern` | Schaden, Forderung, Bescheid                |
 | `bestellungen_verlauf`, `bestellungen_positionen`, `lieferanten` | Bestellwesen mit Topf                           |
 | `warenkorb`                    | Der Warenkorb der Bücherei, eine Zeile je Titel; eine Bestellung nimmt ihre Titel in ihrer Transaktion heraus (`repository/warenkorb.go`) |
+| `etikettenboegen`              | Je Bogenformat das Feld, auf dem der nächste Druck beginnt, und die zuletzt gedruckte Schriftgröße der Signatur; nur der Druck schreibt (`repository/etikettenboegen.go`) |
 | `idempotency_keys`             | Schlüssel → gespeicherte Antwort, 24 h                                            |
 | `audit_logs`                   | Protokoll; Nur-Anhängen als Konvention, DSGVO-Tilgung als Ausnahme                |
 | `revoked_tokens`, `sitzungen`  | Gesperrte Token; eine Zeile je Anmeldung mit Sperre und Prüfwert des Passworts     |

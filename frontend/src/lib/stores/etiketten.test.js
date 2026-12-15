@@ -12,6 +12,7 @@ vi.mock('../apiFetch.js', async (importOriginal) => ({
 import { apiFetch } from '../apiFetch.js';
 import { etikettenStore } from './etiketten.svelte.js';
 import { druckeinstellungen } from './etikettenDruckeinstellungen.svelte.js';
+import { bogenstand } from '../components/etiketten/etikettenboegen.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 import { serverAntwort } from '../serverAntwort.js';
 import { druckWarteschlange, leereDruckwarteschlange } from './druckWarteschlange.svelte.js';
@@ -61,15 +62,28 @@ describe('etikettenStore: vorhandene Exemplare abwählen', () => {
 			/** @type {any} */ ({ ok: true, blob: async () => new Blob(['%PDF']) })
 		);
 		apiFetchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true }));
+		apiFetchMock.mockResolvedValueOnce(
+			/** @type {any} */ ({
+				ok: true,
+				json: async () => ({ [druckeinstellungen.formatId]: { naechstesFeld: 3 } })
+			})
+		);
 		await etikettenStore.drucke();
 
-		const [druck, vermerk] = apiFetchMock.mock.calls.slice(-2);
+		const [druck, vermerk, stand] = apiFetchMock.mock.calls.slice(-3);
 		expect(druck[0]).toBe('/api/print/labels');
-		expect(
-			JSON.parse(String(druck[1]?.body)).items.map((/** @type {any} */ i) => i.BarcodeID)
-		).toEqual(['B-2', 'B-3']);
+		const auftrag = JSON.parse(String(druck[1]?.body));
+		expect(auftrag.items.map((/** @type {any} */ i) => i.BarcodeID)).toEqual(['B-2', 'B-3']);
 		expect(vermerk[0]).toBe('/api/exemplare/etiketten-gedruckt');
 		expect(JSON.parse(String(vermerk[1]?.body)).barcode_ids).toEqual(['B-2', 'B-3']);
+		// Nur der Druck lässt den Server das nächste freie Feld festhalten; danach steht es im Feld.
+		expect(auftrag.merken).toBe(true);
+		expect(stand[0]).toBe('/api/print/etikettenboegen');
+		expect(druckeinstellungen.startFeld).toBe(3);
+		// Der Stand gilt im ganzen Programm; die folgenden Tests beginnen wieder auf einem neuen Bogen.
+		apiFetchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true, json: async () => ({}) }));
+		await bogenstand.lade();
+		expect(druckeinstellungen.startFeld).toBe(1);
 		vi.unstubAllGlobals();
 	});
 });

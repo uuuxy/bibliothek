@@ -90,10 +90,11 @@ async function vermerkeGedruckt(gedruckt) {
 
 /**
  * Der Auftrag an den Server für das PDF des Bogens. Die Vorschau schickt denselben Auftrag, damit
- * sie das Blatt zeigt, das gedruckt wird.
- * @param {DruckBogen} bogen @param {DruckEtikett[]} etiketten
+ * sie das Blatt zeigt, das gedruckt wird; merken schickt nur der Druck, dann hält der Server das
+ * nächste freie Feld des Bogens fest.
+ * @param {DruckBogen} bogen @param {DruckEtikett[]} etiketten @param {boolean} [merken]
  */
-export function sendeBogen(bogen, etiketten) {
+export function sendeBogen(bogen, etiketten, merken = false) {
 	return apiFetch('/api/print/labels', {
 		method: 'POST',
 		headers: JSON_KOPF,
@@ -104,6 +105,7 @@ export function sendeBogen(bogen, etiketten) {
 			alsSignatur: bogen.alsSignatur,
 			mitSignatur: bogen.mitSignatur,
 			signaturSchrift: bogen.signaturSchrift,
+			merken,
 			items: etiketten.map((l) => ({ BarcodeID: l.barcode_id, Titel: l.titel, Autor: l.autor }))
 		})
 	});
@@ -113,11 +115,12 @@ export function sendeBogen(bogen, etiketten) {
  * Druckt die Etiketten als Bogen im PDF und bucht den Druck gegen.
  * @param {DruckBogen} bogen
  * @param {DruckEtikett[]} etiketten
+ * @returns {Promise<boolean>} true, wenn das PDF offen ist
  */
 export async function druckeBogen(bogen, etiketten) {
-	if (etiketten.length === 0) return;
+	if (etiketten.length === 0) return false;
 	try {
-		const res = await zeigePdf(() => sendeBogen(bogen, etiketten));
+		const res = await zeigePdf(() => sendeBogen(bogen, etiketten, true));
 		if (!res) {
 			// Ohne offenes PDF ist nichts gedruckt; die Etiketten bleiben auf der Liste.
 			snackbars.addToast(PDF_BLOCKIERT, 'warning');
@@ -125,6 +128,7 @@ export async function druckeBogen(bogen, etiketten) {
 			// Das Signaturetikett allein ersetzt das Etikett mit dem Strichcode nicht; das Exemplar
 			// bleibt unter „Fehlende Etiketten", bis sein Strichcode gedruckt ist.
 			if (!bogen.alsSignatur) await vermerkeGedruckt(etiketten);
+			return true;
 		} else {
 			console.error('Fehler beim Erstellen des PDFs');
 			snackbars.addToast(await leseApiFehler(res, 'Fehler beim Erstellen des PDFs'), 'error');
@@ -133,4 +137,5 @@ export async function druckeBogen(bogen, etiketten) {
 		console.error('Netzwerkfehler beim Drucken', err);
 		snackbars.addToast('Fehler beim Senden der Daten', 'error');
 	}
+	return false;
 }
