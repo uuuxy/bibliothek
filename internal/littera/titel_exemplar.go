@@ -332,13 +332,12 @@ func leseVerlage(r io.Reader) (map[string]string, error) {
 // signaturJeTitel verdichtet die Exemplar-Signaturen auf eine je Titel.
 //
 // Nötig, weil Littera die Signatur am Exemplar führt, diese Anwendung sie aber am Titel
-// (buecher_titel.signatur). Im Altbestand tragen rund 1 % der Titel uneinheitliche
-// Exemplar-Signaturen.
+// (buecher_titel.signatur) und nur, wo eines anders steht, am Exemplar. Im Altbestand tragen rund
+// 1 % der Titel uneinheitliche Exemplar-Signaturen.
 //
-// Für diese Fälle gewinnt der häufigste Wert, und der Titel wird in `abweichend`
-// zurückgegeben. Nicht „der erste gewinnt", weil das von der Zeilenreihenfolge des Exports
-// abhinge. Die Liste ist da, damit die Abweichungen im Protokoll stehen, statt still zu
-// verschwinden.
+// Für diese Fälle gewinnt am Titel der häufigste Wert; die Exemplare mit einem anderen tragen ihren
+// als eigenen (eigeneSignatur). Nicht „der erste gewinnt", weil das von der Zeilenreihenfolge des
+// Exports abhinge. Der Titel wird in `abweichend` zurückgegeben, damit der Bericht ihn nennt.
 func signaturJeTitel(exemplare []Exemplar) (signaturen map[string]string, abweichend []string) {
 	haeufigkeit := map[string]map[string]int{}
 	for _, e := range exemplare {
@@ -367,4 +366,13 @@ func signaturJeTitel(exemplare []Exemplar) (signaturen map[string]string, abweic
 		signaturen[titelID] = beste
 	}
 	return signaturen, abweichend
+}
+
+// eigeneSignatur ist die Signatur eines Exemplars, wenn sein Titel eine andere bekam (signaturJeTitel),
+// sonst leer: Dann trägt es die des Titels und folgt ihr.
+func eigeneSignatur(e Exemplar, desTitels string) string {
+	if e.Signatur == desTitels {
+		return ""
+	}
+	return e.Signatur
 }

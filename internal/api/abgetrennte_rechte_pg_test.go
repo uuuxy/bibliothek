@@ -118,6 +118,7 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodPost, "/api/exemplare/etiketten-zuruecksetzen", "edit_books", "edit_copies", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/exemplare/eigentum", "edit_books", "edit_copies", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/exemplare/standort", "edit_books", "edit_copies", http.StatusBadRequest, ""},
+		{http.MethodPut, "/api/exemplare/signatur", "edit_books", "edit_copies", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/buecher/exemplare/" + keineKennung + "/barcode", "edit_books", "edit_copies", http.StatusBadRequest, ""},
 		{http.MethodPut, "/api/buecher/exemplare/" + keineKennung + "/status", "edit_books", "edit_copies", http.StatusNotFound, ""},
 		{http.MethodGet, "/api/barcode/next", "edit_books", "edit_copies", http.StatusOK, ""},

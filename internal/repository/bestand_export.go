@@ -31,7 +31,7 @@ func (a *TitelAbfragen) LadeTitelFuerCSVExport(ctx context.Context, kopf func() 
 			coalesce(t.subject, ''),
 			coalesce(e.barcode_id, ''),
 			coalesce(e.zustand_notiz, ''),
-			coalesce(t.signatur, ''),
+			coalesce(` + sqlExemplarSignatur("e", "t") + `, ''),
 			coalesce(sw.woerter, ''),
 			CASE WHEN e.id IS NULL THEN '' ELSE ` + ExemplarTopfSQL + ` END,
 			coalesce(e.standort, ''),

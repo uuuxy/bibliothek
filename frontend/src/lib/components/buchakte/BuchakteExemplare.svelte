@@ -11,13 +11,8 @@
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import ExemplarKarte from './ExemplarKarte.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
-	import ExemplarEigentumDialog from './ExemplarEigentumDialog.svelte';
-	import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
-	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
-	import Button from '../ui/Button.svelte';
-	import Ladekreis from '../ui/Ladekreis.svelte';
+	import ExemplarAuswahlLeiste from './ExemplarAuswahlLeiste.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
-	import Icon from '../ui/Icon.svelte';
 	import { anzahlText } from '../../utils/format.js';
 
 	/** @type {{ exemplare: any[], titel: any, ladeAlles: (id: string) => void }} */
@@ -32,13 +27,10 @@
 	// DELETE, und nach dem Erfolg des ersten stand „Exemplar nicht gefunden oder schon ausgebucht".
 	const loescht = new SvelteSet();
 	const markierteLoeschen = $derived(markiert.every((id) => loescht.has(id)));
-	// Barcode, Status, Standort, Eigentum: edit_copies. Auswählen darf auch, wer nur löschen darf.
+	// Barcode, Status, Signatur, Standort, Eigentum: edit_copies. Auswählen darf auch, wer nur löschen darf.
 	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_copies'));
 	// Löschen hängt am Server an delete_copies (routen_katalog.go).
 	const darfLoeschen = $derived(hatRecht(authStore.currentUser, 'delete_copies'));
-	// Eigentum und Standort markierter Exemplare: je ein eigener Dialog.
-	let eigentumOffen = $state(false);
-	let standortOffen = $state(false);
 	// Das Etikett entsteht im Druck-Center, im Reiter „Buch-Etiketten". Wer ihn
 	// nicht öffnen darf, bekäme statt des Bogens einen anderen Reiter.
 	const darfEtikett = $derived(
@@ -71,7 +63,7 @@
 		if (titel?.id) ladeAlles(titel.id);
 	}
 
-	/** Nach dem Ändern von Eigentum oder Standort: neu laden (die Werte kommen vom Server) und Markierung weg. */
+	/** Nach dem Ändern von Signatur, Standort oder Eigentum: neu laden (die Werte kommen vom Server) und Markierung weg. */
 	async function nachAenderung() {
 		gewaehlteExemplare.clear();
 		if (titel?.id) await ladeAlles(titel.id);
@@ -154,47 +146,17 @@
 			/>
 		{/each}
 	</div>
-	<!-- M3 Selection/Toolbars: die gemeinsame schwebende Leiste unter der Liste, wie auf der
-	     Pflegeseite der Schlagworte. -->
-	{#if markiert.length > 0 && (darfBearbeiten || darfLoeschen)}
-		<AuswahlLeiste
-			satz="{markiert.length} ausgewählt"
-			beschriftung="Aktionen für die ausgewählten Exemplare"
-			onleeren={() => gewaehlteExemplare.clear()}
-		>
-			{#if markiert.length < exemplare.length}
-				<Button variant="ghost" onclick={alleAuswaehlen}>Alle auswählen</Button>
-			{/if}
-			<!-- M3 Toolbars: „Avoid emphasizing more than one action at a time" — Gewicht trägt
-			     „Löschen“ auf der roten Fläche; beide Änderungen öffnen erst einen Dialog und stehen
-			     umrandet wie in der Auswahl der Bestandstabelle. Beide Türen verlangen edit_copies. -->
-			{#if darfBearbeiten}
-				<Button variant="secondary" onclick={() => (standortOffen = true)}>Standort ändern</Button>
-				<Button variant="secondary" onclick={() => (eigentumOffen = true)}>Eigentum ändern</Button>
-			{/if}
-			{#if darfLoeschen}
-				<Button variant="danger" onclick={loescheGewaehlte} disabled={markierteLoeschen}>
-					{#if markierteLoeschen}
-						<Ladekreis size="sm" farbe="aktuell" />
-					{:else}
-						<Icon name="delete" />
-					{/if}
-					Löschen
-				</Button>
-			{/if}
-		</AuswahlLeiste>
-	{/if}
 {/if}
 
-<ExemplarEigentumDialog
-	open={eigentumOffen}
-	exemplarIds={markiert}
-	onclose={() => (eigentumOffen = false)}
-	onGeaendert={nachAenderung}
-/>
-<ExemplarStandortDialog
-	open={standortOffen}
-	exemplarIds={markiert}
-	onclose={() => (standortOffen = false)}
+<ExemplarAuswahlLeiste
+	{markiert}
+	alleMarkiert={markiert.length === exemplare.length}
+	{titel}
+	{darfBearbeiten}
+	{darfLoeschen}
+	loeschtAlle={markierteLoeschen}
+	onalle={alleAuswaehlen}
+	onleeren={() => gewaehlteExemplare.clear()}
+	onloeschen={loescheGewaehlte}
 	onGeaendert={nachAenderung}
 />

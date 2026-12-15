@@ -29,9 +29,11 @@ func (s InventurBereich) dimensionen(start int) ([]string, []any) {
 	var args []any
 	platz := start
 	if s.Signatur != nil {
-		bedingung := signaturPraefixBedingung("t.signatur", platz)
+		// Die Signatur des Exemplars: Fünf von dreißig im Klassensatz-Regal zählen dort, nicht am Platz des Titels.
+		signatur := sqlExemplarSignatur("e", "t")
+		bedingung := signaturPraefixBedingung(signatur, platz)
 		if s.Genau {
-			bedingung = sqlSignaturRegaladresse("t.signatur") + " = btrim($" + strconv.Itoa(platz) + ")"
+			bedingung = sqlSignaturRegaladresse(signatur) + " = btrim($" + strconv.Itoa(platz) + ")"
 		}
 		bedingungen = append(bedingungen, bedingung)
 		args = append(args, *s.Signatur)

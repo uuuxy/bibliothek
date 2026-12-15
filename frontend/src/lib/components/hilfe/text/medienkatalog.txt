@@ -27,7 +27,7 @@
 - Liste drucken: Druckt, wer das Buch hat.
 * „Überfällig“ steht an Büchern, deren Frist vorbei ist. „ohne Frist“ heißt Dauerleihe.
 ## Buchakte: Exemplare | Buchakte › Exemplare | view_books
-~ einzelnes Buch, Barcode, Etikett, Zustand, Standort, Eigentum
+~ einzelnes Buch, Barcode, Etikett, Zustand, Signatur, Standort, Eigentum
 > Jede Zeile ist ein einzelnes Buch im Regal, mit Nummer, Stand, Eigentum und Ersatzwert.
 @ karte exemplarliste
 - Etikett im Druck-Center drucken: Legt das Etikett dieses Exemplars zum Drucken bereit. {edit_copies}
@@ -36,12 +36,14 @@
 - Status ändern: Verfügbar, Gesperrt oder Verloren, mit Notiz und Wertverlust. {edit_copies}
 - Exemplar löschen: Löscht dieses eine Buch, mit Grund. {delete_copies}
 - Alle auswählen: In der Leiste unten. Setzt das Kästchen an jedem Exemplar. {edit_copies|delete_copies}
-- Standort ändern: Die Leiste unten erscheint mit dem ersten Kästchen. Für die gewählten Exemplare. „Standort entfernen“ löscht ihn. {edit_copies}
+- Signatur ändern: Die Leiste unten erscheint mit dem ersten Kästchen. Für die gewählten Exemplare, wenn sie unter einer anderen Signatur stehen als der Titel. „Signatur des Titels nehmen“ gibt ihnen wieder seine. {edit_copies}
+- Standort ändern: Für die gewählten Exemplare. „Standort entfernen“ löscht ihn. {edit_copies}
 - Eigentum ändern: Land, Schulträger oder Vorgabe, mit Grund. {edit_copies}
 - Löschen: Löscht die gewählten Exemplare. {delete_copies}
 = Status: Verfügbar, Gesperrt (defekt oder reserviert) oder Verloren.
 = Notiz: Was mit dem Buch ist, zum Beispiel „Einband lose“.
 = Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
+= Signatur: Nur wenn das Buch eine eigene trägt, etwa im Klassensatz-Regal. Sonst gilt die des Titels.
 = Standort: Nur wenn das Buch nicht an seinem Platz nach der Signatur steht.
 = Eigentum: Wem das Buch gehört, Land oder Schulträger. „Vorgabe aus Bestellung oder Titel“ heißt, das Programm entscheidet. Danach richten sich Etikett, Zugangsbuch, Abgangsbuch und Schadensersatz.
 = Grund der Änderung: Steht im Protokoll.

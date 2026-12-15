@@ -103,7 +103,7 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	// Recht. Buch-Etiketten zeichnet der Server selbst (POST /api/print/labels).
 	mux.Handle("GET /api/barcode", s.verlangeRecht("view_students")(s.druck().BarcodeBild()))
 
-	// Signaturen, abgeleitet aus buecher_titel.signatur, dazu ihre Namen. Die Liste trägt keine
+	// Signaturen, abgeleitet aus den Signaturen der Titel und Exemplare, dazu ihre Namen. Die Liste trägt keine
 	// Schülerdaten, und gewählt wird die Signatur mit verschiedenen Rechten: in der Buchmaske und
 	// unter „Systematik & Schlagworte“ (edit_systematik), bei der Bestellung (create_orders) und beim
 	// Start einer Inventur (manage_inventory). Hinge sie an einem davon, blieben die anderen leer.

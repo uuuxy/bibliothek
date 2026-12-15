@@ -24,7 +24,7 @@ type EtikettDaten struct {
 // der Vorlage der Schule als „Ansch.J." unter dem Titel.
 func LadeEtikettDatenDerBestellung(ctx context.Context, db Datenbank, bestellungID string) ([]EtikettDaten, error) {
 	rows, err := db.Query(ctx, `
-		SELECT e.barcode_id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''), coalesce(t.signatur, ''),
+		SELECT e.barcode_id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''), coalesce(`+sqlExemplarSignatur("e", "t")+`, ''),
 		       to_char(COALESCE(e.zugang_am, e.erworben_am), 'YYYY'),
 		       `+ExemplarTopfSQL+`
 		FROM buecher_exemplare e
@@ -71,7 +71,7 @@ type EtikettServerfelder struct {
 // ohne Zugangsdatum; to_char liefert damit immer vier Ziffern und nie NULL.
 func LadeEtikettServerfelderZuBarcodes(ctx context.Context, db Datenbank, barcodes []string) (map[string]EtikettServerfelder, error) {
 	rows, err := db.Query(ctx, `
-		SELECT e.barcode_id, to_char(COALESCE(e.zugang_am, e.erworben_am), 'YYYY'), coalesce(t.signatur, ''),
+		SELECT e.barcode_id, to_char(COALESCE(e.zugang_am, e.erworben_am), 'YYYY'), coalesce(`+sqlExemplarSignatur("e", "t")+`, ''),
 		       `+ExemplarTopfSQL+`
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON e.titel_id = t.id

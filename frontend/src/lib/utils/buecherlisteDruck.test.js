@@ -145,6 +145,52 @@ describe('baueBuecherlisteDruckHtml', () => {
 		expect(meta).toContain('| 2 Bücher |');
 	});
 
+	// Eigene Signaturen von Exemplaren (GET /api/books, `signaturen`): Das Buch steht auch dort, mit
+	// den Zahlen und Standorten der Exemplare darunter; an der des Titels bleibt der Rest.
+	it('nennt das Buch an jeder Signatur, unter der Exemplare stehen', () => {
+		const { zeilen, meta } = blatt([
+			[
+				buch({
+					title: 'Andorra',
+					gesamt: 5,
+					verfuegbar: 3,
+					verliehen: 1,
+					standorte: [{ standort: 'Lehrerschrank', anzahl: 3 }],
+					signaturen: [
+						{
+							signatur: 'Eng 3 / Nac',
+							gesamt: 2,
+							verfuegbar: 0,
+							verliehen: 1,
+							standorte: [{ standort: 'Lehrerschrank', anzahl: 2 }]
+						}
+					]
+				})
+			]
+		]);
+		expect(zeilen).toEqual([
+			['Eng 3 · Englische Lektüre'],
+			['Eng 3 / Nac', 'Andorra', 'Nachname, Vorname', 'Lehrerschrank', 'verliehen'],
+			['Kri · Krimi'],
+			[
+				'Kri / Nac',
+				'Andorra',
+				'Nachname, Vorname',
+				'Nach Signatur: 2\u00a0Exemplare · Lehrerschrank: 1\u00a0Exemplar',
+				'da'
+			]
+		]);
+		expect(meta).toContain('| 1 Buch |');
+	});
+
+	it('lässt die Signatur des Titels weg, wenn alle Exemplare unter einer eigenen stehen', () => {
+		const signaturen = [{ signatur: 'Eng 3 / Nac', gesamt: 2, verfuegbar: 2, verliehen: 0 }];
+		expect(blatt([[buch({ gesamt: 2, verfuegbar: 2, signaturen })]]).zeilen).toEqual([
+			['Eng 3 · Englische Lektüre'],
+			['Eng 3 / Nac', 'Titel', 'Nachname, Vorname', '', 'da']
+		]);
+	});
+
 	it.each([
 		['Bücherliste', []],
 		['Bücherliste „Klima“', ['Klima']],

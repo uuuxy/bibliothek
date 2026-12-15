@@ -13,23 +13,30 @@ type SignaturGruppe struct {
 	Exemplare int
 }
 
-// LadeSignaturGruppen liefert die Regaladressen mit Namen und Umfang: die der Titel und die
-// angelegten, die noch kein Titel trägt. Gezählt wird der Bestand, also weder ausgesonderte noch
-// bestellte Exemplare (SQLExemplarImBestand).
+// LadeSignaturGruppen liefert die Regaladressen mit Namen und Umfang: die der Titel, die eigenen der
+// Exemplare und die angelegten, die noch kein Buch trägt. Ein Titel zählt unter seiner Signatur und
+// unter jeder, die eines seiner Exemplare trägt; ein Exemplar unter seiner (sqlExemplarSignatur).
+// Gezählt wird der Bestand, also weder ausgesonderte noch bestellte Exemplare (SQLExemplarImBestand).
 func LadeSignaturGruppen(ctx context.Context, db Datenbank) ([]SignaturGruppe, error) {
-	regal := sqlSignaturRegaladresse("t.signatur")
 	rows, err := db.Query(ctx, `
-			WITH am_titel AS (
-				SELECT `+regal+` AS signatur,
-				       count(DISTINCT t.id) AS titel,
-				       count(e.id) FILTER (WHERE `+SQLExemplarImBestand+`) AS exemplare
+			WITH stellen AS (
+				SELECT t.id AS titel_id, NULL::uuid AS exemplar_id, false AS im_bestand,
+				       `+sqlSignaturRegaladresse("t.signatur")+` AS signatur
 				FROM buecher_titel t
-				LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
-				WHERE COALESCE(btrim(t.signatur), '') <> ''
-				GROUP BY `+regal+`
+				UNION ALL
+				SELECT e.titel_id, e.id, (`+SQLExemplarImBestand+`),
+				       `+sqlSignaturRegaladresse(sqlExemplarSignatur("e", "t"))+`
+				FROM buecher_exemplare e
+				JOIN buecher_titel t ON t.id = e.titel_id
+			), am_buch AS (
+				SELECT signatur, count(DISTINCT titel_id) AS titel,
+				       count(exemplar_id) FILTER (WHERE im_bestand) AS exemplare
+				FROM stellen
+				WHERE signatur <> ''
+				GROUP BY signatur
 			)
 			SELECT signatur, COALESCE(n.name, ''), COALESCE(a.titel, 0), COALESCE(a.exemplare, 0)
-			FROM am_titel a FULL JOIN signatur_namen n USING (signatur)
+			FROM am_buch a FULL JOIN signatur_namen n USING (signatur)
 			ORDER BY signatur COLLATE deutsch
 		`)
 	if err != nil {
@@ -63,12 +70,24 @@ type SignaturTitel struct {
 
 // LadeTitelUnterSignatur liefert die Titel mit dieser Regaladresse, in der Reihenfolge, in der sie
 // stehen, und höchstens limit Zeilen. Eine kürzere Adresse nimmt die längeren nicht mit: „Eng“ und
-// „Eng 3“ sind zwei Signaturen, die nur gleich anfangen. nurMitCover lässt Titel ohne gespeichertes
-// Cover weg: Die Vorschau am Vorschlagsmenü will zwei Bilder, und ein Drittel der Titel hat keins.
+// „Eng 3“ sind zwei Signaturen, die nur gleich anfangen. Ein Titel steht hier mit seiner Signatur und
+// mit jeder eigenen seiner Exemplare, die zur Adresse gehört, je mit den Exemplaren darunter
+// (sqlExemplarSignatur). nurMitCover lässt Titel ohne gespeichertes Cover weg: Die Vorschau am
+// Vorschlagsmenü will zwei Bilder, und ein Drittel der Titel hat keins.
 func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, limit int, nurMitCover bool) ([]SignaturTitel, error) {
 	rows, err := db.Query(ctx, fmt.Sprintf(`
+			WITH stellen AS (
+				SELECT t.id AS titel_id, btrim(t.signatur) AS signatur, NULL::uuid AS exemplar_id
+				FROM buecher_titel t
+				WHERE %[2]s = btrim($1)
+				UNION ALL
+				SELECT e.titel_id, btrim(%[4]s), e.id
+				FROM buecher_exemplare e
+				JOIN buecher_titel t ON t.id = e.titel_id
+				WHERE %[5]s = btrim($1)
+			)
 			SELECT t.id::text,
-			       btrim(t.signatur),
+			       s.signatur,
 			       t.titel,
 			       COALESCE(t.autor, ''),
 			       COALESCE(t.isbn, ''),
@@ -79,14 +98,15 @@ func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, 
 			             AND EXISTS (SELECT 1 FROM ausleihen a
 			                         WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)
 			       ) AS verliehen
-			FROM buecher_titel t
-			LEFT JOIN buecher_exemplare e ON e.titel_id = t.id
-			WHERE %[2]s = btrim($1)
-			  AND (NOT $3 OR %[3]s)
-			GROUP BY t.id, t.signatur, t.titel, t.autor, t.isbn, t.cover_url
-			ORDER BY btrim(t.signatur) COLLATE deutsch, t.titel COLLATE deutsch, t.id
+			FROM stellen s
+			JOIN buecher_titel t ON t.id = s.titel_id
+			LEFT JOIN buecher_exemplare e ON e.id = s.exemplar_id
+			WHERE (NOT $3 OR %[3]s)
+			GROUP BY t.id, s.signatur, t.titel, t.autor, t.isbn, t.cover_url
+			ORDER BY s.signatur COLLATE deutsch, t.titel COLLATE deutsch, t.id
 			LIMIT $2
-		`, SQLExemplarImBestand, sqlSignaturRegaladresse("t.signatur"), sqlHatCover("t.cover_url")), signatur, limit, nurMitCover)
+		`, SQLExemplarImBestand, sqlSignaturRegaladresse("t.signatur"), sqlHatCover("t.cover_url"),
+		sqlExemplarSignatur("e", "t"), sqlSignaturRegaladresse(sqlExemplarSignatur("e", "t"))), signatur, limit, nurMitCover)
 	if err != nil {
 		return nil, err
 	}

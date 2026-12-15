@@ -143,6 +143,22 @@ func spaltenDa(zeilen []map[string]string, namen ...string) error {
 	return nil
 }
 
+// lernmittelfelder ist, was die Littera-Signatur eines Titels über Lernmittel, Fach
+// und Jahrgang sagt.
+type lernmittelfelder struct {
+	IstLernmittel            bool
+	Fach                     string
+	JahrgangVon, JahrgangBis int
+}
+
+func lernmittelAusSignatur(signatur string) lernmittelfelder {
+	z, ok := lmf.Zerlege(signatur)
+	if !ok {
+		return lernmittelfelder{}
+	}
+	return lernmittelfelder{IstLernmittel: true, Fach: z.Fach, JahrgangVon: z.JahrgangVon, JahrgangBis: z.JahrgangBis}
+}
+
 // lernmittelUndFach liest Lernmittel, Fach und Jahrgang aus der Signatur und nimmt das Fach aus
 // den Schlagworten, wo die Signatur keins nennt, und auch dort nur, wenn sie genau ein Fach nennen:
 // lieber leer als falsch (lmf.FachAusSchlagworten).

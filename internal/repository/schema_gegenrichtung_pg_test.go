@@ -296,6 +296,14 @@ var checkBedingungenBestand = []string{
 	// eines nicht leeren Werts zu; jeder Schreiber trimmt selbst. NULL heißt „steht nach der
 	// Signatur" und ist der Normalfall.
 	"chk_exemplar_standort",
+	// Migration 204: Eine eigene Signatur ist nicht leer und höchstens 255 Zeichen lang, wie die des
+	// Titels. Die Littera-Übernahme (sqlExemplarEinfuegen) schreibt für „wie der Titel" NULL und
+	// kürzt auf 255 Zeichen mit Vermerk im Protokoll (internal/littera, TestEigeneSignaturKommtMit).
+	// Die Buchakte (SetzeExemplarSignatur) kürzt den Rand, schreibt für „die des Titels" NULL und
+	// weist einen längeren Wert mit 400 ab (internal/api/katalog/exemplar_signatur_pg_test.go).
+	// Migration 204 trimmt und kürzt selbst (exemplar_signatur_pg_test.go). Gegenfrage: NULL heißt
+	// „trägt die Signatur des Titels" und ist der Normalfall; gelesen wird über sqlExemplarSignatur.
+	"chk_exemplar_signatur",
 	// Migration 166: Ein altes Etikett in lmf_barcode ist eine LMF-Nummer. Geschrieben wird die
 	// Spalte von den Migrationen 167 und 168; beide schreiben die Vorsilbe groß, wie der Scanner sie
 	// liefert. Die Leser (FindeExemplar,

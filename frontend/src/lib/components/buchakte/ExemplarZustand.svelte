@@ -17,14 +17,15 @@
      Darunter das Eigentum (4.24, Stufe 3, ExemplarEigentum): Es hängt am Ersatzwert —
      wem das Buch gehört, entscheidet, nach welcher Regel er gerechnet wird.
 
-     Zuoberst der Standort (5.53), wenn das Exemplar nicht nach der Signatur steht. Geändert
-     wird er wie das Eigentum über die Markierung („Standort ändern"). -->
+     Zuoberst die eigene Signatur und der Standort (5.53), wenn das Exemplar nicht nach der
+     Signatur des Titels steht. Geändert werden beide wie das Eigentum über die Markierung
+     („Signatur ändern“, „Standort ändern"). -->
 <script>
 	import { formatEuro } from '../../utils/format.js';
 	import { ersatzwertBekannt } from './exemplarErsatzwert.js';
 	import ExemplarEigentum from './ExemplarEigentum.svelte';
 
-	/** @type {{ ex: { standort?: string, zustand_notiz?: string, zustand_abwertung_prozent?: number, ersatzwert?: number, ersatzwert_herleitung?: string, ersatzwert_bekannt?: boolean, eigentum?: string, eigentum_herkunft?: string, littera_eigentumsvermerk?: string } }} */
+	/** @type {{ ex: { signatur?: string, standort?: string, zustand_notiz?: string, zustand_abwertung_prozent?: number, ersatzwert?: number, ersatzwert_herleitung?: string, ersatzwert_bekannt?: boolean, eigentum?: string, eigentum_herkunft?: string, littera_eigentumsvermerk?: string } }} */
 	let { ex } = $props();
 
 	const notiz = $derived(ex.zustand_notiz || '');
@@ -32,6 +33,13 @@
 	const zeigeWert = $derived(ersatzwertBekannt(ex));
 </script>
 
+<!-- Nur eine eigene: Die des Titels steht im Kopf der Akte. -->
+{#if ex.signatur}
+	<p class="text-xs text-on-surface-variant">
+		<span class="text-body-small-emphasized">Signatur:</span>
+		<span class="font-mono text-on-surface text-body-small-emphasized">{ex.signatur}</span>
+	</p>
+{/if}
 {#if ex.standort}
 	<p class="text-xs text-on-surface-variant">
 		<span class="text-body-small-emphasized">Standort:</span>

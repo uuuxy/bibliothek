@@ -192,7 +192,9 @@ Zwei Folgerungen:
    meldet den Titel als abweichend, statt still den ersten zu nehmen.
 
 **Jedes Exemplar behält seine eigene Signatur:** Sie steht in `erweiterte_eigenschaften` unter
-`littera_signatur`, auch wo der Titel die häufigste bekommen hat.
+`littera_signatur`, auch wo der Titel die häufigste bekommen hat. Ein Exemplar mit einer anderen als
+der häufigsten trägt sie außerdem als eigene in `buecher_exemplare.signatur` (Migration 204,
+`eigeneSignatur`); dort gilt sie für Etikett, Suche, Inventur und Listen.
 
 **Was am Titel ankommt:** beide Teile, die Aufschrift des Buchrückens („LMF Deu 7 / Bie").
 Nach der Übernahme stehen an den Titeln viele verschiedene Aufschriften mit wenigen Regaladressen;

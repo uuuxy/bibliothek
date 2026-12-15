@@ -405,9 +405,9 @@ func TestNeueNummerStehtInFehlendeEtiketten(t *testing.T) {
 	})
 }
 
-// TestSignaturLandetAmTitel: buecher_titel.signatur ist die einzige
-// Quelle des Bereichs einer Inventur, und der schneidet als Präfix am Leerzeichen. Steht dort
-// nichts, findet keine Inventur ihr Regal.
+// TestSignaturLandetAmTitel: buecher_titel.signatur ist die Signatur, der die Exemplare ohne eigene
+// folgen, und damit die Quelle des Bereichs einer Inventur, und der schneidet als Präfix am
+// Leerzeichen. Steht dort nichts, findet keine Inventur ihr Regal.
 func TestSignaturLandetAmTitel(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -431,6 +431,43 @@ func TestSignaturLandetAmTitel(t *testing.T) {
 		`SELECT count(*) FROM buecher_titel WHERE signatur = $1 OR signatur LIKE $1 || ' %'`,
 		"LMF Deu 7"); n != 1 {
 		t.Errorf("der Präfix-Scope 'LMF Deu 7' muss den Titel treffen, gefunden: %d", n)
+	}
+}
+
+// TestEigeneSignaturKommtMit: Littera führt die Signatur am Exemplar. Der Titel bekommt die
+// häufigste (signaturJeTitel), ein Exemplar mit einer anderen trägt sie als eigene, die übrigen
+// folgen dem Titel. Eine überlange wird gekürzt, mit Vermerk im Protokoll.
+func TestEigeneSignaturKommtMit(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, protokoll := testSchreiber(t, pool, nil)
+	ctx := context.Background()
+
+	lang := strings.Repeat("Ü", 300)
+	ab := bestand(titel("1", "Andorra", ""))
+	ab.Exemplare = nil
+	for _, e := range [][2]string{{"101", "Pa / Fri"}, {"102", "Pa / Fri"}, {"103", "KS 11 / Fri"}, {"104", lang}} {
+		ab.Exemplare = append(ab.Exemplare, Exemplar{ID: "E" + e[0], Exemplarnummer: e[0],
+			Bibliotheksnummer: testBibliothek, TitelID: "1", Zugangsdatum: "05/03/07", Signatur: e[1]})
+	}
+	ab.Signaturen, _ = signaturJeTitel(ab.Exemplare)
+
+	bericht, err := s.schreibeBestand(ctx, ab)
+	if err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
+	}
+	for nummer, want := range map[string]string{"101": "", "102": "", "103": "KS 11 / Fri", "104": strings.Repeat("Ü", 255)} {
+		var got string
+		if err := pool.QueryRow(ctx, `SELECT coalesce(signatur, '') FROM buecher_exemplare WHERE id = $1`,
+			bericht.ExemplarIDs["E"+nummer]).Scan(&got); err != nil {
+			t.Fatalf("Exemplar %s: %v", nummer, err)
+		}
+		if got != want {
+			t.Errorf("Exemplar %s: eigene Signatur %q, erwartet %q", nummer, got, want)
+		}
+	}
+	if log := protokoll(); !strings.Contains(log, "signatur war 300 Zeichen lang") {
+		t.Errorf("die Kürzung fehlt im Protokoll:\n%s", log)
 	}
 }
 

@@ -41,7 +41,7 @@ func loescheExemplareMitBuchzeile(ctx context.Context, q Datenbank, nach exempla
 			INSERT INTO geloeschte_exemplare
 				(exemplar_id, barcode, titel, signatur, zugang_am, lieferant, topf_belegt, topf, abgang_am, grund,
 				 einkaufspreis, ist_lernmittel)
-			SELECT e.id, e.barcode_id, t.titel, COALESCE(t.signatur, ''), e.zugang_am,
+			SELECT e.id, e.barcode_id, t.titel, COALESCE(`+sqlExemplarSignatur("e", "t")+`, ''), e.zugang_am,
 			       `+exemplarLieferantSQL+`, `+exemplarTopfBelegtSQL+`, `+ExemplarTopfSQL+`,
 			       CASE WHEN e.ist_ausgesondert THEN e.ausgesondert_am ELSE now() END,
 			       CASE WHEN e.ist_ausgesondert THEN e.aussonderung_grund ELSE $2 END,
