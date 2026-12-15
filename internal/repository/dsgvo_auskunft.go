@@ -125,14 +125,18 @@ type DSGVOAusleiheZeile struct {
 	RueckgabeFrist time.Time
 	RueckgabeAm    *time.Time
 	IstHandapparat bool
+	GesuchtSeit    *time.Time
+	GesuchtGrund   *string
 }
 
-// LadeDSGVOAusleihen liest die Ausleihen des Lesers, die jüngste zuerst.
+// LadeDSGVOAusleihen liest die Ausleihen des Lesers, die jüngste zuerst. Die Notiz einer Suche
+// steht hier, weil ihr Protokolleintrag mit seiner eigenen Frist früher fallen kann als sie.
 func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAusleiheZeile, error) {
 	return sammle(ctx, q, `
 		SELECT COALESCE(t.titel, g.modellname, 'Unbekannt') AS gegenstand,
 		       COALESCE(e.barcode_id, g.barcode_id, '') AS barcode,
-		       a.ausgeliehen_am, a.rueckgabe_frist, a.rueckgabe_am, a.ist_handapparat
+		       a.ausgeliehen_am, a.rueckgabe_frist, a.rueckgabe_am, a.ist_handapparat,
+		       a.gesucht_seit, a.gesucht_grund
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON e.id = a.exemplar_id
 		LEFT JOIN buecher_titel t ON t.id = e.titel_id
@@ -140,7 +144,8 @@ func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAus
 		WHERE a.schueler_id = $1
 		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, a.id`, func(r pgx.Rows) (DSGVOAusleiheZeile, error) {
 		var a DSGVOAusleiheZeile
-		return a, r.Scan(&a.Gegenstand, &a.Barcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.RueckgabeAm, &a.IstHandapparat)
+		return a, r.Scan(&a.Gegenstand, &a.Barcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.RueckgabeAm, &a.IstHandapparat,
+			&a.GesuchtSeit, &a.GesuchtGrund)
 	}, id)
 }
 

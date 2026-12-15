@@ -148,6 +148,13 @@ var spurTilgungen = []SpurTilgung{
 			  AND (beschreibung <> '' OR stornierungsgrund IS NOT NULL)`,
 	},
 	{
+		// Die Notiz einer Suche (Migration 205) kann vom Kind oder seiner Familie erzählen; sie fällt
+		// hier wie beim Löschen und mit der Frist der Lesehistorie. Eine offene Ausleihe braucht sie noch.
+		Beschreibung: "ausleihen: Notiz einer Suche",
+		sql: `UPDATE ausleihen SET gesucht_grund = NULL
+			WHERE schueler_id = ANY($1::uuid[]) AND rueckgabe_am IS NOT NULL AND gesucht_grund IS NOT NULL`,
+	},
+	{
 		// Vormerkungen: Die Notiz kann die Person nennen, und die Vormerkung eines gelöschten
 		// oder anonymisierten Lesers hat keine Aufgabe mehr. Beim endgültigen Löschen räumt sie
 		// auch der Fremdschlüssel (CASCADE); sie steht trotzdem hier, damit der nächtliche

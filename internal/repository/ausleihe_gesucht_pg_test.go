@@ -229,8 +229,8 @@ func TestMeldeGesucht_ZweiteMeldungUndAblehnungen(t *testing.T) {
 }
 
 // Die Notiz kann vom Kind erzählen. Sie steht an der Ausleihe und im Protokoll, das wie Ausleihe
-// und Rückgabe am Exemplar hängt, und geht auf beiden Wegen mit dem Leser: beim Löschen und
-// mit der Frist der Lesehistorie.
+// und Rückgabe am Exemplar hängt, und geht auf allen Wegen mit dem Leser: beim Löschen, bei der
+// Anonymisierung und mit der Frist der Lesehistorie.
 func TestMeldeGesucht_NotizGehtMitDemLeser(t *testing.T) {
 	pool := pgTestPool(t)
 	ctx := context.Background()
@@ -292,5 +292,46 @@ func TestMeldeGesucht_NotizGehtMitDemLeser(t *testing.T) {
 	}
 	if notiz, eintrag := spur(ausleihe2, exemplar2); notiz || eintrag != "exemplar_id" {
 		t.Errorf("nach der Frist der Lesehistorie: Notiz an der Ausleihe %v, Eintrag %q; erwartet keine Notiz und nur das Exemplar", notiz, eintrag)
+	}
+
+	// Die Anonymisierung (Abgang aus der LUSD, Lauf der Nacht) fährt die Liste der Spuren: Die Notiz
+	// der zurückgegebenen Ausleihe fällt, die einer offenen bleibt.
+	anonym, ausleihe3, exemplar3 := melde("GES-6")
+	offen := testdaten.LegeAusleiheMitFristAn(t, pool, anonym, "Noch gesucht", time.Now())
+	if _, err := MeldeGesucht(ctx, pool, offen, bearbeiter, "sagt, sie habe es abgegeben"); err != nil {
+		t.Fatal(err)
+	}
+	if err := TilgeSchuelerSpuren(ctx, pool, anonym, "Anonymisierung"); err != nil {
+		t.Fatalf("TilgeSchuelerSpuren: %v", err)
+	}
+	if notiz, eintrag := spur(ausleihe3, exemplar3); notiz || eintrag != "exemplar_id" {
+		t.Errorf("nach der Anonymisierung: Notiz an der Ausleihe %v, Eintrag %q; erwartet keine Notiz und nur das Exemplar", notiz, eintrag)
+	}
+	var offenMitNotiz bool
+	if err := pool.QueryRow(ctx, `SELECT gesucht_grund IS NOT NULL FROM ausleihen WHERE id = $1`, offen).Scan(&offenMitNotiz); err != nil {
+		t.Fatal(err)
+	}
+	if !offenMitNotiz {
+		t.Error("die offene Ausleihe hat ihre Notiz bei der Anonymisierung verloren")
+	}
+}
+
+// Die Auskunft nach Art. 15 nennt die Suche an der Ausleihe: Der Protokolleintrag fällt mit seiner
+// eigenen Frist und kann vor der Notiz verschwinden.
+func TestMeldeGesucht_AuskunftNenntDieSuche(t *testing.T) {
+	pool := pgTestPool(t)
+	ctx := context.Background()
+	schueler := legeSchuelerAn(t, pool, "GES-7", "Gina", "7a")
+	ausleihe := testdaten.LegeAusleiheMitFristAn(t, pool, schueler, "Gesuchtes Buch", time.Now())
+	if _, err := MeldeGesucht(ctx, pool, ausleihe, legeBearbeiterAn(t, pool), "sagt, sie habe es abgegeben"); err != nil {
+		t.Fatal(err)
+	}
+	zeilen, err := LadeDSGVOAusleihen(ctx, pool, schueler)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(zeilen) != 1 || zeilen[0].GesuchtSeit == nil || zeilen[0].GesuchtGrund == nil ||
+		*zeilen[0].GesuchtGrund != "sagt, sie habe es abgegeben" {
+		t.Fatalf("LadeDSGVOAusleihen = %+v, erwartet die eine Ausleihe mit Tag und Notiz der Suche", zeilen)
 	}
 }

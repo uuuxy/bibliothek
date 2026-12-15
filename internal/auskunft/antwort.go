@@ -75,6 +75,8 @@ type Ausleihe struct {
 	RueckgabeFrist time.Time  `json:"rueckgabe_frist"`
 	RueckgabeAm    *time.Time `json:"rueckgabe_am"`
 	IstHandapparat bool       `json:"ist_handapparat"`
+	GesuchtSeit    *time.Time `json:"gesucht_seit"`
+	GesuchtGrund   *string    `json:"gesucht_grund"`
 }
 
 // Schadensfall ist ein gemeldeter Schadens- oder Verlustfall des Lesers.

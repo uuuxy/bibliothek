@@ -78,8 +78,8 @@ func TestDSGVOAuskunftPDF_Erfolg(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"aktualisiert_am"}).AddRow(fotoZeit))
 	mock.ExpectQuery(`FROM ausleihen a`).
 		WithArgs(dsgvoTestID).
-		WillReturnRows(pgxmock.NewRows([]string{"gegenstand", "barcode", "ausgeliehen_am", "rueckgabe_frist", "rueckgabe_am", "ist_handapparat"}).
-			AddRow("Mathe 7", "B-100", time.Now(), time.Now().Add(14*24*time.Hour), (*time.Time)(nil), false))
+		WillReturnRows(pgxmock.NewRows([]string{"gegenstand", "barcode", "ausgeliehen_am", "rueckgabe_frist", "rueckgabe_am", "ist_handapparat", "gesucht_seit", "gesucht_grund"}).
+			AddRow("Mathe 7", "B-100", time.Now(), time.Now().Add(14*24*time.Hour), (*time.Time)(nil), false, (*time.Time)(nil), (*string)(nil)))
 	mock.ExpectQuery(`FROM schadensfaelle`).
 		WithArgs(dsgvoTestID).
 		WillReturnRows(pgxmock.NewRows([]string{"beschreibung", "betrag", "ist_bezahlt", "erstellt_am", "storniert_am", "stornierungsgrund"}).
