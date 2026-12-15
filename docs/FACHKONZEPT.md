@@ -638,6 +638,10 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Statt des Codes druckt „Aufdruck: Signatur für den Buchrücken“ die Signatur auf denselben
   Bögen (`alsSignatur`), wie in Littera: jede Zeile mittig in ihrer Hälfte des Etiketts, damit sie
   beim Umkleben auf dem Rücken liegt. Dieser Druck nimmt kein Exemplar von _Fehlende Etiketten_.
+  „Strichcode und Signatur“ (`mitSignatur`) legt je Exemplar das Code-Etikett und im Feld dahinter
+  die Signatur auf den Bogen; ein Titel ohne Signatur sperrt den Auftrag. Die Schriftgröße der
+  Signatur wählt, wer druckt (`signaturSchrift`, 8 bis 48 pt, vorgegeben 14 pt); sie sinkt, wenn
+  eine Zeile nicht in ihre Hälfte des Etiketts oder in seine Breite passt.
 - **Fehlende Etiketten:** die Exemplare, deren Etikett noch nicht gedruckt ist
   (`etikett_gedruckt = false`, §13); ihre Zahl steht am Menüpunkt und am Reiter.
 - **Das große Lernmittel-Etikett** mit Ausleihtabelle entsteht mit der Bestellung, als

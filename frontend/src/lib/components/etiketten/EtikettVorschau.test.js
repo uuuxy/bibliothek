@@ -18,6 +18,7 @@ import { apiFetch } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
 import { ersteSeiteAlsBild } from './pdfSeite.js';
 import { etikettenStore } from '../../stores/etiketten.svelte.js';
+import { druckeinstellungen } from '../../stores/etikettenDruckeinstellungen.svelte.js';
 import EtikettVorschau from './EtikettVorschau.svelte';
 
 const PDF = new Uint8Array([37, 80, 68, 70]).buffer;
@@ -54,16 +55,17 @@ beforeEach(() => {
 	vi.mocked(ersteSeiteAlsBild).mockResolvedValue(new Blob(['png']));
 	URL.createObjectURL = vi.fn(() => 'blob:vorschau');
 	URL.revokeObjectURL = vi.fn();
-	etikettenStore.formatId = 'zweckform_l4760';
-	etikettenStore.aufdruck = 'code39';
-	etikettenStore.startFeld = 1;
+	stelleEinstellungenZurueck();
 });
 
-afterEach(() => {
-	etikettenStore.formatId = 'zweckform_l4760';
-	etikettenStore.aufdruck = 'code39';
-	etikettenStore.startFeld = 1;
-});
+afterEach(stelleEinstellungenZurueck);
+
+function stelleEinstellungenZurueck() {
+	druckeinstellungen.formatId = 'zweckform_l4760';
+	druckeinstellungen.aufdruck = 'code39';
+	druckeinstellungen.startFeld = 1;
+	druckeinstellungen.signaturSchrift = 14;
+}
 
 // Die Vorschau ist das Druck-PDF des Servers: derselbe Auftrag wie beim Drucken, nur für den
 // ersten Bogen. Eine eigene Zeichnung im Browser fehlten Schulname, Jahr und Vermerk.
@@ -81,6 +83,8 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 				startPosition: 1,
 				isQR: false,
 				alsSignatur: false,
+				mitSignatur: false,
+				signaturSchrift: 14,
 				items: [
 					{ BarcodeID: 'B-1000', Titel: 'Titel', Autor: 'Autorin' },
 					{ BarcodeID: 'B-1001', Titel: 'Titel', Autor: 'Autorin' }
@@ -94,9 +98,9 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 		server(60);
 		const screen = render(EtikettVorschau);
 		await waehleTitelMit(60);
-		etikettenStore.formatId = 'standard_52';
-		etikettenStore.aufdruck = 'qr';
-		etikettenStore.startFeld = 3;
+		druckeinstellungen.formatId = 'standard_52';
+		druckeinstellungen.aufdruck = 'qr';
+		druckeinstellungen.startFeld = 3;
 		flushSync();
 
 		await screen.findByAltText('Erster Bogen, wie er gedruckt wird');
@@ -116,8 +120,8 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 		server(5);
 		const screen = render(EtikettVorschau);
 		await waehleTitelMit(5);
-		etikettenStore.formatId = 'herma_4610';
-		etikettenStore.aufdruck = 'signatur';
+		druckeinstellungen.formatId = 'herma_4610';
+		druckeinstellungen.aufdruck = 'signatur';
 		flushSync();
 
 		await screen.findByAltText('Erster Bogen, wie er gedruckt wird');
@@ -129,13 +133,32 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 		]);
 	});
 
+	// Im kombinierten Druck belegt ein Exemplar zwei Felder: Auf den ersten Bogen (40 Felder ab
+	// Feld 37) kommen nur noch zwei Exemplare, das zweite Paar reicht auf den zweiten Bogen.
+	it('schickt Code und Signatur mit der Schriftgröße und zählt zwei Felder je Exemplar', async () => {
+		server(5);
+		const screen = render(EtikettVorschau);
+		await waehleTitelMit(5);
+		druckeinstellungen.formatId = 'herma_4610';
+		druckeinstellungen.aufdruck = 'qr+signatur';
+		druckeinstellungen.signaturSchrift = 18;
+		druckeinstellungen.startFeld = 37;
+		flushSync();
+
+		await screen.findByAltText('Erster Bogen, wie er gedruckt wird');
+		const auftrag = auftraege().at(-1);
+		expect(auftrag).toMatchObject({ isQR: true, alsSignatur: false, mitSignatur: true });
+		expect([auftrag.signaturSchrift, auftrag.items.length]).toEqual([18, 2]);
+		expect(screen.getByText('Bogen 1 von 2 · 10 Etiketten')).toBeTruthy();
+	});
+
 	// Das Eingabefeld nimmt auch eine Zahl hinter dem letzten Feld an. Ohne Grenze blieb der erste
 	// Bogen im Browser leer, und der Server setzte die Etiketten an eine andere Stelle.
 	it('setzt eine Startposition hinter dem letzten Feld auf das letzte Feld', async () => {
 		server(5);
 		const screen = render(EtikettVorschau);
 		await waehleTitelMit(5);
-		etikettenStore.startFeld = 30;
+		druckeinstellungen.startFeld = 30;
 		flushSync();
 
 		await screen.findByAltText('Erster Bogen, wie er gedruckt wird');
@@ -148,7 +171,7 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 		const screen = render(EtikettVorschau);
 		await waehleTitelMit(5);
 		for (const feld of [2, 3, 4]) {
-			etikettenStore.startFeld = feld;
+			druckeinstellungen.startFeld = feld;
 			flushSync();
 		}
 

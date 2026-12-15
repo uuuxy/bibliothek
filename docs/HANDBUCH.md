@@ -120,9 +120,13 @@ _Ausleihe (Theke)_.
 
 - Das **Signatur-Etikett** für den Buchrücken ist ein Aufdruck, kein eigenes Format: Unter
   _Aufdruck_ „Signatur für den Buchrücken“ wählen, dazu den Bogen wie für die Barcodes. Regaladresse
-  und Kürzel stehen in normaler Schrift (14 pt) mittig, jede Zeile in ihrer Hälfte des Etiketts, damit
-  sie beim Umkleben auf dem Rücken liegen. Es nimmt kein Exemplar von _Fehlende Etiketten_. Das
-  große Lernmittel-Etikett trägt eine Ausleihtabelle.
+  und Kürzel stehen mittig, jede Zeile in ihrer Hälfte des Etiketts, damit sie beim Umkleben auf dem
+  Rücken liegen. Die _Schriftgröße der Signatur_ ist einstellbar (8 bis 48 pt, vorgegeben 14 pt);
+  passt eine Zeile nicht aufs Etikett, steht sie kleiner. Es nimmt kein Exemplar von _Fehlende
+  Etiketten_. Das große Lernmittel-Etikett trägt eine Ausleihtabelle.
+- _Aufdruck_ „Strichcode und Signatur“ oder „QR-Code und Signatur“ druckt beides in einem Gang: je
+  Exemplar erst das Code-Etikett, im Feld dahinter die Signatur. Ein Titel ohne Signatur hält den
+  Druck mit einer Meldung an.
   Die Vorschau ist das Druck-PDF selbst („Bogen 1 von 3 · 68 Etiketten“) (§9).
 - Gedruckt wird über den Druckdialog des Browsers. Der Kartendrucker heißt dort unter Windows „XPS
   Card Printer“ (Datacard); „Microsoft XPS Document Writer“ schreibt nur eine Datei.

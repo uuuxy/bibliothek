@@ -2,14 +2,15 @@
 // Status- und Logikverwaltung für den Etikettendruck (Svelte 5 Runes)
 
 import { apiFetch, leseApiFehler } from '../apiFetch.js';
-import { felderProBogen, startfeldAufBogen } from '../components/etiketten/etikettformate.js';
+import { startfeldAufBogen } from '../components/etiketten/etikettformate.js';
+import { druckeinstellungen } from './etikettenDruckeinstellungen.svelte.js';
 import { druckWarteschlange, leereDruckwarteschlange } from './druckWarteschlange.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 import { erzeugeKlassenBuecher } from './klassenBuecher.svelte.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
 import { exemplarZumScan, nummernDes } from '../components/etiketten/exemplarNummern.js';
-import { druckBogen, druckeBogen } from '../components/etiketten/etikettenDruck.js';
+import { druckeBogen } from '../components/etiketten/etikettenDruck.js';
 
 function erzeugeEtikettenStore() {
 	let suche = $state('');
@@ -21,15 +22,6 @@ function erzeugeEtikettenStore() {
 	let klassenTitel = $state.raw(/** @type {any[]} */ ([]));
 
 	let gewaehlterTitel = $state(/** @type {any} */ (null));
-	let aufdruck = $state('code39'); // "code39" | "qr" | "signatur"
-	let startFeld = $state(1); // 1 to 21
-
-	// Vorgabe = die des Servers (internal/pdf/etikett_formate.go EtikettFormatVorgabe): das Papier des
-	// Lieferantenwegs, eine Vorgabe für beide.
-	let formatId = $state('zweckform_l4760');
-	// Aus der gemeinsamen Formatliste, nicht aus einer eigenen Zahlenkette, die eine weitere
-	// Kopie derselben Raster wäre.
-	let felderJeBogen = $derived(felderProBogen(formatId));
 	// Tief reaktiv, nicht $state.raw: Das Kästchen in Schritt 2 schreibt `checked` an das
 	// Exemplar selbst, und der Bogen (bogen) muss das sehen.
 	let vorhandeneExemplare = $state(/** @type {any[]} */ ([]));
@@ -67,6 +59,7 @@ function erzeugeEtikettenStore() {
 
 	/** @type {Array<{isBlank?: boolean, barcode_id?: string, titel?: string, autor?: string}>} */
 	let bogen = $derived.by(() => {
+		const { startFeld, formatId } = druckeinstellungen;
 		const offsetCount = startfeldAufBogen(startFeld, formatId) - 1;
 		const leereFelder = Array.from({ length: offsetCount }, () => ({ isBlank: true }));
 		if ((druckWarteschlange.copies?.length ?? 0) > 0) {
@@ -217,9 +210,8 @@ function erzeugeEtikettenStore() {
 
 	/** Druckt den Bogen. */
 	function drucke() {
-		const bogenDaten = druckBogen({ formatId, startFeld, aufdruck });
 		return druckeBogen(
-			bogenDaten,
+			druckeinstellungen.auftrag,
 			bogen.filter((l) => !l.isBlank)
 		);
 	}
@@ -257,24 +249,6 @@ function erzeugeEtikettenStore() {
 		get gewaehlterTitel() {
 			return gewaehlterTitel;
 		},
-		get aufdruck() {
-			return aufdruck;
-		},
-		set aufdruck(v) {
-			aufdruck = v;
-		},
-		get formatId() {
-			return formatId;
-		},
-		set formatId(v) {
-			formatId = v;
-		},
-		get startFeld() {
-			return startFeld;
-		},
-		set startFeld(v) {
-			startFeld = v;
-		},
 
 		get vorhandeneExemplare() {
 			return vorhandeneExemplare;
@@ -309,9 +283,6 @@ function erzeugeEtikettenStore() {
 
 		get bogen() {
 			return bogen;
-		},
-		get felderJeBogen() {
-			return felderJeBogen;
 		},
 
 		ladeKlassen: klassenBuecher.lade,

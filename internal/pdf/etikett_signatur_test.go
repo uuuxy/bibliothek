@@ -2,6 +2,7 @@ package pdf
 
 import (
 	"bytes"
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -10,10 +11,10 @@ import (
 	"bibliothek/internal/pkg/pdfzeichen"
 )
 
-func signaturBogen1(t *testing.T, formatID string, zeilen []string) []etikettStueck {
+func signaturBogen1(t *testing.T, formatID string, schrift float64, zeilen []string) []etikettStueck {
 	t.Helper()
 	var puffer bytes.Buffer
-	if err := ErzeugeSignaturEtiketten(formatID, 1, [][]string{zeilen}).Output(&puffer); err != nil {
+	if err := ErzeugeSignaturEtiketten(formatID, 1, schrift, []SignaturEtikett{{Zeilen: zeilen}}).Output(&puffer); err != nil {
 		t.Fatalf("PDF erzeugen: %v", err)
 	}
 	return etikettStuecke(t, puffer.Bytes())
@@ -22,24 +23,27 @@ func signaturBogen1(t *testing.T, formatID string, zeilen []string) []etikettStu
 // Das Signaturetikett trägt die Aufschrift vom Buchrücken: Regaladresse über Kürzel, ohne
 // Strichcode und ohne Nummer, auf jedem Bogen der Buch-Etiketten. Jede Zeile steht waagerecht in
 // der Mitte und in ihrer Hälfte des Etiketts, damit sie auf dem Buchrücken liegt, wenn das Etikett
-// um ihn geklebt wird. Kein Text reicht näher als einen Millimeter an die Ober- oder Unterkante.
+// um ihn geklebt wird. Kein Text reicht näher als einen Millimeter an die Ober- oder Unterkante,
+// in keiner Schriftgröße, die sich einstellen lässt.
 func TestSignaturEtikett_ZeilenAufDemEtikett(t *testing.T) {
 	for _, id := range etikettFormatReihenfolge {
-		for _, zeilen := range [][]string{
-			{"Sk", "Bie"},
-			{"LMF Deu 7", "Bär"},
-			{"PoWi", "Ich / Du"},
-			{"Sk"},
-			{"LMF Geschichte Oberstufe 13", "Wic"},
-		} {
-			t.Run(id+"/"+strings.Join(zeilen, "|"), func(t *testing.T) {
-				pruefeSignaturEtikett(t, id, zeilen)
-			})
+		for _, schrift := range []float64{SignaturSchriftKleinste, SignaturSchriftVorgabe, SignaturSchriftGroesste} {
+			for _, zeilen := range [][]string{
+				{"Sk", "Bie"},
+				{"LMF Deu 7", "Bär"},
+				{"PoWi", "Ich / Du"},
+				{"Sk"},
+				{"LMF Geschichte Oberstufe 13", "Wic"},
+			} {
+				t.Run(fmt.Sprintf("%s/%g pt/%s", id, schrift, strings.Join(zeilen, "|")), func(t *testing.T) {
+					pruefeSignaturEtikett(t, id, schrift, zeilen)
+				})
+			}
 		}
 	}
 }
 
-func pruefeSignaturEtikett(t *testing.T, id string, zeilen []string) {
+func pruefeSignaturEtikett(t *testing.T, id string, schrift float64, zeilen []string) {
 	t.Helper()
 	f := etikettFormate[id]
 	oben, unten, mitte := f.RandOben, f.RandOben+f.Hoehe, f.RandLinks+f.Breite/2
@@ -47,7 +51,7 @@ func pruefeSignaturEtikett(t *testing.T, id string, zeilen []string) {
 	messung := pdfzeichen.NewDokument()
 	messung.AddPage()
 
-	stuecke := signaturBogen1(t, id, zeilen)
+	stuecke := signaturBogen1(t, id, schrift, zeilen)
 	var texte []string
 	for _, s := range stuecke {
 		if s.bild {
@@ -63,7 +67,10 @@ func pruefeSignaturEtikett(t *testing.T, id string, zeilen []string) {
 			t.Errorf("%s reicht über die Kante: %.1f–%.1f mm, das Etikett reicht von %.1f bis %.1f",
 				beschreibe(s), s.oben, s.unten, oben, unten)
 		}
-		if soll, ist := oben+(float64(i)+0.5)*teil, (s.oben+s.unten)/2; math.Abs(ist-soll) > 0.5 {
+		// Die Mitte des Kastens aus Ober- und Unterlänge liegt bei gofpdf 0,035 der Schriftgröße unter
+		// der Mitte der Zelle, bei 48 pt 0,6 mm: verlangt sind 5 % der Größe, mindestens 0,5 mm.
+		toleranz := math.Max(0.5, 0.05*s.groesse)
+		if soll, ist := oben+(float64(i)+0.5)*teil, (s.oben+s.unten)/2; math.Abs(ist-soll) > toleranz {
 			t.Errorf("%s steht nicht mittig in seinem Teil des Etiketts: Mitte bei %.1f mm, die des Teils bei %.1f",
 				beschreibe(s), ist, soll)
 		}
@@ -89,13 +96,69 @@ func TestSignaturEtikett_SchriftPasstSichDerBreiteAn(t *testing.T) {
 	} {
 		pdf := pdfzeichen.NewDokument()
 		pdf.AddPage()
-		zeichneSignaturEtikett(pdf, pdfzeichen.Ersetze, f, fall.zeilen, etikettPosition{f.RandLinks, f.RandOben})
+		zeichneSignaturEtikett(pdf, pdfzeichen.Ersetze, f, SignaturSchriftVorgabe, SignaturEtikett{Zeilen: fall.zeilen},
+			etikettPosition{f.RandLinks, f.RandOben})
 		groesse, _ := pdf.GetFontSize()
-		if (groesse < signaturSchrift) != fall.verkleinert {
+		if (groesse < SignaturSchriftVorgabe) != fall.verkleinert {
 			t.Errorf("%q: Schrift %.1f pt, verkleinert erwartet: %v", fall.zeilen, groesse, fall.verkleinert)
 		}
 		if breite := pdf.GetStringWidth(pdfzeichen.Ersetze(fall.laengste)); breite > f.Breite-2*signaturRand {
 			t.Errorf("%q: %.1f mm breit, das Etikett hat %.1f mm ohne Rand", fall.laengste, breite, f.Breite-2*signaturRand)
+		}
+	}
+}
+
+// Die Schriftgröße des Auftrags gilt, solange die Zeile in ihre Hälfte passt; sonst steht sie so
+// groß, wie die Hälfte erlaubt. Avery 3650 ist 21 mm hoch, eine Hälfte trägt mit einem Millimeter
+// Abstand zu den Kanten 20 pt.
+func TestSignaturEtikett_SchriftgroesseAusDemAuftrag(t *testing.T) {
+	for _, fall := range []struct {
+		format        string
+		schrift, soll float64
+	}{
+		{"zweckform_l4760", 20, 20},
+		{"zweckform_l4760", SignaturSchriftKleinste, SignaturSchriftKleinste},
+		{"standard_52", SignaturSchriftGroesste, 20},
+	} {
+		for _, s := range signaturBogen1(t, fall.format, fall.schrift, []string{"Sk", "Bie"}) {
+			if ist := s.groesse * ptJeMM; math.Abs(ist-fall.soll) > 0.05 {
+				t.Errorf("%s mit %g pt: %s steht in %.2f pt, erwartet %g", fall.format, fall.schrift, beschreibe(s), ist, fall.soll)
+			}
+		}
+	}
+}
+
+// Im kombinierten Druck folgt auf das Etikett mit dem Code das Signaturetikett desselben
+// Exemplars im nächsten Feld, auch über das Ende einer Reihe hinweg.
+func TestBuchEtikettenMitSignatur_SignaturImFeldDahinter(t *testing.T) {
+	f := etikettFormate["herma_4610"]
+	buch := []BuchEtikett{{BarcodeID: "B-00001", Titel: "Tintenherz"}, {BarcodeID: "B-00002", Titel: "Momo"}}
+	signaturen := []SignaturEtikett{{Zeilen: []string{"Fun", "Sk"}}, {Zeilen: []string{"End", "Mo"}}}
+	var puffer bytes.Buffer
+	// Ab Feld 4: das erste Paar liegt am Ende der ersten Reihe und am Anfang der zweiten.
+	if err := ErzeugeBuchEtikettenMitSignatur("herma_4610", 4, false, SignaturSchriftVorgabe, buch, signaturen).Output(&puffer); err != nil {
+		t.Fatalf("PDF erzeugen: %v", err)
+	}
+	feld := func(s etikettStueck) int {
+		spalte := int((s.links - f.RandLinks) / (f.Breite + f.AbstandX))
+		reihe := int((s.oben - f.RandOben) / (f.Hoehe + f.AbstandY))
+		return reihe*f.Spalten + spalte + 1
+	}
+	soll := map[string]int{"B-00001": 4, "Fun": 5, "Sk": 5, "B-00002": 6, "End": 7, "Mo": 7}
+	gefunden := map[string]bool{}
+	for _, s := range etikettStuecke(t, puffer.Bytes()) {
+		for text, nummer := range soll {
+			if !s.bild && (s.text == text || strings.Contains(s.text, text) && strings.HasPrefix(text, "B-")) {
+				gefunden[text] = true
+				if ist := feld(s); ist != nummer {
+					t.Errorf("%s steht in Feld %d, erwartet %d", beschreibe(s), ist, nummer)
+				}
+			}
+		}
+	}
+	for text := range soll {
+		if !gefunden[text] {
+			t.Errorf("%q fehlt auf dem Bogen", text)
 		}
 	}
 }

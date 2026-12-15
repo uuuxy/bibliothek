@@ -103,4 +103,39 @@ func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 			t.Errorf("die Meldung nennt nicht genau das Exemplar ohne Signatur: %s", body)
 		}
 	})
+
+	auftrag := func(felder, items string) *httptest.ResponseRecorder {
+		payload := `{"formatId": "herma_4610", "startPosition": 1, ` + felder + `, "items": [` + items + `]}`
+		rec := httptest.NewRecorder()
+		srv.Etikettenbogen()(rec, httptest.NewRequest(http.MethodPost, "/api/print/labels", strings.NewReader(payload)))
+		return rec
+	}
+
+	// Im kombinierten Druck steht neben dem Etikett mit dem Strichcode das Signaturetikett
+	// desselben Exemplars (in welchem Feld, prüft pdf.TestBuchEtikettenMitSignatur_SignaturImFeldDahinter);
+	// ohne Signatur gilt dieselbe Sperre wie beim Signaturetikett allein.
+	t.Run("Strichcode und Signatur stehen beide auf dem Bogen", func(t *testing.T) {
+		rec := auftrag(`"mitSignatur": true`, mitEtikett)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("Status %d, erwartet 200: %s", rec.Code, rec.Body.String())
+		}
+		texte := pdftest.Texte(t, rec.Body.Bytes())
+		slices.Sort(texte)
+		if strings.Join(texte, "|") != "B-SIG-1|Fun|Sk|Tintenherz" {
+			t.Errorf("Texte auf dem Bogen %q, erwartet das Etikett von B-SIG-1 und „Sk“ über „Fun“", texte)
+		}
+	})
+	t.Run("Strichcode und Signatur: Titel ohne Signatur sperrt den Auftrag", func(t *testing.T) {
+		rec := auftrag(`"mitSignatur": true`, mitEtikett+","+ohneEtikett)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "B-SIG-2") {
+			t.Errorf("Status %d, erwartet 400 mit B-SIG-2: %s", rec.Code, rec.Body.String())
+		}
+	})
+	t.Run("die Schriftgröße liegt zwischen 8 und 48 pt", func(t *testing.T) {
+		for groesse, soll := range map[string]int{"7.9": 400, "8": 200, "20": 200, "48": 200, "48.1": 400} {
+			if rec := auftrag(`"alsSignatur": true, "signaturSchrift": `+groesse, mitEtikett); rec.Code != soll {
+				t.Errorf("%s pt: Status %d, erwartet %d", groesse, rec.Code, soll)
+			}
+		}
+	})
 }

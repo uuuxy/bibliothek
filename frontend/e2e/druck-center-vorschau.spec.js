@@ -198,7 +198,20 @@ test('Druck-Center: Die Signatur für den Buchrücken auf einem HERMA-Bogen', as
 		).toBeVisible();
 		await expect(page.getByTestId('etiketten-blatt')).toBeVisible();
 
-		const gross = auftrag((a) => a?.formatId === 'lernmittel_gross' && a.alsSignatur === false);
+		// Strichcode und Signatur in einem Druck, in der eingestellten Schriftgröße.
+		const beide = auftrag((a) => a?.mitSignatur === true && a.signaturSchrift === 18);
+		await page.getByRole('combobox', { name: 'Aufdruck' }).click();
+		await page.getByRole('option', { name: 'Strichcode und Signatur' }).click();
+		await page.getByRole('spinbutton', { name: 'Schriftgröße der Signatur' }).fill('18');
+		expect((await beide).status(), 'die Tür druckt Strichcode und Signatur').toBe(200);
+		await expect(
+			page.getByText('Je Exemplar erst der Strichcode, im Feld dahinter die Signatur')
+		).toBeVisible();
+
+		const gross = auftrag(
+			(a) =>
+				a?.formatId === 'lernmittel_gross' && a.alsSignatur === false && a.mitSignatur === false
+		);
 		await page.getByRole('combobox', { name: 'Etikettenformat' }).click();
 		await page.getByRole('option', { name: /Große Lernmittel-Etiketten/ }).click();
 		expect((await gross).status(), 'das große Etikett mit Strichcode').toBe(200);
