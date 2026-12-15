@@ -1148,7 +1148,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   - **Aus Littera:** Die Übernahme bringt alle Schlagworte der Titel mit (über
     `repository.SetzeSchlagworte`, [SCRIPTS.md](SCRIPTS.md) Abschnitt 1) und leitet das Fach aus ihnen
     ab, wo die Signatur keins nennt und die Schlagworte genau eins (`lmf.FachAusSchlagworten`);
-    Verweise zählt sie nur. Litteras Interessenkreise kommen als
+    die Verweise kommen als Verweise mit (`internal/littera/schreiber_verweise.go`). Litteras
+    Interessenkreise kommen als
     Schlagworte hinter denen des Titels (entschieden am 30.09.2026): Zielgruppen wie „Lehrer“ oder
     „Sekundarstufe 2“, die die Bücherei als Filter in _Mein Portal_ markieren kann; ihre Stufe ergibt
     die Jahrgangsspanne, wo die Signatur keine nennt, das Fach nie.
