@@ -17,6 +17,8 @@ type SignaturGruppe struct {
 // Exemplare und die angelegten, die noch kein Buch trägt. Ein Titel zählt unter seiner Signatur und
 // unter jeder, die eines seiner Exemplare trägt; ein Exemplar unter seiner (sqlExemplarSignatur).
 // Gezählt wird der Bestand, also weder ausgesonderte noch bestellte Exemplare (SQLExemplarImBestand).
+// Ein ausgesondertes Exemplar trägt keine Signatur mehr, wie in LadeExemplarStandorte; ein bestelltes
+// steht schon unter seiner, wie in der Suche.
 func LadeSignaturGruppen(ctx context.Context, db Datenbank) ([]SignaturGruppe, error) {
 	rows, err := db.Query(ctx, `
 			WITH stellen AS (
@@ -28,6 +30,7 @@ func LadeSignaturGruppen(ctx context.Context, db Datenbank) ([]SignaturGruppe, e
 				       `+sqlSignaturRegaladresse(sqlExemplarSignatur("e", "t"))+`
 				FROM buecher_exemplare e
 				JOIN buecher_titel t ON t.id = e.titel_id
+				WHERE e.ist_ausgesondert = false
 			), am_buch AS (
 				SELECT signatur, count(DISTINCT titel_id) AS titel,
 				       count(exemplar_id) FILTER (WHERE im_bestand) AS exemplare
@@ -84,7 +87,7 @@ func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, 
 				SELECT e.titel_id, btrim(%[4]s), e.id
 				FROM buecher_exemplare e
 				JOIN buecher_titel t ON t.id = e.titel_id
-				WHERE %[5]s = btrim($1)
+				WHERE %[5]s = btrim($1) AND e.ist_ausgesondert = false
 			)
 			SELECT t.id::text,
 			       s.signatur,

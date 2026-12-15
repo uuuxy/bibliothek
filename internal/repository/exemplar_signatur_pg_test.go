@@ -149,6 +149,46 @@ func TestExemplarSignatur_GiltUeberall(t *testing.T) {
 	}
 }
 
+// Ein ausgesondertes Exemplar trägt keine Signatur mehr, wie es keinen Standort mehr vorschlägt: Seine
+// eigene stand sonst als leere Zeile in Liste und Regal und hielt das Löschen ihres Namens auf.
+func TestExemplarSignatur_AusgesondertesTraegtKeine(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+
+	andorra := testdaten.LegeTitelMitSignaturAn(t, pool, "Andorra", "Pa / Fri")
+	testdaten.LegeExemplarAn(t, pool, andorra, "AUS-A1", true, "")
+	k1 := testdaten.LegeExemplarAn(t, pool, andorra, "AUS-K1", true, "")
+	setzeSignatur(t, pool, "KS 99 / Fri", k1)
+	if err := repository.BenenneSignatur(ctx, pool, "KS 99", "Klassensatz"); err != nil {
+		t.Fatalf("eine Signatur am Exemplar benennen: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare
+		SET ist_ausgesondert = true, ist_ausleihbar = false, aussonderung_grund = 'AUSSORTIERT' WHERE id = $1`, k1); err != nil {
+		t.Fatal(err)
+	}
+
+	gruppen, err := repository.LadeSignaturGruppen(ctx, pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range gruppen {
+		if g.Signatur == "KS 99" && (g.Titel != 0 || g.Exemplare != 0) {
+			t.Errorf("Liste „KS 99“: %d Titel, %d Exemplare, erwartet nur den Namen", g.Titel, g.Exemplare)
+		}
+	}
+	pruefeRegal(t, pool, "KS 99", map[string]int{})
+	if err := repository.LoescheSignatur(ctx, pool, "KS 99"); err != nil {
+		t.Errorf("den Namen einer Signatur löschen, die nur ein ausgesondertes Exemplar trägt: %v", err)
+	}
+	if err := repository.LegeSignaturAn(ctx, pool, "KS 99", "Neu"); err != nil {
+		t.Errorf("dieselbe Signatur neu anlegen: %v", err)
+	}
+	if err := repository.LoescheSignatur(ctx, pool, "KS 99"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // pruefeRegal vergleicht die Regalansicht einer Adresse: je Aufschrift die Zahl der Exemplare.
 func pruefeRegal(t *testing.T, pool *pgxpool.Pool, adresse string, soll map[string]int) {
 	t.Helper()
