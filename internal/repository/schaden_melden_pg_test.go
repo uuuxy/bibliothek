@@ -38,6 +38,41 @@ func TestSchadenMelden_NichtZurueckgegebenIstVerlust(t *testing.T) {
 	}
 }
 
+// 0 € heißt keine Forderung: Die Schule trägt den Verlust, gebucht wird nur der Bestand. Eine
+// Forderung über 0 € bliebe offen, warnte an der Theke und hielte die Löschfrist. Der zweite Klick
+// findet die erste Meldung am ausgesonderten Exemplar, wie beim Kollegium.
+func TestSchadenMelden_OhneBetragKeineForderung(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+	repo := NewSchadensAbfragen(pool)
+
+	copyID := legeSignaturMitExemplarenAn(t, pool, "OhneBetrag", 1)[0]
+	schueler := legeSchuelerAn(t, pool, "OB-A", "Ole", "6a")
+	bearbeiter := legeBearbeiterAn(t, pool)
+	loan := legeAusleiheAn(t, pool, copyID, schueler, bearbeiter)
+
+	for klick := 1; klick <= 2; klick++ {
+		schadensID, _, err := repo.Melde(ctx, loan, bearbeiter, "nicht gefunden", SchadensArtNichtZurueck, 0)
+		if err != nil || schadensID != "" {
+			t.Fatalf("Klick %d: Melde mit 0 € = %q, %v; erwartet keinen Schadensfall", klick, schadensID, err)
+		}
+	}
+	if anzahl, _, _, err := ZaehleOffeneSchaeden(ctx, pool, schueler); err != nil || anzahl != 0 {
+		t.Errorf("offene Forderungen = %d, %v; erwartet keine", anzahl, err)
+	}
+	if grund := aussonderungsGrund(t, pool, copyID); grund != "VERLUST" {
+		t.Errorf("aussonderung_grund = %q, erwartet VERLUST", grund)
+	}
+	var beendet bool
+	if err := pool.QueryRow(ctx, `SELECT rueckgabe_am IS NOT NULL FROM ausleihen WHERE id = $1`, loan).Scan(&beendet); err != nil {
+		t.Fatal(err)
+	}
+	if !beendet {
+		t.Error("die Ausleihe läuft nach dem Verlust weiter")
+	}
+}
+
 // Das Buch taucht beim Nachsuchen wieder auf: Der Fund im Fehlbestandsbericht beendet auch die
 // Forderung, die das Buch abgerechnet hatte, dieselbe Regel wie an der Theke. Sonst käme das
 // Exemplar zurück in den Umlauf, und die Forderung bliebe offen.

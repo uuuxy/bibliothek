@@ -166,6 +166,8 @@ _Ausleihe (Theke)_.
   ist nicht geladen_); der nächste Klick versucht es erneut.
 - **Gerät verloren:** Taucht es wieder auf, holt _Wieder freigeben_ (Medienkatalog → Geräte) es in
   den Schrank zurück, und die Forderung ist storniert.
+- **0 € im Verlust:** Keine Forderung, gebucht wird nur der Bestand (FACHKONZEPT §14). So trägt die
+  Schule einen Verlust; eine Forderung über 0 € gibt es nicht.
 - **Gesucht:** Eine zweite Meldung ersetzt die Notiz, der Tag der ersten bleibt. Gemahnt wird das Buch
   nicht, die Hinweise an der Theke zählen es als überfällig aber weiter mit (§2.2). Die Notiz geht mit
   dem Leser, wie seine Lesehistorie.
@@ -246,7 +248,9 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 - **Meldungen und Reservierungen:** Ein Symbol statt des Covers heißt, zur Meldung ist kein Buch
   gespeichert (ohne Treffer der Suche gemeldet, oder der Titel ist gelöscht).
 - **Gesuchte Bücher unter Meldungen** sieht nur, wer auch _Leserdatei anzeigen_ hat, in der Liste und in
-  der Zahl am Menüpunkt: Die Zeile nennt den Leser (§4.4).
+  der Zahl am Menüpunkt: Die Zeile nennt den Leser (§4.4). Ihr _Abhaken_ fragt nach dem Ausgang;
+  _Gefunden_ braucht _Theke bedienen_, _Nicht gefunden_ braucht _Schaden melden_, sonst steht die Wahl
+  gesperrt im Menü.
 - **Zehn- oder dreizehnstellige ISBN** sind dieselbe Nummer: Das Programm speichert eine zehnstellige
   mit richtiger Prüfziffer dreizehnstellig und findet den Titel über beide Längen. Eine mit falscher
   Prüfziffer bleibt, wie sie ist, denn umgerechnet führte sie auf ein anderes Buch.

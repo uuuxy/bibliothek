@@ -112,10 +112,14 @@ func TestMeldeGesucht_StehtUnterMeldungenBisZurRueckgabe(t *testing.T) {
 		t.Errorf("Meldung ohne Tag oder Titel: %+v", gesucht)
 	}
 	gesucht.ErstelltAm, gesucht.TitelID = time.Time{}, ""
+	var exemplar string
+	if err := pool.QueryRow(ctx, `SELECT exemplar_id::text FROM ausleihen WHERE id = $1`, ausleihe).Scan(&exemplar); err != nil {
+		t.Fatal(err)
+	}
 	want := Anliegen{
 		ID: ausleihe, Art: "gesucht", TitelText: "Gesuchtes Buch", Klasse: "07A",
 		Kommentar: "im Regal nicht gefunden", LeserID: schueler, LeserName: "Gina Test",
-		LeserArt: "schueler", BarcodeID: "BC-Gesuchtes Buch",
+		LeserArt: "schueler", BarcodeID: "BC-Gesuchtes Buch", ExemplarID: exemplar,
 	}
 	if diff := cmp.Diff(want, gesucht); diff != "" {
 		t.Errorf("Meldung des gesuchten Buchs (-erwartet +bekommen):\n%s", diff)

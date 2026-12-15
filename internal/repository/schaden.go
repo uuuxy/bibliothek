@@ -102,6 +102,9 @@ var ErrAusleiheOhneBuch = errors.New("ausleihe ohne buch")
 // Geliefert werden der Schadensfall (leer ohne Forderung) und der Leser, dessen Akte sich ändert: der
 // der Ausleihe, leer, wenn sie von ihm getrennt ist oder das Buch schon für einen Wartenden im
 // Abholfach lag (dann sind es zwei Akten).
+//
+// 0 € heißt keine Forderung: Gebucht wird nur der Bestand, wie beim Kollegium. So trägt die Schule
+// einen Verlust, ohne dass eine offene Forderung über 0 € die Theke warnen und die Löschfrist halten ließe.
 func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, beschreibung string, art SchadensArt, hoehe betrag.Cent) (schadensID, leserID string, err error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
@@ -112,12 +115,13 @@ func (a *SchadensAbfragen) Melde(ctx context.Context, ausleiheID, bearbeiterID, 
 	// Beschädigt zurückgegeben lässt sich auch nach der Rückgabe melden, wenn das Buch schon für
 	// den Nächsten im Abholfach liegt; meldeSchaden nimmt es dort heraus.
 	schadensID, imAbholfach, err := meldeSchaden(ctx, tx, schadensMeldung{
-		ausleiheID:   ausleiheID,
-		bearbeiterID: bearbeiterID,
-		beschreibung: beschreibung,
-		art:          art,
-		betrag:       hoehe,
-		weg:          AussonderungsWegSchaden,
+		ausleiheID:    ausleiheID,
+		bearbeiterID:  bearbeiterID,
+		beschreibung:  beschreibung,
+		art:           art,
+		betrag:        hoehe,
+		weg:           AussonderungsWegSchaden,
+		ohneForderung: hoehe == 0,
 	})
 	if err != nil {
 		return "", "", err

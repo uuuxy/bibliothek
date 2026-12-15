@@ -23,7 +23,7 @@ type schadensMeldung struct {
 	// AussonderungsWegBescheid oder AussonderungsWegEhemaligerGeloescht.
 	weg string
 	// ohneForderung bucht nur den Bestand, wie beim Kollegium: Wer einen Ehemaligen samt Büchern
-	// löscht, schreibt die Bücher ab, statt sie zu fordern.
+	// löscht, schreibt die Bücher ab, statt sie zu fordern, und eine Meldung über 0 € ebenso.
 	ohneForderung bool
 }
 
@@ -251,7 +251,7 @@ func pruefeSchadensmeldung(ctx context.Context, tx pgx.Tx, meldung schadensMeldu
 		return "", false, ErrExemplarNeuVerliehen
 	}
 
-	// Beim Kollegium gibt es keine Forderung, an der die eigene frühere Meldung zu erkennen wäre;
+	// Ohne Forderung (Kollegium, 0 €) gibt es keine Zeile, an der die eigene frühere Meldung zu erkennen wäre;
 	// dort zeigt sie das stillgelegte Exemplar oder Gerät an der beendeten Ausleihe, und der zweite
 	// Klick ändert nichts, in beiden Fallgruppen.
 	if a.zurueck && a.ohneForderung && a.stillgelegt {

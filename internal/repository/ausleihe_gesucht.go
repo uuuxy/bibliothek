@@ -98,7 +98,7 @@ func ladeGesuchteAlsMeldungen(ctx context.Context, q Datenbank, kontoID string) 
 	rows, err := q.Query(ctx, `
 		SELECT a.id::text, t.titel, t.id::text, COALESCE(t.isbn, ''), COALESCE(t.cover_url, ''),
 		       COALESCE(l.klasse, ''), COALESCE(a.gesucht_grund, ''), a.gesucht_seit,
-		       l.id::text, btrim(l.vorname || ' ' || l.nachname), l.art, COALESCE(e.barcode_id, '')
+		       l.id::text, btrim(l.vorname || ' ' || l.nachname), l.art, COALESCE(e.barcode_id, ''), e.id::text
 		FROM ausleihen a
 		JOIN buecher_exemplare e ON e.id = a.exemplar_id
 		JOIN buecher_titel t ON t.id = e.titel_id
@@ -111,7 +111,7 @@ func ladeGesuchteAlsMeldungen(ctx context.Context, q Datenbank, kontoID string) 
 	return pgx.CollectRows(rows, func(z pgx.CollectableRow) (Anliegen, error) {
 		m := Anliegen{Art: "gesucht"}
 		err := z.Scan(&m.ID, &m.TitelText, &m.TitelID, &m.ISBN, &m.CoverURL, &m.Klasse, &m.Kommentar,
-			&m.ErstelltAm, &m.LeserID, &m.LeserName, &m.LeserArt, &m.BarcodeID)
+			&m.ErstelltAm, &m.LeserID, &m.LeserName, &m.LeserArt, &m.BarcodeID, &m.ExemplarID)
 		return m, err
 	})
 }

@@ -85,7 +85,7 @@
 4. Klick auf „Melden“. Unten steht: „Verlust oder Schaden gebucht …“
 = Was ist passiert?: Verloren oder beschädigt.
 = Grund: Ein paar Worte, zum Beispiel „Wasserschaden“.
-= Ersatzbetrag: Das Programm schlägt ihn vor, du kannst ihn ändern. Für Geräte gibt es keinen Vorschlag.
+= Ersatzbetrag: Das Programm schlägt ihn vor, du kannst ihn ändern. Bei 0 € entsteht keine Forderung. Für Geräte gibt es keinen Vorschlag.
 ! Das Buch taucht wieder auf: Scanne es an der Theke. Dann ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
 * Die Ausleihe ist damit beendet, das Buch ist ausgesondert. Die Forderung steht unter „Gebühren & Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Brief an die Eltern ist ein eigener Schritt.
 * Bei Lehrkräften entsteht keine Forderung.
@@ -97,7 +97,7 @@
 3. Trag unter „Grund“ ein, was der Schüler sagt, zum Beispiel „sagt, am Freitag abgegeben“.
 4. Klick auf „Melden“. Unten steht: „Als gesucht gemeldet …“
 * Die Ausleihe bleibt, eine Forderung entsteht nicht. An der Buchzeile steht „Gesucht“.
-* Das Buch wird nicht gemahnt. Es steht unter „Bestellungen › Meldungen“, bis du es an der Theke zurückbuchst oder als verloren meldest.
+* Das Buch wird nicht gemahnt. Es steht unter „Bestellungen › Meldungen“, bis es zurückgebucht oder als verloren gemeldet ist. Dort fragt „Abhaken“, ob es gefunden ist.
 * Bei Lehrkräften heißt die Wahl „Laut Ausleiher zurückgegeben, nicht gefunden“. Bei Geräten gibt es sie nicht.
 ## Geräte ausgeben und zurücknehmen | Ausleihe | perform_actions
 ~ Laptop, Tablet, iPad, Beamer, Zubehör

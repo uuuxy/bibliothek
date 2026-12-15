@@ -377,8 +377,13 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   (§12.2, „Zuständig für“); eine Meldung ohne Buch aus dem Katalog sehen alle.
 - **Gesuchte Bücher stehen mit in der Liste** (§14), an der Stelle ihrer Meldung und mit dem Chip
   „Gesucht“: das Buch, Klasse und Name des Lesers, das Exemplar, seit wann gesucht wird, und die
-  Notiz. Der Titel öffnet die Buchakte, der Name die Leserakte. Abgehakt wird ein gesuchtes Buch
-  nicht; es verschwindet aus der Liste, sobald es zurückgebucht oder als verloren gemeldet ist. Weil
+  Notiz. Der Titel öffnet die Buchakte, der Name die Leserakte. „Abhaken“ fragt an einem gesuchten
+  Buch nach dem Ausgang, denn ein Haken allein ließe offen, wo das noch verliehene Buch ist:
+  „Gefunden, zurückbuchen“ bucht die Rückgabe über die Tür der Theke (`POST /api/action` ohne
+  geöffneten Leser, Recht `perform_actions`; wartet jemand auf das Buch, nennt „Ins Abholfach legen“
+  den Wartenden), „Nicht gefunden, verloren …“ öffnet „Verlust oder Schaden melden“ ohne die Wahl,
+  mit „Verloren“ (`report_damage`). Eine Wahl ohne ihr Recht steht gesperrt im Menü. Die Zeile
+  verschwindet, sobald das Buch zurückgebucht oder als verloren gemeldet ist, auf welchem Weg auch. Weil
   die Zeile einen Leser nennt, sehen sie nur Konten mit `view_students`, in der Liste wie in der Zahl
   am Menüpunkt; die Zuständigkeit gilt wie für die Meldungen. Gedruckt stehen sie bei den Meldungen,
   die Überschrift heißt dann „Meldungen der Lehrkräfte und gesuchte Bücher“; einen Zettel gibt es
@@ -1233,6 +1238,11 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   die DSGVO-Löschung eines Schülers auf und lassen sich als PDF-Rechnung drucken („Ersatzforderung“
   in der Akte), soweit sie auf keinem Bescheid stehen: Für die übrigen gilt der Bescheid, und stehen
   alle darauf, ist der Knopf gesperrt.
+- **0 € heißt keine Forderung.** Wer in „Verlust oder Schaden melden“ 0 € einträgt, bucht nur den
+  Bestand, wie beim Kollegium (`repository.SchadensAbfragen.Melde`): So trägt die Schule einen
+  Verlust, etwa ein gesuchtes Buch, das nicht wieder auftaucht. Eine Forderung über 0 € bliebe offen,
+  die Theke meldete sie, und die Löschfrist des Schülers wartete auf sie. Der Satz oben im Dialog sagt
+  es, sobald 0 € im Feld steht. Der Bescheid bucht Verluste weiter mit seinem Betrag.
 - **Gegen einen Kollegen entsteht KEINE Forderung.** „Verlust oder Schaden melden" steht in seiner
   Akte und bucht, was den Bestand angeht — das Exemplar wird ausgesondert, die Ausleihe endet, eine Vormerkung
   darauf wird gelöst —, aber ohne Schadensfall. Grund: Der Weg einer Forderung endet im Schadensersatz-Bescheid,
@@ -1245,7 +1255,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   trägt eine Notiz ein; einen Betrag gibt es dabei nicht (`POST /api/ausleihen/{ausleihe_id}/gesucht`,
   Recht `report_damage`). Die Ausleihe bleibt bestehen, eine Forderung entsteht nicht, und die Akte
   zeigt an der Zeile „Gesucht“. Das Buch wird nicht gemahnt (§3) und steht unter „Meldungen“ (§4.4),
-  bis es zurückgebucht oder als verloren gemeldet ist; beides beendet die Ausleihe. Eine zweite
+  bis es zurückgebucht oder als verloren gemeldet ist; beides beendet die Ausleihe und geht dort auch
+  über „Abhaken“ (§4.4). Eine zweite
   Meldung ersetzt die Notiz, der Tag der ersten bleibt. Ein Gerät wird nicht gesucht, die Wahl fehlt
   dort. Die Notiz steht an der Ausleihe und im Protokoll am Exemplar und geht mit dem Leser: mit der
   Frist der Lesehistorie und beim Löschen.

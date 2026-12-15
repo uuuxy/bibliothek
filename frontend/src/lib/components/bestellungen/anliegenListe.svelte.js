@@ -1,7 +1,7 @@
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 
 /**
- * Die offenen Meldungen der Lehrkräfte als Liste. Eigene Datei aus demselben Grund wie
+ * Die offenen Meldungen der Lehrkräfte als Liste, in Abschnitten. Eigene Datei aus demselben Grund wie
  * klassensatzListe.svelte.js: Die Ansicht steht an der Größen-Ratsche (200 Zeilen), und das
  * Laden hat mit dem Abhaken und dem Druck nichts zu tun. Leer heißt leer — ein Ladefehler
  * heißt Ladefehler.
@@ -11,6 +11,14 @@ export function erzeugeAnliegenListe() {
 	let liste = $state([]);
 	let laedt = $state(true);
 	let ladefehler = $state('');
+	// Ein Problem soll am selben Tag erledigt werden, ein Wunsch wartet auf die Bestellung.
+	// Die Meldungen tragen keine Zwischenüberschrift: Sie stünde direkt unter der der Seite.
+	const abschnitte = $derived(
+		[
+			{ titel: '', liste: liste.filter((a) => a.art !== 'wunsch') },
+			{ titel: 'Wünsche', liste: liste.filter((a) => a.art === 'wunsch') }
+		].filter((g) => g.liste.length > 0)
+	);
 
 	async function laden() {
 		laedt = true;
@@ -40,6 +48,9 @@ export function erzeugeAnliegenListe() {
 		},
 		get ladefehler() {
 			return ladefehler;
+		},
+		get abschnitte() {
+			return abschnitte;
 		},
 		laden,
 		/** @param {string} id */
