@@ -93,10 +93,11 @@ describe('Theken-Übergabe', () => {
 		appState.rennerFilter.suche = 'Momo';
 		schalteAuswahlUm(buch, 'Wetter');
 		const offen = { searchQuery: 'Wetter', bestandsAnsicht: 'ohne', activeBookId: 'b1' };
-		Object.assign(appState, offen, { selectedBook: buch, bookToEdit: buch });
+		const maskeAus = { reiter: 'catalog', ausAkte: true, akte: 'b1' };
+		Object.assign(appState, offen, { selectedBook: buch, bookToEdit: buch, maskeAus });
 
 		leerlaufSperre.thekeLeeren();
-		expect(appState).toMatchObject({ ...offen, selectedBook: buch, bookToEdit: buch });
+		expect(appState).toMatchObject({ ...offen, selectedBook: buch, bookToEdit: buch, maskeAus });
 		expect(appState).toMatchObject({ ...gesucht, rennerFilter: { suche: 'Momo' } });
 		expect(namen()).toHaveLength(3);
 		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
@@ -129,7 +130,8 @@ describe('Theken-Übergabe', () => {
 			bestandsAnsicht: 'mit',
 			activeBookId: null,
 			selectedBook: null,
-			bookToEdit: null
+			bookToEdit: null,
+			maskeAus: null
 		});
 	});
 

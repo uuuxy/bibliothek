@@ -9,7 +9,7 @@
 -->
 <script>
 	import { onMount } from 'svelte';
-	import { appState } from '$lib/store.svelte.js';
+	import { appState, oeffneMaske } from '$lib/store.svelte.js';
 	import BuchRasterStartseite from '$lib/components/BuchRasterStartseite.svelte';
 	import BuecherlisteLeiste from '$lib/components/BuecherlisteLeiste.svelte';
 	import StartseitenFilter from '$lib/components/StartseitenFilter.svelte';
@@ -39,7 +39,8 @@
 	}
 
 	// Der Stift auf der Kachel gehört nur denen, die bearbeiten dürfen. Vorher sah ihn
-	// jeder — und ohne Recht tat er dasselbe wie der Klick auf die Kachel.
+	// jeder — und ohne Recht tat er dasselbe wie der Klick auf die Kachel. Er öffnet die Maske der
+	// Titel-Verwaltung; geht sie zu, steht wieder die Suche da (oeffneMaske).
 	const darfBearbeiten = $derived(hatRecht(authStore.currentUser, 'edit_books'));
 
 	/** Navigate to the full-page book detail view */
@@ -135,15 +136,7 @@
 			onBookClick={beiKlick}
 			onwaehlen={(book) => schalteAuswahlUm(book, suchwort)}
 			auswahlLaeuft={gewaehlt.length > 0}
-			onEditClick={darfBearbeiten
-				? (book) => {
-						// Die Titel-Verwaltung holt den Titel und öffnet die Maske
-						// (TitelVerwaltung: appState.bookToEdit) — unabhängig davon, ob sie in
-						// dieser Sitzung schon einmal offen war.
-						appState.bookToEdit = book;
-						appState.katalogReiter = 'admin';
-					}
-				: undefined}
+			onEditClick={darfBearbeiten ? (book) => oeffneMaske(book) : undefined}
 		/>
 		{#if appState.katalogGezeigt < gefilterteTitel.length}
 			<div class="mt-8 flex justify-center">

@@ -215,6 +215,28 @@ test('Medienkatalog: „Suche & Filter“, über den Pfeil und über „Zurück�
 	await expect(feld).toHaveValue(`Zz${s}`);
 });
 
+// Der Stift öffnet die Maske der Titel-Verwaltung; zu steht wieder die Suche da, auch nach dem Speichern.
+test('Medienkatalog: der Stift in „Suche & Filter“', async ({ page }) => {
+	seedSQL(titel);
+	await uiLogin(page);
+	await gehZu(page, '/medienkatalog');
+	const feld = page.locator('#katalog-suchfeld');
+	await feld.fill(`Zz${s}`);
+	await page.getByRole('button', { name: /^Mehr laden/ }).click();
+	// Gemessen am Stift: Er steht unter dem Bild, und ein Klick holt ihn erst ins Bild.
+	const stift = page
+		.locator('[data-kachel]')
+		.filter({ has: page.getByRole('button', { name: NAME, exact: true }) })
+		.getByRole('button', { name: 'Buch schnell bearbeiten' });
+	await stehtWiederDa(page, stift, () => knopf(page, 'Schließen').click());
+	await stehtWiederDa(page, stift, () => knopf(page, 'Speichern').click());
+	await expect(feld).toHaveValue(`Zz${s}`);
+	await expect(page.getByRole('tab', { name: 'Suche & Filter' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+});
+
 test('Medienkatalog: Titel-Verwaltung', async ({ page }) => {
 	seedSQL(titel);
 	await uiLogin(page);
@@ -308,6 +330,48 @@ test('Ausleihe: ein Buch nachsehen, während ein Leser offen ist', async ({ page
 	await expect(page).toHaveURL(/\/kiosk$/);
 	await expect(feld).toBeFocused();
 	await expect(feld).toHaveValue('');
+});
+
+// Aus der Akte in die Maske und zurück: Danach führt der Pfeil der Akte weiter dorthin, woher sie kam,
+// und dort steht alles, wie es war.
+test('Ausleihe: ein Buch nachsehen und seinen Titel bearbeiten', async ({ page }) => {
+	seedSQL(`${titel}
+		WITH l AS (
+			INSERT INTO leser (barcode_id, vorname, nachname, klasse, abgaenger_jahr)
+			VALUES ('S-${s}', 'Probe', 'Zz${s} Leser', '07A', 2031) RETURNING id
+		)
+		INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
+		SELECT e.id, l.id, CURRENT_DATE + 20 FROM buecher_exemplare e, l WHERE e.barcode_id LIKE 'B-${s}-%';`);
+	await uiLogin(page);
+	const feld = page.locator('#omnibox-input');
+	await expect(feld).toBeFocused();
+	await feld.fill(`S-${s}`);
+	await feld.press('Enter');
+	await expect(page.getByText(`${ANZAHL} Ausleihen`)).toBeVisible();
+	const anderes = `Zz${s} 07`;
+	const akte = page.getByRole('heading', { name: anderes });
+	const zeile = page.getByRole('table').getByText(NAME, { exact: true });
+	const oeffneAkte = async () => {
+		await feld.fill(anderes);
+		await page.locator('#omnibox-dropdown').getByText(anderes, { exact: true }).click();
+		await expect(akte).toBeVisible();
+	};
+	for (const schliesse of ['Schließen', 'Speichern']) {
+		await stehtWiederDa(
+			page,
+			zeile,
+			async () => {
+				await knopf(page, 'Titel bearbeiten').click();
+				await knopf(page, schliesse).click();
+				await expect(akte).toBeVisible();
+				await expect(page).toHaveURL(/\/medienkatalog\/buch\//);
+				await knopf(page, 'Zurück zur Ausleihe').click();
+			},
+			oeffneAkte
+		);
+		await expect(page).toHaveURL(/\/kiosk$/);
+		await expect(feld).toBeFocused();
+	}
 });
 
 // Ab 1024 px stehen Signaturen und Bücher nebeneinander und rollen jede für sich, darunter rollt die Seite.

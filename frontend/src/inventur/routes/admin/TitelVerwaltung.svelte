@@ -1,11 +1,11 @@
 <!-- Titel-Verwaltung: lädt die Titelliste, öffnet die Maske und steuert die Unterkomponenten. -->
 <script>
-	import { onMount, untrack } from 'svelte';
-	import { bestaetigen, verwerfenBestaetigen } from '../../../lib/stores/bestaetigung.svelte.js';
+	import { onDestroy, onMount, untrack } from 'svelte';
+	import { verwerfenBestaetigen } from '../../../lib/stores/bestaetigung.svelte.js';
 	import { schuetzeUngespeichertes } from '../../../lib/stores/verlassenSchutz.svelte.js';
 	import Ladekreis from '../../../lib/components/ui/Ladekreis.svelte';
 	import LadeFehler from '../../../lib/components/ui/LadeFehler.svelte';
-	import { appState, melde } from '$lib/store.svelte.js';
+	import { appState, kehreZurueckAusMaske, melde } from '$lib/store.svelte.js';
 	import { fehlertext } from '../../../lib/utils/fehlertext.js';
 	import { rollstandBehalten } from '../../../lib/components/ui/rollstandBehalten.svelte.js';
 	import Bestandstabelle from '$lib/components/admin/Bestandstabelle.svelte';
@@ -13,7 +13,7 @@
 	import AdminBuchAktionen from '$lib/components/admin/AdminBuchAktionen.svelte';
 	import KlassensatzZuweisenDialog from '$lib/components/admin/KlassensatzZuweisenDialog.svelte';
 	import { leeresBuchFormular } from '$lib/components/admin/buchFormularRegeln.js';
-	import { holeExterneCover, retryExterneCover } from '$lib/admin_api.js';
+	import { ladeCoverHerunter } from '$lib/coverHerunterladen.js';
 	import {
 		loescheTitelMitRueckfrage,
 		meldungZumErgebnis
@@ -76,8 +76,18 @@
 	schuetzeUngespeichertes(ungespeichert);
 	async function schliesseMaske() {
 		if (ungespeichert() && !(await verwerfenBestaetigen())) return;
-		istBearbeitenModus = false;
+		setzeOffen(false);
 	}
+
+	// Geht die Maske zu, auch nach Speichern und Löschen, steht wieder da, woher sie aufging
+	// (appState.maskeAus). Wer die Seite anders verlässt, über Menü, Reiter oder „Zurück“ des
+	// Browsers, nimmt den Weg nicht mit.
+	/** @param {boolean} offen */
+	function setzeOffen(offen) {
+		istBearbeitenModus = offen;
+		if (!offen) kehreZurueckAusMaske();
+	}
+	onDestroy(() => (appState.maskeAus = null));
 
 	/** @param {any} buch */
 	async function oeffneDetails(buch) {
@@ -88,6 +98,7 @@
 		} catch {
 			if (meine !== oeffnung) return;
 			melde('Buch konnte nicht vollständig geladen werden, Bearbeiten abgebrochen', 'error');
+			if (!istBearbeitenModus) kehreZurueckAusMaske();
 			return;
 		}
 		if (meine !== oeffnung) return;
@@ -125,33 +136,6 @@
 			melde(fehlertext(fehler), 'error');
 		}
 	}
-
-	async function aktionExterneCoverRetry() {
-		try {
-			const externe = await holeExterneCover();
-			if (!externe.length) {
-				melde('Keine externen Cover mehr vorhanden', 'info');
-				return;
-			}
-			if (
-				!(await bestaetigen({
-					titel: `${externe.length} Cover aus dem Netz herunterladen?`,
-					aktion: 'Herunterladen'
-				}))
-			)
-				return;
-
-			const ids = externe.map((/** @type {any} */ b) => b.id);
-			const ergebnis = await retryExterneCover(ids);
-			await liste.lade();
-			melde(
-				`Cover heruntergeladen: ${ergebnis.updated} gespeichert, ${ergebnis.skipped} übersprungen, ${ergebnis.failed} Fehler`,
-				'info'
-			);
-		} catch (fehler) {
-			melde(fehlertext(fehler), 'error');
-		}
-	}
 </script>
 
 <div class="relative min-h-[calc(100vh-8rem)]">
@@ -179,14 +163,14 @@
 			onCreateNew={darf('edit_books') ? neuesBuchErstellen : undefined}
 			onDelete={darf('delete_books') ? aktionBuecherLoeschen : undefined}
 			onAssignClass={darf('edit_class_sets') ? zuweisen : undefined}
-			onRetryCovers={darf('edit_books') ? aktionExterneCoverRetry : undefined}
+			onRetryCovers={darf('edit_books') ? () => ladeCoverHerunter(liste.lade) : undefined}
 		/>
 	{/if}
 
 	<AdminBuchAktionen
 		bind:this={buchAktionen}
 		bind:titelListe={liste.buecher}
-		bind:istBearbeitung={istBearbeitenModus}
+		bind:istBearbeitung={() => istBearbeitenModus, setzeOffen}
 		bind:formular
 	/>
 

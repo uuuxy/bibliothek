@@ -1,5 +1,5 @@
 import { untrack } from 'svelte';
-import { appState } from '../../../inventur/lib/store.svelte.js';
+import { appState, oeffneMaske } from '../../../inventur/lib/store.svelte.js';
 import { loescheTitelMitRueckfrage, meldungZumErgebnis } from './titelLoeschen.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
@@ -138,10 +138,10 @@ export function useBuchakte() {
 		}
 	}
 
+	// Die Maske steht in der Titel-Verwaltung; geht sie zu, steht wieder diese Akte da.
 	function bearbeiteTitel() {
 		if (!buch) return;
-		appState.bookToEdit = buch;
-		appState.katalogReiter = 'admin';
+		oeffneMaske(buch, buch.id);
 		uiStore.activeTab = 'media_catalog';
 		appState.activeBookId = null;
 	}

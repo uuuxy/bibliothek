@@ -34,6 +34,11 @@ class UIStore {
 	leserakteAus = $state(/** @type {string | null} */ (null));
 	/** Ob diese Seite wieder dasteht, weil ihre Leserakte zuging: Dann bleibt sie, wie sie war. */
 	zurueckAusLeserakte = false;
+	/**
+	 * Die Seite, aus der die offene Buchakte aufging: Ihr Pfeil führt dorthin zurück, ebenso die Maske,
+	 * die aus ihr aufging, wenn es den Titel nicht mehr gibt (verlasseBuchakte). Gesetzt im Router.
+	 */
+	buchakteAus = $state('media_catalog');
 
 	get activeTab() {
 		return this.#activeTab;
