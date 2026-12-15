@@ -165,7 +165,7 @@ export function useLeserakte() {
 			const res = await sendeSchadenMeldung(exemplar, studentId, reason, amount, art);
 			if (!res.ok) return await leseApiFehler(res, 'Fehler beim Melden');
 			// Der Bescheid ist ein eigener Schritt: „Bescheid erstellen" an der Gebühren-Karte.
-			snackbars.addToast(schadenGebuchtSatz(exemplar, art), 'success');
+			snackbars.addToast(schadenGebuchtSatz(exemplar, art, amount), 'success');
 			if (schadenExemplar === exemplar) schadenOffen = false;
 			if (geoeffnet === studentId) ladeNeu();
 			return '';

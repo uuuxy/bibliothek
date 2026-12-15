@@ -1,6 +1,7 @@
 <!-- @component AbholfachDialog — nennt die Exemplare, die ins Abholfach gehören, weil jemand auf sie
-     wartet: nach dem Wareneingang, nach „Verfügbar“ in der Buchakte und nach „Gefunden“ im
-     Fehlbestandsbericht. Die Theke hat für die Rückgabe ihr eigenes Fenster.
+     wartet: nach dem Wareneingang, nach „Verfügbar“ in der Buchakte, nach „Gefunden“ im
+     Fehlbestandsbericht und an einem gesuchten Buch unter „Meldungen“. Die Theke hat für die
+     Rückgabe ihr eigenes Fenster.
 
      Ein Dialog und keine Meldung am Rand: Eine Meldung verschwindet von selbst und wird von der
      nächsten ersetzt, und das Buch stünde im Regal, während jemand darauf wartet. M3, Snackbar:

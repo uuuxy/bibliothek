@@ -22,9 +22,10 @@
 	// die Schulleitung fest, nicht die Bücherei. Gebucht wird trotzdem, was den Bestand
 	// angeht. Entschieden wird es am Server (internal/repository/schaden_melden.go); hier steht nur,
 	// was der Dialog zeigt und fragt.
-	/** onSubmit liefert den Grund, wenn die Meldung scheiterte.
-	 *  @type {{ ausleihe: any, onCancel: () => void, onSubmit: (grund: string, betrag: number, art: string) => Promise<string> | void, isSubmitting?: boolean }} */
-	let { ausleihe, onCancel, onSubmit, isSubmitting } = $props();
+	/** onSubmit liefert den Grund, wenn die Meldung scheiterte. nurVerloren: Die Wahl fiel schon im
+	 *  Menü eines gesuchten Buchs unter „Meldungen“ (GesuchtAbhaken), die drei Knöpfe fehlen.
+	 *  @type {{ ausleihe: any, onCancel: () => void, onSubmit: (grund: string, betrag: number, art: string) => Promise<string> | void, isSubmitting?: boolean, nurVerloren?: boolean }} */
+	let { ausleihe, onCancel, onSubmit, isSubmitting, nurVerloren = false } = $props();
 	const ohneForderung = $derived(!!ausleihe?.ohneForderung);
 	// Ein Gerät bleibt in der Geräteverwaltung: beschädigt als defekt, verloren als verloren
 	// (internal/repository/schaden_geraet.go). Die Forderung entsteht wie beim Buch; einen Vorschlag
@@ -52,6 +53,8 @@
 	// Klick schickte sonst eine Forderung über 0 €. Wer selbst einen Betrag tippt, hat gewählt.
 	let vorschlagLaeuft = $state(false);
 	const wartetAufVorschlag = $derived(vorschlagLaeuft && !vonHand);
+	// 0 € heißt keine Forderung (repository.SchadensAbfragen.Melde); der Satz oben sagt es, sobald es gilt.
+	const ohneBetrag = $derived(mitBetrag && !wartetAufVorschlag && schadensbetrag === 0);
 	/** Der Satz unter dem Betragsfeld: Herleitung, Ladehinweis oder Fehlermeldung. */
 	let herleitung = $state('');
 	// Der Knopf bleibt bedienbar: Fehlt Grund oder Betrag, nennt der Klick das Feld, wie in
@@ -119,29 +122,33 @@
 	<Dialog open={true} onclose={onCancel} ebene="darueber" beschriftetDurch="schaden-titel">
 		<div class="p-6">
 			<h3 id="schaden-titel" class="dialog-titel mb-2">Verlust oder Schaden melden</h3>
-			<SchadenMeldenHinweis {ausleihe} {art} {geraet} {ohneForderung} />
+			<SchadenMeldenHinweis {ausleihe} {art} {geraet} {ohneForderung} {ohneBetrag} />
 
 			<div class="space-y-4">
 				<Pflichthinweis />
-				<fieldset class="space-y-2">
-					<legend class="text-title-small text-on-surface">Was ist passiert?</legend>
-					<Radio
-						bind:group={art}
-						value="nicht_zurueckgegeben"
-						etikett="Verloren, nicht zurückgegeben"
-					/>
-					<Radio bind:group={art} value="beschaedigt" etikett="Beschädigt zurückgegeben" />
-					<!-- Gesucht wird ein Buch; ein Gerät führt die Geräteverwaltung. Die Vorgabe „Verloren“
-					     passt hier nicht und weicht der eigenen Notiz. -->
-					{#if !geraet}
+				{#if !nurVerloren}
+					<fieldset class="space-y-2">
+						<legend class="text-title-small text-on-surface">Was ist passiert?</legend>
 						<Radio
 							bind:group={art}
-							value="gesucht"
-							etikett="Laut {ohneForderung ? 'Ausleiher' : 'Schüler'} zurückgegeben, nicht gefunden"
-							onchange={() => grund === 'Verloren' && (grund = '')}
+							value="nicht_zurueckgegeben"
+							etikett="Verloren, nicht zurückgegeben"
 						/>
-					{/if}
-				</fieldset>
+						<Radio bind:group={art} value="beschaedigt" etikett="Beschädigt zurückgegeben" />
+						<!-- Gesucht wird ein Buch; ein Gerät führt die Geräteverwaltung. Die Vorgabe „Verloren“
+						     passt hier nicht und weicht der eigenen Notiz. -->
+						{#if !geraet}
+							<Radio
+								bind:group={art}
+								value="gesucht"
+								etikett="Laut {ohneForderung
+									? 'Ausleiher'
+									: 'Schüler'} zurückgegeben, nicht gefunden"
+								onchange={() => grund === 'Verloren' && (grund = '')}
+							/>
+						{/if}
+					</fieldset>
+				{/if}
 				<Feld
 					id="damage-reason"
 					etikett="Grund"

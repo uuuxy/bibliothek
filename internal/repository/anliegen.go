@@ -35,11 +35,13 @@ type Anliegen struct {
 	// Von ist Vorname und Nachname der Lehrkraft und leer, wenn das Konto gelöscht ist.
 	Von string `json:"von,omitempty"`
 	// Nur bei einem gesuchten Buch: der Leser der Ausleihe mit Kennung, Name und Art (schueler,
-	// lehrkraft …) und die Nummer des Exemplars.
-	LeserID   string `json:"leser_id,omitempty"`
-	LeserName string `json:"leser_name,omitempty"`
-	LeserArt  string `json:"leser_art,omitempty"`
-	BarcodeID string `json:"barcode_id,omitempty"`
+	// lehrkraft …), Nummer und Kennung des Exemplars. Die Kennung braucht „Nicht gefunden“ für den
+	// Vorschlag des Ersatzbetrags.
+	LeserID    string `json:"leser_id,omitempty"`
+	LeserName  string `json:"leser_name,omitempty"`
+	LeserArt   string `json:"leser_art,omitempty"`
+	BarcodeID  string `json:"barcode_id,omitempty"`
+	ExemplarID string `json:"exemplar_id,omitempty"`
 }
 
 // AnliegenErledigt trägt, was die Mail nach dem Abhaken braucht.

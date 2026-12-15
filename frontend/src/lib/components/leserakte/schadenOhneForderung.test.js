@@ -65,7 +65,11 @@ describe('Verlust oder Schaden melden: Gerät', () => {
 
 		expect(text()).toContain('Gerät G-1');
 		expect(text()).toContain('steht danach als verloren in der Geräteverwaltung');
+		// Ohne Vorschlag steht 0 € im Feld, und 0 € heißt keine Forderung; mit Betrag entsteht eine.
+		expect(text()).toContain('Mit 0 € entsteht keine Forderung');
+		await fireEvent.input(screen.getByLabelText(/Ersatzbetrag/), { target: { value: '3' } });
 		expect(text()).toContain('Die Forderung steht danach unter');
+		await fireEvent.input(screen.getByLabelText(/Ersatzbetrag/), { target: { value: '0' } });
 		expect(screen.getByText('Für Geräte gibt es keinen Vorschlag')).toBeTruthy();
 		await fireEvent.click(screen.getByLabelText('Beschädigt zurückgegeben'));
 		expect(text()).toContain('steht danach als defekt in der Geräteverwaltung');

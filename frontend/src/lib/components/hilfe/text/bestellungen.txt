@@ -75,4 +75,4 @@
 3. Klick auf „Erledigt & Mail senden“. Die Lehrkraft bekommt die Mail.
 - Liste drucken: Die offenen Meldungen, zum Abhaken mit dem Stift.
 - Zettel drucken: Hak die Kästchen der Meldungen an, die du zurücklegst. Je Meldung kommt ein Blatt mit der Klasse, ohne Klasse mit dem Namen, für den Stapel. Solange etwas angehakt ist, ist „Liste drucken“ weg.
-* Gesuchte Bücher stehen mit in der Liste, ohne „Abhaken“: Sie gehen von selbst, sobald das Buch zurückgebucht oder als verloren gemeldet ist. Der Name öffnet die Leserakte, der Titel die Buchakte.
+* Gesuchte Bücher stehen mit in der Liste. Ihr „Abhaken“ fragt, wie die Suche ausging: „Gefunden, zurückbuchen“ bucht die Rückgabe wie an der Theke, „Nicht gefunden, verloren …“ meldet den Verlust. Trägt die Schule ihn, trag 0 € ein, dann entsteht keine Forderung. Wird das Buch an der Theke gescannt, geht die Zeile von selbst. Der Name öffnet die Leserakte, der Titel die Buchakte.

@@ -17,8 +17,8 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({
 }));
 
 // Ein gesuchtes Buch steht unter „Meldungen“ zwischen den Meldungen der Lehrkräfte. Name und Titel
-// führen zur Akte; abgehakt wird es nicht, es geht mit Rückgabe oder Verlust
-// (internal/repository/ausleihe_gesucht.go).
+// führen zur Akte; „Abhaken“ öffnet ein Menü mit dem Ausgang, denn es geht nur mit Rückgabe oder
+// Verlust (GesuchtAbhaken.svelte, internal/repository/ausleihe_gesucht.go).
 const gesucht = {
 	id: 'g',
 	art: 'gesucht',
@@ -60,7 +60,7 @@ beforeEach(() => {
 });
 
 describe('AnliegenListe: gesuchte Bücher', () => {
-	it('zeigt Klasse, Name, Exemplar und Grund bei den Meldungen, ohne Abhaken', async () => {
+	it('zeigt Klasse, Name, Exemplar und Grund bei den Meldungen, Abhaken mit Menü', async () => {
 		const screen = lade([wunsch, meldung, gesucht]);
 		const zeile = /** @type {HTMLElement} */ (
 			(await screen.findByRole('button', { name: 'Andorra' })).closest('li')
@@ -69,8 +69,12 @@ describe('AnliegenListe: gesuchte Bücher', () => {
 			'Klasse 08B · Ida Birke · Exemplar 4000000000108 · laut Schüler zurückgegeben, gesucht seit 15.12.2026 · „Sagt, am 10.12. abgegeben“'
 		);
 		expect(within(zeile).getByText('Gesucht')).toBeTruthy();
-		expect(within(zeile).queryByRole('button', { name: /Abhaken/ })).toBeNull();
-		expect(screen.getAllByRole('button', { name: /Abhaken/ })).toHaveLength(2);
+		expect(
+			within(zeile)
+				.getByRole('button', { name: /Abhaken/ })
+				.getAttribute('aria-haspopup')
+		).toBe('menu');
+		expect(screen.getAllByRole('button', { name: /Abhaken/ })).toHaveLength(3);
 		expect(
 			screen.getByRole('checkbox', { name: 'Andorra, gesucht bei Ida Birke auswählen' })
 		).toBeTruthy();

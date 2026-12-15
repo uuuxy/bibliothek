@@ -22,7 +22,7 @@ type schadensMeldung interface {
 }
 
 // SchadenMelden meldet einen Verlust oder Schaden (POST /api/damage/report): Das Exemplar wird
-// ausgesondert, die Forderung angelegt und die Ausleihe beendet.
+// ausgesondert, die Forderung angelegt (bei 0 € keine) und die Ausleihe beendet.
 func (t *Tueren) SchadenMelden(schadensAbfragen schadensMeldung) http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
 		claims, ok := auth.ClaimsAusKontext(r.Context())
@@ -51,7 +51,7 @@ func (t *Tueren) SchadenMelden(schadensAbfragen schadensMeldung) http.HandlerFun
 			return apierrors.BadRequest("Bitte angeben, ob das Buch nicht zurückgegeben oder beschädigt zurückgegeben wurde",
 				errors.New("art fehlt oder ist ungültig"))
 		}
-		// 0 € ist erlaubt (beim Kollegium fragt der Dialog keinen Betrag); ein negativer Betrag
+		// 0 € ist erlaubt und heißt keine Forderung (SchadensAbfragen.Melde); ein negativer Betrag
 		// scheiterte sonst erst an der Regel der Datenbank, als Serverfehler ohne Grund.
 		if req.Betrag < 0 {
 			return apierrors.BadRequest("Der Betrag darf nicht negativ sein", errors.New("betrag negativ"))

@@ -1,6 +1,6 @@
 <!-- @component AnliegenListe — Arbeitsliste der Bibliothek für Meldungen der Lehrkräfte aus dem Portal
-     und gesuchte Bücher, ohne Ticketsystem: „Abhaken" mailt der Lehrkraft die Notiz, ein gesuchtes Buch
-     geht mit Rückgabe oder Verlust. Wünsche legt das Portal nicht mehr an; alte stehen hier mit. -->
+     und gesuchte Bücher, ohne Ticketsystem: „Abhaken" mailt der Lehrkraft die Notiz, an einem gesuchten
+     Buch fragt es nach dem Ausgang (GesuchtAbhaken). Wünsche legt das Portal nicht mehr an. -->
 <script>
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -12,6 +12,7 @@
 	import Button from '../ui/Button.svelte';
 	import BuchZeile from '../ui/BuchZeile.svelte';
 	import NotizZeile from './NotizZeile.svelte';
+	import GesuchtAbhaken from './GesuchtAbhaken.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import { formatDatum } from '../../utils/format.js';
@@ -26,7 +27,7 @@
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_reports'));
 
-	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string, leser_id?: string, leser_name?: string, leser_art?: string, barcode_id?: string }} Anliegen */
+	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string, leser_id?: string, leser_name?: string, leser_art?: string, barcode_id?: string, exemplar_id?: string }} Anliegen */
 
 	// Laden, Ladezustand und Ladefehler liegen in anliegenListe.svelte.js (Größen-Ratsche).
 	const anliegen = erzeugeAnliegenListe();
@@ -36,17 +37,12 @@
 	let completingId = $state(null);
 	let notiz = $state('');
 
-	// Ein Problem soll am selben Tag erledigt werden, ein Wunsch wartet auf die Bestellung.
-	// Die Meldungen tragen keine Zwischenüberschrift: Sie stünde direkt unter der der Seite.
-	const abschnitte = $derived(
-		[
-			{ titel: '', liste: anliegen.liste.filter((a) => a.art !== 'wunsch') },
-			{ titel: 'Wünsche', liste: anliegen.liste.filter((a) => a.art === 'wunsch') }
-		].filter((g) => g.liste.length > 0)
-	);
 	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
 	// Der Server liefert nach Alter gemischt, der Bildschirm die Meldungen vor den Wünschen.
-	const druck = erzeugeDruckAuswahl(() => abschnitte.flatMap((g) => g.liste), MELDUNGEN_DRUCK);
+	const druck = erzeugeDruckAuswahl(
+		() => anliegen.abschnitte.flatMap((g) => g.liste),
+		MELDUNGEN_DRUCK
+	);
 
 	onMount(anliegen.laden);
 
@@ -131,7 +127,9 @@
 				: { text: 'Meldung', ton: 'fehler' }}
 	>
 		{#snippet aktion()}
-			{#if confirmingId !== a.id && !gesucht && darfErledigen}
+			{#if gesucht}
+				<GesuchtAbhaken meldung={a} onerledigt={() => anliegen.entferne(a.id)} />
+			{:else if confirmingId !== a.id && darfErledigen}
 				<Button variant="tonal" onclick={() => requestConfirm(a.id)}>
 					<Icon name="check" />
 					Abhaken
@@ -183,7 +181,7 @@
 		<SuchZustand symbol="inbox" titel="Keine offenen Meldungen" />
 	{:else}
 		<!-- M3 Lists: Ein Abstand trennt die Gruppen, die Linien nur die Zeilen einer Gruppe. -->
-		{#each abschnitte as g (g.titel)}
+		{#each anliegen.abschnitte as g (g.titel)}
 			<section class="space-y-1">
 				{#if g.titel}
 					<h3 class="text-title-medium text-on-surface">{g.titel}</h3>

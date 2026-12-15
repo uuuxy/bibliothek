@@ -7,8 +7,13 @@ import { join, relative } from 'node:path';
 // (Etiketten-Titelsuche, Vormerkungs-Schülersuche) schickten ihren Freitext an genau
 // diese Tür und werteten nur `search_results` aus — ein Scan im Druck-Center hätte still
 // ein Buch zurückgebucht (Suche-Inventur 03.09.2026). Suchen gehen an eine Such-Tür —
-// welche, entscheidet der Bildschirm (zweite Ratsche unten).
-const ERLAUBT = new Set(['lib/stores/omniboxBuchung.svelte.js']);
+// welche, entscheidet der Bildschirm (zweite Ratsche unten). Gewollt bucht hier außer der Theke
+// nur „Gefunden, zurückbuchen“ an einem gesuchten Buch unter „Meldungen“: eine ausdrücklich gewählte
+// Rückgabe mit der Nummer aus der Datenbank, kein Freitext (gesuchtGefunden.js).
+const ERLAUBT = new Set([
+	'lib/stores/omniboxBuchung.svelte.js',
+	'lib/components/bestellungen/gesuchtGefunden.js'
+]);
 const WURZEL = join(import.meta.dirname, '..');
 
 function dateien(dir, out = []) {
