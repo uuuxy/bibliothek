@@ -19,7 +19,10 @@ test.describe('Schüler-Etiketten', () => {
 	const s = uniqueSuffix().slice(0, 6);
 
 	test.beforeEach(() => {
+		// Jeder Test beginnt mit einem neuen Bogen: Der Server merkt sich je Format das nächste
+		// freie Feld, und ein Druck eines früheren Tests rückte es weiter.
 		seedSQL(`
+			DELETE FROM etikettenboegen;
 			INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr)
 			VALUES ('ETIK-A-${s}', 'Ayse', 'Etikett${s}', '8G2', 2031),
 			       ('ETIK-B-${s}', 'Bela',  'Etikett${s}', '8G2', 2031);
@@ -107,6 +110,8 @@ test.describe('Schüler-Etiketten', () => {
 		const gesendet = JSON.parse(bogen.request().postData() ?? '{}');
 		expect(gesendet.startPosition).toBe(5);
 		expect(gesendet.schuelerIds).toHaveLength(2);
+		// Zwei Etiketten ab Feld 5: Der nächste Druck beginnt auf Feld 7.
+		await expect(balken.getByRole('spinbutton')).toHaveValue('7');
 		// Namen dürfen NICHT mitgeschickt werden — die holt der Server selbst.
 		expect(JSON.stringify(gesendet)).not.toContain(`Etikett${s}`);
 

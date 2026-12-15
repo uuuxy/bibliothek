@@ -2079,7 +2079,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('203_letzte_ausleihe_geloeschter.sql'),
 ('204_signatur_je_exemplar.sql'),
 ('205_gesuchte_buecher.sql'),
-('206_warenkorb_ohne_etiketten.sql')
+('206_warenkorb_ohne_etiketten.sql'),
+('207_etikettenboegen.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2462,4 +2463,18 @@ CREATE TABLE IF NOT EXISTS leser_nicht_doppelt (
     PRIMARY KEY (leser_id, anderer_leser_id),
     -- Ein Paar hat eine Schreibweise; sonst stünde (a, b) neben (b, a).
     CONSTRAINT chk_leser_nicht_doppelt_reihenfolge CHECK (leser_id < anderer_leser_id)
+);
+
+-- Migration 207: Der angefangene Etikettenbogen je Format (repository/etikettenboegen.go): auf welchem
+-- Feld der nächste Druck beginnt und mit welcher Schriftgröße die Signatur zuletzt darauf stand.
+CREATE TABLE IF NOT EXISTS etikettenboegen (
+    -- Die Kennung aus internal/pdf/etikett_formate.go; die Tür prüft sie vor dem Schreiben.
+    format_id        TEXT PRIMARY KEY
+        CONSTRAINT chk_etikettenboegen_format CHECK (format_id <> ''),
+    naechstes_feld   INTEGER NOT NULL
+        CONSTRAINT chk_etikettenboegen_feld CHECK (naechstes_feld >= 1),
+    -- NULL, solange auf diesem Bogen keine Signatur gedruckt ist.
+    signatur_schrift DOUBLE PRECISION
+        CONSTRAINT chk_etikettenboegen_schrift CHECK (signatur_schrift BETWEEN 8 AND 48),
+    aktualisiert_am  TIMESTAMPTZ NOT NULL DEFAULT now()
 );

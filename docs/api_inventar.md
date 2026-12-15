@@ -1,6 +1,6 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-15. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-16. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (242)
+## Alle registrierten Routen (243)
 
 - `/`
 - `/favicon.ico`
@@ -121,6 +121,7 @@
 - `GET /api/portal/klassensaetze`
 - `GET /api/portal/lernmittel`
 - `GET /api/portal/lernmittel/export`
+- `GET /api/print/etikettenboegen`
 - `GET /api/print/kontoauszug/{schueler_id}`
 - `GET /api/print/rechnung/{schueler_id}`
 - `GET /api/public/bestellung/{token}`

@@ -68,7 +68,7 @@
 					</span>
 				</div>
 				<p class="text-xs text-on-surface-variant mt-1">
-					Für angebrochene Bögen: Gibt an, auf welchem Feld der Druck starten soll
+					Rückt nach jedem Druck auf das nächste freie Feld; für einen neuen Bogen 1 eintragen
 				</p>
 			</div>
 

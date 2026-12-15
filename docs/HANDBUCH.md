@@ -124,6 +124,9 @@ _Ausleihe (Theke)_.
   Rücken liegen. Die _Schriftgröße der Signatur_ ist einstellbar (8 bis 48 pt, vorgegeben 14 pt);
   passt eine Zeile nicht aufs Etikett, steht sie kleiner. Es nimmt kein Exemplar von _Fehlende
   Etiketten_. Das große Lernmittel-Etikett trägt eine Ausleihtabelle.
+- Die _Startposition_ rückt nach jedem Druck auf das nächste freie Feld des Bogens, auch nach
+  Schüler-Etiketten auf demselben Bogen; der Stand liegt am Server, jeder Arbeitsplatz sieht ihn.
+  Für einen neuen Bogen 1 eintragen. Die Schriftgröße der Signatur merkt sich das Programm je Bogen.
 - _Aufdruck_ „Strichcode und Signatur“ oder „QR-Code und Signatur“ druckt beides in einem Gang: je
   Exemplar erst das Code-Etikett, im Feld dahinter die Signatur. Ein Titel ohne Signatur hält den
   Druck mit einer Meldung an.

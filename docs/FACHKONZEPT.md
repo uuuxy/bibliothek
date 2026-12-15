@@ -642,6 +642,11 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   die Signatur auf den Bogen; ein Titel ohne Signatur sperrt den Auftrag. Die Schriftgröße der
   Signatur wählt, wer druckt (`signaturSchrift`, 8 bis 48 pt, vorgegeben 14 pt); sie sinkt, wenn
   eine Zeile nicht in ihre Hälfte des Etiketts oder in seine Breite passt.
+  Nach jedem Druck hält der Server je Bogenformat das nächste freie Feld fest und, wenn eine
+  Signatur darauf stand, ihre Schriftgröße (Tabelle `etikettenboegen`); Druck-Center und
+  Schülerdatei setzen damit die Startposition, für Buch- und Schüler-Etiketten gemeinsam
+  (`GET /api/print/etikettenboegen`). Die Vorschau holt dasselbe PDF ohne `merken` und zählt
+  nicht, ebenso das Muster des Ausweis-Designers. Eine Zahl von Hand gilt bis zum nächsten Druck.
 - **Fehlende Etiketten:** die Exemplare, deren Etikett noch nicht gedruckt ist
   (`etikett_gedruckt = false`, §13); ihre Zahl steht am Menüpunkt und am Reiter.
 - **Das große Lernmittel-Etikett** mit Ausleihtabelle entsteht mit der Bestellung, als
