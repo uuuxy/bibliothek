@@ -233,7 +233,8 @@ func tilgeSpurenUndLoescheLeser(ctx context.Context, tx pgx.Tx, leserID, bearbei
 	// Eine offene Ausleihe behält ihren Leser, und der Fremdschlüssel hält das Löschen auf. Die
 	// Rufer prüfen vorher (pruefeKeineOffenenVorgaenge); dies ist die letzte Sicherung, falls eine
 	// Ausleihe dazwischen entsteht.
-	if _, err := tx.Exec(ctx, `UPDATE ausleihen SET schueler_id = NULL WHERE schueler_id = $1 AND rueckgabe_am IS NOT NULL`, leserID); err != nil {
+	// Die Notiz einer Suche (Migration 205) kann über das Kind erzählen; sie geht mit ihm.
+	if _, err := tx.Exec(ctx, `UPDATE ausleihen SET schueler_id = NULL, gesucht_grund = NULL WHERE schueler_id = $1 AND rueckgabe_am IS NOT NULL`, leserID); err != nil {
 		return fmt.Errorf("anonymizing loans: %w", err)
 	}
 	// Eine unbezahlte Forderung bleibt wie eine offene Ausleihe stehen, und ihr Fremdschlüssel hält

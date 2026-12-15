@@ -1218,6 +1218,12 @@ CREATE TABLE ausleihen (
     mahnstufe INTEGER NOT NULL DEFAULT 0,
     letztes_mahndatum TIMESTAMP WITH TIME ZONE,
 
+    -- Gesucht (Migration 205): laut Leser zurückgegeben, aber weder zurückgebucht noch im Regal.
+    -- Seit wann, und die Notiz dazu. NULL = nicht gesucht. Solange wird nicht gemahnt
+    -- (repository.sqlAusleiheNichtGesucht).
+    gesucht_seit TIMESTAMP WITH TIME ZONE,
+    gesucht_grund TEXT,
+
     -- Constraint: Exactly one item must be borrowed (book or device)
     CONSTRAINT check_loan_item CHECK (
         (exemplar_id IS NOT NULL AND geraet_id IS NULL) OR
@@ -1236,6 +1242,8 @@ CREATE INDEX idx_ausleihen_aktive ON ausleihen (rueckgabe_am) WHERE rueckgabe_am
 -- Datenintegrität: höchstens EINE aktive Ausleihe je Exemplar bzw. Gerät (siehe Migration 033).
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_ausleihen_aktiv_exemplar ON ausleihen (exemplar_id) WHERE rueckgabe_am IS NULL AND exemplar_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_ausleihen_aktiv_geraet ON ausleihen (geraet_id) WHERE rueckgabe_am IS NULL AND geraet_id IS NOT NULL;
+-- Migration 205: die offenen gesuchten Ausleihen, für die Liste „Meldungen“ und ihre Zahl.
+CREATE INDEX idx_ausleihen_gesucht ON ausleihen (gesucht_seit) WHERE gesucht_seit IS NOT NULL AND rueckgabe_am IS NULL;
 CREATE INDEX idx_ausleihen_rueckgabe_frist ON ausleihen (rueckgabe_frist);
 
 -- Migration 137: Jede Rückgabe stempelt leser.letzter_vorgang_am — die Uhr der Karenz.
@@ -2069,7 +2077,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('201_frist_bis_tagesende.sql'),
 ('202_inventur_bezeichnung_ohne_grenze.sql'),
 ('203_letzte_ausleihe_geloeschter.sql'),
-('204_signatur_je_exemplar.sql')
+('204_signatur_je_exemplar.sql'),
+('205_gesuchte_buecher.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

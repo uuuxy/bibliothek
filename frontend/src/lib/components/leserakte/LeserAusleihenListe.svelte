@@ -113,6 +113,15 @@
 								{#if book.ist_lernmittel}
 									<StatusChip text="Lernmittel" />
 								{/if}
+								{#if book.gesucht_seit}
+									<StatusChip
+										text="Gesucht"
+										ton="warten"
+										tip="Seit {formatDatum(
+											book.gesucht_seit
+										)} unter „Meldungen“, wird nicht gemahnt"
+									/>
+								{/if}
 							</div>
 						</div>
 					</td>

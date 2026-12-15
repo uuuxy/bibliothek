@@ -94,6 +94,8 @@ func (s *Server) registriereLeserRouten(mux *http.ServeMux, leserAbfragen *repos
 	schadensAbfragen := repository.NewSchadensAbfragen(s.DB.Pool)
 	// Einen Schaden melden legt eine Forderung an; das Recht ging aus edit_students hervor.
 	mux.Handle("POST /api/damage/report", s.verlangeRecht("report_damage")(s.schaden().SchadenMelden(schadensAbfragen)))
+	// Gesucht: laut Leser zurückgegeben, nicht gefunden. Kein Schadensfall, derselbe Dialog (Migration 205).
+	mux.Handle("POST /api/ausleihen/{ausleihe_id}/gesucht", s.verlangeRecht("report_damage")(s.schaden().AusleiheGesucht()))
 	// Gebühren-Erledigung: Lesen wie die Akte (view_students), Erledigen mit manage_claims; die
 	// Begründung steht im Kopf von internal/api/schaden/forderung_erledigen.go.
 	mux.Handle("GET /api/schueler/{id}/schadensfaelle", s.verlangeRecht("view_students")(s.schaden().SchadensfaelleDesSchuelers(schadensAbfragen)))

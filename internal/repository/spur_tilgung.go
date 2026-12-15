@@ -100,10 +100,11 @@ var spurTilgungen = []SpurTilgung{
 		// (dsgvo_auskunft.go: tabelle = 'ausleihen' und details->>'schueler_id'). Der Eintrag
 		// bleibt als Nachweis, dass ein Exemplar unterwegs war; es fallen die Schlüssel mit
 		// Personenbezug, dieselben, die auch die Befristung der Lesehistorie entfernt
-		// (internal/jobs/cron_dsgvo_lesehistorie.go).
+		// (internal/jobs/cron_dsgvo_lesehistorie.go). Die Notiz einer Suche (grund) fällt hier
+		// mit: Der Schritt danach findet den Eintrag ohne Kennung nicht mehr.
 		Beschreibung: "audit_log: Lesehistorie, tabelle='ausleihen'",
 		sql: `UPDATE audit_log
-			SET details = details - 'schueler_id' - 'entleiher'
+			SET details = details - 'schueler_id' - 'entleiher' - 'grund'
 			WHERE tabelle = 'ausleihen' AND details->>'schueler_id' = ANY($1::text[])`,
 	},
 	{

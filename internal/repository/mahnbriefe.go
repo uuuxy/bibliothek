@@ -51,13 +51,14 @@ const sqlMahnbriefe = `
 	WHERE a.id = ANY($1) AND a.rueckgabe_am IS NULL
 	  AND a.rueckgabe_frist < CURRENT_TIMESTAMP
 	  AND s.deleted_at IS NULL
+	  AND ` + sqlAusleiheNichtGesucht + `
 	ORDER BY s.ist_abgaenger, s.klasse COLLATE deutsch, s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id,
 	         a.rueckgabe_frist, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, COALESCE(e.barcode_id, g.barcode_id)
 `
 
 // ErhoeheMahnstufe erhöht die Mahnstufe der genannten Ausleihen und liefert, wie viele es traf.
 // Gezählt wird, was auf dem Mahnbrief steht (sqlMahnbriefe): das offene Buch eines Schülers
-// außerhalb des Papierkorbs, dessen Frist abgelaufen ist. Eine Ausleihe steigt höchstens
+// außerhalb des Papierkorbs, dessen Frist abgelaufen ist und das nicht gesucht wird. Eine Ausleihe steigt höchstens
 // einmal je Kalendertag der Schule, deshalb stehen beide Seiten des Vergleichs in der
 // Schulzeitzone. Das UPDATE sperrt die getroffenen Zeilen bis zum Commit.
 func (a *MahnwesenAbfragen) ErhoeheMahnstufe(ctx context.Context, tx pgx.Tx, ids []string) (int64, error) {
@@ -71,6 +72,7 @@ func (a *MahnwesenAbfragen) ErhoeheMahnstufe(ctx context.Context, tx pgx.Tx, ids
 		  AND s.deleted_at IS NULL
 		  AND a.rueckgabe_am IS NULL
 		  AND a.rueckgabe_frist < CURRENT_TIMESTAMP
+		  AND `+sqlAusleiheNichtGesucht+`
 		  AND (a.letztes_mahndatum IS NULL
 		       OR (a.letztes_mahndatum AT TIME ZONE '`+schulzeit.ZonenName+`')::date < `+schulzeit.SQLHeute+`)
 	`, ids)

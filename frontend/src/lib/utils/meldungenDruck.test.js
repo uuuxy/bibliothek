@@ -66,6 +66,39 @@ describe('baueMeldungenDruckHtml', () => {
 		expect(html).toContain('Erstellt am: 08.12.2026 | offen: 2 | die älteste zuerst');
 	});
 
+	// Ein gesuchtes Buch steht bei den Meldungen, mit Exemplar und Leser statt der Lehrkraft.
+	it('druckt ein gesuchtes Buch bei den Meldungen, mit Exemplar und Leser', () => {
+		const html = baueMeldungenDruckHtml(
+			[
+				{ art: 'wunsch', titel_text: 'Atlas', klasse: '05A', erstellt_am: '2026-09-01T08:00:00Z' },
+				{
+					art: 'gesucht',
+					titel_text: 'Andorra',
+					klasse: '08B',
+					kommentar: 'Sagt, abgegeben',
+					erstellt_am: '2026-12-15T09:00:00Z',
+					leser_name: 'Ida Birke',
+					leser_art: 'schueler',
+					barcode_id: '4000000000108'
+				}
+			],
+			TAG
+		);
+		expect(rumpf(html)).toEqual([
+			[
+				'Andorra',
+				'',
+				'08B',
+				'Exemplar 4000000000108 · laut Schüler zurückgegeben, gesucht seit 15.12.2026 · Sagt, abgegeben',
+				'Ida Birke',
+				''
+			],
+			'Wünsche',
+			['Atlas', '', '05A', '', '01.09.2026', '']
+		]);
+		expect(html).toContain('Meldungen der Lehrkräfte und gesuchte Bücher');
+	});
+
 	it('ohne Wünsche steht keine leere Überschrift da', () => {
 		const html = baueMeldungenDruckHtml([{ art: 'meldung', titel_text: 'Natura 7' }], TAG);
 		expect(html).not.toContain('class="gruppe"');
@@ -92,5 +125,22 @@ describe('baueMeldungenZettelHtml', () => {
 		expect(html).toContain('<p>„fünf fehlen“</p>');
 		expect(html).toContain('<h1>Herr Beispiel</h1>');
 		expect(html).toContain('<p>Gemeldet von Herr Beispiel</p>');
+	});
+
+	it('nennt auf dem Blatt eines gesuchten Buchs Leser und Exemplar', () => {
+		const html = baueMeldungenZettelHtml([
+			{
+				art: 'gesucht',
+				titel_text: 'Andorra',
+				klasse: '08B',
+				erstellt_am: '2026-12-15T09:00:00Z',
+				leser_name: 'Ida Birke',
+				leser_art: 'lehrkraft',
+				barcode_id: '4000000000108'
+			}
+		]);
+		expect(html).toContain(
+			'<p>Ida Birke · Exemplar 4000000000108 · laut Ausleiher zurückgegeben, gesucht seit 15.12.2026</p>'
+		);
 	});
 });

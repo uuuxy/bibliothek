@@ -12,6 +12,7 @@
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
+	import SchadenMeldenHinweis from './SchadenMeldenHinweis.svelte';
 
 	// `book.ohneForderung` = der Entleiher ist ein Kollege. Gesetzt wird es beim Öffnen
 	// (useLeserakte: oeffneSchaden), damit die Entscheidung an einer Stelle steht. Dann
@@ -30,6 +31,11 @@
 	// gibt es nicht, weil keine Regel einen Ersatzwert für Geräte nennt.
 	const geraet = $derived(!!ausleihe?.ist_geraet);
 
+	// Die Fallgruppe steht im Bescheid an die Eltern (welches Kästchen, ob Rückgabe
+	// verlangt wird) — deshalb eine Wahl, kein Rückschluss aus dem Freitext. „gesucht“ ist keine
+	// Fallgruppe: Die Ausleihe bleibt, es entsteht keine Forderung, also auch kein Betrag.
+	let art = $state('nicht_zurueckgegeben');
+	const mitBetrag = $derived(!ohneForderung && art !== 'gesucht');
 	let grund = $state('Verloren');
 	// Startwert 0, kein fester Betrag: Der Server rechnet den Vorschlag am Buch und sagt dazu,
 	// wie er entstanden ist. Bis seine Antwort da ist, steht hier lieber 0 als eine Zahl, die
@@ -37,7 +43,7 @@
 	let schadensbetrag = $state(/** @type {number | null} */ (0));
 	// Leer oder keine Zahl hieße beim Server 0 €, also „ohne Forderung“, ohne dass es jemand wählte.
 	const betragFehlt = $derived(
-		!ohneForderung && !(Number.isFinite(schadensbetrag) && Number(schadensbetrag) >= 0)
+		mitBetrag && !(Number.isFinite(schadensbetrag) && Number(schadensbetrag) >= 0)
 	);
 	// Hat jemand den Betrag selbst eingetragen? Dann bleibt er stehen, auch wenn der Vorschlag
 	// erst danach eintrifft — sonst entstünde die Forderung über den Vorschlag statt den Betrag.
@@ -48,10 +54,6 @@
 	const wartetAufVorschlag = $derived(vorschlagLaeuft && !vonHand);
 	/** Der Satz unter dem Betragsfeld: Herleitung, Ladehinweis oder Fehlermeldung. */
 	let herleitung = $state('');
-	// Die Fallgruppe steht im Bescheid an die Eltern (welches Kästchen, ob Rückgabe
-	// verlangt wird) — deshalb eine Wahl, kein Rückschluss aus dem Freitext.
-	let art = $state('nicht_zurueckgegeben');
-	const geraetZustand = $derived(art === 'beschaedigt' ? 'defekt' : 'verloren');
 	// Der Knopf bleibt bedienbar: Fehlt Grund oder Betrag, nennt der Klick das Feld, wie in
 	// BuchFormular (ARCHITEKTUR, „Felder und Eingabe“).
 	let verlangt = $state(false);
@@ -108,7 +110,7 @@
 			return;
 		}
 		const lauf = anfrage.beginne();
-		const fehler = await onSubmit(grund, ohneForderung ? 0 : Number(schadensbetrag), art);
+		const fehler = await onSubmit(grund, mitBetrag ? Number(schadensbetrag) : 0, art);
 		if (fehler) lauf.scheitert(fehler, 'Nicht gemeldet', melde);
 	}
 </script>
@@ -117,26 +119,7 @@
 	<Dialog open={true} onclose={onCancel} ebene="darueber" beschriftetDurch="schaden-titel">
 		<div class="p-6">
 			<h3 id="schaden-titel" class="dialog-titel mb-2">Verlust oder Schaden melden</h3>
-			<p class="text-sm text-on-surface-variant mb-4">
-				Für <strong>{ausleihe.titel}</strong>, {geraet ? 'Gerät' : 'Exemplar'}
-				{ausleihe.barcode_id}.
-				{#if geraet && ohneForderung}
-					Die Ausleihe wird beendet, das Gerät steht danach als {geraetZustand} in der Geräteverwaltung
-					und ist nicht ausleihbar. Eine Forderung entsteht nicht: Ersatz von einer Lehrkraft zu verlangen
-					ist Sache der Schulleitung, nicht der Bücherei.
-				{:else if geraet}
-					Die Ausleihe wird beendet, das Gerät steht danach als {geraetZustand} in der Geräteverwaltung
-					und ist nicht ausleihbar. Die Forderung steht danach unter „Gebühren &amp; Schäden“ und wird
-					dort bezahlt; einen Bescheid gibt es für Geräte nicht.
-				{:else if ohneForderung}
-					Die Ausleihe wird beendet und das Exemplar ausgesondert. Eine Forderung entsteht nicht:
-					Ersatz von einer Lehrkraft zu verlangen ist Sache der Schulleitung, nicht der Bücherei.
-				{:else}
-					Die Ausleihe wird beendet und eine Forderung angelegt; sie steht danach unter „Gebühren
-					&amp; Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Bescheid an die Eltern ist der
-					nächste, eigene Schritt.
-				{/if}
-			</p>
+			<SchadenMeldenHinweis {ausleihe} {art} {geraet} {ohneForderung} />
 
 			<div class="space-y-4">
 				<Pflichthinweis />
@@ -148,6 +131,16 @@
 						etikett="Verloren, nicht zurückgegeben"
 					/>
 					<Radio bind:group={art} value="beschaedigt" etikett="Beschädigt zurückgegeben" />
+					<!-- Gesucht wird ein Buch; ein Gerät führt die Geräteverwaltung. Die Vorgabe „Verloren“
+					     passt hier nicht und weicht der eigenen Notiz. -->
+					{#if !geraet}
+						<Radio
+							bind:group={art}
+							value="gesucht"
+							etikett="Laut {ohneForderung ? 'Ausleiher' : 'Schüler'} zurückgegeben, nicht gefunden"
+							onchange={() => grund === 'Verloren' && (grund = '')}
+						/>
+					{/if}
 				</fieldset>
 				<Feld
 					id="damage-reason"
@@ -158,7 +151,7 @@
 					ungueltig={grundFehlt}
 					hint={grundFehlt ? 'Bitte den Grund eintragen' : ''}
 				/>
-				{#if !ohneForderung}
+				{#if mitBetrag}
 					<Feld
 						id="damage-amount"
 						etikett="Ersatzbetrag"
@@ -180,10 +173,11 @@
 				{/if}
 				<div class="flex gap-3 justify-end pt-4">
 					<Button variant="ghost" onclick={onCancel}>Abbrechen</Button>
+					<!-- Rot nur, wo die Ausleihe endet; die Suche bucht nichts (M3 Buttons). -->
 					<Button
-						variant="danger-solid"
+						variant={art === 'gesucht' ? 'primary' : 'danger-solid'}
 						onclick={melde}
-						disabled={isSubmitting || wartetAufVorschlag}
+						disabled={isSubmitting || (mitBetrag && wartetAufVorschlag)}
 					>
 						{isSubmitting ? 'Wird gemeldet …' : 'Melden'}
 					</Button>

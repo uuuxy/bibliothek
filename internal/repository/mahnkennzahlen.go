@@ -29,7 +29,8 @@ func LadeMahnKennzahlen(ctx context.Context, db Datenbank, typFilter string) (Ma
 	var k MahnKennzahlen
 	err := db.QueryRow(ctx, `
 			WITH laufend AS (
-				SELECT a.rueckgabe_frist < CURRENT_TIMESTAMP AS ueberfaellig,
+				-- Ein gesuchtes Buch läuft weiter, ist aber kein Mahnfall (Migration 205).
+				SELECT `+sqlAusleiheNichtGesucht+` AND a.rueckgabe_frist < CURRENT_TIMESTAMP AS ueberfaellig,
 				       GREATEST(0, EXTRACT(DAY FROM (CURRENT_TIMESTAMP - a.rueckgabe_frist))::int) AS tage
 				FROM ausleihen a
 				JOIN buecher_exemplare e ON e.id = a.exemplar_id

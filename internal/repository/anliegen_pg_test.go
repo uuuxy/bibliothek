@@ -32,7 +32,7 @@ func TestAnliegenLebenszyklus(t *testing.T) {
 	// zählt hier der Unterschied.
 	zaehle := func() int {
 		t.Helper()
-		n, err := repo.ZaehleOffene(ctx, lehrkraftID)
+		n, err := repo.ZaehleOffene(ctx, lehrkraftID, true)
 		if err != nil {
 			t.Fatalf("ZaehleOffene: %v", err)
 		}
@@ -56,7 +56,7 @@ func TestAnliegenLebenszyklus(t *testing.T) {
 		t.Errorf("ZaehleOffene = %d nach zwei neuen Anliegen, erwartet %d", n, vorher+2)
 	}
 
-	offene, err := repo.LadeOffene(ctx, lehrkraftID)
+	offene, err := repo.LadeOffene(ctx, lehrkraftID, true)
 	if err != nil {
 		t.Fatalf("ListOffene: %v", err)
 	}

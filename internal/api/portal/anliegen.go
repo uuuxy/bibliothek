@@ -129,7 +129,8 @@ func (t *Tueren) OffeneAnliegen() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		anliegen, err := repository.NewAnliegenAbfragen(t.DB.Pool).LadeOffene(r.Context(), kontoID)
+		// Gesuchte Bücher nennen Leser mit Namen und Klasse: nur mit view_students, auch in der Zahl.
+		anliegen, err := repository.NewAnliegenAbfragen(t.DB.Pool).LadeOffene(r.Context(), kontoID, t.HatRecht(r, "view_students"))
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
@@ -147,7 +148,7 @@ func (t *Tueren) OffeneAnliegenAnzahl() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		n, err := repository.NewAnliegenAbfragen(t.DB.Pool).ZaehleOffene(r.Context(), kontoID)
+		n, err := repository.NewAnliegenAbfragen(t.DB.Pool).ZaehleOffene(r.Context(), kontoID, t.HatRecht(r, "view_students"))
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return

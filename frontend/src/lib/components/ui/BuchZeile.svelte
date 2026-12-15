@@ -27,8 +27,11 @@
 	 * älteren Browsern an der falschen Stelle.
 	 *
 	 * @prop {string} titel - das Buch; daraus auch der Name des Covers und sein Platzhalter
+	 * @prop {string} [titelId] - der Titel öffnet dann die Buchakte (statistik/TitelZurAkte)
 	 * @prop {string} [vorsatz] - steht in der Headline vor dem Titel („Meldung: ")
 	 * @prop {string} [klasse]
+	 * @prop {{ id: string, name: string }} [leser] - nach der Klasse; der Name öffnet die Leserakte
+	 *   (mahnwesen/NameZurAkte)
 	 * @prop {string} [neben] - Person · Datum, nach der Klasse
 	 * @prop {string} [notiz] - Zitat der Lehrkraft, hinter dem Nebentext
 	 * @prop {string} [coverUrl]
@@ -47,10 +50,14 @@
 	import Kaestchen from './Kaestchen.svelte';
 	import StatusChip from './StatusChip.svelte';
 	import ZeilenBild from './ZeilenBild.svelte';
+	import TitelZurAkte from '../statistik/TitelZurAkte.svelte';
+	import NameZurAkte from '../mahnwesen/NameZurAkte.svelte';
 
-	/** @type {{ titel: string, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet, auswahl?: { gewaehlt: boolean, etikett: string, onumschalten: () => void } }} */
+	/** @type {{ titel: string, titelId?: string, leser?: { id: string, name: string }, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet, auswahl?: { gewaehlt: boolean, etikett: string, onumschalten: () => void } }} */
 	let {
 		titel,
+		titelId = '',
+		leser = undefined,
 		vorsatz = '',
 		klasse = '',
 		neben = '',
@@ -88,17 +95,27 @@
 		</div>
 		<div class="flex min-h-14 min-w-0 flex-1 flex-col justify-center">
 			<p class="flex items-center gap-2 text-body-large-emphasized text-on-surface">
-				<span class="truncate">{vorsatz}{titel}</span>
+				{#if titelId}
+					<TitelZurAkte id={titelId} {titel} rolle="text-body-large-emphasized" />
+				{:else}
+					<span class="truncate">{vorsatz}{titel}</span>
+				{/if}
 				{#if art}<StatusChip text={art.text} ton={art.ton ?? 'neutral'} />{/if}
 			</p>
 			<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-surface-variant">
 				<!-- Leer stünde der Text im Raster und rückte den Stand um den Abstand ein. -->
-				{#if klasse || rest}
+				{#if klasse || leser || rest}
 					<span class="min-w-0 wrap-break-word">
 						{#if klasse}
 							<span class="text-body-medium-emphasized text-on-surface">Klasse {klasse}</span>
 						{/if}
-						{klasse && rest ? `· ${rest}` : rest}
+						{#if leser}{klasse ? '· ' : ''}<NameZurAkte
+								id={leser.id}
+								name={leser.name}
+								etikett="Akte von {leser.name} öffnen"
+								rolle=""
+							/>{/if}
+						{(klasse || leser) && rest ? `· ${rest}` : rest}
 					</span>
 				{/if}
 				{#if chip}<StatusChip

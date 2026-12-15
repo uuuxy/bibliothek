@@ -6,6 +6,7 @@
 
 (SSE `/events`, Dashboards und Public-Endpoints können legitim ohne SPA-Aufrufer sein — vor dem Löschen prüfen!)
 
+- `POST /api/ausleihen/{ausleihe_id}/gesucht`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
 
@@ -15,7 +16,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (241)
+## Alle registrierten Routen (242)
 
 - `/`
 - `/favicon.ico`
@@ -172,6 +173,7 @@
 - `POST /api/admin/settings/mail/test`
 - `POST /api/anliegen`
 - `POST /api/ausleihen/global-extend-lmf`
+- `POST /api/ausleihen/{ausleihe_id}/gesucht`
 - `POST /api/ausleihen/{ausleihe_id}/verlaengern`
 - `POST /api/auth/entsperren`
 - `POST /api/auth/logout`

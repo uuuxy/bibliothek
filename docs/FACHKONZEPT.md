@@ -227,6 +227,7 @@ Das Mahnwesen kennt eine Frage: Welche offenen Bücher von Schülern sind über 
 - **Liste:** `GET /api/mahnwesen` nennt je Klasse und Schüler die offenen Bücher mit abgelaufener Frist. Die Reiter „Akut fällig" (bis 14 Tage) und „Eskaliert" (darüber) teilen sie nach der längsten Überschreitung je Schüler; gerechnet wird in der Oberfläche (`berechneMahnstufe`). Ehemalige stehen als eigene Gruppe am Ende (`ehemalige` in der Antwort), gleich welche Klasse sie zuletzt trugen: Der Klassenname gehört nach der Versetzung einem anderen Jahrgang. Die Gruppe hat keine Klassenleitung; der Mahnlauf lässt sie aus.
 - **Was hinausgeht:** der Mahnbrief je Schüler aus der Auswahl („Mahnbriefe drucken", `POST /api/admin/mahnungen/bulk-print`): ein Brief an die Eltern für das Fensterkuvert mit Anschrift und dem Text der Vorlage `MAHNUNG_ELTERN`; einen volljährigen Schüler schreibt er selbst an, mit der Vorlage `MAHNUNG_VOLLJAEHRIG`, wie Bescheid und Ersatzforderung (`sqlVolljaehrig`, ohne Geburtsdatum minderjährig). Ehemalige bekommen ihn wie alle über die Auswahl. Daneben, ohne zu zählen: je Klasse eine Mail an die Klassenleitung mit einem Blatt je Kind („Alle anmahnen", `POST /api/mail/send-bulk-overdue`) und der Ausdruck der Liste als Tabelle („Liste drucken"); er entsteht im Browser aus der geladenen Liste (`utils/mahnlisteDruck.js`). Ist eine Klasse gewählt, hakt der Versanddialog nur sie vor, hier wie bei den Kontoauszügen der Abgänger (`ui/KlassenVersandDialog`, `vorwahl`). Beide Knöpfe wirken auf die Mahnliste und stehen im Reiter „Schadensersatz“ nicht.
 - **Mahnstufe:** Nur der Druck der Mahnbriefe zählt sie (`ErhoeheMahnstufe`), höchstens einmal je Kalendertag der Schule und nur für ein Buch, das auf dem Brief steht: das offene Buch eines Schülers mit abgelaufener Frist. Ein zweiter Druck am selben Tag liefert den Brief und zählt nicht. Rückt die Frist in die Zukunft (Verlängerung, Termin aus dem LMF-Plan, Datum von Hand), fällt sie auf null. Sie steht an der Ausleihe (`ausleihen.mahnstufe`, `letztes_mahndatum`). Die Mahnliste zeigt je Schüler die höchste Zahl und den jüngsten Tag über seine Bücher („2× gemahnt, zuletzt 26.09.2026"), das Fenster für den Bescheid je Buch; eine aus Altsoftware übernommene Mahnstufe hat keinen Tag. Das Programm knüpft weder eine Gebühr noch eine Sperre an sie.
+- **Gesuchte Bücher:** Ein Buch, das laut Leser zurückgegeben, aber weder zurückgebucht noch im Regal ist, meldet die Bibliothek in der Leserakte als gesucht (§14). Solange mahnt das Programm es auf keinem Weg: nicht in der Liste, nicht in der Mail an die Klassenleitung, nicht im Mahnbrief und in seiner Mahnstufe, nicht in den Zahlen des Mahnwesens und nicht im Bescheid (`repository.sqlAusleiheNichtGesucht`). Die Überfällig-Automatik an der Theke (§2.2) zählt es weiter mit.
 - **Rechte:** Die Liste sehen und drucken verlangt `view_dunning` („Mahnwesen anzeigen“). Mahnbriefe drucken und der Mahnlauf verlangen `send_dunning` („Mahnungen versenden“): Der Druck zählt die Mahnung, der Lauf verschickt.
 - **Sperre und Geld:** Was ein Kind an der Theke anhält, steht in §2.2 (überfällige Bücher nach Zahl und Dauer, offene Forderung, Sperre von Hand). Eine Forderung entsteht mit einer Verlust- oder Schadensmeldung und dem Bescheid (§14); Mahngebühren gibt es nicht.
 
@@ -374,6 +375,14 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   drucken“.
 - Liste, Zahl im Menü und Abhaken gelten nur für den Bestand, für den das Konto zuständig ist
   (§12.2, „Zuständig für“); eine Meldung ohne Buch aus dem Katalog sehen alle.
+- **Gesuchte Bücher stehen mit in der Liste** (§14), an der Stelle ihrer Meldung und mit dem Chip
+  „Gesucht“: das Buch, Klasse und Name des Lesers, das Exemplar, seit wann gesucht wird, und die
+  Notiz. Der Titel öffnet die Buchakte, der Name die Leserakte. Abgehakt wird ein gesuchtes Buch
+  nicht; es verschwindet aus der Liste, sobald es zurückgebucht oder als verloren gemeldet ist. Weil
+  die Zeile einen Leser nennt, sehen sie nur Konten mit `view_students`, in der Liste wie in der Zahl
+  am Menüpunkt; die Zuständigkeit gilt wie für die Meldungen. Gedruckt stehen sie bei den Meldungen,
+  die Überschrift heißt dann „Meldungen der Lehrkräfte und gesuchte Bücher“; einen Zettel gibt es
+  für sie wie für jede Meldung.
 - Bewusst NICHT gebaut: Prioritäten, Kommentar-Threads, Genehmigungsketten,
   Deckungsprüfung — erst nachrüsten, wenn der Alltag sie vermisst.
 
@@ -1228,6 +1237,16 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   und der ist ein Schreiben an Erziehungsberechtigte; er braucht Klasse und Anschrift, die von einer Lehrkraft
   nirgends stehen. Ersatz von einer Lehrkraft zu verlangen ist Sache der Schulleitung gegenüber dem Dienstherrn
   und dort auch nur bei Vorsatz oder grober Fahrlässigkeit.
+- **Ein gesuchtes Buch ist kein Schaden.** Sagt der Leser, er habe das Buch zurückgegeben, und es ist
+  weder zurückgebucht noch im Regal, wählt die Bibliothek in „Verlust oder Schaden melden“ die dritte
+  Möglichkeit, „Laut Schüler zurückgegeben, nicht gefunden“ (beim Kollegium „Laut Ausleiher …“), und
+  trägt eine Notiz ein; einen Betrag gibt es dabei nicht (`POST /api/ausleihen/{ausleihe_id}/gesucht`,
+  Recht `report_damage`). Die Ausleihe bleibt bestehen, eine Forderung entsteht nicht, und die Akte
+  zeigt an der Zeile „Gesucht“. Das Buch wird nicht gemahnt (§3) und steht unter „Meldungen“ (§4.4),
+  bis es zurückgebucht oder als verloren gemeldet ist; beides beendet die Ausleihe. Eine zweite
+  Meldung ersetzt die Notiz, der Tag der ersten bleibt. Ein Gerät wird nicht gesucht, die Wahl fehlt
+  dort. Die Notiz steht an der Ausleihe und im Protokoll am Exemplar und geht mit dem Leser: mit der
+  Frist der Lesehistorie und beim Löschen.
 - **Ein verlorenes Buch oder Gerät bleibt verloren**, auch wenn danach ein Schaden an einer früheren
   Ausleihe gemeldet wird: Nur so bringen „Gefunden“ im Fehlbestandsbericht und „Wieder freigeben“ in der
   Geräteverwaltung es in den Umlauf zurück und stornieren die Forderung „nicht zurückgegeben“.

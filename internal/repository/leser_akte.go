@@ -36,6 +36,9 @@ type LaufendeAusleihe struct {
 	// IstGeraet heißt: Die Zeile ist ein Gerät; Titel trägt den Modellnamen. Verlust oder Schaden
 	// meldet die Geräteverwaltung, nicht die Akte.
 	IstGeraet bool `json:"ist_geraet"`
+	// GesuchtSeit steht, wenn das Buch als gesucht gemeldet ist (ausleihe_gesucht.go); die Akte
+	// zeigt dann „Gesucht“ an der Zeile.
+	GesuchtSeit *time.Time `json:"gesucht_seit,omitempty"`
 }
 
 // HatFoto sagt, ob zu dem Leser ein verschlüsseltes Foto gespeichert ist.
@@ -79,7 +82,8 @@ func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID strin
 			a.ausgeliehen_am,
 			a.rueckgabe_frist,
 			a.ist_handapparat,
-			a.geraet_id IS NOT NULL
+			a.geraet_id IS NOT NULL,
+			a.gesucht_seit
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON a.exemplar_id = e.id
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
@@ -109,6 +113,7 @@ func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID strin
 			&b.RueckgabeFrist,
 			&b.IstDauerleihe,
 			&b.IstGeraet,
+			&b.GesuchtSeit,
 		); err != nil {
 			return nil, err
 		}

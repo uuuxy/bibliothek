@@ -55,8 +55,8 @@ var (
 
 // LadeUeberfaelligeAusleihen liest die überfälligen Bücher eines Kindes ohne offene Forderung,
 // die Kandidaten für den Brief.
-// Dieselbe Bedingung wie die Mahnliste (rueckgabe_frist < jetzt); was schon eine Forderung
-// trägt, steht bei LadeOffeneForderungen.
+// Dieselbe Bedingung wie die Mahnliste (rueckgabe_frist < jetzt, nicht gesucht); was schon eine
+// Forderung trägt, steht bei LadeOffeneForderungen.
 func (a *BescheidAbfragen) LadeUeberfaelligeAusleihen(ctx context.Context, schuelerID string) ([]UeberfaelligeAusleihe, error) {
 	// Ein Zeitpunkt für beide Rechnungen dieser Funktion: Filterte die Abfrage mit der Uhr der
 	// Datenbank, während die Staffel das Schuljahr aus schulzeit.Jetzt() bestimmt, könnte am
@@ -76,6 +76,7 @@ func (a *BescheidAbfragen) LadeUeberfaelligeAusleihen(ctx context.Context, schue
 		WHERE a.schueler_id = $1
 		  AND a.rueckgabe_am IS NULL
 		  AND a.rueckgabe_frist < $2
+		  AND `+sqlAusleiheNichtGesucht+`
 		  -- Dauerleihen bleiben aussen vor: Sie werden nicht überfällig (dieselbe Regel wie
 		  -- in der Sperr-Automatik und in der Leserliste), und eine Forderung „wegen
 		  -- Überschreitung der Frist" gegen jemanden, der keine hat, wäre unbegründet.

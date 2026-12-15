@@ -56,8 +56,8 @@ func (g *klassenGruppen) merke(klasse string, ehemalig bool, schuelerID, name, a
 	g.klassen[ki].Schueler[si].Medien = append(g.klassen[ki].Schueler[si].Medien, medium)
 }
 
-// LadeUeberfaelligeNachKlasse ermittelt alle Ausleihen, deren Frist überschritten ist,
-// gruppiert nach Klasse und Schüler; Ehemalige stehen als eigene Gruppe am Ende. Ein
+// LadeUeberfaelligeNachKlasse ermittelt alle Ausleihen, deren Frist überschritten ist und die nicht
+// gesucht werden, gruppiert nach Klasse und Schüler; Ehemalige stehen als eigene Gruppe am Ende. Ein
 // optionaler Filter schränkt die Abfrage auf die heutigen Schüler einer Klasse ein.
 func (a *MahnwesenAbfragen) LadeUeberfaelligeNachKlasse(ctx context.Context, klassenFilter string) ([]MahnwesenKlasse, error) {
 	q := `
@@ -79,6 +79,8 @@ func (a *MahnwesenAbfragen) LadeUeberfaelligeNachKlasse(ctx context.Context, kla
 		WHERE a.rueckgabe_am IS NULL
 		  AND a.rueckgabe_frist < CURRENT_TIMESTAMP
 		  AND s.deleted_at IS NULL
+		  -- Ein gesuchtes Buch mahnt das Programm nicht (Migration 205).
+		  AND ` + sqlAusleiheNichtGesucht + `
 	`
 	args := []any{}
 	if klassenFilter != "" {
