@@ -55,6 +55,8 @@ Nur, was kein Test leisten kann.
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 - [ ] Etikettendruck: Sechs Möglichkeiten aus Littera fehlen, etwa farbige Signaturetiketten je Fach.
   (5.273)
+- [ ] Außerhalb des Etikettendrucks kann Littera vier Dinge mehr, etwa die Selbstausleihe ohne Theke.
+  (5.274)
 
 ### Termin
 
@@ -171,6 +173,24 @@ Möglichkeiten, die das Druck-Center nicht hat:
    von Hand gesetzt.
 6. Ein Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand
    drucken.
+
+Nächster Schritt: entscheiden, ob einer der Punkte gebraucht wird; gebaut wird nur auf Auftrag.
+
+### 5.274 Was Littera sonst mehr kann
+
+Die übrigen Kapitel des Littera-Handbuchs beschreiben vier Möglichkeiten, die das Programm nicht
+hat:
+
+1. Selbstausleihe: Schüler leihen an einem eigenen Platz ohne Theke aus und geben dort zurück (in
+   Littera das Zusatzmodul „Selbstverbuchungs-Ausleihe“).
+2. Medienpakete: ein Buch mit CD oder DVD als ein Stück ausleihen. Zubehör führt das Programm nur
+   an Geräten (`geraete.zubehoer`).
+3. Zeitschriftenumlauf: ein Heft geht der Reihe nach durch das Kollegium. „Zeitschrift“ gibt es als
+   Medientyp, einen Umlauf nicht.
+4. Viele Titel auf einmal mit den Katalogdiensten abgleichen, etwa alle eines Fachs. Für einen
+   Titel geht es in „Titel bearbeiten“ über den Knopf neben der ISBN, der auch lädt, wenn schon ein
+   Titel dasteht (`frontend/src/inventur/lib/components/admin/isbnAbfrage.svelte.js`); für die
+   Cover gibt es den Sammellauf (`POST /api/admin/books/retry-covers`).
 
 Nächster Schritt: entscheiden, ob einer der Punkte gebraucht wird; gebaut wird nur auf Auftrag.
 
