@@ -143,4 +143,23 @@ describe('baueMeldungenZettelHtml', () => {
 			'<p>Ida Birke · Exemplar 4000000000108 · laut Ausleiher zurückgegeben, gesucht seit 15.12.2026</p>'
 		);
 	});
+
+	it('setzt ohne Klasse den Ausleiher eines gesuchten Buchs oben hin, nicht noch einmal darunter', () => {
+		const html = baueMeldungenZettelHtml([
+			{
+				art: 'gesucht',
+				titel_text: 'Andorra',
+				klasse: '',
+				von: '',
+				erstellt_am: '2026-12-15T09:00:00Z',
+				leser_name: 'Ida Birke',
+				leser_art: 'lehrkraft',
+				barcode_id: '4000000000108'
+			}
+		]);
+		expect(html).toContain('<h1>Ida Birke</h1>');
+		expect(html).toContain(
+			'<p>Exemplar 4000000000108 · laut Ausleiher zurückgegeben, gesucht seit 15.12.2026</p>'
+		);
+	});
 });

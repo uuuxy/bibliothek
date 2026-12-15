@@ -65,23 +65,27 @@ export function baueMeldungenDruckHtml(offene, jetzt = new Date()) {
 
 /**
  * Je markierte Meldung ein Blatt für den zurückgelegten Stapel, oben die Klasse; ohne Klasse,
- * wer gemeldet hat.
+ * wer gemeldet hat, bei einem gesuchten Buch der Ausleiher.
  * @param {any[]} markierte in der Reihenfolge der Liste
  * @returns {string} Vollständiges HTML-Dokument
  */
 export function baueMeldungenZettelHtml(markierte) {
 	return baueZettelDruckHtml({
 		fenstertitel: 'Meldungen der Lehrkräfte',
-		zettel: markierte.map((a) => ({
-			gross: a.klasse ? `Klasse ${a.klasse}` : (a.von ?? ''),
-			titel: a.titel_text ?? '',
-			zeilen: [
-				a.art === 'gesucht'
-					? [a.leser_name, gesuchtNeben(a)].filter(Boolean).join(' · ')
-					: werUndWann('Gemeldet', a.von, a.erstellt_am ? formatDatum(a.erstellt_am) : ''),
-				a.kommentar ? `„${a.kommentar}“` : ''
-			]
-		}))
+		zettel: markierte.map((a) => {
+			// Ein gesuchtes Buch hat keinen Melder; ohne Klasse steht oben deshalb der Ausleiher.
+			const nameOben = a.art === 'gesucht' && !a.klasse;
+			return {
+				gross: a.klasse ? `Klasse ${a.klasse}` : ((nameOben ? a.leser_name : a.von) ?? ''),
+				titel: a.titel_text ?? '',
+				zeilen: [
+					a.art === 'gesucht'
+						? [nameOben ? '' : a.leser_name, gesuchtNeben(a)].filter(Boolean).join(' · ')
+						: werUndWann('Gemeldet', a.von, a.erstellt_am ? formatDatum(a.erstellt_am) : ''),
+					a.kommentar ? `„${a.kommentar}“` : ''
+				]
+			};
+		})
 	});
 }
 
