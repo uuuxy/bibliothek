@@ -1,6 +1,7 @@
 <script>
 	import { etikettFormat } from './etikettformate.js';
-	import { druckBogen, sendeBogen } from './etikettenDruck.js';
+	import { felderJeExemplar, sendeBogen } from './etikettenDruck.js';
+	import { druckeinstellungen } from '../../stores/etikettenDruckeinstellungen.svelte.js';
 	import { ersteSeiteAlsBild } from './pdfSeite.js';
 	import { etikettenStore } from '../../stores/etiketten.svelte.js';
 	import { druckWarteschlange } from '../../stores/druckWarteschlange.svelte.js';
@@ -18,12 +19,16 @@
 	// Wer Kästchen anklickt oder die Startposition tippt, löst nicht für jeden Schritt ein PDF aus.
 	const WARTEZEIT_MS = 300;
 
-	const format = $derived(etikettFormat(etikettenStore.formatId));
-	const ersterBogen = $derived(
-		etikettenStore.bogen.slice(0, etikettenStore.felderJeBogen).filter((lbl) => !lbl.isBlank)
-	);
-	const bogenZahl = $derived(Math.ceil(etikettenStore.bogen.length / etikettenStore.felderJeBogen));
-	const etikettenZahl = $derived(etikettenStore.bogen.filter((lbl) => !lbl.isBlank).length);
+	const format = $derived(etikettFormat(druckeinstellungen.formatId));
+	const felder = $derived(druckeinstellungen.felderJeBogen);
+	const jeExemplar = $derived(felderJeExemplar(druckeinstellungen.auftrag));
+	const leer = $derived(etikettenStore.bogen.filter((lbl) => lbl.isBlank).length);
+	const exemplare = $derived(etikettenStore.bogen.filter((lbl) => !lbl.isBlank));
+	// Auf den ersten Bogen kommt, wer ab der Startposition ein Feld findet; das Paar aus Code und
+	// Signatur am Ende darf auf den zweiten Bogen reichen.
+	const ersterBogen = $derived(exemplare.slice(0, Math.ceil((felder - leer) / jeExemplar)));
+	const bogenZahl = $derived(Math.ceil((leer + exemplare.length * jeExemplar) / felder));
+	const etikettenZahl = $derived(exemplare.length * jeExemplar);
 
 	let bild = $state('');
 	let laedt = $state(false);
@@ -31,7 +36,7 @@
 	let versuch = $state(0);
 
 	$effect(() => {
-		const bogen = druckBogen(etikettenStore);
+		const bogen = druckeinstellungen.auftrag;
 		const etiketten = ersterBogen.map(({ barcode_id, titel, autor }) => ({
 			barcode_id,
 			titel,

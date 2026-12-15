@@ -11,6 +11,7 @@ vi.mock('../apiFetch.js', async (importOriginal) => ({
 
 import { apiFetch } from '../apiFetch.js';
 import { etikettenStore } from './etiketten.svelte.js';
+import { druckeinstellungen } from './etikettenDruckeinstellungen.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 import { serverAntwort } from '../serverAntwort.js';
 import { druckWarteschlange, leereDruckwarteschlange } from './druckWarteschlange.svelte.js';
@@ -425,7 +426,7 @@ describe('etikettenStore: Startfeld', () => {
 	it('lässt die Felder vor dem Startfeld leer, beim Titel und bei der Übergabe', async () => {
 		apiFetchMock.mockResolvedValueOnce(exemplare(['B-1', 'B-2']));
 		await etikettenStore.waehleTitel({ id: 't3', titel: 'Titel', autor: 'Autorin' });
-		etikettenStore.startFeld = 3;
+		druckeinstellungen.startFeld = 3;
 		expect(etikettenStore.bogen).toEqual([
 			{ isBlank: true },
 			{ isBlank: true },
@@ -441,7 +442,7 @@ describe('etikettenStore: Startfeld', () => {
 		]);
 
 		leereDruckwarteschlange();
-		etikettenStore.startFeld = 1;
+		druckeinstellungen.startFeld = 1;
 		expect(etikettenStore.bogen.filter((l) => l.isBlank)).toEqual([]);
 	});
 });

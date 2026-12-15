@@ -189,12 +189,7 @@ func zeichneCode(pdf *gofpdf.Fpdf, nummer string, alsQR bool, r rechteck) {
 // eines angebrochenen Bogens, mitQR druckt einen QR-Code statt des Strichcodes.
 func ErzeugeBuchEtiketten(formatID string, startPosition int, mitQR bool, etiketten []BuchEtikett) (*gofpdf.Fpdf, error) {
 	format, _ := FindeEtikettFormat(formatID)
-
-	pdf := pdfzeichen.NewDokument()
-	pdf.SetMargins(format.RandLinks, format.RandOben, format.RandLinks)
-	pdf.SetAutoPageBreak(false, 0)
-	pdf.AddPage()
-
+	pdf := beginneBogen(format)
 	tr := pdfzeichen.Ersetze
 
 	zeichneRaster(pdf, format, startPosition, len(etiketten), func(i int, pos etikettPosition) {
@@ -202,6 +197,16 @@ func ErzeugeBuchEtiketten(formatID string, startPosition int, mitQR bool, etiket
 	})
 
 	return pdf, nil
+}
+
+// beginneBogen beginnt das PDF eines Bogens mit seiner ersten Seite. Die weiteren Seiten beginnt
+// zeichneRaster; gofpdf bricht nicht selbst um.
+func beginneBogen(format EtikettFormat) *gofpdf.Fpdf {
+	pdf := pdfzeichen.NewDokument()
+	pdf.SetMargins(format.RandLinks, format.RandOben, format.RandLinks)
+	pdf.SetAutoPageBreak(false, 0)
+	pdf.AddPage()
+	return pdf
 }
 
 // zeichneRaster legt anzahl Etiketten in das Raster des Bogens und ruft je Etikett zeichne mit

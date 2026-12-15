@@ -54,11 +54,7 @@ var MusterSchuelerEtikett = SchuelerEtikett{
 // schon abgezogenen Etiketten eines angebrochenen Bogens, wie bei den Etiketten der Bücher.
 func ErzeugeSchuelerEtiketten(formatID string, startPosition int, etiketten []SchuelerEtikett) (*gofpdf.Fpdf, error) {
 	format, _ := FindeEtikettFormat(formatID)
-
-	pdf := pdfzeichen.NewDokument()
-	pdf.SetMargins(format.RandLinks, format.RandOben, format.RandLinks)
-	pdf.SetAutoPageBreak(false, 0)
-	pdf.AddPage()
+	pdf := beginneBogen(format)
 	tr := pdfzeichen.Ersetze
 
 	zeichneRaster(pdf, format, startPosition, len(etiketten), func(i int, pos etikettPosition) {

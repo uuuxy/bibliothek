@@ -9,7 +9,8 @@
 4. Prüf rechts die Vorschau und klick auf „A4-Bogen drucken“.
 = Etikettenformat: Avery Zweckform L7160, 3475 oder 3650, HERMA 4609, 4610, 4615 oder 4677 oder Große Lernmittel-Etiketten (zum Ausschneiden).
 = Startposition auf dem A4-Bogen: Für angebrochene Bögen: auf welchem Feld der Druck beginnt.
-= Aufdruck: Strichcode (Code 128), QR-Code oder Signatur für den Buchrücken. Die Signatur steht in der Mitte des Etiketts; kleb es um den Buchrücken.
+= Aufdruck: Strichcode (Code 128), QR-Code, Signatur für den Buchrücken oder Code und Signatur zusammen. Die Signatur steht in der Mitte des Etiketts; kleb es um den Buchrücken. Zusammen folgt auf jedes Code-Etikett die Signatur.
+= Schriftgröße der Signatur: 8 bis 48 pt. Passt die Signatur nicht aufs Etikett, steht sie kleiner.
 ! Bitte erlaube Popups, um das PDF zu öffnen: Der Browser hat das Fenster gesperrt. Erlaube es in der Adresszeile und klick noch einmal. Gedruckt ist nichts.
 ## Fehlende Etiketten | Druck-Center › Fehlende Etiketten | edit_copies
 ~ Nachdruck, noch kein Etikett, offene Etiketten, Barcode fehlt, kein Barcode

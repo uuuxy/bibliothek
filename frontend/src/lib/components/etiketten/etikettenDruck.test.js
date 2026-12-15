@@ -12,7 +12,14 @@ import { druckBogen, druckeBogen } from './etikettenDruck.js';
 import { PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 import { serverAntwort } from '../../serverAntwort.js';
 
-const BOGEN = { formatId: 'zweckform_l4760', startFeld: 1, alsQR: false, alsSignatur: false };
+const BOGEN = {
+	formatId: 'zweckform_l4760',
+	startFeld: 1,
+	alsQR: false,
+	alsSignatur: false,
+	mitSignatur: false,
+	signaturSchrift: 14
+};
 const ETIKETTEN = [
 	{ barcode_id: 'B-10001', titel: 'Natur und Technik', autor: '' },
 	{ barcode_id: 'B-10002', titel: 'Natur und Technik', autor: '' }
@@ -143,7 +150,9 @@ describe('druckBogen', () => {
 				formatId,
 				startFeld: 3,
 				alsQR: false,
-				alsSignatur: true
+				alsSignatur: true,
+				mitSignatur: false,
+				signaturSchrift: 14
 			});
 		}
 		expect(
@@ -153,5 +162,37 @@ describe('druckBogen', () => {
 			alsQR: true,
 			alsSignatur: false
 		});
+	});
+
+	// Hinter dem Code die Signatur: auf jedem Bogen mit Strichcode oder QR-Code, nie auf dem großen
+	// Lernmittel-Etikett; dort steht wie immer nur der Strichcode.
+	it('setzt hinter den Code die Signatur, nur auf einem Bogen', () => {
+		expect(
+			druckBogen({ formatId: 'herma_4610', startFeld: 1, aufdruck: 'code39+signatur' })
+		).toMatchObject({
+			alsQR: false,
+			alsSignatur: false,
+			mitSignatur: true
+		});
+		expect(
+			druckBogen({ formatId: 'herma_4610', startFeld: 1, aufdruck: 'qr+signatur' })
+		).toMatchObject({
+			alsQR: true,
+			mitSignatur: true
+		});
+		expect(
+			druckBogen({ formatId: 'lernmittel_gross', startFeld: 1, aufdruck: 'code39+signatur' })
+				.mitSignatur
+		).toBe(false);
+	});
+
+	// Wie die Startposition: Was das Feld außerhalb des Rahmens annimmt, druckt mit der Grenze.
+	it('hält die Schriftgröße zwischen 8 und 48 pt', () => {
+		const groesse = (/** @type {any} */ signaturSchrift) =>
+			druckBogen({ formatId: 'herma_4610', startFeld: 1, aufdruck: 'signatur', signaturSchrift })
+				.signaturSchrift;
+		expect([groesse(20), groesse(3), groesse(60), groesse(null), groesse(undefined)]).toEqual([
+			20, 8, 48, 14, 14
+		]);
 	});
 });
