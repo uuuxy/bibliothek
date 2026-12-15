@@ -41,8 +41,6 @@ Nur, was kein Test leisten kann.
 
 - [ ] Zugangs- und Abgangsbuch: Die Littera-Barcodes eines Klassensatzes stehen einzeln statt als
   „erste – letzte“; entscheiden, ob die Kurzform auch für sie gilt. (5.235)
-- [ ] Warenkorb: Das Etiketten-Feld der Zeile entfernen; über die Etiketten entscheidet der Haken
-  der Bestellung. (5.266)
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 
@@ -94,16 +92,6 @@ lines“; „List items containing other list items can expand and collapse“. 
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
 Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
-
-### 5.266 Etiketten-Feld der Warenkorbzeile
-
-`warenkorb.mit_etiketten` (in der API `generate_barcodes`) liest nur noch ein Fenster, das vor dem
-Update geöffnet wurde; ohne das Feld bestellte es still ohne Etiketten. Das Programm schreibt
-deshalb fest `true` (`frontend/src/lib/stores/warenkorb.svelte.js`).
-
-Nächster Schritt: frühestens eine Version später das Feld im Fenster, am Server und in der Tabelle
-zusammen entfernen. Davor weist `POST /api/bestellungen` eine Position ohne `generate_barcodes` ab,
-statt sie ohne Etiketten zu bestellen.
 
 ### 5.268 Sperre an einem bestellten Exemplar
 

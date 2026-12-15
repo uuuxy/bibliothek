@@ -36,7 +36,6 @@ type WarenkorbPosition struct {
 	Menge          int         `json:"menge"`
 	Preis          betrag.Cent `json:"preis"`
 	PreisVorschlag betrag.Cent `json:"preis_vorschlag"`
-	MitEtiketten   bool        `json:"generate_barcodes"`
 	Mittel         string      `json:"mittel"`
 }
 
@@ -46,18 +45,15 @@ type WarenkorbZugang struct {
 	Menge   int
 	// PreisVorschlag ist der DNB-Ladenpreis; er gilt nur, solange die Zeile noch keinen Preis trägt.
 	PreisVorschlag betrag.Cent
-	// MitEtiketten schaltet die Etiketten einer vorhandenen Zeile nur ein, nie aus.
-	MitEtiketten bool
 	// Mittel ist der Topf einer neuen Zeile; eine vorhandene behält ihren.
 	Mittel string
 }
 
 // WarenkorbAenderung ändert nur die genannten Felder einer Zeile; nil heißt unangetastet.
 type WarenkorbAenderung struct {
-	Menge        *int
-	Preis        *betrag.Cent
-	MitEtiketten *bool
-	Mittel       *string
+	Menge  *int
+	Preis  *betrag.Cent
+	Mittel *string
 	// PreisVorschlag gilt nur, solange die Zeile keinen Preis trägt: Wer inzwischen selbst
 	// einen getippt hat, kennt den Schulpreis.
 	PreisVorschlag *betrag.Cent
@@ -66,7 +62,7 @@ type WarenkorbAenderung struct {
 const sqlWarenkorb = `
 	SELECT w.titel_id::text, t.titel, COALESCE(t.autor, ''), COALESCE(t.isbn, ''),
 	       COALESCE(t.verlag, ''), COALESCE(t.cover_url, ''), t.ist_lernmittel,
-	       w.menge, w.preis, w.preis_vorschlag, w.mit_etiketten, w.mittel
+	       w.menge, w.preis, w.preis_vorschlag, w.mittel
 	FROM warenkorb w
 	JOIN buecher_titel t ON t.id = w.titel_id
 	ORDER BY w.angelegt_am, w.titel_id`
@@ -81,7 +77,7 @@ func LadeWarenkorb(ctx context.Context, q Datenbank) ([]WarenkorbPosition, error
 	positionen, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (WarenkorbPosition, error) {
 		var p WarenkorbPosition
 		err := row.Scan(&p.TitelID, &p.Titel, &p.Autor, &p.ISBN, &p.Verlag, &p.CoverURL, &p.IstLernmittel,
-			&p.Menge, &p.Preis, &p.PreisVorschlag, &p.MitEtiketten, &p.Mittel)
+			&p.Menge, &p.Preis, &p.PreisVorschlag, &p.Mittel)
 		return p, err
 	})
 	if err != nil {
@@ -99,16 +95,15 @@ func LadeWarenkorb(ctx context.Context, q Datenbank) ([]WarenkorbPosition, error
 const sqlInWarenkorbLegen = `
 	WITH titel AS MATERIALIZED (SELECT id FROM buecher_titel WHERE id = $1 FOR KEY SHARE),
 	gelegt AS (
-		INSERT INTO warenkorb (titel_id, menge, preis, preis_vorschlag, mit_etiketten, mittel)
-		SELECT id, $2, $3, $3, $4, $5 FROM titel
+		INSERT INTO warenkorb (titel_id, menge, preis, preis_vorschlag, mittel)
+		SELECT id, $2, $3, $3, $4 FROM titel
 		ON CONFLICT (titel_id) DO UPDATE SET
 			menge = warenkorb.menge + EXCLUDED.menge,
-			mit_etiketten = warenkorb.mit_etiketten OR EXCLUDED.mit_etiketten,
 			preis = CASE WHEN warenkorb.preis = 0 AND EXCLUDED.preis > 0 THEN EXCLUDED.preis
 			             ELSE warenkorb.preis END,
 			preis_vorschlag = CASE WHEN warenkorb.preis = 0 AND EXCLUDED.preis_vorschlag > 0
 			                       THEN EXCLUDED.preis_vorschlag ELSE warenkorb.preis_vorschlag END
-		WHERE warenkorb.menge + EXCLUDED.menge <= $6
+		WHERE warenkorb.menge + EXCLUDED.menge <= $5
 		RETURNING 1)
 	SELECT EXISTS (SELECT 1 FROM titel), EXISTS (SELECT 1 FROM gelegt)`
 
@@ -116,7 +111,7 @@ const sqlInWarenkorbLegen = `
 // meldet es ErrWarenkorbTitelUnbekannt, über der Grenze einer Position ErrWarenkorbMengeZuGross.
 func LegeInWarenkorb(ctx context.Context, q Datenbank, z WarenkorbZugang) error {
 	var titelDa, gelegt bool
-	err := q.QueryRow(ctx, sqlInWarenkorbLegen, z.TitelID, z.Menge, z.PreisVorschlag, z.MitEtiketten, z.Mittel,
+	err := q.QueryRow(ctx, sqlInWarenkorbLegen, z.TitelID, z.Menge, z.PreisVorschlag, z.Mittel,
 		HoechsteMengeJePosition).Scan(&titelDa, &gelegt)
 	switch {
 	case err != nil:
@@ -133,18 +128,17 @@ const sqlWarenkorbPositionAendern = `
 	UPDATE warenkorb SET
 		menge = COALESCE($2, menge),
 		preis = CASE WHEN $3::numeric IS NOT NULL THEN $3
-		             WHEN $6::numeric > 0 AND preis = 0 THEN $6
+		             WHEN $5::numeric > 0 AND preis = 0 THEN $5
 		             ELSE preis END,
-		preis_vorschlag = CASE WHEN $3::numeric IS NULL AND $6::numeric > 0 AND preis = 0 THEN $6
+		preis_vorschlag = CASE WHEN $3::numeric IS NULL AND $5::numeric > 0 AND preis = 0 THEN $5
 		                       ELSE preis_vorschlag END,
-		mit_etiketten = COALESCE($4, mit_etiketten),
-		mittel = COALESCE($5, mittel)
+		mittel = COALESCE($4, mittel)
 	WHERE titel_id = $1`
 
 // AendereWarenkorbPosition ändert die genannten Felder einer Zeile. false heißt: Die Zeile gibt es
 // nicht (mehr), etwa weil sie inzwischen bestellt wurde.
 func AendereWarenkorbPosition(ctx context.Context, q Datenbank, titelID string, a WarenkorbAenderung) (bool, error) {
-	tag, err := q.Exec(ctx, sqlWarenkorbPositionAendern, titelID, a.Menge, a.Preis, a.MitEtiketten, a.Mittel, a.PreisVorschlag)
+	tag, err := q.Exec(ctx, sqlWarenkorbPositionAendern, titelID, a.Menge, a.Preis, a.Mittel, a.PreisVorschlag)
 	if err != nil {
 		return false, fmt.Errorf("warenkorb-position ändern: %w", err)
 	}
@@ -178,12 +172,11 @@ func LoescheBestellteAusWarenkorb(ctx context.Context, tx pgx.Tx, mittel string,
 // Liegt das Ziel schon im Warenkorb, zählt die Zeile der Quelle wie ein zweites Hineinlegen
 // (sqlInWarenkorbLegen), bis zur Grenze einer Position; sonst nimmt das Ziel ihren Platz ein.
 const sqlWarenkorbZusammenlegen = `
-	INSERT INTO warenkorb (titel_id, menge, preis, preis_vorschlag, mit_etiketten, mittel, angelegt_am)
-	SELECT $1, menge, preis, preis_vorschlag, mit_etiketten, mittel, angelegt_am
+	INSERT INTO warenkorb (titel_id, menge, preis, preis_vorschlag, mittel, angelegt_am)
+	SELECT $1, menge, preis, preis_vorschlag, mittel, angelegt_am
 	FROM warenkorb WHERE titel_id = $2
 	ON CONFLICT (titel_id) DO UPDATE SET
 		menge = LEAST(warenkorb.menge + EXCLUDED.menge, $3),
-		mit_etiketten = warenkorb.mit_etiketten OR EXCLUDED.mit_etiketten,
 		preis = CASE WHEN warenkorb.preis = 0 THEN EXCLUDED.preis ELSE warenkorb.preis END,
 		preis_vorschlag = CASE WHEN warenkorb.preis = 0 THEN EXCLUDED.preis_vorschlag
 		                       ELSE warenkorb.preis_vorschlag END`

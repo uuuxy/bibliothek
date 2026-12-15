@@ -2078,7 +2078,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('202_inventur_bezeichnung_ohne_grenze.sql'),
 ('203_letzte_ausleihe_geloeschter.sql'),
 ('204_signatur_je_exemplar.sql'),
-('205_gesuchte_buecher.sql')
+('205_gesuchte_buecher.sql'),
+('206_warenkorb_ohne_etiketten.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2444,7 +2445,6 @@ CREATE TABLE IF NOT EXISTS warenkorb (
     -- Der DNB-Ladenpreis, mit dem die Zeile kam.
     preis_vorschlag NUMERIC(10,2) NOT NULL DEFAULT 0
         CONSTRAINT chk_warenkorb_preis_vorschlag CHECK (preis_vorschlag >= 0),
-    mit_etiketten   BOOLEAN NOT NULL DEFAULT true,
     -- Dasselbe Vokabular wie bestellungen_verlauf.mittel.
     mittel          TEXT NOT NULL
         CONSTRAINT chk_warenkorb_mittel CHECK (mittel IN ('land', 'schultraeger', 'spende')),

@@ -100,7 +100,6 @@ function zeile(id, felder = {}) {
 		menge: 1,
 		preis: 0,
 		preis_vorschlag: 0,
-		generate_barcodes: true,
 		ist_lernmittel: false,
 		mittel: 'schultraeger',
 		...felder
@@ -151,7 +150,6 @@ describe('bestellStore.addToCart', () => {
 				titel_id: 't1',
 				menge: 1,
 				preis_vorschlag: 0,
-				generate_barcodes: true,
 				mittel: 'schultraeger'
 			}
 		]);
@@ -402,12 +400,10 @@ describe('bestellStore: „Barcodes mitschicken“', () => {
 		expect(bestellStore.attachBarcodes).toBe(true);
 	});
 
-	// An der Zeile steht, was ein Fenster von vor dem Update liest; über die Bestellung entscheidet
-	// allein der Haken.
 	it.each([true, false])('gilt für jedes Buch der Bestellung: %s', async (an) => {
 		bestellAntwort({ status: 'success', message: 'ok' });
 		bestellStore.attachBarcodes = an;
-		imKorb(zeile('t1', { generate_barcodes: false }), zeile('t2', { generate_barcodes: true }));
+		imKorb(zeile('t1'), zeile('t2'));
 		await bestellStore.submitOrder();
 		expect(geschickt()).toEqual([[an, an]]);
 	});

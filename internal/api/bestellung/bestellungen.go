@@ -19,10 +19,12 @@ import (
 
 // bestellPosition ist eine Zeile des Warenkorbs.
 type bestellPosition struct {
-	TitelID         string      `json:"titel_id" validate:"required,uuid_oder_leer"`
-	Menge           int         `json:"menge"`
-	Preis           betrag.Cent `json:"preis"`
-	MitVorabBarcode bool        `json:"generate_barcodes"`
+	TitelID string      `json:"titel_id" validate:"required,uuid_oder_leer"`
+	Menge   int         `json:"menge"`
+	Preis   betrag.Cent `json:"preis"`
+	// Pflicht, damit keine Position still ohne Etiketten bestellt wird. Die Oberfläche setzt es aus
+	// dem Haken der Bestellung.
+	MitVorabBarcode *bool `json:"generate_barcodes" validate:"required"`
 }
 
 // bestellungAnlegenAnfrage ist ein kompletter Warenkorb an genau einen Lieferanten. Die Bestellung
@@ -46,7 +48,10 @@ type bestellungAnlegenAnfrage struct {
 func bestellAuftrag(req bestellungAnlegenAnfrage) service.BestellAuftrag {
 	positionen := make([]service.BestellAuftragPosition, 0, len(req.Positionen))
 	for _, position := range req.Positionen {
-		positionen = append(positionen, service.BestellAuftragPosition(position))
+		positionen = append(positionen, service.BestellAuftragPosition{
+			TitelID: position.TitelID, Menge: position.Menge, Preis: position.Preis,
+			MitVorabBarcode: *position.MitVorabBarcode,
+		})
 	}
 	return service.BestellAuftrag{
 		LieferantID:          req.LieferantID,
