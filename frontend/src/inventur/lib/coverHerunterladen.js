@@ -30,7 +30,7 @@ export async function ladeCoverHerunter(ladeListe) {
 			`Cover heruntergeladen: ${ergebnis.updated} gespeichert, ${ergebnis.skipped} übersprungen, ${ergebnis.failed} Fehler`,
 			'info'
 		);
-	} catch (fehler) {
-		melde(fehlertext(fehler), 'error');
+	} catch (err) {
+		melde(fehlertext(err), 'error');
 	}
 }
