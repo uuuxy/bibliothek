@@ -52,6 +52,7 @@ Nur, was kein Test leisten kann.
   (5.270)
 - [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
+- [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 
 ### Termin
 
@@ -141,6 +142,15 @@ Vorschlag: alle Signaturen der Exemplare, die häufigste zuerst; bei zwei Signat
 gekürzt.
 
 Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
+
+### 5.272 Überschrift über dem geteilten Warenkorb
+
+Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten dürfen
+([FACHKONZEPT.md](FACHKONZEPT.md) 7, „Warenkorb“). Darüber steht „Deine Bestellung“
+(`BestellEntwurf.svelte`), als gehöre er dem angemeldeten Konto.
+
+Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
+geändert wird sie nur auf Auftrag.
 
 ### 7.2 Nach der Altsoftware-Übernahme
 
