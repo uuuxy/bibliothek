@@ -126,6 +126,42 @@ describe('Menue', () => {
 	});
 });
 
+// Ein Menü zur Wahl einer Farbe: Farbfelder im Platz des Symbols, die gewählte mit Haken, als
+// Einfachauswahl für den Screenreader (menuitemradio, aria-checked). Die Pfeiltasten wandern auch
+// über diese Einträge.
+describe('Menue: Einfachauswahl mit Farbfeldern', () => {
+	it('zeigt Farbfelder, markiert die gewählte und wandert mit den Pfeiltasten', async () => {
+		const wahl = vi.fn();
+		const { getByRole, getAllByRole } = render(Menue, {
+			etikett: 'Farbe',
+			eintraege: [
+				{ id: '', text: 'Keine Farbe', icon: 'block', gewaehlt: false },
+				{ id: '#fb4c2f', text: 'Rot', farbe: '#fb4c2f', gewaehlt: true },
+				{ id: '#4a86e8', text: 'Blau', farbe: '#4a86e8', gewaehlt: false }
+			],
+			onwahl: wahl
+		});
+		await fireEvent.click(getByRole('button', { name: 'Farbe' }));
+		const eintraege = getAllByRole('menuitemradio');
+		expect(eintraege.map((e) => e.getAttribute('aria-checked'))).toEqual([
+			'false',
+			'true',
+			'false'
+		]);
+		expect(eintraege[1].className.split(/\s+/)).toContain('bg-secondary-container');
+		expect(eintraege[1].querySelector('[data-icon="check"]')).not.toBeNull();
+		expect(eintraege[2].querySelector('[data-icon="check"]')).toBeNull();
+		const feld = /** @type {HTMLElement} */ (eintraege[2].querySelector('span.rounded-full'));
+		expect(feld.style.backgroundColor).toBe('rgb(74, 134, 232)');
+
+		expect(document.activeElement).toBe(eintraege[0]);
+		await fireEvent.keyDown(eintraege[0], { key: 'ArrowDown' });
+		expect(document.activeElement).toBe(eintraege[1]);
+		await fireEvent.click(eintraege[2]);
+		expect(wahl).toHaveBeenCalledWith('#4a86e8');
+	});
+});
+
 // Maße nach M3, Menus (baseline), Specs: „Container width 112dp min, 280dp max", „Corner radius
 // 4dp", „List item height 48dp", „Left/right padding 12dp", „Padding between elements within a
 // list item 12dp"; Fläche surface-container und Erhebung level2 (md.comp.menu). Schrift der

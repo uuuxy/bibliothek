@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"bibliothek/internal/api/tuer"
@@ -21,7 +22,7 @@ import (
 // meldungSachgruppeNichtGeaendert ist die Meldung bei jedem Abbruch der Änderung: Beginn,
 // Änderung und Commit sprechen mit einer Stimme, denn für den Benutzer ist es derselbe Vorgang,
 // der nicht stattgefunden hat.
-const meldungSachgruppeNichtGeaendert = "Fach konnte nicht umbenannt werden"
+const meldungSachgruppeNichtGeaendert = "Fach konnte nicht geändert werden"
 
 // Sätze, die zwei Türen sagen.
 const (
@@ -40,6 +41,41 @@ func (a *sachgruppeAnfrage) pruefe() error {
 	a.Bezeichnung = strings.TrimSpace(a.Bezeichnung)
 	if a.Bezeichnung == "" {
 		return apierrors.BadRequest("Bitte einen Namen eintragen", nil)
+	}
+	return nil
+}
+
+// sachgruppeAenderung ist die Eingabe für das Ändern einer Sachgruppe. Es ändert sich nur, was die
+// Anfrage nennt: Wer die Farbe wählt, schickt keinen Namen mit, den ein anderer Platz inzwischen
+// geändert haben kann.
+type sachgruppeAenderung struct {
+	Bezeichnung  *string `json:"bezeichnung"`
+	EtikettFarbe *string `json:"etikett_farbe"`
+}
+
+// etikettFarbeMuster ist ein Farbwert wie „#4a86e8“, wie ihn die Datenbank verlangt
+// (chk_systematik_etikett_farbe).
+var etikettFarbeMuster = regexp.MustCompile(`^#[0-9a-f]{6}$`)
+
+// pruefe verlangt einen Namen, wenn die Anfrage einen nennt, und für die Farbe einen Farbwert oder
+// leer für „ohne Farbe“.
+func (a *sachgruppeAenderung) pruefe() error {
+	if a.Bezeichnung == nil && a.EtikettFarbe == nil {
+		return apierrors.BadRequest("Bitte einen Namen oder eine Farbe angeben", nil)
+	}
+	if a.Bezeichnung != nil {
+		name := sachgruppeAnfrage{Bezeichnung: *a.Bezeichnung}
+		if err := name.pruefe(); err != nil {
+			return err
+		}
+		a.Bezeichnung = &name.Bezeichnung
+	}
+	if a.EtikettFarbe != nil {
+		farbe := strings.ToLower(strings.TrimSpace(*a.EtikettFarbe))
+		if farbe != "" && !etikettFarbeMuster.MatchString(farbe) {
+			return apierrors.BadRequest("Die Farbe ist kein Farbwert wie #4a86e8", nil)
+		}
+		a.EtikettFarbe = &farbe
 	}
 	return nil
 }
@@ -71,18 +107,19 @@ func (t *Tueren) SachgruppeAnlegen() http.HandlerFunc {
 	})
 }
 
-// SachgruppeAendern benennt eine Sachgruppe um.
+// SachgruppeAendern benennt eine Sachgruppe um, setzt die Farbe ihrer Signaturetiketten oder
+// beides.
 //
 // Die Bezeichnung ziehen die Titel mit (buecher_titel.subject, über den Fremdschlüssel), damit
 // die Auswahl der Fächer nicht still auseinanderläuft. Die Antwort meldet, wie viele Titel
 // mitgezogen wurden (titel_mitgezogen).
 func (t *Tueren) SachgruppeAendern() http.HandlerFunc {
-	return apierrors.MitFehlerantwort(t.benenneSachgruppeUm)
+	return apierrors.MitFehlerantwort(t.aendereSachgruppe)
 }
 
-func (t *Tueren) benenneSachgruppeUm(w http.ResponseWriter, r *http.Request) error {
+func (t *Tueren) aendereSachgruppe(w http.ResponseWriter, r *http.Request) error {
 	id := r.PathValue("id")
-	var req sachgruppeAnfrage
+	var req sachgruppeAenderung
 	if !tuer.LeseAnfrage(w, r, &req) {
 		return nil
 	}
@@ -91,9 +128,6 @@ func (t *Tueren) benenneSachgruppeUm(w http.ResponseWriter, r *http.Request) err
 	}
 
 	ctx := r.Context()
-	// Die Titel zieht der Fremdschlüssel mit (buecher_titel.subject →
-	// systematik_kategorien.bezeichnung, ON UPDATE CASCADE). Die Tür zählt die betroffenen Titel
-	// vor dem Ändern, nur für die Antwort (titel_mitgezogen).
 	tx, err := t.DB.Pool.Begin(ctx)
 	if err != nil {
 		return apierrors.Internal(meldungSachgruppeNichtGeaendert, err)
@@ -107,15 +141,17 @@ func (t *Tueren) benenneSachgruppeUm(w http.ResponseWriter, r *http.Request) err
 		return err
 	}
 
-	var mitgezogen int64
-	if alteBezeichnung != req.Bezeichnung {
-		if mitgezogen, err = repository.ZaehleTitelDerSachgruppe(ctx, tx, alteBezeichnung); err != nil {
-			return apierrors.Internal("Verwendung des Fachs konnte nicht geprüft werden", err)
+	bezeichnung, mitgezogen := alteBezeichnung, int64(0)
+	if req.Bezeichnung != nil {
+		bezeichnung = *req.Bezeichnung
+		if mitgezogen, err = benenneSachgruppeUm(ctx, tx, id, alteBezeichnung, bezeichnung); err != nil {
+			return err
 		}
 	}
-
-	if err := schreibeSachgruppenNamen(ctx, tx, id, alteBezeichnung, req.Bezeichnung); err != nil {
-		return err
+	if req.EtikettFarbe != nil {
+		if err := setzeSachgruppenFarbe(ctx, tx, id, *req.EtikettFarbe); err != nil {
+			return err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return apierrors.Internal(meldungSachgruppeNichtGeaendert, err)
@@ -123,9 +159,37 @@ func (t *Tueren) benenneSachgruppeUm(w http.ResponseWriter, r *http.Request) err
 
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 		"id":               id,
-		"bezeichnung":      req.Bezeichnung,
+		"bezeichnung":      bezeichnung,
 		"titel_mitgezogen": mitgezogen,
 	})
+	return nil
+}
+
+// benenneSachgruppeUm gibt der Sachgruppe den neuen Namen und liefert, wie viele Titel ihn
+// mitnehmen. Die Titel zieht der Fremdschlüssel mit (buecher_titel.subject →
+// systematik_kategorien.bezeichnung, ON UPDATE CASCADE); gezählt wird vor dem Ändern, nur für die
+// Antwort.
+func benenneSachgruppeUm(ctx context.Context, tx pgx.Tx, id, alt, neu string) (int64, error) {
+	var mitgezogen int64
+	if alt != neu {
+		var err error
+		if mitgezogen, err = repository.ZaehleTitelDerSachgruppe(ctx, tx, alt); err != nil {
+			return 0, apierrors.Internal("Verwendung des Fachs konnte nicht geprüft werden", err)
+		}
+	}
+	return mitgezogen, schreibeSachgruppenNamen(ctx, tx, id, alt, neu)
+}
+
+// setzeSachgruppenFarbe setzt die Farbe der Signaturetiketten; hat ein anderer Platz das Fach seit
+// dem Lesen gelöscht, ist das ein 404.
+func setzeSachgruppenFarbe(ctx context.Context, tx pgx.Tx, id, farbe string) error {
+	err := repository.SetzeSachgruppenFarbe(ctx, tx, id, farbe)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return apierrors.NotFound(meldungSachgruppeNichtGefunden, err)
+	}
+	if err != nil {
+		return apierrors.Internal(meldungSachgruppeNichtGeaendert, err)
+	}
 	return nil
 }
 

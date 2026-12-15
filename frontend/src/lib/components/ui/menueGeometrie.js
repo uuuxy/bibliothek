@@ -8,8 +8,12 @@
 
 /**
  * Ein Eintrag des Menüs. Hier und nicht im Bauteil, weil ein .svelte seine JSDoc-Typen
- * nicht exportiert — Aufrufer (Mahnwesen, Ausweis) holen ihn von hier.
- * @typedef {{ id: string, text: string, icon?: any, disabled?: boolean, trennerDavor?: boolean }} Eintrag
+ * nicht exportiert — Aufrufer (Mahnwesen, Ausweis) holen ihn von hier. `farbe` setzt ein Farbfeld
+ * an die Stelle des Symbols; `gewaehlt` macht den Eintrag zu einem einer Einfachauswahl (M3 Menus:
+ * Slots „work best with simple content such as … Color swatches“; „Single-select menus can have one
+ * item selected at a time“).
+ * @typedef {{ id: string, text: string, icon?: any, farbe?: string, gewaehlt?: boolean,
+ *   disabled?: boolean, trennerDavor?: boolean }} Eintrag
  */
 
 const RAND = 8;

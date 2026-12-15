@@ -74,6 +74,7 @@ monitor_heart
 more_vert
 notifications
 notifications_active
+palette
 person
 person_edit
 photo_camera

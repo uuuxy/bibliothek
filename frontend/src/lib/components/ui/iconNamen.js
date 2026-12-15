@@ -82,6 +82,7 @@ export const ICON_NAMEN = /** @type {const} */ ([
 	'more_vert',
 	'notifications',
 	'notifications_active',
+	'palette',
 	'person',
 	'person_edit',
 	'photo_camera',

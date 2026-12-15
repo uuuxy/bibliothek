@@ -124,6 +124,10 @@ _Ausleihe (Theke)_.
   Rücken liegen. Die _Schriftgröße der Signatur_ ist einstellbar (8 bis 48 pt, vorgegeben 14 pt);
   passt eine Zeile nicht aufs Etikett, steht sie kleiner. Es nimmt kein Exemplar von _Fehlende
   Etiketten_. Das große Lernmittel-Etikett trägt eine Ausleihtabelle.
+- Hat das Fach eines Buchs eine _Etikettfarbe_ (Systematik & Schlagworte → Fächer, die Palette in
+  der Zeile), steht sein Signatur-Etikett auf dieser Farbe, die Schrift schwarz oder weiß, je
+  nachdem, was besser zu lesen ist. Dafür braucht es einen Farbdrucker; auf einem Schwarzweiß-Drucker
+  wird die Farbe grau.
 - Die _Startposition_ rückt nach jedem Druck auf das nächste freie Feld des Bogens, auch nach
   Schüler-Etiketten auf demselben Bogen; der Stand liegt am Server, jeder Arbeitsplatz sieht ihn.
   Für einen neuen Bogen 1 eintragen. Die Schriftgröße der Signatur merkt sich das Programm je Bogen.
@@ -312,7 +316,8 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 
 - **Signaturen:** Trägt ein Buch eine zweiteilige Aufschrift („LMF Deu 7 / Bie“), gehört es zum Teil
   vor dem Schrägstrich. Die Namen kommen aus Altsoftware mit.
-- **Fächer:** Inventur und Statistik filtern danach.
+- **Fächer:** Inventur und Statistik filtern danach. Die Palette in der Zeile wählt die Farbe der
+  Signatur-Etiketten des Fachs (siehe Druck-Center).
 - **Schlagworte:** Die Suche zeigt höchstens 200 Treffer und nennt, wie viele es sind.
 
 ---

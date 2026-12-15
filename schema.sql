@@ -368,7 +368,10 @@ CREATE TABLE systematik_kategorien (
     aktualisiert_am TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     -- Migration 078: Zielspalte des Fach-FK (buecher_titel.subject) — exakt eindeutig
     -- für den Fremdschlüssel, case-insensitiv (Index unten) als Anlage-Hygiene.
-    CONSTRAINT uniq_systematik_bezeichnung UNIQUE (bezeichnung)
+    CONSTRAINT uniq_systematik_bezeichnung UNIQUE (bezeichnung),
+    -- Migration 208: die Farbe der Signaturetiketten dieses Fachs; NULL = ohne Farbe.
+    etikett_farbe TEXT
+        CONSTRAINT chk_systematik_etikett_farbe CHECK (etikett_farbe ~ '^#[0-9a-f]{6}$')
 );
 
 CREATE UNIQUE INDEX uniq_systematik_bezeichnung_ci
@@ -2080,7 +2083,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('204_signatur_je_exemplar.sql'),
 ('205_gesuchte_buecher.sql'),
 ('206_warenkorb_ohne_etiketten.sql'),
-('207_etikettenboegen.sql')
+('207_etikettenboegen.sql'),
+('208_fach_etikettfarbe.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
