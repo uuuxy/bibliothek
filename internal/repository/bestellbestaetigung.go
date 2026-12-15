@@ -57,6 +57,17 @@ func ErneuereBestaetigungsToken(ctx context.Context, db Datenbank, bestellungID,
 	`, hash, gueltigBis, bestellungID).Scan(&id)
 }
 
+// LasseBestaetigungsLinkAblaufen beendet den Link einer Bestellung, der noch gilt, wenn ihre Mail ohne
+// ihn hinausgeht; wie beim Anlegen ohne öffentliche Adresse steht dann an ihr kein Link, den niemand
+// hat. Einen Hash legt es nicht an: Eine Bestellung ohne Link bekommt so keinen Bestätigungsblock.
+func LasseBestaetigungsLinkAblaufen(ctx context.Context, db Datenbank, bestellungID string) error {
+	_, err := db.Exec(ctx, `
+		UPDATE bestellungen_verlauf SET token_gueltig_bis = now()
+		WHERE id = $1 AND bestaetigungs_token_hash IS NOT NULL
+		  AND (token_gueltig_bis IS NULL OR token_gueltig_bis > now())`, bestellungID)
+	return err
+}
+
 // LadeBestellungZuTokenHash liefert die Bestellung, zu der der Hash eines gültigen
 // Bestätigungs-Links gehört. Unbekannt und abgelaufen sind derselbe Fall: pgx.ErrNoRows.
 func LadeBestellungZuTokenHash(ctx context.Context, db Datenbank, tokenHash string) (string, error) {

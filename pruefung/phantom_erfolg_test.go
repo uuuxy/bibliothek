@@ -56,6 +56,9 @@ var phantomBestand = map[string]int{
 	// Mit dem Konto fallen die Klassenleitungen seiner Adresse; null Zeilen heißt, die Adresse
 	// leitete keine Klasse. Ob es das Konto gab, prüft das DELETE davor.
 	"internal/repository/konto_loeschspur.go:entferneKonto": 1,
+	// Der Link einer Bestellmail, die ohne ihn hinausgeht, läuft ab; null Zeilen heißt, sie hatte keinen
+	// oder er war schon abgelaufen. Ob es die Bestellung gibt, prüft BeanspruchBestellmail davor.
+	"internal/repository/bestellbestaetigung.go:LasseBestaetigungsLinkAblaufen": 1,
 	// Die Klassenleitungen eines Kontos mit neuer Adresse; null Zeilen heißt, es leitet keine Klasse.
 	"internal/repository/klassenleitung.go:verschiebeKlassenleitungen": 1,
 	// „Nicht doppelt“ (INSERT … ON CONFLICT DO NOTHING): null Zeilen heißt, das Paar steht schon
