@@ -66,7 +66,7 @@ func TestLegeInWarenkorb_VerklemmtSichNichtMitDemZusammenfuehren(t *testing.T) {
 	if err := wartet(t, legen); err != nil {
 		t.Errorf("das Hineinlegen: %v", err)
 	}
-	want := []string{"Ziel 5 0,00 0,00 false land"}
+	want := []string{"Ziel 5 0,00 0,00 land"}
 	if got := warenkorbNachNamen(t, pool, map[string]string{p.gross: "Ziel"}); !slices.Equal(got, want) {
 		t.Errorf("Warenkorb %q, erwartet %q", got, want)
 	}

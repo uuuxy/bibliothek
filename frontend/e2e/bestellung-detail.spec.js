@@ -51,7 +51,6 @@ test('Bestellung öffnen zeigt Positionen und die gelieferten Exemplarnummern', 
 		titel_id: titel.id,
 		menge: MENGE,
 		preis_vorschlag: 12.5,
-		generate_barcodes: true,
 		mittel: 'land'
 	});
 	expect(korbRes.ok(), `In den Warenkorb legen: ${await korbRes.text()}`).toBeTruthy();

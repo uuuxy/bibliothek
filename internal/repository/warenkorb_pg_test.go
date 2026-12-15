@@ -22,8 +22,8 @@ func warenkorbNachNamen(t *testing.T, pool *pgxpool.Pool, namen map[string]strin
 	}
 	zeilen := []string{}
 	for _, p := range positionen {
-		zeilen = append(zeilen, fmt.Sprintf("%s %d %s %s %t %s",
-			namen[p.TitelID], p.Menge, p.Preis.Text(), p.PreisVorschlag.Text(), p.MitEtiketten, p.Mittel))
+		zeilen = append(zeilen, fmt.Sprintf("%s %d %s %s %s",
+			namen[p.TitelID], p.Menge, p.Preis.Text(), p.PreisVorschlag.Text(), p.Mittel))
 	}
 	return zeilen
 }
@@ -43,9 +43,9 @@ func TestFuehreTitelZusammen_WarenkorbZeileWandert(t *testing.T) {
 	p := legeZusammenfuehrenProbeAn(t, pool)
 	andere := testdaten.LegeTitelAn(t, pool, "Ein anderes Buch")
 	namen := map[string]string{p.gross: "Ziel", p.klein: "Quelle", andere: "Anderes"}
-	legeInWarenkorbOderStirb(t, pool, WarenkorbZugang{TitelID: p.klein, Menge: 3, PreisVorschlag: 2899, MitEtiketten: true, Mittel: mitteltopf.Land})
+	legeInWarenkorbOderStirb(t, pool, WarenkorbZugang{TitelID: p.klein, Menge: 3, PreisVorschlag: 2899, Mittel: mitteltopf.Land})
 	legeInWarenkorbOderStirb(t, pool, WarenkorbZugang{TitelID: andere, Menge: 1, Mittel: mitteltopf.Schultraeger})
-	vorher := []string{"Quelle 3 28,99 28,99 true land", "Anderes 1 0,00 0,00 false schultraeger"}
+	vorher := []string{"Quelle 3 28,99 28,99 land", "Anderes 1 0,00 0,00 schultraeger"}
 
 	auftrag := TitelZusammenfuehrenAuftrag{ZielID: p.gross, QuelleID: p.klein, BearbeiterID: p.bearbeiter, NurVorschau: true}
 	if _, err := FuehreTitelZusammen(ctx, pool, auftrag); err != nil {
@@ -59,7 +59,7 @@ func TestFuehreTitelZusammen_WarenkorbZeileWandert(t *testing.T) {
 	if _, err := FuehreTitelZusammen(ctx, pool, auftrag); err != nil {
 		t.Fatalf("FuehreTitelZusammen: %v", err)
 	}
-	want := []string{"Ziel 3 28,99 28,99 true land", "Anderes 1 0,00 0,00 false schultraeger"}
+	want := []string{"Ziel 3 28,99 28,99 land", "Anderes 1 0,00 0,00 schultraeger"}
 	if got := warenkorbNachNamen(t, pool, namen); !slices.Equal(got, want) {
 		t.Errorf("Warenkorb danach %q, erwartet %q", got, want)
 	}
@@ -79,12 +79,12 @@ func TestFuehreTitelZusammen_WarenkorbZaehltBeideZeilen(t *testing.T) {
 	}{
 		{"leerer Preis, über der Grenze",
 			WarenkorbZugang{Menge: 150, Mittel: mitteltopf.Schultraeger},
-			WarenkorbZugang{Menge: 60, PreisVorschlag: 2899, MitEtiketten: true, Mittel: mitteltopf.Land}, 0,
-			"Ziel 200 28,99 28,99 true schultraeger"},
+			WarenkorbZugang{Menge: 60, PreisVorschlag: 2899, Mittel: mitteltopf.Land}, 0,
+			"Ziel 200 28,99 28,99 schultraeger"},
 		{"getippter Preis",
 			WarenkorbZugang{Menge: 2, PreisVorschlag: 2500, Mittel: mitteltopf.Land},
 			WarenkorbZugang{Menge: 3, PreisVorschlag: 2899, Mittel: mitteltopf.Spende}, 1990,
-			"Ziel 5 19,90 25,00 false land"},
+			"Ziel 5 19,90 25,00 land"},
 	} {
 		p := legeZusammenfuehrenProbeAn(t, pool)
 		fall.ziel.TitelID, fall.quelle.TitelID = p.gross, p.klein

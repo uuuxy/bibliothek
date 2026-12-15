@@ -55,10 +55,7 @@ class Warenkorb {
 	 * @param {Zugang} zugang
 	 */
 	lege(zugang) {
-		// Ob Etiketten mitgehen, sagt der Haken der Bestellung. Je Zeile liest es nur noch ein Fenster,
-		// das vor dem Update geöffnet wurde; ohne das Feld bestellte es still ohne Etiketten.
-		const rumpf = { ...zugang, generate_barcodes: true };
-		return this.#stelleAn(() => apiPost('/api/warenkorb', rumpf), true);
+		return this.#stelleAn(() => apiPost('/api/warenkorb', zugang), true);
 	}
 
 	/**

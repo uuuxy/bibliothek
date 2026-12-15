@@ -19,13 +19,14 @@ import (
 // tuertest.LeereFelder auf.
 
 func TestBestellAuftrag_FuelltJedesFeldAusDerAnfrage(t *testing.T) {
+	ja, nein := true, false
 	anfrage := bestellungAnlegenAnfrage{
 		LieferantID:          "lieferant-1",
 		IdempotenzSchluessel: "schluessel-1",
 		Mittel:               mitteltopf.Schultraeger,
 		Positionen: []bestellPosition{
-			{TitelID: "titel-1", Menge: 3, Preis: 950, MitVorabBarcode: true},
-			{TitelID: "titel-2", Menge: 7, Preis: 1225, MitVorabBarcode: true},
+			{TitelID: "titel-1", Menge: 3, Preis: 950, MitVorabBarcode: &ja},
+			{TitelID: "titel-2", Menge: 7, Preis: 1225, MitVorabBarcode: &ja},
 		},
 	}
 	will := service.BestellAuftrag{
@@ -46,7 +47,7 @@ func TestBestellAuftrag_FuelltJedesFeldAusDerAnfrage(t *testing.T) {
 	}
 	// Eine Position ohne Vorab-Barcode bleibt ohne: Der Händler bekäme sonst Etiketten für
 	// Exemplare, die ohne bestellt sind.
-	anfrage.Positionen[1].MitVorabBarcode = false
+	anfrage.Positionen[1].MitVorabBarcode = &nein
 	if bestellAuftrag(anfrage).Positionen[1].MitVorabBarcode {
 		t.Error("eine Position ohne Vorab-Barcode kommt mit Vorab-Barcode im Auftrag an")
 	}

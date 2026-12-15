@@ -28,7 +28,6 @@ type warenkorbPositionAnlegenAnfrage struct {
 	TitelID        string      `json:"titel_id" validate:"required,uuid_oder_leer"`
 	Menge          int         `json:"menge"`
 	PreisVorschlag betrag.Cent `json:"preis_vorschlag"`
-	MitEtiketten   bool        `json:"generate_barcodes"`
 	Mittel         string      `json:"mittel"`
 }
 
@@ -36,7 +35,6 @@ type warenkorbPositionAnlegenAnfrage struct {
 type warenkorbPositionAendernAnfrage struct {
 	Menge          *int         `json:"menge"`
 	Preis          *betrag.Cent `json:"preis"`
-	MitEtiketten   *bool        `json:"generate_barcodes"`
 	Mittel         *string      `json:"mittel"`
 	PreisVorschlag *betrag.Cent `json:"preis_vorschlag"`
 }
@@ -62,7 +60,7 @@ func (t *Tueren) WarenkorbPositionAnlegen() http.HandlerFunc {
 		}
 		err := repository.LegeInWarenkorb(r.Context(), t.DB.Pool, repository.WarenkorbZugang{
 			TitelID: anfrage.TitelID, Menge: anfrage.Menge, PreisVorschlag: anfrage.PreisVorschlag,
-			MitEtiketten: anfrage.MitEtiketten, Mittel: anfrage.Mittel,
+			Mittel: anfrage.Mittel,
 		})
 		switch {
 		case errors.Is(err, repository.ErrWarenkorbTitelUnbekannt):
@@ -98,8 +96,8 @@ func (t *Tueren) WarenkorbPositionAendern() http.HandlerFunc {
 			return
 		}
 		gefunden, err := repository.AendereWarenkorbPosition(r.Context(), t.DB.Pool, titelID, repository.WarenkorbAenderung{
-			Menge: anfrage.Menge, Preis: anfrage.Preis, MitEtiketten: anfrage.MitEtiketten,
-			Mittel: anfrage.Mittel, PreisVorschlag: anfrage.PreisVorschlag,
+			Menge: anfrage.Menge, Preis: anfrage.Preis, Mittel: anfrage.Mittel,
+			PreisVorschlag: anfrage.PreisVorschlag,
 		})
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)

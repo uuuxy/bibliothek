@@ -66,8 +66,8 @@ func warenkorbZeilen(t *testing.T, rec *httptest.ResponseRecorder) []string {
 	}
 	zeilen := []string{}
 	for _, p := range positionen {
-		zeilen = append(zeilen, fmt.Sprintf("%s %d %s %s %t %s",
-			p.Titel, p.Menge, p.Preis.Text(), p.PreisVorschlag.Text(), p.MitEtiketten, p.Mittel))
+		zeilen = append(zeilen, fmt.Sprintf("%s %d %s %s %s",
+			p.Titel, p.Menge, p.Preis.Text(), p.PreisVorschlag.Text(), p.Mittel))
 	}
 	return zeilen
 }
@@ -92,9 +92,9 @@ func pruefeWarenkorbSchritte(t *testing.T, srv *Tueren, signale func(string) int
 	}
 }
 
-func zugangsRumpf(titelID string, menge int, vorschlag string, etiketten bool, mittel string) string {
-	return fmt.Sprintf(`{"titel_id":%q,"menge":%d,"preis_vorschlag":%s,"generate_barcodes":%t,"mittel":%q}`,
-		titelID, menge, vorschlag, etiketten, mittel)
+func zugangsRumpf(titelID string, menge int, vorschlag, mittel string) string {
+	return fmt.Sprintf(`{"titel_id":%q,"menge":%d,"preis_vorschlag":%s,"mittel":%q}`,
+		titelID, menge, vorschlag, mittel)
 }
 
 // Ein zweites Hineinlegen zählt die Menge dazu bis zur Grenze einer Position; Topf und ein Preis
@@ -106,27 +106,27 @@ func TestWarenkorb_HineinlegenZaehltZusammen(t *testing.T) {
 		t.Fatalf("leerer Warenkorb: %d %q, erwartet []", leer.Code, leer.Body.String())
 	}
 	post, ok := http.MethodPost, http.StatusOK
-	a3 := []string{"Warenkorb A 3 12,50 12,50 false land"}
-	a5 := []string{"Warenkorb A 5 12,50 12,50 true land"}
-	ab := append(slices.Clone(a5), "Warenkorb B 2 9,99 9,99 true spende")
+	a3 := []string{"Warenkorb A 3 12,50 12,50 land"}
+	a5 := []string{"Warenkorb A 5 12,50 12,50 land"}
+	ab := append(slices.Clone(a5), "Warenkorb B 2 9,99 9,99 spende")
 	pruefeWarenkorbSchritte(t, srv, signale, []warenkorbSchritt{
-		{"A hinein", post, "", zugangsRumpf(a, 3, "12.5", false, mitteltopf.Land), ok, "", 1, a3},
-		{"A noch einmal", post, "", zugangsRumpf(a, 2, "15", true, mitteltopf.Schultraeger), ok, "", 1, a5},
-		{"B ohne Ladenpreis", post, "", zugangsRumpf(b, 1, "0", true, mitteltopf.Spende), ok, "", 1,
-			append(slices.Clone(a5), "Warenkorb B 1 0,00 0,00 true spende")},
-		{"B mit Ladenpreis", post, "", zugangsRumpf(b, 1, "9.99", false, mitteltopf.Spende), ok, "", 1, ab},
-		{"A über die Grenze", post, "", zugangsRumpf(a, 196, "0", false, mitteltopf.Land), http.StatusBadRequest,
+		{"A hinein", post, "", zugangsRumpf(a, 3, "12.5", mitteltopf.Land), ok, "", 1, a3},
+		{"A noch einmal", post, "", zugangsRumpf(a, 2, "15", mitteltopf.Schultraeger), ok, "", 1, a5},
+		{"B ohne Ladenpreis", post, "", zugangsRumpf(b, 1, "0", mitteltopf.Spende), ok, "", 1,
+			append(slices.Clone(a5), "Warenkorb B 1 0,00 0,00 spende")},
+		{"B mit Ladenpreis", post, "", zugangsRumpf(b, 1, "9.99", mitteltopf.Spende), ok, "", 1, ab},
+		{"A über die Grenze", post, "", zugangsRumpf(a, 196, "0", mitteltopf.Land), http.StatusBadRequest,
 			meldungWarenkorbMengeSumme, 0, ab},
-		{"Menge 0", post, "", zugangsRumpf(a, 0, "0", false, mitteltopf.Land), http.StatusBadRequest, meldungMengeUngueltig, 0, ab},
-		{"Menge 201", post, "", zugangsRumpf(a, 201, "0", false, mitteltopf.Land), http.StatusBadRequest, meldungMengeUngueltig, 0, ab},
-		{"Preis negativ", post, "", zugangsRumpf(a, 1, "-1", false, mitteltopf.Land), http.StatusBadRequest, meldungPreisUngueltig, 0, ab},
-		{"Topf unbekannt", post, "", zugangsRumpf(a, 1, "0", false, "x"), http.StatusBadRequest, mitteltopf.MeldungUngueltig, 0, ab},
-		{"Kennung ungültig", post, "", zugangsRumpf("x", 1, "0", false, mitteltopf.Land), http.StatusBadRequest, "", 0, ab},
+		{"Menge 0", post, "", zugangsRumpf(a, 0, "0", mitteltopf.Land), http.StatusBadRequest, meldungMengeUngueltig, 0, ab},
+		{"Menge 201", post, "", zugangsRumpf(a, 201, "0", mitteltopf.Land), http.StatusBadRequest, meldungMengeUngueltig, 0, ab},
+		{"Preis negativ", post, "", zugangsRumpf(a, 1, "-1", mitteltopf.Land), http.StatusBadRequest, meldungPreisUngueltig, 0, ab},
+		{"Topf unbekannt", post, "", zugangsRumpf(a, 1, "0", "x"), http.StatusBadRequest, mitteltopf.MeldungUngueltig, 0, ab},
+		{"Kennung ungültig", post, "", zugangsRumpf("x", 1, "0", mitteltopf.Land), http.StatusBadRequest, "", 0, ab},
 		{"Feld unbekannt", post, "", `{"titel_id":"` + a + `","menge":1,"mittel":"land","preis":3}`, http.StatusBadRequest, "", 0, ab},
-		{"Titel unbekannt", post, "", zugangsRumpf("00000000-0000-4000-8000-000000000000", 1, "0", false, mitteltopf.Land),
+		{"Titel unbekannt", post, "", zugangsRumpf("00000000-0000-4000-8000-000000000000", 1, "0", mitteltopf.Land),
 			http.StatusNotFound, tuer.MeldungTitelNichtGefunden, 0, ab},
-		{"A bis zur Grenze", post, "", zugangsRumpf(a, 195, "0", false, mitteltopf.Land), ok, "", 1,
-			[]string{"Warenkorb A 200 12,50 12,50 true land", "Warenkorb B 2 9,99 9,99 true spende"}},
+		{"A bis zur Grenze", post, "", zugangsRumpf(a, 195, "0", mitteltopf.Land), ok, "", 1,
+			[]string{"Warenkorb A 200 12,50 12,50 land", "Warenkorb B 2 9,99 9,99 spende"}},
 	})
 }
 
@@ -135,22 +135,22 @@ func TestWarenkorb_HineinlegenZaehltZusammen(t *testing.T) {
 func TestWarenkorb_AendernNimmtNurGenannteFelder(t *testing.T) {
 	srv, pool, signale := baueWarenkorbTueren(t)
 	a, b := testdaten.LegeTitelAn(t, pool, "Warenkorb A"), testdaten.LegeTitelAn(t, pool, "Warenkorb B")
-	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(a, 3, "12.5", true, mitteltopf.Land)); rec.Code != http.StatusOK {
+	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(a, 3, "12.5", mitteltopf.Land)); rec.Code != http.StatusOK {
 		t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
 	}
 	signale("warenkorb")
 	patch, ok, falsch := http.MethodPatch, http.StatusOK, http.StatusBadRequest
-	a10 := []string{"Warenkorb A 7 10,00 12,50 true land"}
-	a14 := []string{"Warenkorb A 7 14,00 14,00 true land"}
-	a8 := []string{"Warenkorb A 8 14,00 14,00 false spende"}
+	a10 := []string{"Warenkorb A 7 10,00 12,50 land"}
+	a14 := []string{"Warenkorb A 7 14,00 14,00 land"}
+	a8 := []string{"Warenkorb A 8 14,00 14,00 spende"}
 	pruefeWarenkorbSchritte(t, srv, signale, []warenkorbSchritt{
-		{"Menge", patch, a, `{"menge":7}`, ok, "", 1, []string{"Warenkorb A 7 12,50 12,50 true land"}},
+		{"Menge", patch, a, `{"menge":7}`, ok, "", 1, []string{"Warenkorb A 7 12,50 12,50 land"}},
 		{"Preis", patch, a, `{"preis":10}`, ok, "", 1, a10},
 		{"Vorschlag bei Preis", patch, a, `{"preis_vorschlag":14}`, ok, "", 1, a10},
-		{"Preis leer", patch, a, `{"preis":0}`, ok, "", 1, []string{"Warenkorb A 7 0,00 12,50 true land"}},
+		{"Preis leer", patch, a, `{"preis":0}`, ok, "", 1, []string{"Warenkorb A 7 0,00 12,50 land"}},
 		{"Vorschlag ohne Preis", patch, a, `{"preis_vorschlag":14}`, ok, "", 1, a14},
-		{"Etiketten und Topf", patch, a, `{"generate_barcodes":false,"mittel":"spende"}`, ok, "", 1,
-			[]string{"Warenkorb A 7 14,00 14,00 false spende"}},
+		{"Topf", patch, a, `{"mittel":"spende"}`, ok, "", 1,
+			[]string{"Warenkorb A 7 14,00 14,00 spende"}},
 		{"Menge danach", patch, a, `{"menge":8}`, ok, "", 1, a8},
 		{"Menge 0", patch, a, `{"menge":0}`, falsch, meldungMengeUngueltig, 0, a8},
 		{"Menge 201", patch, a, `{"menge":201}`, falsch, meldungMengeUngueltig, 0, a8},
@@ -167,12 +167,12 @@ func TestWarenkorb_EntfernenMeldetNurWasWegfiel(t *testing.T) {
 	srv, pool, signale := baueWarenkorbTueren(t)
 	a, b := testdaten.LegeTitelAn(t, pool, "Warenkorb A"), testdaten.LegeTitelAn(t, pool, "Warenkorb B")
 	for _, titel := range []string{a, b} {
-		if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 1, "0", true, mitteltopf.Land)); rec.Code != http.StatusOK {
+		if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 1, "0", mitteltopf.Land)); rec.Code != http.StatusOK {
 			t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
 		}
 	}
 	signale("warenkorb")
-	nurB := []string{"Warenkorb B 1 0,00 0,00 true land"}
+	nurB := []string{"Warenkorb B 1 0,00 0,00 land"}
 	pruefeWarenkorbSchritte(t, srv, signale, []warenkorbSchritt{
 		{"A entfernen", http.MethodDelete, a, "", http.StatusOK, "", 1, nurB},
 		{"A noch einmal", http.MethodDelete, a, "", http.StatusOK, "", 0, nurB},
@@ -187,7 +187,7 @@ func TestWarenkorb_BestellungNimmtGenauIhreTitel(t *testing.T) {
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Warenkorb-Händler", false)
 	a, b := testdaten.LegeTitelAn(t, pool, "Warenkorb A"), testdaten.LegeTitelAn(t, pool, "Warenkorb B")
 	for _, titel := range []string{a, b} {
-		if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", false, mitteltopf.Land)); rec.Code != http.StatusOK {
+		if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", mitteltopf.Land)); rec.Code != http.StatusOK {
 			t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
 		}
 	}
@@ -201,7 +201,7 @@ func TestWarenkorb_BestellungNimmtGenauIhreTitel(t *testing.T) {
 	if n := signale("bestellstand"); n != 2 {
 		t.Errorf("%d Signale „bestellstand“, erwartet 2: vor der Mail und mit ihrem Stand", n)
 	}
-	want := []string{"Warenkorb B 2 9,50 9,50 false land"}
+	want := []string{"Warenkorb B 2 9,50 9,50 land"}
 	if got := warenkorbZeilen(t, rufeWarenkorb(srv, http.MethodGet, "", "")); !slices.Equal(got, want) {
 		t.Errorf("Warenkorb nach der Bestellung %q, erwartet %q", got, want)
 	}
@@ -225,7 +225,7 @@ func TestWarenkorb_ZweiterPlatzBestelltNichtNochEinmal(t *testing.T) {
 	srv, pool, signale := baueWarenkorbTueren(t)
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Warenkorb-Händler", false)
 	titel := testdaten.LegeTitelAn(t, pool, "Warenkorb Doppelt")
-	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", false, mitteltopf.Land)); rec.Code != http.StatusOK {
+	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", mitteltopf.Land)); rec.Code != http.StatusOK {
 		t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
 	}
 	signale("bestellstand")
@@ -260,7 +260,7 @@ func TestWarenkorb_GeaenderteZeileWirdNichtBestellt(t *testing.T) {
 	srv, pool, _ := baueWarenkorbTueren(t)
 	lieferant := testdaten.LegeLieferantAn(t, pool, "Warenkorb-Händler", false)
 	titel := testdaten.LegeTitelAn(t, pool, "Warenkorb Geändert")
-	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", false, mitteltopf.Land)); rec.Code != http.StatusOK {
+	if rec := rufeWarenkorb(srv, http.MethodPost, "", zugangsRumpf(titel, 2, "9.5", mitteltopf.Land)); rec.Code != http.StatusOK {
 		t.Fatalf("hineinlegen: %d %s", rec.Code, rec.Body.String())
 	}
 	for _, aenderung := range []string{`{"menge":3}`, `{"mittel":"spende"}`} {

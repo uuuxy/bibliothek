@@ -99,6 +99,15 @@ func TestBestellung_AbgelehnterWarenkorbBuchtNichts(t *testing.T) {
 	t.Run("Position ohne Titel: 400", func(t *testing.T) {
 		abgelehnt(t, http.StatusBadRequest, "„items[0].titel_id“", lieferant, position("", 1))
 	})
+	// Ein Fenster, das die Etiketten noch aus der Zeile des Warenkorbs las, schickt das Feld nicht
+	// mehr mit; es bestellte sonst still ohne Etiketten. Der Titel liegt im Warenkorb, damit nur
+	// das fehlende Feld die Bestellung aufhält.
+	t.Run("Position ohne Angabe zu den Etiketten: 400", func(t *testing.T) {
+		testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 1, titel)
+		t.Cleanup(func() { pgtest.RaeumeAuf(t, pool, `DELETE FROM warenkorb WHERE titel_id = $1`, titel) })
+		abgelehnt(t, http.StatusBadRequest, "„items[0].generate_barcodes“", lieferant,
+			fmt.Sprintf(`{"titel_id":%q,"menge":1,"preis":9.5}`, titel))
+	})
 
 	for _, menge := range []int{0, -1, 201} {
 		t.Run(fmt.Sprintf("Menge %d: 400 mit der Position", menge), func(t *testing.T) {
