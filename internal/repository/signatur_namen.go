@@ -18,11 +18,12 @@ var ErrSignaturAnTiteln = errors.New("titel tragen die signatur")
 
 // sqlAlleSignaturen liefert jede Signatur einmal: die der Titel, die eigenen der Exemplare und die
 // angelegten. Eine Tabelle aller Signaturen gibt es nicht; sie kennte die der Bücher nicht
-// (signatur_namen trägt Namen).
+// (signatur_namen trägt Namen). Ein ausgesondertes Exemplar trägt keine mehr (LadeSignaturGruppen).
 func sqlAlleSignaturen() string {
 	return `SELECT ` + sqlSignaturRegaladresse("t.signatur") + ` AS signatur
 		FROM buecher_titel t WHERE COALESCE(btrim(t.signatur), '') <> ''
-		UNION SELECT ` + sqlSignaturRegaladresse("e.signatur") + ` FROM buecher_exemplare e WHERE e.signatur IS NOT NULL
+		UNION SELECT ` + sqlSignaturRegaladresse("e.signatur") + ` FROM buecher_exemplare e
+		WHERE e.signatur IS NOT NULL AND e.ist_ausgesondert = false
 		UNION SELECT signatur FROM signatur_namen`
 }
 
@@ -70,7 +71,8 @@ func BenenneSignatur(ctx context.Context, db Datenbank, signatur, name string) e
 // LoescheSignatur nimmt eine angelegte Signatur weg, die kein Titel und kein Exemplar trägt.
 func LoescheSignatur(ctx context.Context, db Datenbank, signatur string) error {
 	anTiteln := `(EXISTS (SELECT 1 FROM buecher_titel t WHERE ` + sqlSignaturRegaladresse("t.signatur") + ` = $1)
-		OR EXISTS (SELECT 1 FROM buecher_exemplare e WHERE e.signatur IS NOT NULL AND ` + sqlSignaturRegaladresse("e.signatur") + ` = $1))`
+		OR EXISTS (SELECT 1 FROM buecher_exemplare e WHERE e.signatur IS NOT NULL AND e.ist_ausgesondert = false
+		           AND ` + sqlSignaturRegaladresse("e.signatur") + ` = $1))`
 	tag, err := db.Exec(ctx, `DELETE FROM signatur_namen WHERE signatur = $1 AND NOT `+anTiteln, signatur)
 	if err != nil {
 		return err

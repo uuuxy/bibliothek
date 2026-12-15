@@ -1037,7 +1037,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   es die des Titels und folgt ihr, wenn die Titelmaske sie ändert; eine eigene bleibt dabei stehen. Wo
   das Programm nach Signatur sucht, sortiert, zählt oder druckt, gilt die des Exemplars
   (`repository.sqlExemplarSignatur`): Etikett, Theke, Signaturen-Liste und Regalansicht (ein Titel steht
-  unter jeder Signatur, die eines seiner Exemplare trägt, mit den Exemplaren dort), Suche, Inventur nach
+  unter jeder Signatur, die eines seiner Exemplare trägt, mit den Exemplaren dort; ein ausgesondertes
+  zählt dort nicht mehr), Suche, Inventur nach
   Signatur, Zugangs- und Abgangsbuch, Bestandsexport und Bücherliste. Geändert wird sie in der Buchakte
   für die markierten Exemplare (_Signatur ändern_, `PUT /api/exemplare/signatur`, Recht `edit_copies` wie
   Standort und Eigentum). Das Feld schlägt vor wie das Feld „Signatur“ der Titelmaske; das Kästchen
