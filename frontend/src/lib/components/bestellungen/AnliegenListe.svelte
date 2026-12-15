@@ -1,6 +1,6 @@
-<!-- @component AnliegenListe — Arbeitsliste der Bibliothek für die Meldungen der Lehrkräfte
-     aus dem Portal, ohne Ticketsystem: „Abhaken" schickt der Lehrkraft eine Mail mit der
-     Notiz. Wünsche legt das Portal nicht mehr an; vorhandene stehen unter den Meldungen. -->
+<!-- @component AnliegenListe — Arbeitsliste der Bibliothek für Meldungen der Lehrkräfte aus dem Portal
+     und gesuchte Bücher, ohne Ticketsystem: „Abhaken" mailt der Lehrkraft die Notiz, ein gesuchtes Buch
+     geht mit Rückgabe oder Verlust. Wünsche legt das Portal nicht mehr an; alte stehen hier mit. -->
 <script>
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -17,7 +17,7 @@
 	import { formatDatum } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
-	import { MELDUNGEN_DRUCK } from '../../utils/meldungenDruck.js';
+	import { MELDUNGEN_DRUCK, gesuchtNeben } from '../../utils/meldungenDruck.js';
 	import { erzeugeAnliegenListe } from './anliegenListe.svelte.js';
 	import { erzeugeDruckAuswahl } from './druckAuswahl.svelte.js';
 	import ZettelLeiste from './ZettelLeiste.svelte';
@@ -26,7 +26,7 @@
 	// BestellDetail steht der Knopf dann nicht da.
 	const darfErledigen = $derived(hatRecht(authStore.currentUser, 'handle_reports'));
 
-	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string }} Anliegen */
+	/** @typedef {{ id: string, art: string, titel_text: string, titel_id?: string, isbn?: string, cover_url?: string, klasse: string, kommentar?: string, von?: string, erstellt_am: string, leser_id?: string, leser_name?: string, leser_art?: string, barcode_id?: string }} Anliegen */
 
 	// Laden, Ladezustand und Ladefehler liegen in anliegenListe.svelte.js (Größen-Ratsche).
 	const anliegen = erzeugeAnliegenListe();
@@ -40,8 +40,8 @@
 	// Die Meldungen tragen keine Zwischenüberschrift: Sie stünde direkt unter der der Seite.
 	const abschnitte = $derived(
 		[
-			{ titel: '', liste: anliegen.liste.filter((a) => a.art === 'meldung') },
-			{ titel: 'Wünsche', liste: anliegen.liste.filter((a) => a.art !== 'meldung') }
+			{ titel: '', liste: anliegen.liste.filter((a) => a.art !== 'wunsch') },
+			{ titel: 'Wünsche', liste: anliegen.liste.filter((a) => a.art === 'wunsch') }
 		].filter((g) => g.liste.length > 0)
 	);
 	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
@@ -103,27 +103,39 @@
 </script>
 
 {#snippet anliegenRow(a)}
+	{@const gesucht = a.art === 'gesucht'}
 	<BuchZeile
 		titel={a.titel_text}
+		titelId={gesucht ? a.titel_id : ''}
+		leser={gesucht && a.leser_id ? { id: a.leser_id, name: a.leser_name ?? '' } : undefined}
 		coverUrl={a.cover_url}
 		isbn={a.isbn}
 		ohneBuch={!a.titel_id}
 		klasse={a.klasse}
-		neben={[a.von, formatDatum(a.erstellt_am)].filter(Boolean).join(' · ')}
+		neben={gesucht
+			? gesuchtNeben(a)
+			: [a.von, formatDatum(a.erstellt_am)].filter(Boolean).join(' · ')}
 		notiz={a.kommentar ?? ''}
-		auswahl={druck.zeile(a.id, a.klasse ? `${a.titel_text} für Klasse ${a.klasse}` : a.titel_text)}
-		art={a.art === 'wunsch'
-			? { text: 'Wunsch', ton: 'neutral' }
-			: { text: 'Meldung', ton: 'fehler' }}
+		auswahl={druck.zeile(
+			a.id,
+			gesucht
+				? `${a.titel_text}, gesucht bei ${a.leser_name}`
+				: a.klasse
+					? `${a.titel_text} für Klasse ${a.klasse}`
+					: a.titel_text
+		)}
+		art={gesucht
+			? { text: 'Gesucht', ton: 'warten' }
+			: a.art === 'wunsch'
+				? { text: 'Wunsch', ton: 'neutral' }
+				: { text: 'Meldung', ton: 'fehler' }}
 	>
 		{#snippet aktion()}
-			{#if confirmingId !== a.id}
-				{#if darfErledigen}
-					<Button variant="tonal" onclick={() => requestConfirm(a.id)}>
-						<Icon name="check" />
-						Abhaken
-					</Button>
-				{/if}
+			{#if confirmingId !== a.id && !gesucht && darfErledigen}
+				<Button variant="tonal" onclick={() => requestConfirm(a.id)}>
+					<Icon name="check" />
+					Abhaken
+				</Button>
 			{/if}
 		{/snippet}
 	</BuchZeile>
@@ -144,7 +156,7 @@
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<h2 class="sr-only">Meldungen</h2>
 		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
-			Meldungen der Lehrkräfte aus „Mein Portal“, die ältesten zuerst
+			Meldungen der Lehrkräfte aus „Mein Portal“ und gesuchte Bücher, die ältesten zuerst
 		</p>
 		<!-- Mit einer Auswahl druckt nur die Leiste unten, wie in Gmail und im Mahnwesen; unsichtbar
 		     statt weg, damit die Liste beim ersten Haken nicht springt. -->

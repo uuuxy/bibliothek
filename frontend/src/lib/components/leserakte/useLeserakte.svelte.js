@@ -1,11 +1,12 @@
 import { untrack } from 'svelte';
-import { apiFetch, apiClient, leseApiFehler } from '../../apiFetch.js';
+import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { istKollegium } from '../leser/leserArt.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { zeigePdf, PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 import { ladeLeserakte } from './ladeLeserakte.js';
 import { schadenGebuchtSatz } from './schadenGebuchtSatz.js';
+import { sendeSchadenMeldung } from './schadenMeldung.js';
 
 export function useLeserakte() {
 	let akte = $state(/** @type {any} */ (null));
@@ -161,16 +162,7 @@ export function useLeserakte() {
 		if (!exemplar) return '';
 		meldetSchaden = true;
 		try {
-			const res = await apiClient.post(`/api/damage/report`, {
-				loan_id: exemplar.ausleihe_id,
-				schueler_id: studentId,
-				// LaufendeAusleihe liefert die Exemplar-ID als `id` — ein
-				// `exemplar_id`-Feld gibt es dort nicht (500: leere UUID).
-				copy_id: exemplar.id,
-				beschreibung: reason,
-				art,
-				betrag: amount
-			});
+			const res = await sendeSchadenMeldung(exemplar, studentId, reason, amount, art);
 			if (!res.ok) return await leseApiFehler(res, 'Fehler beim Melden');
 			// Der Bescheid ist ein eigener Schritt: „Bescheid erstellen" an der Gebühren-Karte.
 			snackbars.addToast(schadenGebuchtSatz(exemplar, art), 'success');
@@ -178,7 +170,7 @@ export function useLeserakte() {
 			if (geoeffnet === studentId) ladeNeu();
 			return '';
 		} catch {
-			return 'Netzwerkfehler beim Melden des Schadens';
+			return 'Netzwerkfehler beim Melden';
 		} finally {
 			meldetSchaden = false;
 		}

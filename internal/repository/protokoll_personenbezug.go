@@ -13,7 +13,8 @@ import "strings"
 //   - lusd_id: die staatliche Schüler-ID (LUSD_ID_NACHGETRAGEN)
 //   - barcode, aufgeloest_barcode: Ausweisnummern (SCHUELER_ZUSAMMENGEFUEHRT)
 //   - grund, reason: der Sperrgrund (LESER_GESPERRT, LESER_ENTSPERRT, in älteren Einträgen
-//     OVERRIDE_BLOCK) und der getippte Grund einer Stornierung (STORNIERUNG in audit_log)
+//     OVERRIDE_BLOCK), der getippte Grund einer Stornierung (STORNIERUNG in audit_log) und die
+//     Notiz zu einem gesuchten Buch (ausleihe_gesucht.go)
 //   - schuldner, beschreibung: Name und Freitext einer offenen Forderung, die mit ihrem
 //     Titel gelöscht wurde (internal/repository/titel_loeschen_spur.go)
 //   - betrifft: Name eines Lesers, dessen Vormerkung mit dem Titel fiel

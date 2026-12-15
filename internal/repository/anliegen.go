@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"bibliothek/internal/db"
@@ -12,10 +13,12 @@ import (
 
 // Anliegen ist ein Wunsch oder eine Meldung einer Lehrkraft: „Ich möchte in der 8G3 den
 // Markl 2" oder „die 8G3 hat die falschen Bücher". Beide Fälle stehen in einer Liste, die die
-// LMF abarbeitet; beim Abhaken geht eine Mail an die Lehrkraft.
+// LMF abarbeitet; beim Abhaken geht eine Mail an die Lehrkraft. In derselben Liste steht ein
+// gesuchtes Buch (Art „gesucht“, ladeGesuchteAlsMeldungen); es wird nicht abgehakt, sondern
+// verschwindet mit dem Ende der Ausleihe.
 type Anliegen struct {
 	ID        string `json:"id"`
-	Art       string `json:"art"` // 'wunsch' | 'meldung'
+	Art       string `json:"art"` // 'wunsch' | 'meldung' | 'gesucht'
 	TitelText string `json:"titel_text"`
 	// TitelID, ISBN und CoverURL gehören zum Buch, an dem gemeldet wurde. Leer ohne Buch, und
 	// sobald es den Titel nicht mehr gibt; TitelText ist die Abschrift und bleibt.
@@ -31,6 +34,12 @@ type Anliegen struct {
 	ErledigtNotiz string `json:"erledigt_notiz,omitempty"`
 	// Von ist Vorname und Nachname der Lehrkraft und leer, wenn das Konto gelöscht ist.
 	Von string `json:"von,omitempty"`
+	// Nur bei einem gesuchten Buch: der Leser der Ausleihe mit Kennung, Name und Art (schueler,
+	// lehrkraft …) und die Nummer des Exemplars.
+	LeserID   string `json:"leser_id,omitempty"`
+	LeserName string `json:"leser_name,omitempty"`
+	LeserArt  string `json:"leser_art,omitempty"`
+	BarcodeID string `json:"barcode_id,omitempty"`
 }
 
 // AnliegenErledigt trägt, was die Mail nach dem Abhaken braucht.
@@ -81,9 +90,10 @@ func (a *AnliegenAbfragen) LegeAn(ctx context.Context, neu NeuesAnliegen) (strin
 }
 
 // LadeOffene liefert die offenen Anliegen aus den Bereichen des Kontos kontoID für die Liste der
-// Bibliothek, das älteste zuerst: Wer zuerst fragt, ist zuerst an der Reihe.
-func (a *AnliegenAbfragen) LadeOffene(ctx context.Context, kontoID string) ([]Anliegen, error) {
-	return a.lade(ctx, `
+// Bibliothek, das älteste zuerst: Wer zuerst fragt, ist zuerst an der Reihe. mitGesuchten nimmt
+// die gesuchten Bücher dazu, an der Stelle ihrer Meldung.
+func (a *AnliegenAbfragen) LadeOffene(ctx context.Context, kontoID string, mitGesuchten bool) ([]Anliegen, error) {
+	offene, err := a.lade(ctx, `
 		SELECT a.id, a.art, a.titel_text,
 		       COALESCE(a.titel_id::text, ''), COALESCE(t.isbn, ''), COALESCE(t.cover_url, ''),
 		       a.klasse, a.kommentar, a.erstellt_am, a.erledigt_am, a.erledigt_notiz,
@@ -93,17 +103,31 @@ func (a *AnliegenAbfragen) LadeOffene(ctx context.Context, kontoID string) ([]An
 		LEFT JOIN benutzer b ON a.angefordert_von = b.id
 		WHERE a.erledigt_am IS NULL AND `+sqlKontoSiehtTitel("t", "$1")+`
 		ORDER BY a.erstellt_am ASC`, kontoID)
+	if err != nil || !mitGesuchten {
+		return offene, err
+	}
+	gesuchte, err := ladeGesuchteAlsMeldungen(ctx, a.pool, kontoID)
+	if err != nil {
+		return nil, err
+	}
+	alle := append(offene, gesuchte...)
+	slices.SortStableFunc(alle, func(x, y Anliegen) int { return x.ErstelltAm.Compare(y.ErstelltAm) })
+	return alle, nil
 }
 
 // ZaehleOffene zählt die offenen Anliegen aus den Bereichen des Kontos kontoID für die Zahl am
-// Menüpunkt „Bestellungen“.
-func (a *AnliegenAbfragen) ZaehleOffene(ctx context.Context, kontoID string) (int, error) {
+// Menüpunkt „Bestellungen“, mit den gesuchten Büchern, wenn mitGesuchten.
+func (a *AnliegenAbfragen) ZaehleOffene(ctx context.Context, kontoID string, mitGesuchten bool) (int, error) {
 	var n int
 	err := a.pool.QueryRow(ctx, `
 		SELECT count(*) FROM lehrer_anliegen a
 		LEFT JOIN buecher_titel t ON t.id = a.titel_id
 		WHERE a.erledigt_am IS NULL AND `+sqlKontoSiehtTitel("t", "$1"), kontoID).Scan(&n)
-	return n, err
+	if err != nil || !mitGesuchten {
+		return n, err
+	}
+	gesucht, err := zaehleGesuchte(ctx, a.pool, kontoID)
+	return n + gesucht, err
 }
 
 // LadeEigene liefert die Anliegen einer Lehrkraft für das Portal, das neueste zuerst und

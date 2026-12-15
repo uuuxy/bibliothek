@@ -10,17 +10,19 @@ const SAETZE = {
 		'Verlust oder Schaden gebucht, das Gerät steht in der Geräteverwaltung als defekt. Eine Forderung entsteht bei einem Kollegen nicht.',
 	buchKollegium:
 		'Verlust oder Schaden gebucht, das Exemplar ist ausgesondert. Eine Forderung entsteht bei einem Kollegen nicht.',
-	buch: 'Verlust oder Schaden gebucht. Die Forderung steht unter „Gebühren & Schäden“; der Bescheid ist ein eigener Schritt.'
+	buch: 'Verlust oder Schaden gebucht. Die Forderung steht unter „Gebühren & Schäden“; der Bescheid ist ein eigener Schritt.',
+	gesucht: 'Als gesucht gemeldet. Das Buch steht unter „Meldungen“ und wird nicht gemahnt.'
 };
 
 /**
- * Der Satz nach „Verlust oder Schaden melden“: was gebucht ist und wo die Forderung steht. Ein
- * Gerät bleibt in der Geräteverwaltung, beschädigt als defekt, verloren als verloren; einen
- * Bescheid gibt es dafür nicht (internal/repository/schaden_geraet.go).
+ * Der Satz nach „Verlust oder Schaden melden“: was gebucht ist und wo die Forderung steht, bei
+ * „gesucht“, wo das Buch steht. Ein Gerät bleibt in der Geräteverwaltung, beschädigt als defekt,
+ * verloren als verloren; einen Bescheid gibt es dafür nicht (internal/repository/schaden_geraet.go).
  * @param {{ ohneForderung?: boolean, ist_geraet?: boolean }} ausleihe
- * @param {string} art 'nicht_zurueckgegeben' oder 'beschaedigt'
+ * @param {string} art 'nicht_zurueckgegeben', 'beschaedigt' oder 'gesucht'
  */
 export function schadenGebuchtSatz(ausleihe, art) {
+	if (art === 'gesucht') return SAETZE.gesucht;
 	if (ausleihe.ist_geraet) {
 		const defekt = art === 'beschaedigt';
 		if (ausleihe.ohneForderung)

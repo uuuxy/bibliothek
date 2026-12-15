@@ -28,7 +28,7 @@ const BESTAND = {
 	'src/lib/stores/mahnwesen.svelte.js': 210,
 	'src/lib/stores/offlineSync.svelte.js': 226,
 	'src/lib/stores/omnibox.svelte.js': 405,
-	'src/lib/components/leserakte/useLeserakte.svelte.js': 291
+	'src/lib/components/leserakte/useLeserakte.svelte.js': 283
 };
 
 describe('Dateigröße: höchstens 200 Zeilen je Komponente und JS-Modul', () => {

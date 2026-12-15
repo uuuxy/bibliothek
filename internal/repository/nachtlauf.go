@@ -143,9 +143,9 @@ func LadeLoeschreifeImPapierkorb(ctx context.Context, db Datenbank) ([]string, e
 	return ladeKennungen(ctx, db, `SELECT id::text FROM leser WHERE `+bedingung.Where, bedingung.Args...)
 }
 
-// TrenneAusleihenVomLeser nimmt abgeschlossenen Ausleihen den Leser, wenn die Rückgabe länger
-// als tage zurückliegt; land wählt die Bücher des Landes oder alles andere. Eine Frist von 0
-// schaltet die Befristung ab: Die Anweisung läuft dann nicht.
+// TrenneAusleihenVomLeser nimmt abgeschlossenen Ausleihen den Leser und die Notiz einer Suche
+// (Migration 205), wenn die Rückgabe länger als tage zurückliegt; land wählt die Bücher des Landes
+// oder alles andere. Eine Frist von 0 schaltet die Befristung ab: Die Anweisung läuft dann nicht.
 func TrenneAusleihenVomLeser(ctx context.Context, db Datenbank, land bool, tage int) (int64, error) {
 	if tage <= 0 {
 		return 0, nil
@@ -153,7 +153,7 @@ func TrenneAusleihenVomLeser(ctx context.Context, db Datenbank, land bool, tage 
 	bedingung := praedikatLesehistorieAusleihen(land, tage, KulanzJob)
 	query := `
 		UPDATE ausleihen a
-		SET schueler_id = NULL
+		SET schueler_id = NULL, gesucht_grund = NULL
 		WHERE ` + bedingung.Where
 	tag, err := db.Exec(ctx, query, bedingung.Args...)
 	if err != nil {
@@ -163,9 +163,9 @@ func TrenneAusleihenVomLeser(ctx context.Context, db Datenbank, land bool, tage 
 }
 
 // TilgeLeserImAusleihProtokoll nimmt den Protokolleinträgen zu Ausleihe und Rückgabe nach
-// derselben Frist die Kennung und den Namen des Lesers. Bliebe eines von beiden stehen, trüge
-// das Protokoll die Lesehistorie weiter, die der Ausleihe genommen ist. Eine Frist von 0
-// schaltet die Befristung ab.
+// derselben Frist die Kennung und den Namen des Lesers, dazu die Notiz einer Suche. Bliebe eines
+// davon stehen, trüge das Protokoll die Lesehistorie weiter, die der Ausleihe genommen ist. Eine
+// Frist von 0 schaltet die Befristung ab.
 func TilgeLeserImAusleihProtokoll(ctx context.Context, db Datenbank, land bool, tage int) (int64, error) {
 	if tage <= 0 {
 		return 0, nil
@@ -173,7 +173,7 @@ func TilgeLeserImAusleihProtokoll(ctx context.Context, db Datenbank, land bool, 
 	bedingung := praedikatLesehistorieProtokoll(land, tage, KulanzJob)
 	query := `
 		UPDATE audit_log al
-		SET details = al.details - 'schueler_id' - 'entleiher'
+		SET details = al.details - 'schueler_id' - 'entleiher' - 'grund'
 		WHERE ` + bedingung.Where
 	tag, err := db.Exec(ctx, query, bedingung.Args...)
 	if err != nil {

@@ -40,9 +40,7 @@ describe('Schaden melden scheitert', () => {
 		vi.mocked(apiClient.post).mockRejectedValue(new TypeError('Failed to fetch'));
 		const st = useLeserakte();
 		st.oeffneSchaden(buch);
-		expect(await st.meldeSchaden('A', 'nass', 0, 'beschaedigt')).toBe(
-			'Netzwerkfehler beim Melden des Schadens'
-		);
+		expect(await st.meldeSchaden('A', 'nass', 0, 'beschaedigt')).toBe('Netzwerkfehler beim Melden');
 	});
 
 	it('nennt den Grund im Dialog „Nicht gemeldet“ und meldet auf Wunsch noch einmal', async () => {

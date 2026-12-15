@@ -90,6 +90,15 @@
 * Die Ausleihe ist damit beendet, das Buch ist ausgesondert. Die Forderung steht unter „Gebühren & Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Brief an die Eltern ist ein eigener Schritt.
 * Bei Lehrkräften entsteht keine Forderung.
 * Den Ersatzbetrag rechnet das Programm: Ein Buch des Landes kostet im ersten Verleihjahr den vollen Preis, danach 80, 60, 40, 20 und ab dem sechsten 10 Prozent. Ein Buch der Schülerbücherei kostet den vollen Preis.
+## Buch zurückgegeben, aber nicht da | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | view_students+report_damage
+~ gesucht, nicht gefunden, angeblich zurückgegeben, abgegeben, verschwunden, suchen
+1. Klick an der Buchzeile auf das rote Dreieck („Verlust oder Schaden melden“).
+2. Wähl „Laut Schüler zurückgegeben, nicht gefunden“.
+3. Trag unter „Grund“ ein, was der Schüler sagt, zum Beispiel „sagt, am Freitag abgegeben“.
+4. Klick auf „Melden“. Unten steht: „Als gesucht gemeldet …“
+* Die Ausleihe bleibt, eine Forderung entsteht nicht. An der Buchzeile steht „Gesucht“.
+* Das Buch wird nicht gemahnt. Es steht unter „Bestellungen › Meldungen“, bis du es an der Theke zurückbuchst oder als verloren meldest.
+* Bei Lehrkräften heißt die Wahl „Laut Ausleiher zurückgegeben, nicht gefunden“. Bei Geräten gibt es sie nicht.
 ## Geräte ausgeben und zurücknehmen | Ausleihe | perform_actions
 ~ Laptop, Tablet, iPad, Beamer, Zubehör
 @ klick geraet
