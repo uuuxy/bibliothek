@@ -105,7 +105,7 @@ test('Druck-Center: Das Vorschaublatt bleibt in seiner Spalte', async ({ page })
 });
 
 // Das große Lernmittel-Etikett ist ein weiteres Format der Buch-Etiketten, mit dem Erzeuger des
-// Lieferanten-Wegs und für Bücher aus jedem Topf. Startfeld und Barcode-Art entfallen.
+// Lieferanten-Wegs und für Bücher aus jedem Topf. Startfeld und Aufdruck entfallen.
 test('Druck-Center: Das große Lernmittel-Etikett, auch für die Schülerbücherei', async ({
 	page
 }) => {
@@ -142,7 +142,7 @@ test('Druck-Center: Das große Lernmittel-Etikett, auch für die Schülerbücher
 		await expect(
 			page.getByRole('spinbutton', { name: 'Startposition auf dem A4-Bogen' })
 		).toHaveCount(0);
-		await expect(page.getByRole('combobox', { name: 'Barcode-Ausgabe' })).toHaveCount(0);
+		await expect(page.getByRole('combobox', { name: 'Aufdruck' })).toHaveCount(0);
 		await expect(page.getByTestId('etiketten-blatt')).toBeVisible();
 
 		const buecherei = page.waitForResponse((r) => {
@@ -158,5 +158,52 @@ test('Druck-Center: Das große Lernmittel-Etikett, auch für die Schülerbücher
 		await expect(page.getByTestId('etiketten-blatt')).toBeVisible();
 	} finally {
 		seedSQL(`DELETE FROM buecher_titel WHERE isbn IN ('978g${s}', '978h${s}');`);
+	}
+});
+
+// Die Signatur für den Buchrücken ist ein Aufdruck auf denselben Bögen wie der Strichcode. Beim
+// großen Lernmittel-Etikett entfällt die Wahl, und es kommt der Strichcode, auch wenn vorher
+// „Signatur“ gewählt war.
+test('Druck-Center: Die Signatur für den Buchrücken auf einem HERMA-Bogen', async ({ page }) => {
+	const s = uniqueSuffix();
+	seedSQL(`
+        WITH t AS (
+            INSERT INTO buecher_titel (isbn, titel, autor, verlag, signatur)
+            VALUES ('978s${s}', 'E2E Ruecken ${s}', 'Autor', 'Verlag', 'Ma / Rac') RETURNING id
+        )
+        INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+        SELECT id, 'B-SR-${s}', true FROM t;
+    `);
+	/** @param {(auftrag: any) => boolean} passt */
+	const auftrag = (passt) =>
+		page.waitForResponse(
+			(r) => r.url().endsWith('/api/print/labels') && passt(r.request().postDataJSON())
+		);
+	try {
+		await uiLogin(page);
+		await gehZu(page, '/druck-center');
+		await page.getByText('Buch-Etiketten', { exact: true }).first().click();
+		await page.getByRole('searchbox', { name: 'Titel im Katalog suchen' }).fill(`Ruecken ${s}`);
+		await page.getByRole('button', { name: new RegExp(`E2E Ruecken ${s}`) }).click();
+		await expect(page.getByTestId('etiketten-blatt')).toBeVisible();
+
+		await page.getByRole('combobox', { name: 'Etikettenformat' }).click();
+		await page.getByRole('option', { name: /HERMA 4610/ }).click();
+		const signatur = auftrag((a) => a?.formatId === 'herma_4610' && a.alsSignatur === true);
+		await page.getByRole('combobox', { name: 'Aufdruck' }).click();
+		await page.getByRole('option', { name: 'Signatur für den Buchrücken' }).click();
+		expect((await signatur).status(), 'die Tür druckt die Signatur auf HERMA 4610').toBe(200);
+		await expect(
+			page.getByText('In der Mitte des Etiketts, zum Umkleben um den Buchrücken')
+		).toBeVisible();
+		await expect(page.getByTestId('etiketten-blatt')).toBeVisible();
+
+		const gross = auftrag((a) => a?.formatId === 'lernmittel_gross' && a.alsSignatur === false);
+		await page.getByRole('combobox', { name: 'Etikettenformat' }).click();
+		await page.getByRole('option', { name: /Große Lernmittel-Etiketten/ }).click();
+		expect((await gross).status(), 'das große Etikett mit Strichcode').toBe(200);
+		await expect(page.getByRole('combobox', { name: 'Aufdruck' })).toHaveCount(0);
+	} finally {
+		seedSQL(`DELETE FROM buecher_titel WHERE isbn = '978s${s}';`);
 	}
 });

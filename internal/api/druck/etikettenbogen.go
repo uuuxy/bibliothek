@@ -13,12 +13,14 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// etikettenbogenAnfrage ist ein Druckauftrag aus dem Druck-Center: Format, Startposition und
-// die Etiketten.
+// etikettenbogenAnfrage ist ein Druckauftrag aus dem Druck-Center: Format, Startposition, Aufdruck
+// und die Etiketten. AlsSignatur druckt statt des Strichcodes die Signatur für den Buchrücken, auf
+// denselben Bögen.
 type etikettenbogenAnfrage struct {
 	FormatID      string                `json:"formatId"`
 	Startposition int                   `json:"startPosition"`
 	AlsQR         bool                  `json:"isQR"`
+	AlsSignatur   bool                  `json:"alsSignatur"`
 	Etiketten     []buchetikett.Etikett `json:"items"`
 }
 
@@ -49,8 +51,8 @@ func (t *Tueren) Etikettenbogen() http.HandlerFunc {
 
 		ctx := r.Context()
 		buchetikett.ErgaenzeServerfelder(ctx, t.DB.Pool, req.Etiketten)
-		if req.FormatID == pdf.SignaturEtikettFormat {
-			antworteSignaturEtiketten(w, req.Startposition, req.Etiketten)
+		if req.AlsSignatur {
+			antworteSignaturEtiketten(w, req.FormatID, req.Startposition, req.Etiketten)
 			return
 		}
 		kopf := buchetikett.LadeKopf(ctx, t.DB.Pool)
@@ -97,11 +99,12 @@ func antworteLernmittelEtiketten(w http.ResponseWriter, etiketten []buchetikett.
 	tuer.AntworteDatei(w, tuer.ContentTypePDF, tuer.Zeigen, "etiketten_gross.pdf", daten)
 }
 
-// antworteSignaturEtiketten liefert die Signaturetiketten für den Buchrücken. Die Signatur kommt
-// vom Titel (buchetikett.ErgaenzeServerfelder); ohne sie bliebe das Etikett leer. Die Tür lehnt
-// dann den ganzen Auftrag ab und nennt die Barcodes, statt sie still auszulassen.
-func antworteSignaturEtiketten(w http.ResponseWriter, startposition int, etiketten []buchetikett.Etikett) {
-	if fehler := pruefeBogenParameter(pdf.SignaturBogen, &startposition); fehler != nil {
+// antworteSignaturEtiketten liefert die Signaturetiketten für den Buchrücken auf dem Bogen formatID.
+// Die Signatur kommt vom Exemplar oder seinem Titel (buchetikett.ErgaenzeServerfelder); ohne sie
+// bliebe das Etikett leer. Die Tür lehnt dann den ganzen Auftrag ab und nennt die Barcodes, statt
+// sie still auszulassen.
+func antworteSignaturEtiketten(w http.ResponseWriter, formatID string, startposition int, etiketten []buchetikett.Etikett) {
+	if fehler := pruefeBogenParameter(formatID, &startposition); fehler != nil {
 		apierrors.AntworteFehler(w, http.StatusBadRequest, fehler)
 		return
 	}
@@ -119,7 +122,7 @@ func antworteSignaturEtiketten(w http.ResponseWriter, startposition int, etikett
 		return
 	}
 
-	bogen := pdf.ErzeugeSignaturEtiketten(startposition, aufschriften)
+	bogen := pdf.ErzeugeSignaturEtiketten(formatID, startposition, aufschriften)
 	tuer.SetzeDateiKopf(w, tuer.ContentTypePDF, tuer.Zeigen, "etiketten_signatur.pdf")
 	if err := bogen.Output(w); err != nil {
 		slog.Error("Fehler beim Senden des PDFs", "fehler", err)

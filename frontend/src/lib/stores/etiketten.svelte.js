@@ -9,7 +9,7 @@ import { erzeugeKlassenBuecher } from './klassenBuecher.svelte.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
 import { exemplarZumScan, nummernDes } from '../components/etiketten/exemplarNummern.js';
-import { druckeBogen } from '../components/etiketten/etikettenDruck.js';
+import { druckBogen, druckeBogen } from '../components/etiketten/etikettenDruck.js';
 
 function erzeugeEtikettenStore() {
 	let suche = $state('');
@@ -21,7 +21,7 @@ function erzeugeEtikettenStore() {
 	let klassenTitel = $state.raw(/** @type {any[]} */ ([]));
 
 	let gewaehlterTitel = $state(/** @type {any} */ (null));
-	let barcodeArt = $state('code39'); // "code39" | "qr"
+	let aufdruck = $state('code39'); // "code39" | "qr" | "signatur"
 	let startFeld = $state(1); // 1 to 21
 
 	// Vorgabe = die des Servers (internal/pdf/etikett_formate.go EtikettFormatVorgabe): das Papier des
@@ -217,7 +217,7 @@ function erzeugeEtikettenStore() {
 
 	/** Druckt den Bogen. */
 	function drucke() {
-		const bogenDaten = { formatId, startFeld, alsQR: barcodeArt === 'qr' };
+		const bogenDaten = druckBogen({ formatId, startFeld, aufdruck });
 		return druckeBogen(
 			bogenDaten,
 			bogen.filter((l) => !l.isBlank)
@@ -257,11 +257,11 @@ function erzeugeEtikettenStore() {
 		get gewaehlterTitel() {
 			return gewaehlterTitel;
 		},
-		get barcodeArt() {
-			return barcodeArt;
+		get aufdruck() {
+			return aufdruck;
 		},
-		set barcodeArt(v) {
-			barcodeArt = v;
+		set aufdruck(v) {
+			aufdruck = v;
 		},
 		get formatId() {
 			return formatId;

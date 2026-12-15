@@ -55,13 +55,13 @@ beforeEach(() => {
 	URL.createObjectURL = vi.fn(() => 'blob:vorschau');
 	URL.revokeObjectURL = vi.fn();
 	etikettenStore.formatId = 'zweckform_l4760';
-	etikettenStore.barcodeArt = 'code39';
+	etikettenStore.aufdruck = 'code39';
 	etikettenStore.startFeld = 1;
 });
 
 afterEach(() => {
 	etikettenStore.formatId = 'zweckform_l4760';
-	etikettenStore.barcodeArt = 'code39';
+	etikettenStore.aufdruck = 'code39';
 	etikettenStore.startFeld = 1;
 });
 
@@ -80,6 +80,7 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 				formatId: 'zweckform_l4760',
 				startPosition: 1,
 				isQR: false,
+				alsSignatur: false,
 				items: [
 					{ BarcodeID: 'B-1000', Titel: 'Titel', Autor: 'Autorin' },
 					{ BarcodeID: 'B-1001', Titel: 'Titel', Autor: 'Autorin' }
@@ -94,7 +95,7 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 		const screen = render(EtikettVorschau);
 		await waehleTitelMit(60);
 		etikettenStore.formatId = 'standard_52';
-		etikettenStore.barcodeArt = 'qr';
+		etikettenStore.aufdruck = 'qr';
 		etikettenStore.startFeld = 3;
 		flushSync();
 
@@ -108,6 +109,24 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 		// 52 Felder, zwei davon schon abgezogen.
 		expect(auftrag.items).toHaveLength(50);
 		expect(screen.getByText('Bogen 1 von 2 · 60 Etiketten')).toBeTruthy();
+	});
+
+	// Die Vorschau zeigt die Signaturen auf dem gewählten Bogen, wie der Druck sie bringt.
+	it('schickt die Signatur für den Buchrücken mit dem gewählten Bogen', async () => {
+		server(5);
+		const screen = render(EtikettVorschau);
+		await waehleTitelMit(5);
+		etikettenStore.formatId = 'herma_4610';
+		etikettenStore.aufdruck = 'signatur';
+		flushSync();
+
+		await screen.findByAltText('Erster Bogen, wie er gedruckt wird');
+		const auftrag = auftraege().at(-1);
+		expect([auftrag.formatId, auftrag.alsSignatur, auftrag.isQR]).toEqual([
+			'herma_4610',
+			true,
+			false
+		]);
 	});
 
 	// Das Eingabefeld nimmt auch eine Zahl hinter dem letzten Feld an. Ohne Grenze blieb der erste

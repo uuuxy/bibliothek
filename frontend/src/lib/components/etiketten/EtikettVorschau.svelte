@@ -1,6 +1,6 @@
 <script>
 	import { etikettFormat } from './etikettformate.js';
-	import { sendeBogen } from './etikettenDruck.js';
+	import { druckBogen, sendeBogen } from './etikettenDruck.js';
 	import { ersteSeiteAlsBild } from './pdfSeite.js';
 	import { etikettenStore } from '../../stores/etiketten.svelte.js';
 	import { druckWarteschlange } from '../../stores/druckWarteschlange.svelte.js';
@@ -31,11 +31,7 @@
 	let versuch = $state(0);
 
 	$effect(() => {
-		const bogen = {
-			formatId: etikettenStore.formatId,
-			startFeld: etikettenStore.startFeld,
-			alsQR: etikettenStore.barcodeArt === 'qr'
-		};
+		const bogen = druckBogen(etikettenStore);
 		const etiketten = ersterBogen.map(({ barcode_id, titel, autor }) => ({
 			barcode_id,
 			titel,

@@ -118,9 +118,11 @@ _Ausleihe (Theke)_.
 
 ## Druck-Center
 
-- Das **Signatur-Etikett** für den Buchrücken druckt auf dem Bogen der kleinen Barcodes (Avery
-  Zweckform 3650) und nimmt kein Exemplar von _Fehlende Etiketten_. Das große Lernmittel-Etikett
-  trägt eine Ausleihtabelle.
+- Das **Signatur-Etikett** für den Buchrücken ist ein Aufdruck, kein eigenes Format: Unter
+  _Aufdruck_ „Signatur für den Buchrücken“ wählen, dazu den Bogen wie für die Barcodes. Regaladresse
+  und Kürzel stehen in normaler Schrift (14 pt) mittig, jede Zeile in ihrer Hälfte des Etiketts, damit
+  sie beim Umkleben auf dem Rücken liegen. Es nimmt kein Exemplar von _Fehlende Etiketten_. Das
+  große Lernmittel-Etikett trägt eine Ausleihtabelle.
   Die Vorschau ist das Druck-PDF selbst („Bogen 1 von 3 · 68 Etiketten“) (§9).
 - Gedruckt wird über den Druckdialog des Browsers. Der Kartendrucker heißt dort unter Windows „XPS
   Card Printer“ (Datacard); „Microsoft XPS Document Writer“ schreibt nur eine Datei.

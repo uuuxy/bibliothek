@@ -15,9 +15,10 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Das Druck-Center bietet das Signaturetikett als weiteres Format an. Die Signatur holt der Server
-// vom Titel, der Browser schickt nur Barcode, Titel und Autor. Ein Exemplar, dessen Titel keine
-// Signatur trägt, sperrt den Auftrag mit seinem Barcode, statt ein leeres Etikett zu drucken.
+// Das Druck-Center druckt auf jedem Bogen der Buch-Etiketten statt des Strichcodes die Signatur
+// für den Buchrücken. Die Signatur holt der Server, der Browser schickt nur Barcode, Titel und
+// Autor. Ein Exemplar ohne Signatur sperrt den Auftrag mit seinem Barcode, statt ein leeres
+// Etikett zu drucken.
 func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -28,11 +29,15 @@ func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 	ohneSignatur := testdaten.LegeTitelAn(t, pool, "Die Brüder Löwenherz")
 	testdaten.LegeExemplarAn(t, pool, ohneSignatur, "B-SIG-2", true, "")
 
-	ab := func(startposition int, items string) *httptest.ResponseRecorder {
-		payload := `{"formatId": "signatur_52", "startPosition": ` + strconv.Itoa(startposition) + `, "isQR": false, "items": [` + items + `]}`
+	aufBogen := func(formatID string, startposition int, items string) *httptest.ResponseRecorder {
+		payload := `{"formatId": "` + formatID + `", "startPosition": ` + strconv.Itoa(startposition) +
+			`, "isQR": false, "alsSignatur": true, "items": [` + items + `]}`
 		rec := httptest.NewRecorder()
 		srv.Etikettenbogen()(rec, httptest.NewRequest(http.MethodPost, "/api/print/labels", strings.NewReader(payload)))
 		return rec
+	}
+	ab := func(startposition int, items string) *httptest.ResponseRecorder {
+		return aufBogen("standard_52", startposition, items)
 	}
 	drucke := func(items string) *httptest.ResponseRecorder { return ab(1, items) }
 	const mitEtikett = `{"BarcodeID": "B-SIG-1", "Titel": "Tintenherz", "Autor": "Funke, Cornelia"}`
@@ -55,6 +60,36 @@ func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 		for startposition, status := range map[int]int{-3: http.StatusBadRequest, 0: http.StatusOK, 52: http.StatusOK, 53: http.StatusBadRequest, 55: http.StatusBadRequest} {
 			if rec := ab(startposition, mitEtikett); rec.Code != status {
 				t.Errorf("Startposition %d: Status %d, erwartet %d", startposition, rec.Code, status)
+			}
+		}
+	})
+
+	// Der Bogen ist der gewählte: HERMA 4610 hat 40 Felder, Avery Zweckform 3650 hat 52. Das große
+	// Lernmittel-Etikett ist kein Bogen und trägt keine Signatur.
+	t.Run("gedruckt wird auf dem gewählten Bogen", func(t *testing.T) {
+		for _, fall := range []struct {
+			formatID      string
+			startposition int
+			status        int
+		}{
+			{"herma_4610", 40, http.StatusOK},
+			{"herma_4610", 41, http.StatusBadRequest},
+			{"zweckform_l4760", 21, http.StatusOK},
+			{"zweckform_l4760", 22, http.StatusBadRequest},
+			{"lernmittel_gross", 1, http.StatusBadRequest},
+		} {
+			rec := aufBogen(fall.formatID, fall.startposition, mitEtikett)
+			if rec.Code != fall.status {
+				t.Errorf("%s ab Feld %d: Status %d, erwartet %d — %s", fall.formatID, fall.startposition, rec.Code, fall.status, rec.Body.String())
+				continue
+			}
+			if rec.Code != http.StatusOK {
+				continue
+			}
+			texte := pdftest.Texte(t, rec.Body.Bytes())
+			slices.Sort(texte)
+			if strings.Join(texte, "|") != "Fun|Sk" {
+				t.Errorf("%s: Texte auf dem Bogen %q, erwartet nur „Sk“ und „Fun“", fall.formatID, texte)
 			}
 		}
 	})
