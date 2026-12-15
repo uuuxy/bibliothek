@@ -3,6 +3,7 @@
 	import { uiStore } from './stores/uiStore.svelte.js';
 	import { leerlaufSperre } from './stores/leerlaufSperre.svelte.js';
 	import {
+		akteUnterMaske,
 		appState,
 		beginneAbgaengerVorn,
 		beginneBerichteVorn,
@@ -10,7 +11,8 @@
 		beginneKatalogVorn,
 		beginneMahnlisteVorn,
 		beginneRennerVorn,
-		beginneSystematikVorn
+		beginneSystematikVorn,
+		verlasseBuchakte
 	} from '../inventur/lib/store.svelte.js';
 	import { erlaubteBildschirme } from './menue.js';
 	import { escapeGehoertJemandAnderem } from './escapeRegel.js';
@@ -56,8 +58,7 @@
 		uiStore.activeTab = 'book_detail';
 	}
 
-	// Woher die Buchakte geöffnet wurde: Der Pfeil führt dorthin zurück, sonst in den Katalog.
-	let akteAus = $state('media_catalog');
+	// Wohin der Pfeil der Buchakte führt (uiStore.buchakteAus), sonst in den Katalog.
 	/** @type {Record<string, string>} */
 	const WEG_ZURUECK = {
 		kiosk: 'zur Ausleihe',
@@ -87,10 +88,11 @@
 			// pflegt ihre Rechte in menue.js und hier gar nichts.
 			if (verlasseGesperrtenBildschirm(erlaubt)) ersetzt = true;
 
-			// Aus einer Akte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn.
-			const offen = uiStore.leserakteAus ?? uiStore.activeTab;
+			// Aus einer Akte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn. Die Maske,
+			// die aus der Buchakte aufging, gehört zu ihr.
+			const offen = uiStore.leserakteAus ?? (akteUnterMaske() ? 'book_detail' : uiStore.activeTab);
 			if (offen !== 'book_detail') {
-				akteAus = offen in WEG_ZURUECK ? offen : 'media_catalog';
+				uiStore.buchakteAus = offen in WEG_ZURUECK ? offen : 'media_catalog';
 				if (offen !== 'media_catalog') beginneKatalogVorn();
 				if (offen !== 'systematik') beginneSystematikVorn();
 				if (offen !== 'berichte' && offen !== 'stats_detail') beginneBerichteVorn();
@@ -184,11 +186,8 @@
 		<div class="w-full animate-fade-in">
 			<Buchakte
 				titelId={appState.activeBookId}
-				zurueck={WEG_ZURUECK[akteAus]}
-				onBack={() => {
-					uiStore.activeTab = akteAus;
-					appState.activeBookId = null;
-				}}
+				zurueck={WEG_ZURUECK[uiStore.buchakteAus]}
+				onBack={verlasseBuchakte}
 			/>
 		</div>
 	{:else}

@@ -124,7 +124,7 @@
 - Zum Klassensatz hinzufügen: Trägt den Titel bei einer Klasse ein. {edit_class_sets}
 - Zusammenführen: Macht aus zwei Einträgen desselben Buchs einen. {merge_books}
 - Titel löschen: Mit Grund. {delete_books}
-- Speichern: Oben rechts. Schließen ist das Kreuz oben links.
+- Speichern: Oben rechts. Schließen ist das Kreuz oben links. Danach stehst du wieder dort, wo du den Titel geöffnet hast.
 ## Titel bearbeiten: Exemplare | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
 ~ Bestand, Anzahl, Stückzahl, mehr Bücher
 @ klick titelweg

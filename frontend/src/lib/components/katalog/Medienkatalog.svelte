@@ -5,6 +5,7 @@
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import GeraeteVerwaltung from './GeraeteVerwaltung.svelte';
 	import Reiter from '../ui/Reiter.svelte';
+	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 	import { darfVerwerfen } from '../../stores/verlassenSchutz.svelte.js';
 
 	const reiter = [
@@ -20,6 +21,13 @@
 		if (id === appState.katalogReiter || !(await darfVerwerfen())) return;
 		appState.katalogReiter = id;
 	}
+
+	// Geht die Maske zu, die der Stift in „Suche & Filter“ öffnete, stehen die Bücher wieder, wo
+	// sie standen. Die Maske aus der Buchakte führt in die Akte; die Stelle hält der Hauptbereich.
+	rollstandBehalten(
+		() => appState.maskeAus && !appState.maskeAus.ausAkte,
+		() => appState.katalogReiter
+	);
 </script>
 
 <Seitenrahmen>

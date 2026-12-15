@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import Katalogseite from './KatalogSuche.svelte';
 import { holeBuecherListe } from '$lib/admin_api.js';
-import { beginneKatalogVorn } from '$lib/store.svelte.js';
+import { appState, beginneKatalogVorn, vergissGesuchtes } from '$lib/store.svelte.js';
+import { authStore } from '../../lib/stores/authStore.svelte.js';
 import { erstelleTitelListe, vergissTitelListen } from '$lib/titelListe.svelte.js';
 
 vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
@@ -70,6 +71,19 @@ describe('Suche & Filter: zurück aus der Buchakte', () => {
 		await mehrLaden();
 		await suche('Sternenbuch');
 		expect(kacheln('Sternenbuch')).toBe(50);
+	});
+
+	it('der Stift öffnet die Maske und merkt sich, dass sie aus der Suche kam', async () => {
+		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin' });
+		vergissGesuchtes();
+		await oeffne();
+		await suche('Wetterbuch');
+
+		await fireEvent.click(screen.getAllByRole('button', { name: 'Buch schnell bearbeiten' })[0]);
+
+		expect(appState.maskeAus).toEqual({ reiter: 'catalog', ausAkte: false, akte: null });
+		expect([appState.katalogReiter, appState.bookToEdit?.id]).toEqual(['admin', 'Wetterbuch0']);
+		authStore.currentUser = null;
 	});
 
 	it('die Liste behält ihre Länge, wenn sie im Hintergrund neu kommt', async () => {

@@ -10,8 +10,8 @@
      keine zweite Liste von Bildschirmnamen gibt.
 
      Jede Seite beginnt oben; aus der Buchakte und aus der Leserakte, die aus ihr aufging, zurück
-     steht sie wieder dort, wo sie stand (rollstandBehalten); was dort gewählt und gesucht war,
-     steht in appState.
+     steht sie wieder dort, wo sie stand (rollstandBehalten), auch über die Maske, die aus der
+     Buchakte aufging; was dort gewählt und gesucht war, steht in appState.
 
      id + tabindex: Ziel des Skip-Links (SkipLink.svelte); tabindex="-1" macht das
      Element programmatisch fokussierbar, ohne es in die Tab-Reihenfolge zu nehmen.
@@ -26,12 +26,13 @@
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { bildschirmTitel } from '../../menue.js';
 	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
+	import { akteUnterMaske } from '../../../inventur/lib/store.svelte.js';
 
 	/** @type {{ children: import('svelte').Snippet }} */
 	let { children } = $props();
 
 	rollstandBehalten(
-		() => uiStore.activeTab === 'book_detail' || uiStore.leserakteAus,
+		() => uiStore.activeTab === 'book_detail' || uiStore.leserakteAus || akteUnterMaske(),
 		() => uiStore.activeTab
 	);
 </script>

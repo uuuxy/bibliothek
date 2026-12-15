@@ -1,7 +1,8 @@
 import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
+import { uiStore } from '../../lib/stores/uiStore.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number } }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number }, maskeAus: { reiter: string, ausAkte: boolean, akte: string | null } | null }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -40,7 +41,11 @@ export const appState = $state({
 	// Der Reiter von „Bestellungen“, in der Bestellhistorie der Topf, die offene Bestellung und wo die
 	// Liste stand: Aus der Bestellung geht die Buchakte auf.
 	bestellReiter: 'bestellungen',
-	bestellhistorie: { topf: '', geoeffnet: null, stand: 0 }
+	bestellhistorie: { topf: '', geoeffnet: null, stand: 0 },
+	// Woher die Maske der Titel-Verwaltung aufging: der Reiter des Katalogs und ob aus der Buchakte,
+	// mit deren Titel, solange es ihn gibt. Geht die Maske zu, steht das wieder da
+	// (kehreZurueckAusMaske).
+	maskeAus: null
 });
 
 /** Wer den Medienkatalog verlassen hat, beginnt dort das nächste Mal vorn. */
@@ -60,15 +65,60 @@ export function vergissGesuchtes() {
 	appState.selectedBook = null;
 	appState.activeBookId = null;
 	appState.bookToEdit = null;
+	appState.maskeAus = null;
 }
 
 /**
  * Nach dem Löschen und Zusammenführen: Die Akte nimmt ihren Kopf vom zuletzt geöffneten Titel und
- * zeigte über „Zurück“ sonst ein Buch, das es nicht mehr gibt.
+ * zeigte über „Zurück“ sonst ein Buch, das es nicht mehr gibt; die Maske führte in seine Akte.
  * @param {string[]} ids
  */
 export function vergissTitel(ids) {
 	if (ids.includes(appState.selectedBook?.id)) appState.selectedBook = null;
+	if (appState.maskeAus?.akte && ids.includes(appState.maskeAus.akte))
+		appState.maskeAus.akte = null;
+}
+
+/**
+ * Öffnet einen Titel in der Maske der Titel-Verwaltung und merkt sich, woher sie aufgeht.
+ * @param {any} buch
+ * @param {string | null} [akte] der Titel der Buchakte, aus der sie aufgeht
+ */
+export function oeffneMaske(buch, akte = null) {
+	appState.maskeAus = { reiter: appState.katalogReiter, ausAkte: akte !== null, akte };
+	appState.bookToEdit = buch;
+	appState.katalogReiter = 'admin';
+}
+
+/**
+ * Ob die Maske über der Buchakte liegt, aus der sie aufging: Für Router und Hauptbereich ist die Akte
+ * dann noch offen.
+ */
+export const akteUnterMaske = () =>
+	uiStore.activeTab === 'media_catalog' && Boolean(appState.maskeAus?.ausAkte);
+
+/**
+ * Die Maske ist zu: Es steht wieder da, woher sie aufging. Gibt es den Titel der Akte nicht mehr,
+ * führt der Weg dorthin, wohin ihr Pfeil führte, wie nach „Titel löschen“ in der Akte.
+ */
+export function kehreZurueckAusMaske() {
+	const aus = appState.maskeAus;
+	if (!aus) return;
+	appState.maskeAus = null;
+	appState.katalogReiter = aus.reiter;
+	if (!aus.ausAkte) return;
+	if (!aus.akte) {
+		verlasseBuchakte();
+		return;
+	}
+	appState.activeBookId = aus.akte;
+	uiStore.activeTab = 'book_detail';
+}
+
+/** Der Pfeil der Buchakte: zurück auf die Seite, aus der sie aufging (uiStore.buchakteAus). */
+export function verlasseBuchakte() {
+	uiStore.activeTab = uiStore.buchakteAus;
+	appState.activeBookId = null;
 }
 
 /** Dasselbe für „Systematik & Schlagworte“. */
