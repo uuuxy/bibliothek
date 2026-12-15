@@ -53,6 +53,8 @@ Nur, was kein Test leisten kann.
 - [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
+- [ ] Etikettendruck: Sechs Möglichkeiten aus Altsoftware fehlen, etwa farbige Signaturetiketten je Fach.
+  (5.273)
 
 ### Termin
 
@@ -151,6 +153,26 @@ Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten d
 
 Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
 geändert wird sie nur auf Auftrag.
+
+### 5.273 Etikettendruck: was Altsoftware mehr kann
+
+Das Altsoftware-Handbuch („Dienstprogramme-Etiketten-Medien“) beschreibt beim Etikettendruck
+Möglichkeiten, die das Druck-Center nicht hat:
+
+1. Barcode- und Signaturetikett in einem Durchgang, abwechselnd auf demselben Bogen, die
+   Reihenfolge wählbar.
+2. Farbige Signaturetiketten: eine Buchrückenfarbe je Fach (Ober- und Untergruppe), der obere
+   Teil des Etiketts farbig gefüllt.
+3. Die Schriftgröße der beiden Signaturzeilen je Bogen einstellbar; hier steht sie fest auf
+   14 pt.
+4. Auswahl nach Fach oder nach einem Bereich von Exemplarnummern; hier nach Titel, Klassensatz
+   oder „Fehlende Etiketten“.
+5. Ein Zähler rückt die Startposition nach dem Druck auf das nächste freie Feld; hier wird sie
+   von Hand gesetzt.
+6. Ein Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand
+   drucken.
+
+Nächster Schritt: entscheiden, ob einer der Punkte gebraucht wird; gebaut wird nur auf Auftrag.
 
 ### 7.2 Nach der Altsoftware-Übernahme
 
