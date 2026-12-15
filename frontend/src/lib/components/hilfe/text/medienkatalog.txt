@@ -88,7 +88,7 @@
 @ klick titelweg
 @ karte angaben
 = ISBN: Die Nummer auf der Rückseite. Bei CD und DVD heißt das Feld EAN.
-= Medientyp: Buch, CD oder DVD.
+= Medientyp: Buch, CD, DVD, Spiel oder Zeitschrift.
 = Titel: Pflicht.
 = Untertitel: Steht klein unter dem Titel.
 = Autor: Nachname, Vorname. Bei einer DVD heißt das Feld „Regisseur“.

@@ -51,7 +51,7 @@ const GEPFLEGT = {
 const AUS_DEM_IMPORT = {
 	id: 'titel-2',
 	isbn: '',
-	title: 'Bild der Wissenschaft',
+	title: 'Märchen zum Hören',
 	author: '',
 	coverUrl: '',
 	subject: '',
@@ -64,7 +64,7 @@ const AUS_DEM_IMPORT = {
 	imZulauf: 0,
 	lastCounted: null,
 	sortOrder: 9,
-	medientyp: 'Zeitschrift',
+	medientyp: 'Hörbuch',
 	jahrgangVon: 5,
 	jahrgangBis: 10,
 	mehrjahresband: false,

@@ -10,7 +10,7 @@
 	import SchlagwortDnbVorschlag from '../../../../lib/components/katalog/SchlagwortDnbVorschlag.svelte';
 	import { erzeugeSchlagwortVorschlaege } from '../../../../lib/utils/schlagwortVorschlaege.svelte.js';
 
-	const MEDIENTYP_BASIS = ['Buch', 'CD', 'DVD'];
+	const MEDIENTYP_BASIS = ['Buch', 'CD', 'DVD', 'Spiel', 'Zeitschrift'];
 
 	/** dnbVorschlag: der Schlagwort-Vorschlag der DNB (BuchFormular, erzeugeDnbSchlagwortVorschlag).
 	 *  abfrage: die ISBN-Abfrage der Maske (BuchFormular, erzeugeIsbnAbfrage).
@@ -24,7 +24,7 @@
 	} = $props();
 	const titelFehlt = $derived(verlangt && !(formular.title ?? '').trim());
 
-	// Die Spalte medientyp ist offen (der Littera-Import bringt „Zeitschrift", „Spiel"). Der
+	// Die Spalte medientyp ist offen (der Littera-Import bringt „Hörbuch", „Karte"). Der
 	// vorhandene Wert steht deshalb immer in der Liste: Sonst sähe er aus wie nicht gesetzt,
 	// und wer ihn „korrigiert", überschriebe den echten Typ.
 	const medientypOptionen = $derived(

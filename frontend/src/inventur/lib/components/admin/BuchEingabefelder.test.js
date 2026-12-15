@@ -117,7 +117,7 @@ describe('BuchEingabefelder: Schlagworte aus der DNB', () => {
 	});
 });
 
-// Der Littera-Import bringt Medientypen wie „Zeitschrift". Der vorhandene Wert steht deshalb in der
+// Der Littera-Import bringt Medientypen wie „Hörbuch". Der vorhandene Wert steht deshalb in der
 // Liste, sonst sähe er aus wie nicht gesetzt; ein bekannter Wert steht darin nur einmal.
 describe('BuchEingabefelder: Medientyp', () => {
 	/** @param {string} medientyp */
@@ -128,7 +128,11 @@ describe('BuchEingabefelder: Medientyp', () => {
 	}
 
 	it('nimmt einen fremden Wert in die Liste auf', async () => {
-		expect(await optionen('Zeitschrift')).toContain('Zeitschrift');
+		expect(await optionen('Hörbuch')).toContain('Hörbuch');
+	});
+
+	it('bietet Spiel und Zeitschrift an, so geschrieben wie im Littera-Import', async () => {
+		expect(await optionen('')).toEqual(['Buch', 'CD', 'DVD', 'Spiel', 'Zeitschrift']);
 	});
 
 	it('nennt einen bekannten Wert nur einmal', async () => {
