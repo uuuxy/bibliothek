@@ -39,13 +39,13 @@ Nur, was kein Test leisten kann.
 
 ### Nebenbei
 
-- [ ] Zugangs- und Abgangsbuch: Die Littera-Barcodes eines Klassensatzes stehen einzeln statt als
-  „erste – letzte“; entscheiden, ob die Kurzform auch für sie gilt. (5.235)
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 
 ### Vielleicht einbauen
 
+- [ ] Zugangs- und Abgangsbuch: Die Littera-Barcodes eines Klassensatzes stehen einzeln statt als
+  „erste – letzte“. (5.235)
 - [ ] Gesuchte Bücher: Kontoauszug und Abgängerliste nennen ein gesuchtes Buch „überfällig“, die
   Buchakte zeigt kein „Gesucht“. (5.269)
 - [ ] Gesuchte Bücher: Die Überfällig-Automatik an der Theke zählt ein gesuchtes Buch weiter mit.
@@ -91,7 +91,7 @@ Zeilen, der Rest zum Aufklappen. M3 Lists, Guidelines: „Limit supporting text 
 lines“; „List items containing other list items can expand and collapse“. Das Blatt bleibt
 vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
 
-Nächster Schritt: entscheiden, ob die Kurzform für Littera-Barcodes kommt.
+Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
 
 ### 5.268 Sperre an einem bestellten Exemplar
 
