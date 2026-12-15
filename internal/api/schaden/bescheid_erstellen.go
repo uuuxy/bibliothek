@@ -210,6 +210,8 @@ func meldungZuGeaenderterLage(err error) (meldung string, ok bool) {
 			nichtZugeordnet.Fehlend, nichtZugeordnet.Verlangt), true
 	case errors.Is(err, repository.ErrAusleiheInzwischenZurueck):
 		return "Ein gewähltes Buch ist inzwischen zurückgegeben. Bitte den Dialog neu öffnen.", true
+	case errors.Is(err, repository.ErrAusleiheGesucht):
+		return "Ein gewähltes Buch wird inzwischen gesucht. Bitte den Dialog neu öffnen.", true
 	case errors.Is(err, repository.ErrAusleiheSchonGemeldet):
 		return "Für ein gewähltes Buch ist schon eine Forderung erfasst. Bitte den Dialog neu öffnen.", true
 	case errors.Is(err, repository.ErrAusleiheWeg):

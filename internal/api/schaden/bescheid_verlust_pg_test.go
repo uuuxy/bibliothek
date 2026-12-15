@@ -195,10 +195,10 @@ func TestBescheidErstellen_AusUeberfaelligenBuechern(t *testing.T) {
 	}
 }
 
-// Die Lage ändert sich, während der Dialog offen steht. Drei Fälle, jeder ein 409 ohne
+// Die Lage ändert sich, während der Dialog offen steht. Vier Fälle, jeder ein 409 ohne
 // Brief, ohne verbrauchte Nummer, ohne beendete Ausleihe: das Buch kam zurück, jemand
-// hat den Verlust in der Akte gemeldet, das Buch gehört einem anderen Kind. Ohne die Prüfung
-// entstünde ein Brief über ein Buch, das im Regal steht.
+// hat den Verlust in der Akte gemeldet oder das Buch als gesucht, das Buch gehört einem anderen
+// Kind. Ohne die Prüfung entstünde ein Brief über ein Buch, das im Regal steht.
 func TestBescheidErstellen_VeralteterDialogWirdAbgewiesen(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -225,9 +225,15 @@ func TestBescheidErstellen_VeralteterDialogWirdAbgewiesen(t *testing.T) {
 	}
 	fremdEx := testdaten.LegeExemplarAn(t, pool, titelID, "ALT-EX-3", true, "")
 	fremd := bescheidAusleihe(t, pool, fremdEx, anderes, 30)
+	gesuchtEx := testdaten.LegeExemplarAn(t, pool, titelID, "ALT-EX-4", true, "")
+	gesucht := bescheidAusleihe(t, pool, gesuchtEx, sid, 30)
+	if _, err := pool.Exec(ctx, `UPDATE ausleihen SET gesucht_seit = now(), gesucht_grund = 'sagt, abgegeben' WHERE id = $1`, gesucht); err != nil {
+		t.Fatal(err)
+	}
 
 	for _, f := range []struct{ name, ausleihe, meldung string }{
 		{"zurückgegeben", zurueck, "Ein gewähltes Buch ist inzwischen zurückgegeben. Bitte den Dialog neu öffnen."},
+		{"gesucht", gesucht, "Ein gewähltes Buch wird inzwischen gesucht. Bitte den Dialog neu öffnen."},
 		{"schon gemeldet", gemeldet, "Für ein gewähltes Buch ist schon eine Forderung erfasst. Bitte den Dialog neu öffnen."},
 		{"fremdes Kind", fremd, "Ein gewähltes Buch ist nicht an dieses Kind ausgeliehen"},
 	} {
@@ -248,12 +254,14 @@ func TestBescheidErstellen_VeralteterDialogWirdAbgewiesen(t *testing.T) {
 	if briefe != 0 || nummernkreisStand(t, pool) != 0 {
 		t.Errorf("%d Briefe, Nummernkreis bei %d — erwartet 0 und 0", briefe, nummernkreisStand(t, pool))
 	}
-	var fremdeBeendet bool
-	if err := pool.QueryRow(ctx, `SELECT rueckgabe_am IS NOT NULL FROM ausleihen WHERE id = $1`, fremd).Scan(&fremdeBeendet); err != nil {
-		t.Fatal(err)
-	}
-	if fremdeBeendet {
-		t.Error("die Ausleihe des anderen Kindes wurde beendet")
+	for name, ausleihe := range map[string]string{"des anderen Kindes": fremd, "des gesuchten Buchs": gesucht} {
+		var beendet bool
+		if err := pool.QueryRow(ctx, `SELECT rueckgabe_am IS NOT NULL FROM ausleihen WHERE id = $1`, ausleihe).Scan(&beendet); err != nil {
+			t.Fatal(err)
+		}
+		if beendet {
+			t.Errorf("die Ausleihe %s wurde beendet", name)
+		}
 	}
 }
 
