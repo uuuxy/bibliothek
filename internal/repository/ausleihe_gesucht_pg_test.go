@@ -151,6 +151,21 @@ func TestMeldeGesucht_StehtUnterMeldungenBisZurRueckgabe(t *testing.T) {
 	if danach, err := repo.LadeOffene(ctx, bearbeiter, true); err != nil || len(danach) != 1 || danach[0].Art != "wunsch" {
 		t.Errorf("LadeOffene nach der Rückgabe = %+v, %v; erwartet nur den Wunsch", danach, err)
 	}
+
+	// Der andere Weg hinaus: Bleibt das Buch verschwunden, wird es als verloren gemeldet.
+	verloren := testdaten.LegeAusleiheMitFristAn(t, pool, schueler, "Verschwundenes Buch", time.Now().AddDate(0, 0, 10))
+	if _, err := MeldeGesucht(ctx, pool, verloren, bearbeiter, "nicht gefunden"); err != nil {
+		t.Fatal(err)
+	}
+	if n := zaehle(bearbeiter, true); n != 2 {
+		t.Fatalf("ZaehleOffene mit der zweiten Suche = %d, erwartet 2", n)
+	}
+	if _, _, err := NewSchadensAbfragen(pool).Melde(ctx, verloren, bearbeiter, "Verloren", SchadensArtNichtZurueck, 500); err != nil {
+		t.Fatalf("Verlust melden: %v", err)
+	}
+	if danach, err := repo.LadeOffene(ctx, bearbeiter, true); err != nil || len(danach) != 1 || danach[0].Art != "wunsch" {
+		t.Errorf("LadeOffene nach der Verlustmeldung = %+v, %v; erwartet nur den Wunsch", danach, err)
+	}
 }
 
 // Eine zweite Meldung ersetzt die Notiz und lässt den Tag stehen. Abgelehnt wird ohne Notiz, mit
