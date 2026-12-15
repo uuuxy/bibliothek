@@ -53,7 +53,7 @@ Nur, was kein Test leisten kann.
 - [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
-- [ ] Etikettendruck: Drei Möglichkeiten aus Littera fehlen, etwa farbige Signaturetiketten je Fach.
+- [ ] Etikettendruck: Zwei Möglichkeiten aus Littera fehlen, etwa die Auswahl nach Fach.
   (5.273)
 - [ ] Viele Titel auf einmal mit den Katalogdiensten abgleichen, etwa alle eines Fachs, wie Littera.
   (5.274)
@@ -161,11 +161,9 @@ geändert wird sie nur auf Auftrag.
 Das Littera-Handbuch („Dienstprogramme-Etiketten-Medien“) beschreibt beim Etikettendruck
 Möglichkeiten, die das Druck-Center nicht hat:
 
-1. Farbige Signaturetiketten: eine Buchrückenfarbe je Fach (Ober- und Untergruppe), der obere
-   Teil des Etiketts farbig gefüllt.
-2. Auswahl nach Fach oder nach einem Bereich von Exemplarnummern; hier nach Titel, Klassensatz
+1. Auswahl nach Fach oder nach einem Bereich von Exemplarnummern; hier nach Titel, Klassensatz
    oder „Fehlende Etiketten“.
-3. Ein Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand
+2. Ein Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand
    drucken.
 
 Nächster Schritt: entscheiden, ob einer der Punkte gebraucht wird; gebaut wird nur auf Auftrag.

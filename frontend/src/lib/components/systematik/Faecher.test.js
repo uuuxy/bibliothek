@@ -191,4 +191,17 @@ describe('Fächer', () => {
 		expect(await screen.findByText('Noch kein Fach angelegt')).toBeTruthy();
 		expect(knopf('Fach anlegen')).toBeTruthy();
 	});
+
+	// Die Farbe steht mit ihrem Namen in der Zeile, nicht nur als Farbfeld.
+	it('nennt die Etikettfarbe eines Fachs und bietet ihre Wahl an', async () => {
+		vi.mocked(apiGet).mockResolvedValue([
+			DEUTSCH,
+			{ id: 'f2', bezeichnung: 'Biologie', etikett_farbe: '#16a766' }
+		]);
+		render(Faecher);
+		const zeile = (await screen.findByText('Biologie')).closest('tr');
+		expect(zeile?.textContent).toContain('Grün');
+		expect(screen.getByText('Deutsch').closest('tr')?.textContent).not.toContain('Grün');
+		expect(knopf('Etikettfarbe von „Biologie“')).toBeTruthy();
+	});
 });

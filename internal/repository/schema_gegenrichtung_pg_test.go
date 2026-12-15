@@ -448,6 +448,10 @@ var checkBedingungenBestand = []string{
 	// (naechstesFeld) und einer Schriftgröße, die die Tür auf 8 bis 48 pt begrenzt; 0 wird NULL.
 	// Scheitert eine Bedingung doch, steht es im Log, und das PDF geht trotzdem hinaus.
 	"chk_etikettenboegen_format", "chk_etikettenboegen_feld", "chk_etikettenboegen_schrift",
+	// Migration 208: die Etikettfarbe eines Fachs. Frage 12: Es schreibt nur PUT /api/systematics/{id}
+	// (katalog.aendereSachgruppe); die Tür nimmt den Wert klein geschrieben und lehnt mit 400 ab, was
+	// nicht ihrem Muster etikettFarbeMuster entspricht, leer wird NULL.
+	"chk_systematik_etikett_farbe",
 }
 
 // Trigger ändern Daten, ohne dass eine Zeile Go-Code davon weiß. Hier stehen drei Sorten:
