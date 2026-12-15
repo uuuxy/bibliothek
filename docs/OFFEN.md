@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 14.12.2026
+Stand: 15.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -45,6 +45,15 @@ Nur, was kein Test leisten kann.
   der Bestellung. (5.266)
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
+
+### Vielleicht einbauen
+
+- [ ] Gesuchte Bücher: Kontoauszug und Abgängerliste nennen ein gesuchtes Buch „überfällig“, die
+  Buchakte zeigt kein „Gesucht“. (5.269)
+- [ ] Gesuchte Bücher: Die Überfällig-Automatik an der Theke zählt ein gesuchtes Buch weiter mit.
+  (5.270)
+- [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
+  eigenen der Exemplare. (5.271)
 
 ### Termin
 
@@ -105,6 +114,45 @@ nicht zu erkennen.
 Vorschlag: in der Buchakte ein eigener Stand „Bestellt“.
 
 Nächster Schritt: entscheiden, ob er gebaut wird, vorher mit Bild.
+
+### 5.269 Gesuchte Bücher auf Kontoauszug, Abgängerliste und Buchakte
+
+Ein gesuchtes Buch wird nicht gemahnt (FACHKONZEPT §3). Der Kontoauszug druckt es trotzdem fett als
+„überfällig“ und zählt es im Satz „… überfällig. Bitte gib es so bald wie möglich zurück.“ mit
+(`repository.LadeKontoauszugBuecher`, `internal/pdf/kontoauszug.go`); das Blatt geht an den Leser,
+bei Abgängern über die Klassenleitung. Die Abgängerliste zählt es ebenso als überfällig
+(`abgaenger_liste.go`). Die Buchakte zeigt im Reiter „Ausleiher“ kein „Gesucht“
+(`AusleiherListe.svelte`), die Leserakte schon.
+
+Vorschlag: auf dem Kontoauszug „gesucht seit …“ statt „überfällig“, im Satz nicht mitgezählt
+(`sqlAusleiheNichtGesucht`); die Abgängerliste zählt wie der Kontoauszug; in der Buchakte der Chip
+„Gesucht“ wie in der Leserakte (`ui/StatusChip`).
+
+Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
+
+### 5.270 Überfällig-Automatik und gesuchte Bücher
+
+Die Überfällig-Automatik an der Theke (`repository.ZaehleUeberfaelligeAusleihen`, FACHKONZEPT §2.2)
+zählt ein gesuchtes Buch weiter mit: Beim Ausleihen eines Bibliotheksbuchs erscheint ihr Hinweis,
+den man übergehen kann, beim Schulbuch nicht. Die Anzeige „Überfällig“ in der Leserdatei folgt
+derselben Regel (`leser_liste.go`).
+
+Vorschlag: beide lassen gesuchte Bücher aus (`sqlAusleiheNichtGesucht`).
+
+Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
+
+### 5.271 Signatur auf Kachel und Theken-Treffer
+
+Die Kachel im Medienkatalog (`BuchKarte.svelte`) und der Treffer der Titelsuche an der Theke
+(`TitelTreffer.svelte`, `repository.FindeTitelUnscharf`) nennen nur die Signatur des Titels. Stehen
+Exemplare unter einer eigenen Signatur, nennt nur der Kopf der Buchakte alle
+(`signaturenDerExemplare`). Falsch ist die Kachel, wenn kein Exemplar mehr unter der Signatur des
+Titels steht; dann hilft es, die Signatur des Titels in der Titelmaske zu ändern.
+
+Vorschlag: alle Signaturen der Exemplare, die häufigste zuerst; bei zwei Signaturen wird der Text
+gekürzt.
+
+Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
 
 ### 7.2 Nach der Littera-Übernahme
 
