@@ -382,7 +382,7 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   die Zeile einen Leser nennt, sehen sie nur Konten mit `view_students`, in der Liste wie in der Zahl
   am Menüpunkt; die Zuständigkeit gilt wie für die Meldungen. Gedruckt stehen sie bei den Meldungen,
   die Überschrift heißt dann „Meldungen der Lehrkräfte und gesuchte Bücher“; einen Zettel gibt es
-  für sie wie für jede Meldung.
+  für sie wie für jede Meldung, ohne Klasse steht oben der Ausleiher.
 - Bewusst NICHT gebaut: Prioritäten, Kommentar-Threads, Genehmigungsketten,
   Deckungsprüfung — erst nachrüsten, wenn der Alltag sie vermisst.
 
