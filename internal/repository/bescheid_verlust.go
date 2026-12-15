@@ -51,6 +51,7 @@ var (
 	ErrAusleiheSchonGemeldet     = errors.New("ausleihe hat schon eine forderung")
 	ErrAusleiheFremd             = errors.New("ausleihe gehört nicht zu diesem schüler")
 	ErrAusleiheWeg               = errors.New("ausleihe gibt es nicht mehr")
+	ErrAusleiheGesucht           = errors.New("ausleihe inzwischen gesucht")
 )
 
 // LadeUeberfaelligeAusleihen liest die überfälligen Bücher eines Kindes ohne offene Forderung,
@@ -127,8 +128,9 @@ func (a *BescheidAbfragen) LadeUeberfaelligeAusleihen(ctx context.Context, schue
 // storniert der Scan an der Theke die Forderung (verbucheRueckkehr).
 //
 // Geprüft wird in der Transaktion, an der gesperrten Zeile der Ausleihe: Sie gehört diesem
-// Kind, läuft noch und trägt keine Forderung. Der Dialog kann minutenlang offen stehen, während
-// das Buch an der Theke zurückkommt oder jemand in der Akte den Verlust meldet; ohne die
+// Kind, läuft noch, trägt keine Forderung und wird nicht gesucht. Der Dialog kann minutenlang offen
+// stehen, während das Buch an der Theke zurückkommt oder jemand in der Akte den Verlust oder die
+// Suche meldet; ohne die
 // Prüfung entstünde ein Brief über ein Buch, das im Regal steht, oder eine zweite Forderung für
 // dasselbe Buch. Das Exemplar liest meldeSchaden von der Ausleihe. Eine Geräteausleihe weist
 // diese Prüfung mit ErrAusleiheOhneBuch ab: Der Bescheid des Landes nimmt nur Bücher.
@@ -137,13 +139,13 @@ func bucheVerluste(ctx context.Context, tx pgx.Tx, e BescheidEingabe, referenznu
 	positionen := make([]BescheidPositionEingabe, 0, len(e.Verluste))
 	for _, v := range e.Verluste {
 		var schuelerID *string
-		var zurueck, gemeldet, ohneBuch bool
+		var zurueck, gemeldet, ohneBuch, gesucht bool
 		err := tx.QueryRow(ctx, `
 			SELECT a.schueler_id, a.rueckgabe_am IS NOT NULL,
 			       EXISTS (SELECT 1 FROM schadensfaelle f WHERE f.ausleihe_id = a.id AND f.storniert_am IS NULL),
-			       a.exemplar_id IS NULL
+			       a.exemplar_id IS NULL, NOT (`+sqlAusleiheNichtGesucht+`)
 			FROM ausleihen a WHERE a.id = $1 FOR UPDATE`, v.AusleiheID,
-		).Scan(&schuelerID, &zurueck, &gemeldet, &ohneBuch)
+		).Scan(&schuelerID, &zurueck, &gemeldet, &ohneBuch, &gesucht)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrAusleiheFremd
 		}
@@ -159,6 +161,8 @@ func bucheVerluste(ctx context.Context, tx pgx.Tx, e BescheidEingabe, referenznu
 			return nil, ErrAusleiheSchonGemeldet
 		case zurueck:
 			return nil, ErrAusleiheInzwischenZurueck
+		case gesucht:
+			return nil, ErrAusleiheGesucht
 		}
 		schadensfallID, _, err := meldeSchaden(ctx, tx, schadensMeldung{
 			ausleiheID:   v.AusleiheID,
