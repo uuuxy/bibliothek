@@ -20,10 +20,8 @@
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
-	import FachFarbe from './FachFarbe.svelte';
-	import { farbName } from './etikettFarben.js';
 
-	/** @typedef {{ id: string, bezeichnung: string, etikett_farbe?: string }} Fach */
+	/** @typedef {{ id: string, bezeichnung: string }} Fach */
 
 	let faecher = $state.raw(/** @type {Fach[]} */ ([]));
 	let laedt = $state(true);
@@ -120,7 +118,6 @@
 					<thead>
 						<tr>
 							<th>Fach</th>
-							<th>Etikettfarbe</th>
 							<th class="text-right">Aktion</th>
 						</tr>
 					</thead>
@@ -128,19 +125,10 @@
 						{#each faecher as fach (fach.id)}
 							<tr>
 								<td>{fach.bezeichnung}</td>
-								<td>
-									{#if fach.etikett_farbe}
-										<span
-											class="mr-2 inline-block size-4 rounded-full border border-outline-variant align-middle"
-											style:background-color={fach.etikett_farbe}
-										></span>{farbName(fach.etikett_farbe)}
-									{/if}
-								</td>
 								<!-- Symbolknöpfe mit Sprechblase wie in den Zeilen von Gmail und Drive; 16 px
 								     Abstand, damit sich die Trefferflächen nicht berühren. -->
 								<td class="text-right whitespace-nowrap">
 									<div class="inline-flex items-center gap-4">
-										<FachFarbe {fach} ongeaendert={lade} />
 										<Button
 											variant="symbol"
 											size="sm"

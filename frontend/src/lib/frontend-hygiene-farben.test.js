@@ -13,8 +13,7 @@ import { srcRoot, sammleQuelldateien, relPfad, ohneKommentare } from './hygiene-
 // BLINDHEIT: Nur literale Klassen. Eine zusammengesetzte Klasse (`'bg-' + farbe`), ein
 // Farbwert im style-Attribut, in einer .css-Datei oder in einem SVG-Attribut (`fill="#…"`)
 // sieht der Test nicht. Die Farben der Ausweiskarte (designer/kartenFarben.js) sind Werte
-// des Entwurfs, die der Signaturetiketten (systematik/etikettFarben.js) Werte des Drucks; beide
-// gehören nicht hierher.
+// des Entwurfs und gehören nicht hierher.
 const FAMILIE =
 	'bg|text|border(?:-[trblxyse])?|ring|from|to|via|fill|stroke|divide|outline|decoration|accent|caret|shadow';
 const PALETTE = new RegExp(

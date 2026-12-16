@@ -1,7 +1,6 @@
 package druck
 
 import (
-	"context"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -139,49 +138,4 @@ func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 			}
 		}
 	})
-}
-
-// Hat das Fach eines Titels eine Farbe, steht sein Signaturetikett auf dieser Farbe, allein und im
-// gemeinsamen Druck mit dem Strichcode. Die Farbe holt der Server über das Fach des Titels; ein
-// Titel, dessen Fach keine hat, bleibt weiß.
-func TestEtikettenbogen_SignaturInDerFarbeDesFachs(t *testing.T) {
-	pool := pgtest.Pool(t)
-	testdaten.LeereBestandsdaten(t, pool)
-	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-	ctx := context.Background()
-
-	if _, err := pool.Exec(ctx, `INSERT INTO systematik_kategorien (kuerzel, bezeichnung, etikett_farbe)
-		VALUES ('Bio', 'Biologie', '#4a86e8'), ('Deu', 'Deutsch', NULL)`); err != nil {
-		t.Fatalf("Fächer anlegen: %v", err)
-	}
-	for barcode, titel := range map[string]struct{ name, signatur, fach string }{
-		"B-FARBE-1": {"Die Biene", "Na / Bie", "Biologie"},
-		"B-FARBE-2": {"Tintenherz", "Sk / Fun", "Deutsch"},
-	} {
-		id := testdaten.LegeTitelMitSignaturAn(t, pool, titel.name, titel.signatur)
-		if _, err := pool.Exec(ctx, `UPDATE buecher_titel SET subject = $2 WHERE id = $1`, id, titel.fach); err != nil {
-			t.Fatalf("Fach an %s: %v", titel.name, err)
-		}
-		testdaten.LegeExemplarAn(t, pool, id, barcode, true, "")
-	}
-
-	drucke := func(felder, barcode string) string {
-		t.Helper()
-		payload := `{"formatId": "herma_4610", "startPosition": 1, ` + felder +
-			`, "items": [{"BarcodeID": "` + barcode + `", "Titel": "T", "Autor": ""}]}`
-		rec := httptest.NewRecorder()
-		srv.Etikettenbogen()(rec, httptest.NewRequest(http.MethodPost, "/api/print/labels", strings.NewReader(payload)))
-		if rec.Code != http.StatusOK {
-			t.Fatalf("%s, %s: Status %d — %s", felder, barcode, rec.Code, rec.Body.String())
-		}
-		return string(pdftest.Inhalt(t, rec.Body.Bytes()))
-	}
-	for _, felder := range []string{`"alsSignatur": true`, `"mitSignatur": true`} {
-		if !strings.Contains(drucke(felder, "B-FARBE-1"), "0.290 0.525 0.910 rg") {
-			t.Errorf("%s: das Etikett steht nicht auf dem Blau des Fachs", felder)
-		}
-		if strings.Contains(drucke(felder, "B-FARBE-2"), " re f") {
-			t.Errorf("%s: ein Titel, dessen Fach keine Farbe hat, bekommt eine Farbfläche", felder)
-		}
-	}
 }

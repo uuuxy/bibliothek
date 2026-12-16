@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -277,75 +276,5 @@ func TestSachgruppeAendern_UnbekanntUndDoppelt(t *testing.T) {
 	}
 	if bezeichnung != "Doppelt B "+suffix {
 		t.Errorf("die abgelehnte Änderung hat die Bezeichnung geändert: %q", bezeichnung)
-	}
-}
-
-// Die Farbe der Signaturetiketten ändert sich für sich: Eine Anfrage nur mit der Farbe lässt den
-// Namen stehen, eine nur mit dem Namen die Farbe. Leer nimmt die Farbe weg; was kein Farbwert ist,
-// lehnt die Tür ab, ebenso eine Anfrage ohne Namen und ohne Farbe. Die Liste der Fächer nennt sie.
-func TestSachgruppeAendern_EtikettFarbe(t *testing.T) {
-	pool := pgtest.Pool(t)
-	ctx := context.Background()
-	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-
-	suffix := fmt.Sprintf("%d", time.Now().UnixNano()%100000)
-	t.Cleanup(func() {
-		pgtest.RaeumeAuf(t, pool, `DELETE FROM systematik_kategorien WHERE bezeichnung LIKE 'Farbfach %'`)
-	})
-	alt, neu := "Farbfach A "+suffix, "Farbfach B "+suffix
-	rec, id := systematikAnlegen(t, srv, alt)
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("Fach anlegen: Status %d, %s", rec.Code, rec.Body.String())
-	}
-	aendere := func(koerper string) *httptest.ResponseRecorder {
-		t.Helper()
-		req := httptest.NewRequest(http.MethodPut, "/api/systematics/"+id, strings.NewReader(koerper))
-		req.SetPathValue("id", id)
-		rec := httptest.NewRecorder()
-		srv.SachgruppeAendern().ServeHTTP(rec, req)
-		return rec
-	}
-
-	for _, schritt := range []struct {
-		koerper            string
-		status             int
-		bezeichnung, farbe string
-	}{
-		{`{"etikett_farbe": " #4A86E8 "}`, http.StatusOK, alt, "#4a86e8"},
-		{`{"bezeichnung": "` + neu + `"}`, http.StatusOK, neu, "#4a86e8"},
-		{`{"etikett_farbe": "blau"}`, http.StatusBadRequest, neu, "#4a86e8"},
-		{`{"etikett_farbe": "#4a86e"}`, http.StatusBadRequest, neu, "#4a86e8"},
-		{`{}`, http.StatusBadRequest, neu, "#4a86e8"},
-		{`{"bezeichnung": "` + alt + `", "etikett_farbe": ""}`, http.StatusOK, alt, ""},
-	} {
-		if rec := aendere(schritt.koerper); rec.Code != schritt.status {
-			t.Errorf("%s: Status %d, erwartet %d — %s", schritt.koerper, rec.Code, schritt.status, rec.Body.String())
-		}
-		var bezeichnung, farbe string
-		if err := pool.QueryRow(ctx, `SELECT bezeichnung, coalesce(etikett_farbe, '')
-			FROM systematik_kategorien WHERE id = $1::uuid`, id).Scan(&bezeichnung, &farbe); err != nil {
-			t.Fatalf("Fach lesen: %v", err)
-		}
-		if bezeichnung != schritt.bezeichnung || farbe != schritt.farbe {
-			t.Errorf("nach %s: %q mit Farbe %q, erwartet %q mit %q", schritt.koerper, bezeichnung, farbe,
-				schritt.bezeichnung, schritt.farbe)
-		}
-	}
-
-	if rec := aendere(`{"etikett_farbe": "#16a766"}`); rec.Code != http.StatusOK {
-		t.Fatalf("Farbe setzen: Status %d", rec.Code)
-	}
-	liste := httptest.NewRecorder()
-	srv.Systematik()(liste, httptest.NewRequest(http.MethodGet, "/api/systematics", nil))
-	type fach struct {
-		ID           string `json:"id"`
-		EtikettFarbe string `json:"etikett_farbe"`
-	}
-	var faecher []fach
-	if err := json.Unmarshal(liste.Body.Bytes(), &faecher); err != nil {
-		t.Fatalf("Liste lesen: %v — %s", err, liste.Body.String())
-	}
-	if i := slices.IndexFunc(faecher, func(f fach) bool { return f.ID == id }); i < 0 || faecher[i].EtikettFarbe != "#16a766" {
-		t.Errorf("die Liste der Fächer nennt die Farbe nicht: %s", liste.Body.String())
 	}
 }

@@ -22,8 +22,6 @@ func (t *Tueren) Systematik() http.HandlerFunc {
 		type sachgruppe struct {
 			ID          string `json:"id"`
 			Bezeichnung string `json:"bezeichnung"`
-			// Leer heißt: Die Signaturetiketten des Fachs bleiben ohne Farbe.
-			EtikettFarbe string `json:"etikett_farbe"`
 		}
 		var sachgruppen []sachgruppe
 		for _, k := range kategorien {

@@ -2,7 +2,6 @@ package pdf
 
 import (
 	"math"
-	"strconv"
 
 	"bibliothek/internal/pkg/pdfzeichen"
 
@@ -23,49 +22,13 @@ const (
 	signaturKante        = 1.0 // mm, die eine Zeile von der Ober- und Unterkante ihres Teils bleibt
 	signaturZeilenfaktor = 1.2 // Zeilenhöhe im Verhältnis zur Schriftgröße
 	mmJePunkt            = 25.4 / 72
-	// farbRand ist der Abstand der Farbfläche vom Rand des Etiketts in mm: Ein leicht versetzt
-	// eingezogener Bogen färbt so nicht das Nachbaretikett.
-	farbRand = 1.0
 )
-
-// zerlegeFarbwert liest einen Farbwert wie „#4a86e8“ in seine drei Anteile; ok ist false, wenn er
-// leer ist oder keiner ist.
-func zerlegeFarbwert(farbe string) (rot, gruen, blau int, ok bool) {
-	if len(farbe) != 7 || farbe[0] != '#' {
-		return 0, 0, 0, false
-	}
-	wert, err := strconv.ParseUint(farbe[1:], 16, 32)
-	if err != nil {
-		return 0, 0, 0, false
-	}
-	return int(wert >> 16), int(wert >> 8 & 0xff), int(wert & 0xff), true
-}
-
-// schriftAufFarbe ist der Grauwert der Schrift auf einer Fläche dieser Farbe: Schwarz oder Weiß,
-// was darauf mehr Kontrast hat. Nach WCAG 2.2 (relative Leuchtdichte, Kontrastverhältnis) hat
-// Schwarz ab einer Leuchtdichte von 0,179 den größeren.
-func schriftAufFarbe(rot, gruen, blau int) int {
-	linear := func(anteil int) float64 {
-		s := float64(anteil) / 255
-		if s <= 0.04045 {
-			return s / 12.92
-		}
-		return math.Pow((s+0.055)/1.055, 2.4)
-	}
-	if 0.2126*linear(rot)+0.7152*linear(gruen)+0.0722*linear(blau) > 0.179 {
-		return 0
-	}
-	return 255
-}
 
 // SignaturEtikett ist, was auf dem Signaturetikett eines Exemplars steht.
 type SignaturEtikett struct {
 	// Zeilen sind die Zeilen der Signatur (repository.SignaturZeilen): oben die Regaladresse,
 	// darunter das Kürzel.
 	Zeilen []string
-	// Farbe ist die Etikettfarbe des Fachs, etwa „#4a86e8“. Das Etikett steht dann auf einer Fläche
-	// in dieser Farbe, wie in Altsoftware die Buchrückenfarbe; leer bleibt es weiß.
-	Farbe string
 }
 
 // ErzeugeSignaturEtiketten erzeugt Bögen mit einem Signaturetikett je Exemplar auf einem der
@@ -106,16 +69,6 @@ func zeichneSignaturEtikett(pdf *gofpdf.Fpdf, tr func(string) string, format Eti
 	zeilen := etikett.Zeilen
 	if len(zeilen) == 0 {
 		return
-	}
-	if rot, gruen, blau, ok := zerlegeFarbwert(etikett.Farbe); ok {
-		pdf.SetFillColor(rot, gruen, blau)
-		pdf.Rect(pos.X+farbRand, pos.Y+farbRand, format.Breite-2*farbRand, format.Hoehe-2*farbRand, "F")
-		grau := schriftAufFarbe(rot, gruen, blau)
-		pdf.SetTextColor(grau, grau, grau)
-		// Das nächste Etikett des Bogens, etwa der Code im gemeinsamen Druck, steht wieder schwarz
-		// auf weiß.
-		defer pdf.SetTextColor(0, 0, 0)
-		defer pdf.SetFillColor(0, 0, 0)
 	}
 	breite := format.Breite - 2*signaturRand
 	teil := format.Hoehe / float64(len(zeilen))

@@ -66,17 +66,6 @@ func BenenneSachgruppeUm(ctx context.Context, db Datenbank, id, bezeichnung stri
 	return err
 }
 
-// SetzeSachgruppenFarbe setzt die Farbe der Signaturetiketten eines Fachs; leer nimmt sie weg.
-// Eine unbekannte Kennung liefert pgx.ErrNoRows.
-func SetzeSachgruppenFarbe(ctx context.Context, db Datenbank, id, farbe string) error {
-	tag, err := db.Exec(ctx,
-		`UPDATE systematik_kategorien SET etikett_farbe = NULLIF($2, '') WHERE id = $1::uuid`, id, farbe)
-	if err == nil && tag.RowsAffected() == 0 {
-		return pgx.ErrNoRows
-	}
-	return err
-}
-
 // BenenneFachOffenerInventurenUm stellt die laufenden Inventuren mit Filter auf ein Fach auf
 // dessen neuen Namen um; der Filter ist Text und folgt keinem Fremdschlüssel. Abgeschlossene
 // Inventuren bleiben stehen.

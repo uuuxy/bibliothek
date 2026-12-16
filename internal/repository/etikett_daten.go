@@ -97,34 +97,3 @@ func LadeEtikettServerfelderZuBarcodes(ctx context.Context, db Datenbank, barcod
 	}
 	return bekannt, nil
 }
-
-// LadeEtikettFarben liefert je Barcode die Farbe, in der sein Signaturetikett steht: die des Fachs
-// seines Titels (systematik_kategorien.etikett_farbe). Ein Exemplar ohne Fach oder ohne Farbe fehlt
-// in der Karte. Nur das Signaturetikett braucht die Farbe, deshalb steht sie nicht in
-// EtikettServerfelder.
-func LadeEtikettFarben(ctx context.Context, db Datenbank, barcodes []string) (map[string]string, error) {
-	rows, err := db.Query(ctx, `
-		SELECT e.barcode_id, sk.etikett_farbe
-		FROM buecher_exemplare e
-		JOIN buecher_titel t ON t.id = e.titel_id
-		JOIN systematik_kategorien sk ON sk.bezeichnung = t.subject
-		WHERE e.barcode_id = ANY($1) AND sk.etikett_farbe IS NOT NULL
-	`, barcodes)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	farben := make(map[string]string, len(barcodes))
-	for rows.Next() {
-		var barcode, farbe string
-		if err := rows.Scan(&barcode, &farbe); err != nil {
-			return nil, zeileUnlesbar(err)
-		}
-		farben[barcode] = farbe
-	}
-	if err := rows.Err(); err != nil {
-		return nil, zeileUnlesbar(err)
-	}
-	return farben, nil
-}
