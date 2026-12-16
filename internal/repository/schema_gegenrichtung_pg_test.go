@@ -309,8 +309,9 @@ var checkBedingungenBestand = []string{
 	// kürzt auf 255 Zeichen mit Vermerk im Protokoll (internal/altsoftware, TestEigeneSignaturKommtMit).
 	// Die Buchakte (SetzeExemplarSignatur) kürzt den Rand, schreibt für „die des Titels" NULL und
 	// weist einen längeren Wert mit 400 ab (internal/api/katalog/exemplar_signatur_pg_test.go).
-	// Migration 204 trimmt und kürzt selbst (exemplar_signatur_pg_test.go). Gegenfrage: NULL heißt
-	// „trägt die Signatur des Titels" und ist der Normalfall; gelesen wird über sqlExemplarSignatur.
+	// Migration 214 trimmt und kürzt selbst (eigene_signatur_nachgeholt_migration_pg_test.go).
+	// Gegenfrage: NULL heißt „trägt die Signatur des Titels" und ist der Normalfall; gelesen wird
+	// über sqlExemplarSignatur.
 	"chk_exemplar_signatur",
 	// Migration 166: Ein altes Etikett in lmf_barcode ist eine LMF-Nummer. Geschrieben wird die
 	// Spalte von den Migrationen 167 und 168; beide schreiben die Vorsilbe groß, wie der Scanner sie
