@@ -1444,6 +1444,9 @@ Sperrreihenfolge (A7, R2).
 
 Migrationen sind nummeriert, idempotent und laufen beim Start; die Seed-Liste in `schema.sql`
 entspricht genau den Dateien. Doppelte Präfixe (003, 008, 021, 022) sortieren deterministisch.
+Eine Migration aus einem Release behält ihre Anweisungen: Auf einer älteren Installation läuft sie
+noch, vor allen späteren und gegen Daten, wie sie damals standen. Wer gespeicherte Werte umbenennt,
+tut es in einer neuen Migration; was eine ältere davon liest, zieht eine weitere dahinter nach.
 Eine Migrationsnummer ist kein haltbarer Beleg; die Dokumentation nennt das lebende Objekt.
 `erweiterte_eigenschaften` an Titel und Exemplar und `audit_logs.details` sind `JSONB` für
 Attribute ohne Schemaschritt.
@@ -1791,7 +1794,9 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
   und ein zweiter Arbeitsprozess für immer wartete, und `-fuzzminimizetime 5s`, weil Go die
   Minimierung (bis 60 s) nicht als Fortschritt zählt; am Arbeitsplatz eine eigene Datenbank.
 - **Eine Migration, die Daten ändert,** wird mit ihrer echten Datei zweimal ausgeführt
-  (`internal/db/lmf_kurze_nummer_migration_pg_test.go`).
+  (`internal/db/lmf_kurze_nummer_migration_pg_test.go`). Benennt eine spätere um, was sie liest,
+  spielt der Test die Dateien in ihrer Reihenfolge ein, auf Daten in der Form vor der ersten
+  (`internal/db/eigene_signatur_nachgeholt_migration_pg_test.go`).
 - **Abdeckung:** die ganze Suite mit `-coverpkg`; eine Datei unter 50 % bekommt einen Test über ihre Tür.
 - **Neue Tabelle oder Route:** danach die ganze Suite, weil Register rot werden, die ein gezielter
   Lauf nicht sieht: `phantom_erfolg_test.go`, [PII_MATRIX.de.md](PII_MATRIX.de.md), `bauePIIAufrufe`,
