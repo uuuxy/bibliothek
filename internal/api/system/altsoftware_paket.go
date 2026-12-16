@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
-	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/service"
 )
@@ -20,7 +20,7 @@ const paketHoechstens = 100 << 20
 
 // Sätze zu einem Paket, das sich nicht einspielen lässt.
 const (
-	meldungKeinPaket       = "Die Datei ist kein Paket aus Altsoftware. Es endet auf „.altsoftware“."
+	meldungKeinPaket       = "Die Datei ist kein Paket aus der bisherigen Bibliothekssoftware. Es endet auf „.altsoftware“."
 	meldungPaketFassung    = "Die Datei gehört zu einer anderen Version des Programms. Bitte das Programm aktualisieren oder die Datei neu erstellen lassen."
 	meldungPaketPasswort   = "Das Passwort passt nicht zu dieser Datei, oder die Datei ist beschädigt"
 	meldungPaketLaeuft     = "Es läuft schon eine Übernahme oder ein Probelauf"
@@ -39,9 +39,9 @@ var meldungHochladen = fmt.Sprintf("Die Datei ließ sich nicht hochladen. Mögli
 // altsoftwarePaketStandAntwort ist der Stand der Übernahme für die Oberfläche. Es sind nur Zahlen; die
 // Zeilen mit Namen stehen im Protokoll.
 type altsoftwarePaketStandAntwort struct {
-	Laeuft    bool                      `json:"laeuft"`
-	Probelauf bool                      `json:"probelauf"`
-	Schritt   string                    `json:"schritt"`
+	Laeuft    bool                          `json:"laeuft"`
+	Probelauf bool                          `json:"probelauf"`
+	Schritt   string                        `json:"schritt"`
 	Ergebnis  *altsoftwarePaketErgebnisForm `json:"ergebnis"`
 	// Leer heißt: Im Programm steht noch nichts, was eine Übernahme anhielte. Nur dann, während
 	// eines Laufs und mit seinem Ergebnis zeigt die Oberfläche den Bereich.

@@ -1,4 +1,4 @@
-// altsoftwarePaketText.js — was die Übernahme aus Altsoftware über ihr Ergebnis sagt. Reiner Text aus den
+// altsoftwarePaketText.js — was die Übernahme aus der bisherigen Bibliothekssoftware über ihr Ergebnis sagt. Reiner Text aus den
 // Zahlen des Servers, getrennt von der Ansicht (AltsoftwarePaket.svelte).
 
 import { anzahlText, formatZahl, formatZeitpunkt, verbindeSaetze } from '../../utils/format.js';
@@ -53,7 +53,10 @@ export function ergebnisZeilen(e) {
 		{
 			titel: `${anzahlText(e.schueler, 'Schüler', 'Schüler')} und ${formatZahl(e.kollegium)} im Kollegium`,
 			zusatz: verbindeSaetze(
-				wenn(e.leser_gesperrt, `${formatZahl(e.leser_gesperrt)} gesperrt wie in Altsoftware`),
+				wenn(
+					e.leser_gesperrt,
+					`${formatZahl(e.leser_gesperrt)} gesperrt wie in der bisherigen Bibliothekssoftware`
+				),
 				wenn(e.leser_leer, `Dazu ${formatZahl(e.leser_leer)} leere ohne Namen`)
 			)
 		},

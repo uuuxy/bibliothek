@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Die Hinweise am Exemplar. Altsoftware führt drei Texte: Rückgabehinweis und Ausleihtext, die es an der
+// Die Hinweise am Exemplar. Die bisherige Bibliothekssoftware führt drei Texte: Rückgabehinweis und Ausleihtext, die es an der
 // Theke zeigt („1 CD“, „Lösungsheft im Buch“), und die Bemerkung; dazu einen Rückgabehinweis am Titel,
 // der für jedes seiner Exemplare gilt. Sie kommen in die Notiz des Exemplars
 // (buecher_exemplare.zustand_notiz). Die Notiz leert das Programm, wenn ein gesperrtes oder verlorenes
@@ -43,7 +43,7 @@ func hinweisVon(e Exemplar) string {
 	return strings.Join(ohneWiederholung(e.Hinweise), "; ")
 }
 
-// ohneWiederholung nimmt heraus, was ganz in einem anderen der Texte steht: Altsoftware führt denselben
+// ohneWiederholung nimmt heraus, was ganz in einem anderen der Texte steht: die bisherige Bibliothekssoftware führt denselben
 // Hinweis für Ausleihe und Rückgabe meist zweimal („1 CD“ und „1 CD hinten im Buch“).
 func ohneWiederholung(texte []string) []string {
 	var behalten []string

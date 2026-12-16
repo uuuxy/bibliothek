@@ -13,7 +13,7 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Ein Gegangener aus der 10a steht aus Altsoftware noch aktiv im Bestand, ein neuer Fünftklässler
+// Ein Gegangener aus der 10a steht aus der bisherigen Bibliothekssoftware noch aktiv im Bestand, ein neuer Fünftklässler
 // gleichen Namens kommt über die LUSD. Allein über den Namen landete das Kind auf dem alten
 // Datensatz, mit dessen Ausweis und Ausleihen. Der Klassensprung geht deshalb zur Entscheidung:
 // ohne Bestätigung ein neuer Datensatz, und der alte wird Ehemaliger; mit Bestätigung derselbe.

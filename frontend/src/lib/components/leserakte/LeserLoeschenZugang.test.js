@@ -13,7 +13,7 @@ import { authStore } from '../../stores/authStore.svelte.js';
 
 // Gefahrenzone und Lösch-Dialog der Akte sagen beim Kollegium, dass mit dem Eintrag der Zugang
 // zu „Mein Portal" erlischt. Praktikum und Fachbereich haben nie einen (Migration 153), eine aus
-// Altsoftware übernommene Lehrkraft nur ein Konto mit Ersatzadresse, eine Lehrkraft keinen mehr, wenn
+// der bisherigen Bibliothekssoftware übernommene Lehrkraft nur ein Konto mit Ersatzadresse, eine Lehrkraft keinen mehr, wenn
 // die Benutzerverwaltung ihr Konto gelöscht hat. Bei ihnen wäre der Satz falsch. Ob es einen
 // gibt, sagt die Akte in `hat_zugang` (internal/api/leser/leserakte.go), nicht die Adresse am Konto.
 
@@ -143,7 +143,7 @@ describe('Löschen in der Akte: vom Zugang nur, wenn es einen gibt', () => {
 	});
 
 	// Mit der Ersatzadresse meldet sich niemand an; die Akte zeigt die Adresse trotzdem.
-	it('aus Altsoftware übernommen: kein Wort vom Zugang, obwohl ein Konto da ist', () => {
+	it('aus der bisherigen Bibliothekssoftware übernommen: kein Wort vom Zugang, obwohl ein Konto da ist', () => {
 		expect(zone(ausAltsoftware)).not.toMatch(/Zugang/);
 		expect(dialog(ausAltsoftware)).not.toMatch(/Zugang/);
 	});
@@ -182,7 +182,7 @@ describe('Löschen in der Akte: einen Zugang löscht nur, wer Konten verwaltet',
 
 	it.each([
 		['Praktikum', praktikum],
-		['aus Altsoftware übernommen', ausAltsoftware],
+		['aus der bisherigen Bibliothekssoftware übernommen', ausAltsoftware],
 		['Schüler', schueler]
 	])('%s: ohne Zugang genügt das Recht zum Löschen', (_wer, profile) => {
 		authStore.currentUser = mitarbeiter;

@@ -20,9 +20,9 @@
 --
 -- Strukturelle Spalte statt Marker im Freitext (Lehre aus Befund F1, bestellstatus):
 -- Eine Marke in lusd_id ('altsoftware:…') hat genau diese Verwechslung schon einmal
--- erzeugt (Altsoftware-Schüler galten als LUSD-verwaltet und als Abgänger).
+-- erzeugt (Schüler aus der bisherigen Bibliothekssoftware galten als LUSD-verwaltet und als Abgänger).
 --
--- Backfill: Eine ECHTE LUSD-ID (nicht die Altsoftware-Herkunftsmarke) kann nur der Import
+-- Backfill: Eine ECHTE LUSD-ID (nicht die Herkunftsmarke aus der bisherigen Bibliothekssoftware) kann nur der Import
 -- oder eine bewusste Handeingabe gesetzt haben — der Schüler ist der LUSD bekannt.
 -- aktualisiert_am ist der beste vorhandene Näherungswert für „zuletzt gesehen".
 -- Idempotent: ADD COLUMN IF NOT EXISTS, Backfill nur WHERE … IS NULL.
@@ -31,7 +31,7 @@
 ALTER TABLE schueler ADD COLUMN IF NOT EXISTS lusd_bestaetigt_am TIMESTAMP WITH TIME ZONE;
 
 COMMENT ON COLUMN schueler.lusd_bestaetigt_am IS
-    'Zeitpunkt, zu dem ein LUSD-Import diesen Schüler zuletzt im Export wiedergefunden oder aus ihm angelegt hat. NULL = nie in einem LUSD-Export gesehen (Handanlage/Altsoftware). Namensmodus: nur bestätigte Schüler können Abgänger werden.';
+    'Zeitpunkt, zu dem ein LUSD-Import diesen Schüler zuletzt im Export wiedergefunden oder aus ihm angelegt hat. NULL = nie in einem LUSD-Export gesehen (Handanlage oder Übernahme). Namensmodus: nur bestätigte Schüler können Abgänger werden.';
 
 UPDATE schueler
 SET lusd_bestaetigt_am = aktualisiert_am

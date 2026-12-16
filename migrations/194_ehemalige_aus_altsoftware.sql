@@ -1,8 +1,8 @@
 -- =============================================================================
--- Migration 194: Ehemalige aus Altsoftware stehen da wie jeder andere Ehemalige
+-- Migration 194: Ehemalige aus der bisherigen Bibliothekssoftware stehen da wie jeder andere Ehemalige
 -- =============================================================================
--- Wen Altsoftware als abgegangen führte, den legte die Übernahme als Ehemaligen an, aber ungesperrt, ohne
--- die Uhr der Karenz, mit dem Ende des Schuljahrs als Abgangsjahr und dem Kürzel der Altsoftware-Gruppe
+-- Wen die bisherige Bibliothekssoftware als abgegangen führte, den legte die Übernahme als Ehemaligen an, aber ungesperrt, ohne
+-- die Uhr der Karenz, mit dem Ende des Schuljahrs als Abgangsjahr und dem Kürzel der Gruppe aus der bisherigen Bibliothekssoftware
 -- als Klasse. In der Akte stand er als aktiv, an der Theke hätte er ausleihen können. Neue Übernahmen
 -- machen ihn über repository.SperreAbgaenger zum Ehemaligen wie der LUSD-Abgleich; die schon
 -- übernommenen bekommen hier dasselbe: die Sperre mit dem Grund jedes Ehemaligen (ein vorhandener

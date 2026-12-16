@@ -95,7 +95,7 @@ func (t *Tueren) gibThekenAuskunft(w http.ResponseWriter, r *http.Request, proto
 		return
 	}
 
-	// Ein altes Etikett trägt im Strichcode etwas anderes als der Bestand (Altsoftware, Prüfzeichen
+	// Ein altes Etikett trägt im Strichcode etwas anderes als der Bestand (Die bisherige Bibliothekssoftware, Prüfzeichen
 	// von Code 39): dieselben Kandidaten wie an der Theke, der erste mit Treffern gilt.
 	var exemplarZeilen []repository.ThekenExemplarZeile
 	for _, kandidat := range service.ExemplarKandidaten(barcode) {

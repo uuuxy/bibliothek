@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Migration 167: Lernmittel mit LMF-Nummer bekommen eine kurze Nummer
 -- =============================================================================
--- Jedes Exemplar trägt eine kurze Nummer wie in Altsoftware, auch ein Lernmittel, das mit seiner
+-- Jedes Exemplar trägt eine kurze Nummer wie in der bisherigen Bibliothekssoftware, auch ein Lernmittel, das mit seiner
 -- LMF-Nummer (LMF-, ISBN-13, laufende Nummer, etwa LMF-9783060158423-001) übernommen wurde. Die
 -- LMF-Nummer wandert nach lmf_barcode (Migration 166): Über sie finden Theke, Katalog, Inventur
 -- und Theken-Auskunft das Exemplar weiter, ein neues Etikett trägt die kurze Nummer.

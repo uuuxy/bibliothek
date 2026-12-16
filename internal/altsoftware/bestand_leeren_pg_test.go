@@ -50,7 +50,7 @@ func belegtesProgramm(t *testing.T, pool *pgxpool.Pool) {
 		`INSERT INTO lieferanten (name, email, kundennummer) VALUES ('Buchhandlung Muster', 'bestellung@example.org', 'K-1')`,
 		`INSERT INTO audit_log (tabelle, aktion, datensatz_id, details) SELECT 'ausleihen', 'DELETE', id, '{"schueler_id": "x"}' FROM ausleihen LIMIT 1`,
 		`INSERT INTO audit_log (tabelle, aktion, datensatz_id) SELECT 'benutzer', 'UPDATE', id FROM benutzer WHERE rolle = 'admin'`,
-		`INSERT INTO bestellungen_verlauf (lieferant_name, lieferant_email, herkunft) VALUES ('Aus Altsoftware', '', 'altsoftware'), ('Selbst bestellt', '', NULL)`,
+		`INSERT INTO bestellungen_verlauf (lieferant_name, lieferant_email, herkunft) VALUES ('Aus der bisherigen Bibliothekssoftware', '', 'altsoftware'), ('Selbst bestellt', '', NULL)`,
 		`INSERT INTO altdaten (tabelle, teil, zeilen, inhalt) VALUES ('Statistik', 1, 1, 'a')`,
 		`INSERT INTO signatur_namen (signatur, name) VALUES ('Kri', 'Krimi')`,
 		`UPDATE leser SET altdaten = '[]' WHERE id IN (SELECT leser_id FROM benutzer WHERE ldap_kennung = 'KAR')`,

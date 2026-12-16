@@ -1,6 +1,6 @@
-// Package altsoftwareexcel liest die Tabellen aus Altsoftware, die Excel im Datenmodell einer Mappe ablegt.
+// Package altsoftwareexcel liest die Tabellen aus der bisherigen Bibliothekssoftware, die Excel im Datenmodell einer Mappe ablegt.
 //
-// Die Schule führt Altsoftware mit SQL Server. Excel lädt die Tabellen der Datenbank über „Daten
+// Die Schule führt die bisherige Bibliothekssoftware mit SQL Server. Excel lädt die Tabellen der Datenbank über „Daten
 // abrufen“ ins Datenmodell (Power Pivot); die Blätter bleiben leer. Das Datenmodell ist eine
 // Sicherung der Analysis Services in der Mappe (xl/model/item.data), für die es außerhalb von
 // Excel keinen freien Leser gibt, der sich ohne fremde Programme ausführen ließe. Dieses Paket

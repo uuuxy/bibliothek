@@ -21,8 +21,8 @@ type PersonenBericht struct {
 	Schueler      int
 	Kollegium     int // jede Leserzeile im Kollegium, mit Konto oder ohne (leserart.HatKonto)
 	Uebersprungen int // an einem Fehler gescheiterte
-	Gesperrt      int // Schüler, die Altsoftware sperrt und die gesperrt ankommen
-	SperreKollege int // gesperrt in Altsoftware, aber im Kollegium: das Programm sperrt Kollegen nicht
+	Gesperrt      int // Schüler, die die bisherige Bibliothekssoftware sperrt und die gesperrt ankommen
+	SperreKollege int // gesperrt in der bisherigen Bibliothekssoftware, aber im Kollegium: das Programm sperrt Kollegen nicht
 	Vorhanden     int // im Kollegium, an ein Konto gehängt, das schon bestand (vorhandenesKonto)
 	Kuerzel       int // Konten, die ihr Kürzel als LDAP-Kennung bekamen
 	KuerzelOffen  int // Kürzel, die nicht mitkamen, weil sie nicht genau einer Person gehören
@@ -31,7 +31,7 @@ type PersonenBericht struct {
 	IstKollegium int
 	AbgleichOK   bool
 
-	// Zielleser bildet Altsoftware-Leser → Ziel ab. Der Ausleihteil braucht sie.
+	// Zielleser bildet Leser aus der bisherigen Bibliothekssoftware → Ziel ab. Der Ausleihteil braucht sie.
 	Zielleser map[string]Zielleser
 }
 
@@ -157,7 +157,7 @@ type personenlauf struct {
 	// zuerst als Buch auf (verarbeiteOhneVorsilbe).
 	buchBarcodes map[string]bool
 	// karten bildet Leser → Kartennummer des Ausweises ab (FremdLeserNummer);
-	// mehrereKarten nennt die Leser, für die Altsoftware mehr als eine Karte führt.
+	// mehrereKarten nennt die Leser, für die die bisherige Bibliothekssoftware mehr als eine Karte führt.
 	karten        map[string]string
 	mehrereKarten map[string]bool
 	// konten kennt die Konten, die schon bestanden, und vergibt die Kürzel (konten.go).
@@ -265,14 +265,14 @@ func (p *personenlauf) verarbeitePerson(ctx context.Context, tx pgx.Tx, l Leser)
 	default:
 		p.bericht.SperreKollege++
 		p.s.prot.Warnung(l.ID, l.Lesernummer,
-			"in Altsoftware gesperrt; das Programm sperrt Kollegen nicht, die Sperre ist nicht übernommen")
+			"in der bisherigen Bibliothekssoftware gesperrt; das Programm sperrt Kollegen nicht, die Sperre ist nicht übernommen")
 	}
 	return nil
 }
 
 // schreibePerson legt die Person nach ihrer Art an: Schüler in die Schülerdatei, im Kollegium
 // mit Konto, wo eines dazugehört (leserart.HatKonto), sonst nur die Leserzeile. Die
-// Altsoftware-Gruppe steht als Art an der Leserzeile (zielArt).
+// Gruppe aus der bisherigen Bibliothekssoftware steht als Art an der Leserzeile (zielArt).
 func (p *personenlauf) schreibePerson(ctx context.Context, tx pgx.Tx, l Leser) (Zielleser, error) {
 	ziel := l.Art.zielArt()
 	switch {
@@ -341,7 +341,7 @@ func (p *personenlauf) geburtsdatumKollegium(ctx context.Context, tx pgx.Tx, l L
 	return &geboren, nil
 }
 
-// nummer ist die Ausweisnummer einer Lehrkraft, nil, wo die an ihrem Konto schon stimmt: Altsoftware führt
+// nummer ist die Ausweisnummer einer Lehrkraft, nil, wo die an ihrem Konto schon stimmt: die bisherige Bibliothekssoftware führt
 // keine, oder es ist dieselbe. Als eigene Nummer gälte sie sonst als vergeben, und die Person bekäme
 // eine Ersatznummer statt der auf ihrer Karte.
 func (p *personenlauf) nummer(l Leser, konto vorhandenesKonto) *string {
@@ -380,8 +380,8 @@ func (p *personenlauf) schreibeOhneKonto(ctx context.Context, tx pgx.Tx, l Leser
 	return Zielleser{LeserID: leserID}, nil
 }
 
-// ausweis liefert die Ausweisnummer und weicht bei Kollision auf die Altsoftware-interne
-// Nummer aus. schueler.barcode_id ist unter aktiven Zeilen eindeutig; im Altbestand
+// ausweis liefert die Ausweisnummer und weicht bei Kollision auf die interne
+// Nummer der bisherigen Bibliothekssoftware aus. schueler.barcode_id ist unter aktiven Zeilen eindeutig; im Altbestand
 // kollidieren zwei Leser über dieselbe Lesernummer.
 //
 // Die Nummer ist die, die der Ausweis beim Scannen liefert: Steht in FremdLeserNummer eine
@@ -392,7 +392,7 @@ func (p *personenlauf) ausweis(l Leser) string {
 	if karte := p.karten[l.ID]; karte != "" {
 		nummer = karte
 	} else if len(p.karten) > 0 {
-		// Die Schule nutzt Herstellerausweise, für diese Person führt Altsoftware aber keinen: Ein
+		// Die Schule nutzt Herstellerausweise, für diese Person führt die bisherige Bibliothekssoftware aber keinen: Ein
 		// Ausweis in ihrer Hand findet sie nicht — das muss vor dem ersten Scan jemand wissen.
 		p.s.prot.Warnung(l.ID, nummer,
 			"keine Karte in FremdLeserNummer; Ausweis trägt die Lesernummer, ein vorhandener Herstellerausweis findet die Person nicht")
@@ -413,7 +413,7 @@ func (p *personenlauf) ausweis(l Leser) string {
 	// scannen; vergeben wird es nicht mehr.
 	//
 	// Die Ersatznummer liegt im Nummernkreis des Generators (ausweis_nummer_start): Die
-	// Altsoftware-Kennungen haben vier Stellen und wachsen mit jeder Anlage. Deshalb weicht sie
+	// Kennungen aus der bisherigen Bibliothekssoftware haben vier Stellen und wachsen mit jeder Anlage. Deshalb weicht sie
 	// jeder Nummer aus, die schon einmal einer Person gehörte (istErsatzFrei).
 	ersatz := "A-" + l.ID
 	for n := 2; !p.istErsatzFrei(ersatz); n++ {
@@ -434,7 +434,7 @@ func (p *personenlauf) ausweis(l Leser) string {
 // sqlVerbrauchteAusweise liest jede Nummer, die je an einer Leserzeile stand, und jede A-Nummer
 // als Zahl ohne führende Nullen — aus leser und aus ausweisnummern_ausgeschieden. So zählt sie
 // auch der Generator (substr(barcode_id, 3)::bigint): A-01234 steht hier als A-1234 und sperrt
-// die Ersatznummer A-1234, die aus der Altsoftware-Kennung 1234 entstünde.
+// die Ersatznummer A-1234, die aus der Kennung 1234 der bisherigen Bibliothekssoftware entstünde.
 const sqlVerbrauchteAusweise = `
 	SELECT barcode_id FROM leser WHERE barcode_id IS NOT NULL
 	UNION

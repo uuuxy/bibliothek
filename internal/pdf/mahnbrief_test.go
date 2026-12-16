@@ -239,7 +239,7 @@ func TestMahnbrief_TitelBleibtInSeinerSpalteUndStrichcodeAlsBild(t *testing.T) {
 
 // Der Strichcode einer langen Nummer füllt sein Feld von 30 mm mit zwei Pixeln je Strich. Im Bild
 // von 300 Pixeln bekäme jeder Strich einen Pixel und gedruckt 0,1 mm, die Hälfte dessen, was
-// die 13 Ziffern aus Altsoftware bekommen; deren Bild bleibt, wie es ist.
+// die 13 Ziffern aus der bisherigen Bibliothekssoftware bekommen; deren Bild bleibt, wie es ist.
 func TestMahnbrief_LangeNummerFuelltDasFeldDesStrichcodes(t *testing.T) {
 	faelle := []struct{ nummer, bildbreite string }{
 		{"0000000123456", "/Width 300\n"},

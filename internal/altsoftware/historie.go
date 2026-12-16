@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Die früheren Ausleihen stehen in Altsoftwares Tabelle ExemplarHistorie: je Ausleihe Exemplar, Leser,
+// Die früheren Ausleihen stehen in der Tabelle ExemplarHistorie der bisherigen Bibliothekssoftware: je Ausleihe Exemplar, Leser,
 // Verleih- und Rückgabedatum. Was noch verliehen ist, steht auch dort und kommt aus der Tabelle Verleih
 // (verleih.go); die Historie ergänzt nur, was es dort nicht mehr gibt.
 
@@ -20,7 +20,7 @@ func (a Ausleihe) ausleihtag() ausleihtag {
 
 // leseHistorie liest die Tabelle ExemplarHistorie. laufende sind die Ausleihen der Tabelle Verleih.
 //
-// Altsoftware führt manche Ausleihe zweimal: Neben der Zeile mit der Rückgabe oder der laufenden steht eine ohne
+// Die bisherige Bibliothekssoftware führt manche Ausleihe zweimal: Neben der Zeile mit der Rückgabe oder der laufenden steht eine ohne
 // Rückgabedatum, mit demselben Buch, demselben Leser und demselben Tag. Sie ist keine eigene Ausleihe und
 // kommt nur in die Altdaten. Ohne eine solche andere Zeile endet sie mit der nächsten Ausgabe des Buchs.
 func leseHistorie(r io.Reader, laufende []Ausleihe) ([]Ausleihe, error) {
@@ -104,7 +104,7 @@ func nachOderGleich(ausgabe, genannt time.Time) int {
 	return -1
 }
 
-// FruehereOhneLeser zählt die früheren Ausleihen, deren Leser es in Altsoftware nicht mehr gibt oder die nur am
+// FruehereOhneLeser zählt die früheren Ausleihen, deren Leser es in der bisherigen Bibliothekssoftware nicht mehr gibt oder die nur am
 // Exemplar stehen. Sie kommen ohne Person an, wie nach der Tilgung der Lesehistorie.
 func FruehereOhneLeser(ab *Altbestand) int {
 	bekannt := make(map[string]bool, len(ab.Leser))
@@ -120,7 +120,7 @@ func FruehereOhneLeser(ab *Altbestand) int {
 	return ohne
 }
 
-// letzteAusleihen sind die Ausleihen, die Altsoftware nur noch am Exemplar führt: Die Historie beginnt spät, und
+// letzteAusleihen sind die Ausleihen, die die bisherige Bibliothekssoftware nur noch am Exemplar führt: Die Historie beginnt spät, und
 // ohne sie gälte ein früher verliehenes Buch als nie ausgeliehen. Wer es hatte, kommt nicht mit.
 func letzteAusleihen(ab *Altbestand) []Ausleihe {
 	juengste := make(map[string]string, len(ab.Exemplare))

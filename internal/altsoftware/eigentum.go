@@ -7,9 +7,9 @@ import (
 	"bibliothek/internal/pkg/mitteltopf"
 )
 
-// Der Eigentumsvermerk aus Altsoftware.
+// Der Eigentumsvermerk aus der bisherigen Bibliothekssoftware.
 //
-// Altsoftware führt das Eigentum je Exemplar als Freitext mit Wertehilfe. Übernommen wird nur ein
+// Die bisherige Bibliothekssoftware führt das Eigentum je Exemplar als Freitext mit Wertehilfe. Übernommen wird nur ein
 // bekannter Vermerk: die feste Liste hier und was der Aufrufer dazu nennt (Vermerkzuordnung). Ein
 // Freitext kann alles enthalten, auch einen Personennamen, und ein Wert, den niemand gesehen hat,
 // gehört nicht in den Bestand.
@@ -77,7 +77,7 @@ func vermerkSchluessel(vermerk string) string {
 	return strings.ToLower(strings.Join(strings.Fields(vermerk), " "))
 }
 
-// eigentumsangabe ist, was Altsoftware über das Eigentum eines Exemplars sagt.
+// eigentumsangabe ist, was die bisherige Bibliothekssoftware über das Eigentum eines Exemplars sagt.
 type eigentumsangabe struct {
 	vermerkZuordnung
 	// Bekannt ist falsch bei einem Vermerk, der in keiner Liste steht; von ihm kommt nichts mit.

@@ -77,7 +77,7 @@
 		<Abschnitt titel="Persönliche Daten" />
 		<Pflichthinweis klasse="mb-4" />
 
-		<!-- Die Art, wie bei Altsoftware in den Stammdaten: eine Auswahlliste (sieben Arten), im
+		<!-- Die Art, wie bei der bisherigen Bibliothekssoftware in den Stammdaten: eine Auswahlliste (sieben Arten), im
 	     selben Raster wie die Felder darunter und so breit wie eines davon. -->
 		<div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
 			<LeserArtWahl

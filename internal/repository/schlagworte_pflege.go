@@ -19,7 +19,7 @@ import (
 // Verweis als Filter.
 
 // schlagwortPflegeTrefferMax kappt die Zeilen einer Antwort; die Antwort sagt, wie viele zur
-// Suche passen. Gesucht wird am Server über alle Wörter: Altsoftware bringt über zehntausend
+// Suche passen. Gesucht wird am Server über alle Wörter: die bisherige Bibliothekssoftware bringt über zehntausend
 // verschiedene mit, und eine Liste, die nur die ersten Tausend ausliefert und im Browser
 // durchsucht, zeigte die meisten davon nie. Dasselbe Muster wie die Serversuche der
 // Leserdatei (schuelerSuche.svelte.js).
@@ -172,7 +172,7 @@ func uebersetzeTriggerAusnahme(err error, was string) error {
 // Zusammenführen. Das hält eine Maske
 // richtig, die beim Umbenennen offen war: Buchformular und Bestellkorb schicken beim
 // Speichern die Menge zurück, die sie beim Öffnen gelesen haben, und die alte Schreibweise
-// löst sich dann zum Wort auf. Ohne Verweis — so macht es Altsoftware — legt ein solches
+// löst sich dann zum Wort auf. Ohne Verweis — so macht es die bisherige Bibliothekssoftware — legt ein solches
 // Speichern die alte Schreibweise wieder an. Liefert die gespeicherte Schreibweise und ob ein
 // Verweis entstanden ist.
 //
@@ -259,7 +259,7 @@ func macheSchreibweiseFrei(ctx context.Context, tx pgx.Tx, id, wort string) erro
 
 // FuehreSchlagworteZusammen hängt die Titel von „von" an „in". Mit alteAlsVerweis wird „von"
 // zum Verweis auf „in" — wer das alte Wort gewohnt ist, landet weiter richtig —, sonst fällt
-// es weg, wie in Altsoftware. Verweise auf „von" zeigen danach auf „in", eine Filter-Markierung
+// es weg, wie in der bisherigen Bibliothekssoftware. Verweise auf „von" zeigen danach auf „in", eine Filter-Markierung
 // geht auf „in" über. Ist „in" selbst ein Verweis, gilt sein Ziel.
 func FuehreSchlagworteZusammen(ctx context.Context, q Datenbank, vonID, inID string, alteAlsVerweis bool) (SchlagwortZusammenfuehrung, error) {
 	tx, err := q.Begin(ctx)
@@ -375,8 +375,8 @@ type SchlagwortLoeschung struct {
 
 // LoescheSchlagworte löscht die gewählten Wörter in einer Transaktion — alle oder keins; die
 // Titel verlieren sie, die Verweise darauf fallen mit (ON DELETE CASCADE). Mehrere auf einmal
-// wie in Altsoftware („Datenbearbeitung", Markieren und Löschen), für das Aufräumen nach dem
-// Einlesen der Altsoftware-Schlagworte. Ein einzelnes Wort ist eine Liste mit
+// wie in der bisherigen Bibliothekssoftware („Datenbearbeitung", Markieren und Löschen), für das Aufräumen nach dem
+// Einlesen der Schlagworte aus der bisherigen Bibliothekssoftware. Ein einzelnes Wort ist eine Liste mit
 // einem Eintrag: eine Tür, eine Regel. Gibt es eine Kennung nicht (mehr), löscht die Tür
 // nichts (ErrSchlagwortNichtGefunden) — die Pflegeseite lädt dann den neuen Stand.
 func LoescheSchlagworte(ctx context.Context, q Datenbank, ids []string) (SchlagwortLoeschung, error) {

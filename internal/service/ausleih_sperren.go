@@ -14,12 +14,12 @@ import (
 //   - Eine Sperre am Leser, von Hand (is_manually_blocked) oder vom Programm für die Ehemaligen
 //     (ist_gesperrt: Versetzung, LUSD-Import), lässt an der Theke nur die Rückgabe zu.
 //     Aufgehoben wird sie in der Akte (PATCH /api/admin/students/{id}/lock). So hält es
-//     Altsoftware: „Eine Rückgabe von Medien ist auch bei gesperrten Lesern möglich! Für eine
+//     die bisherige Bibliothekssoftware: „Eine Rückgabe von Medien ist auch bei gesperrten Lesern möglich! Für eine
 //     Ausleihe muss jedoch die Sperre zunächst in den Leserstammdaten aufgehoben werden!"
 //   - Eine offene Forderung und die Überfällig-Automatik sind Hinweise des Programms. Wer das
 //     Recht dazu hat, übergeht sie (override_block wirkt nur mit override_warnings,
 //     internal/api/theke/eingabe.go); das Protokoll hält es fest. Gezählt wird jede offene Forderung,
-//     gleich aus welchem Topf: ein Konto je Leser wie in Altsoftware.
+//     gleich aus welchem Topf: ein Konto je Leser wie in der bisherigen Bibliothekssoftware.
 //   - Beim Lernmittel gilt nur die Sperre von Hand, die Entscheidung eines Menschen. Die
 //     Schule verlangt: „Für die Lernmittel darf es keinerlei automatische ‚Sperrung' geben,
 //     auch nicht eine Sperrung, die bestimmte Personen aufheben können."

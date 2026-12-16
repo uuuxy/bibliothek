@@ -34,7 +34,7 @@ func kontoVon(t *testing.T, pool *pgxpool.Pool, nachname string) string {
 	return ist
 }
 
-// Das Kürzel wird die Kennung des Kontos. Ein Kürzel, das Altsoftware bei
+// Das Kürzel wird die Kennung des Kontos. Ein Kürzel, das die bisherige Bibliothekssoftware bei
 // zwei Personen führt oder das schon zu einem fremden Konto gehört, bekommt niemand: Wer sich damit
 // anmeldet, stünde sonst vor den Büchern eines anderen. U-plus meldet sich am Mailserver an und
 // bekommt keins, auch keine Warnung, wenn es nicht ihr allein gehört.
@@ -150,7 +150,7 @@ func TestVorhandenesKontoBekommtDiePerson(t *testing.T) {
 	}
 }
 
-// Zwei gleichnamige Lehrkräfte sind zwei Personen, solange es nur Altsoftware sagt: Die zweite hängt nicht
+// Zwei gleichnamige Lehrkräfte sind zwei Personen, solange es nur die bisherige Bibliothekssoftware sagt: Die zweite hängt nicht
 // am Konto, das der Lauf gerade für die erste angelegt hat. Ein Konto im Papierkorb ist keins.
 func TestNurEinLebendesKontoVonVorherZaehlt(t *testing.T) {
 	pool := pgTestPool(t)
@@ -191,12 +191,12 @@ func TestAusweisDerLehrkraft(t *testing.T) {
 	ohneNummer := lehrkraft("2", "Olga", "Ohne", "")
 	ohneNummer.Lesernummer = ""
 	mitBemerkung := lehrkraft("1", "Nele", "Name", "")
-	mitBemerkung.Bemerkung, mitBemerkung.Telefon, mitBemerkung.Geburtsdatum = "aus Altsoftware", "06000 2", "03/04/71 00:00:00"
+	mitBemerkung.Bemerkung, mitBemerkung.Telefon, mitBemerkung.Geburtsdatum = "aus der bisherigen Bibliothekssoftware", "06000 2", "03/04/71 00:00:00"
 	if _, err := s.schreibePersonen(ctx, &Altbestand{Ausweisnummern: map[string]string{"1": "B00000000017"},
 		Leser: []Leser{mitBemerkung, ohneNummer}}); err != nil {
 		t.Fatalf("schreibePersonen: %v", err)
 	}
-	// Was am Server schon steht, ist neuer als Altsoftware.
+	// Was am Server schon steht, ist neuer als die bisherige Bibliothekssoftware.
 	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE nachname = 'Name' AND bemerkung = 'vom Server'
 		AND telefon = '06000 1' AND geburtsdatum = '1970-01-02'`); n != 1 {
 		t.Error("Bemerkung, Telefon oder Geburtsdatum vom Server sind überschrieben")
@@ -276,7 +276,7 @@ func TestVonZweiKontenGiltDasSichere(t *testing.T) {
 	}
 }
 
-// Führt Altsoftware für die Person keine Nummer, behält ihre Leserzeile die, die sie hat.
+// Führt die bisherige Bibliothekssoftware für die Person keine Nummer, behält ihre Leserzeile die, die sie hat.
 func TestVorhandenesKontoBehaeltSeinenAusweis(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)

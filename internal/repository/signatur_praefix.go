@@ -17,7 +17,7 @@ import (
 //
 // Sie gilt für eine Eingabe, die es als Signatur nicht gibt („LMF"): Dann erfasst eine Inventur
 // alle, die so beginnen. Eine vorhandene Signatur meint nur sich, in der Liste, beim Öffnen und als
-// Bereich einer Inventur (InventurBereich.Genau): In Altsoftwares Systematik sind „Eng" und „Eng 3" zwei
+// Bereich einer Inventur (InventurBereich.Genau): In der Systematik der bisherigen Bibliothekssoftware sind „Eng" und „Eng 3" zwei
 // Gruppen, die nur gleich anfangen.
 //
 // spalte ist der qualifizierte Spaltenname (z. B. "t.signatur"); platzhalter die Nummer
@@ -30,7 +30,7 @@ func signaturPraefixBedingung(spalte string, platzhalter int) string {
 }
 
 // SignaturTrenner steht in einer zweiteiligen Signatur zwischen der Regaladresse und dem
-// Kürzel des Titels darin: „LMF Deu 7 / Bie". Die Altsoftware-Übernahme setzt die Aufschrift
+// Kürzel des Titels darin: „LMF Deu 7 / Bie". Die Übernahme aus der bisherigen Bibliothekssoftware setzt die Aufschrift
 // des Buchrückens damit zusammen (altsoftware.SignaturAus), die Liste der Signaturen fasst an
 // ihm zusammen. Die Leerzeichen gehören dazu: An ihnen endet die Regaladresse für
 // signaturPraefixBedingung.
@@ -44,7 +44,7 @@ func sqlExemplarSignatur(exemplar, titel string) string {
 }
 
 // sqlSignaturRegaladresse liefert den Ausdruck für die Regaladresse einer Signatur: den Teil
-// vor dem ersten Trenner, bei einer einteiligen Signatur sie selbst. In Altsoftware
+// vor dem ersten Trenner, bei einer einteiligen Signatur sie selbst. In der bisherigen Bibliothekssoftware
 // trägt die erste Zeile der Aufschrift nie den Trenner, die zweite manchmal; geteilt wird
 // deshalb am ersten.
 func sqlSignaturRegaladresse(spalte string) string {

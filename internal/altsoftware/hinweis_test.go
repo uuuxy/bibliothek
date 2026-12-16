@@ -72,8 +72,8 @@ func TestNotizAus(t *testing.T) {
 	for _, f := range []struct{ zustand, hinweis, want string }{
 		{"", "", ""},
 		{"", "1 CD", "1 CD"},
-		{"In Altsoftware: nicht auffindbar", "", "In Altsoftware: nicht auffindbar"},
-		{"In Altsoftware: nicht auffindbar", "1 CD", "In Altsoftware: nicht auffindbar; 1 CD"},
+		{"In der bisherigen Bibliothekssoftware: nicht auffindbar", "", "In der bisherigen Bibliothekssoftware: nicht auffindbar"},
+		{"In der bisherigen Bibliothekssoftware: nicht auffindbar", "1 CD", "In der bisherigen Bibliothekssoftware: nicht auffindbar; 1 CD"},
 	} {
 		if got := notizAus(f.zustand, f.hinweis); got != f.want {
 			t.Errorf("notizAus(%q, %q) = %q, erwartet %q", f.zustand, f.hinweis, got, f.want)

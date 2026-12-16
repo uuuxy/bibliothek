@@ -42,7 +42,7 @@ Stand: 14.12.2026
 ### 1.1 Aufgabenstellung
 
 **Bibliothek** verwaltet die Schulbibliothek einer Gesamtschule und löst die Windows-Anwendung
-**Altsoftware** ab: Ausleihe und Rückgabe an der Scanner-Theke, Katalog, Lernmittel (LMF),
+**Die bisherige Bibliothekssoftware** ab: Ausleihe und Rückgabe an der Scanner-Theke, Katalog, Lernmittel (LMF),
 Mahnwesen, Vormerkungen, Inventur, Bestellwesen, Geräte, Leserdatei und die Löschroutinen der
 DSGVO. Es ist für einen Betrieb gebaut, kein Produkt; wirkt eine Entscheidung seltsam, steht
 der Grund meist als Randbedingung in Kapitel 2 oder in [Kapitel 9](#9-architekturentscheidungen).
@@ -58,7 +58,7 @@ der Grund meist als Randbedingung in Kapitel 2 oder in [Kapitel 9](#9-architektu
 | F5  | Schülerdaten unter DSGVO: Fristen, Karenz, Anonymisierung, verschlüsselte Fotos, Auskunft, Protokoll | `internal/jobs/cron_dsgvo*.go`, `internal/crypto`, [SECURITY.md](SECURITY.md) |
 | F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten, nie Personendaten                        | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`                |
 | F7  | „Mein Portal“ mit Selbstanmeldung, Klassensatz-Reservierung und Meldungen                            | `internal/auth/selbstanmeldung.go`, `frontend/src/lib/components/portal/KollegiumPortal.svelte` |
-| F8  | Übernahme des Altsoftware-Altbestands, verlustfrei und nachweisbar                                       | `internal/altsoftware`, `internal/altsoftwareexcel`, `internal/uebernahme`, `cmd/altsoftware-altbestand`, `cmd/altsoftware-paket` |
+| F8  | Übernahme des Altbestands aus der bisherigen Bibliothekssoftware, verlustfrei und nachweisbar                                       | `internal/altsoftware`, `internal/altsoftwareexcel`, `internal/uebernahme`, `cmd/altsoftware-altbestand`, `cmd/altsoftware-paket` |
 | F9  | Bestellwesen bis zum Wareneingang, mit Bestätigungslink für Händler                                  | `internal/api/bestellung/bestellbestaetigung*.go`                              |
 | F10 | Eine Funktion, die still nichts tut, meldet sich                                                     | `internal/bereitschaft/bereitschaft.go`, FACHKONZEPT §15                       |
 
@@ -142,7 +142,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | T5  | Svelte 5, Tailwind 4, Vite, kein TypeScript    | Typprüfung über JSDoc und `svelte-check --fail-on-warnings` (A22)                                      |
 | T6  | Ein Host, ein Prozess                          | SSE-Abonnenten, Rechte-Cache und Rate-Limit liegen im Speicher, die Idempotenz-Schlüssel in der Datenbank; eine zweite Instanz wäre ein Umbau |
 | T7  | Anmeldung über IMAP oder LDAP, je Konto        | Keine Passwortspalte; für die Dauer einer Anmeldung ein Prüfwert (A2, A30). Die E-Mail, bei LDAP auch die Kennung, ist die Identität: wer sie schreiben darf, kann ein Konto übernehmen |
-| T8  | Barcodes des Altbestands bleiben               | Altsoftware-Nummern ohne Vorsilbe: die Omnibox löst der Reihe nach auf, alte Prüfzeichen werden nachsichtig gelesen (A14) |
+| T8  | Barcodes des Altbestands bleiben               | Nummern aus der bisherigen Bibliothekssoftware ohne Vorsilbe: die Omnibox löst der Reihe nach auf, alte Prüfzeichen werden nachsichtig gelesen (A14) |
 | T9  | Docker Compose hinter Caddy, TLS per ACME      | Die maßgebliche Caddy-Konfiguration liegt auf dem Server ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 3) |
 | T10 | Betrieb nur über HTTPS                         | Sitzungs- und CSRF-Cookie tragen fest `Secure`; auch ein Server, den die Schule nur per IP erreicht, braucht ein Zertifikat. Lokal genügt `http://localhost` |
 | T11 | Fachlich Europe/Berlin, technisch UTC          | Fristen pinnen `Europe/Berlin` (`schulzeit.TagesEnde`), der Cron läuft auf UTC (A16)                   |
@@ -160,7 +160,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | O4  | Das Kollegium legt niemand von Hand an         | Selbstanmeldung über die Schuldomain, Freischaltung bei der Schule                                    |
 | O5  | Anforderungsprotokoll der Schule               | Alte Aufdrucke bleiben lesbar (A14); ein Lernmittel kann mehrere Jahre beim Kind bleiben (`mehrjahresband`); Abweichungen im Mahnwesen in [mittel_konzept.md](mittel_konzept.md), Abschnitt 3 |
 | O6  | Kein Passwort-Selbstservice                    | Passwörter und Konten liegen beim Schul-IT-Betrieb                                                     |
-| O7  | Altsoftware-Altbestand verlustfrei übernehmen      | Eine Transaktion, darin ein Savepoint je Datensatz; Probelauf, Abgleich gegen den Zeilenzuwachs        |
+| O7  | Altbestand aus der bisherigen Bibliothekssoftware verlustfrei übernehmen      | Eine Transaktion, darin ein Savepoint je Datensatz; Probelauf, Abgleich gegen den Zeilenzuwachs        |
 | O8  | Datenschutz ist nachweispflichtig              | Die Einstufung je Route ist ein Dokument mit Gate (`internal/api/pii_matrix_test.go`)                  |
 
 ---
@@ -301,7 +301,7 @@ Besonderheiten der Nachbarn:
 | Backend → SMTP          | SMTP mit erzwungenem STARTTLS              | Ohne STARTTLS bricht der Versand ab (`errSMTPKlartext`), außer `SMTP_ALLOW_PLAINTEXT=true`; Kopfzeilen gegen CR/LF geprüft |
 | Backend → Katalogdienste | HTTPS an eine Host-Allowlist              | `internal/pkg/coverquelle` baut die URL neu auf; `internal/pkg/safehttp` lehnt nicht öffentliche IPs ab |
 | Backend → S3 (optional) | S3-API über `minio-go`                     | Nur mit vollständigen `S3_*`-Werten; sonst sagt der Job, dass er überspringt                      |
-| Altsoftware-Altbestand      | Paketdatei, einmalig                       | Seite „Übernahme aus Altsoftware“ (`internal/service/uebernahme.go`); am Arbeitsrechner auch `cmd/altsoftware-altbestand` |
+| Altbestand aus der bisherigen Bibliothekssoftware      | Paketdatei, einmalig                       | Seite „Übernahme aus der bisherigen Bibliothekssoftware“ (`internal/service/uebernahme.go`); am Arbeitsrechner auch `cmd/altsoftware-altbestand` |
 | Bestellbestätigung      | `GET/POST /bestellung/<token>` ohne Anmeldung | Token einmalig, nur der Hash gespeichert; atomar über `WHERE bestaetigt_am IS NULL`            |
 | Scanner, Kamera         | USB-HID als Tastatur, `html5-qrcode`       | Kein Gerätetreiber                                                                                |
 | Drucker                 | PDF im Browser                             | Feste Bogenmaße; `npm run test:druck` prüft die Drucksektionen                                    |
@@ -402,7 +402,7 @@ Stand: 16.12.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-na
 | Frontend      | Bedienung, Ansichten, Offline-Warteschlange, Sichtbarkeit im Menü, Druck           | Rechte: die Oberfläche blendet nur aus, entscheiden tut das Backend |
 | Backend       | Routing, Anmeldung und Rechte, Fachlogik, Persistenz, PDF, Mail, Nachtläufe, SSE, Auslieferung der SPA | Darstellung; Zustand über Prozessgrenzen      |
 | PostgreSQL    | Daten und Invarianten (Constraints, partielle Unique-Indizes, Sichten)             | Regeln mit Ermessen (Ersatzwert, Übergehen eines Hinweises) |
-| `cmd/`        | Altsoftware-Übernahme, Backup verschlüsseln und zurückspielen, Schlüsselwechsel (5.2.3) | Was im Betrieb über die Oberfläche gehen muss            |
+| `cmd/`        | Übernahme aus der bisherigen Bibliothekssoftware, Backup verschlüsseln und zurückspielen, Schlüsselwechsel (5.2.3) | Was im Betrieb über die Oberfläche gehen muss            |
 
 ---
 
@@ -466,7 +466,7 @@ project“); oben daneben nur `pruefung/`, `docs/` und `scripts/`.
 | `internal/lusd/`         | Abgleich mit dem LUSD-Export ([LUSD.md](LUSD.md))                                                 |
 | `internal/bereitschaft/` | Selbstprüfung: eine reine Funktion über eine Lage, je Bereich Befund, Folge und Abhilfe; die Lage sammelt `internal/api/system`       |
 | `internal/auskunft/`, `internal/bestandsbuch/`, `internal/buchetikett/` | Auskunft nach Art. 15; Zeilen der Bestandsbücher; Eingabe der Buchetiketten (8.9) |
-| `internal/altsoftware/`, `internal/altsoftwareexcel/`, `internal/uebernahme/` | Übernahme des Altsoftware-Altbestands; die Tabellen aus dem Datenmodell einer Excel-Mappe (5.2.3) |
+| `internal/altsoftware/`, `internal/altsoftwareexcel/`, `internal/uebernahme/` | Übernahme des Altbestands aus der bisherigen Bibliothekssoftware; die Tabellen aus dem Datenmodell einer Excel-Mappe (5.2.3) |
 | `internal/crypto/`, `internal/backupkrypto/`, `internal/ausweis/`, `internal/middleware/` | AES-256-GCM; Format der Backups; Gültigkeit eines Ausweises; Security-Header |
 | `internal/pdf/`, `internal/mailservice/`, `internal/sse/`, `internal/apierrors/` | Dokumente (8.9); Mail (8.10); SSE (5.4.4); Fehlerantworten (8.6)    |
 | `internal/db/`           | Pool, Migrationen, Rechte je Rolle ab Werk (`rechte_vorgabe.go`), erster Admin                    |
@@ -548,7 +548,7 @@ Sechs Kommandos laufen für sich gegen die Datenbank oder eine Sicherung ([SCRIP
 
 | Kommando / Paket                                    | Aufgabe                                                                     |
 | --------------------------------------------------- | --------------------------------------------------------------------------- |
-| `cmd/altsoftware-altbestand`, `internal/altsoftware`        | Altsoftware-Export lesen, abbilden, schreiben: Bestand, Personen, Fotos, Barcodes, Verleih, Abgang |
+| `cmd/altsoftware-altbestand`, `internal/altsoftware`        | Export aus der bisherigen Bibliothekssoftware lesen, abbilden, schreiben: Bestand, Personen, Fotos, Barcodes, Verleih, Abgang |
 | `cmd/altsoftware-paket`, `internal/altsoftwareexcel`        | Am Arbeitsrechner das Paket bauen: Datenmodell der Excel-Mappe, Etikettendruck, Fotos |
 | `internal/uebernahme`                               | Gemeinsames jeder Übernahme: Savepoint je Datensatz, SQLSTATE, Protokoll    |
 | `cmd/encrypt-backup`, `cmd/restore-backup`, `cmd/rotate-encryption-key` | Sicherung verschlüsseln, zurückspielen, Schlüssel wechseln; im Image (7.2) |
@@ -830,8 +830,8 @@ Vollständig: `schema.sql` und [invarianten.md](invarianten.md).
 | ------------------------------ | --------------------------------------------------------------------------------- |
 | `buecher_titel`                | Katalog mit `erweiterte_eigenschaften JSONB`                                      |
 | `buecher_exemplare`            | Das physische Stück (Barcode, Zustand, Standort, Ausleihbarkeit, letzte Bewegung) |
-| `geloeschte_exemplare`         | Was die Bestandsbücher von einem gelöschten Exemplar behalten, ohne Person; nur über `repository.loescheExemplareMitBuchzeile` und die Übernahme aus Altsoftware |
-| `altdaten`                     | Tabellen aus Altsoftware ohne eigenen Platz, zeilengetreu als CSV in Teilen, ohne Leser (Ausnahmen: SECURITY.md); was an einer Person hängt, steht in `leser.altdaten`. Nur die Übernahme schreibt sie |
+| `geloeschte_exemplare`         | Was die Bestandsbücher von einem gelöschten Exemplar behalten, ohne Person; nur über `repository.loescheExemplareMitBuchzeile` und die Übernahme aus der bisherigen Bibliothekssoftware |
+| `altdaten`                     | Tabellen aus der bisherigen Bibliothekssoftware ohne eigenen Platz, zeilengetreu als CSV in Teilen, ohne Leser (Ausnahmen: SECURITY.md); was an einer Person hängt, steht in `leser.altdaten`. Nur die Übernahme schreibt sie |
 | `ausleihen`                    | Ausleihen; `exemplar_id` XOR `geraet_id`; aktiv = `rueckgabe_am IS NULL`          |
 | `leser`, `schueler` (Sicht)    | Alle Entleiher mit `art`; die Sicht filtert `art = 'schueler'` mit `WITH CHECK OPTION` (A10) |
 | `ausweisnummern_ausgeschieden` | Jede `A-`-Nummer, die eine Leserzeile verlassen hat, ohne Person (A13)            |
@@ -1065,7 +1065,7 @@ Datei (xlsx oder Semikolon-CSV mit BOM)
    ├─ Anwenden: jede gefundene oder angelegte Zeile stempelt lusd_bestaetigt_am
    ├─ die Mehrheit rückt einen Jahrgang auf → Klassenleitungen mit, Versetzung ein halbes Jahr gesperrt
    ├─ Klassenleitung in der Datei → Konto mit dem Namen suchen, seine Adresse eintragen; ohne Konto niemand
-   └─ Ehemalige = bestätigt oder aus Altsoftware, fehlt in der Datei
+   └─ Ehemalige = bestätigt oder aus der bisherigen Bibliothekssoftware, fehlt in der Datei
          ├─ offene Ausleihe oder Schaden → gesperrt, Name und Anschrift bleiben
          ├─ nichts offen, Karenz > 0     → gesperrt; abgaenger_seit startet die Uhr
          └─ nichts offen, Karenz = 0     → sofort anonymisiert
@@ -2024,7 +2024,7 @@ Gedruckt wird Code 128 ohne Prüfzeichen. Alte Code-39-Aufdrucke trugen eines, d
 Teil der Nummer liefert; die Theke sah dann aus, als täte sie nichts. Ohne Treffer wird ein
 mögliches Prüfzeichen abgeschnitten und einmal neu aufgelöst, nur als späterer Versuch: an der
 Theke in `VerarbeiteEingabe`, überall sonst, wo ein Buch zu einem Scan gesucht wird (Inventur,
-Nachbuchen, Medienkatalog), über `service.ExemplarKandidaten`, das auch das Etikett von Altsoftware
+Nachbuchen, Medienkatalog), über `service.ExemplarKandidaten`, das auch das Etikett von der bisherigen Bibliothekssoftware
 zurückrechnet; beim Nachbuchen ebenso den Ausweis. Alle alten Aufdrucke bleiben dauerhaft
 nutzbar.
 Fundstelle: `internal/pkg/code39`, `internal/service/scan_erkennung.go`,
@@ -2361,7 +2361,7 @@ ein falscher Treffer bleibt möglich, wo der gekürzte Wert existiert und der vo
 
 ### 11.4 Was am Schulserver noch aussteht
 
-Der Echtbetrieb beginnt am Schulserver mit leerer Datenbank und der Altsoftware-Übernahme. Die
+Der Echtbetrieb beginnt am Schulserver mit leerer Datenbank und der Übernahme aus der bisherigen Bibliothekssoftware. Die
 Übernahme ist mit der Sicherung von 2010 erprobt, mit der der Schule noch nicht; was an Ausweisen,
 offenen Ausleihen, Standorten und Salden mitkommt, zeigt erst die Generalprobe. Datenschutz-Nachweis
 und Pflegekonzept sind Entwürfe. Schritte: [OFFEN.md](OFFEN.md), Etappe 1.
@@ -2377,7 +2377,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 
 - **Klassensätze** zählen nur Ausleihen auf die Ausweise der Kinder, nicht einen Stapel auf dem
   Ausweis der Lehrkraft; dafür gibt es die Handliste (FACHKONZEPT 4.3).
-- **Kurze Nummer alter Altsoftware-Etiketten:** Die Theke findet nur die EAN-13; die kurze Nummer
+- **Kurze Nummer alter Etiketten aus der bisherigen Bibliothekssoftware:** Die Theke findet nur die EAN-13; die kurze Nummer
   steht ungelesen als `altsoftware_exemplarnr`. Entschieden wird nach der Generalprobe
   ([OFFEN.md](OFFEN.md) 7.2).
 - **Vormerkungen und Schadensfälle an Kollegen** sehen die Lesepfade der Sicht `schueler` nicht;
@@ -2387,7 +2387,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   SELECT count(*) FROM vormerkungen v JOIN leser l ON l.id = v.schueler_id WHERE l.art <> 'schueler';
   SELECT count(*) FROM schadensfaelle sf JOIN leser l ON l.id = sf.schueler_id WHERE l.art <> 'schueler';
   ```
-- **Das Feld „Auflage“** trägt aus Altsoftware auch Heftnummern; keine Suche vergleicht es.
+- **Das Feld „Auflage“** trägt aus der bisherigen Bibliothekssoftware auch Heftnummern; keine Suche vergleicht es.
 - **Stand-Merker der Barcode-Liste** rechnet mit dem Beginn der Transaktion (nachgestellt hinter
   dem Build-Tag `raster`); heute schreibt nur ein kurzer Einzelbefehl.
 - **Eine ausgeschiedene `A-`-Nummer** lässt sich von Hand wieder eintragen, ohne Hinweis.
@@ -2522,7 +2522,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Bestand, Katalog       | Die Stücke; die Titel, einer je Auflage (in der Oberfläche „Titel“)         | `buecher_exemplare`, `buecher_titel`                    |
 | Betriebsbereitschaft   | Die Selbstprüfung                                                           | `internal/api/system/betriebsbereitschaft*.go`          |
 | Dauerleihe             | Ausleihe ans Kollegium, nie überfällig, „ohne Frist“; gespeichert ein Jahr  | `internal/service/ausleih_vorgang.go`                   |
-| Ehemalige              | Fehlt im LUSD-Export, kam aus der Abschlussklasse oder stand in Altsoftware unter „Abgegangen“; Sperre, Karenz, Löschung; im Code „abgaenger“ | `ist_abgaenger`, `abgaenger_seit`, `internal/jobs/cron_dsgvo_abgaenger.go` |
+| Ehemalige              | Fehlt im LUSD-Export, kam aus der Abschlussklasse oder stand in der bisherigen Bibliothekssoftware unter „Abgegangen“; Sperre, Karenz, Löschung; im Code „abgaenger“ | `ist_abgaenger`, `abgaenger_seit`, `internal/jobs/cron_dsgvo_abgaenger.go` |
 | Ersatzwert             | Was ein Buch heute wert ist, als Vorschlag mit Herleitung                   | `internal/pkg/ersatzwert`                               |
 | Exemplar               | Ein Stück mit eigenem Barcode                                               | `buecher_exemplare`                                     |
 | Freihand               | CDs, DVDs, Hörbücher mit rollierender Frist                                 | `internal/service/frist.go`                             |
@@ -2534,7 +2534,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Kollegium              | Grundzustand jeder Lehrkraft mit einem Recht                                | `benutzer_rolle = 'kollegium'`                          |
 | Leser, Leserdatei      | Jeder Entleiher; die Liste in der Oberfläche                                | `leser`, `components/leser/Schuelerdatei.svelte`        |
 | Leitung                | Admin ohne die Rechte der Konten und der Einstellungen, abgeleitet          | Migration 122                                           |
-| Altsoftware                | Die Vorgängersoftware; ihre Barcodes bleiben                                | `internal/altsoftware`                                      |
+| Die bisherige Bibliothekssoftware                | Die Vorgängersoftware; ihre Barcodes bleiben                                | `internal/altsoftware`                                      |
 | LiV                    | Lehrkraft im Vorbereitungsdienst                                            | `leser.art = 'liv'`                                     |
 | LMF, LMF-Plan          | Lernmittelfreiheit mit Stichtag; Termine je Klasse verschieben die Frist    | `internal/pkg/lmf`, `lmf_plaene`, `internal/pkg/lmfplan` |
 | LUSD                   | Schulverwaltung des Landes, Bericht ohne Schüler-ID                         | `internal/lusd`, [LUSD.md](LUSD.md)                     |
@@ -2549,7 +2549,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Schlagwort, Verweis    | Freies Wort am Titel; eine Schreibweise, die auf ein Schlagwort umleitet    | `schlagworte`, `schlagworte.verweis_auf`                |
 | Schnellrückgabe        | Theke nimmt nur zurück, bis ein Ausweis kommt                               | `OmniboxSchnellrueckgabe.svelte`                        |
 | Standort               | Wo ein Exemplar abweichend steht                                            | `buecher_exemplare.standort`                            |
-| Systematik             | Im Menü Signaturen und Fächer; in Altsoftware die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `components/systematik/Systematik.svelte`, `internal/api/katalog/systematik.go` |
+| Systematik             | Im Menü Signaturen und Fächer; in der bisherigen Bibliothekssoftware die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `components/systematik/Systematik.svelte`, `internal/api/katalog/systematik.go` |
 | Theke                  | Der Arbeitsplatz mit Scanner; im Code und in der Adresse „kiosk“            | `components/omnibox/Omnibox.svelte`, `stores/thekeLeeren.js`                     |
 | Vormerkung             | Reservierung durch einen Leser, rückt nach                                  | `vormerkungen`, `internal/repository/vormerkung_nachruecken.go`                                          |
 | Zugangsbuch            | Eingegangene Bücher je Halbjahr mit Lieferant                               | `internal/api/katalog/bestandsbuch.go`                  |

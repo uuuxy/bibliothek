@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-// Die Nummern der Ausweise speichert Altsoftware nicht, es rechnet sie beim Druck. Sie kommen deshalb
+// Die Nummern der Ausweise speichert die bisherige Bibliothekssoftware nicht, es rechnet sie beim Druck. Sie kommen deshalb
 // aus dem Etikettendruck „Barcode – Leser“: Je Etikett steht über der Lesernummer ihr Strichcode.
 // pdftotext nennt die Lage der Wörter, zbarimg liest die Strichcodes der gezeichneten Seite mit
 // ihrer Lage, und die Lage ordnet beide einander zu.

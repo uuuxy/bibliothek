@@ -82,7 +82,7 @@ test('Lehrer: /abgaenger direkt aufgerufen leakt keine Schülerdaten', async ({ 
 // Mit der Leserzeile eines Kollegen fällt sein Konto. Einen Zugang löscht deshalb nur, wer auch
 // Konten verwaltet (manage_users), wie in der Benutzerverwaltung; die Akte zeigt dem Mitarbeiter
 // den Knopf abgeschaltet und den Grund daneben. Ob ein Zugang da ist, sagt der Server
-// (`hat_zugang` der Akte): Die Lehrkraft aus Altsoftware hat nur ein Konto mit Ersatzadresse, mit dem
+// (`hat_zugang` der Akte): Die Lehrkraft aus der bisherigen Bibliothekssoftware hat nur ein Konto mit Ersatzadresse, mit dem
 // sich niemand anmeldet, und bleibt löschbar.
 test('Mitarbeiter: einen Kollegen mit Zugang löscht er nicht, die Akte sagt warum', async ({
 	page

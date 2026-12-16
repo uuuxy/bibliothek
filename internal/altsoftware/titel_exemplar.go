@@ -1,4 +1,4 @@
-// Package altsoftware liest einen Altsoftware-Altbestand und bildet ihn auf die Begriffe
+// Package altsoftware liest einen Altbestand aus der bisherigen Bibliothekssoftware und bildet ihn auf die Begriffe
 // dieser Anwendung ab.
 //
 // Gelesen werden die Tabellen aus dem Paket, als CSV in der Form, die altsoftware-paket schreibt
@@ -31,7 +31,7 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// Titel ist ein Katalogeintrag aus der Altsoftware-Tabelle `Titel`.
+// Titel ist ein Katalogeintrag aus der Tabelle `Titel` der bisherigen Bibliothekssoftware.
 type Titel struct {
 	ID               string // Buchungsnummer — Schlüssel für die Exemplar-Zuordnung
 	Haupttitel       string
@@ -44,14 +44,14 @@ type Titel struct {
 	// Auflage ist die Auflagenbezeichnung, Freitext mit 50 Zeichen („2. Aufl.", „Sonderausg.").
 	// Ohne sie sind zwei Ausgaben desselben Buchs im Katalog nicht zu unterscheiden.
 	Auflage string
-	// Hinweis ist Altsoftwares Rückgabehinweis am Titel; er gilt für jedes Exemplar (verteileTitelhinweise).
+	// Hinweis ist der Rückgabehinweis der bisherigen Bibliothekssoftware am Titel; er gilt für jedes Exemplar (verteileTitelhinweise).
 	Hinweis string
 	// Angaben sind die übrigen Angaben zum Titel, für die das Programm kein Feld hat (titelangaben.go),
 	// Nummern die Schlüssel auf Reihe und Sprache, nach Spalte.
 	Angaben, Nummern map[string]string
 }
 
-// Exemplar ist ein physisches Stück aus der Altsoftware-Tabelle `Exemplar`.
+// Exemplar ist ein physisches Stück aus der Tabelle `Exemplar` der bisherigen Bibliothekssoftware.
 //
 // Zwei Nummern, wie beim Leser — und wieder mit verschiedenen Aufgaben:
 //
@@ -64,23 +64,23 @@ type Exemplar struct {
 	// Bibliotheksnummer geht in den EAN-13 des Etiketts ein (siehe EtikettBarcode).
 	Bibliotheksnummer string
 	TitelID           string // Fremdschlüssel auf Titel.Buchungsnummer
-	Barcode           string // Altsoftwares Druckzeichenkette, nicht der Scanwert (siehe barcodeInhalt)
+	Barcode           string // Druckzeichenkette der bisherigen Bibliothekssoftware, nicht der Scanwert (siehe barcodeInhalt)
 	Signatur          string // Sig1 + Sig2, zusammengesetzt
 	Zugangsdatum      string // Rohform, wie exportiert (MM/DD/YY HH:MM:SS)
 	Preis             betrag.Cent
-	// Eigentumsvermerk ist Altsoftwares Angabe, wem das Exemplar gehört (Freitext mit
+	// Eigentumsvermerk ist die Angabe der bisherigen Bibliothekssoftware, wem das Exemplar gehört (Freitext mit
 	// Wertehilfe, 50 Zeichen). Was davon übernommen wird, entscheidet vermerkZuordnung.
 	Eigentumsvermerk string
 	// Sonderstandort: Das Exemplar steht nicht an seinem Platz nach der Signatur (Freitext
 	// mit Wertehilfe, 255 Zeichen). Er kommt wörtlich als Standort mit (standort.go).
 	Sonderstandort string
-	// Status ist Altsoftwares Nummer (Tabelle Stati): verfügbar, bestellt, nicht auffindbar … Was
+	// Status ist die Nummer der bisherigen Bibliothekssoftware (Tabelle Stati): verfügbar, bestellt, nicht auffindbar … Was
 	// daraus wird, entscheidet zustandAus.
 	Status string
-	// Erwerbungsart ist Altsoftwares Nummer dafür, wie das Exemplar in den Bestand kam. Die Nummern
+	// Erwerbungsart ist die Nummer der bisherigen Bibliothekssoftware dafür, wie das Exemplar in den Bestand kam. Die Nummern
 	// vergibt jede Schule selbst; welche eine Spende ist, nennt der Aufrufer (eigentumVon).
 	Erwerbungsart string
-	// Hinweise sind Altsoftwares Texte am Exemplar (hinweis.go).
+	// Hinweise sind die Texte der bisherigen Bibliothekssoftware am Exemplar (hinweis.go).
 	Hinweise []string
 	// LieferantNr zeigt auf die Tabelle Lieferant, BestellungNr auf BestellungenMetaData; Lieferant ist
 	// der Name dazu.
@@ -124,7 +124,7 @@ func leseTabelle(r io.Reader) ([]map[string]string, error) {
 	return zeilen, nil
 }
 
-// isbnAus liefert die ISBN eines Titels. Altsoftware führt die zehnstellige daneben in einem eigenen
+// isbnAus liefert die ISBN eines Titels. Die bisherige Bibliothekssoftware führt die zehnstellige daneben in einem eigenen
 // Feld, und bei manchem Titel steht sie nur dort.
 func isbnAus(z map[string]string) string {
 	if isbn := strings.TrimSpace(z["ISBN"]); isbn != "" {
@@ -166,7 +166,7 @@ func leseTitel(r io.Reader) ([]Titel, error) {
 
 // autorAus wählt das Autorenfeld.
 //
-// Altsoftware führt drei Kandidaten. Im Altbestand ist `Urheber` fast durchgängig leer,
+// Die bisherige Bibliothekssoftware führt drei Kandidaten. Im Altbestand ist `Urheber` fast durchgängig leer,
 // `Verfasserangabe` trägt den Namen in Lesefassung („Reinhard Neebe"), und
 // `Haupteintrag` wiederholt bei Sachbüchern schlicht den Titel — der taugt deshalb
 // nicht als Rückfall, sonst stünde der Buchtitel im Autorenfeld.
@@ -180,7 +180,7 @@ func autorAus(z map[string]string) string {
 	return ohneBestandsmarken(freitext(z["Urheber"]))
 }
 
-// ohneNichtsortierzeichen nimmt Altsoftwares Nichtsortierzeichen aus einem Wert. Altsoftware schließt
+// ohneNichtsortierzeichen nimmt die Nichtsortierzeichen der bisherigen Bibliothekssoftware aus einem Wert. Die bisherige Bibliothekssoftware schließt
 // damit ein, was beim Ordnen übersprungen wird („¬Die¬ schwarze Katze"); zum Titel und zum
 // Namen gehören sie nicht. In der Datenbank zeigte und druckte das Programm sie, und die Suche
 // nach „Die schwarze Katze" träfe den Titel nicht.
@@ -263,7 +263,7 @@ func leseExemplare(r io.Reader) ([]Exemplar, error) {
 	return exemplare, nil
 }
 
-// SignaturAus setzt die Aufschrift des Buchrückens aus den beiden Altsoftware-Feldern
+// SignaturAus setzt die Aufschrift des Buchrückens aus den beiden Feldern aus der bisherigen Bibliothekssoftware
 // zusammen: Sig1 ist die Regaladresse („LMF Deu 7"), Sig2 das Kürzel des Titels darin
 // („Bie"). Auf dem Etikett steht beides untereinander, geschrieben „LMF Deu 7 / Bie".
 //
@@ -295,7 +295,7 @@ func bereinigeSignaturteil(s string) string {
 	return s
 }
 
-// preisAus liest den Preis; unlesbare oder leere Angaben ergeben 0. Altsoftware exportiert mit
+// preisAus liest den Preis; unlesbare oder leere Angaben ergeben 0. Die bisherige Bibliothekssoftware exportiert mit
 // Punkt als Dezimaltrenner, ein Komma liest LeseEuro ebenso. In einem Bestelldokument steht auch die
 // deutsche Form mit Tausenderpunkt („1.025,50“).
 func preisAus(roh string) betrag.Cent {
@@ -331,7 +331,7 @@ func leseVerlage(r io.Reader) (map[string]string, error) {
 
 // signaturJeTitel verdichtet die Exemplar-Signaturen auf eine je Titel.
 //
-// Nötig, weil Altsoftware die Signatur am Exemplar führt, diese Anwendung sie aber am Titel
+// Nötig, weil die bisherige Bibliothekssoftware die Signatur am Exemplar führt, diese Anwendung sie aber am Titel
 // (buecher_titel.signatur) und nur, wo eines anders steht, am Exemplar. Im Altbestand tragen rund
 // 1 % der Titel uneinheitliche Exemplar-Signaturen.
 //

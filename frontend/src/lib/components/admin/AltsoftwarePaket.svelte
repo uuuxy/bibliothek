@@ -1,6 +1,6 @@
 <!--
   @component AltsoftwarePaket
-  Die Übernahme aus Altsoftware: die eine verschlüsselte Datei mit allem, was Altsoftware führt.
+  Die Übernahme aus der bisherigen Bibliothekssoftware: die eine verschlüsselte Datei mit allem, was die bisherige Bibliothekssoftware führt.
   Erst der Probelauf, der nichts schreibt und zeigt, was ankäme, dann die Übernahme derselben Datei.
   Zustand und Nachfragen in altsoftwarePaket.svelte.js, Texte in altsoftwarePaketText.js. Ob der Bereich
   steht, entscheidet die Seite (Datenverwaltung).
@@ -54,7 +54,9 @@
 </script>
 
 <div>
-	<h4 class="mb-1 text-title-small text-on-surface">Übernahme aus Altsoftware</h4>
+	<h4 class="mb-1 text-title-small text-on-surface">
+		Übernahme aus der bisherigen Bibliothekssoftware
+	</h4>
 	<p class="mb-4 text-sm text-on-surface-variant">
 		Spielt die Paketdatei mit Büchern, Lesern, Fotos und Ausleihen einmal ein, in ein Programm ohne
 		Bücher und Schüler
@@ -106,7 +108,7 @@
 
 		{#if paket.laeuft}
 			<p role="status" class="flex items-center gap-3 text-sm text-on-surface-variant">
-				<Ladekreis etikett="Übernahme aus Altsoftware läuft" />
+				<Ladekreis etikett="Übernahme aus der bisherigen Bibliothekssoftware läuft" />
 				<span>
 					{paket.sendet || !paket.stand ? 'Die Datei wird hochgeladen' : laufText(paket.stand)}
 				</span>

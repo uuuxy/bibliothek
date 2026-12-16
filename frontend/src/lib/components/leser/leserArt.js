@@ -83,7 +83,7 @@ export function artMitLDAPKennung(art) {
  *
  * LiV und Lehrkraft bekommen dieselbe Aufschrift: Der Ausweis weist jemanden als Lehrkraft
  * der Schule aus, die Ausbildungsstufe gehört nicht auf die Karte. Die Sonderkonten sind
- * keine Lehrkräfte: Ihre Karte heißt „Leserausweis", das Wort, das Altsoftware für jeden
+ * keine Lehrkräfte: Ihre Karte heißt „Leserausweis", das Wort, das die bisherige Bibliothekssoftware für jeden
  * Ausweis führt.
  * @param {string | null | undefined} art
  * @returns {string}

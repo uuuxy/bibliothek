@@ -12,11 +12,11 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Ein aus Altsoftware übernommener Schüler trägt als Herkunftsmarke lusd_id = 'altsoftware:<ID>'
+// Ein aus der bisherigen Bibliothekssoftware übernommener Schüler trägt als Herkunftsmarke lusd_id = 'altsoftware:<ID>'
 // (internal/altsoftware/schreiber_personen.go). Kommt derselbe Schüler später über den
 // LUSD-Export mit seiner echten LUSD-ID, muss er adoptiert werden — genau wie eine
-// Handanlage ohne ID. Andernfalls entsteht für jeden Altsoftware-Schüler ein Duplikat:
-// Die Waisen-Suche fragt `lusd_id IS NULL`, der Altsoftware-Schüler fällt durch, die CSV-Zeile
+// Handanlage ohne ID. Andernfalls entsteht für jeden Schüler aus der bisherigen Bibliothekssoftware ein Duplikat:
+// Die Waisen-Suche fragt `lusd_id IS NULL`, der Schüler aus der bisherigen Bibliothekssoftware fällt durch, die CSV-Zeile
 // wird Neuzugang, und der Unique-Index unique_schueler_name_gebdatum greift nicht, weil
 // er Zeilen mit gesetzter lusd_id ausnimmt (Migration 074).
 func TestLUSDZuordnung_AltsoftwareSchuelerWirdAdoptiert(t *testing.T) {
@@ -31,7 +31,7 @@ func TestLUSDZuordnung_AltsoftwareSchuelerWirdAdoptiert(t *testing.T) {
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum, lusd_id)
 		VALUES ('Lena','Altsoftware','6b','L-4711',2031,$1,'altsoftware:4711') RETURNING id`, geb).Scan(&altsoftwareID); err != nil {
-		t.Fatalf("Altsoftware-Schüler anlegen: %v", err)
+		t.Fatalf("Schüler aus der bisherigen Bibliothekssoftware anlegen: %v", err)
 	}
 
 	rec := lusd.Zeile{
@@ -56,7 +56,7 @@ func TestLUSDZuordnung_AltsoftwareSchuelerWirdAdoptiert(t *testing.T) {
 		t.Fatal(err)
 	}
 	if anzahl != 1 {
-		t.Fatalf("anzahl = %d, erwartet 1 Datensatz (adoptiert) — der Altsoftware-Schüler wurde dupliziert", anzahl)
+		t.Fatalf("anzahl = %d, erwartet 1 Datensatz (adoptiert) — der Schüler aus der bisherigen Bibliothekssoftware wurde dupliziert", anzahl)
 	}
 	var lusd, klasse string
 	if err := pool.QueryRow(ctx,

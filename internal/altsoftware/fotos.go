@@ -91,7 +91,7 @@ type fotolauf struct {
 }
 
 // belegeVor liest die Fotos ein, die schon dastehen. Nur ein Konto kann eins haben, und jemand hat es in
-// diesem Programm hochgeladen: Es ist jünger als das aus Altsoftware.
+// diesem Programm hochgeladen: Es ist jünger als das aus der bisherigen Bibliothekssoftware.
 func (f *fotolauf) belegeVor(ctx context.Context) error {
 	rows, err := f.s.db.Query(ctx, `SELECT schueler_id::text FROM schueler_fotos`)
 	if err != nil {

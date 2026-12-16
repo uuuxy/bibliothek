@@ -25,7 +25,7 @@ const langLaufendeFrist = 5 * time.Minute
 // nach 15 s am Kontext der Datenbank ab, mitten in der Transaktion, während der Browser noch 5
 // Minuten wartet.
 var langLaufendePfade = []string{
-	"/api/import/",          // Paket der Übernahme aus Altsoftware: bis 100 MB über die Leitung der Schule
+	"/api/import/",          // Paket der Übernahme aus der bisherigen Bibliothekssoftware: bis 100 MB über die Leitung der Schule
 	"/api/books/import",     // Listenimport: je unbekannter ISBN eine Abfrage der Katalogdienste, 10 parallel
 	"/api/lusd/",            // LUSD-Vorschau und -Import (ganze Jahrgänge)
 	"/api/admin/mahnungen/", // Sammeldruck über alle Klassen
@@ -90,7 +90,7 @@ const anmeldungsFrist = auth.AnmeldeFrist + 5*time.Second
 // Endpunkte an, die große Dateien entgegennehmen.
 //
 // Sie ist die Gegenseite von ReadTimeout am Server: Ohne diese Middleware müsste die
-// serverweite Frist so großzügig sein wie der langsamste Import (100 MB Altsoftware-Datei über
+// serverweite Frist so großzügig sein wie der langsamste Import (100 MB Datei aus der bisherigen Bibliothekssoftware über
 // die Leitung einer Schule), und damit wäre sie für alle anderen Endpunkte wirkungslos.
 // Umgekehrt bräche eine strenge serverweite Frist mitten in den Upload, den niemand abbrechen
 // will. Also: streng als Vorgabe, großzügig für die bekannten Pfade, dieselbe Liste wie bei

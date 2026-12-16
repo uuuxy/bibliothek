@@ -10,7 +10,7 @@ import (
 
 // Die Schriftgröße der Signatur in Punkt. Die Vorgabe passt auf jeden Bogen: Ein Kürzel aus drei
 // Buchstaben ist bei 14 pt knapp 9 mm breit. Wer druckt, stellt sie zwischen der kleinsten und der
-// größten ein, wie in Altsoftware je Bogen.
+// größten ein, wie in der bisherigen Bibliothekssoftware je Bogen.
 const (
 	SignaturSchriftVorgabe  = 14.0
 	SignaturSchriftKleinste = 8.0
@@ -45,7 +45,7 @@ func ErzeugeSignaturEtiketten(formatID string, startPosition int, schrift float6
 }
 
 // ErzeugeBuchEtikettenMitSignatur setzt je Exemplar sein Etikett mit dem Code und gleich dahinter
-// sein Signaturetikett auf denselben Bogen, wie Altsoftware im kombinierten Druck. signaturen gehört
+// sein Signaturetikett auf denselben Bogen, wie die bisherige Bibliothekssoftware im kombinierten Druck. signaturen gehört
 // Stelle für Stelle zu etiketten.
 func ErzeugeBuchEtikettenMitSignatur(formatID string, startPosition int, mitQR bool, schrift float64, etiketten []BuchEtikett, signaturen []SignaturEtikett) *gofpdf.Fpdf {
 	format, _ := FindeEtikettFormat(formatID)

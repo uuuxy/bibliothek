@@ -125,7 +125,7 @@ func TestKontoauszug_KennzeichnetUeberfaelliges(t *testing.T) {
 
 // TestKontoauszug_SpaltenFassenIhrenText: Ein Text, der nicht in seine Spalte passt, bricht maroto
 // an der Lücke um, und die zweite Zeile läge über der nächsten Ausleihe. Gemessen an der längsten
-// Rückgabe (fett, mit „überfällig") und an einer 13-stelligen Nummer, wie sie Altsoftware vergab;
+// Rückgabe (fett, mit „überfällig") und an einer 13-stelligen Nummer, wie sie die bisherige Bibliothekssoftware vergab;
 // die steht mittig und behält zu jeder Seite mindestens 4 mm bis zum Text daneben.
 func TestKontoauszug_SpaltenFassenIhrenText(t *testing.T) {
 	teil := (210.0 - 2*kontoauszugRand) / kontoauszugRaster

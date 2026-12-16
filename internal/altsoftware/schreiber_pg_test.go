@@ -97,7 +97,7 @@ func TestBestandUeberlebtEinzelnenZeilenfehler(t *testing.T) {
 }
 
 // Ein Exemplar, dessen Titel nicht in der Tabelle Titel steht, kommt unter einem Platzhalter an: Das Buch
-// steht im Regal, auch wenn Altsoftware seinen Titel verloren hat.
+// steht im Regal, auch wenn die bisherige Bibliothekssoftware seinen Titel verloren hat.
 func TestExemplarOhneTitelKommtUnterPlatzhalter(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -114,7 +114,7 @@ func TestExemplarOhneTitelKommtUnterPlatzhalter(t *testing.T) {
 	if bericht.QuellExemplare != 2 || bericht.FehlendeTitel != 1 || bericht.Exemplare != 2 || !bericht.AbgleichOK {
 		t.Errorf("Quelle 2, fehlende Titel 1, geschrieben 2 erwartet, gemeldet: %+v", bericht)
 	}
-	if n := zaehle(t, pool, `SELECT count(*) FROM buecher_titel WHERE titel = '[ohne Titel, Altsoftware 77]'`); n != 1 {
+	if n := zaehle(t, pool, `SELECT count(*) FROM buecher_titel WHERE titel = '[ohne Titel, die bisherige Bibliothekssoftware 77]'`); n != 1 {
 		t.Errorf("%d Titel mit Platzhalter, erwartet 1", n)
 	}
 	if text := protokoll(); !strings.Contains(text, "WARNUNG") || !strings.Contains(text, "Haupttitel ist leer") {
@@ -227,7 +227,7 @@ func TestISBNReservierungWirdBeiRuecknahmeFrei(t *testing.T) {
 
 // TestVorhandeneISBNKollidiertNicht: läuft der Import in eine Datenbank, in der schon
 // Titel stehen, wäre eine dort vergebene ISBN sonst ein 23505
-// — und der Altsoftware-Titel ginge samt Exemplaren verloren.
+// — und der Titel aus der bisherigen Bibliothekssoftware ginge samt Exemplaren verloren.
 func TestVorhandeneISBNKollidiertNicht(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -238,7 +238,7 @@ func TestVorhandeneISBNKollidiertNicht(t *testing.T) {
 		t.Fatalf("Vorbedingung: %v", err)
 	}
 
-	bericht, err := s.schreibeBestand(context.Background(), bestand(titel("1", "Altsoftware-Fassung", isbnB)))
+	bericht, err := s.schreibeBestand(context.Background(), bestand(titel("1", "Fassung aus der bisherigen Bibliothekssoftware", isbnB)))
 	if err != nil {
 		t.Fatalf("schreibeBestand: %v", err)
 	}
@@ -246,8 +246,8 @@ func TestVorhandeneISBNKollidiertNicht(t *testing.T) {
 		t.Errorf("der Titel muss ohne ISBN ankommen statt verloren zu gehen, gemeldet: %+v", bericht)
 	}
 	if n := zaehle(t, pool,
-		`SELECT count(*) FROM buecher_titel WHERE titel = 'Altsoftware-Fassung' AND isbn IS NULL`); n != 1 {
-		t.Errorf("der Altsoftware-Titel soll ohne ISBN dastehen, gefunden: %d", n)
+		`SELECT count(*) FROM buecher_titel WHERE titel = 'Fassung aus der bisherigen Bibliothekssoftware' AND isbn IS NULL`); n != 1 {
+		t.Errorf("der Titel aus der bisherigen Bibliothekssoftware soll ohne ISBN dastehen, gefunden: %d", n)
 	}
 }
 
@@ -434,7 +434,7 @@ func TestSignaturLandetAmTitel(t *testing.T) {
 	}
 }
 
-// TestEigeneSignaturKommtMit: Altsoftware führt die Signatur am Exemplar. Der Titel bekommt die
+// TestEigeneSignaturKommtMit: die bisherige Bibliothekssoftware führt die Signatur am Exemplar. Der Titel bekommt die
 // häufigste (signaturJeTitel), ein Exemplar mit einer anderen trägt sie als eigene, die übrigen
 // folgen dem Titel. Eine überlange wird gekürzt, mit Vermerk im Protokoll.
 func TestEigeneSignaturKommtMit(t *testing.T) {
@@ -490,7 +490,7 @@ func TestWiederholterLaufWirdAbgelehnt(t *testing.T) {
 	if err == nil {
 		t.Fatal("nach einem Lauf muss der zweite abgelehnt werden")
 	}
-	if !strings.Contains(err.Error(), "früheren Altsoftware-Import") {
+	if !strings.Contains(err.Error(), "früheren Import aus der bisherigen Bibliothekssoftware") {
 		t.Errorf("die Meldung muss die Ursache benennen: %v", err)
 	}
 }
@@ -567,9 +567,9 @@ func TestEigentumsvermerkKommtMit(t *testing.T) {
 		return eigentum, vermerk, gilt
 	}
 	faelle := []struct{ id, eigentum, vermerk, gilt string }{
-		// Keine LMF-Signatur — die Faustregel sagte Schulträger, Altsoftware sagt Land.
+		// Keine LMF-Signatur — die Faustregel sagte Schulträger, die bisherige Bibliothekssoftware sagt Land.
 		{"E1", mitteltopf.Land, "Land Hessen", mitteltopf.Land},
-		// Ein Schulbuch, das Altsoftware dem Schulträger zuschreibt.
+		// Ein Schulbuch, das die bisherige Bibliothekssoftware dem Schulträger zuschreibt.
 		{"E2", mitteltopf.Schultraeger, "Musterkreis", mitteltopf.Schultraeger},
 		// Der Förderverein ist eine Spende, die eigene Liste der Bücher.
 		{"E3", mitteltopf.Spende, "Förderverein", mitteltopf.Spende},

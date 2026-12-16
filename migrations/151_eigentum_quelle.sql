@@ -1,19 +1,19 @@
 -- =============================================================================
 -- Migration 151: Woher das Eigentum am Exemplar kommt (docs/OFFEN.md 4.24, Stufe 3)
 -- =============================================================================
--- Die Exemplarkarte nennt das Eigentum mit seiner Herkunft: „laut Altsoftware" oder „von Hand
+-- Die Exemplarkarte nennt das Eigentum mit seiner Herkunft: „laut der bisherigen Bibliothekssoftware" oder „von Hand
 -- gesetzt" (sonst „aus der Bestellung" oder „Vorgabe"). Das Eigentum selbst steht seit
 -- Migration 150 in buecher_exemplare.eigentum; woher es kam, sagt diese Spalte.
 --
 -- Die zweite Bedingung koppelt beide Spalten: Wer eigentum schreibt, nennt die Quelle. Ein
--- künftiger dritter Schreiber läuft sonst nicht still als „laut Altsoftware" durch, sondern gegen
+-- künftiger dritter Schreiber läuft sonst nicht still als „laut der bisherigen Bibliothekssoftware" durch, sondern gegen
 -- die Datenbank.
 --
--- Bis hierher schrieb allein die Altsoftware-Übernahme eigentum (internal/altsoftware, Migration 150);
+-- Bis hierher schrieb allein die Übernahme aus der bisherigen Bibliothekssoftware eigentum (internal/altsoftware, Migration 150);
 -- vorhandene Werte bekommen deshalb die Quelle altsoftware.
 --
 -- Ohne Messung: Die Spalte eigentum entstand am 29.09.2026 mit Migration 150, und ihr einziger
--- Schreiber, die Altsoftware-Übernahme, läuft erst beim Umstieg (docs/OFFEN.md 7.2); die
+-- Schreiber, die Übernahme aus der bisherigen Bibliothekssoftware, läuft erst beim Umstieg (docs/OFFEN.md 7.2); die
 -- Generalprobe läuft in einer eigenen Wegwerf-Datenbank. Das UPDATE trifft deshalb 0 Zeilen und
 -- steht für den Fall, dass zwischen 150 und 151 doch eine Übernahme lief. Nachprüfbar mit
 -- SELECT count(*) FROM buecher_exemplare WHERE eigentum IS NOT NULL.

@@ -19,14 +19,14 @@ import (
 // greift nur, wenn es gesetzt ist — ohne es legt der spätere LUSD-Import dieselben
 // Schüler ein zweites Mal an.
 //
-// Die Anschrift steht auf Mahnung und Rechnung. Bis zum ersten LUSD-Import ist Altsoftware ihre einzige
-// Quelle, für Ehemalige bleibt sie es. Altsoftware führt Straße und Hausnummer in einem Feld; sie
+// Die Anschrift steht auf Mahnung und Rechnung. Bis zum ersten LUSD-Import ist die bisherige Bibliothekssoftware ihre einzige
+// Quelle, für Ehemalige bleibt sie es. Die bisherige Bibliothekssoftware führt Straße und Hausnummer in einem Feld; sie
 // kommen so in die Straße, wie aus dem Bericht All_Inklusiv der LUSD, der sie später ersetzt.
-// Das Kollegium führt keine (chk_leser_anschrift_nur_schueler); was Altsoftware davon führt, steht in den
+// Das Kollegium führt keine (chk_leser_anschrift_nur_schueler); was die bisherige Bibliothekssoftware davon führt, steht in den
 // Altdaten der Person (altdaten.go).
 //
 // Das Telefon hat jeder Leser. Für die E-Mail des Schülers führt das Programm die der Eltern; wem die
-// in Altsoftware gehört, steht dort nicht.
+// in der bisherigen Bibliothekssoftware gehört, steht dort nicht.
 //
 // ist_abgaenger fehlt mit Absicht: Ehemalig wird ein Leser nur über repository.SperreAbgaenger
 // (schreibeSchueler).
@@ -38,7 +38,7 @@ const sqlSchuelerEinfuegen = `
 	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
 	RETURNING id`
 
-// sperre sperrt einen Schüler, den Altsoftware sperrt, über die Tür der Akte
+// sperre sperrt einen Schüler, den die bisherige Bibliothekssoftware sperrt, über die Tür der Akte
 // (repository.SetzeSperreVonHand), im Savepoint der Person: Scheitert die Sperre, fehlt die
 // Person, statt ungesperrt anzukommen. Kollegen sperrt das Programm nicht (Tür der Akte).
 func (p *personenlauf) sperre(ctx context.Context, tx pgx.Tx, l Leser, neu Zielleser) error {
@@ -53,7 +53,7 @@ func (p *personenlauf) sperre(ctx context.Context, tx pgx.Tx, l Leser, neu Ziell
 
 func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser) (Zielleser, error) {
 	jahr, rueckfall := p.abgangsjahr(l)
-	// Das Kürzel der Altsoftware-Gruppe („Ab") ist keine Klasse.
+	// Das Kürzel der Gruppe aus der bisherigen Bibliothekssoftware („Ab") ist keine Klasse.
 	klasse := l.Klasse
 	if l.Art == ArtAbgegangen {
 		klasse = repository.KlasseEhemalige
@@ -65,7 +65,7 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 	}
 
 	// lusd_id trägt die Herkunft: Ohne eine wiedererkennbare Marke wäre nach dem Import nicht mehr
-	// feststellbar, welche Zeilen aus Altsoftware stammen — die Wiederholungssperre in PruefeZielbestand
+	// feststellbar, welche Zeilen aus der bisherigen Bibliothekssoftware stammen — die Wiederholungssperre in PruefeZielbestand
 	// hängt daran.
 	herkunft := "altsoftware:" + l.ID
 

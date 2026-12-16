@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/backupkrypto"
 	"bibliothek/internal/crypto"
-	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/routertest"
 	"bibliothek/internal/testdaten"
@@ -23,7 +23,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Die Türen der Übernahme aus Altsoftware über den ganzen Router: Der Probelauf schreibt nichts und
+// Die Türen der Übernahme aus der bisherigen Bibliothekssoftware über den ganzen Router: Der Probelauf schreibt nichts und
 // meldet, was ankäme; die Übernahme braucht ihn vorher, schreibt alles in einem Zug und läuft kein
 // zweites Mal.
 
@@ -238,7 +238,7 @@ func TestAltsoftwarePaket_UeberDieTuer(t *testing.T) {
 	}{
 		"ohne Passwort":               {paket, "", "true", http.StatusBadRequest, "Passwort des Pakets eingeben"},
 		"falsches Passwort":           {paket, "ein anderes", "true", http.StatusBadRequest, "Das Passwort passt nicht"},
-		"andere Datei":                {[]byte("PK eine Excel-Datei"), paketPasswort, "true", http.StatusBadRequest, "kein Paket aus Altsoftware"},
+		"andere Datei":                {[]byte("PK eine Excel-Datei"), paketPasswort, "true", http.StatusBadRequest, "kein Paket aus der bisherigen Bibliothekssoftware"},
 		"Paket einer anderen Fassung": {paketDerFassung(t, "1"), paketPasswort, "true", http.StatusBadRequest, "gehört zu einer anderen Version des Programms"},
 		"Übernahme ohne Probelauf":    {paket, paketPasswort, "false", http.StatusConflict, "zuerst den Probelauf"},
 		"Übernahme mit anderer Datei": {bauePaket(t, paketPasswort), paketPasswort, "false", http.StatusConflict, "zuerst den Probelauf"},

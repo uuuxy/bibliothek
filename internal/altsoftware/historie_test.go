@@ -43,7 +43,7 @@ func TestLeseHistorie(t *testing.T) {
 	}
 }
 
-// Altsoftware führt manche Ausleihe ein zweites Mal ohne Rückgabe: dasselbe Buch, derselbe Leser, derselbe Tag.
+// Die bisherige Bibliothekssoftware führt manche Ausleihe ein zweites Mal ohne Rückgabe: dasselbe Buch, derselbe Leser, derselbe Tag.
 // Die zweite Zeile ist keine Ausleihe, gleich ob die andere zurückgegeben ist, noch läuft oder vor ihr steht.
 // Zwei mit Rückgabe sind zwei: Das Buch kam am selben Tag zurück und ging noch einmal hinaus.
 func TestLeseHistorieOhneDoppelteZeilen(t *testing.T) {

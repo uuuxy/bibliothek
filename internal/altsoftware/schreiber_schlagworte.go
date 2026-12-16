@@ -13,7 +13,7 @@ import (
 
 // SchlagwortBericht ist die Bilanz der Schlagworte.
 type SchlagwortBericht struct {
-	QuellTitel       int // Titel mit mindestens einer Zuordnung in Altsoftware
+	QuellTitel       int // Titel mit mindestens einer Zuordnung in der bisherigen Bibliothekssoftware
 	QuellZuordnungen int // Zeilen in Schlag_zuord
 	OhneWort         int // Zuordnungen auf ein Wort, das es in der Tabelle Schlagworte nicht gibt
 	OhneTitel        int // Titel mit Schlagworten, die es im Export nicht gibt oder die der Bestand nicht übernahm
@@ -23,7 +23,7 @@ type SchlagwortBericht struct {
 	Titel            int // Titel mit geschriebenen Schlagworten
 	Zuordnungen      int // gemeldet: geschrieben, nach dem Zusammenlegen gleicher Wörter
 
-	// QuellVerweise zählt die Verweise in Altsoftware, Verweise die angelegten, VerweiseOffen die ohne Ziel
+	// QuellVerweise zählt die Verweise in der bisherigen Bibliothekssoftware, Verweise die angelegten, VerweiseOffen die ohne Ziel
 	// und die Wörter, die selbst Schlagwort sind (schreibeVerweise).
 	QuellVerweise, Verweise, VerweiseOffen int
 
@@ -39,7 +39,7 @@ type SchlagwortBericht struct {
 // schlagwortAuftrag sind die Wörter eines übernommenen Titels.
 type schlagwortAuftrag struct {
 	altsoftwareID, titelID string
-	woerter            []string
+	woerter                []string
 }
 
 // schreibeSchlagworte schreibt die Schlagworte der übernommenen Titel über den einen

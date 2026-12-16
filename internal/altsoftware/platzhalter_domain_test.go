@@ -9,7 +9,7 @@ import (
 // Die Platzhalter-Domäne steht an zwei Stellen — hier und in repository.
 //
 // Hier, weil die Übernahme die Ersatzadressen baut (schreiber_personen.go: die
-// Leserdatei aus Altsoftware führt keine Adressen, ein Konto braucht aber eine). Dort, weil
+// Leserdatei aus der bisherigen Bibliothekssoftware führt keine Adressen, ein Konto braucht aber eine). Dort, weil
 // das Zusammenführen sie wiedererkennen muss: Ein Konto unter dieser Domäne ist kein
 // Zugang, sondern Füllmaterial, und darf einem echten weichen.
 //

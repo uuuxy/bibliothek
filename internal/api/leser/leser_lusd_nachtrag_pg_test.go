@@ -122,9 +122,9 @@ func TestLUSDIDKontrolliertNachtragbar(t *testing.T) {
 		}
 	})
 
-	// Altsoftwares Herkunftsmarke ist keine LUSD-ID: Die richtige lässt sich nachtragen, und ein Formular,
+	// Die Herkunftsmarke der bisherigen Bibliothekssoftware ist keine LUSD-ID: Die richtige lässt sich nachtragen, und ein Formular,
 	// das kein Feld dafür gefüllt hat, lässt die Marke stehen. Ein Fenster mit altem Stand schickt sie mit.
-	t.Run("Herkunftsmarke aus Altsoftware", func(t *testing.T) {
+	t.Run("Herkunftsmarke aus der bisherigen Bibliothekssoftware", func(t *testing.T) {
 		marke := "altsoftware:4711"
 		id := neueID("W-6", &marke)
 		vorher := auditZaehler()

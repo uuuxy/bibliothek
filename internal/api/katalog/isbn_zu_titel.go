@@ -96,7 +96,7 @@ type isbnZuTitelAntwort struct {
 	Verlag   string `json:"verlag,omitempty"`
 	CoverURL string `json:"cover_url,omitempty"`
 	// Signatur ist bei exists=true die vorhandene Regalsignatur, unverändert übernommen, und bei
-	// exists=false leer: Die Signaturen der Schülerbücherei sind die Altsoftware-Codes am Regal („Sk",
+	// exists=false leer: Die Signaturen der Schülerbücherei sind die Codes aus der bisherigen Bibliothekssoftware am Regal („Sk",
 	// „JF", „MANGA"), und die kennt nur der Bestand; eine Kategorie der DNB wie „BIB Jugendbuch"
 	// steht in keinem Regal. Eingetragen wird sie im Bestellkorb, mit der Vorschlagsliste aus dem
 	// Bestand (GET /api/signaturen, PUT /api/buecher/titel/{id}/signatur).

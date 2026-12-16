@@ -2,24 +2,24 @@
 
 ---
 
-## 0. Reihenfolge beim Umstieg: Altsoftware, dann LUSD — und nie umgekehrt
+## 0. Reihenfolge beim Umstieg: die bisherige Bibliothekssoftware, dann LUSD — und nie umgekehrt
 
 Die Importe hängen aneinander; die Reihenfolge steht sonst nur im Code:
 
-1. **Altsoftware-Bestand** (Abschnitt 1) — Titel und Exemplare mit Barcodes.
-2. **Altsoftware-Personen und -Ausleihen im selben Lauf** (`-personen -ausleihen`, Abschnitt 1).
+1. **Bestand aus der bisherigen Bibliothekssoftware** (Abschnitt 1) — Titel und Exemplare mit Barcodes.
+2. **Personen aus der bisherigen Bibliothekssoftware und -Ausleihen im selben Lauf** (`-personen -ausleihen`, Abschnitt 1).
    Die Ausleihen finden ihre Entleiher nur über eine Zuordnung im Speicher des laufenden
    Prozesses; ein späterer Ausleihlauf meldet alle als „ohne Entleiher". Das Paket (Abschnitt 1a),
    im Programm eingespielt, erledigt Bestand, Personen und Ausleihen in einem Lauf
    ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 3. **LUSD-Import** (All_Inklusiv-Bericht, der einzige Export mit Schüleradresse). Er erkennt
-   Altsoftware-Schüler an Name + Geburtsdatum und übernimmt sie samt Klasse und Anschrift, statt
+   Schüler aus der bisherigen Bibliothekssoftware an Name + Geburtsdatum und übernimmt sie samt Klasse und Anschrift, statt
    sie doppelt anzulegen. Die Datei muss alle Klassen enthalten: Wer darin fehlt, wird
-   Ehemaliger ([LUSD.md](LUSD.md) §2). Der Altsoftware-Personenlauf kann das NICHT: nach einem LUSD-Import
+   Ehemaliger ([LUSD.md](LUSD.md) §2). Der Personenlauf aus der bisherigen Bibliothekssoftware kann das NICHT: nach einem LUSD-Import
    legt er jeden Schüler ein zweites Mal an — seine Wiederholungssperre zählt nur
-   Altsoftware-Zeilen.
+   Zeilen aus der bisherigen Bibliothekssoftware.
 
-Das Geburtsdatum ist die Brücke: Fehlt es in Altsoftware, ordnet der LUSD-Import allein über den Namen
+Das Geburtsdatum ist die Brücke: Fehlt es in der bisherigen Bibliothekssoftware, ordnet der LUSD-Import allein über den Namen
 zu, und bei zweien gleichen Namens gar nicht.
 
 ## 1. ALTSOFTWARE-Altbestand (`cmd/altsoftware-altbestand`)
@@ -57,7 +57,7 @@ Buchetikett liest — eine **EAN-13**, nicht die daneben gedruckte Exemplarnumme
 ```
 
 Belegt an gescannten Büchern und an jedem Exemplar einer Sicherung; die Nummern hier sind
-erfunden. Altsoftwares Spalte `Barcode` ist dieselbe EAN-13, gesetzt für eine EAN-13-Schrift
+erfunden. Die Spalte `Barcode` der bisherigen Bibliothekssoftware ist dieselbe EAN-13, gesetzt für eine EAN-13-Schrift
 (`7 *qjpöpö#-yxccv*` ergibt `7170000012334`). Die Übernahme nimmt deshalb diese Zeichenkette als Etikett (`altsoftware.etikettZiffern`)
 und rechnet aus Exemplar- und Bibliotheksnummer (`altsoftware.EtikettBarcode`) nur, wenn sie
 fehlt. Weichen beide ab (etwa Bibliotheksnummer 0 in der Spalte), gilt das Etikett, mit Vermerk im
@@ -81,15 +81,15 @@ Datenbank; die Interessenkreise stehen dort als eigene Zeile. **Fach:** Nennt di
 kommt es aus den Schlagworten, wenn sie genau ein Fach nennen; der Bericht zählt beide Herkünfte
 unter „Bestand".
 **Eigentum:** Der Bericht nennt unter „Bestand", wie viele Exemplare ihr Eigentum aus dem
-Altsoftware-Vermerk bekommen (Land, Schulträger, Spende), wie viele einen bekannten Vermerk ohne
+Vermerk aus der bisherigen Bibliothekssoftware bekommen (Land, Schulträger, Spende), wie viele einen bekannten Vermerk ohne
 Zuordnung tragen und wie viele einen unbekannten. Die letzten stehen einzeln im Protokoll, mit
-Exemplarnummer und ohne Wortlaut; nachsehen in Altsoftware
-([altsoftware_schema_befund.md](altsoftware_schema_befund.md), Abschnitt `Exemplar`). Vermerke, die nur
+Exemplarnummer und ohne Wortlaut; nachsehen in der bisherigen Bibliothekssoftware
+(Tabelle `Exemplar`). Vermerke, die nur
 eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt `altsoftware-paket` mit
 `-vermerk 'Vermerk=Topf'` (mehrfach; Topf `land`, `schultraeger`, `spende` oder leer für bekannt
 ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es ist. Ein Exemplar
 ohne Vermerk wird zur Spende, wenn seine Erwerbungsart eine ist: `altsoftware-paket -spende 901` (mehrfach)
-nennt die Nummern aus Altsoftwares Tabelle `sonderwerte`. Der Bericht zählt diese Spenden für sich.
+nennt die Nummern aus der Tabelle `sonderwerte` der bisherigen Bibliothekssoftware. Der Bericht zählt diese Spenden für sich.
 **Hinweise:** Rückgabehinweis, Ausleihtext und Bemerkung eines Exemplars und der Rückgabehinweis seines
 Titels kommen in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt sie unter „Zustand“, die Theke
 nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit `view_books`; der
@@ -100,7 +100,7 @@ die übrigen Spalten, für die das Programm kein Feld hat, stehen nach der Über
 Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `altsoftware_…`,
 `internal/altsoftware/titelangaben.go`). Die Oberfläche zeigt sie nicht. Reihe und Sprache sind am Titel
 Nummern; als Wort kommen sie mit, wenn die Mappe die Tabellen `Reihe` und `Sprache` trägt.
-**Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt Altsoftwares drei Info-Feldern, das
+**Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt drei Info-Feldern der bisherigen Bibliothekssoftware, das
 Telefon ebenso, beim Kollegium dazu das Geburtsdatum. Die E-Mail eines Schülers kommt als die seiner
 Eltern, die einer Lehrkraft als Adresse ihres Kontos; was kein Feld findet (Praktikum, eine schon vergebene
 Adresse, keine Adresse), bleibt in den Altdaten. Ebenso, was an einem Konto, das schon bestand, anders steht
@@ -108,12 +108,12 @@ Adresse, keine Adresse), bleibt in den Altdaten. Ebenso, was an einem Konto, das
 an der geschriebenen Zeile, was fehlt (`altsoftware.ladeStand`). Das Abgangsjahr rechnet dieselbe
 Regel wie Handanlage und LUSD-Import (`repository.AbgaengerJahrAm`). Telefon und E-Mail der Schüler darf die Schule nur mit Einwilligung führen (SchDSV, Anlage 1,
 1.5 und 1.15).
-**Kürzel und Konten:** Altsoftware hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
+**Kürzel und Konten:** die bisherige Bibliothekssoftware hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
 Lesers, sonst im zweiten Titel. Es wird die LDAP-Kennung ihres Kontos, und sie kann sich bei „Mein
 Portal“ anmelden. Bei U-plus nicht: Es meldet sich mit der Schul-E-Mail am Mailserver an
-(`leserart.HatLDAPKennung`). Ein Kürzel, das Altsoftware bei zwei Personen führt oder das schon zu einem
-anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Altsoftware führt auch Kürzel von
-Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in Altsoftware ohne Kürzel
+(`leserart.HatLDAPKennung`). Ein Kürzel, das die bisherige Bibliothekssoftware bei zwei Personen führt oder das schon zu einem
+anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Die bisherige Bibliothekssoftware führt auch Kürzel von
+Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in der bisherigen Bibliothekssoftware ohne Kürzel
 steht, meldet sich sonst am Konto des Vorgängers an. Die Konten deshalb vor der ersten Anmeldung unter
 Benutzer & Rechte durchsehen. Wer am Server schon ein Konto hat (erkannt am Kürzel mit demselben
 Nachnamen, sonst an der E-Mail, sonst am Namen), bekommt Ausweis und Ausleihen an dessen Leserzeile;
@@ -121,11 +121,11 @@ Rolle, Anmeldung, Adresse und ein Foto, das dort schon steht, bleiben (`internal
 `fotos.go`). Passen zwei Konten gleich gut, steht
 die Person für sich, mit Warnung im Protokoll; zusammengeführt wird in der Akte.
 **Frühere Ausleihen:** Aus `ExemplarHistorie` kommt jede zurückgegebene Ausleihe mit Buch, Leser,
-Ausgabe und Rückgabe. Altsoftware führt manche ein zweites Mal ohne Rückgabe (dasselbe Buch, derselbe Leser,
+Ausgabe und Rückgabe. Die bisherige Bibliothekssoftware führt manche ein zweites Mal ohne Rückgabe (dasselbe Buch, derselbe Leser,
 derselbe Tag, auch zu einer noch laufenden); diese Zeile ist keine eigene Ausleihe und steht nur in den
 Altdaten. Jede andere ohne Rückgabe endet mit der nächsten Ausgabe desselben Buchs. Eine Frist führt
-Altsoftware dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
-Leser es in Altsoftware nicht mehr gibt, der kommt ohne Person. Die Historie beginnt spät; was davor war,
+die bisherige Bibliothekssoftware dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
+Leser es in der bisherigen Bibliothekssoftware nicht mehr gibt, der kommt ohne Person. Die Historie beginnt spät; was davor war,
 steht nur am Exemplar (`LetztVerlVon`, `LetztVerlBis`). Diese letzte Ausleihe kommt ohne Person mit, wo
 keine andere desselben Buchs so jung ist, sonst gälte das Buch als nie ausgeliehen. Danach gelten die Löschfristen des Programms
 (Einstellungen → Datenschutz & Sitzung): In der ersten Nacht trennt der Lauf der Lesehistorie, was älter
@@ -137,7 +137,7 @@ aber in keinem Zugangsbuch.
 **Bestellungen:** Aus `BestellungenMetaData` kommt jede Bestellung mit Bestelldatum in die
 Bestellhistorie (`herkunft = 'altsoftware'`), ihre Exemplare hängen an ihr. Der Einzelpreis ist der nach
 Rabatt, wie er in der Summe und am Exemplar steht; das Dokument nennt den Ladenpreis und die Prozente. Auf
-einen Titel zeigt eine Position nur über ein Exemplar derselben Bestellung, denn Altsoftware vergibt die Nummer
+einen Titel zeigt eine Position nur über ein Exemplar derselben Bestellung, denn die bisherige Bibliothekssoftware vergibt die Nummer
 eines ausgesonderten Buchs neu. Bei einer großen Bestellung schneidet die Mappe das Dokument ab
 (32.767 Zeichen); die fehlenden Exemplare füllen die Zeile ihres Titels, der Rest bekommt eigene. Sie warten
 auf keine Bestätigung, und eine Mail geht nicht hinaus. Was keine Bestellung hat, behält seinen Lieferanten am Exemplar; das
@@ -146,11 +146,11 @@ Zugangsbuch nennt ihn.
 (`internal/altsoftware/altdaten.go`): was an einer Person hängt, in `leser.altdaten` (Auskunft, Anonymisierung
 und Zusammenführen kennen die Spalte), alles andere als CSV in Teilen in die Tabelle `altdaten`. Dort
 steht kein Leser: Wer was ausgeliehen hat, steht an der Ausleihe, die Hinweise stehen am Exemplar, und wer
-in Altsoftware gearbeitet hat, kommt nicht mit. Nur die Bestelldokumente nennen Adresse und Nachricht dessen,
+in der bisherigen Bibliothekssoftware gearbeitet hat, kommt nicht mit. Nur die Bestelldokumente nennen Adresse und Nachricht dessen,
 der bestellt hat, und ein Freitext an einem ausgesonderten Buch kann einen Namen tragen. Die Oberfläche zeigt die Altdaten nicht; gelesen werden sie in der Datenbank
 (`SELECT inhalt FROM altdaten WHERE tabelle = 'Statistik' ORDER BY teil`).
 **Standorte:** Jedes Exemplar kommt mit seinem
-Standort an (`buecher_exemplare.standort`). Altsoftware führt ihn an zwei Stellen: am Exemplar
+Standort an (`buecher_exemplare.standort`). Die bisherige Bibliothekssoftware führt ihn an zwei Stellen: am Exemplar
 (`Sonderstandort`, etwa „Videoschrank") und am Titel, wo die Bibliothek ihn als dritten
 Verfasser eingetragen hat (etwa „Bibliothek Klassensatz Regal 11", „LMF", „Schulseelsorge").
 Der Vermerk am Titel gilt für jedes Exemplar des Titels ohne eigenen Sonderstandort und steht
@@ -163,7 +163,7 @@ ist jeder Eintrag der dritten Verfasserstelle ohne Komma; darunter fällt auch e
 der Form „Vorname Nachname". Die Liste deshalb vor dem Lauf lesen und, was kein Standort ist, beim
 Bauen des Pakets ausnehmen (`altsoftware-paket -kein-standort "Hörbuch"`, mehrfach möglich). Ein
 ausgenommener Vermerk bleibt Verfasser, ein ausgenommener Sonderstandort kommt nicht mit. Die
-Listen können Namen tragen: Altsoftware schreibt beim Rundlauf einer Zeitschrift Nummer und Namen des
+Listen können Namen tragen: die bisherige Bibliothekssoftware schreibt beim Rundlauf einer Zeitschrift Nummer und Namen des
 letzten Lesers in den Sonderstandort. Die Generalprobe (Abschnitt 1b) zeigt deshalb nur die Zahlen.
 
 `-barcodes neu` vergibt stattdessen frische `B-XXXXX` aus `barcode_seq` — derselben
@@ -178,16 +178,16 @@ stehen im Druck-Center unter „Fehlende Etiketten", mit `-barcodes neu` alle. B
 Etikett klebt, liefert ein Buch mit doppeltem Etikett am Scanner die Nummer des Exemplars,
 das die Nummer behalten hat.
 
-Trägt Altsoftwares Tabelle `FremdBarcode` für ein Exemplar ein Ersatzetikett, gewinnt das
+Trägt die Tabelle `FremdBarcode` der bisherigen Bibliothekssoftware für ein Exemplar ein Ersatzetikett, gewinnt das
 gegen die EAN-13 des Etiketts, auch wenn sich diese aus fehlender oder unlesbarer
 Exemplarnummer gar nicht bilden ließe. Dasselbe gilt für Schülerausweise: `fremdlesernummer.csv`
 ordnet einem Leser (`Leser` = Buchungsnummer) seine Kartennummer zu (`FremdNummer`). Die Karten
-der Schule tragen Altsoftwares verschlüsselten Leserbarcode (`B` und elf Ziffern); Altsoftware speichert
+der Schule tragen den verschlüsselten Leserbarcode der bisherigen Bibliothekssoftware (`B` und elf Ziffern); die bisherige Bibliothekssoftware speichert
 ihn nicht, sondern rechnet ihn beim Druck, und die Tabelle `FremdLeserNummer` ist dort leer. Die
 Liste kommt deshalb aus dem Etikettendruck „Barcode – Leser“ aller Leser.
-Beide Dateien sind optional; fehlen sie, rechnet der Import mit den Altsoftware-Nummern.
+Beide Dateien sind optional; fehlen sie, rechnet der Import mit den Nummern aus der bisherigen Bibliothekssoftware.
 
-**Zustand der Exemplare:** Altsoftwares `Status` (Tabelle `Stati`, feste Nummern) entscheidet, wie ein
+**Zustand der Exemplare:** Der `Status` der bisherigen Bibliothekssoftware (Tabelle `Stati`, feste Nummern) entscheidet, wie ein
 Exemplar ankommt (`internal/altsoftware/exemplarstatus.go`). „Bestellt“ und „noch nicht erschienen“
 stehen im Wareneingang, ohne Etikett und ohne Zugang, bis sie dort eingebucht werden.
 „Präsenzbestand“, „Reparatur“, „in Bearbeitung“, „nicht auffindbar“ und „bedingter Präsenzbestand“
@@ -216,10 +216,10 @@ Weg ist eine neu angelegte Datenbank (entschieden am 28.09.2026, [DEPLOYMENT.md]
 Abschnitt 9); sie verliert auch Konten und Einstellungen.
 
 **Ersatznummern nach dem Leeren:** Wer keine verwendbare Ausweisnummer mitbringt, bekommt
-`A-<Altsoftware-Kennung>`. Das Leeren löscht die Zeile der Person, und eine gelöschte A-Nummer
+`A-<Kennung aus der bisherigen Bibliothekssoftware>`. Das Leeren löscht die Zeile der Person, und eine gelöschte A-Nummer
 vergibt das Programm nicht noch einmal (Migration 146) — der zweite Lauf gibt diesen Personen
-`A-<Altsoftware-Kennung>-2`. Karten, die nach dem ersten Lauf gedruckt wurden, gelten dann nicht
-mehr. Nummern aus Altsoftware selbst (Lesernummer, Leserbarcode der Karte) betrifft das nicht:
+`A-<Kennung aus der bisherigen Bibliothekssoftware>-2`. Karten, die nach dem ersten Lauf gedruckt wurden, gelten dann nicht
+mehr. Nummern aus der bisherigen Bibliothekssoftware selbst (Lesernummer, Leserbarcode der Karte) betrifft das nicht:
 Sie sind keine A-Nummern.
 
 **Lehrkräfte** werden mit `aktiv = true` angelegt — die Ausweis-Abfrage der Omnibox
@@ -238,15 +238,15 @@ Handanlage (Kalenderjahr + 5) und eine Warnung. Eine Lesergruppe, die keiner Art
 ist (etwa „Undefinierte Untergruppe"), **hält
 den Lauf mit `-personen` an, bevor er etwas schreibt** — der Trockenlauf mit denselben
 Schaltern endet dann ebenfalls mit 1 und nennt Gruppe, Personen- und Ausleihzahl. Zuordnen in
-Altsoftware selbst (die Personen in ihre Gruppe setzen und neu ausgeben), beim Bauen des Pakets mit
-`altsoftware-paket -gruppe 'Untergruppe=Art'` (mehrfach, Art wie in Altsoftware: Schüler, Abgegangen,
+der bisherigen Bibliothekssoftware selbst (die Personen in ihre Gruppe setzen und neu ausgeben), beim Bauen des Pakets mit
+`altsoftware-paket -gruppe 'Untergruppe=Art'` (mehrfach, Art wie in der bisherigen Bibliothekssoftware: Schüler, Abgegangen,
 Lehrer …) oder, für eine neue Gruppenbezeichnung, in `artAusUntergruppe`
 (`internal/altsoftware/leser.go`).
 
 **Alles, was sich übernehmen lässt, kommt mit** (entschieden am 28.11.2026): Leser einer Gruppe ohne
 Art kommen mit `-gruppe` als Schüler an, nicht als „Abgegangen“. Aktiv sind sie wie alle Schüler
-aus Altsoftware bis zum LUSD-Import: Wer in dessen Datei fehlt, wird Ehemaliger (`sammleAbgaenger`,
-`internal/lusd/klassifizierung.go`), und mit dem Abgang beginnt die Karenz. Wen Altsoftware selbst als
+aus der bisherigen Bibliothekssoftware bis zum LUSD-Import: Wer in dessen Datei fehlt, wird Ehemaliger (`sammleAbgaenger`,
+`internal/lusd/klassifizierung.go`), und mit dem Abgang beginnt die Karenz. Wen die bisherige Bibliothekssoftware selbst als
 abgegangen führt, der kommt gleich als Ehemaliger an wie nach einem Abgang im LUSD-Abgleich
 (gesperrt, an der Theke nur Rückgabe, Klasse `ABG`). Auch die Standorte kommen alle mit.
 
@@ -259,9 +259,9 @@ Namen: Jahrgang und Zweig („13T8“), „ET…“ (Einführungsphase) und „I
 Schüler. Ein Leser ohne Vor- und Nachnamen und ohne Ausleihe kommt nicht mit; der Bericht zählt
 ihn.
 
-**Sperren:** Ein Schüler, den Altsoftware sperrt (Sperrdatum `GesperrtAm`), kommt gesperrt an, über
-die Tür der Akte, mit dem Grund „In Altsoftware gesperrt am TT.MM.JJJJ: Begründung“. Eine
-Begründung ohne Sperrdatum sperrt nicht: Altsoftwares Kennzeichen der Sperre (`Leser.Flags`, vierte
+**Sperren:** Ein Schüler, den die bisherige Bibliothekssoftware sperrt (Sperrdatum `GesperrtAm`), kommt gesperrt an, über
+die Tür der Akte, mit dem Grund „In der bisherigen Bibliothekssoftware gesperrt am TT.MM.JJJJ: Begründung“. Eine
+Begründung ohne Sperrdatum sperrt nicht: Das Sperrkennzeichen der bisherigen Bibliothekssoftware (`Leser.Flags`, vierte
 Stelle) steht nur an Lesern mit Datum. Kollegen sperrt das Programm nicht; ihre Sperre steht als
 Warnung im Protokoll.
 
@@ -275,7 +275,7 @@ Alarm-Mail meldet einen abgebrochenen oder unvollständigen Lauf, Warnungen mit 
 
 ### 1a. Das Paket: Excel, Etikettendruck und Fotos in einer Datei (`cmd/altsoftware-paket`)
 
-Die Schule führt Altsoftware mit SQL Server. Excel holt die Tabellen mit „Daten abrufen“ aus der
+Die Schule führt die bisherige Bibliothekssoftware mit SQL Server. Excel holt die Tabellen mit „Daten abrufen“ aus der
 Datenbank ins Datenmodell der Mappe (Power Pivot, die Blätter bleiben leer). `cmd/altsoftware-paket`
 liest dieses Datenmodell selbst (`internal/altsoftwareexcel`), dazu den Etikettendruck „Barcode – Leser“
 aller Leser (PDF) und den gepackten Fotoordner, und baut daraus eine verschlüsselte Datei:
@@ -300,7 +300,7 @@ go run ./cmd/altsoftware-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos 
   zur Schule als die Datei.
 - **Ausweise:** Der Befehl hält an, wenn sich ein Etikett nicht eindeutig einem Strichcode zuordnen
   lässt, wenn zwei Leser denselben bekämen (der eigene war unlesbar, der nächste darüber gehört einem
-  anderen Kind) oder wenn `FremdLeserNummer` in Altsoftware schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
+  anderen Kind) oder wenn `FremdLeserNummer` in der bisherigen Bibliothekssoftware schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
   ohne Fotos.
 - **Prüfung:** Vor dem Schreiben öffnet er das Paket wieder und liest es wie die Übernahme;
   Lesergruppen ohne Art halten ihn an; unbekannte Eigentumsvermerke, Spenden, Hinweise, frühere
@@ -310,7 +310,7 @@ go run ./cmd/altsoftware-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos 
   Schülerdaten: nie ins Repository (`scripts/git-hooks/keine-daten.sh`), und wie lange sie bleiben,
   legt das Löschkonzept der Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
 
-**Einspielen** im Programm unter Einstellungen → Datenverwaltung → Übernahme aus Altsoftware
+**Einspielen** im Programm unter Einstellungen → Datenverwaltung → Übernahme aus der bisherigen Bibliothekssoftware
 ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 
 ### 1b. Generalprobe mit einem Paket (`scripts/generalprobe/`)
@@ -336,12 +336,12 @@ Was die Probe tut, in dieser Reihenfolge:
    Zahlen wie die Übernahme, ein zweiter Versuch wird abgewiesen.
 5. **Vergleich mit dem Paket:** jeder Titel, jedes Exemplar, jeder Leser, jede Ausleihe und jedes
    Foto ist angekommen; jede frühere Ausleihe, jedes ausgesonderte Buch und jede Bestellung steht da wie
-   in Altsoftware, und zu jeder Tabelle jede Zeile und jede Spalte (`probe_alles.py`); kein Titel mit einem Nichtsortierzeichen, kein Titel
-   mit Leerraum in Folge, die Auflage an jedem Titel wie in Altsoftware; das Protokoll nach Grund
+   in der bisherigen Bibliothekssoftware, und zu jeder Tabelle jede Zeile und jede Spalte (`probe_alles.py`); kein Titel mit einem Nichtsortierzeichen, kein Titel
+   mit Leerraum in Folge, die Auflage an jedem Titel wie in der bisherigen Bibliothekssoftware; das Protokoll nach Grund
    gezählt, ohne Werte.
 6. **Theke,** über das interne Netz so angesprochen wie von der Oberfläche: Etikettenwerte je
-   Stellenzahl der Exemplarnummer (aus Altsoftwares Spalte `Barcode`, unabhängig vom Code der
-   Übernahme gelesen), Ausweis, Ausleihe und Rückgabe, Rückgabe eines in Altsoftware verliehenen
+   Stellenzahl der Exemplarnummer (aus der Spalte `Barcode` der bisherigen Bibliothekssoftware, unabhängig vom Code der
+   Übernahme gelesen), Ausweis, Ausleihe und Rückgabe, Rückgabe eines in der bisherigen Bibliothekssoftware verliehenen
    Buchs, Buchliste für die Theke ohne Netz, Etikett-Nachdruck, Mahnwesen mit den Mahnbriefen
    aller Klassen (über „Mahnbriefe drucken", das die Mahnung dabei zählt), Leserdatei, Katalog und
    jedes Foto über die Nummer der Karte. Ausleihe und Rückgaben werden an der Datenbank belegt.
@@ -370,7 +370,7 @@ Mit `--behalten` liegen die Tabellen des Pakets im Arbeitsverzeichnis, und
 prüft sie.
 
 **Ergebnis am 28.11.2026** mit einem Paket aus einer Excel-Mappe: jede Prüfung bestanden. Was nicht
-ankam, sind Widersprüche in Altsoftware: Exemplare ohne Titel und doppelt verliehene.
+ankam, sind Widersprüche in der bisherigen Bibliothekssoftware: Exemplare ohne Titel und doppelt verliehene.
 
 ---
 
@@ -565,8 +565,8 @@ desselben Projekts, und ein neues meldet OK, ohne etwas geprüft zu haben.
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `seed_demo.sql`                   | Realistischer Demo-Datensatz für Pilot und Schulung.                                                                                                                                                                                                                                                                                                                  | Nur auf Test-/Demo-Datenbanken.                                                                                                                                                                                                                                                               |
 | `entferne_demo_daten.sql`         | Entfernt den Datensatz aus `seed_demo.sql` von einem benutzten System: Schüler `DEMO-S-*`, Exemplare `DEMO-B-*` samt Ausleihen, Schäden, Bescheiden, Inventur-Verlusten und Protokollzeilen. Die Vorschau listet jede Verflechtung mit echten Daten einzeln (echtes Exemplar an Demo-Schüler verliehen, echter Schüler mit Demo-Exemplar in der Historie, Abholfach). | **Löscht Daten.** Vorher Backup. Ohne Schalter nur Vorschau (endet mit `ROLLBACK`); zum Löschen `-v ausfuehren=ja` (endet mit `COMMIT`). Den Block am Anfang von `seed_demo.sql` dafür nicht nehmen: Er bricht an Schäden ab und lässt Bescheide und Verluste ohne Bezug stehen.              |
-| `bestand_leeren.sql`              | Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt Konten samt Ausweis, Rechte, Einstellungen, Mail, Lieferanten, Bestellungen, Geräte, Klassen und LMF-Pläne stehen; danach läuft die Übernahme aus Altsoftware. Es hält an, wenn Schadensfälle oder Bescheide da sind oder eine Tabelle, die es nicht kennt. Test: `internal/altsoftware/bestand_leeren_pg_test.go`.| **Löscht Daten.** Vorher Sicherung; ohne `-v ausfuehren=ja` nur Vorschau.                                                                                                                                                                                                                     |
-| `signatur_report.sql`             | Report zur Signatur-Harmonisierung nach Altsoftware-Import (Migration 038).                                                                                                                                                                                                                                                                                               | Nur lesend.                                                                                                                                                                                                                                                                                   |
+| `bestand_leeren.sql`              | Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt Konten samt Ausweis, Rechte, Einstellungen, Mail, Lieferanten, Bestellungen, Geräte, Klassen und LMF-Pläne stehen; danach läuft die Übernahme aus der bisherigen Bibliothekssoftware. Es hält an, wenn Schadensfälle oder Bescheide da sind oder eine Tabelle, die es nicht kennt. Test: `internal/altsoftware/bestand_leeren_pg_test.go`.| **Löscht Daten.** Vorher Sicherung; ohne `-v ausfuehren=ja` nur Vorschau.                                                                                                                                                                                                                     |
+| `signatur_report.sql`             | Report zur Signatur-Harmonisierung nach Import aus der bisherigen Bibliothekssoftware (Migration 038).                                                                                                                                                                                                                                                                                               | Nur lesend.                                                                                                                                                                                                                                                                                   |
 | `e2e_altlasten.sql`               | Entfernt den Bestands-Bodensatz der E2E-Suite (Titel, die mit `E2E ` oder `E2E-` beginnen, deren Exemplare und Ausleihen). Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja`.                                                                                                                                                                                                   | **Löscht Daten.** Vorher Backup. Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja` an den psql-Aufruf hängen. Die letzte Ausgabezeile sagt, was passiert ist.                                                                                                                        |
 
 **Warum der Bestand von Hand aufgeräumt wird, Lieferanten aber automatisch:** Der globale

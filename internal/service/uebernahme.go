@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"bibliothek/internal/db"
 	"bibliothek/internal/altsoftware"
+	"bibliothek/internal/db"
 	"bibliothek/internal/pkg/safego"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -37,7 +37,7 @@ const uebernahmeFrist = 30 * time.Minute
 // uebernahmeAktion ist der Eintrag im Protokoll der Verwaltung.
 const uebernahmeAktion = "ALTSOFTWARE_IMPORT"
 
-// UebernahmeDienst spielt ein Paket aus Altsoftware ein. Der Lauf arbeitet im Hintergrund, und die
+// UebernahmeDienst spielt ein Paket aus der bisherigen Bibliothekssoftware ein. Der Lauf arbeitet im Hintergrund, und die
 // Oberfläche fragt nach seinem Stand: Eine Anfrage, die Minuten dauert, bricht ein Proxy vor dem
 // Server ab, und der Lauf endete mit ihr.
 type UebernahmeDienst struct {
@@ -218,9 +218,9 @@ func (d *UebernahmeDienst) fuehreAus(ctx context.Context, auftrag UebernahmeAuft
 	ergebnis := &UebernahmeErgebnis{Probelauf: auftrag.Probelauf, Beendet: schulzeit.Jetzt(),
 		Paket: paket.Angaben, Bericht: bericht, Angehalten: err, Protokoll: protokoll.String()}
 	if err != nil {
-		slog.Error("Altsoftware-Übernahme hielt an, es ist nichts geschrieben", "fehler", err)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware hielt an, es ist nichts geschrieben", "fehler", err)
 	} else if bericht.Abbruch != nil {
-		slog.Error("Altsoftware-Übernahme abgebrochen, es ist nichts geschrieben", "fehler", bericht.Abbruch)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware abgebrochen, es ist nichts geschrieben", "fehler", bericht.Abbruch)
 	}
 	if err == nil && !auftrag.Probelauf {
 		d.halteFest(context.WithoutCancel(ctx), auftrag, ergebnis)
@@ -241,7 +241,7 @@ func (d *UebernahmeDienst) fuehreAus(ctx context.Context, auftrag UebernahmeAuft
 func (d *UebernahmeDienst) halteFest(ctx context.Context, auftrag UebernahmeAuftrag, ergebnis *UebernahmeErgebnis) {
 	b := ergebnis.Bericht
 	if err := altsoftware.SchreibeErgebnis(ctx, d.pool, altsoftware.ErgebnisAus(b, ergebnis.Beendet, "")); err != nil {
-		slog.Error("Altsoftware-Übernahme: Ergebnis für die Selbstprüfung nicht abgelegt", "fehler", err)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware: Ergebnis für die Selbstprüfung nicht abgelegt", "fehler", err)
 	}
 	details, err := json.Marshal(map[string]any{
 		"type": "paket", "abgebrochen": b.Abbruch != nil, "titel": b.Bestand.Titel, "exemplare": b.Bestand.Exemplare,
@@ -249,10 +249,10 @@ func (d *UebernahmeDienst) halteFest(ctx context.Context, auftrag UebernahmeAuft
 		"ausleihen": b.Ausleihen.Geschrieben, "warnungen": b.Warnungen, "fehler": b.Fehler,
 	})
 	if err != nil {
-		slog.Error("Altsoftware-Übernahme: Eintrag im Protokoll nicht geschrieben", "fehler", err)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware: Eintrag im Protokoll nicht geschrieben", "fehler", err)
 		return
 	}
 	if err := repository.SchreibeAdminProtokoll(ctx, d.pool, auftrag.KontoID, uebernahmeAktion, string(details)); err != nil {
-		slog.Error("Altsoftware-Übernahme: Eintrag im Protokoll nicht geschrieben", "fehler", err)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware: Eintrag im Protokoll nicht geschrieben", "fehler", err)
 	}
 }

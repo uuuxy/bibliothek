@@ -117,7 +117,7 @@ describe('BuchEingabefelder: Schlagworte aus der DNB', () => {
 	});
 });
 
-// Der Altsoftware-Import bringt Medientypen wie „Hörbuch". Der vorhandene Wert steht deshalb in der
+// Der Import aus der bisherigen Bibliothekssoftware bringt Medientypen wie „Hörbuch". Der vorhandene Wert steht deshalb in der
 // Liste, sonst sähe er aus wie nicht gesetzt; ein bekannter Wert steht darin nur einmal.
 describe('BuchEingabefelder: Medientyp', () => {
 	/** @param {string} medientyp */
@@ -131,7 +131,7 @@ describe('BuchEingabefelder: Medientyp', () => {
 		expect(await optionen('Hörbuch')).toContain('Hörbuch');
 	});
 
-	it('bietet Spiel und Zeitschrift an, so geschrieben wie im Altsoftware-Import', async () => {
+	it('bietet Spiel und Zeitschrift an, so geschrieben wie im Import aus der bisherigen Bibliothekssoftware', async () => {
 		expect(await optionen('')).toEqual(['Buch', 'CD', 'DVD', 'Spiel', 'Zeitschrift']);
 	});
 

@@ -300,7 +300,7 @@ describe('etikettenStore: Titelsuche, späte Antwort', () => {
 });
 
 // Über der Liste steht ein Kästchen für alle und ein Feld für die Nummer. Die Nummern stammen
-// aus den gemeinsamen Prüffällen: 76887 ist ein Altsoftware-Exemplar, dessen Etikett den
+// aus den gemeinsamen Prüffällen: 76887 ist ein Exemplar aus der bisherigen Bibliothekssoftware, dessen Etikett den
 // EAN-13 7688700012351 trägt; B-100016 ist B-10001 mit dem Prüfzeichen früherer Etiketten.
 describe('etikettenStore: alle, keine und einzelne Exemplare wählen', () => {
 	beforeEach(async () => {
@@ -359,7 +359,7 @@ describe('etikettenStore: alle, keine und einzelne Exemplare wählen', () => {
 		expect(aufDemBogen()).toEqual(['B-KL7']);
 	});
 
-	it('liest ein gescanntes Altsoftware-Etikett und ein Etikett mit Prüfzeichen wie die Theke', () => {
+	it('liest ein gescanntes Etikett aus der bisherigen Bibliothekssoftware und ein Etikett mit Prüfzeichen wie die Theke', () => {
 		etikettenStore.setzeSichtbare(false);
 		etikettenStore.exemplarSuche = '7688700012351';
 		expect(etikettenStore.uebernimmNummer()).toBe(true);

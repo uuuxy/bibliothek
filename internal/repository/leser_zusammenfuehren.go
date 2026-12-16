@@ -56,7 +56,7 @@ var (
 	ErrZusammenfuehrenZweiKonten = errors.New("beide datensätze haben ein eigenes zugangskonto")
 )
 
-// PlatzhalterDomain ist die Domäne der Ersatzadressen aus der Altsoftware-Übernahme. Sie
+// PlatzhalterDomain ist die Domäne der Ersatzadressen aus der Übernahme. Sie
 // steht hier und nicht in internal/altsoftware, weil dieses Paket altsoftware nicht importieren
 // darf — altsoftware importiert repository, ein Zyklus wäre die Folge. Die Übernahme hält
 // ihre eigene Konstante dagegen (internal/altsoftware/platzhalter_domain_test.go), damit ein
@@ -177,7 +177,7 @@ func erster(a, b *string) *string {
 	return nil
 }
 
-// ersteLUSDID ist die LUSD-ID zweier Datensätze. Eine Herkunftsmarke aus Altsoftware verdrängt sie nicht, auch wenn
+// ersteLUSDID ist die LUSD-ID zweier Datensätze. Eine Herkunftsmarke aus der bisherigen Bibliothekssoftware verdrängt sie nicht, auch wenn
 // ihr Datensatz führt: Der andere wird gelöscht, und der nächste LUSD-Import fände die Person nicht mehr.
 func ersteLUSDID(a, b *string) *string {
 	if !hatEchteLUSDID(a) && hatEchteLUSDID(b) {
@@ -406,7 +406,7 @@ func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, er
 // Constraint-Meldung, die niemand liest.
 //
 // Eine Ausnahme, und nur diese: ein Konto unter der Platzhalter-Domäne. Es ist kein
-// Zugang, sondern Füllmaterial — die Übernahme aus Altsoftware braucht für jedes Konto
+// Zugang, sondern Füllmaterial — die Übernahme aus der bisherigen Bibliothekssoftware braucht für jedes Konto
 // eine Adresse, die Leserdatei dort führt aber keine (internal/altsoftware:
 // schreiber_personen.go). Die Domäne ist nach RFC 2606 dauerhaft reserviert, kein
 // Mailserver löst sie auf — mit dieser Adresse kommt am Schul-Mailserver niemand hinein.
@@ -418,7 +418,7 @@ func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, er
 // Platzhalter-Konto und ein echtes — zwei Konten, aber nur ein Zugang.
 //
 // Die Bedingung ist eng: Geräumt wird nur, wenn die andere Seite ein echtes Konto hat.
-// Stehen zwei Platzhalter gegeneinander (zwei Altsoftware-Zeilen derselben Person), bleibt
+// Stehen zwei Platzhalter gegeneinander (zwei Zeilen aus der bisherigen Bibliothekssoftware derselben Person), bleibt
 // der Abbruch — dort ist nichts zu retten und nichts zu entscheiden, was diese Schicht
 // wüsste.
 func verschiebeZugangskonto(ctx context.Context, tx pgx.Tx, ziel, quelle string, g *gewanderteVorgaenge) error {

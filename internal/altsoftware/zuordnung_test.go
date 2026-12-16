@@ -6,7 +6,7 @@ import (
 )
 
 // TestOhneZuordnungNenntGruppeUndZahlen: Der Halt vor dem ersten Schreiben muss sagen, welche
-// Gruppe in Altsoftware zuzuordnen ist und was an ihr hängt — Personen und Ausleihen, denn die
+// Gruppe in der bisherigen Bibliothekssoftware zuzuordnen ist und was an ihr hängt — Personen und Ausleihen, denn die
 // Ausleihen sind der Schaden (das Buch gälte als verfügbar). Ein Name steht dabei nirgends.
 func TestOhneZuordnungNenntGruppeUndZahlen(t *testing.T) {
 	undef := func(id string) Leser {

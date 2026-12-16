@@ -3,7 +3,7 @@ package repository
 // Das Verleihjahr entscheidet, wie viel im Bescheid steht. Die Staffel der Arbeitshilfe geht
 // über Verleihjahre: im ersten Jahr der volle Preis, dann 80 %, 60 %, 40 %, 20 %, ab dem
 // sechsten Jahr 10 %. Ein Verleihjahr ist ein Schuljahr (Hessen: 1. August bis 31. Juli),
-// dieselbe Grenze, die Versetzung, Ausweis und die Übernahme aus Altsoftware benutzen.
+// dieselbe Grenze, die Versetzung, Ausweis und die Übernahme aus der bisherigen Bibliothekssoftware benutzen.
 //
 // Mit der Zahl der Ausleihen stünde ein Buch, das in einem Schuljahr sechsmal hinausging, im
 // sechsten Verleihjahr (10 % statt 100 %); mit der Differenz der Kalenderjahre bliebe ein im

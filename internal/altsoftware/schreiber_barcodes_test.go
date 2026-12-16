@@ -27,10 +27,10 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 		}
 	})
 
-	// Das Ersatzetikett klebt am Buch, auch wenn die Altsoftware-Exemplarnummer fehlt oder unlesbar
+	// Das Ersatzetikett klebt am Buch, auch wenn die Exemplarnummer aus der bisherigen Bibliothekssoftware fehlt oder unlesbar
 	// ist. Vorher brach barcodeWunsch dann ab und vergab eine neue B-Nummer, die am Buch nirgends
 	// steht: An der Theke fand der Scan des Ersatzetiketts nichts.
-	t.Run("Fremdbarcode gewinnt auch ohne bildbares Altsoftware-Etikett", func(t *testing.T) {
+	t.Run("Fremdbarcode gewinnt auch ohne bildbares Etikett aus der bisherigen Bibliothekssoftware", func(t *testing.T) {
 		for _, nummer := range []string{"", "ungültig"} {
 			e := Exemplar{ID: "E6", Exemplarnummer: nummer, Bibliotheksnummer: "13"}
 			if got := s.barcodeWunsch(e, "FREMD456"); got != "FREMD456" {
@@ -51,17 +51,17 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 		}
 	})
 
-	t.Run("Altsoftware Barcode normal", func(t *testing.T) {
+	t.Run("Barcode aus der bisherigen Bibliothekssoftware normal", func(t *testing.T) {
 		e := Exemplar{ID: "E3", Exemplarnummer: "20798", Bibliotheksnummer: "13"}
 		got := s.barcodeWunsch(e, "")
 
 		if got == "" {
-			t.Errorf("s.barcodeWunsch(e, \"\") = \"\", erwartet einen Altsoftware-Barcode")
+			t.Errorf("s.barcodeWunsch(e, \"\") = \"\", erwartet einen Barcode aus der bisherigen Bibliothekssoftware")
 		}
 	})
 
 	t.Run("das Etikett gewinnt vor der Rechnung, mit Vermerk", func(t *testing.T) {
-		// So steht es in Altsoftware: Spalte Bibliotheksnummer 0, Etikett 0123.
+		// So steht es in der bisherigen Bibliothekssoftware: Spalte Bibliotheksnummer 0, Etikett 0123.
 		e := Exemplar{ID: "E6", Exemplarnummer: "65432", Bibliotheksnummer: "0", Barcode: "6 *tfdspp#-yxcb.*"}
 		vorher := prot.Warnungen()
 		if got := s.barcodeWunsch(e, ""); got != "6543200012359" {
@@ -90,7 +90,7 @@ func TestSchreiber_barcodeWunsch(t *testing.T) {
 		}
 	})
 
-	t.Run("Ungültiger Altsoftware Barcode", func(t *testing.T) {
+	t.Run("Ungültiger Barcode aus der bisherigen Bibliothekssoftware", func(t *testing.T) {
 		e := Exemplar{ID: "E4", Exemplarnummer: "ungültig", Bibliotheksnummer: "13"}
 		got := s.barcodeWunsch(e, "")
 		if got != "" {

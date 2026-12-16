@@ -17,9 +17,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/jobs"
-	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/pkg/coverablage"
 	"bibliothek/internal/pkg/lmfplan"
 	"bibliothek/internal/pkg/schulzeit"

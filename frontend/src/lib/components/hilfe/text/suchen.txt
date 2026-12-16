@@ -24,7 +24,7 @@
 ~ Katalog, OPAC, Bücher finden, Regal, wo steht
 > Findet wie oben, dazu die Nummer auf dem Buch.
 @ kopf Was du tippen kannst
-- Nummer des Buchs: Gescannt oder getippt zeigt sie das Buch, zu dem sie gehört. Auch alte Etiketten aus Altsoftware.
+- Nummer des Buchs: Gescannt oder getippt zeigt sie das Buch, zu dem sie gehört. Auch alte Etiketten aus der bisherigen Bibliothekssoftware.
 - Klasse: „7“ zeigt die Bücher für Jahrgang 7.
 ## Nach Schlagwort suchen | jedes Suchfeld für Bücher | -
 ~ Thema, Stichwort, Sachgebiet

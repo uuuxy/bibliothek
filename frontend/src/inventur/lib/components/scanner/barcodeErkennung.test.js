@@ -53,7 +53,7 @@ describe('Rückfall-Erkenner: was ist ein Fehler, was ist der Normalfall', () =>
 describe('Die Formatliste der Kamera', () => {
 	// Was die Anwendung druckt, muss sie lesen können — Code 128 seit dem 17.09.2026,
 	// Code 39 aus der Zeit davor, QR als zweite Form aus Designer und Etikettendruck.
-	// Die EAN-Arten sind die Altsoftware-Altetiketten und die Verlags-Barcodes auf den Büchern.
+	// Die EAN-Arten sind die Altetiketten aus der bisherigen Bibliothekssoftware und die Verlags-Barcodes auf den Büchern.
 	it('führt jede Form, die an dieser Schule vorkommt', () => {
 		for (const format of ['code_128', 'code_39', 'qr_code', 'ean_13']) {
 			expect(GELESENE_FORMATE, format).toContain(format);

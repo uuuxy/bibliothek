@@ -17,7 +17,7 @@ import (
 const uebernahmeSperre int64 = 753_2026
 
 // ErrUebernahmeLaeuft heißt: Ein anderer Lauf hält die Sperre.
-var ErrUebernahmeLaeuft = errors.New("eine übernahme aus altsoftware läuft schon")
+var ErrUebernahmeLaeuft = errors.New("eine übernahme aus der bisherigen Bibliothekssoftware läuft schon")
 
 // Teile sagt, was ein Lauf überträgt. Ausleihen brauchen Bestand und Personen desselben Laufs, die
 // Fotos die Personen, die Altdaten alle drei.

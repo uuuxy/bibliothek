@@ -6,7 +6,7 @@ import (
 	"bibliothek/internal/altsoftware"
 )
 
-// Die Übernahme schreibt den EAN-13 vom Altsoftware-Etikett nach barcode_id
+// Die Übernahme schreibt den EAN-13 vom Etikett aus der bisherigen Bibliothekssoftware nach barcode_id
 // (altsoftware.EtikettBarcode), der Scanner rechnet einen gescannten EAN-13 auf die Nummer zurück
 // (dekodiereAltsoftwareEtikett). Beide beschreiben dasselbe Etikett und müssen deshalb dieselbe
 // Form kennen: Füllte die eine Seite links auf und setzte an Stelle 12 fest eine 6, die andere

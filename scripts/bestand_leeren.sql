@@ -2,7 +2,7 @@
 --
 -- Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt stehen, was zur Anlage
 -- gehört: Konten, Rechte, Einstellungen, Mail und Vorlagen, Lieferanten und Bestellungen (außer denen
--- aus Altsoftware), Geräte, Klassen und LMF-Pläne. Danach nimmt das Programm die Datei aus Altsoftware an (docs/DEPLOYMENT.md,
+-- aus der bisherigen Bibliothekssoftware), Geräte, Klassen und LMF-Pläne. Danach nimmt das Programm die Datei aus der bisherigen Bibliothekssoftware an (docs/DEPLOYMENT.md,
 -- Abschnitt 9); in einem mit Büchern, Schülern oder Ausleihen hält die Übernahme an.
 --
 -- Ein Konto bleibt mit seiner Leserzeile, also mit seinem Ausweis. Nur die Konten, die eine frühere
@@ -44,11 +44,11 @@ INSERT INTO einordnung VALUES
     ('lehrer_anliegen', 'fällt'), ('nachbuch_meldungen', 'fällt'), ('warenkorb', 'fällt'),
     ('inventur_sessions', 'fällt'), ('inventur_erfassungen', 'fällt'), ('inventur_verluste', 'fällt'),
     ('schadensfaelle', 'fällt'), ('schadensersatz_bescheide', 'fällt'),
-    ('leser', 'bleibt am Konto'), ('benutzer', 'bleibt außer Platzhaltern aus Altsoftware'),
+    ('leser', 'bleibt am Konto'), ('benutzer', 'bleibt außer Platzhaltern aus der bisherigen Bibliothekssoftware'),
     ('audit_log', 'bleibt zu Konten'), ('audit_logs', 'bleibt ohne Leser'),
     ('role_permissions', 'bleibt'), ('system_einstellungen', 'bleibt außer dem Ergebnis der Übernahme'), ('mail_settings_config', 'bleibt'),
-    ('mail_vorlagen', 'bleibt'), ('lieferanten', 'bleibt'), ('bestellungen_verlauf', 'bleibt außer denen aus Altsoftware'),
-    ('bestellungen_positionen', 'bleibt außer denen aus Altsoftware'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
+    ('mail_vorlagen', 'bleibt'), ('lieferanten', 'bleibt'), ('bestellungen_verlauf', 'bleibt außer denen aus der bisherigen Bibliothekssoftware'),
+    ('bestellungen_positionen', 'bleibt außer denen aus der bisherigen Bibliothekssoftware'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
     ('klassen_lehrer_mapping', 'bleibt'), ('lmf_plaene', 'bleibt'), ('lmf_termine', 'bleibt'),
     ('lmf_termin_klassen', 'bleibt'), ('lmf_plan_ausgelassen', 'bleibt'), ('lmf_plan_freie_tage', 'bleibt'),
     ('systematik_kategorien', 'bleibt'), ('schadensersatz_nummern', 'bleibt'), ('etikettenboegen', 'bleibt'),

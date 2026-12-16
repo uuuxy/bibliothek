@@ -18,7 +18,7 @@ const funktionVerfasser = "0"
 // bestandsmarken sind Einträge aus `Personen`, die keine Personen sind.
 //
 // In der Bibliothek wurde das Verfasserfeld über Jahre auch zum Kennzeichnen des
-// Bestands benutzt. Für Altsoftware ist das nicht unterscheidbar — die Tabelle `Personen`
+// Bestands benutzt. Für die bisherige Bibliothekssoftware ist das nicht unterscheidbar — die Tabelle `Personen`
 // hat außer dem Namen kein Merkmal, und diese Einträge tragen dieselben Flags wie
 // „Neebe, Reinhard". Erst der Blick in den geschriebenen Katalog zeigt es.
 //
@@ -38,7 +38,7 @@ var bestandsmarken = map[string]bool{
 //
 // Nötig auch für den Freitext `Titel.Verfasserangabe`, nicht nur für die
 // Personen-Zuordnung: Dort stehen dieselben Vermerke, teils allein („Bibliothek"), teils
-// zwischen echten Namen („Stefan Wolf ; Bibliothek"). Getrennt wird an „;", weil Altsoftware
+// zwischen echten Namen („Stefan Wolf ; Bibliothek"). Getrennt wird an „;", weil die bisherige Bibliothekssoftware
 // beide Quellen so schreibt.
 func ohneBestandsmarken(autor string) string {
 	if autor == "" {

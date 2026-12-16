@@ -20,10 +20,10 @@ type kontenlauf struct {
 	// vorher sind die Konten, die schon bestanden: Nur an sie hängt der Lauf eine Person, nie an ein
 	// Konto, das er selbst angelegt hat.
 	vorher []string
-	// belegt sind die Kennungen dieser Konten, mehrfach die Kürzel, die Altsoftware bei mehr als einer
+	// belegt sind die Kennungen dieser Konten, mehrfach die Kürzel, die die bisherige Bibliothekssoftware bei mehr als einer
 	// Person führt, beide klein geschrieben.
 	belegt, mehrfach map[string]bool
-	// verbraucht sind die Leserzeilen, an denen schon eine Person aus Altsoftware hängt.
+	// verbraucht sind die Leserzeilen, an denen schon eine Person aus der bisherigen Bibliothekssoftware hängt.
 	verbraucht map[string]bool
 }
 
@@ -67,7 +67,7 @@ func (k *kontenlauf) zaehleKuerzel(leser []Leser) {
 
 // kuerzel ist die Kennung, mit der sich eine Person künftig anmeldet, leer ohne. Mit ihr meldet sich
 // nur an, wessen Art über den Verzeichnisdienst geht (leserart.HatLDAPKennung). Ein Kürzel, das
-// Altsoftware bei zwei Personen führt oder das schon zu einem Konto gehört, bekommt niemand: Wer sich
+// die bisherige Bibliothekssoftware bei zwei Personen führt oder das schon zu einem Konto gehört, bekommt niemand: Wer sich
 // damit anmeldet, stünde sonst vor den Büchern eines anderen.
 func (k *kontenlauf) kuerzel(l Leser) string {
 	if !leserart.HatLDAPKennung(l.Art.zielArt()) || k.istOffen(l) {
@@ -84,7 +84,7 @@ func (k *kontenlauf) istOffen(l Leser) bool {
 
 // sqlVorhandenesKonto findet die Konten einer Person unter denen, die schon bestanden, das sicherste
 // zuerst: am Kürzel, an der E-Mail, am Namen. Am Kürzel nur mit demselben Nachnamen, denn die Schule
-// vergibt ein Kürzel nach dem Weggang neu, und Altsoftware führt das alte weiter.
+// vergibt ein Kürzel nach dem Weggang neu, und die bisherige Bibliothekssoftware führt das alte weiter.
 const sqlVorhandenesKonto = `
 	SELECT l.id::text, coalesce(l.barcode_id, ''), t.rang
 	FROM benutzer b JOIN leser l ON l.id = b.leser_id AND l.deleted_at IS NULL
@@ -134,7 +134,7 @@ func (p *personenlauf) bucheKonto(l Leser, neu Zielleser) {
 		p.konten.verbraucht[neu.LeserID] = true
 		p.bericht.Vorhanden++
 		p.s.prot.Warnung(l.ID, l.Lesernummer,
-			"das Konto besteht schon und bleibt, wie es ist; Ausweis und Ausleihen aus Altsoftware hängen an seiner Leserzeile, "+
+			"das Konto besteht schon und bleibt, wie es ist; Ausweis und Ausleihen aus der bisherigen Bibliothekssoftware hängen an seiner Leserzeile, "+
 				"was dort anders steht, bei den Altdaten der Person")
 	case neu.kuerzel != "":
 		p.bericht.Kuerzel++
@@ -148,7 +148,7 @@ func (p *personenlauf) bucheKonto(l Leser, neu Zielleser) {
 // LeserBilanz zählt, was am Leser neben Name, Klasse und Anschrift im Altbestand steht und mitkommt.
 type LeserBilanz struct {
 	Telefon, Bemerkung, SchuelerMail, Kuerzel int
-	// KuerzelMehrfach zählt die Personen, deren Kürzel Altsoftware auch bei einer anderen führt.
+	// KuerzelMehrfach zählt die Personen, deren Kürzel die bisherige Bibliothekssoftware auch bei einer anderen führt.
 	KuerzelMehrfach int
 }
 

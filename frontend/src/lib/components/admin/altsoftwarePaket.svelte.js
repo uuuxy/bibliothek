@@ -1,4 +1,4 @@
-// altsoftwarePaket.svelte.js — Zustand der Übernahme aus Altsoftware. Der Server arbeitet im Hintergrund;
+// altsoftwarePaket.svelte.js — Zustand der Übernahme aus der bisherigen Bibliothekssoftware. Der Server arbeitet im Hintergrund;
 // diese Seite fragt nach seinem Stand, bis der Lauf fertig ist. Wer sie verlässt und zurückkommt,
 // sieht denselben Lauf.
 

@@ -68,7 +68,7 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 		// 'bestellung', 'vorgabe') — dieselbe Regel wie Etikett und Schadensersatz.
 		Eigentum         string `json:"eigentum"`
 		EigentumHerkunft string `json:"eigentum_herkunft"`
-		// AltsoftwareEigentumsvermerk ist der Wortlaut aus Altsoftware (feste Liste), auch wenn er
+		// AltsoftwareEigentumsvermerk ist der Wortlaut aus der bisherigen Bibliothekssoftware (feste Liste), auch wenn er
 		// kein Eigentum setzt — die Bücherei sieht, was dort stand.
 		AltsoftwareEigentumsvermerk string `json:"altsoftware_eigentumsvermerk"`
 		// Standort: wo das Exemplar steht, wenn nicht an seinem Platz nach der Signatur. Leer
@@ -81,21 +81,21 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 	exemplare := make([]exemplarZeile, 0, len(zeilen))
 	for _, z := range zeilen {
 		exemplare = append(exemplare, exemplarZeile{
-			ID:                      z.ID,
-			BarcodeID:               z.BarcodeID,
-			LMFBarcode:              z.LMFBarcode,
-			ZustandNotiz:            z.ZustandNotiz,
-			ZustandAbwertungProzent: z.ZustandAbwertungProzent,
-			IstAusleihbar:           z.IstAusleihbar,
-			IstAusgesondert:         z.IstAusgesondert,
-			ImBestand:               z.ImBestand,
-			IstVerfuegbar:           z.IstVerfuegbar,
-			ImAbholfach:             z.ImAbholfach,
-			Eigentum:                z.Eigentum,
-			EigentumHerkunft:        z.EigentumHerkunft,
+			ID:                          z.ID,
+			BarcodeID:                   z.BarcodeID,
+			LMFBarcode:                  z.LMFBarcode,
+			ZustandNotiz:                z.ZustandNotiz,
+			ZustandAbwertungProzent:     z.ZustandAbwertungProzent,
+			IstAusleihbar:               z.IstAusleihbar,
+			IstAusgesondert:             z.IstAusgesondert,
+			ImBestand:                   z.ImBestand,
+			IstVerfuegbar:               z.IstVerfuegbar,
+			ImAbholfach:                 z.ImAbholfach,
+			Eigentum:                    z.Eigentum,
+			EigentumHerkunft:            z.EigentumHerkunft,
 			AltsoftwareEigentumsvermerk: z.AltsoftwareEigentumsvermerk,
-			Standort:                z.Standort,
-			Signatur:                z.Signatur,
+			Standort:                    z.Standort,
+			Signatur:                    z.Signatur,
 		})
 	}
 

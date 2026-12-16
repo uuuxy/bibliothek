@@ -8,7 +8,7 @@ import (
 
 // datumsFormate sind die Schreibweisen der Zeitstempel in den Tabellen des Pakets.
 //
-// Altsoftware speichert Datum und Zeit gemeinsam; im Paket stehen sie in US-Reihenfolge
+// Die bisherige Bibliothekssoftware speichert Datum und Zeit gemeinsam; im Paket stehen sie in US-Reihenfolge
 // (Monat/Tag/Jahr) mit zweistelligem Jahr. Go legt bei "06" die Grenze bei 69: 69–99
 // werden 19xx, 00–68 werden 20xx. Das passt zu diesem Bestand — Geburtsdaten wie
 // "05/03/95" sind 1995, Ausleihen wie "08/03/01" sind 2001.
@@ -17,7 +17,7 @@ var datumsFormate = []string{
 	"01/02/06",
 }
 
-// datumAus liest einen Altsoftware-Zeitstempel. Zweiter Rückgabewert ist false bei leerem
+// datumAus liest einen Zeitstempel aus der bisherigen Bibliothekssoftware. Zweiter Rückgabewert ist false bei leerem
 // oder unlesbarem Wert — der Aufrufer entscheidet dann, ob das ein Fehler ist.
 //
 // Bewusst keine „Notfall-Null-Zeit": Ein Datum, das als 0001-01-01 durchrutscht, sieht
@@ -55,7 +55,7 @@ func geburtsdatumAus(roh string, jetzt time.Time) (time.Time, bool) {
 	return t, true
 }
 
-// Ausleihe ist eine Zeile aus der Altsoftware-Tabelle `Verleih`.
+// Ausleihe ist eine Zeile aus der Tabelle `Verleih` der bisherigen Bibliothekssoftware.
 type Ausleihe struct {
 	ID         string
 	ExemplarID string // FK auf Exemplar.Buchungsnummer
@@ -118,7 +118,7 @@ func leseAusleihen(r io.Reader) ([]Ausleihe, error) {
 	return ausleihen, nil
 }
 
-// istWahr liest einen Wahrheitswert aus Altsoftware: 0/1, je nach Quelle auch "True"/"False".
+// istWahr liest einen Wahrheitswert aus der bisherigen Bibliothekssoftware: 0/1, je nach Quelle auch "True"/"False".
 func istWahr(roh string) bool {
 	switch strings.ToLower(strings.TrimSpace(roh)) {
 	case "1", "true", "wahr", "-1": // -1 ist Access' interne Wahrheit
@@ -144,7 +144,7 @@ func NurOffene(ausleihen []Ausleihe) []Ausleihe {
 
 // OhneExemplar meldet Ausleihen, deren Exemplar es im Bestand nicht (mehr) gibt.
 //
-// Im Altbestand betrifft das einzelne Zeilen — ein Datenfehler in Altsoftware,
+// Im Altbestand betrifft das einzelne Zeilen — ein Datenfehler in der bisherigen Bibliothekssoftware,
 // kein Zuordnungsfehler. Der Import muss solche Zeilen ueberspringen und melden: Sie
 // blind zu schreiben scheitert am Fremdschluessel und reisst den ganzen Lauf mit; sie
 // stillschweigend zu verwerfen verschweigt, dass ein Buch verliehen war.

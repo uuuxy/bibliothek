@@ -63,7 +63,7 @@ func TestEigentumsvermerkFolgtDemTopf_DruckCenter(t *testing.T) {
 		{"Bestellung Lernmittelfreiheit, Titel ist keins", true, mitteltopf.Land, false, "", testdaten.VermerkLand, testdaten.VermerkStadt},
 		{"Alt-Bestellung ohne Zuordnung, Lernmittel", true, "", true, "", testdaten.VermerkLand, testdaten.VermerkStadt},
 		// Das Eigentum am Exemplar schlägt beides: die Lektüre aus LMF-Mitteln, die
-		// Altsoftware dem Land zuschreibt, und ein ausdrücklich umgesetztes Exemplar einer Bestellung.
+		// die bisherige Bibliothekssoftware dem Land zuschreibt, und ein ausdrücklich umgesetztes Exemplar einer Bestellung.
 		{"Altbestand, kein Lernmittel, Eigentum Land", false, "", false, mitteltopf.Land, testdaten.VermerkLand, testdaten.VermerkStadt},
 		{"Bestellung Lernmittelfreiheit, Eigentum Schulträger", true, mitteltopf.Land, true, mitteltopf.Schultraeger, testdaten.VermerkStadt, testdaten.VermerkLand},
 	}

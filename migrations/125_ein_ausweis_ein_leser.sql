@@ -141,7 +141,7 @@ COMMENT ON COLUMN benutzer.leser_id IS
 -- ── 6. Ein Konto ohne Leserzeile darf nicht entstehen ────────────────────────
 --
 -- Konten entstehen an fünf Stellen: Benutzerverwaltung, Selbstanmeldung des
--- Kollegiums, Altsoftware-Übernahme, Seed und Testaufbauten. Jede davon einzeln um
+-- Kollegiums, Übernahme aus der bisherigen Bibliothekssoftware, Seed und Testaufbauten. Jede davon einzeln um
 -- „und dann noch die Leserzeile" zu ergänzen heißt, dass die sechste Stelle es
 -- vergisst — und ein Kollege, den die Theke nicht findet, ist genau der Fehler,
 -- den dieser ganze Umbau abschafft.

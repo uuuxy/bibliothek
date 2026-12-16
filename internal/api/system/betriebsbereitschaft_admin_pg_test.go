@@ -11,7 +11,7 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Ein Admin-Konto aus Altsoftware ohne E-Mail trägt eine Adresse, die es nicht gibt. Ist es das einzige, erreicht
+// Ein Admin-Konto aus der bisherigen Bibliothekssoftware ohne E-Mail trägt eine Adresse, die es nicht gibt. Ist es das einzige, erreicht
 // der Alarm niemanden, und die Seite sagt es.
 func TestBetriebsbereitschaft_AdminOhneAdresse(t *testing.T) {
 	pool := pgtest.Pool(t)

@@ -12,7 +12,7 @@ import (
 // fruehereJeAnweisung ist die Zahl der früheren Ausleihen je INSERT.
 const fruehereJeAnweisung = 5000
 
-// Die Frist einer zurückgegebenen Ausleihe kennt Altsoftware nicht mehr. Sie steht auf dem Tag der Rückgabe:
+// Die Frist einer zurückgegebenen Ausleihe kennt die bisherige Bibliothekssoftware nicht mehr. Sie steht auf dem Tag der Rückgabe:
 // Die Spalte ist Pflicht, und jede andere Angabe machte das Buch pünktlich oder verspätet, ohne dass es
 // jemand weiß.
 const sqlFruehereEinfuegen = `

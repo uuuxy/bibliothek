@@ -49,7 +49,7 @@ UPDATE buecher_exemplare
  WHERE zugang_am IS NULL
    AND bestellstatus IS NULL;
 
--- Beim INSERT zählt das Datum, das die Zeile mitbringt: Die Altsoftware-Übernahme trägt das echte
+-- Beim INSERT zählt das Datum, das die Zeile mitbringt: Die Übernahme aus der bisherigen Bibliothekssoftware trägt das echte
 -- Zugangsdatum der Altanwendung ein, Handanlage und Listenimport den heutigen Tag. CURRENT_DATE
 -- wäre hier falsch — es machte aus einem 2019 übernommenen Buch einen Zugang von heute.
 -- Beim UPDATE ist es der Tag, an dem das Exemplar in den Bestand kommt.

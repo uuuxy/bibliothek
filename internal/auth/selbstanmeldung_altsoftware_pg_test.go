@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// Eine aus Altsoftware übernommene Lehrkraft trägt eine Adresse als Platzhalter
+// Eine aus der bisherigen Bibliothekssoftware übernommene Lehrkraft trägt eine Adresse als Platzhalter
 // (altsoftware-<id>@altsoftware.invalid, internal/altsoftware/schreiber_personen.go), ihr Ausweis und ihre
 // Ausleihen hängen an diesem Eintrag. Meldet sie sich mit ihrem Postfach der Schule selbst an,
 // findet die Anmeldung sie über die E-Mail nicht; es entsteht eine zweite, inaktive
@@ -17,7 +17,7 @@ import (
 // Selbstanmeldung ist aus der Adresse geraten, zwei Lehrkräfte können gleich heißen, und wer den
 // Eintrag übernähme, bekäme fremde Ausleihen und einen fremden Ausweis. Die Verbindung stellt die
 // Bibliothek beim Freischalten her; die Zeile der Anfrage in der Benutzerverwaltung zeigt dafür
-// den gleichnamigen Eintrag aus Altsoftware (Zugangsanfragen.svelte).
+// den gleichnamigen Eintrag aus der bisherigen Bibliothekssoftware (Zugangsanfragen.svelte).
 func TestSelbstanmeldung_UebernimmtKeinenAltsoftwareEintragUeberDenNamen(t *testing.T) {
 	t.Setenv("APP_ENV", "test")
 	t.Setenv("IMAP_HOST", "mock")
@@ -26,8 +26,8 @@ func TestSelbstanmeldung_UebernimmtKeinenAltsoftwareEintragUeberDenNamen(t *test
 	pool := pgPoolFuerSelbstanmeldung(t)
 	ctx := context.Background()
 	const (
-		schulAdresse   = "hanne.altsoftware@selbsttest.invalid"
-		platzhalter    = "altsoftware-990011@altsoftware.invalid"
+		schulAdresse       = "hanne.altsoftware@selbsttest.invalid"
+		platzhalter        = "altsoftware-990011@altsoftware.invalid"
 		altsoftwareAusweis = "L-990011"
 	)
 	raeumeKontoAb(t, pool, schulAdresse)
@@ -38,7 +38,7 @@ func TestSelbstanmeldung_UebernimmtKeinenAltsoftwareEintragUeberDenNamen(t *test
 		INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv)
 		VALUES ('Hanne', 'Altsoftware', $1, 'kollegium', true)
 		RETURNING id, leser_id::text`, platzhalter).Scan(&altsoftwareID, &altsoftwareLeserID); err != nil {
-		t.Fatalf("Altsoftware-Eintrag anlegen: %v", err)
+		t.Fatalf("Eintrag aus der bisherigen Bibliothekssoftware anlegen: %v", err)
 	}
 	// Der Ausweis gehört zur Leserzeile.
 	if _, err := pool.Exec(ctx, `UPDATE leser SET barcode_id = $1 WHERE id = $2`,
@@ -51,17 +51,17 @@ func TestSelbstanmeldung_UebernimmtKeinenAltsoftwareEintragUeberDenNamen(t *test
 		t.Fatalf("Selbstanmeldung: Status %d (%q), erwartet 403 mit „beantragt“", code, meldung)
 	}
 
-	// Der Altsoftware-Eintrag bleibt, wie er war: Adresse, Ausweis, aktiv.
+	// Der Eintrag aus der bisherigen Bibliothekssoftware bleibt, wie er war: Adresse, Ausweis, aktiv.
 	var email, ausweis string
 	var aktiv bool
 	if err := pool.QueryRow(ctx, `
 		SELECT b.email, coalesce(l.barcode_id, ''), b.aktiv
 		FROM benutzer b LEFT JOIN leser l ON l.id = b.leser_id WHERE b.id = $1`, altsoftwareID).
 		Scan(&email, &ausweis, &aktiv); err != nil {
-		t.Fatalf("Altsoftware-Eintrag lesen: %v", err)
+		t.Fatalf("Eintrag aus der bisherigen Bibliothekssoftware lesen: %v", err)
 	}
 	if email != platzhalter || ausweis != altsoftwareAusweis || !aktiv {
-		t.Errorf("der Altsoftware-Eintrag wurde verändert: E-Mail %q, Ausweis %q, aktiv %v", email, ausweis, aktiv)
+		t.Errorf("der Eintrag aus der bisherigen Bibliothekssoftware wurde verändert: E-Mail %q, Ausweis %q, aktiv %v", email, ausweis, aktiv)
 	}
 
 	// Die Anfrage ist ein eigener Eintrag, ohne Ausweis und inaktiv.
@@ -74,7 +74,7 @@ func TestSelbstanmeldung_UebernimmtKeinenAltsoftwareEintragUeberDenNamen(t *test
 		t.Fatalf("Anfrage lesen: %v", err)
 	}
 	if anfrageID == altsoftwareID {
-		t.Fatal("die Anmeldung hat den Altsoftware-Eintrag übernommen")
+		t.Fatal("die Anmeldung hat den Eintrag aus der bisherigen Bibliothekssoftware übernommen")
 	}
 	if anfrageAusweis != "" || anfrageAktiv {
 		t.Errorf("die Anfrage trägt Ausweis %q, aktiv %v — erwartet ohne Ausweis und inaktiv", anfrageAusweis, anfrageAktiv)

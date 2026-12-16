@@ -15,7 +15,7 @@ import (
 // gälte es an der Theke als unklar und sperrte die Zuordnung. barcode_id ist über alle
 // Exemplare eindeutig; eine Nummer bleibt eine Buchnummer, auch wenn das Buch abgeschrieben ist.
 //
-// Altsoftware-Etiketten stehen nicht als EAN-13 in der Liste, nur als Nummer: Der Rechner rechnet
+// Etiketten aus der bisherigen Bibliothekssoftware stehen nicht als EAN-13 in der Liste, nur als Nummer: Der Rechner rechnet
 // das Etikett selbst zurück (frontend/src/lib/utils/altsoftwareEtikett.js, gleiche Prüffälle wie der
 // Server) und schlägt die Nummer nach.
 

@@ -17,7 +17,7 @@ export function nummernDes(exemplar) {
 
 /**
  * Das Exemplar zu einem Scan nach der Regel der Theke (am Server service.ExemplarKandidaten und
- * FindeExemplar): der Scan, das zurückgerechnete Altsoftware-Etikett, zuletzt der Scan ohne
+ * FindeExemplar): der Scan, das zurückgerechnete Etikett aus der bisherigen Bibliothekssoftware, zuletzt der Scan ohne
  * Prüfzeichen, jeder Kandidat gegen die Nummer und ein altes LMF-Etikett. Ein Teil trifft nichts.
  * @template {{ barcode_id?: string | number | null, lmf_barcode?: string | number | null }} T
  * @param {T[]} exemplare

@@ -1,7 +1,7 @@
 -- Migration 105: Der zweite Nummernkreis „SYS-…" wird abgeschafft.
 --
 -- Migration 068 hat entschieden: barcode_seq ist die EINZIGE Quelle für Exemplarnummern
--- — Bestellwesen, Handvergabe in der Exemplarkarte, Altsoftware-Import. Zwei Wege hatte sie
+-- — Bestellwesen, Handvergabe in der Exemplarkarte, Import aus der bisherigen Bibliothekssoftware. Zwei Wege hatte sie
 -- übersehen: die Bestandskorrektur in der Buchmaske („Aktueller Bestand: 3") und der
 -- Excel-Sammelimport. Beide prägten „SYS-100001"-Nummern aus einer eigenen Sequenz, die
 -- nirgends deklariert war (Migration 104 hat sie am 07.09.2026 erst sichtbar gemacht).

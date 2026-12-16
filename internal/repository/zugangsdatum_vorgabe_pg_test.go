@@ -12,7 +12,7 @@ import (
 // erworben_am und nehmen die Vorgabe der Spalte. CURRENT_DATE wäre dort
 // der Tag der Datenbank-Sitzung (im Image UTC) — zwischen Mitternacht in Berlin und
 // 2 Uhr der Vortag. Der INSERT-Trigger übernimmt den Wert als Zugang,
-// und das Zugangsbuch ist der Nachweis zum Stichtag 15.3./15.9. Altsoftware trägt „das
+// und das Zugangsbuch ist der Nachweis zum Stichtag 15.3./15.9. Die bisherige Bibliothekssoftware trägt „das
 // aktuelle Tagesdatum" ein — das des Arbeitsplatzes, also der Schule.
 //
 // Unabhängig von der Uhrzeit prüfbar wie in kalendertag_schulzeit_pg_test.go: Die beiden

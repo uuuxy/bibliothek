@@ -20,7 +20,7 @@ import (
 // ISBN vom Titelblatt neben der dreizehnstelligen vom Strichcode.
 //
 // Die Datenbank bringt jede geschriebene ISBN in die Normalform, an
-// jeder Tür: Maske, Importe, Altsoftware-Übernahme, Skripte. Ohne Bindestriche und Leerzeichen,
+// jeder Tür: Maske, Importe, Übernahme aus der bisherigen Bibliothekssoftware, Skripte. Ohne Bindestriche und Leerzeichen,
 // Prüfzeichen X groß, und eine zehnstellige mit richtigem Prüfzeichen wird dreizehnstellig.
 // Damit greift der vorhandene UNIQUE-Index über alle Schreibweisen und beide Längen.
 func TestISBN_HatEineSchreibweiseInDerDatenbank(t *testing.T) {

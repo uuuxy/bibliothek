@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Die Kopfzeilen sind die aus Altsoftware.
+// Die Kopfzeilen sind die aus der bisherigen Bibliothekssoftware.
 const personenCSV = `Buchungsdatum,Buchungsnummer,Name,Flags
 "06/15/01 10:06:38",1,"Neebe, Reinhard","0000"
 "07/10/01 15:40:54",3,"Dorn . Bader","0000"

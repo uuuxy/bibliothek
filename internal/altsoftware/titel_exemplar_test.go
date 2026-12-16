@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Die Kopfzeilen sind die aus Altsoftware, nicht eine ausgedachte Struktur: Ein Werkzeug, das Spalten
+// Die Kopfzeilen sind die aus der bisherigen Bibliothekssoftware, nicht eine ausgedachte Struktur: Ein Werkzeug, das Spalten
 // nach Vermutung abfragt, liest nichts. Die Nummern der Exemplare sind erfunden.
 
 const titelCSV = `Buchungsdatum,Buchungsnummer,Haupttitel,Untertitel,ISBN,Erscheinungsjahr,Verlag,Urheber,Verfasserangabe,Haupteintrag,Annotation
@@ -16,7 +16,7 @@ const titelCSV = `Buchungsdatum,Buchungsnummer,Haupttitel,Untertitel,ISBN,Ersche
 "08/03/01 11:41:58",,"Ohne Schluessel","",,1999,11,"","","",""
 `
 
-// Altsoftware führt die zehnstellige ISBN in einem eigenen Feld. Steht sie nur dort, gilt sie; sonst
+// Die bisherige Bibliothekssoftware führt die zehnstellige ISBN in einem eigenen Feld. Steht sie nur dort, gilt sie; sonst
 // gilt die dreizehnstellige.
 func TestLeseTitelNimmtDieISBNAusDemZweitenFeld(t *testing.T) {
 	const tabelle = `Buchungsnummer,Haupttitel,ISBN,ISBN10
@@ -125,7 +125,7 @@ func TestLeseExemplare_SignaturUndFremdschluessel(t *testing.T) {
 }
 
 // TestSignaturTrifftDenInventurBereich ist der Test, der die beiden Welten verbindet:
-// Die aus Altsoftware zusammengesetzte Signatur muss von der Praefix-Regel des
+// Die aus der bisherigen Bibliothekssoftware zusammengesetzte Signatur muss von der Praefix-Regel des
 // Inventur-Scopes getroffen werden. Sonst zeigt der Katalog ein Regal an, das die
 // Inventur nicht findet.
 //

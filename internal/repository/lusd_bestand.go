@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// altsoftwareHerkunftPraefix ist die Marke, die der Altsoftware-Altbestandsimport in schueler.lusd_id
+// altsoftwareHerkunftPraefix ist die Marke, die der Altbestandsimport aus der bisherigen Bibliothekssoftware in schueler.lusd_id
 // schreibt ('altsoftware:<Buchungsnummer>', internal/altsoftware). Sie ist keine LUSD-ID: Für den
 // Landesabgleich gilt ein solcher Schüler als ID-los und wird per Name und Geburtsdatum
 // zugeordnet. Ihre zweite Aussage trägt LUSDBestandsSchueler.AusAltsoftware.
@@ -20,7 +20,7 @@ const altsoftwareHerkunftPraefix = "altsoftware:"
 // oder nachträgt; die Herkunftsmarke gälte dort als Verknüpfung mit der LUSD.
 const sqlLUSDID = `CASE WHEN lusd_id NOT LIKE '` + altsoftwareHerkunftPraefix + `%' THEN lusd_id END`
 
-// EchteLUSDID ist der Wert einer lusd_id als LUSD-ID, leer, wo er eine Altsoftware-Herkunftsmarke ist.
+// EchteLUSDID ist der Wert einer lusd_id als LUSD-ID, leer, wo er eine Herkunftsmarke aus der bisherigen Bibliothekssoftware ist.
 func EchteLUSDID(wert string) string {
 	if strings.HasPrefix(wert, altsoftwareHerkunftPraefix) {
 		return ""
@@ -29,7 +29,7 @@ func EchteLUSDID(wert string) string {
 }
 
 // hatEchteLUSDID sagt, ob ein lusd_id-Wert eine LUSD-Kennung ist (gesetzt und keine
-// Altsoftware-Herkunftsmarke).
+// Herkunftsmarke aus der bisherigen Bibliothekssoftware).
 func hatEchteLUSDID(lusdID *string) bool {
 	return lusdID != nil && EchteLUSDID(*lusdID) != ""
 }
@@ -64,10 +64,10 @@ func NamensteilNorm(s string) string {
 }
 
 // LUSDBestandsSchueler ist eine nicht gelöschte schueler-Zeile, so wie der LUSD-Import sie
-// sieht. LUSDID ist "" ohne echte Kennung (NULL oder Altsoftware-Marke), Schluessel der Schlüssel
+// sieht. LUSDID ist "" ohne echte Kennung (NULL oder Marke aus der bisherigen Bibliothekssoftware), Schluessel der Schlüssel
 // aus Name und Geburtsdatum ("" ohne Datum), Namensschluessel der Schlüssel nur aus dem Namen,
 // LUSDBestaetigt spiegelt lusd_bestaetigt_am IS NOT NULL. AusAltsoftware sagt, dass die Zeile die
-// Altsoftware-Marke trägt: Fehlt ein solcher Schüler im Export, hat er wie ein bestätigter die
+// Marke aus der bisherigen Bibliothekssoftware trägt: Fehlt ein solcher Schüler im Export, hat er wie ein bestätigter die
 // Schule verlassen. AusVorjahr sagt, dass die Zeile älter ist als das Schuljahr: Ihre Klasse stammt
 // aus einem früheren, auch wenn kein Abgleich sie bestätigt hat, sofern niemand sie geändert hat. Der
 // Stempel der letzten Änderung taugt dafür nicht, eine Migration kann ihn bei allen neu setzen.
@@ -83,7 +83,7 @@ type LUSDBestandsSchueler struct {
 	Strasse, PLZ                         string
 	Geburtsdatum, EintrittAm             *time.Time
 	IstAbgaenger, LUSDBestaetigt         bool
-	AusAltsoftware, Anonymisiert             bool
+	AusAltsoftware, Anonymisiert         bool
 	AusVorjahr                           bool
 }
 

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Kopfzeile und Gruppen wie in Altsoftware.
+// Kopfzeile und Gruppen wie in der bisherigen Bibliothekssoftware.
 const gruppenCSV = `Buchungsdatum,Buchungsnummer,KurzBez,Untergruppe,Obergruppe
 ,1,"OHNE","Undefinierte Untergruppe",1
 ,22,"07H1","Schüler",5
@@ -44,7 +44,7 @@ func TestArtAusUntergruppe(t *testing.T) {
 		"97":  {ArtFachbereich, "FB-Ek", "Fachbereich ist ein Sammelkonto, keine Person"},
 		"122": {ArtSekretariat, "Sekr.", "Sekretariat"},
 		"129": {ArtUPlus, "U+", "U-plus: Vertretungskraefte"},
-		// Schueler auf Zeit im Ausland: Schueler mit der Altsoftware-Klasse.
+		// Schueler auf Zeit im Ausland: Schueler mit der Klasse aus der bisherigen Bibliothekssoftware.
 		"98": {ArtSchueler, "Ausl", "Im Ausland bleibt Schueler"},
 		// Ohne Zuordnung heisst ohne Zuordnung — nicht stillschweigend Schueler; der Lauf
 		// haelt an (OhneZuordnung). Die Bezeichnung zaehlt ohne Leerraum („ IMPORT").
@@ -63,7 +63,7 @@ func TestArtAusUntergruppe(t *testing.T) {
 	}
 }
 
-// Referendare heißen in Hessen LiV (Lehrkraft im Vorbereitungsdienst). Altsoftware führt sie als
+// Referendare heißen in Hessen LiV (Lehrkraft im Vorbereitungsdienst). Die bisherige Bibliothekssoftware führt sie als
 // eigene Gruppe; sie gehören ins Kollegium, nicht unter „unklar".
 func TestReferendareSindLiV(t *testing.T) {
 	for _, bezeichnung := range []string{"Referendar", "Referendarin"} {
@@ -287,8 +287,8 @@ func TestLeseGruppenzuordnung(t *testing.T) {
 
 func TestSperrgrundAus(t *testing.T) {
 	faelle := []struct{ am, begruendung, erwartet string }{
-		{"03/12/24 10:15:00", " Ausweis  verloren\n", "In Altsoftware gesperrt am 12.03.2024: Ausweis verloren"},
-		{"03/12/24 10:15:00", "", "In Altsoftware gesperrt am 12.03.2024"},
+		{"03/12/24 10:15:00", " Ausweis  verloren\n", "In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024: Ausweis verloren"},
+		{"03/12/24 10:15:00", "", "In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024"},
 		// Eine Begründung ohne Sperrdatum sperrt niemanden.
 		{"", "Nur eine Begründung", ""},
 	}
@@ -299,7 +299,7 @@ func TestSperrgrundAus(t *testing.T) {
 	}
 }
 
-// Die Spalten heißen in Altsoftware GesperrtAm und SperrenBegründung; ein falscher Name ließe jede
+// Die Spalten heißen in der bisherigen Bibliothekssoftware GesperrtAm und SperrenBegründung; ein falscher Name ließe jede
 // Sperre still fallen.
 func TestLeseLeserLiestDieSperre(t *testing.T) {
 	gruppen, err := leseLesergruppen(strings.NewReader(gruppenCSV), nil, nil)
@@ -313,7 +313,7 @@ func TestLeseLeserLiestDieSperre(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Leser: %v", err)
 	}
-	if leser[0].Sperrgrund != "In Altsoftware gesperrt am 12.03.2024: Ausweis verloren" || leser[1].Sperrgrund != "" {
+	if leser[0].Sperrgrund != "In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024: Ausweis verloren" || leser[1].Sperrgrund != "" {
 		t.Errorf("Sperrgründe: %q / %q", leser[0].Sperrgrund, leser[1].Sperrgrund)
 	}
 }

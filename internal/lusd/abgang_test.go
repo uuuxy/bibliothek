@@ -9,7 +9,7 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
-// altsoftwareBestand ist ein Bestandsschüler aus der Altsoftware-Übernahme, den kein Export bestätigt hat.
+// altsoftwareBestand ist ein Bestandsschüler aus der Übernahme, den kein Export bestätigt hat.
 func altsoftwareBestand(id, vorname, nachname, klasse string, geb *time.Time) bestandsSchueler {
 	s := sprungBestand(id, vorname, nachname, klasse, geb, false)
 	s.AusAltsoftware = true
@@ -26,7 +26,7 @@ func listenIDs(liste []VorschauSchueler) []string {
 	return ids
 }
 
-// Wer in der Datei fehlt: Aus Altsoftware Übernommene und Bestätigte werden Ehemalige, von Hand
+// Wer in der Datei fehlt: Aus der bisherigen Bibliothekssoftware Übernommene und Bestätigte werden Ehemalige, von Hand
 // Angelegte bleiben stehen. Ohne Geburtsdatum zählt der Name; trägt ihn eine Zeile in einem
 // passenden Jahrgang, ist offen, wer gemeint ist, und der Schüler bleibt stehen.
 func TestKlassifiziere_WerInDerDateiFehlt(t *testing.T) {
@@ -45,7 +45,7 @@ func TestKlassifiziere_WerInDerDateiFehlt(t *testing.T) {
 		offen   []string // nicht abgleichbar
 		doppelt int      // mehrdeutig: Bestand und Zeilen
 	}{
-		{name: "aus Altsoftware", modi: []Modus{ModusName, ModusNurName},
+		{name: "aus der bisherigen Bibliothekssoftware", modi: []Modus{ModusName, ModusNurName},
 			bestand: []bestandsSchueler{altsoftwareBestand("alt", "Max", "Muster", "7a", geb)}, ab: []string{"alt"}},
 		{name: "von Hand", modi: []Modus{ModusName, ModusNurName},
 			bestand: []bestandsSchueler{vonHand(altsoftwareBestand("gast", "Max", "Muster", "7a", geb))}, stehen: []string{"gast"}},

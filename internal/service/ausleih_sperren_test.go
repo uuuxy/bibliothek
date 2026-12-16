@@ -44,7 +44,7 @@ func schueler(mod func(*repository.Leser)) *repository.Leser {
 }
 
 // Eine Sperre am Leser lässt nur die Rückgabe zu — auch mit override_block. Sie trägt das
-// Merkmal „leser" (die Theke bietet an, sie aufzuheben), nicht „uebergehbar". Wie Altsoftware:
+// Merkmal „leser" (die Theke bietet an, sie aufzuheben), nicht „uebergehbar". Wie die bisherige Bibliothekssoftware:
 // „Für eine Ausleihe muss jedoch die Sperre zunächst in den Leserstammdaten aufgehoben
 // werden!"
 func TestAusleihSperren_SperreAmLeserLaesstSichNichtUebergehen(t *testing.T) {

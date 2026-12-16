@@ -158,7 +158,7 @@ func TestAusAnfrage_LiestDieAdresseDerMiddleware(t *testing.T) {
 }
 
 // Das Protokoll liest die Adresse aus dem Kontext, auch wenn die Arbeit die Anfrage überlebt (ein
-// Versand an viele Klassen, die Übernahme aus Altsoftware). Ohne Anfrage gibt es keine.
+// Versand an viele Klassen, die Übernahme aus der bisherigen Bibliothekssoftware). Ohne Anfrage gibt es keine.
 func TestAusKontext(t *testing.T) {
 	var inDerAnfrage, danach string
 	tuer := NewErmittler(nil).Middleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {

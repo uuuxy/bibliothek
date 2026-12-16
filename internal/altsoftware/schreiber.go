@@ -14,8 +14,8 @@ import (
 type Barcodequelle string
 
 const (
-	// BarcodeAltsoftware übernimmt den EAN-13, den das Etikett am Buch trägt: Altsoftwares Spalte
-	// Barcode (etikettZiffern), gerechnet aus Exemplar- und Bibliotheksnummer nur, wenn sie
+	// BarcodeAltsoftware übernimmt den EAN-13, den das Etikett am Buch trägt: die Spalte Barcode der bisherigen Bibliothekssoftware
+	// (etikettZiffern), gerechnet aus Exemplar- und Bibliotheksnummer nur, wenn sie
 	// fehlt (EtikettBarcode). Das ist der Wert, den der Scanner liest, nicht die daneben
 	// gedruckte Exemplarnummer. Der Bestand bleibt damit ohne Neubeklebung scannbar.
 	BarcodeAltsoftware Barcodequelle = "altsoftware"
@@ -40,7 +40,7 @@ type Optionen struct {
 
 // OptionenVorgabe liefert die Vorgaben für einen Lauf zum Zeitpunkt jetzt.
 func OptionenVorgabe(jetzt time.Time) Optionen {
-	// Jetzt wird zum Zugangsdatum, wo Altsoftware keins führt, und der Server läuft in UTC.
+	// Jetzt wird zum Zugangsdatum, wo die bisherige Bibliothekssoftware keins führt, und der Server läuft in UTC.
 	jetzt = jetzt.In(schulzeit.Zone())
 	return Optionen{
 		Barcodes:           BarcodeAltsoftware,
@@ -76,7 +76,7 @@ func newSchreiber(db repository.Datenbank, prot *uebernahme.Protokoll, opt Optio
 	return &schreiber{db: db, prot: prot, opt: opt}
 }
 
-// PruefeZielbestand bricht ab, wenn schon einmal ein Altsoftware-Import gelaufen ist.
+// PruefeZielbestand bricht ab, wenn schon einmal ein Import aus der bisherigen Bibliothekssoftware gelaufen ist.
 //
 // Ein zweiter Lauf legte jeden Titel und jedes Exemplar ein weiteres Mal an: Es gibt keinen
 // natürlichen Schlüssel, an dem Postgres das verhindern könnte, und der doppelte Bestand ließe
@@ -96,7 +96,7 @@ func PruefeZielbestand(ctx context.Context, db repository.Datenbank) error {
 	}
 	return fmt.Errorf(
 		"in der Zieldatenbank stehen bereits %d Titel, %d Exemplare und %d Schüler aus einem "+
-			"früheren Altsoftware-Import. Ein zweiter Lauf legt sie ein weiteres Mal an. "+
+			"früheren Import aus der bisherigen Bibliothekssoftware. Ein zweiter Lauf legt sie ein weiteres Mal an. "+
 			"Erst aufräumen (siehe docs/SCRIPTS.md), dann erneut starten",
 		titel, exemplare, schueler)
 }

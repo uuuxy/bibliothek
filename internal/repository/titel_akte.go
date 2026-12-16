@@ -9,23 +9,23 @@ import (
 // noch bestellt (SQLExemplarImBestand), IstVerfuegbar heißt nicht verliehen, ImAbholfach liegt
 // für eine Vormerkung zurück, solange die Abholfrist läuft (sqlExemplarNichtImAbholfach). Eigentum und
 // seine Herkunft folgen der einen Regel (ExemplarTopfSQL, exemplarTopfHerkunftSQL);
-// AltsoftwareEigentumsvermerk ist der Wortlaut aus Altsoftware, wenn es einen gab. LMFBarcode ist die
+// AltsoftwareEigentumsvermerk ist der Wortlaut aus der bisherigen Bibliothekssoftware, wenn es einen gab. LMFBarcode ist die
 // Nummer eines alten LMF-Etiketts, leer ohne.
 type TitelExemplar struct {
-	ID                      string
-	BarcodeID               string
-	LMFBarcode              string
-	ZustandNotiz            string
-	IstAusleihbar           bool
-	IstAusgesondert         bool
-	ImBestand               bool
-	ZustandAbwertungProzent int
-	IstVerfuegbar           bool
-	ImAbholfach             bool
-	Eigentum                string
-	EigentumHerkunft        string
+	ID                          string
+	BarcodeID                   string
+	LMFBarcode                  string
+	ZustandNotiz                string
+	IstAusleihbar               bool
+	IstAusgesondert             bool
+	ImBestand                   bool
+	ZustandAbwertungProzent     int
+	IstVerfuegbar               bool
+	ImAbholfach                 bool
+	Eigentum                    string
+	EigentumHerkunft            string
 	AltsoftwareEigentumsvermerk string
-	Standort                string
+	Standort                    string
 	// Signatur ist die eigene des Exemplars, leer, wenn es die seines Titels trägt (Migration 204).
 	Signatur string
 }

@@ -14,7 +14,7 @@ import (
 )
 
 // GET /api/buecher/exemplare/erkennen findet das Exemplar zu einer Nummer, damit die Suche im
-// Medienkatalog seinen Titel zeigt: über den Barcode, über das Etikett von Altsoftware (der Scanner
+// Medienkatalog seinen Titel zeigt: über den Barcode, über das Etikett von der bisherigen Bibliothekssoftware (der Scanner
 // liest bei 245678 den EAN-13 2456780012364) und über ein altes LMF-Etikett. Eine Nummer ohne
 // Exemplar ist ein leerer Treffer und kein Fehler; ein Ausweis mit dieser Nummer kommt nicht
 // heraus, die Tür hängt an view_books.
@@ -22,7 +22,7 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 
-	altsoftwareTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Altsoftware-Band", "ERK 1")
+	altsoftwareTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Band aus der bisherigen Bibliothekssoftware", "ERK 1")
 	altsoftwareExemplar := testdaten.LegeExemplarAn(t, pool, altsoftwareTitel, "245678", true, "")
 	lmfTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Lernmittel", "ERK 2")
 	lmfExemplar := testdaten.LegeExemplarAn(t, pool, lmfTitel, "B-ERK-LMF", true, "")
@@ -57,7 +57,7 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 		name, code, exemplar, titel string
 	}{
 		{"Barcode, wie er gespeichert ist", "245678", altsoftwareExemplar, altsoftwareTitel},
-		{"Etikett von Altsoftware, wie der Scanner es liest", "2456780012364", altsoftwareExemplar, altsoftwareTitel},
+		{"Etikett von der bisherigen Bibliothekssoftware, wie der Scanner es liest", "2456780012364", altsoftwareExemplar, altsoftwareTitel},
 		{"altes LMF-Etikett", "LMF-9783060158423-001", lmfExemplar, lmfTitel},
 		{"Leerzeichen um die Nummer", " 245678 ", altsoftwareExemplar, altsoftwareTitel},
 	}

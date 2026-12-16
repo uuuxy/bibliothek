@@ -49,7 +49,7 @@ func FindeAktivenSchuelerZuLUSDID(ctx context.Context, tx pgx.Tx, lusdID string)
 //
 // Die Bedingung schützt doppelt: `lusd_id IS NULL OR lusd_id LIKE 'altsoftware:%'` hält gegen
 // einen Wettlauf, in dem der Schüler inzwischen eine echte ID bekam (die Herkunftsmarke der
-// Altsoftware-Übernahme darf überschrieben werden). `NOT EXISTS` verhindert die Kollision am
+// Übernahme aus der bisherigen Bibliothekssoftware darf überschrieben werden). `NOT EXISTS` verhindert die Kollision am
 // Teilindex uniq_schueler_lusd_id_active, falls die ID inzwischen eine andere aktive Zeile
 // hält. Greift der Schutz, bleibt die Zeile unverändert und der Import läuft weiter; die
 // Zeile der Datei nimmt dann den Weg des Rückkehrers oder des Neuzugangs.

@@ -97,13 +97,13 @@ var eindeutigkeitBestand = []string{
 	// Rücksicht auf die Schreibweise (pruefeEmailEindeutig, 400 mit Satz), die Leserdatei fängt
 	// eine belegte Adresse beim Anlegen eines Kollegen ab (antworteAufKontoFehler, 409). Der Antrag
 	// auf Zugang schreibt die Adresse klein und übergeht eine belegte (LegeZugangsanfrageAn, ON
-	// CONFLICT DO NOTHING); die Übernahme aus Altsoftware vergibt je Person eine Platzhalter-Adresse.
+	// CONFLICT DO NOTHING); die Übernahme aus der bisherigen Bibliothekssoftware vergibt je Person eine Platzhalter-Adresse.
 	// Legen zwei Plätze zugleich dieselbe Adresse an, bekommt der zweite 500 mit dem neutralen Satz
 	// von apierrors.
 	"benutzer_email_key @ benutzer (email)",
 	// Befragt: Neue Exemplare ziehen ihre Nummer aus barcode_seq, abgeglichen gegen den Bestand
 	// (zieheFreieExemplarBarcodes). Das Ändern einer Nummer antwortet auf eine vergebene mit 409
-	// (IstExemplarBarcodeVergeben, internal/api/katalog/exemplar_barcode.go), die Übernahme aus Altsoftware gibt doppelten Nummern vorher eine
+	// (IstExemplarBarcodeVergeben, internal/api/katalog/exemplar_barcode.go), die Übernahme aus der bisherigen Bibliothekssoftware gibt doppelten Nummern vorher eine
 	// neue (klaereBarcodes).
 	"buecher_exemplare_barcode_id_key @ buecher_exemplare (barcode_id)",
 	// Befragt: Ein altes LMF-Etikett führt zu genau einem Exemplar; zwei mit derselben Nummer
@@ -115,7 +115,7 @@ var eindeutigkeitBestand = []string{
 	// (internal/repository/titel_isbn.go). Anlegen und Ändern in der Bestandstabelle übersetzen die
 	// Verletzung in ErrISBNDoppelt, die Türen antworten mit 409 und Satz
 	// (internal/api/katalog/titel_anlegen.go, endpunkte_buecher_aktualisieren.go). Die Übernahme aus
-	// Altsoftware klärt doppelte ISBN vorher.
+	// der bisherigen Bibliothekssoftware klärt doppelte ISBN vorher.
 	"buecher_titel_isbn_key @ buecher_titel (isbn)",
 	// Befragt, mit geraete_seriennummer_key: Anlegen und Ändern übersetzen die Verletzung in einen
 	// Fehler, der das Feld nennt (geraetEindeutigkeit); die Tür antwortet mit 409 und Satz
@@ -166,7 +166,7 @@ var eindeutigkeitBestand = []string{
 	// Befragt: Die Ausleihe an der Theke und das Nachbuchen schreiben mit ON CONFLICT DO NOTHING
 	// (sqlAusleihe). Die Theke gibt bei demselben Leser die bestehende Ausleihe zurück und weist
 	// sonst mit 409 und Satz ab (deuteAusleiheKonflikt); das Nachbuchen weist die Zeile ab. Die
-	// Übernahme aus Altsoftware siebt eine zweite offene Ausleihe vorher aus (Doppelbelegung).
+	// Übernahme aus der bisherigen Bibliothekssoftware siebt eine zweite offene Ausleihe vorher aus (Doppelbelegung).
 	"uniq_ausleihen_aktiv_exemplar @ ausleihen (exemplar_id) WHERE ((rueckgabe_am IS NULL) AND (exemplar_id IS NOT NULL))",
 	// Befragt: Die Ausleihe eines Geräts übersetzt die Verletzung in einen Konflikt mit Satz, an
 	// der Tür 409 (internal/service/geraet.go).
@@ -233,7 +233,7 @@ var eindeutigkeitBestand = []string{
 	"uniq_systematik_bezeichnung_ci @ systematik_kategorien (lower((bezeichnung)::text))",
 	// Befragt: Anlegen und Ändern eines Schülers antworten mit 409 und Satz
 	// (meldungSchuelerDuplikat), das Wiederherstellen nennt den Zwilling. Der LUSD-Abgleich und die
-	// Übernahme aus Altsoftware ordnen über Name und Geburtsdatum zu, bevor sie schreiben
+	// Übernahme aus der bisherigen Bibliothekssoftware ordnen über Name und Geburtsdatum zu, bevor sie schreiben
 	// (internal/lusd/klassifizierung.go, internal/altsoftware/schreiber_personen.go).
 	"unique_schueler_name_gebdatum @ leser (suchnorm((vorname)::text), suchnorm((nachname)::text), geburtsdatum) WHERE ((geburtsdatum IS NOT NULL) AND (deleted_at IS NULL) AND (lusd_id IS NULL))",
 	// Befragt: Das Vormerken erkennt die zweite Vormerkung am Constraint und antwortet mit 409 und

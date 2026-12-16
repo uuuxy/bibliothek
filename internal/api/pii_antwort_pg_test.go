@@ -421,7 +421,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/admin/settings/mail":               {URL: "/api/admin/settings/mail"},
 		"GET /api/admin/settings/adressabgleich":     {URL: "/api/admin/settings/adressabgleich"},
 		"GET /api/admin/permissions":                 {URL: "/api/admin/permissions"},
-		"GET /api/import/altsoftware-paket":              {URL: "/api/import/altsoftware-paket"},
+		"GET /api/import/altsoftware-paket":          {URL: "/api/import/altsoftware-paket"},
 		"GET /api/admin/system/backup-status":        {URL: "/api/admin/system/backup-status"},
 		"GET /api/admin/system/betriebsbereitschaft": {URL: "/api/admin/system/betriebsbereitschaft"},
 		"GET /api/admin/system/fehler-im-log":        {URL: "/api/admin/system/fehler-im-log"},

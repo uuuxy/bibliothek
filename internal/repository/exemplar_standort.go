@@ -13,7 +13,7 @@ import (
 )
 
 // Der Standort eines Exemplars: wo es steht, wenn nicht an
-// seinem Platz nach der Signatur. Die Übernahme aus Altsoftware schreibt ihn beim Anlegen
+// seinem Platz nach der Signatur. Die Übernahme aus der bisherigen Bibliothekssoftware schreibt ihn beim Anlegen
 // (internal/altsoftware), jedes andere neue Exemplar erbt ihn von den Exemplaren seines Titels
 // (sqlGeerbterStandort); von Hand wird er geändert wie das Eigentum: Exemplare eines Titels
 // markieren, einen Wert für alle setzen. Ein einzelnes Exemplar ist eine Liste mit einem
@@ -23,7 +23,7 @@ import (
 // nicht; der alte und der neue Wert stehen im Protokoll, damit eine Änderung für viele
 // Exemplare zurückzuverfolgen ist.
 
-// ExemplarStandortMaxZeichen ist die Länge, die chk_exemplar_standort zulässt (wie Altsoftwares Feld).
+// ExemplarStandortMaxZeichen ist die Länge, die chk_exemplar_standort zulässt (wie das Feld der bisherigen Bibliothekssoftware).
 const ExemplarStandortMaxZeichen = 255
 
 // exemplarStandortListeMax begrenzt eine Änderung wie exemplarEigentumListeMax: Beide ändern,
@@ -63,7 +63,7 @@ type StandortZahl struct {
 // alle Exemplare des Titels im Bestand tragen. Trägt eines keinen oder einen anderen, oder hat
 // der Titel kein Exemplar im Bestand, ist der Ausdruck NULL, und das neue steht nach der
 // Signatur. Jeder Weg, der ein Exemplar zu einem Titel anlegt, setzt ihn als Wert der Spalte
-// ein; die Übernahme aus Altsoftware bringt den Standort je Exemplar selbst mit.
+// ein; die Übernahme aus der bisherigen Bibliothekssoftware bringt den Standort je Exemplar selbst mit.
 //
 // titel ist die Kennung des Titels in der umgebenden Anweisung, als Parameter oder Spalte.
 // Der Alias e gehört hier den vorhandenen Exemplaren: Eine Spalte über e bände sich an sie.
@@ -175,7 +175,7 @@ func setzeStandortDesTitels(ctx context.Context, tx pgx.Tx, titelID string, anga
 }
 
 // setzeStandortBeimAnlegen gibt den Exemplaren, die das Anlegen eines Titels eben angelegt hat,
-// den Standort der Maske. Wie bei der Übernahme aus Altsoftware steht er von Anfang an da und ist
+// den Standort der Maske. Wie bei der Übernahme aus der bisherigen Bibliothekssoftware steht er von Anfang an da und ist
 // keine Änderung fürs Protokoll.
 func setzeStandortBeimAnlegen(ctx context.Context, q Datenbank, titelID, standort string) error {
 	standort = strings.TrimSpace(standort)

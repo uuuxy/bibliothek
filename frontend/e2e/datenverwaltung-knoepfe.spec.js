@@ -54,7 +54,7 @@ test('Datenverwaltung: gefüllt ist nur der Import einer gewählten Datei', asyn
 
 // Die Übernahme geht nur in ein leeres Programm; in einem mit Büchern hat sie nichts zu suchen. Den
 // Titel legt der Test selbst an: Die Datenbank der CI kann hier noch leer sein.
-test('Datenverwaltung: Im Programm mit Büchern steht keine Übernahme aus Altsoftware', async ({
+test('Datenverwaltung: Im Programm mit Büchern steht keine Übernahme aus der bisherigen Bibliothekssoftware', async ({
 	page
 }) => {
 	const titel = `E2E-Belegt-${uniqueSuffix()}`;
@@ -68,7 +68,9 @@ test('Datenverwaltung: Im Programm mit Büchern steht keine Übernahme aus Altso
 		await expect(
 			page.getByRole('heading', { name: 'Listenimport nach ISBN und Stückzahl' })
 		).toBeVisible();
-		await expect(page.getByRole('heading', { name: 'Übernahme aus Altsoftware' })).toHaveCount(0);
+		await expect(
+			page.getByRole('heading', { name: 'Übernahme aus der bisherigen Bibliothekssoftware' })
+		).toHaveCount(0);
 	} finally {
 		seedSQL(`DELETE FROM buecher_titel WHERE titel = '${titel}';`);
 	}

@@ -135,7 +135,7 @@ func istSperreAmLeser(err error) bool {
 
 // Eine Sperre von Hand lässt an der Theke nur die Rückgabe zu — beim Buch, beim Schulbuch
 // und beim Gerät, auch mit override_block; kein Protokolleintrag, denn nichts wurde
-// übergangen. Wie Altsoftware: aufheben in den Leserdaten.
+// übergangen. Wie die bisherige Bibliothekssoftware: aufheben in den Leserdaten.
 // Rot gesehen am Rückbau: pruefeAusleihSperren lässt die Sperre am Leser mit override_block
 // durch — das Buch geht raus.
 func TestTheke_SperreVonHandLaesstNurRueckgabeZu(t *testing.T) {
@@ -255,7 +255,7 @@ func TestTheke_KollegeWirdNieGesperrt(t *testing.T) {
 }
 
 // Eine offene Forderung zählt aus jedem Topf — auch die für ein verlorenes Schulbuch (Topf
-// des Landes) hält Bücherei und Gerät auf, ein Konto je Leser wie in Altsoftware. Sie ist ein
+// des Landes) hält Bücherei und Gerät auf, ein Konto je Leser wie in der bisherigen Bibliothekssoftware. Sie ist ein
 // Hinweis: override_block übergeht sie, am Buch wie am Gerät, und das
 // Protokoll hält es fest — erst wenn die Ausleihe steht. Die Zubehör-Liste liegt beim Gerät
 // zwischen Prüfung und Ausleihe; sie schreibt nichts.

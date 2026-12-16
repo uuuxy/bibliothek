@@ -109,9 +109,9 @@ func isbnVergeben(ctx context.Context, q Datenbank, isbn, eigeneID string) error
 }
 
 // gleichnamigOhneISBN nennt den Titel, der ohne ISBN in Titel und Autor gleich ist — wie
-// Altsoftware, das ohne Nummer Verfasser und Haupttitel vergleicht und ein weiteres Exemplar
+// die bisherige Bibliothekssoftware, die ohne Nummer Verfasser und Haupttitel vergleicht und ein weiteres Exemplar
 // anbietet. Wer die Auflage füllt, meint ein anderes Buch als den Titel mit anderer Auflage;
-// ohne Angabe zählt jeder gleichnamige, auch einer, der eine Auflage trägt (aus Altsoftware kommt
+// ohne Angabe zählt jeder gleichnamige, auch einer, der eine Auflage trägt (aus der bisherigen Bibliothekssoftware kommt
 // sie mit). Von mehreren gleichnamigen kommt zuerst einer mit Exemplar: Den zeigt auch der
 // Katalog.
 //

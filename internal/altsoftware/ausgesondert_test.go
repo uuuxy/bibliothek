@@ -48,7 +48,7 @@ func TestLeseAusgesondert(t *testing.T) {
 	want := []Ausgesondert{
 		{ID: "1", Exemplarnummer: "42", Titel: "Das Buch", Signatur: "LMF Deu 7", Vermerk: "Land Hessen", Grund: grundVerlust,
 			Zugang: am(2010, 5, 6), Abgang: am(2015, 2, 3), IstLernmittel: true},
-		{ID: "2", Exemplarnummer: "43", Titel: "[ohne Titel, Altsoftware 2]", Grund: grundAussortiert, Abgang: am(2015, 2, 4)},
+		{ID: "2", Exemplarnummer: "43", Titel: "[ohne Titel, die bisherige Bibliothekssoftware 2]", Grund: grundAussortiert, Abgang: am(2015, 2, 4)},
 		{ID: "3", Exemplarnummer: "44", Titel: "Bestellt", Signatur: "Ea", Grund: grundBestandskorrektur, Abgang: am(2015, 2, 5), NieEingetroffen: true},
 		{ID: "4", Exemplarnummer: "45", Titel: "Bedarf", Signatur: "Ea", Grund: grundBestandskorrektur, Abgang: am(2015, 2, 6), NieEingetroffen: true},
 	}

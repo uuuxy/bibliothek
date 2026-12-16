@@ -22,7 +22,7 @@ func IstAussonderungsgrund(grund string) bool {
 	return false
 }
 
-// abgangsgrundText übersetzt den gespeicherten Grund in die Wörter der Schule, wie sie in Altsoftware
+// abgangsgrundText übersetzt den gespeicherten Grund in die Wörter der Schule, wie sie in der bisherigen Bibliothekssoftware
 // am häufigsten standen.
 func abgangsgrundText(grund string) string {
 	switch grund {

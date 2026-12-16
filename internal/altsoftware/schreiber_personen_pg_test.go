@@ -60,7 +60,7 @@ func TestSonderkontenKommenMitIhrerArt(t *testing.T) {
 			t.Errorf("Ausweis %s (%s): Konten mit Platzhalter-Adresse = %d, erwartet %d", ausweis, soll.art, n, soll.konto)
 		}
 	}
-	if text := protokoll(); strings.Contains(text, "Altsoftware-Gruppe") {
+	if text := protokoll(); strings.Contains(text, "Gruppe aus der bisherigen Bibliothekssoftware") {
 		t.Errorf("die Gruppe steht an der Leserzeile, nicht mehr im Protokoll:\n%s", text)
 	}
 }
@@ -91,7 +91,7 @@ func TestLeserOhneZuordnungSchreibtNiemanden(t *testing.T) {
 	}
 }
 
-// TestLehrkraftUndLiVBekommenIhrePersonenart: Altsoftware führt Referendare in einer eigenen
+// TestLehrkraftUndLiVBekommenIhrePersonenart: die bisherige Bibliothekssoftware führt Referendare in einer eigenen
 // Gruppe. Sie kommen ins Kollegium mit der Personenart „liv" (Lehrkraft im
 // Vorbereitungsdienst), Lehrkräfte mit „lehrkraft".
 func TestLehrkraftUndLiVBekommenIhrePersonenart(t *testing.T) {
@@ -124,18 +124,18 @@ func TestLehrkraftUndLiVBekommenIhrePersonenart(t *testing.T) {
 	}
 }
 
-// TestAbgegangeneKommenAlsEhemalige: Wen Altsoftware als abgegangen führt, der kommt an wie ein
+// TestAbgegangeneKommenAlsEhemalige: Wen die bisherige Bibliothekssoftware als abgegangen führt, der kommt an wie ein
 // Ehemaliger aus dem LUSD-Abgleich (repository.SperreAbgaenger): gesperrt, die Uhr der Karenz
 // gestempelt, das Jahr der Übernahme als Abgangsjahr, und als Klasse die der Ehemaligen statt des
 // Gruppenkürzels „Ab". Sonst stünde er in der Akte als aktiv da und könnte an der Theke ausleihen.
-// Eine Sperre aus Altsoftware behält ihren Grund, wie ein Grund von Hand im LUSD-Abgleich.
+// Eine Sperre aus der bisherigen Bibliothekssoftware behält ihren Grund, wie ein Grund von Hand im LUSD-Abgleich.
 func TestAbgegangeneKommenAlsEhemalige(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
 	s, _ := testSchreiber(t, pool, nil)
 
 	gesperrt := leser("6", "106", "Ab", ArtAbgegangen)
-	gesperrt.Sperrgrund = "In Altsoftware gesperrt am 12.03.2024: Ausweis verloren"
+	gesperrt.Sperrgrund = "In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024: Ausweis verloren"
 	ab := &Altbestand{Leser: []Leser{leser("5", "105", "Ab", ArtAbgegangen), gesperrt}}
 	if _, err := s.schreibePersonen(context.Background(), ab); err != nil {
 		t.Fatalf("schreibePersonen: %v", err)
@@ -316,13 +316,13 @@ func TestDoppelteAusweisnummerWeichtAus(t *testing.T) {
 	}
 }
 
-// TestErsatznummerKommtNieWieder: Die Ersatznummer A-<Altsoftware-Kennung> erfindet der Lauf
+// TestErsatznummerKommtNieWieder: Die Ersatznummer A-<Kennung aus der bisherigen Bibliothekssoftware> erfindet der Lauf
 // selbst — sie ist eine Vergabe im Nummernkreis des Generators. Sie
 // darf keine Nummer sein, die schon einmal in der Leserdatei stand: nicht die eines Lesers
 // im Papierkorb, nicht eine ausgeschiedene, und nicht dieselbe Zahl in anderer Schreibweise
 // (A-01234 und A-1234) und keine Ersatzform eines Lesers im Papierkorb (A-1236-2). Deren Karte
 // buchte sonst an der Theke auf die übernommene Person.
-// Die Kennungen haben vier Stellen und wachsen mit jeder Anlage in Altsoftware; sie
+// Die Kennungen haben vier Stellen und wachsen mit jeder Anlage in der bisherigen Bibliothekssoftware; sie
 // erreichen den Bereich, in dem der Generator seit A-10001 vergibt.
 func TestErsatznummerKommtNieWieder(t *testing.T) {
 	pool := pgTestPool(t)
@@ -364,7 +364,7 @@ func TestErsatznummerKommtNieWieder(t *testing.T) {
 			t.Fatalf("Leser %s lesen: %v", kennung, err)
 		}
 		if ist != erwartet {
-			t.Errorf("Altsoftware-Leser %s trägt %q, erwartet %q", kennung, ist, erwartet)
+			t.Errorf("Leser aus der bisherigen Bibliothekssoftware %s trägt %q, erwartet %q", kennung, ist, erwartet)
 		}
 	}
 	if text := protokoll(); !strings.Contains(text, "Karte muss neu gedruckt werden") {
@@ -373,7 +373,7 @@ func TestErsatznummerKommtNieWieder(t *testing.T) {
 }
 
 // TestFremdLeserNummerGewinnt: Der Ausweis liefert beim Scannen die Nummer seines Herstellers
-// (ein Buchstabe und elf Ziffern, hier erfunden: „B12345678901"); Altsoftware hält sie in FremdLeserNummer. Steht eine da, wird sie die
+// (ein Buchstabe und elf Ziffern, hier erfunden: „B12345678901"); die bisherige Bibliothekssoftware hält sie in FremdLeserNummer. Steht eine da, wird sie die
 // Ausweisnummer, nicht die Lesernummer; sonst fände kein alter Ausweis seine Person.
 func TestFremdLeserNummerGewinnt(t *testing.T) {
 	pool := pgTestPool(t)
@@ -446,7 +446,7 @@ func TestAusweisnummerGleichBuchBarcodeWeichtAus(t *testing.T) {
 	}
 }
 
-// TestErsatznummerWeichtVergebenerNummerAus: Die Ersatznummer „L-<Altsoftware-Nummer>" kann schon
+// TestErsatznummerWeichtVergebenerNummerAus: Die Ersatznummer „L-<Nummer aus der bisherigen Bibliothekssoftware>" kann schon
 // vergeben sein, etwa von Hand an eine Lehrkraft. Die Datenbank wiese den Import dann ab;
 // ausweichen soll er trotzdem.
 func TestErsatznummerWeichtVergebenerNummerAus(t *testing.T) {
@@ -636,7 +636,7 @@ func TestImportierteLehrkraftIstAmScannerAuffindbar(t *testing.T) {
 	}
 }
 
-// TestSperreAusAltsoftwareKommtMit: Ein Schüler, den Altsoftware sperrt, kommt gesperrt an, mit Datum und
+// TestSperreAusAltsoftwareKommtMit: Ein Schüler, den die bisherige Bibliothekssoftware sperrt, kommt gesperrt an, mit Datum und
 // Begründung als Grund, über die Tür der Akte. Eine gesperrte Lehrkraft nicht, denn das Programm
 // sperrt Kollegen nicht; das steht im Protokoll.
 func TestSperreAusAltsoftwareKommtMit(t *testing.T) {
@@ -645,16 +645,16 @@ func TestSperreAusAltsoftwareKommtMit(t *testing.T) {
 	s, protokoll := testSchreiber(t, pool, nil)
 
 	gesperrt := leser("1", "24", "07H1", ArtSchueler)
-	gesperrt.Sperrgrund = "In Altsoftware gesperrt am 12.03.2024: Ausweis verloren"
+	gesperrt.Sperrgrund = "In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024: Ausweis verloren"
 	kollege := leser("3", "26", "", ArtLehrkraft)
-	kollege.Sperrgrund = "In Altsoftware gesperrt am 01.02.2023"
+	kollege.Sperrgrund = "In der bisherigen Bibliothekssoftware gesperrt am 01.02.2023"
 	ab := &Altbestand{Leser: []Leser{gesperrt, leser("2", "25", "07H1", ArtSchueler), kollege}}
 	bericht, err := s.schreibePersonen(context.Background(), ab)
 	if err != nil {
 		t.Fatalf("schreibePersonen: %v", err)
 	}
 	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE barcode_id = '24' AND is_manually_blocked
-		AND block_reason = 'In Altsoftware gesperrt am 12.03.2024: Ausweis verloren'`); n != 1 {
+		AND block_reason = 'In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024: Ausweis verloren'`); n != 1 {
 		t.Errorf("der gesperrte Schüler muss mit Grund gesperrt ankommen, gefunden: %d", n)
 	}
 	if n := zaehle(t, pool, `SELECT count(*) FROM leser WHERE barcode_id IN ('25', '26')
@@ -669,7 +669,7 @@ func TestSperreAusAltsoftwareKommtMit(t *testing.T) {
 	}
 }
 
-// Scheitert eine Person, nennt der Fehler ihre Kennung aus Altsoftware und nicht ihren Namen: Ein
+// Scheitert eine Person, nennt der Fehler ihre Kennung aus der bisherigen Bibliothekssoftware und nicht ihren Namen: Ein
 // abgebrochener Lauf steht mit seinem Fehler im Log des Programms und in der Alarm-Mail.
 func TestFehlertextDerPersonenOhneNamen(t *testing.T) {
 	pool := pgTestPool(t)

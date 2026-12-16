@@ -150,7 +150,7 @@ func TestBuchEtikett_WasPasstBleibtWieEsIst(t *testing.T) {
 	}
 }
 
-// etikettNummern sind die Formen von Nummern im Bestand: vom Programm, vom Altsoftware-Etikett, die
+// etikettNummern sind die Formen von Nummern im Bestand: vom Programm, vom Etikett aus der bisherigen Bibliothekssoftware, die
 // lange LMF-Nummer und eine von Hand eingetragene so lang, wie barcode_id sie fasst (100 Zeichen).
 var etikettNummern = []string{"B-10001", "1000000000001", "LMF-9783060158423-001", strings.Repeat("8", 100)}
 

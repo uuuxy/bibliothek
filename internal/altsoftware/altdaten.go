@@ -17,7 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Die Altdaten sind alles, was Altsoftware führt und wofür das Programm kein Feld hat. Jede Tabelle des Pakets
+// Die Altdaten sind alles, was die bisherige Bibliothekssoftware führt und wofür das Programm kein Feld hat. Jede Tabelle des Pakets
 // kommt zeilengetreu mit: was an einer Person hängt, in leser.altdaten, alles andere als CSV in die Tabelle
 // altdaten. Dort steht kein Leser: Die Auskunft und die Löschläufe finden ihn nur an der Leserzeile.
 
@@ -232,7 +232,7 @@ func (l *altdatenlauf) spaltenMitFeld(p Leser, stand leserstand) []string {
 }
 
 // schreibeLeser legt die gesammelten Zeilen an die Leser: eine Liste mit einem Eintrag je Person aus
-// Altsoftware, damit beim Zusammenführen zweier Leser beide stehen bleiben.
+// der bisherigen Bibliothekssoftware, damit beim Zusammenführen zweier Leser beide stehen bleiben.
 func (l *altdatenlauf) schreibeLeser(ctx context.Context) error {
 	tx, err := l.s.db.Begin(ctx)
 	if err != nil {

@@ -25,7 +25,7 @@ var einzelrechte = map[string]string{
 	"handle_reports":      "handle_requests",
 	"edit_mail_templates": "manage_settings",
 	"view_system_status":  "manage_settings",
-	"import_altsoftware":      "manage_settings",
+	"import_altsoftware":  "manage_settings",
 	"edit_card_layout":    "manage_school_settings",
 	"view_admin_log":      "manage_users",
 }

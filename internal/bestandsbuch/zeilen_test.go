@@ -25,7 +25,7 @@ func TestBarcodeText(t *testing.T) {
 		{"andere Vorsilbe folgt nicht", []string{"A-00100", "B-00101", "B-00102"}, "A-00100, B-00101, B-00102"},
 		{"andere Stellenzahl folgt nicht", []string{"B-0099", "B-00100", "B-00101"}, "B-0099, B-00100, B-00101"},
 		{"ohne Ziffern am Ende", []string{"XYZ", "B-1"}, "B-1, XYZ"},
-		{"Altsoftware-Nummern ohne Vorsilbe", []string{"012347", "012345", "012346"}, "012345 – 012347"},
+		{"Nummern aus der bisherigen Bibliothekssoftware ohne Vorsilbe", []string{"012347", "012345", "012346"}, "012345 – 012347"},
 	} {
 		if got := barcodeText(f.barcodes); got != f.want {
 			t.Errorf("%s: barcodeText(%q) = %q, erwartet %q", f.name, f.barcodes, got, f.want)

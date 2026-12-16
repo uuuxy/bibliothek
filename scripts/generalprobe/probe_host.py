@@ -6,11 +6,11 @@ Gibt nie einen Namen aus: nur Nummern, Zählungen und Gruppenbezeichnungen.
   stichprobe VERZ VERLIEHEN AUS           Etikettenwerte je Stellenzahl, dazu ein verliehenes Buch
   protokoll  LOG                          Protokoll der Übernahme nach Schwere und Grund gezählt
   leerraum   VERZ                         Titel mit zwei Leerzeichen in Folge oder geschütztem Leerzeichen
-  auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in Altsoftware
+  auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in der bisherigen Bibliothekssoftware
   leser      VERZ DBLISTE                 Leser, deren Anschrift, Telefon, E-Mail, Bemerkung oder Kürzel anders
-                                          steht als in Altsoftware
-  titel      VERZ DBLISTE                 Titel, deren weitere Angaben anders stehen als in Altsoftware
-  exemplar   VERZ DBLISTE                 Exemplare, deren Hinweis oder Eigentum anders steht als in Altsoftware
+                                          steht als in der bisherigen Bibliothekssoftware
+  titel      VERZ DBLISTE                 Titel, deren weitere Angaben anders stehen als in der bisherigen Bibliothekssoftware
+  exemplar   VERZ DBLISTE                 Exemplare, deren Hinweis oder Eigentum anders steht als in der bisherigen Bibliothekssoftware
 """
 import csv
 import json
@@ -22,7 +22,7 @@ from collections import Counter
 csv.field_size_limit(10**9)
 TITEL_CSV = "/titel.csv"
 
-# Altsoftwares Spalte Barcode ist der EAN-13 in EAN-Schrift-Setzform (docs/SCRIPTS.md, Abschnitt 1):
+# Die Spalte Barcode der bisherigen Bibliothekssoftware ist der EAN-13 in EAN-Schrift-Setzform (docs/SCRIPTS.md, Abschnitt 1):
 # „7 *qjpöpö#-yxccv*" — die Tastaturreihen stehen für die Ziffern 1…9, 0. Hier unabhängig von
 # altsoftware.etikettZiffern gelesen: Die Probe soll prüfen, ob der Wert vom Etikett an der Theke
 # ein Buch findet, nicht ob der Code mit sich selbst übereinstimmt.
@@ -100,7 +100,7 @@ def leerraum(verz):
 
 
 def auflage(verz, db_liste):
-    """Vergleicht je Titel der Datenbank die Auflage mit Altsoftwares Spalte, hier unabhängig vom Code
+    """Vergleicht je Titel der Datenbank die Auflage mit der Spalte der bisherigen Bibliothekssoftware, hier unabhängig vom Code
     der Übernahme gelesen: ein Leerzeichen zwischen den Wörtern, höchstens 50 Zeichen. Gibt aus:
     Abweichungen, verglichene Titel, Titel mit Auflage im Paket."""
     with open(verz + TITEL_CSV, encoding="utf-8", newline="") as f:
@@ -135,7 +135,7 @@ def kuerzel_aus(zeile):
 
 
 def leser(verz, db_liste):
-    """Vergleicht je Leser der Datenbank, was Altsoftware über ihn führt; zugeordnet wird über die
+    """Vergleicht je Leser der Datenbank, was die bisherige Bibliothekssoftware über ihn führt; zugeordnet wird über die
     Buchungsnummer (Schüler) oder die Karte (Kollegium). Das Kollegium führt keine Anschrift. Gibt aus: Abweichungen, verglichene Leser, mit Straße, mit Telefon, mit E-Mail, mit
     Bemerkung, mit Kürzel."""
     quelle = {}
@@ -222,9 +222,9 @@ def hinweis_aus(zeile, titelhinweis):
 
 
 def exemplar(verz, db_liste):
-    """Vergleicht je Exemplar der Datenbank den Hinweis mit Altsoftwares Spalten und, wo Altsoftware keinen
+    """Vergleicht je Exemplar der Datenbank den Hinweis mit den Spalten der bisherigen Bibliothekssoftware und, wo die bisherige Bibliothekssoftware keinen
     Eigentumsvermerk führt, das Eigentum mit der Erwerbungsart. Vor dem Hinweis kann in der Notiz der
-    Grund einer Sperre stehen („In Altsoftware: …; …“), der Lieferant steht mit Namen. Gibt aus: Abweichungen, verglichene Exemplare,
+    Grund einer Sperre stehen („In der bisherigen Bibliothekssoftware: …; …“), der Lieferant steht mit Namen. Gibt aus: Abweichungen, verglichene Exemplare,
     Exemplare mit Hinweis, Exemplare, die die Erwerbungsart zur Spende macht."""
     angaben = json.load(open(verz + "/paket.json", encoding="utf-8"))
     spenden = set(angaben.get("spenden") or [])
@@ -245,7 +245,7 @@ def exemplar(verz, db_liste):
         quelle = soll[e["id"]]
         hinweis = hinweis_aus(quelle, titelhinweise.get(quelle["Titel"].strip(), ""))
         notiz = e["notiz"]
-        if notiz.startswith("In Altsoftware"):
+        if notiz.startswith("In der bisherigen Bibliothekssoftware"):
             notiz = notiz.partition("; ")[2]
         spende = (quelle.get("Erwerbungsart") or "").strip() in spenden
         ohne_vermerk = not (quelle.get("Eigentumsvermerk") or "").strip()

@@ -10,7 +10,7 @@
 	 * in der Leserdatei, und die Freischaltung würde einen zweiten Eintrag festschreiben
 	 * (Ausweis und Ausleihen am ersten, die Anmeldung am zweiten):
 	 *
-	 *  1. Altsoftware-Treffer: Eine aus Altsoftware übernommene Lehrkraft hat nur eine
+	 *  1. Treffer aus der bisherigen Bibliothekssoftware: Eine aus der bisherigen Bibliothekssoftware übernommene Lehrkraft hat nur eine
 	 *     Platzhalter-Adresse (internal/altsoftware/schreiber_personen.go: …@altsoftware.invalid).
 	 *     Der Server verbindet mit Absicht nicht über den Namen
 	 *     (internal/auth/selbstanmeldung_altsoftware_pg_test.go).
@@ -72,13 +72,14 @@
 			konten
 				.filter(
 					(u) =>
-						(u.email ?? '').trim().toLowerCase().endsWith(ALTSOFTWARE_PLATZHALTER) && gleicherName(a, u)
+						(u.email ?? '').trim().toLowerCase().endsWith(ALTSOFTWARE_PLATZHALTER) &&
+						gleicherName(a, u)
 				)
 				.map((u) => ({
 					schluessel: `lit|${a.id}|${u.id}`,
 					name: `${a.vorname} ${a.nachname}`.trim(),
 					ausweis: u.barcode_id || '',
-					herkunft: 'steht schon aus der Altsoftware-Übernahme im Bestand',
+					herkunft: 'steht schon aus der Übernahme im Bestand',
 					zielID: u.leser_id || '',
 					quelleID: a.leser_id || ''
 				}))
@@ -104,7 +105,7 @@
 			return;
 		}
 		// Die Kandidatensuche nennt jeden Kollegen; wer ein Konto hat, ist nicht „ohne Zugang“
-		// (der aus Altsoftware steht schon in trefferAusListe).
+		// (der aus der bisherigen Bibliothekssoftware steht schon in trefferAusListe).
 		const mitKonto = new Set(konten.map((u) => u.leser_id).filter(Boolean));
 		let verworfen = false;
 		(async () => {

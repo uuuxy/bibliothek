@@ -138,13 +138,13 @@ func TestSetzeSchlagworte_Grenzen(t *testing.T) {
 	if _, err := SetzeSchlagworte(ctx, pool, id, []string{strings.Repeat("ä", SchlagwortMaxZeichen)}); err != nil {
 		t.Errorf("%d Umlaute (an der Grenze): %v", SchlagwortMaxZeichen, err)
 	}
-	// So viele, wie Altsoftware an einem Titel führen kann.
+	// So viele, wie die bisherige Bibliothekssoftware an einem Titel führen kann.
 	altsoftware := make([]string, 282)
 	for i := range altsoftware {
 		altsoftware[i] = fmt.Sprintf("Pflanze %d", i)
 	}
 	if got, err := SetzeSchlagworte(ctx, pool, id, altsoftware); err != nil || len(got) != 282 {
-		t.Errorf("282 Wörter wie in Altsoftware: %d gespeichert, Fehler %v", len(got), err)
+		t.Errorf("282 Wörter wie in der bisherigen Bibliothekssoftware: %d gespeichert, Fehler %v", len(got), err)
 	}
 }
 
@@ -243,7 +243,7 @@ func TestSchlagwortVorschlaege_HaeufigsteZuerstGekapptOhneWaisen(t *testing.T) {
 }
 
 // Wer tippt, bekommt Treffer über alle Wörter. Lüde das Feld nur die 500 Häufigsten, blieben die
-// meisten Wörter aus Altsoftware ungezeigt, und wer „Pilz" tippt, sähe das vorhandene „Zwergpilze"
+// meisten Wörter aus der bisherigen Bibliothekssoftware ungezeigt, und wer „Pilz" tippt, sähe das vorhandene „Zwergpilze"
 // nicht. Der Fall hier: ein seltenes Wort jenseits der Kappung, Anfangstreffer zuerst, dann
 // die häufigsten; Verweise und Wörter ohne Titel nie; „%" ist Text; zerlegte Umlaute im
 // Suchtext treffen; die Treffer einer Suche sind gekappt.

@@ -72,7 +72,7 @@ func TestAusleiheTrifftDieRichtigeSpalte(t *testing.T) {
 	}
 }
 
-// TestHeuteFaelligIstNichtUeberfaellig: Ein Buch, das laut Altsoftware heute zurück soll, gehört erst morgen
+// TestHeuteFaelligIstNichtUeberfaellig: Ein Buch, das laut der bisherigen Bibliothekssoftware heute zurück soll, gehört erst morgen
 // auf die Mahnliste. Und eine laufende Ausleihe ohne Verleihdatum bleibt bei ihrem Leser.
 func TestHeuteFaelligIstNichtUeberfaellig(t *testing.T) {
 	pool := pgTestPool(t)
@@ -210,7 +210,7 @@ func TestAusleiheOhneLeserWirdGemeldet(t *testing.T) {
 	}
 }
 
-// TestAusleihenDesFachbereichsKommenAlsDauerleihe: Die Bücher, die ein Fachbereich in Altsoftware
+// TestAusleihenDesFachbereichsKommenAlsDauerleihe: Die Bücher, die ein Fachbereich in der bisherigen Bibliothekssoftware
 // auf sein Sammelkonto gebucht hat, stehen in den Fachräumen. Ihre Ausleihen kommen mit —
 // als Dauerleihe wie bei einer Lehrkraft (ist_handapparat), also ohne Mahnung, und an der
 // Leserzeile, obwohl der Fachbereich kein Konto hat. Ein Schüler „Im Ausland" daneben behält
@@ -242,7 +242,7 @@ func TestAusleihenDesFachbereichsKommenAlsDauerleihe(t *testing.T) {
 }
 
 // TestRueckgabeVorAusgabeWirdVerworfen: check_return_date verlangt rueckgabe_am >=
-// ausgeliehen_am. Ein Rückgabedatum davor ist ein Datenfehler in Altsoftware — die Zeile
+// ausgeliehen_am. Ein Rückgabedatum davor ist ein Datenfehler in der bisherigen Bibliothekssoftware — die Zeile
 // deswegen zu verlieren wäre unnötig.
 func TestRueckgabeVorAusgabeWirdVerworfen(t *testing.T) {
 	pool := pgTestPool(t)

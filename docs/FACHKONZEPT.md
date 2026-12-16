@@ -9,8 +9,8 @@ Beschreibt die funktionale Business-Logik der Bibliothekssoftware auf Basis der 
 Die Software nutzt an der Theke ein eingabefokussiertes Design für Ausleihe und Rückgabe. Ein
 einziges Eingabefeld (Omnibox) verarbeitet alle Scans.
 
-**Der Normalfall ist ohne Präfix.** Die Ausweise und Buchetiketten aus dem Altsoftware-
-Altbestand tragen nackte Nummern und dürfen nicht neu gedruckt werden; ein Scan wird
+**Der Normalfall ist ohne Präfix.** Die Ausweise und Buchetiketten aus dem Altbestand der
+bisherigen Bibliothekssoftware tragen nackte Nummern und dürfen nicht neu gedruckt werden; ein Scan wird
 deshalb der Reihe nach aufgelöst:
 
 ```
@@ -19,7 +19,7 @@ Buch-Exemplar → Ausweis (Schüler wie Kollegium) → Volltextsuche im Katalog
 
 Alle Leser stehen in einer Tabelle (Migration 125); eine Stufe sucht den Leser zum Ausweis,
 gleich welcher Art (`verarbeiteOhneVorsilbe`). Das geht auf, weil die Formen verschieden sind: Buchetiketten liefern eine 13-stellige
-EAN-13, Schülerausweise Altsoftwares verschlüsselten Leserbarcode („B“ und elf Ziffern). Die Vorgängersoftware Altsoftware
+EAN-13, Schülerausweise den verschlüsselten Leserbarcode der bisherigen Bibliothekssoftware („B“ und elf Ziffern). Die bisherige Bibliothekssoftware
 kennt überhaupt keine Präfixe — sie hat getrennte Suchfelder, wir haben eines für alles.
 
 **Präfixe sind eine Abkürzung**, kein Muss. Sie überspringen die Auflösung und sprechen
@@ -28,18 +28,18 @@ den Bereich direkt an:
 - **`A-[Barcode]` (Leser):** Lädt das Konto eines Lesers (inkl. offener Ausleihen, Mahnungen und Sperren).
 - **`S-[Barcode]`, `L-[Barcode]`:** dasselbe für die älteren Vorsilben; neu vergeben werden sie nicht.
 - **`B-[Barcode]` (Buch-Exemplar):** Führt eine Aktion mit einem Buch aus.
-- **`LMF-[Barcode]`:** dasselbe wie `B-`. Manche Lernmittel tragen ein Etikett, das so beginnt ([altsoftware_schema_befund.md](altsoftware_schema_befund.md), „Das Etikett ist entschlüsselt").
+- **`LMF-[Barcode]`:** dasselbe wie `B-`. Manche Lernmittel tragen ein Etikett, das so beginnt.
 - **`G-[Barcode]` (Gerät):** Führt eine Aktion mit Hardware (z. B. Laptops, iPads) aus.
 
 **Eine Vorsilbe für alle Ausweise: `A-`.** Eine Vorsilbe je Herkunft (`S-` aus Handanlage
-und LUSD-Import, `L-` aus dem Altsoftware-Personenlauf) behauptete etwas über die Person; wer
+und LUSD-Import, `L-` aus dem Personenlauf der Übernahme) behauptete etwas über die Person; wer
 jemand ist, steht in den Stammdaten und nicht auf seinem Ausweis. Gelesen werden `S-` und
 `L-` weiter: Es gibt Karten mit ihnen, und Nummern werden nicht recycelt.
 
 Die Vorsilbe selbst BLEIBT, und der Grund ist nicht offensichtlich: **Ohne Netz ist sie
 die einzige Information, an der die Theke einen Buchscan von einem Ausweisscan
-unterscheiden kann.** Offline gibt es niemanden zu fragen. Altsoftware kommt ohne aus, weil
-dort Nummer und Scanwert zwei verschiedene Dinge sind: Den Scanwert der Karte rechnet Altsoftware
+unterscheiden kann.** Offline gibt es niemanden zu fragen. Die bisherige Bibliothekssoftware kommt ohne aus, weil
+dort Nummer und Scanwert zwei verschiedene Dinge sind: Den Scanwert der Karte rechnet die bisherige Bibliothekssoftware
 beim Druck aus Lesernummer und Bibliotheksnummer; dieses zweite Feld haben wir nicht.
 
 **Der Bindestrich als ß:** Ein Handscanner mit amerikanischer Tastatur tippt an einem
@@ -226,7 +226,7 @@ Das Mahnwesen kennt eine Frage: Welche offenen Bücher von Schülern sind über 
 
 - **Liste:** `GET /api/mahnwesen` nennt je Klasse und Schüler die offenen Bücher mit abgelaufener Frist. Die Reiter „Akut fällig" (bis 14 Tage) und „Eskaliert" (darüber) teilen sie nach der längsten Überschreitung je Schüler; gerechnet wird in der Oberfläche (`berechneMahnstufe`). Ehemalige stehen als eigene Gruppe am Ende (`ehemalige` in der Antwort), gleich welche Klasse sie zuletzt trugen: Der Klassenname gehört nach der Versetzung einem anderen Jahrgang. Die Gruppe hat keine Klassenleitung; der Mahnlauf lässt sie aus.
 - **Was hinausgeht:** der Mahnbrief je Schüler aus der Auswahl („Mahnbriefe drucken", `POST /api/admin/mahnungen/bulk-print`): ein Brief an die Eltern für das Fensterkuvert mit Anschrift und dem Text der Vorlage `MAHNUNG_ELTERN`; einen volljährigen Schüler schreibt er selbst an, mit der Vorlage `MAHNUNG_VOLLJAEHRIG`, wie Bescheid und Ersatzforderung (`sqlVolljaehrig`, ohne Geburtsdatum minderjährig). Ehemalige bekommen ihn wie alle über die Auswahl. Daneben, ohne zu zählen: je Klasse eine Mail an die Klassenleitung mit einem Blatt je Kind („Alle anmahnen", `POST /api/mail/send-bulk-overdue`) und der Ausdruck der Liste als Tabelle („Liste drucken"); er entsteht im Browser aus der geladenen Liste (`utils/mahnlisteDruck.js`). Ist eine Klasse gewählt, hakt der Versanddialog nur sie vor, hier wie bei den Kontoauszügen der Abgänger (`ui/KlassenVersandDialog`, `vorwahl`). Beide Knöpfe wirken auf die Mahnliste und stehen im Reiter „Schadensersatz“ nicht.
-- **Mahnstufe:** Nur der Druck der Mahnbriefe zählt sie (`ErhoeheMahnstufe`), höchstens einmal je Kalendertag der Schule und nur für ein Buch, das auf dem Brief steht: das offene Buch eines Schülers mit abgelaufener Frist. Ein zweiter Druck am selben Tag liefert den Brief und zählt nicht. Rückt die Frist in die Zukunft (Verlängerung, Termin aus dem LMF-Plan, Datum von Hand), fällt sie auf null. Sie steht an der Ausleihe (`ausleihen.mahnstufe`, `letztes_mahndatum`). Die Mahnliste zeigt je Schüler die höchste Zahl und den jüngsten Tag über seine Bücher („2× gemahnt, zuletzt 26.09.2026"), das Fenster für den Bescheid je Buch; eine aus Altsoftware übernommene Mahnstufe hat keinen Tag. Das Programm knüpft weder eine Gebühr noch eine Sperre an sie.
+- **Mahnstufe:** Nur der Druck der Mahnbriefe zählt sie (`ErhoeheMahnstufe`), höchstens einmal je Kalendertag der Schule und nur für ein Buch, das auf dem Brief steht: das offene Buch eines Schülers mit abgelaufener Frist. Ein zweiter Druck am selben Tag liefert den Brief und zählt nicht. Rückt die Frist in die Zukunft (Verlängerung, Termin aus dem LMF-Plan, Datum von Hand), fällt sie auf null. Sie steht an der Ausleihe (`ausleihen.mahnstufe`, `letztes_mahndatum`). Die Mahnliste zeigt je Schüler die höchste Zahl und den jüngsten Tag über seine Bücher („2× gemahnt, zuletzt 26.09.2026"), das Fenster für den Bescheid je Buch; eine aus der bisherigen Bibliothekssoftware übernommene Mahnstufe hat keinen Tag. Das Programm knüpft weder eine Gebühr noch eine Sperre an sie.
 - **Gesuchte Bücher:** Ein Buch, das laut Leser zurückgegeben, aber weder zurückgebucht noch im Regal ist, meldet die Bibliothek in der Leserakte als gesucht (§14). Solange mahnt das Programm es auf keinem Weg: nicht in der Liste, nicht in der Mail an die Klassenleitung, nicht im Mahnbrief und in seiner Mahnstufe, nicht in den Zahlen des Mahnwesens und nicht im Bescheid (`repository.sqlAusleiheNichtGesucht`). Die Überfällig-Automatik an der Theke (§2.2) zählt es weiter mit.
 - **Rechte:** Die Liste sehen und drucken verlangt `view_dunning` („Mahnwesen anzeigen“). Mahnbriefe drucken und der Mahnlauf verlangen `send_dunning` („Mahnungen versenden“): Der Druck zählt die Mahnung, der Lauf verschickt.
 - **Sperre und Geld:** Was ein Kind an der Theke anhält, steht in §2.2 (überfällige Bücher nach Zahl und Dauer, offene Forderung, Sperre von Hand). Eine Forderung entsteht mit einer Verlust- oder Schadensmeldung und dem Bescheid (§14); Mahngebühren gibt es nicht.
@@ -542,7 +542,7 @@ was dort fehlt:
   Namen ab: Trägt ihn keine Zeile oder nur eine jenseits eines Klassensprungs, wird der Schüler
   Ehemaliger; eine Handanlage und wer über den Namen allein nicht zu entscheiden ist, bleiben stehen
   („nicht abgleichbar“). Im ID-Modus übernimmt der Import Bestandsschüler ohne ID (Handanlage und
-  Altsoftware-Übernahme, `lusd_id='altsoftware:…'`) über Name und Geburtsdatum, statt sie zu verdoppeln.
+  Übernahme aus der bisherigen Bibliothekssoftware, `lusd_id='altsoftware:…'`) über Name und Geburtsdatum, statt sie zu verdoppeln.
   Die Marke ist keine LUSD-ID: Akte, Suche und Auskunft zeigen sie nicht, die Akte lässt die
   richtige nachtragen, und beim Zusammenführen geht eine LUSD-ID vor (`repository.sqlLUSDID`).
   Blätter ohne Kopfzeile (Deckblatt) überspringt er, die Spaltenfolge darf je Blatt abweichen.
@@ -564,7 +564,7 @@ was dort fehlt:
 ### 8.2. DSGVO und Lösch-Routinen (Ehemalige)
 
 - Fehlt ein Schüler im LUSD-Export, gehört er zu den **Ehemaligen** (`ist_abgaenger = true`), wenn
-  ein früherer Export ihn bestätigt hat oder er aus Altsoftware kam: Er ist weg. Nur von Hand Angelegte
+  ein früherer Export ihn bestätigt hat oder er aus der bisherigen Bibliothekssoftware kam: Er ist weg. Nur von Hand Angelegte
   bleiben stehen ([LUSD.md](LUSD.md) §2). „Abgänger“ heißen nur die Abschlussklassen, die noch da
   sind (Abgänger-Ansicht, §8.x); der Code sagt für beide „abgaenger“.
 - **Karenzzeit und Sperre:** Ein Ehemaliger wird gesperrt, nicht sofort anonymisiert; der nächtliche
@@ -636,7 +636,7 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Bogen (`POST /api/print/labels`). „Etiketten drucken" in der Maske eines Titels öffnet
   diesen Reiter mit dem Titel und seinen Exemplaren, wie der Etikett-Knopf der Exemplarkarte.
   Statt des Codes druckt „Aufdruck: Signatur für den Buchrücken“ die Signatur auf denselben
-  Bögen (`alsSignatur`), wie in Altsoftware: jede Zeile mittig in ihrer Hälfte des Etiketts, damit sie
+  Bögen (`alsSignatur`), wie in der bisherigen Bibliothekssoftware: jede Zeile mittig in ihrer Hälfte des Etiketts, damit sie
   beim Umkleben auf dem Rücken liegt. Dieser Druck nimmt kein Exemplar von _Fehlende Etiketten_.
   „Strichcode und Signatur“ (`mitSignatur`) legt je Exemplar das Code-Etikett und im Feld dahinter
   die Signatur auf den Bogen; ein Titel ohne Signatur sperrt den Auftrag. Die Schriftgröße der
@@ -652,8 +652,8 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Beide nehmen nur Exemplare im Bestand (`SQLExemplarImBestand`: nicht ausgesondert, nicht im
   Zulauf); ein Fach steht in der Reihenfolge des Regals wie die Liste der Inventur (Signatur,
   Titel, Nummer), ein Bereich nach der Zahl hinter dem Vorsatz, so dass „B-100“ B-00100 trifft und
-  die Mediennummern aus Altsoftware ohne Vorsatz zählen. Eine Grenze darf gescannt sein, auch als
-  Strichcode eines Altsoftware-Etiketts (`service.ExemplarKandidaten`); beide Grenzen sind von
+  die Mediennummern aus der bisherigen Bibliothekssoftware ohne Vorsatz zählen. Eine Grenze darf gescannt sein, auch als
+  Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware (`service.ExemplarKandidaten`); beide Grenzen sind von
   derselben Art, die größere vorn wird getauscht. Mehr als ein Druckauftrag fasst
   (`MaxBuchEtiketten`, 5000) lehnt die Tür ab. Die Auswahl liegt dann im Druckauftrag wie eine
   Lieferung aus dem Wareneingang.
@@ -665,12 +665,12 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   einer Spende. Den Eigentumsvermerk wählt es nach dem Topf des Exemplars. Aufbau von oben nach unten (`internal/pdf/etikett_lernmittel.go`): Schulname, Titel, Anschaffungsjahr mit
   Signatur, Strichcode, Exemplarnummer, Eigentumsvermerk, darunter die Tabelle Schuljahr ·
   Name des Schülers · Klasse · Zustand mit sechs Zeilen zum Ausfüllen von Hand.
-- **Nachdruck für ein Buch aus Altsoftware** (entschieden am 30.09.2026): das Etikett dieses
+- **Nachdruck für ein Buch aus der bisherigen Bibliothekssoftware** (entschieden am 30.09.2026): das Etikett dieses
   Programms, Code 128 mit den 13 Ziffern der Nummer darunter. Ein Nachbau des alten Etiketts
   ist es nicht; der Scanwert ist derselbe. Der Etikett-Knopf der Exemplarkarte steht bei jeder
   Nummer außer den Platzhaltern `AUTO-…` und `SYS-…` und übergibt an das Druck-Center.
 - **Lernmittel mit LMF-Nummer** (entschieden am 22.10.2026): Jedes Exemplar trägt eine kurze
-  Nummer wie in Altsoftware, auch ein Lernmittel mit LMF-Nummer (`LMF-`, ISBN-13, laufende Nummer).
+  Nummer wie in der bisherigen Bibliothekssoftware, auch ein Lernmittel mit LMF-Nummer (`LMF-`, ISBN-13, laufende Nummer).
   Die LMF-Nummer bleibt als altes Etikett am Exemplar (`lmf_barcode`): Das Etikett scannt weiter,
   an der Theke, im Medienkatalog, in der Inventur und in der Theken-Auskunft. Die Bestandsliste
   als CSV nennt sie in der Spalte „LMF-Nummer": Bis zum Überkleben fände ein anderes Programm
@@ -698,7 +698,7 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Betriebsart ist _Karte_ (Kartendrucker, Druck aus dem Browser) oder _Etikett_
   (Klebeetiketten mit Name, Klasse und Strichcode als PDF vom Server,
   `POST /api/print/schueler-etiketten`; die Anfrage trägt nur Kennungen, die Namen holt der
-  Server). Das Passbild kommt aus der Theke (§18.2; die LUSD liefert keine) oder mit der Übernahme aus Altsoftware, die Aufschrift
+  Server). Das Passbild kommt aus der Theke (§18.2; die LUSD liefert keine) oder mit der Übernahme aus der bisherigen Bibliothekssoftware, die Aufschrift
   richtet sich nach der Art des Lesers (§12.3). Einen A4-Bogen mit acht Karten zum Ausschneiden
   gibt es nicht (§20).
 - **Ausweise je Klasse:** Klasse wählen, und die Ausweise all ihrer Schüler gehen in den Druck,
@@ -763,7 +763,7 @@ Jahren nicht mehr ausgeliehen wurden — oder nie, wenn ihr erstes Exemplar vor 
 ins Haus kam (`zugang_am`). Nie ausgeliehene stehen vorn, nach dem Zugang. Es zählen die Ausleihen
 aller Exemplare, auch der ausgesonderten. Mit einem endgültig gelöschten Exemplar verschwinden seine
 Ausleihen; den Tag der letzten behält der Titel (`letzte_ausleihe_geloeschter`, Migration 203). Keine
-Angabe gibt es zu einem schon in Altsoftware ausgesonderten Exemplar und zu einem vor dieser Migration
+Angabe gibt es zu einem schon in der bisherigen Bibliothekssoftware ausgesonderten Exemplar und zu einem vor dieser Migration
 gelöschten: Bleibt vom Titel nur ein jüngeres Exemplar, steht er als nie ausgeliehen da. Ein Titel ohne
 Exemplar im Bestand ist schon ausgesondert, einer mit offener Ausleihe in Gebrauch (Mehrjahresband);
 beide stehen nicht unter den Ladenhütern. Das `?limit=`-Argument ist serverseitig gedeckelt. Beide Listen
@@ -891,19 +891,19 @@ Schüler und Kollegium stehen in einer Tabelle `leser` mit der Spalte `art`:
 | Art           | Wort in der Oberfläche | Woher                                                              |
 | ------------- | ---------------------- | ------------------------------------------------------------------ |
 | `schueler`    | Schüler                | LUSD-Import oder von Hand                                          |
-| `lehrkraft`   | Lehrkraft              | Selbstanmeldung („Mein Portal"), Handanlage, Altsoftware-Bestand       |
+| `lehrkraft`   | Lehrkraft              | Selbstanmeldung („Mein Portal"), Handanlage, Bestand aus der bisherigen Bibliothekssoftware       |
 | `liv`         | LiV                    | von Hand, oder eine Lehrkraft wird dazu umgestellt                 |
-| `praktikum`   | Praktikum              | von Hand, Altsoftware-Bestand („Praktikant", „Praktikantin")           |
-| `sekretariat` | Sekretariat            | von Hand, Altsoftware-Bestand („Sekretärin")                           |
-| `uplus`       | U-plus                 | von Hand, Altsoftware-Bestand („U-plus", die Vertretungskräfte)        |
-| `fachbereich` | Fachbereich            | von Hand, Altsoftware-Bestand („Fachbereich …", Sammelkonto des Fachs) |
+| `praktikum`   | Praktikum              | von Hand, Bestand aus der bisherigen Bibliothekssoftware („Praktikant", „Praktikantin")           |
+| `sekretariat` | Sekretariat            | von Hand, Bestand aus der bisherigen Bibliothekssoftware („Sekretärin")                           |
+| `uplus`       | U-plus                 | von Hand, Bestand aus der bisherigen Bibliothekssoftware („U-plus", die Vertretungskräfte)        |
+| `fachbereich` | Fachbereich            | von Hand, Bestand aus der bisherigen Bibliothekssoftware („Fachbereich …", Sammelkonto des Fachs) |
 
 Die Art entscheidet **keine Rechte**; ausleihen darf jeder aktive Leser. Ändern lässt sie
 sich nur innerhalb des Kollegiums: Ein Schüler kommt aus der LUSD und bleibt Schüler, in
 beide Richtungen (`chk_leser_nur_schueler_werden_abgaenger`).
 
 **Die Sonderkonten** (entschieden am 30.09.2026): Praktikum, Sekretariat, U-plus
-und Fachbereich sind die Lesergruppen, die Altsoftware neben Klassen und Lehrern führt. Sie stehen
+und Fachbereich sind die Lesergruppen, die die bisherige Bibliothekssoftware neben Klassen und Lehrern führt. Sie stehen
 als Art da und nicht als zweites Feld daneben — eine Gruppe neben der Art hätte Paare wie „LiV
 und Sekretariat" erlaubt und eine Pflegeseite gebraucht. Das Programm unterscheidet an jeder
 Stelle nur `art = 'schueler'` gegen den Rest; für die vier gilt deshalb alles, was für das
@@ -912,7 +912,7 @@ Kollegium gilt (Dauerleihe, keine Mahnung, keine Forderung). Praktikum und Fachb
 Sammelkonto, das die Kollegen des Fachs benutzen; ein Praktikant leiht aus, braucht aber
 „Mein Portal" nicht. U-plus hat ein Zugangskonto, aber **keine LDAP-Kennung**
 (`leserart.HatLDAPKennung`): Es meldet sich mit der Schul-E-Mail am Mailserver an, und auch die
-Altsoftware-Übernahme macht sein Kürzel nicht zur Kennung.
+Übernahme aus der bisherigen Bibliothekssoftware macht sein Kürzel nicht zur Kennung.
 
 **`schueler` ist eine Sicht**, keine Tabelle: `WHERE art = 'schueler'`
 mit `WITH CHECK OPTION`. Das trägt die alte Bedeutung weiter — Klassenlisten,
@@ -927,7 +927,7 @@ Server aus ihr ab), die LUSD-Kennung (die Datenbank verbietet sie einem Nicht-Sc
 Anschrift und Eltern-E-Mail: Für das Kollegium führt das Programm keine Anschrift
 (`chk_leser_anschrift_nur_schueler`). Geburtsdatum, Telefon, Bemerkung und
 Ausweisnummer stehen jedem offen. Beim Kollegen fragt das Programm nicht nach dem Geburtsdatum; ein
-eingetragenes oder aus Altsoftware übernommenes lässt sich in der Akte wieder löschen (beim Schüler nicht, es ist der Schlüssel des LUSD-Abgleichs); eine
+eingetragenes oder aus der bisherigen Bibliothekssoftware übernommenes lässt sich in der Akte wieder löschen (beim Schüler nicht, es ist der Schlüssel des LUSD-Abgleichs); eine
 Ausweisnummer hat jeder mit freigeschaltetem Zugang, das Programm vergibt sie. Nur die zwei Felder des
 Zugangs stehen, wo die Art sie bekommt: die Schul-E-Mail bei Lehrkraft, LiV, Sekretariat und U-plus,
 die LDAP-Kennung bei Lehrkraft, LiV und Sekretariat. Schüler, Praktikum und Fachbereich bekommen
@@ -994,7 +994,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     nicht gefragt. Lässt sich der Katalog nicht fragen, arbeitet die Maske weiter, und das Speichern
     prüft noch einmal.
   - **Ohne ISBN:** Pflicht ist der Titel, die ISBN darf fehlen (Zeitschriften, Spiele, alte Bücher; die
-    Altsoftware-Übernahme lässt falsche und doppelte Nummern weg). Beim Ändern prüft die Tür die ISBN nur,
+    Übernahme aus der bisherigen Bibliothekssoftware lässt falsche und doppelte Nummern weg). Beim Ändern prüft die Tür die ISBN nur,
     wenn sie sich ändert. Beim Anlegen ohne ISBN nennt sie einen Titel mit gleichem Titel, Autor und
     Auflage (409 mit `gleicherTitel`); die Maske fragt „Ist es dasselbe Medium?“, weil Hefte und Bände
     gleich heißen, und legt nach „Anderes Medium“ an.
@@ -1015,7 +1015,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   mehr als einen Jahrgang, an beiden Türen (`internal/repository/titel_spanne.go`) und in der Datenbank
   (`chk_mehrjahresband_spanne`). Belegt: `internal/service/lmf_frist_termintag_pg_test.go`,
   `internal/repository/mehrjahresband_am_titel_pg_test.go`.
-- **Jahrgang am Titel: „unbekannt“ ist eine eigene Angabe** (entschieden am 24.09.2026): „Im Unterricht von Jahrgang … bis“ ist ganz eingetragen oder gar nicht; ohne Eintrag ist der Jahrgang unbekannt (`jahrgang_von` und `jahrgang_bis` NULL). Eine Vorgabe gibt es nicht, sonst wäre ein Titel ohne Angabe von einem für diese Jahrgänge nicht zu unterscheiden. Die Inventur nach Klasse und der Filter „Jahrgang“ im Portal treffen nur Titel mit Spanne. Regel an beiden Türen: `repository.PruefeJahrgangsSpanne`, in der Datenbank `chk_jahrgang_spanne`. Eine „Klasse“ am Titel gibt es nicht (entschieden am 08.10.2026: Was die Zahl meinte, war nicht belegt, und mehrjährige Bände trugen ein einziges Jahr). In der Maske geht „bis“ mit „von“ mit, solange es leer ist oder dieselbe Zahl zeigt. Jeder Weg, auf dem ein Jahrgang ins Programm kommt, schreibt die Spanne: Die Altsoftware-Übernahme liest sie aus Signatur („LMF Bio 7“) und Interessenkreis („Sekundarstufe 1“ → 5 bis 10), der Listenimport die Spalte „klasse“ als N bis N, und die ISBN-Abfrage schlägt eine Spanne nur vor, wenn der Titel sie eindeutig als Schulstufe nennt („Klasse 7“, „Klassen 7–10“, „5./6. Schuljahr“), nicht bei „Band 2“, „Level 9“, einer Grenze („ab Klasse 5“), einer Aufzählung oder einer Zahl außerhalb von 5 bis 13 (`stufenAusText`, die Fälle in `internal/katalogdienste/fach_und_jahrgang_test.go`); die Maske trägt nur beide Zahlen zusammen ein. Gemessen am 08.10.2026 an 1.216 Titeln, die die DNB zu den Stufenwörtern liefert: 259 bekommen eine Spanne, 337 einen einzelnen Jahrgang. Belegt außerdem: `internal/api/katalog/jahrgang_vorgabe_pg_test.go`, `internal/repository/jahrgang_unbekannt_pg_test.go`, `internal/repository/inventurlauf_pg_test.go`, `internal/api/katalog/isbn_suche_test.go`, `internal/api/portal/schulbuecher_pg_test.go`, `frontend/e2e/feld-roundtrip.spec.js`, `frontend/e2e/portal-schulbuecher.spec.js`, `isbnAbfrage.test.js`, `BuchEingabefelderKategorisierung.jahrgang.svelte.test.js`.
+- **Jahrgang am Titel: „unbekannt“ ist eine eigene Angabe** (entschieden am 24.09.2026): „Im Unterricht von Jahrgang … bis“ ist ganz eingetragen oder gar nicht; ohne Eintrag ist der Jahrgang unbekannt (`jahrgang_von` und `jahrgang_bis` NULL). Eine Vorgabe gibt es nicht, sonst wäre ein Titel ohne Angabe von einem für diese Jahrgänge nicht zu unterscheiden. Die Inventur nach Klasse und der Filter „Jahrgang“ im Portal treffen nur Titel mit Spanne. Regel an beiden Türen: `repository.PruefeJahrgangsSpanne`, in der Datenbank `chk_jahrgang_spanne`. Eine „Klasse“ am Titel gibt es nicht (entschieden am 08.10.2026: Was die Zahl meinte, war nicht belegt, und mehrjährige Bände trugen ein einziges Jahr). In der Maske geht „bis“ mit „von“ mit, solange es leer ist oder dieselbe Zahl zeigt. Jeder Weg, auf dem ein Jahrgang ins Programm kommt, schreibt die Spanne: Die Übernahme aus der bisherigen Bibliothekssoftware liest sie aus Signatur („LMF Bio 7“) und Interessenkreis („Sekundarstufe 1“ → 5 bis 10), der Listenimport die Spalte „klasse“ als N bis N, und die ISBN-Abfrage schlägt eine Spanne nur vor, wenn der Titel sie eindeutig als Schulstufe nennt („Klasse 7“, „Klassen 7–10“, „5./6. Schuljahr“), nicht bei „Band 2“, „Level 9“, einer Grenze („ab Klasse 5“), einer Aufzählung oder einer Zahl außerhalb von 5 bis 13 (`stufenAusText`, die Fälle in `internal/katalogdienste/fach_und_jahrgang_test.go`); die Maske trägt nur beide Zahlen zusammen ein. Gemessen am 08.10.2026 an 1.216 Titeln, die die DNB zu den Stufenwörtern liefert: 259 bekommen eine Spanne, 337 einen einzelnen Jahrgang. Belegt außerdem: `internal/api/katalog/jahrgang_vorgabe_pg_test.go`, `internal/repository/jahrgang_unbekannt_pg_test.go`, `internal/repository/inventurlauf_pg_test.go`, `internal/api/katalog/isbn_suche_test.go`, `internal/api/portal/schulbuecher_pg_test.go`, `frontend/e2e/feld-roundtrip.spec.js`, `frontend/e2e/portal-schulbuecher.spec.js`, `isbnAbfrage.test.js`, `BuchEingabefelderKategorisierung.jahrgang.svelte.test.js`.
 - **Auflagen eines Schulbuchs:** Eine neue Auflage ist ein eigener Titel mit eigener ISBN (andere
   Seitenzahlen), und jedes Exemplar bleibt an seiner Auflage. Auflagen desselben Buchs lassen sich
   zusammenfassen, nur Lernmittel: Sie tragen dieselbe `werk_id` (Tabelle `werke`, ohne Namen; jede
@@ -1059,7 +1059,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     ISBN-Längen `internal/pkg/isbnutil/normalform_test.go`, `internal/repository/isbn_normalform_pg_test.go`,
     `internal/api/katalog/isbn_eine_laenge_pg_test.go`.
 - **Titel zusammenführen** (entschieden am 22.10.2026): Steht dasselbe Buch zweimal im Katalog, etwa einmal ohne und einmal mit ISBN angelegt, macht die Titelmaske einen Titel daraus (Knopf _Zusammenführen_, Dialog _Mit anderem Titel zusammenführen_; eigenes Recht `merge_books`, denn danach fehlt einer der beiden). Es bleibt der Titel mit ISBN, hat der andere keine, der offene; der Dialog fragt nicht danach (entschieden am 23.10.2026). Regeln in `internal/repository/titel_zusammenfuehren.go`: Der bleibende behält Kennung und Angaben, was ihm fehlt, füllt der andere auf, auch die ISBN (leer heißt unbekannt, außer beim Schulzweig, wo leer „für alle Zweige“ heißt; ist einer ein Lernmittel, ist es der bleibende auch; der Mehrjahresband kommt mit dem Jahrgang). Exemplare samt Ausleihen, Vormerkungen (von zweien desselben Lesers bleibt die fortgeschrittenere, sonst die ältere), Reservierungen, Bestellpositionen, Meldungen, Schlagworte und Klassenzuordnungen wandern; war der andere Titel Auflage eines Buchs, tritt der bleibende an seine Stelle. Hat ein Leser den einen Titel vorgemerkt und ein Exemplar des anderen ausgeliehen, fällt die Vormerkung wie nach einer Ausleihe, und ein Buch, das sie im Abholfach hielt, geht an den Nächsten (`loescheErfuellteVormerkungenUndRueckeNach`). Ein freies Exemplar des einen Titels bedient danach keinen, der auf den anderen wartet: Still zugeteilt hieße die Vormerkung abholbereit, während das Buch im Regal steht, und der Weg ist selten; der Wartende bekommt das nächste zurückgegebene Buch. Das Protokoll hält beide Stände und alle gewanderten Zeilen (`TITEL_ZUSAMMENGEFUEHRT`). Tragen beide eine ISBN, sind es zwei Ausgaben: 409 mit dem Hinweis auf _Andere Auflage zuordnen_. Die Vorschau läuft durch denselben Weg und nimmt ihn zurück; sie nennt den Titel danach mit ISBN und Zahl der Exemplare, und eine verdoppelte Zahl zeigt, dass beide dieselben Bücher trugen. Belegt: `internal/repository/titel_zusammenfuehren_pg_test.go`, `titel_zusammenfuehren_felder_test.go`, `internal/api/katalog/titel_zusammenfuehren_pg_test.go`, `TitelZusammenfuehrenDialog.test.js`, `zusammenfuehrenVorschau.test.js`, `BuchFormular.zusammenfuehren.svelte.test.js`, `frontend/e2e/titel-zusammenfuehren.spec.js`.
-- **Fächer & Signaturen:** Ein Buch trägt ein Fach (`systematik_kategorien`) und eine Signatur, die Aufschrift auf dem Buchrücken. Zur Signatur gehört ein Name (`signatur_namen`): Er kommt aus Altsoftware mit oder entsteht beim Anlegen, auch im Feld am Buch und bei der Bestellung. Welche Signaturen es gibt, sagen die Titel, die eigenen Signaturen von Exemplaren und diese Namen zusammen. Die DNB liefert weder Signatur noch Fach; das Fach schlägt das Programm aus dem Text des Titels vor (`automatischeKategorisierung` in `internal/katalogdienste/fach_und_jahrgang.go`), die Übernahme aus Altsoftware leitet es aus Signatur und Schlagworten ab (siehe unten).
+- **Fächer & Signaturen:** Ein Buch trägt ein Fach (`systematik_kategorien`) und eine Signatur, die Aufschrift auf dem Buchrücken. Zur Signatur gehört ein Name (`signatur_namen`): Er kommt aus der bisherigen Bibliothekssoftware mit oder entsteht beim Anlegen, auch im Feld am Buch und bei der Bestellung. Welche Signaturen es gibt, sagen die Titel, die eigenen Signaturen von Exemplaren und diese Namen zusammen. Die DNB liefert weder Signatur noch Fach; das Fach schlägt das Programm aus dem Text des Titels vor (`automatischeKategorisierung` in `internal/katalogdienste/fach_und_jahrgang.go`), die Übernahme aus der bisherigen Bibliothekssoftware leitet es aus Signatur und Schlagworten ab (siehe unten).
 - **Signatur am Exemplar:** Ein Exemplar kann unter einer anderen Signatur stehen als sein Titel, etwa
   fünf von dreißig im Klassensatz-Regal (`buecher_exemplare.signatur`, Migration 204). Ohne eigene trägt
   es die des Titels und folgt ihr, wenn die Titelmaske sie ändert; eine eigene bleibt dabei stehen. Wo
@@ -1073,7 +1073,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   _Signatur des Titels nehmen_ nimmt die eigene weg, eine Eingabe gleich der des Titels ebenso. Alter und
   neuer Wert stehen im Protokoll. Stehen die Exemplare im Bestand unter mehreren Signaturen, nennt der
   Kopf der Akte jede mit ihrer Zahl („Pa / Fri: 25 Exemplare · KS 11 / Fri: 5 Exemplare“), unter einer
-  nur sie; die Karte eines Exemplars nennt nur eine eigene. Altsoftware führt die Signatur am Exemplar: Die
+  nur sie; die Karte eines Exemplars nennt nur eine eigene. Die bisherige Bibliothekssoftware führt die Signatur am Exemplar: Die
   Übernahme gibt dem Titel die häufigste und jedem Exemplar mit einer anderen diese als eigene.
   Bedienung: Hilfe, Blatt „Buchakte: Exemplare“. Belegt: `internal/repository/exemplar_signatur_pg_test.go`,
   `internal/api/katalog/exemplar_signatur_pg_test.go`, `internal/altsoftware/schreiber_pg_test.go`,
@@ -1081,7 +1081,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
 - **Standort am Exemplar:** Der Standort sagt, wo ein Exemplar steht, wenn nicht an seinem Platz nach
   der Signatur („Bibliothek, Regal 3B“); er gehört zum Exemplar. Ein neues Exemplar erbt ihn, wenn alle
   Exemplare des Titels im Bestand denselben tragen (`repository.sqlGeerbterStandort`, eine Regel für
-  jeden Weg, der ein Exemplar anlegt). Die Altsoftware-Übernahme bringt ihn je Exemplar mit. Geändert wird
+  jeden Weg, der ein Exemplar anlegt). Die Übernahme aus der bisherigen Bibliothekssoftware bringt ihn je Exemplar mit. Geändert wird
   er ohne Pflicht-Grund, weil er auf keine Rechnung und kein Papier wirkt; alter und neuer Wert stehen
   im Protokoll (`internal/repository/exemplar_standort.go`, ein Schreibweg für beide Stellen): in der
   Buchakte für die markierten Exemplare, in der Titelmaske für alle. Ihr Feld „Standort“ neben der
@@ -1136,14 +1136,14 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
 - **Schlagworte:** frei eintragbar, mehrere je Titel, mit Vorschlägen aus dem Bestand (beim Öffnen
   die 500 häufigsten, beim Tippen die Treffer über alle Wörter). Buchformular und Bestellkorb schreiben
   über einen Pfad, `repository.SetzeSchlagworte`: Leerraum wird zusammengezogen, Doppelte fallen,
-  höchstens 300 Wörter je Titel (Altsoftware führt bis zu 282) und 80 Zeichen je Wort, das Eingabefeld
+  höchstens 300 Wörter je Titel (Die bisherige Bibliothekssoftware führt bis zu 282) und 80 Zeichen je Wort, das Eingabefeld
   sperrt an denselben Grenzen (`ui/ChipFeld`, `internal/repository/schlagworte_grenzen_zwilling_test.go`).
   Gehen zwei Titel ineinander auf, können es mehr als 300 sein: Keins fällt weg, und die Liste lässt sich
   danach kürzen, aber nicht verlängern.
   Eine vorhandene Schreibweise gewinnt, denn die Identität eines Worts ist seine Kleinschreibung
   (eindeutiger Index auf `lower(wort)`).
   - **Pflege** im Reiter _Schlagworte_ (`edit_keywords`): Gesucht wird am Server über Wörter
-    und Verweise, höchstens 200 Zeilen je Antwort mit der Zahl der Treffer (Altsoftware bringt tausende Wörter mit).
+    und Verweise, höchstens 200 Zeilen je Antwort mit der Zahl der Treffer (Die bisherige Bibliothekssoftware bringt tausende Wörter mit).
     Umbenennen und Zusammenführen ändern alle Titel auf einmal und lassen die alte Schreibweise
     wahlweise als **Verweis** stehen (Pflichtfeld `alte_als_verweis`, das Kästchen steht auf
     „behalten“). Ein Verweis leitet eine Schreibweise auf ein Wort („Tierfantasy“ → „Fantasy“); wer ihn
@@ -1163,12 +1163,12 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     denen der Katalog des Kollegiums einen Titel zeigt. Gefiltert wird über `schlagwort_id` (§4.2):
     ohne Suchtext alle Titel des Worts, mit Suchtext die, die beides treffen. Der öffentliche Katalog
     nimmt nur einen Suchtext.
-  - **Vorschläge aus der DNB:** Entsteht ein Titel beim Bestellen neu aus der DNB, gleicht der Server die Gattungsbegriffe (655 $a) und die freien Verlagswörter (653 $a ohne Vorsatz wie „(Zielgruppe)“) gegen die eigene Liste ab (`repository.ladeSchlagworteAusStichwoertern`). Vorgeschlagen wird nur ein ganzes Wort, das schon ein Titel trägt, direkt oder über einen Verweis, sonst schlüge „Kriegsende“ „Krieg“ vor. Dazu kommen die Schlagwörter der Gemeinsamen Normdatei (MARC 600–651 mit `$2 gnd`) in der Schreibweise der Liste („Kafka <Franz>“, „Geschichte <1918-1933>“), gesucht unter beiden Formen; was die Liste nicht kennt, steht in eigener Zeile als _Neue Schlagworte aus der DNB_, nie vorbelegt: Die Normdatei ist ein festes Vokabular ohne Werbewörter, Verlagswörter kommen nur über die Liste. Eingetragen wird nur, was jemand anklickt, denn ein Satz nennt etwa „Deutsch“ für die Sprache. Für vorhandene Titel und im Buchformular gilt dieselbe Regel (`repository.LadeSchlagwortVorschlagAusDNB`, `GET /api/schlagworte/dnb-vorschlag?isbn=`): Die Tür fragt nur die DNB und schreibt nichts; angeboten wird nur, was der Titel noch nicht trägt, und nur zum Hinzufügen, Wort für Wort. Trägt ein vorhandener Titel kein Schlagwort, fragt die Oberfläche die DNB beim Öffnen von selbst, einmal je Fenster (`SchlagwortDnbVorschlag`, `vonSelbst`); trägt er welche, auf Knopfdruck. Gemessen am 30.09.2026 an Stichproben des Katalogisats: Von 50 Bücherei-Titeln ohne Schlagwort bekämen 26 einen Vorschlag; von 60 Titeln mit Altsoftware-Schlagworten hätte die DNB für 26 weitere Wörter, im Median zwei bis drei je Titel. Kein Abgleich über den ganzen Katalog (entschieden am 30.09.2026).
-  - **Aus Altsoftware:** Die Übernahme bringt alle Schlagworte der Titel mit (über
+  - **Vorschläge aus der DNB:** Entsteht ein Titel beim Bestellen neu aus der DNB, gleicht der Server die Gattungsbegriffe (655 $a) und die freien Verlagswörter (653 $a ohne Vorsatz wie „(Zielgruppe)“) gegen die eigene Liste ab (`repository.ladeSchlagworteAusStichwoertern`). Vorgeschlagen wird nur ein ganzes Wort, das schon ein Titel trägt, direkt oder über einen Verweis, sonst schlüge „Kriegsende“ „Krieg“ vor. Dazu kommen die Schlagwörter der Gemeinsamen Normdatei (MARC 600–651 mit `$2 gnd`) in der Schreibweise der Liste („Kafka <Franz>“, „Geschichte <1918-1933>“), gesucht unter beiden Formen; was die Liste nicht kennt, steht in eigener Zeile als _Neue Schlagworte aus der DNB_, nie vorbelegt: Die Normdatei ist ein festes Vokabular ohne Werbewörter, Verlagswörter kommen nur über die Liste. Eingetragen wird nur, was jemand anklickt, denn ein Satz nennt etwa „Deutsch“ für die Sprache. Für vorhandene Titel und im Buchformular gilt dieselbe Regel (`repository.LadeSchlagwortVorschlagAusDNB`, `GET /api/schlagworte/dnb-vorschlag?isbn=`): Die Tür fragt nur die DNB und schreibt nichts; angeboten wird nur, was der Titel noch nicht trägt, und nur zum Hinzufügen, Wort für Wort. Trägt ein vorhandener Titel kein Schlagwort, fragt die Oberfläche die DNB beim Öffnen von selbst, einmal je Fenster (`SchlagwortDnbVorschlag`, `vonSelbst`); trägt er welche, auf Knopfdruck. Gemessen am 30.09.2026 an Stichproben des Katalogisats: Von 50 Bücherei-Titeln ohne Schlagwort bekämen 26 einen Vorschlag; von 60 Titeln mit Schlagworten aus der bisherigen Bibliothekssoftware hätte die DNB für 26 weitere Wörter, im Median zwei bis drei je Titel. Kein Abgleich über den ganzen Katalog (entschieden am 30.09.2026).
+  - **Aus der bisherigen Bibliothekssoftware:** Die Übernahme bringt alle Schlagworte der Titel mit (über
     `repository.SetzeSchlagworte`, [SCRIPTS.md](SCRIPTS.md) Abschnitt 1) und leitet das Fach aus ihnen
     ab, wo die Signatur keins nennt und die Schlagworte genau eins (`lmf.FachAusSchlagworten`);
-    die Verweise kommen als Verweise mit (`internal/altsoftware/schreiber_verweise.go`). Altsoftwares
-    Interessenkreise kommen als
+    die Verweise kommen als Verweise mit (`internal/altsoftware/schreiber_verweise.go`). Die
+    Interessenkreise der bisherigen Bibliothekssoftware kommen als
     Schlagworte hinter denen des Titels (entschieden am 30.09.2026): Zielgruppen wie „Lehrer“ oder
     „Sekundarstufe 2“, die die Bücherei als Filter in _Mein Portal_ markieren kann; ihre Stufe ergibt
     die Jahrgangsspanne, wo die Signatur keine nennt, das Fach nie.
@@ -1177,18 +1177,18 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     `internal/katalogdienste/dnb_stichwoerter_test.go`, `internal/katalogdienste/dnb_nur_dnb_test.go`,
     `BuchEingabefelder.test.js` und `BestellSuche.test.js`.
 - **Automatische Cover-Synchronisation:** Ein Hintergrund-Worker (`Cover-Sync`) sucht über ISBNs automatisch in externen Buch-APIs (z.B. Google Books) nach Buchcovern, lädt diese herunter und speichert sie datensparsam im WebP-Format.
-- **Angaben aus der DNB ergänzen:** Fehlen einem Titel mit ISBN Autor, Verlag oder Erscheinungsjahr, trägt ein Lauf im Hintergrund sie aus der DNB nach: beim Start und alle sechs Stunden, jeweils nach dem Cover-Abgleich, ein Titel je Sekunde (`internal/service/angaben.go`). Er füllt nur leere Felder; was dasteht, bleibt, wie in Altsoftware mit „nur Datenfelder ohne eigenen Eintrag übernehmen“. Neue Angaben über vorhandene holt der Knopf neben der ISBN in der Maske des Titels, wo sie vor dem Speichern zu sehen sind. Gefragt wird nur die DNB: Das Tageskontingent von Google Books teilt das Programm mit der Theke, und einen Untertitel liefert die DNB nicht getrennt. Preis, Fach und Jahrgang ergänzt der Lauf nicht: Der Preis der DNB ist ein Vorschlag, Fach und Jahrgang sind aus dem Titel geschätzt. Hat die DNB zu einer ISBN geantwortet, steht diese ISBN am Titel (`angaben_abgleich_isbn`, Migration 210), und erst eine neue ISBN fragt wieder. War die DNB nicht erreichbar, fragt der nächste Lauf; weist sie ab oder ist sie dreimal in Folge nicht erreichbar, hört der Lauf auf. Belegt: `internal/service/angaben_pg_test.go`.
-- **Übernahme aus Altsoftware:** eine verschlüsselte Datei mit allem, was Altsoftware führt (`POST /api/import/altsoftware-paket`, Recht `import_altsoftware`), eingespielt unter Datenverwaltung; gebaut am Arbeitsrechner ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1a). Erst der Probelauf, der die ganze Übernahme durchläuft und zurücknimmt, dann die Übernahme derselben Datei; beide im Hintergrund, der Stand steht auf der Seite. Nur in ein Programm ohne Bücher, Schüler und Ausleihen, in einer Transaktion (`internal/service/uebernahme.go`). Die Seite zeigt sie deshalb nur, solange das Programm leer ist, ein Lauf arbeitet oder ein Ergebnis dasteht (`Datenverwaltung.test.js`). Bestellte Exemplare kommen im Wareneingang an, nicht auffindbare und Präsenzbestand gesperrt mit Notiz. Altsoftwares Hinweise am Exemplar („1 CD“) stehen in der Notiz. Was eine Spende ist, entscheidet, wer das Paket baut. Wer nur die Übernahme darf, erreicht die Seite mit `import_altsoftware` allein. Hat die Datenbank die Tabellen nach dem Probelauf aufgeräumt, hält sie sie während der Übernahme noch für leer; der Lauf lässt sie deshalb jede Zeile über einen Index suchen (`altsoftware.planeUeberIndexe`).
+- **Angaben aus der DNB ergänzen:** Fehlen einem Titel mit ISBN Autor, Verlag oder Erscheinungsjahr, trägt ein Lauf im Hintergrund sie aus der DNB nach: beim Start und alle sechs Stunden, jeweils nach dem Cover-Abgleich, ein Titel je Sekunde (`internal/service/angaben.go`). Er füllt nur leere Felder; was dasteht, bleibt, wie in der bisherigen Bibliothekssoftware mit „nur Datenfelder ohne eigenen Eintrag übernehmen“. Neue Angaben über vorhandene holt der Knopf neben der ISBN in der Maske des Titels, wo sie vor dem Speichern zu sehen sind. Gefragt wird nur die DNB: Das Tageskontingent von Google Books teilt das Programm mit der Theke, und einen Untertitel liefert die DNB nicht getrennt. Preis, Fach und Jahrgang ergänzt der Lauf nicht: Der Preis der DNB ist ein Vorschlag, Fach und Jahrgang sind aus dem Titel geschätzt. Hat die DNB zu einer ISBN geantwortet, steht diese ISBN am Titel (`angaben_abgleich_isbn`, Migration 210), und erst eine neue ISBN fragt wieder. War die DNB nicht erreichbar, fragt der nächste Lauf; weist sie ab oder ist sie dreimal in Folge nicht erreichbar, hört der Lauf auf. Belegt: `internal/service/angaben_pg_test.go`.
+- **Übernahme aus der bisherigen Bibliothekssoftware:** eine verschlüsselte Datei mit allem, was die bisherige Bibliothekssoftware führt (`POST /api/import/altsoftware-paket`, Recht `import_altsoftware`), eingespielt unter Datenverwaltung; gebaut am Arbeitsrechner ([SCRIPTS.md](SCRIPTS.md), Abschnitt 1a). Erst der Probelauf, der die ganze Übernahme durchläuft und zurücknimmt, dann die Übernahme derselben Datei; beide im Hintergrund, der Stand steht auf der Seite. Nur in ein Programm ohne Bücher, Schüler und Ausleihen, in einer Transaktion (`internal/service/uebernahme.go`). Die Seite zeigt sie deshalb nur, solange das Programm leer ist, ein Lauf arbeitet oder ein Ergebnis dasteht (`Datenverwaltung.test.js`). Bestellte Exemplare kommen im Wareneingang an, nicht auffindbare und Präsenzbestand gesperrt mit Notiz. Hinweise der bisherigen Bibliothekssoftware am Exemplar („1 CD“) stehen in der Notiz. Was eine Spende ist, entscheidet, wer das Paket baut. Wer nur die Übernahme darf, erreicht die Seite mit `import_altsoftware` allein. Hat die Datenbank die Tabellen nach dem Probelauf aufgeräumt, hält sie sie während der Übernahme noch für leer; der Lauf lässt sie deshalb jede Zeile über einen Index suchen (`altsoftware.planeUeberIndexe`).
 - **Listenimport** (`POST /api/books/import`, Recht `import_export_books`): Er verlangt nur ISBN und Stückzahl und legt neue Exemplare mit frischen Nummern aus `barcode_seq` an — ohne Etikett, `etikett_gedruckt = false`, also auf der Nachdruck-Liste. Sein Knopf steht in der Datenverwaltung (`ListenImport.svelte`, E2E `datenverwaltung-importe.spec.js`). Weil er additiv ist, benennt das Widget jeden Lauf mit einem Idempotenz-Schlüssel je Dateiauswahl (`X-Idempotency-Key`, `internal/api/katalog/listenimport_schluessel.go`, Tabelle `idempotency_keys` wie bei den Theken-Aktionen): Nach einer verlorenen Antwort holt der zweite Klick das Ergebnis des ersten Laufs ab, statt die Exemplare doppelt anzulegen; solange der Lauf noch offen ist, antwortet der Server 409. Der Pfad steht in der 5-Minuten-Liste der Langläufer (`internal/api/anfrage_frist.go`).
-- **Exemplarnummern — eine Quelle:** Jede Nummer, die das System selbst vergibt, kommt aus `barcode_seq` (Präfix `B-`, `internal/repository/barcode_vergabe.go`, mit Bestandsabgleich gegen von Hand eingetippte Nummern), in einer Form: `B-` und mindestens fünf Ziffern, eine längere Zahl steht ganz da (`B-100000`): Bestellwesen, Handvergabe in der Exemplarkarte, Altsoftware-Übernahme, Bestandskorrektur in der Buchmaske („Aktueller Bestand") und Listenimport. Eine Nummer wird nie umgeschrieben oder recycelt — sie klebt physisch am Buch. Vorhandene `SYS-`/`AUTO-`-Exemplare (Platzhalter älterer Nummernkreise) bleiben deshalb, wie sie sind, und zeigen in der Exemplarkarte „Barcode scannen". Das Feld „Aktueller Bestand" nimmt höchstens 5.000 an, ebenso eine Zeile des Listenimports, wo eine größere Zahl als leer gilt (`repository.HoechsterBestandJeTitel`); eine Liste oder eine Bestellung legt zusammen höchstens 200.000 Exemplare an, geprüft vor der ersten Nummer, und keine Vergabe zieht mehr Nummern (`repository.HoechstensNummernJeVergabe`): Eine ISBN im Feld „Bestand" zöge sonst Millionen Nummern, die der Server nicht im Speicher hält und die verbraucht blieben. Belegt: `internal/api/katalog/barcode_vergabe_pg_test.go`, `internal/repository/bestandskorrektur_nummernkreis_pg_test.go`, `internal/repository/barcode_vergabe_grenze_test.go`, `internal/api/katalog/titel_aendern_test.go`, `internal/api/katalog/listenimport_zeilen_test.go`, `internal/api/bestellung/bestellung_abgelehnt_pg_test.go`.
+- **Exemplarnummern — eine Quelle:** Jede Nummer, die das System selbst vergibt, kommt aus `barcode_seq` (Präfix `B-`, `internal/repository/barcode_vergabe.go`, mit Bestandsabgleich gegen von Hand eingetippte Nummern), in einer Form: `B-` und mindestens fünf Ziffern, eine längere Zahl steht ganz da (`B-100000`): Bestellwesen, Handvergabe in der Exemplarkarte, Übernahme aus der bisherigen Bibliothekssoftware, Bestandskorrektur in der Buchmaske („Aktueller Bestand") und Listenimport. Eine Nummer wird nie umgeschrieben oder recycelt — sie klebt physisch am Buch. Vorhandene `SYS-`/`AUTO-`-Exemplare (Platzhalter älterer Nummernkreise) bleiben deshalb, wie sie sind, und zeigen in der Exemplarkarte „Barcode scannen". Das Feld „Aktueller Bestand" nimmt höchstens 5.000 an, ebenso eine Zeile des Listenimports, wo eine größere Zahl als leer gilt (`repository.HoechsterBestandJeTitel`); eine Liste oder eine Bestellung legt zusammen höchstens 200.000 Exemplare an, geprüft vor der ersten Nummer, und keine Vergabe zieht mehr Nummern (`repository.HoechstensNummernJeVergabe`): Eine ISBN im Feld „Bestand" zöge sonst Millionen Nummern, die der Server nicht im Speicher hält und die verbraucht blieben. Belegt: `internal/api/katalog/barcode_vergabe_pg_test.go`, `internal/repository/bestandskorrektur_nummernkreis_pg_test.go`, `internal/repository/barcode_vergabe_grenze_test.go`, `internal/api/katalog/titel_aendern_test.go`, `internal/api/katalog/listenimport_zeilen_test.go`, `internal/api/bestellung/bestellung_abgelehnt_pg_test.go`.
 
 - **Titel löschen:** ein Weg für einen und für mehrere Titel, `DELETE /api/books` mit Titeln, Grund
   und den bestätigten verliehenen Exemplaren (`repository.TitelAbfragen.LoescheTitel`); Buchakte,
   Buchmaske und Mehrfachauswahl öffnen denselben Dialog (`components/buchakte/titelLoeschen.js`). Er
-  fragt nach dem Grund für die Exemplare im Haus: „Alter Bestand“ (vorgewählt: In Altsoftware stand der
+  fragt nach dem Grund für die Exemplare im Haus: „Alter Bestand“ (vorgewählt: In der bisherigen Bibliothekssoftware stand der
   größte Teil der Abgänge mit Grund unter „Alter Bestand“, „veraltet“ und „al“, und M3 verlangt bei
   Radio-Buttons eine Vorauswahl),
-  „Beschädigt“, „Verlust“, „Falsch angelegt“. Freitext gibt es nicht: Altsoftware hatte 22 Schreibweisen
+  „Beschädigt“, „Verlust“, „Falsch angelegt“. Freitext gibt es nicht: die bisherige Bibliothekssoftware hatte 22 Schreibweisen
   für vier Bedeutungen, ein Viertel ohne Grund, und das Abgangsbuch filtert nach dem Grund. Die Gründe
   stehen in `frontend/src/lib/utils/aussonderungsgruende.js`, ihr Text in
   `internal/repository/aussonderungsgrund.go`; beide prüfen gegen `aussonderungsgruende.faelle.json`,
@@ -1215,14 +1215,14 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   umfassen immer alle; ist ein Topf gewählt, trägt das Blatt nur ihn (`?topf=`, leer = „ohne Zuordnung“).
   Der Topf kommt aus einem Beleg, nicht aus dem Titel: Eigentum am Exemplar,
   sonst die Bestellung (`repository.exemplarTopfBelegtSQL`); ohne beides steht ein Exemplar unter „ohne
-  Zuordnung“ (Altbestand ohne Altsoftware-Vermerk, Handanlage, Bestandskorrektur). **Das Zugangsdatum ist
+  Zuordnung“ (Altbestand ohne Vermerk aus der bisherigen Bibliothekssoftware, Handanlage, Bestandskorrektur). **Das Zugangsdatum ist
   die Lieferung, nicht die Bestellung** (`zugang_am`): Ein Trigger setzt es, sobald ein Exemplar in den
   Bestand kommt (Wareneingang, Freigeben, Zurückholen); im Zulauf steht es in keinem Zugangsbuch. Ohne
-  Bestellung ist es der Tag der Anlage, bei der Altsoftware-Übernahme das Datum aus Altsoftware. Ein später
+  Bestellung ist es der Tag der Anlage, bei der Übernahme aus der bisherigen Bibliothekssoftware das Datum aus der bisherigen Bibliothekssoftware. Ein später
   ausgesondertes oder gelöschtes Exemplar bleibt im Zugangsbuch; Titel löschen und „Verluste endgültig
   löschen“ legen beim Löschen seine Zeile für beide Bücher an (`geloeschte_exemplare`,
-  `repository.loescheExemplareMitBuchzeile`). Der Lieferant ist der der Bestellung, sonst der, den Altsoftware
-  am Exemplar führte. Die in Altsoftware ausgesonderten Bücher stehen mit in beiden Büchern; wo Altsoftware kein
+  `repository.loescheExemplareMitBuchzeile`). Der Lieferant ist der der Bestellung, sonst der, den die bisherige Bibliothekssoftware
+  am Exemplar führte. Die in der bisherigen Bibliothekssoftware ausgesonderten Bücher stehen mit in beiden Büchern; wo die bisherige Bibliothekssoftware kein
   Zugangsdatum kennt, nur im Abgangsbuch. Belegt: `internal/api/katalog/zugangsbuch_pg_test.go`,
   `internal/repository/zugangsdatum_pg_test.go`, `frontend/e2e/zugangsbuch.spec.js`.
 - **Abgangsbuch** (Menüpunkt „Berichte“): Welche Exemplare in einem Zeitraum aus dem Bestand
@@ -1356,7 +1356,7 @@ Admin-Konten. Einige mit eigener Regel:
   („Verlust melden, Forderung bezahlen oder stornieren“), kein Automatismus.
 - **Schadensersatz-Bescheid:** welche Pflichtangaben fehlen, mit derselben Prüfung, mit der das
   Erstellen abweist; Warnung, weil ohne Bescheid-Bedarf nichts ausfällt.
-- **Altsoftware-Übernahme:** das Ergebnis des schreibenden Laufs, aus dem Programm oder vom Befehl
+- **Übernahme aus der bisherigen Bibliothekssoftware:** das Ergebnis des schreibenden Laufs, aus dem Programm oder vom Befehl
   (`altsoftware_uebernahme_ergebnis`), eine Woche
   lang kritisch bei Abbruch oder Lücke, danach erledigt, damit eine hingenommene Lücke nicht täglich
   meldet.
@@ -1511,7 +1511,7 @@ der Auftrag 403, und nichts wird gespeichert.
 | 9   | **Erreichbarkeit & Alarme** | öffentliche Adresse (Basis für Bestätigungs-Link, Katalog- und Monitor-Adresse; leer = keine Links), Alarm-Empfänger (leer = alle aktiven Admins mit zustellbarer Adresse)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `manage_settings`                                               |
 | 10  | **Mail**                    | SMTP-Postausgang mit Verbindungstest, Test-Mail; zweiter Absender mit Häkchen, welche Mails über ihn gehen: Mails aus Mein Portal (ab Werk), Mahnlisten und Abgänger-Auszüge an die Klassenleitungen, Bestellmails; alle anderen, und ohne Adresse alle, gehen über den Postausgang; **Adressen aus dem Webmail**: Zugang zum Roundcube der Schule, monatlicher Abgleich mit dem globalen Adressbuch, der Konten mit Platzhalter-Adresse ihre Adresse der Schule einträgt (Probelauf und Knopf „Jetzt abgleichen“); **Mail-Vorlagen** `MAHNUNG_ELTERN` (gedruckter Elternbrief: `{{.Vorname}} {{.Nachname}} {{.BuchListe}} {{.Frist}}`), `MAHNUNG_VOLLJAEHRIG` (derselbe Brief an einen volljährigen Schüler) und `BESTELLUNG_HAENDLER` (Bestellmail: `{{.Datum}} {{.Kundennummer}} {{.AnzahlTitel}} {{.AnzahlExemplare}} {{.BestaetigungsLink}} {{.LinkGueltigBis}} {{.Mittel}}`) — Platzhalter je Typ, Gate `mail_vorlagen_platzhalter_test.go`. Die SMTP-Daten aus der `.env` werden nur beim ersten Start übernommen; danach gilt die Datenbank | `manage_settings` / `edit_mail_templates` (nur die Vorlagen)    |
 | 11  | **LMF-Aktionen**            | Massenverlängerung: alle offenen Lernmittel-Ausleihen **einer Klasse** auf ein neues Rückgabedatum (`POST /api/ausleihen/global-extend-lmf`), mit Rückfrage vor dem Ausführen. Verlängert wird nur, was früher fällig ist; ein Band für mehrere Jahre behält seine Frist. Ein Datum in der Vergangenheit oder mehr als 13 Jahre voraus weist der Server ab                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `edit_lmf_plan`                                                 |
-| 12  | **Datenverwaltung**         | Übernahme aus Altsoftware (Paketdatei, nur mit `import_altsoftware` und nur im leeren Programm), Listenimport (ISBN + Stückzahl, §13), Daten exportieren (Katalog als CSV), **Offline-Sicherungen einspielen** (siehe §18.4)                                                                                                                                                                                                                                                                                                                                                                | `import_altsoftware` / `import_export_books` / `export_books`       |
+| 12  | **Datenverwaltung**         | Übernahme aus der bisherigen Bibliothekssoftware (Paketdatei, nur mit `import_altsoftware` und nur im leeren Programm), Listenimport (ISBN + Stückzahl, §13), Daten exportieren (Katalog als CSV), **Offline-Sicherungen einspielen** (siehe §18.4)                                                                                                                                                                                                                                                                                                                                                                | `import_altsoftware` / `import_export_books` / `export_books`       |
 | 13  | **LUSD & Versetzung**       | LUSD-Abgleich (§8), auch der Weg ins neue Schuljahr; als Notweg „Klassen von Hand hochzählen“, wenn die Datei noch die alten Klassen trägt ([LUSD.md](LUSD.md) §6); die Sommerferien für den LMF-Plan (§2.3) (Rechte: import_students, promote_students bzw. für die Sommerferien manage_school_settings)                                                                                                                                                                                                                                                                                                                          | `import_students` / `promote_students` / `manage_school_settings`|
 | 14  | **Sicherung**               | Schalter „Jede Nacht selbst sichern“ (`sicherung_an`), Vorgabe aus: Der Server der Schule wird selbst gesichert. An: Nachtsicherung, Kopie außer Haus, Restore-Probe (§15). Aus: keine eigene Sicherung, keine Probe, ältere Stände werden nach der Aufbewahrung gelöscht (`internal/jobs/sicherung_aus.go`), die Selbstprüfung nennt das ohne Befund                                                                                                                                                                                                                                                                                        | `manage_settings`                                               |
 | 15  | **Betriebsbereitschaft**    | Selbstprüfung (§15)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `view_system_status`                                            |
@@ -1574,9 +1574,9 @@ Fällt die Verbindung aus, geht der Betrieb an der Theke weiter. Was dabei gesch
 (`scanEinordnen.js`, der Zwilling von `omnibox.go`): `B-…` und `LMF-…` sind Bücher,
 `A-…`/`S-…`/`L-…` sind Ausweise, `G-…` sind Geräte. Eine nackte Ziffernfolge entscheidet die
 Buch-Barcode-Liste, die der Rechner bei jeder Anmeldung holt (`GET /api/action/buchbarcodes`,
-nur Buchnummern, keine Personendaten); ein Altsoftware-Etikett wird dafür aus der EAN-13
+nur Buchnummern, keine Personendaten); ein Etikett aus der bisherigen Bibliothekssoftware wird dafür aus der EAN-13
 zurückgerechnet. Steht die Nummer nicht auf der Liste, ist sie ein Ausweis, wenn sie die Form
-eines alten Ausweises aus Altsoftware hat („B“ und elf Ziffern, Altsoftwares verschlüsselter Leserbarcode);
+eines alten Ausweises aus der bisherigen Bibliothekssoftware hat („B“ und elf Ziffern, verschlüsselter Leserbarcode der bisherigen Bibliothekssoftware);
 sonst gilt der Scan als **unklar** und wird nicht gebucht — wer hier riete, schriebe das
 nächste Buch einer fremden Person zu.
 
@@ -1644,7 +1644,7 @@ Konto hat, bekommt einen **inaktiven** Eintrag; anmelden kann er sich damit nich
 Anfrage erscheint unter _Benutzer & Rechte → Benutzer_ in einer Zeile unter der Suche und wird dort freigeschaltet
 (`internal/auth/selbstanmeldung.go`). Ohne diesen Weg müsste das ganze Kollegium vorab von Hand angelegt
 werden — was niemand tut. Die Freischaltung bleibt auch mit der Anmeldung über LDAP: Sie betrifft nur
-Personen ohne Konto, denn LDAP fragt nur für ein vorhandenes Konto; Lehrkräfte aus der Altsoftware-Übernahme
+Personen ohne Konto, denn LDAP fragt nur für ein vorhandenes Konto; Lehrkräfte aus der Übernahme
 haben ein freigeschaltetes Konto mit ihrem Kürzel (`internal/altsoftware/schreiber_personen.go`).
 
 ### 18.6 Hinweise beim Ausgeben von Schulbüchern
@@ -1732,7 +1732,7 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | Was | Entschieden | Warum nicht, und was gilt |
 | --- | --- | --- |
 | **Zahlen oder Kacheln auf dem Ruhebildschirm der Theke** (überfällig, Abholfach, Klassensätze, Meldungen) | 02.09.2026, gebaut mit `50464daa`, entfernt mit `1da97db4` | „Überfällig" ist im Schuljahr immer groß, hinter dem Abholfach stand keine Liste, die übrigen Zahlen standen schon als Abzeichen im Menü. Die Theke zeigt im Ruhezustand nur das Scanfeld; Zahlen stehen in Statistik, Mahnwesen und Bestellungen |
-| **Sperre für den zweiten Scan desselben Buchs an der Theke** | 06.10.2026 (`639b6414`) | Sie hätte nur den doppelten Scan gefangen und den gewollten zweiten Scan verweigert; Altsoftware hat sie auch nicht. Stattdessen klingt eine Ausleihe anders als eine Rückgabe (`1701418f`); den Stand hält `frontend/e2e/theke-schnellrueckgabe.spec.js` |
+| **Sperre für den zweiten Scan desselben Buchs an der Theke** | 06.10.2026 (`639b6414`) | Sie hätte nur den doppelten Scan gefangen und den gewollten zweiten Scan verweigert; die bisherige Bibliothekssoftware hat sie auch nicht. Stattdessen klingt eine Ausleihe anders als eine Rückgabe (`1701418f`); den Stand hält `frontend/e2e/theke-schnellrueckgabe.spec.js` |
 | **Eigene oder einstellbare Farbe für die Ausleihe, Schalter für die Töne der Theke** | 06.10.2026 | Ausleihe und Rückgabe bleiben grün, der Unterschied liegt im Ton |
 | **Eigene Uhr für die Schnellrückgabe** | 06.10.2026 | Sie endet mit dem Leeren der Theke (Einstellungen → Datenschutz & Sitzung); eine zweite Frist gibt es nicht |
 | **Farben je Fach** | 06.10.2026 | Die Oberfläche trägt nur die Farbrollen; ein Titel ohne Cover zeigt einen neutralen Platzhalter (`ui/BuchCover`) |
@@ -1748,24 +1748,24 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | **A4-Bogen mit acht Ausweisen zum Ausschneiden** | 24.08.2026 (`6bc2829c`) | Als Notbehelf gedacht, im Alltag ohne Nutzen. Gedruckt wird auf dem Kartendrucker oder als Klebeetikett mit Name, Klasse und Strichcode (§9) |
 | **Feld „Beschreibung / Klappentext" am Titel, Klappentext aus der DNB** | 22.09.2026 (keine Übernahme); Feld entfernt am 03.10.2026 (`bed921ce`, Migration 156) | Ein Klappentext gehört dem Verlag; frei nutzbar sind die Titeldaten und die Normdaten der DNB. Das Feld zeigte nur die Maske „Titel bearbeiten", und es war leer |
 | **Google Books als Quelle für Titeldaten streichen** | 24.09.2026 | Die Reihenfolge bleibt DNB, Google Books, OpenLibrary (`internal/katalogdienste/katalogdienste.go`). Für Schlagworte wird nur die DNB gefragt (§13) |
-| **Nachbau des Altsoftware-Etiketts beim Nachdruck** | 30.09.2026 (`bb5e3104`) | Der Scanwert ist derselbe, und Bildschirm und Mahnliste zeigen die 13 Ziffern. Nachgedruckt wird das Etikett dieses Programms (§9) |
-| **Reihe neuer Nummern ohne Exemplar im Druck-Center** („Neue Barcodes" ab einer Start-Ziffer, auch aus `barcode_seq` gezogen) | 22.10.2026 | Jede Nummer entsteht mit ihrem Exemplar: bei der Bestellung (§7), in der Maske des Titels und bei der Übernahme aus Altsoftware. Eine Nummer, die nur auf Papier steht, gehört keinem Exemplar, und eine Bestellung könnte sie ein zweites Mal vergeben |
+| **Nachbau des Etiketts aus der bisherigen Bibliothekssoftware beim Nachdruck** | 30.09.2026 (`bb5e3104`) | Der Scanwert ist derselbe, und Bildschirm und Mahnliste zeigen die 13 Ziffern. Nachgedruckt wird das Etikett dieses Programms (§9) |
+| **Reihe neuer Nummern ohne Exemplar im Druck-Center** („Neue Barcodes" ab einer Start-Ziffer, auch aus `barcode_seq` gezogen) | 22.10.2026 | Jede Nummer entsteht mit ihrem Exemplar: bei der Bestellung (§7), in der Maske des Titels und bei der Übernahme aus der bisherigen Bibliothekssoftware. Eine Nummer, die nur auf Papier steht, gehört keinem Exemplar, und eine Bestellung könnte sie ein zweites Mal vergeben |
 | **Seitenzahlen, die über alle Ausdrucke des Zugangsbuchs weiterlaufen** („fortlaufend paginiert" im Leitfaden Lernmittelfreiheit, 11.5) | 29.10.2026 | Jeder Ausdruck steht für sich |
 | **Sprung zum heutigen Tag im LMF-Plan von Mein Portal** | 28.11.2026 | Nach dem Sprung stünden Reiter, Überschrift, Spaltenköpfe und „Als PDF“ über dem Bild, und eine haftende Leiste ist hier nicht gewollt. Gebraucht würde er nur an wenigen Ausgabe- und Tauschtagen; der Plan ist nach Datum sortiert, und die Zeilen von heute sind farbig hinterlegt. Auch kein Knopf „Heute“ |
 | **Die Ablehnung des Nachbuchens beim Abmelden aus dem Band nehmen** (§18.4) | 03.12.2026 | Ihr Satz stimmt danach weiter: Die Vorgänge warten unverändert auf diesem Rechner, denselben Stapel lehnt der Server wieder ab, und der Rat darin („mit dem Bibliotheks-Konto anmelden“, „Bibliothek verständigen“) gilt an der Anmeldemaske und für ein Konto ohne Buchungsrecht genauso. Sie fällt mit der nächsten Anmeldung, die an der Theke buchen darf (`offlineSync.init`) |
 | **Die Zeile einer überfälligen Ausleihe rot färben** | 04.12.2026 | Material 3 kennt für eine Listenzeile keinen Fehlerzustand, Rot ist für Fehler; Google Classroom, Koha, Microsoft Planner und Todoist färben das Datum. Nach dem Büchertausch wäre oft die ganze Liste rot. Überfällig steht am Datum: rot, mit Zeichen. Überfällige Ausleihen in der Leserakte nach oben zu stellen, wie Google Tasks, ist vorerst auch nicht gewünscht |
-| **Medientyp frei eintippen** (Eingabefeld mit Vorschlägen aus dem Bestand, wie beim Standort) | 15.12.2026 | Verschriebene Namen würden eigene Typen („Spiele“ neben „Spiel“), und die Leihfrist hängt am Namen (§2.1). Die Titelmaske bietet eine feste Liste, geschrieben wie die Altsoftware-Tabelle „Medienart“ (`MEDIENTYP_BASIS` in `BuchEingabefelder.svelte`); ein fehlender Typ kommt auf Zuruf hinzu. Ein Typ aus dem Altsoftware-Import, den die Liste nicht kennt, bleibt am Titel und steht in dessen Liste |
-| **Abgleich mit Antolin** (Hinweis bei Ausleihe und Rückgabe, wenn es zum Buch ein Quiz gibt, wie in Altsoftware) | 15.12.2026, entfernt mit `050885583` und Migration 034 | Die Schnittstelle, die der Abgleich las, liefert seit dem Umzug zu Westermann kein JSON mehr (`migrations/034_drop_antolin.sql`) |
-| **Selbstausleihe** (ein eigener Platz, an dem Schüler ohne Theke ausleihen und zurückgeben; in Altsoftware ein Zusatzmodul) | 15.12.2026 | Ausgeliehen und zurückgegeben wird an der Theke |
+| **Medientyp frei eintippen** (Eingabefeld mit Vorschlägen aus dem Bestand, wie beim Standort) | 15.12.2026 | Verschriebene Namen würden eigene Typen („Spiele“ neben „Spiel“), und die Leihfrist hängt am Namen (§2.1). Die Titelmaske bietet eine feste Liste, geschrieben wie die Tabelle aus der bisherigen Bibliothekssoftware „Medienart“ (`MEDIENTYP_BASIS` in `BuchEingabefelder.svelte`); ein fehlender Typ kommt auf Zuruf hinzu. Ein Typ aus der Übernahme, den die Liste nicht kennt, bleibt am Titel und steht in dessen Liste |
+| **Abgleich mit Antolin** (Hinweis bei Ausleihe und Rückgabe, wenn es zum Buch ein Quiz gibt, wie in der bisherigen Bibliothekssoftware) | 15.12.2026, entfernt mit `050885583` und Migration 034 | Die Schnittstelle, die der Abgleich las, liefert seit dem Umzug zu Westermann kein JSON mehr (`migrations/034_drop_antolin.sql`) |
+| **Selbstausleihe** (ein eigener Platz, an dem Schüler ohne Theke ausleihen und zurückgeben; in der bisherigen Bibliothekssoftware ein Zusatzmodul) | 15.12.2026 | Ausgeliehen und zurückgegeben wird an der Theke |
 | **Medienpakete** (ein Buch mit CD oder DVD als ein Stück ausleihen) | 15.12.2026 | Zubehör führt das Programm nur an Geräten (`geraete.zubehoer`) |
 | **Zeitschriftenumlauf** (ein Heft geht der Reihe nach durch das Kollegium) | 15.12.2026 | „Zeitschrift“ gibt es als Medientyp, einen Umlauf nicht |
-| **Farbige Signaturetiketten** (eine Farbe je Fach, wie in Altsoftware die Buchrückenfarbe einer Systematikgruppe) | 16.12.2026, entfernt mit Migration 209 | Nicht gebraucht; die Signatur steht schwarz auf dem Etikett |
-| **Ausgleich für den Drucker beim Etikettendruck** (Versatz in Millimetern je Drucker und freie Randreihen wie in Altsoftware, oder mehr Abstand der Schrift zum Rand des Etiketts) | 16.12.2026 | Der Etikettendruck an der Schule sitzt ohne Ausgleich. Einen Versatz stellt man zuerst am Drucker ein (Menü je Papierfach, etwa bei HP und OKI); gegen „An Seite anpassen“ im Druckdialog hilft nur „Tatsächliche Größe“. Am vollen Bogen mit langem Titel reicht die Schrift auf HERMA 4609 und 4610 bis 0,6 mm an Blattrand und Schnitt, auf HERMA 4615 oben bis 3,0 mm an den Blattrand, auf Avery Zweckform 3650 bis 0,7 mm an den Schnitt; viele Drucker lassen am Blattrand rund 4 mm frei. Fehlen auf einem Probedruck Buchstaben am Rand oder verrutscht er, kommt die Frage wieder |
+| **Farbige Signaturetiketten** (eine Farbe je Fach, wie in der bisherigen Bibliothekssoftware die Buchrückenfarbe einer Systematikgruppe) | 16.12.2026, entfernt mit Migration 209 | Nicht gebraucht; die Signatur steht schwarz auf dem Etikett |
+| **Ausgleich für den Drucker beim Etikettendruck** (Versatz in Millimetern je Drucker und freie Randreihen wie in der bisherigen Bibliothekssoftware, oder mehr Abstand der Schrift zum Rand des Etiketts) | 16.12.2026 | Der Etikettendruck an der Schule sitzt ohne Ausgleich. Einen Versatz stellt man zuerst am Drucker ein (Menü je Papierfach, etwa bei HP und OKI); gegen „An Seite anpassen“ im Druckdialog hilft nur „Tatsächliche Größe“. Am vollen Bogen mit langem Titel reicht die Schrift auf HERMA 4609 und 4610 bis 0,6 mm an Blattrand und Schnitt, auf HERMA 4615 oben bis 3,0 mm an den Blattrand, auf Avery Zweckform 3650 bis 0,7 mm an den Schnitt; viele Drucker lassen am Blattrand rund 4 mm frei. Fehlen auf einem Probedruck Buchstaben am Rand oder verrutscht er, kommt die Frage wieder |
 
 An anderer Stelle beschrieben, weil die Entscheidung dort zum Ablauf gehört: keine
 seitenübergreifende Suchleiste ([HANDBUCH.md](HANDBUCH.md), „Suchen"), kein Buchwunsch und kein
 Ticketsystem für Meldungen (§4.4), keine Mahnung an Lehrkräfte (Hilfe, Blatt „Lehrkräfte“ unter
 „Ausleihe (Theke)“), keine Mahnung per E-Mail an Eltern ([LUSD.md](LUSD.md) §1), kein Sortiertitel aus
-Altsoftware ([altsoftware_schema_befund.md](altsoftware_schema_befund.md)), keine Liste der erwarteten Bücher
+der bisherigen Bibliothekssoftware, keine Liste der erwarteten Bücher
 beim Beginn einer Inventur (§6), keine Ausgabe von Lesern und Ausleihen für ein anderes Programm
 ([PFLEGEKONZEPT.md](PFLEGEKONZEPT.md) §8).

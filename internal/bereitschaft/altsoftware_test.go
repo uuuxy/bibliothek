@@ -8,7 +8,7 @@ import (
 	"bibliothek/internal/altsoftware"
 )
 
-// Das Ergebnis der Altsoftware-Übernahme ist eine Woche lang ein Befund: abgebrochen und
+// Das Ergebnis der Übernahme aus der bisherigen Bibliothekssoftware ist eine Woche lang ein Befund: abgebrochen und
 // unvollständig kritisch, mit Warnungen eine Warnung. Danach steht es als erledigt da, mit dem
 // Ergebnis in Worten; nie gelaufen ist in Ordnung.
 func TestPruefeAltsoftwareUebernahme(t *testing.T) {
@@ -21,7 +21,7 @@ func TestPruefeAltsoftwareUebernahme(t *testing.T) {
 		stufe string
 		muss  []string
 	}{
-		{"nie gelaufen", nil, StufeOK, []string{"Keine Altsoftware-Übernahme verzeichnet"}},
+		{"nie gelaufen", nil, StufeOK, []string{"Keine Übernahme aus der bisherigen Bibliothekssoftware verzeichnet"}},
 		{"abgebrochen", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Abgebrochen: true, Fehler: 1, Protokoll: protokoll},
 			StufeKritisch, []string{"am 18.01.2027 13:00 ist abgebrochen; das Protokoll nennt 1 Fehler und 0 Warnungen", protokoll}},
 		{"unvollständig", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Fehler: 3, Warnungen: 5, Protokoll: protokoll},
@@ -38,8 +38,8 @@ func TestPruefeAltsoftwareUebernahme(t *testing.T) {
 	for _, fall := range faelle {
 		t.Run(fall.name, func(t *testing.T) {
 			b := pruefeAltsoftwareUebernahme(Lage{Jetzt: jetzt, AltsoftwareUebernahme: fall.e})
-			if b.Bereich != "Altsoftware-Übernahme" || b.Stufe != fall.stufe {
-				t.Errorf("Befund %+v, erwartet Bereich Altsoftware-Übernahme mit Stufe %q", b, fall.stufe)
+			if b.Bereich != "Übernahme aus der bisherigen Bibliothekssoftware" || b.Stufe != fall.stufe {
+				t.Errorf("Befund %+v, erwartet Bereich Übernahme aus der bisherigen Bibliothekssoftware mit Stufe %q", b, fall.stufe)
 			}
 			text := b.Befund + " " + b.Abhilfe
 			for _, muss := range fall.muss {

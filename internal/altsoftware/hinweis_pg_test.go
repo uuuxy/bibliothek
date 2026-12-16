@@ -9,7 +9,7 @@ import (
 )
 
 // Hinweis und Spende kommen an der Buchakte an: der Hinweis in der Notiz, hinter dem Grund einer
-// Sperre, die Spende als Eigentum „laut Altsoftware“. Ein Vermerk geht der Erwerbungsart vor.
+// Sperre, die Spende als Eigentum „laut der bisherigen Bibliothekssoftware“. Ein Vermerk geht der Erwerbungsart vor.
 func TestHinweisUndSpendeKommenMit(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -25,7 +25,7 @@ func TestHinweisUndSpendeKommenMit(t *testing.T) {
 	}{
 		{Exemplar{Exemplarnummer: "101"}, "", mitteltopf.Schultraeger, "vorgabe"},
 		{Exemplar{Exemplarnummer: "102", Hinweise: []string{"1 CD hinten im Buch", "1 CD"}}, "1 CD hinten im Buch", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "103", Status: "8", Hinweise: []string{"1 CD"}}, "In Altsoftware: nicht auffindbar; 1 CD", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "103", Status: "8", Hinweise: []string{"1 CD"}}, "In der bisherigen Bibliothekssoftware: nicht auffindbar; 1 CD", mitteltopf.Schultraeger, "vorgabe"},
 		{Exemplar{Exemplarnummer: "104", Hinweise: []string{"liegt im Lehrerzimmer"}}, "liegt im Lehrerzimmer", mitteltopf.Schultraeger, "vorgabe"},
 		{Exemplar{Exemplarnummer: "105", Erwerbungsart: "901"}, "", mitteltopf.Spende, "altsoftware"},
 		{Exemplar{Exemplarnummer: "106", Erwerbungsart: "902"}, "", mitteltopf.Schultraeger, "vorgabe"},

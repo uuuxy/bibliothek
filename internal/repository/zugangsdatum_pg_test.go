@@ -86,7 +86,7 @@ func TestZugangsdatum_ErstBeimEintreffen(t *testing.T) {
 }
 
 // Außerhalb des Bestellwegs ist der Zugang das Datum, das die Zeile mitbringt: Die
-// Altsoftware-Übernahme trägt das echte Zugangsdatum der Altanwendung ein. CURRENT_DATE machte
+// Übernahme aus der bisherigen Bibliothekssoftware trägt das echte Zugangsdatum der Altanwendung ein. CURRENT_DATE machte
 // aus einem 2019 übernommenen Buch einen Zugang von heute — und das Zugangsbuch eines alten
 // Halbjahres wäre leer.
 func TestZugangsdatum_AnlageAusserhalbDerBestellung(t *testing.T) {

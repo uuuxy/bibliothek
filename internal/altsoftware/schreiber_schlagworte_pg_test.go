@@ -13,7 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Die Altsoftware-Schlagworte kommen mit der Übernahme, über den einen Schreibpfad der Anwendung,
+// Die Schlagworte aus der bisherigen Bibliothekssoftware kommen mit der Übernahme, über den einen Schreibpfad der Anwendung,
 // und das Fach kommt aus ihnen, wo die
 // Signatur keins nennt. Am echten Postgres: Was der Bericht
 // meldet, muss in titel_schlagworte stehen.
@@ -178,7 +178,7 @@ func TestSchreibeSchlagworte_InteressenkreiseKommenMit(t *testing.T) {
 	}
 }
 
-// Ein Titel, den der Bestand nicht übernahm, trägt in Altsoftware Schlagworte: Sie werden gezählt,
+// Ein Titel, den der Bestand nicht übernahm, trägt in der bisherigen Bibliothekssoftware Schlagworte: Sie werden gezählt,
 // nicht geschrieben und nicht als gescheitert gemeldet — für ihn gibt es keinen Auftrag. Ein
 // Interessenkreis an einem Titel, den der Export nicht kennt, zählt genauso.
 func TestSchreibeSchlagworte_NichtUebernommenerTitelWirdGezaehltNichtGeschrieben(t *testing.T) {

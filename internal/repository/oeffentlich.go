@@ -198,7 +198,7 @@ func (a *MonitorAbfragen) ladeMeistgelesene(ctx context.Context, tage, anzahl in
 }
 
 // ladeNeuEingetroffene liefert die Titel mit Cover, deren erstes Exemplar zuletzt ins Haus kam. Der Tag, an dem
-// ein Titel angelegt wurde, sagt das nicht: Die Übernahme aus Altsoftware legt alle am selben Tag an.
+// ein Titel angelegt wurde, sagt das nicht: Die Übernahme aus der bisherigen Bibliothekssoftware legt alle am selben Tag an.
 func (a *MonitorAbfragen) ladeNeuEingetroffene(ctx context.Context, anzahl int) ([]MonitorTitel, error) {
 	return a.ladeTitelListe(ctx, `
 		SELECT `+monitorSpalten+`

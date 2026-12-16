@@ -23,11 +23,11 @@ type BestandBericht struct {
 	Uebersprungen  int
 	// FehlendeTitel zählt die Titel, die nur an ihren Exemplaren stehen (ergaenzeFehlendeTitel).
 	FehlendeTitel int
-	// NurBedarf zählt die Exemplare, die Altsoftware nur als Bedarf führt; sie stehen in
+	// NurBedarf zählt die Exemplare, die die bisherige Bibliothekssoftware nur als Bedarf führt; sie stehen in
 	// QuellExemplare und kommen nicht mit (trenneBedarf).
 	NurBedarf int
 
-	// Zustand der geschriebenen Exemplare nach Altsoftwares Status (zustandAus): Bestellt stehen im
+	// Zustand der geschriebenen Exemplare nach dem Status der bisherigen Bibliothekssoftware (zustandAus): Bestellt stehen im
 	// Wareneingang, Gesperrt an der Buchakte mit Notiz. StatusUnbekannt zählt die gesperrten, deren
 	// Status die Liste nicht führt.
 	Bestellt, Gesperrt, StatusUnbekannt int
@@ -41,10 +41,10 @@ type BestandBericht struct {
 	// Zuordnung tragen und wie viele einen unbekannten. Die
 	// letzten stehen einzeln im Protokoll, mit Exemplarnummer und ohne den Wortlaut.
 	EigentumLand, EigentumSchultraeger, EigentumSpende, VermerkOhneZuordnung, VermerkUnbekannt int
-	// SpendeNachErwerbungsart zählt die Exemplare ohne Vermerk, die Altsoftware als Spende führt.
+	// SpendeNachErwerbungsart zählt die Exemplare ohne Vermerk, die die bisherige Bibliothekssoftware als Spende führt.
 	SpendeNachErwerbungsart int
 
-	// Hinweise zählt die geschriebenen Exemplare mit einem Hinweis aus Altsoftware (hinweis.go).
+	// Hinweise zählt die geschriebenen Exemplare mit einem Hinweis aus der bisherigen Bibliothekssoftware (hinweis.go).
 	Hinweise int
 
 	// Woher das Fach der geschriebenen Titel kam: aus der Lernmittel-Signatur oder, wo sie
@@ -55,13 +55,13 @@ type BestandBericht struct {
 	// oder aus dem Vermerk am Titel.
 	StandortEigen, StandortVomTitel int
 
-	// TitelIDs bildet Altsoftware-Titel → UUID ab, ExemplarIDs Altsoftware-Exemplar → UUID.
+	// TitelIDs bildet Titel aus der bisherigen Bibliothekssoftware → UUID ab, ExemplarIDs Exemplar aus der bisherigen Bibliothekssoftware → UUID.
 	// Der Ausleihteil braucht die zweite Karte.
 	TitelIDs    map[string]string
 	ExemplarIDs map[string]string
 }
 
-// ist_lernmittel, subject, jahrgang_von/bis: aus der Altsoftware-Signatur „LMF Deu 7 / Bie"
+// ist_lernmittel, subject, jahrgang_von/bis: aus der Signatur der bisherigen Bibliothekssoftware „LMF Deu 7 / Bie"
 // gelesen (internal/pkg/lmf.Zerlege). Ohne Jahrgang bleibt die Spanne leer, also unbekannt.
 const sqlTitelEinfuegen = `
 	INSERT INTO buecher_titel
@@ -72,14 +72,14 @@ const sqlTitelEinfuegen = `
 	        $11, NULLIF($12, ''), NULLIF($13, 0), NULLIF($14, 0), $15)
 	RETURNING id`
 
-// etikett_gedruckt ($7): Altbestand trägt seine Altsoftware-Etiketten physisch; als ungedruckt stünde er
+// etikett_gedruckt ($7): Altbestand trägt seine Etiketten aus der bisherigen Bibliothekssoftware physisch; als ungedruckt stünde er
 // ganz unter „Fehlende Etiketten“. Ausnahme ist eine neu vergebene Nummer (klaereBarcodes,
 // ohneEtikett): Die trägt kein Etikett.
 //
-// eigentum ($8): aus dem Altsoftware-Vermerk oder der Erwerbungsart, NULL ohne Zuordnung (eigentum.go).
+// eigentum ($8): aus dem Vermerk der bisherigen Bibliothekssoftware oder der Erwerbungsart, NULL ohne Zuordnung (eigentum.go).
 // eigentum_quelle ist dann 'altsoftware'; die Datenbank verlangt beide oder keins.
 // standort ($9): Sonderstandort des Exemplars oder Vermerk am Titel, NULL ohne.
-// ist_ausleihbar, bestellstatus und zustand_notiz ($10 bis $12): der Zustand nach Altsoftwares Status, in
+// ist_ausleihbar, bestellstatus und zustand_notiz ($10 bis $12): der Zustand nach dem Status der bisherigen Bibliothekssoftware, in
 // der Notiz dazu der Hinweis (hinweis.go).
 const sqlExemplarEinfuegen = `
 	INSERT INTO buecher_exemplare
@@ -150,9 +150,9 @@ func (s *schreiber) zaehleBestand(ctx context.Context) (titel, exemplare int, er
 type bestandslauf struct {
 	s                *schreiber
 	ab               *Altbestand
-	barcodes         map[string]string // Altsoftware-Exemplar-ID → barcode_id
-	ohneEtikett      map[string]bool   // Altsoftware-Exemplar-ID → Nummer neu vergeben
-	isbns            map[string]string // normalisierte ISBN → Altsoftware-Titel-ID
+	barcodes         map[string]string // Exemplar-ID aus der bisherigen Bibliothekssoftware → barcode_id
+	ohneEtikett      map[string]bool   // Exemplar-ID aus der bisherigen Bibliothekssoftware → Nummer neu vergeben
+	isbns            map[string]string // normalisierte ISBN → Titel-ID aus der bisherigen Bibliothekssoftware
 	exemplareJeTitel map[string][]Exemplar
 	bericht          *BestandBericht
 }
@@ -285,7 +285,7 @@ func (l *bestandslauf) bucheVermerke(exemplare []Exemplar) {
 		case !angabe.Bekannt:
 			l.bericht.VermerkUnbekannt++
 			l.s.prot.Warnung(e.ID, e.Exemplarnummer,
-				"Eigentumsvermerk unbekannt; nicht übernommen, in Altsoftware nachsehen")
+				"Eigentumsvermerk unbekannt; nicht übernommen, in der bisherigen Bibliothekssoftware nachsehen")
 		case angabe.Gespendet:
 			l.bericht.SpendeNachErwerbungsart++
 		case angabe.Eigentum == mitteltopf.Land:
@@ -419,7 +419,7 @@ func (l *bestandslauf) reiheExemplarEin(batch *pgx.Batch, titelID string, e Exem
 // wo er einen besonderen Zustand ergab.
 func exemplarEigenschaften(e Exemplar, vermerk, hinweis string, zustand exemplarzustand) (string, error) {
 	werte := map[string]string{
-		"quelle":                   "altsoftware",
+		"quelle":                       "altsoftware",
 		"altsoftware_id":               e.ID,
 		"altsoftware_etikett":          e.Barcode,
 		"altsoftware_signatur":         e.Signatur,
@@ -483,7 +483,7 @@ func (l *bestandslauf) felder(t Titel) titelfelder {
 	// buecher_titel.titel ist NOT NULL; ein Katalogeintrag ohne Aufschrift wäre in der
 	// Oberfläche eine leere Zeile, die niemand zuordnen kann.
 	if f.titel == "" {
-		f.titel = "[ohne Titel, Altsoftware " + t.ID + "]"
+		f.titel = "[ohne Titel, die bisherige Bibliothekssoftware " + t.ID + "]"
 		l.s.prot.Warnung(t.ID, t.ISBN, "Haupttitel ist leer, Platzhalter eingesetzt")
 	}
 	if name := l.ab.Medienarten[t.MedienartID]; name != "" {

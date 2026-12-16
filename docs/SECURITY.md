@@ -719,9 +719,9 @@ Adressspalten (`strasse`, `hausnummer`, `plz`, `ort`) und `eltern_email` sind **
 vorhanden**, weil die Daten fachlich nötig sind.
 Beides steht in Anlage 1 der SchDSV (1.4 Anschrift, 1.14 E-Mail der Eltern).
 
-`telefon` kommt allein aus Altsoftware oder von Hand; beim Schüler erlaubt Anlage 1 es nur mit Einwilligung
+`telefon` kommt allein aus der bisherigen Bibliothekssoftware oder von Hand; beim Schüler erlaubt Anlage 1 es nur mit Einwilligung
 (1.5 und 1.15). Das Programm zeigt die Nummer in der Akte und tut sonst nichts mit ihr.
-`altdaten` sind die Angaben, die Altsoftware über eine Person führte und für die das Programm kein Feld hat
+`altdaten` sind die Angaben, die die bisherige Bibliothekssoftware über eine Person führte und für die das Programm kein Feld hat
 (die Übernahme bringt alles mit): beim Kollegium die private Anschrift, bei
 jedem etwa Geschlecht, Anmeldedatum und Ausleihen je Jahr. Sie stehen in der Auskunft und in keiner
 anderen Antwort, fallen mit der Anonymisierung und mit dem Löschen des Lesers und bleiben beim
@@ -1004,8 +1004,9 @@ Tests, die erzeugtes HTML lesen, nehmen `DOMParser` und `textContent`.
 - Bilder lässt die Sperre nur für die Hilfe zu (`frontend/src/lib/components/hilfe/bilder/`, WebP). Was
   darauf zu sehen ist, prüft keiner der beiden Hooks: Bilder der Hilfe entstehen an einer
   Wegwerf-Instanz mit erfundenen Namen, nie an einer Datenbank mit echten.
-- Namen von Personen und der Schule hält `scripts/git-hooks/nie-oeffentlich.pl` auf, in neuen
-  Zeilen, neuen Dateinamen, Nachrichten von Commits und Tags und in Zweignamen. Die Wörter stehen in
+- Namen von Personen, der Schule und der bisherigen Bibliothekssoftware hält
+  `scripts/git-hooks/nie-oeffentlich.pl` auf, in neuen Zeilen, neuen Dateinamen, Nachrichten von
+  Commits und Tags und in Zweignamen. Die Wörter stehen in
   `.git/info/nie-oeffentlich`, außerhalb des Repositorys; fehlt die Liste, warnt der Hook und hält
   nichts auf. Kodierte Schreibweisen und Bilder sieht er nicht, die Texte eines Pull Requests auch nicht.
 

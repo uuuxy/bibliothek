@@ -10,9 +10,9 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// Migration 194 stellt die Ehemaligen aus Altsoftware hin wie jeder andere Weg einen Ehemaligen: gesperrt,
+// Migration 194 stellt die Ehemaligen aus der bisherigen Bibliothekssoftware hin wie jeder andere Weg einen Ehemaligen: gesperrt,
 // die Uhr der Karenz vom letzten Stand der Zeile, das Abgangsjahr am Kalendertag der Schule und die
-// Klasse der Ehemaligen. Ein Grund aus Altsoftware bleibt. Aktive Schüler aus Altsoftware, Ehemalige aus dem
+// Klasse der Ehemaligen. Ein Grund aus der bisherigen Bibliothekssoftware bleibt. Aktive Schüler aus der bisherigen Bibliothekssoftware, Ehemalige aus dem
 // Abgleich und Zeilen im Papierkorb bleiben, wie sie sind. Ein zweiter Lauf ändert nichts.
 func TestMigration194_EhemaligeAusAltsoftwareWieJederEhemalige(t *testing.T) {
 	ctx := context.Background()
@@ -26,7 +26,7 @@ func TestMigration194_EhemaligeAusAltsoftwareWieJederEhemalige(t *testing.T) {
 		}
 	})
 
-	const altsoftware = "In Altsoftware gesperrt am 12.03.2024: Ausweis verloren"
+	const altsoftware = "In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024: Ausweis verloren"
 	// stand ist der letzte Stand der Zeile; 23:30 Uhr UTC am 31. Dezember ist in der Schule schon Januar.
 	zeilen := []struct {
 		barcode, klasse, herkunft, grund, stand string

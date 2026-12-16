@@ -218,7 +218,9 @@ describe('Wer findet was in der Hilfe', () => {
 			'Listenimport nach ISBN und Stückzahl'
 		]);
 		expect(namen(['export_books'], 'Datenverwaltung')).toEqual(['Katalog als CSV herunterladen']);
-		expect(namen(['import_altsoftware'], 'Datenverwaltung')).toEqual(['Übernahme aus Altsoftware']);
+		expect(namen(['import_altsoftware'], 'Datenverwaltung')).toEqual([
+			'Übernahme aus der bisherigen Bibliothekssoftware'
+		]);
 		expect(namen(['edit_mail_templates'], 'Mail')).toEqual(['Mail-Vorlagen']);
 		expect(namen(['edit_systematik', 'view_books'], 'Signaturen')).not.toContain(
 			'Signatur anlegen'

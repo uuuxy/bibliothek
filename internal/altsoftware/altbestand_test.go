@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// TestEchterAltbestand prüft die Zuordnung gegen den echten Altsoftware-Export statt gegen
+// TestEchterAltbestand prüft die Zuordnung gegen den echten Export aus der bisherigen Bibliothekssoftware statt gegen
 // Beispielzeilen. Er läuft nur mit einer Umgebungsvariable, damit CI ohne die Dateien grün
 // bleibt.
 //
@@ -66,7 +66,7 @@ func TestEchterAltbestand(t *testing.T) {
 	pruefeAusleihen(t, basis, leser, exemplare)
 }
 
-// pruefeEtiketten haelt die Spalte `Exemplarnummer` gegen Altsoftwares Druckzeichenkette.
+// pruefeEtiketten haelt die Spalte `Exemplarnummer` gegen die Druckzeichenkette der bisherigen Bibliothekssoftware.
 //
 // Aus der Exemplarnummer rechnet EtikettBarcode den EAN-13, der auf dem Buch klebt —
 // stimmt die Spalte nicht, ist jeder geschriebene Barcode falsch, und gemerkt haette man
@@ -268,7 +268,7 @@ func pruefeAusleihen(t *testing.T, basis string, leser []Leser, exemplare []Exem
 		t.Errorf("%d Ausleihen finden ihren Entleiher nicht — falscher Fremdschluessel?", ohneLeser)
 	}
 
-	// Beim Exemplar ist eine verschwindende Zahl Datenfehler in Altsoftware, kein
+	// Beim Exemplar ist eine verschwindende Zahl Datenfehler in der bisherigen Bibliothekssoftware, kein
 	// Zuordnungsfehler. Ein nennenswerter Anteil waere dagegen der falsche Schluessel;
 	// ueber die Exemplarnummer trifft nur etwa die Haelfte.
 	if ohneExemplar*1000 > len(ausleihen) {

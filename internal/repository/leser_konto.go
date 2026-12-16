@@ -86,7 +86,7 @@ func IstZugangskonto(email, ldapKennung string) bool {
 }
 
 // IstZustellbar sagt, ob es die Adresse eines Kontos gibt: Eine leere und die Ersatzadresse der
-// Altsoftware-Übernahme (PlatzhalterDomain) gibt es nirgends. Ein Mailserver, der weiterleitet, nimmt
+// Übernahme aus der bisherigen Bibliothekssoftware (PlatzhalterDomain) gibt es nirgends. Ein Mailserver, der weiterleitet, nimmt
 // sie trotzdem an.
 func IstZustellbar(email string) bool {
 	adresse := strings.ToLower(strings.TrimSpace(email))

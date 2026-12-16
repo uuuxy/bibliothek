@@ -2,7 +2,7 @@
 -- Migration 143: Schlagworte pflegen — Verweise und Filter-Markierung
 -- =============================================================================
 -- Stufe 1 von docs/OFFEN.md 4.20 (freigegeben am 23.09.2026). Eine freie Liste bleibt
--- brauchbar, wie in Altsoftware, durch Pflege: umbenennen, zusammenführen, löschen, Verweise
+-- brauchbar, wie in der bisherigen Bibliothekssoftware, durch Pflege: umbenennen, zusammenführen, löschen, Verweise
 -- („Tierfantasy" → „Fantasy") und die Markierung der Wörter, die im Portal als Filter stehen.
 --
 -- verweis_auf: Ein Verweis ist ein Wort, das auf ein anderes zeigt. Wer ihn tippt, bekommt
@@ -79,7 +79,7 @@ BEFORE INSERT OR UPDATE OF schlagwort_id ON titel_schlagworte
 FOR EACH ROW EXECUTE FUNCTION titel_schlagwort_kein_verweis();
 
 COMMENT ON TABLE schlagworte IS
-    'Schlagworte des Bestands (Migration 138), frei eintragbar wie in Altsoftware. Ein Wort ist '
+    'Schlagworte des Bestands (Migration 138), frei eintragbar wie in der bisherigen Bibliothekssoftware. Ein Wort ist '
     'case-insensitiv eindeutig; die zuerst angelegte Schreibweise gewinnt. Seit Migration 143 '
     'mit Verweisen (verweis_auf) und Filter-Markierung (ist_filter). Geschrieben nur über '
     'repository.SetzeSchlagworte (am Titel) und repository/schlagworte_pflege.go (Pflege).';

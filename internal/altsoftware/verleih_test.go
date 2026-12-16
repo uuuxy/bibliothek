@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// Die Kopfzeile ist die aus Altsoftware, die Sätze sind erfunden.
+// Die Kopfzeile ist die aus der bisherigen Bibliothekssoftware, die Sätze sind erfunden.
 const verleihCSV = `Buchungsdatum,Buchungsnummer,Exemplar,Leser,Verleihdatum,Rückgabedatum,Versäumnisdatum,IstRückgabedatum,Zurückgegeben,Verlängerung,Mahnungen,LetzteMahnung
 "08/03/01 11:41:58",16,901,801,"08/03/01 00:00:00","07/31/11 00:00:00","07/31/11 00:00:00",,0,0,0,
 "09/01/09 09:00:00",17,902,802,"09/01/09 00:00:00","09/15/09 00:00:00",,"09/10/09 00:00:00",1,0,2,"09/08/09 00:00:00"

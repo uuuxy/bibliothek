@@ -7,7 +7,7 @@
 
      Beim Kollegium fällt mit dem Eintrag der Zugang, und das Wiederherstellen bringt ihn
      nicht zurück. Der Satz steht nur, wenn es einen Zugang gibt — Praktikum und Fachbereich
-     haben keinen (Migration 153), eine aus Altsoftware übernommene Lehrkraft nur ein Konto mit
+     haben keinen (Migration 153), eine aus der bisherigen Bibliothekssoftware übernommene Lehrkraft nur ein Konto mit
      Ersatzadresse.
 
      Ein Ehemaliger mit Büchern oder Geräten geht wie in der Liste „Ehemalige“ nur mit dem eigenen

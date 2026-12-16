@@ -17,7 +17,7 @@ import (
 // istAufgerueckt sagt, ob mehr als die Hälfte der Schüler einer Gruppe mit der Datei genau einen
 // Jahrgang aufrückt. gehoertDazu wählt die Gruppe nach dem bisherigen Stand. Es zählt, wen schon
 // ein früherer Abgleich bestätigt hat oder wer älter ist als das Schuljahr
-// (repository.LUSDBestandsSchueler). Sonst bliebe offen, ob die Schüler aufrücken oder ob Altsoftware
+// (repository.LUSDBestandsSchueler). Sonst bliebe offen, ob die Schüler aufrücken oder ob die bisherige Bibliothekssoftware
 // Klassen führt, die schon bei der Übernahme ein Jahr alt waren. Zum Schuljahreswechsel rücken
 // rund 95 % auf, in jeder anderen Datei höchstens 10 %.
 func istAufgerueckt(datei Datei, bestand []bestandsSchueler, z Zuordnung, gehoertDazu func(*bestandsSchueler) bool) bool {

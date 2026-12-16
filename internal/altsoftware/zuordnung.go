@@ -5,8 +5,8 @@ import (
 	"sort"
 )
 
-// Gruppenbefund nennt eine Altsoftware-Lesergruppe, deren Leser keiner Art zugeordnet sind — so,
-// dass man sie in Altsoftware wiederfindet, und ohne einen Namen.
+// Gruppenbefund nennt eine Lesergruppe aus der bisherigen Bibliothekssoftware, deren Leser keiner Art zugeordnet sind — so,
+// dass man sie in der bisherigen Bibliothekssoftware wiederfindet, und ohne einen Namen.
 type Gruppenbefund struct {
 	Nummer      string // Leser.Lesergruppe, der Schlüssel in Leser_UG
 	Bezeichnung string // Leser_UG.Untergruppe; leer, wenn die Gruppe dort fehlt
@@ -56,7 +56,7 @@ func OhneZuordnung(ab *Altbestand) []Gruppenbefund {
 	return befund
 }
 
-// String nennt die Gruppe, wie Altsoftware sie führt, mit Personen- und Ausleihzahl.
+// String nennt die Gruppe, wie die bisherige Bibliothekssoftware sie führt, mit Personen- und Ausleihzahl.
 func (b Gruppenbefund) String() string {
 	gruppe := "Lesergruppe " + b.Nummer + " ohne Eintrag in Leser_UG"
 	switch {

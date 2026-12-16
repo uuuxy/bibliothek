@@ -8,7 +8,7 @@ import (
 )
 
 // altsoftwareBefundDauer ist die Zeit, in der die Selbstprüfung das Ergebnis der letzten
-// Altsoftware-Übernahme als Befund nennt und die Alarm-Mail es meldet. Danach steht es als erledigt
+// Übernahme aus der bisherigen Bibliothekssoftware als Befund nennt und die Alarm-Mail es meldet. Danach steht es als erledigt
 // da: Eine Übernahme, die die Schule mit einigen fehlenden Datensätzen hingenommen hat, soll
 // nicht jeden Tag für immer kritisch melden. Das Protokoll am Server bleibt.
 const altsoftwareBefundDauer = 7 * 24 * time.Hour
@@ -17,11 +17,11 @@ const altsoftwareBefundDauer = 7 * 24 * time.Hour
 // ablegt (altsoftware.Ergebnis). Ohne diesen Befund erführe die Alarm-Mail nichts von einer
 // abgebrochenen oder unvollständigen Übernahme.
 func pruefeAltsoftwareUebernahme(l Lage) Befund {
-	b := Befund{Bereich: "Altsoftware-Übernahme"}
+	b := Befund{Bereich: "Übernahme aus der bisherigen Bibliothekssoftware"}
 	e := l.AltsoftwareUebernahme
 	if e == nil {
 		b.Stufe = StufeOK
-		b.Befund = "Keine Altsoftware-Übernahme verzeichnet"
+		b.Befund = "Keine Übernahme aus der bisherigen Bibliothekssoftware verzeichnet"
 		return b
 	}
 	am := e.Zeitpunkt.In(schulzeit.Zone()).Format("02.01.2006 15:04")
@@ -39,13 +39,13 @@ func pruefeAltsoftwareUebernahme(l Lage) Befund {
 	case e.Abgebrochen:
 		b.Stufe = StufeKritisch
 		b.Befund = fmt.Sprintf("Die Übernahme am %s ist abgebrochen; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))
-		b.Folge = "Aus Altsoftware ist nichts angekommen: Ein abgebrochener Lauf schreibt nichts"
+		b.Folge = "Aus der bisherigen Bibliothekssoftware ist nichts angekommen: Ein abgebrochener Lauf schreibt nichts"
 		b.Abhilfe = protokoll + " Die Ursache steht in der Ausgabe des Laufs und im Protokoll; danach die Übernahme neu starten"
 	case !e.Vollstaendig:
 		b.Stufe = StufeKritisch
 		b.Befund = fmt.Sprintf("Die Übernahme am %s ist unvollständig; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))
-		b.Folge = "Nicht jeder Datensatz aus Altsoftware ist angekommen"
-		b.Abhilfe = protokoll + " Es nennt jeden fehlenden Datensatz mit seiner Kennung aus Altsoftware"
+		b.Folge = "Nicht jeder Datensatz aus der bisherigen Bibliothekssoftware ist angekommen"
+		b.Abhilfe = protokoll + " Es nennt jeden fehlenden Datensatz mit seiner Kennung aus der bisherigen Bibliothekssoftware"
 	case e.Warnungen > 0:
 		b.Stufe = StufeWarnung
 		b.Befund = fmt.Sprintf("Die Übernahme am %s ist vollständig, mit %d Warnungen im Protokoll", am, e.Warnungen)

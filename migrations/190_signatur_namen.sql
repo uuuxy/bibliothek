@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS signatur_namen (
 COMMENT ON TABLE signatur_namen IS
     'Was eine Regaladresse bedeutet; ohne Titel eine angelegte Signatur, die noch kein Buch trägt.';
 
--- Wo die Übernahme aus Altsoftware schon lief, stehen die Namen in den Altdaten (Systematik_UG: KurzBez,
+-- Wo die Übernahme aus der bisherigen Bibliothekssoftware schon lief, stehen die Namen in den Altdaten (Systematik_UG: KurzBez,
 -- Untergruppe) und kommen von dort. Danach schreibt sie die Übernahme selbst
 -- (internal/altsoftware/schreiber_signaturen.go); schreiber_signaturen_pg_test.go hält beide aneinander.
 --

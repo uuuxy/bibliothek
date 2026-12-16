@@ -9,7 +9,7 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Das Zugangsbuch nennt den Lieferanten der Bestellung; hat das Exemplar keine, den, den Altsoftware an ihm
+// Das Zugangsbuch nennt den Lieferanten der Bestellung; hat das Exemplar keine, den, den die bisherige Bibliothekssoftware an ihm
 // führte. Gelöscht behält das Exemplar ihn, sonst stünde der Zugang danach ohne da.
 func TestZugangsbuch_LieferantAusAltsoftware(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -25,7 +25,7 @@ func TestZugangsbuch_LieferantAusAltsoftware(t *testing.T) {
 		VALUES ('Händler der Bestellung', '') RETURNING id`).Scan(&bestellung); err != nil {
 		t.Fatalf("Bestellung anlegen: %v", err)
 	}
-	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET erweiterte_eigenschaften = '{"altsoftware_lieferant": "Händler aus Altsoftware"}',
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET erweiterte_eigenschaften = '{"altsoftware_lieferant": "Händler aus der bisherigen Bibliothekssoftware"}',
 		bestellung_id = CASE WHEN id = $2 THEN $3::uuid END WHERE id IN ($1, $2)`, nurAltsoftware, beides, bestellung); err != nil {
 		t.Fatalf("Lieferanten setzen: %v", err)
 	}
@@ -43,7 +43,7 @@ func TestZugangsbuch_LieferantAusAltsoftware(t *testing.T) {
 		for _, z := range buch.Zeilen {
 			got[z.Barcode] = z.Lieferant
 		}
-		for barcode, want := range map[string]string{"LIEF-1": "Händler aus Altsoftware", "LIEF-2": "Händler der Bestellung", "LIEF-3": ""} {
+		for barcode, want := range map[string]string{"LIEF-1": "Händler aus der bisherigen Bibliothekssoftware", "LIEF-2": "Händler der Bestellung", "LIEF-3": ""} {
 			if lieferant, da := got[barcode]; !da || lieferant != want {
 				t.Errorf("%s: Lieferant an %s = %q, erwartet %q", wann, barcode, lieferant, want)
 			}

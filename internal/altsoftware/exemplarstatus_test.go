@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Jede Nummer aus Altsoftwares Tabelle Stati hat ihren Zustand. Vertauscht, stünde ein bestelltes
+// Jede Nummer aus der Tabelle Stati der bisherigen Bibliothekssoftware hat ihren Zustand. Vertauscht, stünde ein bestelltes
 // Buch als verfügbar im Katalog oder ein Buch aus dem Regal im Wareneingang.
 func TestZustandAus(t *testing.T) {
 	faelle := []struct {
@@ -16,14 +16,14 @@ func TestZustandAus(t *testing.T) {
 		{"1", false, exemplarzustand{}},
 		{"2", false, exemplarzustand{}},
 		{"", false, exemplarzustand{}},
-		{"3", false, exemplarzustand{Bestellt: true, Notiz: "In Altsoftware bestellt"}},
-		{"7", false, exemplarzustand{Bestellt: true, Notiz: "In Altsoftware bestellt"}},
-		{"4", false, exemplarzustand{Gesperrt: true, Notiz: "In Altsoftware: Präsenzbestand"}},
-		{"5", false, exemplarzustand{Gesperrt: true, Notiz: "In Altsoftware: Reparatur"}},
-		{"6", false, exemplarzustand{Gesperrt: true, Notiz: "In Altsoftware: in Bearbeitung"}},
-		{"8", false, exemplarzustand{Gesperrt: true, Notiz: "In Altsoftware: nicht auffindbar"}},
-		{"9", false, exemplarzustand{Gesperrt: true, Notiz: "In Altsoftware: bedingter Präsenzbestand"}},
-		{"0", false, exemplarzustand{Gesperrt: true, Unbekannt: true, Notiz: "In Altsoftware: Status 0"}},
+		{"3", false, exemplarzustand{Bestellt: true, Notiz: "In der bisherigen Bibliothekssoftware bestellt"}},
+		{"7", false, exemplarzustand{Bestellt: true, Notiz: "In der bisherigen Bibliothekssoftware bestellt"}},
+		{"4", false, exemplarzustand{Gesperrt: true, Notiz: "In der bisherigen Bibliothekssoftware: Präsenzbestand"}},
+		{"5", false, exemplarzustand{Gesperrt: true, Notiz: "In der bisherigen Bibliothekssoftware: Reparatur"}},
+		{"6", false, exemplarzustand{Gesperrt: true, Notiz: "In der bisherigen Bibliothekssoftware: in Bearbeitung"}},
+		{"8", false, exemplarzustand{Gesperrt: true, Notiz: "In der bisherigen Bibliothekssoftware: nicht auffindbar"}},
+		{"9", false, exemplarzustand{Gesperrt: true, Notiz: "In der bisherigen Bibliothekssoftware: bedingter Präsenzbestand"}},
+		{"0", false, exemplarzustand{Gesperrt: true, Unbekannt: true, Notiz: "In der bisherigen Bibliothekssoftware: Status 0"}},
 		// Das Buch liegt beim Leser, was immer der Status sagt.
 		{"8", true, exemplarzustand{}},
 		{"3", true, exemplarzustand{}},
@@ -36,7 +36,7 @@ func TestZustandAus(t *testing.T) {
 	}
 }
 
-// Ein Exemplar, das Altsoftware nur als Bedarf führt, ist kein Buch und kommt nicht mit; ein
+// Ein Exemplar, das die bisherige Bibliothekssoftware nur als Bedarf führt, ist kein Buch und kommt nicht mit; ein
 // verliehenes bleibt, sonst fehlte seine Ausleihe.
 func TestTrenneBedarf(t *testing.T) {
 	exemplare := []Exemplar{
@@ -63,7 +63,7 @@ func TestVerlieheneExemplare(t *testing.T) {
 	}
 }
 
-// Die Spalte heißt in Altsoftware Status; ein falscher Name ließe jedes Exemplar still als verfügbar
+// Die Spalte heißt in der bisherigen Bibliothekssoftware Status; ein falscher Name ließe jedes Exemplar still als verfügbar
 // ankommen.
 func TestLeseExemplareLiestDenStatus(t *testing.T) {
 	exemplare, err := leseExemplare(strings.NewReader(

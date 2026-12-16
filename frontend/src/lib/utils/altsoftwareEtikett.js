@@ -1,8 +1,8 @@
 /**
- * Rückrechnung eines Altsoftware-Etiketts auf die Exemplarnummer — der Zwilling von
+ * Rückrechnung eines Etiketts aus der bisherigen Bibliothekssoftware auf die Exemplarnummer — der Zwilling von
  * internal/service/altsoftware_etikett.go für die Theke ohne Netz.
  *
- * Altsoftware druckt die Mediennummer als Klartext, codiert im Strichcode aber eine EAN-13:
+ * Die bisherige Bibliothekssoftware druckt die Mediennummer als Klartext, codiert im Strichcode aber eine EAN-13:
  * [Mediennummer, rechts mit Nullen auf 8 Stellen][Bibliotheksnummer, 3 Stellen]
  * [Stellenzahl der Mediennummer][Prüfziffer]. Ohne Netz muss die Theke das Etikett selbst
  * zurückrechnen und die Nummer in der Barcode-Liste nachschlagen; die Liste führt nur
@@ -12,7 +12,7 @@
  * (altsoftwareEtikett.faelle.json); rechnen sie verschieden, wird der Go- oder der Vitest rot.
  *
  * @param {string} scan
- * @returns {string | null} die Exemplarnummer, oder null, wenn der Scan kein Altsoftware-Etikett ist
+ * @returns {string | null} die Exemplarnummer, oder null, wenn der Scan kein Etikett aus der bisherigen Bibliothekssoftware ist
  */
 export function dekodiereAltsoftwareEtikett(scan) {
 	if (typeof scan !== 'string' || !/^\d{13}$/.test(scan)) return null;

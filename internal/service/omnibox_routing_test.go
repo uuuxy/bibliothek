@@ -35,7 +35,7 @@ func (r *weicheLeserAttrappe) FindeZuBarcode(_ context.Context, barcode string) 
 	return r.leser[barcode], nil
 }
 
-// TestVerarbeiteEingabe_AusweisOhnePraefix bildet die Altsoftware-Altbestand-Ausweise ab:
+// TestVerarbeiteEingabe_AusweisOhnePraefix bildet die Altbestand-Ausweise aus der bisherigen Bibliothekssoftware ab:
 // nackte, längere Nummern ohne "S-"-Präfix müssen am Pult den Schüler öffnen,
 // ohne das bestehende Buch-Routing oder die Volltextsuche zu stören.
 func TestVerarbeiteEingabe_AusweisOhnePraefix(t *testing.T) {

@@ -192,7 +192,7 @@ Pflege. Die beweglichen Ferientage legt jede Schule selbst; sie stehen nicht im 
 Die Alarm-Mails gehen an die Adressen unter Einstellungen → Erreichbarkeit & Alarme, ist das
 Feld leer, an alle aktiven Admin-Konten. **Vorschlag:** Entwicklung und Vertretung stehen dort.
 Mit dem Schalter „Auch Warnungen mailen“ nennt die Mail auch Warnungen, darunter abgewiesene
-LUSD-Abgleiche und das Ergebnis der Altsoftware-Übernahme; je Meldung steht die ganze letzte Zeile
+LUSD-Abgleiche und das Ergebnis der Übernahme aus der bisherigen Bibliothekssoftware; je Meldung steht die ganze letzte Zeile
 im Log darin, genug, um den Fehler ohne Zugang zum Server zu beheben.
 
 ---
@@ -471,9 +471,9 @@ Gemessen am 14.12.2026 am Go-Code ohne Tests: 692 Dateien, 3.440 Funktionen.
 Sie liegen nicht im Repository, weil es öffentlich ist; das Handbuch ist zudem
 urheberrechtlich geschützt, die Quellen des Pakets enthalten Personendaten. Ort auf dem Blatt.
 
-- das Handbuch des bisherigen Bibliotheksprogramms Altsoftware
+- das Handbuch der bisherigen Bibliothekssoftware
 - die Quellen des Pakets: Excel-Mappe, Etikettendruck und Fotoordner ([SCRIPTS.md](SCRIPTS.md),
-  Abschnitt 1a); die alte Sicherung `altsoftware_sav.mdb` ist wegen ihrer Personendaten gelöscht
+  Abschnitt 1a); die alte Sicherung der bisherigen Bibliothekssoftware (`.mdb`) ist wegen ihrer Personendaten gelöscht
 - die Arbeitshilfe zu Mahnschreiben (Erlass vom 17.12.2014, Az. 674.100.002-00178)
 - die Anforderungsliste zum Mahnverfahren („Ablauf Mahnverfahren"); abgeglichen in
   [mittel_konzept.md](mittel_konzept.md) Abschnitt 3
@@ -490,7 +490,7 @@ Repository, jede Aussage vor dem Eintragen am Stand des Tages geprüft:
 | Fehlerarten mit ihrem Gate | [sweeps.md](sweeps.md), Register |
 | Handgriffe beim Prüfen | [ARCHITEKTUR.md](ARCHITEKTUR.md) 8.14 |
 | Druck, Mail, Fehlerantworten, Regeln der Oberfläche | [ARCHITEKTUR.md](ARCHITEKTUR.md) 8.9, 8.10, 8.6, 5.3 |
-| Altsoftware und LUSD | [altsoftware_schema_befund.md](altsoftware_schema_befund.md), [LUSD.md](LUSD.md), [SCRIPTS.md](SCRIPTS.md) |
+| Die bisherige Bibliothekssoftware und LUSD | [LUSD.md](LUSD.md), [SCRIPTS.md](SCRIPTS.md) |
 | Regeln des Fachs, verworfene Vorschläge | [FACHKONZEPT.md](FACHKONZEPT.md), dort §20 |
 
 Draußen bleibt, was Zugänge, Orte oder Namen nennt (Abschnitt 7.3), was nur den Arbeitsplatz
@@ -548,7 +548,7 @@ Dokuments.
    01.10.2026): Schüler kommen in jedem Programm aus der LUSD, das Kollegium meldet sich neu
    an, und gewechselt wird zum Schuljahresende, wenn die Lernmittel zurück sind.
 3. **Ausgeschlossen** ist ein unbefristeter Weiterbetrieb ohne Sicherheitsupdates. Einen Weg
-   zurück zu Altsoftware gibt es nicht: Das Programm gibt keine Daten in Altsoftwares Importform aus.
+   zurück zur bisherigen Bibliothekssoftware gibt es nicht: Das Programm gibt keine Daten in der Importform der bisherigen Bibliothekssoftware aus.
 
 ---
 

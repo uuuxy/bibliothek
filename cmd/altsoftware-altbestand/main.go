@@ -118,7 +118,7 @@ func (s schalter) lesePaket() (*altsoftware.Altbestand, error) {
 
 // zuordnungGeprueft nennt jede Gruppe von Lesern ohne Art und hält einen Lauf mit -personen an,
 // im echten Lauf vor dem Protokoll, der Verbindung und dem Bestand, also bevor irgendetwas
-// geschrieben ist. Zugeordnet wird in Altsoftware selbst oder beim Bauen des Pakets (altsoftware-paket
+// geschrieben ist. Zugeordnet wird in der bisherigen Bibliothekssoftware selbst oder beim Bauen des Pakets (altsoftware-paket
 // -gruppe); danach der Lauf von vorn. Ohne -personen betrifft es nichts.
 func zuordnungGeprueft(ab *altsoftware.Altbestand, personen bool) int {
 	offen := altsoftware.OhneZuordnung(ab)
@@ -133,7 +133,7 @@ func zuordnungGeprueft(ab *altsoftware.Altbestand, personen bool) int {
 	for _, b := range offen {
 		log.Printf("  %v", b)
 	}
-	log.Print("       Erst in Altsoftware einer Gruppe zuordnen oder das Paket mit -gruppe neu bauen (altsoftware-paket), dann erneut starten.")
+	log.Print("       Erst in der bisherigen Bibliothekssoftware einer Gruppe zuordnen oder das Paket mit -gruppe neu bauen (altsoftware-paket), dann erneut starten.")
 	return rueckgabeAbgebrochen
 }
 
@@ -153,7 +153,7 @@ func leseSchalter() schalter {
 		"Lehrkräfte auf aktiv=false setzen; sie sind dann am Scanner NICHT auffindbar "+
 			"(den Login sperrt ohnehin die Platzhalter-Adresse)")
 	flag.BoolVar(&s.erzwingen, "erzwingen", false,
-		"trotz vorhandener Altsoftware-Daten in der Zieldatenbank laufen (legt sie ein zweites Mal an)")
+		"trotz vorhandener Daten aus der bisherigen Bibliothekssoftware in der Zieldatenbank laufen (legt sie ein zweites Mal an)")
 	flag.Parse()
 	return s
 }
@@ -200,7 +200,7 @@ func trockenlauf(ab *altsoftware.Altbestand) {
 			gesperrtKollegium++
 		}
 	}
-	log.Printf("  Sperren: %d Leser in Altsoftware gesperrt, davon %d im Kollegium (das Programm sperrt Kollegen nicht)",
+	log.Printf("  Sperren: %d Leser in der bisherigen Bibliothekssoftware gesperrt, davon %d im Kollegium (das Programm sperrt Kollegen nicht)",
 		gesperrt, gesperrtKollegium)
 	log.Printf("  Leer: %d Leser ohne Namen und ohne Ausleihe kommen nicht mit", ab.LeereLeser)
 	angaben := altsoftware.ZaehleLeserangaben(ab)
@@ -290,7 +290,7 @@ func uebertrage(s schalter, ab *altsoftware.Altbestand) int {
 	bericht, err := lauf.FuehreAus(ctx, pool, ab)
 	if err != nil {
 		log.Printf("FEHLER: %v", err)
-		log.Print("       Es wird nichts geschrieben. (Tragen die vorhandenen Daten die Marke aus Altsoftware: " +
+		log.Print("       Es wird nichts geschrieben. (Tragen die vorhandenen Daten die Marke aus der bisherigen Bibliothekssoftware: " +
 			"-erzwingen läuft trotzdem, legt sie aber doppelt an.)")
 		return rueckgabeAbgebrochen
 	}
@@ -358,7 +358,7 @@ func drucke(b altsoftware.Bericht, s schalter) {
 			b.Personen.QuellLeser, b.Personen.Leer)
 		log.Printf("           geschrieben %6d Schüler / %4d Kollegium, nicht übernommen %d",
 			b.Personen.Schueler, b.Personen.Kollegium, b.Personen.Uebersprungen)
-		log.Printf("           gesperrt wie in Altsoftware %d; Sperre bei Kollegen nicht übernommen %d",
+		log.Printf("           gesperrt wie in der bisherigen Bibliothekssoftware %d; Sperre bei Kollegen nicht übernommen %d",
 			b.Personen.Gesperrt, b.Personen.SperreKollege)
 		log.Printf("           Konten: %d mit Kürzel zur Anmeldung, %d Kürzel nicht eindeutig; %d Personen an einem Konto, das schon bestand",
 			b.Personen.Kuerzel, b.Personen.KuerzelOffen, b.Personen.Vorhanden)
@@ -446,5 +446,5 @@ func meldeAbgleich(ok bool, ist string) {
 		return
 	}
 	log.Printf("           ⚠ ABGLEICH FEHLGESCHLAGEN: %s", ist)
-	log.Print("           ⚠ Den Zahlen ist nicht zu trauen. Bestand prüfen, bevor Altsoftware abgeschaltet wird.")
+	log.Print("           ⚠ Den Zahlen ist nicht zu trauen. Bestand prüfen, bevor die bisherige Bibliothekssoftware abgeschaltet wird.")
 }

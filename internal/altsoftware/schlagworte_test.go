@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Die Schlagworte aus Altsoftware: Lesen und die Herkunft des Fachs,
+// Die Schlagworte aus der bisherigen Bibliothekssoftware: Lesen und die Herkunft des Fachs,
 // ohne Datenbank.
 
 const (

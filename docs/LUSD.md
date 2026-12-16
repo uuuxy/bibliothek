@@ -28,7 +28,7 @@ Die LUSD (Lehrer- und Schülerdatenbank) ist das **führende System** für Schü
 den Bestand stehen. Handkorrekturen an Adressen überleben den nächsten Import nicht.
 
 **Weg in der LUSD:** EXTRAS → BERICHTE → Individueller Bericht (immer XLSX). Der
-verschlüsselte Altsoftware-Export (`Altsoftware_Export.txt`) ist für dieses System unbrauchbar.
+verschlüsselte Export aus der bisherigen Bibliothekssoftware (`Altsoftware_Export.txt`) ist für dieses System unbrauchbar.
 **Eine Schüler-ID enthält kein LUSD-Bericht** (offizielle Feldliste des HMKB, geprüft
 26.08.2026; „Schueler_Schluessel" ist nur `Nachname,Vorname,Geburtsdatum`).
 
@@ -87,7 +87,7 @@ Zuordnung noch Abgang. Ohne eine solche Zeile fehlen beide wie jeder andere.
 
 Gedächtnis `lusd_bestaetigt_am`: Jeder Import stempelt jede Zeile, die er im Export
 wiedergefunden oder angelegt hat. Zu den **Ehemaligen** zählt, wer in der Datei fehlt und diesen
-Stempel trägt oder aus Altsoftware kam (Marke `altsoftware:…` in `lusd_id`): Altsoftware führt auch Schüler
+Stempel trägt oder aus der bisherigen Bibliothekssoftware kam (Marke `altsoftware:…` in `lusd_id`): die bisherige Bibliothekssoftware führt auch Schüler
 als aktiv, die seit Jahren gegangen sind. Von Hand Angelegte ohne beides, etwa Gastschüler,
 bleiben unangetastet („nicht im Export"; `istHandanlage` in `internal/lusd/klassifizierung.go`).
 
@@ -116,7 +116,7 @@ Geburtsdatum trägt über jeden Sprung (`internal/lusd/klassensprung.go`).
 Was ohne Schüler-ID **nicht** von selbst geht: eine **Namensänderung** in der LUSD
 (Schreibkorrektur, Umlaut, zweiter Vorname fällt weg, Adoption) oder ein **korrigiertes
 Geburtsdatum**. Der Schlüssel findet dann niemanden; ohne §3 bis §5 hieße das Ehemaliger +
-Neuanlage, und der Ehemalige ohne Bücher würde sofort anonymisiert. Altsoftware
+Neuanlage, und der Ehemalige ohne Bücher würde sofort anonymisiert. Die bisherige Bibliothekssoftware
 hatte dasselbe Problem (Abgleich über Vorname + Zuname + Geburtsdatum, gedruckte
 Abgängerliste zum Abhaken). Die Antwort darauf sind §3 bis §5.
 
@@ -255,15 +255,15 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
      Import stehen hier auch die Paare, über sie ist dann entschieden.
    - **Bleibt**: Nicht im Export.
 4. **Import finalisieren.** Ab 30 % Ehemaligen verlangt der Server die zweite Bestätigung
-   (Massenabgang): beim ersten Import nach der Übernahme aus Altsoftware möglich, weil dort längst
+   (Massenabgang): beim ersten Import nach der Übernahme aus der bisherigen Bibliothekssoftware möglich, weil dort längst
    Gegangene als aktiv stehen, sonst fehlen der Datei vermutlich Klassen.
 5. Gegenprobe: je Rubrik zwei, drei Schüler in der Leserdatei aufrufen.
 6. Trug die Datei die Klassen des neuen Schuljahrs, ist der Wechsel damit fertig. Der Import
    erkennt ihn selbst (`internal/lusd/schuljahreswechsel.go`): Mehr als die Hälfte der Schüler,
    mindestens zehn, rückt genau einen Jahrgang auf. Es zählt, wen schon ein Abgleich bestätigt hat
    oder wer schon vor dem 1. August im Programm stand; so erkennt er ihn auch in der ersten
-   Datei nach der Übernahme aus Altsoftware. Kommt diese Datei noch im Schuljahr der Übernahme, zählen
-   die Schüler aus Altsoftware nicht, weil deren Klassen ein Jahr alt sein können. Er trägt den
+   Datei nach der Übernahme aus der bisherigen Bibliothekssoftware. Kommt diese Datei noch im Schuljahr der Übernahme, zählen
+   die Schüler aus der bisherigen Bibliothekssoftware nicht, weil deren Klassen ein Jahr alt sein können. Er trägt den
    Wechsel ins Protokoll ein, und die Versetzung ist ein halbes Jahr gesperrt; sie setzte die
    Klassen ein zweites Mal hoch und machte die neuen Abschlussklassen zu Ehemaligen. Die Versetzung
    (auf der Seite „Klassen von Hand hochzählen“) ist der Notweg, nur wenn die Datei noch die alten
@@ -282,7 +282,7 @@ Regeln (`internal/repository/leser_zusammenfuehren.go`):
      liegt seine Adresse nicht unter `SELBSTANMELDUNG_DOMAIN`, trägt er niemanden ein. Nur ein zweites
      Konto mit demselben Namen, das stillgelegt ist oder noch die Platzhalter-Adresse trägt, stört
      nicht: Es gehört derselben Person. Ein Konto aus
-     Altsoftware mit Platzhalter-Adresse passt erst, wenn es die Adresse der Schule hat, von Hand oder
+     der bisherigen Bibliothekssoftware mit Platzhalter-Adresse passt erst, wenn es die Adresse der Schule hat, von Hand oder
      aus dem Adressabgleich mit dem Webmail. Die Vorschau zeigt den Namen am Konto, nicht den der
      Datei: Eine Verwechslung fällt dort auf.
    - Was die LUSD nennt, ersetzt den Eintrag von Hand, auch den für eine Vertretung.
@@ -350,7 +350,7 @@ im Bericht ergibt kein Paar — dann §5.
 ## 9. Geprüft in Schulgröße
 
 Am 12.12.2026 lief der Import an einer erzeugten Schule mit 3.000 Schülern in gut 100 Klassen samt
-Oberstufe: zuerst auf einen Bestand wie aus Altsoftware mit 1.500 längst Gegangenen, dann über acht
+Oberstufe: zuerst auf einen Bestand wie aus der bisherigen Bibliothekssoftware mit 1.500 längst Gegangenen, dann über acht
 Schuljahre, bis die ersten Fünftklässler in der 13 standen. Die Dateien hatten die Form des Berichts mit
 150 Spalten und mehreren Zeilen je Schüler (16.000 bis 17.600 Zeilen, 10,3 bis 11,3 MB). Je Halbjahr
 rückten alle Daten der Testdatenbank sechs Monate zurück, und der Nachtlauf folgte. Nach jedem Schritt

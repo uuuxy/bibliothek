@@ -10,10 +10,10 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// Migration 196 holt nach, was Migration 194 im Papierkorb ausließ: Ein Ehemaliger aus Altsoftware, der dort
+// Migration 196 holt nach, was Migration 194 im Papierkorb ausließ: Ein Ehemaliger aus der bisherigen Bibliothekssoftware, der dort
 // mit dem Grund des Löschens liegt, kommt nach dem Wiederherstellen gesperrt als Ehemaliger zurück, mit
-// der Uhr der Karenz vom letzten Stand der Zeile. Ein Grund aus Altsoftware bleibt. Aktive Schüler aus
-// Altsoftware, Ehemalige anderer Herkunft, Anonymisierte und Zeilen außerhalb des Papierkorbs bleiben, wie
+// der Uhr der Karenz vom letzten Stand der Zeile. Ein Grund aus der bisherigen Bibliothekssoftware bleibt. Aktive Schüler aus
+// der bisherigen Bibliothekssoftware, Ehemalige anderer Herkunft, Anonymisierte und Zeilen außerhalb des Papierkorbs bleiben, wie
 // sie sind. Ein zweiter Lauf ändert nichts.
 func TestMigration196_EhemaligeAusAltsoftwareImPapierkorb(t *testing.T) {
 	ctx := context.Background()
@@ -28,8 +28,8 @@ func TestMigration196_EhemaligeAusAltsoftwareImPapierkorb(t *testing.T) {
 	})
 
 	const (
-		geloescht = "Systematisch gelöscht"
-		altsoftware   = "In Altsoftware gesperrt am 12.03.2024: Ausweis verloren"
+		geloescht   = "Systematisch gelöscht"
+		altsoftware = "In der bisherigen Bibliothekssoftware gesperrt am 12.03.2024: Ausweis verloren"
 	)
 	// grund ist der Sperrgrund im Papierkorb; soll ist der Stand nach Migration und Wiederherstellen.
 	zeilen := []struct {

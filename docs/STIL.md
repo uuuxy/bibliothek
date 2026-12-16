@@ -77,6 +77,7 @@ Consistency).
 | führt einen Vorgang mit seinen Regeln aus (`internal/service`) | `…Dienst`                 | `…Service`, `…Svc`                |
 | der Arbeitsplatz mit Scanner an der Ausleihe        | `Theke`                              | `Tresen`, `Counter`               |
 | das eine Eingabefeld der Theke für Scan und Suche   | `Omnibox` (Glossar)                  | —                                 |
+| die bisherige Bibliothekssoftware, aus der die Übernahme kommt | `altsoftware` (`internal/altsoftware`) | ihr Produktname, der nicht im Repository steht |
 
 „Buch" steht nur in festen Wörtern (Buchakte, Zugangsbuch); sonst ist es der Titel oder das
 Exemplar. Das technische Log des Servers heißt weiter `Log`.

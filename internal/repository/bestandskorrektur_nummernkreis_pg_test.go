@@ -13,7 +13,7 @@ import (
 
 // Exemplare, die das Programm selbst anlegt (Korrektur des Bestands in der Maske und
 // Sammelimport aus Excel), bekommen ihre Nummer aus barcode_seq, derselben Quelle wie das
-// Bestellwesen, die Vergabe von Hand und der Import aus Altsoftware: eine Quelle für alle Wege. Eine
+// Bestellwesen, die Vergabe von Hand und der Import aus der bisherigen Bibliothekssoftware: eine Quelle für alle Wege. Eine
 // eigene Sequenz mit „SYS-…"-Nummern wäre ein zweiter Nummernkreis.
 //
 // Warum an Postgres: Die Vergabe ist SQL (nextval gegen den Abgleich mit dem Bestand), und die

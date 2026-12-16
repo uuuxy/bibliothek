@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/pkg/lmf"
 )
 
-// Die Schlagworte der Titel kommen alle mit. Altsoftware führt sie in der Tabelle Schlagworte
+// Die Schlagworte der Titel kommen alle mit. Die bisherige Bibliothekssoftware führt sie in der Tabelle Schlagworte
 // (Buchungsnummer → SuchWort) und ordnet sie über Schlag_zuord den Titeln zu, in derselben Form
 // wie die Verfasser über Personen und Personen_Zuordnung (personen.go).
 //
@@ -18,7 +18,7 @@ import (
 
 // SchlagwortQuelle ist, was der Export über die Schlagworte sagt.
 type SchlagwortQuelle struct {
-	// JeTitel bildet Titel.Buchungsnummer → Wörter ab, in Altsoftware-Reihenfolge (Sortierung,
+	// JeTitel bildet Titel.Buchungsnummer → Wörter ab, in Reihenfolge aus der bisherigen Bibliothekssoftware (Sortierung,
 	// dann Erfassung) und so, wie sie dort stehen; Leerraum, Leeres und Doppelte regelt der
 	// Schreibpfad (repository.NormalisiereSchlagworte).
 	JeTitel map[string][]string
@@ -29,11 +29,11 @@ type SchlagwortQuelle struct {
 	Verweise []Verweis
 }
 
-// Die Interessenkreise kommen als Schlagworte mit. Altsoftware führt sie als eigene Liste, gedacht
+// Die Interessenkreise kommen als Schlagworte mit. Die bisherige Bibliothekssoftware führt sie als eigene Liste, gedacht
 // als „thematische Gliederung des Belletristikbereiches (z.B. Krimi, Heimat)" (Handbuch). Eine
 // Schule kann darin Zielgruppen führen: Sekundarstufe 1 und 2, Lehrer, Referendare. Die Form
 // gleicht den Schlagworten: Tabelle Interessenskreis (Buchungsnummer → Interessenskreis), über
-// IntZuMed den Titeln zugeordnet. Altsoftware selbst kann jeden Interessenkreis samt aller Titel in
+// IntZuMed den Titeln zugeordnet. Die bisherige Bibliothekssoftware selbst kann jeden Interessenkreis samt aller Titel in
 // ein Schlagwort umwandeln; hier geschieht das beim Schreiben (schreibeSchlagworte), und die
 // Stufe ergibt die Jahrgangsspanne (lernmittelUndFach). Die Zuordnung an Lesern (IntZuLeser) wird
 // nicht gelesen.
@@ -48,7 +48,7 @@ func leseInteressenkreise(r io.Reader) (map[string]string, error) {
 	return leseWortliste(r, "Interessenskreis")
 }
 
-// leseWortliste liest eine Altsoftware-Wortliste (Buchungsnummer → Wort aus der Spalte spalte).
+// leseWortliste liest eine Wortliste aus der bisherigen Bibliothekssoftware (Buchungsnummer → Wort aus der Spalte spalte).
 func leseWortliste(r io.Reader, spalte string) (map[string]string, error) {
 	zeilen, err := leseTabelle(r)
 	if err != nil {
@@ -83,7 +83,7 @@ func interessenkreiseJeTitel(woerter map[string]string, zuordnungen io.Reader) (
 	return woerterJeTitel(woerter, zuordnungen, "Interessenskreis")
 }
 
-// woerterJeTitel löst eine Altsoftware-Zuordnungstabelle (Titel → Wort aus der Spalte spalte) auf.
+// woerterJeTitel löst eine Zuordnungstabelle aus der bisherigen Bibliothekssoftware (Titel → Wort aus der Spalte spalte) auf.
 func woerterJeTitel(woerter map[string]string, zuordnungen io.Reader, spalte string) (SchlagwortQuelle, error) {
 	zeilen, err := leseTabelle(zuordnungen)
 	if err != nil {
@@ -143,7 +143,7 @@ func spaltenDa(zeilen []map[string]string, namen ...string) error {
 	return nil
 }
 
-// lernmittelfelder ist, was die Altsoftware-Signatur eines Titels über Lernmittel, Fach
+// lernmittelfelder ist, was die Signatur aus der bisherigen Bibliothekssoftware eines Titels über Lernmittel, Fach
 // und Jahrgang sagt.
 type lernmittelfelder struct {
 	IstLernmittel            bool

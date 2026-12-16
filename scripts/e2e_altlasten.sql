@@ -20,7 +20,7 @@
 -- ZUSCHNITT: ausschließlich Titel, die mit 'E2E ' oder 'E2E-' beginnen; die Specs schreiben
 -- beides („E2E Lehrerwunsch …", „E2E-Bestaetigung …"). Mit 'E2E ' allein blieben neun von
 -- zehn Rest-Exemplaren liegen. Gegengeprüft: Es trifft null Titel aus dem
--- Altsoftware-Altbestand (erweiterte_eigenschaften ? 'altsoftware_id'). Schüler bleiben
+-- Altbestand aus der bisherigen Bibliothekssoftware (erweiterte_eigenschaften ? 'altsoftware_id'). Schüler bleiben
 -- UNANGETASTET: Ihre Testnamen sind uneinheitlich (Testschueler, Zweitleiher-…,
 -- Klassenkind…, Zzunsichtbar…), ein Muster darauf wäre geraten.
 --

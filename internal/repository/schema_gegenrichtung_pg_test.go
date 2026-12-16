@@ -51,8 +51,8 @@ var fkAktionenBestand = []string{
 	// Löschen steht im Protokoll (LoescheTitel schreibt vorher einen Schnappschuss des Titels);
 	// die Schlagworte stehen nicht darin.
 	"CASCADE  titel_schlagworte.titel_id -> buecher_titel",
-	// Wird ein Wort gelöscht, verschwindet es aus allen Titeln — Altsoftwares „Löschen (auch aus
-	// allen Medien)". Gelöscht wird nur über LoescheSchlagworte (Migration 143, Pflege der
+	// Wird ein Wort gelöscht, verschwindet es aus allen Titeln — wie „Löschen (auch aus
+	// allen Medien)" der bisherigen Bibliothekssoftware. Gelöscht wird nur über LoescheSchlagworte (Migration 143, Pflege der
 	// Schlagworte); seine Antwort nennt die Zahl der Titel, die Wörter verloren.
 	"CASCADE  titel_schlagworte.schlagwort_id -> schlagworte",
 	// Migration 143: Fällt ein Wort, fallen die Verweise darauf mit —
@@ -250,7 +250,7 @@ var checkBedingungenBestand = []string{
 	// Türen (internal/repository/titel_spanne.go, 400). Die Lernmittel-Tür des Bestellfensters nimmt
 	// den Schalter mit, wenn das Kennzeichen fällt (war 500). Listen- und
 	// Sammelimport behalten eine vorhandene Spanne und setzen das Kennzeichen nur per OR; die
-	// Altsoftware-Übernahme legt nur neu an.
+	// Übernahme aus der bisherigen Bibliothekssoftware legt nur neu an.
 	"chk_mehrjahresband_spanne",
 	// Migration 138: Ein Schlagwort ist getrimmt, nicht leer und
 	// höchstens 80 Zeichen lang. Der Code kennt die Regel: repository.NormalisiereSchlagworte
@@ -269,7 +269,7 @@ var checkBedingungenBestand = []string{
 	"chk_exemplar_bestellstatus",
 	// Migration 150: Das ausdrückliche Eigentum am Exemplar hat
 	// dasselbe Vokabular wie bestellungen_verlauf.mittel. Einziger Schreiber ist die
-	// Altsoftware-Übernahme (internal/altsoftware, sqlExemplarEinfuegen); sie schreibt nur Werte aus
+	// Übernahme aus der bisherigen Bibliothekssoftware (internal/altsoftware, sqlExemplarEinfuegen); sie schreibt nur Werte aus
 	// vermerkeAltsoftware, und TestVermerkeAltsoftware_NurGueltigesEigentum hält jede Zuordnung
 	// gegen mitteltopf.IstGueltig. Liefe sie doch dagegen, verlöre sie den Titel samt
 	// Exemplaren im Savepoint und meldete ihn als Fehler (Abbruch, kein Satz). Gegenfrage:
@@ -277,7 +277,7 @@ var checkBedingungenBestand = []string{
 	// die Bestellung und den Titel zurück; kein Lesepfad nimmt NULL als eigenen Topf.
 	"chk_exemplar_eigentum",
 	// Migration 151: Die Quelle des Eigentums ist altsoftware oder hand und
-	// steht genau dann, wenn Eigentum steht. Die Schreiber beider Spalten: die Altsoftware-Übernahme
+	// steht genau dann, wenn Eigentum steht. Die Schreiber beider Spalten: die Übernahme aus der bisherigen Bibliothekssoftware
 	// (sqlExemplarEinfuegen, setzt beide aus demselben Parameter) und die Buchakte
 	// (SetzeExemplarEigentum, setzt beide in einer Anweisung, prüft das Eigentum vorher gegen
 	// mitteltopf.IstGueltig → 400). Keiner läuft gegen die Regel; ein dritter Schreiber, der nur
@@ -286,7 +286,7 @@ var checkBedingungenBestand = []string{
 	// exemplarTopfHerkunftSQL liest die Quelle nur, wenn Eigentum steht.
 	"chk_exemplar_eigentum_mit_quelle", "chk_exemplar_eigentum_quelle",
 	// Migration 158: Ein gesetzter Standort ist nicht leer und höchstens
-	// 255 Zeichen lang. Drei Schreiber. Die Altsoftware-Übernahme (sqlExemplarEinfuegen) liest
+	// 255 Zeichen lang. Drei Schreiber. Die Übernahme aus der bisherigen Bibliothekssoftware (sqlExemplarEinfuegen) liest
 	// getrimmte Werte, schreibt für „kein Standort" NULL und kürzt auf 255 Zeichen mit Vermerk
 	// im Protokoll (internal/altsoftware, TestStandortKommtMit und
 	// TestUeberlangerStandortWirdGekuerzt). Die Buchakte (SetzeExemplarStandort) kürzt den Rand,
@@ -297,7 +297,7 @@ var checkBedingungenBestand = []string{
 	// Signatur" und ist der Normalfall.
 	"chk_exemplar_standort",
 	// Migration 204: Eine eigene Signatur ist nicht leer und höchstens 255 Zeichen lang, wie die des
-	// Titels. Die Altsoftware-Übernahme (sqlExemplarEinfuegen) schreibt für „wie der Titel" NULL und
+	// Titels. Die Übernahme aus der bisherigen Bibliothekssoftware (sqlExemplarEinfuegen) schreibt für „wie der Titel" NULL und
 	// kürzt auf 255 Zeichen mit Vermerk im Protokoll (internal/altsoftware, TestEigeneSignaturKommtMit).
 	// Die Buchakte (SetzeExemplarSignatur) kürzt den Rand, schreibt für „die des Titels" NULL und
 	// weist einen längeren Wert mit 400 ab (internal/api/katalog/exemplar_signatur_pg_test.go).
@@ -312,7 +312,7 @@ var checkBedingungenBestand = []string{
 	// gesucht wird die Nummer, wie das Etikett sie liefert (exemplar_lmf_barcode_pg_test.go).
 	"chk_exemplar_lmf_barcode",
 	// Migration 168: Eine LMF-Nummer ist nie die Nummer eines Exemplars, in keiner Schreibweise.
-	// Bestellung, Titelmaske, Listenimport und Altsoftware-Übernahme ziehen B-Nummern. Nur der
+	// Bestellung, Titelmaske, Listenimport und Übernahme aus der bisherigen Bibliothekssoftware ziehen B-Nummern. Nur der
 	// Barcode-Editor nimmt eine Nummer von Hand; seine Tür nennt die Ablehnung mit 400 und Satz
 	// (IstLMFNummerAlsBarcode, exemplar_barcode_tuer_pg_test.go). Gegenfrage: barcode_id und
 	// lmf_barcode haben damit getrennte Werte, ein Scan trifft höchstens ein Exemplar.
@@ -326,7 +326,7 @@ var checkBedingungenBestand = []string{
 	// 13, „von" nicht über „bis". Der Code kennt die Regel: PruefeJahrgangsSpanne weist
 	// beim Anlegen und beim Ändern mit einem Satz ab (400), beim Ändern am Stand nach der
 	// Änderung, weil die Maske nur die geänderten Felder schickt. Die übrigen Schreiber: Listen-
-	// und Scanner-Anlage schicken keinen Jahrgang (0 und 0 wird NULL); die Altsoftware-Übernahme
+	// und Scanner-Anlage schicken keinen Jahrgang (0 und 0 wird NULL); die Übernahme aus der bisherigen Bibliothekssoftware
 	// bekommt ihn aus internal/pkg/lmf, das nur Paare zwischen 5 und 13 liefert oder 0 und 0. Ein
 	// Schreiber, der nur eine Seite setzt, bekommt einen Abbruch (23514), keinen Satz. Gegenfrage:
 	// Die Regel verbietet eine Spanne unter 5 nicht, die Maske bietet sie nicht an
@@ -486,7 +486,7 @@ var triggerBestand = []string{
 	// Migration 146: Schreibt jede A-Nummer, die eine Leserzeile
 	// verlässt (Löschen, Anonymisieren, Leeren, Umschreiben), in ausweisnummern_ausgeschieden.
 	// Frage 12: Gelesen wird die Tabelle vom Generator (ausweis_nummer_start) und von der
-	// Ersatzvergabe der Altsoftware-Übernahme (internal/altsoftware, ersatzFrei); eine Nummer, die dort
+	// Ersatzvergabe der Übernahme aus der bisherigen Bibliothekssoftware (internal/altsoftware, ersatzFrei); eine Nummer, die dort
 	// steht, gibt keiner der beiden mehr aus. Von Hand bleibt sie eintragbar
 	// (internal/repository/ausweisnummer_kommt_nie_wieder_pg_test.go).
 	"trg_leser_ausweisnummer_ausgeschieden @ leser",
@@ -512,7 +512,7 @@ var triggerBestand = []string{
 	"trg_exemplar_zugangsdatum_neu @ buecher_exemplare",
 	// Migration 131: Eine Nummer ist entweder Buch oder Ausweis. Die
 	// Theke löst einen Scan zuerst als Buch auf; bis dahin prüfte das allein die
-	// Altsoftware-Übernahme (internal/db/bedingung_nummer_ueber_buch_und_ausweis_pg_test.go).
+	// Übernahme aus der bisherigen Bibliothekssoftware (internal/db/bedingung_nummer_ueber_buch_und_ausweis_pg_test.go).
 	"trg_exemplar_nummer_ist_kein_ausweis @ buecher_exemplare",
 	"trg_leser_nummer_ist_kein_buch @ leser",
 	// Migration 132: Jeder Wechsel von ist_ausgesondert/ist_ausleihbar
@@ -540,7 +540,7 @@ var triggerBestand = []string{
 	// nicht dabei.
 	// Migration 160: Derselbe Trigger, jetzt unter dem Namen der Form,
 	// nimmt Leerraum am Rand weg und macht aus Leerraum in Folge ein Leerzeichen
-	// (titeltext_normalform) — Altsoftware führt Titel mit zwei Leerzeichen und mit geschütztem
+	// (titeltext_normalform) — die bisherige Bibliothekssoftware führt Titel mit zwei Leerzeichen und mit geschütztem
 	// Leerzeichen, und die Titel-Verwaltung fand sie mit dem getippten Wortlaut nicht
 	// (internal/api/portal/schulbuecher_suche_leerraum_pg_test.go, am Rückbau rot). Frage 12: Wer einen
 	// eingegebenen Text mit einem gespeicherten Titeltext vergleicht, bringt ihn in dieselbe

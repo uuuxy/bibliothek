@@ -194,7 +194,7 @@ func (t *Tueren) protokolliereNachtraege(r *http.Request, protokollAbfragen *rep
 // pruefeUndSetzeLUSDID trägt die LUSD-ID kontrolliert nach. Die LUSD-ID ist der
 // einzige Zuordnungsschlüssel des Landesabgleichs (kein Adress-/Geburtsdatum-Fallback
 // im Import); wer sie roh überschreibt, kann still die falsche Identität verknüpfen.
-// Regeln: nur nachtragbar, wenn bisher leer (Waise adoptieren; Altsoftwares Herkunftsmarke gilt
+// Regeln: nur nachtragbar, wenn bisher leer (Waise adoptieren; die Herkunftsmarke der bisherigen Bibliothekssoftware gilt
 // als leer) — ein bestehender Wert wird nicht überschrieben und nicht geleert; der neue Wert
 // muss eindeutig sein. Der
 // automatische Gegenpart ist die Zuordnung im Import (Name und Geburtsdatum).

@@ -1,4 +1,4 @@
-// Command altsoftware-paket baut am Arbeitsrechner die eine Datei, mit der Altsoftware an die Schule kommt:
+// Command altsoftware-paket baut am Arbeitsrechner die eine Datei, mit der die bisherige Bibliothekssoftware an die Schule kommt:
 // die Tabellen aus dem Datenmodell einer Excel-Mappe, die Ausweisnummern aus dem Etikettendruck
 // „Barcode – Leser“ und die Fotos, verschlüsselt (altsoftware.BauePaket). Eingespielt wird sie im
 // Programm oder mit altsoftware-altbestand -paket.
@@ -67,9 +67,9 @@ func main() {
 
 func leseSchalter() schalter {
 	var s schalter
-	flag.Var(&s.mappen, "mappe", "Excel-Mappe mit dem Datenmodell aus Altsoftware (mehrfach möglich; steht eine Tabelle in zweien, gilt die zuerst genannte)")
+	flag.Var(&s.mappen, "mappe", "Excel-Mappe mit dem Datenmodell aus der bisherigen Bibliothekssoftware (mehrfach möglich; steht eine Tabelle in zweien, gilt die zuerst genannte)")
 	flag.StringVar(&s.ausweise, "ausweise", "", "Etikettendruck „Barcode – Leser“ aller Leser (PDF)")
-	flag.StringVar(&s.fotos, "fotos", "", "gepackter Fotoordner aus Altsoftware (ZIP); ohne ihn kommt das Paket ohne Fotos")
+	flag.StringVar(&s.fotos, "fotos", "", "gepackter Fotoordner aus der bisherigen Bibliothekssoftware (ZIP); ohne ihn kommt das Paket ohne Fotos")
 	flag.StringVar(&s.ziel, "ziel", "Uebernahme"+altsoftware.PaketEndung, "Datei, die entsteht")
 	flag.Var(&s.keinStandort, "kein-standort", "Wert, der kein Standort ist (mehrfach möglich)")
 	flag.Var(&s.gruppen, "gruppe", "Zuordnung „Untergruppe=Art“ für eine Lesergruppe ohne Art (mehrfach möglich)")
@@ -230,7 +230,7 @@ func leseTabellen(modell mappen) (map[string][]byte, error) {
 	return tabellen, nil
 }
 
-// trageAusweiseEin schreibt die Nummern aus dem Druck als FremdLeserNummer. Führt Altsoftware dort
+// trageAusweiseEin schreibt die Nummern aus dem Druck als FremdLeserNummer. Führt die bisherige Bibliothekssoftware dort
 // schon eigene, ist offen, welche Nummer auf der Karte steht, und das Werkzeug rät nicht.
 func (s schalter) trageAusweiseEin(ctx context.Context, modell mappen, leser lesertabelle, tabellen map[string][]byte) error {
 	if modell.HatTabelle("FremdLeserNummer") {

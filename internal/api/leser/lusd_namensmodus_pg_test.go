@@ -208,7 +208,7 @@ func TestNamensmodus_RueckkehrerWirdReaktiviert(t *testing.T) {
 }
 
 // Mehrdeutig: zwei aktive Zeilen mit demselben Schlüssel (case-sensitiver Unique-Index
-// lässt "Anna Müller"/"anna müller" zu, sofern eine eine Altsoftware-Marke trägt). Die CSV-
+// lässt "Anna Müller"/"anna müller" zu, sofern eine eine Marke aus der bisherigen Bibliothekssoftware trägt). Die CSV-
 // Zeile wird nicht zugeordnet und nicht neu angelegt; beide bleiben unverändert und
 // werden gemeldet.
 func TestNamensmodus_MehrdeutigWirdNichtAngefasst(t *testing.T) {

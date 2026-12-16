@@ -1,7 +1,7 @@
 -- Migration 128: Das Abgangsdatum am Exemplar — der fehlende Teil des Abgangsbuchs.
 --
 -- Protokoll des Medienzentrums vom 16.09.2026, Punkt 1: „Zugangs- und Abgangsbuch fehlen."
--- Der Zugang steht da (`erworben_am` trägt das echte Altsoftware-Zugangsdatum), der Grund des
+-- Der Zugang steht da (`erworben_am` trägt das echte Zugangsdatum aus der bisherigen Bibliothekssoftware), der Grund des
 -- Abgangs auch (`aussonderung_grund`: VERLUST / AUSSORTIERT / BESTANDSKORREKTUR). Was
 -- fehlt, ist der ZEITPUNKT: `ist_ausgesondert` ist ein Ja/Nein ohne Datum, und
 -- `letzte_bewegung_am` wird von jeder späteren Bewegung überschrieben — ein Abgangsbuch,

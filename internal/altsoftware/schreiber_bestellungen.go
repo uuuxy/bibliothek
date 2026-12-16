@@ -70,7 +70,7 @@ type bestelllauf struct {
 // bestellzeile ist eine Position, wie sie in die Bestellhistorie kommt.
 type bestellzeile struct {
 	Bestellposition
-	// titelID ist der Titel der Position in Altsoftware, gefunden über eines ihrer Exemplare; leer, wenn keines
+	// titelID ist der Titel der Position in der bisherigen Bibliothekssoftware, gefunden über eines ihrer Exemplare; leer, wenn keines
 	// mehr im Bestand ist.
 	titelID string
 	// ergaenzt heißt: Die Zeile steht nicht im Dokument, sie sammelt die Exemplare ihres Titels.
@@ -121,7 +121,7 @@ func (z bestellzeile) hatPlatz(titelID string) bool {
 
 // positionen sind die Zeilen der Bestellung. Eine Zeile ohne lesbare Menge zählt ihre Exemplare.
 //
-// Altsoftware vergibt die Nummer eines ausgesonderten Buchs neu. Eine Nummer im Dokument meint deshalb nur ein
+// Die bisherige Bibliothekssoftware vergibt die Nummer eines ausgesonderten Buchs neu. Eine Nummer im Dokument meint deshalb nur ein
 // Exemplar, das an dieser Bestellung hängt.
 func (l *bestelllauf) positionen(b Bestellung) []bestellzeile {
 	titelDer := map[string]string{}
@@ -169,7 +169,7 @@ func (l *bestelllauf) ergaenze(zeilen []bestellzeile, b Bestellung, genannt map[
 func (l *bestelllauf) titelname(id string) string {
 	i := slices.IndexFunc(l.titel, func(t Titel) bool { return t.ID == id })
 	if i < 0 || l.titel[i].Haupttitel == "" {
-		return "[ohne Titel, Altsoftware " + id + "]"
+		return "[ohne Titel, die bisherige Bibliothekssoftware " + id + "]"
 	}
 	return l.titel[i].Haupttitel
 }

@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// Die ausgesonderten Bücher stehen in Altsoftwares Tabelle Abgang: je Buch Nummer, Titel, Systematik, Tag und
+// Die ausgesonderten Bücher stehen in der Tabelle Abgang der bisherigen Bibliothekssoftware: je Buch Nummer, Titel, Systematik, Tag und
 // Begründung. Sie kommen in die Bestandsbücher (geloeschte_exemplare), wo auch steht, was im Programm
 // gelöscht wurde.
 
@@ -22,9 +22,9 @@ type Ausgesondert struct {
 	Signatur       string
 	Vermerk        string // Eigentumsvermerk
 	Grund          string // einer der vier Gründe des Programms (abgangsgrund)
-	// Zugang und Abgang sind leer, wo Altsoftware sie nicht kennt.
+	// Zugang und Abgang sind leer, wo die bisherige Bibliothekssoftware sie nicht kennt.
 	Zugang, Abgang time.Time
-	// NieEingetroffen heißt: in Altsoftware nur bestellt oder als Bedarf erfasst und wieder gelöscht. So ein
+	// NieEingetroffen heißt: in der bisherigen Bibliothekssoftware nur bestellt oder als Bedarf erfasst und wieder gelöscht. So ein
 	// Buch steht in keinem der Bestandsbücher.
 	NieEingetroffen bool
 	IstLernmittel   bool
@@ -56,7 +56,7 @@ func leseAusgesondert(r io.Reader) ([]Ausgesondert, error) {
 		status := strings.TrimSpace(z["Status"])
 		a.NieEingetroffen = zustandAus(status, false).Bestellt || status == statusBedarfErfasst
 		if a.Titel == "" {
-			a.Titel = "[ohne Titel, Altsoftware " + a.ID + "]"
+			a.Titel = "[ohne Titel, die bisherige Bibliothekssoftware " + a.ID + "]"
 		}
 		liste = append(liste, a)
 	}
@@ -71,7 +71,7 @@ const (
 	grundBestandskorrektur = "BESTANDSKORREKTUR"
 )
 
-// Die Begründung ist in Altsoftware Freitext. Was sie sagt, entscheidet, ob das Buch in der Statistik als
+// Die Begründung ist in der bisherigen Bibliothekssoftware Freitext. Was sie sagt, entscheidet, ob das Buch in der Statistik als
 // Verlust zählt; der Wortlaut steht in den Altdaten (Tabelle Abgang).
 var (
 	begruendungVerlust    = regexp.MustCompile(`(?i)verlust|verloren|fehlbestand|nicht auffindbar|gestohlen`)

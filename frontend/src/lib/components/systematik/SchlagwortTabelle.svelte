@@ -3,7 +3,7 @@
 	 * @component SchlagwortTabelle
 	 * Die Zeilen der Schlagwort-Pflege (Schlagworte): Wort mit Verweisen, Titelzahl,
 	 * Filter-Schalter, Menü — und vorn das Kästchen zum Markieren, für das Löschen mehrerer
-	 * Wörter auf einmal (docs/OFFEN.md 4.20, wie Altsoftware „Datenbearbeitung").
+	 * Wörter auf einmal (docs/OFFEN.md 4.20, wie die bisherige Bibliothekssoftware „Datenbearbeitung").
 	 *
 	 * Bauform nach M3 Lists: „Use checkboxes to select multiple items", „The selected state
 	 * applies to the entire list item" — die markierte Zeile trägt aria-selected, Tabelle färbt

@@ -49,7 +49,7 @@ describe('Aufschrift des Ausweises', () => {
 	});
 
 	// Die Sonderkonten (Migration 153) sind keine Lehrkräfte: Ihre Karte heißt „Leserausweis",
-	// das Wort, das Altsoftware für jeden Ausweis führt (30.09.2026).
+	// das Wort, das die bisherige Bibliothekssoftware für jeden Ausweis führt (30.09.2026).
 	it('nennt den Ausweis eines Praktikums „Leserausweis"', () => {
 		const { container } = render(Kartenseite, {
 			props: { side: 'front', leser: leser('praktikum'), barcodeType: 'code39' }

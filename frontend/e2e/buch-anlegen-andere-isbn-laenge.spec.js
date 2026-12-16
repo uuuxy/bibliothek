@@ -33,7 +33,7 @@ test.describe('Titel anlegen: die ISBN in der anderen Länge ist dieselbe Nummer
 		// Zehnstellig angelegt, wie vom Titelblatt abgeschrieben.
 		seedSQL(`
 			INSERT INTO buecher_titel (titel, autor, isbn, signatur, medientyp)
-			VALUES ('Aus Altsoftware ${s}', 'E2E', '${ZEHN_SELBES}', 'Lit 1', 'Buch'),
+			VALUES ('Aus der bisherigen Bibliothekssoftware ${s}', 'E2E', '${ZEHN_SELBES}', 'Lit 1', 'Buch'),
 			       ('Fremdes Buch ${s}', 'E2E', '${ZEHN_ANDERES}', 'Lit 2', 'Buch');
 			INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
 			SELECT id, 'B-AL-' || isbn, true FROM buecher_titel WHERE isbn IN ('${EAN_SELBES}', '${EAN_ANDERES}');`);
@@ -55,12 +55,14 @@ test.describe('Titel anlegen: die ISBN in der anderen Länge ist dieselbe Nummer
 	]) {
 		test(`${weg}: die Maske nennt den vorhandenen Titel und öffnet ihn`, async ({ page }) => {
 			const frage = await neuesBuchMitIsbn(page, eingabe);
-			await expect(frage).toContainText(`Aus Altsoftware ${s}`);
+			await expect(frage).toContainText(`Aus der bisherigen Bibliothekssoftware ${s}`);
 
 			await frage.getByRole('button', { name: 'Titel öffnen' }).click();
 
 			await expect(page.getByRole('heading', { name: 'Titel bearbeiten' })).toBeVisible();
-			await expect(page.locator('#buch-titel')).toHaveValue(`Aus Altsoftware ${s}`);
+			await expect(page.locator('#buch-titel')).toHaveValue(
+				`Aus der bisherigen Bibliothekssoftware ${s}`
+			);
 			await expect(page.locator('#buch-isbn')).toHaveValue(EAN_SELBES);
 			expect([titelAnzahl(EAN_SELBES), titelAnzahl(ZEHN_SELBES)]).toEqual(['1', '0']);
 		});

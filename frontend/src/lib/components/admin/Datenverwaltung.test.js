@@ -21,7 +21,7 @@ const uebernommen = {
 	ergebnis: { probelauf: false, beendet: '2026-11-28T20:15:00+01:00', meldung: '', titel: 2 }
 };
 
-const mitAltsoftware = /^Übernimmt die Daten aus Altsoftware/;
+const mitAltsoftware = /^Übernimmt die Daten aus der bisherigen Bibliothekssoftware/;
 const nurTabelle = 'Legt neue Titel und Exemplare aus einer Tabelle an';
 
 /** @param {string[]} rechte */
@@ -35,7 +35,8 @@ async function seite() {
 }
 
 /** @param {any} screen */
-const uebernahme = (screen) => screen.queryByRole('heading', { name: 'Übernahme aus Altsoftware' });
+const uebernahme = (screen) =>
+	screen.queryByRole('heading', { name: 'Übernahme aus der bisherigen Bibliothekssoftware' });
 
 beforeEach(() => {
 	vi.useFakeTimers();
@@ -49,7 +50,7 @@ afterEach(() => {
 	authStore.currentUser = null;
 });
 
-describe('Datenverwaltung: Die Übernahme aus Altsoftware steht nur da, solange sie etwas zu tun hat', () => {
+describe('Datenverwaltung: Die Übernahme aus der bisherigen Bibliothekssoftware steht nur da, solange sie etwas zu tun hat', () => {
 	it.each([
 		['in einem leeren Programm', leer, true],
 		['während eines Laufs', laeuft, true],
@@ -73,7 +74,7 @@ describe('Datenverwaltung: Die Übernahme aus Altsoftware steht nur da, solange 
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(500, { error: 'Fehler' }));
 		const screen = await seite();
 		expect(screen.getByRole('alert').textContent).toContain(
-			'Ob die Übernahme aus Altsoftware möglich ist, ließ sich nicht prüfen'
+			'Ob die Übernahme aus der bisherigen Bibliothekssoftware möglich ist, ließ sich nicht prüfen'
 		);
 		expect(uebernahme(screen)).toBeNull();
 		expect(screen.getByText(nurTabelle)).toBeTruthy();
@@ -154,19 +155,24 @@ describe('Datenverwaltung: Rechte', () => {
 	});
 
 	it.each([
-		['nur die Übernahme', ['import_altsoftware'], leer, 'Übernimmt die Daten aus Altsoftware'],
+		[
+			'nur die Übernahme',
+			['import_altsoftware'],
+			leer,
+			'Übernimmt die Daten aus der bisherigen Bibliothekssoftware'
+		],
 		[
 			'nur die Übernahme, Stand unbekannt',
 			['import_altsoftware'],
 			null,
-			'Übernimmt die Daten aus Altsoftware'
+			'Übernimmt die Daten aus der bisherigen Bibliothekssoftware'
 		],
 		['nur die Tabelle', ['import_export_books'], leer, nurTabelle],
 		[
 			'beides',
 			['import_altsoftware', 'import_export_books'],
 			leer,
-			'Übernimmt die Daten aus Altsoftware oder legt neue Titel und Exemplare aus einer Tabelle an'
+			'Übernimmt die Daten aus der bisherigen Bibliothekssoftware oder legt neue Titel und Exemplare aus einer Tabelle an'
 		]
 	])('%s', async (_name, rechte, stand, satz) => {
 		melde(rechte);

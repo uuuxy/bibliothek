@@ -293,7 +293,7 @@ func (l *klassifizierungsLauf) zaehlePassendeOffene(s *bestandsSchueler, namensS
 	return n
 }
 
-// istHandanlage sagt, ob der Schüler nur im Programm angelegt ist: Weder ein Export noch Altsoftware
+// istHandanlage sagt, ob der Schüler nur im Programm angelegt ist: Weder ein Export noch die bisherige Bibliothekssoftware
 // hat ihn je geführt. Dass er in der Datei fehlt, heißt dann nicht, dass er gegangen ist.
 func istHandanlage(s *bestandsSchueler) bool { return !s.LUSDBestaetigt && !s.AusAltsoftware }
 

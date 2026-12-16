@@ -93,7 +93,7 @@ export function erzeugeOmniboxOhneNetz({
 
 	// Legt einen Scan ohne Netz ab. Eingeordnet wird wie am Server (scanEinordnen.js), mit der
 	// Buchliste dieses Rechners; abgelegt wird die Nummer aus der Einordnung, weil ein
-	// Altsoftware-Etikett eine EAN-13 trägt und der Server nur die Nummer darin kennt.
+	// Etikett aus der bisherigen Bibliothekssoftware eine EAN-13 trägt und der Server nur die Nummer darin kennt.
 	/** @param {OfflineEintrag} eintrag @returns {Promise<boolean>} gespeichert oder als Ausweis gemerkt */
 	async function speichereOfflineAktion(eintrag) {
 		const einordnung = ordneScanEin(eintrag.barcode, buchBarcodes.istBuch);

@@ -71,6 +71,6 @@ func TestUebernommeneDatenUeberDenLivePfad(t *testing.T) {
 		t.Fatalf("die Anwendung kann das übernommene Exemplar nicht über den Barcode lesen: %v", err)
 	}
 	if kopie == nil {
-		t.Fatal("die Anwendung findet das übernommene Exemplar nicht über seinen Altsoftware-Barcode")
+		t.Fatal("die Anwendung findet das übernommene Exemplar nicht über seinen Barcode aus der bisherigen Bibliothekssoftware")
 	}
 }

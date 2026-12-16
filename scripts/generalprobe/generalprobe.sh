@@ -122,10 +122,10 @@ pruefe "$(sql "SELECT count(*) FROM leser WHERE id NOT IN (SELECT leser_id FROM 
 pruefe "$(zahl ausleihen) $(zahl ausleihen_fehlen)" "$(zeilen verleih) 0" "jede Ausleihe des Pakets ist angekommen"
 pruefe "$(sql 'SELECT count(*) FROM ausleihen')" "$(($(zahl ausleihen) + $(zahl ausleihen_frueher)))" "so viele Ausleihen in der Datenbank"
 pruefe "$(zahl fotos_fehlen) $(sql 'SELECT count(*) FROM schueler_fotos')" "0 $(zahl fotos)" "jedes Foto steht am Leser"
-# Altsoftwares Nichtsortierzeichen („¬Die¬ schwarze Katze") gehören weder zum Titel noch zum Namen.
+# Die Nichtsortierzeichen der bisherigen Bibliothekssoftware („¬Die¬ schwarze Katze") gehören weder zum Titel noch zum Namen.
 pruefe "$(sql "SELECT count(*) FROM buecher_titel WHERE concat(titel, untertitel, autor) LIKE '%¬%'")" 0 \
 	"kein Titel trägt ein Nichtsortierzeichen (im Paket: $(grep -c '¬' "$ARBEIT/export/titel.csv" || true) Zeilen)"
-# Titeltexte stehen mit einem Leerzeichen zwischen den Wörtern (Migration 160); Altsoftware führt
+# Titeltexte stehen mit einem Leerzeichen zwischen den Wörtern (Migration 160); die bisherige Bibliothekssoftware führt
 # Titel mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen.
 pruefe "$(sql "SELECT count(*) FROM buecher_titel WHERE concat_ws('|', titel, untertitel, autor, verlag) ~ ('  |' || chr(160))")" 0 \
 	"kein Titel trägt Leerraum in Folge (im Paket: $(python3 "$HIER/probe_host.py" leerraum "$ARBEIT/export") Titel)"
@@ -135,8 +135,8 @@ sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'altsoftware_id',
 auflagen="$(python3 "$HIER/probe_host.py" auflage "$ARBEIT/export" "$ARBEIT/auflagen.txt")" || abbruch "Vergleich der Auflagen scheiterte"
 read -r abweichend verglichen im_export <<<"$auflagen"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
-	"die Auflage steht an jedem Titel wie in Altsoftware (im Paket: $im_export Titel mit Auflage)"
-# Was Altsoftware am Leser führt: Anschrift (das Kollegium hat keine) und Telefon für Mahnung und Rechnung,
+	"die Auflage steht an jedem Titel wie in der bisherigen Bibliothekssoftware (im Paket: $im_export Titel mit Auflage)"
+# Was die bisherige Bibliothekssoftware am Leser führt: Anschrift (das Kollegium hat keine) und Telefon für Mahnung und Rechnung,
 # E-Mail, Bemerkung und das Kürzel, mit dem sich eine Lehrkraft anmeldet. Verglichen wird je Leser.
 sql "SELECT json_build_object('id', coalesce(substr(l.lusd_id, 9), ''), 'ausweis', coalesce(l.barcode_id, ''), 'art', l.art,
 	'strasse', coalesce(l.strasse, ''), 'plz', coalesce(l.plz, ''), 'ort', coalesce(l.ort, ''), 'telefon', coalesce(l.telefon, ''),
@@ -147,13 +147,13 @@ sql "SELECT json_build_object('id', coalesce(substr(l.lusd_id, 9), ''), 'ausweis
 leser="$(python3 "$HIER/probe_host.py" leser "$ARBEIT/export" "$ARBEIT/leser.txt")" || abbruch "Vergleich der Leser scheiterte"
 read -r abweichend verglichen strasse telefon mail bemerkung kuerzel <<<"$leser"
 pruefe "$abweichend von $verglichen" "0 von $(($(zahl schueler) + $(zahl kollegium)))" \
-	"was Altsoftware am Leser führt, steht an jedem (Straße $strasse, Telefon $telefon, E-Mail $mail, Bemerkung $bemerkung, Kürzel $kuerzel)"
-# Was Altsoftware am Titel führt und wofür das Programm kein Feld hat.
+	"was die bisherige Bibliothekssoftware am Leser führt, steht an jedem (Straße $strasse, Telefon $telefon, E-Mail $mail, Bemerkung $bemerkung, Kürzel $kuerzel)"
+# Was die bisherige Bibliothekssoftware am Titel führt und wofür das Programm kein Feld hat.
 sql "SELECT erweiterte_eigenschaften || jsonb_build_object('isbn', coalesce(isbn, '')) FROM buecher_titel" >"$ARBEIT/titelangaben.txt"
 angaben="$(python3 "$HIER/probe_host.py" titel "$ARBEIT/export" "$ARBEIT/titelangaben.txt")" || abbruch "Vergleich der Titel scheiterte"
 read -r abweichend verglichen mit_angabe mit_reihe <<<"$angaben"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
-	"die weiteren Angaben stehen an jedem Titel wie in Altsoftware ($mit_angabe mit einer Angabe, $mit_reihe mit Reihe)"
+	"die weiteren Angaben stehen an jedem Titel wie in der bisherigen Bibliothekssoftware ($mit_angabe mit einer Angabe, $mit_reihe mit Reihe)"
 # Hinweis, Lieferant und Spende; verglichen wird je Exemplar.
 sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'altsoftware_id', 'notiz', coalesce(zustand_notiz, ''),
 	'hinweis', coalesce(erweiterte_eigenschaften->>'altsoftware_hinweis', ''), 'eigentum', coalesce(eigentum, ''),
@@ -162,7 +162,7 @@ sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'altsoftware_id',
 exemplare="$(python3 "$HIER/probe_host.py" exemplar "$ARBEIT/export" "$ARBEIT/exemplare.txt")" || abbruch "Vergleich der Exemplare scheiterte"
 read -r abweichend verglichen mit_hinweis gespendet <<<"$exemplare"
 pruefe "$abweichend von $verglichen" "0 von $(zahl exemplare)" \
-	"Hinweis, Lieferant und Spende stehen an jedem Exemplar wie in Altsoftware ($mit_hinweis mit Hinweis, $gespendet als Spende)"
+	"Hinweis, Lieferant und Spende stehen an jedem Exemplar wie in der bisherigen Bibliothekssoftware ($mit_hinweis mit Hinweis, $gespendet als Spende)"
 # Was nicht mehr läuft oder nicht mehr im Bestand ist, Zeile für Zeile.
 sql "WITH nummern AS MATERIALIZED (SELECT id, altdaten->0->'Leser'->0->>'Buchungsnummer' AS nr FROM leser)
 	SELECT json_build_array(e.erweiterte_eigenschaften->>'altsoftware_id', (a.ausgeliehen_am AT TIME ZONE 'UTC')::date,
@@ -172,13 +172,13 @@ sql "WITH nummern AS MATERIALIZED (SELECT id, altdaten->0->'Leser'->0->>'Buchung
 vergleich="$(alles frueher "$ARBEIT/frueher.txt")" || abbruch "Vergleich der früheren Ausleihen scheiterte"
 read -r abweichend verglichen ohne_leser <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl ausleihen_frueher)" \
-	"jede frühere Ausleihe steht mit Buch, Leser und beiden Daten da wie in Altsoftware ($ohne_leser ohne Leser: Den gibt es in Altsoftware nicht mehr, oder sie steht nur am Exemplar)"
+	"jede frühere Ausleihe steht mit Buch, Leser und beiden Daten da wie in der bisherigen Bibliothekssoftware ($ohne_leser ohne Leser: Den gibt es in der bisherigen Bibliothekssoftware nicht mehr, oder sie steht nur am Exemplar)"
 sql "SELECT json_build_array(barcode, titel, signatur, coalesce(zugang_am::text, ''), (abgang_am AT TIME ZONE 'UTC')::date)
 	FROM geloeschte_exemplare" >"$ARBEIT/abgang.txt"
 vergleich="$(alles abgang "$ARBEIT/abgang.txt")" || abbruch "Vergleich der ausgesonderten Bücher scheiterte"
 read -r abweichend verglichen nie <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl ausgesondert)" \
-	"jedes ausgesonderte Buch steht im Abgangsbuch wie in Altsoftware ($nie nie eingetroffene nur in den Altdaten)"
+	"jedes ausgesonderte Buch steht im Abgangsbuch wie in der bisherigen Bibliothekssoftware ($nie nie eingetroffene nur in den Altdaten)"
 sql "SELECT json_build_array((b.bestelldatum AT TIME ZONE 'UTC')::date, b.gesamtbetrag::text, coalesce((SELECT string_agg(
 	e.erweiterte_eigenschaften->>'altsoftware_id', ' ' ORDER BY e.erweiterte_eigenschaften->>'altsoftware_id' COLLATE \"C\")
 	FROM buecher_exemplare e WHERE e.bestellung_id = b.id), ''), (SELECT coalesce(json_agg(json_build_array(p.titel_name,
@@ -188,7 +188,7 @@ sql "SELECT json_build_array((b.bestelldatum AT TIME ZONE 'UTC')::date, b.gesamt
 vergleich="$(alles bestellung "$ARBEIT/bestellungen.txt")" || abbruch "Vergleich der Bestellungen scheiterte"
 read -r abweichend verglichen exemplare positionen <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl bestellungen)" \
-	"jede Bestellung steht mit Tag, Betrag, Exemplaren und Positionen da wie in Altsoftware ($exemplare Exemplare, $positionen Positionen)"
+	"jede Bestellung steht mit Tag, Betrag, Exemplaren und Positionen da wie in der bisherigen Bibliothekssoftware ($exemplare Exemplare, $positionen Positionen)"
 sql "SELECT json_build_object('tabelle', tabelle, 'teil', teil, 'zeilen', zeilen, 'inhalt', inhalt) FROM altdaten ORDER BY tabelle, teil" \
 	>"$ARBEIT/altdaten.txt"
 sql "SELECT json_build_object('art', l.art, 'mail', lower(coalesce(b.email, l.eltern_email, '')), 'vorname', l.vorname,
@@ -229,7 +229,7 @@ if [ -n "$ALT" ]; then
 SELECT count(*) FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id
 WHERE e.barcode_id = :'buch' AND a.rueckgabe_am IS NULL
 SQL
-)" 0 "das in Altsoftware verliehene Buch ist zurück"
+)" 0 "das in der bisherigen Bibliothekssoftware verliehene Buch ist zurück"
 fi
 
 schritt "Nachtsicherung (Code des Jobs, ohne S3 und Mail)"

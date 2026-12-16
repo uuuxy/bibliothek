@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Altsoftware führt Titel mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen. Die Übernahme liest den Wortlaut, wie
+// Die bisherige Bibliothekssoftware führt Titel mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen. Die Übernahme liest den Wortlaut, wie
 // er steht; die Datenbank speichert ihn mit einem Leerzeichen zwischen den Wörtern,
 // an dieser Tür wie an jeder anderen. Der Weg hier: von der Zeile des
 // Exports bis in die Tabelle.
@@ -25,7 +25,7 @@ func TestTitelKommtOhneLeerraumInFolge(t *testing.T) {
 		t.Fatalf("Titel lesen: %v", err)
 	}
 	if len(gelesen) != 2 || gelesen[0].Haupttitel != "La  Peste" {
-		t.Fatalf("gelesen: %+v — die Übernahme liest den Wortlaut, wie er in Altsoftware steht", gelesen)
+		t.Fatalf("gelesen: %+v — die Übernahme liest den Wortlaut, wie er in der bisherigen Bibliothekssoftware steht", gelesen)
 	}
 
 	ab := bestand(gelesen...)

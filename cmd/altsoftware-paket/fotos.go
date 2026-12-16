@@ -30,7 +30,7 @@ type fotoauftrag struct {
 	datei  *zip.File
 }
 
-// leseFotos liest die Fotos aus dem gepackten Ordner von Altsoftware und wandelt sie in die Form des
+// leseFotos liest die Fotos aus dem gepackten Ordner von der bisherigen Bibliothekssoftware und wandelt sie in die Form des
 // Programms. Leser.Fotodateiname nennt je Leser die Datei.
 func leseFotos(archiv *zip.Reader, leser lesertabelle) fotobilanz {
 	b := fotobilanz{Fotos: map[string][]byte{}}
@@ -100,7 +100,7 @@ func wandleFoto(datei *zip.File) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("foto öffnen: %w", err)
 	}
-	defer closeutil.Schliesse(r, "foto aus altsoftware")
+	defer closeutil.Schliesse(r, "foto aus der bisherigen Bibliothekssoftware")
 	bild, err := io.ReadAll(io.LimitReader(r, fotoHoechstens))
 	if err != nil {
 		return nil, fmt.Errorf("foto lesen: %w", err)
@@ -108,7 +108,7 @@ func wandleFoto(datei *zip.File) ([]byte, error) {
 	return imageutil.AlsWebP(bild, imageutil.FotoQualitaet)
 }
 
-// dateiname ist der letzte Teil eines Pfads, klein geschrieben: Altsoftware nennt die Datei mit oder
+// dateiname ist der letzte Teil eines Pfads, klein geschrieben: die bisherige Bibliothekssoftware nennt die Datei mit oder
 // ohne Ordner, und Windows unterscheidet Groß und Klein nicht.
 func dateiname(pfad string) string {
 	pfad = strings.ReplaceAll(strings.TrimSpace(pfad), `\`, "/")

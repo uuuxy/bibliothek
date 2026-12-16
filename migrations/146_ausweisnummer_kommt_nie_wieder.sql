@@ -9,9 +9,9 @@
 -- (PurgeStudent, DSGVO-Löschung), Anonymisieren (ANON-…), Zusammenführen (die Quelle fällt),
 -- Leeren an einem Leser ohne aktives Konto und Umschreiben von Hand.
 --
--- Altsoftware kennt dasselbe als Einstellung „freie Nummern wieder vergeben" (Handbuch,
+-- Die bisherige Bibliothekssoftware kennt dasselbe als Einstellung „freie Nummern wieder vergeben" (Handbuch,
 -- „Nummernvergabe/Nummernkreis"), und Schulen nutzen sie: Neue Leser bekommen dort Nummern
--- weit unter der höchsten vergebenen. Altsoftware verschlüsselt die Lesernummer im Leser-Barcode, bei uns ist die A-Nummer
+-- weit unter der höchsten vergebenen. Die bisherige Bibliothekssoftware verschlüsselt die Lesernummer im Leser-Barcode, bei uns ist die A-Nummer
 -- selbst der Scanwert. Die Einstellung, die das Handbuch gegen Überschneidungen empfiehlt
 -- („fortlaufend ab der höchsten Nummer"), ist die Regel von 136 — sie versagt genau dann,
 -- wenn die höchste Nummer verschwindet.
@@ -23,7 +23,7 @@
 --
 -- Warum keine Sequenz wie barcode_seq (repository/barcode_vergabe.go): Eine Sequenz kennt nur,
 -- was sie selbst ausgibt. Der LUSD-Lauf zieht einmal und zählt dann selbst weiter, die
--- Altsoftware-Übernahme erfindet Ersatznummern, und von Hand eingetragene Nummern stehen nur in
+-- Übernahme aus der bisherigen Bibliothekssoftware erfindet Ersatznummern, und von Hand eingetragene Nummern stehen nur in
 -- der Tabelle. Verschwände eine davon vor dem nächsten Ziehen, käme sie trotzdem wieder. Der
 -- Trigger sieht jede, gleich woher sie kam.
 --
@@ -39,7 +39,7 @@
 --
 -- Von Hand bleibt eine frühere Nummer eintragbar, wie heute schon die eines Lesers im
 -- Papierkorb (die alte Karte eines zurückgekehrten Schülers). Die Regel gilt dem Generator
--- und der Ersatzvergabe der Altsoftware-Übernahme (internal/altsoftware, ersatzFrei).
+-- und der Ersatzvergabe der Übernahme aus der bisherigen Bibliothekssoftware (internal/altsoftware, ersatzFrei).
 --
 -- Gemessen am Testserver am 24.09.2026: 8 A-Nummern (höchste A-10008), keine gelöscht,
 -- anonymisiert oder doppelt; audit_log, audit_logs und nachbuch_meldungen nennen keine

@@ -781,7 +781,7 @@ func TestZusammenfuehren_DritterBleibtUnberuehrt(t *testing.T) {
 	}
 }
 
-// Ein Platzhalter-Konto aus Altsoftware weicht nur dem echten Konto des anderen Datensatzes. Das echte
+// Ein Platzhalter-Konto aus der bisherigen Bibliothekssoftware weicht nur dem echten Konto des anderen Datensatzes. Das echte
 // Konto eines Dritten ändert nichts: Der Platzhalter wandert mit, und zwei Platzhalter gegeneinander
 // brechen ab.
 func TestZusammenfuehren_PlatzhalterWeichtNurDemKontoDesPaares(t *testing.T) {
@@ -936,7 +936,7 @@ func TestZusammenfuehren_KontoBekommtDenNamen(t *testing.T) {
 	}
 }
 
-// Eine LUSD-ID geht vor Altsoftwares Herkunftsmarke, gleich auf welcher Seite sie steht und wer führt: Die
+// Eine LUSD-ID geht vor der Herkunftsmarke der bisherigen Bibliothekssoftware, gleich auf welcher Seite sie steht und wer führt: Die
 // Quelle fällt weg, und an der Marke erkennt der nächste LUSD-Import niemanden.
 func TestZusammenfuehren_LUSDIDGehtVorDerHerkunftsmarke(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -985,7 +985,7 @@ func TestZusammenfuehren_LUSDIDGehtVorDerHerkunftsmarke(t *testing.T) {
 	}
 }
 
-// Altsoftwares Herkunftsmarke steht in der Spalte lusd_id, ist aber keine LUSD-ID: Keine Abfrage, die den Leser
+// Die Herkunftsmarke der bisherigen Bibliothekssoftware steht in der Spalte lusd_id, ist aber keine LUSD-ID: Keine Abfrage, die den Leser
 // zeigt, gibt sie als solche aus.
 func TestHerkunftsmarkeIstKeineLUSDID(t *testing.T) {
 	pool := pgtest.Pool(t)

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
-	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/testdaten"
@@ -79,7 +79,7 @@ func TestSignaturBereich_AnfangMitGrenze(t *testing.T) {
 
 // TestSignaturenEndpunkte belegt die beiden Türen am echten Bestand: Die Liste der Signaturen
 // kommt aus buecher_titel.signatur, und eine Signatur zeigt genau die Titel, die die Liste zu ihr
-// zählt. In Altsoftwares Systematik sind „Eng" und „Eng 3" zwei Gruppen, die nur gleich anfangen.
+// zählt. In der Systematik der bisherigen Bibliothekssoftware sind „Eng" und „Eng 3" zwei Gruppen, die nur gleich anfangen.
 func TestSignaturenEndpunkte(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -136,8 +136,8 @@ func TestSignaturenEndpunkte(t *testing.T) {
 	}
 }
 
-// Die Liste fasst nach der Regaladresse zusammen, dem Teil vor dem Trenner. Die Altsoftware-
-// Übernahme schreibt an jeden Titel die ganze Aufschrift des Buchrückens („LMF Deu 7 / Bie"):
+// Die Liste fasst nach der Regaladresse zusammen, dem Teil vor dem Trenner. Die Übernahme
+// aus der bisherigen Bibliothekssoftware schreibt an jeden Titel die ganze Aufschrift des Buchrückens („LMF Deu 7 / Bie"):
 // Je Aufschrift eine Zeile wären es Tausende Einträge, die meisten mit einem einzigen Titel.
 // Schreiber (altsoftware.SignaturAus) und Leser stehen im selben Test.
 func TestSignaturenListe_FasstNachRegaladresseZusammen(t *testing.T) {

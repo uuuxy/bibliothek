@@ -21,7 +21,7 @@ import (
 // allein entschiede falsch.
 //
 // Die beiden Fälle, in denen das auseinanderläuft: eine Lektüre aus LMF-Mitteln (kein
-// Lernmittel-Titel, Altsoftware sagt „Land Hessen") und ein Schulbuch, das der Schulträger
+// Lernmittel-Titel, die bisherige Bibliothekssoftware sagt „Land Hessen") und ein Schulbuch, das der Schulträger
 // bezahlt hat (Lernmittel-Titel, Bestellung aus seinen Mitteln).
 func TestSchadensersatz_FolgtDemEigentum(t *testing.T) {
 	pool := pgtest.Pool(t)

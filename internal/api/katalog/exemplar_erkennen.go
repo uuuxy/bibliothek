@@ -17,7 +17,7 @@ type exemplarErkennenAntwort struct {
 }
 
 // ExemplarErkennen löst eine gescannte oder getippte Nummer zu einem Exemplar auf, ohne Wirkung:
-// über den Barcode selbst und über das Etikett von Altsoftware (service.ErkenneExemplar, dieselbe
+// über den Barcode selbst und über das Etikett von der bisherigen Bibliothekssoftware (service.ErkenneExemplar, dieselbe
 // Erkennung wie an der Theke). Die Suche im Medienkatalog zeigt damit den Titel des Exemplars;
 // eine Exemplarnummer steht in keiner Angabe eines Titels.
 //

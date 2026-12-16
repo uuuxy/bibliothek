@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-// Zwei Rückrechnungen eines Altsoftware-Etiketts, eine Wahrheit.
+// Zwei Rückrechnungen eines Etiketts aus der bisherigen Bibliothekssoftware, eine Wahrheit.
 //
-// Online rechnet der Server ein 13-stelliges Altsoftware-Etikett auf die Exemplarnummer zurück
+// Online rechnet der Server ein 13-stelliges Etikett aus der bisherigen Bibliothekssoftware auf die Exemplarnummer zurück
 // (dekodiereAltsoftwareEtikett). Ohne Netz muss der Theken-Rechner dasselbe tun
 // (frontend/src/lib/utils/altsoftwareEtikett.js) und die Nummer dann in der Barcode-Liste nachschlagen:
 // Die Liste führt nur die Nummern, und auf dem Server tragen die meisten Exemplare die

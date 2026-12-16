@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Altsoftware schließt den Artikel am Anfang eines Titels in Nichtsortierzeichen ein („¬Die¬
+// Die bisherige Bibliothekssoftware schließt den Artikel am Anfang eines Titels in Nichtsortierzeichen ein („¬Die¬
 // schwarze Katze"), damit er beim Ordnen übersprungen wird. Das Zeichen steht an Titeln und an
 // wenigen Verfassern, in den übrigen Tabellen der Übernahme nicht.
 func TestLeseTitel_OhneNichtsortierzeichen(t *testing.T) {
@@ -17,7 +17,7 @@ func TestLeseTitel_OhneNichtsortierzeichen(t *testing.T) {
 		{"Paar am Anfang", "¬Die¬ schwarze Katze", "Die schwarze Katze"},
 		{"ohne schließendes Zeichen", "¬Les nougats", "Les nougats"},
 		{"Paar mitten im Titel", "Mumienherz. ¬Die¬ Rückkehr des Seth / 1", "Mumienherz. Die Rückkehr des Seth / 1"},
-		// Wie in Altsoftware getippt: Das Leerzeichen fehlt dort, die Übernahme erfindet keins.
+		// Wie in der bisherigen Bibliothekssoftware getippt: Das Leerzeichen fehlt dort, die Übernahme erfindet keins.
 		{"kein Leerzeichen nach dem Paar", "¬The¬Scarlett Letter", "TheScarlett Letter"},
 		// Die Übernahme liest sie mit; ein Leerzeichen daraus macht die Datenbank.
 		{"zwei Leerzeichen in Folge", "¬La¬  Peste", "La  Peste"},
@@ -47,7 +47,7 @@ func TestLeseTitel_OhneNichtsortierzeichen(t *testing.T) {
 }
 
 // Ein Titel, der nur aus den Zeichen besteht, ist leer und bekommt den Platzhalter des
-// Schreibers („[ohne Titel, Altsoftware …]").
+// Schreibers („[ohne Titel, die bisherige Bibliothekssoftware …]").
 func TestLeseTitel_NurNichtsortierzeichenIstLeer(t *testing.T) {
 	titel, err := leseTitel(strings.NewReader("Buchungsnummer,Haupttitel\n7,\"¬ ¬\"\n"))
 	if err != nil {

@@ -96,7 +96,7 @@ describe('Kamera-Scan im Medienkatalog', () => {
 	});
 });
 
-// Eine Exemplarnummer steht in keiner Angabe eines Titels. Gescannt liefert ein Altsoftware-Etikett
+// Eine Exemplarnummer steht in keiner Angabe eines Titels. Gescannt liefert ein Etikett aus der bisherigen Bibliothekssoftware
 // nicht die aufgedruckte Nummer, sondern einen EAN-13 (245678 → 2456780012364); die Theke fand
 // das Buch, der Katalog nicht. Jetzt fragt die Suche den Server und zeigt den Titel des Exemplars.
 describe('Exemplarnummer im Medienkatalog', () => {
@@ -109,7 +109,7 @@ describe('Exemplarnummer im Medienkatalog', () => {
 		await fireEvent.input(feld, { target: { value: wert } });
 	}
 
-	it('zeigt den Titel des Exemplars zum gescannten Altsoftware-Etikett', async () => {
+	it('zeigt den Titel des Exemplars zum gescannten Etikett aus der bisherigen Bibliothekssoftware', async () => {
 		vi.mocked(apiFetch).mockImplementation(
 			async (/** @type {any} */ url) =>
 				/** @type {any} */ ({

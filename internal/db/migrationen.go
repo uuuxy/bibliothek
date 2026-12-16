@@ -22,6 +22,9 @@ func (v *Verbindung) FuehreMigrationenAus(ctx context.Context, verzeichnis strin
 	if err := v.legeMigrationstabelleAn(ctx); err != nil {
 		return err
 	}
+	if err := v.uebertrageUmbenannteMigrationen(ctx); err != nil {
+		return err
+	}
 
 	dateien, err := findeMigrationsdateien(verzeichnis)
 	if err != nil {
@@ -82,6 +85,37 @@ func (v *Verbindung) legeMigrationstabelleAn(ctx context.Context) error {
 	`)
 	if err != nil {
 		return fmt.Errorf("migrations: failed to create schema_migrations table: %w", err)
+	}
+	return nil
+}
+
+// umbenannteMigrationen nennt Migrationen, deren Datei einen neuen Namen bekam. Ihre Nummer vorn
+// trägt keine zweite Datei.
+var umbenannteMigrationen = []string{
+	"189_alles_aus_altsoftware.sql",
+	"194_ehemalige_aus_altsoftware.sql",
+	"196_ehemalige_aus_altsoftware_im_papierkorb.sql",
+}
+
+// uebertrageUmbenannteMigrationen führt eine Migration, die unter ihrem alten Namen gelaufen ist,
+// unter dem neuen; sonst liefe sie ein zweites Mal. Der Zeitpunkt des Einspielens bleibt.
+func (v *Verbindung) uebertrageUmbenannteMigrationen(ctx context.Context) error {
+	for _, name := range umbenannteMigrationen {
+		nummer, _, _ := strings.Cut(name, "_")
+		tag, err := v.Pool.Exec(ctx, `
+			WITH alt AS (
+				DELETE FROM schema_migrations WHERE version LIKE $2 AND version <> $1 RETURNING applied_at
+			)
+			INSERT INTO schema_migrations (version, applied_at)
+			SELECT $1, min(applied_at) FROM alt HAVING count(*) > 0
+			ON CONFLICT (version) DO NOTHING`,
+			name, nummer+`\_%`)
+		if err != nil {
+			return fmt.Errorf("migrations: failed to carry over %q: %w", name, err)
+		}
+		if tag.RowsAffected() > 0 {
+			slog.Info("Migrations: carried over renamed migration", "migration", name)
+		}
 	}
 	return nil
 }

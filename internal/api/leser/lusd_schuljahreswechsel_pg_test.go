@@ -218,9 +218,9 @@ func TestLUSDImport_FehltDie12ZuerstEntfaelltDieLeitungDerEinfuehrungsphaseMitDe
 	p.erwarteWechselEintraege(t, "nach der vollständigen Datei", 1)
 }
 
-// Alle Schüler kommen aus Altsoftware, und es ist die erste Datei aus der LUSD. Kommt sie nach den
+// Alle Schüler kommen aus der bisherigen Bibliothekssoftware, und es ist die erste Datei aus der LUSD. Kommt sie nach den
 // Sommerferien, sind die Klassen im Programm die des Vorjahrs: Das ist der Wechsel. Kommt sie im
-// Schuljahr der Übernahme, sind die Klassen aus Altsoftware nur ein Jahr alt, und die Klassenleitungen
+// Schuljahr der Übernahme, sind die Klassen aus der bisherigen Bibliothekssoftware nur ein Jahr alt, und die Klassenleitungen
 // stimmen schon.
 func TestLUSDImport_ErsteDateiNachDerUebernahmeAusAltsoftware(t *testing.T) {
 	vorDenFerien := schulzeit.SchuljahrBeginn(schulzeit.Jetzt()).Add(-time.Second)

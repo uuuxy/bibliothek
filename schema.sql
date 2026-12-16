@@ -177,7 +177,7 @@ CREATE TABLE leser (
     abgaenger_jahr INTEGER,                           -- Graduation/leaving year (useful for batch archiving); NULL bei Nicht-Schuelern
     ist_gesperrt BOOLEAN NOT NULL DEFAULT false,      -- Flag to suspend borrowing privileges
     lusd_id VARCHAR(64),                              -- Integrated LUSD ID (Eindeutigkeit: partieller Index uniq_schueler_lusd_id_active, nur aktive Zeilen)
-    lusd_bestaetigt_am TIMESTAMP WITH TIME ZONE,      -- zuletzt in einem LUSD-Export wiedergefunden/angelegt; NULL = nie (Handanlage/Altsoftware). Migration 084; wer in der Datei fehlt, wird im Namensmodus Abgänger, wenn er sie oder die Altsoftware-Marke in lusd_id trägt
+    lusd_bestaetigt_am TIMESTAMP WITH TIME ZONE,      -- zuletzt in einem LUSD-Export wiedergefunden/angelegt; NULL = nie (Handanlage oder Übernahme). Migration 084; wer in der Datei fehlt, wird im Namensmodus Abgänger, wenn er sie oder die Marke aus der bisherigen Bibliothekssoftware in lusd_id trägt
     ist_abgaenger BOOLEAN NOT NULL DEFAULT false,     -- Integrated ist_abgaenger
     -- Zweiter Zuordnungsschlüssel des LUSD-Imports (Migration 094): Eintritt an der
     -- aktuellen Schule laut LUSD-Bericht. Übersteht Namensänderung und Datumskorrektur;
@@ -619,7 +619,7 @@ BEFORE INSERT OR UPDATE OF isbn ON buecher_titel
 FOR EACH ROW EXECUTE FUNCTION titel_isbn_in_normalform();
 
 -- Migration 154 und 160: Titeltexte haben eine Form — kein Leerraum am Rand, Leerraum in
--- Folge ist ein Leerzeichen, Umlaute und Akzente zusammengesetzt (NFC). Altsoftware führt Titel
+-- Folge ist ein Leerzeichen, Umlaute und Akzente zusammengesetzt (NFC). Die bisherige Bibliothekssoftware führt Titel
 -- mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen, die DNB liefert Umlaute
 -- zerlegt („u" + U+0308); so traf der eingetippte Suchtext den Titel nicht. Die Datenbank
 -- bringt jeden geschriebenen Titeltext an jeder Tür in diese Form, wie bei der ISBN. Die
@@ -676,7 +676,7 @@ CREATE TRIGGER trg_buecher_titel_aktualisiert_am
 BEFORE UPDATE ON buecher_titel
 FOR EACH ROW EXECUTE FUNCTION set_aktualisiert_am();
 
--- Migration 138: Schlagworte am Titel, frei eintragbar wie in Altsoftware. Ein Wort ist
+-- Migration 138: Schlagworte am Titel, frei eintragbar wie in der bisherigen Bibliothekssoftware. Ein Wort ist
 -- case-insensitiv eindeutig (die zuerst angelegte Schreibweise gewinnt); ein Titel trägt
 -- beliebig viele. Eigene Tabelle statt Spalte am Titel, damit Umbenennen und Zählen eine
 -- Zeile bzw. ein JOIN sind. Geschrieben über repository.SetzeSchlagworte (am Titel) und
@@ -802,7 +802,7 @@ CREATE TABLE buecher_exemplare (
     -- trg_exemplar_zugangsdatum_neu (Anlage außerhalb des Bestellwegs). NULL = steht noch im
     -- Zulauf, ist also kein Zugang — nicht „unbekannt".
     zugang_am DATE,
-    -- Eigentum (Migration 150), wo es ausdrücklich bekannt ist — aus dem Altsoftware-Vermerk oder
+    -- Eigentum (Migration 150), wo es ausdrücklich bekannt ist — aus dem Vermerk der bisherigen Bibliothekssoftware oder
     -- von Hand. NULL = nicht gesetzt: Dann gilt der Topf der Bestellung, sonst der Titel
     -- (repository.ExemplarTopfSQL). Dasselbe Vokabular wie bestellungen_verlauf.mittel.
     eigentum TEXT
@@ -813,7 +813,7 @@ CREATE TABLE buecher_exemplare (
         CONSTRAINT chk_exemplar_eigentum_quelle CHECK (eigentum_quelle IS NULL OR eigentum_quelle IN ('altsoftware', 'hand')),
     CONSTRAINT chk_exemplar_eigentum_mit_quelle CHECK ((eigentum IS NULL) = (eigentum_quelle IS NULL)),
     -- Standort (Migration 158): wo das Exemplar steht, wenn nicht an seinem Platz nach der
-    -- Signatur. Freitext wie in Altsoftware („Bibliothek Klassensatz Regal 11"). NULL = kein
+    -- Signatur. Freitext wie in der bisherigen Bibliothekssoftware („Bibliothek Klassensatz Regal 11"). NULL = kein
     -- besonderer Standort.
     standort TEXT
         CONSTRAINT chk_exemplar_standort CHECK (standort IS NULL OR (btrim(standort) <> '' AND char_length(standort) <= 255)),
@@ -936,7 +936,7 @@ CREATE INDEX IF NOT EXISTS idx_exemplare_zugang_am
     WHERE zugang_am IS NOT NULL;
 
 -- Migration 125: Ein Konto ohne Leserzeile darf nicht entstehen. Konten entstehen an
--- fuenf Stellen (Benutzerverwaltung, Selbstanmeldung, Altsoftware-Uebernahme, Seed,
+-- fuenf Stellen (Benutzerverwaltung, Selbstanmeldung, Uebernahme aus der bisherigen Bibliothekssoftware, Seed,
 -- Testaufbauten); die sechste wuerde es vergessen, und ein Kollege, den die Theke nicht
 -- findet, ist genau der Fehler, den der Umbau abschafft.
 -- Migration 146: Jede A-Nummer, die aus leser verschwindet (endgültig gelöscht,
@@ -1028,7 +1028,7 @@ FOR EACH ROW EXECUTE FUNCTION konto_hat_leserzeile();
 -- Migration 136/145: Ein AKTIVES Konto hat eine Ausweisnummer — vergeben beim Anlegen, bei
 -- der Freischaltung und wenn ein aktives Konto an eine Zeile ohne Nummer wandert
 -- (Zusammenführen, benutzer.leser_id). Aufgeschoben bis zum Commit, damit ein Schreiber der
--- Leserzeile in derselben Transaktion (repository.UpdateUser, Altsoftware-Übernahme) vorher
+-- Leserzeile in derselben Transaktion (repository.UpdateUser, Übernahme aus der bisherigen Bibliothekssoftware) vorher
 -- sprechen kann. Ob eine Nummer fehlt, entscheidet das WHERE. Eine offene Zugangsanfrage
 -- bekommt keine (Waisen-Regel, repository.loescheUnberuehrteLeserzeile).
 CREATE OR REPLACE FUNCTION aktives_konto_hat_ausweis()
@@ -1079,7 +1079,7 @@ FOR EACH ROW EXECUTE FUNCTION aktives_konto_behaelt_ausweis();
 -- Migration 131: Eine Nummer ist entweder ein Buch oder ein Ausweis — nie beides. Die
 -- Theke löst einen Scan ohne Vorsilbe zuerst als Buch auf; trüge ein Leser die Nummer
 -- eines Exemplars, lüde sein Ausweis das Buch. Bis dahin prüfte das allein die
--- Altsoftware-Übernahme für ihren eigenen Lauf. Muster von Migration 118: ein Wächter an
+-- Übernahme aus der bisherigen Bibliothekssoftware für ihren eigenen Lauf. Muster von Migration 118: ein Wächter an
 -- beiden Tabellen, CONSTRAINT-Name für den Code — ohne Advisory-Lock je Nummer, der bei
 -- einem Massen-Import die Sperrtabelle füllt (65.000 Zeilen → out of shared memory). Leser
 -- zählen nur aktiv (deleted_at IS NULL, wie uniq_schueler_barcode_active; Wiederherstellen
@@ -1723,7 +1723,7 @@ CREATE TABLE lmf_plan_freie_tage (
 -- BEFORE-Trigger kanonisieren jeden geschriebenen Wert auf die registrierte
 -- Schreibweise (Normal-Schlüssel: klein, ohne Leerzeichen, ohne führende Nullen)
 -- und registrieren Unbekanntes selbst — jede Schreib-Tür (LUSD, Versetzung,
--- Formulare, Altsoftware, Seeds, Hand-SQL) läuft durch dieselbe Kanonisierung.
+-- Formulare, die bisherige Bibliothekssoftware, Seeds, Hand-SQL) läuft durch dieselbe Kanonisierung.
 -- lehrer_anliegen.klasse bleibt BEWUSST Freitext (Oberstufenkurse, Migration 075).
 -- Sonderwerte ('ABG', '' nach DSGVO-Anonymisierung, Lesergruppen-Kürzel) sind
 -- gewöhnliche Vokabeln. Die Versetzung benennt NICHT um, sie hängt Schüler an
@@ -2084,7 +2084,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('207_etikettenboegen.sql'),
 ('208_fach_etikettfarbe.sql'),
 ('209_fach_etikettfarbe_entfaellt.sql'),
-('210_titel_angaben_abgleich.sql')
+('210_titel_angaben_abgleich.sql'),
+('211_namen_der_altsoftware.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------
@@ -2120,7 +2121,7 @@ LEFT JOIN ausleihen a ON be.id = a.exemplar_id AND a.rueckgabe_am IS NULL
 GROUP BY bt.id, bt.titel;
 
 -- barcode_seq ist die EINZIGE Quelle für Exemplarnummern (Präfix "B-") — Bestellwesen,
--- Handvergabe in der Exemplarkarte und Altsoftware-Import ziehen alle hier (siehe
+-- Handvergabe in der Exemplarkarte und Import aus der bisherigen Bibliothekssoftware ziehen alle hier (siehe
 -- internal/repository/barcode_vergabe.go, Migration 068). Sie zählt streng aufwärts und sieht
 -- den Bestand nie an: Die Nummer eines gelöschten Exemplars wird deshalb NICHT wieder
 -- frei. Das ist Absicht — die Nummer klebt physisch am Buch.

@@ -98,7 +98,7 @@ func TestEtikettenAuswahl_FachUndNummernbereich(t *testing.T) {
 	// Der Bereich vergleicht die Zahl: „b-100“ trifft B-00100, die vertauschten Grenzen denselben.
 	erwarte(url.Values{"von": {"b-100"}, "bis": {"B-00150"}}, "B-00100", "B-00150")
 	erwarte(url.Values{"von": {"B-00150"}, "bis": {"B-100"}}, "B-00100", "B-00150")
-	// Mediennummern aus Altsoftware, die letzte als Strichcode ihres Etiketts gescannt.
+	// Mediennummern aus der bisherigen Bibliothekssoftware, die letzte als Strichcode ihres Etiketts gescannt.
 	erwarte(url.Values{"von": {"76880"}, "bis": {"7688700012351"}}, "76880", "76887")
 
 	abgelehnt(url.Values{"von": {"B-00100"}, "bis": {"76887"}}, "verschiedener Art")

@@ -75,7 +75,7 @@ func NewOmniboxDienst(
 // genau diesen Fall soll sie auflösen.
 //
 // Sie steht hier und nicht in den Zweigen, weil der alte Aufdruck jede Form haben kann:
-// „A-100037" geht über den Ausweis, „B-100016" über das Buch, eine nackte Altsoftware-Nummer über
+// „A-100037" geht über den Ausweis, „B-100016" über das Buch, eine nackte Nummer aus der bisherigen Bibliothekssoftware über
 // die Suche.
 func (d *OmniboxDienst) VerarbeiteEingabe(ctx context.Context, eingabe OmniboxEingabe) (*OmniboxErgebnis, error) {
 	erg, err := d.verarbeite(ctx, eingabe)
@@ -122,7 +122,7 @@ func (d *OmniboxDienst) verarbeite(ctx context.Context, eingabe OmniboxEingabe) 
 
 	// A- ist ein Ausweis; S- und L- sind ältere Vorsilben von Ausweisen, die weiter gelesen
 	// werden, weil Nummern nie neu vergeben werden. B- ist ein Buch, LMF- ein Lernmittel aus
-	// dem Bestand von Altsoftware, G- ein Gerät. Ohne Netz ordnet die Theke dieselben Vorsilben
+	// dem Bestand von der bisherigen Bibliothekssoftware, G- ein Gerät. Ohne Netz ordnet die Theke dieselben Vorsilben
 	// genauso ein (scanEinordnen.js), denn ein Scan muss mit und ohne Netz dasselbe bedeuten;
 	// eine unbekannte LMF-Nummer sagt deshalb „nicht gefunden", statt in die Namenssuche zu
 	// laufen.
@@ -150,10 +150,10 @@ func (d *OmniboxDienst) verarbeite(ctx context.Context, eingabe OmniboxEingabe) 
 }
 
 // verarbeiteOhneVorsilbe ordnet eine Eingabe ohne Vorsilbe in der Reihenfolge Buch, Ausweis,
-// Suche zu. Die Vorsilben sind eine Abkürzung und keine Voraussetzung: Altsoftware kennt sie nicht,
+// Suche zu. Die Vorsilben sind eine Abkürzung und keine Voraussetzung: die bisherige Bibliothekssoftware kennt sie nicht,
 // und Ausweise und Etiketten aus dem Altbestand tragen nackte Nummern. Die Formen sind
 // verschieden genug, dass die Reihenfolge eindeutig entscheidet: Ein Schülerausweis liefert
-// etwa `B12345678901` (Altsoftwares verschlüsselter Leserbarcode), ein Buchetikett eine EAN-13. Ein
+// etwa `B12345678901` (verschlüsselter Leserbarcode der bisherigen Bibliothekssoftware), ein Buchetikett eine EAN-13. Ein
 // Ausweis wird über LeserAbfragen.FindeZuBarcode gefunden, gleich welcher Art der Leser ist.
 //
 // Die Suchen liefern ohne Treffer (nil, nil); ein Fehler ist deshalb einer der Datenbank und
@@ -167,7 +167,7 @@ func (d *OmniboxDienst) verarbeiteOhneVorsilbe(ctx context.Context, eingabe Omni
 		return d.verarbeiteExemplar(ctx, eingabe, erg)
 	}
 
-	// Altsoftware-Buchetikett: Der Strichcode liefert eine EAN-13, im System steht die
+	// Buchetikett aus der bisherigen Bibliothekssoftware: Der Strichcode liefert eine EAN-13, im System steht die
 	// kurze Mediennummer (siehe dekodiereAltsoftwareEtikett). Erst rückrechnen, dann
 	// erneut nachschlagen — nur ein existierendes Exemplar löst eine Aktion aus,
 	// alles andere fällt unverändert zur Ausweis-/Volltextstufe durch.
@@ -197,8 +197,8 @@ func (d *OmniboxDienst) verarbeiteOhneVorsilbe(ctx context.Context, eingabe Omni
 }
 
 // verarbeiteAusweis lädt den Leser zu einem Ausweis mit Vorsilbe. Die Vorsilbe sagt nur
-// „Ausweis" und nicht die Art des Lesers: Die Übernahme aus Altsoftware gibt auch einem Schüler
-// ohne eindeutige Nummer „L-<Altsoftware-Nummer>". Eine unbekannte Nummer bleibt ein lauter Fehler
+// „Ausweis" und nicht die Art des Lesers: Die Übernahme aus der bisherigen Bibliothekssoftware gibt auch einem Schüler
+// ohne eindeutige Nummer „L-<Nummer aus der bisherigen Bibliothekssoftware>". Eine unbekannte Nummer bleibt ein lauter Fehler
 // und verschwindet nicht in der Suche.
 func (d *OmniboxDienst) verarbeiteAusweis(ctx context.Context, nummer string, erg *OmniboxErgebnis) error {
 	leser, err := d.leserAbfragen.FindeZuBarcode(ctx, nummer)

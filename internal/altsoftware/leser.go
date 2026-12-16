@@ -9,9 +9,9 @@ import (
 	"strings"
 )
 
-// LeserArt sagt, wohin ein Altsoftware-Leser gehört.
+// LeserArt sagt, wohin ein Leser aus der bisherigen Bibliothekssoftware gehört.
 //
-// Altsoftware führt alle Personen in einer Tabelle `Leser` — Schüler, Lehrkräfte,
+// Die bisherige Bibliothekssoftware führt alle Personen in einer Tabelle `Leser` — Schüler, Lehrkräfte,
 // Praktikanten, das Sekretariat und sogar Sammelkonten der Fachbereiche. Diese
 // Anwendung trennt sie: Schüler nach `schueler`, alle anderen ins Kollegium, jeweils mit
 // ihrer Art an der Leserzeile (leser.art, zielArt). Ohne diese Einordnung landete das
@@ -26,11 +26,11 @@ const (
 	// Untergruppe", „IMPORT"), und für eine Lesergruppe, die in Leser_UG fehlt. Mit solchen
 	// Lesern hält der Personenlauf an, bevor er etwas schreibt (OhneZuordnung): Ausgelassen
 	// fehlten ihre Ausleihen, und die Bücher stünden als verfügbar im Regal. Zugeordnet wird
-	// in Altsoftware selbst oder hier in artAusUntergruppe.
+	// in der bisherigen Bibliothekssoftware selbst oder hier in artAusUntergruppe.
 	ArtUnbekannt LeserArt = iota
 	// ArtSchueler umfasst „Schüler" und „Sekundarstufe II": Die Oberstufenklassen
 	// (11T1, 12T3, 13T5) sind eine eigene Untergruppe, aber selbstverständlich Schüler.
-	// Ebenso „Im Ausland": Sie kommen mit der Altsoftware-Klasse („AUS"), die richtige trägt der
+	// Ebenso „Im Ausland": Sie kommen mit der Klasse aus der bisherigen Bibliothekssoftware („AUS"), die richtige trägt der
 	// LUSD-Import nach; das Abgangsjahr ist der Rückfall für eine Klasse ohne Jahrgang
 	// (personenlauf.abgangsjahr).
 	ArtSchueler
@@ -55,7 +55,7 @@ const (
 	ArtFachbereich
 )
 
-// zielArt ist die Art der Leserzeile, in der ein Altsoftware-Leser landet (chk_leser_art); "" für
+// zielArt ist die Art der Leserzeile, in der ein Leser aus der bisherigen Bibliothekssoftware landet (chk_leser_art); "" für
 // einen Leser ohne Zuordnung, den der Lauf nicht schreibt.
 func (a LeserArt) zielArt() string {
 	switch a {
@@ -80,12 +80,12 @@ func (a LeserArt) zielArt() string {
 // lesergruppe ist eine Zeile aus `Leser_UG` — Klassenbezeichnung plus Art.
 type lesergruppe struct {
 	Klasse      string // die Klasse, wie sie an der Schule heißt: "07H1", "12T3" (klasseDerGruppe)
-	Bezeichnung string // Untergruppe, wie Altsoftware sie führt: „Schüler", „05F1", „Fachbereich Erdkunde"
+	Bezeichnung string // Untergruppe, wie die bisherige Bibliothekssoftware sie führt: „Schüler", „05F1", „Fachbereich Erdkunde"
 	Art         LeserArt
 }
 
-// Gruppenzuordnung ordnet eine Altsoftware-Untergruppe einer Art zu, benannt wie in Altsoftware
-// („Undefinierte Untergruppe" → „Schüler"). Sie stellt nach, was die Bücherei sonst in Altsoftware
+// Gruppenzuordnung ordnet eine Untergruppe aus der bisherigen Bibliothekssoftware einer Art zu, benannt wie in der bisherigen Bibliothekssoftware
+// („Undefinierte Untergruppe" → „Schüler"). Sie stellt nach, was die Bücherei sonst in der bisherigen Bibliothekssoftware
 // zuordnen müsste, und gilt vor jeder Regel (artDerGruppe).
 type Gruppenzuordnung map[string]string
 
@@ -107,7 +107,7 @@ func LeseGruppenzuordnung(eintraege []string) (Gruppenzuordnung, error) {
 func (z Gruppenzuordnung) pruefe() error {
 	for gruppe, ziel := range z {
 		if artAusUntergruppe(ziel) == ArtUnbekannt {
-			return fmt.Errorf("zuordnung „%s=%s“: „%s“ ist keine Art; Arten wie in Altsoftware sind Schüler, "+
+			return fmt.Errorf("zuordnung „%s=%s“: „%s“ ist keine Art; Arten wie in der bisherigen Bibliothekssoftware sind Schüler, "+
 				"Sekundarstufe II, Abgegangen, Lehrer, Referendar, Praktikant, Sekretärin, U-plus und Fachbereich",
 				gruppe, ziel, ziel)
 		}
@@ -115,7 +115,7 @@ func (z Gruppenzuordnung) pruefe() error {
 	return nil
 }
 
-// Leser ist eine Person aus dem Altsoftware-Altbestand.
+// Leser ist eine Person aus dem Altbestand der bisherigen Bibliothekssoftware.
 //
 // Zwei Nummern mit verschiedenen Aufgaben:
 //
@@ -133,7 +133,7 @@ type Leser struct {
 	Nachname     string
 	Klasse       string
 	Art          LeserArt
-	Gruppe       string // Altsoftware-Untergruppe (Lesergruppe.Bezeichnung), leer ohne Eintrag in Leser_UG
+	Gruppe       string // Untergruppe aus der bisherigen Bibliothekssoftware (Lesergruppe.Bezeichnung), leer ohne Eintrag in Leser_UG
 	GruppeNr     string // Leser.Lesergruppe — der Schlüssel in Leser_UG
 	Geburtsdatum string // Rohform wie exportiert
 	EMail        string
@@ -143,10 +143,10 @@ type Leser struct {
 	Telefon      string // Festnetz und Mobil (telefonAus)
 	Bemerkung    string // Bemerkung und Info-Felder in einem Text (bemerkungAus)
 	Kuerzel      string // Kürzel der Lehrkraft (kuerzelAus)
-	Sperrgrund   string // leer, wenn Altsoftware den Leser nicht sperrt (sperrgrundAus)
+	Sperrgrund   string // leer, wenn die bisherige Bibliothekssoftware den Leser nicht sperrt (sperrgrundAus)
 }
 
-// telefonAus ist die Nummer des Anschlusses, dahinter die mobile, wo Altsoftware beide führt.
+// telefonAus ist die Nummer des Anschlusses, dahinter die mobile, wo die bisherige Bibliothekssoftware beide führt.
 func telefonAus(z map[string]string) string {
 	nummern := gefuellt(z, "Telefon", "Mobiltelefon")
 	return strings.Join(slices.Compact(nummern), "; ")
@@ -158,7 +158,7 @@ func bemerkungAus(z map[string]string) string {
 }
 
 // gefuellt sind die Werte der Spalten, die etwas tragen, mit einem Leerzeichen zwischen den Wörtern.
-// Eine 0 ist in diesen Spalten Altsoftwares leerer Wert.
+// Eine 0 ist in diesen Spalten der leere Wert der bisherigen Bibliothekssoftware.
 func gefuellt(z map[string]string, spalten ...string) []string {
 	var werte []string
 	for _, spalte := range spalten {
@@ -173,7 +173,7 @@ func gefuellt(z map[string]string, spalten ...string) []string {
 // Feld und trägt einen Punkt.
 var kuerzelForm = regexp.MustCompile(`^[A-Za-zÄÖÜäöüß]{2,4}$`)
 
-// kuerzelAus ist das Kürzel einer Lehrkraft. Altsoftware hat dafür kein Feld; die Schule führt es im
+// kuerzelAus ist das Kürzel einer Lehrkraft. Die bisherige Bibliothekssoftware hat dafür kein Feld; die Schule führt es im
 // Titel des Lesers, bei einzelnen nur im zweiten Titel. Wo beide gefüllt sind und sich
 // unterscheiden, gehört der erste zur Person: Der zweite blieb bei einem Wechsel stehen.
 func kuerzelAus(z map[string]string) string {
@@ -189,14 +189,14 @@ func kuerzelAus(z map[string]string) string {
 }
 
 // sperrgrundAus ist der Grund der Sperre, wie das Programm ihn an der Akte zeigt; leer, wenn
-// Altsoftware den Leser nicht sperrt. Gesperrt ist, wer ein Sperrdatum trägt: Das Häkchen „Leser
+// die bisherige Bibliothekssoftware den Leser nicht sperrt. Gesperrt ist, wer ein Sperrdatum trägt: Das Häkchen „Leser
 // sperren" setzt es samt Benutzer (GesperrtAm, GesperrtVon). Eine Begründung allein sperrt nicht:
-// Altsoftwares Kennzeichen der Sperre (Flags, vierte Stelle) steht nur an Lesern mit Datum.
+// Das Sperrkennzeichen der bisherigen Bibliothekssoftware (Flags, vierte Stelle) steht nur an Lesern mit Datum.
 func sperrgrundAus(gesperrtAm, begruendung string) string {
 	if strings.TrimSpace(gesperrtAm) == "" {
 		return ""
 	}
-	grund := "In Altsoftware gesperrt"
+	grund := "In der bisherigen Bibliothekssoftware gesperrt"
 	if am, ok := datumAus(gesperrtAm); ok {
 		grund += " am " + am.Format("02.01.2006")
 	}
@@ -210,7 +210,7 @@ func sperrgrundAus(gesperrtAm, begruendung string) string {
 //
 // Bewusst über die Bezeichnung und nicht über die Nummer: Die Nummern sind
 // installationsspezifisch vergeben (Fachbereiche liegen zwischen den Klassen), die
-// Bezeichnungen sind sprechend und über Altsoftware-Installationen hinweg stabil.
+// Bezeichnungen sind sprechend und über Installationen aus der bisherigen Bibliothekssoftware hinweg stabil.
 func artAusUntergruppe(bezeichnung string) LeserArt {
 	b := strings.TrimSpace(bezeichnung)
 	switch b {
@@ -236,12 +236,12 @@ func artAusUntergruppe(bezeichnung string) LeserArt {
 	return ArtUnbekannt
 }
 
-// artAusObergruppe ordnet die Obergruppe einer Art zu. Seit Altsoftware die Klasse in der Untergruppe
+// artAusObergruppe ordnet die Obergruppe einer Art zu. Seit der bisherigen Bibliothekssoftware die Klasse in der Untergruppe
 // führt („05F1"), steht die Art nur noch hier („Gymnasialzweig", „Lehrer"); die Bezeichnungen
 // sind dieselben wie in älteren Ständen, nur „Hauptschulzweig" heißt heute „Hauptschule".
 func artAusObergruppe(bezeichnung string) LeserArt {
 	b := strings.TrimSpace(bezeichnung)
-	// Grundschüler über den Anfang, weil Altsoftware dahinter noch etwas führen kann.
+	// Grundschüler über den Anfang, weil die bisherige Bibliothekssoftware dahinter noch etwas führen kann.
 	if strings.HasPrefix(b, "Grundschüler") {
 		return ArtSchueler
 	}
@@ -277,7 +277,7 @@ var (
 
 // istKlassenname erkennt eine Klasse am Namen der Untergruppe: Jahrgang und Zweig („05G6",
 // „13T8"), die Einführungsphase („ET8") und eine Inklusionsklasse („IKL1", „A/IKL1"). So kommt
-// eine Klasse an, deren Obergruppe in Altsoftware leer blieb („Undefinierte Obergruppe").
+// eine Klasse an, deren Obergruppe in der bisherigen Bibliothekssoftware leer blieb („Undefinierte Obergruppe").
 func istKlassenname(untergruppe string) bool {
 	u := strings.TrimSpace(untergruppe)
 	return jahrgangMitZweig.MatchString(u) || einfuehrungsphase.MatchString(u) || inklusionsklasse.MatchString(u)

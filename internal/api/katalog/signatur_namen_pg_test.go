@@ -25,7 +25,7 @@ func TestSignaturNamen_Tueren(t *testing.T) {
 	}
 	t.Cleanup(func() { pgtest.RaeumeAuf(t, pool, `TRUNCATE signatur_namen`) })
 	testdaten.LegeExemplarMitSignaturAn(t, pool, "Eng / Abc", "SIGN-1")
-	// Aus Altsoftware kommen auch Kürzel, die sich hier nicht mehr anlegen ließen.
+	// Aus der bisherigen Bibliothekssoftware kommen auch Kürzel, die sich hier nicht mehr anlegen ließen.
 	langesKuerzel := strings.Repeat("L", 60)
 	testdaten.LegeExemplarMitSignaturAn(t, pool, langesKuerzel, "SIGN-2")
 	tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
@@ -47,7 +47,7 @@ func TestSignaturNamen_Tueren(t *testing.T) {
 		{"mit der zweiten Zeile des Etiketts", anlegen, "Neu / Rah", "Neu", http.StatusBadRequest, "Das Kürzel darf keinen Schrägstrich"},
 		{"Schrägstrich im Kürzel", anlegen, "Film/Dok", "Dokumentarfilm", http.StatusCreated, ""},
 		{"benennen, was an Büchern steht", benennen, "Eng", "Englisch", http.StatusOK, ""},
-		{"benennen, was lang aus Altsoftware kam", benennen, langesKuerzel, "Lang aus Altsoftware", http.StatusOK, ""},
+		{"benennen, was lang aus der bisherigen Bibliothekssoftware kam", benennen, langesKuerzel, "Lang aus der bisherigen Bibliothekssoftware", http.StatusOK, ""},
 		{"benennen, was es nicht gibt", benennen, "Xyz", "Nichts", http.StatusNotFound, "Diese Signatur gibt es nicht mehr"},
 		{"benennen ohne Namen", benennen, "Eng", "", http.StatusBadRequest, "Bitte einen Namen eintragen"},
 	} {
@@ -94,7 +94,7 @@ func TestSignaturNamen_Tueren(t *testing.T) {
 	for _, g := range gruppen {
 		namen[g.Signatur] = g.Name
 	}
-	if len(namen) != 4 || namen[langesKuerzel] != "Lang aus Altsoftware" || namen["Klima"] != "Klima und Umwelt" || namen["Eng"] != "Englisch" {
+	if len(namen) != 4 || namen[langesKuerzel] != "Lang aus der bisherigen Bibliothekssoftware" || namen["Klima"] != "Klima und Umwelt" || namen["Eng"] != "Englisch" {
 		t.Errorf("Liste: %v", namen)
 	}
 }

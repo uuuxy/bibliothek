@@ -10,14 +10,14 @@ type KatalogTitel struct {
 	ISBN  string `json:"isbn" db:"isbn"`
 	Titel string `json:"title" db:"title"`
 	Autor string `json:"author" db:"author"`
-	// Signatur steht physisch auf dem Buchrücken-Etikett (Altsoftware-Systematik,
+	// Signatur steht physisch auf dem Buchrücken-Etikett (Systematik aus der bisherigen Bibliothekssoftware,
 	// z. B. "Bio 5" oder "Row") — Importe dürfen befüllte Werte nie leeren.
 	Signatur string `json:"signatur" db:"signatur"`
 	CoverURL string `json:"coverUrl" db:"cover_url"`
 	Fach     string `json:"subject" db:"subject"`
 	Zweig    string `json:"track" db:"track"`
 	// IstLernmittel: Schulbuch der Lernmittelfreiheit. Die Maske schaltet es; Importe lesen es aus
-	// der Kennung von Altsoftware.
+	// der Kennung von der bisherigen Bibliothekssoftware.
 	IstLernmittel   bool    `json:"istLernmittel" db:"ist_lernmittel"`
 	Bestand         int     `json:"stock" db:"stock"`
 	Verfuegbar      int     `json:"verfuegbar"`

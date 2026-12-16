@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Migration 188: Telefon und Bemerkung am Leser
 -- =============================================================================
--- Beide führt Altsoftware am Leser, und beide stehen in der Akte. Das Telefon ist eine Kontaktangabe wie
+-- Beide führt die bisherige Bibliothekssoftware am Leser, und beide stehen in der Akte. Das Telefon ist eine Kontaktangabe wie
 -- Anschrift und Eltern-E-Mail und gehört wie sie zum Schüler (chk_leser_anschrift_nur_schueler,
 -- Migration 181); die Bemerkung gibt es an jedem Leser. Mit der Anonymisierung fallen beide
 -- (repository.sqlAnonymisierung).

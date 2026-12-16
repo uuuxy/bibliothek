@@ -26,7 +26,7 @@ import (
 // Administrator legt danach niemand mehr im Programm an.
 //
 // Gegenproben: Ohne Zugang genügt delete_students weiter (Praktikum, Schüler, das Konto einer aus
-// Altsoftware übernommenen Lehrkraft unter der Ersatzadresse), und ein Administrator löscht weiter
+// der bisherigen Bibliothekssoftware übernommenen Lehrkraft unter der Ersatzadresse), und ein Administrator löscht weiter
 // alles in einem Schritt. Die Akte sagt der Oberfläche, ob ein Zugang da ist (hat_zugang).
 func TestLeserLoeschen_ZugangVerlangtKontenrecht(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -223,9 +223,9 @@ func TestLeserLoeschen_ZugangVerlangtKontenrecht(t *testing.T) {
 
 	t.Run("ohne Zugang genügt das Recht der Route", func(t *testing.T) {
 		for name, leserID := range map[string]string{
-			"Praktikum": testdaten.LegeLeserAn(t, pool, "", "Pia", "Praktikum", "praktikum"),
-			"Schüler":   testdaten.LegeSchuelerAn(t, pool, "S-LOESCH-ZUGANG", "Sami", "07A"),
-			"Altsoftware":   leserMitKonto(t, "altsoftware-4711@altsoftware.invalid", "kollegium", true),
+			"Praktikum":   testdaten.LegeLeserAn(t, pool, "", "Pia", "Praktikum", "praktikum"),
+			"Schüler":     testdaten.LegeSchuelerAn(t, pool, "S-LOESCH-ZUGANG", "Sami", "07A"),
+			"Altsoftware": leserMitKonto(t, "altsoftware-4711@altsoftware.invalid", "kollegium", true),
 		} {
 			if hatZugang(t, leserID) {
 				t.Errorf("%s: hat_zugang = true, erwartet false", name)

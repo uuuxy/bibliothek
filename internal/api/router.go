@@ -59,7 +59,7 @@ type Server struct {
 	umleitungAufHTTPS bool
 	// vertrauteProxys sind die Netze der Proxys, deren X-Forwarded-For gilt; Loopback gilt immer.
 	vertrauteProxys []string
-	// uebernahme spielt ein Paket aus Altsoftware ein; sein Stand gilt für alle Anfragen.
+	// uebernahme spielt ein Paket aus der bisherigen Bibliothekssoftware ein; sein Stand gilt für alle Anfragen.
 	uebernahme *service.UebernahmeDienst
 	// fehlerstand zählt die Zeilen der Stufe ERROR im Log; die Selbstprüfung zeigt ihn.
 	fehlerstand *logger.Fehlerstand
@@ -253,7 +253,7 @@ func (s *Server) registriereAnmeldeRouten(mux *http.ServeMux) {
 }
 
 func (s *Server) registriereImportRouten(mux *http.ServeMux) {
-	// Die Übernahme aus Altsoftware bringt auch Leser, Fotos und Ausleihen mit: ein eigenes Recht, kein
+	// Die Übernahme aus der bisherigen Bibliothekssoftware bringt auch Leser, Fotos und Ausleihen mit: ein eigenes Recht, kein
 	// Teil der Technik-Einstellungen und keiner des Listenimports.
 	mux.Handle("POST /api/import/altsoftware-paket", s.verlangeRecht("import_altsoftware")(s.system().AltsoftwarePaketEinspielen(s.uebernahme)))
 	mux.Handle("GET /api/import/altsoftware-paket", s.verlangeRecht("import_altsoftware")(s.system().AltsoftwarePaketStand(s.uebernahme)))
@@ -280,7 +280,7 @@ func (s *Server) registriereOberflaechenRouten(mux *http.ServeMux) string {
 
 // baueKette legt die Schichten um mux; stand ist der Stand der Oberfläche, leer ohne gebaute.
 func (s *Server) baueKette(mux http.Handler, stand string) http.Handler {
-	// 100 MB gelten jeder Anfrage und sind für die Dateien der Importe da (Altsoftware, Bestand,
+	// 100 MB gelten jeder Anfrage und sind für die Dateien der Importe da (Die bisherige Bibliothekssoftware, Bestand,
 	// Excel-Katalog); enger bräche ein Import mitten im Lauf mit einer Meldung, die nicht nach
 	// "Datei zu groß" klingt. rumpfGrenzeMiddleware puffert nichts. Ein JSON-Rumpf wird beim
 	// Lesen gepuffert und ist deshalb an der Tür enger begrenzt (maxRumpfJSON in internal/api/tuer); vorab liest

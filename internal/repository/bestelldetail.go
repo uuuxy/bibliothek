@@ -96,7 +96,7 @@ type BestellungDetail struct {
 // Bestellhistorie trägt je Position nur Titel, ISBN, Menge und Preis; hier kommen Autor,
 // Verlag, Cover und die angelegten Exemplare mit ihren Barcodes dazu, an denen sich eine
 // Lieferung wiedererkennen lässt. Jedes beim Bestellen angelegte Exemplar trägt seine
-// bestellung_id; am Altbestand aus Altsoftware ist die Spalte leer.
+// bestellung_id; am Altbestand aus der bisherigen Bibliothekssoftware ist die Spalte leer.
 type BestelldetailAbfragen struct {
 	db db.Pool
 }

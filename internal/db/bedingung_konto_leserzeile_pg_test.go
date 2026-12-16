@@ -11,7 +11,7 @@ import (
 // sie fände die Theke nicht: Ein Admin ohne Art eines Lesers wäre für die Theke keine Person.
 //
 // Die Zusage hängt an einem Trigger und nicht an den Schreibwegen: Konten entstehen an fünf
-// Stellen (Benutzerverwaltung, Selbstanmeldung, Altsoftware-Übernahme, der erste Admin beim Start,
+// Stellen (Benutzerverwaltung, Selbstanmeldung, Übernahme aus der bisherigen Bibliothekssoftware, der erste Admin beim Start,
 // Testaufbauten). Jede einzeln zu erinnern hieße, dass die sechste es vergisst; deshalb prüft der
 // Test mit rohem SQL, am selben Weg, den ein neuer Schreibpfad nähme.
 func TestKontoBekommtImmerEineLeserzeile(t *testing.T) {

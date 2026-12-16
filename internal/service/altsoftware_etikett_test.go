@@ -2,7 +2,7 @@ package service
 
 import "testing"
 
-// Aufbau und Prüfziffer des Altsoftware-Etiketts; die Nummern sind erfunden.
+// Aufbau und Prüfziffer des Etiketts aus der bisherigen Bibliothekssoftware; die Nummern sind erfunden.
 func TestDekodiereAltsoftwareEtikett(t *testing.T) {
 	faelle := []struct {
 		scan   string

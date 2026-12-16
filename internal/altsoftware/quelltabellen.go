@@ -5,10 +5,10 @@ import (
 	"strings"
 )
 
-// Quelltabelle ist eine Tabelle aus Altsoftware, die mit ins Paket kommt.
+// Quelltabelle ist eine Tabelle aus der bisherigen Bibliothekssoftware, die mit ins Paket kommt.
 type Quelltabelle struct {
 	Name string
-	// Freiwillig heißt: Ohne die Tabelle läuft die Übernahme mit dem, was Altsoftware sonst führt.
+	// Freiwillig heißt: Ohne die Tabelle läuft die Übernahme mit dem, was die bisherige Bibliothekssoftware sonst führt.
 	Freiwillig bool
 	// Leser ist die Spalte, die auf Leser.Buchungsnummer zeigt. Die Zeile einer übernommenen Person
 	// kommt in deren Altdaten, jede andere ohne diese Spalte zu den übrigen (altdaten.go).
@@ -27,9 +27,9 @@ type Quelltabelle struct {
 // Datei ist der Name der CSV, unter dem die Übernahme die Tabelle liest.
 func (t Quelltabelle) Datei() string { return strings.ToLower(t.Name) + ".csv" }
 
-// Quelltabellen nennt die Tabellen, die eine Ausgabe aus Altsoftware enthalten muss oder kann;
+// Quelltabellen nennt die Tabellen, die eine Ausgabe aus der bisherigen Bibliothekssoftware enthalten muss oder kann;
 // altsoftware-paket legt genau sie ins Paket. Die Sichten (sichten) fehlen: Ihre Zeilen stehen in den
-// Tabellen, aus denen Altsoftware sie bildet.
+// Tabellen, aus denen die bisherige Bibliothekssoftware sie bildet.
 func Quelltabellen() []Quelltabelle {
 	return []Quelltabelle{
 		{Name: "Titel"}, {Name: "Exemplar", Ohne: []string{"LetztLeser", "Rückgabehinweis", "AusleihText", "Bemerkung"}}, {Name: "Verlag"}, {Name: "Medienart"},
@@ -68,7 +68,7 @@ func Quelltabellen() []Quelltabelle {
 	}
 }
 
-// sichten nennt die Tabellen der Mappe, die Altsoftware aus anderen bildet: Was in ihnen steht, kommt mit den
+// sichten nennt die Tabellen der Mappe, die die bisherige Bibliothekssoftware aus anderen bildet: Was in ihnen steht, kommt mit den
 // Tabellen dahinter.
 var sichten = []string{
 	"AbfrLeserSuche", "AbgangTest", "Beleg1", "BelegDaten", "ErgaenzungsblaetterTitelExemplarAnzahl",
@@ -93,13 +93,13 @@ func OhnePlatz(tabellen []string) []string {
 	return ohne
 }
 
-// GeheimeSpalten verlassen Altsoftware nicht: Kennwörter und Schlüssel. altsoftware-paket lässt sie schon
+// GeheimeSpalten verlassen die bisherige Bibliothekssoftware nicht: Kennwörter und Schlüssel. altsoftware-paket lässt sie schon
 // beim Lesen der Mappe weg.
 func GeheimeSpalten() []string {
 	return []string{"Kennwort", "Passwort", "WorkstationKey", "DirekterwerbUsername", "DirekterwerbPassword",
 		"Loginname", "Loginpass", "BVOEPasswort", "SignaturZertifikat", "AES256Schluessel", "AES256Pruefwert"}
 }
 
-// bedienspalten nennen, wer in Altsoftware gearbeitet hat. Das Programm tilgt die Bearbeiter seiner
-// eigenen Vorgänge nach einer Frist; die aus Altsoftware sind älter.
+// bedienspalten nennen, wer in der bisherigen Bibliothekssoftware gearbeitet hat. Das Programm tilgt die Bearbeiter seiner
+// eigenen Vorgänge nach einer Frist; die aus der bisherigen Bibliothekssoftware sind älter.
 var bedienspalten = []string{"Zugriff_von", "Benutzer", "WinBenutzer", "GesperrtVon"}

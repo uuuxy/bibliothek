@@ -58,7 +58,7 @@ func TestScanVerbuchen_AltesLMFEtikett(t *testing.T) {
 	}
 }
 
-// Die Inventur liest dieselben alten Aufdrucke wie die Theke: das Etikett von Altsoftware (im
+// Die Inventur liest dieselben alten Aufdrucke wie die Theke: das Etikett von der bisherigen Bibliothekssoftware (im
 // Strichcode eine EAN-13, im Bestand die kurze Mediennummer) und ein Code-39-Etikett, dessen
 // Prüfzeichen der Scanner mitliefert. Fände sie die Bücher nicht, buchte der Abschluss sie als
 // Verlust.
@@ -88,8 +88,8 @@ func TestScanVerbuchen_AlteAufdruckeWieAnDerTheke(t *testing.T) {
 	for _, fall := range []struct {
 		name, nummer, scan string
 	}{
-		// Altsoftware-Etikett: Aufdruck 76887, Scan 7688700012351.
-		{"Etikett von Altsoftware", "76887", "7688700012351"},
+		// Etikett aus der bisherigen Bibliothekssoftware: Aufdruck 76887, Scan 7688700012351.
+		{"Etikett von der bisherigen Bibliothekssoftware", "76887", "7688700012351"},
 		{"Code 39 mit Prüfzeichen", code39Nummer, code39Nummer + string(pruefzeichen)},
 	} {
 		t.Run(fall.name, func(t *testing.T) {

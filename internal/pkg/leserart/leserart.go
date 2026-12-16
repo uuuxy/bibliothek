@@ -19,7 +19,7 @@ import "strings"
 const Schueler = "schueler"
 
 // arten nennt jede Art mit ihrem Wort, in der Reihenfolge der Auswahl „Art des Lesers".
-// Praktikum, Sekretariat, U-plus und Fachbereich sind die Sonderkonten aus Altsoftware.
+// Praktikum, Sekretariat, U-plus und Fachbereich sind die Sonderkonten aus der bisherigen Bibliothekssoftware.
 var arten = []struct{ art, wort string }{
 	{Schueler, "Schüler"},
 	{"lehrkraft", "Lehrkraft"},
@@ -57,7 +57,7 @@ func IstKollegium(art string) bool { return art != "" && art != Schueler }
 // Praktikum und Fachbereich nicht: Ein Fachbereich ist keine Person, sondern ein Sammelkonto,
 // das die Kollegen des Fachs benutzen; ein Praktikant leiht aus, braucht aber keinen Zugang.
 // Für sie legt das Programm kein Konto an, weder beim Anlegen noch beim Nachtragen in der
-// Akte, noch in der Altsoftware-Übernahme. Ein Konto, das schon besteht (etwa nach dem
+// Akte, noch in der Übernahme aus der bisherigen Bibliothekssoftware. Ein Konto, das schon besteht (etwa nach dem
 // Zusammenführen mit einer Selbstanmeldung), bleibt stehen; über den Zugang entscheidet dann
 // die Benutzerverwaltung. Ein Schüler hat nie ein Konto.
 func HatKonto(art string) bool {

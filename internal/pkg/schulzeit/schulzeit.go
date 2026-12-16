@@ -104,7 +104,7 @@ func VorigesHalbjahr(t time.Time) (von, bis time.Time) {
 // SchuljahrBeginn liefert den 1. August des Schuljahres, in dem t liegt (Hessen: 1. August bis
 // 31. Juli), am Kalendertag der Schule, gleich in welcher Zone t ankommt. Es ist die eine Grenze
 // des Schuljahres für LMF-Plan, Stichtage, Bescheid, Statistik, Ausweis, Abgangsjahr und den
-// Import aus Altsoftware; eine zweite Auslegung verschöbe Fristen und Ausweise um ein Jahr.
+// Import aus der bisherigen Bibliothekssoftware; eine zweite Auslegung verschöbe Fristen und Ausweise um ein Jahr.
 func SchuljahrBeginn(t time.Time) time.Time {
 	d := t.In(Zone())
 	jahr := d.Year()

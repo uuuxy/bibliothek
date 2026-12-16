@@ -89,7 +89,7 @@ _Ausleihe (Theke)_.
   über der Liste stehen die Suchwörter (§13). Stehen Exemplare unter einer eigenen Signatur, steht das
   Buch auch dort, mit diesen Exemplaren.
 - **Buchakte:** Beim Kollegium steht statt der Klasse die Art („Lehrkraft“, „Fachbereich“). Beim
-  Eigentum steht, woher die Angabe kommt (Altsoftware, von Hand, Bestellung oder Vorgabe aus dem Titel).
+  Eigentum steht, woher die Angabe kommt (bisherige Bibliothekssoftware, von Hand, Bestellung oder Vorgabe aus dem Titel).
   Ein neues Exemplar erbt den Standort, wenn alle Exemplare des Titels denselben tragen; an der
   Ausleihe ändert der Standort nichts: Ein Titel ist Bibliothek oder Lernmittel, mit allen
   Exemplaren. Eine eigene Signatur (_Signatur ändern_) trägt ein Exemplar auf dem Etikett und in jeder
@@ -130,7 +130,7 @@ _Ausleihe (Theke)_.
   Etiketten_. Das große Lernmittel-Etikett trägt eine Ausleihtabelle.
 - Für viele Bücher auf einmal wählt man im ersten Schritt _Ganzes Fach_ (alle Bücher des Fachs, in
   der Reihenfolge im Regal) oder einen _Nummernbereich_ (alle von der ersten bis zur letzten
-  Nummer, etwa B-00100 bis B-00250 oder die Mediennummern aus Altsoftware). Die Nummern lassen sich
+  Nummer, etwa B-00100 bis B-00250 oder die Mediennummern aus der bisherigen Bibliothekssoftware). Die Nummern lassen sich
   tippen oder vom ersten und letzten Buch scannen. Ausgesonderte und noch bestellte Bücher fehlen;
   mehr als 5000 auf einmal gehen nicht.
 - Die _Startposition_ rückt nach jedem Druck auf das nächste freie Feld des Bogens, auch nach
@@ -255,7 +255,7 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   Auflagen stehen einmal da, mit der neuesten Auflage für den Warenkorb und der Aufschlüsselung
   darunter. Was _N hinzufügen_ in die Bestellung legt, trägt dort die Marke _Bestellbedarf N_. _Neue
   Auflage bestellen_ führt die neue Auflage als Lernmittel. Das Kästchen _Mehrjahresband_ kommt nicht
-  aus Altsoftware; bis es gesetzt ist, fehlt ein solcher Band in der Rechnung der Jahre vor seiner Frist.
+  aus der bisherigen Bibliothekssoftware; bis es gesetzt ist, fehlt ein solcher Band in der Rechnung der Jahre vor seiner Frist.
 - **Schlagworte bei der Bestellung:** _Vorschläge aus der DNB_ sind Wörter, die es in der Liste schon
   gibt, _Neue Schlagworte aus der DNB_ kommen aus der Normdatei. Bei einem Titel aus dem eigenen
   Bestand ohne Schlagworte kommen die Vorschläge von selbst.
@@ -320,7 +320,7 @@ Im Alltag braucht man die drei Listen kaum: Eine neue Signatur entsteht im Feld 
 Bestellung, ein Schlagwort beim Eintragen. (§13)
 
 - **Signaturen:** Trägt ein Buch eine zweiteilige Aufschrift („LMF Deu 7 / Bie“), gehört es zum Teil
-  vor dem Schrägstrich. Die Namen kommen aus Altsoftware mit.
+  vor dem Schrägstrich. Die Namen kommen aus der bisherigen Bibliothekssoftware mit.
 - **Fächer:** Inventur und Statistik filtern danach.
 - **Schlagworte:** Die Suche zeigt höchstens 200 Treffer und nennt, wie viele es sind.
 
@@ -355,7 +355,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Bestellwesen, Schadensersatz, Sommerferien), _Ausweis-Design bearbeiten_, _Klassenleitungen
   eintragen_, _Technik einstellen_ (Datenschutz & Sitzung, Erreichbarkeit & Alarme, Postausgang,
   Adressen aus dem Webmail, Sicherung), _Mail-Vorlagen bearbeiten_, _Systemzustand ansehen_
-  (Betriebsbereitschaft, Fehler im Log) und _Daten aus Altsoftware übernehmen_. Ab Werk hat sie nur der
+  (Betriebsbereitschaft, Fehler im Log) und _Daten aus der bisherigen Bibliothekssoftware übernehmen_. Ab Werk hat sie nur der
   Admin; wer dem Sekretariat die Klassenleitungen gibt, gibt ihm damit weder Mailserver noch
   Löschfristen.
 - **Sperren, Hinweise und Schäden:** _Ausleihsperre setzen und aufheben_ (in der Akte und im Fenster
@@ -398,7 +398,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Formular von „Problem melden“ das Gesuchte schon eingetragen.
 - **Schulbücher:** Gezählt wird nur, was als Lernmittel geführt ist; zusammengefasste Auflagen sind eine
   Zeile. Den **Schulzweig** pflegt die Bibliothek am Buch: Leer heißt „gilt für alle Zweige“, solche
-  Bücher erscheinen unter jedem Zweig-Filter; Altsoftware hat ihn nicht mitgeliefert. Der Kopf des PDF
+  Bücher erscheinen unter jedem Zweig-Filter; die bisherige Bibliothekssoftware hat ihn nicht mitgeliefert. Der Kopf des PDF
   nennt den Ausschnitt. Ein Coverbild von außerhalb erscheint im PDF nicht, gedruckt wird nur, was
   auf dem Server liegt.
 

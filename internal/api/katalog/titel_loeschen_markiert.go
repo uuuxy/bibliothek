@@ -13,7 +13,7 @@ import (
 
 // maxTitelJeLoeschen begrenzt, wie viele Titel ein Auftrag löscht. Die Vorschau trägt die
 // Kennungen in der Adresse, und für beide Türen gilt dieselbe Grenze; an einem Aufräumtag gingen
-// in Altsoftware höchstens 20 Titel auf einmal.
+// in der bisherigen Bibliothekssoftware höchstens 20 Titel auf einmal.
 const maxTitelJeLoeschen = 200
 
 // MarkierteTitelLoeschen ist die Tür DELETE /api/books, der einzige Weg, Titel mit ihren Exemplaren

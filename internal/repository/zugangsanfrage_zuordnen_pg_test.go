@@ -150,9 +150,9 @@ func TestZugangsanfrageZuordnen(t *testing.T) {
 	})
 }
 
-// Der zweite Fall des Knopfes: Die Person wurde aus Altsoftware übernommen. Ihr Eintrag hat
+// Der zweite Fall des Knopfes: Die Person wurde aus der bisherigen Bibliothekssoftware übernommen. Ihr Eintrag hat
 // dort bereits ein Konto — mit einer Ersatzadresse unter der Platzhalter-Domäne, weil die
-// Übernahme für jedes Konto eine Adresse braucht und die Altsoftware-Leserdatei keine führt.
+// Übernahme für jedes Konto eine Adresse braucht und die Leserdatei aus der bisherigen Bibliothekssoftware keine führt.
 //
 // Ein Abbruch des Zusammenführens („beide Datensätze haben ein
 // eigenes Zugangskonto") wäre an dieser Stelle falsch: Über eine Adresse

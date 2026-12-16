@@ -9,7 +9,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-// Was Altsoftware am Titel führt und wofür das Programm kein Feld hat, kommt in die Angaben zur Herkunft.
+// Was die bisherige Bibliothekssoftware am Titel führt und wofür das Programm kein Feld hat, kommt in die Angaben zur Herkunft.
 func TestTitelangabenAus(t *testing.T) {
 	got := titelangabenAus(map[string]string{
 		"Annotation": "Erster Absatz.\nZweiter Absatz.", "Umfang": " 96 S. ", "Altersbeschraenkung": "0",
@@ -69,7 +69,7 @@ func TestVerteileTitelhinweise(t *testing.T) {
 	}
 }
 
-// Die Angaben stehen am Titel in der Datenbank, neben der Kennung aus Altsoftware.
+// Die Angaben stehen am Titel in der Datenbank, neben der Kennung aus der bisherigen Bibliothekssoftware.
 func TestTitelangabenKommenAn(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -90,7 +90,7 @@ func TestTitelangabenKommenAn(t *testing.T) {
 	}
 }
 
-// Telefon, Bemerkung und Kürzel, wie Altsoftware sie am Leser führt.
+// Telefon, Bemerkung und Kürzel, wie die bisherige Bibliothekssoftware sie am Leser führt.
 func TestLeserfelderAus(t *testing.T) {
 	z := map[string]string{"Telefon": " 06000 / 1234 ", "Mobiltelefon": "0170 999", "Bemerkung": "Laptop\r\nausgeliehen",
 		"Info": "", "Info2": "0", "Info3": "Erreichbar ab 14 Uhr", "Titel": "MUS", "Titel2": "ALT"}

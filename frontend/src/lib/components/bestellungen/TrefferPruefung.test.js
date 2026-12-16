@@ -103,9 +103,9 @@ describe('TrefferPruefung: die Frage „Lernmittel?"', () => {
 	});
 });
 
-// Die Signatur der Schülerbücherei ist die Regaladresse aus Altsoftware („Sk", „JF", „MANGA").
+// Die Signatur der Schülerbücherei ist die Regaladresse aus der bisherigen Bibliothekssoftware („Sk", „JF", „MANGA").
 // Bis zum 22.09.2026 schlug das Fenster „BIB {Kategorie}" aus der DNB-Gattung vor — ein
-// Wort, das in keinem Regal der Schule vorkommt; damit entstand neben Altsoftwares Vokabular
+// Wort, das in keinem Regal der Schule vorkommt; damit entstand neben dem Vokabular der bisherigen Bibliothekssoftware
 // ein zweites. Jetzt bietet das Feld die Adressen AUS DEM BESTAND an und erfindet keine.
 describe('TrefferPruefung: die Signatur kommt aus dem Bestand', () => {
 	beforeEach(() => vi.clearAllMocks());
@@ -148,7 +148,7 @@ describe('TrefferPruefung: die Signatur kommt aus dem Bestand', () => {
 		expect(feld.value).toBe('Kri / Wet');
 	});
 
-	// Wie in Altsoftware: Zur gewählten Regaladresse kommt das Kürzel aus dem Nachnamen, und das
+	// Wie in der bisherigen Bibliothekssoftware: Zur gewählten Regaladresse kommt das Kürzel aus dem Nachnamen, und das
 	// Feld bleibt schon beim Bestellen änderbar.
 	it('hängt an die gewählte Regaladresse das Kürzel des Verfassers und lässt es ändern', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(

@@ -18,10 +18,10 @@
  *    Checkliste, die es ohne Netz nicht gibt. Deshalb eine eigene Art mit eigener Meldung
  *    statt eines stillen „unklar".
  *  - Alles andere ist eine nackte Nummer, und die entscheidet die Barcode-Liste. Erst
- *    roh nachschlagen, dann über die Altsoftware-Rückrechnung: Altsoftware druckt die
+ *    roh nachschlagen, dann über die Rückrechnung aus der bisherigen Bibliothekssoftware: die bisherige Bibliothekssoftware druckt die
  *    Mediennummer im Klartext und codiert im Strichcode eine EAN-13 (altsoftwareEtikett.js).
  *    Steht sie drauf, ist es ein Buch.
- *  - Ein Schülerausweis aus Altsoftware liefert die Nummer des Kartenherstellers, ein „B" und elf
+ *  - Ein Schülerausweis aus der bisherigen Bibliothekssoftware liefert die Nummer des Kartenherstellers, ein „B" und elf
  *    Ziffern (etwa `B12345678901`). Steht sie nicht als Buch in der Liste, ist sie ein
  *    Ausweis: Kein Buchetikett hat diese Form, und die Datenbank lässt keine Nummer zu, die
  *    zugleich Buch und Ausweis ist. Alles Übrige ist „unklar".
@@ -84,7 +84,7 @@ export const AUSWEIS_VORSILBEN = ['A-', 'S-', 'L-'];
 /** Vorsilben, die ein Buch auch ohne Barcode-Liste eindeutig machen. */
 export const BUCH_VORSILBEN = ['B-', 'LMF-'];
 
-/** Die Form eines Schülerausweises aus Altsoftware: „B" und elf Ziffern, die Nummer des Kartenherstellers. */
+/** Die Form eines Schülerausweises aus der bisherigen Bibliothekssoftware: „B" und elf Ziffern, die Nummer des Kartenherstellers. */
 const ALTER_AUSWEIS = /^B\d{11}$/;
 
 /**
@@ -117,7 +117,7 @@ export function ordneScanEin(roh, istBuch) {
 	if (!/\d/.test(scan) || /\s/.test(scan)) return { art: 'suche', nummer: scan };
 
 	// Ohne Vorsilbe entscheidet die Liste. Roh zuerst: Der Altbestand traegt seine
-	// Altsoftware-Mediennummer nackt als Exemplar-Barcode.
+	// Mediennummer aus der bisherigen Bibliothekssoftware nackt als Exemplar-Barcode.
 	if (istBuch(scan)) return { art: 'buch', nummer: scan };
 
 	// Dann das Etikett: Der Strichcode traegt die EAN-13, die Liste die Nummer darin.
@@ -125,7 +125,7 @@ export function ordneScanEin(roh, istBuch) {
 	const ausEtikett = dekodiereAltsoftwareEtikett(scan);
 	if (ausEtikett !== null && istBuch(ausEtikett)) return { art: 'buch', nummer: ausEtikett };
 
-	// Ein Ausweis aus Altsoftware hat keine Vorsilbe, aber eine eigene Form. Er kommt vor dem
+	// Ein Ausweis aus der bisherigen Bibliothekssoftware hat keine Vorsilbe, aber eine eigene Form. Er kommt vor dem
 	// gekürzten Scan, wie am Server der Ausweis vor dem zweiten Versuch (omnibox.go).
 	if (ALTER_AUSWEIS.test(scan)) return { art: 'ausweis', nummer: scan };
 
@@ -136,7 +136,7 @@ export function ordneScanEin(roh, istBuch) {
 	//
 	// Zuletzt und nur mit Treffer in der Liste: Bei 43 möglichen Zeichen sieht im Schnitt
 	// jeder 43. gültige Code zufällig so aus, als hänge ein Prüfzeichen dran. Erst hier
-	// unten, nachdem roh und Altsoftware nichts ergeben haben, ist ein falscher Treffer nur dort
+	// unten, nachdem roh und die bisherige Bibliothekssoftware nichts ergeben haben, ist ein falscher Treffer nur dort
 	// möglich, wo die gekürzte Nummer existiert und die volle nicht.
 	const ohneZeichen = ohnePruefzeichen(scan);
 	if (ohneZeichen !== null && istBuch(ohneZeichen)) return { art: 'buch', nummer: ohneZeichen };

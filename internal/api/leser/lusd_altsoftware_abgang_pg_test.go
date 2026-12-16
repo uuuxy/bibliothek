@@ -14,7 +14,7 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Altsoftware führt auch Schüler als aktiv, die seit Jahren gegangen sind. Fehlen sie im ersten
+// Die bisherige Bibliothekssoftware führt auch Schüler als aktiv, die seit Jahren gegangen sind. Fehlen sie im ersten
 // Export, werden sie Ehemalige, mit Namen und offenen Büchern; die Handanlage bleibt stehen.
 // Fehlte nur ihre Klasse in der Datei, holt die vollständige Datei sie zurück: mit Geburtsdatum
 // von selbst, ohne als Paar, das ein Mensch bestätigt.

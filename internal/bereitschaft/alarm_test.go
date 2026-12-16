@@ -47,7 +47,7 @@ func TestAlarmPunkte(t *testing.T) {
 func TestAlarmPunkte_MitWarnungen(t *testing.T) {
 	befunde := []Befund{
 		{Bereich: "Demo-Daten", Stufe: StufeWarnung},
-		{Bereich: "Altsoftware-Übernahme", Stufe: StufeKritisch},
+		{Bereich: "Übernahme aus der bisherigen Bibliothekssoftware", Stufe: StufeKritisch},
 	}
 	gruppen := []logger.Fehlergruppe{
 		{Meldung: "LUSD-Abgleich abgewiesen", Route: "POST /api/lusd/import", Anzahl: 2, Warnung: true},
@@ -55,13 +55,13 @@ func TestAlarmPunkte_MitWarnungen(t *testing.T) {
 		{Meldung: "Anfrage mit Serverfehler beendet", Anzahl: 1},
 	}
 	if got, want := AlarmPunkte(befunde, gruppen, false), []string{
-		"Befund: Altsoftware-Übernahme",
+		"Befund: Übernahme aus der bisherigen Bibliothekssoftware",
 		"Fehler: Anfrage mit Serverfehler beendet",
 	}; !slices.Equal(got, want) {
 		t.Errorf("ohne Schalter =\n%q\nerwartet\n%q", got, want)
 	}
 	if got, want := AlarmPunkte(befunde, gruppen, true), []string{
-		"Befund: Altsoftware-Übernahme",
+		"Befund: Übernahme aus der bisherigen Bibliothekssoftware",
 		"Fehler: Anfrage mit Serverfehler beendet",
 		"Warnung im Log: LUSD-Abgleich abgewiesen POST /api/lusd/import",
 		"Warnung im Log: weitere Meldungen",

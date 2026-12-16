@@ -66,14 +66,14 @@ func (s *schreiber) klaereBarcodes(
 // barcodeWunsch liefert die gewünschte Nummer oder "" für „bitte neu vergeben".
 //
 // Geliefert wird der Wert, den ein SCANNER vom Etikett liest — also der EAN-13, nicht die
-// im Klartext daneben gedruckte Exemplarnummer. Steht in Altsoftwares FremdBarcode ein
+// im Klartext daneben gedruckte Exemplarnummer. Steht in der Tabelle FremdBarcode der bisherigen Bibliothekssoftware ein
 // Ersatzetikett, gewinnt das.
 func (s *schreiber) barcodeWunsch(e Exemplar, fremd string) string {
 	if s.opt.Barcodes != BarcodeAltsoftware {
 		return ""
 	}
 	// Ein hinterlegter Fremdbarcode gewinnt: Dann klebt ein Ersatzetikett am Buch, und der
-	// gerechnete EAN-13 stünde nirgends. Ob sich das Altsoftware-Etikett bilden ließe, zählt dann
+	// gerechnete EAN-13 stünde nirgends. Ob sich das Etikett aus der bisherigen Bibliothekssoftware bilden ließe, zählt dann
 	// nicht; fehlt seine Exemplarnummer, trägt das Buch trotzdem das Ersatzetikett.
 	nummer := fremd
 	if nummer == "" {
@@ -93,7 +93,7 @@ func (s *schreiber) barcodeWunsch(e Exemplar, fremd string) string {
 	return nummer
 }
 
-// etikettAmBuch liefert den EAN-13 des Altsoftware-Etiketts. Maßgeblich ist die
+// etikettAmBuch liefert den EAN-13 des Etiketts aus der bisherigen Bibliothekssoftware. Maßgeblich ist die
 // Druckzeichenkette: Sie ist das Etikett selbst, in EAN-13-Schrift gesetzt (etikettZiffern).
 // Gerechnet wird nur, wenn sie fehlt oder kein EAN-13 ist.
 //

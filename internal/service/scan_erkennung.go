@@ -48,7 +48,7 @@ func findeExemplarZumScan(ctx context.Context, katalogAbfragen exemplarErkennung
 }
 
 // ExemplarKandidaten sind die Werte, unter denen ein gescanntes Buch im Bestand stehen kann, in
-// der Reihenfolge der Theke: der Scan selbst, beim Etikett von Altsoftware die zurückgerechnete
+// der Reihenfolge der Theke: der Scan selbst, beim Etikett von der bisherigen Bibliothekssoftware die zurückgerechnete
 // Mediennummer, zuletzt der Scan ohne ein Prüfzeichen von Code 39 (code39.OhnePruefzeichen, nur
 // als späterer Versuch). Wer zu einem Scan ein Buch sucht, nimmt die Liste von hier, damit jeder
 // alte Aufdruck überall gilt.

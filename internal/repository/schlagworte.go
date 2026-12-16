@@ -13,7 +13,7 @@ import (
 )
 
 // Schlagworte am Titel — frei eintragbar wie in
-// Altsoftware, mit Vorschlägen aus dem Bestand. Diese Datei ist der eine Schreibpfad: Das
+// der bisherigen Bibliothekssoftware, mit Vorschlägen aus dem Bestand. Diese Datei ist der eine Schreibpfad: Das
 // Buchformular (PUT/POST /api/books) und der Bestellkorb
 // (PUT /api/buecher/titel/{id}/schlagworte) rufen beide SetzeSchlagworte, damit die
 // Regeln — Form, Grenzen, „vorhandene Schreibweise gewinnt" — an einer Stelle stehen.
@@ -22,7 +22,7 @@ const (
 	// SchlagwortMaxZeichen hält die Datenbank selbst (chk_schlagwort_form); hier steht
 	// sie, damit ein zu langes Wort als 400 mit Text ankommt statt als 500.
 	SchlagwortMaxZeichen = 80
-	// SchlagworteJeTitelMax begrenzt die Menge eines Titels. Altsoftware kennt keine Grenze, und
+	// SchlagworteJeTitelMax begrenzt die Menge eines Titels. Die bisherige Bibliothekssoftware kennt keine Grenze, und
 	// seine Daten brauchen mehr, als eine Eintragung von Hand je braucht: Ein Sachbuch trägt dort
 	// Hunderte Schlagworte (Bäume, Algen, Pilze …). Eine Grenze bleibt: Ohne sie wäre ein Fehler im
 	// Rufer (ein ganzer Text, am Komma zerlegt) eine Liste von Tausenden Wörtern.
@@ -32,7 +32,7 @@ const (
 	// (schlagwortVorschlaegeSucheMax).
 	schlagwortVorschlaegeMax = 500
 	// schlagwortVorschlaegeSucheMax kappt die Treffer einer Suche beim Tippen. Gesucht wird
-	// über alle Wörter: Altsoftware bringt über zehntausend mit, die meisten jenseits der 500
+	// über alle Wörter: die bisherige Bibliothekssoftware bringt über zehntausend mit, die meisten jenseits der 500
 	// häufigsten; sie würden sonst nie angeboten. Wer „Pilz" tippt, sähe das vorhandene „Pilze"
 	// nicht und legte ein zweites Wort an.
 	schlagwortVorschlaegeSucheMax = 50
@@ -98,7 +98,7 @@ type SchlagwortAufbereitung struct {
 	Gekuerzt     bool // mehr als SchlagworteJeTitelMax, die ersten sind geblieben
 }
 
-// SchlagworteAusFremddaten bringt die Schlagworte eines Titels aus der Übernahme aus Altsoftware in die
+// SchlagworteAusFremddaten bringt die Schlagworte eines Titels aus der Übernahme in die
 // Form, die SetzeSchlagworte annimmt — Wort für Wort, damit ein einzelnes leeres oder zu langes Wort nicht
 // die ganze Liste kostet, wie es bei der Eingabe in der Maske richtig ist. Doppelte fallen ohne
 // Rücksicht auf Groß- und Kleinschreibung, das erste gewinnt; über SchlagworteJeTitelMax bleiben

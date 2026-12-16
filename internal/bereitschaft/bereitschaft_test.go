@@ -385,7 +385,7 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			enthaelt: "die konfigurierten Empfänger: leitung@schule.example. Keine Mailadresse unter den Alarm-Empfängern: it.schule.example.",
 		},
 		{
-			// Konten aus Altsoftware ohne E-Mail tragen eine Adresse, die es nicht gibt.
+			// Konten aus der bisherigen Bibliothekssoftware ohne E-Mail tragen eine Adresse, die es nicht gibt.
 			name:     "kein Admin hat eine Adresse",
 			aendere:  func(l *Lage) { l.AdminErreichbar = 0 },
 			bereich:  "Admin-Konten",

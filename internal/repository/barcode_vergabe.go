@@ -8,7 +8,7 @@ import (
 
 // Vergabe der Exemplarnummern (Präfix "B-").
 //
-// Eine Quelle für alle Wege (Bestellwesen, Handvergabe in der Exemplarkarte, Altsoftware-Import):
+// Eine Quelle für alle Wege (Bestellwesen, Handvergabe in der Exemplarkarte, Import aus der bisherigen Bibliothekssoftware):
 // die Postgres-Sequenz barcode_seq. Sie zählt streng aufwärts und sieht die Tabelle nie an.
 // Eine einmal vergebene Nummer kehrt deshalb auch dann nicht zurück, wenn ihr Exemplar hart
 // gelöscht wird (Titel löschen, Massenlöschung in der Bestandsverwaltung, „endgültig löschen"
@@ -111,7 +111,7 @@ func exemplarNummer(n int64) string { return fmt.Sprintf("B-%05d", n) }
 
 // ZieheExemplarNummern holt anzahl Nummern aus barcode_seq, ohne den Bestand anzusehen. Wer sie
 // vergibt, prüft, ob eine schon an einem Exemplar hängt: zieheFreieExemplarBarcodes und die
-// Altsoftware-Übernahme mit ihrer Liste belegter Nummern.
+// Übernahme aus der bisherigen Bibliothekssoftware mit ihrer Liste belegter Nummern.
 func ZieheExemplarNummern(ctx context.Context, db Datenbank, anzahl int) ([]string, error) {
 	rows, err := db.Query(ctx, `SELECT nextval('barcode_seq') FROM generate_series(1, $1)`, anzahl)
 	if err != nil {

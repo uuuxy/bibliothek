@@ -28,7 +28,7 @@ const (
 	typBetrag = "6"
 )
 
-// Tabelle ist eine Tabelle aus Altsoftware: Spaltennamen und Felder, wie mdb-export sie schreibt.
+// Tabelle ist eine Tabelle aus der bisherigen Bibliothekssoftware: Spaltennamen und Felder, wie mdb-export sie schreibt.
 type Tabelle struct {
 	Spalten []string
 	zeilen  [][]wert
@@ -163,7 +163,7 @@ func zahlText(z float64) string {
 	return strconv.FormatFloat(z, 'f', -1, 64)
 }
 
-// datumText rechnet ein OLE-Datum um: Tage seit dem 30.12.1899, die Uhrzeit als Bruchteil. Altsoftware
+// datumText rechnet ein OLE-Datum um: Tage seit dem 30.12.1899, die Uhrzeit als Bruchteil. Die bisherige Bibliothekssoftware
 // speichert ohne Zeitzone.
 func datumText(tage float64) string {
 	sekunden := math.Floor(tage*24*60*60 + 0.5)

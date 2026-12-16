@@ -29,14 +29,14 @@ import (
 // datenbankschicht nennt die Pakete, die Anweisungen formulieren, und warum. Ein Eintrag mit
 // Schrägstrich am Ende gilt für alle Pakete darunter.
 var datenbankschicht = map[string]string{
-	"internal/repository": "Abfragen und Schreibpfade der Anwendung",
-	"internal/db":         "Pool, Migrationen, Rechte-Seed und Übernahmen beim Start; internal/repository/ bindet internal/db/ ein",
-	"internal/altsoftware":    "Schreiber der einmaligen Übernahme aus Altsoftware",
-	"internal/pgtest":     "Prüfhilfe, legt das Schema der Testdatenbank an",
-	"internal/testdaten":  "Prüfhilfe, legt Zeilen in der Testdatenbank an und leert sie",
-	"internal/testweg":    "Prüfhilfe, legt Zeilen an und liest sie, wo sie Pakete des Programms braucht",
-	"scripts":             "Einmal-Skripte außerhalb des Programms",
-	"cmd/":                "Einmal-Werkzeuge mit eigener Verbindung",
+	"internal/repository":  "Abfragen und Schreibpfade der Anwendung",
+	"internal/db":          "Pool, Migrationen, Rechte-Seed und Übernahmen beim Start; internal/repository/ bindet internal/db/ ein",
+	"internal/altsoftware": "Schreiber der einmaligen Übernahme aus der bisherigen Bibliothekssoftware",
+	"internal/pgtest":      "Prüfhilfe, legt das Schema der Testdatenbank an",
+	"internal/testdaten":   "Prüfhilfe, legt Zeilen in der Testdatenbank an und leert sie",
+	"internal/testweg":     "Prüfhilfe, legt Zeilen an und liest sie, wo sie Pakete des Programms braucht",
+	"scripts":              "Einmal-Skripte außerhalb des Programms",
+	"cmd/":                 "Einmal-Werkzeuge mit eigener Verbindung",
 }
 
 // sqlFunde zählt je Datei die Texte von Anweisungen und die Aufrufe, die eine abschicken.

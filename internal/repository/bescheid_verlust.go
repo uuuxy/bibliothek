@@ -28,7 +28,7 @@ type UeberfaelligeAusleihe struct {
 	Topf        string
 	FaelligSeit time.Time
 	// Mahnstufe und LetztesMahndatum sagen, wie oft und wann zuletzt ein Mahnbrief zu diesem
-	// Buch gedruckt wurde. Eine aus Altsoftware übernommene Mahnstufe hat kein Datum.
+	// Buch gedruckt wurde. Eine aus der bisherigen Bibliothekssoftware übernommene Mahnstufe hat kein Datum.
 	Mahnstufe        int
 	LetztesMahndatum *time.Time
 	// SchuljahreMitAusleihe und SchuljahreImBestand sind dieselben beiden Größen wie bei

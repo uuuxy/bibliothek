@@ -117,7 +117,7 @@ func TestISBNZuTitel_TuerGibtDenVorschlagWeiter(t *testing.T) {
 
 // Über die Tür, mit Normdatei-Wörtern: Was die
 // Liste kennt, steht mit den übrigen Vorschlägen in schlagwort_vorschlaege — die Person in der
-// Altsoftware-Schreibweise „Kafka <Franz>". Was sie nicht kennt, steht getrennt in
+// Schreibweise aus der bisherigen Bibliothekssoftware „Kafka <Franz>". Was sie nicht kennt, steht getrennt in
 // schlagwort_vorschlaege_neu. Angelegt wird davon nichts, am Titel steht nichts.
 func TestISBNZuTitel_NormdatenVorhandenUndNeu(t *testing.T) {
 	pool := pgtest.Pool(t)

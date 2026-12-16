@@ -119,9 +119,9 @@ func TestAnliegenErledigen_MailAusfallStehtInDerAntwort(t *testing.T) {
 		}
 	})
 
-	// Ein Konto aus Altsoftware ohne E-Mail trägt eine Adresse, die es nicht gibt. Ein Mailserver, der sie zur
+	// Ein Konto aus der bisherigen Bibliothekssoftware ohne E-Mail trägt eine Adresse, die es nicht gibt. Ein Mailserver, der sie zur
 	// Weiterleitung annimmt, meldet keinen Fehler, und die Theke hielte die Lehrkraft für benachrichtigt.
-	t.Run("Ersatzadresse aus Altsoftware → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
+	t.Run("Ersatzadresse aus der bisherigen Bibliothekssoftware → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
 		srv.Mail = mailAttrappe{sende: func(m mailservice.Nachricht) error { t.Errorf("Mail an %q", m.An); return nil }}
 		var id string
 		if err := pool.QueryRow(ctx, `WITH k AS (INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, anmeldeverfahren, ldap_kennung)
@@ -235,7 +235,7 @@ func TestKlassensatzReservierungErledigen_MailAusfallStehtInDerAntwort(t *testin
 		}
 	})
 
-	t.Run("Ersatzadresse aus Altsoftware → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
+	t.Run("Ersatzadresse aus der bisherigen Bibliothekssoftware → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
 		srv.Mail = mailAttrappe{sende: func(m mailservice.Nachricht) error { t.Errorf("Mail an %q", m.An); return nil }}
 		if _, err := pool.Exec(ctx, `UPDATE benutzer SET email = 'altsoftware-43@altsoftware.invalid' WHERE id = $1`, lehrerID); err != nil {
 			t.Fatal(err)

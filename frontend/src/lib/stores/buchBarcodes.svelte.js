@@ -6,7 +6,7 @@ import { netzLage } from './netzLage.svelte.js';
  * Die Buch-Barcode-Liste auf dem Theken-Rechner (Stufe 1 des Offline-Baus).
  *
  * Wozu: Ohne Netz muss die Theke eine nackte Ziffernfolge selbst einordnen — Buch oder
- * Ausweis? Die Vorsilben sagen es, die Altsoftware-Etiketten des Altbestands und die alten
+ * Ausweis? Die Vorsilben sagen es, die Etiketten aus der bisherigen Bibliothekssoftware des Altbestands und die alten
  * Ausweise sagen es nicht. Der Server liefert dafuer alle Exemplar-Barcodes
  * (GET /api/action/buchbarcodes, mit ETag und gepackt); hier liegen sie, damit sie ein
  * Neuladen ohne Netz ueberstehen.

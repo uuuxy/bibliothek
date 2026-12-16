@@ -98,7 +98,7 @@ func TestSignaturNamen_UebernahmeUndNachtragGleich(t *testing.T) {
 	}
 }
 
-// Ein Paket ohne Altsoftwares Systematik bringt keine Namen und hält die Übernahme nicht auf.
+// Ein Paket ohne die Systematik der bisherigen Bibliothekssoftware bringt keine Namen und hält die Übernahme nicht auf.
 func TestSignaturNamen_OhneSystematik(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)

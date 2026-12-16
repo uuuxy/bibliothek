@@ -20,7 +20,7 @@ func (l *etikettAusleihAttrappe) NimmZurueck(_ context.Context, exemplar *reposi
 }
 
 // TestVerarbeiteEingabe_AltsoftwareEtikettWirdRueckgerechnet bildet den Thekenfall ab:
-// Der Scanner liefert die EAN-13 vom Altsoftware-Etikett (echter Messwert), im
+// Der Scanner liefert die EAN-13 vom Etikett aus der bisherigen Bibliothekssoftware (echter Messwert), im
 // System steht das Exemplar unter seiner kurzen Mediennummer. Die Auflösung
 // muss beim richtigen Buch landen — und eine unbekannte EAN weiterhin in der
 // Volltextsuche, nicht in einem falschen Treffer.
@@ -43,7 +43,7 @@ func TestVerarbeiteEingabe_AltsoftwareEtikettWirdRueckgerechnet(t *testing.T) {
 }
 
 // TestVerarbeiteEingabe_UnbekanntesEtikettFaelltAufSuche: Eine formal gültige
-// Altsoftware-EAN, deren Mediennummer nicht im Bestand ist, darf keine Aktion
+// EAN aus der bisherigen Bibliothekssoftware, deren Mediennummer nicht im Bestand ist, darf keine Aktion
 // auslösen — sie läuft in die Volltextsuche.
 func TestVerarbeiteEingabe_UnbekanntesEtikettFaelltAufSuche(t *testing.T) {
 	svc := &OmniboxDienst{

@@ -9,7 +9,7 @@
 -- (Bestands-Durchgang, „DEFAULT-Umgehung durch Nullwert").
 --
 -- 0–0 ist keine fachliche Aussage (Jahrgänge laufen 5–13); die Reparatur setzt genau die
--- Vorgabe, die die Zwillinge (Altsoftware, Bestands-CSV) schon immer gesetzt haben. Titel mit
+-- Vorgabe, die die Zwillinge (Die bisherige Bibliothekssoftware, Bestands-CSV) schon immer gesetzt haben. Titel mit
 -- einer echten Angabe bleiben unberührt.
 
 UPDATE buecher_titel

@@ -15,7 +15,7 @@ import (
 	"bibliothek/internal/pkg/closeutil"
 )
 
-// Das Paket ist die eine Datei, mit der Altsoftware an die Schule kommt: die Tabellen als CSV, die
+// Das Paket ist die eine Datei, mit der die bisherige Bibliothekssoftware an die Schule kommt: die Tabellen als CSV, die
 // Fotos und was für den Lauf entschieden ist, gepackt und mit einem Passwort verschlüsselt
 // (backupkrypto, dasselbe Format wie die Sicherungen). Gebaut wird es am Arbeitsrechner
 // (cmd/altsoftware-paket), gelesen nur im Speicher: Am Server liegt nichts davon im Klartext.
@@ -55,7 +55,7 @@ type PaketAngaben struct {
 	KeinStandort []string         `json:"kein_standort,omitempty"`
 	Gruppen      Gruppenzuordnung `json:"gruppen,omitempty"`
 	Vermerke     Vermerkzuordnung `json:"vermerke,omitempty"`
-	// Spenden sind die Erwerbungsarten, die eine Spende sind, nach Altsoftwares Nummer.
+	// Spenden sind die Erwerbungsarten, die eine Spende sind, nach der Nummer der bisherigen Bibliothekssoftware.
 	Spenden []string `json:"spenden,omitempty"`
 	// Fotos ist die Zahl der Fotos im Paket.
 	Fotos int `json:"fotos"`

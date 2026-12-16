@@ -141,7 +141,7 @@ func TestEtikettZiffern(t *testing.T) {
 		{"7 *wöpöpö#-yxcc,*", "7200000012338"},
 		{"4 *esquöö#-yxcb-*", "4321700012350"},
 		{"5 *rdsqpö#-yxcb,*", "5432100012358"},
-		{"6 *tfdspp#-yxcb.*", "6543200012359"}, // in Altsoftware zweimal, einmal mit Bibliotheksnummer 0
+		{"6 *tfdspp#-yxcb.*", "6543200012359"}, // in der bisherigen Bibliothekssoftware zweimal, einmal mit Bibliotheksnummer 0
 	}
 	for _, f := range faelle {
 		ean, ok := etikettZiffern(f.roh)

@@ -42,8 +42,8 @@ export const rechteEinstellungen = {
 		},
 		{
 			key: 'import_altsoftware',
-			label: 'Daten aus Altsoftware übernehmen',
-			desc: 'Unter Einstellungen → Datenverwaltung Bücher, Leser, Fotos und Ausleihen aus Altsoftware übernehmen, solange das Programm leer ist'
+			label: 'Daten aus der bisherigen Bibliothekssoftware übernehmen',
+			desc: 'Unter Einstellungen → Datenverwaltung Bücher, Leser, Fotos und Ausleihen aus der bisherigen Bibliothekssoftware übernehmen, solange das Programm leer ist'
 		}
 	]
 };

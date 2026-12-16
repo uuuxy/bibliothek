@@ -68,7 +68,7 @@ func TestSchlagwortPflege_UmbenennenLaesstDieAlteSchreibweiseAlsVerweis(t *testi
 	}
 }
 
-// Ohne Verweis, wie in Altsoftware: Die alte Schreibweise ist danach weg.
+// Ohne Verweis, wie in der bisherigen Bibliothekssoftware: Die alte Schreibweise ist danach weg.
 func TestSchlagwortPflege_UmbenennenOhneVerweis(t *testing.T) {
 	pool := pgTestPool(t)
 	resetSchlagworte(t, pool)

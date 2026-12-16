@@ -35,7 +35,7 @@ export function mahnungenJeKind(medien) {
 
 /**
  * Der Satz dazu: „noch nicht gemahnt", „2× gemahnt, zuletzt TT.MM.JJJJ". Ohne Datum steht
- * nur die Zahl: Eine aus Altsoftware übernommene Ausleihe bringt die Zahl mit, den Tag nicht.
+ * nur die Zahl: Eine aus der bisherigen Bibliothekssoftware übernommene Ausleihe bringt die Zahl mit, den Tag nicht.
  * @param {number | null | undefined} anzahl
  * @param {string | null | undefined} [zuletzt] Kalendertag der Schule (JJJJ-MM-TT)
  * @returns {string}

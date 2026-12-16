@@ -3,7 +3,7 @@ import { gemahntSatz, mahnungenJeKind } from './mahnungen.js';
 
 describe('Mahnungen: wie oft und wann zuletzt', () => {
 	// „Noch nicht gemahnt" ist eine Aussage, kein leeres Feld, und eine Zahl ohne Tag (aus
-	// Altsoftware übernommen) erfindet kein Datum.
+	// Die bisherige Bibliothekssoftware übernommen) erfindet kein Datum.
 	it('sagt Zahl und Tag des letzten Briefs, „noch nicht gemahnt" bei 0', () => {
 		expect(gemahntSatz(0, '')).toBe('noch nicht gemahnt');
 		expect(gemahntSatz(undefined, undefined)).toBe('noch nicht gemahnt');
@@ -32,7 +32,7 @@ describe('Mahnungen: wie oft und wann zuletzt', () => {
 			gemahnt: 0,
 			zuletztGemahnt: ''
 		});
-		// Zahl aus Altsoftware ohne Tag.
+		// Zahl aus der bisherigen Bibliothekssoftware ohne Tag.
 		expect(mahnungenJeKind([{ mahnstufe: 3 }])).toEqual({ gemahnt: 3, zuletztGemahnt: '' });
 	});
 });

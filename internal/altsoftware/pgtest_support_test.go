@@ -13,7 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Integrationstests für den Altsoftware-Schreibpfad — gegen echtes Postgres, weil der
+// Integrationstests für den Schreibpfad aus der bisherigen Bibliothekssoftware — gegen echtes Postgres, weil der
 // Prüfgegenstand die COMMITs der Batch-Transaktionen sind (siehe testSchreiber).
 //
 // Pool-Aufbau, Advisory-Lock und Notbremse liegen in internal/pgtest; hier stehen nur die

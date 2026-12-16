@@ -96,7 +96,7 @@ func TestBuchbarIstOffen(t *testing.T) {
 	}
 }
 
-// TestFristEndetAmTagesende: Altsoftware kennt nur den Tag der Rückgabe. Um Mitternacht wäre das Buch an
+// TestFristEndetAmTagesende: die bisherige Bibliothekssoftware kennt nur den Tag der Rückgabe. Um Mitternacht wäre das Buch an
 // diesem Tag schon überfällig; es gilt das Tagesende der Schule, im Winter wie im Sommer.
 func TestFristEndetAmTagesende(t *testing.T) {
 	s, _ := testSchreiberOhneDB(t, nil)

@@ -4,8 +4,8 @@ Liest die Tabellen des Pakets unabhängig vom Code der Übernahme und hält sie 
 einen Namen aus: nur Zählungen und Tabellennamen.
 
   fehlende   VERZ                         Titel, auf die Exemplare zeigen und die es nicht gibt
-  frueher    VERZ DBLISTE                 frühere Ausleihen, die anders stehen als in Altsoftware
-  abgang     VERZ DBLISTE                 ausgesonderte Bücher, die anders stehen als in Altsoftware
+  frueher    VERZ DBLISTE                 frühere Ausleihen, die anders stehen als in der bisherigen Bibliothekssoftware
+  abgang     VERZ DBLISTE                 ausgesonderte Bücher, die anders stehen als in der bisherigen Bibliothekssoftware
   bestellung VERZ DBLISTE                 Bestellungen, deren Datum, Wert, Exemplare oder Positionen anders stehen
   altdaten   VERZ DBLISTE LESERLISTE      jede Zeile und Spalte jeder Tabelle
 """
@@ -120,7 +120,7 @@ def abgang(verz, db_liste):
             nie += 1
             continue
         nummer = z["Exemplarnummer"].strip()
-        titel = " ".join(z["Haupttitel"].replace("¬", "").split()) or f"[ohne Titel, Altsoftware {z['Buchungsnummer'].strip()}]"
+        titel = " ".join(z["Haupttitel"].replace("¬", "").split()) or f"[ohne Titel, die bisherige Bibliothekssoftware {z['Buchungsnummer'].strip()}]"
         signatur = z["Systematik"].strip()
         soll[(ean(nummer, bibliothek), titel, "" if signatur == "0" else signatur,
               tag(z["Zugangsdatum"]), tag(z["Abgangsdatum"]))] += 1
@@ -140,7 +140,7 @@ def sauber(text):
 
 
 def positionen(dokument, exemplare, titelnamen):
-    """Die Zeilen einer Bestellung: Titel, ISBN, Menge, Preis nach Rabatt, Titelnummer in Altsoftware. Eine Nummer im
+    """Die Zeilen einer Bestellung: Titel, ISBN, Menge, Preis nach Rabatt, Titelnummer in der bisherigen Bibliothekssoftware. Eine Nummer im
     Dokument meint nur ein Exemplar dieser Bestellung; was darin fehlt, füllt die Zeile seines Titels."""
     titel_der = {z["Exemplarnummer"].strip(): z["Titel"].strip() for z in exemplare}
     zeilen, genannt = [], set()
@@ -164,7 +164,7 @@ def positionen(dokument, exemplare, titelnamen):
         nummer = e["Titel"].strip()
         z = next((z for z in zeilen if z["nummer"] == nummer and (z["neu"] or nummer and z["ex"] < z["menge"])), None)
         if z is None:
-            z = {"titel": titelnamen.get(nummer) or f"[ohne Titel, Altsoftware {nummer}]", "isbn": "", "menge": 0,
+            z = {"titel": titelnamen.get(nummer) or f"[ohne Titel, die bisherige Bibliothekssoftware {nummer}]", "isbn": "", "menge": 0,
                  "preis": betrag(e["Preis"]).quantize(Decimal("0.01"), ROUND_HALF_UP), "nummer": nummer, "ex": 0, "neu": True}
             zeilen.append(z)
         z["ex"] += 1
@@ -216,7 +216,7 @@ def form(zeile, weg):
 
 
 def geboren(wert):
-    """Ein Geburtstag liegt in der Vergangenheit; Altsoftware nennt das Jahr mit zwei Ziffern."""
+    """Ein Geburtstag liegt in der Vergangenheit; die bisherige Bibliothekssoftware nennt das Jahr mit zwei Ziffern."""
     t = tag(wert)
     return f"{int(t[:4]) - 100}{t[4:]}" if t > date.today().isoformat() else t
 

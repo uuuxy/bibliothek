@@ -57,9 +57,9 @@ describe('Etikett aus der Buchakte', () => {
 		}
 	});
 
-	// Ein Buch aus Altsoftware trägt die 13 Ziffern seines alten Etiketts als Nummer. Bis zum
+	// Ein Buch aus der bisherigen Bibliothekssoftware trägt die 13 Ziffern seines alten Etiketts als Nummer. Bis zum
 	// 30.09.2026 gab es den Knopf nur bei „B-", also für keines dieser Bücher.
-	it('bietet den Knopf auch bei einem Buch aus Altsoftware an', () => {
+	it('bietet den Knopf auch bei einem Buch aus der bisherigen Bibliothekssoftware an', () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_copies', 'view_books'] };
 
 		expect(etikettKnopf('7688700012351')).not.toBeNull();

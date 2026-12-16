@@ -24,7 +24,7 @@ func TestOptionenVorgabe(t *testing.T) {
 	}
 }
 
-// Wo Altsoftware kein Zugangsdatum führt, gilt der Tag des Laufs, und zwar der der Schule: Der Server
+// Wo die bisherige Bibliothekssoftware kein Zugangsdatum führt, gilt der Tag des Laufs, und zwar der der Schule: Der Server
 // läuft in UTC, dort ist um 0:30 Uhr noch der Tag davor.
 func TestOptionenVorgabeNimmtDenTagDerSchule(t *testing.T) {
 	opt := OptionenVorgabe(time.Date(2026, 7, 31, 22, 30, 0, 0, time.UTC))

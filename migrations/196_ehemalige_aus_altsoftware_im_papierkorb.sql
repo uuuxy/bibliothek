@@ -1,19 +1,19 @@
 -- =============================================================================
--- Migration 196: Ehemalige aus Altsoftware im Papierkorb wie in Migration 194
+-- Migration 196: Ehemalige aus der bisherigen Bibliothekssoftware im Papierkorb wie in Migration 194
 -- =============================================================================
 -- Migration 194 ließ den Papierkorb aus. Wer dort liegt, war beim Löschen ungesperrt und trägt deshalb
 -- den Grund des Löschens, 'Systematisch gelöscht' (repository.LegeLeserInPapierkorb). Genau diese
 -- Sperre hebt das Wiederherstellen auf (repository.StelleLeserWiederHer): Er käme ungesperrt zurück,
--- ohne Uhr der Karenz und mit dem Kürzel der Altsoftware-Gruppe als Klasse.
+-- ohne Uhr der Karenz und mit dem Kürzel der Gruppe aus der bisherigen Bibliothekssoftware als Klasse.
 --
 -- Hier bekommt er, was Migration 194 den übrigen gab. Der Grund des Löschens weicht dem Grund jedes
 -- Ehemaligen; so steht er da wie ein Ehemaliger, den man löscht, und bleibt nach dem Wiederherstellen
--- gesperrt. Ein Grund aus Altsoftware bleibt. Die Uhr des Papierkorbs (deleted_at) bleibt unberührt, die
+-- gesperrt. Ein Grund aus der bisherigen Bibliothekssoftware bleibt. Die Uhr des Papierkorbs (deleted_at) bleibt unberührt, die
 -- der Karenz auch: Sie rechnete bisher mit aktualisiert_am, und dessen alter Wert wird abgaenger_seit.
 -- Anonymisierte bleiben, wie sie sind; sie kommen nicht zurück. Idempotent wie Migration 194.
 --
 -- Gemessen am Testserver am 04.12.2026, lesend: Dort trifft die Anweisung keine Zeile. Wo vor dem
--- Update ein Ehemaliger aus Altsoftware gelöscht wurde, trifft sie ihn.
+-- Update ein Ehemaliger aus der bisherigen Bibliothekssoftware gelöscht wurde, trifft sie ihn.
 -- =============================================================================
 
 UPDATE schueler

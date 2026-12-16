@@ -5,7 +5,7 @@
      Seitdem trägt es seine bestellung_id, und damit lässt sich die Frage beantworten,
      die beim Auspacken zuerst kommt — welche Nummern gehören zu diesem Karton.
 
-     Leer heisst hier NICHT „nichts geliefert": Altbestand aus dem Altsoftware-Import und
+     Leer heisst hier NICHT „nichts geliefert": Altbestand aus der Übernahme und
      alles, was vor Migration 063 bestellt wurde, hat keine bestellung_id. Die Ansicht
      sagt das ausdrücklich, statt eine leere Liste für eine Aussage zu halten. -->
 <script>

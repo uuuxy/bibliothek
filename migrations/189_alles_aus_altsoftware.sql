@@ -1,16 +1,16 @@
 -- =============================================================================
--- Migration 189: Platz für alles, was Altsoftware führt
+-- Migration 189: Platz für alles, was die bisherige Bibliothekssoftware führt
 -- =============================================================================
--- Die Übernahme aus Altsoftware bringt jede Tabelle und jede Spalte mit. Was im Programm ein Feld hat,
+-- Die Übernahme aus der bisherigen Bibliothekssoftware bringt jede Tabelle und jede Spalte mit. Was im Programm ein Feld hat,
 -- steht dort; für den Rest gibt es drei Plätze:
 --
 --   leser.altdaten   was an einer Person hängt und kein Feld hat. Es gehört zu ihren Daten: Auskunft,
 --                    Anonymisierung und Zusammenführen kennen die Spalte.
 --   altdaten         die Tabellen ohne Person, zeilengetreu als CSV in Teilen. Kein Leser darin.
---   geloeschte_exemplare  nimmt die ausgesonderten Bücher auf. Altsoftware führt nicht zu jedem ein
+--   geloeschte_exemplare  nimmt die ausgesonderten Bücher auf. Die bisherige Bibliothekssoftware führt nicht zu jedem ein
 --                    Zugangsdatum; ohne Datum steht das Buch im Abgangsbuch, aber in keinem Zugangsbuch.
 --
--- Das Telefon gehört nicht mehr nur dem Schüler: Altsoftware führt es auch am Kollegium. Anschrift und
+-- Das Telefon gehört nicht mehr nur dem Schüler: die bisherige Bibliothekssoftware führt es auch am Kollegium. Anschrift und
 -- Eltern-E-Mail bleiben beim Schüler.
 -- Idempotent: IF NOT EXISTS, der Check wird neu gesetzt, DROP NOT NULL ist wiederholbar.
 -- =============================================================================
@@ -38,7 +38,7 @@ CREATE OR REPLACE VIEW schueler AS
 
 ALTER TABLE geloeschte_exemplare ALTER COLUMN zugang_am DROP NOT NULL;
 
--- Die Bestellungen aus Altsoftware stehen in der Bestellhistorie; die Herkunft trennt sie von denen, die
+-- Die Bestellungen aus der bisherigen Bibliothekssoftware stehen in der Bestellhistorie; die Herkunft trennt sie von denen, die
 -- im Programm entstanden sind.
 ALTER TABLE bestellungen_verlauf ADD COLUMN IF NOT EXISTS herkunft TEXT;
 ALTER TABLE bestellungen_verlauf DROP CONSTRAINT IF EXISTS bestellungen_verlauf_herkunft_check;

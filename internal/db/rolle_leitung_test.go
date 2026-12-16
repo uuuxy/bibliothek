@@ -10,7 +10,7 @@ var leitungVerschlossen = map[string]bool{
 	"manage_settings":        true,
 	"edit_mail_templates":    true,
 	"view_system_status":     true,
-	"import_altsoftware":         true,
+	"import_altsoftware":     true,
 	"manage_school_settings": true,
 	"edit_card_layout":       true,
 	"assign_class_teachers":  true,

@@ -28,15 +28,15 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 	wechsleInDieWurzel(t)
 	// Der Bestand ist eine Arbeitsliste: Welche Datei ein zweites Thema trägt, steht in docs/OFFEN.md.
 	bestand := map[string]int{
-		"cmd/altsoftware-altbestand/main.go":               450,
+		"cmd/altsoftware-altbestand/main.go":           450,
 		"internal/api/katalog/listenimport.go":         492,
 		"internal/api/lernmittel/lmf_plan.go":          424,
 		"internal/api/leser/leser_aendern.go":          548,
 		"internal/auth/anmelden.go":                    461,
 		"internal/katalogdienste/dnb.go":               453,
-		"internal/altsoftware/leser.go":                    419,
-		"internal/altsoftware/schreiber_bestand.go":        526,
-		"internal/altsoftware/schreiber_personen.go":       497,
+		"internal/altsoftware/leser.go":                419,
+		"internal/altsoftware/schreiber_bestand.go":    526,
+		"internal/altsoftware/schreiber_personen.go":   497,
 		"internal/pdf/bescheid.go":                     407,
 		"internal/pkg/logger/fehlerstand.go":           466,
 		"internal/repository/leser_zusammenfuehren.go": 548,

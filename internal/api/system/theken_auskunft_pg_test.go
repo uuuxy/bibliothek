@@ -231,7 +231,7 @@ func TestThekenAuskunftZeigtGetilgtenBezug(t *testing.T) {
 	}
 }
 
-// Ein altes Etikett trägt im Strichcode nicht die Nummer des Bestands: Altsoftware eine EAN-13 um
+// Ein altes Etikett trägt im Strichcode nicht die Nummer des Bestands: die bisherige Bibliothekssoftware eine EAN-13 um
 // die Mediennummer, ein Code-39-Etikett ein angehängtes Prüfzeichen. Die Auskunft löst beide
 // auf wie die Theke (service.ExemplarKandidaten).
 func TestThekenAuskunftLiestAlteAufdrucke(t *testing.T) {
@@ -258,7 +258,7 @@ func TestThekenAuskunftLiestAlteAufdrucke(t *testing.T) {
 		frage(t, w, w.barcode+string(zeichen))
 	})
 
-	t.Run("Etikett von Altsoftware", func(t *testing.T) {
+	t.Run("Etikett von der bisherigen Bibliothekssoftware", func(t *testing.T) {
 		w := baueThekenWelt(t, pool)
 		nummer := strconv.FormatInt(1000000+time.Now().UnixNano()%9000000, 10)
 		if _, err := pool.Exec(context.Background(),
@@ -269,7 +269,7 @@ func TestThekenAuskunftLiestAlteAufdrucke(t *testing.T) {
 	})
 }
 
-// altsoftwareEtikett baut den Strichcode, den Altsoftware zu einer Mediennummer druckt: die Nummer mit
+// altsoftwareEtikett baut den Strichcode, den die bisherige Bibliothekssoftware zu einer Mediennummer druckt: die Nummer mit
 // Nullen auf acht Stellen, die Bibliotheksnummer, die Stellenzahl und die Prüfziffer der EAN-13
 // (zu 76887: 7688700012351).
 func altsoftwareEtikett(nummer string) string {

@@ -4,7 +4,7 @@ import "fmt"
 
 // Die Spaltenbreiten aus schema.sql. Ist ein Freitextfeld länger, lehnt Postgres den ganzen
 // Datensatz mit SQLSTATE 22001 ab und nennt die Spalte nicht, weil der Fehler bei der
-// Umwandlung des Typs entsteht. Im Altbestand aus Altsoftware sind überlange Titel und Angaben zum
+// Umwandlung des Typs entsteht. Im Altbestand aus der bisherigen Bibliothekssoftware sind überlange Titel und Angaben zum
 // Verlag häufig.
 const (
 	MaxFreitext  = 255 // titel, untertitel, autor, verlag, signatur, strasse, ort

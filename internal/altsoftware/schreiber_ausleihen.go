@@ -38,7 +38,7 @@ const sqlAusleiheEinfuegen = `
 
 // schreibeAusleihen überträgt die Ausleihen.
 //
-// Der Fremdschlüssel auf den Leser zeigt in Altsoftware auf Leser.Buchungsnummer, nicht
+// Der Fremdschlüssel auf den Leser zeigt in der bisherigen Bibliothekssoftware auf Leser.Buchungsnummer, nicht
 // auf die Lesernummer — über die zweite träfe nur ein kleiner Teil der Zeilen, und die
 // getroffenen wären die falschen Personen.
 //
@@ -87,8 +87,8 @@ func (b buchbar) istOffen() bool { return b.RueckgabeAm == nil }
 type ausleihlauf struct {
 	s         *schreiber
 	bericht   *AusleihBericht
-	exemplare map[string]string    // Altsoftware-Exemplar → UUID
-	entleiher map[string]Zielleser // Altsoftware-Leser → Ziel
+	exemplare map[string]string    // Exemplar aus der bisherigen Bibliothekssoftware → UUID
+	entleiher map[string]Zielleser // Leser aus der bisherigen Bibliothekssoftware → Ziel
 }
 
 // aussortieren siebt die nicht buchbaren Zeilen aus, bevor auch nur eine Transaktion
@@ -151,14 +151,14 @@ func (l *ausleihlauf) meldeFristVorAusgabe(a Ausleihe) {
 	}
 	l.bericht.FristVorAusgabe++
 	l.s.prot.Warnung(a.ID, a.ExemplarID,
-		"Rückgabefrist liegt vor dem Verleihdatum; so aus Altsoftware übernommen, "+
+		"Rückgabefrist liegt vor dem Verleihdatum; so aus der bisherigen Bibliothekssoftware übernommen, "+
 			"die Ausleihe erscheint sofort als überfällig")
 }
 
 // rueckgabeAm liefert das Rückgabedatum, aber nur für tatsächlich zurückgegebene Ausleihen.
 //
 // check_return_date verlangt rueckgabe_am >= ausgeliehen_am. Ein Rückgabedatum vor der
-// Ausgabe ist ein Datenfehler in Altsoftware; die Zeile deswegen zu verlieren wäre unnötig,
+// Ausgabe ist ein Datenfehler in der bisherigen Bibliothekssoftware; die Zeile deswegen zu verlieren wäre unnötig,
 // also wird das Datum verworfen und die Ausleihe bleibt offen. Ebenso bei „zurückgegeben"
 // ohne Datum: Ohne rueckgabe_am gilt die Zeile in dieser Anwendung als laufend.
 func (l *ausleihlauf) rueckgabeAm(a Ausleihe) *time.Time {
@@ -248,7 +248,7 @@ func zeitOderNil(t time.Time) *time.Time {
 	return &t
 }
 
-// verleihdatum liefert den Tag der Ausgabe. ausleihen.ausgeliehen_am ist NOT NULL; fehlt er in Altsoftware,
+// verleihdatum liefert den Tag der Ausgabe. ausleihen.ausgeliehen_am ist NOT NULL; fehlt er in der bisherigen Bibliothekssoftware,
 // gilt der Tag der Rückgabe, bei einer laufenden Ausleihe der Tag der Übernahme. Die Zeile entfällt
 // nicht: Sonst stünde das Buch als verfügbar da, während es bei jemandem liegt.
 func (l *ausleihlauf) verleihdatum(a buchbar) time.Time {
@@ -263,7 +263,7 @@ func (l *ausleihlauf) verleihdatum(a buchbar) time.Time {
 	return l.s.opt.Jetzt
 }
 
-// frist liefert die Rückgabefrist: den Tag aus Altsoftware, wie jede Frist des Programms bis zum Ende des
+// frist liefert die Rückgabefrist: den Tag aus der bisherigen Bibliothekssoftware, wie jede Frist des Programms bis zum Ende des
 // Tages. ausleihen.rueckgabe_frist ist NOT NULL; im Altbestand trägt jede Zeile eine Frist. Fehlt sie
 // doch einmal, gilt das Verleihdatum — die Ausleihe erscheint dann als überfällig, was näher an der
 // Wahrheit liegt als eine erfundene Frist in der Zukunft.

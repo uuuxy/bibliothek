@@ -7,12 +7,12 @@ import (
 	"bibliothek/internal/pkg/lmf"
 )
 
-// Standorte stehen in Altsoftware an zwei Stellen, und beide kommen ans Exemplar
+// Standorte stehen in der bisherigen Bibliothekssoftware an zwei Stellen, und beide kommen ans Exemplar
 // (buecher_exemplare.standort):
 //
 //   - `Exemplar.Sonderstandort`: Das Exemplar steht nicht an seinem Platz nach der Signatur
 //     („Videoschrank", „Lehrerschrank").
-//   - ein Vermerk am Titel. Altsoftware hat dafür kein Feld; die Bibliothek trägt ihn als Person
+//   - ein Vermerk am Titel. Die bisherige Bibliothekssoftware hat dafür kein Feld; die Bibliothek trägt ihn als Person
 //     an der Stelle des dritten Verfassers ein („LMF", „Bibliothek Klassensatz Regal 11",
 //     „Schulseelsorge"). Im Export der Titelliste ist das MAB 108a, in `Personen_Zuordnung`
 //     die vierte Stelle von `Flags`.
@@ -24,7 +24,7 @@ const stelleDritterVerfasser = 3
 
 // standortregel nennt, was an beiden Stellen dasteht und trotzdem kein Standort ist: ein
 // Verfasser ohne Komma an der dritten Stelle („Louise Carleton-Gertsch") oder ein
-// Sonderstandort, in den Altsoftware beim Rundlauf einer Zeitschrift Nummer und Namen des
+// Sonderstandort, in den die bisherige Bibliothekssoftware beim Rundlauf einer Zeitschrift Nummer und Namen des
 // letzten Lesers schreibt. Der Trockenlauf listet alle Werte, die Ausnahmen stehen im Paket
 // (altsoftware-paket -kein-standort).
 type standortregel struct {

@@ -6,15 +6,15 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/bereitschaft"
 	"bibliothek/internal/db"
-	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/repository"
 )
 
-// Der Live-Pfad des Ergebnisses der Altsoftware-Übernahme: altsoftware.SchreibeErgebnis → sammleLage →
+// Der Live-Pfad des Ergebnisses der Übernahme aus der bisherigen Bibliothekssoftware: altsoftware.SchreibeErgebnis → sammleLage →
 // Pruefe. Ohne die Verdrahtung in sammleLage stünde der Bereich immer auf „keine Übernahme", und
 // der Unit-Test mit fertiger Lage bliebe trotzdem grün. Ebenso erreicht der Schalter
 // alarm_warnungen die Lage.
@@ -39,15 +39,15 @@ func TestAltsoftwareUebernahmeUndSchalterErreichenDieSelbstpruefung(t *testing.T
 	befund := func() bereitschaft.Befund {
 		t.Helper()
 		for _, b := range bereitschaft.Pruefe(lage()) {
-			if b.Bereich == "Altsoftware-Übernahme" {
+			if b.Bereich == "Übernahme aus der bisherigen Bibliothekssoftware" {
 				return b
 			}
 		}
-		t.Fatal("Die Selbstprüfung enthält keinen Bereich 'Altsoftware-Übernahme'")
+		t.Fatal("Die Selbstprüfung enthält keinen Bereich 'Übernahme aus der bisherigen Bibliothekssoftware'")
 		return bereitschaft.Befund{}
 	}
 
-	if b := befund(); b.Stufe != bereitschaft.StufeOK || !strings.Contains(b.Befund, "Keine Altsoftware-Übernahme") {
+	if b := befund(); b.Stufe != bereitschaft.StufeOK || !strings.Contains(b.Befund, "Keine Übernahme aus der bisherigen Bibliothekssoftware") {
 		t.Fatalf("ohne Ergebnis: %+v, erwartet ok und „keine Übernahme“", b)
 	}
 	e := altsoftware.Ergebnis{Zeitpunkt: time.Now(), Fehler: 2, Warnungen: 7, Protokoll: "altsoftware_import.log"}

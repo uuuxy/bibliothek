@@ -24,7 +24,9 @@ export function eigentumZeile(ex) {
 	let herkunft;
 	switch (ex.eigentum_herkunft) {
 		case 'altsoftware':
-			herkunft = vermerk ? `laut Altsoftware: „${vermerk}“` : 'laut Altsoftware';
+			herkunft = vermerk
+				? `laut der bisherigen Bibliothekssoftware: „${vermerk}“`
+				: 'laut der bisherigen Bibliothekssoftware';
 			break;
 		case 'hand':
 			herkunft = 'von Hand gesetzt';
@@ -36,10 +38,10 @@ export function eigentumZeile(ex) {
 			herkunft =
 				ex.eigentum === 'land' ? 'Vorgabe, weil Lernmittel' : 'Vorgabe, weil kein Lernmittel';
 	}
-	// Ein Altsoftware-Wortlaut, der das Eigentum nicht gesetzt hat (oder später von Hand geändert
-	// wurde), steht dahinter: Die Bücherei sieht, was in Altsoftware stand.
+	// Ein Wortlaut aus der bisherigen Bibliothekssoftware, der das Eigentum nicht gesetzt hat (oder später von Hand geändert
+	// wurde), steht dahinter: Die Bücherei sieht, was in der bisherigen Bibliothekssoftware stand.
 	if (vermerk && ex.eigentum_herkunft !== 'altsoftware') {
-		herkunft += ` · Altsoftware: „${vermerk}“`;
+		herkunft += ` · laut der bisherigen Bibliothekssoftware: „${vermerk}“`;
 	}
 	return { wer: eintrag.traeger, herkunft };
 }

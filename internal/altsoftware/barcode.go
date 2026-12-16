@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Altsoftwares Barcodefeld ist keine Nummer, sondern die Zeichenkette für den Druck: Sie
+// Das Barcodefeld der bisherigen Bibliothekssoftware ist keine Nummer, sondern die Zeichenkette für den Druck: Sie
 // wird in einer Barcode-Schrift gesetzt, in der jedes Zeichen das Balkenmuster einer
 // Ziffer trägt. Ein Etikett sieht so aus:
 //
@@ -44,7 +44,7 @@ var barcodeZiffern = func() map[rune]int {
 	return m
 }()
 
-// barcodeInhalt entschlüsselt die Druckzeichenkette eines Altsoftware-Etiketts.
+// barcodeInhalt entschlüsselt die Druckzeichenkette eines Etiketts aus der bisherigen Bibliothekssoftware.
 //
 // Zurück kommen die Exemplarnummer und die Bibliotheksnummer, so wie sie auf dem
 // Etikett stehen. ok ist false, wenn die Zeichenkette dem Muster nicht folgt — dann darf
@@ -161,7 +161,7 @@ const (
 // weil das Buch dann unter einer Nummer steht, die es nirgends gibt.
 //
 // Eine führende Null lehnt sie ab: Rechts aufgefüllt wäre „0808" nicht von „808" zu
-// unterscheiden, und Altsoftware vergibt solche Nummern nicht.
+// unterscheiden, und die bisherige Bibliothekssoftware vergibt solche Nummern nicht.
 func EtikettBarcode(exemplarnummer, bibliotheksnummer string) (string, bool) {
 	nr := strings.TrimSpace(exemplarnummer)
 	if _, ok := zifferngefuellt(nr, etikettNummerLaenge); !ok || nr[0] == '0' {

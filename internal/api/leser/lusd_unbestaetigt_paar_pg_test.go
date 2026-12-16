@@ -14,7 +14,7 @@ import (
 
 // Einen Schüler, den noch kein Export bestätigt hat, führt die LUSD mit einem Vornamen weniger.
 // Ohne Paar entstünde ein zweiter Datensatz, und Ausweis und Bücher blieben am alten: von Hand
-// angelegt „nicht im Export“, aus Altsoftware übernommen als Ehemaliger. Das Paar steht zur
+// angelegt „nicht im Export“, aus der bisherigen Bibliothekssoftware übernommen als Ehemaliger. Das Paar steht zur
 // Entscheidung: Bestätigt bleibt es ein Datensatz, der die Zeile übernimmt und als bestätigt gilt.
 func TestUnbestaetigterBestand_StehtAlsPaarZurEntscheidung(t *testing.T) {
 	geb := testdaten.Datum(2012, 3, 4)
@@ -26,8 +26,8 @@ func TestUnbestaetigterBestand_StehtAlsPaarZurEntscheidung(t *testing.T) {
 	}{
 		{"von Hand, Name und Geburtsdatum", nmDatei, geb, nil},
 		{"von Hand, nur Name", nnDatei, nil, nil},
-		{"aus Altsoftware, Name und Geburtsdatum", nmDatei, geb, testdaten.ZeigerAuf("altsoftware:88")},
-		{"aus Altsoftware, nur Name", nnDatei, nil, testdaten.ZeigerAuf("altsoftware:88")},
+		{"aus der bisherigen Bibliothekssoftware, Name und Geburtsdatum", nmDatei, geb, testdaten.ZeigerAuf("altsoftware:88")},
+		{"aus der bisherigen Bibliothekssoftware, nur Name", nnDatei, nil, testdaten.ZeigerAuf("altsoftware:88")},
 	} {
 		ausAltsoftware := modus.marke != nil
 		for _, bestaetigen := range []bool{false, true} {
@@ -79,7 +79,7 @@ func TestUnbestaetigterBestand_StehtAlsPaarZurEntscheidung(t *testing.T) {
 					return
 				}
 				if n != 2 || vorname != "Anna Maria" || bestaetigt || ehemalig != ausAltsoftware {
-					t.Errorf("unbestätigt: %d Datensätze, alter %q, bestätigt %v, ehemalig %v; erwartet zwei, der alte mit seinem Namen, ehemalig nur aus Altsoftware",
+					t.Errorf("unbestätigt: %d Datensätze, alter %q, bestätigt %v, ehemalig %v; erwartet zwei, der alte mit seinem Namen, ehemalig nur aus der bisherigen Bibliothekssoftware",
 						n, vorname, bestaetigt, ehemalig)
 				}
 			})

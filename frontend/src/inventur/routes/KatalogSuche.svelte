@@ -60,7 +60,7 @@
 	const geladen = $derived(!liste.sichtLaedt);
 
 	// Eine Exemplarnummer, gescannt oder getippt, steht in keiner Angabe eines Titels. Der Server
-	// erkennt sie wie die Theke, auch über das Etikett von Altsoftware; ihr Titel steht dann vorn.
+	// erkennt sie wie die Theke, auch über das Etikett von der bisherigen Bibliothekssoftware; ihr Titel steht dann vorn.
 	const exemplarFrage = erzeugeExemplarFrage();
 	$effect(() => {
 		exemplarFrage.frage(suche);

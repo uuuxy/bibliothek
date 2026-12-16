@@ -8,7 +8,7 @@ import (
 	"bibliothek/internal/uebernahme"
 )
 
-// Altsoftware führt die Auflage als Freitext am Titel („1. Aufl.", „2.", „Sonderausg."), mit
+// Die bisherige Bibliothekssoftware führt die Auflage als Freitext am Titel („1. Aufl.", „2.", „Sonderausg."), mit
 // höchstens 50 Zeichen; manche tragen ein Leerzeichen am Rand oder zwei in Folge.
 func TestLeseTitel_Auflage(t *testing.T) {
 	titel, err := leseTitel(strings.NewReader("Buchungsnummer,Haupttitel,Auflage\n" +
@@ -29,13 +29,13 @@ func TestLeseTitel_Auflage(t *testing.T) {
 }
 
 // Die Auflage kommt in der Form der Titeltexte an und passt in die Spalte. Der lange Wert ist
-// einer aus Altsoftware, um seinen abgeschnittenen Rest ergänzt: Dort endet er nach 50 Zeichen.
+// einer aus der bisherigen Bibliothekssoftware, um seinen abgeschnittenen Rest ergänzt: Dort endet er nach 50 Zeichen.
 func TestFelder_Auflage(t *testing.T) {
 	faelle := []struct {
 		name, roh, soll string
 		gekuerzt        bool
 	}{
-		{"wie in Altsoftware", "19. völlig neubearb. Aufl.", "19. völlig neubearb. Aufl.", false},
+		{"wie in der bisherigen Bibliothekssoftware", "19. völlig neubearb. Aufl.", "19. völlig neubearb. Aufl.", false},
 		{"zwei Leerzeichen in Folge", "13. völlig überarb.  Aufl.", "13. völlig überarb. Aufl.", false},
 		{"länger als die Spalte", "3., vollst. überarb. und erg. Aufl. / hrsg. und bearb. von der Redaktion",
 			"3., vollst. überarb. und erg. Aufl. / hrsg. und be", true},
@@ -43,7 +43,7 @@ func TestFelder_Auflage(t *testing.T) {
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
 			pfad := t.TempDir() + "/protokoll.md"
-			prot, err := uebernahme.NewProtokoll(pfad, "Altsoftware-ID")
+			prot, err := uebernahme.NewProtokoll(pfad, "ID aus der bisherigen Bibliothekssoftware")
 			if err != nil {
 				t.Fatalf("NewProtokoll: %v", err)
 			}
@@ -72,7 +72,7 @@ func TestFelder_Auflage(t *testing.T) {
 
 // Ohne Angabe bleibt die Spalte leer: nil wird NULL, kein leerer Text.
 func TestFelder_OhneAuflage(t *testing.T) {
-	prot, err := uebernahme.NewProtokoll(t.TempDir()+"/protokoll.md", "Altsoftware-ID")
+	prot, err := uebernahme.NewProtokoll(t.TempDir()+"/protokoll.md", "ID aus der bisherigen Bibliothekssoftware")
 	if err != nil {
 		t.Fatalf("NewProtokoll: %v", err)
 	}

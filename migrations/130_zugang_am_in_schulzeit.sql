@@ -21,7 +21,7 @@
 -- die Quelle für alles, was aus Go kommt.
 --
 -- Der INSERT-Zweig bleibt unverändert: Dort zählt das Datum, das die Zeile mitbringt
--- (Altsoftware-Übernahme, Listenimport), nicht der heutige Tag.
+-- (Übernahme aus der bisherigen Bibliothekssoftware, Listenimport), nicht der heutige Tag.
 --
 -- Bereits gestempelte Zeilen werden NICHT nachgebessert: Ob ein Zugang vom 17.09. in
 -- jenen zwei Stunden entstanden ist, steht nirgends — das ließe sich nur raten.

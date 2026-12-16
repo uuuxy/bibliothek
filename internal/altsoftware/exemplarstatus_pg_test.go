@@ -11,7 +11,7 @@ import (
 
 // Der Status kommt an den Türen an, die ihn zeigen: Ein bestelltes Exemplar steht im Wareneingang
 // und nicht im Bestand, ein nicht auffindbares ist gesperrt und trägt seinen Grund als Notiz, ein
-// verliehenes bleibt ausleihbar, auch wenn Altsoftware es nicht auffindbar nennt.
+// verliehenes bleibt ausleihbar, auch wenn die bisherige Bibliothekssoftware es nicht auffindbar nennt.
 func TestExemplarstatusKommtMit(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -63,10 +63,10 @@ func TestExemplarstatusKommtMit(t *testing.T) {
 		notizAnfang string
 	}{
 		{"frei", true, true, true, true, ""},
-		{"bestellt", false, false, false, false, "In Altsoftware bestellt"},
-		{"weg", false, true, true, true, "In Altsoftware: nicht auffindbar"},
+		{"bestellt", false, false, false, false, "In der bisherigen Bibliothekssoftware bestellt"},
+		{"weg", false, true, true, true, "In der bisherigen Bibliothekssoftware: nicht auffindbar"},
 		{"verliehen", true, true, true, true, ""},
-		{"unklar", false, true, true, true, "In Altsoftware: Status 0"},
+		{"unklar", false, true, true, true, "In der bisherigen Bibliothekssoftware: Status 0"},
 	} {
 		var ausleihbar, imBestand, gedruckt, mitZugang bool
 		var notiz, status string

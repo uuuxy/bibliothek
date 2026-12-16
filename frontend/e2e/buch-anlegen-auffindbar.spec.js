@@ -5,7 +5,7 @@ import { uiLogin, seedSQL, querySQL, uniqueSuffix } from './helpers.js';
 // ihrem Titel. Ohne Exemplar zeigt keine Suche einen Titel: Mit der
 // Vorgabe Bestand 0 hieß das Speichern „erfolgreich", das Buch stand nirgends, und der zweite
 // Versuch endete mit „existiert bereits". Gefragt wird, sobald die ISBN im Feld steht — wie in
-// Altsoftware bei der Eingabe, nicht erst beim Speichern.
+// der bisherigen Bibliothekssoftware bei der Eingabe, nicht erst beim Speichern.
 const s = uniqueSuffix().slice(0, 6);
 /** Gültige ISBN-13 aus der Uhrzeit: 978 + 9 Ziffern + Prüfziffer. @param {number} versatz */
 function isbn(versatz) {

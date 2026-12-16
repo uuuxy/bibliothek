@@ -24,7 +24,7 @@
 	} = $props();
 	const titelFehlt = $derived(verlangt && !(formular.title ?? '').trim());
 
-	// Die Spalte medientyp ist offen (der Altsoftware-Import bringt „Hörbuch", „Karte"). Der
+	// Die Spalte medientyp ist offen (der Import aus der bisherigen Bibliothekssoftware bringt „Hörbuch", „Karte"). Der
 	// vorhandene Wert steht deshalb immer in der Liste: Sonst sähe er aus wie nicht gesetzt,
 	// und wer ihn „korrigiert", überschriebe den echten Typ.
 	const medientypOptionen = $derived(

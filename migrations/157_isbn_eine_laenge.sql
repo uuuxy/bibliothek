@@ -10,7 +10,7 @@
 --
 -- Jetzt gehört die Länge zur Normalform (entschieden am 03.10.2026): Eine zehnstellige ISBN
 -- mit richtigem Prüfzeichen wird zur dreizehnstelligen — 978, die neun Ziffern, die neu
--- berechnete Prüfziffer. Altsoftware rechnet seit Version 4.6 genauso um. Eine zehnstellige
+-- berechnete Prüfziffer. Die bisherige Bibliothekssoftware rechnet seit Version 4.6 genauso um. Eine zehnstellige
 -- Nummer mit falschem Prüfzeichen bleibt, wie sie ist: Von ihr führte die Rechnung auf die
 -- ISBN-13 eines anderen Buchs (am Testserver 3499500252). Alles Übrige gilt wie in 133.
 --
@@ -18,7 +18,7 @@
 -- anderer Titel trägt, bleibt stehen, und die Migration nennt die Zahl als NOTICE.
 -- Zusammengelegt wird nichts. Gemessen am Testserver am 03.10.2026, lesend: 100 zehnstellige
 -- Nummern unter 13.062 Titeln, keine mit richtigem Prüfzeichen — die Migration ändert dort
--- keine Zeile. Die Ausgaben aus Altsoftware tragen ebenfalls keine gültige zehnstellige ISBN.
+-- keine Zeile. Die Ausgaben aus der bisherigen Bibliothekssoftware tragen ebenfalls keine gültige zehnstellige ISBN.
 --
 -- Idempotent: Beim zweiten Lauf weicht außer den stehengelassenen Zeilen keine mehr ab. Der
 -- Trigger aus Migration 133 ruft die Funktion beim Schreiben und bleibt, wie er ist.

@@ -27,7 +27,7 @@ func TestSuche_LeerraumInFolgeTrenntSuchtextUndTitelNicht(t *testing.T) {
 
 	for _, suchtext := range []string{
 		"La Pes",                    // getippt, wie man tippt
-		"La  Pes",                   // wie der Titel in Altsoftware steht
+		"La  Pes",                   // wie der Titel in der bisherigen Bibliothekssoftware steht
 		" la" + geschuetzt + "pes ", // aus einer Liste kopiert
 		"Camus, Alb",
 		"Camus," + tabulator + "Alb",

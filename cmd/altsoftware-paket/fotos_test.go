@@ -64,7 +64,7 @@ func TestLeseFotos(t *testing.T) {
 	}
 
 	b := leseFotos(archiv, probeLeser{
-		{"1", "101", "00AB.jpeg"}, {"2", "102", `D:\Altsoftware\Fotos\00cd.jpeg`},
+		{"1", "101", "00AB.jpeg"}, {"2", "102", `D:\die bisherige Bibliothekssoftware\Fotos\00cd.jpeg`},
 		{"3", "103", ""}, {"4", "104", "weg.jpeg"}, {"5", "105", "kaputt.jpeg"}})
 	if len(b.Fotos) != 2 || b.OhneDatei != 1 || b.OhneLeser != 1 || b.Unlesbar != 1 {
 		t.Fatalf("leseFotos = %d Fotos, %d ohne Datei, %d ohne Leser, %d unlesbar, erwartet 2, 1, 1, 1",

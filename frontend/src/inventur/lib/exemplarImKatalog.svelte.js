@@ -18,7 +18,7 @@ function siehtAusWieNummer(code) {
 /**
  * Die Frage der Katalogsuche nach einem Exemplar. Eine Exemplarnummer, gescannt oder getippt,
  * steht in keiner Angabe eines Titels; der Server erkennt sie wie die Theke, auch über das
- * Etikett von Altsoftware (GET /api/buecher/exemplare/erkennen). Gefragt wird erst, wenn die Eingabe
+ * Etikett von der bisherigen Bibliothekssoftware (GET /api/buecher/exemplare/erkennen). Gefragt wird erst, wenn die Eingabe
  * eine Viertelsekunde steht, und es gilt nur die Antwort auf die jüngste Frage.
  *
  * `stand` ist 'laeuft', solange zur aktuellen Eingabe keine Antwort da ist: Die Suche sagt dann

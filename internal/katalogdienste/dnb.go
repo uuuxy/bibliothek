@@ -242,7 +242,7 @@ func (b *marcBibDaten) verarbeitePublikation(subfelder []marcSubfield) {
 
 // verarbeiteGenre sammelt Angaben zu Genre und Form aus Tag 655 $a (Vokabular der GND), die
 // Gattungsbegriffe. Eine Signatur leitet sich daraus nicht ab: Die Signaturen der
-// Schülerbücherei sind die Codes von Altsoftware am Regal. Die gesammelten Begriffe sind eine Quelle
+// Schülerbücherei sind die Codes von der bisherigen Bibliothekssoftware am Regal. Die gesammelten Begriffe sind eine Quelle
 // des Vorschlags für Schlagworte (stichwoerter): Vorgeschlagen wird nur, was es schon als
 // Schlagwort oder Verweis gibt.
 func (b *marcBibDaten) verarbeiteGenre(subfelder []marcSubfield) {
@@ -286,7 +286,7 @@ var zeitMitJahren = regexp.MustCompile(`^(.*\S) (\d{1,4}( v\. Chr\.)?(-\d{1,4}( 
 // Vokabulare stehen in denselben Feldern. Feld 689 wiederholt dieselben Begriffe als Kette und
 // wird nicht gelesen.
 //
-// Angeboten wird in der Schreibweise der Liste aus Altsoftware, in der ein Zusatz in spitzen Klammern
+// Angeboten wird in der Schreibweise der Liste aus der bisherigen Bibliothekssoftware, in der ein Zusatz in spitzen Klammern
 // steht: „Kafka, Franz" wird „Kafka <Franz>", „Friedrich" mit „II." und „Preußen, König" wird
 // „Friedrich <Preußen, König, II.>", „Geschichte 1918-1933" wird „Geschichte <1918-1933>", der
 // Zusatz $g einer Sache oder eines Orts kommt in die Klammer. Gesucht wird unter beiden Formen.

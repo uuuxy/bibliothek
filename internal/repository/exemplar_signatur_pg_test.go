@@ -232,7 +232,7 @@ func pruefeInventur(t *testing.T, pool *pgxpool.Pool, signatur string, erwartet 
 	}
 }
 
-// Migration 204 gibt den Exemplaren ihre Altsoftware-Signatur zurück, wo sie weder die häufigste ihres
+// Migration 204 gibt den Exemplaren ihre Signatur aus der bisherigen Bibliothekssoftware zurück, wo sie weder die häufigste ihres
 // Titels noch die heutige des Titels ist. Die mit der häufigsten folgen weiter dem Titel, auch wenn
 // er von Hand eine andere bekam; bei Gleichstand gilt die kleinere als die häufigste.
 func TestExemplarSignatur_Migration204(t *testing.T) {
@@ -259,7 +259,7 @@ func TestExemplarSignatur_Migration204(t *testing.T) {
 	// Gleichstand: „A“ ist die kleinere; „B“ kommt zurück. Gleicht eine seltene der des Titels, bleibt sie weg.
 	gleich := testdaten.LegeTitelMitSignaturAn(t, pool, "Stiller", "B")
 	gleichA, gleichB := exemplar(gleich, "M-G1", "A"), exemplar(gleich, "M-G2", "B")
-	// Wer schon eine eigene trägt, behält sie; ein Exemplar ohne Altsoftware-Angabe bleibt ohne.
+	// Wer schon eine eigene trägt, behält sie; ein Exemplar ohne Angabe aus der bisherigen Bibliothekssoftware bleibt ohne.
 	eigene := exemplar(andorra, "M-E1", "Ga / Fri")
 	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET signatur = 'Hand / Fri' WHERE id = $1`, eigene); err != nil {
 		t.Fatal(err)

@@ -28,7 +28,7 @@ function nackteNummer() {
 }
 
 /**
- * Was der Strichcode eines Altsoftware-Etiketts liefert: die Nummer, auf acht Stellen mit Nullen,
+ * Was der Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware liefert: die Nummer, auf acht Stellen mit Nullen,
  * eine Bibliotheksnummer, die Stellenzahl und die Prüfziffer der EAN-13.
  * @param {string} nummer
  */

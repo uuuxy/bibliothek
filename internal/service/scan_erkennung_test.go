@@ -11,7 +11,7 @@ import (
 )
 
 // TestErkenneExemplar: Die Suche im Medienkatalog fragt „welches Exemplar ist das?" in der
-// Reihenfolge der Theke: erst der Barcode, dann das Etikett von Altsoftware (EAN-13 →
+// Reihenfolge der Theke: erst der Barcode, dann das Etikett von der bisherigen Bibliothekssoftware (EAN-13 →
 // Mediennummer). Ein Fehler der Datenbank kommt als Fehler an; verschluckt sähe er aus wie eine
 // unbekannte Nummer.
 func TestErkenneExemplar(t *testing.T) {
@@ -42,7 +42,7 @@ func TestErkenneExemplar(t *testing.T) {
 			soll: &ExemplarTreffer{ID: "ex-1", TitelID: "titel-1", Barcode: "B-12345"},
 		},
 		{
-			name: "Altsoftware-Etikett: die EAN-13 führt zur Mediennummer", wert: "7688700012351",
+			name: "Etikett aus der bisherigen Bibliothekssoftware: die EAN-13 führt zur Mediennummer", wert: "7688700012351",
 			exemplare: nurUnter("76887", altesEtikett),
 			soll:      &ExemplarTreffer{ID: "ex-2", TitelID: "titel-2", Barcode: "76887"},
 		},

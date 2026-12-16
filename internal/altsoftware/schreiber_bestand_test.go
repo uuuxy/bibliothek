@@ -83,7 +83,7 @@ func TestErworbenAm(t *testing.T) {
 
 func TestFelder(t *testing.T) {
 	pfad := t.TempDir() + "/protokoll.md"
-	prot, err := uebernahme.NewProtokoll(pfad, "Altsoftware-ID")
+	prot, err := uebernahme.NewProtokoll(pfad, "ID aus der bisherigen Bibliothekssoftware")
 	if err != nil {
 		t.Fatalf("NewProtokoll: %v", err)
 	}
@@ -130,7 +130,7 @@ func TestFelder(t *testing.T) {
 
 func TestFelder_LeererHaupttitel(t *testing.T) {
 	pfad := t.TempDir() + "/protokoll.md"
-	prot, err := uebernahme.NewProtokoll(pfad, "Altsoftware-ID")
+	prot, err := uebernahme.NewProtokoll(pfad, "ID aus der bisherigen Bibliothekssoftware")
 	if err != nil {
 		t.Fatalf("NewProtokoll: %v", err)
 	}
@@ -146,7 +146,7 @@ func TestFelder_LeererHaupttitel(t *testing.T) {
 
 	f := l.felder(titel)
 
-	expectedTitel := "[ohne Titel, Altsoftware T2]"
+	expectedTitel := "[ohne Titel, die bisherige Bibliothekssoftware T2]"
 	if f.titel != expectedTitel {
 		t.Errorf("titel = %v, erwartet %v", f.titel, expectedTitel)
 	}

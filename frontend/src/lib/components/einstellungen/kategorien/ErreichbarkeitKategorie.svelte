@@ -92,7 +92,8 @@
 		</p>
 		<p>
 			Mit „Auch Warnungen mailen“ nennt die Mail zusätzlich die Warnungen: im Log, in der
-			Betriebsbereitschaft, einen abgewiesenen LUSD-Abgleich und das Ergebnis der Altsoftware-Übernahme
+			Betriebsbereitschaft, einen abgewiesenen LUSD-Abgleich und das Ergebnis der Übernahme aus der
+			bisherigen Bibliothekssoftware
 		</p>
 	{/snippet}
 

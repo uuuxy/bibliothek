@@ -11,10 +11,10 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// Die Bestellungen stehen in Altsoftwares Tabelle BestellungenMetaData, je Bestellung mit dem Dokument, das an
+// Die Bestellungen stehen in der Tabelle BestellungenMetaData der bisherigen Bibliothekssoftware, je Bestellung mit dem Dokument, das an
 // den Lieferanten ging. Es nennt die Positionen und zu jeder die Nummern der Exemplare.
 
-// Bestellung ist eine Bestellung aus Altsoftware.
+// Bestellung ist eine Bestellung aus der bisherigen Bibliothekssoftware.
 type Bestellung struct {
 	ID         string // Buchungsnummer; darauf zeigt Exemplar.BestellungenMetaDataId
 	Lieferant  string
@@ -53,7 +53,7 @@ func leseBestellungen(r io.Reader, lieferanten map[string]string) ([]Bestellung,
 			Lieferant: lieferanten[strings.TrimSpace(z["LieferantenId"])]}
 		b.leseDokument(z["DirekterwerbOrderDocument"])
 		if b.Lieferant == "" {
-			b.Lieferant = "[ohne Lieferant, Altsoftware " + b.ID + "]"
+			b.Lieferant = "[ohne Lieferant, die bisherige Bibliothekssoftware " + b.ID + "]"
 		}
 		bestellungen = append(bestellungen, b)
 	}

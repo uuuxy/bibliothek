@@ -6,7 +6,7 @@ import (
 
 // Die Schreibweisen der Klassen stammen aus der Schule: "05F1" oder "5F1", "06G2" oder
 // "6G2", "7H1", "8G2", "9R1", in der Oberstufe "E1", "E2" und "Q1" bis "Q4". Mit und ohne
-// führende Null ergibt sich dasselbe; LUSD und Altsoftware liefern die Klasse verschieden.
+// führende Null ergibt sich dasselbe; LUSD und die bisherige Bibliothekssoftware liefern die Klasse verschieden.
 func TestGueltigBisJahr(t *testing.T) {
 	const schuljahrEnde = 2027 // Schuljahr 2026/27
 

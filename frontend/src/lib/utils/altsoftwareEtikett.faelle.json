@@ -1,5 +1,5 @@
 {
-	"hinweis": "Gemeinsame Prüffälle für die Rückrechnung eines Altsoftware-Etiketts auf die Exemplarnummer. Gelesen von internal/service/altsoftware_etikett_zwilling_test.go (Server) und frontend/src/lib/utils/altsoftwareEtikett.test.js (Theke). nummer null heißt: kein Altsoftware-Etikett.",
+	"hinweis": "Gemeinsame Prüffälle für die Rückrechnung eines Etiketts aus der bisherigen Bibliothekssoftware auf die Exemplarnummer. Gelesen von internal/service/altsoftware_etikett_zwilling_test.go (Server) und frontend/src/lib/utils/altsoftwareEtikett.test.js (Theke). nummer null heißt: kein Etikett aus der bisherigen Bibliothekssoftware.",
 	"faelle": [
 		{ "scan": "7688700012351", "nummer": "76887", "fall": "Aufdruck 76887" },
 		{ "scan": "2345670012365", "nummer": "234567", "fall": "Aufdruck 234567" },

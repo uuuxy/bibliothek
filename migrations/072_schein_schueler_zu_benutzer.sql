@@ -12,7 +12,7 @@
 --  * Schadensfälle ziehen mit um: schadensfaelle kennt beide Seiten
 --    (schueler_id ODER benutzer_id) — der Fall wechselt einfach die Spalte.
 --  * E-Mail: Platzhalter unter @lehrer-umzug.invalid (benutzer.email ist NOT
---    NULL UNIQUE; gleiche Technik wie der Altsoftware-Import mit @altsoftware.invalid).
+--    NULL UNIQUE; gleiche Technik wie der Import aus der bisherigen Bibliothekssoftware mit @altsoftware.invalid).
 --    Sie wird in der Benutzerverwaltung durch die echte Schul-Mail ersetzt.
 --  * Ausweis-Barcode zieht mit um (Kollision → Präfix UMZUG-), die Karte
 --    scannt also weiter — jetzt über die Lehrer-Stufe der Auflösung.

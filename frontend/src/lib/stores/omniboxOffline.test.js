@@ -238,7 +238,7 @@ describe('Omnibox offline', () => {
 			expect(q[0].art).toBe('ausleihe');
 		});
 
-		it('reiht eine nackte Altsoftware-Nummer ein, die auf der Liste steht', async () => {
+		it('reiht eine nackte Nummer aus der bisherigen Bibliothekssoftware ein, die auf der Liste steht', async () => {
 			omniboxStore.eingabe = '76887';
 			await omniboxStore.fuehreAktionAus(new Event('submit'));
 			const q = await ladeWarteschlange();
@@ -246,7 +246,7 @@ describe('Omnibox offline', () => {
 			expect(q[0].barcode).toBe('76887');
 		});
 
-		it('bucht ein Altsoftware-Etikett unter der NUMMER, nicht unter dem Strichcode', async () => {
+		it('bucht ein Etikett aus der bisherigen Bibliothekssoftware unter der NUMMER, nicht unter dem Strichcode', async () => {
 			// Der Aufdruck lautet 76887, der Strichcode traegt die EAN-13 darum herum.
 			// Der Server kennt nur die Nummer.
 			omniboxStore.eingabe = '7688700012351';
@@ -341,9 +341,9 @@ describe('Omnibox offline', () => {
 			expect(q[0].art).toBe('ausleihe');
 		});
 
-		// Ein Ausweis aus Altsoftware traegt keine Vorsilbe; die Theke erkennt ihn an seiner Form und
+		// Ein Ausweis aus der bisherigen Bibliothekssoftware traegt keine Vorsilbe; die Theke erkennt ihn an seiner Form und
 		// behandelt ihn wie jeden Ausweis ohne Netz.
-		it('merkt sich einen alten Ausweis aus Altsoftware und schreibt ihm die folgenden Buecher zu', async () => {
+		it('merkt sich einen alten Ausweis aus der bisherigen Bibliothekssoftware und schreibt ihm die folgenden Buecher zu', async () => {
 			omniboxStore.aktiverLeser = { id: 'schueler-7', vorname: 'Anna' };
 			omniboxStore.eingabe = 'B12345678901';
 			await omniboxStore.fuehreAktionAus(new Event('submit'));

@@ -6,9 +6,9 @@
 -- Wo das Programm nach Signatur sucht, sortiert, zählt oder druckt, gilt die des Exemplars
 -- (repository.sqlExemplarSignatur).
 --
--- Altsoftware führt die Signatur am Exemplar. Die Übernahme gab dem Titel die häufigste und legte die
+-- Die bisherige Bibliothekssoftware führt die Signatur am Exemplar. Die Übernahme gab dem Titel die häufigste und legte die
 -- Signatur jedes Exemplars unter erweiterte_eigenschaften->>'altsoftware_signatur' ab. Die übrigen kommen
--- hier zurück: Ein Exemplar, dessen Altsoftware-Signatur weder die häufigste seines Titels ist (bei
+-- hier zurück: Ein Exemplar, dessen Signatur aus der bisherigen Bibliothekssoftware weder die häufigste seines Titels ist (bei
 -- Gleichstand die kleinere, wie altsoftware.signaturJeTitel) noch die heutige des Titels, bekommt sie als
 -- eigene. Die Exemplare mit der häufigsten folgen weiter dem Titel, auch wenn er seither von Hand eine
 -- andere bekommen hat. Idempotent: IF NOT EXISTS, und gefüllt wird nur, was noch keine eigene trägt.

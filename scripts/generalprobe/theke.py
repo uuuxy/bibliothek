@@ -62,7 +62,7 @@ if stich["verliehen"]:
     alt = stich["verliehen"]
     a = aktion(alt["scan"])
     pruefe(a["code"] == 200 and a["typ"] == "rueckgabe",
-           f"Nr {alt['nummer']} (in Altsoftware verliehen) zurück: HTTP {a['code']} {a['typ']}")
+           f"Nr {alt['nummer']} (in der bisherigen Bibliothekssoftware verliehen) zurück: HTTP {a['code']} {a['typ']}")
 
 print("\n3) Buchliste für die Theke ohne Netz")
 code, d, ms = req("GET", "/api/action/buchbarcodes")

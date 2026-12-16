@@ -8,7 +8,7 @@ import (
 
 // Die Angaben zum Titel, für die das Programm kein Feld hat. Sie stehen bei den Angaben zur Herkunft
 // (buecher_titel.erweiterte_eigenschaften): Die Übernahme läuft einmal, und was dabei wegfiele, stünde
-// danach nur noch in Altsoftware.
+// danach nur noch in der bisherigen Bibliothekssoftware.
 
 // titelangaben nennt die Spalten der Tabelle Titel und den Schlüssel, unter dem ihr Wert steht.
 var titelangaben = []struct{ spalte, schluessel string }{
@@ -26,7 +26,7 @@ var titelangaben = []struct{ spalte, schluessel string }{
 }
 
 // titelangabenAus liest die gefüllten Spalten; Absätze der Annotation bleiben Absätze. Eine 0 ist in
-// diesen Spalten Altsoftwares leerer Wert.
+// diesen Spalten der leere Wert der bisherigen Bibliothekssoftware.
 func titelangabenAus(z map[string]string) map[string]string {
 	angaben := map[string]string{}
 	for _, a := range titelangaben {

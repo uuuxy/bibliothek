@@ -57,7 +57,7 @@ func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 }
 
 // Das Geburtsdatum kommt im Kollegium mit und Konto oder keins spielt dabei keine Rolle. Steht dieselbe
-// Person zweimal in Altsoftware, trägt die zweite Zeile keines: Name und Geburtsdatum gibt es nur einmal.
+// Person zweimal in der bisherigen Bibliothekssoftware, trägt die zweite Zeile keines: Name und Geburtsdatum gibt es nur einmal.
 func TestGeburtsdatumImKollegium(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -165,7 +165,7 @@ func TestWasKeinFeldBekamStehtInDenAltdaten(t *testing.T) {
 		t.Fatal(err)
 	}
 	langerVorname, langeStrasse := strings.Repeat("V", 101), strings.Repeat("S", 256)
-	// Eine 0 ist Altsoftwares leerer Wert: Sie fehlt niemandem.
+	// Eine 0 ist der leere Wert der bisherigen Bibliothekssoftware: Sie fehlt niemandem.
 	zeilen := "Buchungsnummer,Lesernummer,Vorname,Nachname,Titel,Lesergruppe,Geburtsdatum,Telefon,Mobiltelefon,Bemerkung,Info,Adresse,PLZ,Ort,GesperrtAm\n" +
 		"1,101,Vera,Vorhanden,,31,03/04/68 00:00:00,06000 9999,0170 1,Schlüssel Nr. 4,Info,Weg 1,12345,Ort,\n" +
 		"2,102,Eva,Eins,,31,03/04/68 00:00:00,06000 2,0,Laptop,,,,,\n" +

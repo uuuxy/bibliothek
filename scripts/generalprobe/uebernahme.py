@@ -1,5 +1,5 @@
 """Übernahme der Generalprobe (scripts/generalprobe/generalprobe.sh): spielt das Paket über die Türen
-der Seite „Übernahme aus Altsoftware" ein — falsches Passwort, Übernahme ohne Probelauf, Probelauf,
+der Seite „Übernahme aus der bisherigen Bibliothekssoftware" ein — falsches Passwort, Übernahme ohne Probelauf, Probelauf,
 Übernahme, zweiter Versuch.
 
 Gibt nur Zahlen aus, nie einen Namen. Das Passwort steht in ALTSOFTWARE_PASSWORT. Das Ergebnis steht in

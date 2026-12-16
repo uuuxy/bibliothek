@@ -6,24 +6,24 @@ import (
 	"io/fs"
 )
 
-// Altbestand ist ein vollständig gelesener Altsoftware-Export.
+// Altbestand ist ein vollständig gelesener Export aus der bisherigen Bibliothekssoftware.
 //
 // Die Nachschlagetabellen sind hier bereits aufgelöst gehalten (Schlüssel → Name), damit
-// der Schreibpfad keine Altsoftware-Interna mehr kennen muss.
+// der Schreibpfad keine Interna aus der bisherigen Bibliothekssoftware mehr kennen muss.
 type Altbestand struct {
 	Titel     []Titel
 	Exemplare []Exemplar
 	// FehlendeTitel zählt die Titel, auf die Exemplare zeigen und die es in der Tabelle Titel nicht
 	// gibt; sie stehen mit Platzhalter in Titel (ergaenzeFehlendeTitel).
 	FehlendeTitel int
-	// NurBedarf zählt die Exemplare, die Altsoftware nur als Bedarf führt und die nicht mitkommen
+	// NurBedarf zählt die Exemplare, die die bisherige Bibliothekssoftware nur als Bedarf führt und die nicht mitkommen
 	// (trenneBedarf).
 	NurBedarf int
 	// Verliehen nennt die Exemplare mit offener Ausleihe; sie gehen ihrem Status vor (zustandAus).
 	Verliehen map[string]bool
 	Leser     []Leser
 	Ausleihen []Ausleihe
-	// Frueher sind die zurückgegebenen Ausleihen aus Altsoftwares Historie und vom Exemplar (historie.go).
+	// Frueher sind die zurückgegebenen Ausleihen aus der Historie der bisherigen Bibliothekssoftware und vom Exemplar (historie.go).
 	Frueher []Ausleihe
 	// Ausgesondert sind die Bücher, die nicht mehr im Bestand sind (ausgesondert.go), Bestellungen die
 	// Bestellungen, aus denen Exemplare kamen (bestellungen.go).
@@ -45,7 +45,7 @@ type Altbestand struct {
 
 	// Ausweisnummern bildet Leser.Buchungsnummer → Barcode des Schülerausweises ab,
 	// Fremdbarcodes Exemplar.Buchungsnummer → Barcode am Buch. Beide stammen aus
-	// Altsoftware-Tabellen für fremde Nummern (siehe fremdnummern.go); die Ausweise kommen an der
+	// Tabellen aus der bisherigen Bibliothekssoftware für fremde Nummern (siehe fremdnummern.go); die Ausweise kommen an der
 	// Schule aus dem Etikettendruck, Ersatzetiketten hat sie keine.
 	Ausweisnummern map[string]string
 	Fremdbarcodes  map[string]string
@@ -100,13 +100,14 @@ const (
 	dateiIntZuMed         = "intzumed.csv"
 	// Die beiden Tabellen der Fremdnummern sind freiwillig: Ohne Kartenliste und ohne
 	// Ersatzetiketten fehlen sie.
-	// Fehlen sie, läuft der Import mit den Altsoftware-eigenen Nummern.
+	// Fehlen sie, läuft der Import mit den eigenen Nummern der bisherigen
+	// Bibliothekssoftware.
 	dateiFremdLeserNummer = "fremdlesernummer.csv"
 	dateiFremdBarcode     = "fremdbarcode.csv"
 	// Reihe und Sprache stehen am Titel als Nummer; ohne die Tabellen bleiben sie weg.
 	dateiReihe   = "reihe.csv"
 	dateiSprache = "sprache.csv"
-	// Was Altsoftware über frühere Ausleihen, ausgesonderte Bücher und Bestellungen führt.
+	// Was die bisherige Bibliothekssoftware über frühere Ausleihen, ausgesonderte Bücher und Bestellungen führt.
 	dateiHistorie     = "exemplarhistorie.csv"
 	dateiAbgang       = "abgang.csv"
 	dateiBestellungen = "bestellungenmetadata.csv"
@@ -173,7 +174,7 @@ func leseAltbestandMit(dateien fs.FS, entschieden entscheidungen) (*Altbestand, 
 // Eine fehlende Datei ist hier ausdrücklich kein Fehler — anders als bei den
 // Nachschlagetabellen, deren Fehlen still „11" statt „Klett" in den Katalog schriebe.
 // Ist eine Datei aber DA und unlesbar, bricht der Lauf ab: Dann stimmt etwas mit dem
-// Export nicht, und stillschweigend auf die Altsoftware-Nummern zurückzufallen hieße, die
+// Export nicht, und stillschweigend auf die Nummern aus der bisherigen Bibliothekssoftware zurückzufallen hieße, die
 // Etiketten zu ignorieren, die tatsächlich an Karte und Buch kleben.
 func leseFremdnummern(dateien fs.FS, ab *Altbestand) error {
 	ab.Ausweisnummern = map[string]string{}
@@ -319,7 +320,7 @@ func mitDatei[T any](dateien fs.FS, name string, lies func(io.Reader) (T, error)
 
 // ergaenzeFehlendeTitel legt für jeden Titel, auf den ein Exemplar zeigt und den es in der Tabelle
 // Titel nicht gibt, einen leeren an; er bekommt beim Schreiben einen Platzhalter. Das Buch steht im
-// Regal, auch wenn Altsoftware seinen Titel verloren hat.
+// Regal, auch wenn die bisherige Bibliothekssoftware seinen Titel verloren hat.
 func ergaenzeFehlendeTitel(titel []Titel, exemplare []Exemplar) (ergaenzt []Titel, fehlend int) {
 	bekannt := make(map[string]bool, len(titel))
 	for _, t := range titel {
@@ -336,7 +337,7 @@ func ergaenzeFehlendeTitel(titel []Titel, exemplare []Exemplar) (ergaenzt []Tite
 }
 
 // leseVergangenes liest, was nicht mehr im Bestand ist oder nicht mehr läuft. Die Tabellen sind
-// freiwillig: Nicht jede Ausgabe aus Altsoftware führt sie.
+// freiwillig: Nicht jede Ausgabe aus der bisherigen Bibliothekssoftware führt sie.
 func leseVergangenes(dateien fs.FS, ab *Altbestand) error {
 	var err error
 	if istVorhanden(dateien, dateiHistorie) {

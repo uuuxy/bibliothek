@@ -43,7 +43,7 @@ func ladeSchlagworteAusStichwoertern(ctx context.Context, q Datenbank, stichwoer
 // Normdatenbegriff ist ein Schlagwort der Gemeinsamen Normdatei aus einem DNB-Satz (MARC 600
 // bis 651 mit $2 gnd; katalogdienste.MetadatenErgebnis.Normdaten). Formen sind
 // die Schreibweisen, unter denen er in der Liste stehen kann; Anzeige ist die, in der er als
-// neues Wort angeboten wird. Die DNB schreibt eine Person „Kafka, Franz", die Altsoftware-Liste
+// neues Wort angeboten wird. Die DNB schreibt eine Person „Kafka, Franz", die Liste aus der bisherigen Bibliothekssoftware
 // „Kafka <Franz>"; ein neues Wort in der DNB-Form stünde als zweite Person daneben.
 type Normdatenbegriff struct {
 	Anzeige string

@@ -12,7 +12,7 @@
 --
 --   * Die Inventur „nur bestimmte Signatur" filterte auf t.signature_id und traf
 --     damit NULL Exemplare — bei einer Auswahlliste, die nur noch Testrückstände
---     anbot. Nach dem Altsoftware-Import wäre das so geblieben, denn der Import
+--     anbot. Nach dem Import aus der bisherigen Bibliothekssoftware wäre das so geblieben, denn der Import
 --     schreibt signatur (Text), nicht signature_id.
 --
 --   * Der Fehlbestandsbericht (Migration 059) übernahm seine Signatur-Abschrift

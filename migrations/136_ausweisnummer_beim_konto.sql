@@ -1,7 +1,7 @@
 -- Migration 136: Ein Konto bekommt beim Anlegen eine Ausweisnummer — aus EINEM Generator.
 --
 -- Bis hierher entstand eine Ausweisnummer an drei Stellen („Neuer Leser", LUSD-Import,
--- Altsoftware-Übernahme), ein Konto bekam keine: konto_hat_leserzeile (Migration 125) legte die
+-- Übernahme aus der bisherigen Bibliothekssoftware), ein Konto bekam keine: konto_hat_leserzeile (Migration 125) legte die
 -- Leserzeile eines Kollegen ohne Ausweis an, und der Ausweisdruck lieferte dann ein kaputtes
 -- Bild und eine leere Zeile auf der Karte. Entschieden am 16.09.2026, freigegeben am
 -- 22.09.2026. Gemessen am Testserver am 21.09.2026: 8 von 41 Lesern

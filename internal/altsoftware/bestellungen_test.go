@@ -10,7 +10,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-// probeDokument ist ein Bestelldokument, wie Altsoftware es führt.
+// probeDokument ist ein Bestelldokument, wie die bisherige Bibliothekssoftware es führt.
 const probeDokument = `<Bestellung id=""7"" lieferantname=""Aus dem Dokument"" bestellwert=""1.025,50"" rabatt_betrag=""0"">` +
 	`<Position isbn=""978-3-16"" haupttitel=""¬Das¬ Buch"" preis=""9.75"" rabatt=""12"" menge=""2""><Exemplare><Ex en=""101""/><Ex en=""""/><Ex en=""102""/></Exemplare></Position>` +
 	`<Position isbn="""" haupttitel="""" preis=""6"" menge=""x""><Exemplare><Ex en=""103""/></Exemplare></Position></Bestellung>`
@@ -34,7 +34,7 @@ func TestLeseBestellungen(t *testing.T) {
 			Positionen: []Bestellposition{buch, {Preis: 600, Exemplare: []string{"103"}}}},
 		{ID: "8", Lieferant: "Aus dem Dokument", Bestellt: time.Date(2020, 3, 5, 0, 0, 0, 0, time.UTC), Wert: 102550,
 			Positionen: []Bestellposition{buch}},
-		{ID: "9", Lieferant: "[ohne Lieferant, Altsoftware 9]", Bestellt: time.Date(2020, 3, 6, 0, 0, 0, 0, time.UTC)},
+		{ID: "9", Lieferant: "[ohne Lieferant, die bisherige Bibliothekssoftware 9]", Bestellt: time.Date(2020, 3, 6, 0, 0, 0, 0, time.UTC)},
 	}
 	if diff := cmp.Diff(want, bestellungen); diff != "" {
 		t.Errorf("leseBestellungen (-erwartet +ist):\n%s", diff)
@@ -78,7 +78,7 @@ func TestPositionen(t *testing.T) {
 		{Bestellposition: Bestellposition{Titel: "Eins", Menge: 3, Preis: 880, Exemplare: []string{"101", "99", "102"}}, titelID: "T1"},
 		{Bestellposition: Bestellposition{Titel: "Eins", Menge: 2, Preis: 880, Exemplare: []string{"103", "104"}}, titelID: "T1", ergaenzt: true},
 		{Bestellposition: Bestellposition{Titel: "Zwei", Menge: 2, Preis: 500, Exemplare: []string{"201", "202"}}, titelID: "T2", ergaenzt: true},
-		{Bestellposition: Bestellposition{Titel: "[ohne Titel, Altsoftware ]", Menge: 1, Preis: 100, Exemplare: []string{"301"}}, ergaenzt: true},
+		{Bestellposition: Bestellposition{Titel: "[ohne Titel, die bisherige Bibliothekssoftware ]", Menge: 1, Preis: 100, Exemplare: []string{"301"}}, ergaenzt: true},
 	}
 	if diff := cmp.Diff(want, got, cmp.AllowUnexported(bestellzeile{})); diff != "" {
 		t.Errorf("positionen (-erwartet +ist):\n%s", diff)

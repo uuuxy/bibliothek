@@ -110,7 +110,7 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 			key: 'adoptions',
 			gruppe: 'aendert',
 			label: 'Zusammengeführt',
-			hint: 'Bestehende Schüler, die der Export eindeutig trifft: ohne LUSD-ID, etwa von Hand oder aus Altsoftware angelegt, bekommen sie die ID, ohne Geburtsdatum das Datum aus dem Export nachgetragen, kein Duplikat',
+			hint: 'Bestehende Schüler, die der Export eindeutig trifft: ohne LUSD-ID, etwa von Hand oder aus der bisherigen Bibliothekssoftware angelegt, bekommen sie die ID, ohne Geburtsdatum das Datum aus dem Export nachgetragen, kein Duplikat',
 			items: (r.adoptions || []).map((a) => ({ ...a, id: a.schueler_id })),
 			valueClass: 'text-primary'
 		},

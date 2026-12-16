@@ -87,7 +87,7 @@ func TestExemplarEigentum_AnzeigenUndAendern(t *testing.T) {
 		UPDATE buecher_exemplare SET eigentum = 'land', eigentum_quelle = 'altsoftware',
 		       erweiterte_eigenschaften = '{"altsoftware_eigentumsvermerk": "Land Hessen"}'
 		WHERE id = $1`, ausAltsoftware); err != nil {
-		t.Fatalf("Altsoftware-Stand: %v", err)
+		t.Fatalf("Stand aus der bisherigen Bibliothekssoftware: %v", err)
 	}
 	foerderverein := testdaten.LegeExemplarAn(t, pool, lektuere, "EE-FOERDERVEREIN", true, "")
 	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare
@@ -107,7 +107,7 @@ func TestExemplarEigentum_AnzeigenUndAendern(t *testing.T) {
 	pruefeKarte(t, karten, "EE-FOERDERVEREIN", mitteltopf.Schultraeger, "vorgabe", "Förderverein")
 	pruefeKarte(t, karten, "EE-BESTELLT", mitteltopf.Land, "bestellung", "")
 
-	// 2. Ändern: zwei markiert, beide werden „von Hand" — auch das aus Altsoftware, das schon Land war.
+	// 2. Ändern: zwei markiert, beide werden „von Hand" — auch das aus der bisherigen Bibliothekssoftware, das schon Land war.
 	protokoll := func() int {
 		return pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_log WHERE tabelle = 'buecher_exemplare'
 			AND kontext = 'Eigentum von Hand geändert'`)

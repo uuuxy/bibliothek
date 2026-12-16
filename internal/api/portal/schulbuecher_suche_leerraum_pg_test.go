@@ -16,7 +16,7 @@ import (
 )
 
 // Titel-Verwaltung und Lernmittel-Liste suchen am Server und vergleichen den Suchtext mit
-// dem Wortlaut. Altsoftware führt Titel mit zwei Leerzeichen in Folge („La  Peste") und mit
+// dem Wortlaut. Die bisherige Bibliothekssoftware führt Titel mit zwei Leerzeichen in Folge („La  Peste") und mit
 // geschütztem Leerzeichen; „La Peste" traf sie nicht. Die Datenbank speichert Titeltexte
 // mit einem Leerzeichen zwischen den Wörtern, und die Suche nimmt den
 // Suchtext in derselben Form. Der Titel entsteht hier an der Tür der Maske.
@@ -68,7 +68,7 @@ func TestSuche_LeerraumInFolgeTrenntSuchtextUndTitelNicht(t *testing.T) {
 
 	for _, suchtext := range []string{
 		"Leerraumprobe La Peste",               // getippt, wie man tippt
-		"Leerraumprobe La  Peste",              // wie der Titel in Altsoftware steht
+		"Leerraumprobe La  Peste",              // wie der Titel in der bisherigen Bibliothekssoftware steht
 		"leerraumprobe la" + geschuetzt + "pe", // aus einer Liste kopiert, Wortanfang
 		"Camus, Albert",
 		"Camus,  Alb",

@@ -18,7 +18,7 @@ type SignaturBericht struct {
 	AbgleichOK  bool
 }
 
-// signaturname ist eine Untergruppe aus Altsoftwares Systematik: ein Kürzel, der erste Teil der
+// signaturname ist eine Untergruppe aus der Systematik der bisherigen Bibliothekssoftware: ein Kürzel, der erste Teil der
 // Aufschrift (Sig1), und was es bedeutet.
 type signaturname struct{ signatur, name string }
 
@@ -61,7 +61,7 @@ func ordneSignaturNamen(namen []signaturname, anBuechern []string) map[string]st
 	return geordnet
 }
 
-// schreibeSignaturNamen überträgt die Namen der Signaturen. Ein Paket ohne Altsoftwares Systematik hat keine.
+// schreibeSignaturNamen überträgt die Namen der Signaturen. Ein Paket ohne die Systematik der bisherigen Bibliothekssoftware hat keine.
 func (s *schreiber) schreibeSignaturNamen(ctx context.Context, ab *Altbestand) (SignaturBericht, error) {
 	b := SignaturBericht{AbgleichOK: true}
 	const datei = "systematik_ug.csv"
