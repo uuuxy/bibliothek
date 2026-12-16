@@ -192,6 +192,9 @@ func baueMailNachricht(nachricht Nachricht, absender string) ([]byte, error) {
 // strenger Mailserver wiese die Mail ab oder bräche die Daten selbst um.
 const base64Zeilenlaenge = 76
 
+// headerContentType ist der Kopf, den jeder Teil der Nachricht trägt (SonarQube go:S1192).
+const headerContentType = "Content-Type"
+
 // zeilenUmbruch schreibt nach je base64Zeilenlaenge Zeichen ein CRLF.
 type zeilenUmbruch struct {
 	ziel   io.Writer
@@ -237,7 +240,7 @@ func schreibeInhalt(teile *multipart.Writer, nachricht Nachricht) error {
 		return fmt.Errorf("failed to finalize alternative parts: %w", err)
 	}
 	kopf := make(textproto.MIMEHeader)
-	kopf.Set("Content-Type", "multipart/alternative; boundary="+alternativen.Boundary())
+	kopf.Set(headerContentType, "multipart/alternative; boundary="+alternativen.Boundary())
 	teil, err := teile.CreatePart(kopf)
 	if err != nil {
 		return fmt.Errorf("failed to create alternative part: %w", err)
@@ -249,7 +252,7 @@ func schreibeInhalt(teile *multipart.Writer, nachricht Nachricht) error {
 // schreibeTextteil schreibt einen Text oder HTML in quoted-printable als Teil der Nachricht.
 func schreibeTextteil(teile *multipart.Writer, contentType, inhalt string) error {
 	kopf := make(textproto.MIMEHeader)
-	kopf.Set("Content-Type", contentType)
+	kopf.Set(headerContentType, contentType)
 	kopf.Set("Content-Transfer-Encoding", "quoted-printable")
 	teil, err := teile.CreatePart(kopf)
 	if err != nil {
@@ -279,7 +282,7 @@ func schreibeAnhang(teile *multipart.Writer, anhang Anhang) error {
 	name := strings.NewReplacer("\r", "", "\n", "", `"`, "").Replace(anhang.Name)
 	contentType := strings.NewReplacer("\r", "", "\n", "").Replace(anhang.ContentType)
 	kopf := make(textproto.MIMEHeader)
-	kopf.Set("Content-Type", contentType)
+	kopf.Set(headerContentType, contentType)
 	kopf.Set("Content-Transfer-Encoding", "base64")
 	kopf.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
 	teil, err := teile.CreatePart(kopf)

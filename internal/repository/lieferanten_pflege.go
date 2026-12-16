@@ -71,17 +71,23 @@ func LadeLieferanten(ctx context.Context, db Datenbank) ([]LieferantenZeile, err
 	return lieferanten, rows.Err()
 }
 
+// LieferantEingabe sind die Stammdaten eines neuen Lieferanten. Ein Satz Nachlass, der nil ist,
+// bekommt die Vorgabe der Spalte; sie steht so nur im Schema.
+type LieferantEingabe struct {
+	Name, Email, Kundennummer, KundennummerSchultraeger string
+	NachlassLand, NachlassSchultraeger                  *int
+}
+
 // LegeLieferantAn legt einen Lieferanten ohne das Merkmal Hauptlieferant an und liefert
-// Kennung, Zeitpunkt der Anlage und die zwei Sätze Nachlass. Ein Satz, der nil ist, bekommt die
-// Vorgabe der Spalte; sie steht so nur im Schema. Beide Anweisungen laufen in der Transaktion des
-// Aufrufers.
-func LegeLieferantAn(ctx context.Context, db Datenbank, name, email, kundennummer, kundennummerSchultraeger string, nachlassLand, nachlassSchultraeger *int) (z LieferantenZeile, err error) {
-	z = LieferantenZeile{Name: name, Email: email, Kundennummer: kundennummer, KundennummerSchultraeger: kundennummerSchultraeger}
+// Kennung, Zeitpunkt der Anlage und die zwei Sätze Nachlass. Beide Anweisungen laufen in der
+// Transaktion des Aufrufers.
+func LegeLieferantAn(ctx context.Context, db Datenbank, e LieferantEingabe) (z LieferantenZeile, err error) {
+	z = LieferantenZeile{Name: e.Name, Email: e.Email, Kundennummer: e.Kundennummer, KundennummerSchultraeger: e.KundennummerSchultraeger}
 	if err = db.QueryRow(ctx, `
 			INSERT INTO lieferanten (name, email, kundennummer, kundennummer_schultraeger)
 			VALUES ($1, $2, $3, $4)
 			RETURNING id, erstellt_am
-		`, name, email, kundennummer, kundennummerSchultraeger).Scan(&z.ID, &z.ErstelltAm); err != nil {
+		`, e.Name, e.Email, e.Kundennummer, e.KundennummerSchultraeger).Scan(&z.ID, &z.ErstelltAm); err != nil {
 		return z, err
 	}
 	err = db.QueryRow(ctx, `
@@ -90,7 +96,7 @@ func LegeLieferantAn(ctx context.Context, db Datenbank, name, email, kundennumme
 			       nachlass_schultraeger = COALESCE($3, nachlass_schultraeger)
 			 WHERE id = $1
 			RETURNING nachlass_land, nachlass_schultraeger
-		`, z.ID, nachlassLand, nachlassSchultraeger).Scan(&z.NachlassLand, &z.NachlassSchultraeger)
+		`, z.ID, e.NachlassLand, e.NachlassSchultraeger).Scan(&z.NachlassLand, &z.NachlassSchultraeger)
 	return z, err
 }
 
@@ -101,11 +107,18 @@ type LieferantStand struct {
 	NachlassLand, NachlassSchultraeger     int
 }
 
+// LieferantAenderung nennt, was an den Stammdaten eines Lieferanten geändert wird; ein Feld, das
+// nil ist, behält seinen Wert.
+type LieferantAenderung struct {
+	Name, Email, Kundennummer, KundennummerSchultraeger *string
+	NachlassLand, NachlassSchultraeger                  *int
+}
+
 // AendereLieferantStammdaten schreibt die genannten Stammdaten und liefert den Stand davor und
-// danach; ein Feld, das nil ist, behält seinen Wert. Den alten Stand liest die Anweisung aus
-// der gesperrten Zeile. alt.Haupt füllt sie nicht: Ob das Merkmal sich geändert hat, weiß der
-// Aufrufer. Ein unbekannter Lieferant ist pgx.ErrNoRows.
-func AendereLieferantStammdaten(ctx context.Context, db Datenbank, id string, name, email, kundennummer, zweitnummer *string, nachlassLand, nachlassSchultraeger *int) (alt, neu LieferantStand, err error) {
+// danach. Den alten Stand liest die Anweisung aus der gesperrten Zeile. alt.Haupt füllt sie
+// nicht: Ob das Merkmal sich geändert hat, weiß der Aufrufer. Ein unbekannter Lieferant ist
+// pgx.ErrNoRows.
+func AendereLieferantStammdaten(ctx context.Context, db Datenbank, id string, a LieferantAenderung) (alt, neu LieferantStand, err error) {
 	err = db.QueryRow(ctx, `
 		WITH alt AS (
 			SELECT name, email, kundennummer, kundennummer_schultraeger, nachlass_land, nachlass_schultraeger
@@ -123,7 +136,7 @@ func AendereLieferantStammdaten(ctx context.Context, db Datenbank, id string, na
 		          l.nachlass_land, l.nachlass_schultraeger,
 		          alt.name, alt.email, alt.kundennummer, alt.kundennummer_schultraeger,
 		          alt.nachlass_land, alt.nachlass_schultraeger`,
-		name, email, kundennummer, id, zweitnummer, nachlassLand, nachlassSchultraeger,
+		a.Name, a.Email, a.Kundennummer, id, a.KundennummerSchultraeger, a.NachlassLand, a.NachlassSchultraeger,
 	).Scan(&neu.Name, &neu.Email, &neu.Kundennummer, &neu.Zweitnummer, &neu.Haupt,
 		&neu.NachlassLand, &neu.NachlassSchultraeger,
 		&alt.Name, &alt.Email, &alt.Kundennummer, &alt.Zweitnummer,

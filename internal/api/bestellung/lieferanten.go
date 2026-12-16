@@ -138,8 +138,14 @@ func (t *Tueren) legeLieferantAn(ctx context.Context, req lieferantAnlegenAnfrag
 		return repository.LieferantenZeile{}, err
 	}
 	defer db.Verwerfe(ctx, tx)
-	z, err := repository.LegeLieferantAn(ctx, tx, req.Name, req.Email, req.Kundennummer, kundennummerSchultraeger(req),
-		req.NachlassLand, req.NachlassSchultraeger)
+	z, err := repository.LegeLieferantAn(ctx, tx, repository.LieferantEingabe{
+		Name:                     req.Name,
+		Email:                    req.Email,
+		Kundennummer:             req.Kundennummer,
+		KundennummerSchultraeger: kundennummerSchultraeger(req),
+		NachlassLand:             req.NachlassLand,
+		NachlassSchultraeger:     req.NachlassSchultraeger,
+	})
 	if err != nil {
 		return repository.LieferantenZeile{}, err
 	}
@@ -327,8 +333,14 @@ func (t *Tueren) schreibeLieferant(ctx context.Context, id string, req lieferant
 		}
 	}
 
-	alt, neu, err = repository.AendereLieferantStammdaten(ctx, tx, id, req.Name, req.Email, req.Kundennummer, req.KundennummerSchultraeger,
-		req.NachlassLand, req.NachlassSchultraeger)
+	alt, neu, err = repository.AendereLieferantStammdaten(ctx, tx, id, repository.LieferantAenderung{
+		Name:                     req.Name,
+		Email:                    req.Email,
+		Kundennummer:             req.Kundennummer,
+		KundennummerSchultraeger: req.KundennummerSchultraeger,
+		NachlassLand:             req.NachlassLand,
+		NachlassSchultraeger:     req.NachlassSchultraeger,
+	})
 	if err != nil {
 		return alt, neu, err
 	}
