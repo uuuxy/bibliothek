@@ -75,8 +75,8 @@
 </script>
 
 <!-- Die Kachel ist für Hilfstechnik kein Knopf: Mit dem Stift darin wäre sie ein Bedienelement
-     im Bedienelement (axe: nested-interactive). Der Knopf ist das Cover. Der Klick auf die ganze
-     Fläche bleibt als Komfort für Maus und Finger, ohne Rolle, deshalb die beiden Ausnahmen
+     im Bedienelement (axe: nested-interactive). Der Knopf liegt über dem Cover. Der Klick auf die
+     ganze Fläche bleibt als Komfort für Maus und Finger, ohne Rolle, deshalb die beiden Ausnahmen
      darunter. Der Stift stoppt die Weitergabe: Er öffnet nicht auch die Akte (BuchKarte.test.js). -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->

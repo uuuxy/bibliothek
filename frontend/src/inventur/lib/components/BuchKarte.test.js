@@ -42,6 +42,15 @@ describe('BuchKarte — wohin die Klicks gehen', () => {
 
 		expect(akte).toHaveBeenCalledTimes(1);
 	});
+
+	// WCAG 2.5.3: Ohne Bild zeigt der Platzhalter Fach und Titel. Im Knopf, der nur den Titel als
+	// Namen trägt, wäre der sichtbare Text mehr als der Name (axe: label-content-name-mismatch).
+	it('ohne Bild liegt der Text des Platzhalters unter dem Knopf, nicht in ihm', () => {
+		const { getByRole, getByText } = render(BuchKarte, { titel: { ...buch, isbn: '' } });
+
+		expect(getByText('Mathematik', { selector: '[data-platzhalter] p' })).toBeTruthy();
+		expect(getByRole('button', { name: buch.title }).textContent?.trim()).toBe(buch.title);
+	});
 });
 
 // Ankreuzen für die Bücherliste. M3, Selection: ein Kästchen beim Zeigen, nach dem ersten an allen;

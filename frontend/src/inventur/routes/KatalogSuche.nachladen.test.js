@@ -49,7 +49,7 @@ describe('Medienkatalog: Exemplar eines Titels, der nach dem Laden dazukam', () 
 	it('lädt die Liste neu und zeigt den Titel', async () => {
 		vi.mocked(holeBuecherListe).mockResolvedValueOnce([ALT]).mockResolvedValue([ALT, NEU]);
 		render(Katalogseite);
-		await screen.findByText('Green Line 3');
+		await screen.findByRole('heading', { level: 2, name: 'Green Line 3' });
 
 		await scanne('B-9001');
 
@@ -66,7 +66,7 @@ describe('Medienkatalog: Exemplar eines Titels, der nach dem Laden dazukam', () 
 			.mockResolvedValueOnce([ALT])
 			.mockReturnValueOnce(new Promise((r) => (liefere = r)));
 		render(Katalogseite);
-		await screen.findByText('Green Line 3');
+		await screen.findByRole('heading', { level: 2, name: 'Green Line 3' });
 
 		await scanne('B-9001');
 		await vi.waitFor(() => expect(holeBuecherListe).toHaveBeenCalledTimes(2));
@@ -81,7 +81,7 @@ describe('Medienkatalog: Exemplar eines Titels, der nach dem Laden dazukam', () 
 	it('fragt je Titel einmal und nennt ihn danach als fehlend', async () => {
 		vi.mocked(holeBuecherListe).mockResolvedValue([ALT]);
 		render(Katalogseite);
-		await screen.findByText('Green Line 3');
+		await screen.findByRole('heading', { level: 2, name: 'Green Line 3' });
 
 		await scanne('B-9001');
 		expect(

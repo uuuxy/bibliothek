@@ -96,7 +96,7 @@ test('Kacheln einer Reihe sind gleich hoch, die Fußzeile liegt auf einer Linie,
 		has: page.getByRole('heading', { level: 2, name: /Naturwissenschaftsunterricht/ })
 	});
 	const ueberlauf = await ohneBild.evaluate((karte) =>
-		[...karte.querySelectorAll('h2 button p')].map((p) => p.scrollWidth - p.clientWidth)
+		[...karte.querySelectorAll('[data-platzhalter] p')].map((p) => p.scrollWidth - p.clientWidth)
 	);
 	expect(ueberlauf, 'Fach und Titel im Platzhalter').toHaveLength(2);
 	await expect(ohneBild.locator('[data-nummer]')).toHaveCount(0);

@@ -76,8 +76,8 @@ describe('Kamera-Scan im Medienkatalog', () => {
 
 		// Zweite Hälfte, und die eigentliche Beschwerde: Es muss auch etwas zu sehen sein.
 		// Im Bestand steht „978-3-06-013076-4", der Scanner liefert Ziffern ohne Trenner.
-		expect(screen.getByText('Green Line 3')).toBeTruthy();
-		expect(screen.queryByText('Ganz anderes Buch')).toBeNull();
+		expect(screen.getByRole('heading', { level: 2, name: 'Green Line 3' })).toBeTruthy();
+		expect(screen.queryByRole('heading', { level: 2, name: 'Ganz anderes Buch' })).toBeNull();
 	});
 
 	it('sagt es, wenn zum gesuchten Code nichts im Bestand steht', async () => {
@@ -92,7 +92,7 @@ describe('Kamera-Scan im Medienkatalog', () => {
 
 		expect(await screen.findByText('Keine Titel gefunden')).toBeTruthy();
 		expect(screen.getByText(/9781234567897/)).toBeTruthy();
-		expect(screen.queryByText('Green Line 3')).toBeNull();
+		expect(screen.queryByRole('heading', { level: 2, name: 'Green Line 3' })).toBeNull();
 	});
 });
 
@@ -124,8 +124,8 @@ describe('Exemplarnummer im Medienkatalog', () => {
 		await sucheNach('2456780012364');
 
 		expect(await screen.findByText('Exemplar 245678 gehört zu „Ganz anderes Buch“')).toBeTruthy();
-		expect(screen.getByText('Ganz anderes Buch')).toBeTruthy();
-		expect(screen.queryByText('Green Line 3')).toBeNull();
+		expect(screen.getByRole('heading', { level: 2, name: 'Ganz anderes Buch' })).toBeTruthy();
+		expect(screen.queryByRole('heading', { level: 2, name: 'Green Line 3' })).toBeNull();
 		expect(screen.queryByText('Keine Titel gefunden')).toBeNull();
 	});
 
@@ -174,7 +174,7 @@ describe('Exemplarnummer im Medienkatalog', () => {
 		vi.mocked(apiFetch).mockClear();
 		await sucheNach('Green');
 
-		expect(screen.getByText('Green Line 3')).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 2, name: 'Green Line 3' })).toBeTruthy();
 		await new Promise((r) => setTimeout(r, 400));
 		expect(vi.mocked(apiFetch)).not.toHaveBeenCalled();
 	});

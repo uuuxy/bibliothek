@@ -261,6 +261,47 @@ for (const farbschema of /** @type {const} */ (['light', 'dark'])) {
 	});
 }
 
+// Ohne Bild trägt die Katalogkachel Fach und Titel im Platzhalter. Die Testdaten haben kein solches
+// Buch; lag der Platzhalter im Knopf mit dem Titel als Namen, meldete axe
+// label-content-name-mismatch. Fach und Buch legt der Test deshalb selbst an.
+for (const farbschema of /** @type {const} */ (['light', 'dark'])) {
+	test.describe(`axe: Katalogkachel ohne Bild, ${farbschema}`, () => {
+		test.use({ colorScheme: farbschema });
+		test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
+
+		test('keine WCAG-A/AA-Verstöße', async ({ page }) => {
+			test.setTimeout(90_000);
+			const s = uniqueSuffix();
+			const titel = `E2E-Axe-ohne-Bild ${s}`;
+			seedSQL(`
+				INSERT INTO systematik_kategorien (kuerzel, bezeichnung)
+				VALUES ('AXO-${s}', 'E2E-Axe-Fach ${s}');
+				WITH t AS (INSERT INTO buecher_titel (titel, subject)
+				           VALUES ('${titel}', 'E2E-Axe-Fach ${s}') RETURNING id)
+				INSERT INTO buecher_exemplare (titel_id, barcode_id) SELECT id, 'B-AXO-${s}' FROM t;
+			`);
+			try {
+				await uiLogin(page);
+				await gehZu(page, '/medienkatalog');
+				await page.locator('#katalog-suchfeld').fill(titel);
+				const karte = page
+					.locator('[data-kachel]')
+					.filter({ has: page.getByRole('heading', { level: 2, name: titel }) });
+				await expect(karte).toHaveCount(1);
+				await expect(karte.locator('img')).toHaveCount(0);
+				await zurRuhe(page);
+				expect(await verstoesse(page), 'Medienkatalog, Buch ohne Bild').toEqual([]);
+			} finally {
+				seedSQL(`
+					DELETE FROM buecher_exemplare WHERE barcode_id = 'B-AXO-${s}';
+					DELETE FROM buecher_titel WHERE titel = '${titel}';
+					DELETE FROM systematik_kategorien WHERE kuerzel = 'AXO-${s}';
+				`);
+			}
+		});
+	});
+}
+
 test('Das Dokument ist Deutsch: <html lang="de">', async ({ page }) => {
 	await page.goto('/');
 	expect(await page.locator('html').getAttribute('lang')).toBe('de');
