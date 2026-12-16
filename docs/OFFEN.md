@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 15.12.2026
+Stand: 16.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -55,8 +55,6 @@ Nur, was kein Test leisten kann.
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 - [ ] Etikettendruck: Ein Ausgleich für Drucker, die versetzt oder nicht bis zum Rand drucken,
   fehlt; Littera hat ihn. (5.273)
-- [ ] Viele Titel auf einmal mit den Katalogdiensten abgleichen, etwa alle eines Fachs, wie Littera.
-  (5.274)
 
 ### Termin
 
@@ -161,15 +159,6 @@ geändert wird sie nur auf Auftrag.
 Das Littera-Handbuch („Dienstprogramme-Etiketten-Medien“) beschreibt beim Etikettendruck einen
 Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand drucken. Das
 Druck-Center druckt jeden Bogen nach den Maßen des Herstellers, ohne Ausgleich.
-
-Nächster Schritt: entscheiden, ob es gebraucht wird; gebaut wird nur auf Auftrag.
-
-### 5.274 Viele Titel auf einmal mit den Katalogdiensten abgleichen
-
-Littera gleicht viele Titel auf einmal mit den Katalogdiensten ab, etwa alle eines Fachs. Hier geht
-es für einen Titel in „Titel bearbeiten“ über den Knopf neben der ISBN, der auch lädt, wenn schon
-ein Titel dasteht (`frontend/src/inventur/lib/components/admin/isbnAbfrage.svelte.js`); für die
-Cover gibt es den Sammellauf (`POST /api/admin/books/retry-covers`).
 
 Nächster Schritt: entscheiden, ob es gebraucht wird; gebaut wird nur auf Auftrag.
 

@@ -109,6 +109,18 @@ var ErrDNBNichtErreichbar = errors.New("DNB nicht erreichbar")
 // ErrNichtInDerDNB heißt: Die DNB hat geantwortet und kennt die ISBN nicht.
 var ErrNichtInDerDNB = errors.New("die DNB kennt diese ISBN nicht")
 
+// errQuelleWeistAb markiert eine Antwort, mit der eine Quelle das Programm abweist, statt über das
+// Buch zu antworten (holeInhalt): 403 (gesperrt), 408 und 429 (zu viele Anfragen). 408 und 429
+// gehen vorüber (Google Cloud Storage, „Retry strategy“); ein anderer Status der 4xx-Reihe gilt
+// wie bisher als Antwort ohne Treffer.
+var errQuelleWeistAb = errors.New("quelle weist die anfrage ab")
+
+// ErrDNBWeistAb heißt: Die DNB hat das Programm abgewiesen (errQuelleWeistAb). Es steht neben
+// ErrNichtInDerDNB im Fehler: Das Formular des Titels sagt dann „kennt die ISBN nicht“, der
+// Abgleich der Angaben (internal/service/angaben.go) hört auf, ohne den Titel als gefragt zu
+// vermerken.
+var ErrDNBWeistAb = errors.New("die DNB weist die anfrage ab")
+
 // ErrUngueltigeISBN heißt: Die Eingabe hat nicht die Form einer ISBN; gefragt wurde niemand.
 var ErrUngueltigeISBN = errors.New("ungültiges ISBN-Format")
 
@@ -130,8 +142,10 @@ func (c *MetadatenClient) SucheDNBNachISBN(kontext context.Context, isbn string)
 	switch {
 	case errors.Is(fehler, errQuelleNichtErreichbar):
 		return nil, fmt.Errorf("%w: %w", ErrDNBNichtErreichbar, fehler)
+	case errors.Is(fehler, errQuelleWeistAb):
+		return nil, fmt.Errorf("%w: %w: %w", ErrNichtInDerDNB, ErrDNBWeistAb, fehler)
 	case fehler != nil:
-		// „nicht gefunden", 4xx oder unlesbare Antwort: Die DNB war da (wie in SucheNachISBN).
+		// „nicht gefunden" oder unlesbare Antwort: Die DNB war da (wie in SucheNachISBN).
 		return nil, fmt.Errorf("%w: %w", ErrNichtInDerDNB, fehler)
 	}
 	return ergebnis, nil
@@ -326,8 +340,13 @@ func (c *MetadatenClient) holeInhalt(kontext context.Context, adresse string) ([
 		// 5xx: Die Quelle ist kaputt, nicht leer.
 		return nil, fmt.Errorf("%w: status %d", errQuelleNichtErreichbar, antwort.StatusCode)
 	}
-	if antwort.StatusCode != http.StatusOK {
-		// 4xx: Die Quelle hat geantwortet — das zählt als erreichbar ohne Treffer.
+	switch antwort.StatusCode {
+	case http.StatusOK:
+	case http.StatusForbidden, http.StatusRequestTimeout, http.StatusTooManyRequests:
+		return nil, fmt.Errorf("%w: status %d", errQuelleWeistAb, antwort.StatusCode)
+	default:
+		// Ein anderer Status der 4xx-Reihe: Die Quelle hat geantwortet — das zählt als erreichbar
+		// ohne Treffer.
 		return nil, fmt.Errorf("status %d", antwort.StatusCode)
 	}
 	return io.ReadAll(io.LimitReader(antwort.Body, 2<<20)) // Max 2 MB

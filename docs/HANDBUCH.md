@@ -100,6 +100,10 @@ _Ausleihe (Theke)_.
   angelegten zuerst; bestellte nie.
 - **Schlagworte aus der DNB:** Bei einem vorhandenen Titel ohne Schlagworte kommen die Vorschläge
   beim Öffnen von selbst. Eingetragen wird nur, was jemand anklickt, und erst mit dem Speichern (§13).
+- **Angaben aus der DNB:** Fehlen einem Titel mit ISBN Autor, Verlag oder Erscheinungsjahr, trägt das
+  Programm sie im Hintergrund aus der DNB nach, ein Titel je Sekunde. Was dasteht, bleibt. Neue
+  Angaben über vorhandene holt _Daten aus dem Internet aktualisieren_ neben der ISBN in der Maske des
+  Titels; sie stehen dann im Formular und gelten erst mit dem Speichern.
 - **Löschen:** Die Exemplare im Haus kommen mit dem Titel ins Abgangsbuch (§13).
 - **Zusammenführen:** Der Titel mit ISBN bekommt alle Exemplare und die fehlenden Angaben.
   Verdoppelt sich in der Zeile „Danach“ die Zahl der Exemplare, standen dieselben Bücher an beiden.

@@ -1,6 +1,6 @@
 // Package jobs fährt die zeitgesteuerten Läufe des Servers: die Löschläufe nach den
 // eingestellten Fristen, die Sicherung der Datenbank mit ihrer Restore-Probe, den Verfall von
-// Vormerkungen und den Abgleich der Cover. Der Zeitplan rechnet in UTC.
+// Vormerkungen und die Abgleiche der Cover und der Angaben. Der Zeitplan rechnet in UTC.
 package jobs
 
 import (
@@ -114,9 +114,9 @@ func (z *Zeitplan) PlaneVormerkungsVerfall(ctx context.Context, melde func(leser
 }
 
 // Starte meldet alle Läufe beim Cron an und startet ihn. Die Läufe bekommen ctx, den Kontext
-// des Servers: Fährt er herunter, brechen sie ab. Den Abgleich der Cover teilt er mit dem Start
-// und dem Server, damit nie zwei Läufe zugleich laufen.
-func (z *Zeitplan) Starte(ctx context.Context, coverAbgleich *service.CoverDienst) {
+// des Servers: Fährt er herunter, brechen sie ab. Die Abgleiche der Cover und der Angaben teilt er
+// mit dem Start, damit von keinem zwei Läufe zugleich laufen.
+func (z *Zeitplan) Starte(ctx context.Context, coverAbgleich *service.CoverDienst, angabenAbgleich *service.AngabenDienst) {
 	// Täglich um Mitternacht: Anonymisierung und Löschung nach DSGVO.
 	if _, err := z.cron.AddFunc("0 0 * * *", func() { z.fuehreNaechtlicheDSGVOAus(ctx) }); err != nil {
 		slog.Error("Scheduler: Failed to register GDPR jobs", "fehler", err)
@@ -162,10 +162,12 @@ func (z *Zeitplan) Starte(ctx context.Context, coverAbgleich *service.CoverDiens
 	}
 
 	// Alle sechs Stunden fehlende und gescheiterte Cover nachladen (neu importierte Titel und
-	// vorübergehende Fehler, Status FAILED); dabei entsteht das WebP im Haus. Läuft der Abgleich
-	// noch vom Start oder vom Knopf, entfällt dieser Lauf.
+	// vorübergehende Fehler, Status FAILED); dabei entsteht das WebP im Haus. Danach leere Angaben
+	// aus der DNB ergänzen, nicht zugleich: Beide fragen die DNB. Läuft einer der beiden noch vom
+	// Start, entfällt er hier.
 	if _, err := z.cron.AddFunc("0 */6 * * *", func() {
 		coverAbgleich.GleicheFehlendeCoverAb(ctx)
+		angabenAbgleich.ErgaenzeFehlendeAngaben(ctx)
 	}); err != nil {
 		slog.Error("Scheduler: Failed to register cover resync job", "fehler", err)
 	}

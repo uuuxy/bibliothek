@@ -12,6 +12,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
+	"bibliothek/internal/katalogdienste"
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
@@ -266,7 +267,7 @@ func pruefeListenpreis(preis *betrag.Cent) error {
 // pruefeJahrUndPreis prüft die beiden Felder, in die ein Scan mit dem Cursor am falschen Ort eine
 // ISBN schreibt: Sie passt in keine der Spalten. Beim Jahr heißt 0 „nicht erfasst“.
 func pruefeJahrUndPreis(eingabe *titelAnfrage) error {
-	if eingabe.Erscheinungsjahr != 0 && !istErscheinungsjahr(eingabe.Erscheinungsjahr) {
+	if eingabe.Erscheinungsjahr != 0 && !katalogdienste.IstErscheinungsjahr(eingabe.Erscheinungsjahr) {
 		return apierrors.BadRequest("Das Erscheinungsjahr muss zwischen 1001 und 2099 liegen. Leer lassen, wenn es unbekannt ist.", nil)
 	}
 	return pruefeListenpreis(eingabe.Listenpreis)

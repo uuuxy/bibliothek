@@ -343,12 +343,13 @@ func main() {
 	go broker.FuehreAus(ctx)
 	slog.Info("Server-Sent Events (SSE) broker started.")
 
-	// 5. Zeitplan der Läufe. Den Abgleich der Cover teilen Zeitplan und Start; so läuft nie mehr als
-	// einer.
+	// 5. Zeitplan der Läufe. Die Abgleiche der Cover und der Angaben teilen Zeitplan und Start; so
+	// läuft von jedem nie mehr als einer.
 	protokollAbfragen := repository.NewProtokollAbfragen(verbindung.Pool)
 	coverAbgleich := service.NewCoverDienst(verbindung.Pool)
+	angabenAbgleich := service.NewAngabenDienst(verbindung.Pool)
 	zeitplan := jobs.NewZeitplan(verbindung.Pool, protokollAbfragen)
-	zeitplan.Starte(ctx, coverAbgleich)
+	zeitplan.Starte(ctx, coverAbgleich, angabenAbgleich)
 	defer zeitplan.Stoppe()
 
 	// Anonymisierung und Löschung nach DSGVO beim Start und alle 24 Stunden.
@@ -365,8 +366,11 @@ func main() {
 	// Datenbank noch nicht bereit ist, ist kein Absturz.
 	laufvermerk.Beginne(laufVerzeichnis)
 
-	// 7. Fehlende Cover im Hintergrund nachladen.
-	go coverAbgleich.GleicheFehlendeCoverAb(ctx)
+	// 7. Fehlende Cover und Angaben im Hintergrund nachladen, nacheinander: Beide fragen die DNB.
+	go safego.FuehreAus("katalog-abgleich", func() {
+		coverAbgleich.GleicheFehlendeCoverAb(ctx)
+		angabenAbgleich.ErgaenzeFehlendeAngaben(ctx)
+	})
 
 	// Warten auf das Signal zum Beenden.
 	<-ctx.Done()

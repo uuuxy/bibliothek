@@ -15,20 +15,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// leseErscheinungsjahr liest ein plausibles Erscheinungsjahr (1001 bis 2099) aus rohem Text.
-func leseErscheinungsjahr(roh string) *int {
-	if roh == "" {
-		return nil
-	}
-	var j int
-	if _, err := fmt.Sscanf(roh, "%d", &j); err == nil && istErscheinungsjahr(j) {
-		return &j
-	}
-	return nil
-}
-
-func istErscheinungsjahr(jahr int) bool { return jahr > 1000 && jahr < 2100 }
-
 // findeLokalenTitel sucht den Titel, der die ISBN trägt, in jeder Schreibweise und in beiden
 // Längen. Die Rückgabe (nil, nil) heißt: nicht im Katalog.
 //
@@ -49,7 +35,7 @@ func (t *Tueren) findeLokalenTitel(ctx context.Context, isbn string) (*isbnZuTit
 }
 
 func (t *Tueren) schreibeTitelAusMetadaten(ctx context.Context, isbn string, meta *katalogdienste.MetadatenErgebnis) (isbnZuTitelAntwort, error) {
-	jahr := leseErscheinungsjahr(meta.Jahr)
+	jahr := meta.Erscheinungsjahr()
 
 	// subject ist ein Fremdschlüssel auf die Systematik: das Fach, das die Katalogdienste
 	// nahelegen, erst anlegen, dann seine kanonische Schreibweise schreiben.
