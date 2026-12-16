@@ -14,6 +14,7 @@ import (
 	"bibliothek/internal/pkg/bestelllink"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -45,7 +46,10 @@ type oeffentlicheBestellung struct {
 	// Mittel nennt den Topf mit dem Wort des Anschreibens (internal/pkg/mitteltopf): Der Händler
 	// bekommt am selben Tag zwei gleich aussehende Links und muss sie auseinanderhalten.
 	// Leer bei Alt-Bestellungen ohne Zuordnung — ihr Topf wird nicht geraten.
-	Mittel          string                 `json:"mittel"`
+	Mittel string `json:"mittel"`
+	// Nachlass steht neben dem Topf wie im Betreff der Mail („12 % Nachlass“); leer bei einer
+	// Bestellung von vor dem Nachlass.
+	Nachlass        string                 `json:"nachlass"`
 	Kundennummer    string                 `json:"kundennummer"`
 	Bestelldatum    time.Time              `json:"bestelldatum"`
 	AnzahlExemplare int                    `json:"anzahl_exemplare"`
@@ -125,6 +129,7 @@ func (t *Tueren) ladeOeffentlicheBestellung(ctx context.Context, bestellungID st
 	}
 	if texte, err := mitteltopf.TexteFuer(kopf.Mittel); err == nil {
 		a.Mittel = texte.Kurz
+		a.Nachlass = service.NachlassText(kopf.Nachlass)
 	}
 
 	positionen, err := repository.LadeOeffentlichePositionen(ctx, t.DB.Pool, bestellungID)

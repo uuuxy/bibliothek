@@ -50,7 +50,7 @@ var parameterStrukturen = map[string]string{
 	"paarSignale":            "fehlendes Feld = ein Signal der Umbenennungs-Paarung zählt still nie",
 	"leserAenderung":         "fehlendes Feld = Nachtrag ohne Protokolleintrag oder Schul-E-Mail ohne Konto",
 	"nachbuchAbsender":       "fehlendes Feld = Nachbuchung ohne Bearbeiter, mit unberichtigter Uhr oder ohne Entscheidung über den Sperrgrund",
-	"BestellMailWerte":       "fehlendes Feld = Bestellmail ohne Kundennummer, ohne Bestätigungs-Link oder ohne den Vermerk zum Topf",
+	"BestellMailWerte":       "fehlendes Feld = Bestellmail ohne Kundennummer, ohne Bestätigungs-Link, ohne den Vermerk zum Topf oder ohne Nachlass",
 }
 
 func TestParameterStrukturen_JedesLiteralSetztJedesFeld(t *testing.T) {

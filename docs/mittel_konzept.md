@@ -323,7 +323,10 @@ Behörde, nur den Topf (Vorgabe: kein Rechts- oder Regionalbezug außerhalb der
 Formulare an Schüler). Der Nachlass steht je Topf am Lieferanten (Migration 212): ein Satz für
 die Lernmittelfreiheit, einer für Schülerbücherei und Spende. Die Bestellung rechnet ihn vom
 Ladenpreis ab und hält ihn fest; mit dem Topf wechseln Satz, Summe und Kundennummer (FACHKONZEPT.md
-„Eine Bestellung = ein Topf“). Gates: `internal/api/bestellung/bestellung_mittel_pg_test.go`,
+„Eine Bestellung = ein Topf“). Die Mail an den Händler beginnt mit einem Kasten aus Topf, Nachlass,
+Anzahl und Kundennummer und nennt den Nachlass im Betreff; beim Topfwechsel bekommt der Händler auf
+Wunsch eine kurze Mail dazu. Gates: `internal/api/bestellung/bestellung_mittel_pg_test.go`,
+`internal/api/bestellung/bestellung_topfmail_pg_test.go`, `internal/service/bestellmail_nachlass_test.go`,
 `internal/service/bestellung_nachlass_pg_test.go`, `internal/api/bestellung/lieferant_nachlass_pg_test.go`,
 `internal/db/bestellung_mittel_nachtrag_pg_test.go`, `internal/api/bestellung/bestellanschreiben_test.go`,
 `internal/service/bestellmail_mittel_test.go`, `internal/api/katalog/titel_lernmittel_pg_test.go`,

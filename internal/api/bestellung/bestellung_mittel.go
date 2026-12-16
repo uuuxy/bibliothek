@@ -29,6 +29,9 @@ import (
 type mittelKorrigierenAnfrage struct {
 	Mittel string `json:"mittel"`
 	Grund  string `json:"grund"`
+	// HaendlerInformieren schickt dem Händler eine kurze Mail mit neuem Topf, Nachlass und
+	// Kundennummer; nur für eine Bestellung, die per Mail bei ihm ist.
+	HaendlerInformieren bool `json:"haendler_informieren"`
 }
 
 // aktionBestellungMittelKorrigiert ist die Aktion im Protokoll der Verwaltung.
@@ -62,6 +65,14 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	var anschrift repository.TopfmailAnschrift
+	if req.HaendlerInformieren {
+		var ok bool
+		if anschrift, ok = t.anschriftFuerTopfmail(w, r, id); !ok {
+			return
+		}
+	}
+
 	k, err := repository.KorrigiereBestellungMittel(r.Context(), t.DB.Pool, id, req.Mittel)
 	if errors.Is(err, pgx.ErrNoRows) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Bestellung nicht gefunden", nil)
@@ -81,21 +92,26 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 		von = *k.Vorher
 	}
 	geaendert := von != req.Mittel
+	informiert := false
+	if geaendert && req.HaendlerInformieren {
+		informiert = t.informiereHaendler(r.Context(), id, anschrift, k, req.Mittel, von)
+	}
 	if geaendert {
 		t.ProtokolliereVerwaltung(r.Context(), aktionBestellungMittelKorrigiert, map[string]any{
 			"bestellung_id": id, "von": von, "nach": req.Mittel, "grund": grund,
 			"kundennummer_von": k.KundennummerVorher, "kundennummer_nach": k.Kundennummer,
-			"nachlass_von": k.NachlassVorher, "nachlass_nach": k.Nachlass,
+			"nachlass_von": k.NachlassVorher, "nachlass_nach": k.Nachlass, "haendler_informiert": informiert,
 		})
 		t.MeldeBestellstand()
 	}
 
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{
-		"id":           id,
-		"mittel":       req.Mittel,
-		"von":          von,
-		"geaendert":    geaendert,
-		"kundennummer": k.Kundennummer,
-		"nachlass":     k.Nachlass,
+		"id":                  id,
+		"mittel":              req.Mittel,
+		"von":                 von,
+		"geaendert":           geaendert,
+		"kundennummer":        k.Kundennummer,
+		"nachlass":            k.Nachlass,
+		"haendler_informiert": informiert,
 	})
 }

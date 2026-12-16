@@ -16,7 +16,7 @@ import (
 // Token → HTTP-Aufruf.
 //
 // Der Händler bekommt am selben Tag mehrere gleich aussehende Links; die Seite nennt deshalb den
-// Topf. Beide Größen gehen in jedem Topf: Wer druckt, wählt die Größe, denn auch ein Klassensatz
+// Topf und seinen Nachlass. Beide Größen gehen in jedem Topf: Wer druckt, wählt die Größe, denn auch ein Klassensatz
 // der Schülerbücherei oder einer Spende kann das große Etikett brauchen.
 func TestLieferantenSeite_TopfUndBeideGroessen(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -28,11 +28,13 @@ func TestLieferantenSeite_TopfUndBeideGroessen(t *testing.T) {
 		// ohne Zuordnung, Migration 109).
 		mittel   string
 		wantWort string
+		// wantNachlass steht neben dem Topf: der vorbelegte Satz des Lieferanten für den Topf.
+		wantNachlass string
 	}{
-		{"Lernmittelfreiheit", mitteltopf.Land, "Lernmittelfreiheit"},
-		{"Schülerbücherei", mitteltopf.Schultraeger, "Schülerbücherei"},
-		{"Spende", mitteltopf.Spende, "Spende"},
-		{"Alt-Bestellung ohne Zuordnung", "", ""},
+		{"Lernmittelfreiheit", mitteltopf.Land, "Lernmittelfreiheit", "12 % Nachlass"},
+		{"Schülerbücherei", mitteltopf.Schultraeger, "Schülerbücherei", "10 % Nachlass"},
+		{"Spende", mitteltopf.Spende, "Spende", "10 % Nachlass"},
+		{"Alt-Bestellung ohne Zuordnung", "", "", ""},
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
@@ -59,8 +61,8 @@ func TestLieferantenSeite_TopfUndBeideGroessen(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Ansicht laden: %v", err)
 			}
-			if ansicht.Mittel != f.wantWort {
-				t.Errorf("Seite nennt den Topf %q, erwartet %q", ansicht.Mittel, f.wantWort)
+			if ansicht.Mittel != f.wantWort || ansicht.Nachlass != f.wantNachlass {
+				t.Errorf("Seite nennt den Topf %q mit %q, erwartet %q mit %q", ansicht.Mittel, ansicht.Nachlass, f.wantWort, f.wantNachlass)
 			}
 			for _, groesse := range []string{"klein", "gross"} {
 				if rec := etikettenBogenHolen(t, srv, token, groesse, ""); rec.Code != http.StatusOK {

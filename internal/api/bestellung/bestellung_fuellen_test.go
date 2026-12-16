@@ -65,6 +65,7 @@ func TestBestellmailDatenAus_FuelltJedesFeldAusDerBestellung(t *testing.T) {
 		BestaetigungsToken: "token-1",
 		LinkGueltigBis:     &ablauf,
 		Mittel:             mitteltopf.Schultraeger,
+		Nachlass:           10,
 		BestellteTitel: []service.BestellterTitel{
 			{Titel: "Titel 1", Autor: "Autor 1", ISBN: "isbn-1", Verlag: "Verlag 1", Menge: 3},
 			{Titel: "Titel 2", Autor: "Autor 2", ISBN: "isbn-2", Verlag: "Verlag 2", Menge: 2},
@@ -74,10 +75,12 @@ func TestBestellmailDatenAus_FuelltJedesFeldAusDerBestellung(t *testing.T) {
 			{BarcodeID: "B-2", Titel: "Titel 2", Autor: "Autor 2", ISBN: "isbn-2", AnschaffungsJahr: "2026", Signatur: "Sig 2", Topf: mitteltopf.Land},
 		},
 	}
+	zehn := 10
 	will := bestellmailDaten{
 		Empfaenger:        "haendler@example.invalid",
 		Kundennummer:      "K-7",
 		Mittel:            mitteltopf.Schultraeger,
+		Nachlass:          &zehn,
 		Exemplare:         5,
 		IstHauptlieferant: true,
 		Token:             "token-1",

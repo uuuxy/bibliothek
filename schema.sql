@@ -425,7 +425,7 @@ Ihre Schulbibliothek'
 ),
 (
     'BESTELLUNG_HAENDLER',
-    'Buchbestellung {{.Mittel}} vom {{.Datum}}, Kundennummer {{.Kundennummer}}',
+    'Buchbestellung {{.Mittel}}, {{.Nachlass}}, vom {{.Datum}}, Kundennummer {{.Kundennummer}}',
     'Sehr geehrte Damen und Herren,
 
 anbei erhalten Sie unsere Buchbestellung vom {{.Datum}} zur Kundennummer {{.Kundennummer}} sowie den zugehörigen Barcode-Bogen zur Vorab-Beklebung der Exemplare.
@@ -2098,7 +2098,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('209_fach_etikettfarbe_entfaellt.sql'),
 ('210_titel_angaben_abgleich.sql'),
 ('211_namen_der_altsoftware.sql'),
-('212_nachlass_je_topf.sql')
+('212_nachlass_je_topf.sql'),
+('213_haendlermail_nachlass_im_betreff.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

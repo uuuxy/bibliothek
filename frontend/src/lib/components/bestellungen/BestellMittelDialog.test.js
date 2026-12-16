@@ -8,7 +8,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
-import { apiClient } from '../../apiFetch.js';
+import { apiClient, FRIST_MAILVERSAND_MS } from '../../apiFetch.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import BestellMittelDialog from './BestellMittelDialog.svelte';
 
@@ -63,10 +63,11 @@ describe('BestellMittelDialog', () => {
 		});
 		await fireEvent.click(getByRole('button', { name: 'Topf ändern' }));
 		await waitFor(() =>
-			expect(apiPut).toHaveBeenCalledWith('/api/bestellungen/b1/mittel', {
-				mittel: 'spende',
-				grund: 'Spende des Fördervereins'
-			})
+			expect(apiPut).toHaveBeenCalledWith(
+				'/api/bestellungen/b1/mittel',
+				{ mittel: 'spende', grund: 'Spende des Fördervereins' },
+				{ timeoutMs: FRIST_MAILVERSAND_MS }
+			)
 		);
 	});
 

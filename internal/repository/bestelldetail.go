@@ -54,6 +54,9 @@ type BestellungKopf struct {
 	// LinkNichtErhalten: Der Bestätigungs-Link stand in einer Mail, die nicht rausging
 	// (sqlBestelllinkNichtErhalten). Der Bestätigungsblock sagt dann nicht, er sei unterwegs.
 	LinkNichtErhalten bool `json:"link_nicht_erhalten"`
+	// PerMailHinaus: Die Bestellung ist per Mail beim Händler (sqlPerMailHinaus). Nur dann bietet
+	// „Topf ändern“ an, ihn per Mail zu informieren.
+	PerMailHinaus bool `json:"per_mail_hinaus"`
 }
 
 // BestellPositionDetail ist eine bestellte Zeile mit den Angaben aus dem Titel. Autor, Verlag
@@ -142,13 +145,14 @@ func (a *BestelldetailAbfragen) ladeKopf(ctx context.Context, bestellungID strin
 		       bestaetigt_am, bestaetigt_durch, etiketten_groesse,
 		       (bestaetigungs_token_hash IS NOT NULL
 		        AND (token_gueltig_bis IS NULL OR token_gueltig_bis > now())),
-		       token_gueltig_bis, coalesce(mittel, ''), nachlass, `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`
+		       token_gueltig_bis, coalesce(mittel, ''), nachlass, `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`,
+		       `+sqlPerMailHinaus+`
 		FROM bestellungen_verlauf b
 		WHERE id = $1
 	`, bestellungID).Scan(&k.ID, &k.LieferantName, &k.LieferantEmail, &k.Kundennummer,
 		&k.Bestelldatum, &k.Gesamtbetrag, &k.AnzahlExemplare, &k.MitBestaetigung,
 		&k.BestaetigtAm, &k.BestaetigtDurch, &k.EtikettenGroesse, &k.LinkAktiv, &k.LinkGueltigBis, &k.Mittel,
-		&k.Nachlass, &k.MailGescheitertAm, &k.LinkNichtErhalten)
+		&k.Nachlass, &k.MailGescheitertAm, &k.LinkNichtErhalten, &k.PerMailHinaus)
 	if err != nil {
 		return nil, err
 	}

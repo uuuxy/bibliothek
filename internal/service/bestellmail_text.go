@@ -22,9 +22,9 @@ import (
 // Der Text, der gilt, wenn die Vorlage BESTELLUNG_HAENDLER fehlt oder ein Feld leer ist: Die
 // Bestellung bleibt so versandfähig. {{.Mittel}} steht im Betreff, damit der Topf im Postfach
 // des Händlers zwischen allen anderen Bestellungen sichtbar ist, und im Text mit der Bitte, ihn
-// auf die Rechnung zu übernehmen.
+// auf die Rechnung zu übernehmen. {{.Nachlass}} steht im Betreff gleich dahinter.
 const (
-	bestellMailVorgabeBetreff = "Buchbestellung {{.Mittel}} vom {{.Datum}}, Kundennummer {{.Kundennummer}}"
+	bestellMailVorgabeBetreff = "Buchbestellung {{.Mittel}}, {{.Nachlass}}, vom {{.Datum}}, Kundennummer {{.Kundennummer}}"
 	bestellMailVorgabeText    = "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Buchbestellung vom {{.Datum}} zur Kundennummer {{.Kundennummer}} sowie den zugehörigen Barcode-Bogen zur Vorab-Beklebung der Exemplare.\n\nDiese Bestellung: {{.Mittel}}. Den Vermerk finden Sie auch im Anschreiben; bitte führen Sie ihn auf der Rechnung.\n\nBestellte Titel: {{.AnzahlTitel}}\nGesamtanzahl Exemplare: {{.AnzahlExemplare}}\n\nMit freundlichen Grüßen\nSchulbibliothek"
 )
 
@@ -39,8 +39,12 @@ func LadeBestellMailVorlage(ctx context.Context, pool db.Pool) (betreff, text st
 	return betreff, text
 }
 
-// platzhalterMittel steht in der Vorlage für den Topf der Bestellung.
-const platzhalterMittel = "{{.Mittel}}"
+// platzhalterMittel steht in der Vorlage für den Topf der Bestellung, platzhalterNachlass für
+// ihren Nachlass („12 % Nachlass“).
+const (
+	platzhalterMittel   = "{{.Mittel}}"
+	platzhalterNachlass = "{{.Nachlass}}"
+)
 
 // BestellMailWerte sind die Angaben der Bestellung, die die Platzhalter der Vorlage füllen.
 type BestellMailWerte struct {
@@ -56,11 +60,22 @@ type BestellMailWerte struct {
 	// Mittel ist der Topf der Bestellung (mitteltopf.Land, mitteltopf.Schultraeger oder
 	// mitteltopf.Spende).
 	Mittel string
+	// Nachlass ist der Satz der Bestellung in Prozent, nil bei einer Bestellung von vor dem
+	// Nachlass.
+	Nachlass *int
+}
+
+// NachlassText ist der Nachlass, wie er in Betreff, Kasten und Anschreiben steht; leer ohne Satz.
+func NachlassText(nachlass *int) string {
+	if nachlass == nil {
+		return ""
+	}
+	return fmt.Sprintf("%d %% Nachlass", *nachlass)
 }
 
 // LoeseBestellMailAuf ersetzt die Platzhalter der Bestellvorlage in Betreff und Text. Setzt die
-// Vorlage den Topf oder den Link nicht selbst, hängt die Funktion sie an: Der Vermerk ist
-// Pflicht auf der Bestellung, und ohne den Link bestätigt der Händler nicht.
+// Vorlage den Topf, den Nachlass im Betreff oder den Link nicht selbst, hängt die Funktion sie
+// an: Vermerk und Nachlass richten die Rechnung, und ohne den Link bestätigt der Händler nicht.
 func LoeseBestellMailAuf(betreff, text string, werte BestellMailWerte) (betreffFertig, textFertig string) {
 	// Ohne gültigen Topf bleiben Platzhalter und Vermerk aus. Verschickt wird eine solche Mail
 	// nicht: Ihr Anschreiben lehnt den Topf ab.
@@ -71,7 +86,8 @@ func LoeseBestellMailAuf(betreff, text string, werte BestellMailWerte) (betreffF
 	if werte.Link == "" {
 		werte.GueltigBis = nil
 	}
-	ersetzer := strings.NewReplacer(
+	nachlass := NachlassText(werte.Nachlass)
+	paare := []string{
 		"{{.Datum}}", schulzeit.Jetzt().Format(datumsformatDE),
 		"{{.Kundennummer}}", werte.Kundennummer,
 		"{{.AnzahlTitel}}", strconv.Itoa(werte.AnzahlTitel),
@@ -79,8 +95,17 @@ func LoeseBestellMailAuf(betreff, text string, werte BestellMailWerte) (betreffF
 		"{{.BestaetigungsLink}}", werte.Link,
 		"{{.LinkGueltigBis}}", linkFrist(werte.GueltigBis),
 		platzhalterMittel, texte.Kurz,
-	)
+	}
+	if nachlass == "" {
+		// Ohne Satz fällt der Platzhalter samt dem Komma davor weg, sonst bliebe „Lernmittelfreiheit,
+		// , vom“ stehen. Der Ersetzer nimmt bei gleicher Stelle das erste passende Paar.
+		paare = append(paare, ", "+platzhalterNachlass+",", "", ", "+platzhalterNachlass, "")
+	}
+	ersetzer := strings.NewReplacer(append(paare, platzhalterNachlass, nachlass)...)
 	betreffFertig, textFertig = ergaenzeMittelVermerk(ersetzer.Replace(betreff), ersetzer.Replace(text), betreff, text, texte)
+	if nachlass != "" && !strings.Contains(betreff, platzhalterNachlass) {
+		betreffFertig += " · " + nachlass
+	}
 	return betreffFertig, ergaenzeLinkAbsatz(textFertig, text, werte.Link, werte.GueltigBis)
 }
 

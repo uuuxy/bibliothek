@@ -63,6 +63,9 @@ type Texte struct {
 	// Traeger nennt, wessen Geld der Topf ist. Berichte setzen ihn hinter die Kurzform, damit
 	// die Zahl ohne Vorwissen lesbar ist; im Anschreiben an den Händler steht er nicht.
 	Traeger string
+	// Geld nennt, woraus der Topf bezahlt wird; im Kasten der Bestellmail steht es hinter der
+	// Kurzform, damit der Händler den Topf ohne Vorwissen einordnet.
+	Geld string
 	// Betreff ist die Betreffzeile des Anschreibens.
 	Betreff string
 	// Vermerk ist der ganze Satz im Anschreiben, und in der Mail, wenn ihre Vorlage den
@@ -77,12 +80,14 @@ var texte = map[string]Texte{
 	Land: {
 		Kurz:    "Lernmittelfreiheit",
 		Traeger: "Land",
+		Geld:    "Landesmittel",
 		Betreff: "Bestellung im Rahmen der Lernmittelfreiheit",
 		Vermerk: "Die Bücher werden im Rahmen der Lernmittelfreiheit als Sammelbestellung der Schule beschafft.",
 	},
 	Schultraeger: {
 		Kurz:    "Schülerbücherei",
 		Traeger: "Schulträger",
+		Geld:    "Mittel des Schulträgers",
 		Betreff: "Bestellung für die Schülerbücherei",
 		Vermerk: "Die Bücher sind eine Anschaffung für die Schülerbücherei aus Mitteln des Schulträgers und keine Beschaffung im Rahmen der Lernmittelfreiheit.",
 	},
@@ -90,6 +95,7 @@ var texte = map[string]Texte{
 	Spende: {
 		Kurz:    "Spende",
 		Traeger: "ohne Topf",
+		Geld:    "Spendenmittel",
 		Betreff: "Bestellung aus Spendenmitteln",
 		Vermerk: "Die Bücher sind eine Spende und keine Beschaffung aus Mitteln des Landes oder des Schulträgers.",
 	},

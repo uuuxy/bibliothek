@@ -159,7 +159,7 @@ func TestBestellversand_MailNenntKundennummerTitelUndExemplare(t *testing.T) {
 	}
 }
 
-// Die Mail nennt den Topf der Bestellung, im Betreff und im Text, und den Ablauf des Links als
+// Die Mail nennt den Topf der Bestellung, im Betreff mit dem Nachlass und im Text, und den Ablauf des Links als
 // Kalendertag der Schule. Beides reicht die Tür an den Mailtext; fehlt eines, sieht die Mail
 // trotzdem vollständig aus.
 func TestBestellversand_MailNenntTopfUndAblaufDesLinks(t *testing.T) {
@@ -184,7 +184,7 @@ func TestBestellversand_MailNenntTopfUndAblaufDesLinks(t *testing.T) {
 	}
 
 	nachricht := smtptest.WarteAufMail(t, sitzungen)
-	if !strings.Contains(nachricht, "Subject: Buchbestellung Lernmittelfreiheit vom ") {
+	if !strings.Contains(nachricht, "Subject: Buchbestellung Lernmittelfreiheit, 12 % Nachlass, vom ") {
 		t.Errorf("Betreff fehlt in der Mail:\n%s", smtptest.Kopf(nachricht))
 	}
 	text := smtptest.TextAusMail(t, nachricht)
