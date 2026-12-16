@@ -36,20 +36,9 @@ func fahreUpdate(t *testing.T, envZeile string, mitTags, serverVorn bool, vorher
 	}
 	skript := lies(t, "../update.sh")
 	wurzel := t.TempDir()
-	gitUmgebung := append(umgebungOhneGit(),
-		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1",
-		"GIT_AUTHOR_NAME=Probe", "GIT_AUTHOR_EMAIL=probe@example.invalid",
-		"GIT_COMMITTER_NAME=Probe", "GIT_COMMITTER_EMAIL=probe@example.invalid")
 	git := func(ordner string, argumente ...string) string {
 		t.Helper()
-		befehl := exec.Command("git", argumente...)
-		befehl.Dir = ordner
-		befehl.Env = gitUmgebung
-		ausgabe, err := befehl.CombinedOutput()
-		if err != nil {
-			t.Fatalf("git %v: %v\n%s", argumente, err, ausgabe)
-		}
-		return strings.TrimSpace(string(ausgabe))
+		return fuehreGitAus(t, ordner, argumente...)
 	}
 	schreibe := func(pfad, inhalt string, modus os.FileMode) {
 		t.Helper()
@@ -133,7 +122,7 @@ exit 0
 
 	befehl := exec.Command("bash", filepath.Join(server, "update.sh"))
 	befehl.Dir = server
-	befehl.Env = append(gitUmgebung, "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	befehl.Env = append(gitUmgebung(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	for _, vorbereite := range vorher {
 		befehl.Env = append(befehl.Env, vorbereite(server)...)
 	}
@@ -144,6 +133,52 @@ exit 0
 		lauf.docker = string(aufrufe)
 	}
 	return lauf
+}
+
+// gitUmgebung ist die Umgebung der Wegwerf-Repos: ohne die Einstellungen des Rechners, mit
+// festem Autor.
+func gitUmgebung() []string {
+	return append(umgebungOhneGit(),
+		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1",
+		"GIT_AUTHOR_NAME=Probe", "GIT_AUTHOR_EMAIL=probe@example.invalid",
+		"GIT_COMMITTER_NAME=Probe", "GIT_COMMITTER_EMAIL=probe@example.invalid")
+}
+
+// fuehreGitAus führt git in ordner aus und liefert die Ausgabe ohne Zeilenende.
+func fuehreGitAus(t *testing.T, ordner string, argumente ...string) string {
+	t.Helper()
+	befehl := exec.Command("git", argumente...)
+	befehl.Dir = ordner
+	befehl.Env = gitUmgebung()
+	ausgabe, err := befehl.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %v: %v\n%s", argumente, err, ausgabe)
+	}
+	return strings.TrimSpace(string(ausgabe))
+}
+
+// schreibeGeschichteUm gibt jedem Commit von main im Ordner arbeit eine neue Kennung bei
+// gleichem Inhalt, wie git filter-repo, wenn es nur Nachrichten ändert. Die Tags ziehen auf die
+// neuen Commits um, und beides geht mit --force in den Ursprung. Geliefert wird die neue Kennung
+// von v1.1.0.
+func schreibeGeschichteUm(t *testing.T, arbeit string) string {
+	t.Helper()
+	neu := map[string]string{}
+	eltern := ""
+	for _, alt := range strings.Fields(fuehreGitAus(t, arbeit, "rev-list", "--reverse", "main")) {
+		argumente := []string{"commit-tree", alt + "^{tree}", "-m", "neu geschrieben"}
+		if eltern != "" {
+			argumente = append(argumente, "-p", eltern)
+		}
+		eltern = fuehreGitAus(t, arbeit, argumente...)
+		neu[alt] = eltern
+	}
+	fuehreGitAus(t, arbeit, "reset", "-q", "--hard", eltern)
+	for _, tag := range strings.Fields(fuehreGitAus(t, arbeit, "tag", "--list")) {
+		fuehreGitAus(t, arbeit, "tag", "-f", tag, neu[fuehreGitAus(t, arbeit, "rev-parse", tag+"^{commit}")])
+	}
+	fuehreGitAus(t, arbeit, "push", "-q", "--force", "--tags", "origin", "HEAD:main")
+	return fuehreGitAus(t, arbeit, "rev-parse", "v1.1.0^{commit}")
 }
 
 // pruefeFrischeImages: das Datenbank-Image geholt, gebaut mit --pull, dann gestartet, in dieser
@@ -215,6 +250,44 @@ func TestUpdate_UnbekannterStandBrichtAb(t *testing.T) {
 // Migrationen laufen nur vorwärts. Es bricht ab, bevor es etwas tut.
 func TestUpdate_ReleaseHinterDemStandBrichtAb(t *testing.T) {
 	lauf := fahreUpdate(t, "UPDATE_STAND=release", true, true)
+	if lauf.err == nil || !strings.Contains(lauf.ausgabe, "liegt nicht nach dem Stand im Arbeitsverzeichnis") {
+		t.Fatalf("update.sh hätte den Rückschritt ablehnen sollen (err=%v):\n%s", lauf.err, lauf.ausgabe)
+	}
+	if lauf.kopf != lauf.spitze || strings.Contains(lauf.docker, "pg_dump") {
+		t.Errorf("vor dem Abbruch lief schon etwas (Server %s, docker: %s)", lauf.kopf, lauf.docker)
+	}
+}
+
+// Nach einem Umschreiben der Geschichte trägt jeder Stand eine neue Kennung. Das Update erkennt
+// den Stand am Server an seinem Inhalt in der Geschichte des Releases wieder und läuft wie sonst.
+func TestUpdate_ReleaseNachNeuGeschriebenerGeschichte(t *testing.T) {
+	var neuesRelease string
+	lauf := fahreUpdate(t, "UPDATE_STAND=release", true, false, func(server string) []string {
+		neuesRelease = schreibeGeschichteUm(t, filepath.Join(filepath.Dir(server), "arbeit"))
+		return nil
+	})
+	if lauf.err != nil {
+		t.Fatalf("update.sh: %v\n%s", lauf.err, lauf.ausgabe)
+	}
+	if neuesRelease == lauf.release {
+		t.Fatalf("das Umschreiben ließ v1.1.0 auf %s", lauf.release)
+	}
+	if lauf.kopf != neuesRelease {
+		t.Errorf("Server steht auf %s, erwartet das neu geschriebene v1.1.0 (%s)", lauf.kopf, neuesRelease)
+	}
+	if !strings.Contains(lauf.ausgabe, "Geschichte des Repositorys ist neu geschrieben") {
+		t.Errorf("die Ausgabe nennt das Umschreiben nicht:\n%s", lauf.ausgabe)
+	}
+	pruefeFrischeImages(t, lauf)
+}
+
+// Auch in neu geschriebener Geschichte geht es nur vorwärts: Steht der Server weiter als das
+// neueste Release, findet sich sein Inhalt dort nicht, und das Update tut nichts.
+func TestUpdate_NeuGeschriebeneGeschichteHinterDemStandBrichtAb(t *testing.T) {
+	lauf := fahreUpdate(t, "UPDATE_STAND=release", true, true, func(server string) []string {
+		schreibeGeschichteUm(t, filepath.Join(filepath.Dir(server), "arbeit"))
+		return nil
+	})
 	if lauf.err == nil || !strings.Contains(lauf.ausgabe, "liegt nicht nach dem Stand im Arbeitsverzeichnis") {
 		t.Fatalf("update.sh hätte den Rückschritt ablehnen sollen (err=%v):\n%s", lauf.err, lauf.ausgabe)
 	}

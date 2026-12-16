@@ -1,6 +1,6 @@
 # Deployment Guide
 
-> Zuletzt aktualisiert: 2026-12-12
+> Zuletzt aktualisiert: 2026-12-16
 
 ---
 
@@ -227,9 +227,14 @@ weil das Skript sich sonst in der gerade laufenden Fassung selbst aktualisiert.
 git pull && ./update.sh
 ```
 
+Nach einem Umschreiben der Geschichte hält `git pull` an. Ist am Server nichts von Hand geändert
+(`git status`), richtet ihn einmal `git fetch origin && git reset --hard origin/main` neu aus.
+
 **Schulserver** (`UPDATE_STAND=release`): nur das Skript. Es holt die Tags und wechselt auf das
 neueste Release `vX.Y.Z`. Gibt es keines oder liegt es vor dem Stand am Server, bricht es vor der
-Sicherung ab: Migrationen laufen nur vorwärts, zurück geht es nur über eine Sicherung (§6). Eine
+Sicherung ab: Migrationen laufen nur vorwärts, zurück geht es nur über eine Sicherung (§6). Nach
+einem Umschreiben der Geschichte trägt jeder Stand eine neue Kennung; das Skript findet den Stand
+am Server dann an seinem Inhalt wieder, an einem Commit des Releases mit demselben Baum. Eine
 neue Fassung des Skripts wirkt dort erst beim nächsten Lauf.
 
 ```bash
