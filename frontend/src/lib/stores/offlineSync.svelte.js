@@ -1,6 +1,7 @@
 import { ladeWarteschlange } from './offlineWarteschlange.js';
 import { baueNachbuchPayload } from './offlineNachbuchPayload.js';
 import { apiClient, leseApiFehler } from '../apiFetch.js';
+import { wartenHilft } from '../utils/wartenHilft.js';
 import { spieleErfolgston } from '../utils/audio.js';
 import { netzLage } from './netzLage.svelte.js';
 import { abonniere } from '../liveEvents.js';
@@ -68,10 +69,9 @@ function erzeugeOfflineSync() {
 			const res = await apiClient.post('/api/action/nachbuchen', payload);
 			erreicht = !nichtErreicht(res);
 			if (!res.ok) {
-				// 5xx, 429 und 423 (gesperrt nach Inaktivität, bis jemand aufschließt): Warten
-				// hilft. Sonst 4xx: Warten hilft nicht — das gehört gesagt.
-				const wartenHilft = res.status >= 500 || res.status === 429 || res.status === 423;
-				abgelehnt = wartenHilft ? null : { status: res.status, grund: await leseApiFehler(res) };
+				abgelehnt = wartenHilft(res.status)
+					? null
+					: { status: res.status, grund: await leseApiFehler(res) };
 				return false;
 			}
 			abgelehnt = null;
