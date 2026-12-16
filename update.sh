@@ -216,9 +216,17 @@ case "${UPDATE_STAND}" in
         # Nur vorwärts: Migrationen laufen nie zurück, und alter Code träfe auf ein neueres Schema.
         # Liegt das Release vor dem Arbeitsverzeichnis, geht es zurück nur über die Vorab-Sicherung.
         if ! git -C "$(dirname "$0")" merge-base --is-ancestor HEAD "${ZIEL_TAG}"; then
-            log_error "Das Release ${ZIEL_TAG} liegt nicht nach dem Stand im Arbeitsverzeichnis ($(git -C "$(dirname "$0")" rev-parse --short HEAD))."
-            log_error "Zurück geht es nur über eine Sicherung (DEPLOYMENT.md §6); dieses Update tut nichts."
-            exit 1
+            # Nach einem Umschreiben der Geschichte trägt derselbe Stand eine neue Kennung. Er gilt
+            # als erreicht, wenn ein Commit des Releases denselben Inhalt (Baum) hat wie HEAD.
+            BAUM="$(git -C "$(dirname "$0")" rev-parse 'HEAD^{tree}' 2>/dev/null)" || BAUM=""
+            NEUE_KENNUNG="$(git -C "$(dirname "$0")" log --format='%T %H' "${ZIEL_TAG}" \
+                | awk -v baum="${BAUM}" '$1 == baum && !gefunden { print $2; gefunden = 1 }')" || NEUE_KENNUNG=""
+            if [ -z "${NEUE_KENNUNG}" ]; then
+                log_error "Das Release ${ZIEL_TAG} liegt nicht nach dem Stand im Arbeitsverzeichnis ($(git -C "$(dirname "$0")" rev-parse --short HEAD))."
+                log_error "Zurück geht es nur über eine Sicherung (DEPLOYMENT.md §6); dieses Update tut nichts."
+                exit 1
+            fi
+            log_info "Die Geschichte des Repositorys ist neu geschrieben; der Stand im Arbeitsverzeichnis heißt darin ${NEUE_KENNUNG:0:9}."
         fi
         log_info "Stand: Release ${ZIEL_TAG}."
         ;;
