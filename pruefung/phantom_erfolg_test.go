@@ -100,6 +100,9 @@ var phantomBestand = map[string]int{
 	// ist gelöscht; der Abgleich geht zum nächsten Titel.
 	"internal/repository/titel_cover.go:SetzeGefundenesCover": 1,
 	"internal/repository/titel_cover.go:SetzeCoverStatus":     1,
+	// Abgleich der Angaben: Null Zeilen heißt, der Titel trägt inzwischen eine andere ISBN oder ist
+	// gelöscht; der Abgleich geht zum nächsten Titel, und eine neue ISBN fragt der nächste Lauf.
+	"internal/repository/titel_angaben.go:VermerkeAngabenAbgleich": 1,
 	// Das Ersetzen eines Covers sperrt den Titel davor mit FOR UPDATE und meldet dort, wenn es ihn
 	// nicht gibt (ErrTitelNichtGefunden → 404); das Ergebnis misst titel_cover_pg_test.go.
 	"internal/repository/titel_cover.go:ErsetzeCover": 1,

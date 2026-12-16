@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 14.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 16.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -367,7 +367,7 @@ Die tragenden Entscheidungen in Kurzform; die ausführliche Fassung steht in
 
 ## 5. Bausteinsicht
 
-Stand: 29.11.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
+Stand: 16.12.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
 
 ---
 
@@ -813,6 +813,7 @@ Ein „zentraler Event-Loop“ mit Register-Kanälen machte jeden Deploy zum `os
 | Idempotenz-TTL                   | `17 * * * *`              | Schlüssel älter als 24 h entfernen                                              |
 | Vormerkungs-Verfall              | `0 * * * *` und beim Start | Abgelaufene „abholbereit“-Reservierungen abräumen; die Frist endet um Mitternacht der Schule, immer eine volle Stunde in UTC |
 | Cover-Sync                       | `0 */6 * * *` und beim Start | Acht Worker, Schutz vor Doppellauf, Wiederholung für FAILED                 |
+| Angaben-Abgleich                 | nach dem Cover-Sync        | Nur die DNB, ein Titel je Sekunde, nur leere Felder; Schutz vor Doppellauf; hört bei Abweisung (403, 408, 429) oder drei Ausfällen in Folge auf |
 | `fuehreRestoreProbeAus`          | `30 3 * * 0`              | Jüngstes Backup in eine Wegwerf-Datenbank; das Ergebnis wird Befund der Selbstprüfung |
 
 Daneben im Prozess: `starteDSGVOLauf` (beim Start und alle 24 h, nur Bearbeiter-Anonymisierung
@@ -2257,7 +2258,7 @@ Deploy ist ein geordneter Abriss von höchstens 10 s.
 
 ## 11. Risiken und technische Schulden
 
-Stand: 26.11.2026
+Stand: 16.12.2026
 
 Kein Arbeitsplan: Was zu tun ist, steht nur in [OFFEN.md](OFFEN.md). Hier stehen Risiken aus der
 Bauweise und in 11.5 bekannte Grenzen. Bewertet nach Auswirkung und Sichtbarkeit; ein Risiko,
@@ -2438,6 +2439,10 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   oder ließ es sich nicht ablegen, fragt der nächste Lauf wieder (`FAILED`); „Cover neu holen“
   nennt dann die Quelle statt „kein Cover“ (`katalogdienste.CoverAusfallFehler`). Scheiterte schon
   die Suche nach dem Titel an einer Quelle, sagt es, dass nicht jede erreichbar war.
+- **Angaben aus der DNB:** Hat die DNB zu einer ISBN geantwortet, fragt der Abgleich der Angaben sie
+  nicht wieder (`angaben_abgleich_isbn`), bis die ISBN sich ändert; was die DNB später nachträgt,
+  holt der Knopf neben der ISBN am Titel. Eine Angabe breiter als ihre Spalte (255 Zeichen) bleibt
+  draußen. Anlass für mehr: Titel, deren Angaben die DNB erst nach dem Lauf führt.
 - **Das Anfrage-Log** nennt weder Dauer noch Kennung.
 
 #### Oberfläche

@@ -507,7 +507,8 @@ CREATE TABLE buecher_titel (
     erscheinungsjahr INTEGER,
     cover_url VARCHAR(512),                           -- Integrated cover URL
     cover_status VARCHAR(50) DEFAULT 'PENDING',       -- Added for async cover fetching
-    signatur VARCHAR(255),                            -- Signature (e.g. from MAB 700)
+    angaben_abgleich_isbn VARCHAR(20),                -- Migration 210: ISBN, zu der die DNB zuletzt geantwortet hat
+    signatur VARCHAR(255),                          -- Signature (e.g. from MAB 700)
     -- Migration 078: Fach ist FK auf die Systematik — Umbenennen zieht Titel mit
     -- (CASCADE), Löschen ist gesperrt, solange Titel dranhängen (RESTRICT).
     subject VARCHAR(255) CONSTRAINT fk_titel_subject_systematik
@@ -2082,7 +2083,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('206_warenkorb_ohne_etiketten.sql'),
 ('207_etikettenboegen.sql'),
 ('208_fach_etikettfarbe.sql'),
-('209_fach_etikettfarbe_entfaellt.sql')
+('209_fach_etikettfarbe_entfaellt.sql'),
+('210_titel_angaben_abgleich.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

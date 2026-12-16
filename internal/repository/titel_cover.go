@@ -113,16 +113,21 @@ func sqlHatCover(spalte string) string {
 	return "(" + spalte + " IS NOT NULL AND " + spalte + " <> '')"
 }
 
-// TitelMitISBN ist ein Titel, wie der Cover-Abgleich ihn braucht.
+// TitelMitISBN ist ein Titel, wie die Abgleiche mit den Katalogdiensten ihn brauchen.
 type TitelMitISBN struct {
 	ID   string
 	ISBN string
 }
 
-// LadeTitelFuerCoverAbgleich liest die Titel aus CoverAbgleichAuswahl. Die Zeilen sind gelesen und
-// geschlossen, bevor der Abgleich je Titel schreibt.
+// LadeTitelFuerCoverAbgleich liest die Titel aus CoverAbgleichAuswahl.
 func LadeTitelFuerCoverAbgleich(ctx context.Context, db Datenbank) ([]TitelMitISBN, error) {
-	rows, err := db.Query(ctx, CoverAbgleichAuswahl)
+	return ladeTitelMitISBN(ctx, db, CoverAbgleichAuswahl)
+}
+
+// ladeTitelMitISBN liest Kennung und ISBN der Titel, die auswahl wählt. Die Zeilen sind gelesen
+// und geschlossen, bevor ein Abgleich je Titel schreibt.
+func ladeTitelMitISBN(ctx context.Context, db Datenbank, auswahl string) ([]TitelMitISBN, error) {
+	rows, err := db.Query(ctx, auswahl)
 	if err != nil {
 		return nil, err
 	}

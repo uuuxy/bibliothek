@@ -99,7 +99,7 @@
 = Auflage: Wie auf dem Titelblatt, zum Beispiel „4. Aufl. 2023“. Leer, wenn es nur eine gibt.
 = Listenpreis: Was ein Ersatz heute kostet. Leer, wenn unbekannt.
 = Schlagworte: Thema, Gattung, Stichwort. Mit Enter oder Komma übernehmen.
-- Daten aus dem Internet aktualisieren: Holt die Angaben zur ISBN neu.
+- Daten aus dem Internet aktualisieren: Holt die Angaben zur ISBN neu. Leere Felder für Autor, Verlag und Jahr füllt das Programm auch ohne den Knopf aus der DNB.
 - ISBN scannen: Öffnet die Kamera.
 - Vorschläge aus der DNB holen: Zeigt Schlagworte der Deutschen Nationalbibliothek zum Anklicken. Neue stehen unter „Neue Schlagworte aus der DNB“.
 ## Titel bearbeiten: An der Schule | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books

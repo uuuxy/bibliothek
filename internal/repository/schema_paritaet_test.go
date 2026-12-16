@@ -36,6 +36,8 @@ var nichtVonAendereTitel = map[string]string{
 	"search_vector": "GENERATED ALWAYS — Postgres pflegt die Spalte, ein Schreibversuch wäre ein Fehler",
 	"suchtext":      "GENERATED ALWAYS wie search_vector, aus Titel, Autor, Fach und Signatur (Migration 186)",
 	"cover_status":  "gehört der asynchronen Cover-Beschaffung (internal/service/cover.go)",
+	"angaben_abgleich_isbn": "gehört dem Abgleich der Angaben (internal/service/angaben.go, VermerkeAngabenAbgleich); " +
+		"eine neue ISBN aus der Titelmaske holt den Titel von selbst wieder in seine Auswahl",
 	"werk_id": "gehört internal/repository/auflagen.go (FasseAuflagenZusammen, LoeseAuflage, Migration 148): " +
 		"Dort stehen die Regeln — nur Lernmittel, zwei Gruppen werden eine, ein Werk mit weniger " +
 		"als zwei Titeln fällt. AendereTitel schriebe den Wert ohne sie.",

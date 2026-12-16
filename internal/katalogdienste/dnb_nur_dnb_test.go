@@ -80,3 +80,41 @@ func TestSucheDNBNachISBN_FragtNurDieDNB(t *testing.T) {
 		})
 	}
 }
+
+// Eine Abweisung der DNB (403, 408, 429) heißt für das Formular weiter „kennt die ISBN nicht“, trägt
+// aber ein eigenes Merkmal: Der Abgleich der Angaben vermerkte den Titel sonst als gefragt und fragte
+// ihn nie wieder, obwohl die DNB nichts über ihn gesagt hat.
+func TestSucheDNBNachISBN_AbweisungTraegtEigenesMerkmal(t *testing.T) {
+	const leer = `<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><numberOfRecords>0</numberOfRecords></searchRetrieveResponse>`
+	faelle := []struct {
+		name    string
+		status  int
+		koerper string
+		weistAb bool
+	}{
+		{"zu viele Anfragen", http.StatusTooManyRequests, "", true},
+		{"Zeit abgelaufen", http.StatusRequestTimeout, "", true},
+		{"gesperrt", http.StatusForbidden, "", true},
+		{"kennt die ISBN nicht", http.StatusOK, leer, false},
+		{"anderer Status der 4xx-Reihe: eine Antwort ohne Treffer", http.StatusNotFound, "", false},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			client := NewMetadatenClient()
+			client.SetzeHTTPClientFuerTest(&http.Client{Transport: &mockTransport{
+				roundTripFunc: func(*http.Request) (*http.Response, error) {
+					return &http.Response{StatusCode: f.status, Body: io.NopCloser(bytes.NewBufferString(f.koerper)), Header: make(http.Header)}, nil
+				},
+			}})
+
+			_, err := client.SucheDNBNachISBN(context.Background(), "9783751200530")
+
+			if !errors.Is(err, ErrNichtInDerDNB) {
+				t.Errorf("Fehler %v, erwartet %v", err, ErrNichtInDerDNB)
+			}
+			if got := errors.Is(err, ErrDNBWeistAb); got != f.weistAb {
+				t.Errorf("ErrDNBWeistAb = %v, erwartet %v: %v", got, f.weistAb, err)
+			}
+		})
+	}
+}
