@@ -72,7 +72,9 @@ internal/smtptest/anhang.go: unreachable func: PDFAusMail
 internal/smtptest/anhang.go: unreachable func: mimeGrenze
 # Dazu der Text der abgefangenen Nachricht, wie ihn der Empfänger liest: Er geht in
 # quoted-printable hinaus, Sätze und Links stehen im rohen Inhalt umbrochen (Tests der Bestellmail).
+# Mit dem HTML-Teil steckt der Text eine Ebene tiefer; textAusTeilen sucht ihn dort.
 internal/smtptest/text.go: unreachable func: TextAusMail
+internal/smtptest/text.go: unreachable func: textAusTeilen
 internal/smtptest/text.go: unreachable func: leseText
 
 # Gegenprobe zu einem Paket aus der bisherigen Bibliothekssoftware (docs/SCRIPTS.md, Abschnitt 1b): Die Tests lesen das ausgepackte
