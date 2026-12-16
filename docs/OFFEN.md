@@ -41,6 +41,8 @@ Nur, was kein Test leisten kann.
 
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
+- [ ] Etiketten-Vorschau: Lehnt der Server den Bogen ab, etwa für ein Exemplar ohne Signatur, steht
+  dort „Erneut versuchen“, obwohl ein neuer Versuch nie hilft. (5.275)
 
 ### Vielleicht einbauen
 
@@ -53,8 +55,6 @@ Nur, was kein Test leisten kann.
 - [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
-- [ ] Etikettendruck: Ein Ausgleich für Drucker, die versetzt oder nicht bis zum Rand drucken,
-  fehlt; Littera hat ihn. (5.273)
 
 ### Termin
 
@@ -154,13 +154,16 @@ Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten d
 Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
 geändert wird sie nur auf Auftrag.
 
-### 5.273 Etikettendruck: was Littera mehr kann
+### 5.275 „Erneut versuchen“ in der Etiketten-Vorschau
 
-Das Littera-Handbuch („Dienstprogramme-Etiketten-Medien“) beschreibt beim Etikettendruck einen
-Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand drucken. Das
-Druck-Center druckt jeden Bogen nach den Maßen des Herstellers, ohne Ausgleich.
+Mit einem Aufdruck, der die Signatur enthält, lehnt der Server einen Bogen mit 400 ab, wenn ein
+Exemplar weder selbst noch an seinem Titel eine Signatur hat (`signaturEtiketten` in
+`internal/api/druck/etikettenbogen.go`). `EtikettVorschau.svelte` zeigt dann „Vorschau nicht
+geladen“ mit dem Knopf „Erneut versuchen“; derselbe Auftrag bekommt dieselbe Ablehnung. Nach der
+Regel von `ui/LadeFehler` gibt es in diesem Fall keinen Knopf.
 
-Nächster Schritt: entscheiden, ob es gebraucht wird; gebaut wird nur auf Auftrag.
+Nächster Schritt: den Knopf nur bei Netz- und Serverfehlern zeigen und die übrigen Aufrufer von
+`LadeFehler` auf dieselbe Form prüfen.
 
 ### 7.2 Nach der Littera-Übernahme
 
