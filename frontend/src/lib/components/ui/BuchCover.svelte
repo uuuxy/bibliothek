@@ -132,6 +132,7 @@
 	<div
 		class="{MASSE.kachel} aspect-2/3 shrink-0 overflow-hidden {PLATZHALTER.flaeche} text-left {klasse}"
 		aria-hidden="true"
+		data-platzhalter
 	>
 		<p class={PLATZHALTER.fach}>{fach}</p>
 		<p class="{PLATZHALTER.titel} line-clamp-4">{titel}</p>

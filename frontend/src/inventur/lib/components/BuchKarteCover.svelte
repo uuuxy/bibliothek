@@ -58,10 +58,13 @@
 	     Überschrift macht die Kacheln für Hilfstechnik einzeln anspringbar. Einen eigenen
 	     Handler hat er nicht: Sein Klick steigt zur Kachel auf und öffnet dort die Akte, ein
 	     Handler hier navigierte doppelt. Die Zustandsschicht beim Zeigen trägt er selbst: Die
-	     Kachel hat keinen Rahmen, den sie füllen könnte. -->
-	<h2>
-		<button type="button" aria-label={titel} class="block w-full cursor-pointer rounded-lg">
-			<BuchCover {coverUrl} {isbn} {titel} {fach} groesse="kachel" dekorativ />
+	     Kachel hat keinen Rahmen, den sie füllen könnte. Er liegt über dem Cover, statt es zu
+	     umschließen: Fach und Titel des Platzhalters stünden sonst als Text in einem Knopf, der nur
+	     den Titel als Namen trägt (WCAG 2.5.3). -->
+	<BuchCover {coverUrl} {isbn} {titel} {fach} groesse="kachel" dekorativ />
+	<h2 class="absolute inset-0">
+		<button type="button" class="block size-full cursor-pointer rounded-lg">
+			<span class="sr-only">{titel}</span>
 		</button>
 	</h2>
 

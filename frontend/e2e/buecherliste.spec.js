@@ -70,7 +70,9 @@ test('Bücher ankreuzen und als Liste drucken, nach Signatur geordnet', async ({
 	await expect(etikett).toHaveCSS('opacity', '1');
 	const ueberdeckt = await wetter.evaluate((el) => {
 		const kreis = /** @type {Element} */ (el.querySelector('label > span')).getBoundingClientRect();
-		return [...el.querySelectorAll('h2 p, [data-einblendung] [aria-hidden] p')].filter((p) => {
+		return [
+			...el.querySelectorAll('[data-platzhalter] p, [data-einblendung] [aria-hidden] p')
+		].filter((p) => {
 			const text = document.createRange();
 			text.selectNodeContents(p);
 			return [...text.getClientRects()].some(

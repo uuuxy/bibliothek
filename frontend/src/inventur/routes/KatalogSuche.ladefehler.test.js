@@ -64,7 +64,7 @@ describe('Medienkatalog: der Katalog lädt nicht', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 
-		expect(await screen.findByText('Green Line 3')).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 2, name: 'Green Line 3' })).toBeTruthy();
 		expect(screen.queryByText('Katalog nicht geladen')).toBeNull();
 	});
 });
