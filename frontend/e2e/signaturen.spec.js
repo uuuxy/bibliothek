@@ -205,14 +205,6 @@ test('Fächer: anlegen, umbenennen, löschen; am Buch steht nur der Name', async
 		await expect(page.getByRole('cell', { name: fach, exact: true })).toBeVisible();
 		expect(kennung()).not.toBe('');
 
-		// Die Etikettfarbe wählt man über die Palette in der Zeile; das Umbenennen lässt sie stehen.
-		const farbe = (/** @type {string} */ name) =>
-			querySQL(`SELECT etikett_farbe FROM systematik_kategorien WHERE bezeichnung = '${name}'`);
-		await page.getByRole('button', { name: `Etikettfarbe von „${fach}“` }).click();
-		await page.getByRole('menuitemradio', { name: 'Blau' }).click();
-		await expect(page.getByRole('row').filter({ hasText: fach }).getByText('Blau')).toBeVisible();
-		expect(farbe(fach)).toBe('#4a86e8');
-
 		seedSQL(`INSERT INTO buecher_titel (titel, subject) VALUES ('E2E-Fachbuch-${s}', '${fach}');`);
 		await page.getByRole('button', { name: `„${fach}“ umbenennen` }).click();
 		await page.locator('#fach-name').fill(`${fach} neu`);
@@ -221,7 +213,6 @@ test('Fächer: anlegen, umbenennen, löschen; am Buch steht nur der Name', async
 		expect(querySQL(`SELECT subject FROM buecher_titel WHERE titel = 'E2E-Fachbuch-${s}'`)).toBe(
 			`${fach} neu`
 		);
-		expect(farbe(`${fach} neu`)).toBe('#4a86e8');
 
 		// Am Buch steht in der Auswahl nur der Name.
 		await oeffneTitelVerwaltung(page);

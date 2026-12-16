@@ -93,7 +93,7 @@
 	}
 
 	function fokussiere() {
-		const knoepfe = flaeche?.querySelectorAll('[role^="menuitem"]');
+		const knoepfe = flaeche?.querySelectorAll('[role="menuitem"]');
 		/** @type {HTMLElement | undefined} */ (knoepfe?.[aktiv])?.focus();
 	}
 
@@ -160,30 +160,19 @@
 			{#if e.trennerDavor}
 				<div class="my-2 border-t border-outline-variant" role="separator"></div>
 			{/if}
-			<!-- Der gewählte Eintrag wie die gewählte Zeile der Auswahlliste (SelectListe). -->
 			<button
 				type="button"
-				role={e.gewaehlt === undefined ? 'menuitem' : 'menuitemradio'}
-				aria-checked={e.gewaehlt}
+				role="menuitem"
 				tabindex={i === aktiv ? 0 : -1}
 				aria-disabled={e.disabled || undefined}
 				onclick={() => waehlen(e)}
 				onpointerenter={() => (aktiv = i)}
-				class="m3-state flex min-h-12 w-full cursor-pointer items-center gap-3 px-3 py-3 text-left text-base aria-disabled:cursor-default aria-disabled:opacity-40
-					{e.gewaehlt ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface'}"
+				class="m3-state flex min-h-12 w-full cursor-pointer items-center gap-3 px-3 py-3 text-left text-base text-on-surface aria-disabled:cursor-default aria-disabled:opacity-40"
 			>
-				{#if e.farbe}
-					<span
-						class="mx-0.5 size-5 shrink-0 rounded-full border border-outline-variant"
-						style:background-color={e.farbe}
-					></span>
-				{:else if e.icon}
+				{#if e.icon}
 					<Icon name={e.icon} groesse={24} class="text-on-surface-variant" />
 				{/if}
 				<span class="min-w-0 flex-1 wrap-break-word">{e.text}</span>
-				{#if e.gewaehlt}
-					<Icon name="check" groesse={24} />
-				{/if}
 			</button>
 		{/each}
 	</div>

@@ -90,16 +90,12 @@ func (t *Tueren) verarbeiteEtikettenbogen(ctx context.Context, w http.ResponseWr
 		return
 	}
 
-	farben, ok := t.ladeEtikettFarben(ctx, w, req)
-	if !ok {
-		return
-	}
 	var bogen *gofpdf.Fpdf
 	dateiname := "etiketten_custom.pdf"
 	if req.AlsSignatur {
-		bogen, dateiname = baueSignaturBogen(w, req, farben), "etiketten_signatur.pdf"
+		bogen, dateiname = baueSignaturBogen(w, req), "etiketten_signatur.pdf"
 	} else {
-		bogen = baueBuchBogen(w, req, buchetikett.LadeKopf(ctx, t.DB.Pool), farben)
+		bogen = baueBuchBogen(w, req, buchetikett.LadeKopf(ctx, t.DB.Pool))
 	}
 	if bogen == nil {
 		return
@@ -132,10 +128,10 @@ func (req etikettenbogenAnfrage) gedruckteSchrift() float64 {
 
 // baueBuchBogen setzt die Etiketten auf einen der Bögen aus pdf.etikettFormate, mit MitSignatur je
 // Exemplar das Signaturetikett dahinter. Bei nil ist die Fehlerantwort geschrieben.
-func baueBuchBogen(w http.ResponseWriter, req etikettenbogenAnfrage, kopf buchetikett.Kopf, farben map[string]string) *gofpdf.Fpdf {
+func baueBuchBogen(w http.ResponseWriter, req etikettenbogenAnfrage, kopf buchetikett.Kopf) *gofpdf.Fpdf {
 	etiketten := buchetikett.PDFEtiketten(req.Etiketten, kopf)
 	if req.MitSignatur {
-		signaturen, ok := signaturEtiketten(w, req.Etiketten, farben)
+		signaturen, ok := signaturEtiketten(w, req.Etiketten)
 		if !ok {
 			return nil
 		}
@@ -161,49 +157,28 @@ func antworteLernmittelEtiketten(w http.ResponseWriter, etiketten []buchetikett.
 	tuer.AntworteDatei(w, tuer.ContentTypePDF, tuer.Zeigen, "etiketten_gross.pdf", daten)
 }
 
-// ladeEtikettFarben lädt die Farben der Fächer, wenn der Auftrag Signaturetiketten druckt. Bei false
-// ist die Fehlerantwort geschrieben: Ohne die Farben kämen die Etiketten weiß aus dem Drucker.
-func (t *Tueren) ladeEtikettFarben(ctx context.Context, w http.ResponseWriter, req etikettenbogenAnfrage) (map[string]string, bool) {
-	if !req.AlsSignatur && !req.MitSignatur {
-		return nil, true
-	}
-	barcodes := make([]string, 0, len(req.Etiketten))
-	for _, e := range req.Etiketten {
-		barcodes = append(barcodes, e.BarcodeID)
-	}
-	farben, err := repository.LadeEtikettFarben(ctx, t.DB.Pool, barcodes)
-	if err != nil {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("farben der fächer laden: %w", err))
-		return nil, false
-	}
-	return farben, true
-}
-
 // baueSignaturBogen setzt die Signaturetiketten für den Buchrücken auf den Bogen des Auftrags. Bei
 // nil ist die Fehlerantwort geschrieben.
-func baueSignaturBogen(w http.ResponseWriter, req etikettenbogenAnfrage, farben map[string]string) *gofpdf.Fpdf {
-	signaturen, ok := signaturEtiketten(w, req.Etiketten, farben)
+func baueSignaturBogen(w http.ResponseWriter, req etikettenbogenAnfrage) *gofpdf.Fpdf {
+	signaturen, ok := signaturEtiketten(w, req.Etiketten)
 	if !ok {
 		return nil
 	}
 	return pdf.ErzeugeSignaturEtiketten(req.FormatID, req.Startposition, req.SignaturSchrift, signaturen)
 }
 
-// signaturEtiketten liefert je Etikett sein Signaturetikett in der Farbe seines Fachs. Die Signatur
-// kommt vom Exemplar oder seinem Titel (buchetikett.ErgaenzeServerfelder); ohne sie bliebe das
-// Etikett leer. Dann lehnt die Tür den ganzen Auftrag ab und nennt die Barcodes, statt sie still
-// auszulassen; ok ist false, die Antwort ist geschrieben.
-func signaturEtiketten(w http.ResponseWriter, etiketten []buchetikett.Etikett, farben map[string]string) (signaturen []pdf.SignaturEtikett, ok bool) {
+// signaturEtiketten liefert je Etikett sein Signaturetikett. Die Signatur kommt vom Exemplar oder
+// seinem Titel (buchetikett.ErgaenzeServerfelder); ohne sie bliebe das Etikett leer. Dann lehnt die
+// Tür den ganzen Auftrag ab und nennt die Barcodes, statt sie still auszulassen; ok ist false, die
+// Antwort ist geschrieben.
+func signaturEtiketten(w http.ResponseWriter, etiketten []buchetikett.Etikett) (signaturen []pdf.SignaturEtikett, ok bool) {
 	var ohne []string
 	signaturen = make([]pdf.SignaturEtikett, 0, len(etiketten))
 	for _, e := range etiketten {
 		if strings.TrimSpace(e.Signatur) == "" {
 			ohne = append(ohne, e.BarcodeID)
 		}
-		signaturen = append(signaturen, pdf.SignaturEtikett{
-			Zeilen: repository.SignaturZeilen(e.Signatur),
-			Farbe:  farben[e.BarcodeID],
-		})
+		signaturen = append(signaturen, pdf.SignaturEtikett{Zeilen: repository.SignaturZeilen(e.Signatur)})
 	}
 	if len(ohne) > 0 {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest,

@@ -4,13 +4,10 @@ import (
 	"bytes"
 	"fmt"
 	"math"
-	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
-	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pkg/pdfzeichen"
 )
 
@@ -163,54 +160,5 @@ func TestBuchEtikettenMitSignatur_SignaturImFeldDahinter(t *testing.T) {
 		if !gefunden[text] {
 			t.Errorf("%q fehlt auf dem Bogen", text)
 		}
-	}
-}
-
-// Ein Signaturetikett mit der Farbe seines Fachs steht auf einer Fläche in dieser Farbe, einen
-// Millimeter innerhalb des Etiketts: Ein versetzt eingezogener Bogen färbt so nicht das
-// Nachbaretikett. Die Schrift steht schwarz auf hellem Grund und weiß auf dunklem; das nächste
-// Etikett, etwa der Code im gemeinsamen Druck, steht wieder schwarz auf weiß.
-func TestSignaturEtikett_FarbeDesFachs(t *testing.T) {
-	f := etikettFormate["herma_4610"]
-	flaeche := regexp.MustCompile(`[0-9.]+ [0-9.]+ ([0-9.]+) -([0-9.]+) re f`)
-	inhalt := func(buch []BuchEtikett, signaturen []SignaturEtikett) string {
-		t.Helper()
-		var puffer bytes.Buffer
-		if err := ErzeugeBuchEtikettenMitSignatur("herma_4610", 1, false, SignaturSchriftVorgabe, buch, signaturen).Output(&puffer); err != nil {
-			t.Fatalf("PDF erzeugen: %v", err)
-		}
-		return string(pdftest.Inhalt(t, puffer.Bytes()))
-	}
-	zwei := []BuchEtikett{{BarcodeID: "B-00001", Titel: "Die Biene"}, {BarcodeID: "B-00002", Titel: "Momo"}}
-
-	blau := inhalt(zwei, []SignaturEtikett{{Zeilen: []string{"Na", "Bie"}, Farbe: "#4a86e8"}, {Zeilen: []string{"End", "Mo"}}})
-	if !strings.Contains(blau, "0.290 0.525 0.910 rg") {
-		t.Error("die Fläche steht nicht in der Farbe des Fachs (#4a86e8)")
-	}
-	treffer := flaeche.FindAllStringSubmatch(blau, -1)
-	if len(treffer) != 1 {
-		t.Fatalf("%d Farbflächen auf dem Bogen, erwartet eine für das eine Etikett mit Farbe", len(treffer))
-	}
-	breite, errBreite := strconv.ParseFloat(treffer[0][1], 64)
-	hoehe, errHoehe := strconv.ParseFloat(treffer[0][2], 64)
-	if errBreite != nil || errHoehe != nil {
-		t.Fatalf("Maße der Fläche unlesbar: %v, %v", errBreite, errHoehe)
-	}
-	if math.Abs(breite/ptJeMM-(f.Breite-2)) > 0.01 || math.Abs(hoehe/ptJeMM-(f.Hoehe-2)) > 0.01 {
-		t.Errorf("Fläche %.2f × %.2f mm, erwartet %.2f × %.2f mm: das Etikett ohne einen Millimeter Rand",
-			breite/ptJeMM, hoehe/ptJeMM, f.Breite-2, f.Hoehe-2)
-	}
-	// Auf Blau hat Schwarz mehr Kontrast: keine weiße Schrift.
-	if strings.Contains(blau, "1.000 g BT") {
-		t.Error("auf hellem Grund steht weiße Schrift")
-	}
-
-	dunkel := inhalt(zwei, []SignaturEtikett{{Zeilen: []string{"Na", "Bie"}, Farbe: "#000080"}, {Zeilen: []string{"End", "Mo"}}})
-	if weiss := strings.Count(dunkel, "1.000 g BT"); weiss != 2 {
-		t.Errorf("%d Zeilen in weißer Schrift, erwartet die zwei des dunklen Etiketts und keine danach", weiss)
-	}
-
-	if ohne := inhalt(zwei[:1], []SignaturEtikett{{Zeilen: []string{"Sk", "Fun"}}}); flaeche.MatchString(ohne) {
-		t.Error("ein Etikett ohne Farbe hat eine Farbfläche")
 	}
 }

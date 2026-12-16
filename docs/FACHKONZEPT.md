@@ -642,13 +642,6 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   die Signatur auf den Bogen; ein Titel ohne Signatur sperrt den Auftrag. Die Schriftgröße der
   Signatur wählt, wer druckt (`signaturSchrift`, 8 bis 48 pt, vorgegeben 14 pt); sie sinkt, wenn
   eine Zeile nicht in ihre Hälfte des Etiketts oder in seine Breite passt.
-  Hat das Fach des Titels eine Etikettfarbe (`systematik_kategorien.etikett_farbe`, gewählt unter
-  _Fächer_), steht das Signaturetikett auf einer Fläche in dieser Farbe, einen Millimeter innerhalb
-  des Etiketts, wie in Littera die Buchrückenfarbe einer Systematikgruppe; die Schrift ist schwarz
-  oder weiß, je nachdem, was auf der Farbe mehr Kontrast hat. Zur Wahl stehen die acht Farben der
-  Hauptreihe, aus der Gmail die Farbe eines Labels wählen lässt, und Grau
-  (`frontend/src/lib/components/systematik/etikettFarben.js`). Ober- und Untergruppen wie in
-  Littera gibt es nicht; ein Fach hat eine Farbe.
   Nach jedem Druck hält der Server je Bogenformat das nächste freie Feld fest und, wenn eine
   Signatur darauf stand, ihre Schriftgröße (Tabelle `etikettenboegen`); Druck-Center und
   Schülerdatei setzen damit die Startposition, für Buch- und Schüler-Etiketten gemeinsam
@@ -1741,7 +1734,7 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | **Sperre für den zweiten Scan desselben Buchs an der Theke** | 06.10.2026 (`639b6414`) | Sie hätte nur den doppelten Scan gefangen und den gewollten zweiten Scan verweigert; Littera hat sie auch nicht. Stattdessen klingt eine Ausleihe anders als eine Rückgabe (`1701418f`); den Stand hält `frontend/e2e/theke-schnellrueckgabe.spec.js` |
 | **Eigene oder einstellbare Farbe für die Ausleihe, Schalter für die Töne der Theke** | 06.10.2026 | Ausleihe und Rückgabe bleiben grün, der Unterschied liegt im Ton |
 | **Eigene Uhr für die Schnellrückgabe** | 06.10.2026 | Sie endet mit dem Leeren der Theke (Einstellungen → Datenschutz & Sitzung); eine zweite Frist gibt es nicht |
-| **Farben je Fach auf dem Bildschirm** | 06.10.2026 | Die Oberfläche trägt nur die Farbrollen; ein Titel ohne Cover zeigt einen neutralen Platzhalter (`ui/BuchCover`). Nur unter _Fächer_ zeigt ein Farbfeld, in welcher Farbe das Signaturetikett gedruckt wird (§9) |
+| **Farben je Fach** | 06.10.2026 | Die Oberfläche trägt nur die Farbrollen; ein Titel ohne Cover zeigt einen neutralen Platzhalter (`ui/BuchCover`) |
 | **Auswahlfelder für „von" und „bis" am Jahrgang des Titels** | 08.10.2026, am Bild der Maske | Tippen ist schneller: „7 bis 10" sind im Zahlenfeld vier Tasten, im Auswahlfeld acht, und dessen Liste zeigt sechs von zehn Einträgen. Die zwei Zahlenfelder bleiben, „bis" geht mit „von" mit |
 | **Enddatum am Leser, Liste der Gegangenen aus dem Kollegium** | 30.09.2026 (`2074db30`) | Wer geht und noch Bücher hat, klärt bei Bedarf das Sekretariat |
 | **Meldung, wenn zwei Plätze dasselbe Feld eines Titels ändern** | 06.10.2026 (`ddeba157`) | Die Maske schickt nur geänderte Felder; damit verliert niemand, was er nicht angefasst hat. Ändern beide dasselbe Feld, gilt der spätere Eintrag (`frontend/e2e/buchmaske-zwei-plaetze.spec.js`) |
@@ -1765,6 +1758,7 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | **Selbstausleihe** (ein eigener Platz, an dem Schüler ohne Theke ausleihen und zurückgeben; in Littera ein Zusatzmodul) | 15.12.2026 | Ausgeliehen und zurückgegeben wird an der Theke |
 | **Medienpakete** (ein Buch mit CD oder DVD als ein Stück ausleihen) | 15.12.2026 | Zubehör führt das Programm nur an Geräten (`geraete.zubehoer`) |
 | **Zeitschriftenumlauf** (ein Heft geht der Reihe nach durch das Kollegium) | 15.12.2026 | „Zeitschrift“ gibt es als Medientyp, einen Umlauf nicht |
+| **Farbige Signaturetiketten** (eine Farbe je Fach, wie in Littera die Buchrückenfarbe einer Systematikgruppe) | 16.12.2026, entfernt mit Migration 209 | Nicht gebraucht; die Signatur steht schwarz auf dem Etikett |
 
 An anderer Stelle beschrieben, weil die Entscheidung dort zum Ablauf gehört: keine
 seitenübergreifende Suchleiste ([HANDBUCH.md](HANDBUCH.md), „Suchen"), kein Buchwunsch und kein

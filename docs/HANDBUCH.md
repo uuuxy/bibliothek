@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-14. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-16. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -124,10 +124,6 @@ _Ausleihe (Theke)_.
   Rücken liegen. Die _Schriftgröße der Signatur_ ist einstellbar (8 bis 48 pt, vorgegeben 14 pt);
   passt eine Zeile nicht aufs Etikett, steht sie kleiner. Es nimmt kein Exemplar von _Fehlende
   Etiketten_. Das große Lernmittel-Etikett trägt eine Ausleihtabelle.
-- Hat das Fach eines Buchs eine _Etikettfarbe_ (Systematik & Schlagworte → Fächer, die Palette in
-  der Zeile), steht sein Signatur-Etikett auf dieser Farbe, die Schrift schwarz oder weiß, je
-  nachdem, was besser zu lesen ist. Dafür braucht es einen Farbdrucker; auf einem Schwarzweiß-Drucker
-  wird die Farbe grau.
 - Für viele Bücher auf einmal wählt man im ersten Schritt _Ganzes Fach_ (alle Bücher des Fachs, in
   der Reihenfolge im Regal) oder einen _Nummernbereich_ (alle von der ersten bis zur letzten
   Nummer, etwa B-00100 bis B-00250 oder die Mediennummern aus Littera). Die Nummern lassen sich
@@ -321,8 +317,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 
 - **Signaturen:** Trägt ein Buch eine zweiteilige Aufschrift („LMF Deu 7 / Bie“), gehört es zum Teil
   vor dem Schrägstrich. Die Namen kommen aus Littera mit.
-- **Fächer:** Inventur und Statistik filtern danach. Die Palette in der Zeile wählt die Farbe der
-  Signatur-Etiketten des Fachs (siehe Druck-Center).
+- **Fächer:** Inventur und Statistik filtern danach.
 - **Schlagworte:** Die Suche zeigt höchstens 200 Treffer und nennt, wie viele es sind.
 
 ---
