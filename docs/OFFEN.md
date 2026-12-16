@@ -39,6 +39,8 @@ Nur, was kein Test leisten kann.
 
 ### Nebenbei
 
+- [ ] Bestellungen: Nachlass je Topf am Lieferanten, im Warenkorb, an der Bestellung, in Mail und
+  Anschreiben; der Topf überall auf einen Blick, auch im Wareneingang. (5.273)
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 
@@ -151,6 +153,28 @@ Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten d
 
 Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
 geändert wird sie nur auf Auftrag.
+
+### 5.273 Nachlass je Topf
+
+Der Händler gibt je Topf eigenen Nachlass (Buchpreisbindungsgesetz § 7 Abs. 2 und 3) und stellt
+danach die Rechnung. Entschieden und mit Bildern abgenommen:
+
+- Lieferant: zwei Sätze neben den Kundennummern, vorbelegt mit 12 % (Lernmittelfreiheit) und
+  10 % (Schülerbücherei, gilt auch für Spenden), änderbar.
+- Preise: Getippt wird immer der Ladenpreis, das Programm zieht den Nachlass ab. Einkaufspreis der
+  Exemplare und Summe der Bestellung gelten nach Nachlass. „Preis ändern“ in der Bestellung macht
+  den Ladenpreis zum Listenpreis des Titels.
+- Topf ändern: Nachlass, Summen und Kundennummer ziehen mit. Ein Kästchen „Händler per Mail
+  informieren“, nicht angehakt, steht nur bei Bestellungen, die per Mail hinausgingen.
+- Mail an den Händler: HTML mit einem Kasten (Topf, Nachlass, Titel und Exemplare, Kundennummer),
+  der Nachlass im Betreff; Anschreiben und Seite hinter dem Link nennen ihn neben dem Topf. Je Topf
+  bleibt es eine Mail.
+- Oberfläche: im Warenkorb der Topf als Überschrift mit Nachlass und Betrag, die Spalte
+  „Ladenpreis“; in der Zusammenfassung Töpfe größer und der Satz, wie viele Mails der Händler
+  bekommt; im Wareneingang der Topf im Kopf jeder Bestellung.
+- Bestellungen von vor dem Nachlass behalten ihre Beträge.
+
+Nächster Schritt: in drei Stufen bauen: Server, dann Mail und Papier, dann Oberfläche.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
