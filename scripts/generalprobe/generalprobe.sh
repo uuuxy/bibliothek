@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Generalprobe: ein Paket aus littera-paket in eine frische, abgeschottete Datenbank übernehmen und
+# Generalprobe: ein Paket aus altsoftware-paket in eine frische, abgeschottete Datenbank übernehmen und
 # durch die Anwendung prüfen — Neuaufbau aus den Migrationen, Übernahme über die Türen der Seite,
 # Theke, Fotos, Mahnwesen, Nachtsicherung und Wiederherstellung nach
 # docs/resilience_and_recovery.md 2a. Bedienung: docs/SCRIPTS.md, Abschnitt 1b.
 #
-#   LITTERA_PASSWORT=… scripts/generalprobe/generalprobe.sh PAKET [--behalten]
+#   ALTSOFTWARE_PASSWORT=… scripts/generalprobe/generalprobe.sh PAKET [--behalten]
 #
-#   PAKET       die Datei aus littera-paket, die auch die Schule einspielt
+#   PAKET       die Datei aus altsoftware-paket, die auch die Schule einspielt
 #   --behalten  lässt Stack und Arbeitsverzeichnis stehen. Dort liegen Personendaten: danach
 #               selbst löschen (die Befehle stehen am Ende der Ausgabe)
 #
@@ -34,9 +34,9 @@ while [ $# -gt 0 ]; do
 	*) PAKET="$1"; shift ;;
 	esac
 done
-[ -n "$PAKET" ] && [ -f "$PAKET" ] || { echo "Aufruf: LITTERA_PASSWORT=… $0 PAKET [--behalten]" >&2; exit 1; }
-[ -n "${LITTERA_PASSWORT:-}" ] || { echo "Das Passwort des Pakets fehlt (LITTERA_PASSWORT)" >&2; exit 1; }
-export LITTERA_PASSWORT
+[ -n "$PAKET" ] && [ -f "$PAKET" ] || { echo "Aufruf: ALTSOFTWARE_PASSWORT=… $0 PAKET [--behalten]" >&2; exit 1; }
+[ -n "${ALTSOFTWARE_PASSWORT:-}" ] || { echo "Das Passwort des Pakets fehlt (ALTSOFTWARE_PASSWORT)" >&2; exit 1; }
+export ALTSOFTWARE_PASSWORT
 PAKET="$(cd "$(dirname "$PAKET")" && pwd)/$(basename "$PAKET")"
 
 ABWEICHUNGEN=()
@@ -94,15 +94,15 @@ schritt "Werkzeuge bauen, Tabellen des Pakets auspacken (für die Vergleiche am 
 (cd "$WURZEL" && go build -o "$ARBEIT/paket-auspacken" scripts/generalprobe/paket_auspacken.go &&
 	go build -o "$ARBEIT/restore-backup" ./cmd/restore-backup &&
 	go build -o "$ARBEIT/nachtsicherung" scripts/generalprobe/nachtsicherung.go) || abbruch "go build scheiterte"
-ausgabe="$("$ARBEIT/paket-auspacken" "$PAKET" "$ARBEIT/export")" || abbruch "Das Paket ließ sich nicht öffnen (Passwort in LITTERA_PASSWORT?)"
+ausgabe="$("$ARBEIT/paket-auspacken" "$PAKET" "$ARBEIT/export")" || abbruch "Das Paket ließ sich nicht öffnen (Passwort in ALTSOFTWARE_PASSWORT?)"
 echo "  $ausgabe"
 zeilen() { python3 "$HIER/probe_host.py" zeilen "$ARBEIT/export" "$1"; }
 
 schritt "Übernahme über die Türen der Seite (über das Netz $NETZ)"
 mkdir "$ARBEIT/probe"
 cp "$HIER/tuer.py" "$HIER/uebernahme.py" "$HIER/theke.py" "$ARBEIT/probe/"
-im_netz() { docker run --rm --network "$NETZ" -e LITTERA_PASSWORT -v "$ARBEIT/probe:/probe" \
-	-v "$PAKET:/paket/Uebernahme.littera:ro" python:3.13-alpine python "/probe/$1"; }
+im_netz() { docker run --rm --network "$NETZ" -e ALTSOFTWARE_PASSWORT -v "$ARBEIT/probe:/probe" \
+	-v "$PAKET:/paket/Uebernahme.altsoftware:ro" python:3.13-alpine python "/probe/$1"; }
 wert() { python3 -c "import json,sys; d=json.load(open('$ARBEIT/probe/$1')); print($2)"; }
 code=0; im_netz uebernahme.py || code=$?
 pruefe "$code" 0 "Übernahme ohne Abweichung"
@@ -122,21 +122,21 @@ pruefe "$(sql "SELECT count(*) FROM leser WHERE id NOT IN (SELECT leser_id FROM 
 pruefe "$(zahl ausleihen) $(zahl ausleihen_fehlen)" "$(zeilen verleih) 0" "jede Ausleihe des Pakets ist angekommen"
 pruefe "$(sql 'SELECT count(*) FROM ausleihen')" "$(($(zahl ausleihen) + $(zahl ausleihen_frueher)))" "so viele Ausleihen in der Datenbank"
 pruefe "$(zahl fotos_fehlen) $(sql 'SELECT count(*) FROM schueler_fotos')" "0 $(zahl fotos)" "jedes Foto steht am Leser"
-# Litteras Nichtsortierzeichen („¬Die¬ schwarze Katze") gehören weder zum Titel noch zum Namen.
+# Die Nichtsortierzeichen der bisherigen Bibliothekssoftware („¬Die¬ schwarze Katze") gehören weder zum Titel noch zum Namen.
 pruefe "$(sql "SELECT count(*) FROM buecher_titel WHERE concat(titel, untertitel, autor) LIKE '%¬%'")" 0 \
 	"kein Titel trägt ein Nichtsortierzeichen (im Paket: $(grep -c '¬' "$ARBEIT/export/titel.csv" || true) Zeilen)"
-# Titeltexte stehen mit einem Leerzeichen zwischen den Wörtern (Migration 160); Littera führt
+# Titeltexte stehen mit einem Leerzeichen zwischen den Wörtern (Migration 160); die bisherige Bibliothekssoftware führt
 # Titel mit zwei Leerzeichen in Folge und mit geschütztem Leerzeichen.
 pruefe "$(sql "SELECT count(*) FROM buecher_titel WHERE concat_ws('|', titel, untertitel, autor, verlag) ~ ('  |' || chr(160))")" 0 \
 	"kein Titel trägt Leerraum in Folge (im Paket: $(python3 "$HIER/probe_host.py" leerraum "$ARBEIT/export") Titel)"
 # Die Auflage unterscheidet zwei Ausgaben desselben Buchs; verglichen wird je Titel.
-sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'littera_id', 'auflage', coalesce(auflage, ''))
+sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'altsoftware_id', 'auflage', coalesce(auflage, ''))
 	FROM buecher_titel" >"$ARBEIT/auflagen.txt"
 auflagen="$(python3 "$HIER/probe_host.py" auflage "$ARBEIT/export" "$ARBEIT/auflagen.txt")" || abbruch "Vergleich der Auflagen scheiterte"
 read -r abweichend verglichen im_export <<<"$auflagen"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
-	"die Auflage steht an jedem Titel wie in Littera (im Paket: $im_export Titel mit Auflage)"
-# Was Littera am Leser führt: Anschrift (das Kollegium hat keine) und Telefon für Mahnung und Rechnung,
+	"die Auflage steht an jedem Titel wie in der bisherigen Bibliothekssoftware (im Paket: $im_export Titel mit Auflage)"
+# Was die bisherige Bibliothekssoftware am Leser führt: Anschrift (das Kollegium hat keine) und Telefon für Mahnung und Rechnung,
 # E-Mail, Bemerkung und das Kürzel, mit dem sich eine Lehrkraft anmeldet. Verglichen wird je Leser.
 sql "SELECT json_build_object('id', coalesce(substr(l.lusd_id, 9), ''), 'ausweis', coalesce(l.barcode_id, ''), 'art', l.art,
 	'strasse', coalesce(l.strasse, ''), 'plz', coalesce(l.plz, ''), 'ort', coalesce(l.ort, ''), 'telefon', coalesce(l.telefon, ''),
@@ -147,48 +147,48 @@ sql "SELECT json_build_object('id', coalesce(substr(l.lusd_id, 9), ''), 'ausweis
 leser="$(python3 "$HIER/probe_host.py" leser "$ARBEIT/export" "$ARBEIT/leser.txt")" || abbruch "Vergleich der Leser scheiterte"
 read -r abweichend verglichen strasse telefon mail bemerkung kuerzel <<<"$leser"
 pruefe "$abweichend von $verglichen" "0 von $(($(zahl schueler) + $(zahl kollegium)))" \
-	"was Littera am Leser führt, steht an jedem (Straße $strasse, Telefon $telefon, E-Mail $mail, Bemerkung $bemerkung, Kürzel $kuerzel)"
-# Was Littera am Titel führt und wofür das Programm kein Feld hat.
+	"was die bisherige Bibliothekssoftware am Leser führt, steht an jedem (Straße $strasse, Telefon $telefon, E-Mail $mail, Bemerkung $bemerkung, Kürzel $kuerzel)"
+# Was die bisherige Bibliothekssoftware am Titel führt und wofür das Programm kein Feld hat.
 sql "SELECT erweiterte_eigenschaften || jsonb_build_object('isbn', coalesce(isbn, '')) FROM buecher_titel" >"$ARBEIT/titelangaben.txt"
 angaben="$(python3 "$HIER/probe_host.py" titel "$ARBEIT/export" "$ARBEIT/titelangaben.txt")" || abbruch "Vergleich der Titel scheiterte"
 read -r abweichend verglichen mit_angabe mit_reihe <<<"$angaben"
 pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_titel')" \
-	"die weiteren Angaben stehen an jedem Titel wie in Littera ($mit_angabe mit einer Angabe, $mit_reihe mit Reihe)"
+	"die weiteren Angaben stehen an jedem Titel wie in der bisherigen Bibliothekssoftware ($mit_angabe mit einer Angabe, $mit_reihe mit Reihe)"
 # Hinweis, Lieferant und Spende; verglichen wird je Exemplar.
-sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'littera_id', 'notiz', coalesce(zustand_notiz, ''),
-	'hinweis', coalesce(erweiterte_eigenschaften->>'littera_hinweis', ''), 'eigentum', coalesce(eigentum, ''),
-	'lieferant', coalesce(erweiterte_eigenschaften->>'littera_lieferant', ''))
+sql "SELECT json_build_object('id', erweiterte_eigenschaften->>'altsoftware_id', 'notiz', coalesce(zustand_notiz, ''),
+	'hinweis', coalesce(erweiterte_eigenschaften->>'altsoftware_hinweis', ''), 'eigentum', coalesce(eigentum, ''),
+	'lieferant', coalesce(erweiterte_eigenschaften->>'altsoftware_lieferant', ''))
 	FROM buecher_exemplare" >"$ARBEIT/exemplare.txt"
 exemplare="$(python3 "$HIER/probe_host.py" exemplar "$ARBEIT/export" "$ARBEIT/exemplare.txt")" || abbruch "Vergleich der Exemplare scheiterte"
 read -r abweichend verglichen mit_hinweis gespendet <<<"$exemplare"
 pruefe "$abweichend von $verglichen" "0 von $(zahl exemplare)" \
-	"Hinweis, Lieferant und Spende stehen an jedem Exemplar wie in Littera ($mit_hinweis mit Hinweis, $gespendet als Spende)"
+	"Hinweis, Lieferant und Spende stehen an jedem Exemplar wie in der bisherigen Bibliothekssoftware ($mit_hinweis mit Hinweis, $gespendet als Spende)"
 # Was nicht mehr läuft oder nicht mehr im Bestand ist, Zeile für Zeile.
 sql "WITH nummern AS MATERIALIZED (SELECT id, altdaten->0->'Leser'->0->>'Buchungsnummer' AS nr FROM leser)
-	SELECT json_build_array(e.erweiterte_eigenschaften->>'littera_id', (a.ausgeliehen_am AT TIME ZONE 'UTC')::date,
+	SELECT json_build_array(e.erweiterte_eigenschaften->>'altsoftware_id', (a.ausgeliehen_am AT TIME ZONE 'UTC')::date,
 	(a.rueckgabe_am AT TIME ZONE 'UTC')::date, coalesce(n.nr, ''))
 	FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id LEFT JOIN nummern n ON n.id = a.schueler_id
 	WHERE a.rueckgabe_frist = a.rueckgabe_am" >"$ARBEIT/frueher.txt"
 vergleich="$(alles frueher "$ARBEIT/frueher.txt")" || abbruch "Vergleich der früheren Ausleihen scheiterte"
 read -r abweichend verglichen ohne_leser <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl ausleihen_frueher)" \
-	"jede frühere Ausleihe steht mit Buch, Leser und beiden Daten da wie in Littera ($ohne_leser ohne Leser: Den gibt es in Littera nicht mehr, oder sie steht nur am Exemplar)"
+	"jede frühere Ausleihe steht mit Buch, Leser und beiden Daten da wie in der bisherigen Bibliothekssoftware ($ohne_leser ohne Leser: Den gibt es in der bisherigen Bibliothekssoftware nicht mehr, oder sie steht nur am Exemplar)"
 sql "SELECT json_build_array(barcode, titel, signatur, coalesce(zugang_am::text, ''), (abgang_am AT TIME ZONE 'UTC')::date)
 	FROM geloeschte_exemplare" >"$ARBEIT/abgang.txt"
 vergleich="$(alles abgang "$ARBEIT/abgang.txt")" || abbruch "Vergleich der ausgesonderten Bücher scheiterte"
 read -r abweichend verglichen nie <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl ausgesondert)" \
-	"jedes ausgesonderte Buch steht im Abgangsbuch wie in Littera ($nie nie eingetroffene nur in den Altdaten)"
+	"jedes ausgesonderte Buch steht im Abgangsbuch wie in der bisherigen Bibliothekssoftware ($nie nie eingetroffene nur in den Altdaten)"
 sql "SELECT json_build_array((b.bestelldatum AT TIME ZONE 'UTC')::date, b.gesamtbetrag::text, coalesce((SELECT string_agg(
-	e.erweiterte_eigenschaften->>'littera_id', ' ' ORDER BY e.erweiterte_eigenschaften->>'littera_id' COLLATE \"C\")
+	e.erweiterte_eigenschaften->>'altsoftware_id', ' ' ORDER BY e.erweiterte_eigenschaften->>'altsoftware_id' COLLATE \"C\")
 	FROM buecher_exemplare e WHERE e.bestellung_id = b.id), ''), (SELECT coalesce(json_agg(json_build_array(p.titel_name,
-	coalesce(p.isbn, ''), p.menge, p.einzelpreis::text, coalesce(t.erweiterte_eigenschaften->>'littera_id', ''))), '[]')
+	coalesce(p.isbn, ''), p.menge, p.einzelpreis::text, coalesce(t.erweiterte_eigenschaften->>'altsoftware_id', ''))), '[]')
 	FROM bestellungen_positionen p LEFT JOIN buecher_titel t ON t.id = p.titel_id WHERE p.bestellung_id = b.id))
 	FROM bestellungen_verlauf b" >"$ARBEIT/bestellungen.txt"
 vergleich="$(alles bestellung "$ARBEIT/bestellungen.txt")" || abbruch "Vergleich der Bestellungen scheiterte"
 read -r abweichend verglichen exemplare positionen <<<"$vergleich"
 pruefe "$abweichend von $verglichen" "0 von $(zahl bestellungen)" \
-	"jede Bestellung steht mit Tag, Betrag, Exemplaren und Positionen da wie in Littera ($exemplare Exemplare, $positionen Positionen)"
+	"jede Bestellung steht mit Tag, Betrag, Exemplaren und Positionen da wie in der bisherigen Bibliothekssoftware ($exemplare Exemplare, $positionen Positionen)"
 sql "SELECT json_build_object('tabelle', tabelle, 'teil', teil, 'zeilen', zeilen, 'inhalt', inhalt) FROM altdaten ORDER BY tabelle, teil" \
 	>"$ARBEIT/altdaten.txt"
 sql "SELECT json_build_object('art', l.art, 'mail', lower(coalesce(b.email, l.eltern_email, '')), 'vorname', l.vorname,
@@ -207,7 +207,7 @@ echo "  In der Datenbank: $(sql "SELECT count(*) || ' Titel, ' || (SELECT count(
 	(SELECT count(*) FROM ausleihen WHERE rueckgabe_am IS NULL) FROM buecher_titel")"
 
 schritt "Theke (über das Netz $NETZ, wie die Oberfläche)"
-sql "SELECT e.erweiterte_eigenschaften->>'littera_exemplarnr' FROM buecher_exemplare e
+sql "SELECT e.erweiterte_eigenschaften->>'altsoftware_exemplarnr' FROM buecher_exemplare e
 	WHERE EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)" >"$ARBEIT/verliehen.txt"
 python3 "$HIER/probe_host.py" stichprobe "$ARBEIT/export" "$ARBEIT/verliehen.txt" "$ARBEIT/probe/stichprobe.json"
 sql "SELECT json_build_object('id', l.id, 'ausweis', l.barcode_id) FROM leser l
@@ -229,7 +229,7 @@ if [ -n "$ALT" ]; then
 SELECT count(*) FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id
 WHERE e.barcode_id = :'buch' AND a.rueckgabe_am IS NULL
 SQL
-)" 0 "das in Littera verliehene Buch ist zurück"
+)" 0 "das in der bisherigen Bibliothekssoftware verliehene Buch ist zurück"
 fi
 
 schritt "Nachtsicherung (Code des Jobs, ohne S3 und Mail)"

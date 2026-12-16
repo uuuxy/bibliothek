@@ -248,7 +248,7 @@ func TestMahnliste_BarcodeAlsBildUndNummer(t *testing.T) {
 }
 
 // Wie im Mahnbrief füllt der Strichcode einer langen Nummer sein Feld mit zwei Pixeln je Strich;
-// das Bild der 13 Ziffern aus Littera bleibt, wie es ist.
+// das Bild der 13 Ziffern aus der bisherigen Bibliothekssoftware bleibt, wie es ist.
 func TestMahnliste_LangeNummerFuelltDasFeldDesStrichcodes(t *testing.T) {
 	faelle := []struct{ nummer, bildbreite string }{
 		{"0000000123456", "/Width 300\n"},

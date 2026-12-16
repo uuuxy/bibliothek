@@ -76,7 +76,7 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	// perform_actions.
 	mux.Handle("GET /api/buecher/titel/suche", s.verlangeRecht("view_books")(s.druck().TitelSuche(katalogAbfragen)))
 	// Das Exemplar zu einer Nummer für die Suche im Medienkatalog: dieselbe Erkennung wie an der
-	// Theke, auch über das Etikett von Littera, ohne Buchung und ohne Ausweise.
+	// Theke, auch über das Etikett von der bisherigen Bibliothekssoftware, ohne Buchung und ohne Ausweise.
 	mux.Handle("GET /api/buecher/exemplare/erkennen", s.verlangeRecht("view_books")(s.katalog().ExemplarErkennen(katalogAbfragen)))
 	// Die Exemplarliste trägt den heutigen Ersatzwert je Exemplar. Das Recht bleibt view_books:
 	// Was ein Ersatz kostet, ist eine Angabe über das Buch, kein Datum eines Schülers. Gerechnet

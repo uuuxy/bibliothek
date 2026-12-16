@@ -12,11 +12,11 @@ func TestIstZustellbarUndIstZugangskonto(t *testing.T) {
 		{"nora@schule.example", "", true, true},
 		{"", "", false, false},
 		{"  ", " ", false, false},
-		{"littera-42@littera.invalid", "", false, false},
-		{" Littera-42@Littera.INVALID ", "", false, false},
-		{"littera-42@littera.invalid", "NOR", false, true},
+		{"altsoftware-42@altsoftware.invalid", "", false, false},
+		{" Altsoftware-42@Altsoftware.INVALID ", "", false, false},
+		{"altsoftware-42@altsoftware.invalid", "NOR", false, true},
 		{"", "NOR", false, true},
-		{"nora@littera.invalid.example", "", true, true},
+		{"nora@altsoftware.invalid.example", "", true, true},
 	} {
 		if got := IstZustellbar(f.email); got != f.zustellbar {
 			t.Errorf("IstZustellbar(%q) = %t, erwartet %t", f.email, got, f.zustellbar)

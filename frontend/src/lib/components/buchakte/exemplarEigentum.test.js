@@ -6,10 +6,10 @@ describe('eigentumZeile', () => {
 		expect(
 			eigentumZeile({
 				eigentum: 'land',
-				eigentum_herkunft: 'littera',
-				littera_eigentumsvermerk: 'Land Hessen'
+				eigentum_herkunft: 'altsoftware',
+				altsoftware_eigentumsvermerk: 'Land Hessen'
 			})
-		).toEqual({ wer: 'Land', herkunft: 'laut Littera: „Land Hessen“' });
+		).toEqual({ wer: 'Land', herkunft: 'laut der bisherigen Bibliothekssoftware: „Land Hessen“' });
 		expect(eigentumZeile({ eigentum: 'schultraeger', eigentum_herkunft: 'hand' })).toEqual({
 			wer: 'Schulträger',
 			herkunft: 'von Hand gesetzt'
@@ -26,21 +26,23 @@ describe('eigentumZeile', () => {
 		).toBe('Vorgabe, weil kein Lernmittel');
 	});
 
-	it('zeigt einen Littera-Wortlaut, der das Eigentum nicht gesetzt hat', () => {
+	it('zeigt einen Wortlaut aus der bisherigen Bibliothekssoftware, der das Eigentum nicht gesetzt hat', () => {
 		expect(
 			eigentumZeile({
 				eigentum: 'schultraeger',
 				eigentum_herkunft: 'vorgabe',
-				littera_eigentumsvermerk: 'Förderverein'
+				altsoftware_eigentumsvermerk: 'Förderverein'
 			})?.herkunft
-		).toBe('Vorgabe, weil kein Lernmittel · Littera: „Förderverein“');
+		).toBe(
+			'Vorgabe, weil kein Lernmittel · laut der bisherigen Bibliothekssoftware: „Förderverein“'
+		);
 		expect(
 			eigentumZeile({
 				eigentum: 'schultraeger',
 				eigentum_herkunft: 'hand',
-				littera_eigentumsvermerk: 'Land Hessen'
+				altsoftware_eigentumsvermerk: 'Land Hessen'
 			})?.herkunft
-		).toBe('von Hand gesetzt · Littera: „Land Hessen“');
+		).toBe('von Hand gesetzt · laut der bisherigen Bibliothekssoftware: „Land Hessen“');
 	});
 
 	it('erfindet nichts, wenn der Server kein Eigentum liefert', () => {

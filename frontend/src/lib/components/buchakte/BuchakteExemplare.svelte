@@ -49,7 +49,7 @@
 		else gewaehlteExemplare.add(id);
 	}
 
-	/** Wie Littera „Exemplare: Alle" — ein Klassensatz hat 30 Bände und mehr. */
+	/** Wie die bisherige Bibliothekssoftware „Exemplare: Alle" — ein Klassensatz hat 30 Bände und mehr. */
 	function alleAuswaehlen() {
 		for (const ex of exemplare) gewaehlteExemplare.add(ex.id);
 	}

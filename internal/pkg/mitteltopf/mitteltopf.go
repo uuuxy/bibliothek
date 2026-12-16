@@ -12,7 +12,7 @@
 // Die Werte sind dieselben wie im CHECK bestellungen_verlauf_mittel_check und in
 // frontend/src/lib/components/bestellungen/mittel.js; paritaet_test.go hält Werte und Wörter
 // gegen die Oberfläche. Das Paket steht unter internal/pkg/, weil Türen, Abfragen, der Export des
-// Bestands und die Littera-Übernahme dieselbe Antwort brauchen und einander nicht einbinden
+// Bestands und die Übernahme aus der bisherigen Bibliothekssoftware dieselbe Antwort brauchen und einander nicht einbinden
 // können.
 package mitteltopf
 

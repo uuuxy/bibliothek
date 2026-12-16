@@ -72,7 +72,7 @@ type leserakteAntwort struct {
 	// LDAPKennung ist der Name, mit dem sich ein LDAP-Konto anmeldet; die Akte zeigt sie, geändert
 	// wird sie in der Benutzerverwaltung (ARCHITEKTUR A30).
 	LDAPKennung string `json:"ldap_kennung"`
-	// HatZugang sagt, ob sich mit dem Konto jemand anmeldet; das Konto einer aus Littera
+	// HatZugang sagt, ob sich mit dem Konto jemand anmeldet; das Konto einer aus der bisherigen Bibliothekssoftware
 	// übernommenen Lehrkraft trägt eine Ersatzadresse und tut es nie. Am Zugang hängen der Satz
 	// beim Löschen und das zusätzliche Recht dafür (kontoregel).
 	HatZugang         bool                          `json:"hat_zugang"`

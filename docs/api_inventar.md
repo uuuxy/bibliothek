@@ -102,8 +102,8 @@
 - `GET /api/faecher`
 - `GET /api/geraete`
 - `GET /api/images/cover`
-- `GET /api/import/littera-paket`
-- `GET /api/import/littera-paket/protokoll`
+- `GET /api/import/altsoftware-paket`
+- `GET /api/import/altsoftware-paket/protokoll`
 - `GET /api/inventur/abgeschlossen`
 - `GET /api/inventur/fehlbestand`
 - `GET /api/inventur/sessions`
@@ -200,7 +200,7 @@
 - `POST /api/exemplare/etiketten-gedruckt`
 - `POST /api/exemplare/etiketten-zuruecksetzen`
 - `POST /api/geraete`
-- `POST /api/import/littera-paket`
+- `POST /api/import/altsoftware-paket`
 - `POST /api/inventur/abort`
 - `POST /api/inventur/finish`
 - `POST /api/inventur/scan`

@@ -8,7 +8,7 @@ import (
 	"bibliothek/internal/pgtest"
 )
 
-// Dublettenkontrolle beim Anlegen nach dem Vorbild von Littera: Dort wird bei der Aufnahme eines
+// Dublettenkontrolle beim Anlegen nach dem Vorbild von der bisherigen Bibliothekssoftware: Dort wird bei der Aufnahme eines
 // Mediums über die ISBN geprüft (ohne ISBN über Verfasser und Haupttitel), und statt eines
 // zweiten Titels bietet das Programm an, ein weiteres Exemplar anzulegen.
 //
@@ -67,7 +67,7 @@ func TestDublettenkontrolle_BeimAnlegen(t *testing.T) {
 		}
 	})
 
-	// Aus Littera kommt die Auflage mit an den Titel. Wer einen gleichnamigen Titel aufnimmt und
+	// Aus der bisherigen Bibliothekssoftware kommt die Auflage mit an den Titel. Wer einen gleichnamigen Titel aufnimmt und
 	// keine Auflage nennt, hat nicht gesagt, dass er ein anderes Buch meint: Die Tür fragt.
 	// Die Auflage steht, wie sie getippt wurde; dieselbe Angabe mit anderem Leerraum oder in
 	// anderer Großschreibung ist dieselbe Auflage.

@@ -16,7 +16,7 @@ func TestFuegeTitelZusammen_FuelltLeeresAuf(t *testing.T) {
 		untertitel: text("  "), autor: text("Anna Autorin"),
 	}
 	quelle := titelStand{
-		id: "q", titel: "Mathematik 5", medientyp: "Buch", erweitert: `{"littera_eigentumsvermerk": "Land"}`,
+		id: "q", titel: "Mathematik 5", medientyp: "Buch", erweitert: `{"altsoftware_eigentumsvermerk": "Land"}`,
 		isbn: text("9783060130764"), untertitel: text("Arbeitsheft"), autor: text("A. Autorin"),
 		zweig: text("G"), jahrgangVon: text("5"), jahrgangBis: text("6"), zaehldatum: text("2026-10-01"),
 		coverURL: text("/uploads/cover/q.jpg"), coverStatus: text("FOUND"),

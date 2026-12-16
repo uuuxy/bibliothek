@@ -2,7 +2,7 @@
 --
 -- Die Theke löst einen Scan ohne Vorsilbe zuerst als Buch auf (resolveOhnePraefix,
 -- ErkenneScan). Trägt ein Leser die Nummer eines Exemplars, lädt sein Ausweis das Buch,
--- und niemand sieht warum. Bis hierher prüfte das allein die Littera-Übernahme, für ihren
+-- und niemand sieht warum. Bis hierher prüfte das allein die Übernahme aus der bisherigen Bibliothekssoftware, für ihren
 -- eigenen Lauf (schreiber_personen.go: „Ausweisnummer ist schon der Barcode eines Buchs").
 -- Wer von Hand eine Ausweisnummer eintrug oder ein Buch umetikettierte, wurde nicht
 -- gebremst (Durchgang vom 15.09.2026).
@@ -13,7 +13,7 @@
 -- OHNE den Advisory-Lock je Nummer, den 118 hatte: Ein Transaktions-Lock je Zeile
 -- belegt die Sperrtabelle, und ein Massen-Import füllt sie — nachgemessen am 22.09.2026:
 -- 65.000 Exemplare in einer Transaktion → „out of shared memory" (max_locks_per_transaction
--- 64 × max_connections 100). Die Littera-Übernahme schreibt zwar 200 Titel je Transaktion,
+-- 64 × max_connections 100). Die Übernahme aus der bisherigen Bibliothekssoftware schreibt zwar 200 Titel je Transaktion,
 -- ein Sammelimport aber alles in einer. BLINDHEIT: Vergeben zwei Arbeitsplätze im selben
 -- Augenblick dieselbe neue Nummer, einer als Ausweis und einer als Buch, sehen beide
 -- Prüfungen die andere Zeile noch nicht (READ COMMITTED), und beide gehen durch. Der Fall

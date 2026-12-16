@@ -4,7 +4,7 @@ package repository
 // internal/pkg/mitteltopf; hier steht, wie eine Abfrage den Topf eines Buchs bestimmt.
 
 // ExemplarTopfSQL ist der Topf eines Exemplars als SQL-Ausdruck: Das Eigentum folgt dem Geld.
-// Zuerst gilt das Eigentum, das am Exemplar ausdrücklich steht (aus dem Vermerk in Littera oder
+// Zuerst gilt das Eigentum, das am Exemplar ausdrücklich steht (aus dem Vermerk in der bisherigen Bibliothekssoftware oder
 // von Hand), dann die Zuordnung seiner Bestellung, und wo es beides nicht gibt (Altbestand ohne
 // Vermerk, alte Bestellungen ohne Zuordnung), das Feld ist_lernmittel am Titel.
 //
@@ -12,7 +12,7 @@ package repository
 // Mitteln der Lernmittelfreiheit dürfen auch Lektüren und Ganzschriften gekauft werden
 // (Leitfaden „Lernmittelfreiheit in Hessen", Ziffer 2.1; Wörterbücher und Lexika 7.5), und was
 // aus Landesmitteln beschafft ist, wird als Eigentum des Landes gekennzeichnet (11.1, 11.4).
-// Littera führt solche Bücher mit „Land Hessen", ihre Signatur ist aber keine der Lernmittel.
+// Die bisherige Bibliothekssoftware führt solche Bücher mit „Land Hessen", ihre Signatur ist aber keine der Lernmittel.
 //
 // Alle Wege, die Etikettendaten bauen, nehmen diesen Ausdruck: Mit je eigenem CASE trüge
 // dasselbe Buch je nach Druckweg einen anderen Eigentumsvermerk. Der Ausdruck erwartet die
@@ -23,7 +23,7 @@ package repository
 // über dieses Programm bestellt wurde.
 const ExemplarTopfSQL = `COALESCE(` + exemplarTopfBelegtSQL + `, CASE WHEN t.ist_lernmittel THEN 'land' ELSE 'schultraeger' END)`
 
-// exemplarTopfHerkunftSQL sagt, woher ExemplarTopfSQL seinen Wert nimmt: 'littera' oder 'hand'
+// exemplarTopfHerkunftSQL sagt, woher ExemplarTopfSQL seinen Wert nimmt: 'altsoftware' oder 'hand'
 // (Eigentum am Exemplar mit seiner Quelle), 'bestellung' oder 'vorgabe' (die Faustregel aus dem
 // Titel). Die Buchakte nennt es neben dem Eigentum. Dieselbe Reihenfolge wie ExemplarTopfSQL,
 // dieselben Aliasse.
@@ -37,8 +37,8 @@ const exemplarTopfHerkunftSQL = `CASE WHEN e.eigentum IS NOT NULL THEN e.eigentu
 const exemplarTopfBelegtSQL = `COALESCE(e.eigentum, bv_topf.mittel)`
 
 // exemplarLieferantSQL ist der Lieferant eines Exemplars in den Bestandsbüchern: der seiner Bestellung,
-// sonst der, den Littera am Exemplar führte. Dieselben Aliasse wie ExemplarTopfSQL.
-const exemplarLieferantSQL = `COALESCE(bv_topf.lieferant_name, e.erweiterte_eigenschaften->>'littera_lieferant', '')`
+// sonst der, den die bisherige Bibliothekssoftware am Exemplar führte. Dieselben Aliasse wie ExemplarTopfSQL.
+const exemplarLieferantSQL = `COALESCE(bv_topf.lieferant_name, e.erweiterte_eigenschaften->>'altsoftware_lieferant', '')`
 
 // ExemplarTopfJoin hängt die Bestellung des Exemplars an, aus der ExemplarTopfSQL liest.
 const ExemplarTopfJoin = `LEFT JOIN bestellungen_verlauf bv_topf ON bv_topf.id = e.bestellung_id`

@@ -45,7 +45,7 @@ const GEPFLEGT = {
 	listenpreis: 31.5,
 	verlag: 'Klett',
 	erscheinungsjahr: 2019,
-	erweiterteEigenschaften: { littera_id: 4711 },
+	erweiterteEigenschaften: { altsoftware_id: 4711 },
 	schlagworte: ['Biologie', 'Zelle']
 };
 const AUS_DEM_IMPORT = {

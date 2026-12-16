@@ -25,7 +25,7 @@ GOSEC_FASSUNG="v2.29.1-0.20261005092323-d2b649ec0182"
 #         Umgebung und Kommandozeile des Betreibers.
 #   G120  Formular ohne Grenze: Importe und Uploads; die Body-Grenze der Anfragekette begrenzt
 #         jeden Rumpf.
-#   G115  Zahl nach rune, byte oder uint32: Prüfziffern der Littera-Etiketten (Ziffern 0 bis 9)
+#   G115  Zahl nach rune, byte oder uint32: Prüfziffern der Etiketten aus der bisherigen Bibliothekssoftware (Ziffern 0 bis 9)
 #         und die Parameter des Passwort-Prüfwerts, deren Grenzen ParseUint setzt.
 #   G101  „Zugangsdaten": Meldungen mit dem Wort Passwort und eine SQL-Bedingung der
 #         Schlagwort-Suche.

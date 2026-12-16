@@ -232,7 +232,7 @@ func pruefeInventur(t *testing.T, pool *pgxpool.Pool, signatur string, erwartet 
 	}
 }
 
-// Migration 204 gibt den Exemplaren ihre Littera-Signatur zurück, wo sie weder die häufigste ihres
+// Migration 204 gibt den Exemplaren ihre Signatur aus der bisherigen Bibliothekssoftware zurück, wo sie weder die häufigste ihres
 // Titels noch die heutige des Titels ist. Die mit der häufigsten folgen weiter dem Titel, auch wenn
 // er von Hand eine andere bekam; bei Gleichstand gilt die kleinere als die häufigste.
 func TestExemplarSignatur_Migration204(t *testing.T) {
@@ -240,11 +240,11 @@ func TestExemplarSignatur_Migration204(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
 
-	exemplar := func(titel, barcode, littera string) string {
+	exemplar := func(titel, barcode, altsoftware string) string {
 		t.Helper()
 		var id string
 		if err := pool.QueryRow(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, erweiterte_eigenschaften)
-			VALUES ($1, $2, jsonb_build_object('littera_signatur', $3::text)) RETURNING id`, titel, barcode, littera).Scan(&id); err != nil {
+			VALUES ($1, $2, jsonb_build_object('altsoftware_signatur', $3::text)) RETURNING id`, titel, barcode, altsoftware).Scan(&id); err != nil {
 			t.Fatalf("Exemplar %s: %v", barcode, err)
 		}
 		return id
@@ -259,7 +259,7 @@ func TestExemplarSignatur_Migration204(t *testing.T) {
 	// Gleichstand: „A“ ist die kleinere; „B“ kommt zurück. Gleicht eine seltene der des Titels, bleibt sie weg.
 	gleich := testdaten.LegeTitelMitSignaturAn(t, pool, "Stiller", "B")
 	gleichA, gleichB := exemplar(gleich, "M-G1", "A"), exemplar(gleich, "M-G2", "B")
-	// Wer schon eine eigene trägt, behält sie; ein Exemplar ohne Littera-Angabe bleibt ohne.
+	// Wer schon eine eigene trägt, behält sie; ein Exemplar ohne Angabe aus der bisherigen Bibliothekssoftware bleibt ohne.
 	eigene := exemplar(andorra, "M-E1", "Ga / Fri")
 	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET signatur = 'Hand / Fri' WHERE id = $1`, eigene); err != nil {
 		t.Fatal(err)

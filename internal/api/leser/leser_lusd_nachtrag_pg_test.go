@@ -122,13 +122,13 @@ func TestLUSDIDKontrolliertNachtragbar(t *testing.T) {
 		}
 	})
 
-	// Litteras Herkunftsmarke ist keine LUSD-ID: Die richtige lässt sich nachtragen, und ein Formular,
+	// Die Herkunftsmarke der bisherigen Bibliothekssoftware ist keine LUSD-ID: Die richtige lässt sich nachtragen, und ein Formular,
 	// das kein Feld dafür gefüllt hat, lässt die Marke stehen. Ein Fenster mit altem Stand schickt sie mit.
-	t.Run("Herkunftsmarke aus Littera", func(t *testing.T) {
-		marke := "littera:4711"
+	t.Run("Herkunftsmarke aus der bisherigen Bibliothekssoftware", func(t *testing.T) {
+		marke := "altsoftware:4711"
 		id := neueID("W-6", &marke)
 		vorher := auditZaehler()
-		for _, body := range []string{`{"lusd_id":"","telefon":"1"}`, `{"lusd_id":"littera:4711","telefon":"2"}`, `{"lusd_id":"littera:9","telefon":"3"}`} {
+		for _, body := range []string{`{"lusd_id":"","telefon":"1"}`, `{"lusd_id":"altsoftware:4711","telefon":"2"}`, `{"lusd_id":"altsoftware:9","telefon":"3"}`} {
 			if rec := patch(id, body); rec.Code != http.StatusOK || lusdVon(id) != marke {
 				t.Errorf("%s: Status %d, lusd_id %q, erwartet 200 und die Marke: %s", body, rec.Code, lusdVon(id), rec.Body.String())
 			}

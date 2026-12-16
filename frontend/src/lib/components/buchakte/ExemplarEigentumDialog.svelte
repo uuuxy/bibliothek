@@ -1,5 +1,5 @@
 <!-- @component ExemplarEigentumDialog — das Eigentum markierter Exemplare ändern. Wie in
-     Littera „Exemplardaten anpassen": markieren, einen Wert für alle setzen.
+     der bisherigen Bibliothekssoftware „Exemplardaten anpassen": markieren, einen Wert für alle setzen.
 
      Bauform wie „Topf der Bestellung ändern" (bestellungen/BestellMittelDialog): Modal,
      Radio-Gruppe, Pflicht-Grund, die Aktion erst mit einer Auswahl frei. M3 Dialogs:

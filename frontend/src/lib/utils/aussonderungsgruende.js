@@ -3,7 +3,7 @@
  * im Löschdialog. Der Server schreibt denselben Text ins Abgangsbuch (internal/repository/aussonderungsgrund.go);
  * beide Seiten prüfen gegen aussonderungsgruende.faelle.json.
  *
- * „Alter Bestand" ist vorgewählt: In Littera stand er bei knapp drei Vierteln aller Abgänge mit
+ * „Alter Bestand" ist vorgewählt: In der bisherigen Bibliothekssoftware stand er bei knapp drei Vierteln aller Abgänge mit
  * Grund, und M3 verlangt eine Vorauswahl („Radio buttons should always have one option
  * pre-selected", Radio button, Guidelines).
  */

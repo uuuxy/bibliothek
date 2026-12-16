@@ -10,7 +10,7 @@ import (
 // wertlos — man findet den Datensatz in der Quelldatei nicht wieder.
 func TestProtokollNenntDenQuellschluessel(t *testing.T) {
 	pfad := t.TempDir() + "/err.log"
-	p, err := NewProtokoll(pfad, "littera_id")
+	p, err := NewProtokoll(pfad, "altsoftware_id")
 	if err != nil {
 		t.Fatalf("Protokoll: %v", err)
 	}
@@ -19,7 +19,7 @@ func TestProtokollNenntDenQuellschluessel(t *testing.T) {
 	p.Schliesse()
 
 	inhalt := leseDatei(t, pfad)
-	for _, erwartet := range []string{"FEHLER", "littera_id=4711", "B-00042", "WARNUNG", "littera_id=4712"} {
+	for _, erwartet := range []string{"FEHLER", "altsoftware_id=4711", "B-00042", "WARNUNG", "altsoftware_id=4712"} {
 		if !strings.Contains(inhalt, erwartet) {
 			t.Errorf("Protokoll nennt %q nicht:\n%s", erwartet, inhalt)
 		}

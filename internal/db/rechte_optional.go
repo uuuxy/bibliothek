@@ -51,7 +51,7 @@ var RechteOptional = mitLeitungAlsStartwert(map[string]bool{
 	"MITARBEITER/handle_reports":      true,
 	"MITARBEITER/edit_mail_templates": true,
 	"MITARBEITER/view_system_status":  true,
-	"MITARBEITER/import_littera":      true,
+	"MITARBEITER/import_altsoftware":  true,
 	"MITARBEITER/edit_card_layout":    true,
 	"MITARBEITER/view_admin_log":      true,
 	// Die Bestandsbücher nennen Lieferanten und Mittelherkunft; ein Helfer sieht sie, solange der

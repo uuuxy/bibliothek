@@ -175,7 +175,7 @@ jobs:
     #
     # Dieser Schritt bricht deshalb nichts ab. Er schreibt die Bilanz ins Log, damit ein neuer
     # stiller Skip sichtbar wird, für den noch niemand einen Guard geschrieben hat. Legitime
-    # Skips gibt es: Die Littera-Läufe brauchen den echten Altbestand (LITTERA_CSV_DIR,
+    # Skips gibt es: Die Läufe aus der bisherigen Bibliothekssoftware brauchen den echten Altbestand (ALTSOFTWARE_CSV_DIR,
     # leser.csv, verleih.csv …), der nicht im Repo liegt.
     - name: Skip-Bilanz
       shell: bash

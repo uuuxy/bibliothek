@@ -11,8 +11,8 @@ import (
 // (SchlagworteJeTitelMax, SchlagwortMaxZeichen) und als Vorgaben des Eingabefelds im Browser
 // (frontend/src/lib/components/ui/ChipFeld.svelte, max und maxZeichen). Das Feld sperrt,
 // bevor der Server gefragt wird. Nimmt der Server 300 Wörter je Titel
-// (Littera führt bis zu 282) und sperrt das Feld bei 30, bekäme ein Titel aus
-// Littera im Buchformular kein Wort mehr dazu.
+// (Die bisherige Bibliothekssoftware führt bis zu 282) und sperrt das Feld bei 30, bekäme ein Titel aus
+// der bisherigen Bibliothekssoftware im Buchformular kein Wort mehr dazu.
 //
 // Gelesen wird die Svelte-Datei als Text, wie in internal/api/lernmittel/lmf_texte_paritaet_test.go. Findet der
 // Test die Stelle nicht mehr, ist er rot und nicht still grün.

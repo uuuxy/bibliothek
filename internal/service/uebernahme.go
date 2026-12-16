@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/db"
-	"bibliothek/internal/littera"
 	"bibliothek/internal/pkg/safego"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -35,9 +35,9 @@ var errAbgestuerzt = errors.New("der lauf der übernahme ist abgestürzt")
 const uebernahmeFrist = 30 * time.Minute
 
 // uebernahmeAktion ist der Eintrag im Protokoll der Verwaltung.
-const uebernahmeAktion = "LITTERA_IMPORT"
+const uebernahmeAktion = "ALTSOFTWARE_IMPORT"
 
-// UebernahmeDienst spielt ein Paket aus Littera ein. Der Lauf arbeitet im Hintergrund, und die
+// UebernahmeDienst spielt ein Paket aus der bisherigen Bibliothekssoftware ein. Der Lauf arbeitet im Hintergrund, und die
 // Oberfläche fragt nach seinem Stand: Eine Anfrage, die Minuten dauert, bricht ein Proxy vor dem
 // Server ab, und der Lauf endete mit ihr.
 type UebernahmeDienst struct {
@@ -70,8 +70,8 @@ type UebernahmeStand struct {
 type UebernahmeErgebnis struct {
 	Probelauf bool
 	Beendet   time.Time
-	Paket     littera.PaketAngaben
-	Bericht   littera.Bericht
+	Paket     altsoftware.PaketAngaben
+	Bericht   altsoftware.Bericht
 	// Angehalten heißt: Der Lauf hielt an, bevor er etwas schrieb.
 	Angehalten error
 	Protokoll  string
@@ -97,8 +97,8 @@ func (d *UebernahmeDienst) Stand() UebernahmeStand {
 // IstProgrammLeer meldet, ob noch nichts im Programm steht, was eine Übernahme anhielte. Dieselbe
 // Prüfung weist den Auftrag ab.
 func (d *UebernahmeDienst) IstProgrammLeer(ctx context.Context) (bool, error) {
-	err := littera.PruefeLeereDatenbank(ctx, d.pool)
-	var belegt *littera.BelegteDatenbankFehler
+	err := altsoftware.PruefeLeereDatenbank(ctx, d.pool)
+	var belegt *altsoftware.BelegteDatenbankFehler
 	if errors.As(err, &belegt) {
 		return false, nil
 	}
@@ -132,7 +132,7 @@ func (d *UebernahmeDienst) Starte(ctx context.Context, auftrag UebernahmeAuftrag
 		defer abbrechen()
 		defer d.gibFrei()
 		defer d.halteAbsturzFest(auftrag, paket)
-		defer safego.FangePanic("littera-uebernahme")
+		defer safego.FangePanic("altsoftware-uebernahme")
 		d.fuehreAus(laufKontext, auftrag, paket, ab)
 	})
 	return nil
@@ -147,7 +147,7 @@ func (d *UebernahmeDienst) vergissErgebnis() {
 
 // halteAbsturzFest gibt einem Lauf, der ohne Ergebnis endete, eins: Sonst sähe die Oberfläche einen
 // fertigen Lauf, zu dem es nichts zu zeigen gibt.
-func (d *UebernahmeDienst) halteAbsturzFest(auftrag UebernahmeAuftrag, paket *littera.Paket) {
+func (d *UebernahmeDienst) halteAbsturzFest(auftrag UebernahmeAuftrag, paket *altsoftware.Paket) {
 	d.sperre.Lock()
 	defer d.sperre.Unlock()
 	if d.stand.Ergebnis == nil {
@@ -162,7 +162,7 @@ func (d *UebernahmeDienst) belege(auftrag UebernahmeAuftrag) error {
 	d.sperre.Lock()
 	defer d.sperre.Unlock()
 	if d.stand.Laeuft {
-		return littera.ErrUebernahmeLaeuft
+		return altsoftware.ErrUebernahmeLaeuft
 	}
 	if !auftrag.Probelauf && auftrag.Pruefsumme != d.geprueft {
 		return ErrErstProbelauf
@@ -184,32 +184,32 @@ func (d *UebernahmeDienst) melde(schritt string) {
 }
 
 // oeffne öffnet das Paket und prüft, was sich ohne Lauf prüfen lässt.
-func (d *UebernahmeDienst) oeffne(ctx context.Context, auftrag UebernahmeAuftrag) (*littera.Paket, *littera.Altbestand, error) {
-	paket, err := littera.OeffnePaket(auftrag.Datei, auftrag.Passwort)
+func (d *UebernahmeDienst) oeffne(ctx context.Context, auftrag UebernahmeAuftrag) (*altsoftware.Paket, *altsoftware.Altbestand, error) {
+	paket, err := altsoftware.OeffnePaket(auftrag.Datei, auftrag.Passwort)
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := littera.PruefeLeereDatenbank(ctx, d.pool); err != nil {
+	if err := altsoftware.PruefeLeereDatenbank(ctx, d.pool); err != nil {
 		return nil, nil, err
 	}
 	ab, err := paket.Altbestand()
 	if err != nil {
 		return nil, nil, err
 	}
-	if len(littera.OhneZuordnung(ab)) > 0 {
+	if len(altsoftware.OhneZuordnung(ab)) > 0 {
 		return nil, nil, ErrGruppenOhneArt
 	}
 	return paket, ab, nil
 }
 
-func (d *UebernahmeDienst) fuehreAus(ctx context.Context, auftrag UebernahmeAuftrag, paket *littera.Paket, ab *littera.Altbestand) {
+func (d *UebernahmeDienst) fuehreAus(ctx context.Context, auftrag UebernahmeAuftrag, paket *altsoftware.Paket, ab *altsoftware.Altbestand) {
 	var protokoll bytes.Buffer
-	prot := uebernahme.NewProtokollIn(&protokoll, "littera_id")
-	lauf := littera.Lauf{
+	prot := uebernahme.NewProtokollIn(&protokoll, "altsoftware_id")
+	lauf := altsoftware.Lauf{
 		Protokoll: prot,
-		Optionen:  littera.OptionenVorgabe(time.Now()),
-		Teile:     littera.Teile{Bestand: true, Personen: true, Ausleihen: true},
-		Pruefe:    littera.PruefeLeereDatenbank,
+		Optionen:  altsoftware.OptionenVorgabe(time.Now()),
+		Teile:     altsoftware.Teile{Bestand: true, Personen: true, Ausleihen: true},
+		Pruefe:    altsoftware.PruefeLeereDatenbank,
 		Probelauf: auftrag.Probelauf,
 		Schritt:   d.melde,
 	}
@@ -218,9 +218,9 @@ func (d *UebernahmeDienst) fuehreAus(ctx context.Context, auftrag UebernahmeAuft
 	ergebnis := &UebernahmeErgebnis{Probelauf: auftrag.Probelauf, Beendet: schulzeit.Jetzt(),
 		Paket: paket.Angaben, Bericht: bericht, Angehalten: err, Protokoll: protokoll.String()}
 	if err != nil {
-		slog.Error("Littera-Übernahme hielt an, es ist nichts geschrieben", "fehler", err)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware hielt an, es ist nichts geschrieben", "fehler", err)
 	} else if bericht.Abbruch != nil {
-		slog.Error("Littera-Übernahme abgebrochen, es ist nichts geschrieben", "fehler", bericht.Abbruch)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware abgebrochen, es ist nichts geschrieben", "fehler", bericht.Abbruch)
 	}
 	if err == nil && !auftrag.Probelauf {
 		d.halteFest(context.WithoutCancel(ctx), auftrag, ergebnis)
@@ -240,8 +240,8 @@ func (d *UebernahmeDienst) fuehreAus(ctx context.Context, auftrag UebernahmeAuft
 // Eintrag ins Protokoll der Verwaltung, mit Zahlen und ohne Namen.
 func (d *UebernahmeDienst) halteFest(ctx context.Context, auftrag UebernahmeAuftrag, ergebnis *UebernahmeErgebnis) {
 	b := ergebnis.Bericht
-	if err := littera.SchreibeErgebnis(ctx, d.pool, littera.ErgebnisAus(b, ergebnis.Beendet, "")); err != nil {
-		slog.Error("Littera-Übernahme: Ergebnis für die Selbstprüfung nicht abgelegt", "fehler", err)
+	if err := altsoftware.SchreibeErgebnis(ctx, d.pool, altsoftware.ErgebnisAus(b, ergebnis.Beendet, "")); err != nil {
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware: Ergebnis für die Selbstprüfung nicht abgelegt", "fehler", err)
 	}
 	details, err := json.Marshal(map[string]any{
 		"type": "paket", "abgebrochen": b.Abbruch != nil, "titel": b.Bestand.Titel, "exemplare": b.Bestand.Exemplare,
@@ -249,10 +249,10 @@ func (d *UebernahmeDienst) halteFest(ctx context.Context, auftrag UebernahmeAuft
 		"ausleihen": b.Ausleihen.Geschrieben, "warnungen": b.Warnungen, "fehler": b.Fehler,
 	})
 	if err != nil {
-		slog.Error("Littera-Übernahme: Eintrag im Protokoll nicht geschrieben", "fehler", err)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware: Eintrag im Protokoll nicht geschrieben", "fehler", err)
 		return
 	}
 	if err := repository.SchreibeAdminProtokoll(ctx, d.pool, auftrag.KontoID, uebernahmeAktion, string(details)); err != nil {
-		slog.Error("Littera-Übernahme: Eintrag im Protokoll nicht geschrieben", "fehler", err)
+		slog.Error("Übernahme aus der bisherigen Bibliothekssoftware: Eintrag im Protokoll nicht geschrieben", "fehler", err)
 	}
 }

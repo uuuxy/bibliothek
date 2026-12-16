@@ -47,9 +47,9 @@ func FindeAktivenSchuelerZuLUSDID(ctx context.Context, tx pgx.Tx, lusdID string)
 // trägt ein fehlendes Geburtsdatum nach. Mit leerer LUSD-ID (Abgleich über den Namen) bleibt
 // die ID unberührt.
 //
-// Die Bedingung schützt doppelt: `lusd_id IS NULL OR lusd_id LIKE 'littera:%'` hält gegen
+// Die Bedingung schützt doppelt: `lusd_id IS NULL OR lusd_id LIKE 'altsoftware:%'` hält gegen
 // einen Wettlauf, in dem der Schüler inzwischen eine echte ID bekam (die Herkunftsmarke der
-// Littera-Übernahme darf überschrieben werden). `NOT EXISTS` verhindert die Kollision am
+// Übernahme aus der bisherigen Bibliothekssoftware darf überschrieben werden). `NOT EXISTS` verhindert die Kollision am
 // Teilindex uniq_schueler_lusd_id_active, falls die ID inzwischen eine andere aktive Zeile
 // hält. Greift der Schutz, bleibt die Zeile unverändert und der Import läuft weiter; die
 // Zeile der Datei nimmt dann den Weg des Rückkehrers oder des Neuzugangs.
@@ -65,7 +65,7 @@ func AdoptiereLUSDWaise(ctx context.Context, tx pgx.Tx, schuelerID, lusdID, gebu
 				aktualisiert_am = NOW()
 			WHERE id = $2 AND ($1 = '' OR lusd_id IS NULL OR lusd_id LIKE $3)
 			  AND NOT EXISTS (SELECT 1 FROM schueler WHERE $1 <> '' AND lusd_id = $1 AND deleted_at IS NULL)`,
-		lusdID, schuelerID, litteraHerkunftPraefix+"%", geb)
+		lusdID, schuelerID, altsoftwareHerkunftPraefix+"%", geb)
 	return err
 }
 

@@ -29,7 +29,7 @@ const (
 // Protokoll schreibt die Anmerkungen eines Laufs in eine Datei und zählt sie getrennt nach
 // Schweregrad.
 //
-// idFeld benennt den Schlüssel der Quelle („littera_id"). Er steht in jeder Zeile,
+// idFeld benennt den Schlüssel der Quelle („altsoftware_id"). Er steht in jeder Zeile,
 // damit sich der Datensatz in der Quelldatei wiederfinden lässt.
 type Protokoll struct {
 	datei     *os.File // nil, wenn der Rufer das Ziel hält (NewProtokollIn)

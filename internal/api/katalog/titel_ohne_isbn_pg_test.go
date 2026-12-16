@@ -14,7 +14,7 @@ import (
 	"bibliothek/internal/pgtest"
 )
 
-// Die Türen der Buchmaske an Titeln ohne ISBN. Rund ein Drittel der Titel aus Littera trägt
+// Die Türen der Buchmaske an Titeln ohne ISBN. Rund ein Drittel der Titel aus der bisherigen Bibliothekssoftware trägt
 // keine (Zeitschriften, DVDs, Spiele, alte Bücher), oder die Übernahme hat sie weggelassen,
 // weil die Prüfziffer nicht stimmt oder ein anderer Titel die Nummer trägt. Die Tests gehen
 // über die Routen der Maske (PUT /api/books/{id}, POST /api/books) und lesen danach die

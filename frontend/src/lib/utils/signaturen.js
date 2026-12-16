@@ -7,7 +7,7 @@ import { apiFetch } from '../apiFetch.js';
  */
 
 /**
- * Die Signaturen der Schülerbücherei und der Lernmittel, wie sie aus Littera übernommen wurden
+ * Die Signaturen der Schülerbücherei und der Lernmittel, wie sie aus der bisherigen Bibliothekssoftware übernommen wurden
  * („Sk", „JF", „MANGA", „LMF Deu 7"), und die angelegten, die noch kein Buch trägt.
  *
  * Ein Abruf für alle Felder, die eine Signatur entgegennehmen (Buchformular, Bestellkorb),
@@ -74,9 +74,9 @@ export function neueRegaladresse(eingabe, vorhandene) {
 }
 
 /**
- * Die Aufschrift zu einer gewählten Regaladresse, wie Littera sie in der Vorgabe bildet: dazu
+ * Die Aufschrift zu einer gewählten Regaladresse, wie die bisherige Bibliothekssoftware sie in der Vorgabe bildet: dazu
  * die ersten drei Buchstaben des Nachnamens („LMF Deu 7 / Bie", „Sk / McC"). Den Nachnamen
- * liest sie nur aus der Form „Nachname, Vorname", die DNB und Littera schreiben; ohne Komma
+ * liest sie nur aus der Form „Nachname, Vorname", die DNB und die bisherige Bibliothekssoftware schreiben; ohne Komma
  * bleibt es bei der Regaladresse, das Kürzel tippt dann jemand dazu. Ein Buch ohne Autor
  * bekommt die ersten drei Zeichen des Titels.
  * @param {string} regaladresse
@@ -92,7 +92,7 @@ export function signaturMitKuerzel(regaladresse, autor, titel) {
 	return kuerzel ? regaladresse + SIGNATUR_TRENNER + kuerzel : regaladresse;
 }
 
-/** Artikel, die Littera am Anfang eines Titels übergeht (gelesen an seinem HaupttitelSort). */
+/** Artikel, die die bisherige Bibliothekssoftware am Anfang eines Titels übergeht (gelesen an seinem HaupttitelSort). */
 const ARTIKEL = new Set(
 	'der die das des ein eine the an a les le la une un el los las una'.split(' ')
 );

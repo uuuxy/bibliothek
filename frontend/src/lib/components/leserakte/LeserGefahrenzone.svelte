@@ -16,7 +16,7 @@
 	 * zurück, er wird über die Schul-E-Mail in der Akte neu angelegt.
 	 *
 	 * Vom Zugang spricht sie nur, wenn es einen gibt (`hat_zugang` der Akte): Praktikum und
-	 * Fachbereich haben nie einen (Migration 153), eine aus Littera übernommene Lehrkraft nur ein
+	 * Fachbereich haben nie einen (Migration 153), eine aus der bisherigen Bibliothekssoftware übernommene Lehrkraft nur ein
 	 * Konto mit Ersatzadresse, und eine Lehrkraft verliert ihn, wenn die Benutzerverwaltung das
 	 * Konto löscht.
 	 *

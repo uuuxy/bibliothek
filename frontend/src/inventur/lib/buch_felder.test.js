@@ -24,7 +24,7 @@ const titel = () => ({
 	lastCounted: '2026-01-15T00:00:00Z',
 	listenpreis: 12.5,
 	schlagworte: ['Biologie', 'Zelle'],
-	erweiterteEigenschaften: { littera_id: 4711 },
+	erweiterteEigenschaften: { altsoftware_id: 4711 },
 	stock: 30,
 	standorte: [{ standort: 'Regal 11', anzahl: 30 }]
 });
@@ -125,9 +125,9 @@ describe('buch_felder: der Stand vom Öffnen', () => {
 		const formular = /** @type {any} */ (titel());
 		merkeStand(formular);
 		formular.schlagworte.push('Genetik');
-		formular.erweiterteEigenschaften.littera_id = 1;
+		formular.erweiterteEigenschaften.altsoftware_id = 1;
 		expect(formular.geladen.schlagworte).toEqual(['Biologie', 'Zelle']);
-		expect(formular.geladen.erweiterteEigenschaften).toEqual({ littera_id: 4711 });
+		expect(formular.geladen.erweiterteEigenschaften).toEqual({ altsoftware_id: 4711 });
 		expect('geladen' in formular.geladen).toBe(false);
 	});
 

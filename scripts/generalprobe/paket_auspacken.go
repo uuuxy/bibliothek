@@ -1,12 +1,12 @@
 //go:build ignore
 
-// paket_auspacken legt die Tabellen eines Pakets aus littera-paket als CSV ab, dazu seine Angaben
+// paket_auspacken legt die Tabellen eines Pakets aus altsoftware-paket als CSV ab, dazu seine Angaben
 // (paket.json). Die Generalprobe liest beides unabhängig vom Code der Übernahme und hält das Ergebnis
 // dagegen. Gebaut und gestartet
 // von scripts/generalprobe/generalprobe.sh:
 //
 //	go build -o paket-auspacken scripts/generalprobe/paket_auspacken.go
-//	LITTERA_PASSWORT=… ./paket-auspacken Uebernahme.littera ZIEL
+//	ALTSOFTWARE_PASSWORT=… ./paket-auspacken Uebernahme.altsoftware ZIEL
 package main
 
 import (
@@ -37,7 +37,7 @@ func packeAus(paket, ziel string) error {
 	if err != nil {
 		return err
 	}
-	klar, err := backupkrypto.Entschluessele(os.Getenv("LITTERA_PASSWORT"), geheim)
+	klar, err := backupkrypto.Entschluessele(os.Getenv("ALTSOFTWARE_PASSWORT"), geheim)
 	if err != nil {
 		return err
 	}

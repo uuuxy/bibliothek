@@ -142,7 +142,7 @@ func (a *KontoAbfragen) IstAusweisnummerVergeben(ctx context.Context, ausweisnum
 
 // HatLeserzeileOhneKonto meldet, ob für den Namen schon ein Kollege ohne Konto in der
 // Lesertabelle steht. So bleibt seine Zeile nach dem Löschen des Kontos zurück, weil die
-// Ausleihen daran hängen, und so kommt sie aus der Übernahme aus Littera.
+// Ausleihen daran hängen, und so kommt sie aus der Übernahme.
 //
 // Nur das Kollegium zählt (ein Schüler gleichen Namens ist eine andere Person) und nur Zeilen
 // ohne Konto: Hat der Namensvetter schon eines, ist der Neue ein zweiter Mensch. Verglichen

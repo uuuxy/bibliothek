@@ -4,7 +4,7 @@
 -- „978-3-16-148410-0" und „9783161484100" waren zwei Titel, also zwei Bestände, zwei
 -- Meldebestände und zwei Zeilen in der Nachbestellung. Die Maske
 -- prüfte seit dem 17.09.2026 beide Schreibweisen (inventur/dublettenkontrolle.go), die
--- Importe nicht — und jeder weitere Schreiber (Littera-Übernahme, Sammelimport,
+-- Importe nicht — und jeder weitere Schreiber (Übernahme aus der bisherigen Bibliothekssoftware, Sammelimport,
 -- Schnellanlage per ISBN, Skripte) müsste die Regel kennen. Fünf Go-Helfer bereinigten
 -- die Nummer auf fünf Arten.
 --

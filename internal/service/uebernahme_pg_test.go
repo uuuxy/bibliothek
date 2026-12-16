@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/db"
-	"bibliothek/internal/littera"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/testdaten"
 
@@ -20,13 +20,13 @@ const uebernahmePasswort = "probe-passwort-des-dienstes"
 func leeresPaket(t *testing.T, gruppen string, leser string) []byte {
 	t.Helper()
 	tabellen := map[string][]byte{}
-	for _, q := range littera.Quelltabellen() {
+	for _, q := range altsoftware.Quelltabellen() {
 		tabellen[q.Datei()] = []byte("Buchungsnummer\n")
 	}
 	tabellen["leser_ug.csv"] = []byte("Buchungsnummer,KurzBez,Untergruppe\n" + gruppen)
 	tabellen["leser.csv"] = []byte("Buchungsnummer,Lesernummer,Vorname,Nachname,Lesergruppe\n" + leser)
-	datei, err := littera.BauePaket(littera.PaketInhalt{
-		Angaben: littera.PaketAngaben{Erstellt: time.Now()}, Tabellen: tabellen}, uebernahmePasswort)
+	datei, err := altsoftware.BauePaket(altsoftware.PaketInhalt{
+		Angaben: altsoftware.PaketAngaben{Erstellt: time.Now()}, Tabellen: tabellen}, uebernahmePasswort)
 	if err != nil {
 		t.Fatalf("BauePaket: %v", err)
 	}
@@ -67,7 +67,7 @@ func TestUebernahmeNimmtKeinenZweitenLaufAn(t *testing.T) {
 	if s := d.Stand(); !s.Laeuft || !s.Probelauf || s.Ergebnis != nil {
 		t.Errorf("Stand während des Laufs = %+v, erwartet einen laufenden Probelauf ohne Ergebnis", s)
 	}
-	if err := d.Starte(t.Context(), probelauf(paket)); !errors.Is(err, littera.ErrUebernahmeLaeuft) {
+	if err := d.Starte(t.Context(), probelauf(paket)); !errors.Is(err, altsoftware.ErrUebernahmeLaeuft) {
 		t.Errorf("zweiter Start = %v, erwartet ErrUebernahmeLaeuft", err)
 	}
 	close(p.weiter)

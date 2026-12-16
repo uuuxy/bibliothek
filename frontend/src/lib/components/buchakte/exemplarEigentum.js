@@ -7,7 +7,7 @@
 import { MITTEL } from '../bestellungen/mittel.js';
 
 /**
- * @typedef {{ eigentum?: string, eigentum_herkunft?: string, littera_eigentumsvermerk?: string }} MitEigentum
+ * @typedef {{ eigentum?: string, eigentum_herkunft?: string, altsoftware_eigentumsvermerk?: string }} MitEigentum
  */
 
 /**
@@ -20,11 +20,13 @@ import { MITTEL } from '../bestellungen/mittel.js';
 export function eigentumZeile(ex) {
 	const eintrag = MITTEL[/** @type {'land' | 'schultraeger' | 'spende'} */ (ex.eigentum)];
 	if (!eintrag) return null;
-	const vermerk = ex.littera_eigentumsvermerk ?? '';
+	const vermerk = ex.altsoftware_eigentumsvermerk ?? '';
 	let herkunft;
 	switch (ex.eigentum_herkunft) {
-		case 'littera':
-			herkunft = vermerk ? `laut Littera: „${vermerk}“` : 'laut Littera';
+		case 'altsoftware':
+			herkunft = vermerk
+				? `laut der bisherigen Bibliothekssoftware: „${vermerk}“`
+				: 'laut der bisherigen Bibliothekssoftware';
 			break;
 		case 'hand':
 			herkunft = 'von Hand gesetzt';
@@ -36,10 +38,10 @@ export function eigentumZeile(ex) {
 			herkunft =
 				ex.eigentum === 'land' ? 'Vorgabe, weil Lernmittel' : 'Vorgabe, weil kein Lernmittel';
 	}
-	// Ein Littera-Wortlaut, der das Eigentum nicht gesetzt hat (oder später von Hand geändert
-	// wurde), steht dahinter: Die Bücherei sieht, was in Littera stand.
-	if (vermerk && ex.eigentum_herkunft !== 'littera') {
-		herkunft += ` · Littera: „${vermerk}“`;
+	// Ein Wortlaut aus der bisherigen Bibliothekssoftware, der das Eigentum nicht gesetzt hat (oder später von Hand geändert
+	// wurde), steht dahinter: Die Bücherei sieht, was in der bisherigen Bibliothekssoftware stand.
+	if (vermerk && ex.eigentum_herkunft !== 'altsoftware') {
+		herkunft += ` · laut der bisherigen Bibliothekssoftware: „${vermerk}“`;
 	}
 	return { wer: eintrag.traeger, herkunft };
 }

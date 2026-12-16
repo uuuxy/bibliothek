@@ -41,9 +41,9 @@ export const rechteEinstellungen = {
 			desc: 'Unter Einstellungen Betriebsbereitschaft und Fehler im Log ansehen, dazu der Hinweis, wenn die Sicherung ausbleibt'
 		},
 		{
-			key: 'import_littera',
-			label: 'Daten aus Littera übernehmen',
-			desc: 'Unter Einstellungen → Datenverwaltung Bücher, Leser, Fotos und Ausleihen aus Littera übernehmen, solange das Programm leer ist'
+			key: 'import_altsoftware',
+			label: 'Daten aus der bisherigen Bibliothekssoftware übernehmen',
+			desc: 'Unter Einstellungen → Datenverwaltung Bücher, Leser, Fotos und Ausleihen aus der bisherigen Bibliothekssoftware übernehmen, solange das Programm leer ist'
 		}
 	]
 };

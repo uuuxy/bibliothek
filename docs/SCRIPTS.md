@@ -2,41 +2,41 @@
 
 ---
 
-## 0. Reihenfolge beim Umstieg: Littera, dann LUSD — und nie umgekehrt
+## 0. Reihenfolge beim Umstieg: die bisherige Bibliothekssoftware, dann LUSD — und nie umgekehrt
 
 Die Importe hängen aneinander; die Reihenfolge steht sonst nur im Code:
 
-1. **Littera-Bestand** (Abschnitt 1) — Titel und Exemplare mit Barcodes.
-2. **Littera-Personen und -Ausleihen im selben Lauf** (`-personen -ausleihen`, Abschnitt 1).
+1. **Bestand aus der bisherigen Bibliothekssoftware** (Abschnitt 1) — Titel und Exemplare mit Barcodes.
+2. **Personen aus der bisherigen Bibliothekssoftware und -Ausleihen im selben Lauf** (`-personen -ausleihen`, Abschnitt 1).
    Die Ausleihen finden ihre Entleiher nur über eine Zuordnung im Speicher des laufenden
    Prozesses; ein späterer Ausleihlauf meldet alle als „ohne Entleiher". Das Paket (Abschnitt 1a),
    im Programm eingespielt, erledigt Bestand, Personen und Ausleihen in einem Lauf
    ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 3. **LUSD-Import** (All_Inklusiv-Bericht, der einzige Export mit Schüleradresse). Er erkennt
-   Littera-Schüler an Name + Geburtsdatum und übernimmt sie samt Klasse und Anschrift, statt
+   Schüler aus der bisherigen Bibliothekssoftware an Name + Geburtsdatum und übernimmt sie samt Klasse und Anschrift, statt
    sie doppelt anzulegen. Die Datei muss alle Klassen enthalten: Wer darin fehlt, wird
-   Ehemaliger ([LUSD.md](LUSD.md) §2). Der Littera-Personenlauf kann das NICHT: nach einem LUSD-Import
+   Ehemaliger ([LUSD.md](LUSD.md) §2). Der Personenlauf aus der bisherigen Bibliothekssoftware kann das NICHT: nach einem LUSD-Import
    legt er jeden Schüler ein zweites Mal an — seine Wiederholungssperre zählt nur
-   Littera-Zeilen.
+   Zeilen aus der bisherigen Bibliothekssoftware.
 
-Das Geburtsdatum ist die Brücke: Fehlt es in Littera, ordnet der LUSD-Import allein über den Namen
+Das Geburtsdatum ist die Brücke: Fehlt es in der bisherigen Bibliothekssoftware, ordnet der LUSD-Import allein über den Namen
 zu, und bei zweien gleichen Namens gar nicht.
 
-## 1. LITTERA-Altbestand (`cmd/littera-altbestand`)
+## 1. ALTSOFTWARE-Altbestand (`cmd/altsoftware-altbestand`)
 
 An der Schule spielt das Programm das Paket ein (Abschnitt 1a, [DEPLOYMENT.md](DEPLOYMENT.md),
-Abschnitt 9). `cmd/littera-altbestand` liest dasselbe Paket am Arbeitsrechner: Der Trockenlauf zeigt
+Abschnitt 9). `cmd/altsoftware-altbestand` liest dasselbe Paket am Arbeitsrechner: Der Trockenlauf zeigt
 alles, was ankäme, auch die Standorte, und der Lauf schreibt es an der Oberfläche vorbei in eine
-Datenbank. Das Passwort steht in `LITTERA_PASSWORT`. Was dieser Abschnitt über die Übernahme sagt,
+Datenbank. Das Passwort steht in `ALTSOFTWARE_PASSWORT`. Was dieser Abschnitt über die Übernahme sagt,
 gilt für beide Wege.
 
 ```bash
 # 1. Trockenlauf – liest und berichtet, schreibt nichts. Mit denselben Schaltern wie der
 #    Lauf (etwa -personen -ausleihen): Dann nennt er auch Lesergruppen ohne Zuordnung.
-go run ./cmd/littera-altbestand -paket Uebernahme.littera -trocken
+go run ./cmd/altsoftware-altbestand -paket Uebernahme.altsoftware -trocken
 
 # 2. Übernahme
-go run ./cmd/littera-altbestand -paket Uebernahme.littera -db "$DATABASE_URL"
+go run ./cmd/altsoftware-altbestand -paket Uebernahme.altsoftware -db "$DATABASE_URL"
 ```
 
 **Was übernommen wird**, steuern `-bestand` (Vorgabe an), `-personen` und `-ausleihen`
@@ -46,7 +46,7 @@ Regal stehen. Für einen aktuellen Stand sind beide Schalter richtig. `-ausleihe
 `-bestand` und `-personen` im selben Lauf, weil die Ausleihen Buch und Leser über die Kennungen
 dieses Laufs finden; sonst hält das Werkzeug an, bevor es schreibt.
 
-**Barcodes:** `-barcodes littera` (Vorgabe) schreibt den Wert, den ein Scanner vom
+**Barcodes:** `-barcodes altsoftware` (Vorgabe) schreibt den Wert, den ein Scanner vom
 Buchetikett liest — eine **EAN-13**, nicht die daneben gedruckte Exemplarnummer:
 
 ```
@@ -57,9 +57,9 @@ Buchetikett liest — eine **EAN-13**, nicht die daneben gedruckte Exemplarnumme
 ```
 
 Belegt an gescannten Büchern und an jedem Exemplar einer Sicherung; die Nummern hier sind
-erfunden. Litteras Spalte `Barcode` ist dieselbe EAN-13, gesetzt für eine EAN-13-Schrift
-(`7 *qjpöpö#-yxccv*` ergibt `7170000012334`). Die Übernahme nimmt deshalb diese Zeichenkette als Etikett (`littera.etikettZiffern`)
-und rechnet aus Exemplar- und Bibliotheksnummer (`littera.EtikettBarcode`) nur, wenn sie
+erfunden. Die Spalte `Barcode` der bisherigen Bibliothekssoftware ist dieselbe EAN-13, gesetzt für eine EAN-13-Schrift
+(`7 *qjpöpö#-yxccv*` ergibt `7170000012334`). Die Übernahme nimmt deshalb diese Zeichenkette als Etikett (`altsoftware.etikettZiffern`)
+und rechnet aus Exemplar- und Bibliotheksnummer (`altsoftware.EtikettBarcode`) nur, wenn sie
 fehlt. Weichen beide ab (etwa Bibliotheksnummer 0 in der Spalte), gilt das Etikett, mit Vermerk im
 Protokoll. Der Bestand bleibt
 damit ohne Neubeklebung scannbar.
@@ -71,7 +71,7 @@ Titel. Ein leeres oder zu langes Wort fällt weg, eine längere Liste wird gekü
 Vermerk im Protokoll; das Buch selbst kommt in jedem Fall an. Die Verweise
 (`Verweise_Schlagworte`, `Verweis_Zu_Schlagworte`) kommen als Verweise mit: Das Programm führt je Verweis
 ein Ziel, von mehreren gilt das zuerst erfasste. Ein Wort, das selbst an Titeln steht, bleibt
-Schlagwort, eines ohne Ziel kommt nicht mit (`internal/littera/schreiber_verweise.go`).
+Schlagwort, eines ohne Ziel kommt nicht mit (`internal/altsoftware/schreiber_verweise.go`).
 **Interessenkreise:** Die Tabellen `Interessenskreis` und `IntZuMed` kommen
 als Schlagworte mit, hinter den Schlagworten des Titels und über denselben Pfad; ein gleichlautendes
 Wort („U plus") zählt einmal. Eine Schule kann darin Zielgruppen führen (Sekundarstufe 1 und 2,
@@ -81,15 +81,15 @@ Datenbank; die Interessenkreise stehen dort als eigene Zeile. **Fach:** Nennt di
 kommt es aus den Schlagworten, wenn sie genau ein Fach nennen; der Bericht zählt beide Herkünfte
 unter „Bestand".
 **Eigentum:** Der Bericht nennt unter „Bestand", wie viele Exemplare ihr Eigentum aus dem
-Littera-Vermerk bekommen (Land, Schulträger, Spende), wie viele einen bekannten Vermerk ohne
+Vermerk aus der bisherigen Bibliothekssoftware bekommen (Land, Schulträger, Spende), wie viele einen bekannten Vermerk ohne
 Zuordnung tragen und wie viele einen unbekannten. Die letzten stehen einzeln im Protokoll, mit
-Exemplarnummer und ohne Wortlaut; nachsehen in Littera
-([littera_schema_befund.md](littera_schema_befund.md), Abschnitt `Exemplar`). Vermerke, die nur
-eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt `littera-paket` mit
+Exemplarnummer und ohne Wortlaut; nachsehen in der bisherigen Bibliothekssoftware
+(Tabelle `Exemplar`). Vermerke, die nur
+eine Schule führt, etwa ihren Schulträger oder ihren Namen, nennt `altsoftware-paket` mit
 `-vermerk 'Vermerk=Topf'` (mehrfach; Topf `land`, `schultraeger`, `spende` oder leer für bekannt
 ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es ist. Ein Exemplar
-ohne Vermerk wird zur Spende, wenn seine Erwerbungsart eine ist: `littera-paket -spende 901` (mehrfach)
-nennt die Nummern aus Litteras Tabelle `sonderwerte`. Der Bericht zählt diese Spenden für sich.
+ohne Vermerk wird zur Spende, wenn seine Erwerbungsart eine ist: `altsoftware-paket -spende 901` (mehrfach)
+nennt die Nummern aus der Tabelle `sonderwerte` der bisherigen Bibliothekssoftware. Der Bericht zählt diese Spenden für sich.
 **Hinweise:** Rückgabehinweis, Ausleihtext und Bemerkung eines Exemplars und der Rückgabehinweis seines
 Titels kommen in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt sie unter „Zustand“, die Theke
 nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit `view_books`; der
@@ -97,60 +97,60 @@ Trockenlauf listet sie. Ein gesperrtes oder verlorenes Exemplar verliert die Not
 ein verfügbares behält sie, auch wenn jemand seinen Wertverlust einträgt.
 **Weitere Angaben am Titel:** Reihe, Sprache, Umfang, Annotation, Beigaben, Erscheinungsort, Fußnote und
 die übrigen Spalten, für die das Programm kein Feld hat, stehen nach der Übernahme unverändert bei der
-Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `littera_…`,
-`internal/littera/titelangaben.go`). Die Oberfläche zeigt sie nicht. Reihe und Sprache sind am Titel
+Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `altsoftware_…`,
+`internal/altsoftware/titelangaben.go`). Die Oberfläche zeigt sie nicht. Reihe und Sprache sind am Titel
 Nummern; als Wort kommen sie mit, wenn die Mappe die Tabellen `Reihe` und `Sprache` trägt.
-**Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt Litteras drei Info-Feldern, das
+**Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt drei Info-Feldern der bisherigen Bibliothekssoftware, das
 Telefon ebenso, beim Kollegium dazu das Geburtsdatum. Die E-Mail eines Schülers kommt als die seiner
 Eltern, die einer Lehrkraft als Adresse ihres Kontos; was kein Feld findet (Praktikum, eine schon vergebene
 Adresse, keine Adresse), bleibt in den Altdaten. Ebenso, was an einem Konto, das schon bestand, anders steht
 (Name, Telefon, Bemerkung, Geburtsdatum, Adresse) oder nicht in die Spalte passt: Die Altdaten entscheiden
-an der geschriebenen Zeile, was fehlt (`littera.ladeStand`). Das Abgangsjahr rechnet dieselbe
+an der geschriebenen Zeile, was fehlt (`altsoftware.ladeStand`). Das Abgangsjahr rechnet dieselbe
 Regel wie Handanlage und LUSD-Import (`repository.AbgaengerJahrAm`). Telefon und E-Mail der Schüler darf die Schule nur mit Einwilligung führen (SchDSV, Anlage 1,
 1.5 und 1.15).
-**Kürzel und Konten:** Littera hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
+**Kürzel und Konten:** die bisherige Bibliothekssoftware hat kein Feld für das Kürzel einer Lehrkraft; es steht im Titel des
 Lesers, sonst im zweiten Titel. Es wird die LDAP-Kennung ihres Kontos, und sie kann sich bei „Mein
 Portal“ anmelden. Bei U-plus nicht: Es meldet sich mit der Schul-E-Mail am Mailserver an
-(`leserart.HatLDAPKennung`). Ein Kürzel, das Littera bei zwei Personen führt oder das schon zu einem
-anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Littera führt auch Kürzel von
-Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in Littera ohne Kürzel
+(`leserart.HatLDAPKennung`). Ein Kürzel, das die bisherige Bibliothekssoftware bei zwei Personen führt oder das schon zu einem
+anderen Konto gehört, bekommt niemand, mit Warnung im Protokoll. Die bisherige Bibliothekssoftware führt auch Kürzel von
+Lehrkräften weiter, die gegangen sind: Wer eines davon neu bekommen hat und in der bisherigen Bibliothekssoftware ohne Kürzel
 steht, meldet sich sonst am Konto des Vorgängers an. Die Konten deshalb vor der ersten Anmeldung unter
 Benutzer & Rechte durchsehen. Wer am Server schon ein Konto hat (erkannt am Kürzel mit demselben
 Nachnamen, sonst an der E-Mail, sonst am Namen), bekommt Ausweis und Ausleihen an dessen Leserzeile;
-Rolle, Anmeldung, Adresse und ein Foto, das dort schon steht, bleiben (`internal/littera/konten.go`,
+Rolle, Anmeldung, Adresse und ein Foto, das dort schon steht, bleiben (`internal/altsoftware/konten.go`,
 `fotos.go`). Passen zwei Konten gleich gut, steht
 die Person für sich, mit Warnung im Protokoll; zusammengeführt wird in der Akte.
 **Frühere Ausleihen:** Aus `ExemplarHistorie` kommt jede zurückgegebene Ausleihe mit Buch, Leser,
-Ausgabe und Rückgabe. Littera führt manche ein zweites Mal ohne Rückgabe (dasselbe Buch, derselbe Leser,
+Ausgabe und Rückgabe. Die bisherige Bibliothekssoftware führt manche ein zweites Mal ohne Rückgabe (dasselbe Buch, derselbe Leser,
 derselbe Tag, auch zu einer noch laufenden); diese Zeile ist keine eigene Ausleihe und steht nur in den
 Altdaten. Jede andere ohne Rückgabe endet mit der nächsten Ausgabe desselben Buchs. Eine Frist führt
-Littera dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
-Leser es in Littera nicht mehr gibt, der kommt ohne Person. Die Historie beginnt spät; was davor war,
+die bisherige Bibliothekssoftware dort nicht, sie steht auf dem Tag der Rückgabe. Wessen
+Leser es in der bisherigen Bibliothekssoftware nicht mehr gibt, der kommt ohne Person. Die Historie beginnt spät; was davor war,
 steht nur am Exemplar (`LetztVerlVon`, `LetztVerlBis`). Diese letzte Ausleihe kommt ohne Person mit, wo
 keine andere desselben Buchs so jung ist, sonst gälte das Buch als nie ausgeliehen. Danach gelten die Löschfristen des Programms
 (Einstellungen → Datenschutz & Sitzung): In der ersten Nacht trennt der Lauf der Lesehistorie, was älter
 ist, von der Person; soll sie bleiben, steht die Frist vor der Übernahme auf 0.
 **Ausgesonderte Bücher:** Aus `Abgang` kommt jedes Buch, das im Bestand war, in die Bestandsbücher
 (`geloeschte_exemplare`), mit der Nummer seines Etiketts, dem Topf aus dem Vermerk oder der Regel des
-Programms und einem der vier Gründe (`littera.abgangsgrund`). Ohne Zugangsdatum steht es im Abgangsbuch,
+Programms und einem der vier Gründe (`altsoftware.abgangsgrund`). Ohne Zugangsdatum steht es im Abgangsbuch,
 aber in keinem Zugangsbuch.
 **Bestellungen:** Aus `BestellungenMetaData` kommt jede Bestellung mit Bestelldatum in die
-Bestellhistorie (`herkunft = 'littera'`), ihre Exemplare hängen an ihr. Der Einzelpreis ist der nach
+Bestellhistorie (`herkunft = 'altsoftware'`), ihre Exemplare hängen an ihr. Der Einzelpreis ist der nach
 Rabatt, wie er in der Summe und am Exemplar steht; das Dokument nennt den Ladenpreis und die Prozente. Auf
-einen Titel zeigt eine Position nur über ein Exemplar derselben Bestellung, denn Littera vergibt die Nummer
+einen Titel zeigt eine Position nur über ein Exemplar derselben Bestellung, denn die bisherige Bibliothekssoftware vergibt die Nummer
 eines ausgesonderten Buchs neu. Bei einer großen Bestellung schneidet die Mappe das Dokument ab
 (32.767 Zeichen); die fehlenden Exemplare füllen die Zeile ihres Titels, der Rest bekommt eigene. Sie warten
 auf keine Bestätigung, und eine Mail geht nicht hinaus. Was keine Bestellung hat, behält seinen Lieferanten am Exemplar; das
 Zugangsbuch nennt ihn.
 **Altdaten:** Alles, wofür das Programm kein Feld hat, kommt zeilengetreu mit
-(`internal/littera/altdaten.go`): was an einer Person hängt, in `leser.altdaten` (Auskunft, Anonymisierung
+(`internal/altsoftware/altdaten.go`): was an einer Person hängt, in `leser.altdaten` (Auskunft, Anonymisierung
 und Zusammenführen kennen die Spalte), alles andere als CSV in Teilen in die Tabelle `altdaten`. Dort
 steht kein Leser: Wer was ausgeliehen hat, steht an der Ausleihe, die Hinweise stehen am Exemplar, und wer
-in Littera gearbeitet hat, kommt nicht mit. Nur die Bestelldokumente nennen Adresse und Nachricht dessen,
+in der bisherigen Bibliothekssoftware gearbeitet hat, kommt nicht mit. Nur die Bestelldokumente nennen Adresse und Nachricht dessen,
 der bestellt hat, und ein Freitext an einem ausgesonderten Buch kann einen Namen tragen. Die Oberfläche zeigt die Altdaten nicht; gelesen werden sie in der Datenbank
 (`SELECT inhalt FROM altdaten WHERE tabelle = 'Statistik' ORDER BY teil`).
 **Standorte:** Jedes Exemplar kommt mit seinem
-Standort an (`buecher_exemplare.standort`). Littera führt ihn an zwei Stellen: am Exemplar
+Standort an (`buecher_exemplare.standort`). Die bisherige Bibliothekssoftware führt ihn an zwei Stellen: am Exemplar
 (`Sonderstandort`, etwa „Videoschrank") und am Titel, wo die Bibliothek ihn als dritten
 Verfasser eingetragen hat (etwa „Bibliothek Klassensatz Regal 11", „LMF", „Schulseelsorge").
 Der Vermerk am Titel gilt für jedes Exemplar des Titels ohne eigenen Sonderstandort und steht
@@ -161,9 +161,9 @@ steht es nach der Übernahme unter Renner → „Alle anzeigen“; umgestellt wi
 Schule“. Der Trockenlauf listet jeden Wert beider Stellen mit seiner Zahl. Ein Vermerk
 ist jeder Eintrag der dritten Verfasserstelle ohne Komma; darunter fällt auch ein Verfasser in
 der Form „Vorname Nachname". Die Liste deshalb vor dem Lauf lesen und, was kein Standort ist, beim
-Bauen des Pakets ausnehmen (`littera-paket -kein-standort "Hörbuch"`, mehrfach möglich). Ein
+Bauen des Pakets ausnehmen (`altsoftware-paket -kein-standort "Hörbuch"`, mehrfach möglich). Ein
 ausgenommener Vermerk bleibt Verfasser, ein ausgenommener Sonderstandort kommt nicht mit. Die
-Listen können Namen tragen: Littera schreibt beim Rundlauf einer Zeitschrift Nummer und Namen des
+Listen können Namen tragen: die bisherige Bibliothekssoftware schreibt beim Rundlauf einer Zeitschrift Nummer und Namen des
 letzten Lesers in den Sonderstandort. Die Generalprobe (Abschnitt 1b) zeigt deshalb nur die Zahlen.
 
 `-barcodes neu` vergibt stattdessen frische `B-XXXXX` aus `barcode_seq` — derselben
@@ -171,24 +171,24 @@ Sequenz, aus der die Anwendung ihre Barcodes zieht — und setzt voraus, dass je
 ein neues Etikett bekommt.
 
 **Neue Nummer, neues Etikett:** Eine Nummer aus `barcode_seq` bekommt auch mit
-`-barcodes littera` jedes Exemplar, dessen Etikett schon ein anderes trägt („Barcode bereits
+`-barcodes altsoftware` jedes Exemplar, dessen Etikett schon ein anderes trägt („Barcode bereits
 vergeben" im Protokoll), aus dem sich kein Etikett bilden lässt oder dessen Nummer zu lang für
 die Spalte ist. Diese Exemplare legt der Lauf als ungedruckt an; sie
 stehen im Druck-Center unter „Fehlende Etiketten", mit `-barcodes neu` alle. Bis das neue
 Etikett klebt, liefert ein Buch mit doppeltem Etikett am Scanner die Nummer des Exemplars,
 das die Nummer behalten hat.
 
-Trägt Litteras Tabelle `FremdBarcode` für ein Exemplar ein Ersatzetikett, gewinnt das
+Trägt die Tabelle `FremdBarcode` der bisherigen Bibliothekssoftware für ein Exemplar ein Ersatzetikett, gewinnt das
 gegen die EAN-13 des Etiketts, auch wenn sich diese aus fehlender oder unlesbarer
 Exemplarnummer gar nicht bilden ließe. Dasselbe gilt für Schülerausweise: `fremdlesernummer.csv`
 ordnet einem Leser (`Leser` = Buchungsnummer) seine Kartennummer zu (`FremdNummer`). Die Karten
-der Schule tragen Litteras verschlüsselten Leserbarcode (`B` und elf Ziffern); Littera speichert
+der Schule tragen den verschlüsselten Leserbarcode der bisherigen Bibliothekssoftware (`B` und elf Ziffern); die bisherige Bibliothekssoftware speichert
 ihn nicht, sondern rechnet ihn beim Druck, und die Tabelle `FremdLeserNummer` ist dort leer. Die
 Liste kommt deshalb aus dem Etikettendruck „Barcode – Leser“ aller Leser.
-Beide Dateien sind optional; fehlen sie, rechnet der Import mit den Littera-Nummern.
+Beide Dateien sind optional; fehlen sie, rechnet der Import mit den Nummern aus der bisherigen Bibliothekssoftware.
 
-**Zustand der Exemplare:** Litteras `Status` (Tabelle `Stati`, feste Nummern) entscheidet, wie ein
-Exemplar ankommt (`internal/littera/exemplarstatus.go`). „Bestellt“ und „noch nicht erschienen“
+**Zustand der Exemplare:** Der `Status` der bisherigen Bibliothekssoftware (Tabelle `Stati`, feste Nummern) entscheidet, wie ein
+Exemplar ankommt (`internal/altsoftware/exemplarstatus.go`). „Bestellt“ und „noch nicht erschienen“
 stehen im Wareneingang, ohne Etikett und ohne Zugang, bis sie dort eingebucht werden.
 „Präsenzbestand“, „Reparatur“, „in Bearbeitung“, „nicht auffindbar“ und „bedingter Präsenzbestand“
 kommen gesperrt an, die Notiz nennt den Grund; einen eigenen Präsenzbestand kennt das Programm
@@ -201,10 +201,10 @@ jedem Status vor. Bericht und Trockenlauf nennen die Zahlen unter „Zustand“.
 `APP_ENCRYPTION_KEY` und legt sie über die Tür der Akte ab; ohne den Schlüssel hält er an. Ein Foto,
 das sich nicht schreiben lässt, kostet keine Person und steht als Warnung im Protokoll.
 
-**Härtung:** Der ganze Lauf ist eine Transaktion (`littera.Lauf`): Bricht er ab, ist nichts
+**Härtung:** Der ganze Lauf ist eine Transaktion (`altsoftware.Lauf`): Bricht er ab, ist nichts
 geschrieben, und er lässt sich nach der Ursache neu starten. Darin ein Savepoint je Datensatz
 (`internal/uebernahme`), Postgres-Fehler nach SQLSTATE eingeordnet, Abwertungen (verworfene ISBN,
-gekürztes Feld) getrennt von Ausfällen protokolliert nach `littera_import.log`. Nach jedem Abschnitt
+gekürztes Feld) getrennt von Ausfällen protokolliert nach `altsoftware_import.log`. Nach jedem Abschnitt
 wird die gemeldete Zahl gegen den tatsächlichen Zeilenzuwachs gehalten. Zwei Läufe zugleich hält
 eine Sperre der Datenbank auseinander.
 
@@ -216,16 +216,16 @@ Weg ist eine neu angelegte Datenbank (entschieden am 28.09.2026, [DEPLOYMENT.md]
 Abschnitt 9); sie verliert auch Konten und Einstellungen.
 
 **Ersatznummern nach dem Leeren:** Wer keine verwendbare Ausweisnummer mitbringt, bekommt
-`A-<Littera-Kennung>`. Das Leeren löscht die Zeile der Person, und eine gelöschte A-Nummer
+`A-<Kennung aus der bisherigen Bibliothekssoftware>`. Das Leeren löscht die Zeile der Person, und eine gelöschte A-Nummer
 vergibt das Programm nicht noch einmal (Migration 146) — der zweite Lauf gibt diesen Personen
-`A-<Littera-Kennung>-2`. Karten, die nach dem ersten Lauf gedruckt wurden, gelten dann nicht
-mehr. Nummern aus Littera selbst (Lesernummer, Leserbarcode der Karte) betrifft das nicht:
+`A-<Kennung aus der bisherigen Bibliothekssoftware>-2`. Karten, die nach dem ersten Lauf gedruckt wurden, gelten dann nicht
+mehr. Nummern aus der bisherigen Bibliothekssoftware selbst (Lesernummer, Leserbarcode der Karte) betrifft das nicht:
 Sie sind keine A-Nummern.
 
 **Lehrkräfte** werden mit `aktiv = true` angelegt — die Ausweis-Abfrage der Omnibox
 filtert darauf, eine inaktive Lehrkraft wäre am Scanner unauffindbar. Ohne Kürzel sperrt den
 Login die Adresse: Anmeldung geht dann nur über IMAP gegen den Schul-Mailserver, und
-`littera-1234@littera.invalid` gibt es dort nicht. `-lehrer-inaktiv` kehrt das um, macht die Karten
+`altsoftware-1234@altsoftware.invalid` gibt es dort nicht. `-lehrer-inaktiv` kehrt das um, macht die Karten
 aber wertlos.
 
 **Jeder Leser kommt an:** Praktikanten, Sekretariat, U-plus und die
@@ -238,15 +238,15 @@ Handanlage (Kalenderjahr + 5) und eine Warnung. Eine Lesergruppe, die keiner Art
 ist (etwa „Undefinierte Untergruppe"), **hält
 den Lauf mit `-personen` an, bevor er etwas schreibt** — der Trockenlauf mit denselben
 Schaltern endet dann ebenfalls mit 1 und nennt Gruppe, Personen- und Ausleihzahl. Zuordnen in
-Littera selbst (die Personen in ihre Gruppe setzen und neu ausgeben), beim Bauen des Pakets mit
-`littera-paket -gruppe 'Untergruppe=Art'` (mehrfach, Art wie in Littera: Schüler, Abgegangen,
+der bisherigen Bibliothekssoftware selbst (die Personen in ihre Gruppe setzen und neu ausgeben), beim Bauen des Pakets mit
+`altsoftware-paket -gruppe 'Untergruppe=Art'` (mehrfach, Art wie in der bisherigen Bibliothekssoftware: Schüler, Abgegangen,
 Lehrer …) oder, für eine neue Gruppenbezeichnung, in `artAusUntergruppe`
-(`internal/littera/leser.go`).
+(`internal/altsoftware/leser.go`).
 
 **Alles, was sich übernehmen lässt, kommt mit** (entschieden am 28.11.2026): Leser einer Gruppe ohne
 Art kommen mit `-gruppe` als Schüler an, nicht als „Abgegangen“. Aktiv sind sie wie alle Schüler
-aus Littera bis zum LUSD-Import: Wer in dessen Datei fehlt, wird Ehemaliger (`sammleAbgaenger`,
-`internal/lusd/klassifizierung.go`), und mit dem Abgang beginnt die Karenz. Wen Littera selbst als
+aus der bisherigen Bibliothekssoftware bis zum LUSD-Import: Wer in dessen Datei fehlt, wird Ehemaliger (`sammleAbgaenger`,
+`internal/lusd/klassifizierung.go`), und mit dem Abgang beginnt die Karenz. Wen die bisherige Bibliothekssoftware selbst als
 abgegangen führt, der kommt gleich als Ehemaliger an wie nach einem Abgang im LUSD-Abgleich
 (gesperrt, an der Theke nur Rückgabe, Klasse `ABG`). Auch die Standorte kommen alle mit.
 
@@ -259,38 +259,38 @@ Namen: Jahrgang und Zweig („13T8“), „ET…“ (Einführungsphase) und „I
 Schüler. Ein Leser ohne Vor- und Nachnamen und ohne Ausleihe kommt nicht mit; der Bericht zählt
 ihn.
 
-**Sperren:** Ein Schüler, den Littera sperrt (Sperrdatum `GesperrtAm`), kommt gesperrt an, über
-die Tür der Akte, mit dem Grund „In Littera gesperrt am TT.MM.JJJJ: Begründung“. Eine
-Begründung ohne Sperrdatum sperrt nicht: Litteras Kennzeichen der Sperre (`Leser.Flags`, vierte
+**Sperren:** Ein Schüler, den die bisherige Bibliothekssoftware sperrt (Sperrdatum `GesperrtAm`), kommt gesperrt an, über
+die Tür der Akte, mit dem Grund „In der bisherigen Bibliothekssoftware gesperrt am TT.MM.JJJJ: Begründung“. Eine
+Begründung ohne Sperrdatum sperrt nicht: Das Sperrkennzeichen der bisherigen Bibliothekssoftware (`Leser.Flags`, vierte
 Stelle) steht nur an Lesern mit Datum. Kollegen sperrt das Programm nicht; ihre Sperre steht als
 Warnung im Protokoll.
 
 **Rückgabewerte:** 0 vollständig · 1 abgebrochen, nichts geschrieben · 2 unvollständig (Details im
 Protokoll).
 Nach dem schreibenden Lauf legt das Kommando sein Ergebnis in `system_einstellungen` ab
-(`littera_uebernahme_ergebnis`: Zeit, abgebrochen, vollständig, Zahl der Fehler und Warnungen,
+(`altsoftware_uebernahme_ergebnis`: Zeit, abgebrochen, vollständig, Zahl der Fehler und Warnungen,
 Name des Protokolls; keine Namen). Die Betriebsbereitschaft nennt es eine Woche lang, die
 Alarm-Mail meldet einen abgebrochenen oder unvollständigen Lauf, Warnungen mit dem Schalter
 „Auch Warnungen mailen“. Ein Lauf, der vor dem Schreiben anhält, und ein Probelauf legen nichts ab.
 
-### 1a. Das Paket: Excel, Etikettendruck und Fotos in einer Datei (`cmd/littera-paket`)
+### 1a. Das Paket: Excel, Etikettendruck und Fotos in einer Datei (`cmd/altsoftware-paket`)
 
-Die Schule führt Littera mit SQL Server. Excel holt die Tabellen mit „Daten abrufen“ aus der
-Datenbank ins Datenmodell der Mappe (Power Pivot, die Blätter bleiben leer). `cmd/littera-paket`
-liest dieses Datenmodell selbst (`internal/litteraexcel`), dazu den Etikettendruck „Barcode – Leser“
+Die Schule führt die bisherige Bibliothekssoftware mit SQL Server. Excel holt die Tabellen mit „Daten abrufen“ aus der
+Datenbank ins Datenmodell der Mappe (Power Pivot, die Blätter bleiben leer). `cmd/altsoftware-paket`
+liest dieses Datenmodell selbst (`internal/altsoftwareexcel`), dazu den Etikettendruck „Barcode – Leser“
 aller Leser (PDF) und den gepackten Fotoordner, und baut daraus eine verschlüsselte Datei:
 
 ```bash
-go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Fotos.zip \
+go run ./cmd/altsoftware-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Fotos.zip \
   -gruppe 'Gruppe ohne Art=Schüler' -vermerk 'Musterkreis=schultraeger' -kein-standort 'Hörbuch' \
-  -spende 901 -ziel Uebernahme.littera
+  -spende 901 -ziel Uebernahme.altsoftware
 ```
 
 - **Wo:** am Arbeitsrechner, nicht am Server. Gebraucht werden `pdftotext`, `pdftoppm` (poppler) und
   `zbarimg` (zbar); der Etikettendruck dauert einige Minuten.
 - **Mehrere Mappen:** `-mappe` darf mehrfach stehen. Steht eine Tabelle in zweien, gilt die zuerst
   genannte.
-- **Was entsteht:** jede Tabelle als CSV (`littera.Quelltabellen`), ohne Kennwörter und Schlüssel, die
+- **Was entsteht:** jede Tabelle als CSV (`altsoftware.Quelltabellen`), ohne Kennwörter und Schlüssel, die
   Fotos als WebP, dazu die Zuordnungen des Aufrufs (`-gruppe`, `-vermerk`, `-kein-standort`, `-spende`).
   Weglassen lässt sich nichts; wer die Datei einspielt, entscheidet nichts. Verschlüsselt wie die
   Sicherungen (`internal/backupkrypto`). Eine gefüllte Tabelle der Mappe, die weder im Paket noch eine
@@ -300,17 +300,17 @@ go run ./cmd/littera-paket -mappe Mappe.xlsx -ausweise Etiketten.pdf -fotos Foto
   zur Schule als die Datei.
 - **Ausweise:** Der Befehl hält an, wenn sich ein Etikett nicht eindeutig einem Strichcode zuordnen
   lässt, wenn zwei Leser denselben bekämen (der eigene war unlesbar, der nächste darüber gehört einem
-  anderen Kind) oder wenn `FremdLeserNummer` in Littera schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
+  anderen Kind) oder wenn `FremdLeserNummer` in der bisherigen Bibliothekssoftware schon Nummern trägt. Ohne `-fotos` entsteht ein Paket
   ohne Fotos.
 - **Prüfung:** Vor dem Schreiben öffnet er das Paket wieder und liest es wie die Übernahme;
   Lesergruppen ohne Art halten ihn an; unbekannte Eigentumsvermerke, Spenden, Hinweise, frühere
   Ausleihen, ausgesonderte Bücher und Bestellungen zählt er.
-  `littera-altbestand -paket … -trocken` zeigt den ganzen Trockenlauf, auch die Standorte und Hinweise.
+  `altsoftware-altbestand -paket … -trocken` zeigt den ganzen Trockenlauf, auch die Standorte und Hinweise.
 - **Ausgabe:** Zählungen und Gruppennamen, kein Leser. Das Paket und seine Quellen tragen alle
   Schülerdaten: nie ins Repository (`scripts/git-hooks/keine-daten.sh`), und wie lange sie bleiben,
   legt das Löschkonzept der Schule fest ([datenschutz/nachweis.md](datenschutz/nachweis.md), B7).
 
-**Einspielen** im Programm unter Einstellungen → Datenverwaltung → Übernahme aus Littera
+**Einspielen** im Programm unter Einstellungen → Datenverwaltung → Übernahme aus der bisherigen Bibliothekssoftware
 ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 9).
 
 ### 1b. Generalprobe mit einem Paket (`scripts/generalprobe/`)
@@ -319,7 +319,7 @@ Spielt ein Paket in eine frische Datenbank ein und prüft das Ergebnis durch die
 Probelauf vor dem Umstieg. Läuft auf dem Arbeitsrechner, nicht am Server.
 
 ```bash
-LITTERA_PASSWORT=… scripts/generalprobe/generalprobe.sh Uebernahme.littera
+ALTSOFTWARE_PASSWORT=… scripts/generalprobe/generalprobe.sh Uebernahme.altsoftware
 ```
 
 Was die Probe tut, in dieser Reihenfolge:
@@ -336,12 +336,12 @@ Was die Probe tut, in dieser Reihenfolge:
    Zahlen wie die Übernahme, ein zweiter Versuch wird abgewiesen.
 5. **Vergleich mit dem Paket:** jeder Titel, jedes Exemplar, jeder Leser, jede Ausleihe und jedes
    Foto ist angekommen; jede frühere Ausleihe, jedes ausgesonderte Buch und jede Bestellung steht da wie
-   in Littera, und zu jeder Tabelle jede Zeile und jede Spalte (`probe_alles.py`); kein Titel mit einem Nichtsortierzeichen, kein Titel
-   mit Leerraum in Folge, die Auflage an jedem Titel wie in Littera; das Protokoll nach Grund
+   in der bisherigen Bibliothekssoftware, und zu jeder Tabelle jede Zeile und jede Spalte (`probe_alles.py`); kein Titel mit einem Nichtsortierzeichen, kein Titel
+   mit Leerraum in Folge, die Auflage an jedem Titel wie in der bisherigen Bibliothekssoftware; das Protokoll nach Grund
    gezählt, ohne Werte.
 6. **Theke,** über das interne Netz so angesprochen wie von der Oberfläche: Etikettenwerte je
-   Stellenzahl der Exemplarnummer (aus Litteras Spalte `Barcode`, unabhängig vom Code der
-   Übernahme gelesen), Ausweis, Ausleihe und Rückgabe, Rückgabe eines in Littera verliehenen
+   Stellenzahl der Exemplarnummer (aus der Spalte `Barcode` der bisherigen Bibliothekssoftware, unabhängig vom Code der
+   Übernahme gelesen), Ausweis, Ausleihe und Rückgabe, Rückgabe eines in der bisherigen Bibliothekssoftware verliehenen
    Buchs, Buchliste für die Theke ohne Netz, Etikett-Nachdruck, Mahnwesen mit den Mahnbriefen
    aller Klassen (über „Mahnbriefe drucken", das die Mahnung dabei zählt), Leserdatei, Katalog und
    jedes Foto über die Nummer der Karte. Ausleihe und Rückgaben werden an der Datenbank belegt.
@@ -364,13 +364,13 @@ Durchsicht stehen und nennt die Befehle zum Löschen.
 (`scripts/generalprobe/theke.py`, `uebernahme.py`); wer eine Route entfernt oder umbenennt, sucht
 sie auch dort. Eine entfernte Route fällt dort erst beim nächsten Lauf der Probe auf. Die Probe
 deshalb laufen lassen, bevor ein Stand als Beleg für die Übernahme dient.
-Ebenso nur von Hand läuft der Test am echten Altbestand (`internal/littera/altbestand_test.go`):
+Ebenso nur von Hand läuft der Test am echten Altbestand (`internal/altsoftware/altbestand_test.go`):
 Mit `--behalten` liegen die Tabellen des Pakets im Arbeitsverzeichnis, und
-`LITTERA_CSV_DIR=<Arbeitsverzeichnis>/export go test ./internal/littera/ -run TestEchterAltbestand`
+`ALTSOFTWARE_CSV_DIR=<Arbeitsverzeichnis>/export go test ./internal/altsoftware/ -run TestEchterAltbestand`
 prüft sie.
 
 **Ergebnis am 28.11.2026** mit einem Paket aus einer Excel-Mappe: jede Prüfung bestanden. Was nicht
-ankam, sind Widersprüche in Littera: Exemplare ohne Titel und doppelt verliehene.
+ankam, sind Widersprüche in der bisherigen Bibliothekssoftware: Exemplare ohne Titel und doppelt verliehene.
 
 ---
 
@@ -565,8 +565,8 @@ desselben Projekts, und ein neues meldet OK, ohne etwas geprüft zu haben.
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `seed_demo.sql`                   | Realistischer Demo-Datensatz für Pilot und Schulung.                                                                                                                                                                                                                                                                                                                  | Nur auf Test-/Demo-Datenbanken.                                                                                                                                                                                                                                                               |
 | `entferne_demo_daten.sql`         | Entfernt den Datensatz aus `seed_demo.sql` von einem benutzten System: Schüler `DEMO-S-*`, Exemplare `DEMO-B-*` samt Ausleihen, Schäden, Bescheiden, Inventur-Verlusten und Protokollzeilen. Die Vorschau listet jede Verflechtung mit echten Daten einzeln (echtes Exemplar an Demo-Schüler verliehen, echter Schüler mit Demo-Exemplar in der Historie, Abholfach). | **Löscht Daten.** Vorher Backup. Ohne Schalter nur Vorschau (endet mit `ROLLBACK`); zum Löschen `-v ausfuehren=ja` (endet mit `COMMIT`). Den Block am Anfang von `seed_demo.sql` dafür nicht nehmen: Er bricht an Schäden ab und lässt Bescheide und Verluste ohne Bezug stehen.              |
-| `bestand_leeren.sql`              | Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt Konten samt Ausweis, Rechte, Einstellungen, Mail, Lieferanten, Bestellungen, Geräte, Klassen und LMF-Pläne stehen; danach läuft die Übernahme aus Littera. Es hält an, wenn Schadensfälle oder Bescheide da sind oder eine Tabelle, die es nicht kennt. Test: `internal/littera/bestand_leeren_pg_test.go`.| **Löscht Daten.** Vorher Sicherung; ohne `-v ausfuehren=ja` nur Vorschau.                                                                                                                                                                                                                     |
-| `signatur_report.sql`             | Report zur Signatur-Harmonisierung nach Littera-Import (Migration 038).                                                                                                                                                                                                                                                                                               | Nur lesend.                                                                                                                                                                                                                                                                                   |
+| `bestand_leeren.sql`              | Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt Konten samt Ausweis, Rechte, Einstellungen, Mail, Lieferanten, Bestellungen, Geräte, Klassen und LMF-Pläne stehen; danach läuft die Übernahme aus der bisherigen Bibliothekssoftware. Es hält an, wenn Schadensfälle oder Bescheide da sind oder eine Tabelle, die es nicht kennt. Test: `internal/altsoftware/bestand_leeren_pg_test.go`.| **Löscht Daten.** Vorher Sicherung; ohne `-v ausfuehren=ja` nur Vorschau.                                                                                                                                                                                                                     |
+| `signatur_report.sql`             | Report zur Signatur-Harmonisierung nach Import aus der bisherigen Bibliothekssoftware (Migration 038).                                                                                                                                                                                                                                                                                               | Nur lesend.                                                                                                                                                                                                                                                                                   |
 | `e2e_altlasten.sql`               | Entfernt den Bestands-Bodensatz der E2E-Suite (Titel, die mit `E2E ` oder `E2E-` beginnen, deren Exemplare und Ausleihen). Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja`.                                                                                                                                                                                                   | **Löscht Daten.** Vorher Backup. Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja` an den psql-Aufruf hängen. Die letzte Ausgabezeile sagt, was passiert ist.                                                                                                                        |
 
 **Warum der Bestand von Hand aufgeräumt wird, Lieferanten aber automatisch:** Der globale

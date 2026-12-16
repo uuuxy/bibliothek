@@ -31,7 +31,7 @@ import (
 // Name einer Datei.
 //
 // Sieht nicht: einen ganzen Datensatz als Wert (slog schreibt dann jedes Feld, auch den Namen),
-// einen Namen im Text eines Fehlers (die Schreiber der Littera-Übernahme tun das; sie laufen nur
+// einen Namen im Text eines Fehlers (die Schreiber der Übernahme aus der bisherigen Bibliothekssoftware tun das; sie laufen nur
 // im Kommandozeilen-Werkzeug), Felder aus einer Variablen (args...) und einen Logger unter einem
 // anderen Namen.
 

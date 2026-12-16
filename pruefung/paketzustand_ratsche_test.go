@@ -251,9 +251,9 @@ var paketwerteOhneZustand = map[string]string{
 		"gleichzeitige Aufrufe gebaut",
 	"internal/api/tuer/eingabe.go: Pruefer": "der Prüfer der validate-Tags; seine Regeln stehen nach dem " +
 		"Anlegen fest",
-	"internal/db/rechte_optional.go: RechteOptional": "Tabelle, beim Start gebaut",
-	"internal/littera/barcode.go: barcodeZiffern":    "Tabelle, beim Start gebaut",
-	"internal/lusd/spalten.go: spalteZuKopf":         "Tabelle, beim Start gebaut",
+	"internal/db/rechte_optional.go: RechteOptional":  "Tabelle, beim Start gebaut",
+	"internal/altsoftware/barcode.go: barcodeZiffern": "Tabelle, beim Start gebaut",
+	"internal/lusd/spalten.go: spalteZuKopf":          "Tabelle, beim Start gebaut",
 	"internal/pkg/pdfzeichen/schrift.go: schriftDateien": "die eingebetteten Schriftdateien; ein " +
 		"embed.FS lässt sich nur lesen",
 	"internal/pgtest/pgtest.go: fehler": "eine Verbindung zur Testdatenbank je Testlauf; nur Tests " +

@@ -21,7 +21,7 @@ import (
 // allein entschiede falsch.
 //
 // Die beiden Fälle, in denen das auseinanderläuft: eine Lektüre aus LMF-Mitteln (kein
-// Lernmittel-Titel, Littera sagt „Land Hessen") und ein Schulbuch, das der Schulträger
+// Lernmittel-Titel, die bisherige Bibliothekssoftware sagt „Land Hessen") und ein Schulbuch, das der Schulträger
 // bezahlt hat (Lernmittel-Titel, Bestellung aus seinen Mitteln).
 func TestSchadensersatz_FolgtDemEigentum(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -49,7 +49,7 @@ func TestSchadensersatz_FolgtDemEigentum(t *testing.T) {
 
 	lektuere := testdaten.LegeTitelMitCoverUndAlterAn(t, pool, "Nathan der Weise", "Ga Les", true, 0)
 	exLektuere := vorbereiten(lektuere, "EB-LEKTUERE")
-	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET eigentum = 'land', eigentum_quelle = 'littera' WHERE id = $1`, exLektuere); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET eigentum = 'land', eigentum_quelle = 'altsoftware' WHERE id = $1`, exLektuere); err != nil {
 		t.Fatalf("Eigentum setzen: %v", err)
 	}
 	schulbuch := testdaten.LegeLernmittelAn(t, pool, "Mathematik 7")

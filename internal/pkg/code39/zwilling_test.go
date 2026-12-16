@@ -11,7 +11,7 @@ import (
 // Online entscheidet der Server, ob ein Scan ein Aufdruck von früher ist
 // (internal/service/omnibox.go). Ohne Netz muss der Theken-Rechner dasselbe tun
 // (frontend/src/lib/utils/code39Pruefzeichen.js) — sonst gälte ein Buch offline als unklar, das
-// online gebucht wird, oder umgekehrt. Dieselbe Bauart wie bei den Littera-Etiketten.
+// online gebucht wird, oder umgekehrt. Dieselbe Bauart wie bei den Etiketten aus der bisherigen Bibliothekssoftware.
 //
 // Beide Seiten lesen dieselben Fälle. Dieser Test prüft die Go-Seite und dass der Vitest
 // die Datei wirklich einliest; der Vitest prüft die JavaScript-Seite.
@@ -59,7 +59,7 @@ func TestCode39_GoUndJavaScriptTeilenDiePrueffaelle(t *testing.T) {
 		}
 	}
 
-	// Sanity-Floor wie bei den Littera-Fällen: Eine Datei, aus der nichts mehr gelesen
+	// Sanity-Floor wie bei den Fällen aus der bisherigen Bibliothekssoftware: Eine Datei, aus der nichts mehr gelesen
 	// wird (umbenanntes Feld, geändertes Format), darf nicht still grün durchlaufen.
 	if mitZeichen < 5 || ohneZeichen < 4 {
 		t.Fatalf("nur %d Fälle MIT und %d OHNE Prüfzeichen gelesen — greift der Scanner "+

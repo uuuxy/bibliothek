@@ -9,7 +9,7 @@
 	import { BUCH_ETIKETT_FORMATE, etikettFormat } from './etikettformate.js';
 	import { SIGNATUR_SCHRIFT } from './etikettenDruck.js';
 	// Die Signatur für den Buchrücken steht auf denselben Bögen wie der Strichcode, allein oder
-	// hinter dem Code desselben Exemplars, wie in Littera.
+	// hinter dem Code desselben Exemplars, wie in der bisherigen Bibliothekssoftware.
 	const AUFDRUCK = [
 		// Der Wert heißt 'code39', gedruckt wird Code 128 (internal/pkg/strichcode). Der gespeicherte
 		// Wert bleibt, weil er in den Ausweis-Layouts steht; die Beschriftung sagt, was

@@ -1,5 +1,5 @@
 // Welches Exemplar eines Titels eine Eingabe im Nummernfeld des Etikettendrucks meint.
-import { dekodiereLitteraEtikett } from '../../utils/litteraEtikett.js';
+import { dekodiereAltsoftwareEtikett } from '../../utils/altsoftwareEtikett.js';
 import { ohnePruefzeichen } from '../../utils/code39Pruefzeichen.js';
 
 /**
@@ -17,7 +17,7 @@ export function nummernDes(exemplar) {
 
 /**
  * Das Exemplar zu einem Scan nach der Regel der Theke (am Server service.ExemplarKandidaten und
- * FindeExemplar): der Scan, das zurückgerechnete Littera-Etikett, zuletzt der Scan ohne
+ * FindeExemplar): der Scan, das zurückgerechnete Etikett aus der bisherigen Bibliothekssoftware, zuletzt der Scan ohne
  * Prüfzeichen, jeder Kandidat gegen die Nummer und ein altes LMF-Etikett. Ein Teil trifft nichts.
  * @template {{ barcode_id?: string | number | null, lmf_barcode?: string | number | null }} T
  * @param {T[]} exemplare
@@ -25,7 +25,7 @@ export function nummernDes(exemplar) {
  * @returns {T | undefined}
  */
 export function exemplarZumScan(exemplare, scan) {
-	for (const kandidat of [scan, dekodiereLitteraEtikett(scan), ohnePruefzeichen(scan)]) {
+	for (const kandidat of [scan, dekodiereAltsoftwareEtikett(scan), ohnePruefzeichen(scan)]) {
 		const gesucht = kandidat?.toLowerCase();
 		const exemplar = gesucht ? exemplare.find((e) => nummernDes(e).includes(gesucht)) : undefined;
 		if (exemplar) return exemplar;

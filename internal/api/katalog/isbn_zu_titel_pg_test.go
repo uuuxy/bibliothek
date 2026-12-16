@@ -12,7 +12,7 @@ import (
 )
 
 // Ein über die Bestellsuche neu aus der DNB angelegter Titel bekommt das Fach aus der
-// Faustregel, aber keine Signatur: Die Signaturen der Schülerbücherei sind die Littera-Codes am
+// Faustregel, aber keine Signatur: Die Signaturen der Schülerbücherei sind die Codes aus der bisherigen Bibliothekssoftware am
 // Regal („Sk", „JF", „MANGA"), und eine Kategorie der DNB wie „BIB Jugendbuch" kommt in keinem
 // Regal vor.
 func TestSchreibeTitelAusMetadaten_SchreibtFachUndKeineErfundeneSignatur(t *testing.T) {

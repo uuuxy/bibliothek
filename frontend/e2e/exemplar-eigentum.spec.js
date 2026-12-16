@@ -3,7 +3,7 @@ import { uiLogin, seedSQL, querySQL, gehZu, uniqueSuffix } from './helpers.js';
 
 // Das Eigentum in der Buchakte (docs/OFFEN.md 4.24, Stufe 3, freigegeben am 29.09.2026): Die
 // Exemplarkarte nennt es mit Herkunft, und markierte Exemplare bekommen es über die Leiste
-// „Eigentum ändern" — wie in Littera „Exemplardaten anpassen". Was das Eigentum bewirkt
+// „Eigentum ändern" — wie in der bisherigen Bibliothekssoftware „Exemplardaten anpassen". Was das Eigentum bewirkt
 // (Etikett, Bestandsbücher, Schadensersatz), prüfen die Go-Tests; hier steht der Weg durch
 // den Browser bis in die Tabelle.
 test('Eigentum: Karte zeigt die Herkunft, markierte Exemplare werden mit Grund geändert', async ({
@@ -19,7 +19,7 @@ test('Eigentum: Karte zeigt die Herkunft, markierte Exemplare werden mit Grund g
 		)
 		INSERT INTO buecher_exemplare (titel_id, barcode_id, erworben_am, eigentum, eigentum_quelle,
 		                               erweiterte_eigenschaften)
-		SELECT t.id, '${a}', CURRENT_DATE, 'land', 'littera', '{"littera_eigentumsvermerk": "Land Hessen"}'::jsonb FROM t
+		SELECT t.id, '${a}', CURRENT_DATE, 'land', 'altsoftware', '{"altsoftware_eigentumsvermerk": "Land Hessen"}'::jsonb FROM t
 		UNION ALL
 		SELECT t.id, '${b}', CURRENT_DATE, NULL, NULL, '{}'::jsonb FROM t;
 	`);
@@ -30,7 +30,9 @@ test('Eigentum: Karte zeigt die Herkunft, markierte Exemplare werden mit Grund g
 	await page.getByRole('tab', { name: /^Exemplare/ }).click();
 
 	// Anzeige: Wert und Herkunft je Karte.
-	await expect(page.getByText('laut Littera: „Land Hessen“')).toBeVisible();
+	await expect(
+		page.getByText('laut der bisherigen Bibliothekssoftware: „Land Hessen“')
+	).toBeVisible();
 	await expect(page.getByText('Vorgabe, weil kein Lernmittel')).toBeVisible();
 
 	// Auswählen: Die gemeinsame Leiste erscheint mit „Alle auswählen".
@@ -53,7 +55,9 @@ test('Eigentum: Karte zeigt die Herkunft, markierte Exemplare werden mit Grund g
 	await bestaetigen.click();
 
 	// Beweis an der Karte und an der Tabelle.
-	await expect(page.getByText('von Hand gesetzt · Littera: „Land Hessen“')).toBeVisible();
+	await expect(
+		page.getByText('von Hand gesetzt · laut der bisherigen Bibliothekssoftware: „Land Hessen“')
+	).toBeVisible();
 	await expect(dialog).toBeHidden();
 	await expect
 		.poll(() =>

@@ -7,7 +7,7 @@ import (
 )
 
 func TestBerechneZuordnung(t *testing.T) {
-	const ph = "@littera.invalid"
+	const ph = "@altsoftware.invalid"
 	eintraege := []Eintrag{
 		{Nachname: "Beispiel", Vorname: "Anna", Kuerzel: "ABE", Adressen: []string{"Anna.Beispiel@Schule.example"}},
 		{Nachname: "Muster", Vorname: "Max", Adressen: []string{"max1@schule.example"}},
@@ -25,23 +25,23 @@ func TestBerechneZuordnung(t *testing.T) {
 		{Nachname: "Unterdomain", Vorname: "Uwe", Adressen: []string{"uwe@x.schule.example.evil"}},
 	}
 	konten := []Konto{
-		{ID: "anna", Vorname: "Anna", Nachname: "Beispiel", Email: "littera-1@littera.invalid", Aktiv: true},
-		{ID: "max", Vorname: "Max", Nachname: "Muster", Email: "littera-2@littera.invalid", Aktiv: true},
-		{ID: "erika", Vorname: "Erika", Nachname: "Ohne", Email: "littera-3@littera.invalid", Aktiv: true},
-		{ID: "paul-ph", Vorname: "Paul", Nachname: "Doppel", Email: "littera-4@littera.invalid", Aktiv: true},
+		{ID: "anna", Vorname: "Anna", Nachname: "Beispiel", Email: "altsoftware-1@altsoftware.invalid", Aktiv: true},
+		{ID: "max", Vorname: "Max", Nachname: "Muster", Email: "altsoftware-2@altsoftware.invalid", Aktiv: true},
+		{ID: "erika", Vorname: "Erika", Nachname: "Ohne", Email: "altsoftware-3@altsoftware.invalid", Aktiv: true},
+		{ID: "paul-ph", Vorname: "Paul", Nachname: "Doppel", Email: "altsoftware-4@altsoftware.invalid", Aktiv: true},
 		{ID: "paul-echt", Vorname: "Paul", Nachname: "Doppel", Email: "p.doppel@schule.example", Aktiv: false},
-		{ID: "lena", Vorname: "Lena", Nachname: "Vergeben", Email: "littera-5@littera.invalid", Aktiv: true},
+		{ID: "lena", Vorname: "Lena", Nachname: "Vergeben", Email: "altsoftware-5@altsoftware.invalid", Aktiv: true},
 		{ID: "lena-selbst", Vorname: "L.", Nachname: "Selbst", Email: "LENA@schule.example", Aktiv: false},
-		{ID: "nur", Vorname: "Nur", Nachname: "Privat", Email: "littera-6@littera.invalid", Aktiv: true},
-		{ID: "zwei", Vorname: "Adressen", Nachname: "Zwei", Email: "littera-7@littera.invalid", Aktiv: true},
-		{ID: "gleich1", Vorname: "Gleich", Nachname: "Eins", Email: "littera-8@littera.invalid", Aktiv: true},
-		{ID: "gleich2", Vorname: "Gleich", Nachname: "Zwei", Email: "littera-9@littera.invalid", Aktiv: true},
+		{ID: "nur", Vorname: "Nur", Nachname: "Privat", Email: "altsoftware-6@altsoftware.invalid", Aktiv: true},
+		{ID: "zwei", Vorname: "Adressen", Nachname: "Zwei", Email: "altsoftware-7@altsoftware.invalid", Aktiv: true},
+		{ID: "gleich1", Vorname: "Gleich", Nachname: "Eins", Email: "altsoftware-8@altsoftware.invalid", Aktiv: true},
+		{ID: "gleich2", Vorname: "Gleich", Nachname: "Zwei", Email: "altsoftware-9@altsoftware.invalid", Aktiv: true},
 		// Unicode in anderer Form (o + Trema) und andere Schreibung
-		{ID: "joerg", Vorname: "jörg ", Nachname: " GROSS", Email: "littera-10@littera.invalid", Aktiv: true},
-		{ID: "joerg2", Vorname: "Jörg", Nachname: "Groß", Email: "littera-11@littera.invalid", Aktiv: true},
+		{ID: "joerg", Vorname: "jörg ", Nachname: " GROSS", Email: "altsoftware-10@altsoftware.invalid", Aktiv: true},
+		{ID: "joerg2", Vorname: "Jörg", Nachname: "Groß", Email: "altsoftware-11@altsoftware.invalid", Aktiv: true},
 		{ID: "eva", Vorname: "Eva", Nachname: "Echt", Email: "eva@schule.example", Aktiv: true},
-		{ID: "rita", Vorname: "Rita", Nachname: "Ruhend", Email: "littera-12@littera.invalid", Aktiv: false},
-		{ID: "uwe", Vorname: "Uwe", Nachname: "Unterdomain", Email: "littera-13@littera.invalid", Aktiv: true},
+		{ID: "rita", Vorname: "Rita", Nachname: "Ruhend", Email: "altsoftware-12@altsoftware.invalid", Aktiv: false},
+		{ID: "uwe", Vorname: "Uwe", Nachname: "Unterdomain", Email: "altsoftware-13@altsoftware.invalid", Aktiv: true},
 	}
 
 	z := BerechneZuordnung(eintraege, konten, "schule.example", ph)
@@ -88,7 +88,7 @@ func TestBerechneZuordnung_NeverTouchesRealAddress(t *testing.T) {
 	eintraege := []Eintrag{{Nachname: "Echt", Vorname: "Eva", Adressen: []string{"eva.neu@schule.example"}}}
 	konten := []Konto{{ID: "eva", Vorname: "Eva", Nachname: "Echt", Email: "eva@schule.example", Aktiv: true}}
 
-	z := BerechneZuordnung(eintraege, konten, "schule.example", "@littera.invalid")
+	z := BerechneZuordnung(eintraege, konten, "schule.example", "@altsoftware.invalid")
 	if len(z.Uebernahmen) != 0 || len(z.Uebergangen) != 0 || z.KontenMitPlatzhalter != 0 {
 		t.Errorf("BerechneZuordnung mit echter Adresse = %+v, erwartet keine Änderung und keinen Eintrag", z)
 	}
@@ -96,7 +96,7 @@ func TestBerechneZuordnung_NeverTouchesRealAddress(t *testing.T) {
 
 func TestBerechneZuordnung_WithoutPlaceholderDomainChangesNothing(t *testing.T) {
 	eintraege := []Eintrag{{Nachname: "Beispiel", Vorname: "Anna", Adressen: []string{"anna@schule.example"}}}
-	konten := []Konto{{ID: "anna", Vorname: "Anna", Nachname: "Beispiel", Email: "littera-1@littera.invalid", Aktiv: true}}
+	konten := []Konto{{ID: "anna", Vorname: "Anna", Nachname: "Beispiel", Email: "altsoftware-1@altsoftware.invalid", Aktiv: true}}
 
 	if z := BerechneZuordnung(eintraege, konten, "schule.example", ""); len(z.Uebernahmen) != 0 {
 		t.Errorf("BerechneZuordnung ohne Platzhalter-Domain = %+v, erwartet keine Übernahme", z.Uebernahmen)
@@ -112,13 +112,13 @@ func TestBerechneZuordnung_AbbreviationBeforeName(t *testing.T) {
 		{Nachname: "Name", Vorname: "Nur", Kuerzel: "NN", Adressen: []string{"nur@schule.example"}},
 	}
 	konten := []Konto{
-		{ID: "nora", Vorname: "Nora", Nachname: "Alt", Email: "littera-1@littera.invalid", Aktiv: true, LDAPKennung: "nor"},
-		{ID: "kai", Vorname: "Kai", Nachname: "Ka", Email: "littera-2@littera.invalid", Aktiv: true, LDAPKennung: "Ka"},
+		{ID: "nora", Vorname: "Nora", Nachname: "Alt", Email: "altsoftware-1@altsoftware.invalid", Aktiv: true, LDAPKennung: "nor"},
+		{ID: "kai", Vorname: "Kai", Nachname: "Ka", Email: "altsoftware-2@altsoftware.invalid", Aktiv: true, LDAPKennung: "Ka"},
 		// Die Kennung steht nicht als Kürzel im Adressbuch: Es zählt der Name.
-		{ID: "nur", Vorname: "Nur", Nachname: "Name", Email: "littera-3@littera.invalid", Aktiv: true, LDAPKennung: "nname"},
+		{ID: "nur", Vorname: "Nur", Nachname: "Name", Email: "altsoftware-3@altsoftware.invalid", Aktiv: true, LDAPKennung: "nname"},
 	}
 
-	z := BerechneZuordnung(eintraege, konten, "schule.example", "@littera.invalid")
+	z := BerechneZuordnung(eintraege, konten, "schule.example", "@altsoftware.invalid")
 
 	got := map[string]string{}
 	for _, u := range z.Uebernahmen {
@@ -149,23 +149,23 @@ func TestBerechneZuordnung_NameStages(t *testing.T) {
 	}
 	konten := []Konto{
 		// Weiterer Vorname nur im Adressbuch
-		{ID: "anna", Vorname: "Anna", Nachname: "Schmidt", Email: "littera-1@littera.invalid", Aktiv: true},
+		{ID: "anna", Vorname: "Anna", Nachname: "Schmidt", Email: "altsoftware-1@altsoftware.invalid", Aktiv: true},
 		// Doppelname mit Leerzeichen statt Bindestrich
-		{ID: "erika", Vorname: "Erika", Nachname: "Mustermann Beispiel", Email: "littera-2@littera.invalid", Aktiv: true},
+		{ID: "erika", Vorname: "Erika", Nachname: "Mustermann Beispiel", Email: "altsoftware-2@altsoftware.invalid", Aktiv: true},
 		// Umlaut ausgeschrieben, Titel davor
-		{ID: "juergen", Vorname: "Juergen", Nachname: "Dr. Mueller", Email: "littera-3@littera.invalid", Aktiv: true},
+		{ID: "juergen", Vorname: "Juergen", Nachname: "Dr. Mueller", Email: "altsoftware-3@altsoftware.invalid", Aktiv: true},
 		// Namenszusatz fehlt: Teil des Nachnamens
-		{ID: "clara", Vorname: "Clara", Nachname: "Berg", Email: "littera-4@littera.invalid", Aktiv: true},
+		{ID: "clara", Vorname: "Clara", Nachname: "Berg", Email: "altsoftware-4@altsoftware.invalid", Aktiv: true},
 		// „Tom Lang" passt genau auf „Lang"; auf „Lang-Kurz" nur als Teil. Die genaue Stufe gewinnt.
-		{ID: "tom", Vorname: "Tom", Nachname: "Lang", Email: "littera-5@littera.invalid", Aktiv: true},
+		{ID: "tom", Vorname: "Tom", Nachname: "Lang", Email: "altsoftware-5@altsoftware.invalid", Aktiv: true},
 		// „Tom Kurz" passt nur als Teil auf „Lang-Kurz"; dieser Eintrag passt aber genauso als Teil zu
 		// „Tom Lang". Zwei Konten, kein sicherer Treffer.
-		{ID: "tomkurz", Vorname: "Tom", Nachname: "Kurz", Email: "littera-6@littera.invalid", Aktiv: true},
+		{ID: "tomkurz", Vorname: "Tom", Nachname: "Kurz", Email: "altsoftware-6@altsoftware.invalid", Aktiv: true},
 		// Anderer Vorname mit gleichem Anfangsbuchstaben bekommt nichts.
-		{ID: "ines", Vorname: "Ines", Nachname: "Weiss", Email: "littera-7@littera.invalid", Aktiv: true},
+		{ID: "ines", Vorname: "Ines", Nachname: "Weiss", Email: "altsoftware-7@altsoftware.invalid", Aktiv: true},
 	}
 
-	z := BerechneZuordnung(eintraege, konten, "schule.example", "@littera.invalid")
+	z := BerechneZuordnung(eintraege, konten, "schule.example", "@altsoftware.invalid")
 
 	got := map[string]string{}
 	for _, u := range z.Uebernahmen {

@@ -2,7 +2,7 @@
 --
 -- Entschieden am 22.09.2026 (docs/OFFEN.md 4.20: Themen werden gebaut), am 23.09.2026
 -- geändert: statt eines geschlossenen Vokabulars von zwölf bis zwanzig Wörtern die freie
--- Eintragung, wie Littera sie hat („Schlagworte (Wertehilfe)": mehrere je Titel,
+-- Eintragung, wie die bisherige Bibliothekssoftware sie hat („Schlagworte (Wertehilfe)": mehrere je Titel,
 -- Vorschläge beim Tippen). Zusammengehalten wird die Liste durch eine Pflegeseite mit
 -- Umbenennen, Zusammenführen und Verweisen — das ist Stufe 2, die ihre eigene Migration
 -- mitbringt, weil dort die Verweise entstehen.
@@ -30,13 +30,13 @@ CREATE TABLE IF NOT EXISTS schlagworte (
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_schlagworte_wort ON schlagworte (lower(wort));
 
 COMMENT ON TABLE schlagworte IS
-    'Schlagworte des Bestands (Migration 138), frei eintragbar wie in Littera. Ein Wort ist '
+    'Schlagworte des Bestands (Migration 138), frei eintragbar wie in der bisherigen Bibliothekssoftware. Ein Wort ist '
     'case-insensitiv eindeutig; die zuerst angelegte Schreibweise gewinnt. Geschrieben nur '
     'über repository.SetzeSchlagworte.';
 
 -- Ein Titel trägt beliebig viele Wörter, ein Wort beliebig viele Titel. Wird ein Titel
 -- gelöscht, fallen seine Verbindungen mit; wird ein Wort gelöscht, verschwindet es aus
--- allen Titeln (Littera: „Einträge können gelöscht werden (auch aus allen Medien)").
+-- allen Titeln (Die bisherige Bibliothekssoftware: „Einträge können gelöscht werden (auch aus allen Medien)").
 CREATE TABLE IF NOT EXISTS titel_schlagworte (
     titel_id UUID NOT NULL REFERENCES buecher_titel(id) ON DELETE CASCADE,
     schlagwort_id UUID NOT NULL REFERENCES schlagworte(id) ON DELETE CASCADE,

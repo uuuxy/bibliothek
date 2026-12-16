@@ -28,11 +28,11 @@ function nackteNummer() {
 }
 
 /**
- * Was der Strichcode eines Littera-Etiketts liefert: die Nummer, auf acht Stellen mit Nullen,
+ * Was der Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware liefert: die Nummer, auf acht Stellen mit Nullen,
  * eine Bibliotheksnummer, die Stellenzahl und die Prüfziffer der EAN-13.
  * @param {string} nummer
  */
-function litteraEtikett(nummer) {
+function altsoftwareEtikett(nummer) {
 	const ohnePruefziffer = `${nummer.padEnd(8, '0')}123${nummer.length}`;
 	let summe = 0;
 	for (const [i, z] of [...ohnePruefziffer].entries()) summe += Number(z) * (i % 2 === 1 ? 3 : 1);
@@ -91,13 +91,13 @@ test('Ohne Netz: alle Buchformen und zwei Ausweise im Band, keine Sperre, danach
 	test.setTimeout(90_000);
 	const s = neuerTeil();
 	const nackt = nackteNummer();
-	const littera = nackteNummer();
+	const altsoftware = nackteNummer();
 	const code39 = code39MitPruefzeichen();
 	const buch = { b: `B-OB${s}`, alt: `B-OL${s}`, z: `B-OZ${s}` };
 	// Das Exemplar alt trägt eine kurze Nummer und klebt noch mit seinem alten LMF-Etikett.
 	const altesEtikett = `LMF-OL${s}`;
 	// Die nackten Nummern stehen nur auf der Buchliste, und die holt der Rechner bei der Anmeldung.
-	legeBuecherAn(s, [buch.b, buch.alt, nackt, littera, code39.nummer, buch.z]);
+	legeBuecherAn(s, [buch.b, buch.alt, nackt, altsoftware, code39.nummer, buch.z]);
 	seedSQL(
 		`UPDATE buecher_exemplare SET lmf_barcode = '${altesEtikett}' WHERE barcode_id = '${buch.alt}';`
 	);
@@ -112,7 +112,7 @@ test('Ohne Netz: alle Buchformen und zwei Ausweise im Band, keine Sperre, danach
 		verleihe(buch.z, ben.id);
 		await expect
 			.poll(() => buchliste(page))
-			.toEqual(expect.arrayContaining([nackt, littera, code39.nummer]));
+			.toEqual(expect.arrayContaining([nackt, altsoftware, code39.nummer]));
 
 		// Ein zweiter Arbeitsplatz, angemeldet und mit Netz.
 		const platz2 = await zweiter.newPage();
@@ -131,7 +131,7 @@ test('Ohne Netz: alle Buchformen und zwei Ausweise im Band, keine Sperre, danach
 			[altesEtikett, altesEtikett],
 			[nackt, nackt],
 			[lena.nummer, ''],
-			[litteraEtikett(littera), littera],
+			[altsoftwareEtikett(altsoftware), altsoftware],
 			[code39.scan, code39.nummer],
 			[buch.z, buch.z]
 		];
@@ -157,7 +157,7 @@ test('Ohne Netz: alle Buchformen und zwei Ausweise im Band, keine Sperre, danach
 			ausleihe(buch.b, anna.nummer),
 			ausleihe(altesEtikett, anna.nummer),
 			ausleihe(nackt, anna.nummer),
-			ausleihe(littera, lena.nummer),
+			ausleihe(altsoftware, lena.nummer),
 			ausleihe(code39.nummer, lena.nummer),
 			ausleihe(buch.z, lena.nummer)
 		]);
@@ -184,7 +184,7 @@ test('Ohne Netz: alle Buchformen und zwei Ausweise im Band, keine Sperre, danach
 		for (const nummer of [buch.b, buch.alt, nackt]) {
 			await expect.poll(() => verliehenAn(nummer), { timeout: 10_000 }).toBe(anna.id);
 		}
-		for (const nummer of [littera, code39.nummer, buch.z]) {
+		for (const nummer of [altsoftware, code39.nummer, buch.z]) {
 			await expect.poll(() => verliehenAn(nummer), { timeout: 10_000 }).toBe(lena.id);
 		}
 		await expect.poll(() => warteschlange(page)).toEqual([]);

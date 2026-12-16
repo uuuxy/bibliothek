@@ -41,7 +41,7 @@ func TestAnfrageFrist(t *testing.T) {
 		erwartet time.Duration
 		warum    string
 	}{
-		{"/api/import/littera-paket", langLaufendeFrist, "das Paket geht mit bis zu 100 MB über die Leitung der Schule"},
+		{"/api/import/altsoftware-paket", langLaufendeFrist, "das Paket geht mit bis zu 100 MB über die Leitung der Schule"},
 		// Der Listenimport braucht die lange Frist: Eine Liste mit 200 unbekannten ISBNs
 		// braucht bei 10 parallelen Abfragen eine Minute; unter 15 Sekunden bräche der
 		// Server am Kontext ab.

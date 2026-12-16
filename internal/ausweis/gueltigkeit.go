@@ -27,7 +27,7 @@ import (
 //	"05F1" → 5, "F1"      "5F1" → 5, "F1"
 //	"7H1"  → 7, "H1"      "9R1" → 9, "R1"
 //
-// Der Versetzungslauf in repository und der Import aus Littera lesen die Klasse genauso.
+// Der Versetzungslauf in repository und der Import aus der bisherigen Bibliothekssoftware lesen die Klasse genauso.
 // Liefen die drei auseinander, bekäme derselbe Schüler je nach Weg ein anderes Datum.
 var klassenMuster = regexp.MustCompile(`^(\d+)(.*)$`)
 

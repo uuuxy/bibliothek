@@ -1,17 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu, querySQL, seedSQL, uniqueSuffix, scanneWieScanner } from './helpers.js';
 
-// Ein Littera-Etikett trägt im Strichcode nicht die aufgedruckte Nummer, sondern einen EAN-13
+// Ein Etikett aus der bisherigen Bibliothekssoftware trägt im Strichcode nicht die aufgedruckte Nummer, sondern einen EAN-13
 // (245678 → 2456780012364). Die Theke rechnet ihn zurück; die Suche im Medienkatalog fand das
 // Buch weder über den Scan noch über eine lange LMF-Nummer. Jetzt zeigt sie den Titel des
 // Exemplars, mit derselben Erkennung wie die Theke (GET /api/buecher/exemplare/erkennen).
 
 /**
- * Der EAN-13 eines Littera-Etiketts zur Mediennummer: rechts auf 8 Stellen mit Nullen, die
- * Bibliotheksnummer 123, die Stellenzahl, die Prüfziffer (internal/service/littera_etikett.go).
+ * Der EAN-13 eines Etiketts aus der bisherigen Bibliothekssoftware zur Mediennummer: rechts auf 8 Stellen mit Nullen, die
+ * Bibliotheksnummer 123, die Stellenzahl, die Prüfziffer (internal/service/altsoftware_etikett.go).
  * @param {string} nummer
  */
-function litteraEtikett(nummer) {
+function altsoftwareEtikett(nummer) {
 	const daten = nummer.padEnd(8, '0') + '123' + nummer.length;
 	const summe = [...daten].reduce((s, z, i) => s + Number(z) * (i % 2 ? 3 : 1), 0);
 	return daten + ((10 - (summe % 10)) % 10);
@@ -52,16 +52,16 @@ function legeTitelMitExemplarAn(titel, barcode, altesEtikett) {
 	return id;
 }
 
-test('Medienkatalog: ein gescanntes Littera-Etikett und ein altes LMF-Etikett zeigen ihren Titel', async ({
+test('Medienkatalog: ein gescanntes Etikett aus der bisherigen Bibliothekssoftware und ein altes LMF-Etikett zeigen ihren Titel', async ({
 	page
 }) => {
 	const marke = uniqueSuffix();
 	const nummer = String(9000000 + Math.floor(Math.random() * 999999));
 	const altesEtikett = `LMF-978${String(Date.now()).slice(-10)}-001`;
 	const kurz = `B-KE${marke}`;
-	const litteraTitel = `E2E Etikettscan ${marke}`;
+	const altsoftwareTitel = `E2E Etikettscan ${marke}`;
 	const altTitel = `E2E LMF-Etikett ${marke}`;
-	legeTitelMitExemplarAn(litteraTitel, nummer);
+	legeTitelMitExemplarAn(altsoftwareTitel, nummer);
 	legeTitelMitExemplarAn(altTitel, kurz, altesEtikett);
 
 	await uiLogin(page);
@@ -70,9 +70,9 @@ test('Medienkatalog: ein gescanntes Littera-Etikett und ein altes LMF-Etikett ze
 	// Kein Klick ins Feld: Der Scanner tippt dorthin, wo der Fokus steht.
 	await expect(feld).toBeFocused();
 
-	await scanneWieScanner(page, litteraEtikett(nummer));
-	await expect(page.getByText(`Exemplar ${nummer} gehört zu „${litteraTitel}“`)).toBeVisible();
-	await expect(page.getByRole('button', { name: litteraTitel, exact: true })).toBeVisible();
+	await scanneWieScanner(page, altsoftwareEtikett(nummer));
+	await expect(page.getByText(`Exemplar ${nummer} gehört zu „${altsoftwareTitel}“`)).toBeVisible();
+	await expect(page.getByRole('button', { name: altsoftwareTitel, exact: true })).toBeVisible();
 	await expect(page.getByText('Keine Titel gefunden')).toHaveCount(0);
 
 	// Das alte Etikett führt zum Exemplar, genannt wird die Nummer, die es jetzt trägt.

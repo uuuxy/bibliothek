@@ -17,9 +17,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/jobs"
-	"bibliothek/internal/littera"
 	"bibliothek/internal/pkg/coverablage"
 	"bibliothek/internal/pkg/lmfplan"
 	"bibliothek/internal/pkg/schulzeit"
@@ -185,10 +185,10 @@ func sicherungUndFerienInDieLage(ctx context.Context, zustandAbfragen *repositor
 			lage.RestoreProbe = &probe
 		}
 	}
-	if ergebnisJSON, err := zustandAbfragen.LadeEinstellungswert(ctx, littera.ErgebnisSchluessel); err == nil {
-		var ergebnis littera.Ergebnis
+	if ergebnisJSON, err := zustandAbfragen.LadeEinstellungswert(ctx, altsoftware.ErgebnisSchluessel); err == nil {
+		var ergebnis altsoftware.Ergebnis
 		if json.Unmarshal([]byte(ergebnisJSON), &ergebnis) == nil {
-			lage.LitteraUebernahme = &ergebnis
+			lage.AltsoftwareUebernahme = &ergebnis
 		}
 	}
 }

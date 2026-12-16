@@ -61,12 +61,12 @@ describe('Zugangsanfragen', () => {
 		expect(status.textContent).not.toContain('Alt Konto');
 	});
 
-	// Eine aus Littera übernommene Lehrkraft hat keine E-Mail, nur eine Platzhalter-Adresse
-	// (internal/littera: littera-<id>@littera.invalid). Meldet sie sich selbst an, findet die
+	// Eine aus der bisherigen Bibliothekssoftware übernommene Lehrkraft hat keine E-Mail, nur eine Platzhalter-Adresse
+	// (internal/altsoftware: altsoftware-<id>@altsoftware.invalid). Meldet sie sich selbst an, findet die
 	// Anmeldung sie nicht und legt einen zweiten Eintrag an — Ausweis und Ausleihen am ersten,
 	// Anmeldung am zweiten. Verbunden wird bewusst nicht automatisch (gleicher Name heißt nicht
 	// gleiche Person); die Freischaltung muss den Treffer aber zeigen.
-	it('zeigt beim Antrag den gleichnamigen Eintrag aus der Littera-Übernahme', () => {
+	it('zeigt beim Antrag den gleichnamigen Eintrag aus der Übernahme', () => {
 		const screen = render(Zugangsanfragen, {
 			konten: [
 				{
@@ -79,9 +79,9 @@ describe('Zugangsanfragen', () => {
 				{
 					vorname: 'erika',
 					nachname: 'Musterfrau ',
-					email: 'littera-1234@littera.invalid',
+					email: 'altsoftware-1234@altsoftware.invalid',
 					barcode_id: 'L-1234',
-					leser_id: 'leser-littera',
+					leser_id: 'leser-altsoftware',
 					aktiv: true,
 					zugang_beantragt_am: null
 				}
@@ -89,7 +89,7 @@ describe('Zugangsanfragen', () => {
 		});
 		const text = screen.getByRole('status').textContent ?? '';
 		expect(text).toContain('Ausweis L-1234');
-		expect(text).toContain('steht schon aus der Littera-Übernahme im Bestand');
+		expect(text).toContain('steht schon aus der Übernahme im Bestand');
 	});
 
 	it('zeigt keinen Treffer für eine gleichnamige Person mit eigener Adresse', () => {
@@ -117,7 +117,7 @@ describe('Zugangsanfragen', () => {
 
 	// Der Altbestand: ein Kollege, der vor der Schul-E-Mail-Pflicht von Hand eingetragen
 	// wurde. Er hat eine Leserzeile, aber KEIN Konto — in `konten` steht er also nicht, und
-	// die Warnung über die Littera-Platzhalter konnte ihn nicht sehen. Gefunden wird er
+	// die Warnung über die Platzhalter aus der bisherigen Bibliothekssoftware konnte ihn nicht sehen. Gefunden wird er
 	// über die Kandidatensuche, von der Leserzeile des Antrags aus.
 	it('zeigt den gleichnamigen Eintrag aus der Leserdatei, der noch kein Konto hat', async () => {
 		authStore.currentUser = mitRecht;
@@ -152,13 +152,13 @@ describe('Zugangsanfragen', () => {
 		);
 	});
 
-	it('nennt niemanden mit Konto „bisher ohne Zugang“ und die Littera-Lehrkraft nur einmal', async () => {
+	it('nennt niemanden mit Konto „bisher ohne Zugang“ und die Lehrkraft aus der bisherigen Bibliothekssoftware nur einmal', async () => {
 		authStore.currentUser = mitRecht;
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({
 				ok: true,
 				json: async () => [
-					{ id: 'leser-littera', vorname: 'Erika', nachname: 'Musterfrau', barcode_id: 'L-1' },
+					{ id: 'leser-altsoftware', vorname: 'Erika', nachname: 'Musterfrau', barcode_id: 'L-1' },
 					{ id: 'leser-konto', vorname: 'Erika', nachname: 'Musterfrau', barcode_id: 'A-2' }
 				]
 			})
@@ -171,20 +171,24 @@ describe('Zugangsanfragen', () => {
 			aktiv: false,
 			zugang_beantragt_am: '2026-09-16T07:00:00Z'
 		};
-		const littera = {
+		const altsoftware = {
 			vorname: 'Erika',
 			nachname: 'Musterfrau',
-			email: 'littera-1@littera.invalid',
-			leser_id: 'leser-littera',
+			email: 'altsoftware-1@altsoftware.invalid',
+			leser_id: 'leser-altsoftware',
 			aktiv: true
 		};
-		const mitKonto = { ...littera, email: 'e.musterfrau@schule.example', leser_id: 'leser-konto' };
-		const screen = render(Zugangsanfragen, { konten: [antrag, littera, mitKonto] });
+		const mitKonto = {
+			...altsoftware,
+			email: 'e.musterfrau@schule.example',
+			leser_id: 'leser-konto'
+		};
+		const screen = render(Zugangsanfragen, { konten: [antrag, altsoftware, mitKonto] });
 		await waitFor(() => expect(vi.mocked(apiFetch)).toHaveBeenCalled());
 		await new Promise((fertig) => setTimeout(fertig, 20));
 		const text = screen.getByRole('status').textContent ?? '';
 		expect(text).not.toContain('bisher ohne Zugang');
-		expect(text.split('Littera-Übernahme').length - 1).toBe(1);
+		expect(text.split('steht schon aus der Übernahme im Bestand').length - 1).toBe(1);
 	});
 
 	it('erkennt den aus der Adresse geratenen Namen ohne Umlaut', () => {
@@ -200,15 +204,13 @@ describe('Zugangsanfragen', () => {
 				{
 					vorname: 'Ruth',
 					nachname: 'Övermann',
-					email: 'littera-7@littera.invalid',
-					leser_id: 'leser-littera',
+					email: 'altsoftware-7@altsoftware.invalid',
+					leser_id: 'leser-altsoftware',
 					aktiv: true
 				}
 			]
 		});
-		expect(screen.getByRole('status').textContent).toContain(
-			'steht schon aus der Littera-Übernahme'
-		);
+		expect(screen.getByRole('status').textContent).toContain('steht schon aus der Übernahme');
 	});
 
 	it('meldet einen anders heissenden Treffer nicht', async () => {
@@ -343,9 +345,9 @@ describe('Zugangsanfrage zuordnen', () => {
 				{
 					vorname: 'Erika',
 					nachname: 'Musterfrau',
-					email: 'littera-1234@littera.invalid',
+					email: 'altsoftware-1234@altsoftware.invalid',
 					barcode_id: 'L-1234',
-					leser_id: 'leser-littera',
+					leser_id: 'leser-altsoftware',
 					aktiv: true,
 					zugang_beantragt_am: null
 				}

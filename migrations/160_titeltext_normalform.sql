@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Migration 160: Titeltexte ohne Leerraum in Folge — an jeder Tür
 -- =============================================================================
--- In Littera tragen Titel zwei bis vier Leerzeichen in Folge („La  Peste"), auch Untertitel,
+-- In der bisherigen Bibliothekssoftware tragen Titel zwei bis vier Leerzeichen in Folge („La  Peste"), auch Untertitel,
 -- Verfassernamen und Verlage, und einzelne ein geschütztes Leerzeichen (U+00A0, „Mumienherz.
 -- Die Rückkehr des Seth / 1"). Gemessen am 07.10.2026 an den Tabellen Titel, Personen und
 -- Verlag; Tabulator, Zeilenumbruch und andere
@@ -12,7 +12,7 @@
 -- Die Datenbank bringt jetzt jeden geschriebenen Titeltext selbst in eine Form, wie seit
 -- Migration 154 bei den zerlegten Umlauten: kein Leerraum am Rand, Leerraum in Folge wird ein
 -- Leerzeichen, Umlaute und Akzente zusammengesetzt (NFC). Die Titel entstehen an vielen Türen
--- (Buchformular, Bestellung per ISBN, Katalog-Import, Littera-Übernahme, Listen- und
+-- (Buchformular, Bestellung per ISBN, Katalog-Import, Übernahme aus der bisherigen Bibliothekssoftware, Listen- und
 -- CSV-Import); keine davon muss die Regel kennen. Die Signatur ist weiter nicht dabei: Sie
 -- bleibt Zeichen für Zeichen, wie sie am Buch steht.
 --

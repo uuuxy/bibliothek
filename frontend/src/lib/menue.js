@@ -191,7 +191,7 @@ export const menueGruppen = [
 					'edit_lmf_plan',
 					'import_export_books',
 					'export_books',
-					'import_littera',
+					'import_altsoftware',
 					'import_students',
 					'promote_students',
 					'manage_suppliers',

@@ -8,7 +8,7 @@
 --
 -- Jetzt gibt es EINE klassen-Tabelle als Vokabular. Durchgesetzt wird sie nicht in den
 -- (vielen) Go-Schreibpfaden, sondern an der Tabelle selbst — die Lehre aus "Zwei Türen
--- zum selben Zustand": LUSD-Import, Versetzung, Formulare, Littera-Übernahme, Seeds und
+-- zum selben Zustand": LUSD-Import, Versetzung, Formulare, Übernahme aus der bisherigen Bibliothekssoftware, Seeds und
 -- Hand-SQL schreiben alle durch dieselbe Tür.
 --   * BEFORE-Trigger kanonisieren jeden geschriebenen Wert auf die registrierte
 --     Schreibweise (Normal-Schlüssel: klein, ohne Leerzeichen, ohne führende Nullen —

@@ -10,9 +10,9 @@
 --
 -- Wie die ISBN seit Migration 133 bringt jetzt die Datenbank selbst jeden geschriebenen
 -- Titeltext in die zusammengesetzte Form (NFC). Die Titel entstehen an vielen Türen
--- (Buchformular, Bestellung per ISBN, Katalog-Import, Littera-Übernahme, Listen- und
+-- (Buchformular, Bestellung per ISBN, Katalog-Import, Übernahme aus der bisherigen Bibliothekssoftware, Listen- und
 -- CSV-Import); keine davon muss die Regel kennen. Die Signatur ist nicht dabei: Sie kommt aus
--- Littera und von Hand, nie aus der DNB, und bleibt Zeichen für Zeichen, wie sie am Buch steht.
+-- der bisherigen Bibliothekssoftware und von Hand, nie aus der DNB, und bleibt Zeichen für Zeichen, wie sie am Buch steht.
 --
 -- Der Bestand wird in derselben Migration nachgezogen. Gemessen am Testserver am 30.09.2026:
 -- 19 Titel mit zerlegten Zeichen (12 im Titel, 9 beim Autor, 2 beim Verlag; Untertitel und

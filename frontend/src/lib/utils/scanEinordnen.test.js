@@ -8,7 +8,7 @@ import { mitVereinheitlichterNummer, normalisiereScan, ordneScanEin } from './sc
 // stores/omniboxOffline.test.js scannt `B-10234`. Geprueft war genau der eine Weg, der
 // funktionierte — deshalb hier jede Form, die an der Theke wirklich ueber den Tisch geht.
 describe('Scan ohne Netz einordnen', () => {
-	// Die Barcode-Liste des Rechners, klein gehalten: zwei nackte Littera-Nummern.
+	// Die Barcode-Liste des Rechners, klein gehalten: zwei nackte Nummern aus der bisherigen Bibliothekssoftware.
 	const liste = new Set(['76887', '234567']);
 	/** @param {string} n */
 	const istBuch = (n) => liste.has(n);
@@ -34,13 +34,13 @@ describe('Scan ohne Netz einordnen', () => {
 	});
 
 	it('nimmt eine nackte Nummer, die auf der Liste steht', () => {
-		// Der Altbestand traegt seine Littera-Mediennummer nackt als Exemplar-Barcode.
+		// Der Altbestand traegt seine Mediennummer aus der bisherigen Bibliothekssoftware nackt als Exemplar-Barcode.
 		expect(ein('76887')).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
-	it('rechnet ein Littera-Etikett auf die Nummer zurueck und bucht unter DIESER', () => {
+	it('rechnet ein Etikett aus der bisherigen Bibliothekssoftware auf die Nummer zurueck und bucht unter DIESER', () => {
 		// Der Strichcode traegt die EAN-13, die Liste die Nummer darin (gemessener Fall
-		// aus litteraEtikett.faelle.json: Aufdruck 76887).
+		// aus altsoftwareEtikett.faelle.json: Aufdruck 76887).
 		expect(ein('7688700012351')).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
@@ -58,7 +58,7 @@ describe('Scan ohne Netz einordnen', () => {
 		expect(ein('X12345678901')).toEqual({ art: 'unklar', nummer: 'X12345678901' });
 	});
 
-	it('erkennt einen Ausweis aus Littera an seiner Form: B und elf Ziffern', () => {
+	it('erkennt einen Ausweis aus der bisherigen Bibliothekssoftware an seiner Form: B und elf Ziffern', () => {
 		// Die Nummer des Kartenherstellers. Kein Buchetikett hat diese Form, und die Datenbank
 		// laesst keine Nummer zu, die zugleich Buch und Ausweis ist.
 		expect(ein('B12345678901')).toEqual({ art: 'ausweis', nummer: 'B12345678901' });
@@ -154,7 +154,7 @@ describe('Handscanner mit amerikanischer Tastatur an einem deutschen Rechner', (
 // Server das auf — ohne Netz muss die Theke dasselbe können, sonst gälte ein Buch offline
 // als unklar, das online gebucht wird.
 describe('Aufdruck mit Code-39-Prüfzeichen (Etiketten von früher)', () => {
-	// „76887" ist eine nackte Littera-Mediennummer aus dem Altbestand; ihr Prüfzeichen ist
+	// „76887" ist eine nackte Mediennummer aus der bisherigen Bibliothekssoftware aus dem Altbestand; ihr Prüfzeichen ist
 	// ein Bindestrich (code39.faelle.json).
 	const listeKennt76887 = (/** @type {string} */ n) => n === '76887';
 
@@ -181,9 +181,9 @@ describe('Aufdruck mit Code-39-Prüfzeichen (Etiketten von früher)', () => {
 		expect(ordneScanEin('76887', listeKennt76887)).toEqual({ art: 'buch', nummer: '76887' });
 	});
 
-	it('greift erst NACH der Littera-Rückrechnung', () => {
-		// Ein gültiges Littera-Etikett muss über seinen eigenen Weg aufgelöst werden. Die
-		// Reihenfolge ist die Zusicherung: roh, Littera, dann erst das Prüfzeichen.
+	it('greift erst NACH der Rückrechnung aus der bisherigen Bibliothekssoftware', () => {
+		// Ein gültiges Etikett aus der bisherigen Bibliothekssoftware muss über seinen eigenen Weg aufgelöst werden. Die
+		// Reihenfolge ist die Zusicherung: roh, die bisherige Bibliothekssoftware, dann erst das Prüfzeichen.
 		expect(ordneScanEin('7688700012351', (n) => n === '76887')).toEqual({
 			art: 'buch',
 			nummer: '76887'

@@ -6,11 +6,11 @@ Gibt nie einen Namen aus: nur Nummern, Zählungen und Gruppenbezeichnungen.
   stichprobe VERZ VERLIEHEN AUS           Etikettenwerte je Stellenzahl, dazu ein verliehenes Buch
   protokoll  LOG                          Protokoll der Übernahme nach Schwere und Grund gezählt
   leerraum   VERZ                         Titel mit zwei Leerzeichen in Folge oder geschütztem Leerzeichen
-  auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in Littera
+  auflage    VERZ DBLISTE                 Titel, deren Auflage in der Datenbank anders steht als in der bisherigen Bibliothekssoftware
   leser      VERZ DBLISTE                 Leser, deren Anschrift, Telefon, E-Mail, Bemerkung oder Kürzel anders
-                                          steht als in Littera
-  titel      VERZ DBLISTE                 Titel, deren weitere Angaben anders stehen als in Littera
-  exemplar   VERZ DBLISTE                 Exemplare, deren Hinweis oder Eigentum anders steht als in Littera
+                                          steht als in der bisherigen Bibliothekssoftware
+  titel      VERZ DBLISTE                 Titel, deren weitere Angaben anders stehen als in der bisherigen Bibliothekssoftware
+  exemplar   VERZ DBLISTE                 Exemplare, deren Hinweis oder Eigentum anders steht als in der bisherigen Bibliothekssoftware
 """
 import csv
 import json
@@ -22,9 +22,9 @@ from collections import Counter
 csv.field_size_limit(10**9)
 TITEL_CSV = "/titel.csv"
 
-# Litteras Spalte Barcode ist der EAN-13 in EAN-Schrift-Setzform (docs/SCRIPTS.md, Abschnitt 1):
+# Die Spalte Barcode der bisherigen Bibliothekssoftware ist der EAN-13 in EAN-Schrift-Setzform (docs/SCRIPTS.md, Abschnitt 1):
 # „7 *qjpöpö#-yxccv*" — die Tastaturreihen stehen für die Ziffern 1…9, 0. Hier unabhängig von
-# littera.etikettZiffern gelesen: Die Probe soll prüfen, ob der Wert vom Etikett an der Theke
+# altsoftware.etikettZiffern gelesen: Die Probe soll prüfen, ob der Wert vom Etikett an der Theke
 # ein Buch findet, nicht ob der Code mit sich selbst übereinstimmt.
 ZIFFER = {z: (i + 1) % 10 for reihe in ("qwertzuiop", "asdfghjklö", "yxcvbnm,.-") for i, z in enumerate(reihe)}
 SETZFORM = re.compile(r"^(\d) \*(.{6})#(.{4})(.)(.)\*$")
@@ -100,7 +100,7 @@ def leerraum(verz):
 
 
 def auflage(verz, db_liste):
-    """Vergleicht je Titel der Datenbank die Auflage mit Litteras Spalte, hier unabhängig vom Code
+    """Vergleicht je Titel der Datenbank die Auflage mit der Spalte der bisherigen Bibliothekssoftware, hier unabhängig vom Code
     der Übernahme gelesen: ein Leerzeichen zwischen den Wörtern, höchstens 50 Zeichen. Gibt aus:
     Abweichungen, verglichene Titel, Titel mit Auflage im Paket."""
     with open(verz + TITEL_CSV, encoding="utf-8", newline="") as f:
@@ -135,7 +135,7 @@ def kuerzel_aus(zeile):
 
 
 def leser(verz, db_liste):
-    """Vergleicht je Leser der Datenbank, was Littera über ihn führt; zugeordnet wird über die
+    """Vergleicht je Leser der Datenbank, was die bisherige Bibliothekssoftware über ihn führt; zugeordnet wird über die
     Buchungsnummer (Schüler) oder die Karte (Kollegium). Das Kollegium führt keine Anschrift. Gibt aus: Abweichungen, verglichene Leser, mit Straße, mit Telefon, mit E-Mail, mit
     Bemerkung, mit Kürzel."""
     quelle = {}
@@ -171,10 +171,10 @@ def leser(verz, db_liste):
 
 
 TITELANGABEN = {
-    "Annotation": "littera_annotation", "Umfang": "littera_umfang", "Beigaben": "littera_beigaben",
-    "Illustrationsangaben": "littera_illustrationen", "Altersbeschraenkung": "littera_altersfreigabe",
-    "Reihenvermerk": "littera_reihenvermerk", "Ort": "littera_erscheinungsort", "Fussnote": "littera_fussnote",
-    "Bemerkung": "littera_bemerkung", "Rueckgabehinweis": "littera_hinweis", "DontWopac": "littera_nicht_im_webkatalog",
+    "Annotation": "altsoftware_annotation", "Umfang": "altsoftware_umfang", "Beigaben": "altsoftware_beigaben",
+    "Illustrationsangaben": "altsoftware_illustrationen", "Altersbeschraenkung": "altsoftware_altersfreigabe",
+    "Reihenvermerk": "altsoftware_reihenvermerk", "Ort": "altsoftware_erscheinungsort", "Fussnote": "altsoftware_fussnote",
+    "Bemerkung": "altsoftware_bemerkung", "Rueckgabehinweis": "altsoftware_hinweis", "DontWopac": "altsoftware_nicht_im_webkatalog",
 }
 
 
@@ -193,7 +193,7 @@ def titel(verz, db_liste):
         for z in csv.DictReader(f):
             werte = {ziel: (z.get(spalte) or "") for spalte, ziel in TITELANGABEN.items()}
             for spalte, tabelle in nachschlagen.items():
-                werte["littera_" + spalte.lower()] = tabelle.get((z.get(spalte) or "").strip(), "")
+                werte["altsoftware_" + spalte.lower()] = tabelle.get((z.get(spalte) or "").strip(), "")
             werte = {k: saeubere(v.replace("¬", "")) for k, v in werte.items()}
             soll[z["Buchungsnummer"].strip()] = {k: v for k, v in werte.items() if v and v != "0"}
     isbn = {}
@@ -205,13 +205,13 @@ def titel(verz, db_liste):
         if not zeile.strip():
             continue
         eigen, verglichen = json.loads(zeile), verglichen + 1
-        ist = {k: saeubere(v) for k, v in eigen.items() if k.startswith("littera_") and k != "littera_id"}
+        ist = {k: saeubere(v) for k, v in eigen.items() if k.startswith("altsoftware_") and k != "altsoftware_id"}
         # Eine ISBN, die doppelt ist oder falsch, steht hier statt am Titel.
-        ohne_platz = ist.pop("littera_isbn", "")
-        abweichend += ist != soll.get(eigen["littera_id"], {}) or (
-            ohne_platz != ("" if eigen["isbn"] else saeubere(isbn.get(eigen["littera_id"]))))
+        ohne_platz = ist.pop("altsoftware_isbn", "")
+        abweichend += ist != soll.get(eigen["altsoftware_id"], {}) or (
+            ohne_platz != ("" if eigen["isbn"] else saeubere(isbn.get(eigen["altsoftware_id"]))))
         mit += bool(ist)
-        reihe += "littera_reihe" in ist
+        reihe += "altsoftware_reihe" in ist
     print(abweichend, verglichen, mit, reihe)
 
 
@@ -222,9 +222,9 @@ def hinweis_aus(zeile, titelhinweis):
 
 
 def exemplar(verz, db_liste):
-    """Vergleicht je Exemplar der Datenbank den Hinweis mit Litteras Spalten und, wo Littera keinen
+    """Vergleicht je Exemplar der Datenbank den Hinweis mit den Spalten der bisherigen Bibliothekssoftware und, wo die bisherige Bibliothekssoftware keinen
     Eigentumsvermerk führt, das Eigentum mit der Erwerbungsart. Vor dem Hinweis kann in der Notiz der
-    Grund einer Sperre stehen („In Littera: …; …“), der Lieferant steht mit Namen. Gibt aus: Abweichungen, verglichene Exemplare,
+    Grund einer Sperre stehen („In der bisherigen Bibliothekssoftware: …; …“), der Lieferant steht mit Namen. Gibt aus: Abweichungen, verglichene Exemplare,
     Exemplare mit Hinweis, Exemplare, die die Erwerbungsart zur Spende macht."""
     angaben = json.load(open(verz + "/paket.json", encoding="utf-8"))
     spenden = set(angaben.get("spenden") or [])
@@ -245,7 +245,7 @@ def exemplar(verz, db_liste):
         quelle = soll[e["id"]]
         hinweis = hinweis_aus(quelle, titelhinweise.get(quelle["Titel"].strip(), ""))
         notiz = e["notiz"]
-        if notiz.startswith("In Littera"):
+        if notiz.startswith("In der bisherigen Bibliothekssoftware"):
             notiz = notiz.partition("; ")[2]
         spende = (quelle.get("Erwerbungsart") or "").strip() in spenden
         ohne_vermerk = not (quelle.get("Eigentumsvermerk") or "").strip()

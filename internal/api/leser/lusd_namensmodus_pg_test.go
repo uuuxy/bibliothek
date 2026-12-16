@@ -68,14 +68,14 @@ func TestNamensmodus_HandanlageWirdZugeordnetNichtDupliziert(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
 	s := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-	litteraID := "littera:77"
+	altsoftwareID := "altsoftware:77"
 
 	handID := legeNmSchuelerAn(t, ctx, pool, nmSchueler{vorname: "Mia", nachname: "Hand", klasse: "5a", barcode: "NM-1", geb: testdaten.Datum(2013, 5, 4)})
-	littID := legeNmSchuelerAn(t, ctx, pool, nmSchueler{vorname: "Leo", nachname: "Littera", klasse: "6b", barcode: "NM-2", geb: testdaten.Datum(2012, 1, 2), lusdID: &litteraID})
+	littID := legeNmSchuelerAn(t, ctx, pool, nmSchueler{vorname: "Leo", nachname: "Altsoftware", klasse: "6b", barcode: "NM-2", geb: testdaten.Datum(2012, 1, 2), lusdID: &altsoftwareID})
 
 	datei := nmDatei(
 		nmZeile(2, "mia", "HAND", "06A", testdaten.Datum(2013, 5, 4)), // Schreibweise + führende Null: trotzdem dieselbe Person
-		nmZeile(3, "Leo", "Littera", "7b", testdaten.Datum(2012, 1, 2)),
+		nmZeile(3, "Leo", "Altsoftware", "7b", testdaten.Datum(2012, 1, 2)),
 		nmZeile(4, "Neu", "Kind", "5c", testdaten.Datum(2014, 9, 9)),
 	)
 	prev, err := s.berechneLUSD(ctx, datei, false, false)
@@ -91,7 +91,7 @@ func TestNamensmodus_HandanlageWirdZugeordnetNichtDupliziert(t *testing.T) {
 	}
 
 	// lower(): Der Import übernimmt die Schreibweise des Exports ("HAND") — LUSD ist die Quelle.
-	if n := zaehle(t, pool, "lower(nachname) IN ('hand','littera','kind')"); n != 3 {
+	if n := zaehle(t, pool, "lower(nachname) IN ('hand','altsoftware','kind')"); n != 3 {
 		t.Fatalf("zaehle(…) = %d, erwartet 3 Zeilen (2 zugeordnet + 1 neu) — Duplikate", n)
 	}
 	for id, klasse := range map[string]string{handID: "06A", littID: "7b"} {
@@ -208,7 +208,7 @@ func TestNamensmodus_RueckkehrerWirdReaktiviert(t *testing.T) {
 }
 
 // Mehrdeutig: zwei aktive Zeilen mit demselben Schlüssel (case-sensitiver Unique-Index
-// lässt "Anna Müller"/"anna müller" zu, sofern eine eine Littera-Marke trägt). Die CSV-
+// lässt "Anna Müller"/"anna müller" zu, sofern eine eine Marke aus der bisherigen Bibliothekssoftware trägt). Die CSV-
 // Zeile wird nicht zugeordnet und nicht neu angelegt; beide bleiben unverändert und
 // werden gemeldet.
 func TestNamensmodus_MehrdeutigWirdNichtAngefasst(t *testing.T) {
@@ -216,7 +216,7 @@ func TestNamensmodus_MehrdeutigWirdNichtAngefasst(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
 	s := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-	marke := "littera:5"
+	marke := "altsoftware:5"
 
 	legeNmSchuelerAn(t, ctx, pool, nmSchueler{vorname: "Anna", nachname: "Müller", klasse: "7a", barcode: "NM-7", geb: testdaten.Datum(2012, 7, 7)})
 	legeNmSchuelerAn(t, ctx, pool, nmSchueler{vorname: "anna", nachname: "müller", klasse: "7b", barcode: "NM-8", geb: testdaten.Datum(2012, 7, 7), lusdID: &marke})

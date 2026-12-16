@@ -17,7 +17,7 @@ import (
 // der Bestellung, sonst der Titel. Das Zugangsbuch nimmt davon nur die belegten Teile.
 //
 // Die Fälle sind die, in denen die alten Regeln danebenlagen: ein Lernmittel-Titel, den der
-// Schulträger bezahlt hat, und ein Büchereibuch, das Littera dem Land zuschreibt.
+// Schulträger bezahlt hat, und ein Büchereibuch, das die bisherige Bibliothekssoftware dem Land zuschreibt.
 
 func TestAbgangsbuch_TopfFolgtDemEigentum(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -38,7 +38,7 @@ func TestAbgangsbuch_TopfFolgtDemEigentum(t *testing.T) {
 		if _, err := pool.Exec(ctx, `
 			INSERT INTO buecher_exemplare (titel_id, barcode_id, bestellung_id, eigentum, eigentum_quelle,
 			                               ist_ausleihbar, ist_ausgesondert, aussonderung_grund)
-			VALUES ($1, $2, $3, NULLIF($4, ''), CASE WHEN $4 = '' THEN NULL ELSE 'littera' END,
+			VALUES ($1, $2, $3, NULLIF($4, ''), CASE WHEN $4 = '' THEN NULL ELSE 'altsoftware' END,
 			        false, true, 'VERLUST')`,
 			titelID, barcode, bestellung, eigentum); err != nil {
 			t.Fatalf("Abgang %s: %v", barcode, err)
@@ -53,7 +53,7 @@ func TestAbgangsbuch_TopfFolgtDemEigentum(t *testing.T) {
 	abgang(lernmittel, "EIG-LMF-ALT", nil, "")                    // Faustregel: Land
 	abgang(lektuere, "EIG-ROMAN-ALT", nil, "")                    // Faustregel: Schulträger
 	abgang(lektuere, "EIG-SPENDE", &spende, "")                   // Topf der Bestellung: Spende
-	abgang(lektuere, "EIG-FOERDERVEREIN", nil, mitteltopf.Spende) // Littera: Förderverein
+	abgang(lektuere, "EIG-FOERDERVEREIN", nil, mitteltopf.Spende) // die bisherige Bibliothekssoftware: Förderverein
 
 	buch, err := repository.LadeAbgangsbuch(ctx, pool,
 		time.Date(2026, time.March, 16, 0, 0, 0, 0, loc), time.Date(2026, time.September, 15, 0, 0, 0, 0, loc))
@@ -99,12 +99,12 @@ func TestZugangsbuch_EigentumAmExemplarIstEinBeleg(t *testing.T) {
 		t.Helper()
 		if _, err := pool.Exec(ctx, `
 			INSERT INTO buecher_exemplare (titel_id, barcode_id, erworben_am, bestellung_id, eigentum, eigentum_quelle)
-			VALUES ($1, $2, '2026-05-04', $3, NULLIF($4, ''), CASE WHEN $4 = '' THEN NULL ELSE 'littera' END)`,
+			VALUES ($1, $2, '2026-05-04', $3, NULLIF($4, ''), CASE WHEN $4 = '' THEN NULL ELSE 'altsoftware' END)`,
 			titelID, barcode, bestellung, eigentum); err != nil {
 			t.Fatalf("Zugang %s: %v", barcode, err)
 		}
 	}
-	zugang("ZEIG-LITTERA", nil, mitteltopf.Land)             // bis 29.09.: ohne Zuordnung
+	zugang("ZEIG-ALTSOFTWARE", nil, mitteltopf.Land)         // bis 29.09.: ohne Zuordnung
 	zugang("ZEIG-UMGESETZT", &land, mitteltopf.Schultraeger) // bis 29.09.: Land
 	zugang("ZEIG-BESTELLT", &land, "")                       // Topf der Bestellung
 	zugang("ZEIG-OHNE", nil, "")                             // nicht geraten
@@ -116,11 +116,11 @@ func TestZugangsbuch_EigentumAmExemplarIstEinBeleg(t *testing.T) {
 		t.Fatalf("Zugangsbuch laden: %v", err)
 	}
 	erwartet := map[string]string{
-		"ZEIG-LITTERA":   mitteltopf.Land,
-		"ZEIG-UMGESETZT": mitteltopf.Schultraeger,
-		"ZEIG-BESTELLT":  mitteltopf.Land,
-		"ZEIG-OHNE":      "",
-		"ZEIG-SPENDE":    mitteltopf.Spende,
+		"ZEIG-ALTSOFTWARE": mitteltopf.Land,
+		"ZEIG-UMGESETZT":   mitteltopf.Schultraeger,
+		"ZEIG-BESTELLT":    mitteltopf.Land,
+		"ZEIG-OHNE":        "",
+		"ZEIG-SPENDE":      mitteltopf.Spende,
 	}
 	if len(buch.Zeilen) != len(erwartet) {
 		t.Fatalf("Zeilen: %+v — erwartet %d", buch.Zeilen, len(erwartet))

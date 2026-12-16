@@ -781,7 +781,7 @@ func TestZusammenfuehren_DritterBleibtUnberuehrt(t *testing.T) {
 	}
 }
 
-// Ein Platzhalter-Konto aus Littera weicht nur dem echten Konto des anderen Datensatzes. Das echte
+// Ein Platzhalter-Konto aus der bisherigen Bibliothekssoftware weicht nur dem echten Konto des anderen Datensatzes. Das echte
 // Konto eines Dritten ändert nichts: Der Platzhalter wandert mit, und zwei Platzhalter gegeneinander
 // brechen ab.
 func TestZusammenfuehren_PlatzhalterWeichtNurDemKontoDesPaares(t *testing.T) {
@@ -936,7 +936,7 @@ func TestZusammenfuehren_KontoBekommtDenNamen(t *testing.T) {
 	}
 }
 
-// Eine LUSD-ID geht vor Litteras Herkunftsmarke, gleich auf welcher Seite sie steht und wer führt: Die
+// Eine LUSD-ID geht vor der Herkunftsmarke der bisherigen Bibliothekssoftware, gleich auf welcher Seite sie steht und wer führt: Die
 // Quelle fällt weg, und an der Marke erkennt der nächste LUSD-Import niemanden.
 func TestZusammenfuehren_LUSDIDGehtVorDerHerkunftsmarke(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -947,11 +947,11 @@ func TestZusammenfuehren_LUSDIDGehtVorDerHerkunftsmarke(t *testing.T) {
 		quelleFuehrt bool
 		want         string
 	}{
-		{"Marke führt, ID an der Quelle", text("littera:4711"), text("987654"), false, "987654"},
-		{"Marke führt, ID am Ziel", text("987654"), text("littera:4711"), true, "987654"},
-		{"ID führt, Marke an der Quelle", text("987654"), text("littera:4711"), false, "987654"},
-		{"zwei Marken", text("littera:1"), text("littera:2"), true, "littera:2"},
-		{"Marke und nichts", nil, text("littera:2"), false, "littera:2"},
+		{"Marke führt, ID an der Quelle", text("altsoftware:4711"), text("987654"), false, "987654"},
+		{"Marke führt, ID am Ziel", text("987654"), text("altsoftware:4711"), true, "987654"},
+		{"ID führt, Marke an der Quelle", text("987654"), text("altsoftware:4711"), false, "987654"},
+		{"zwei Marken", text("altsoftware:1"), text("altsoftware:2"), true, "altsoftware:2"},
+		{"Marke und nichts", nil, text("altsoftware:2"), false, "altsoftware:2"},
 		{"zwei IDs", text("111"), text("222"), true, "222"},
 	} {
 		t.Run(f.name, func(t *testing.T) {
@@ -985,13 +985,13 @@ func TestZusammenfuehren_LUSDIDGehtVorDerHerkunftsmarke(t *testing.T) {
 	}
 }
 
-// Litteras Herkunftsmarke steht in der Spalte lusd_id, ist aber keine LUSD-ID: Keine Abfrage, die den Leser
+// Die Herkunftsmarke der bisherigen Bibliothekssoftware steht in der Spalte lusd_id, ist aber keine LUSD-ID: Keine Abfrage, die den Leser
 // zeigt, gibt sie als solche aus.
 func TestHerkunftsmarkeIstKeineLUSDID(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
 	for _, f := range []struct{ ausweis, lusdID, want string }{
-		{"HM-1", "littera:4711", "-"}, {"HM-2", "987654", "987654"}, {"HM-3", "", "-"},
+		{"HM-1", "altsoftware:4711", "-"}, {"HM-2", "987654", "987654"}, {"HM-3", "", "-"},
 	} {
 		var id string
 		if err := pool.QueryRow(ctx, `INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, lusd_id)

@@ -14,7 +14,7 @@ import (
 func TestAendere_EmailBisherSchuetztEineInzwischenGeaenderteAdresse(t *testing.T) {
 	pool := pgTestPool(t)
 	ctx := context.Background()
-	id := testdaten.LegeKontoAn(t, pool, "Bisher", "Probe", "littera-9101@littera.invalid", "kollegium", true)
+	id := testdaten.LegeKontoAn(t, pool, "Bisher", "Probe", "altsoftware-9101@altsoftware.invalid", "kollegium", true)
 	t.Cleanup(func() {
 		if _, err := pool.Exec(context.Background(), `DELETE FROM benutzer WHERE id = $1`, id); err != nil {
 			t.Logf("Aufräumen: %v", err)
@@ -27,7 +27,7 @@ func TestAendere_EmailBisherSchuetztEineInzwischenGeaenderteAdresse(t *testing.T
 	if _, err := repo.Aendere(ctx, KontoAenderung{ID: id, Email: &hand}); err != nil {
 		t.Fatal(err)
 	}
-	abgleich, platzhalter := "bisher@schule.example", "littera-9101@littera.invalid"
+	abgleich, platzhalter := "bisher@schule.example", "altsoftware-9101@altsoftware.invalid"
 	_, err := repo.Aendere(ctx, KontoAenderung{ID: id, Email: &abgleich, EmailBisher: &platzhalter})
 	if !errors.Is(err, ErrKontoNichtGefunden) {
 		t.Errorf("Aendere mit veraltetem EmailBisher: Fehler %v, erwartet ErrKontoNichtGefunden", err)

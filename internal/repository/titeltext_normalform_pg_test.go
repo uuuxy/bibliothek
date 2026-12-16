@@ -15,7 +15,7 @@ import (
 // unsichtbar, und ein Editor könnte sie beim Speichern still umsetzen.
 var (
 	trema      = string(rune(0x0308)) // „a" + trema ist ein zerlegtes „ä", so liefert es die DNB
-	geschuetzt = string(rune(0x00A0)) // geschütztes Leerzeichen, in Littera hinter „/" und „:"
+	geschuetzt = string(rune(0x00A0)) // geschütztes Leerzeichen, in der bisherigen Bibliothekssoftware hinter „/" und „:"
 	tabulator  = string(rune(0x0009))
 	umbruch    = string(rune(0x000A))
 	nullbreite = string(rune(0x200B)) // kein Leerraum nach Unicode: bleibt stehen
@@ -138,7 +138,7 @@ func TestTiteltextNormalform_GoUndSQLSindZwillinge(t *testing.T) {
 	ctx := context.Background()
 
 	faelle := []struct{ roh, form string }{
-		// Formen aus Littera.
+		// Formen aus der bisherigen Bibliothekssoftware.
 		{"La  Peste", "La Peste"},
 		{"A    Schulatlas/grün", "A Schulatlas/grün"},
 		{"Mumienherz. Die Rückkehr des Seth /" + geschuetzt + "1", "Mumienherz. Die Rückkehr des Seth / 1"},

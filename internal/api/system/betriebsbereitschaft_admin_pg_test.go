@@ -11,7 +11,7 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Ein Admin-Konto aus Littera ohne E-Mail trägt eine Adresse, die es nicht gibt. Ist es das einzige, erreicht
+// Ein Admin-Konto aus der bisherigen Bibliothekssoftware ohne E-Mail trägt eine Adresse, die es nicht gibt. Ist es das einzige, erreicht
 // der Alarm niemanden, und die Seite sagt es.
 func TestBetriebsbereitschaft_AdminOhneAdresse(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -35,7 +35,7 @@ func TestBetriebsbereitschaft_AdminOhneAdresse(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := befund(`INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, anmeldeverfahren, ldap_kennung)
-		VALUES ('Lea', 'Littera', 'littera-42@littera.invalid', 'admin', true, 'ldap', 'LIT')`)
+		VALUES ('Lea', 'Altsoftware', 'altsoftware-42@altsoftware.invalid', 'admin', true, 'ldap', 'LIT')`)
 	if b.Stufe != bereitschaft.StufeWarnung || !strings.Contains(b.Befund, "Kein Admin-Konto hat eine Adresse") {
 		t.Errorf("ein Admin mit Ersatzadresse: %+v, erwartet eine Warnung", b)
 	}

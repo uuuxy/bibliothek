@@ -68,9 +68,9 @@ func pruefeKarte(t *testing.T, karten map[string]map[string]any, barcode, eigent
 	if k == nil {
 		t.Fatalf("%s fehlt in der Exemplarliste", barcode)
 	}
-	if k["eigentum"] != eigentum || k["eigentum_herkunft"] != herkunft || k["littera_eigentumsvermerk"] != vermerk {
+	if k["eigentum"] != eigentum || k["eigentum_herkunft"] != herkunft || k["altsoftware_eigentumsvermerk"] != vermerk {
 		t.Errorf("%s: eigentum %v, herkunft %v, vermerk %v — erwartet %q, %q, %q", barcode,
-			k["eigentum"], k["eigentum_herkunft"], k["littera_eigentumsvermerk"], eigentum, herkunft, vermerk)
+			k["eigentum"], k["eigentum_herkunft"], k["altsoftware_eigentumsvermerk"], eigentum, herkunft, vermerk)
 	}
 }
 
@@ -82,16 +82,16 @@ func TestExemplarEigentum_AnzeigenUndAendern(t *testing.T) {
 
 	lektuere := testdaten.LegeTitelMitSignaturAn(t, pool, "Nathan der Weise", "Ga Les")
 	einfach := testdaten.LegeExemplarAn(t, pool, lektuere, "EE-VORGABE", true, "")
-	ausLittera := testdaten.LegeExemplarAn(t, pool, lektuere, "EE-LITTERA", true, "")
+	ausAltsoftware := testdaten.LegeExemplarAn(t, pool, lektuere, "EE-ALTSOFTWARE", true, "")
 	if _, err := pool.Exec(ctx, `
-		UPDATE buecher_exemplare SET eigentum = 'land', eigentum_quelle = 'littera',
-		       erweiterte_eigenschaften = '{"littera_eigentumsvermerk": "Land Hessen"}'
-		WHERE id = $1`, ausLittera); err != nil {
-		t.Fatalf("Littera-Stand: %v", err)
+		UPDATE buecher_exemplare SET eigentum = 'land', eigentum_quelle = 'altsoftware',
+		       erweiterte_eigenschaften = '{"altsoftware_eigentumsvermerk": "Land Hessen"}'
+		WHERE id = $1`, ausAltsoftware); err != nil {
+		t.Fatalf("Stand aus der bisherigen Bibliothekssoftware: %v", err)
 	}
 	foerderverein := testdaten.LegeExemplarAn(t, pool, lektuere, "EE-FOERDERVEREIN", true, "")
 	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare
-		SET erweiterte_eigenschaften = '{"littera_eigentumsvermerk": "Förderverein"}' WHERE id = $1`, foerderverein); err != nil {
+		SET erweiterte_eigenschaften = '{"altsoftware_eigentumsvermerk": "Förderverein"}' WHERE id = $1`, foerderverein); err != nil {
 		t.Fatalf("Vermerk ohne Zuordnung: %v", err)
 	}
 	bestellt := testdaten.LegeExemplarAn(t, pool, lektuere, "EE-BESTELLT", true, "")
@@ -103,22 +103,22 @@ func TestExemplarEigentum_AnzeigenUndAendern(t *testing.T) {
 	// 1. Anzeigen: Eigentum und Herkunft nach der einen Regel.
 	karten := exemplarKarten(t, srv, pool, lektuere)
 	pruefeKarte(t, karten, "EE-VORGABE", mitteltopf.Schultraeger, "vorgabe", "")
-	pruefeKarte(t, karten, "EE-LITTERA", mitteltopf.Land, "littera", "Land Hessen")
+	pruefeKarte(t, karten, "EE-ALTSOFTWARE", mitteltopf.Land, "altsoftware", "Land Hessen")
 	pruefeKarte(t, karten, "EE-FOERDERVEREIN", mitteltopf.Schultraeger, "vorgabe", "Förderverein")
 	pruefeKarte(t, karten, "EE-BESTELLT", mitteltopf.Land, "bestellung", "")
 
-	// 2. Ändern: zwei markiert, beide werden „von Hand" — auch das aus Littera, das schon Land war.
+	// 2. Ändern: zwei markiert, beide werden „von Hand" — auch das aus der bisherigen Bibliothekssoftware, das schon Land war.
 	protokoll := func() int {
 		return pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_log WHERE tabelle = 'buecher_exemplare'
 			AND kontext = 'Eigentum von Hand geändert'`)
 	}
-	rec := eigentumSetzen(t, srv, pool, []string{einfach, ausLittera}, mitteltopf.Land, " Klassensatz aus LMF-Mitteln ")
+	rec := eigentumSetzen(t, srv, pool, []string{einfach, ausAltsoftware}, mitteltopf.Land, " Klassensatz aus LMF-Mitteln ")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"geaendert":2`) {
 		t.Fatalf("Ändern: Status %d: %s — erwartet 200 und 2 geändert", rec.Code, rec.Body.String())
 	}
 	karten = exemplarKarten(t, srv, pool, lektuere)
 	pruefeKarte(t, karten, "EE-VORGABE", mitteltopf.Land, "hand", "")
-	pruefeKarte(t, karten, "EE-LITTERA", mitteltopf.Land, "hand", "Land Hessen")
+	pruefeKarte(t, karten, "EE-ALTSOFTWARE", mitteltopf.Land, "hand", "Land Hessen")
 	if n := protokoll(); n != 2 {
 		t.Errorf("Protokoll: %d Einträge, erwartet 2", n)
 	}

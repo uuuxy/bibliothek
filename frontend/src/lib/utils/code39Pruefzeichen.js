@@ -7,7 +7,7 @@
  * älteren Karten sind im Umlauf und sollen weiter funktionieren.
  *
  * Beide Seiten lesen dieselben Prüffälle (code39.faelle.json) — rechnen sie verschieden,
- * wird der Go- oder der Vitest rot. Dasselbe Muster wie bei litteraEtikett.
+ * wird der Go- oder der Vitest rot. Dasselbe Muster wie bei altsoftwareEtikett.
  */
 
 /** Die Wertetabelle von Code 39: Index = Wert des Zeichens. '*' ist nur Start/Stopp. */

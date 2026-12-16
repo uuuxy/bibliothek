@@ -28,7 +28,7 @@ type VorschauSchueler struct {
 
 // VorschauAdoption beschreibt eine geplante Adoption: Eine Zeile der Datei, deren LUSD-ID im
 // Bestand fehlt, trifft über Name und Geburtsdatum auf einen vorhandenen Schüler ohne
-// LUSD-ID (von Hand angelegt oder aus Littera übernommen). Statt ihn ein zweites Mal
+// LUSD-ID (von Hand angelegt oder aus der bisherigen Bibliothekssoftware übernommen). Statt ihn ein zweites Mal
 // anzulegen, wird die LUSD-ID nachgetragen. SchuelerID ist der vorhandene Datensatz, LusdID
 // die Kennung, die er bekommt.
 type VorschauAdoption struct {

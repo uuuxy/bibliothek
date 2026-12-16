@@ -13,7 +13,7 @@ import { authStore } from '../../stores/authStore.svelte.js';
 
 // Gefahrenzone und Lösch-Dialog der Akte sagen beim Kollegium, dass mit dem Eintrag der Zugang
 // zu „Mein Portal" erlischt. Praktikum und Fachbereich haben nie einen (Migration 153), eine aus
-// Littera übernommene Lehrkraft nur ein Konto mit Ersatzadresse, eine Lehrkraft keinen mehr, wenn
+// der bisherigen Bibliothekssoftware übernommene Lehrkraft nur ein Konto mit Ersatzadresse, eine Lehrkraft keinen mehr, wenn
 // die Benutzerverwaltung ihr Konto gelöscht hat. Bei ihnen wäre der Satz falsch. Ob es einen
 // gibt, sagt die Akte in `hat_zugang` (internal/api/leser/leserakte.go), nicht die Adresse am Konto.
 
@@ -31,11 +31,11 @@ const praktikum = {
 	email: '',
 	hat_zugang: false
 };
-const ausLittera = {
+const ausAltsoftware = {
 	vorname: 'Lutz',
-	nachname: 'Littera',
+	nachname: 'Altsoftware',
 	art: 'lehrkraft',
-	email: 'littera-4711@littera.invalid',
+	email: 'altsoftware-4711@altsoftware.invalid',
 	hat_zugang: false
 };
 const schueler = {
@@ -143,9 +143,9 @@ describe('Löschen in der Akte: vom Zugang nur, wenn es einen gibt', () => {
 	});
 
 	// Mit der Ersatzadresse meldet sich niemand an; die Akte zeigt die Adresse trotzdem.
-	it('aus Littera übernommen: kein Wort vom Zugang, obwohl ein Konto da ist', () => {
-		expect(zone(ausLittera)).not.toMatch(/Zugang/);
-		expect(dialog(ausLittera)).not.toMatch(/Zugang/);
+	it('aus der bisherigen Bibliothekssoftware übernommen: kein Wort vom Zugang, obwohl ein Konto da ist', () => {
+		expect(zone(ausAltsoftware)).not.toMatch(/Zugang/);
+		expect(dialog(ausAltsoftware)).not.toMatch(/Zugang/);
 	});
 });
 
@@ -182,7 +182,7 @@ describe('Löschen in der Akte: einen Zugang löscht nur, wer Konten verwaltet',
 
 	it.each([
 		['Praktikum', praktikum],
-		['aus Littera übernommen', ausLittera],
+		['aus der bisherigen Bibliothekssoftware übernommen', ausAltsoftware],
 		['Schüler', schueler]
 	])('%s: ohne Zugang genügt das Recht zum Löschen', (_wer, profile) => {
 		authStore.currentUser = mitarbeiter;

@@ -112,7 +112,7 @@ func TestBestandskorrektur_NimmtDieZuletztAngelegten(t *testing.T) {
 			}
 		}
 	})
-	// Nummern nach Littera-Art, die in der Ordnung hinter „B-…“ stünden: Es zählt der Tag, nicht die Nummer.
+	// Nummern nach Art aus der bisherigen Bibliothekssoftware, die in der Ordnung hinter „B-…“ stünden: Es zählt der Tag, nicht die Nummer.
 	if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, erstellt_am)
 		SELECT $1, $2 || '-' || n, now() - interval '1 year' FROM generate_series(1, 3) n`, titelID, marke); err != nil {
 		t.Fatalf("Exemplare im Regal anlegen: %v", err)

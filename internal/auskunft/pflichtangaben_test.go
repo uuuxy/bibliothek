@@ -21,7 +21,7 @@ func TestDSGVOVerarbeitungsangaben_KarenzAusEinstellung(t *testing.T) {
 }
 
 // Die Herkunft nennt jeden Weg, auf dem Stammdaten in die Leserdatei kommen, auch die
-// Übernahme aus dem bisherigen Bibliotheksprogramm (internal/littera/schreiber_personen.go
+// Übernahme aus dem bisherigen Bibliotheksprogramm (internal/altsoftware/schreiber_personen.go
 // legt Schüler und Lehrkräfte an).
 func TestDSGVOHerkunft_NenntDieUebernahme(t *testing.T) {
 	for art, va := range map[string]Verarbeitungsangaben{

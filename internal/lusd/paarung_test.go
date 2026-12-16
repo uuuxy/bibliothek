@@ -140,7 +140,7 @@ func TestFindeUmbenennungen_KonkurrenzUndModus(t *testing.T) {
 	}
 }
 
-// Eine Littera-Übernahme, die noch kein Export bestätigt hat, führt die LUSD mit einem Vornamen
+// Eine Übernahme aus der bisherigen Bibliothekssoftware, die noch kein Export bestätigt hat, führt die LUSD mit einem Vornamen
 // weniger: Die Zeile wird Neuzugang, der Datensatz bleibt stehen, und beide stehen als Paar zur
 // Entscheidung, nie vorangekreuzt. Fehlt auf einer Seite das Datum, nennt der Grund keine
 // Datumskorrektur. Bestätigt verlässt der Datensatz die Liste, in der er stand.

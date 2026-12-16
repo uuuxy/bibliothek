@@ -1,13 +1,13 @@
-// Package lmf kennt die Schreibweisen, an denen Littera ein Lernmittel erkennen lässt, und
+// Package lmf kennt die Schreibweisen, an denen die bisherige Bibliothekssoftware ein Lernmittel erkennen lässt, und
 // leitet aus Signatur, Titel, Schlagwörtern und Zielgruppe Fach und Jahrgang ab. Lernmittel
 // sind die Schulbücher, die die Schule dem Schüler für ein Schuljahr leiht
 // (Lernmittelfreiheit, „LMF").
 //
 // Ob ein Titel ein Lernmittel ist, sagt das Feld buecher_titel.ist_lernmittel, und die Regeln
-// lesen nur dieses Feld. Mit dem Text befasst sich das Paket für den Weg aus Littera:
+// lesen nur dieses Feld. Mit dem Text befasst sich das Paket für den Weg aus der bisherigen Bibliothekssoftware:
 //
 //   - Zerlege liest aus „LMF Bio 7" Fach und Jahrgang. Die Signatur eines Schulbuchs war in
-//     Littera keine Regaladresse, sondern eine Einordnung von Hand, und die übernimmt der
+//     der bisherigen Bibliothekssoftware keine Regaladresse, sondern eine Einordnung von Hand, und die übernimmt der
 //     Import, statt am Titel zu raten.
 //   - FachAusText, FachAusSchlagworten und JahrgangAusZielgruppen schätzen, wo keine solche
 //     Signatur steht. Sie stehen an einer Stelle, damit jeder Weg des Imports dasselbe Fach
@@ -26,8 +26,8 @@ import (
 var kennung = regexp.MustCompile(`(?i)^lmf[ -]`)
 
 // vermerkMuster trifft „LMF" als eigenes Wort zwischen Leerzeichen oder Schrägstrichen:
-// „LMF", „LMF/Bibliothek", „Buch LMF Ma 6". So schreibt die Schule den Vermerk in Litteras
-// Standortangaben; „Filmfest" und „Elmf" treffen nicht.
+// „LMF", „LMF/Bibliothek", „Buch LMF Ma 6". So schreibt die Schule den Vermerk in die
+// Standortangaben der bisherigen Bibliothekssoftware; „Filmfest" und „Elmf" treffen nicht.
 const vermerkMuster = `(?i)(^|[\s/])LMF([\s/]|$)`
 
 var vermerk = regexp.MustCompile(vermerkMuster)
@@ -65,9 +65,9 @@ const (
 	fachNaWi         = "Naturwissenschaften"
 )
 
-// fachKuerzel ordnet die Kürzel aus Litteras Signaturen („LMF Bio 7") und aus dem früheren
+// fachKuerzel ordnet die Kürzel aus den Signaturen der bisherigen Bibliothekssoftware („LMF Bio 7") und aus dem früheren
 // Signatur-Vorschlag der Maske („LMF M") den Fächern zu. Die Schlüssel sind klein geschrieben,
-// weil Littera „PoWi" und „Powi" nebeneinander führt.
+// weil die bisherige Bibliothekssoftware „PoWi" und „Powi" nebeneinander führt.
 var fachKuerzel = map[string]string{
 	"ma": fachMathematik, "m": fachMathematik,
 	"deu": fachDeutsch, "d": fachDeutsch,
@@ -93,7 +93,7 @@ var fachKuerzel = map[string]string{
 	"nawi": fachNaWi,
 }
 
-// Zerlegung ist, was die Signatur eines Lernmittels aus Littera über den Titel sagt.
+// Zerlegung ist, was die Signatur eines Lernmittels aus der bisherigen Bibliothekssoftware über den Titel sagt.
 type Zerlegung struct {
 	// Fach ist leer, wenn das Kürzel unbekannt ist („LMF Pusch"); es bleibt dann offen und
 	// wird nicht geraten.
@@ -198,7 +198,7 @@ func FachAusText(text string) string {
 	return ""
 }
 
-// schlagwortFach ordnet Litteras Schlagwörter (MAB 710) einem Fach zu, wenn sie ihm genau
+// schlagwortFach ordnet die Schlagwörter der bisherigen Bibliothekssoftware (MAB 710) einem Fach zu, wenn sie ihm genau
 // gleichen: „Deutsch für Ausländer" ist kein Deutschunterricht, „Englische Literatur" kein
 // Englischbuch.
 var schlagwortFach = map[string]string{
@@ -221,7 +221,7 @@ var schlagwortFach = map[string]string{
 
 // FachExakt liefert das Fach, wenn der Text als Ganzes ein Fach benennt („Mathe", „Deutsch",
 // „Politik und Wirtschaft"), sonst "". Sie ist für Spalten gedacht, die ein Fach tragen können,
-// aber nicht müssen: Litteras Kategorie enthält auch Standorttexte wie „Buch Che 11/Che 175",
+// aber nicht müssen: Die Kategorie der bisherigen Bibliothekssoftware enthält auch Standorttexte wie „Buch Che 11/Che 175",
 // und die Suche nach einem enthaltenen Wort (FachAusText) machte daraus ein Chemiebuch.
 func FachExakt(text string) string {
 	klein := strings.ToLower(strings.TrimSpace(text))
@@ -263,7 +263,7 @@ func FachAusSchlagworten(schlagwoerter []string) string {
 	return fach
 }
 
-// jahrgangAusZielgruppe übersetzt eine Zielgruppe aus Littera (MAB 070b) in die Jahrgänge der
+// jahrgangAusZielgruppe übersetzt eine Zielgruppe aus der bisherigen Bibliothekssoftware (MAB 070b) in die Jahrgänge der
 // kooperativen Gesamtschule mit Oberstufe. Ohne erkennbare Stufe 0 und 0.
 func jahrgangAusZielgruppe(zielgruppe string) (von, bis int) {
 	z := strings.ToLower(strings.TrimSpace(zielgruppe))
@@ -284,7 +284,7 @@ func jahrgangAusZielgruppe(zielgruppe string) (von, bis int) {
 	return 0, 0
 }
 
-// JahrgangAusZielgruppen liefert die Jahrgänge aus allen Zielgruppen eines Titels; Littera
+// JahrgangAusZielgruppen liefert die Jahrgänge aus allen Zielgruppen eines Titels; die bisherige Bibliothekssoftware
 // führt bis zu fünf, etwa „Sekundarstufe 2" und „Lehrer". Die Spanne reicht vom kleinsten bis
 // zum größten erkannten Jahrgang: „Sekundarstufe 1" und „Sekundarstufe 2" ergeben 5 bis 13.
 // Eine Gruppe ohne Stufe („Lehrer", „DAZ-Schüler") trägt nichts bei.

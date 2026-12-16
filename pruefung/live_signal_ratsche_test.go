@@ -41,7 +41,7 @@ var liveSignale = []liveSignal{
 			"bibliothek/internal/repository.tilgeSpurenUndLoescheLeser":                    "nimmt nur zurückgegebenen Ausleihen den Leser",
 		},
 		ohneSignal: map[string]string{
-			"POST /api/import/littera-paket": "läuft nur in ein leeres Programm, in dem noch niemand arbeitet",
+			"POST /api/import/altsoftware-paket": "läuft nur in ein leeres Programm, in dem noch niemand arbeitet",
 		},
 	},
 	{
@@ -72,7 +72,7 @@ var liveSignale = []liveSignal{
 		sender:     []string{"(*bibliothek/internal/api/tuer.Basis).MeldeBestellstand"},
 		mindestens: 8,
 		ohneSignal: map[string]string{
-			"POST /api/import/littera-paket":              "läuft nur in ein leeres Programm, in dem noch niemand arbeitet",
+			"POST /api/import/altsoftware-paket":          "läuft nur in ein leeres Programm, in dem noch niemand arbeitet",
 			"GET /api/buecher/titel/{id}/zusammenfuehren": "Vorschau: rechnet in einer Transaktion und nimmt sie zurück",
 		},
 	},

@@ -45,7 +45,7 @@ type KontoauszugEintrag struct {
 
 // Raster des Auszugs: A4 mit 20 mm Rand, die Tabelle in vier Spalten aus 24 Teilen. Rückgabe
 // braucht für ein Datum mit „überfällig" fett 34,5 mm, Barcode für eine 13-stellige Nummer aus
-// Littera 25,5 mm und Luft zum Datum daneben (kontoauszug_test.go).
+// der bisherigen Bibliothekssoftware 25,5 mm und Luft zum Datum daneben (kontoauszug_test.go).
 const (
 	kontoauszugRand              = 20
 	kontoauszugRaster            = 24

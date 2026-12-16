@@ -59,7 +59,7 @@ func TestKontoAnlegen_KeineZweiteLeserzeileFuerDieselbePerson(t *testing.T) {
 	}
 
 	// Die Leserzeile eines Kollegen ohne Konto — so sieht sie nach dem Löschen des Kontos
-	// aus, und so kommt sie aus der Littera-Übernahme.
+	// aus, und so kommt sie aus der Übernahme.
 	testdaten.LegeLeserAn(t, pool, "A-517", "Kim", "Zweitezeile", "lehrkraft")
 
 	rec := anlegen(`{"vorname":"Kim","nachname":"Zweitezeile","email":"kim@zweitezeile.invalid","rolle":"kollegium"}`)

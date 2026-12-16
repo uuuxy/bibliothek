@@ -154,7 +154,7 @@ func TestErzeugeKontoauszuege_MitUnterschrift(t *testing.T) {
 	}
 }
 
-// TestUeberlangeEingabenBringenKeinDokumentUm: Titel kommen aus Fremdimporten (Littera,
+// TestUeberlangeEingabenBringenKeinDokumentUm: Titel kommen aus Fremdimporten (Die bisherige Bibliothekssoftware,
 // DNB) und sind nicht längenbegrenzt. Ein 5000 Zeichen langer Titel darf das Dokument
 // höchstens hässlich machen, nicht verhindern.
 func TestUeberlangeEingabenBringenKeinDokumentUm(t *testing.T) {

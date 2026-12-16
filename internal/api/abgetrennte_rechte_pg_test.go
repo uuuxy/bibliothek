@@ -145,9 +145,9 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodGet, "/api/admin/system/backup-status", "manage_settings", "view_system_status", http.StatusOK, ""},
 		{http.MethodGet, "/api/admin/system/betriebsbereitschaft", "manage_settings", "view_system_status", http.StatusOK, ""},
 		{http.MethodGet, "/api/admin/system/fehler-im-log", "manage_settings", "view_system_status", http.StatusOK, ""},
-		{http.MethodGet, "/api/import/littera-paket", "manage_settings", "import_littera", http.StatusOK, ""},
-		{http.MethodPost, "/api/import/littera-paket", "manage_settings", "import_littera", http.StatusBadRequest, ""},
-		{http.MethodGet, "/api/import/littera-paket/protokoll", "manage_settings", "import_littera", http.StatusNotFound, ""},
+		{http.MethodGet, "/api/import/altsoftware-paket", "manage_settings", "import_altsoftware", http.StatusOK, ""},
+		{http.MethodPost, "/api/import/altsoftware-paket", "manage_settings", "import_altsoftware", http.StatusBadRequest, ""},
+		{http.MethodGet, "/api/import/altsoftware-paket/protokoll", "manage_settings", "import_altsoftware", http.StatusNotFound, ""},
 		{http.MethodGet, "/api/admin/auditlog", "manage_users", "view_admin_log", http.StatusOK, ""},
 	}
 	for _, f := range faelle {

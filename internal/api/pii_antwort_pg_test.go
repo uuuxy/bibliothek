@@ -421,7 +421,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/admin/settings/mail":               {URL: "/api/admin/settings/mail"},
 		"GET /api/admin/settings/adressabgleich":     {URL: "/api/admin/settings/adressabgleich"},
 		"GET /api/admin/permissions":                 {URL: "/api/admin/permissions"},
-		"GET /api/import/littera-paket":              {URL: "/api/import/littera-paket"},
+		"GET /api/import/altsoftware-paket":          {URL: "/api/import/altsoftware-paket"},
 		"GET /api/admin/system/backup-status":        {URL: "/api/admin/system/backup-status"},
 		"GET /api/admin/system/betriebsbereitschaft": {URL: "/api/admin/system/betriebsbereitschaft"},
 		"GET /api/admin/system/fehler-im-log":        {URL: "/api/admin/system/fehler-im-log"},
@@ -487,8 +487,8 @@ var erwarteterFehlstatus = map[string]int{
 var bewusstAusgelassen = map[string]string{
 	"GET /events": "SSE-Stream ohne Ende — ein Lese-Gate würde hängen; der Stream trägt laut " +
 		"eigener Registrierung nur operative Events (UUIDs, Buchdaten) und hat ein eigenes Gate (sse-Paket).",
-	"GET /api/import/littera-paket/protokoll": "liegt nur im Speicher des Programms und entsteht erst mit einer Übernahme; " +
-		"ohne sie 404. Inhalt, Recht und no-store prüft internal/api/system/littera_paket_pg_test.go mit einem Lauf.",
+	"GET /api/import/altsoftware-paket/protokoll": "liegt nur im Speicher des Programms und entsteht erst mit einer Übernahme; " +
+		"ohne sie 404. Inhalt, Recht und no-store prüft internal/api/system/altsoftware_paket_pg_test.go mit einem Lauf.",
 	"GET /api/lookup/{isbn}": "Proxy für EXTERNE ISBN-Metadaten — ein Aufruf mit echter ISBN ginge ins Internet; " +
 		"die Antwort sind fremde Titeldaten ohne jeden Schülerbezug (Stufe 0 per Konstruktion).",
 	"GET /api/schlagworte/dnb-vorschlag": "fragt die DNB — ein Aufruf mit echter ISBN ginge ins Internet; die Antwort " +

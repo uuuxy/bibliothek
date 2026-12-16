@@ -48,7 +48,7 @@
 		...[5, 6, 7, 8, 9, 10, 11, 12, 13].map((j) => ({ value: j, label: `Jahrgang ${j}` }))
 	];
 	// „-" ist der Filterwert für „kein Zweig gesetzt" (inventur.ZweigOhne) — die meisten
-	// Altbestände tragen keinen, weil Littera den Zweig nie erfasst hat.
+	// Altbestände tragen keinen, weil die bisherige Bibliothekssoftware den Zweig nie erfasst hat.
 	const ZWEIGE = [
 		{ value: '', label: 'Alle Schulzweige' },
 		...['Gymnasium', 'Realschule', 'Hauptschule', 'Förderstufe', 'Oberstufe'].map((z) => ({

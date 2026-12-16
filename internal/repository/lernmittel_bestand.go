@@ -82,7 +82,7 @@ const ZweigOhne = "-"
 // dazu die Titelsuche des Programms (sqlTitelTrifft) mit Argumenten ab $start.
 //
 // Zum Zweig: Ein leerer track heißt „gilt für alle Zweige"; so sagt es die Maske („leer heißt
-// gilt für alle"), und so ist der Altbestand: Littera hat den Zweig nie geliefert, die meisten
+// gilt für alle"), und so ist der Altbestand: die bisherige Bibliothekssoftware hat den Zweig nie geliefert, die meisten
 // Schulbücher tragen keinen. Ein Filter auf „Gymnasium", der nur `track = 'Gymnasium'` prüft,
 // versteckte deshalb den größten Teil des Bestands vor dem Fachsprecher. Gesucht wird darum
 // „dieser Zweig oder für alle"; zweigOhne ist die Gegenrichtung, nur die ohne Angabe.

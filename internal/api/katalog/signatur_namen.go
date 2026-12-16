@@ -55,7 +55,7 @@ func (t *Tueren) SignaturAnlegen() http.HandlerFunc {
 		if err := req.pruefe(); err != nil {
 			return err
 		}
-		// Nur hier: Ein Kürzel aus Littera ist manchmal länger und bekommt seinen Namen trotzdem.
+		// Nur hier: Ein Kürzel aus der bisherigen Bibliothekssoftware ist manchmal länger und bekommt seinen Namen trotzdem.
 		if len([]rune(req.Signatur)) > hoechstensZeichenSignatur {
 			return apierrors.BadRequest("Das Kürzel ist zu lang, höchstens 50 Zeichen", nil)
 		}

@@ -119,10 +119,10 @@ export const KATEGORIEN = [
 		titel: 'Datenverwaltung',
 		kurz: 'Import, Export, Offline-Sicherungen',
 		icon: 'database',
-		// Listenimport → import_export_books, Export → export_books, die Übernahme aus Littera →
-		// import_littera. Die Offline-Sicherungen zeigt die Seite dazu nur, wer an der Theke buchen
+		// Listenimport → import_export_books, Export → export_books, die Übernahme aus der bisherigen Bibliothekssoftware →
+		// import_altsoftware. Die Offline-Sicherungen zeigt die Seite dazu nur, wer an der Theke buchen
 		// darf (perform_actions).
-		rechte: ['import_export_books', 'export_books', 'import_littera']
+		rechte: ['import_export_books', 'export_books', 'import_altsoftware']
 	},
 	{
 		// Eine eigene Kategorie der Einstellungen, nicht in der Datenverwaltung vergraben. Der

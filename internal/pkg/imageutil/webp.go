@@ -9,7 +9,7 @@ import (
 )
 
 // FotoQualitaet ist die Qualität, in der das Programm die Fotos der Leser führt, ob sie aus der
-// Kamera oder aus Littera kommen.
+// Kamera oder aus der bisherigen Bibliothekssoftware kommen.
 const FotoQualitaet = 80
 
 // AlsWebP wandelt ein Bild in WebP mit der genannten Qualität.

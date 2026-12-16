@@ -200,7 +200,7 @@ func TestJahrgangAusZielgruppe(t *testing.T) {
 	}
 }
 
-// Ein Titel trägt in Littera bis zu fünf Zielgruppen; die Spanne kommt aus allen, nicht aus der
+// Ein Titel trägt in der bisherigen Bibliothekssoftware bis zu fünf Zielgruppen; die Spanne kommt aus allen, nicht aus der
 // letzten. Stünde „Lehrer" zuletzt, bliebe sie sonst leer.
 func TestJahrgangAusZielgruppen(t *testing.T) {
 	faelle := []struct {
@@ -226,7 +226,7 @@ func TestFachExakt(t *testing.T) {
 	faelle := map[string]string{
 		"Mathe": fachMathematik, "mathematik": fachMathematik, "Deutsch": fachDeutsch,
 		"Politik und Wirtschaft": fachPoWi, "Geographie": fachErdkunde, " Chemie ": fachChemie,
-		// Litteras Kategorie enthält auch Standorttexte; sie sind keine Fächer.
+		// Die Kategorie der bisherigen Bibliothekssoftware enthält auch Standorttexte; sie sind keine Fächer.
 		"Buch Pg/Kaf 078829": "", "Buch Che 11/Che 175 Exemplare": "", "Buch Deu 6/Cha 126 Exemplare 1. Auflage": "",
 		"10 R / Ausgabe 2010": "", "": "",
 	}

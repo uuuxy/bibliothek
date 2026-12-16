@@ -53,7 +53,7 @@ func TestFindeKonten(t *testing.T) {
 			inaktiv("erste", "Erika", "Muster-Beispiel"), aktiv("zweite", "Erika", "Muster-Lang")},
 			[]Name{{"Muster", "Erika"}}, map[Name]string{}},
 		{"ein Teil des Nachnamens passt auf zwei Personen, eine davon ohne Adresse der Schule", []Konto{
-			mitAdresse("erste", "Erika", "Muster-Beispiel", "littera-1@littera.invalid"), aktiv("zweite", "Erika", "Muster-Lang")},
+			mitAdresse("erste", "Erika", "Muster-Beispiel", "altsoftware-1@altsoftware.invalid"), aktiv("zweite", "Erika", "Muster-Lang")},
 			[]Name{{"Muster", "Erika"}}, map[Name]string{}},
 		{"ein Teil des Nachnamens passt auf zwei Konten einer Person, eins davon stillgelegt", []Konto{
 			inaktiv("eins", "Erika", "Muster-Beispiel"), aktiv("zwei", "Erika", "Muster Beispiel")},
@@ -61,7 +61,7 @@ func TestFindeKonten(t *testing.T) {
 		{"keine Adresse der Schule", []Konto{
 			mitAdresse("land", "Erika", "Muster", "erika.muster@land.example"),
 			mitAdresse("unter", "Max", "Beispiel", "max@mail.schule.example"),
-			mitAdresse("ersatz", "Ben", "Lang", "littera-1@littera.invalid")},
+			mitAdresse("ersatz", "Ben", "Lang", "altsoftware-1@altsoftware.invalid")},
 			[]Name{{"Muster", "Erika"}, {"Beispiel", "Max"}, {"Lang", "Ben"}}, map[Name]string{}},
 		{"zwei Namen auf ein Konto, der genauere gewinnt", []Konto{aktiv("erika", "Erika", "Muster")},
 			[]Name{{"Muster-Beispiel", "Erika"}, {"Muster", "Erika"}}, map[Name]string{{"Muster", "Erika"}: "erika"}},

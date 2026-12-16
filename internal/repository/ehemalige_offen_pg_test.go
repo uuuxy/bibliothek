@@ -185,7 +185,7 @@ func TestWaechterRechnetMitDerUhrDerLoeschfrist(t *testing.T) {
 	// Anwendung stellt den Zustand her, den das UPDATE herstellte. Alle drei Rückgabewege
 	// fassen nur offene Ausleihen an (internal/repository/ausleihe.go BucheRueckgabeZum,
 	// internal/repository/schaden_melden.go, internal/service/geraet.go über activeLoan), und
-	// die Littera-Übernahme fügt nur ein (internal/littera/schreiber_ausleihen.go).
+	// die Übernahme aus der bisherigen Bibliothekssoftware fügt nur ein (internal/altsoftware/schreiber_ausleihen.go).
 	// rueckgabe_am geht also von NULL auf einen Wert und nie von einem Wert auf einen
 	// anderen; für jeden erreichbaren Zustand ist der Stempel dasselbe wie das frühere
 	// max(rueckgabe_am). Dass er nach hinten nicht folgt, hält

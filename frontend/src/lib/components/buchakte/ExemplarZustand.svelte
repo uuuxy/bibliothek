@@ -25,7 +25,7 @@
 	import { ersatzwertBekannt } from './exemplarErsatzwert.js';
 	import ExemplarEigentum from './ExemplarEigentum.svelte';
 
-	/** @type {{ ex: { signatur?: string, standort?: string, zustand_notiz?: string, zustand_abwertung_prozent?: number, ersatzwert?: number, ersatzwert_herleitung?: string, ersatzwert_bekannt?: boolean, eigentum?: string, eigentum_herkunft?: string, littera_eigentumsvermerk?: string } }} */
+	/** @type {{ ex: { signatur?: string, standort?: string, zustand_notiz?: string, zustand_abwertung_prozent?: number, ersatzwert?: number, ersatzwert_herleitung?: string, ersatzwert_bekannt?: boolean, eigentum?: string, eigentum_herkunft?: string, altsoftware_eigentumsvermerk?: string } }} */
 	let { ex } = $props();
 
 	const notiz = $derived(ex.zustand_notiz || '');

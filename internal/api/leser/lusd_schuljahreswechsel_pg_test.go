@@ -218,11 +218,11 @@ func TestLUSDImport_FehltDie12ZuerstEntfaelltDieLeitungDerEinfuehrungsphaseMitDe
 	p.erwarteWechselEintraege(t, "nach der vollständigen Datei", 1)
 }
 
-// Alle Schüler kommen aus Littera, und es ist die erste Datei aus der LUSD. Kommt sie nach den
+// Alle Schüler kommen aus der bisherigen Bibliothekssoftware, und es ist die erste Datei aus der LUSD. Kommt sie nach den
 // Sommerferien, sind die Klassen im Programm die des Vorjahrs: Das ist der Wechsel. Kommt sie im
-// Schuljahr der Übernahme, sind die Klassen aus Littera nur ein Jahr alt, und die Klassenleitungen
+// Schuljahr der Übernahme, sind die Klassen aus der bisherigen Bibliothekssoftware nur ein Jahr alt, und die Klassenleitungen
 // stimmen schon.
-func TestLUSDImport_ErsteDateiNachDerUebernahmeAusLittera(t *testing.T) {
+func TestLUSDImport_ErsteDateiNachDerUebernahmeAusAltsoftware(t *testing.T) {
 	vorDenFerien := schulzeit.SchuljahrBeginn(schulzeit.Jetzt()).Add(-time.Second)
 	for _, f := range []struct {
 		name       string
@@ -236,7 +236,7 @@ func TestLUSDImport_ErsteDateiNachDerUebernahmeAusLittera(t *testing.T) {
 	} {
 		t.Run(f.name, func(t *testing.T) {
 			p := baueSchuljahrProbe(t)
-			p.machZuLittera(t, f.angelegt)
+			p.machZuAltsoftware(t, f.angelegt)
 			_, neu := schuljahrDateien()
 			p.spieleEin(t, "/api/lusd/import", neu)
 			p.erwarteKlassenleitungen(t, "nach dem Import", f.leitungen)
@@ -248,11 +248,11 @@ func TestLUSDImport_ErsteDateiNachDerUebernahmeAusLittera(t *testing.T) {
 	}
 }
 
-// machZuLittera nimmt den Schülern die Bestätigung durch den Abgleich und legt die Übernahme auf den
+// machZuAltsoftware nimmt den Schülern die Bestätigung durch den Abgleich und legt die Übernahme auf den
 // Zeitpunkt angelegt. Geändert sind alle heute, wie nach einer Migration über den ganzen Bestand.
-func (p schuljahrProbe) machZuLittera(t *testing.T, angelegt time.Time) {
+func (p schuljahrProbe) machZuAltsoftware(t *testing.T, angelegt time.Time) {
 	t.Helper()
-	if _, err := p.pool.Exec(t.Context(), `UPDATE leser SET lusd_bestaetigt_am = NULL, lusd_id = 'littera:' || id, erstellt_am = $1
+	if _, err := p.pool.Exec(t.Context(), `UPDATE leser SET lusd_bestaetigt_am = NULL, lusd_id = 'altsoftware:' || id, erstellt_am = $1
 		WHERE art = 'schueler'`, angelegt); err != nil {
 		t.Fatal(err)
 	}

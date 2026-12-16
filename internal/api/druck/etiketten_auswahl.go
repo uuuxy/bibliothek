@@ -15,7 +15,7 @@ import (
 )
 
 // exemplarNummerMuster ist eine Exemplarnummer mit Vorsatz wie B-00100 oder ohne wie eine
-// Mediennummer aus Littera. Mehr als zwölf Ziffern hat nur der Strichcode eines Littera-Etiketts;
+// Mediennummer aus der bisherigen Bibliothekssoftware. Mehr als zwölf Ziffern hat nur der Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware;
 // ihn rechnet service.ExemplarKandidaten auf die Nummer zurück.
 var exemplarNummerMuster = regexp.MustCompile(`^([A-Z]+-)?([0-9]{1,12})$`)
 
@@ -93,7 +93,7 @@ func leseNummernBereich(von, bis string) (repository.ExemplarNummernBereich, err
 }
 
 // leseExemplarNummer liest eine Grenze, wie die Theke einen Scan liest (service.ExemplarKandidaten):
-// getippt, als Strichcode eines Littera-Etiketts oder mit Prüfzeichen. Groß und klein zählen nicht.
+// getippt, als Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware oder mit Prüfzeichen. Groß und klein zählen nicht.
 func leseExemplarNummer(text string) (vorsatz string, zahl int64, ok bool) {
 	for _, kandidat := range service.ExemplarKandidaten(strings.ToUpper(text)) {
 		if teile := exemplarNummerMuster.FindStringSubmatch(kandidat); teile != nil {

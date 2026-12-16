@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu, seedSQL, querySQL, uniqueSuffix } from './helpers.js';
 
 // Ein Titel ohne ISBN: Zeitschriften, Spiele und alte Bücher tragen keine, und nach der
-// Übernahme aus Littera steht rund ein Drittel des Katalogs ohne da. Die Maske ändert einen
+// Übernahme aus der bisherigen Bibliothekssoftware steht rund ein Drittel des Katalogs ohne da. Die Maske ändert einen
 // solchen Titel, legt ihn an und fragt bei gleichem Titel und Autor, ob es dasselbe Medium ist.
 const s = uniqueSuffix().slice(0, 6);
 const BESTAND = `Ohne ISBN Bestand ${s}`;

@@ -9,7 +9,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-// Mehrere Schlagworte auf einmal löschen (wie Littera „Datenbearbeitung"):
+// Mehrere Schlagworte auf einmal löschen (wie die bisherige Bibliothekssoftware „Datenbearbeitung"):
 // alle oder keins, jeder Titel einmal gezählt, ein gewählter Verweis samt Ziel ist kein
 // Fehler.
 func TestSchlagwortPflege_MehrereLoeschen(t *testing.T) {

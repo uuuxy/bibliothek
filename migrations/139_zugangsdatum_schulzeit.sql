@@ -8,7 +8,7 @@
 -- und das Zugangsbuch ist der Nachweis zum Stichtag 15.3./15.9.
 --
 -- Migration 130 hat den UPDATE-Zweig (Wareneingang) schon auf die Schulzeit gestellt; die
--- Vorgabe der Spalte war die letzte Stelle mit der anderen Regel. Littera trägt beim
+-- Vorgabe der Spalte war die letzte Stelle mit der anderen Regel. Die bisherige Bibliothekssoftware trägt beim
 -- Anlegen „das aktuelle Tagesdatum" ein — das des Arbeitsplatzes, also der Schule.
 --
 -- Der Ausdruck ist derselbe wie in pkg/schulzeit (SQLHeute); er steht hier ausgeschrieben,

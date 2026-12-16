@@ -42,7 +42,7 @@ describe('Regaladresse einer Aufschrift', () => {
 	});
 });
 
-// Littera bildet die zweite Zeile der Signatur in der Vorgabe aus den ersten drei Buchstaben
+// Die bisherige Bibliothekssoftware bildet die zweite Zeile der Signatur in der Vorgabe aus den ersten drei Buchstaben
 // des Nachnamens; Namenszusätze wie Mc, De, Le stehen ohne Leerzeichen am Namen (Handbuch,
 // „Generierung der Signatur").
 describe('signaturMitKuerzel', () => {
@@ -68,7 +68,7 @@ describe('signaturMitKuerzel', () => {
 	);
 
 	// Ein Buch ohne Autor bekommt die ersten drei Buchstaben oder Ziffern des Titels, ohne Artikel
-	// am Anfang, der erste groß; so steht es an den Büchern aus Littera.
+	// am Anfang, der erste groß; so steht es an den Büchern aus der bisherigen Bibliothekssoftware.
 	it.each([
 		['Musteratlas der Welt', 'Mus'],
 		['Der kleine Garten', 'Kle'],

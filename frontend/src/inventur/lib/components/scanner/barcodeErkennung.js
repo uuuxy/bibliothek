@@ -6,7 +6,7 @@ import { fehlertext } from '../../../../lib/utils/fehlertext.js';
  *
  * `code_128` ist, was die Anwendung selbst druckt (Ausweise, Buchetiketten, Mahnbriefe).
  * `code_39` steht auf älteren eigenen Etiketten und Ausweisen, die weiter funktionieren
- * sollen. Die EAN/UPC-Arten sind die Littera-Altetiketten und die aufgedruckten
+ * sollen. Die EAN/UPC-Arten sind die Altetiketten aus der bisherigen Bibliothekssoftware und die aufgedruckten
  * Verlags-Barcodes. `qr_code` steht drauf, weil Ausweis-Designer und Etikettendruck den QR
  * als Alternative anbieten.
  *

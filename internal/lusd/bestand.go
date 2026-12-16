@@ -47,7 +47,7 @@ type bestandsIndex struct {
 	aktiv     map[string]*bestandsSchueler // Modus-Schlüssel → aktiver Schüler
 	abgaenger map[string]*bestandsSchueler // Modus-Schlüssel → Abgänger (Rückkehrer-Kandidat)
 	// waisen gibt es nur im ID-Modus: Name+Geburtsdatum → aktiver Schüler ohne echte
-	// LUSD-ID (Handanlage oder Littera-Übernahme). Eine CSV-Zeile, deren ID im Bestand
+	// LUSD-ID (Handanlage oder Übernahme aus der bisherigen Bibliothekssoftware). Eine CSV-Zeile, deren ID im Bestand
 	// fehlt, adoptiert ihn statt ein Duplikat anzulegen.
 	waisen map[string]*bestandsSchueler
 	// ohneSchluessel gibt es nur im Name+Geburtsdatum-Modus: aktive Schüler ohne

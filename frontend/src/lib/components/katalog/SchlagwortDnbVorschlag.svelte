@@ -2,7 +2,7 @@
      Zeile, die sagt, was die DNB geantwortet hat. Im Buchformular und beim Nachbestellen
      eines Titels, den es schon gibt; die Vorschläge selbst zeigt das Feld darüber
      als Chips zum Anklicken (ui/ChipFeld, angebote und angeboteNeu) — nur die Wörter, die der
-     Titel noch nicht trägt. Littera kennt dasselbe als „Online-Abgleich" in der Titelmaske, dort
+     Titel noch nicht trägt. Die bisherige Bibliothekssoftware kennt dasselbe als „Online-Abgleich" in der Titelmaske, dort
      wahlweise „hinzufügen" oder „ersetzen"; hier gibt es nur das Hinzufügen, Wort für Wort.
 
      Trägt ein vorhandener Titel noch kein Schlagwort (vonSelbst), fragt der Teil die DNB von
@@ -23,7 +23,7 @@
 
 	/**
 	 * @prop vorschlag - aus erzeugeDnbSchlagwortVorschlag (utils/dnbSchlagwortVorschlag.svelte.js).
-	 * @prop isbn - die ISBN des Titels; ohne ISBN gibt es keinen Knopf (wie in Littera).
+	 * @prop isbn - die ISBN des Titels; ohne ISBN gibt es keinen Knopf (wie in der bisherigen Bibliothekssoftware).
 	 * @prop werte - die Schlagworte im Feld: Sind alle Vorschläge schon da, sagt die Zeile das.
 	 * @prop vonSelbst - der Titel steht schon im Katalog: Ohne Schlagworte kommt der Vorschlag ohne Klick.
 	 * @type {{ vorschlag: ReturnType<typeof import('../../utils/dnbSchlagwortVorschlag.svelte.js').erzeugeDnbSchlagwortVorschlag>, isbn?: string | null, werte?: string[] | null, disabled?: boolean, vonSelbst?: boolean }}

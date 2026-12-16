@@ -5,7 +5,7 @@
 -- Spalte ziel_jahrgang (Migration 030, bis dahin ohne Schreiber) dafür eine Tür — eine
 -- zweite Jahreszahl neben jahrgang_bis, die dasselbe sagt: bis zu welchem Jahrgang das
 -- Buch gebraucht wird. Zwei Felder für eine Zahl laufen auseinander, und der
--- Littera-Import schreibt nur die Spanne. Deshalb: Die Zahl kommt aus jahrgang_bis, der
+-- Import aus der bisherigen Bibliothekssoftware schreibt nur die Spanne. Deshalb: Die Zahl kommt aus jahrgang_bis, der
 -- Schalter sagt, ob das Buch über die Spanne beim Kind bleibt oder wie jedes Schulbuch am
 -- Rückgabetermin der Klasse zurückkommt. Gemessen am Testserver am
 -- 22.09.2026: kein Titel trug einen ziel_jahrgang — die Spalte fällt ohne Datenverlust.

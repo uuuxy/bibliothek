@@ -20,7 +20,7 @@
 	// Das Merkmal des Servers entscheidet, was der Dialog anbietet:
 	// Eine Sperre am Leser — von Hand oder die der Ehemaligen — lässt sich nicht übergehen,
 	// nur aufheben; ein Hinweis (offene Forderung, überfällige Medien) einmalig übergehen.
-	// Wie Littera: Einen gesperrten Leser hebt man in den Leserdaten auf, Hinweise wie das
+	// Wie die bisherige Bibliothekssoftware: Einen gesperrten Leser hebt man in den Leserdaten auf, Hinweise wie das
 	// Gebührenlimit übersteuert man im Verleih. Höchstens zwei Aktionen, die bestätigende
 	// oben (M3, Dialogs: „Dialogs should contain a maximum of two actions").
 	const amLeser = $derived(omniboxStore.sperrHinweis?.art === 'leser');

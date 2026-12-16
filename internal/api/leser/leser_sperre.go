@@ -26,7 +26,7 @@ const meldungSperreFehler = "Fehler beim Aktualisieren der Sperre"
 // Aufheben nimmt beide Sperren weg: die von Hand und die, die das Programm den Ehemaligen
 // setzt (ist_gesperrt: Versetzung, LUSD-Import). Beide lassen an der Theke nur die Rückgabe
 // zu (service.pruefeAusleihSperren); aufgehoben werden sie hier, in der Akte oder aus dem
-// Dialog der Theke — wie in Littera in den Leserdaten. Sonst fiele die Sperre der
+// Dialog der Theke — wie in der bisherigen Bibliothekssoftware in den Leserdaten. Sonst fiele die Sperre der
 // Ehemaligen erst, wenn der nächste LUSD-Import den Schüler wiederfände.
 //
 // Nicht umschalten lässt sich: ein Leser im Papierkorb (zurück nur über Wiederherstellen),

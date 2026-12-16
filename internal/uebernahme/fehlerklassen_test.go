@@ -81,7 +81,7 @@ func TestBeschreibeFehlerOhnePostgres(t *testing.T) {
 
 // Die Zeile trägt keine Datenwerte; es geht um den Datenschutz, nicht um die Form.
 //
-// Die Zeilen gehen in `littera_import.log`: eine unverschlüsselte Datei im Arbeitsverzeichnis
+// Die Zeilen gehen in `altsoftware_import.log`: eine unverschlüsselte Datei im Arbeitsverzeichnis
 // ohne Löschfrist. Postgres schreibt in DETAIL den Inhalt der Zeile, die kollidiert, bei der
 // Übernahme der Leser also E-Mail-Adressen und Ausweisnummern:
 //

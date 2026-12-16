@@ -70,10 +70,10 @@ func TestAdressabgleich_ThroughTheDoors(t *testing.T) {
 	mailAbfragen := repository.NewMailEinstellungsAbfragen(pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	adria := testdaten.LegeKontoAn(t, pool, "Adria", "Abgleich", "littera-9001@littera.invalid", "kollegium", true)
-	bruno := testdaten.LegeKontoAn(t, pool, "Bruno", "Abgleich", "littera-9002@littera.invalid", "kollegium", true)
+	adria := testdaten.LegeKontoAn(t, pool, "Adria", "Abgleich", "altsoftware-9001@altsoftware.invalid", "kollegium", true)
+	bruno := testdaten.LegeKontoAn(t, pool, "Bruno", "Abgleich", "altsoftware-9002@altsoftware.invalid", "kollegium", true)
 	cora := testdaten.LegeKontoAn(t, pool, "Cora", "Abgleich", "cora.alt@schule.example", "kollegium", true)
-	dana := testdaten.LegeKontoAn(t, pool, "Dana", "Abgleich", "littera-9003@littera.invalid", "kollegium", true)
+	dana := testdaten.LegeKontoAn(t, pool, "Dana", "Abgleich", "altsoftware-9003@altsoftware.invalid", "kollegium", true)
 	selbst := testdaten.LegeKontoAn(t, pool, "D.", "Selbst", "dana@schule.example", "kollegium", false)
 	konten := []string{adria, bruno, cora, dana, selbst}
 	t.Cleanup(func() {
@@ -130,7 +130,7 @@ func TestAdressabgleich_ThroughTheDoors(t *testing.T) {
 	if code != http.StatusOK || len(probe.Uebernahmen) != 1 || probe.Uebernahmen[0].KontoID != adria {
 		t.Fatalf("Probelauf: Status %d, Übernahmen %+v, erwartet nur Adria", code, probe.Uebernahmen)
 	}
-	if got := email(adria); got != "littera-9001@littera.invalid" {
+	if got := email(adria); got != "altsoftware-9001@altsoftware.invalid" {
 		t.Errorf("nach dem Probelauf trägt Adria %q, erwartet den Platzhalter", got)
 	}
 	if srv.ladeAdressabgleichStand(ctx) != nil {
@@ -143,8 +143,8 @@ func TestAdressabgleich_ThroughTheDoors(t *testing.T) {
 		t.Fatalf("Abgleich: Status %d", code)
 	}
 	for id, want := range map[string]string{
-		adria: "adria@schule.example", bruno: "littera-9002@littera.invalid",
-		cora: "cora.alt@schule.example", dana: "littera-9003@littera.invalid",
+		adria: "adria@schule.example", bruno: "altsoftware-9002@altsoftware.invalid",
+		cora: "cora.alt@schule.example", dana: "altsoftware-9003@altsoftware.invalid",
 	} {
 		if got := email(id); got != want {
 			t.Errorf("Konto %s trägt nach dem Abgleich %q, erwartet %q", id, got, want)
@@ -230,7 +230,7 @@ func TestAdressabgleich_KontoEinesAdministrators(t *testing.T) {
 	mailAbfragen := repository.NewMailEinstellungsAbfragen(pool)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 
-	adria := testdaten.LegeKontoAn(t, pool, "Adria", "Abgleich", "littera-9011@littera.invalid", "admin", true)
+	adria := testdaten.LegeKontoAn(t, pool, "Adria", "Abgleich", "altsoftware-9011@altsoftware.invalid", "admin", true)
 	chef := testdaten.LegeKontoAn(t, pool, "Chef", "Auslöser", "chef-abgleich@schule.example", "admin", true)
 	konten := []string{adria, chef}
 	t.Cleanup(func() {
@@ -265,7 +265,7 @@ func TestAdressabgleich_KontoEinesAdministrators(t *testing.T) {
 	}
 
 	ergebnis := lauf(auth.RolleMitarbeiter)
-	if got := email(); got != "littera-9011@littera.invalid" {
+	if got := email(); got != "altsoftware-9011@altsoftware.invalid" {
 		t.Errorf("nach dem Lauf eines Mitarbeiters trägt das Konto %q, erwartet weiter die Ersatzadresse", got)
 	}
 	if len(ergebnis.Uebernahmen) != 0 || len(ergebnis.Uebergangen) != 1 || !strings.Contains(ergebnis.Uebergangen[0].Grund, "Administrator") {
@@ -274,7 +274,7 @@ func TestAdressabgleich_KontoEinesAdministrators(t *testing.T) {
 	}
 
 	srv.AdressabgleichNachZeitplan(ctx)
-	if got := email(); got != "littera-9011@littera.invalid" {
+	if got := email(); got != "altsoftware-9011@altsoftware.invalid" {
 		t.Errorf("nach dem Lauf des Zeitplans trägt das Konto %q, erwartet weiter die Ersatzadresse", got)
 	}
 

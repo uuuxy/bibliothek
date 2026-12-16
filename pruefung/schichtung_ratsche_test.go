@@ -29,14 +29,14 @@ import (
 // datenbankschicht nennt die Pakete, die Anweisungen formulieren, und warum. Ein Eintrag mit
 // Schrägstrich am Ende gilt für alle Pakete darunter.
 var datenbankschicht = map[string]string{
-	"internal/repository": "Abfragen und Schreibpfade der Anwendung",
-	"internal/db":         "Pool, Migrationen, Rechte-Seed und Übernahmen beim Start; internal/repository/ bindet internal/db/ ein",
-	"internal/littera":    "Schreiber der einmaligen Übernahme aus Littera",
-	"internal/pgtest":     "Prüfhilfe, legt das Schema der Testdatenbank an",
-	"internal/testdaten":  "Prüfhilfe, legt Zeilen in der Testdatenbank an und leert sie",
-	"internal/testweg":    "Prüfhilfe, legt Zeilen an und liest sie, wo sie Pakete des Programms braucht",
-	"scripts":             "Einmal-Skripte außerhalb des Programms",
-	"cmd/":                "Einmal-Werkzeuge mit eigener Verbindung",
+	"internal/repository":  "Abfragen und Schreibpfade der Anwendung",
+	"internal/db":          "Pool, Migrationen, Rechte-Seed und Übernahmen beim Start; internal/repository/ bindet internal/db/ ein",
+	"internal/altsoftware": "Schreiber der einmaligen Übernahme aus der bisherigen Bibliothekssoftware",
+	"internal/pgtest":      "Prüfhilfe, legt das Schema der Testdatenbank an",
+	"internal/testdaten":   "Prüfhilfe, legt Zeilen in der Testdatenbank an und leert sie",
+	"internal/testweg":     "Prüfhilfe, legt Zeilen an und liest sie, wo sie Pakete des Programms braucht",
+	"scripts":              "Einmal-Skripte außerhalb des Programms",
+	"cmd/":                 "Einmal-Werkzeuge mit eigener Verbindung",
 }
 
 // sqlFunde zählt je Datei die Texte von Anweisungen und die Aufrufe, die eine abschicken.
@@ -329,13 +329,13 @@ func TestDatenbankAufrufe_ErkenntJedeForm(t *testing.T) {
 // Ein Eintrag mit Schrägstrich gilt für die Pakete darunter, ein Eintrag ohne nur für sich:
 // „internal/db" darf kein Paket „internal/db_export" freistellen.
 func TestInDatenbankschicht_GrenztPaketeAb(t *testing.T) {
-	drin := []string{"internal/repository", "internal/db", "internal/littera", "internal/testdaten", "cmd/littera-altbestand"}
+	drin := []string{"internal/repository", "internal/db", "internal/altsoftware", "internal/testdaten", "cmd/altsoftware-altbestand"}
 	for _, p := range drin {
 		if _, ok := inDatenbankschicht(p); !ok {
 			t.Errorf("%s gilt nicht als Datenbankschicht", p)
 		}
 	}
-	draussen := []string{"internal/api", "internal/jobs", "internal/auth", "internal/service", "internal/katalogdienste", "internal", "internal/repository_alt", "internal/db_export", "cmd", "internal/littera/neu", "."}
+	draussen := []string{"internal/api", "internal/jobs", "internal/auth", "internal/service", "internal/katalogdienste", "internal", "internal/repository_alt", "internal/db_export", "cmd", "internal/altsoftware/neu", "."}
 	for _, p := range draussen {
 		if eintrag, ok := inDatenbankschicht(p); ok {
 			t.Errorf("%s gilt als Datenbankschicht (Eintrag %q)", p, eintrag)

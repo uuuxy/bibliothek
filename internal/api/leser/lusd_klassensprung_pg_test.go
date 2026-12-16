@@ -13,7 +13,7 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Ein Gegangener aus der 10a steht aus Littera noch aktiv im Bestand, ein neuer Fünftklässler
+// Ein Gegangener aus der 10a steht aus der bisherigen Bibliothekssoftware noch aktiv im Bestand, ein neuer Fünftklässler
 // gleichen Namens kommt über die LUSD. Allein über den Namen landete das Kind auf dem alten
 // Datensatz, mit dessen Ausweis und Ausleihen. Der Klassensprung geht deshalb zur Entscheidung:
 // ohne Bestätigung ein neuer Datensatz, und der alte wird Ehemaliger; mit Bestätigung derselbe.
@@ -36,7 +36,7 @@ func TestKlassensprung_NamensvetterLandetNichtAufAltemDatensatz(t *testing.T) {
 				testdaten.LeereBestandsdaten(t, pool)
 				ctx := context.Background()
 				s := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
-				marke := "littera:90"
+				marke := "altsoftware:90"
 				alt := legeNmSchuelerAn(t, ctx, pool, nmSchueler{vorname: "Max", nachname: "Muster", klasse: "10a", barcode: "KS-1", lusdID: &marke})
 				datei := modus.datei(nmZeile(2, "Max", "Muster", "5a", modus.geb))
 

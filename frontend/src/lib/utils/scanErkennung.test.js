@@ -45,7 +45,7 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 
 	it.each([
 		['Etikett eines Buchs', 'B-00123'],
-		['EAN eines Littera-Etiketts', '7688700012351'],
+		['EAN eines Etiketts aus der bisherigen Bibliothekssoftware', '7688700012351'],
 		['Ausweis mit Großbuchstaben', 'A-104711']
 	])('%s, vom Scanner getippt: Scan', (_name, nummer) => {
 		expect(tippe(erzeugeScanErkennung(), [...zeichen(nummer, 5), ENTER(5)])).toBe(true);

@@ -16,7 +16,7 @@ import (
 // Das Datum kommt aus `zugang_am`: der Tag, an dem das Exemplar in den Bestand kam.
 // `erworben_am` ist der Tag, an dem die Zeile entstand, und die entsteht im Bestellweg beim
 // Bestellen: Ein im Dezember bestelltes, im Februar geliefertes Buch stünde damit im Dezember,
-// und Exemplare im Zulauf stünden darin, obwohl sie nicht da sind. Bei der Littera-Übernahme
+// und Exemplare im Zulauf stünden darin, obwohl sie nicht da sind. Bei der Übernahme aus der bisherigen Bibliothekssoftware
 // ist es das echte Datum aus der Altanwendung, nicht das des Imports.
 
 // ZugangsZeile ist ein Zugang, wie er im Buch steht.
@@ -29,7 +29,7 @@ type ZugangsZeile struct {
 	// Bestellung hinterlegt ist — dann gibt es keinen Lieferanten, den man nennen könnte.
 	Lieferant string `json:"lieferant"`
 	// Topf: das Eigentum, soweit es belegt ist (exemplarTopfBelegtSQL): am Exemplar
-	// ausdrücklich gesetzt (etwa aus dem Littera-Vermerk), sonst der Topf der Bestellung, aus
+	// ausdrücklich gesetzt (etwa aus dem Vermerk der bisherigen Bibliothekssoftware), sonst der Topf der Bestellung, aus
 	// der das Exemplar kam. Leer, wenn es beides nicht gibt. Bewusst nicht aus `ist_lernmittel`
 	// des Titels abgeleitet: Beim Zugang geht es darum, aus welchem Geld das Buch bezahlt wurde
 	// („eine Bestellung = ein Topf"). Der Titel ist dort nur ein Vorschlag: Er darf im

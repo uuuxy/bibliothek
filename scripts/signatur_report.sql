@@ -1,5 +1,5 @@
 -- =============================================================================
--- Signatur-Harmonisierungs-Report (nach Littera-Import / Migration 038)
+-- Signatur-Harmonisierungs-Report (nach Import aus der bisherigen Bibliothekssoftware / Migration 038)
 -- Aufruf: docker exec -i bibliothek-db-local psql -U postgres -d bibliothek < scripts/signatur_report.sql
 -- (oder direkt in psql/DBeaver gegen die Zieldatenbank)
 -- =============================================================================

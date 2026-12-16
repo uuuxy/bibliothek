@@ -12,7 +12,7 @@ geführt wird, steht am Ende.
 
 ### Etappe 1: am Schulserver
 
-Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Littera-Übernahme
+Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Übernahme aus der bisherigen Bibliothekssoftware
 (entschieden am 28.09.2026). R7, R8 und R9 sind Risiken aus [ARCHITEKTUR.md](ARCHITEKTUR.md)
 11.1.
 
@@ -29,9 +29,9 @@ Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Litter
 Nur, was kein Test leisten kann.
 
 - [ ] Frage: Kleben Etiketten mit einer Nummer „B-…“ aus der Zeit am Testserver an Büchern? (7.2)
-- [ ] Schulbücher, die in Littera kein „LMF“ trugen, auf „Lernmittel“ umstellen. (7.2)
+- [ ] Schulbücher, die in der bisherigen Bibliothekssoftware kein „LMF“ trugen, auf „Lernmittel“ umstellen. (7.2)
 - [ ] Die Blätter des Programms einmal auf Papier ansehen. (7.10)
-- [ ] Mit dem Scanner je ein Littera-Etikett, ein gedrucktes Etikett und eine ISBN mit Preiszusatz
+- [ ] Mit dem Scanner je ein Etikett aus der bisherigen Bibliothekssoftware, ein gedrucktes Etikett und eine ISBN mit Preiszusatz
   scannen. (7.10)
 - [ ] Das Blatt mit den zwei Schlüsseln ausfüllen. (9.9, R7)
 - [ ] In Excel für Windows eine kleine Leserliste anlegen und in jedem CSV-Format speichern, das
@@ -44,7 +44,7 @@ Nur, was kein Test leisten kann.
 
 ### Vielleicht einbauen
 
-- [ ] Zugangs- und Abgangsbuch: Die Littera-Barcodes eines Klassensatzes stehen einzeln statt als
+- [ ] Zugangs- und Abgangsbuch: Die Barcodes aus der bisherigen Bibliothekssoftware eines Klassensatzes stehen einzeln statt als
   „erste – letzte“. (5.235)
 - [ ] Gesuchte Bücher: Kontoauszug und Abgängerliste nennen ein gesuchtes Buch „überfällig“, die
   Buchakte zeigt kein „Gesucht“. (5.269)
@@ -68,7 +68,7 @@ Herkunft.
 
 ### 4.24 Eigentumsvermerk auf neuen Etiketten
 
-Neue Etiketten der Schülerbücherei tragen den Wortlaut der alten Littera-Etiketten (entschieden
+Neue Etiketten der Schülerbücherei tragen den Wortlaut der alten Etiketten aus der bisherigen Bibliothekssoftware (entschieden
 am 28.09.2026). Er wird beim Einrichten unter Einstellungen → Schule eingetragen; ohne Eintrag
 trägt ein neues Etikett keinen Vermerk.
 
@@ -77,12 +77,12 @@ trägt ein neues Etikett keinen Vermerk.
 Eine Zeile des Bestandsbuchs trägt alle Barcodes eines Titels von einem Tag; fortlaufende ab drei
 stehen als „erste – letzte“ (`barcodeText` in `internal/bestandsbuch/zeilen.go`). Fortlaufend
 heißt dort: Die ganze Nummer steigt um eins, wie bei den Barcodes, die das Programm vergibt. Ein
-Littera-Barcode trägt die laufende Nummer vorn, dahinter Bibliotheksnummer, Länge und Prüfziffer
-(`internal/littera/barcode.go`). Zwei aufeinanderfolgende Littera-Exemplare erkennt die Regel
-deshalb nicht: Ein Klassensatz aus Littera steht mit jedem Barcode einzeln da, am Bildschirm über
+Barcode aus der bisherigen Bibliothekssoftware trägt die laufende Nummer vorn, dahinter Bibliotheksnummer, Länge und Prüfziffer
+(`internal/altsoftware/barcode.go`). Zwei aufeinanderfolgende Exemplare aus der bisherigen Bibliothekssoftware erkennt die Regel
+deshalb nicht: Ein Klassensatz aus der bisherigen Bibliothekssoftware steht mit jedem Barcode einzeln da, am Bildschirm über
 viele Zeilen und ebenso auf dem Blatt.
 
-Vorschlag: `barcodeText` liest auch Littera-Barcodes (gleiche Bibliotheksnummer, Exemplarnummer je
+Vorschlag: `barcodeText` liest auch Barcodes aus der bisherigen Bibliothekssoftware (gleiche Bibliotheksnummer, Exemplarnummer je
 um eins höher). Das Blatt nennt weiter jede Nummer, nur kürzer; Bildschirm und Blatt ändern sich
 zusammen.
 
@@ -152,12 +152,12 @@ Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten d
 Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
 geändert wird sie nur auf Auftrag.
 
-### 7.2 Nach der Littera-Übernahme
+### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
-1. Ob die Theke die kurze Nummer der Littera-Etiketten annehmen muss
+1. Ob die Theke die kurze Nummer der Etiketten aus der bisherigen Bibliothekssoftware annehmen muss
    ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
 2. Exemplare mit LMF-Nummer: Am Testserver sind sie Sammelbestände, die Nummer klebt auf keinem Buch;
-   fast alle ihre Titel stehen mit derselben ISBN in Littera. Was dort fehlt und in der Schule steht,
+   fast alle ihre Titel stehen mit derselben ISBN in der bisherigen Bibliothekssoftware. Was dort fehlt und in der Schule steht,
    kommt über den Listenimport herein, der es ohne Etikett anlegt.
 3. Etiketten mit `B-`-Nummern aus der Zeit am Testserver: Dort sind welche als gedruckt vermerkt, und
    die neue Datenbank vergibt ab `B-10001` neu. Klebt ein solches Etikett an einem Buch der Schule,
@@ -165,7 +165,7 @@ geändert wird sie nur auf Auftrag.
    Testservers, bevor die Schule neue Etiketten druckt:
    `SELECT max(substr(barcode_id, 3)::bigint) FROM buecher_exemplare WHERE barcode_id ~ '^B-[0-9]{1,15}$';` am
    Testserver, `SELECT setval('barcode_seq', <höchste>);` am Schulserver.
-4. Schulbücher ohne „LMF“ in Littera kamen als Bibliotheksbücher an ([SCRIPTS.md](SCRIPTS.md),
+4. Schulbücher ohne „LMF“ in der bisherigen Bibliothekssoftware kamen als Bibliotheksbücher an ([SCRIPTS.md](SCRIPTS.md),
    Abschnitt 1a). Finden: Statistik, Bestand „Freihand“, Renner, „Alle anzeigen“ (bis 100 Titel).
    Umstellen: Titel-Verwaltung, Titel anklicken, „An der Schule“, „Lernmittel“. Laufende Ausleihen
    behalten ihre Frist.
@@ -194,7 +194,7 @@ ab ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 7.0); die Sperre am Eingang lässt
 ### 7.7 Abnahmen
 
 Ablauf in [abnahme_checkliste.md](abnahme_checkliste.md). Sie prüft echte Daten, also nur am
-Schulserver, und erst nach der Littera-Übernahme (7.2).
+Schulserver, und erst nach der Übernahme aus der bisherigen Bibliothekssoftware (7.2).
 
 - Flows 1–3 mit dem Sekretariat: LUSD-Import, Versetzung (vor dem Schuljahreswechsel),
   Klassensatz erledigen. Dabei um Geburtsdatum und Eintrittsdatum im LUSD-Bericht bitten.
@@ -216,7 +216,7 @@ Schulserver, und erst nach der Littera-Übernahme (7.2).
 **Etiketten am Scanner.** Die Tests tippen wie ein Handscanner (`scanneWieScanner`), wissen aber
 nicht, was der Scanner der Schule bei EAN-13 mitschickt: Prüfziffer und Preiszusatz (P2/P5) sind
 Einstellungen des Geräts. Je einmal scannen, zuerst im Editor, dann an Theke und Inventur: ein
-Littera-Etikett an einem Buch (im Editor 13 Ziffern; Theke und Inventur finden das Buch), ein vom
+Etikett aus der bisherigen Bibliothekssoftware an einem Buch (im Editor 13 Ziffern; Theke und Inventur finden das Buch), ein vom
 Programm gedrucktes Etikett mit `B-` oder `LMF-`, den ISBN-Strichcode auf der Rückseite eines Buchs
 mit fünfstelligem Preiszusatz (im ISBN-Feld beim Titel anlegen kommen 13 Ziffern an; `isbnFormen.js`
 kennt nur 10 oder 13).

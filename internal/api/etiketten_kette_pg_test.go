@@ -276,7 +276,7 @@ func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {
 		{"alle mit Marke", "?q=ZAEHLERMARKE&status=alle", 5},
 		{"offen ueber Barcode", "?q=ZM-FREMD", 1},
 		// Der Aufdruck nennt 76887, der Scanner liefert die EAN-13.
-		{"offen ueber den Scan eines Littera-Etiketts", "?q=7688700012351", 1},
+		{"offen ueber den Scan eines Etiketts aus der bisherigen Bibliothekssoftware", "?q=7688700012351", 1},
 		// Die Titelsuche des Programms: jedes Wort für sich, die Reihenfolge zählt nicht.
 		{"Titel Wort fuer Wort", "?q=titel+zaehlermarke", 3},
 	}
@@ -307,7 +307,7 @@ func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {
 // Liste und Zähler suchen den Titel mit der Titelsuche des Programms. Die Datenbank
 // speichert Titeltexte mit einem Leerzeichen zwischen den Wörtern (Migration 160), und beide
 // lesen den Suchtext in derselben Form (etikettenSuche): Wer den Titel tippt, wie er in
-// Littera stand, findet seine Etiketten trotzdem.
+// der bisherigen Bibliothekssoftware stand, findet seine Etiketten trotzdem.
 func TestEtikettenkette_LeerraumInFolgeTrenntSuchtextUndTitelNicht(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)

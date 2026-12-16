@@ -139,7 +139,7 @@ func (a *TitelAbfragen) gleicheBestandAb(ctx context.Context, q Datenbank, titel
 func (a *TitelAbfragen) gleicheExemplareAn(ctx context.Context, q Datenbank, titelID string, aktuellerBestand, erwarteterBestand int, bearbeiterID string) error {
 	if erwarteterBestand > aktuellerBestand {
 		// Nummern aus barcode_seq, dieselbe Quelle wie Bestellwesen, Vergabe von Hand und Import aus
-		// Littera: eine Quelle für alle Wege.
+		// der bisherigen Bibliothekssoftware: eine Quelle für alle Wege.
 		barcodes, err := zieheFreieExemplarBarcodes(ctx, q, erwarteterBestand-aktuellerBestand)
 		if err != nil {
 			return fmt.Errorf("fehler beim generieren von exemplaren im batch: %w", err)

@@ -97,7 +97,7 @@ func meldeEmailKollision(w http.ResponseWriter, err error) bool {
 
 // pruefeKeineLeserzeileOhneKonto bremst, wenn ein Kollege gleichen Namens schon eine
 // Leserzeile ohne Konto hat: nach dem Löschen seines Kontos oder aus der
-// Littera-Übernahme. Der Wächter trg_benutzer_hat_leserzeile hängt jedem neuen Konto eine
+// Übernahme aus der bisherigen Bibliothekssoftware. Der Wächter trg_benutzer_hat_leserzeile hängt jedem neuen Konto eine
 // frische Leserzeile an — dieselbe Person stünde dann zweimal in der Leserdatei, einmal mit
 // Ausweis und Geschichte, einmal leer. Der Weg zum Konto an der vorhandenen Zeile ist die
 // Schul-E-Mail in der Akte (LegeKollegiumskontoAn); dorthin verweist die Antwort (409).

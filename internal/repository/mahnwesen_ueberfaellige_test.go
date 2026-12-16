@@ -47,7 +47,7 @@ func TestLadeUeberfaelligeNachKlasse_GruppiertKorrekt(t *testing.T) {
 		AddRow("a2", "s2", "Anna Müller", "7A", false, "A-2", "Die Räuber", "Schiller", "978-2", "", "B-2", frist.AddDate(0, 0, 1), 16, 0, ohneDatum).
 		AddRow("a3", "s1", "Anna Müller", "7A", false, "A-1", "Woyzeck", "Büchner", "978-3", "", "B-3", frist.AddDate(0, 0, 2), 15, 0, ohneDatum).
 		// Zweite Klasse — löst die Reallokation des klassen-Slices aus. Die Mahnstufe ohne
-		// Datum ist der Fall einer aus Littera übernommenen Ausleihe.
+		// Datum ist der Fall einer aus der bisherigen Bibliothekssoftware übernommenen Ausleihe.
 		AddRow("a4", "s3", "Ben Yilmaz", "8B", false, "A-3", "Effi Briest", "Fontane", "978-4", "", "B-4", frist, 17, 1, ohneDatum)
 
 	mock.ExpectQuery(`SELECT a\.id, s\.id, s\.vorname \|\| ' ' \|\| s\.nachname, s\.klasse`).

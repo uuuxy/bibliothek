@@ -28,7 +28,7 @@ type UeberfaelligesMedium struct {
 	// Mahnstufe zählt die gedruckten Mahnbriefe zu dieser Ausleihe.
 	Mahnstufe int `json:"mahnstufe"`
 	// LetztesMahndatum ist der Kalendertag der Schule, an dem zuletzt gemahnt wurde
-	// (JJJJ-MM-TT). Leer ohne Mahnung und bei einer aus Littera übernommenen Mahnstufe.
+	// (JJJJ-MM-TT). Leer ohne Mahnung und bei einer aus der bisherigen Bibliothekssoftware übernommenen Mahnstufe.
 	LetztesMahndatum string `json:"letztes_mahndatum,omitempty"`
 }
 

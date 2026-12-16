@@ -19,7 +19,7 @@ import (
 //
 // Was eine Abweichung kostet: Eine neue Vorsilbe an einer Stelle fällt zwar laut aus (ohne Netz
 // „unklar", beim Nachbuchen „nicht gebucht") — aber erst im Betrieb, an der Theke, vor einem
-// Kind. Das Muster für diese Prüfung steht im Haus: internal/littera/platzhalter_domain_test.go
+// Kind. Das Muster für diese Prüfung steht im Haus: internal/altsoftware/platzhalter_domain_test.go
 // hält zwei Konstanten gegeneinander; hier sind es zwei Sprachen, also wird die JS-Datei
 // gelesen.
 //

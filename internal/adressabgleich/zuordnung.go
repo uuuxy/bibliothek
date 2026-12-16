@@ -70,7 +70,7 @@ const (
 var wegJeStufe = [anzahlStufen]string{"Name", "Name in anderer Schreibung", "Teil des Nachnamens"}
 
 // BerechneZuordnung bestimmt, welches Konto welche Adresse bekommt. Die Regeln:
-//   - Nur aktive Konten mit einer Platzhalter-Adresse (platzhalterDomain, etwa „@littera.invalid")
+//   - Nur aktive Konten mit einer Platzhalter-Adresse (platzhalterDomain, etwa „@altsoftware.invalid")
 //     bekommen eine Adresse; eine echte Adresse ändert der Abgleich nie, denn bei der Anmeldung über
 //     den Mailserver ist sie der Anmeldename.
 //   - Nur Adressen der Schule (schulDomain) zählen; private Adressen im Adressbuch nicht.

@@ -56,12 +56,12 @@ var (
 	ErrZusammenfuehrenZweiKonten = errors.New("beide datensätze haben ein eigenes zugangskonto")
 )
 
-// PlatzhalterDomain ist die Domäne der Ersatzadressen aus der Littera-Übernahme. Sie
-// steht hier und nicht in internal/littera, weil dieses Paket littera nicht importieren
-// darf — littera importiert repository, ein Zyklus wäre die Folge. Die Übernahme hält
-// ihre eigene Konstante dagegen (internal/littera/platzhalter_domain_test.go), damit ein
+// PlatzhalterDomain ist die Domäne der Ersatzadressen aus der Übernahme. Sie
+// steht hier und nicht in internal/altsoftware, weil dieses Paket altsoftware nicht importieren
+// darf — altsoftware importiert repository, ein Zyklus wäre die Folge. Die Übernahme hält
+// ihre eigene Konstante dagegen (internal/altsoftware/platzhalter_domain_test.go), damit ein
 // Umbenennen nicht still eine der beiden Seiten stehen lässt.
-const PlatzhalterDomain = "@littera.invalid"
+const PlatzhalterDomain = "@altsoftware.invalid"
 
 // ZusammenfuehrenAuftrag benennt die beiden Datensätze. Das Abgangsjahr rechnet das
 // Zusammenführen aus der übernommenen Klasse, mit derselben Regel wie die Handanlage
@@ -177,7 +177,7 @@ func erster(a, b *string) *string {
 	return nil
 }
 
-// ersteLUSDID ist die LUSD-ID zweier Datensätze. Eine Herkunftsmarke aus Littera verdrängt sie nicht, auch wenn
+// ersteLUSDID ist die LUSD-ID zweier Datensätze. Eine Herkunftsmarke aus der bisherigen Bibliothekssoftware verdrängt sie nicht, auch wenn
 // ihr Datensatz führt: Der andere wird gelöscht, und der nächste LUSD-Import fände die Person nicht mehr.
 func ersteLUSDID(a, b *string) *string {
 	if !hatEchteLUSDID(a) && hatEchteLUSDID(b) {
@@ -406,8 +406,8 @@ func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, er
 // Constraint-Meldung, die niemand liest.
 //
 // Eine Ausnahme, und nur diese: ein Konto unter der Platzhalter-Domäne. Es ist kein
-// Zugang, sondern Füllmaterial — die Übernahme aus Littera braucht für jedes Konto
-// eine Adresse, die Leserdatei dort führt aber keine (internal/littera:
+// Zugang, sondern Füllmaterial — die Übernahme aus der bisherigen Bibliothekssoftware braucht für jedes Konto
+// eine Adresse, die Leserdatei dort führt aber keine (internal/altsoftware:
 // schreiber_personen.go). Die Domäne ist nach RFC 2606 dauerhaft reserviert, kein
 // Mailserver löst sie auf — mit dieser Adresse kommt am Schul-Mailserver niemand hinein.
 // Trägt das Konto eine LDAP-Kennung, meldet sich damit jemand am Verzeichnisdienst an: Dann
@@ -418,7 +418,7 @@ func verschiebeVorgaenge(ctx context.Context, tx pgx.Tx, ziel, quelle string, er
 // Platzhalter-Konto und ein echtes — zwei Konten, aber nur ein Zugang.
 //
 // Die Bedingung ist eng: Geräumt wird nur, wenn die andere Seite ein echtes Konto hat.
-// Stehen zwei Platzhalter gegeneinander (zwei Littera-Zeilen derselben Person), bleibt
+// Stehen zwei Platzhalter gegeneinander (zwei Zeilen aus der bisherigen Bibliothekssoftware derselben Person), bleibt
 // der Abbruch — dort ist nichts zu retten und nichts zu entscheiden, was diese Schicht
 // wüsste.
 func verschiebeZugangskonto(ctx context.Context, tx pgx.Tx, ziel, quelle string, g *gewanderteVorgaenge) error {

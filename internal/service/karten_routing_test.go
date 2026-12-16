@@ -31,7 +31,7 @@ func TestEchteKartennummerFindetDenSchueler(t *testing.T) {
 	}
 }
 
-// TestLehrerausweisOhnePraefix: Ein Lehrerausweis ohne Vorsilbe lädt die Lehrkraft. Littera
+// TestLehrerausweisOhnePraefix: Ein Lehrerausweis ohne Vorsilbe lädt die Lehrkraft. Die bisherige Bibliothekssoftware
 // kennt keinen Unterschied zwischen Schüler- und Lehrerausweis, auf dem Aufdruck steht nur ein
 // anderes Wort; fragte die Auflösung ohne Vorsilbe nur Bücher und Schüler ab, liefe der Ausweis
 // bis in die Volltextsuche und meldete „keine Treffer". Beide stehen in der Tabelle leser; die
@@ -78,10 +78,10 @@ func TestUnbekannteKarteLandetInDerSuche(t *testing.T) {
 	}
 }
 
-// TestLitteraErsatznummerFindetDenSchueler: Die Littera-Übernahme gibt einem Schüler ohne
-// eindeutige Ausweisnummer „L-<Littera-Nummer>" (internal/littera, ausweis). „L-" sagt nur
+// TestAltsoftwareErsatznummerFindetDenSchueler: Die Übernahme aus der bisherigen Bibliothekssoftware gibt einem Schüler ohne
+// eindeutige Ausweisnummer „L-<Nummer aus der bisherigen Bibliothekssoftware>" (internal/altsoftware, ausweis). „L-" sagt nur
 // „Ausweis", nicht „Lehrkraft": Der Schüler muss über den neu gedruckten Ausweis zu laden sein.
-func TestLitteraErsatznummerFindetDenSchueler(t *testing.T) {
+func TestAltsoftwareErsatznummerFindetDenSchueler(t *testing.T) {
 	svc := &OmniboxDienst{
 		katalogAbfragen: &weicheKatalogAttrappe{exemplare: map[string]*repository.Exemplar{}},
 		leserAbfragen: &weicheLeserAttrappe{leser: map[string]*repository.Leser{
@@ -97,7 +97,7 @@ func TestLitteraErsatznummerFindetDenSchueler(t *testing.T) {
 	}
 }
 
-// TestVorsilbeEntscheidetNichtDieTabelle: „S-" und „L-" sagen nur „Ausweis". Littera kennt
+// TestVorsilbeEntscheidetNichtDieTabelle: „S-" und „L-" sagen nur „Ausweis". Die bisherige Bibliothekssoftware kennt
 // die Vorsilben nicht, und auf dem Ausweis stehen sie auch nicht — eine Lehrkraft mit
 // S-Nummer muss laden.
 func TestVorsilbeEntscheidetNichtDieTabelle(t *testing.T) {

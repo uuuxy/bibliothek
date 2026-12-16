@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
-	"bibliothek/internal/littera"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/testdaten"
@@ -79,7 +79,7 @@ func TestSignaturBereich_AnfangMitGrenze(t *testing.T) {
 
 // TestSignaturenEndpunkte belegt die beiden Türen am echten Bestand: Die Liste der Signaturen
 // kommt aus buecher_titel.signatur, und eine Signatur zeigt genau die Titel, die die Liste zu ihr
-// zählt. In Litteras Systematik sind „Eng" und „Eng 3" zwei Gruppen, die nur gleich anfangen.
+// zählt. In der Systematik der bisherigen Bibliothekssoftware sind „Eng" und „Eng 3" zwei Gruppen, die nur gleich anfangen.
 func TestSignaturenEndpunkte(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -136,10 +136,10 @@ func TestSignaturenEndpunkte(t *testing.T) {
 	}
 }
 
-// Die Liste fasst nach der Regaladresse zusammen, dem Teil vor dem Trenner. Die Littera-
-// Übernahme schreibt an jeden Titel die ganze Aufschrift des Buchrückens („LMF Deu 7 / Bie"):
+// Die Liste fasst nach der Regaladresse zusammen, dem Teil vor dem Trenner. Die Übernahme
+// aus der bisherigen Bibliothekssoftware schreibt an jeden Titel die ganze Aufschrift des Buchrückens („LMF Deu 7 / Bie"):
 // Je Aufschrift eine Zeile wären es Tausende Einträge, die meisten mit einem einzigen Titel.
-// Schreiber (littera.SignaturAus) und Leser stehen im selben Test.
+// Schreiber (altsoftware.SignaturAus) und Leser stehen im selben Test.
 func TestSignaturenListe_FasstNachRegaladresseZusammen(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -149,11 +149,11 @@ func TestSignaturenListe_FasstNachRegaladresseZusammen(t *testing.T) {
 	nachbar := regal + "X"
 	aufschriften := []string{
 		regal,
-		littera.SignaturAus(regal, "Bie"),
-		littera.SignaturAus(regal, "Gri"),
+		altsoftware.SignaturAus(regal, "Bie"),
+		altsoftware.SignaturAus(regal, "Gri"),
 		// Die zweite Zeile trägt in der Sicherung 235-mal selbst den Trenner.
-		littera.SignaturAus(regal, "PoWi / Ich"),
-		littera.SignaturAus(nachbar, "Abc"),
+		altsoftware.SignaturAus(regal, "PoWi / Ich"),
+		altsoftware.SignaturAus(nachbar, "Abc"),
 	}
 	for i, aufschrift := range aufschriften {
 		testdaten.LegeExemplarMitSignaturAn(t, pool, aufschrift, fmt.Sprintf("SIGR-%d-%s", i, suffix))

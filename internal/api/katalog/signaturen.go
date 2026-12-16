@@ -30,7 +30,7 @@ type signaturGruppe struct {
 // kennte die der Bücher nicht.
 //
 // Zusammengefasst wird nach der Regaladresse (repository.sqlSignaturRegaladresse): „LMF Deu 7
-// / Bie" und „LMF Deu 7 / Gri" stehen im selben Regal. Das Kürzel dahinter ordnet in Littera
+// / Bie" und „LMF Deu 7 / Gri" stehen im selben Regal. Das Kürzel dahinter ordnet in der bisherigen Bibliothekssoftware
 // innerhalb des Regals (Vorgabe: die ersten drei Buchstaben des Verfassers) und gehört meist
 // zu einem einzigen Titel; als Vorschlag für ein neues Buch und als Bereich einer Inventur
 // taugt nur das Regal.

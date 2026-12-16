@@ -88,7 +88,7 @@ export function leeresBuchFormular() {
 		istLernmittel: false,
 		track: '',
 		mehrjahresband: false,
-		// Wie bei Littera kommt mit dem Titel das erste Exemplar: Ohne Exemplar stünde das
+		// Wie bei der bisherigen Bibliothekssoftware kommt mit dem Titel das erste Exemplar: Ohne Exemplar stünde das
 		// neue Buch in keinem Katalog. Wer nur den Titel will, trägt 0 ein.
 		stock: 1,
 		// Leer: Die neuen Exemplare stehen an ihrem Platz nach der Signatur.

@@ -27,7 +27,7 @@ func TestTitelExemplare_UnlesbareZeileIstEinFehler(t *testing.T) {
 
 	// NULL in einer Spalte, die in string gelesen wird (NULL-Scan-Bugklasse): Der Scan scheitert.
 	zeilen := pgxmock.NewRows([]string{"id", "barcode_id", "zustand_notiz", "ist_ausleihbar", "ist_ausgesondert",
-		"zustand_abwertung_prozent", "ist_verfuegbar", "eigentum", "eigentum_herkunft", "littera_eigentumsvermerk"}).
+		"zustand_abwertung_prozent", "ist_verfuegbar", "eigentum", "eigentum_herkunft", "altsoftware_eigentumsvermerk"}).
 		AddRow("e1", "B-1", "", true, false, 0, true, "land", "vorgabe", "").
 		AddRow("e2", nil, "", true, false, 0, true, "land", "vorgabe", "")
 	mock.ExpectQuery("SELECT e.id, e.barcode_id").WithArgs("t1").WillReturnRows(zeilen)

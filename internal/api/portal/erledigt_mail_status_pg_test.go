@@ -119,13 +119,13 @@ func TestAnliegenErledigen_MailAusfallStehtInDerAntwort(t *testing.T) {
 		}
 	})
 
-	// Ein Konto aus Littera ohne E-Mail trägt eine Adresse, die es nicht gibt. Ein Mailserver, der sie zur
+	// Ein Konto aus der bisherigen Bibliothekssoftware ohne E-Mail trägt eine Adresse, die es nicht gibt. Ein Mailserver, der sie zur
 	// Weiterleitung annimmt, meldet keinen Fehler, und die Theke hielte die Lehrkraft für benachrichtigt.
-	t.Run("Ersatzadresse aus Littera → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
+	t.Run("Ersatzadresse aus der bisherigen Bibliothekssoftware → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
 		srv.Mail = mailAttrappe{sende: func(m mailservice.Nachricht) error { t.Errorf("Mail an %q", m.An); return nil }}
 		var id string
 		if err := pool.QueryRow(ctx, `WITH k AS (INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv, anmeldeverfahren, ldap_kennung)
-				VALUES ('Lea', 'Littera', 'Littera-42@littera.invalid', 'kollegium', true, 'ldap', 'LIT') RETURNING id)
+				VALUES ('Lea', 'Altsoftware', 'Altsoftware-42@altsoftware.invalid', 'kollegium', true, 'ldap', 'LIT') RETURNING id)
 			INSERT INTO lehrer_anliegen (art, titel_text, angefordert_von) SELECT 'wunsch', 'Faust II', id FROM k RETURNING id`).Scan(&id); err != nil {
 			t.Fatalf("Anliegen anlegen: %v", err)
 		}
@@ -235,9 +235,9 @@ func TestKlassensatzReservierungErledigen_MailAusfallStehtInDerAntwort(t *testin
 		}
 	})
 
-	t.Run("Ersatzadresse aus Littera → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
+	t.Run("Ersatzadresse aus der bisherigen Bibliothekssoftware → keine_adresse, Versand wird nicht versucht", func(t *testing.T) {
 		srv.Mail = mailAttrappe{sende: func(m mailservice.Nachricht) error { t.Errorf("Mail an %q", m.An); return nil }}
-		if _, err := pool.Exec(ctx, `UPDATE benutzer SET email = 'littera-43@littera.invalid' WHERE id = $1`, lehrerID); err != nil {
+		if _, err := pool.Exec(ctx, `UPDATE benutzer SET email = 'altsoftware-43@altsoftware.invalid' WHERE id = $1`, lehrerID); err != nil {
 			t.Fatal(err)
 		}
 		if got := mailStatusAusAntwort(t, erledige(t)); got != "keine_adresse" {

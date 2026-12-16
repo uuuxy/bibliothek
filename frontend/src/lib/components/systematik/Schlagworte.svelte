@@ -1,5 +1,5 @@
 <!-- @component Schlagworte — der Reiter „Schlagworte“ unter „Systematik & Schlagworte“. Eine freie
-     Liste bleibt wie in Littera durch Pflege brauchbar: Jede Zeile ist ein Wort mit seiner Titelzahl
+     Liste bleibt wie in der bisherigen Bibliothekssoftware durch Pflege brauchbar: Jede Zeile ist ein Wort mit seiner Titelzahl
      (SchlagwortTabelle); Umbenennen, Zusammenführen und Verweis anlegen öffnen einen Dialog
      (SchlagwortPflegeDialog), Löschen fragt mit der Zahl der Titel nach, der Schalter setzt die
      Filter-Markierung für das Portal. Markierte Zeilen löscht die AuswahlLeiste auf einmal, über

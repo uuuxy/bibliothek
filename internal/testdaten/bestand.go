@@ -9,7 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// kennung ist Litteras Schreibweise für Lernmittel am Anfang eines Titels oder einer Signatur.
+// kennung ist die Schreibweise der bisherigen Bibliothekssoftware für Lernmittel am Anfang eines Titels oder einer Signatur.
 var kennung = regexp.MustCompile(`(?i)^lmf[ -]`)
 
 func hatKennung(wert string) bool { return kennung.MatchString(strings.TrimSpace(wert)) }

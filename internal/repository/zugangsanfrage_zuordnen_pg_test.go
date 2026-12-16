@@ -150,15 +150,15 @@ func TestZugangsanfrageZuordnen(t *testing.T) {
 	})
 }
 
-// Der zweite Fall des Knopfes: Die Person wurde aus Littera übernommen. Ihr Eintrag hat
+// Der zweite Fall des Knopfes: Die Person wurde aus der bisherigen Bibliothekssoftware übernommen. Ihr Eintrag hat
 // dort bereits ein Konto — mit einer Ersatzadresse unter der Platzhalter-Domäne, weil die
-// Übernahme für jedes Konto eine Adresse braucht und die Littera-Leserdatei keine führt.
+// Übernahme für jedes Konto eine Adresse braucht und die Leserdatei aus der bisherigen Bibliothekssoftware keine führt.
 //
 // Ein Abbruch des Zusammenführens („beide Datensätze haben ein
 // eigenes Zugangskonto") wäre an dieser Stelle falsch: Über eine Adresse
 // unter .invalid meldet sich niemand an — die Anmeldung läuft über IMAP gegen den
 // Schul-Mailserver. Es stehen zwei Konten da, aber nur ein Zugang.
-func TestZugangsanfrageZuordnen_LitteraPlatzhalterWeicht(t *testing.T) {
+func TestZugangsanfrageZuordnen_AltsoftwarePlatzhalterWeicht(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
@@ -167,7 +167,7 @@ func TestZugangsanfrageZuordnen_LitteraPlatzhalterWeicht(t *testing.T) {
 	var ziel, platzhalterKonto string
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv)
-		VALUES ('Ruth', 'Övermann', 'littera-4711@littera.invalid', 'kollegium', true)
+		VALUES ('Ruth', 'Övermann', 'altsoftware-4711@altsoftware.invalid', 'kollegium', true)
 		RETURNING id::text, leser_id::text`).Scan(&platzhalterKonto, &ziel); err != nil {
 		t.Fatalf("übernommenes Konto anlegen: %v", err)
 	}

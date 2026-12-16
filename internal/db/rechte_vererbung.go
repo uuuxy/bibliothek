@@ -80,7 +80,7 @@ const sqlVererbeEinzelrechte = `
 		('export_books', 'import_export_books'), ('edit_keywords', 'edit_systematik'),
 		('delete_losses', 'manage_inventory'), ('manage_suppliers', 'create_orders'),
 		('handle_reports', 'handle_requests'), ('edit_mail_templates', 'manage_settings'),
-		('view_system_status', 'manage_settings'), ('import_littera', 'manage_settings'),
+		('view_system_status', 'manage_settings'), ('import_altsoftware', 'manage_settings'),
 		('edit_card_layout', 'manage_school_settings'), ('view_admin_log', 'manage_users'))
 		AS neu(permission, ursprung) ON rp.permission = neu.ursprung
 	ON CONFLICT (role, permission) DO NOTHING

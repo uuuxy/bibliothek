@@ -26,7 +26,7 @@ import (
 // Administrator legt danach niemand mehr im Programm an.
 //
 // Gegenproben: Ohne Zugang genügt delete_students weiter (Praktikum, Schüler, das Konto einer aus
-// Littera übernommenen Lehrkraft unter der Ersatzadresse), und ein Administrator löscht weiter
+// der bisherigen Bibliothekssoftware übernommenen Lehrkraft unter der Ersatzadresse), und ein Administrator löscht weiter
 // alles in einem Schritt. Die Akte sagt der Oberfläche, ob ein Zugang da ist (hat_zugang).
 func TestLeserLoeschen_ZugangVerlangtKontenrecht(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -208,9 +208,9 @@ func TestLeserLoeschen_ZugangVerlangtKontenrecht(t *testing.T) {
 	// Über den Verzeichnisdienst meldet sich ein Konto mit seiner Kennung an, gleich welche
 	// Adresse es trägt: Ein übernommenes Konto mit Ersatzadresse ist dann ein Zugang.
 	t.Run("ein LDAP-Konto mit Ersatzadresse ist ein Zugang", func(t *testing.T) {
-		lea := leserMitKonto(t, "littera-4712@littera.invalid", "admin", true)
+		lea := leserMitKonto(t, "altsoftware-4712@altsoftware.invalid", "admin", true)
 		if _, err := pool.Exec(ctx, `UPDATE benutzer SET anmeldeverfahren = 'ldap', ldap_kennung = 'lea.ldap'
-			WHERE email = 'littera-4712@littera.invalid'`); err != nil {
+			WHERE email = 'altsoftware-4712@altsoftware.invalid'`); err != nil {
 			t.Fatalf("Konto auf LDAP stellen: %v", err)
 		}
 		if !hatZugang(t, lea) {
@@ -223,9 +223,9 @@ func TestLeserLoeschen_ZugangVerlangtKontenrecht(t *testing.T) {
 
 	t.Run("ohne Zugang genügt das Recht der Route", func(t *testing.T) {
 		for name, leserID := range map[string]string{
-			"Praktikum": testdaten.LegeLeserAn(t, pool, "", "Pia", "Praktikum", "praktikum"),
-			"Schüler":   testdaten.LegeSchuelerAn(t, pool, "S-LOESCH-ZUGANG", "Sami", "07A"),
-			"Littera":   leserMitKonto(t, "littera-4711@littera.invalid", "kollegium", true),
+			"Praktikum":   testdaten.LegeLeserAn(t, pool, "", "Pia", "Praktikum", "praktikum"),
+			"Schüler":     testdaten.LegeSchuelerAn(t, pool, "S-LOESCH-ZUGANG", "Sami", "07A"),
+			"Altsoftware": leserMitKonto(t, "altsoftware-4711@altsoftware.invalid", "kollegium", true),
 		} {
 			if hatZugang(t, leserID) {
 				t.Errorf("%s: hat_zugang = true, erwartet false", name)

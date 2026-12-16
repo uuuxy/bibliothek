@@ -62,7 +62,7 @@ func ohneDatenwerte(detail string) string {
 // Quelldatei berichtigen lässt: SQLSTATE, Constraint und Spalte statt nur der Meldung.
 //
 // Der Wert aus der DETAIL-Angabe bleibt draußen (ohneDatenwerte). Postgres schreibt dort den
-// Inhalt der Zeile, etwa eine E-Mail-Adresse, und die Zeile geht in littera_import.log: eine
+// Inhalt der Zeile, etwa eine E-Mail-Adresse, und die Zeile geht in altsoftware_import.log: eine
 // unverschlüsselte Datei im Arbeitsverzeichnis ohne Löschfrist. Spalte und Constraint sagen,
 // wo es klemmt; welcher Wert es war, steht in der Quelldatei neben der protokollierten ID.
 func BeschreibeFehler(err error) string {

@@ -2,7 +2,7 @@
 --
 -- Nimmt einem benutzten Programm Bücher, Leser, Fotos und Ausleihen und lässt stehen, was zur Anlage
 -- gehört: Konten, Rechte, Einstellungen, Mail und Vorlagen, Lieferanten und Bestellungen (außer denen
--- aus Littera), Geräte, Klassen und LMF-Pläne. Danach nimmt das Programm die Datei aus Littera an (docs/DEPLOYMENT.md,
+-- aus der bisherigen Bibliothekssoftware), Geräte, Klassen und LMF-Pläne. Danach nimmt das Programm die Datei aus der bisherigen Bibliothekssoftware an (docs/DEPLOYMENT.md,
 -- Abschnitt 9); in einem mit Büchern, Schülern oder Ausleihen hält die Übernahme an.
 --
 -- Ein Konto bleibt mit seiner Leserzeile, also mit seinem Ausweis. Nur die Konten, die eine frühere
@@ -44,11 +44,11 @@ INSERT INTO einordnung VALUES
     ('lehrer_anliegen', 'fällt'), ('nachbuch_meldungen', 'fällt'), ('warenkorb', 'fällt'),
     ('inventur_sessions', 'fällt'), ('inventur_erfassungen', 'fällt'), ('inventur_verluste', 'fällt'),
     ('schadensfaelle', 'fällt'), ('schadensersatz_bescheide', 'fällt'),
-    ('leser', 'bleibt am Konto'), ('benutzer', 'bleibt außer Platzhaltern aus Littera'),
+    ('leser', 'bleibt am Konto'), ('benutzer', 'bleibt außer Platzhaltern aus der bisherigen Bibliothekssoftware'),
     ('audit_log', 'bleibt zu Konten'), ('audit_logs', 'bleibt ohne Leser'),
     ('role_permissions', 'bleibt'), ('system_einstellungen', 'bleibt außer dem Ergebnis der Übernahme'), ('mail_settings_config', 'bleibt'),
-    ('mail_vorlagen', 'bleibt'), ('lieferanten', 'bleibt'), ('bestellungen_verlauf', 'bleibt außer denen aus Littera'),
-    ('bestellungen_positionen', 'bleibt außer denen aus Littera'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
+    ('mail_vorlagen', 'bleibt'), ('lieferanten', 'bleibt'), ('bestellungen_verlauf', 'bleibt außer denen aus der bisherigen Bibliothekssoftware'),
+    ('bestellungen_positionen', 'bleibt außer denen aus der bisherigen Bibliothekssoftware'), ('geraete', 'bleibt'), ('klassen', 'bleibt'),
     ('klassen_lehrer_mapping', 'bleibt'), ('lmf_plaene', 'bleibt'), ('lmf_termine', 'bleibt'),
     ('lmf_termin_klassen', 'bleibt'), ('lmf_plan_ausgelassen', 'bleibt'), ('lmf_plan_freie_tage', 'bleibt'),
     ('systematik_kategorien', 'bleibt'), ('schadensersatz_nummern', 'bleibt'), ('etikettenboegen', 'bleibt'),
@@ -107,16 +107,16 @@ DELETE FROM buecher_titel;
 UPDATE buecher_titel SET werk_id = NULL WHERE werk_id IS NOT NULL;
 DELETE FROM werke;
 DELETE FROM geloeschte_exemplare;
-DELETE FROM bestellungen_verlauf WHERE herkunft = 'littera';
+DELETE FROM bestellungen_verlauf WHERE herkunft = 'altsoftware';
 DELETE FROM altdaten;
 DELETE FROM signatur_namen;
 DELETE FROM schueler_fotos;
 DELETE FROM benutzer
- WHERE rolle = 'kollegium' AND email LIKE 'littera-%@littera.invalid' AND ldap_kennung IS NULL;
+ WHERE rolle = 'kollegium' AND email LIKE 'altsoftware-%@altsoftware.invalid' AND ldap_kennung IS NULL;
 DELETE FROM leser l WHERE NOT EXISTS (SELECT 1 FROM benutzer b WHERE b.leser_id = l.id);
 UPDATE leser SET altdaten = NULL WHERE altdaten IS NOT NULL;
 -- Sonst meldete die Betriebsbereitschaft weiter eine Übernahme, deren Daten es nicht mehr gibt.
-DELETE FROM system_einstellungen WHERE schluessel = 'littera_uebernahme_ergebnis';
+DELETE FROM system_einstellungen WHERE schluessel = 'altsoftware_uebernahme_ergebnis';
 -- Das Protokoll über Leser und Bücher, die es nicht mehr gibt, trägt deren Daten weiter.
 DELETE FROM audit_log WHERE tabelle <> 'benutzer';
 DELETE FROM audit_logs WHERE details ?| ARRAY['schueler_id', 'exemplar_id', 'titel_id'];

@@ -3,7 +3,7 @@
 -- =============================================================================
 -- Wem ein Exemplar gehört, bestimmte bisher allein die Regel repository.ExemplarTopfSQL: der
 -- Topf der Bestellung, sonst ist_lernmittel am Titel. Für den Altbestand ist das eine
--- Faustregel. Littera führt das Eigentum je Exemplar (Exemplar.Eigentumsvermerk), und „Land
+-- Faustregel. Die bisherige Bibliothekssoftware führt das Eigentum je Exemplar (Exemplar.Eigentumsvermerk), und „Land
 -- Hessen" steht dort auch an Exemplaren ohne LMF-Signatur. Nach dem Leitfaden
 -- „Lernmittelfreiheit in Hessen" des Kultusministeriums dürfen aus LMF-Mitteln auch Lektüren und
 -- Ganzschriften gekauft werden (Ziffer 2.1), mit einer Vereinbarung mit dem Schulträger bis zu
@@ -27,6 +27,6 @@ BEGIN
 END $$;
 
 COMMENT ON COLUMN buecher_exemplare.eigentum IS
-    'Ausdrücklich gesetztes Eigentum (land, schultraeger), z. B. aus dem Littera-Vermerk. '
+    'Ausdrücklich gesetztes Eigentum (land, schultraeger), z. B. aus dem Vermerk der bisherigen Bibliothekssoftware. '
     'NULL = nicht gesetzt: Es gilt der Topf der Bestellung, sonst der Titel '
     '(repository.ExemplarTopfSQL, Migration 150).';

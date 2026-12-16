@@ -16,8 +16,8 @@ frontend/dist-ssr/
 # Arbeitsverzeichnis.
 /bibliothek
 /encrypt-backup
-/littera-altbestand
-/littera-paket
+/altsoftware-altbestand
+/altsoftware-paket
 /migrate
 /restore-backup
 /rotate-encryption-key
@@ -122,13 +122,13 @@ prometheus.yml
 grafana-provisioning/
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Littera-Altbestand: enthält Schülerdaten (Namen, Geburtsdaten, Adressen)
+# Altbestand aus der bisherigen Bibliothekssoftware: enthält Schülerdaten (Namen, Geburtsdaten, Adressen)
 # ─────────────────────────────────────────────────────────────────────────────
 # Diese Dateien gehören AUSSCHLIESSLICH auf den lokalen Rechner. Der Lesepfad
-# (internal/littera) liest die Tabellen aus dem Paket; sein Lauf gegen echte Daten
-# hängt an LITTERA_CSV_DIR und zeigt bewusst auf ein Verzeichnis ausserhalb des
+# (internal/altsoftware) liest die Tabellen aus dem Paket; sein Lauf gegen echte Daten
+# hängt an ALTSOFTWARE_CSV_DIR und zeigt bewusst auf ein Verzeichnis ausserhalb des
 # Projekts. Testfixtures im Code sind erfundene Namen.
-# Ebenso die Datenbank von Littera, die Excel-Datei mit dem Datenmodell aller Littera-Tabellen, die Etikettendrucke der
+# Ebenso die Datenbank von der bisherigen Bibliothekssoftware, die Excel-Datei mit dem Datenmodell aller Tabellen aus der bisherigen Bibliothekssoftware, die Etikettendrucke der
 # Leser (Namen, Ausweisnummern, Passfotos) und der Fotoordner, gepackt oder als JPEG. Keine Datei dieser Formate liegt im
 # Repository; scripts/git-hooks/keine-daten.sh hält sie auch bei `git add -f` auf.
 *.mdb
@@ -140,8 +140,8 @@ grafana-provisioning/
 *.xlsx
 *.pdf
 item.data
-# Das Paket der Übernahme (cmd/littera-paket): verschlüsselt, aber mit allen Daten.
-*.littera
+# Das Paket der Übernahme (cmd/altsoftware-paket): verschlüsselt, aber mit allen Daten.
+*.altsoftware
 *.zip
 *.7z
 *.rar

@@ -700,35 +700,35 @@ Nachweis und Artefakt, kein zweiter Deploy-Pfad. Rollback = Backup zurückspiele
 
 ---
 
-## 9. Littera-Übernahme (einmal, beim Umstieg)
+## 9. Übernahme aus der bisherigen Bibliothekssoftware (einmal, beim Umstieg)
 
-Alles, was Littera führt, kommt als eine Datei ins Programm: Bücher, Leser, Fotos, laufende und frühere
+Alles, was die bisherige Bibliothekssoftware führt, kommt als eine Datei ins Programm: Bücher, Leser, Fotos, laufende und frühere
 Ausleihen, ausgesonderte Bücher, Bestellungen und jede übrige Tabelle. Die Übernahme läuft einmal, in eine frisch angelegte Datenbank, und vor dem LUSD-Import: Nach einem
 LUSD-Import legte sie jeden Schüler ein zweites Mal an ([SCRIPTS.md](SCRIPTS.md), Abschnitte 0
 und 1).
 
 Am Arbeitsrechner entsteht aus der Excel-Mappe, dem Etikettendruck und den Fotos die Paketdatei mit
 ihrem Passwort (SCRIPTS.md, Abschnitt 1a). Einspielen, als Admin unter Einstellungen →
-Datenverwaltung → Übernahme aus Littera:
+Datenverwaltung → Übernahme aus der bisherigen Bibliothekssoftware:
 
 1. Paketdatei auswählen, Passwort eingeben, „Probelauf starten“. Der Probelauf durchläuft die ganze
    Übernahme und nimmt am Ende alles zurück; er zeigt, was ankäme. Er dauert wie die Übernahme
    einige Minuten und läuft weiter, wenn die Seite geschlossen wird.
-2. Die Zahlen mit Littera vergleichen, „Protokoll ansehen“: Es nennt jeden Datensatz, der fehlte
+2. Die Zahlen mit der bisherigen Bibliothekssoftware vergleichen, „Protokoll ansehen“: Es nennt jeden Datensatz, der fehlte
    oder angepasst würde, und kann Namen nennen. Es liegt nur im Speicher des Programms und ist nach
    einem Neustart weg.
 3. „Jetzt übernehmen“. Die Übernahme ist eine Transaktion: Entweder kommt alles an oder nichts.
-   Danach kommt der LUSD-Import mit einer Datei über alle Klassen: Wer aus Littera kam und darin
+   Danach kommt der LUSD-Import mit einer Datei über alle Klassen: Wer aus der bisherigen Bibliothekssoftware kam und darin
    fehlt, wird Ehemaliger ([LUSD.md](LUSD.md) §2).
 
 Den Bereich zeigt das Programm nur, solange es leer ist. Konten stören nicht: Wer eins hat, bekommt
 Ausweis und Ausleihen an dessen Leserzeile, Rolle und Anmeldung bleiben. Das Recht dafür ist
-„Daten aus Littera übernehmen“ (`import_littera`), ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server bleibt nichts
+„Daten aus der bisherigen Bibliothekssoftware übernehmen“ (`import_altsoftware`), ab Werk nur beim Admin. Die Datei darf 100 MB groß sein; am Server bleibt nichts
 davon liegen. Die Buchcover lädt das Programm danach selbst nach (Abschnitt 6).
 
 **Stehen schon Bücher, Schüler oder Ausleihen im Programm**, etwa aus der Erprobung oder einer früheren
 Übernahme, nimmt `scripts/bestand_leeren.sql` sie heraus. Konten samt Ausweis, Rechte, Einstellungen,
-Lieferanten, Bestellungen (außer denen aus Littera), Geräte, Klassen und LMF-Pläne bleiben. Im
+Lieferanten, Bestellungen (außer denen aus der bisherigen Bibliothekssoftware), Geräte, Klassen und LMF-Pläne bleiben. Im
 Programmverzeichnis des Servers:
 
 ```bash

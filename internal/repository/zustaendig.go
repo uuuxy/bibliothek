@@ -27,7 +27,7 @@ var Bereiche = []string{BereichBuecherei, BereichLernmittel, BereichOberstufe}
 var ErrNichtZustaendig = errors.New("das konto ist für den bestand des eintrags nicht zuständig")
 
 // sqlBereichDesTitels ist der Bereich des Titels mit dem Alias titel, NULL für keinen. Er folgt
-// aus dem Titel und nicht aus dem Standort: Der ist Freitext aus Littera und oft leer. Ein
+// aus dem Titel und nicht aus dem Standort: Der ist Freitext aus der bisherigen Bibliothekssoftware und oft leer. Ein
 // Lernmittel ohne Jahrgang und eines über beide Stufen gehört zu keinem Bereich; von und bis
 // stehen beide oder keiner (chk_jahrgang_spanne).
 func sqlBereichDesTitels(titel string) string {
@@ -49,7 +49,7 @@ func sqlKontoSiehtTitel(titel, konto string) string {
 
 // setzeZustaendig trägt die Bereiche eines eben angelegten Kontos ein. nil lässt die Vorgabe der
 // Spalte stehen: „Für alles zuständig“ steht nur dort, auch für die Selbstanmeldung und die
-// Übernahme aus Littera, die kein Feld dafür kennen.
+// Übernahme aus der bisherigen Bibliothekssoftware, die kein Feld dafür kennen.
 func setzeZustaendig(ctx context.Context, tx pgx.Tx, kontoID string, bereiche []string) error {
 	if bereiche == nil {
 		return nil

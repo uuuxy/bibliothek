@@ -104,7 +104,7 @@ func dsgvoStammdatenAbschnitt(p *gofpdf.Fpdf, tr func(string) string, st *Stammd
 	dsgvoZeile(p, tr, "Telefon", st.Telefon)
 	dsgvoZeile(p, tr, "Bemerkung", st.Bemerkung)
 	for _, zeile := range altdatenZeilen(st.Altdaten) {
-		dsgvoZeile(p, tr, "Aus Littera: "+zeile.Tabelle, zeile.Werte)
+		dsgvoZeile(p, tr, "Aus der bisherigen Bibliothekssoftware: "+zeile.Tabelle, zeile.Werte)
 	}
 	dsgvoZeile(p, tr, "Gesperrt", dsgvoJaNein(st.IstGesperrt))
 	dsgvoZeile(p, tr, "Manuell gesperrt", dsgvoJaNein(st.IstVonHandGesperrt))

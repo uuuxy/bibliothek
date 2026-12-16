@@ -1,8 +1,8 @@
 """Übernahme der Generalprobe (scripts/generalprobe/generalprobe.sh): spielt das Paket über die Türen
-der Seite „Übernahme aus Littera" ein — falsches Passwort, Übernahme ohne Probelauf, Probelauf,
+der Seite „Übernahme aus der bisherigen Bibliothekssoftware" ein — falsches Passwort, Übernahme ohne Probelauf, Probelauf,
 Übernahme, zweiter Versuch.
 
-Gibt nur Zahlen aus, nie einen Namen. Das Passwort steht in LITTERA_PASSWORT. Das Ergebnis steht in
+Gibt nur Zahlen aus, nie einen Namen. Das Passwort steht in ALTSOFTWARE_PASSWORT. Das Ergebnis steht in
 /probe/uebernahme.json, das Protokoll, das Namen nennen kann, in /probe/protokoll.txt. Rückgabe 1,
 wenn eine Prüfung scheitert.
 """
@@ -14,9 +14,9 @@ import uuid
 
 from tuer import fehler, melde_an, pruefe, req, sende
 
-PFAD = "/api/import/littera-paket"
-PASSWORT = os.environ["LITTERA_PASSWORT"]
-with open("/paket/Uebernahme.littera", "rb") as f:
+PFAD = "/api/import/altsoftware-paket"
+PASSWORT = os.environ["ALTSOFTWARE_PASSWORT"]
+with open("/paket/Uebernahme.altsoftware", "rb") as f:
     DATEI = f.read()
 
 
@@ -25,7 +25,7 @@ def schicke(passwort, probelauf):
     rumpf = b""
     for name, wert in (("passwort", passwort), ("probelauf", probelauf)):
         rumpf += f'--{grenze}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{wert}\r\n'.encode()
-    rumpf += (f'--{grenze}\r\nContent-Disposition: form-data; name="file"; filename="Uebernahme.littera"\r\n'
+    rumpf += (f'--{grenze}\r\nContent-Disposition: form-data; name="file"; filename="Uebernahme.altsoftware"\r\n'
               "Content-Type: application/octet-stream\r\n\r\n").encode() + DATEI + f"\r\n--{grenze}--\r\n".encode()
     code, _, _ = sende("POST", PFAD, rumpf, f"multipart/form-data; boundary={grenze}")
     return code

@@ -68,7 +68,7 @@ func FindeJuengstenSchuljahreswechsel(ctx context.Context, db Datenbank) (*Jueng
 }
 
 // KlasseEhemalige ist die Klasse eines Ehemaligen, für den es keine Klasse mehr gibt: der Abgänger
-// der Versetzung und der Leser, den Littera als abgegangen führt.
+// der Versetzung und der Leser, den die bisherige Bibliothekssoftware als abgegangen führt.
 const KlasseEhemalige = "ABG"
 
 // sqlVersetzeSchueler zählt Klassenbezeichnungen um eine Stufe hoch und markiert

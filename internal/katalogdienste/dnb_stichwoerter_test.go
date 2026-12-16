@@ -132,7 +132,7 @@ func TestSucheTextDNB_SchicktAlleWoerter(t *testing.T) {
 }
 
 // Die Schlagwörter der Gemeinsamen Normdatei: 600–651 mit $2 gnd, in der Schreibweise der Liste
-// aus Littera angeboten und unter beiden Formen gesucht. Andere Vokabulare in denselben Feldern
+// aus der bisherigen Bibliothekssoftware angeboten und unter beiden Formen gesucht. Andere Vokabulare in denselben Feldern
 // und die Kette in 689 bleiben draußen. Die Felder sind echten Sätzen der DNB nachgebaut („Franz
 // Kafka", „Der Zweite Weltkrieg").
 func TestSucheDNB_Normdaten(t *testing.T) {

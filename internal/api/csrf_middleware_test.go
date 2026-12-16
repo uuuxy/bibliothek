@@ -40,15 +40,15 @@ func durchlaufCSRF(t *testing.T, method, path string, mitToken bool) (erreicht b
 // Die Routen in dieser Liste stünden mit einer Ausnahme für /api/admin ungeschützt da. Sie
 // stehen hier ausgeschrieben, damit ein Freibrief für einen ganzen Anfang von Pfaden auffällt.
 var schreibendeVerwaltungsRouten = map[string][2]string{
-	"Rechte aller Rollen ändern":  {http.MethodPut, "/api/admin/permissions"},
-	"SMTP-Server umkonfigurieren": {http.MethodPut, "/api/admin/settings/mail"},
-	"Testmail verschicken":        {http.MethodPost, "/api/admin/settings/mail/test"},
-	"Schüler sperren":             {http.MethodPatch, "/api/admin/students/7/lock"},
-	"Fälligkeit verschieben":      {http.MethodPatch, "/api/admin/ausleihen/7/faelligkeit"},
-	"Mahnungen drucken":           {http.MethodPost, "/api/admin/mahnungen/bulk-print"},
-	"Paket aus Littera":           {http.MethodPost, "/api/import/littera-paket"},
-	"Buch anlegen":                {http.MethodPost, "/api/books"},
-	"Sachgruppe anlegen":          {http.MethodPost, "/api/systematics"},
+	"Rechte aller Rollen ändern":                   {http.MethodPut, "/api/admin/permissions"},
+	"SMTP-Server umkonfigurieren":                  {http.MethodPut, "/api/admin/settings/mail"},
+	"Testmail verschicken":                         {http.MethodPost, "/api/admin/settings/mail/test"},
+	"Schüler sperren":                              {http.MethodPatch, "/api/admin/students/7/lock"},
+	"Fälligkeit verschieben":                       {http.MethodPatch, "/api/admin/ausleihen/7/faelligkeit"},
+	"Mahnungen drucken":                            {http.MethodPost, "/api/admin/mahnungen/bulk-print"},
+	"Paket aus der bisherigen Bibliothekssoftware": {http.MethodPost, "/api/import/altsoftware-paket"},
+	"Buch anlegen":                                 {http.MethodPost, "/api/books"},
+	"Sachgruppe anlegen":                           {http.MethodPost, "/api/systematics"},
 }
 
 func TestCSRFMiddlewareSchuetztMutationenOhneToken(t *testing.T) {

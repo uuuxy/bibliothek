@@ -385,7 +385,7 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			enthaelt: "die konfigurierten Empfänger: leitung@schule.example. Keine Mailadresse unter den Alarm-Empfängern: it.schule.example.",
 		},
 		{
-			// Konten aus Littera ohne E-Mail tragen eine Adresse, die es nicht gibt.
+			// Konten aus der bisherigen Bibliothekssoftware ohne E-Mail tragen eine Adresse, die es nicht gibt.
 			name:     "kein Admin hat eine Adresse",
 			aendere:  func(l *Lage) { l.AdminErreichbar = 0 },
 			bereich:  "Admin-Konten",
@@ -604,7 +604,7 @@ func TestAlarmEmpfaengerMitStrichpunkt(t *testing.T) {
 
 // Mit einem Verteiler braucht kein Admin eine eigene Adresse.
 func TestAlarmEmpfaengerErsetzenDieAdresseDerAdmins(t *testing.T) {
-	b := pruefeAdminKonten(Lage{AdminKonten: []string{"A (littera-1@littera.invalid)"}, AlarmEmpfaenger: "it@schule.example"})
+	b := pruefeAdminKonten(Lage{AdminKonten: []string{"A (altsoftware-1@altsoftware.invalid)"}, AlarmEmpfaenger: "it@schule.example"})
 	if b.Stufe != StufeOK {
 		t.Errorf("pruefeAdminKonten = %+v, erwartet ok", b)
 	}

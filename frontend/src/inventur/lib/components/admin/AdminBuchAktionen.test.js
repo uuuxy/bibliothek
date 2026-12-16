@@ -104,7 +104,7 @@ describe('AdminBuchAktionen: vergebene ISBN beim Anlegen', () => {
 	});
 });
 
-// Pflicht ist der Titel, die ISBN nicht: Rund ein Drittel der Titel aus Littera trägt keine.
+// Pflicht ist der Titel, die ISBN nicht: Rund ein Drittel der Titel aus der bisherigen Bibliothekssoftware trägt keine.
 describe('AdminBuchAktionen: Titel ohne ISBN', () => {
 	const rumpf = (/** @type {number} */ n) =>
 		JSON.parse(String(vi.mocked(apiFetch).mock.calls[n][1]?.body));

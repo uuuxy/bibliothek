@@ -64,13 +64,13 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 		// müsste die Karte die Antwort aus dem Herleitungssatz lesen — und 0,00 € heißt
 		// zweierlei (Totalschaden oder kein Preis erfasst).
 		ErsatzwertBekannt bool `json:"ersatzwert_bekannt"`
-		// Eigentum ('land', 'schultraeger' oder 'spende') und woher es kommt ('littera', 'hand',
+		// Eigentum ('land', 'schultraeger' oder 'spende') und woher es kommt ('altsoftware', 'hand',
 		// 'bestellung', 'vorgabe') — dieselbe Regel wie Etikett und Schadensersatz.
 		Eigentum         string `json:"eigentum"`
 		EigentumHerkunft string `json:"eigentum_herkunft"`
-		// LitteraEigentumsvermerk ist der Wortlaut aus Littera (feste Liste), auch wenn er
+		// AltsoftwareEigentumsvermerk ist der Wortlaut aus der bisherigen Bibliothekssoftware (feste Liste), auch wenn er
 		// kein Eigentum setzt — die Bücherei sieht, was dort stand.
-		LitteraEigentumsvermerk string `json:"littera_eigentumsvermerk"`
+		AltsoftwareEigentumsvermerk string `json:"altsoftware_eigentumsvermerk"`
 		// Standort: wo das Exemplar steht, wenn nicht an seinem Platz nach der Signatur. Leer
 		// heißt: nach der Signatur.
 		Standort string `json:"standort"`
@@ -81,21 +81,21 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 	exemplare := make([]exemplarZeile, 0, len(zeilen))
 	for _, z := range zeilen {
 		exemplare = append(exemplare, exemplarZeile{
-			ID:                      z.ID,
-			BarcodeID:               z.BarcodeID,
-			LMFBarcode:              z.LMFBarcode,
-			ZustandNotiz:            z.ZustandNotiz,
-			ZustandAbwertungProzent: z.ZustandAbwertungProzent,
-			IstAusleihbar:           z.IstAusleihbar,
-			IstAusgesondert:         z.IstAusgesondert,
-			ImBestand:               z.ImBestand,
-			IstVerfuegbar:           z.IstVerfuegbar,
-			ImAbholfach:             z.ImAbholfach,
-			Eigentum:                z.Eigentum,
-			EigentumHerkunft:        z.EigentumHerkunft,
-			LitteraEigentumsvermerk: z.LitteraEigentumsvermerk,
-			Standort:                z.Standort,
-			Signatur:                z.Signatur,
+			ID:                          z.ID,
+			BarcodeID:                   z.BarcodeID,
+			LMFBarcode:                  z.LMFBarcode,
+			ZustandNotiz:                z.ZustandNotiz,
+			ZustandAbwertungProzent:     z.ZustandAbwertungProzent,
+			IstAusleihbar:               z.IstAusleihbar,
+			IstAusgesondert:             z.IstAusgesondert,
+			ImBestand:                   z.ImBestand,
+			IstVerfuegbar:               z.IstVerfuegbar,
+			ImAbholfach:                 z.ImAbholfach,
+			Eigentum:                    z.Eigentum,
+			EigentumHerkunft:            z.EigentumHerkunft,
+			AltsoftwareEigentumsvermerk: z.AltsoftwareEigentumsvermerk,
+			Standort:                    z.Standort,
+			Signatur:                    z.Signatur,
 		})
 	}
 

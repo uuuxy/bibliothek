@@ -8,7 +8,7 @@
 // Eine präparierte Datei kann die Bibliothek außerdem beim Öffnen oder Lesen zum Absturz
 // bringen. excelize fängt ihn nicht ab, und ohne Schranke risse er die Goroutine der Anfrage
 // und damit den Prozess mit. LeseMappe macht aus dem Absturz einen Fehler: Die Anfrage
-// scheitert, der Dienst läuft weiter. Die drei Wege, die XLSX lesen (Listenimport, Littera,
+// scheitert, der Dienst läuft weiter. Die drei Wege, die XLSX lesen (Listenimport, die bisherige Bibliothekssoftware,
 // LUSD), gehen alle hier durch, damit Grenze und Schranke überall dieselben sind.
 package xlsxgrenze
 
@@ -23,7 +23,7 @@ import (
 )
 
 // EntpacktMaxBytes ist die Grenze für das Entpacken: 256 MB. Der größte Import
-// (ein Altbestand aus Littera) liegt weit darunter; eine präparierte Datei
+// (ein Altbestand aus der bisherigen Bibliothekssoftware) liegt weit darunter; eine präparierte Datei
 // erreicht die Grenze in Sekunden.
 const EntpacktMaxBytes = 256 << 20
 

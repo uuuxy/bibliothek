@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Das Eigentum von Hand ändern, wie in Littera „Exemplardaten anpassen": Exemplare eines Titels
+// Das Eigentum von Hand ändern, wie in der bisherigen Bibliothekssoftware „Exemplardaten anpassen": Exemplare eines Titels
 // markieren, einen Wert für alle setzen. Ein einzelnes Exemplar ist eine Liste mit einem
 // Eintrag: eine Tür, eine Regel.
 //

@@ -87,12 +87,12 @@ var phantomBestand = map[string]int{
 	"internal/db/migrationen.go:legeMigrationstabelleAn":           1,
 	// Sechs Stellen: Auch die Vererbungen von Rechten (etwa manage_students_admin → merge_students)
 	// sind INSERT … ON CONFLICT DO NOTHING; 0 Zeilen beim zweiten Start sind der Normalfall.
-	"internal/db/rechte_vererbung.go:SchreibeRechteVorgabe":    6,
-	"internal/littera/schreiber_ausleihen.go:schreibeAusleihe": 1,
+	"internal/db/rechte_vererbung.go:SchreibeRechteVorgabe":        6,
+	"internal/altsoftware/schreiber_ausleihen.go:schreibeAusleihe": 1,
 	// ANALYZE nach der Übernahme: Die Anweisung meldet nie Zeilen.
-	"internal/littera/lauf.go:FuehreAus": 1,
+	"internal/altsoftware/lauf.go:FuehreAus": 1,
 	// SET LOCAL meldet nie Zeilen.
-	"internal/littera/lauf.go:planeUeberIndexe": 1,
+	"internal/altsoftware/lauf.go:planeUeberIndexe": 1,
 	// Gerüst der Tests (nur von *_test.go eingebunden): advisory_lock, DROP SCHEMA und das Laden von
 	// schema.sql sind DDL und Aufbau; 0 Zeilen ist dort kein meldbarer Erfolg.
 	"internal/pgtest/pgtest.go:baueTestDB": 3,

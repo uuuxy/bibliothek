@@ -134,7 +134,7 @@ func TestLernmittelJeFach_ZaehltNurSchulbuecher(t *testing.T) {
 		t.Fatal(err)
 	}
 	// „Gymnasium" muss Mathe 8 und die Bücher ohne Zweigangabe liefern: leer heißt laut
-	// Buchmaske „gilt für alle Zweige", und der ganze Littera-Altbestand ist so. Ein
+	// Buchmaske „gilt für alle Zweige", und der ganze Altbestand aus der bisherigen Bibliothekssoftware ist so. Ein
 	// Filter, der nur die ausdrücklich zugeordneten zeigt, versteckt fast alles.
 	gym, err := abfragen.LadeLernmittelTitel(ctx, "", true, repository.LernmittelFilter{Zweig: "Gymnasium"})
 	if err != nil {

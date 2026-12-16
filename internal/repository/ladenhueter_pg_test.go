@@ -90,7 +90,7 @@ func TestLadenhueter_NurWasImRegalSteht(t *testing.T) {
 	}
 }
 
-// Wie alt ein nie ausgeliehener Titel ist, sagt sein Zugang: Die Übernahme aus Littera legt alle Zeilen am
+// Wie alt ein nie ausgeliehener Titel ist, sagt sein Zugang: Die Übernahme aus der bisherigen Bibliothekssoftware legt alle Zeilen am
 // selben Tag an, und ein vor Jahren bestelltes Buch kann heute gekommen sein. Nach dem Zugang ist die Liste
 // auch geordnet, sonst zeigte sie unter tausend nie ausgeliehenen Titeln zufällige.
 func TestLadenhueter_ZaehltAbDemZugang(t *testing.T) {

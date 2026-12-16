@@ -82,7 +82,7 @@ test('Lehrer: /abgaenger direkt aufgerufen leakt keine Schülerdaten', async ({ 
 // Mit der Leserzeile eines Kollegen fällt sein Konto. Einen Zugang löscht deshalb nur, wer auch
 // Konten verwaltet (manage_users), wie in der Benutzerverwaltung; die Akte zeigt dem Mitarbeiter
 // den Knopf abgeschaltet und den Grund daneben. Ob ein Zugang da ist, sagt der Server
-// (`hat_zugang` der Akte): Die Lehrkraft aus Littera hat nur ein Konto mit Ersatzadresse, mit dem
+// (`hat_zugang` der Akte): Die Lehrkraft aus der bisherigen Bibliothekssoftware hat nur ein Konto mit Ersatzadresse, mit dem
 // sich niemand anmeldet, und bleibt löschbar.
 test('Mitarbeiter: einen Kollegen mit Zugang löscht er nicht, die Akte sagt warum', async ({
 	page
@@ -90,12 +90,12 @@ test('Mitarbeiter: einen Kollegen mit Zugang löscht er nicht, die Akte sagt war
 	seedUsers();
 	const suffix = uniqueSuffix();
 	const mitZugang = `Zugang-${suffix}`;
-	const ausLittera = `Littera-${suffix}`;
+	const ausAltsoftware = `Altsoftware-${suffix}`;
 	// Die Leserzeilen legt der Trigger trg_benutzer_hat_leserzeile zu jedem Konto an.
 	seedSQL(`
 		INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv) VALUES
 			('Zora', '${mitZugang}', 'zora-${suffix}@schule.example', 'kollegium', true),
-			('Lutz', '${ausLittera}', 'littera-${suffix}@littera.invalid', 'kollegium', true);
+			('Lutz', '${ausAltsoftware}', 'altsoftware-${suffix}@altsoftware.invalid', 'kollegium', true);
 	`);
 	try {
 		await uiLogin(page, MITARBEITER_EMAIL);
@@ -118,14 +118,14 @@ test('Mitarbeiter: einen Kollegen mit Zugang löscht er nicht, die Akte sagt war
 			)
 		).toBeVisible();
 
-		await expect(await loeschknopf('Lutz', ausLittera)).toBeEnabled();
+		await expect(await loeschknopf('Lutz', ausAltsoftware)).toBeEnabled();
 		// Nur der Löschgrund fehlt; dass die Pflege des Kontos das Recht braucht, steht weiter da.
 		await expect(page.getByText(/löschen kann sie nur, wer/)).toHaveCount(0);
 	} finally {
 		seedSQL(`
 			WITH weg AS (
 				DELETE FROM benutzer
-				WHERE email IN ('zora-${suffix}@schule.example', 'littera-${suffix}@littera.invalid')
+				WHERE email IN ('zora-${suffix}@schule.example', 'altsoftware-${suffix}@altsoftware.invalid')
 				RETURNING leser_id)
 			DELETE FROM leser WHERE id IN (SELECT leser_id FROM weg);
 		`);

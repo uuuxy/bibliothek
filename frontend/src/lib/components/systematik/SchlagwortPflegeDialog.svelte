@@ -15,7 +15,7 @@
 	 * Umbenennen und Zusammenführen fragen mit einem Kästchen, ob die alte Schreibweise als
 	 * Verweis stehen bleibt, vorbelegt mit ja:
 	 * Das hält eine Maske richtig, die dabei offen war, und wer das alte Wort gewohnt ist,
-	 * landet weiter richtig. Abgewählt verschwindet es ganz, wie in Littera. Wann das Kästchen
+	 * landet weiter richtig. Abgewählt verschwindet es ganz, wie in der bisherigen Bibliothekssoftware. Wann das Kästchen
 	 * erscheint und was der Hinweis sagt, steht in schlagwortPflege.js.
 	 *
 	 * @prop {{ art: 'umbenennen' | 'zusammenfuehren' | 'verweis', zeile: any } | null} auftrag

@@ -10,10 +10,10 @@
 	 * in der Leserdatei, und die Freischaltung würde einen zweiten Eintrag festschreiben
 	 * (Ausweis und Ausleihen am ersten, die Anmeldung am zweiten):
 	 *
-	 *  1. Littera-Treffer: Eine aus Littera übernommene Lehrkraft hat nur eine
-	 *     Platzhalter-Adresse (internal/littera/schreiber_personen.go: …@littera.invalid).
+	 *  1. Treffer aus der bisherigen Bibliothekssoftware: Eine aus der bisherigen Bibliothekssoftware übernommene Lehrkraft hat nur eine
+	 *     Platzhalter-Adresse (internal/altsoftware/schreiber_personen.go: …@altsoftware.invalid).
 	 *     Der Server verbindet mit Absicht nicht über den Namen
-	 *     (internal/auth/selbstanmeldung_littera_pg_test.go).
+	 *     (internal/auth/selbstanmeldung_altsoftware_pg_test.go).
 	 *  2. Leserzeile ohne Konto: ein Kollege, der vor der Schul-E-Mail-Pflicht von Hand
 	 *     eingetragen wurde. Ihn findet die Selbstanmeldung nicht, und in `konten` steht er
 	 *     auch nicht. Gesucht wird er deshalb dort, wo er steht: über die Kandidatensuche des
@@ -39,7 +39,7 @@
 	/** @type {{ konten: any[], onZugeordnet?: () => any }} */
 	let { konten, onZugeordnet } = $props();
 
-	const LITTERA_PLATZHALTER = '@littera.invalid';
+	const ALTSOFTWARE_PLATZHALTER = '@altsoftware.invalid';
 
 	// Zusammenführen hängt am Recht merge_students (internal/api/routen_leser.go). Ohne das
 	// Recht bleibt der Hinweis stehen, aber ohne Knopf — der Server lehnte ihn mit 403 ab.
@@ -72,13 +72,14 @@
 			konten
 				.filter(
 					(u) =>
-						(u.email ?? '').trim().toLowerCase().endsWith(LITTERA_PLATZHALTER) && gleicherName(a, u)
+						(u.email ?? '').trim().toLowerCase().endsWith(ALTSOFTWARE_PLATZHALTER) &&
+						gleicherName(a, u)
 				)
 				.map((u) => ({
 					schluessel: `lit|${a.id}|${u.id}`,
 					name: `${a.vorname} ${a.nachname}`.trim(),
 					ausweis: u.barcode_id || '',
-					herkunft: 'steht schon aus der Littera-Übernahme im Bestand',
+					herkunft: 'steht schon aus der Übernahme im Bestand',
 					zielID: u.leser_id || '',
 					quelleID: a.leser_id || ''
 				}))
@@ -104,7 +105,7 @@
 			return;
 		}
 		// Die Kandidatensuche nennt jeden Kollegen; wer ein Konto hat, ist nicht „ohne Zugang“
-		// (der aus Littera steht schon in trefferAusListe).
+		// (der aus der bisherigen Bibliothekssoftware steht schon in trefferAusListe).
 		const mitKonto = new Set(konten.map((u) => u.leser_id).filter(Boolean));
 		let verworfen = false;
 		(async () => {

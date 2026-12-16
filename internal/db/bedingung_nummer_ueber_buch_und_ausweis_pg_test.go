@@ -11,8 +11,8 @@ import (
 //
 // Die Theke löst einen Scan ohne Vorsilbe zuerst als Buch auf (verarbeiteOhneVorsilbe):
 // Trägt ein Leser die Nummer eines Exemplars, lädt sein Ausweis das Buch, und
-// niemand sieht warum. Die Littera-Übernahme prüft das für ihren Lauf auch selbst
-// (internal/littera/schreiber_personen.go); die Regel an beiden Tabellen bremst auch, wer von
+// niemand sieht warum. Die Übernahme aus der bisherigen Bibliothekssoftware prüft das für ihren Lauf auch selbst
+// (internal/altsoftware/schreiber_personen.go); die Regel an beiden Tabellen bremst auch, wer von
 // Hand eine Ausweisnummer einträgt oder ein Buch umetikettiert.
 //
 // Blind ist der Test für das gleichzeitige Vergeben: Ohne Advisory-Lock je Nummer (ein Lock je

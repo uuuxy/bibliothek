@@ -17,7 +17,7 @@ import (
 // Eine Liste steht bei jedem Laden gleich da. Zeilen mit demselben Sortierwert (am selben Tag
 // ausgeliehen, gleich benannt) liefert Postgres in der Lage, in der sie auf der Platte stehen,
 // und jede Änderung legt eine Zeile woandershin: Nach „Verlängern" spränge das Buch in der
-// Leserakte, und der Nachdruck eines Bescheids vertauschte zwei Positionen. Littera kennt nur den
+// Leserakte, und der Nachdruck eines Bescheids vertauschte zwei Positionen. Die bisherige Bibliothekssoftware kennt nur den
 // Tag der Ausleihe, nach der Übernahme hat fast jeder Leser solche Zeilen. Deshalb endet jede
 // dieser Ordnungen auf einem eindeutigen Wert.
 func TestListen_GleicherSortierwert_ReihenfolgeBleibt(t *testing.T) {

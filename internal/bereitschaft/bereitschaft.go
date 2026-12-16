@@ -13,8 +13,8 @@ package bereitschaft
 import (
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/jobs"
-	"bibliothek/internal/littera"
 	"bibliothek/internal/repository"
 )
 
@@ -167,9 +167,9 @@ type Lage struct {
 	// Tagen niemand quittiert hat: Abweichungen zwischen Offline-Scan und Wirklichkeit.
 	NachbuchMeldungenOffen *int
 
-	// LitteraUebernahme ist das Ergebnis des letzten schreibenden Laufs von littera-altbestand.
+	// AltsoftwareUebernahme ist das Ergebnis des letzten schreibenden Laufs von altsoftware-altbestand.
 	// nil: nie gelaufen oder nicht lesbar.
-	LitteraUebernahme *littera.Ergebnis
+	AltsoftwareUebernahme *altsoftware.Ergebnis
 }
 
 // IstEchterBetrieb sagt, ob die Umgebung der Betrieb ist. In local, development und test
@@ -204,7 +204,7 @@ func Pruefe(l Lage) []Befund {
 		pruefeSchreibrecht(l),
 		pruefeBackupAlter(l, echt),
 		pruefeRestoreProbe(l, echt),
-		pruefeLitteraUebernahme(l),
+		pruefeAltsoftwareUebernahme(l),
 		pruefeLoeschroutinen(l),
 		pruefeEhemaligeOffen(l),
 		pruefeNachbuchMeldungenOffen(l),

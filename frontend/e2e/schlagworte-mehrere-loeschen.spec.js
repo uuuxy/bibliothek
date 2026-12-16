@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, querySQL, oeffneSystematik, uniqueSuffix } from './helpers.js';
 
-// Mehrere Schlagworte auf einmal löschen (docs/OFFEN.md 4.20, wie Littera „Datenbearbeitung")
+// Mehrere Schlagworte auf einmal löschen (docs/OFFEN.md 4.20, wie die bisherige Bibliothekssoftware „Datenbearbeitung")
 // über den Klickpfad bis in die Datenbank: markieren, die Leiste unten löscht, die Rückfrage
 // nennt Wörter, Titelzahl und den Verweis, der mitfällt. Die Regeln (alle oder keins, jeder
 // Titel einmal gezählt) beweist internal/repository/schlagworte_loeschen_pg_test.go; hier geht es darum,

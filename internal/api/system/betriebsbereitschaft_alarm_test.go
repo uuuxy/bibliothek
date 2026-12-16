@@ -234,9 +234,9 @@ func TestWaehleAlarmEmpfaenger(t *testing.T) {
 		})
 	}
 
-	// Ein Admin aus Littera ohne E-Mail trägt eine Adresse, die es nicht gibt.
-	t.Run("Ersatzadresse aus Littera fällt weg", func(t *testing.T) {
-		mitErsatz := append([]repository.AdminKonto{{Name: "Lea Littera", Email: "Littera-42@littera.invalid"}}, admins[0])
+	// Ein Admin aus der bisherigen Bibliothekssoftware ohne E-Mail trägt eine Adresse, die es nicht gibt.
+	t.Run("Ersatzadresse aus der bisherigen Bibliothekssoftware fällt weg", func(t *testing.T) {
+		mitErsatz := append([]repository.AdminKonto{{Name: "Lea Altsoftware", Email: "Altsoftware-42@altsoftware.invalid"}}, admins[0])
 		an, beschreibung := waehleAlarmEmpfaenger("", mitErsatz)
 		if len(an) != 1 || an[0] != "nberger@musterschule.example" || strings.Contains(beschreibung, "Lea") {
 			t.Errorf("waehleAlarmEmpfaenger = %v, %q, erwartet nur Nina Berger", an, beschreibung)

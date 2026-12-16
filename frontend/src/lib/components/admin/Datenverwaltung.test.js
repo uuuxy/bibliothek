@@ -21,7 +21,7 @@ const uebernommen = {
 	ergebnis: { probelauf: false, beendet: '2026-11-28T20:15:00+01:00', meldung: '', titel: 2 }
 };
 
-const mitLittera = /^Übernimmt die Daten aus Littera/;
+const mitAltsoftware = /^Übernimmt die Daten aus der bisherigen Bibliothekssoftware/;
 const nurTabelle = 'Legt neue Titel und Exemplare aus einer Tabelle an';
 
 /** @param {string[]} rechte */
@@ -35,11 +35,12 @@ async function seite() {
 }
 
 /** @param {any} screen */
-const uebernahme = (screen) => screen.queryByRole('heading', { name: 'Übernahme aus Littera' });
+const uebernahme = (screen) =>
+	screen.queryByRole('heading', { name: 'Übernahme aus der bisherigen Bibliothekssoftware' });
 
 beforeEach(() => {
 	vi.useFakeTimers();
-	melde(['import_export_books', 'manage_inventory', 'import_littera']);
+	melde(['import_export_books', 'manage_inventory', 'import_altsoftware']);
 	vi.mocked(apiFetch).mockReset();
 });
 
@@ -49,7 +50,7 @@ afterEach(() => {
 	authStore.currentUser = null;
 });
 
-describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie etwas zu tun hat', () => {
+describe('Datenverwaltung: Die Übernahme aus der bisherigen Bibliothekssoftware steht nur da, solange sie etwas zu tun hat', () => {
 	it.each([
 		['in einem leeren Programm', leer, true],
 		['während eines Laufs', laeuft, true],
@@ -59,7 +60,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, stand));
 		const screen = await seite();
 		expect(!!uebernahme(screen)).toBe(steht);
-		expect(!!screen.queryByText(mitLittera)).toBe(steht);
+		expect(!!screen.queryByText(mitAltsoftware)).toBe(steht);
 		expect(!!screen.queryByText(nurTabelle)).toBe(!steht);
 		expect(screen.getByText('Listenimport nach ISBN und Stückzahl')).toBeTruthy();
 	});
@@ -73,7 +74,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(500, { error: 'Fehler' }));
 		const screen = await seite();
 		expect(screen.getByRole('alert').textContent).toContain(
-			'Ob die Übernahme aus Littera möglich ist, ließ sich nicht prüfen'
+			'Ob die Übernahme aus der bisherigen Bibliothekssoftware möglich ist, ließ sich nicht prüfen'
 		);
 		expect(uebernahme(screen)).toBeNull();
 		expect(screen.getByText(nurTabelle)).toBeTruthy();
@@ -88,7 +89,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 	});
 
 	it('zeigt keine leere Karte, wenn es nichts zu importieren gibt', async () => {
-		melde(['manage_inventory', 'import_littera', 'perform_actions']);
+		melde(['manage_inventory', 'import_altsoftware', 'perform_actions']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
 		const screen = await seite();
 		expect(screen.queryByText('Daten importieren')).toBeNull();
@@ -99,7 +100,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 	// Eingespieltes bucht der Abgleich unter dem nächsten Konto, das buchen darf. Wer die Seite nur für den
 	// Katalog oder die Einrichtung öffnet, schöbe sonst Buchungen unter fremdem Namen unter.
 	it('bietet die Offline-Sicherungen nur an, wer an der Theke buchen darf', async () => {
-		melde(['manage_inventory', 'import_littera', 'import_export_books']);
+		melde(['manage_inventory', 'import_altsoftware', 'import_export_books']);
 		vi.mocked(apiFetch).mockImplementation(async () => serverAntwort(200, belegt));
 		const screen = await seite();
 		expect(screen.queryByText('Offline-Sicherungen einspielen')).toBeNull();
@@ -139,7 +140,7 @@ describe('Datenverwaltung: Die Übernahme aus Littera steht nur da, solange sie 
 // anbietet.
 describe('Datenverwaltung: Rechte', () => {
 	it.each([
-		[['import_littera'], true],
+		[['import_altsoftware'], true],
 		[['import_export_books'], true],
 		[['export_books'], true],
 		// Technik einstellen ist eine andere Aufgabe als Daten übernehmen.
@@ -154,19 +155,24 @@ describe('Datenverwaltung: Rechte', () => {
 	});
 
 	it.each([
-		['nur die Übernahme', ['import_littera'], leer, 'Übernimmt die Daten aus Littera'],
+		[
+			'nur die Übernahme',
+			['import_altsoftware'],
+			leer,
+			'Übernimmt die Daten aus der bisherigen Bibliothekssoftware'
+		],
 		[
 			'nur die Übernahme, Stand unbekannt',
-			['import_littera'],
+			['import_altsoftware'],
 			null,
-			'Übernimmt die Daten aus Littera'
+			'Übernimmt die Daten aus der bisherigen Bibliothekssoftware'
 		],
 		['nur die Tabelle', ['import_export_books'], leer, nurTabelle],
 		[
 			'beides',
-			['import_littera', 'import_export_books'],
+			['import_altsoftware', 'import_export_books'],
 			leer,
-			'Übernimmt die Daten aus Littera oder legt neue Titel und Exemplare aus einer Tabelle an'
+			'Übernimmt die Daten aus der bisherigen Bibliothekssoftware oder legt neue Titel und Exemplare aus einer Tabelle an'
 		]
 	])('%s', async (_name, rechte, stand, satz) => {
 		melde(rechte);

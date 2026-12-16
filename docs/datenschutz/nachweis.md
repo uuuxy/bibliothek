@@ -57,7 +57,7 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 | 0     | keine Personendaten: Katalog, Monitor im Flur, Bestellwesen                               | je nach Recht; Katalog und Monitor auch ohne Anmeldung                  |
 | 1     | Name, Klasse, Ausweisnummer, Sperrstatus                                                 | der Theke, auch Helfern                                                 |
 | 2     | dazu Geburtsdatum, Abgangsjahr, Sperrgrund, LUSD-ID, Ausleihen (befristet, Abschnitt 4)  | Admin, Leitung, Mitarbeiter                                             |
-| 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen; Altdaten aus Littera nur in der Auskunft | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
+| 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen; Altdaten aus der bisherigen Bibliothekssoftware nur in der Auskunft | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
 
 Das Kollegium sieht nur sein Portal: Klassensätze, Wünsche, Meldungen, keine Schülerdaten. Der
 Server prüft jedes Recht selbst, nicht nur das Menü. Was eine Rolle darf, kann der Admin in der
@@ -87,7 +87,7 @@ Datenschutz & Sitzung.
 | Log des Programms (Fehlerzeilen nennen Mailadressen des Kollegiums)  | im laufenden Container höchstens 30 MB, die ältesten Zeilen fallen zuerst weg; nach einem Update unter `logs/`, gelöscht beim ersten Update oder Aufräumlauf, bei dem es älter als 14 Tage ist | nein        |
 
 Beim Anonymisieren leert das Programm Name, Anschrift, Geburtsdatum, Schuleintritt, LUSD-ID,
-Eltern-E-Mail, Telefon, Bemerkung und die Altdaten aus Littera, löscht das Foto, ersetzt die Ausweisnummer und tilgt die Spuren der Person im
+Eltern-E-Mail, Telefon, Bemerkung und die Altdaten aus der bisherigen Bibliothekssoftware, löscht das Foto, ersetzt die Ausweisnummer und tilgt die Spuren der Person im
 Protokoll und in den Vormerkungen. Eine vom Programm vergebene Ausweisnummer bleibt danach als
 bloße Zahl gesperrt, damit keine andere Person sie bekommt. Wer eine offene Ausleihe oder eine
 offene Forderung hat, wird nicht gelöscht; die Selbstprüfung des Programms meldet solche Fälle.
@@ -238,24 +238,24 @@ ihrer Nummer (B1 bis B7).
 - Verzeichnis und Datenschutzhinweis ausfüllen und beschließen; für die Schülerbücherei eine der
   beiden Fassungen wählen.
 - Das Foto auf dem Schülerausweis klären, bevor ein Ausweis mit Foto gedruckt wird oder Fotos aus
-  Littera ins Programm kommen.
+  der bisherigen Bibliothekssoftware ins Programm kommen.
 - Den Datenschutzbeauftragten beteiligen und schriftlich festhalten, ob eine
   Datenschutz-Folgenabschätzung nötig ist.
 - Das IT-Sicherheitskonzept mit dem Schulträger aufstellen, dabei den Platz von Server und
   Theken-Rechnern im Netz festlegen.
 - Regeln, in welcher Rolle die Person, die das Programm wartet, Zugang zu Schülerdaten hat.
-- Für die Übernahme aus dem bisherigen Programm Littera festlegen, was übernommen wird: nur,
+- Für die Übernahme aus dem bisherigen Programm die bisherige Bibliothekssoftware festlegen, was übernommen wird: nur,
   was aktuell ist und einen Zweck hat.
 
 | # | Punkt |
 |---|---|
 | B1 | **VVT** nach HBDI-Muster — **Entwurf liegt vor:** [vvt_entwurf.md](vvt_entwurf.md) (drei Tätigkeiten: Lernmittel, Schülerbücherei, Personal/Protokolle; TOM-Anhang). Schule füllt Klammern, DSB prüft, Schulleitung beschließt. |
 | B2 | **Datenschutzhinweis** (Art. 13) — **Entwurf liegt vor:** [datenschutzhinweis_art13.md](datenschutzhinweis_art13.md), Fassung A (Lernmittel, Schulaufnahme-Information § 5 (2) SchDSV) und B (Schülerbücherei, mit Einwilligungsfeld). |
-| B3 | **Foto auf dem Schülerausweis**: Anlage 1 kennt kein Foto. Entweder deckt es der Schülerausweis-Erlass (prüfen) oder es braucht eine Einwilligung (§ 3). Vor dem ersten Ausweisdruck klären, und bevor die Übernahme aus Littera Fotos mitbringt; ein Paket ohne Fotos geht auch ([SCRIPTS.md](../SCRIPTS.md), Abschnitt 1c). |
+| B3 | **Foto auf dem Schülerausweis**: Anlage 1 kennt kein Foto. Entweder deckt es der Schülerausweis-Erlass (prüfen) oder es braucht eine Einwilligung (§ 3). Vor dem ersten Ausweisdruck klären, und bevor die Übernahme aus der bisherigen Bibliothekssoftware Fotos mitbringt; ein Paket ohne Fotos geht auch ([SCRIPTS.md](../SCRIPTS.md), Abschnitt 1c). |
 | B4 | **Schulischer DSB** beteiligen; Schwellwertanalyse DSFA dokumentieren (Minderjährige, Fotos — Ergebnis vermutlich „nicht erforderlich", aber schriftlich). |
 | B5 | **IT-Sicherheitskonzept im Benehmen mit dem Schulträger** (§ 6 (3)); **Netzplatzierung** klären: Schülerdaten ins Verwaltungsnetz, Theke/Kiosk und Lehrer-Browser sitzen meist im pädagogischen Netz. |
 | B6 | **Rolle des Entwicklers/Wartenden**: Wer Admin-Zugang hat und Schülerdaten sehen kann, braucht eine Regelung — als Lehrkraft dienstlich, als Externer AVV/Wartungsvertrag. |
-| B7 | **Löschkonzept gegenüber Littera**: „Littera hatte die Daten auch" ist keine Rechtsgrundlage. Beim Übergang nur übernehmen, was aktuell ist und einen Zweck hat. |
+| B7 | **Löschkonzept gegenüber der bisherigen Bibliothekssoftware**: „Die bisherige Bibliothekssoftware hatte die Daten auch" ist keine Rechtsgrundlage. Beim Übergang nur übernehmen, was aktuell ist und einen Zweck hat. |
 
 ## 11. Bewusst kein Befund
 
@@ -280,7 +280,7 @@ Das Programm ist gegen den hessischen Rahmen bewertet.
 | SchDSV § 17 + Anlage 3 | Löschen, sobald Zweck erreicht. |
 | **§ 83a HSchG Nr. 2** | Schule darf eine digitale Anwendung selbst einführen, wenn sie als Verantwortliche Datenschutz und Sicherheit gewährleistet. |
 | **HBDI-Muster-VVT „Schulbibliothek"** | Datenumfang: Name, Klasse, ggf. Anschrift, Ausleihdaten. Rechtsgrundlage: Einwilligung (freiwillige Ausleihe). Löschfrist: „unverzüglich, wenn nicht mehr notwendig". |
-| **HKM-Leitfaden Lernmittelfreiheit** | 11.3 Bestandskartei weist Ausleihe **und** Rücklauf nach; 12.3–12.7 Schadensersatz ist öffentlich-rechtlich (Leistungsbescheid der Schulaufsicht); 18: Littera zulässig, Datenschutz beachten. |
+| **HKM-Leitfaden Lernmittelfreiheit** | 11.3 Bestandskartei weist Ausleihe **und** Rücklauf nach; 12.3–12.7 Schadensersatz ist öffentlich-rechtlich (Leistungsbescheid der Schulaufsicht); 18: die bisherige Bibliothekssoftware zulässig, Datenschutz beachten. |
 
 Links: [SchDSV Volltext](https://www.glb-hessen.de/wp-content/uploads/2024/01/DLHRatgeberAktuell_SchDSV_NEU.pdf) ·
 [HBDI-Muster Schulbibliothek](https://datenschutz.hessen.de/sites/datenschutz.hessen.de/files/2024-02/verfahrensverzeichnis_schulbibliothek_v1_0.pdf) ·

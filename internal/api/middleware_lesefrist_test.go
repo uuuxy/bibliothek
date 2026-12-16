@@ -95,7 +95,7 @@ func TestLesefrist_LangsamerRumpfWirdAbgeschnitten(t *testing.T) {
 func TestLesefrist_ImportpfadDarfLangsamSein(t *testing.T) {
 	srv := baueLesefristServer(t, 300*time.Millisecond)
 
-	status, err := langsamerRumpf(t, srv.Listener.Addr().String(), "/api/import/littera-paket", 900*time.Millisecond)
+	status, err := langsamerRumpf(t, srv.Listener.Addr().String(), "/api/import/altsoftware-paket", 900*time.Millisecond)
 	if err != nil {
 		t.Fatalf("Import-Upload wurde abgebrochen, obwohl die Frist verlängert sein sollte: %v", err)
 	}

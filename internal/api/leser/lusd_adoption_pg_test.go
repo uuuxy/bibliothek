@@ -14,7 +14,7 @@ import (
 )
 
 // Zuordnung im Import: Eine LUSD-Zeile, deren ID im Bestand fehlt, trifft über Name und
-// Geburtsdatum auf einen bestehenden ID-losen Schüler (Handanlage oder Littera). Statt ihn
+// Geburtsdatum auf einen bestehenden ID-losen Schüler (Handanlage oder die bisherige Bibliothekssoftware). Statt ihn
 // zu duplizieren, wird die LUSD-ID nachgetragen (Adoption) und die Klasse übernommen. Ohne
 // Geburtsdatum oder bei Mehrdeutigkeit wird nicht adoptiert, sondern regulär neu angelegt.
 func TestLUSDZuordnung_AdoptiertWaiseStattDuplikat(t *testing.T) {
@@ -26,7 +26,7 @@ func TestLUSDZuordnung_AdoptiertWaiseStattDuplikat(t *testing.T) {
 	geb := time.Date(2010, 5, 4, 0, 0, 0, 0, time.UTC)
 	gebStr := "2010-05-04"
 
-	// Ein ID-loser Bestandsschüler (z. B. aus Littera importiert), Klasse 7a.
+	// Ein ID-loser Bestandsschüler (z. B. aus der bisherigen Bibliothekssoftware importiert), Klasse 7a.
 	var waiseID string
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum, lusd_id)

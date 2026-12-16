@@ -43,7 +43,7 @@ func pruefeAdminKonten(l Lage) Befund {
 }
 
 // meldeAlarmAnNiemanden warnt vor Einträgen, die der Versand verwirft, und davor, dass der Alarm niemanden
-// erreicht: Konten aus Littera ohne E-Mail tragen eine Adresse, die es nicht gibt.
+// erreicht: Konten aus der bisherigen Bibliothekssoftware ohne E-Mail tragen eine Adresse, die es nicht gibt.
 func meldeAlarmAnNiemanden(b *Befund, keineAdresse []string, erreichtJemanden bool) {
 	warne := func(satz string) {
 		b.Stufe = StufeWarnung

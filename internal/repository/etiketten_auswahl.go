@@ -6,7 +6,7 @@ import (
 )
 
 // ExemplarNummernBereich sind die Exemplarnummern einer Art von Von bis Bis: Vorsatz „B-“ für die
-// Nummern des Programms, leer für die Mediennummern aus Littera.
+// Nummern des Programms, leer für die Mediennummern aus der bisherigen Bibliothekssoftware.
 type ExemplarNummernBereich struct {
 	Vorsatz string
 	Von     int64

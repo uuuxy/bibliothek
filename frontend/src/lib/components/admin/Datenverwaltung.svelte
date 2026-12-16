@@ -1,13 +1,13 @@
 <!--
   @component Datenverwaltung
   Import und Export der Katalogdaten: Listenimport (ISBN + Stückzahl), CSV-Export und die
-  Offline-Sicherungen der Theke. Die Übernahme aus Littera (Paketdatei) steht nur da, solange sie
-  möglich ist oder ein Ergebnis zu zeigen hat (litteraPaket.svelte.js, sichtbar).
+  Offline-Sicherungen der Theke. Die Übernahme aus der bisherigen Bibliothekssoftware (Paketdatei) steht nur da, solange sie
+  möglich ist oder ein Ergebnis zu zeigen hat (altsoftwarePaket.svelte.js, sichtbar).
 -->
 <script>
 	import { onMount } from 'svelte';
-	import LitteraPaket from './LitteraPaket.svelte';
-	import { LitteraPaket as Uebernahme } from './litteraPaket.svelte.js';
+	import AltsoftwarePaket from './AltsoftwarePaket.svelte';
+	import { AltsoftwarePaket as Uebernahme } from './altsoftwarePaket.svelte.js';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -27,7 +27,7 @@
 	// nur, wer selbst an der Theke buchen darf, wie im Band (OfflineAnzeige.svelte).
 	const darfEinspielen = $derived(hatRecht(authStore.currentUser, 'perform_actions'));
 	// Die Übernahme bringt auch Leser und Fotos mit und hat deshalb ein eigenes Recht.
-	const darfUebernehmen = $derived(hatRecht(authStore.currentUser, 'import_littera'));
+	const darfUebernehmen = $derived(hatRecht(authStore.currentUser, 'import_altsoftware'));
 	const uebernahme = new Uebernahme();
 	const zeigtUebernahme = $derived(
 		darfUebernehmen && (uebernahme.sichtbar || uebernahme.nichtGeladen)
@@ -36,9 +36,9 @@
 	// Der Satz nennt, was die Karte diesem Konto anbietet.
 	const importBeitext = $derived(
 		!darfImport
-			? 'Übernimmt die Daten aus Littera'
+			? 'Übernimmt die Daten aus der bisherigen Bibliothekssoftware'
 			: uebernahme.sichtbar
-				? 'Übernimmt die Daten aus Littera oder legt neue Titel und Exemplare aus einer Tabelle an'
+				? 'Übernimmt die Daten aus der bisherigen Bibliothekssoftware oder legt neue Titel und Exemplare aus einer Tabelle an'
 				: 'Legt neue Titel und Exemplare aus einer Tabelle an'
 	);
 
@@ -103,10 +103,10 @@
 			{#if uebernahme.nichtGeladen}
 				<LadeFehler
 					knapp
-					titel="Ob die Übernahme aus Littera möglich ist, ließ sich nicht prüfen"
+					titel="Ob die Übernahme aus der bisherigen Bibliothekssoftware möglich ist, ließ sich nicht prüfen"
 				/>
 			{:else}
-				<LitteraPaket paket={uebernahme} />
+				<AltsoftwarePaket paket={uebernahme} />
 			{/if}
 			{#if darfImport}
 				<div class="border-t border-outline-variant"></div>

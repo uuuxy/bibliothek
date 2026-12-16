@@ -86,10 +86,10 @@
 @ klick lmfaktion
 1. Unter „LMF-Verlängerung für eine Klasse“: Wähl die Klasse und trag „Neues Rückgabedatum“ ein.
 2. Klick auf „Ausleihen der Klasse verlängern“ und bestätige.
-## Datenverwaltung | Einstellungen › Datenverwaltung | import_export_books|export_books|import_littera
-~ Import, Export, Littera, Excel, CSV, Sicherung
+## Datenverwaltung | Einstellungen › Datenverwaltung | import_export_books|export_books|import_altsoftware
+~ Import, Export, Übernahme, bisherige Bibliothekssoftware, Excel, CSV, Sicherung
 @ karte edaten
-- Übernahme aus Littera: Einmal, in ein leeres Programm. Die Option erscheint nur, solange kein Buch, kein Schüler und keine Ausleihe im Programm steht, auch kein gelöschter Leser im Papierkorb. Konten stören nicht. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. Der Probelauf schreibt nichts. „Protokoll ansehen“ zeigt das Ergebnis. {import_littera}
+- Übernahme aus der bisherigen Bibliothekssoftware: Einmal, in ein leeres Programm. Die Option erscheint nur, solange kein Buch, kein Schüler und keine Ausleihe im Programm steht, auch kein gelöschter Leser im Papierkorb. Konten stören nicht. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. Der Probelauf schreibt nichts. „Protokoll ansehen“ zeigt das Ergebnis. {import_altsoftware}
 - Listenimport nach ISBN und Stückzahl: Legt aus einer Tabelle Titel und Exemplare an. Spalten sind ISBN, Titel, Autor, Fach, Klasse und Bestand; Pflicht ist nur die ISBN. Ohne Kopfzeile erkennt das Programm die Spalten am Inhalt. Je Zeile entsteht ein Titel mit so vielen Exemplaren, wie im Bestand steht, jedes mit einer neuen B-Nummer; ihre Etiketten stehen danach im Druck-Center unter „Fehlende Etiketten“. „CSV- oder Excel-Datei auswählen …“, dann „Liste importieren“. {import_export_books}
 - Katalog als CSV herunterladen: Eine Zeile je Exemplar. {export_books}
 - Offline-Sicherungen einspielen: Immer, wenn ein Rechner der Theke ohne Netz eine Sicherung gespeichert hat; das Programm merkt es nicht selbst. „Sicherungsdateien auswählen“, mehrere auf einmal. Zweimal schadet nicht. {perform_actions}

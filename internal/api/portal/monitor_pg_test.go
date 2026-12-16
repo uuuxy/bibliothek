@@ -179,7 +179,7 @@ func TestMonitor_ZaehltAuchVomLeserGetrennteAusleihen(t *testing.T) {
 	}
 }
 
-// Neu ist, was zuletzt ins Haus kam, nicht, was zuletzt angelegt wurde: Die Übernahme aus Littera legt alle
+// Neu ist, was zuletzt ins Haus kam, nicht, was zuletzt angelegt wurde: Die Übernahme aus der bisherigen Bibliothekssoftware legt alle
 // Titel am selben Tag an, und ein nachgekauftes Exemplar macht einen alten Titel nicht neu.
 func TestMonitor_NeuIstWasZuletztInsHausKam(t *testing.T) {
 	pool := pgtest.Pool(t)

@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/pgtest"
 )
 
-// Migration 201 stellt die laufenden Ausleihen aus Littera auf das Ende ihres Fristtags, im Winter wie
+// Migration 201 stellt die laufenden Ausleihen aus der bisherigen Bibliothekssoftware auf das Ende ihres Fristtags, im Winter wie
 // im Sommer am selben Kalendertag der Schule. Eine Frist des Programms und jede zurückgegebene
 // Ausleihe bleiben stehen. Ein zweiter Lauf ändert nichts.
 func TestMigration201_FristBisTagesende(t *testing.T) {
