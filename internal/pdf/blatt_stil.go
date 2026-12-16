@@ -141,8 +141,8 @@ func (s tabellenSpalte) ausrichtung() string {
 }
 
 // zeichneTabellenKopf setzt die Kopfzeile einer Tabelle: fett, weil die Schrift kein mittleres
-// Gewicht hat, in der Farbe für Nebentext, darunter eine Linie. Kein Gitter: Zeilen trennen feine Linien wie in der
-// Tabelle am Bildschirm (ui/Tabelle).
+// Gewicht hat, in der Farbe für Nebentext, darunter eine Linie. Kein Gitter: Zeilen trennen feine
+// Linien wie in der Tabelle am Bildschirm (ui/Tabelle).
 func zeichneTabellenKopf(p *gofpdf.Fpdf, tr func(string) string, spalten []tabellenSpalte) {
 	p.SetFont(pdfzeichen.Schrift, "B", 7.5)
 	setzeTinte(p, farbeOnSurfaceVariant)
