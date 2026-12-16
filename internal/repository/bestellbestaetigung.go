@@ -92,6 +92,8 @@ type OeffentlicherBestellkopf struct {
 	LinkGueltigBis     *time.Time
 	EtikettenVorhanden bool
 	Mittel             string
+	// Nachlass ist der Satz der Bestellung, nil bei einer Bestellung von vor dem Nachlass.
+	Nachlass *int
 }
 
 // LadeOeffentlichenBestellkopf liest den Kopf einer Bestellung für die Seite hinter dem Link;
@@ -103,10 +105,10 @@ func LadeOeffentlichenBestellkopf(ctx context.Context, db Datenbank, bestellungI
 		       b.token_gueltig_bis,
 		       EXISTS (SELECT 1 FROM bestellungen_positionen p
 		                WHERE p.bestellung_id = b.id AND p.mit_vorab_barcode),
-		       COALESCE(b.mittel, '')
+		       COALESCE(b.mittel, ''), b.nachlass
 		FROM bestellungen_verlauf b WHERE b.id = $1
 	`, bestellungID).Scan(&k.LieferantName, &k.Kundennummer, &k.Bestelldatum, &k.AnzahlExemplare,
-		&k.BestaetigtAm, &k.LinkGueltigBis, &k.EtikettenVorhanden, &k.Mittel)
+		&k.BestaetigtAm, &k.LinkGueltigBis, &k.EtikettenVorhanden, &k.Mittel, &k.Nachlass)
 	return k, err
 }
 

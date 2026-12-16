@@ -109,6 +109,8 @@ type BestellErgebnis struct {
 	// steuert den Vermerk in Anschreiben und Mail; Kundennummer ist schon die Nummer dieses
 	// Topfs (Lieferant.KundennummerFuer).
 	Mittel string
+	// Nachlass ist der Satz dieser Bestellung in Prozent (Lieferant.NachlassFuer).
+	Nachlass int
 }
 
 // LegeAn legt die Bestellung in einer Transaktion an und reserviert ihre Barcodes.
@@ -185,6 +187,7 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 		LieferantEmail:     lieferant.Email,
 		Kundennummer:       lieferant.KundennummerFuer(auftrag.Mittel),
 		Mittel:             auftrag.Mittel,
+		Nachlass:           lieferant.NachlassFuer(auftrag.Mittel),
 		Etiketten:          posten.etiketten,
 		BestellteTitel:     posten.bestellteTitel,
 		Menge:              posten.menge,

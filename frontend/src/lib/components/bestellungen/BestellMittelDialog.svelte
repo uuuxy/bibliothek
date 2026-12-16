@@ -17,7 +17,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import Radio from '../ui/Radio.svelte';
-	import { apiClient, leseApiFehler } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler, FRIST_MAILVERSAND_MS } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { MITTEL, MITTEL_REIHENFOLGE, mittelBeschriftung } from './mittel.js';
@@ -67,10 +67,11 @@
 		sendet = true;
 		const lauf = anfrage.beginne();
 		try {
-			const res = await apiClient.put(`/api/bestellungen/${bestellungId}/mittel`, {
-				mittel: gewaehlt,
-				grund: grund.trim()
-			});
+			const res = await apiClient.put(
+				`/api/bestellungen/${bestellungId}/mittel`,
+				{ mittel: gewaehlt, grund: grund.trim() },
+				{ timeoutMs: FRIST_MAILVERSAND_MS }
+			);
 			if (!res.ok) {
 				const text = await leseApiFehler(res, 'Fehler beim Ändern des Topfs');
 				lauf.scheitert(text, 'Nicht geändert', speichern);

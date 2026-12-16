@@ -279,6 +279,8 @@ var paketwerteOhneZustand = map[string]string{
 	"internal/repository/protokoll_auskunft.go: protokollOhneAngabeJeSchluessel": "Tabelle, beim Start gebaut",
 	"internal/repository/spur_tilgung.go: spurTilgungen": "Tabelle der Tilgungen; drei SQL-Texte bauen " +
 		"Hilfsfunktionen beim Start",
+	"internal/service/bestellmail_kasten.go: bestellMailHTML": "HTML-Vorlage der Bestellmail, beim Start " +
+		"gebaut; ausgeführt wird sie nur lesend",
 }
 
 func TestPaketzustand_ProgrammcodeSelbstprobe(t *testing.T) {

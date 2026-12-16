@@ -3,6 +3,7 @@ package mailservice
 import (
 	"bytes"
 	"encoding/base64"
+	"errors"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -274,5 +275,59 @@ func TestBaueMailNachricht_ZeilenlaengeUndDateinameMitUmlaut(t *testing.T) {
 	}
 	if !bytes.Equal(entschluesselt, inhalt) {
 		t.Errorf("Anhang kommt verändert an: %d Bytes, erwartet %d", len(entschluesselt), len(inhalt))
+	}
+}
+
+// Mit HTML ist der erste Teil multipart/alternative: erst der Text, dann das HTML, beide
+// unverändert; die Anhänge folgen wie ohne HTML.
+func TestBaueMailNachricht_TextUndHTMLAlsAlternativen(t *testing.T) {
+	req := Nachricht{
+		An:       "haendler@example.com",
+		Betreff:  "Buchbestellung",
+		Text:     "Lernmittelfreiheit\r\n12 % Nachlass",
+		HTML:     "<p>Lernmittelfreiheit</p><p>12 % Nachlass</p>",
+		Anhaenge: []Anhang{{Name: "anschreiben.pdf", ContentType: "application/pdf", Inhalt: []byte("%PDF-1.4")}},
+	}
+	raw, err := baueMailNachricht(req, "bibliothek@example.com")
+	if err != nil {
+		t.Fatalf("baueMailNachricht: %v", err)
+	}
+	_, mr := leseMailNachricht(t, raw)
+
+	inhalt, err := mr.NextPart()
+	if err != nil {
+		t.Fatalf("mr.NextPart: %v", err)
+	}
+	mediaType, params, err := mime.ParseMediaType(inhalt.Header.Get("Content-Type"))
+	if err != nil || mediaType != "multipart/alternative" {
+		t.Fatalf("erster Teil %q (%v), erwartet multipart/alternative", mediaType, err)
+	}
+	alternativen := multipart.NewReader(inhalt, params["boundary"])
+	for _, soll := range []struct{ contentType, inhalt string }{
+		{"text/plain; charset=utf-8", req.Text},
+		{"text/html; charset=utf-8", req.HTML},
+	} {
+		teil, err := alternativen.NextPart()
+		if err != nil {
+			t.Fatalf("%s fehlt: %v", soll.contentType, err)
+		}
+		gelesen, err := io.ReadAll(teil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := teil.Header.Get("Content-Type"); got != soll.contentType || string(gelesen) != soll.inhalt {
+			t.Errorf("Teil %q mit %q, erwartet %q mit %q", got, gelesen, soll.contentType, soll.inhalt)
+		}
+	}
+	if _, err := alternativen.NextPart(); !errors.Is(err, io.EOF) {
+		t.Errorf("nach Text und HTML noch ein Teil: %v", err)
+	}
+
+	anhang, err := mr.NextPart()
+	if err != nil {
+		t.Fatalf("Anhang fehlt: %v", err)
+	}
+	if got := anhang.Header.Get("Content-Type"); got != "application/pdf" {
+		t.Errorf("Anhang %q, erwartet application/pdf", got)
 	}
 }

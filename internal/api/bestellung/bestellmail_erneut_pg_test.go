@@ -229,9 +229,13 @@ func TestBestellmail_GescheitertStehtAnDerBestellungUndGehtErneutRaus(t *testing
 			t.Errorf("Anhang %q fehlt in der erneut gesendeten Mail:\n%s", anhang, smtptest.Kopf(mail.Nachricht))
 		}
 	}
+	// Der Nachlass kommt beim erneuten Versand aus der Bestellung, in Betreff und Kasten.
+	if betreff := betreffDer(t, mail.Nachricht); !strings.Contains(betreff, ", 12 % Nachlass, ") {
+		t.Errorf("Betreff der erneut gesendeten Mail ohne Nachlass: %q", betreff)
+	}
 	text := smtptest.TextAusMail(t, mail.Nachricht)
 	for _, teil := range []string{
-		"https://bib.example.invalid/bestellung/",
+		"https://bib.example.invalid/bestellung/", "\n12 % Nachlass",
 		"zur Kundennummer K-Musterbuch-Erneut", "Bestellte Titel: 1", "Gesamtanzahl Exemplare: 2",
 	} {
 		if !strings.Contains(text, teil) {

@@ -1,6 +1,7 @@
 package bestellung
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -14,8 +15,8 @@ import (
 )
 
 // anschreibenBlatt druckt das Anschreiben, wie die Anlagen der Bestellmail es tun.
-func anschreibenBlatt(positionen []bestellterTitel, schule pdf.SchuleInfo, weg pdf.EtikettenWeg, mittel string) ([]byte, error) {
-	anschreiben, err := bestellanschreiben(positionen, weg, mittel)
+func anschreibenBlatt(positionen []bestellterTitel, schule pdf.SchuleInfo, weg pdf.EtikettenWeg, mittel string, nachlass *int) ([]byte, error) {
+	anschreiben, err := bestellanschreiben(positionen, weg, mittel, nachlass)
 	if err != nil {
 		return nil, err
 	}
@@ -31,8 +32,8 @@ func TestBestellanschreiben_FuelltJedesFeldDerEingabe(t *testing.T) {
 		{Titel: "Titel 2", Autor: "Autor 2", ISBN: "isbn-2", Verlag: "Verlag 2", Menge: 2},
 	}
 	texteJeTopf := map[string]mitteltopf.Texte{}
-	for _, mittel := range []string{mitteltopf.Land, mitteltopf.Schultraeger} {
-		eingabe, err := bestellanschreiben(positionen, pdf.BogenHinterLink, mittel)
+	for mittel, satz := range map[string]int{mitteltopf.Land: 12, mitteltopf.Schultraeger: 10} {
+		eingabe, err := bestellanschreiben(positionen, pdf.BogenHinterLink, mittel, &satz)
 		if err != nil {
 			t.Fatalf("%s: %v", mittel, err)
 		}
@@ -42,7 +43,7 @@ func TestBestellanschreiben_FuelltJedesFeldDerEingabe(t *testing.T) {
 		}
 		texteJeTopf[mittel] = texte
 		want := pdf.Bestellanschreiben{
-			Betreff: texte.Betreff, Vermerk: texte.Vermerk, Etiketten: pdf.BogenHinterLink,
+			Betreff: texte.Betreff + fmt.Sprintf(", %d %% Nachlass", satz), Vermerk: texte.Vermerk, Etiketten: pdf.BogenHinterLink,
 			Positionen: []pdf.BestellPosition{
 				{Titel: "Titel 1", Autor: "Autor 1", ISBN: "isbn-1", Menge: 30},
 				{Titel: "Titel 2", Autor: "Autor 2", ISBN: "isbn-2", Menge: 2},
@@ -75,13 +76,15 @@ func TestBestellanschreibenTraegtDenVermerkDesTopfsUndNieDenAnderen(t *testing.T
 	// gehalten, weil gofpdf lange Zeilen umbricht und ein ganzer Satz dann nicht mehr
 	// am Stück im Strom steht.
 	kennzeichen := map[string][]string{
-		mitteltopf.Land:         {"Lernmittelfreiheit", "Sammelbestellung"},
-		mitteltopf.Schultraeger: {"lerb", "Schultr"},
+		mitteltopf.Land:         {"Lernmittelfreiheit", "Sammelbestellung", "12 % Nachlass"},
+		mitteltopf.Schultraeger: {"lerb", "Schultr", "10 % Nachlass"},
 	}
+	saetze := map[string]int{mitteltopf.Land: 12, mitteltopf.Schultraeger: 10}
 
 	for mittel, erwartet := range kennzeichen {
 		t.Run(mittel, func(t *testing.T) {
-			roh, err := anschreibenBlatt(items, schule, pdf.BogenLiegtBei, mittel)
+			satz := saetze[mittel]
+			roh, err := anschreibenBlatt(items, schule, pdf.BogenLiegtBei, mittel, &satz)
 			if err != nil {
 				t.Fatalf("Anschreiben erzeugen: %v", err)
 			}
@@ -112,7 +115,7 @@ func TestBestellanschreibenTraegtDenVermerkDesTopfsUndNieDenAnderen(t *testing.T
 // Dokument, das dieses Paket abschafft.
 func TestBestellanschreibenVerweigertUnbekanntenTopf(t *testing.T) {
 	for _, mittel := range []string{"", "kreis", "Land"} {
-		if _, err := anschreibenBlatt(nil, pdf.SchuleInfo{}, pdf.OhneEtiketten, mittel); err == nil {
+		if _, err := anschreibenBlatt(nil, pdf.SchuleInfo{}, pdf.OhneEtiketten, mittel, nil); err == nil {
 			t.Errorf("Topf %q: Anschreiben entstand ohne Vermerk", mittel)
 		}
 	}

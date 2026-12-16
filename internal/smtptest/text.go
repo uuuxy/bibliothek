@@ -26,15 +26,29 @@ func TextAusMail(t *testing.T, nachricht string) string {
 	if !strings.HasPrefix(art, "multipart/") {
 		return leseText(t, m.Body, m.Header.Get("Content-Transfer-Encoding"))
 	}
-	teile := multipart.NewReader(m.Body, parameter["boundary"])
+	return textAusTeilen(t, m.Body, parameter["boundary"])
+}
+
+// textAusTeilen sucht den Textteil, auch in einem verschachtelten Teil: Mit HTML steht der Text
+// in multipart/alternative.
+func textAusTeilen(t *testing.T, rumpf io.Reader, grenze string) string {
+	t.Helper()
+	teile := multipart.NewReader(rumpf, grenze)
 	for {
 		teil, err := teile.NextPart()
 		if err != nil {
 			t.Fatalf("kein Textteil in der Nachricht: %v", err)
 		}
-		if strings.HasPrefix(teil.Header.Get("Content-Type"), "text/plain") {
+		art, parameter, err := mime.ParseMediaType(teil.Header.Get("Content-Type"))
+		if err != nil {
+			t.Fatalf("Teil ohne lesbaren Content-Type: %v", err)
+		}
+		switch {
+		case art == "text/plain":
 			// multipart.Reader entfernt quoted-printable selbst und löscht dabei die Kopfzeile.
 			return leseText(t, teil, teil.Header.Get("Content-Transfer-Encoding"))
+		case strings.HasPrefix(art, "multipart/"):
+			return textAusTeilen(t, teil, parameter["boundary"])
 		}
 	}
 }

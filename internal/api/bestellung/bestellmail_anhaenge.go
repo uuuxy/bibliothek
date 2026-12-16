@@ -14,6 +14,7 @@ import (
 	"bibliothek/internal/pkg/csvutil"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/pkg/schulzeit"
+	"bibliothek/internal/service"
 )
 
 // bestellterTitel ist ein bestellter Titel mit seiner Menge, wie Anschreiben und Mail ihn nennen.
@@ -35,8 +36,10 @@ type bestellMail struct {
 	Empfaenger string
 	// Betreff und Text sind bereits aus der Vorlage BESTELLUNG_HAENDLER aufgelöst; hier wird
 	// nichts aus der Datenbank gelesen.
-	Betreff    string
-	Text       string
+	Betreff string
+	Text    string
+	// HTML ist derselbe Inhalt mit dem Kasten als HTML (service.SetzeKasten).
+	HTML       string
 	Positionen []bestellterTitel
 	Etiketten  []buchetikett.Etikett
 	// MitVorabBarcodes: Für mindestens eine Position wurden Barcodes reserviert.
@@ -56,6 +59,8 @@ type bestellMail struct {
 	// bestimmt Betreff und Vermerk des Anschreibens. Pflicht: Ohne gültigen Topf gibt es
 	// kein Anschreiben und damit keine Mail (mitteltopf.TexteFuer).
 	Mittel string
+	// Nachlass ist der Satz der Bestellung, nil bei einer Bestellung von vor dem Nachlass.
+	Nachlass *int
 }
 
 // verschickeBestellmail erzeugt die Anlagen und verschickt die Bestellmail an den Lieferanten.
@@ -69,6 +74,7 @@ func (t *Tueren) verschickeBestellmail(ctx context.Context, m bestellMail) error
 		An:       m.Empfaenger,
 		Betreff:  m.Betreff,
 		Text:     m.Text,
+		HTML:     m.HTML,
 		Anhaenge: anhaenge,
 		Art:      mailservice.MailartBestellung,
 	}
@@ -104,7 +110,7 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 		weg = pdf.BogenLiegtBei
 	}
 
-	anschreiben, err := bestellanschreiben(m.Positionen, weg, m.Mittel)
+	anschreiben, err := bestellanschreiben(m.Positionen, weg, m.Mittel, m.Nachlass)
 	if err != nil {
 		return nil, err
 	}
@@ -141,17 +147,21 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 
 // bestellanschreiben füllt die Eingabe des Anschreibens. Betreff und Vermerk kommen aus den
 // Texten zum Topf (internal/pkg/mitteltopf); ein unbekannter Topf ist ein Fehler und kein Brief ohne
-// Vermerk.
-func bestellanschreiben(positionen []bestellterTitel, weg pdf.EtikettenWeg, mittel string) (pdf.Bestellanschreiben, error) {
+// Vermerk. Der Betreff nennt hinter dem Topf den Nachlass der Bestellung, wie der Betreff der Mail.
+func bestellanschreiben(positionen []bestellterTitel, weg pdf.EtikettenWeg, mittel string, nachlass *int) (pdf.Bestellanschreiben, error) {
 	texte, err := mitteltopf.TexteFuer(mittel)
 	if err != nil {
 		return pdf.Bestellanschreiben{}, err
+	}
+	betreff := texte.Betreff
+	if n := service.NachlassText(nachlass); n != "" {
+		betreff += ", " + n
 	}
 	zeilen := make([]pdf.BestellPosition, 0, len(positionen))
 	for _, p := range positionen {
 		zeilen = append(zeilen, pdf.BestellPosition{Titel: p.Titel, Autor: p.Autor, ISBN: p.ISBN, Menge: p.Menge})
 	}
-	return pdf.Bestellanschreiben{Betreff: texte.Betreff, Vermerk: texte.Vermerk, Etiketten: weg, Positionen: zeilen}, nil
+	return pdf.Bestellanschreiben{Betreff: betreff, Vermerk: texte.Vermerk, Etiketten: weg, Positionen: zeilen}, nil
 }
 
 // erzeugeBarcodeCSV schreibt die Zuordnung von Barcode und ISBN für die Warenwirtschaft des

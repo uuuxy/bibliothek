@@ -26,9 +26,12 @@ type Anhang struct {
 
 // Nachricht ist eine Mail, die verschickt werden soll: Empfänger, Betreff, Text und Anhänge.
 type Nachricht struct {
-	An       string
-	Betreff  string
-	Text     string
+	An      string
+	Betreff string
+	Text    string
+	// HTML ist derselbe Inhalt als HTML, leer ohne. Mit ihm gehen Text und HTML als Alternativen
+	// hinaus: Ein Mailprogramm zeigt das HTML, eines ohne HTML den Text.
+	HTML     string
 	Anhaenge []Anhang
 	// Art sagt, welche Mail das ist. Über welchen Absender sie hinausgeht, legen die
 	// Einstellungen fest (SMTPKonfig.postfachFuer); ohne Art geht sie über den Postausgang.
@@ -166,15 +169,8 @@ func baueMailNachricht(nachricht Nachricht, absender string) ([]byte, error) {
 	schreibeKopf(&buf, absender, an, betreff)
 	fmt.Fprintf(&buf, "Content-Type: multipart/mixed; boundary=%s\r\n\r\n", grenze)
 
-	kopfDesTexts := make(textproto.MIMEHeader)
-	kopfDesTexts.Set("Content-Type", "text/plain; charset=utf-8")
-	kopfDesTexts.Set("Content-Transfer-Encoding", "quoted-printable")
-	teil, err := teile.CreatePart(kopfDesTexts)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create email body part: %w", err)
-	}
-	if err := schreibeQuotedPrintable(teil, nachricht.Text); err != nil {
-		return nil, fmt.Errorf("failed to write email body: %w", err)
+	if err := schreibeInhalt(teile, nachricht); err != nil {
+		return nil, err
 	}
 
 	for _, anhang := range nachricht.Anhaenge {
@@ -221,6 +217,48 @@ func (z *zeilenUmbruch) Write(p []byte) (int, error) {
 		p = p[stueck:]
 	}
 	return geschrieben, nil
+}
+
+// schreibeInhalt schreibt den Inhalt der Mail als ersten Teil. Mit HTML ist er multipart/alternative
+// mit dem Text zuerst (RFC 2046 5.1.4): Ein Mailprogramm zeigt die letzte Alternative, die es kann.
+func schreibeInhalt(teile *multipart.Writer, nachricht Nachricht) error {
+	if nachricht.HTML == "" {
+		return schreibeTextteil(teile, "text/plain; charset=utf-8", nachricht.Text)
+	}
+	var puffer bytes.Buffer
+	alternativen := multipart.NewWriter(&puffer)
+	if err := schreibeTextteil(alternativen, "text/plain; charset=utf-8", nachricht.Text); err != nil {
+		return err
+	}
+	if err := schreibeTextteil(alternativen, "text/html; charset=utf-8", nachricht.HTML); err != nil {
+		return err
+	}
+	if err := alternativen.Close(); err != nil {
+		return fmt.Errorf("failed to finalize alternative parts: %w", err)
+	}
+	kopf := make(textproto.MIMEHeader)
+	kopf.Set("Content-Type", "multipart/alternative; boundary="+alternativen.Boundary())
+	teil, err := teile.CreatePart(kopf)
+	if err != nil {
+		return fmt.Errorf("failed to create alternative part: %w", err)
+	}
+	_, err = teil.Write(puffer.Bytes())
+	return err
+}
+
+// schreibeTextteil schreibt einen Text oder HTML in quoted-printable als Teil der Nachricht.
+func schreibeTextteil(teile *multipart.Writer, contentType, inhalt string) error {
+	kopf := make(textproto.MIMEHeader)
+	kopf.Set("Content-Type", contentType)
+	kopf.Set("Content-Transfer-Encoding", "quoted-printable")
+	teil, err := teile.CreatePart(kopf)
+	if err != nil {
+		return fmt.Errorf("failed to create email body part: %w", err)
+	}
+	if err := schreibeQuotedPrintable(teil, inhalt); err != nil {
+		return fmt.Errorf("failed to write email body: %w", err)
+	}
+	return nil
 }
 
 // schreibeQuotedPrintable schreibt einen Text in quoted-printable: Umlaute als ASCII und Zeilen

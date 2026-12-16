@@ -50,7 +50,9 @@ type BestellmailAuftrag struct {
 	Empfaenger   string
 	Kundennummer string
 	Mittel       string
-	Positionen   []BestellmailPosition
+	// Nachlass ist der Satz der Bestellung, nil bei einer Bestellung von vor dem Nachlass.
+	Nachlass   *int
+	Positionen []BestellmailPosition
 }
 
 // BestellmailPosition ist eine bestellte Zeile, wie sie im Anschreiben steht.
@@ -94,8 +96,9 @@ func BeanspruchBestellmail(ctx context.Context, pool db.Pool, bestellungID strin
 		         WHERE b.id = $1 AND `+sqlBestellmailOffen+` IS NOT NULL
 		           FOR UPDATE OF b) offen
 		 WHERE ziel.id = offen.id
-		RETURNING ziel.lieferant_name, offen.empfaenger, COALESCE(ziel.kundennummer, ''), COALESCE(ziel.mittel, '')`,
-		bestellungID).Scan(&a.LieferantName, &a.Empfaenger, &a.Kundennummer, &a.Mittel)
+		RETURNING ziel.lieferant_name, offen.empfaenger, COALESCE(ziel.kundennummer, ''), COALESCE(ziel.mittel, ''),
+		          ziel.nachlass`,
+		bestellungID).Scan(&a.LieferantName, &a.Empfaenger, &a.Kundennummer, &a.Mittel, &a.Nachlass)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, deuteBestellmailNichtOffen(ctx, pool, bestellungID)
 	}
