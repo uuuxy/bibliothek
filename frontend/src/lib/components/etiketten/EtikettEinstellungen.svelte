@@ -9,7 +9,16 @@
 	import EtikettLayoutOptionen from './EtikettLayoutOptionen.svelte';
 	import Select from '../ui/Select.svelte';
 	import { klassenLadefehler } from '../leser/klassenVorschlaege.svelte.js';
+	import EtikettFachBereich from './EtikettFachBereich.svelte';
 </script>
+
+{#snippet oder()}
+	<div class="relative flex py-1 items-center">
+		<div class="grow border-t border-outline-variant"></div>
+		<span class="mx-3 shrink text-xs font-medium text-on-surface-variant">ODER</span>
+		<div class="grow border-t border-outline-variant"></div>
+	</div>
+{/snippet}
 
 <!-- Die drei Schritte sind eine Maske: höchstens 44rem breit (max-w-maske), damit Suchfeld und
      Auswahlfelder auch im breiten Fenster eine Kante behalten. -->
@@ -41,7 +50,9 @@
 	{:else}
 		<!-- Step 1: Selection -->
 		<div class="space-y-4 border-b border-outline-variant py-5">
-			<h3 class="text-title-medium text-on-surface-variant">1. Titel oder Klassensatz wählen</h3>
+			<h3 class="text-title-medium text-on-surface-variant">
+				1. Titel, Klassensatz, Fach oder Nummern wählen
+			</h3>
 
 			<!-- Tab selector for search vs class set -->
 			<div class="space-y-3">
@@ -85,12 +96,7 @@
 					{/if}
 				</div>
 
-				<!-- Divider -->
-				<div class="relative flex py-1 items-center">
-					<div class="grow border-t border-outline-variant"></div>
-					<span class="mx-3 shrink text-xs font-medium text-on-surface-variant">ODER</span>
-					<div class="grow border-t border-outline-variant"></div>
-				</div>
+				{@render oder()}
 
 				<!-- Class Selection -->
 				<div class="grid grid-cols-2 gap-3">
@@ -138,6 +144,9 @@
 						/>
 					</div>
 				</div>
+
+				{@render oder()}
+				<EtikettFachBereich />
 			</div>
 		</div>
 

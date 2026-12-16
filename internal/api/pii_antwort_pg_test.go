@@ -162,10 +162,15 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		t.Fatalf("Gate-Termin heute: %v", err)
 	}
 
-	// Titel + Exemplar. Titeldaten sind Stufe 0 und absichtlich kanarienfrei.
+	// Titel + Exemplar. Titeldaten sind Stufe 0 und absichtlich kanarienfrei. Das Fach braucht die
+	// Auswahl für den Etikettendruck, damit ihr Aufruf das Exemplar trifft.
+	if _, err := pool.Exec(ctx, `INSERT INTO systematik_kategorien (kuerzel, bezeichnung)
+		VALUES ('GATE', 'Antwortgate-Fach')`); err != nil {
+		t.Fatalf("Fach anlegen: %v", err)
+	}
 	if err := pool.QueryRow(ctx, `
-		INSERT INTO buecher_titel (titel, autor, medientyp, signatur)
-		VALUES ('Antwortgate Testband', 'Verlagshaus', 'Buch', 'GATE 1')
+		INSERT INTO buecher_titel (titel, autor, medientyp, signatur, subject)
+		VALUES ('Antwortgate Testband', 'Verlagshaus', 'Buch', 'GATE 1', 'Antwortgate-Fach')
 		RETURNING id`).Scan(&w.titelID); err != nil {
 		t.Fatalf("Titel anlegen: %v", err)
 	}
@@ -370,6 +375,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/bestand/zugangsbuch":                       {URL: "/api/bestand/zugangsbuch"},
 		"GET /api/bestand/zugangsbuch/pdf":                   {URL: "/api/bestand/zugangsbuch/pdf"},
 		"GET /api/exemplare/etiketten-offen":                 {URL: "/api/exemplare/etiketten-offen"},
+		"GET /api/exemplare/etiketten-auswahl":               {URL: "/api/exemplare/etiketten-auswahl?fach=Antwortgate-Fach", Positiv: []string{"BUCHBC-GATE-1"}},
 		"GET /api/print/etikettenboegen":                     {URL: "/api/print/etikettenboegen"},
 		"GET /api/exemplare/etiketten-offen/anzahl":          {URL: "/api/exemplare/etiketten-offen/anzahl"},
 		"GET /api/exemplare/standorte":                       {URL: "/api/exemplare/standorte"},

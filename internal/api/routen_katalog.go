@@ -92,6 +92,8 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("POST /api/print/labels", s.verlangeRecht("view_books")(s.druck().Etikettenbogen()))
 	// Den angefangenen Bogen teilen Buch- und Schüler-Etiketten; wer eines von beiden druckt, liest ihn.
 	mux.Handle("GET /api/print/etikettenboegen", s.verlangeRecht("view_books", "view_students")(s.druck().Etikettenboegen()))
+	// Ein ganzes Fach oder ein Nummernbereich für den Druck; lesen wie die Exemplare eines Titels.
+	mux.Handle("GET /api/exemplare/etiketten-auswahl", s.verlangeRecht("view_books")(s.druck().EtikettenAuswahl()))
 
 	// Nachdruck: Welche Exemplare haben noch kein Etikett, und Gegenbuchung nach dem Druck.
 	// edit_copies statt view_books, weil die Gegenbuchung das Exemplar ändert.

@@ -654,6 +654,16 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Schülerdatei setzen damit die Startposition, für Buch- und Schüler-Etiketten gemeinsam
   (`GET /api/print/etikettenboegen`). Die Vorschau holt dasselbe PDF ohne `merken` und zählt
   nicht, ebenso das Muster des Ausweis-Designers. Eine Zahl von Hand gilt bis zum nächsten Druck.
+  Für viele Bücher auf einmal wählt der erste Schritt statt eines Titels ein ganzes Fach oder einen
+  Bereich von Exemplarnummern (`GET /api/exemplare/etiketten-auswahl`, `?fach=` oder `?von=&bis=`).
+  Beide nehmen nur Exemplare im Bestand (`SQLExemplarImBestand`: nicht ausgesondert, nicht im
+  Zulauf); ein Fach steht in der Reihenfolge des Regals wie die Liste der Inventur (Signatur,
+  Titel, Nummer), ein Bereich nach der Zahl hinter dem Vorsatz, so dass „B-100“ B-00100 trifft und
+  die Mediennummern aus Altsoftware ohne Vorsatz zählen. Eine Grenze darf gescannt sein, auch als
+  Strichcode eines Altsoftware-Etiketts (`service.ExemplarKandidaten`); beide Grenzen sind von
+  derselben Art, die größere vorn wird getauscht. Mehr als ein Druckauftrag fasst
+  (`MaxBuchEtiketten`, 5000) lehnt die Tür ab. Die Auswahl liegt dann im Druckauftrag wie eine
+  Lieferung aus dem Wareneingang.
 - **Fehlende Etiketten:** die Exemplare, deren Etikett noch nicht gedruckt ist
   (`etikett_gedruckt = false`, §13); ihre Zahl steht am Menüpunkt und am Reiter.
 - **Das große Lernmittel-Etikett** mit Ausleihtabelle entsteht mit der Bestellung, als

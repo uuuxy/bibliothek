@@ -3,15 +3,18 @@
 ## Buch-Etiketten drucken | Druck-Center › Buch-Etiketten | view_books+edit_copies
 ~ Barcode drucken, Etikett, Aufkleber, Rückenetikett, Signatur drucken, Signaturetikett
 @ klick etiketten
-1. Such den Titel, oder wähl „Aus Klasse laden“ und „Buch aus Klasse“.
-2. Wähl die Exemplare.
+1. Such den Titel, oder wähl „Aus Klasse laden“ und „Buch aus Klasse“. Für viele Bücher auf einmal wähl ein ganzes Fach oder einen Nummernbereich.
+2. Wähl die Exemplare. Bei einem Fach oder Nummernbereich sind es alle.
 3. Wähl das Etikettenformat, die Startposition und den Aufdruck.
 4. Prüf rechts die Vorschau und klick auf „A4-Bogen drucken“.
+= Ganzes Fach: Alle Bücher des Fachs, in der Reihenfolge im Regal.
+= Nummernbereich: Alle Bücher von der ersten bis zur letzten Nummer, etwa B-00100 bis B-00250 oder 76880 bis 76887. Tippen oder das erste und das letzte Buch scannen.
 = Etikettenformat: Avery Zweckform L7160, 3475 oder 3650, HERMA 4609, 4610, 4615 oder 4677 oder Große Lernmittel-Etiketten (zum Ausschneiden).
 = Startposition auf dem A4-Bogen: Auf welchem Feld der Druck beginnt. Nach jedem Druck rückt sie auf das nächste freie Feld, auch nach einem Druck von Schüler-Etiketten auf denselben Bogen. Für einen neuen Bogen 1 eintragen.
 = Aufdruck: Strichcode (Code 128), QR-Code, Signatur für den Buchrücken oder Code und Signatur zusammen. Die Signatur steht in der Mitte des Etiketts; kleb es um den Buchrücken. Zusammen folgt auf jedes Code-Etikett die Signatur.
 = Schriftgröße der Signatur: 8 bis 48 pt. Passt die Signatur nicht aufs Etikett, steht sie kleiner.
 * Hat das Fach eine Etikettfarbe (Systematik & Schlagworte › Fächer), steht die Signatur auf dieser Farbe.
+* Ausgesonderte und noch bestellte Bücher bekommen bei Fach und Nummernbereich kein Etikett. Mehr als 5000 auf einmal gehen nicht; dann den Bereich teilen.
 ! Bitte erlaube Popups, um das PDF zu öffnen: Der Browser hat das Fenster gesperrt. Erlaube es in der Adresszeile und klick noch einmal. Gedruckt ist nichts.
 ## Fehlende Etiketten | Druck-Center › Fehlende Etiketten | edit_copies
 ~ Nachdruck, noch kein Etikett, offene Etiketten, Barcode fehlt, kein Barcode

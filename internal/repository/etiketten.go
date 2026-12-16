@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"strconv"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // etikettenStatusBedingung übersetzt den Status der Nachdruck-Liste in sein Prädikat. Vorgabe
@@ -66,8 +68,13 @@ func LadeEtikettenExemplare(ctx context.Context, db Datenbank, status string, su
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	return sammleEtikettExemplare(rows)
+}
 
+// sammleEtikettExemplare liest Barcode, Titel, Autor, Zugang und Vermerk je Zeile. Scheitert eine
+// Zeile, trägt der Fehler ErrZeileUnlesbar.
+func sammleEtikettExemplare(rows pgx.Rows) ([]EtikettExemplar, error) {
+	defer rows.Close()
 	liste := make([]EtikettExemplar, 0)
 	for rows.Next() {
 		var e EtikettExemplar
