@@ -1760,6 +1760,7 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | **Medienpakete** (ein Buch mit CD oder DVD als ein Stück ausleihen) | 15.12.2026 | Zubehör führt das Programm nur an Geräten (`geraete.zubehoer`) |
 | **Zeitschriftenumlauf** (ein Heft geht der Reihe nach durch das Kollegium) | 15.12.2026 | „Zeitschrift“ gibt es als Medientyp, einen Umlauf nicht |
 | **Farbige Signaturetiketten** (eine Farbe je Fach, wie in Altsoftware die Buchrückenfarbe einer Systematikgruppe) | 16.12.2026, entfernt mit Migration 209 | Nicht gebraucht; die Signatur steht schwarz auf dem Etikett |
+| **Ausgleich für den Drucker beim Etikettendruck** (Versatz in Millimetern je Drucker und freie Randreihen wie in Altsoftware, oder mehr Abstand der Schrift zum Rand des Etiketts) | 16.12.2026 | Der Etikettendruck an der Schule sitzt ohne Ausgleich. Einen Versatz stellt man zuerst am Drucker ein (Menü je Papierfach, etwa bei HP und OKI); gegen „An Seite anpassen“ im Druckdialog hilft nur „Tatsächliche Größe“. Am vollen Bogen mit langem Titel reicht die Schrift auf HERMA 4609 und 4610 bis 0,6 mm an Blattrand und Schnitt, auf HERMA 4615 oben bis 3,0 mm an den Blattrand, auf Avery Zweckform 3650 bis 0,7 mm an den Schnitt; viele Drucker lassen am Blattrand rund 4 mm frei. Fehlen auf einem Probedruck Buchstaben am Rand oder verrutscht er, kommt die Frage wieder |
 
 An anderer Stelle beschrieben, weil die Entscheidung dort zum Ablauf gehört: keine
 seitenübergreifende Suchleiste ([HANDBUCH.md](HANDBUCH.md), „Suchen"), kein Buchwunsch und kein
