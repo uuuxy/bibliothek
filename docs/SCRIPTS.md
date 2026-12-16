@@ -626,6 +626,9 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   den Bogen ansehen.
 - Beide `uebernimm.py` schreiben die JSON-Dateien mit einem Wert je Zeile; Prettier fasst kurze Listen
   zusammen. Ohne den Prettier-Schritt danach weist der Pre-Commit-Hook die Dateien ab.
+- Belegt ein anderes Programm den Datenbank-Port 55483, stellt `INSTANZ_DBPORT` ihn um
+  (`INSTANZ_DBPORT=55485 bash scripts/hilfe/frisch.sh alles`); sonst scheitert der Container mit
+  Exit 125.
 
 ## `pruefe_secrets.sh` — Konfigurationsprüfung vor dem Deploy
 

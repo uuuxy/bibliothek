@@ -508,63 +508,63 @@
 		"bild": {
 			"name": "k-bestelldetail",
 			"b": 1114,
-			"h": 643
+			"h": 661
 		},
 		"stellen": {
 			"Topf ändern": {
 				"x": 31.98,
-				"y": 23.17,
+				"y": 22.54,
 				"b": 9.19,
-				"h": 4.98,
+				"h": 4.84,
 				"ecke": "rechts"
 			},
 			"Preis ändern": {
 				"x": 91.83,
-				"y": 90.98,
+				"y": 91.23,
 				"b": 6.11,
-				"h": 2.49,
+				"h": 2.42,
 				"ecke": "rechts"
 			},
 			"Erneut senden": {
 				"x": 85.99,
-				"y": 43.39,
+				"y": 44.93,
 				"b": 10.51,
-				"h": 4.98,
+				"h": 4.84,
 				"ecke": "rechts"
 			},
 			"Link erzeugen, Neuen Link erzeugen": {
 				"x": 82.09,
-				"y": 55.05,
+				"y": 56.28,
 				"b": 14.32,
-				"h": 4.98,
+				"h": 4.84,
 				"ecke": "rechts"
 			},
 			"Kleine Etiketten, Große Etiketten": {
 				"x": 73.6,
-				"y": 63.76,
+				"y": 64.75,
 				"b": 22.8,
-				"h": 4.98,
+				"h": 4.84,
 				"ecke": "rechts"
 			},
 			"Buchakte öffnen": {
 				"x": 13.61,
-				"y": 90.36,
+				"y": 90.62,
 				"b": 2.87,
-				"h": 4.98,
+				"h": 4.84,
 				"ecke": "unten"
 			},
 			"Etiketten nachdrucken": {
 				"x": 8.29,
-				"y": 90.36,
+				"y": 90.62,
 				"b": 3.89,
-				"h": 4.98,
+				"h": 4.84,
 				"ecke": "unten"
 			},
 			"Zurück zur Bestellhistorie": {
 				"x": 1.53,
-				"y": 11.66,
+				"y": 11.35,
 				"b": 3.23,
-				"h": 5.6,
+				"h": 5.45,
 				"ecke": "unten"
 			}
 		}
@@ -1108,49 +1108,63 @@
 		"bild": {
 			"name": "k-elieferanten",
 			"b": 708,
-			"h": 976
+			"h": 1176
 		},
 		"stellen": {
 			"Name, E-Mail": {
 				"x": 0.56,
-				"y": 20.6,
+				"y": 17.1,
 				"b": 63.28,
-				"h": 11.69,
+				"h": 9.7,
 				"ecke": "rechts"
 			},
 			"Kundennummer": {
 				"x": 0.56,
-				"y": 36.6,
+				"y": 30.37,
 				"b": 63.28,
-				"h": 3.69,
+				"h": 3.06,
 				"ecke": "rechts"
 			},
 			"Kundennummer Schülerbücherei": {
 				"x": 0.56,
-				"y": 44.59,
+				"y": 37.01,
 				"b": 63.28,
-				"h": 3.69,
+				"h": 3.06,
+				"ecke": "rechts"
+			},
+			"Nachlass Lernmittel": {
+				"x": 0.56,
+				"y": 45.51,
+				"b": 63.28,
+				"h": 3.06,
+				"ecke": "rechts"
+			},
+			"Nachlass Schülerbücherei": {
+				"x": 0.56,
+				"y": 54.02,
+				"b": 63.28,
+				"h": 3.06,
 				"ecke": "rechts"
 			},
 			"Hauptlieferant der Schule": {
 				"x": 56.5,
-				"y": 53.92,
+				"y": 61.76,
 				"b": 7.34,
-				"h": 3.28,
+				"h": 2.72,
 				"ecke": "unten"
 			},
 			"Lieferant anlegen": {
 				"x": 0.56,
-				"y": 70.94,
+				"y": 75.88,
 				"b": 24.29,
-				"h": 4.1,
+				"h": 3.4,
 				"ecke": "rechts"
 			},
 			"Bearbeiten, Löschen": {
 				"x": 85.88,
-				"y": 89.75,
+				"y": 91.49,
 				"b": 4.52,
-				"h": 3.28,
+				"h": 2.72,
 				"ecke": "unten"
 			}
 		}
