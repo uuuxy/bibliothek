@@ -19,79 +19,167 @@ const HoechsteBestellsumme = betrag.Cent(9_999_999_999)
 // ErrBestellsummeZuHoch heißt: Die Summe der Bestellung überstiege HoechsteBestellsumme.
 var ErrBestellsummeZuHoch = errors.New("die summe der bestellung überstiege 99.999.999,99 €")
 
-// pruefeBestellsumme liefert ErrBestellsummeZuHoch, wenn die Positionen der Bestellung zusammen
-// mehr ergeben, als die Summe der Bestellung fasst.
-func pruefeBestellsumme(ctx context.Context, tx pgx.Tx, bestellungID string) error {
-	var summe betrag.Cent
-	if err := tx.QueryRow(ctx, `
-		SELECT coalesce(sum(menge * einzelpreis), 0) FROM bestellungen_positionen WHERE bestellung_id = $1`,
-		bestellungID).Scan(&summe); err != nil {
-		return err
-	}
-	if summe > HoechsteBestellsumme {
-		return ErrBestellsummeZuHoch
-	}
-	return nil
+// PreisAenderung ist, was ein neuer Ladenpreis an einer Bestellung geändert hat.
+type PreisAenderung struct {
+	Titel string
+	// Alt ist der Ladenpreis der Position davor.
+	Alt betrag.Cent
+	// Exemplare ist die Zahl der Exemplare, deren Einkaufspreis neu geschrieben wurde.
+	Exemplare int64
+	// ListenpreisGesetzt sagt, dass der Ladenpreis zum Listenpreis des Titels wurde;
+	// ListenpreisVorher ist dann der Listenpreis davor, nil, wenn keiner erfasst war.
+	ListenpreisGesetzt bool
+	ListenpreisVorher  *betrag.Cent
 }
 
-// AenderePositionspreis setzt den Einzelpreis einer Bestellposition neu und zieht mit, was ihn
-// beim Bestellen übernommen hat: den Einkaufspreis der Exemplare dieses Titels aus der Bestellung
-// und die Summe der Bestellung, alles in einer Transaktion. Es liefert den Titel, den alten Preis
-// und die Zahl der geänderten Exemplare; pgx.ErrNoRows, wenn die Position nicht zu dieser
-// Bestellung gehört.
+// AenderePositionspreis setzt den Ladenpreis einer Bestellposition neu und zieht mit, was an ihm
+// hängt: den Einkaufspreis der Exemplare dieses Titels aus der Bestellung (Ladenpreis nach dem
+// Nachlass der Bestellung), die Summe der Bestellung und den Listenpreis des Titels, der Neupreis
+// für Ersatz ist; ein Preis von null lässt den Listenpreis stehen. Alles läuft in einer
+// Transaktion; pgx.ErrNoRows, wenn die Position nicht zu dieser Bestellung gehört.
 //
 // Ein Titel steht in einer Bestellung einmal (service.ErrTitelDoppelt); titel_id trifft deshalb
 // genau die Exemplare dieser Position. Nur wer zwei zusammen bestellte Titel später zusammenführt,
 // hat ihn zweimal: Dann gilt der Preis für die Exemplare beider Positionen, es ist dasselbe Buch
 // auf derselben Rechnung. Ohne Titel (ON DELETE SET NULL) gibt es keine Exemplare mehr, und nur
 // Position und Summe ändern sich.
-func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, positionID string, preis betrag.Cent) (titel string, alt betrag.Cent, exemplare int64, err error) {
+func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, positionID string, preis betrag.Cent) (PreisAenderung, error) {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
-		return "", 0, 0, err
+		return PreisAenderung{}, err
 	}
 	defer db.Verwerfe(ctx, tx)
 
 	// Gesperrt wird auch die Bestellung: Ändert ein anderer Platz zugleich eine andere Position,
 	// rechnet der zweite die Summe mit dem Preis des ersten.
+	var a PreisAenderung
 	var titelID *string
+	var nachlass *int
 	if err := tx.QueryRow(ctx, `
-		SELECT p.titel_name, p.einzelpreis, p.titel_id::text
+		SELECT p.titel_name, p.einzelpreis, p.titel_id::text, b.nachlass
 		FROM bestellungen_verlauf b JOIN bestellungen_positionen p ON p.bestellung_id = b.id
 		WHERE p.id = $1 AND b.id = $2
-		FOR UPDATE OF b, p`, positionID, bestellungID).Scan(&titel, &alt, &titelID); err != nil {
-		return "", 0, 0, err
+		FOR UPDATE OF b, p`, positionID, bestellungID).Scan(&a.Titel, &a.Alt, &titelID, &nachlass); err != nil {
+		return PreisAenderung{}, err
 	}
 	tag, err := tx.Exec(ctx, `UPDATE bestellungen_positionen SET einzelpreis = $2 WHERE id = $1`, positionID, preis)
 	if err != nil {
-		return "", 0, 0, err
+		return PreisAenderung{}, err
 	}
 	if tag.RowsAffected() != 1 {
-		return "", 0, 0, fmt.Errorf("position %s: %d Zeilen geändert, erwartet 1", positionID, tag.RowsAffected())
+		return PreisAenderung{}, fmt.Errorf("position %s: %d Zeilen geändert, erwartet 1", positionID, tag.RowsAffected())
 	}
-	if err := pruefeBestellsumme(ctx, tx, bestellungID); err != nil {
-		return "", 0, 0, err
-	}
+	satz := satzDer(nachlass)
 	// Null Exemplare ist kein Fehler: Eine Bestellung ohne Barcodes oder eine alte Bestellung
 	// hat keine.
 	if titelID != nil {
-		tag, err := tx.Exec(ctx, `
-			UPDATE buecher_exemplare SET einkaufspreis = $3
-			WHERE bestellung_id = $1 AND titel_id = $2`, bestellungID, *titelID, preis)
-		if err != nil {
-			return "", 0, 0, err
+		if a.Exemplare, err = setzeEinkaufspreis(ctx, tx, bestellungID, *titelID, preis.NachNachlass(satz)); err != nil {
+			return PreisAenderung{}, err
 		}
-		exemplare = tag.RowsAffected()
+		if preis > 0 {
+			if err := tx.QueryRow(ctx, `
+				UPDATE buecher_titel t SET listenpreis = $2
+				  FROM (SELECT id, listenpreis FROM buecher_titel WHERE id = $1 FOR UPDATE) alt
+				 WHERE t.id = alt.id
+				RETURNING alt.listenpreis`, *titelID, preis).Scan(&a.ListenpreisVorher); err != nil {
+				return PreisAenderung{}, err
+			}
+			a.ListenpreisGesetzt = true
+		}
 	}
-	tag, err = tx.Exec(ctx, `
-		UPDATE bestellungen_verlauf SET gesamtbetrag = (
-			SELECT coalesce(sum(menge * einzelpreis), 0) FROM bestellungen_positionen WHERE bestellung_id = $1)
-		WHERE id = $1`, bestellungID)
+	if err := schreibeSummeNachNachlass(ctx, tx, bestellungID, satz); err != nil {
+		return PreisAenderung{}, err
+	}
+	return a, tx.Commit(ctx)
+}
+
+// satzDer ist der Satz, mit dem eine Bestellung rechnet: Eine Bestellung von vor dem Nachlass
+// (NULL) bekommt keinen Abzug.
+func satzDer(nachlass *int) int {
+	if nachlass == nil {
+		return 0
+	}
+	return *nachlass
+}
+
+// rechneMitNachlass schreibt Einkaufspreise und Summe einer Bestellung mit dem Satz nachlass neu
+// aus ihren Positionen: je Titel den Ladenpreis nach Nachlass, die Summe aus diesen Preisen.
+func rechneMitNachlass(ctx context.Context, tx pgx.Tx, bestellungID string, nachlass int) error {
+	rows, err := tx.Query(ctx, `
+		SELECT titel_id::text, einzelpreis FROM bestellungen_positionen
+		WHERE bestellung_id = $1 AND titel_id IS NOT NULL`, bestellungID)
 	if err != nil {
-		return "", 0, 0, err
+		return err
+	}
+	type posten struct {
+		titelID string
+		preis   betrag.Cent
+	}
+	var alle []posten
+	for rows.Next() {
+		var p posten
+		if err := rows.Scan(&p.titelID, &p.preis); err != nil {
+			rows.Close()
+			return err
+		}
+		alle = append(alle, p)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, p := range alle {
+		if _, err := setzeEinkaufspreis(ctx, tx, bestellungID, p.titelID, p.preis.NachNachlass(nachlass)); err != nil {
+			return err
+		}
+	}
+	return schreibeSummeNachNachlass(ctx, tx, bestellungID, nachlass)
+}
+
+// setzeEinkaufspreis schreibt den Einkaufspreis der Exemplare eines Titels aus der Bestellung und
+// liefert, wie viele es sind.
+func setzeEinkaufspreis(ctx context.Context, tx pgx.Tx, bestellungID, titelID string, preis betrag.Cent) (int64, error) {
+	tag, err := tx.Exec(ctx, `
+		UPDATE buecher_exemplare SET einkaufspreis = $3
+		WHERE bestellung_id = $1 AND titel_id = $2`, bestellungID, titelID, preis)
+	if err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
+}
+
+// schreibeSummeNachNachlass setzt die Summe der Bestellung auf die ihrer Positionen, je Position
+// der Ladenpreis nach Nachlass mal Menge: dieselbe Rechnung und dieselbe Grenze wie beim Bestellen.
+// ErrBestellsummeZuHoch, wenn die Spalte die Summe nicht fasst.
+func schreibeSummeNachNachlass(ctx context.Context, tx pgx.Tx, bestellungID string, nachlass int) error {
+	rows, err := tx.Query(ctx, `
+		SELECT einzelpreis, menge FROM bestellungen_positionen WHERE bestellung_id = $1`, bestellungID)
+	if err != nil {
+		return err
+	}
+	var summe betrag.Cent
+	for rows.Next() {
+		var preis betrag.Cent
+		var menge int
+		if err := rows.Scan(&preis, &menge); err != nil {
+			rows.Close()
+			return err
+		}
+		summe += preis.NachNachlass(nachlass).Mal(menge)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if summe > HoechsteBestellsumme {
+		return ErrBestellsummeZuHoch
+	}
+	tag, err := tx.Exec(ctx, `UPDATE bestellungen_verlauf SET gesamtbetrag = $2 WHERE id = $1`, bestellungID, summe)
+	if err != nil {
+		return err
 	}
 	if tag.RowsAffected() != 1 {
-		return "", 0, 0, fmt.Errorf("bestellung %s: Summe nicht geändert (%d Zeilen)", bestellungID, tag.RowsAffected())
+		return fmt.Errorf("bestellung %s: Summe nicht geändert (%d Zeilen)", bestellungID, tag.RowsAffected())
 	}
-	return titel, alt, exemplare, tx.Commit(ctx)
+	return nil
 }

@@ -36,6 +36,11 @@ type lieferantAntwort struct {
 	// KundennummerSchultraeger: zweites Kundenkonto für Bestellungen der Schülerbücherei
 	// (Mittel des Schulträgers). Leer = dieselbe Nummer (Migration 109).
 	KundennummerSchultraeger string `json:"kundennummer_schultraeger"`
+
+	// NachlassLand und NachlassSchultraeger: Prozent Nachlass auf Bestellungen der
+	// Lernmittelfreiheit und der Schülerbücherei; eine Spende rechnet wie die Schülerbücherei.
+	NachlassLand         int `json:"nachlass_land"`
+	NachlassSchultraeger int `json:"nachlass_schultraeger"`
 }
 
 // lieferantAnlegenAnfrage ist ein neuer Lieferant.
@@ -56,6 +61,24 @@ type lieferantAnlegenAnfrage struct {
 	// — eine Kundennummer, die verschwindet, fällt erst auf, wenn der Händler die Rechnung
 	// auf das falsche Konto stellt. Beim Anlegen (POST) ist nil schlicht leer.
 	KundennummerSchultraeger *string `json:"kundennummer_schultraeger"`
+
+	// NachlassLand und NachlassSchultraeger: Prozent, 0 bis 100; nil heißt die Vorgabe des
+	// Schemas (12 und 10).
+	NachlassLand         *int `json:"nachlass_land"`
+	NachlassSchultraeger *int `json:"nachlass_schultraeger"`
+}
+
+// meldungNachlassUngueltig ist die Antwort auf einen Satz Nachlass außerhalb von 0 bis 100.
+const meldungNachlassUngueltig = "Der Nachlass ist eine ganze Zahl von 0 bis 100 Prozent"
+
+// nachlassGueltig sagt, ob jeder genannte Satz zwischen 0 und 100 liegt; nil ist nicht genannt.
+func nachlassGueltig(saetze ...*int) bool {
+	for _, satz := range saetze {
+		if satz != nil && (*satz < 0 || *satz > 100) {
+			return false
+		}
+	}
+	return true
 }
 
 // kundennummerSchultraeger liefert den getrimmten Wert für das Anlegen — dort ist ein
@@ -78,6 +101,8 @@ type lieferantAendernAnfrage struct {
 	Kundennummer             *string `json:"customerNumber"`
 	IstHauptlieferant        *bool   `json:"ist_hauptlieferant"`
 	KundennummerSchultraeger *string `json:"kundennummer_schultraeger"`
+	NachlassLand             *int    `json:"nachlass_land"`
+	NachlassSchultraeger     *int    `json:"nachlass_schultraeger"`
 }
 
 // legeLieferantAn legt den Lieferanten an und macht ihn, wenn verlangt, zum Hauptlieferanten, in
@@ -86,22 +111,24 @@ type lieferantAendernAnfrage struct {
 //
 // Das Merkmal kommt nicht im INSERT: Der Teil-Index idx_lieferanten_ein_hauptlieferant lässt nur
 // eine Zeile mit true zu, und SetzeHauptlieferant räumt den bisherigen zuerst.
-func (t *Tueren) legeLieferantAn(ctx context.Context, req lieferantAnlegenAnfrage) (id string, erstelltAm time.Time, err error) {
+func (t *Tueren) legeLieferantAn(ctx context.Context, req lieferantAnlegenAnfrage) (repository.LieferantenZeile, error) {
 	tx, err := t.DB.Pool.Begin(ctx)
 	if err != nil {
-		return "", time.Time{}, err
+		return repository.LieferantenZeile{}, err
 	}
 	defer db.Verwerfe(ctx, tx)
-	id, erstelltAm, err = repository.LegeLieferantAn(ctx, tx, req.Name, req.Email, req.Kundennummer, kundennummerSchultraeger(req))
+	z, err := repository.LegeLieferantAn(ctx, tx, req.Name, req.Email, req.Kundennummer, kundennummerSchultraeger(req),
+		req.NachlassLand, req.NachlassSchultraeger)
 	if err != nil {
-		return "", time.Time{}, err
+		return repository.LieferantenZeile{}, err
 	}
 	if req.IstHauptlieferant {
-		if _, err := repository.SetzeHauptlieferant(ctx, tx, id); err != nil {
-			return "", time.Time{}, err
+		if _, err := repository.SetzeHauptlieferant(ctx, tx, z.ID); err != nil {
+			return repository.LieferantenZeile{}, err
 		}
+		z.IstHauptlieferant = true
 	}
-	return id, erstelltAm, tx.Commit(ctx)
+	return z, tx.Commit(ctx)
 }
 
 // pruefeLieferantenAdresse verlangt eine Adresse, an die eine Bestellmail gehen kann. Eine
@@ -154,27 +181,23 @@ func (t *Tueren) LieferantAnlegen() http.HandlerFunc {
 			apierrors.AntworteFehler(w, http.StatusBadRequest, err)
 			return
 		}
+		if !nachlassGueltig(req.NachlassLand, req.NachlassSchultraeger) {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungNachlassUngueltig, nil)
+			return
+		}
 
 		ctx := r.Context()
 
-		neueID, erstelltAm, err := t.legeLieferantAn(ctx, req)
+		neu, err := t.legeLieferantAn(ctx, req)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
 		}
 		// An diese Adresse gehen Bestellungen. Der Eintrag nennt den Händler, nicht die Adresse.
 		t.ProtokolliereVerwaltung(ctx, tuer.AktionLieferantAngelegt,
-			map[string]any{"lieferant_id": neueID, "name": req.Name})
+			map[string]any{"lieferant_id": neu.ID, "name": req.Name})
 
-		tuer.AntworteJSON(w, http.StatusCreated, lieferantAntwort{
-			ID:                       neueID,
-			Name:                     req.Name,
-			Email:                    req.Email,
-			Kundennummer:             req.Kundennummer,
-			ErstelltAm:               erstelltAm,
-			IstHauptlieferant:        req.IstHauptlieferant,
-			KundennummerSchultraeger: kundennummerSchultraeger(req),
-		})
+		tuer.AntworteJSON(w, http.StatusCreated, lieferantAntwort(neu))
 	}
 }
 
@@ -215,6 +238,10 @@ func (t *Tueren) aendereLieferant(w http.ResponseWriter, r *http.Request) {
 		getrimmt := strings.TrimSpace(*req.KundennummerSchultraeger)
 		req.KundennummerSchultraeger = &getrimmt
 	}
+	if !nachlassGueltig(req.NachlassLand, req.NachlassSchultraeger) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungNachlassUngueltig, nil)
+		return
+	}
 
 	ctx := r.Context()
 	alt, neu, err := t.schreibeLieferant(ctx, id, req)
@@ -235,6 +262,8 @@ func (t *Tueren) aendereLieferant(w http.ResponseWriter, r *http.Request) {
 			tuer.FeldWechsel{Name: "kundennummer", Geaendert: alt.Kundennummer != neu.Kundennummer},
 			tuer.FeldWechsel{Name: "kundennummer_schultraeger", Geaendert: alt.Zweitnummer != neu.Zweitnummer},
 			tuer.FeldWechsel{Name: "hauptlieferant", Geaendert: alt.Haupt != neu.Haupt},
+			tuer.FeldWechsel{Name: "nachlass_land", Geaendert: alt.NachlassLand != neu.NachlassLand},
+			tuer.FeldWechsel{Name: "nachlass_schultraeger", Geaendert: alt.NachlassSchultraeger != neu.NachlassSchultraeger},
 		))
 
 	// Die Antwort nennt den gespeicherten Stand, nicht die Eingabe.
@@ -245,6 +274,8 @@ func (t *Tueren) aendereLieferant(w http.ResponseWriter, r *http.Request) {
 		Kundennummer:             neu.Kundennummer,
 		IstHauptlieferant:        neu.Haupt,
 		KundennummerSchultraeger: neu.Zweitnummer,
+		NachlassLand:             neu.NachlassLand,
+		NachlassSchultraeger:     neu.NachlassSchultraeger,
 	})
 }
 
@@ -275,7 +306,8 @@ func (t *Tueren) schreibeLieferant(ctx context.Context, id string, req lieferant
 		}
 	}
 
-	alt, neu, err = repository.AendereLieferantStammdaten(ctx, tx, id, req.Name, req.Email, req.Kundennummer, req.KundennummerSchultraeger)
+	alt, neu, err = repository.AendereLieferantStammdaten(ctx, tx, id, req.Name, req.Email, req.Kundennummer, req.KundennummerSchultraeger,
+		req.NachlassLand, req.NachlassSchultraeger)
 	if err != nil {
 		return alt, neu, err
 	}

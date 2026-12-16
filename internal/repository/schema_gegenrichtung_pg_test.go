@@ -241,6 +241,14 @@ var checkBedingungenBestand = []string{
 	// Migration 189: Einziger Schreiber ist die Übernahme (altsoftware.schreibeBestellungen); alle übrigen
 	// nennen die Spalte nicht und lassen sie leer.
 	"bestellungen_verlauf_herkunft_check",
+	// Migration 212: Nachlass von 0 bis 100 Prozent. Am Lieferanten schreibt nur die Pflege
+	// (LegeLieferantAn, AendereLieferantStammdaten); ihre Tür prüft die Spanne vorher
+	// (nachlassGueltig, 400, internal/api/bestellung/lieferant_nachlass_pg_test.go). Die Bestellung
+	// übernimmt den Satz des Lieferanten beim Anlegen und beim Topfwechsel, nie eine Eingabe.
+	// Gegenfrage: Die Regel lässt NULL an der Bestellung zu; jeder Leser rechnet NULL ohne Abzug
+	// (satzDer) und rechnet solche Bestellungen nie neu.
+	"bestellungen_verlauf_nachlass_check", "lieferanten_nachlass_land_check",
+	"lieferanten_nachlass_schultraeger_check",
 	"check_loan_item",
 	"check_positive_amount", "check_return_date", "chk_anliegen_art",
 	"chk_aussonderung_grund", "chk_cover_status", "chk_einkaufspreis_nonneg",

@@ -1396,7 +1396,13 @@ CREATE TABLE lieferanten (
     -- Schulträgers (Schülerbücherei) — Händler führen Lernmittel und Bibliothek oft
     -- getrennt (anderer Nachlass, andere Rechnungsstelle). Leer = dieselbe Nummer wie
     -- kundennummer (Migration 109).
-    kundennummer_schultraeger VARCHAR(100) NOT NULL DEFAULT ''
+    kundennummer_schultraeger VARCHAR(100) NOT NULL DEFAULT '',
+    -- Nachlass in Prozent, den der Händler je Topf gibt; eine Spende rechnet wie die
+    -- Schülerbücherei (Migration 212).
+    nachlass_land INTEGER NOT NULL DEFAULT 12
+        CONSTRAINT lieferanten_nachlass_land_check CHECK (nachlass_land BETWEEN 0 AND 100),
+    nachlass_schultraeger INTEGER NOT NULL DEFAULT 10
+        CONSTRAINT lieferanten_nachlass_schultraeger_check CHECK (nachlass_schultraeger BETWEEN 0 AND 100)
 );
 
 -- Höchstens EINER. Zwei Hauptlieferanten wären ein stiller Fehler: Beide bekämen den Link
@@ -1523,7 +1529,13 @@ CREATE TABLE bestellungen_verlauf (
     -- 'altsoftware' = aus der Übernahme, leer = im Programm bestellt (Migration 189).
     herkunft           TEXT
         CONSTRAINT bestellungen_verlauf_herkunft_check
-        CHECK (herkunft IS NULL OR herkunft = 'altsoftware')
+        CHECK (herkunft IS NULL OR herkunft = 'altsoftware'),
+    -- Nachlass in Prozent, mit dem die Bestellung gerechnet ist: Einkaufspreis der Exemplare und
+    -- gesamtbetrag gelten nach Abzug. NULL = bestellt, bevor das Programm Nachlass kannte; deren
+    -- Preise bekommen nie einen Abzug (Migration 212).
+    nachlass           INTEGER
+        CONSTRAINT bestellungen_verlauf_nachlass_check
+        CHECK (nachlass IS NULL OR nachlass BETWEEN 0 AND 100)
 );
 
 -- Doppelklick-Schutz Bestellung: zweite Anfrage mit demselben Schlüssel läuft hier auf.
@@ -2085,7 +2097,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('208_fach_etikettfarbe.sql'),
 ('209_fach_etikettfarbe_entfaellt.sql'),
 ('210_titel_angaben_abgleich.sql'),
-('211_namen_der_altsoftware.sql')
+('211_namen_der_altsoftware.sql'),
+('212_nachlass_je_topf.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

@@ -38,6 +38,26 @@ func TestCent_Mal(t *testing.T) {
 	}
 }
 
+func TestCent_NachNachlass(t *testing.T) {
+	tests := []struct {
+		preis   Cent
+		prozent int
+		want    Cent
+	}{
+		{2495, 12, 2196}, // 21,956 € rundet auf
+		{1400, 10, 1260},
+		{2495, 0, 2495},
+		{2495, 100, 0},
+		{3, 50, 2}, // ein halber Cent rundet auf
+		{0, 12, 0},
+	}
+	for _, tt := range tests {
+		if got := tt.preis.NachNachlass(tt.prozent); got != tt.want {
+			t.Errorf("Cent(%d).NachNachlass(%d) = %d, erwartet %d", tt.preis, tt.prozent, got, tt.want)
+		}
+	}
+}
+
 func TestLeseEuro(t *testing.T) {
 	for _, f := range []struct {
 		text string

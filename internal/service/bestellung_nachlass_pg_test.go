@@ -1,0 +1,262 @@
+package service_test
+
+import (
+	"context"
+	"fmt"
+	"testing"
+
+	"bibliothek/internal/db"
+	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/betrag"
+	"bibliothek/internal/pkg/mitteltopf"
+	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
+	"bibliothek/internal/testdaten"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// bestellstand ist, was eine Bestellung über ihren Nachlass festhält.
+type bestellstand struct {
+	summe        betrag.Cent
+	nachlass     *int
+	kundennummer string
+}
+
+func ladeBestellstand(t *testing.T, pool *pgxpool.Pool, id string) bestellstand {
+	t.Helper()
+	var s bestellstand
+	if err := pool.QueryRow(context.Background(), `
+		SELECT gesamtbetrag, nachlass, kundennummer FROM bestellungen_verlauf WHERE id = $1`, id).
+		Scan(&s.summe, &s.nachlass, &s.kundennummer); err != nil {
+		t.Fatalf("Bestellung %s lesen: %v", id, err)
+	}
+	return s
+}
+
+// einkaufspreiseDer liefert die Einkaufspreise der Exemplare einer Bestellung, ohne Doppelte.
+func einkaufspreiseDer(t *testing.T, pool *pgxpool.Pool, id string) []betrag.Cent {
+	t.Helper()
+	rows, err := pool.Query(context.Background(), `
+		SELECT DISTINCT einkaufspreis FROM buecher_exemplare WHERE bestellung_id = $1 ORDER BY 1`, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var preise []betrag.Cent
+	for rows.Next() {
+		var p betrag.Cent
+		if err := rows.Scan(&p); err != nil {
+			t.Fatal(err)
+		}
+		preise = append(preise, p)
+	}
+	return preise
+}
+
+func satz(n int) *int { return &n }
+
+// wert schreibt einen Zeiger für die Fehlermeldung als seinen Wert, „ohne“ für nil.
+func wert[T any](p *T) string {
+	if p == nil {
+		return "ohne"
+	}
+	return fmt.Sprint(*p)
+}
+
+func gleicherSatz(a, b *int) bool {
+	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
+}
+
+// Der Satz kommt vom Lieferanten und hängt am Topf: Eine Bestellung der Lernmittelfreiheit rechnet
+// mit seinem ersten Satz, eine Spende wie die Schülerbücherei mit dem zweiten. Die Position behält
+// den getippten Ladenpreis, Exemplare und Summe tragen den Preis nach Nachlass, und die Bestellung
+// hält den Satz fest.
+func TestLegeBestellungAn_RechnetMitDemNachlassDesTopfs(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Nachlass", false)
+	if _, err := pool.Exec(ctx, `
+		UPDATE lieferanten SET nachlass_land = 15, nachlass_schultraeger = 5, kundennummer_schultraeger = 'BIB-5'
+		WHERE id = $1`, lieferant); err != nil {
+		t.Fatal(err)
+	}
+	lernmittel := testdaten.LegeTitelAn(t, pool, "Nachlass Lernmittel")
+	gespendet := testdaten.LegeTitelAn(t, pool, "Nachlass Spende")
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, lernmittel)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Spende, 1, gespendet)
+
+	land, err := svc.LegeAn(ctx, service.BestellAuftrag{
+		Mittel: mitteltopf.Land, LieferantID: lieferant,
+		Positionen: []service.BestellAuftragPosition{{TitelID: lernmittel, Menge: 2, Preis: 2000, MitVorabBarcode: true}},
+	})
+	if err != nil {
+		t.Fatalf("Bestellung Lernmittelfreiheit: %v", err)
+	}
+	spende, err := svc.LegeAn(ctx, service.BestellAuftrag{
+		Mittel: mitteltopf.Spende, LieferantID: lieferant,
+		Positionen: []service.BestellAuftragPosition{{TitelID: gespendet, Menge: 1, Preis: 1000, MitVorabBarcode: true}},
+	})
+	if err != nil {
+		t.Fatalf("Bestellung Spende: %v", err)
+	}
+
+	for _, fall := range []struct {
+		name          string
+		id            string
+		want          bestellstand
+		einkaufspreis betrag.Cent
+		ladenpreis    betrag.Cent
+	}{
+		{"Lernmittelfreiheit", land.BestellungID, bestellstand{3400, satz(15), "K-Nachlass"}, 1700, 2000},
+		{"Spende", spende.BestellungID, bestellstand{950, satz(5), "BIB-5"}, 950, 1000},
+	} {
+		got := ladeBestellstand(t, pool, fall.id)
+		if got.summe != fall.want.summe || !gleicherSatz(got.nachlass, fall.want.nachlass) || got.kundennummer != fall.want.kundennummer {
+			t.Errorf("%s: Summe %d, Satz %s, Kundennummer %q; erwartet %d, %d, %q", fall.name,
+				got.summe, wert(got.nachlass), got.kundennummer, fall.want.summe, *fall.want.nachlass, fall.want.kundennummer)
+		}
+		if preise := einkaufspreiseDer(t, pool, fall.id); len(preise) != 1 || preise[0] != fall.einkaufspreis {
+			t.Errorf("%s: Einkaufspreise %v, erwartet [%d]", fall.name, preise, fall.einkaufspreis)
+		}
+		var ladenpreis betrag.Cent
+		if err := pool.QueryRow(ctx, `SELECT einzelpreis FROM bestellungen_positionen WHERE bestellung_id = $1`, fall.id).
+			Scan(&ladenpreis); err != nil {
+			t.Fatal(err)
+		}
+		if ladenpreis != fall.ladenpreis {
+			t.Errorf("%s: Position trägt %d, erwartet den Ladenpreis %d", fall.name, ladenpreis, fall.ladenpreis)
+		}
+	}
+}
+
+// Ein neuer Topf zieht Kundennummer und Satz des Lieferanten nach und rechnet Einkaufspreise und
+// Summe neu; derselbe Topf ändert nichts. Eine Bestellung von vor dem Nachlass bekommt die
+// Kundennummer des neuen Topfs, behält aber ihre Beträge.
+func TestKorrigiereBestellungMittel_ZiehtNachlassUndKundennummerMit(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Topfwechsel", false)
+	if _, err := pool.Exec(ctx, `
+		UPDATE lieferanten SET nachlass_land = 15, nachlass_schultraeger = 5, kundennummer_schultraeger = 'BIB-5'
+		WHERE id = $1`, lieferant); err != nil {
+		t.Fatal(err)
+	}
+	titel := testdaten.LegeTitelAn(t, pool, "Topfwechsel Titel")
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, titel)
+	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
+		Mittel: mitteltopf.Land, LieferantID: lieferant,
+		Positionen: []service.BestellAuftragPosition{{TitelID: titel, Menge: 2, Preis: 2000, MitVorabBarcode: true}},
+	})
+	if err != nil {
+		t.Fatalf("Bestellung: %v", err)
+	}
+
+	k, err := repository.KorrigiereBestellungMittel(ctx, pool, res.BestellungID, mitteltopf.Schultraeger)
+	if err != nil {
+		t.Fatalf("Topf ändern: %v", err)
+	}
+	if k.Vorher == nil || *k.Vorher != mitteltopf.Land || k.KundennummerVorher != "K-Topfwechsel" ||
+		!gleicherSatz(k.NachlassVorher, satz(15)) || k.Kundennummer != "BIB-5" || !gleicherSatz(k.Nachlass, satz(5)) {
+		t.Errorf("Ergebnis: Topf vorher %s, Kundennummer %q nach %q, Satz %s nach %s; erwartet land, K-Topfwechsel nach BIB-5, 15 nach 5",
+			wert(k.Vorher), k.KundennummerVorher, k.Kundennummer, wert(k.NachlassVorher), wert(k.Nachlass))
+	}
+	if got := ladeBestellstand(t, pool, res.BestellungID); got.summe != 3800 || !gleicherSatz(got.nachlass, satz(5)) || got.kundennummer != "BIB-5" {
+		t.Errorf("Nach dem Wechsel: Summe %d, Satz %s, Kundennummer %q; erwartet 3800, 5, BIB-5", got.summe, wert(got.nachlass), got.kundennummer)
+	}
+	if preise := einkaufspreiseDer(t, pool, res.BestellungID); len(preise) != 1 || preise[0] != 1900 {
+		t.Errorf("Einkaufspreise nach dem Wechsel %v, erwartet [1900]", preise)
+	}
+
+	// Derselbe Topf rechnet nicht neu, auch wenn der Satz am Lieferanten inzwischen ein anderer ist.
+	if _, err := pool.Exec(ctx, `UPDATE lieferanten SET nachlass_schultraeger = 7 WHERE id = $1`, lieferant); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repository.KorrigiereBestellungMittel(ctx, pool, res.BestellungID, mitteltopf.Schultraeger); err != nil {
+		t.Fatal(err)
+	}
+	if got := ladeBestellstand(t, pool, res.BestellungID); got.summe != 3800 || !gleicherSatz(got.nachlass, satz(5)) {
+		t.Errorf("Derselbe Topf: Summe %d, Satz %s; erwartet unverändert 3800 und 5", got.summe, wert(got.nachlass))
+	}
+
+	var alt string
+	if err := pool.QueryRow(ctx, `
+		INSERT INTO bestellungen_verlauf (lieferant_id, lieferant_name, lieferant_email, kundennummer, gesamtbetrag, mittel)
+		VALUES ($1, 'Topfwechsel', 'alt@example.invalid', 'K-Topfwechsel', 20.00, 'land') RETURNING id`, lieferant).Scan(&alt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO bestellungen_positionen (bestellung_id, titel_id, titel_name, menge, einzelpreis)
+		VALUES ($1, $2, 'Topfwechsel Titel', 1, 20.00)`, alt, titel); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repository.KorrigiereBestellungMittel(ctx, pool, alt, mitteltopf.Schultraeger); err != nil {
+		t.Fatal(err)
+	}
+	if got := ladeBestellstand(t, pool, alt); got.summe != 2000 || got.nachlass != nil || got.kundennummer != "BIB-5" {
+		t.Errorf("Alte Bestellung: Summe %d, Satz %s, Kundennummer %q; erwartet 2000, ohne, BIB-5", got.summe, wert(got.nachlass), got.kundennummer)
+	}
+}
+
+// Ein neuer Ladenpreis in der Bestellung gilt nach ihrem Nachlass für Exemplare und Summe und wird
+// der Listenpreis des Titels; ein Preis von null lässt den Listenpreis stehen.
+func TestAenderePositionspreis_RechnetMitNachlassUndSetztDenListenpreis(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Ladenpreis", false)
+	if _, err := pool.Exec(ctx, `UPDATE lieferanten SET nachlass_land = 15 WHERE id = $1`, lieferant); err != nil {
+		t.Fatal(err)
+	}
+	titel := testdaten.LegeTitelAn(t, pool, "Ladenpreis Titel")
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, titel)
+	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
+		Mittel: mitteltopf.Land, LieferantID: lieferant,
+		Positionen: []service.BestellAuftragPosition{{TitelID: titel, Menge: 2, Preis: 2000, MitVorabBarcode: true}},
+	})
+	if err != nil {
+		t.Fatalf("Bestellung: %v", err)
+	}
+	var position string
+	if err := pool.QueryRow(ctx, `SELECT id FROM bestellungen_positionen WHERE bestellung_id = $1`, res.BestellungID).Scan(&position); err != nil {
+		t.Fatal(err)
+	}
+	listenpreis := func() *betrag.Cent {
+		t.Helper()
+		var p *betrag.Cent
+		if err := pool.QueryRow(ctx, `SELECT listenpreis FROM buecher_titel WHERE id = $1`, titel).Scan(&p); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+
+	a, err := repository.AenderePositionspreis(ctx, pool, res.BestellungID, position, 3000)
+	if err != nil {
+		t.Fatalf("Preis ändern: %v", err)
+	}
+	if a.Alt != 2000 || a.Exemplare != 2 || !a.ListenpreisGesetzt {
+		t.Errorf("Ergebnis: alter Preis %d, %d Exemplare, Listenpreis gesetzt %t; erwartet 2000, 2, true",
+			a.Alt, a.Exemplare, a.ListenpreisGesetzt)
+	}
+	if got := ladeBestellstand(t, pool, res.BestellungID); got.summe != 5100 {
+		t.Errorf("Summe %d, erwartet 2 × 25,50 € = 5100", got.summe)
+	}
+	if preise := einkaufspreiseDer(t, pool, res.BestellungID); len(preise) != 1 || preise[0] != 2550 {
+		t.Errorf("Einkaufspreise %v, erwartet [2550]", preise)
+	}
+	if p := listenpreis(); p == nil || *p != 3000 {
+		t.Errorf("Listenpreis %s, erwartet 3000", wert(p))
+	}
+
+	if _, err := repository.AenderePositionspreis(ctx, pool, res.BestellungID, position, 0); err != nil {
+		t.Fatalf("Preis null: %v", err)
+	}
+	if p := listenpreis(); p == nil || *p != 3000 {
+		t.Errorf("Nach Preis null: Listenpreis %s, erwartet unverändert 3000", wert(p))
+	}
+}

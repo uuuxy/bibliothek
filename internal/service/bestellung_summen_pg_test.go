@@ -49,8 +49,9 @@ func TestLegeBestellungAn_ZweiPositionenZaehlenZusammen(t *testing.T) {
 		res.BestellungID).Scan(&betrag, &anzahl); err != nil {
 		t.Fatalf("Bestellkopf lesen: %v", err)
 	}
-	if betrag != 39 || anzahl != 5 {
-		t.Errorf("Bestellkopf: %.2f Euro und %d Exemplare, erwartet 39,00 Euro und 5", betrag, anzahl)
+	// Nach den vorbelegten 12 % Nachlass der Lernmittelfreiheit: 3 × 8,80 € + 2 × 3,96 €.
+	if betrag != 34.32 || anzahl != 5 {
+		t.Errorf("Bestellkopf: %.2f Euro und %d Exemplare, erwartet 34,32 Euro und 5", betrag, anzahl)
 	}
 	if n := pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM bestellungen_positionen WHERE bestellung_id = $1`, res.BestellungID); n != 2 {
 		t.Errorf("%d Positionen geschrieben, erwartet 2", n)

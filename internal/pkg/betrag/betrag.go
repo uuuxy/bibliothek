@@ -35,6 +35,13 @@ func (c Cent) Mal(n int) Cent {
 	return c * Cent(n)
 }
 
+// NachNachlass ist ein Betrag ab null nach prozent Prozent Nachlass, auf den Cent gerundet; ein
+// halber Cent rundet auf. Eine Regel für Bestellung und Bestellung ändern: Der Einkaufspreis eines
+// Exemplars ist der Ladenpreis nach dem Nachlass seiner Bestellung.
+func (c Cent) NachNachlass(prozent int) Cent {
+	return (c*Cent(100-prozent) + 50) / 100
+}
+
 // mitTrennern schreibt den Betrag in Euro mit zwei Nachkommastellen, dem Dezimaltrenner und
 // zwischen je drei Stellen der Euro dem Tausendertrenner; ohne Tausendertrenner („") für
 // Maschinen, die die Zahl lesen (JSON, Datenbank).
