@@ -12,6 +12,9 @@
 	import { formatEuro, anzahlText } from '../../utils/format.js';
 
 	const anzahlBestellungen = $derived(bestellStore.gruppen.length);
+	// Höchstens drei Töpfe, also höchstens drei Mails.
+	/** @type {Record<number, string>} */
+	const ZAHLWORT = { 2: 'zwei', 3: 'drei' };
 	const exemplare = $derived(anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare'));
 </script>
 
@@ -43,22 +46,28 @@
 		</div>
 
 		{#if bestellStore.cart.length}
-			<!-- Je Topf eine Bestellung mit eigener Summe (Warenkorb.svelte). -->
-			<ul class="space-y-3 border-b border-outline-variant pb-3">
+			<!-- Je Topf eine Bestellung mit eigener Summe nach dem Nachlass (Warenkorb.svelte); der
+			     Topf in Title Small, der Betrag in Body Large. -->
+			<ul class="space-y-4 border-b border-outline-variant pb-4">
 				{#each bestellStore.gruppen as gruppe (gruppe.mittel)}
-					<li class="flex items-end justify-between gap-3">
-						<div class="min-w-0">
-							<p class="text-body-small-emphasized text-on-surface">
+					<li>
+						<div class="flex items-baseline justify-between gap-3">
+							<p class="text-title-small text-on-surface">
 								{gruppe.label}
 								<span class="font-normal text-on-surface-variant">· {gruppe.traeger}</span>
 							</p>
-							<p class="text-xs text-on-surface-variant tabular-nums">
-								{anzahlText(gruppe.menge, 'Exemplar', 'Exemplare')}
-							</p>
+							{#if bestellStore.preiseErfassen}
+								<span class="text-base text-on-surface tabular-nums">
+									{formatEuro(gruppe.netto)}
+								</span>
+							{/if}
 						</div>
-						{#if bestellStore.preiseErfassen}
-							<span class="text-sm text-on-surface tabular-nums">{formatEuro(gruppe.summe)}</span>
-						{/if}
+						<p class="mt-0.5 text-sm text-on-surface-variant tabular-nums">
+							{[
+								anzahlText(gruppe.menge, 'Exemplar', 'Exemplare'),
+								...(gruppe.satz === null ? [] : [`abzüglich ${gruppe.satz} % Nachlass`])
+							].join(' · ')}
+						</p>
 					</li>
 				{/each}
 			</ul>
@@ -97,12 +106,13 @@
 						Bestellung auslösen · {exemplare}
 					{/if}
 				</Button>
-				{#if anzahlBestellungen > 1}
+				{#if anzahlBestellungen > 1 && bestellStore.selectedSupplier}
 					<!-- Kein Hinweis, der erschrickt, sondern die Ansage, was gleich passiert: Der
-					     Händler bekommt zwei Mails und stellt zwei Rechnungen — so will es die
-					     getrennte Finanzierung von Land und Schulträger. -->
-					<p class="text-label-small text-on-surface-variant">
-						Lernmittel und Bücherei gehen als getrennte Bestellungen an denselben Händler
+					     Händler bekommt je Topf eine Mail und stellt je Topf eine Rechnung — so will es
+					     die getrennte Finanzierung. Fließtext in Body Medium (M3: Label nur in Bauteilen). -->
+					<p class="text-sm text-on-surface-variant">
+						{bestellStore.selectedSupplier.name} bekommt {ZAHLWORT[anzahlBestellungen] ??
+							anzahlBestellungen} Mails, je Topf eine
 					</p>
 				{/if}
 				{#if !bestellStore.selectedSupplier}

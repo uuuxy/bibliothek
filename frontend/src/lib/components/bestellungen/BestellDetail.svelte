@@ -128,6 +128,11 @@
 					<div class="text-2xl font-black text-on-surface">
 						{formatEuro(bestellung.gesamtbetrag)}
 					</div>
+					<!-- Der Bestellwert gilt nach dem Nachlass der Bestellung, wie im Preis-Dialog
+					     („Nach 12 % Nachlass“). Eine Bestellung von vor dem Nachlass trägt keinen. -->
+					{#if typeof bestellung.nachlass === 'number'}
+						<div class="text-sm text-on-surface-variant">nach {bestellung.nachlass} % Nachlass</div>
+					{/if}
 				{/if}
 				<div class="text-sm text-on-surface-variant tabular-nums">
 					{anzahlText(bestellung.anzahl_exemplare, 'Exemplar', 'Exemplare')} bestellt
@@ -149,6 +154,8 @@
 			open={mittelDialogOffen}
 			bestellungId={bestellung.id}
 			aktuell={bestellung.mittel ?? ''}
+			nachlassJeTopf={bestellung.nachlass_je_topf}
+			perMailHinaus={bestellung.per_mail_hinaus}
 			onclose={() => (mittelDialogOffen = false)}
 			onAktualisieren={laden}
 		/>
@@ -168,6 +175,7 @@
 		<BestellPreisDialog
 			bestellungId={bestellung.id}
 			position={preisPosition}
+			nachlass={bestellung.nachlass}
 			onclose={() => (preisPosition = null)}
 			onAktualisieren={laden}
 		/>

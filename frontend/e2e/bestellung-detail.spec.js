@@ -98,18 +98,23 @@ test('Bestellung öffnen zeigt Positionen und die gelieferten Exemplarnummern', 
 		}
 
 		// --- Preis laut Rechnung nachtragen ---------------------------------------
-		// Der Händler rechnet 9,80 € statt 12,50 € ab: Summe der Bestellung und Einkaufspreis
-		// der Exemplare ziehen mit.
+		// Der Händler rechnet 9,80 € Ladenpreis statt 12,50 € ab: Summe der Bestellung und
+		// Einkaufspreis der Exemplare ziehen mit, nach den 12 % Nachlass des Lieferanten
+		// (Vorgabe der Spalte): 8,62 € je Exemplar, 25,86 € für drei. Die Zeile der Position
+		// nennt den Ladenpreis mal Menge.
 		await page.getByRole('button', { name: `Preis von ${titel.title} ändern` }).click();
-		await page.getByLabel('Einzelpreis').fill('9.80');
+		await page.getByLabel('Ladenpreis').fill('9.80');
+		await expect(page.getByText('Nach 12 % Nachlass: 8,62 € je Exemplar')).toBeVisible();
 		await page.getByRole('dialog').getByRole('button', { name: 'Preis ändern' }).click();
+		await expect(page.getByText(/25,86\s*€/).first()).toBeVisible();
+		await expect(page.getByText('nach 12 % Nachlass', { exact: true })).toBeVisible();
 		await expect(page.getByText(/29,40\s*€/).first()).toBeVisible();
 		expect(
 			querySQL(
 				`SELECT string_agg(DISTINCT einkaufspreis::text, ',') FROM buecher_exemplare WHERE bestellung_id = '${meine.id}'`
 			),
 			'Einkaufspreis der Exemplare'
-		).toBe('9.80');
+		).toBe('8.62');
 
 		// --- Zurück führt zur Liste ----------------------------------------------
 		await page.getByRole('button', { name: 'Zurück zur Bestellhistorie' }).click();

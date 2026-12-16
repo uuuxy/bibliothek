@@ -2,6 +2,8 @@ package bestellung
 
 import (
 	"context"
+	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -51,6 +53,28 @@ func TestLieferantNachlass_HinUndZurueckUeberDieEchtenTueren(t *testing.T) {
 	}
 	if land != 15 || schultraeger != 8 {
 		t.Errorf("Gespeichert: %d und %d, erwartet 15 und 8", land, schultraeger)
+	}
+
+	// Der Warenkorb liest den Satz je Topf aus der Liste, statt die Teilung nachzubauen; eine
+	// Spende rechnet wie die Schülerbücherei.
+	rec := httptest.NewRecorder()
+	srv.Lieferanten()(rec, httptest.NewRequest(http.MethodGet, "/api/lieferanten", nil))
+	var liste []lieferantAntwort
+	if err := json.Unmarshal(rec.Body.Bytes(), &liste); err != nil {
+		t.Fatalf("Liste lesen: Status %d, %v", rec.Code, err)
+	}
+	gefunden := false
+	for _, l := range liste {
+		if l.ID != genannt.ID {
+			continue
+		}
+		gefunden = true
+		if want := map[string]int{"land": 15, "schultraeger": 8, "spende": 8}; !maps.Equal(l.NachlassJeTopf, want) {
+			t.Errorf("Liste: nachlass_je_topf %v, erwartet %v", l.NachlassJeTopf, want)
+		}
+	}
+	if !gefunden {
+		t.Errorf("Lieferant %s fehlt in der Liste", genannt.ID)
 	}
 
 	for _, fall := range []struct {

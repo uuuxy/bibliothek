@@ -91,7 +91,9 @@ describe('WarenkorbPosition: die Menge', () => {
 describe('WarenkorbPosition: der Preis', () => {
 	it('schickt den getippten Preis beim Verlassen und behält ihn über ein Neuladen', async () => {
 		position(1, 12.5);
-		const feld = /** @type {HTMLInputElement} */ (screen.getByRole('textbox', { name: 'Preis' }));
+		const feld = /** @type {HTMLInputElement} */ (
+			screen.getByRole('textbox', { name: 'Ladenpreis' })
+		);
 
 		await fireEvent.input(feld, { target: { value: '9,9' } });
 		// Ein anderer Platz ändert die Menge; der Server kennt den getippten Preis noch nicht.
@@ -111,7 +113,7 @@ describe('WarenkorbPosition: der Preis', () => {
 
 	it('schickt nichts, wenn der Preis gleich bleibt', async () => {
 		position(1, 12.5);
-		const feld = screen.getByRole('textbox', { name: 'Preis' });
+		const feld = screen.getByRole('textbox', { name: 'Ladenpreis' });
 		await fireEvent.input(feld, { target: { value: '12,50' } });
 		await fireEvent.change(feld);
 		expect(patch()).toEqual([]);

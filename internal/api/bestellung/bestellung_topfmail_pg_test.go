@@ -2,6 +2,7 @@ package bestellung_test
 
 import (
 	"encoding/json"
+	"maps"
 	"mime"
 	"net/http"
 	"net/mail"
@@ -29,20 +30,25 @@ func betreffDer(t *testing.T, nachricht string) string {
 	return betreff
 }
 
-// perMailHinaus liest über die Detail-Route, ob „Topf ändern“ den Händler informieren kann.
-func (l *bestellmailLage) perMailHinaus(t *testing.T, bestellungID string) bool {
+// detailKopf ist, was „Topf ändern“ aus dem Kopf der Bestellung liest: ob es den Händler
+// informieren kann und welchen Satz die Bestellung je Topf bekäme.
+type detailKopf struct {
+	PerMailHinaus  bool           `json:"per_mail_hinaus"`
+	NachlassJeTopf map[string]int `json:"nachlass_je_topf"`
+}
+
+// kopfDer liest den Kopf über die Detail-Route.
+func (l *bestellmailLage) kopfDer(t *testing.T, bestellungID string) detailKopf {
 	t.Helper()
 	rec := l.rufe(t, http.MethodGet, "/api/bestellhistorie/"+bestellungID, "")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("Detail: Status %d: %s", rec.Code, rec.Body.String())
 	}
-	var kopf struct {
-		PerMailHinaus bool `json:"per_mail_hinaus"`
-	}
+	var kopf detailKopf
 	if err := json.Unmarshal(rec.Body.Bytes(), &kopf); err != nil {
 		t.Fatalf("Detail unlesbar: %v", err)
 	}
-	return kopf.PerMailHinaus
+	return kopf
 }
 
 // Über die echten Routen: Die Bestellmail trägt den Nachlass im Betreff und den Kasten über dem
@@ -69,8 +75,13 @@ func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 	if text := strings.ReplaceAll(smtptest.TextAusMail(t, bestellmail), "\r\n", "\n"); !strings.HasPrefix(text, kasten) {
 		t.Errorf("Text der Bestellmail beginnt nicht mit dem Kasten:\n%s", text)
 	}
-	if !l.perMailHinaus(t, bestellung) {
+	kopf := l.kopfDer(t, bestellung)
+	if !kopf.PerMailHinaus {
 		t.Fatal("Detail: per_mail_hinaus fehlt, obwohl die Bestellmail hinausging")
+	}
+	// „Topf ändern“ zeigt je Topf den Satz, den die Bestellung bekäme; die Spende wie die Bücherei.
+	if want := map[string]int{"land": 12, "schultraeger": 10, "spende": 10}; !maps.Equal(kopf.NachlassJeTopf, want) {
+		t.Errorf("Detail: nachlass_je_topf %v, erwartet %v", kopf.NachlassJeTopf, want)
 	}
 
 	rec := l.rufe(t, http.MethodPut, "/api/bestellungen/"+bestellung+"/mittel",
@@ -113,7 +124,7 @@ func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 	if _, err := l.pool.Exec(t.Context(), `UPDATE bestellungen_verlauf SET mail_gescheitert_am = now() WHERE id = $1`, bestellung); err != nil {
 		t.Fatal(err)
 	}
-	if l.perMailHinaus(t, bestellung) {
+	if l.kopfDer(t, bestellung).PerMailHinaus {
 		t.Error("Detail: per_mail_hinaus trotz gescheitertem Versand")
 	}
 	rec = l.rufe(t, http.MethodPut, "/api/bestellungen/"+bestellung+"/mittel",
@@ -127,5 +138,13 @@ func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 	}
 	if topf != "spende" {
 		t.Errorf("Topf %q nach abgelehntem Haken, erwartet unverändert spende", topf)
+	}
+
+	// Eine Bestellung von vor dem Nachlass behält beim Topfwechsel Summe und Satz: kein Satz je Topf.
+	if _, err := l.pool.Exec(t.Context(), `UPDATE bestellungen_verlauf SET nachlass = NULL WHERE id = $1`, bestellung); err != nil {
+		t.Fatal(err)
+	}
+	if got := l.kopfDer(t, bestellung).NachlassJeTopf; got != nil {
+		t.Errorf("Detail einer Bestellung ohne Nachlass: nachlass_je_topf %v, erwartet keins", got)
 	}
 }

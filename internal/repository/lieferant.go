@@ -49,6 +49,18 @@ func (l *Lieferant) NachlassFuer(mittel string) int {
 	return l.NachlassLand
 }
 
+// NachlassJeTopf nennt für jeden Topf den Satz aus NachlassFuer. Warenkorb und „Topf ändern“
+// lesen ihn, damit die Oberfläche die Teilung nicht nachbaut.
+func (l *Lieferant) NachlassJeTopf() map[string]int {
+	saetze := map[string]int{}
+	for _, mittel := range mitteltopf.Reihenfolge() {
+		if mitteltopf.IstGueltig(mittel) {
+			saetze[mittel] = l.NachlassFuer(mittel)
+		}
+	}
+	return saetze
+}
+
 // KundennummerFuer liefert die Kundennummer, die auf einer Bestellung aus dem genannten Topf
 // steht: für den Schulträger und für eine Spende die zweite Nummer, wenn eine hinterlegt ist,
 // sonst und für Mittel des Landes immer die erste.

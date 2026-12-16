@@ -57,6 +57,11 @@ type BestellungKopf struct {
 	// PerMailHinaus: Die Bestellung ist per Mail beim Händler (sqlPerMailHinaus). Nur dann bietet
 	// „Topf ändern“ an, ihn per Mail zu informieren.
 	PerMailHinaus bool `json:"per_mail_hinaus"`
+
+	// NachlassJeTopf nennt je Topf den Satz, den die Bestellung beim Topfwechsel bekäme
+	// (Lieferant.NachlassFuer), für „Topf ändern“. Fehlt bei einer Bestellung von vor dem Nachlass
+	// und ohne Lieferanten: Dann behält ein Wechsel die Beträge (KorrigiereBestellungMittel).
+	NachlassJeTopf map[string]int `json:"nachlass_je_topf,omitempty"`
 }
 
 // BestellPositionDetail ist eine bestellte Zeile mit den Angaben aus dem Titel. Autor, Verlag
@@ -138,23 +143,29 @@ func (a *BestelldetailAbfragen) Lade(ctx context.Context, bestellungID string) (
 // statt einer Seite, die wie eine leere Bestellung aussieht.
 func (a *BestelldetailAbfragen) ladeKopf(ctx context.Context, bestellungID string) (*BestellungKopf, error) {
 	var k BestellungKopf
+	var satzLand, satzSchultraeger *int
 	err := a.db.QueryRow(ctx, `
-		SELECT id, lieferant_name, lieferant_email, kundennummer, bestelldatum,
+		SELECT b.id, lieferant_name, lieferant_email, b.kundennummer, bestelldatum,
 		       gesamtbetrag, anzahl_exemplare,
 		       `+sqlBestellungMitBestaetigung+`,
 		       bestaetigt_am, bestaetigt_durch, etiketten_groesse,
 		       (bestaetigungs_token_hash IS NOT NULL
 		        AND (token_gueltig_bis IS NULL OR token_gueltig_bis > now())),
 		       token_gueltig_bis, coalesce(mittel, ''), nachlass, `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`,
-		       `+sqlPerMailHinaus+`
+		       `+sqlPerMailHinaus+`, l.nachlass_land, l.nachlass_schultraeger
 		FROM bestellungen_verlauf b
-		WHERE id = $1
+		LEFT JOIN lieferanten l ON l.id = b.lieferant_id
+		WHERE b.id = $1
 	`, bestellungID).Scan(&k.ID, &k.LieferantName, &k.LieferantEmail, &k.Kundennummer,
 		&k.Bestelldatum, &k.Gesamtbetrag, &k.AnzahlExemplare, &k.MitBestaetigung,
 		&k.BestaetigtAm, &k.BestaetigtDurch, &k.EtikettenGroesse, &k.LinkAktiv, &k.LinkGueltigBis, &k.Mittel,
-		&k.Nachlass, &k.MailGescheitertAm, &k.LinkNichtErhalten, &k.PerMailHinaus)
+		&k.Nachlass, &k.MailGescheitertAm, &k.LinkNichtErhalten, &k.PerMailHinaus, &satzLand, &satzSchultraeger)
 	if err != nil {
 		return nil, err
+	}
+	if k.Nachlass != nil && satzLand != nil && satzSchultraeger != nil {
+		l := Lieferant{NachlassLand: *satzLand, NachlassSchultraeger: *satzSchultraeger}
+		k.NachlassJeTopf = l.NachlassJeTopf()
 	}
 	return &k, nil
 }

@@ -16,12 +16,13 @@ import { snackbars } from './snackbars.svelte.js';
 import { warenkorb } from './warenkorb.svelte.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { MITTEL, MITTEL_REIHENFOLGE, mittelVorschlag } from '../components/bestellungen/mittel.js';
+import { nachlassFuer, summeNachNachlass } from '../components/bestellungen/nachlass.js';
 import { anzahlText, verbindeSaetze } from '../utils/format.js';
 
 /** @typedef {import('../components/bestellungen/mittel.js').Mittel} Mittel */
-/** @typedef {{ id: string, name: string, email: string, customerNumber: string, ist_hauptlieferant?: boolean, kundennummer_schultraeger?: string }} Supplier */
+/** @typedef {{ id: string, name: string, email: string, customerNumber: string, ist_hauptlieferant?: boolean, kundennummer_schultraeger?: string, nachlass_land?: number, nachlass_schultraeger?: number, nachlass_je_topf?: Record<string, number> }} Supplier */
 /** @typedef {{ id: string, titel: string, autor: string, isbn: string, verlag: string, cover_url: string, menge: number, preis: number, preis_vorschlag: number, ist_lernmittel: boolean, mittel: Mittel }} CartItem */
-/** @typedef {{ mittel: Mittel, label: string, traeger: string, items: CartItem[], menge: number, summe: number }} Warenkorbgruppe */
+/** @typedef {{ mittel: Mittel, label: string, traeger: string, items: CartItem[], menge: number, summe: number, satz: number | null, netto: number }} Warenkorbgruppe */
 
 class BestellStore {
 	/** @type {Supplier[]} */
@@ -33,7 +34,6 @@ class BestellStore {
 	get cart() {
 		return warenkorb.positionen;
 	}
-	total = $derived(this.cart.reduce((sum, i) => sum + i.menge * (Number(i.preis) || 0), 0));
 	totalQty = $derived(this.cart.reduce((sum, i) => sum + i.menge, 0));
 	/**
 	 * Der Warenkorb nach Topf: Lernmittelfreiheit des Landes und Schülerbücherei des Schulträgers,
@@ -41,21 +41,28 @@ class BestellStore {
 	 * nicht-leerer Gruppe eine eigene Bestellung an denselben Händler (zwei Mails, zwei
 	 * Anschreiben), weil der Händler Nachlass und Rechnungsweg nach dem Topf richtet.
 	 * Leere Gruppen fehlen: Ein leerer Abschnitt „Schülerbücherei" unter jedem
-	 * Lernmittel-Warenkorb wäre Rauschen.
+	 * Lernmittel-Warenkorb wäre Rauschen. summe ist die Summe der Ladenpreise, netto die nach dem
+	 * Nachlass des gewählten Lieferanten für diesen Topf (satz); ohne Lieferant gibt es keinen Satz.
 	 * @type {Warenkorbgruppe[]}
 	 */
 	gruppen = $derived(
 		MITTEL_REIHENFOLGE.map((mittel) => {
 			const items = this.cart.filter((i) => i.mittel === mittel);
+			const summe = items.reduce((sum, i) => sum + i.menge * (Number(i.preis) || 0), 0);
+			const satz = nachlassFuer(this.selectedSupplier, mittel);
 			return {
 				mittel,
 				...MITTEL[mittel],
 				items,
 				menge: items.reduce((sum, i) => sum + i.menge, 0),
-				summe: items.reduce((sum, i) => sum + i.menge * (Number(i.preis) || 0), 0)
+				summe,
+				satz,
+				netto: satz === null ? summe : summeNachNachlass(items, satz)
 			};
 		}).filter((g) => g.items.length > 0)
 	);
+	/** Was die Bestellungen kosten: je Topf nach dem Nachlass des gewählten Lieferanten. */
+	total = $derived(this.gruppen.reduce((sum, g) => sum + g.netto, 0));
 	submitting = $state(false);
 	/**
 	 * Idempotenz-Schlüssel des laufenden Absende-Vorgangs (Doppelklick-Schutz), einer je
@@ -229,27 +236,17 @@ class BestellStore {
 	}
 
 	/**
-	 * kundennummerSchultraeger: zweites Kundenkonto für Bestellungen der Schülerbücherei;
-	 * leer = dieselbe Nummer (Migration 109). Ein Fehler geht an den Aufrufer, die Meldung zeigt
-	 * apiFetch: Das Formular behält dann die Eingabe (Lieferanten.svelte).
-	 * @param {string} name @param {string} email @param {string} customerNumber @param {boolean} [istHauptlieferant] @param {string} [kundennummerSchultraeger]
+	 * Legt einen Lieferanten an, in den Namen der Anfrage wie beim Ändern (lieferantFormular.js):
+	 * kundennummer_schultraeger ist das zweite Kundenkonto für die Schülerbücherei, leer dieselbe
+	 * Nummer (Migration 109); die beiden Sätze sind Prozent Nachlass je Topf (Migration 212). Ein
+	 * Fehler geht an den Aufrufer, die Meldung zeigt apiFetch: Das Formular behält dann die
+	 * Eingabe (LieferantAnlegen.svelte).
+	 * @param {Omit<Supplier, 'id'>} lieferant
 	 */
-	async addSupplier(
-		name,
-		email,
-		customerNumber,
-		istHauptlieferant = false,
-		kundennummerSchultraeger = ''
-	) {
-		if (!name || !email || !customerNumber) return;
+	async addSupplier(lieferant) {
+		if (!lieferant.name || !lieferant.email || !lieferant.customerNumber) return;
 		// Auch nach einem Fehler neu laden: Ging nur die Antwort verloren, steht er schon in der Liste.
-		await apiPost('/api/lieferanten', {
-			name,
-			email,
-			customerNumber,
-			ist_hauptlieferant: istHauptlieferant,
-			kundennummer_schultraeger: kundennummerSchultraeger
-		}).finally(() => this.loadSuppliers());
+		await apiPost('/api/lieferanten', lieferant).finally(() => this.loadSuppliers());
 	}
 
 	/**

@@ -20,7 +20,7 @@
 
 	/**
 	 * @type {{
-	 *   s: { id: string, name: string, email: string, customerNumber: string, ist_hauptlieferant?: boolean, kundennummer_schultraeger?: string },
+	 *   s: import('../../stores/bestellStore.svelte.js').Supplier,
 	 *   bearbeiten: boolean,
 	 *   loescht?: boolean,
 	 *   onEdit: (s: any) => void,
@@ -47,16 +47,22 @@
 	let neueKundennummer = $state(geladen.customerNumber);
 	let neueKundennummerSchultraeger = $state(geladen.kundennummer_schultraeger);
 	let istHauptlieferant = $state(geladen.ist_hauptlieferant);
+	let nachlassLand = $state(geladen.nachlass_land);
+	let nachlassSchultraeger = $state(geladen.nachlass_schultraeger);
 	const aenderung = () =>
 		nurGeaendertes(geladen, {
 			name: neuerName,
 			email: neueEmail,
 			customerNumber: neueKundennummer,
 			ist_hauptlieferant: istHauptlieferant,
-			kundennummer_schultraeger: neueKundennummerSchultraeger
+			kundennummer_schultraeger: neueKundennummerSchultraeger,
+			nachlass_land: nachlassLand,
+			nachlass_schultraeger: nachlassSchultraeger
 		});
 	meldeFormular(() => bearbeiten && Object.keys(aenderung()).length > 0);
 </script>
+
+{#snippet prozent()}%{/snippet}
 
 {#if bearbeiten}
 	<tr aria-selected="true" class="align-top">
@@ -71,6 +77,28 @@
 				aria-label="Kundennummer Schülerbücherei"
 				placeholder="Nur falls abweichend"
 				bind:value={neueKundennummerSchultraeger}
+			/>
+			<!-- Dieselben zwei Felder wie beim Anlegen (LieferantAnlegen.svelte); sichtbar beschriftet,
+			     weil zwei Prozentzahlen nebeneinander sonst nicht zu unterscheiden sind. -->
+			<Feld
+				etikett="Nachlass Lernmittel"
+				hint="Bestellungen aus dem Topf Lernmittelfreiheit"
+				type="number"
+				min={0}
+				max={100}
+				required
+				nachlaufend={prozent}
+				bind:value={nachlassLand}
+			/>
+			<Feld
+				etikett="Nachlass Schülerbücherei"
+				hint="Gilt auch für Spenden"
+				type="number"
+				min={0}
+				max={100}
+				required
+				nachlaufend={prozent}
+				bind:value={nachlassSchultraeger}
 			/>
 		</td>
 		<td class="text-right whitespace-nowrap">
