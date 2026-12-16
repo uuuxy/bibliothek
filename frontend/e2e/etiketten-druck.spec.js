@@ -130,3 +130,56 @@ test('Wareneingang → Druck-Vorschlag öffnet den Etikettendruck (keine weiße 
 	// Die Zahl hängt am Zulauf der Test-Datenbank: „1 Etikett" und „3 Etiketten".
 	await expect(page.getByText(/\d+ Etikett(en)? zum Drucken übernommen/)).toBeVisible();
 });
+
+// Ein ganzes Fach druckt in der Reihenfolge des Regals, ein Nummernbereich nach der Nummer; beide
+// gehen über den Druckauftrag wie eine Lieferung. Die Nummern liegen weit über dem Bestand der
+// Testdatenbank, damit der Bereich nur diese beiden trifft.
+test('Etiketten: ein ganzes Fach und ein Nummernbereich kommen in den Druckauftrag', async ({
+	page
+}) => {
+	const s = uniqueSuffix().slice(0, 8);
+	const fach = `E2E-Fach-${s}`;
+	const nummer = 900000000 + Math.floor(Math.random() * 90000000);
+	const [vorn, hinten] = [`B-${nummer + 1}`, `B-${nummer}`];
+	seedSQL(`
+        INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ('E2E-${s}', '${fach}');
+        WITH t AS (
+            INSERT INTO buecher_titel (titel, autor, subject, signatur)
+            VALUES ('E2E Regal vorn ${s}', 'Autor', '${fach}', 'Aa / Vor'),
+                   ('E2E Regal hinten ${s}', 'Autor', '${fach}', 'Zz / Hin')
+            RETURNING id, signatur
+        )
+        INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+        SELECT id, CASE signatur WHEN 'Aa / Vor' THEN '${vorn}' ELSE '${hinten}' END, true FROM t;
+    `);
+	/** Druckt den Auftrag und liefert die Nummern in der Reihenfolge des Bogens. */
+	const druckeAuftrag = async () => {
+		await expect(page.getByText('2 Etiketten zum Drucken übernommen')).toBeVisible();
+		const [druck] = await Promise.all([
+			page.waitForRequest((r) => r.url().endsWith('/api/print/labels') && r.method() === 'POST'),
+			page.getByRole('button', { name: 'A4-Bogen drucken' }).click()
+		]);
+		expect((await druck.response())?.status()).toBe(200);
+		return druck.postDataJSON().items.map((/** @type {{ BarcodeID: string }} */ i) => i.BarcodeID);
+	};
+
+	try {
+		await uiLogin(page);
+		await gehZu(page, '/druck-center');
+		await page.getByRole('combobox', { name: 'Ganzes Fach' }).click();
+		await page.getByRole('option', { name: fach, exact: true }).click();
+		expect(await druckeAuftrag(), 'das Fach in der Reihenfolge des Regals').toEqual([vorn, hinten]);
+
+		await page.getByRole('button', { name: 'Anderes Buch wählen' }).click();
+		await page.getByRole('textbox', { name: 'Erste Nummer' }).fill(hinten);
+		await page.getByRole('textbox', { name: 'Letzte Nummer' }).fill(vorn);
+		await page.getByRole('textbox', { name: 'Letzte Nummer' }).press('Enter');
+		expect(await druckeAuftrag(), 'der Bereich nach der Nummer').toEqual([hinten, vorn]);
+	} finally {
+		seedSQL(`
+            DELETE FROM buecher_exemplare WHERE barcode_id IN ('${vorn}', '${hinten}');
+            DELETE FROM buecher_titel WHERE subject = '${fach}';
+            DELETE FROM systematik_kategorien WHERE bezeichnung = '${fach}';
+        `);
+	}
+});

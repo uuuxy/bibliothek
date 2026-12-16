@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (243)
+## Alle registrierten Routen (244)
 
 - `/`
 - `/favicon.ico`
@@ -95,6 +95,7 @@
 - `GET /api/dashboard/summary`
 - `GET /api/einstellungen`
 - `GET /api/einstellungen/sitzung`
+- `GET /api/exemplare/etiketten-auswahl`
 - `GET /api/exemplare/etiketten-offen`
 - `GET /api/exemplare/etiketten-offen/anzahl`
 - `GET /api/exemplare/standorte`

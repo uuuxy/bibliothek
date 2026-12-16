@@ -6,7 +6,8 @@
 export const DRUCK_CENTER_REITER = [
 	// Gedruckt wird über POST /api/print/labels (view_books), danach vermerkt über
 	// POST /api/exemplare/etiketten-gedruckt (edit_copies). Ohne den Vermerk bliebe jedes
-	// gedruckte Exemplar unter „Fehlende Etiketten" stehen.
+	// gedruckte Exemplar unter „Fehlende Etiketten" stehen. Ein Fach oder einen Nummernbereich
+	// holt GET /api/exemplare/etiketten-auswahl (view_books).
 	{ id: 'labels', label: 'Buch-Etiketten', rechte: ['view_books', 'edit_copies'] },
 	// GET /api/exemplare/etiketten-offen, POST /api/exemplare/etiketten-gedruckt
 	{ id: 'nachdruck', label: 'Fehlende Etiketten', rechte: ['edit_copies'] },

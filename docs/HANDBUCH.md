@@ -128,6 +128,11 @@ _Ausleihe (Theke)_.
   der Zeile), steht sein Signatur-Etikett auf dieser Farbe, die Schrift schwarz oder weiß, je
   nachdem, was besser zu lesen ist. Dafür braucht es einen Farbdrucker; auf einem Schwarzweiß-Drucker
   wird die Farbe grau.
+- Für viele Bücher auf einmal wählt man im ersten Schritt _Ganzes Fach_ (alle Bücher des Fachs, in
+  der Reihenfolge im Regal) oder einen _Nummernbereich_ (alle von der ersten bis zur letzten
+  Nummer, etwa B-00100 bis B-00250 oder die Mediennummern aus Littera). Die Nummern lassen sich
+  tippen oder vom ersten und letzten Buch scannen. Ausgesonderte und noch bestellte Bücher fehlen;
+  mehr als 5000 auf einmal gehen nicht.
 - Die _Startposition_ rückt nach jedem Druck auf das nächste freie Feld des Bogens, auch nach
   Schüler-Etiketten auf demselben Bogen; der Stand liegt am Server, jeder Arbeitsplatz sieht ihn.
   Für einen neuen Bogen 1 eintragen. Die Schriftgröße der Signatur merkt sich das Programm je Bogen.

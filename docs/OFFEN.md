@@ -53,8 +53,8 @@ Nur, was kein Test leisten kann.
 - [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
-- [ ] Etikettendruck: Zwei Möglichkeiten aus Littera fehlen, etwa die Auswahl nach Fach.
-  (5.273)
+- [ ] Etikettendruck: Ein Ausgleich für Drucker, die versetzt oder nicht bis zum Rand drucken,
+  fehlt; Littera hat ihn. (5.273)
 - [ ] Viele Titel auf einmal mit den Katalogdiensten abgleichen, etwa alle eines Fachs, wie Littera.
   (5.274)
 
@@ -158,15 +158,11 @@ geändert wird sie nur auf Auftrag.
 
 ### 5.273 Etikettendruck: was Littera mehr kann
 
-Das Littera-Handbuch („Dienstprogramme-Etiketten-Medien“) beschreibt beim Etikettendruck
-Möglichkeiten, die das Druck-Center nicht hat:
+Das Littera-Handbuch („Dienstprogramme-Etiketten-Medien“) beschreibt beim Etikettendruck einen
+Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand drucken. Das
+Druck-Center druckt jeden Bogen nach den Maßen des Herstellers, ohne Ausgleich.
 
-1. Auswahl nach Fach oder nach einem Bereich von Exemplarnummern; hier nach Titel, Klassensatz
-   oder „Fehlende Etiketten“.
-2. Ein Versatz je Drucker und das Weglassen der Randreihen für Drucker, die nicht bis zum Rand
-   drucken.
-
-Nächster Schritt: entscheiden, ob einer der Punkte gebraucht wird; gebaut wird nur auf Auftrag.
+Nächster Schritt: entscheiden, ob es gebraucht wird; gebaut wird nur auf Auftrag.
 
 ### 5.274 Viele Titel auf einmal mit den Katalogdiensten abgleichen
 

@@ -1,0 +1,118 @@
+package druck
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"slices"
+	"strings"
+	"testing"
+
+	"bibliothek/internal/api/tuer"
+	"bibliothek/internal/db"
+	"bibliothek/internal/pgtest"
+	"bibliothek/internal/testdaten"
+)
+
+// TestEtikettenAuswahl_FachUndNummernbereich prüft die Auswahl für den Druck: ein Fach in der
+// Reihenfolge des Regals, ein Bereich nach der Zahl der Nummer, beide nur mit Exemplaren im Bestand.
+func TestEtikettenAuswahl_FachUndNummernbereich(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	ctx := context.Background()
+
+	if _, err := pool.Exec(ctx, `INSERT INTO systematik_kategorien (kuerzel, bezeichnung)
+		VALUES ('Bio', 'Biologie'), ('Deu', 'Deutsch'), ('Ma', 'Mathematik')`); err != nil {
+		t.Fatalf("Fächer anlegen: %v", err)
+	}
+	titel := func(name, signatur, fach string) string {
+		t.Helper()
+		id := testdaten.LegeTitelMitSignaturAn(t, pool, name, signatur)
+		if _, err := pool.Exec(ctx, `UPDATE buecher_titel SET subject = $2 WHERE id = $1`, id, fach); err != nil {
+			t.Fatalf("Fach an %s: %v", name, err)
+		}
+		return id
+	}
+	biene := titel("Die Biene", "Na / Bie", "Biologie")
+	ameisen := titel("Ameisen", "Na / Ame", "Biologie")
+	tintenherz := titel("Tintenherz", "Sk / Fun", "Deutsch")
+	for _, ex := range []struct{ titel, barcode string }{
+		{biene, "B-00012"}, {biene, "B-00100"}, {biene, "B-00101"},
+		{ameisen, "B-00099"}, {ameisen, "76887"}, {ameisen, "76880"},
+		{tintenherz, "B-00150"}, {tintenherz, "76900"},
+	} {
+		testdaten.LegeExemplarAn(t, pool, ex.titel, ex.barcode, true, "")
+	}
+	// Ausgesondert und noch im Zulauf: Beide stehen nicht im Regal.
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET ist_ausgesondert = true, ist_ausleihbar = false,
+		aussonderung_grund = 'AUSSORTIERT' WHERE barcode_id = 'B-00101'`); err != nil {
+		t.Fatalf("aussondern: %v", err)
+	}
+	testdaten.LegeExemplarImZulaufAn(t, pool, biene, "B-00102")
+
+	frage := func(abfrage url.Values) (int, []string, string) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		srv.EtikettenAuswahl()(rec, httptest.NewRequest(http.MethodGet, "/api/exemplare/etiketten-auswahl?"+abfrage.Encode(), nil))
+		if rec.Code != http.StatusOK {
+			return rec.Code, nil, rec.Body.String()
+		}
+		var zeilen []struct {
+			BarcodeID string `json:"barcode_id"`
+			Titel     string `json:"titel"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &zeilen); err != nil {
+			t.Fatalf("Antwort %q: %v", rec.Body.String(), err)
+		}
+		nummern := make([]string, 0, len(zeilen))
+		for _, z := range zeilen {
+			if z.Titel == "" {
+				t.Errorf("%s ohne Titel", z.BarcodeID)
+			}
+			nummern = append(nummern, z.BarcodeID)
+		}
+		return rec.Code, nummern, ""
+	}
+	erwarte := func(abfrage url.Values, gewollt ...string) {
+		t.Helper()
+		code, nummern, text := frage(abfrage)
+		if code != http.StatusOK || !slices.Equal(nummern, gewollt) {
+			t.Errorf("%s: %d %v %s, erwartet %v", abfrage.Encode(), code, nummern, text, gewollt)
+		}
+	}
+	abgelehnt := func(abfrage url.Values, meldung string) {
+		t.Helper()
+		code, _, text := frage(abfrage)
+		if code != http.StatusBadRequest || !strings.Contains(text, meldung) {
+			t.Errorf("%s: %d %s, erwartet 400 mit %q", abfrage.Encode(), code, text, meldung)
+		}
+	}
+
+	// Das Fach im Regal: Na / Ame vor Na / Bie, im Titel nach Nummer; B-00101 und B-00102 fehlen.
+	erwarte(url.Values{"fach": {"Biologie"}}, "76880", "76887", "B-00099", "B-00012", "B-00100")
+	erwarte(url.Values{"fach": {"Mathematik"}})
+
+	// Der Bereich vergleicht die Zahl: „b-100“ trifft B-00100, die vertauschten Grenzen denselben.
+	erwarte(url.Values{"von": {"b-100"}, "bis": {"B-00150"}}, "B-00100", "B-00150")
+	erwarte(url.Values{"von": {"B-00150"}, "bis": {"B-100"}}, "B-00100", "B-00150")
+	// Mediennummern aus Littera, die letzte als Strichcode ihres Etiketts gescannt.
+	erwarte(url.Values{"von": {"76880"}, "bis": {"7688700012351"}}, "76880", "76887")
+
+	abgelehnt(url.Values{"von": {"B-00100"}, "bis": {"76887"}}, "verschiedener Art")
+	abgelehnt(url.Values{"von": {"B-00100"}}, "die erste und die letzte Nummer")
+	abgelehnt(url.Values{}, "die erste und die letzte Nummer")
+	abgelehnt(url.Values{"von": {"Biene"}, "bis": {"B-00100"}}, "„Biene“ ist keine Exemplarnummer")
+
+	// Mehr, als ein Druckauftrag fasst, lehnt die Tür ab, statt still zu kürzen.
+	if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+		SELECT (SELECT id FROM buecher_titel WHERE titel = 'Tintenherz'), 'M-' || n, true
+		FROM generate_series(1, $1::int) n`, MaxBuchEtiketten+1); err != nil {
+		t.Fatalf("viele Exemplare: %v", err)
+	}
+	abgelehnt(url.Values{"fach": {"Deutsch"}}, "Mehr als 5000 Exemplare")
+	abgelehnt(url.Values{"von": {"M-1"}, "bis": {"M-6000"}}, "Mehr als 5000 Exemplare")
+	erwarte(url.Values{"von": {"M-4999"}, "bis": {"M-5001"}}, "M-4999", "M-5000", "M-5001")
+}
