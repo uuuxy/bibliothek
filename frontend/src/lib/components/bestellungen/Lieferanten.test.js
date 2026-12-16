@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent } from '@testing-library/svelte';
+import { render, fireEvent, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 vi.mock('../../stores/bestaetigung.svelte.js', () => ({
 	loeschenBestaetigen: vi.fn(async () => true)
@@ -19,7 +19,9 @@ const LIEFERANT = {
 	email: 'alt@example.org',
 	customerNumber: 'K-1',
 	kundennummer_schultraeger: '',
-	ist_hauptlieferant: false
+	ist_hauptlieferant: false,
+	nachlass_land: 12,
+	nachlass_schultraeger: 10
 };
 
 /** @param {Partial<Record<string, any>>} [props] */
@@ -118,6 +120,29 @@ describe('Lieferanten', () => {
 			ansicht.getByDisplayValue('Buchhandlung Umbenannt'),
 			'die Zeile ist noch in Bearbeitung'
 		).toBeTruthy();
+	});
+
+	it('schickt einen leeren oder krummen Nachlass nicht und sagt am Feld, was fehlt', async () => {
+		const onEditSupplier = vi.fn(async () => {});
+		const ansicht = baue({ suppliers: [LIEFERANT], onEditSupplier });
+		await fireEvent.click(ansicht.getByRole('button', { name: /bearbeiten/i }));
+		const zeile = within(
+			/** @type {HTMLElement} */ (ansicht.container.querySelector('tr[aria-selected="true"]'))
+		);
+		const land = /** @type {HTMLInputElement} */ (zeile.getByLabelText('Nachlass Lernmittel*'));
+		const speichern = zeile.getByRole('button', { name: /speichern/ });
+
+		for (const wert of ['', '12.5', '101']) {
+			await fireEvent.input(land, { target: { value: wert } });
+			await fireEvent.click(speichern);
+			expect(onEditSupplier, `Eingabe „${wert}“`).not.toHaveBeenCalled();
+			expect(zeile.getByText('Bitte eine ganze Zahl von 0 bis 100 eintragen')).toBeTruthy();
+			expect(document.activeElement).toBe(land);
+		}
+
+		await fireEvent.input(land, { target: { value: '0' } });
+		await fireEvent.click(speichern);
+		expect(onEditSupplier).toHaveBeenCalledWith('s1', { nachlass_land: 0 });
 	});
 
 	// „Abbrechen“ geht auch, solange das Speichern läuft; danach steht womöglich eine andere Zeile offen.

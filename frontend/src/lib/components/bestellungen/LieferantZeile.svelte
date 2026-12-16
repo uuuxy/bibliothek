@@ -60,6 +60,22 @@
 			nachlass_schultraeger: nachlassSchultraeger
 		});
 	meldeFormular(() => bearbeiten && Object.keys(aenderung()).length > 0);
+	// Die Zeile ist kein Formular, der Browser prüft min, max und required hier nicht: Ein leeres
+	// Feld hieße „nicht genannt“ und bliebe still beim alten Satz, 12,5 wiese der Server ab.
+	let verlangt = $state(false);
+	/** @param {number | null} satz */
+	const ganzerSatz = (satz) => satz !== null && Number.isInteger(satz) && satz >= 0 && satz <= 100;
+	const landFalsch = $derived(verlangt && !ganzerSatz(nachlassLand));
+	const schultraegerFalsch = $derived(verlangt && !ganzerSatz(nachlassSchultraeger));
+	let feldLand = $state(/** @type {HTMLInputElement | undefined} */ (undefined));
+	let feldSchultraeger = $state(/** @type {HTMLInputElement | undefined} */ (undefined));
+	function speichere() {
+		verlangt = true;
+		if (!ganzerSatz(nachlassLand)) return feldLand?.focus();
+		if (!ganzerSatz(nachlassSchultraeger)) return feldSchultraeger?.focus();
+		onSave(aenderung());
+	}
+	const SATZ_FEHLT = 'Bitte eine ganze Zahl von 0 bis 100 eintragen';
 </script>
 
 {#snippet prozent()}%{/snippet}
@@ -82,28 +98,32 @@
 			     weil zwei Prozentzahlen nebeneinander sonst nicht zu unterscheiden sind. -->
 			<Feld
 				etikett="Nachlass Lernmittel"
-				hint="Bestellungen aus dem Topf Lernmittelfreiheit"
+				hint={landFalsch ? SATZ_FEHLT : 'Bestellungen aus dem Topf Lernmittelfreiheit'}
+				ungueltig={landFalsch}
 				type="number"
 				min={0}
 				max={100}
 				required
 				nachlaufend={prozent}
+				bind:element={feldLand}
 				bind:value={nachlassLand}
 			/>
 			<Feld
 				etikett="Nachlass Schülerbücherei"
-				hint="Gilt auch für Spenden"
+				hint={schultraegerFalsch ? SATZ_FEHLT : 'Gilt auch für Spenden'}
+				ungueltig={schultraegerFalsch}
 				type="number"
 				min={0}
 				max={100}
 				required
 				nachlaufend={prozent}
+				bind:element={feldSchultraeger}
 				bind:value={nachlassSchultraeger}
 			/>
 		</td>
 		<td class="text-right whitespace-nowrap">
 			<button
-				onclick={() => onSave(aenderung())}
+				onclick={speichere}
 				aria-label="Änderungen für Lieferant {s.name} speichern"
 				class="text-primary cursor-pointer text-label-large mr-3"
 			>
