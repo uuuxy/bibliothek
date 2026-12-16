@@ -133,13 +133,13 @@
 		{#if bestellStore.preiseErfassen}
 			<div class="{SPALTEN.preis} flex items-center justify-end gap-1.5">
 				<!-- Der Vorschlag bleibt als solcher erkennbar, solange er unverändert ist: Er ist
-				     der DNB-Ladenpreis bei Erscheinen, nicht der Preis, den die Schule zahlt. Wer
-				     ihn überschreibt, verliert das Abzeichen. -->
+				     der DNB-Ladenpreis bei Erscheinen und kann veraltet sein. Den Nachlass rechnet die
+				     Bestellung selbst ab. Wer ihn überschreibt, verliert das Abzeichen. -->
 				{#if position.preis_vorschlag > 0 && Number(position.preis) === position.preis_vorschlag}
 					<StatusChip
 						ton="warten"
 						text="DNB"
-						tip="Ladenpreis aus dem DNB-Datensatz, bitte gegen den Schulpreis prüfen"
+						tip="Ladenpreis aus dem DNB-Datensatz, bitte prüfen, ob er noch gilt"
 					/>
 				{/if}
 				<Feld
@@ -150,7 +150,7 @@
 						(wert) => (preisEntwurf = wert)
 					}
 					onchange={speicherePreis}
-					aria-label="Preis"
+					aria-label="Ladenpreis"
 					feld="w-20 text-right"
 				/>
 				<span class="text-body-medium-emphasized text-on-surface-variant">€</span>

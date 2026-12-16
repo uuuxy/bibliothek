@@ -8,6 +8,7 @@
 	import BestellStandChip from './BestellStandChip.svelte';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
+	import { MITTEL } from './mittel.js';
 
 	/**
 	 * @component WareneingangTabelle
@@ -18,6 +19,14 @@
 	 * @prop {string[]} gewaehlteExemplare - Bindable Array mit ausgewählten Exemplar-IDs.
 	 */
 	let { incomingShipments = [], totalItems = 0, gewaehlteExemplare = $bindable([]) } = $props();
+
+	// Hinter dem Händler der Topf: Zwei Bestellungen eines gemischten Warenkorbs kommen vom selben
+	// Händler am selben Tag. Eine Alt-Bestellung ohne Zuordnung nennt keinen.
+	/** @param {any} group */
+	const kopfzeile = (group) =>
+		group.mittel in MITTEL
+			? `${group.supplierName} · ${MITTEL[group.mittel].label}`
+			: group.supplierName;
 
 	let alleGewaehlt = $derived(
 		gewaehlteExemplare.length > 0 &&
@@ -89,7 +98,7 @@
 					role="status"
 					class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-outline-variant bg-surface/80 px-4 py-3 backdrop-blur-sm"
 				>
-					<div class="text-on-surface text-body-large-emphasized">{group.supplierName}</div>
+					<div class="text-on-surface text-body-large-emphasized">{kopfzeile(group)}</div>
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 						<BestellStandChip bestellung={group} />
 						<div class="text-body-small-emphasized text-on-surface-variant">

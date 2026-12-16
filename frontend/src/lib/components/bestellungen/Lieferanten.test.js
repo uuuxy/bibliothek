@@ -64,6 +64,24 @@ describe('Lieferanten', () => {
 		expect(ansicht.feld('Name*').value, 'angelegt: das Formular ist leer').toBe('');
 	});
 
+	// Die Sätze stehen auf den üblichen Vorgaben; ein geänderter Satz geht so an den Server, und
+	// nach dem Anlegen steht für den nächsten Lieferanten wieder die Vorgabe im Feld.
+	it('schickt einen geänderten Nachlass mit und stellt danach die Vorgabe wieder her', async () => {
+		const onAddSupplier = vi.fn(async () => {});
+		const ansicht = baue({ onAddSupplier });
+		await fuelleNeuenLieferanten(ansicht);
+		const land = ansicht.feld('Nachlass Lernmittel*');
+		expect(land.value).toBe('12');
+		expect(ansicht.feld('Nachlass Schülerbücherei*').value).toBe('10');
+
+		await fireEvent.input(land, { target: { value: '15' } });
+		await fireEvent.click(ansicht.getByRole('button', { name: 'Lieferanten speichern' }));
+		await vi.waitFor(() => expect(land.value).toBe('12'));
+		expect(onAddSupplier).toHaveBeenCalledWith(
+			expect.objectContaining({ nachlass_land: 15, nachlass_schultraeger: 10 })
+		);
+	});
+
 	it('schickt einen zweiten Klick nicht, solange das Anlegen läuft', async () => {
 		/** @type {(wert?: unknown) => void} */
 		let fertig = () => {};
@@ -172,7 +190,7 @@ describe('Lieferanten: Löschen', () => {
 // Ein Handscanner tippt in das Feld mit dem Fokus und endet mit Enter: Sind die Pflichtfelder
 // gefüllt, legte das den Lieferanten mit der Nummer des Buchs als Kundennummer an.
 describe('Lieferanten: Scan', () => {
-	it('ein Scan ins letzte Feld legt nichts an und lässt das Feld, wie es war', async () => {
+	it('ein Scan in die zweite Kundennummer legt nichts an und lässt das Feld, wie es war', async () => {
 		const onAddSupplier = vi.fn();
 		const ansicht = baue({ onAddSupplier });
 		await fuelleNeuenLieferanten(ansicht);
@@ -184,11 +202,14 @@ describe('Lieferanten: Scan', () => {
 
 		tippe(feld, 'K-9000', 120);
 		await tick();
-		expect(onAddSupplier.mock.calls[0].slice(0, 3)).toEqual([
-			'Buchhandlung Neu',
-			'neu@example.org',
-			'K-9'
-		]);
-		expect(onAddSupplier.mock.calls[0][4]).toBe('K-9000');
+		expect(onAddSupplier.mock.calls[0][0]).toEqual({
+			name: 'Buchhandlung Neu',
+			email: 'neu@example.org',
+			customerNumber: 'K-9',
+			ist_hauptlieferant: false,
+			kundennummer_schultraeger: 'K-9000',
+			nachlass_land: 12,
+			nachlass_schultraeger: 10
+		});
 	});
 });

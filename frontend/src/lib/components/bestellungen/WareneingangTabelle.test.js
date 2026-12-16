@@ -129,3 +129,22 @@ describe('WareneingangTabelle: Stückzahl', () => {
 		expect(zahl.className).toContain('tabular-nums');
 	});
 });
+
+// Ein gemischter Warenkorb ergibt zwei Bestellungen beim selben Händler am selben Tag: Erst der Topf
+// hinter dem Namen unterscheidet sie. Eine Alt-Bestellung ohne Zuordnung nennt keinen.
+describe('WareneingangTabelle: Topf im Kopf der Bestellung', () => {
+	it('nennt hinter dem Händler den Topf', () => {
+		render(WareneingangTabelle, {
+			incomingShipments: [
+				{ ...gruppe('A', {}), supplierName: 'Buchhandlung', mittel: 'land' },
+				{ ...gruppe('B', {}), supplierName: 'Buchhandlung', mittel: 'spende' },
+				{ ...gruppe('C', {}), supplierName: 'Buchhandlung', mittel: null }
+			],
+			totalItems: 3
+		});
+
+		expect(kopf('A').getByText('Buchhandlung · Lernmittelfreiheit')).toBeTruthy();
+		expect(kopf('B').getByText('Buchhandlung · Spende')).toBeTruthy();
+		expect(kopf('C').getByText('Buchhandlung')).toBeTruthy();
+	});
+});

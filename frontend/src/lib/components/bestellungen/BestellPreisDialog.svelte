@@ -1,9 +1,10 @@
 <!-- @component Den Preis einer Bestellposition ändern, wie ihn die Rechnung des Händlers nennt.
 
-     Der Preis beim Bestellen ist manchmal veraltet, und der Händler rechnet mit einem Rabatt oder
-     einem neuen Preis ab. Die Rechnung kommt auf Papier; hier wird der Preis nachgetragen, auch
-     lange nach der Bestellung. Das Programm zieht den Einkaufspreis der Exemplare aus dieser
-     Bestellung und die Summe der Bestellung mit, und die Änderung steht im Protokoll. -->
+     Der Ladenpreis beim Bestellen ist manchmal veraltet, und der Händler rechnet mit dem neuen ab.
+     Die Rechnung kommt auf Papier; hier wird der Ladenpreis nachgetragen, auch lange nach der
+     Bestellung. Das Programm zieht den Einkaufspreis der Exemplare aus dieser Bestellung (nach
+     ihrem Nachlass), die Summe der Bestellung und den Listenpreis des Buchs mit, und die Änderung
+     steht im Protokoll. -->
 <script>
 	import { untrack } from 'svelte';
 	import EingabeDialog from '../ui/EingabeDialog.svelte';
@@ -12,18 +13,21 @@
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
-	import { anzahlText } from '../../utils/format.js';
+	import { anzahlText, formatEuro } from '../../utils/format.js';
+	import { nettoCent } from './nachlass.js';
 
 	/**
 	 * @type {{
 	 *   bestellungId: string,
 	 *   position: any,
+	 *   nachlass?: number | null,
 	 *   onclose: () => void,
 	 *   onAktualisieren: () => Promise<unknown> | void
 	 * }}
 	 * position — die Position aus der Bestellung (id, titel_name, menge, einzelpreis); null = zu.
+	 * nachlass — der Satz der Bestellung; null bei einer Bestellung von vor dem Nachlass.
 	 */
-	let { bestellungId, position, onclose, onAktualisieren } = $props();
+	let { bestellungId, position, nachlass = null, onclose, onAktualisieren } = $props();
 
 	let preis = $state(/** @type {string | number | null} */ (''));
 	let sendet = $state(false);
@@ -47,6 +51,10 @@
 	// Wahl vorsieht; ein leerer oder falscher Preis nennt beim Klick am Feld den Grund.
 	const unveraendert = $derived(gueltig && zahl === Number(position?.einzelpreis));
 	const falsch = $derived(verlangt && !gueltig);
+	// Was die Schule je Exemplar zahlt, gerechnet wie im Server (nachlass.js).
+	const netto = $derived(
+		gueltig && typeof nachlass === 'number' ? formatEuro(nettoCent(zahl, nachlass) / 100) : ''
+	);
 
 	const anfrage = erzeugeDialogAnfrage(() => position !== null);
 	async function speichern() {
@@ -85,7 +93,7 @@
 	<Pflichthinweis />
 	<Feld
 		id="bestellung-einzelpreis"
-		etikett="Einzelpreis"
+		etikett="Ladenpreis"
 		type="number"
 		step="0.01"
 		min="0"
@@ -94,8 +102,11 @@
 		ungueltig={falsch}
 		hint={falsch
 			? 'Bitte einen Preis von 0 bis 99.999,99 € eintragen'
-			: `Gilt für ${anzahlText(position?.menge, 'Exemplar', 'Exemplare')} von „${position?.titel_name ?? ''}“ aus dieser Bestellung`}
+			: `Gilt für ${anzahlText(position?.menge, 'Exemplar', 'Exemplare')} von „${position?.titel_name ?? ''}“ aus dieser Bestellung und wird der Listenpreis des Buchs`}
 	>
 		{#snippet nachlaufend()}€{/snippet}
 	</Feld>
+	{#if netto}
+		<p class="text-sm text-on-surface">Nach {nachlass} % Nachlass: {netto} je Exemplar</p>
+	{/if}
 </EingabeDialog>

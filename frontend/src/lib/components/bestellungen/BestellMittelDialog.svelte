@@ -17,6 +17,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import Radio from '../ui/Radio.svelte';
+	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { apiClient, leseApiFehler, FRIST_MAILVERSAND_MS } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
@@ -27,16 +28,30 @@
 	 *   open: boolean,
 	 *   bestellungId: string,
 	 *   aktuell: string,
+	 *   nachlassJeTopf?: Record<string, number>,
+	 *   perMailHinaus?: boolean,
 	 *   onclose: () => void,
 	 *   onAktualisieren: () => Promise<unknown> | void
 	 * }}
-	 * aktuell — der heutige Topf ('' = ohne Zuordnung); onAktualisieren lädt die Bestellung neu.
+	 * aktuell — der heutige Topf ('' = ohne Zuordnung); nachlassJeTopf — der Satz, den die
+	 * Bestellung je Topf bekäme, fehlt bei einer Bestellung von vor dem Nachlass oder ohne
+	 * Lieferanten; perMailHinaus — die Bestellmail ging hinaus, nur dann lässt sich der Händler
+	 * informieren; onAktualisieren lädt die Bestellung neu.
 	 */
-	let { open, bestellungId, aktuell, onclose, onAktualisieren } = $props();
+	let {
+		open,
+		bestellungId,
+		aktuell,
+		nachlassJeTopf = undefined,
+		perMailHinaus = false,
+		onclose,
+		onAktualisieren
+	} = $props();
 
 	/** @type {string} */
 	let gewaehlt = $state('');
 	let grund = $state('');
+	let informieren = $state(false);
 	let sendet = $state(false);
 	let verlangt = $state(false);
 
@@ -47,6 +62,7 @@
 		if (open) {
 			gewaehlt = untrack(() => aktuell);
 			grund = '';
+			informieren = false;
 			verlangt = false;
 		}
 	});
@@ -54,6 +70,9 @@
 	const unveraendert = $derived(gewaehlt === aktuell);
 	const gesperrt = $derived(unveraendert || sendet);
 	const grundFehlt = $derived(verlangt && grund.trim() === '');
+	/** Der Satz, den die Bestellung in diesem Topf bekäme, als Zusatz; leer ohne Satz. @param {string} m */
+	const satzZusatz = (m) =>
+		nachlassJeTopf?.[m] === undefined ? '' : ` · ${nachlassJeTopf[m]} % Nachlass`;
 
 	const anfrage = erzeugeDialogAnfrage(() => open);
 	async function speichern() {
@@ -69,7 +88,11 @@
 		try {
 			const res = await apiClient.put(
 				`/api/bestellungen/${bestellungId}/mittel`,
-				{ mittel: gewaehlt, grund: grund.trim() },
+				{
+					mittel: gewaehlt,
+					grund: grund.trim(),
+					haendler_informieren: perMailHinaus && informieren
+				},
 				{ timeoutMs: FRIST_MAILVERSAND_MS }
 			);
 			if (!res.ok) {
@@ -77,7 +100,16 @@
 				lauf.scheitert(text, 'Nicht geändert', speichern);
 				return;
 			}
-			snackbars.addToast(`Topf geändert: ${mittelBeschriftung(gewaehlt)}`, 'success');
+			// Der Topf ist geändert, auch wenn die Mail nicht hinausging; das sagt die Meldung.
+			const antwort = await res.json().catch(() => ({}));
+			if (perMailHinaus && informieren && !antwort.haendler_informiert) {
+				snackbars.addToast(
+					`Topf geändert: ${mittelBeschriftung(gewaehlt)}. Die Mail an den Händler ging nicht hinaus.`,
+					'warning'
+				);
+			} else {
+				snackbars.addToast(`Topf geändert: ${mittelBeschriftung(gewaehlt)}`, 'success');
+			}
 			await onAktualisieren();
 			if (lauf.nochOffen()) onclose();
 		} catch {
@@ -91,9 +123,16 @@
 <Dialog {open} {onclose} size="sm" beschriftetDurch="mittel-dialog-titel">
 	<div class="space-y-4 p-6">
 		<h2 id="mittel-dialog-titel" class="dialog-titel">Topf der Bestellung ändern</h2>
+		<!-- M3 Style guide: „Explain consequences“. Ohne Satz je Topf (Bestellung von vor dem
+		     Nachlass, Lieferant gelöscht) bleiben die Beträge; das sagt der zweite Text. -->
 		<p class="text-sm leading-relaxed text-on-surface-variant">
-			Ändert nur die Zuordnung in dieser Anwendung. Das Anschreiben, das der Händler bekommen hat,
-			bleibt unverändert. Die Änderung wird mit Grund protokolliert.
+			{#if nachlassJeTopf}
+				Nachlass, Summe und Kundennummer der Bestellung ändern sich mit. Die Änderung wird mit Grund
+				protokolliert.
+			{:else}
+				Summe und Nachlass der Bestellung bleiben, wie sie sind. Die Änderung wird mit Grund
+				protokolliert.
+			{/if}
 		</p>
 		<Pflichthinweis />
 
@@ -104,7 +143,7 @@
 					<Radio bind:group={gewaehlt} value={m} aria-label={mittelBeschriftung(m)} />
 					<span>
 						{MITTEL[m].label}
-						<span class="text-on-surface-variant">· {MITTEL[m].traeger}</span>
+						<span class="text-on-surface-variant">· {MITTEL[m].traeger}{satzZusatz(m)}</span>
 					</span>
 				</label>
 			{/each}
@@ -119,6 +158,17 @@
 			ungueltig={grundFehlt}
 			hint={grundFehlt ? 'Bitte den Grund der Korrektur eintragen' : ''}
 		/>
+		<!-- Nur wenn die Bestellmail hinausging: Sonst kennt der Händler die Bestellung nicht aus
+		     einer Mail, und die Tür lehnt den Haken ab. Vorbelegt aus, eine Mail geht nur auf Wunsch. -->
+		{#if perMailHinaus}
+			<Kaestchen
+				bind:checked={informieren}
+				etikett="Händler per Mail informieren"
+				hint={nachlassJeTopf
+					? 'Er bekommt eine kurze Mail mit neuem Topf, Nachlass und Kundennummer'
+					: 'Er bekommt eine kurze Mail mit neuem Topf und Kundennummer'}
+			/>
+		{/if}
 
 		<div class="flex justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={onclose}>Abbrechen</Button>

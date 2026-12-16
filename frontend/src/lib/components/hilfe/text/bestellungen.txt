@@ -9,7 +9,7 @@
 4. Klick auf „Bestellung auslösen“. Die Mail geht sofort an den Händler. Bei mehreren Töpfen heißt der Knopf „… Bestellungen auslösen“.
 = Menge: Wie viele Exemplare. Mit Plus und Minus im Warenkorb änderbar.
 = Topf: Woraus bezahlt wird: Lernmittelfreiheit (Land), Schülerbücherei (Schulträger) oder Spende (ohne Topf). Das Programm schlägt ihn nach der Art des Buchs vor. Je Topf geht eine eigene Bestellung hinaus.
-= Preis: Nur wenn Preise erfasst werden.
+= Ladenpreis: Nur wenn Preise erfasst werden. Der Preis im Laden; den Nachlass des Lieferanten zieht das Programm je Topf ab, der Kopf jedes Topfs nennt den Betrag danach.
 = Schulbuch der Lernmittelfreiheit: Haken für ein Schulbuch.
 = Barcodes mitschicken: Die Etiketten gehen mit der Mail an den Händler, und er beklebt die Bücher. Der Haken gilt für die ganze Bestellung. Beim Hauptlieferanten ist er schon gesetzt, bei jedem anderen setzt du ihn selbst. Ohne ihn druckst du die Etiketten nach dem Einbuchen.
 - Menge verringern, Menge erhöhen: Minus und Plus im Warenkorb.
@@ -47,8 +47,8 @@
 ## Eine Bestellung ansehen | Bestellungen › Bestellhistorie › Zeile anklicken | view_orders
 ~ Bestelldetail, Preis ändern, Topf ändern, Link
 @ karte bestelldetail
-- Topf ändern: Öffnet „Topf der Bestellung ändern“. Wähl unter „Bezahlt aus“ den anderen Topf und trag den „Grund der Korrektur“ ein. {create_orders}
-- Preis ändern: Der Einzelpreis laut Rechnung, unter jedem Titel. {create_orders}
+- Topf ändern: Öffnet „Topf der Bestellung ändern“. Wähl unter „Bezahlt aus“ den anderen Topf und trag den „Grund der Korrektur“ ein. Nachlass, Summe und Kundennummer ändern sich mit. Mit „Händler per Mail informieren“ bekommt der Händler eine kurze Mail dazu. {create_orders}
+- Preis ändern: Der Ladenpreis laut Rechnung, unter jedem Titel. Er wird der Listenpreis des Buchs, der Nachlass der Bestellung geht davon ab. {create_orders}
 - Erneut senden: Wenn die Mail nicht hinausging. {create_orders}
 - Auf anderem Weg bestellt: Nimmt den Hinweis „Mail nicht versendet“ weg, ohne zu senden. {create_orders}
 - Link erzeugen, Neuen Link erzeugen: Der Bestätigungs-Link für den Händler. „Kopieren“ legt ihn in die Zwischenablage. {create_orders}

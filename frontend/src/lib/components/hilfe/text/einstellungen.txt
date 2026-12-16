@@ -43,6 +43,8 @@
 = Name, E-Mail: Der Händler und wohin die Bestellung geht.
 = Kundennummer: Für Lernmittel.
 = Kundennummer Schülerbücherei: Nur wenn sie anders ist.
+= Nachlass Lernmittel: Wie viel Prozent der Händler auf Bestellungen aus dem Topf Lernmittelfreiheit abzieht. Vorbelegt mit 12.
+= Nachlass Schülerbücherei: Wie viel Prozent er auf Bestellungen der Schülerbücherei und auf Spenden abzieht. Vorbelegt mit 10.
 = Hauptlieferant der Schule: Beim Bestellen vorausgewählt. Er bekommt einen Link, bestätigt dort und beklebt die Bücher.
 - Lieferant anlegen: Felder ausfüllen und auf „Lieferanten speichern“ klicken. Darunter stehen die „Aktive Lieferanten“.
 - Bearbeiten, Löschen: Die Symbole an der Zeile.

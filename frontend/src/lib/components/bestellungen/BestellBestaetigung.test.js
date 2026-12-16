@@ -76,4 +76,20 @@ describe('Bestellbestätigung des Lieferanten: Positionen', () => {
 
 		await vi.waitFor(() => expect(screen.getAllByText('Lesebuch 5')).toHaveLength(2));
 	});
+
+	// Wie im Betreff der Mail: Der Händler sieht neben dem Topf, mit welchem Satz er abrechnet.
+	it('nennt den Nachlass neben dem Topf', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			serverAntwort(200, { ...BESTELLUNG, mittel: 'Lernmittelfreiheit', nachlass: '12 % Nachlass' })
+		);
+		render(BestellBestaetigung);
+
+		await vi.waitFor(() =>
+			expect(
+				screen.getByText(
+					'Lernmittelfreiheit · 12 % Nachlass · Buchhandlung Lesezeichen · 2 Exemplare'
+				)
+			).toBeTruthy()
+		);
+	});
 });

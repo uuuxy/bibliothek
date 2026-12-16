@@ -2,6 +2,8 @@ package betrag
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -38,22 +40,30 @@ func TestCent_Mal(t *testing.T) {
 	}
 }
 
+// Die Fälle stehen in testdata/nachlass.json, weil die Oberfläche denselben Nachlass vor dem
+// Bestellen zeigt (bestellungen/nachlass.js) und dieselbe Tabelle prüft: Eine Regel in zwei
+// Sprachen bleibt nur so gleich. Gerundet wird je Exemplar, dann mal die Menge.
 func TestCent_NachNachlass(t *testing.T) {
-	tests := []struct {
-		preis   Cent
-		prozent int
-		want    Cent
-	}{
-		{2495, 12, 2196}, // 21,956 € rundet auf
-		{1400, 10, 1260},
-		{2495, 0, 2495},
-		{2495, 100, 0},
-		{3, 50, 2}, // ein halber Cent rundet auf
-		{0, 12, 0},
+	roh, err := os.ReadFile(filepath.Join("testdata", "nachlass.json"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, tt := range tests {
-		if got := tt.preis.NachNachlass(tt.prozent); got != tt.want {
-			t.Errorf("Cent(%d).NachNachlass(%d) = %d, erwartet %d", tt.preis, tt.prozent, got, tt.want)
+	// Alles in ganzen Cent: Cent selbst liest JSON als Euro.
+	var faelle []struct {
+		Cent  int `json:"preis"`
+		Satz  int `json:"satz"`
+		Menge int `json:"menge"`
+		Netto int `json:"netto"`
+		Summe int `json:"summe"`
+	}
+	if err := json.Unmarshal(roh, &faelle); err != nil || len(faelle) == 0 {
+		t.Fatalf("Fälle unlesbar oder leer: %v", err)
+	}
+	for _, f := range faelle {
+		netto := Cent(f.Cent).NachNachlass(f.Satz)
+		if netto != Cent(f.Netto) || netto.Mal(f.Menge) != Cent(f.Summe) {
+			t.Errorf("Cent(%d) nach %d %%: %d je Exemplar, %d für %d, erwartet %d und %d",
+				f.Cent, f.Satz, netto, netto.Mal(f.Menge), f.Menge, f.Netto, f.Summe)
 		}
 	}
 }

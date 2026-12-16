@@ -33,14 +33,7 @@
 			suppliers={bestellStore.suppliers}
 			ladefehler={bestellStore.nichtGeladen.lieferanten}
 			onErneut={() => bestellStore.loadSuppliers()}
-			onAddSupplier={(name, email, customerNumber, istHauptlieferant, kundennummerSchultraeger) =>
-				bestellStore.addSupplier(
-					name,
-					email,
-					customerNumber,
-					istHauptlieferant,
-					kundennummerSchultraeger
-				)}
+			onAddSupplier={(lieferant) => bestellStore.addSupplier(lieferant)}
 			onEditSupplier={(id, aenderung) => bestellStore.editSupplier(id, aenderung)}
 			onRemoveSupplier={(id) => bestellStore.removeSupplier(id)}
 		/>

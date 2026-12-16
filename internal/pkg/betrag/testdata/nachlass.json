@@ -1,0 +1,13 @@
+[
+	{ "preis": 2495, "satz": 12, "menge": 1, "netto": 2196, "summe": 2196 },
+	{ "preis": 2495, "satz": 12, "menge": 3, "netto": 2196, "summe": 6588 },
+	{ "preis": 1400, "satz": 10, "menge": 2, "netto": 1260, "summe": 2520 },
+	{ "preis": 2495, "satz": 0, "menge": 1, "netto": 2495, "summe": 2495 },
+	{ "preis": 2495, "satz": 100, "menge": 1, "netto": 0, "summe": 0 },
+	{ "preis": 3, "satz": 50, "menge": 1, "netto": 2, "summe": 2 },
+	{ "preis": 25, "satz": 10, "menge": 4, "netto": 23, "summe": 92 },
+	{ "preis": 0, "satz": 12, "menge": 5, "netto": 0, "summe": 0 },
+	{ "preis": 999, "satz": 12, "menge": 2, "netto": 879, "summe": 1758 },
+	{ "preis": 1234, "satz": 33, "menge": 1, "netto": 827, "summe": 827 },
+	{ "preis": 9999999, "satz": 12, "menge": 1, "netto": 8799999, "summe": 8799999 }
+]

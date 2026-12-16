@@ -7,7 +7,9 @@ const HAENDLER = {
 	name: 'Buchhandlung',
 	email: 'bestellung@haendler.example',
 	customerNumber: 'K-1',
-	ist_hauptlieferant: true
+	ist_hauptlieferant: true,
+	nachlass_land: 12,
+	nachlass_schultraeger: 10
 };
 
 describe('lieferantFormular', () => {
@@ -17,7 +19,9 @@ describe('lieferantFormular', () => {
 			email: 'bestellung@haendler.example',
 			customerNumber: 'K-1',
 			ist_hauptlieferant: true,
-			kundennummer_schultraeger: ''
+			kundennummer_schultraeger: '',
+			nachlass_land: 12,
+			nachlass_schultraeger: 10
 		});
 	});
 
@@ -27,6 +31,13 @@ describe('lieferantFormular', () => {
 		const geladen = lieferantStand(HAENDLER);
 		expect(nurGeaendertes(geladen, { ...geladen, email: 'neu@haendler.example' })).toEqual({
 			email: 'neu@haendler.example'
+		});
+	});
+
+	it('ein geänderter Nachlass schickt nur diesen Satz', () => {
+		const geladen = lieferantStand(HAENDLER);
+		expect(nurGeaendertes(geladen, { ...geladen, nachlass_schultraeger: 15 })).toEqual({
+			nachlass_schultraeger: 15
 		});
 	});
 });

@@ -86,11 +86,12 @@
 		}
 	}
 
-	// Topf · Lieferant · Kundennummer · Anzahl — leere Angaben fallen samt Trenner weg.
+	// Topf · Nachlass · Lieferant · Kundennummer · Anzahl — leere Angaben fallen samt Trenner weg.
 	// Der Topf steht vorn: Der Händler bekommt am selben Tag zwei gleich aussehende Links.
 	let kopfzeile = $derived(
 		[
 			bestellung?.mittel,
+			bestellung?.nachlass,
 			bestellung?.lieferant_name,
 			bestellung?.kundennummer ? `Kundennummer ${bestellung.kundennummer}` : null,
 			anzahlText(bestellung?.anzahl_exemplare, 'Exemplar', 'Exemplare')

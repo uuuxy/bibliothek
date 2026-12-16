@@ -37,7 +37,7 @@ describe('BestellPreisDialog', () => {
 			props: { bestellungId: 'best-1', position, onclose, onAktualisieren }
 		});
 
-		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Einzelpreis*'));
+		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Ladenpreis*'));
 		expect(feld.value).toBe('9,50');
 		const knopf = /** @type {HTMLButtonElement} */ (
 			screen.getByRole('button', { name: 'Preis ändern' })
@@ -45,8 +45,12 @@ describe('BestellPreisDialog', () => {
 		// Ein unveränderter Preis ist noch keine Wahl: gesperrt (M3 Dialogs).
 		expect(knopf.disabled).toBe(true);
 		expect(
-			screen.getByText('Gilt für 2 Exemplare von „Mathe 7“ aus dieser Bestellung')
+			screen.getByText(
+				'Gilt für 2 Exemplare von „Mathe 7“ aus dieser Bestellung und wird der Listenpreis des Buchs'
+			)
 		).toBeTruthy();
+		// Ohne Satz (Bestellung von vor dem Nachlass) gibt es nichts abzuziehen.
+		expect(screen.queryByText(/Nachlass:/)).toBeNull();
 
 		await fireEvent.input(feld, { target: { value: '12.4' } });
 		expect(knopf.disabled).toBe(false);
@@ -61,13 +65,31 @@ describe('BestellPreisDialog', () => {
 		expect(onAktualisieren).toHaveBeenCalled();
 	});
 
+	// Getippt wird der Ladenpreis; darunter steht, was die Schule je Exemplar zahlt, gerundet wie
+	// im Server (testdata/nachlass.json).
+	it('nennt unter dem Ladenpreis den Preis nach dem Nachlass der Bestellung', async () => {
+		const screen = render(BestellPreisDialog, {
+			props: {
+				bestellungId: 'best-1',
+				position,
+				nachlass: 12,
+				onclose: vi.fn(),
+				onAktualisieren: vi.fn()
+			}
+		});
+		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Ladenpreis*'));
+		await fireEvent.input(feld, { target: { value: '24.95' } });
+
+		expect(screen.getByText('Nach 12 % Nachlass: 21,96 € je Exemplar')).toBeTruthy();
+	});
+
 	// Ein leerer, falscher, negativer oder zu großer Preis sperrt den Knopf nicht: Der Klick nennt
 	// am Feld den Grund und speichert nichts, statt 0 € zu schreiben.
 	it('nennt bei leerem, falschem, negativem oder zu großem Preis das Feld und speichert nicht', async () => {
 		const screen = render(BestellPreisDialog, {
 			props: { bestellungId: 'best-1', position, onclose: vi.fn(), onAktualisieren: vi.fn() }
 		});
-		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Einzelpreis*'));
+		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Ladenpreis*'));
 		const knopf = /** @type {HTMLButtonElement} */ (
 			screen.getByRole('button', { name: 'Preis ändern' })
 		);
@@ -97,7 +119,7 @@ describe('BestellPreisDialog', () => {
 		const screen = render(BestellPreisDialog, {
 			props: { bestellungId: 'best-1', position, onclose, onAktualisieren: vi.fn() }
 		});
-		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Einzelpreis*'));
+		const feld = /** @type {HTMLInputElement} */ (await screen.findByLabelText('Ladenpreis*'));
 		await fireEvent.input(feld, { target: { value: '12.4' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Preis ändern' }));
 

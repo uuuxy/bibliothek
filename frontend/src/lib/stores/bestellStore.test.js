@@ -231,6 +231,31 @@ describe('bestellStore Summen', () => {
 		expect(jeTopf.spende).toEqual({ menge: 1, summe: 7 });
 		expect(jeTopf.schultraeger).toBeUndefined();
 	});
+
+	// Gerechnet wie der Server: je Exemplar gerundet, dann mal die Menge (nachlass.js). Die Spende
+	// rechnet mit dem Satz der Schülerbücherei.
+	it('nennt je Topf den Satz des gewählten Lieferanten und die Summe danach', () => {
+		bestellStore.suppliers = [
+			{
+				id: 'h1',
+				name: 'Buchhandlung',
+				email: 'h@example.invalid',
+				customerNumber: 'K1',
+				nachlass_je_topf: { land: 12, schultraeger: 10, spende: 10 }
+			}
+		];
+		bestellStore.selectedSupplierId = 'h1';
+		imKorb(
+			zeile('a', { menge: 3, preis: 24.95, mittel: 'land' }),
+			zeile('c', { menge: 2, preis: 14, mittel: 'spende' })
+		);
+		const jeTopf = Object.fromEntries(
+			bestellStore.gruppen.map((g) => [g.mittel, { satz: g.satz, netto: g.netto }])
+		);
+		expect(jeTopf.land).toEqual({ satz: 12, netto: 65.88 });
+		expect(jeTopf.spende).toEqual({ satz: 10, netto: 25.2 });
+		expect(bestellStore.total).toBeCloseTo(65.88 + 25.2);
+	});
 });
 
 describe('bestellStore.submitOrder', () => {
@@ -444,9 +469,9 @@ describe('bestellStore.addSupplier', () => {
 			{ id: 'l1', name: 'Neu', email: 'n@example.invalid', customerNumber: 'K1' }
 		]);
 
-		await expect(bestellStore.addSupplier('Neu', 'n@example.invalid', 'K1')).rejects.toThrow(
-			'Keine Verbindung zum Server'
-		);
+		await expect(
+			bestellStore.addSupplier({ name: 'Neu', email: 'n@example.invalid', customerNumber: 'K1' })
+		).rejects.toThrow('Keine Verbindung zum Server');
 
 		expect(bestellStore.suppliers.map((s) => s.name)).toEqual(['Neu']);
 	});
@@ -881,9 +906,9 @@ describe('bestellStore: Lieferant anlegen und ändern', () => {
 
 	it('gibt einen abgelehnten Lieferanten an den Aufrufer weiter', async () => {
 		apiPostMock.mockRejectedValueOnce(new Error('abgelehnt'));
-		await expect(bestellStore.addSupplier('Neu', 'neu@example.org', 'K-1')).rejects.toThrow(
-			'abgelehnt'
-		);
+		await expect(
+			bestellStore.addSupplier({ name: 'Neu', email: 'neu@example.org', customerNumber: 'K-1' })
+		).rejects.toThrow('abgelehnt');
 		vi.mocked(apiPut).mockRejectedValueOnce(new Error('abgelehnt'));
 		await expect(bestellStore.editSupplier('s1', { name: 'Neu' })).rejects.toThrow('abgelehnt');
 		expect(snackbars.addToast).not.toHaveBeenCalledWith('Lieferant aktualisiert', 'success');
@@ -891,7 +916,11 @@ describe('bestellStore: Lieferant anlegen und ändern', () => {
 
 	it('lädt nach dem Anlegen die Liste neu', async () => {
 		apiPostMock.mockResolvedValueOnce({});
-		await bestellStore.addSupplier('Neu', 'neu@example.org', 'K-1');
+		await bestellStore.addSupplier({
+			name: 'Neu',
+			email: 'neu@example.org',
+			customerNumber: 'K-1'
+		});
 		expect(apiGet).toHaveBeenCalledWith('/api/lieferanten');
 	});
 
