@@ -52,11 +52,11 @@ func ErzeugeBlatt(a Antwort, schule pdf.SchuleInfo) ([]byte, error) {
 
 func dsgvoKopf(p *gofpdf.Fpdf, tr func(string) string, schule pdf.SchuleInfo, a Antwort) {
 	p.SetFont(pdfzeichen.Schrift, "B", 14)
-	p.Cell(0, 8, tr(schule.Name))
+	p.Cell(0, 8, tr(schule.Kopfname()))
 	p.Ln(7)
 	p.SetFont(pdfzeichen.Schrift, "", 8)
 	p.SetTextColor(100, 100, 100)
-	p.Cell(0, 4, tr(schule.Absenderzeile()))
+	p.Cell(0, 4, tr(schule.Anschriftzeile()))
 	p.SetTextColor(0, 0, 0)
 	p.Ln(11)
 
@@ -290,12 +290,37 @@ func dsgvoAbschnitt(p *gofpdf.Fpdf, tr func(string) string, titel string) {
 	p.SetTextColor(0, 0, 0)
 }
 
-// dsgvoZeile schreibt eine Label:Wert-Zeile (Wert wrappt bei Bedarf).
+// dsgvoZeile schreibt eine Bezeichnung und ihren Wert nebeneinander. Beide brechen in ihrer
+// Spalte um: Eine lange Bezeichnung lief sonst in den Wert hinein. Die Zeile beginnt auf der
+// nächsten Seite, wenn sie nicht mehr ganz auf diese passt.
 func dsgvoZeile(p *gofpdf.Fpdf, tr func(string) string, bezeichnung, wert string) {
+	const spalte, abstand, luft = 55.0, 4.5, 1.5
+	links, _, rechts, _ := p.GetMargins()
+	seitenBreite, seitenHoehe := p.GetPageSize()
+	_, unten := p.GetAutoPageBreak()
+	text := dsgvoWertOderStrich(wert)
 	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.CellFormat(55, 6, tr(bezeichnung), "", 0, "L", false, 0, "")
+	zeilen := len(p.SplitText(tr(bezeichnung), spalte))
 	p.SetFont(pdfzeichen.Schrift, "", 9)
-	p.MultiCell(0, 6, tr(dsgvoWertOderStrich(wert)), "", "L", false)
+	zeilen = max(zeilen, len(p.SplitText(tr(text), seitenBreite-links-rechts-spalte)))
+	hoehe := float64(zeilen)*abstand + luft
+	if p.GetY()+hoehe > seitenHoehe-unten {
+		p.AddPage()
+	}
+	y, seite := p.GetY(), p.PageNo()
+	p.SetXY(links, y+luft/2)
+	p.SetFont(pdfzeichen.Schrift, "B", 9)
+	p.MultiCell(spalte, abstand, tr(bezeichnung), "", "L", false)
+	untenBezeichnung := p.GetY()
+	p.SetXY(links+spalte, y+luft/2)
+	p.SetFont(pdfzeichen.Schrift, "", 9)
+	p.MultiCell(0, abstand, tr(text), "", "L", false)
+	// Ein Wert länger als eine Seite läuft auf der nächsten weiter; die Zeile danach folgt ihm dort.
+	ende := p.GetY()
+	if p.PageNo() == seite {
+		ende = max(ende, untenBezeichnung)
+	}
+	p.SetXY(links, ende+luft/2)
 }
 
 // dsgvoAbsatz schreibt einen fetten Titel über einem umbrechenden Fließtext.
