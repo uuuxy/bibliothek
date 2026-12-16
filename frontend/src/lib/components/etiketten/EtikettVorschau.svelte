@@ -7,6 +7,7 @@
 	import { druckWarteschlange } from '../../stores/druckWarteschlange.svelte.js';
 	import { leseApiFehler } from '../../apiFetch.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
+	import { wartenHilft } from '../../utils/wartenHilft.js';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { anzahlText } from '../../utils/format.js';
@@ -33,6 +34,9 @@
 	let bild = $state('');
 	let laedt = $state(false);
 	let fehler = $state('');
+	// Lehnt der Server den Bogen ab, etwa ein Exemplar ohne Signatur, bekommt derselbe Auftrag
+	// dieselbe Ablehnung; dann gibt es keinen Knopf „Erneut versuchen“ (ui/LadeFehler).
+	let erneutHilft = $state(true);
 	let versuch = $state(0);
 
 	$effect(() => {
@@ -49,16 +53,22 @@
 		let veraltet = false;
 		const zeitgeber = setTimeout(async () => {
 			laedt = true;
+			let status = 0; // bleibt 0, wenn keine Antwort kam
 			try {
 				const antwort = await sendeBogen(bogen, etiketten);
-				if (!antwort.ok) throw new Error(await leseApiFehler(antwort));
+				if (!antwort.ok) {
+					status = antwort.status;
+					throw new Error(await leseApiFehler(antwort));
+				}
 				const neu = await ersteSeiteAlsBild(await antwort.arrayBuffer(), HOECHSTBREITE_PX);
 				if (veraltet) return;
 				if (bild) URL.revokeObjectURL(bild);
 				bild = URL.createObjectURL(neu);
 				fehler = '';
 			} catch (err) {
-				if (!veraltet) fehler = fehlertext(err);
+				if (veraltet) return;
+				fehler = fehlertext(err);
+				erneutHilft = status === 0 || wartenHilft(status);
 			} finally {
 				if (!veraltet) laedt = false;
 			}
@@ -101,7 +111,11 @@
 	{:else}
 		<div class="flex w-full justify-center">
 			{#if fehler}
-				<LadeFehler titel="Vorschau nicht geladen" text={fehler} onerneut={() => (versuch += 1)} />
+				<LadeFehler
+					titel="Vorschau nicht geladen"
+					text={fehler}
+					onerneut={erneutHilft ? () => (versuch += 1) : undefined}
+				/>
 			{:else if bild}
 				<!-- Das Bild des PDFs ist auch im dunklen Design weißes Papier. Zeichnet der Server neu,
 				     bleibt der alte Bogen abgeblendet stehen, darüber der Ladekreis (M3, Progress

@@ -181,22 +181,35 @@ describe('Druck-Center: Die Vorschau zeigt das Druck-PDF', () => {
 		expect(auftraege().map((a) => a.startPosition)).toEqual([4]);
 	});
 
-	it('nennt den Grund, wenn der Server ablehnt, und versucht es erneut', async () => {
-		let abgelehnt = true;
-		server(2, () =>
-			abgelehnt
-				? serverAntwort(403, { error: 'Keine Berechtigung für diese Aktion' })
-				: { ok: true, arrayBuffer: async () => PDF }
-		);
+	it('nennt den Grund einer Ablehnung und bietet keinen neuen Versuch an', async () => {
+		const grund = 'Ohne Signatur am Titel gibt es kein Signatur-Etikett: B-1000';
+		server(2, () => serverAntwort(400, { error: grund }));
 		const screen = render(EtikettVorschau);
 		await waehleTitelMit(2);
 
 		expect(await screen.findByText('Vorschau nicht geladen')).toBeTruthy();
-		expect(screen.getByText('Keine Berechtigung für diese Aktion')).toBeTruthy();
-		abgelehnt = false;
+		expect(screen.getByText(grund)).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Erneut versuchen' })).toBeNull();
+	});
+
+	it('bietet nach einer Störung einen neuen Versuch an, ohne Netz wie bei 503', async () => {
+		const antworten = [
+			() => {
+				throw new TypeError('Failed to fetch');
+			},
+			() => serverAntwort(503, { error: 'Dienst nicht verfügbar' }),
+			() => ({ ok: true, arrayBuffer: async () => PDF })
+		];
+		server(2, () => /** @type {() => any} */ (antworten.shift())());
+		const screen = render(EtikettVorschau);
+		await waehleTitelMit(2);
+
+		expect(await screen.findByText('Failed to fetch')).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
+		expect(await screen.findByText('Dienst nicht verfügbar')).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 		expect(await screen.findByAltText('Erster Bogen, wie er gedruckt wird')).toBeTruthy();
-		expect(auftraege()).toHaveLength(2);
+		expect(auftraege()).toHaveLength(3);
 	});
 
 	it('zeigt bei einem einzigen Bogen keine Zeile darunter', async () => {

@@ -41,8 +41,6 @@ Nur, was kein Test leisten kann.
 
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
-- [ ] Etiketten-Vorschau: Lehnt der Server den Bogen ab, etwa für ein Exemplar ohne Signatur, steht
-  dort „Erneut versuchen“, obwohl ein neuer Versuch nie hilft. (5.275)
 
 ### Vielleicht einbauen
 
@@ -153,17 +151,6 @@ Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten d
 
 Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
 geändert wird sie nur auf Auftrag.
-
-### 5.275 „Erneut versuchen“ in der Etiketten-Vorschau
-
-Mit einem Aufdruck, der die Signatur enthält, lehnt der Server einen Bogen mit 400 ab, wenn ein
-Exemplar weder selbst noch an seinem Titel eine Signatur hat (`signaturEtiketten` in
-`internal/api/druck/etikettenbogen.go`). `EtikettVorschau.svelte` zeigt dann „Vorschau nicht
-geladen“ mit dem Knopf „Erneut versuchen“; derselbe Auftrag bekommt dieselbe Ablehnung. Nach der
-Regel von `ui/LadeFehler` gibt es in diesem Fall keinen Knopf.
-
-Nächster Schritt: den Knopf nur bei Netz- und Serverfehlern zeigen und die übrigen Aufrufer von
-`LadeFehler` auf dieselbe Form prüfen.
 
 ### 7.2 Nach der Littera-Übernahme
 
