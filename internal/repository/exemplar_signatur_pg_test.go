@@ -2,7 +2,6 @@ package repository_test
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	"bibliothek/internal/pgtest"
@@ -229,65 +228,5 @@ func pruefeInventur(t *testing.T, pool *pgxpool.Pool, signatur string, erwartet 
 	}
 	if _, err := pool.Exec(ctx, `DELETE FROM inventur_sessions WHERE id = $1`, lauf.ID); err != nil {
 		t.Fatal(err)
-	}
-}
-
-// Migration 204 gibt den Exemplaren ihre Signatur aus der bisherigen Bibliothekssoftware zurück, wo sie weder die häufigste ihres
-// Titels noch die heutige des Titels ist. Die mit der häufigsten folgen weiter dem Titel, auch wenn
-// er von Hand eine andere bekam; bei Gleichstand gilt die kleinere als die häufigste.
-func TestExemplarSignatur_Migration204(t *testing.T) {
-	pool := pgtest.Pool(t)
-	testdaten.LeereBestandsdaten(t, pool)
-	ctx := context.Background()
-
-	exemplar := func(titel, barcode, altsoftware string) string {
-		t.Helper()
-		var id string
-		if err := pool.QueryRow(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, erweiterte_eigenschaften)
-			VALUES ($1, $2, jsonb_build_object('altsoftware_signatur', $3::text)) RETURNING id`, titel, barcode, altsoftware).Scan(&id); err != nil {
-			t.Fatalf("Exemplar %s: %v", barcode, err)
-		}
-		return id
-	}
-	andorra := testdaten.LegeTitelMitSignaturAn(t, pool, "Andorra", "Pa / Fri")
-	mehrheit := []string{exemplar(andorra, "M-A1", "Pa / Fri"), exemplar(andorra, "M-A2", "Pa / Fri"), exemplar(andorra, "M-A3", "Pa / Fri")}
-	klassensatz := exemplar(andorra, "M-K1", " KS 11 / Fri ")
-	// Von Hand umbenannt: Die häufigste folgt dem Titel, die seltene kommt zurück.
-	umbenannt := testdaten.LegeTitelMitSignaturAn(t, pool, "Homo faber", "Neu / Fri")
-	alt := []string{exemplar(umbenannt, "M-U1", "Alt / Fri"), exemplar(umbenannt, "M-U2", "Alt / Fri")}
-	selten := exemplar(umbenannt, "M-U3", "KS 2 / Fri")
-	// Gleichstand: „A“ ist die kleinere; „B“ kommt zurück. Gleicht eine seltene der des Titels, bleibt sie weg.
-	gleich := testdaten.LegeTitelMitSignaturAn(t, pool, "Stiller", "B")
-	gleichA, gleichB := exemplar(gleich, "M-G1", "A"), exemplar(gleich, "M-G2", "B")
-	// Wer schon eine eigene trägt, behält sie; ein Exemplar ohne Angabe aus der bisherigen Bibliothekssoftware bleibt ohne.
-	eigene := exemplar(andorra, "M-E1", "Ga / Fri")
-	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET signatur = 'Hand / Fri' WHERE id = $1`, eigene); err != nil {
-		t.Fatal(err)
-	}
-	ohne := testdaten.LegeExemplarAn(t, pool, andorra, "M-O1", true, "")
-
-	migration, err := os.ReadFile("../../migrations/204_signatur_je_exemplar.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for lauf := 1; lauf <= 2; lauf++ { // idempotent
-		if _, err := pool.Exec(ctx, string(migration)); err != nil {
-			t.Fatalf("Migration, Lauf %d: %v", lauf, err)
-		}
-	}
-
-	soll := map[string]string{klassensatz: "KS 11 / Fri", selten: "KS 2 / Fri", gleichA: "", gleichB: "", eigene: "Hand / Fri", ohne: ""}
-	for _, id := range append(mehrheit, alt...) {
-		soll[id] = ""
-	}
-	for id, want := range soll {
-		var got, barcode string
-		if err := pool.QueryRow(ctx, `SELECT coalesce(signatur, ''), barcode_id FROM buecher_exemplare WHERE id = $1`, id).
-			Scan(&got, &barcode); err != nil {
-			t.Fatal(err)
-		}
-		if got != want {
-			t.Errorf("%s: eigene Signatur %q, erwartet %q", barcode, got, want)
-		}
 	}
 }

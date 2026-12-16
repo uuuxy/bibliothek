@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"bibliothek/internal/pgtest"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // ersatzName steht im Test für den alten Namen der bisherigen Bibliothekssoftware: Das Repository
@@ -69,19 +71,7 @@ func TestMigration211_BenenntGespeicherteNamenUm(t *testing.T) {
 		}
 	})
 
-	roh, err := os.ReadFile(filepath.Join("..", "..", "migrations", "211_namen_der_altsoftware.sql"))
-	if err != nil {
-		t.Fatalf("Migration lesen: %v", err)
-	}
-	pruefsummen := regexp.MustCompile(`'[0-9a-f]{32}'`).FindAllString(string(roh), -1)
-	if len(pruefsummen) != 1 {
-		t.Fatalf("%d Prüfsummen in der Migration, erwartet genau eine", len(pruefsummen))
-	}
-	var ersatzSumme string
-	if err := tx.QueryRow(ctx, `SELECT md5($1)`, ersatzName).Scan(&ersatzSumme); err != nil {
-		t.Fatalf("Prüfsumme bilden: %v", err)
-	}
-	sql := strings.Replace(string(roh), pruefsummen[0], "'"+ersatzSumme+"'", 1)
+	sql := migration211MitErsatzname(t, tx)
 
 	if _, err := tx.Exec(ctx, `
 		ALTER TABLE buecher_exemplare DROP CONSTRAINT chk_exemplar_eigentum_quelle;
@@ -133,6 +123,25 @@ func TestMigration211_BenenntGespeicherteNamenUm(t *testing.T) {
 			}
 		}
 	}
+}
+
+// migration211MitErsatzname liest Migration 211 und setzt die Prüfsumme von ersatzName an die
+// Stelle der Prüfsumme des alten Namens.
+func migration211MitErsatzname(t *testing.T, tx pgx.Tx) string {
+	t.Helper()
+	roh, err := os.ReadFile(filepath.Join("..", "..", "migrations", "211_namen_der_altsoftware.sql"))
+	if err != nil {
+		t.Fatalf("Migration lesen: %v", err)
+	}
+	pruefsummen := regexp.MustCompile(`'[0-9a-f]{32}'`).FindAllString(string(roh), -1)
+	if len(pruefsummen) != 1 {
+		t.Fatalf("%d Prüfsummen in der Migration, erwartet genau eine", len(pruefsummen))
+	}
+	var ersatzSumme string
+	if err := tx.QueryRow(context.Background(), `SELECT md5($1)`, ersatzName).Scan(&ersatzSumme); err != nil {
+		t.Fatalf("Prüfsumme bilden: %v", err)
+	}
+	return strings.Replace(string(roh), pruefsummen[0], "'"+ersatzSumme+"'", 1)
 }
 
 // Die Migrationen 189, 194 und 196 tragen einen neuen Namen. Der Start führt eine, die unter
