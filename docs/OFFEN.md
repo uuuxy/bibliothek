@@ -28,6 +28,8 @@ Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Übern
 
 Nur, was kein Test leisten kann.
 
+- [ ] Unter Einstellungen → Lieferanten den Nachlass jedes Lieferanten ansehen; wer keinen gibt,
+  bekommt 0 %. (5.276)
 - [ ] Frage: Kleben Etiketten mit einer Nummer „B-…“ aus der Zeit am Testserver an Büchern? (7.2)
 - [ ] Schulbücher, die in der bisherigen Bibliothekssoftware kein „LMF“ trugen, auf „Lernmittel“ umstellen. (7.2)
 - [ ] Die Blätter des Programms einmal auf Papier ansehen. (7.10)
@@ -41,6 +43,8 @@ Nur, was kein Test leisten kann.
 
 - [x] Bestellungen: Nachlass je Topf am Lieferanten, im Warenkorb, an der Bestellung, in Mail und
   Anschreiben; der Topf überall auf einen Blick, auch im Wareneingang. (5.273)
+- [ ] Alte Stände und Texte auf GitHub bereinigen (Schritt 2), sobald die IT 7.11.2 oder neuer
+  eingespielt hat; vorher deine Antwort auf die Frage zu den Texten. (5.277)
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 
@@ -153,6 +157,31 @@ Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten d
 
 Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
 geändert wird sie nur auf Auftrag.
+
+### 5.276 Nachlass der vorhandenen Lieferanten
+
+Migration 212 trug jedem Lieferanten, der schon in der Liste stand, 12 % für die Lernmittelfreiheit
+und 10 % für Schülerbücherei und Spende ein. Gibt einer keinen Nachlass, stehen bei ihm Summe der
+Bestellung und Einkaufspreis der Exemplare zu niedrig, und die Mail nennt den Nachlass im Betreff.
+
+Nächster Schritt: die Liste unter Einstellungen → Lieferanten einmal durchsehen und bei einem
+Lieferanten ohne Nachlass 0 eintragen.
+
+### 5.277 Alte Stände und Texte auf GitHub bereinigen
+
+Schritt 1 ist online (cd183b442): Dateien und neue Texte nennen nur noch die „bisherige
+Bibliothekssoftware“. Schritt 2 schreibt die alten Stände um und ersetzt die alten Texte auf GitHub
+(23 Versionsbeschreibungen, 24 Issues und Pull-Requests, 14 Kommentare). Er ist vorbereitet und an
+einer Kopie geprüft; die Unterlagen liegen außerhalb des Repositorys. Seit 7.11.2 (de03eef31) findet
+das Update den Stand am Server auch nach dem Umschreiben.
+
+- Offene Frage: Dürfen die alten Texte mit deinem GitHub-Zugang geändert werden? Empfehlung: ja.
+- Reihenfolge: Die IT spielt 7.11.2 oder neuer ein, du meldest es, dann wird hochgeladen.
+- Danach den Testserver einmal neu ausrichten ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4). Alte Fassungen
+  von Pull-Request-Seiten und geänderten Texten zeigt GitHub weiter, bis sein Support sie löscht;
+  den Text an den Support schreibe ich.
+
+Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
