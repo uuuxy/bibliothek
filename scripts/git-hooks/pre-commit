@@ -33,8 +33,10 @@ if ! npx prettier --check src/ e2e/ --log-level warn; then
 fi
 cd ..
 # Das gofmt der Go-Fassung aus go.mod, wie in der CI: Eines im Pfad kann älter sein und anders ausrichten.
+# Dieselben Dateien wie die CI: alle außer frontend/ (dort liegt Go nur in node_modules), auch die
+# Tests in docs/.
 GOFMT="$(go env GOROOT)/bin/gofmt"
-UNFORMATIERT=$("$GOFMT" -l $(find . -name '*.go' -not -path './vendor/*' -not -path './docs/*') 2>/dev/null)
+UNFORMATIERT=$("$GOFMT" -l $(find . -name '*.go' -not -path './vendor/*' -not -path './frontend/*') 2>/dev/null)
 if [ -n "$UNFORMATIERT" ]; then
     echo -e "${RED}✗ Backend nicht formatiert. Beheben: $GOFMT -w <Datei>${NC}"
     echo "$UNFORMATIERT"
