@@ -43,7 +43,10 @@ type BestellberichtBestellung struct {
 	Bestelldatum    time.Time
 	Gesamtbetrag    betrag.Cent
 	AnzahlExemplare int
-	Positionen      []BestellberichtPosition
+	// Nachlass ist der Satz der Bestellung in Prozent, nil bei einer Bestellung von vor dem
+	// Nachlass. Mit ihm rechnet jede Zeile ihren Betrag, wie die Summe der Bestellung entstand.
+	Nachlass   *int
+	Positionen []BestellberichtPosition
 }
 
 // BestellberichtPosition ist ein bestellter Titel mit Menge und Einzelpreis.
@@ -64,15 +67,16 @@ func (b Bestellbericht) bestellungen() []BestellberichtBestellung {
 	return alle
 }
 
-// berichtSpalten sind die Spaltenbreiten der Positionstabelle. Ohne Preisspalten verteilen
-// sich Titel, ISBN und Menge auf dieselben 170 mm.
+// berichtSpalten sind die Spaltenbreiten der Positionstabelle. Mit Preisen folgen Einzelpreis,
+// Nachlass und Betrag (20, 16 und 20 mm); ohne verteilen sich Titel, ISBN und Menge auf dieselben
+// 170 mm.
 type berichtSpalten struct {
 	Titel, ISBN, Menge float64
 }
 
 func spaltenFuerBericht(mitPreisen bool) berichtSpalten {
 	if mitPreisen {
-		return berichtSpalten{Titel: 83, ISBN: 33, Menge: 14}
+		return berichtSpalten{Titel: 70, ISBN: 30, Menge: 14}
 	}
 	// Breitere Titelspalte trägt mehr Text.
 	return berichtSpalten{Titel: 103, ISBN: 43, Menge: 24}
@@ -111,6 +115,7 @@ func zeichneBerichtSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string, s beric
 	if mitPreisen {
 		p.CellFormat(s.Menge, 6, tr("Menge"), "1", 0, "C", true, 0, "")
 		p.CellFormat(20, 6, tr("Einzelpr."), "1", 0, "R", true, 0, "")
+		p.CellFormat(16, 6, tr("Nachlass"), "1", 0, "R", true, 0, "")
 		p.CellFormat(20, 6, tr("Gesamt"), "1", 1, "R", true, 0, "")
 	} else {
 		p.CellFormat(s.Menge, 6, tr("Menge"), "1", 1, "C", true, 0, "")
@@ -118,10 +123,16 @@ func zeichneBerichtSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string, s beric
 	p.SetFillColor(255, 255, 255)
 }
 
-// zeichneBerichtPositionen setzt die Titelzeilen einer Bestellung, mit Seitenumbruch am Fuß.
-func zeichneBerichtPositionen(p *gofpdf.Fpdf, tr func(string) string, positionen []BestellberichtPosition, s berichtSpalten, mitPreisen bool) {
+// zeichneBerichtPositionen setzt die Titelzeilen einer Bestellung, mit Seitenumbruch am Fuß. Der
+// Betrag einer Zeile ist der nach dem Nachlass der Bestellung, je Zeile gerundet wie ihre Summe:
+// Die Spalte geht in der Summe auf.
+func zeichneBerichtPositionen(p *gofpdf.Fpdf, tr func(string) string, o BestellberichtBestellung, s berichtSpalten, mitPreisen bool) {
+	satz, nachlass := 0, "–"
+	if o.Nachlass != nil {
+		satz, nachlass = *o.Nachlass, fmt.Sprintf("%d %%", *o.Nachlass)
+	}
 	p.SetFont(pdfzeichen.Schrift, "", 8)
-	for _, pos := range positionen {
+	for _, pos := range o.Positionen {
 		if p.GetY() > 265 {
 			p.AddPage()
 		}
@@ -136,7 +147,8 @@ func zeichneBerichtPositionen(p *gofpdf.Fpdf, tr func(string) string, positionen
 		if mitPreisen {
 			p.CellFormat(s.Menge, 5, fmt.Sprintf("%d", pos.Menge), "1", 0, "C", false, 0, "")
 			p.CellFormat(20, 5, tr(pos.Einzelpreis.Euro()), "1", 0, "R", false, 0, "")
-			p.CellFormat(20, 5, tr(pos.Einzelpreis.Mal(pos.Menge).Euro()), "1", 1, "R", false, 0, "")
+			p.CellFormat(16, 5, tr(nachlass), "1", 0, "R", false, 0, "")
+			p.CellFormat(20, 5, tr(pos.Einzelpreis.ZeileNachNachlass(pos.Menge, satz).Euro()), "1", 1, "R", false, 0, "")
 		} else {
 			p.CellFormat(s.Menge, 5, fmt.Sprintf("%d", pos.Menge), "1", 1, "C", false, 0, "")
 		}
@@ -202,7 +214,7 @@ func zeichneBerichtDetailliste(p *gofpdf.Fpdf, tr func(string) string, toepfe []
 			}
 			zeichneBerichtBestellKopf(p, tr, o)
 			zeichneBerichtSpaltenkoepfe(p, tr, spalten, r.MitPreisen)
-			zeichneBerichtPositionen(p, tr, o.Positionen, spalten, r.MitPreisen)
+			zeichneBerichtPositionen(p, tr, o, spalten, r.MitPreisen)
 			zeichneBerichtBestellSumme(p, tr, o, r.MitPreisen)
 		}
 		zeichneBerichtTopfSumme(p, tr, topf, r.MitPreisen)

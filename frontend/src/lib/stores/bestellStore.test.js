@@ -232,8 +232,8 @@ describe('bestellStore Summen', () => {
 		expect(jeTopf.schultraeger).toBeUndefined();
 	});
 
-	// Gerechnet wie der Server: je Exemplar gerundet, dann mal die Menge (nachlass.js). Die Spende
-	// rechnet mit dem Satz der Schülerbücherei.
+	// Gerechnet wie der Server: je Zeile gerundet (nachlass.js), 3 × 24,95 € bei 12 % sind 65,87 €,
+	// nicht 3 × 21,96 €. Die Spende rechnet mit dem Satz der Schülerbücherei.
 	it('nennt je Topf den Satz des gewählten Lieferanten und die Summe danach', () => {
 		bestellStore.suppliers = [
 			{
@@ -252,9 +252,9 @@ describe('bestellStore Summen', () => {
 		const jeTopf = Object.fromEntries(
 			bestellStore.gruppen.map((g) => [g.mittel, { satz: g.satz, netto: g.netto }])
 		);
-		expect(jeTopf.land).toEqual({ satz: 12, netto: 65.88 });
+		expect(jeTopf.land).toEqual({ satz: 12, netto: 65.87 });
 		expect(jeTopf.spende).toEqual({ satz: 10, netto: 25.2 });
-		expect(bestellStore.total).toBeCloseTo(65.88 + 25.2);
+		expect(bestellStore.total).toBeCloseTo(65.87 + 25.2);
 	});
 });
 

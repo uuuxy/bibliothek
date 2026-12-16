@@ -298,7 +298,9 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   ohne Eigentumsangabe stehen im Zugangsbuch unter „ohne Zuordnung“, weil nicht belegt ist, aus
   welchem Geld sie bezahlt wurden (§13).
 - Die **Bestellberichte** stehen in Blöcken je Topf mit eigener Summe und der Gesamtsumme darunter.
-  Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt Euro. (§7)
+  Mit Preisen nennt jede Zeile Einzelpreis, Nachlass und den Betrag danach; zusammen ergeben die
+  Zeilen die Summe der Bestellung. Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt
+  Euro. (§7)
 - Die **Statistiken** sind der vierte Reiter. Überfällige Geräte stehen im Mahnwesen, nicht in der
   Verteilung nach Dauer. Ein **Ladenhüter** hat ein Exemplar im Bestand und keine offene Ausleihe.
   Auf der Karte stehen acht; alle stehen in der Titel-Verwaltung, sobald sie nach „Zuletzt geliehen“

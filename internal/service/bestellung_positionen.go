@@ -93,7 +93,8 @@ func (d *BestellDienst) schreibeExemplareUndPositionen(ctx context.Context, tx p
 func (d *BestellDienst) verarbeitePosition(ctx context.Context, tx pgx.Tx, position BestellAuftragPosition, lieferant *repository.Lieferant, nachlass int) (*positionsErgebnis, error) {
 	lieferantName := lieferant.Name
 	// Getippt ist der Ladenpreis; die Schule zahlt ihn nach dem Nachlass ihres Topfs. Die Position
-	// behält den Ladenpreis, Exemplare und Summe tragen den Preis nach Nachlass.
+	// behält den Ladenpreis, die Exemplare tragen den Preis nach Nachlass, die Summe den Betrag der
+	// Zeile.
 	netto := position.Preis.NachNachlass(nachlass)
 
 	titel, err := d.katalogAbfragen.LadeTitel(ctx, tx, position.TitelID)
@@ -120,7 +121,7 @@ func (d *BestellDienst) verarbeitePosition(ctx context.Context, tx pgx.Tx, posit
 			Einzelpreis:     position.Preis,
 			MitVorabBarcode: position.MitVorabBarcode,
 		},
-		betrag: netto.Mal(position.Menge),
+		betrag: position.Preis.ZeileNachNachlass(position.Menge, nachlass),
 	}
 
 	// Jedes Exemplar bekommt seinen Barcode schon mit der Bestellung, auch ohne Barcodebogen.

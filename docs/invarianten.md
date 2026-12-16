@@ -14,7 +14,7 @@ Tests und Code-Reviews. Er wird gepflegt, nicht einmalig geschrieben.
 | 🔴 **Doku** | nur im Kommentar/Konzept              | Ja — reine Hoffnung                                     |
 
 Ziel ist, kritische Invarianten von 🔴/🟡 nach 🟢 zu schieben; die 🟢-Invarianten sind in
-CI gegen echtes Postgres abgesichert. Stand: 2026-10-29
+CI gegen echtes Postgres abgesichert. Stand: 2026-12-16
 
 > **Fundstellen werden benannt, nicht gezählt.** Die Spalte nennt Constraint-, Index-
 > und Spaltennamen — keine Zeilennummern: Eine Zeilennummer zeigt nach dem Wachstum der
@@ -188,7 +188,7 @@ Vorname, Nachname, Ausweisnummer und Klasse lehnt die Tür leer mit 400 ab
 | Höchstens ein **Haupt**lieferant                                                                                               | 🟢 Partieller Unique-Index                                              | `idx_lieferanten_ein_hauptlieferant`                                              |
 | Der Topf einer Bestellung ist `land`, `schultraeger` oder `spende` (oder NULL bei Alt-Bestellungen)                            | 🟢 CHECK                                                                | `bestellungen_verlauf_mittel_check`                                               |
 | Ein Nachlass liegt zwischen 0 und 100 %, am Lieferanten je Topf und an der Bestellung; eine Bestellung von vor dem Nachlass trägt keinen | 🟢 3 CHECKs | `lieferanten_nachlass_land_check`, `lieferanten_nachlass_schultraeger_check`, `bestellungen_verlauf_nachlass_check` (`migrations/212_nachlass_je_topf.sql`) |
-| Einkaufspreis und Summe ziehen den Nachlass je Exemplar ab, auf den Cent gerundet; Warenkorb und Dialoge rechnen genauso | 🟡 Go (`betrag.Cent.NachNachlass`) + eine Falltabelle für Go und Oberfläche | `internal/pkg/betrag/testdata/nachlass.json`, `internal/pkg/betrag/betrag_test.go`, `frontend/src/lib/components/bestellungen/nachlass.test.js` |
+| Der Einkaufspreis zieht den Nachlass je Exemplar ab, die Summe je Zeile, beides auf den Cent gerundet; Warenkorb, Dialoge und Bestellbericht rechnen genauso | 🟡 Go (`betrag.Cent.NachNachlass`, `betrag.Cent.ZeileNachNachlass`) + eine Falltabelle für Go und Oberfläche | `internal/pkg/betrag/testdata/nachlass.json`, `internal/pkg/betrag/betrag_test.go`, `frontend/src/lib/components/bestellungen/nachlass.test.js`, `internal/service/bestellung_nachlass_pg_test.go`, `internal/pdf/bestellbericht_test.go` |
 | **Neue** Bestellungen tragen immer einen Topf — die Datenbank lässt NULL zu (Alt-Bestand), verboten ist es nur an der Tür      | 🟡 Go-Guard (400) + PG-Test                                             | `internal/pkg/mitteltopf` (`ErrUngueltig`), `internal/api/bestellung/bestellung_mittel_pg_test.go`             |
 | Ein Bestätigungs-Token gehört zu genau einer Bestellung, gespeichert nur als Hash                                              | 🟢 Partieller Unique-Index auf `bestaetigungs_token_hash`               | `migrations/063`                                                                  |
 | Die Etikettenseite des Links zeigt nur Exemplare DIESER Bestellung mit Vorab-Barcode                                           | 🟡 SQL-Filter + PG-Test                                                 | `internal/api/bestellung/bestellbestaetigung_etiketten.go`, `internal/api/bestellung/bestellbestaetigung_ablauf_pg_test.go` |

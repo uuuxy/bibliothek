@@ -65,7 +65,8 @@ describe('Bestellung: der eine Haken „Barcodes mitschicken“', () => {
 });
 
 // Ein gemischter Warenkorb wird je Topf eine Bestellung: Jeder Topf nennt den Satz des Lieferanten
-// und die Summe danach, das Gesamt zählt diese Summen, und der Händler bekommt je Topf eine Mail.
+// und die Summe danach, je Zeile gerundet (3 × 24,95 € bei 12 % sind 65,87 €, nicht 3 × 21,96 €); das
+// Gesamt zählt diese Summen, und der Händler bekommt je Topf eine Mail.
 describe('Bestellung: je Topf der Nachlass des Lieferanten', () => {
 	beforeEach(() => {
 		bestellStore.suppliers = [
@@ -88,12 +89,12 @@ describe('Bestellung: je Topf der Nachlass des Lieferanten', () => {
 		render(BestellZusammenfassung);
 		render(Warenkorb);
 
-		expect(screen.getByText('3 Exemplare · abzüglich 12 % Nachlass · 65,88 €')).toBeTruthy();
+		expect(screen.getByText('3 Exemplare · abzüglich 12 % Nachlass · 65,87 €')).toBeTruthy();
 		expect(screen.getByText('2 Exemplare · abzüglich 10 % Nachlass · 25,20 €')).toBeTruthy();
 		expect(screen.getByText('3 Exemplare · abzüglich 12 % Nachlass')).toBeTruthy();
-		expect(screen.getByText('65,88 €')).toBeTruthy();
+		expect(screen.getByText('65,87 €')).toBeTruthy();
 		expect(screen.getByText('25,20 €')).toBeTruthy();
-		expect(screen.getByText('91,08 €')).toBeTruthy();
+		expect(screen.getByText('91,07 €')).toBeTruthy();
 		expect(screen.getByText('Haupt bekommt zwei Mails, je Topf eine')).toBeTruthy();
 	});
 });

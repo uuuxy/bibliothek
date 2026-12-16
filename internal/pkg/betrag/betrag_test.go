@@ -42,7 +42,9 @@ func TestCent_Mal(t *testing.T) {
 
 // Die Fälle stehen in testdata/nachlass.json, weil die Oberfläche denselben Nachlass vor dem
 // Bestellen zeigt (bestellungen/nachlass.js) und dieselbe Tabelle prüft: Eine Regel in zwei
-// Sprachen bleibt nur so gleich. Gerundet wird je Exemplar, dann mal die Menge.
+// Sprachen bleibt nur so gleich. Der Einkaufspreis rundet je Exemplar, der Betrag der Zeile einmal
+// für die ganze Zeile; wo beides auseinandergeht (9,95 € × 30 bei 12 %: 262,68 €, je Exemplar
+// 262,80 €), steht ein Fall in der Tabelle.
 func TestCent_NachNachlass(t *testing.T) {
 	roh, err := os.ReadFile(filepath.Join("testdata", "nachlass.json"))
 	if err != nil {
@@ -54,16 +56,17 @@ func TestCent_NachNachlass(t *testing.T) {
 		Satz  int `json:"satz"`
 		Menge int `json:"menge"`
 		Netto int `json:"netto"`
-		Summe int `json:"summe"`
+		Zeile int `json:"zeile"`
 	}
 	if err := json.Unmarshal(roh, &faelle); err != nil || len(faelle) == 0 {
 		t.Fatalf("Fälle unlesbar oder leer: %v", err)
 	}
 	for _, f := range faelle {
 		netto := Cent(f.Cent).NachNachlass(f.Satz)
-		if netto != Cent(f.Netto) || netto.Mal(f.Menge) != Cent(f.Summe) {
+		zeile := Cent(f.Cent).ZeileNachNachlass(f.Menge, f.Satz)
+		if netto != Cent(f.Netto) || zeile != Cent(f.Zeile) {
 			t.Errorf("Cent(%d) nach %d %%: %d je Exemplar, %d für %d, erwartet %d und %d",
-				f.Cent, f.Satz, netto, netto.Mal(f.Menge), f.Menge, f.Netto, f.Summe)
+				f.Cent, f.Satz, netto, zeile, f.Menge, f.Netto, f.Zeile)
 		}
 	}
 }

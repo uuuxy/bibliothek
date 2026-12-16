@@ -1,13 +1,15 @@
 [
-	{ "preis": 2495, "satz": 12, "menge": 1, "netto": 2196, "summe": 2196 },
-	{ "preis": 2495, "satz": 12, "menge": 3, "netto": 2196, "summe": 6588 },
-	{ "preis": 1400, "satz": 10, "menge": 2, "netto": 1260, "summe": 2520 },
-	{ "preis": 2495, "satz": 0, "menge": 1, "netto": 2495, "summe": 2495 },
-	{ "preis": 2495, "satz": 100, "menge": 1, "netto": 0, "summe": 0 },
-	{ "preis": 3, "satz": 50, "menge": 1, "netto": 2, "summe": 2 },
-	{ "preis": 25, "satz": 10, "menge": 4, "netto": 23, "summe": 92 },
-	{ "preis": 0, "satz": 12, "menge": 5, "netto": 0, "summe": 0 },
-	{ "preis": 999, "satz": 12, "menge": 2, "netto": 879, "summe": 1758 },
-	{ "preis": 1234, "satz": 33, "menge": 1, "netto": 827, "summe": 827 },
-	{ "preis": 9999999, "satz": 12, "menge": 1, "netto": 8799999, "summe": 8799999 }
+	{ "preis": 2495, "satz": 12, "menge": 1, "netto": 2196, "zeile": 2196 },
+	{ "preis": 2495, "satz": 12, "menge": 3, "netto": 2196, "zeile": 6587 },
+	{ "preis": 1400, "satz": 10, "menge": 2, "netto": 1260, "zeile": 2520 },
+	{ "preis": 2495, "satz": 0, "menge": 1, "netto": 2495, "zeile": 2495 },
+	{ "preis": 2495, "satz": 100, "menge": 1, "netto": 0, "zeile": 0 },
+	{ "preis": 3, "satz": 50, "menge": 1, "netto": 2, "zeile": 2 },
+	{ "preis": 25, "satz": 10, "menge": 4, "netto": 23, "zeile": 90 },
+	{ "preis": 0, "satz": 12, "menge": 5, "netto": 0, "zeile": 0 },
+	{ "preis": 999, "satz": 12, "menge": 2, "netto": 879, "zeile": 1758 },
+	{ "preis": 1234, "satz": 33, "menge": 1, "netto": 827, "zeile": 827 },
+	{ "preis": 9999999, "satz": 12, "menge": 1, "netto": 8799999, "zeile": 8799999 },
+	{ "preis": 995, "satz": 12, "menge": 30, "netto": 876, "zeile": 26268 },
+	{ "preis": 1699, "satz": 42, "menge": 8, "netto": 985, "zeile": 7883 }
 ]
