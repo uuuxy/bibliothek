@@ -140,22 +140,22 @@ func TestBestellbericht_JederBlockStehtMitBeschriftungUndSumme(t *testing.T) {
 		want       []string
 	}{
 		{true, []string{
-			"Bestellungen: 3", "Exemplare: 55", "Gesamtbetrag: 245,50 €", "Bestellungen im Detail",
-			"Block-Zwei", "03.09.2026  ·  Haendler-C  ·  Kd.-Nr. K-1", "Summe: 5 Exemplare", "45,50 €",
-			"Summe Block-Zwei: 1 Bestellung, 5 Exemplare", "45,50 €",
-			"Block-Eins", "03.09.2026  ·  Haendler-A  ·  Kd.-Nr. K-1", "Summe: 30 Exemplare", "120,00 €",
-			"03.09.2026  ·  Haendler-B  ·  Kd.-Nr. K-1", "Summe: 20 Exemplare", "80,00 €",
-			"Summe Block-Eins: 2 Bestellungen, 50 Exemplare", "200,00 €",
+			"Bestellungen", "3", "Exemplare", "55", "Gesamtbetrag", "245,50 €", "Bestellungen im Detail",
+			"Block-Zwei", "Haendler-C", "Kd.-Nr. K-1", "bestellt am 03.09.2026", "Summe: 5 Exemplare", "45,50 €",
+			"Summe Block-Zwei", "1 Bestellung, 5 Exemplare", "45,50 €",
+			"Block-Eins", "Haendler-A", "Kd.-Nr. K-1", "bestellt am 03.09.2026", "Summe: 30 Exemplare", "120,00 €",
+			"Haendler-B", "Kd.-Nr. K-1", "bestellt am 03.09.2026", "Summe: 20 Exemplare", "80,00 €",
+			"Summe Block-Eins", "2 Bestellungen, 50 Exemplare", "200,00 €",
 			"Gesamtbetrag 01.09.2026–30.09.2026", "245,50 €",
 		}},
 		{false, []string{
-			"Bestellungen: 3", "Exemplare: 55", "Bestellungen im Detail",
-			"Block-Zwei", "03.09.2026  ·  Haendler-C  ·  Kd.-Nr. K-1", "Summe: 5 Exemplare",
-			"Summe Block-Zwei: 1 Bestellung, 5 Exemplare",
-			"Block-Eins", "03.09.2026  ·  Haendler-A  ·  Kd.-Nr. K-1", "Summe: 30 Exemplare",
-			"03.09.2026  ·  Haendler-B  ·  Kd.-Nr. K-1", "Summe: 20 Exemplare",
-			"Summe Block-Eins: 2 Bestellungen, 50 Exemplare",
-			"Gesamt 01.09.2026–30.09.2026", "55",
+			"Bestellungen", "3", "Exemplare", "55", "Bestellungen im Detail",
+			"Block-Zwei", "Haendler-C", "Kd.-Nr. K-1", "bestellt am 03.09.2026", "Summe: 5 Exemplare",
+			"Summe Block-Zwei", "1 Bestellung, 5 Exemplare",
+			"Block-Eins", "Haendler-A", "Kd.-Nr. K-1", "bestellt am 03.09.2026", "Summe: 30 Exemplare",
+			"Haendler-B", "Kd.-Nr. K-1", "bestellt am 03.09.2026", "Summe: 20 Exemplare",
+			"Summe Block-Eins", "2 Bestellungen, 50 Exemplare",
+			"Gesamt 01.09.2026–30.09.2026", "55 Exemplare",
 		}},
 	} {
 		roh, err := ErzeugeBestellbericht(Bestellbericht{
@@ -198,7 +198,8 @@ func TestBestellbericht_JederBlockStehtMitBeschriftungUndSumme(t *testing.T) {
 		if f.mitPreisen {
 			zeile = append(zeile, "9,10 €", "–", "45,50 €")
 		}
-		zeile = append(zeile, f.want[slices.Index(f.want, "03.09.2026  ·  Haendler-C  ·  Kd.-Nr. K-1")+1])
+		// Unter der letzten Zeile folgt die Summe der Bestellung.
+		zeile = append(zeile, "Summe: 5 Exemplare")
 		i := slices.Index(texte, zeile[0])
 		if i < 0 || i+len(zeile) > len(texte) || !slices.Equal(texte[i:i+len(zeile)], zeile) {
 			t.Errorf("mit Preisen %v: die Zeile der Position steht nicht als %q da: %q", f.mitPreisen, zeile, texte)
@@ -328,6 +329,8 @@ func TestBestellbericht_UebersichtenOhnePreiseNennenExemplare(t *testing.T) {
 		"Übersicht nach Monat", "Monat", "Bestellungen", "Exemplare",
 		"März", "2", "12", "Mai", "1", "3", "Gesamt", "3", "15",
 		"Bestellungen nach Lieferant", "Lieferant", "Bestellungen", "Exemplare", "Haendler-A", "3", "15",
+		// Die Übersichten stehen allein auf der ersten Seite; die Fußzeile schließt sie ab.
+		"Jahresbericht · 01.01.2026–31.12.2026", "Seite 1 von 2",
 		"Bestellungen im Detail",
 	}
 	anfang := slices.Index(texte, will[0])
@@ -383,7 +386,7 @@ func TestBestellbericht_TitelBleibtInSeinerSpalte(t *testing.T) {
 		if err != nil {
 			t.Fatalf("mit Preisen %v: %v", mitPreisen, err)
 		}
-		platz := spaltenFuerBericht(mitPreisen).Titel - 2
+		platz := spaltenFuerBericht(mitPreisen).Titel - 2*berichtZellRand
 		texte := pdftest.TexteInReihenfolge(t, roh)
 		gefunden := 0
 		for stelle, text := range texte {
@@ -391,10 +394,10 @@ func TestBestellbericht_TitelBleibtInSeinerSpalte(t *testing.T) {
 			switch text {
 			case "ISBN-PROBE-1":
 				gefunden++
-				pdftest.InSpalte(t, texte[stelle-1], lang, 8, platz)
+				pdftest.InSpalte(t, texte[stelle-1], lang, tabellenSchrift, platz)
 			case "ISBN-PROBE-2":
 				gefunden++
-				pdftest.InSpalte(t, texte[stelle-1], gross, 8, platz)
+				pdftest.InSpalte(t, texte[stelle-1], gross, tabellenSchrift, platz)
 			case "ISBN-PROBE-3":
 				gefunden++
 				if texte[stelle-1] != "Atlas" {
@@ -425,7 +428,7 @@ func TestBestellbericht_BestelldatumStehtAmKalendertagDerSchule(t *testing.T) {
 		t.Fatalf("Bericht drucken: %v", err)
 	}
 	texte := pdftest.TexteInReihenfolge(t, roh)
-	if !slices.Contains(texte, "01.09.2026  ·  Haendler-A  ·  Kd.-Nr. K-1") {
+	if !slices.Contains(texte, "bestellt am 01.09.2026") {
 		t.Errorf("die Kopfzeile der Bestellung nennt nicht den 01.09.2026: %q", texte)
 	}
 	if !slices.Contains(texte, "September") || slices.Contains(texte, "August") {
@@ -449,7 +452,7 @@ func TestBestellbericht_KopfOhneKundennummer(t *testing.T) {
 		t.Fatalf("Bericht drucken: %v", err)
 	}
 	texte := pdftest.TexteInReihenfolge(t, roh)
-	if !slices.Contains(texte, "03.09.2026  ·  Haendler-A") {
+	if i := slices.Index(texte, "bestellt am 03.09.2026"); i < 1 || texte[i-1] != "Haendler-A" {
 		t.Errorf("die Kopfzeile endet nicht beim Lieferanten: %q", texte)
 	}
 	for _, text := range texte {
@@ -481,7 +484,7 @@ func TestBestellbericht_ZeilenGehenInDerSummeAuf(t *testing.T) {
 	}
 	texte := pdftest.TexteInReihenfolge(t, roh)
 	for _, zeile := range [][]string{
-		{"Einzelpr.", "Nachlass", "Gesamt"},
+		{"Einzelpreis", "Nachlass", "Betrag"},
 		{"Titel-A", "978-A", "30", "9,95 €", "12 %", "262,68 €"},
 		{"Titel-B", "978-B", "1", "10,29 €", "12 %", "9,06 €"},
 		{"Summe: 31 Exemplare", "271,74 €"},

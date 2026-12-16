@@ -78,13 +78,11 @@ func mahnbriefAnschrift(e MahnbriefEmpfaenger) []string {
 
 // zeichneMahnbriefKoepfe setzt die Köpfe der Tabelle und stellt die Schrift der Zeilen ein.
 func zeichneMahnbriefKoepfe(pdf *gofpdf.Fpdf, tr func(string) string) {
-	pdf.SetFont(pdfzeichen.Schrift, "B", 10)
-	pdf.SetX(20)
-	pdf.SetFillColor(240, 240, 240)
-	pdf.CellFormat(mahnbriefSpalteTitel, mahnbriefKopfHoehe, tr("Titel"), "1", 0, "L", true, 0, "")
-	pdf.CellFormat(35, mahnbriefKopfHoehe, tr("Barcode"), "1", 0, "C", true, 0, "")
-	pdf.CellFormat(30, mahnbriefKopfHoehe, tr("Ausgeliehen"), "1", 0, "L", true, 0, "")
-	pdf.CellFormat(30, mahnbriefKopfHoehe, tr("Tage überfällig"), "1", 1, "R", true, 0, "")
+	pdf.SetX(mahnbriefRand)
+	zeichneTabellenKopf(pdf, tr, []tabellenSpalte{
+		{Breite: mahnbriefSpalteTitel, Kopf: "Titel"}, {Breite: 35, Kopf: "Barcode"},
+		{Breite: 30, Kopf: "Ausgeliehen"}, {Breite: 30, Kopf: "Tage überfällig", Rechts: true},
+	})
 	pdf.SetFont(pdfzeichen.Schrift, "", 10)
 }
 
@@ -108,10 +106,10 @@ func zeichneMahnbriefBuecher(pdf *gofpdf.Fpdf, tr func(string) string, buecher [
 		}
 		obenY := pdf.GetY()
 		pdf.SetX(20)
-		pdf.CellFormat(mahnbriefSpalteTitel, zeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, b.Titel, mahnbriefSpalteTitel)), "1", 0, "L", false, 0, "")
+		pdf.CellFormat(mahnbriefSpalteTitel, zeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, b.Titel, mahnbriefSpalteTitel)), "", 0, "L", false, 0, "")
 
 		strichX := pdf.GetX()
-		pdf.CellFormat(35, zeilenHoehe, "", "1", 0, "", false, 0, "")
+		pdf.CellFormat(35, zeilenHoehe, "", "", 0, "", false, 0, "")
 		if b.Barcode != "" {
 			if png, err := strichcode.PNGFuerBlatt(b.Barcode, 300, 80); err == nil {
 				bildName := "bc_eltern_" + b.Barcode
@@ -126,8 +124,9 @@ func zeichneMahnbriefBuecher(pdf *gofpdf.Fpdf, tr func(string) string, buecher [
 		}
 
 		pdf.SetXY(strichX+35, obenY)
-		pdf.CellFormat(30, zeilenHoehe, b.AusgeliehenAm.In(schulzeit.Zone()).Format(datumsformat), "1", 0, "L", false, 0, "")
-		pdf.CellFormat(30, zeilenHoehe, fmt.Sprintf("%d", b.TageUeberfaellig), "1", 1, "R", false, 0, "")
+		pdf.CellFormat(30, zeilenHoehe, b.AusgeliehenAm.In(schulzeit.Zone()).Format(datumsformat), "", 0, "L", false, 0, "")
+		pdf.CellFormat(30, zeilenHoehe, fmt.Sprintf("%d", b.TageUeberfaellig), "", 1, "R", false, 0, "")
+		zeichneTrennlinie(pdf, farbeOutlineVariant, 0.15, pdf.GetY())
 	}
 }
 
@@ -202,7 +201,8 @@ func zeichneMahnbrief(pdf *gofpdf.Fpdf, tr func(string) string, e MahnbriefEmpfa
 // Seite passt, läuft auf Folgeseiten weiter.
 func ErzeugeMahnbriefe(briefe []MahnbriefEmpfaenger, v MahnbriefVorlage) ([]byte, error) {
 	dokument := pdfzeichen.NewDokument()
-	dokument.SetTopMargin(mahnbriefRand)
+	// Die Ränder gelten für die Tabelle; Anschrift und Text setzt der Brief an feste Stellen.
+	dokument.SetMargins(mahnbriefRand, mahnbriefRand, mahnbriefRand)
 	dokument.SetAutoPageBreak(true, mahnbriefRand)
 	tr := pdfzeichen.Ersetze
 

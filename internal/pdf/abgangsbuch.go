@@ -20,10 +20,10 @@ import (
 // Eine Zeile fasst die Exemplare eines Titels zusammen, die am selben Tag aus demselben Grund
 // gingen, mit Anzahl und allen Barcodes (internal/bestandsbuch).
 const (
-	abgangSpalteDatum    = 22.0
-	abgangSpalteTitel    = 56.0
+	abgangSpalteDatum    = 20.0
+	abgangSpalteTitel    = 50.0
 	abgangSpalteSignatur = 20.0
-	abgangSpalteGrund    = 28.0
+	abgangSpalteGrund    = 26.0
 	abgangSpalteAnzahl   = 14.0
 	abgangSpalteBarcodes = 40.0
 	abgangZeilenHoehe    = 6.0
@@ -70,7 +70,8 @@ func ErzeugeAbgangsbuch(buch Abgangsbuch, schule SchuleInfo) ([]byte, error) {
 	p.SetMargins(20, 20, 20)
 	p.SetAutoPageBreak(true, 20)
 	tr := pdfzeichen.Ersetze
-	bestandsbuchSeitenzahlen(p, tr)
+	p.SetCellMargin(berichtZellRand)
+	bestandsbuchSeitenzahlen(p, tr, "Abgangsbuch", buch.Von, buch.Bis)
 	p.AddPage()
 
 	bestandsbuchKopf(p, tr, "Abgangsbuch", buch.Von, buch.Bis, schule)
@@ -80,10 +81,10 @@ func ErzeugeAbgangsbuch(buch Abgangsbuch, schule SchuleInfo) ([]byte, error) {
 		gezeigt += abgangsbuchAbschnitt(p, tr, abschnitt)
 	}
 	if gezeigt == 0 {
-		p.SetFont(pdfzeichen.Schrift, "I", 10)
-		p.SetTextColor(120, 120, 120)
+		p.SetFont(pdfzeichen.Schrift, "", 10)
+		setzeTinte(p, farbeOnSurfaceVariant)
 		p.Cell(0, 8, tr("In diesem Zeitraum ist kein Exemplar aus dem Bestand gegangen."))
-		p.SetTextColor(0, 0, 0)
+		setzeTinte(p, farbeOnSurface)
 		p.Ln(10)
 	}
 
@@ -107,14 +108,7 @@ func abgangsbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, abschnitt Abga
 		return 0
 	}
 
-	if p.GetY() > abgangUmbruchAbY-20 {
-		p.AddPage()
-	}
-	p.SetFont(pdfzeichen.Schrift, "B", 10)
-	p.SetFillColor(235, 240, 250)
-	p.CellFormat(180, 7, tr(" "+abschnitt.Titel), "1", 1, "L", true, 0, "")
-	p.SetFillColor(255, 255, 255)
-	p.Ln(2)
+	zeichneAbschnittKopf(p, tr, abschnitt.Titel)
 
 	koepfe := func() { abgangsbuchSpaltenkoepfe(p, tr) }
 	koepfe()
@@ -122,34 +116,31 @@ func abgangsbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, abschnitt Abga
 		// Ein überlanger Titel schöbe die Spalten der Zeile nach rechts. Gekürzt wird mit
 		// Auslassungszeichen: Auf einem Nachweis, den jemand unterschreibt, muss ein gekürzter
 		// Titel als gekürzt erkennbar sein. Die Barcodes laufen um, keiner fehlt.
-		p.SetFont(pdfzeichen.Schrift, "", 9)
+		p.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 		zeichneBuchzeile(p, tr, []buchzelle{
 			{breite: abgangSpalteDatum, text: z.Datum.Format(datumsformat)},
 			{breite: abgangSpalteTitel, text: pdfzeichen.KuerzeAufZelle(p, tr, z.Titel, abgangSpalteTitel)},
 			{breite: abgangSpalteSignatur, text: pdfzeichen.KuerzeAufZelle(p, tr, z.Signatur, abgangSpalteSignatur)},
 			{breite: abgangSpalteGrund, text: z.GrundText},
-			{breite: abgangSpalteAnzahl, text: fmt.Sprint(z.Anzahl)},
+			{breite: abgangSpalteAnzahl, text: fmt.Sprint(z.Anzahl), rechts: true},
 			{breite: abgangSpalteBarcodes, text: z.Barcodes, umbrechen: true},
 		}, koepfe)
 	}
 
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(225, 232, 245)
-	p.CellFormat(180, 7, tr(fmt.Sprintf("Summe %s: %s  ",
-		abschnitt.Titel, exemplarText(abschnitt.Exemplare))), "1", 1, "R", true, 0, "")
-	p.SetFillColor(255, 255, 255)
-	p.Ln(6)
+	p.Ln(2)
+	zeichneSummenband(p, tr, "Summe "+abschnitt.Titel, "", exemplarText(abschnitt.Exemplare))
 	return len(zeilen)
 }
 
 func abgangsbuchSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string) {
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.CellFormat(abgangSpalteDatum, abgangZeilenHoehe, tr("Abgang"), "LTB", 0, "L", false, 0, "")
-	p.CellFormat(abgangSpalteTitel, abgangZeilenHoehe, tr("Titel"), "TB", 0, "L", false, 0, "")
-	p.CellFormat(abgangSpalteSignatur, abgangZeilenHoehe, tr("Signatur"), "TB", 0, "L", false, 0, "")
-	p.CellFormat(abgangSpalteGrund, abgangZeilenHoehe, tr("Grund"), "TB", 0, "L", false, 0, "")
-	p.CellFormat(abgangSpalteAnzahl, abgangZeilenHoehe, tr("Anzahl"), "TB", 0, "L", false, 0, "")
-	p.CellFormat(abgangSpalteBarcodes, abgangZeilenHoehe, tr("Barcodes"), "TBR", 1, "L", false, 0, "")
+	zeichneTabellenKopf(p, tr, []tabellenSpalte{
+		{Breite: abgangSpalteDatum, Kopf: "Abgang"},
+		{Breite: abgangSpalteTitel, Kopf: "Titel"},
+		{Breite: abgangSpalteSignatur, Kopf: "Signatur"},
+		{Breite: abgangSpalteGrund, Kopf: "Grund"},
+		{Breite: abgangSpalteAnzahl, Kopf: "Anzahl", Rechts: true},
+		{Breite: abgangSpalteBarcodes, Kopf: "Barcodes"},
+	})
 }
 
 // abgangsbuchFuss nennt die Gesamtzahl und darunter, was nicht in der Liste steht.
@@ -159,28 +150,12 @@ func abgangsbuchSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string) {
 // gar keiner Abfrage mehr. Ein Nachweis, der das verschweigt, behauptet eine Vollständigkeit, die
 // er nicht hat, und erfundene Zeilen wären schlimmer.
 func abgangsbuchFuss(p *gofpdf.Fpdf, tr func(string) string, buch Abgangsbuch) {
-	if p.GetY() > abgangUmbruchAbY {
-		p.AddPage()
-	}
-	p.SetFont(pdfzeichen.Schrift, "B", 11)
-	p.SetFillColor(220, 230, 255)
-	p.CellFormat(180, 9, tr(fmt.Sprintf("Abgänge im Zeitraum: %s  ", exemplarText(buch.Gesamt))), "1", 1, "R", true, 0, "")
-	p.SetFillColor(255, 255, 255)
-
+	zeichneGesamtband(p, tr, "Abgänge im Zeitraum", exemplarText(buch.Gesamt))
 	if buch.OhneZeitpunkt > 0 {
-		p.Ln(4)
-		p.SetFont(pdfzeichen.Schrift, "I", 9)
-		p.SetTextColor(90, 90, 90)
-		p.MultiCell(180, 5, tr(hinweisOhneZeitpunkt(buch.OhneZeitpunkt)), "", "L", false)
-		p.SetTextColor(0, 0, 0)
+		zeichneHinweis(p, tr, hinweisOhneZeitpunkt(buch.OhneZeitpunkt))
 	}
-
 	if buch.AusKatalogGeloescht > 0 {
-		p.Ln(4)
-		p.SetFont(pdfzeichen.Schrift, "I", 9)
-		p.SetTextColor(90, 90, 90)
-		p.MultiCell(180, 5, tr(hinweisAusKatalogGeloescht(buch.AusKatalogGeloescht)), "", "L", false)
-		p.SetTextColor(0, 0, 0)
+		zeichneHinweis(p, tr, hinweisAusKatalogGeloescht(buch.AusKatalogGeloescht))
 	}
 }
 

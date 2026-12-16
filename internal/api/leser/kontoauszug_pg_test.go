@@ -43,7 +43,7 @@ func TestKontoauszugPDF_TraegtSchuleUndUeberfaelliges(t *testing.T) {
 	texte := pdftest.Texte(t, rec.Body.Bytes())
 	for _, soll := range []string{
 		"Testschule",
-		"Testschule · Schulweg 1 · 12345 Musterstadt",
+		"Schulweg 1 · 12345 Musterstadt",
 		"Ein Buch ist überfällig. Bitte gib es so bald wie möglich zurück.",
 	} {
 		if !slices.Contains(texte, soll) {

@@ -19,11 +19,11 @@ import (
 // Lieferanten kamen; jeder Barcode steht darin, denn genau die braucht die Bestandskartei.
 
 const (
-	zugangSpalteDatum     = 22.0
-	zugangSpalteTitel     = 66.0
+	zugangSpalteDatum     = 20.0
+	zugangSpalteTitel     = 58.0
 	zugangSpalteAnzahl    = 14.0
-	zugangSpalteBarcodes  = 40.0
-	zugangSpalteLieferant = 38.0
+	zugangSpalteBarcodes  = 36.0
+	zugangSpalteLieferant = 42.0
 )
 
 // ZugangsZeile ist eine Zeile des Blatts: die Exemplare eines Titels von einem Tag.
@@ -63,7 +63,8 @@ func ErzeugeZugangsbuch(buch Zugangsbuch, schule SchuleInfo) ([]byte, error) {
 	p.SetMargins(20, 20, 20)
 	p.SetAutoPageBreak(true, 20)
 	tr := pdfzeichen.Ersetze
-	bestandsbuchSeitenzahlen(p, tr)
+	p.SetCellMargin(berichtZellRand)
+	bestandsbuchSeitenzahlen(p, tr, "Zugangsbuch", buch.Von, buch.Bis)
 	p.AddPage()
 
 	bestandsbuchKopf(p, tr, "Zugangsbuch", buch.Von, buch.Bis, schule)
@@ -73,10 +74,10 @@ func ErzeugeZugangsbuch(buch Zugangsbuch, schule SchuleInfo) ([]byte, error) {
 		gezeigt += zugangsbuchAbschnitt(p, tr, abschnitt)
 	}
 	if gezeigt == 0 {
-		p.SetFont(pdfzeichen.Schrift, "I", 10)
-		p.SetTextColor(120, 120, 120)
+		p.SetFont(pdfzeichen.Schrift, "", 10)
+		setzeTinte(p, farbeOnSurfaceVariant)
 		p.Cell(0, 8, tr("In diesem Zeitraum ist kein Exemplar in den Bestand gekommen."))
-		p.SetTextColor(0, 0, 0)
+		setzeTinte(p, farbeOnSurface)
 		p.Ln(10)
 	}
 
@@ -94,43 +95,34 @@ func zugangsbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, abschnitt Zuga
 	if len(zeilen) == 0 {
 		return 0
 	}
-	if p.GetY() > abgangUmbruchAbY-20 {
-		p.AddPage()
-	}
-	p.SetFont(pdfzeichen.Schrift, "B", 10)
-	p.SetFillColor(235, 240, 250)
-	p.CellFormat(180, 7, tr(" "+abschnitt.Titel), "1", 1, "L", true, 0, "")
-	p.SetFillColor(255, 255, 255)
-	p.Ln(2)
+	zeichneAbschnittKopf(p, tr, abschnitt.Titel)
 
 	koepfe := func() { zugangsbuchSpaltenkoepfe(p, tr) }
 	koepfe()
 	for _, z := range zeilen {
-		p.SetFont(pdfzeichen.Schrift, "", 9)
+		p.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 		zeichneBuchzeile(p, tr, []buchzelle{
 			{breite: zugangSpalteDatum, text: z.Datum.Format(datumsformat)},
 			{breite: zugangSpalteTitel, text: pdfzeichen.KuerzeAufZelle(p, tr, z.Titel, zugangSpalteTitel)},
-			{breite: zugangSpalteAnzahl, text: fmt.Sprint(z.Anzahl)},
+			{breite: zugangSpalteAnzahl, text: fmt.Sprint(z.Anzahl), rechts: true},
 			{breite: zugangSpalteBarcodes, text: z.Barcodes, umbrechen: true},
 			{breite: zugangSpalteLieferant, text: pdfzeichen.KuerzeAufZelle(p, tr, z.Lieferant, zugangSpalteLieferant)},
 		}, koepfe)
 	}
 
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(225, 232, 245)
-	p.CellFormat(180, 7, tr(fmt.Sprintf("Summe %s: %s  ", abschnitt.Titel, exemplarText(abschnitt.Exemplare))), "1", 1, "R", true, 0, "")
-	p.SetFillColor(255, 255, 255)
-	p.Ln(6)
+	p.Ln(2)
+	zeichneSummenband(p, tr, "Summe "+abschnitt.Titel, "", exemplarText(abschnitt.Exemplare))
 	return len(zeilen)
 }
 
 func zugangsbuchSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string) {
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.CellFormat(zugangSpalteDatum, abgangZeilenHoehe, tr("Zugang"), "LTB", 0, "L", false, 0, "")
-	p.CellFormat(zugangSpalteTitel, abgangZeilenHoehe, tr("Titel"), "TB", 0, "L", false, 0, "")
-	p.CellFormat(zugangSpalteAnzahl, abgangZeilenHoehe, tr("Anzahl"), "TB", 0, "L", false, 0, "")
-	p.CellFormat(zugangSpalteBarcodes, abgangZeilenHoehe, tr("Barcodes"), "TB", 0, "L", false, 0, "")
-	p.CellFormat(zugangSpalteLieferant, abgangZeilenHoehe, tr("Lieferant"), "TBR", 1, "L", false, 0, "")
+	zeichneTabellenKopf(p, tr, []tabellenSpalte{
+		{Breite: zugangSpalteDatum, Kopf: "Zugang"},
+		{Breite: zugangSpalteTitel, Kopf: "Titel"},
+		{Breite: zugangSpalteAnzahl, Kopf: "Anzahl", Rechts: true},
+		{Breite: zugangSpalteBarcodes, Kopf: "Barcodes"},
+		{Breite: zugangSpalteLieferant, Kopf: "Lieferant"},
+	})
 }
 
 // zugangsbuchFuss nennt die Gesamtzahl und erklärt den Abschnitt „ohne Zuordnung", wenn es
@@ -141,23 +133,12 @@ func zugangsbuchSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string) {
 // entstanden ist; bei einer Korrektur des Bestands ist das nicht zwingend der Tag, an dem das
 // Buch in die Schule kam.
 func zugangsbuchFuss(p *gofpdf.Fpdf, tr func(string) string, gesamt int, ohneBestellung bool) {
-	if p.GetY() > abgangUmbruchAbY {
-		p.AddPage()
-	}
-	p.SetFont(pdfzeichen.Schrift, "B", 11)
-	p.SetFillColor(220, 230, 255)
-	p.CellFormat(180, 9, tr(fmt.Sprintf("Zugänge im Zeitraum: %s  ", exemplarText(gesamt))), "1", 1, "R", true, 0, "")
-	p.SetFillColor(255, 255, 255)
-
+	zeichneGesamtband(p, tr, "Zugänge im Zeitraum", exemplarText(gesamt))
 	if ohneBestellung {
-		p.Ln(4)
-		p.SetFont(pdfzeichen.Schrift, "I", 9)
-		p.SetTextColor(90, 90, 90)
-		p.MultiCell(180, 5, tr("Hinweis: Zu den Exemplaren im Abschnitt „ohne Zuordnung“ ist keine Bestellung "+
+		zeichneHinweis(p, tr, "Hinweis: Zu den Exemplaren im Abschnitt „ohne Zuordnung“ ist keine Bestellung "+
 			"hinterlegt, weil sie aus dem Altbestand, einer Handanlage oder einer Bestandskorrektur stammen. "+
 			"Aus welchen Mitteln sie bezahlt "+
 			"wurden, ist deshalb nicht belegt, und ihr Zugangsdatum ist der Tag, an dem sie im Programm "+
-			"angelegt wurden."), "", "L", false)
-		p.SetTextColor(0, 0, 0)
+			"angelegt wurden.")
 	}
 }

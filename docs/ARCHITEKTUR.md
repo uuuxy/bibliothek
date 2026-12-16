@@ -1618,6 +1618,16 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Zeichen, denn gofpdf druckt Überlanges über die Nachbarzelle; Buch- und Lernmittel-Etikett kürzen
   zusätzlich auf ihre Obergrenze in Zeichen (`kuerzeAufEtikett`).
 - Der LMF-Plan wählt den größten Schriftgrad, mit dem alles auf ein Blatt geht (`internal/pdf/lmfplan_satz.go`).
+- Bestellbericht, Bestellliste, Zugangs- und Abgangsbuch, Schulbuchliste und Mahnliste tragen ein
+  Aussehen aus `internal/pdf/blatt_stil.go`, die Tabellen in Mahnbrief und Bestellanschreiben
+  ebenso: die Farbrollen aus `frontend/src/styles/rollen.css` in derselben Schreibweise, Tabellen
+  ohne Gitter mit einer feinen Linie je Zeile (Material 3, Divider: „Dividers are one way to
+  visually group components and create hierarchy“), Zahlen rechtsbündig (Material Design, Data
+  tables: „Align numbers to the right for improved scannability“), 4 mm zwischen zwei Spalten.
+  Farbe trägt nichts allein, denn die Schule druckt schwarz-weiß: Rot steht nur zusammen mit Fett.
+  Der Kopf eines Berichts nennt den Namen der Schule einmal, darunter nur die Anschrift
+  (`SchuleInfo.Anschriftzeile`); die Absenderzeile mit Namen gehört über das Fensterfeld eines
+  Briefs.
 - **Ausweise:** Der Designer zeichnet am Bildschirm `designer/CanvasElement.svelte` und fürs Papier
   `designer/Kartenseite.svelte`, die eine Quelle aller Druckwege. Eine neue Elementart entsteht an
   drei Stellen (`Kartenseite`, `CanvasElement`, `Eigenschaften`), der Server speichert das Layout als

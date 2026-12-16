@@ -192,6 +192,30 @@ func TestAbsenderzeile(t *testing.T) {
 	}
 }
 
+// Der Kopf eines Blatts nennt den Namen einmal; die Zeile darunter trägt nur die Anschrift.
+func TestKopfnameUndAnschriftzeile(t *testing.T) {
+	faelle := []struct {
+		name            string
+		schule          SchuleInfo
+		kopf, anschrift string
+	}{
+		{"vollständig", testSchule(), "Erika-Muster-Schule", "Schulstraße 1 · 12347 Musterstadt"},
+		{"ohne Namen", SchuleInfo{Strasse: "S", PLZ: "1", Ort: "O"}, "Schulbibliothek", "S · 1 O"},
+		{"ohne Anschrift", SchuleInfo{Name: "Nur Name"}, "Nur Name", ""},
+		{"ohne Ort", SchuleInfo{Name: "N", Strasse: "S"}, "N", ""},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			if got := f.schule.Kopfname(); got != f.kopf {
+				t.Errorf("Kopfname() = %q, erwartet %q", got, f.kopf)
+			}
+			if got := f.schule.Anschriftzeile(); got != f.anschrift {
+				t.Errorf("Anschriftzeile() = %q, erwartet %q", got, f.anschrift)
+			}
+		})
+	}
+}
+
 func TestOrtDatum(t *testing.T) {
 	if got := testSchule().ortDatum("01.02.2026"); got != "Musterstadt, den 01.02.2026" {
 		t.Errorf("ortDatum() = %q", got)

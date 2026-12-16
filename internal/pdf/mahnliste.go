@@ -53,16 +53,16 @@ func zeichneMahnMedienZeile(pdf *gofpdf.Fpdf, tr func(string) string, med Mahnli
 
 	// Den Rahmen der Cover-Zelle gibt es auch ohne Bild.
 	pdf.SetXY(18, obenY)
-	pdf.CellFormat(8, zeilenHoehe, "", "1", 0, "", false, 0, "")
+	pdf.CellFormat(8, zeilenHoehe, "", "", 0, "", false, 0, "")
 
 	titelZelle := pdfzeichen.KuerzeAufZelle(pdf, tr, med.Titel, mahnlisteSpalteTitel)
-	pdf.CellFormat(mahnlisteSpalteTitel, zeilenHoehe, tr(titelZelle), "1", 0, "L", false, 0, "")
+	pdf.CellFormat(mahnlisteSpalteTitel, zeilenHoehe, tr(titelZelle), "", 0, "L", false, 0, "")
 
 	autorZelle := pdfzeichen.KuerzeAufZelle(pdf, tr, med.Autor, mahnlisteSpalteAutor)
-	pdf.CellFormat(mahnlisteSpalteAutor, zeilenHoehe, tr(autorZelle), "1", 0, "L", false, 0, "")
+	pdf.CellFormat(mahnlisteSpalteAutor, zeilenHoehe, tr(autorZelle), "", 0, "L", false, 0, "")
 
 	strichX := pdf.GetX()
-	pdf.CellFormat(40, zeilenHoehe, "", "1", 0, "", false, 0, "")
+	pdf.CellFormat(40, zeilenHoehe, "", "", 0, "", false, 0, "")
 	if med.Barcode != "" {
 		if png, err := strichcode.PNGFuerBlatt(med.Barcode, 300, 80); err == nil {
 			bildName := "bc_" + med.Barcode
@@ -73,64 +73,60 @@ func zeichneMahnMedienZeile(pdf *gofpdf.Fpdf, tr func(string) string, med Mahnli
 		pdf.SetFont(pdfzeichen.SchriftFest, "", 7)
 		pdf.SetXY(strichX, obenY+11.5)
 		pdf.CellFormat(40, 4, tr(med.Barcode), "", 0, "C", false, 0, "")
-		pdf.SetFont(pdfzeichen.Schrift, "", 8)
+		pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 	}
 
 	// Die Nummer unter dem Strichcode hat die Position verschoben.
 	pdf.SetXY(144, obenY)
-	pdf.CellFormat(22, zeilenHoehe, tr(med.FaelligAm), "1", 0, "C", false, 0, "")
+	pdf.CellFormat(22, zeilenHoehe, tr(med.FaelligAm), "", 0, "L", false, 0, "")
 
 	// Rot und fett ab der Grenze, an der das Mahnwesen ein Kind unter „Eskaliert“ führt
 	// (berechneMahnstufe in frontend/src/lib/components/mahnwesen/mahnungen.js).
 	if med.TageUeberfaellig > 14 {
-		pdf.SetTextColor(200, 30, 30)
-		pdf.SetFont(pdfzeichen.Schrift, "B", 8)
+		setzeTinte(pdf, farbeFehler)
+		pdf.SetFont(pdfzeichen.Schrift, "B", tabellenSchrift)
 	}
-	pdf.CellFormat(26, zeilenHoehe, tr(anzahlText(med.TageUeberfaellig, "Tag", "Tage")), "1", 1, "C", false, 0, "")
-	pdf.SetTextColor(0, 0, 0)
-	pdf.SetFont(pdfzeichen.Schrift, "", 8)
+	pdf.CellFormat(26, zeilenHoehe, tr(anzahlText(med.TageUeberfaellig, "Tag", "Tage")), "", 1, "R", false, 0, "")
+	setzeTinte(pdf, farbeOnSurface)
+	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
+	zeichneTrennlinie(pdf, farbeOutlineVariant, 0.15, pdf.GetY())
 }
 
 // zeichneMahnSeite setzt die Seiten eines Schülers: Kopf, Name und Klasse, die Tabelle seiner
 // Bücher und die Fußzeile.
 func zeichneMahnSeite(pdf *gofpdf.Fpdf, tr func(string) string, sch MahnlisteSchueler) {
-	pdf.SetFont(pdfzeichen.Schrift, "B", 14)
-	pdf.Cell(0, 9, tr("Mahnung der Schulbibliothek"))
-	pdf.Ln(7)
+	zeichneBlattTitel(pdf, tr, "Mahnung der Schulbibliothek", fmt.Sprintf("Erstellt am: %s", schulzeit.Jetzt().Format(datumsformat)))
 
-	pdf.SetFont(pdfzeichen.Schrift, "", 9)
-	pdf.SetTextColor(120, 120, 120)
-	pdf.Cell(0, 5, tr(fmt.Sprintf("Erstellt am: %s", schulzeit.Jetzt().Format(datumsformat))))
-	pdf.SetTextColor(0, 0, 0)
-	pdf.Ln(10)
+	// Name und Klasse stehen in zwei Kacheln wie die Kennzahlen des Bestellberichts. Der Kopf
+	// bleibt so niedrig, dass zehn Bücher auf die erste Seite passen.
+	links, breite := satzspiegel(pdf)
+	y := pdf.GetY()
+	const abstand, hoehe = 4.0, 16.0
+	kachelName := (breite - abstand) * 2 / 3
+	for _, feld := range []struct {
+		beschriftung, wert string
+		x, breite          float64
+	}{{"Name", sch.Name, links, kachelName}, {"Klasse", sch.Klasse, links + kachelName + abstand, breite - kachelName - abstand}} {
+		setzeFuellung(pdf, farbeSurfaceContainerLow)
+		pdf.RoundedRect(feld.x, y, feld.breite, hoehe, 2.5, "1234", "F")
+		pdf.SetXY(feld.x+2, y+2.5)
+		pdf.SetFont(pdfzeichen.Schrift, "", 8.5)
+		setzeTinte(pdf, farbeOnSurfaceVariant)
+		pdf.CellFormat(feld.breite-4, 4.5, tr(feld.beschriftung), "", 0, "L", false, 0, "")
+		pdf.SetXY(feld.x+2, y+7.5)
+		pdf.SetFont(pdfzeichen.Schrift, "B", 12)
+		setzeTinte(pdf, farbeOnSurface)
+		pdf.CellFormat(feld.breite-4, 6.5, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, feld.wert, feld.breite-4)), "", 0, "L", false, 0, "")
+	}
+	pdf.SetXY(links, y+hoehe)
 
-	pdf.SetFont(pdfzeichen.Schrift, "B", 11)
-	pdf.SetFillColor(240, 245, 255)
-	pdf.SetDrawColor(180, 195, 230)
-	pdf.RoundedRect(18, pdf.GetY(), 174, 22, 3, "1234", "FD")
-	pdf.SetXY(24, pdf.GetY()+4)
-	pdf.Cell(60, 7, tr("Name:"))
-	pdf.SetFont(pdfzeichen.Schrift, "", 11)
-	pdf.Cell(0, 7, tr(sch.Name))
-	pdf.SetXY(24, pdf.GetY()+8)
-	pdf.SetFont(pdfzeichen.Schrift, "B", 11)
-	pdf.Cell(60, 7, tr("Klasse:"))
-	pdf.SetFont(pdfzeichen.Schrift, "", 11)
-	pdf.Cell(0, 7, tr(sch.Klasse))
-	pdf.SetXY(18, pdf.GetY()+12)
-
-	pdf.Ln(6)
-	pdf.SetFont(pdfzeichen.Schrift, "I", 9)
-	pdf.SetTextColor(160, 60, 60)
+	pdf.Ln(5)
+	pdf.SetFont(pdfzeichen.Schrift, "", 10)
 	pdf.Cell(0, 5, tr(aufforderungZurAbgabe(len(sch.Medien))))
-	pdf.SetTextColor(0, 0, 0)
-	pdf.Ln(8)
+	pdf.Ln(6)
 
 	zeichneMahnSpaltenkoepfe(pdf, tr)
 	for _, med := range sch.Medien {
-		// Eine Zeile setzt Cover, Strichcode und Nummer an feste Stellen; ein Umbruch mitten
-		// in ihr verteilte sie über drei Seiten. Passt sie mit der Fußzeile nicht mehr auf
-		// die Seite, beginnt sie auf der nächsten.
 		if pdf.GetY()+mahnlisteZeilenHoehe+mahnlisteFussHoehe > mahnlisteSeitenende {
 			pdf.AddPage()
 			zeichneMahnFortsetzung(pdf, tr, sch)
@@ -139,23 +135,19 @@ func zeichneMahnSeite(pdf *gofpdf.Fpdf, tr func(string) string, sch MahnlisteSch
 	}
 
 	pdf.Ln(10)
-	pdf.SetFont(pdfzeichen.Schrift, "I", 8)
-	pdf.SetTextColor(130, 130, 130)
+	pdf.SetFont(pdfzeichen.Schrift, "", 8.5)
+	setzeTinte(pdf, farbeOnSurfaceVariant)
 	pdf.Cell(0, 5, tr("Bei Fragen wende dich bitte an das Bibliotheksteam."))
-	pdf.SetTextColor(0, 0, 0)
+	setzeTinte(pdf, farbeOnSurface)
 }
 
 // zeichneMahnSpaltenkoepfe setzt die Köpfe der Tabelle und stellt die Schrift der Zeilen ein.
 func zeichneMahnSpaltenkoepfe(pdf *gofpdf.Fpdf, tr func(string) string) {
-	pdf.SetFont(pdfzeichen.Schrift, "B", 8)
-	pdf.SetFillColor(220, 225, 240)
-	pdf.CellFormat(8, 8, "", "1", 0, "C", true, 0, "")
-	pdf.CellFormat(mahnlisteSpalteTitel, 8, tr("Buchtitel"), "1", 0, "L", true, 0, "")
-	pdf.CellFormat(mahnlisteSpalteAutor, 8, tr("Autor"), "1", 0, "L", true, 0, "")
-	pdf.CellFormat(40, 8, tr("Barcode"), "1", 0, "C", true, 0, "")
-	pdf.CellFormat(22, 8, tr("Fällig"), "1", 0, "C", true, 0, "")
-	pdf.CellFormat(26, 8, tr("Tage überfällig"), "1", 1, "C", true, 0, "")
-	pdf.SetFont(pdfzeichen.Schrift, "", 8)
+	zeichneTabellenKopf(pdf, tr, []tabellenSpalte{
+		{Breite: 8}, {Breite: mahnlisteSpalteTitel, Kopf: "Buchtitel"}, {Breite: mahnlisteSpalteAutor, Kopf: "Autor"},
+		{Breite: 40, Kopf: "Barcode"}, {Breite: 22, Kopf: "Fällig"}, {Breite: 26, Kopf: "Tage überfällig", Rechts: true},
+	})
+	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 }
 
 // zeichneMahnFortsetzung beginnt eine Folgeseite: Die Seiten eines Schülers werden einzeln
@@ -177,6 +169,7 @@ func ErzeugeMahnliste(schueler []MahnlisteSchueler) ([]byte, error) {
 	pdf := pdfzeichen.NewDokument()
 	pdf.SetMargins(18, 18, 18)
 	pdf.SetAutoPageBreak(true, mahnlisteRandUnten)
+	pdf.SetCellMargin(berichtZellRand)
 	tr := pdfzeichen.Ersetze
 
 	for _, sch := range schueler {
@@ -187,7 +180,7 @@ func ErzeugeMahnliste(schueler []MahnlisteSchueler) ([]byte, error) {
 	if len(schueler) == 0 {
 		pdf.AddPage()
 		pdf.SetFont(pdfzeichen.Schrift, "", 12)
-		pdf.SetTextColor(130, 130, 130)
+		setzeTinte(pdf, farbeOnSurfaceVariant)
 		pdf.Cell(0, 10, tr("Keine überfälligen Ausleihen vorhanden."))
 	}
 
