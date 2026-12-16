@@ -14,7 +14,7 @@ import (
 // bestelldatum (NULL bei Altbestand ohne Bestellung) und der Stand der Bestellung.
 var zulaufSpalten = []string{"id", "titel_id", "erstellt_am", "zustand_notiz", "titel", "isbn", "cover_url",
 	"bestellung_id", "lieferant_name", "bestelldatum",
-	"mit_bestaetigung", "bestaetigt_am", "bestaetigt_durch", "mail_gescheitert_am"}
+	"mit_bestaetigung", "bestaetigt_am", "bestaetigt_durch", "mail_gescheitert_am", "mittel"}
 
 const zulaufAbfrage = `LEFT JOIN bestellungen_verlauf b ON b\.id = e\.bestellung_id\s*WHERE e\.ist_ausleihbar = false\s*AND e\.bestellstatus IS NOT NULL\s*AND e\.ist_ausgesondert = false\s*ORDER BY e\.erstellt_am DESC`
 
@@ -35,13 +35,13 @@ func TestLadeZulauf_GruppiertNachBestellung(t *testing.T) {
 
 	rows := pgxmock.NewRows(zulaufSpalten).
 		// Zwei Exemplare derselben Bestellung und desselben Titels: eine Gruppe, eine Position, Menge 2.
-		AddRow("ex1", "t1", bestellt, "Im Zulauf - "+haendler, "Titel 1", "123", "cover1", ptr("B1"), &haendler, &bestellt, true, &bestaetigt, ptr("lieferant"), nil).
-		AddRow("ex2", "t1", bestellt, "Im Zulauf - "+haendler, "Titel 1", "123", "cover1", ptr("B1"), &haendler, &bestellt, true, &bestaetigt, ptr("lieferant"), nil).
+		AddRow("ex1", "t1", bestellt, "Im Zulauf - "+haendler, "Titel 1", "123", "cover1", ptr("B1"), &haendler, &bestellt, true, &bestaetigt, ptr("lieferant"), nil, ptr("land")).
+		AddRow("ex2", "t1", bestellt, "Im Zulauf - "+haendler, "Titel 1", "123", "cover1", ptr("B1"), &haendler, &bestellt, true, &bestaetigt, ptr("lieferant"), nil, ptr("land")).
 		// Zweiter Topf am selben Tag beim selben Händler: eigene Gruppe.
-		AddRow("ex3", "t2", bestellt, "Bestellt ohne Vorab-Barcode - "+haendler, "Titel 2", "456", "cover2", ptr("B2"), &haendler, &bestellt, true, nil, nil, &gescheitert).
+		AddRow("ex3", "t2", bestellt, "Bestellt ohne Vorab-Barcode - "+haendler, "Titel 2", "456", "cover2", ptr("B2"), &haendler, &bestellt, true, nil, nil, &gescheitert, ptr("schultraeger")).
 		// Altbestand ohne Bestellung (vor Migration 063): der Name kommt aus der Notiz.
-		AddRow("ex4", "t3", alt, "Im Zulauf - Lieferant A", "Titel 3", "", "", nil, nil, nil, false, nil, nil, nil).
-		AddRow("ex5", "t4", alt, "andere notiz", "Titel 4", "", "", nil, nil, nil, false, nil, nil, nil)
+		AddRow("ex4", "t3", alt, "Im Zulauf - Lieferant A", "Titel 3", "", "", nil, nil, nil, false, nil, nil, nil, nil).
+		AddRow("ex5", "t4", alt, "andere notiz", "Titel 4", "", "", nil, nil, nil, false, nil, nil, nil, nil)
 
 	mock.ExpectQuery(zulaufAbfrage).WillReturnRows(rows)
 
@@ -54,13 +54,14 @@ func TestLadeZulauf_GruppiertNachBestellung(t *testing.T) {
 	// eine Schleife mit if/else prüft nur die Gruppen, die tatsächlich kamen.
 	erwartet := map[string]struct {
 		datum, lieferant string
-		posten           int // Titel-Positionen in der Gruppe
-		menge            int // Exemplare der ersten Position
+		mittel           string // Topf der Bestellung, leer ohne Bestellung
+		posten           int    // Titel-Positionen in der Gruppe
+		menge            int    // Exemplare der ersten Position
 	}{
-		"B1":                               {"30.09.2026", haendler, 1, 2},
-		"B2":                               {"30.09.2026", haendler, 1, 1},
-		"01.01.2024|Lieferant A":           {"01.01.2024", "Lieferant A", 1, 1},
-		"01.01.2024|Unbekannter Lieferant": {"01.01.2024", "Unbekannter Lieferant", 1, 1},
+		"B1":                               {"30.09.2026", haendler, "land", 1, 2},
+		"B2":                               {"30.09.2026", haendler, "schultraeger", 1, 1},
+		"01.01.2024|Lieferant A":           {"01.01.2024", "Lieferant A", "", 1, 1},
+		"01.01.2024|Unbekannter Lieferant": {"01.01.2024", "Unbekannter Lieferant", "", 1, 1},
 	}
 	if len(groups) != len(erwartet) {
 		t.Fatalf("LadeZulauf(…) = %d Gruppen, erwartet %d", len(groups), len(erwartet))
@@ -73,8 +74,9 @@ func TestLadeZulauf_GruppiertNachBestellung(t *testing.T) {
 			continue
 		}
 		gesehen[g.ID] = true
-		if g.Datum != soll.datum || g.LieferantName != soll.lieferant {
-			t.Errorf("%s: %s / %s, erwartet %s / %s", g.ID, g.Datum, g.LieferantName, soll.datum, soll.lieferant)
+		if g.Datum != soll.datum || g.LieferantName != soll.lieferant || g.Mittel != soll.mittel {
+			t.Errorf("%s: %s / %s / Topf %q, erwartet %s / %s / Topf %q", g.ID, g.Datum, g.LieferantName, g.Mittel,
+				soll.datum, soll.lieferant, soll.mittel)
 		}
 		if len(g.Posten) != soll.posten {
 			t.Errorf("%s: %d Positionen, erwartet %d", g.ID, len(g.Posten), soll.posten)
@@ -143,7 +145,7 @@ func TestLadeZulauf_GleicherZeitpunktBleibtInDerselbenReihenfolge(t *testing.T) 
 	for lauf := 0; lauf < 20; lauf++ {
 		rows := pgxmock.NewRows(zulaufSpalten)
 		for _, lieferant := range []string{"E", "A", "D", "B", "C"} {
-			rows.AddRow("ex"+lieferant, "t"+lieferant, alt, "Im Zulauf - "+lieferant, "Titel "+lieferant, "", "", nil, nil, nil, false, nil, nil, nil)
+			rows.AddRow("ex"+lieferant, "t"+lieferant, alt, "Im Zulauf - "+lieferant, "Titel "+lieferant, "", "", nil, nil, nil, false, nil, nil, nil, nil)
 		}
 		mock.ExpectQuery(zulaufAbfrage).WillReturnRows(rows)
 

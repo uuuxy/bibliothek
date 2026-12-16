@@ -41,13 +41,16 @@ type LieferantenZeile struct {
 	ErstelltAm               time.Time
 	IstHauptlieferant        bool
 	KundennummerSchultraeger string
+	NachlassLand             int
+	NachlassSchultraeger     int
 }
 
 // LadeLieferanten liefert alle Lieferanten, den Hauptlieferanten zuerst: Das Bestellformular
 // wählt den ersten der Liste vor.
 func LadeLieferanten(ctx context.Context, db Datenbank) ([]LieferantenZeile, error) {
 	rows, err := db.Query(ctx, `
-			SELECT id, name, email, kundennummer, erstellt_am, ist_hauptlieferant, kundennummer_schultraeger
+			SELECT id, name, email, kundennummer, erstellt_am, ist_hauptlieferant, kundennummer_schultraeger,
+			       nachlass_land, nachlass_schultraeger
 			FROM lieferanten
 			ORDER BY ist_hauptlieferant DESC, name COLLATE deutsch ASC, id
 		`)
@@ -59,7 +62,8 @@ func LadeLieferanten(ctx context.Context, db Datenbank) ([]LieferantenZeile, err
 	lieferanten := []LieferantenZeile{}
 	for rows.Next() {
 		var l LieferantenZeile
-		if err := rows.Scan(&l.ID, &l.Name, &l.Email, &l.Kundennummer, &l.ErstelltAm, &l.IstHauptlieferant, &l.KundennummerSchultraeger); err != nil {
+		if err := rows.Scan(&l.ID, &l.Name, &l.Email, &l.Kundennummer, &l.ErstelltAm, &l.IstHauptlieferant, &l.KundennummerSchultraeger,
+			&l.NachlassLand, &l.NachlassSchultraeger); err != nil {
 			return nil, err
 		}
 		lieferanten = append(lieferanten, l)
@@ -68,43 +72,62 @@ func LadeLieferanten(ctx context.Context, db Datenbank) ([]LieferantenZeile, err
 }
 
 // LegeLieferantAn legt einen Lieferanten ohne das Merkmal Hauptlieferant an und liefert
-// Kennung und Zeitpunkt der Anlage.
-func LegeLieferantAn(ctx context.Context, db Datenbank, name, email, kundennummer, kundennummerSchultraeger string) (id string, erstelltAm time.Time, err error) {
-	err = db.QueryRow(ctx, `
+// Kennung, Zeitpunkt der Anlage und die zwei Sätze Nachlass. Ein Satz, der nil ist, bekommt die
+// Vorgabe der Spalte; sie steht so nur im Schema. Beide Anweisungen laufen in der Transaktion des
+// Aufrufers.
+func LegeLieferantAn(ctx context.Context, db Datenbank, name, email, kundennummer, kundennummerSchultraeger string, nachlassLand, nachlassSchultraeger *int) (z LieferantenZeile, err error) {
+	z = LieferantenZeile{Name: name, Email: email, Kundennummer: kundennummer, KundennummerSchultraeger: kundennummerSchultraeger}
+	if err = db.QueryRow(ctx, `
 			INSERT INTO lieferanten (name, email, kundennummer, kundennummer_schultraeger)
 			VALUES ($1, $2, $3, $4)
 			RETURNING id, erstellt_am
-		`, name, email, kundennummer, kundennummerSchultraeger).Scan(&id, &erstelltAm)
-	return id, erstelltAm, err
+		`, name, email, kundennummer, kundennummerSchultraeger).Scan(&z.ID, &z.ErstelltAm); err != nil {
+		return z, err
+	}
+	err = db.QueryRow(ctx, `
+			UPDATE lieferanten
+			   SET nachlass_land = COALESCE($2, nachlass_land),
+			       nachlass_schultraeger = COALESCE($3, nachlass_schultraeger)
+			 WHERE id = $1
+			RETURNING nachlass_land, nachlass_schultraeger
+		`, z.ID, nachlassLand, nachlassSchultraeger).Scan(&z.NachlassLand, &z.NachlassSchultraeger)
+	return z, err
 }
 
 // LieferantStand sind die Stammdaten eines Lieferanten vor oder nach einer Änderung.
 type LieferantStand struct {
 	Name, Email, Kundennummer, Zweitnummer string
 	Haupt                                  bool
+	NachlassLand, NachlassSchultraeger     int
 }
 
 // AendereLieferantStammdaten schreibt die genannten Stammdaten und liefert den Stand davor und
 // danach; ein Feld, das nil ist, behält seinen Wert. Den alten Stand liest die Anweisung aus
 // der gesperrten Zeile. alt.Haupt füllt sie nicht: Ob das Merkmal sich geändert hat, weiß der
 // Aufrufer. Ein unbekannter Lieferant ist pgx.ErrNoRows.
-func AendereLieferantStammdaten(ctx context.Context, db Datenbank, id string, name, email, kundennummer, zweitnummer *string) (alt, neu LieferantStand, err error) {
+func AendereLieferantStammdaten(ctx context.Context, db Datenbank, id string, name, email, kundennummer, zweitnummer *string, nachlassLand, nachlassSchultraeger *int) (alt, neu LieferantStand, err error) {
 	err = db.QueryRow(ctx, `
 		WITH alt AS (
-			SELECT name, email, kundennummer, kundennummer_schultraeger
+			SELECT name, email, kundennummer, kundennummer_schultraeger, nachlass_land, nachlass_schultraeger
 			  FROM lieferanten WHERE id = $4 FOR UPDATE
 		)
 		UPDATE lieferanten l
 		   SET name = COALESCE($1, l.name), email = COALESCE($2, l.email),
 		       kundennummer = COALESCE($3, l.kundennummer),
-		       kundennummer_schultraeger = COALESCE($5, l.kundennummer_schultraeger)
+		       kundennummer_schultraeger = COALESCE($5, l.kundennummer_schultraeger),
+		       nachlass_land = COALESCE($6, l.nachlass_land),
+		       nachlass_schultraeger = COALESCE($7, l.nachlass_schultraeger)
 		  FROM alt
 		 WHERE l.id = $4
 		RETURNING l.name, l.email, l.kundennummer, l.kundennummer_schultraeger, l.ist_hauptlieferant,
-		          alt.name, alt.email, alt.kundennummer, alt.kundennummer_schultraeger`,
-		name, email, kundennummer, id, zweitnummer,
+		          l.nachlass_land, l.nachlass_schultraeger,
+		          alt.name, alt.email, alt.kundennummer, alt.kundennummer_schultraeger,
+		          alt.nachlass_land, alt.nachlass_schultraeger`,
+		name, email, kundennummer, id, zweitnummer, nachlassLand, nachlassSchultraeger,
 	).Scan(&neu.Name, &neu.Email, &neu.Kundennummer, &neu.Zweitnummer, &neu.Haupt,
-		&alt.Name, &alt.Email, &alt.Kundennummer, &alt.Zweitnummer)
+		&neu.NachlassLand, &neu.NachlassSchultraeger,
+		&alt.Name, &alt.Email, &alt.Kundennummer, &alt.Zweitnummer,
+		&alt.NachlassLand, &alt.NachlassSchultraeger)
 	return alt, neu, err
 }
 

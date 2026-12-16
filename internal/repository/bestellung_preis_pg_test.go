@@ -42,7 +42,7 @@ func TestAenderePositionspreis_ZweiZugleichHaltenDieSumme(t *testing.T) {
 	}
 	zweiter := make(chan error, 1)
 	go func() {
-		_, _, _, err := AenderePositionspreis(ctx, pool, bestellung, andere, betrag.Cent(5000))
+		_, err := AenderePositionspreis(ctx, pool, bestellung, andere, betrag.Cent(5000))
 		zweiter <- err
 	}()
 	ueberschneidung(t, pool, erster, zweiter)

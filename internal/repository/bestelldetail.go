@@ -42,6 +42,10 @@ type BestellungKopf struct {
 	// keinen geratenen Topf.
 	Mittel string `json:"mittel"`
 
+	// Nachlass ist der Satz in Prozent, mit dem Einkaufspreise und Gesamtbetrag gerechnet sind;
+	// nil bei einer Bestellung von vor dem Nachlass. Einzelpreise der Positionen sind Ladenpreise.
+	Nachlass *int `json:"nachlass"`
+
 	// MailGescheitertAm: Zeitpunkt des letzten gescheiterten Versands der Bestellmail,
 	// solange die Bestellung weder bestätigt noch geliefert ist (sqlBestellmailOffen). nil =
 	// kein offener gescheiterter Versand.
@@ -138,13 +142,13 @@ func (a *BestelldetailAbfragen) ladeKopf(ctx context.Context, bestellungID strin
 		       bestaetigt_am, bestaetigt_durch, etiketten_groesse,
 		       (bestaetigungs_token_hash IS NOT NULL
 		        AND (token_gueltig_bis IS NULL OR token_gueltig_bis > now())),
-		       token_gueltig_bis, coalesce(mittel, ''), `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`
+		       token_gueltig_bis, coalesce(mittel, ''), nachlass, `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`
 		FROM bestellungen_verlauf b
 		WHERE id = $1
 	`, bestellungID).Scan(&k.ID, &k.LieferantName, &k.LieferantEmail, &k.Kundennummer,
 		&k.Bestelldatum, &k.Gesamtbetrag, &k.AnzahlExemplare, &k.MitBestaetigung,
 		&k.BestaetigtAm, &k.BestaetigtDurch, &k.EtikettenGroesse, &k.LinkAktiv, &k.LinkGueltigBis, &k.Mittel,
-		&k.MailGescheitertAm, &k.LinkNichtErhalten)
+		&k.Nachlass, &k.MailGescheitertAm, &k.LinkNichtErhalten)
 	if err != nil {
 		return nil, err
 	}

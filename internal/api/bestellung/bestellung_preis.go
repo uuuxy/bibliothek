@@ -46,7 +46,7 @@ func (t *Tueren) aenderePositionspreis(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	titel, alt, exemplare, err := repository.AenderePositionspreis(r.Context(), t.DB.Pool, bestellungID, positionID, preis)
+	a, err := repository.AenderePositionspreis(r.Context(), t.DB.Pool, bestellungID, positionID, preis)
 	if errors.Is(err, pgx.ErrNoRows) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Diese Position gehört nicht zu der Bestellung", nil)
 		return
@@ -59,12 +59,18 @@ func (t *Tueren) aenderePositionspreis(w http.ResponseWriter, r *http.Request) {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return
 	}
-	if alt != preis {
-		t.ProtokolliereVerwaltung(r.Context(), aktionBestellpreisGeaendert, map[string]any{
-			"bestellung_id": bestellungID, "position_id": positionID, "titel": titel, "von": alt, "nach": preis,
-			"exemplare": exemplare,
-		})
+	// Derselbe Preis noch einmal kann den Listenpreis nachziehen; auch das steht im Protokoll.
+	listenpreisNeu := a.ListenpreisGesetzt && (a.ListenpreisVorher == nil || *a.ListenpreisVorher != preis)
+	if a.Alt != preis || listenpreisNeu {
+		details := map[string]any{
+			"bestellung_id": bestellungID, "position_id": positionID, "titel": a.Titel, "von": a.Alt, "nach": preis,
+			"exemplare": a.Exemplare,
+		}
+		if listenpreisNeu {
+			details["listenpreis_vorher"] = a.ListenpreisVorher
+		}
+		t.ProtokolliereVerwaltung(r.Context(), aktionBestellpreisGeaendert, details)
 		t.MeldeBestellstand()
 	}
-	tuer.AntworteJSON(w, http.StatusOK, map[string]any{"einzelpreis": preis, "von": alt})
+	tuer.AntworteJSON(w, http.StatusOK, map[string]any{"einzelpreis": preis, "von": a.Alt})
 }

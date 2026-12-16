@@ -17,8 +17,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Den Preis einer Bestellposition nachtragen, am Live-Pfad über die Tür: Position, Einkaufspreis
-// der Exemplare und Summe der Bestellung tragen danach denselben Preis, und das Protokoll nennt
+// Den Ladenpreis einer Bestellposition nachtragen, am Live-Pfad über die Tür: Die Position trägt
+// danach den Ladenpreis, Einkaufspreis der Exemplare und Summe der Bestellung den Preis nach dem
+// Nachlass der Bestellung (vorbelegt 12 % für die Lernmittelfreiheit), und das Protokoll nennt
 // alten und neuen. Ein ungültiger Preis oder eine fremde Position ändert nichts.
 
 func aenderePreisUeberTuer(t *testing.T, srv *Tueren, pool *pgxpool.Pool, bestellungID, positionID, rumpf string) *httptest.ResponseRecorder {
@@ -91,8 +92,8 @@ func TestPositionspreis_ZiehtExemplareUndSummeMit(t *testing.T) {
 	bestellungID, positionID := bestellungMitPosition(t, srv, pool, "Preis-Haendler")
 
 	if einzel, exemplare, summe := preiseInDB(t, pool, bestellungID, positionID); einzel != "9.50" ||
-		strings.Join(exemplare, ",") != "9.50,9.50" || summe != "19.00" {
-		t.Fatalf("vorher: Position %s, Exemplare %v, Summe %s; erwartet 9.50, zweimal 9.50, 19.00", einzel, exemplare, summe)
+		strings.Join(exemplare, ",") != "8.36,8.36" || summe != "16.72" {
+		t.Fatalf("vorher: Position %s, Exemplare %v, Summe %s; erwartet 9.50, zweimal 8.36, 16.72", einzel, exemplare, summe)
 	}
 
 	// Der Händler rechnet 12,40 € ab statt der 9,50 € des Fachbereichs.
@@ -100,8 +101,8 @@ func TestPositionspreis_ZiehtExemplareUndSummeMit(t *testing.T) {
 		t.Fatalf("Preis ändern: %d %s", rec.Code, rec.Body.String())
 	}
 	if einzel, exemplare, summe := preiseInDB(t, pool, bestellungID, positionID); einzel != "12.40" ||
-		strings.Join(exemplare, ",") != "12.40,12.40" || summe != "24.80" {
-		t.Errorf("nachher: Position %s, Exemplare %v, Summe %s; erwartet 12.40, zweimal 12.40, 24.80", einzel, exemplare, summe)
+		strings.Join(exemplare, ",") != "10.91,10.91" || summe != "21.82" {
+		t.Errorf("nachher: Position %s, Exemplare %v, Summe %s; erwartet 12.40, zweimal 10.91, 21.82", einzel, exemplare, summe)
 	}
 	var von, nach, exemplare string
 	if err := pool.QueryRow(context.Background(), `
@@ -143,7 +144,7 @@ func TestPositionspreis_UngueltigesAendertNichts(t *testing.T) {
 		}
 	}
 	if einzel, exemplare, summe := preiseInDB(t, pool, bestellungID, positionID); einzel != "9.50" ||
-		strings.Join(exemplare, ",") != "9.50,9.50" || summe != "19.00" {
+		strings.Join(exemplare, ",") != "8.36,8.36" || summe != "16.72" {
 		t.Errorf("nach den Ablehnungen: Position %s, Exemplare %v, Summe %s; erwartet unverändert", einzel, exemplare, summe)
 	}
 	if n := zaehlePreisProtokoll(t, pool, positionID) + zaehlePreisProtokoll(t, pool, fremdePosition); n != 0 {
@@ -153,6 +154,8 @@ func TestPositionspreis_UngueltigesAendertNichts(t *testing.T) {
 
 // Auch ein geänderter Preis hält die Summe der Bestellung in ihrer Spalte (NUMERIC(10,2)): Bis an
 // die Grenze geht es, darüber kommt der Satz statt eines Serverfehlers, und nichts ändert sich.
+// Die Grenze gilt für die gespeicherte Summe nach Nachlass; diese Bestellung rechnet ohne Nachlass,
+// damit die Zahlen die Grenze genau treffen.
 func TestPositionspreis_SummeUeberDerGrenze(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -164,6 +167,9 @@ func TestPositionspreis_SummeUeberDerGrenze(t *testing.T) {
 		INSERT INTO bestellungen_positionen (bestellung_id, titel_name, menge, einzelpreis)
 		SELECT $1, 'Füllposten', 200, 99999.99 FROM generate_series(1, 5)`, bestellungID); err != nil {
 		t.Fatalf("Füllposten anlegen: %v", err)
+	}
+	if _, err := pool.Exec(context.Background(), `UPDATE bestellungen_verlauf SET nachlass = 0 WHERE id = $1`, bestellungID); err != nil {
+		t.Fatal(err)
 	}
 
 	if rec := aenderePreisUeberTuer(t, srv, pool, bestellungID, positionID, `{"einzelpreis":4.99}`); rec.Code != http.StatusOK {

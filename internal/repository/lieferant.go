@@ -33,6 +33,20 @@ type Lieferant struct {
 	// Bestellungen aus Mitteln des Schulträgers (Schülerbücherei). Leer heißt: dieselbe
 	// Nummer wie Kundennummer (KundennummerFuer).
 	KundennummerSchultraeger string
+
+	// NachlassLand und NachlassSchultraeger sind die Prozent Nachlass, die der Händler auf
+	// Bestellungen der Lernmittelfreiheit und der Schülerbücherei gibt (NachlassFuer).
+	NachlassLand, NachlassSchultraeger int
+}
+
+// NachlassFuer liefert den Nachlass in Prozent, mit dem eine Bestellung aus dem genannten Topf
+// rechnet: für den Schulträger und für eine Spende der Satz der Schülerbücherei, sonst der der
+// Lernmittelfreiheit. Dieselbe Teilung wie KundennummerFuer.
+func (l *Lieferant) NachlassFuer(mittel string) int {
+	if mitteltopf.WieSchuelerbuecherei(mittel) {
+		return l.NachlassSchultraeger
+	}
+	return l.NachlassLand
 }
 
 // KundennummerFuer liefert die Kundennummer, die auf einer Bestellung aus dem genannten Topf
@@ -69,10 +83,12 @@ func (a *LieferantenAbfragen) Lade(ctx context.Context, id string) (*Lieferant, 
 	var l Lieferant
 	l.ID = id
 	err := a.db.QueryRow(ctx, `
-		SELECT name, email, kundennummer, ist_hauptlieferant, kundennummer_schultraeger
+		SELECT name, email, kundennummer, ist_hauptlieferant, kundennummer_schultraeger,
+		       nachlass_land, nachlass_schultraeger
 		FROM lieferanten
 		WHERE id = $1
-	`, id).Scan(&l.Name, &l.Email, &l.Kundennummer, &l.IstHauptlieferant, &l.KundennummerSchultraeger)
+	`, id).Scan(&l.Name, &l.Email, &l.Kundennummer, &l.IstHauptlieferant, &l.KundennummerSchultraeger,
+		&l.NachlassLand, &l.NachlassSchultraeger)
 	if err != nil {
 		return nil, err
 	}

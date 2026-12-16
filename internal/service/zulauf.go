@@ -25,6 +25,10 @@ type Zulaufgruppe struct {
 	BestaetigtAm      *time.Time `json:"bestaetigt_am,omitempty"`
 	BestaetigtDurch   *string    `json:"bestaetigt_durch,omitempty"`
 	MailGescheitertAm *time.Time `json:"mail_gescheitert_am,omitempty"`
+	// Mittel ist der Topf der Bestellung: Zwei Bestellungen eines gemischten Warenkorbs kommen
+	// vom selben Händler am selben Tag und unterscheiden sich nur daran. Leer ohne Bestellung und
+	// bei einer alten ohne Zuordnung.
+	Mittel string `json:"mittel,omitempty"`
 }
 
 // ZulaufPosten ist ein Titel einer Zulaufgruppe mit der Zahl und den Kennungen seiner
@@ -83,6 +87,9 @@ func LadeZulauf(ctx context.Context, pool db.Pool) ([]*Zulaufgruppe, error) {
 				BestaetigtAm:      e.BestaetigtAm,
 				BestaetigtDurch:   e.BestaetigtDurch,
 				MailGescheitertAm: e.MailGescheitertAm,
+			}
+			if e.Mittel != nil {
+				gruppe.Mittel = *e.Mittel
 			}
 			nachSchluessel[schluessel] = gruppe
 		}

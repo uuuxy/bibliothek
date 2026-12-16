@@ -20,10 +20,10 @@ import (
 // falschen Block, und Alt-Bestellungen „ohne Zuordnung" (Migration 109, Backfill nur bei
 // eindeutigen Fällen) blieben es für immer.
 //
-// Was die Korrektur nicht tut: Sie ändert weder das Anschreiben, das der Händler bekommen hat,
-// noch die Kundennummer auf dem Beleg; beides ist die Abschrift dessen, was rausging.
-// Korrigiert wird die eigene Zuordnung, aus der die Schule rechnet. Deshalb ist der Grund
-// Pflicht, und der Eingriff steht im Protokoll der Verwaltung mit von/nach.
+// Mit dem Topf wechseln Kundennummer und Nachlass des Lieferanten für diesen Topf, und Summe und
+// Einkaufspreise werden neu gerechnet; eine Bestellung von vor dem Nachlass behält ihre Beträge.
+// Die Mail, die schon beim Händler ist, bleibt, wie sie war. Deshalb ist der Grund Pflicht, und
+// der Eingriff steht im Protokoll der Verwaltung mit von/nach.
 
 // mittelKorrigierenAnfrage ist die Eingabe für BestellungMittelKorrigieren.
 type mittelKorrigierenAnfrage struct {
@@ -62,9 +62,13 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	vorher, err := repository.KorrigiereBestellungMittel(r.Context(), t.DB.Pool, id, req.Mittel)
+	k, err := repository.KorrigiereBestellungMittel(r.Context(), t.DB.Pool, id, req.Mittel)
 	if errors.Is(err, pgx.ErrNoRows) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Bestellung nicht gefunden", nil)
+		return
+	}
+	if errors.Is(err, repository.ErrBestellsummeZuHoch) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldungSummeZuHoch, nil)
 		return
 	}
 	if err != nil {
@@ -73,21 +77,25 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 	}
 
 	von := ""
-	if vorher != nil {
-		von = *vorher
+	if k.Vorher != nil {
+		von = *k.Vorher
 	}
 	geaendert := von != req.Mittel
 	if geaendert {
 		t.ProtokolliereVerwaltung(r.Context(), aktionBestellungMittelKorrigiert, map[string]any{
 			"bestellung_id": id, "von": von, "nach": req.Mittel, "grund": grund,
+			"kundennummer_von": k.KundennummerVorher, "kundennummer_nach": k.Kundennummer,
+			"nachlass_von": k.NachlassVorher, "nachlass_nach": k.Nachlass,
 		})
 		t.MeldeBestellstand()
 	}
 
 	tuer.AntworteJSON(w, http.StatusOK, map[string]any{
-		"id":        id,
-		"mittel":    req.Mittel,
-		"von":       von,
-		"geaendert": geaendert,
+		"id":           id,
+		"mittel":       req.Mittel,
+		"von":          von,
+		"geaendert":    geaendert,
+		"kundennummer": k.Kundennummer,
+		"nachlass":     k.Nachlass,
 	})
 }

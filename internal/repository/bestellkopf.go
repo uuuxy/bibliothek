@@ -23,6 +23,9 @@ type BestellkopfNeu struct {
 	LinkGueltigBis       time.Time
 	IdempotenzSchluessel *string
 	Mittel               string
+	// Nachlass ist der Satz in Prozent, mit dem Einkaufspreise und Gesamtbetrag gerechnet sind
+	// (Lieferant.NachlassFuer).
+	Nachlass int
 }
 
 // LegeBestellkopfAn schreibt den Bestellkopf in der Transaktion der Bestellung und liefert seine
@@ -33,15 +36,15 @@ func LegeBestellkopfAn(ctx context.Context, tx pgx.Tx, k BestellkopfNeu) (id str
 	err = tx.QueryRow(ctx, `
 		INSERT INTO bestellungen_verlauf
 			(lieferant_id, lieferant_name, lieferant_email, kundennummer, gesamtbetrag, anzahl_exemplare,
-			 bestaetigungs_token_hash, token_gueltig_bis, idempotenz_schluessel, mittel)
+			 bestaetigungs_token_hash, token_gueltig_bis, idempotenz_schluessel, mittel, nachlass)
 		VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''),
 		        CASE WHEN $7 = '' THEN NULL ELSE $8::timestamptz END,
-		        $9, $10)
+		        $9, $10, $11)
 		ON CONFLICT (idempotenz_schluessel) WHERE idempotenz_schluessel IS NOT NULL DO NOTHING
 		RETURNING id, token_gueltig_bis`,
 		k.LieferantID, k.LieferantName, k.LieferantEmail, k.Kundennummer,
 		k.Gesamtbetrag, k.Menge, k.TokenHash, k.LinkGueltigBis,
-		k.IdempotenzSchluessel, k.Mittel,
+		k.IdempotenzSchluessel, k.Mittel, k.Nachlass,
 	).Scan(&id, &linkGueltigBis)
 	return id, linkGueltigBis, err
 }
