@@ -5,7 +5,8 @@ import os, shutil, signal, subprocess, sys, time, urllib.request
 
 # Arbeitsbaum, aus dem Backend, schema.sql und migrations stammen: INSTANZ_REPO, sonst dieses Repository.
 R = os.environ.get('INSTANZ_REPO') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-NAME, PORT, DBPORT = 'hilfe-lauf', os.environ.get('INSTANZ_PORT', '8101'), '55483'
+# Die Ports lassen sich umstellen, wenn ein anderes Programm sie belegt.
+NAME, PORT, DBPORT = 'hilfe-lauf', os.environ.get('INSTANZ_PORT', '8101'), os.environ.get('INSTANZ_DBPORT', '55483')
 
 
 def stoppe(ziel):
