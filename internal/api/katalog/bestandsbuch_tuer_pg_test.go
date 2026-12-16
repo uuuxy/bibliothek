@@ -87,7 +87,7 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 		if ablage := rec.Header().Get("Content-Disposition"); !strings.Contains(ablage, dateiname) {
 			t.Errorf("%s: Content-Disposition %q nennt %q nicht", buch, ablage, dateiname)
 		}
-		return strings.Join(pdftest.Texte(t, rec.Body.Bytes()), " ")
+		return strings.Join(pdftest.TexteInReihenfolge(t, rec.Body.Bytes()), " ")
 	}
 	pruefe := func(t *testing.T, text string, muss []string, darfNicht string) {
 		t.Helper()
@@ -105,10 +105,10 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 		pruefe(t, blatt(t, "abgangsbuch", "Abgangsbuch_2026-03-16_bis_2026-09-15.pdf", ""), []string{
 			"Zeitraum: 16.03.2026 bis 15.09.2026",
 			"TUER-AB-LAND", "Mathebuch 7", "Mat 7", "12.04.2026", "Verlust",
-			"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + ": 1 Exemplar",
+			"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + " 1 Exemplar",
 			"TUER-AB-BUE", "Gregs Tagebuch",
-			"Summe " + mitteltopf.Beschriftung(mitteltopf.Schultraeger) + ": 1 Exemplar",
-			"Abgänge im Zeitraum: 2 Exemplare",
+			"Summe " + mitteltopf.Beschriftung(mitteltopf.Schultraeger) + " 1 Exemplar",
+			"Abgänge im Zeitraum 2 Exemplare",
 		}, "TUER-AB-SPAET")
 	})
 
@@ -116,11 +116,11 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 		pruefe(t, blatt(t, "zugangsbuch", "Zugangsbuch_2026-03-16_bis_2026-09-15.pdf", ""), []string{
 			"Zeitraum: 16.03.2026 bis 15.09.2026",
 			"TUER-ZU-LAND", "12.04.2026", "Buchhandlung Land",
-			"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + ": 1 Exemplar",
+			"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + " 1 Exemplar",
 			"TUER-ZU-OHNE",
-			"Summe " + mitteltopf.OhneZuordnung + ": 1 Exemplar",
+			"Summe " + mitteltopf.OhneZuordnung + " 1 Exemplar",
 			"keine Bestellung hinterlegt",
-			"Zugänge im Zeitraum: 2 Exemplare",
+			"Zugänge im Zeitraum 2 Exemplare",
 		}, "TUER-ZU-SPAET")
 	})
 
@@ -133,13 +133,13 @@ func TestBestandsbuecher_BlattUeberDieTuer(t *testing.T) {
 			darfNicht    []string
 		}{
 			{"zugangsbuch", "&topf=land",
-				[]string{"TUER-ZU-LAND", "Zugänge im Zeitraum: 1 Exemplar"},
+				[]string{"TUER-ZU-LAND", "Zugänge im Zeitraum 1 Exemplar"},
 				[]string{"TUER-ZU-OHNE", "keine Bestellung hinterlegt", "Summe " + mitteltopf.OhneZuordnung}},
 			{"zugangsbuch", "&topf=",
-				[]string{"TUER-ZU-OHNE", "keine Bestellung hinterlegt", "Zugänge im Zeitraum: 1 Exemplar"},
+				[]string{"TUER-ZU-OHNE", "keine Bestellung hinterlegt", "Zugänge im Zeitraum 1 Exemplar"},
 				[]string{"TUER-ZU-LAND", "Summe " + mitteltopf.Beschriftung(mitteltopf.Land)}},
 			{"abgangsbuch", "&topf=schultraeger",
-				[]string{"TUER-AB-BUE", "Abgänge im Zeitraum: 1 Exemplar"},
+				[]string{"TUER-AB-BUE", "Abgänge im Zeitraum 1 Exemplar"},
 				[]string{"TUER-AB-LAND", "Summe " + mitteltopf.Beschriftung(mitteltopf.Land)}},
 		}
 		for _, f := range faelle {

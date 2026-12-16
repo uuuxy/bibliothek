@@ -6,50 +6,21 @@ import (
 	"strings"
 	"time"
 
-	"bibliothek/internal/pkg/pdfzeichen"
-	"bibliothek/internal/pkg/schulzeit"
-
 	"github.com/phpdave11/gofpdf"
 )
 
-// bestandsbuchSeitenzahlen setzt „Seite x von y" unter jede Seite beider Bücher, gezählt je
+// bestandsbuchSeitenzahlen setzt unter jede Seite beider Bücher Titel und Zeitraum und
+// „Seite x von y", gezählt je
 // Ausdruck: Am abgehefteten Blatt sieht man, ob eine Seite fehlt. Der Leitfaden
 // Lernmittelfreiheit (11.5) verlangt den Ausdruck „fortlaufend paginiert"; über alle Ausdrucke
 // hinweg wird nicht gezählt (FACHKONZEPT §20). Vor der ersten Seite aufzurufen.
-func bestandsbuchSeitenzahlen(p *gofpdf.Fpdf, tr func(string) string) {
-	p.AliasNbPages("")
-	p.SetFooterFunc(func() {
-		p.SetY(-12)
-		p.SetFont(pdfzeichen.Schrift, "", 8)
-		p.SetTextColor(120, 120, 120)
-		p.CellFormat(0, 5, tr(fmt.Sprintf("Seite %d von {nb}", p.PageNo())), "", 0, "C", false, 0, "")
-		p.SetTextColor(0, 0, 0)
-	})
+func bestandsbuchSeitenzahlen(p *gofpdf.Fpdf, tr func(string) string, titel string, von, bis time.Time) {
+	setzeBlattFuss(p, tr, fmt.Sprintf("%s · %s–%s", titel, von.Format(datumsformat), bis.Format(datumsformat)))
 }
 
 // bestandsbuchKopf zeichnet den Briefkopf beider Bücher: Schule, Datum, Titel, Zeitraum.
 func bestandsbuchKopf(p *gofpdf.Fpdf, tr func(string) string, titel string, von, bis time.Time, schule SchuleInfo) {
-	p.SetFont(pdfzeichen.Schrift, "B", 12)
-	p.Cell(0, 8, tr(schule.Name))
-	p.Ln(5)
-	p.SetFont(pdfzeichen.Schrift, "", 8)
-	p.SetTextColor(100, 100, 100)
-	p.Cell(0, 4, tr(schule.Absenderzeile()))
-	p.SetTextColor(0, 0, 0)
-	p.Ln(10)
-
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.CellFormat(0, 6, tr(schule.ortDatum(schulzeit.Jetzt().Format(datumsformat))), "", 1, "R", false, 0, "")
-	p.Ln(4)
-
-	p.SetFont(pdfzeichen.Schrift, "B", 14)
-	p.Cell(0, 10, tr(titel))
-	p.Ln(7)
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.SetTextColor(80, 80, 80)
-	p.Cell(0, 6, tr(fmt.Sprintf("Zeitraum: %s bis %s", von.Format(datumsformat), bis.Format(datumsformat))))
-	p.SetTextColor(0, 0, 0)
-	p.Ln(12)
+	zeichneBlattKopf(p, tr, schule, titel, fmt.Sprintf("Zeitraum: %s bis %s", von.Format(datumsformat), bis.Format(datumsformat)))
 }
 
 // buchzelle ist eine Zelle einer Zeile von Zugangs- oder Abgangsbuch.
@@ -58,6 +29,8 @@ type buchzelle struct {
 	text   string
 	// umbrechen lässt den Text in seiner Spalte umlaufen; die übrigen Zellen sind einzeilig.
 	umbrechen bool
+	// rechts setzt eine Zahl an den rechten Rand ihrer Spalte.
+	rechts bool
 }
 
 // buchzeileAbstand ist der Abstand der Linien in einer umbrechenden Zelle.
@@ -158,13 +131,15 @@ func zeichneBuchzeilenStueck(p *gofpdf.Fpdf, tr func(string) string, zellen []bu
 		}
 		for k, linie := range stueck {
 			p.SetXY(links, y+float64(k)*buchzeileAbstand)
-			p.CellFormat(z.breite, abgangZeilenHoehe, tr(linie), "", 0, "L", false, 0, "")
+			ausrichtung := "L"
+			if z.rechts {
+				ausrichtung = "R"
+			}
+			p.CellFormat(z.breite, abgangZeilenHoehe, tr(linie), "", 0, ausrichtung, false, 0, "")
 		}
 		links += z.breite
 	}
 	hoehe := float64(n-1)*buchzeileAbstand + abgangZeilenHoehe
-	p.Line(x, y, x, y+hoehe)
-	p.Line(links, y, links, y+hoehe)
-	p.Line(x, y+hoehe, links, y+hoehe)
+	zeichneTrennlinie(p, farbeOutlineVariant, 0.15, y+hoehe)
 	p.SetXY(x, y+hoehe)
 }

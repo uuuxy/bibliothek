@@ -47,7 +47,7 @@ func TestAbgaengerKontoauszug_TraegtDieSchuleAusDenEinstellungen(t *testing.T) {
 	gemailt := strings.Join(pdftest.Texte(t, []byte(smtptest.DateiAusMail(t, nachricht, "Anna"))), " ")
 
 	for weg, text := range map[string]string{"Druck": gedruckt, "Versand": gemailt} {
-		for _, soll := range []string{"Testschule · Schulweg 1 · 12345 Musterstadt", "überfällig"} {
+		for _, soll := range []string{"Testschule", "Schulweg 1 · 12345 Musterstadt", "überfällig"} {
 			if !strings.Contains(text, soll) {
 				t.Errorf("%s: Kontoauszug ohne %q:\n%s", weg, soll, text)
 			}

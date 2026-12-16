@@ -29,9 +29,23 @@ type lieferantenSumme struct {
 	betrag    betrag.Cent
 }
 
+// zeichneBerichtSummenzeile setzt die Gesamtzeile einer Übersicht: fett, über ihr eine kräftigere
+// Linie als zwischen den Zeilen.
+func zeichneBerichtSummenzeile(p *gofpdf.Fpdf, tr func(string) string, spalten []tabellenSpalte, werte []string) {
+	zeichneTrennlinie(p, farbeOutline, 0.3, p.GetY())
+	p.SetFont(pdfzeichen.Schrift, "B", 8.5)
+	setzeTinte(p, farbeOnSurface)
+	for i, s := range spalten {
+		ln := 0
+		if i == len(spalten)-1 {
+			ln = 1
+		}
+		p.CellFormat(s.Breite, 7, tr(werte[i]), "", ln, s.ausrichtung(), false, 0, "")
+	}
+}
+
 // zeichneBerichtMonate setzt die Tabelle „Übersicht nach Monat". Ohne Preise entfällt die
-// Betragsspalte, und die übrigen Spalten füllen dieselbe Breite; sonst endete die Tabelle
-// mitten auf der Seite.
+// Betragsspalte, und die übrigen Spalten füllen dieselbe Breite.
 func zeichneBerichtMonate(p *gofpdf.Fpdf, tr func(string) string, bestellungen []BestellberichtBestellung, gesamtExemplare int, gesamtBetrag betrag.Cent, mitPreisen bool) {
 	jeMonat := map[time.Month]*berichtMonthStat{}
 	for _, o := range bestellungen {
@@ -44,49 +58,26 @@ func zeichneBerichtMonate(p *gofpdf.Fpdf, tr func(string) string, bestellungen [
 		jeMonat[m].exemplare += o.AnzahlExemplare
 		jeMonat[m].betrag += o.Gesamtbetrag
 	}
-
-	p.SetFont(pdfzeichen.Schrift, "B", 11)
-	p.Cell(0, 8, tr("Übersicht nach Monat"))
-	p.Ln(8)
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(220, 220, 220)
-	bMonat, bAnzahl, bExemplare := 55.0, 40.0, 40.0
+	zeichneBerichtAbschnitt(p, tr, "Übersicht nach Monat")
+	spalten := []tabellenSpalte{{Breite: 70, Kopf: "Monat"}, {Breite: 30, Kopf: "Bestellungen", Rechts: true}, {Breite: 30, Kopf: "Exemplare", Rechts: true}, {Breite: 40, Kopf: "Betrag", Rechts: true}}
 	if !mitPreisen {
-		bMonat, bAnzahl, bExemplare = 70.0, 50.0, 50.0 // Summe bleibt 170
+		spalten = []tabellenSpalte{{Breite: 90, Kopf: "Monat"}, {Breite: 40, Kopf: "Bestellungen", Rechts: true}, {Breite: 40, Kopf: "Exemplare", Rechts: true}}
 	}
-	p.CellFormat(bMonat, 7, tr("Monat"), "1", 0, "L", true, 0, "")
-	p.CellFormat(bAnzahl, 7, tr("Bestellungen"), "1", 0, "C", true, 0, "")
-	if mitPreisen {
-		p.CellFormat(bExemplare, 7, tr("Exemplare"), "1", 0, "C", true, 0, "")
-		p.CellFormat(35, 7, tr("Betrag"), "1", 1, "R", true, 0, "")
-	} else {
-		p.CellFormat(bExemplare, 7, tr("Exemplare"), "1", 1, "C", true, 0, "")
-	}
-	p.SetFont(pdfzeichen.Schrift, "", 9)
-	p.SetFillColor(255, 255, 255)
+	zeichneTabellenKopf(p, tr, spalten)
 	for m := time.January; m <= time.December; m++ {
 		if werte, ok := jeMonat[m]; ok {
-			p.CellFormat(bMonat, 6, tr(berichtMonatsnamen[m-1]), "1", 0, "L", false, 0, "")
-			p.CellFormat(bAnzahl, 6, fmt.Sprintf("%d", werte.count), "1", 0, "C", false, 0, "")
+			zeile := []string{berichtMonatsnamen[m-1], fmt.Sprintf("%d", werte.count), fmt.Sprintf("%d", werte.exemplare)}
 			if mitPreisen {
-				p.CellFormat(bExemplare, 6, fmt.Sprintf("%d", werte.exemplare), "1", 0, "C", false, 0, "")
-				p.CellFormat(35, 6, tr(werte.betrag.Euro()), "1", 1, "R", false, 0, "")
-			} else {
-				p.CellFormat(bExemplare, 6, fmt.Sprintf("%d", werte.exemplare), "1", 1, "C", false, 0, "")
+				zeile = append(zeile, werte.betrag.Euro())
 			}
+			zeichneTabellenZeile(p, tr, spalten, zeile)
 		}
 	}
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(240, 240, 240)
-	p.CellFormat(bMonat, 7, tr("Gesamt"), "1", 0, "L", true, 0, "")
-	p.CellFormat(bAnzahl, 7, fmt.Sprintf("%d", len(bestellungen)), "1", 0, "C", true, 0, "")
+	gesamt := []string{"Gesamt", fmt.Sprintf("%d", len(bestellungen)), fmt.Sprintf("%d", gesamtExemplare)}
 	if mitPreisen {
-		p.CellFormat(bExemplare, 7, fmt.Sprintf("%d", gesamtExemplare), "1", 0, "C", true, 0, "")
-		p.CellFormat(35, 7, tr(gesamtBetrag.Euro()), "1", 1, "R", true, 0, "")
-	} else {
-		p.CellFormat(bExemplare, 7, fmt.Sprintf("%d", gesamtExemplare), "1", 1, "C", true, 0, "")
+		gesamt = append(gesamt, gesamtBetrag.Euro())
 	}
-	p.SetFillColor(255, 255, 255)
+	zeichneBerichtSummenzeile(p, tr, spalten, gesamt)
 	p.Ln(10)
 }
 
@@ -103,24 +94,13 @@ func zeichneBerichtLieferanten(p *gofpdf.Fpdf, tr func(string) string, bestellun
 		jeLieferant[o.LieferantName].exemplare += o.AnzahlExemplare
 		jeLieferant[o.LieferantName].betrag += o.Gesamtbetrag
 	}
-	ueberschrift := "Ausgaben nach Lieferant"
+	ueberschrift, letzte := "Ausgaben nach Lieferant", "Betrag"
 	if !mitPreisen {
-		ueberschrift = "Bestellungen nach Lieferant"
+		ueberschrift, letzte = "Bestellungen nach Lieferant", "Exemplare"
 	}
-	p.SetFont(pdfzeichen.Schrift, "B", 11)
-	p.Cell(0, 8, tr(ueberschrift))
-	p.Ln(8)
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(220, 220, 220)
-	p.CellFormat(85, 7, tr("Lieferant"), "1", 0, "L", true, 0, "")
-	p.CellFormat(40, 7, tr("Bestellungen"), "1", 0, "C", true, 0, "")
-	if mitPreisen {
-		p.CellFormat(45, 7, tr("Betrag"), "1", 1, "R", true, 0, "")
-	} else {
-		p.CellFormat(45, 7, tr("Exemplare"), "1", 1, "C", true, 0, "")
-	}
-	p.SetFont(pdfzeichen.Schrift, "", 9)
-	p.SetFillColor(255, 255, 255)
+	zeichneBerichtAbschnitt(p, tr, ueberschrift)
+	spalten := []tabellenSpalte{{Breite: 100, Kopf: "Lieferant"}, {Breite: 30, Kopf: "Bestellungen", Rechts: true}, {Breite: 40, Kopf: letzte, Rechts: true}}
+	zeichneTabellenKopf(p, tr, spalten)
 	// Eine Map hat keine Reihenfolge: Ohne die sortierten Namen stünden die Lieferanten bei
 	// jedem Druck anders untereinander. Geordnet wie ein deutsches Register (ordnung.Sortiere);
 	// slices.Sort legt vorher fest, wie zwei Namen mit demselben Schlüssel stehen.
@@ -132,13 +112,11 @@ func zeichneBerichtLieferanten(p *gofpdf.Fpdf, tr func(string) string, bestellun
 	ordnung.Sortiere(namen, func(name string) string { return name })
 	for _, name := range namen {
 		werte := jeLieferant[name]
-		p.CellFormat(85, 6, tr(name), "1", 0, "L", false, 0, "")
-		p.CellFormat(40, 6, fmt.Sprintf("%d", werte.count), "1", 0, "C", false, 0, "")
-		if mitPreisen {
-			p.CellFormat(45, 6, tr(werte.betrag.Euro()), "1", 1, "R", false, 0, "")
-		} else {
-			p.CellFormat(45, 6, fmt.Sprintf("%d", werte.exemplare), "1", 1, "C", false, 0, "")
+		wert := werte.betrag.Euro()
+		if !mitPreisen {
+			wert = fmt.Sprintf("%d", werte.exemplare)
 		}
+		zeichneTabellenZeile(p, tr, spalten, []string{name, fmt.Sprintf("%d", werte.count), wert})
 	}
 	p.Ln(10)
 }

@@ -163,9 +163,9 @@ func TestErzeugeSchulbuecher_Kuerzen(t *testing.T) {
 		case "ISBN-PROBE-1":
 			gefunden++
 			titel, autor, zweig := texte[stelle-2], texte[stelle-1], texte[stelle+2]
-			pdftest.InSpalte(t, titel, langerTitel, 8, breiteTitel-2)
-			pdftest.InSpalte(t, autor, langerAutor, 8, spAutor-2)
-			pdftest.InSpalte(t, zweig, langerZweig, 8, spZweig-2)
+			pdftest.InSpalte(t, titel, langerTitel, tabellenSchrift, breiteTitel-2)
+			pdftest.InSpalte(t, autor, langerAutor, tabellenSchrift, spAutor-2)
+			pdftest.InSpalte(t, zweig, langerZweig, tabellenSchrift, spZweig-2)
 			if titel == langerTitel || autor == langerAutor || zweig == langerZweig {
 				t.Errorf("lange Texte stehen ungekürzt da: %q, %q, %q", titel, autor, zweig)
 			}

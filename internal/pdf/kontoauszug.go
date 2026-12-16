@@ -104,14 +104,14 @@ func ErzeugeKontoauszuege(eintraege []KontoauszugEintrag, schule SchuleInfo, mit
 
 // kontoauszugSeite baut die Zeilen einer Seite des Auszugs.
 func kontoauszugSeite(schueler KontoauszugSchueler, buecher []KontoauszugBuch, schule SchuleInfo, jetzt time.Time, mitUnterschrift bool) []core.Row {
-	// Der Kopf der Schule wie bei Bestandsbuch und Bestellbericht (bestandsbuchKopf): Name fett,
+	// Der Kopf der Schule wie bei Bestandsbuch und Bestellbericht (zeichneBlattKopf): Name fett,
 	// darunter die Anschrift klein und grau.
 	zeilen := []core.Row{
 		row.New(6).Add(
-			col.New().Add(marotoText(schule.Name, props.Text{Size: 12, Style: fontstyle.Bold})),
+			col.New().Add(marotoText(schule.Kopfname(), props.Text{Size: 12, Style: fontstyle.Bold})),
 		),
 		row.New(10).Add(
-			col.New().Add(marotoText(schule.Absenderzeile(), props.Text{
+			col.New().Add(marotoText(schule.Anschriftzeile(), props.Text{
 				Size:  8,
 				Color: &props.Color{Red: 100, Green: 100, Blue: 100},
 			})),

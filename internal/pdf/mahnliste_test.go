@@ -157,7 +157,7 @@ func TestMahnliste_JeSchuelerEineSeiteMitSeinenBuechern(t *testing.T) {
 	// Name und Klasse stehen hinter ihrem Wort, die Spalten einer Zeile in der Reihenfolge der Köpfe.
 	gesetzt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " | ")
 	for _, zeile := range []string{
-		"Name: | Anna Apfel | Klasse: | 05F",
+		"Name | Anna Apfel | Klasse | 05F",
 		"Buchtitel | Autor | Barcode | Fällig | Tage überfällig",
 		"Gregs Tagebuch | Jeff Kinney | B-00042 | 01.06.2026 | 9 Tage",
 		"Atlas | Diercke | B-00815 | 12.05.2026 | 29 Tage | Mathebuch 7 | Lambacher | B-00816 | 13.05.2026 | 28 Tage",
@@ -201,8 +201,8 @@ func TestMahnliste_TitelUndAutorBleibenInIhrerSpalte(t *testing.T) {
 			}
 			// Vor der Nummer des Strichcodes stehen Titel und Autor der Zeile.
 			titel, autor := texte[stelle-2], texte[stelle-1]
-			pdftest.InSpalte(t, titel, med.Titel, 8, 50)
-			pdftest.InSpalte(t, autor, med.Autor, 8, 24)
+			pdftest.InSpalte(t, titel, med.Titel, tabellenSchrift, mahnlisteSpalteTitel-2*berichtZellRand)
+			pdftest.InSpalte(t, autor, med.Autor, tabellenSchrift, mahnlisteSpalteAutor-2*berichtZellRand)
 			gekuerzt[med.Barcode+" Titel"] = titel != med.Titel
 			gekuerzt[med.Barcode+" Autor"] = autor != med.Autor
 		}
@@ -220,7 +220,9 @@ func TestMahnliste_TitelUndAutorBleibenInIhrerSpalte(t *testing.T) {
 
 // Ab 15 Tagen über der Frist steht die Zahl der Tage in Rot, bis 14 nicht.
 func TestMahnliste_AbFuenfzehnTagenStehtDieZahlInRot(t *testing.T) {
-	const rot = "0.784 0.118 0.118 rg"
+	// So schreibt gofpdf die Farbe für Fehler in den Inhalt der Seite.
+	r, g, b := farbeFehler.rgb()
+	rot := fmt.Sprintf("%.3f %.3f %.3f rg", float64(r)/255, float64(g)/255, float64(b)/255)
 	for _, f := range []struct {
 		tage    int
 		willRot bool

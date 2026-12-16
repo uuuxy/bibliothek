@@ -57,8 +57,6 @@ type BestellberichtPosition struct {
 	Einzelpreis betrag.Cent
 }
 
-// bestellungen nennt die Bestellungen aller Blöcke hintereinander, für Summen und Übersichten
-// über den ganzen Bericht.
 func (b Bestellbericht) bestellungen() []BestellberichtBestellung {
 	var alle []BestellberichtBestellung
 	for _, topf := range b.Toepfe {
@@ -67,19 +65,43 @@ func (b Bestellbericht) bestellungen() []BestellberichtBestellung {
 	return alle
 }
 
+// Satzspiegel des Berichts: 20 mm Rand links und rechts.
+const (
+	berichtLinks  = 20.0
+	berichtBreite = 170.0
+)
+
+// zeichneBerichtAbschnitt setzt die Überschrift eines Abschnitts.
+func zeichneBerichtAbschnitt(p *gofpdf.Fpdf, tr func(string) string, text string) {
+	p.SetFont(pdfzeichen.Schrift, "B", 12.5)
+	setzeTinte(p, farbeOnSurface)
+	p.CellFormat(berichtBreite, 8, tr(text), "", 1, "L", false, 0, "")
+	p.Ln(2)
+}
+
 // berichtSpalten sind die Spaltenbreiten der Positionstabelle. Mit Preisen folgen Einzelpreis,
-// Nachlass und Betrag (20, 16 und 20 mm); ohne verteilen sich Titel, ISBN und Menge auf dieselben
-// 170 mm.
+// Nachlass und Betrag; ohne verteilen sich Titel, ISBN und Menge auf dieselben 170 mm.
 type berichtSpalten struct {
 	Titel, ISBN, Menge float64
 }
 
 func spaltenFuerBericht(mitPreisen bool) berichtSpalten {
 	if mitPreisen {
-		return berichtSpalten{Titel: 70, ISBN: 30, Menge: 14}
+		return berichtSpalten{Titel: 66, ISBN: 32, Menge: 14}
 	}
 	// Breitere Titelspalte trägt mehr Text.
 	return berichtSpalten{Titel: 103, ISBN: 43, Menge: 24}
+}
+
+func (s berichtSpalten) tabelle(mitPreisen bool) []tabellenSpalte {
+	spalten := []tabellenSpalte{{Breite: s.Titel, Kopf: "Titel"}, {Breite: s.ISBN, Kopf: "ISBN"}, {Breite: s.Menge, Kopf: "Menge", Rechts: true}}
+	if mitPreisen {
+		spalten = append(spalten,
+			tabellenSpalte{Breite: 20, Kopf: "Einzelpreis", Rechts: true},
+			tabellenSpalte{Breite: 16, Kopf: "Nachlass", Rechts: true},
+			tabellenSpalte{Breite: 22, Kopf: "Betrag", Rechts: true})
+	}
+	return spalten
 }
 
 // berichtRahmen bündelt, was für den ganzen Bericht gilt; als einzelne Argumente reichte
@@ -92,97 +114,84 @@ type berichtRahmen struct {
 	MitPreisen      bool
 }
 
-// zeichneBerichtBestellKopf setzt die Kopfzeile einer einzelnen Bestellung (Datum, Lieferant,
-// Kundennummer). Das Datum ist der Kalendertag der Schule, an dem bestellt wurde.
+// zeichneBerichtBestellKopf setzt den Kopf einer Bestellung auf einem hellen Band: Lieferant,
+// Kundennummer, rechts der Kalendertag der Schule, an dem bestellt wurde.
 func zeichneBerichtBestellKopf(p *gofpdf.Fpdf, tr func(string) string, o BestellberichtBestellung) {
+	y := p.GetY()
+	setzeFuellung(p, farbeSurfaceContainerLow)
+	p.RoundedRect(berichtLinks, y, berichtBreite, 8, 1.6, "1234", "F")
 	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(235, 235, 245)
-	kopf := fmt.Sprintf("%s  ·  %s", o.Bestelldatum.In(schulzeit.Zone()).Format(datumsformat), o.LieferantName)
+	setzeTinte(p, farbeOnSurface)
+	name := pdfzeichen.KuerzeAufZelle(p, tr, o.LieferantName, 100)
+	breite := p.GetStringWidth(tr(name)) + 2*p.GetCellMargin()
+	p.CellFormat(breite, 8, tr(name), "", 0, "L", false, 0, "")
+	p.SetFont(pdfzeichen.Schrift, "", 8.5)
+	setzeTinte(p, farbeOnSurfaceVariant)
 	// Ohne Kundennummer endet die Zeile beim Lieferanten, wie die Bestellung auf dem Bildschirm.
 	if o.Kundennummer != "" {
-		kopf += "  ·  Kd.-Nr. " + o.Kundennummer
+		p.CellFormat(60, 8, tr("Kd.-Nr. "+o.Kundennummer), "", 0, "L", false, 0, "")
 	}
-	p.CellFormat(0, 7, tr(kopf), "LTR", 1, "L", true, 0, "")
-	p.SetFillColor(255, 255, 255)
+	p.SetX(berichtLinks)
+	p.CellFormat(berichtBreite, 8, tr("bestellt am "+o.Bestelldatum.In(schulzeit.Zone()).Format(datumsformat)), "", 1, "R", false, 0, "")
+	setzeTinte(p, farbeOnSurface)
+	p.Ln(0.5)
 }
 
-// zeichneBerichtSpaltenkoepfe setzt die Überschriftenzeile der Positionstabelle.
-func zeichneBerichtSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string, s berichtSpalten, mitPreisen bool) {
-	p.SetFont(pdfzeichen.Schrift, "B", 8)
-	p.SetFillColor(245, 245, 245)
-	p.CellFormat(s.Titel, 6, tr("Titel"), "1", 0, "L", true, 0, "")
-	p.CellFormat(s.ISBN, 6, tr("ISBN"), "1", 0, "C", true, 0, "")
-	if mitPreisen {
-		p.CellFormat(s.Menge, 6, tr("Menge"), "1", 0, "C", true, 0, "")
-		p.CellFormat(20, 6, tr("Einzelpr."), "1", 0, "R", true, 0, "")
-		p.CellFormat(16, 6, tr("Nachlass"), "1", 0, "R", true, 0, "")
-		p.CellFormat(20, 6, tr("Gesamt"), "1", 1, "R", true, 0, "")
-	} else {
-		p.CellFormat(s.Menge, 6, tr("Menge"), "1", 1, "C", true, 0, "")
-	}
-	p.SetFillColor(255, 255, 255)
-}
-
-// zeichneBerichtPositionen setzt die Titelzeilen einer Bestellung, mit Seitenumbruch am Fuß. Der
-// Betrag einer Zeile ist der nach dem Nachlass der Bestellung, je Zeile gerundet wie ihre Summe:
-// Die Spalte geht in der Summe auf.
+// zeichneBerichtPositionen setzt die Titelzeilen einer Bestellung; bricht die Seite, steht der
+// Kopf der Tabelle oben noch einmal. Der Betrag einer Zeile ist der nach dem Nachlass der
+// Bestellung, je Zeile gerundet wie ihre Summe: Die Spalte geht in der Summe auf.
 func zeichneBerichtPositionen(p *gofpdf.Fpdf, tr func(string) string, o BestellberichtBestellung, s berichtSpalten, mitPreisen bool) {
 	satz, nachlass := 0, "–"
 	if o.Nachlass != nil {
 		satz, nachlass = *o.Nachlass, fmt.Sprintf("%d %%", *o.Nachlass)
 	}
-	p.SetFont(pdfzeichen.Schrift, "", 8)
+	spalten := s.tabelle(mitPreisen)
+	zeichneTabellenKopf(p, tr, spalten)
 	for _, pos := range o.Positionen {
-		if p.GetY() > 265 {
+		if p.GetY() > berichtUmbruchAbY {
 			p.AddPage()
+			zeichneTabellenKopf(p, tr, spalten)
 		}
 		isbn := pos.ISBN
 		if isbn == "" {
 			isbn = "–"
 		}
+		p.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 		// Gekürzt wird auf die gedruckte Breite der Zelle; gofpdf druckt Überlanges über die ISBN.
-		titel := pdfzeichen.KuerzeAufZelle(p, tr, pos.TitelName, s.Titel)
-		p.CellFormat(s.Titel, 5, tr(titel), "1", 0, "L", false, 0, "")
-		p.CellFormat(s.ISBN, 5, tr(isbn), "1", 0, "C", false, 0, "")
+		werte := []string{pdfzeichen.KuerzeAufZelle(p, tr, pos.TitelName, s.Titel), isbn, fmt.Sprintf("%d", pos.Menge)}
 		if mitPreisen {
-			p.CellFormat(s.Menge, 5, fmt.Sprintf("%d", pos.Menge), "1", 0, "C", false, 0, "")
-			p.CellFormat(20, 5, tr(pos.Einzelpreis.Euro()), "1", 0, "R", false, 0, "")
-			p.CellFormat(16, 5, tr(nachlass), "1", 0, "R", false, 0, "")
-			p.CellFormat(20, 5, tr(pos.Einzelpreis.ZeileNachNachlass(pos.Menge, satz).Euro()), "1", 1, "R", false, 0, "")
-		} else {
-			p.CellFormat(s.Menge, 5, fmt.Sprintf("%d", pos.Menge), "1", 1, "C", false, 0, "")
+			werte = append(werte, pos.Einzelpreis.Euro(), nachlass, pos.Einzelpreis.ZeileNachNachlass(pos.Menge, satz).Euro())
 		}
+		zeichneTabellenZeile(p, tr, spalten, werte)
 	}
 }
 
-// zeichneBerichtBestellSumme setzt die Abschlusszeile einer einzelnen Bestellung.
+// zeichneBerichtBestellSumme setzt die Abschlusszeile einer Bestellung: rechts die Summe, fett.
 func zeichneBerichtBestellSumme(p *gofpdf.Fpdf, tr func(string) string, o BestellberichtBestellung, mitPreisen bool) {
-	p.SetFont(pdfzeichen.Schrift, "B", 8)
-	p.SetFillColor(235, 235, 245)
+	p.SetFont(pdfzeichen.Schrift, "", 8)
+	setzeTinte(p, farbeOnSurfaceVariant)
+	text := "Summe: " + exemplarText(o.AnzahlExemplare)
 	if mitPreisen {
-		p.CellFormat(150, 6, tr(fmt.Sprintf("Summe: %s", exemplarText(o.AnzahlExemplare))), "LBR", 0, "R", true, 0, "")
-		p.CellFormat(20, 6, tr(o.Gesamtbetrag.Euro()), "1", 1, "R", true, 0, "")
+		p.CellFormat(berichtBreite-22, 7, tr(text), "", 0, "R", false, 0, "")
+		p.SetFont(pdfzeichen.Schrift, "B", 9)
+		setzeTinte(p, farbeOnSurface)
+		p.CellFormat(22, 7, tr(o.Gesamtbetrag.Euro()), "", 1, "R", false, 0, "")
 	} else {
-		p.CellFormat(170, 6, tr("Summe: "+exemplarText(o.AnzahlExemplare)), "LBR", 1, "R", true, 0, "")
+		p.CellFormat(berichtBreite, 7, tr(text), "", 1, "R", false, 0, "")
 	}
-	p.SetFillColor(255, 255, 255)
+	setzeTinte(p, farbeOnSurface)
 	p.Ln(5)
 }
 
-// zeichneBerichtGesamtsumme setzt die Schlusszeile über alle Bestellungen des Zeitraums.
+// zeichneBerichtGesamtsumme setzt die Schlusszeile über alle Bestellungen des Zeitraums, auf
+// der Fläche der Hauptfarbe wie die Kachel mit dem Gesamtbetrag oben.
 func zeichneBerichtGesamtsumme(p *gofpdf.Fpdf, tr func(string) string, r berichtRahmen) {
-	p.Ln(4)
-	p.SetFont(pdfzeichen.Schrift, "B", 11)
-	p.SetFillColor(220, 230, 255)
 	zeitraum := fmt.Sprintf("%s–%s", r.Von.Format(datumsformat), r.Bis.Format(datumsformat))
 	if r.MitPreisen {
-		p.CellFormat(150, 9, tr("Gesamtbetrag "+zeitraum), "1", 0, "R", true, 0, "")
-		p.CellFormat(20, 9, tr(r.GesamtBetrag.Euro()), "1", 1, "R", true, 0, "")
-	} else {
-		p.CellFormat(150, 9, tr("Gesamt "+zeitraum), "1", 0, "R", true, 0, "")
-		p.CellFormat(20, 9, fmt.Sprintf("%d", r.GesamtExemplare), "1", 1, "R", true, 0, "")
+		zeichneGesamtband(p, tr, "Gesamtbetrag "+zeitraum, r.GesamtBetrag.Euro())
+		return
 	}
-	p.SetFillColor(255, 255, 255)
+	zeichneGesamtband(p, tr, "Gesamt "+zeitraum, exemplarText(r.GesamtExemplare))
 }
 
 // zeichneBerichtDetailliste setzt je Topf einen Block mit seinen Bestellungen und seiner Summe,
@@ -190,16 +199,17 @@ func zeichneBerichtGesamtsumme(p *gofpdf.Fpdf, tr func(string) string, r bericht
 // und keine Closures: Eine Closure zählt bei der Komplexität als weitere Ebene.
 func zeichneBerichtDetailliste(p *gofpdf.Fpdf, tr func(string) string, toepfe []BestellberichtTopf, r berichtRahmen) {
 	if r.Bestellungen == 0 {
-		p.SetFont(pdfzeichen.Schrift, "I", 10)
-		p.SetTextColor(120, 120, 120)
-		p.Cell(0, 8, tr("Keine Bestellungen im gewählten Zeitraum."))
-		p.SetTextColor(0, 0, 0)
+		p.SetFont(pdfzeichen.Schrift, "", 10)
+		setzeTinte(p, farbeOnSurfaceVariant)
+		p.CellFormat(berichtBreite, 8, tr("Keine Bestellungen im gewählten Zeitraum."), "", 1, "L", false, 0, "")
+		setzeTinte(p, farbeOnSurface)
 		return
 	}
-
-	p.SetFont(pdfzeichen.Schrift, "B", 11)
-	p.Cell(0, 8, tr("Bestellungen im Detail"))
-	p.Ln(8)
+	// Die Überschrift bleibt mit dem ersten Topf und seiner ersten Bestellung zusammen.
+	if p.GetY() > berichtUmbruchAbY-50 {
+		p.AddPage()
+	}
+	zeichneBerichtAbschnitt(p, tr, "Bestellungen im Detail")
 
 	spalten := spaltenFuerBericht(r.MitPreisen)
 	for _, topf := range toepfe {
@@ -207,13 +217,13 @@ func zeichneBerichtDetailliste(p *gofpdf.Fpdf, tr func(string) string, toepfe []
 		if len(topf.Bestellungen) == 0 {
 			continue
 		}
-		zeichneBerichtTopfKopf(p, tr, topf.Beschriftung)
+		zeichneAbschnittKopf(p, tr, topf.Beschriftung)
 		for _, o := range topf.Bestellungen {
-			if p.GetY() > 240 {
+			// Kopf, Spaltenköpfe und zwei Zeilen einer Bestellung stehen auf derselben Seite.
+			if p.GetY() > berichtUmbruchAbY-32 {
 				p.AddPage()
 			}
 			zeichneBerichtBestellKopf(p, tr, o)
-			zeichneBerichtSpaltenkoepfe(p, tr, spalten, r.MitPreisen)
 			zeichneBerichtPositionen(p, tr, o, spalten, r.MitPreisen)
 			zeichneBerichtBestellSumme(p, tr, o, r.MitPreisen)
 		}
@@ -232,70 +242,69 @@ func berichtSumme(bestellungen []BestellberichtBestellung) (summe betrag.Cent, e
 	return summe, exemplare
 }
 
-// zeichneBerichtTopfKopf setzt die Überschrift eines Topf-Blocks.
-func zeichneBerichtTopfKopf(p *gofpdf.Fpdf, tr func(string) string, beschriftung string) {
-	if p.GetY() > 235 {
-		p.AddPage()
-	}
-	p.SetFont(pdfzeichen.Schrift, "B", 10)
-	p.SetFillColor(235, 240, 250)
-	p.CellFormat(170, 7, tr(" "+beschriftung), "1", 1, "L", true, 0, "")
-	p.SetFillColor(255, 255, 255)
-	p.Ln(2)
-}
-
-// zeichneBerichtTopfSumme setzt die Abschlusszeile eines Topf-Blocks — die Zahl, die in die
-// Abrechnung dieses Topfs geht.
+// zeichneBerichtTopfSumme setzt die Abschlusszeile eines Topf-Blocks, die Zahl, die in die
+// Abrechnung dieses Topfs geht: links Topf und Mengen, rechts der Betrag.
 func zeichneBerichtTopfSumme(p *gofpdf.Fpdf, tr func(string) string, topf BestellberichtTopf, mitPreisen bool) {
 	summe, exemplare := berichtSumme(topf.Bestellungen)
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(225, 232, 245)
-	beschriftung := fmt.Sprintf("Summe %s: %s, %s", topf.Beschriftung,
-		anzahlText(len(topf.Bestellungen), "Bestellung", "Bestellungen"), exemplarText(exemplare))
+	mengen := anzahlText(len(topf.Bestellungen), "Bestellung", "Bestellungen") + ", " + exemplarText(exemplare)
+	wert := ""
 	if mitPreisen {
-		p.CellFormat(150, 7, tr(beschriftung), "1", 0, "R", true, 0, "")
-		p.CellFormat(20, 7, tr(summe.Euro()), "1", 1, "R", true, 0, "")
-	} else {
-		p.CellFormat(170, 7, tr(beschriftung), "1", 1, "R", true, 0, "")
+		wert = summe.Euro()
 	}
-	p.SetFillColor(255, 255, 255)
-	p.Ln(6)
+	zeichneSummenband(p, tr, "Summe "+topf.Beschriftung, mengen, wert)
 }
 
-// ErzeugeBestellbericht setzt den Bericht: Kopf der Schule, Zeitraum, Zusammenfassung, in
-// der Jahresansicht die zwei Übersichten, dann die Bestellungen je Topf.
+// zeichneBerichtKennzahlen setzt die Kacheln unter dem Titel: Bestellungen, Exemplare und, mit
+// Preisen, der Gesamtbetrag als größte Zahl auf der Fläche der Hauptfarbe.
+func zeichneBerichtKennzahlen(p *gofpdf.Fpdf, tr func(string) string, bestellungen, exemplare int, summe betrag.Cent, mitPreisen bool) {
+	type kachel struct {
+		beschriftung, wert string
+		haupt              bool
+	}
+	kacheln := []kachel{{"Bestellungen", fmt.Sprintf("%d", bestellungen), false}, {"Exemplare", fmt.Sprintf("%d", exemplare), false}}
+	if mitPreisen {
+		kacheln = append(kacheln, kachel{"Gesamtbetrag", summe.Euro(), true})
+	}
+	const abstand, hoehe = 4.0, 21.0
+	breite := (berichtBreite - abstand*float64(len(kacheln)-1)) / float64(len(kacheln))
+	y := p.GetY()
+	for i, k := range kacheln {
+		x := berichtLinks + float64(i)*(breite+abstand)
+		beschriftung, wert, groesse := farbeOnSurfaceVariant, farbeOnSurface, 16.0
+		setzeFuellung(p, farbeSurfaceContainerLow)
+		if k.haupt {
+			setzeFuellung(p, farbePrimaryContainer)
+			beschriftung, wert, groesse = farbeOnPrimaryContainer, farbeOnPrimaryContainer, 18.0
+		}
+		p.RoundedRect(x, y, breite, hoehe, 2.5, "1234", "F")
+		p.SetXY(x+2, y+3)
+		p.SetFont(pdfzeichen.Schrift, "", 8.5)
+		setzeTinte(p, beschriftung)
+		p.CellFormat(breite-4, 5, tr(k.beschriftung), "", 0, "L", false, 0, "")
+		p.SetXY(x+2, y+9.5)
+		p.SetFont(pdfzeichen.Schrift, "B", groesse)
+		setzeTinte(p, wert)
+		p.CellFormat(breite-4, 8, tr(k.wert), "", 0, "L", false, 0, "")
+	}
+	setzeTinte(p, farbeOnSurface)
+	p.SetXY(berichtLinks, y+hoehe)
+	p.Ln(10)
+}
+
+// ErzeugeBestellbericht setzt den Bericht: Kopf der Schule, Zeitraum, Kennzahlen, in der
+// Jahresansicht die zwei Übersichten, dann die Bestellungen je Topf. Jede Seite trägt unten
+// Titel, Zeitraum und Seitenzahl.
 func ErzeugeBestellbericht(b Bestellbericht, schule SchuleInfo) ([]byte, error) {
 	p := pdfzeichen.NewDokument()
-	p.SetMargins(20, 20, 20)
+	p.SetMargins(berichtLinks, 18, berichtLinks)
 	p.SetAutoPageBreak(true, 20)
+	p.SetCellMargin(berichtZellRand)
 	tr := pdfzeichen.Ersetze
+	zeitraum := fmt.Sprintf("%s–%s", b.Von.Format(datumsformat), b.Bis.Format(datumsformat))
+	setzeBlattFuss(p, tr, b.Titel+" · "+zeitraum)
 	p.AddPage()
+	zeichneBlattKopf(p, tr, schule, b.Titel, fmt.Sprintf("Zeitraum: %s bis %s", b.Von.Format(datumsformat), b.Bis.Format(datumsformat)))
 
-	// Briefkopf
-	p.SetFont(pdfzeichen.Schrift, "B", 12)
-	p.Cell(0, 8, tr(schule.Name))
-	p.Ln(5)
-	p.SetFont(pdfzeichen.Schrift, "", 8)
-	p.SetTextColor(100, 100, 100)
-	p.Cell(0, 4, tr(schule.Absenderzeile()))
-	p.SetTextColor(0, 0, 0)
-	p.Ln(12)
-
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.CellFormat(0, 6, tr(schule.ortDatum(schulzeit.Jetzt().Format(datumsformat))), "", 1, "R", false, 0, "")
-	p.Ln(6)
-
-	// Berichtstitel
-	p.SetFont(pdfzeichen.Schrift, "B", 14)
-	p.Cell(0, 10, tr(b.Titel))
-	p.Ln(7)
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.SetTextColor(80, 80, 80)
-	p.Cell(0, 6, tr(fmt.Sprintf("Zeitraum: %s bis %s", b.Von.Format(datumsformat), b.Bis.Format(datumsformat))))
-	p.SetTextColor(0, 0, 0)
-	p.Ln(12)
-
-	// Zusammenfassung
 	bestellungen := b.bestellungen()
 	var gesamtBetrag betrag.Cent
 	var gesamtExemplare int
@@ -303,27 +312,17 @@ func ErzeugeBestellbericht(b Bestellbericht, schule SchuleInfo) ([]byte, error) 
 		gesamtBetrag += o.Gesamtbetrag
 		gesamtExemplare += o.AnzahlExemplare
 	}
+	zeichneBerichtKennzahlen(p, tr, len(bestellungen), gesamtExemplare, gesamtBetrag, b.MitPreisen)
 
-	p.SetFillColor(240, 245, 255)
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	if b.MitPreisen {
-		p.CellFormat(60, 10, tr(fmt.Sprintf("Bestellungen: %d", len(bestellungen))), "1", 0, "C", true, 0, "")
-		p.CellFormat(60, 10, tr(fmt.Sprintf("Exemplare: %d", gesamtExemplare)), "1", 0, "C", true, 0, "")
-		p.CellFormat(50, 10, tr("Gesamtbetrag: "+gesamtBetrag.Euro()), "1", 1, "C", true, 0, "")
-	} else {
-		p.CellFormat(85, 10, tr(fmt.Sprintf("Bestellungen: %d", len(bestellungen))), "1", 0, "C", true, 0, "")
-		p.CellFormat(85, 10, tr(fmt.Sprintf("Exemplare: %d", gesamtExemplare)), "1", 1, "C", true, 0, "")
-	}
-	p.SetFillColor(255, 255, 255)
-	p.Ln(10)
-
-	// Jahresübersicht-Tabellen
+	// Im Jahresbericht steht die Übersicht allein auf der ersten Seite, die Bestellungen folgen.
 	if b.Jahresansicht {
 		zeichneBerichtMonate(p, tr, bestellungen, gesamtExemplare, gesamtBetrag, b.MitPreisen)
 		zeichneBerichtLieferanten(p, tr, bestellungen, b.MitPreisen)
+		if len(bestellungen) > 0 {
+			p.AddPage()
+		}
 	}
 
-	// Detailliste
 	zeichneBerichtDetailliste(p, tr, b.Toepfe, berichtRahmen{
 		Von: b.Von, Bis: b.Bis, Bestellungen: len(bestellungen),
 		GesamtBetrag: gesamtBetrag, GesamtExemplare: gesamtExemplare,

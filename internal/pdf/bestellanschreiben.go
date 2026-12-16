@@ -85,12 +85,10 @@ const (
 
 // anschreibenSpaltenkoepfe setzt die Köpfe der Tabelle und stellt die Schrift der Zeilen ein.
 func anschreibenSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string) {
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.SetFillColor(230, 230, 230)
-	p.CellFormat(anschreibenSpalteTitel, anschreibenKopfHoehe, tr("Buchtitel"), "1", 0, "L", true, 0, "")
-	p.CellFormat(anschreibenSpalteAutor, anschreibenKopfHoehe, tr("Autor"), "1", 0, "L", true, 0, "")
-	p.CellFormat(anschreibenSpalteISBN, anschreibenKopfHoehe, tr("ISBN"), "1", 0, "L", true, 0, "")
-	p.CellFormat(anschreibenSpalteMenge, anschreibenKopfHoehe, tr("Menge"), "1", 1, "C", true, 0, "")
+	zeichneTabellenKopf(p, tr, []tabellenSpalte{
+		{Breite: anschreibenSpalteTitel, Kopf: "Buchtitel"}, {Breite: anschreibenSpalteAutor, Kopf: "Autor"},
+		{Breite: anschreibenSpalteISBN, Kopf: "ISBN"}, {Breite: anschreibenSpalteMenge, Kopf: "Menge", Rechts: true},
+	})
 	p.SetFont(pdfzeichen.Schrift, "", 9)
 }
 
@@ -105,13 +103,13 @@ func ErzeugeBestellanschreiben(b Bestellanschreiben, schule SchuleInfo) ([]byte,
 	p.SetY(10)
 	tr := pdfzeichen.Ersetze
 
-	// Kopf mit Name und Absenderzeile der Schule.
+	// Kopf mit Name und Anschrift der Schule.
 	p.SetFont(pdfzeichen.Schrift, "B", 12)
-	p.Cell(0, 8, tr(schule.Name))
+	p.Cell(0, 8, tr(schule.Kopfname()))
 	p.Ln(5)
 	p.SetFont(pdfzeichen.Schrift, "", 8)
 	p.SetTextColor(100, 100, 100)
-	p.Cell(0, 4, tr(schule.Absenderzeile()))
+	p.Cell(0, 4, tr(schule.Anschriftzeile()))
 	p.SetTextColor(0, 0, 0)
 	p.Ln(15)
 
@@ -143,10 +141,11 @@ func ErzeugeBestellanschreiben(b Bestellanschreiben, schule SchuleInfo) ([]byte,
 			p.AddPage()
 			anschreibenSpaltenkoepfe(p, tr)
 		}
-		p.CellFormat(anschreibenSpalteTitel, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.Titel, anschreibenSpalteTitel)), "1", 0, "L", false, 0, "")
-		p.CellFormat(anschreibenSpalteAutor, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.Autor, anschreibenSpalteAutor)), "1", 0, "L", false, 0, "")
-		p.CellFormat(anschreibenSpalteISBN, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.ISBN, anschreibenSpalteISBN)), "1", 0, "L", false, 0, "")
-		p.CellFormat(anschreibenSpalteMenge, anschreibenZeilenHoehe, fmt.Sprintf("%d", position.Menge), "1", 1, "C", false, 0, "")
+		p.CellFormat(anschreibenSpalteTitel, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.Titel, anschreibenSpalteTitel)), "", 0, "L", false, 0, "")
+		p.CellFormat(anschreibenSpalteAutor, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.Autor, anschreibenSpalteAutor)), "", 0, "L", false, 0, "")
+		p.CellFormat(anschreibenSpalteISBN, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.ISBN, anschreibenSpalteISBN)), "", 0, "L", false, 0, "")
+		p.CellFormat(anschreibenSpalteMenge, anschreibenZeilenHoehe, fmt.Sprintf("%d", position.Menge), "", 1, "R", false, 0, "")
+		zeichneTrennlinie(p, farbeOutlineVariant, 0.15, p.GetY())
 	}
 
 	// Gruß und Unterschrift stehen zusammen auf einer Seite.

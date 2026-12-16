@@ -285,15 +285,15 @@ func TestAbgangsbuchPDF_ZweiAbschnitteUndHinweis(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Abgangsbuch drucken: %v", err)
 	}
-	blatt := strings.Join(pdftest.Texte(t, roh), " ")
+	blatt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " ")
 
 	for _, muss := range []string{
 		"Abgangsbuch",
 		"16.03.2026", "15.09.2026", // der Zeitraum steht auf dem Blatt
 		"B-00042", "B-00815",
 		"Verlust", "Aussortiert",
-		"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + ": 1 Exemplar",
-		"Summe " + mitteltopf.Beschriftung(mitteltopf.Schultraeger) + ": 1 Exemplar",
+		"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + " 1 Exemplar",
+		"Summe " + mitteltopf.Beschriftung(mitteltopf.Schultraeger) + " 1 Exemplar",
 		"7 weitere Exemplare", // der Hinweis auf die Abgänge ohne Zeitpunkt
 		"3 Exemplare wurden in diesem Zeitraum mit ihrem Titel", // die zweite Lücke
 	} {
@@ -315,7 +315,7 @@ func TestAbgangsbuchPDF_LeererZeitraumSagtEs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Abgangsbuch drucken: %v", err)
 	}
-	blatt := strings.Join(pdftest.Texte(t, roh), " ")
+	blatt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " ")
 	if !strings.Contains(blatt, "kein Exemplar aus dem Bestand gegangen") {
 		t.Errorf("leerer Zeitraum sagt es nicht:\n%s", blatt)
 	}

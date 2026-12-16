@@ -106,17 +106,14 @@ func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, er
 	}
 	// Die Kopfzeile wiederholt sich auf jeder Seite — eine Bestandsliste wird ausgedruckt
 	// und weitergereicht, und Blatt 3 ohne Spaltennamen ist wertlos.
+	// Der Titel steht auf der ersten Seite, die Spaltenköpfe auf jeder.
 	pdf.SetHeaderFunc(func() {
-		pdf.SetFont(pdfzeichen.Schrift, "B", 14)
-		pdf.Cell(0, 9, tr(ueberschrift))
-		pdf.Ln(7)
-		pdf.SetFont(pdfzeichen.Schrift, "", 9)
-		pdf.SetTextColor(120, 120, 120)
-		pdf.Cell(0, 5, tr(schulbuchStandzeile(len(titel), zusatz)))
-		pdf.SetTextColor(0, 0, 0)
-		pdf.Ln(9)
+		if pdf.PageNo() == 1 {
+			zeichneBlattTitel(pdf, tr, ueberschrift, schulbuchStandzeile(len(titel), zusatz))
+		}
 		zeichneKopfzeile(pdf, tr, breiteTitel, mitGezaehlt)
 	})
+	setzeBlattFuss(pdf, tr, ueberschrift)
 
 	pdf.AddPage()
 	// Beim Export über alle Fächer trennt eine Zwischenüberschrift die Fächer, statt das
@@ -128,7 +125,7 @@ func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, er
 			letztesFach = t.Fach
 			// Der Trenner selbst darf nicht als letzte Zeile eines Blattes stehen: eine
 			// Fach-Überschrift ohne ein einziges Buch darunter ist keine Auskunft.
-			if pdf.GetY()+7+zeilenH > randUnten {
+			if pdf.GetY()+10+zeilenH > randUnten {
 				pdf.AddPage()
 			}
 			zeichneFachTrenner(pdf, tr, FachAnzeige(t.Fach))
@@ -143,9 +140,11 @@ func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, er
 		slog.Warn("Schulbuch-PDF: Cover nicht lesbar", "fehlend", fehlendeCover, "gesamt", len(titel))
 	}
 	if len(titel) == 0 {
-		pdf.SetFont(pdfzeichen.Schrift, "I", 10)
+		pdf.SetFont(pdfzeichen.Schrift, "", 10)
+		setzeTinte(pdf, farbeOnSurfaceVariant)
 		pdf.Ln(4)
 		pdf.Cell(0, 6, tr("Keine Schulbücher in dieser Auswahl."))
+		setzeTinte(pdf, farbeOnSurface)
 	}
 
 	var ausgabe bytes.Buffer
@@ -177,27 +176,21 @@ func schulbuchStandzeile(anzahl int, zusatz string) string {
 
 // zeichneKopfzeile schreibt die Spaltennamen.
 func zeichneKopfzeile(pdf *gofpdf.Fpdf, tr func(string) string, breiteTitel float64, mitGezaehlt bool) {
-	pdf.SetFont(pdfzeichen.Schrift, "B", 8)
-	pdf.SetFillColor(226, 232, 240)
-	pdf.CellFormat(spCover, 7, "", "1", 0, "C", true, 0, "")
-	pdf.CellFormat(breiteTitel, 7, tr("Titel"), "1", 0, "L", true, 0, "")
-	pdf.CellFormat(spAutor, 7, tr("Autor"), "1", 0, "L", true, 0, "")
-	pdf.CellFormat(spISBN, 7, tr("ISBN"), "1", 0, "L", true, 0, "")
-	pdf.CellFormat(spJg, 7, tr("Jahrg."), "1", 0, "C", true, 0, "")
-	pdf.CellFormat(spZweig, 7, tr("Schulzweig"), "1", 0, "L", true, 0, "")
-	if mitGezaehlt {
-		pdf.CellFormat(spGezaehlt, 7, tr("Gezählt"), "1", 0, "C", true, 0, "")
+	spalten := []tabellenSpalte{
+		{Breite: spCover}, {Breite: breiteTitel, Kopf: "Titel"}, {Breite: spAutor, Kopf: "Autor"},
+		{Breite: spISBN, Kopf: "ISBN"}, {Breite: spJg, Kopf: "Jahrg.", Rechts: true}, {Breite: spZweig, Kopf: "Schulzweig"},
 	}
-	pdf.CellFormat(spZahl, 7, tr("Ges."), "1", 0, "R", true, 0, "")
-	pdf.CellFormat(spZahl, 7, tr("Verl."), "1", 0, "R", true, 0, "")
-	pdf.CellFormat(spZahl, 7, tr("Verf."), "1", 1, "R", true, 0, "")
+	if mitGezaehlt {
+		spalten = append(spalten, tabellenSpalte{Breite: spGezaehlt, Kopf: "Gezählt"})
+	}
+	spalten = append(spalten, tabellenSpalte{Breite: spZahl, Kopf: "Ges.", Rechts: true},
+		tabellenSpalte{Breite: spZahl, Kopf: "Verl.", Rechts: true}, tabellenSpalte{Breite: spZahl, Kopf: "Verf.", Rechts: true})
+	zeichneTabellenKopf(pdf, tr, spalten)
 }
 
 // zeichneFachTrenner setzt eine Zwischenüberschrift über die Bücher eines Fachs.
 func zeichneFachTrenner(pdf *gofpdf.Fpdf, tr func(string) string, fach string) {
-	pdf.SetFont(pdfzeichen.Schrift, "B", 9)
-	pdf.SetFillColor(241, 245, 249)
-	pdf.CellFormat(nutzBreite, 7, tr(" "+fach), "1", 1, "L", true, 0, "")
+	zeichneAbschnittKopf(pdf, tr, fach)
 }
 
 // zeichneSchulbuchZeile rendert eine Zeile samt Cover. Fehlt das Bild, bleibt die
@@ -217,20 +210,21 @@ func zeichneSchulbuchZeile(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch
 		*fehlend++
 	}
 
-	pdf.SetFont(pdfzeichen.Schrift, "", 8)
+	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 	pdf.SetXY(randLinks, oben)
-	pdf.CellFormat(spCover, zeilenH, "", "1", 0, "", false, 0, "")
+	pdf.CellFormat(spCover, zeilenH, "", "", 0, "", false, 0, "")
 	zeichneTitelZelle(pdf, tr, t, breiteTitel)
-	pdf.CellFormat(spAutor, zeilenH, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Autor), spAutor)), "1", 0, "L", false, 0, "")
-	pdf.CellFormat(spISBN, zeilenH, tr(t.ISBN), "1", 0, "L", false, 0, "")
-	pdf.CellFormat(spJg, zeilenH, tr(jahrgangText(t)), "1", 0, "C", false, 0, "")
-	pdf.CellFormat(spZweig, zeilenH, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Zweig), spZweig)), "1", 0, "L", false, 0, "")
+	pdf.CellFormat(spAutor, zeilenH, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Autor), spAutor)), "", 0, "L", false, 0, "")
+	pdf.CellFormat(spISBN, zeilenH, tr(t.ISBN), "", 0, "L", false, 0, "")
+	pdf.CellFormat(spJg, zeilenH, tr(jahrgangText(t)), "", 0, "R", false, 0, "")
+	pdf.CellFormat(spZweig, zeilenH, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Zweig), spZweig)), "", 0, "L", false, 0, "")
 	if mitGezaehlt {
-		pdf.CellFormat(spGezaehlt, zeilenH, tr(t.Gezaehlt), "1", 0, "C", false, 0, "")
+		pdf.CellFormat(spGezaehlt, zeilenH, tr(t.Gezaehlt), "", 0, "L", false, 0, "")
 	}
-	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Gesamt), "1", 0, "R", false, 0, "")
-	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Verliehen), "1", 0, "R", false, 0, "")
-	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Verfuegbar), "1", 1, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Gesamt), "", 0, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Verliehen), "", 0, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Verfuegbar), "", 1, "R", false, 0, "")
+	zeichneTrennlinie(pdf, farbeOutlineVariant, 0.15, pdf.GetY())
 }
 
 // jahrgangText: „7", „12–13"; ohne Angabe (0) leer.
@@ -260,16 +254,16 @@ func FachAnzeige(fach string) string {
 func zeichneTitelZelle(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch, breite float64) {
 	titel := pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Titel), breite)
 	if len(t.Auflagen) < 2 {
-		pdf.CellFormat(breite, zeilenH, tr(titel), "1", 0, "L", false, 0, "")
+		pdf.CellFormat(breite, zeilenH, tr(titel), "", 0, "L", false, 0, "")
 		return
 	}
 	x, y := pdf.GetXY()
-	pdf.CellFormat(breite, zeilenH, "", "1", 0, "L", false, 0, "")
+	pdf.CellFormat(breite, zeilenH, "", "", 0, "L", false, 0, "")
 	pdf.SetXY(x, y+1.5)
 	pdf.CellFormat(breite, 4, tr(titel), "", 2, "L", false, 0, "")
 	pdf.SetFont(pdfzeichen.Schrift, "", 6.5)
 	pdf.MultiCell(breite, 3, tr(auflagenText(pdf, tr, t.Auflagen, breite)), "", "L", false)
-	pdf.SetFont(pdfzeichen.Schrift, "", 8)
+	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 	pdf.SetXY(x+breite, y)
 }
 

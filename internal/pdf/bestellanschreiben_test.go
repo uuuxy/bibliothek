@@ -67,7 +67,7 @@ func TestBestellanschreiben_SetztKopfBetreffTextUndTabelleInIhrerFolge(t *testin
 
 	gesetzt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " | ")
 	folge := strings.Join([]string{
-		"Testschule", "Testschule · Schulweg 1 · 12345 Beispielhausen",
+		"Testschule", "Schulweg 1 · 12345 Beispielhausen",
 		"Beispielhausen, den " + schulzeit.Jetzt().Format(datumsformat),
 		"An den Buchlieferanten",
 		"Betreff-Probe",

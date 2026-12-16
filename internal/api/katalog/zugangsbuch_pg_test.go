@@ -122,18 +122,18 @@ func TestZugangsbuchPDF_AbschnitteUndHinweis(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Zugangsbuch drucken: %v", err)
 	}
-	blatt := strings.Join(pdftest.Texte(t, roh), " ")
+	blatt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " ")
 
 	for _, muss := range []string{
 		"Zugangsbuch",
 		"16.03.2026", "15.09.2026",
 		"B-00100", "B-00200", "B-00300",
 		"Buchhandlung Land",
-		"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + ": 1 Exemplar",
-		"Summe " + mitteltopf.Beschriftung(mitteltopf.Schultraeger) + ": 1 Exemplar",
-		"Summe " + mitteltopf.OhneZuordnung + ": 1 Exemplar",
+		"Summe " + mitteltopf.Beschriftung(mitteltopf.Land) + " 1 Exemplar",
+		"Summe " + mitteltopf.Beschriftung(mitteltopf.Schultraeger) + " 1 Exemplar",
+		"Summe " + mitteltopf.OhneZuordnung + " 1 Exemplar",
 		"keine Bestellung hinterlegt", // der Hinweis, der die Einschränkung nennt
-		"Zugänge im Zeitraum: 3 Exemplare",
+		"Zugänge im Zeitraum 3 Exemplare",
 	} {
 		if !strings.Contains(blatt, muss) {
 			t.Errorf("auf dem Blatt fehlt %q:\n%s", muss, blatt)
@@ -154,7 +154,7 @@ func TestZugangsbuchPDF_LeererZeitraum(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Zugangsbuch drucken: %v", err)
 	}
-	blatt := strings.Join(pdftest.Texte(t, roh), " ")
+	blatt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " ")
 	if !strings.Contains(blatt, "kein Exemplar in den Bestand gekommen") {
 		t.Errorf("leerer Zeitraum sagt es nicht:\n%s", blatt)
 	}

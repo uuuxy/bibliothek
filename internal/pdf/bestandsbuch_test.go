@@ -26,7 +26,8 @@ func buchText(t *testing.T, roh []byte, err error) string {
 	if err != nil {
 		t.Fatalf("Blatt drucken: %v", err)
 	}
-	return blattText(t, roh)
+	// In der Reihenfolge des Drucks: Eine Zahl steht hinter ihrer Beschriftung.
+	return strings.Join(pdftest.TexteInReihenfolge(t, roh), " ")
 }
 
 func pruefeBlatt(t *testing.T, blatt string, muss, darfNicht []string) {
@@ -63,16 +64,16 @@ func TestAbgangsbuch_DrucktAbschnitteZahlenUndHinweise(t *testing.T) {
 	pruefeBlatt(t, buchText(t, roh, err), []string{
 		"Abgangsbuch", "Erika-Muster-Schule", "Zeitraum: 16.03.2026 bis 15.09.2026",
 		"Topf Eins", "12.04.2026", "B-00042", "Mathebuch 7", "Mat 7", "Verlust",
-		"Summe Topf Eins: 1 Exemplar",
+		"Summe Topf Eins 1 Exemplar",
 		"Topf Zwei", "13.04.2026", "B-00815", "Aussortiert", "14.04.2026", "B-00816", "Sonstiges",
-		"Summe Topf Zwei: 2 Exemplare",
-		"Abgänge im Zeitraum: 9 Exemplare",
+		"Summe Topf Zwei 2 Exemplare",
+		"Abgänge im Zeitraum 9 Exemplare",
 		"7 weitere Exemplare sind ausgesondert",
 		"3 Exemplare wurden in diesem Zeitraum mit ihrem Titel",
 	}, []string{
 		"Topf Leer", // eine Überschrift ohne Zeilen hilft auf dem abgehefteten Blatt niemandem
 		"kein Exemplar aus dem Bestand gegangen",
-		"Eins: 1 Exemplare", // die Mehrzahl hinter der Eins stand hier fest im Satz
+		"Eins 1 Exemplare", // die Mehrzahl hinter der Eins stand hier fest im Satz
 	})
 }
 
@@ -86,7 +87,7 @@ func TestAbgangsbuch_LeererZeitraumSagtEsUndBehaeltDieHinweise(t *testing.T) {
 
 	pruefeBlatt(t, buchText(t, roh, err), []string{
 		"kein Exemplar aus dem Bestand gegangen",
-		"Abgänge im Zeitraum: 0 Exemplare",
+		"Abgänge im Zeitraum 0 Exemplare",
 		"4 weitere Exemplare sind ausgesondert",
 	}, []string{"Topf Eins", "Summe", "aus dem Katalog gelöscht"})
 }
@@ -106,9 +107,9 @@ func TestZugangsbuch_DrucktAbschnitteUndZahlen(t *testing.T) {
 	pruefeBlatt(t, buchText(t, roh, err), []string{
 		"Zugangsbuch", "Zeitraum: 16.03.2026 bis 15.09.2026",
 		"Topf Eins", "03.05.2026", "B-00100", "Mathebuch 7", "Buchhandlung Land",
-		"Summe Topf Eins: 1 Exemplar",
-		"Zugänge im Zeitraum: 5 Exemplare",
-	}, []string{"Topf Leer", "keine Bestellung hinterlegt", "kein Exemplar in den Bestand gekommen", "Eins: 1 Exemplare"})
+		"Summe Topf Eins 1 Exemplar",
+		"Zugänge im Zeitraum 5 Exemplare",
+	}, []string{"Topf Leer", "keine Bestellung hinterlegt", "kein Exemplar in den Bestand gekommen", "Eins 1 Exemplare"})
 }
 
 // Den Abschnitt der Zugänge ohne hinterlegte Bestellung erklärt das Blatt genau dann, wenn die
@@ -121,15 +122,15 @@ func TestZugangsbuch_ErklaertOhneZuordnungNurAufVerlangen(t *testing.T) {
 		Gesamt: 1,
 	}
 	roh, err := ErzeugeZugangsbuch(buch, SchuleInfo{})
-	pruefeBlatt(t, buchText(t, roh, err), []string{"Summe ohne Zuordnung: 1 Exemplar", "Zugänge im Zeitraum: 1 Exemplar"},
-		[]string{"keine Bestellung hinterlegt", ": 1 Exemplare"})
+	pruefeBlatt(t, buchText(t, roh, err), []string{"Summe ohne Zuordnung 1 Exemplar", "Zugänge im Zeitraum 1 Exemplar"},
+		[]string{"keine Bestellung hinterlegt", "1 Exemplare"})
 
 	buch.OhneZuordnung = true
 	roh, err = ErzeugeZugangsbuch(buch, SchuleInfo{})
-	pruefeBlatt(t, buchText(t, roh, err), []string{"keine Bestellung hinterlegt", "Summe ohne Zuordnung: 1 Exemplar"}, nil)
+	pruefeBlatt(t, buchText(t, roh, err), []string{"keine Bestellung hinterlegt", "Summe ohne Zuordnung 1 Exemplar"}, nil)
 
 	leer, err := ErzeugeZugangsbuch(Zugangsbuch{Von: buchVon, Bis: buchBis}, SchuleInfo{})
-	pruefeBlatt(t, buchText(t, leer, err), []string{"kein Exemplar in den Bestand gekommen", "Zugänge im Zeitraum: 0 Exemplare"}, nil)
+	pruefeBlatt(t, buchText(t, leer, err), []string{"kein Exemplar in den Bestand gekommen", "Zugänge im Zeitraum 0 Exemplare"}, nil)
 }
 
 // Ein Buch über mehrere Seiten: Jede Seite mit Zeilen trägt die Spaltenköpfe, und keine Zeile
@@ -231,8 +232,8 @@ func TestBestandsbuecher_TitelSignaturUndLieferantBleibenInIhrerSpalte(t *testin
 		return um(roh, nummer, -2, 1)
 	}
 	titel, sig := nach(abgang, "B-81")
-	pdftest.InSpalte(t, titel, gross, 9, abgangSpalteTitel-2)
-	pdftest.InSpalte(t, sig, signatur, 9, abgangSpalteSignatur-2)
+	pdftest.InSpalte(t, titel, gross, tabellenSchrift, abgangSpalteTitel-2*berichtZellRand)
+	pdftest.InSpalte(t, sig, signatur, tabellenSchrift, abgangSpalteSignatur-2*berichtZellRand)
 	if titel == gross || sig == signatur {
 		t.Errorf("Abgangsbuch: Titel %q und Signatur %q stehen ungekürzt da", titel, sig)
 	}
@@ -241,8 +242,8 @@ func TestBestandsbuecher_TitelSignaturUndLieferantBleibenInIhrerSpalte(t *testin
 	}
 
 	titel, lieferant := nach(zugang, "B-91")
-	pdftest.InSpalte(t, titel, gross, 9, zugangSpalteTitel-2)
-	pdftest.InSpalte(t, lieferant, haendler, 9, zugangSpalteLieferant-2)
+	pdftest.InSpalte(t, titel, gross, tabellenSchrift, zugangSpalteTitel-2*berichtZellRand)
+	pdftest.InSpalte(t, lieferant, haendler, tabellenSchrift, zugangSpalteLieferant-2*berichtZellRand)
 	if titel == gross || lieferant == haendler {
 		t.Errorf("Zugangsbuch: Titel %q und Lieferant %q stehen ungekürzt da", titel, lieferant)
 	}

@@ -232,9 +232,11 @@ func TestPDFDruck_JederTextGehtDurchDenUebersetzer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Nicht-leer-Garantie: Liest der Scanner keine Druckaufrufe mehr, prüft er nichts.
-	if gelesen < 200 {
-		t.Fatalf("nur %d Druckaufrufe gelesen — der Scanner greift nicht mehr (erwartet über 250)", gelesen)
+	// Nicht-leer-Garantie: Liest der Scanner keine Druckaufrufe mehr, prüft er nichts. Es sind
+	// etwa 130, weil die Berichte ihre Tabellen über gemeinsame Helfer zeichnen
+	// (internal/pdf/blatt_stil.go).
+	if gelesen < 100 {
+		t.Fatalf("nur %d Druckaufrufe gelesen — der Scanner greift nicht mehr (erwartet über 100)", gelesen)
 	}
 	if len(verstoesse) > 0 {
 		t.Fatalf("Text ohne Übersetzer gedruckt: Umlaute stünden verstümmelt auf dem Blatt.\n  %s\n"+

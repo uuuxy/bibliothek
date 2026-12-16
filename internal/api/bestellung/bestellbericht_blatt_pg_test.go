@@ -142,17 +142,17 @@ func TestBestellbericht_TuerDrucktDieBestellungenJeTopf(t *testing.T) {
 		setzePreise(t, "true")
 		texte := blatt(t, "von=2019-09-01&bis=2019-09-30")
 		folge(t, texte,
-			"Probeschule Nord", "Probeschule Nord · Probeweg 5 · 34117 Kassel", "Kassel, den "+schulzeit.Jetzt().Format("02.01.2006"),
+			"Probeschule Nord", "Kassel, den "+schulzeit.Jetzt().Format("02.01.2006"), "Probeweg 5 · 34117 Kassel",
 			"Bestellbericht", "Zeitraum: 01.09.2019 bis 30.09.2019",
-			"Bestellungen: 4", "Exemplare: 57", "Gesamtbetrag: 255,50 €",
+			"Bestellungen", "4", "Exemplare", "57", "Gesamtbetrag", "255,50 €",
 			"Lernmittelfreiheit · Land",
-			"04.09.2019  ·  Bericht-Probe Land-A  ·  Kd.-Nr. KD-Land-A", "Titel Land-A", "isbn-Land-A", "30", "4,00 €", "120,00 €",
-			"30.09.2019  ·  Bericht-Probe Land-B  ·  Kd.-Nr. KD-Land-B", "Titel Land-B",
-			"Summe Lernmittelfreiheit · Land: 2 Bestellungen, 50 Exemplare", "200,00 €",
-			"Schülerbücherei · Schulträger", "03.09.2019  ·  Bericht-Probe Kreis  ·  Kd.-Nr. KD-Kreis",
-			"Summe Schülerbücherei · Schulträger: 1 Bestellung, 5 Exemplare", "45,50 €",
-			"ohne Zuordnung", "02.09.2019  ·  Bericht-Probe Alt  ·  Kd.-Nr. KD-Alt",
-			"Summe ohne Zuordnung: 1 Bestellung, 2 Exemplare", "10,00 €",
+			"Bericht-Probe Land-A", "Kd.-Nr. KD-Land-A", "bestellt am 04.09.2019", "Titel Land-A", "isbn-Land-A", "30", "4,00 €", "120,00 €",
+			"Bericht-Probe Land-B", "Kd.-Nr. KD-Land-B", "bestellt am 30.09.2019", "Titel Land-B",
+			"Summe Lernmittelfreiheit · Land", "2 Bestellungen, 50 Exemplare", "200,00 €",
+			"Schülerbücherei · Schulträger", "Bericht-Probe Kreis", "Kd.-Nr. KD-Kreis", "bestellt am 03.09.2019",
+			"Summe Schülerbücherei · Schulträger", "1 Bestellung, 5 Exemplare", "45,50 €",
+			"ohne Zuordnung", "Bericht-Probe Alt", "Kd.-Nr. KD-Alt", "bestellt am 02.09.2019",
+			"Summe ohne Zuordnung", "1 Bestellung, 2 Exemplare", "10,00 €",
 			"Gesamtbetrag 01.09.2019–30.09.2019", "255,50 €")
 		text := strings.Join(texte, "\n")
 		if strings.Contains(text, "Probe August") || strings.Contains(text, "Probe Oktober") {
@@ -185,8 +185,8 @@ func TestBestellbericht_TuerDrucktDieBestellungenJeTopf(t *testing.T) {
 	t.Run("ohne Preise: Mengen statt Beträge", func(t *testing.T) {
 		setzePreise(t, "false")
 		texte := blatt(t, "von=2019-09-01&bis=2019-09-30")
-		folge(t, texte, "Bestellungen: 4", "Exemplare: 57", "Lernmittelfreiheit · Land",
-			"Summe Lernmittelfreiheit · Land: 2 Bestellungen, 50 Exemplare", "Gesamt 01.09.2019–30.09.2019", "57")
+		folge(t, texte, "Bestellungen", "4", "Exemplare", "57", "Lernmittelfreiheit · Land",
+			"Summe Lernmittelfreiheit · Land", "2 Bestellungen, 50 Exemplare", "Gesamt 01.09.2019–30.09.2019", "57 Exemplare")
 		if text := strings.Join(texte, "\n"); strings.Contains(text, "€") {
 			t.Errorf("der Mengenbericht nennt einen Betrag: %q", texte)
 		}
@@ -195,8 +195,8 @@ func TestBestellbericht_TuerDrucktDieBestellungenJeTopf(t *testing.T) {
 	t.Run("auf einen Topf eingeengt: Überschrift nennt ihn, der andere fehlt", func(t *testing.T) {
 		setzePreise(t, "true")
 		texte := blatt(t, "von=2019-09-01&bis=2019-09-30&mittel=schultraeger")
-		folge(t, texte, "Bestellbericht · Schülerbücherei · Schulträger", "Bestellungen: 1", "Gesamtbetrag: 45,50 €",
-			"Schülerbücherei · Schulträger", "Summe Schülerbücherei · Schulträger: 1 Bestellung, 5 Exemplare", "45,50 €")
+		folge(t, texte, "Bestellbericht · Schülerbücherei · Schulträger", "Bestellungen", "1", "Gesamtbetrag", "45,50 €",
+			"Schülerbücherei · Schulträger", "Summe Schülerbücherei · Schulträger", "1 Bestellung, 5 Exemplare", "45,50 €")
 		if text := strings.Join(texte, "\n"); strings.Contains(text, "Lernmittelfreiheit") || strings.Contains(text, "ohne Zuordnung") {
 			t.Errorf("der Bericht über einen Topf nennt einen anderen: %q", texte)
 		}
@@ -205,8 +205,8 @@ func TestBestellbericht_TuerDrucktDieBestellungenJeTopf(t *testing.T) {
 	t.Run("auf einen Lieferanten eingeengt: nur seine Bestellung im Zeitraum", func(t *testing.T) {
 		setzePreise(t, "true")
 		texte := blatt(t, "von=2019-09-01&bis=2019-09-30&lieferant_id="+haendler)
-		folge(t, texte, "Lieferantenabrechnung", "Bestellungen: 1", "Exemplare: 30", "Gesamtbetrag: 120,00 €",
-			"04.09.2019  ·  Bericht-Probe Land-A  ·  Kd.-Nr. KD-Land-A", "Gesamtbetrag 01.09.2019–30.09.2019", "120,00 €")
+		folge(t, texte, "Lieferantenabrechnung", "Bestellungen", "1", "Exemplare", "30", "Gesamtbetrag", "120,00 €",
+			"Bericht-Probe Land-A", "Kd.-Nr. KD-Land-A", "bestellt am 04.09.2019", "Gesamtbetrag 01.09.2019–30.09.2019", "120,00 €")
 		if text := strings.Join(texte, "\n"); strings.Contains(text, "Land-B") || strings.Contains(text, "Probe Oktober") {
 			t.Errorf("die Abrechnung eines Lieferanten nennt eine fremde Bestellung oder eine außerhalb des Zeitraums: %q", texte)
 		}
@@ -223,18 +223,18 @@ func TestBestellbericht_TuerDrucktDieBestellungenJeTopf(t *testing.T) {
 	t.Run("der Zeitraum zählt am Kalendertag der Schule", func(t *testing.T) {
 		setzePreise(t, "true")
 		texte := blatt(t, "von=2019-11-01&bis=2019-11-30&jahresansicht=true")
-		folge(t, texte, "Zeitraum: 01.11.2019 bis 30.11.2019", "Bestellungen: 1", "Gesamtbetrag: 2,00 €",
+		folge(t, texte, "Zeitraum: 01.11.2019 bis 30.11.2019", "Bestellungen", "1", "Gesamtbetrag", "2,00 €",
 			"Übersicht nach Monat", "November", "1",
-			"01.11.2019  ·  Bericht-Probe Nacht-Anfang  ·  Kd.-Nr. KD-Nacht-Anfang", "Gesamtbetrag 01.11.2019–30.11.2019", "2,00 €")
+			"Bericht-Probe Nacht-Anfang", "Kd.-Nr. KD-Nacht-Anfang", "bestellt am 01.11.2019", "Gesamtbetrag 01.11.2019–30.11.2019", "2,00 €")
 		if text := strings.Join(texte, "\n"); strings.Contains(text, "Nacht-Ende") || strings.Contains(text, "Oktober") {
 			t.Errorf("der November nennt die Bestellung vom 01.12. oder zählt eine im Oktober: %q", texte)
 		}
 		// Die Bestellung aus der ersten halben Stunde des Dezembers steht im Dezember.
-		folge(t, blatt(t, "von=2019-12-01&bis=2019-12-31"), "Bestellungen: 1",
-			"01.12.2019  ·  Bericht-Probe Nacht-Ende  ·  Kd.-Nr. KD-Nacht-Ende", "3,00 €")
+		folge(t, blatt(t, "von=2019-12-01&bis=2019-12-31"), "Bestellungen", "1",
+			"Bericht-Probe Nacht-Ende", "Kd.-Nr. KD-Nacht-Ende", "bestellt am 01.12.2019", "3,00 €")
 		// Und der Oktober endet vor ihr: Er führt nur die Bestellung vom 01.10.
 		oktober := blatt(t, "von=2019-10-01&bis=2019-10-31")
-		folge(t, oktober, "Bestellungen: 1", "01.10.2019  ·  Bericht-Probe Oktober  ·  Kd.-Nr. KD-Oktober")
+		folge(t, oktober, "Bestellungen", "1", "Bericht-Probe Oktober", "Kd.-Nr. KD-Oktober", "bestellt am 01.10.2019")
 		if strings.Contains(strings.Join(oktober, "\n"), "Nacht-Anfang") {
 			t.Errorf("der Oktober nennt die Bestellung vom 01.11.: %q", oktober)
 		}
