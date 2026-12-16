@@ -287,11 +287,11 @@ und die Fragen sonst nur verstreut in den Durchgangs-Protokollen stünden.
 
 1. **Konvention statt Regel** — was hält die Zusicherung: ein Constraint oder eine Verabredung zwischen Dateien?
 2. **Spezialwert** — was bedeutet leer/0/nil/fehlend auf diesem Pfad — und meint der Nachbarpfad dasselbe?
-3. **Zwei Wahrheitsquellen / zwei Türen** — dieselbe Regel, Liste oder Beschriftung zweimal formuliert; Paare, die nur zufällig einig sind.
+3. **Zwei Wahrheitsquellen / zwei Türen** — dieselbe Regel, Liste oder Beschriftung zweimal formuliert; Paare, die nur zufällig einig sind. Ein Kommentar „wie bei …“ nennt so ein Paar; die andere Stelle wird gelesen, nicht geglaubt.
 4. **Wer sieht was** — Recht an der Route (nicht nur am Menü), Objektbindung an den Angemeldeten.
 5. **Stille Fehler** — meldet der Pfad Erfolg anhand der Wirkung oder anhand der Eingabe?
 6. **Zeit** — Zeitzone, Reihenfolge, das Fenster zwischen zwei Schritten.
-7. **Gate-Ehrlichkeit** — wurde das Gate rot gesehen? Kann es sich still überspringen?
+7. **Gate-Ehrlichkeit** — wurde das Gate rot gesehen? Kann es sich still überspringen? Rechnet der Test mit den Werten des Codes (Konstante, Schriftgröße, Rand) oder mit einer eigenen Abschrift? Eine Abschrift bleibt beim nächsten Umbau stehen, und der Test ist danach grün, ohne noch zu messen, was er behauptet.
 8. **Lebenszyklus** — wie entsteht, altert und stirbt der Datensatz: Frist, Löschpfad, Papierkorb, Anonymisierung.
 9. **Ausleitung** — wo verlässt eine Kopie die Anwendung (Datei, Mail, Export, Log, Fremdsystem)? Wer liest sie, wie lange lebt sie, ist sie verschlüsselt?
 10. **Rückweg** — ist der Weg zurück begehbar und am Ergebnis bewiesen, nicht am Vorgang?
