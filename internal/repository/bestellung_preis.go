@@ -93,6 +93,24 @@ func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, posi
 	return a, tx.Commit(ctx)
 }
 
+// ErgaenzeListenpreise macht den Ladenpreis jeder Position einer Bestellung zum Listenpreis ihres
+// Titels, wo keiner erfasst ist, denn ab dem zweiten Verleihjahr rechnet der Schadensersatz mit
+// ihm. Ein erfasster bleibt, auch 0, weil Preise beim Bestellen oft veraltet sind; korrigiert wird
+// er mit „Preis ändern“ (AenderePositionspreis).
+func ErgaenzeListenpreise(ctx context.Context, tx pgx.Tx, bestellungID string) error {
+	// Gesperrt wird nach Kennung wie in SperreTitel: Zwei Bestellungen mit denselben Titeln warten
+	// so aufeinander, statt sich gegenseitig festzuhalten.
+	_, err := tx.Exec(ctx, `
+		UPDATE buecher_titel t SET listenpreis = l.einzelpreis, aktualisiert_am = CURRENT_TIMESTAMP
+		  FROM (SELECT b.id, p.einzelpreis
+		          FROM bestellungen_positionen p JOIN buecher_titel b ON b.id = p.titel_id
+		         WHERE p.bestellung_id = $1 AND b.listenpreis IS NULL AND p.einzelpreis > 0
+		         ORDER BY b.id
+		           FOR NO KEY UPDATE OF b) l
+		 WHERE t.id = l.id`, bestellungID)
+	return err
+}
+
 // satzDer ist der Satz, mit dem eine Bestellung rechnet: Eine Bestellung von vor dem Nachlass
 // (NULL) bekommt keinen Abzug.
 func satzDer(nachlass *int) int {

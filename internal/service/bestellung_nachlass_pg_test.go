@@ -132,6 +132,63 @@ func TestLegeBestellungAn_RechnetMitDemNachlassDesTopfs(t *testing.T) {
 	}
 }
 
+// Ein Titel ohne Listenpreis bekommt den Ladenpreis seiner Position, nicht den Preis nach Nachlass.
+// Ein erfasster Listenpreis bleibt, auch 0 („kostet nichts“), und ein Ladenpreis von null ergänzt
+// nichts.
+func TestLegeBestellungAn_ErgaenztDenListenpreis(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Listenpreis", false)
+	if _, err := pool.Exec(ctx, `UPDATE lieferanten SET nachlass_land = 15 WHERE id = $1`, lieferant); err != nil {
+		t.Fatal(err)
+	}
+	ohne := testdaten.LegeTitelAn(t, pool, "Listenpreis fehlt")
+	erfasst := testdaten.LegeTitelAn(t, pool, "Listenpreis erfasst")
+	kostenlos := testdaten.LegeTitelAn(t, pool, "Listenpreis null")
+	ohneLadenpreis := testdaten.LegeTitelAn(t, pool, "Ladenpreis null")
+	for titel, preis := range map[string]betrag.Cent{erfasst: 2500, kostenlos: 0} {
+		if _, err := pool.Exec(ctx, `UPDATE buecher_titel SET listenpreis = $2 WHERE id = $1`, titel, preis); err != nil {
+			t.Fatal(err)
+		}
+	}
+	positionen := []service.BestellAuftragPosition{
+		{TitelID: ohne, Menge: 1, Preis: 2000},
+		{TitelID: erfasst, Menge: 1, Preis: 2000},
+		{TitelID: kostenlos, Menge: 1, Preis: 2000},
+		{TitelID: ohneLadenpreis, Menge: 1, Preis: 0},
+	}
+	for _, p := range positionen {
+		testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, p.Menge, p.TitelID)
+	}
+	if _, err := svc.LegeAn(ctx, service.BestellAuftrag{
+		Mittel: mitteltopf.Land, LieferantID: lieferant, Positionen: positionen,
+	}); err != nil {
+		t.Fatalf("Bestellung: %v", err)
+	}
+
+	cent := func(c betrag.Cent) *betrag.Cent { return &c }
+	for _, fall := range []struct {
+		name  string
+		titel string
+		want  *betrag.Cent
+	}{
+		{"ohne Listenpreis", ohne, cent(2000)},
+		{"Listenpreis erfasst", erfasst, cent(2500)},
+		{"Listenpreis 0", kostenlos, cent(0)},
+		{"Ladenpreis 0", ohneLadenpreis, nil},
+	} {
+		var got *betrag.Cent
+		if err := pool.QueryRow(ctx, `SELECT listenpreis FROM buecher_titel WHERE id = $1`, fall.titel).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if (got == nil) != (fall.want == nil) || (got != nil && *got != *fall.want) {
+			t.Errorf("%s: Listenpreis %s, erwartet %s", fall.name, wert(got), wert(fall.want))
+		}
+	}
+}
+
 // Ein neuer Topf zieht Kundennummer und Satz des Lieferanten nach und rechnet Einkaufspreise und
 // Summe neu; derselbe Topf ändert nichts. Eine Bestellung von vor dem Nachlass bekommt die
 // Kundennummer des neuen Topfs, behält aber ihre Beträge.

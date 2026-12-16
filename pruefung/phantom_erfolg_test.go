@@ -128,6 +128,9 @@ var phantomBestand = map[string]int{
 	"internal/repository/vormerkung_nachruecken.go:sperreAbholfach": 1,
 	// Sperre der bestellten Titel. Fehlt einer, meldet ihn danach LadeTitel mit seiner Position.
 	"internal/repository/titel.go:SperreTitel": 1,
+	// Listenpreise aus einer Bestellung: Null Zeilen heißt, jeder Titel trägt schon einen oder keine
+	// Position hat einen Preis; niemand meldet das Ergänzen als Erfolg.
+	"internal/repository/bestellung_preis.go:ErgaenzeListenpreise": 1,
 	// Sperre der Exemplare beider Titel vor dem Zusammenführen. Null Zeilen heißt, keiner hat eines.
 	"internal/repository/titel_zusammenfuehren.go:verschiebeTitelZeilen": 1,
 	// Räumt eine abgelaufene Vormerkung auf demselben Exemplar ab; null Zeilen heißt, es gab keine.

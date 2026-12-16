@@ -71,7 +71,7 @@ func (d *BestellDienst) verarbeitePositionen(ctx context.Context, tx pgx.Tx, auf
 }
 
 // schreibeExemplareUndPositionen hängt die Exemplare an den geschriebenen Bestellkopf und
-// schreibt sie und die Positionen.
+// schreibt sie und die Positionen; deren Ladenpreise ergänzen fehlende Listenpreise.
 func (d *BestellDienst) schreibeExemplareUndPositionen(ctx context.Context, tx pgx.Tx, bestellungID string, posten bestellPosten) error {
 	for i := range posten.exemplare {
 		posten.exemplare[i].BestellungID = bestellungID
@@ -81,6 +81,9 @@ func (d *BestellDienst) schreibeExemplareUndPositionen(ctx context.Context, tx p
 	}
 	if err := repository.SchreibeBestellpositionen(ctx, tx, bestellungID, posten.positionen); err != nil {
 		return fmt.Errorf("position bulk insert: %w", err)
+	}
+	if err := repository.ErgaenzeListenpreise(ctx, tx, bestellungID); err != nil {
+		return fmt.Errorf("listenpreise ergänzen: %w", err)
 	}
 	return nil
 }
