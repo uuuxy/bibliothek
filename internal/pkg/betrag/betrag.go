@@ -36,10 +36,20 @@ func (c Cent) Mal(n int) Cent {
 }
 
 // NachNachlass ist ein Betrag ab null nach prozent Prozent Nachlass, auf den Cent gerundet; ein
-// halber Cent rundet auf. Eine Regel für Bestellung und Bestellung ändern: Der Einkaufspreis eines
-// Exemplars ist der Ladenpreis nach dem Nachlass seiner Bestellung.
+// halber Cent rundet auf. Der Einkaufspreis eines Exemplars ist der Ladenpreis nach dem Nachlass
+// seiner Bestellung; die Summe der Bestellung rechnet je Zeile (ZeileNachNachlass).
 func (c Cent) NachNachlass(prozent int) Cent {
 	return (c*Cent(100-prozent) + 50) / 100
+}
+
+// ZeileNachNachlass ist der Betrag einer Bestellzeile: menge Stück zum Ladenpreis ab null nach
+// prozent Prozent Nachlass, einmal für die ganze Zeile auf den Cent gerundet; ein halber Cent rundet
+// auf. So rechnet eine Rechnung ihre Zeilen (EN 16931: der Zeilenbetrag mit höchstens zwei
+// Nachkommastellen, die Summe gleich der der Zeilen) und so rechnete die bisherige
+// Bibliothekssoftware ihre Bestellsumme. Je Exemplar gerundet wichen bis zu einem halben Cent je
+// Buch ab.
+func (c Cent) ZeileNachNachlass(menge, prozent int) Cent {
+	return (c*Cent(menge)*Cent(100-prozent) + 50) / 100
 }
 
 // mitTrennern schreibt den Betrag in Euro mit zwei Nachkommastellen, dem Dezimaltrenner und

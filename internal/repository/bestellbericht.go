@@ -18,7 +18,10 @@ type BerichtBestellung struct {
 	AnzahlExemplare int
 	// Mittel ist der Topf, aus dem die Bestellung bezahlt wird. Leer heißt alte Bestellung ohne
 	// eindeutige Zuordnung; sie wird als solche ausgewiesen und keinem Topf zugeschlagen.
-	Mittel     string
+	Mittel string
+	// Nachlass ist der Satz der Bestellung in Prozent; nil heißt bestellt, bevor das Programm
+	// Nachlass kannte.
+	Nachlass   *int
 	Positionen []BerichtPosition
 }
 
@@ -35,7 +38,7 @@ type BerichtPosition struct {
 func LadeBerichtBestellungen(ctx context.Context, db Datenbank, von, bisExklusiv time.Time, lieferantID, mittel string) ([]BerichtBestellung, map[string]int, error) {
 	sqlBestellungen := `
 		SELECT id, lieferant_name, kundennummer, bestelldatum, gesamtbetrag, anzahl_exemplare,
-		       coalesce(mittel, '')
+		       coalesce(mittel, ''), nachlass
 		FROM bestellungen_verlauf
 		WHERE bestelldatum >= $1 AND bestelldatum < $2`
 	args := []any{von, bisExklusiv}
@@ -62,7 +65,7 @@ func LadeBerichtBestellungen(ctx context.Context, db Datenbank, von, bisExklusiv
 	for zeilen.Next() {
 		var o BerichtBestellung
 		if err := zeilen.Scan(&o.ID, &o.LieferantName, &o.Kundennummer,
-			&o.Bestelldatum, &o.Gesamtbetrag, &o.AnzahlExemplare, &o.Mittel); err != nil {
+			&o.Bestelldatum, &o.Gesamtbetrag, &o.AnzahlExemplare, &o.Mittel, &o.Nachlass); err != nil {
 			return nil, nil, err
 		}
 		platzJeBestellung[o.ID] = len(bestellungen)

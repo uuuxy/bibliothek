@@ -163,6 +163,25 @@ func TestBestellbericht_TuerDrucktDieBestellungenJeTopf(t *testing.T) {
 		}
 	})
 
+	// Der Satz kommt aus der Bestellung: 30 × 9,95 € bei 12 % sind 262,68 €, wie die Summe.
+	t.Run("mit Nachlass: jede Zeile nennt Satz und Betrag danach", func(t *testing.T) {
+		setzePreise(t, "true")
+		var id string
+		if err := pool.QueryRow(ctx, `
+			INSERT INTO bestellungen_verlauf
+			    (lieferant_name, lieferant_email, kundennummer, bestelldatum, gesamtbetrag, anzahl_exemplare, mittel, nachlass)
+			VALUES ('Bericht-Probe Nachlass', 'haendler@example.invalid', 'KD-N', $1, 262.68, 30, 'land', 12) RETURNING id`,
+			mittags(time.June, 3)).Scan(&id); err != nil {
+			t.Fatalf("Bestellung mit Nachlass anlegen: %v", err)
+		}
+		if _, err := pool.Exec(ctx, `
+			INSERT INTO bestellungen_positionen (bestellung_id, titel_name, isbn, menge, einzelpreis)
+			VALUES ($1, 'Titel Nachlass', 'isbn-Nachlass', 30, 9.95)`, id); err != nil {
+			t.Fatalf("Position mit Nachlass anlegen: %v", err)
+		}
+		folge(t, blatt(t, "von=2019-06-01&bis=2019-06-30"),
+			"Titel Nachlass", "isbn-Nachlass", "30", "9,95 €", "12 %", "262,68 €", "Summe: 30 Exemplare", "262,68 €")
+	})
 	t.Run("ohne Preise: Mengen statt Beträge", func(t *testing.T) {
 		setzePreise(t, "false")
 		texte := blatt(t, "von=2019-09-01&bis=2019-09-30")

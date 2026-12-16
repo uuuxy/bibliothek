@@ -317,3 +317,72 @@ func TestAenderePositionspreis_RechnetMitNachlassUndSetztDenListenpreis(t *testi
 		t.Errorf("Nach Preis null: Listenpreis %s, erwartet unverändert 3000", wert(p))
 	}
 }
+
+// Die Summe einer Bestellung ist die ihrer Zeilen, jede einmal gerundet (betrag.Cent.ZeileNachNachlass),
+// beim Bestellen wie beim Preis ändern: 30 × 9,95 €, 10,29 € und 2 × 5,27 € bei 12 % sind 262,68 €,
+// 9,06 € und 9,28 €, zusammen 281,02 €. Je Exemplar gerundet wären es 281,14 €, die Summe erst am
+// Ende gerundet 281,01 €. Der Einkaufspreis bleibt je Exemplar gerundet.
+func TestLegeBestellungAn_RundetDieSummeJeZeile(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Zeile", false)
+	if _, err := pool.Exec(ctx, `UPDATE lieferanten SET nachlass_land = 12 WHERE id = $1`, lieferant); err != nil {
+		t.Fatal(err)
+	}
+	klassensatz := testdaten.LegeTitelAn(t, pool, "Zeile Klassensatz")
+	einzeln := testdaten.LegeTitelAn(t, pool, "Zeile Einzeln")
+	paar := testdaten.LegeTitelAn(t, pool, "Zeile Paar")
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 30, klassensatz)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 1, einzeln)
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 2, paar)
+
+	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
+		Mittel: mitteltopf.Land, LieferantID: lieferant,
+		Positionen: []service.BestellAuftragPosition{
+			{TitelID: klassensatz, Menge: 30, Preis: 995, MitVorabBarcode: true},
+			{TitelID: einzeln, Menge: 1, Preis: 1029, MitVorabBarcode: true},
+			{TitelID: paar, Menge: 2, Preis: 527, MitVorabBarcode: true},
+		},
+	})
+	if err != nil {
+		t.Fatalf("Bestellung: %v", err)
+	}
+	if got := ladeBestellstand(t, pool, res.BestellungID).summe; got != 28102 {
+		t.Errorf("Summe beim Bestellen %d, erwartet 28102", got)
+	}
+	for titel, want := range map[string]betrag.Cent{klassensatz: 876, einzeln: 906, paar: 464} {
+		var preise []betrag.Cent
+		zeilen, err := pool.Query(ctx, `
+			SELECT DISTINCT einkaufspreis FROM buecher_exemplare WHERE bestellung_id = $1 AND titel_id = $2`,
+			res.BestellungID, titel)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for zeilen.Next() {
+			var p betrag.Cent
+			if err := zeilen.Scan(&p); err != nil {
+				t.Fatal(err)
+			}
+			preise = append(preise, p)
+		}
+		zeilen.Close()
+		if len(preise) != 1 || preise[0] != want {
+			t.Errorf("Einkaufspreise von %s: %v, erwartet [%d]", titel, preise, want)
+		}
+	}
+
+	// Preis ändern rechnet die Summe aus allen Zeilen neu: 24,95 € bei 12 % sind 21,96 €.
+	var position string
+	if err := pool.QueryRow(ctx, `SELECT id FROM bestellungen_positionen WHERE bestellung_id = $1 AND titel_id = $2`,
+		res.BestellungID, einzeln).Scan(&position); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repository.AenderePositionspreis(ctx, pool, res.BestellungID, position, 2495); err != nil {
+		t.Fatalf("Preis ändern: %v", err)
+	}
+	if got := ladeBestellstand(t, pool, res.BestellungID).summe; got != 26268+2196+928 {
+		t.Errorf("Summe nach Preis ändern %d, erwartet %d", got, 26268+2196+928)
+	}
+}

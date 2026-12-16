@@ -2100,7 +2100,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('211_namen_der_altsoftware.sql'),
 ('212_nachlass_je_topf.sql'),
 ('213_haendlermail_nachlass_im_betreff.sql'),
-('214_eigene_signatur_nachgeholt.sql')
+('214_eigene_signatur_nachgeholt.sql'),
+('215_bestellsumme_je_zeile.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

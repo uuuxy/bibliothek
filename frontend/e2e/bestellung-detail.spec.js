@@ -100,13 +100,13 @@ test('Bestellung öffnen zeigt Positionen und die gelieferten Exemplarnummern', 
 		// --- Preis laut Rechnung nachtragen ---------------------------------------
 		// Der Händler rechnet 9,80 € Ladenpreis statt 12,50 € ab: Summe der Bestellung und
 		// Einkaufspreis der Exemplare ziehen mit, nach den 12 % Nachlass des Lieferanten
-		// (Vorgabe der Spalte): 8,62 € je Exemplar, 25,86 € für drei. Die Zeile der Position
-		// nennt den Ladenpreis mal Menge.
+		// (Vorgabe der Spalte): 8,62 € je Exemplar, die Zeile einmal gerundet 25,87 € für drei
+		// (3 × 8,62 € wären 25,86 €). Die Zeile der Position nennt den Ladenpreis mal Menge.
 		await page.getByRole('button', { name: `Preis von ${titel.title} ändern` }).click();
 		await page.getByLabel('Ladenpreis').fill('9.80');
 		await expect(page.getByText('Nach 12 % Nachlass: 8,62 € je Exemplar')).toBeVisible();
 		await page.getByRole('dialog').getByRole('button', { name: 'Preis ändern' }).click();
-		await expect(page.getByText(/25,86\s*€/).first()).toBeVisible();
+		await expect(page.getByText(/25,87\s*€/).first()).toBeVisible();
 		await expect(page.getByText('nach 12 % Nachlass', { exact: true })).toBeVisible();
 		await expect(page.getByText(/29,40\s*€/).first()).toBeVisible();
 		expect(

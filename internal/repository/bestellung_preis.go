@@ -121,7 +121,7 @@ func satzDer(nachlass *int) int {
 }
 
 // rechneMitNachlass schreibt Einkaufspreise und Summe einer Bestellung mit dem Satz nachlass neu
-// aus ihren Positionen: je Titel den Ladenpreis nach Nachlass, die Summe aus diesen Preisen.
+// aus ihren Positionen: je Titel den Ladenpreis nach Nachlass, die Summe je Zeile.
 func rechneMitNachlass(ctx context.Context, tx pgx.Tx, bestellungID string, nachlass int) error {
 	rows, err := tx.Query(ctx, `
 		SELECT titel_id::text, einzelpreis FROM bestellungen_positionen
@@ -167,7 +167,8 @@ func setzeEinkaufspreis(ctx context.Context, tx pgx.Tx, bestellungID, titelID st
 }
 
 // schreibeSummeNachNachlass setzt die Summe der Bestellung auf die ihrer Positionen, je Position
-// der Ladenpreis nach Nachlass mal Menge: dieselbe Rechnung und dieselbe Grenze wie beim Bestellen.
+// Menge mal Ladenpreis nach Nachlass, je Zeile gerundet: dieselbe Rechnung und dieselbe Grenze wie
+// beim Bestellen.
 // ErrBestellsummeZuHoch, wenn die Spalte die Summe nicht fasst.
 func schreibeSummeNachNachlass(ctx context.Context, tx pgx.Tx, bestellungID string, nachlass int) error {
 	rows, err := tx.Query(ctx, `
@@ -183,7 +184,7 @@ func schreibeSummeNachNachlass(ctx context.Context, tx pgx.Tx, bestellungID stri
 			rows.Close()
 			return err
 		}
-		summe += preis.NachNachlass(nachlass).Mal(menge)
+		summe += preis.ZeileNachNachlass(menge, nachlass)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {

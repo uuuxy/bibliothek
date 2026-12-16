@@ -192,10 +192,11 @@ func TestBestellbericht_JederBlockStehtMitBeschriftungUndSumme(t *testing.T) {
 		if strings.Contains(text, "nach Monat") || strings.Contains(text, "nach Lieferant") {
 			t.Errorf("mit Preisen %v: der Bericht ohne Jahresansicht trägt eine Übersicht", f.mitPreisen)
 		}
-		// Die Zeile einer Position: Titel, ISBN, Menge, mit Preisen dazu Einzelpreis und Betrag der Zeile.
+		// Die Zeile einer Position: Titel, ISBN, Menge, mit Preisen dazu Einzelpreis, Nachlass (eine
+		// Bestellung von vor dem Nachlass trägt einen Strich) und Betrag der Zeile.
 		zeile := []string{"Titel Haendler-C", "978", "5"}
 		if f.mitPreisen {
-			zeile = append(zeile, "9,10 €", "45,50 €")
+			zeile = append(zeile, "9,10 €", "–", "45,50 €")
 		}
 		zeile = append(zeile, f.want[slices.Index(f.want, "03.09.2026  ·  Haendler-C  ·  Kd.-Nr. K-1")+1])
 		i := slices.Index(texte, zeile[0])
@@ -454,6 +455,40 @@ func TestBestellbericht_KopfOhneKundennummer(t *testing.T) {
 	for _, text := range texte {
 		if strings.Contains(text, "Kd.-Nr.") {
 			t.Errorf("„Kd.-Nr.“ ohne Nummer: %q", text)
+		}
+	}
+}
+
+// Eine Bestellung mit Nachlass nennt je Zeile Einzelpreis, Satz und den Betrag nach dem Nachlass, je
+// Zeile gerundet wie ihre Summe (betrag.Cent.ZeileNachNachlass): Die Spalte geht in der Summe auf.
+// 30 × 9,95 € bei 12 % sind 262,68 €; je Exemplar gerundet stünden dort 262,80 €.
+func TestBestellbericht_ZeilenGehenInDerSummeAuf(t *testing.T) {
+	satz := 12
+	roh, err := ErzeugeBestellbericht(Bestellbericht{
+		Titel: "Testbericht", Von: time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC), Bis: time.Date(2026, 9, 30, 0, 0, 0, 0, time.UTC),
+		Jahresansicht: false, MitPreisen: true,
+		Toepfe: []BestellberichtTopf{{Beschriftung: "Block-Eins", Bestellungen: []BestellberichtBestellung{{
+			LieferantName: "Haendler-A", Bestelldatum: time.Date(2026, 9, 3, 10, 0, 0, 0, time.UTC),
+			Gesamtbetrag: 27174, AnzahlExemplare: 31, Nachlass: &satz,
+			Positionen: []BestellberichtPosition{
+				{TitelName: "Titel-A", ISBN: "978-A", Menge: 30, Einzelpreis: 995},
+				{TitelName: "Titel-B", ISBN: "978-B", Menge: 1, Einzelpreis: 1029},
+			},
+		}}}},
+	}, SchuleInfo{Name: "Testbibliothek"})
+	if err != nil {
+		t.Fatalf("Bericht drucken: %v", err)
+	}
+	texte := pdftest.TexteInReihenfolge(t, roh)
+	for _, zeile := range [][]string{
+		{"Einzelpr.", "Nachlass", "Gesamt"},
+		{"Titel-A", "978-A", "30", "9,95 €", "12 %", "262,68 €"},
+		{"Titel-B", "978-B", "1", "10,29 €", "12 %", "9,06 €"},
+		{"Summe: 31 Exemplare", "271,74 €"},
+	} {
+		i := slices.Index(texte, zeile[0])
+		if i < 0 || i+len(zeile) > len(texte) || !slices.Equal(texte[i:i+len(zeile)], zeile) {
+			t.Errorf("die Zeile steht nicht als %q da: %q", zeile, texte)
 		}
 	}
 }

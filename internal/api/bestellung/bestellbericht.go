@@ -203,6 +203,7 @@ func bestellberichtBestellung(o repository.BerichtBestellung) pdf.Bestellbericht
 		Bestelldatum:    o.Bestelldatum,
 		Gesamtbetrag:    o.Gesamtbetrag,
 		AnzahlExemplare: o.AnzahlExemplare,
+		Nachlass:        o.Nachlass,
 		Positionen:      positionen,
 	}
 }
