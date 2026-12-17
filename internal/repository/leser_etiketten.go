@@ -19,17 +19,15 @@ type LeserEtikettZeile struct {
 // und Klasse.
 //
 // Das Kollegium steht vorn, danach ordnen Klasse, Nachname und Vorname, nicht die Reihenfolge der
-// übergebenen Kennungen:
-// Die Reihenfolge des Markierens in der Leserdatei ist zufällig (mal von oben durchgeklickt,
-// mal per Häkchen im Kopf), und ein Bogen Klebeetiketten wird in der Reihenfolge abgezogen, in
-// der man die Namen sucht.
+// übergebenen Kennungen: Aus der Leserdatei folgt sie der Spalte, nach der die Liste gerade
+// sortiert ist, und ein Bogen Klebeetiketten wird in der Reihenfolge abgezogen, in der man die
+// Namen sucht.
 //
 // Die Klasse steht zuerst: Ohne sie laufen zwei gemeinsam markierte Klassen auf dem Bogen
 // ineinander (gemessen: 7A, 7A, 7A, 7B, 7B, 7B, 7B, 7B, 7A, …), und wer die Etiketten
-// klassenweise austeilt, klaubt sie einzeln heraus. Es ist außerdem dieselbe Reihenfolge, die
-// die Leserdatei selbst führt (Kollegium zuerst, dann die gewohnte Reihenfolge der Kartei,
-// ladeListe) und der der Stapeldruck der Ausweise folgt: Zwei Ausgaben derselben Auswahl sollen
-// nicht verschieden sortiert aus dem Drucker kommen.
+// klassenweise austeilt, klaubt sie einzeln heraus. Ohne Klick auf eine Spalte ist es die
+// Reihenfolge der Leserdatei (ladeListe) und damit auch die der Ausweiskarten; nach einem Klick
+// folgen Liste und Karten der Spalte, der Bogen bleibt bei dieser Ordnung.
 //
 // Gelesen wird die Tabelle `leser`, nicht die Sicht `schueler`: Schüler und Kollegium stehen in
 // derselben Liste, mit demselben Häkchen davor. Über die Sicht fiele ein markierter Kollege
