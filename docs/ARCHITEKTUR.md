@@ -2399,7 +2399,8 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   Ausweis der Lehrkraft; dafür gibt es die Handliste (FACHKONZEPT 4.3).
 - **Kurze Nummer alter Etiketten aus der bisherigen Bibliothekssoftware:** Die Theke findet nur die EAN-13; die kurze Nummer
   steht ungelesen als `altsoftware_exemplarnr`. Entschieden wird nach der Generalprobe
-  ([OFFEN.md](OFFEN.md) 7.2).
+  ([OFFEN.md](OFFEN.md) 7.2). Der Nummernbereich der Buch-Etiketten nimmt sie schon, zurückgerechnet
+  aus der EAN-13 wie ein Scan.
 - **Vormerkungen und Schadensfälle an Kollegen** sehen die Lesepfade der Sicht `schueler` nicht;
   am Testserver gab es keine. Auf einer anderen Anlage vorher zählen:
 

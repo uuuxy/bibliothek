@@ -651,9 +651,10 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Bereich von Exemplarnummern (`GET /api/exemplare/etiketten-auswahl`, `?fach=` oder `?von=&bis=`).
   Beide nehmen nur Exemplare im Bestand (`SQLExemplarImBestand`: nicht ausgesondert, nicht im
   Zulauf); ein Fach steht in der Reihenfolge des Regals wie die Liste der Inventur (Signatur,
-  Titel, Nummer), ein Bereich nach der Zahl hinter dem Vorsatz, so dass „B-100“ B-00100 trifft und
-  die Mediennummern aus der bisherigen Bibliothekssoftware ohne Vorsatz zählen. Eine Grenze darf gescannt sein, auch als
-  Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware (`service.ExemplarKandidaten`); beide Grenzen sind von
+  Titel, Nummer), ein Bereich nach der Zahl hinter dem Vorsatz, so dass „B-100“ B-00100 trifft. Ein
+  übernommenes Exemplar trägt den Strichcode seines alten Etiketts; im Bereich zählt die Mediennummer,
+  die darauf gedruckt ist, ohne Vorsatz (`service.DekodiereAltsoftwareEtikett`). Eine Grenze darf
+  gescannt sein, auch als Strichcode eines solchen Etiketts (`service.ExemplarKandidaten`); beide Grenzen sind von
   derselben Art, die größere vorn wird getauscht. Mehr als ein Druckauftrag fasst
   (`MaxBuchEtiketten`, 5000) lehnt die Tür ab. Die Auswahl liegt dann im Druckauftrag wie eine
   Lieferung aus dem Wareneingang.
