@@ -43,19 +43,14 @@ type LeserSortierung struct {
 
 // sqlSortierung baut die Liste für ORDER BY.
 //
-// Die Gruppe steht in der Leserdatei immer vorn, auch wenn der Benutzer sortiert: Die
-// ungefilterte Liste ist bei 500 Zeilen gekappt, und ohne diesen Schlüssel fiele ein Kollege
-// bei 875 Schülern lautlos hinten heraus. Sortiert wird also innerhalb der Gruppen.
+// Eine gewählte Spalte ordnet alle Leser gemeinsam, wie ein Klick in Google Tabellen: Bei
+// „Status“ stünden sonst erst alle Lehrkräfte und dann die überfälligen Schüler. Wer keine
+// Klasse hat, steht bei „Klasse“ in beiden Richtungen am Ende.
 //
 // Der zweite Schlüssel ist immer der Name: Ohne ihn stünden bei gleicher Klasse (oder gleicher
 // Ausleihzahl) die Zeilen in der Reihenfolge, die Postgres gerade liefert, und die Liste sähe
 // bei jedem Laden anders aus.
 func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
-	gruppe := ""
-	if art == listeAlleLeser {
-		gruppe = "(s.art = 'schueler'), "
-	}
-
 	richtung := " ASC"
 	if s.Absteigend {
 		richtung = " DESC"
@@ -63,26 +58,29 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 
 	switch s.Spalte {
 	case SortiereName:
-		return gruppe + "s.nachname COLLATE deutsch" + richtung + ", s.vorname COLLATE deutsch" + richtung + ", s.id"
+		return "s.nachname COLLATE deutsch" + richtung + ", s.vorname COLLATE deutsch" + richtung + ", s.id"
 	case SortiereKlasse:
-		return gruppe + "s.klasse COLLATE deutsch" + richtung + ", " + sqlNamenfolge
+		return "s.klasse COLLATE deutsch" + richtung + " NULLS LAST, " + sqlNamenfolge
 	case SortiereAusgeliehen:
-		return gruppe + "ausgeliehen_anzahl" + richtung + ", " + sqlNamenfolge
+		return "ausgeliehen_anzahl" + richtung + ", " + sqlNamenfolge
 	case SortiereStatus:
-		return gruppe + sqlStatusRang + richtung + ", " + sqlNamenfolge
+		return sqlStatusRang + richtung + ", " + sqlNamenfolge
 	case SortiereAbgang:
-		return gruppe + "s.abgaenger_jahr" + richtung + ", " + sqlNamenfolge
+		return "s.abgaenger_jahr" + richtung + ", " + sqlNamenfolge
 	case SortiereSperre:
-		return gruppe + sqlSperrRang + richtung + ", " + sqlNamenfolge
+		return sqlSperrRang + richtung + ", " + sqlNamenfolge
 	}
 
 	// Vorgabe. Bei einer Suche zuerst die besten Treffer, aber nur, solange der Benutzer nicht
 	// selbst eine Spalte gewählt hat: Wer auf „Name" klickt, will nach Namen sortiert werden
 	// und nicht nach Trefferqualität.
 	//
-	// Die Gruppe steht auch hier vorn, obwohl die Kappung bei einer Suche nicht greift:
-	// „Kollegium oben" ist eine Regel, die der Benutzer sieht, und eine Regel, die je nach
-	// Suchfeld gilt oder nicht, ist keine.
+	// Ohne gewählte Spalte steht das Kollegium vorn: Die ungefilterte Liste ist bei 500 Zeilen
+	// gekappt, und nach der Klasse geordnet stünde es dahinter. Das gilt auch bei einer Suche.
+	gruppe := ""
+	if art == listeAlleLeser {
+		gruppe = "(s.art = 'schueler'), "
+	}
 	if suchRang != "" {
 		return gruppe + suchRang + ", " + sqlNamenfolge
 	}

@@ -165,8 +165,8 @@ _Ausleihe (Theke)_.
 ## Leserdatei
 
 - **Sortieren:** Ein Klick auf Name, Klasse, Geliehene Bücher oder Status ordnet die Liste, ein
-  zweiter Klick dreht um; das Kollegium bleibt oben. „Status“ zeigt zuerst Überfällige, dann
-  Gesperrte.
+  zweiter Klick dreht um. Geordnet werden Kollegium und Schüler gemeinsam; bei „Klasse“ steht
+  das Kollegium am Ende, ohne Klick oben. „Status“ zeigt zuerst Überfällige, dann Gesperrte.
 - **Art:** Sie entscheidet keine Rechte; für jede Art außer Schüler gilt dasselbe wie fürs
   Kollegium. Ein Fachbereich ist ein Sammelkonto der Kollegen des Fachs. Das Kollegium entsteht auch
   von selbst, sobald sich jemand über „Mein Portal“ anmeldet; wer mit der Schul-E-Mail angelegt
