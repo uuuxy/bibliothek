@@ -155,7 +155,7 @@ func (g gleichstand) abfragen(ctx context.Context, pool *pgxpool.Pool, heute tim
 			return liste, err
 		}},
 		{"Titel zum Bestellen", func() (any, error) { return FindeTitelZumBestellen(ctx, pool, "Gleicher") }},
-		{"Titel unter der Signatur", func() (any, error) { return LadeTitelUnterSignatur(ctx, pool, "Gl 1", 50, false, Sortierung{}) }},
+		{"Titel unter der Signatur", func() (any, error) { return LadeTitelUnterSignatur(ctx, pool, "Gl 1", 50, false) }},
 		{"Klassensätze", func() (any, error) { return titel.LadeKlassensatzGruppen(ctx, "", "") }},
 		{"Schulbücher", func() (any, error) { return titel.LadeLernmittelTitel(ctx, "", true, LernmittelFilter{}) }},
 		{"Flur-Monitor", func() (any, error) { return NewMonitorAbfragen(pool).LadeFolien(ctx, heute) }},

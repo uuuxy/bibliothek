@@ -62,7 +62,7 @@ var schlagwortPflegeSpalten = []sortierSpalte{
 }
 
 // SchlagwortPflegeSortierspalten sind die Spalten, die die Tür der Pflegeseite annimmt, als neue
-// Liste je Aufruf wie RegalSortierspalten.
+// Liste je Aufruf: So hält das Paket keinen Wert, den ein Rufer ändern könnte.
 func SchlagwortPflegeSortierspalten() []string { return spaltenNamen(schlagwortPflegeSpalten) }
 
 // sqlSchlagwortFolge ist die Vorgabe der Pflegeseite: das Alphabet.

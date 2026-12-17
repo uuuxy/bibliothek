@@ -40,7 +40,7 @@ func TestSignaturen_ZaehlenBestandUndVerliehene(t *testing.T) {
 		t.Fatalf("bestellte Exemplare anlegen: %v", err)
 	}
 
-	zeilen, err := repository.LadeTitelUnterSignatur(ctx, pool, "REG Zahl 1", 10, false, repository.Sortierung{})
+	zeilen, err := repository.LadeTitelUnterSignatur(ctx, pool, "REG Zahl 1", 10, false)
 	if err != nil {
 		t.Fatalf("LadeTitelUnterSignatur: %v", err)
 	}
