@@ -254,3 +254,29 @@ describe('EhemaligeListe: „Keine Ehemaligen gefunden“', () => {
 		expect(await seite.findByText('Keine Ehemaligen gefunden')).toBeTruthy();
 	});
 });
+
+// Ohne Suchwort ist die Liste gekappt: Geordnet wird am Server, wie in der Leserdatei. Der Kopf
+// „Ausweisnummer“ ordnet nicht, die Nummer sucht man über das Suchfeld.
+describe('EhemaligeListe: Sortieren', () => {
+	it('schickt die Spalte an den Server, ein zweiter Klick dreht um', async () => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(antwort(ehemalige));
+		const seite = render(EhemaligeListe, { onSelect: () => {} });
+		const zuletzt = () => vi.mocked(apiFetch).mock.lastCall?.[0];
+
+		await fireEvent.click(await seite.findByRole('button', { name: 'Nach Abgang sortieren' }));
+		expect(zuletzt()).toBe('/api/schueler?status=ehemalige&sortierung=abgang&richtung=auf');
+		await fireEvent.click(
+			await seite.findByRole('button', { name: 'Nach Abgang absteigend sortieren' })
+		);
+		expect(zuletzt()).toBe('/api/schueler?status=ehemalige&sortierung=abgang&richtung=ab');
+		await fireEvent.click(
+			await seite.findByRole('button', { name: 'Nach Sperr-Status sortieren' })
+		);
+		expect(zuletzt()).toBe('/api/schueler?status=ehemalige&sortierung=sperre&richtung=auf');
+		for (const spalte of ['Name', 'Offene Ausleihen']) {
+			expect(await seite.findByRole('button', { name: `Nach ${spalte} sortieren` })).toBeTruthy();
+		}
+		expect(seite.queryByRole('button', { name: /Nach Ausweisnummer/ })).toBeNull();
+	});
+});

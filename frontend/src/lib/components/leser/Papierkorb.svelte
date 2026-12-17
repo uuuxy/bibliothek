@@ -10,6 +10,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf from '../ui/TabelleSortierKopf.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
@@ -27,6 +28,8 @@
 	// Erzeugung eingefroren werden (state_referenced_locally) — der Elternbildschirm darf
 	// sie austauschen.
 	const papierkorb = erzeugePapierkorb(() => onRestoreSuccess());
+	// Dieselben zwei Angaben an jedem sortierbaren Kopf.
+	const kopf = $derived({ sortierung: papierkorb.sortierung, onsortiere: papierkorb.sortiere });
 	/** @type {any} Schüler, für den die Endgültig-löschen-Rückfrage offen ist */
 	let loeschKandidat = $state(null);
 
@@ -85,14 +88,14 @@
 			<Tabelle beschriftung="Papierkorb">
 				<thead class="text-title-small">
 					<tr>
-						<th>Name</th>
-						<th class="w-24">Klasse</th>
-						<th class="w-44">Gelöscht am</th>
+						<TabelleSortierKopf {...kopf} spalte="name" text="Name" />
+						<TabelleSortierKopf {...kopf} spalte="klasse" text="Klasse" class="w-24" />
+						<TabelleSortierKopf {...kopf} spalte="geloescht" text="Gelöscht am" class="w-44" />
 						<th class="w-44 text-right">Aktion</th>
 					</tr>
 				</thead>
 				<tbody>
-					{#each papierkorb.liste as s (s.id)}
+					{#each papierkorb.angezeigt as s (s.id)}
 						<tr>
 							<td class="text-body-medium-emphasized">
 								{s.vorname}

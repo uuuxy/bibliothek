@@ -14,6 +14,9 @@ import { SvelteSet } from 'svelte/reactivity';
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { grenzeAus, istGekappt } from '../../utils/listenGrenze.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { ORDNUNG } from '../../utils/listenDruck.js';
+import { naechsteSortierung, nachNamen, ordne } from '../ui/TabelleSortierKopf.svelte';
+import { istKollegium, leserArtText } from './leserArt.js';
 
 /**
  * Anonymisiert? Dann ist die Zeile kein Schüler mehr, sondern ein Pseudonym: Name,
@@ -24,6 +27,17 @@ import { snackbars } from '../../stores/snackbars.svelte.js';
 export function istAnonymisiert(s) {
 	return Boolean(s?.anonymized_at);
 }
+
+/** @param {string} iso */
+const zeit = (iso) => Date.parse(iso) || 0;
+/** Was in der Spalte „Klasse“ steht: beim Kollegium die Art. @param {any} s */
+const klasse = (s) => (istKollegium(s) ? leserArtText(s.art) : (s.klasse ?? ''));
+/** @type {Record<string, (a: any, b: any) => number>} */
+const SPALTE = {
+	name: nachNamen,
+	klasse: (a, b) => ORDNUNG.compare(klasse(a), klasse(b)),
+	geloescht: (a, b) => zeit(a.deleted_at) - zeit(b.deleted_at)
+};
 
 /** @param {() => void} onRestoreSuccess */
 export function erzeugePapierkorb(onRestoreSuccess = () => {}) {
@@ -40,8 +54,22 @@ export function erzeugePapierkorb(onRestoreSuccess = () => {}) {
 	// Was dasteht, bleibt beim Nachladen stehen und bedienbar, sonst spränge die Seite nach oben. Von
 	// zwei Abrufen nebeneinander gilt der jüngere.
 	let ladeNr = 0;
+	// Der Server schickt die jüngsten Löschungen zuerst, das sagt der Pfeil an „Gelöscht am“. Eine
+	// andere Spalte ordnet im Browser, was der Server bis zu seiner Grenze geschickt hat.
+	let sortierung = $state.raw({ spalte: 'geloescht', absteigend: true });
+	const angezeigt = $derived(ordne(liste, sortierung, SPALTE, nachNamen));
 
 	return /** @satisfies {object} */ ({
+		get angezeigt() {
+			return angezeigt;
+		},
+		get sortierung() {
+			return sortierung;
+		},
+		/** @param {string} spalte */
+		sortiere(spalte) {
+			sortierung = naechsteSortierung(sortierung, spalte);
+		},
 		get liste() {
 			return liste;
 		},

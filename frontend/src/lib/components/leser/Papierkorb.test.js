@@ -242,3 +242,42 @@ describe('Papierkorb: Kollegium', () => {
 		expect(screen.queryByText('Klasse unbekannt')).toBeNull();
 	});
 });
+
+// Der Server schickt die jüngsten Löschungen zuerst, das sagt der Pfeil an „Gelöscht am“. Ein
+// anderer Kopf ordnet im Browser; in der Spalte „Klasse“ steht beim Kollegium die Art.
+describe('Papierkorb: Sortieren', () => {
+	it('ordnet nach Löschdatum, Name und Klasse', async () => {
+		const LEHRKRAFT = {
+			...NORMAL,
+			id: 's-3',
+			vorname: 'Lea',
+			nachname: 'Adam',
+			art: 'lehrkraft',
+			klasse: '',
+			deleted_at: '2026-08-01T10:00:00Z'
+		};
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ (antwort([ANONYM, NORMAL, LEHRKRAFT]))
+		);
+		render(Papierkorb);
+		await screen.findByText(/Muster/);
+		const reihe = () =>
+			screen
+				.getAllByRole('row')
+				.slice(1)
+				.map((z) => ['Muster', 'Adam', 'Anonym'].find((n) => z.textContent?.includes(n)));
+		/** @param {string} name */
+		const klicke = (name) => fireEvent.click(screen.getByRole('button', { name }));
+
+		expect(reihe()).toEqual(['Muster', 'Adam', 'Anonym']);
+		expect(
+			screen.getByRole('columnheader', { name: /Gelöscht am/ }).getAttribute('aria-sort')
+		).toBe('descending');
+		await klicke('Nach Name sortieren');
+		expect(reihe()).toEqual(['Adam', 'Anonym', 'Muster']);
+		await klicke('Nach Klasse sortieren');
+		expect(reihe()).toEqual(['Anonym', 'Muster', 'Adam']);
+		await klicke('Nach Gelöscht am sortieren');
+		expect(reihe()).toEqual(['Anonym', 'Adam', 'Muster']);
+	});
+});

@@ -8,11 +8,17 @@
 <script>
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, {
+		naechsteSortierung,
+		nachNamen,
+		ordne
+	} from '../ui/TabelleSortierKopf.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
 	import { ausleiheGesperrt } from './sperrStatus.js';
 	import { erlaubteBildschirme } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { ORDNUNG } from '../../utils/listenDruck.js';
 
 	/** @type {{ zeilen: any[], leer: boolean, fenster: { offen: boolean, von: string, bis: string }, ladefehler?: string | null, onErneut?: () => void, onProfil: (student: any) => void }} */
 	let { zeilen, leer, fenster, ladefehler = null, onErneut = () => {}, onProfil } = $props();
@@ -20,6 +26,20 @@
 	// Die Liste geht mit view_graduates auf, die Akte mit view_students: Ohne das führte der Klick
 	// zurück auf die Startseite (wie „Im Mahnwesen bearbeiten“ der Statistik).
 	const akteOffen = $derived(erlaubteBildschirme(authStore.currentUser).has('students_dir'));
+
+	// Ohne gewählte Spalte bleibt die Ordnung der Seite, überfällige zuerst. Die Kontoauszüge
+	// holt der Druck über die Kennungen, ihre Reihenfolge hängt nicht an dieser.
+	/** @type {Record<string, (a: any, b: any) => number>} */
+	const SPALTE = {
+		klasse: (a, b) => ORDNUNG.compare(a.klasse ?? '', b.klasse ?? ''),
+		name: nachNamen,
+		ausleihen: (a, b) => a.offene_buecher - b.offene_buecher,
+		sperre: (a, b) => Number(ausleiheGesperrt(b)) - Number(ausleiheGesperrt(a))
+	};
+	let sortierung = $state.raw({ spalte: '', absteigend: false });
+	const geordnet = $derived(ordne(zeilen, sortierung, SPALTE, nachNamen));
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => (sortierung = naechsteSortierung(sortierung, spalte));
 
 	/** @type {HTMLElement | undefined} */
 	let liste = $state();
@@ -49,14 +69,19 @@
 		<Tabelle beschriftung="Abgänger mit offenen Ausleihen">
 			<thead>
 				<tr>
-					<th>Klasse</th>
-					<th>Name</th>
-					<th>Offene Ausleihen</th>
-					<th>Sperr-Status</th>
+					<TabelleSortierKopf {sortierung} {onsortiere} spalte="klasse" text="Klasse" />
+					<TabelleSortierKopf {sortierung} {onsortiere} spalte="name" text="Name" />
+					<TabelleSortierKopf
+						{sortierung}
+						{onsortiere}
+						spalte="ausleihen"
+						text="Offene Ausleihen"
+					/>
+					<TabelleSortierKopf {sortierung} {onsortiere} spalte="sperre" text="Sperr-Status" />
 				</tr>
 			</thead>
 			<tbody>
-				{#each zeilen as student (student.id)}
+				{#each geordnet as student (student.id)}
 					<tr
 						onclick={akteOffen ? () => onProfil(student) : undefined}
 						onkeydown={akteOffen

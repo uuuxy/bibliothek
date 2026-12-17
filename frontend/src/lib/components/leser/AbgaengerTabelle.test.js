@@ -142,4 +142,44 @@ describe('AbgaengerTabelle', () => {
 		expect(getByText('Offene Ausleihen')).toBeTruthy();
 		expect(getByText(/2 Ausleihen/)).toBeTruthy();
 	});
+
+	// Ohne Klick bleibt die Ordnung der Seite; ein Klick ordnet, ein zweiter dreht um.
+	it('ordnet nach der Spalte, auf die geklickt wird', async () => {
+		const leer = { ueberfaellig: 0, ist_gesperrt: false };
+		const { container, getByRole } = render(AbgaengerTabelle, {
+			zeilen: [
+				{
+					...leer,
+					id: 'a',
+					vorname: 'Anna',
+					nachname: 'Zeidler',
+					klasse: '10R',
+					offene_buecher: 1,
+					ist_gesperrt: true
+				},
+				{ ...leer, id: 'b', vorname: 'Bodo', nachname: 'Ahrens', klasse: '9H', offene_buecher: 3 },
+				{ ...leer, id: 'c', vorname: 'Clara', nachname: 'Maier', klasse: '13', offene_buecher: 2 }
+			],
+			leer: false,
+			fenster: saison,
+			onProfil: () => {}
+		});
+		const namen = () =>
+			[...container.querySelectorAll('tbody td:nth-child(2)')].map((td) => td.textContent?.trim());
+		/** @param {string} name */
+		const klicke = (name) => fireEvent.click(getByRole('button', { name }));
+
+		expect(namen()).toEqual(['Anna Zeidler', 'Bodo Ahrens', 'Clara Maier']);
+		await klicke('Nach Name sortieren');
+		expect(namen()).toEqual(['Bodo Ahrens', 'Clara Maier', 'Anna Zeidler']);
+		await klicke('Nach Klasse sortieren');
+		expect(namen()).toEqual(['Bodo Ahrens', 'Anna Zeidler', 'Clara Maier']);
+		await klicke('Nach Offene Ausleihen sortieren');
+		expect(namen()).toEqual(['Anna Zeidler', 'Clara Maier', 'Bodo Ahrens']);
+		await klicke('Nach Offene Ausleihen absteigend sortieren');
+		expect(namen()).toEqual(['Bodo Ahrens', 'Clara Maier', 'Anna Zeidler']);
+		// Gesperrte zuerst, darunter nach dem Nachnamen.
+		await klicke('Nach Sperr-Status sortieren');
+		expect(namen()).toEqual(['Anna Zeidler', 'Bodo Ahrens', 'Clara Maier']);
+	});
 });

@@ -33,7 +33,7 @@
 	 * @property {(id: string) => void} [onToggle]
 	 * @property {() => void} [onToggleAlle]
 	 * @property {{ spalte: string, absteigend: boolean }} [sortierung]  gewählte Spalte;
-	 *   ohne onsortiere bleiben die Köpfe unsortierbar (Kiosk, Abgänger, Vormerkung)
+	 *   ohne onsortiere bleiben die Köpfe unsortierbar
 	 * @property {(spalte: string) => void} [onsortiere]
 	 */
 	/** @type {Props} */

@@ -11,10 +11,11 @@
      `aria-sort` sitzt an der Zelle, nicht am Knopf — so verlangt es ARIA, und nur so
      liest ein Screenreader „aufsteigend sortiert" beim Betreten der Spalte.
 
-     Ohne `onsortiere` ist das Bauteil ein gewöhnlicher Kopf. Dieselbe Liste steht auch
-     dort, wo Sortieren nichts bewirkt (Kiosk, Abgänger, Schülersuche der Vormerkung) —
-     ein Pfeil, der nichts tut, wäre dort schlimmer als keiner. -->
+     Ohne `onsortiere` ist das Bauteil ein gewöhnlicher Kopf: Ein Pfeil, der nichts tut,
+     wäre schlimmer als keiner. -->
 <script module>
+	import { ORDNUNG } from '../../utils/listenDruck.js';
+
 	/**
 	 * Die Ordnung nach einem Klick auf einen Spaltenkopf: fremde Spalte → aufsteigend, dieselbe →
 	 * Richtung umdrehen. Kein dritter Zustand „unsortiert“: Eine Liste ist immer irgendwie sortiert,
@@ -34,8 +35,8 @@
 	 * @template T
 	 * @param {T[]} liste
 	 * @param {{ spalte: string, absteigend: boolean }} sortierung
-	 * @param {Record<string, (a: T, b: T) => number>} spalten
-	 * @param {(a: T, b: T) => number} [danach]
+	 * @param {Record<string, (a: NoInfer<T>, b: NoInfer<T>) => number>} spalten
+	 * @param {(a: NoInfer<T>, b: NoInfer<T>) => number} [danach]
 	 * @returns {T[]}
 	 */
 	export function ordne(liste, sortierung, spalten, danach = () => 0) {
@@ -44,6 +45,15 @@
 		const richtung = sortierung.absteigend ? -1 : 1;
 		return [...liste].sort((a, b) => richtung * vergleiche(a, b) || danach(a, b));
 	}
+
+	/**
+	 * Ordnet Leser wie die Leserdatei am Server: nach dem Nachnamen, dann dem Vornamen.
+	 * @param {{ nachname?: string, vorname?: string }} a
+	 * @param {{ nachname?: string, vorname?: string }} b
+	 */
+	export const nachNamen = (a, b) =>
+		ORDNUNG.compare(a.nachname ?? '', b.nachname ?? '') ||
+		ORDNUNG.compare(a.vorname ?? '', b.vorname ?? '');
 </script>
 
 <script>

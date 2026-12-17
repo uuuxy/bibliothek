@@ -1,6 +1,7 @@
 <script>
 	import { apiFetch, leseApiFehler, leseApiFehlerMitDaten } from '../../apiFetch.js';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { melde } from '../../../inventur/lib/store.svelte.js';
 	import Icon from '../ui/Icon.svelte';
@@ -10,11 +11,26 @@
 	import StatusChip from '../ui/StatusChip.svelte';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
 	import { formatDatum } from '../../utils/format.js';
+	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { schuelerRechte } from '../leser/schuelerRechte.js';
 
 	/** @type {{ ausleihen: any[], onReturnClick?: (barcode: string) => void, onDamageClick?: (book: any) => void }} */
 	let { ausleihen = [], onReturnClick = undefined, onDamageClick = undefined } = $props();
+
+	// Ohne gewählte Spalte bleibt die Ordnung des Servers, die jüngste Ausleihe zuerst. Eine
+	// Dauerleihe hat keine Frist und steht beim Aufsteigen hinten.
+	/** @param {any} b */
+	const frist = (b) => (b.ist_dauerleihe ? Infinity : Date.parse(b.rueckgabe_frist) || Infinity);
+	/** @type {Record<string, (a: any, b: any) => number>} */
+	const SPALTE = {
+		titel: (a, b) => ORDNUNG.compare(a.titel ?? '', b.titel ?? ''),
+		rueckgabe: (a, b) => frist(a) - frist(b)
+	};
+	let sortierung = $state.raw({ spalte: '', absteigend: false });
+	const geordnet = $derived(ordne(ausleihen, sortierung, SPALTE, SPALTE.titel));
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => (sortierung = naechsteSortierung(sortierung, spalte));
 
 	const extendingIds = new SvelteSet();
 	const darfFristAendern = $derived(schuelerRechte(authStore.currentUser).frist);
@@ -70,14 +86,14 @@
 	<Tabelle beschriftung="Ausleihen">
 		<thead>
 			<tr>
-				<th class="w-full">Titel</th>
+				<TabelleSortierKopf {sortierung} {onsortiere} spalte="titel" text="Titel" class="w-full" />
 				<th class="hidden @4xl:table-cell">Barcode</th>
-				<th>Rückgabe</th>
+				<TabelleSortierKopf {sortierung} {onsortiere} spalte="rueckgabe" text="Rückgabe" />
 				<th class="text-right">Aktion</th>
 			</tr>
 		</thead>
 		<tbody>
-			{#each ausleihen as book (book.id || book.barcode_id || Math.random())}
+			{#each geordnet as book (book.id || book.barcode_id || Math.random())}
 				<!-- Dauerleihe (Kollegium): keine Frist, nie überfällig — wie in der Sperr-Automatik. -->
 				{@const ueberfaellig = istUeberfaellig(book)}
 				{@const ausleiheId = book.ausleihe_id || book.id}

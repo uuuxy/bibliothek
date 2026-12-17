@@ -27,9 +27,9 @@ describe('ausleiheGesperrt', () => {
 
 const FAELLE = 'internal/repository/testdata/leser_status.json';
 
-// Dieselben Fälle wie TestLeserSortierung_NachStatus in Go: Die Anzeige zeigt den Status, nach
-// dem der Server sortiert. Aufwärts gesucht wie in nachlass.test.js.
-/** @returns {{ fall: string, art: string, ist_gesperrt: boolean, is_manually_blocked: boolean, ueberfaellig: boolean, status: string }[]} */
+// Dieselben Fälle wie TestLeserSortierung_NachStatus in Go: Die Anzeige zeigt Status und Sperre,
+// nach denen der Server sortiert. Aufwärts gesucht wie in nachlass.test.js.
+/** @returns {{ fall: string, art: string, ist_gesperrt: boolean, is_manually_blocked: boolean, ueberfaellig: boolean, status: string, sperre: boolean }[]} */
 function faelle() {
 	let verzeichnis = process.cwd();
 	while (!existsSync(resolve(verzeichnis, FAELLE))) {
@@ -40,13 +40,14 @@ function faelle() {
 	return JSON.parse(readFileSync(resolve(verzeichnis, FAELLE), 'utf8'));
 }
 
-describe('leserStatus wie im Server', () => {
+describe('leserStatus und Sperre wie im Server', () => {
 	it('zeigt jeden Fall der gemeinsamen Tabelle wie Go', () => {
 		const alle = faelle();
 		expect(alle.length).toBeGreaterThan(0);
 		for (const f of alle) {
 			const leser = { ...f, ueberfaellig_count: f.ueberfaellig ? 1 : 0 };
 			expect(leserStatus(leser), f.fall).toBe(f.status);
+			expect(ausleiheGesperrt(leser), f.fall).toBe(f.sperre);
 		}
 	});
 });
