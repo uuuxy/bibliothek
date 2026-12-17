@@ -25,7 +25,7 @@ Das Antwort-Gate prüft auch den Kopf: Eine Antwort ab Stufe 1
 muss `Cache-Control: no-store` tragen, damit der Browser sie nicht ablegt
 (`pruefeKeinAblegen`), ebenso eine Route der Stufe 0, deren Adresse eine
 Personenkennung trägt (`adresseTraegtPersonendaten`, zurzeit `GET /api/barcode`).
-Stand: 12.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
+Stand: 17.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
 stichprobenartig am laufenden System belegt; neue und geänderte Routen sind danach am Code
 nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 
@@ -281,7 +281,7 @@ ausschließlich hinter `view_students`/`disclose_student_data`.
 | `GET /api/admin/system/betriebsbereitschaft` | view_system_status | 0     | Befunde: Klassennamen, Zähler, Name und Adresse der aktiven Admin-Konten (Personal, keine Schülerdaten)                                                                                                                                       |
 | `GET /api/admin/system/fehler-im-log`        | view_system_status | 0     | Meldungen der Stufe ERROR mit Ursache; eine Ursache kann die Adresse eines Mail-Empfängers nennen (Kollegium, Lieferant)                                                                                                                      |
 | `GET /api/audit`                             | audit_logs      | 0     | Audit ohne details; Bearbeiter mit Vor-/Nachname (Personal, keine Schülerdaten)                                                                                                                                                               |
-| `GET /api/audit/tresen-auskunft`             | audit_details   | 2     | Zweckgebundener Leseweg in audit_log.details (Betreiber-Entscheidung 01.09.2026): Barcode → Ausleihhistorie mit Entleiher-Klarname + Klasse. Ab Werk ADMIN und LEITUNG; jeder Abruf protokolliert sich selbst in audit_logs (TRESEN_AUSKUNFT, mit IP) |
+| `GET /api/audit/tresen-auskunft`             | audit_details   | 2     | Zweckgebundener Leseweg in audit_log.details (Betreiber-Entscheidung 01.09.2026): Barcode → Ausleihhistorie mit Entleiher-Klarname + Klasse, zu einem vorhandenen Exemplar aus ausleihen (mit den übernommenen Ausleihen), zu einem gelöschten aus audit_log.details. Ab Werk ADMIN und LEITUNG; jeder Abruf protokolliert sich selbst in audit_logs (TRESEN_AUSKUNFT, mit IP) |
 | `GET /api/mail-templates`                    | edit_mail_templates | 0     | Vorlagentexte                                                                                                                                                                                                                                 |
 | `PUT /api/mail-templates/{id}`               | edit_mail_templates | 0     | Vorlagentexte                                                                                                                                                                                                                                 |
 | `GET /api/print/rechnung/{schueler_id}`      | view_students   | 3     | Rechnung (Fensterkuvert): Name, Anschrift + Schadensbeträge                                                                                                                                                                                   |

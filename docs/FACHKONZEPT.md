@@ -724,7 +724,10 @@ Um Nachvollziehbarkeit bei sensiblen Schuldaten zu garantieren, gibt es ein Audi
 - **Theken-Auskunft** (`internal/api/system/theken_auskunft.go`): der EINE
   zweckgebundene Leseweg in die Detail-Spalte des fachlichen Audit-Logs. Ein
   zurückgebrachtes Buch, dessen Exemplar (oder ganzer Titel) gelöscht ist, wäre sonst
-  niemandem mehr zuzuordnen, obwohl das Protokoll es weiß. Zuschnitt bewusst eng:
+  niemandem mehr zuzuordnen, obwohl das Protokoll es weiß. Zu einem Exemplar, das es noch
+  gibt, nennt sie dessen Ausleihen aus der Ausleihtabelle, auch die aus der bisherigen
+  Bibliothekssoftware übernommenen, die das Protokoll nicht kennt; je Exemplar gilt eine
+  Quelle, kein Vorgang steht doppelt. Zuschnitt bewusst eng:
   nur Barcode-Suche, eigenes Recht `audit_details` (ab Werk Admin und Leitung), Stufe 2 der
   PII-Matrix, jeder Abruf wird selbst mit IP protokolliert (`TRESEN_AUSKUNFT`). Alle
   drei Löschwege (Exemplar ausbuchen, Verlust-Löschen, Titel löschen) hinterlassen

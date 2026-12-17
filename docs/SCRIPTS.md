@@ -130,6 +130,10 @@ steht nur am Exemplar (`LetztVerlVon`, `LetztVerlBis`). Diese letzte Ausleihe ko
 keine andere desselben Buchs so jung ist, sonst gälte das Buch als nie ausgeliehen. Danach gelten die Löschfristen des Programms
 (Einstellungen → Datenschutz & Sitzung): In der ersten Nacht trennt der Lauf der Lesehistorie, was älter
 ist, von der Person; soll sie bleiben, steht die Frist vor der Übernahme auf 0.
+Zeiten führt die bisherige Bibliothekssoftware ohne Zeitzone, und die Übernahme liest sie als UTC
+(`datumAus` in `internal/altsoftware/verleih.go`): Angezeigt steht eine Uhrzeit deshalb eine bis zwei
+Stunden zu spät, ein Tag ohne Uhrzeit als 01:00 oder 02:00 Uhr. Übernommene Ausleihen tragen kein
+Kennzeichen; die eingespielten Zeiten bleiben deshalb, wie sie sind.
 **Ausgesonderte Bücher:** Aus `Abgang` kommt jedes Buch, das im Bestand war, in die Bestandsbücher
 (`geloeschte_exemplare`), mit der Nummer seines Etiketts, dem Topf aus dem Vermerk oder der Regel des
 Programms und einem der vier Gründe (`altsoftware.abgangsgrund`). Ohne Zugangsdatum steht es im Abgangsbuch,
