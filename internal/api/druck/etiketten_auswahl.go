@@ -1,6 +1,7 @@
 package druck
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -55,7 +56,7 @@ func (t *Tueren) ladeAuswahl(r *http.Request) ([]repository.EtikettExemplar, err
 		if fehler != nil {
 			return nil, fehler
 		}
-		zeilen, err = repository.LadeEtikettenImBereich(r.Context(), t.DB.Pool, bereich, MaxBuchEtiketten+1)
+		zeilen, err = t.ladeBereich(r.Context(), bereich)
 	}
 	if errors.Is(err, repository.ErrZeileUnlesbar) {
 		return nil, apierrors.Internal("Fehler beim Lesen der Exemplare für den Druck", err)
@@ -64,6 +65,30 @@ func (t *Tueren) ladeAuswahl(r *http.Request) ([]repository.EtikettExemplar, err
 		return nil, apierrors.Internal("Fehler beim Laden der Exemplare für den Druck", err)
 	}
 	return zeilen, nil
+}
+
+// ladeBereich lädt die Exemplare im Bereich. Ein übernommenes Exemplar trägt als Nummer den
+// Strichcode seines alten Etiketts, im Bereich zählt die Nummer, die darauf gedruckt ist. Sie rechnet
+// dieselbe Funktion zurück wie eine gescannte Grenze, so liegen das erste und das letzte gescannte
+// Buch immer im Bereich. Diese Etiketten tragen keinen Vorsatz.
+func (t *Tueren) ladeBereich(ctx context.Context, bereich repository.ExemplarNummernBereich) ([]repository.EtikettExemplar, error) {
+	if bereich.Vorsatz == "" {
+		strichcodes, err := repository.LadeAltsoftwareEtikettenImBestand(ctx, t.DB.Pool)
+		if err != nil {
+			return nil, err
+		}
+		bereich.Aufgedruckt = map[string]int64{}
+		for _, strichcode := range strichcodes {
+			nummer, ok := service.DekodiereAltsoftwareEtikett(strichcode)
+			if !ok {
+				continue
+			}
+			if zahl, fehler := strconv.ParseInt(nummer, 10, 64); fehler == nil && zahl >= bereich.Von && zahl <= bereich.Bis {
+				bereich.Aufgedruckt[strichcode] = zahl
+			}
+		}
+	}
+	return repository.LadeEtikettenImBereich(ctx, t.DB.Pool, bereich, MaxBuchEtiketten+1)
 }
 
 // leseNummernBereich liest die erste und die letzte Nummer, beide von derselben Art. Steht die

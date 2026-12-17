@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 	"bibliothek/internal/pgtest"
@@ -39,10 +40,24 @@ func TestEtikettenAuswahl_FachUndNummernbereich(t *testing.T) {
 	biene := titel("Die Biene", "Na / Bie", "Biologie")
 	ameisen := titel("Ameisen", "Na / Ame", "Biologie")
 	tintenherz := titel("Tintenherz", "Sk / Fun", "Deutsch")
+	// Übernommene Exemplare tragen den Strichcode ihres alten Etiketts, wie die Übernahme ihn
+	// schreibt; aufgedruckt ist die Mediennummer.
+	etikett := func(mediennummer string) string {
+		t.Helper()
+		strichcode, ok := altsoftware.EtikettBarcode(mediennummer, "123")
+		if !ok {
+			t.Fatalf("kein Etikett zu %s", mediennummer)
+		}
+		return strichcode
+	}
+	// Dreizehn Ziffern, aber eine falsche Prüfziffer: kein Etikett, auch wenn vorn 76883 steht.
+	gueltig := etikett("76883")
+	keinEtikett := gueltig[:12] + string('0'+(gueltig[12]-'0'+1)%10)
 	for _, ex := range []struct{ titel, barcode string }{
 		{biene, "B-00012"}, {biene, "B-00100"}, {biene, "B-00101"},
-		{ameisen, "B-00099"}, {ameisen, "76887"}, {ameisen, "76880"},
-		{tintenherz, "B-00150"}, {tintenherz, "76900"},
+		{ameisen, "B-00099"}, {ameisen, etikett("76887")}, {ameisen, etikett("76880")},
+		{tintenherz, "B-00150"}, {tintenherz, etikett("76900")}, {tintenherz, "76884"},
+		{tintenherz, keinEtikett},
 	} {
 		testdaten.LegeExemplarAn(t, pool, ex.titel, ex.barcode, true, "")
 	}
@@ -92,14 +107,17 @@ func TestEtikettenAuswahl_FachUndNummernbereich(t *testing.T) {
 	}
 
 	// Das Fach im Regal: Na / Ame vor Na / Bie, im Titel nach Nummer; B-00101 und B-00102 fehlen.
-	erwarte(url.Values{"fach": {"Biologie"}}, "76880", "76887", "B-00099", "B-00012", "B-00100")
+	erwarte(url.Values{"fach": {"Biologie"}}, etikett("76880"), etikett("76887"), "B-00099", "B-00012", "B-00100")
 	erwarte(url.Values{"fach": {"Mathematik"}})
 
 	// Der Bereich vergleicht die Zahl: „b-100“ trifft B-00100, die vertauschten Grenzen denselben.
 	erwarte(url.Values{"von": {"b-100"}, "bis": {"B-00150"}}, "B-00100", "B-00150")
 	erwarte(url.Values{"von": {"B-00150"}, "bis": {"B-100"}}, "B-00100", "B-00150")
-	// Mediennummern aus der bisherigen Bibliothekssoftware, die letzte als Strichcode ihres Etiketts gescannt.
-	erwarte(url.Values{"von": {"76880"}, "bis": {"7688700012351"}}, "76880", "76887")
+	// Mediennummern aus der bisherigen Bibliothekssoftware, getippt oder vom Etikett gescannt: Es
+	// zählt die aufgedruckte Nummer, eine Nummer aus Ziffern ohne Vorsatz zählt als Zahl dazwischen.
+	erwarte(url.Values{"von": {"76880"}, "bis": {etikett("76887")}}, etikett("76880"), "76884", etikett("76887"))
+	erwarte(url.Values{"von": {etikett("76887")}, "bis": {etikett("76880")}}, etikett("76880"), "76884", etikett("76887"))
+	erwarte(url.Values{"von": {"76900"}, "bis": {"76900"}}, etikett("76900"))
 
 	abgelehnt(url.Values{"von": {"B-00100"}, "bis": {"76887"}}, "verschiedener Art")
 	abgelehnt(url.Values{"von": {"B-00100"}}, "die erste und die letzte Nummer")
