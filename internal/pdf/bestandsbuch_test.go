@@ -304,7 +304,8 @@ func TestZugangsbuch_ZaehltSeitenJeAusdruck(t *testing.T) {
 
 // Eine Zeile mit vielen Barcodes läuft in ihrer Spalte um; reicht eine Seite nicht, geht sie auf
 // der nächsten unter den Spaltenköpfen weiter, mit Titel und Datum. Kein Barcode fehlt, keine
-// gedruckte Zeile ist breiter als die Spalte, und ein Bereich bricht nicht um.
+// gedruckte Zeile ist breiter als die Spalte, und ein Bereich bricht nicht um. Auf jeder Seite
+// steht die Zeile in ihrer Schrift, nicht in der der Spaltenköpfe darüber.
 func TestBestandsbuch_BarcodesLaufenUmUndKeinerFehlt(t *testing.T) {
 	const anzahl = 300
 	nummern := make([]string, anzahl)
@@ -336,6 +337,9 @@ func TestBestandsbuch_BarcodesLaufenUmUndKeinerFehlt(t *testing.T) {
 			}
 			stuecke++
 			pdftest.InSpalte(t, text, text, 9, zugangSpalteBarcodes-2)
+			if groesse := pdftest.Schriftgroesse(t, roh, text); groesse != tabellenSchrift {
+				t.Errorf("Seite %d: %q steht in %.1f pt, erwartet %.1f pt wie jede Zeile", nr+1, text, groesse, tabellenSchrift)
+			}
 			for _, n := range strings.Split(text, ",") {
 				if n = strings.TrimSpace(n); n != "" {
 					gesehen[n] = true
