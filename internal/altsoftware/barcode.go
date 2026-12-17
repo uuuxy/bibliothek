@@ -143,7 +143,7 @@ func etikettZiffern(roh string) (string, bool) {
 // hier sind erfunden. Trägt die Spalte eine andere Bibliotheksnummer als das Etikett, etwa 0,
 // weichen beide ab.
 //
-// Der Scanner rechnet denselben Wert zurück (dekodiereAltsoftwareEtikett in internal/service);
+// Der Scanner rechnet denselben Wert zurück (DekodiereAltsoftwareEtikett in internal/service);
 // dass Übernahme und Scanner übereinstimmen, prüft
 // internal/service/altsoftware_etikett_uebernahme_test.go.
 //

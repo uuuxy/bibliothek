@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 16.12.2026
+Stand: 17.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -50,8 +50,10 @@ Nur, was kein Test leisten kann.
 
 ### Vielleicht einbauen
 
-- [ ] Zugangs- und Abgangsbuch: Die Barcodes aus der bisherigen Bibliothekssoftware eines Klassensatzes stehen einzeln statt als
+- [x] Zugangs- und Abgangsbuch: Die Barcodes aus der bisherigen Bibliothekssoftware eines Klassensatzes stehen einzeln statt als
   „erste – letzte“. (5.235)
+- [ ] Zugangs- und Abgangsbuch am Bildschirm: Eine Zeile mit vielen verstreuten Barcodes zeigt höchstens
+  drei Zeilen, der Rest zum Aufklappen. (5.235)
 - [ ] Gesuchte Bücher: Kontoauszug und Abgängerliste nennen ein gesuchtes Buch „überfällig“, die
   Buchakte zeigt kein „Gesucht“. (5.269)
 - [ ] Gesuchte Bücher: Die Überfällig-Automatik an der Theke zählt ein gesuchtes Buch weiter mit.
@@ -78,25 +80,18 @@ Neue Etiketten der Schülerbücherei tragen den Wortlaut der alten Etiketten aus
 am 28.09.2026). Er wird beim Einrichten unter Einstellungen → Schule eingetragen; ohne Eintrag
 trägt ein neues Etikett keinen Vermerk.
 
-### 5.235 Lange Barcode-Zeilen in Zugangs- und Abgangsbuch
+### 5.235 Lange Barcode-Zeilen in Zugangs- und Abgangsbuch am Bildschirm
 
 Eine Zeile des Bestandsbuchs trägt alle Barcodes eines Titels von einem Tag; fortlaufende ab drei
-stehen als „erste – letzte“ (`barcodeText` in `internal/bestandsbuch/zeilen.go`). Fortlaufend
-heißt dort: Die ganze Nummer steigt um eins, wie bei den Barcodes, die das Programm vergibt. Ein
-Barcode aus der bisherigen Bibliothekssoftware trägt die laufende Nummer vorn, dahinter Bibliotheksnummer, Länge und Prüfziffer
-(`internal/altsoftware/barcode.go`). Zwei aufeinanderfolgende Exemplare aus der bisherigen Bibliothekssoftware erkennt die Regel
-deshalb nicht: Ein Klassensatz aus der bisherigen Bibliothekssoftware steht mit jedem Barcode einzeln da, am Bildschirm über
-viele Zeilen und ebenso auf dem Blatt.
+stehen als „erste – letzte“, die Etiketten aus der bisherigen Bibliothekssoftware nach ihrer
+Exemplarnummer (`barcodeText` in `internal/bestandsbuch/zeilen.go`). Verstreute Nummern bleiben
+einzeln, am ehesten im Abgangsbuch, wenn einzelne Bücher eines Satzes ausgesondert werden; eine
+solche Zeile steht am Bildschirm über viele Zeilen.
 
-Vorschlag: `barcodeText` liest auch Barcodes aus der bisherigen Bibliothekssoftware (gleiche Bibliotheksnummer, Exemplarnummer je
-um eins höher). Das Blatt nennt weiter jede Nummer, nur kürzer; Bildschirm und Blatt ändern sich
-zusammen.
-
-Erst danach und nur, wenn eine Zeile mit vielen verstreuten Nummern auftaucht (am ehesten im
-Abgangsbuch, wenn einzelne Bücher eines Satzes ausgesondert werden): am Bildschirm höchstens drei
-Zeilen, der Rest zum Aufklappen. M3 Lists, Guidelines: „Limit supporting text to one to three
-lines“; „List items containing other list items can expand and collapse“. Das Blatt bleibt
-vollständig. In `ui/` gibt es kein Bauteil zum Aufklappen einer Zelle.
+Vorschlag, nur wenn eine solche Zeile auftaucht: am Bildschirm höchstens drei Zeilen, der Rest zum
+Aufklappen. M3 Lists, Guidelines: „Limit supporting text to one to three lines“; „List items
+containing other list items can expand and collapse“. Das Blatt bleibt vollständig. In `ui/` gibt
+es kein Bauteil zum Aufklappen einer Zelle.
 
 Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
 

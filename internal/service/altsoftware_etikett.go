@@ -1,6 +1,6 @@
 package service
 
-// dekodiereAltsoftwareEtikett rechnet aus dem Strichcode eines Etiketts von der bisherigen Bibliothekssoftware die
+// DekodiereAltsoftwareEtikett rechnet aus dem Strichcode eines Etiketts von der bisherigen Bibliothekssoftware die
 // Mediennummer zurück. Die bisherige Bibliothekssoftware druckt sie als Klartext, codiert im Strichcode darunter aber
 // eine EAN-13, hier an zwei erfundenen Nummern (Aufdruck 76887, Scan 7688700012351; Aufdruck
 // 234567, Scan 2345670012365):
@@ -16,7 +16,7 @@ package service
 // Die Bibliotheksnummer wird nicht geprüft, weil sie je Schule anders ist. Gegen Fehldeutungen
 // (etwa eine gescannte ISBN des Verlags) schützen Polsterung, Stellenzahl und Prüfziffer und
 // dazu der Nachschlag in der Datenbank, der nur bei einem vorhandenen Exemplar etwas auslöst.
-func dekodiereAltsoftwareEtikett(scan string) (nummer string, ok bool) {
+func DekodiereAltsoftwareEtikett(scan string) (nummer string, ok bool) {
 	if len(scan) != 13 {
 		return "", false
 	}
