@@ -129,7 +129,7 @@ func meldeSchaden(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) (stri
 func beendeGemeldeteAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldung) error {
 	_, err := tx.Exec(ctx, `
 		UPDATE ausleihen
-		SET rueckgabe_am = CURRENT_TIMESTAMP, rueckgabe_bearbeiter_id = NULLIF($1, '')::uuid
+		SET rueckgabe_am = `+sqlRueckgabeJetzt+`, rueckgabe_bearbeiter_id = NULLIF($1, '')::uuid
 		WHERE id = $2 AND rueckgabe_am IS NULL
 	`, meldung.bearbeiterID, meldung.ausleiheID)
 	return err

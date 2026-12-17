@@ -71,12 +71,13 @@ func LeiheGeraetAus(ctx context.Context, tx Datenbank, a GeraeteAusleihe) (strin
 // werden sollte.
 var errGeraeteAusleiheFehlt = errors.New("ausleihe des geräts nicht gefunden")
 
-// BucheGeraeteRueckgabe trägt an der Ausleihe eines Geräts die Rückgabe ein: jetzt, durch
-// diesen Bearbeiter, und ob ein anderer als der Ausleiher das Gerät brachte.
+// BucheGeraeteRueckgabe trägt an der Ausleihe eines Geräts die Rückgabe ein: jetzt
+// (sqlRueckgabeJetzt), durch diesen Bearbeiter, und ob ein anderer als der Ausleiher das Gerät
+// brachte.
 func BucheGeraeteRueckgabe(ctx context.Context, tx Datenbank, ausleiheID, bearbeiterID string, fremdrueckgabe bool) error {
 	tag, err := tx.Exec(ctx, `
 		UPDATE ausleihen
-		SET rueckgabe_am = CURRENT_TIMESTAMP, rueckgabe_bearbeiter_id = $1, ist_fremdrueckgabe = $2
+		SET rueckgabe_am = `+sqlRueckgabeJetzt+`, rueckgabe_bearbeiter_id = $1, ist_fremdrueckgabe = $2
 		WHERE id = $3
 	`, bearbeiterID, fremdrueckgabe, ausleiheID)
 	if err != nil {

@@ -2415,9 +2415,9 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Anmeldungen stehen nicht im Protokoll;** das wären neue Personendaten des Personals.
 - **Ausleihe und Rückgabe stempeln den Beginn ihrer Transaktion;** im Lasttest überlappten so
   Paare um wenige Millisekunden, etwa in der Kette aus 6.4: Wer nach der Fremdrückgabe wieder
-  verleiht, trägt den Stempel vom Beginn seiner Transaktion, vor dem Warten am Exemplar. Begänne
-  die Transaktion einer Rückgabe vor der ihrer Ausleihe, wiese `check_return_date` die Rückgabe ab.
-  Anlass: eine Abfrage „wer hatte das Exemplar wann“; dann `clock_timestamp()`.
+  verleiht, trägt den Stempel vom Beginn seiner Transaktion, vor dem Warten am Exemplar. Begann
+  die Transaktion einer Rückgabe vor der ihrer Ausleihe, steht die Rückgabe auf dem Beginn der
+  Ausleihe (`sqlRueckgabeJetzt`); `check_return_date` wiese sie sonst ab. Anlass: eine Abfrage „wer hatte das Exemplar wann“; dann `clock_timestamp()`.
 
 #### Theke, Netz und Zwischenspeicher
 
