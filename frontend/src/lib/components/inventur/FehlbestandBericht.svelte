@@ -18,11 +18,9 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { baueFehlbestandDruckHtml } from '../../utils/fehlbestandDruck.js';
 	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
-	import Tabelle from '../ui/Tabelle.svelte';
 	import Button from '../ui/Button.svelte';
-	import Kaestchen from '../ui/Kaestchen.svelte';
-	import StatusChip from '../ui/StatusChip.svelte';
 	import VerlustLoeschenDialog from './VerlustLoeschenDialog.svelte';
+	import FehlbestandTabelle from './FehlbestandTabelle.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	/** @type {{ eintraege: any[], etikett?: string, onSchliessen: () => void,
@@ -128,66 +126,7 @@
 			Kein Fehlbestand: Jedes erwartete Exemplar wurde erfasst
 		</p>
 	{:else}
-		<div class="overflow-x-auto">
-			<Tabelle beschriftung="Fehlbestand">
-				<thead>
-					<tr>
-						<th>Signatur</th>
-						<th>Titel</th>
-						<th>Barcode</th>
-						<!-- Zum Abhaken beim Regal-Absuchen: mit Tastatur/Maus am Bildschirm,
-						     oder auf dem Ausdruck mit dem Stift — beides bleibt möglich. -->
-						<th class="w-24 text-center no-print">Gefunden</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each eintraege as e (e.barcode_id)}
-						{@const istGefunden = Boolean(e.gefunden_am)}
-						<tr>
-							<td class="whitespace-nowrap">{e.signatur || '–'}</td>
-							<!-- w-full: Die Zelle nimmt den Rest der Breite, und ein langer Titel läuft um.
-							     Gekürzt stünde der Rest nur in einer Sprechblase, die ohne Maus nicht erscheint. -->
-							<td class="w-full">
-								<span
-									class="block text-body-medium-emphasized {istGefunden
-										? 'text-on-surface-variant line-through'
-										: 'text-on-surface'}"
-								>
-									{e.titel}
-								</span>
-								{#if e.autor}
-									<span class="block text-sm text-on-surface-variant">{e.autor}</span>
-								{/if}
-							</td>
-							<td class="font-mono whitespace-nowrap">{e.barcode_id}</td>
-							<td class="text-center no-print">
-								{#if istGefunden}
-									<StatusChip ton="erfolg" text="Gefunden" />
-								{:else if e.exemplar_id}
-									<!-- Der Haken steht, solange der Fund verbucht wird; scheitert er, geht er weg,
-									     sonst stünde ein Buch als gefunden da, das weiter fehlt. -->
-									<Kaestchen
-										checked={gefundenLaeuft.has(e.exemplar_id)}
-										disabled={gefundenLaeuft.has(e.exemplar_id)}
-										onclick={() => gefunden(e.exemplar_id)}
-										aria-label="{e.titel} als gefunden markieren und zurück in Umlauf bringen"
-									/>
-								{:else}
-									<span
-										role="img"
-										class="text-sm text-on-surface-variant"
-										data-tip="Bereits endgültig gelöscht"
-										aria-label="Bereits endgültig gelöscht"
-									>
-										–
-									</span>
-								{/if}
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</Tabelle>
-		</div>
+		<FehlbestandTabelle {eintraege} {gefundenLaeuft} ongefunden={gefunden} />
 	{/if}
 </section>
 

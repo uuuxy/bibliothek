@@ -27,6 +27,7 @@ describe('Fehlende Etiketten: gekürzter Titel', () => {
 			],
 			gewaehlt: [],
 			status: 'offen',
+			sortierung: { spalte: 'zugang', absteigend: true },
 			onumschalten: () => {},
 			onalleUmschalten: () => {}
 		});

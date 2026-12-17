@@ -2,6 +2,19 @@
      Händler. Bestellhistorie und Wareneingang zeigen denselben Chip. Ohne Abweichung steht hier
      nichts, auffallen soll nur sie. Der gescheiterte Versand steht zuerst, ohne Mail kann der
      Händler nichts bestätigen. -->
+<script module>
+	/**
+	 * Der Rang für die Spalte „Stand“: zuerst, was zu tun ist (Mail nachsenden, auf den Händler
+	 * warten), dann Bestätigtes, zuletzt Bestellungen ohne Bestätigungslink.
+	 * @param {{ mail_gescheitert_am?: string, mit_bestaetigung?: boolean, bestaetigt_am?: string }} b
+	 */
+	export function standRang(b) {
+		if (b.mail_gescheitert_am) return 0;
+		if (!b.mit_bestaetigung) return 3;
+		return b.bestaetigt_am ? 2 : 1;
+	}
+</script>
+
 <script>
 	import StatusChip from '../ui/StatusChip.svelte';
 

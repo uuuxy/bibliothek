@@ -20,10 +20,17 @@
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
+	import { ORDNUNG } from '../../utils/listenDruck.js';
 
 	/** @typedef {{ id: string, bezeichnung: string }} Fach */
 
 	let faecher = $state.raw(/** @type {Fach[]} */ ([]));
+	// Zu Anfang steht die Liste nach dem Alphabet wie vom Server; der Kopf dreht sie um.
+	let sortierung = $state.raw({ spalte: 'fach', absteigend: false });
+	const geordnet = $derived(
+		ordne(faecher, sortierung, { fach: (a, b) => ORDNUNG.compare(a.bezeichnung, b.bezeichnung) })
+	);
 	let laedt = $state(true);
 	let ladefehler = $state('');
 	// Anlegen mit leerem Fach, Umbenennen mit dem der Zeile; null = zu.
@@ -117,12 +124,17 @@
 				<Tabelle beschriftung="Fächer">
 					<thead>
 						<tr>
-							<th>Fach</th>
+							<TabelleSortierKopf
+								{sortierung}
+								onsortiere={(s) => (sortierung = naechsteSortierung(sortierung, s))}
+								spalte="fach"
+								text="Fach"
+							/>
 							<th class="text-right">Aktion</th>
 						</tr>
 					</thead>
 					<tbody>
-						{#each faecher as fach (fach.id)}
+						{#each geordnet as fach (fach.id)}
 							<tr>
 								<td>{fach.bezeichnung}</td>
 								<!-- Symbolknöpfe mit Sprechblase wie in den Zeilen von Gmail und Drive; 16 px

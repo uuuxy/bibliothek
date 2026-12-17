@@ -10,14 +10,38 @@
      Stand der Bestellung vor dem Bildschirmleser (WCAG 2.5.3).
 
      Eigene Datei, weil die Historie den Detail-Zweig trägt: Beides zusammen läge über der
-     200-Zeilen-Marke, die in diesem Projekt gilt. -->
+     200-Zeilen-Marke, die in diesem Projekt gilt.
+
+     Jeder Kopf ordnet. Vorgabe ist die Reihenfolge des Servers, die neueste Bestellung zuerst; sie
+     gilt auch bei Gleichstand. Die Ordnung steht in appState, weil die Liste der geöffneten
+     Bestellung weicht und beim Zurückkehren wieder so dastehen soll. -->
+<script module>
+	import { ORDNUNG } from '../../utils/listenDruck.js';
+	import { standRang } from './BestellStandChip.svelte';
+	import { mittelBeschriftung } from './mittel.js';
+
+	/** @type {Record<string, (a: any, b: any) => number>} */
+	const SPALTE = {
+		lieferant: (a, b) => ORDNUNG.compare(a.lieferant_name ?? '', b.lieferant_name ?? ''),
+		mittel: (a, b) => ORDNUNG.compare(mittelBeschriftung(a.mittel), mittelBeschriftung(b.mittel)),
+		stand: (a, b) => standRang(a) - standRang(b),
+		exemplare: (a, b) => (a.anzahl_exemplare ?? 0) - (b.anzahl_exemplare ?? 0),
+		betrag: (a, b) => (a.gesamtbetrag ?? 0) - (b.gesamtbetrag ?? 0)
+	};
+</script>
+
 <script>
+	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, {
+		naechsteSortierung,
+		ordne,
+		wieGeliefert
+	} from '../ui/TabelleSortierKopf.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import BestellStandChip from './BestellStandChip.svelte';
-	import { mittelBeschriftung } from './mittel.js';
 
 	/**
 	 * @type {{
@@ -28,6 +52,21 @@
 	 * }}
 	 */
 	let { bestellungen, euro, datum, onOeffnen } = $props();
+
+	const geordnet = $derived(
+		ordne(
+			bestellungen,
+			appState.bestellhistorie.sortierung,
+			{ ...SPALTE, datum: wieGeliefert(bestellungen, true) },
+			wieGeliefert(bestellungen)
+		)
+	);
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => {
+		const jetzt = appState.bestellhistorie.sortierung;
+		appState.bestellhistorie.sortierung = naechsteSortierung(jetzt, spalte);
+	};
+	const kopf = $derived({ sortierung: appState.bestellhistorie.sortierung, onsortiere });
 </script>
 
 <!-- Flach auf der Seite wie jede Liste: Ein Rahmen machte sie zur Karte (docs/ARCHITEKTUR.md,
@@ -36,22 +75,24 @@
 	<Tabelle beschriftung="Bestellhistorie">
 		<thead>
 			<tr>
-				<th>Datum</th>
-				<th>Lieferant</th>
+				<TabelleSortierKopf {...kopf} spalte="datum" text="Datum" />
+				<TabelleSortierKopf {...kopf} spalte="lieferant" text="Lieferant" />
 				<!-- Eigene Spalte, weil der Status vorher IN der Lieferantenzelle stand: Die
 			     trägt max-w-0 + truncate, und das Chip wurde auf wenige Pixel zerquetscht —
 			     die Angabe war da, aber nicht lesbar. -->
 				<!-- Der Topf (Migration 109): Land oder Schulträger. Eigene Spalte aus demselben
 			     Grund wie die Bestätigung — in der Lieferantenzelle würde das Chip zerquetscht. -->
-				<th>Mittel</th>
-				<th>Stand</th>
-				<th class="text-right">Exemplare</th>
-				{#if bestellStore.preiseErfassen}<th class="text-right">Betrag</th>{/if}
+				<TabelleSortierKopf {...kopf} spalte="mittel" text="Mittel" />
+				<TabelleSortierKopf {...kopf} spalte="stand" text="Stand" />
+				<TabelleSortierKopf {...kopf} spalte="exemplare" text="Exemplare" class="text-right" />
+				{#if bestellStore.preiseErfassen}
+					<TabelleSortierKopf {...kopf} spalte="betrag" text="Betrag" class="text-right" />
+				{/if}
 				<th class="w-8"><span class="sr-only">Bestellung öffnen</span></th>
 			</tr>
 		</thead>
 		<tbody>
-			{#each bestellungen as b (b.id)}
+			{#each geordnet as b (b.id)}
 				<tr
 					role="button"
 					tabindex="0"

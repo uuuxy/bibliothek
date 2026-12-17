@@ -47,6 +47,22 @@
 	}
 
 	/**
+	 * Der Vergleich für die Spalte, nach der der Server die Liste schon geordnet hat: Die Vorgabe
+	 * bleibt genau seine Reihenfolge, auch bei leeren und gleichen Werten, umgedreht ihr Spiegel.
+	 * `absteigend`: Der Server hat absteigend geordnet; seine Reihenfolge steht dann beim Pfeil
+	 * nach unten.
+	 * @template T
+	 * @param {T[]} liste
+	 * @param {boolean} [absteigend]
+	 * @returns {(a: T, b: T) => number}
+	 */
+	export function wieGeliefert(liste, absteigend = false) {
+		const stelle = new Map(liste.map((zeile, i) => [zeile, i]));
+		const richtung = absteigend ? -1 : 1;
+		return (a, b) => richtung * ((stelle.get(a) ?? 0) - (stelle.get(b) ?? 0));
+	}
+
+	/**
 	 * Ordnet Leser wie die Leserdatei am Server: nach dem Nachnamen, dann dem Vornamen.
 	 * @param {{ nachname?: string, vorname?: string }} a
 	 * @param {{ nachname?: string, vorname?: string }} b

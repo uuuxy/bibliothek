@@ -26,6 +26,7 @@
 - als erledigt vermerken: Das Etikett ist schon am Buch.
 - wieder als offen vermerken: Das Etikett fehlt doch, zum Beispiel nach einem Papierstau.
 - noch einmal drucken: Für schon erledigte. {view_books}
+- Nach Titel sortieren, Nach Zugang sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick steht der neueste Zugang oben. In derselben Reihenfolge kommen die Etiketten auf den Bogen.
 * Neue Bücher kommen von selbst auf die Liste. Bücher vom Hauptlieferanten nicht, er beklebt sie selbst.
 ## Ausweise je Klasse | Druck-Center › Ausweise je Klasse | view_students
 ~ Schülerausweise drucken, ganze Klasse

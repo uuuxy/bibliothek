@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/svelte';
 
 // Kommt die Liste der fehlenden Etiketten nicht, steht ihr Grund da. „Für alle Exemplare wurden
@@ -16,6 +16,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({
 import { apiGet } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import EtikettenNachdruck from './EtikettenNachdruck.svelte';
+import { druckWarteschlange } from '../../stores/druckWarteschlange.svelte.js';
 
 describe('Fehlende Etiketten: die Liste kommt nicht', () => {
 	beforeEach(() => {
@@ -154,5 +155,46 @@ describe('EtikettenNachdruck: Aktionen in der Auswahlleiste', () => {
 			expect(apiGet).toHaveBeenLastCalledWith(expect.stringContaining('q=Natura'))
 		);
 		expect(screen.queryByText('1 ausgewählt')).toBeNull();
+	});
+});
+
+// Die Köpfe Titel und Zugang ordnen die Liste, und die Übergabe setzt die Etiketten in derselben
+// Reihenfolge auf den Bogen. Vorgabe ist die des Servers, der neueste Zugang zuerst.
+describe('Fehlende Etiketten: Sortieren', () => {
+	const ZEILEN = [
+		{ barcode_id: 'B-3', titel: 'Zebra', autor: '', zugang_am: '2026-12-03' },
+		{ barcode_id: 'B-1', titel: 'Atlas', autor: '', zugang_am: '2026-12-02' },
+		{ barcode_id: 'B-2', titel: 'Mond', autor: '', zugang_am: '2026-12-01' }
+	];
+	beforeEach(() => {
+		vi.mocked(apiGet).mockReset();
+		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>
+			url.includes('/anzahl')
+				? { anzahl: 3 }
+				: ZEILEN.map((z) => ({ ...z, etikett_gedruckt: false }))
+		);
+	});
+	afterEach(() => {
+		druckWarteschlange.copies = null;
+	});
+
+	it('ordnet die Liste und übergibt in derselben Reihenfolge', async () => {
+		render(EtikettenNachdruck, { onUebergeben: vi.fn() });
+		await screen.findByLabelText('B-3 von „Zebra“ auswählen');
+		const titel = () =>
+			[...document.querySelectorAll('tbody tr')].map((z) =>
+				['Zebra', 'Atlas', 'Mond'].find((t) => z.textContent?.includes(t))
+			);
+
+		expect(titel()).toEqual(['Zebra', 'Atlas', 'Mond']);
+		expect(screen.getByRole('columnheader', { name: /Zugang/ }).getAttribute('aria-sort')).toBe(
+			'descending'
+		);
+		await fireEvent.click(screen.getByRole('button', { name: 'Nach Titel sortieren' }));
+		expect(titel()).toEqual(['Atlas', 'Mond', 'Zebra']);
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Alle auswählen' }));
+		await fireEvent.click(screen.getByRole('button', { name: /an den Druck übergeben/i }));
+		expect(druckWarteschlange.copies?.map((c) => c.barcode_id)).toEqual(['B-1', 'B-2', 'B-3']);
 	});
 });

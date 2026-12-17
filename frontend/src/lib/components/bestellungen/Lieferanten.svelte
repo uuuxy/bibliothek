@@ -1,5 +1,7 @@
 <script>
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
+	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import LieferantAnlegen from './LieferantAnlegen.svelte';
 	import LieferantZeile from './LieferantZeile.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
@@ -26,6 +28,13 @@
 		onEditSupplier,
 		onRemoveSupplier
 	} = $props();
+
+	// Vorgabe ist die Folge des Servers, der Hauptlieferant zuerst; „Lieferant“ ordnet nach dem
+	// Namen. Die Liste des Bestellformulars bleibt davon unberührt.
+	let sortierung = $state.raw({ spalte: '', absteigend: false });
+	const geordnet = $derived(
+		ordne(suppliers, sortierung, { lieferant: (a, b) => ORDNUNG.compare(a.name, b.name) })
+	);
 
 	/** @type {string|null} */
 	let bearbeiteteKennung = $state(null);
@@ -88,13 +97,18 @@
 				<Tabelle beschriftung="Lieferanten">
 					<thead>
 						<tr>
-							<th>Lieferant</th>
+							<TabelleSortierKopf
+								{sortierung}
+								onsortiere={(s) => (sortierung = naechsteSortierung(sortierung, s))}
+								spalte="lieferant"
+								text="Lieferant"
+							/>
 							<th>Kontakt</th>
 							<th class="text-right">Aktionen</th>
 						</tr>
 					</thead>
 					<tbody>
-						{#each suppliers as s (s.id)}
+						{#each geordnet as s (s.id)}
 							<!-- {#key}: Der Bearbeiten-Zustand beginnt mit den Werten der Zeile —
 							     nicht mit denen eines früheren Bearbeitens. -->
 							{#key bearbeiteteKennung === s.id}

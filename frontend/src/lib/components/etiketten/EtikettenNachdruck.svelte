@@ -26,7 +26,7 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
-	import EtikettenListe from './EtikettenListe.svelte';
+	import EtikettenListe, { ordneEtiketten } from './EtikettenListe.svelte';
 	import { anzahlText, formatZahl } from '../../utils/format.js';
 
 	// Ohne onUebergeben fehlt der Reiter „Buch-Etiketten“ (DruckCenter.svelte): Dann gibt es keinen
@@ -40,6 +40,7 @@
 	let ladefehler = $state(''); // Grund, wenn die Liste nicht kam
 	let suche = $state('');
 	let arbeitet = $state(false);
+	let ordnung = $state.raw({ spalte: 'zugang', absteigend: true }); // gilt auch für den Bogen
 
 	// Wie viele Exemplare der Filter insgesamt trifft: Die Liste ist bei 300 gedeckelt
 	// (etikettenOffenLimit), und ohne die Gesamtzahl verbände nichts die Zahl am Reiter mit
@@ -138,7 +139,7 @@
 	);
 
 	function uebergeben() {
-		const auswahl = offen.filter((e) => gewaehlt.includes(e.barcode_id));
+		const auswahl = ordneEtiketten(offen, ordnung).filter((e) => gewaehlt.includes(e.barcode_id));
 		if (auswahl.length === 0) return;
 		druckWarteschlange.copies = auswahl.map((e) => ({
 			barcode_id: e.barcode_id,
@@ -270,21 +271,20 @@
 		</div>
 	{:else}
 		<!-- ÜBER der Liste, nicht darunter: Die Zeile sagt, dass hier nur ein Ausschnitt
-		     steht — und unter 300 Zeilen liest sie niemand. Beim ersten Anlauf stand sie am
-		     Fuß, und im Screenshot war von ihr nichts zu sehen. -->
+		     steht, und unter 300 Zeilen liest sie niemand. -->
 		<p class="py-3 text-sm text-on-surface-variant">
 			{#if gesamt > offen.length}
-				{formatZahl(offen.length)} von {anzahlText(gesamt, 'Exemplar', 'Exemplaren')}, die neuesten
-				zuerst. Suche nach Titel oder Barcode, um die übrigen zu finden.
+				Die neuesten {formatZahl(offen.length)} von {anzahlText(gesamt, 'Exemplar', 'Exemplaren')}.
+				Suche nach Titel oder Barcode, um die übrigen zu finden.
 			{:else}
-				{formatZahl(offen.length)}
-				{offen.length === 1 ? 'Exemplar' : 'Exemplare'}, neueste zuerst
+				{anzahlText(offen.length, 'Exemplar', 'Exemplare')}
 			{/if}
 		</p>
 		<EtikettenListe
 			zeilen={offen}
 			{gewaehlt}
 			{status}
+			bind:sortierung={ordnung}
 			onumschalten={umschalten}
 			onalleUmschalten={alleUmschalten}
 		/>

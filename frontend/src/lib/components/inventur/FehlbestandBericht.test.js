@@ -160,3 +160,32 @@ describe('FehlbestandBericht', () => {
 		expect(meldung).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning');
 	});
 });
+
+// Vorgabe ist die Reihenfolge des Regals, wie der Server sie schickt; der Pfeil steht an „Signatur“.
+// „Gefunden“ zeigt zuerst, was noch fehlt. Der Ausdruck bleibt beim Regal.
+describe('FehlbestandBericht: Sortieren', () => {
+	it('ordnet nach Titel und Stand und kehrt zum Regal zurück', async () => {
+		const seite = render(FehlbestandBericht, { ...PROPS, eintraege: [GEFUNDEN, GELOESCHT, OFFEN] });
+		const titel = () =>
+			[...seite.container.querySelectorAll('tbody tr')].map(
+				(z) => [GEFUNDEN, GELOESCHT, OFFEN].find((e) => z.textContent?.includes(e.titel))?.titel
+			);
+		/** @param {string} name */
+		const klicke = (name) => fireEvent.click(seite.getByRole('button', { name }));
+		const regal = ['Der Vorleser', 'Diercke Weltatlas', 'Elemente der Mathematik 7'];
+
+		expect(titel()).toEqual(regal);
+		expect(seite.getByRole('columnheader', { name: /Signatur/ }).getAttribute('aria-sort')).toBe(
+			'ascending'
+		);
+		await klicke('Nach Gefunden sortieren');
+		expect(titel()).toEqual(['Elemente der Mathematik 7', 'Der Vorleser', 'Diercke Weltatlas']);
+		await klicke('Nach Titel sortieren');
+		expect(titel()).toEqual(regal);
+		await klicke('Nach Titel absteigend sortieren');
+		expect(titel()).toEqual([...regal].reverse());
+		await klicke('Nach Signatur sortieren');
+		expect(titel()).toEqual(regal);
+		expect(seite.queryByRole('button', { name: /Nach Barcode/ })).toBeNull();
+	});
+});

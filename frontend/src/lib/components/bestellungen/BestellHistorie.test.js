@@ -161,11 +161,11 @@ describe('BestellHistorie: die Liste zeigt nicht alles', () => {
 				: [bestellung('Buchhandlung Nord', 'land')]
 		);
 		const screen = render(BestellHistorie);
-		expect(await screen.findByText(/1 von 137 Bestellungen, die neuesten zuerst/)).toBeTruthy();
+		expect(await screen.findByText(/Die neuesten 1 von 137 Bestellungen\./)).toBeTruthy();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Lernmittelfreiheit · Land' }));
 
-		await waitFor(() => expect(screen.queryByText(/Bestellungen, die neuesten zuerst/)).toBeNull());
+		await waitFor(() => expect(screen.queryByText(/Die neuesten/)).toBeNull());
 	});
 });
 

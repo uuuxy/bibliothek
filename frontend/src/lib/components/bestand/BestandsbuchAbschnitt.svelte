@@ -3,11 +3,19 @@
 
      Der Bildschirm zeichnet zuerst 50 Zeilen, wie die Katalogsuche: Ein Zeitraum kann
      Zehntausende Zugänge haben, etwa am Tag eines Listenimports, und sie alle zu zeichnen hält
-     die Seite Sekunden an. Vollständig bleiben die Zahl in der Überschrift und der Ausdruck. -->
+     die Seite Sekunden an. Vollständig bleiben die Zahl in der Überschrift und der Ausdruck.
+
+     Geordnet wird nur nach dem Datum, auf- oder absteigend; absteigend ist das genaue Spiegelbild
+     des Buchs. Der Ausdruck bleibt in der Reihenfolge des Buchs. -->
 <script>
 	import Abschnitt from '../ui/Abschnitt.svelte';
 	import Button from '../ui/Button.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, {
+		naechsteSortierung,
+		ordne,
+		wieGeliefert
+	} from '../ui/TabelleSortierKopf.svelte';
 	import { anzahlText, formatDatum, formatZahl } from '../../utils/format.js';
 
 	const SCHRITT = 50;
@@ -28,7 +36,13 @@
 	// als fünf Bücher.
 	const exemplare = $derived(abschnitt.exemplare);
 	const anzahl = $derived(abschnitt.zeilen.length);
-	const sichtbar = $derived(abschnitt.zeilen.slice(0, grenze));
+	let sortierung = $state.raw({ spalte: 'datum', absteigend: false });
+	const geordnet = $derived(
+		ordne(abschnitt.zeilen, sortierung, { datum: wieGeliefert(abschnitt.zeilen) })
+	);
+	const sichtbar = $derived(geordnet.slice(0, grenze));
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => (sortierung = naechsteSortierung(sortierung, spalte));
 </script>
 
 <Abschnitt
@@ -41,7 +55,11 @@
 		<thead>
 			<tr>
 				{#each spalten as spalte (spalte.feld)}
-					<th>{spalte.kopf}</th>
+					{#if spalte.feld === 'datum'}
+						<TabelleSortierKopf {sortierung} {onsortiere} spalte="datum" text={spalte.kopf} />
+					{:else}
+						<th>{spalte.kopf}</th>
+					{/if}
 				{/each}
 			</tr>
 		</thead>
