@@ -1,7 +1,11 @@
 package repository
 
 import (
+	"cmp"
 	"context"
+	"encoding/json"
+	"fmt"
+	"os"
 	"slices"
 	"testing"
 )
@@ -115,12 +119,102 @@ func TestLeserSortierungIstErlaubt(t *testing.T) {
 		{SortiereName, true},
 		{SortiereKlasse, true},
 		{SortiereAusgeliehen, true},
+		{SortiereStatus, true},
 		{"nachname", false},
 		{"s.nachname; DROP TABLE leser", false},
 		{"ausgeliehen_anzahl", false},
 	} {
 		if ist := (LeserSortierung{Spalte: f.spalte}).IstErlaubt(); ist != f.soll {
 			t.Errorf("Erlaubt(%q) = %v, erwartet %v", f.spalte, ist, f.soll)
+		}
+	}
+}
+
+// Der Status der Leserdatei am echten Postgres. Die Fälle stehen in testdata/leser_status.json,
+// und dieselbe Datei prüft die Anzeige (sperrStatus.test.js): So ordnet der Server nach der
+// Regel, nach der die Liste den Status zeigt. Das Kollegium bleibt auch hier vorn.
+func TestLeserSortierung_NachStatus(t *testing.T) {
+	pool := pgTestPool(t)
+	resetInventurDaten(t, pool)
+	ctx := context.Background()
+
+	roh, err := os.ReadFile("testdata/leser_status.json")
+	if err != nil {
+		t.Fatalf("Fälle lesen: %v", err)
+	}
+	var faelle []struct {
+		Fall         string `json:"fall"`
+		Art          string `json:"art"`
+		IstGesperrt  bool   `json:"ist_gesperrt"`
+		VonHand      bool   `json:"is_manually_blocked"`
+		Ueberfaellig bool   `json:"ueberfaellig"`
+		Status       string `json:"status"`
+	}
+	if err := json.Unmarshal(roh, &faelle); err != nil {
+		t.Fatalf("Fälle lesen: %v", err)
+	}
+
+	rang := map[string]int{"ueberfaellig": 0, "gesperrt": 1, "ok": 2}
+	type zeile struct {
+		nachname string
+		gruppe   int // 0 Kollegium, 1 Schüler
+		rang     int
+	}
+	exemplare := legeSignaturMitExemplarenAn(t, pool, "STAT-SIG", len(faelle))
+	var faelleSoll []zeile
+	for i, f := range faelle {
+		nachname := fmt.Sprintf("Status%02d", i)
+		barcode := fmt.Sprintf("STAT-%02d", i)
+		z := zeile{nachname: nachname, gruppe: 1}
+		var id string
+		if f.Art == "schueler" {
+			id = legeSuchSchuelerAn(t, pool, barcode, "Fall", nachname)
+		} else {
+			id = legeSuchLeserAn(t, pool, barcode, "Fall", nachname, f.Art)
+			z.gruppe = 0
+		}
+		// Eine Sperre braucht einen Grund (chk_schueler_block_reason).
+		if _, err := pool.Exec(ctx, `UPDATE leser SET ist_gesperrt = $2, is_manually_blocked = $3,
+			block_reason = CASE WHEN $2 OR $3 THEN 'Test' END WHERE id = $1`,
+			id, f.IstGesperrt, f.VonHand); err != nil {
+			t.Fatalf("%s: Sperre setzen: %v", f.Fall, err)
+		}
+		if f.Ueberfaellig {
+			if _, err := pool.Exec(ctx, `INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
+				VALUES ($1, $2, CURRENT_DATE - 3)`, exemplare[i], id); err != nil {
+				t.Fatalf("%s: Ausleihe anlegen: %v", f.Fall, err)
+			}
+		}
+		var ok bool
+		if z.rang, ok = rang[f.Status]; !ok {
+			t.Fatalf("%s: unbekannter Status %q", f.Fall, f.Status)
+		}
+		faelleSoll = append(faelleSoll, z)
+	}
+
+	repo := NewLeserAbfragen(pool)
+	for _, absteigend := range []bool{false, true} {
+		soll := slices.Clone(faelleSoll)
+		slices.SortStableFunc(soll, func(a, b zeile) int {
+			ra, rb := a.rang, b.rang
+			if absteigend {
+				ra, rb = rb, ra
+			}
+			return cmp.Or(cmp.Compare(a.gruppe, b.gruppe), cmp.Compare(ra, rb), cmp.Compare(a.nachname, b.nachname))
+		})
+		zeilen, err := repo.LadeLeserListe(ctx, nil, "STAT", LeserSortierung{Spalte: SortiereStatus, Absteigend: absteigend})
+		if err != nil {
+			t.Fatalf("LadeLeserListe: %v", err)
+		}
+		var ist, sollNamen []string
+		for _, z := range zeilen {
+			ist = append(ist, z.Nachname)
+		}
+		for _, z := range soll {
+			sollNamen = append(sollNamen, z.nachname)
+		}
+		if !slices.Equal(ist, sollNamen) {
+			t.Errorf("nach Status, absteigend=%v: %v, erwartet %v", absteigend, ist, sollNamen)
 		}
 	}
 }

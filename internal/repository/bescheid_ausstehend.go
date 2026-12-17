@@ -10,11 +10,13 @@ import (
 // ForderungOhneBescheid ist eine Zeile des Reiters „Schadensersatz": ein Kind mit offenen
 // Forderungen ohne Brief.
 type ForderungOhneBescheid struct {
-	SchuelerID   string      `json:"schueler_id"`
-	SchuelerName string      `json:"schueler_name"`
-	Klasse       string      `json:"klasse"`
-	Anzahl       int         `json:"anzahl"`
-	Summe        betrag.Cent `json:"summe"`
+	SchuelerID   string `json:"schueler_id"`
+	SchuelerName string `json:"schueler_name"`
+	// Nachname ordnet die Spalte „Schüler“ wie die Leserdatei, nach dem Nachnamen.
+	Nachname string      `json:"nachname"`
+	Klasse   string      `json:"klasse"`
+	Anzahl   int         `json:"anzahl"`
+	Summe    betrag.Cent `json:"summe"`
 	// Seit ist das Datum der ältesten dieser Forderungen: So lange wartet der Fall schon.
 	Seit time.Time `json:"seit"`
 	// Land heißt: Mindestens eine der Forderungen betrifft ein Buch des Landes (Eigentum nach
@@ -32,7 +34,7 @@ type ForderungOhneBescheid struct {
 // auf keinem Brief. Leser im Papierkorb bleiben draußen, wie in der Mahnliste.
 func (a *BescheidAbfragen) LadeForderungenOhneBescheid(ctx context.Context) ([]ForderungOhneBescheid, error) {
 	rows, err := a.db.Query(ctx, `
-		SELECT s.id, s.vorname || ' ' || s.nachname, coalesce(s.klasse, ''),
+		SELECT s.id, s.vorname || ' ' || s.nachname, s.nachname, coalesce(s.klasse, ''),
 		       count(*)::int, coalesce(sum(f.betrag), 0), min(f.erstellt_am),
 		       bool_or(e.id IS NOT NULL AND `+ExemplarTopfSQL+` = 'land')
 		FROM schadensfaelle f
@@ -55,7 +57,7 @@ func (a *BescheidAbfragen) LadeForderungenOhneBescheid(ctx context.Context) ([]F
 	out := []ForderungOhneBescheid{}
 	for rows.Next() {
 		var z ForderungOhneBescheid
-		if err := rows.Scan(&z.SchuelerID, &z.SchuelerName, &z.Klasse, &z.Anzahl, &z.Summe,
+		if err := rows.Scan(&z.SchuelerID, &z.SchuelerName, &z.Nachname, &z.Klasse, &z.Anzahl, &z.Summe,
 			&z.Seit, &z.Land); err != nil {
 			return nil, err
 		}

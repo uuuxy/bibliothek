@@ -15,6 +15,8 @@
 	import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
 	import { passtZurSuche } from '../../utils/suchnorm.js';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
+	import BescheideKopf, { ordneBescheide } from './BescheideKopf.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import Button from '../ui/Button.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
@@ -44,8 +46,16 @@
 	const passt = (z) =>
 		(!mahnwesenStore.gewaehlteKlasse || z.klasse === mahnwesenStore.gewaehlteKlasse) &&
 		passtZurSuche(mahnwesenStore.suche, z.schueler_name, z.klasse);
-	const ausstehend = $derived(bescheideStore.ausstehend.filter(passt));
-	const zeilen = $derived(bescheideStore.zeilen.filter(passt));
+	let sortierung = $state.raw({ spalte: '', absteigend: false });
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => (sortierung = naechsteSortierung(sortierung, spalte));
+	const geordnet = $derived(
+		ordneBescheide(
+			bescheideStore.ausstehend.filter(passt),
+			bescheideStore.zeilen.filter(passt),
+			sortierung
+		)
+	);
 </script>
 
 <!-- Der Name führt auf „Gebühren & Schäden": Dort wird bezahlt und storniert. -->
@@ -84,18 +94,9 @@
 	<div class="w-full pb-6">
 		<div class="w-full overflow-x-auto">
 			<Tabelle beschriftung="Schadensersatz: Forderungen und Bescheide" class="whitespace-nowrap">
-				<thead class="font-medium">
-					<tr>
-						<th>Referenz-Nr.</th>
-						<th>Schüler</th>
-						<th class="text-right">Betrag</th>
-						<th>Frist</th>
-						<th>Stand</th>
-						<th class="text-right">Nächster Schritt</th>
-					</tr>
-				</thead>
+				<BescheideKopf {sortierung} {onsortiere} />
 				<tbody>
-					{#each ausstehend as z (z.schueler_id)}
+					{#each geordnet.ausstehend as z (z.schueler_id)}
 						<tr>
 							<td><span class="text-sm text-on-surface-variant">noch keine</span></td>
 							<td>
@@ -132,7 +133,7 @@
 							</td>
 						</tr>
 					{/each}
-					{#each zeilen as b (b.id)}
+					{#each geordnet.zeilen as b (b.id)}
 						{@const stand = bescheidStatus(b, datum)}
 						<tr>
 							<!-- Optik gehört in die Zelle, nicht an sie (Tabellen-Ratsche): <td> trägt
@@ -183,7 +184,7 @@
 							</td>
 						</tr>
 					{/each}
-					{#if ausstehend.length === 0 && zeilen.length === 0}
+					{#if geordnet.ausstehend.length === 0 && geordnet.zeilen.length === 0}
 						<tr>
 							<td colspan="6" class="text-center">Keine Treffer für die Klasse oder die Suche</td>
 						</tr>

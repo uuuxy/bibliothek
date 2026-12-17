@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
-import TabelleSortierKopf from './TabelleSortierKopf.svelte';
+import TabelleSortierKopf, { ordne } from './TabelleSortierKopf.svelte';
 
 /**
  * Der sortierbare Spaltenkopf (Protokoll des Medienzentrums, Punkt 5).
@@ -73,5 +73,31 @@ describe('TabelleSortierKopf', () => {
 		expect(screen.queryByRole('button')).toBeNull();
 		expect(screen.container.querySelector('th')?.hasAttribute('aria-sort')).toBe(false);
 		expect(screen.container.textContent?.trim()).toBe('Name');
+	});
+});
+
+describe('ordne', () => {
+	const liste = [
+		{ name: 'Berg', zahl: 2 },
+		{ name: 'Adler', zahl: 2 },
+		{ name: 'Cramer', zahl: 1 }
+	];
+	/** @type {Record<string, (a: any, b: any) => number>} */
+	const spalten = { zahl: (a, b) => a.zahl - b.zahl };
+	/** @param {any} a @param {any} b */
+	const nachName = (a, b) => a.name.localeCompare(b.name);
+	/** @param {any[]} l */
+	const namen = (l) => l.map((z) => z.name);
+
+	it('lässt die Liste ohne gewählte Spalte, wie sie ist', () => {
+		expect(ordne(liste, AUS, spalten, nachName)).toBe(liste);
+	});
+
+	it('dreht nur die Spalte um, gleiche Werte bleiben nach dem Namen aufsteigend', () => {
+		const auf = ordne(liste, { spalte: 'zahl', absteigend: false }, spalten, nachName);
+		expect(namen(auf)).toEqual(['Cramer', 'Adler', 'Berg']);
+		const ab = ordne(liste, { spalte: 'zahl', absteigend: true }, spalten, nachName);
+		expect(namen(ab)).toEqual(['Adler', 'Berg', 'Cramer']);
+		expect(namen(liste)).toEqual(['Berg', 'Adler', 'Cramer']);
 	});
 });

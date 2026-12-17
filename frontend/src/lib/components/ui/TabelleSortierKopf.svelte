@@ -26,6 +26,24 @@
 		spalte,
 		absteigend: jetzt.spalte === spalte && !jetzt.absteigend
 	});
+
+	/**
+	 * Ordnet eine Liste, die ganz im Browser liegt, nach der gewählten Spalte. Die Richtung gilt
+	 * nur für die Spalte; gleiche Werte ordnet `danach` immer aufsteigend, wie die Leserdatei am
+	 * Server. Ohne bekannte Spalte bleibt die Liste, wie sie ist.
+	 * @template T
+	 * @param {T[]} liste
+	 * @param {{ spalte: string, absteigend: boolean }} sortierung
+	 * @param {Record<string, (a: T, b: T) => number>} spalten
+	 * @param {(a: T, b: T) => number} [danach]
+	 * @returns {T[]}
+	 */
+	export function ordne(liste, sortierung, spalten, danach = () => 0) {
+		const vergleiche = spalten[sortierung.spalte];
+		if (!vergleiche) return liste;
+		const richtung = sortierung.absteigend ? -1 : 1;
+		return [...liste].sort((a, b) => richtung * vergleiche(a, b) || danach(a, b));
+	}
 </script>
 
 <script>

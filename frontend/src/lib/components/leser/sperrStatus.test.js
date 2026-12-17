@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { ausleiheGesperrt } from './sperrStatus.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { ausleiheGesperrt, leserStatus } from './sperrStatus.js';
 
 // Das eine Anzeige-Prädikat folgt der Regel der Theke (pruefeAusleihSperren): die zwei
 // Sperren am Leser zählen, ein Kollege wird nie gesperrt (16.09. und 24.09.2026). Zeigte die
@@ -20,5 +22,31 @@ describe('ausleiheGesperrt', () => {
 
 	it('liest eine Zeile ohne Art als Schüler — so liefert sie die Sicht schueler', () => {
 		expect(ausleiheGesperrt({ is_manually_blocked: true })).toBe(true);
+	});
+});
+
+const FAELLE = 'internal/repository/testdata/leser_status.json';
+
+// Dieselben Fälle wie TestLeserSortierung_NachStatus in Go: Die Anzeige zeigt den Status, nach
+// dem der Server sortiert. Aufwärts gesucht wie in nachlass.test.js.
+/** @returns {{ fall: string, art: string, ist_gesperrt: boolean, is_manually_blocked: boolean, ueberfaellig: boolean, status: string }[]} */
+function faelle() {
+	let verzeichnis = process.cwd();
+	while (!existsSync(resolve(verzeichnis, FAELLE))) {
+		const eltern = dirname(verzeichnis);
+		if (eltern === verzeichnis) throw new Error(`${FAELLE} nicht gefunden`);
+		verzeichnis = eltern;
+	}
+	return JSON.parse(readFileSync(resolve(verzeichnis, FAELLE), 'utf8'));
+}
+
+describe('leserStatus wie im Server', () => {
+	it('zeigt jeden Fall der gemeinsamen Tabelle wie Go', () => {
+		const alle = faelle();
+		expect(alle.length).toBeGreaterThan(0);
+		for (const f of alle) {
+			const leser = { ...f, ueberfaellig_count: f.ueberfaellig ? 1 : 0 };
+			expect(leserStatus(leser), f.fall).toBe(f.status);
+		}
 	});
 });

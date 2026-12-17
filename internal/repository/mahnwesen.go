@@ -46,6 +46,8 @@ type UeberfaelligerSchueler struct {
 	SchuelerID string `json:"schueler_id"`
 	// Name ist der vollständige Name des Schülers.
 	Name string `json:"name"`
+	// Nachname ordnet die Spalte „Schüler“ der Mahnliste wie die Leserdatei, nach dem Nachnamen.
+	Nachname string `json:"nachname"`
 	// Klasse ist die Klasse des Schülers; die Mahnliste nennt bei einem Ehemaligen
 	// stattdessen den Namen seiner Gruppe.
 	Klasse string `json:"klasse"`

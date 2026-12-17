@@ -14,3 +14,16 @@ export function ausleiheGesperrt(s) {
 	if (istKollegium(s)) return false;
 	return !!(s?.ist_gesperrt || s?.is_manually_blocked);
 }
+
+/**
+ * Der Status, den die Leserdatei zeigt und nach dem sie sortiert: überfällig vor gesperrt vor
+ * alles ok. Der Server ordnet nach derselben Regel (sqlStatusRang in
+ * internal/repository/leser_sortierung.go); testdata/leser_status.json hält beide gleich.
+ * @param {any} s Leser-Objekt mit ueberfaellig_count und den Feldern von ausleiheGesperrt
+ * @returns {'ueberfaellig' | 'gesperrt' | 'ok'}
+ */
+export function leserStatus(s) {
+	if (s?.ueberfaellig_count > 0) return 'ueberfaellig';
+	if (ausleiheGesperrt(s)) return 'gesperrt';
+	return 'ok';
+}
