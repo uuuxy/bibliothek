@@ -172,6 +172,28 @@ describe('Leserdatei-Suche', () => {
 		}
 	});
 
+	// Der Spaltenkopf ruft sortiere ohne sein Objekt auf (TabelleSortierKopf, onsortiere).
+	it('ordnet auch losgelöst aufgerufen und lässt die Liste dabei stehen', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(ok(treffer));
+		/** @type {any} */
+		let suche;
+		const stopp = $effect.root(() => {
+			suche = erzeugeSchuelerSuche();
+		});
+		const letzte = () => vi.mocked(apiFetch).mock.calls.at(-1)?.[0];
+		try {
+			await suche.lade();
+			const { sortiere } = suche;
+			sortiere('status');
+			expect(letzte()).toBe('/api/schueler?art=alle&sortierung=status&richtung=auf');
+			expect([suche.beschaeftigt, suche.schueler.length]).toEqual([false, 1]);
+			sortiere('status');
+			expect(letzte()).toBe('/api/schueler?art=alle&sortierung=status&richtung=ab');
+		} finally {
+			stopp();
+		}
+	});
+
 	it('hängt Suchtext, Jahrgang und Sortierung in dieser Reihenfolge an die Adresse', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(ok(treffer));
 		/** @type {any} */

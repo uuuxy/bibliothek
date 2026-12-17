@@ -264,7 +264,10 @@ describe('EhemaligeListe: Sortieren', () => {
 		const seite = render(EhemaligeListe, { onSelect: () => {} });
 		const zuletzt = () => vi.mocked(apiFetch).mock.lastCall?.[0];
 
-		await fireEvent.click(await seite.findByRole('button', { name: 'Nach Abgang sortieren' }));
+		// Ohne Klick steht der Pfeil schon bei „Abgang“: Der erste Klick dreht die Vorgabe um.
+		await fireEvent.click(
+			await seite.findByRole('button', { name: 'Nach Abgang aufsteigend sortieren' })
+		);
 		expect(zuletzt()).toBe('/api/schueler?status=ehemalige&sortierung=abgang&richtung=auf');
 		await fireEvent.click(
 			await seite.findByRole('button', { name: 'Nach Abgang absteigend sortieren' })
@@ -278,5 +281,36 @@ describe('EhemaligeListe: Sortieren', () => {
 			expect(await seite.findByRole('button', { name: `Nach ${spalte} sortieren` })).toBeTruthy();
 		}
 		expect(seite.queryByRole('button', { name: /Nach Ausweisnummer/ })).toBeNull();
+	});
+
+	// Material 2, Data tables: „To indicate which column is sorted by default, place a downward or
+	// upward arrow icon next to the column header’s name.“ Mit Suchwort ordnet der Server nach Treffern.
+	it('zeigt die Vorgabe am Pfeil bei „Abgang“, mit Suchwort keinen Pfeil', async () => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(antwort(ehemalige));
+		const abgang = async (/** @type {any} */ seite) =>
+			(await seite.findByRole('columnheader', { name: /Abgang/ })).getAttribute('aria-sort');
+
+		const ohne = render(EhemaligeListe, { onSelect: () => {} });
+		expect(await abgang(ohne)).toBe('descending');
+		expect(vi.mocked(apiFetch).mock.lastCall?.[0]).toBe('/api/schueler?status=ehemalige');
+		ohne.unmount();
+
+		const mitSuchwort = render(EhemaligeListe, { onSelect: () => {}, suche: 'Wera' });
+		expect(await abgang(mitSuchwort)).toBe('none');
+	});
+
+	// Ein Klick, der die Tabelle dem Ladekreis überlässt, nimmt dem Kopf den Fokus (docs/sweeps.md).
+	it('lässt die Tabelle beim Sortieren stehen, der Fokus bleibt am Kopf', async () => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(antwort(ehemalige));
+		const seite = render(EhemaligeListe, { onSelect: () => {} });
+		const kopf = await seite.findByRole('button', { name: 'Nach Name sortieren' });
+		vi.mocked(apiFetch).mockReturnValue(new Promise(() => {}));
+
+		kopf.focus();
+		await fireEvent.click(kopf);
+		expect(seite.getByText(/Weggegangen/)).toBeTruthy();
+		expect(document.activeElement?.closest('th')?.textContent).toContain('Name');
 	});
 });

@@ -84,8 +84,10 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 	if suchRang != "" {
 		return gruppe + suchRang + ", " + sqlNamenfolge
 	}
+	// Die Vorgabe der Ehemaligen ist die Spalte „Abgang“ absteigend: Die Liste zeigt sie am Pfeil
+	// (EhemaligeListe.svelte).
 	if art == listeEhemalige {
-		return "s.abgaenger_jahr DESC, " + sqlNamenfolge
+		return LeserSortierung{Spalte: SortiereAbgang, Absteigend: true}.sqlSortierung(art, "")
 	}
 	return gruppe + "s.klasse COLLATE deutsch, " + sqlNamenfolge
 }
