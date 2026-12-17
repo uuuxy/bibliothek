@@ -79,16 +79,12 @@ type bestellzeile struct {
 
 func (l *bestelllauf) schreibe(ctx context.Context, b Bestellung) error {
 	positionen := l.positionen(b)
-	anzahl, summe := 0, betrag.Cent(0)
+	anzahl := 0
 	for _, p := range positionen {
 		anzahl += p.Menge
-		summe += p.Preis.Mal(p.Menge)
-	}
-	if b.Wert == 0 {
-		b.Wert = summe
 	}
 	var id string
-	err := l.s.db.QueryRow(ctx, sqlBestellungEinfuegen, b.Lieferant, b.Bestellt, b.Wert, anzahl).Scan(&id)
+	err := l.s.db.QueryRow(ctx, sqlBestellungEinfuegen, b.Lieferant, b.Bestellt, uebernommeneSumme(b, positionen), anzahl).Scan(&id)
 	if err != nil {
 		return err
 	}
@@ -131,20 +127,41 @@ func (l *bestelllauf) positionen(b Bestellung) []bestellzeile {
 	genannt := map[string]bool{}
 	var zeilen []bestellzeile
 	for _, p := range b.Positionen {
-		z := bestellzeile{Bestellposition: p}
+		z, istZeile := zeileAusDokument(p)
 		for _, nummer := range p.Exemplare {
 			genannt[nummer] = true
 			z.titelID = cmp.Or(z.titelID, titelDer[nummer])
 		}
-		z.Titel = cmp.Or(z.Titel, "[ohne Titel]")
-		if z.Menge < 1 {
-			z.Menge = len(z.Exemplare)
-		}
-		if z.Menge >= 1 {
+		if istZeile {
 			zeilen = append(zeilen, z)
 		}
 	}
 	return l.ergaenze(zeilen, b, genannt)
+}
+
+// zeileAusDokument ist eine Position des Dokuments, wie sie in die Bestellhistorie kommt: ohne Titel
+// mit Platzhalter, ohne lesbare Menge mit der Zahl ihrer Exemplare. Bleibt die Menge null, ist sie
+// keine Zeile.
+func zeileAusDokument(p Bestellposition) (bestellzeile, bool) {
+	z := bestellzeile{Bestellposition: p}
+	z.Titel = cmp.Or(z.Titel, "[ohne Titel]")
+	if z.Menge < 1 {
+		z.Menge = len(z.Exemplare)
+	}
+	return z, z.Menge >= 1
+}
+
+// uebernommeneSumme ist die Summe, die eine Bestellung aus der Übernahme trägt: die des Dokuments,
+// ohne sie die ihrer Zeilen zum Preis nach Rabatt.
+func uebernommeneSumme(b Bestellung, zeilen []bestellzeile) betrag.Cent {
+	if b.Wert != 0 {
+		return b.Wert
+	}
+	var summe betrag.Cent
+	for _, z := range zeilen {
+		summe += z.Preis.Mal(z.Menge)
+	}
+	return summe
 }
 
 // ergaenze legt die Exemplare dazu, die zur Bestellung gehören und in keiner Zeile stehen (leseDokument):

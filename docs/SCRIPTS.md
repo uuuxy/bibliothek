@@ -136,7 +136,9 @@ Programms und einem der vier Gründe (`altsoftware.abgangsgrund`). Ohne Zugangsd
 aber in keinem Zugangsbuch.
 **Bestellungen:** Aus `BestellungenMetaData` kommt jede Bestellung mit Bestelldatum in die
 Bestellhistorie (`herkunft = 'altsoftware'`), ihre Exemplare hängen an ihr. Der Einzelpreis ist der nach
-Rabatt, wie er in der Summe und am Exemplar steht; das Dokument nennt den Ladenpreis und die Prozente. Auf
+Rabatt, wie er in der Summe und am Exemplar steht; das Dokument nennt den Ladenpreis und die Prozente. Nennt
+es für alle Zeilen denselben Rabatt in ganzen Prozent und ergeben die Zeilen damit die Summe, trägt der Server
+beim Start Ladenpreis und Nachlass nach (`altsoftware.TrageBestellpreiseNach`). Auf
 einen Titel zeigt eine Position nur über ein Exemplar derselben Bestellung, denn die bisherige Bibliothekssoftware vergibt die Nummer
 eines ausgesonderten Buchs neu. Bei einer großen Bestellung schneidet die Mappe das Dokument ab
 (32.767 Zeichen); die fehlenden Exemplare füllen die Zeile ihres Titels, der Rest bekommt eigene. Sie warten

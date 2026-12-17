@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 16.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 17.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -367,7 +367,7 @@ Die tragenden Entscheidungen in Kurzform; die ausführliche Fassung steht in
 
 ## 5. Bausteinsicht
 
-Stand: 16.12.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
+Stand: 17.12.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
 
 ---
 
@@ -455,7 +455,8 @@ project“); oben daneben nur `pruefung/`, `docs/` und `scripts/`.
 
 | Paket                    | Verantwortung                                                                                     |
 | ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `cmd/server/main.go`     | Konfiguration lesen und hart prüfen, Pool, Migrationen, Rechte ab Werk, erster Admin, Broker, Zeitplan, Server, geordnetes Ende |
+| `cmd/server/main.go`     | Konfiguration lesen und hart prüfen, Broker, Zeitplan, Server, geordnetes Ende                    |
+| `cmd/server/datenbank.go` | Pool, Migrationen, Rechte ab Werk, erster Admin, Mail-Konfiguration, Preise übernommener Bestellungen |
 | `internal/api/`          | Router und Routenlisten (`routen_*.go`), Middleware, CSRF, Bremsen, Abmeldung                     |
 | `internal/api/tuer/`     | Was jede Tür braucht: Eingabe und Antwort, Sitzung, Rechteprüfung (5.4.3), Protokoll, Uhr; `Basis` trägt Datenbank, Anmeldung, Live-Leitung und Uhr |
 | `internal/api/<Thema>/`  | Türen je Menüpunkt (A26): `lernmittel`, `inventurlauf`, `benutzer`, `portal`, `system`, `mahnwesen`, `schaden`, `katalog`, `druck`, `bestellung`, `leser`, `theke` |
@@ -2273,7 +2274,7 @@ Deploy ist ein geordneter Abriss von höchstens 10 s.
 
 ## 11. Risiken und technische Schulden
 
-Stand: 16.12.2026
+Stand: 17.12.2026
 
 Kein Arbeitsplan: Was zu tun ist, steht nur in [OFFEN.md](OFFEN.md). Hier stehen Risiken aus der
 Bauweise und in 11.5 bekannte Grenzen. Bewertet nach Auswirkung und Sichtbarkeit; ein Risiko,
@@ -2499,7 +2500,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   drei Importe bauen die Dateiwahl je selbst. Anlass: ein Fehler in einer Kopie.
 - **Zwei Ordner heißen nicht nach ihrem Thema:** `frontend/src/inventur/` (Medienkatalog, `$lib`
   zeigt dort hinein) und `frontend/src/lib/components/admin/` (Einstellungen).
-- **Abweichungen von Googles Regelwerk für Go:** Hilfsfunktionen in `cmd/server/main.go`
+- **Abweichungen von Googles Regelwerk für Go:** Hilfsfunktionen in `cmd/server/`
   beenden das Programm an 13 Stellen selbst (`os.Exit`), statt den Fehler an `main` zu geben
   (Best Practices, „Program initialization errors“); 47 Funktionen des Programms (ohne `cmd/` und
   Prüfhilfen) haben sechs oder sieben Parameter; keine `Example…`.

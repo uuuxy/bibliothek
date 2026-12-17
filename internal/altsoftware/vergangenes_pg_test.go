@@ -15,7 +15,12 @@ import (
 // probeExport ist ein kleiner Export mit je einem Fall von allem, was nicht mehr läuft oder kein Feld hat.
 func probeExport(t *testing.T) fs.FS {
 	t.Helper()
-	return schreibeExport(t, map[string]string{
+	return schreibeExport(t, probeDateien())
+}
+
+// probeDateien sind die Tabellen von probeExport.
+func probeDateien() map[string]string {
+	return map[string]string{
 		dateiTitel: "Buchungsnummer,Haupttitel,ISBN,Bemerkung\n17,\"Ein Buch\",\"978-3-16-148410-0\",\n18,\"Dasselbe\",\"9783161484100\",\n",
 		dateiExemplar: "Buchungsnummer,Titel,Exemplarnummer,Bibliotheksnummer,Status,Zugangsdatum,Lieferant,BestellungenMetaDataId,LetztLeser,Listenpreis,Zugriff_von,Bemerkung,AusleihText,Rückgabehinweis,LetztVerlVon,LetztVerlBis\n" +
 			"1,17,101,123,1,\"05/03/07 00:00:00\",39,7,5,12.5,\"Fremde Kraft\",\"von Wanda\",\"von Wanda\",\"von Wanda\",\"05/01/24 00:00:00\",\"06/01/24 00:00:00\"\n" +
@@ -71,13 +76,19 @@ func probeExport(t *testing.T) fs.FS {
 		"stati.csv":                 "Buchungsnummer,Status,Text\n",
 		dateiFremdLeserNummer:       "FremdNummer,Leser\n",
 		dateiFremdBarcode:           "Buchungsnummer,Exemplarnummer\n\"B000777\",999\n",
-	})
+	}
 }
 
 // probeUebernahme spielt probeExport vollständig ein.
 func probeUebernahme(t *testing.T, pool *pgxpool.Pool) Bericht {
 	t.Helper()
-	ab, err := leseAltbestandMit(probeExport(t), entscheidungen{})
+	return uebernimm(t, pool, probeExport(t))
+}
+
+// uebernimm spielt einen Export vollständig ein.
+func uebernimm(t *testing.T, pool *pgxpool.Pool, export fs.FS) Bericht {
+	t.Helper()
+	ab, err := leseAltbestandMit(export, entscheidungen{})
 	if err != nil {
 		t.Fatalf("leseAltbestandMit: %v", err)
 	}

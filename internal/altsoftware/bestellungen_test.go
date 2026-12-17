@@ -28,10 +28,11 @@ func TestLeseBestellungen(t *testing.T) {
 	if err != nil {
 		t.Fatalf("leseBestellungen: %v", err)
 	}
-	buch := Bestellposition{Titel: "Das Buch", ISBN: "978-3-16", Menge: 2, Preis: 858, Exemplare: []string{"101", "102"}}
+	buch := Bestellposition{Titel: "Das Buch", ISBN: "978-3-16", Menge: 2, Preis: 858, Ladenpreis: 975, Rabatt: 1200,
+		Exemplare: []string{"101", "102"}}
 	want := []Bestellung{
 		{ID: "7", Lieferant: "Buchhandlung Muster", Bestellt: time.Date(2020, 3, 4, 10, 11, 12, 0, time.UTC), Wert: 102550,
-			Positionen: []Bestellposition{buch, {Preis: 600, Exemplare: []string{"103"}}}},
+			Positionen: []Bestellposition{buch, {Preis: 600, Ladenpreis: 600, Exemplare: []string{"103"}}}},
 		{ID: "8", Lieferant: "Aus dem Dokument", Bestellt: time.Date(2020, 3, 5, 0, 0, 0, 0, time.UTC), Wert: 102550,
 			Positionen: []Bestellposition{buch}},
 		{ID: "9", Lieferant: "[ohne Lieferant, die bisherige Bibliothekssoftware 9]", Bestellt: time.Date(2020, 3, 6, 0, 0, 0, 0, time.UTC)},

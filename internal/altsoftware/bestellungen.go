@@ -27,7 +27,11 @@ type Bestellung struct {
 type Bestellposition struct {
 	Titel, ISBN string
 	Menge       int
-	Preis       betrag.Cent
+	// Preis ist der Preis eines Buchs nach Rabatt (nachRabatt).
+	Preis betrag.Cent
+	// Ladenpreis und Rabatt stehen so im Dokument, der Rabatt in Hundertsteln eines Prozents. Eine
+	// Zeile, die das Dokument nicht nennt (ergaenze), hat keinen von beiden.
+	Ladenpreis, Rabatt betrag.Cent
 	// Exemplare sind die Exemplarnummern, die zu der Zeile gehören.
 	Exemplare []string
 }
@@ -89,9 +93,10 @@ func (b *Bestellung) nimmElement(e xml.StartElement) {
 		}
 	case "Position":
 		menge, _ := strconv.Atoi(werte["menge"]) //nolint:errcheck // unlesbar ist 0, der Schreiber zählt dann die Exemplare
+		ladenpreis, rabatt := preisAus(werte["preis"]), preisAus(werte["rabatt"])
 		b.Positionen = append(b.Positionen, Bestellposition{
 			Titel: repository.TiteltextNormalform(freitext(werte["haupttitel"])), ISBN: werte["isbn"],
-			Menge: menge, Preis: nachRabatt(preisAus(werte["preis"]), preisAus(werte["rabatt"])),
+			Menge: menge, Preis: nachRabatt(ladenpreis, rabatt), Ladenpreis: ladenpreis, Rabatt: rabatt,
 		})
 	case "Ex":
 		if n := len(b.Positionen); n > 0 && werte["en"] != "" {
