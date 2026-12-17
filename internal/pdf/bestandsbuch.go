@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/phpdave11/gofpdf"
+
+	"bibliothek/internal/pkg/pdfzeichen"
 )
 
 // bestandsbuchSeitenzahlen setzt unter jede Seite beider Bücher Titel und Zeitraum und
@@ -122,6 +124,8 @@ func woerter(text string, passt func(string) bool) []string {
 // zeichneBuchzeilenStueck zeichnet n Linien einer Zeile ab der Linie erste, umrandet links,
 // rechts und unten wie die einzeiligen Zeilen. Die einzeiligen Zellen stehen in jedem Stück oben.
 func zeichneBuchzeilenStueck(p *gofpdf.Fpdf, tr func(string) string, zellen []buchzelle, linien [][]string, erste, n int) {
+	// Die Spaltenköpfe einer neuen Seite hinterlassen ihre kleinere fette Schrift.
+	p.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 	x, y := p.GetX(), p.GetY()
 	links := x
 	for i, z := range zellen {
