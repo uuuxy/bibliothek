@@ -1532,7 +1532,8 @@ CREATE TABLE bestellungen_verlauf (
         CHECK (herkunft IS NULL OR herkunft = 'altsoftware'),
     -- Nachlass in Prozent, mit dem die Bestellung gerechnet ist: Einkaufspreis der Exemplare und
     -- gesamtbetrag gelten nach Abzug. NULL = bestellt, bevor das Programm Nachlass kannte; deren
-    -- Preise bekommen nie einen Abzug (Migration 212).
+    -- Preise bekommen nie einen Abzug (Migration 212). Aus der Übernahme bleibt NULL, was ihr Dokument
+    -- nicht eindeutig nennt (altsoftware.TrageBestellpreiseNach).
     nachlass           INTEGER
         CONSTRAINT bestellungen_verlauf_nachlass_check
         CHECK (nachlass IS NULL OR nachlass BETWEEN 0 AND 100)
