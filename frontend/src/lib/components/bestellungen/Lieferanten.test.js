@@ -238,3 +238,31 @@ describe('Lieferanten: Scan', () => {
 		});
 	});
 });
+
+// Vorgabe ist die Folge des Servers, der Hauptlieferant zuerst; „Lieferant“ ordnet nach dem
+// Namen. Die Liste selbst bleibt, wie sie ist: Das Bestellformular wählt ihren ersten vor.
+describe('Lieferanten: Sortieren', () => {
+	it('ordnet nach dem Namen, ohne die Liste des Stores umzustellen', async () => {
+		const suppliers = [
+			{ ...LIEFERANT, id: 's1', name: 'Zebra Buch', ist_hauptlieferant: true },
+			{ ...LIEFERANT, id: 's2', name: 'Alpha Buch' }
+		];
+		const ansicht = baue({ suppliers });
+		const folge = () =>
+			ansicht
+				.getAllByRole('row')
+				.slice(1)
+				.map((z) => (z.textContent?.includes('Zebra') ? 'Zebra' : 'Alpha'))
+				.join(' ');
+
+		expect(folge()).toBe('Zebra Alpha');
+		await fireEvent.click(ansicht.getByRole('button', { name: 'Nach Lieferant sortieren' }));
+		expect(folge()).toBe('Alpha Zebra');
+		await fireEvent.click(
+			ansicht.getByRole('button', { name: 'Nach Lieferant absteigend sortieren' })
+		);
+		expect(folge()).toBe('Zebra Alpha');
+		expect(suppliers.map((s) => s.id)).toEqual(['s1', 's2']);
+		expect(ansicht.queryByRole('button', { name: /Nach Kontakt/ })).toBeNull();
+	});
+});

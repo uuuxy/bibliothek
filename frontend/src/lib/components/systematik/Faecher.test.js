@@ -192,3 +192,30 @@ describe('Fächer', () => {
 		expect(knopf('Fach anlegen')).toBeTruthy();
 	});
 });
+
+// Der Kopf „Fach“ ordnet nach dem Alphabet, Umlaute bei ihrem Grundbuchstaben; der zweite Klick
+// dreht die Liste um.
+describe('Fächer: Sortieren', () => {
+	beforeEach(() => {
+		vi.resetAllMocks();
+		vi.mocked(apiGet).mockResolvedValue([
+			DEUTSCH,
+			{ id: 'f2', bezeichnung: 'Biologie' },
+			{ id: 'f3', bezeichnung: 'Ästhetik' }
+		]);
+	});
+
+	it('ordnet nach dem Namen und dreht mit einem Klick um', async () => {
+		await oeffne();
+		const folge = () =>
+			screen
+				.getAllByRole('row')
+				.slice(1)
+				.map((z) => z.querySelector('td')?.textContent?.trim())
+				.join(' ');
+
+		expect(folge()).toBe('Ästhetik Biologie Deutsch');
+		await fireEvent.click(knopf('Nach Fach absteigend sortieren'));
+		expect(folge()).toBe('Deutsch Biologie Ästhetik');
+	});
+});

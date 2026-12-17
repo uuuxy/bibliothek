@@ -76,7 +76,12 @@ describe('Bestellwesen: keine Zahl am Wareneingang', () => {
 // sie war; ein anderer Reiter lässt die Historie vorn beginnen.
 describe('Bestellwesen: der Reiter und seine Historie', () => {
 	const gewaehlt = () => screen.getByRole('tab', { selected: true }).textContent?.trim();
-	const wahl = { topf: 'land', geoeffnet: null, stand: 300 };
+	const wahl = {
+		topf: 'land',
+		geoeffnet: null,
+		stand: 300,
+		sortierung: { spalte: 'lieferant', absteigend: false }
+	};
 
 	beforeEach(() => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
@@ -104,7 +109,12 @@ describe('Bestellwesen: der Reiter und seine Historie', () => {
 		await fireEvent.click(screen.getByRole('tab', { name: 'Wareneingang' }));
 		await fireEvent.click(screen.getByRole('tab', { name: 'Bestellhistorie' }));
 		expect(gewaehlt()).toBe('Bestellhistorie');
-		expect(appState.bestellhistorie).toEqual({ topf: '', geoeffnet: null, stand: 0 });
+		expect(appState.bestellhistorie).toEqual({
+			topf: '',
+			geoeffnet: null,
+			stand: 0,
+			sortierung: { spalte: 'datum', absteigend: true }
+		});
 	});
 });
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
-import TabelleSortierKopf, { nachNamen, ordne } from './TabelleSortierKopf.svelte';
+import TabelleSortierKopf, { nachNamen, ordne, wieGeliefert } from './TabelleSortierKopf.svelte';
 
 /**
  * Der sortierbare Spaltenkopf (Protokoll des Medienzentrums, Punkt 5).
@@ -116,5 +116,26 @@ describe('nachNamen', () => {
 			'Zoe Öztürk',
 			'Ali Zimmermann'
 		]);
+	});
+});
+
+// Die Reihenfolge des Servers als Spalte: aufsteigend steht die Liste, wie sie kam, absteigend als
+// ihr Spiegelbild. Hat der Server absteigend geordnet, steht seine Folge beim Pfeil nach unten.
+describe('wieGeliefert', () => {
+	const [a, b, c] = [{ n: 'a' }, { n: 'b' }, { n: 'c' }];
+	const liste = [c, a, b];
+	/** @param {{ n: string }[]} zeilen */
+	const namen = (zeilen) => zeilen.map((z) => z.n).join('');
+
+	it('hält die gelieferte Folge und spiegelt sie', () => {
+		const spalten = { s: wieGeliefert(liste) };
+		expect(namen(ordne(liste, { spalte: 's', absteigend: false }, spalten))).toBe('cab');
+		expect(namen(ordne(liste, { spalte: 's', absteigend: true }, spalten))).toBe('bac');
+	});
+
+	it('steht bei absteigend geliefert mit dem Pfeil nach unten wie geliefert', () => {
+		const spalten = { s: wieGeliefert(liste, true) };
+		expect(namen(ordne(liste, { spalte: 's', absteigend: true }, spalten))).toBe('cab');
+		expect(namen(ordne(liste, { spalte: 's', absteigend: false }, spalten))).toBe('bac');
 	});
 });

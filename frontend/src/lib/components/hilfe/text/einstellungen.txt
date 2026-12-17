@@ -29,6 +29,7 @@
 = E-Mail: Wer die Mahnliste bekommt.
 - Hinzufügen: Trägt die Zuordnung ein.
 - Zuordnung löschen: Das Symbol an der Zeile.
+- Nach Klasse sortieren: Ein Klick auf den Kopf der Spalte dreht die Liste um.
 * Der LUSD-Import trägt sie selbst ein, wenn die Datei die Klassenleitungen nennt. Was die LUSD nennt, ersetzt deinen Eintrag.
 * Von Hand brauchst du nur, wen der Import nicht findet: Die Lehrkraft braucht ein aktives Konto mit Schuladresse unter demselben Namen. Wer fehlt, steht in der Vorschau unter „Klassenleitungen ohne Konto“.
 ## Bestellwesen | Einstellungen › Bestellwesen | manage_school_settings
@@ -48,6 +49,7 @@
 = Hauptlieferant der Schule: Beim Bestellen vorausgewählt. Er bekommt einen Link, bestätigt dort und beklebt die Bücher.
 - Lieferant anlegen: Felder ausfüllen und auf „Lieferanten speichern“ klicken. Darunter stehen die „Aktive Lieferanten“.
 - Bearbeiten, Löschen: Die Symbole an der Zeile.
+- Nach Lieferant sortieren: Ein Klick auf den Kopf der Spalte ordnet nach dem Namen, ein zweiter dreht die Liste um. Ohne Klick steht der Hauptlieferant oben.
 ## Schadensersatz | Einstellungen › Schadensersatz | manage_school_settings
 ~ Bescheid, Ersatz, Bankverbindung
 @ karte eschaden

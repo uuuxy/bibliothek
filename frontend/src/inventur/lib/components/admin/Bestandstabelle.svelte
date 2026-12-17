@@ -60,8 +60,9 @@
 	// tausende Zeilen im Dokument: Oben steht, was in ihr vorn liegt.
 	const geordnet = $derived(sortiereTitelliste(titelListe, appState.titelSortierung));
 	/** @param {string} spalte */
-	const sortiere = (spalte) =>
-		(appState.titelSortierung = naechsteSortierung(appState.titelSortierung, spalte));
+	const sortiere = (spalte) => {
+		appState.titelSortierung = naechsteSortierung(appState.titelSortierung, spalte);
+	};
 
 	// Die Markierung bleibt: Was gelöscht ist, verlässt die Liste und mit ihr die Auswahl
 	// (angleichen); nach einer Ablehnung oder „Abbrechen" steht sie noch da. Solange das Löschen

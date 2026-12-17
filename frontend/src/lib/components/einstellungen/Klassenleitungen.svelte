@@ -1,6 +1,8 @@
 <script>
 	import { apiGet, apiDelete } from '../../apiFetch.js';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
+	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { onMount } from 'svelte';
@@ -13,6 +15,11 @@
 	/** @type {{klasse: string, lehrer_email: string}[]} */
 	let mappingRows = $state([]);
 	let zuordnungLaedt = $state(false);
+	// Nur die Klasse ordnet; die E-Mail-Adresse ist eine Kennung wie in der Benutzerliste.
+	let sortierung = $state.raw({ spalte: 'klasse', absteigend: false });
+	const geordnet = $derived(
+		ordne(mappingRows, sortierung, { klasse: (a, b) => ORDNUNG.compare(a.klasse, b.klasse) })
+	);
 	// Nach einem gescheiterten Laden steht weder Liste noch Formular da: Hinzufügen ersetzt die
 	// Zuordnung derselben Klasse, und die wäre gerade nicht zu sehen.
 	let ladeFehler = $state(false);
@@ -93,13 +100,18 @@
 		<Tabelle beschriftung="Klassenleitungen und ihre E-Mail-Adressen">
 			<thead>
 				<tr>
-					<th>Klasse</th>
+					<TabelleSortierKopf
+						{sortierung}
+						onsortiere={(s) => (sortierung = naechsteSortierung(sortierung, s))}
+						spalte="klasse"
+						text="Klasse"
+					/>
 					<th>Lehrer-E-Mail</th>
 					<th class="text-right">Aktion</th>
 				</tr>
 			</thead>
 			<tbody>
-				{#each mappingRows as row (row.klasse)}
+				{#each geordnet as row (row.klasse)}
 					<tr>
 						<td class="text-body-medium-emphasized">{row.klasse}</td>
 						<td>{row.lehrer_email}</td>

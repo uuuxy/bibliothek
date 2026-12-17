@@ -43,6 +43,7 @@
 @ karte bestellhistorie
 - Lernmittelfreiheit · Land, Schülerbücherei · Schulträger, Spende · ohne Topf: Zeigt nur einen Topf.
 - Zeile: Ein Klick öffnet die Bestellung.
+- Nach Datum sortieren, Nach Lieferant sortieren, Nach Mittel sortieren, Nach Stand sortieren, Nach Exemplare sortieren, Nach Betrag sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick steht die neueste Bestellung oben; „Stand“ zeigt zuerst, was zu tun ist.
 * Stand: „Bestätigt“, „Wartet auf Händler“ oder „Mail nicht versendet“.
 ## Eine Bestellung ansehen | Bestellungen › Bestellhistorie › Zeile anklicken | view_orders
 ~ Bestelldetail, Preis ändern, Topf ändern, Link

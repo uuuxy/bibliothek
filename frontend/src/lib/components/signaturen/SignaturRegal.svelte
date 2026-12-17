@@ -139,8 +139,9 @@
 			<div
 				use:resthoehe
 				use:zurStelle
-				onscroll={(e) =>
-					(appState.systematikStelle = { signatur, stand: e.currentTarget.scrollTop })}
+				onscroll={(e) => {
+					appState.systematikStelle = { signatur, stand: e.currentTarget.scrollTop };
+				}}
 				class="overflow-x-auto lg:max-h-(--resthoehe) lg:overflow-y-auto"
 			>
 				<Tabelle beschriftung="Bücher der Signatur">

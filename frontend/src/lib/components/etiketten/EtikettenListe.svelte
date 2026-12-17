@@ -1,9 +1,35 @@
 <!-- @component EtikettenListe — die Tabelle der Exemplare im Etiketten-Nachdruck.
 
      Sie steht ohne Karte auf der Fläche wie Leserdatei, Abgänger, Medienkatalog und
-     Inventur: Getrennt wird über die Kopfzeile, nicht über eine Umrandung. -->
+     Inventur: Getrennt wird über die Kopfzeile, nicht über eine Umrandung.
+
+     Die Köpfe Titel und Zugang ordnen die Liste. Die Ordnung gehört dem Nachdruck
+     (bind:sortierung): Er übergibt in ihr, damit die Etiketten auf dem Bogen stehen wie hier. -->
+<script module>
+	import { ORDNUNG } from '../../utils/listenDruck.js';
+	import { ordne, wieGeliefert } from '../ui/TabelleSortierKopf.svelte';
+
+	/**
+	 * Die Zeilen in der Ordnung, die die Köpfe zeigen. Ohne Klick gilt die des Servers, der neueste
+	 * Zugang zuerst; bei gleichem Titel bleibt sie ebenfalls.
+	 * @template {{ titel: string }} T
+	 * @param {T[]} zeilen
+	 * @param {{ spalte: string, absteigend: boolean }} sortierung
+	 * @returns {T[]}
+	 */
+	export function ordneEtiketten(zeilen, sortierung) {
+		/** @type {Record<string, (a: T, b: T) => number>} */
+		const spalten = {
+			titel: (a, b) => ORDNUNG.compare(a.titel ?? '', b.titel ?? ''),
+			zugang: wieGeliefert(zeilen, true)
+		};
+		return ordne(zeilen, sortierung, spalten, wieGeliefert(zeilen));
+	}
+</script>
+
 <script>
 	import Kaestchen from '../ui/Kaestchen.svelte';
+	import TabelleSortierKopf, { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import { formatDatum } from '../../utils/format.js';
@@ -11,12 +37,25 @@
 	 *   zeilen: { barcode_id: string, titel: string, autor: string, zugang_am: string, etikett_gedruckt: boolean }[],
 	 *   gewaehlt: string[],
 	 *   status: 'offen' | 'erledigt' | 'alle',
+	 *   sortierung: { spalte: string, absteigend: boolean },
 	 *   onumschalten: (barcode: string) => void,
 	 *   onalleUmschalten: () => void
 	 * }} */
-	let { zeilen, gewaehlt, status, onumschalten, onalleUmschalten } = $props();
+	let {
+		zeilen,
+		gewaehlt,
+		status,
+		sortierung = $bindable(),
+		onumschalten,
+		onalleUmschalten
+	} = $props();
 
 	let alleGewaehlt = $derived(zeilen.length > 0 && gewaehlt.length === zeilen.length);
+	const geordnet = $derived(ordneEtiketten(zeilen, sortierung));
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => {
+		sortierung = naechsteSortierung(sortierung, spalte);
+	};
 
 	/** @param {string} iso */
 	function datum(iso) {
@@ -32,11 +71,6 @@
 	<Tabelle beschriftung="Exemplare ohne Etikett" sticky>
 		<thead>
 			<tr>
-				{#snippet kopf(/** @type {string} */ inhalt, /** @type {string} */ klasse)}
-					<th class={klasse}>
-						{inhalt}
-					</th>
-				{/snippet}
 				<th class="w-12">
 					<Kaestchen
 						data-auswahl-alle
@@ -46,13 +80,25 @@
 						onchange={onalleUmschalten}
 					/>
 				</th>
-				{@render kopf('Titel', 'w-full text-left')}
-				{@render kopf('Barcode', 'text-left whitespace-nowrap')}
-				{@render kopf('Zugang', 'hidden text-right whitespace-nowrap @sm:table-cell')}
+				<TabelleSortierKopf
+					{sortierung}
+					{onsortiere}
+					spalte="titel"
+					text="Titel"
+					class="w-full text-left"
+				/>
+				<th class="text-left whitespace-nowrap">Barcode</th>
+				<TabelleSortierKopf
+					{sortierung}
+					{onsortiere}
+					spalte="zugang"
+					text="Zugang"
+					class="hidden text-right whitespace-nowrap @sm:table-cell"
+				/>
 			</tr>
 		</thead>
 		<tbody>
-			{#each zeilen as e (e.barcode_id)}
+			{#each geordnet as e (e.barcode_id)}
 				{@const markiert = gewaehlt.includes(e.barcode_id)}
 				<!-- Gewählt = secondary-container, wie überall in dieser Anwendung
 				     (styles/rollen.css). -->

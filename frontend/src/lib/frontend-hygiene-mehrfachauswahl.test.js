@@ -20,7 +20,7 @@ import { srcRoot, sammleQuelldateien, relPfad, ohneKommentare, koepfe } from './
 /** Kästchen in Schleifen, die keine Auswahl sind, mit Grund. */
 const KEINE_AUSWAHL = {
 	// Das Kästchen meldet ein Exemplar als gefunden; Umschalt+Klick löste das für viele aus.
-	'src/lib/components/inventur/FehlbestandBericht.svelte': 'Aktion je Zeile',
+	'src/lib/components/inventur/FehlbestandTabelle.svelte': 'Aktion je Zeile',
 	// Optionen eines Formulars (welche Mails über den zweiten Absender gehen); Strg+A wählte
 	// sonst auf der Einstellungsseite alle Mailarten.
 	'src/lib/components/admin/MailZweiterAbsender.svelte': 'Optionen eines Formulars',

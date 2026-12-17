@@ -180,8 +180,11 @@
 		     ältere Bestellung, findet sie nicht und hält sie für gelöscht. -->
 			{#if gekappt}
 				<p class="text-sm text-on-surface-variant">
-					{bestellungen.length} von {anzahlText(gesamtImBlick, 'Bestellung', 'Bestellungen')}, die
-					neuesten zuerst. Ältere stehen unter Berichte → Bestellberichte.
+					Die neuesten {bestellungen.length} von {anzahlText(
+						gesamtImBlick,
+						'Bestellung',
+						'Bestellungen'
+					)}. Ältere stehen unter Berichte → Bestellberichte.
 				</p>
 			{/if}
 			<BestellHistorieTabelle

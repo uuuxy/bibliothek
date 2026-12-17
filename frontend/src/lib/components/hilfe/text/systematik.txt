@@ -17,6 +17,7 @@
 - Fach anlegen: Gibt ein neues Fach zur Auswahl.
 - Umbenennen: Der neue Name gilt an allen Büchern mit.
 - Löschen: Nur wenn kein Buch es trägt.
+- Nach Fach sortieren: Ein Klick auf den Kopf der Spalte dreht die Liste um.
 = Name: Der Name des Fachs.
 ## Schlagworte | Systematik & Schlagworte › Schlagworte | edit_keywords
 ~ Schlagwort umbenennen, zusammenführen, Verweis, Filter

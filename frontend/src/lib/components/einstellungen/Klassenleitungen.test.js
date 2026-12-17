@@ -257,3 +257,35 @@ describe('Klassenleitungen: Hinzufügen', () => {
 		expect(apiPost).not.toHaveBeenCalled();
 	});
 });
+
+// Die Klasse ordnet nach Jahrgang und Buchstabe, 5b vor 10a; die E-Mail-Adresse ordnet nicht, sie
+// ist eine Kennung wie in der Benutzerliste.
+describe('Klassenleitungen: Sortieren', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ['05F'] })
+		);
+		vi.mocked(apiGet).mockResolvedValue([
+			{ klasse: '10a', lehrer_email: 'a@schule.example' },
+			{ klasse: '5b', lehrer_email: 'b@schule.example' },
+			{ klasse: '7c', lehrer_email: 'c@schule.example' }
+		]);
+	});
+
+	it('ordnet nach der Klasse und dreht mit einem Klick um', async () => {
+		const screen = render(Klassenleitungen);
+		await screen.findByText('5b');
+		const folge = () =>
+			screen
+				.getAllByRole('row')
+				.slice(1)
+				.map((z) => z.querySelector('td')?.textContent?.trim())
+				.join(' ');
+
+		expect(folge()).toBe('5b 7c 10a');
+		await fireEvent.click(screen.getByRole('button', { name: 'Nach Klasse absteigend sortieren' }));
+		expect(folge()).toBe('10a 7c 5b');
+		expect(screen.queryByRole('button', { name: /Nach Lehrer/ })).toBeNull();
+	});
+});

@@ -340,3 +340,26 @@ describe('Bestandsbuch: aus dem Katalog gelöschte Exemplare', () => {
 		expect(mitRecht.test(satz)).toBe(nenntRecht);
 	});
 });
+
+// Nur das Datum ordnet, auf- oder absteigend. Absteigend ist das Spiegelbild des Buchs, und
+// „Mehr laden“ zeichnet weiter von oben.
+describe('Bestandsbuch: nach Datum ordnen', () => {
+	it('dreht das Buch mit einem Klick auf den Kopf „Zugang“ um', async () => {
+		const screen = await zugangsbuch({ land: 60 });
+		const erste = () =>
+			screen.container.querySelector('tbody tr td:nth-child(2)')?.textContent?.trim();
+		const kopf = screen.getByRole('columnheader', { name: /Zugang/ });
+
+		expect(kopf.getAttribute('aria-sort')).toBe('ascending');
+		expect(erste()).toBe('Titel L 1');
+		await fireEvent.click(screen.getByRole('button', { name: 'Nach Zugang absteigend sortieren' }));
+		expect(kopf.getAttribute('aria-sort')).toBe('descending');
+		expect(erste()).toBe('Titel L 60');
+		expect(screen.container.querySelectorAll('tbody tr')).toHaveLength(50);
+		await fireEvent.click(
+			screen.getByRole('button', { name: 'Nach Zugang aufsteigend sortieren' })
+		);
+		expect(erste()).toBe('Titel L 1');
+		expect(screen.queryByRole('button', { name: /Nach Titel/ })).toBeNull();
+	});
+});
