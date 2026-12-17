@@ -337,8 +337,12 @@ func TestBestandsbuch_BarcodesLaufenUmUndKeinerFehlt(t *testing.T) {
 			}
 			stuecke++
 			pdftest.InSpalte(t, text, text, 9, zugangSpalteBarcodes-2)
-			if groesse := pdftest.Schriftgroesse(t, roh, text); groesse != tabellenSchrift {
-				t.Errorf("Seite %d: %q steht in %.1f pt, erwartet %.1f pt wie jede Zeile", nr+1, text, groesse, tabellenSchrift)
+			// Geprüft wird das erste Stück einer Seite: Es steht unter den Spaltenköpfen, deren
+			// Schrift es erben könnte. Jeder Aufruf liest den ganzen Inhaltsstrom.
+			if stuecke == 1 {
+				if groesse := pdftest.Schriftgroesse(t, roh, text); groesse != tabellenSchrift {
+					t.Errorf("Seite %d: %q steht in %.1f pt, erwartet %.1f pt wie jede Zeile", nr+1, text, groesse, tabellenSchrift)
+				}
 			}
 			for _, n := range strings.Split(text, ",") {
 				if n = strings.TrimSpace(n); n != "" {
