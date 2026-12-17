@@ -27,11 +27,35 @@ describe('erzeugeSchlagwortPflegeListe', () => {
 		vi.mocked(apiGet).mockResolvedValue(antwort('Fantasy', 12345));
 		const liste = erzeugeSchlagwortPflegeListe();
 		await liste.lade();
-		expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege');
+		expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege?sortierung=wort&richtung=auf');
 
 		liste.suche = '  Zwerg & Pinguin ';
 		await liste.lade();
-		expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege?suche=Zwerg%20%26%20Pinguin');
+		expect(apiGet).toHaveBeenLastCalledWith(
+			'/api/schlagworte/pflege?sortierung=wort&richtung=auf&suche=Zwerg%20%26%20Pinguin'
+		);
+	});
+
+	// Die Liste ist gekappt, darum ordnet der Server: Ein Klick fragt neu, mit der Suche von eben.
+	it('ordnet nach der geklickten Spalte, ein zweiter Klick dreht die Richtung um', async () => {
+		vi.mocked(apiGet).mockResolvedValue(antwort('Fantasy'));
+		const liste = erzeugeSchlagwortPflegeListe();
+		expect(liste.sortierung).toEqual({ spalte: 'wort', absteigend: false });
+		liste.suche = 'fan';
+
+		liste.sortiere('titel');
+		await vi.waitFor(() =>
+			expect(apiGet).toHaveBeenLastCalledWith(
+				'/api/schlagworte/pflege?sortierung=titel&richtung=auf&suche=fan'
+			)
+		);
+		liste.sortiere('titel');
+		await vi.waitFor(() =>
+			expect(apiGet).toHaveBeenLastCalledWith(
+				'/api/schlagworte/pflege?sortierung=titel&richtung=ab&suche=fan'
+			)
+		);
+		expect(liste.sortierung).toEqual({ spalte: 'titel', absteigend: true });
 	});
 
 	it('wartet beim Tippen 300 ms und fragt dann einmal', async () => {
@@ -45,7 +69,9 @@ describe('erzeugeSchlagwortPflegeListe', () => {
 		expect(apiGet).not.toHaveBeenCalled();
 		await vi.advanceTimersByTimeAsync(300);
 		expect(apiGet).toHaveBeenCalledTimes(1);
-		expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege?suche=zwe');
+		expect(apiGet).toHaveBeenLastCalledWith(
+			'/api/schlagworte/pflege?sortierung=wort&richtung=auf&suche=zwe'
+		);
 		expect(liste.liste?.zeilen[0].wort).toBe('Zwergpinguin');
 	});
 

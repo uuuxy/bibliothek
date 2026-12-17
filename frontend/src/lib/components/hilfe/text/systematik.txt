@@ -8,6 +8,7 @@
 - Signatur anlegen: Fragt nach Kürzel und Name. {edit_books}
 - Signatur: Ein Klick zeigt rechts ihre Bücher.
 - Namen ändern: Der Stift rechts. Das Kürzel bleibt, es klebt am Buch. „Ohne Namen“ bekommt so einen.
+- Nach Signatur sortieren, Nach Titel sortieren, Nach Autor sortieren, Nach Exemplare sortieren, Nach Verliehen sortieren: Ein Klick auf den Kopf der Spalte ordnet die Bücher rechts, ein zweiter dreht die Liste um. Ohne Klick stehen sie wie im Regal.
 - Löschen: Nur wenn kein Buch sie trägt.
 = Kürzel: Was auf dem Buchrücken steht, zum Beispiel „Kri“.
 = Name: Wofür das Kürzel steht, zum Beispiel Krimi.
@@ -25,6 +26,7 @@
 - Schlagwort suchen: Findet Wörter und Verweise.
 - Aktionen: Das Menü der Zeile: umbenennen, zusammenführen, Verweis anlegen, löschen.
 - Filter im Portal: Das Wort steht bei den Lehrkräften zum Anklicken.
+- Nach Schlagwort sortieren, Nach Titel sortieren, Nach Filter im Portal sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. „Filter im Portal“ zeigt zuerst die Filter.
 * Umbenennen: Das Kästchen „… als Verweis behalten“ lässt die alte Schreibweise als Verweis stehen.
 * Zusammenführen macht aus zwei Wörtern eines.
 * Ein Verweis führt zum richtigen Wort: Wer „Tierfantasy“ tippt, bekommt „Fantasy“.

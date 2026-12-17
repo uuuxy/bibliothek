@@ -61,9 +61,14 @@ type schlagwortPflegeAntwort struct {
 // SchlagworteZurPflege liefert die Schlagworte, die zu ?suche= passen (leer = alle), mit
 // Titelzahl, Verweisziel, den Verweisen darauf und der Filter-Markierung, höchstens 200
 // Zeilen, dazu die Zahlen der ganzen Tabelle (repository.LadeSchlagworteZurPflege).
+// ?sortierung= und ?richtung= ordnen nach einer Spalte (repository.SchlagwortPflegeSortierspalten).
 func (t *Tueren) SchlagworteZurPflege() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
-		liste, err := repository.LadeSchlagworteZurPflege(r.Context(), t.DB.Pool, r.URL.Query().Get("suche"))
+		sortierung, sortierFehler := tuer.LeseSortierung(r, repository.SchlagwortPflegeSortierspalten(), "das Alphabet")
+		if sortierFehler != nil {
+			return sortierFehler
+		}
+		liste, err := repository.LadeSchlagworteZurPflege(r.Context(), t.DB.Pool, r.URL.Query().Get("suche"), sortierung)
 		if err != nil {
 			return apierrors.Internal("Schlagworte konnten nicht geladen werden", err)
 		}

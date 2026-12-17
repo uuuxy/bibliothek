@@ -156,6 +156,8 @@
 				onalle={alleUmschalten}
 				onfilter={setzeFilter}
 				onwahl={waehle}
+				sortierung={pflege.sortierung}
+				onsortiere={pflege.sortiere}
 			/>
 
 			<!-- Nach der neuen Eingabe ist noch nicht gefragt: Der Satz gälte der Suche davor. -->

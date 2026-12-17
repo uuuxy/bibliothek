@@ -2,7 +2,7 @@ import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
 import { uiStore } from '../../lib/stores/uiStore.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number, sortierung: { spalte: string, absteigend: boolean } }, maskeAus: { reiter: string, ausAkte: boolean, akte: string | null } | null }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, systematikSortierung: { spalte: string, absteigend: boolean }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number, sortierung: { spalte: string, absteigend: boolean } }, maskeAus: { reiter: string, ausAkte: boolean, akte: string | null } | null }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -27,8 +27,10 @@ export const appState = $state({
 	systematikReiter: 'signaturen',
 	systematikSignatur: '',
 	systematikSuche: '',
-	// Wo die Bücher der Signatur standen: Sie rollen in ihrem eigenen Bereich.
+	// Wo die Bücher der Signatur standen und wonach sie geordnet waren: Sie rollen in ihrem eigenen
+	// Bereich, und aus der Buchakte zurück steht die Liste wieder so da.
 	systematikStelle: { signatur: '', stand: 0 },
+	systematikSortierung: { spalte: 'signatur', absteigend: false },
 	// Der Reiter von „Berichte“, die Auswahl der Statistik und die Filter der beliebtesten Titel, aus
 	// demselben Grund.
 	berichteReiter: 'zugangsbuch',
@@ -132,6 +134,7 @@ export function beginneSystematikVorn() {
 	appState.systematikSignatur = '';
 	appState.systematikSuche = '';
 	appState.systematikStelle = { signatur: '', stand: 0 };
+	appState.systematikSortierung = { spalte: 'signatur', absteigend: false };
 }
 
 /** Dasselbe für „Berichte“ mit der Statistik. */

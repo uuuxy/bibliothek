@@ -2,8 +2,6 @@ package leser
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -95,31 +93,16 @@ func ladeLeserliste(ctx context.Context, leserAbfragen *repository.LeserAbfragen
 	return leser, nil
 }
 
-// leserSortierung liest Spalte und Richtung aus der Anfrage.
-//
-// Ein unbekannter Spaltenname ist ein 400 und keine stille Vorgabe: Die Liste käme sortiert
-// nach irgendetwas zurück, die Oberfläche zeigte ihren Pfeil an der geklickten Spalte, und
-// niemand würde je erfahren, dass beides nicht zusammenpasst. Die Meldung nennt die
-// erlaubten Werte.
+// leserSortierung liest Spalte und Richtung aus der Anfrage, mit derselben Prüfung wie jede
+// sortierbare Liste (tuer.LeseSortierung).
 func leserSortierung(r *http.Request) (repository.LeserSortierung, *apierrors.Fehler) {
-	spalte := repository.LeserSortierspalte(strings.TrimSpace(r.URL.Query().Get("sortierung")))
-	richtung := strings.TrimSpace(r.URL.Query().Get("richtung"))
-
-	s := repository.LeserSortierung{Spalte: spalte, Absteigend: richtung == "ab"}
-	if !s.IstErlaubt() {
-		erlaubt := make([]string, 0, len(repository.LeserSortierspalten))
-		for _, e := range repository.LeserSortierspalten {
-			erlaubt = append(erlaubt, string(e))
-		}
-		return repository.LeserSortierung{}, apierrors.BadRequest(fmt.Sprintf(
-			"Die Sortierung „%s“ gibt es nicht. Möglich sind %s oder leer für die Reihenfolge der Kartei.",
-			spalte, strings.Join(erlaubt, ", ")), errors.New("unbekannte sortierspalte"))
+	erlaubt := make([]string, 0, len(repository.LeserSortierspalten))
+	for _, e := range repository.LeserSortierspalten {
+		erlaubt = append(erlaubt, string(e))
 	}
-	// „ab" oder leer/„auf" — ein dritter Wert ist ein Tippfehler des Aufrufers und
-	// bekommt dieselbe Antwort wie eine unbekannte Spalte.
-	if richtung != "" && richtung != "auf" && richtung != "ab" {
-		return repository.LeserSortierung{}, apierrors.BadRequest(fmt.Sprintf(
-			"Die Richtung „%s“ gibt es nicht. Möglich sind auf und ab.", richtung), errors.New("unbekannte sortierrichtung"))
+	s, fehler := tuer.LeseSortierung(r, erlaubt, "die Reihenfolge der Kartei")
+	if fehler != nil {
+		return repository.LeserSortierung{}, fehler
 	}
-	return s, nil
+	return repository.LeserSortierung{Spalte: repository.LeserSortierspalte(s.Spalte), Absteigend: s.Absteigend}, nil
 }

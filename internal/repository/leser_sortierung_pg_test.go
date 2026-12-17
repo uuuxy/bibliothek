@@ -109,29 +109,6 @@ func TestLeserSortierung(t *testing.T) {
 		[]string{"Bauer", "Ahrens", "Maier", "Zeidler"})
 }
 
-// Eine unbekannte Spalte ist nicht erlaubt — die Prüfung sitzt im Typ, nicht erst im SQL.
-func TestLeserSortierungIstErlaubt(t *testing.T) {
-	for _, f := range []struct {
-		spalte LeserSortierspalte
-		soll   bool
-	}{
-		{SortiereKartei, true},
-		{SortiereName, true},
-		{SortiereKlasse, true},
-		{SortiereAusgeliehen, true},
-		{SortiereStatus, true},
-		{SortiereAbgang, true},
-		{SortiereSperre, true},
-		{"nachname", false},
-		{"s.nachname; DROP TABLE leser", false},
-		{"ausgeliehen_anzahl", false},
-	} {
-		if ist := (LeserSortierung{Spalte: f.spalte}).IstErlaubt(); ist != f.soll {
-			t.Errorf("Erlaubt(%q) = %v, erwartet %v", f.spalte, ist, f.soll)
-		}
-	}
-}
-
 // Status und Sperr-Status am echten Postgres. Die Fälle stehen in testdata/leser_status.json,
 // und dieselbe Datei prüft die Anzeige (sperrStatus.test.js): So ordnet der Server nach der
 // Regel, nach der die Liste den Status zeigt. Das Kollegium bleibt auch hier vorn.

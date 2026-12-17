@@ -80,45 +80,53 @@ type titelUnterSignaturAntwort struct {
 //
 // Wahlweise: ?limit= senkt die Grenze von 500, ?nur_mit_cover=true lässt Titel ohne gespeichertes
 // Cover weg. Beides braucht die Vorschau am Vorschlagsmenü der Signatur, die zwei Cover zeigt.
+// ?sortierung= und ?richtung= ordnen nach einer Spalte (repository.RegalSortierspalten), vor der
+// Kappung.
 func (t *Tueren) TitelUnterSignatur() http.HandlerFunc {
-	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
-		signatur := strings.TrimSpace(r.URL.Query().Get("signatur"))
-		if signatur == "" {
-			return apierrors.BadRequest("Bitte eine Signatur angeben", errors.New("leere signatur"))
-		}
+	return apierrors.MitFehlerantwort(t.ladeTitelUnterSignatur)
+}
 
-		grenze := regalansichtGrenze
-		if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 {
-			grenze = min(n, regalansichtGrenze)
-		}
-		nurMitCover := r.URL.Query().Get("nur_mit_cover") == "true"
+func (t *Tueren) ladeTitelUnterSignatur(w http.ResponseWriter, r *http.Request) error {
+	signatur := strings.TrimSpace(r.URL.Query().Get("signatur"))
+	if signatur == "" {
+		return apierrors.BadRequest("Bitte eine Signatur angeben", errors.New("leere signatur"))
+	}
 
-		zeilen, err := repository.LadeTitelUnterSignatur(r.Context(), t.DB.Pool, signatur, grenze+1, nurMitCover)
-		if err != nil {
-			if errors.Is(err, repository.ErrZeileUnlesbar) {
-				return apierrors.Internal("Buchzeile unlesbar", err)
-			}
-			return apierrors.Internal("Bücher zur Signatur konnten nicht geladen werden", err)
-		}
+	grenze := regalansichtGrenze
+	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 {
+		grenze = min(n, regalansichtGrenze)
+	}
+	nurMitCover := r.URL.Query().Get("nur_mit_cover") == "true"
+	sortierung, sortierFehler := tuer.LeseSortierung(r, repository.RegalSortierspalten(), "die Reihenfolge im Regal")
+	if sortierFehler != nil {
+		return sortierFehler
+	}
 
-		titel := make([]signaturTitel, 0, len(zeilen))
-		for _, z := range zeilen {
-			titel = append(titel, signaturTitel(z))
+	zeilen, err := repository.LadeTitelUnterSignatur(r.Context(), t.DB.Pool, signatur, grenze+1, nurMitCover, sortierung)
+	if err != nil {
+		if errors.Is(err, repository.ErrZeileUnlesbar) {
+			return apierrors.Internal("Buchzeile unlesbar", err)
 		}
+		return apierrors.Internal("Bücher zur Signatur konnten nicht geladen werden", err)
+	}
 
-		// Eine Zeile mehr als die Grenze geholt: Nur so lässt sich „es gibt noch mehr" von
-		// „genau voll" unterscheiden, ohne eine zweite Abfrage zum Zählen.
-		gekappt := len(titel) > grenze
-		if gekappt {
-			titel = titel[:grenze]
-		}
+	titel := make([]signaturTitel, 0, len(zeilen))
+	for _, z := range zeilen {
+		titel = append(titel, signaturTitel(z))
+	}
 
-		tuer.AntworteJSON(w, http.StatusOK, titelUnterSignaturAntwort{
-			Signatur: signatur,
-			Titel:    titel,
-			Gesamt:   len(titel),
-			Gekappt:  gekappt,
-		})
-		return nil
+	// Eine Zeile mehr als die Grenze geholt: Nur so lässt sich „es gibt noch mehr" von
+	// „genau voll" unterscheiden, ohne eine zweite Abfrage zum Zählen.
+	gekappt := len(titel) > grenze
+	if gekappt {
+		titel = titel[:grenze]
+	}
+
+	tuer.AntworteJSON(w, http.StatusOK, titelUnterSignaturAntwort{
+		Signatur: signatur,
+		Titel:    titel,
+		Gesamt:   len(titel),
+		Gekappt:  gekappt,
 	})
+	return nil
 }

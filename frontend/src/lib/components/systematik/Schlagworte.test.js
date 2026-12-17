@@ -39,6 +39,40 @@ describe('Schlagworte', () => {
 		await waitFor(() => expect(screen.queryByText('Schlagworte nicht geladen')).toBeNull());
 	});
 
+	// Die Liste ist bei 200 gekappt, darum ordnet der Server: Ein Klick auf einen Kopf fragt neu, der
+	// Pfeil steht zuerst beim Schlagwort.
+	it('ordnet am Server nach der geklickten Spalte, ein zweiter Klick dreht um', async () => {
+		vi.mocked(apiGet).mockResolvedValue({
+			zeilen: [zeile('Fantasy'), zeile('Krimi')],
+			gesamt: 2,
+			verweise: 0,
+			filter: 0,
+			treffer: 2
+		});
+		const screen = render(Schlagworte);
+		await screen.findByText('Fantasy');
+		/** @param {string} name */
+		const kopf = (name) => screen.getByRole('columnheader', { name });
+		expect(kopf('Schlagwort').getAttribute('aria-sort')).toBe('ascending');
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Nach Filter im Portal sortieren' }));
+		await waitFor(() =>
+			expect(apiGet).toHaveBeenLastCalledWith(
+				'/api/schlagworte/pflege?sortierung=filter&richtung=auf'
+			)
+		);
+		await fireEvent.click(
+			screen.getByRole('button', { name: 'Nach Filter im Portal absteigend sortieren' })
+		);
+		await waitFor(() =>
+			expect(apiGet).toHaveBeenLastCalledWith(
+				'/api/schlagworte/pflege?sortierung=filter&richtung=ab'
+			)
+		);
+		expect(kopf('Filter im Portal').getAttribute('aria-sort')).toBe('descending');
+		expect(kopf('Schlagwort').getAttribute('aria-sort')).toBe('none');
+	});
+
 	it('sucht am Server und sagt, wie viele Wörter passen', async () => {
 		vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ pfad) => {
 			return pfad.includes('suche=')
@@ -66,7 +100,9 @@ describe('Schlagworte', () => {
 			target: { value: 'zwerg' }
 		});
 		await waitFor(() =>
-			expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege?suche=zwerg')
+			expect(apiGet).toHaveBeenLastCalledWith(
+				'/api/schlagworte/pflege?sortierung=wort&richtung=auf&suche=zwerg'
+			)
 		);
 		await waitFor(() => expect(screen.container.textContent).toContain('Zwergpinguin'));
 		expect(screen.container.textContent).not.toMatch(/angezeigt/);
@@ -123,7 +159,9 @@ describe('Schlagworte', () => {
 			target: { value: 'Fanta' }
 		});
 		await waitFor(() =>
-			expect(apiGet).toHaveBeenLastCalledWith('/api/schlagworte/pflege?suche=Fanta')
+			expect(apiGet).toHaveBeenLastCalledWith(
+				'/api/schlagworte/pflege?sortierung=wort&richtung=auf&suche=Fanta'
+			)
 		);
 		expect(screen.queryByText('1 ausgewählt')).toBeNull();
 	});
