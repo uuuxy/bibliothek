@@ -33,6 +33,8 @@ internal/pdftest/pdftest.go: unreachable func: texteAus
 internal/pdftest/pdftest.go: unreachable func: TexteJeSeite
 internal/pdftest/pdftest.go: unreachable func: InhaltJeSeite
 internal/pdftest/pdftest.go: unreachable func: stroemeAus
+internal/pdftest/pdftest.go: unreachable func: objektKopf
+internal/pdftest/pdftest.go: unreachable func: entpacke
 internal/pdftest/pdftest.go: unreachable func: TexteInReihenfolge
 internal/pdftest/pdftest.go: unreachable func: texteInReihenfolge
 # Dazu Seitenzahl und Seitenmaß eines PDFs (vorher Helfer in internal/api/etiketten_layout_test.go; seit
