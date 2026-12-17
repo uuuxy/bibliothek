@@ -73,3 +73,46 @@ test('Leserdatei: Klick auf einen Spaltenkopf sortiert am Server', async ({ page
 
 	seedSQL(`DELETE FROM leser WHERE barcode_id LIKE 'SRT%-${s}';`);
 });
+
+// Die Ehemaligen sind gekappt wie die Leserdatei und sortieren deshalb ebenfalls am Server.
+// Abgang und Sperre laufen gegenläufig: nach Abgang steht Abele vorn, nach Sperre Zyska.
+test('Ehemalige: Abgang und Sperr-Status sortieren am Server', async ({ page }) => {
+	const s = String(uniqueSuffix()).slice(-6);
+	seedSQL(`
+		INSERT INTO leser (barcode_id, vorname, nachname, klasse, art, abgaenger_jahr, ist_abgaenger,
+		                   ist_gesperrt, block_reason)
+		VALUES ('SRE1-${s}', 'Anna',  'Abele${s}', 'ABG', 'schueler', 2024, true, false, NULL),
+		       ('SRE2-${s}', 'Bernd', 'Zyska${s}', 'ABG', 'schueler', 2026, true, true, 'Test');
+	`);
+
+	await uiLogin(page);
+	await gehZu(page, '/schuelerdatei');
+	await page.getByRole('tab', { name: 'Ehemalige' }).click();
+	await page.getByRole('searchbox', { name: 'Ehemalige suchen' }).fill(s);
+	await expect(page.getByRole('cell', { name: new RegExp(`Abele${s}`) }).first()).toBeVisible();
+
+	/** @type {string[]} */
+	const anfragen = [];
+	page.on('request', (r) => anfragen.push(r.url()));
+	const erster = async () => {
+		const zeilen = await page.locator('tbody tr').allInnerTexts();
+		return zeilen.find((z) => z.includes(s))?.includes(`Abele${s}`) ? 'Abele' : 'Zyska';
+	};
+
+	await page.getByRole('button', { name: 'Nach Abgang sortieren' }).click();
+	await expect
+		.poll(() => anfragen.filter((u) => u.includes('sortierung=abgang&richtung=auf')).length)
+		.toBeGreaterThan(0);
+	await expect.poll(erster).toBe('Abele');
+
+	await page.getByRole('button', { name: 'Nach Sperr-Status sortieren' }).click();
+	await expect
+		.poll(() => anfragen.filter((u) => u.includes('sortierung=sperre&richtung=auf')).length)
+		.toBeGreaterThan(0);
+	await expect
+		.poll(() => page.getByRole('columnheader', { name: /Sperr-Status/ }).getAttribute('aria-sort'))
+		.toBe('ascending');
+	await expect.poll(erster).toBe('Zyska');
+
+	seedSQL(`DELETE FROM leser WHERE barcode_id LIKE 'SRE%-${s}';`);
+});
