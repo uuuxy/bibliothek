@@ -1303,7 +1303,7 @@ Der Rückweg steht in [resilience_and_recovery.md](resilience_and_recovery.md).
 
 ## 8. Querschnittliche Konzepte
 
-Stand: 12.12.2026
+Stand: 17.12.2026
 
 Was hier steht, gilt quer über alle Bausteine; wer es anfasst, ändert das System an vielen
 Stellen zugleich.
@@ -1825,6 +1825,10 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
   den Baum ab einem Ordner liest, trägt eine Untergrenze; sonst bleibt sie nach einem Umzug grün.
 - **Regeln über Titeltexte** werden an Sätzen der DNB gemessen (SRU, 100 je Abruf), alte und neue
   Regel nebeneinander in einem Wegwerf-Test in `internal/katalogdienste`.
+- **Laufzeit:** Die CI prüft mit `-race`, jedes Paket hat zehn Minuten. Unter `-race` kostet jedes
+  Dokument aus `pdfzeichen.NewDokument` rund 60 ms, weil es alle Schriften lädt; Breiten misst
+  `pdftest.Breite` an einem Dokument für alle. Ein Profil mit `-race` schreibt den größten Teil dem
+  Detektor zu (`runtime._ExternalCode`); welcher Code ihn auslöst, zeigt das Profil ohne.
 
 *Oberfläche und Browser*
 

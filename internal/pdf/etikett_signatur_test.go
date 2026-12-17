@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pkg/pdfzeichen"
 )
 
@@ -48,8 +49,6 @@ func pruefeSignaturEtikett(t *testing.T, id string, schrift float64, zeilen []st
 	f := etikettFormate[id]
 	oben, unten, mitte := f.RandOben, f.RandOben+f.Hoehe, f.RandLinks+f.Breite/2
 	teil := f.Hoehe / float64(len(zeilen))
-	messung := pdfzeichen.NewDokument()
-	messung.AddPage()
 
 	stuecke := signaturBogen1(t, id, schrift, zeilen)
 	var texte []string
@@ -74,8 +73,7 @@ func pruefeSignaturEtikett(t *testing.T, id string, schrift float64, zeilen []st
 			t.Errorf("%s steht nicht mittig in seinem Teil des Etiketts: Mitte bei %.1f mm, die des Teils bei %.1f",
 				beschreibe(s), ist, soll)
 		}
-		messung.SetFont(pdfzeichen.Schrift, "", s.groesse*ptJeMM)
-		if m := s.links + messung.GetStringWidth(pdfzeichen.Ersetze(s.text))/2; math.Abs(m-mitte) > 0.2 {
+		if m := s.links + pdftest.Breite(s.text, pdfzeichen.Schrift, "", s.groesse*ptJeMM)/2; math.Abs(m-mitte) > 0.2 {
 			t.Errorf("%s steht nicht in der Mitte: Mitte bei %.1f mm, die des Etiketts bei %.1f", beschreibe(s), m, mitte)
 		}
 	}

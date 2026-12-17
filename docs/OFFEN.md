@@ -47,7 +47,7 @@ Nur, was kein Test leisten kann.
   eingespielt hat; vorher deine Antwort auf die Frage zu den Texten. (5.277)
 - [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
-- [ ] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
+- [x] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
   den größten Teil trägt ein Test der Etiketten. (5.278)
 
 ### Vielleicht einbauen
@@ -179,19 +179,6 @@ das Update den Stand am Server auch nach dem Umschreiben.
   den Text an den Support schreibe ich.
 
 Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
-
-### 5.278 Laufzeit von internal/pdf in der CI
-
-Die CI ruft `go test -v -race -shuffle=on ./...` (`.github/workflows/ci.yml`); jedes Paket hat die
-Vorgabe von zehn Minuten. `internal/pdf` brauchte in den Läufen zu be0060cad, 377582f21, 1a776bf28
-und 04c8edf7a 365, 433, über 600 und 553 Sekunden; der dritte brach mit „panic: test timed out
-after 10m0s“ ab. Den größten Teil trägt `TestEtikett_NummerStehtGanzInIhrerZelle`
-(`internal/pdf/etikett_breite_test.go`) mit 86 bis 211 Sekunden, je nach Runner: Er erzeugt für
-jede Nummernlänge, jedes Format und beide Codearten einen eigenen Bogen.
-
-Nächster Schritt: die Zeit je Fall messen (Bogen erzeugen gegen Nummer prüfen), dann entscheiden, ob
-die Fälle nebeneinander laufen können (`t.Parallel()`, wenn sie nichts teilen) oder ein Bogen mehrere
-Fälle trägt. Die Grenze heraufzusetzen verdeckte nur die Laufzeit.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
