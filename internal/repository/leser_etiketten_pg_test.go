@@ -184,9 +184,8 @@ func TestLadeEtikettZeilen_LaesstKeinenKollegenWeg(t *testing.T) {
 		}
 		t.Fatalf("%d Etiketten statt 3 — ein markierter Leser fiel lautlos vom Bogen: %v", len(zeilen), namen)
 	}
-	// Dieselbe Reihenfolge wie die Liste, aus der markiert wurde: Kollegium zuerst,
-	// dann die Schüler klassenweise. Zwei Ausgaben derselben Auswahl sollen nicht
-	// verschieden sortiert aus dem Drucker kommen.
+	// Kollegium zuerst, dann die Schüler klassenweise, wie die Leserdatei ohne Klick auf
+	// eine Spalte; die übergebene Reihenfolge zählt nicht.
 	if zeilen[0].Nachname != "Wendland" || zeilen[1].Nachname != "Bock" || zeilen[2].Nachname != "Aal" {
 		t.Errorf("Reihenfolge: %s, %s, %s", zeilen[0].Nachname, zeilen[1].Nachname, zeilen[2].Nachname)
 	}
