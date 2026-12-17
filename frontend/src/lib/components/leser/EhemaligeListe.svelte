@@ -37,6 +37,11 @@
 	let ladefehler = $state('');
 	// Geordnet wird am Server wie in der Leserdatei: Die Liste ist ohne Suchwort gekappt.
 	let sortierung = $state.raw({ spalte: '', absteigend: false });
+	// Ohne Spalte und Suchwort ordnet der Server nach „Abgang“ absteigend (leser_sortierung.go), das
+	// sagt der Pfeil wie im Papierkorb; mit Suchwort stehen die besten Treffer oben.
+	const angezeigt = $derived(
+		sortierung.spalte || suche.trim() ? sortierung : { spalte: 'abgang', absteigend: true }
+	);
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let timer;
 	// Nur die jüngste Anfrage schreibt die Liste — sonst entschiede die Antwortreihenfolge.
@@ -62,7 +67,8 @@
 		}
 	}
 
-	/** still: Nach dem Löschen bleibt die Liste beim Nachladen stehen, sonst spränge die Seite nach oben.
+	/** still: Nach dem Löschen und beim Sortieren bleibt die Liste stehen, sonst spränge die Seite nach
+	 *  oben, und der Fokus fiele vom Kopf.
 	 *  @param {{ still?: boolean }} [art] */
 	async function lade({ still = false } = {}) {
 		const nr = ++ladeNr;
@@ -102,8 +108,8 @@
 
 	/** @param {string} spalte */
 	function sortiere(spalte) {
-		sortierung = naechsteSortierung(sortierung, spalte);
-		lade();
+		sortierung = naechsteSortierung(angezeigt, spalte);
+		lade({ still: true });
 	}
 
 	function sucheAngestossen() {
@@ -165,7 +171,7 @@
 			{zeilen}
 			{onSelect}
 			auswahl={darfLoeschen ? gewaehlt : undefined}
-			{sortierung}
+			sortierung={angezeigt}
 			onsortiere={sortiere}
 		/>
 		<!-- Letztes Kind der Spalte: Die Leiste klebt unten unter ihrer Liste (AuswahlLeiste). -->

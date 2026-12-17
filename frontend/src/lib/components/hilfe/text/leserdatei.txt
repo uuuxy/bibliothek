@@ -121,7 +121,7 @@
 - Ehemalige suchen: Name oder Ausweisnummer.
 - Zeile: Ein Klick öffnet die Akte.
 - Kästchen: Wählt Ehemalige aus. Unten steht dann „Löschen“. {delete_students}
-- Nach Abgang sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um.
+- Nach Abgang sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick steht der jüngste Abgang oben.
 * „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leser endgültig löschen“. {delete_students}
 * Offene Bücher der Ehemaligen stehen im Mahnwesen.
 * Die Abschlussklassen vor der Entlassung stehen unter „Abgänger“.

@@ -155,12 +155,14 @@ export function erzeugeSchuelerSuche() {
 		get sortierung() {
 			return { spalte: sortierSpalte, absteigend: sortierAbsteigend };
 		},
-		/** Ein Klick auf einen Spaltenkopf; geordnet wird am Server. */
+		/** Ein Klick auf einen Spaltenkopf; geordnet wird am Server, die Liste bleibt dabei stehen.
+		 *  Ohne this: Der Kopf ruft die Funktion losgelöst auf. */
 		sortiere(spalte) {
-			const neu = naechsteSortierung(this.sortierung, spalte);
+			const jetzt = { spalte: sortierSpalte, absteigend: sortierAbsteigend };
+			const neu = naechsteSortierung(jetzt, spalte);
 			sortierSpalte = neu.spalte;
 			sortierAbsteigend = neu.absteigend;
-			lade();
+			lade({ still: true });
 		},
 		get suchend() {
 			return suchtext.trim().length > 0 || jahrgang !== '';
