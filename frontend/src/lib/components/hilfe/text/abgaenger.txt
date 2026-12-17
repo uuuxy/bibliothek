@@ -6,6 +6,7 @@
 - Abgänger suchen: Name oder Klasse.
 - Alle Klassen: Zeigt nur eine Klasse.
 - Zeile: Ein Klick öffnet die Akte, das Kreuz führt in die Liste zurück. {view_students}
+- Nach Klasse sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick stehen die Überfälligen oben.
 ! Abschlussklassen erscheinen hier ab Mai: Außerhalb der Zeit ist die Liste leer.
 ! Alle Abgänger entlastet: Niemand hat mehr Bücher.
 ## Kontoauszüge für Abgänger | Abgänger | view_graduates

@@ -11,6 +11,7 @@
 	import Button from '../ui/Button.svelte';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
 	import EhemaligeTabelle from './EhemaligeTabelle.svelte';
+	import { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 	import { erzeugeLeserAuswahl } from './leserAuswahl.svelte.js';
 	import { loescheEhemaligeMitRueckfrage, meldungZumErgebnis } from './ehemaligeLoeschen.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
@@ -34,6 +35,8 @@
 	let laedt = $state(true);
 	/** Leer heißt leer — ein Ladefehler heißt Ladefehler (wie im Papierkorb). */
 	let ladefehler = $state('');
+	// Geordnet wird am Server wie in der Leserdatei: Die Liste ist ohne Suchwort gekappt.
+	let sortierung = $state.raw({ spalte: '', absteigend: false });
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let timer;
 	// Nur die jüngste Anfrage schreibt die Liste — sonst entschiede die Antwortreihenfolge.
@@ -66,9 +69,10 @@
 		if (!still) laedt = true;
 		try {
 			const q = normalisiereScan(suche);
-			const res = await apiFetch(
-				`/api/schueler?status=ehemalige${q ? `&q=${encodeURIComponent(q)}` : ''}`
-			);
+			const text = q ? `&q=${encodeURIComponent(q)}` : '';
+			const { spalte, absteigend } = sortierung;
+			const so = spalte ? `&sortierung=${spalte}&richtung=${absteigend ? 'ab' : 'auf'}` : '';
+			const res = await apiFetch(`/api/schueler?status=ehemalige${text}${so}`);
 			// Nur die jüngste Anfrage schreibt, aber sie schreibt in jedem Fall: Sonst blieben
 			// nach einem gescheiterten Lauf die Treffer der vorigen Suche unter dem neuen
 			// Suchtext stehen.
@@ -94,6 +98,12 @@
 		} finally {
 			if (nr === ladeNr) laedt = false;
 		}
+	}
+
+	/** @param {string} spalte */
+	function sortiere(spalte) {
+		sortierung = naechsteSortierung(sortierung, spalte);
+		lade();
 	}
 
 	function sucheAngestossen() {
@@ -151,7 +161,13 @@
 	</div>
 {:else}
 	<div class="flex flex-col">
-		<EhemaligeTabelle {zeilen} {onSelect} auswahl={darfLoeschen ? gewaehlt : undefined} />
+		<EhemaligeTabelle
+			{zeilen}
+			{onSelect}
+			auswahl={darfLoeschen ? gewaehlt : undefined}
+			{sortierung}
+			onsortiere={sortiere}
+		/>
 		<!-- Letztes Kind der Spalte: Die Leiste klebt unten unter ihrer Liste (AuswahlLeiste). -->
 		{#if darfLoeschen && gewaehlt.markierte.length > 0}
 			<AuswahlLeiste

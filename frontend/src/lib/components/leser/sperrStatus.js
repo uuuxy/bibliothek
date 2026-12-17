@@ -9,7 +9,9 @@
 // am Konto eines Kollegen zeigt die Anzeige nicht an, weil die Theke sie nicht prüft.
 import { istKollegium } from './leserArt.js';
 
-/** @param {any} s Leser-Objekt mit art / ist_gesperrt / is_manually_blocked */
+/** Die Spalte „Sperr-Status“ der Ehemaligen ordnet der Server nach derselben Regel
+ *  (sqlLeserGesperrt in internal/repository/leser_sortierung.go, Fälle in testdata/leser_status.json).
+ *  @param {any} s Leser-Objekt mit art / ist_gesperrt / is_manually_blocked */
 export function ausleiheGesperrt(s) {
 	if (istKollegium(s)) return false;
 	return !!(s?.ist_gesperrt || s?.is_manually_blocked);

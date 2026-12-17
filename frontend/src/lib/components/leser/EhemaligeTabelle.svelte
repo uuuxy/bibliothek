@@ -7,6 +7,7 @@
      und Name halten ihren Klick, wie in AktiveLeserListe. -->
 <script>
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf from '../ui/TabelleSortierKopf.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { ausleiheGesperrt } from './sperrStatus.js';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
@@ -14,9 +15,11 @@
 	/** @type {{
 	 *   zeilen: any[],
 	 *   onSelect: (s: any) => void,
-	 *   auswahl?: ReturnType<typeof import('./leserAuswahl.svelte.js').erzeugeLeserAuswahl>
+	 *   auswahl?: ReturnType<typeof import('./leserAuswahl.svelte.js').erzeugeLeserAuswahl>,
+	 *   sortierung?: { spalte: string, absteigend: boolean },
+	 *   onsortiere?: (spalte: string) => void
 	 * }} */
-	let { zeilen, onSelect, auswahl = undefined } = $props();
+	let { zeilen, onSelect, auswahl = undefined, sortierung, onsortiere } = $props();
 
 	const markiert = $derived(auswahl ? auswahl.markierte.length : 0);
 	const alleGewaehlt = $derived(zeilen.length > 0 && markiert === zeilen.length);
@@ -37,11 +40,16 @@
 						/>
 					</th>
 				{/if}
-				<th>Abgang</th>
-				<th>Name</th>
+				<TabelleSortierKopf {sortierung} {onsortiere} spalte="abgang" text="Abgang" />
+				<TabelleSortierKopf {sortierung} {onsortiere} spalte="name" text="Name" />
 				<th>Ausweisnummer</th>
-				<th>Offene Ausleihen</th>
-				<th>Sperr-Status</th>
+				<TabelleSortierKopf
+					{sortierung}
+					{onsortiere}
+					spalte="ausgeliehen"
+					text="Offene Ausleihen"
+				/>
+				<TabelleSortierKopf {sortierung} {onsortiere} spalte="sperre" text="Sperr-Status" />
 			</tr>
 		</thead>
 		<tbody>

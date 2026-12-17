@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"slices"
 	"testing"
 )
 
@@ -76,5 +77,46 @@ func TestLadeEhemaligenListe_GegenstueckDerAktiven(t *testing.T) {
 	}
 	if pos["Weg"] > pos["Weglaenger"] {
 		t.Errorf("Reihenfolge: Abgang 2026 muss vor 2025 stehen, war %v", pos)
+	}
+}
+
+// Die Spalte „Abgang“ ordnet nach dem Jahr; im selben Jahr steht der Name vorn, der im Alphabet
+// vorn steht, auch nach dem Umdrehen.
+func TestLadeEhemaligenListe_NachAbgang(t *testing.T) {
+	pool := pgTestPool(t)
+	ctx := context.Background()
+	repo := &LeserAbfragen{db: pool}
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr, ist_abgaenger) VALUES
+		('ABGANG-1', 'Abgangtest', 'Berg',  'ABG', 2026, true),
+		('ABGANG-2', 'Abgangtest', 'Adler', 'ABG', 2026, true),
+		('ABGANG-3', 'Abgangtest', 'Zorn',  'ABG', 2024, true)`); err != nil {
+		t.Fatalf("Seed: %v", err)
+	}
+	t.Cleanup(func() {
+		if _, err := pool.Exec(ctx, `DELETE FROM schueler WHERE vorname = 'Abgangtest'`); err != nil {
+			t.Logf("Aufräumen: %v", err)
+		}
+	})
+
+	for _, f := range []struct {
+		absteigend bool
+		soll       []string
+	}{
+		{false, []string{"Zorn", "Adler", "Berg"}},
+		{true, []string{"Adler", "Berg", "Zorn"}},
+	} {
+		sortierung := LeserSortierung{Spalte: SortiereAbgang, Absteigend: f.absteigend}
+		zeilen, err := repo.LadeEhemaligenListe(ctx, "Abgangtest", sortierung)
+		if err != nil {
+			t.Fatalf("LadeEhemaligenListe: %v", err)
+		}
+		var ist []string
+		for _, z := range zeilen {
+			ist = append(ist, z.Nachname)
+		}
+		if !slices.Equal(ist, f.soll) {
+			t.Errorf("nach Abgang, absteigend=%v: %v, erwartet %v", f.absteigend, ist, f.soll)
+		}
 	}
 }

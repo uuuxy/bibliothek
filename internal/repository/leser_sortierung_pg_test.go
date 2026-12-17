@@ -120,6 +120,8 @@ func TestLeserSortierungIstErlaubt(t *testing.T) {
 		{SortiereKlasse, true},
 		{SortiereAusgeliehen, true},
 		{SortiereStatus, true},
+		{SortiereAbgang, true},
+		{SortiereSperre, true},
 		{"nachname", false},
 		{"s.nachname; DROP TABLE leser", false},
 		{"ausgeliehen_anzahl", false},
@@ -130,7 +132,7 @@ func TestLeserSortierungIstErlaubt(t *testing.T) {
 	}
 }
 
-// Der Status der Leserdatei am echten Postgres. Die Fälle stehen in testdata/leser_status.json,
+// Status und Sperr-Status am echten Postgres. Die Fälle stehen in testdata/leser_status.json,
 // und dieselbe Datei prüft die Anzeige (sperrStatus.test.js): So ordnet der Server nach der
 // Regel, nach der die Liste den Status zeigt. Das Kollegium bleibt auch hier vorn.
 func TestLeserSortierung_NachStatus(t *testing.T) {
@@ -149,6 +151,7 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 		VonHand      bool   `json:"is_manually_blocked"`
 		Ueberfaellig bool   `json:"ueberfaellig"`
 		Status       string `json:"status"`
+		Sperre       bool   `json:"sperre"`
 	}
 	if err := json.Unmarshal(roh, &faelle); err != nil {
 		t.Fatalf("Fälle lesen: %v", err)
@@ -158,14 +161,18 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 	type zeile struct {
 		nachname string
 		gruppe   int // 0 Kollegium, 1 Schüler
-		rang     int
+		rang     int // nach Status
+		sperre   int // nach Sperre: 0 gesperrt, 1 frei
 	}
 	exemplare := legeSignaturMitExemplarenAn(t, pool, "STAT-SIG", len(faelle))
 	var faelleSoll []zeile
 	for i, f := range faelle {
 		nachname := fmt.Sprintf("Status%02d", i)
 		barcode := fmt.Sprintf("STAT-%02d", i)
-		z := zeile{nachname: nachname, gruppe: 1}
+		z := zeile{nachname: nachname, gruppe: 1, sperre: 1}
+		if f.Sperre {
+			z.sperre = 0
+		}
 		var id string
 		if f.Art == "schueler" {
 			id = legeSuchSchuelerAn(t, pool, barcode, "Fall", nachname)
@@ -193,28 +200,33 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 	}
 
 	repo := NewLeserAbfragen(pool)
-	for _, absteigend := range []bool{false, true} {
-		soll := slices.Clone(faelleSoll)
-		slices.SortStableFunc(soll, func(a, b zeile) int {
-			ra, rb := a.rang, b.rang
-			if absteigend {
-				ra, rb = rb, ra
+	for _, spalte := range []LeserSortierspalte{SortiereStatus, SortiereSperre} {
+		for _, absteigend := range []bool{false, true} {
+			soll := slices.Clone(faelleSoll)
+			slices.SortStableFunc(soll, func(a, b zeile) int {
+				ra, rb := a.rang, b.rang
+				if spalte == SortiereSperre {
+					ra, rb = a.sperre, b.sperre
+				}
+				if absteigend {
+					ra, rb = rb, ra
+				}
+				return cmp.Or(cmp.Compare(a.gruppe, b.gruppe), cmp.Compare(ra, rb), cmp.Compare(a.nachname, b.nachname))
+			})
+			zeilen, err := repo.LadeLeserListe(ctx, nil, "STAT", LeserSortierung{Spalte: spalte, Absteigend: absteigend})
+			if err != nil {
+				t.Fatalf("LadeLeserListe: %v", err)
 			}
-			return cmp.Or(cmp.Compare(a.gruppe, b.gruppe), cmp.Compare(ra, rb), cmp.Compare(a.nachname, b.nachname))
-		})
-		zeilen, err := repo.LadeLeserListe(ctx, nil, "STAT", LeserSortierung{Spalte: SortiereStatus, Absteigend: absteigend})
-		if err != nil {
-			t.Fatalf("LadeLeserListe: %v", err)
-		}
-		var ist, sollNamen []string
-		for _, z := range zeilen {
-			ist = append(ist, z.Nachname)
-		}
-		for _, z := range soll {
-			sollNamen = append(sollNamen, z.nachname)
-		}
-		if !slices.Equal(ist, sollNamen) {
-			t.Errorf("nach Status, absteigend=%v: %v, erwartet %v", absteigend, ist, sollNamen)
+			var ist, sollNamen []string
+			for _, z := range zeilen {
+				ist = append(ist, z.Nachname)
+			}
+			for _, z := range soll {
+				sollNamen = append(sollNamen, z.nachname)
+			}
+			if !slices.Equal(ist, sollNamen) {
+				t.Errorf("nach %s, absteigend=%v: %v, erwartet %v", spalte, absteigend, ist, sollNamen)
+			}
 		}
 	}
 }

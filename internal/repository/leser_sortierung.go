@@ -22,12 +22,16 @@ const (
 	SortiereAusgeliehen LeserSortierspalte = "ausgeliehen"
 	// SortiereStatus sortiert nach dem Status der Leserdatei: überfällig, gesperrt, alles ok.
 	SortiereStatus LeserSortierspalte = "status"
+	// SortiereAbgang sortiert die Ehemaligen nach dem Jahr ihres Abgangs.
+	SortiereAbgang LeserSortierspalte = "abgang"
+	// SortiereSperre sortiert nach der Spalte „Sperr-Status“ der Ehemaligen: gesperrt zuerst.
+	SortiereSperre LeserSortierspalte = "sperre"
 )
 
 // LeserSortierspalten sind die erlaubten Werte, für die Prüfung an der API-Tür.
 // Eine Liste und keine 15 if-Zweige: Sie steht auch in der Fehlermeldung.
 var LeserSortierspalten = []LeserSortierspalte{
-	SortiereName, SortiereKlasse, SortiereAusgeliehen, SortiereStatus,
+	SortiereName, SortiereKlasse, SortiereAusgeliehen, SortiereStatus, SortiereAbgang, SortiereSperre,
 }
 
 // LeserSortierung ist Spalte und Richtung zusammen — ein Wert, weil die Richtung
@@ -80,6 +84,10 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 		return gruppe + "ausgeliehen_anzahl" + richtung + ", " + sqlNamenfolge
 	case SortiereStatus:
 		return gruppe + sqlStatusRang + richtung + ", " + sqlNamenfolge
+	case SortiereAbgang:
+		return gruppe + "s.abgaenger_jahr" + richtung + ", " + sqlNamenfolge
+	case SortiereSperre:
+		return gruppe + sqlSperrRang + richtung + ", " + sqlNamenfolge
 	}
 
 	// Vorgabe. Bei einer Suche zuerst die besten Treffer, aber nur, solange der Benutzer nicht
@@ -103,9 +111,15 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 // zwei Lesern gleichen Namens eine feste Reihenfolge.
 const sqlNamenfolge = "s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id"
 
+// sqlLeserGesperrt ist der Hinweis „Sperre aktiv“ (ausleiheGesperrt in
+// frontend/src/lib/components/leser/sperrStatus.js): Ein Kollege gilt nie als gesperrt.
+const sqlLeserGesperrt = `s.art = 'schueler' AND (s.ist_gesperrt OR COALESCE(s.is_manually_blocked, false))`
+
 // sqlStatusRang ordnet nach dem Status, den die Leserdatei zeigt (leserStatus in
-// frontend/src/lib/components/leser/sperrStatus.js): überfällig vor gesperrt vor alles ok, ein
-// Kollege gilt nie als gesperrt. testdata/leser_status.json hält beide Seiten gleich.
+// frontend/src/lib/components/leser/sperrStatus.js): überfällig vor gesperrt vor alles ok.
+// testdata/leser_status.json hält beide Seiten gleich, wie für sqlSperrRang.
 const sqlStatusRang = `CASE WHEN COALESCE(l.ueberfaellig_anzahl, 0) > 0 THEN 0
-	WHEN s.art = 'schueler' AND (s.ist_gesperrt OR COALESCE(s.is_manually_blocked, false)) THEN 1
-	ELSE 2 END`
+	WHEN ` + sqlLeserGesperrt + ` THEN 1 ELSE 2 END`
+
+// sqlSperrRang ordnet nach der Spalte „Sperr-Status“ der Ehemaligen: gesperrt vor frei.
+const sqlSperrRang = `CASE WHEN ` + sqlLeserGesperrt + ` THEN 0 ELSE 1 END`

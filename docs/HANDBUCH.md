@@ -420,6 +420,12 @@ Solange niemand _Dunkles Design_ schaltet, folgt das Programm dem Rechner (so, w
 eingestellt ist). Ausdrucke, die Etiketten-Vorschau und die Ausweiskarte im Designer bleiben hell,
 weil sie Papier zeigen.
 
+**Tabellen ordnen:** Ein Klick auf einen Spaltenkopf ordnet die Tabelle nach dieser Spalte, ein
+zweiter dreht die Reihenfolge um; der Pfeil am Kopf zeigt, wonach sie steht. Ohne Pfeil gilt die
+Reihenfolge der Seite, etwa die dringendsten zuerst. Ausweisnummer und Barcode ordnen nicht, sie
+findet die Suche. Wo die Reihenfolge selbst die Sache ist (Zugangs- und Abgangsbuch, Vormerkungen,
+LMF-Plan, Protokolle), ordnet kein Kopf.
+
 ---
 
 ## Bedienung ohne Maus

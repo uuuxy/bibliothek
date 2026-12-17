@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
-import TabelleSortierKopf, { ordne } from './TabelleSortierKopf.svelte';
+import TabelleSortierKopf, { nachNamen, ordne } from './TabelleSortierKopf.svelte';
 
 /**
  * Der sortierbare Spaltenkopf (Protokoll des Medienzentrums, Punkt 5).
@@ -99,5 +99,22 @@ describe('ordne', () => {
 		const ab = ordne(liste, { spalte: 'zahl', absteigend: true }, spalten, nachName);
 		expect(namen(ab)).toEqual(['Adler', 'Berg', 'Cramer']);
 		expect(namen(liste)).toEqual(['Berg', 'Adler', 'Cramer']);
+	});
+});
+
+// Wie die Leserdatei am Server: deutsch, also „Öztürk“ vor „Zimmermann“, und bei gleichem Nachnamen
+// der Vorname.
+describe('nachNamen', () => {
+	it('ordnet nach dem Nachnamen, dann dem Vornamen', () => {
+		const leser = [
+			{ vorname: 'Zoe', nachname: 'Öztürk' },
+			{ vorname: 'Ali', nachname: 'Zimmermann' },
+			{ vorname: 'Ada', nachname: 'Öztürk' }
+		];
+		expect([...leser].sort(nachNamen).map((l) => `${l.vorname} ${l.nachname}`)).toEqual([
+			'Ada Öztürk',
+			'Zoe Öztürk',
+			'Ali Zimmermann'
+		]);
 	});
 });
