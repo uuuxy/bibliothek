@@ -2,8 +2,8 @@ package repository
 
 // Sortierung ist Spalte und Richtung, nach denen der Benutzer eine gekappte Liste ordnet. Die
 // Spalte ist ein Name aus der Liste der Tür (sortierSpalte.name), nie ein Stück SQL: Der Wert
-// landet in einem ORDER BY. Die Leserdatei hat ihre eigene Form (LeserSortierung), weil sie
-// zusätzlich nach Gruppe und Suchrang ordnet.
+// landet in einem ORDER BY. Die Leserdatei hat ihre eigene Form (LeserSortierung), weil ihre
+// Vorgabe das Kollegium voranstellt und nach Suchrang ordnet.
 type Sortierung struct {
 	Spalte     string
 	Absteigend bool

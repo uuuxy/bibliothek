@@ -169,7 +169,7 @@ func (a *LeserAbfragen) ladeListe(ctx context.Context, klassen []string, suche s
 
 	// Die Reihenfolge — Vorgabe, Suchrang oder die vom Benutzer gewählte Spalte. Die
 	// Regeln stehen in leser_sortierung.go, samt der Begründung, warum das Kollegium
-	// auch beim Sortieren oben bleibt.
+	// nur ohne gewählte Spalte oben steht.
 	suchRang := ""
 	if praefix != "" {
 		suchRang = leserSuchRang
