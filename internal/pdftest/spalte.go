@@ -2,8 +2,11 @@ package pdftest
 
 import (
 	"strings"
+	"sync"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/phpdave11/gofpdf"
 
 	"bibliothek/internal/pkg/pdfzeichen"
 )
@@ -23,12 +26,28 @@ func InSpalteFett(t *testing.T, gedruckt, quelle string, groesse, platz float64)
 	inSpalte(t, gedruckt, quelle, "B", groesse, platz)
 }
 
+// messDokument misst für alle Tests eines Pakets: Ein neues Dokument lädt jede Schrift und
+// kostet unter -race rund 60 ms, die Messung darin fast nichts.
+var messDokument struct {
+	sync.Mutex
+	pdf *gofpdf.Fpdf
+}
+
 // Breite misst einen Text in Millimetern, so wie gofpdf ihn in der Schrift (etwa
 // pdfzeichen.SchriftFest), dem Schnitt („B" für fett, sonst leer) und der Größe druckt.
 func Breite(text, schrift, schnitt string, groesse float64) float64 {
-	messen := pdfzeichen.NewDokument()
-	messen.SetFont(schrift, schnitt, groesse)
-	return messen.GetStringWidth(pdfzeichen.Ersetze(text))
+	messDokument.Lock()
+	defer messDokument.Unlock()
+	if messDokument.pdf == nil {
+		messDokument.pdf = pdfzeichen.NewDokument()
+	}
+	messDokument.pdf.SetFont(schrift, schnitt, groesse)
+	breite := messDokument.pdf.GetStringWidth(pdfzeichen.Ersetze(text))
+	if messDokument.pdf.Err() {
+		// Ein Fehler bliebe im Dokument stehen und träfe jede spätere Messung.
+		messDokument.pdf = nil
+	}
+	return breite
 }
 
 func inSpalte(t *testing.T, gedruckt, quelle, schnitt string, groesse, platz float64) {

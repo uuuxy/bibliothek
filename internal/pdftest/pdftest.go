@@ -97,7 +97,14 @@ func lies(t *testing.T, roh []byte) ([]byte, []string) {
 	return inhalt.Bytes(), texteAus(inhalt.Bytes())
 }
 
-// stroemeAus entpackt die Inhaltsströme einzeln, gepackte wie ungepackte.
+// schriftStrom findet die Ströme, die eine Schrift beschreiben: Glyphenzuordnung, Schriftdatei
+// und Unicode-Tabelle, auf die das Objekt der Schrift verweist. Gedrucktes steht darin nicht.
+// Jede eingebettete Schrift bringt eine Glyphenzuordnung von 128 KB mit; liefen die Ausdrücke für
+// Text darüber, brauchte ein Test mit vielen Blättern unter -race Minuten.
+var schriftStrom = regexp.MustCompile(`/(?:CIDToGIDMap|FontFile2|ToUnicode) (\d+) 0 R`)
+
+// stroemeAus entpackt die Inhaltsströme einzeln, gepackte wie ungepackte. Ströme einer Schrift
+// und Bilder liest sie nicht.
 func stroemeAus(t *testing.T, roh []byte) [][]byte {
 	t.Helper()
 
@@ -106,6 +113,10 @@ func stroemeAus(t *testing.T, roh []byte) [][]byte {
 	if bytes.Contains(roh, []byte("/Subtype /Type1")) {
 		t.Fatalf("das PDF setzt eine Standardschrift ohne eingebettete Datei (Type1): ş, ł oder ğ " +
 			"fehlten auf dem Blatt; das Dokument entsteht nicht über pdfzeichen.NewDokument")
+	}
+	schriftDaten := map[string]bool{}
+	for _, verweis := range schriftStrom.FindAllSubmatch(roh, -1) {
+		schriftDaten[string(verweis[1])] = true
 	}
 
 	var stroeme [][]byte
@@ -120,23 +131,8 @@ func stroemeAus(t *testing.T, roh []byte) [][]byte {
 		if j < 0 {
 			break
 		}
-		// Nicht jeder Strom ist ein gepackter Inhaltsstrom (Schriften, Bilder); was zlib nicht
-		// öffnet, gilt als ungepackt. Was zlib öffnet, muss ganz lesbar sein; sonst prüfte der
-		// Test nur den Teil, den er entpacken konnte.
-		entpacker, err := zlib.NewReader(bytes.NewReader(rumpf[:j]))
-		if err == nil {
-			entpackt, leseFehler := io.ReadAll(entpacker)
-			if leseFehler != nil {
-				t.Fatalf("Inhaltsstrom nicht vollständig lesbar: %v", leseFehler)
-			}
-			stroeme = append(stroeme, entpackt)
-			if schliessFehler := entpacker.Close(); schliessFehler != nil {
-				t.Fatalf("Inhaltsstrom nicht sauber abgeschlossen: %v", schliessFehler)
-			}
-		} else {
-			// Ungepackt, oder Schrift oder Bild: roh mitnehmen. Ob etwas Gedrucktes darin
-			// steht, entscheidet tjText; Binärdaten trifft der Ausdruck nicht.
-			stroeme = append(stroeme, rumpf[:j])
+		if nummer, kopf := objektKopf(rest[:i]); !schriftDaten[nummer] && !bytes.Contains(kopf, []byte("/Subtype /Image")) {
+			stroeme = append(stroeme, entpacke(t, rumpf[:j]))
 		}
 		// Weiter hinter dem "endstream" und nicht davor: Sonst fände der nächste Durchlauf
 		// das "stream" in "endstream", läse ab dort Unsinn und überspränge den nächsten
@@ -144,6 +140,39 @@ func stroemeAus(t *testing.T, roh []byte) [][]byte {
 		rest = rumpf[j+len("endstream"):]
 	}
 	return stroeme
+}
+
+// objektKopf liefert Nummer und Kopf des Objekts, dessen Strom auf text folgt: die Nummer vor dem
+// letzten „0 obj“ in text und alles dahinter, das Verzeichnis des Stroms eingeschlossen.
+func objektKopf(text []byte) (string, []byte) {
+	k := bytes.LastIndex(text, []byte(" 0 obj"))
+	if k < 0 {
+		return "", nil
+	}
+	anfang := k
+	for anfang > 0 && text[anfang-1] >= '0' && text[anfang-1] <= '9' {
+		anfang--
+	}
+	return string(text[anfang:k]), text[k:]
+}
+
+// entpacke liest einen Strom. Nicht jeder Strom ist gepackt; was zlib nicht öffnet, gilt als
+// ungepackt. Was zlib öffnet, muss ganz lesbar sein; sonst prüfte der Test nur den Teil, den er
+// entpacken konnte.
+func entpacke(t *testing.T, strom []byte) []byte {
+	t.Helper()
+	entpacker, err := zlib.NewReader(bytes.NewReader(strom))
+	if err != nil {
+		return strom
+	}
+	entpackt, leseFehler := io.ReadAll(entpacker)
+	if leseFehler != nil {
+		t.Fatalf("Inhaltsstrom nicht vollständig lesbar: %v", leseFehler)
+	}
+	if schliessFehler := entpacker.Close(); schliessFehler != nil {
+		t.Fatalf("Inhaltsstrom nicht sauber abgeschlossen: %v", schliessFehler)
+	}
+	return entpackt
 }
 
 // Inhalt liefert den entpackten Inhaltsstrom roh: für Prüfungen, die nicht am Text hängen,
