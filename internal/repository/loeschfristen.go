@@ -11,8 +11,8 @@ package repository
 // zu Recht noch da; der Wächter dürfte sie nicht anmahnen. Die Kulanz verlängert deshalb die
 // Frist des Wächters um einen Tag: Er zählt nur, was der Job schon mindestens einmal in der
 // Hand hatte. Job = KulanzJob (0), Wächter = KulanzWaechter (1). Dieselbe Abfrage, ein anderer
-// Parameter. Hält eine Sperre die Zeile über ihre Frist hinaus fest, zählt die Kulanz ab dem Ende
-// der Sperre (sqlEndeInDerKulanz).
+// Parameter. Hält eine offene Ausleihe oder Forderung eine Zeile der Lesehistorie über ihre Frist
+// hinaus fest, zählt die Kulanz ab ihrem Ende (sqlEndeInDerKulanz).
 
 import (
 	"time"
@@ -101,7 +101,8 @@ func PraedikatAnonymisierung(abgaengerKarenzTage, kulanz int) Loeschbedingung {
 // der Frist ist nichts mehr wiederherzustellen, und eine anonymisierte Schülerzeile hätte im
 // Papierkorb keinen Zweck mehr. Gelöscht wird über denselben Weg wie „Endgültig löschen" von
 // Hand (LoescheLeserEndgueltig); offene Ausleihen und unbezahlte Forderungen halten den Leser,
-// wie dort.
+// wie dort. Anders als in der Lesehistorie braucht der Wächter hier keine Kulanz ab ihrem Ende: In
+// den Papierkorb kommt nur, wer keine offenen Vorgänge hat (pruefeKeineOffenenVorgaenge).
 //
 // Gefragt wird die Tabelle leser, nicht die Sicht schueler: Die zeigt keinen Kollegen.
 func praedikatPapierkorbLoeschung(kulanz int) Loeschbedingung {
