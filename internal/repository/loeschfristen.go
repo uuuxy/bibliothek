@@ -11,7 +11,8 @@ package repository
 // zu Recht noch da; der Wächter dürfte sie nicht anmahnen. Die Kulanz verlängert deshalb die
 // Frist des Wächters um einen Tag: Er zählt nur, was der Job schon mindestens einmal in der
 // Hand hatte. Job = KulanzJob (0), Wächter = KulanzWaechter (1). Dieselbe Abfrage, ein anderer
-// Parameter.
+// Parameter. Hält eine Sperre die Zeile über ihre Frist hinaus fest, zählt die Kulanz ab dem Ende
+// der Sperre (sqlEndeInDerKulanz).
 
 import (
 	"time"
@@ -177,6 +178,18 @@ func istLandExemplar(spalte string) string {
 		WHERE e.id = ` + spalte + ` AND ` + ExemplarTopfSQL + ` = '` + mitteltopf.Land + `')`
 }
 
+// sqlEndeInDerKulanz fragt, ob eine Sperre (Rückgabe, Abschluss einer Forderung) erst innerhalb
+// der Kulanz endete. Die Zeile ist dann fällig, auch wenn ihre eigene Uhr längst abgelaufen ist,
+// und der Nachtlauf hatte sie noch nicht in der Hand; der Job (Kulanz 0) löscht wie ohne diesen
+// Ausdruck.
+func sqlEndeInDerKulanz(ende, kulanz string) string {
+	return ende + " > NOW() - make_interval(days => " + kulanz + "::int)"
+}
+
+// sqlAbschlussDerForderung ist der Zeitpunkt, zu dem eine Forderung (Alias `sf`) bezahlt oder
+// storniert wurde, gerechnet wie der Stempel des letzten Vorgangs (leser_stempel_schaden).
+const sqlAbschlussDerForderung = "GREATEST(sf.aktualisiert_am, sf.storniert_am)"
+
 // klasse wählt die Frist-Klasse: true = Bücher des Landes, false = alles andere
 // (Schülerbücherei, Medien und Geräte — Geräte haben kein Exemplar und fallen damit
 // automatisch in die kurze Frist).
@@ -203,8 +216,8 @@ func praedikatLesehistorieAusleihen(land bool, tage, kulanz int) Loeschbedingung
 		  AND NOT EXISTS (
 		        SELECT 1 FROM schadensfaelle sf
 		        WHERE sf.ausleihe_id = a.id
-		          AND sf.ist_bezahlt = false
-		          AND sf.storniert_am IS NULL)
+		          AND ((sf.ist_bezahlt = false AND sf.storniert_am IS NULL)
+		               OR ` + sqlEndeInDerKulanz(sqlAbschlussDerForderung, "$2") + `))
 		  AND ` + klasse("a.exemplar_id", land)}
 }
 
@@ -212,7 +225,8 @@ func praedikatLesehistorieAusleihen(land bool, tage, kulanz int) Loeschbedingung
 // Protokoll (audit_log, Alias `al`) die Schüler-Zuordnung genommen wird. datensatz_id
 // ist dort das Exemplar oder das Gerät (so schreibt protokolliereLeihvorgang), die Klasse kommt
 // über das Eigentum des Exemplars. Ein Eintrag bleibt, solange dieser Schüler dieses Exemplar
-// oder Gerät noch offen hat oder ein offener Schadensfall daran hängt.
+// oder Gerät noch offen hat oder ein offener Schadensfall daran hängt. Der Eintrag der Ausleihe
+// ist bei der Rückgabe meist älter als die Frist; der Wächter wartet deshalb ab der Rückgabe.
 func praedikatLesehistorieProtokoll(land bool, tage, kulanz int) Loeschbedingung {
 	return Loeschbedingung{Args: []any{tage, kulanz}, Where: `al.tabelle = 'ausleihen'
 		  AND al.details ? 'schueler_id'
@@ -222,13 +236,13 @@ func praedikatLesehistorieProtokoll(land bool, tage, kulanz int) Loeschbedingung
 		        SELECT 1 FROM ausleihen a
 		        WHERE (a.exemplar_id = al.datensatz_id OR a.geraet_id = al.datensatz_id)
 		          AND a.schueler_id::text = al.details->>'schueler_id'
-		          AND a.rueckgabe_am IS NULL)
+		          AND (a.rueckgabe_am IS NULL OR ` + sqlEndeInDerKulanz("a.rueckgabe_am", "$2") + `))
 		  AND NOT EXISTS (
 		        SELECT 1 FROM schadensfaelle sf
 		        WHERE (sf.exemplar_id = al.datensatz_id OR sf.geraet_id = al.datensatz_id)
 		          AND sf.schueler_id::text = al.details->>'schueler_id'
-		          AND sf.ist_bezahlt = false
-		          AND sf.storniert_am IS NULL)
+		          AND ((sf.ist_bezahlt = false AND sf.storniert_am IS NULL)
+		               OR ` + sqlEndeInDerKulanz(sqlAbschlussDerForderung, "$2") + `))
 		  AND ` + klasse("al.datensatz_id", land)}
 }
 
