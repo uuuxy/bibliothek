@@ -286,6 +286,13 @@
 				"b": 95.87,
 				"h": 10.66,
 				"ecke": "rechts"
+			},
+			"Nach Klasse sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren": {
+				"x": 3.5,
+				"y": 44.6,
+				"b": 81.31,
+				"h": 5.76,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -304,11 +311,11 @@
 				"ecke": "unten"
 			},
 			"Rückgabedatum ändern": {
-				"x": 82.5,
-				"y": 50.41,
-				"b": 2.87,
-				"h": 6.57,
-				"ecke": "unten"
+				"x": 75.6,
+				"y": 39.99,
+				"b": 7.61,
+				"h": 4.11,
+				"ecke": "rechts"
 			},
 			"Verlust oder Schaden melden": {
 				"x": 91.47,
@@ -323,6 +330,13 @@
 				"b": 2.87,
 				"h": 6.57,
 				"ecke": "unten"
+			},
+			"Nach Titel sortieren, Nach Rückgabe sortieren": {
+				"x": 34.38,
+				"y": 39.99,
+				"b": 48.82,
+				"h": 4.11,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -588,6 +602,13 @@
 				"y": 60.99,
 				"b": 95.87,
 				"h": 11.95,
+				"ecke": "rechts"
+			},
+			"Nach Datum sortieren, Nach Lieferant sortieren, Nach Mittel sortieren, Nach Stand sortieren, Nach Exemplare sortieren, Nach Betrag sortieren": {
+				"x": 3.5,
+				"y": 54.49,
+				"b": 88.33,
+				"h": 4.23,
 				"ecke": "rechts"
 			}
 		}
@@ -1064,6 +1085,13 @@
 				"b": 3.59,
 				"h": 13.73,
 				"ecke": "unten"
+			},
+			"Nach Abgang sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren": {
+				"x": 7.99,
+				"y": 67.2,
+				"b": 81.52,
+				"h": 6.87,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -1101,6 +1129,13 @@
 				"b": 4.52,
 				"h": 7.81,
 				"ecke": "unten"
+			},
+			"Nach Klasse sortieren": {
+				"x": 2.82,
+				"y": 48.78,
+				"b": 9.11,
+				"h": 4.88,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -1166,6 +1201,13 @@
 				"b": 4.52,
 				"h": 2.72,
 				"ecke": "unten"
+			},
+			"Nach Lieferant sortieren": {
+				"x": 2.82,
+				"y": 88.03,
+				"b": 11.09,
+				"h": 1.7,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -1488,6 +1530,13 @@
 				"b": 2.87,
 				"h": 11.72,
 				"ecke": "unten"
+			},
+			"Nach Fach sortieren": {
+				"x": 3.5,
+				"y": 47.89,
+				"b": 4.71,
+				"h": 7.33,
+				"ecke": "unten"
 			}
 		}
 	},
@@ -1499,7 +1548,7 @@
 		},
 		"stellen": {
 			"Als gefunden markieren": {
-				"x": 90.06,
+				"x": 89.07,
 				"y": 67.41,
 				"b": 3.59,
 				"h": 19.17,
@@ -1524,6 +1573,13 @@
 				"y": 11.98,
 				"b": 10.5,
 				"h": 15.34,
+				"ecke": "rechts"
+			},
+			"Nach Signatur sortieren, Nach Titel sortieren, Nach Gefunden sortieren": {
+				"x": 5.39,
+				"y": 48.29,
+				"b": 89.23,
+				"h": 9.59,
 				"ecke": "rechts"
 			}
 		}
@@ -1554,6 +1610,13 @@
 				"y": 89.58,
 				"b": 19.31,
 				"h": 5.86,
+				"ecke": "rechts"
+			},
+			"Nach Titel sortieren, Nach Zugang sortieren": {
+				"x": 7.99,
+				"y": 41.65,
+				"b": 88.51,
+				"h": 3.26,
 				"ecke": "rechts"
 			}
 		}
@@ -1940,6 +2003,13 @@
 				"h": 4.11,
 				"ecke": "rechts"
 			},
+			"Nach Status sortieren": {
+				"x": 86.18,
+				"y": 42.45,
+				"b": 5.65,
+				"h": 4.11,
+				"ecke": "rechts"
+			},
 			"Name": {
 				"x": 13.73,
 				"y": 62.53,
@@ -2011,6 +2081,13 @@
 				"b": 13.05,
 				"h": 8.53,
 				"ecke": "rechts"
+			},
+			"Nach Schüler sortieren, Nach Klasse sortieren, Nach Ausleihen sortieren, Nach Status sortieren": {
+				"x": 7.99,
+				"y": 48.99,
+				"b": 58.11,
+				"h": 4.74,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -2064,6 +2141,13 @@
 				"b": 2.87,
 				"h": 13.73,
 				"ecke": "unten"
+			},
+			"Nach Name sortieren, Nach Klasse sortieren, Nach Gelöscht am sortieren": {
+				"x": 3.5,
+				"y": 30.36,
+				"b": 73.41,
+				"h": 8.58,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -2357,24 +2441,31 @@
 		},
 		"stellen": {
 			"Bescheid erstellen": {
-				"x": 84.78,
+				"x": 86.22,
 				"y": 66.89,
 				"b": 13.23,
 				"h": 9.65,
 				"ecke": "rechts"
 			},
 			"Nachdruck": {
-				"x": 76.54,
+				"x": 77.98,
 				"y": 82.57,
 				"b": 11.45,
 				"h": 9.65,
 				"ecke": "rechts"
 			},
 			"Übergeben": {
-				"x": 89.01,
+				"x": 90.45,
 				"y": 83.91,
 				"b": 9.01,
 				"h": 9.65,
+				"ecke": "rechts"
+			},
+			"Nach Referenz-Nr. sortieren, Nach Schüler sortieren, Nach Betrag sortieren, Nach Frist sortieren, Nach Stand sortieren": {
+				"x": 3.42,
+				"y": 55.43,
+				"b": 59.34,
+				"h": 5.36,
 				"ecke": "rechts"
 			}
 		}
@@ -2401,11 +2492,18 @@
 				"ecke": "unten"
 			},
 			"Filter im Portal": {
-				"x": 52.46,
+				"x": 51.4,
 				"y": 50.97,
 				"b": 4.67,
 				"h": 4.78,
 				"ecke": "unten"
+			},
+			"Nach Schlagwort sortieren, Nach Titel sortieren, Nach Filter im Portal sortieren": {
+				"x": 7.99,
+				"y": 37.43,
+				"b": 53.83,
+				"h": 2.99,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -2667,6 +2765,13 @@
 				"y": 26.73,
 				"b": 21.62,
 				"h": 4.62,
+				"ecke": "rechts"
+			},
+			"Nach Zugang sortieren": {
+				"x": 3.5,
+				"y": 42.02,
+				"b": 6.28,
+				"h": 2.89,
 				"ecke": "rechts"
 			}
 		}
