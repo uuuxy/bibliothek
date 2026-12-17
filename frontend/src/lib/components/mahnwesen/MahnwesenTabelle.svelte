@@ -2,6 +2,8 @@
 	import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
+	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import NameZurAkte from './NameZurAkte.svelte';
@@ -16,6 +18,23 @@
 	// In appState, weil die Leserakte die Seite abbaut.
 	const SCHRITT = 50;
 	const grenze = $derived(appState.mahnlisteGezeigt);
+
+	// Sortiert wird die ganze Liste vor den ersten 50, der Server kappt sie nicht. Wie in der
+	// Leserdatei: Name nach dem Nachnamen, gleiche Werte nach dem Namen, Status nach Dringlichkeit.
+	/** @param {any} a @param {any} b */
+	const nachName = (a, b) =>
+		ORDNUNG.compare(a.nachname ?? '', b.nachname ?? '') || ORDNUNG.compare(a.name, b.name);
+	/** @type {Record<string, (a: any, b: any) => number>} */
+	const SPALTE = {
+		name: nachName,
+		klasse: (a, b) => ORDNUNG.compare(a.klasse, b.klasse),
+		ausleihen: (a, b) => a.medien.length - b.medien.length,
+		status: (a, b) => b.maxTage - a.maxTage
+	};
+	let sortierung = $state.raw({ spalte: '', absteigend: false });
+	const zeilen = $derived(ordne(mahnwesenStore.gefilterteSchueler, sortierung, SPALTE, nachName));
+	/** @param {string} spalte */
+	const onsortiere = (spalte) => (sortierung = naechsteSortierung(sortierung, spalte));
 
 	// Derived state for 'Select All' checkbox
 	let alleGewaehlt = $derived(
@@ -71,14 +90,14 @@
 								aria-label="Alle überfälligen Schüler auswählen"
 							/>
 						</th>
-						<th>Schüler</th>
-						<th>Klasse</th>
-						<th>Ausleihen</th>
-						<th>Status</th>
+						<TabelleSortierKopf {sortierung} {onsortiere} spalte="name" text="Schüler" />
+						<TabelleSortierKopf {sortierung} {onsortiere} spalte="klasse" text="Klasse" />
+						<TabelleSortierKopf {sortierung} {onsortiere} spalte="ausleihen" text="Ausleihen" />
+						<TabelleSortierKopf {sortierung} {onsortiere} spalte="status" text="Status" />
 					</tr>
 				</thead>
 				<tbody>
-					{#each mahnwesenStore.gefilterteSchueler.slice(0, grenze) as schueler (schueler.schueler_id)}
+					{#each zeilen.slice(0, grenze) as schueler (schueler.schueler_id)}
 						<tr aria-selected={mahnwesenStore.gewaehlteKennungen.has(schueler.schueler_id)}>
 							<td class="w-12 text-center">
 								<Kaestchen

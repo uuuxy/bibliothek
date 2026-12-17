@@ -164,6 +164,9 @@ _Ausleihe (Theke)_.
 
 ## Leserdatei
 
+- **Sortieren:** Ein Klick auf Name, Klasse, Geliehene Bücher oder Status ordnet die Liste, ein
+  zweiter Klick dreht um; das Kollegium bleibt oben. „Status“ zeigt zuerst Überfällige, dann
+  Gesperrte.
 - **Art:** Sie entscheidet keine Rechte; für jede Art außer Schüler gilt dasselbe wie fürs
   Kollegium. Ein Fachbereich ist ein Sammelkonto der Kollegen des Fachs. Das Kollegium entsteht auch
   von selbst, sobald sich jemand über „Mein Portal“ anmeldet; wer mit der Schul-E-Mail angelegt
@@ -205,6 +208,9 @@ _Ausleihe (Theke)_.
 
 - Die Liste zeigt zuerst die 50 am längsten Überfälligen, _Mehr laden_ die nächsten; das Häkchen über
   der Liste und _Liste drucken_ umfassen alle Treffer.
+- **Sortieren:** Ein Klick auf einen Spaltenkopf ordnet die ganze Liste, auch unter _Schadensersatz_;
+  ein zweiter Klick dreht um. „Schüler“ ordnet nach dem Nachnamen, „Status“ und „Stand“ zeigen zuerst,
+  was am dringendsten ist. Die Forderungen ohne Bescheid bleiben über den Bescheiden.
 - **Mahnbriefe** gehen ins Fensterkuvert, mit dem Text der Vorlage (_Einstellungen → Mail_). Wer 18
   oder älter ist, bekommt den Brief mit der Vorlage „Mahnbrief an volljährige Schüler“; ohne
   Geburtsdatum gilt ein Schüler als minderjährig. Fehlt die Anschrift, steht das im Adressfeld, und

@@ -24,9 +24,11 @@ export function liegtBeiDerSchule(b) {
  * Handlung verlangt (die Aufsicht ist zu informieren). Jeder Zustand nennt im Tipp den
  * nächsten Schritt; ein bloßes „offen" sagt nicht, was danach kommt.
  *
+ * `rang` ordnet die Spalte „Stand“ nach Dringlichkeit: Was eine Handlung verlangt, steht vorn.
+ *
  * @param {any} b Bescheid, wie ihn die API liefert
  * @param {(iso: string) => string} datum Formatierer für das Übergabedatum
- * @returns {{ton: 'warten'|'neutral'|'erfolg'|'fehler', text: string, icon?: any, tip?: string, detail?: string}}
+ * @returns {{ton: 'warten'|'neutral'|'erfolg'|'fehler', text: string, rang: number, icon?: any, tip?: string, detail?: string}}
  */
 export function bescheidStatus(b, datum) {
 	if (b.rueckgabe_nach_uebergabe) {
@@ -34,6 +36,7 @@ export function bescheidStatus(b, datum) {
 			ton: 'warten',
 			icon: 'warning',
 			text: 'Rückgabe nach Übergabe',
+			rang: 0,
 			tip: 'Das Buch kam zurück, nachdem der Fall abgegeben war, die Aufsicht ist zu informieren'
 		};
 	}
@@ -41,24 +44,27 @@ export function bescheidStatus(b, datum) {
 		return {
 			ton: 'neutral',
 			text: 'übergeben',
+			rang: 3,
 			detail: b.uebergeben_am ? datum(b.uebergeben_am) : undefined,
 			tip: 'Der Fall liegt bei der Aufsicht; die Schule veranlasst nichts mehr'
 		};
 	}
 	if (b.status === 'erledigt') {
-		return { ton: 'erfolg', icon: 'check_circle', text: 'erledigt' };
+		return { ton: 'erfolg', icon: 'check_circle', text: 'erledigt', rang: 4 };
 	}
 	if (b.frist_abgelaufen) {
 		return {
 			ton: 'fehler',
 			icon: 'warning',
 			text: 'Frist abgelaufen',
+			rang: 1,
 			tip: 'Original und Buchungsbeleg gehen jetzt an die Aufsicht'
 		};
 	}
 	return {
 		ton: 'warten',
 		text: 'Frist läuft',
+		rang: 2,
 		tip: 'Zahlung oder Rückgabe abwarten. Nach der Frist: an die Aufsicht übergeben.'
 	};
 }

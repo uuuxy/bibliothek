@@ -20,12 +20,14 @@ const (
 	// SortiereAusgeliehen sortiert nach der Zahl der geliehenen Bücher — die Spalte,
 	// nach der jemand sucht, der wissen will, wer viel draußen hat.
 	SortiereAusgeliehen LeserSortierspalte = "ausgeliehen"
+	// SortiereStatus sortiert nach dem Status der Leserdatei: überfällig, gesperrt, alles ok.
+	SortiereStatus LeserSortierspalte = "status"
 )
 
 // LeserSortierspalten sind die erlaubten Werte, für die Prüfung an der API-Tür.
 // Eine Liste und keine 15 if-Zweige: Sie steht auch in der Fehlermeldung.
 var LeserSortierspalten = []LeserSortierspalte{
-	SortiereName, SortiereKlasse, SortiereAusgeliehen,
+	SortiereName, SortiereKlasse, SortiereAusgeliehen, SortiereStatus,
 }
 
 // LeserSortierung ist Spalte und Richtung zusammen — ein Wert, weil die Richtung
@@ -76,6 +78,8 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 		return gruppe + "s.klasse COLLATE deutsch" + richtung + ", " + sqlNamenfolge
 	case SortiereAusgeliehen:
 		return gruppe + "ausgeliehen_anzahl" + richtung + ", " + sqlNamenfolge
+	case SortiereStatus:
+		return gruppe + sqlStatusRang + richtung + ", " + sqlNamenfolge
 	}
 
 	// Vorgabe. Bei einer Suche zuerst die besten Treffer, aber nur, solange der Benutzer nicht
@@ -98,3 +102,10 @@ func (s LeserSortierung) sqlSortierung(art listenArt, suchRang string) string {
 // In der Vorgabe der Datenbank stünde „Öztürk“ hinter „Zimmermann“. Die Kennung am Ende gibt
 // zwei Lesern gleichen Namens eine feste Reihenfolge.
 const sqlNamenfolge = "s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id"
+
+// sqlStatusRang ordnet nach dem Status, den die Leserdatei zeigt (leserStatus in
+// frontend/src/lib/components/leser/sperrStatus.js): überfällig vor gesperrt vor alles ok, ein
+// Kollege gilt nie als gesperrt. testdata/leser_status.json hält beide Seiten gleich.
+const sqlStatusRang = `CASE WHEN COALESCE(l.ueberfaellig_anzahl, 0) > 0 THEN 0
+	WHEN s.art = 'schueler' AND (s.ist_gesperrt OR COALESCE(s.is_manually_blocked, false)) THEN 1
+	ELSE 2 END`

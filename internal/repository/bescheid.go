@@ -15,9 +15,11 @@ import (
 
 // Bescheid ist ein geschriebener Brief.
 type Bescheid struct {
-	ID             string      `json:"id"`
-	SchuelerID     *string     `json:"schueler_id,omitempty"`
-	SchuelerName   string      `json:"schueler_name,omitempty"`
+	ID           string  `json:"id"`
+	SchuelerID   *string `json:"schueler_id,omitempty"`
+	SchuelerName string  `json:"schueler_name,omitempty"`
+	// Nachname ordnet die Spalte „Schüler“ wie die Leserdatei, nach dem Nachnamen.
+	Nachname       string      `json:"nachname,omitempty"`
 	Klasse         string      `json:"klasse,omitempty"`
 	Mittel         string      `json:"mittel"`
 	Referenznummer string      `json:"referenznummer"`
@@ -87,7 +89,7 @@ const bescheidFristAbgelaufen = `(b.status = 'offen' AND b.frist_bis < ` + sqlSc
 // bescheidSpalten ist die gemeinsame Auswahl der Lesewege, damit Liste, Akte und Einzelabruf
 // dieselben Felder in derselben Reihenfolge liefern.
 const bescheidSpalten = `
-	b.id, b.schueler_id, coalesce(s.vorname || ' ' || s.nachname, ''), coalesce(s.klasse, ''),
+	b.id, b.schueler_id, coalesce(s.vorname || ' ' || s.nachname, ''), coalesce(s.nachname, ''), coalesce(s.klasse, ''),
 	b.mittel, b.referenznummer, b.kassenjahr, b.laufende_nr, b.brief_datum, b.frist_bis,
 	b.gesamtbetrag,
 	` + bescheidStatus + `,
@@ -98,7 +100,7 @@ const bescheidSpalten = `
 
 func leseBescheid(rows pgx.Rows) (Bescheid, error) {
 	var b Bescheid
-	err := rows.Scan(&b.ID, &b.SchuelerID, &b.SchuelerName, &b.Klasse, &b.Mittel,
+	err := rows.Scan(&b.ID, &b.SchuelerID, &b.SchuelerName, &b.Nachname, &b.Klasse, &b.Mittel,
 		&b.Referenznummer, &b.Kassenjahr, &b.LaufendeNr, &b.BriefDatum, &b.FristBis,
 		&b.Gesamtbetrag, &b.Status, &b.UebergebenAm, &b.LetzterDruckAm,
 		&b.FristAbgelaufen, &b.RueckgabeNachUebergabe, &b.AnzahlPositionen)

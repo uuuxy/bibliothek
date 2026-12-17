@@ -26,7 +26,7 @@ func TestLeserliste_UnbekannteSortierungIstEin400(t *testing.T) {
 		anfrage   string
 		imKoerper string
 	}{
-		{"unbekannte Spalte", "?sortierung=nachname", "Möglich sind name, klasse, ausgeliehen oder leer"},
+		{"unbekannte Spalte", "?sortierung=nachname", "Möglich sind name, klasse, ausgeliehen, status oder leer"},
 		// SQL im Spaltennamen. Kein Semikolon im Beispiel: Go verwirft seit 1.17 einen
 		// ganzen Query-Parameter, der ein Semikolon enthält (URL.Query ignoriert ihn
 		// still) — die Anfrage käme also als „keine Sortierung" an und wäre erlaubt.

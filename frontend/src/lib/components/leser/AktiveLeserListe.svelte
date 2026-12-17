@@ -17,7 +17,7 @@
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 	import LadeFehler from '../ui/LadeFehler.svelte';
-	import { ausleiheGesperrt } from './sperrStatus.js';
+	import { leserStatus } from './sperrStatus.js';
 	import LeserAvatar from './LeserAvatar.svelte';
 	import { leserArtText, istKollegium } from './leserArt.js';
 
@@ -61,10 +61,10 @@
 
 {#snippet statusBadge(s)}
 	<div class="inline-flex items-center justify-end gap-1.5 py-1">
-		{#if s.ueberfaellig_count > 0}
+		{#if leserStatus(s) === 'ueberfaellig'}
 			<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse" aria-hidden="true"></span>
 			<span class="text-body-medium-emphasized text-error">Überfällig</span>
-		{:else if ausleiheGesperrt(s)}
+		{:else if leserStatus(s) === 'gesperrt'}
 			<span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
 			<span class="text-body-medium-emphasized text-warning">Gesperrt</span>
 		{:else}
@@ -118,7 +118,13 @@
 							text="Geliehene Bücher"
 							class="w-44 text-right"
 						/>
-						<th class="w-36 text-right">Status</th>
+						<TabelleSortierKopf
+							{sortierung}
+							{onsortiere}
+							spalte="status"
+							text="Status"
+							class="w-36 text-right"
+						/>
 						<th class="w-10"></th>
 					</tr>
 				</thead>
