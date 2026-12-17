@@ -122,11 +122,16 @@ test('„Liste drucken" im Fehlbestandsbericht: offene Exemplare, ganzer Titel, 
 		{ barcode_id: 'DRUCK-003', signatur: 'Ek 0.1', titel: 'Diercke Weltatlas', autor: '' }
 	]);
 
-	// Am Bildschirm gehört die übrige Breite dem Titel, nicht Signatur und Barcode.
+	// Am Bildschirm gehört die übrige Breite dem Titel, nicht Signatur und Barcode. Signatur und
+	// Titel sind Knöpfe zum Sortieren, ihr Kopf heißt nach dem Knopf „Nach … sortieren“.
 	const tabelle = page.getByRole('table', { name: 'Fehlbestand' });
 	/** @param {string} name */
 	const breite = async (name) =>
-		(await tabelle.getByRole('columnheader', { name, exact: true }).boundingBox())?.width ?? 0;
+		(
+			await tabelle
+				.getByRole('columnheader', { name: new RegExp(`^(Nach )?${name}( |$)`) })
+				.boundingBox()
+		)?.width ?? 0;
 	expect(await breite('Titel'), 'Breite der Titelspalte').toBeGreaterThan(
 		(await breite('Signatur')) + (await breite('Barcode'))
 	);
