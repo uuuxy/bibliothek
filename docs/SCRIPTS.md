@@ -616,8 +616,12 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
 
 - `aufnahme/a1.mjs` bis `a5.mjs`: alle Kapitel außer der Theke. `k.mjs` nimmt Karten (Bild mit
   nummerierten Stellen) und Strecken (zum Durchklicken) auf und sucht jede Stelle am laufenden
-  Programm; was fehlt, nennt die Ausgabe. `alles.sh` fährt alle Aufnahmen an frischer Instanz.
-  Eine neue Aufnahme überschreibt die Karte in `felder.json` ganz. Was dort von Hand stand (welche
+  Programm; was fehlt, nennt die Ausgabe. Einen Sortierkopf nennt das Blatt „Nach … sortieren“; die
+  Karte findet ihn auch, wenn die Liste schon nach ihm ordnet. `alles.sh` fährt alle Aufnahmen an
+  frischer Instanz. Eine Aufnahme allein zeigt nicht immer dieselben Daten: Papierkorb,
+  Schadensersatz, Zugangsbuch und die Ausleihen der Akte zeigen, was frühere Aufnahmen anlegen.
+  Dann `alles.sh` fahren und nur die geänderten Karten übernehmen, mit ihren Namen als drittem
+  Argument von `uebernimm.py` (`papierkorb,zugangsbuch`). Eine neue Aufnahme überschreibt die Karte in `felder.json` ganz. Was dort von Hand stand (welche
   Stelle markiert ist, auf welcher Seite die Zahl steht), gehört deshalb ins Aufnahmeskript: `ueber`
   und `ecken` von `karte()`.
 - `theke/b1.mjs` bis `b7.mjs`: die Theke. Jede Aufnahme bucht wirklich und prüft an der Datenbank;

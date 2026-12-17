@@ -30,7 +30,9 @@ export const knopf = async (p, n, ms = 700) => { await p.getByRole('button', { n
 const ROLLEN = ['button', 'tab', 'textbox', 'searchbox', 'combobox', 'spinbutton', 'checkbox', 'radio', 'switch', 'link', 'menuitem', 'columnheader', 'region', 'group'];
 const sichtbar = async (l) => { const n = await l.count(); for (let i = 0; i < Math.min(n, 6); i++) { if (await l.nth(i).isVisible()) return l.nth(i); } return null; };
 async function finde(raum, name) {
-	for (const n of [name, name + '*']) for (const r of ROLLEN) { const l = await sichtbar(raum.getByRole(r, { name: n, exact: true })); if (l) return l; }
+	// Der Kopf der Spalte, nach der die Liste schon ordnet, nennt die nächste Richtung (TabelleSortierKopf).
+	const kopf = name.match(/^Nach (.+) sortieren$/), richtung = kopf ? ['absteigend', 'aufsteigend'].map((r) => `Nach ${kopf[1]} ${r} sortieren`) : [];
+	for (const n of [name, name + '*', ...richtung]) for (const r of ROLLEN) { const l = await sichtbar(raum.getByRole(r, { name: n, exact: true })); if (l) return l; }
 	const t = await sichtbar(raum.getByText(name, { exact: true })); if (t) return t;
 	return (await sichtbar(raum.getByRole('button', { name }))) ?? (await sichtbar(raum.getByText(name)));
 }

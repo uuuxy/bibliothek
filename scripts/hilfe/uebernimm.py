@@ -1,9 +1,13 @@
-# Aus den Aufnahmen werden Bilder und Daten der Hilfe im Programm. Aufruf: uebernimm.py <aufnahme> <components/hilfe>
+# Aus den Aufnahmen werden Bilder und Daten der Hilfe im Programm. Aufruf: uebernimm.py <aufnahme> <components/hilfe> [name,name]
+# Mit Namen kommen nur diese Karten und Strecken, etwa aus einem Gesamtlauf, dessen übrige Bilder bleiben sollen.
 import json, os, sys, glob, re
 from PIL import Image
-A, Z = sys.argv[1:]
+A, Z, *nur = sys.argv[1:]
 lies = lambda p: json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
 karten, strecken = lies(f'{A}/karten.json'), lies(f'{A}/strecken.json')
+if nur:
+    nur = set(nur[0].split(','))
+    karten, strecken = ({k: v for k, v in d.items() if k in nur} for d in (karten, strecken))
 felder, alle = lies(f'{Z}/felder.json'), lies(f'{Z}/strecken.json')
 namen = set()
 for f in glob.glob(f'{Z}/text/*.txt'):
