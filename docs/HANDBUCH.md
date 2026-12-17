@@ -318,9 +318,9 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 ## System-Logs
 
 Die Protokolle werden 24 Monate aufbewahrt (einstellbar). Die **Theken-Auskunft** (Recht
-`audit_details`, ab Werk Admin und Leitung) findet ein Buch auch über ein altes Etikett oder die
-aufgedruckte Exemplarnummer und nennt dann auch die Ausleihen aus der bisherigen
-Bibliothekssoftware. Nach einer DSGVO-Tilgung nennt sie keine Person mehr. (§10)
+`audit_details`, ab Werk Admin und Leitung) findet ein Buch auch, wenn man sein altes Etikett
+scannt, und nennt dann auch die Ausleihen aus der bisherigen Bibliothekssoftware. Die kurze Nummer,
+die auf dem alten Etikett steht, findet sie nicht. Nach einer DSGVO-Tilgung nennt sie keine Person mehr. (§10)
 
 ---
 
@@ -425,8 +425,9 @@ zweiter dreht die Reihenfolge um; der Pfeil am Kopf zeigt, wonach sie steht. Ohn
 Reihenfolge der Seite, etwa die dringendsten zuerst. Ausweisnummer und Barcode ordnen nicht, sie
 findet die Suche. Im Zugangs- und Abgangsbuch ordnet nur das Datum, auf- oder absteigend. Wo die
 Reihenfolge selbst die Sache ist (Vormerkungen, LMF-Plan, Protokolle), ordnet kein Kopf. Ausdrucke
-behalten ihre eigene Ordnung: das Buch die seine, der Fehlbestand die Signatur; die Etiketten
-kommen in der Reihenfolge der Liste auf den Bogen.
+behalten ihre eigene Ordnung: das Buch die seine, der Fehlbestand die Signatur. Die fehlenden
+Etiketten kommen in der Reihenfolge der Liste auf den Bogen, ebenso Ausweise als Karten; Etiketten
+aus der Leserdatei bleiben in der gewohnten Reihenfolge: Kollegium, Klasse, Name.
 
 ---
 
