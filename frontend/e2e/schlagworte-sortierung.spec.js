@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, oeffneSystematik, uniqueSuffix } from './helpers.js';
 
-// Regal und Schlagwort-Pflege sind gekappt und ordnen am Server. Jeder Kopf schickt einen Namen,
-// den die Tür kennt: Ein unbekannter wäre ein 400, und statt der Liste stünde ein Ladefehler da.
+// Die Schlagwort-Pflege ist gekappt und ordnet am Server. Jeder Kopf schickt einen Namen, den die
+// Tür kennt: Ein unbekannter wäre ein 400, und statt der Liste stünde ein Ladefehler da.
 
 /**
  * Klickt den Kopf und wartet auf die Antwort zu genau dieser Spalte.
@@ -15,48 +15,6 @@ async function sortiere(page, knopf, spalte) {
 	await knopf.click();
 	expect((await antwort).status(), `Antwort für „${spalte}“`).toBe(200);
 }
-
-test('Regal: jeder Kopf ordnet am Server, ein zweiter Klick dreht um', async ({ page }) => {
-	const s = uniqueSuffix();
-	const basis = `E2E ORD ${s}`;
-	seedSQL(`
-		INSERT INTO buecher_titel (titel, autor, signatur) VALUES
-			('E2E-Ord-Anna-${s}',  'Zander', '${basis} / Ab'),
-			('E2E-Ord-Berta-${s}', 'Bauer',  '${basis} / Kl'),
-			('E2E-Ord-Clara-${s}', 'Mayer',  '${basis} / Mo');
-	`);
-	const rechts = page.getByRole('region', { name: 'Bücher der Signatur' });
-	const titel = rechts.getByRole('row').locator('td:nth-child(2)');
-	/** @param {string[]} namen */
-	const folge = (namen) => namen.map((n) => `E2E-Ord-${n}-${s}`);
-	try {
-		await uiLogin(page);
-		await oeffneSystematik(page, 'Signaturen');
-		await page.getByLabel('Signatur suchen').fill(basis);
-		await page.getByRole('button', { name: new RegExp(`^${basis}`) }).click();
-		await expect(titel).toHaveText(folge(['Anna', 'Berta', 'Clara']));
-
-		for (const [kopf, spalte] of [
-			['Titel', 'titel'],
-			['Exemplare', 'exemplare'],
-			['Verliehen', 'verliehen'],
-			['Signatur', 'signatur']
-		]) {
-			await sortiere(page, rechts.getByRole('button', { name: `Nach ${kopf} sortieren` }), spalte);
-			await expect(titel).toHaveCount(3);
-		}
-		await sortiere(page, rechts.getByRole('button', { name: 'Nach Autor sortieren' }), 'autor');
-		await expect(titel).toHaveText(folge(['Berta', 'Clara', 'Anna']));
-		await sortiere(
-			page,
-			rechts.getByRole('button', { name: 'Nach Autor absteigend sortieren' }),
-			'autor'
-		);
-		await expect(titel).toHaveText(folge(['Anna', 'Clara', 'Berta']));
-	} finally {
-		seedSQL(`DELETE FROM buecher_titel WHERE titel LIKE 'E2E-Ord-%-${s}';`);
-	}
-});
 
 test('Schlagwort-Pflege: jeder Kopf ordnet am Server, ein zweiter Klick dreht um', async ({
 	page

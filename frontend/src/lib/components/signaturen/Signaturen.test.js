@@ -107,9 +107,7 @@ describe('Signaturen', () => {
 	it('zeigt rechts die Bücher der gewählten Signatur; ein Titel öffnet seine Akte', async () => {
 		await oeffne();
 		await fireEvent.click(zeile('Krimi'));
-		expect(apiGet).toHaveBeenCalledWith(
-			'/api/signaturen/buecher?signatur=Kri&sortierung=signatur&richtung=auf'
-		);
+		expect(apiGet).toHaveBeenCalledWith('/api/signaturen/buecher?signatur=Kri');
 		expect(zeile('Krimi').getAttribute('aria-current')).toBe('true');
 		expect(zeile('Klima').getAttribute('aria-current')).toBeNull();
 		expect(rechts().getByRole('heading').textContent?.replace(/\s+/g, ' ')).toContain(
@@ -155,59 +153,6 @@ describe('Signaturen', () => {
 		await fireEvent.click(zeile('Klima'));
 		await waitFor(() => expect(rechts().getByRole('heading').textContent).toContain('Klima'));
 		expect((await bereich())?.scrollTop).toBe(0);
-	});
-
-	// Die Liste ist bei 500 gekappt, darum ordnet der Server. Ohne Klick stehen die Bücher wie im
-	// Regal, und der Pfeil steht bei „Signatur“.
-	it('ordnet die Bücher am Server nach der geklickten Spalte, ein zweiter Klick dreht um', async () => {
-		/** @param {string} name */
-		const kopf = (name) => rechts().getByRole('columnheader', { name });
-		await oeffne();
-		await fireEvent.click(zeile('Krimi'));
-		await rechts().findByRole('button', { name: 'Der Fall' });
-		expect(kopf('Signatur').getAttribute('aria-sort')).toBe('ascending');
-
-		await fireEvent.click(rechts().getByRole('button', { name: 'Nach Titel sortieren' }));
-		expect(apiGet).toHaveBeenLastCalledWith(
-			'/api/signaturen/buecher?signatur=Kri&sortierung=titel&richtung=auf'
-		);
-		await rechts().findByRole('button', { name: 'Der Fall' });
-		await fireEvent.click(
-			rechts().getByRole('button', { name: 'Nach Titel absteigend sortieren' })
-		);
-		expect(apiGet).toHaveBeenLastCalledWith(
-			'/api/signaturen/buecher?signatur=Kri&sortierung=titel&richtung=ab'
-		);
-		await rechts().findByRole('button', { name: 'Der Fall' });
-		expect(kopf('Titel').getAttribute('aria-sort')).toBe('descending');
-		expect(kopf('Signatur').getAttribute('aria-sort')).toBe('none');
-	});
-
-	// Aus der Buchakte zurück steht die Liste geordnet wie vorher und an derselben Stelle; eine neue
-	// Ordnung beginnt oben. Wer den Bereich verlässt, beginnt wieder beim Regal.
-	it('behält Ordnung und Stelle auf dem Weg zurück, eine neue Ordnung beginnt oben', async () => {
-		Object.assign(appState, {
-			systematikSignatur: 'Kri',
-			systematikStelle: { signatur: 'Kri', stand: 900 },
-			systematikSortierung: { spalte: 'autor', absteigend: true }
-		});
-		const bereich = async () =>
-			(await rechts().findByRole('table', { name: 'Bücher der Signatur' })).closest(
-				'.overflow-x-auto'
-			);
-		await oeffne();
-		expect(apiGet).toHaveBeenCalledWith(
-			'/api/signaturen/buecher?signatur=Kri&sortierung=autor&richtung=ab'
-		);
-		expect((await bereich())?.scrollTop).toBe(900);
-
-		await fireEvent.click(rechts().getByRole('button', { name: 'Nach Exemplare sortieren' }));
-		await rechts().findByRole('button', { name: 'Der Fall' });
-		expect((await bereich())?.scrollTop).toBe(0);
-		expect(appState.systematikSortierung).toEqual({ spalte: 'exemplare', absteigend: false });
-
-		beginneSystematikVorn();
-		expect(appState.systematikSortierung).toEqual({ spalte: 'signatur', absteigend: false });
 	});
 
 	it('sagt, wenn mehr Bücher da sind, als die Liste zeigt, und nennt die ganze Zahl', async () => {
@@ -317,7 +262,7 @@ describe('Signaturen', () => {
 		vi.mocked(apiGet).mockImplementation((/** @type {string} */ pfad) =>
 			pfad === '/api/signaturen'
 				? Promise.resolve(liste)
-				: new Promise((weiter) => (offen[pfad.split('=')[1].split('&')[0]] = weiter))
+				: new Promise((weiter) => (offen[pfad.split('=')[1]] = weiter))
 		);
 		await oeffne();
 		await fireEvent.click(zeile('Krimi'));
