@@ -54,7 +54,7 @@ func findeExemplarZumScan(ctx context.Context, katalogAbfragen exemplarErkennung
 // alte Aufdruck überall gilt.
 func ExemplarKandidaten(text string) []string {
 	kandidaten := []string{text}
-	if nummer, istEtikett := dekodiereAltsoftwareEtikett(text); istEtikett {
+	if nummer, istEtikett := DekodiereAltsoftwareEtikett(text); istEtikett {
 		kandidaten = append(kandidaten, nummer)
 	}
 	if kern, hatPruefzeichen := code39.OhnePruefzeichen(text); hatPruefzeichen {

@@ -8,7 +8,7 @@ import (
 
 // Die Übernahme schreibt den EAN-13 vom Etikett aus der bisherigen Bibliothekssoftware nach barcode_id
 // (altsoftware.EtikettBarcode), der Scanner rechnet einen gescannten EAN-13 auf die Nummer zurück
-// (dekodiereAltsoftwareEtikett). Beide beschreiben dasselbe Etikett und müssen deshalb dieselbe
+// (DekodiereAltsoftwareEtikett). Beide beschreiben dasselbe Etikett und müssen deshalb dieselbe
 // Form kennen: Füllte die eine Seite links auf und setzte an Stelle 12 fest eine 6, die andere
 // rechts auf und läse an Stelle 12 die Stellenzahl, schriebe die Übernahme für jede Nummer
 // unter sechs Stellen einen Barcode, den kein Etikett trägt. Der Zwilling-Test daneben bindet
@@ -23,7 +23,7 @@ func TestAltsoftwareEtikett_UebernahmeUndScannerRechnenGleich(t *testing.T) {
 			t.Errorf("Übernahme bildet für %q keinen Barcode", nummer)
 			continue
 		}
-		zurueck, ok := dekodiereAltsoftwareEtikett(ean)
+		zurueck, ok := DekodiereAltsoftwareEtikett(ean)
 		if !ok || zurueck != nummer {
 			t.Errorf("Übernahme schreibt für %q den Barcode %s, der Scanner liest daraus %q (%v)",
 				nummer, ean, zurueck, ok)

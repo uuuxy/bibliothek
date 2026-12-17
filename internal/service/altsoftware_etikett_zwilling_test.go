@@ -10,7 +10,7 @@ import (
 // Zwei Rückrechnungen eines Etiketts aus der bisherigen Bibliothekssoftware, eine Wahrheit.
 //
 // Online rechnet der Server ein 13-stelliges Etikett aus der bisherigen Bibliothekssoftware auf die Exemplarnummer zurück
-// (dekodiereAltsoftwareEtikett). Ohne Netz muss der Theken-Rechner dasselbe tun
+// (DekodiereAltsoftwareEtikett). Ohne Netz muss der Theken-Rechner dasselbe tun
 // (frontend/src/lib/utils/altsoftwareEtikett.js) und die Nummer dann in der Barcode-Liste nachschlagen:
 // Die Liste führt nur die Nummern, und auf dem Server tragen die meisten Exemplare die
 // nackte Nummer. Rechneten die beiden Seiten verschieden, gälte ein Buch offline als unklar,
@@ -36,7 +36,7 @@ func TestAltsoftwareEtikett_GoUndJavaScriptTeilenDiePrueffaelle(t *testing.T) {
 	}
 	gueltig, ungueltig := 0, 0
 	for _, f := range pruefung.Faelle {
-		nummer, ok := dekodiereAltsoftwareEtikett(f.Scan)
+		nummer, ok := DekodiereAltsoftwareEtikett(f.Scan)
 		if f.Nummer == nil {
 			ungueltig++
 			if ok {

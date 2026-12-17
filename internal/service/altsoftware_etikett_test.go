@@ -23,7 +23,7 @@ func TestDekodiereAltsoftwareEtikett(t *testing.T) {
 		{"", "", false, "leer"},
 	}
 	for _, f := range faelle {
-		nummer, ok := dekodiereAltsoftwareEtikett(f.scan)
+		nummer, ok := DekodiereAltsoftwareEtikett(f.scan)
 		if ok != f.ok || nummer != f.nummer {
 			t.Errorf("%s (%q) = (%q, %v), erwartet (%q, %v)", f.grund, f.scan, nummer, ok, f.nummer, f.ok)
 		}

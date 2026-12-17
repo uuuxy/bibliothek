@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 )
 
 // So beschreibt die Arbeitshilfe das Zugangsbuch: „jede Lieferung mit Eingangsdatum,
@@ -107,29 +108,20 @@ const bereichAb = 3
 
 // barcodeText schreibt die Barcodes einer Zeile sortiert, durch Komma getrennt, fortlaufende ab
 // drei als „erste – letzte". Fortlaufend heißt: dieselbe Vorsilbe, gleich viele Ziffern und die
-// Zahl je um eins höher, wie barcode_seq sie bei einer Lieferung vergibt. Um den Strich stehen
+// Zahl je um eins höher, wie barcode_seq sie bei einer Lieferung vergibt. Ein Etikett aus der
+// bisherigen Bibliothekssoftware trägt hinter seiner Exemplarnummer Bibliotheksnummer, Stellenzahl und
+// Prüfziffer; bei ihm zählt die Exemplarnummer, je Bibliotheksnummer. Um den Strich stehen
 // geschützte Leerzeichen, damit ein Bereich beim Umbruch zusammenbleibt.
 func barcodeText(barcodes []string) string {
-	type nummer struct {
-		roh, vorsilbe string
-		zahl          uint64
-		stellen       int
-		zaehlbar      bool
-	}
-	nummern := make([]nummer, 0, len(barcodes))
+	nummern := make([]zerlegterBarcode, 0, len(barcodes))
 	for _, b := range barcodes {
-		i := len(b)
-		for i > 0 && b[i-1] >= '0' && b[i-1] <= '9' {
-			i--
-		}
-		zahl, err := strconv.ParseUint(b[i:], 10, 64)
-		nummern = append(nummern, nummer{roh: b, vorsilbe: b[:i], zahl: zahl, stellen: len(b) - i, zaehlbar: err == nil})
+		nummern = append(nummern, zerlege(b))
 	}
-	slices.SortFunc(nummern, func(a, b nummer) int {
+	slices.SortFunc(nummern, func(a, b zerlegterBarcode) int {
 		return cmp.Or(strings.Compare(a.vorsilbe, b.vorsilbe), cmp.Compare(a.stellen, b.stellen),
 			cmp.Compare(a.zahl, b.zahl), strings.Compare(a.roh, b.roh))
 	})
-	folgt := func(a, b nummer) bool {
+	folgt := func(a, b zerlegterBarcode) bool {
 		return a.zaehlbar && b.zaehlbar && a.vorsilbe == b.vorsilbe && a.stellen == b.stellen && b.zahl == a.zahl+1
 	}
 	teile := make([]string, 0, len(nummern))
@@ -148,4 +140,30 @@ func barcodeText(barcodes []string) string {
 		i = j + 1
 	}
 	return strings.Join(teile, ", ")
+}
+
+// zerlegterBarcode ist ein Barcode, getrennt in das, was vor seiner Zahl steht, die Zahl und deren
+// Stellenzahl; zaehlbar ist er, wenn die Zahl lesbar ist.
+type zerlegterBarcode struct {
+	roh, vorsilbe string
+	zahl          uint64
+	stellen       int
+	zaehlbar      bool
+}
+
+// zerlege trennt einen Barcode für barcodeText. Bei einem Etikett aus der bisherigen
+// Bibliothekssoftware ist die Zahl die Exemplarnummer, und als Vorsilbe gilt die Bibliotheksnummer
+// an den Stellen 9 bis 11, mit einem Nullzeichen davor, das keine gedruckte Vorsilbe trägt. Die
+// Stellenzahl bleibt dort leer, damit 99999 und 100000 aufeinander folgen.
+func zerlege(b string) zerlegterBarcode {
+	if nr, ok := service.DekodiereAltsoftwareEtikett(b); ok {
+		zahl, err := strconv.ParseUint(nr, 10, 64)
+		return zerlegterBarcode{roh: b, vorsilbe: "\x00" + b[8:11], zahl: zahl, zaehlbar: err == nil}
+	}
+	i := len(b)
+	for i > 0 && b[i-1] >= '0' && b[i-1] <= '9' {
+		i--
+	}
+	zahl, err := strconv.ParseUint(b[i:], 10, 64)
+	return zerlegterBarcode{roh: b, vorsilbe: b[:i], zahl: zahl, stellen: len(b) - i, zaehlbar: err == nil}
 }

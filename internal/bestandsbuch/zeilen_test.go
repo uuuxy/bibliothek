@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/altsoftware"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/repository"
 
@@ -11,6 +12,13 @@ import (
 )
 
 func TestBarcodeText(t *testing.T) {
+	etikett := func(exemplarnummer, bibliotheksnummer string) string {
+		ean, ok := altsoftware.EtikettBarcode(exemplarnummer, bibliotheksnummer)
+		if !ok {
+			t.Fatalf("EtikettBarcode(%q, %q) baut kein Etikett", exemplarnummer, bibliotheksnummer)
+		}
+		return ean
+	}
 	for _, f := range []struct {
 		name     string
 		barcodes []string
@@ -26,6 +34,15 @@ func TestBarcodeText(t *testing.T) {
 		{"andere Stellenzahl folgt nicht", []string{"B-0099", "B-00100", "B-00101"}, "B-0099, B-00100, B-00101"},
 		{"ohne Ziffern am Ende", []string{"XYZ", "B-1"}, "B-1, XYZ"},
 		{"Nummern aus der bisherigen Bibliothekssoftware ohne Vorsilbe", []string{"012347", "012345", "012346"}, "012345 – 012347"},
+		{"Etiketten der bisherigen Bibliothekssoftware nach ihrer Exemplarnummer",
+			[]string{etikett("76889", "0123"), etikett("76887", "0123"), etikett("76888", "0123")},
+			etikett("76887", "0123") + "\u00a0–\u00a0" + etikett("76889", "0123")},
+		{"Etikett mit anderer Bibliotheksnummer folgt nicht",
+			[]string{etikett("76887", "0123"), etikett("76888", "0124"), etikett("76889", "0123")},
+			etikett("76887", "0123") + ", " + etikett("76889", "0123") + ", " + etikett("76888", "0124")},
+		{"Etiketten über eine Stelle mehr hinweg",
+			[]string{etikett("100000", "0123"), etikett("99998", "0123"), etikett("99999", "0123")},
+			etikett("99998", "0123") + "\u00a0–\u00a0" + etikett("100000", "0123")},
 	} {
 		if got := barcodeText(f.barcodes); got != f.want {
 			t.Errorf("%s: barcodeText(%q) = %q, erwartet %q", f.name, f.barcodes, got, f.want)

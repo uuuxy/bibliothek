@@ -168,10 +168,10 @@ func (d *OmniboxDienst) verarbeiteOhneVorsilbe(ctx context.Context, eingabe Omni
 	}
 
 	// Buchetikett aus der bisherigen Bibliothekssoftware: Der Strichcode liefert eine EAN-13, im System steht die
-	// kurze Mediennummer (siehe dekodiereAltsoftwareEtikett). Erst rückrechnen, dann
+	// kurze Mediennummer (siehe DekodiereAltsoftwareEtikett). Erst rückrechnen, dann
 	// erneut nachschlagen — nur ein existierendes Exemplar löst eine Aktion aus,
 	// alles andere fällt unverändert zur Ausweis-/Volltextstufe durch.
-	if nummer, istEtikett := dekodiereAltsoftwareEtikett(eingabe.Text); istEtikett {
+	if nummer, istEtikett := DekodiereAltsoftwareEtikett(eingabe.Text); istEtikett {
 		dekodiert, dekodiertErr := d.katalogAbfragen.FindeExemplar(ctx, nummer)
 		if dekodiertErr != nil {
 			return fmt.Errorf("datenbankfehler bei Etikett-Auflösung: %w", dekodiertErr)
