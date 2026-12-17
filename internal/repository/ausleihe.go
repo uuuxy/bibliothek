@@ -187,13 +187,18 @@ func (a *AusleihAbfragen) BucheRueckgabe(ctx context.Context, tx pgx.Tx, ausleih
 	return BucheRueckgabeZum(ctx, tx, ausleiheID, bearbeiterID, istFremdrueckgabe, nil)
 }
 
-// BucheRueckgabeZum bucht die Rückgabe zum genannten Zeitpunkt (nil heißt jetzt). Liegt der
-// Zeitpunkt vor der Ausleihe, weist check_return_date (23514) die Rückgabe ab; beim Nachbuchen
-// ist das ein veralteter Scan, kein Serverfehler.
+// sqlRueckgabeJetzt ist der Zeitpunkt einer Rückgabe, die jetzt geschieht, nie vor der Ausleihe.
+// CURRENT_TIMESTAMP ist der Beginn der Transaktion: Hat eine später begonnene das Stück
+// zwischendurch verliehen, läge die Rückgabe davor, und check_return_date bräche die Buchung ab.
+const sqlRueckgabeJetzt = "GREATEST(CURRENT_TIMESTAMP, ausgeliehen_am)"
+
+// BucheRueckgabeZum bucht die Rückgabe zum genannten Zeitpunkt (nil heißt jetzt, sqlRueckgabeJetzt).
+// Liegt ein genannter Zeitpunkt vor der Ausleihe, weist check_return_date (23514) die Rückgabe
+// ab; beim Nachbuchen ist das ein veralteter Scan, kein Serverfehler.
 func BucheRueckgabeZum(ctx context.Context, tx pgx.Tx, ausleiheID, bearbeiterID string, istFremdrueckgabe bool, zeitpunkt *time.Time) error {
 	tag, err := tx.Exec(ctx, `
 		UPDATE ausleihen
-		SET rueckgabe_am = COALESCE($4::timestamptz, CURRENT_TIMESTAMP), rueckgabe_bearbeiter_id = $1, ist_fremdrueckgabe = $2
+		SET rueckgabe_am = COALESCE($4::timestamptz, `+sqlRueckgabeJetzt+`), rueckgabe_bearbeiter_id = $1, ist_fremdrueckgabe = $2
 		WHERE id = $3 AND rueckgabe_am IS NULL
 	`, bearbeiterID, istFremdrueckgabe, ausleiheID, zeitpunkt)
 	if err != nil {
