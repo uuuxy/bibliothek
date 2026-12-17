@@ -3,7 +3,9 @@ package system
 // Der eine zweckgebundene Leseweg in audit_log.details. Das Protokoll speichert zu Lösch- und
 // Ausleihvorgängen Angaben (Barcodes, schueler_id), die die Anwendung sonst nirgends zeigt
 // (Datenminimierung, PII-Matrix: /api/audit ist Stufe 0). Liegt ein Buch auf der Theke, dessen
-// Exemplar längst gelöscht ist, steht nur dort, wem es gehörte.
+// Exemplar längst gelöscht ist, steht nur dort, wem es gehörte. Zu einem Exemplar, das es noch
+// gibt, liest die Auskunft dessen Ausleihen, auch die aus der bisherigen Bibliothekssoftware
+// übernommenen, die das Protokoll nicht kennt (repository.FindeThekenEreignisse).
 //
 // Der Zuschnitt ist eng: nur die Suche nach einem Barcode, ein eigenes Recht (audit_details,
 // ab Werk nur ADMIN), Stufe 2 in der PII-Matrix, und jeder Abruf schreibt selbst einen Eintrag
@@ -33,8 +35,8 @@ type thekenExemplar struct {
 	Status string `json:"status"`
 }
 
-// thekenEreignis ist ein Ausleih-/Rückgabevorgang aus dem Protokoll. Bewusst ohne
-// IDs: Für die Theke zählt der Name, nicht der Schlüssel (Datenminimierung).
+// thekenEreignis ist eine Ausleihe oder Rückgabe, aus den Ausleihen oder dem Protokoll.
+// Bewusst ohne IDs: Für die Theke zählt der Name, nicht der Schlüssel (Datenminimierung).
 type thekenEreignis struct {
 	Zeitpunkt time.Time `json:"zeitpunkt"`
 	Aktion    string    `json:"aktion"` // CHECKOUT | RETURN
@@ -56,8 +58,9 @@ type thekenAuskunft struct {
 }
 
 // thekenMaxEreignisse kappt die Vorgangsliste — ein Schulbuch sieht selten mehr als
-// ein Dutzend Entleiher, und unbegrenzte Listen-Endpunkte sind eine bekannte
-// Bugklasse dieses Projekts (siehe protokollMaxZeilen).
+// ein Dutzend Entleiher; bei einem viel geliehenen Buch der Bücherei fallen die ältesten
+// Vorgänge weg. Unbegrenzte Listen-Endpunkte sind eine bekannte Bugklasse dieses Projekts
+// (siehe protokollMaxZeilen).
 const thekenMaxEreignisse = 100
 
 // deuteThekenEreignis deutet eine Protokollzeile: der Leser (Schüler oder Kollege) vor dem

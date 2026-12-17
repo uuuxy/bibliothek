@@ -80,28 +80,52 @@ func FindeThekenExemplare(ctx context.Context, db Datenbank, barcode string) ([]
 	return zeilen, rows.Err()
 }
 
-// FindeThekenEreignisse liest die Einträge zu Ausleihe und Rückgabe der Exemplare und löst die
-// Personen zu Namen auf. LEFT JOIN, damit ein getilgter Bezug oder eine gelöschte Person den
-// Vorgang nicht verschluckt; limit kappt die Liste.
+// FindeThekenEreignisse liefert Ausleihen und Rückgaben der Exemplare, die jüngsten zuerst, und
+// löst die Personen zu Namen auf. Ein Exemplar, das es noch gibt, führt jede seiner Ausleihen in
+// ausleihen, auch die aus der bisherigen Bibliothekssoftware übernommenen, die das Protokoll nicht
+// kennt. Ein gelöschtes hat dort keine mehr, denn sie fallen vor ihm (ON DELETE RESTRICT); seine
+// Vorgänge stehen nur im Protokoll. Je Exemplar gilt so eine Quelle, und kein Vorgang steht
+// doppelt. LEFT JOIN, damit ein getilgter Bezug oder eine gelöschte Person den Vorgang nicht
+// verschluckt; limit kappt die Liste.
 func FindeThekenEreignisse(ctx context.Context, db Datenbank, exemplarIDs []string, limit int) ([]ThekenEreignisZeile, error) {
 	const q = `
-		SELECT l.timestamp, l.aktion,
+		SELECT v.zeitpunkt, v.aktion,
 		       COALESCE(TRIM(sch.vorname || ' ' || sch.nachname), ''),
 		       COALESCE(sch.klasse, ''),
 		       COALESCE(sch.art, ''),
 		       COALESCE(TRIM(lk.vorname || ' ' || lk.nachname), ''),
 		       COALESCE(TRIM(bb.vorname || ' ' || bb.nachname), '')
-		FROM audit_log l
+		FROM (
+			SELECT a.ausgeliehen_am AS zeitpunkt, 'CHECKOUT'::text AS aktion, a.ausgeliehen_am AS beginn,
+			       a.schueler_id::text AS leser_id, NULL::text AS konto_id, a.bearbeiter_id, a.id::text AS schluessel
+			FROM ausleihen a
+			WHERE a.exemplar_id = ANY($1::uuid[])
+			UNION ALL
+			SELECT a.rueckgabe_am, 'RETURN', a.ausgeliehen_am,
+			       a.schueler_id::text, NULL, a.rueckgabe_bearbeiter_id, a.id::text
+			FROM ausleihen a
+			WHERE a.exemplar_id = ANY($1::uuid[]) AND a.rueckgabe_am IS NOT NULL
+			UNION ALL
+			-- Eine Rückgabe im Protokoll gehört zu einer Ausleihe, die früher begann.
+			SELECT l.timestamp, l.aktion::text, CASE WHEN l.aktion = 'CHECKOUT' THEN l.timestamp END,
+			       l.details->>'schueler_id', l.details->>'benutzer_id', l.bearbeiter_id, l.id::text
+			FROM audit_log l
+			WHERE l.tabelle = 'ausleihen'
+			  AND l.aktion IN ('CHECKOUT', 'RETURN')
+			  AND l.datensatz_id = ANY($1::uuid[])
+			  AND NOT EXISTS (SELECT 1 FROM buecher_exemplare e WHERE e.id = l.datensatz_id)
+		) v
 		-- Die Tabelle leser, nicht die Sicht schueler: Unter schueler_id steht seit
 		-- Migration 125 jeder Entleiher, auch ein Kollege. Über die Sicht hieß der
-		-- Kollege „Personenbezug getilgt" (TestThekenAuskunftNenntDenKollegen).
-		LEFT JOIN leser sch ON sch.id::text = l.details->>'schueler_id'
-		LEFT JOIN benutzer lk ON lk.id::text = l.details->>'benutzer_id'
-		LEFT JOIN benutzer bb ON bb.id = l.bearbeiter_id
-		WHERE l.tabelle = 'ausleihen'
-		  AND l.aktion IN ('CHECKOUT', 'RETURN')
-		  AND l.datensatz_id = ANY($1::uuid[])
-		ORDER BY ` + sqlProtokollJuengsteZuerst + `
+		-- Kollege „Personenbezug getilgt" (TestThekenAuskunftNenntDenKollegen). Ein anonymisierter
+		-- Leser ist keine Person mehr: Seine Ausleihen zeigen den getilgten Bezug wie das Protokoll.
+		LEFT JOIN leser sch ON sch.id::text = v.leser_id AND sch.anonymized_at IS NULL
+		LEFT JOIN benutzer lk ON lk.id::text = v.konto_id
+		LEFT JOIN benutzer bb ON bb.id = v.bearbeiter_id
+		-- Bei gleicher Zeit steht die später begonnene Ausleihe oben (eine Umbuchung nimmt zurück
+		-- und leiht in einem Zug), in einer Ausleihe die Rückgabe über ihrem Beginn. Einträge des
+		-- Protokolls stehen damit wie in sqlProtokollJuengsteZuerst.
+		ORDER BY v.zeitpunkt DESC, v.beginn DESC NULLS LAST, (v.aktion = 'CHECKOUT'), v.schluessel
 		LIMIT $2`
 	rows, err := db.Query(ctx, q, exemplarIDs, limit)
 	if err != nil {

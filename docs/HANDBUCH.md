@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-16. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-17. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -312,7 +312,9 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 ## System-Logs
 
 Die Protokolle werden 24 Monate aufbewahrt (einstellbar). Die **Theken-Auskunft** (Recht
-`audit_details`, ab Werk Admin und Leitung) zeigt nach einer DSGVO-Tilgung nichts mehr. (§10)
+`audit_details`, ab Werk Admin und Leitung) findet ein Buch auch über ein altes Etikett oder die
+aufgedruckte Exemplarnummer und nennt dann auch die Ausleihen aus der bisherigen
+Bibliothekssoftware. Nach einer DSGVO-Tilgung nennt sie keine Person mehr. (§10)
 
 ---
 

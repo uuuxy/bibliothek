@@ -4,9 +4,11 @@ package system
 //
 // Echtes Postgres statt pgxmock, weil die geprüfte Logik in SQL lebt (JSONB-Suche
 // in audit_log.details, LEFT JOINs auf gelöschte Personen) — und weil die Ereignisse
-// von den echten Schreibern stammen sollen (ProtokolliereAusleihe, LoescheVerlusteEndgueltig,
-// TilgeSchuelerSpuren), nicht von nachgestellten INSERTs: Nur so prüft
-// der Test den Live-Pfad und nicht die eigene Annahme über dessen Format.
+// von den echten Schreibern stammen sollen (LegeAusleiheAn und BucheRueckgabeZum mit dem Eintrag
+// ins Protokoll wie an der Theke, LoescheVerlusteEndgueltig, AnonymisiereAbgaenger), nicht von
+// nachgestellten INSERTs: Nur so prüft der Test den Live-Pfad und nicht die eigene Annahme über
+// dessen Format. Ausnahme ist die Übernahme aus der bisherigen Bibliothekssoftware, deren
+// Schreiber nur ihr Paket erreicht.
 
 import (
 	"context"
@@ -73,12 +75,49 @@ func baueThekenWelt(t *testing.T, pool *pgxpool.Pool) thekenTestWelt {
 	t.Cleanup(func() {
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_log WHERE datensatz_id IN ($1, $2)`, w.exemplarID, w.schuelerID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_logs WHERE details->>'barcode' = $1`, w.barcode)
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM ausleihen WHERE exemplar_id = $1 OR schueler_id = $2`, w.exemplarID, w.schuelerID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM buecher_exemplare WHERE id = $1`, w.exemplarID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM buecher_titel WHERE id = $1`, w.titelID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM schueler WHERE id = $1`, w.schuelerID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM benutzer WHERE id = $1`, w.adminID)
 	})
 	return w
+}
+
+// bucheAusleihe bucht eine Ausleihe wie der Dienst an der Theke und liefert ihre Kennung.
+func bucheAusleihe(t *testing.T, pool *pgxpool.Pool, exemplarID, leserID, bearbeiterID string) string {
+	t.Helper()
+	var ausleiheID string
+	pgtest.InTx(t, pool, func(tx pgx.Tx) error {
+		var err error
+		ausleiheID, err = bucheAusleiheInTx(context.Background(), tx, pool, exemplarID, leserID, bearbeiterID)
+		return err
+	})
+	return ausleiheID
+}
+
+// bucheAusleiheInTx schreibt Ausleihe und Eintrag ins Protokoll in einer Transaktion, wie
+// service/ausleihe_faelle.go.
+func bucheAusleiheInTx(ctx context.Context, tx pgx.Tx, pool *pgxpool.Pool, exemplarID, leserID, bearbeiterID string) (string, error) {
+	ausleihe, err := repository.LegeAusleiheAn(ctx, tx, repository.AusleiheNeu{
+		ExemplarID: exemplarID, LeserID: leserID, BearbeiterID: bearbeiterID,
+		RueckgabeFrist: time.Now().AddDate(0, 0, 14),
+	})
+	if err != nil {
+		return "", err
+	}
+	if ausleihe == nil {
+		return "", fmt.Errorf("exemplar %s ist schon verliehen", exemplarID)
+	}
+	return ausleihe.ID, repository.NewProtokollAbfragen(pool).ProtokolliereAusleihe(ctx, tx, exemplarID, leserID, "", bearbeiterID)
+}
+
+// bucheRueckgabeInTx bucht die Rückgabe wie der Dienst an der Theke (service/rueckgabe.go).
+func bucheRueckgabeInTx(ctx context.Context, tx pgx.Tx, pool *pgxpool.Pool, ausleiheID, exemplarID, leserID, bearbeiterID string) error {
+	if err := repository.BucheRueckgabeZum(ctx, tx, ausleiheID, bearbeiterID, false, nil); err != nil {
+		return err
+	}
+	return repository.NewProtokollAbfragen(pool).ProtokolliereRueckgabe(ctx, tx, exemplarID, leserID, "", bearbeiterID)
 }
 
 // rufeThekenAuskunft führt die Tür mit Sitzung im Kontext aus (so, wie die
@@ -180,17 +219,18 @@ func TestThekenAuskunft_UmbuchungAusleiheStehtOben(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	protokoll := repository.NewProtokollAbfragen(pool)
+	erste := bucheAusleihe(t, pool, vorher.exemplarID, vorher.schuelerID, vorher.adminID)
 	pgtest.InTx(t, pool, func(tx pgx.Tx) error {
-		if err := protokoll.ProtokolliereRueckgabe(ctx, tx, vorher.exemplarID, vorher.schuelerID, "", vorher.adminID); err != nil {
+		if err := bucheRueckgabeInTx(ctx, tx, pool, erste, vorher.exemplarID, vorher.schuelerID, vorher.adminID); err != nil {
 			return err
 		}
-		return protokoll.ProtokolliereAusleihe(ctx, tx, vorher.exemplarID, nachher.schuelerID, "", vorher.adminID)
+		_, err := bucheAusleiheInTx(ctx, tx, pool, vorher.exemplarID, nachher.schuelerID, vorher.adminID)
+		return err
 	})
 
 	ereignisse := rufeThekenAuskunft(t, srv, vorher.adminID, vorher.barcode).Ereignisse
-	if len(ereignisse) != 2 {
-		t.Fatalf("len(ereignisse) = %d, erwartet Rückgabe und Ausleihe", len(ereignisse))
+	if len(ereignisse) != 3 {
+		t.Fatalf("len(ereignisse) = %d, erwartet die Umbuchung und davor die erste Ausleihe", len(ereignisse))
 	}
 	if e := ereignisse[0]; e.Aktion != "CHECKOUT" || e.Entleiher != "Nora Nachfolge" {
 		t.Errorf("oben steht %s von %s, erwartet die Ausleihe an Nora Nachfolge", e.Aktion, e.Entleiher)
@@ -198,36 +238,43 @@ func TestThekenAuskunft_UmbuchungAusleiheStehtOben(t *testing.T) {
 	if e := ereignisse[1]; e.Aktion != "RETURN" || e.Entleiher != "Selma Suchspur" {
 		t.Errorf("darunter steht %s von %s, erwartet die Rückgabe von Selma Suchspur", e.Aktion, e.Entleiher)
 	}
+	if e := ereignisse[2]; e.Aktion != "CHECKOUT" || e.Entleiher != "Selma Suchspur" {
+		t.Errorf("unten steht %s von %s, erwartet die erste Ausleihe an Selma Suchspur", e.Aktion, e.Entleiher)
+	}
 }
 
 // Nach der DSGVO-Tilgung darf auch dieser Leseweg nichts mehr zuordnen — der
 // Vorgang bleibt sichtbar (das Exemplar war unterwegs), aber ausdrücklich als
-// „Personenbezug getilgt", nicht als leere Zelle.
+// „Personenbezug getilgt", nicht als leere Zelle. Die Ausleihe hängt danach an einer Leserzeile,
+// die keine Person mehr ist (anonymized_at); dem Protokoll fehlt der Bezug (TilgeSchuelerSpuren).
 func TestThekenAuskunftZeigtGetilgtenBezug(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 	w := baueThekenWelt(t, pool)
 
-	auditRepo := repository.NewProtokollAbfragen(pool)
+	ausleiheID := bucheAusleihe(t, pool, w.exemplarID, w.schuelerID, w.adminID)
 	pgtest.InTx(t, pool, func(tx pgx.Tx) error {
-		return auditRepo.ProtokolliereAusleihe(ctx, tx, w.exemplarID, w.schuelerID, "", w.adminID)
+		return bucheRueckgabeInTx(ctx, tx, pool, ausleiheID, w.exemplarID, w.schuelerID, w.adminID)
 	})
-	// Die echte Tilgung (dieselbe Liste wie Purge und Cron), nicht ein nachgebautes UPDATE.
-	if err := repository.TilgeSchuelerSpuren(ctx, pool, w.schuelerID, "Testtilgung"); err != nil {
-		t.Fatalf("TilgeSchuelerSpuren: %v", err)
-	}
+	// Der echte Weg eines Abgängers ohne offene Vorgänge (dieselben Zuweisungen wie der nächtliche
+	// Lauf, dieselbe Tilgung wie Purge und Cron), nicht ein nachgebautes UPDATE.
+	pgtest.InTx(t, pool, func(tx pgx.Tx) error {
+		return repository.AnonymisiereAbgaenger(ctx, tx, w.schuelerID)
+	})
 
 	auskunft := rufeThekenAuskunft(t, srv, w.adminID, w.barcode)
 
 	if len(auskunft.Exemplare) != 1 || auskunft.Exemplare[0].Status != "im_bestand" {
 		t.Fatalf("auskunft.Exemplare = %+v, erwartet 1 Treffer im Bestand", auskunft.Exemplare)
 	}
-	if len(auskunft.Ereignisse) != 1 {
-		t.Fatalf("len(auskunft.Ereignisse) = %d, erwartet 1 Ereignis", len(auskunft.Ereignisse))
+	if len(auskunft.Ereignisse) != 2 {
+		t.Fatalf("len(auskunft.Ereignisse) = %d, erwartet Ausleihe und Rückgabe", len(auskunft.Ereignisse))
 	}
-	if e := auskunft.Ereignisse[0]; !e.PersonenbezugGetilgt || e.Entleiher != "" {
-		t.Errorf("Eintrag nach Tilgung = %+v, erwartet getilgt=true ohne Namen", e)
+	for _, e := range auskunft.Ereignisse {
+		if !e.PersonenbezugGetilgt || e.Entleiher != "" || e.Klasse != "" {
+			t.Errorf("Eintrag nach Anonymisierung = %+v, erwartet getilgt=true ohne Namen und Klasse", e)
+		}
 	}
 }
 
@@ -331,20 +378,17 @@ func TestThekenAuskunftOhneBarcode(t *testing.T) {
 // „Personenbezug getilgt", obwohl Person und Bezug da sind.
 func TestThekenAuskunftNenntDenKollegen(t *testing.T) {
 	pool := pgtest.Pool(t)
-	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 	w := baueThekenWelt(t, pool)
 
 	kollegeID := testdaten.LegeLeserAn(t, pool, "TRSK-"+w.barcode, "Kim", "Kollegin", "liv")
 	t.Cleanup(func() {
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_log WHERE datensatz_id = $1`, kollegeID)
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM ausleihen WHERE schueler_id = $1`, kollegeID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM leser WHERE id = $1`, kollegeID)
 	})
 
-	auditRepo := repository.NewProtokollAbfragen(pool)
-	pgtest.InTx(t, pool, func(tx pgx.Tx) error {
-		return auditRepo.ProtokolliereAusleihe(ctx, tx, w.exemplarID, kollegeID, "", w.adminID)
-	})
+	bucheAusleihe(t, pool, w.exemplarID, kollegeID, w.adminID)
 
 	auskunft := rufeThekenAuskunft(t, srv, w.adminID, w.barcode)
 	if len(auskunft.Ereignisse) != 1 {
