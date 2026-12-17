@@ -61,7 +61,7 @@ func woerterAm(t *testing.T, pool *pgxpool.Pool, titel string) []string {
 
 func pflegeZeile(t *testing.T, pool *pgxpool.Pool, wort string) SchlagwortPflegeZeile {
 	t.Helper()
-	liste, err := LadeSchlagworteZurPflege(context.Background(), pool, wort)
+	liste, err := LadeSchlagworteZurPflege(context.Background(), pool, wort, Sortierung{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -418,7 +418,7 @@ func TestSchlagwortPflege_SucheUeberAlleWoerter(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ohne, err := LadeSchlagworteZurPflege(ctx, pool, "")
+	ohne, err := LadeSchlagworteZurPflege(ctx, pool, "", Sortierung{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -432,7 +432,7 @@ func TestSchlagwortPflege_SucheUeberAlleWoerter(t *testing.T) {
 			ohne.Gesamt, ohne.Verweise, ohne.Filter, ohne.Treffer)
 	}
 
-	pinguin, err := LadeSchlagworteZurPflege(ctx, pool, "  ZWERGp ")
+	pinguin, err := LadeSchlagworteZurPflege(ctx, pool, "  ZWERGp ", Sortierung{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -445,7 +445,7 @@ func TestSchlagwortPflege_SucheUeberAlleWoerter(t *testing.T) {
 	}
 
 	// Über den Verweis: die Zeile des Verweises und die seines Ziels.
-	frack, err := LadeSchlagworteZurPflege(ctx, pool, "frackvogel")
+	frack, err := LadeSchlagworteZurPflege(ctx, pool, "frackvogel", Sortierung{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -459,7 +459,7 @@ func TestSchlagwortPflege_SucheUeberAlleWoerter(t *testing.T) {
 	}
 
 	// Ein Prozentzeichen ist Text, kein Joker.
-	joker, err := LadeSchlagworteZurPflege(ctx, pool, "%")
+	joker, err := LadeSchlagworteZurPflege(ctx, pool, "%", Sortierung{})
 	if err != nil {
 		t.Fatal(err)
 	}

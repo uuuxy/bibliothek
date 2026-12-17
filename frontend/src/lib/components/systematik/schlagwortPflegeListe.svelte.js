@@ -1,4 +1,5 @@
 import { apiGet } from '../../apiFetch.js';
+import { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 
 /**
  * Die Liste der Schlagwort-Pflege: GET /api/schlagworte/pflege?suche=… Gesucht wird am
@@ -10,13 +11,15 @@ import { apiGet } from '../../apiFetch.js';
  * Am Server, nicht im Browser: die bisherige Bibliothekssoftware bringt tausende Wörter mit, und eine Suche nur in den
  * ersten Tausend fände die übrigen weder, noch ließen sie sich als Filter markieren.
  * Dasselbe Muster wie die Leserdatei (leser/schuelerSuche.svelte.js): Tippen wird
- * entprellt, und nur die jüngste Anfrage schreibt die Liste.
+ * entprellt, und nur die jüngste Anfrage schreibt die Liste. Aus demselben Grund ordnet der
+ * Server: Ein Klick auf einen Spaltenkopf fragt die Liste neu.
  */
 export function erzeugeSchlagwortPflegeListe() {
 	/** @type {{ zeilen: import('./schlagwortPflege.js').SchlagwortZeile[], gesamt: number, verweise: number, filter: number, treffer: number } | null} */
 	let liste = $state(null);
 	let ladeFehler = $state(false);
 	let suche = $state('');
+	let sortierung = $state.raw({ spalte: 'wort', absteigend: false });
 	// Vom Anstoß bis zur Antwort der jüngsten Anfrage: Solange steht die Liste zur Eingabe noch
 	// nicht fest, und wer an ihr prüft, muss warten (SchlagwortPflegeDialog).
 	let sucht = $state(false);
@@ -32,8 +35,10 @@ export function erzeugeSchlagwortPflegeListe() {
 		sucht = true;
 		const text = suche.trim();
 		try {
-			const frage = text ? `?suche=${encodeURIComponent(text)}` : '';
-			const antwort = await apiGet(`/api/schlagworte/pflege${frage}`);
+			const frage = text ? `&suche=${encodeURIComponent(text)}` : '';
+			const { spalte, absteigend } = sortierung;
+			const ordnung = `?sortierung=${spalte}&richtung=${absteigend ? 'ab' : 'auf'}`;
+			const antwort = await apiGet(`/api/schlagworte/pflege${ordnung}${frage}`);
 			if (meine !== laufNr) return; // eine jüngere Liste ist schon unterwegs oder da
 			liste = antwort;
 			ladeFehler = false;
@@ -57,10 +62,18 @@ export function erzeugeSchlagwortPflegeListe() {
 		get sucht() {
 			return sucht;
 		},
+		get sortierung() {
+			return sortierung;
+		},
 		set suche(wert) {
 			suche = wert;
 		},
 		lade,
+		/** Ordnet nach der Spalte, ein zweiter Klick dreht die Richtung um. @param {string} spalte */
+		sortiere(spalte) {
+			sortierung = naechsteSortierung(sortierung, spalte);
+			lade();
+		},
 		/** Vergisst die Suche: Der nächste Dialog beginnt ohne die Treffer des vorigen. */
 		leere() {
 			clearTimeout(timer);

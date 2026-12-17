@@ -40,7 +40,7 @@ func TestDateigroesse_KeineGoDateiUeberDerGrenze(t *testing.T) {
 		"internal/pdf/bescheid.go":                     407,
 		"internal/pkg/logger/fehlerstand.go":           466,
 		"internal/repository/leser_zusammenfuehren.go": 548,
-		"internal/repository/schlagworte_pflege.go":    523,
+		"internal/repository/schlagworte_pflege.go":    444,
 		"internal/repository/titel_anlegen.go":         422,
 	}
 	aktuell := zeilenJeProgrammdatei(leseGoQuellen(t, "."))

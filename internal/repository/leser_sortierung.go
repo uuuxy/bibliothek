@@ -28,7 +28,7 @@ const (
 	SortiereSperre LeserSortierspalte = "sperre"
 )
 
-// LeserSortierspalten sind die erlaubten Werte, für die Prüfung an der API-Tür.
+// LeserSortierspalten sind die erlaubten Werte, für die Prüfung an der API-Tür (tuer.LeseSortierung).
 // Eine Liste und keine 15 if-Zweige: Sie steht auch in der Fehlermeldung.
 var LeserSortierspalten = []LeserSortierspalte{
 	SortiereName, SortiereKlasse, SortiereAusgeliehen, SortiereStatus, SortiereAbgang, SortiereSperre,
@@ -39,20 +39,6 @@ var LeserSortierspalten = []LeserSortierspalte{
 type LeserSortierung struct {
 	Spalte     LeserSortierspalte
 	Absteigend bool
-}
-
-// IstErlaubt meldet, ob die Spalte eine der bekannten ist. Die leere Spalte (Vorgabe)
-// gehört dazu.
-func (s LeserSortierung) IstErlaubt() bool {
-	if s.Spalte == SortiereKartei {
-		return true
-	}
-	for _, erlaubt := range LeserSortierspalten {
-		if s.Spalte == erlaubt {
-			return true
-		}
-	}
-	return false
 }
 
 // sqlSortierung baut die Liste für ORDER BY.

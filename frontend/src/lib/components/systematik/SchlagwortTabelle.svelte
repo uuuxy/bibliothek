@@ -11,6 +11,7 @@
 	 * off", das Menü als „supplementary action … in the trailing position".
 	 */
 	import Tabelle from '../ui/Tabelle.svelte';
+	import TabelleSortierKopf from '../ui/TabelleSortierKopf.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 	import Switch from '../ui/Switch.svelte';
@@ -25,9 +26,14 @@
 	 *   onumschalten: (id: string) => void,
 	 *   onalle: () => void,
 	 *   onfilter: (z: Zeile, an: boolean) => void,
-	 *   onwahl: (z: Zeile, id: string) => void
+	 *   onwahl: (z: Zeile, id: string) => void,
+	 *   sortierung?: { spalte: string, absteigend: boolean },
+	 *   onsortiere?: (spalte: string) => void
 	 * }} */
-	let { zeilen, auswahl, onumschalten, onalle, onfilter, onwahl } = $props();
+	let { zeilen, auswahl, onumschalten, onalle, onfilter, onwahl, sortierung, onsortiere } =
+		$props();
+	// Geordnet wird am Server (schlagwortPflegeListe.svelte.js), die Köpfe sagen nur, wonach.
+	const kopf = $derived({ sortierung, onsortiere });
 
 	const markiert = $derived(zeilen.filter((z) => auswahl.has(z.id)).length);
 	const alle = $derived(zeilen.length > 0 && markiert === zeilen.length);
@@ -49,9 +55,9 @@
 						aria-label="Alle angezeigten Schlagworte auswählen"
 					/>
 				</th>
-				<th>Schlagwort</th>
-				<th class="text-right">Titel</th>
-				<th>Filter im Portal</th>
+				<TabelleSortierKopf {...kopf} spalte="wort" text="Schlagwort" />
+				<TabelleSortierKopf {...kopf} spalte="titel" text="Titel" class="text-right" />
+				<TabelleSortierKopf {...kopf} spalte="filter" text="Filter im Portal" />
 				<th><span class="sr-only">Aktionen</span></th>
 			</tr>
 		</thead>
