@@ -67,6 +67,8 @@ Nur, was kein Test leisten kann.
 - [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
+- [ ] Wareneingang: Bucht man die Titel einer Bestellung einzeln ein, nennen die Meldung und
+  „Etiketten drucken“ nur die Exemplare des letzten Klicks. (5.281)
 
 ### Termin
 
@@ -201,6 +203,21 @@ brauchen 646 px. Die Liste links ist für zehn Zeichen gebaut, mit „ / Mül“
   die Tabelle rollt bei langen Signaturen waagerecht.
 
 Nächster Schritt: deine Antwort, vorher ein Bild.
+
+### 5.281 Etiketten nach dem Einbuchen in mehreren Schritten
+
+Nach dem Einbuchen meldet eine Snackbar „Eingebucht. N Exemplare brauchen noch ein Etikett.“ mit
+dem Knopf „Etiketten drucken“ (`Bestellwesen.svelte`). Zahl und Druckauftrag umfassen nur die
+Exemplare dieses Klicks. Bucht man zwei Titel einer Bestellung nacheinander ein, ersetzt die zweite
+Meldung die erste samt Knopf, und der Druckauftrag hält nur die zweite Buchung; die übrigen
+Exemplare stehen unter „Fehlende Etiketten“. Material 3 lässt eine Snackbar die vorige ersetzen,
+wenn sie den neueren Stand trägt („a snackbar with updated information can immediately replace an
+outdated snackbar“).
+
+- Vorschlag: Meldung und Druckauftrag nehmen alle eingebuchten Exemplare derselben Bestellung ohne
+  Etikett (`EtikettOffenBedingung`); was noch nicht geliefert ist, zählt nicht mit.
+
+Nächster Schritt: deine Entscheidung, ob das gebaut wird.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 

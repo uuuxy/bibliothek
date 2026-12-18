@@ -17,7 +17,7 @@ import { warenkorb } from './warenkorb.svelte.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { MITTEL, MITTEL_REIHENFOLGE, mittelVorschlag } from '../components/bestellungen/mittel.js';
 import { nachlassFuer, summeNachNachlass } from '../components/bestellungen/nachlass.js';
-import { anzahlText, verbindeSaetze } from '../utils/format.js';
+import { bestellMeldung, topfSatz } from '../components/bestellungen/bestellMeldung.js';
 
 /** @typedef {import('../components/bestellungen/mittel.js').Mittel} Mittel */
 /** @typedef {{ id: string, name: string, email: string, customerNumber: string, ist_hauptlieferant?: boolean, kundennummer_schultraeger?: string, nachlass_land?: number, nachlass_schultraeger?: number, nachlass_je_topf?: Record<string, number> }} Supplier */
@@ -414,8 +414,7 @@ class BestellStore {
 			for (const gruppe of this.gruppen) {
 				meldungen.push(await this.#bestelleGruppe(lieferant.id, gruppe));
 			}
-			// Eine Meldung für alle Töpfe, weil die zweite die erste ersetzte.
-			const satz = verbindeSaetze(...meldungen.map((m) => m.satz));
+			const satz = bestellMeldung(meldungen);
 			const fehler = meldungen.some((m) => m.fehler);
 			if (satz) snackbars.addToast(satz, fehler ? 'error' : 'success');
 			// Die nächste Bestellung beginnt mit der Vorbelegung, ein zweiter Versuch behält die Wahl.
@@ -465,9 +464,8 @@ class BestellStore {
 			warenkorb.nimmHeraus(new Set(gruppe.items.map((i) => i.id)));
 			delete this.pendingIdempotencyKeys[gruppe.mittel]; // erfolgreich → nächste Bestellung bekommt neuen Schlüssel
 			const n = antwort?.ordered_qty;
-			const info = n == null ? '' : `${anzahlText(n, 'Barcode', 'Barcodes')} reserviert`;
-			const satz = verbindeSaetze(antwort?.message ?? 'Bestellung ausgelöst', info);
-			return { satz: `${gruppe.label}: ${satz}`, fehler: antwort?.status === 'warning' };
+			const satz = topfSatz(gruppe.label, antwort?.message, n);
+			return { satz, fehler: antwort?.status === 'warning', menge: n };
 		} catch (e) {
 			return { satz: `${gruppe.label}: ${fehlertext(e)}`, fehler: true };
 		}
