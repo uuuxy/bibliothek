@@ -54,7 +54,7 @@
 	<span
 		aria-hidden="true"
 		class="{breite} h-0.5 shrink-0"
-		style="background:repeating-linear-gradient(90deg, {FARBE_AUSLEIHEN} 0 3px, transparent 3px 5px)"
+		style="background: repeating-linear-gradient(90deg, {FARBE_AUSLEIHEN} 0 3px, transparent 3px 5px)"
 	></span>
 {/snippet}
 
