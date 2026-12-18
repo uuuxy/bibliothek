@@ -782,6 +782,11 @@ aus. Zuerst steht, was nie ausgeliehen war, der älteste Zugang vorn, dann die �
 Gerade Verliehenes und ganz Gesperrtes (Präsenzbestand, nicht auffindbar) steht am Ende: Es ist nicht
 auszusondern.
 
+Unter „Fächer“ öffnet ein Fach dieselbe Detailseite als Liste seiner Titel (`?fach=`, leer für die
+Titel ohne Fach): die mit Exemplaren im Bestand oder Ausleihen im Zeitraum, gezählt wie die Zeile des
+Fachs, sodass sie zusammen deren Zahlen ergeben. Sie kommt ungekappt, weil sie gedruckt wird; der
+Bildschirm zeigt zuerst 50.
+
 Ein Klick auf einen Titel öffnet die Buchakte, und der Pfeil dort führt in die Statistik zurück. Die
 Statistik verlangt `view_stats`, Buchakte und Titel-Verwaltung `view_books`: Wer das nicht hat,
 sieht den Titel als Text und bei den Ladenhütern kein „Alle anzeigen“.

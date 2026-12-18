@@ -45,7 +45,7 @@ describe('Inhalt der Hilfe', () => {
 			['graduates', 2],
 			['orders', 7],
 			['inventory', 5],
-			['berichte', 5],
+			['berichte', 6],
 			['system-logs', 3],
 			['schuljahr', 5],
 			['systematik', 3],

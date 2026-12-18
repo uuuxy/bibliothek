@@ -15,9 +15,9 @@ import (
 	"github.com/pashagolub/pgxmock/v6"
 )
 
-// Der LMF-Filter muss in allen fünf Abfragen der Statistik ankommen (Renner, Ladenhüter,
-// Kennzahlen, Monatstrend, Fächer): pgxmock vergleicht per Muster, ein fehlendes Stück des
-// Filters ließe die Erwartung fehlschlagen.
+// Der LMF-Filter muss in allen sechs Abfragen der Statistik ankommen (Renner, Ladenhüter,
+// Kennzahlen, Monatstrend, Fächer, Titel eines Fachs): pgxmock vergleicht per Muster, ein
+// fehlendes Stück des Filters ließe die Erwartung fehlschlagen.
 func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 	mock, err := pgxmock.NewPool()
 	if err != nil {
@@ -39,8 +39,12 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben", "ausleihen_vorjahr"}).AddRow("2026-10", 3, 1, 2))
 	mock.ExpectQuery(`WITH bestand AS \([\s\S]*AND t\.ist_lernmittel[\s\S]*FULL JOIN`).
 		WillReturnRows(pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Mathematik", 120, 35))
+	mock.ExpectQuery(`WITH bestand AS \(\s*SELECT e\.titel_id[\s\S]*AND t\.ist_lernmittel[\s\S]*FULL JOIN`).
+		WithArgs("Mathematik").
+		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count"}).
+			AddRow("t1", "LMF-Mathe 7", "Verlag", "978-3", "", "Ma 7", 2023, 30, 42))
 
-	req := httptest.NewRequest(http.MethodGet, "/api/statistiken?type=lmf", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/statistiken?type=lmf&fach=Mathematik", nil)
 	rec := httptest.NewRecorder()
 	server.Statistik()(rec, req)
 
@@ -61,6 +65,7 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		`"nicht_gelesen":[]`,
 		`"ausleihen_vorjahr":2`,
 		`"faecher":[{"fach":"Mathematik","exemplare":120,"ausleihen":35}]`,
+		`"fach_titel":[{"id":"t1","titel":"LMF-Mathe 7","autor":"Verlag","isbn":"978-3","cover_url":"","systematik":"Ma 7","erscheinungsjahr":2023,"exemplare":30,"count":42}]`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("Antwort enthält %s nicht: %s", want, body)
@@ -73,9 +78,10 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 
 // Ein Abschnitt, der nicht gelesen wurde, steht in nicht_gelesen. Sonst sähe die Seite einen
 // leeren Abschnitt und zeigte den Leerzustand, bei den Ladenhütern „Keine Ladenhüter" in Grün.
-// Die Abfragen danach werden beantwortet: Die Tür liest weiter, statt abzubrechen.
+// Die Abfragen danach werden beantwortet: Die Tür liest weiter, statt abzubrechen. Die Titel eines
+// Fachs liest sie nur mit ?fach; ohne fragte eine sechste Abfrage ins Leere und stünde hier.
 func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
-	for _, scheitert := range []string{"renner", "ladenhueter", "kennzahlen", "monats_trend", "faecher"} {
+	for _, scheitert := range []string{"renner", "ladenhueter", "kennzahlen", "monats_trend", "faecher", "fach_titel"} {
 		t.Run(scheitert, func(t *testing.T) {
 			mock, err := pgxmock.NewPool()
 			if err != nil {
@@ -97,9 +103,18 @@ func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
 					AddRow(10, 9, 2, 0, 0.0, 0.0, 22.2)},
 				{"monats_trend", `WITH monate AS \(`, pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben", "ausleihen_vorjahr"}).AddRow("2026-10", 3, 1, 2)},
 				{"faecher", `WITH bestand AS \(`, pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Deutsch", 40, 9)},
+				{"fach_titel", `WITH bestand AS \(\s*SELECT e\.titel_id`, pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count"}).
+					AddRow("t3", "Tschick", "Herrndorf", "", "", "De 3", 2010, 2, 5)},
+			}
+			adresse := "/api/statistiken?fach=Deutsch"
+			if scheitert != "fach_titel" {
+				adresse, abfragen = "/api/statistiken", abfragen[:5]
 			}
 			for _, a := range abfragen {
 				erwartung := mock.ExpectQuery(a.muster)
+				if a.abschnitt == "fach_titel" {
+					erwartung.WithArgs("Deutsch")
+				}
 				if a.abschnitt == scheitert {
 					erwartung.WillReturnError(errors.New("verbindung abgebrochen"))
 				} else {
@@ -108,7 +123,7 @@ func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
 			}
 
 			rec := httptest.NewRecorder()
-			server.Statistik()(rec, httptest.NewRequest(http.MethodGet, "/api/statistiken", nil))
+			server.Statistik()(rec, httptest.NewRequest(http.MethodGet, adresse, nil))
 			if rec.Code != http.StatusOK {
 				t.Fatalf("rec.Code = %d, erwartet 200: %s", rec.Code, rec.Body.String())
 			}

@@ -58,7 +58,8 @@
 		uiStore.activeTab = 'book_detail';
 	}
 
-	// Wohin der Pfeil der Buchakte führt (uiStore.buchakteAus), sonst in den Katalog.
+	// Wohin der Pfeil der Buchakte führt (uiStore.buchakteAus), sonst in den Katalog; von der Seite
+	// eines Fachs zum Fach (unten am Aufruf: Der Effekt, der fachSeite zurücksetzt, liest sie nicht).
 	/** @type {Record<string, string>} */
 	const WEG_ZURUECK = {
 		kiosk: 'zur Ausleihe',
@@ -186,7 +187,9 @@
 		<div class="w-full animate-fade-in">
 			<Buchakte
 				titelId={appState.activeBookId}
-				zurueck={WEG_ZURUECK[uiStore.buchakteAus]}
+				zurueck={uiStore.buchakteAus === 'stats_detail' && appState.fachSeite.fach !== null
+					? 'zum Fach'
+					: WEG_ZURUECK[uiStore.buchakteAus]}
 				onBack={verlasseBuchakte}
 			/>
 		</div>

@@ -1,6 +1,6 @@
 // utils/listenDruck.js
 // Gerüst und Fenster für den Ausdruck einer Liste (Ausleiher eines Titels, Mahnliste,
-// Fehlbestand einer Inventur, Bücherliste).
+// Fehlbestand einer Inventur, Bücherliste, Fächer der Statistik).
 //
 // Das Gerüst nimmt nur Text entgegen und maskiert jede Einsetzstelle selbst. Ein Aufrufer
 // kann die Maskierung so nicht vergessen, und eine neue Spalte ist von selbst geschützt.
@@ -20,6 +20,7 @@ const STIL = `
   .overdue { color: #e11d48; font-weight: bold; }
   .mono { font-family: monospace; }
   .schmal { width: 1%; white-space: nowrap; }
+  .zahl { text-align: right; }
   .gruppe { break-after: avoid; }
   .gruppe th { background: none; color: #1e293b; font-size: 0.875rem; padding-top: 0.9rem; }
   .kaestchen::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; border: 1px solid #475569; border-radius: 2px; vertical-align: middle; }
@@ -36,8 +37,8 @@ export const FENSTER_BLOCKIERT = 'Bitte erlaube Popups, um die Liste zu drucken'
  * @typedef {string | { text: string, klasse?: string }} Zelle
  *   `klasse` im Rumpf: overdue, mono oder kaestchen (ein leeres Kästchen zum Abhaken mit
  *   dem Stift, die Zelle bleibt ohne Text). Im Kopf: schmal — die Spalte nimmt nur die
- *   Breite ihres Inhalts und bricht nicht um, der Rest bleibt den Textspalten. Die Klasse
- *   des Kopfs gilt für jede Zelle seiner Spalte.
+ *   Breite ihres Inhalts und bricht nicht um, der Rest bleibt den Textspalten; zahl — rechtsbündig
+ *   wie die Zahlen am Bildschirm. Die Klasse des Kopfs gilt für jede Zelle seiner Spalte.
  */
 
 /** @param {Zelle} zelle */

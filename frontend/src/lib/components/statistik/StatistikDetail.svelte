@@ -1,15 +1,18 @@
 <!-- @component StatistikDetail — die beliebtesten Titel, mit eigener Adresse (/statistiken/renner).
      Alle Ladenhüter stehen in der Titel-Verwaltung, nach „Zuletzt geliehen“ geordnet.
      Lädt die volle Liste selbst (limit=100) mit Zeitraum und Bestand der Übersicht; die
-     Filter der Seite laufen rein clientseitig. -->
+     Filter der Seite laufen rein clientseitig. Mit appState.fachSeite.fach zeigt die Seite
+     stattdessen die Titel dieses Fachs, wie Googles Search Console eine Zeile zum Filter macht. -->
 <script>
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { statistikAbruf, statistikParameter, statistikSatz } from './statistikAbruf.svelte.js';
-	import BuchCover from '../ui/BuchCover.svelte';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
-	import TitelZurAkte from './TitelZurAkte.svelte';
+	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+	import { baueFachTitelDruckHtml, fachName, fachSatz } from '../../utils/statistikDruck.js';
+	import StatistikTitelZeilen from './StatistikTitelZeilen.svelte';
 	import Select from '../ui/Select.svelte';
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
@@ -24,19 +27,23 @@
 		...werte.map((w) => ({ value: w, label: w }))
 	];
 
-	/** @typedef {{ id: string, titel: string, autor: string, isbn?: string, cover_url?: string, fachbereich?: string, systematik?: string, erscheinungsjahr?: number, count?: number }} StatRow */
+	/** @typedef {{ id: string, titel: string, autor: string, isbn?: string, cover_url?: string, fachbereich?: string, systematik?: string, erscheinungsjahr?: number, exemplare?: number, count?: number }} StatRow */
 
 	// Zeitraum und Bestand der Übersicht: „Alle anzeigen" zeigt dieselbe Auswahl wie die Karte.
 	const filter = $derived(appState.statistikAuswahl);
+	// null: die Renner; sonst die Titel dieses Fachs ("" = ohne Fach).
+	const fach = $derived(appState.fachSeite.fach);
 
 	// Refresh-fest: die Seite lädt ihre Daten selbst (kein Übergabe-Prop vom Dashboard).
 	// Reihenfolge-Schutz und Fehlerzustand: statistikAbruf.
 	const abruf = statistikAbruf();
 	/** @type {StatRow[]} */
-	const items = $derived(abruf.daten?.popular_titles ?? []);
-	const fetchListe = () => abruf.laden(statistikParameter(filter));
+	const items = $derived(abruf.daten?.[fach === null ? 'popular_titles' : 'fach_titel'] ?? []);
+	const fetchListe = () => abruf.laden(statistikParameter(filter, fach));
 	// Eine leere Liste, die der Server nicht lesen konnte, ist kein leerer Bestand.
-	const nichtGeladen = $derived(abruf.fehler || abruf.fehlt('renner'));
+	const nichtGeladen = $derived(
+		abruf.fehler || abruf.fehlt(fach === null ? 'renner' : 'fach_titel')
+	);
 
 	$effect(() => {
 		fetchListe();
@@ -71,6 +78,17 @@
 			return passtZurSuche(auswahl.suche, i.titel, i.autor);
 		})
 	);
+
+	// Die Titel eines Fachs kommen vollständig, für den Druck; der Bildschirm zeigt zuerst 50, wie
+	// das Mahnwesen. In appState, weil die Buchakte die Seite abbaut.
+	const sichtbar = $derived(
+		fach === null ? gefiltert : gefiltert.slice(0, appState.fachSeite.gezeigt)
+	);
+
+	function drucke() {
+		const html = baueFachTitelDruckHtml(fach ?? '', gefiltert, filter);
+		if (!druckeDokument(html)) snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+	}
 </script>
 
 <Seitenrahmen>
@@ -91,8 +109,12 @@
 
 	<header class="space-y-4">
 		<div>
-			<h1 class="text-xl text-on-surface">Beliebteste Titel</h1>
-			<p class="mt-1 text-sm text-on-surface-variant">{statistikSatz(filter)}</p>
+			<h1 class="text-xl text-on-surface">
+				{fach === null ? 'Beliebteste Titel' : fachName(fach)}
+			</h1>
+			<p class="mt-1 text-sm text-on-surface-variant">
+				{fach === null ? statistikSatz(filter) : fachSatz(fach, filter)}
+			</p>
 		</div>
 
 		<!-- Lokale Filterzeile -->
@@ -103,18 +125,30 @@
 				etikett="Titel oder Autor suchen"
 				klasse="flex-1 min-w-40"
 			/>
-			<Select
-				bind:value={appState.rennerFilter.fach}
-				options={mitAlle('Fachbereich: alle', fachOptionen)}
-				class="w-56"
-				aria-label="Nach Fachbereich filtern"
-			/>
-			<Select
-				bind:value={appState.rennerFilter.systematik}
-				options={mitAlle('Systematik: alle', systematikOptionen)}
-				class="w-56"
-				aria-label="Nach Systematik filtern"
-			/>
+			{#if fach === null}
+				<Select
+					bind:value={appState.rennerFilter.fach}
+					options={mitAlle('Fachbereich: alle', fachOptionen)}
+					class="w-56"
+					aria-label="Nach Fachbereich filtern"
+				/>
+				<Select
+					bind:value={appState.rennerFilter.systematik}
+					options={mitAlle('Systematik: alle', systematikOptionen)}
+					class="w-56"
+					aria-label="Nach Systematik filtern"
+				/>
+			{:else}
+				<!-- Über einer Liste mit Text, wie an den übrigen Listen (BuchakteAusleiher). -->
+				<Button
+					variant="secondary"
+					onclick={drucke}
+					disabled={abruf.loading || gefiltert.length === 0}
+				>
+					<Icon name="print" />
+					Liste drucken
+				</Button>
+			{/if}
 		</div>
 		{#if !abruf.loading && !nichtGeladen}
 			<p class="text-label-small text-on-surface-variant">
@@ -138,35 +172,13 @@
 			{items.length === 0 ? 'Noch keine Daten vorhanden' : 'Keine Einträge für diese Filter'}
 		</div>
 	{:else}
-		<ul class="divide-y divide-outline-variant border-t border-outline-variant">
-			<!-- Key ist die Titel-ID: Titel+ISBN taugt nicht, zwei Titel dürfen gleich
-			     heissen und beide ohne ISBN sein (doppelter Key = Absturz der Ansicht). -->
-			{#each gefiltert as row (row.id)}
-				<li class="py-3.5 flex items-center gap-4">
-					<BuchCover
-						coverUrl={row.cover_url}
-						isbn={row.isbn}
-						titel={row.titel}
-						nurGespeichert
-						dekorativ
-					/>
-					<div class="min-w-0 flex-1">
-						<TitelZurAkte id={row.id} titel={row.titel} />
-						<p class="text-xs text-on-surface-variant truncate">
-							{row.autor || '–'}
-							{#if row.fachbereich}· {row.fachbereich}{/if}
-							{#if row.systematik}· <span class="font-mono">{row.systematik}</span>{/if}
-							{#if row.erscheinungsjahr}· {row.erscheinungsjahr}{/if}
-						</p>
-					</div>
-					<div class="shrink-0 text-right">
-						<span class="text-body-medium-emphasized text-on-surface tabular-nums">
-							{row.count}×
-						</span>
-						<span class="block text-body-small-emphasized text-on-surface-variant">geliehen</span>
-					</div>
-				</li>
-			{/each}
-		</ul>
+		<StatistikTitelZeilen zeilen={sichtbar} alleZeitraeume={filter.zeitraum === 'all'} />
+		{#if sichtbar.length < gefiltert.length}
+			<div class="flex justify-center pt-2">
+				<Button variant="secondary" onclick={() => (appState.fachSeite.gezeigt += 50)}>
+					Mehr laden, noch {anzahlText(gefiltert.length - sichtbar.length, 'Zeile', 'Zeilen')} übrig
+				</Button>
+			</div>
+		{/if}
 	{/if}
 </Seitenrahmen>

@@ -435,7 +435,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/print/rechnung/{schueler_id}":    {URL: "/api/print/rechnung/" + w.schuelerID, Positiv: []string{"Vogelbeere", "Kanariweg", "Kanaristadt"}},
 		"GET /api/print/kontoauszug/{schueler_id}": {URL: "/api/print/kontoauszug/" + w.schuelerID, Positiv: []string{"Vogelbeere"}},
 		"GET /api/dashboard/summary":               {URL: "/api/dashboard/summary"},
-		"GET /api/statistiken":                     {URL: "/api/statistiken"},
+		"GET /api/statistiken":                     {URL: "/api/statistiken?fach="},
 		"GET /api/systematics":                     {URL: "/api/systematics"},
 		"GET /api/faecher":                         {URL: "/api/faecher"},
 		"GET /api/admin/auditlog":                  {URL: "/api/admin/auditlog"},
