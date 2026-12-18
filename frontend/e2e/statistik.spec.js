@@ -37,7 +37,7 @@ test('Statistik: beliebteste Titel öffnen, filtern, schließen', async ({ page 
 
 	const panel = page.getByRole('main');
 	await expect(panel.getByRole('heading', { name: 'Beliebteste Titel' })).toBeVisible();
-	await expect(panel.getByText(/von \d+ Einträgen/)).toBeVisible();
+	await expect(panel.getByText(/von \d+ Eintr(ag|ägen)/)).toBeVisible();
 
 	// Clientseitiger Filter: Nonsens-Suchbegriff leert die Liste ohne API-Call
 	await panel.getByPlaceholder('Titel oder Autor …').fill('xx-niemals-treffer-xx');
@@ -46,7 +46,7 @@ test('Statistik: beliebteste Titel öffnen, filtern, schließen', async ({ page 
 	await expect(
 		page.getByText(/Keine Einträge für diese Filter|Noch keine Daten vorhanden/)
 	).toBeVisible();
-	await expect(page.getByText(/^0 von \d+ Einträgen/)).toBeVisible();
+	await expect(page.getByText(/^0 von \d+ Eintr(ag|ägen)/)).toBeVisible();
 
 	// Zurück zur Übersicht über den Pfeil der Leiste.
 	await page.getByRole('button', { name: 'Zurück zur Statistik', exact: true }).click();
@@ -143,4 +143,51 @@ test('Statistik: vom Titel in die Buchakte und zurück', async ({ page }) => {
 		.click();
 	await expect(page).toHaveURL(/\/statistiken\/renner$/);
 	await expect(page.getByText('in den letzten 30 Tagen')).toBeVisible();
+});
+
+// Ein Fach öffnet die Seite seiner Titel, auch der nie geliehenen. Aus der Buchakte führt der Pfeil
+// zurück zum Fach, von dort zur Statistik, die weiter die Fächer zeigt.
+test('Statistik: vom Fach zu seinen Titeln und zurück', async ({ page }) => {
+	const s = uniqueSuffix().slice(0, 8);
+	const [fach, titel] = [`E2E-Fach ${s}`, `E2E-Fachtitel ${s}`];
+	seedTitelMitExemplar(angelegt, titel);
+	seedSQL(`
+		INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ('E2EF${s}', '${fach}');
+		UPDATE buecher_titel SET subject = '${fach}' WHERE titel = '${titel}';
+	`);
+	try {
+		await uiLogin(page);
+		await page.getByRole('button', { name: 'Berichte', exact: true }).click();
+		await page.getByRole('tab', { name: 'Statistiken' }).click();
+		await page.getByRole('button', { name: 'Fächer', exact: true }).click();
+		await expect(page.getByRole('button', { name: 'Liste drucken' })).toBeEnabled();
+		await page.getByRole('button', { name: fach, exact: true }).click();
+
+		await expect(page.getByRole('heading', { level: 1, name: fach })).toBeVisible();
+		const zeile = page.getByRole('listitem').filter({ hasText: titel });
+		await expect(zeile).toContainText('1 Exemplar');
+		await expect(zeile).toContainText('Nie');
+		await expect(page.getByRole('button', { name: 'Liste drucken' })).toBeEnabled();
+
+		await page.getByRole('button', { name: titel, exact: true }).click();
+		await expect(page).toHaveURL(/\/medienkatalog\/buch\//);
+		await page.goBack();
+		await expect(page.getByRole('heading', { level: 1, name: fach })).toBeVisible();
+		await page.getByRole('button', { name: titel, exact: true }).click();
+		await page.getByRole('button', { name: 'Zurück zum Fach', exact: true }).click();
+		await expect(page.getByRole('heading', { level: 1, name: fach })).toBeVisible();
+
+		await page.getByRole('button', { name: 'Zurück zur Statistik', exact: true }).click();
+		await expect(page.getByRole('button', { name: 'Fächer', exact: true })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		await expect(page.getByRole('button', { name: fach, exact: true })).toBeVisible();
+	} finally {
+		// Der Titel geht erst nach diesem Fall (angelegt); solange hält er das Fach (RESTRICT).
+		seedSQL(`
+			UPDATE buecher_titel SET subject = NULL WHERE subject = '${fach}';
+			DELETE FROM systematik_kategorien WHERE bezeichnung = '${fach}';
+		`);
+	}
 });

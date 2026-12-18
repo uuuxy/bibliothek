@@ -2,7 +2,7 @@ import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
 import { uiStore } from '../../lib/stores/uiStore.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' | 'faecher' }, rennerFilter: { suche: string, fach: string, systematik: string }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number, sortierung: { spalte: string, absteigend: boolean } }, maskeAus: { reiter: string, ausAkte: boolean, akte: string | null } | null }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' | 'faecher' }, rennerFilter: { suche: string, fach: string, systematik: string }, fachSeite: { fach: string | null, gezeigt: number }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number, sortierung: { spalte: string, absteigend: boolean } }, maskeAus: { reiter: string, ausAkte: boolean, akte: string | null } | null }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -34,6 +34,8 @@ export const appState = $state({
 	berichteReiter: 'zugangsbuch',
 	statistikAuswahl: { zeitraum: 'all', medientyp: '', analyse: 'renner' },
 	rennerFilter: { suche: '', fach: 'alle', systematik: 'alle' },
+	// Mit fach zeigt dieselbe Seite die Titel eines Fachs ("" = ohne Fach), davon zuerst 50.
+	fachSeite: { fach: null, gezeigt: 50 },
 	// Wie viele Zeilen der Mahnliste geladen sind, Suchwort und Klasse der Abgänger: Aus beiden Listen
 	// geht die Leserakte auf, und zurück stehen sie, wie sie waren.
 	mahnlisteGezeigt: 50,
@@ -144,6 +146,7 @@ export function beginneBerichteVorn() {
 /** Dasselbe für die beliebtesten Titel; die Übersicht der Statistik behält dabei ihre Auswahl. */
 export function beginneRennerVorn() {
 	appState.rennerFilter = { suche: '', fach: 'alle', systematik: 'alle' };
+	appState.fachSeite = { fach: null, gezeigt: 50 };
 }
 
 /** Dasselbe für die Mahnliste; Reiter, Klasse und Suchwort hält ihr Store bis zum Abmelden. */

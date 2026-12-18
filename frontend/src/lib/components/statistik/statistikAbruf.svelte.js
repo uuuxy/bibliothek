@@ -6,12 +6,14 @@ import { apiFetch, leseApiFehler } from '../../apiFetch.js';
  * Die Anfrage an `/api/statistiken` zur Auswahl der Übersicht. Übersicht und Detailseite bauen
  * sie hier, damit „Alle anzeigen" dieselben Titel zeigt wie die Karte davor.
  * @param {StatistikFilter} filter
+ * @param {string | null} [fach] lädt dazu die Titel dieses Fachs ("" = ohne Fach)
  */
-export function statistikParameter({ zeitraum, medientyp }) {
+export function statistikParameter({ zeitraum, medientyp }, fach = null) {
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	const params = new URLSearchParams({ limit: '100' });
 	if (zeitraum !== 'all') params.set('zeitraum', zeitraum);
 	if (medientyp) params.set('type', medientyp);
+	if (fach !== null) params.set('fach', fach);
 	return params;
 }
 
@@ -26,12 +28,13 @@ const BESTAND_SATZ = /** @type {Record<string, string>} */ ({
 
 /**
  * Der Satz unter der Überschrift der Detailseite: was die Liste zeigt, mit der Auswahl, die sie
- * geladen hat.
+ * geladen hat. Die Seite eines Fachs und die gedruckten Listen beginnen ihn anders.
  * @param {StatistikFilter} filter
+ * @param {string} [anfang]
  */
-export function statistikSatz({ zeitraum, medientyp }) {
+export function statistikSatz({ zeitraum, medientyp }, anfang = 'Nach Anzahl der Ausleihen') {
 	const zeit = ZEITRAUM_SATZ[zeitraum] ?? ', alle Zeiträume';
-	return `Nach Anzahl der Ausleihen${zeit}${BESTAND_SATZ[medientyp] ?? ''}`;
+	return `${anfang}${zeit}${BESTAND_SATZ[medientyp] ?? ''}`;
 }
 
 /**
@@ -85,7 +88,7 @@ export function statistikAbruf() {
 		/**
 		 * Ob der Server einen Abschnitt nicht lesen konnte (`nicht_gelesen`). Er steht dann leer
 		 * in der Antwort und ist kein leerer Bestand.
-		 * @param {'renner' | 'ladenhueter' | 'kennzahlen' | 'monats_trend' | 'faecher'} abschnitt
+		 * @param {'renner' | 'ladenhueter' | 'kennzahlen' | 'monats_trend' | 'faecher' | 'fach_titel'} abschnitt
 		 */
 		fehlt(abschnitt) {
 			return daten?.nicht_gelesen?.includes(abschnitt) ?? false;

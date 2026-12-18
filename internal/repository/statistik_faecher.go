@@ -54,3 +54,61 @@ func LadeAusleihenJeFach(ctx context.Context, db Datenbank, ausleihenFilter, typ
 	}
 	return faecher, zeilen.Err()
 }
+
+// FachTitel ist ein Titel auf der Seite eines Fachs, mit den Feldern einer Zeile der Renner, seinen
+// Exemplaren im Bestand und seinen Ausleihen im Zeitraum.
+type FachTitel struct {
+	ID               string `json:"id"`
+	Titel            string `json:"titel"`
+	Autor            string `json:"autor"`
+	ISBN             string `json:"isbn"`
+	CoverURL         string `json:"cover_url"`
+	Systematik       string `json:"systematik,omitempty"`
+	Erscheinungsjahr int    `json:"erscheinungsjahr,omitempty"`
+	Exemplare        int    `json:"exemplare"`
+	Anzahl           int    `json:"count"`
+}
+
+// LadeTitelImFach liefert die Titel eines Fachs ("" = ohne Fach) und zählt wie
+// LadeAusleihenJeFach: die Titel mit Exemplaren im Bestand und die mit Ausleihen im Zeitraum, auch
+// wenn keins ihrer Exemplare mehr im Bestand ist. Zusammen ergeben die Zeilen so die Zahlen des
+// Fachs. Die meistgeliehenen stehen vorn. Die Liste ist vollständig, weil die Seite sie druckt.
+func LadeTitelImFach(ctx context.Context, db Datenbank, fach, ausleihenFilter, typFilter string) ([]FachTitel, error) {
+	q := fmt.Sprintf(`
+		WITH bestand AS (
+			SELECT e.titel_id, COUNT(*)::int AS n
+			FROM buecher_exemplare e
+			JOIN buecher_titel t ON t.id = e.titel_id
+			WHERE COALESCE(t.subject, '') = $1 AND %[3]s AND NOT e.ist_ausgesondert %[2]s
+			GROUP BY 1
+		), ausl AS (
+			SELECT e.titel_id, COUNT(*)::int AS n
+			FROM ausleihen a
+			JOIN buecher_exemplare e ON e.id = a.exemplar_id
+			JOIN buecher_titel t ON t.id = e.titel_id
+			WHERE COALESCE(t.subject, '') = $1 %[1]s %[2]s
+			GROUP BY 1
+		)
+		SELECT t.id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''), coalesce(t.cover_url, ''),
+		       coalesce(t.signatur, ''), coalesce(t.erscheinungsjahr, 0), COALESCE(b.n, 0), COALESCE(al.n, 0)
+		FROM bestand b
+		FULL JOIN ausl al ON al.titel_id = b.titel_id
+		JOIN buecher_titel t ON t.id = COALESCE(b.titel_id, al.titel_id)
+		ORDER BY COALESCE(al.n, 0) DESC, t.titel COLLATE deutsch, t.id
+	`, ausleihenFilter, typFilter, sqlWarImBestand)
+	zeilen, err := db.Query(ctx, q, fach)
+	if err != nil {
+		return nil, err
+	}
+	defer zeilen.Close()
+	titel := []FachTitel{}
+	for zeilen.Next() {
+		var f FachTitel
+		if err := zeilen.Scan(&f.ID, &f.Titel, &f.Autor, &f.ISBN, &f.CoverURL, &f.Systematik,
+			&f.Erscheinungsjahr, &f.Exemplare, &f.Anzahl); err != nil {
+			return nil, zeileUnlesbar(err)
+		}
+		titel = append(titel, f)
+	}
+	return titel, zeilen.Err()
+}

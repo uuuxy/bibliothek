@@ -38,3 +38,10 @@
 - Titel oder Autor suchen: In der ganzen Liste der Renner.
 - Nach Fachbereich filtern, Nach Systematik filtern: Grenzt die Liste ein.
 - Zurück zur Statistik: Der Pfeil oben links.
+## Fächer | Berichte › Statistiken › Fächer | view_stats
+~ Fach, Sachgruppe, Ausleihen je Exemplar, Titel eines Fachs
+- Fächer: Je Fach die Exemplare im Bestand, die Ausleihen im Zeitraum und die Ausleihen je Exemplar. Ein Klick auf den Kopf einer Spalte ordnet danach.
+- Fach: Ein Klick zeigt seine Titel, die meistgeliehenen zuerst, auch die nie geliehenen.
+- Liste drucken: Das Druckersymbol neben „Fächer“ druckt die Tabelle; auf der Seite eines Fachs druckt der Knopf alle seine Titel.
+- Mehr laden: Zeigt die nächsten 50 Titel des Fachs.
+- Zurück zum Fach: Der Pfeil der Buchakte, wenn sie von der Seite eines Fachs aufging. {view_books}

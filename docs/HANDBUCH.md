@@ -316,7 +316,10 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   übernommenen früheren Ausleihen eingeschlossen. Unter **Fächer** stehen je Fach die Exemplare im
   Bestand, die Ausleihen im gewählten Zeitraum und die Ausleihen je Exemplar. Die Ausleihen eines
   ausgesonderten Exemplars zählen weiter, das Exemplar selbst nicht mehr; ein Fach ohne Exemplar im
-  Bestand hat deshalb Ausleihen, aber keine Quote.
+  Bestand hat deshalb Ausleihen, aber keine Quote. Ein Klick auf ein Fach zeigt seine Titel mit
+  Exemplaren und Ausleihen, die meistgeliehenen zuerst, auch die nie geliehenen; zusammen ergeben sie
+  die Zahlen der Zeile. Das Druckersymbol neben „Fächer“ druckt die Tabelle in ihrer Ordnung, „Liste
+  drucken“ auf der Seite eines Fachs alle Titel, auch die unter „Mehr laden“.
 
 ---
 

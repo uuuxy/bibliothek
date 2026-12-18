@@ -1,6 +1,6 @@
 <!-- @component StatistikAnalysen — die Card „Bestands-Analysen“ der Statistik: Renner oder
      Ladenhüter, je die ersten acht, oder die Fächer. „Alle anzeigen“ führt zur ganzen Liste der
-     Renner oder Ladenhüter; die Fächer stehen schon alle da. -->
+     Renner oder Ladenhüter; die Fächer stehen schon alle da, an ihrer Stelle druckt ein Symbol. -->
 <script>
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
@@ -31,6 +31,7 @@
 	// Eine Tabelle statt zwei gibt jeder Zeile mehr Platz.
 	const liste = $derived((auswahl.analyse === 'renner' ? renner : ladenhueter).slice(0, 8));
 	const leer = $derived(auswahl.analyse === 'faecher' ? faecher.length === 0 : liste.length === 0);
+	let faecherTabelle = $state();
 
 	// Alle Renner zeigt die Detailseite, alle Ladenhüter die Titel-Verwaltung, nach „Zuletzt geliehen“
 	// geordnet: Dort lassen sie sich ansehen und löschen. Sie verlangt view_books.
@@ -134,7 +135,19 @@
 			wert={auswahl.analyse}
 			onwahl={(v) => (auswahl.analyse = v === 'ladenhueter' || v === 'faecher' ? v : 'renner')}
 		/>
-		{#if auswahl.analyse === 'renner' || (auswahl.analyse === 'ladenhueter' && darfKatalog)}
+		<!-- Im Kopf einer Karte, neben den Segmenten, ein Symbolknopf (M3 Icon buttons: „commonly used
+		     in … cards"); sein Name steht im Tooltip. Über einer Liste steht „Liste drucken“ mit Text. -->
+		{#if auswahl.analyse === 'faecher'}
+			<Button
+				variant="symbol"
+				aria-label="Liste drucken"
+				data-tip="Liste drucken"
+				disabled={leer || nichtGeladen('faecher')}
+				onclick={() => faecherTabelle?.drucke()}
+			>
+				<Icon name="print" />
+			</Button>
+		{:else if auswahl.analyse === 'renner' || (auswahl.analyse === 'ladenhueter' && darfKatalog)}
 			<Button
 				variant="secondary"
 				size="sm"
@@ -163,7 +176,7 @@
 			]
 		)}
 	{:else if auswahl.analyse === 'faecher'}
-		<StatistikFaecher {faecher} />
+		<StatistikFaecher bind:this={faecherTabelle} {faecher} />
 	{:else if auswahl.analyse === 'renner'}
 		{@render titelTabelle('Renner: meistausgeliehene Titel', 'Ausleihen', ausleihZahl)}
 	{:else}
