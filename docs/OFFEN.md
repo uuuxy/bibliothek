@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 17.12.2026
+Stand: 18.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -51,7 +51,7 @@ Nur, was kein Test leisten kann.
   den größten Teil trägt ein Test der Etiketten. (5.278)
 - [ ] Signaturen: Die Bücher einer Signatur sortieren noch nicht per Klick auf den Spaltenkopf;
   entscheiden, welche Spalten, damit die Tabelle bei 1280 px neben die Liste passt. (5.279)
-- [ ] Betriebsbereitschaft: Der Hinweis bei überfälligen Löschroutinen nennt die Container-Logs;
+- [x] Betriebsbereitschaft: Der Hinweis bei überfälligen Löschroutinen nennt die Container-Logs;
   entscheiden, ob er auf „Einstellungen → Fehler im Log“ zeigt. (5.280)
 
 ### Vielleicht einbauen
@@ -201,21 +201,6 @@ brauchen 646 px. Die Liste links ist für zehn Zeichen gebaut, mit „ / Mül“
   die Tabelle rollt bei langen Signaturen waagerecht.
 
 Nächster Schritt: deine Antwort, vorher ein Bild.
-
-### 5.280 Hinweis bei überfälligen Löschroutinen
-
-Der Befund „DSGVO-Löschroutinen“ der Betriebsbereitschaft nennt als Abhilfe: „Container-Logs der
-letzten Nacht nach der genannten Routine durchsuchen, dort steht der Fehlertext“
-(`pruefeLoeschroutinen` in `internal/bereitschaft/loeschfristen.go`, ebenso im Fall „nicht
-erhoben“). Wer im Programm die Betriebsbereitschaft liest, hat diesen Zugang in der Regel nicht.
-Scheitert ein Lauf, schreibt er eine
-Logzeile mit dem Feld `fehler` („Scheduler Lesehistorie: …“); „Einstellungen → Fehler im Log“ und
-die tägliche Mail zeigen davon Ursache und letzte Zeile (`logger.Fehlergruppe`).
-
-- Offene Frage: Nennt der Hinweis zuerst „Einstellungen → Fehler im Log“ und die Container-Logs
-  nur für den Fall, dass dort nichts steht (dann lief der Nachtlauf gar nicht)? Empfehlung: ja.
-
-Nächster Schritt: deine Antwort; sichtbarer Text, deshalb erst danach.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
