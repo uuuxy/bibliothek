@@ -290,8 +290,9 @@ describe('bestellStore.submitOrder', () => {
 		bestellAntwort({ status: 'success', message: 'ok', ordered_qty: 2 });
 		imKorb(zeile('t7', { menge: 2 }));
 		await bestellStore.submitOrder();
+		// Eine Bestellung nennt ihre Zahl selbst; eine Gesamtzahl davor wiederholte sie nur.
 		expect(snackbars.addToast).toHaveBeenLastCalledWith(
-			expect.stringContaining('ok. 2 Barcodes reserviert.'),
+			'Schülerbücherei: ok. 2 Barcodes reserviert.',
 			'success'
 		);
 
@@ -775,7 +776,7 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 		expect(bestellStore.cart).toEqual([]);
 		expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
 			[
-				'Lernmittelfreiheit: ok. 1 Barcode reserviert. Schülerbücherei: ok. 1 Barcode reserviert.',
+				'2 Exemplare bestellt. Lernmittelfreiheit: ok. 1 Barcode reserviert. Schülerbücherei: ok. 1 Barcode reserviert.',
 				'success'
 			]
 		]);
@@ -851,6 +852,46 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 		expect(payloads).toHaveLength(3);
 		expect(payloads[2].mittel).toBe('schultraeger');
 		expect(payloads[2].idempotency_key).toBe(ersterSchluessel);
+	});
+
+	// Je Topf eine Bestellung mit eigener Zahl: Ohne die Summe vorn hielt man die Zahl des ersten
+	// Topfs für die ganze Bestellung.
+	it('nennt vorn die Gesamtzahl, wenn mehrere Bestellungen hinausgehen', async () => {
+		apiPostMock.mockImplementation(async (/** @type {string} */ url, /** @type {any} */ body) => {
+			if (url !== '/api/bestellungen') return [];
+			nimmBestelltes(body);
+			const menge = body.items.reduce(
+				(/** @type {number} */ s, /** @type {any} */ i) => s + i.menge,
+				0
+			);
+			return { status: 'success', message: 'ok', ordered_qty: menge };
+		});
+		imKorb(zeile('lmf', { menge: 12, mittel: 'land' }), zeile('bib', { menge: 18 }));
+
+		await bestellStore.submitOrder();
+
+		expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
+			[
+				'30 Exemplare bestellt. Lernmittelfreiheit: ok. 12 Barcodes reserviert. Schülerbücherei: ok. 18 Barcodes reserviert.',
+				'success'
+			]
+		]);
+	});
+
+	it('nennt keine Gesamtzahl, wenn nur eine Bestellung hinausging', async () => {
+		apiPostMock.mockImplementation(async (/** @type {string} */ url, /** @type {any} */ body) => {
+			if (url !== '/api/bestellungen') return [];
+			if (body.mittel === 'schultraeger') throw new Error('boom');
+			nimmBestelltes(body);
+			return { status: 'success', message: 'ok', ordered_qty: 12 };
+		});
+		imKorb(zeile('lmf', { menge: 12, mittel: 'land' }), zeile('bib', { menge: 18 }));
+
+		await bestellStore.submitOrder();
+
+		expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
+			['Lernmittelfreiheit: ok. 12 Barcodes reserviert. Schülerbücherei: boom.', 'error']
+		]);
 	});
 
 	// Der Schlüssel gehört zum INHALT, nicht zum Topf.
