@@ -18,7 +18,7 @@ func pruefeLoeschroutinen(l Lage) Befund {
 		b.Stufe = StufeWarnung
 		b.Befund = "Der Zustand der Löschroutinen konnte nicht erhoben werden"
 		b.Folge = "Unklar, ob die nächtlichen Löschroutinen laufen"
-		b.Abhilfe = "Datenbankverbindung prüfen; Container-Logs nach 'Scheduler GDPR', 'Scheduler Lesehistorie', 'Scheduler Anliegen' und 'Audit-Aufbewahrung' durchsuchen"
+		b.Abhilfe = "Datenbankverbindung prüfen; ob eine Löschroutine in der Nacht gescheitert ist, steht unter Einstellungen → Fehler im Log"
 		return b
 	}
 
@@ -36,7 +36,9 @@ func pruefeLoeschroutinen(l Lage) Befund {
 		b.Stufe = StufeKritisch
 		b.Befund = "Überfällig und nicht gelöscht: " + strings.Join(ueberfaellig, "; ")
 		b.Folge = "Mindestens eine nächtliche Löschroutine läuft nicht oder scheitert still. Personendaten bleiben über die Frist hinaus stehen (Art. 5 Abs. 1 lit. e DSGVO)."
-		b.Abhilfe = "Container-Logs der letzten Nacht nach der genannten Routine durchsuchen, dort steht der Fehlertext; die Jobs wiederholen sich jede Nacht und heilen den Rückstand selbst, sobald die Ursache weg ist"
+		b.Abhilfe = "Einstellungen → Fehler im Log: nachsehen, woran die genannte Routine in der Nacht gescheitert ist. " +
+			"Steht dort nichts, zeigen die Container-Logs der Nacht, ob sie überhaupt lief. " +
+			"Die Routinen laufen jede Nacht und holen den Rückstand von selbst nach, sobald die Ursache behoben ist."
 		return b
 	}
 

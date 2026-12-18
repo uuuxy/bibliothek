@@ -103,7 +103,7 @@ func pruefeBackupAlter(l Lage, echt bool) Befund {
 			b.Befund = fmt.Sprintf("Letztes Backup vor %s, mehr als %d Stunden alt",
 				stundenText(l.Jetzt.Sub(*l.LetztesBackup)), int(jobs.BackupKritischAlter.Hours()))
 			b.Folge = "Der Datenverlust-Puffer ist aufgebraucht; der Job steht offenbar still"
-			b.Abhilfe = "Container-Logs des Backup-Jobs prüfen, der täglich um 02:30 läuft"
+			b.Abhilfe = "Einstellungen → Fehler im Log: nachsehen, woran das Backup in der Nacht gescheitert ist. Steht dort nichts, zeigen die Container-Logs, ob der Job überhaupt lief."
 		}
 	case "warning":
 		b.Stufe = StufeWarnung
@@ -111,7 +111,7 @@ func pruefeBackupAlter(l Lage, echt bool) Befund {
 			b.Befund = fmt.Sprintf("Letztes Backup vor %s. Mindestens ein Lauf wurde verpasst.",
 				stundenText(l.Jetzt.Sub(*l.LetztesBackup)))
 			b.Folge = "Bleibt es dabei, ist der Datenverlust-Puffer in Kürze aufgebraucht"
-			b.Abhilfe = "Container-Logs des Backup-Jobs prüfen, der täglich um 02:30 läuft"
+			b.Abhilfe = "Einstellungen → Fehler im Log: nachsehen, woran das Backup in der Nacht gescheitert ist. Steht dort nichts, zeigen die Container-Logs, ob der Job überhaupt lief."
 		} else {
 			b.Befund = "BACKUP_ENCRYPTION_KEY hat weniger als 32 Zeichen"
 			b.Folge = "Auch die scrypt-Ableitung rettet eine kurze Passphrase nicht. Eine entwendete Backup-Datei wäre offline durchprobierbar."

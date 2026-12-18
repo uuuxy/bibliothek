@@ -105,6 +105,15 @@ func befundZu(t *testing.T, befunde []Befund, bereich string) Befund {
 	return Befund{}
 }
 
+// zeigtZuerstAufFehlerImLog sagt, ob eine Abhilfe die Seite „Fehler im Log“ nennt und die
+// Container-Logs, wenn überhaupt, erst danach: An die Container-Logs kommt nur, wer am Rechner
+// des Programms arbeitet, den Fehler eines Jobs zeigt das Programm selbst.
+func zeigtZuerstAufFehlerImLog(abhilfe string) bool {
+	seite := strings.Index(abhilfe, "Einstellungen → Fehler im Log")
+	logs := strings.Index(abhilfe, "Container-Logs")
+	return seite >= 0 && (logs < 0 || seite < logs)
+}
+
 func bereiche(befunde []Befund) []string {
 	out := make([]string, 0, len(befunde))
 	for _, b := range befunde {
@@ -491,6 +500,10 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			}
 			if b.Folge == "" {
 				t.Errorf("%s meldet einen Mangel, sagt aber nicht, warum er zählt", b.Bereich)
+			}
+			// Die Restore-Probe läuft nur sonntags, und „Fehler im Log“ zählt 24 Stunden.
+			if f.bereich != "Restore-Probe" && strings.Contains(b.Abhilfe, "Container-Logs") && !zeigtZuerstAufFehlerImLog(b.Abhilfe) {
+				t.Errorf("%s schickt in die Container-Logs, ohne vorher „Einstellungen → Fehler im Log“ zu nennen: %s", b.Bereich, b.Abhilfe)
 			}
 
 			// Die anderen Bereiche bleiben still: Löst eine fehlende Einstellung fünf

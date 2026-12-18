@@ -14,6 +14,16 @@ func TestPruefeLoeschroutinen(t *testing.T) {
 		}
 	})
 
+	t.Run("die Abhilfe zeigt zuerst auf Fehler im Log", func(t *testing.T) {
+		stand := rueckstandSauber()
+		stand[2].Zeilen = 1
+		for _, b := range []Befund{pruefeLoeschroutinen(Lage{}), pruefeLoeschroutinen(Lage{LoeschRueckstand: stand})} {
+			if !zeigtZuerstAufFehlerImLog(b.Abhilfe) {
+				t.Errorf("%s: die Abhilfe nennt „Einstellungen → Fehler im Log“ nicht vor den Container-Logs: %s", b.Befund, b.Abhilfe)
+			}
+		}
+	})
+
 	t.Run("sauber ist ok", func(t *testing.T) {
 		b := pruefeLoeschroutinen(Lage{LoeschRueckstand: rueckstandSauber()})
 		if b.Stufe != StufeOK || !strings.Contains(b.Befund, "6 Löschroutinen") {
