@@ -5,7 +5,7 @@
 <script>
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import VerlaufFlaeche from './VerlaufFlaeche.svelte';
-	import { M, jahr, monatKurz, verlaufGeometrie } from './verlaufGeometrie.js';
+	import { M, einblendungLinks, jahr, monatKurz, verlaufGeometrie } from './verlaufGeometrie.js';
 
 	/** @typedef {import('./verlaufGeometrie.js').TrendPunkt} TrendPunkt */
 	/** nichtGelesen: Der Server konnte den Verlauf nicht lesen; `daten` ist dann leer, aber kein
@@ -34,6 +34,7 @@
 
 	let hoverIdx = $state(-1);
 	const hovered = $derived(hoverIdx >= 0 ? geo.groups[hoverIdx] : null);
+	let einblendungBreite = $state(0);
 
 	// Ein einziger Handler am SVG (statt Treffer-Rechtecke je Monat): rechnet aus der
 	// Zeigerposition den Monatsindex. Die volle Datenlage liegt zusätzlich in der
@@ -100,8 +101,9 @@
 
 			{#if hovered}
 				<div
-					class="pointer-events-none absolute z-10 -translate-x-1/2 -top-1 rounded-lg bg-inverse-surface text-inverse-on-surface px-3 py-2 text-xs whitespace-nowrap"
-					style="left:{(hovered.cx / VBW) * 100}%"
+					class="pointer-events-none absolute z-10 -top-1 rounded-lg bg-inverse-surface text-inverse-on-surface px-3 py-2 text-xs whitespace-nowrap"
+					style="left:{einblendungLinks(hovered.cx, einblendungBreite, VBW)}px"
+					bind:offsetWidth={einblendungBreite}
 				>
 					<div class="mb-1 text-body-small-emphasized">
 						{monatKurz(hovered.monat)}

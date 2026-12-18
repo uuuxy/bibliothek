@@ -61,6 +61,14 @@ export function verlaufGeometrie(daten, VBW, VBH) {
 	return { plotW, plotH, baselineY, yTicks, groups };
 }
 
+/**
+ * Linke Kante der Einblendung: mittig über dem Monat, am Rand aber ganz in der Fläche. Mittig über
+ * dem letzten Monat ragte sie rechts hinaus.
+ * @param {number} cx Mitte des Monats @param {number} breite der Einblendung @param {number} flaeche Breite der Fläche
+ */
+export const einblendungLinks = (cx, breite, flaeche) =>
+	Math.max(0, Math.min(cx - breite / 2, flaeche - breite));
+
 /** Balken mit nur oben gerundeten Ecken, an der Baseline verankert (Mark-Spec). */
 export function barPath(/** @type {{x:number,y:number,w:number,h:number}} */ b) {
 	if (b.h <= 0.5) return ''; // Nullwert → nichts zeichnen
