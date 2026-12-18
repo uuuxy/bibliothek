@@ -85,7 +85,7 @@ export function statistikAbruf() {
 		/**
 		 * Ob der Server einen Abschnitt nicht lesen konnte (`nicht_gelesen`). Er steht dann leer
 		 * in der Antwort und ist kein leerer Bestand.
-		 * @param {'renner' | 'ladenhueter' | 'kennzahlen' | 'monats_trend'} abschnitt
+		 * @param {'renner' | 'ladenhueter' | 'kennzahlen' | 'monats_trend' | 'faecher'} abschnitt
 		 */
 		fehlt(abschnitt) {
 			return daten?.nicht_gelesen?.includes(abschnitt) ?? false;

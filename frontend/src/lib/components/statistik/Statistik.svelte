@@ -164,6 +164,7 @@
 			<StatistikAnalysen
 				renner={kennzahlen.popular_titles ?? []}
 				ladenhueter={kennzahlen.shelf_warmers ?? []}
+				faecher={kennzahlen.faecher ?? []}
 				nichtGeladen={abruf.fehlt}
 			/>
 		</div>

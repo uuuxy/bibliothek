@@ -1,0 +1,70 @@
+// Geometrie des Monatsverlaufs in Einheiten der viewBox (1 Einheit = 1 CSS-Pixel): Achse,
+// Balkenpaare und die Linie des Vorjahrs. Reine Rechnung, damit die Komponente nur zeichnet.
+
+/** @typedef {{ monat: string, ausleihen: number, rueckgaben: number, ausleihen_vorjahr: number }} TrendPunkt */
+
+const MONATE_KURZ = 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' ');
+/** @param {string} ym  "2026-07" → "Jul" */
+export const monatKurz = (ym) => MONATE_KURZ[Number(ym.split('-')[1]) - 1] ?? ym;
+/** @param {string} ym  "2026-07" → "2026" */
+export const jahr = (ym) => ym.split('-')[0];
+
+export const M = { top: 10, right: 8, bottom: 22, left: 44 };
+
+/** „Schöne" Schrittweite (1/2/5·10ⁿ), nie unter 1: Ausleihen sind ganze Zahlen. @param {number} max */
+function niceStep(max) {
+	const raw = max / 4;
+	const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+	const n = raw / pow;
+	return Math.max(1, (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow);
+}
+
+/**
+ * Die Achse reicht auch über die Linie des Vorjahrs, sonst liefe sie oben aus der Fläche.
+ * @param {TrendPunkt[]} daten @param {number} VBW @param {number} VBH
+ */
+export function verlaufGeometrie(daten, VBW, VBH) {
+	const plotW = Math.max(1, VBW - M.left - M.right);
+	const plotH = Math.max(1, VBH - M.top - M.bottom);
+	const baselineY = M.top + plotH;
+	const maxVal = Math.max(
+		1,
+		...daten.flatMap((d) => [d.ausleihen, d.rueckgaben, d.ausleihen_vorjahr])
+	);
+	const step = niceStep(maxVal);
+	const yMax = Math.ceil(maxVal / step) * step;
+	const y = (/** @type {number} */ v) => baselineY - (v / yMax) * plotH;
+
+	const yTicks = [];
+	for (let v = 0; v <= yMax + 1e-9; v += step) yTicks.push({ val: v, y: y(v) });
+
+	const groupW = plotW / (daten.length || 1);
+	const barW = Math.min(18, groupW * 0.22);
+	const gap = 3; // 2px+ Surface-Gap zwischen benachbarten Balken (Mark-Spec)
+	const pairW = barW * 2 + gap;
+	const groups = daten.map((d, i) => {
+		const cx = M.left + groupW * (i + 0.5);
+		const x1 = cx - pairW / 2;
+		const yA = y(d.ausleihen);
+		const yR = y(d.rueckgaben);
+		return {
+			i,
+			...d,
+			cx,
+			groupX: M.left + groupW * i,
+			groupW,
+			barA: { x: x1, y: yA, h: baselineY - yA, w: barW },
+			barR: { x: x1 + barW + gap, y: yR, h: baselineY - yR, w: barW },
+			vorjahrY: y(d.ausleihen_vorjahr)
+		};
+	});
+	return { plotW, plotH, baselineY, yTicks, groups };
+}
+
+/** Balken mit nur oben gerundeten Ecken, an der Baseline verankert (Mark-Spec). */
+export function barPath(/** @type {{x:number,y:number,w:number,h:number}} */ b) {
+	if (b.h <= 0.5) return ''; // Nullwert → nichts zeichnen
+	const r = Math.min(2.5, b.w / 2, b.h);
+	const bottom = b.y + b.h;
+	return `M${b.x},${bottom} L${b.x},${b.y + r} Q${b.x},${b.y} ${b.x + r},${b.y} L${b.x + b.w - r},${b.y} Q${b.x + b.w},${b.y} ${b.x + b.w},${b.y + r} L${b.x + b.w},${bottom} Z`;
+}

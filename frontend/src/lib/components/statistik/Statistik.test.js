@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, waitFor } from '@testing-library/svelte';
+import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import Statistik from './Statistik.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import {
@@ -234,5 +234,77 @@ describe('Statistik: Weg zum Buch', () => {
 			.getAllByRole('button', { pressed: true })
 			.map((knopf) => knopf.textContent?.trim());
 		expect(gedrueckt).toEqual(['Gesamt', 'Monat', 'Ladenhüter']);
+	});
+});
+
+// Die Fächer: je Fach die Exemplare im Bestand, die Ausleihen und die Ausleihen je Exemplar, die
+// gefragtesten zuerst. Ein Fach ohne Exemplar im Bestand hat keine Quote und steht am Ende.
+describe('Statistik: Fächer', () => {
+	beforeEach(() => {
+		vi.mocked(apiFetch).mockReset();
+	});
+
+	const FAECHER = [
+		{ fach: 'Deutsch', exemplare: 40, ausleihen: 20 },
+		{ fach: 'Mathematik', exemplare: 10, ausleihen: 15 },
+		{ fach: 'Biologie', exemplare: 0, ausleihen: 3 },
+		{ fach: 'Kunst', exemplare: 8, ausleihen: 0 },
+		{ fach: '', exemplare: 5, ausleihen: 1 }
+	];
+	/** @param {ReturnType<typeof render>} screen */
+	const tabelle = (screen) =>
+		within(screen.getByRole('table', { name: 'Fächer: Exemplare und Ausleihen je Fach' }));
+	/** @param {ReturnType<typeof render>} screen */
+	const zeilen = (screen) =>
+		tabelle(screen)
+			.getAllByRole('row')
+			.slice(1)
+			.map((z) => [...z.querySelectorAll('td')].map((td) => td.textContent?.trim()));
+	/** @param {ReturnType<typeof render>} screen */
+	const zeigeFaecher = async (screen) => {
+		await screen.findByText('Gesamtbestand');
+		await fireEvent.click(screen.getByRole('button', { name: 'Fächer' }));
+	};
+
+	it('ordnet nach Ausleihen je Exemplar und nennt die Titel ohne Fach', async () => {
+		antworte([], { faecher: FAECHER });
+		const screen = render(Statistik);
+		await zeigeFaecher(screen);
+		expect(zeilen(screen)).toEqual([
+			['Mathematik', '10', '15', '1,5'],
+			['Deutsch', '40', '20', '0,5'],
+			['Ohne Fach', '5', '1', '0,2'],
+			['Kunst', '8', '0', '0,0'],
+			['Biologie', '0', '3', '–']
+		]);
+		expect(screen.queryByRole('button', { name: 'Alle anzeigen' })).toBeNull();
+	});
+
+	it('ordnet nach einem Klick auf den Kopf nach dem Fach', async () => {
+		antworte([], { faecher: FAECHER });
+		const screen = render(Statistik);
+		await zeigeFaecher(screen);
+		await fireEvent.click(tabelle(screen).getByRole('button', { name: 'Nach Fach sortieren' }));
+		expect(zeilen(screen).map((z) => z[0])).toEqual([
+			'Biologie',
+			'Deutsch',
+			'Kunst',
+			'Mathematik',
+			'Ohne Fach'
+		]);
+	});
+
+	it('zeigt den Leerzustand und den Lesefehler', async () => {
+		antworte([]);
+		const leer = render(Statistik);
+		await zeigeFaecher(leer);
+		expect(leer.getByText('Noch keine Bücher im Bestand')).toBeTruthy();
+		leer.unmount();
+
+		antworte(['faecher']);
+		const fehler = render(Statistik);
+		await zeigeFaecher(fehler);
+		expect(fehler.getByText('Fächer nicht geladen')).toBeTruthy();
+		expect(fehler.queryByText('Noch keine Bücher im Bestand')).toBeNull();
 	});
 });
