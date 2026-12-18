@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-17. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-18. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -312,6 +312,11 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   Auf der Karte stehen acht; alle stehen in der Titel-Verwaltung, sobald sie nach „Zuletzt geliehen“
   geordnet ist.
   Ein bestelltes Buch zählt erst zum Bestand, wenn es eingetroffen ist. (§11)
+- Die gestrichelte Linie im Monatsverlauf zählt die Ausleihen desselben Monats ein Jahr davor, die
+  übernommenen früheren Ausleihen eingeschlossen. Unter **Fächer** stehen je Fach die Exemplare im
+  Bestand, die Ausleihen im gewählten Zeitraum und die Ausleihen je Exemplar. Die Ausleihen eines
+  ausgesonderten Exemplars zählen weiter, das Exemplar selbst nicht mehr; ein Fach ohne Exemplar im
+  Bestand hat deshalb Ausleihen, aber keine Quote.
 
 ---
 
@@ -331,7 +336,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 
 - **Signaturen:** Trägt ein Buch eine zweiteilige Aufschrift („LMF Deu 7 / Bie“), gehört es zum Teil
   vor dem Schrägstrich. Die Namen kommen aus der bisherigen Bibliothekssoftware mit.
-- **Fächer:** Inventur und Statistik filtern danach.
+- **Fächer:** Inventur und Statistik filtern danach; die Statistik zählt je Fach Bestand und Ausleihen.
 - **Schlagworte:** Die Suche zeigt höchstens 200 Treffer und nennt, wie viele es sind.
 
 ---

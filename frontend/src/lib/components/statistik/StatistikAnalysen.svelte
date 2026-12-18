@@ -1,5 +1,6 @@
 <!-- @component StatistikAnalysen — die Card „Bestands-Analysen“ der Statistik: Renner oder
-     Ladenhüter, je die ersten acht. „Alle anzeigen“ führt zur ganzen Liste. -->
+     Ladenhüter, je die ersten acht, oder die Fächer. „Alle anzeigen“ führt zur ganzen Liste der
+     Renner oder Ladenhüter; die Fächer stehen schon alle da. -->
 <script>
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
@@ -12,21 +13,24 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Segmente from '../ui/Segmente.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
+	import StatistikFaecher from './StatistikFaecher.svelte';
 	import TitelZurAkte from './TitelZurAkte.svelte';
 
 	/** nichtGeladen: Der Server konnte diese Liste nicht lesen; sie ist leer, aber kein leerer Bestand.
-	 *  @type {{ renner?: any[], ladenhueter?: any[], nichtGeladen: (abschnitt: 'renner' | 'ladenhueter') => boolean }} */
-	let { renner = [], ladenhueter = [], nichtGeladen } = $props();
+	 *  @type {{ renner?: any[], ladenhueter?: any[], faecher?: any[], nichtGeladen: (abschnitt: 'renner' | 'ladenhueter' | 'faecher') => boolean }} */
+	let { renner = [], ladenhueter = [], faecher = [], nichtGeladen } = $props();
 
 	const ANALYSEN = [
 		{ wert: 'renner', text: 'Renner' },
-		{ wert: 'ladenhueter', text: 'Ladenhüter' }
+		{ wert: 'ladenhueter', text: 'Ladenhüter' },
+		{ wert: 'faecher', text: 'Fächer' }
 	];
 
 	const auswahl = $derived(appState.statistikAuswahl);
 	const analyseName = $derived(ANALYSEN.find((a) => a.wert === auswahl.analyse)?.text);
 	// Eine Tabelle statt zwei gibt jeder Zeile mehr Platz.
 	const liste = $derived((auswahl.analyse === 'renner' ? renner : ladenhueter).slice(0, 8));
+	const leer = $derived(auswahl.analyse === 'faecher' ? faecher.length === 0 : liste.length === 0);
 
 	// Alle Renner zeigt die Detailseite, alle Ladenhüter die Titel-Verwaltung, nach „Zuletzt geliehen“
 	// geordnet: Dort lassen sie sich ansehen und löschen. Sie verlangt view_books.
@@ -70,6 +74,11 @@
 {#snippet keineAusleihen()}
 	<Icon name="bar_chart" groesse={24} class="mx-auto mb-2" />
 	Noch keine Ausleihen registriert
+{/snippet}
+
+{#snippet keinBestand()}
+	<Icon name="bar_chart" groesse={24} class="mx-auto mb-2" />
+	Noch keine Bücher im Bestand
 {/snippet}
 
 {#snippet keineLadenhueter()}
@@ -123,9 +132,9 @@
 			etikett="Analyse umschalten"
 			optionen={ANALYSEN}
 			wert={auswahl.analyse}
-			onwahl={(v) => (auswahl.analyse = v === 'ladenhueter' ? 'ladenhueter' : 'renner')}
+			onwahl={(v) => (auswahl.analyse = v === 'ladenhueter' || v === 'faecher' ? v : 'renner')}
 		/>
-		{#if auswahl.analyse === 'renner' || darfKatalog}
+		{#if auswahl.analyse === 'renner' || (auswahl.analyse === 'ladenhueter' && darfKatalog)}
 			<Button
 				variant="secondary"
 				size="sm"
@@ -147,8 +156,14 @@
 		<div class="h-full flex items-center justify-center">
 			<LadeFehler knapp titel="{analyseName} nicht geladen" />
 		</div>
-	{:else if liste.length === 0}
-		{@render leerFlaeche(auswahl.analyse === 'renner' ? keineAusleihen : keineLadenhueter)}
+	{:else if leer}
+		{@render leerFlaeche(
+			{ renner: keineAusleihen, ladenhueter: keineLadenhueter, faecher: keinBestand }[
+				auswahl.analyse
+			]
+		)}
+	{:else if auswahl.analyse === 'faecher'}
+		<StatistikFaecher {faecher} />
 	{:else if auswahl.analyse === 'renner'}
 		{@render titelTabelle('Renner: meistausgeliehene Titel', 'Ausleihen', ausleihZahl)}
 	{:else}

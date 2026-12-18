@@ -25,13 +25,14 @@ func leseListenGrenze(wert string) int {
 }
 
 // Statistik liefert die Kennzahlen und Listen der Statistik. Parameter, beide wahlweise:
-//   - ?zeitraum=all|schuljahr|monat grenzt das Ranking der Renner zeitlich ein.
+//   - ?zeitraum=all|schuljahr|monat grenzt das Ranking der Renner und die Ausleihen je Fach
+//     zeitlich ein.
 //   - ?type=lmf|freihand grenzt alle Kennzahlen und Listen auf den Bestand der Lernmittel
 //     (Titel mit dem Kennzeichen „Lernmittel") oder die Schülerbücherei ein.
 //     Ohne Parameter: der ganze Bestand.
 //
 // nicht_gelesen nennt die Abschnitte, deren Abfrage scheiterte: renner, ladenhueter,
-// kennzahlen, monats_trend. Sie stehen leer in der Antwort und sind kein leerer Bestand.
+// kennzahlen, monats_trend, faecher. Sie stehen leer in der Antwort und sind kein leerer Bestand.
 func (t *Tueren) Statistik() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
@@ -78,6 +79,13 @@ func (t *Tueren) Statistik() http.HandlerFunc {
 			monatsTrend = []repository.MonatsTrendPunkt{}
 			nichtGelesen = append(nichtGelesen, "monats_trend")
 		}
+		// 5. Exemplare und Ausleihen je Fach, im Zeitraum und für den Bestand der Auswahl.
+		faecher, err := repository.LadeAusleihenJeFach(ctx, t.DB.Pool, ausleihenFilter, bestandsFilter)
+		if err != nil {
+			slog.Error("stats: Zahlen je Fach konnten nicht ermittelt werden", "fehler", err)
+			faecher = []repository.FachAusleihen{}
+			nichtGelesen = append(nichtGelesen, "faecher")
+		}
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"filter_type":    bestandsName,
@@ -85,6 +93,7 @@ func (t *Tueren) Statistik() http.HandlerFunc {
 			"popular_titles": renner,
 			"shelf_warmers":  ladenhueter,
 			"monats_trend":   monatsTrend,
+			"faecher":        faecher,
 			"loss_stats": map[string]any{
 				"gesamt_bestand":      kennzahlen.GesamtBestand,
 				"verlorene_exemplare": kennzahlen.VerloreneExemplare,

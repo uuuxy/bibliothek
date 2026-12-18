@@ -21,7 +21,7 @@ const SVG = /<svg[\s>]/;
 // Echte Zeichnungen: Hier entsteht ein Bild, kein Symbol. Diese Liste ist die Ausnahme, nicht
 // der Rückstand.
 const ZEICHNUNGEN = [
-	'src/lib/components/statistik/StatistikVerlauf.svelte', // Verlaufsgraph, viewBox aus den Daten
+	'src/lib/components/statistik/VerlaufFlaeche.svelte', // Verlaufsgraph, viewBox aus den Daten
 	// Das Wellen-Motiv der Ausweis-Vorlage „Welle" als data:-URI, ein Bild auf dem Ausweis.
 	'src/lib/designer/welleMotiv.js'
 ];

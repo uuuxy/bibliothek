@@ -250,19 +250,22 @@ func LadeLadenhueter(ctx context.Context, db Datenbank, typFilter string, limit 
 }
 
 // MonatsTrendPunkt ist ein Monat der Aktivitäts-Zeitreihe: wie viele Ausleihen
-// getätigt und wie viele Rückgaben verbucht wurden. Zwei Serien derselben Einheit
-// (Vorgänge/Monat) → eine gemeinsame Y-Achse im Frontend, kein Dual-Axis.
+// getätigt und wie viele Rückgaben verbucht wurden, dazu die Ausleihen desselben Monats ein
+// Jahr davor. Alle Serien haben dieselbe Einheit (Vorgänge/Monat) → eine gemeinsame Y-Achse im
+// Frontend, kein Dual-Axis.
 type MonatsTrendPunkt struct {
-	Monat      string `json:"monat"` // "2026-07"
-	Ausleihen  int    `json:"ausleihen"`
-	Rueckgaben int    `json:"rueckgaben"`
+	Monat            string `json:"monat"` // "2026-07"
+	Ausleihen        int    `json:"ausleihen"`
+	Rueckgaben       int    `json:"rueckgaben"`
+	AusleihenVorjahr int    `json:"ausleihen_vorjahr"`
 }
 
 // LadeMonatsTrend liefert die letzten 12 Monate Ausleih-/Rückgabe-Aktivität als
 // lückenlose (zero-gefüllte) Zeitreihe. Ausleihen zählen nach ausgeliehen_am, Rückgaben
 // nach rueckgabe_am — dieselbe Ausleihe kann also in unterschiedlichen Monaten in beide
-// Serien fallen. Der typeFilter (LMF/Freihand) bindet an t.titel. Bewusst anonym: keine
-// Schülerdaten.
+// Serien fallen. Die Ausleihen des Vorjahrs zählen wie die Ausleihen, nur ein Jahr früher; die
+// übernommenen früheren Ausleihen der bisherigen Bibliothekssoftware zählen mit. Der typeFilter
+// (LMF/Freihand) bindet an t.titel. Bewusst anonym: keine Schülerdaten.
 func LadeMonatsTrend(ctx context.Context, db Datenbank, typFilter string) ([]MonatsTrendPunkt, error) {
 	trend := []MonatsTrendPunkt{}
 	// Die Monate sind Kalendermonate der Schule, als Ortszeit ohne Zone gerechnet. In der Zone
@@ -278,7 +281,7 @@ func LadeMonatsTrend(ctx context.Context, db Datenbank, typFilter string) ([]Mon
 			FROM ausleihen a
 			JOIN buecher_exemplare e ON e.id = a.exemplar_id
 			JOIN buecher_titel t ON t.id = e.titel_id
-			WHERE a.ausgeliehen_am >= (%[2]s - INTERVAL '11 months') AT TIME ZONE %[3]s %[1]s
+			WHERE a.ausgeliehen_am >= (%[2]s - INTERVAL '23 months') AT TIME ZONE %[3]s %[1]s
 			GROUP BY 1
 		),
 		rueck AS (
@@ -292,10 +295,12 @@ func LadeMonatsTrend(ctx context.Context, db Datenbank, typFilter string) ([]Mon
 		)
 		SELECT to_char(m.monat_start, 'YYYY-MM'),
 		       COALESCE(al.n, 0)::int,
-		       COALESCE(r.n, 0)::int
+		       COALESCE(r.n, 0)::int,
+		       COALESCE(av.n, 0)::int
 		FROM monate m
 		LEFT JOIN ausl al ON al.monat = m.monat_start
 		LEFT JOIN rueck r ON r.monat = m.monat_start
+		LEFT JOIN ausl av ON av.monat = m.monat_start - INTERVAL '1 year'
 		ORDER BY m.monat_start
 	`, typFilter, `date_trunc('month', now() AT TIME ZONE `+sqlSchulzone+`)`, sqlSchulzone)
 	rows, err := db.Query(ctx, q)
@@ -305,7 +310,7 @@ func LadeMonatsTrend(ctx context.Context, db Datenbank, typFilter string) ([]Mon
 	defer rows.Close()
 	for rows.Next() {
 		var p MonatsTrendPunkt
-		if err := rows.Scan(&p.Monat, &p.Ausleihen, &p.Rueckgaben); err != nil {
+		if err := rows.Scan(&p.Monat, &p.Ausleihen, &p.Rueckgaben, &p.AusleihenVorjahr); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		trend = append(trend, p)

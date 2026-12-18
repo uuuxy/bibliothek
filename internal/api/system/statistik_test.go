@@ -15,9 +15,9 @@ import (
 	"github.com/pashagolub/pgxmock/v6"
 )
 
-// Der LMF-Filter muss in allen vier Abfragen der Statistik ankommen (Renner, Ladenhüter,
-// Kennzahlen, Monatstrend): pgxmock vergleicht per Muster, ein fehlendes Stück des Filters
-// ließe die Erwartung fehlschlagen.
+// Der LMF-Filter muss in allen fünf Abfragen der Statistik ankommen (Renner, Ladenhüter,
+// Kennzahlen, Monatstrend, Fächer): pgxmock vergleicht per Muster, ein fehlendes Stück des
+// Filters ließe die Erwartung fehlschlagen.
 func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 	mock, err := pgxmock.NewPool()
 	if err != nil {
@@ -36,7 +36,9 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"gesamt", "aktiv", "verliehen", "verlorene", "wiederbeschaffung", "verlust_quote", "zirkulationsquote"}).
 			AddRow(200, 190, 57, 4, 129.90, 2.0, 30.0))
 	mock.ExpectQuery(`WITH monate AS \([\s\S]*AND t\.ist_lernmittel`).
-		WillReturnRows(pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben"}).AddRow("2026-10", 3, 1))
+		WillReturnRows(pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben", "ausleihen_vorjahr"}).AddRow("2026-10", 3, 1, 2))
+	mock.ExpectQuery(`WITH bestand AS \([\s\S]*AND t\.ist_lernmittel[\s\S]*FULL JOIN`).
+		WillReturnRows(pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Mathematik", 120, 35))
 
 	req := httptest.NewRequest(http.MethodGet, "/api/statistiken?type=lmf", nil)
 	rec := httptest.NewRecorder()
@@ -57,6 +59,8 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		`"cover_url":"https://bilder.example/ph9.jpg"`,
 		`"aktuell_verliehen":57`,
 		`"nicht_gelesen":[]`,
+		`"ausleihen_vorjahr":2`,
+		`"faecher":[{"fach":"Mathematik","exemplare":120,"ausleihen":35}]`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("Antwort enthält %s nicht: %s", want, body)
@@ -71,7 +75,7 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 // leeren Abschnitt und zeigte den Leerzustand, bei den Ladenhütern „Keine Ladenhüter" in Grün.
 // Die Abfragen danach werden beantwortet: Die Tür liest weiter, statt abzubrechen.
 func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
-	for _, scheitert := range []string{"renner", "ladenhueter", "kennzahlen", "monats_trend"} {
+	for _, scheitert := range []string{"renner", "ladenhueter", "kennzahlen", "monats_trend", "faecher"} {
 		t.Run(scheitert, func(t *testing.T) {
 			mock, err := pgxmock.NewPool()
 			if err != nil {
@@ -91,7 +95,8 @@ func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
 					AddRow("t2", "Krabat", "Preußler", "", "", "Deutsch", "De 2", 1971, nil)},
 				{"kennzahlen", `aktive_ausleihen AS \(`, pgxmock.NewRows([]string{"gesamt", "aktiv", "verliehen", "verlorene", "wiederbeschaffung", "verlust_quote", "zirkulationsquote"}).
 					AddRow(10, 9, 2, 0, 0.0, 0.0, 22.2)},
-				{"monats_trend", `WITH monate AS \(`, pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben"}).AddRow("2026-10", 3, 1)},
+				{"monats_trend", `WITH monate AS \(`, pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben", "ausleihen_vorjahr"}).AddRow("2026-10", 3, 1, 2)},
+				{"faecher", `WITH bestand AS \(`, pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Deutsch", 40, 9)},
 			}
 			for _, a := range abfragen {
 				erwartung := mock.ExpectQuery(a.muster)
