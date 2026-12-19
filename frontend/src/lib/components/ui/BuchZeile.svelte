@@ -13,7 +13,7 @@
 	 * (Klassensatz-Reservierungen, Meldungen) und die eigenen im Kollegiums-Portal. Gesucht wird
 	 * das Buch, im Regal wie beim Büchertausch; wer es will, steht gleich darunter. Also, nach dem
 	 * Material-3-„list item":
-	 *  - links das Cover (ZeilenBild), ohne Buch ein Symbol im selben Platz,
+	 *  - links das Cover (ZeilenBild), ohne Buch und für ein Gerät ein Symbol im selben Platz,
 	 *  - Headline = Titel (body-large 16), dazu ein Chip für die Art,
 	 *  - Supporting = Klasse (betont, immer vorn) · Nebentext · Zitat, dazu der Stand als Chip. Der
 	 *    Text bricht um: Was eine Lehrkraft meldet, steht sonst nirgends ganz,
@@ -37,6 +37,7 @@
 	 * @prop {string} [coverUrl]
 	 * @prop {string} [isbn]
 	 * @prop {boolean} [ohneBuch] - die Zeile gehört zu keinem Titel des Katalogs
+	 * @prop {import('./iconNamen.js').IconName | ''} [symbol] - statt des Covers, für ein Gerät
 	 * @prop {{ text: string, ton?: string, tip?: string }} [chip] - Stand, hinter dem Nebentext
 	 * @prop {{ text: string, ton?: string }} [art] - Chip an der Headline (Wunsch / Meldung)
 	 * @prop {number} [anzahl]
@@ -53,7 +54,7 @@
 	import TitelZurAkte from '../statistik/TitelZurAkte.svelte';
 	import NameZurAkte from '../mahnwesen/NameZurAkte.svelte';
 
-	/** @type {{ titel: string, titelId?: string, leser?: { id: string, name: string }, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet, auswahl?: { gewaehlt: boolean, etikett: string, onumschalten: () => void } }} */
+	/** @type {{ titel: string, titelId?: string, leser?: { id: string, name: string }, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, symbol?: import('./iconNamen.js').IconName | '', chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet, auswahl?: { gewaehlt: boolean, etikett: string, onumschalten: () => void } }} */
 	let {
 		titel,
 		titelId = '',
@@ -65,6 +66,7 @@
 		coverUrl = '',
 		isbn = '',
 		ohneBuch = false,
+		symbol = '',
 		chip = undefined,
 		art = undefined,
 		anzahl = undefined,
@@ -91,7 +93,7 @@
 			</div>
 		{/if}
 		<div class="w-10 shrink-0">
-			<ZeilenBild {titel} {coverUrl} {isbn} symbol={ohneBuch ? 'menu_book' : ''} />
+			<ZeilenBild {titel} {coverUrl} {isbn} symbol={symbol || (ohneBuch ? 'menu_book' : '')} />
 		</div>
 		<div class="flex min-h-14 min-w-0 flex-1 flex-col justify-center">
 			<p class="flex items-center gap-2 text-body-large-emphasized text-on-surface">

@@ -1,5 +1,5 @@
 # Mein Portal | kollegium_portal | menu_book
-> Für Lehrkräfte: Klassensätze reservieren, Probleme melden, Schulbücher und LMF-Plan ansehen
+> Für Lehrkräfte: Klassensätze reservieren, Probleme melden, eigene Ausleihen, Schulbücher und LMF-Plan ansehen
 ## Klassensatz reservieren | Mein Portal › Reservieren & Melden | create_reservations
 ~ Reservierung, Lektüre, Klassensatz, bestellen
 @ klick reservieren
@@ -17,6 +17,13 @@
 2. Trag „Klasse oder Kurs“ und „Was stimmt nicht?“ ein.
 3. Klick auf „Absenden“. Du bekommst eine Mail, wenn es erledigt ist.
 ! Keine Titel gefunden: Unter dem Satz steht auch „Problem melden“. Dann trägst du zusätzlich ein, worum es geht.
+## Deine Ausleihen | Mein Portal › Deine Ausleihen | create_reservations
+~ was habe ich ausgeliehen, meine Bücher, Geräte, zurückgeben
+> Was gerade auf dich ausgeliehen ist, Bücher und Geräte. Das Neueste steht oben.
+@ karte portalausleihen
+- seit: Der Tag der Ausleihe. Lehrkräfte leihen ohne Frist.
+- Stück: Gleiche Bücher vom selben Tag stehen in einer Zeile.
+! Keine Ausleihen: Auf dich ist gerade nichts ausgeliehen. Fehlt etwas, sag der Bibliothek Bescheid.
 ## Klassensätze ansehen | Mein Portal › Klassensätze | create_reservations
 ~ welche Bücher hat meine Klasse, Buchliste
 > Alle Klassen, denen Bücher zugeordnet sind.

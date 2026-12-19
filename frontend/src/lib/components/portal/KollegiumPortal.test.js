@@ -259,6 +259,31 @@ async function suche(screen) {
 	await screen.findByRole('button', { name: 'Klassensatz reservieren' });
 }
 
+// Die eigenen Ausleihen stehen für sich: Auf der ersten Seite stünden sie unter Suche,
+// Reservierungen und Meldungen.
+describe('„Deine Ausleihen“ im Portal', () => {
+	it('steht im eigenen Reiter, nicht unter der Suche', async () => {
+		vi.mocked(apiFetch).mockImplementation(
+			/** @type {any} */ (
+				async (/** @type {string} */ url) => ({
+					ok: true,
+					json: async () =>
+						url === '/api/ausleihen/eigene'
+							? [{ ausleihe_id: 'a1', titel: TITEL, ausgeliehen_am: '2026-08-17T08:00:00+02:00' }]
+							: []
+				})
+			)
+		);
+		const screen = render(KollegiumPortal, { konto: { klasse: '' } });
+		await screen.findByText(/Zurzeit wartet keine Reservierung/);
+		expect(screen.queryByText(TITEL)).toBeNull();
+
+		await fireEvent.click(screen.getByRole('tab', { name: 'Deine Ausleihen' }));
+		expect(await screen.findByText('seit 17.08.2026')).toBeTruthy();
+		expect(screen.queryByRole('searchbox')).toBeNull();
+	});
+});
+
 /**
  * „Problem melden" steht am Treffer: Das Buch ist gewählt, sein Titel geht in die Meldung.
  * Ein zweites Feld, in das die Lehrkraft das Buch noch einmal tippt, gibt es nicht.
@@ -318,6 +343,7 @@ describe('Problem melden im Portal', () => {
 
 		expect(screen.getAllByRole('tab').map((r) => r.textContent?.trim())).toEqual([
 			'Reservieren & Melden',
+			'Deine Ausleihen',
 			'Klassensätze',
 			'Schulbücher',
 			'LMF-Plan'

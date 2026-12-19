@@ -1,6 +1,7 @@
 // Package portal trägt die Türen, über die das Kollegium und die Öffentlichkeit die Bibliothek
-// erreichen: „Mein Portal" mit der Suche im Katalog, den Reservierungen von Klassensätzen und
-// den Meldungen an die Bibliothek, dazu der öffentliche Katalog und die Folien für den Monitor.
+// erreichen: „Mein Portal" mit der Suche im Katalog, den Reservierungen von Klassensätzen, den
+// Meldungen an die Bibliothek und den eigenen Ausleihen, dazu der öffentliche Katalog und die
+// Folien für den Monitor.
 // Die Bibliothek liest hier die offenen Reservierungen und Meldungen und erledigt sie.
 package portal
 

@@ -38,7 +38,7 @@ Menüpunkt zum Ordner und nennt die Stelle für häufige Änderungen.
   Bildschirm im Flur (Buch des Monats, Neuzugänge, Beliebt diese Woche). Beide liefern nur
   Titeldaten, nie Ausleiher.
 - **Kollegium** — eigenes Portal, Selbstanmeldung mit dem Schul-Postfach, Klassensatz-
-  Reservierungen und Meldungen an die Bibliothek. Das ist der Grundzustand
+  Reservierungen, Meldungen an die Bibliothek und die eigenen Ausleihen. Das ist der Grundzustand
   jeder Lehrkraft und keine vergebene Rolle; Rollen (Leitung, Mitarbeiter, Helfer, Admin)
   erhebt der Admin an der E-Mail-Adresse.
 - **Leserdatei** — Schüler und Kollegium in einer Liste. Schüler kommen aus der LUSD,

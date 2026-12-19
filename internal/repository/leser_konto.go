@@ -168,10 +168,11 @@ func IstAdressenKollision(err error) bool {
 	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }
 
-// LadeLeserIDVonKonto liefert die Leserzeile zu einem Konto ("" = unbekanntes Konto).
+// LadeLeserIDVonKonto liefert die Leserzeile zu einem Konto ("" = unbekanntes Konto oder eines
+// ohne Leserzeile).
 //
-// Gebraucht für den Selbstschutz beim Löschen: Wer seine eigene Leserzeile löscht,
-// verliert beim Kollegium im selben Vorgang sein Konto.
+// Gebraucht für „Deine Ausleihen“ im Portal und für den Selbstschutz beim Löschen: Wer seine
+// eigene Leserzeile löscht, verliert beim Kollegium im selben Vorgang sein Konto.
 func LadeLeserIDVonKonto(ctx context.Context, pool db.Pool, kontoID string) (string, error) {
 	var leserID string
 	err := pool.QueryRow(ctx,

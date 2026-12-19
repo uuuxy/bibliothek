@@ -9,6 +9,7 @@
 	import { erzeugeEigeneAnliegen } from './eigeneAnliegen.svelte.js';
 	import PortalTrefferkarte from './PortalTrefferkarte.svelte';
 	import PortalUeberblick from './PortalUeberblick.svelte';
+	import PortalAusleihen from './PortalAusleihen.svelte';
 	import PortalLernmittel from './PortalLernmittel.svelte';
 	import PortalSchulbuecher from './PortalSchulbuecher.svelte';
 	import PortalLmfPlan from './PortalLmfPlan.svelte';
@@ -76,17 +77,15 @@
 </script>
 
 <Seitenrahmen>
-	<!-- Vier Reiter. Der erste nimmt alles auf, was eine Lehrkraft an die Bibliothek schickt —
-	     suchen, reservieren, ein Problem melden — und zeigt, was daraus geworden ist; die
-	     drei anderen sind Seiten zum Nachschlagen. M3 rät von mehr als vier Reitern ab. -->
+	<!-- Der erste Reiter nimmt alles auf, was eine Lehrkraft an die Bibliothek schickt, und zeigt,
+	     was daraus geworden ist; die anderen sind Seiten zum Nachschlagen. -->
 	<Reiter
 		etikett="Portal-Bereiche"
 		reiter={[
 			{ id: 'buecher', label: 'Reservieren & Melden' },
+			{ id: 'ausleihen', label: 'Deine Ausleihen' },
 			{ id: 'klassensaetze', label: 'Klassensätze' },
-			// Schulbücher je Fach für die Fachsprecher.
 			{ id: 'schulbuecher', label: 'Schulbücher' },
-			// Derselbe LMF-Plan für alle.
 			{ id: 'lmfplan', label: 'LMF-Plan' }
 		]}
 		aktiv={reiter}
@@ -170,6 +169,8 @@
 				ladefehler={eigeneAnliegen.fehler}
 			/>
 		{/if}
+	{:else if reiter === 'ausleihen'}
+		<PortalAusleihen />
 	{:else if reiter === 'klassensaetze'}
 		<PortalLernmittel />
 	{:else if reiter === 'schulbuecher'}

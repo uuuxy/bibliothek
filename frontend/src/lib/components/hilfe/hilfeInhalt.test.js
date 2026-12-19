@@ -51,7 +51,7 @@ describe('Inhalt der Hilfe', () => {
 			['systematik', 3],
 			['berechtigungen', 4],
 			['settings', 16],
-			['kollegium_portal', 5],
+			['kollegium_portal', 6],
 			['ohne', 3],
 			['wenn', 5],
 			['woerter', 1]

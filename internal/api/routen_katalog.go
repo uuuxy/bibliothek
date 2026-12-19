@@ -212,4 +212,8 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("GET /api/anliegen/offen", s.verlangeRecht("handle_reports")(s.portal().OffeneAnliegen()))
 	mux.Handle("GET /api/anliegen/anzahl", s.verlangeRecht("handle_reports")(s.portal().OffeneAnliegenAnzahl()))
 	mux.Handle("PUT /api/anliegen/{id}/erledigen", s.verlangeRecht("handle_reports")(s.portal().AnliegenErledigen()))
+
+	// „Deine Ausleihen“ im Portal: Die Tür zeigt nur, was auf die angemeldete Person ausgeliehen
+	// ist. Deshalb genügt das Recht des Portals; fremde Ausleihen zeigt die Leserakte (view_students).
+	mux.Handle("GET /api/ausleihen/eigene", s.verlangeRecht("create_reservations")(s.portal().EigeneAusleihen()))
 }

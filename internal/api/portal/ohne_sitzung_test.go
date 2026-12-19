@@ -10,13 +10,14 @@ import (
 	"bibliothek/internal/tuertest"
 )
 
-// Ohne Sitzung nehmen die Türen der Meldungen nichts an und zeigen nichts; die Antwort sagt,
-// woran es liegt.
-func TestAnliegen_OhneSitzung(t *testing.T) {
+// Ohne Sitzung nehmen die Türen der Meldungen nichts an und zeigen nichts, ebenso wenig die der
+// eigenen Ausleihen; die Antwort sagt, woran es liegt.
+func TestPortal_OhneSitzung(t *testing.T) {
 	srv := &Tueren{Basis: &tuer.Basis{}}
 	for name, aufruf := range map[string]http.HandlerFunc{
 		"AnliegenAnlegen": srv.AnliegenAnlegen(),
 		"EigeneAnliegen":  srv.EigeneAnliegen(),
+		"EigeneAusleihen": srv.EigeneAusleihen(),
 	} {
 		rec := httptest.NewRecorder()
 		aufruf(rec, httptest.NewRequest(http.MethodPost, "/api/anliegen", strings.NewReader(`{}`)))

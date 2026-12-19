@@ -25,7 +25,7 @@ Das Antwort-Gate prüft auch den Kopf: Eine Antwort ab Stufe 1
 muss `Cache-Control: no-store` tragen, damit der Browser sie nicht ablegt
 (`pruefeKeinAblegen`), ebenso eine Route der Stufe 0, deren Adresse eine
 Personenkennung trägt (`adresseTraegtPersonendaten`, zurzeit `GET /api/barcode`).
-Stand: 17.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
+Stand: 19.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
 stichprobenartig am laufenden System belegt; neue und geänderte Routen sind danach am Code
 nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 
@@ -177,6 +177,7 @@ ausschließlich hinter `view_students`/`disclose_student_data`.
 | `GET /api/anliegen/offen`                            | handle_reports      | 0     | Anliegen mit Kennung, ISBN und Cover des Titels; „von" ist Lehrkraft, leer bei gelöschtem Konto; gesuchte Bücher mit Name, Klasse und Notiz nur mit view_students                                              |
 | `GET /api/anliegen/anzahl`                           | handle_reports      | 0     | nur Zähler; gesuchte Bücher zählen nur mit view_students                                                                                                                                                       |
 | `PUT /api/anliegen/{id}/erledigen`                   | handle_reports      | 0     | Mail an Lehrkraft; Antwort, ob sie hinausging                                                                                                                                                                  |
+| `GET /api/ausleihen/eigene`                          | create_reservations | 0     | offene Ausleihen der angemeldeten Person (Titel, Cover, Barcode, Ausleihtag) aus ihrer Leserzeile; eine fremde Kennung nimmt die Tür nicht an                                                                  |
 | `GET /api/books`                                     | view_books          | 0     | Buchliste mit den Zählern verfügbar und verliehen und Suchwörtern (Schlagworte, Verweise), je Titel Buch und Rang der Auflage (`werkId`, `werkRang`), die Standorte der Exemplare mit ihrer Zahl (`standorte`) und der Tag der letzten Ausleihe oder, ohne eine, des ältesten Zugangs (`letzteAusleihe`, `aeltesterZugang`), kein Ausleiher |
 | `GET /api/books/{id}`                                | view_books          | 0     | Einzelbuch mit den Standorten der Exemplare im Bestand und dem Tag der letzten Ausleihe oder des ältesten Zugangs, kein Ausleiher                                                                              |
 | `GET /api/books/vorhanden`                           | view_books          | 0     | Auskunft vor dem Speichern: der Titel, der eine ISBN schon trägt (Kennung, Titel, ob ohne Exemplar)                                                                                                            |

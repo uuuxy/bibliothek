@@ -110,6 +110,7 @@ var listenGrenze = map[string]string{
 	"GET /api/action/buchbarcodes $.barcodes":                             "keine Obergrenze, mit Absicht: alle Barcodes aller Exemplare, auch der ausgesonderten, damit die Theke ohne Netz Buch und Ausweis unterscheidet; nur Nummern, mit ETag, unverändert 304 (internal/api/theke/buchbarcodes.go)",
 	"GET /api/action/nachbuch-meldungen $":                                "LIMIT 500, die jüngsten zuerst; ohne ?alle=1 nur die offenen (repository.LadeNachbuchMeldungen)",
 	"GET /api/anliegen/eigene $":                                          "LIMIT 50, das neueste zuerst (AnliegenAbfragen.LadeEigene)",
+	"GET /api/ausleihen/eigene $":                                         "keine Obergrenze in der Abfrage; die offenen Ausleihen der angemeldeten Person, so viele, wie sie gerade hat (LeserAbfragen.LadeLaufendeAusleihen)",
 	"GET /api/anliegen/offen $":                                           "keine Obergrenze in der Abfrage; nur die offenen Anliegen (erledigt_am IS NULL), eine Arbeitsliste, die mit dem Erledigen schrumpft (AnliegenAbfragen.LadeOffene)",
 	"GET /api/audit/tresen-auskunft $.ereignisse":                         "LIMIT 100 (thekenMaxEreignisse, internal/api/system/theken_auskunft.go; repository.FindeThekenEreignisse)",
 	"GET /api/audit/tresen-auskunft $.exemplare":                          "LIMIT 20: die Exemplare, die der eine Barcode heute oder früher bezeichnete (repository.FindeThekenExemplare)",

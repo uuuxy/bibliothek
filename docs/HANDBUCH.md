@@ -414,6 +414,10 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   bestellt“), höchstens 50 Treffer, die Gesamtzahl steht darüber. Vorn steht, wessen Titel mit den
   getippten Wörtern beginnt, wie an der Ausleihe. Unter „Keine Titel gefunden“ ist im
   Formular von „Problem melden“ das Gesuchte schon eingetragen.
+- **Deine Ausleihen:** dieselbe Liste wie in der Leserakte der Person. Fehlt dort ein Buch, ist es auf
+  einen anderen Eintrag ausgeliehen: Steht die Person zweimal in der Leserdatei, kommt es mit dem
+  Zusammenführen dazu (_Leserdatei → Vielleicht doppelt_); was auf einen Fachbereich ausgeliehen ist,
+  steht nur bei ihm.
 - **Schulbücher:** Gezählt wird nur, was als Lernmittel geführt ist; zusammengefasste Auflagen sind eine
   Zeile. Den **Schulzweig** pflegt die Bibliothek am Buch: Leer heißt „gilt für alle Zweige“, solche
   Bücher erscheinen unter jedem Zweig-Filter; die bisherige Bibliothekssoftware hat ihn nicht mitgeliefert. Der Kopf des PDF
