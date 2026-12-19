@@ -66,9 +66,10 @@ test.describe.serial('Portal: Problem melden', () => {
 		await uiLogin(page, LEHRER);
 		await menuepunkt(page, 'Mein Portal').click();
 
-		// Vier Reiter, keiner für Anliegen, und kein Buchwunsch.
+		// Kein Reiter für Anliegen und kein Buchwunsch.
 		await expect(page.getByRole('tab')).toHaveText([
 			'Reservieren & Melden',
+			'Deine Ausleihen',
 			'Klassensätze',
 			'Schulbücher',
 			'LMF-Plan'

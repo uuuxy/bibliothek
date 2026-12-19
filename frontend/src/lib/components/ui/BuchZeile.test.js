@@ -41,6 +41,12 @@ describe('BuchZeile: das Bild vorn', () => {
 		expect(platz?.className).toMatch(/(^| )aspect-2\/3( |$)/);
 	});
 
+	it('zeigt für ein Gerät das genannte Symbol statt des Covers', () => {
+		const s = zeile({ symbol: 'devices' });
+		expect(s.container.querySelector('[data-icon="devices"]')).toBeTruthy();
+		expect(s.queryByRole('button')).toBeNull();
+	});
+
 	// „Meldung: " gehört zur Zeile, nicht zum Buch: Das Cover heißt nach dem Buch, und der
 	// Platzhalter zeigt dessen Anfangsbuchstaben.
 	it('nimmt den Vorsatz in die Headline, nicht in den Namen des Covers', () => {

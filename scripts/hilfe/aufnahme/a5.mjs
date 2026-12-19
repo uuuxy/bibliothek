@@ -53,4 +53,11 @@ await t('bedarf', async () => {
 	seedSQL(sechs);
 	const p = await seite('mitarbeit@schule.example', { b: 1180, h: 900, scale: 2 }); await geh(p, '/bestellungen', 1500); console.log('  Bedarf:', (await p.locator('section[aria-label=Bestellbedarf]').innerText()).replace(/\s+/g, ' ').slice(0, 200)); await karte(p, 'bedarf', { raum: p.locator('section[aria-label=Bestellbedarf]'), bis: p.locator('section[aria-label=Bestellbedarf] li').last(), ueber: { '… hinzufügen': p.locator('section[aria-label=Bestellbedarf] [data-hinzufuegen]').first(), 'Neue Auflage bestellen …': p.getByRole('button', { name: /^Weitere Aktionen zu/ }).first(), 'Als PDF': p.getByRole('link', { name: 'Bestellliste als PDF' }), 'Weitere … anzeigen': null } }); await frei(p);
 });
+// Zuletzt, weil die Ausleihen für Karla sonst in Zahlen und Listen der übrigen Aufnahmen stünden; das Tablet hat sie aus welt2.sql.
+await t('portalausleihen', async () => {
+	const leihe = (titel, tage, anzahl) => seedSQL(`INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist, ist_handapparat) SELECT e.id, l.id, now() - interval '${tage} days', now() + interval '300 days', true FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id JOIN leser l ON l.barcode_id = 'A-10011' WHERE t.titel = '${titel}' AND e.ist_ausleihbar AND NOT EXISTS (SELECT 1 FROM ausleihen a JOIN buecher_exemplare x ON x.id = a.exemplar_id WHERE a.rueckgabe_am IS NULL AND (x.id = e.id OR (x.titel_id = t.id AND a.schueler_id = l.id))) ORDER BY e.barcode_id LIMIT ${anzahl}`);
+	leihe('Der Wald im Winter', 9, 1); leihe('Biologie 5/6', 45, 3);
+	const p = await seite('lehrkraft@schule.example', { b: 1180, h: 700, scale: 2 }); await geh(p, '/kollegium-portal'); await reiter(p, 'Deine Ausleihen'); console.log('  Zeilen:', (await p.locator('#hauptinhalt li').allInnerTexts()).map((z) => z.replace(/\s+/g, ' ')).join(' | '));
+	await karte(p, 'portalausleihen', { bis: p.locator('#hauptinhalt li').last(), ueber: { seit: p.locator('#hauptinhalt li').getByText('seit').first(), 'Stück': p.locator('#hauptinhalt li').getByText('Stück').first() } }); await frei(p);
+});
 await browser.close();

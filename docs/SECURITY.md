@@ -198,8 +198,10 @@ Route in [PII_MATRIX.de.md](PII_MATRIX.de.md). Sicherheitsrelevant daran:
 - `helfer` scannt, leiht aus, nimmt zurück und liest den Katalog mit Zugangs- und Abgangsbuch, ohne
   Schülerlisten und Mahnwesen.
 - `kollegium` hat genau ein Recht, `create_reservations`; die Suche im Portal hängt daran und fasst
-  keine Personendaten an. Was das Kollegium darf, steht fest in `internal/db/rechte_vorgabe.go` und
-  ist kein Schalter je Schule.
+  keine Personendaten an, „Deine Ausleihen“ zeigt nur die der angemeldeten Person: Die Tür nimmt
+  keine Kennung an, sie liest das Konto aus der Sitzung (`internal/api/portal/eigene_ausleihen.go`).
+  Was das Kollegium darf, steht fest in `internal/db/rechte_vorgabe.go` und ist kein Schalter je
+  Schule.
 - Die Enum-Werte sind kleingeschrieben (`benutzer_rolle` in `schema.sql`); SQL vergleicht über
   `LOWER(rolle::text)`.
 

@@ -390,6 +390,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/anliegen/eigene":                           {URL: "/api/anliegen/eigene"},
 		"GET /api/anliegen/offen":                            {URL: "/api/anliegen/offen"},
 		"GET /api/anliegen/anzahl":                           {URL: "/api/anliegen/anzahl"},
+		"GET /api/ausleihen/eigene":                          {URL: "/api/ausleihen/eigene"},
 
 		// routen_oeffentlich.go und routen_theke.go
 		"GET /api/public/opac/suche":                             {URL: "/api/public/opac/suche?q=Antwortgate"},

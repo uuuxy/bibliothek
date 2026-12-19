@@ -2798,5 +2798,28 @@
 				"ecke": "rechts"
 			}
 		}
+	},
+	"portalausleihen": {
+		"bild": {
+			"name": "k-portalausleihen",
+			"b": 1114,
+			"h": 317
+		},
+		"stellen": {
+			"seit": {
+				"x": 7.09,
+				"y": 32.81,
+				"b": 8.99,
+				"h": 6.31,
+				"ecke": "rechts"
+			},
+			"Stück": {
+				"x": 7.09,
+				"y": 83.91,
+				"b": 14.33,
+				"h": 6.31,
+				"ecke": "rechts"
+			}
+		}
 	}
 }

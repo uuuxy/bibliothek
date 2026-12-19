@@ -59,9 +59,9 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 | 2     | dazu Geburtsdatum, Abgangsjahr, Sperrgrund, LUSD-ID, Ausleihen (befristet, Abschnitt 4)  | Admin, Leitung, Mitarbeiter                                             |
 | 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen; Altdaten aus der bisherigen Bibliothekssoftware nur in der Auskunft | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
 
-Das Kollegium sieht nur sein Portal: Klassensätze, Wünsche, Meldungen, keine Schülerdaten. Der
-Server prüft jedes Recht selbst, nicht nur das Menü. Was eine Rolle darf, kann der Admin in der
-Rechte-Matrix ändern; eine geänderte Matrix ändert damit auch, wer welche Stufe sieht.
+Das Kollegium sieht nur sein Portal: Klassensätze, Wünsche, Meldungen, die eigenen Ausleihen, keine
+Schülerdaten. Der Server prüft jedes Recht selbst, nicht nur das Menü. Was eine Rolle darf, kann der
+Admin in der Rechte-Matrix ändern; eine geänderte Matrix ändert damit auch, wer welche Stufe sieht.
 
 ## 4. Wie lange Daten bleiben
 
