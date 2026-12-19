@@ -26,7 +26,10 @@ type zusammengefuehrtesZiel struct {
 // Eine manuelle Sperre der Quelle (Ausweis gestohlen, Hausverbot …) gehört zur Person,
 // nicht zum Datensatz: Sie geht auf das Ziel über — mit ihrem Grund, sofern das Ziel
 // nicht selbst schon manuell gesperrt ist (dann bleibt dessen Grund).
-func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammengefuehrtesZiel) error {
+//
+// Geliefert wird das Konto, das dabei wieder geöffnet wurde, nil ohne eines: Einer der beiden war
+// als ehemalig markiert, und die Person ist da.
+func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammengefuehrtesZiel) (*GeschaltetesKonto, error) {
 	ehemalig := p.Fuehrend.abgaenger && p.Andere.abgaenger
 	jahr, seit := p.AbgaengerJahr, (*time.Time)(nil)
 	if ehemalig {
@@ -42,16 +45,16 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 			-- Der Ausweis des Ziels bleibt; hat es keinen (ein Kollege), übernimmt es den der Quelle,
 			-- sonst ginge die Karte verloren, die die Person in der Hand hat.
 			barcode_id = COALESCE(barcode_id, NULLIF($23, '')),
-			-- Klasse und Abgangsjahr gehören zum Schüler. Bei einem Kollegen müssen sie
-			-- NULL bleiben: Die Klasse hat einen Fremdschlüssel auf klassen(name), und ein
-			-- Abgangsjahr an einer Lehrkraft wäre eine Angabe, die niemand gemacht hat.
-			-- Die Paarung steht hier und nicht nur im Aufrufer, weil dies der einzige
-			-- Schreibweg des Zusammenführens ist.
+			-- Die Klasse gehört zum Schüler, das Abgangsjahr zum Schüler und zum Ehemaligen ($21).
+			-- Bei einem Kollegen müssen sie sonst NULL bleiben: Die Klasse hat einen
+			-- Fremdschlüssel auf klassen(name), und ein Abgangsjahr an einer aktiven Lehrkraft
+			-- wäre eine Angabe, die niemand gemacht hat. Die Paarung steht hier und nicht nur im
+			-- Aufrufer, weil dies der einzige Schreibweg des Zusammenführens ist.
 			klasse         = CASE WHEN art = 'schueler' THEN $4::varchar ELSE NULL END,
 			geburtsdatum = $5, schul_eintritt_am = $6,
 			strasse = $7, hausnummer = $8, plz = $9, ort = $10, eltern_email = $11,
 			lusd_id = $12, lusd_bestaetigt_am = $13,
-			abgaenger_jahr = CASE WHEN art = 'schueler' THEN $14::integer ELSE NULL END,
+			abgaenger_jahr = CASE WHEN art = 'schueler' OR $21 THEN $14::integer ELSE NULL END,
 			telefon = $17, bemerkung = $18,
 			-- Beide Listen hintereinander; ohne eine bleibt die andere.
 			altdaten = COALESCE($19::jsonb || $20::jsonb, $19::jsonb, $20::jsonb),
@@ -81,13 +84,26 @@ func schreibeZusammengefuehrtesZiel(ctx context.Context, tx pgx.Tx, p zusammenge
 		erster(p.Fuehrend.telefon, p.Andere.telefon), beide(p.Fuehrend.bemerkung, p.Andere.bemerkung),
 		p.Fuehrend.altdaten, p.Andere.altdaten, ehemalig, seit, p.Quelle.barcode, p.Quelle.letzterVorgang)
 	if err != nil {
-		return fmt.Errorf("ziel schreiben: %w", err)
+		return nil, fmt.Errorf("ziel schreiben: %w", err)
 	}
 	if tag.RowsAffected() != 1 {
-		return ErrZusammenfuehrenNichtGefunden
+		return nil, ErrZusammenfuehrenNichtGefunden
 	}
 	// Sonst hieße dieselbe Person an der Theke anders als in der Benutzerverwaltung (wie AendereLeser).
-	return schreibeNamenAnsKonto(ctx, tx, p.ZielID)
+	if err := schreibeNamenAnsKonto(ctx, tx, p.ZielID); err != nil {
+		return nil, err
+	}
+	if ehemalig {
+		return nil, nil
+	}
+	return schalteKontoMitAbgang(ctx, tx, p.ZielID, false)
+}
+
+func ersteZeit(a, b *time.Time) *time.Time {
+	if a != nil {
+		return a
+	}
+	return b
 }
 
 // ersteStrasse nimmt Straße und Hausnummer von derselben Seite: Die Nummer der anderen gehört zu deren

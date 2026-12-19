@@ -23,4 +23,17 @@ describe('AbgangsjahrFeld: Neu berechnen', () => {
 
 		expect(/** @type {HTMLInputElement} */ (feld.getByLabelText('Abgangsjahr')).value).toBe(soll);
 	});
+
+	// Ein ehemaliger Kollege hat ein Abgangsjahr, aber keine Klasse: Gerechnet käme das Jahr eines
+	// 13. Jahrgangs heraus.
+	it('steht beim Kollegen nicht da', async () => {
+		const feld = render(AbgangsjahrFeld, {
+			leser: { id: 'k1', art: 'lehrkraft', ist_abgaenger: true, abgaenger_jahr: 2026 },
+			darfBearbeiten: true
+		});
+		await fireEvent.click(feld.getByRole('button', { name: /^Abgang 2026/ }));
+
+		expect(feld.getByLabelText('Abgangsjahr')).toBeTruthy();
+		expect(feld.queryByRole('button', { name: 'Neu berechnen' })).toBeNull();
+	});
 });

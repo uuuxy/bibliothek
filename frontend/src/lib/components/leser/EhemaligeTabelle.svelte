@@ -10,6 +10,7 @@
 	import TabelleSortierKopf from '../ui/TabelleSortierKopf.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { ausleiheGesperrt } from './sperrStatus.js';
+	import { leserArtText } from './leserArt.js';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 
 	/** @type {{
@@ -42,6 +43,7 @@
 				{/if}
 				<TabelleSortierKopf {sortierung} {onsortiere} spalte="abgang" text="Abgang" />
 				<TabelleSortierKopf {sortierung} {onsortiere} spalte="name" text="Name" />
+				<th class="w-28">Art</th>
 				<th>Ausweisnummer</th>
 				<TabelleSortierKopf
 					{sortierung}
@@ -79,6 +81,7 @@
 							{s.nachname}
 						</button>
 					</td>
+					<td>{leserArtText(s.art)}</td>
 					<td class="font-mono">{s.barcode_id}</td>
 					<td>
 						{#if s.ausgeliehen_count > 0}

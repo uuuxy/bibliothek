@@ -27,8 +27,8 @@ import (
 //
 // Die Regel dahinter: manage_users verwaltet Konten unterhalb der Administratorebene.
 // Wer einen Administrator anlegen, verändern oder löschen will, muss selbst einer sein.
-// Dieselbe Regel hält das Löschen in der Leserdatei, mit dem das Konto eines Kollegen fällt
-// (internal/api/leser/papierkorb.go, kontoregel).
+// Dieselbe Regel halten in der Leserdatei das Löschen, mit dem das Konto eines Kollegen fällt, und
+// das Markieren als ehemalig, das es schließt (internal/api/leser/papierkorb.go, kontoregel).
 
 // istAufruferAdmin liest die Rolle des Aufrufers aus den Claims. Die stammt aus der
 // Datenbank, nicht aus dem signierten Token — auth.PruefeToken überschreibt sie bei

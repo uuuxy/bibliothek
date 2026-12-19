@@ -1062,35 +1062,35 @@
 		"bild": {
 			"name": "k-ehemalige",
 			"b": 1114,
-			"h": 291
+			"h": 315
 		},
 		"stellen": {
 			"Ehemalige suchen": {
 				"x": 6.1,
-				"y": 21.28,
+				"y": 19.71,
 				"b": 58.71,
-				"h": 15.79,
+				"h": 14.62,
 				"ecke": "rechts"
 			},
 			"Zeile": {
 				"x": 2.06,
-				"y": 77.76,
+				"y": 72,
 				"b": 95.87,
-				"h": 12.63,
+				"h": 11.7,
 				"ecke": "rechts"
 			},
 			"Kästchen": {
 				"x": 2.51,
-				"y": 64.16,
+				"y": 59.41,
 				"b": 3.59,
-				"h": 13.73,
+				"h": 12.71,
 				"ecke": "unten"
 			},
 			"Nach Abgang sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren": {
 				"x": 7.99,
-				"y": 67.2,
-				"b": 81.52,
-				"h": 6.87,
+				"y": 62.22,
+				"b": 83.76,
+				"h": 6.36,
 				"ecke": "rechts"
 			}
 		}

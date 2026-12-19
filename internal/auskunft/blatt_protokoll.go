@@ -61,6 +61,8 @@ var dsgvoVerwaltungsVorgaenge = map[string]string{
 	"PURGE_STUDENT":                    "Leserdatensatz endgültig gelöscht",
 	"LESER_GESPERRT":                   "Von Hand gesperrt",
 	"LESER_ENTSPERRT":                  "Sperre aufgehoben",
+	"LESER_EHEMALIG":                   "Als ehemalig markiert",
+	"LESER_WIEDER_AKTIV":               "Wieder aktiv gesetzt",
 	"OVERRIDE_BLOCK":                   "Ausleihe trotz eines Hinweises gebucht",
 	"LUSD_ID_NACHGETRAGEN":             "LUSD-ID nachgetragen",
 	"KOLLEGIUMSKONTO_NACHGETRAGEN":     "Zugangskonto angelegt: Schul-E-Mail in der Leserakte nachgetragen",

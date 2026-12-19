@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-18. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-19. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -195,6 +195,12 @@ _Ausleihe (Theke)_.
 - **Ehemalige:** Im Mahnwesen steht ein Ehemaliger, sobald eine Frist abgelaufen ist; läuft sie noch
   (Mehrjahresband), in der Akte das Rückgabedatum auf gestern setzen. Das heutige Datum gilt bis
   Mitternacht, dann steht er erst morgen dort.
+- **Kollegen, die gehen:** _Als ehemalig markieren_ in der Akte stellt sie unter „Ehemalige“, und
+  anmelden können sie sich nicht mehr. Ihre Bücher bleiben eingetragen; von selbst verschwindet ihr
+  Eintrag nicht, er wird gelöscht, wenn alles zurück ist. Steht jemand als Klassenleitung in den
+  Einstellungen, bleibt er es, bis dort jemand anderes eingetragen ist. _Wieder aktiv setzen_ öffnet
+  den Zugang nur, wenn ihn das Markieren geschlossen hat. Mit Zugang geht beides nur mit _Benutzer &
+  Rechte_.
 - **Löschen:** Mit einem Kollegen fällt sein Zugang zu „Mein Portal“ (dann nur mit _Benutzer &
   Rechte_, ein Admin-Konto nur durch einen Admin). Ein Ehemaliger lässt sich kürzer als 180 Tage
   wiederherstellen, wenn seine Karenzzeit früher endet (§8).
@@ -243,7 +249,7 @@ Suche lässt sich ein einzelner Kontoauszug nachdrucken. Eine Klasse, die mit ke
 bis 13 beginnt (14A, eine Buchnummer im Feld Klasse, die Einführungsphase ET1 bis ET3), bleibt bei
 „Klassen von Hand hochzählen“ stehen; die Vorschau dort nennt sie.
 
-Wer die Schule **verlassen** hat, bleibt bis zum Ende der **Karenzzeit** (Vorgabe 90 Tage, ab Abgang
+Ein Schüler, der die Schule **verlassen** hat, bleibt bis zum Ende der **Karenzzeit** (Vorgabe 90 Tage, ab Abgang
 oder letzter Rückgabe, was später ist) gesperrt erhalten, damit sich eine falsche Zuordnung
 reparieren lässt, und wird dann anonymisiert. Bleibt etwas dauerhaft offen, meldet die
 Betriebsbereitschaft nach einem Jahr „Ehemalige mit offenen Vorgängen“: Buch als Verlust melden,
@@ -378,8 +384,8 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Löschfristen.
 - **Sperren, Hinweise und Schäden:** _Ausleihsperre setzen und aufheben_ (in der Akte und im Fenster
   der Theke), _Hinweise an der Theke übergehen_ (einmalig, für diese eine Ausleihe) und _Schaden
-  melden_ („Verlust oder Schaden melden“). _Leser bearbeiten_ ändert Stammdaten und Abgangsjahr; wer
-  eine Adresse korrigieren darf, hebt damit keine Sperre auf.
+  melden_ („Verlust oder Schaden melden“). _Leser bearbeiten_ ändert Stammdaten und Abgangsjahr und
+  markiert Kollegen als ehemalig; wer eine Adresse korrigieren darf, hebt damit keine Sperre auf.
 - **Bestellungen:** _Bestellungen verwalten_ legt Bestellungen an und bestätigt sie, ändert den Preis
   laut Rechnung und verschickt die Bestellmail. _Lieferungen einbuchen_ („Einbuchen“ im Wareneingang)
   und _Lieferanten verwalten_ sind eigene Rechte; wer nur das Paket auspackt, bucht ein, ohne bei
@@ -390,7 +396,8 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   nicht.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
-- Verlässt jemand die Schule, wird die Person in der _Leserdatei_ gelöscht; der Zugang geht dabei mit.
+- Verlässt jemand die Schule, wird die Person in der _Leserdatei_ als ehemalig markiert; damit ist ihr
+  Konto inaktiv. Hier lässt es sich erst wieder aktiv setzen, wenn sie es auch dort ist.
 
 ---
 

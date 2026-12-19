@@ -2202,5 +2202,34 @@
 			[-1, 4, "", "", ""]
 		],
 		"ende": "Die Klasse hat ihre neue Buchliste."
+	},
+	"ehemalig": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-ehemalig-1", "s-ehemalig-2", "s-ehemalig-3"],
+		"stellen": {
+			"s0": {
+				"x": 4.3,
+				"y": 84.39,
+				"b": 19,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 13.8
+			},
+			"s1": {
+				"x": 23.24,
+				"y": 65.91,
+				"b": 5.35,
+				"h": 3.03,
+				"rund": 4,
+				"blick": 25.91
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Als ehemalig markieren", "unten"],
+			[1, 1, "s1", "Das steht dann da", "unten"],
+			[-1, 2, "", "", ""]
+		],
+		"ende": "Die Person steht unter „Ehemalige“ und kann sich nicht mehr anmelden."
 	}
 }

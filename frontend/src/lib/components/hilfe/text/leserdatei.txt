@@ -37,17 +37,27 @@
 ~ Leserakte, Schülerakte, Passbild, Foto
 @ karte aktekopf
 - Passbild mit Webcam aufnehmen: Klick auf das Bild, dann „Foto aufnehmen“. Den Rahmen verschieben oder an einer Ecke ziehen, dann „Speichern“. {upload_photos}
-- Abgang: Das Jahr, in dem der Schüler geht. Ein Klick ändert es, „Neu berechnen“ rechnet es aus der Klasse. {edit_students}
+- Abgang: Das Jahr, in dem der Schüler geht. Ein Klick ändert es, „Neu berechnen“ rechnet es aus der Klasse. Bei Kollegen steht es erst, wenn sie ehemalig sind. {edit_students}
 - Akte schließen: Das Kreuz.
 ## Akte: Konto-Status und Sperre | Akte | view_students+lock_students
 ~ sperren, entsperren, Ausleihsperre, Schüler sperren, Konto sperren
-> Zeigt „Aktiv“ oder „Gesperrt“ mit Grund, dazu „Offene Forderungen“. Bei Lehrkräften „Dauerleihe“.
+> Zeigt „Aktiv“ oder „Gesperrt“ mit Grund, dazu „Offene Forderungen“. Bei Lehrkräften „Dauerleihe“, und „Ehemalig“, wenn sie die Schule verlassen haben.
 @ klick sperren
 1. Klick links in der Akte auf „Schüler sperren“.
 2. Trag den „Grund der Sperre“ ein. Er steht danach an der Theke.
 3. Klick auf „Bestätigen“.
 ! Die Person soll wieder ausleihen: Klick auf „Sperre aufheben“ und bestätige. Das nimmt jede Sperre weg.
 * „Kollegen sperren“ ist bei Lehrkräften ausgeschaltet: Kollegen werden nicht gesperrt.
+## Akte: Als ehemalig markieren | Akte | view_students+edit_students
+~ Kollege geht, Lehrkraft verlässt die Schule, Ruhestand, Abgang, nicht mehr da, Wieder aktiv setzen
+> Für Kollegen, die nicht mehr an der Schule sind. Schüler kommen von selbst unter „Ehemalige“.
+@ klick ehemalig
+1. Klick links in der Akte auf „Als ehemalig markieren“.
+2. Die Person steht jetzt unter „Ehemalige“. Ihre Bücher bleiben eingetragen.
+! Aus Versehen geklickt: Klick in der Meldung auf „Rückgängig“, später in der Akte auf „Wieder aktiv setzen“.
+! „Als ehemalig markieren“ ist ausgeschaltet: Die Person kann sich anmelden. Dann brauchst du auch das Recht „Benutzer & Rechte verwalten“. Frag die Bibliotheksleitung.
+* Anmelden kann sich die Person dann nicht mehr. „Wieder aktiv setzen“ öffnet den Zugang, wenn ihn das Markieren geschlossen hat.
+* Der Eintrag bleibt, bis ihn jemand löscht, am besten erst, wenn alle Bücher zurück sind.
 ## Akte: Dokumente drucken | Akte | view_students
 ~ Ausweis drucken, Kontoauszug, Quittung, Auskunft, DSGVO
 @ karte dokumente
@@ -86,7 +96,7 @@
 = Vorname, Nachname: Wie im Ausweis.
 = Geburtsdatum: Daran erkennt der LUSD-Import wieder.
 = Klasse: Nur bei Schülern.
-= Abgangsjahr: Gehört zur Klasse.
+= Abgangsjahr: Gehört zur Klasse. Bei ehemaligen Kollegen änderst du es links in der Akte.
 = LUSD-ID: Verknüpft den Schüler mit der LUSD. Danach nur noch über den Import änderbar.
 = Ausweisnummer: Ohne sie lässt sich keine Karte drucken.
 = Straße, Nr., PLZ, Ort: Für den Mahnbrief. Nur bei Schülern.
@@ -115,17 +125,18 @@
 2. Klick unten auf „Ausweise drucken“.
 = Ab Feld: Nur beim Etikettenbogen. Auf welchem Feld der Druck beginnt.
 ## Ehemalige | Leserdatei › Ehemalige | view_students
-~ Abgegangene, Archiv, frühere Schüler
-> Wer die Schule verlassen hat, steht hier bis zum Ende der Karenzzeit. Danach verschwindet der Name von selbst.
+~ Abgegangene, Archiv, frühere Schüler, frühere Lehrkräfte
+> Wer die Schule verlassen hat. Schüler stehen hier bis zum Ende der Karenzzeit, danach verschwindet der Name von selbst. Kollegen bleiben, bis sie jemand löscht.
 @ karte ehemalige
 - Ehemalige suchen: Name oder Ausweisnummer.
 - Zeile: Ein Klick öffnet die Akte.
 - Kästchen: Wählt Ehemalige aus. Unten steht dann „Löschen“. {delete_students}
 - Nach Abgang sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick steht der jüngste Abgang oben.
 * „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leser endgültig löschen“. {delete_students}
-* Offene Bücher der Ehemaligen stehen im Mahnwesen.
+* Offene Bücher ehemaliger Schüler stehen im Mahnwesen, die der Kollegen nur hier unter „Offene Ausleihen“.
 * Die Abschlussklassen vor der Entlassung stehen unter „Abgänger“.
-* Wer im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
+* Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
+* Kollegen markierst du in der Akte (Blatt „Akte: Als ehemalig markieren“). Gesperrt wird dabei nichts. {edit_students}
 ## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students
 ~ doppelt, zweimal, Dublette, gleiche Person, zusammenführen
 > Zwei Datensätze, die dieselbe Person sein könnten. Den Reiter gibt es nur, solange das Programm solche Paare findet.

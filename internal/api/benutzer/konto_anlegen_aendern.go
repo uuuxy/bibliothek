@@ -217,18 +217,7 @@ func (t *Tueren) aendereKonto(w http.ResponseWriter, r *http.Request, kontoAbfra
 		return
 	}
 
-	// Konten und Rollen stehen im Protokoll, damit sich feststellen lässt, wer ein Konto wann
-	// angelegt oder geändert hat. Der Eintrag nennt den Stand nach der Änderung, auch für
-	// Felder, die der Rumpf nicht nannte. Die LDAP-Kennung steht dabei wie die E-Mail: Beide
-	// öffnen das Konto.
-	details := map[string]any{
-		"ziel_id": id, "email": stand.Email, "rolle": stand.Rolle, "aktiv": stand.Aktiv,
-		"anmeldeverfahren": stand.Anmeldeverfahren, "zustaendig": stand.Zustaendig,
-	}
-	if stand.LDAPKennung != "" {
-		details["ldap_kennung"] = stand.LDAPKennung
-	}
-	t.ProtokolliereVerwaltung(r.Context(), "USER_UPDATE", details)
+	t.ProtokolliereKontoAenderung(r.Context(), id, stand)
 
 	t.Rechte.Leere()
 
@@ -326,10 +315,16 @@ func kontoAenderungAus(ctx context.Context, w http.ResponseWriter, kontoAbfragen
 }
 
 // antworteAufKontoAenderungsfehler ordnet den Fehler beim Ändern eines Kontos ein: unbekannte
-// Kennung 404, belegter Ausweis, belegte LDAP-Kennung oder Adresse 409, alles andere 500.
+// Kennung 404, der Zugang eines Ehemaligen, belegter Ausweis, belegte LDAP-Kennung oder Adresse
+// 409, alles andere 500.
 func antworteAufKontoAenderungsfehler(w http.ResponseWriter, err error) {
 	if errors.Is(err, repository.ErrKontoNichtGefunden) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungKontoNichtGefunden, err)
+		return
+	}
+	if errors.Is(err, repository.ErrKontoEinesEhemaligen) {
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "aktiv",
+			"Diese Person ist als ehemalig markiert. Ihren Zugang öffnet „Wieder aktiv setzen“ in der Leserakte.", err)
 		return
 	}
 	if meldeAusweisKollision(w, err) || meldeLDAPKennungFehler(w, err) || meldeEmailKollision(w, err) {

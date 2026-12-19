@@ -46,7 +46,7 @@ describe('LeserKontoStatus', () => {
 	});
 
 	// „Bearbeiten“ steht über der Sperre und hängt am Recht, nicht an der Art: Auch an der Akte
-	// eines Kollegen lässt sich nachtragen.
+	// eines Kollegen lässt sich nachtragen. Dazwischen steht, was nur er hat: das Markieren.
 	it('bietet Bearbeiten über der Sperre an, auch beim Kollegen', async () => {
 		const onEdit = vi.fn();
 		const screen = render(LeserKontoStatus, {
@@ -55,7 +55,7 @@ describe('LeserKontoStatus', () => {
 			onEdit
 		});
 		const knoepfe = screen.getAllByRole('button').map((k) => k.textContent?.trim());
-		expect(knoepfe).toEqual(['Bearbeiten', 'Kollegen sperren']);
+		expect(knoepfe).toEqual(['Bearbeiten', 'Als ehemalig markieren', 'Kollegen sperren']);
 		await fireEvent.click(screen.getByRole('button', { name: 'Bearbeiten' }));
 		expect(onEdit).toHaveBeenCalledOnce();
 	});
@@ -63,6 +63,13 @@ describe('LeserKontoStatus', () => {
 	it('zeigt Bearbeiten ohne das Recht nicht', () => {
 		const screen = render(LeserKontoStatus, { leser: { art: 'schueler' } });
 		expect(screen.queryByRole('button', { name: /Bearbeiten/ })).toBeNull();
+	});
+
+	// Gesperrt wird ein Kollege nie, auch nicht als Ehemaliger: Dass er gegangen ist, sagt diese Zeile.
+	it('nennt einen ehemaligen Kollegen „Ehemalig“, auch ohne das Recht zum Bearbeiten', () => {
+		const screen = render(LeserKontoStatus, { leser: { art: 'lehrkraft', ist_abgaenger: true } });
+		expect(screen.getByText('Ehemalig')).toBeTruthy();
+		expect(screen.queryByText('Aktiv')).toBeNull();
 	});
 
 	// Die Zeile steht auch ohne Forderungen: Die Theke ohne Akte kennt sie nicht, die Leihfrist schon.

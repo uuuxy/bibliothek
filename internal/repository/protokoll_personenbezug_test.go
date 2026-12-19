@@ -47,6 +47,7 @@ import (
 
 // bleibtSchluessel: Schlüssel neben schueler_id, die die Tilgung stehen lässt, mit Grund.
 var bleibtSchluessel = map[string]string{
+	"abgaenger_jahr":          "Jahr des Abgangs; es bleibt auch an der anonymisierten Leserzeile stehen",
 	"action":                  "fester Merker der Spur (titel_geloescht_mit_…), kein Wert der Person",
 	"anlass":                  "fester Merker der Stornierung (rueckgabe), kein Wert der Person",
 	"aufgeloest_id":           "Kennung der zusammengeführten, danach gelöschten Leserzeile — ein Pseudonym wie schueler_id",

@@ -100,8 +100,9 @@ type LUSDBestandsSchueler struct {
 //
 // Der Scan in *string unten stolperte an einem Kollegen ohnehin: Er hat keine Klasse, und die
 // Spalte ist bei ihm NULL (internal/repository/leser_lusd_schutz_pg_test.go zeigt beides). Das ist ein
-// Glücksfall, kein Schutz. Die zweite Schranke steht deshalb in der Datenbank:
-// chk_leser_nur_schueler_werden_abgaenger.
+// Glücksfall, kein Schutz. Die zweite Schranke steht deshalb in der Datenbank: Der Abgleich
+// schreibt über die Sicht schueler, und chk_leser_lusd_anonymisierung_nur_schueler verbietet die
+// Anonymisierung eines Kollegen.
 func LadeLUSDBestand(ctx context.Context, tx pgx.Tx) ([]LUSDBestandsSchueler, error) {
 	rows, err := tx.Query(ctx, `
 		SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger,

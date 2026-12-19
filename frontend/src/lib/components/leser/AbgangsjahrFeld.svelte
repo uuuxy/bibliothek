@@ -1,9 +1,10 @@
 <!--
   @component
-  AbgangsjahrFeld — das Abgangsjahr eines Schülers, an Ort und Stelle änderbar.
+  AbgangsjahrFeld — das Abgangsjahr eines Lesers, an Ort und Stelle änderbar.
 
-  Eigene Datei: Das Abgangsjahr ist das Stück der Akte, das einem Kollegen nicht gehört. Es
-  steuert die DSGVO-Löschung nach dem Abgang von der Schule; wer nie Schüler war, hat keinen.
+  Beim Schüler ist es das Jahr, in dem er die Schule verlässt, und „Neu berechnen“ leitet es aus
+  seiner Klasse ab. Ein Kollege hat eines, wenn er als ehemalig markiert ist (EhemaligKnopf), und
+  keine Klasse, aus der es sich berechnen ließe.
 -->
 <script>
 	import Icon from '../ui/Icon.svelte';
@@ -12,6 +13,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { abgangsjahrAm } from './abgangsjahr.js';
+	import { istKollegium } from './leserArt.js';
 
 	/** @type {{ leser: any, darfBearbeiten?: boolean }} */
 	let { leser = $bindable(), darfBearbeiten = false } = $props();
@@ -66,14 +68,16 @@
 			aria-label="Abgangsjahr"
 			feld="w-24 text-center"
 		/>
-		<Button
-			variant="secondary"
-			size="sm"
-			onclick={() => (eingabe = abgangsjahrAm(leser.klasse, new Date()))}
-			data-tip="Automatisch aus Klasse berechnen"
-		>
-			<Icon name="restart_alt" groesse={18} /> Neu berechnen
-		</Button>
+		{#if !istKollegium(leser)}
+			<Button
+				variant="secondary"
+				size="sm"
+				onclick={() => (eingabe = abgangsjahrAm(leser.klasse, new Date()))}
+				data-tip="Automatisch aus Klasse berechnen"
+			>
+				<Icon name="restart_alt" groesse={18} /> Neu berechnen
+			</Button>
+		{/if}
 		<Button size="sm" onclick={speichere} disabled={speichert}>
 			{speichert ? '…' : 'Speichern'}
 		</Button>

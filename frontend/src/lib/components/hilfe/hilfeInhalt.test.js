@@ -40,7 +40,7 @@ describe('Inhalt der Hilfe', () => {
 			['media_catalog', 15],
 			['druck-center', 4],
 			['schulklassen', 3],
-			['students_dir', 15],
+			['students_dir', 16],
 			['mahnwesen', 6],
 			['graduates', 2],
 			['orders', 7],
@@ -301,6 +301,7 @@ describe('Suche in der Hilfe', () => {
 		['ISBN', 'Titel anlegen'],
 		['Erscheinungsjahr', 'Titel bearbeiten: Angaben zum Buch'],
 		['Schüler sperren', 'Akte: Konto-Status und Sperre'],
+		['Lehrkraft verlässt die Schule', 'Akte: Als ehemalig markieren'],
 		['Mahnbrief', 'Mahnbriefe drucken'],
 		['Passwort vergessen', 'Anmelden']
 	])('„%s“ findet zuerst „%s“', (frage, erwartet) => {

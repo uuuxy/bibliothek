@@ -14,7 +14,7 @@ func vollerTestLeser() repository.Leser {
 	geb := "2012-05-14"
 	return repository.Leser{
 		ID: "s-1", BarcodeID: "20240001737", Vorname: "Mia", Nachname: "Muster",
-		Klasse: "7a", IstGesperrt: true, IstVonHandGesperrt: true,
+		Klasse: "7a", IstGesperrt: true, IstVonHandGesperrt: true, IstAbgaenger: true,
 		Strasse: "MARKER-STRASSE", Hausnummer: "MARKER-NR", Plz: "MARKER-PLZ",
 		Ort: "MARKER-ORT", ElternEmail: "MARKER-ELTERN@example.org",
 		Geburtsdatum: &geb,
@@ -63,7 +63,7 @@ func TestThekenAntwortenOhneSchuelerPII(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	for _, muss := range []string{"Mia", "Muster", "7a", "20240001737", "ist_gesperrt", "is_manually_blocked"} {
+	for _, muss := range []string{"Mia", "Muster", "7a", "20240001737", "ist_gesperrt", "is_manually_blocked", `"ist_abgaenger":true`} {
 		if !strings.Contains(string(raw), muss) {
 			t.Errorf("Theken-Sicht verlor ein benötigtes Feld: %q fehlt in %s", muss, raw)
 		}

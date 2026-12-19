@@ -996,7 +996,7 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Rückgabe mit Vormerkung, Nachrücken    | die Vormerkung, `FOR UPDATE OF v SKIP LOCKED`: `OF v`, damit der JOIN nicht auch die nur gelesene Leser-Zeile sperrt (sie könnte sich mit der Ausleihe verklemmen, und mit `SKIP LOCKED` fiele ein Wartender aus der Reihe); ein Verbund nennt seine Tabelle (`zeilensperre_verbund_ratsche_test.go`) | `SperreNaechsteWartendeVormerkung`, `bedieneNaechstenWartenden` |
 | Geräte-Ausleihe                        | die aktive Geräte-Ausleihe, beim Verleihen danach die Gerätezeile (gesperrt oder ausgesondert?) und zuletzt die Leser-Zeile; darunter neu geprüft werden Sperre und Hinweise (offene Forderung, überfällig). Die Leser-Zeile kommt anders als beim Buch zuletzt, in der Folge der Verlust- oder Schadensmeldung (`meldeSchaden`: Ausleihe, Gerät, über den Fremdschlüssel der Forderung der Leser); zuerst gesperrt, verklemmte sie sich mit einer Meldung zum selben Gerät | `SperreOffeneGeraeteAusleihe`, `SperreGeraetezeile`, `SperreAktivenLeser` (`internal/service/geraet.go`) |
 | Nachbuchen                             | erst `leser`, dann die offene Ausleihe des Exemplars, dann `buecher_exemplare` | `internal/service/nachbuchen.go`                                    |
-| Leserzeile und Konto ändern oder löschen | erst die Leser-Zeile, dann das Konto; andersherum verklemmten sich Akte und Benutzerverwaltung an derselben Person | `AendereLeser`, `KontoAbfragen.Aendere`, `LoescheKonto` (`sperreLeserzeileDesKontos`) |
+| Leserzeile und Konto ändern oder löschen | erst die Leser-Zeile, dann das Konto; andersherum verklemmten sich Akte und Benutzerverwaltung an derselben Person | `AendereLeser`, `SetzeEhemalig`, `KontoAbfragen.Aendere`, `LoescheKonto` (`sperreLeserzeileDesKontos`) |
 | Verlust oder Schaden melden            | die Ausleihe-Zeile; sonst legten zwei Klicks zwei Schadensfälle an       | `internal/repository/schaden_melden.go`                             |
 | Rückgabe (Trigger)                     | die Leser-Zeile nach der Ausleihe, gegen die Folge (R2)                  | `trg_leser_stempel_rueckgabe` (`schema.sql`)                        |
 | Verlängerung und Frist von Hand        | erst die Leser-Zeile (die Sperre am Leser darunter neu gelesen), dann die Ausleihe-Zeile | `pruefeAusleihSperre`, `verlaengereAusleihe` (`internal/api/theke/ausleihe.go`), `setzeAusleihFrist` (`internal/api/theke/ausleih_frist_setzen.go`) |
@@ -1405,8 +1405,9 @@ Zweitname der Variable abweichend gesetzt, startet der Server nicht.
 ```
 Ausleihbearbeiter (bearbeiter_id)  →  nach 14 Tagen entfernt
 Schülerdaten fällig                →  anonymisiert (auch im Protokoll)
-Ehemalige ohne offene Vorgänge     →  Karenz (Vorgabe 90 Tage) → Anonymisierung
+Ehemalige ohne offene Vorgänge     →  Karenz (Vorgabe 90 Tage) → Anonymisierung (nur Schüler)
 Anonymisierte Ehemalige            →  gelöscht ab 30. Januar des Folgejahres
+Ehemalige Kollegen                 →  bleiben, bis jemand sie löscht; danach 180 Tage Papierkorb
 Protokoll                          →  gelöscht nach der Frist (Vorgabe 24 Monate)
 Lesehistorie, Anliegen             →  eigene Läufe in derselben Nachtkette
 ```
@@ -1442,7 +1443,7 @@ Name und Anschrift bleiben, damit die Forderung zustellbar bleibt.
 | 🔴 Doku  | nur im Kommentar                      | Ja                                           |
 
 Kritisches wandert nach 🟢 (`uniq_ausleihen_aktiv_exemplar`, `check_loan_item`,
-`chk_leser_nur_schueler_werden_abgaenger`, `UNIQUE lower(email)`); bewusst 🟡 bleibt die
+`chk_leser_lusd_anonymisierung_nur_schueler`, `UNIQUE lower(email)`); bewusst 🟡 bleibt die
 Sperrreihenfolge (A7, R2).
 
 Migrationen sind nummeriert, idempotent und laufen beim Start; die Seed-Liste in `schema.sql`
@@ -2014,8 +2015,8 @@ Fundstelle: `internal/api/tuer/rechte.go`.
 Schüler und Kollegium stehen in `leser` mit `art` (`schueler`, `lehrkraft`, `liv`, `praktikum`,
 `sekretariat`, `uplus`, `fachbereich`; `chk_leser_art`), mit einem Nummernkreis. Lehrkräfte standen
 vorher über die Klasse `lehrer` und teils doppelt in der Datei. Was wirklich Schüler meint, liest die
-Sicht; Preis ist die stille 404 (R3). `chk_leser_nur_schueler_werden_abgaenger` hält die Art eines
-Schülers fest. Fundstelle: `docs/schreibpfade_gegen_sicht_test.go`,
+Sicht; Preis ist die stille 404 (R3). „Ehemalig“ (`ist_abgaenger`) gilt für jede Art, LUSD-ID und
+Anonymisierung nur am Schüler (`chk_leser_lusd_anonymisierung_nur_schueler`). Fundstelle: `docs/schreibpfade_gegen_sicht_test.go`,
 `internal/db/sicht_schueler_vollstaendig_pg_test.go`, `internal/api/leser/leser_angaben.go`.
 
 ### A11 — `kollegium` ist Grundzustand, keine Rolle
@@ -2232,7 +2233,7 @@ Der Nachweis nennt das Gate, das rot wird, wenn die Zusage nicht mehr gilt.
 | S24 | Verbindung bricht mitten in einer Liste ab                    | Fehler, keine gekürzte Liste                                   | `rows.Err()` und `golangci-lint`; kein eigenes Gate                  |
 | S6  | Aufruf von `/katalog`, `/monitor`, `/uploads/` ohne Anmeldung | Nur Titeldaten und Cover                                       | `pii_matrix_test.go`, `pii_antwort_pg_test.go`                       |
 | S7  | Rolle ohne Recht ruft eine Schreibroute direkt                | 403                                                            | `rechte_schreibwege_pg_test.go`, `geschuetzte_routen_test.go`        |
-| S8  | Ehemalige ohne offene Vorgänge                                | Sperre, Karenz, Anonymisierung, Löschung, in dieser Folge      | `cron_dsgvo_karenz_pg_test.go`, `cron_dsgvo_abgaenger_pg_test.go`, `nachtlauf_ratsche_test.go` |
+| S8  | Ehemalige Schüler ohne offene Vorgänge                        | Sperre, Karenz, Anonymisierung, Löschung, in dieser Folge      | `cron_dsgvo_karenz_pg_test.go`, `cron_dsgvo_abgaenger_pg_test.go`, `nachtlauf_ratsche_test.go` |
 | S9  | Start mit Beispiel-Geheimnis                                  | Start verweigert                                               | `internal/bereitschaft/geheimnisse.go`, `scripts/pruefe_secrets.sh`  |
 | S19 | Mailserver ohne STARTTLS                                      | Versand abgebrochen                                            | `internal/mailservice/versand_test.go`                               |
 | S20 | Zeilenumbruch aus einer Anfrage im Log                        | Ein JSON-Eintrag, kein gefälschter zweiter                     | `slog` mit JSON-Handler; am laufenden Server nachgemessen            |
@@ -2545,7 +2546,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Bestand, Katalog       | Die Stücke; die Titel, einer je Auflage (in der Oberfläche „Titel“)         | `buecher_exemplare`, `buecher_titel`                    |
 | Betriebsbereitschaft   | Die Selbstprüfung                                                           | `internal/api/system/betriebsbereitschaft*.go`          |
 | Dauerleihe             | Ausleihe ans Kollegium, nie überfällig, „ohne Frist“; gespeichert ein Jahr  | `internal/service/ausleih_vorgang.go`                   |
-| Ehemalige              | Fehlt im LUSD-Export, kam aus der Abschlussklasse oder stand in der bisherigen Bibliothekssoftware unter „Abgegangen“; Sperre, Karenz, Löschung; im Code „abgaenger“ | `ist_abgaenger`, `abgaenger_seit`, `internal/jobs/cron_dsgvo_abgaenger.go` |
+| Ehemalige              | Schüler: fehlt im LUSD-Export, kam aus der Abschlussklasse oder stand in der bisherigen Bibliothekssoftware unter „Abgegangen“; Sperre, Karenz, Löschung. Kollegen: in der Akte von Hand markiert, ohne Sperre und Frist, ihr Zugang ist zu. Im Code „abgaenger“ | `ist_abgaenger`, `abgaenger_seit`, `internal/jobs/cron_dsgvo_abgaenger.go`, `internal/repository/leser_ehemalig.go` |
 | Ersatzwert             | Was ein Buch heute wert ist, als Vorschlag mit Herleitung                   | `internal/pkg/ersatzwert`                               |
 | Exemplar               | Ein Stück mit eigenem Barcode                                               | `buecher_exemplare`                                     |
 | Freihand               | CDs, DVDs, Hörbücher mit rollierender Frist                                 | `internal/service/frist.go`                             |

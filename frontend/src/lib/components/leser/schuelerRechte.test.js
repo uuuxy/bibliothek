@@ -58,6 +58,20 @@ describe('loeschenMitZugang', () => {
 	});
 });
 
+// Das Markieren als ehemalig schließt das Konto, das Zurücksetzen öffnet es: Einen Zugang schaltet der
+// Server nur mit manage_users um (internal/api/leser_ehemalig_pg_test.go).
+describe('ehemaligMitZugang', () => {
+	it('folgt manage_users, nicht edit_students', () => {
+		const bearbeiter = { rolle: 'mitarbeiter', permissions: ['view_students', 'edit_students'] };
+		expect(schuelerRechte(bearbeiter).ehemaligMitZugang).toBe(false);
+		const mitKontenrecht = {
+			...bearbeiter,
+			permissions: [...bearbeiter.permissions, 'manage_users']
+		};
+		expect(schuelerRechte(mitKontenrecht).ehemaligMitZugang).toBe(true);
+	});
+});
+
 // Forderungen erledigen (bezahlt, storniert) hat ein eigenes Recht, getrennt vom Bearbeiten der
 // Stammdaten (POST /api/schadensfaelle/{id}/…, internal/api/routen_leser.go), der Bescheid wieder
 // eines. Die Gebühren-Karte der Akte fragt beide; wer nur Adressen pflegt, sieht die Knöpfe nicht.

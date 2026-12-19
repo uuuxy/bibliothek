@@ -1,9 +1,9 @@
 <!-- @component EhemaligeListe — der Reiter „Ehemalige" der Schülerdatei: wer die
-     Schule verlassen hat (laut LUSD-Import oder Versetzung), noch nicht anonymisiert. Die
-     Abgängerliste meint die Abschlussklassen (noch an der Schule, Mai bis Juli); die
-     Weggegangenen haben diese eigene Liste: dieselbe Serversuche wie „Aktive Schüler", mit
-     status=ehemalige. Wer Leser löschen darf, kreuzt an und löscht über die Leiste darunter
-     (ehemaligeLoeschen.js). -->
+     Schule verlassen hat, Schüler laut LUSD-Import oder Versetzung bis zur Anonymisierung,
+     Kollegen von Hand markiert (EhemaligKnopf). Die Abgängerliste meint die Abschlussklassen
+     (noch an der Schule, Mai bis Juli); die Weggegangenen haben diese eigene Liste: dieselbe
+     Serversuche wie „Aktive Leser", mit status=ehemalige. Wer Leser löschen darf, kreuzt an und
+     löscht über die Leiste darunter (ehemaligeLoeschen.js). -->
 <script>
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -136,8 +136,8 @@
 		oninput={sucheAngestossen}
 	/>
 	<p class="text-sm text-on-surface-variant">
-		Wer die Schule verlassen hat, steht hier bis zum Ende der Karenzzeit und wird danach von selbst
-		anonymisiert
+		Schüler stehen hier bis zum Ende der Karenzzeit und werden danach von selbst anonymisiert;
+		Kollegen bleiben, bis jemand sie löscht
 	</p>
 	<!-- Ohne Suchwort kappt der Server die Liste (Kopf X-Grenze); dann sagt es ein Satz über der
 	     Liste, mit dem Weg zum Rest, wie in der Leserdatei. -->

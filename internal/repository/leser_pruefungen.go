@@ -41,7 +41,7 @@ func LadeLUSDIDDesLesers(ctx context.Context, db Datenbank, id string) (string, 
 }
 
 // HatAndererSchuelerLUSDID sagt, ob ein anderer aktiver Schüler die LUSD-ID trägt. Gefragt
-// wird die Sicht schueler: chk_leser_nur_schueler_werden_abgaenger lässt eine LUSD-ID nur an
+// wird die Sicht schueler: chk_leser_lusd_anonymisierung_nur_schueler lässt eine LUSD-ID nur an
 // einem Schüler zu, Sicht und Tabelle liefern hier dasselbe.
 func HatAndererSchuelerLUSDID(ctx context.Context, db Datenbank, lusdID, eigeneID string) (bool, error) {
 	var belegt bool

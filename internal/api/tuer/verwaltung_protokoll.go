@@ -78,6 +78,22 @@ type KontoAnlage struct {
 	Zustaendig []string
 }
 
+// ProtokolliereKontoAenderung schreibt USER_UPDATE mit dem Stand des Kontos nach der Änderung, auch
+// für Felder, die sie nicht nannte. Zwei Themen ändern ein Konto: Benutzer & Rechte und die
+// Leserdatei, wenn ein Kollege geht oder zurückkommt. Konten und Rollen stehen im Protokoll, damit
+// sich feststellen lässt, wer ein Konto wann geändert hat.
+func (b *Basis) ProtokolliereKontoAenderung(ctx context.Context, kontoID string, stand repository.KontoStand) {
+	details := map[string]any{
+		"ziel_id": kontoID, "email": stand.Email, "rolle": stand.Rolle, "aktiv": stand.Aktiv,
+		"anmeldeverfahren": stand.Anmeldeverfahren, "zustaendig": stand.Zustaendig,
+	}
+	// Die LDAP-Kennung öffnet das Konto wie die E-Mail.
+	if stand.LDAPKennung != "" {
+		details["ldap_kennung"] = stand.LDAPKennung
+	}
+	b.ProtokolliereVerwaltung(ctx, "USER_UPDATE", details)
+}
+
 // SchreibeAdminProtokoll schreibt einen Eintrag, dessen Details als JSON-Text vorliegen. Der
 // Vorgang gilt auch, wenn das Protokoll klemmt; der Fehlversuch steht im Server-Log.
 func (b *Basis) SchreibeAdminProtokoll(ctx context.Context, adminID, aktion, details string) {

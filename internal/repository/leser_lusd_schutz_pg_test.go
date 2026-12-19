@@ -138,66 +138,78 @@ func TestKollegeIstFuerDenAbgleichUnsichtbar(t *testing.T) {
 	}
 }
 
-// TestKollegeKannAuchDirektKeinAbgaengerWerden: die Schranke dahinter. Die Sicht schützt
+// TestKollegeWirdAuchDirektNichtAnonymisiert: die Schranke dahinter. Die Sicht schützt
 // jeden Weg, der über sie läuft — ein Reparaturskript oder eine künftige Abfrage auf
 // `leser` läuft nicht über sie. Dann greift der CHECK.
 //
 // Beide Schranken, weil die eine die andere nicht ersetzt: Die Sicht macht den Kollegen
-// unerreichbar, der CHECK macht den Zustand unmöglich.
-func TestKollegeKannAuchDirektKeinAbgaengerWerden(t *testing.T) {
+// unerreichbar, der CHECK macht den Zustand unmöglich. Als ehemalig markiert darf ein Kollege
+// sein (SetzeEhemalig); anonymisiert wird er auch dann nicht.
+func TestKollegeWirdAuchDirektNichtAnonymisiert(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
 
 	kollegeID := leserZeile(t, "liv", "Lea", "Liv")
-
-	_, err := pool.Exec(ctx,
-		`UPDATE leser SET ist_abgaenger = true, ist_gesperrt = true, block_reason = 'Probe'
-		 WHERE id = $1`, kollegeID)
-	if err == nil {
-		t.Fatal("eine LiV ließ sich direkt in der Tabelle zum Abgänger machen — der CHECK fehlt")
-	}
-	if !strings.Contains(err.Error(), "chk_leser_nur_schueler_werden_abgaenger") {
-		t.Errorf("Abbruch kam, aber von anderer Stelle: %v", err)
-	}
-
-	// Und die Gegenprobe: Bei einem Schüler geht genau dasselbe UPDATE durch. Ohne sie
+	// Die Gegenprobe läuft mit: Bei einem Schüler geht genau dasselbe UPDATE durch. Ohne sie
 	// könnte der CHECK auch aus einem anderen Grund gegriffen haben.
 	schuelerID := leserZeileSchueler(t, "S-CHK-1", "Sven", "Schueler", "9b")
-	if _, err := pool.Exec(ctx,
-		`UPDATE leser SET ist_abgaenger = true, ist_gesperrt = true, block_reason = 'Probe'
-		 WHERE id = $1`, schuelerID); err != nil {
-		t.Errorf("derselbe Schreibvorgang scheitert auch beim Schüler (%v) — der CHECK "+
-			"verbietet mehr als die Art", err)
+
+	for _, zuweisung := range []string{
+		`ist_abgaenger = true, anonymized_at = NOW()`,
+		`lusd_id = 'CHK-4711'`,
+	} {
+		_, err := pool.Exec(ctx, `UPDATE leser SET `+zuweisung+` WHERE id = $1`, kollegeID)
+		switch {
+		case err == nil:
+			t.Errorf("UPDATE leser SET %s ging an einer LiV durch — der CHECK fehlt", zuweisung)
+		case !strings.Contains(err.Error(), "chk_leser_lusd_anonymisierung_nur_schueler"):
+			t.Errorf("UPDATE leser SET %s: Abbruch kam, aber von anderer Stelle: %v", zuweisung, err)
+		}
+		if _, err := pool.Exec(ctx, `UPDATE leser SET `+zuweisung+` WHERE id = $1`, schuelerID); err != nil {
+			t.Errorf("UPDATE leser SET %s scheitert auch beim Schüler (%v) — der CHECK "+
+				"verbietet mehr als die Art", zuweisung, err)
+		}
 	}
 }
 
-// TestNachtJobFasstKollegenNichtAn: Die nächtliche Anonymisierung hat zwei Zweige. Der
-// eine hängt an „ist Abgänger" — den kann ein Kollege nach dem CHECK nie erreichen. Der
-// andere hängt allein am Papierkorb (deleted_at) und fragt nicht nach der Art.
+// TestNachtJobFasstKollegenNichtAn: Die nächtliche Anonymisierung hat zwei Zweige. Der eine
+// hängt an „ist Abgänger", und ein Kollege ist es, sobald ihn jemand als ehemalig markiert. Der
+// andere hängt allein am Papierkorb (deleted_at). Beide fragen nach der Art.
 //
-// Das ist die gefährlichere Hälfte, und zwar doppelt: Der Job würde den Kollegen
-// anonymisieren wollen, der CHECK verbietet es, das UPDATE bricht ab — und damit fällt
-// der ganze Lauf aus. Eine einzige gelöschte Kollegenzeile hätte die Anonymisierung für
-// alle echten Abgänger stillgelegt, Nacht für Nacht, mit einer Zeile im Protokoll.
+// Fragten sie nicht, wäre es doppelt schlimm: Der Job würde den Kollegen anonymisieren wollen,
+// der CHECK verbietet es, das UPDATE bricht ab — und damit fällt der ganze Lauf aus. Eine
+// einzige Kollegenzeile hätte die Anonymisierung für alle echten Abgänger stillgelegt, Nacht
+// für Nacht, mit einer Zeile im Protokoll.
 //
 // Geprüft wird an der einen Quelle der Frist (repository.PraedikatAnonymisierung) — der
 // Bedingung, die auch der Wächter der Selbstprüfung stellt.
 func TestNachtJobFasstKollegenNichtAn(t *testing.T) {
+	bedingung := repository.PraedikatAnonymisierung(90, 0)
+	for _, fall := range []struct{ name, barcode, zuweisung string }{
+		{"im Papierkorb", "S-PK-1", `deleted_at = NOW() - interval '400 days'`},
+		{"als ehemalig markiert", "S-PK-2", `ist_abgaenger = true, abgaenger_seit = NOW() - interval '400 days'`},
+	} {
+		t.Run(fall.name, func(t *testing.T) {
+			pruefeNachtJobOhneKollegen(t, bedingung, fall.barcode, fall.zuweisung)
+		})
+	}
+}
+
+// pruefeNachtJobOhneKollegen bringt eine Lehrkraft und einen Schüler in denselben Stand, lange
+// genug her, dass die Frist abgelaufen ist, und hält die Bedingung des Laufs an beide.
+func pruefeNachtJobOhneKollegen(t *testing.T, bedingung repository.Loeschbedingung, barcode, zuweisung string) {
+	t.Helper()
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
 
 	kollegeID := leserZeile(t, "lehrkraft", "Paul", "Papierkorb")
-	schuelerID := leserZeileSchueler(t, "S-PK-1", "Sina", "Schluss", "10a")
-
-	// Beide liegen lange genug im Papierkorb, dass die Frist abgelaufen ist.
+	schuelerID := leserZeileSchueler(t, barcode, "Sina", "Schluss", "10a")
 	for _, id := range []string{kollegeID, schuelerID} {
-		if _, err := pool.Exec(ctx,
-			`UPDATE leser SET deleted_at = NOW() - interval '400 days' WHERE id = $1`, id); err != nil {
-			t.Fatalf("in den Papierkorb legen: %v", err)
+		if _, err := pool.Exec(ctx, `UPDATE leser SET `+zuweisung+` WHERE id = $1`, id); err != nil {
+			t.Fatalf("UPDATE leser SET %s: %v", zuweisung, err)
 		}
 	}
 
-	bedingung := repository.PraedikatAnonymisierung(90, 0)
 	trifft := func(id string) bool {
 		args := append(append([]any{}, bedingung.Args...), id)
 		var anzahl int
@@ -217,7 +229,7 @@ func TestNachtJobFasstKollegenNichtAn(t *testing.T) {
 	// Gegenprobe zuerst: Trifft die Bedingung überhaupt etwas? Ohne sie könnte dieser
 	// Test auch dann grün sein, wenn er gar nichts misst.
 	if !trifft(schuelerID) {
-		t.Fatal("die Bedingung trifft nicht einmal den gelöschten Schüler — der Test " +
+		t.Fatal("die Bedingung trifft nicht einmal den Schüler — der Test " +
 			"misst nichts, statt etwas zu beweisen")
 	}
 	if trifft(kollegeID) {

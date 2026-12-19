@@ -50,6 +50,11 @@ var nichtInsUpdate = map[string]string{
 	// Wirkung gibt es hier nicht, jeder andere Fall kommt als 400 oder 409 zurück.
 	// Test: TestSchulEmailNachtragen (PG).
 	"email": "eigener Pfad pruefeSchulEmail (Adresse am Konto, nicht an der Leserzeile — nachtragbar, nicht änderbar)",
+	// ist_abgaenger setzt mehr als eine Spalte: Abgangsjahr und Abgangszeit gehören dazu, und das
+	// Konto der Person schließt oder öffnet sich mit (setzeEhemalig, repository.SetzeEhemalig).
+	// Als eine Zuweisung unter anderen bliebe der Zugang eines Ehemaligen offen.
+	// Test: TestLeserEhemalig_ZugangEndet (PG).
+	"ist_abgaenger": "eigener Pfad setzeEhemalig (Abgangsjahr, Abgangszeit und Konto gehen mit)",
 }
 
 // beispielwert liefert einen Wert, den jedes Feld dieses Typs verträgt.
