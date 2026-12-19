@@ -198,6 +198,15 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		abgaengerExemplarID, w.abgaengerID, w.mitarbeiterID); err != nil {
 		t.Fatalf("Abgänger-Ausleihe anlegen: %v", err)
 	}
+	// Drittes Exemplar als eigenes Buch des angemeldeten Kontos; ohne es bliebe „Deine Ausleihen“
+	// im Portal leer.
+	var eigeneLeserID string
+	if err := pool.QueryRow(ctx, `SELECT leser_id::text FROM benutzer WHERE id = $1`, w.mitarbeiterID).
+		Scan(&eigeneLeserID); err != nil {
+		t.Fatalf("Leserzeile des Kontos lesen: %v", err)
+	}
+	testdaten.LegeAusleiheVorZweiTagenAn(t, pool,
+		testdaten.LegeExemplarAn(t, pool, w.titelID, "BUCHBC-GATE-3", false, ""), eigeneLeserID)
 
 	// Schadensfall (Gebührenliste, Rechnung) — mit ausleihe_id:
 	// die Rechnung joint über den Ausleihvorgang.
@@ -390,7 +399,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/anliegen/eigene":                           {URL: "/api/anliegen/eigene"},
 		"GET /api/anliegen/offen":                            {URL: "/api/anliegen/offen"},
 		"GET /api/anliegen/anzahl":                           {URL: "/api/anliegen/anzahl"},
-		"GET /api/ausleihen/eigene":                          {URL: "/api/ausleihen/eigene"},
+		"GET /api/ausleihen/eigene":                          {URL: "/api/ausleihen/eigene", Positiv: []string{"BUCHBC-GATE-3"}},
 
 		// routen_oeffentlich.go und routen_theke.go
 		"GET /api/public/opac/suche":                             {URL: "/api/public/opac/suche?q=Antwortgate"},

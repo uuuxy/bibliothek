@@ -1,6 +1,9 @@
 package theke
 
-import "bibliothek/internal/repository"
+import (
+	"bibliothek/internal/pkg/leserart"
+	"bibliothek/internal/repository"
+)
 
 // thekenLeser ist die Theken-Sicht auf einen Leser: genau die Felder, die Ausleihe und Suche
 // an der Scanner-Station brauchen, also Identität, Klasse und die Angaben zur Sperre.
@@ -26,7 +29,8 @@ type thekenLeser struct {
 	IstGesperrt        bool `json:"ist_gesperrt"`
 	IstVonHandGesperrt bool `json:"is_manually_blocked"`
 	// IstAbgaenger: Ohne die Akte nennt die Theke den Konto-Status aus dieser Antwort, und ein
-	// Kollege, der gegangen ist, stünde dort als „Aktiv".
+	// Kollege, der gegangen ist, stünde dort als „Aktiv". Beim Schüler zeigt sie das Kennzeichen
+	// nicht und bekommt es deshalb nicht.
 	IstAbgaenger bool `json:"ist_abgaenger"`
 }
 
@@ -44,7 +48,7 @@ func zumThekenLeser(leser *repository.Leser) *thekenLeser {
 		Klasse:             leser.Klasse,
 		IstGesperrt:        leser.IstGesperrt,
 		IstVonHandGesperrt: leser.IstVonHandGesperrt,
-		IstAbgaenger:       leser.IstAbgaenger,
+		IstAbgaenger:       leser.IstAbgaenger && leserart.IstKollegium(leser.Art),
 	}
 }
 

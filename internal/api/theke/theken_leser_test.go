@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"bibliothek/internal/pkg/leserart"
 	"bibliothek/internal/repository"
 )
 
@@ -63,9 +64,17 @@ func TestThekenAntwortenOhneSchuelerPII(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	for _, muss := range []string{"Mia", "Muster", "7a", "20240001737", "ist_gesperrt", "is_manually_blocked", `"ist_abgaenger":true`} {
+	for _, muss := range []string{"Mia", "Muster", "7a", "20240001737", "ist_gesperrt", "is_manually_blocked"} {
 		if !strings.Contains(string(raw), muss) {
 			t.Errorf("Theken-Sicht verlor ein benötigtes Feld: %q fehlt in %s", muss, raw)
+		}
+	}
+
+	// „Ehemalig“ zeigt die Theke nur am Kollegen; beim Schüler bliebe es eine Angabe ohne Zweck.
+	for art, soll := range map[string]bool{leserart.Schueler: false, "lehrkraft": true} {
+		s.Art = art
+		if ist := zumThekenLeser(&s).IstAbgaenger; ist != soll {
+			t.Errorf("Art %s: ist_abgaenger %v an der Theke, erwartet %v", art, ist, soll)
 		}
 	}
 

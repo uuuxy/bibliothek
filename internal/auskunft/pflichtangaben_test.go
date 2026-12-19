@@ -47,3 +47,21 @@ func TestDSGVOHerkunft_NenntDieKlassenleitungAusDerSchuelerliste(t *testing.T) {
 		t.Errorf("die Herkunft der Klassenleitung fehlt: %q", va.Herkunft)
 	}
 }
+
+// Die Theke schickt auch Helfern die Angaben aus thekenLeser (internal/api/theke/theken_leser.go);
+// die Auskunft nennt sie vollständig.
+func TestDSGVOEmpfaenger_NenntWasHelferSehen(t *testing.T) {
+	for art, fall := range map[string]struct {
+		va   Verarbeitungsangaben
+		satz string
+	}{
+		"schueler": {dsgvoVerarbeitungsangaben(90, 730, 90, 24),
+			"Helfer an der Theke sehen vom Schülerdatensatz nur Name, Klasse, Ausweisnummer und Sperrstatus."},
+		"lehrkraft": {dsgvoVerarbeitungsangabenKollegium(FristWerte{LesehistorieTage: 90, LernmittelTage: 730, KarenzTage: 90, ProtokollMonate: 24, AnliegenTage: 365}),
+			"Helfer an der Theke sehen vom Leserdatensatz nur Name, Art, Ausweisnummer, Sperrstatus und ob die Person ehemalig ist."},
+	} {
+		if !strings.Contains(fall.va.Empfaenger, fall.satz) {
+			t.Errorf("%s: die Auskunft nennt nicht, was Helfer sehen: %q", art, fall.va.Empfaenger)
+		}
+	}
+}
