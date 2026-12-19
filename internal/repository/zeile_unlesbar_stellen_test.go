@@ -22,8 +22,8 @@ func TestUnlesbareZeileBrichtAb(t *testing.T) {
 		lies lesen
 	}{
 		{"Klassenleitungen", func(ctx context.Context, mock pgxmock.PgxPoolIface) error {
-			mock.ExpectQuery(`FROM klassen_lehrer_mapping ORDER BY klasse`).WillReturnRows(
-				pgxmock.NewRows([]string{"klasse", "lehrer_email", "erstellt_am"}).AddRow(nil, "a@schule.de", jetzt))
+			mock.ExpectQuery(`FROM klassen_lehrer_mapping m ORDER BY m.klasse`).WillReturnRows(
+				pgxmock.NewRows([]string{"klasse", "lehrer_email", "erstellt_am", "ehemalig"}).AddRow(nil, "a@schule.de", jetzt, false))
 			_, err := LadeKlassenleitungen(ctx, mock)
 			return err
 		}},

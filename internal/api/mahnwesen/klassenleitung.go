@@ -18,7 +18,8 @@ type klassenleitung struct {
 	ErstelltAm  string `json:"erstellt_am,omitempty"`
 }
 
-// Klassenleitungen liefert alle Klassen mit der Adresse ihrer Klassenleitung.
+// Klassenleitungen liefert alle Klassen mit der Adresse ihrer Klassenleitung. Ist sie als ehemalig
+// markiert, fehlt die Klasse wie in der Mahnliste und im Versand.
 // GET /api/klassen-mapping
 func (t *Tueren) Klassenleitungen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -32,6 +33,9 @@ func (t *Tueren) Klassenleitungen() http.HandlerFunc {
 
 		liste := []klassenleitung{}
 		for _, z := range zeilen {
+			if z.Ehemalig {
+				continue
+			}
 			liste = append(liste, klassenleitung{
 				Klasse: z.Klasse, LehrerEmail: z.LehrerEmail, ErstelltAm: z.ErstelltAm.In(schulzeit.Zone()).Format("2006-01-02"),
 			})
@@ -45,29 +49,10 @@ func (t *Tueren) Klassenleitungen() http.HandlerFunc {
 // POST /api/klassen-mapping  { "klasse": "5b", "lehrer_email": "..." }
 func (t *Tueren) KlassenleitungSetzen() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req klassenleitung
-		if !tuer.LeseAnfrage(w, r, &req) {
+		req, ok := t.leseKlassenleitung(w, r)
+		if !ok {
 			return
 		}
-		// Getrimmt speichern: Ein aus der Zwischenablage mitgeschlepptes Leerzeichen ist
-		// unsichtbar, macht das Kürzel aber zu einem anderen — die Klasse bliebe ohne
-		// Adresse, ohne dass jemand sieht warum.
-		req.Klasse = strings.TrimSpace(req.Klasse)
-		req.LehrerEmail = strings.TrimSpace(req.LehrerEmail)
-
-		if req.Klasse == "" || req.LehrerEmail == "" {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte Klasse und E-Mail-Adresse der Lehrkraft angeben", nil)
-			return
-		}
-		// Beim Speichern prüfen wie den Absender (mail_einstellungen.go): Eine Adresse mit
-		// Tippfehler fiele sonst erst beim Versand der Mahnliste auf.
-		adresse, err := mail.ParseAddress(req.LehrerEmail)
-		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse der Lehrkraft ist ungültig", err)
-			return
-		}
-		req.LehrerEmail = adresse.Address
-
 		ctx := r.Context()
 
 		// Der Stand davor entscheidet über den Protokolleintrag: neu eingetragen, geändert
@@ -90,6 +75,45 @@ func (t *Tueren) KlassenleitungSetzen() http.HandlerFunc {
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	}
+}
+
+// leseKlassenleitung liest und prüft den Eintrag. Bei false steht die Absage schon in der Antwort.
+func (t *Tueren) leseKlassenleitung(w http.ResponseWriter, r *http.Request) (klassenleitung, bool) {
+	var req klassenleitung
+	if !tuer.LeseAnfrage(w, r, &req) {
+		return req, false
+	}
+	// Getrimmt speichern: Ein aus der Zwischenablage mitgeschlepptes Leerzeichen ist
+	// unsichtbar, macht das Kürzel aber zu einem anderen — die Klasse bliebe ohne
+	// Adresse, ohne dass jemand sieht warum.
+	req.Klasse = strings.TrimSpace(req.Klasse)
+	req.LehrerEmail = strings.TrimSpace(req.LehrerEmail)
+
+	if req.Klasse == "" || req.LehrerEmail == "" {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte Klasse und E-Mail-Adresse der Lehrkraft angeben", nil)
+		return req, false
+	}
+	// Beim Speichern prüfen wie den Absender (mail_einstellungen.go): Eine Adresse mit
+	// Tippfehler fiele sonst erst beim Versand der Mahnliste auf.
+	adresse, err := mail.ParseAddress(req.LehrerEmail)
+	if err != nil {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse der Lehrkraft ist ungültig", err)
+		return req, false
+	}
+	req.LehrerEmail = adresse.Address
+
+	// Gespeichert stünde der Eintrag in keiner Liste, und die Klasse bekäme weiter keine Mail.
+	ehemalig, err := repository.IstAdresseEinesEhemaligen(r.Context(), t.DB.Pool, req.LehrerEmail)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		return req, false
+	}
+	if ehemalig {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict,
+			"Diese Person ist als ehemalig markiert und bekommt keine Mahnlisten. Bitte die neue Klassenleitung eintragen.", nil)
+		return req, false
+	}
+	return req, true
 }
 
 // KlassenleitungLoeschen nimmt die Adresse der Klassenleitung einer Klasse heraus.

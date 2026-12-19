@@ -45,6 +45,7 @@ func LadeAbgaengerMitOffenenAusleihen(ctx context.Context, db Datenbank) ([]Abga
 		-- (getrimmt, Kleinschreibung) — „5a", „5A" und „5a " sind dieselbe Klasse, und
 		-- ein unsichtbares Leerzeichen darf keinen stillen Nullversand auslösen.
 		LEFT JOIN klassen_lehrer_mapping m ON lower(btrim(m.klasse)) = lower(btrim(s.klasse))
+			AND NOT ` + adresseEinesEhemaligenSQL("m.lehrer_email") + `
 		WHERE ` + abgaengerBedingung + `
 		  AND a.rueckgabe_am IS NULL
 		GROUP BY s.id, s.barcode_id, s.vorname, s.nachname, s.klasse, s.abgaenger_jahr, s.ist_gesperrt, s.is_manually_blocked, m.lehrer_email

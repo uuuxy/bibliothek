@@ -144,35 +144,19 @@ func KlassenSchluessel(klasse string) string {
 // reichereLehrerEmailsAn ordnet den Klassen die Adressen der Klassenleitungen zu. Fehlt eine
 // Zuordnung, bleibt LehrerEmail leer. Scheitert das Lesen, liefert sie den Fehler: Eine leere
 // Adresse hieße an der Oberfläche „keine E-Mail", und der Versand überspränge die Klasse still.
-//
-// Verglichen wird normalisiert: Bei einem genauen Vergleich träfe ein Kürzel, das als „5A" oder
-// mit angehängtem Leerzeichen erfasst ist, die Klasse „5a" nicht.
 func (a *MahnwesenAbfragen) reichereLehrerEmailsAn(ctx context.Context, klassen []MahnwesenKlasse) error {
 	if len(klassen) == 0 {
 		return nil
 	}
-	mRows, err := a.db.Query(ctx, `SELECT klasse, lehrer_email FROM klassen_lehrer_mapping`)
+	adressen, err := LadeKlassenleitungsAdressen(ctx, a.db)
 	if err != nil {
-		return err
-	}
-	defer mRows.Close()
-
-	emailMap := map[string]string{}
-	for mRows.Next() {
-		var k, e string
-		if err := mRows.Scan(&k, &e); err != nil {
-			return zeileUnlesbar(err)
-		}
-		emailMap[KlassenSchluessel(k)] = e
-	}
-	if err := mRows.Err(); err != nil {
 		return err
 	}
 	for i := range klassen {
 		if klassen[i].Ehemalige {
 			continue
 		}
-		klassen[i].LehrerEmail = emailMap[KlassenSchluessel(klassen[i].Klasse)]
+		klassen[i].LehrerEmail = adressen[KlassenSchluessel(klassen[i].Klasse)]
 	}
 	return nil
 }

@@ -53,7 +53,7 @@ func TestLadeUeberfaelligeNachKlasse_GruppiertKorrekt(t *testing.T) {
 	mock.ExpectQuery(`SELECT a\.id, s\.id, s\.vorname \|\| ' ' \|\| s\.nachname, s\.nachname, s\.klasse`).
 		WillReturnRows(rows)
 
-	mock.ExpectQuery(`SELECT klasse, lehrer_email FROM klassen_lehrer_mapping`).
+	mock.ExpectQuery(`SELECT m.klasse, m.lehrer_email FROM klassen_lehrer_mapping`).
 		WillReturnRows(pgxmock.NewRows([]string{"klasse", "lehrer_email"}).
 			AddRow("7A", "lehrer7a@schule.de"))
 
