@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Was die Theke aus der Antwort eines Scans macht, je nach `type`: Leser geladen, Ausleihe,
-// Hinweis, Zubehör-Anfrage, Suchtreffer. Die Rückkehr eines abgerechneten Buchs steht in
-// omniboxRueckkehr.test.js, die gemischten Auflagen in omniboxAuflagenHinweis.test.js.
+// Hinweis, Zubehör-Anfrage. Suchtreffer stehen in omniboxUnbekannteNummer.test.js, die Rückkehr
+// eines abgerechneten Buchs in omniboxRueckkehr.test.js, die gemischten Auflagen in
+// omniboxAuflagenHinweis.test.js.
 
 vi.mock('./snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 vi.mock('../apiFetch.js', async (importOriginal) => ({
@@ -238,22 +239,6 @@ describe('Theke: Gerät mit Zubehör', () => {
 		expect(neuLaden).not.toHaveBeenCalled();
 		expect(store.rueckmeldung.bildschirmLeuchten).toBe('');
 		expect(spieleErfolgston).not.toHaveBeenCalled();
-	});
-});
-
-describe('Theke: Suchtreffer statt Buchung', () => {
-	it('rüttelt und bittet um eine Auswahl', async () => {
-		const store = neuerStore();
-
-		const neuLaden = await scanne(store, { type: 'search_results' }, 'Mathe');
-
-		expect(store.rueckmeldung.wackelt).toBe(true);
-		expect(snackbars.addToast).toHaveBeenCalledTimes(1);
-		expect(snackbars.addToast).toHaveBeenCalledWith(
-			'Bitte wähle ein Ergebnis aus der Liste',
-			'warning'
-		);
-		expect(neuLaden).not.toHaveBeenCalled();
 	});
 });
 

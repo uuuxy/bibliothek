@@ -944,7 +944,9 @@ sequenceDiagram
 
 Idempotenz kommt vor der Fachlogik; die Nachsicht für Prüfzeichen greift nur, wenn der Scan so
 nichts ergab; eine Tür bucht Ausleihe und Rückgabe; gesendet wird erst nach dem Commit, sonst
-verkündete die Theke einen Stand, den ein Rollback zurücknimmt.
+verkündete die Theke einen Stand, den ein Rollback zurücknimmt. Endet die Reihe bei der Suche, ist die
+Antwort ein 200: Ob damit ein Scan gescheitert ist oder jemand sucht, weiß nur die Theke
+(`omniboxEingabe`, FACHKONZEPT §1).
 
 ---
 

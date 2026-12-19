@@ -7,7 +7,12 @@ import { spieleFehlerton } from '../utils/audio.js';
 import { ordneScanEin } from '../utils/scanEinordnen.js';
 import { buchBarcodes } from './buchBarcodes.svelte.js';
 
-/** @typedef {import('./omniboxBuchung.svelte.js').Auftrag} Auftrag */
+/**
+ * Ein Scan und was der Aufrufer dazu vorgibt. `getippt`: Ein Mensch hat den Text getippt, er steht
+ * bis zur Antwort im Feld (omniboxEingabe.svelte.js).
+ * @typedef {{ q: string, reloadProfileCb?: (() => void) | null, overrideBlock: boolean,
+ *   confirmedChecklist: boolean, absicht: 'ausleihe' | 'rueckgabe' | null, getippt: boolean }} Auftrag
+ */
 
 /**
  * @param {{

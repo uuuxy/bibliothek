@@ -37,7 +37,6 @@ function leserMitKlasse(leser) {
  *   setzePrueflisteAnfrage: (anfrage: {query: string, geraet: any, overrideBlock: boolean}) => void,
  *   leuchteBildschirm: (type: string) => void,
  *   leuchteRand: (farbe: string) => void,
- *   wackle: () => void,
  *   melde: (message: string, type?: import('./snackbars.svelte.js').ToastTyp) => void
  * }} theke
  */
@@ -53,7 +52,6 @@ export function erzeugeOmniboxAntwort({
 	setzePrueflisteAnfrage,
 	leuchteBildschirm,
 	leuchteRand,
-	wackle,
 	melde
 }) {
 	// Ein fremdes Buch bei geladenem Leser wird nur beim Vorbesitzer ausgebucht, bewusst ohne
@@ -188,9 +186,6 @@ export function erzeugeOmniboxAntwort({
 		if (daten.type === 'geraet_check') {
 			// Kein Fehler, kein Erfolg: Der Scan wartet auf die Zubehör-Bestätigung.
 			setzePrueflisteAnfrage({ query: q, geraet: daten.geraet, overrideBlock });
-		} else if (daten.type === 'search_results') {
-			wackle();
-			melde('Bitte wähle ein Ergebnis aus der Liste', 'warning');
 		}
 		return false;
 	}

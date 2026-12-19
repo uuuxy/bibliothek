@@ -54,6 +54,18 @@ Stand vom Öffnen, `mitVereinheitlichterNummer`). In einer Nummer steht nie ein 
 1. Wird ein Buch gescannt, _ohne_ dass ein Schüler/Lehrer aufgerufen ist, wird das Buch **zurückgegeben**.
 2. Wird ein Schüler/Lehrer gescannt und danach Bücher gescannt, werden diese an die Person **ausgeliehen**.
 
+**Trägt niemand die Nummer,** antwortet der Server mit der Suche. Was das heißt, hängt daran, wer Enter
+geschickt hat; die Theke erkennt den Scanner am Abstand der Tasten (`omniboxEingabe.svelte.js`):
+
+- **Ein Scan ist gescheitert:** roter Rand, Fehlerton und der Grund im Balken, das Feld ist leer. Genannt wird
+  die Nummer, die auf dem Etikett steht, auch wenn sein Strichcode länger ist; den Strichcode des
+  Verlags nennt die Theke eine ISBN.
+- **Getippter Text ist eine Suche:** Er bleibt mit seinen Treffern stehen. Zeigt die Liste genau einen
+  Leser und kein Buch, lädt Enter ihn; passt nichts, sagt es eine Meldung.
+- **Eine getippte Nummer** geht erst zum Server und gilt erst danach als Suche: Sie kann zufällig in
+  einem fremden Ausweis stehen, und Enter öffnete sonst dessen Konto, statt das Buch zu buchen. Findet
+  auch die Suche keinen einzelnen Leser, ist sie gescheitert wie ein Scan; eine ISBN öffnet ihre Liste.
+
 ---
 
 ## 2. Ausleih-Regelwerk und Fristen

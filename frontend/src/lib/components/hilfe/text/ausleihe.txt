@@ -10,6 +10,8 @@
 ! Falsches Buch gescannt: Scanne es noch einmal. Dann ist es zurückgegeben.
 ! Ausweis … ist nicht registriert: Das Programm kennt die Nummer nicht. Such den Leser mit dem Namen.
 ! Buchexemplar-Barcode … wurde nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Buch zur Seite und frag nach. [bild balken-unbekannt]
+! Nummer … wurde nicht gefunden: Kein Buch und kein Ausweis hat diese Nummer. Leg das Buch zur Seite und frag nach. War es ein Ausweis, such den Leser mit dem Namen.
+! … ist die ISBN vom Verlag: Du hast den Strichcode des Verlags gescannt. Scanne das Etikett der Bibliothek.
 ! Gescannt und NICHT gebucht: Vor diesen Büchern gab es einen Fehler, der Grund steht davor. Scanne die genannten Nummern noch einmal, bevor der nächste Ausweis kommt. [bild balken-nichtgebucht]
 ! Ausleihlimit von … Büchern überschritten: Der Leser hat schon so viele Bücher, wie erlaubt sind. Erst muss eines zurück. Schulbücher zählen nicht mit. [bild balken-limit]
 * Es klingt mit zwei Tönen abwärts.
@@ -46,7 +48,8 @@
 1. Tipp den Namen in das Scanfeld. Ein Teil genügt.
 2. Klick auf den richtigen Leser. Achte auf die Klasse.
 * Vorname, Nachname und Ausweisnummer gehen, die Reihenfolge ist egal. Nach der Klasse kannst du hier nicht suchen.
-* Ohne Maus: Pfeil nach unten, dann Enter.
+! Kein Leser und kein Buch passt zu …: Verbessere den Namen im Scanfeld. Oder tipp nur den Anfang.
+* Ohne Maus: Pfeil nach unten, dann Enter. Steht nur ein Leser da, genügt Enter.
 ## Akte schließen | Ausleihe | perform_actions
 ~ nächster, leeren, Leser schließen
 @ klick akteschliessen

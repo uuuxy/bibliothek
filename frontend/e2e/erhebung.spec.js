@@ -112,11 +112,12 @@ test('Jeder Schatten ist eine Stufe von Google, geöffnete Bauteile tragen ihre 
 	expect.soft(await stufeVon('[role=listbox]'), 'Menü: md.comp.menu level2').toBe('level2');
 	await page.keyboard.press('Escape');
 
-	// Snackbar: eine unbekannte Nummer an der Theke.
+	// Snackbar: ein Name an der Theke, den niemand trägt. Von Hand getippt, denn ein Scan gälte als
+	// gescheitert und stünde im Banner.
 	await gehZu(page, '/kiosk');
-	// Erst wenn die Theke steht, nimmt jemand den Scan an.
+	// Erst wenn die Theke steht, nimmt jemand die Tasten an.
 	await expect(page.locator('#omnibox-input')).toBeFocused();
-	await page.keyboard.type('ZZZ0000000999');
+	await page.keyboard.type('Zzznamenlos', { delay: 90 });
 	await page.keyboard.press('Enter');
 	const meldung = page.locator('[role=alert], [role=status]').filter({ hasText: /./ }).last();
 	await expect(meldung).toBeVisible();

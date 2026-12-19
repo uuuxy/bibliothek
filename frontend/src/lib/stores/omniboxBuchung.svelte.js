@@ -12,11 +12,7 @@ import { nichtErreicht } from './offlineNachbuchAntwort.js';
 import { offlineSync } from './offlineSync.svelte.js';
 import { mussInWarteschlange } from './offlineReihenfolge.js';
 
-/**
- * Ein Scan und was der Aufrufer dazu vorgibt.
- * @typedef {{ q: string, reloadProfileCb?: (() => void) | null, overrideBlock: boolean,
- *   confirmedChecklist: boolean, absicht: 'ausleihe' | 'rueckgabe' | null }} Auftrag
- */
+/** @typedef {import('./omniboxReihe.svelte.js').Auftrag} Auftrag */
 /** @typedef {import('./offlineWarteschlange.js').OfflineEintrag} OfflineEintrag */
 
 /**
@@ -30,6 +26,7 @@ import { mussInWarteschlange } from './offlineReihenfolge.js';
  *   verarbeiteAktionsFehler: (res: Response, meldung: string, q: string) => never,
  *   verarbeiteAktionsErgebnis: (daten: any, reloadProfileCb: any, q?: string,
  *     overrideBlock?: boolean) => boolean,
+ *   ohneNummer: (auftrag: Auftrag, buche: (a: Auftrag) => Promise<boolean>) => Promise<boolean>,
  *   verarbeiteAntwortfehler: (e: unknown) => void,
  *   leuchteBildschirm: (type: string) => void,
  *   leuchteRand: (farbe: string) => void,
@@ -46,6 +43,7 @@ export function erzeugeOmniboxBuchung({
 	verarbeiteVersandfehler,
 	verarbeiteAktionsFehler,
 	verarbeiteAktionsErgebnis,
+	ohneNummer,
 	verarbeiteAntwortfehler,
 	leuchteBildschirm,
 	leuchteRand,
@@ -55,9 +53,7 @@ export function erzeugeOmniboxBuchung({
 	// Zählt, wie oft die Theke geleert wurde (thekeLeeren.js): Eine Antwort von vorher lädt keinen
 	// Leser, öffnet keine Rückfrage und merkt keinen Ausweis mehr.
 	let stand = 0;
-	function verwirfLaufendeAntworten() {
-		stand += 1;
-	}
+	const verwirfLaufendeAntworten = () => (stand += 1);
 
 	// Erst nach dem Lesen fragt die Buchung, ob die Theke geleert wurde: Auch das Lesen dauert.
 	const leseRumpf = (/** @type {Response} */ res) => (res.ok ? res.json() : leseApiFehler(res));
@@ -116,7 +112,8 @@ export function erzeugeOmniboxBuchung({
 	 * @returns {Promise<boolean>} true, wenn der Scan glatt durchging: Leser geladen, gebucht, für
 	 *   später abgelegt oder nach dem Leeren der Theke ohne Wirkung auf sie
 	 */
-	async function bucheScan({ q, reloadProfileCb, overrideBlock, confirmedChecklist, absicht }) {
+	async function bucheScan(auftrag) {
+		const { q, reloadProfileCb, overrideBlock, confirmedChecklist, absicht } = auftrag;
 		const standBeimScan = stand;
 		const ueberholt = () => stand !== standBeimScan;
 		leereHinweiszeilen();
@@ -184,6 +181,9 @@ export function erzeugeOmniboxBuchung({
 		try {
 			if (ueberholt()) return true;
 			if (!res.ok) verarbeiteAktionsFehler(res, rumpf, q); // wirft immer
+			// Keine Nummer, die der Server kennt: eine Suche oder ein gescheiterter Scan (wirft).
+			if (rumpf.type === 'search_results')
+				return (await ohneNummer(auftrag, bucheScan)) || ueberholt();
 			// Erst jetzt fällt ein gemerkter Ausweis: Nach einem unbekannten bleibt er wie online
 			// das Konto davor, sonst ginge das nächste Buch ohne Person als Rückgabe hinaus.
 			vergissMerker();

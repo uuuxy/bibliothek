@@ -1,11 +1,10 @@
 // Die Omnibox an der Theke: der Zustand der Theke und die Fassade, über die Bauteile und Tests
-// gehen. Hier stehen außerdem die Eingabe (fuehreAktionAus), Rückfrage und Fokus, die Auswertung
-// einer Fehlerantwort, Zusammenführen und gibZurueck. Die übrigen Sachen stehen in den Teilen
-// omnibox<Teil>.svelte.js, die nur diese Datei lädt (frontend-hygiene-omnibox-teile.test.js).
+// gehen. Hier stehen außerdem Rückfrage und Fokus, die Auswertung einer Fehlerantwort und das
+// Zusammenführen. Die übrigen Sachen stehen in den Teilen omnibox<Teil>.svelte.js, die nur diese
+// Datei lädt (frontend-hygiene-omnibox-teile.test.js).
 
 import { apiFetch } from '../apiFetch.js';
 import { spieleFehlerton } from '../utils/audio.js';
-import { normalisiereScan } from '../utils/scanEinordnen.js';
 import { snackbars } from './snackbars.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
 import { abholfachStore } from './abholfach.svelte.js';
@@ -16,6 +15,7 @@ import { erzeugeOmniboxAntwort } from './omniboxAntwort.svelte.js';
 import { erzeugeOmniboxOhneNetz } from './omniboxOhneNetz.svelte.js';
 import { erzeugeOmniboxBuchung } from './omniboxBuchung.svelte.js';
 import { erzeugeOmniboxReihe } from './omniboxReihe.svelte.js';
+import { erzeugeOmniboxEingabe } from './omniboxEingabe.svelte.js';
 
 // Meldungen gehen an die gemeinsamen snackbars (SnackbarAnzeige.svelte): kein zweiter Meldungsweg.
 // Auf Modulebene, weil sie nichts aus dem Store einfängt (sonarjs S7721).
@@ -71,7 +71,7 @@ export function erzeugeOmniboxStore() {
 	const suche = erzeugeOmniboxSuche({
 		leseEingabe: () => eingabe,
 		setzeEingabe: (text) => (eingabe = text),
-		fuehreAktionAus,
+		fuehreAktionAus: (e, reloadProfileCb) => enter.fuehreAktionAus(e, reloadProfileCb),
 		melde
 	});
 
@@ -104,7 +104,6 @@ export function erzeugeOmniboxStore() {
 		setzePrueflisteAnfrage: (anfrage) => (prueflisteAnfrage = anfrage),
 		leuchteBildschirm,
 		leuchteRand,
-		wackle,
 		melde
 	});
 
@@ -129,6 +128,7 @@ export function erzeugeOmniboxStore() {
 		verarbeiteVersandfehler,
 		verarbeiteAktionsFehler,
 		verarbeiteAktionsErgebnis,
+		ohneNummer: (auftrag, buche) => enter.ohneNummer(auftrag, buche),
 		verarbeiteAntwortfehler: rueckmeldung.verarbeiteAntwortfehler,
 		leuchteBildschirm,
 		leuchteRand,
@@ -148,6 +148,15 @@ export function erzeugeOmniboxStore() {
 		leuchteRand,
 		zeigeFehlerBanner,
 		nenneNichtGebucht: rueckmeldung.nenneNichtGebucht
+	});
+
+	const enter = erzeugeOmniboxEingabe({
+		leseEingabe: () => eingabe,
+		setzeEingabe: (text) => (eingabe = text),
+		suche,
+		reiheEin,
+		wackle,
+		melde
 	});
 
 	let belegt = $derived(!!(aktiverLeser || suche.trefferlisteOffen));
@@ -199,50 +208,6 @@ export function erzeugeOmniboxStore() {
 	// bleibt sie an: Der Stapel ist dann noch nicht durch.
 	function escapeGedrueckt() {
 		if (!escapeIstBelegt()) schalteSchnellrueckgabe(false);
-	}
-
-	// Haupt-Scan-Aktion. `absicht` nur, wenn der Aufrufer sie kennt (gibZurueck); ein Scan
-	// im Feld lässt sie offen.
-	/**
-	 * @param {Event | null} e
-	 * @param {(() => void) | null} [reloadProfileCb]
-	 * @param {boolean} [overrideBlock]
-	 * @param {boolean} [confirmedChecklist]
-	 * @param {'ausleihe' | 'rueckgabe' | null} [absicht]
-	 */
-	async function fuehreAktionAus(
-		e,
-		reloadProfileCb,
-		overrideBlock = false,
-		confirmedChecklist = false,
-		absicht = null
-	) {
-		if (e) e.preventDefault();
-		if (suche.trefferlisteOffen && suche.markierterTreffer >= 0) {
-			suche.waehleTreffer(suche.markierterTreffer, null);
-			return;
-		}
-
-		// Enter ohne Auswahl nimmt den einen Schüler, wenn die Liste genau ihn zeigt: Der rohe Text
-		// liefe am Server in die Titelsuche, die nur Bücher kennt. Bei Namensgleichen rät Enter
-		// nicht, und ein Buch braucht den Rückruf onSelectBook, den es hier nicht gibt.
-		if (
-			suche.trefferlisteOffen &&
-			suche.suchTreffer.students.length === 1 &&
-			suche.suchTreffer.books.length === 0
-		) {
-			suche.waehleTreffer(0, null);
-			return;
-		}
-
-		// Einmal vereinheitlichen, gleich am Anfang: Dann gilt derselbe Wert für den Versand, den
-		// Schnappschuss und die Einordnung ohne Netz.
-		const q = normalisiereScan(eingabe);
-		if (!q) return;
-
-		suche.leere();
-
-		return reiheEin({ q, reloadProfileCb, overrideBlock, confirmedChecklist, absicht });
 	}
 
 	/**
@@ -301,14 +266,6 @@ export function erzeugeOmniboxStore() {
 		aktiverLeser = leser;
 	}
 
-	// „Buch zurückgeben" aus der Akte: derselbe Weg wie ein Scan, aber mit bekannter Absicht.
-	// Ohne Netz reihte ein geladener Leser den Scan sonst als Ausleihe ein.
-	/** @param {string} barcode @param {(() => void) | null} [reloadProfileCb] */
-	function gibZurueck(barcode, reloadProfileCb = null) {
-		eingabe = barcode;
-		return fuehreAktionAus(null, reloadProfileCb, false, false, 'rueckgabe');
-	}
-
 	return /** @satisfies {object} */ ({
 		get aktiverLeser() {
 			return aktiverLeser;
@@ -340,6 +297,9 @@ export function erzeugeOmniboxStore() {
 		},
 		set eingabe(v) {
 			eingabe = v;
+		},
+		set vomScanner(/** @type {boolean} */ v) {
+			enter.vomScanner = v;
 		},
 		get letzteFremdrueckgabe() {
 			return letzteFremdrueckgabe;
@@ -397,8 +357,8 @@ export function erzeugeOmniboxStore() {
 		schalteSchnellrueckgabe,
 		verwirfLaufendeAntworten,
 		escapeGedrueckt,
-		gibZurueck,
-		fuehreAktionAus
+		gibZurueck: enter.gibZurueck,
+		fuehreAktionAus: enter.fuehreAktionAus
 	});
 }
 

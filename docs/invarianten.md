@@ -494,7 +494,8 @@ Schärfungen ohne neue Nummer, je mit dem Test, der die Antwort an einer Stelle 
   (`frontend/src/lib/stores/omniboxScanReihe.test.js`); ein Ausweis, der dabei noch unterwegs
   ist, öffnet danach kein Konto und wird ohne Netz nicht gemerkt, die Antwort auf ein Buch
   kommt an (`omniboxReihe.svelte.js`, `verwirfWartende`), und jeder gescheiterte Scan gibt den
-  Fehlerton (`frontend/src/lib/stores/omniboxAntwortArten.test.js`).
+  Fehlerton (`frontend/src/lib/stores/omniboxAntwortArten.test.js`), auch der einer Nummer, die
+  niemand kennt (`frontend/src/lib/stores/omniboxUnbekannteNummer.test.js`).
 - **Frage 17, die Fristenkette:** Welche Frist endet zuerst — die der Oberfläche, die des
   Servers, die des fremden Dienstes —, und was sieht die Person, wenn die Oberfläche zuerst
   aufgibt? Der Server arbeitet dann weiter, seine Antwort sieht niemand, und der zweite
