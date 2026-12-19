@@ -60,11 +60,13 @@ geschickt hat; die Theke erkennt den Scanner am Abstand der Tasten (`omniboxEing
 - **Ein Scan ist gescheitert:** roter Rand, Fehlerton und der Grund im Balken, das Feld ist leer. Genannt wird
   die Nummer, die auf dem Etikett steht, auch wenn sein Strichcode länger ist; den Strichcode des
   Verlags nennt die Theke eine ISBN.
-- **Getippter Text ist eine Suche:** Er bleibt mit seinen Treffern stehen. Zeigt die Liste genau einen
-  Leser und kein Buch, lädt Enter ihn; passt nichts, sagt es eine Meldung.
+- **Getippter Text ist eine Suche:** Er bleibt mit seinen Treffern stehen. Zeigt die Liste zu einem
+  Namen genau einen Leser und kein Buch, lädt Enter ihn; passt nichts, sagt es eine Meldung.
 - **Eine getippte Nummer** geht erst zum Server und gilt erst danach als Suche: Sie kann zufällig in
-  einem fremden Ausweis stehen, und Enter öffnete sonst dessen Konto, statt das Buch zu buchen. Findet
-  auch die Suche keinen einzelnen Leser, ist sie gescheitert wie ein Scan; eine ISBN öffnet ihre Liste.
+  einem fremden Ausweis stehen, und Enter öffnete sonst dessen Konto, statt das Buch zu buchen. Auch
+  danach lädt Enter nur den Leser, dessen ganze Ausweisnummer sie ist, mit oder ohne die Buchstaben
+  davor (`gemeinterLeser` in `unbekannteNummer.js`); sonst ist sie gescheitert wie ein Scan. Eine ISBN
+  öffnet ihre Liste.
 
 ---
 

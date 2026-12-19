@@ -1,4 +1,4 @@
-// Was die Theke sagt, wenn kein Buch und kein Ausweis die Nummer trägt.
+// Was die Theke tut und sagt, wenn kein Buch und kein Ausweis die Nummer trägt.
 
 import { dekodiereAltsoftwareEtikett } from './altsoftwareEtikett.js';
 import { verbindeSaetze } from './format.js';
@@ -10,6 +10,34 @@ import { isbnFormen } from './isbnFormen.js';
  */
 export function istGetippteNummer(text) {
 	return /^\d+$/.test(text) && isbnFormen(text).length === 0;
+}
+
+/**
+ * Ist der Text die ganze Ausweisnummer, mit oder ohne die Buchstaben davor? „10011“ und „a 10011“
+ * meinen A-10011, nicht aber A-110011 oder A-10011-2.
+ * @param {string} text
+ * @param {string | null | undefined} ausweis
+ */
+function istGanzeAusweisnummer(text, ausweis) {
+	const [getippt, hinterlegt] = [text, ausweis ?? ''].map((nummer) =>
+		nummer.toUpperCase().replace(/^(\p{L}+)[\s-]*/u, '$1')
+	);
+	return getippt === hinterlegt || getippt === hinterlegt.replace(/^\p{L}+/u, '');
+}
+
+/**
+ * Der eine Leser, den Enter auf getipptem Text meint, sonst null. Ein Name meint ihn, wenn die Liste
+ * nur ihn zeigt. Ziffern ohne ein Wort daneben stehen nur in Ausweisnummern, und die Suche findet auch
+ * einen Teil davon: Das Konto eines anderen öffnete sich, und das nächste Buch ginge auf ihn.
+ * @param {string} text
+ * @param {{ students: any[], books: any[] }} treffer
+ */
+export function gemeinterLeser(text, { students, books }) {
+	const istNummer = /\d/.test(text) && !/\p{L}{2}/u.test(text);
+	const infrage = istNummer
+		? students.filter((leser) => istGanzeAusweisnummer(text, leser.barcode_id))
+		: students;
+	return infrage.length === 1 && (istNummer || books.length === 0) ? infrage[0] : null;
 }
 
 /**

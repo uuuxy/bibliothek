@@ -112,4 +112,20 @@ test.describe.serial('Theke: eine Nummer, die niemand kennt', () => {
 		await expect.poll(offeneAusleihen, { message: 'das Buch ist nicht zurückgebucht' }).toBe('0');
 		await expect(page.getByRole('heading', { name: new RegExp(`Ada.*${NAME}`) })).toBeVisible();
 	});
+
+	test('eine getippte Nummer, die niemand trägt, öffnet den fremden Ausweis nicht, in dem sie steckt', async ({
+		page
+	}) => {
+		const { feld, liste, meldung } = await anDerTheke(page);
+		const teil = BUCH.slice(1, 8);
+
+		await tippeVonHand(page, teil);
+		await expect(liste).toContainText(`Ausweis${s}`);
+		await page.keyboard.press('Enter');
+
+		await expect(meldung).toContainText(`Nummer „${teil}“ wurde nicht gefunden`);
+		await expect(feld).toHaveValue('');
+		await expect(liste).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: new RegExp(`Ausweis${s}`) })).toHaveCount(0);
+	});
 });
