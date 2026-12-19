@@ -31,6 +31,7 @@
 - Zuordnung löschen: Das Symbol an der Zeile.
 - Nach Klasse sortieren: Ein Klick auf den Kopf der Spalte dreht die Liste um.
 * Der LUSD-Import trägt sie selbst ein, wenn die Datei die Klassenleitungen nennt. Was die LUSD nennt, ersetzt deinen Eintrag.
+* Wer als ehemalig markiert ist, steht hier nicht mehr und bekommt keine Mahnliste. Trag für die Klasse jemand anderen ein.
 * Von Hand brauchst du nur, wen der Import nicht findet: Die Lehrkraft braucht ein aktives Konto mit Schuladresse unter demselben Namen. Wer fehlt, steht in der Vorschau unter „Klassenleitungen ohne Konto“.
 ## Bestellwesen | Einstellungen › Bestellwesen | manage_school_settings
 ~ Bedarf, Preise, Link

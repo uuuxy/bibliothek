@@ -55,8 +55,9 @@
 1. Klick links in der Akte auf „Als ehemalig markieren“.
 2. Die Person steht jetzt unter „Ehemalige“. Ihre Bücher bleiben eingetragen.
 ! Aus Versehen geklickt: Klick in der Meldung auf „Rückgängig“, später in der Akte auf „Wieder aktiv setzen“.
-! „Als ehemalig markieren“ ist ausgeschaltet: Die Person kann sich anmelden. Dann brauchst du auch das Recht „Benutzer & Rechte verwalten“. Frag die Bibliotheksleitung.
+! „Als ehemalig markieren“ ist ausgeschaltet: Die Person kann sich anmelden. Dann brauchst du auch das Recht „Benutzer & Rechte verwalten“. Frag einen Admin.
 * Anmelden kann sich die Person dann nicht mehr. „Wieder aktiv setzen“ öffnet den Zugang, wenn ihn das Markieren geschlossen hat.
+* Leitet die Person eine Klasse, bekommt sie deren Mahnliste nicht mehr. Unter Einstellungen › Klassenleitungen muss dann jemand anderes stehen.
 * Der Eintrag bleibt, bis ihn jemand löscht, am besten erst, wenn alle Bücher zurück sind.
 ## Akte: Dokumente drucken | Akte | view_students
 ~ Ausweis drucken, Kontoauszug, Quittung, Auskunft, DSGVO

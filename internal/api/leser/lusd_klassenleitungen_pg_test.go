@@ -78,11 +78,16 @@ func TestLUSDImport_TraegtDieKlassenleitungenDerDateiEin(t *testing.T) {
 		{"Jörg", "Mueller", "Mueller@schule.example", true},
 		{"Zora", "Wartet", "wartet@schule.example", false},
 		{"Ulla", "Land", "ulla.land@land.example", true},
+		{"Otto", "Fort", "fort@schule.example", false},
 	} {
 		testdaten.LegeKontoAn(t, pool, k.vorname, k.nachname, k.email, "kollegium", k.aktiv)
 	}
+	if _, err := pool.Exec(t.Context(), `UPDATE leser SET ist_abgaenger = true
+		WHERE id = (SELECT leser_id FROM benutzer WHERE email = 'fort@schule.example')`); err != nil {
+		t.Fatalf("Otto Fort als ehemalig markieren: %v", err)
+	}
 	datei, nr := "vorname,nachname,klasse,geburtsdatum\n", 0
-	for _, klasse := range []string{"05F1", "06F1", "07G1", "08G1", "09H1", "10G1", "10G2", "10R1"} {
+	for _, klasse := range []string{"05F1", "06F1", "07G1", "08G1", "09H1", "10G1", "10G2", "10R1", "10R2"} {
 		for range 2 {
 			nr++
 			datei += fmt.Sprintf("Kind,Nummer%02d,%s,2010-01-%02d\n", nr, klasse, nr)
@@ -91,6 +96,7 @@ func TestLUSDImport_TraegtDieKlassenleitungenDerDateiEin(t *testing.T) {
 	datei = mitKlassenleitungen(datei, map[string]string{
 		"05F1": "Muster, Erika Maria", "06F1": "Beispiel, Max", "07G1": "Müller, Jörg",
 		"08G1": "Neu, Xaver", "09H1": "Neu, Yvonne", "10G1": "Wartet, Zora", "10G2": "Land, Ulla", "10R1": "",
+		"10R2": "Neu, Zita",
 	})
 	for klasse, email := range map[string]string{
 		"06F1": "muster@schule.example",   // von Hand, die LUSD nennt jemand anderen
@@ -98,6 +104,7 @@ func TestLUSDImport_TraegtDieKlassenleitungenDerDateiEin(t *testing.T) {
 		"08G1": "x.neu@schule.example",    // von Hand, zu dieser Adresse gibt es kein Konto
 		"09H1": "beispiel@schule.example", // gehört sicher nicht Yvonne Neu
 		"10R1": "muster@schule.example",   // die Datei nennt niemanden
+		"10R2": "fort@schule.example",     // ehemalig; bliebe die Zeile, bekäme er die Klasse mit „Wieder aktiv setzen“ zurück
 		"12T1": "muster@schule.example",   // steht nicht in der Datei
 	} {
 		testdaten.SetzeKlassenleitung(t, pool, klasse, email)
@@ -105,7 +112,7 @@ func TestLUSDImport_TraegtDieKlassenleitungenDerDateiEin(t *testing.T) {
 	vorher := p.klassenleitungen(t)
 
 	wollGeaendert := []string{"05F1 Erika Muster", "06F1 Max Beispiel"}
-	wollOhneKonto := []string{"08G1 Xaver Neu", "09H1 Yvonne Neu", "10G1 Zora Wartet", "10G2 Ulla Land"}
+	wollOhneKonto := []string{"08G1 Xaver Neu", "09H1 Yvonne Neu", "10G1 Zora Wartet", "10G2 Ulla Land", "10R2 Zita Neu"}
 	for _, pfad := range []string{"/api/lusd/preview", "/api/lusd/import"} {
 		geaendert, ohneKonto := p.spieleKlassenleitungenEin(t, pfad, datei)
 		if diff := cmp.Diff(wollGeaendert, geaendert); diff != "" {
@@ -122,9 +129,9 @@ func TestLUSDImport_TraegtDieKlassenleitungenDerDateiEin(t *testing.T) {
 		"05F1": "muster", "06F1": "beispiel", "07G1": "mueller", "08G1": "x.neu", "10R1": "muster", "12T1": "muster"})
 
 	if n := pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_logs WHERE aktion = 'LUSD_IMPORT'
-		AND details->'klassenleitungen_aus_datei' = '["05F1", "06F1"]' AND details->>'klassenleitungen_ohne_konto' = '4'
-		AND details->>'klassenleitungen_entfernt' = '1'`); n != 1 {
-		t.Errorf("%d Einträge nennen die Klassen 05F1 und 06F1, vier ohne Konto und eine entfernte, erwartet 1", n)
+		AND details->'klassenleitungen_aus_datei' = '["05F1", "06F1"]' AND details->>'klassenleitungen_ohne_konto' = '5'
+		AND details->>'klassenleitungen_entfernt' = '2'`); n != 1 {
+		t.Errorf("%d Einträge nennen die Klassen 05F1 und 06F1, fünf ohne Konto und zwei entfernte, erwartet 1", n)
 	}
 	if n := pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_logs WHERE aktion = 'LUSD_IMPORT'
 		AND (details::text LIKE '%@%' OR details::text ILIKE '%muster%' OR details::text ILIKE '%neu, %')`); n != 0 {

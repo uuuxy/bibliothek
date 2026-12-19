@@ -151,9 +151,9 @@ func (a *BetriebszustandAbfragen) LadeRollenRechte(ctx context.Context) (map[str
 }
 
 // LadeKlassenBestand liefert die drei Mengen von Klassennamen, die nur über gleichen Text
-// zusammenhängen: die Klassen der aktiven Schüler, die Zeilen der Zuordnung der Klassenlehrer
-// und die Klassen der Bücherlisten. Welche Klasse eine Klassenleitung braucht, entscheidet
-// die Selbstprüfung; hier wird nur erhoben.
+// zusammenhängen: die Klassen der aktiven Schüler, die Klassen mit einer Klassenleitung, die nicht
+// als ehemalig markiert ist, und die Klassen der Bücherlisten. Welche Klasse eine Klassenleitung
+// braucht, entscheidet die Selbstprüfung; hier wird nur erhoben.
 func (a *BetriebszustandAbfragen) LadeKlassenBestand(ctx context.Context) (schueler, zuordnungen, buecherlisten []string, err error) {
 	ctx, abbrechen := context.WithTimeout(ctx, 3*time.Second)
 	defer abbrechen()
@@ -182,7 +182,8 @@ func (a *BetriebszustandAbfragen) LadeKlassenBestand(ctx context.Context) (schue
 		ORDER BY klasse COLLATE deutsch`); err != nil {
 		return nil, nil, nil, err
 	}
-	if zuordnungen, err = lies(`SELECT klasse FROM klassen_lehrer_mapping ORDER BY klasse COLLATE deutsch`); err != nil {
+	if zuordnungen, err = lies(`SELECT m.klasse FROM klassen_lehrer_mapping m
+		WHERE NOT ` + adresseEinesEhemaligenSQL("m.lehrer_email") + ` ORDER BY m.klasse COLLATE deutsch`); err != nil {
 		return nil, nil, nil, err
 	}
 	if buecherlisten, err = lies(`SELECT class_name FROM class_books GROUP BY class_name ORDER BY class_name COLLATE deutsch`); err != nil {

@@ -197,10 +197,13 @@ _Ausleihe (Theke)_.
   Mitternacht, dann steht er erst morgen dort.
 - **Kollegen, die gehen:** _Als ehemalig markieren_ in der Akte stellt sie unter „Ehemalige“, und
   anmelden können sie sich nicht mehr. Ihre Bücher bleiben eingetragen; von selbst verschwindet ihr
-  Eintrag nicht, er wird gelöscht, wenn alles zurück ist. Steht jemand als Klassenleitung in den
-  Einstellungen, bleibt er es, bis dort jemand anderes eingetragen ist. _Wieder aktiv setzen_ öffnet
-  den Zugang nur, wenn ihn das Markieren geschlossen hat. Mit Zugang geht beides nur mit _Benutzer &
-  Rechte_.
+  Eintrag nicht, er wird gelöscht, wenn alles zurück ist. _Wieder aktiv setzen_ öffnet den Zugang nur,
+  wenn ihn das Markieren geschlossen hat. Mit Zugang geht beides nur mit _Benutzer & Rechte_.
+- **Eine Klassenleitung geht:** Ist sie als ehemalig markiert, hat ihre Klasse keine mehr. Mahnliste
+  und Kontoauszüge gehen für sie nicht per Mail hinaus, und die Betriebsbereitschaft nennt sie, bis unter
+  _Einstellungen → Klassenleitungen_ jemand anderes steht. _Wieder aktiv setzen_ gibt der Person die
+  Klasse zurück, solange dort niemand anderes steht. Erkannt wird sie an der Adresse ihres Zugangs: Ist
+  für die Klasse eine andere Adresse derselben Person eingetragen, geht die Mahnliste weiter dorthin.
 - **Löschen:** Mit einem Kollegen fällt sein Zugang zu „Mein Portal“ (dann nur mit _Benutzer &
   Rechte_, ein Admin-Konto nur durch einen Admin). Ein Ehemaliger lässt sich kürzer als 180 Tage
   wiederherstellen, wenn seine Karenzzeit früher endet (§8).

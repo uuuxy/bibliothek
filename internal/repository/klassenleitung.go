@@ -12,12 +12,34 @@ import (
 type Klassenleitung struct {
 	Klasse, LehrerEmail string
 	ErstelltAm          time.Time
+	// Ehemalig heißt, die Adresse gehört jemandem, der als ehemalig markiert ist: Die Klasse hat dann
+	// keine Klassenleitung, bis jemand anderes eingetragen oder die Person wieder aktiv gesetzt ist.
+	Ehemalig bool
 }
 
-// LadeKlassenleitungen liefert alle Zuordnungen nach Klasse geordnet.
+// adresseEinesEhemaligenSQL ist die eine Bedingung, ob eine Adresse zum Konto von jemandem gehört, der
+// als ehemalig markiert ist (SetzeEhemalig). Wer eine Klassenleitung nennt oder anschreibt, fragt sie:
+// Die Listen einer Klasse nennen Schüler mit ihren Büchern. Die Zeile der Zuordnung bleibt dabei
+// stehen; „Wieder aktiv setzen“ gibt der Person ihre Klasse zurück.
+func adresseEinesEhemaligenSQL(adresse string) string {
+	return `EXISTS (SELECT 1 FROM benutzer b JOIN leser l ON l.id = b.leser_id
+		WHERE l.ist_abgaenger AND lower(b.email) = lower(` + adresse + `))`
+}
+
+// IstAdresseEinesEhemaligen sagt, ob die Adresse zum Konto von jemandem gehört, der als ehemalig
+// markiert ist.
+func IstAdresseEinesEhemaligen(ctx context.Context, db Datenbank, adresse string) (bool, error) {
+	var ehemalig bool
+	err := db.QueryRow(ctx, `SELECT `+adresseEinesEhemaligenSQL("$1"), adresse).Scan(&ehemalig)
+	return ehemalig, err
+}
+
+// LadeKlassenleitungen liefert alle Zuordnungen nach Klasse geordnet, auch die von Ehemaligen: Der
+// LUSD-Import ersetzt oder entfernt sie wie jede andere.
 func LadeKlassenleitungen(ctx context.Context, db Datenbank) ([]Klassenleitung, error) {
-	rows, err := db.Query(ctx,
-		`SELECT klasse, lehrer_email, erstellt_am FROM klassen_lehrer_mapping ORDER BY klasse COLLATE deutsch`)
+	rows, err := db.Query(ctx, `
+		SELECT m.klasse, m.lehrer_email, m.erstellt_am, `+adresseEinesEhemaligenSQL("m.lehrer_email")+`
+		FROM klassen_lehrer_mapping m ORDER BY m.klasse COLLATE deutsch`)
 	if err != nil {
 		return nil, err
 	}
@@ -26,7 +48,7 @@ func LadeKlassenleitungen(ctx context.Context, db Datenbank) ([]Klassenleitung, 
 	var zeilen []Klassenleitung
 	for rows.Next() {
 		var k Klassenleitung
-		if err := rows.Scan(&k.Klasse, &k.LehrerEmail, &k.ErstelltAm); err != nil {
+		if err := rows.Scan(&k.Klasse, &k.LehrerEmail, &k.ErstelltAm, &k.Ehemalig); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		zeilen = append(zeilen, k)
@@ -35,11 +57,13 @@ func LadeKlassenleitungen(ctx context.Context, db Datenbank) ([]Klassenleitung, 
 }
 
 // LadeKlassenleitungsAdressen liefert die Zuordnung als Nachschlagetabelle, die Klasse in der Form
-// von KlassenSchluessel: „5A" in der Zuordnung trifft die Klasse „5a". Jeder Fehler bricht ab.
-// Ein Versand, der mit einer halben Tabelle weiterliefe, hielte jede fehlende Klasse für eine
-// ohne Adresse und meldete das wie ein Ergebnis.
+// von KlassenSchluessel: „5A" in der Zuordnung trifft die Klasse „5a". Die Adresse eines Ehemaligen
+// fehlt darin. Jeder Fehler bricht ab: Ein Versand, der mit einer halben Tabelle weiterliefe, hielte
+// jede fehlende Klasse für eine ohne Adresse und meldete das wie ein Ergebnis.
 func LadeKlassenleitungsAdressen(ctx context.Context, db Datenbank) (map[string]string, error) {
-	rows, err := db.Query(ctx, `SELECT klasse, lehrer_email FROM klassen_lehrer_mapping`)
+	rows, err := db.Query(ctx, `
+		SELECT m.klasse, m.lehrer_email FROM klassen_lehrer_mapping m
+		WHERE NOT `+adresseEinesEhemaligenSQL("m.lehrer_email"))
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +73,7 @@ func LadeKlassenleitungsAdressen(ctx context.Context, db Datenbank) (map[string]
 	for rows.Next() {
 		var klasse, email string
 		if err := rows.Scan(&klasse, &email); err != nil {
-			return nil, err
+			return nil, zeileUnlesbar(err)
 		}
 		adressen[KlassenSchluessel(klasse)] = email
 	}
