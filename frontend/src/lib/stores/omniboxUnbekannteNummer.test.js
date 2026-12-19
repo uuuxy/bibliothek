@@ -302,14 +302,107 @@ describe('Theke: eine getippte Nummer', () => {
 		expect(theke.aktiverLeser).toBeNull();
 	});
 
-	it('lädt den Leser, zu dessen Ausweis sie gehört, wenn kein Buch sie trägt', async () => {
-		server({ leser: [{ ...MIA, barcode_id: 'A-10011' }] });
+	// Wer die Nummer vom Ausweis abtippt, lässt die Buchstaben davor gern weg. Die übrigen Treffer
+	// enthalten die Ziffern nur zufällig: ein fremder Ausweis in seiner Nummer, ein Buch in seiner ISBN.
+	it.each([
+		['ohne Buchstaben', '10011', 'A-10011', [], []],
+		[
+			'neben zufälligen Treffern',
+			'10011',
+			'A-10011',
+			[{ ...TOM, barcode_id: 'B31001145678' }],
+			[MOMO]
+		],
+		['ein alter Ausweis', '12345678901', 'B12345678901', [], []],
+		['klein geschrieben', 'b12345678901', 'B12345678901', [], []],
+		['mit Leerzeichen', 'a 10011', 'A-10011', [], []]
+	])(
+		'lädt den Leser, dessen ganzer Ausweis sie ist: %s',
+		async (_name, text, ausweis, andere, buecher) => {
+			server({ leser: [...andere, { ...MIA, barcode_id: ausweis }], buecher });
+			await tippe(text);
+
+			await enter();
+
+			expect(theke.aktiverLeser?.id).toBe('l-1');
+			expect(spieleFehlerton).not.toHaveBeenCalled();
+		}
+	);
+
+	// Das nächste Buch ginge sonst auf ein fremdes Kind, ohne Ton und ohne Meldung.
+	it.each([
+		['mitten darin', '29448', 'B74294487530'],
+		['am Ende', '0011', 'A-10011'],
+		['vor dem Zusatz einer Ersatznummer', '1234', 'A-1234-2']
+	])('lädt niemanden, in dessen Ausweisnummer sie nur steckt: %s', async (_name, text, ausweis) => {
+		server({ leser: [{ ...MIA, barcode_id: ausweis }] });
+		await tippe(text);
+		expect(theke.suche.trefferAnzahl, 'die Liste zeigt genau den fremden Leser').toBe(1);
+
+		await enter();
+
+		erwarteFehler(`Nummer „${text}“ wurde nicht gefunden`);
+		expect(gesendet()).toEqual([text]);
+		expect(theke.aktiverLeser).toBeNull();
+		expect(theke.eingabe).toBe('');
+		expect(theke.suche.trefferlisteOffen).toBe(false);
+	});
+
+	it('beendet die Schnellrückgabe nicht, wenn niemand sie trägt', async () => {
+		server({ leser: [{ ...MIA, barcode_id: 'B74294487530' }] });
+		theke.schalteSchnellrueckgabe(true);
+		await tippe('29448');
+
+		await enter();
+
+		erwarteFehler('Nummer „29448“ wurde nicht gefunden');
+		expect(theke.schnellrueckgabe).toBe(true);
+	});
+
+	it('lädt niemanden, wenn zwei Ausweise dieselbe Nummer hinter dem Buchstaben tragen', async () => {
+		server({
+			leser: [
+				{ ...MIA, barcode_id: 'A-10011' },
+				{ ...TOM, barcode_id: 'S-10011' }
+			]
+		});
 		await tippe('10011');
 
 		await enter();
 
+		erwarteFehler('Nummer „10011“ wurde nicht gefunden');
+		expect(theke.aktiverLeser).toBeNull();
+	});
+
+	// Ein Etikett ohne seinen Bindestrich, zwei Zahlen vom Aufdruck eines alten Ausweises, ein anderer
+	// Buchstabe: keine reine Zahl, also eine Suche. Ihre Teile passen zufällig zu einem fremden Ausweis.
+	it.each([
+		['B10234', 'B10234567890'],
+		['B 10234', 'B71023456789'],
+		['0123 37', 'B01234567376'],
+		['S 10011', 'A-10011']
+	])(
+		'„%s“ bleibt eine Suche, und Enter öffnet den fremden Ausweis nicht',
+		async (text, ausweis) => {
+			server({ leser: [{ ...MIA, barcode_id: ausweis }] });
+			await tippe(text);
+
+			await enter();
+
+			expect(gesendet()).toEqual([text]);
+			expect(theke.aktiverLeser).toBeNull();
+			expect(theke.eingabe).toBe(text);
+			expect(theke.suche.trefferlisteOffen).toBe(true);
+		}
+	);
+
+	it('neben einem Namen grenzt sie nur ein, und der eine Leser ist gemeint', async () => {
+		server({ leser: [{ ...MIA, barcode_id: 'A-10011' }] });
+		await tippe('Muster 100');
+
+		await enter();
+
 		expect(theke.aktiverLeser?.id).toBe('l-1');
-		expect(spieleFehlerton).not.toHaveBeenCalled();
 	});
 
 	// Bliebe die Liste offen, läge sie über der Meldung. Ihre Bücher passen nur zufällig: Die Ziffern

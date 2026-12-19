@@ -49,7 +49,7 @@
 2. Klick auf den richtigen Leser. Achte auf die Klasse.
 * Vorname, Nachname und Ausweisnummer gehen, die Reihenfolge ist egal. Nach der Klasse kannst du hier nicht suchen.
 ! Kein Leser und kein Buch passt zu …: Verbessere den Namen im Scanfeld. Oder tipp nur den Anfang.
-* Ohne Maus: Pfeil nach unten, dann Enter. Steht nur ein Leser da, genügt Enter.
+* Ohne Maus: Pfeil nach unten, dann Enter. Steht nur ein Leser da, genügt Enter. Eine Ausweisnummer tippst du dafür ganz; die Buchstaben davor kannst du weglassen.
 ## Akte schließen | Ausleihe | perform_actions
 ~ nächster, leeren, Leser schließen
 @ klick akteschliessen

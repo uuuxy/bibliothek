@@ -4,7 +4,11 @@
 // (frontend-hygiene-omnibox-teile.test.js); das Feld, die Suche und die Reihe reicht er herein.
 
 import { normalisiereScan } from '../utils/scanEinordnen.js';
-import { istGetippteNummer, satzZurUnbekanntenNummer } from '../utils/unbekannteNummer.js';
+import {
+	gemeinterLeser,
+	istGetippteNummer,
+	satzZurUnbekanntenNummer
+} from '../utils/unbekannteNummer.js';
 
 /** @typedef {import('./omniboxReihe.svelte.js').Auftrag} Auftrag */
 
@@ -74,8 +78,8 @@ export function erzeugeOmniboxEingabe({
 	 * Nummer auch. Getippter Text ist eine Suche: Er und seine Treffer bleiben stehen („When search
 	 * results are queried, the input text should remain visible“, M3 Search).
 	 *
-	 * Zeigt die Suche genau einen Leser, ist er gemeint. Bei Namensgleichen rät Enter nicht, und ein
-	 * Buch öffnet nur ein Klick.
+	 * Meint der Text genau einen Leser (gemeinterLeser), öffnet Enter ihn. Bei Namensgleichen rät es
+	 * nicht, und ein Buch öffnet nur ein Klick.
 	 * @param {Auftrag} auftrag
 	 * @param {(auftrag: Auftrag) => Promise<boolean>} buche
 	 * @returns {Promise<boolean>} ob ein Leser geladen ist
@@ -86,9 +90,8 @@ export function erzeugeOmniboxEingabe({
 		const nummer = !auftrag.getippt || istGetippteNummer(q);
 		const gesucht = stehtNoch(q) && (await suche.zeigeTreffer());
 		if (stehtNoch(q)) {
-			const { students, books } = suche.suchTreffer;
-			if (students.length === 1 && books.length === 0)
-				return buche({ ...auftrag, q: `leser:${students[0].id}` });
+			const leser = gemeinterLeser(q, suche.suchTreffer);
+			if (leser) return buche({ ...auftrag, q: `leser:${leser.id}` });
 			// Nur ein Text behält seine Liste: Über einer Nummer verdeckte sie die Meldung.
 			if (!nummer) {
 				wartet = '';
