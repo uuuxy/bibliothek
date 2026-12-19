@@ -100,12 +100,19 @@ type KontoDerLeserzeile struct {
 	LDAPKennung string
 }
 
-// LadeLeserName liefert Vor- und Nachnamen einer Leserzeile.
-func LadeLeserName(ctx context.Context, q Datenbank, leserID string) (vorname, nachname string, err error) {
-	err = q.QueryRow(ctx,
-		`SELECT COALESCE(vorname, ''), nachname FROM leser WHERE id = $1`, leserID).Scan(&vorname, &nachname)
-	if errors.Is(err, pgx.ErrNoRows) {
+// LadeNamenFuerKonto liefert Vor- und Nachnamen der Leserzeile, an der ein Konto entsteht. Wer als
+// ehemalig markiert ist, bekommt keines (ErrKontoEinesEhemaligen). Die Zeile bleibt bis zum Ende der
+// Transaktion gesperrt: Ein Markieren dazwischen fände das neue Konto nicht und ließe es offen.
+func LadeNamenFuerKonto(ctx context.Context, tx pgx.Tx, leserID string) (vorname, nachname string, err error) {
+	var ehemalig bool
+	err = tx.QueryRow(ctx, `
+		SELECT COALESCE(vorname, ''), nachname, ist_abgaenger FROM leser WHERE id = $1 FOR SHARE`,
+		leserID).Scan(&vorname, &nachname, &ehemalig)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
 		return "", "", ErrLeserNichtGefunden
+	case err == nil && ehemalig:
+		return "", "", ErrKontoEinesEhemaligen
 	}
 	return vorname, nachname, err
 }
@@ -171,8 +178,8 @@ func IstAdressenKollision(err error) bool {
 // LadeLeserIDVonKonto liefert die Leserzeile zu einem Konto ("" = unbekanntes Konto oder eines
 // ohne Leserzeile).
 //
-// Gebraucht für „Deine Ausleihen“ im Portal und für den Selbstschutz beim Löschen: Wer seine
-// eigene Leserzeile löscht, verliert beim Kollegium im selben Vorgang sein Konto.
+// Gebraucht für „Deine Ausleihen“ im Portal und für den Selbstschutz beim Löschen und beim
+// Markieren als ehemalig: Beides nähme einem Kollegen im selben Vorgang den eigenen Zugang.
 func LadeLeserIDVonKonto(ctx context.Context, pool db.Pool, kontoID string) (string, error) {
 	var leserID string
 	err := pool.QueryRow(ctx,

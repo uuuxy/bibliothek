@@ -88,9 +88,10 @@ func (a *LeserAbfragen) LadeSchuelerListe(ctx context.Context, klassen []string,
 	return a.ladeListe(ctx, klassen, suche, listeAktiveSchueler, sortierung)
 }
 
-// LadeEhemaligenListe liefert die Schüler, die die Schule verlassen haben (ist_abgaenger =
-// true, nicht gelöscht, noch nicht anonymisiert), für den Reiter „Ehemalige" der Schülerdatei. Die
-// Abgängerliste meint die Abschlussklassen, die noch an der Schule sind; die Weggegangenen
+// LadeEhemaligenListe liefert alle, die die Schule verlassen haben (ist_abgaenger = true, nicht
+// gelöscht, noch nicht anonymisiert), für den Reiter „Ehemalige" der Schülerdatei: Schüler aus dem
+// LUSD-Import oder der Versetzung und Kollegen, die jemand von Hand markiert hat (SetzeEhemalig).
+// Die Abgängerliste meint die Abschlussklassen, die noch an der Schule sind; die Weggegangenen
 // haben deshalb ihre eigene Liste, mit denselben Zeilen und derselben Suche wie die Aktiven
 // (ladeListe). Jüngster Abgang zuerst, dann Name.
 func (a *LeserAbfragen) LadeEhemaligenListe(ctx context.Context, suche string, sortierung LeserSortierung) ([]LeserListenZeile, error) {
@@ -113,8 +114,7 @@ type listenArt int
 const (
 	// listeAktiveSchueler: die Schülerdatei, wie sie war — die Sicht `schueler`.
 	listeAktiveSchueler listenArt = iota
-	// listeEhemalige: der Reiter „Ehemalige", ebenfalls nur Schüler. Kollegium
-	// hat kein Abgängerjahr und wird vom LUSD-Abgleich nicht angefasst.
+	// listeEhemalige: der Reiter „Ehemalige", Schüler und Kollegium.
 	listeEhemalige
 	// listeAlleLeser: die Leserdatei über die Tabelle `leser`.
 	listeAlleLeser
@@ -135,12 +135,12 @@ func (a *LeserAbfragen) ladeListe(ctx context.Context, klassen []string, suche s
 	if art == listeEhemalige {
 		statusBedingung = "s.ist_abgaenger = true AND s.anonymized_at IS NULL"
 	}
-	// Die Leserdatei liest die Tabelle, die beiden Schüler-Listen die Sicht. Das ist der
-	// einzige Unterschied im Rumpf — alles andere (Suche, Ausleihzahlen, Foto) gilt für
-	// einen Kollegen genauso.
-	quelle := "schueler"
-	if art == listeAlleLeser {
-		quelle = "leser"
+	// Nur die Liste der aktiven Schüler liest die Sicht; in den beiden anderen steht auch das
+	// Kollegium. Das ist der einzige Unterschied im Rumpf — alles andere (Suche, Ausleihzahlen,
+	// Foto) gilt für einen Kollegen genauso.
+	quelle := "leser"
+	if art == listeAktiveSchueler {
+		quelle = "schueler"
 	}
 	bedingungen := []string{"s.deleted_at IS NULL", statusBedingung}
 	args := []any{}

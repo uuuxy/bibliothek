@@ -233,6 +233,11 @@ var checkBedingungenBestand = []string{
 	// aller drei. Gegenfrage: sqlKontoSiehtTitel verlässt sich nicht darauf, dass die Liste etwas
 	// enthält; ein Eintrag ohne Bereich steht jedem Konto offen.
 	"benutzer_zustaendig_bekannt",
+	// Migration 216: Das Merkmal „mit dem Abgang geschlossen" steht nur an einem inaktiven Konto.
+	// Einziger Schreiber beider Spalten an einem bestehenden Konto ist aendereKonto; es setzt das
+	// Merkmal aus demselben Wert wie aktiv. Alle übrigen Schreiber von benutzer legen ein Konto neu
+	// an und bekommen false.
+	"benutzer_mit_abgang_deaktiviert_ist_inaktiv",
 	"bestellungen_verlauf_bestaetigt_durch_check",
 	"bestellungen_verlauf_etiketten_groesse_check",
 	// Befragt: dieselbe Menge wie mitteltopf.IstGueltig — der Code prüft
@@ -395,13 +400,13 @@ var checkBedingungenBestand = []string{
 	// COALESCE. Genau daran ist der LUSD-Bestand aufgefallen, bevor er eingeschraenkt war
 	// (internal/repository/leser_lusd_schutz_pg_test.go).
 	//
-	// chk_leser_nur_schueler_werden_abgaenger: Nur ein Schueler kann Abgaenger sein,
-	// anonymisiert sein oder eine LUSD-ID tragen. Das ist der Schutz des Kollegiums vor
-	// dem LUSD-Abgleich, der jede ihm unbekannte Zeile als Abgang behandelt. Der Code
-	// kennt die Regel an zwei Stellen (der Bestand des Abgleichs und die Loeschfristen
+	// chk_leser_lusd_anonymisierung_nur_schueler: Nur ein Schueler kann anonymisiert sein
+	// oder eine LUSD-ID tragen. Das ist der Schutz des Kollegiums vor dem LUSD-Abgleich, der
+	// jede ihm unbekannte Zeile als Abgang behandelt, und vor den naechtlichen Laeufen. Der
+	// Code kennt die Regel an zwei Stellen (der Bestand des Abgleichs und die Loeschfristen
 	// sind auf art='schueler' eingeschraenkt); der Check ist die Schranke dahinter, und
 	// er bricht laut ab, statt still Namen zu leeren.
-	"chk_leser_art", "chk_leser_nur_schueler_werden_abgaenger",
+	"chk_leser_art", "chk_leser_lusd_anonymisierung_nur_schueler",
 	"chk_leser_schueler_pflichtfelder",
 	// Migration 181, chk_leser_anschrift_nur_schueler: Anschrift und Eltern-E-Mail stehen nur am
 	// Schüler. Die Tür weist sie am Kollegen mit 400 ab (api.pruefeSchuelerfelder), die Anlage

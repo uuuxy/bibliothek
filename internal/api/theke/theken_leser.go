@@ -25,6 +25,9 @@ type thekenLeser struct {
 	// und kommt bei Bedarf als Fehlermeldung der jeweiligen Aktion an.
 	IstGesperrt        bool `json:"ist_gesperrt"`
 	IstVonHandGesperrt bool `json:"is_manually_blocked"`
+	// IstAbgaenger: Ohne die Akte nennt die Theke den Konto-Status aus dieser Antwort, und ein
+	// Kollege, der gegangen ist, stünde dort als „Aktiv".
+	IstAbgaenger bool `json:"ist_abgaenger"`
 }
 
 // zumThekenLeser reduziert einen vollen Leserdatensatz auf die Theken-Sicht.
@@ -41,6 +44,7 @@ func zumThekenLeser(leser *repository.Leser) *thekenLeser {
 		Klasse:             leser.Klasse,
 		IstGesperrt:        leser.IstGesperrt,
 		IstVonHandGesperrt: leser.IstVonHandGesperrt,
+		IstAbgaenger:       leser.IstAbgaenger,
 	}
 }
 

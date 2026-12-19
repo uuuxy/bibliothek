@@ -112,7 +112,12 @@ CREATE TABLE benutzer (
     zustaendig TEXT[] NOT NULL DEFAULT '{buecherei,lernmittel,oberstufe}',
     CONSTRAINT benutzer_zustaendig_bekannt
         CHECK (zustaendig <@ ARRAY['buecherei', 'lernmittel', 'oberstufe']
-               AND cardinality(zustaendig) >= 1)
+               AND cardinality(zustaendig) >= 1),
+    -- Migration 216: Das Markieren als ehemalig hat das Konto geschlossen; nur ein solches oeffnet
+    -- „Wieder aktiv setzen" in der Leserakte wieder.
+    mit_abgang_deaktiviert BOOLEAN NOT NULL DEFAULT false,
+    CONSTRAINT benutzer_mit_abgang_deaktiviert_ist_inaktiv
+        CHECK (NOT (mit_abgang_deaktiviert AND aktiv))
     -- Migration 123 ergaenzt hier leser_id — die Spalte steht NICHT in dieser
     -- CREATE TABLE, weil benutzer in dieser Datei VOR leser angelegt wird und eine
     -- Verknuepfung nach vorn nicht aufloesbar ist. Sie folgt als ALTER TABLE direkt
@@ -174,7 +179,7 @@ CREATE TABLE leser (
     nachname VARCHAR(100) NOT NULL,
     klasse VARCHAR(50),                               -- e.g., '5a', '10b', 'Q2'; FK auf klassen(name), siehe Klassen-Vokabular (Migration 079). NULL bei Nicht-Schuelern
     geburtsdatum DATE DEFAULT NULL,                   -- LUSD-Feld; NULL für Altdatensätze
-    abgaenger_jahr INTEGER,                           -- Graduation/leaving year (useful for batch archiving); NULL bei Nicht-Schuelern
+    abgaenger_jahr INTEGER,                           -- Abgangsjahr; bei Nicht-Schuelern nur, solange sie ehemalig sind, sonst NULL
     ist_gesperrt BOOLEAN NOT NULL DEFAULT false,      -- Flag to suspend borrowing privileges
     lusd_id VARCHAR(64),                              -- Integrated LUSD ID (Eindeutigkeit: partieller Index uniq_schueler_lusd_id_active, nur aktive Zeilen)
     lusd_bestaetigt_am TIMESTAMP WITH TIME ZONE,      -- zuletzt in einem LUSD-Export wiedergefunden/angelegt; NULL = nie (Handanlage oder Übernahme). Migration 084; wer in der Datei fehlt, wird im Namensmodus Abgänger, wenn er sie oder die Marke aus der bisherigen Bibliothekssoftware in lusd_id trägt
@@ -185,6 +190,7 @@ CREATE TABLE leser (
     schul_eintritt_am DATE,
     -- Zeitpunkt des Abgangs durch einen LUSD-Import — die Uhr der Karenzzeit vor der
     -- Anonymisierung (Einstellung abgaenger_karenz_tage). NULL bei Aktiven und Rückkehrern.
+    -- Bei einem Kollegen der Zeitpunkt des Markierens; seine Karenz läuft nie (Migration 216).
     abgaenger_seit TIMESTAMP WITH TIME ZONE,
     -- Zeitpunkt des letzten ABGESCHLOSSENEN Vorgangs: letzte Rückgabe oder letzter
     -- Abschluss eines Schadensfalls (Migration 137). Die zweite Uhr der Karenz neben
@@ -232,12 +238,12 @@ CREATE TABLE leser (
     ),
     -- Der Schutz gegen den LUSD-Abgleich. Durch die LUSD kommen ausschliesslich Schueler;
     -- der Abgleich behandelt jede Bestandszeile, die der Export nicht kennt, als Abgaenger
-    -- und anonymisiert sie nach der Karenz. Ein Kollege waere damit beim ersten Import
-    -- Freiwild. Die Abfrage ist auf art='schueler' eingeschraenkt — dieser CHECK ist die
-    -- zweite Schranke, weil ein WHERE nur fuer SEINE Abfrage gilt.
-    CONSTRAINT chk_leser_nur_schueler_werden_abgaenger CHECK (
+    -- und anonymisiert sie nach der Karenz. Die Abfragen sind auf art='schueler' eingeschraenkt;
+    -- dieser CHECK ist die zweite Schranke, weil ein WHERE nur fuer SEINE Abfrage gilt.
+    -- Als ehemalig markiert einen Kollegen nur die Leserakte, von Hand (Migration 216).
+    CONSTRAINT chk_leser_lusd_anonymisierung_nur_schueler CHECK (
         art = 'schueler'
-        OR (ist_abgaenger = false AND anonymized_at IS NULL AND lusd_id IS NULL)
+        OR (anonymized_at IS NULL AND lusd_id IS NULL)
     ),
     -- Migration 181: Anschrift und Eltern-E-Mail gehören dem Schüler; für das Kollegium führt das
     -- Programm keine.
@@ -2102,7 +2108,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('212_nachlass_je_topf.sql'),
 ('213_haendlermail_nachlass_im_betreff.sql'),
 ('214_eigene_signatur_nachgeholt.sql'),
-('215_bestellsumme_je_zeile.sql')
+('215_bestellsumme_je_zeile.sql'),
+('216_kollegen_als_ehemalige.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

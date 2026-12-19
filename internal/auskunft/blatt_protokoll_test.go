@@ -164,6 +164,8 @@ func TestBlatt_ProtokollzeilenInWorten(t *testing.T) {
 		Verwaltung: []VerwaltungsEintrag{
 			{Aktion: "LESER_GESPERRT", Zeitpunkt: zeit, Details: json.RawMessage(`{"schueler_id":"` + kennung + `","grund":"Buch seit Mai überfällig"}`)},
 			{Aktion: "LUSD_ID_NACHGETRAGEN", Zeitpunkt: zeit, Details: json.RawMessage(`{"schueler_id":"` + kennung + `","lusd_id":"4711"}`)},
+			{Aktion: "LESER_EHEMALIG", Zeitpunkt: zeit, Details: json.RawMessage(`{"schueler_id":"` + kennung + `","abgaenger_jahr":2026}`)},
+			{Aktion: "LESER_WIEDER_AKTIV", Zeitpunkt: zeit, Details: json.RawMessage(`{"schueler_id":"` + kennung + `"}`)},
 		},
 	}
 	roh, err := ErzeugeBlatt(a, pdf.SchuleInfo{Name: "Testschule"})
@@ -175,13 +177,14 @@ func TestBlatt_ProtokollzeilenInWorten(t *testing.T) {
 		"Ausleihe", "Mathematik heute 6, Barcode 2424", "Rückgabe", "nicht mehr im Bestand",
 		"Forderung storniert", "Betrag: 24,50 EUR", "Grund: Buch im Regal gefunden",
 		"Von Hand gesperrt", "Sperrgrund: Buch seit Mai überfällig", "LUSD-ID nachgetragen", "LUSD-ID: 4711",
+		"Als ehemalig markiert", "Abgangsjahr: 2026", "Wieder aktiv gesetzt",
 		"Art. 15 Abs. 4 DSGVO",
 	} {
 		if !strings.Contains(blatt, soll) {
 			t.Errorf("auf dem Blatt fehlt %q", soll)
 		}
 	}
-	for _, nicht := range []string{"CHECKOUT", "RETURN", "STORNIERUNG", "LESER_GESPERRT", "LUSD_ID_NACHGETRAGEN", "USER", kennung, "schueler_id", "bearbeiter_id"} {
+	for _, nicht := range []string{"CHECKOUT", "RETURN", "STORNIERUNG", "LESER_GESPERRT", "LESER_EHEMALIG", "LESER_WIEDER_AKTIV", "LUSD_ID_NACHGETRAGEN", "USER", kennung, "schueler_id", "bearbeiter_id"} {
 		if strings.Contains(blatt, nicht) {
 			t.Errorf("auf dem Blatt steht %q", nicht)
 		}

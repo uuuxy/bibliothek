@@ -125,12 +125,16 @@ func antworteAufKontoFehler(w http.ResponseWriter, err error, email string) {
 // Zeile selbst und nicht aus der Anfrage: Wer im selben Speichern den Namen ändert, soll
 // ihn nicht in zwei Schreibweisen bekommen — Leserzeile und Konto sind dieselbe Person.
 func (t *Tueren) trageKontoNach(ctx context.Context, w http.ResponseWriter, tx pgx.Tx, leserID, email string, aktiv bool) (kontoID string, ok bool) {
-	vorname, nachname, err := repository.LadeLeserName(ctx, tx, leserID)
-	if err != nil {
-		if errors.Is(err, repository.ErrLeserNichtGefunden) {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungLeserNichtGefunden, nil)
-			return "", false
-		}
+	vorname, nachname, err := repository.LadeNamenFuerKonto(ctx, tx, leserID)
+	switch {
+	case errors.Is(err, repository.ErrLeserNichtGefunden):
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungLeserNichtGefunden, nil)
+		return "", false
+	case errors.Is(err, repository.ErrKontoEinesEhemaligen):
+		apierrors.AntworteFeldFehler(w, http.StatusConflict, "email",
+			"Diese Person ist als ehemalig markiert. Einen Zugang bekommt sie erst, wenn sie wieder aktiv gesetzt ist.", err)
+		return "", false
+	case err != nil:
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 		return "", false
 	}

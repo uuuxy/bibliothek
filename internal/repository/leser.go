@@ -42,7 +42,8 @@ type Leser struct {
 	// LUSDID ist die Schülernummer aus der LUSD; an ihr erkennt der Abgleich den Schüler
 	// wieder.
 	LUSDID *string `json:"lusd_id,omitempty"`
-	// IstAbgaenger kennzeichnet Schüler, die die Schule verlassen haben.
+	// IstAbgaenger kennzeichnet, wer die Schule verlassen hat: Schüler über die LUSD, Kollegen von
+	// Hand (SetzeEhemalig).
 	IstAbgaenger bool `json:"ist_abgaenger"`
 	// Geburtsdatum ist der Tag als Text (DATE in Postgres); nil ohne Eintrag.
 	Geburtsdatum   *string   `json:"geburtsdatum,omitempty"`

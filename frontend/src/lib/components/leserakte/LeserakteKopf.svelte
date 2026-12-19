@@ -34,8 +34,9 @@
 	// Ein Bild, das nicht lud, gilt nur für seine Adresse: Nach einem neuen Foto lädt die Akte
 	// desselben Lesers neu, ohne den Kopf neu aufzubauen, und das neue Bild soll erscheinen.
 	let fehlgeschlagen = $state('');
-	// Ein Kollege ist kein Schüler mit fehlenden Angaben: Klasse und Abgangsjahr gibt es
-	// bei ihm nicht, und „Klasse " mit nichts dahinter sähe aus wie ein Datenfehler.
+	// Ein Kollege ist kein Schüler mit fehlenden Angaben: Eine Klasse gibt es bei ihm nicht, und
+	// „Klasse " mit nichts dahinter sähe aus wie ein Datenfehler. Ein Abgangsjahr hat er erst, wenn
+	// er als ehemalig markiert ist.
 	const kollege = $derived(istKollegium(leser));
 </script>
 
@@ -100,7 +101,7 @@
 		</p>
 
 		<!-- Die Antwort der Theke trägt das Abgangsjahr nicht (internal/api/theke/theken_leser.go). -->
-		{#if !kollege && leser.abgaenger_jahr !== undefined}
+		{#if (!kollege || leser.ist_abgaenger) && leser.abgaenger_jahr !== undefined}
 			<AbgangsjahrFeld bind:leser darfBearbeiten={rechte.bearbeiten} />
 		{/if}
 
@@ -115,7 +116,7 @@
 		{/if}
 	</div>
 
-	<LeserKontoStatus {leser} {onLock} {onEdit} {offen} />
+	<LeserKontoStatus bind:leser {onLock} {onEdit} {offen} />
 
 	<!-- Linke Aktionen (z. B. "Sitzung beenden" im Kiosk). Ausweis-Druck & DSGVO-
 	     Auskunft leben bewusst rechts unter „Dokumente & Aktionen" — die Identitäts-

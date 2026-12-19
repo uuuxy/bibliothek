@@ -8,7 +8,7 @@ import { hatRecht } from '../../menue.js';
 
 /**
  * @param {any} user  authStore.currentUser
- * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, sperren: boolean, hinweisUebergehen: boolean, schadenMelden: boolean, forderungen: boolean, bescheidErstellen: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
+ * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, sperren: boolean, hinweisUebergehen: boolean, schadenMelden: boolean, forderungen: boolean, bescheidErstellen: boolean, ehemaligMitZugang: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
  */
 export function schuelerRechte(user) {
 	return {
@@ -16,8 +16,11 @@ export function schuelerRechte(user) {
 		einsehen: hatRecht(user, 'view_students'),
 		// POST /api/schueler
 		anlegen: hatRecht(user, 'create_students'),
-		// Stammdaten und Abgangsjahr (PATCH /api/schueler/{id})
+		// Stammdaten, Abgangsjahr und einen Kollegen als ehemalig markieren (PATCH /api/schueler/{id})
 		bearbeiten: hatRecht(user, 'edit_students'),
+		// Hängt am Kollegen ein Zugang (`hat_zugang`), verlangt das Markieren zusätzlich manage_users:
+		// Es schließt das Konto, und „Wieder aktiv setzen“ öffnet es (internal/api/leser/leser_ehemalig.go).
+		ehemaligMitZugang: hatRecht(user, 'manage_users'),
 		// Sperren und Aufheben (PATCH /api/admin/students/{id}/lock)
 		sperren: hatRecht(user, 'lock_students'),
 		// Einen Hinweis an der Theke einmalig übergehen (override_block beim Scan)

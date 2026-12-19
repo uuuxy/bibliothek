@@ -590,6 +590,18 @@ was dort fehlt:
 - **Was die Anonymisierung leert** (Stammdaten, Foto, Ausweisnummer → `ANON-…`, die Spuren in den
   Neben-Tabellen) und die übrigen Lösch-Läufe stehen in [SECURITY.md](SECURITY.md), „Automatisierte
   Löschroutinen“; eine `A-`-Nummer bleibt als bloße Zahl ohne Person gesperrt (§12).
+- **Kollegen** (entschieden): Durch die LUSD kommen nur Schüler; wer das Kollegium
+  verlässt, wird in der Akte von Hand als ehemalig markiert („Als ehemalig markieren“, Recht „Leser
+  bearbeiten“) und ebenso zurückgesetzt („Wieder aktiv setzen“). Er steht danach mit dem Jahr unter
+  „Ehemalige“. Seine Bücher bleiben eingetragen, gesperrt und gemahnt wird er weiter nicht, und
+  anonymisiert wird er nicht von selbst: Er bleibt, bis ihn jemand löscht.
+- **Der Zugang folgt dem Abgang:** Wer als ehemalig markiert ist, hat keinen offenen Zugang. Das
+  Markieren setzt das Konto auf inaktiv und beendet seine Sitzungen; „Wieder aktiv setzen“ öffnet es,
+  wenn das Markieren es geschlossen hatte (`benutzer.mit_abgang_deaktiviert`), ein schon vorher
+  inaktives bleibt zu. Solange die Person ehemalig ist, öffnet auch Benutzer & Rechte das Konto nicht,
+  und ein neues entsteht über die Schul-E-Mail nicht. Hat jemand einen Zugang, gilt für beides die
+  Regel des Löschens: nur mit „Benutzer & Rechte verwalten“, ein Admin-Konto nur durch einen Admin,
+  der eigene Eintrag nie.
 - **Papierkorb:** Löschen in der Akte (Recht „Leser löschen“; bei einem Kollegen mit Zugang zu „Mein
   Portal“ zusätzlich „Benutzer & Rechte verwalten“, für ein Admin-Konto ein Admin) legt den Leser in
   den Papierkorb; Ausleihhistorie und Name bleiben für ein Zurückholen. Nach 180 Tagen löscht ihn der
@@ -629,10 +641,11 @@ Klassenleitung schicken (`POST /api/abgaenger/mail`); die Empfängeradresse komm
 Klassenleitungen (§17, Einstellungen → Klassenleitungen), Klassen ohne Zuordnung werden im Versand-Dialog als „keine E-Mail"
 markiert, statt still übersprungen zu werden.
 
-Wer weg ist (`ist_abgaenger = true`, weg laut LUSD oder durch die Versetzung), steht in der Leserdatei unter
-„Ehemalige" (`GET /api/schueler?status=ehemalige`, `LeserAbfragen.LadeEhemaligenListe` — dieselbe
-Liste und Serversuche wie „Aktive Schüler" mit umgekehrtem Vorzeichen), mit der Zahl seiner offenen und überfälligen Bücher,
-auch ohne Bücher, bis er anonymisiert wird. Eine anonymisierte Zeile steht in keiner Liste und findet auch die Suche der
+Wer weg ist (`ist_abgaenger = true`: laut LUSD, durch die Versetzung oder als Kollege von Hand
+markiert), steht in der Leserdatei unter „Ehemalige" (`GET /api/schueler?status=ehemalige`,
+`LeserAbfragen.LadeEhemaligenListe` — dieselbe Liste und Serversuche wie „Aktive Leser" mit umgekehrtem
+Vorzeichen), mit seiner Art und der Zahl seiner offenen und überfälligen Bücher, auch ohne Bücher: ein
+Schüler, bis er anonymisiert wird, ein Kollege, bis ihn jemand löscht. Eine anonymisierte Zeile steht in keiner Liste und findet auch die Suche der
 Theke nicht (`FindeUnscharf`); sie wartet nur auf die endgültige Löschung. Im
 Mahnwesen steht er, sobald die Frist eines Buchs abgelaufen ist (`MahnwesenAbfragen.LadeUeberfaelligeNachKlasse`),
 in der Gruppe der Ehemaligen (§3); das Mahnwesen kennt nur die Frist.
@@ -730,7 +743,7 @@ zusammengehalten werden, steht in [ARCHITEKTUR.md](ARCHITEKTUR.md) 8.9.
 
 Um Nachvollziehbarkeit bei sensiblen Schuldaten zu garantieren, gibt es ein Audit-Log:
 
-- Jede administrative Aktion (Benutzer gelöscht, Schadensfall storniert, Leser gesperrt oder entsperrt) wird in der Tabelle `audit_logs` mit `Akteur`, `Zeitstempel`, `IP` und Vorher-/Nachher-Details protokolliert. Sperren und Entsperren heißen dort `LESER_GESPERRT` und `LESER_ENTSPERRT`.
+- Jede administrative Aktion (Benutzer gelöscht, Schadensfall storniert, Leser gesperrt oder entsperrt) wird in der Tabelle `audit_logs` mit `Akteur`, `Zeitstempel`, `IP` und Vorher-/Nachher-Details protokolliert. Sperren und Entsperren heißen dort `LESER_GESPERRT` und `LESER_ENTSPERRT`, das Markieren eines Kollegen als ehemalig und das Zurücksetzen `LESER_EHEMALIG` und `LESER_WIEDER_AKTIV` (§8.2).
 - Das Audit-Log ist **append-only als Konvention**: Kein Bedien- oder Codepfad ändert oder löscht Einträge außer der DSGVO-Tilgung (siehe unten). Einen Trigger, der jede Änderung sperrt, gibt es nicht, weil die Löschpflicht (Art. 17) das Protokoll ändern muss, um den Personenbezug zu entfernen.
 - Die Daten dienen der Fehlerbehebung und DSGVO-Rechenschaftspflicht.
 - **Theken-Auskunft** (`internal/api/system/theken_auskunft.go`): der EINE
@@ -920,7 +933,7 @@ Schüler und Kollegium stehen in einer Tabelle `leser` mit der Spalte `art`:
 
 Die Art entscheidet **keine Rechte**; ausleihen darf jeder aktive Leser. Ändern lässt sie
 sich nur innerhalb des Kollegiums: Ein Schüler kommt aus der LUSD und bleibt Schüler, in
-beide Richtungen (`chk_leser_nur_schueler_werden_abgaenger`).
+beide Richtungen (`chk_leser_lusd_anonymisierung_nur_schueler`).
 
 **Die Sonderkonten** (entschieden am 30.09.2026): Praktikum, Sekretariat, U-plus
 und Fachbereich sind die Lesergruppen, die die bisherige Bibliothekssoftware neben Klassen und Lehrern führt. Sie stehen
@@ -1757,7 +1770,7 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | **Eigene Uhr für die Schnellrückgabe** | 06.10.2026 | Sie endet mit dem Leeren der Theke (Einstellungen → Datenschutz & Sitzung); eine zweite Frist gibt es nicht |
 | **Farben je Fach** | 06.10.2026 | Die Oberfläche trägt nur die Farbrollen; ein Titel ohne Cover zeigt einen neutralen Platzhalter (`ui/BuchCover`) |
 | **Auswahlfelder für „von" und „bis" am Jahrgang des Titels** | 08.10.2026, am Bild der Maske | Tippen ist schneller: „7 bis 10" sind im Zahlenfeld vier Tasten, im Auswahlfeld acht, und dessen Liste zeigt sechs von zehn Einträgen. Die zwei Zahlenfelder bleiben, „bis" geht mit „von" mit |
-| **Enddatum am Leser, Liste der Gegangenen aus dem Kollegium** | 30.09.2026 (`2074db30`) | Wer geht und noch Bücher hat, klärt bei Bedarf das Sekretariat |
+| **Enddatum am Leser** | 30.09.2026 (`2074db30`) | Wer das Kollegium verlässt, wird dann als ehemalig markiert (§8.2); ein Datum im Voraus pflegt niemand |
 | **Meldung, wenn zwei Plätze dasselbe Feld eines Titels ändern** | 06.10.2026 (`ddeba157`) | Die Maske schickt nur geänderte Felder; damit verliert niemand, was er nicht angefasst hat. Ändern beide dasselbe Feld, gilt der spätere Eintrag (`frontend/e2e/buchmaske-zwei-plaetze.spec.js`) |
 | **Seite zum Umbenennen, Zusammenlegen und Löschen von Klassen** | 30.09.2026 (`160b4cf2`) | Die Klasse wird an den Eingabestellen ausgewählt statt getippt; falsche Klassen entstehen so nicht, und die Klassen selbst kommen aus der LUSD |
 | **Sammelseite „Schuljahreswechsel"** mit LMF-Plan, Abgängern und LUSD/Versetzung als Reitern | 05.09.2026 | Sie stand einen Abend und verwirrte. Der LMF-Plan steht unter System → Schuljahreswechsel, die Abgänger unter Verwaltung, LUSD und Versetzung in den Einstellungen (`frontend/src/lib/menue.js`) |

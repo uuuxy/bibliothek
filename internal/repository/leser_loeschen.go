@@ -177,7 +177,7 @@ const verlustNotizEhemaliger = "Nicht zurückgegeben, als Verlust gebucht, als d
 // anderen Leser bucht sie nichts. Nach Kennung geordnet, damit zwei Läufe die Ausleihen in
 // derselben Folge sperren.
 func bucheVerlusteDesEhemaligen(ctx context.Context, tx pgx.Tx, z zeileZumLoeschen, leserID, bearbeiterID string) (int, error) {
-	if !z.ehemalig || !leserart.IstSchueler(z.art) {
+	if !z.ehemalig {
 		return 0, nil
 	}
 	zeilen, err := tx.Query(ctx,

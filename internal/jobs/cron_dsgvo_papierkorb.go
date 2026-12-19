@@ -13,7 +13,7 @@ import (
 //
 // Nach der Frist ist nichts mehr wiederherzustellen. Einen Schüler hat die Anonymisierung derselben
 // Nacht schon geleert (PraedikatAnonymisierung); einen Kollegen darf sie nicht anonymisieren
-// (chk_leser_nur_schueler_werden_abgaenger), sein Zugangskonto ging schon beim Löschen
+// (chk_leser_lusd_anonymisierung_nur_schueler), sein Zugangskonto ging schon beim Löschen
 // (LegeLeserInPapierkorb). Beide fallen hier ganz.
 
 // fuehrePapierkorbLoeschungAus löscht Leser endgültig, die seit 180 Tagen im Papierkorb

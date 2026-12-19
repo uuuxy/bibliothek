@@ -52,7 +52,7 @@ var phantomBestand = map[string]int{
 	"internal/repository/leser_aenderung.go:schreibeNamenAnsKonto": 1,
 	// Deaktivieren oder ein neuer Zugang beendet die Sitzungen des Kontos; null Zeilen heißt, es
 	// war nirgends angemeldet. Ob es das Konto gibt, prüft das UPDATE davor (ErrKontoNichtGefunden).
-	"internal/repository/konto.go:Aendere": 1,
+	"internal/repository/konto_aendern.go:aendereKonto": 1,
 	// Mit dem Konto fallen die Klassenleitungen seiner Adresse; null Zeilen heißt, die Adresse
 	// leitete keine Klasse. Ob es das Konto gab, prüft das DELETE davor.
 	"internal/repository/konto_loeschspur.go:entferneKonto": 1,

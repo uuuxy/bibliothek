@@ -85,10 +85,11 @@ func PraedikatAnonymisierung(abgaengerKarenzTage, kulanz int) Loeschbedingung {
 //
 // Der Grund liegt im Zweig des Papierkorbs: Er hängt allein an deleted_at und fragt nicht nach
 // der Art. Eine gelöschte Kollegenzeile würde damit löschreif, und weil
-// chk_leser_nur_schueler_werden_abgaenger das Setzen von anonymized_at bei einem Kollegen
+// chk_leser_lusd_anonymisierung_nur_schueler das Setzen von anonymized_at bei einem Kollegen
 // verbietet, bräche das UPDATE ab und nähme den ganzen Nachtlauf mit. Eine einzige Zeile legte
 // die Anonymisierung aller echten Abgänger still, Nacht für Nacht, mit einer Zeile im Protokoll
-// (nachgestellt in internal/repository/leser_lusd_schutz_pg_test.go).
+// (nachgestellt in internal/repository/leser_lusd_schutz_pg_test.go). Ein als ehemalig markierter
+// Kollege (SetzeEhemalig) hat keine Karenz; er bleibt, bis ihn jemand löscht.
 //
 // Hier und nicht in den Jobs, weil diese Bedingungen die eine Quelle sind: Der Wächter der
 // Selbstprüfung stellt dieselbe Frage als count(*). Stünde die Einschränkung nur im Job, zählte

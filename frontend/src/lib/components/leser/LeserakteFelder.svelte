@@ -4,7 +4,7 @@
      wirklich nicht gehen darf:
 
        - LUSD-ID: Die Datenbank verbietet sie einem Kollegen
-         (chk_leser_nur_schueler_werden_abgaenger). Durch die LUSD kommen nur Schüler.
+         (chk_leser_lusd_anonymisierung_nur_schueler). Durch die LUSD kommen nur Schüler.
        - Klasse und Abgangsjahr: Einer Lehrkraft oder LiV ist keine Klasse zugeordnet. Das
          Abgangsjahr hängt an der Klasse, der Server leitet es aus ihr ab
          (repository.AbgaengerJahr), also gehören beide zusammen.
@@ -55,6 +55,8 @@
 	);
 
 	const kollege = $derived(istKollegium({ art: eingaben.art }));
+	// Ein Kollege hat ein Abgangsjahr nur als Ehemaliger, geändert im Kopf der Akte (AbgangsjahrFeld).
+	const jahrHint = $derived(eingaben.abgaenger_jahr ? 'In der Akte änderbar' : 'Gehört zur Klasse');
 
 	// Die Grenze verläuft in BEIDE Richtungen: Wer Schüler ist, kann nur Schüler bleiben;
 	// wer keiner ist, wird keiner. Gesperrt ist deshalb immer die jeweils andere Seite; beim
@@ -160,7 +162,7 @@
 				aria-required={neu ? undefined : pflicht}
 				bind:value={eingaben.abgaenger_jahr}
 				disabled={kollege || neu}
-				hint={kollege ? 'Gehört zur Klasse' : neu ? 'Ergibt sich aus der Klasse' : undefined}
+				hint={kollege ? jahrHint : neu ? 'Ergibt sich aus der Klasse' : undefined}
 			/>
 			<!-- Die LUSD-ID ist beim Schüler kontrolliert nachtragbar: nur setzbar, solange sie
 		     leer ist (Waise adoptieren). Ist sie gesetzt, bleibt sie schreibgeschützt — der
@@ -189,10 +191,8 @@
 				hint={fehler.barcode_id || (neu ? 'Wird automatisch vergeben, wenn leer' : undefined)}
 			/>
 
-			<!-- Kein Status-Dropdown: „status" ist ein abgeleiteter Lesewert
-		     (aktiv/gesperrt/abgaenger aus ist_gesperrt/ist_abgaenger) ohne eigene
-		     DB-Spalte. Sperren läuft übers Lock-Modal, Abgänger über das Abgangsjahr —
-		     ein editierbares Feld hier wurde vom Backend still verworfen. -->
+			<!-- Kein Feld für den Status: Gesperrt und ehemalig schaltet der Konto-Status im Kopf der
+		     Akte um (LeserKontoStatus). -->
 		</div>
 	</section>
 </div>

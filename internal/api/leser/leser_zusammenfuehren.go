@@ -90,6 +90,9 @@ func (t *Tueren) LeserZusammenfuehren() http.HandlerFunc {
 			"schaeden":           erg.Schaeden,
 			"vormerkungen":       erg.Vormerkungen,
 		})
+		if erg.Konto != nil {
+			t.ProtokolliereKontoAenderung(r.Context(), erg.Konto.ID, erg.Konto.Stand)
+		}
 		tuer.AntworteJSON(w, http.StatusOK, erg)
 		return nil
 	})

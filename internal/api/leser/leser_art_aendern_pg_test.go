@@ -25,7 +25,7 @@ import (
 // Die Grenze verläuft nicht zwischen Lehrkraft und LiV, sondern am Schüler:
 //
 //   - Schüler -> Kollege nimmt der Zeile ihre LUSD-Bindung. Mit lusd_id bricht
-//     chk_leser_nur_schueler_werden_abgaenger; ohne sie liefe der Schüler beim nächsten
+//     chk_leser_lusd_anonymisierung_nur_schueler; ohne sie liefe der Schüler beim nächsten
 //     Import als unbekannter Name durch die Abgänger-Behandlung samt Anonymisierung.
 //   - Kollege -> Schüler bricht chk_leser_schueler_pflichtfelder: Klasse, Abgängerjahr
 //     und Ausweisnummer sind für einen Schüler Pflicht, und ein Kollege hat sie nicht.

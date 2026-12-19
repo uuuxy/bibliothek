@@ -68,16 +68,19 @@ func (t *Tueren) aendereLeser(w http.ResponseWriter, r *http.Request, protokollA
 	if !ok {
 		return
 	}
-	kontoID, ok := t.schreibeAenderungUndKonto(ctx, w, r, id, aenderung)
+	geschrieben, ok := t.schreibeAenderungUndKonto(ctx, w, r, id, aenderung)
 	if !ok {
 		return
 	}
-	t.protokolliereNachtraege(r, protokollAbfragen, claims, id, aenderung, kontoID)
+	t.protokolliereNachtraege(r, protokollAbfragen, claims, id, aenderung, geschrieben)
 
 	w.Header().Set(tuer.HeaderContentType, tuer.ContentTypeJSON)
 	antwort := map[string]any{"status": "success"}
 	if req.AbgaengerJahr != nil {
 		antwort["abgaenger_jahr"] = *req.AbgaengerJahr
+	}
+	if req.IstAbgaenger != nil {
+		nenneEhemalig(antwort, *req.IstAbgaenger, geschrieben.ehemalig)
 	}
 	httpresp.SchreibeJSON(w, antwort)
 }
@@ -90,6 +93,16 @@ type leserAenderung struct {
 	lusdNachgetragen string
 	// kontoAdresse ist die Schul-E-Mail, für die nach dem Schreiben ein Konto entsteht.
 	kontoAdresse string
+	// ehemalig markiert einen Kollegen als ehemalig oder setzt ihn wieder aktiv; nil heißt, die
+	// Anfrage nennt es nicht.
+	ehemalig *bool
+}
+
+// geschriebeneAenderung ist, was beim Schreiben entstanden ist und ins Protokoll gehört.
+type geschriebeneAenderung struct {
+	// kontoID ist das Konto zur nachgetragenen Schul-E-Mail; leer heißt keins.
+	kontoID  string
+	ehemalig repository.EhemaligErgebnis
 }
 
 // pruefeLeserAenderung baut die Zuweisungen aus der Anfrage und prüft jedes Feld, das
@@ -126,56 +139,70 @@ func (t *Tueren) pruefeLeserAenderung(ctx context.Context, w http.ResponseWriter
 	if !t.pruefeAusweisLeerung(ctx, w, id, req.BarcodeID) {
 		return keine, false
 	}
+	if !t.pruefeEhemalig(ctx, w, id, req.IstAbgaenger) {
+		return keine, false
+	}
 	// Ohne Zuweisung läuft kein UPDATE, etwa wenn nur die unveränderte LUSD-ID mitkam. Eine
 	// nachzutragende Adresse ist Arbeit, auch wenn an der Leserzeile nichts steht; sonst
-	// wäre „nur die Schul-E-Mail nachtragen" ein 400.
-	if b.IstLeer() && kontoAdresse == "" {
+	// wäre „nur die Schul-E-Mail nachtragen" ein 400. Ebenso das Markieren als ehemalig.
+	if b.IstLeer() && kontoAdresse == "" && req.IstAbgaenger == nil {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Keine Felder zum Ändern angegeben", nil)
 		return keine, false
 	}
-	return leserAenderung{update: b, lusdNachgetragen: lusdNachgetragen, kontoAdresse: kontoAdresse}, true
+	return leserAenderung{
+		update: b, lusdNachgetragen: lusdNachgetragen, kontoAdresse: kontoAdresse, ehemalig: req.IstAbgaenger,
+	}, true
 }
 
 // schreibeAenderungUndKonto schreibt die Änderung an die Leserzeile und legt, wenn die Anfrage
 // eine Schul-E-Mail nachträgt, das Konto dazu an, beides in einer Transaktion: Scheitert das
 // Konto an einer vergebenen Adresse, bleibt auch die Leserzeile, wie sie war, und die Meldung
-// „nicht gespeichert“ stimmt. false heißt: Die Ablehnung ist schon beantwortet.
-func (t *Tueren) schreibeAenderungUndKonto(ctx context.Context, w http.ResponseWriter, r *http.Request, id string, a leserAenderung) (kontoID string, ok bool) {
+// „nicht gespeichert“ stimmt. Ebenso das Markieren als ehemalig, dem das Konto folgt. false
+// heißt: Die Ablehnung ist schon beantwortet.
+func (t *Tueren) schreibeAenderungUndKonto(ctx context.Context, w http.ResponseWriter, r *http.Request, id string, a leserAenderung) (g geschriebeneAenderung, ok bool) {
 	tx, err := t.DB.Pool.Begin(ctx)
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
-		return "", false
+		return g, false
 	}
 	defer db.Verwerfe(ctx, tx)
 
 	if !t.schreibeLeserAenderung(ctx, w, tx, id, a.update) {
-		return "", false
+		return g, false
 	}
 	if a.kontoAdresse != "" {
 		// Das Konto entsteht immer, aktiv nur bei manage_users — dieselbe Paarung wie beim
 		// Anlegen (leser_anlegen.go). Wer hier nur edit_students hat, bekäme sonst still
 		// das Recht, Zugänge freizuschalten.
-		if kontoID, ok = t.trageKontoNach(ctx, w, tx, id, a.kontoAdresse, t.HatRecht(r, "manage_users")); !ok {
-			return "", false
+		if g.kontoID, ok = t.trageKontoNach(ctx, w, tx, id, a.kontoAdresse, t.HatRecht(r, "manage_users")); !ok {
+			return g, false
+		}
+	}
+	if a.ehemalig != nil {
+		if g.ehemalig, ok = t.setzeEhemalig(ctx, w, r, tx, id, *a.ehemalig); !ok {
+			return g, false
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
-		return "", false
+		return g, false
 	}
-	return kontoID, true
+	return g, true
 }
 
 // protokolliereNachtraege schreibt nach dem Speichern die Protokolleinträge der Nachträge: das
-// nachgetragene Konto und die nachgetragene LUSD-ID.
-func (t *Tueren) protokolliereNachtraege(r *http.Request, protokollAbfragen *repository.ProtokollAbfragen, claims *auth.Claims, id string, a leserAenderung, kontoID string) {
+// nachgetragene Konto, die nachgetragene LUSD-ID und das Markieren als ehemalig.
+func (t *Tueren) protokolliereNachtraege(r *http.Request, protokollAbfragen *repository.ProtokollAbfragen, claims *auth.Claims, id string, a leserAenderung, g geschriebeneAenderung) {
 	ctx := r.Context()
-	if kontoID != "" {
+	if g.ehemalig.Geaendert {
+		t.protokolliereEhemalig(ctx, id, *a.ehemalig, g.ehemalig)
+	}
+	if g.kontoID != "" {
 		// ziel_id ist die Kennung des Kontos: Daran findet die Auskunft den Eintrag beim Konto,
 		// auch nachdem es gelöscht ist. Mit dem Leser fällt sie wieder (Tilgung).
 		if protokollFehler := protokollAbfragen.ProtokolliereAdminAktion(ctx, claims.KontoID, "KOLLEGIUMSKONTO_NACHGETRAGEN", map[string]any{
 			"schueler_id": id,
-			"ziel_id":     kontoID,
+			"ziel_id":     g.kontoID,
 		}); protokollFehler != nil {
 			slog.Error("Audit für Kontonachtrag fehlgeschlagen", "fehler", protokollFehler)
 		}
@@ -245,45 +272,6 @@ func (t *Tueren) pruefeUndSetzeLUSDID(ctx context.Context, w http.ResponseWriter
 	return neu, true
 }
 
-// meldungNurSchuelerHatAnschrift weist Anschrift und Eltern-E-Mail an einem Kollegen ab.
-const meldungNurSchuelerHatAnschrift = "Nur ein Schüler hat eine Anschrift und eine Eltern-E-Mail. Für das Kollegium führt das Programm keine."
-
-// pruefeSchuelerfelder weist Klasse, Abgangsjahr, LUSD-ID, Anschrift und Eltern-E-Mail an einem
-// Leser ab, der kein Schüler ist; die Anlage tut es für die Klasse ebenso. Mit einer Klasse stünde
-// ein Kollege in Klassenlisten; eine LUSD-ID verletzte chk_leser_nur_schueler_werden_abgaenger und
-// eine Anschrift chk_leser_anschrift_nur_schueler, beide kämen als 500 zurück. Die Akte schickt die
-// Felder bei einem Kollegen nicht mit (schulfelder in useLeserakteFormular.svelte.js). Gelesen
-// wird die Art aus der Datenbank: Über die Grenze zum Schüler wechselt sie nicht (pruefeUndSetzeArt).
-func (t *Tueren) pruefeSchuelerfelder(ctx context.Context, w http.ResponseWriter, id string, req *leserAendernAnfrage) bool {
-	anschrift := req.Strasse != nil || req.Hausnummer != nil || req.Plz != nil || req.Ort != nil ||
-		req.ElternEmail != nil
-	if req.Klasse == nil && req.AbgaengerJahr == nil && req.LUSDID == nil && !anschrift {
-		return true
-	}
-	art, err := repository.LadeLeserArt(ctx, t.DB.Pool, id)
-	if err != nil {
-		if errors.Is(err, repository.ErrLeserNichtGefunden) {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungLeserNichtGefunden, nil)
-			return false
-		}
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("art des lesers laden: %w", err))
-		return false
-	}
-	if !leserart.IstKollegium(art) {
-		return true
-	}
-	meldung := meldungNurSchuelerHatKlasse
-	switch {
-	case req.Klasse != nil:
-	case req.AbgaengerJahr != nil || req.LUSDID != nil:
-		meldung = "Nur ein Schüler hat ein Abgangsjahr und eine LUSD-ID."
-	default:
-		meldung = meldungNurSchuelerHatAnschrift
-	}
-	apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, meldung, nil)
-	return false
-}
-
 // pruefeGeburtsdatumLeeren lässt ein leeres Geburtsdatum nur beim Kollegium zu, mit derselben
 // Regel wie das Anlegen (leser_anlegen.go): Beim Schüler ist es der Schlüssel des LUSD-Abgleichs,
 // beim Kollegen eine Angabe ohne Zweck, die sich wieder löschen lassen muss.
@@ -314,7 +302,7 @@ func (t *Tueren) pruefeGeburtsdatumLeeren(ctx context.Context, w http.ResponseWr
 // Vorsicht, sondern weil jede von ihnen einen echten Schaden anrichtet:
 //
 //	Schüler -> Kollege: Die Zeile verliert damit ihre LUSD-Bindung. Trägt sie eine
-//	  lusd_id, bricht chk_leser_nur_schueler_werden_abgaenger; trägt sie keine, wäre der
+//	  lusd_id, bricht chk_leser_lusd_anonymisierung_nur_schueler; trägt sie keine, wäre der
 //	  Schüler beim nächsten Import ein unbekannter Name und liefe als Abgänger samt
 //	  Anonymisierung durch. Festgelegt ist: „ein Schüler kann nie ein Lehrer werden!"
 //	Kollege -> Schüler: chk_leser_schueler_pflichtfelder verlangt Klasse, Abgängerjahr
@@ -378,11 +366,14 @@ type leserAendernAnfrage struct {
 	BarcodeID     *string `json:"barcode_id"`
 	AbgaengerJahr *int    `json:"abgaenger_jahr"`
 	Geburtsdatum  *string `json:"geburtsdatum"`
+	// IstAbgaenger markiert einen Kollegen als ehemalig oder setzt ihn wieder aktiv; es hat einen
+	// eigenen Pfad (setzeEhemalig), denn das Konto geht mit.
+	IstAbgaenger *bool `json:"ist_abgaenger"`
 	// Art des Lesers (internal/pkg/leserart, Migration 123 und 153). Sie steht hier, weil die Akte sie
 	// zeigen und ein Kollege innerhalb des Kollegiums wechseln können muss. Sie hat einen
 	// eigenen geprüften Pfad (pruefeUndSetzeArt) und gehört nicht in den allgemeinen
 	// Feld-Beutel: Ein Wechsel der Art verschiebt die Zeile zwischen zwei Pflichtfeld-Welten
-	// (chk_leser_schueler_pflichtfelder, chk_leser_nur_schueler_werden_abgaenger) und liefe
+	// (chk_leser_schueler_pflichtfelder, chk_leser_lusd_anonymisierung_nur_schueler) und liefe
 	// roh in einen CHECK, also in eine 500, die der Sanitizer zu "interner Datenbankfehler"
 	// macht.
 	Art *string `json:"art"`

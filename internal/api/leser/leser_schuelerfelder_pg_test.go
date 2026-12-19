@@ -12,11 +12,11 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// Klasse, Abgangsjahr und LUSD-ID gehören nur zu einem Schüler. Über die Akte an einem Kollegen
-// gesetzt, stand eine Klasse still in der Zeile, und eine LUSD-ID lief in
-// chk_leser_nur_schueler_werden_abgaenger und kam als 500 zurück. Die Anlage weist die Klasse
-// schon mit demselben Satz ab. Anschrift und Eltern-E-Mail führt das Programm für das Kollegium
-// nicht (chk_leser_anschrift_nur_schueler).
+// Klasse und LUSD-ID gehören nur zu einem Schüler, ein Abgangsjahr zum Schüler und zu einem
+// ehemaligen Kollegen. Über die Akte an einem Kollegen gesetzt, stand eine Klasse still in der
+// Zeile, und eine LUSD-ID lief in chk_leser_lusd_anonymisierung_nur_schueler und kam als 500
+// zurück. Die Anlage weist die Klasse schon mit demselben Satz ab. Anschrift und Eltern-E-Mail
+// führt das Programm für das Kollegium nicht (chk_leser_anschrift_nur_schueler).
 func TestLeserAendern_SchuelerfelderNurBeimSchueler(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -27,8 +27,10 @@ func TestLeserAendern_SchuelerfelderNurBeimSchueler(t *testing.T) {
 
 	for _, fall := range []struct{ name, rumpf, meldung string }{
 		{"Klasse", `{"klasse":"05F1"}`, meldungNurSchuelerHatKlasse},
-		{"LUSD-ID", `{"lusd_id":"12345"}`, "Nur ein Schüler hat ein Abgangsjahr und eine LUSD-ID."},
-		{"Abgangsjahr", `{"abgaenger_jahr":2030}`, "Nur ein Schüler hat ein Abgangsjahr und eine LUSD-ID."},
+		{"LUSD-ID", `{"lusd_id":"12345"}`, "Nur ein Schüler hat eine LUSD-ID."},
+		// Ein Abgangsjahr bekommt ein Kollege mit dem Markieren als ehemalig (internal/api/leser_ehemalig_pg_test.go).
+		{"Abgangsjahr", `{"abgaenger_jahr":2030}`, "Ein Abgangsjahr hat ein Kollege erst, wenn er als ehemalig markiert ist"},
+		{"LUSD-ID mit Abgangsjahr", `{"lusd_id":"12345","abgaenger_jahr":2030}`, "Nur ein Schüler hat eine LUSD-ID."},
 		{"Klasse mit Namen", `{"klasse":"05F1","nachname":"Neu"}`, meldungNurSchuelerHatKlasse},
 		// Anschrift und Eltern-E-Mail führt das Programm für das Kollegium nicht, auch nicht leer.
 		{"Anschrift", `{"strasse":"Schulweg","hausnummer":"1","plz":"12346","ort":"Beispielstadt"}`, meldungNurSchuelerHatAnschrift},

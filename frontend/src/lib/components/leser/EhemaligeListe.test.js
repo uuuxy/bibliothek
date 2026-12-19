@@ -58,6 +58,27 @@ describe('EhemaligeListe', () => {
 		expect(getByText(/1 Ausleihe\b/)).toBeTruthy();
 	});
 
+	// Kollegen stehen mit in der Liste. Die Spalte „Art“ hält sie auseinander, und der Satz darüber
+	// sagt, wer von selbst verschwindet und wer nicht.
+	it('nennt die Art jedes Ehemaligen und was danach mit ihm geschieht', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			antwort([
+				{ ...ehemalige[0], art: 'schueler' },
+				{ ...ehemalige[0], id: 'e2', vorname: 'Kora', nachname: 'Kern', art: 'lehrkraft' }
+			])
+		);
+		const { findAllByRole, getAllByRole, getByText } = render(EhemaligeListe, {
+			onSelect: () => {}
+		});
+		const [, wera, kora] = await findAllByRole('row');
+		const spalte = getAllByRole('columnheader').findIndex((kopf) => kopf.textContent === 'Art');
+		expect([wera, kora].map((zeile) => zeile.children[spalte]?.textContent)).toEqual([
+			'Schüler',
+			'Lehrkraft'
+		]);
+		expect(getByText(/Kollegen bleiben, bis jemand sie löscht/)).toBeTruthy();
+	});
+
 	// Die Sperre von Hand hält an der Theke wie die des Programms (sperrStatus.ausleiheGesperrt).
 	it('vermerkt auch die Sperre von Hand', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(

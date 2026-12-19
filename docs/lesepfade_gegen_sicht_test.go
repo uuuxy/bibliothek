@@ -56,11 +56,11 @@ var lesepfadeGeprueft = map[string]struct {
 	"internal/repository/leser_anlegen.go": {1, "Dublette über Name UND Geburtsdatum gibt es nur bei Schülern; für alle Leser prüft direkt danach IstLeserNamensdubletteVorhanden gegen die Tabelle"},
 	"internal/repository/schadensbrief.go": {1, "Anschrift der Ersatzforderung — ein Kollege bekommt keine Forderung (Tür: schaden_melden.go)"},
 	// Die übrigen Stellen.
-	"internal/repository/leser_pruefungen.go":        {1, "Vorprüfung der LUSD-ID: chk_leser_nur_schueler_werden_abgaenger erzwingt lusd_id IS NULL für jeden Nicht-Schüler — Sicht und Tabelle liefern hier dasselbe"},
+	"internal/repository/leser_pruefungen.go":        {1, "Vorprüfung der LUSD-ID: chk_leser_lusd_anonymisierung_nur_schueler erzwingt lusd_id IS NULL für jeden Nicht-Schüler — Sicht und Tabelle liefern hier dasselbe"},
 	"internal/altsoftware/leere_datenbank.go":        {1, "Prüfung vor der Übernahme: Schüler halten sie an, weil sie doppelt entstünden; die Leserzeilen der Konten nicht, mit einem Konto beginnt jede Anlage"},
 	"internal/altsoftware/schreiber.go":              {1, "Zielbestand-Probe zählt die altsoftware:-Herkunft, die nur schreibeSchueler setzt; Kollegen aus der bisherigen Bibliothekssoftware werden Konten (benutzer)"},
 	"internal/repository/klassensaetze.go":           {2, "Klassengruppen der Inventur — Klassen haben nur Schüler"},
-	"internal/repository/betriebszustand.go":         {3, "Demo-Zähler (scripts/seed_demo.sql legt nur Schüler an, Präfix DEMO-S-), Klassenliste und Wächter Ehemalige (ist_abgaenger gibt es nur bei Schülern)"},
+	"internal/repository/betriebszustand.go":         {3, "Demo-Zähler (scripts/seed_demo.sql legt nur Schüler an, Präfix DEMO-S-), Klassenliste und Wächter Ehemalige (Karenz und Anonymisierung gibt es nur bei Schülern; ein markierter Kollege bleibt, bis ihn jemand löscht)"},
 	"internal/repository/lmf_plan.go":                {1, "Klassen im LMF-Plan — Klassen haben nur Schüler"},
 	"internal/repository/lmf_termine.go":             {2, "Fristübernahme je KLASSE und für Schulbücher aus dem Büchertausch; ein Kollege leiht auf Dauer und läuft nie durch die Schulbuchfrist (ausleih_vorgang.go, istSchueler; wie internal/repository/ausleihe_frist.go)"},
 	"internal/repository/lusd_bestand.go":            {1, "LUSD-Abgleich kennt nur Schüler; die Abfrage sagt es zusätzlich mit art = 'schueler'"},

@@ -29,6 +29,7 @@ func dsgvoKontoAbschnitt(p *gofpdf.Fpdf, tr func(string) string, k *repository.D
 	dsgvoZeile(p, tr, "LDAP-Kennung", k.LDAPKennung)
 	dsgvoZeile(p, tr, "Zuständig für", dsgvoBereiche(k.Zustaendig))
 	dsgvoZeile(p, tr, "Aktiv", dsgvoJaNein(k.Aktiv))
+	dsgvoZeile(p, tr, "Mit dem Abgang geschlossen", dsgvoJaNein(k.MitAbgangDeaktiviert))
 	dsgvoZeile(p, tr, "Zugang beantragt am", dsgvoZeitOderStrich(k.ZugangBeantragtAm))
 	dsgvoZeile(p, tr, "Angelegt am", dsgvoZeit(k.ErstelltAm))
 	dsgvoZeile(p, tr, "Zuletzt geändert", dsgvoZeit(k.AktualisiertAm))

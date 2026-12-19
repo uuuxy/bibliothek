@@ -104,6 +104,8 @@ var (
 // Mit der Leserzeile eines Kollegen fällt sein Konto, und einen Zugang löscht nur, wer Konten
 // verwaltet, den eines Administrators nur ein Administrator. Die Rechte stehen vor der
 // Transaktion fest; entschieden wird darin, an den Konten, die fallen (LegeLeserInPapierkorb).
+// Das Markieren als ehemalig und das Zusammenführen halten dieselbe Regel (setzeEhemalig,
+// LeserZusammenfuehren).
 func kontoregel(darfKonten, istAdmin bool) func(repository.KontoDerLeserzeile) error {
 	return func(konto repository.KontoDerLeserzeile) error {
 		switch {

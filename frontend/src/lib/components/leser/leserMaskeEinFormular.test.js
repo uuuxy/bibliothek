@@ -95,7 +95,7 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 
 	// Die Ausnahmen, und warum es genau diese sind:
 	//   klasse/abgangsjahr — „eine klasse muss ja keinem lehrer/liv zugeordnet werden"
-	//   lusd_id            — chk_leser_nur_schueler_werden_abgaenger verbietet sie
+	//   lusd_id            — chk_leser_lusd_anonymisierung_nur_schueler verbietet sie
 	//   eltern_email       — ein Kollege hat keine Eltern. Offen wäre dieses Feld die
 	//                        Falle, in die seine SCHUL-Adresse wandert: Bis zum 16.09.2026
 	//                        war es das einzige E-Mail-Feld der Maske, mit dem Platzhalter
@@ -119,6 +119,19 @@ describe('Leser-Maske hat für jeden dieselbe Form', () => {
 	];
 	it('verschliesst dem Kollegen Klasse, Abgangsjahr, LUSD-ID, Anschrift, Eltern-Adresse und LDAP-Kennung — mehr nicht', () => {
 		expect(verschlossen('lehrkraft')).toEqual(VERSCHLOSSEN_IM_KOLLEGIUM);
+	});
+
+	// Ein ehemaliger Kollege hat ein Abgangsjahr, aber keine Klasse: Der Satz am verschlossenen Feld
+	// nennt dann die Stelle, an der es sich ändern lässt.
+	it('sagt am Abgangsjahr eines ehemaligen Kollegen, wo es zu ändern ist', () => {
+		const eingaben = formular('lehrkraft');
+		const aktiv = render(LeserakteFelder, { eingaben });
+		expect(aktiv.getByText('Gehört zur Klasse')).toBeTruthy();
+		aktiv.unmount();
+
+		const ehemalig = render(LeserakteFelder, { eingaben: { ...eingaben, abgaenger_jahr: '2026' } });
+		expect(ehemalig.getByText('In der Akte änderbar')).toBeTruthy();
+		expect(ehemalig.queryByText('Gehört zur Klasse')).toBeNull();
 	});
 
 	// Praktikum und Fachbereich bekommen keinen Zugang zu „Mein Portal", U-plus keine LDAP-Kennung:

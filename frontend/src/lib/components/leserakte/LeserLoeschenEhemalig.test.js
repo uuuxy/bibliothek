@@ -68,6 +68,15 @@ describe('LeserLoeschenDialog: Ehemalige mit Büchern', () => {
 		).toBeTruthy();
 	});
 
+	// Was ein Kollege nicht zurückgibt, hielte seinen Eintrag sonst für immer fest.
+	it('bietet das Kästchen auch beim ehemaligen Kollegen an', () => {
+		const screen = zeige({ ...ida, art: 'lehrkraft' });
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(
+			screen.getByLabelText('Auch diesen Eintrag löschen und die 2 Bücher als Verlust ausbuchen')
+		).toBeTruthy();
+	});
+
 	it('sperrt das Kästchen ohne „Leser endgültig löschen“ und nennt das Recht', () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['delete_students'] };
 		const screen = zeige(ida);

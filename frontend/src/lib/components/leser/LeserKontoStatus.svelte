@@ -1,6 +1,6 @@
-<!-- @component Der Konto-Status eines Schülers samt dem Knopf, der ihn umschaltet: Zustand
+<!-- @component Der Konto-Status eines Lesers samt den Knöpfen, die ihn umschalten: Zustand
      und seine Umschaltung, nicht „noch ein Abschnitt in der Profilkarte". Darüber steht
-     „Bearbeiten“ für die Stammdaten, mit demselben Recht wie die Sperre.
+     „Bearbeiten“ für die Stammdaten.
 
      Die Sperre steht bei dem Zustand, den sie umschaltet, nicht zwischen Knöpfen, die nur
      ein PDF erzeugen: Dort hinge ihre Stelle an der Fensterbreite, und bei schmalem Fenster
@@ -13,10 +13,11 @@
 	import { ausleiheGesperrt } from './sperrStatus.js';
 	import { istKollegium } from './leserArt.js';
 	import Button from '../ui/Button.svelte';
+	import EhemaligKnopf from './EhemaligKnopf.svelte';
 	import { formatEuro } from '../../utils/format.js';
 
 	/** @type {{ leser: any, onLock?: () => void, onEdit?: () => void, offen?: { anzahl: number, summe: number } }} */
-	let { leser, onLock, onEdit, offen = undefined } = $props();
+	let { leser = $bindable(), onLock, onEdit, offen = undefined } = $props();
 
 	const gesperrt = $derived(ausleiheGesperrt(leser));
 	const kollege = $derived(istKollegium(leser));
@@ -31,7 +32,9 @@
 		{#if gesperrt}
 			<span class="text-sm font-medium text-error">Gesperrt</span>
 		{:else}
-			<span class="text-sm text-on-surface-variant">Aktiv</span>
+			<span class="text-sm text-on-surface-variant">
+				{kollege && leser.ist_abgaenger ? 'Ehemalig' : 'Aktiv'}
+			</span>
 		{/if}
 	</div>
 
@@ -76,6 +79,10 @@
 			<Icon name="edit_square" />
 			Bearbeiten
 		</Button>
+		<!-- Dieselbe Tür und dasselbe Recht wie das Bearbeiten (PATCH /api/schueler/{id}). -->
+		{#if kollege}
+			<EhemaligKnopf bind:leser />
+		{/if}
 	{/if}
 
 	{#if onLock}

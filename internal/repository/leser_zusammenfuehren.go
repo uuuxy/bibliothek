@@ -93,6 +93,8 @@ type ZusammenfuehrenErgebnis struct {
 	DoppelteVormerkungen int64 `json:"doppelte_vormerkungen"`
 	// NachbuchMeldungen: Meldungen der Theke, in denen die Quelle stand.
 	NachbuchMeldungen int64 `json:"nachbuch_meldungen"`
+	// Konto: der Zugang, den das Zusammenführen wieder geöffnet hat (schalteKontoMitAbgang).
+	Konto *GeschaltetesKonto `json:"-"`
 }
 
 // zusammenfuehrenZeile sind die Felder, die beim Zusammenführen entschieden werden.
@@ -197,13 +199,6 @@ func beide(a, b *string) *string {
 	return &text
 }
 
-func ersteZeit(a, b *time.Time) *time.Time {
-	if a != nil {
-		return a
-	}
-	return b
-}
-
 // FuehreLeserZusammen führt quelle in ziel auf — in einer Transaktion, mit beiden
 // Zeilen gesperrt. Reihenfolge ist Schutz: Erst wandern die Fremdschlüssel, dann fällt
 // die Quelle, erst dann bekommt das Ziel die Stammdaten — sonst kollidierten Name +
@@ -263,7 +258,7 @@ func FuehreLeserZusammen(ctx context.Context, pool db.Pool, a ZusammenfuehrenAuf
 
 	f, o := fuehrend(ziel, quelle)
 	erg.Vorname, erg.Nachname, erg.Klasse = f.vorname, f.nachname, f.klasse
-	if err := schreibeZusammengefuehrtesZiel(ctx, tx, zusammengefuehrtesZiel{
+	if erg.Konto, err = schreibeZusammengefuehrtesZiel(ctx, tx, zusammengefuehrtesZiel{
 		ZielID:        ziel.id,
 		Fuehrend:      f,
 		Andere:        o,

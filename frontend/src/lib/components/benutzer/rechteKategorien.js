@@ -29,7 +29,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'edit_students',
 				label: 'Leser bearbeiten',
-				desc: 'Stammdaten und Abgangsjahr ändern'
+				desc: 'Stammdaten und Abgangsjahr ändern, Kollegen als ehemalig markieren und wieder aktiv setzen. Mit dem Markieren schließt sich ihr Zugang zu „Mein Portal“; hat jemand einen, nur zusammen mit „Benutzer & Rechte verwalten“, ein Administrator-Konto nur als Administrator.'
 			},
 			{
 				key: 'lock_students',

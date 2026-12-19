@@ -109,6 +109,31 @@ func TestMarkierteLeserLoeschen(t *testing.T) {
 		}
 	})
 
+	t.Run("ein als ehemalig markierter Kollege geht wie ein Schüler", func(t *testing.T) {
+		karl := testdaten.LegeLeserAn(t, pool, "L-EH-9", "Karl", "Kollege", "lehrkraft")
+		testdaten.LegeOffeneAusleiheAn(t, pool, karl, "eh9")
+		if _, antwort := loesche(t, auth.RolleAdmin, true, karl); fmt.Sprint(antwort["geblieben"]) != fmt.Sprintf("[map[grund:offene Ausleihen id:%s]]", karl) {
+			t.Errorf("ein aktiver Kollege mit Buch: geblieben = %v", antwort["geblieben"])
+		}
+		if _, err := pool.Exec(ctx, `UPDATE leser SET ist_abgaenger = true, abgaenger_seit = now() WHERE id = $1`, karl); err != nil {
+			t.Fatalf("als ehemalig markieren: %v", err)
+		}
+		if _, antwort := loesche(t, auth.RolleAdmin, false, karl); fmt.Sprint(antwort["geblieben"]) != fmt.Sprintf("[map[grund:offene Ausleihen id:%s]]", karl) {
+			t.Errorf("ohne Häkchen: geblieben = %v", antwort["geblieben"])
+		}
+
+		_, antwort := loesche(t, auth.RolleAdmin, true, karl)
+		if got := fmt.Sprint(antwort["im_papierkorb"], antwort["geblieben"]); got != fmt.Sprint([]any{karl}, []any{}) {
+			t.Errorf("mit Häkchen: Antwort = %s", got)
+		}
+		if !imPapierkorb(t, karl) || offen(t, karl) != 0 {
+			t.Errorf("der Kollege gehört in den Papierkorb, sein Buch ausgebucht")
+		}
+		if n := zaehle(t, `SELECT count(*) FROM buecher_exemplare WHERE barcode_id = 'EX-eh9' AND ist_ausgesondert AND aussonderung_grund = 'VERLUST'`); n != 1 {
+			t.Errorf("%d Exemplare als Verlust ausgesondert, erwartet 1", n)
+		}
+	})
+
 	t.Run("ohne Häkchen bleibt, wer Bücher hat", func(t *testing.T) {
 		ben := testdaten.LegeAbgaengerAn(t, pool, "S-EH-3", "Ben", "07A")
 		testdaten.LegeOffeneAusleiheAn(t, pool, ben, "eh3")

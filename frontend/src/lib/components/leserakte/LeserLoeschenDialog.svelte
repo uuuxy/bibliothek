@@ -33,7 +33,7 @@
 	// Ob sich mit dem Konto jemand anmeldet, sagt der Server (`hat_zugang` der Akte).
 	const mitZugang = $derived(!!leser?.hat_zugang);
 	const anzahl = $derived(leser?.entliehene_buecher?.length ?? 0);
-	const ehemalig = $derived(!!leser?.ist_abgaenger && !kollege && anzahl > 0);
+	const ehemalig = $derived(!!leser?.ist_abgaenger && anzahl > 0);
 	const zusatz = $derived(
 		kaestchenFuerEinen(
 			{

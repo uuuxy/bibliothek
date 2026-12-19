@@ -19,15 +19,17 @@ import (
 // DSGVOZugangskonto ist das Konto, mit dem sich die Person anmeldet, samt allem, was über
 // dieses Konto gespeichert ist. Nil in der Auskunft heißt: Auf diesen Leser zeigt kein Konto.
 type DSGVOZugangskonto struct {
-	ID                string     `json:"id"`
-	Email             string     `json:"email"`
-	Vorname           string     `json:"vorname"`
-	Nachname          string     `json:"nachname"`
-	Rolle             string     `json:"rolle"`
-	Aktiv             bool       `json:"aktiv"`
-	ZugangBeantragtAm *time.Time `json:"zugang_beantragt_am"`
-	ErstelltAm        time.Time  `json:"erstellt_am"`
-	AktualisiertAm    time.Time  `json:"aktualisiert_am"`
+	ID       string `json:"id"`
+	Email    string `json:"email"`
+	Vorname  string `json:"vorname"`
+	Nachname string `json:"nachname"`
+	Rolle    string `json:"rolle"`
+	Aktiv    bool   `json:"aktiv"`
+	// MitAbgangDeaktiviert: Das Konto wurde inaktiv, weil die Person als ehemalig markiert wurde.
+	MitAbgangDeaktiviert bool       `json:"mit_abgang_deaktiviert"`
+	ZugangBeantragtAm    *time.Time `json:"zugang_beantragt_am"`
+	ErstelltAm           time.Time  `json:"erstellt_am"`
+	AktualisiertAm       time.Time  `json:"aktualisiert_am"`
 	// Anmeldeverfahren und LDAPKennung: welcher Server das Passwort prüft und der Name der Person
 	// im Verzeichnisdienst.
 	Anmeldeverfahren string `json:"anmeldeverfahren"`
@@ -71,7 +73,7 @@ type DSGVOKontoEreignis struct {
 // dsgvoKontoSQL ist die eine Spaltenliste des Kontos in der Auskunft. Das Spalten-Gate
 // (dsgvo_konto_spalten_pg_test.go) hält sie gegen jede Spalte von benutzer.
 const dsgvoKontoSQL = `
-	SELECT id, email, vorname, nachname, rolle::text, aktiv, zugang_beantragt_am,
+	SELECT id, email, vorname, nachname, rolle::text, aktiv, mit_abgang_deaktiviert, zugang_beantragt_am,
 	       erstellt_am, aktualisiert_am, anmeldeverfahren, coalesce(ldap_kennung, ''), zustaendig
 	FROM benutzer
 	WHERE leser_id = $1`
@@ -112,7 +114,7 @@ const dsgvoKontoEreignisseSQL = `
 func LadeDSGVOZugangskonto(ctx context.Context, q Datenbank, leserID string) (*DSGVOZugangskonto, error) {
 	var k DSGVOZugangskonto
 	err := q.QueryRow(ctx, dsgvoKontoSQL, leserID).Scan(
-		&k.ID, &k.Email, &k.Vorname, &k.Nachname, &k.Rolle, &k.Aktiv, &k.ZugangBeantragtAm,
+		&k.ID, &k.Email, &k.Vorname, &k.Nachname, &k.Rolle, &k.Aktiv, &k.MitAbgangDeaktiviert, &k.ZugangBeantragtAm,
 		&k.ErstelltAm, &k.AktualisiertAm, &k.Anmeldeverfahren, &k.LDAPKennung, &k.Zustaendig)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
