@@ -20,9 +20,12 @@ const WARTEZEIT_MS = 150;
 export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus, melde }) {
 	let suchVerzoegerung = $state(/** @type {any} */ (null));
 	let trefferlisteOffen = $state(false);
+	/** @type {{ students: any[], books: any[], studentsTotal: number, booksTotal: number }} */
 	let suchTreffer = $state({ students: [], books: [], studentsTotal: 0, booksTotal: 0 });
 	let markierterTreffer = $state(-1);
 	let trefferAnzahl = $derived(suchTreffer.students.length + suchTreffer.books.length);
+	// Der Suchtext, zu dem die Treffer gehören; im Feld kann schon ein anderer stehen.
+	let trefferText = '';
 
 	// Stoppt den Zeitgeber der Entprellung; der Store ruft es aus seinem stoppeZeitgeber.
 	function stoppeZeitgeber() {
@@ -37,57 +40,76 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 	/** Trefferliste und Dropdown leeren — eine Liste darf ihren Suchtext nie überleben. */
 	function verwirfTreffer() {
 		suchTreffer = { students: [], books: [], studentsTotal: 0, booksTotal: 0 };
+		trefferText = '';
 		trefferlisteOffen = false;
 		markierterTreffer = -1;
 	}
 
 	function verarbeiteEingabe() {
 		clearTimeout(suchVerzoegerung);
+		// Ein Scan über der offenen Liste endet mit Enter und nähme sonst den markierten Treffer.
+		markierterTreffer = -1;
 		if (!leseEingabe().trim()) {
 			// Auch hier hochzählen: Ein noch laufender Abruf darf die eben geleerte
 			// Liste nicht wieder füllen.
 			suchLauf++;
-			trefferlisteOffen = false;
-			suchTreffer = { students: [], books: [], studentsTotal: 0, booksTotal: 0 };
+			verwirfTreffer();
 			return;
 		}
-		suchVerzoegerung = setTimeout(async () => {
-			if (!leseEingabe().trim()) return;
-			// Zwei laufende Abrufe beantwortet der Server in beliebiger Reihenfolge. Ohne die
-			// Nummer tauschte eine verspätete Antwort die Trefferliste unter dem Suchtext aus,
-			// und der nächste Klick buchte auf den falschen Schüler.
-			const seq = ++suchLauf;
-			try {
-				const res = await apiFetch(`/api/search?q=${encodeURIComponent(leseEingabe().trim())}`);
-				if (seq !== suchLauf) return;
-				if (!res.ok) {
-					// Dieselbe Gefahr beim Fehlschlag: Bliebe die Liste des vorigen Suchtextes stehen,
-					// buchte der nächste Klick auf einen Treffer, der zum Feld nicht mehr passt.
-					verwirfTreffer();
-					const grund = await leseApiFehler(res, 'Suche fehlgeschlagen, bitte erneut versuchen');
-					if (seq === suchLauf) melde(grund, 'error');
-					return;
-				}
-				const ergebnisse = await res.json();
-				// Auch das Lesen dauert: Inzwischen kann ein neuer Lauf begonnen oder die Theke
-				// geleert sein.
-				if (seq !== suchLauf) return;
-				suchTreffer = {
-					students: ergebnisse.students || [],
-					books: ergebnisse.books || [],
-					studentsTotal: ergebnisse.students_total ?? (ergebnisse.students || []).length,
-					booksTotal: ergebnisse.books_total ?? (ergebnisse.books || []).length
-				};
-				trefferlisteOffen = suchTreffer.students.length > 0 || suchTreffer.books.length > 0;
-				markierterTreffer = -1;
-			} catch (err) {
-				if (seq !== suchLauf) return;
-				// Netzfehler: ebenfalls verwerfen, aber ohne Toast. Im WLAN-Loch käme bei jedem
-				// Tastendruck einer, und die Offline-Anzeige sagt es bereits.
+		suchVerzoegerung = setTimeout(ladeTreffer, WARTEZEIT_MS);
+	}
+
+	// Holt die Treffer zum Text im Feld.
+	async function ladeTreffer() {
+		const text = leseEingabe().trim();
+		if (!text) return;
+		// Zwei laufende Abrufe beantwortet der Server in beliebiger Reihenfolge. Ohne die
+		// Nummer tauschte eine verspätete Antwort die Trefferliste unter dem Suchtext aus,
+		// und der nächste Klick buchte auf den falschen Schüler.
+		const seq = ++suchLauf;
+		try {
+			const res = await apiFetch(`/api/search?q=${encodeURIComponent(text)}`);
+			if (seq !== suchLauf) return;
+			if (!res.ok) {
+				// Dieselbe Gefahr beim Fehlschlag: Bliebe die Liste des vorigen Suchtextes stehen,
+				// buchte der nächste Klick auf einen Treffer, der zum Feld nicht mehr passt.
 				verwirfTreffer();
-				console.error('Suche fehlgeschlagen:', err);
+				const grund = await leseApiFehler(res, 'Suche fehlgeschlagen, bitte erneut versuchen');
+				if (seq === suchLauf) melde(grund, 'error');
+				return;
 			}
-		}, WARTEZEIT_MS);
+			const ergebnisse = await res.json();
+			// Auch das Lesen dauert: Inzwischen kann ein neuer Lauf begonnen oder die Theke
+			// geleert sein.
+			if (seq !== suchLauf) return;
+			suchTreffer = {
+				students: ergebnisse.students || [],
+				books: ergebnisse.books || [],
+				studentsTotal: ergebnisse.students_total ?? (ergebnisse.students || []).length,
+				booksTotal: ergebnisse.books_total ?? (ergebnisse.books || []).length
+			};
+			trefferText = text;
+			trefferlisteOffen = trefferAnzahl > 0;
+			markierterTreffer = -1;
+		} catch (err) {
+			if (seq !== suchLauf) return;
+			// Netzfehler: ebenfalls verwerfen, aber ohne Toast. Im WLAN-Loch käme bei jedem
+			// Tastendruck einer, und die Offline-Anzeige sagt es bereits.
+			verwirfTreffer();
+			console.error('Suche fehlgeschlagen:', err);
+		}
+	}
+
+	/**
+	 * Enter auf getipptem Text: die Treffer dazu, ohne die Wartezeit nach dem letzten Buchstaben.
+	 * @returns {Promise<boolean>} ob die Liste zum Text im Feld gehört; sonst ist die Suche gescheitert
+	 */
+	async function zeigeTreffer() {
+		if (trefferText !== leseEingabe().trim()) {
+			clearTimeout(suchVerzoegerung);
+			await ladeTreffer();
+		}
+		return trefferText === leseEingabe().trim();
 	}
 
 	/**
@@ -141,6 +163,7 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 		},
 		stoppeZeitgeber,
 		verarbeiteEingabe,
+		zeigeTreffer,
 		leere,
 		waehleTreffer
 	});

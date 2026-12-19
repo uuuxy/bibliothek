@@ -92,8 +92,8 @@ describe('Omnibox: Auswahl aus der Trefferliste', () => {
 	});
 });
 
-// Enter ohne Markierung: Der rohe Text liefe am Server in die Titelsuche, die nur Bücher kennt.
-// Zeigt die Liste genau einen Leser, ist er gemeint; neben einem Buch rät Enter nicht.
+// Enter ohne Markierung: Der Server kennt den Namen nicht als Nummer, und seine Titelsuche kennt nur
+// Bücher. Zeigt die Liste genau einen Leser, ist er gemeint; neben einem Buch rät Enter nicht.
 describe('Omnibox: Enter ohne Markierung', () => {
 	const leser = {
 		id: 's1',
@@ -116,27 +116,30 @@ describe('Omnibox: Enter ohne Markierung', () => {
 			async () =>
 				/** @type {any} */ ({ ok: true, json: async () => ({ students: [leser], books: buecher }) })
 		);
-		vi.mocked(apiClient.post).mockImplementation(async () => geladen(leser));
+		vi.mocked(apiClient.post).mockImplementation(async (_pfad, rumpf) =>
+			/** @type {any} */ (rumpf).query === 'leser:s1'
+				? geladen(leser)
+				: /** @type {any} */ ({ ok: true, json: async () => ({ type: 'search_results' }) })
+		);
 		store.eingabe = 'Hoffmann';
 		store.suche.verarbeiteEingabe();
 		await vi.advanceTimersByTimeAsync(300);
-		await store.fuehreAktionAus(null);
-		await vi.advanceTimersByTimeAsync(0);
-		return /** @type {any} */ (vi.mocked(apiClient.post).mock.calls[0]?.[1])?.query;
+		await store.fuehreAktionAus(new Event('submit'));
+		return vi.mocked(apiClient.post).mock.calls.map((c) => /** @type {any} */ (c[1]).query);
 	}
 
 	it('nimmt den einen Leser, wenn die Liste nur ihn zeigt', async () => {
-		expect(await druecke([])).toBe('leser:s1');
+		expect(await druecke([])).toEqual(['Hoffmann', 'leser:s1']);
 	});
 
 	it('rät nicht, wenn daneben ein Buch steht', async () => {
-		expect(await druecke([{ id: 'b1', titel: 'Hoffmanns Erzählungen' }])).not.toBe('leser:s1');
+		expect(await druecke([{ id: 'b1', titel: 'Hoffmanns Erzählungen' }])).toEqual(['Hoffmann']);
 	});
 });
 
-// Enter auf dem markierten Treffer nimmt ihn, auch wenn es der erste der Liste ist und daneben ein
-// Buch steht.
-describe('Omnibox: Enter auf dem markierten Treffer', () => {
+// Den markierten Treffer nimmt die Taste (actions/tastaturNavigation.js). Öffnet die Buchakte den
+// Ausleiher an der Theke, während dort noch eine Liste mit einer Markierung steht, gilt der Ausleiher.
+describe('Omnibox: ein Leser aus einem anderen Bildschirm', () => {
 	const leser = {
 		id: 's1',
 		vorname: 'Lena',
@@ -151,7 +154,7 @@ describe('Omnibox: Enter auf dem markierten Treffer', () => {
 	});
 	afterEach(() => vi.useRealTimers());
 
-	it('lädt den ersten Treffer, wenn er markiert ist', async () => {
+	it('geht vor dem markierten Treffer der alten Liste', async () => {
 		const store = erzeugeOmniboxStore();
 		vi.mocked(apiFetch).mockImplementation(
 			async () =>
@@ -169,12 +172,11 @@ describe('Omnibox: Enter auf dem markierten Treffer', () => {
 		await vi.advanceTimersByTimeAsync(300);
 		store.suche.markierterTreffer = 0;
 
+		store.eingabe = 'S-2';
 		await store.fuehreAktionAus(null);
-		await vi.advanceTimersByTimeAsync(0);
 
-		expect(/** @type {any} */ (vi.mocked(apiClient.post).mock.calls[0]?.[1])?.query).toBe(
-			'leser:s1'
-		);
+		expect(/** @type {any} */ (vi.mocked(apiClient.post).mock.calls[0]?.[1])?.query).toBe('S-2');
+		expect(store.suche.trefferlisteOffen).toBe(false);
 	});
 });
 

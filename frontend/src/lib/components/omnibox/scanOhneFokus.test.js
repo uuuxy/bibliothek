@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { istTippzeichen, nimmtTastenAn, tasteInsScanfeld, thekenTasten } from './scanOhneFokus.js';
+import { tippe as tippeMitEnter } from '../../utils/scanTippen.js';
 
 // Die Theke lenkt ein getipptes Zeichen ins Scanfeld, wenn es sonst ins Leere fiele. Wo die
 // Tastatur einem anderen gehört — Feld, Dialog, offenes Menü, laufende Buchung —, bleibt sie
@@ -125,6 +126,52 @@ describe('tasteInsScanfeld', () => {
 	});
 });
 
+// Was nach einem Enter geschieht, hängt daran, wer getippt hat (omniboxEingabe.svelte.js): Ein Scan,
+// den niemand kennt, gibt den Fehlerton, ein getippter Name behält seine Trefferliste.
+describe('thekenTasten: wer hat das Enter geschickt?', () => {
+	/** @type {HTMLInputElement} */
+	let feld;
+	const theke = {
+		scanfeldBereit: () => true,
+		rueckfrageOffen: () => false,
+		scanBeiRueckfrage: vi.fn(),
+		vomScanner: false
+	};
+	/** @type {boolean[]} */
+	let beimAbschicken;
+	const tasten = thekenTasten(theke);
+
+	beforeEach(() => {
+		document.body.innerHTML = '<form><input id="omnibox-input" /></form>';
+		feld = /** @type {HTMLInputElement} */ (document.getElementById('omnibox-input'));
+		document.elementFromPoint = () => feld;
+		beimAbschicken = [];
+		feld.form?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			beimAbschicken.push(theke.vomScanner);
+		});
+		window.addEventListener('keydown', tasten, true);
+	});
+	afterEach(() => {
+		window.removeEventListener('keydown', tasten, true);
+		document.body.innerHTML = '';
+	});
+
+	it('der Scanner am Ende eines Scans, der Mensch nach getipptem Text', () => {
+		tippeMitEnter(feld, '4006381333931');
+		tippeMitEnter(feld, 'Mustermann', 120);
+		tippeMitEnter(feld, 'B-4711');
+
+		expect(beimAbschicken).toEqual([true, false, true]);
+	});
+
+	it('der Scanner auch dann, wenn erst das erste Zeichen dem Feld den Fokus gibt', () => {
+		tippeMitEnter(document.body, 'B-4711');
+
+		expect(theke.vomScanner).toBe(true);
+	});
+});
+
 // Eine Rückfrage der Theke (Sperre, Vormerkung, Zubehör) hat den Fokus auf einem Knopf, und
 // ein Scan endet mit Enter: Er drückte den Knopf, die Rückfrage war weg, gebucht war nichts.
 // Den Weg im Browser prüft e2e/theke-scan-reihe.spec.js.
@@ -151,7 +198,8 @@ describe('thekenTasten: ein Scan bei offener Rückfrage', () => {
 		tasten = thekenTasten({
 			scanfeldBereit: () => !offen,
 			rueckfrageOffen: () => offen,
-			scanBeiRueckfrage
+			scanBeiRueckfrage,
+			vomScanner: false
 		});
 		window.addEventListener('keydown', tasten, true);
 	});

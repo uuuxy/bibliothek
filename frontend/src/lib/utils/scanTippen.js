@@ -20,7 +20,10 @@ export function tippe(ziel, text, abstand = 5) {
 	const feld = ziel instanceof HTMLInputElement ? ziel : null;
 	for (const key of text) {
 		if (druecke(key).defaultPrevented || !feld) continue;
-		feld.value += key;
+		// Wie im Browser ersetzt das Zeichen, was markiert ist.
+		const [von, bis] = [feld.selectionStart ?? 0, feld.selectionEnd ?? 0];
+		if (bis > von) feld.setRangeText(key, von, bis, 'end');
+		else feld.value += key;
 		feld.dispatchEvent(new Event('input', { bubbles: true }));
 	}
 	const enter = druecke('Enter');

@@ -3,7 +3,7 @@
 // — eine Regel für die ganze Seite statt eines Rückrufs je Knopf. Steht er in einer Rückfrage,
 // drückt das Enter des Scans dort keinen Knopf.
 
-import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
+import { erzeugeScanErkennung, erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 
 // Elemente, die Getipptes selbst entgegennehmen. Kästchen und Knöpfe sind <input>, tippen aber
 // nichts.
@@ -72,12 +72,18 @@ export function tasteInsScanfeld(e, bereit) {
  * Die Tasten der Theke, für einen Zuhörer der ganzen Seite in der Capture-Phase. Solange eine
  * Rückfrage offen ist, gilt das Enter eines Scans nicht: Sie bleibt stehen, bis ein Mensch sie
  * beantwortet, gebucht wird nichts, und scanBeiRueckfrage meldet es.
- * @param {{ scanfeldBereit: () => boolean, rueckfrageOffen: () => boolean, scanBeiRueckfrage: () => void }} theke
+ *
+ * Das Enter im Scanfeld kommt vom Scanner oder von einem Menschen, und nur der sieht auf den
+ * Bildschirm: Vor jedem Abschicken steht in vomScanner, wer es war (omniboxEingabe.svelte.js).
+ * @param {{ scanfeldBereit: () => boolean, rueckfrageOffen: () => boolean,
+ *   scanBeiRueckfrage: () => void, vomScanner: boolean }} theke
  * @returns {(e: KeyboardEvent) => void}
  */
 export function thekenTasten(theke) {
 	const haeltAn = erzeugeScanSchutz(theke.rueckfrageOffen, theke.scanBeiRueckfrage);
+	const erkennung = erzeugeScanErkennung();
 	return (e) => {
+		theke.vomScanner = erkennung.taste(e);
 		if (!haeltAn(e)) tasteInsScanfeld(e, theke.scanfeldBereit);
 	};
 }
