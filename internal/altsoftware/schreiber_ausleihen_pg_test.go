@@ -178,6 +178,35 @@ func TestZweiteOffeneAusleiheEndetMitDerJuengeren(t *testing.T) {
 	}
 }
 
+// TestDoppelbelegungOhneVerleihdatum: Fehlt beiden offenen Ausleihen desselben Exemplars das
+// Verleihdatum, beginnt die jüngere am Tag der Übernahme (verleihdatum), und die ältere endet dort.
+// Endete sie am Nulldatum, fiele sie an check_return_date und wäre verloren.
+func TestDoppelbelegungOhneVerleihdatum(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, _ := testSchreiber(t, pool, nil)
+
+	ab := bestand(titel("1", "Ein Buch", ""))
+	ab.Leser = []Leser{leser("S1", "101", "07H1", ArtSchueler), leser("S2", "102", "07H1", ArtSchueler)}
+	ohneDatum := func(a Ausleihe) Ausleihe {
+		a.AusgeliehenAm = time.Time{}
+		return a
+	}
+	ab.Ausleihen = []Ausleihe{ohneDatum(ausleihe("ALT", "E1", "S1", 0)), ohneDatum(ausleihe("NEU", "E1", "S2", 30))}
+	bestandBericht, personenBericht := ausleihWelt(t, s, ab)
+
+	bericht, err := s.schreibeAusleihen(context.Background(), ab, bestandBericht, personenBericht)
+	if err != nil {
+		t.Fatalf("schreibeAusleihen: %v", err)
+	}
+	if bericht.Geschrieben != 2 || bericht.Doppelbelegung != 1 || bericht.Uebersprungen != 0 {
+		t.Errorf("2 geschrieben / 1 Doppelbelegung / 0 übersprungen erwartet, gemeldet: %+v", bericht)
+	}
+	if n := zaehle(t, pool, `SELECT count(*) FROM ausleihen WHERE rueckgabe_am IS NULL`); n != 1 {
+		t.Errorf("%d offene Ausleihen, erwartet 1", n)
+	}
+}
+
 // TestAusleiheOhneLeserWirdGemeldet: Eine Ausleihe, deren Entleiher nicht angekommen
 // ist (an einem Schreibfehler gescheitert, oder in Leser gar nicht vorhanden). Sie blind zu
 // schreiben scheiterte am Fremdschlüssel und risse den ganzen Lauf mit; sie
