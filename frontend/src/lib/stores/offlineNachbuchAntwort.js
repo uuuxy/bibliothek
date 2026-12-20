@@ -11,8 +11,9 @@ export const nichtErreicht = (/** @type {Response} */ res) =>
 	[423, 502, 503, 504].includes(res.status);
 
 // Endgueltige Ergebnisse: Der Eintrag ist erledigt und fliegt aus der Warteschlange.
-// „wiederholen" ist das einzige, das NICHT endgueltig ist (Server nicht erreichbar, oder
-// der Schluessel wird gerade gebucht) — dort endet die Runde.
+// „wiederholen" ist das einzige, das NICHT endgueltig ist (Server nicht erreichbar, der
+// Schluessel wird gerade gebucht, oder ein frueherer Scan desselben Buchs wartet) — dort endet die
+// Runde.
 const NACHBUCH_ENDGUELTIG = new Set([
 	'ausgeliehen',
 	'umgebucht',
@@ -26,9 +27,10 @@ const NACHBUCH_ENDGUELTIG = new Set([
 
 // Erledigt ist nur, was der Server entschieden hat. Acht der neun Antworten der Nachbuch-Tür
 // sind endgültig (gebucht, umgebucht, schon dagewesen, abgelehnt): Der Eintrag gehört aus der
-// Warteschlange. „wiederholen" heißt das Gegenteil (Server nicht erreichbar, oder derselbe
-// Schlüssel wird gerade gebucht): Der Eintrag bleibt liegen, und die Runde endet. Ein Schlüssel
-// ohne Antwort bleibt ebenfalls liegen: Schweigen ist kein Erfolg.
+// Warteschlange. „wiederholen" heißt das Gegenteil (Server nicht erreichbar, derselbe Schlüssel
+// wird gerade gebucht, oder ein früherer Scan desselben Buchs wartet): Der Eintrag bleibt liegen,
+// und die Runde endet. Ein Schlüssel ohne Antwort bleibt ebenfalls liegen: Schweigen ist kein
+// Erfolg.
 /**
  * @param {any} antwort
  * @param {import('./offlineWarteschlange.js').OfflineEintrag[]} batchItems

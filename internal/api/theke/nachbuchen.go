@@ -91,9 +91,10 @@ type nachbuchAntwort struct {
 	Ergebnisse         []nachbuchErgebnis `json:"ergebnisse"`
 }
 
-// nachbuchWiederholen: Der Server konnte diesen Eintrag nicht beurteilen (Datenbank weg, oder
-// eine Buchung unter demselben Schlüssel läuft noch). Er bleibt auf dem Theken-Rechner liegen und
-// wird später erneut geschickt — deshalb steht er nicht in den Ergebnissen der Meldungstabelle.
+// nachbuchWiederholen: Der Server konnte diesen Eintrag nicht beurteilen (Datenbank weg, eine
+// Buchung unter demselben Schlüssel läuft noch, oder ein früherer Eintrag desselben Buchs wartet).
+// Er bleibt auf dem Theken-Rechner liegen und wird später erneut geschickt — deshalb steht er nicht
+// in den Ergebnissen der Meldungstabelle.
 const nachbuchWiederholen = "wiederholen"
 
 // nachbuchBereitsGebucht: Der Online-Versand unter demselben Schlüssel hat den Scan schon
@@ -101,6 +102,24 @@ const nachbuchWiederholen = "wiederholen"
 // zu tun ist (meldeBereitsGebucht); Daten trägt die online gebuchte Wirkung. Kein Wort der
 // Meldungstabelle.
 const nachbuchBereitsGebucht = "bereits_gebucht"
+
+// bucheInReihenfolge bucht die Einträge nacheinander. Muss einer wiederholt werden, warten die
+// späteren desselben Buchs mit ihm, wie ein neuer Scan an der Theke (offlineReihenfolge.js): Buchte
+// die Tür sie vorbei, käme die Rückgabe vor der Ausleihe, die noch aussteht, und das Buch stünde
+// danach bei einem Kind, das es abgegeben hat.
+func (t *Tueren) bucheInReihenfolge(ctx context.Context, dienst nachbuchung, eintraege []nachbuchEintrag, absender nachbuchAbsender) []nachbuchErgebnis {
+	ergebnisse := make([]nachbuchErgebnis, 0, len(eintraege))
+	wartet := map[string]bool{}
+	for _, e := range eintraege {
+		erg := nachbuchErgebnis{Schluessel: e.Schluessel, Ergebnis: nachbuchWiederholen, Grund: "wartet auf einen früheren Scan dieses Buchs"}
+		if !wartet[e.Barcode] {
+			erg = t.bucheEintragNach(ctx, dienst, e, absender)
+		}
+		wartet[e.Barcode] = wartet[e.Barcode] || erg.Ergebnis == nachbuchWiederholen
+		ergebnisse = append(ergebnisse, erg)
+	}
+	return ergebnisse
+}
 
 // nachbuchung bucht einen Eintrag der Warteschlange nach (service.NachbuchDienst). Fachliche
 // Ausgänge kommen als Ergebnis zurück; ein Fehler ist ein Serverfehler, und der Eintrag bleibt
@@ -141,10 +160,7 @@ func (t *Tueren) bucheWarteschlangeNach(w http.ResponseWriter, r *http.Request, 
 	}
 
 	ctx := r.Context()
-	antwort := nachbuchAntwort{
-		UhrVersatzSekunden: int(versatz.Round(time.Second) / time.Second),
-		Ergebnisse:         make([]nachbuchErgebnis, 0, len(req.Eintraege)),
-	}
+	antwort := nachbuchAntwort{UhrVersatzSekunden: int(versatz.Round(time.Second) / time.Second)}
 	// Der Stand vor dem Nachbuchen. Gemeldet wird hinterher an der Wirkung, nicht an
 	// einer Liste der Ergebnisse, die eine Meldung erzeugen: Welche das sind, weiß der
 	// Dienst, und eine zweite Liste hier wäre die zweite Wahrheitsquelle — sie stimmte
@@ -152,9 +168,7 @@ func (t *Tueren) bucheWarteschlangeNach(w http.ResponseWriter, r *http.Request, 
 	// anderer Platz währenddessen eine oder löscht der Nachtlauf eine alte, bliebe sie gleich.
 	vorher, lesbar := t.ladeMeldungsstand(ctx)
 	absender := nachbuchAbsender{bearbeiterID: claims.KontoID, uhrVersatz: versatz, darfSperrgrundSehen: t.HatRecht(r, "view_students")}
-	for _, e := range req.Eintraege {
-		antwort.Ergebnisse = append(antwort.Ergebnisse, t.bucheEintragNach(ctx, nachbuchDienst, e, absender))
-	}
+	antwort.Ergebnisse = t.bucheInReihenfolge(ctx, nachbuchDienst, req.Eintraege, absender)
 	// Ein nachgebuchter Scan holt auch ein bestelltes Exemplar aus dem Zulauf; eine Meldung je Portion.
 	t.MeldeBestellstand()
 	if lesbar {
