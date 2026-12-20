@@ -25,18 +25,25 @@ func dsgvoAbschnitt(p *gofpdf.Fpdf, tr func(string) string, titel string) {
 	p.SetTextColor(0, 0, 0)
 }
 
+// Breite der Spalte für die Bezeichnung in mm und Schriftgröße einer Zeile in pt; der Test misst die
+// gedruckten Stücke daran.
+const (
+	bezeichnungsSpalte = 55.0
+	zeilenSchrift      = 9.0
+)
+
 // dsgvoZeile schreibt eine Bezeichnung und ihren Wert nebeneinander. Beide brechen in ihrer
 // Spalte um: Eine lange Bezeichnung lief sonst in den Wert hinein. Die Zeile beginnt auf der
 // nächsten Seite, wenn sie nicht mehr ganz auf diese passt.
 func dsgvoZeile(p *gofpdf.Fpdf, tr func(string) string, bezeichnung, wert string) {
-	const spalte, abstand, luft = 55.0, 4.5, 1.5
+	const spalte, abstand, luft = bezeichnungsSpalte, 4.5, 1.5
 	links, _, rechts, _ := p.GetMargins()
 	seitenBreite, seitenHoehe := p.GetPageSize()
 	_, unten := p.GetAutoPageBreak()
 	text := dsgvoWertOderStrich(wert)
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
+	p.SetFont(pdfzeichen.Schrift, "B", zeilenSchrift)
 	zeilen := len(p.SplitText(tr(bezeichnung), spalte))
-	p.SetFont(pdfzeichen.Schrift, "", 9)
+	p.SetFont(pdfzeichen.Schrift, "", zeilenSchrift)
 	zeilen = max(zeilen, len(p.SplitText(tr(text), seitenBreite-links-rechts-spalte)))
 	hoehe := float64(zeilen)*abstand + luft
 	if p.GetY()+hoehe > seitenHoehe-unten {
@@ -44,11 +51,11 @@ func dsgvoZeile(p *gofpdf.Fpdf, tr func(string) string, bezeichnung, wert string
 	}
 	y, seite := p.GetY(), p.PageNo()
 	p.SetXY(links, y+luft/2)
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
+	p.SetFont(pdfzeichen.Schrift, "B", zeilenSchrift)
 	p.MultiCell(spalte, abstand, tr(bezeichnung), "", "L", false)
 	untenBezeichnung := p.GetY()
 	p.SetXY(links+spalte, y+luft/2)
-	p.SetFont(pdfzeichen.Schrift, "", 9)
+	p.SetFont(pdfzeichen.Schrift, "", zeilenSchrift)
 	p.MultiCell(0, abstand, tr(text), "", "L", false)
 	// Ein Wert länger als eine Seite läuft auf der nächsten weiter; die Zeile danach folgt ihm dort.
 	ende := p.GetY()
