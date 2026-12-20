@@ -45,8 +45,13 @@ type BestellungKopf struct {
 	Mittel string `json:"mittel"`
 
 	// Nachlass ist der Satz in Prozent, mit dem Einkaufspreise und Gesamtbetrag gerechnet sind;
-	// nil bei einer Bestellung von vor dem Nachlass. Einzelpreise der Positionen sind Ladenpreise.
+	// nil bei einer Bestellung von vor dem Nachlass. Einzelpreise der Positionen sind Ladenpreise,
+	// außer wo PreiseWieBezahlt gilt.
 	Nachlass *int `json:"nachlass"`
+
+	// PreiseWieBezahlt: Die Bestellung kam aus der Übernahme ohne Nachlass (sqlPreiseWieBezahlt).
+	// Ihre Einzelpreise sind, was die Schule je Exemplar zahlte, keine Ladenpreise.
+	PreiseWieBezahlt bool `json:"preise_wie_bezahlt"`
 
 	// MailGescheitertAm: Zeitpunkt des letzten gescheiterten Versands der Bestellmail,
 	// solange die Bestellung weder bestätigt noch geliefert ist (sqlBestellmailOffen). nil =
@@ -154,14 +159,15 @@ func (a *BestelldetailAbfragen) ladeKopf(ctx context.Context, bestellungID strin
 		       (bestaetigungs_token_hash IS NOT NULL
 		        AND (token_gueltig_bis IS NULL OR token_gueltig_bis > now())),
 		       token_gueltig_bis, coalesce(mittel, ''), nachlass, `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`,
-		       `+sqlPerMailHinaus+`, l.nachlass_land, l.nachlass_schultraeger
+		       `+sqlPerMailHinaus+`, `+sqlPreiseWieBezahlt+`, l.nachlass_land, l.nachlass_schultraeger
 		FROM bestellungen_verlauf b
 		LEFT JOIN lieferanten l ON l.id = b.lieferant_id
 		WHERE b.id = $1
 	`, bestellungID).Scan(&k.ID, &k.LieferantName, &k.LieferantEmail, &k.Kundennummer,
 		&k.Bestelldatum, &k.Gesamtbetrag, &k.AnzahlExemplare, &k.MitBestaetigung,
 		&k.BestaetigtAm, &k.BestaetigtDurch, &k.EtikettenGroesse, &k.LinkAktiv, &k.LinkGueltigBis, &k.Mittel,
-		&k.Nachlass, &k.MailGescheitertAm, &k.LinkNichtErhalten, &k.PerMailHinaus, &satzLand, &satzSchultraeger)
+		&k.Nachlass, &k.MailGescheitertAm, &k.LinkNichtErhalten, &k.PerMailHinaus, &k.PreiseWieBezahlt,
+		&satzLand, &satzSchultraeger)
 	if err != nil {
 		return nil, err
 	}
