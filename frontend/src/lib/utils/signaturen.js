@@ -121,29 +121,6 @@ function kuerzelAusTitel(titel) {
 	return kuerzel.charAt(0).toLocaleUpperCase('de') + kuerzel.slice(1);
 }
 
-/**
- * Unter welchen Signaturen die Exemplare eines Titels stehen, je mit ihrer Zahl, die häufigste
- * zuerst wie die Standorte (standortZeile). Gezählt werden die Exemplare im Bestand; eines ohne
- * eigene steht unter der des Titels.
- *
- * @param {{ signatur?: string, im_bestand?: boolean }[]} exemplare
- * @param {string} desTitels
- * @returns {{ signatur: string, anzahl: number }[]}
- */
-export function signaturenDerExemplare(exemplare, desTitels) {
-	/** @type {Map<string, number>} */
-	const zahl = new Map();
-	for (const ex of exemplare) {
-		const s = ex.im_bestand ? ex.signatur || desTitels : '';
-		if (s) zahl.set(s, (zahl.get(s) ?? 0) + 1);
-	}
-	return [...zahl]
-		.map(([signatur, anzahl]) => ({ signatur, anzahl }))
-		.sort(
-			(a, b) => b.anzahl - a.anzahl || a.signatur.localeCompare(b.signatur, 'de', { numeric: true })
-		);
-}
-
 /** Je Signatur eine Anfrage in LEBENSDAUER_MS: Wer im Menü auf und ab fährt, zeigt mehrmals auf
  *  dieselbe. Danach fragt das nächste Zeigen neu, sonst fehlte ein neues Cover oder zeigte ein
  *  umgezogener Titel bis zum Neuladen der Seite. */

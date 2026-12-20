@@ -6,6 +6,7 @@
 @ karte katalog
 - Suche: Titel, Fach, Klasse, Autor oder die Nummer auf dem Buch.
 - Buch: Ein Klick öffnet die Buchakte. Zeigst du auf das Bild, erscheint es groß, mit Fach, Titel und ISBN.
+- Signatur: Stehen die Exemplare unter mehreren, nennt die Karte alle, die häufigste zuerst. Ist der Text gekürzt, zeig darauf.
 - Geprüft am: Der Tag, an dem zuletzt gezählt wurde.
 - Buch schnell bearbeiten: Der Stift öffnet „Titel bearbeiten“. {edit_books}
 - Kästchen am Bild: Wählt das Buch für die Bücherliste.

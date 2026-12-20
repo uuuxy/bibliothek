@@ -84,3 +84,35 @@ test('Signatur: markierte Exemplare bekommen eine eigene und wieder die des Tite
 		            AND datensatz_id IN (SELECT id FROM buecher_exemplare WHERE barcode_id IN ('${b}', '${c}'))`)
 	).toBe('3');
 });
+
+// Kachel und Treffer an der Theke nennen jede Signatur, unter der Exemplare stehen, die häufigste
+// zuerst. Passt der Text nicht in seinen Platz, nennt die Sprechblase alle.
+test('Signatur: Kachel und Theken-Treffer nennen alle Signaturen der Exemplare', async ({
+	page
+}) => {
+	const s = uniqueSuffix();
+	const titel = `E2E-Signaturen ${s}`;
+	const barcodes = ['D', 'E', 'F'].map((x) => `B-SIG${s.slice(0, 6)}${x}`);
+	seedTitel(titel, barcodes);
+	seedSQL(`UPDATE buecher_exemplare SET signatur = 'KS 11 / Fri'
+	         WHERE barcode_id IN ('${barcodes[1]}', '${barcodes[2]}');`);
+	const alle = 'KS 11 / Fri · Pa / Fri';
+	const blase = page.locator('[data-tooltip-blase]');
+
+	await uiLogin(page);
+	await gehZu(page, '/medienkatalog');
+	await page.locator('#katalog-suchfeld').fill(titel);
+	const kachel = page.locator('[data-kachel]').filter({
+		has: page.getByRole('heading', { level: 2, name: titel })
+	});
+	await kachel.getByText(alle, { exact: true }).hover();
+	await expect(blase).toHaveText(`Signaturen ${alle}`);
+
+	await gehZu(page, '/kiosk');
+	await page.getByPlaceholder('Scannen oder Leser und Bücher suchen').fill(titel);
+	const treffer = page.getByRole('option', {
+		name: `Buch: ${titel} von Frisch, Max, Signatur ${alle}, 3 von 3 verfügbar`
+	});
+	await treffer.getByText(alle, { exact: true }).hover();
+	await expect(blase).toHaveText(alle);
+});

@@ -1114,11 +1114,17 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   _Signatur des Titels nehmen_ nimmt die eigene weg, eine Eingabe gleich der des Titels ebenso. Alter und
   neuer Wert stehen im Protokoll. Stehen die Exemplare im Bestand unter mehreren Signaturen, nennt der
   Kopf der Akte jede mit ihrer Zahl („Pa / Fri: 25 Exemplare · KS 11 / Fri: 5 Exemplare“), unter einer
-  nur sie; die Karte eines Exemplars nennt nur eine eigene. Die bisherige Bibliothekssoftware führt die Signatur am Exemplar: Die
+  nur sie; die Karte eines Exemplars nennt nur eine eigene. Die Kachel im Medienkatalog und der
+  Treffer an der Theke nennen dieselben Signaturen ohne die Zahlen, die häufigste zuerst („Pa / Fri ·
+  KS 11 / Fri“), die Kachel über alle Auflagen des Buchs; was nicht in den Platz passt, nennt die
+  Sprechblase (`signaturenDesBuchs` in `frontend/src/lib/utils/exemplarSignaturen.js`). Die bisherige
+  Bibliothekssoftware führt die Signatur am Exemplar: Die
   Übernahme gibt dem Titel die häufigste und jedem Exemplar mit einer anderen diese als eigene.
   Bedienung: Hilfe, Blatt „Buchakte: Exemplare“. Belegt: `internal/repository/exemplar_signatur_pg_test.go`,
   `internal/api/katalog/exemplar_signatur_pg_test.go`, `internal/altsoftware/schreiber_pg_test.go`,
-  `ExemplarSignaturDialog.test.js`, `BuchakteKopf.signatur.test.js`, `ExemplarZustand.test.js`.
+  `ExemplarSignaturDialog.test.js`, `BuchakteKopf.signatur.test.js`, `ExemplarZustand.test.js`,
+  `exemplarSignaturen.test.js`, `BuchKarte.test.js`, `OmniboxTreffer.test.js`,
+  `frontend/e2e/exemplar-signatur.spec.js`.
 - **Standort am Exemplar:** Der Standort sagt, wo ein Exemplar steht, wenn nicht an seinem Platz nach
   der Signatur („Bibliothek, Regal 3B“); er gehört zum Exemplar. Ein neues Exemplar erbt ihn, wenn alle
   Exemplare des Titels im Bestand denselben tragen (`repository.sqlGeerbterStandort`, eine Regel für

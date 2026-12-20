@@ -53,6 +53,37 @@ describe('BuchKarte — wohin die Klicks gehen', () => {
 	});
 });
 
+// Stehen Exemplare unter einer eigenen Signatur, führt die des Titels allein nur zu einem Teil von
+// ihnen. Der Chip kürzt, die Sprechblase nennt alle.
+describe('BuchKarte — Signaturen', () => {
+	const chip = (/** @type {any} */ felder) =>
+		render(BuchKarte, { titel: { ...buch, ...felder } }).container.querySelector(
+			'[data-tip^="Signatur"]'
+		);
+
+	it('nennt alle Signaturen der Exemplare, die häufigste zuerst', () => {
+		const eine = chip({ signatur: 'Pa / Fri' });
+		expect(eine?.textContent?.trim()).toBe('Pa / Fri');
+		expect(eine?.getAttribute('data-tip')).toBe('Signatur Pa / Fri');
+
+		const zwei = chip({
+			signatur: 'Pa / Fri',
+			signaturen: [{ signatur: 'KS 11 / Fri', gesamt: 5 }]
+		});
+		expect(zwei?.textContent?.trim()).toBe('Pa / Fri · KS 11 / Fri');
+		expect(zwei?.getAttribute('data-tip')).toBe('Signaturen Pa / Fri · KS 11 / Fri');
+	});
+
+	it('nimmt bei mehreren Auflagen die Signaturen des ganzen Buchs', () => {
+		const zahlen = { gesamt: 46, verfuegbar: 41, imZulauf: 0, auflagen: [] };
+		const summe = chip({
+			signatur: 'LMF Ma 7 / Lam',
+			buch: { ...zahlen, signaturen: ['KS 3 / Lam', 'LMF Ma 7 / Lam'] }
+		});
+		expect(summe?.textContent?.trim()).toBe('KS 3 / Lam · LMF Ma 7 / Lam');
+	});
+});
+
 // Ankreuzen für die Bücherliste. M3, Selection: ein Kästchen beim Zeigen, nach dem ersten an allen;
 // läuft die Auswahl, kreuzt ein Klick auf das Cover an. Ein Klick aufs Kästchen öffnet nie die Akte.
 describe('BuchKarte — ankreuzen', () => {
@@ -112,6 +143,7 @@ describe('BuchKarte — ein Buch in mehreren Auflagen', () => {
 					gesamt: 46,
 					verfuegbar: 41,
 					imZulauf: 0,
+					signaturen: [],
 					auflagen: [
 						{ id: 'neu', auflage: '4. Aufl.', erscheinungsjahr: 2023, gesamt_bestand: 4 },
 						{ id: 'b-1', auflage: '3. Aufl.', erscheinungsjahr: 2019, gesamt_bestand: 42 }

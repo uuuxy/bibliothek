@@ -1,3 +1,5 @@
+import { signaturenDesBuchs } from '../../lib/utils/exemplarSignaturen.js';
+
 /**
  * Zusammenfassen je Buch für den Medienkatalog (Suche & Filter); geladen wird mit
  * titelListe.svelte.js, gesucht mit titelsuche.js.
@@ -39,8 +41,9 @@ export function buecherJeBuch(alle, treffer) {
 }
 
 /**
- * Die Zahlen eines Buchs über seine Auflagen und die Liste für die Aufschlüsselung — in der
- * Form, die auflagenAufschluesselung auch im Bestellbedarf bekommt (gesamt_bestand).
+ * Die Zahlen eines Buchs über seine Auflagen, die Signaturen der gezählten Exemplare und die Liste
+ * für die Aufschlüsselung — in der Form, die auflagenAufschluesselung auch im Bestellbedarf
+ * bekommt (gesamt_bestand).
  * @param {any[]} liste die Auflagen, die neueste zuerst
  */
 function summeDesBuchs(liste) {
@@ -49,6 +52,7 @@ function summeDesBuchs(liste) {
 		gesamt: summe('gesamt'),
 		verfuegbar: summe('verfuegbar'),
 		imZulauf: summe('imZulauf'),
+		signaturen: signaturenDesBuchs(liste),
 		auflagen: liste.map((a) => ({
 			id: a.id,
 			auflage: a.auflage,

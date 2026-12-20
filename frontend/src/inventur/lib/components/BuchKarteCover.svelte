@@ -29,7 +29,7 @@
 	 *   gesamt?: number,
 	 *   verfuegbar?: number,
 	 *   imZulauf?: number,
-	 *   signatur?: string,
+	 *   signaturen?: string[],
 	 *   gewaehlt?: boolean,
 	 *   auswahlLaeuft?: boolean,
 	 *   onwaehlen?: () => void
@@ -46,11 +46,15 @@
 		gesamt,
 		verfuegbar,
 		imZulauf,
-		signatur = '',
+		signaturen = [],
 		gewaehlt = false,
 		auswahlLaeuft = false,
 		onwaehlen = undefined
 	} = $props();
+
+	// Der Chip kürzt, was nicht passt (M3 Chips: „Chips should truncate when the full label can't fit
+	// on screen“); alle Signaturen nennt die Sprechblase.
+	const signaturText = $derived(signaturen.join(' · '));
 </script>
 
 <div class="group/cover relative" data-waehlbar={onwaehlen ? '' : undefined}>
@@ -80,9 +84,14 @@
 
 	<div class="absolute inset-x-2 bottom-2 flex items-center gap-2">
 		<BestandChip {gesamt} {verfuegbar} {imZulauf} />
-		{#if signatur}
+		{#if signaturText}
 			<span class="ml-auto flex min-w-0">
-				<StatusChip text={signatur} icon="location_on" tip="Signatur {signatur}" kuerzen />
+				<StatusChip
+					text={signaturText}
+					icon="location_on"
+					tip="{signaturen.length > 1 ? 'Signaturen' : 'Signatur'} {signaturText}"
+					kuerzen
+				/>
 			</span>
 		{/if}
 	</div>

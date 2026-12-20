@@ -98,6 +98,21 @@ func TestExemplarSignatur_GiltUeberall(t *testing.T) {
 		t.Errorf("Suche „KS 11“: %d Treffer, erwartet „Andorra“", len(treffer))
 	}
 
+	// Der Treffer an der Theke nennt sie mit der Zahl ihrer Exemplare; „Die Physiker“ stehen nur unter
+	// der des Titels.
+	for suchtext, want := range map[string][]repository.SignaturBestand{
+		"Andorra":  {{Signatur: "KS 11 / Fri", Gesamt: 2, Verfuegbar: 2, Standorte: []repository.StandortZahl{}}},
+		"Physiker": nil,
+	} {
+		beimTippen, _, err := repository.NewKatalogAbfragen(pool).FindeTitelUnscharf(ctx, suchtext, 10)
+		if err != nil || len(beimTippen) != 1 {
+			t.Fatalf("FindeTitelUnscharf(%q) = %d Treffer, %v; erwartet einen", suchtext, len(beimTippen), err)
+		}
+		if diff := cmp.Diff(want, beimTippen[0].Signaturen); diff != "" {
+			t.Errorf("Treffer %q: eigene Signaturen (-erwartet +ist):\n%s", suchtext, diff)
+		}
+	}
+
 	// Die Katalogliste nennt die eigenen Signaturen mit ihren Zahlen und Standorten (Bücherliste, Suche
 	// im Browser). Ein Standort zählt beim Titel und bei der Signatur seines Exemplars.
 	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET standort = 'Lehrerschrank' WHERE id = $1`, k1); err != nil {

@@ -16,7 +16,8 @@ describe('buecherJeBuch', () => {
 		werkRang: 1,
 		gesamt: 4,
 		verfuegbar: 1,
-		imZulauf: 30
+		imZulauf: 30,
+		signatur: 'LMF Ma 7 / Lam'
 	};
 	const alt = {
 		id: 'alt',
@@ -28,7 +29,9 @@ describe('buecherJeBuch', () => {
 		werkRang: 2,
 		gesamt: 42,
 		verfuegbar: 40,
-		imZulauf: 0
+		imZulauf: 0,
+		signatur: 'LMF Ma 7 / Lam',
+		signaturen: [{ signatur: 'KS 3 / Lam', gesamt: 30 }]
 	};
 	const faust = { id: 'faust', title: 'Faust', gesamt: 3, verfuegbar: 2 };
 	const katalog = [faust, alt, neu];
@@ -36,6 +39,7 @@ describe('buecherJeBuch', () => {
 		gesamt: 46,
 		verfuegbar: 41,
 		imZulauf: 30,
+		signaturen: ['KS 3 / Lam', 'LMF Ma 7 / Lam'],
 		auflagen: [
 			{ id: 'neu', auflage: '4. Aufl.', erscheinungsjahr: 2023, gesamt_bestand: 4 },
 			{ id: 'alt', auflage: '3. Aufl.', erscheinungsjahr: 2019, gesamt_bestand: 42 }
