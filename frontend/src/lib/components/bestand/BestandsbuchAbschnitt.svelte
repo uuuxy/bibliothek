@@ -16,6 +16,7 @@
 		ordne,
 		wieGeliefert
 	} from '../ui/TabelleSortierKopf.svelte';
+	import BestandsbuchBarcodes from './BestandsbuchBarcodes.svelte';
 	import { anzahlText, formatDatum, formatZahl } from '../../utils/format.js';
 
 	const SCHRITT = 50;
@@ -64,17 +65,14 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each sichtbar as zeile, i (i)}
+			<!-- Nach der Zeile selbst, nicht nach ihrer Stelle: Aufgeklappt bleibt beim Sortieren, was
+			     aufgeklappt war. -->
+			{#each sichtbar as zeile (zeile)}
 				<tr>
 					{#each spalten as spalte (spalte.feld)}
 						<td class={spalte.klasse ?? ''}>
 							{#if spalte.feld === 'barcodes'}
-								<!-- Ein Barcode bricht nicht an seinem Bindestrich um, nur zwischen zweien. -->
-								{#each zeile.barcodes.split(', ') as teil, k (k)}{k > 0 ? ', ' : ''}<span
-										class="whitespace-nowrap"
-									>
-										{teil}
-									</span>{/each}
+								<BestandsbuchBarcodes barcodes={zeile.barcodes} anzahl={zeile.anzahl} />
 							{:else}
 								{spalte.feld === 'datum' ? formatDatum(zeile.datum) : zeile[spalte.feld]}
 							{/if}

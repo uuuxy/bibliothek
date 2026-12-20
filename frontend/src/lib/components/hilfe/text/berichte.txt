@@ -8,6 +8,7 @@
 - Ausdrucken: Öffnet das Blatt. Ist eine Mittelherkunft gewählt, steht nur sie darauf.
 - Nach Mittelherkunft filtern: Land, Schulträger oder Spende.
 - Mehr laden: Zeigt die nächsten Zeilen.
+- Alle … anzeigen: Klappt lange Barcode-Listen auf, „Weniger“ klappt sie zu. Auf dem Ausdruck stehen immer alle.
 - Nach Zugang sortieren: Ein Klick auf den Kopf der Spalte stellt das Neueste nach oben, ein zweiter wieder das Älteste. Der Ausdruck bleibt in der Reihenfolge des Buchs.
 ## Abgangsbuch | Berichte › Abgangsbuch | view_stock_books
 ~ ausgesondert, gelöscht, Abgang

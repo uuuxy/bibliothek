@@ -20,7 +20,7 @@ function mehrzeiligGekuerzt(s) {
  * Mehrzeilig gekürzter Text läuft in der Höhe über, einzeiliger in der Breite.
  * @param {Element} el
  */
-function schneidetAb(el) {
+export function schneidetAb(el) {
 	if (mehrzeiligGekuerzt(getComputedStyle(el))) return el.scrollHeight > el.clientHeight;
 	return el.scrollWidth > el.clientWidth;
 }

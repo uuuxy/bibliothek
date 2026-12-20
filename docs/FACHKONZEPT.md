@@ -1253,7 +1253,10 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   ([mittel_konzept.md](mittel_konzept.md) 7.1; die Inventarnummer ist der Barcode). Eine Zeile fasst
   zusammen, was in allen Spalten gleich ist (im Abgangsbuch: derselbe Tag, derselbe Grund); fortlaufende
   Barcodes ab drei stehen als „von – bis“, die Etiketten aus der bisherigen Bibliothekssoftware nach
-  ihrer Exemplarnummer; auf dem Blatt laufen sie um, statt gekürzt zu werden (`internal/bestandsbuch`). Ohne gewähltes Datum steht das vorige Schulhalbjahr da, weil „zu Beginn
+  ihrer Exemplarnummer; auf dem Blatt laufen sie um, statt gekürzt zu werden (`internal/bestandsbuch`).
+  Am Bildschirm zeigt eine Zeile höchstens drei Zeilen Barcodes, „Alle … anzeigen“ klappt den Rest auf
+  (`components/bestand/BestandsbuchBarcodes.svelte`, `frontend/e2e/abgangsbuch.spec.js`). Ohne gewähltes
+  Datum steht das vorige Schulhalbjahr da, weil „zu Beginn
   jedes Schulhalbjahres ein Ausdruck der Neuanschaffungen des vorhergehenden Halbjahres“ gedruckt wird
   (Leitfaden Lernmittelfreiheit, 11.5); jede Seite trägt „Seite x von y“. Zugangs- und Abgangsbuch
   teilen Bauteil und Abschnitts-Bildung (`components/bestand/Bestandsbuch.svelte`,
