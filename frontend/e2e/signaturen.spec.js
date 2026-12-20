@@ -244,17 +244,20 @@ test('Fächer: anlegen, umbenennen, löschen; am Buch steht nur der Name', async
 // Bei 1280 px Fensterbreite stehen Liste und Bücher nebeneinander, und alle Spalten bleiben im Bild.
 // Die rechte Spalte des Rasters hatte keine untere Grenze: Lange Titel machten die Tabelle breiter
 // als ihren Platz, „verliehen" rutschte hinter den Fensterrand. Links passen mehr als zwölf
-// Signaturen ins Bild, ohne dass die Seite selbst rollt.
+// Signaturen ins Bild, ohne dass die Seite selbst rollt. Die Signatur hat die Form eines Etiketts mit
+// Kürzel des Autors; mit 18 Zeichen ist sie kürzer als die Grenze: Bis 19 passen neben die Liste,
+// seit drei Köpfe einen Pfeil tragen.
 test('Signaturen bei 1280 px: die Bücher passen neben die Liste', async ({ page }) => {
 	const s = uniqueSuffix();
-	const basis = `E2E REG ${s}`;
+	const basis = `LMF ${s.slice(-8)}`;
+	const signatur = `${basis} / Mül`;
 	try {
 		seedSQL(`
             INSERT INTO buecher_titel (titel, autor, signatur) VALUES
                 ('E2E-Regal-${s} Wirtschaftsgeographie und Sozialwissenschaften für die gymnasiale Oberstufe, Einführungsphase',
-                 'Schmidt-Rottluff, Karl-Heinz; Müller-Lüdenscheidt, Annegret', '${basis}'),
+                 'Schmidt-Rottluff, Karl-Heinz; Müller-Lüdenscheidt, Annegret', '${signatur}'),
                 ('E2E-Regal-${s} Naturwissenschaften im Zusammenhang: Arbeitsbuch mit Lösungen',
-                 'Herausgebergemeinschaft der Fachkonferenz', '${basis}');
+                 'Herausgebergemeinschaft der Fachkonferenz', '${signatur}');
             INSERT INTO signatur_namen (signatur, name)
                 SELECT 'E2E Z ${s} ' || n, 'Zeile ' || n FROM generate_series(1, 40) n;
         `);

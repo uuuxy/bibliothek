@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, oeffneSystematik, uniqueSuffix } from './helpers.js';
 
-// Die Schlagwort-Pflege ist gekappt und ordnet am Server. Jeder Kopf schickt einen Namen, den die
-// Tür kennt: Ein unbekannter wäre ein 400, und statt der Liste stünde ein Ladefehler da.
+// Die Bücher einer Signatur und die Schlagwort-Pflege sind gekappt und ordnen am Server. Jeder Kopf
+// schickt einen Namen, den die Tür kennt: Ein unbekannter wäre ein 400, und statt der Liste stünde
+// ein Ladefehler da.
 
 /**
  * Klickt den Kopf und wartet auf die Antwort zu genau dieser Spalte.
@@ -15,6 +16,46 @@ async function sortiere(page, knopf, spalte) {
 	await knopf.click();
 	expect((await antwort).status(), `Antwort für „${spalte}“`).toBe(200);
 }
+
+test('Bücher einer Signatur: jeder Kopf ordnet am Server, ein zweiter Klick dreht um', async ({
+	page
+}) => {
+	const s = uniqueSuffix();
+	const basis = `E2E ORD ${s}`;
+	seedSQL(`
+		INSERT INTO buecher_titel (titel, autor, signatur) VALUES
+			('E2E-Ord-Anna-${s}',  'Zander', '${basis} / Ab'),
+			('E2E-Ord-Berta-${s}', 'Bauer',  '${basis} / Kl'),
+			('E2E-Ord-Clara-${s}', 'Mayer',  '${basis} / Mo');
+	`);
+	const rechts = page.getByRole('region', { name: 'Bücher der Signatur' });
+	const titel = rechts.getByRole('row').locator('td:nth-child(2)');
+	/** @param {string} name */
+	const kopf = (name) => rechts.getByRole('button', { name, exact: true });
+	/** @param {string[]} namen */
+	const folge = (namen) => namen.map((n) => `E2E-Ord-${n}-${s}`);
+	try {
+		await uiLogin(page);
+		await oeffneSystematik(page, 'Signaturen');
+		await page.getByLabel('Signatur suchen').fill(basis);
+		await page.getByRole('button', { name: new RegExp(`^${basis}`) }).click();
+		await expect(titel).toHaveText(folge(['Anna', 'Berta', 'Clara']));
+
+		await sortiere(page, kopf('Nach Titel sortieren'), 'titel');
+		// Der Kopf bleibt beim Ordnen stehen und behält den Fokus: Die Tastatur dreht gleich um.
+		await expect(kopf('Nach Titel absteigend sortieren')).toBeFocused();
+		const antwort = page.waitForResponse((r) => r.url().includes('sortierung=titel&richtung=ab'));
+		await page.keyboard.press('Enter');
+		await antwort;
+		await expect(titel).toHaveText(folge(['Clara', 'Berta', 'Anna']));
+		await sortiere(page, kopf('Nach Autor sortieren'), 'autor');
+		await expect(titel).toHaveText(folge(['Berta', 'Clara', 'Anna']));
+		await sortiere(page, kopf('Nach Signatur sortieren'), 'signatur');
+		await expect(titel).toHaveText(folge(['Anna', 'Berta', 'Clara']));
+	} finally {
+		seedSQL(`DELETE FROM buecher_titel WHERE titel LIKE 'E2E-Ord-%-${s}';`);
+	}
+});
 
 test('Schlagwort-Pflege: jeder Kopf ordnet am Server, ein zweiter Klick dreht um', async ({
 	page

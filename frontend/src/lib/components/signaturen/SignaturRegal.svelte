@@ -1,16 +1,16 @@
-<!-- @component SignaturRegal — die Bücher einer Signatur, in der Reihenfolge, in der sie stehen. -->
+<!-- @component SignaturRegal — die Bücher einer Signatur, wie sie im Regal stehen oder nach einer Spalte. -->
 <script>
 	import { apiGet } from '../../apiFetch.js';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
-	import Tabelle from '../ui/Tabelle.svelte';
+	import { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
+	import SignaturRegalTabelle from './SignaturRegalTabelle.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { resthoehe } from '../../actions/resthoehe.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { signaturMitName } from '../../utils/signaturen.js';
-	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 
 	/**
@@ -35,29 +35,38 @@
 	// Ein neuer Name ist dieselbe Signatur: Er lädt die Bücher nicht neu.
 	const signatur = $derived(gruppe?.signatur ?? '');
 
+	// Die Signatur, deren Bücher gerade dastehen.
+	let gezeigt = '';
+
 	// Neu laden, sobald eine andere Signatur gewählt wird. Ohne das Zurücksetzen von
-	// buecher/gekappt blieben beim Wechsel kurz die Bücher der vorigen stehen.
+	// buecher/gekappt blieben beim Wechsel kurz die Bücher der vorigen stehen. Nach einer neuen
+	// Ordnung bleibt die Liste stehen, bis die Antwort da ist: Wiche sie dem Ladekreis, fiele mit
+	// der Tastatur der Fokus vom Kopf.
 	$effect(() => {
 		const gewaehlt = signatur;
 		void versuch;
-		if (!gewaehlt) {
+		const { spalte, absteigend } = appState.systematikSortierung;
+		if (gezeigt !== gewaehlt) {
 			buecher = [];
 			gekappt = false;
-			return;
+			gezeigt = '';
 		}
+		if (!gewaehlt) return;
 		let abgebrochen = false;
-		laedt = true;
+		laedt = !gezeigt;
 		ladefehler = '';
-		buecher = [];
-		gekappt = false;
-		apiGet(`/api/signaturen/buecher?signatur=${encodeURIComponent(gewaehlt)}`)
+		const ordnung = `&sortierung=${spalte}&richtung=${absteigend ? 'ab' : 'auf'}`;
+		apiGet(`/api/signaturen/buecher?signatur=${encodeURIComponent(gewaehlt)}${ordnung}`)
 			.then((daten) => {
 				if (abgebrochen) return;
 				buecher = daten?.buecher ?? [];
 				gekappt = daten?.gekappt ?? false;
+				gezeigt = gewaehlt;
 			})
 			.catch((e) => {
-				if (!abgebrochen) ladefehler = fehlertext(e);
+				if (abgebrochen) return;
+				ladefehler = fehlertext(e);
+				gezeigt = '';
 			})
 			.finally(() => {
 				if (!abgebrochen) laedt = false;
@@ -67,12 +76,14 @@
 		};
 	});
 
-	// Gleicher Weg wie im Medienkatalog: über appState.activeBookId, damit der
-	// Deep-Link /medienkatalog/buch/{id} und der Zurück-Knopf funktionieren.
-	/** @param {string} titelId */
-	function oeffneBuch(titelId) {
-		appState.activeBookId = titelId;
-		uiStore.activeTab = 'book_detail';
+	let bereich = $state(/** @type {HTMLElement | undefined} */ (undefined));
+
+	// Geordnet wird am Server, die Liste ist gekappt. Die Ordnung steht in appState wie der Rollstand,
+	// damit die Liste aus der Buchakte zurück so dasteht; eine neue Ordnung beginnt oben.
+	/** @param {string} spalte */
+	function onsortiere(spalte) {
+		appState.systematikSortierung = naechsteSortierung(appState.systematikSortierung, spalte);
+		if (bereich) bereich.scrollTop = 0;
 	}
 
 	/** Aus der Buchakte zurück stehen die Bücher, wo sie standen; die einer anderen Signatur beginnen
@@ -137,6 +148,7 @@
 				</p>
 			{/if}
 			<div
+				bind:this={bereich}
 				use:resthoehe
 				use:zurStelle
 				onscroll={(e) => {
@@ -144,43 +156,7 @@
 				}}
 				class="overflow-x-auto lg:max-h-(--resthoehe) lg:overflow-y-auto"
 			>
-				<Tabelle beschriftung="Bücher der Signatur">
-					<thead>
-						<tr>
-							<th>Signatur</th>
-							<th>Titel</th>
-							<th>Autor</th>
-							<th class="text-right">Exemplare</th>
-							<th class="text-right">Verliehen</th>
-						</tr>
-					</thead>
-					<tbody>
-						<!-- Ein Titel kann zweimal kommen: unter seiner Signatur und unter der eigenen
-						     von Exemplaren, wenn beide zur Adresse gehören. -->
-						{#each buecher as buch (`${buch.titel_id} ${buch.signatur}`)}
-							<!-- Der Titel öffnet die Akte, nicht die Zeile: Eine Zeile mit onclick ist nur
-							     mit der Maus erreichbar. -->
-							<tr>
-								<td class="font-mono whitespace-nowrap">{buch.signatur}</td>
-								<!-- Titel und Autor brechen in Silben um, eine Zeichenfolge ohne Trennstelle
-								     notfalls im Wort: So passt die Tabelle neben die Liste, ohne dass eine
-								     Spalte aus dem Bild rutscht. -->
-								<td class="wrap-anywhere hyphens-auto">
-									<button
-										type="button"
-										onclick={() => oeffneBuch(buch.titel_id)}
-										class="cursor-pointer text-left hover:underline"
-									>
-										{buch.titel}
-									</button>
-								</td>
-								<td class="wrap-anywhere hyphens-auto">{buch.autor || '–'}</td>
-								<td class="text-right">{buch.exemplare}</td>
-								<td class="text-right">{buch.verliehen}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</Tabelle>
+				<SignaturRegalTabelle {buecher} sortierung={appState.systematikSortierung} {onsortiere} />
 			</div>
 		{/if}
 	{/if}
