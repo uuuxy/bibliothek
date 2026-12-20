@@ -218,6 +218,8 @@ func meldungZuGeaenderterLage(err error) (meldung string, ok bool) {
 		return "Diese Ausleihe gibt es nicht mehr. Bitte die Akte neu laden.", true
 	case errors.Is(err, repository.ErrSchuldnerAnonymisiert):
 		return "Dieser Leser ist inzwischen anonymisiert, eine Forderung an ihn ist nicht mehr möglich", true
+	case errors.Is(err, repository.ErrSchuldnerImPapierkorb):
+		return "Dieser Leser liegt inzwischen im Papierkorb, eine Forderung an ihn ist erst nach dem Zurückholen möglich", true
 	case errors.Is(err, repository.ErrAusleiheFremd):
 		return "Ein gewähltes Buch ist nicht an dieses Kind ausgeliehen", true
 	case errors.Is(err, repository.ErrAusleiheOhneBuch):

@@ -189,16 +189,25 @@ func ladeSchadensAusleihe(ctx context.Context, tx pgx.Tx, meldung schadensMeldun
 	default:
 		return a, ErrAusleiheOhneBuch
 	}
-	var kollegium, anonymisiert bool
+	// FOR KEY SHARE ist die Sperre, die der Fremdschlüssel der Forderung ohnehin nimmt, nur früher:
+	// Legt ein anderer Platz den Leser gerade in den Papierkorb, wartet die Meldung und sieht ihn
+	// dort; kommt sie zuerst, findet das Löschen ihre Forderung und lehnt ab.
+	var kollegium, anonymisiert, imPapierkorb bool
 	if err := tx.QueryRow(ctx,
-		`SELECT art <> 'schueler', anonymized_at IS NOT NULL FROM leser WHERE id = $1`, a.schuelerID,
-	).Scan(&kollegium, &anonymisiert); err != nil {
+		`SELECT art <> 'schueler', anonymized_at IS NOT NULL, deleted_at IS NOT NULL
+		 FROM leser WHERE id = $1 FOR KEY SHARE`, a.schuelerID,
+	).Scan(&kollegium, &anonymisiert, &imPapierkorb); err != nil {
 		return a, err
 	}
 	// Die Akte stand offen, als die Karenz des Ehemaligen endete. Eine Forderung an ihn könnte
 	// niemand zustellen, und unbezahlt hielte sie den Datensatz vor der Löschung fest.
 	if anonymisiert {
 		return a, ErrSchuldnerAnonymisiert
+	}
+	// In den Papierkorb kommt nur, wer nichts offen hat (pruefeKeineOffenenVorgaenge). Eine
+	// Forderung dort zählte kein Wächter, und sie hielte den Leser auf Dauer im Papierkorb.
+	if imPapierkorb {
+		return a, ErrSchuldnerImPapierkorb
 	}
 	a.ohneForderung = a.ohneForderung || kollegium
 	return a, nil

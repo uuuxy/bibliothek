@@ -615,7 +615,8 @@ was dort fehlt:
   Portal“ zusätzlich „Benutzer & Rechte verwalten“, für ein Admin-Konto ein Admin) legt den Leser in
   den Papierkorb; Ausleihhistorie und Name bleiben für ein Zurückholen. Nach 180 Tagen löscht ihn der
   nächtliche Lauf endgültig, einen Schüler in derselben Nacht vorher anonymisiert; offene Ausleihen
-  und unbezahlte Forderungen halten beides. Für einen Ehemaligen im Papierkorb läuft die Karenz weiter
+  und unbezahlte Forderungen halten beides. Eine Schadensmeldung aus einer Akte, die beim Löschen noch
+  offen stand, legt an ihn keine Forderung an (409); erst nach dem Zurückholen. Für einen Ehemaligen im Papierkorb läuft die Karenz weiter
   und kann früher enden; der Löschdialog sagt deshalb „bis zu 180 Tage“.
 - **Ehemalige auf einmal löschen:** Unter „Ehemalige“ lassen sie sich ankreuzen und zusammen in den
   Papierkorb legen (`DELETE /api/schueler`). Wer noch Bücher oder Geräte hat, geht nur mit dem eigenen
