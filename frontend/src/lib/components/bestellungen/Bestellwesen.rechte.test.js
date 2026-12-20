@@ -12,6 +12,10 @@ import { apiFetch, apiGet, apiPost } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { warenkorb } from '../../stores/warenkorb.svelte.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import {
+	druckWarteschlange,
+	leereDruckwarteschlange
+} from '../../stores/druckWarteschlange.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { beginneBestellungenVorn } from '../../../inventur/lib/store.svelte.js';
 import Bestellwesen from './Bestellwesen.svelte';
@@ -127,7 +131,9 @@ describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 		['ohne das Recht auf die Etiketten', ['view_books', 'edit_books'], undefined]
 	])('%s', async (_name, zusatz, aktion) => {
 		vi.mocked(apiPost).mockResolvedValue({
-			received_items: [{ id: 'e1', barcode_id: 'B-1', etikett_gedruckt: false }]
+			received_items: [{ barcode_id: 'B-2' }],
+			// Der Server zählt die früher eingebuchten derselben Bestellung mit.
+			etiketten_offen: [{ barcode_id: 'B-1' }, { barcode_id: 'B-2' }]
 		});
 		seiteMit(['view_orders', 'receive_deliveries', ...zusatz]);
 		await fireEvent.click(await screen.findByRole('tab', { name: /^Wareneingang/ }));
@@ -137,8 +143,13 @@ describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
 
 		await vi.waitFor(() => expect(snackbars.toasts).toHaveLength(1));
-		expect(snackbars.toasts[0].message).toContain('braucht noch ein Etikett');
+		expect(snackbars.toasts[0].message).toBe('Eingebucht. 2 Exemplare brauchen noch ein Etikett.');
 		expect(snackbars.toasts[0].aktion?.label).toBe(aktion);
+		snackbars.toasts[0].aktion?.onClick();
+		expect(druckWarteschlange.copies).toEqual(
+			aktion ? [{ barcode_id: 'B-1' }, { barcode_id: 'B-2' }] : null
+		);
+		leereDruckwarteschlange();
 		const gezaehlt = JSON.stringify(vi.mocked(apiFetch).mock.calls).includes('etiketten-offen');
 		expect(gezaehlt).toBe(zusatz.includes('edit_copies'));
 	});

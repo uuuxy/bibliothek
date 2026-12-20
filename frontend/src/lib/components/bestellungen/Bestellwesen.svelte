@@ -17,6 +17,7 @@
 	import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 	import AnliegenListe from './AnliegenListe.svelte';
 	import { resthoehe } from '../../actions/resthoehe.js';
+	import { anzahlText } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
@@ -61,8 +62,8 @@
 		bestellStore.loadKonfiguration();
 	});
 
-	/** @param {any[]} receivedItems */
-	async function beiWareneingang(receivedItems) {
+	/** @param {any[]} etikettenOffen Eingebuchte Exemplare derselben Bestellungen ohne Etikett */
+	async function beiWareneingang(etikettenOffen) {
 		// Wer während des Einbuchens einen anderen Reiter geöffnet hat, bleibt dort.
 		if (appState.bestellReiter === 'wareneingang') appState.bestellReiter = 'bestellungen';
 		await bestellStore.loadIncomingShipments();
@@ -72,24 +73,21 @@
 		// wie in hintergrundAbrufe; wer nur einbucht, bekaeme eine Ablehnung.
 		if (hatRecht(authStore.currentUser, 'edit_copies')) uiStore.fetchOffeneEtiketten();
 
-		// Der stehende Streifen ist weg, die ÜBERGABE aber nicht: Wer gerade eingebucht hat,
-		// soll genau DIESE Exemplare drucken koennen — nicht sie zwischen tausenden offenen
-		// Etiketten im Druck-Center wiederfinden muessen. Deshalb eine Snackbar mit Aktion
-		// (M3: genau eine Folgehandlung), die druckWarteschlange.copies wie zuvor befuellt.
-		//
-		// Der Unterschied zum Streifen ist die Lebensdauer: Der Hinweis beschreibt einen
-		// MOMENT. Der dauerhafte Zustand („es liegen Etiketten an") steht im Badge am
-		// Druck-Center und nicht mehr auf dieser Seite.
-		const ohneEtikett = receivedItems.filter((item) => !item.etikett_gedruckt);
-		if (ohneEtikett.length > 0) {
+		// Wer gerade eingebucht hat, soll die Etiketten dieser Lieferung drucken können, ohne sie
+		// zwischen tausenden offenen im Druck-Center wiederzufinden: eine Snackbar mit Aktion (M3:
+		// genau eine Folgehandlung), die den Druckauftrag füllt. Sie ersetzt die Meldung davor samt
+		// Knopf; deshalb zählt die Liste des Servers die früher eingebuchten der Bestellung mit.
+		// Der dauerhafte Zustand („es liegen Etiketten an") steht im Badge am Druck-Center.
+		const anzahl = etikettenOffen.length;
+		if (anzahl > 0) {
 			snackbars.addToast(
-				`Eingebucht. ${ohneEtikett.length} ${ohneEtikett.length === 1 ? 'Exemplar braucht' : 'Exemplare brauchen'} noch ein Etikett.`,
+				`Eingebucht. ${anzahlText(anzahl, 'Exemplar braucht', 'Exemplare brauchen')} noch ein Etikett.`,
 				'success',
 				darfEtiketten
 					? {
 							label: 'Etiketten drucken',
 							onClick: () => {
-								druckWarteschlange.copies = ohneEtikett;
+								druckWarteschlange.copies = etikettenOffen;
 							}
 						}
 					: undefined

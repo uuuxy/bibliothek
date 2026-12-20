@@ -166,12 +166,17 @@ describe('Wareneingang: vorgemerkte Exemplare', () => {
 		{ barcode_id: 'B-7', titel: 'Titel A', abholfach: 'Anna Warte, 07B' },
 		{ barcode_id: 'B-8', titel: 'Titel A', abholfach: 'Ben Warte, 07C' }
 	];
+	// Was danach ein Etikett braucht, nennt der Server; früher Eingebuchtes steht mit darin.
+	const etikettenOffen = [{ barcode_id: 'B-1', titel: 'Titel davor' }, frei];
 
 	/** @param {any[] | Promise<any[]>} eingebucht */
 	async function bucheEin(eingebucht) {
 		const onReceived = vi.fn(() => snackbars.addToast('Eingebucht.', 'success'));
 		holen.mockResolvedValue([gruppe(['e1'])]);
-		vi.mocked(apiPost).mockImplementation(async () => ({ received_items: await eingebucht }));
+		vi.mocked(apiPost).mockImplementation(async () => ({
+			received_items: await eingebucht,
+			etiketten_offen: etikettenOffen
+		}));
 		// Der Dialog hängt in App.svelte, neben der Ansicht.
 		render(AbholfachDialog);
 		const screen = render(Wareneingang, { onReceived, incomingShipments: [gruppe(['e1'])] });
@@ -197,14 +202,14 @@ describe('Wareneingang: vorgemerkte Exemplare', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Verstanden' }));
 		expect(onReceived).toHaveBeenCalledOnce();
-		expect(onReceived).toHaveBeenCalledWith(items);
+		expect(onReceived).toHaveBeenCalledWith(etikettenOffen);
 		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
 	it('geht auch mit Escape zu', async () => {
 		const { screen, onReceived } = await bucheEin([vorgemerkt[0]]);
 		await fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' });
-		expect(onReceived).toHaveBeenCalledWith([vorgemerkt[0]]);
+		expect(onReceived).toHaveBeenCalledWith(etikettenOffen);
 		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
@@ -230,7 +235,7 @@ describe('Wareneingang: vorgemerkte Exemplare', () => {
 
 	it('fragt nichts, wenn niemand wartet', async () => {
 		const { screen, onReceived } = await bucheEin([frei]);
-		await vi.waitFor(() => expect(onReceived).toHaveBeenCalledWith([frei]));
+		await vi.waitFor(() => expect(onReceived).toHaveBeenCalledWith(etikettenOffen));
 		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 });

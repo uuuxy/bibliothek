@@ -79,21 +79,21 @@ func enthaeltBarcode(liste []druck.ExemplarOhneEtikett, barcode string) bool {
 
 // wareneingang bucht alle noch nicht freigegebenen Exemplare ein — wie der Knopf im
 // Bestellwesen, über denselben Dienst.
-func wareneingang(t *testing.T, pool *pgxpool.Pool) []service.EingebuchtesExemplar {
+func wareneingang(t *testing.T, pool *pgxpool.Pool) service.WareneingangErgebnis {
 	t.Helper()
 	ctx := context.Background()
 	ids := testdaten.LadeExemplarIDsDerBestellung(t, pool)
 	if len(ids) == 0 {
 		t.Fatal("nichts einzubuchen — der Testaufbau hat keine Exemplare erzeugt")
 	}
-	items, err := service.BucheWareneingang(ctx, pool, repository.NewProtokollAbfragen(pool), service.WareneingangAngaben{
+	ergebnis, err := service.BucheWareneingang(ctx, pool, repository.NewProtokollAbfragen(pool), service.WareneingangAngaben{
 		ExemplarIDs:  ids,
 		BearbeiterID: "",
 	})
 	if err != nil {
 		t.Fatalf("Wareneingang: %v", err)
 	}
-	return items
+	return ergebnis
 }
 
 func TestEtikettenkette_NormalerLieferantBleibtAufDerListeBisGedruckt(t *testing.T) {
@@ -120,12 +120,10 @@ func TestEtikettenkette_NormalerLieferantBleibtAufDerListeBisGedruckt(t *testing
 	}
 
 	// Wareneingang: freigeben, ohne den Etikettenstatus anzufassen.
-	items := wareneingang(t, pool)
-	for _, item := range items {
-		if item.EtikettGedruckt {
-			t.Errorf("%s kommt aus dem Wareneingang als 'Etikett gedruckt' zurück — der Druckvorschlag "+
-				"nach der Lieferung würde dieses Buch überspringen", item.BarcodeID)
-		}
+	ergebnis := wareneingang(t, pool)
+	if len(ergebnis.EtikettenOffen) != len(barcodes) {
+		t.Errorf("der Druckvorschlag nach der Lieferung nennt %+v, erwartet alle %d Bücher ohne Etikett",
+			ergebnis.EtikettenOffen, len(barcodes))
 	}
 
 	// Nachdruck-Liste und Zähler müssen dasselbe sagen.
@@ -196,12 +194,8 @@ func TestEtikettenkette_HauptlieferantErscheintNieAufDerNachdruckListe(t *testin
 			"der Händler klebt selbst", len(liste), anzahl)
 	}
 
-	items := wareneingang(t, pool)
-	for _, item := range items {
-		if !item.EtikettGedruckt {
-			t.Errorf("%s meldet nach dem Wareneingang 'Etikett fehlt' — die Bibliothek bekäme einen "+
-				"Druckvorschlag für ein bereits beklebtes Buch", item.BarcodeID)
-		}
+	if ergebnis := wareneingang(t, pool); len(ergebnis.EtikettenOffen) != 0 {
+		t.Errorf("die Bibliothek bekäme einen Druckvorschlag für bereits beklebte Bücher: %+v", ergebnis.EtikettenOffen)
 	}
 
 	liste, anzahl = offeneEtikettenUeberTuer(t, srv)
