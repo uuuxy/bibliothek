@@ -206,6 +206,7 @@ _Ausleihe (Theke)_.
   _Einstellungen → Klassenleitungen_ jemand anderes steht. _Wieder aktiv setzen_ gibt der Person die
   Klasse zurück, solange dort niemand anderes steht. Erkannt wird sie an der Adresse ihres Zugangs: Ist
   für die Klasse eine andere Adresse derselben Person eingetragen, geht die Mahnliste weiter dorthin.
+  Die Adresse ihres Zugangs nimmt auch die _Alternative Empfänger-E-Mail_ im Versandfenster nicht an.
 - **Löschen:** Mit einem Kollegen fällt sein Zugang zu „Mein Portal“ (dann nur mit _Benutzer &
   Rechte_, ein Admin-Konto nur durch einen Admin). Ein Ehemaliger lässt sich kürzer als 180 Tage
   wiederherstellen, wenn seine Karenzzeit früher endet (§8).

@@ -142,3 +142,29 @@ func (t *Tueren) KlassenleitungLoeschen() http.HandlerFunc {
 		w.WriteHeader(http.StatusNoContent)
 	}
 }
+
+// leseVersandAnfrage liest die Auswahl eines Versands an Klassen (leseKlassenVersandAnfrage) und weist
+// dazu eine Umleitung an die Adresse eines Ehemaligen ab, wie KlassenleitungSetzen den Eintrag: Die
+// Listen nennen Schüler mit ihren Büchern.
+func (t *Tueren) leseVersandAnfrage(w http.ResponseWriter, r *http.Request) (klassenVersandAnfrage, bool) {
+	req, ok := leseKlassenVersandAnfrage(w, r)
+	if !ok || req.Umleitung == "" {
+		return req, ok
+	}
+	adresse, err := mail.ParseAddress(req.Umleitung)
+	if err != nil {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "„"+req.Umleitung+"“ ist keine E-Mail-Adresse", err)
+		return req, false
+	}
+	ehemalig, err := repository.IstAdresseEinesEhemaligen(r.Context(), t.DB.Pool, adresse.Address)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		return req, false
+	}
+	if ehemalig {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict,
+			"Diese Person ist als ehemalig markiert und bekommt keine Listen mit Schülern. Bitte eine andere Adresse eintragen.", nil)
+		return req, false
+	}
+	return req, true
+}

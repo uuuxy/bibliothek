@@ -227,3 +227,31 @@ func TestKlassenleitungSetzen_LehntDieAdresseEinesEhemaligenAb(t *testing.T) {
 		t.Errorf("dieselbe Adresse, wieder aktiv: Status %d — %s, erwartet 200", rec.Code, rec.Body.String())
 	}
 }
+
+// Die Umleitung im Versanddialog ist eine von Hand genannte Adresse wie der Eintrag der
+// Klassenleitung. Gehört sie einem Ehemaligen, geht keine Liste hinaus, und die Tür sagt warum.
+func TestVersandUmleitung_LehntDieAdresseEinesEhemaligenAb(t *testing.T) {
+	p := baueLeitungsProbe(t)
+	rumpf := `{"klassen":["` + klasseDesTests + `"],"override_email":"KORA@leitung-ehemalig.example"}`
+	for _, pfad := range []string{"/api/mail/send-bulk-overdue", "/api/abgaenger/mail"} {
+		p.markiere(t, true)
+		post, sitzungen := tuertest.FangeMailAb(t)
+		p.srv.Mail = post
+		rec := p.rufe(t, http.MethodPost, pfad, rumpf)
+		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "als ehemalig markiert") {
+			t.Errorf("POST %s an einen Ehemaligen: Status %d — %s, erwartet 409 mit dem Grund", pfad, rec.Code, rec.Body.String())
+		}
+		select {
+		case s := <-sitzungen:
+			t.Errorf("POST %s: Die Liste ging an den Ehemaligen:\n%s", pfad, smtptest.Kopf(s.Nachricht))
+		default:
+		}
+
+		p.markiere(t, false)
+		if rec := p.rufe(t, http.MethodPost, pfad, rumpf); rec.Code != http.StatusOK {
+			t.Errorf("POST %s, wieder aktiv: Status %d — %s, erwartet 200", pfad, rec.Code, rec.Body.String())
+		} else if mail := smtptest.WarteAufMail(t, sitzungen); !strings.Contains(strings.ToLower(mail), "kora@leitung-ehemalig.example") {
+			t.Errorf("POST %s, wieder aktiv: Die Mail ging nicht an die Umleitung:\n%s", pfad, smtptest.Kopf(mail))
+		}
+	}
+}

@@ -609,7 +609,8 @@ was dort fehlt:
   Einstellungen → Klassenleitungen fehlt sie, und die Selbstprüfung nennt sie. Gespeichert bleibt die
   Zuordnung, damit „Wieder aktiv setzen“ sie zurückgibt. Erkannt wird die Person an der Adresse ihres
   Kontos (`adresseEinesEhemaligenSQL`); eine eingetragene Adresse, die zu keinem Konto gehört, bekommt
-  weiter Post.
+  weiter Post. Dieselbe Prüfung gilt für die Adresse, die im Versanddialog statt der Klassenleitung
+  genannt wird: Gehört sie einem Ehemaligen, geht nichts hinaus, und die Tür sagt den Grund (409).
 - **Papierkorb:** Löschen in der Akte (Recht „Leser löschen“; bei einem Kollegen mit Zugang zu „Mein
   Portal“ zusätzlich „Benutzer & Rechte verwalten“, für ein Admin-Konto ein Admin) legt den Leser in
   den Papierkorb; Ausleihhistorie und Name bleiben für ein Zurückholen. Nach 180 Tagen löscht ihn der
