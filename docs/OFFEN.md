@@ -45,7 +45,7 @@ Nur, was kein Test leisten kann.
   Anschreiben; der Topf überall auf einen Blick, auch im Wareneingang. (5.273)
 - [ ] Alte Stände und Texte auf GitHub bereinigen (Schritt 2), sobald die IT 7.11.2 oder neuer
   eingespielt hat; vorher deine Antwort auf die Frage zu den Texten. (5.277)
-- [ ] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
+- [x] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 - [x] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
   den größten Teil trägt ein Test der Etiketten. (5.278)
@@ -65,7 +65,7 @@ Nur, was kein Test leisten kann.
   (5.270)
 - [x] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
-- [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
+- [x] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 - [x] Wareneingang: Bucht man die Titel einer Bestellung einzeln ein, nennen die Meldung und
   „Etiketten drucken“ nur die Exemplare des letzten Klicks. (5.281)
 
@@ -87,16 +87,6 @@ Neue Etiketten der Schülerbücherei tragen den Wortlaut der alten Etiketten aus
 am 28.09.2026). Er wird beim Einrichten unter Einstellungen → Schule eingetragen; ohne Eintrag
 trägt ein neues Etikett keinen Vermerk.
 
-### 5.268 Sperre an einem bestellten Exemplar
-
-Wer ein bestelltes Exemplar in der Buchakte mit einer Sperre speichert, verliert sie beim Einbuchen.
-Die Maske wählt für bestellte schon „Gesperrt“ vor, deshalb ist eine gewollte Sperre am Exemplar
-nicht zu erkennen.
-
-Vorschlag: in der Buchakte ein eigener Stand „Bestellt“.
-
-Nächster Schritt: entscheiden, ob er gebaut wird, vorher mit Bild.
-
 ### 5.270 Überfällig-Automatik und gesuchte Bücher
 
 Die Überfällig-Automatik an der Theke (`repository.ZaehleUeberfaelligeAusleihen`, FACHKONZEPT §2.2)
@@ -107,15 +97,6 @@ derselben Regel (`leser_liste.go`).
 Vorschlag: beide lassen gesuchte Bücher aus (`sqlAusleiheNichtGesucht`).
 
 Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
-
-### 5.272 Überschrift über dem geteilten Warenkorb
-
-Die Bücherei hat einen Warenkorb, den alle teilen, die Bestellungen verwalten dürfen
-([FACHKONZEPT.md](FACHKONZEPT.md) 7, „Warenkorb“). Darüber steht „Deine Bestellung“
-(`BestellEntwurf.svelte`), als gehöre er dem angemeldeten Konto.
-
-Nächster Schritt: eine Überschrift vorschlagen, die den geteilten Warenkorb nennt, mit Bild;
-geändert wird sie nur auf Auftrag.
 
 ### 5.276 Nachlass der vorhandenen Lieferanten
 
