@@ -1690,21 +1690,21 @@
 		"bild": {
 			"name": "k-haendler",
 			"b": 1000,
-			"h": 884
+			"h": 904
 		},
 		"stellen": {
 			"Bestellung jetzt bestätigen": {
 				"x": 19.6,
-				"y": 89.36,
+				"y": 89.6,
 				"b": 20.36,
-				"h": 4.53,
+				"h": 4.43,
 				"ecke": "rechts"
 			},
 			"Kleine Etiketten auf A4-Bogen, Große Lernmittel-Etiketten, 4 je A4-Blatt": {
 				"x": 19.6,
-				"y": 65.37,
+				"y": 66.13,
 				"b": 52.37,
-				"h": 4.53,
+				"h": 4.43,
 				"ecke": "rechts"
 			}
 		}
@@ -2541,6 +2541,13 @@
 				"b": 2.87,
 				"h": 7.02,
 				"ecke": "unten"
+			},
+			"Nach Signatur sortieren, Nach Titel sortieren, Nach Autor sortieren": {
+				"x": 44,
+				"y": 57.84,
+				"b": 33.11,
+				"h": 4.39,
+				"ecke": "rechts"
 			}
 		}
 	},
