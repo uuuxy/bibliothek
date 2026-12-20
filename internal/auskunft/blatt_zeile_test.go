@@ -12,9 +12,9 @@ import (
 )
 
 // Eine Bezeichnung, die breiter ist als ihre Spalte, bricht dort um, statt in den Wert daneben
-// zu laufen: Jedes gedruckte Stück passt in die 55 mm der Spalte, und die Stücke ergeben in
-// ihrer Folge die ganze Bezeichnung. Beide Bezeichnungen stehen in jeder Auskunft über einen
-// Leser aus der bisherigen Software.
+// zu laufen: Jedes gedruckte Stück passt in die Spalte ohne die Ränder der Zelle, und die Stücke
+// ergeben in ihrer Folge die ganze Bezeichnung. Beide Bezeichnungen stehen in jeder Auskunft über
+// einen Leser aus der bisherigen Software.
 func TestDSGVOZeile_LangeBezeichnungBrichtInIhrerSpalteUm(t *testing.T) {
 	a := Antwort{Stammdaten: Stammdaten{Altdaten: json.RawMessage(`{"Angabe":"Wert"}`)}}
 	roh, err := ErzeugeBlatt(a, pdf.SchuleInfo{Name: "Testschule"})
@@ -22,6 +22,7 @@ func TestDSGVOZeile_LangeBezeichnungBrichtInIhrerSpalteUm(t *testing.T) {
 		t.Fatal(err)
 	}
 	texte := pdftest.TexteInReihenfolge(t, roh)
+	platz := bezeichnungsSpalte - 2*pdfzeichen.NewDokument().GetCellMargin()
 	for _, bezeichnung := range []string{"Aus der bisherigen Bibliothekssoftware: Angaben", "Von einem ähnlichen Leser unterschieden am"} {
 		erstes := strings.Fields(bezeichnung)[0] + " "
 		gefunden := false
@@ -38,8 +39,8 @@ func TestDSGVOZeile_LangeBezeichnungBrichtInIhrerSpalteUm(t *testing.T) {
 			}
 			gefunden = true
 			for _, stueck := range stuecke {
-				if breite := pdftest.Breite(stueck, pdfzeichen.Schrift, "B", 9); breite > 53 {
-					t.Errorf("%q steht %.1f mm breit, die Spalte lässt 53 mm", stueck, breite)
+				if breite := pdftest.Breite(stueck, pdfzeichen.Schrift, "B", zeilenSchrift); breite > platz {
+					t.Errorf("%q steht %.1f mm breit, die Spalte lässt %.1f mm", stueck, breite, platz)
 				}
 			}
 		}
