@@ -90,7 +90,9 @@ export function erzeugeOmniboxEingabe({
 		const nummer = !auftrag.getippt || istGetippteNummer(q);
 		const gesucht = stehtNoch(q) && (await suche.zeigeTreffer());
 		if (stehtNoch(q)) {
-			const leser = gemeinterLeser(q, suche.suchTreffer);
+			// Nur aus der Liste zu diesem Text: Hat eine neuere Suche die von Enter überholt, gehört
+			// die Liste zu einem anderen.
+			const leser = gesucht ? gemeinterLeser(q, suche.suchTreffer) : null;
 			if (leser) return buche({ ...auftrag, q: `leser:${leser.id}` });
 			// Nur ein Text behält seine Liste: Über einer Nummer verdeckte sie die Meldung.
 			if (!nummer) {

@@ -135,6 +135,47 @@ describe('Omnibox: Enter ohne Markierung', () => {
 	it('rät nicht, wenn daneben ein Buch steht', async () => {
 		expect(await druecke([{ id: 'b1', titel: 'Hoffmanns Erzählungen' }])).toEqual(['Hoffmann']);
 	});
+
+	// Überholt eine neuere Suche die von Enter, bleibt ihre Liste stehen, und die gehört zu einem
+	// anderen Text: zu „Schmit“, während im Feld wieder „Schmi“ steht.
+	it('öffnet niemanden aus der Liste eines anderen Textes', async () => {
+		const tim = {
+			id: 't1',
+			vorname: 'Tim',
+			nachname: 'Schmit',
+			art: 'schueler',
+			barcode_id: 'S-2'
+		};
+		const store = erzeugeOmniboxStore();
+		/** @type {(antwort: any) => void} */
+		let gibErste = () => {};
+		vi.mocked(apiFetch)
+			.mockImplementationOnce(() => new Promise((ja) => (gibErste = ja)))
+			.mockImplementation(
+				async () =>
+					/** @type {any} */ ({ ok: true, json: async () => ({ students: [tim], books: [] }) })
+			);
+		vi.mocked(apiClient.post).mockImplementation(async (_pfad, rumpf) =>
+			/** @type {any} */ (rumpf).query === 'leser:t1'
+				? geladen(tim)
+				: /** @type {any} */ ({ ok: true, json: async () => ({ type: 'search_results' }) })
+		);
+
+		store.eingabe = 'Schmi';
+		const enter = store.fuehreAktionAus(new Event('submit'));
+		await vi.advanceTimersByTimeAsync(0);
+		store.eingabe = 'Schmit';
+		store.suche.verarbeiteEingabe();
+		await vi.advanceTimersByTimeAsync(300);
+		store.eingabe = 'Schmi';
+		gibErste({ ok: true, json: async () => ({ students: [leser, tim], books: [] }) });
+		await enter;
+
+		const anfragen = vi
+			.mocked(apiClient.post)
+			.mock.calls.map((c) => /** @type {any} */ (c[1]).query);
+		expect(anfragen, 'Enter auf „Schmi“ öffnete Tim aus der Liste zu „Schmit“').toEqual(['Schmi']);
+	});
 });
 
 // Den markierten Treffer nimmt die Taste (actions/tastaturNavigation.js). Öffnet die Buchakte den
