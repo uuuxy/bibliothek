@@ -32,7 +32,7 @@
 @ klick wareneingang
 1. Die Liste zeigt, was bestellt ist. Setz die Kästchen an dem, was angekommen ist. „Alle auswählen“ nimmt alles.
 2. Klick auf „Einbuchen“.
-3. Klick in der Meldung auf „Etiketten drucken“.
+3. Klick in der Meldung auf „Etiketten drucken“. Buchst du mehrmals nacheinander ein, genügt das nach dem letzten Mal.
 - Auswahl aufheben: Nimmt alle Kästchen weg.
 ! Von einem Titel ist erst ein Teil da: Das Kästchen bucht immer alle ein. Kleben die Etiketten schon auf den Büchern, scann die angekommenen an der Theke: Sie meldet „Buch reaktiviert“, und der Rest bleibt in der Liste.
 ! Ins Abholfach legen: Ein eingebuchtes Buch ist vorgemerkt. Leg es ins Abholfach und klick auf „Verstanden“.

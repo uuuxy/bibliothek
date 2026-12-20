@@ -280,7 +280,7 @@ func (t *Tueren) WareneingangBuchen() http.HandlerFunc {
 
 		protokollAbfragen := repository.NewProtokollAbfragen(t.DB.Pool)
 
-		eingebucht, err := service.BucheWareneingang(ctx, t.DB.Pool, protokollAbfragen, service.WareneingangAngaben{
+		ergebnis, err := service.BucheWareneingang(ctx, t.DB.Pool, protokollAbfragen, service.WareneingangAngaben{
 			ExemplarIDs:  req.ExemplarIDs,
 			BearbeiterID: bearbeiterID,
 		})
@@ -297,13 +297,14 @@ func (t *Tueren) WareneingangBuchen() http.HandlerFunc {
 		// Ein anderer Arbeitsplatz hätte die Lieferung sonst weiter in der Liste. Ein neues Exemplar
 		// bedient den Nächsten auf der Warteliste, dessen Akte dann „abholbereit“ zeigt.
 		t.MeldeBestellstand()
-		if len(eingebucht) > 0 {
+		if len(ergebnis.Eingebucht) > 0 {
 			t.MeldeAusleihAenderung("")
 		}
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
-			"status":         "success",
-			"received_count": len(eingebucht),
-			"received_items": eingebucht,
+			"status":          "success",
+			"received_count":  len(ergebnis.Eingebucht),
+			"received_items":  ergebnis.Eingebucht,
+			"etiketten_offen": ergebnis.EtikettenOffen,
 		})
 	}
 }

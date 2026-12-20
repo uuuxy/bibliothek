@@ -8,15 +8,21 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// EingebuchtesExemplar ist ein Exemplar, das der Wareneingang eingebucht hat. EtikettGedruckt
-// sagt der Oberfläche, ob sie den Druck des Etiketts anbietet.
+// EingebuchtesExemplar ist ein Exemplar, das der Wareneingang eingebucht hat.
 type EingebuchtesExemplar struct {
-	BarcodeID       string `json:"barcode_id"`
-	Titel           string `json:"titel"`
-	Autor           string `json:"autor"`
-	EtikettGedruckt bool   `json:"etikett_gedruckt"`
+	BarcodeID string `json:"barcode_id"`
+	Titel     string `json:"titel"`
+	Autor     string `json:"autor"`
 	// Abholfach nennt den Schüler, für den das Exemplar ins Abholfach gehört; leer heißt ins Regal.
 	Abholfach string `json:"abholfach,omitempty"`
+}
+
+// WareneingangErgebnis ist, was ein Wareneingang gebucht hat. EtikettenOffen sind die Exemplare, deren
+// Druck die Oberfläche danach anbietet: alle eingebuchten derselben Bestellungen ohne Etikett, auch
+// die eines früheren Wareneingangs (repository.LadeOffeneEtikettenZumEingang).
+type WareneingangErgebnis struct {
+	Eingebucht     []EingebuchtesExemplar
+	EtikettenOffen []EingebuchtesExemplar
 }
 
 // ErrNichtsEinzubuchen meldet, dass keines der genannten Exemplare im Zulauf stand: Ein
@@ -35,33 +41,43 @@ type WareneingangAngaben struct {
 // BucheWareneingang bucht die genannten Exemplare aus dem Zulauf ein und schreibt einen Eintrag
 // ins Protokoll. Scheitert nur der Eintrag, bleibt die Buchung, und der Fehler steht im Log
 // (meldeProtokollFehler).
-func BucheWareneingang(ctx context.Context, pool db.Pool, protokollAbfragen *repository.ProtokollAbfragen, angaben WareneingangAngaben) ([]EingebuchtesExemplar, error) {
+func BucheWareneingang(ctx context.Context, pool db.Pool, protokollAbfragen *repository.ProtokollAbfragen, angaben WareneingangAngaben) (WareneingangErgebnis, error) {
 	// Eine Transaktion: Das Exemplar kommt nur zusammen mit der Vormerkung, die es bedient, in
 	// den Bestand.
 	tx, err := pool.Begin(ctx)
 	if err != nil {
-		return nil, err
+		return WareneingangErgebnis{}, err
 	}
 	defer db.Verwerfe(ctx, tx)
 	eingebucht, err := repository.BucheZulaufEin(ctx, tx, angaben.ExemplarIDs)
 	if err != nil {
-		return nil, err
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return nil, err
+		return WareneingangErgebnis{}, err
 	}
 	if len(eingebucht) == 0 {
-		return nil, ErrNichtsEinzubuchen
+		return WareneingangErgebnis{}, ErrNichtsEinzubuchen
 	}
-	exemplare := make([]EingebuchtesExemplar, 0, len(eingebucht))
-	for _, e := range eingebucht {
-		exemplare = append(exemplare, EingebuchtesExemplar(e))
+	// Vor dem Festschreiben gelesen: Scheitert es, ist auch nichts eingebucht, und die Meldung stimmt.
+	offen, err := repository.LadeOffeneEtikettenZumEingang(ctx, tx, angaben.ExemplarIDs)
+	if err != nil {
+		return WareneingangErgebnis{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return WareneingangErgebnis{}, err
 	}
 
 	meldeProtokollFehler("wareneingang-bulk", protokollAbfragen.ProtokolliereAdminAktion(ctx, angaben.BearbeiterID, "BULK_RECEIVE_ITEMS", map[string]any{
-		"received_count": len(exemplare),
+		"received_count": len(eingebucht),
 		"message":        "Wareneingang als Massen-Freigabe gebucht",
 	}))
 
-	return exemplare, nil
+	return WareneingangErgebnis{Eingebucht: alsEingebuchte(eingebucht), EtikettenOffen: alsEingebuchte(offen)}, nil
+}
+
+// alsEingebuchte liefert die Zeilen in der Form der Antwort, nie nil: Eine leere Liste kommt als [] an.
+func alsEingebuchte(zeilen []repository.EingebuchtesExemplar) []EingebuchtesExemplar {
+	liste := make([]EingebuchtesExemplar, 0, len(zeilen))
+	for _, z := range zeilen {
+		liste = append(liste, EingebuchtesExemplar(z))
+	}
+	return liste
 }

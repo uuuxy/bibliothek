@@ -73,10 +73,9 @@ func LadeExemplareImZulauf(ctx context.Context, db Datenbank) ([]ZulaufExemplar,
 
 // EingebuchtesExemplar ist ein Exemplar, das der Wareneingang freigegeben hat.
 type EingebuchtesExemplar struct {
-	BarcodeID       string
-	Titel           string
-	Autor           string
-	EtikettGedruckt bool
+	BarcodeID string
+	Titel     string
+	Autor     string
 	// Abholfach nennt den Schüler mit Klasse, für den das Exemplar ins Abholfach gehört; leer heißt
 	// ins Regal.
 	Abholfach string
@@ -99,7 +98,7 @@ func BucheZulaufEin(ctx context.Context, db Datenbank, exemplarIDs []string) ([]
 		  AND e.bestellstatus IS NOT NULL
 		  AND e.ist_ausgesondert = false
 		  AND e.id = ANY($1)
-		RETURNING e.id, e.titel_id, e.barcode_id, t.titel, coalesce(t.autor, '') AS autor, e.etikett_gedruckt
+		RETURNING e.id, e.titel_id, e.barcode_id, t.titel, coalesce(t.autor, '') AS autor
 	`, exemplarIDs)
 	if err != nil {
 		return nil, err
@@ -111,7 +110,7 @@ func BucheZulaufEin(ctx context.Context, db Datenbank, exemplarIDs []string) ([]
 	for rows.Next() {
 		var e EingebuchtesExemplar
 		var exemplarID, titelID string
-		if err := rows.Scan(&exemplarID, &titelID, &e.BarcodeID, &e.Titel, &e.Autor, &e.EtikettGedruckt); err != nil {
+		if err := rows.Scan(&exemplarID, &titelID, &e.BarcodeID, &e.Titel, &e.Autor); err != nil {
 			return nil, err
 		}
 		eingebucht = append(eingebucht, e)
@@ -130,4 +129,34 @@ func BucheZulaufEin(ctx context.Context, db Datenbank, exemplarIDs []string) ([]
 		eingebucht[i].Abholfach = fuer
 	}
 	return eingebucht, nil
+}
+
+// LadeOffeneEtikettenZumEingang liefert die Exemplare, die nach dem Einbuchen der genannten noch ein
+// Etikett brauchen: sie selbst und die früher eingebuchten derselben Bestellungen. Wer die Titel einer
+// Lieferung nacheinander einbucht, druckt so am Ende alle Etiketten auf einmal. Was noch nicht
+// eingetroffen ist, zählt nicht mit.
+func LadeOffeneEtikettenZumEingang(ctx context.Context, db Datenbank, exemplarIDs []string) ([]EingebuchtesExemplar, error) {
+	rows, err := db.Query(ctx, `
+		SELECT e.barcode_id, t.titel, coalesce(t.autor, '')
+		FROM buecher_exemplare e
+		JOIN buecher_titel t ON t.id = e.titel_id
+		WHERE `+EtikettOffenBedingung+` AND `+SQLExemplarImBestand+`
+		  AND (e.id = ANY($1)
+		       OR e.bestellung_id IN (SELECT g.bestellung_id FROM buecher_exemplare g WHERE g.id = ANY($1)))
+		ORDER BY t.titel COLLATE deutsch, e.titel_id, e.barcode_id
+	`, exemplarIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	offen := []EingebuchtesExemplar{}
+	for rows.Next() {
+		var e EingebuchtesExemplar
+		if err := rows.Scan(&e.BarcodeID, &e.Titel, &e.Autor); err != nil {
+			return nil, err
+		}
+		offen = append(offen, e)
+	}
+	return offen, rows.Err()
 }

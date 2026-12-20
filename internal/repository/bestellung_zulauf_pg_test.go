@@ -300,7 +300,7 @@ func TestLadeExemplareImZulauf_CoverFaelltAufDieDNBZurueck(t *testing.T) {
 // Einbuchen gibt die genannten Exemplare frei, die bestellt sind, und nur die. Ein Exemplar
 // ohne Bestellstatus bleibt, wie es ist, mit seiner Notiz: eines beim Buchbinder, ein
 // ausgesondertes, das der Händler nicht lieferte, eines im Regal. Die Antwort nennt je
-// freigegebenem Exemplar Nummer, Titel, Autor und ob sein Etikett gedruckt ist.
+// freigegebenem Exemplar Nummer, Titel und Autor.
 func TestBucheZulaufEin_GibtNurGenannteBestellteExemplareFrei(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
@@ -352,7 +352,7 @@ func TestBucheZulaufEin_GibtNurGenannteBestellteExemplareFrei(t *testing.T) {
 		antwort[e.BarcodeID] = e
 	}
 	soll := map[string]EingebuchtesExemplar{
-		"EIN-GEDRUCKT":   {BarcodeID: "EIN-GEDRUCKT", Titel: "Einbuch-Probe mit Autor", Autor: "Autorin der Einbuch-Probe", EtikettGedruckt: true},
+		"EIN-GEDRUCKT":   {BarcodeID: "EIN-GEDRUCKT", Titel: "Einbuch-Probe mit Autor", Autor: "Autorin der Einbuch-Probe"},
 		"EIN-UNGEDRUCKT": {BarcodeID: "EIN-UNGEDRUCKT", Titel: "Einbuch-Probe ohne Autor"},
 	}
 	if len(eingebucht) != len(soll) {

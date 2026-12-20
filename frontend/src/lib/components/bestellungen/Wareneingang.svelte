@@ -75,7 +75,7 @@
 			// Wartet jemand auf den Titel, geht das Exemplar wie bei einer Rückgabe an ihn. Die Ansicht
 			// wechselt erst, wenn jemand gelesen hat, welches ins Abholfach gehört.
 			await nenneAbholfach(eingebucht.filter((e) => e.abholfach));
-			onReceived(eingebucht);
+			onReceived(daten.etiketten_offen ?? []);
 		} catch {
 			// API handler shows error toast
 		} finally {
