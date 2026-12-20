@@ -61,6 +61,10 @@ type Titel struct {
 	// ImZulauf zählt die bestellten, noch nicht eingetroffenen Exemplare
 	// (SQLBestandImZulauf) — gleiche Zeiger-Regel wie Bestand.
 	ImZulauf *int `json:"im_zulauf,omitempty"`
+	// Signaturen sind die eigenen Signaturen von Exemplaren im Bestand, je mit ihren Zahlen
+	// (ladeSignaturenDerTitel); leer, wenn alle unter der des Titels stehen. Nur
+	// FindeTitelUnscharf füllt sie.
+	Signaturen []SignaturBestand `json:"signaturen,omitempty"`
 }
 
 // leseTitelMitZusatz liest die feste Spaltenliste eines Titels und danach beliebige

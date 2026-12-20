@@ -63,7 +63,7 @@ Nur, was kein Test leisten kann.
   Buchakte zeigt kein „Gesucht“. (5.269)
 - [ ] Gesuchte Bücher: Die Überfällig-Automatik an der Theke zählt ein gesuchtes Buch weiter mit.
   (5.270)
-- [ ] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
+- [x] Kachel im Medienkatalog und Treffer an der Theke nennen nur die Signatur des Titels, nicht die
   eigenen der Exemplare. (5.271)
 - [ ] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 - [x] Wareneingang: Bucht man die Titel einer Bestellung einzeln ein, nennen die Meldung und
@@ -120,19 +120,6 @@ den man übergehen kann, beim Schulbuch nicht. Die Anzeige „Überfällig“ in
 derselben Regel (`leser_liste.go`).
 
 Vorschlag: beide lassen gesuchte Bücher aus (`sqlAusleiheNichtGesucht`).
-
-Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
-
-### 5.271 Signatur auf Kachel und Theken-Treffer
-
-Die Kachel im Medienkatalog (`BuchKarte.svelte`) und der Treffer der Titelsuche an der Theke
-(`TitelTreffer.svelte`, `repository.FindeTitelUnscharf`) nennen nur die Signatur des Titels. Stehen
-Exemplare unter einer eigenen Signatur, nennt nur der Kopf der Buchakte alle
-(`signaturenDerExemplare`). Falsch ist die Kachel, wenn kein Exemplar mehr unter der Signatur des
-Titels steht; dann hilft es, die Signatur des Titels in der Titelmaske zu ändern.
-
-Vorschlag: alle Signaturen der Exemplare, die häufigste zuerst; bei zwei Signaturen wird der Text
-gekürzt.
 
 Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
 

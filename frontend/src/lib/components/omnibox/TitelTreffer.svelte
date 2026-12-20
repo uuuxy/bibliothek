@@ -1,5 +1,6 @@
 <script>
 	import { bestandSatz } from '../../utils/format.js';
+	import { signaturenDesBuchs } from '../../utils/exemplarSignaturen.js';
 
 	let { treffer, index, gewaehlt, onSelect } = $props();
 
@@ -10,6 +11,12 @@
 	// Suchabfragen füllen ihn (internal/repository/titel.go). „Keine Exemplare" über einen
 	// Titel zu schreiben, den niemand gezählt hat, wäre eine Behauptung.
 	const satz = $derived(bestandSatz(treffer.bestand, treffer.verfuegbar, treffer.im_zulauf));
+
+	// Alle Signaturen, unter denen Exemplare stehen, wie auf der Kachel im Medienkatalog. Passen sie
+	// nicht in die Spalte, nennt die Sprechblase sie ganz (blaseUeberfluessig.js).
+	const signaturen = $derived(
+		signaturenDesBuchs([{ ...treffer, gesamt: treffer.bestand }]).join(' · ')
+	);
 </script>
 
 <!-- Gleiches Spaltenraster wie LeserTreffer, damit beide Gruppen im selben
@@ -21,7 +28,7 @@
 	id="dropdown-item-{index}"
 	role="option"
 	aria-selected={gewaehlt}
-	aria-label="Buch: {treffer.titel} von {treffer.autor}, Signatur {treffer.signatur || 'keine'}{satz
+	aria-label="Buch: {treffer.titel} von {treffer.autor}, Signatur {signaturen || 'keine'}{satz
 		? `, ${satz}`
 		: ''}"
 	tabindex="-1"
@@ -37,7 +44,7 @@
 	}}
 >
 	<span class="truncate font-medium">{treffer.titel}</span>
-	<span class="text-sm truncate text-on-surface-variant">{treffer.signatur}</span>
+	<span class="text-sm truncate text-on-surface-variant" data-tip={signaturen}>{signaturen}</span>
 	<span class="text-sm truncate text-on-surface-variant">{treffer.autor}</span>
 	<span class="text-sm truncate text-on-surface-variant">{satz}</span>
 </div>

@@ -27,6 +27,7 @@
 	import BuchKarteCover from './BuchKarteCover.svelte';
 	import { formatDatum, jahrgangSpanne } from '../../../lib/utils/format.js';
 	import { auflagenAufschluesselung } from '../../../lib/utils/auflagenText.js';
+	import { signaturenDesBuchs } from '../../../lib/utils/exemplarSignaturen.js';
 	import { langerDruck } from '../../../lib/actions/langerDruck.js';
 	import Icon from '../../../lib/components/ui/Icon.svelte';
 
@@ -44,11 +45,18 @@
 	 *     coverUrl: string,
 	 *     lastCounted?: string,
 	 *     signatur?: string,
+	 *     signaturen?: { signatur: string, gesamt: number }[],
 	 *     medientyp?: string,
 	 *     auflage?: string,
 	 *     jahrgangVon?: number | string | null,
 	 *     jahrgangBis?: number | string | null,
-	 *     buch?: { gesamt: number, verfuegbar: number, imZulauf: number, auflagen: any[] }
+	 *     buch?: {
+	 *       gesamt: number,
+	 *       verfuegbar: number,
+	 *       imZulauf: number,
+	 *       signaturen: string[],
+	 *       auflagen: any[]
+	 *     }
 	 *   },
 	 *   onclick?: (event: Event) => void,
 	 *   gewaehlt?: boolean,
@@ -99,7 +107,7 @@
 		gesamt={zahlen.gesamt}
 		verfuegbar={zahlen.verfuegbar}
 		imZulauf={zahlen.imZulauf}
-		signatur={titel.signatur}
+		signaturen={titel.buch?.signaturen ?? signaturenDesBuchs([titel])}
 		{gewaehlt}
 		{auswahlLaeuft}
 		{onwaehlen}

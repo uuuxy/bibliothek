@@ -25,3 +25,32 @@ describe('OmniboxTreffer: Überschrift der Gruppe', () => {
 		expect(screen.getByText('Leser · 2')).toBeTruthy();
 	});
 });
+
+// Wer den Treffer liest, geht zum Platz des Buchs: Er nennt alle Signaturen der Exemplare, die
+// häufigste zuerst. In der Spalte steht bei zweien nur der Anfang, die Sprechblase nennt beide.
+describe('OmniboxTreffer: Signaturen eines Titels', () => {
+	const titel = { id: 't', titel: 'Andorra', autor: 'Max Frisch', signatur: 'Pa / Fri' };
+
+	it('nennt die eigenen Signaturen der Exemplare mit', () => {
+		const screen = zeige({
+			books: [
+				{
+					...titel,
+					bestand: 6,
+					verfuegbar: 4,
+					signaturen: [{ signatur: 'KS 11 / Fri', gesamt: 5 }]
+				}
+			]
+		});
+		const spalte = screen.getByText('KS 11 / Fri · Pa / Fri');
+		expect(spalte.getAttribute('data-tip')).toBe('KS 11 / Fri · Pa / Fri');
+		expect(screen.getByRole('option').getAttribute('aria-label')).toBe(
+			'Buch: Andorra von Max Frisch, Signatur KS 11 / Fri · Pa / Fri, 4 von 6 verfügbar'
+		);
+	});
+
+	it('bleibt bei der des Titels, wenn alle Exemplare darunter stehen', () => {
+		const screen = zeige({ books: [{ ...titel, bestand: 6, verfuegbar: 4 }] });
+		expect(screen.getByText('Pa / Fri')).toBeTruthy();
+	});
+});

@@ -38,7 +38,8 @@ func (a *KatalogAbfragen) FindeTitel(ctx context.Context, suchtext string) ([]Ti
 
 // FindeTitelUnscharf sucht für die Liste beim Tippen mit der Titelsuche des Programms
 // (sqlTitelTrifft), höchstens limit Titel mit einem Exemplar, und liefert zusätzlich die
-// Gesamtzahl der Treffer (nicht nur die des Limits), in der Ordnung sqlTitelanfangZuerst.
+// Gesamtzahl der Treffer (nicht nur die des Limits), in der Ordnung sqlTitelanfangZuerst. Jeder
+// Treffer trägt die eigenen Signaturen seiner Exemplare: Wer ihn liest, geht zum Platz des Buchs.
 func (a *KatalogAbfragen) FindeTitelUnscharf(ctx context.Context, suchtext string, limit int) ([]Titel, int, error) {
 	woerter := suchwoerter(suchtext)
 	if len(woerter) == 0 {
@@ -78,6 +79,17 @@ func (a *KatalogAbfragen) FindeTitelUnscharf(ctx context.Context, suchtext strin
 		return nil, 0, err
 	}
 
+	ids := make([]string, len(treffer))
+	for i := range treffer {
+		ids[i] = treffer[i].ID
+	}
+	signaturen, err := ladeSignaturenDerTitel(ctx, a.db, ids)
+	if err != nil {
+		return nil, 0, err
+	}
+	for i := range treffer {
+		treffer[i].Signaturen = signaturen[treffer[i].ID]
+	}
 	return treffer, gesamt, nil
 }
 

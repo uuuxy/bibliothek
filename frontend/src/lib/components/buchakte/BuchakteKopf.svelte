@@ -13,7 +13,7 @@
 	import TitelLoeschen from './TitelLoeschen.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import { standorteAusExemplaren, standortZeile } from '../../utils/standorte.js';
-	import { signaturenDerExemplare } from '../../utils/signaturen.js';
+	import { signaturenDerExemplare } from '../../utils/exemplarSignaturen.js';
 	import { exemplarZahlen } from './exemplarStatus.js';
 	import { anzahlText, jahrgangSpanne } from '../../utils/format.js';
 
