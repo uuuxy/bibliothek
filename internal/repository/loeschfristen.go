@@ -231,7 +231,7 @@ func praedikatLesehistorieAusleihen(land bool, tage, kulanz int) Loeschbedingung
 // oder Gerät noch offen hat oder ein offener Schadensfall daran hängt. Der Eintrag der Ausleihe
 // ist bei der Rückgabe meist älter als die Frist; der Wächter wartet deshalb ab der Rückgabe.
 func praedikatLesehistorieProtokoll(land bool, tage, kulanz int) Loeschbedingung {
-	return Loeschbedingung{Args: []any{tage, kulanz}, Where: `al.tabelle = 'ausleihen'
+	b := Loeschbedingung{Args: []any{tage, kulanz}, Where: `al.tabelle = 'ausleihen'
 		  AND al.details ? 'schueler_id'
 		  -- Wie beim Prädikat der Ausleihen: jeder Leser.
 		  AND al.timestamp < NOW() - make_interval(days => $1::int + $2::int)
@@ -247,6 +247,21 @@ func praedikatLesehistorieProtokoll(land bool, tage, kulanz int) Loeschbedingung
 		          AND ((sf.ist_bezahlt = false AND sf.storniert_am IS NULL)
 		               OR ` + sqlEndeInDerKulanz(sqlAbschlussDerForderung, "$2") + `))
 		  AND ` + klasse("al.datensatz_id", land)}
+	if !land {
+		b.Where += ` AND NOT ` + sqlLandExemplarInDerKulanzGeloescht("al.datensatz_id", "$2")
+	}
+	return b
+}
+
+// sqlLandExemplarInDerKulanzGeloescht fragt, ob das Exemplar in `spalte` dem Land gehörte und erst
+// innerhalb der Kulanz gelöscht wurde. Mit dem Exemplar geht die lange Frist: istLandExemplar kennt
+// es nicht mehr, und seine Spur folgt der Frist der Schülerbücherei. Fällig ist sie damit erst ab
+// dem Löschen, wie eine Zeile ab dem Ende ihrer Sperre (sqlEndeInDerKulanz); der Job (Kulanz 0)
+// nimmt sie in der nächsten Nacht wie zuvor.
+func sqlLandExemplarInDerKulanzGeloescht(spalte, kulanz string) string {
+	return `EXISTS (SELECT 1 FROM geloeschte_exemplare ge
+		WHERE ge.exemplar_id = ` + spalte + ` AND ge.topf = '` + mitteltopf.Land + `'
+		  AND ` + sqlEndeInDerKulanz("ge.geloescht_am", kulanz) + `)`
 }
 
 // praedikatLesehistorieVormerkspur liefert die WHERE-Bedingung, mit der der Spur einer
