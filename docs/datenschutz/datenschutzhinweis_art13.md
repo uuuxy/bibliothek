@@ -1,6 +1,6 @@
 # Datenschutzhinweis Schulbibliothek / Lernmittel — Entwurf (Art. 13 DSGVO)
 
-**Status:** Entwurf aus dem Projekt für die Schule (Stand: 19.12.2026). Zwei Fassungen, weil zwei
+**Status:** Entwurf aus dem Projekt für die Schule (Stand: 20.12.2026). Zwei Fassungen, weil zwei
 Rechtsgrundlagen: **A** gehört in die Information bei der Schulaufnahme (§ 5 Abs. 2 SchDSV),
 **B** wird bei der Anmeldung zur Schülerbücherei ausgegeben (HBDI-Muster) — mit
 Einwilligungsfeld. Eckige Klammern füllt die Schule. Fachlich prüft der schulische
@@ -40,7 +40,10 @@ Telefonnummer und E-Mail-Adresse, sofern Sie eingewilligt haben, Ausleihen und d
 Angaben, die dort standen).
 
 **Wer die Daten sieht.** Das Bibliothekspersonal der Schule; Helferinnen und Helfer an der
-Ausleihtheke sehen nur Name, Klasse, Ausweisnummer und ob eine Ausleihsperre besteht. Die
+Ausleihtheke sehen nur Name, Klasse, Ausweisnummer und ob eine Ausleihsperre besteht. Beim
+Ausleihen und Zurückgeben sehen sie außerdem vorgemerkte Bücher, die bereitliegen oder gerade
+zurückkommen, ob ein Schulbuch schon ausgeliehen ist, und die Zahl überfälliger Bücher, offener
+Forderungen oder laufender Ausleihen, wenn diese eine Ausleihe aufhalten. Die
 Klassenleitung erhält eine Liste überfälliger Bücher ihrer Klasse. Eine Weitergabe an
 Dritte außerhalb der Schule findet nicht statt; im Fall eines Schadensersatzes entscheidet
 die Schulaufsicht auf Grundlage der schulischen Unterlagen. Die Daten werden auf einem
