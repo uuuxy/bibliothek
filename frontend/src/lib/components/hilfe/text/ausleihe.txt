@@ -99,7 +99,7 @@
 2. Wähl „Laut Schüler zurückgegeben, nicht gefunden“.
 3. Trag unter „Grund“ ein, was der Schüler sagt, zum Beispiel „sagt, am Freitag abgegeben“.
 4. Klick auf „Melden“. Unten steht: „Als gesucht gemeldet …“
-* Die Ausleihe bleibt, eine Forderung entsteht nicht. An der Buchzeile steht „Gesucht“.
+* Die Ausleihe bleibt, eine Forderung entsteht nicht. In der Akte des Schülers und in der Buchakte unter „Ausleiher“ steht „Gesucht“, auf dem Kontoauszug „gesucht seit …“ statt „überfällig“.
 * Das Buch wird nicht gemahnt. Es steht unter „Bestellungen › Meldungen“, bis es zurückgebucht oder als verloren gemeldet ist. Dort fragt „Abhaken“, ob es gefunden ist.
 * Bei Lehrkräften heißt die Wahl „Laut Ausleiher zurückgegeben, nicht gefunden“. Bei Geräten gibt es sie nicht.
 ## Geräte ausgeben und zurücknehmen | Ausleihe | perform_actions

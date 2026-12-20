@@ -9,6 +9,7 @@
 	import ZeilenBild from '../ui/ZeilenBild.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
+	import GesuchtChip from '../buchakte/GesuchtChip.svelte';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
 	import { formatDatum } from '../../utils/format.js';
 	import { ORDNUNG } from '../../utils/listenDruck.js';
@@ -130,13 +131,7 @@
 									<StatusChip text="Lernmittel" />
 								{/if}
 								{#if book.gesucht_seit}
-									<StatusChip
-										text="Gesucht"
-										ton="warten"
-										tip="Seit {formatDatum(
-											book.gesucht_seit
-										)} unter „Meldungen“, wird nicht gemahnt"
-									/>
+									<GesuchtChip seit={book.gesucht_seit} />
 								{/if}
 							</div>
 						</div>

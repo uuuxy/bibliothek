@@ -65,13 +65,16 @@
 							</td>
 							<td class="py-3 px-2 text-center font-mono text-xs">{book.barcode_id || '–'}</td>
 							<td class="py-3 px-2 text-center">{formatDate(book.ausgeliehen_am)}</td>
-							<!-- Eine Dauerleihe hat keine Frist, wie in der Leserakte. -->
+							<!-- Eine Dauerleihe hat keine Frist, wie in der Leserakte. Ein gesuchtes Buch heißt auf
+							     Papier nicht überfällig, wie auf dem Kontoauszug. -->
 							<td
-								class="py-3 px-2 text-right text-body-medium-emphasized {istUeberfaellig(book)
+								class="py-3 px-2 text-right text-body-medium-emphasized {istUeberfaellig(book) &&
+								!book.gesucht_seit
 									? 'text-error'
 									: ''}"
 							>
-								{book.ist_dauerleihe ? 'ohne Frist' : formatDate(book.rueckgabe_frist)}
+								{(book.ist_dauerleihe ? 'ohne Frist' : formatDate(book.rueckgabe_frist)) +
+									(book.gesucht_seit ? `, gesucht seit ${formatDate(book.gesucht_seit)}` : '')}
 							</td>
 						</tr>
 					{/each}

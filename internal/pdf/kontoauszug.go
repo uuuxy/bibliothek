@@ -34,6 +34,9 @@ type KontoauszugBuch struct {
 	Dauerleihe bool
 	// IstGeraet heißt: Die Zeile ist ein verliehenes Gerät; Titel trägt den Modellnamen.
 	IstGeraet bool
+	// GesuchtSeit ist gesetzt, solange die Bibliothek das Buch sucht: Der Leser hat es nach eigener
+	// Angabe zurückgegeben, gemahnt wird es nicht (FACHKONZEPT §3).
+	GesuchtSeit *time.Time
 }
 
 // KontoauszugEintrag bündelt einen Schüler mit seinen Büchern für den Druck vieler Auszüge,
@@ -147,29 +150,26 @@ func kontoauszugSeite(schueler KontoauszugSchueler, buecher []KontoauszugBuch, s
 	// an der Theke, und ein Bild je Zeile füllte das Blatt ohne Nutzen.
 	ueberfaelligeBuecher, ueberfaelligeGeraete, mitFrist := 0, 0, 0
 	for _, buch := range buecher {
-		// Überfällig wie in der Leserakte (utils/ueberfaellig.js): Eine Dauerleihe hat keine Frist.
+		// Die Höhe der Zeile richtet sich nach der höchsten Spalte (row.New ohne Höhe). Der Abstand
+		// unter dem Barcode, der immer in eine Zeile passt, hält die übliche Höhe von 8 mm; der unter
+		// Titel und Rückgabe lässt zwei Zeilen bei 8 mm und gibt einem längeren Titel denselben Rand.
+		barcodeText := props.Text{Size: 10, Align: align.Center, Bottom: kontoauszugZeileMindestens - kontoauszugTextHoehe}
+		titelText := props.Text{Size: 10, Bottom: kontoauszugZeileMindestens - 2*kontoauszugTextHoehe}
+		rueckgabeText := titelText
+
 		// Wort und fette Schrift statt Farbe, weil die Schule schwarz-weiß druckt.
-		rueckgabe := buch.Rueckgabedatum.In(schulzeit.Zone()).Format(datumsformat)
-		rueckgabeText := props.Text{Size: 10}
-		if buch.Dauerleihe {
-			rueckgabe = "ohne Frist"
-		} else {
-			mitFrist++
-		}
-		if !buch.Dauerleihe && buch.Rueckgabedatum.Before(jetzt) {
+		rueckgabe, ueberfaellig := kontoauszugRueckgabe(buch, jetzt)
+		if ueberfaellig {
+			rueckgabeText.Style = fontstyle.Bold
 			if buch.IstGeraet {
 				ueberfaelligeGeraete++
 			} else {
 				ueberfaelligeBuecher++
 			}
-			rueckgabe += " überfällig"
-			rueckgabeText.Style = fontstyle.Bold
 		}
-		// Die Höhe der Zeile richtet sich nach der höchsten Spalte (row.New ohne Höhe). Der Abstand
-		// unter dem Barcode, der immer in eine Zeile passt, hält die übliche Höhe von 8 mm; der unter
-		// dem Titel lässt einen zweizeiligen Titel bei 8 mm und gibt einem längeren denselben Rand.
-		barcodeText := props.Text{Size: 10, Align: align.Center, Bottom: kontoauszugZeileMindestens - kontoauszugTextHoehe}
-		titelText := props.Text{Size: 10, Bottom: kontoauszugZeileMindestens - 2*kontoauszugTextHoehe}
+		if !buch.Dauerleihe && buch.GesuchtSeit == nil {
+			mitFrist++
+		}
 		zeilen = append(zeilen,
 			row.New().Add(
 				col.New(kontoauszugSpalteTitel).Add(marotoText(buch.Titel, titelText)),
@@ -193,13 +193,31 @@ func kontoauszugSeite(schueler KontoauszugSchueler, buecher []KontoauszugBuch, s
 			)),
 		)
 	} else if mitFrist > 0 {
-		// Der Satz spricht von Fristen; Dauerleihen haben keine.
+		// Der Satz spricht von Fristen und Mahnungen; eine Dauerleihe hat keine Frist, und ein
+		// gesuchtes Buch wird nicht gemahnt.
 		zeilen = append(zeilen, row.New(10).Add(col.New().Add(
 			marotoText(kontoauszugHinweis(ueberfaelligeBuecher, ueberfaelligeGeraete), props.Text{Size: 10, Style: fontstyle.Italic, Align: align.Center}),
 		)))
 	}
 
 	return zeilen
+}
+
+// kontoauszugRueckgabe ist der Text der Spalte „Rückgabe“ und ob die Ausleihe überfällig ist. Eine
+// Dauerleihe hat keine Frist; ein gesuchtes Buch heißt nicht überfällig, weil der Leser es nach
+// eigener Angabe zurückgegeben hat.
+func kontoauszugRueckgabe(buch KontoauszugBuch, jetzt time.Time) (text string, ueberfaellig bool) {
+	frist := buch.Rueckgabedatum.In(schulzeit.Zone()).Format(datumsformat)
+	if buch.Dauerleihe {
+		frist = "ohne Frist"
+	}
+	switch {
+	case buch.GesuchtSeit != nil:
+		return frist + ", gesucht seit " + buch.GesuchtSeit.In(schulzeit.Zone()).Format(datumsformat), false
+	case !buch.Dauerleihe && buch.Rueckgabedatum.Before(jetzt):
+		return frist + " überfällig", true
+	}
+	return frist, false
 }
 
 // kontoauszugUeberschrift nennt den Leser und, wenn er eine hat, die Klasse.

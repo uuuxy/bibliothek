@@ -21,7 +21,7 @@ func TestMeldeGesucht_WirdNichtGemahnt(t *testing.T) {
 	pool := pgTestPool(t)
 	ctx := context.Background()
 	frist := time.Now().AddDate(0, 0, -20)
-	schueler := legeSchuelerAn(t, pool, "GES-1", "Gina", "7a")
+	schueler := legeSchuelerAn(t, pool, "GES-1", "Gina", "10R1")
 	gesucht := testdaten.LegeAusleiheMitFristAn(t, pool, schueler, "Gesuchtes Buch", frist)
 	gemahnt := testdaten.LegeAusleiheMitFristAn(t, pool, schueler, "Fälliges Buch", frist)
 	if _, err := MeldeGesucht(ctx, pool, gesucht, legeBearbeiterAn(t, pool), "laut Schüler zurückgegeben"); err != nil {
@@ -30,7 +30,7 @@ func TestMeldeGesucht_WirdNichtGemahnt(t *testing.T) {
 	mahn := NewMahnwesenAbfragen(pool)
 
 	t.Run("Mahnliste", func(t *testing.T) {
-		klassen, err := mahn.LadeUeberfaelligeNachKlasse(ctx, "07A")
+		klassen, err := mahn.LadeUeberfaelligeNachKlasse(ctx, "10R1")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -79,6 +79,40 @@ func TestMeldeGesucht_WirdNichtGemahnt(t *testing.T) {
 			if gesuchtGemeldet := a.GesuchtSeit != nil; gesuchtGemeldet != (a.AusleiheID == gesucht) {
 				t.Errorf("Ausleihe %q: gesucht_seit gesetzt = %v, erwartet %v", a.Titel, gesuchtGemeldet, a.AusleiheID == gesucht)
 			}
+		}
+	})
+	// Beide Kontoauszüge tragen den Tag der Suche an derselben Zeile und nur dort.
+	nurGesucht := map[string]bool{"Gesuchtes Buch": true, "Fälliges Buch": false}
+	t.Run("Kontoauszug", func(t *testing.T) {
+		buecher, err := LadeKontoauszugBuecher(ctx, pool, uuid.MustParse(schueler))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]bool{}
+		for _, b := range buecher {
+			got[b.Titel] = b.GesuchtSeit != nil
+		}
+		if diff := cmp.Diff(nurGesucht, got); diff != "" {
+			t.Errorf("gesucht auf dem Kontoauszug (-erwartet +bekommen):\n%s", diff)
+		}
+	})
+	t.Run("Kontoauszug der Abgänger", func(t *testing.T) {
+		ausleihen, err := LadeAbgaengerAusleihen(ctx, pool, "", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]bool{}
+		for _, a := range ausleihen {
+			got[a.Titel] = a.GesuchtSeit != nil
+		}
+		if diff := cmp.Diff(nurGesucht, got); diff != "" {
+			t.Errorf("gesucht auf dem Kontoauszug der Abgänger (-erwartet +bekommen):\n%s", diff)
+		}
+	})
+	t.Run("Abgängerliste", func(t *testing.T) {
+		zeilen, err := LadeAbgaengerMitOffenenAusleihen(ctx, pool)
+		if err != nil || len(zeilen) != 1 || zeilen[0].OffeneAusleihen != 2 || zeilen[0].Ueberfaellig != 1 {
+			t.Errorf("LadeAbgaengerMitOffenenAusleihen = %+v, %v; erwartet 2 offene, davon 1 überfällig", zeilen, err)
 		}
 	})
 }

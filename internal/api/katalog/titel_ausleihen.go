@@ -23,6 +23,8 @@ type ausleiherZeile struct {
 	// Ohne das Merkmal färbten die Ausleiher-Liste und ihr Druck die Frist eines Kollegen
 	// nach einem Jahr rot; die Leserakte kennt es ebenfalls.
 	IstDauerleihe bool `json:"ist_dauerleihe"`
+	// GesuchtSeit ist gesetzt, solange die Bibliothek das Buch sucht, wie in der Leserakte.
+	GesuchtSeit *time.Time `json:"gesucht_seit,omitempty"`
 }
 
 // TitelAusleiher liefert die Leser, die gerade ein Exemplar des Titels ausgeliehen haben.
@@ -56,6 +58,7 @@ func (t *Tueren) TitelAusleiher() http.HandlerFunc {
 				AusgeliehenAm:    z.AusgeliehenAm,
 				RueckgabeFrist:   z.RueckgabeFrist,
 				IstDauerleihe:    z.IstDauerleihe,
+				GesuchtSeit:      z.GesuchtSeit,
 			})
 		}
 

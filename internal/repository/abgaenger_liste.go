@@ -13,7 +13,8 @@ var abgaengerBedingung = "s.deleted_at IS NULL AND s.ist_abgaenger = false AND "
 
 // AbgaengerMitAusleihen ist ein Schüler einer Abschlussklasse mit der Zahl seiner offenen und
 // davon überfälligen Bücher und der Adresse seiner Klassenleitung (leer, wenn keine
-// hinterlegt ist). IstGesperrt ist die Sperre des Programms, IstVonHandGesperrt die von Hand;
+// hinterlegt ist). Ein gesuchtes Buch ist offen, aber nicht überfällig, wie auf dem Kontoauszug.
+// IstGesperrt ist die Sperre des Programms, IstVonHandGesperrt die von Hand;
 // den Vermerk zeigt die Oberfläche nach beiden (sperrStatus.ausleiheGesperrt).
 type AbgaengerMitAusleihen struct {
 	ID                 string
@@ -35,9 +36,9 @@ func LadeAbgaengerMitOffenenAusleihen(ctx context.Context, db Datenbank) ([]Abga
 	query := `
 		SELECT s.id, s.barcode_id, s.vorname, s.nachname, s.klasse, s.abgaenger_jahr, s.ist_gesperrt,
 		       coalesce(s.is_manually_blocked, false),
-		       COUNT(a.id)                                        AS offene_buecher,
-		       COUNT(a.id) FILTER (WHERE a.rueckgabe_frist < now()) AS ueberfaellig,
-		       coalesce(m.lehrer_email, '')                        AS lehrer_email
+		       COUNT(a.id) AS offene_buecher,
+		       COUNT(a.id) FILTER (WHERE a.rueckgabe_frist < now() AND ` + sqlAusleiheNichtGesucht + `) AS ueberfaellig,
+		       coalesce(m.lehrer_email, '') AS lehrer_email
 		FROM schueler s
 		JOIN ausleihen a ON s.id = a.schueler_id
 		-- Klassenleitung mitliefern: Ohne sie kann die Oberfläche vor dem Versand nicht
@@ -82,6 +83,8 @@ type AbgaengerAusleihe struct {
 	Frist           time.Time
 	// IstGeraet heißt: Die Zeile ist ein verliehenes Gerät; Titel trägt den Modellnamen.
 	IstGeraet bool
+	// GesuchtSeit ist gesetzt, solange die Bibliothek das Buch sucht (ausleihen.gesucht_seit).
+	GesuchtSeit *time.Time
 }
 
 // LadeAbgaengerAusleihen liefert die offenen Ausleihen der Abgänger nach Klasse, Name und
@@ -94,7 +97,8 @@ func LadeAbgaengerAusleihen(ctx context.Context, db Datenbank, klasse string, nu
 		       COALESCE(e.barcode_id, g.barcode_id, '') AS ex_barcode,
 		       a.ausgeliehen_am,
 		       a.rueckgabe_frist,
-		       a.geraet_id IS NOT NULL
+		       a.geraet_id IS NOT NULL,
+		       a.gesucht_seit
 		FROM schueler s
 		JOIN ausleihen a ON s.id = a.schueler_id AND a.rueckgabe_am IS NULL
 		LEFT JOIN buecher_exemplare e ON a.exemplar_id = e.id
@@ -116,7 +120,7 @@ func LadeAbgaengerAusleihen(ctx context.Context, db Datenbank, klasse string, nu
 	for rows.Next() {
 		var a AbgaengerAusleihe
 		if err := rows.Scan(&a.SchuelerID, &a.Vorname, &a.Nachname, &a.Klasse,
-			&a.Titel, &a.ExemplarBarcode, &a.AusgeliehenAm, &a.Frist, &a.IstGeraet); err != nil {
+			&a.Titel, &a.ExemplarBarcode, &a.AusgeliehenAm, &a.Frist, &a.IstGeraet, &a.GesuchtSeit); err != nil {
 			return nil, err
 		}
 		ausleihen = append(ausleihen, a)

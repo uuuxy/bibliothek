@@ -190,8 +190,9 @@ _Ausleihe (Theke)_.
 - **0 € im Verlust:** Keine Forderung, gebucht wird nur der Bestand (FACHKONZEPT §14). So trägt die
   Schule einen Verlust; eine Forderung über 0 € gibt es nicht.
 - **Gesucht:** Eine zweite Meldung ersetzt die Notiz, der Tag der ersten bleibt. Gemahnt wird das Buch
-  nicht, die Hinweise an der Theke zählen es als überfällig aber weiter mit (§2.2). Die Notiz geht mit
-  dem Leser, wie seine Lesehistorie.
+  nicht, und auf Kontoauszug, Quittung und Ausleiher-Liste steht „gesucht seit …“ statt „überfällig“;
+  die Hinweise an der Theke zählen es als überfällig aber weiter mit (§2.2). Die Notiz geht mit dem
+  Leser, wie seine Lesehistorie.
 - **Ehemalige:** Im Mahnwesen steht ein Ehemaliger, sobald eine Frist abgelaufen ist; läuft sie noch
   (Mehrjahresband), in der Akte das Rückgabedatum auf gestern setzen. Das heutige Datum gilt bis
   Mitternacht, dann steht er erst morgen dort.

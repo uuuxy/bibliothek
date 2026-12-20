@@ -58,6 +58,10 @@ func TestTitelAusleiher_AusleiheEinerLehrkraftStehtDrin(t *testing.T) {
 		VALUES ($1, $2, now(), now() + interval '20 days', true)`, ex3, fachbereichID); err != nil {
 		t.Fatalf("Fachbereich-Ausleihe: %v", err)
 	}
+	// Das Buch der Schülerin wird gesucht, die beiden anderen nicht.
+	if _, err := pool.Exec(ctx, `UPDATE ausleihen SET gesucht_seit = now() WHERE exemplar_id = $1`, ex1); err != nil {
+		t.Fatalf("Buch als gesucht melden: %v", err)
+	}
 
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
 	req := httptest.NewRequest(http.MethodGet, "/api/buecher/titel/"+titelID+"/ausleiher", nil)
@@ -97,5 +101,10 @@ func TestTitelAusleiher_AusleiheEinerLehrkraftStehtDrin(t *testing.T) {
 	}
 	if got[0].IstDauerleihe {
 		t.Errorf("Schüler-Ausleihe als Dauerleihe markiert: %+v", got[0])
+	}
+	for i, gesucht := range []bool{true, false, false} {
+		if got[i].GesuchtSeit != nil != gesucht {
+			t.Errorf("Exemplar %s: gesucht_seit gesetzt = %v, erwartet %v", got[i].ExemplarBarcode, got[i].GesuchtSeit != nil, gesucht)
+		}
 	}
 }

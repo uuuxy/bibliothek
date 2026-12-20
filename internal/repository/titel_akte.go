@@ -70,7 +70,7 @@ func LadeExemplareDesTitels(ctx context.Context, db Datenbank, titelID string) (
 
 // TitelAusleiher ist eine offene Ausleihe eines Titels mit ihrem Ausleiher. Art ist die Art
 // des Lesers (leer bei einer getrennten Ausleihe); IstDauerleihe ist die Ausleihe an jemanden,
-// der kein Schüler ist.
+// der kein Schüler ist. GesuchtSeit ist gesetzt, solange die Bibliothek das Buch sucht.
 type TitelAusleiher struct {
 	Vorname          string
 	Nachname         string
@@ -81,6 +81,7 @@ type TitelAusleiher struct {
 	AusgeliehenAm    time.Time
 	RueckgabeFrist   time.Time
 	IstDauerleihe    bool
+	GesuchtSeit      *time.Time
 }
 
 // LadeAusleiherDesTitels liefert die offenen Ausleihen eines Titels, die früheste Frist
@@ -102,7 +103,7 @@ func LadeAusleiherDesTitels(ctx context.Context, db Datenbank, titelID string) (
 			  COALESCE(l.klasse, '') AS klasse,
 			  COALESCE(l.art, '') AS art,
 			  COALESCE(l.barcode_id, '') AS ausleiher_barcode,
-			  e.barcode_id, a.ausgeliehen_am, a.rueckgabe_frist, a.ist_handapparat
+			  e.barcode_id, a.ausgeliehen_am, a.rueckgabe_frist, a.ist_handapparat, a.gesucht_seit
 			FROM ausleihen a
 			JOIN buecher_exemplare e ON a.exemplar_id = e.id
 			LEFT JOIN leser l ON a.schueler_id = l.id
@@ -118,7 +119,7 @@ func LadeAusleiherDesTitels(ctx context.Context, db Datenbank, titelID string) (
 	ausleiher := []TitelAusleiher{}
 	for rows.Next() {
 		var a TitelAusleiher
-		if err := rows.Scan(&a.Vorname, &a.Nachname, &a.Klasse, &a.Art, &a.AusleiherBarcode, &a.ExemplarBarcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.IstDauerleihe); err != nil {
+		if err := rows.Scan(&a.Vorname, &a.Nachname, &a.Klasse, &a.Art, &a.AusleiherBarcode, &a.ExemplarBarcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.IstDauerleihe, &a.GesuchtSeit); err != nil {
 			return nil, err
 		}
 		ausleiher = append(ausleiher, a)

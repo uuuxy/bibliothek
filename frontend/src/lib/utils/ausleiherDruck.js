@@ -20,16 +20,17 @@ import { istUeberfaellig } from './ueberfaellig.js';
 export function baueAusleiherDruckHtml(ausleiher, buch, filterKlasse, jetzt = new Date()) {
 	const zeilen = ausleiher.map((b) => {
 		// Dauerleihe (Kollegium): keine Frist, nie überfällig — wie in der Akte.
-		const dauerleihe = !!b.ist_dauerleihe;
-		const ueberfaellig = istUeberfaellig(b, jetzt);
+		const frist = b.ist_dauerleihe ? 'ohne Frist' : formatDatum(b.rueckgabe_frist);
+		// Ein gesuchtes Buch heißt auf Papier nicht überfällig, wie auf dem Kontoauszug.
+		const suche = b.gesucht_seit ? `, gesucht seit ${formatDatum(b.gesucht_seit)}` : '';
 		return [
 			`${b.schueler_name ?? ''} ${b.schueler_nachname ?? ''}`,
 			b.klasse || '–',
 			{ text: b.exemplar_barcode ?? '', klasse: 'mono' },
 			formatDatum(b.ausgeliehen_am),
 			{
-				text: dauerleihe ? 'ohne Frist' : formatDatum(b.rueckgabe_frist),
-				klasse: ueberfaellig ? 'overdue' : ''
+				text: frist + suche,
+				klasse: istUeberfaellig(b, jetzt) && !suche ? 'overdue' : ''
 			}
 		];
 	});
