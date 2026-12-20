@@ -120,7 +120,13 @@ func (l *ausleihlauf) aussortieren(ausleihen []Ausleihe) []buchbar {
 					"diese gilt als zurückgegeben an dem Tag, an dem die jüngere begann")
 			b.RueckgabeAm = &juengere
 		case b.istOffen():
-			offenJeExemplar[a.ExemplarID] = a.AusgeliehenAm
+			// Der Tag, an dem die Ausleihe beginnt, wie verleihdatum ihn setzt: Ohne Verleihdatum ist
+			// es der Tag der Übernahme, sonst endete die ältere vor ihrem eigenen Beginn.
+			beginn := a.AusgeliehenAm
+			if beginn.IsZero() {
+				beginn = l.s.opt.Jetzt
+			}
+			offenJeExemplar[a.ExemplarID] = beginn
 		}
 		l.meldeFristVorAusgabe(a)
 		liste = append(liste, b)
