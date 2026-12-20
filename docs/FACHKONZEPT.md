@@ -691,7 +691,9 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   (`MaxBuchEtiketten`, 5000) lehnt die Tür ab. Die Auswahl liegt dann im Druckauftrag wie eine
   Lieferung aus dem Wareneingang.
 - **Fehlende Etiketten:** die Exemplare, deren Etikett noch nicht gedruckt ist
-  (`etikett_gedruckt = false`, §13); ihre Zahl steht am Menüpunkt und am Reiter.
+  (`etikett_gedruckt = false`, §13), auch bestellte, die noch nicht eingetroffen sind: Ihre
+  Etiketten druckt das Druck-Center auch vor dem Einbuchen (§20). Ihre Zahl steht am Menüpunkt und
+  am Reiter.
 - **Das große Lernmittel-Etikett** mit Ausleihtabelle entsteht mit der Bestellung, als
   Mailanhang an den Hauptlieferanten und auf der Seite des Händlers (§7), und für Bücher aus
   jedem Topf: Wer druckt, wählt die Größe, auch für einen Klassensatz der Schülerbücherei oder

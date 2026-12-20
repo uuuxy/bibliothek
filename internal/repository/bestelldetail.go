@@ -14,8 +14,10 @@ import (
 // internal/api/druck/etiketten_offen.go übernimmt den Wert von hier.
 //
 // Ausgesonderte Exemplare stehen nicht mehr im Regal; für sie wäre ein Etikett immer falsch.
-// Der Alias e gehört zur Bedingung: Jede Abfrage, die sie einsetzt, führt buecher_exemplare als
-// e.
+// Bestellte, noch nicht eingetroffene zählen mit: Ihre Etiketten druckt das Druck-Center auch vor
+// dem Einbuchen (FACHKONZEPT §20).
+//
+// Der Alias e gehört zur Bedingung: Jede Abfrage, die sie einsetzt, führt buecher_exemplare als e.
 const EtikettOffenBedingung = `e.etikett_gedruckt = false AND e.ist_ausgesondert = false`
 
 // BestellungKopf sind die Stammdaten einer Bestellung.
