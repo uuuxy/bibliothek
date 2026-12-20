@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -18,12 +19,12 @@ import (
 // weiter unten.
 var composeVariable = regexp.MustCompile(`^\s+-\s+([A-Z0-9_]+)=`)
 
-// backendBlock liefert den Abschnitt des backend-Dienstes einer Compose-Datei.
-func backendBlock(t *testing.T, inhalt string) string {
+// dienstBlock liefert den Abschnitt eines Dienstes einer Compose-Datei.
+func dienstBlock(t *testing.T, inhalt, dienst string) string {
 	t.Helper()
-	start := strings.Index(inhalt, "\n  backend:")
+	start := strings.Index(inhalt, "\n  "+dienst+":")
 	if start < 0 {
-		t.Fatal("kein backend-Dienst in der Compose-Datei — dieses Gate wäre still grün")
+		t.Fatalf("kein %s-Dienst in der Compose-Datei — dieses Gate wäre still grün", dienst)
 	}
 	rest := inhalt[start+1:]
 	// Der nächste Dienst auf derselben Ebene beendet den Block.
@@ -69,7 +70,7 @@ func TestComposeVariablenWerdenGelesen(t *testing.T) {
 		inhalt := lies(t, datei)
 		gesehen := map[string]bool{}
 		var namen []string
-		for _, zeile := range strings.Split(backendBlock(t, inhalt), "\n") {
+		for _, zeile := range strings.Split(dienstBlock(t, inhalt, "backend"), "\n") {
 			m := composeVariable.FindStringSubmatch(zeile)
 			if m == nil || gesehen[m[1]] {
 				continue
@@ -96,7 +97,7 @@ func TestComposeVariablenWerdenGelesen(t *testing.T) {
 // überhaupt durchgereicht wird, prüft die allgemeine Ratsche TestGelesenesReichtComposeDurch
 // darunter.
 func TestComposeReichtDieFuenfVariablenDurch(t *testing.T) {
-	block := backendBlock(t, lies(t, "../docker-compose.yml"))
+	block := dienstBlock(t, lies(t, "../docker-compose.yml"), "backend")
 	for _, name := range []string{
 		"ALLOWED_ORIGIN", "RATE_LIMIT", "IMAP_PORT", "SMTP_ALLOW_INSECURE_TLS", "SMTP_ALLOW_PLAINTEXT",
 	} {
@@ -194,7 +195,7 @@ func TestGelesenesReichtComposeDurch(t *testing.T) {
 	}
 
 	durchgereicht := map[string]bool{}
-	for _, zeile := range strings.Split(backendBlock(t, lies(t, "../docker-compose.yml")), "\n") {
+	for _, zeile := range strings.Split(dienstBlock(t, lies(t, "../docker-compose.yml"), "backend"), "\n") {
 		if m := composeVariable.FindStringSubmatch(zeile); m != nil {
 			durchgereicht[m[1]] = true
 		}
@@ -228,16 +229,28 @@ func TestGelesenesReichtComposeDurch(t *testing.T) {
 // IMAP_HOST=mock zu.
 func TestCompose_DatenbankImEigenenNetzAppEnvFest(t *testing.T) {
 	inhalt := lies(t, "../docker-compose.yml")
-	if !strings.Contains(backendBlock(t, inhalt), "\n      - APP_ENV=production\n") {
+	if !strings.Contains(dienstBlock(t, inhalt, "backend"), "\n      - APP_ENV=production\n") {
 		t.Error("docker-compose.yml setzt APP_ENV im backend-Block nicht fest auf production")
 	}
-	start := strings.Index(inhalt, "\n  postgres-db:\n")
-	ende := strings.Index(inhalt, "\n  backend:")
-	if start < 0 || ende < start {
-		t.Fatal("kein postgres-db-Dienst vor dem backend-Dienst — dieses Gate wäre still grün")
-	}
-	datenbank := inhalt[start:ende]
+	datenbank := dienstBlock(t, inhalt, "postgres-db")
 	if !strings.Contains(datenbank, "\n    networks:\n      - intern\n") || strings.Contains(datenbank, "      - default") {
 		t.Error("Die Datenbank hängt nicht allein am Netz intern; am gemeinsamen Netz erreichte sie jeder Container")
+	}
+}
+
+// Die Datenbank bekommt in jeder Compose-Datei mindestens 256 MB gemeinsamen Speicher. Die
+// Docker-Vorgabe von 64 MB läuft voll, wenn mehrere Plätze zugleich große Listen laden, und
+// Postgres bricht die Abfrage dann mit SQLSTATE 53100 ab (Doku des Postgres-Images, shm-size).
+func TestCompose_DatenbankHatGenugGemeinsamenSpeicher(t *testing.T) {
+	groesse := regexp.MustCompile(`\n    shm_size: (\d+)mb\n`)
+	for _, datei := range []string{"../docker-compose.yml", "../docker-compose.local.yml", "../scripts/generalprobe/docker-compose.yml"} {
+		m := groesse.FindStringSubmatch(dienstBlock(t, lies(t, datei), "postgres-db"))
+		if m == nil {
+			t.Errorf("%s: postgres-db ohne shm_size in mb, es gilt die Docker-Vorgabe von 64 MB", datei)
+			continue
+		}
+		if mb, err := strconv.Atoi(m[1]); err != nil || mb < 256 {
+			t.Errorf("%s: shm_size %smb, gebraucht werden mindestens 256mb", datei, m[1])
+		}
 	}
 }
