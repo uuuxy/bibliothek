@@ -37,7 +37,7 @@ func LadeAbgaengerMitOffenenAusleihen(ctx context.Context, db Datenbank) ([]Abga
 		SELECT s.id, s.barcode_id, s.vorname, s.nachname, s.klasse, s.abgaenger_jahr, s.ist_gesperrt,
 		       coalesce(s.is_manually_blocked, false),
 		       COUNT(a.id) AS offene_buecher,
-		       COUNT(a.id) FILTER (WHERE a.rueckgabe_frist < now() AND ` + sqlAusleiheNichtGesucht + `) AS ueberfaellig,
+		       COUNT(a.id) FILTER (WHERE ` + sqlAusleiheNichtGesucht + ` AND a.rueckgabe_frist < now()) AS ueberfaellig,
 		       coalesce(m.lehrer_email, '') AS lehrer_email
 		FROM schueler s
 		JOIN ausleihen a ON s.id = a.schueler_id
