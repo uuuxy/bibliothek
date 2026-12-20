@@ -53,3 +53,13 @@ export function signaturenDesBuchs(auflagen) {
 	const desTitels = auflagen.find((a) => a.signatur)?.signatur;
 	return desTitels ? [desTitels] : [];
 }
+
+/**
+ * Die Signaturen einer Zeile der Statistik zum Lesen, häufigste zuerst. Nur die Titel eines Fachs
+ * bringen `signaturen` mit; sonst steht die des Titels.
+ * @param {{ systematik?: string, exemplare?: number, signaturen?: { signatur: string, gesamt: number }[] }} zeile
+ */
+export const signaturenDerZeile = (zeile) =>
+	signaturenDesBuchs([
+		{ signatur: zeile.systematik, gesamt: zeile.exemplare, signaturen: zeile.signaturen }
+	]).join(' · ');

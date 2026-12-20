@@ -5,11 +5,12 @@
 
 import { baueListenDruckHtml } from './listenDruck.js';
 import { formatDatum, formatZahl } from './format.js';
+import { signaturenDerZeile } from './exemplarSignaturen.js';
 import { statistikSatz } from '../components/statistik/statistikAbruf.svelte.js';
 
 /** @typedef {{ zeitraum: string, medientyp: string }} StatistikFilter */
 /** @typedef {{ fach: string, exemplare: number, ausleihen: number }} FachZeile */
-/** @typedef {{ titel: string, autor: string, systematik?: string, exemplare?: number, count?: number }} FachTitel */
+/** @typedef {{ titel: string, autor: string, systematik?: string, exemplare?: number, count?: number, signaturen?: { signatur: string, gesamt: number }[] }} FachTitel */
 
 /** Titel ohne Fach stehen unter „Ohne Fach“. @param {string} fach */
 export const fachName = (fach) => fach || 'Ohne Fach';
@@ -73,7 +74,7 @@ export function baueFachTitelDruckHtml(fach, titel, filter, jetzt = new Date()) 
 		zeilen: titel.map((t) => [
 			t.titel,
 			t.autor || '–',
-			{ text: t.systematik ?? '', klasse: 'mono' },
+			{ text: signaturenDerZeile(t), klasse: 'mono' },
 			formatZahl(t.exemplare ?? 0),
 			formatZahl(t.count ?? 0)
 		])

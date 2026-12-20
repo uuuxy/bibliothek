@@ -93,8 +93,8 @@ _Ausleihe (Theke)_.
   Ein neues Exemplar erbt den Standort, wenn alle Exemplare des Titels denselben tragen; an der
   Ausleihe ändert der Standort nichts: Ein Titel ist Bibliothek oder Lernmittel, mit allen
   Exemplaren. Eine eigene Signatur (_Signatur ändern_) trägt ein Exemplar auf dem Etikett und in jeder
-  Liste; die Signatur des Titels ändert sie nicht mehr. Kachel und Treffer an der Theke nennen alle,
-  unter denen Exemplare stehen, die häufigste zuerst.
+  Liste; die Signatur des Titels ändert sie nicht mehr. Kachel, Treffer an der Theke und die Titel
+  eines Fachs in der Statistik nennen alle, unter denen Exemplare stehen, die häufigste zuerst.
 - **Titel anlegen:** _Ist es dasselbe Medium?_ fragt die Maske, wenn ohne ISBN schon ein Titel mit
   demselben Autor gleich heißt.
 - **Bestand ändern:** Nach unten sondert die Maske nicht ausgeliehene Exemplare aus, die zuletzt

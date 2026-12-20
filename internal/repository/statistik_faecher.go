@@ -67,6 +67,9 @@ type FachTitel struct {
 	Erscheinungsjahr int    `json:"erscheinungsjahr,omitempty"`
 	Exemplare        int    `json:"exemplare"`
 	Anzahl           int    `json:"count"`
+	// Signaturen sind die eigenen Signaturen von Exemplaren im Bestand, wie in der Bücherliste; die
+	// übrigen stehen unter der des Titels (Systematik).
+	Signaturen []SignaturBestand `json:"signaturen,omitempty"`
 }
 
 // LadeTitelImFach liefert die Titel eines Fachs ("" = ohne Fach) und zählt wie
@@ -110,5 +113,19 @@ func LadeTitelImFach(ctx context.Context, db Datenbank, fach, ausleihenFilter, t
 		}
 		titel = append(titel, f)
 	}
-	return titel, zeilen.Err()
+	if err := zeilen.Err(); err != nil {
+		return nil, err
+	}
+	ids := make([]string, len(titel))
+	for i, f := range titel {
+		ids[i] = f.ID
+	}
+	signaturen, err := ladeSignaturenDerTitel(ctx, db, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range titel {
+		titel[i].Signaturen = signaturen[titel[i].ID]
+	}
+	return titel, nil
 }
