@@ -17,6 +17,10 @@ services:
     # schlägt die Restore-Probe sonntags Alarm. Ein Major-Wechsel geht nur per Dump/Restore.
     image: postgres:18-alpine
     container_name: bibliothek-db
+    # Gemeinsamer Speicher für Abfragen, die Postgres parallel rechnet. Die Docker-Vorgabe von 64 MB
+    # läuft voll, wenn mehrere Plätze zugleich große Listen laden („could not resize shared memory
+    # segment … No space left on device“); die Doku des Postgres-Images rät zu 256 MB.
+    shm_size: 256mb
     # Kein Prozess im Container kommt über ein setuid-Programm an mehr Rechte, als er beim Start hat.
     security_opt: &keine_neuen_rechte
       - no-new-privileges:true
