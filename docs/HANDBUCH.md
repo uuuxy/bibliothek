@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-19. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-20. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -308,7 +308,8 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 - Das **Zugangsbuch** nennt Eingangsdatum, Titel, Anzahl, Barcodes und Lieferant, das
   **Abgangsbuch** Datum, Titel, Signatur, Grund, Anzahl und Barcodes. Die Schulhalbjahre wechseln am
   15.3. und 15.9. Land, Schulträger und Spende stehen getrennt. Stückzahl und Ausdruck umfassen immer
-  alle Zeilen, nicht nur die geladenen. Ist ein Topf gewählt, druckt „Ausdrucken“ nur ihn.
+  alle Zeilen, nicht nur die geladenen, und alle Barcodes, auch wo der Bildschirm nur die ersten zeigt
+  („Alle … anzeigen“). Ist ein Topf gewählt, druckt „Ausdrucken“ nur ihn.
 - Ein bestelltes Buch erscheint im Zugangsbuch erst nach dem Einbuchen im Wareneingang, mit dem Tag
   der Lieferung. Gelöschte Bücher bleiben in beiden Büchern, ein abgehefteter Ausdruck stimmt also
   auch danach. Was nicht auf dem Blatt steht, nennt es als Zahl darunter. Bücher ohne Bestellung und

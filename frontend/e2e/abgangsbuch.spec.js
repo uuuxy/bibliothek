@@ -50,6 +50,72 @@ test('Abgangsbuch: Abgänge des Halbjahres, nach Topf getrennt — und als PDF',
 	}
 });
 
+// Verstreute Nummern stehen einzeln. Damit eine Zeile nicht den Bildschirm füllt, zeigt sie drei
+// Zeilen Barcodes und klappt den Rest auf; was hineinpasst, steht ohne Knopf da.
+test('Abgangsbuch: Eine Zeile mit vielen Barcodes zeigt drei Zeilen, der Rest klappt auf', async ({
+	page
+}) => {
+	const s = uniqueSuffix();
+	const tag = '2003-04-11';
+	seedSQL(`
+		INSERT INTO buecher_titel (titel, signatur, ist_lernmittel)
+		VALUES ('E2E-Abgang-Viele ${s}', 'Mat', true), ('E2E-Abgang-Wenige ${s}', 'Mat', true);
+
+		INSERT INTO buecher_exemplare
+			(titel_id, barcode_id, ist_ausgesondert, ist_ausleihbar, aussonderung_grund)
+		SELECT t.id, 'E2E-' || left(split_part(t.titel, '-', 3), 1) || n || '-${s}', true, false, 'AUSSORTIERT'
+		FROM buecher_titel t, generate_series(1, 12) n
+		WHERE t.titel = 'E2E-Abgang-Viele ${s}' OR (t.titel = 'E2E-Abgang-Wenige ${s}' AND n <= 2);
+
+		UPDATE buecher_exemplare SET ausgesondert_am = TIMESTAMPTZ '${tag} 10:00:00 Europe/Berlin'
+		WHERE titel_id IN (SELECT id FROM buecher_titel WHERE titel LIKE 'E2E-Abgang-% ${s}');
+	`);
+
+	try {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await uiLogin(page);
+		await gehZu(page, '/berichte');
+		await page.getByRole('tab', { name: 'Abgangsbuch' }).click();
+		const bisFeld = page.getByLabel('Bis', { exact: true });
+		await expect(bisFeld).not.toHaveValue('');
+		await page.getByLabel('Von', { exact: true }).fill(tag);
+		await bisFeld.fill(tag);
+		await page.getByRole('button', { name: 'Anzeigen', exact: true }).click();
+
+		const viele = page.getByRole('row').filter({ hasText: `E2E-Abgang-Viele ${s}` });
+		const wenige = page.getByRole('row').filter({ hasText: `E2E-Abgang-Wenige ${s}` });
+		const alle = viele.getByRole('button', { name: 'Alle 12 anzeigen' });
+		const weniger = viele.getByRole('button', { name: 'Weniger' });
+		const zeilen = () =>
+			viele
+				.locator('td:last-child > div')
+				.evaluate((el) => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
+
+		await expect(alle).toBeVisible();
+		await expect.poll(zeilen).toBe(3);
+		await expect(wenige).toBeVisible();
+		await expect(wenige.getByRole('button')).toHaveCount(0);
+
+		// Aufgeklappt bleibt die Zeile auch, wenn sie beim Sortieren an eine andere Stelle rückt.
+		await alle.click();
+		await expect.poll(zeilen).toBeGreaterThan(3);
+		await page.getByRole('columnheader', { name: 'Abgang' }).getByRole('button').click();
+		await expect(page.getByRole('row').nth(1)).toContainText(`E2E-Abgang-Wenige ${s}`);
+		await expect(weniger).toBeVisible();
+		await expect(wenige.getByRole('button')).toHaveCount(0);
+		await weniger.click();
+		await expect.poll(zeilen).toBe(3);
+
+		// Ob drei Zeilen reichen, entscheidet die Breite des Fensters.
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		await expect(alle).toHaveCount(0);
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await expect(alle).toBeVisible();
+	} finally {
+		seedSQL(`DELETE FROM buecher_titel WHERE titel LIKE 'E2E-Abgang-% ${s}';`);
+	}
+});
+
 /**
  * @param {import('@playwright/test').Page} page
  * @param {string} s
