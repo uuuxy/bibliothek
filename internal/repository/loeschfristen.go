@@ -103,7 +103,8 @@ func PraedikatAnonymisierung(abgaengerKarenzTage, kulanz int) Loeschbedingung {
 // Papierkorb keinen Zweck mehr. Gelöscht wird über denselben Weg wie „Endgültig löschen" von
 // Hand (LoescheLeserEndgueltig); offene Ausleihen und unbezahlte Forderungen halten den Leser,
 // wie dort. Anders als in der Lesehistorie braucht der Wächter hier keine Kulanz ab ihrem Ende: In
-// den Papierkorb kommt nur, wer keine offenen Vorgänge hat (pruefeKeineOffenenVorgaenge).
+// den Papierkorb kommt nur, wer keine offenen Vorgänge hat (pruefeKeineOffenenVorgaenge), und dort
+// legt keine Schadensmeldung mehr eine Forderung an (ErrSchuldnerImPapierkorb).
 //
 // Gefragt wird die Tabelle leser, nicht die Sicht schueler: Die zeigt keinen Kollegen.
 func praedikatPapierkorbLoeschung(kulanz int) Loeschbedingung {
