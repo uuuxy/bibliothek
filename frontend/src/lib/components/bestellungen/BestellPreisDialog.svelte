@@ -4,7 +4,8 @@
      Die Rechnung kommt auf Papier; hier wird der Ladenpreis nachgetragen, auch lange nach der
      Bestellung. Das Programm zieht den Einkaufspreis der Exemplare aus dieser Bestellung (nach
      ihrem Nachlass), die Summe der Bestellung und den Listenpreis des Buchs mit, und die Änderung
-     steht im Protokoll. -->
+     steht im Protokoll. In einer Bestellung aus der Übernahme ohne Nachlass ist der Preis, was die
+     Schule je Exemplar zahlte; der Listenpreis bleibt dort. -->
 <script>
 	import { untrack } from 'svelte';
 	import EingabeDialog from '../ui/EingabeDialog.svelte';
@@ -21,13 +22,22 @@
 	 *   bestellungId: string,
 	 *   position: any,
 	 *   nachlass?: number | null,
+	 *   preiseWieBezahlt?: boolean,
 	 *   onclose: () => void,
 	 *   onAktualisieren: () => Promise<unknown> | void
 	 * }}
 	 * position — die Position aus der Bestellung (id, titel_name, menge, einzelpreis); null = zu.
 	 * nachlass — der Satz der Bestellung; null bei einer Bestellung von vor dem Nachlass.
+	 * preiseWieBezahlt — die Preise der Bestellung sind die nach Rabatt (Übernahme ohne Nachlass).
 	 */
-	let { bestellungId, position, nachlass = null, onclose, onAktualisieren } = $props();
+	let {
+		bestellungId,
+		position,
+		nachlass = null,
+		preiseWieBezahlt = false,
+		onclose,
+		onAktualisieren
+	} = $props();
 
 	let preis = $state(/** @type {string | number | null} */ (''));
 	let sendet = $state(false);
@@ -93,7 +103,7 @@
 	<Pflichthinweis />
 	<Feld
 		id="bestellung-einzelpreis"
-		etikett="Ladenpreis"
+		etikett={preiseWieBezahlt ? 'Preis je Exemplar' : 'Ladenpreis'}
 		type="number"
 		step="0.01"
 		min="0"
@@ -102,7 +112,7 @@
 		ungueltig={falsch}
 		hint={falsch
 			? 'Bitte einen Preis von 0 bis 99.999,99 € eintragen'
-			: `Gilt für ${anzahlText(position?.menge, 'Exemplar', 'Exemplare')} von „${position?.titel_name ?? ''}“ aus dieser Bestellung und wird der Listenpreis des Buchs`}
+			: `Gilt für ${anzahlText(position?.menge, 'Exemplar', 'Exemplare')} von „${position?.titel_name ?? ''}“ aus dieser Bestellung${preiseWieBezahlt ? ', nach Nachlass; der Listenpreis des Buchs bleibt' : ' und wird der Listenpreis des Buchs'}`}
 	>
 		{#snippet nachlaufend()}€{/snippet}
 	</Feld>

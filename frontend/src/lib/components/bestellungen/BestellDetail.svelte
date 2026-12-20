@@ -176,6 +176,7 @@
 			bestellungId={bestellung.id}
 			position={preisPosition}
 			nachlass={bestellung.nachlass}
+			preiseWieBezahlt={bestellung.preise_wie_bezahlt}
 			onclose={() => (preisPosition = null)}
 			onAktualisieren={laden}
 		/>

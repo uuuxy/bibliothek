@@ -83,6 +83,27 @@ describe('BestellPreisDialog', () => {
 		expect(screen.getByText('Nach 12 % Nachlass: 21,96 € je Exemplar')).toBeTruthy();
 	});
 
+	// Eine Bestellung aus der Übernahme ohne Nachlass trägt, was die Schule je Exemplar zahlte: Das
+	// Feld heißt danach, und der Listenpreis des Buchs bleibt (repository.AenderePositionspreis).
+	it('nennt bei Preisen wie bezahlt den Preis je Exemplar und lässt den Listenpreis', async () => {
+		const screen = render(BestellPreisDialog, {
+			props: {
+				bestellungId: 'best-1',
+				position,
+				preiseWieBezahlt: true,
+				onclose: vi.fn(),
+				onAktualisieren: vi.fn()
+			}
+		});
+		expect(await screen.findByLabelText('Preis je Exemplar*')).toBeTruthy();
+		expect(screen.queryByLabelText('Ladenpreis*')).toBeNull();
+		expect(
+			screen.getByText(
+				'Gilt für 2 Exemplare von „Mathe 7“ aus dieser Bestellung, nach Nachlass; der Listenpreis des Buchs bleibt'
+			)
+		).toBeTruthy();
+	});
+
 	// Ein leerer, falscher, negativer oder zu großer Preis sperrt den Knopf nicht: Der Klick nennt
 	// am Feld den Grund und speichert nichts, statt 0 € zu schreiben.
 	it('nennt bei leerem, falschem, negativem oder zu großem Preis das Feld und speichert nicht', async () => {

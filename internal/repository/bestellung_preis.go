@@ -32,11 +32,19 @@ type PreisAenderung struct {
 	ListenpreisVorher  *betrag.Cent
 }
 
+// sqlPreiseWieBezahlt trifft eine Bestellung aus der Übernahme ohne Nachlass (Alias b): Ihre
+// Einzelpreise sind, was die Schule je Exemplar zahlte, und ihre Summe ist die ihres Dokuments.
+const sqlPreiseWieBezahlt = `(b.herkunft IS NOT NULL AND b.nachlass IS NULL)`
+
 // AenderePositionspreis setzt den Ladenpreis einer Bestellposition neu und zieht mit, was an ihm
 // hängt: den Einkaufspreis der Exemplare dieses Titels aus der Bestellung (Ladenpreis nach dem
 // Nachlass der Bestellung), die Summe der Bestellung und den Listenpreis des Titels, der Neupreis
 // für Ersatz ist; ein Preis von null lässt den Listenpreis stehen. Alles läuft in einer
 // Transaktion; pgx.ErrNoRows, wenn die Position nicht zu dieser Bestellung gehört.
+//
+// In einer Bestellung, deren Preise wie bezahlt sind (sqlPreiseWieBezahlt), ist der Preis der nach
+// Rabatt: Der Listenpreis bleibt, und die Summe ändert sich um die Zeile, denn neu gerechnet wiche
+// sie vom Dokument in jeder Zeile ab, deren Preis je Buch gerundet ist.
 //
 // Ein Titel steht in einer Bestellung einmal (service.ErrTitelDoppelt); titel_id trifft deshalb
 // genau die Exemplare dieser Position. Nur wer zwei zusammen bestellte Titel später zusammenführt,
@@ -55,11 +63,14 @@ func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, posi
 	var a PreisAenderung
 	var titelID *string
 	var nachlass *int
+	var menge int
+	var summe betrag.Cent
+	var wieBezahlt bool
 	if err := tx.QueryRow(ctx, `
-		SELECT p.titel_name, p.einzelpreis, p.titel_id::text, b.nachlass
+		SELECT p.titel_name, p.einzelpreis, p.titel_id::text, b.nachlass, p.menge, b.gesamtbetrag, `+sqlPreiseWieBezahlt+`
 		FROM bestellungen_verlauf b JOIN bestellungen_positionen p ON p.bestellung_id = b.id
 		WHERE p.id = $1 AND b.id = $2
-		FOR UPDATE OF b, p`, positionID, bestellungID).Scan(&a.Titel, &a.Alt, &titelID, &nachlass); err != nil {
+		FOR UPDATE OF b, p`, positionID, bestellungID).Scan(&a.Titel, &a.Alt, &titelID, &nachlass, &menge, &summe, &wieBezahlt); err != nil {
 		return PreisAenderung{}, err
 	}
 	tag, err := tx.Exec(ctx, `UPDATE bestellungen_positionen SET einzelpreis = $2 WHERE id = $1`, positionID, preis)
@@ -73,24 +84,41 @@ func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, posi
 	// Null Exemplare ist kein Fehler: Eine Bestellung ohne Barcodes oder eine alte Bestellung
 	// hat keine.
 	if titelID != nil {
-		if a.Exemplare, err = setzeEinkaufspreis(ctx, tx, bestellungID, *titelID, preis.NachNachlass(satz)); err != nil {
+		if err := zieheTitelMit(ctx, tx, bestellungID, *titelID, preis, satz, !wieBezahlt, &a); err != nil {
 			return PreisAenderung{}, err
 		}
-		if preis > 0 {
-			if err := tx.QueryRow(ctx, `
-				UPDATE buecher_titel t SET listenpreis = $2
-				  FROM (SELECT id, listenpreis FROM buecher_titel WHERE id = $1 FOR UPDATE) alt
-				 WHERE t.id = alt.id
-				RETURNING alt.listenpreis`, *titelID, preis).Scan(&a.ListenpreisVorher); err != nil {
-				return PreisAenderung{}, err
-			}
-			a.ListenpreisGesetzt = true
-		}
 	}
-	if err := schreibeSummeNachNachlass(ctx, tx, bestellungID, satz); err != nil {
+	if wieBezahlt {
+		// Unter null fiele die Summe nur, wo das Dokument weniger nennt als die gerundeten Preise.
+		err = schreibeSumme(ctx, tx, bestellungID, max(summe+betrag.Cent(menge)*(preis-a.Alt), 0))
+	} else {
+		err = schreibeSummeNachNachlass(ctx, tx, bestellungID, satz)
+	}
+	if err != nil {
 		return PreisAenderung{}, err
 	}
 	return a, tx.Commit(ctx)
+}
+
+// zieheTitelMit schreibt den Einkaufspreis der Exemplare des Titels aus der Bestellung in a und,
+// wenn preis ein Ladenpreis über null ist, den Listenpreis des Titels.
+func zieheTitelMit(ctx context.Context, tx pgx.Tx, bestellungID, titelID string, preis betrag.Cent, satz int, ladenpreis bool, a *PreisAenderung) error {
+	var err error
+	if a.Exemplare, err = setzeEinkaufspreis(ctx, tx, bestellungID, titelID, preis.NachNachlass(satz)); err != nil {
+		return err
+	}
+	if preis == 0 || !ladenpreis {
+		return nil
+	}
+	if err := tx.QueryRow(ctx, `
+		UPDATE buecher_titel t SET listenpreis = $2
+		  FROM (SELECT id, listenpreis FROM buecher_titel WHERE id = $1 FOR UPDATE) alt
+		 WHERE t.id = alt.id
+		RETURNING alt.listenpreis`, titelID, preis).Scan(&a.ListenpreisVorher); err != nil {
+		return err
+	}
+	a.ListenpreisGesetzt = true
+	return nil
 }
 
 // ErgaenzeListenpreise macht den Ladenpreis jeder Position einer Bestellung zum Listenpreis ihres
@@ -190,6 +218,12 @@ func schreibeSummeNachNachlass(ctx context.Context, tx pgx.Tx, bestellungID stri
 	if err := rows.Err(); err != nil {
 		return err
 	}
+	return schreibeSumme(ctx, tx, bestellungID, summe)
+}
+
+// schreibeSumme setzt die Summe der Bestellung; ErrBestellsummeZuHoch, wenn die Spalte sie nicht
+// fasst.
+func schreibeSumme(ctx context.Context, tx pgx.Tx, bestellungID string, summe betrag.Cent) error {
 	if summe > HoechsteBestellsumme {
 		return ErrBestellsummeZuHoch
 	}
