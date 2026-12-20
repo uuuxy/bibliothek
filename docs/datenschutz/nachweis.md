@@ -1,6 +1,6 @@
 # Datenschutz-Nachweis
 
-Stand: 19.12.2026 (Entwurf)
+Stand: 20.12.2026 (Entwurf)
 
 Eine Übersicht zum Weitergeben an Schulleitung, schulischen Datenschutzbeauftragten und
 Schulträger: was das Programm mit Personendaten tut, woran sich jede Zusage prüfen lässt, was
@@ -55,7 +55,7 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 | Stufe | Inhalt                                                                                   | ab Werk sichtbar für                                                    |
 | ----- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | 0     | keine Personendaten: Katalog, Monitor im Flur, Bestellwesen                               | je nach Recht; Katalog und Monitor auch ohne Anmeldung                  |
-| 1     | Name, Klasse, Ausweisnummer, Sperrstatus; bei Kollegen Art, dazu ob ehemalig             | der Theke, auch Helfern                                                 |
+| 1     | Name, Klasse, Ausweisnummer, Sperrstatus, Hinweise der Theke; Kollegen: Art, ob ehemalig | der Theke, auch Helfern                                                 |
 | 2     | dazu Geburtsdatum, Abgangsjahr, Sperrgrund, LUSD-ID, Ausleihen (befristet, Abschnitt 4)  | Admin, Leitung, Mitarbeiter                                             |
 | 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen; Altdaten aus der bisherigen Bibliothekssoftware nur in der Auskunft | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
 

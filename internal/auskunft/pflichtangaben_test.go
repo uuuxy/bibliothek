@@ -48,15 +48,16 @@ func TestDSGVOHerkunft_NenntDieKlassenleitungAusDerSchuelerliste(t *testing.T) {
 	}
 }
 
-// Die Theke schickt auch Helfern die Angaben aus thekenLeser (internal/api/theke/theken_leser.go);
-// die Auskunft nennt sie vollständig.
+// Die Theke schickt auch Helfern die Angaben aus thekenLeser (internal/api/theke/theken_leser.go) und
+// beim Schüler die Hinweise der eingabeAntwort; die Auskunft nennt sie vollständig. Vormerken können
+// nur Schüler, deshalb fehlen die Vormerkungen im Satz für das Kollegium.
 func TestDSGVOEmpfaenger_NenntWasHelferSehen(t *testing.T) {
 	for art, fall := range map[string]struct {
 		va   Verarbeitungsangaben
 		satz string
 	}{
 		"schueler": {dsgvoVerarbeitungsangaben(90, 730, 90, 24),
-			"Helfer an der Theke sehen vom Schülerdatensatz nur Name, Klasse, Ausweisnummer und Sperrstatus."},
+			"Helfer an der Theke sehen vom Schülerdatensatz nur Name, Klasse, Ausweisnummer und Sperrstatus. Beim Ausleihen und Zurückgeben sehen sie außerdem die Titel vorgemerkter Bücher, die im Abholfach liegen oder gerade zurückkommen, ob die Person ein Schulbuch schon hat, und die Zahl überfälliger Medien, unbezahlter Schadensfälle oder laufender Ausleihen, wenn diese eine Ausleihe aufhalten."},
 		"lehrkraft": {dsgvoVerarbeitungsangabenKollegium(FristWerte{LesehistorieTage: 90, LernmittelTage: 730, KarenzTage: 90, ProtokollMonate: 24, AnliegenTage: 365}),
 			"Helfer an der Theke sehen vom Leserdatensatz nur Name, Art, Ausweisnummer, Sperrstatus und ob die Person ehemalig ist."},
 	} {
