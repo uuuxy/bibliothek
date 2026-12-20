@@ -1286,9 +1286,9 @@ Hook vor dem Push: `go vet` meldet ungenutzte Typen nicht.
 ### 7.7 Datensicherung im Betrieb
 
 ```
-täglich 02:30        pg_dump → gzip → AES-256-GCM (scrypt) → Volume bibliothek_backups, optional S3
+täglich 02:30 UTC    pg_dump → gzip → AES-256-GCM (scrypt) → Volume bibliothek_backups, optional S3
 vor jedem Deploy     Vorabsicherung (update.sh), danach verschlüsselt
-sonntags 03:30       Restore-Probe in eine Wegwerf-Datenbank → Befund der Selbstprüfung
+sonntags 03:30 UTC   Restore-Probe in eine Wegwerf-Datenbank → Befund der Selbstprüfung
 Aufbewahrung         14 Nächte, 12 Wochenstände; Vorabsicherungen 30 Tage
 ```
 

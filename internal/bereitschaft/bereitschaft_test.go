@@ -1,6 +1,7 @@
 package bereitschaft
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -108,6 +109,9 @@ func befundZu(t *testing.T, befunde []Befund, bereich string) Befund {
 // zeigtZuerstAufFehlerImLog sagt, ob eine Abhilfe die Seite „Fehler im Log“ nennt und die
 // Container-Logs, wenn überhaupt, erst danach: An die Container-Logs kommt nur, wer am Rechner
 // des Programms arbeitet, den Fehler eines Jobs zeigt das Programm selbst.
+// uhrzeit findet eine Uhrzeit wie „02:30“.
+var uhrzeit = regexp.MustCompile(`\b\d{1,2}:\d{2}\b`)
+
 func zeigtZuerstAufFehlerImLog(abhilfe string) bool {
 	seite := strings.Index(abhilfe, "Einstellungen → Fehler im Log")
 	logs := strings.Index(abhilfe, "Container-Logs")
@@ -504,6 +508,11 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			// Die Restore-Probe läuft nur sonntags, und „Fehler im Log“ zählt 24 Stunden.
 			if f.bereich != "Restore-Probe" && strings.Contains(b.Abhilfe, "Container-Logs") && !zeigtZuerstAufFehlerImLog(b.Abhilfe) {
 				t.Errorf("%s schickt in die Container-Logs, ohne vorher „Einstellungen → Fehler im Log“ zu nennen: %s", b.Bereich, b.Abhilfe)
+			}
+			// Die Jobs laufen nach UTC, in Deutschland eine oder zwei Stunden später; eine Uhrzeit
+			// hier stimmte für den Leser nie.
+			if uhrzeit.MatchString(b.Abhilfe) {
+				t.Errorf("%s nennt eine Uhrzeit in der Abhilfe: %s", b.Bereich, b.Abhilfe)
 			}
 
 			// Die anderen Bereiche bleiben still: Löst eine fehlende Einstellung fünf
