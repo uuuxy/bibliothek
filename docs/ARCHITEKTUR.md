@@ -1053,7 +1053,9 @@ sequenceDiagram
 - Endgültig sind `ausgeliehen`, `umgebucht`, `bereits_ausgeliehen`, `zurueckgegeben`,
   `nur_reaktiviert`, `nicht_gebucht`, `veraltet`, `bereits_gebucht`; bei `wiederholen` oder ohne
   Antwort bleibt der Eintrag liegen, und die Runde endet, statt gegen dieselbe Wand zu laufen.
-  Schweigen ist kein Erfolg.
+  Schweigen ist kein Erfolg. Muss ein Eintrag wiederholt werden, antwortet der Server für die
+  späteren desselben Buchs in derselben Portion ebenso (`bucheInReihenfolge`), wie die Theke einen
+  neuen Scan dieses Buchs einreiht.
 
 ---
 

@@ -389,3 +389,44 @@ func TestNachbuchen_Schluessel_ServerfehlerLaesstOnlineAntwortStehen(t *testing.
 		t.Errorf("Online-Antwort verändert: %d %s → %d %s", vorher.Status, vorher.Daten, nachher.Status, nachher.Daten)
 	}
 }
+
+// Muss ein Eintrag wiederholt werden, warten die späteren desselben Buchs mit ihm; ein anderes Buch
+// bucht die Tür. Buchte sie die Rückgabe vor der Ausleihe, die noch aussteht, bliebe die Rückgabe
+// ohne Wirkung, und die Ausleihe käme danach.
+func TestNachbuchen_WiederholenHaeltDasselbeBuchAn(t *testing.T) {
+	w := baueNachbuchWelt(t)
+	ctx := context.Background()
+	k := uuid.NewString()
+	if _, err := w.pool.Exec(ctx, `INSERT INTO idempotency_keys (idempotency_key, response_data, status_code) VALUES ($1, '{"in_arbeit": true}', 0)`, k); err != nil {
+		t.Fatalf("Reservierung: %v", err)
+	}
+	var titelID string
+	if err := w.pool.QueryRow(ctx, `SELECT titel_id::text FROM buecher_exemplare WHERE id = $1`, w.exemplarID).Scan(&titelID); err != nil {
+		t.Fatalf("Titel: %v", err)
+	}
+	anderesBuch := w.code + "-2"
+	anderesID := testdaten.LegeExemplarAn(t, w.pool, titelID, anderesBuch, true, "")
+
+	jetzt := time.Now()
+	erg := w.nachbuchen(t,
+		w.eintrag(k, "ausleihe", &w.anna, jetzt.Add(-3*time.Minute)),
+		w.eintrag(uuid.NewString(), "rueckgabe", nil, jetzt.Add(-2*time.Minute)),
+		map[string]any{"schluessel": uuid.NewString(), "absicht": "ausleihe", "barcode": anderesBuch,
+			"gescannt_am": jetzt.Add(-time.Minute), "leser_id": w.ben})
+
+	for i, soll := range []string{nachbuchWiederholen, nachbuchWiederholen, "ausgeliehen"} {
+		if erg[i].Ergebnis != soll {
+			t.Errorf("Eintrag %d: Ergebnis %q, erwartet %q", i+1, erg[i].Ergebnis, soll)
+		}
+	}
+	if n, _ := w.offen(t); n != 0 {
+		t.Errorf("das Buch mit der laufenden Online-Buchung ist verliehen (%d offen)", n)
+	}
+	var beiBen int
+	if err := w.pool.QueryRow(ctx, `SELECT count(*) FROM ausleihen WHERE exemplar_id = $1 AND schueler_id = $2 AND rueckgabe_am IS NULL`, anderesID, w.ben).Scan(&beiBen); err != nil {
+		t.Fatalf("Ausleihe des anderen Buchs: %v", err)
+	}
+	if beiBen != 1 {
+		t.Errorf("das andere Buch: %d offene Ausleihen bei Ben, erwartet 1", beiBen)
+	}
+}
