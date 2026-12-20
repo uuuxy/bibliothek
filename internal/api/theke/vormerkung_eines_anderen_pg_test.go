@@ -1,8 +1,10 @@
 package theke
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -29,6 +31,10 @@ func TestVormerkungEinesAnderen_SatzAnBeidenTueren(t *testing.T) {
 	}
 	const reserviert = "Achtung: dieses Exemplar ist noch für Ben Zweiter reserviert"
 
+	var protokoll bytes.Buffer
+	vorher := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&protokoll, nil)))
+	t.Cleanup(func() { slog.SetDefault(vorher) })
 	rumpf := fmt.Sprintf(`{"query":%q,"idempotency_key":%q,"active_leser_id":%q}`, w.code, uuid.NewString(), w.anna)
 	rec := httptest.NewRecorder()
 	w.srv.EingabeVerarbeiten(w.online)(rec, w.sitzung(httptest.NewRequest(http.MethodPost, "/api/action", strings.NewReader(rumpf))))
@@ -37,6 +43,10 @@ func TestVormerkungEinesAnderen_SatzAnBeidenTueren(t *testing.T) {
 	}
 	if got := tuertest.Fehlermeldung(t, rec); got != reserviert {
 		t.Errorf("Online-Theke: Meldung %q, erwartet %q", got, reserviert)
+	}
+	// Ins Log geht die Person mit ihrer Kennung, nicht mit ihrem Namen (STIL.md 11).
+	if log := protokoll.String(); strings.Contains(log, "Zweiter") || !strings.Contains(log, "jemand anderen reserviert") {
+		t.Errorf("Log nennt den Namen oder die Zeile fehlt: %s", log)
 	}
 
 	erg := w.nachbuchen(t, w.eintrag(uuid.NewString(), "ausleihe", &w.anna, time.Now().Add(-time.Minute)))
