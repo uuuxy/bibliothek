@@ -135,6 +135,7 @@ func (t *Tueren) baueBestellmailErneut(ctx context.Context, bestellungID string,
 		Kundennummer: auftrag.Kundennummer,
 		Mittel:       auftrag.Mittel,
 		Nachlass:     auftrag.Nachlass,
+		Bestelldatum: auftrag.Bestelldatum,
 	}
 	for _, p := range auftrag.Positionen {
 		daten.Positionen = append(daten.Positionen, bestellterTitel{

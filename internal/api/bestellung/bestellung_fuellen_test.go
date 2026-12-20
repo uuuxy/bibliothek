@@ -55,6 +55,7 @@ func TestBestellAuftrag_FuelltJedesFeldAusDerAnfrage(t *testing.T) {
 
 func TestBestellmailDatenAus_FuelltJedesFeldAusDerBestellung(t *testing.T) {
 	ablauf := time.Date(2027, time.March, 4, 12, 0, 0, 0, time.UTC)
+	bestellt := time.Date(2027, time.February, 25, 9, 30, 0, 0, time.UTC)
 	ergebnis := &service.BestellErgebnis{
 		LieferantName:      "Lieferant",
 		LieferantEmail:     "haendler@example.invalid",
@@ -64,6 +65,7 @@ func TestBestellmailDatenAus_FuelltJedesFeldAusDerBestellung(t *testing.T) {
 		BestellungID:       "bestellung-1",
 		BestaetigungsToken: "token-1",
 		LinkGueltigBis:     &ablauf,
+		Bestelldatum:       bestellt,
 		Mittel:             mitteltopf.Schultraeger,
 		Nachlass:           10,
 		BestellteTitel: []service.BestellterTitel{
@@ -85,6 +87,7 @@ func TestBestellmailDatenAus_FuelltJedesFeldAusDerBestellung(t *testing.T) {
 		IstHauptlieferant: true,
 		Token:             "token-1",
 		LinkGueltigBis:    &ablauf,
+		Bestelldatum:      bestellt,
 		Positionen: []bestellterTitel{
 			{Titel: "Titel 1", Autor: "Autor 1", ISBN: "isbn-1", Verlag: "Verlag 1", Menge: 3},
 			{Titel: "Titel 2", Autor: "Autor 2", ISBN: "isbn-2", Verlag: "Verlag 2", Menge: 2},

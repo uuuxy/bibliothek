@@ -51,8 +51,8 @@ func (t *Tueren) informiereHaendler(ctx context.Context, id string, a repository
 	// Bestellung bekommen.
 	betreff, text, html, err := service.TopfwechselMail(service.BestellMailWerte{
 		Kundennummer: k.Kundennummer, AnzahlTitel: a.Titel, AnzahlExemplare: a.Exemplare,
-		Link: "", GueltigBis: nil, Mittel: mittel, Nachlass: k.Nachlass,
-	}, vorher, a.Bestelldatum)
+		Link: "", GueltigBis: nil, Mittel: mittel, Nachlass: k.Nachlass, Bestelldatum: a.Bestelldatum,
+	}, vorher)
 	if err == nil {
 		err = t.Post().Sende(ctx, mailservice.Nachricht{
 			An: a.Empfaenger, Betreff: betreff, Text: text, HTML: html, Art: mailservice.MailartBestellung,

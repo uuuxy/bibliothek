@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"bibliothek/internal/db"
 
@@ -53,6 +54,8 @@ type BestellmailAuftrag struct {
 	// Nachlass ist der Satz der Bestellung, nil bei einer Bestellung von vor dem Nachlass.
 	Nachlass   *int
 	Positionen []BestellmailPosition
+	// Bestelldatum ist der Tag der Bestellung; die Mail nennt ihn auch, wenn sie später geht.
+	Bestelldatum time.Time
 }
 
 // BestellmailPosition ist eine bestellte Zeile, wie sie im Anschreiben steht.
@@ -97,8 +100,8 @@ func BeanspruchBestellmail(ctx context.Context, pool db.Pool, bestellungID strin
 		           FOR UPDATE OF b) offen
 		 WHERE ziel.id = offen.id
 		RETURNING ziel.lieferant_name, offen.empfaenger, COALESCE(ziel.kundennummer, ''), COALESCE(ziel.mittel, ''),
-		          ziel.nachlass`,
-		bestellungID).Scan(&a.LieferantName, &a.Empfaenger, &a.Kundennummer, &a.Mittel, &a.Nachlass)
+		          ziel.nachlass, ziel.bestelldatum`,
+		bestellungID).Scan(&a.LieferantName, &a.Empfaenger, &a.Kundennummer, &a.Mittel, &a.Nachlass, &a.Bestelldatum)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, deuteBestellmailNichtOffen(ctx, pool, bestellungID)
 	}

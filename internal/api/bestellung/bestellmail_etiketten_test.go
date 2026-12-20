@@ -9,6 +9,7 @@ package bestellung
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"bibliothek/internal/buchetikett"
 	"bibliothek/internal/pdftest"
@@ -25,7 +26,7 @@ func einTestEtikett() []buchetikett.Etikett {
 func TestBestellmailEtikettenTragenKonfiguriertenVermerk(t *testing.T) {
 	kopf := buchetikett.KopfAus(&repository.SystemEinstellungen{
 		SchuleName: "Testschule", EtikettEigentumsvermerk: "Eigentum des Musterkreises"})
-	boegen, err := etikettenboegen(einTestEtikett(), kopf, false)
+	boegen, err := etikettenboegen(einTestEtikett(), kopf, false, time.Now())
 	if err != nil {
 		t.Fatalf("etikettenboegen: %v", err)
 	}
@@ -48,7 +49,7 @@ func TestBestellmailEtikettenTragenKonfiguriertenVermerk(t *testing.T) {
 
 func TestBestellmailEtikettenFallenOhneKonfigurationAufWerksvorgabe(t *testing.T) {
 	kopf := buchetikett.KopfAus(&repository.SystemEinstellungen{SchuleName: "Testschule"})
-	boegen, err := etikettenboegen(einTestEtikett(), kopf, false)
+	boegen, err := etikettenboegen(einTestEtikett(), kopf, false, time.Now())
 	if err != nil {
 		t.Fatalf("etikettenboegen: %v", err)
 	}
@@ -85,7 +86,7 @@ func TestEtikettEigentumsvermerkFolgtDemTopf(t *testing.T) {
 			labels[0].Topf = f.topf
 
 			// Hauptlieferant: beide Bögen entstehen, klein und groß.
-			boegen, err := etikettenboegen(labels, kopf, true)
+			boegen, err := etikettenboegen(labels, kopf, true, time.Now())
 			if err != nil {
 				t.Fatalf("etikettenboegen: %v", err)
 			}

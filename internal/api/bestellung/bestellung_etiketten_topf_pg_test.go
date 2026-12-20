@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"testing"
+	"time"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/buchetikett"
@@ -59,7 +60,7 @@ func TestEigentumsvermerkFolgtDemTopf_LieferantenLinkUndMailanhang(t *testing.T)
 		t.Fatalf("Einstellungen lesen: %v", err)
 	}
 	// Die Etiketten gehen durch dieselbe Füll-Funktion wie an der Tür der Bestellung.
-	boegen, err := etikettenboegen(bestellmailDatenAus(res).Etiketten, buchetikett.KopfAus(einstellungen), true)
+	boegen, err := etikettenboegen(bestellmailDatenAus(res).Etiketten, buchetikett.KopfAus(einstellungen), true, time.Now())
 	if err != nil {
 		t.Fatalf("etikettenboegen: %v", err)
 	}

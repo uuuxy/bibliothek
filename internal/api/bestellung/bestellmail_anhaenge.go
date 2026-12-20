@@ -6,6 +6,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/buchetikett"
@@ -61,6 +62,8 @@ type bestellMail struct {
 	Mittel string
 	// Nachlass ist der Satz der Bestellung, nil bei einer Bestellung von vor dem Nachlass.
 	Nachlass *int
+	// Bestelldatum steht in den Dateinamen der Anlagen.
+	Bestelldatum time.Time
 }
 
 // verschickeBestellmail erzeugt die Anlagen und verschickt die Bestellmail an den Lieferanten.
@@ -119,7 +122,7 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 		return nil, err
 	}
 	anhaenge := []mailservice.Anhang{
-		{Name: datiertName("bestellanschreiben", "pdf"), ContentType: tuer.ContentTypePDF, Inhalt: anschreibenPDF},
+		{Name: datiertName("bestellanschreiben", "pdf", m.Bestelldatum), ContentType: tuer.ContentTypePDF, Inhalt: anschreibenPDF},
 	}
 	if !mitBarcodebogen {
 		return anhaenge, nil
@@ -132,13 +135,13 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 		return nil, err
 	}
 	anhaenge = append(anhaenge,
-		mailservice.Anhang{Name: datiertName("barcode_mapping", "csv"), ContentType: "text/csv", Inhalt: barcodeCSV})
+		mailservice.Anhang{Name: datiertName("barcode_mapping", "csv", m.Bestelldatum), ContentType: "text/csv", Inhalt: barcodeCSV})
 
 	if weg == pdf.BogenHinterLink {
 		return anhaenge, nil
 	}
 
-	boegen, err := etikettenboegen(m.Etiketten, m.EtikettKopf, m.IstHauptlieferant)
+	boegen, err := etikettenboegen(m.Etiketten, m.EtikettKopf, m.IstHauptlieferant, m.Bestelldatum)
 	if err != nil {
 		return nil, err
 	}
@@ -195,7 +198,7 @@ func erzeugeBarcodeCSV(etiketten []buchetikett.Etikett) ([]byte, error) {
 //
 // Der Kopf kommt fertig herein (buchetikett.KopfAus) — derselbe wie im Selbstdruck und hinter
 // dem Lieferanten-Link, damit alle drei Wege zum selben Buch denselben Aufkleber ergeben.
-func etikettenboegen(bestellEtiketten []buchetikett.Etikett, kopf buchetikett.Kopf, istHauptlieferant bool) ([]mailservice.Anhang, error) {
+func etikettenboegen(bestellEtiketten []buchetikett.Etikett, kopf buchetikett.Kopf, istHauptlieferant bool, bestelldatum time.Time) ([]mailservice.Anhang, error) {
 	// Derselbe Etiketten-Generator wie im Selbstdruck (Druck-Center) — voller Inhalt
 	// (Schulname, Signatur, Eigentumsvermerk) statt des früheren schmalen Bogens ohne
 	// diese Angaben.
@@ -209,7 +212,7 @@ func etikettenboegen(bestellEtiketten []buchetikett.Etikett, kopf buchetikett.Ko
 		return nil, err
 	}
 	boegen := []mailservice.Anhang{
-		{Name: datiertName("etiketten_klein", "pdf"), ContentType: tuer.ContentTypePDF, Inhalt: bogenPuffer.Bytes()},
+		{Name: datiertName("etiketten_klein", "pdf", bestelldatum), ContentType: tuer.ContentTypePDF, Inhalt: bogenPuffer.Bytes()},
 	}
 
 	if !istHauptlieferant {
@@ -221,12 +224,12 @@ func etikettenboegen(bestellEtiketten []buchetikett.Etikett, kopf buchetikett.Ko
 		return nil, err
 	}
 	return append(boegen,
-		mailservice.Anhang{Name: datiertName("etiketten_gross", "pdf"), ContentType: tuer.ContentTypePDF, Inhalt: lernmittelPDF}), nil
+		mailservice.Anhang{Name: datiertName("etiketten_gross", "pdf", bestelldatum), ContentType: tuer.ContentTypePDF, Inhalt: lernmittelPDF}), nil
 }
 
-// datiertName baut den Dateinamen einer Anlage mit dem Kalendertag der Schule: Das Datum steht
-// im Postfach des Händlers zwischen allen anderen Bestellungen und ist dort die einzige
-// Unterscheidung.
-func datiertName(basis, endung string) string {
-	return fmt.Sprintf("%s_%s.%s", basis, schulzeit.Jetzt().Format(tuer.DatumsformatISO), endung)
+// datiertName baut den Dateinamen einer Anlage mit dem Tag der Bestellung im Kalender der Schule:
+// Das Datum steht im Postfach des Händlers zwischen allen anderen Bestellungen und ist dort die
+// einzige Unterscheidung; eine erneut gesendete Mail trägt dasselbe wie die erste.
+func datiertName(basis, endung string, bestelldatum time.Time) string {
+	return fmt.Sprintf("%s_%s.%s", basis, bestelldatum.In(schulzeit.Zone()).Format(tuer.DatumsformatISO), endung)
 }

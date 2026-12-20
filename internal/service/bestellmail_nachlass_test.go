@@ -3,9 +3,9 @@ package service
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"bibliothek/internal/pkg/mitteltopf"
-	"bibliothek/internal/pkg/schulzeit"
 )
 
 func prozent(n int) *int { return &n }
@@ -13,7 +13,9 @@ func prozent(n int) *int { return &n }
 // Der Nachlass steht im Betreff hinter dem Topf, wo die Vorlage {{.Nachlass}} setzt, und sonst
 // am Ende. Ohne Satz fällt der Platzhalter samt Komma weg.
 func TestBestellMail_NachlassImBetreff(t *testing.T) {
-	heute := schulzeit.Jetzt().Format(datumsformatDE)
+	// 23:30 UTC ist in der Schule schon der nächste Tag: {{.Datum}} nennt den Tag der Schule.
+	bestellt := time.Date(2026, time.March, 2, 23, 30, 0, 0, time.UTC)
+	const heute = "03.03.2026"
 	for _, fall := range []struct {
 		name, vorlage, mittel string
 		nachlass              *int
@@ -32,6 +34,7 @@ func TestBestellMail_NachlassImBetreff(t *testing.T) {
 		betreff, _ := LoeseBestellMailAuf(fall.vorlage, "Text {{.Mittel}}",
 			BestellMailWerte{
 				Kundennummer: "4711", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: fall.mittel, Nachlass: fall.nachlass,
+				Bestelldatum: bestellt,
 			})
 		if betreff != fall.want {
 			t.Errorf("%s: %q, erwartet %q", fall.name, betreff, fall.want)
@@ -46,7 +49,7 @@ func TestSetzeKasten_TextUndHTML(t *testing.T) {
 	link := "https://bibliothek.example/bestellung/abc"
 	text := "Sehr geehrte Damen und Herren <Schule & Co>,\n\nLink:\n" + link
 	mitKasten, html, err := SetzeKasten(text, BestellMailWerte{
-		Kundennummer: "4711", AnzahlTitel: 2, AnzahlExemplare: 3, Link: link, GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: prozent(12),
+		Kundennummer: "4711", AnzahlTitel: 2, AnzahlExemplare: 3, Link: link, GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: prozent(12), Bestelldatum: testBestelldatum,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -74,7 +77,7 @@ func TestSetzeKasten_TextUndHTML(t *testing.T) {
 // Spende und keine Zeile für den Nachlass.
 func TestSetzeKasten_SpendeOhneSatz(t *testing.T) {
 	mitKasten, html, err := SetzeKasten("Text", BestellMailWerte{
-		Kundennummer: "BIB-5", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: mitteltopf.Spende, Nachlass: nil,
+		Kundennummer: "BIB-5", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: mitteltopf.Spende, Nachlass: nil, Bestelldatum: testBestelldatum,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -87,7 +90,7 @@ func TestSetzeKasten_SpendeOhneSatz(t *testing.T) {
 		t.Errorf("HTML nennt einen Nachlass, den die Bestellung nicht hat:\n%s", html)
 	}
 	if _, _, err := SetzeKasten("Text", BestellMailWerte{
-		Kundennummer: "", AnzahlTitel: 0, AnzahlExemplare: 0, Link: "", GueltigBis: nil, Mittel: "kreis", Nachlass: nil,
+		Kundennummer: "", AnzahlTitel: 0, AnzahlExemplare: 0, Link: "", GueltigBis: nil, Mittel: "kreis", Nachlass: nil, Bestelldatum: testBestelldatum,
 	}); err == nil {
 		t.Error("unbekannter Topf ohne Fehler")
 	}

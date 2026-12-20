@@ -30,6 +30,8 @@ type bestellmailDaten struct {
 	// Token ist der Klartext für den Bestätigungs-Link, leer ohne Bestätigungsschritt.
 	Token          string
 	LinkGueltigBis *time.Time
+	// Bestelldatum steht in Betreff, Text und Dateinamen der Anlagen.
+	Bestelldatum time.Time
 }
 
 // bestellmailDatenAus füllt die Angaben der Mail aus der eben angelegten Bestellung. Positionen
@@ -55,6 +57,7 @@ func bestellmailDatenAus(res *service.BestellErgebnis) bestellmailDaten {
 		IstHauptlieferant: res.IstHauptlieferant,
 		Token:             res.BestaetigungsToken,
 		LinkGueltigBis:    res.LinkGueltigBis,
+		Bestelldatum:      res.Bestelldatum,
 	}
 }
 
@@ -83,6 +86,7 @@ func (t *Tueren) sendeBestellmail(ctx context.Context, d bestellmailDaten) (mitL
 		GueltigBis:      d.LinkGueltigBis,
 		Mittel:          d.Mittel,
 		Nachlass:        d.Nachlass,
+		Bestelldatum:    d.Bestelldatum,
 	}
 	betreff, text := service.LoeseBestellMailAuf(betreffVorlage, textVorlage, werte)
 	text, html, err := service.SetzeKasten(text, werte)
@@ -104,6 +108,7 @@ func (t *Tueren) sendeBestellmail(ctx context.Context, d bestellmailDaten) (mitL
 		EtikettKopf:          buchetikett.KopfAus(einstellungen),
 		Mittel:               d.Mittel,
 		Nachlass:             d.Nachlass,
+		Bestelldatum:         d.Bestelldatum,
 	})
 	return link != "", err
 }
