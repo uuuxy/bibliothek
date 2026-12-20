@@ -17,7 +17,8 @@ import (
 
 // Der LMF-Filter muss in allen sechs Abfragen der Statistik ankommen (Renner, Ladenhüter,
 // Kennzahlen, Monatstrend, Fächer, Titel eines Fachs): pgxmock vergleicht per Muster, ein
-// fehlendes Stück des Filters ließe die Erwartung fehlschlagen.
+// fehlendes Stück des Filters ließe die Erwartung fehlschlagen. Die Signaturen der Exemplare
+// liest eine siebte Abfrage zu den schon gefilterten Titeln.
 func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 	mock, err := pgxmock.NewPool()
 	if err != nil {
@@ -43,6 +44,9 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		WithArgs("Mathematik").
 		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count"}).
 			AddRow("t1", "LMF-Mathe 7", "Verlag", "978-3", "", "Ma 7", 2023, 30, 42))
+	mock.ExpectQuery(`WITH je_standort AS`).
+		WithArgs([]string{"t1"}).
+		WillReturnRows(pgxmock.NewRows([]string{"titel_id", "signatur", "gesamt", "verfuegbar", "verliehen", "standorte"}))
 
 	req := httptest.NewRequest(http.MethodGet, "/api/statistiken?type=lmf&fach=Mathematik", nil)
 	rec := httptest.NewRecorder()
