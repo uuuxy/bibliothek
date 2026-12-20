@@ -59,7 +59,7 @@ Nur, was kein Test leisten kann.
   „erste – letzte“. (5.235)
 - [ ] Zugangs- und Abgangsbuch am Bildschirm: Eine Zeile mit vielen verstreuten Barcodes zeigt höchstens
   drei Zeilen, der Rest zum Aufklappen. (5.235)
-- [ ] Gesuchte Bücher: Kontoauszug und Abgängerliste nennen ein gesuchtes Buch „überfällig“, die
+- [x] Gesuchte Bücher: Kontoauszug und Abgängerliste nennen ein gesuchtes Buch „überfällig“, die
   Buchakte zeigt kein „Gesucht“. (5.269)
 - [ ] Gesuchte Bücher: Die Überfällig-Automatik an der Theke zählt ein gesuchtes Buch weiter mit.
   (5.270)
@@ -111,21 +111,6 @@ nicht zu erkennen.
 Vorschlag: in der Buchakte ein eigener Stand „Bestellt“.
 
 Nächster Schritt: entscheiden, ob er gebaut wird, vorher mit Bild.
-
-### 5.269 Gesuchte Bücher auf Kontoauszug, Abgängerliste und Buchakte
-
-Ein gesuchtes Buch wird nicht gemahnt (FACHKONZEPT §3). Der Kontoauszug druckt es trotzdem fett als
-„überfällig“ und zählt es im Satz „… überfällig. Bitte gib es so bald wie möglich zurück.“ mit
-(`repository.LadeKontoauszugBuecher`, `internal/pdf/kontoauszug.go`); das Blatt geht an den Leser,
-bei Abgängern über die Klassenleitung. Die Abgängerliste zählt es ebenso als überfällig
-(`abgaenger_liste.go`). Die Buchakte zeigt im Reiter „Ausleiher“ kein „Gesucht“
-(`AusleiherListe.svelte`), die Leserakte schon.
-
-Vorschlag: auf dem Kontoauszug „gesucht seit …“ statt „überfällig“, im Satz nicht mitgezählt
-(`sqlAusleiheNichtGesucht`); die Abgängerliste zählt wie der Kontoauszug; in der Buchakte der Chip
-„Gesucht“ wie in der Leserakte (`ui/StatusChip`).
-
-Entschieden am 15.12.2026: vorerst so lassen. Nächster Schritt: bauen, wenn es gewünscht wird.
 
 ### 5.270 Überfällig-Automatik und gesuchte Bücher
 

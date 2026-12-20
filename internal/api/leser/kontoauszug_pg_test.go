@@ -13,13 +13,14 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/testdaten"
 	"bibliothek/internal/testweg"
 	"bibliothek/internal/tuertest"
 )
 
 // Der Kontoauszug aus der Leserakte trägt den Kopf der Schule aus den Einstellungen und
-// kennzeichnet eine abgelaufene Frist. Sind die Einstellungen nicht lesbar, entsteht kein Blatt,
+// kennzeichnet eine abgelaufene Frist; ein gesuchtes Buch zählt dabei nicht mit. Sind die Einstellungen nicht lesbar, entsteht kein Blatt,
 // wie bei Rechnung und Auskunft: Es nennte sonst keine Schule.
 func TestKontoauszugPDF_TraegtSchuleUndUeberfaelliges(t *testing.T) {
 	pool := pgtest.Pool(t)
@@ -29,6 +30,10 @@ func TestKontoauszugPDF_TraegtSchuleUndUeberfaelliges(t *testing.T) {
 	leserID := testdaten.LegeSchuelerAn(t, pool, "S-KONTO-KOPF", "Lea", "07G1")
 	testdaten.LegeAusleiheMitFristAn(t, pool, leserID, "Abgelaufenes Buch", time.Now().AddDate(0, 0, -3))
 	testdaten.LegeAusleiheMitFristAn(t, pool, leserID, "Laufendes Buch", time.Now().AddDate(0, 1, 0))
+	gesucht := testdaten.LegeAusleiheMitFristAn(t, pool, leserID, "Gesuchtes Buch", time.Now().AddDate(0, 0, -20))
+	if _, err := pool.Exec(t.Context(), `UPDATE ausleihen SET gesucht_seit = now() WHERE id = $1`, gesucht); err != nil {
+		t.Fatal(err)
+	}
 
 	rufe := func(datenbank db.Pool) *httptest.ResponseRecorder {
 		srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: datenbank}}}
@@ -45,6 +50,7 @@ func TestKontoauszugPDF_TraegtSchuleUndUeberfaelliges(t *testing.T) {
 		"Testschule",
 		"Schulweg 1 · 12345 Musterstadt",
 		"Ein Buch ist überfällig. Bitte gib es so bald wie möglich zurück.",
+		"seit " + schulzeit.Jetzt().Format("02.01.2006"),
 	} {
 		if !slices.Contains(texte, soll) {
 			t.Errorf("KontoauszugPDF druckt %q nicht, gedruckt ist %q", soll, texte)

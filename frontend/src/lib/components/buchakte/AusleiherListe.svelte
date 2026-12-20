@@ -3,8 +3,9 @@
      zurück: derselbe Weg wie ein Scan am Pult. Ohne das Recht zu scannen bleibt der Name Text.
 
      Überfällig trägt Farbe, Zeichen und für Vorleseprogramme das Wort, wie in der Leserakte
-     (UeberfaelligZeichen.svelte). -->
+     (UeberfaelligZeichen.svelte); ein gesuchtes Buch trägt den Chip der Leserakte. -->
 <script>
+	import GesuchtChip from './GesuchtChip.svelte';
 	import UeberfaelligZeichen from './UeberfaelligZeichen.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
@@ -46,19 +47,26 @@
 						{b.schueler_name?.[0] ?? ''}{b.schueler_nachname?.[0] ?? ''}
 					</div>
 					<div class="min-w-0">
-						{#if darfScannen}
-							<button
-								onclick={() => {
-									appState.triggerStudentScan = b.schueler_barcode;
-									onBack();
-								}}
-								class="text-body-medium-emphasized text-on-surface hover:underline text-left cursor-pointer truncate block rounded"
-							>
-								{@render leser(b)}
-							</button>
-						{:else}
-							<p class="text-body-medium-emphasized text-on-surface truncate">{@render leser(b)}</p>
-						{/if}
+						<div class="flex min-w-0 items-center gap-2">
+							{#if darfScannen}
+								<button
+									onclick={() => {
+										appState.triggerStudentScan = b.schueler_barcode;
+										onBack();
+									}}
+									class="text-body-medium-emphasized text-on-surface hover:underline text-left cursor-pointer truncate block rounded"
+								>
+									{@render leser(b)}
+								</button>
+							{:else}
+								<p class="text-body-medium-emphasized text-on-surface truncate">
+									{@render leser(b)}
+								</p>
+							{/if}
+							{#if b.gesucht_seit}
+								<GesuchtChip seit={b.gesucht_seit} />
+							{/if}
+						</div>
 						<p class="text-xs text-on-surface-variant font-mono mt-0.5">
 							Exemplar: {b.exemplar_barcode}
 						</p>

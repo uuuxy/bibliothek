@@ -114,6 +114,7 @@ func (t *Tueren) ladeAbgaengerKontoauszuege(ctx context.Context, klasse string, 
 			Ausleihdatum:   a.AusgeliehenAm,
 			Rueckgabedatum: a.Frist,
 			IstGeraet:      a.IstGeraet,
+			GesuchtSeit:    a.GesuchtSeit,
 		})
 	}
 

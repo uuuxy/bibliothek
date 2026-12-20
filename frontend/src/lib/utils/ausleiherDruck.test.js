@@ -109,6 +109,30 @@ describe('baueAusleiherDruckHtml', () => {
 		expect(html).not.toContain('01.02.2025');
 	});
 
+	// Auf Papier heißt ein gesuchtes Buch nicht überfällig, wie auf dem Kontoauszug.
+	it('nennt bei einem gesuchten Buch den Tag der Suche und markiert es nicht', () => {
+		const jetzt = new Date('2026-03-01T12:00:00Z');
+		/** @param {boolean} dauerleihe */
+		const blatt = (dauerleihe) =>
+			baueAusleiherDruckHtml(
+				[
+					{
+						schueler_name: 'Ida',
+						schueler_nachname: 'Birke',
+						rueckgabe_frist: '2026-02-01',
+						gesucht_seit: '2026-02-10T10:00:00Z',
+						ist_dauerleihe: dauerleihe
+					}
+				],
+				{ title: 'Andorra' },
+				'Alle',
+				jetzt
+			);
+		expect(blatt(false)).toContain('01.02.2026, gesucht seit 10.02.2026');
+		expect(blatt(true)).toContain('ohne Frist, gesucht seit 10.02.2026');
+		expect(blatt(false)).not.toContain('class="overdue');
+	});
+
 	it('maskiert Anführungszeichen auch im Titel-Element', () => {
 		const html = baueAusleiherDruckHtml([], { title: '"><b>weg</b>' }, 'Alle');
 		expect(html).not.toContain('<b>weg</b>');

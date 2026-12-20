@@ -78,4 +78,25 @@ describe('AusleihQuittung', () => {
 		expect(befristet.textContent ?? '').toContain('01.02.2025');
 		expect(befristet.querySelector('.text-error')).not.toBeNull();
 	});
+
+	// Gemahnt wird ein gesuchtes Buch nicht; der Leser liest auf dem Blatt, dass es gesucht wird.
+	it('nennt bei einem gesuchten Buch den Tag der Suche und färbt die Frist nicht', () => {
+		const { container } = render(AusleihQuittung, {
+			leser: {
+				vorname: 'Ida',
+				nachname: 'Birke',
+				entliehene_buecher: [
+					{
+						titel: 'Andorra',
+						barcode_id: 'B-1',
+						ausgeliehen_am: '2025-01-01T10:00:00Z',
+						rueckgabe_frist: '2025-02-01T10:00:00Z',
+						gesucht_seit: '2025-03-10T10:00:00Z'
+					}
+				]
+			}
+		});
+		expect(container.textContent ?? '').toContain('01.02.2025, gesucht seit 10.03.2025');
+		expect(container.querySelector('.text-error')).toBeNull();
+	});
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, within } from '@testing-library/svelte';
 import AusleiherListe from './AusleiherListe.svelte';
 
 // Überfällig trägt Farbe, Zeichen und für Vorleseprogramme das Wort, wie in der Leserakte
@@ -38,5 +38,21 @@ describe('Ausleiher-Liste: überfällig', () => {
 			expect(queryByText('Überfällig')).toBeNull();
 			unmount();
 		}
+	});
+
+	// Ein gesuchtes Buch trägt denselben Chip wie in der Leserakte; die Frist bleibt, wie sie ist.
+	it('zeigt „Gesucht“ nur an der gesuchten Ausleihe und sagt, seit wann', () => {
+		const gesucht = { ...zeile(-3), exemplar_barcode: 'B-2', gesucht_seit: '2026-03-10T10:00:00Z' };
+		const { getAllByRole } = render(AusleiherListe, {
+			zeilen: [zeile(-3), gesucht],
+			onBack: () => {},
+			fmtDate
+		});
+		const [ohne, mit] = getAllByRole('listitem').map((li) => within(li));
+		expect(ohne.queryByText('Gesucht')).toBeNull();
+		expect(mit.getByText('Gesucht').closest('[data-chip]')?.getAttribute('data-tip')).toBe(
+			'Seit 10.03.2026 unter „Meldungen“, wird nicht gemahnt'
+		);
+		expect(mit.getByText('Überfällig')).toBeTruthy();
 	});
 });

@@ -18,6 +18,8 @@ type KontoauszugBuch struct {
 	Dauerleihe bool
 	// IstGeraet heißt: Die Zeile ist ein verliehenes Gerät; Titel trägt den Modellnamen.
 	IstGeraet bool
+	// GesuchtSeit ist gesetzt, solange die Bibliothek das Buch sucht (ausleihen.gesucht_seit).
+	GesuchtSeit *time.Time
 }
 
 // LadeKontoauszugBuecher lädt die offenen Ausleihen eines Lesers, Bücher und Geräte, die
@@ -25,7 +27,7 @@ type KontoauszugBuch struct {
 func LadeKontoauszugBuecher(ctx context.Context, db Datenbank, schuelerID uuid.UUID) ([]KontoauszugBuch, error) {
 	query := `
 		SELECT COALESCE(t.titel, g.modellname, ''), COALESCE(e.barcode_id, g.barcode_id, ''), a.ausgeliehen_am, a.rueckgabe_frist, a.ist_handapparat,
-		       a.geraet_id IS NOT NULL
+		       a.geraet_id IS NOT NULL, a.gesucht_seit
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON a.exemplar_id = e.id
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
@@ -42,7 +44,7 @@ func LadeKontoauszugBuecher(ctx context.Context, db Datenbank, schuelerID uuid.U
 	var buecher []KontoauszugBuch
 	for rows.Next() {
 		var b KontoauszugBuch
-		if err := rows.Scan(&b.Titel, &b.Barcode, &b.Ausleihdatum, &b.Rueckgabedatum, &b.Dauerleihe, &b.IstGeraet); err != nil {
+		if err := rows.Scan(&b.Titel, &b.Barcode, &b.Ausleihdatum, &b.Rueckgabedatum, &b.Dauerleihe, &b.IstGeraet, &b.GesuchtSeit); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		buecher = append(buecher, b)

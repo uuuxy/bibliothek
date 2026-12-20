@@ -123,6 +123,55 @@ func TestKontoauszug_KennzeichnetUeberfaelliges(t *testing.T) {
 	}
 }
 
+// TestKontoauszug_GesuchtesIstNichtUeberfaellig: Hinter der Frist eines gesuchten Buchs steht, seit
+// wann es gesucht wird, auch wenn sie vorbei ist. Der Satz unter der Liste zählt es nicht mit und
+// fehlt, wenn nur gesuchte Bücher dastehen: Gemahnt wird es nicht.
+func TestKontoauszug_GesuchtesIstNichtUeberfaellig(t *testing.T) {
+	jetzt := schulzeit.Jetzt()
+	datum := func(z time.Time) string { return z.In(schulzeit.Zone()).Format(datumsformat) }
+	abgelaufen, laufend, seit := jetzt.AddDate(0, 0, -30), jetzt.AddDate(0, 1, 0), jetzt.AddDate(0, 0, -5)
+	faellig := KontoauszugBuch{Titel: "Die Physiker", Barcode: "200001", Ausleihdatum: abgelaufen, Rueckgabedatum: abgelaufen}
+	gesucht, gesuchtInDerFrist, dauerleihe := faellig, faellig, faellig
+	gesucht.GesuchtSeit, gesuchtInDerFrist.GesuchtSeit, dauerleihe.GesuchtSeit = &seit, &seit, &seit
+	gesuchtInDerFrist.Rueckgabedatum, dauerleihe.Dauerleihe = laufend, true
+
+	const satzUeberfaellig = "Ein Buch ist überfällig. Bitte gib es so bald wie möglich zurück."
+	for _, f := range []struct {
+		name    string
+		buecher []KontoauszugBuch
+		want    []string
+		satz    string
+	}{
+		{"neben einem überfälligen", []KontoauszugBuch{gesucht, faellig},
+			[]string{datum(abgelaufen) + ", gesucht", "seit " + datum(seit), datum(abgelaufen) + " überfällig"}, satzUeberfaellig},
+		{"allein", []KontoauszugBuch{gesucht}, []string{datum(abgelaufen) + ", gesucht", "seit " + datum(seit)}, ""},
+		{"in der Frist", []KontoauszugBuch{gesuchtInDerFrist}, []string{datum(laufend) + ", gesucht", "seit " + datum(seit)}, ""},
+		{"Dauerleihe", []KontoauszugBuch{dauerleihe}, []string{"ohne Frist, gesucht", "seit " + datum(seit)}, ""},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			roh, err := ErzeugeKontoauszug(KontoauszugSchueler{Vorname: "Ida", Nachname: "Birke", Klasse: "08B"}, f.buecher, testSchule())
+			if err != nil {
+				t.Fatalf("ErzeugeKontoauszug: %v", err)
+			}
+			texte := pdftest.TexteInReihenfolge(t, roh)
+			// Was nach den Spaltenköpfen kommt, ohne Titel, Barcode und Ausleihdatum der Zeilen.
+			var got []string
+			for _, text := range texte[slices.Index(texte, "Rückgabe")+1:] {
+				if text != faellig.Titel && text != faellig.Barcode && text != datum(faellig.Ausleihdatum) {
+					got = append(got, text)
+				}
+			}
+			want := f.want
+			if f.satz != "" {
+				want = append(want, f.satz)
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("unter den Spaltenköpfen steht %q, erwartet %q", got, want)
+			}
+		})
+	}
+}
+
 // TestKontoauszug_SpaltenFassenIhrenText: Ein Text, der nicht in seine Spalte passt, bricht maroto
 // an der Lücke um, und die zweite Zeile läge über der nächsten Ausleihe. Gemessen an der längsten
 // Rückgabe (fett, mit „überfällig") und an einer 13-stelligen Nummer, wie sie die bisherige Bibliothekssoftware vergab;
