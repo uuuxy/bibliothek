@@ -43,7 +43,15 @@ type meldungsfehler struct {
 	ohnePerson string
 }
 
-func (e *meldungsfehler) Error() string { return e.art.Error() + ": " + e.satz }
+// Error nennt die Person nicht, wo es den Satz ohne sie gibt: Der Text geht als Ursache ins Log,
+// und dort steht eine Person mit ihrer Kennung, nicht mit ihrem Namen (STIL.md 11). Den Satz mit
+// Namen zeigt die Theke über MeldungAus.
+func (e *meldungsfehler) Error() string {
+	if e.ohnePerson != "" {
+		return e.art.Error() + ": " + e.ohnePerson
+	}
+	return e.art.Error() + ": " + e.satz
+}
 
 func (e *meldungsfehler) Unwrap() error { return e.art }
 

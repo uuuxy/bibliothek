@@ -128,7 +128,7 @@ func TestAusleihe_ReserviertesExemplarNurFuerDenVorgemerkten(t *testing.T) {
 		"ein Kollege":         v.leser(t, "Kollegin", "lehrkraft"),
 	} {
 		_, err := v.leihe(t, nummern["A"], leserID)
-		if !errors.Is(err, ErrKonflikt) || !strings.Contains(fmt.Sprint(err), "für Vormerktheke Vorgemerkt reserviert") {
+		if !errors.Is(err, ErrKonflikt) || !strings.Contains(MeldungAus(err), "für Vormerktheke Vorgemerkt reserviert") {
 			t.Errorf("%s: Fehler %v, erwartet den Konflikt mit dem Namen des Vorgemerkten", name, err)
 		}
 	}
