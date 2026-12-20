@@ -47,4 +47,23 @@ describe('statistikDruck', () => {
 			'<td>Bio Band 4</td><td>–</td><td class="mono schmal">Bio 4</td><td class="schmal zahl">2</td><td class="schmal zahl">0</td>'
 		);
 	});
+
+	it('nennt die Signaturen der Exemplare wie die Bücherliste, die häufigste zuerst', () => {
+		const html = baueFachTitelDruckHtml(
+			'Biologie',
+			[
+				{
+					titel: 'Bio Band 4',
+					autor: '',
+					systematik: 'Bio 4',
+					exemplare: 3,
+					count: 0,
+					signaturen: [{ signatur: 'KS 11', gesamt: 2 }]
+				}
+			],
+			ALLE,
+			new Date(2026, 11, 18)
+		);
+		expect(html).toContain('<td class="mono schmal">KS 11 · Bio 4</td>');
+	});
 });

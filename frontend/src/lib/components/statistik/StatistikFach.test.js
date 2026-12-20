@@ -24,7 +24,8 @@ const TITEL = [
 		autor: 'Autorin 2',
 		systematik: 'Bio 2',
 		exemplare: 3,
-		count: 14
+		count: 14,
+		signaturen: [{ signatur: 'KS 11', gesamt: 2 }]
 	},
 	{ id: 't2', titel: 'Bio Band 4', autor: 'Autorin 4', systematik: 'Bio 4', exemplare: 1, count: 0 }
 ];
@@ -103,6 +104,8 @@ describe('Seite eines Fachs', () => {
 			seite.getByText('Titel des Fachs nach Anzahl der Ausleihen, alle Zeiträume')
 		).toBeTruthy();
 		expect(seite.getByText(/3 Exemplare/)).toBeTruthy();
+		// Wie die Kachel im Medienkatalog: alle Signaturen der Exemplare, die häufigste zuerst.
+		expect(seite.getByText('KS 11 · Bio 2')).toBeTruthy();
 		expect(seite.getByText('14×')).toBeTruthy();
 		expect(seite.getByText('Nie')).toBeTruthy();
 		expect(seite.queryByLabelText('Nach Fachbereich filtern')).toBeNull();

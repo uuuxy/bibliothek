@@ -5,6 +5,7 @@
 	import BuchCover from '../ui/BuchCover.svelte';
 	import TitelZurAkte from './TitelZurAkte.svelte';
 	import { anzahlText } from '../../utils/format.js';
+	import { signaturenDerZeile } from '../../utils/exemplarSignaturen.js';
 
 	/** @type {{ zeilen: any[], alleZeitraeume: boolean }} */
 	let { zeilen, alleZeitraeume } = $props();
@@ -15,6 +16,7 @@
 	<!-- Key ist die Titel-ID: Titel+ISBN taugt nicht, zwei Titel dürfen gleich
 	     heissen und beide ohne ISBN sein (doppelter Key = Absturz der Ansicht). -->
 	{#each zeilen as row (row.id)}
+		{@const signaturen = signaturenDerZeile(row)}
 		<li class="py-3.5 flex items-center gap-4">
 			<BuchCover
 				coverUrl={row.cover_url}
@@ -28,7 +30,7 @@
 				<p class="text-xs text-on-surface-variant truncate">
 					{row.autor || '–'}
 					{#if row.fachbereich}· {row.fachbereich}{/if}
-					{#if row.systematik}· <span class="font-mono">{row.systematik}</span>{/if}
+					{#if signaturen}· <span class="font-mono">{signaturen}</span>{/if}
 					{#if row.erscheinungsjahr}· {row.erscheinungsjahr}{/if}
 					{#if row.exemplare !== undefined}· {exemplare(row.exemplare)}{/if}
 				</p>

@@ -132,3 +132,37 @@ func TestLadeTitelImFach_ZaehltWieDieZeileDesFachs(t *testing.T) {
 		t.Errorf("Der Titel ohne Fach fehlt unter dem leeren Fach oder zählt falsch")
 	}
 }
+
+// Die Seite eines Fachs nennt die eigenen Signaturen der Exemplare im Bestand wie die Bücherliste;
+// ein ausgesondertes Exemplar zählt dort nicht mit.
+func TestLadeTitelImFach_NenntDieSignaturenDerExemplare(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	tx := beginne(t, pool)
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Errorf("zurückrollen: %v", err)
+		}
+	}()
+	const fach = "Fach-Probe der Signaturen"
+	if _, err := tx.Exec(ctx, `
+		WITH k AS (INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ('FTSIG', $1) RETURNING bezeichnung),
+		     ti AS (INSERT INTO buecher_titel (titel, subject, signatur) SELECT 'Probe S', k.bezeichnung, 'Bio 4' FROM k RETURNING id)
+		INSERT INTO buecher_exemplare (titel_id, barcode_id, zugang_am, signatur, ist_ausgesondert, aussonderung_grund)
+		SELECT ti.id, x.barcode, CURRENT_DATE, x.signatur, x.aus, x.grund
+		FROM ti, (VALUES ('FTSIG-1', NULL, false, NULL), ('FTSIG-2', 'KS 11', false, NULL),
+		                 ('FTSIG-3', 'ALT 1', true, 'AUSSORTIERT')) AS x(barcode, signatur, aus, grund)`, fach); err != nil {
+		t.Fatalf("Fach mit Exemplaren unter eigener Signatur anlegen: %v", err)
+	}
+	titel, err := LadeTitelImFach(ctx, tx, fach, AusleihZeitraumBedingung(""), "")
+	if err != nil {
+		t.Fatalf("LadeTitelImFach: %v", err)
+	}
+	if len(titel) != 1 {
+		t.Fatalf("%d Titel, erwartet 1", len(titel))
+	}
+	will := []SignaturBestand{{Signatur: "KS 11", Gesamt: 1, Verfuegbar: 1, Standorte: []StandortZahl{}}}
+	if diff := cmp.Diff(will, titel[0].Signaturen); diff != "" {
+		t.Errorf("Signaturen der Exemplare (-erwartet +ist):\n%s", diff)
+	}
+}

@@ -1121,7 +1121,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   nur sie; die Karte eines Exemplars nennt nur eine eigene. Die Kachel im Medienkatalog und der
   Treffer an der Theke nennen dieselben Signaturen ohne die Zahlen, die häufigste zuerst („Pa / Fri ·
   KS 11 / Fri“), die Kachel über alle Auflagen des Buchs; was nicht in den Platz passt, nennt die
-  Sprechblase (`signaturenDesBuchs` in `frontend/src/lib/utils/exemplarSignaturen.js`). Die bisherige
+  Sprechblase (`signaturenDesBuchs` in `frontend/src/lib/utils/exemplarSignaturen.js`). Ebenso die
+  Titel eines Fachs in der Statistik, am Bildschirm und im Ausdruck (`signaturenDerZeile`). Die bisherige
   Bibliothekssoftware führt die Signatur am Exemplar: Die
   Übernahme gibt dem Titel die häufigste und jedem Exemplar mit einer anderen diese als eigene.
   Bedienung: Hilfe, Blatt „Buchakte: Exemplare“. Belegt: `internal/repository/exemplar_signatur_pg_test.go`,
