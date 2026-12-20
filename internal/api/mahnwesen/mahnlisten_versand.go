@@ -68,7 +68,7 @@ func (t *Tueren) MahnlistenVersenden(mahnAbfragen *repository.MahnwesenAbfragen)
 		ctx := r.Context()
 
 		// 1. Auswahl aus dem Rumpf lesen; ohne genannte Klasse kein Lauf.
-		req, ok := leseKlassenVersandAnfrage(w, r)
+		req, ok := t.leseVersandAnfrage(w, r)
 		if !ok {
 			return
 		}

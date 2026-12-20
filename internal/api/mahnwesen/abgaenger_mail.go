@@ -53,7 +53,7 @@ func (t *Tueren) AbgaengerKontoauszuegeVersenden() http.HandlerFunc {
 func (t *Tueren) verarbeiteAbgaengerVersand(w http.ResponseWriter, r *http.Request, laeuft *atomic.Bool) {
 	ctx := r.Context()
 
-	req, ok := leseKlassenVersandAnfrage(w, r)
+	req, ok := t.leseVersandAnfrage(w, r)
 	if !ok {
 		return
 	}
