@@ -49,8 +49,7 @@ Nur, was kein Test leisten kann.
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 - [x] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
   den größten Teil trägt ein Test der Etiketten. (5.278)
-- [ ] Signaturen: Die Bücher einer Signatur sortieren noch nicht per Klick auf den Spaltenkopf;
-  entscheiden, welche Spalten, damit die Tabelle bei 1280 px neben die Liste passt. (5.279)
+- [x] Signaturen: Die Bücher einer Signatur sortieren per Klick auf Signatur, Titel und Autor. (5.279)
 - [x] Betriebsbereitschaft: Der Hinweis bei überfälligen Löschroutinen nennt die Container-Logs;
   entscheiden, ob er auf „Einstellungen → Fehler im Log“ zeigt. (5.280)
 
@@ -185,24 +184,6 @@ das Update den Stand am Server auch nach dem Umschreiben.
   den Text an den Support schreibe ich.
 
 Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
-
-### 5.279 Sortieren im Regal unter Signaturen
-
-Die Bücher einer Signatur (Systematik & Schlagworte → Signaturen) sortieren noch nicht per Klick.
-Gebaut war es in f704c3649 (Ordnung am Server vor der Kappung von 500, fünf Köpfe, die Ordnung
-bleibt auf dem Weg zurück aus der Buchakte) und ist im Commit danach zurückgestellt: Jeder
-Sortierkopf ist 22 px breiter, und `signaturen.spec.js` („Signaturen bei 1280 px“) verlangt, dass
-alle Spalten neben der Liste im Bild bleiben. Gemessen bei 1280 px: 562 px Platz; eine Signatur mit
-14 Zeichen passt noch (2 px Luft), jedes weitere Zeichen kostet rund 9 px, die 24 Zeichen im Test
-brauchen 646 px. Die Liste links ist für zehn Zeichen gebaut, mit „ / Mül“ sind es 16.
-
-- Offene Frage: Sollen nur Signatur, Titel und Autor sortieren (Exemplare und Verliehen ohne
-  Pfeil, das spart 44 px, Signaturen bis 19 Zeichen passen), und der Breitentest prüft mit einer
-  Signatur in echter Länge statt mit 24 Zeichen? Empfehlung: ja.
-- Andere Wege: die Liste links schmaler (sie ist bei 1280 px 390 px breit, mindestens 320), oder
-  die Tabelle rollt bei langen Signaturen waagerecht.
-
-Nächster Schritt: deine Antwort, vorher ein Bild.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 

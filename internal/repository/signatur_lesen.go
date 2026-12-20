@@ -71,13 +71,30 @@ type SignaturTitel struct {
 	Verliehen int
 }
 
+// regalSpalten sind die Spalten, nach denen die Regalansicht ordnet. Am Server und nicht im
+// Browser: Die Liste ist bei 500 Zeilen gekappt, und geordnet wird vor der Kappung. Die beiden
+// Zahlen fehlen, weil die Tabelle mit fünf Pfeilen bei 1280 px nicht neben die Liste passt.
+var regalSpalten = []sortierSpalte{
+	{"signatur", "s.signatur COLLATE deutsch"},
+	{"titel", "t.titel COLLATE deutsch"},
+	{"autor", "COALESCE(t.autor, '') COLLATE deutsch"},
+}
+
+// RegalSortierspalten sind die Spalten, die die Tür der Regalansicht annimmt, als neue Liste je
+// Aufruf: So hält das Paket keinen Wert, den ein Rufer ändern könnte.
+func RegalSortierspalten() []string { return spaltenNamen(regalSpalten) }
+
+// sqlRegalFolge ist die Vorgabe der Regalansicht: die Reihenfolge, in der die Bücher stehen.
+const sqlRegalFolge = "s.signatur COLLATE deutsch, t.titel COLLATE deutsch, t.id"
+
 // LadeTitelUnterSignatur liefert die Titel mit dieser Regaladresse, in der Reihenfolge, in der sie
-// stehen, und höchstens limit Zeilen. Eine kürzere Adresse nimmt die längeren nicht mit: „Eng“ und
-// „Eng 3“ sind zwei Signaturen, die nur gleich anfangen. Ein Titel steht hier mit seiner Signatur und
-// mit jeder eigenen seiner Exemplare, die zur Adresse gehört, je mit den Exemplaren darunter
-// (sqlExemplarSignatur). nurMitCover lässt Titel ohne gespeichertes Cover weg: Die Vorschau am
-// Vorschlagsmenü will zwei Bilder, und ein Drittel der Titel hat keins.
-func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, limit int, nurMitCover bool) ([]SignaturTitel, error) {
+// stehen, oder nach der gewählten Spalte, und höchstens limit Zeilen. Eine kürzere Adresse nimmt
+// die längeren nicht mit: „Eng“ und „Eng 3“ sind zwei Signaturen, die nur gleich anfangen. Ein
+// Titel steht hier mit seiner Signatur und mit jeder eigenen seiner Exemplare, die zur Adresse
+// gehört, je mit den Exemplaren darunter (sqlExemplarSignatur). nurMitCover lässt Titel ohne
+// gespeichertes Cover weg: Die Vorschau am Vorschlagsmenü will zwei Bilder, und ein Drittel der
+// Titel hat keins.
+func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, limit int, nurMitCover bool, sortierung Sortierung) ([]SignaturTitel, error) {
 	rows, err := db.Query(ctx, fmt.Sprintf(`
 			WITH stellen AS (
 				SELECT t.id AS titel_id, btrim(t.signatur) AS signatur, NULL::uuid AS exemplar_id
@@ -106,10 +123,11 @@ func LadeTitelUnterSignatur(ctx context.Context, db Datenbank, signatur string, 
 			LEFT JOIN buecher_exemplare e ON e.id = s.exemplar_id
 			WHERE (NOT $3 OR %[3]s)
 			GROUP BY t.id, s.signatur, t.titel, t.autor, t.isbn, t.cover_url
-			ORDER BY s.signatur COLLATE deutsch, t.titel COLLATE deutsch, t.id
+			ORDER BY %[6]s
 			LIMIT $2
 		`, SQLExemplarImBestand, sqlSignaturRegaladresse("t.signatur"), sqlHatCover("t.cover_url"),
-		sqlExemplarSignatur("e", "t"), sqlSignaturRegaladresse(sqlExemplarSignatur("e", "t"))), signatur, limit, nurMitCover)
+		sqlExemplarSignatur("e", "t"), sqlSignaturRegaladresse(sqlExemplarSignatur("e", "t")),
+		sqlOrdnung(sortierung, regalSpalten, sqlRegalFolge)), signatur, limit, nurMitCover)
 	if err != nil {
 		return nil, err
 	}

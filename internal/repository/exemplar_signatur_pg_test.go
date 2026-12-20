@@ -191,7 +191,7 @@ func TestExemplarSignatur_AusgesondertesTraegtKeine(t *testing.T) {
 // pruefeRegal vergleicht die Regalansicht einer Adresse: je Aufschrift die Zahl der Exemplare.
 func pruefeRegal(t *testing.T, pool *pgxpool.Pool, adresse string, soll map[string]int) {
 	t.Helper()
-	zeilen, err := repository.LadeTitelUnterSignatur(context.Background(), pool, adresse, 50, false)
+	zeilen, err := repository.LadeTitelUnterSignatur(context.Background(), pool, adresse, 50, false, repository.Sortierung{})
 	if err != nil {
 		t.Fatal(err)
 	}

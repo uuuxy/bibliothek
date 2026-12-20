@@ -445,7 +445,8 @@ weil sie Papier zeigen.
 **Tabellen ordnen:** Ein Klick auf einen Spaltenkopf ordnet die Tabelle nach dieser Spalte, ein
 zweiter dreht die Reihenfolge um; der Pfeil am Kopf zeigt, wonach sie steht. Ohne Pfeil gilt die
 Reihenfolge der Seite, etwa die dringendsten zuerst. Ausweisnummer und Barcode ordnen nicht, sie
-findet die Suche. Im Zugangs- und Abgangsbuch ordnet nur das Datum, auf- oder absteigend. Wo die
+findet die Suche. Im Zugangs- und Abgangsbuch ordnet nur das Datum, auf- oder absteigend, und bei den
+Büchern einer Signatur ordnen Signatur, Titel und Autor, nicht die beiden Zahlen. Wo die
 Reihenfolge selbst die Sache ist (Vormerkungen, LMF-Plan, Protokolle), ordnet kein Kopf. Ausdrucke
 behalten ihre eigene Ordnung: das Buch die seine, der Fehlbestand die Signatur. Die fehlenden
 Etiketten kommen in der Reihenfolge der Liste auf den Bogen, ebenso Ausweise als Karten; Etiketten
