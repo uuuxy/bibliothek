@@ -28,12 +28,21 @@ type BestellkopfNeu struct {
 	Nachlass int
 }
 
-// LegeBestellkopfAn schreibt den Bestellkopf in der Transaktion der Bestellung und liefert seine
-// Kennung und den Ablauf des Bestätigungs-Links. Gibt es zum Idempotenz-Schlüssel schon eine
-// Bestellung, entsteht keine Zeile: pgx.ErrNoRows. Ein leerer TokenHash wird NULL, damit der
-// Teil-Index zwei Bestellungen ohne Link nicht als Dublette ablehnt.
-func LegeBestellkopfAn(ctx context.Context, tx pgx.Tx, k BestellkopfNeu) (id string, linkGueltigBis *time.Time, err error) {
-	err = tx.QueryRow(ctx, `
+// BestellkopfAngelegt ist, was die Datenbank beim Anlegen des Bestellkopfs selbst setzt.
+type BestellkopfAngelegt struct {
+	ID string
+	// LinkGueltigBis ist der Ablauf des Bestätigungs-Links, nil ohne Link.
+	LinkGueltigBis *time.Time
+	Bestelldatum   time.Time
+}
+
+// LegeBestellkopfAn schreibt den Bestellkopf in der Transaktion der Bestellung. Gibt es zum
+// Idempotenz-Schlüssel schon eine Bestellung, entsteht keine Zeile: pgx.ErrNoRows. Ein leerer
+// TokenHash wird NULL, damit der Teil-Index zwei Bestellungen ohne Link nicht als Dublette
+// ablehnt.
+func LegeBestellkopfAn(ctx context.Context, tx pgx.Tx, k BestellkopfNeu) (BestellkopfAngelegt, error) {
+	var kopf BestellkopfAngelegt
+	err := tx.QueryRow(ctx, `
 		INSERT INTO bestellungen_verlauf
 			(lieferant_id, lieferant_name, lieferant_email, kundennummer, gesamtbetrag, anzahl_exemplare,
 			 bestaetigungs_token_hash, token_gueltig_bis, idempotenz_schluessel, mittel, nachlass)
@@ -41,12 +50,12 @@ func LegeBestellkopfAn(ctx context.Context, tx pgx.Tx, k BestellkopfNeu) (id str
 		        CASE WHEN $7 = '' THEN NULL ELSE $8::timestamptz END,
 		        $9, $10, $11)
 		ON CONFLICT (idempotenz_schluessel) WHERE idempotenz_schluessel IS NOT NULL DO NOTHING
-		RETURNING id, token_gueltig_bis`,
+		RETURNING id, token_gueltig_bis, bestelldatum`,
 		k.LieferantID, k.LieferantName, k.LieferantEmail, k.Kundennummer,
 		k.Gesamtbetrag, k.Menge, k.TokenHash, k.LinkGueltigBis,
 		k.IdempotenzSchluessel, k.Mittel, k.Nachlass,
-	).Scan(&id, &linkGueltigBis)
-	return id, linkGueltigBis, err
+	).Scan(&kopf.ID, &kopf.LinkGueltigBis, &kopf.Bestelldatum)
+	return kopf, err
 }
 
 // LadeBestellungZuIdempotenzSchluessel liest die Bestellung, die mit diesem Schlüssel schon

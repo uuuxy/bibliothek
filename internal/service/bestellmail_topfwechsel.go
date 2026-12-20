@@ -2,7 +2,6 @@ package service
 
 import (
 	"fmt"
-	"time"
 
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/pkg/schulzeit"
@@ -12,12 +11,12 @@ import (
 // wechselt: oben derselbe Kasten wie in der Bestellmail mit dem neuen Topf, Nachlass, Menge und
 // Kundennummer, darunter der Wechsel in zwei Sätzen und der Vermerk für die Rechnung. vorher ist
 // der Topf davor, leer bei einer Bestellung ohne Zuordnung.
-func TopfwechselMail(werte BestellMailWerte, vorher string, bestelldatum time.Time) (betreff, text, html string, err error) {
+func TopfwechselMail(werte BestellMailWerte, vorher string) (betreff, text, html string, err error) {
 	texte, err := mitteltopf.TexteFuer(werte.Mittel)
 	if err != nil {
 		return "", "", "", err
 	}
-	datum := bestelldatum.In(schulzeit.Zone()).Format(datumsformatDE)
+	datum := werte.Bestelldatum.In(schulzeit.Zone()).Format(datumsformatDE)
 	nachlass := NachlassText(werte.Nachlass)
 
 	betreff = "Änderung zur Buchbestellung vom " + datum + ": " + texte.Kurz

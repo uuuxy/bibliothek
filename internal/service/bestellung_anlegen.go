@@ -101,6 +101,8 @@ type BestellErgebnis struct {
 	BestaetigungsToken string
 	// LinkGueltigBis ist der Ablauf des Bestätigungs-Links für die Mail, nil ohne Link.
 	LinkGueltigBis *time.Time
+	// Bestelldatum ist der Zeitpunkt, den die Datenbank der Bestellung gegeben hat.
+	Bestelldatum time.Time
 	// BereitsVorhanden sagt, dass derselbe Idempotenz-Schlüssel schon eine Bestellung erzeugt
 	// hat (Doppelklick); die Tür verschickt dann keine zweite Mail.
 	BereitsVorhanden bool
@@ -161,7 +163,7 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 	// erst, wenn der Kopf geschrieben ist. Keine der beiden Einfügungen liest die andere; die
 	// Barcodes sind in verarbeitePositionen schon reserviert, und der Kopf zählt nur die dort
 	// errechneten Summen.
-	bestellungID, linkGueltigBis, err := d.schreibeBestellkopf(ctx, tx, auftrag, lieferant, posten, tokenHash, linkEnde)
+	kopf, err := d.schreibeBestellkopf(ctx, tx, auftrag, lieferant, posten, tokenHash, linkEnde)
 	if errors.Is(err, errBestellungDuplikat) {
 		// Doppelklick: Dieselbe Bestellung lief schon durch. Die Transaktion wird zurückgerollt,
 		// die hier reservierten Exemplare verschwinden wieder, und gemeldet wird die bestehende
@@ -171,7 +173,7 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 	if err != nil {
 		return nil, err
 	}
-	if err := d.schreibeExemplareUndPositionen(ctx, tx, bestellungID, posten); err != nil {
+	if err := d.schreibeExemplareUndPositionen(ctx, tx, kopf.ID, posten); err != nil {
 		return nil, err
 	}
 	if err := nimmAusWarenkorb(ctx, tx, auftrag); err != nil {
@@ -192,21 +194,22 @@ func (d *BestellDienst) LegeAn(ctx context.Context, auftrag BestellAuftrag) (*Be
 		BestellteTitel:     posten.bestellteTitel,
 		Menge:              posten.menge,
 		IstHauptlieferant:  lieferant.IstHauptlieferant,
-		BestellungID:       bestellungID,
+		BestellungID:       kopf.ID,
 		BestaetigungsToken: token,
-		LinkGueltigBis:     linkGueltigBis,
+		LinkGueltigBis:     kopf.LinkGueltigBis,
+		Bestelldatum:       kopf.Bestelldatum,
 	}, nil
 }
 
-// schreibeBestellkopf schreibt den Bestellkopf und liefert die erzeugte Bestell-ID. Vom
+// schreibeBestellkopf schreibt den Bestellkopf und liefert, was die Datenbank dabei setzt. Vom
 // Warenkorb stehen dort nur die Summen: Gesamtbetrag und Zahl der Exemplare. tokenHash ist
 // leer, wenn dieser Lieferant keinen Bestätigungs-Link bekommt.
-func (d *BestellDienst) schreibeBestellkopf(ctx context.Context, tx pgx.Tx, auftrag BestellAuftrag, lieferant *repository.Lieferant, posten bestellPosten, tokenHash string, linkEnde time.Time) (string, *time.Time, error) {
+func (d *BestellDienst) schreibeBestellkopf(ctx context.Context, tx pgx.Tx, auftrag BestellAuftrag, lieferant *repository.Lieferant, posten bestellPosten, tokenHash string, linkEnde time.Time) (repository.BestellkopfAngelegt, error) {
 	// Die Kundennummer ist die des Topfs (Lieferant.KundennummerFuer): Händler führen Lernmittel
 	// und Bibliothek oft als getrennte Kundenkonten. Sie steht als Abschrift auf der
 	// Bestellung, wie Name und Adresse, damit der Beleg auch nach einer Änderung am Lieferanten
 	// stimmt.
-	bestellungID, linkGueltigBis, err := repository.LegeBestellkopfAn(ctx, tx, repository.BestellkopfNeu{
+	kopf, err := repository.LegeBestellkopfAn(ctx, tx, repository.BestellkopfNeu{
 		LieferantID:          auftrag.LieferantID,
 		LieferantName:        lieferant.Name,
 		LieferantEmail:       lieferant.Email,
@@ -221,12 +224,12 @@ func (d *BestellDienst) schreibeBestellkopf(ctx context.Context, tx pgx.Tx, auft
 	})
 	// Keine Zeile: Ein Doppelklick mit demselben Schlüssel lief am Unique-Index auf.
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", nil, errBestellungDuplikat
+		return repository.BestellkopfAngelegt{}, errBestellungDuplikat
 	}
 	if err != nil {
-		return "", nil, fmt.Errorf("bestellverlauf insert: %w", err)
+		return repository.BestellkopfAngelegt{}, fmt.Errorf("bestellverlauf insert: %w", err)
 	}
-	return bestellungID, linkGueltigBis, nil
+	return kopf, nil
 }
 
 // leerAlsNil macht aus einem leeren Text einen fehlenden Wert: Der Idempotenz-Schlüssel ist

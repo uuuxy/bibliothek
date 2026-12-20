@@ -63,6 +63,9 @@ type BestellMailWerte struct {
 	// Nachlass ist der Satz der Bestellung in Prozent, nil bei einer Bestellung von vor dem
 	// Nachlass.
 	Nachlass *int
+	// Bestelldatum ist der Tag der Bestellung, den {{.Datum}} nennt: Geht die Mail an einem
+	// späteren Tag noch einmal, ist es weiter dieselbe Bestellung.
+	Bestelldatum time.Time
 }
 
 // NachlassText ist der Nachlass, wie er in Betreff, Kasten und Anschreiben steht; leer ohne Satz.
@@ -88,7 +91,7 @@ func LoeseBestellMailAuf(betreff, text string, werte BestellMailWerte) (betreffF
 	}
 	nachlass := NachlassText(werte.Nachlass)
 	paare := []string{
-		"{{.Datum}}", schulzeit.Jetzt().Format(datumsformatDE),
+		"{{.Datum}}", werte.Bestelldatum.In(schulzeit.Zone()).Format(datumsformatDE),
 		"{{.Kundennummer}}", werte.Kundennummer,
 		"{{.AnzahlTitel}}", strconv.Itoa(werte.AnzahlTitel),
 		"{{.AnzahlExemplare}}", strconv.Itoa(werte.AnzahlExemplare),

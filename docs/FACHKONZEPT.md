@@ -519,8 +519,8 @@ Die Software verwaltet Bedarfe und Lieferungen:
 - **Bestellmail nicht versendet:** Scheitert die Mail an den Lieferanten oder fehlt der Mailserver, ist
   die Bestellung trotzdem gespeichert; die Bestellhistorie nennt „Mail nicht versendet“, die Bestellung
   den letzten Versuch und den Knopf „Erneut senden“ (`create_orders`). Der erneute Versand schickt
-  dieselbe Mail aus der gespeicherten Bestellung an die heutige Adresse des Lieferanten; mit
-  Bestätigungsschritt bekommt sie einen neuen Link, der alte wird ungültig; ohne öffentliche Adresse geht
+  dieselbe Mail aus der gespeicherten Bestellung an die heutige Adresse des Lieferanten; Betreff, Text
+  und Dateinamen der Anlagen nennen weiter den Tag der Bestellung. Mit Bestätigungsschritt bekommt sie einen neuen Link, der alte wird ungültig; ohne öffentliche Adresse geht
   sie ohne Link, und an der Bestellung steht keiner mehr als gültig. Ohne den Vermerk lässt sich
   nichts erneut senden, damit keine Bestellung doppelt beim Händler ankommt. Der Vermerk gilt, bis der
   Händler bestätigt, die Bibliothek seine Zusage nachträgt oder ein Exemplar aus der Bestellung den
