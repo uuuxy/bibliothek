@@ -26,15 +26,15 @@ import (
 // Bestellmails auslöst, ist das Risiko nicht wert. BestellDienst.LegeAn ist ohnehin die Stelle,
 // an der entschieden wird; hier wird sie direkt geprüft.
 
-// offeneEtiketten zählt, wie viele Exemplare des Titels auf der Nachdruck-Liste stünden.
-// Bewusst dieselbe Bedingung wie repository.EtikettOffenBedingung.
+// offeneEtiketten zählt, wie viele Exemplare des Titels auf der Nachdruck-Liste stünden, mit
+// der Bedingung der Liste selbst.
 func offeneEtiketten(t *testing.T, pool *pgxpool.Pool, titelID string) int {
 	t.Helper()
 	var n int
 	err := pool.QueryRow(context.Background(), `
 		SELECT count(*) FROM buecher_exemplare e
-		WHERE e.titel_id = $1 AND e.etikett_gedruckt = false AND e.ist_ausgesondert = false
-	`, titelID).Scan(&n)
+		WHERE e.titel_id = $1 AND `+repository.EtikettOffenBedingung,
+		titelID).Scan(&n)
 	if err != nil {
 		t.Fatalf("offene Etiketten zählen: %v", err)
 	}
