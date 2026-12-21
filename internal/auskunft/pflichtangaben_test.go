@@ -50,16 +50,19 @@ func TestDSGVOHerkunft_NenntDieKlassenleitungAusDerSchuelerliste(t *testing.T) {
 
 // Die Theke schickt auch Helfern die Angaben aus thekenLeser (internal/api/theke/theken_leser.go) und
 // beim Schüler die Hinweise der eingabeAntwort; die Auskunft nennt sie vollständig. Vormerken können
-// nur Schüler, deshalb fehlen die Vormerkungen im Satz für das Kollegium.
+// nur Schüler, deshalb fehlen die Vormerkungen im Satz für das Kollegium. Was die Rückgabe über den
+// Ausleiher und eine stornierte Forderung meldet, gilt für jede Leserart.
 func TestDSGVOEmpfaenger_NenntWasHelferSehen(t *testing.T) {
 	for art, fall := range map[string]struct {
 		va   Verarbeitungsangaben
 		satz string
 	}{
 		"schueler": {dsgvoVerarbeitungsangaben(90, 730, 90, 24),
-			"Helfer an der Theke sehen vom Schülerdatensatz nur Name, Klasse, Ausweisnummer und Sperrstatus. Beim Ausleihen und Zurückgeben sehen sie außerdem die Titel vorgemerkter Bücher, die im Abholfach liegen oder gerade zurückkommen, ob die Person ein Schulbuch schon hat, und die Zahl überfälliger Medien, unbezahlter Schadensfälle oder laufender Ausleihen, wenn diese eine Ausleihe aufhalten."},
+			"Helfer an der Theke sehen vom Schülerdatensatz nur Name, Klasse, Ausweisnummer und Sperrstatus. Beim Ausleihen und Zurückgeben sehen sie außerdem die Titel vorgemerkter Bücher, die im Abholfach liegen oder gerade zurückkommen, bis wann ein Buch im Abholfach bereitliegt, ob die Person ein Schulbuch schon hat, und die Zahl überfälliger Medien, unbezahlter Schadensfälle oder laufender Ausleihen, wenn diese eine Ausleihe aufhalten. " +
+				"Beim Zurückgeben sehen sie, wer das Buch ausgeliehen hatte, und kommt ein Buch zurück, für das eine Forderung offen war, deren Betrag oder die Nummer des Bescheids, auf dem sie steht."},
 		"lehrkraft": {dsgvoVerarbeitungsangabenKollegium(FristWerte{LesehistorieTage: 90, LernmittelTage: 730, KarenzTage: 90, ProtokollMonate: 24, AnliegenTage: 365}),
-			"Helfer an der Theke sehen vom Leserdatensatz nur Name, Art, Ausweisnummer, Sperrstatus und ob die Person ehemalig ist."},
+			"Helfer an der Theke sehen vom Leserdatensatz nur Name, Art, Ausweisnummer, Sperrstatus und ob die Person ehemalig ist. " +
+				"Beim Zurückgeben sehen sie, wer das Buch ausgeliehen hatte, und kommt ein Buch zurück, für das eine Forderung offen war, deren Betrag oder die Nummer des Bescheids, auf dem sie steht."},
 	} {
 		if !strings.Contains(fall.va.Empfaenger, fall.satz) {
 			t.Errorf("%s: die Auskunft nennt nicht, was Helfer sehen: %q", art, fall.va.Empfaenger)
