@@ -76,8 +76,8 @@ type leserakteAntwort struct {
 	// übernommenen Lehrkraft trägt eine Ersatzadresse und tut es nie. Am Zugang hängen der Satz
 	// beim Löschen und das zusätzliche Recht dafür (kontoregel).
 	HatZugang bool `json:"hat_zugang"`
-	// FruehereKonten zählt die gelöschten Zugangskonten des Lesers. Die DSGVO-Auskunft nennt sie
-	// und verlangt dann manage_users wie bei einem bestehenden Konto (dsgvo_auskunft.go).
+	// FruehereKonten zählt die gelöschten Zugangskonten des Lesers, beim Schüler immer 0. Die
+	// DSGVO-Auskunft nennt sie und verlangt dann manage_users wie bei einem bestehenden Konto.
 	FruehereKonten    int                           `json:"fruehere_konten"`
 	EntlieheneBuecher []repository.LaufendeAusleihe `json:"entliehene_buecher"`
 }
@@ -143,18 +143,18 @@ func (t *Tueren) gibLeserakte(w http.ResponseWriter, r *http.Request, leserAbfra
 		return apierrors.Internal("Fehler beim Laden der offenen Forderungen", err)
 	}
 
-	// 3.6 Schul-Adresse und LDAP-Kennung am Konto — nur beim Kollegium (ein Schüler hat keins).
-	schulEmail, ldapKennung, hatZugang := "", "", false
+	// 3.6 Schul-Adresse und LDAP-Kennung am Konto und die Zahl gelöschter Zugangskonten — nur beim
+	// Kollegium (ein Schüler hat keins). Die Zählung liest das Protokoll ohne Index; an der Akte
+	// eines Schülers, der häufigsten, entfällt sie so.
+	schulEmail, ldapKennung, hatZugang, fruehereKonten := "", "", false, 0
 	if !leserart.IstSchueler(leser.Art) {
 		schulEmail, ldapKennung, hatZugang, err = t.kontoZugang(ctx, leser.ID)
 		if err != nil {
 			return apierrors.Internal("Fehler beim Laden des Zugangs", err)
 		}
-	}
-	// 3.7 Gelöschte Zugangskonten, bei jedem Leser wie in der DSGVO-Auskunft.
-	fruehereKonten, err := repository.ZaehleFruehereZugangskonten(ctx, t.DB.Pool, leser.ID)
-	if err != nil {
-		return apierrors.Internal("Fehler beim Laden der früheren Zugangskonten", err)
+		if fruehereKonten, err = repository.ZaehleFruehereZugangskonten(ctx, t.DB.Pool, leser.ID); err != nil {
+			return apierrors.Internal("Fehler beim Laden der früheren Zugangskonten", err)
+		}
 	}
 
 	// 4. Die Antwort.
