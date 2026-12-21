@@ -90,12 +90,12 @@ export function defaultFrontElements() {
 			zIndex: 1,
 			show: true,
 			proportional: false,
-			style: textStyle(6.5, '#2563eb', 'left', 'bold')
+			style: textStyle(6.5, '#0061a4', 'left', 'bold')
 		},
 		{
 			id: 'subtitle',
 			type: 'text',
-			content: 'School ID · Carné Escolar',
+			content: 'School ID',
 			x: 3,
 			y: 12.3,
 			width: 58,
@@ -189,7 +189,7 @@ function defaultBackElements() {
 		{
 			id: 'back-header',
 			type: 'text',
-			content: 'STÄDTISCHE SCHULBIBLIOTHEK',
+			content: 'SCHULBIBLIOTHEK',
 			x: 3,
 			y: 3,
 			width: 79.6,
@@ -202,7 +202,7 @@ function defaultBackElements() {
 		{
 			id: 'back-info',
 			type: 'text',
-			content: 'Bitte bei Verlust abgeben an\nHauptschule · Bibliothek',
+			content: 'Bitte bei Verlust in der Schulbibliothek abgeben',
 			x: 3,
 			y: 13,
 			width: 79.6,

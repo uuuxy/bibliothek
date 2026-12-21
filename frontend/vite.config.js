@@ -64,12 +64,15 @@ export default defineConfig({
 					}
 				]
 			},
+			// Der Name wie Fenstertitel und Seitenleiste; die Farben sind die Rolle surface aus
+			// styles/rollen.css, der Grund der Seite und der Seitenleiste, damit Titelleiste und
+			// Startbild des installierten Fensters zur Anwendung passen.
 			manifest: {
-				name: 'Schulbibliothek-Verwaltungssystem',
-				short_name: 'Bibliothek',
+				name: 'Bibliosys',
+				short_name: 'Bibliosys',
 				description: 'Verwaltungssystem für die Schulbibliothek',
-				theme_color: '#0f172a',
-				background_color: '#f8fafc',
+				theme_color: '#faf9fd',
+				background_color: '#faf9fd',
 				start_url: '/',
 				display: 'standalone',
 				icons: [
