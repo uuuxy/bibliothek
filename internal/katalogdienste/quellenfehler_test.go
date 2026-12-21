@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/iotest"
 )
 
 // holeInhalt trennt „die Quelle ist kaputt" von „die Quelle kennt das Buch nicht".
@@ -35,6 +36,12 @@ func TestHoleInhalt_KaputteQuelleIstNichtLeer(t *testing.T) {
 		{"Transportfehler", func(*http.Request) (*http.Response, error) {
 			return nil, errors.New("connection refused")
 		}, true, "connection refused"},
+		// Die Frist des Clients gilt auch für das Lesen des Rumpfs; reißt die Verbindung dabei ab,
+		// war die Quelle so wenig da wie ohne Antwort.
+		{"Abbruch mitten in der Antwort", func(*http.Request) (*http.Response, error) {
+			rumpf := io.MultiReader(strings.NewReader("<searchRetrieveResponse"), iotest.ErrReader(io.ErrUnexpectedEOF))
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(rumpf), Header: make(http.Header)}, nil
+		}, true, "unexpected EOF"},
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
