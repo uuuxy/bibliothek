@@ -80,12 +80,10 @@ describe('Rückkehr eines abgerechneten Buches', () => {
 			aufsicht_informieren: AUFSICHT
 		});
 
+		// Alle Sätze in einer Meldung, als Warnung: Getrennt ersetzte die zweite die erste.
+		expect(snackbars.addToast).toHaveBeenCalledTimes(1);
 		expect(snackbars.addToast).toHaveBeenCalledWith(
-			expect.stringContaining('storniert'),
-			'success'
-		);
-		expect(snackbars.addToast).toHaveBeenCalledWith(
-			expect.stringContaining('Schulaufsicht'),
+			expect.stringMatching(/ausgeliehen an .*storniert.*Schulaufsicht/),
 			'warning'
 		);
 	});

@@ -35,7 +35,11 @@
 		try {
 			const r = await importiereListe(datei, schluessel);
 			const fehl = r.failed > 0 ? `, ${r.failed} fehlgeschlagen` : '';
-			snackbars.addToast(`${r.imported} Titel importiert${fehl}`, 'success');
+			// Scheiterte eine Zeile, ist das kein Erfolg: Grün mit Häkchen läse sich als „alles drin“.
+			snackbars.addToast(
+				`${r.imported} Titel importiert${fehl}`,
+				r.failed > 0 ? 'warning' : 'success'
+			);
 			datei = null;
 			schluessel = crypto.randomUUID();
 		} catch (err) {

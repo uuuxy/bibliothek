@@ -158,6 +158,13 @@ export function meldungZumErgebnis(ergebnis, zeilen) {
 }
 
 /**
+ * Blieb einer stehen, ist das kein Erfolg: Grün mit Häkchen läse sich als „alle erledigt“.
+ * @param {Ergebnis} ergebnis
+ * @returns {'warning' | 'success'}
+ */
+export const typZumErgebnis = (ergebnis) => (ergebnis.geblieben.length > 0 ? 'warning' : 'success');
+
+/**
  * Löscht die angekreuzten Ehemaligen nach der Rückfrage. Ohne Häkchen gehen nur die ohne Bücher.
  * @param {Ehemaliger[]} zeilen
  * @param {boolean} darfVerlust

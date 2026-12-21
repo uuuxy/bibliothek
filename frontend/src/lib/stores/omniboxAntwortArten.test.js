@@ -184,9 +184,12 @@ describe('Theke: Ausleihe', () => {
 			regalfreigabe_barcode: 'B-518-2'
 		});
 
-		expect(snackbars.addToast).toHaveBeenCalledTimes(2);
+		// Eine Meldung: Eine zweite ersetzte die erste, bevor jemand sie lesen konnte.
+		expect(snackbars.addToast).toHaveBeenCalledTimes(1);
 		expect(snackbars.addToast).toHaveBeenCalledWith(
-			'Hinweis: Reserviertes Exemplar B-518-2 zurück ins Regal räumen',
+			expect.stringMatching(
+				/^„Mathe 7“ ausgeliehen an .+\. Hinweis: Reserviertes Exemplar B-518-2 zurück ins Regal räumen\.$/
+			),
 			'warning'
 		);
 	});
@@ -203,11 +206,13 @@ describe('Theke: Ausleihe', () => {
 		});
 
 		expect(snackbars.addToast).toHaveBeenCalledWith(
-			'Hinweis: Reserviertes Exemplar B-518-2 bleibt im Abholfach, jetzt für Mia Muster, 07A',
+			expect.stringContaining(
+				'Hinweis: Reserviertes Exemplar B-518-2 bleibt im Abholfach, jetzt für Mia Muster, 07A'
+			),
 			'warning'
 		);
 		expect(snackbars.addToast).not.toHaveBeenCalledWith(
-			'Hinweis: Reserviertes Exemplar B-518-2 zurück ins Regal räumen',
+			expect.stringContaining('zurück ins Regal räumen'),
 			'warning'
 		);
 	});

@@ -5,7 +5,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Button from '../ui/Button.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
-	import { formatEuro } from '../../utils/format.js';
+	import { formatEuro, verbindeSaetze } from '../../utils/format.js';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { ersatzwertBekannt } from './exemplarErsatzwert.js';
 
@@ -118,10 +118,12 @@
 				}
 				if (lauf.nochOffen()) onDone();
 				onGespeichert?.(antwort.abholfach_fuer);
-				melde(gespeichertSatz(antwort), 'success');
 				// Liegt der Bescheid schon bei der Aufsicht, bleibt die Forderung offen; der Server
-				// sagt, wen jemand anrufen muss.
-				if (antwort.hinweis) melde(antwort.hinweis, 'warning');
+				// sagt, wen jemand anrufen muss. In einer Meldung: Eine zweite ersetzte die erste.
+				melde(
+					verbindeSaetze(gespeichertSatz(antwort), antwort.hinweis),
+					antwort.hinweis ? 'warning' : 'success'
+				);
 			} else {
 				lauf.fehler(await leseApiFehler(res, 'Fehler beim Speichern'), zeigeFehler);
 			}

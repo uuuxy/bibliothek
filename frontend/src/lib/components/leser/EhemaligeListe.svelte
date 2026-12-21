@@ -13,7 +13,11 @@
 	import EhemaligeTabelle from './EhemaligeTabelle.svelte';
 	import { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 	import { erzeugeLeserAuswahl } from './leserAuswahl.svelte.js';
-	import { loescheEhemaligeMitRueckfrage, meldungZumErgebnis } from './ehemaligeLoeschen.js';
+	import {
+		loescheEhemaligeMitRueckfrage,
+		meldungZumErgebnis,
+		typZumErgebnis
+	} from './ehemaligeLoeschen.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
@@ -56,7 +60,7 @@
 		try {
 			const ergebnis = await loescheEhemaligeMitRueckfrage(markierte, darfVerlust);
 			if (!ergebnis) return;
-			snackbars.addToast(meldungZumErgebnis(ergebnis, markierte), 'success');
+			snackbars.addToast(meldungZumErgebnis(ergebnis, markierte), typZumErgebnis(ergebnis));
 			gewaehlt.leeren();
 			await lade({ still: true });
 		} catch (err) {

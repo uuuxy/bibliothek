@@ -128,6 +128,23 @@ export function verbindeSaetze(...saetze) {
 }
 
 /**
+ * Fasst die Sätze eines Vorgangs zu einer Meldung (M3 Snackbar: „Only one snackbar may be
+ * displayed at a time“; eine zweite ersetzte die erste, bevor jemand sie lesen konnte). Ein Satz,
+ * der etwas zu tun gibt, macht die ganze Meldung zur Warnung; grün würde er überlesen.
+ *
+ * @param {{ text?: string, typ?: import('../stores/snackbars.svelte.js').ToastTyp }[]} teile
+ * @returns {[string, import('../stores/snackbars.svelte.js').ToastTyp | undefined]}
+ */
+export function meldungAusTeilen(teile) {
+	const da = teile.filter((t) => t.text);
+	const hat = (/** @type {string} */ typ) => da.some((t) => t.typ === typ);
+	return [
+		verbindeSaetze(...da.map((t) => t.text)),
+		hat('warning') ? 'warning' : hat('success') ? 'success' : undefined
+	];
+}
+
+/**
  * Der Bestand für einen Chip: „27 / 28". Ohne Exemplare bleibt es bei den Worten aus
  * bestandSatz („Keine Exemplare", „2 bestellt"), sonst stünde dort „0 / 0".
  *

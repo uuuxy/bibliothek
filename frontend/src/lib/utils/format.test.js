@@ -10,7 +10,8 @@ import {
 	bestandLage,
 	zulaufSatz,
 	jahrgangSpanne,
-	verbindeSaetze
+	verbindeSaetze,
+	meldungAusTeilen
 } from './format.js';
 import jahrgangFaelle from './jahrgangSpanne.faelle.json';
 
@@ -27,6 +28,33 @@ describe('verbindeSaetze: ein Satz ohne Punkt, mehrere mit', () => {
 		expect(verbindeSaetze('Erster Satz. Zweiter Satz.', 'Dritter')).toBe(
 			'Erster Satz. Zweiter Satz. Dritter.'
 		);
+	});
+});
+
+// Eine Snackbar zur Zeit (M3): Was ein Vorgang zu sagen hat, steht in einer Meldung, und ein Satz,
+// der etwas zu tun gibt, färbt sie als Warnung.
+describe('meldungAusTeilen', () => {
+	it('verbindet die Sätze und macht die Meldung mit einem Auftrag zur Warnung', () => {
+		const teile = [
+			{ text: '„Mathe 7“ ausgeliehen an Ida' },
+			{
+				text: 'Hinweis: Exemplar B-2 zurück ins Regal räumen',
+				typ: /** @type {const} */ ('warning')
+			},
+			{ text: '', typ: /** @type {const} */ ('success') }
+		];
+		expect(meldungAusTeilen(teile)).toEqual([
+			'„Mathe 7“ ausgeliehen an Ida. Hinweis: Exemplar B-2 zurück ins Regal räumen.',
+			'warning'
+		]);
+	});
+	it('bleibt ohne Auftrag ein Erfolg, und ohne Satz leer', () => {
+		const erfolg = { text: 'Exemplar zurückgeholt', typ: /** @type {const} */ ('success') };
+		expect(meldungAusTeilen([erfolg, { text: '', typ: 'warning' }])).toEqual([
+			'Exemplar zurückgeholt',
+			'success'
+		]);
+		expect(meldungAusTeilen([{ text: '', typ: 'warning' }])).toEqual(['', undefined]);
 	});
 });
 

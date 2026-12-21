@@ -4,7 +4,7 @@
 // der Theke und die Rückmeldung behält er und reicht sie als Funktionen herein.
 
 import { spieleErfolgston, spieleFehlerton } from '../utils/audio.js';
-import { verbindeSaetze } from '../utils/format.js';
+import { verbindeSaetze, meldungAusTeilen } from '../utils/format.js';
 import { ausgabeHinweiseAus, ohneExemplar } from '../utils/ausgabeHinweise.js';
 import { regalfreigabeSatz } from '../utils/abholfach.js';
 import { istKollegium } from '../components/leser/leserArt.js';
@@ -106,12 +106,11 @@ export function erzeugeOmniboxAntwort({
 		setzeVormerkungHinweis({ titel: d.vormerkung_titel || d.book?.titel, user: d.vormerkung_user });
 
 	// Die Rückkehr eines abgeschriebenen Buches: `message` sagt, was der Server erledigt hat
-	// (grün), `aufsicht_informieren`, was ein Mensch noch tun muss (Warnung). Eine offene Aufgabe
-	// in einer grünen Erfolgsmeldung würde überlesen.
-	function zeigeRueckkehrHinweise(daten, { ohneMeldung = false } = {}) {
-		if (!ohneMeldung && daten.message) melde(daten.message, 'success');
-		if (daten.aufsicht_informieren) melde(daten.aufsicht_informieren, 'warning');
-	}
+	// (Erfolg), `aufsicht_informieren`, was ein Mensch noch tun muss (Warnung).
+	const rueckkehrTeile = (daten) => [
+		{ text: daten.message, typ: /** @type {const} */ ('success') },
+		{ text: daten.aufsicht_informieren, typ: /** @type {const} */ ('warning') }
+	];
 
 	// Ein Leser ist geladen: Er steht jetzt an der Theke, sein Abholfach kommt mit.
 	function verarbeiteLeser(daten) {
@@ -141,13 +140,18 @@ export function erzeugeOmniboxAntwort({
 		leuchteBildschirm(mitHinweis ? 'warning' : 'success');
 		spieleErfolgston('ausleihe');
 		leuchteRand(mitHinweis ? 'orange' : 'green');
-		melde(`„${daten.book?.titel ?? daten.geraet?.modellname}“ ausgeliehen an ${vorname}`);
 		const freigabe = regalfreigabeSatz(daten);
-		if (freigabe) melde(`Hinweis: ${freigabe}`, 'warning');
 		// Das Exemplar war abgeschrieben und ist beim Scan zurückgeholt worden (die
 		// Ausleihe folgte im selben Zug): Was dabei mit der Forderung geschah, gehört
 		// gesagt — sonst sieht die Theke nur „ausgeliehen".
-		zeigeRueckkehrHinweise(daten);
+		// Alle Sätze des Scans in einer Meldung (meldungAusTeilen).
+		melde(
+			...meldungAusTeilen([
+				{ text: `„${daten.book?.titel ?? daten.geraet?.modellname}“ ausgeliehen an ${vorname}` },
+				{ text: freigabe ? `Hinweis: ${freigabe}` : '', typ: 'warning' },
+				...rueckkehrTeile(daten)
+			])
+		);
 		if (reloadProfileCb) reloadProfileCb();
 		return mitHinweis;
 	}
@@ -177,8 +181,8 @@ export function erzeugeOmniboxAntwort({
 			leuchteBildschirm('success');
 			spieleErfolgston();
 			leuchteRand('green');
-			melde(daten.message, 'success');
-			zeigeRueckkehrHinweise(daten, { ohneMeldung: true });
+			const [text, typ] = meldungAusTeilen(rueckkehrTeile(daten));
+			if (text) melde(text, typ);
 			zeigeVormerkung(daten);
 			if (reloadProfileCb) reloadProfileCb();
 			return true;

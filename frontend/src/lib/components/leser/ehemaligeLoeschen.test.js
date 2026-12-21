@@ -4,6 +4,7 @@ import BestaetigungsDialog from '../ui/BestaetigungsDialog.svelte';
 import {
 	baueEhemaligeFrage,
 	meldungZumErgebnis,
+	typZumErgebnis,
 	loescheEhemaligeMitRueckfrage
 } from './ehemaligeLoeschen.js';
 import { apiFetch } from '../../apiFetch.js';
@@ -105,6 +106,17 @@ describe('meldungZumErgebnis', () => {
 				SECHS
 			)
 		).toBe('3 im Papierkorb, 1 nicht: unbezahlte Forderung');
+	});
+
+	// Blieb einer stehen, ist die Meldung eine Warnung, auch wenn keiner in den Papierkorb ging.
+	it('meldet einen Rest als Warnung, nicht als Erfolg', () => {
+		expect(typZumErgebnis({ im_papierkorb: ['1'], geblieben: [] })).toBe('success');
+		expect(typZumErgebnis({ im_papierkorb: [], geblieben: [{ id: '1', grund: 'x' }] })).toBe(
+			'warning'
+		);
+		expect(typZumErgebnis({ im_papierkorb: ['2'], geblieben: [{ id: '1', grund: 'x' }] })).toBe(
+			'warning'
+		);
 	});
 });
 

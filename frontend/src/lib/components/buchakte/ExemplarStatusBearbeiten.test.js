@@ -70,13 +70,16 @@ describe('Status-Editor: nach dem Speichern', () => {
 		);
 		await oeffneUndSpeichere(zurueckgeholt());
 
+		// Eine Meldung mit beiden Sätzen: Eine zweite ersetzte die erste, bevor jemand sie las.
 		await vi.waitFor(() =>
 			expect(vi.mocked(melde)).toHaveBeenCalledWith(
-				expect.stringMatching(/^Status gespeichert, die Forderung über 12,50\s€ ist storniert$/),
-				'success'
+				expect.stringMatching(
+					/^Status gespeichert, die Forderung über 12,50\s€ ist storniert\. Bescheid B-1 liegt bei der Aufsicht\.$/
+				),
+				'warning'
 			)
 		);
-		expect(vi.mocked(melde)).toHaveBeenCalledWith('Bescheid B-1 liegt bei der Aufsicht', 'warning');
+		expect(vi.mocked(melde)).toHaveBeenCalledTimes(1);
 	});
 
 	it('lässt im_bestand stehen, wenn die Antwort das Feld nicht nennt', async () => {
