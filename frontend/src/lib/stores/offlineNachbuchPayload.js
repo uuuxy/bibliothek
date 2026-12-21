@@ -25,28 +25,29 @@ export function baueNachbuchPayload(batchItems) {
 	const ursprung =
 		typeof performance !== 'undefined' ? Math.round(performance.timeOrigin ?? 0) : null;
 
-	return {
-		gesendet_am: new Date(jetzt).toISOString(),
-		eintraege: batchItems.map((posten) => {
-			let gescannt = posten.gescannt_am;
-			if (mono !== null && posten.ursprung === ursprung && typeof posten.mono === 'number') {
-				gescannt = jetzt - (mono - posten.mono);
-			}
-			/** @type {any} */
-			const e = {
-				schluessel: posten.id,
-				absicht: posten.art,
-				barcode: posten.barcode,
-				gescannt_am: new Date(gescannt).toISOString()
-			};
-			// Die Person nur bei einer Ausleihe (leserFuerVersand); ein ohne Netz gescannter
-			// Ausweis steht in `ausweis_barcode`, die Dauer des Besuchs in `besuch_seit_ms`.
-			if (leserFuerVersand(posten)) e.leser_id = leserFuerVersand(posten);
-			if (posten.ausweis_barcode) e.ausweis_barcode = posten.ausweis_barcode;
-			if (posten.art === 'ausleihe' && typeof posten.besuch_seit_ms === 'number') {
-				e.besuch_seit_ms = posten.besuch_seit_ms;
-			}
-			return e;
-		})
-	};
+	const eintraege = batchItems.map((posten) => {
+		let gescannt = posten.gescannt_am;
+		if (mono !== null && posten.ursprung === ursprung && typeof posten.mono === 'number') {
+			gescannt = jetzt - (mono - posten.mono);
+		}
+		/** @type {any} */
+		const e = {
+			schluessel: posten.id,
+			absicht: posten.art,
+			barcode: posten.barcode,
+			gescannt_am: new Date(gescannt).toISOString()
+		};
+		// Die Person nur bei einer Ausleihe (leserFuerVersand); ein ohne Netz gescannter
+		// Ausweis steht in `ausweis_barcode`, die Dauer des Besuchs in `besuch_seit_ms`.
+		if (leserFuerVersand(posten)) e.leser_id = leserFuerVersand(posten);
+		if (posten.ausweis_barcode) e.ausweis_barcode = posten.ausweis_barcode;
+		if (posten.art === 'ausleihe' && typeof posten.besuch_seit_ms === 'number') {
+			e.besuch_seit_ms = posten.besuch_seit_ms;
+		}
+		return e;
+	});
+	// Der Server bucht in dieser Reihenfolge. Die Warteschlange ordnet nach der Wanduhr; sprang sie
+	// zwischen zwei Scans zurück, stünde eine Rückgabe vor ihrer Ausleihe.
+	eintraege.sort((a, b) => Date.parse(a.gescannt_am) - Date.parse(b.gescannt_am));
+	return { gesendet_am: new Date(jetzt).toISOString(), eintraege };
 }

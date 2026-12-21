@@ -1038,6 +1038,7 @@ sequenceDiagram
 - Die Uhr eines Theken-Rechners springt oft genau, wenn das Netz zurückkommt; deshalb rechnet die
   Theke den Scan-Zeitpunkt aus `performance.now()` und der Wanduhr von jetzt, solange der Eintrag
   aus demselben Seitenaufruf stammt: `gescannt_am` und `gesendet_am` müssen von derselben Uhr kommen.
+  Nach diesem Zeitpunkt geordnet geht die Portion hinaus; der Server bucht in ihrer Reihenfolge.
 - Ein Scan mit geladener oder gemerkter Person bucht wie am Netz und trägt die Dauer des Besuchs
   (`besuch_seit_ms`); lag das Buch schon vor dem Besuch auf dem Konto, nimmt der Server es zurück
   (`ausleiheVorDemBesuch`). Was erst im Besuch ausgeliehen wurde, kehrt ein zweiter Scan nicht um
