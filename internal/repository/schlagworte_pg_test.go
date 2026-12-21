@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -58,6 +59,38 @@ func TestSetzeSchlagworte_VorhandeneSchreibweiseGewinnt(t *testing.T) {
 	}
 	if anzahl != 1 {
 		t.Errorf("%d Zeilen für „fantasy“, erwartet 1 — eine zweite Schreibweise ist entstanden", anzahl)
+	}
+}
+
+// Zwei Plätze speichern zugleich an zwei Titeln dieselben neuen Wörter, der eine in umgekehrter
+// Folge. Ohne feste Folge beim Anlegen bricht Postgres etwa jede zweite Runde einen ab (40P01).
+func TestSetzeSchlagworte_ZweiPlaetzeVerklemmenSichNicht(t *testing.T) {
+	pool := pgTestPool(t)
+	resetSchlagworte(t, pool)
+	ctx := context.Background()
+	erster := legeSchlagwortTitelAn(t, pool, "Tintenherz")
+	zweiter := legeSchlagwortTitelAn(t, pool, "Woodwalkers")
+
+	for runde := range 20 {
+		woerter := make([]string, 0, 6)
+		for i := range 6 {
+			woerter = append(woerter, fmt.Sprintf("Wort %d-%d", runde, i))
+		}
+		rueckwaerts := slices.Clone(woerter)
+		slices.Reverse(rueckwaerts)
+
+		var wg sync.WaitGroup
+		for _, platz := range []struct {
+			titelID string
+			woerter []string
+		}{{erster, woerter}, {zweiter, rueckwaerts}} {
+			wg.Go(func() {
+				if _, err := SetzeSchlagworte(ctx, pool, platz.titelID, platz.woerter); err != nil {
+					t.Errorf("Runde %d: %v", runde, err)
+				}
+			})
+		}
+		wg.Wait()
 	}
 }
 

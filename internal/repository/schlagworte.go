@@ -168,9 +168,12 @@ func SetzeSchlagworte(ctx context.Context, q Datenbank, titelID string, roh []st
 
 	// Anlegen, was es noch nicht gibt. Der Konflikt auf lower(wort) ist genau der Fall
 	// „gibt es schon in anderer Schreibweise" — dann bleibt die vorhandene Zeile stehen.
+	// In fester Folge: Zwei Plätze, die dieselben neuen Wörter in anderer Folge anlegen,
+	// warteten sonst aufeinander, und Postgres bräche einen ab (40P01).
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO schlagworte (wort)
-		SELECT unnest($1::text[])
+		SELECT w FROM unnest($1::text[]) WITH ORDINALITY AS u(w, nr)
+		ORDER BY lower(w), nr
 		ON CONFLICT (lower(wort)) DO NOTHING`, woerter); err != nil {
 		return nil, fmt.Errorf("schlagworte anlegen: %w", err)
 	}
