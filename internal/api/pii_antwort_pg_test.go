@@ -233,6 +233,13 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		RETURNING id`, w.schuelerID).Scan(&w.bescheidID); err != nil {
 		t.Fatalf("Bescheid anlegen: %v", err)
 	}
+	// Eine offene Position: Ein erledigter Brief steht nicht in GET /api/bescheide, die Antwort
+	// wäre leer und ihre Prüfung still grün.
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO schadensfaelle (exemplar_id, schueler_id, beschreibung, betrag, bescheid_id)
+		VALUES ($1, $2, 'Kanariposition', 12.50, $3)`, w.exemplarID, w.schuelerID, w.bescheidID); err != nil {
+		t.Fatalf("Position des Bescheids anlegen: %v", err)
+	}
 
 	// Vormerkung (Warteliste nennt Name + Klasse).
 	if _, err := pool.Exec(ctx, `
@@ -264,7 +271,7 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM lmf_plaene WHERE erster_tag = DATE '2099-06-28'`)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM vormerkungen WHERE titel_id IN ($1, $2)`, w.titelID, w.zweitTitelID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM buecher_titel WHERE id = $1`, w.zweitTitelID)
-		pgtest.RaeumeAuf(t, pool, `DELETE FROM schadensfaelle WHERE id = $1`, w.schadensfallID)
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM schadensfaelle WHERE id = $1 OR bescheid_id = $2`, w.schadensfallID, w.bescheidID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM ausleihen WHERE exemplar_id IN (SELECT id FROM buecher_exemplare WHERE titel_id = $1)`, w.titelID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM buecher_exemplare WHERE titel_id = $1`, w.titelID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM buecher_titel WHERE id = $1`, w.titelID)
@@ -346,7 +353,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		// woanders: internal/repository/ersatzwert_groessen_pg_test.go und
 		// internal/service/ersatzwert_vorschlag_test.go.
 		"GET /api/buecher/exemplare/{id}/ersatzwert-vorschlag": {URL: "/api/buecher/exemplare/" + w.exemplarID + "/ersatzwert-vorschlag", Positiv: []string{"Kein Preis hinterlegt"}},
-		"GET /api/bescheide": {URL: "/api/bescheide"},
+		"GET /api/bescheide": {URL: "/api/bescheide", Positiv: []string{"Vogelbeere"}},
 		// Nachbuch-Meldungen: Stufe 1 hinter view_students; die Liste
 		// nennt Ausleiher und Vorbesitzer mit Namen; der Zähler fürs Band ist Stufe 0.
 		"GET /api/action/nachbuch-meldungen": {URL: "/api/action/nachbuch-meldungen"},
