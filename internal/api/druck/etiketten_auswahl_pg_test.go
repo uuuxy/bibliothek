@@ -131,6 +131,9 @@ func TestEtikettenAuswahl_FachUndNummernbereich(t *testing.T) {
 	// Eine ISBN, deren letzte Ziffer zufällig das Prüfzeichen der ersten zwölf ist, trägt kein
 	// Exemplar; sie ist keine zwölfstellige Nummer.
 	abgelehnt(url.Values{"von": {"9783999999937"}, "bis": {"76887"}}, "„9783999999937“ ist keine Exemplarnummer")
+	// Ebenso eine ISBN mit einer 8 an vorletzter Stelle: Sie liest sich wie das Etikett der
+	// bisherigen Bibliothekssoftware für eine achtstellige Nummer, trägt aber kein Exemplar.
+	abgelehnt(url.Values{"von": {"9783999999982"}, "bis": {"76887"}}, "„9783999999982“ ist keine Exemplarnummer")
 
 	// Mehr, als ein Druckauftrag fasst, lehnt die Tür ab, statt still zu kürzen.
 	if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)

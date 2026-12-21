@@ -119,7 +119,8 @@ func (t *Tueren) leseNummernBereich(ctx context.Context, von, bis string) (repos
 
 // leseGrenze liest eine Grenze. Trägt ein Exemplar den Wert, gefunden wie an der Theke
 // (service.ErkenneExemplar), zählt dessen Nummer: So gilt ein Etikett mit Prüfzeichen von Code 39
-// ohne das Zeichen. Sonst zählt der Wert selbst. Groß und klein zählen nicht.
+// ohne das Zeichen und ein Etikett der bisherigen Bibliothekssoftware mit der aufgedruckten Nummer
+// (wie in ladeBereich). Sonst zählt der Wert, wie er dasteht. Groß und klein zählen nicht.
 func (t *Tueren) leseGrenze(ctx context.Context, text string) (vorsatz string, zahl int64, err error) {
 	wert := strings.ToUpper(text)
 	treffer, err := service.ErkenneExemplar(ctx, repository.NewKatalogAbfragen(t.DB.Pool), wert)
@@ -128,6 +129,11 @@ func (t *Tueren) leseGrenze(ctx context.Context, text string) (vorsatz string, z
 	}
 	if treffer != nil {
 		wert = treffer.Barcode
+		// Ohne ein Exemplar, das den Strichcode trägt, rechnet nichts zurück: Eine ISBN, deren
+		// vorletzte Ziffer eine 8 ist, sähe wie ein solches Etikett aus (service.DekodiereAltsoftwareEtikett).
+		if nummer, istEtikett := service.DekodiereAltsoftwareEtikett(wert); istEtikett {
+			wert = nummer
+		}
 	}
 	vorsatz, zahl, ok := leseExemplarNummer(wert)
 	if !ok {
@@ -136,20 +142,14 @@ func (t *Tueren) leseGrenze(ctx context.Context, text string) (vorsatz string, z
 	return vorsatz, zahl, nil
 }
 
-// leseExemplarNummer liest eine Nummer, getippt oder als Strichcode eines Etiketts aus der
-// bisherigen Bibliothekssoftware. Ein Prüfzeichen trennt es nicht ab: Ob eines angehängt ist, weiß
-// nur die Suche nach dem Exemplar (leseGrenze); sonst gälte etwa eine ISBN, deren letzte Ziffer
-// zufällig wie ein Prüfzeichen aussieht, als zwölfstellige Nummer.
+// leseExemplarNummer liest eine Nummer mit oder ohne Vorsatz. Ein Prüfzeichen trennt es nicht ab:
+// Ob eines angehängt ist, weiß nur die Suche nach dem Exemplar (leseGrenze); sonst gälte etwa eine
+// ISBN, deren letzte Ziffer zufällig wie ein Prüfzeichen aussieht, als zwölfstellige Nummer.
 func leseExemplarNummer(wert string) (vorsatz string, zahl int64, ok bool) {
-	kandidaten := []string{wert}
-	if nummer, istEtikett := service.DekodiereAltsoftwareEtikett(wert); istEtikett {
-		kandidaten = append(kandidaten, nummer)
+	teile := exemplarNummerMuster.FindStringSubmatch(wert)
+	if teile == nil {
+		return "", 0, false
 	}
-	for _, kandidat := range kandidaten {
-		if teile := exemplarNummerMuster.FindStringSubmatch(kandidat); teile != nil {
-			zahl, err := strconv.ParseInt(teile[2], 10, 64)
-			return teile[1], zahl, err == nil
-		}
-	}
-	return "", 0, false
+	zahl, err := strconv.ParseInt(teile[2], 10, 64)
+	return teile[1], zahl, err == nil
 }
