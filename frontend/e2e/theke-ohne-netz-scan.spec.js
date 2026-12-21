@@ -10,7 +10,8 @@ import {
 	scanne,
 	verleihe,
 	verliehenAn,
-	warteschlange
+	warteschlange,
+	schalteNetzAb
 } from './ohne-netz.js';
 
 /**
@@ -64,7 +65,7 @@ test('Bleibt die Antwort aus, geht der Scan mit dem Schüler vom Scan in die War
 	await page.unroute('**/api/action');
 	await /** @type {import('@playwright/test').Route} */ (gehalten).abort().catch(() => {});
 	// Die Rückkehr der Verbindung stößt das Nachbuchen an.
-	await context.setOffline(true);
+	await schalteNetzAb(context, page);
 	await expect(page.getByText(/Sobald die Verbindung zurück ist/)).toBeVisible();
 	await context.setOffline(false);
 	await expect.poll(() => verliehenAn(buch), { timeout: 10_000 }).toBe(anna.id);
@@ -87,7 +88,7 @@ test('Ohne Netz ist „Buch zurückgeben" in der Akte eine Rückgabe, keine Ausl
 	const zeile = page.getByRole('row', { name: new RegExp(`E2E-OhneNetz ${buch}`) });
 	await expect(zeile).toBeVisible();
 
-	await context.setOffline(true);
+	await schalteNetzAb(context, page);
 	await expect(page.getByText(OHNE_NETZ)).toBeVisible();
 	await zeile.getByRole('button', { name: 'Buch zurückgeben' }).click();
 
@@ -113,7 +114,7 @@ test('Ohne Netz geht ein Buch an die geladene Lehrkraft', async ({ page, context
 	await scanne(page, lena.nummer);
 	await expect(page.getByText(lena.nachname).first()).toBeVisible();
 
-	await context.setOffline(true);
+	await schalteNetzAb(context, page);
 	await expect(page.getByText(OHNE_NETZ)).toBeVisible();
 	await scanne(page, buch);
 	await expect(page.getByText(`Offline: Aktion für „${buch}“ gespeichert`)).toBeVisible();

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu, seedSQL, uniqueSuffix } from './helpers.js';
-import { oeffneTheke, scanne } from './ohne-netz.js';
+import { oeffneTheke, scanne, schalteNetzAb } from './ohne-netz.js';
 
 // Die Druckseite einer Ausweiskarte trägt die Karte und nichts sonst, und die Karte sieht aus wie am
 // Bildschirm.
@@ -238,7 +238,7 @@ test.describe('Ausweis: die Druckseite trägt nur die Karte', () => {
 		await druckdialogAnhalten(page);
 		await uiLogin(page);
 		const balken = await markiereLeser(page, vorname);
-		await context.setOffline(true);
+		await schalteNetzAb(context, page);
 		try {
 			await expect(page.getByText(/Keine Verbindung/)).toBeVisible();
 			await balken.getByRole('button', { name: 'Ausweise drucken' }).click();

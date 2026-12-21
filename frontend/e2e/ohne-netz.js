@@ -186,3 +186,15 @@ export async function scanne(page, nummer) {
 	await feld.fill(nummer);
 	await feld.press('Enter');
 }
+
+/**
+ * Nimmt dem Browser das Netz, so dass die Seite es merkt. Chromium meldet der Seite „offline“, bevor
+ * ihre Anfragen scheitern, und die Probe an /health dazu (stores/netzLage.svelte.js) kann noch
+ * durchkommen; ein zweites Ereignis, wenn das Netz sicher weg ist, lässt neu messen.
+ * @param {import('@playwright/test').BrowserContext} context
+ * @param {import('@playwright/test').Page} page
+ */
+export async function schalteNetzAb(context, page) {
+	await context.setOffline(true);
+	await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+}

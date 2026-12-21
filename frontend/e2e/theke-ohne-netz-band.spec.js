@@ -11,7 +11,8 @@ import {
 	scanne,
 	verleihe,
 	verliehenAn,
-	warteschlange
+	warteschlange,
+	schalteNetzAb
 } from './ohne-netz.js';
 
 /**
@@ -121,7 +122,7 @@ test('Ohne Netz: alle Buchformen und zwei Ausweise im Band, keine Sperre, danach
 			await (await platz2.request.get('/api/action/nachbuch-meldungen/anzahl')).json()
 		).offen;
 
-		await context.setOffline(true);
+		await schalteNetzAb(context, page);
 		await expect(page.getByText(OHNE_NETZ)).toBeVisible();
 
 		/** @type {[string, string][]} */

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin } from './helpers.js';
+import { schalteNetzAb } from './ohne-netz.js';
 
 // Das Band „Keine Verbindung" darf nicht allein an navigator.onLine hängen.
 //
@@ -25,7 +26,7 @@ test('Browser meldet offline, der Server antwortet: kein Band', async ({ page })
 test('Netz wirklich weg: das Band steht', async ({ page, context }) => {
 	await uiLogin(page);
 	await expect(page.getByText(BAND)).toHaveCount(0);
-	await context.setOffline(true);
+	await schalteNetzAb(context, page);
 	await expect(page.getByText(BAND)).toBeVisible();
 	await context.setOffline(false);
 	await expect(page.getByText(BAND)).toHaveCount(0);
@@ -42,7 +43,7 @@ for (const [breite, hoehe] of [
 		await uiLogin(page);
 		const feld = page.locator('#omnibox-input');
 		await expect(feld).toBeVisible();
-		await context.setOffline(true);
+		await schalteNetzAb(context, page);
 		const band = page.getByRole('status').filter({ hasText: BAND });
 		await expect(band).toBeVisible();
 		const kasten = await band.boundingBox();

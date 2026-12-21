@@ -9,7 +9,8 @@ import {
 	scanne,
 	verleihe,
 	verliehenAn,
-	warteschlange
+	warteschlange,
+	schalteNetzAb
 } from './ohne-netz.js';
 
 /**
@@ -31,7 +32,7 @@ test('Ohne Netz: Mit dem Ausweis kommt das alte Buch zurück, und das neue geht 
 		const anna = await legeSchuelerAn(page, 'Anna', s);
 		verleihe(buch.alt, anna.id);
 
-		await context.setOffline(true);
+		await schalteNetzAb(context, page);
 		await expect(page.getByText(OHNE_NETZ)).toBeVisible();
 		for (const scan of [anna.nummer, buch.alt, buch.neu]) await scanne(page, scan);
 		await expect.poll(() => warteschlange(page).then((q) => q.length)).toBe(2);
