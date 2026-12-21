@@ -12,8 +12,9 @@
 	 * @type {{
 	 *   offeneBestaetigungen: number,
 	 *   standBekannt: boolean,
-	 *   gesamtsumme: number,
-	 *   gesamtExemplare: number,
+	 *   jahr: number,
+	 *   betragImJahr: number,
+	 *   exemplareImJahr: number,
 	 *   aufteilung: any[],
 	 *   zeigeKennzahlen: boolean,
 	 *   mittel: string,
@@ -26,8 +27,9 @@
 	let {
 		offeneBestaetigungen,
 		standBekannt,
-		gesamtsumme,
-		gesamtExemplare,
+		jahr,
+		betragImJahr,
+		exemplareImJahr,
 		aufteilung,
 		zeigeKennzahlen,
 		mittel = $bindable(''),
@@ -74,17 +76,20 @@
 			{/if}
 		</div>
 	</div>
-	<!-- Ohne Preiserfassung ist "Gesamtausgaben 0,00 €" keine Auskunft, sondern eine
-	     falsche: Die Schule hat ausgegeben, nur steht es nirgends. Dann lieber die Zahl
-	     nennen, die stimmt. -->
+	<!-- Die Zahl gilt im laufenden Kalenderjahr: Das Geld der Töpfe gilt je Haushaltsjahr, und das
+	     ist das Kalenderjahr; frühere Jahre zeigt der Jahresbericht. Ohne Preiserfassung wären
+	     „0,00 €" keine Auskunft, sondern eine falsche: Die Schule hat ausgegeben, nur steht es
+	     nirgends. Dann lieber die Zahl nennen, die stimmt. -->
 	{#if zeigeKennzahlen}
 		<div class="text-right">
 			{#if bestellStore.preiseErfassen}
-				<div class="text-body-small-emphasized text-on-surface-variant">Gesamtausgaben</div>
-				<div class="text-2xl font-black text-on-surface">{euro(gesamtsumme)}</div>
+				<div class="text-body-small-emphasized text-on-surface-variant">Ausgaben {jahr}</div>
+				<div class="text-2xl font-black text-on-surface">{euro(betragImJahr)}</div>
 			{:else}
-				<div class="text-body-small-emphasized text-on-surface-variant">Bestellte Exemplare</div>
-				<div class="text-2xl font-black text-on-surface">{gesamtExemplare}</div>
+				<div class="text-body-small-emphasized text-on-surface-variant">
+					Bestellte Exemplare {jahr}
+				</div>
+				<div class="text-2xl font-black text-on-surface">{exemplareImJahr}</div>
 			{/if}
 			<!-- Woraus die Zahl darüber besteht: Für das Schulamt zählt der
 				     Landes-Anteil, für den Schulträger seiner (Migration 109). -->
@@ -94,7 +99,7 @@
 						<div>
 							{topfName(t.mittel)}:
 							<span class="text-body-small-emphasized">
-								{bestellStore.preiseErfassen ? euro(t.gesamtbetrag) : t.gesamt_exemplare}
+								{bestellStore.preiseErfassen ? euro(t.betrag_im_jahr) : t.exemplare_im_jahr}
 							</span>
 						</div>
 					{/each}

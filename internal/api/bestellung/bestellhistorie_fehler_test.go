@@ -14,18 +14,20 @@ import (
 )
 
 // Scheitert eine Abfrage der Bestellhistorie, antwortet die Tür mit 500 und nicht mit dem, was
-// bis dahin gelesen ist. Die Übersicht trägt Summen über alle Bestellungen: Eine Null aus einer
+// bis dahin gelesen ist. Die Übersicht trägt Summen: Eine Null aus einer
 // gescheiterten Abfrage sähe aus wie „nichts bestellt" (bestellhistorieUebersicht). Die Liste
 // ohne ihre Positionen sähe aus wie Bestellungen ohne Titel. Die PG-Tests daneben gehen nur über
 // gelungene Abfragen.
 func TestBestellhistorie_GescheiterteAbfrageIst500(t *testing.T) {
 	const (
-		kennzahlen = `SELECT count\(\*\), coalesce\(sum\(b\.gesamtbetrag\), 0\)`
+		kennzahlen = `SELECT count\(\*\), coalesce\(sum\(b\.gesamtbetrag\) FILTER`
 		jeTopf     = `SELECT coalesce\(mittel, ''\), count\(\*\)`
 		verlauf    = `SELECT b\.id, b\.lieferant_name`
 		positionen = `SELECT p\.bestellung_id, p\.titel_name`
 	)
 	kaputt := errors.New("verbindung abgebrochen")
+	// Beginn und Ende des Kalenderjahres; ohne sie passte die Erwartung auf keine Abfrage der Übersicht.
+	jahresgrenzen := []any{pgxmock.AnyArg(), pgxmock.AnyArg()}
 
 	faelle := []struct {
 		name    string
@@ -41,11 +43,11 @@ func TestBestellhistorie_GescheiterteAbfrageIst500(t *testing.T) {
 			tuer: (*Tueren).BestellhistorieUebersicht,
 			ziel: "/api/bestellhistorie/uebersicht",
 			erwarte: func(m pgxmock.PgxPoolIface) {
-				m.ExpectQuery(kennzahlen).WillReturnError(kaputt)
+				m.ExpectQuery(kennzahlen).WithArgs(jahresgrenzen...).WillReturnError(kaputt)
 			},
 			folgt: func(m pgxmock.PgxPoolIface) {
-				m.ExpectQuery(jeTopf).WillReturnRows(pgxmock.NewRows(
-					[]string{"mittel", "gesamt", "gesamtbetrag", "exemplare"}).AddRow("land", 1, "5.00", 1))
+				m.ExpectQuery(jeTopf).WithArgs(jahresgrenzen...).WillReturnRows(pgxmock.NewRows(
+					[]string{"mittel", "gesamt", "im_jahr", "gesamtbetrag", "exemplare"}).AddRow("land", 1, 1, "5.00", 1))
 			},
 		},
 		{
@@ -53,9 +55,9 @@ func TestBestellhistorie_GescheiterteAbfrageIst500(t *testing.T) {
 			tuer: (*Tueren).BestellhistorieUebersicht,
 			ziel: "/api/bestellhistorie/uebersicht",
 			erwarte: func(m pgxmock.PgxPoolIface) {
-				m.ExpectQuery(kennzahlen).WillReturnRows(pgxmock.NewRows(
+				m.ExpectQuery(kennzahlen).WithArgs(jahresgrenzen...).WillReturnRows(pgxmock.NewRows(
 					[]string{"gesamt", "gesamtbetrag", "exemplare", "offen"}).AddRow(10, "150.00", 50, 2))
-				m.ExpectQuery(jeTopf).WillReturnError(kaputt)
+				m.ExpectQuery(jeTopf).WithArgs(jahresgrenzen...).WillReturnError(kaputt)
 			},
 		},
 		{

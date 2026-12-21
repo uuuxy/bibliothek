@@ -137,16 +137,16 @@ func TestBestellhistorieNachTopf(t *testing.T) {
 		var summeBetrag betrag.Cent
 		var summeAnzahl, summeExemplare int
 		for _, m := range u.NachMittel {
-			summeBetrag += m.Gesamtbetrag
+			summeBetrag += m.BetragImJahr
 			summeAnzahl += m.Gesamt
-			summeExemplare += m.GesamtExemplare
+			summeExemplare += m.ExemplareImJahr
 		}
-		if summeAnzahl != u.Gesamt || summeExemplare != u.GesamtExemplare || summeBetrag != u.Gesamtbetrag {
+		if summeAnzahl != u.Gesamt || summeExemplare != u.ExemplareImJahr || summeBetrag != u.BetragImJahr {
 			t.Errorf("die Aufteilung ergibt %d Bestellungen / %d Exemplare / %s, die Gesamtzahlen sagen %d / %d / %s",
-				summeAnzahl, summeExemplare, summeBetrag.Euro(), u.Gesamt, u.GesamtExemplare, u.Gesamtbetrag.Euro())
+				summeAnzahl, summeExemplare, summeBetrag.Euro(), u.Gesamt, u.ExemplareImJahr, u.BetragImJahr.Euro())
 		}
-		if u.NachMittel[0].Gesamtbetrag != 20000 {
-			t.Errorf("Lernmittelfreiheit: %s, erwartet 200,00 €", u.NachMittel[0].Gesamtbetrag.Euro())
+		if u.NachMittel[0].BetragImJahr != 20000 {
+			t.Errorf("Lernmittelfreiheit: %s, erwartet 200,00 €", u.NachMittel[0].BetragImJahr.Euro())
 		}
 	})
 }
@@ -172,7 +172,7 @@ func TestBestellhistorieUebersicht_TopfOhneBestellungStehtMitNull(t *testing.T) 
 	if err := json.Unmarshal(rec.Body.Bytes(), &u); err != nil {
 		t.Fatalf("Antwort lesen: %v", err)
 	}
-	erwartet := []bestellhistorieTopf{{Mittel: mitteltopf.Land, Gesamt: 1}, {Mittel: mitteltopf.Schultraeger}, {Mittel: mitteltopf.Spende}, {Mittel: ""}}
+	erwartet := []bestellhistorieTopf{{Mittel: mitteltopf.Land, Gesamt: 1, AnzahlImJahr: 1}, {Mittel: mitteltopf.Schultraeger}, {Mittel: mitteltopf.Spende}, {Mittel: ""}}
 	if diff := cmp.Diff(erwartet, u.NachMittel); diff != "" {
 		t.Errorf("Töpfe der Kennzahlen (-erwartet +bekommen):\n%s", diff)
 	}

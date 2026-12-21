@@ -42,8 +42,8 @@ test('Preise aus: Warenkorb, Historie und Berichte zeigen Mengen statt Geld', as
 	await page.getByRole('tab', { name: 'Bestellhistorie', exact: true }).click();
 
 	// Kopfzeile: keine Ausgaben, sondern Exemplare.
-	await expect(page.getByText('Gesamtausgaben')).toHaveCount(0);
-	await expect(page.getByText('Bestellte Exemplare')).toBeVisible();
+	await expect(page.getByText(/^Ausgaben \d{4}$/)).toHaveCount(0);
+	await expect(page.getByText(/^Bestellte Exemplare \d{4}$/)).toBeVisible();
 
 	// Geöffnete Bestellung: keine Beträge an der Position.
 	//
@@ -67,7 +67,7 @@ test('Preise aus: Warenkorb, Historie und Berichte zeigen Mengen statt Geld', as
 	await page.reload();
 	await menuepunkt(page, 'Bestellungen').click();
 	await page.getByRole('tab', { name: 'Bestellhistorie', exact: true }).click();
-	await expect(page.getByText('Gesamtausgaben')).toBeVisible();
+	await expect(page.getByText(/^Ausgaben \d{4}$/)).toBeVisible();
 	await page.getByRole('button', { name: new RegExp(`E2E-Preis-Lieferant ${s}`) }).click();
 	await expect(page.getByText('21,25 €')).toBeVisible();
 	await expect(page.getByText('42,50 €').first()).toBeVisible();

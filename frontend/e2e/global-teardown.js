@@ -18,7 +18,7 @@ import { stelleMailserverZurueck } from './mailserver.js';
 // Hier stand „Bestellungen an diese Lieferanten bleiben als Beleg erhalten". Für eine
 // echte Bestellung, deren Lieferant gelöscht wurde, stimmt das — sie ist ein Beleg.
 // Eine E2E-Bestellung belegt nichts. Sie blieb trotzdem liegen, jeder Lauf legte neue
-// nach, und in der Bestellhistorie summierte sich das zu „Gesamtausgaben", die niemand
+// nach, und in der Bestellhistorie summierte sich das zu „Ausgaben", die niemand
 // je ausgegeben hat. Beim Blick auf die Zahl kam die Frage: „wie kommt denn da oben die zahl
 // 310933 zusammen?" — der Löwenanteil war ein Lasttest, der Rest genau dieser Bodensatz.
 //

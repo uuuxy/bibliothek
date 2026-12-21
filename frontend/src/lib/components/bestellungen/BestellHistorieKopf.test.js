@@ -19,8 +19,9 @@ const topfName = (/** @type {string} */ w) =>
 const basis = {
 	offeneBestaetigungen: 0,
 	standBekannt: true,
-	gesamtsumme: 255.5,
-	gesamtExemplare: 57,
+	jahr: 2026,
+	betragImJahr: 255.5,
+	exemplareImJahr: 57,
 	zeigeKennzahlen: true,
 	mittel: '',
 	mittelFilter: [
@@ -72,8 +73,14 @@ describe('BestellHistorieKopf', () => {
 		const screen = render(BestellHistorieKopf, {
 			...basis,
 			aufteilung: [
-				{ mittel: 'land', gesamt: 2, gesamtbetrag: 200, gesamt_exemplare: 50 },
-				{ mittel: '', gesamt: 1, gesamtbetrag: 10, gesamt_exemplare: 2 }
+				{
+					mittel: 'land',
+					gesamt: 2,
+					anzahl_im_jahr: 2,
+					betrag_im_jahr: 200,
+					exemplare_im_jahr: 50
+				},
+				{ mittel: '', gesamt: 1, anzahl_im_jahr: 1, betrag_im_jahr: 10, exemplare_im_jahr: 2 }
 			]
 		});
 
@@ -88,10 +95,27 @@ describe('BestellHistorieKopf', () => {
 	it('schweigt, wenn alles aus einem Topf kommt', () => {
 		const screen = render(BestellHistorieKopf, {
 			...basis,
-			aufteilung: [{ mittel: 'land', gesamt: 3, gesamtbetrag: 255.5, gesamt_exemplare: 57 }]
+			aufteilung: [
+				{
+					mittel: 'land',
+					gesamt: 3,
+					anzahl_im_jahr: 3,
+					betrag_im_jahr: 255.5,
+					exemplare_im_jahr: 57
+				}
+			]
 		});
 
 		expect(screen.queryByText(/Lernmittelfreiheit:/)).toBeNull();
+	});
+
+	// Das Geld der Töpfe gilt je Haushaltsjahr, und das ist das Kalenderjahr: Die Zahl nennt ihr
+	// Jahr, damit niemand sie für die Summe aller Jahre hält.
+	it('nennt das Jahr, für das die Zahl gilt', () => {
+		const screen = render(BestellHistorieKopf, { ...basis, aufteilung: [] });
+
+		expect(screen.getByText('Ausgaben 2026')).toBeTruthy();
+		expect(screen.getByText('255,50 €')).toBeTruthy();
 	});
 
 	// Filter-Chips wie im Bestandsbuch: je Topf ein Chip, die Töpfe aus dem Filter, den die Seite

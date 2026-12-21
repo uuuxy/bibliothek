@@ -28,11 +28,12 @@
 	const geoeffneteId = $derived(appState.bestellhistorie.geoeffnet);
 	rollstandBehalten(() => geoeffneteId, undefined, appState.bestellhistorie);
 
-	/** @type {{gesamt: number, gesamtbetrag: number, gesamt_exemplare: number, offene_bestaetigungen: number, nach_mittel: any[]}} */
+	/** @type {{gesamt: number, jahr: number, betrag_im_jahr: number, exemplare_im_jahr: number, offene_bestaetigungen: number, nach_mittel: any[]}} */
 	let uebersicht = $state({
 		gesamt: 0,
-		gesamtbetrag: 0,
-		gesamt_exemplare: 0,
+		jahr: 0,
+		betrag_im_jahr: 0,
+		exemplare_im_jahr: 0,
 		offene_bestaetigungen: 0,
 		nach_mittel: []
 	});
@@ -53,9 +54,9 @@
 	async function ladeBestellungen() {
 		// Zwei Anfragen mit Absicht: Die Liste ist auf die neuesten Bestellungen gedeckelt
 		// (sonst 2,45 MB und rund vier Sekunden auf einer gewachsenen Datenbank), die
-		// Kennzahlen im Kopf zählen aber weiterhin ALLE. Würden sie aus den geladenen Zeilen
-		// gerechnet, stünde dort nach dem Deckeln eine zu kleine Zahl — die aussieht wie eine
-		// Gesamtsumme.
+		// Kennzahlen im Kopf rechnet der Server: die Ausgaben des Jahres und die Zahl aller
+		// Bestellungen. Aus den geladenen Zeilen gerechnet, stünde dort nach dem Deckeln eine
+		// zu kleine Zahl.
 		const nr = ++ladeNr;
 		const topf = mittel;
 		try {
@@ -93,8 +94,6 @@
 		return abonniereNeuladen('bestellstand', () => (geoeffneteId ? true : ladeBestellungen()));
 	});
 
-	let gesamtsumme = $derived(uebersicht.gesamtbetrag);
-	let gesamtExemplare = $derived(uebersicht.gesamt_exemplare);
 	// Serverseitig gezählt: Eine wartende Bestellung darf nicht deshalb unsichtbar bleiben,
 	// weil sie hinter dem Listen-Limit liegt.
 	let offeneBestaetigungen = $derived(uebersicht.offene_bestaetigungen);
@@ -108,11 +107,11 @@
 					bestellungen.length)
 	);
 	let gekappt = $derived(gesamtImBlick > bestellungen.length);
-	// Die Aufteilung im Kopf: Was steckt in den Gesamtzahlen je Topf? Nur Zeilen mit
-	// Bestellungen — „Schülerbücherei: 0" sagt nichts, was die Zeile darüber nicht schon
-	// sagt.
+	// Die Aufteilung im Kopf: Was steckt in den Zahlen des Jahres je Topf? Nur Töpfe mit
+	// Bestellungen in diesem Jahr — „ohne Zuordnung: 0,00 €" sagt nichts, was die Zeile darüber
+	// nicht schon sagt.
 	let aufteilung = $derived(
-		(uebersicht.nach_mittel ?? []).filter((/** @type {any} */ t) => t.gesamt > 0)
+		(uebersicht.nach_mittel ?? []).filter((/** @type {any} */ t) => t.anzahl_im_jahr > 0)
 	);
 	/** @param {string} wert */
 	const topfName = (wert) =>
@@ -146,8 +145,9 @@
 		<BestellHistorieKopf
 			{offeneBestaetigungen}
 			{standBekannt}
-			{gesamtsumme}
-			{gesamtExemplare}
+			jahr={uebersicht.jahr}
+			betragImJahr={uebersicht.betrag_im_jahr}
+			exemplareImJahr={uebersicht.exemplare_im_jahr}
 			{aufteilung}
 			euro={formatEuro}
 			{topfName}

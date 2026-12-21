@@ -33,8 +33,9 @@ beforeEach(() => beginneBestellungenVorn());
 const holen = vi.mocked(apiGet);
 const SUMMEN = {
 	gesamt: 1,
-	gesamtbetrag: 0,
-	gesamt_exemplare: 2,
+	jahr: 2026,
+	betrag_im_jahr: 0,
+	exemplare_im_jahr: 2,
 	offene_bestaetigungen: 0,
 	nach_mittel: []
 };
@@ -166,6 +167,34 @@ describe('BestellHistorie: die Liste zeigt nicht alles', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Lernmittelfreiheit · Land' }));
 
 		await waitFor(() => expect(screen.queryByText(/Die neuesten/)).toBeNull());
+	});
+
+	// Die übernommenen Alt-Bestellungen liegen alle in früheren Jahren. Zählte die Aufteilung
+	// alle Jahre, stünde unter den Ausgaben des Jahres jedes Jahr „ohne Zuordnung: 0".
+	it('teilt nur auf Töpfe auf, aus denen in diesem Jahr bestellt wurde', async () => {
+		const imJahr = {
+			mittel: 'land',
+			gesamt: 3,
+			anzahl_im_jahr: 1,
+			betrag_im_jahr: 50,
+			exemplare_im_jahr: 5
+		};
+		const nurFrueher = {
+			mittel: '',
+			gesamt: 300,
+			anzahl_im_jahr: 0,
+			betrag_im_jahr: 0,
+			exemplare_im_jahr: 0
+		};
+		holen.mockImplementation(async (url) =>
+			String(url).includes('uebersicht')
+				? { ...SUMMEN, gesamt: 303, nach_mittel: [imJahr, nurFrueher] }
+				: [bestellung('Buchhandlung Nord', 'land')]
+		);
+		const screen = render(BestellHistorie);
+		expect(await screen.findByText('Buchhandlung Nord')).toBeTruthy();
+
+		expect(screen.queryByText(/ohne Zuordnung:/)).toBeNull();
 	});
 });
 

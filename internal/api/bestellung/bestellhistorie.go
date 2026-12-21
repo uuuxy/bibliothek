@@ -16,7 +16,7 @@ import (
 // wird jedes Schuljahr mehr. Dieselbe Bugklasse hatte das Protokoll (247k Zeilen, 72 MB).
 //
 // Die Summen im Kopf der Oberfläche dürfen davon nicht abhängen — sie kommen aus
-// /api/bestellhistorie/uebersicht und zählen weiterhin alles.
+// /api/bestellhistorie/uebersicht.
 const (
 	bestellhistorieVorgabeGrenze = 200
 	bestellhistorieHoechstGrenze = 500

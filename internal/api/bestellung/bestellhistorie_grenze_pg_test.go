@@ -16,8 +16,8 @@ import (
 
 // Die Bestellhistorie ist gedeckelt — und ihre Kennzahlen sind es nicht.
 //
-// Beides gehört zusammen geprüft: Ein Limit allein macht aus „Gesamtausgaben" still eine
-// Teilsumme, die aussieht wie eine Gesamtsumme. Genau das wäre schlimmer als der lange
+// Beides gehört zusammen geprüft: Ein Limit allein macht aus den Ausgaben des Jahres still eine
+// Teilsumme, die aussieht wie die ganze Summe. Genau das wäre schlimmer als der lange
 // Ladevorgang, den das Limit behebt (2,45 MB / 3,9 s auf einer gewachsenen Datenbank).
 //
 // Die Tests messen Differenzen statt absoluter Zahlen: Sie teilen sich die Test-DB mit
@@ -93,8 +93,8 @@ func TestBestellhistorie_UebersichtZaehltAlleTrotzLimit(t *testing.T) {
 	if delta := nachher.OffeneBestaetigungen - vorher.OffeneBestaetigungen; delta != 3 {
 		t.Errorf("OffeneBestaetigungen stiegen um %d, erwartet 3", delta)
 	}
-	if delta := nachher.GesamtExemplare - vorher.GesamtExemplare; delta != 18 {
-		t.Errorf("GesamtExemplare stiegen um %d, erwartet 18 (6 × 3)", delta)
+	if delta := nachher.ExemplareImJahr - vorher.ExemplareImJahr; delta != 18 {
+		t.Errorf("ExemplareImJahr stiegen um %d, erwartet 18 (6 × 3)", delta)
 	}
 }
 
