@@ -115,7 +115,7 @@ var listenGrenze = map[string]string{
 	"GET /api/audit/tresen-auskunft $.ereignisse":                         "LIMIT 100 (thekenMaxEreignisse, internal/api/system/theken_auskunft.go; repository.FindeThekenEreignisse)",
 	"GET /api/audit/tresen-auskunft $.exemplare":                          "LIMIT 20: die Exemplare, die der eine Barcode heute oder früher bezeichnete (repository.FindeThekenExemplare)",
 	"GET /api/benutzer $":                                                 "keine Obergrenze in der Abfrage; alle Zugangskonten, gelöschte verlassen die Tabelle (KontoAbfragen.LadeAlle)",
-	"GET /api/bescheide $":                                                "LIMIT 500, die mit abgelaufener Frist zuerst, danach die neuesten (BescheidAbfragen.LadeListe)",
+	"GET /api/bescheide $":                                                "LIMIT 500 unter den nicht erledigten, die mit abgelaufener Frist zuerst, danach die neuesten (BescheidAbfragen.LadeListe)",
 	"GET /api/bescheide/ausstehend $":                                     "LIMIT 500, je Kind eine Zeile, die ältesten Forderungen zuerst (BescheidAbfragen.LadeForderungenOhneBescheid)",
 	"GET /api/bestand/abgangsbuch $.abschnitte":                           "höchstens drei, je Topf einer (abschnitteAus, internal/api/katalog/bestandsbuch.go); die Zeilen darin begrenzt der Zeitraum ?von/?bis, Vorgabe das laufende Halbjahr, höchstens ein Jahr (bestandsbuchZeitraum)",
 	"GET /api/bestand/zugangsbuch $.abschnitte":                           "höchstens drei, je Topf einer (abschnitteAus, internal/api/katalog/bestandsbuch.go); die Zeilen darin begrenzt der Zeitraum ?von/?bis, Vorgabe das vorige Halbjahr, höchstens ein Jahr (bestandsbuchZeitraum)",

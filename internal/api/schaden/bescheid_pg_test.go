@@ -425,6 +425,16 @@ func TestBescheid_BezahltIstErledigtUndNichtUebergebbar(t *testing.T) {
 			t.Errorf("bezahlter Bescheid steht in der Liste der offenen")
 		}
 	}
+	// Der Reiter lädt ohne Filter; ein erledigter Brief belegte dort einen der 500 Plätze.
+	reiter, err := repo.LadeListe(ctx, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range reiter {
+		if o.ID == b.ID {
+			t.Errorf("bezahlter Bescheid steht in der Liste des Reiters und verdrängt dort offene")
+		}
+	}
 }
 
 // Der Nachdruck ist derselbe Brief: gleiche Nummer, gleicher Betrag, gleiche Anschrift —

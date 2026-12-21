@@ -107,10 +107,12 @@ func leseBescheid(rows pgx.Rows) (Bescheid, error) {
 	return b, err
 }
 
-// LadeListe liefert die Bescheide, die mit abgelaufener Frist zuerst, danach die neuesten;
-// nurOffen beschränkt auf die, die weder übergeben noch erledigt sind.
+// LadeListe liefert die Bescheide, die nicht erledigt sind, die mit abgelaufener Frist zuerst,
+// danach die neuesten; nurOffen beschränkt auf die, die weder übergeben noch erledigt sind.
 func (a *BescheidAbfragen) LadeListe(ctx context.Context, nurOffen bool) ([]Bescheid, error) {
-	bedingung := ""
+	// Erledigte zeigt der Reiter nicht, sie stehen in der Akte. Mitgeliefert füllten sie mit den
+	// Jahren die 500 Plätze, und ältere offene Briefe fielen ungesagt heraus.
+	bedingung := "WHERE " + bescheidStatus + " <> 'erledigt'"
 	if nurOffen {
 		bedingung = "WHERE b.status = 'offen' AND " + bescheidHatOffenePosition
 	}

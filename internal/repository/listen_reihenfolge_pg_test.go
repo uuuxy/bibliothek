@@ -257,6 +257,11 @@ func legeGleichstaendeAn(t *testing.T, pool *pgxpool.Pool) gleichstand {
 		        CASE WHEN substr(e.barcode_id, 6)::int <= 4 THEN b.id END
 		 FROM buecher_exemplare e, schadensersatz_bescheide b
 		 WHERE e.barcode_id LIKE 'GL-1-%' AND b.referenznummer = 'GL-1'`,
+		// Je eine offene Forderung auf den anderen Bescheiden: Erledigte stehen nicht in der Liste.
+		`INSERT INTO schadensfaelle (exemplar_id, schueler_id, beschreibung, betrag, art, erstellt_am, bescheid_id)
+		 SELECT e.id, b.schueler_id, 'Wasserschaden', 5, 'beschaedigt', date_trunc('day', now()), b.id
+		 FROM schadensersatz_bescheide b JOIN buecher_exemplare e ON e.barcode_id = 'GL-3-' || b.laufende_nr
+		 WHERE b.referenznummer IN ('GL-2', 'GL-3', 'GL-4', 'GL-5')`,
 		// Eine Forderung je weiterem Schüler, noch auf keinem Bescheid.
 		`INSERT INTO schadensfaelle (exemplar_id, schueler_id, beschreibung, betrag, art, erstellt_am)
 		 SELECT e.id, s.id, 'Verloren', 5, 'nicht_zurueckgegeben', date_trunc('day', now())
