@@ -67,6 +67,9 @@ type FachTitel struct {
 	Erscheinungsjahr int    `json:"erscheinungsjahr,omitempty"`
 	Exemplare        int    `json:"exemplare"`
 	Anzahl           int    `json:"count"`
+	// FrueherGeliehen: Ausleihen des Titels wurden mit ihren Exemplaren gelöscht
+	// (letzte_ausleihe_geloeschter). Anzahl zählt sie nicht mehr, „nie geliehen“ stimmte aber nicht.
+	FrueherGeliehen bool `json:"frueher_geliehen,omitempty"`
 	// Signaturen sind die eigenen Signaturen von Exemplaren im Bestand, wie in der Bücherliste; die
 	// übrigen stehen unter der des Titels (Systematik).
 	Signaturen []SignaturBestand `json:"signaturen,omitempty"`
@@ -93,7 +96,8 @@ func LadeTitelImFach(ctx context.Context, db Datenbank, fach, ausleihenFilter, t
 			GROUP BY 1
 		)
 		SELECT t.id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''), coalesce(t.cover_url, ''),
-		       coalesce(t.signatur, ''), coalesce(t.erscheinungsjahr, 0), COALESCE(b.n, 0), COALESCE(al.n, 0)
+		       coalesce(t.signatur, ''), coalesce(t.erscheinungsjahr, 0), COALESCE(b.n, 0), COALESCE(al.n, 0),
+		       t.letzte_ausleihe_geloeschter IS NOT NULL
 		FROM bestand b
 		FULL JOIN ausl al ON al.titel_id = b.titel_id
 		JOIN buecher_titel t ON t.id = COALESCE(b.titel_id, al.titel_id)
@@ -108,7 +112,7 @@ func LadeTitelImFach(ctx context.Context, db Datenbank, fach, ausleihenFilter, t
 	for zeilen.Next() {
 		var f FachTitel
 		if err := zeilen.Scan(&f.ID, &f.Titel, &f.Autor, &f.ISBN, &f.CoverURL, &f.Systematik,
-			&f.Erscheinungsjahr, &f.Exemplare, &f.Anzahl); err != nil {
+			&f.Erscheinungsjahr, &f.Exemplare, &f.Anzahl, &f.FrueherGeliehen); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		titel = append(titel, f)

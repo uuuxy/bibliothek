@@ -1,6 +1,7 @@
 <!-- @component StatistikTitelZeilen — die Zeilen der Detailseite der Statistik: Cover, Titel zur Akte,
      Autor, Fach, Signatur und Jahr, bei den Titeln eines Fachs die Exemplare; rechts die Ausleihen.
-     „Nie“ steht nur, wenn die Seite alle Zeiträume zählt; sonst hieße 0: nicht in diesem Zeitraum. -->
+     „Nie“ steht nur, wenn die Seite alle Zeiträume zählt und keine gelöschte Ausleihe den Titel als
+     früher geliehen ausweist; sonst hieße 0: nicht in diesem Zeitraum. -->
 <script>
 	import BuchCover from '../ui/BuchCover.svelte';
 	import TitelZurAkte from './TitelZurAkte.svelte';
@@ -36,7 +37,7 @@
 				</p>
 			</div>
 			<div class="shrink-0 text-right">
-				{#if row.count === 0 && alleZeitraeume}
+				{#if row.count === 0 && alleZeitraeume && !row.frueher_geliehen}
 					<span class="text-body-medium-emphasized text-warning">Nie</span>
 				{:else}
 					<span class="text-body-medium-emphasized text-on-surface tabular-nums">{row.count}×</span>

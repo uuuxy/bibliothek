@@ -166,3 +166,41 @@ func TestLadeTitelImFach_NenntDieSignaturenDerExemplare(t *testing.T) {
 		t.Errorf("Signaturen der Exemplare (-erwartet +ist):\n%s", diff)
 	}
 }
+
+// Wurden die Ausleihen eines Titels mit seinen Exemplaren gelöscht, bleibt ihr letzter Tag am
+// Titel (Migration 203). Die Seite des Fachs darf ihn dann nicht „Nie“ nennen, so wenig wie die
+// Ladenhüter und die Titel-Verwaltung (sqlLetzteAusleihe).
+func TestLadeTitelImFach_KenntGeloeschteAusleihen(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	tx := beginne(t, pool)
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Errorf("zurückrollen: %v", err)
+		}
+	}()
+	const fach = "Fach-Probe der gelöschten Ausleihen"
+	if _, err := tx.Exec(ctx, `
+		WITH k AS (INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ('FTGEL', $1) RETURNING bezeichnung),
+		     ti AS (INSERT INTO buecher_titel (titel, subject, letzte_ausleihe_geloeschter)
+		            SELECT x.titel, k.bezeichnung, x.geloescht
+		            FROM k, (VALUES ('Probe früher geliehen', DATE '2026-09-10'), ('Probe nie geliehen', NULL::date))
+		                AS x(titel, geloescht)
+		            RETURNING id, titel)
+		INSERT INTO buecher_exemplare (titel_id, barcode_id, zugang_am)
+		SELECT ti.id, 'FTGEL-' || left(md5(ti.titel), 6), CURRENT_DATE FROM ti`, fach); err != nil {
+		t.Fatalf("Fach mit zwei Titeln ohne Ausleihen anlegen: %v", err)
+	}
+	titel, err := LadeTitelImFach(ctx, tx, fach, AusleihZeitraumBedingung(""), "")
+	if err != nil {
+		t.Fatalf("LadeTitelImFach: %v", err)
+	}
+	ist := map[string]bool{}
+	for _, f := range titel {
+		ist[f.Titel] = f.FrueherGeliehen
+	}
+	will := map[string]bool{"Probe früher geliehen": true, "Probe nie geliehen": false}
+	if diff := cmp.Diff(will, ist); diff != "" {
+		t.Errorf("früher geliehen je Titel (-erwartet +ist):\n%s", diff)
+	}
+}
