@@ -2314,6 +2314,10 @@ Transaktion ändern: `ErhoeheMahnstufe` beim Druck der Mahnbriefe, `KoppleLMFPla
 Jeder schreibt in einer Transaktion: Postgres nimmt sie ganz zurück, die Anfrage endet mit 500 und
 Fehlermail, ein zweiter Versuch bucht. Umgebaut wird erst, wenn eine solche Fehlermail aus dem
 Betrieb kommt; dann sperrt der Pfad seine Zeilen in fester Folge (`ORDER BY id … FOR UPDATE`).
+Für das Löschen einer früheren Inventur (`LoescheAbgeschlossenenLauf`) ist kein Abbruch
+nachgestellt: Neben einem zweiten Löschen desselben Laufs, „Gefunden“ und endgültigem Löschen
+seiner Verluste in beiden Reihenfolgen, Scan und Abschluss eines offenen Laufs bleibt es
+fehlerfrei (30 Durchläufe mit `-race`). Ein 500 dort unter Dauerlast fällt unter dieselbe Regel.
 
 #### R3 — Die gefilterte Sicht `schueler` erzeugt stille 404
 
