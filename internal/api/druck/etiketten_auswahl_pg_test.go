@@ -124,6 +124,14 @@ func TestEtikettenAuswahl_FachUndNummernbereich(t *testing.T) {
 	abgelehnt(url.Values{}, "die erste und die letzte Nummer")
 	abgelehnt(url.Values{"von": {"Biene"}, "bis": {"B-00100"}}, "„Biene“ ist keine Exemplarnummer")
 
+	// Ein älteres Etikett trägt das Prüfzeichen von Code 39 in den Daten (code39): Gescannt wird
+	// „B-001005“ für B-00100 und „B-00150A“ für B-00150. Es zählt die Nummer des Exemplars wie an
+	// der Theke, nicht die längere Zahl, nach der „B-001005“ aussieht.
+	erwarte(url.Values{"von": {"B-001005"}, "bis": {"B-00150A"}}, "B-00100", "B-00150")
+	// Eine ISBN, deren letzte Ziffer zufällig das Prüfzeichen der ersten zwölf ist, trägt kein
+	// Exemplar; sie ist keine zwölfstellige Nummer.
+	abgelehnt(url.Values{"von": {"9783999999937"}, "bis": {"76887"}}, "„9783999999937“ ist keine Exemplarnummer")
+
 	// Mehr, als ein Druckauftrag fasst, lehnt die Tür ab, statt still zu kürzen.
 	if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
 		SELECT (SELECT id FROM buecher_titel WHERE titel = 'Tintenherz'), 'M-' || n, true
