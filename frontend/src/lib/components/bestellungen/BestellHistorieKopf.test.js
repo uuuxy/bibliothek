@@ -25,7 +25,7 @@ const basis = {
 	zeigeKennzahlen: true,
 	mittel: '',
 	mittelFilter: [
-		{ value: '', label: 'Alle Mittel' },
+		{ value: '', label: 'Alle Töpfe' },
 		{ value: 'land', label: 'Lernmittelfreiheit · Land' },
 		{ value: 'schultraeger', label: 'Schülerbücherei · Schulträger' }
 	],
@@ -119,10 +119,10 @@ describe('BestellHistorieKopf', () => {
 	});
 
 	// Filter-Chips wie im Bestandsbuch: je Topf ein Chip, die Töpfe aus dem Filter, den die Seite
-	// übergibt. Alle aus heißt kein Filter, deshalb gibt es keinen Chip „Alle Mittel".
+	// übergibt. Alle aus heißt kein Filter, deshalb gibt es keinen Chip „Alle Töpfe".
 	it('bietet je Topf einen Chip an', () => {
 		const screen = render(BestellHistorieKopf, { ...basis, aufteilung: [] });
-		const chips = within(screen.getByRole('group', { name: 'Nach Mittelherkunft filtern' }));
+		const chips = within(screen.getByRole('group', { name: 'Nach Topf filtern' }));
 
 		expect(chips.getAllByRole('button').map((b) => b.textContent?.trim())).toEqual([
 			'Lernmittelfreiheit · Land',

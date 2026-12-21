@@ -145,7 +145,7 @@ func leseSchuljahreswechselAnfrage(w http.ResponseWriter, r *http.Request) (schu
 		return anfrage, false
 	}
 	if !anfrage.Probelauf && !anfrage.Bestaetigt {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte den Schuljahreswechsel bestätigen", nil)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte das Hochzählen der Klassen bestätigen", nil)
 		return anfrage, false
 	}
 	return anfrage, true
@@ -171,7 +171,7 @@ func pruefeDoppellaufSchutz(ctx context.Context, tx pgx.Tx, w http.ResponseWrite
 	if lauf != nil {
 		lief, naechster := lauf.Lief.In(schulzeit.Zone()), lauf.NaechsterAb.In(schulzeit.Zone())
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf(
-			"Der Schuljahreswechsel lief am %s um %s Uhr. Ein zweiter Lauf würde alle Schüler ein weiteres Mal versetzen; der nächste geht ab dem %s um %s Uhr.",
+			"Die Klassen wurden am %s um %s Uhr hochgezählt. Ein zweiter Lauf würde alle Schüler ein weiteres Mal versetzen; der nächste geht ab dem %s um %s Uhr.",
 			lief.Format(tuer.DatumsformatDE), lief.Format("15:04"),
 			naechster.Format(tuer.DatumsformatDE), naechster.Format("15:04")), nil)
 		return false

@@ -1,7 +1,7 @@
 <!-- @component BestellHistorieKopf — Überschrift, Kennzahlen und der Topf-Filter der
      Bestellhistorie.
 
-     Eigene Datei: Mit der Aufteilung nach Mittelherkunft und dem Filter läge
+     Eigene Datei: Mit der Aufteilung nach Topf und dem Filter läge
      BestellHistorie.svelte über der 200-Zeilen-Regel aus docs/ARCHITEKTUR.md (5.3). -->
 <script>
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
@@ -112,9 +112,4 @@
 <!-- Der Filter steht über der Liste und lädt neu: Gefiltert wird am Server, weil
 	     die Liste gedeckelt ist. M3, Chips: „Filter chips use tags or descriptive words to filter
      content". -->
-<FilterChips
-	etikett="Nach Mittelherkunft filtern"
-	optionen={chips}
-	wert={mittel || null}
-	onwahl={waehle}
-/>
+<FilterChips etikett="Nach Topf filtern" optionen={chips} wert={mittel || null} onwahl={waehle} />

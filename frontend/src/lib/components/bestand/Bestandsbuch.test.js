@@ -64,7 +64,7 @@ async function zugangsbuch(zahl) {
 		wortSingular: 'Zugang',
 		spalten
 	});
-	await screen.findByRole('group', { name: 'Nach Mittelherkunft filtern' });
+	await screen.findByRole('group', { name: 'Nach Topf filtern' });
 	return screen;
 }
 

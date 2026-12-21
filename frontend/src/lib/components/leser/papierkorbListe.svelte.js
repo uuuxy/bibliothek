@@ -154,7 +154,8 @@ export function erzeugePapierkorb(onRestoreSuccess = () => {}) {
 			try {
 				const res = await apiFetch(`/api/schueler/deleted/${id}`, { method: 'DELETE' });
 				if (!res.ok) return await leseApiFehler(res, 'Endgültiges Löschen fehlgeschlagen');
-				snackbars.addToast('Schüler endgültig gelöscht', 'success');
+				// „Leser“ wie im Glossar: Im Papierkorb liegen Schüler und Kollegium.
+				snackbars.addToast('Leser endgültig gelöscht', 'success');
 				await this.laden();
 				return '';
 			} catch (err) {

@@ -94,8 +94,8 @@
 				symbol="fact_check"
 				titel="Keine Inventur aktiv"
 				hinweis={darfVerwalten
-					? 'Starte eine neue Inventur. Du kannst entweder die gesamte Bibliothek prüfen oder gezielt nach einer bestimmten Signatur oder Kategorie scannen.'
-					: 'Eine Inventur starten darf, wer das Recht „Bestand verwalten“ hat'}
+					? 'Starte eine Inventur für die ganze Bibliothek oder nur für eine Signatur, ein Fach oder eine Klasse'
+					: 'Eine Inventur starten darf, wer das Recht „Inventuren verwalten“ hat'}
 				aktion={darfVerwalten ? startknopf : undefined}
 			/>
 		{/if}

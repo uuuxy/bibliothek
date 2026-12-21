@@ -105,7 +105,7 @@ func TestSchuljahreswechsel_ProbelaufRolltZurueckOhneProtokoll(t *testing.T) {
 func TestSchuljahreswechsel_ZweiterLaufImAbstandIst409(t *testing.T) {
 	sommer := time.Date(2026, time.July, 20, 8, 15, 0, 0, time.UTC)    // 10:15 Sommerzeit
 	winter := time.Date(2027, time.January, 20, 9, 15, 0, 0, time.UTC) // 10:15 Winterzeit
-	const meldung = "Der Schuljahreswechsel lief am 20.07.2026 um 10:15 Uhr. Ein zweiter Lauf würde alle " +
+	const meldung = "Die Klassen wurden am 20.07.2026 um 10:15 Uhr hochgezählt. Ein zweiter Lauf würde alle " +
 		"Schüler ein weiteres Mal versetzen; der nächste geht ab dem 20.01.2027 um 10:15 Uhr."
 	for _, rumpf := range []string{`{"confirm": true}`, `{"dry_run": true}`} {
 		t.Run(rumpf, func(t *testing.T) {

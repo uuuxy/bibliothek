@@ -107,7 +107,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'manage_vormerkungen',
 				label: 'Vormerkungen verwalten',
-				desc: 'Warteliste eines Titels einsehen, Schüler vormerken und Vormerkungen löschen. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar, ohne die Leserdatei zu öffnen.'
+				desc: 'Warteliste eines Titels einsehen und Vormerkungen löschen, zusammen mit „Leserdatei anzeigen“ auch Schüler vormerken. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar.'
 			},
 			{
 				key: 'view_orders',

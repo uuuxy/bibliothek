@@ -13,7 +13,7 @@ export const rechteMedienkatalog = {
 		{
 			key: 'edit_books',
 			label: 'Titel bearbeiten',
-			desc: 'Titel anlegen und ändern, mit Cover, Schlagworten und Auflagen; die Zahl unter „Aktueller Bestand“ legt Exemplare an oder nimmt sie aus dem Bestand, das Feld „Standort“ gilt für alle Exemplare des Titels; am Buch eine neue Signatur anlegen'
+			desc: 'Titel anlegen und ändern, mit Cover, Schlagworten und Auflagen; die Zahl unter „Aktueller Bestand“ legt Exemplare an oder nimmt sie aus dem Bestand, das Feld „Standort“ gilt für alle Exemplare des Titels; am Buch eine neue Signatur oder ein neues Fach anlegen'
 		},
 		{
 			key: 'delete_books',
@@ -84,13 +84,13 @@ export const rechteSystematikUndInventur = {
 		},
 		{
 			key: 'manage_inventory',
-			label: 'Bestand verwalten',
-			desc: 'Inventuren starten, abbrechen und abschließen; Fehlbestand als gefunden buchen, zusammen mit „Inventur durchführen“'
+			label: 'Inventuren verwalten',
+			desc: 'Inventuren starten, abbrechen, abschließen und abgeschlossene löschen; Fehlbestand als gefunden buchen, zusammen mit „Inventur durchführen“'
 		},
 		{
 			key: 'delete_losses',
 			label: 'Verluste endgültig löschen',
-			desc: 'Exemplare, die nach einer Inventur weiter fehlen, unwiderruflich aus dem Katalog löschen, zusammen mit „Inventur durchführen“ und „Bestand verwalten“'
+			desc: 'Exemplare, die nach einer Inventur weiter fehlen, unwiderruflich aus dem Katalog löschen, zusammen mit „Inventur durchführen“ und „Inventuren verwalten“'
 		},
 		{
 			key: 'view_stock_books',

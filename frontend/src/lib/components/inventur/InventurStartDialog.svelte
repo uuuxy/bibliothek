@@ -32,7 +32,7 @@
 		{
 			wert: 'signature',
 			name: 'Nur bestimmte Signatur',
-			text: 'Grenze die Inventur auf eine Kategorie ein'
+			text: 'Grenze die Inventur auf eine Signatur ein'
 		},
 		{
 			wert: 'filter',

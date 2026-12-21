@@ -44,7 +44,7 @@
 	// im Browser zeigte nur, was davon übrig bleibt.
 	const mittel = $derived(appState.bestellhistorie.topf);
 	const mittelFilter = [
-		{ value: '', label: 'Alle Mittel' },
+		{ value: '', label: 'Alle Töpfe' },
 		...MITTEL_REIHENFOLGE.map((m) => ({
 			value: m,
 			label: mittelBeschriftung(m)

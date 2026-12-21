@@ -342,7 +342,7 @@ func (t *Tueren) LeserEndgueltigLoeschen(leserAbfragen *repository.LeserAbfragen
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":  "success",
-			"message": "Schüler endgültig gelöscht",
+			"message": "Leser endgültig gelöscht",
 		})
 	}
 }

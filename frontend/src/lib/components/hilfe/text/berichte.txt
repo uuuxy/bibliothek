@@ -5,8 +5,8 @@
 @ karte zugangsbuch
 - Von, Bis: Der Zeitraum, höchstens ein Jahr. Vorbelegt ist das vorige Schulhalbjahr.
 - Anzeigen: Zeigt die Liste.
-- Ausdrucken: Öffnet das Blatt. Ist eine Mittelherkunft gewählt, steht nur sie darauf.
-- Nach Mittelherkunft filtern: Land, Schulträger oder Spende.
+- Ausdrucken: Öffnet das Blatt. Ist ein Topf gewählt, steht nur er darauf.
+- Nach Topf filtern: Land, Schulträger oder Spende.
 - Mehr laden: Zeigt die nächsten Zeilen.
 - Alle … anzeigen: Klappt lange Barcode-Listen auf, „Weniger“ klappt sie zu. Auf dem Ausdruck stehen immer alle.
 - Nach Zugang sortieren: Ein Klick auf den Kopf der Spalte stellt das Neueste nach oben, ein zweiter wieder das Älteste. Der Ausdruck bleibt in der Reihenfolge des Buchs.
@@ -19,7 +19,7 @@
 1. Wähl „Monatsbericht“, „Jahresbericht“ oder „Lieferantenabrechnung“ (ohne Preise: „Lieferantenübersicht“).
 2. Wähl Monat, Jahr oder Lieferant mit Von und Bis.
 3. Klick auf „Als PDF“.
-= Mittelherkunft: Alle Mittel mit Aufteilung oder nur ein Topf.
+= Topf: Alle Töpfe mit Aufteilung oder nur einer.
 ## Zahlen ansehen | Berichte › Statistiken | view_stats
 > Zahlen zur Bibliothek, ohne Schülernamen.
 ~ Auswertung, Kennzahlen, Ausleihzahlen

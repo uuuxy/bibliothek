@@ -50,7 +50,7 @@
 	// ohne eindeutige Zuordnung; sie stehen dann als eigener Block darin.
 	let mittel = $state('');
 	const mittelOptionen = [
-		{ value: '', label: 'Alle Mittel mit Aufteilung' },
+		{ value: '', label: 'Alle Töpfe mit Aufteilung' },
 		...MITTEL_REIHENFOLGE.map((m) => ({
 			value: m,
 			label: mittelBeschriftung(m)
@@ -115,7 +115,7 @@
 		<p class="text-sm font-medium text-on-surface">Parameter</p>
 
 		<div class="space-y-1.5">
-			<label class="block text-sm font-medium text-on-surface" for="mittel">Mittelherkunft</label>
+			<label class="block text-sm font-medium text-on-surface" for="mittel">Topf</label>
 			<Select id="mittel" bind:value={mittel} options={mittelOptionen} />
 		</div>
 

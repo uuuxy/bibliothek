@@ -158,7 +158,7 @@
 		</div>
 		{#if !laeuft && !fehler && abschnitte.length > 0}
 			<FilterChips
-				etikett="Nach Mittelherkunft filtern"
+				etikett="Nach Topf filtern"
 				optionen={felder}
 				wert={wahl}
 				onwahl={(topf) => (nurTopf = topf)}

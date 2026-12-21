@@ -69,7 +69,7 @@ const keineVerbindung = () => {
 	throw new Error('Keine Verbindung zum Server');
 };
 const lief =
-	'Der Schuljahreswechsel lief am 27.10.2026 um 22:15 Uhr. Ein zweiter Lauf würde alle Schüler ' +
+	'Die Klassen wurden am 27.10.2026 um 22:15 Uhr hochgezählt. Ein zweiter Lauf würde alle Schüler ' +
 	'ein weiteres Mal versetzen; der nächste geht ab dem 27.04.2027 um 22:15 Uhr.';
 
 // Nach einer verlorenen Antwort stand die Vorschau mit „es wurde noch nichts geändert" da, obwohl

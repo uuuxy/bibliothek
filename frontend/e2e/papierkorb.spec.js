@@ -141,7 +141,7 @@ test('Papierkorb: Endgültig löschen mit Rückfrage — und Blockade zeigt den 
 	seedSQL(`UPDATE schadensfaelle SET ist_bezahlt = true WHERE schueler_id = '${studentId}';`);
 	await nichtGeloescht.getByRole('button', { name: 'Erneut versuchen' }).click();
 
-	await expect(page.getByText('Schüler endgültig gelöscht')).toBeVisible();
+	await expect(page.getByText('Leser endgültig gelöscht')).toBeVisible();
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(zeile).not.toBeVisible();
 

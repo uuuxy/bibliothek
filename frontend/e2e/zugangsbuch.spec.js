@@ -75,7 +75,7 @@ test('Zugangsbuch: Zugänge des Halbjahres nach Topf, Lieferant dabei — und al
 		//    Topf allein, und der Hinweis zu „ohne Zuordnung" geht mit seiner Liste. Der Ausdruck
 		//    folgt der Wahl.
 		const feldLand = page
-			.getByRole('group', { name: 'Nach Mittelherkunft filtern' })
+			.getByRole('group', { name: 'Nach Topf filtern' })
 			.getByRole('button', { name: /^Lernmittelfreiheit · Land · \d/ });
 		await feldLand.click();
 		await expect(feldLand).toHaveAttribute('aria-pressed', 'true');
@@ -139,7 +139,7 @@ test('Zugangsbuch: Ein Topf mit mehr als 50 Zeilen zeigt 50 und „Mehr laden"',
 		await bisFeld.fill(tag);
 		await page.getByRole('button', { name: 'Anzeigen' }).click();
 
-		const felder = page.getByRole('group', { name: 'Nach Mittelherkunft filtern' });
+		const felder = page.getByRole('group', { name: 'Nach Topf filtern' });
 		await expect(felder.getByRole('button', { name: 'ohne Zuordnung · 57' })).toBeVisible();
 		await expect(
 			page.getByRole('heading', { name: 'ohne Zuordnung · 57 Exemplare' })
