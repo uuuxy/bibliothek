@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 17.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 21.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -2283,7 +2283,7 @@ Deploy ist ein geordneter Abriss von höchstens 10 s.
 
 ## 11. Risiken und technische Schulden
 
-Stand: 17.12.2026
+Stand: 21.12.2026
 
 Kein Arbeitsplan: Was zu tun ist, steht nur in [OFFEN.md](OFFEN.md). Hier stehen Risiken aus der
 Bauweise und in 11.5 bekannte Grenzen. Bewertet nach Auswirkung und Sichtbarkeit; ein Risiko,
@@ -2307,6 +2307,13 @@ Scannen bucht. Die Deutung eines abgeprallten Schreibens (`deuteAusleiheKonflikt
 Ausleihe ohne Sperre, weil die Transaktion dort das Exemplar schon hält. Einen allgemeinen Detektor
 gibt es nicht; den Weg des Scans hält `TestBucheAmLeser_ZwanzigThekenEinExemplar`: Zwanzig
 gestaffelte Scans eines freien Exemplars brechen bei umgekehrter Folge mit 40P01 ab.
+
+Unter Dauerlast mit acht Plätzen ohne Pause brechen auch Pfade ab, die viele Ausleihen in einer
+Transaktion ändern: `ErhoeheMahnstufe` beim Druck der Mahnbriefe, `KoppleLMFPlanFristen`,
+`FuehreLeserZusammen`, `SchadensAbfragen.Melde` und `bucheVerluste` beim Anlegen eines Bescheids.
+Jeder schreibt in einer Transaktion: Postgres nimmt sie ganz zurück, die Anfrage endet mit 500 und
+Fehlermail, ein zweiter Versuch bucht. Umgebaut wird erst, wenn eine solche Fehlermail aus dem
+Betrieb kommt; dann sperrt der Pfad seine Zeilen in fester Folge (`ORDER BY id … FOR UPDATE`).
 
 #### R3 — Die gefilterte Sicht `schueler` erzeugt stille 404
 
