@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"bibliothek/internal/pdftest"
+	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
@@ -142,6 +143,8 @@ func TestBestellanschreiben_TitelAutorUndISBNBleibenInIhrerSpalte(t *testing.T) 
 		t.Fatalf("Anschreiben drucken: %v", err)
 	}
 	texte := pdftest.TexteInReihenfolge(t, roh)
+	// Platz für den Text ist die Spalte ohne den Zellrand, den der Brief von gofpdf übernimmt.
+	rand := 2 * pdfzeichen.NewDokument().GetCellMargin()
 	gekuerzt := map[string]bool{}
 	for stelle, text := range texte {
 		for _, pos := range positionen {
@@ -150,9 +153,9 @@ func TestBestellanschreiben_TitelAutorUndISBNBleibenInIhrerSpalte(t *testing.T) 
 			}
 			// Vor der Menge stehen Titel, Autor und ISBN der Zeile.
 			titel, autor, isbn := texte[stelle-3], texte[stelle-2], texte[stelle-1]
-			pdftest.InSpalte(t, titel, pos.Titel, 9, 73)
-			pdftest.InSpalte(t, autor, pos.Autor, 9, 38)
-			pdftest.InSpalte(t, isbn, pos.ISBN, 9, 33)
+			pdftest.InSpalte(t, titel, pos.Titel, 9, anschreibenSpalteTitel-rand)
+			pdftest.InSpalte(t, autor, pos.Autor, 9, anschreibenSpalteAutor-rand)
+			pdftest.InSpalte(t, isbn, pos.ISBN, 9, anschreibenSpalteISBN-rand)
 			gekuerzt[fmt.Sprint(pos.Menge)] = titel != pos.Titel || autor != pos.Autor || isbn != pos.ISBN
 		}
 	}
