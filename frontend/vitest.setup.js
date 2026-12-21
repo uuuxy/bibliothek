@@ -43,6 +43,11 @@ if (!globalThis.ResizeObserver) {
 	};
 }
 
+// jsdom führt keine aktiven Zeiger: Ein pointerdown aus dem Test macht seinen Zeiger nicht aktiv,
+// und `setPointerCapture` wirft dann NotFoundError. Im Browser ist der Zeiger beim pointerdown
+// aktiv; die Attrappe hält ihn ohne diese Prüfung fest (PassbildZuschnitt).
+Element.prototype.setPointerCapture = vi.fn();
+
 // Ein Zeitgeber, der beim Ende einer Testdatei noch aussteht, feuert nach dem Abbau von jsdom und
 // greift ins Leere: „document is not defined“ färbt den ganzen Lauf rot und nennt die Testdatei, in
 // der es zufällig geschah. Eine Regel je Testdatei hielte nur, solange jede davon weiß; ein Store
