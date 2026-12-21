@@ -56,6 +56,8 @@ Nur, was kein Test leisten kann.
   versuchen“ an, und der neue Versuch wird wieder abgelehnt. (5.282)
 - [ ] Schulbuchliste: Die Zellen haben rund 1 mm Innenabstand statt 2 mm wie die anderen Blätter;
   zum Angleichen braucht die Spalte ISBN mehr Breite. (5.283)
+- [ ] Frühere Inventur löschen: Unter Dauerlast kam einmal ein Serverfehler; die Ursache nachstellen.
+  (5.284)
 
 ### Vielleicht einbauen
 
@@ -150,6 +152,17 @@ Mit 2 mm passte eine ISBN (13 Ziffern, rund 21,7 mm in 8,5 pt) nicht mehr in ihr
 
 Vorschlag: den Rand setzen und die Spalten neu verteilen wie bei den Bestandsbüchern in
 ba9b2b9a9. Sichtbar: vorher Bild.
+
+### 5.284 Serverfehler beim Löschen einer früheren Inventur
+
+`DELETE /api/inventur/abgeschlossen/{id}` (`LoescheAbgeschlossenenLauf`) antwortete in der
+Nachtprüfung mit acht Plätzen ohne Pause einmal mit 500. Das Protokoll des Laufs war schon
+gelöscht, die Ursache ist nicht belegt. Der Pfad sperrt den Lauf (`FOR UPDATE`), prüft, ob ein
+offener Lauf seine Scans noch mitzählt, und löscht mit Kaskade auf `inventur_erfassungen` und
+`inventur_verluste`, alles in einer Transaktion.
+
+Vorschlag: Löschen neben Scans, Abschluss und einem zweiten Löschen desselben Laufs nachstellen
+(`-race -count=30`). Ist es 40P01, gehört es zu R2 ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.1).
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
