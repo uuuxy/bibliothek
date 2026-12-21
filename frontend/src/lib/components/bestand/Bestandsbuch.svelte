@@ -18,7 +18,9 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import BestandsbuchAbschnitt from './BestandsbuchAbschnitt.svelte';
+	import BestandsbuchHinweise from './BestandsbuchHinweise.svelte';
 	import { formatZahl } from '../../utils/format.js';
+	import { wartenHilft } from '../../utils/wartenHilft.js';
 	import Icon from '../ui/Icon.svelte';
 
 	/**
@@ -37,6 +39,17 @@
 	let buch = $state(/** @type {any} */ (null));
 	let laeuft = $state(true);
 	let fehler = $state('');
+	// Einen abgelehnten Zeitraum lehnt der Server auch beim zweiten Versuch ab: Seine Meldung steht
+	// dann unter „Bis“, solange die Felder ihn zeigen (M3 Text fields: Fehlertext ersetzt den
+	// Hilfetext), und „Erneut versuchen“ gibt es nur, wo Warten hilft.
+	let abgelehnt = $state(
+		/** @type {{ von: string, bis: string, meldung: string } | null} */ (null)
+	);
+	const zeitraumFehler = $derived(
+		abgelehnt && abgelehnt.von === von && abgelehnt.bis === bis ? abgelehnt.meldung : ''
+	);
+	let erneutHilft = $state(true);
+	const kennung = $props.id();
 
 	/** @typedef {{ topf: string, titel: string, exemplare: number, zeilen: any[] }} Topf */
 	const abschnitte = $derived(/** @type {Topf[]} */ (buch?.abschnitte ?? []));
@@ -80,6 +93,7 @@
 	async function laden() {
 		laeuft = true;
 		fehler = '';
+		abgelehnt = null;
 		const gesendet = { von, bis };
 		angefasst.von = angefasst.bis = false;
 		try {
@@ -88,8 +102,14 @@
 					? `/api/bestand/${pfad}?von=${encodeURIComponent(von)}&bis=${encodeURIComponent(bis)}`
 					: `/api/bestand/${pfad}`;
 			const res = await apiFetch(adresse);
+			if (res.status === 400) {
+				abgelehnt = { ...gesendet, meldung: await leseApiFehler(res, 'Zeitraum ungültig') };
+				document.getElementById(`${kennung}-bis`)?.focus();
+				return;
+			}
 			if (!res.ok) {
 				fehler = await leseApiFehler(res, `Das ${buchname} konnte nicht geladen werden`);
+				erneutHilft = wartenHilft(res.status);
 				return;
 			}
 			buch = await res.json();
@@ -97,6 +117,7 @@
 			if (!angefasst.bis && bis === gesendet.bis) bis = String(buch.bis).slice(0, 10);
 		} catch (e) {
 			fehler = `Das ${buchname} konnte nicht geladen werden`;
+			erneutHilft = true;
 			console.error(`${buchname}:`, e);
 		} finally {
 			laeuft = false;
@@ -121,8 +142,11 @@
 			/>
 			<Datumsfeld
 				bind:value={bis}
+				id="{kennung}-bis"
 				etikett="Bis"
 				class="w-44"
+				ungueltig={zeitraumFehler !== ''}
+				hint={zeitraumFehler}
 				oninput={() => (angefasst.bis = true)}
 			/>
 			<Button variant="secondary" onclick={laden} disabled={laeuft} class="mt-6.5">Anzeigen</Button>
@@ -145,7 +169,11 @@
 	{#if laeuft}
 		<Ladekreis etikett="{buchname} lädt" />
 	{:else if fehler}
-		<LadeFehler titel="{buchname} nicht geladen" text={fehler} onerneut={laden} />
+		<LadeFehler
+			titel="{buchname} nicht geladen"
+			text={fehler}
+			onerneut={erneutHilft ? laden : undefined}
+		/>
 	{:else if buch}
 		{#each gebaut as abschnitt (abschnitt.topf)}
 			<section hidden={!gezeigt.includes(abschnitt)}>
@@ -156,44 +184,6 @@
 			{@render nichts()}
 		{/if}
 
-		<!-- Was nicht auf der Liste steht, gehört darunter, sonst behauptet der Nachweis eine
-		     Vollständigkeit, die er nicht hat. Das Feld des jeweils anderen Buchs fehlt in der
-		     Antwort, und `undefined > 0` ist falsch: Der Hinweis bleibt dann weg. -->
-		{#if buch.ohne_zeitpunkt > 0}
-			<p class="text-sm text-on-surface-variant border-t border-outline-variant pt-3">
-				{#if buch.ohne_zeitpunkt !== 1}
-					{formatZahl(buch.ohne_zeitpunkt)} weitere Exemplare sind ausgesondert, ohne dass ein Abgangsdatum
-					bekannt ist. Sie wurden vor der Einführung des Abgangsbuchs ausgebucht und lassen sich keinem
-					Zeitraum zuordnen.
-				{:else}
-					1 weiteres Exemplar ist ausgesondert, ohne dass ein Abgangsdatum bekannt ist. Es wurde vor
-					der Einführung des Abgangsbuchs ausgebucht und lässt sich keinem Zeitraum zuordnen.
-				{/if}
-			</p>
-		{/if}
-		{#if buch.aus_katalog_geloescht > 0}
-			<p class="text-sm text-on-surface-variant border-t border-outline-variant pt-3">
-				{#if buch.aus_katalog_geloescht !== 1}
-					{formatZahl(buch.aus_katalog_geloescht)} Exemplare wurden in diesem Zeitraum aus dem Katalog
-					gelöscht, statt ausgesondert zu werden, mit ihrem Titel oder als endgültig entfernter Verlust.
-					Titel, Signatur und Abgangsgrund sind mit ihnen gelöscht worden; sie stehen deshalb in keiner
-					Liste oben. Ihre Nummern sind in den System-Logs nachschlagbar.
-				{:else}
-					1 Exemplar wurde in diesem Zeitraum aus dem Katalog gelöscht, statt ausgesondert zu
-					werden, mit seinem Titel oder als endgültig entfernter Verlust. Titel, Signatur und
-					Abgangsgrund sind mit ihm gelöscht worden; es steht deshalb in keiner Liste oben. Seine
-					Nummer ist in den System-Logs nachschlagbar.
-				{/if}
-				{darfLogs ? '' : ' Das Nachschlagen dort braucht das Recht „System-Logs einsehen“.'}
-			</p>
-		{/if}
-		<!-- Der Satz erklärt die Liste „ohne Zuordnung"; ist sie nicht zu sehen, erklärt er nichts. -->
-		{#if gezeigt.some((a) => a.topf === '' && a.zeilen.length > 0)}
-			<p class="text-sm text-on-surface-variant border-t border-outline-variant pt-3">
-				Zu den Exemplaren unter „ohne Zuordnung“ ist keine Bestellung hinterlegt: Altbestand,
-				Handanlage oder Bestandskorrektur. Aus welchen Mitteln sie bezahlt wurden, ist deshalb nicht
-				belegt, und ihr Zugangsdatum ist der Tag, an dem sie im Programm angelegt wurden.
-			</p>
-		{/if}
+		<BestandsbuchHinweise {buch} {gezeigt} {darfLogs} />
 	{/if}
 </div>

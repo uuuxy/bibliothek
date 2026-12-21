@@ -52,7 +52,7 @@ Nur, was kein Test leisten kann.
 - [x] Signaturen: Die Bücher einer Signatur sortieren per Klick auf Signatur, Titel und Autor. (5.279)
 - [x] Betriebsbereitschaft: Der Hinweis bei überfälligen Löschroutinen nennt die Container-Logs;
   entscheiden, ob er auf „Einstellungen → Fehler im Log“ zeigt. (5.280)
-- [ ] Zugangs- und Abgangsbuch: Lehnt der Server den Zeitraum ab, bietet die Seite „Erneut
+- [x] Zugangs- und Abgangsbuch: Lehnt der Server den Zeitraum ab, bietet die Seite „Erneut
   versuchen“ an, und der neue Versuch wird wieder abgelehnt. (5.282)
 - [x] Schulbuchliste: Die Zellen haben rund 1 mm Innenabstand statt 2 mm wie die anderen Blätter;
   zum Angleichen braucht die Spalte ISBN mehr Breite. (5.283)
@@ -128,20 +128,6 @@ das Update den Stand am Server auch nach dem Umschreiben.
   den Text an den Support schreibe ich.
 
 Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
-
-### 5.282 „Erneut versuchen“ nach einer Ablehnung des Zeitraums
-
-`Bestandsbuch.svelte` zeigt bei jeder gescheiterten Antwort `LadeFehler` mit `onerneut={laden}`.
-Lehnt der Server den Zeitraum ab (`bestandsbuchZeitraum`: mehr als ein Jahr oder das Ende vor dem
-Anfang, 400), bekommt ein neuer Versuch dieselbe Ablehnung. Material Design, Patterns, Errors:
-„don't offer an option like "Try again" in cases where you can detect that the operation will
-fail.“ Die Etiketten-Vorschau hält sich daran (ef8417fc4, `wartenHilft`); die übrigen Seiten mit
-`LadeFehler` bekommen beim Laden keine Ablehnung einer Eingabe.
-
-Vorschlag: „Erneut versuchen“ nur ohne Antwort und bei 5xx, 429, 423. Ob die Ablehnung stattdessen
-am Datumsfeld steht, vor dem Bau auf der M3-Seite der Textfelder nachlesen. Die Datei steht an der
-Grenze von 200 Zeilen; die Hinweise unter der Liste kämen dafür in ein eigenes Bauteil. Sichtbar:
-vorher Bild.
 
 ### 5.284 Serverfehler beim Löschen einer früheren Inventur
 
