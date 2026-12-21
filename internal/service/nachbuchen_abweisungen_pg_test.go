@@ -36,12 +36,14 @@ func TestBucheNach_RueckgabeEinesBuchsImRegal(t *testing.T) {
 	if got := w.meldungsGrund(t, repository.NachbuchNichtGebucht); got != "Buch war nicht ausgeliehen" {
 		t.Errorf("Meldung nennt %q", got)
 	}
+	// Gebucht wird nichts, gestempelt schon: Das Buch lag zum Scan an der Theke
+	// (TestBucheNach_ZweiPlaetzeRueckgabeKommtZuerst).
 	var gestempelt bool
 	if err := w.pool.QueryRow(ctx, `SELECT letzte_bewegung_am IS NOT NULL FROM buecher_exemplare WHERE id = $1`, w.exemplarID).Scan(&gestempelt); err != nil {
 		t.Fatalf("Exemplar lesen: %v", err)
 	}
-	if gestempelt {
-		t.Errorf("das Exemplar trägt einen Bewegungsstempel, obwohl nichts gebucht wurde")
+	if !gestempelt {
+		t.Errorf("die Rückgabe eines Buchs im Regal hat das Exemplar nicht gestempelt")
 	}
 }
 

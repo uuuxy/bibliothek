@@ -176,7 +176,7 @@ func schreibeAusleihe(ctx context.Context, tx pgx.Tx, exemplarID string, zeitpun
 		}
 		return nil, err
 	}
-	if err := stempleBewegungZum(ctx, tx, exemplarID, zeitpunkt); err != nil {
+	if err := StempleBewegungZum(ctx, tx, exemplarID, zeitpunkt); err != nil {
 		return nil, err
 	}
 	return l, nil

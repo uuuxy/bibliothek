@@ -121,16 +121,16 @@ func TestBewegungsstempel_LaeuftNieRueckwaerts(t *testing.T) {
 	if err := tx.Commit(ctx); err != nil {
 		t.Fatalf("commit: %v", err)
 	}
-	if err := stempleBewegungZum(ctx, pool, f.exemplarID, nil); err != nil {
+	if err := StempleBewegungZum(ctx, pool, f.exemplarID, nil); err != nil {
 		t.Fatalf("stempeln: %v", err)
 	}
 	zuletzt := stempel()
 
-	if err := stempleBewegungZum(ctx, pool, f.exemplarID, &vorZehn); err != nil {
+	if err := StempleBewegungZum(ctx, pool, f.exemplarID, &vorZehn); err != nil {
 		t.Fatalf("früher stempeln: %v", err)
 	}
 	if s := stempel(); !s.Equal(zuletzt) {
-		t.Errorf("stempleBewegungZum mit früherem Zeitpunkt: %v → %v", zuletzt, s)
+		t.Errorf("StempleBewegungZum mit früherem Zeitpunkt: %v → %v", zuletzt, s)
 	}
 
 	tx = beginne(t, pool)
@@ -184,7 +184,7 @@ func TestBewegungsstempel_LangeTransaktionSetztIhnNichtZurueck(t *testing.T) {
 		t.Fatalf("now: %v", err)
 	}
 	warte(t, pool)
-	if err := stempleBewegungZum(ctx, pool, f.exemplarID, nil); err != nil {
+	if err := StempleBewegungZum(ctx, pool, f.exemplarID, nil); err != nil {
 		t.Fatalf("stempeln: %v", err)
 	}
 	zuletzt := stempel()
@@ -224,7 +224,7 @@ func TestBewegungsstempel_BestandskorrekturSetztIhnNichtZurueck(t *testing.T) {
 		t.Fatalf("now: %v", err)
 	}
 	warte(t, pool)
-	if err := stempleBewegungZum(ctx, pool, f.exemplarID, nil); err != nil {
+	if err := StempleBewegungZum(ctx, pool, f.exemplarID, nil); err != nil {
 		t.Fatalf("stempeln: %v", err)
 	}
 	zuletzt := stempel()

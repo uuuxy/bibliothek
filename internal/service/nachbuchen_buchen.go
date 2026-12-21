@@ -60,7 +60,14 @@ func (d *AusleihDienst) bucheRueckgabeNach(ctx context.Context, tx pgx.Tx, l *na
 // nennt, was mit der Forderung geschah; sonst nicht_gebucht.
 func (d *AusleihDienst) verarbeiteRueckgabeOhneAusleihe(ctx context.Context, tx pgx.Tx, l *nachbuchLage) (*NachbuchErgebnis, error) {
 	if !l.reaktiviert {
-		verwerfeStill(ctx, tx)
+		// Das Buch lag zum Scan an der Theke. Der Stempel lässt eine ältere Ausleihe, die ein anderer
+		// Rechner danach nachschickt, am Wächter scheitern; sonst stünde das Buch wieder beim Leser.
+		if err := repository.StempleBewegungZum(ctx, tx, l.exemplar.ID, &l.gescannt); err != nil {
+			return nil, err
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return nil, err
+		}
 		return d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, "Buch war nicht ausgeliehen")
 	}
 	hinweis := l.befund.AufsichtHinweis()

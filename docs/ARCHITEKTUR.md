@@ -1056,6 +1056,11 @@ sequenceDiagram
   Schweigen ist kein Erfolg. Muss ein Eintrag wiederholt werden, antwortet der Server für die
   späteren desselben Buchs in derselben Portion ebenso (`bucheInReihenfolge`), wie die Theke einen
   neuen Scan dieses Buchs einreiht.
+- Zwei Rechner können dasselbe Buch nachschicken: an einem ausgeliehen, am anderen zurückgegeben.
+  Deshalb stempelt auch eine Rückgabe, für die nichts zu buchen war (`nicht_gebucht`),
+  `letzte_bewegung_am`, und eine ältere Ausleihe, die danach ankommt, ist `veraltet`. Entstand eine
+  Ausleihe, während ein Eintrag auf die Sperre des Exemplars wartete, beginnt er einmal von vorn
+  (`errAusleiheDazwischen`).
 
 ---
 

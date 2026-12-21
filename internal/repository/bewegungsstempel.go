@@ -18,15 +18,16 @@ func sqlStempelVor(platzhalter string) string {
 // begann, den Stempel zurücksetzt (TestBewegungsstempel_LangeTransaktionSetztIhnNichtZurueck).
 const sqlStempelJetzt = `GREATEST(letzte_bewegung_am, CURRENT_TIMESTAMP)`
 
-// stempleBewegungZum setzt buecher_exemplare.letzte_bewegung_am auf den Zeitpunkt; nil heißt
+// StempleBewegungZum setzt buecher_exemplare.letzte_bewegung_am auf den Zeitpunkt; nil heißt
 // jetzt (Scan an der Theke), das Nachbuchen gibt den Zeitpunkt des Scans mit. Der Wächter des
 // Nachbuchens weist Scans ab, die älter sind als die letzte Bewegung. Gerufen wird es nach der
 // Zeile in ausleihen: Die Reihenfolge der Sperren ist Leser, Ausleihe, Exemplar
-// (docs/invarianten.md, Abschnitt 1), und das Nachbuchen hält dieselbe.
+// (docs/invarianten.md, Abschnitt 1), und das Nachbuchen hält dieselbe. Das Nachbuchen stempelt
+// auch eine Rückgabe, für die es nichts zu buchen gab (verarbeiteRueckgabeOhneAusleihe).
 //
 // Der Stempel läuft nie rückwärts (sqlStempelVor): Ein früherer Zeitpunkt ließe jeden Scan
 // zwischen ihm und der letzten Bewegung wieder durch den Wächter.
-func stempleBewegungZum(ctx context.Context, q Datenbank, exemplarID string, zeitpunkt *time.Time) error {
+func StempleBewegungZum(ctx context.Context, q Datenbank, exemplarID string, zeitpunkt *time.Time) error {
 	tag, err := q.Exec(ctx, `UPDATE buecher_exemplare SET letzte_bewegung_am = `+sqlStempelVor(`$2`)+` WHERE id = $1`, exemplarID, zeitpunkt)
 	if err != nil {
 		return fmt.Errorf("bewegung stempeln: %w", err)

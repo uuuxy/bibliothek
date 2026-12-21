@@ -109,8 +109,17 @@ type nachbuchLage struct {
 // BucheNach bucht einen Eintrag. Fachliche Ausgänge kommen als Ergebnis zurück; ein
 // Fehler ist ein Serverfehler (Datenbank), und der Eintrag bleibt auf dem Rechner liegen.
 func (d *NachbuchDienst) BucheNach(ctx context.Context, eintrag NachbuchEintrag) (*NachbuchErgebnis, error) {
-	return d.ausleihe.bucheNach(ctx, eintrag)
+	erg, err := d.ausleihe.bucheNach(ctx, eintrag)
+	if errors.Is(err, errAusleiheDazwischen) {
+		// Beim zweiten Mal sperrt SperreOffene die neue Ausleihe vor dem Exemplar.
+		erg, err = d.ausleihe.bucheNach(ctx, eintrag)
+	}
+	return erg, err
 }
+
+// errAusleiheDazwischen: Ein anderer Platz hat das Exemplar verliehen, während der Eintrag auf die
+// Sperre des Exemplars wartete (bucheNach). Zwei Rechner schicken nach einem Ausfall zugleich nach.
+var errAusleiheDazwischen = errors.New("nachbuchen: während des Wartens auf das Exemplar entstand eine Ausleihe")
 
 // bucheNach bucht einen Eintrag in einer Transaktion (NachbuchDienst.BucheNach).
 func (d *AusleihDienst) bucheNach(ctx context.Context, eintrag NachbuchEintrag) (*NachbuchErgebnis, error) {
@@ -141,6 +150,9 @@ func (d *AusleihDienst) bucheNach(ctx context.Context, eintrag NachbuchEintrag) 
 	if err != nil {
 		return nil, err
 	}
+	if err := d.pruefeAusleiheDazwischen(ctx, l); err != nil {
+		return nil, err
+	}
 
 	if err := verlegeScanAufFremdrueckgabe(ctx, tx, l); err != nil {
 		return nil, err
@@ -169,6 +181,23 @@ func (d *AusleihDienst) bucheNach(ctx context.Context, eintrag NachbuchEintrag) 
 		erg.ForderungGeaendert = l.befund.HatForderungGeaendert()
 	}
 	return erg, err
+}
+
+// pruefeAusleiheDazwischen fragt nach der Sperre des Exemplars, ob inzwischen eine Ausleihe
+// entstanden ist. Eine Ausleihe entsteht nur unter dieser Sperre; entstand eine, während der
+// Eintrag auf sie wartete, sah SperreOffene sie noch nicht, und BucheNach beginnt ihn von vorn.
+func (d *AusleihDienst) pruefeAusleiheDazwischen(ctx context.Context, l *nachbuchLage) error {
+	if l.offeneAusleihe != nil {
+		return nil
+	}
+	dazwischen, err := d.ausleihAbfragen.FindeOffene(ctx, l.exemplar.ID)
+	if err != nil {
+		return err
+	}
+	if dazwischen != nil {
+		return errAusleiheDazwischen
+	}
+	return nil
 }
 
 // sperreNachbuchLeser sperrt die Zeile der Person des Eintrags. Liegt sie inzwischen im Papierkorb,
