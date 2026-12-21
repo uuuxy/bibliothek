@@ -997,7 +997,7 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Geräte-Ausleihe                        | die aktive Geräte-Ausleihe, beim Verleihen danach die Gerätezeile (gesperrt oder ausgesondert?) und zuletzt die Leser-Zeile; darunter neu geprüft werden Sperre und Hinweise (offene Forderung, überfällig). Die Leser-Zeile kommt anders als beim Buch zuletzt, in der Folge der Verlust- oder Schadensmeldung (`meldeSchaden`: Ausleihe, Gerät, über den Fremdschlüssel der Forderung der Leser); zuerst gesperrt, verklemmte sie sich mit einer Meldung zum selben Gerät | `SperreOffeneGeraeteAusleihe`, `SperreGeraetezeile`, `SperreAktivenLeser` (`internal/service/geraet.go`) |
 | Nachbuchen                             | erst `leser`, dann die offene Ausleihe des Exemplars, dann `buecher_exemplare` | `internal/service/nachbuchen.go`                                    |
 | Leserzeile und Konto ändern oder löschen | erst die Leser-Zeile, dann das Konto; andersherum verklemmten sich Akte und Benutzerverwaltung an derselben Person | `AendereLeser`, `SetzeEhemalig`, `KontoAbfragen.Aendere`, `LoescheKonto` (`sperreLeserzeileDesKontos`) |
-| Verlust oder Schaden melden            | die Ausleihe-Zeile; sonst legten zwei Klicks zwei Schadensfälle an       | `internal/repository/schaden_melden.go`                             |
+| Verlust oder Schaden melden            | die Ausleihe-Zeile, sonst legten zwei Klicks zwei Schadensfälle an; danach die Leser-Zeile (`FOR KEY SHARE`, Papierkorb), gegen die Folge (R2) | `internal/repository/schaden_melden.go` (`ladeSchadensAusleihe`)   |
 | Rückgabe (Trigger)                     | die Leser-Zeile nach der Ausleihe, gegen die Folge (R2)                  | `trg_leser_stempel_rueckgabe` (`schema.sql`)                        |
 | Verlängerung und Frist von Hand        | erst die Leser-Zeile (die Sperre am Leser darunter neu gelesen), dann die Ausleihe-Zeile | `pruefeAusleihSperre`, `verlaengereAusleihe` (`internal/api/theke/ausleihe.go`), `setzeAusleihFrist` (`internal/api/theke/ausleih_frist_setzen.go`) |
 | Endgültig löschen                      | die Leser-Zeile schon bei der Prüfung                                    | `LoescheLeserEndgueltig`, `loescheWennLoeschreif` (beide Nachtläufe) |
@@ -2312,8 +2312,11 @@ Unter Dauerlast mit acht Plätzen ohne Pause brechen auch Pfade ab, die viele Au
 Transaktion ändern: `ErhoeheMahnstufe` beim Druck der Mahnbriefe, `KoppleLMFPlanFristen`,
 `FuehreLeserZusammen`, `SchadensAbfragen.Melde` und `bucheVerluste` beim Anlegen eines Bescheids.
 Jeder schreibt in einer Transaktion: Postgres nimmt sie ganz zurück, die Anfrage endet mit 500 und
-Fehlermail, ein zweiter Versuch bucht. Umgebaut wird erst, wenn eine solche Fehlermail aus dem
-Betrieb kommt; dann sperrt der Pfad seine Zeilen in fester Folge (`ORDER BY id … FOR UPDATE`).
+Fehlermail, ein zweiter Versuch bucht. Gegen die Folge sperrt auch die Schadensmeldung
+(`ladeSchadensAusleihe`): erst die Ausleihe, dann den Leser, um den Papierkorb zu prüfen. Löscht
+ein anderer Platz denselben Leser im selben Augenblick, endet eine der beiden ebenso. Umgebaut wird
+erst, wenn eine solche Fehlermail aus dem Betrieb kommt; dann sperrt der Pfad seine Zeilen in
+fester Folge (`ORDER BY id … FOR UPDATE`).
 Für das Löschen einer früheren Inventur (`LoescheAbgeschlossenenLauf`) ist kein Abbruch
 nachgestellt: Neben einem zweiten Löschen desselben Laufs, „Gefunden“ und endgültigem Löschen
 seiner Verluste in beiden Reihenfolgen, Scan und Abschluss eines offenen Laufs bleibt es
