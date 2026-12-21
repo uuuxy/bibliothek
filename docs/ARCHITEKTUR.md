@@ -2327,6 +2327,12 @@ Für das Löschen einer früheren Inventur (`LoescheAbgeschlossenenLauf`) ist ke
 nachgestellt: Neben einem zweiten Löschen desselben Laufs, „Gefunden“ und endgültigem Löschen
 seiner Verluste in beiden Reihenfolgen, Scan und Abschluss eines offenen Laufs bleibt es
 fehlerfrei (30 Durchläufe mit `-race`). Ein 500 dort unter Dauerlast fällt unter dieselbe Regel.
+Ebenso die Schlagworte: `SetzeSchlagworte` legt neue Wörter sortiert an, zwei Plätze mit denselben
+neuen Wörtern verklemmen sich nicht (`TestSetzeSchlagworte_ZweiPlaetzeVerklemmenSichNicht`). Die
+Verknüpfung mit dem Titel sperrt jedes Wort über den Trigger `titel_schlagwort_kein_verweis`
+(`FOR SHARE`) in keiner festen Folge; `LoescheSchlagworte` sperrt nach Kennung,
+`FuehreSchlagworteZusammen` Wort für Wort (`FOR UPDATE`). Speichert ein Platz die Wörter eines
+Titels, während ein anderer dieselben Wörter löscht oder zusammenführt, kann einer mit 40P01 enden.
 
 #### R3 — Die gefilterte Sicht `schueler` erzeugt stille 404
 
