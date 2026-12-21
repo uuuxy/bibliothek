@@ -16,7 +16,7 @@
 	 * @property {number} [maxPosition]   Felder auf dem gewählten Bogen
 	 * @property {number} [startPosition] erstes zu bedruckendes Feld (bindable)
 	 * @property {boolean} [gesperrt]     nichts zu drucken
-	 * @property {() => void | Promise<void>} onDrucken
+	 * @property {() => void | Promise<unknown>} onDrucken
 	 */
 	/** @type {Props} */
 	let {

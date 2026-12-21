@@ -168,7 +168,10 @@
 								etikettModus={druck.etikettModus}
 								maxPosition={druck.maxPosition}
 								bind:startPosition={druck.startPosition}
-								onDrucken={() => druck.drucke(gewaehlt.markierte)}
+								onDrucken={async () => {
+									// Wie nach jedem Druck einer Auswahl (druckAuswahl.svelte.js): danach nichts markiert.
+									if (await druck.drucke(gewaehlt.markierte)) gewaehlt.leeren();
+								}}
 							/>
 						</AuswahlLeiste>
 					{/if}
