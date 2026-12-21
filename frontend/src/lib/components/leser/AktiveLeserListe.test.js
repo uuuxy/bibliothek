@@ -64,3 +64,32 @@ describe('Zeile der Leserdatei', () => {
 		expect(onSelectStudent).not.toHaveBeenCalled();
 	});
 });
+
+// M3, Desktop: „Select a range: Shift + click“. Der Anfang des Bereichs ist der zuletzt
+// angeklickte Leser, auch nachdem die Liste umsortiert wurde, nicht sein alter Platz.
+describe('Umschalt-Klick nach dem Umsortieren', () => {
+	it('reicht vom zuletzt angeklickten Leser bis zum neuen Klick', async () => {
+		const leser = ['Anna Alt', 'Ben Berg', 'Cem Cetin', 'Dana Dorn'].map((name) => {
+			const [vorname, nachname] = name.split(' ');
+			return { id: vorname, vorname, nachname, art: 'schueler', klasse: '7a' };
+		});
+		const onToggle = vi.fn();
+		const { getByRole, rerender } = render(AktiveLeserListe, {
+			leserListe: leser,
+			laedt: false,
+			onSelectStudent: vi.fn(),
+			auswahl: new Set(),
+			onToggle,
+			onToggleAlle: vi.fn()
+		});
+		const kaestchen = (/** @type {string} */ name) =>
+			getByRole('checkbox', { name: new RegExp(`${name} für den Ausweisdruck`) });
+
+		await fireEvent.click(kaestchen('Anna Alt'));
+		await rerender({ leserListe: [...leser].reverse() });
+		onToggle.mockClear();
+		await fireEvent.click(kaestchen('Cem Cetin'), { shiftKey: true });
+
+		expect(onToggle.mock.calls.map(([id]) => id).sort()).toEqual(['Ben', 'Cem']);
+	});
+});
