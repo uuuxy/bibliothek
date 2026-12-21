@@ -163,7 +163,7 @@ func (t *Tueren) legeLieferantAn(ctx context.Context, req lieferantAnlegenAnfrag
 func pruefeLieferantenAdresse(email string) error {
 	if adresse, err := mail.ParseAddress(email); err != nil || adresse.Address != email {
 		return apierrors.BadRequest(fmt.Sprintf("„%s“ ist keine E-Mail-Adresse. An sie gehen die Bestellungen.", email), nil).
-			SetzeLogtext("Adresse des Lieferanten ist keine E-Mail-Adresse")
+			SetzeOhnePerson("Adresse des Lieferanten ist keine E-Mail-Adresse")
 	}
 	return nil
 }

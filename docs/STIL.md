@@ -354,8 +354,9 @@ dieser Grenze trägt das Feld in Go den deutschen Namen und sein Tag den Namen d
   nicht mit ihrem Namen: Die Zeilen ERROR und WARN gehen mit allen Feldern in die Alarm-Mail.
   `namen_im_log_test.go` hält es. Nennt die Meldung einer Fehlerantwort eine Person oder eine
   Adresse, bekommt das Log einen Text ohne sie: als Ursache in `AntworteFehlerMitMeldung`, über
-  `SetzeLogtext` an einem `*apierrors.Fehler`. Ohne Ursache stünde die Meldung selbst im Log. Der
-  Fehler von `mail.ParseAddress` ist keine solche Ursache: Bei zwei Adressen nennt er die zweite.
+  `SetzeOhnePerson` an einem `*apierrors.Fehler` (im Paket service `meldungsfehler.ohnePerson`).
+  Ohne Ursache stünde die Meldung selbst im Log. Der Fehler von `mail.ParseAddress` ist keine
+  solche Ursache: Bei zwei Adressen nennt er die zweite.
 - Wer einen Fehler in den Text eines anderen setzt, wickelt ihn ein, auch zweimal:
   `fmt.Errorf("%w: sperrliste: %w", ErrPruefungGestoert, err)`. Mit `%v` reißt die Kette, und
   die Antwort erkennt einen Abbruch des Browsers nicht mehr: Statt 499 stünde er als ERROR im Log

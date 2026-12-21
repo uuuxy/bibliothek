@@ -189,9 +189,9 @@ func TestAntworteFehlerMitMeldung_UrsacheBleibtImLog(t *testing.T) {
 	}
 }
 
-// Nennt die Meldung eine Person, geht sie hinaus; ins Log kommt der Text aus SetzeLogtext. Eine
-// Person steht dort mit ihrer Kennung, nicht mit ihrem Namen (docs/STIL.md, Abschnitt 11).
-func TestSetzeLogtext_NameBleibtAusDemLog(t *testing.T) {
+// Nennt die Meldung eine Person, geht sie hinaus; ins Log kommt die Meldung aus SetzeOhnePerson.
+// Eine Person steht dort mit ihrer Kennung, nicht mit ihrem Namen (docs/STIL.md, Abschnitt 11).
+func TestSetzeOhnePerson_NameBleibtAusDemLog(t *testing.T) {
 	var protokoll bytes.Buffer
 	vorher := slog.Default()
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&protokoll, nil)))
@@ -199,7 +199,7 @@ func TestSetzeLogtext_NameBleibtAusDemLog(t *testing.T) {
 
 	rec := httptest.NewRecorder()
 	meldung := "Ohne Ausweisnummer gibt es kein Etikett: Eva Muster."
-	AntworteFehler(rec, http.StatusBadRequest, BadRequest(meldung, nil).SetzeLogtext("1 Leser ohne Ausweisnummer"))
+	AntworteFehler(rec, http.StatusBadRequest, BadRequest(meldung, nil).SetzeOhnePerson("1 Leser ohne Ausweisnummer"))
 
 	if got := leseFehlermeldung(t, rec.Body.String()); got != meldung {
 		t.Errorf("Meldung %q, erwartet %q", got, meldung)
@@ -208,7 +208,7 @@ func TestSetzeLogtext_NameBleibtAusDemLog(t *testing.T) {
 		t.Errorf("Name im Log: %s", protokoll.String())
 	}
 	if !strings.Contains(protokoll.String(), "1 Leser ohne Ausweisnummer") {
-		t.Errorf("Logtext fehlt im Log: %s", protokoll.String())
+		t.Errorf("Meldung ohne Person fehlt im Log: %s", protokoll.String())
 	}
 }
 
