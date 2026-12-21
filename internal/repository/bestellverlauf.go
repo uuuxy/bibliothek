@@ -84,9 +84,7 @@ func LadeBestellVerlauf(ctx context.Context, db Datenbank, limit int, mittel str
 		SELECT b.id, b.lieferant_name, b.lieferant_email, b.kundennummer, b.bestelldatum,
 		       b.gesamtbetrag, b.anzahl_exemplare,
 		       ` + sqlBestellungMitBestaetigung + `,
-		       b.bestaetigt_am, b.etiketten_groesse, b.bestaetigt_durch,
-		       (b.bestaetigungs_token_hash IS NOT NULL
-		        AND (b.token_gueltig_bis IS NULL OR b.token_gueltig_bis > now())),
+		       b.bestaetigt_am, b.etiketten_groesse, b.bestaetigt_durch, ` + sqlLinkGilt + `,
 		       b.token_gueltig_bis, coalesce(b.mittel, ''), ` + sqlBestellmailOffen + `
 		FROM bestellungen_verlauf b
 		WHERE true`

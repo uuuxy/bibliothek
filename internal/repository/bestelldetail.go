@@ -155,9 +155,7 @@ func (a *BestelldetailAbfragen) ladeKopf(ctx context.Context, bestellungID strin
 		SELECT b.id, lieferant_name, lieferant_email, b.kundennummer, bestelldatum,
 		       gesamtbetrag, anzahl_exemplare,
 		       `+sqlBestellungMitBestaetigung+`,
-		       bestaetigt_am, bestaetigt_durch, etiketten_groesse,
-		       (bestaetigungs_token_hash IS NOT NULL
-		        AND (token_gueltig_bis IS NULL OR token_gueltig_bis > now())),
+		       bestaetigt_am, bestaetigt_durch, etiketten_groesse, `+sqlLinkGilt+`,
 		       token_gueltig_bis, coalesce(mittel, ''), nachlass, `+sqlBestellmailOffen+`, `+sqlBestelllinkNichtErhalten+`,
 		       `+sqlPerMailHinaus+`, `+sqlPreiseWieBezahlt+`, l.nachlass_land, l.nachlass_schultraeger
 		FROM bestellungen_verlauf b

@@ -1,6 +1,6 @@
 # Landesmittel und Kreismittel — Konzept
 
-Stand: 26.11.2026
+Stand: 21.12.2026
 
 **Teil A:** Schadensersatz für verlorene und beschädigte Bücher (Abschnitte 1–6).
 **Teil B:** Getrennte Töpfe in der Beschaffung — Bestellung, Rechnung, Berichte (Abschnitt 7).
@@ -325,7 +325,7 @@ die Lernmittelfreiheit, einer für Schülerbücherei und Spende. Die Bestellung 
 Ladenpreis ab und hält ihn fest; mit dem Topf wechseln Satz, Summe und Kundennummer (FACHKONZEPT.md
 „Eine Bestellung = ein Topf“). Die Mail an den Händler beginnt mit einem Kasten aus Topf, Nachlass,
 Anzahl und Kundennummer und nennt den Nachlass im Betreff; beim Topfwechsel bekommt der Händler auf
-Wunsch eine kurze Mail dazu. Gates: `internal/api/bestellung/bestellung_mittel_pg_test.go`,
+Wunsch eine kurze Mail dazu, mit den neuen Etiketten, wenn sich ihr Eigentumsvermerk ändert. Gates: `internal/api/bestellung/bestellung_mittel_pg_test.go`,
 `internal/api/bestellung/bestellung_topfmail_pg_test.go`, `internal/service/bestellmail_nachlass_test.go`,
 `internal/service/bestellung_nachlass_pg_test.go`, `internal/api/bestellung/lieferant_nachlass_pg_test.go`,
 `internal/db/bestellung_mittel_nachtrag_pg_test.go`, `internal/api/bestellung/bestellanschreiben_test.go`,

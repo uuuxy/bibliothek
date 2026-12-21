@@ -16,6 +16,9 @@ const sqlPerMailHinaus = `(b.herkunft IS NULL AND b.mail_gescheitert_am IS NULL)
 // TopfmailAnschrift ist, was die Mail zum Topfwechsel über die Bestellung braucht.
 type TopfmailAnschrift struct {
 	PerMailHinaus bool
+	// LinkWartet: Die Bestellung wartet auf die Bestätigung über ihren Link, und der Link geht
+	// noch auf. Dort holt der Händler die Etiketten; die Mail hängt dann keine an.
+	LinkWartet bool
 	// Empfaenger ist die heutige Adresse des Lieferanten, ohne ihn die am Beleg.
 	Empfaenger   string
 	Bestelldatum time.Time
@@ -28,11 +31,12 @@ type TopfmailAnschrift struct {
 func LadeTopfmailAnschrift(ctx context.Context, db Datenbank, bestellungID string) (TopfmailAnschrift, error) {
 	var a TopfmailAnschrift
 	err := db.QueryRow(ctx, `
-		SELECT `+sqlPerMailHinaus+`, COALESCE(l.email, b.lieferant_email), b.bestelldatum,
+		SELECT `+sqlPerMailHinaus+`, b.bestaetigt_am IS NULL AND `+sqlLinkGilt+`,
+		       COALESCE(l.email, b.lieferant_email), b.bestelldatum,
 		       (SELECT count(*) FROM bestellungen_positionen p WHERE p.bestellung_id = b.id),
 		       b.anzahl_exemplare
 		FROM bestellungen_verlauf b
 		LEFT JOIN lieferanten l ON l.id = b.lieferant_id
-		WHERE b.id = $1`, bestellungID).Scan(&a.PerMailHinaus, &a.Empfaenger, &a.Bestelldatum, &a.Titel, &a.Exemplare)
+		WHERE b.id = $1`, bestellungID).Scan(&a.PerMailHinaus, &a.LinkWartet, &a.Empfaenger, &a.Bestelldatum, &a.Titel, &a.Exemplare)
 	return a, err
 }

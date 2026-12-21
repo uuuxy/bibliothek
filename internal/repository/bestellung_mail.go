@@ -34,6 +34,10 @@ const sqlBestelllinkNichtErhalten = `(` + sqlBestellungMitBestaetigung + ` AND b
 // Bestellung muss als `b` gebunden sein.
 const sqlBestellungMitBestaetigung = `b.bestaetigungs_token_hash IS NOT NULL`
 
+// sqlLinkGilt sagt, ob der Bestätigungs-Link der Bestellung noch aufgeht: Liste, Detail und die
+// Mail zum Topfwechsel lesen dieselbe Bedingung. Die Bestellung muss als `b` gebunden sein.
+const sqlLinkGilt = `(` + sqlBestellungMitBestaetigung + ` AND (b.token_gueltig_bis IS NULL OR b.token_gueltig_bis > now()))`
+
 // ErrBestellmailNichtOffen meldet: Die Bestellung trägt keinen offenen gescheiterten Versand.
 // Ihre Mail ging raus, ein anderer Arbeitsplatz sendet sie gerade erneut, sie ist bestätigt,
 // oder sie ist älter als der Vermerk.

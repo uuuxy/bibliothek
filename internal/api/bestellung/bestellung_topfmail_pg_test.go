@@ -10,7 +10,9 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pkg/schulzeit"
+	"bibliothek/internal/repository"
 	"bibliothek/internal/smtptest"
 	"bibliothek/internal/testdaten"
 	"bibliothek/internal/tuertest"
@@ -102,6 +104,19 @@ func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 			t.Errorf("Mail zum Topfwechsel ohne %q:\n%s", soll, text)
 		}
 	}
+	// Mit dem Topf wechselt der Eigentumsvermerk auf den Aufklebern: Die neuen hängen an der Mail,
+	// bei diesem Händler nur der kleine Bogen wie an der Bestellmail.
+	if text := smtptest.TextAusMail(t, info); !strings.Contains(text, satzEtikettenImAnhang) {
+		t.Errorf("Mail zum Topfwechsel ohne Satz zu den neuen Etiketten:\n%s", text)
+	}
+	vermerkVorher := bogenTraegt(t, bestellmail, repository.EigentumsvermerkVorgabe)
+	if vermerkNachher := bogenTraegt(t, info, repository.EigentumsvermerkVorgabe); !vermerkVorher || vermerkNachher {
+		t.Errorf("Vermerk des Landes im Bogen der Bestellung %v, im Bogen der Mail zum Topfwechsel %v; erwartet nur im ersten",
+			vermerkVorher, vermerkNachher)
+	}
+	if strings.Contains(info, "etiketten_gross") {
+		t.Error("Die Mail zum Topfwechsel trägt das große Etikett, das dieser Händler nie bekam")
+	}
 	// Den Kasten zeigt das Mailprogramm aus dem HTML-Teil; beide Mails tragen ihn.
 	for name, nachricht := range map[string]string{"Bestellmail": bestellmail, "Mail zum Topfwechsel": info} {
 		if !strings.Contains(nachricht, "Content-Type: text/html; charset=utf-8") {
@@ -146,5 +161,80 @@ func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 	}
 	if got := l.kopfDer(t, bestellung).NachlassJeTopf; got != nil {
 		t.Errorf("Detail einer Bestellung ohne Nachlass: nachlass_je_topf %v, erwartet keins", got)
+	}
+}
+
+// Die Sätze der Mail zum Topfwechsel, wenn sich die Aufkleber ändern.
+const (
+	satzEtikettenImAnhang   = "Bitte verwenden Sie die Etiketten im Anhang dieser Mail statt der Etiketten zu unserer Bestellung."
+	satzEtikettenHinterLink = "Die neuen Etiketten rufen Sie über den Link in unserer Bestellmail ab"
+)
+
+// bogenTraegt sagt, ob der kleine Etikettenbogen an der Mail den Text trägt.
+func bogenTraegt(t *testing.T, nachricht, text string) bool {
+	t.Helper()
+	bogen := smtptest.DateiAusMail(t, nachricht, "etiketten_klein")
+	return strings.Contains(strings.Join(pdftest.Texte(t, []byte(bogen)), " "), text)
+}
+
+// Beim Hauptlieferanten wartet die Bestellung auf die Bestätigung über ihren Link. Der Link zeigt
+// die neuen Etiketten schon: Die Mail verweist dorthin und hängt keinen Bogen an, sonst druckte der
+// Händler aus dem Postfach und bestätigte nie. Ändert der Wechsel keinen Aufkleber, sagt die Mail
+// nichts zu Etiketten. Ist der Link abgelaufen, hängen beide Bögen an der Mail.
+func TestTopfwechsel_EtikettenHinterDemLinkOderImAnhang(t *testing.T) {
+	l := bestellmailLageAnlegen(t, "topfmail-link")
+	behalteOeffentlicheAdresse(t, l.pool)
+	testdaten.SetzeOeffentlicheAdresse(t, l.pool, "https://bib.example.invalid")
+	post, sitzungen := tuertest.FangeMailAb(t)
+	l.srv.Mail = post
+	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Buchhandlung-Link", true)
+	if _, err := l.pool.Exec(t.Context(), `UPDATE lieferanten SET kundennummer_schultraeger = 'BIB-Link' WHERE id = $1`, lieferant); err != nil {
+		t.Fatal(err)
+	}
+	bestellung, _ := l.bestelle(t, lieferant, testdaten.LegeTitelAn(t, l.pool, "LMF-Topfmail-Link"))
+	if bestellmail := smtptest.WarteAufMail(t, sitzungen); strings.Contains(bestellmail, "etiketten_klein") {
+		t.Fatal("Die Bestellmail trägt den Bogen; der Test braucht die Bestellung mit Link")
+	}
+
+	wechsle := func(mittel string) (nachricht, text string) {
+		t.Helper()
+		rec := l.rufe(t, http.MethodPut, "/api/bestellungen/"+bestellung+"/mittel",
+			`{"mittel":"`+mittel+`","grund":"Probe","haendler_informieren":true}`)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"haendler_informiert":true`) {
+			t.Fatalf("Topf %s: Status %d: %s", mittel, rec.Code, rec.Body.String())
+		}
+		nachricht = smtptest.WarteAufMail(t, sitzungen)
+		return nachricht, smtptest.TextAusMail(t, nachricht)
+	}
+
+	nachricht, text := wechsle("schultraeger")
+	if !strings.Contains(text, satzEtikettenHinterLink) || strings.Contains(text, satzEtikettenImAnhang) {
+		t.Errorf("Link gilt: erwartet nur den Verweis auf den Link:\n%s", text)
+	}
+	if strings.Contains(nachricht, "etiketten_") {
+		t.Error("Link gilt: Die Mail hängt einen Bogen an, obwohl die Bestätigung über den Link aussteht")
+	}
+
+	// Schülerbücherei und Spende tragen denselben Vermerk.
+	nachricht, text = wechsle("spende")
+	if strings.Contains(text, satzEtikettenHinterLink) || strings.Contains(text, satzEtikettenImAnhang) || strings.Contains(nachricht, "etiketten_") {
+		t.Errorf("Kein Aufkleber ändert sich, die Mail spricht trotzdem von Etiketten:\n%s", text)
+	}
+
+	if _, err := l.pool.Exec(t.Context(),
+		`UPDATE bestellungen_verlauf SET token_gueltig_bis = now() - interval '1 minute' WHERE id = $1`, bestellung); err != nil {
+		t.Fatal(err)
+	}
+	nachricht, text = wechsle("land")
+	if !strings.Contains(text, satzEtikettenImAnhang) || strings.Contains(text, satzEtikettenHinterLink) {
+		t.Errorf("Link abgelaufen: erwartet nur den Satz zum Anhang:\n%s", text)
+	}
+	for _, bogen := range []string{"etiketten_klein", "etiketten_gross"} {
+		if !strings.Contains(nachricht, bogen) {
+			t.Errorf("Link abgelaufen: Der Bogen %s hängt nicht an der Mail", bogen)
+		}
+	}
+	if !bogenTraegt(t, nachricht, repository.EigentumsvermerkVorgabe) {
+		t.Error("Link abgelaufen: Der neue Bogen trägt den Vermerk des Landes nicht")
 	}
 }

@@ -30,7 +30,8 @@ type mittelKorrigierenAnfrage struct {
 	Mittel string `json:"mittel"`
 	Grund  string `json:"grund"`
 	// HaendlerInformieren schickt dem Händler eine kurze Mail mit neuem Topf, Nachlass und
-	// Kundennummer; nur für eine Bestellung, die per Mail bei ihm ist.
+	// Kundennummer, dazu die neuen Etiketten, wenn sich der Aufdruck ändert; nur für eine
+	// Bestellung, die per Mail bei ihm ist.
 	HaendlerInformieren bool `json:"haendler_informieren"`
 }
 
@@ -65,10 +66,10 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	var anschrift repository.TopfmailAnschrift
+	var mail topfmail
 	if req.HaendlerInformieren {
 		var ok bool
-		if anschrift, ok = t.anschriftFuerTopfmail(w, r, id); !ok {
+		if mail, ok = t.ladeTopfmail(w, r, id); !ok {
 			return
 		}
 	}
@@ -94,7 +95,7 @@ func (t *Tueren) korrigiereBestellungMittel(w http.ResponseWriter, r *http.Reque
 	geaendert := von != req.Mittel
 	informiert := false
 	if geaendert && req.HaendlerInformieren {
-		informiert = t.informiereHaendler(r.Context(), id, anschrift, k, req.Mittel, von)
+		informiert = t.informiereHaendler(r.Context(), id, mail, k, req.Mittel, von)
 	}
 	if geaendert {
 		t.ProtokolliereVerwaltung(r.Context(), aktionBestellungMittelKorrigiert, map[string]any{
