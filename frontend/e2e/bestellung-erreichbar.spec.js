@@ -55,6 +55,8 @@ function lage(ziel) {
 		knopfUnten: Math.round(k.bottom),
 		kaestchenUnten: Math.round(kaestchen.getBoundingClientRect().bottom),
 		seiteScrollt: seite.scrollHeight > seite.clientHeight + 1,
+		// Nur der Bereich scrollt, nie das Fenster: Sonst stehen zwei Balken am rechten Rand.
+		fensterScrollt: (document.scrollingElement?.scrollHeight ?? 0) > window.innerHeight + 1,
 		fenster: window.innerHeight
 	};
 }
@@ -96,6 +98,10 @@ for (const [breite, hoehe] of FENSTER) {
 			expect(m.seiteScrollt, 'Die Seite scrollt nicht: Der Test misst den falschen Fall').toBe(
 				true
 			);
+			expect(
+				m.fensterScrollt,
+				'Das Fenster scrollt mit: Ein Element ohne Bezugsrahmen im Inhalt verlängert die Seite (Anwendungsrahmen.svelte).'
+			).toBe(false);
 			expect(
 				m.knopfOben >= 0 && m.knopfUnten <= hoehe,
 				`„Bestellung auslösen" liegt ${ziel} bei y=${m.knopfOben} bis ${m.knopfUnten}, außerhalb des ${hoehe}-px-Fensters`
