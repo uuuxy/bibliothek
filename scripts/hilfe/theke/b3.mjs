@@ -6,6 +6,8 @@ const rot = (q = p) => balken(q).innerText({ timeout: 800 }).catch(() => '').the
 if (los('wieder')) {
 	// Ein als verloren gemeldetes Buch taucht wieder auf
 	await leihe(p, leser.mia, 'B-40019'); await scan(p, leser.mia); await p.locator('main tbody tr').filter({ hasText: 'Kommissar' }).getByRole('button', { name: 'Verlust oder Schaden melden' }).click(); await p.waitForTimeout(1300);
+	// Ohne Preis schlägt der Server 0 € vor, und 0 € legt keine Forderung an; die Prüfung danach braucht eine.
+	await p.getByRole('dialog').locator('#damage-amount').fill('12');
 	await p.getByRole('dialog').getByRole('button', { name: 'Melden', exact: true }).click(); await p.waitForTimeout(1200); await still(p); await zu(p);
 	await scan(p, 'B-40019'); pruefe('verlorenes Buch wieder gescannt, ohne Akte', `${await alleMeldungen()} | rot: ${await rot()} | ${querySQL("SELECT string_agg(beschreibung || ' ' || betrag || ' bezahlt ' || ist_bezahlt || ' storniert ' || (storniert_am IS NOT NULL), ', ') FROM schadensfaelle;").slice(0, 80)} | ${querySQL("SELECT ist_ausleihbar || '/' || ist_ausgesondert FROM buecher_exemplare WHERE barcode_id='B-40019'")}`, /Buch reaktiviert.*storniert true.*true\/false/s); await still(p); await zu(p);
 }

@@ -76,8 +76,9 @@ if (los('schaden')) {
 	await p.getByRole('tab', { name: 'Gebühren & Schäden' }).click(); await p.waitForTimeout(900); pruefe('Reiter Gebühren & Schäden', (await p.locator('main').innerText()).replace(/\s+/g, ' ').slice(-400), /Wasserschaden/);
 	pruefe('Kopf der Akte', (await p.locator('main').innerText()).replace(/\s+/g, ' ').match(/Offene Forderungen .{0,30}/)?.[0] ?? '', /Offene Forderungen 16,00/);
 	await zu(p);
-	// Verloren: gleiche Maske, und was passiert, wenn das Buch wieder auftaucht
-	await scan(p, leser.mia); await zeile('Kommissar').getByRole('button', { name: 'Verlust oder Schaden melden' }).click(); await p.waitForTimeout(1300); await d.getByRole('button', { name: 'Melden', exact: true }).click(); await p.waitForTimeout(1200); pruefe('Verloren gemeldet', `${bei('B-40019')} | ${await alleMeldungen()} | ${querySQL("SELECT ist_ausleihbar || '/' || ist_ausgesondert FROM buecher_exemplare WHERE barcode_id = 'B-40019';")}`, /frei/); await still(p); await zu(p);
+	// Verloren: gleiche Maske, und was passiert, wenn das Buch wieder auftaucht. Der Betrag von Hand: Ohne
+	// Preis schlägt der Server 0 € vor, und 0 € legt keine Forderung an, die der Scan stornieren könnte.
+	await scan(p, leser.mia); await zeile('Kommissar').getByRole('button', { name: 'Verlust oder Schaden melden' }).click(); await p.waitForTimeout(1300); await d.locator('#damage-amount').fill('12'); await d.getByRole('button', { name: 'Melden', exact: true }).click(); await p.waitForTimeout(1200); pruefe('Verloren gemeldet', `${bei('B-40019')} | ${await alleMeldungen()} | ${querySQL("SELECT ist_ausleihbar || '/' || ist_ausgesondert FROM buecher_exemplare WHERE barcode_id = 'B-40019';")}`, /frei/); await still(p); await zu(p);
 	await scan(p, 'B-40019'); pruefe('verlorenes Buch wieder gescannt', `${await alleMeldungen()} | ${await balken(p).innerText().catch(() => '')} | Forderungen: ${querySQL("SELECT string_agg(art || ' storniert: ' || (storniert_am IS NOT NULL)::text, ', ' ORDER BY erstellt_am) FROM schadensfaelle;")} | Exemplar: ${querySQL("SELECT ist_ausleihbar || '/' || ist_ausgesondert FROM buecher_exemplare WHERE barcode_id = 'B-40019';")}`, /Buch reaktiviert.*storniert.*storniert: true \| Exemplar: true\/false/s); await still(p); await zu(p);
 }
 await browser.close();
