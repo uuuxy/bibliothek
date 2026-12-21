@@ -56,7 +56,7 @@ func ErzeugeRechnung(schueler Schueler, positionen []RechnungsPosition, schule S
 	konfig := bauer.
 		WithPageSize("A4").
 		WithLeftMargin(25). // linker Rand 25 mm nach DIN 5008
-		WithTopMargin(20).
+		WithTopMargin(rechnungRandOben).
 		WithRightMargin(20).
 		Build()
 
@@ -76,9 +76,14 @@ func ErzeugeRechnung(schueler Schueler, positionen []RechnungsPosition, schule S
 	return dokument.GetBytes(), nil
 }
 
+// rechnungRandOben ist der obere Rand des Blatts in mm; das Fensterfeld rechnet von ihm aus.
+const rechnungRandOben = 20.0
+
 func baueAnschrift(m core.Maroto, schule SchuleInfo, schueler Schueler) {
-	// Fensterfeld nach DIN 5008: die Absenderzeile über der Anschrift.
-	m.AddRow(15,
+	// Fensterfeld nach DIN 5008 Form A wie beim Bescheid (bescheid.go): die Absenderzeile in den
+	// 5 mm über der Anschrift, die Anschrift ab 45 mm, damit beide im Fenster des Kuverts stehen.
+	m.AddRow(bescheidYAnschrift-5-rechnungRandOben, col.New(12))
+	m.AddRow(5,
 		col.New(12).Add(
 			marotoText(schule.Absenderzeile(), props.Text{
 				Size:  8,
