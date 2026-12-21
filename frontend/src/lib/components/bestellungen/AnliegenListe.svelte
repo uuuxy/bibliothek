@@ -22,6 +22,7 @@
 	import { erzeugeAnliegenListe } from './anliegenListe.svelte.js';
 	import { erzeugeDruckAuswahl } from './druckAuswahl.svelte.js';
 	import ZettelLeiste from './ZettelLeiste.svelte';
+	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 
 	// Die Tür verlangt handle_reports; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
@@ -150,7 +151,7 @@
 	{/if}
 {/snippet}
 
-<div class="space-y-6">
+<div class="space-y-6" use:mehrfachauswahl>
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<h2 class="sr-only">Meldungen</h2>
 		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">

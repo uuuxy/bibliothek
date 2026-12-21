@@ -27,6 +27,7 @@
 	import { verfuegbarChip, vorgaengerJeReservierung } from '../../utils/klassensatzSchlange.js';
 	import { erzeugeDruckAuswahl } from './druckAuswahl.svelte.js';
 	import ZettelLeiste from './ZettelLeiste.svelte';
+	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 
 	// Die Tür verlangt handle_requests; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
@@ -186,7 +187,7 @@
 			Keine offenen Klassensatz-Reservierungen
 		</div>
 	{:else}
-		<ul class="divide-y divide-outline-variant">
+		<ul class="divide-y divide-outline-variant" use:mehrfachauswahl>
 			{#each reservierungen.offene as r (r.id)}
 				{@render reservierungRow(r)}
 			{/each}

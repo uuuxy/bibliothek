@@ -7,7 +7,8 @@ import { srcRoot, sammleQuelldateien, relPfad, ohneKommentare, koepfe } from './
 // M3, Desktop: „Select a range: Shift + click“, „Select all: Control + A, or Cmd + A (Mac)“.
 // Die Regel steht einmal in actions/mehrfachauswahl.js; eine Liste trägt use:mehrfachauswahl,
 // ihr Kästchen für alle im Tabellenkopf data-auswahl-alle. Erkannt wird eine Liste an einem
-// <Kaestchen> in einem {#each}.
+// Kästchen in einem {#each}: <Kaestchen> oder <BuchZeile auswahl=…>, auch in einem Snippet, das
+// die Schleife rendert.
 //
 // M3, Checkbox: „If some, but not all, child checkboxes are checked, the parent checkbox becomes
 // an indeterminate checkbox“: Das Kästchen für alle trägt indeterminate. Die Leiste zur Auswahl
@@ -29,13 +30,35 @@ const KEINE_AUSWAHL = {
 	'src/lib/components/benutzer/KontoBearbeitenDialog.svelte': 'Optionen eines Formulars'
 };
 
-/** Steht ein <Kaestchen> innerhalb eines {#each}-Blocks? @param {string} quelle */
+/** Zeichnet der Kopf ein Kästchen: ui/Kaestchen oder ui/BuchZeile mit auswahl? @param {string} kopf */
+const istKaestchen = (kopf) => kopf.startsWith('<Kaestchen') || /\bauswahl=/.test(kopf);
+
+/** Die Snippets, die ein Kästchen zeichnen. @param {string} quelle */
+function snippetsMitKaestchen(quelle) {
+	const namen = new Set();
+	for (const m of quelle.matchAll(/\{#snippet\s+(\w+)[\s\S]*?\{\/snippet\}/g)) {
+		if ([...koepfe(m[0], 'Kaestchen'), ...koepfe(m[0], 'BuchZeile')].some(istKaestchen)) {
+			namen.add(m[1]);
+		}
+	}
+	return namen;
+}
+
+/** Steht ein Kästchen innerhalb eines {#each}-Blocks, auch über ein Snippet? @param {string} quelle */
 function kaestchenInSchleife(quelle) {
+	const snippets = snippetsMitKaestchen(quelle);
 	let tiefe = 0;
-	for (const m of quelle.matchAll(/\{#each\b|\{\/each\}|<Kaestchen\b/g)) {
+	for (const m of quelle.matchAll(
+		/\{#each\b|\{\/each\}|<(?:Kaestchen|BuchZeile)\b|\{@render\s+(\w+)/g
+	)) {
 		if (m[0] === '{#each') tiefe++;
 		else if (m[0] === '{/each}') tiefe--;
-		else if (tiefe > 0) return true;
+		else if (tiefe === 0) continue;
+		else if (
+			m[1] ? snippets.has(m[1]) : istKaestchen(koepfe(quelle.slice(m.index), m[0].slice(1))[0])
+		) {
+			return true;
+		}
 	}
 	return false;
 }
@@ -80,6 +103,13 @@ describe('Mehrfachauswahl in jeder Liste mit Kästchen (M3, Desktop)', () => {
 	it('der Detektor erkennt Kästchen in Schleifen und unmarkierte Kopf-Kästchen', () => {
 		expect(kaestchenInSchleife('{#each a as x}<Kaestchen checked />{/each}')).toBe(true);
 		expect(kaestchenInSchleife('{#each a as x}{x}{/each}<Kaestchen etikett="Alle" />')).toBe(false);
+		expect(kaestchenInSchleife('{#each a as x}<BuchZeile auswahl={z} />{/each}')).toBe(true);
+		expect(kaestchenInSchleife('{#each a as x}<BuchZeile titel={x} />{/each}')).toBe(false);
+		expect(
+			kaestchenInSchleife(
+				'{#snippet zeile(x)}<BuchZeile auswahl={z}></BuchZeile>{/snippet}{#each a as x}{@render zeile(x)}{/each}'
+			)
+		).toBe(true);
 		expect(kopfOhneMarke('<thead><tr><th><Kaestchen checked={a} /></th></tr></thead>')).toBe(true);
 		expect(kopfOhneMarke('<thead><Kaestchen\n\tdata-auswahl-alle\n\tchecked={a}\n/></thead>')).toBe(
 			false
