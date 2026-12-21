@@ -21,6 +21,13 @@ describe('darfAuskunftUeber', () => {
 		expect(darfAuskunftUeber(schuelerRechte(mitKontenrecht), kollegeMitKonto)).toBe(true);
 	});
 
+	// Ein gelöschtes Konto nennt die Auskunft auch; der Server lehnt dann ohne manage_users ab.
+	it('zählt ein früheres Konto wie ein bestehendes', () => {
+		const frueher = { email: '', fruehere_konten: 1 };
+		expect(darfAuskunftUeber(schuelerRechte(leitung), frueher)).toBe(false);
+		expect(darfAuskunftUeber(schuelerRechte(mitKontenrecht), frueher)).toBe(true);
+	});
+
 	it('ohne das Recht der Route nie', () => {
 		const nurKonten = { rolle: 'mitarbeiter', permissions: ['manage_users'] };
 		expect(darfAuskunftUeber(schuelerRechte(nurKonten), ohneKonto)).toBe(false);

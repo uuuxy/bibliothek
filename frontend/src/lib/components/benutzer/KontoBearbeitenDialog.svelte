@@ -9,7 +9,8 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
-	import { AUSWAHLEN, BEREICHE } from './benutzerFormular.js';
+	import { AUSWAHLEN, BEREICHE, angeboten } from './benutzerFormular.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
 
 	/**
 	 * @typedef {Object} Props
@@ -118,7 +119,11 @@
 				<label for={auswahl.id} class="block text-sm font-medium text-on-surface-variant">
 					{auswahl.label}
 				</label>
-				<Select id={auswahl.id} bind:value={formular[auswahl.id]} options={auswahl.options} />
+				<Select
+					id={auswahl.id}
+					bind:value={formular[auswahl.id]}
+					options={angeboten(auswahl, authStore.currentUser)}
+				/>
 				{#if meldungAn(auswahl.id)}
 					<p role="alert" class="text-xs text-error">{meldungAn(auswahl.id)}</p>
 				{/if}

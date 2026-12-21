@@ -58,6 +58,13 @@ const AUSNAHMEN = [
 			'für die Rolle kollegium. Alle anderen Dateien rufen hatRecht auf.'
 	},
 	{
+		datei: 'src/lib/components/benutzer/benutzerRollen.js',
+		grund:
+			'istAdmin: Ein Administratorkonto bearbeitet und vergibt nur ein Administrator ' +
+			'(admin_schutz.go). Der Server vergleicht die Rolle von Ziel und Aufrufer; ein Recht ' +
+			'drückt das nicht aus, manage_users lässt sich weitergeben.'
+	},
+	{
 		datei: 'src/lib/components/benutzer/BenutzerUndRechte.svelte',
 		grund:
 			'Die Zeile der Rolle admin ist unveränderlich (Admin darf immer alles). Hier wird über ' +

@@ -14,7 +14,7 @@
 
 import { nurGeaendertes } from '../../utils/geaendert.js';
 import { mitVereinheitlichterNummer } from '../../utils/scanEinordnen.js';
-import { ROLLEN_AUSWAHL } from './benutzerRollen.js';
+import { ROLLEN_AUSWAHL, istAdmin } from './benutzerRollen.js';
 
 // Dazu, welcher Server das Passwort prüft. Die LDAP-Kennung öffnet das Konto wie die E-Mail;
 // ohne sie findet der Verzeichnisdienst den Eintrag nicht.
@@ -27,6 +27,20 @@ export const AUSWAHLEN = [
 	{ id: 'rolle', label: 'Benutzer-Rolle', options: ROLLEN_AUSWAHL },
 	{ id: 'anmeldeverfahren', label: 'Anmeldung über', options: ANMELDEVERFAHREN }
 ];
+
+/**
+ * Die Einträge eines Auswahlfelds für diesen Bearbeiter. Die Rolle Administrator vergibt nur ein
+ * Administrator (internal/api/benutzer/admin_schutz.go); sonst steht sie abgeschaltet da, nicht
+ * entfernt (M3 Menus: „it should appear disabled rather than be removed“).
+ * @param {(typeof AUSWAHLEN)[number]} auswahl
+ * @param {any} bearbeiter das angemeldete Konto
+ */
+export function angeboten(auswahl, bearbeiter) {
+	if (auswahl.id !== 'rolle' || istAdmin(bearbeiter)) return auswahl.options;
+	return auswahl.options.map((o) =>
+		o.value === 'admin' ? { ...o, disabled: true, zusatz: 'vergibt nur ein Administrator' } : o
+	);
+}
 
 /**
  * „Zuständig für“: aus welchen Bereichen ein Konto Klassensatz-Reservierungen und Meldungen

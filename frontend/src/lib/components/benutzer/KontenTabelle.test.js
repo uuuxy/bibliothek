@@ -281,4 +281,31 @@ describe('KontenTabelle', () => {
 			authStore.currentUser = null;
 		}
 	});
+
+	// Das Konto eines Administrators bearbeitet nur ein Administrator (admin_schutz.go): Wer
+	// manage_users ohne die Rolle hat, sieht beide Knöpfe abgeschaltet, mit dem Satz des Servers.
+	it('schaltet die Knöpfe eines Administrators für Nicht-Administratoren ab', () => {
+		const ada = konto({ id: 'u9', vorname: 'Ada', nachname: 'Admin', rolle: 'admin' });
+		const satz = 'Das Konto eines Administrators bearbeitet nur ein Administrator';
+		for (const [rolle, gesperrt] of /** @type {const} */ ([
+			['leitung', true],
+			['admin', false]
+		])) {
+			authStore.currentUser = { user_id: 'u1', rolle };
+			try {
+				const screen = tabelle([konto(), ada]);
+				for (const name of ['Ada Admin bearbeiten', 'Ada Admin löschen']) {
+					const knopf = screen.getByRole('button', { name });
+					expect(knopf.hasAttribute('disabled'), `${rolle}: ${name}`).toBe(gesperrt);
+					expect(knopf.getAttribute('data-tip') === satz, `${rolle}: ${name}`).toBe(gesperrt);
+				}
+				expect(
+					screen.getByRole('button', { name: 'Kora Muster bearbeiten' }).hasAttribute('disabled')
+				).toBe(false);
+				screen.unmount();
+			} finally {
+				authStore.currentUser = null;
+			}
+		}
+	});
 });

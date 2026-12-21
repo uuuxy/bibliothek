@@ -186,10 +186,14 @@ type DSGVOFrueheresZugangskonto struct {
 	Ereignisse []DSGVOKontoEreignis `json:"ereignisse_im_verwaltungsprotokoll"`
 }
 
+// dsgvoFruehereKontenBedingung findet die gelöschten Konten eines Lesers. Auskunft und Akte lesen
+// sie über dieselbe Bedingung: Die Akte sperrt die Auskunft genau dann, wenn der Server ablehnt.
+const dsgvoFruehereKontenBedingung = `tabelle = 'benutzer' AND aktion = 'DELETE' AND details->>'schueler_id' = $1::text`
+
 const dsgvoFruehereKontenSQL = `
 	SELECT datensatz_id::text, timestamp, coalesce(details->>'email', ''), coalesce(details->>'rolle', '')
 	FROM audit_log
-	WHERE tabelle = 'benutzer' AND aktion = 'DELETE' AND details->>'schueler_id' = $1::text
+	WHERE ` + dsgvoFruehereKontenBedingung + `
 	ORDER BY timestamp DESC, id`
 
 const dsgvoFruehereKontoEreignisseSQL = `
@@ -197,6 +201,15 @@ const dsgvoFruehereKontoEreignisseSQL = `
 	FROM audit_logs
 	WHERE details->>'ziel_id' = $1::text
 	ORDER BY zeitstempel DESC, id`
+
+// ZaehleFruehereZugangskonten zählt die gelöschten Konten dieses Lesers, ohne sie zu lesen.
+func ZaehleFruehereZugangskonten(ctx context.Context, q Datenbank, leserID string) (int, error) {
+	var anzahl int
+	if err := q.QueryRow(ctx, `SELECT count(*) FROM audit_log WHERE `+dsgvoFruehereKontenBedingung, leserID).Scan(&anzahl); err != nil {
+		return 0, fmt.Errorf("frühere zugangskonten zählen: %w", err)
+	}
+	return anzahl, nil
+}
 
 // LadeDSGVOFruehereZugangskonten liest die gelöschten Konten dieses Lesers. Leer statt nil,
 // damit die abgerufene Auskunft „keine" sagt und nicht „unbekannt".

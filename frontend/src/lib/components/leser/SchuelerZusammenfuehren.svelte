@@ -5,6 +5,8 @@
      muss. -->
 <script>
 	import { istKollegium } from './leserArt.js';
+	import { schuelerRechte } from './schuelerRechte.js';
+	import { authStore } from '../../stores/authStore.svelte.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
 	import SchuelerZusammenfuehrenDialog from './SchuelerZusammenfuehrenDialog.svelte';
@@ -13,6 +15,10 @@
 	let { leser, onMerged } = $props();
 
 	let offen = $state(false);
+	// Wie die Gefahrenzone daneben: abgeschaltet mit Grund statt einer Ablehnung nach dem Klick.
+	const gesperrt = $derived(
+		!!leser?.hat_zugang && !schuelerRechte(authStore.currentUser).zusammenfuehrenMitZugang
+	);
 </script>
 
 <section
@@ -27,7 +33,10 @@
 		     entsteht das Doppel im LUSD-Export, bei einem Kollegen an der Selbstanmeldung.
 		     Wer den falschen Satz liest, sucht den Fehler an der falschen Stelle. -->
 		<p class="text-on-surface-variant text-sm mt-1 max-w-xl">
-			{#if istKollegium(leser)}
+			{#if gesperrt}
+				Diese Person hat einen Zugang zu „Mein Portal“; zusammenführen kann sie nur, wer „Benutzer
+				&amp; Rechte verwalten“ darf
+			{:else if istKollegium(leser)}
 				Steht dieselbe Person zweimal in der Leserdatei, etwa weil sie von Hand eingetragen wurde
 				und sich später über „Mein Portal“ selbst angemeldet hat, lassen sich beide Datensätze zu
 				einem zusammenführen
@@ -38,7 +47,13 @@
 			{/if}
 		</p>
 	</div>
-	<Button variant="secondary" size="lg" onclick={() => (offen = true)} class="shrink-0 px-6">
+	<Button
+		variant="secondary"
+		size="lg"
+		onclick={() => (offen = true)}
+		disabled={gesperrt}
+		class="shrink-0 px-6"
+	>
 		Mit anderem Datensatz zusammenführen
 	</Button>
 </section>

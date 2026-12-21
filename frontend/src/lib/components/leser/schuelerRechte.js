@@ -8,7 +8,7 @@ import { hatRecht } from '../../menue.js';
 
 /**
  * @param {any} user  authStore.currentUser
- * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, sperren: boolean, hinweisUebergehen: boolean, schadenMelden: boolean, forderungen: boolean, bescheidErstellen: boolean, ehemaligMitZugang: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
+ * @returns {{ einsehen: boolean, anlegen: boolean, bearbeiten: boolean, sperren: boolean, hinweisUebergehen: boolean, schadenMelden: boolean, forderungen: boolean, bescheidErstellen: boolean, ehemaligMitZugang: boolean, zusammenfuehrenMitZugang: boolean, loeschen: boolean, loeschenMitZugang: boolean, endgueltigLoeschen: boolean, mitBuechernLoeschen: boolean, auskunft: boolean, auskunftMitKonto: boolean, foto: boolean, frist: boolean, zusammenfuehren: boolean }}
  */
 export function schuelerRechte(user) {
 	return {
@@ -55,17 +55,22 @@ export function schuelerRechte(user) {
 		// POST /api/schueler/{id}/zusammenfuehren — zwei Datensätze, ein Mensch (Umbenennung
 		// ohne Schüler-ID, Dublette). Unumkehrbar, deshalb ein eigenes Recht, das der Admin
 		// einzeln delegieren kann.
-		zusammenfuehren: hatRecht(user, 'merge_students')
+		zusammenfuehren: hatRecht(user, 'merge_students'),
+		// Hat eine der beiden Personen einen Zugang (`hat_zugang`), verlangt der Server zusätzlich
+		// manage_users (leser_zusammenfuehren.go); die Akte sperrt den Knopf deshalb vorher.
+		zusammenfuehrenMitZugang: hatRecht(user, 'manage_users')
 	};
 }
 
 /**
  * Bietet die Akte DIESES Lesers die DSGVO-Auskunft an? `profil.email` ist die Adresse am
- * Zugangskonto (internal/api/leser/leserakte.go); leer heißt: kein Konto.
+ * Zugangskonto (internal/api/leser/leserakte.go); leer heißt: kein Konto. `fruehere_konten`
+ * zählt gelöschte Konten; auch sie nennt die Auskunft, und der Server verlangt dafür manage_users.
  * @param {ReturnType<typeof schuelerRechte>} rechte
- * @param {{ email?: string } | null | undefined} profil
+ * @param {{ email?: string, fruehere_konten?: number } | null | undefined} profil
  * @returns {boolean}
  */
 export function darfAuskunftUeber(rechte, profil) {
-	return rechte.auskunft && (!profil?.email || rechte.auskunftMitKonto);
+	const konto = !!profil?.email || (profil?.fruehere_konten ?? 0) > 0;
+	return rechte.auskunft && (!konto || rechte.auskunftMitKonto);
 }

@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
 	leeresBenutzerFormular,
 	benutzerFormularAus,
-	benutzerNutzlast
+	benutzerNutzlast,
+	AUSWAHLEN,
+	angeboten
 } from './benutzerFormular.js';
 
 // Das Formular führt ein Konto: Name, E-Mail, Rolle, aktiv — und die Ausweisnummer, die in
@@ -193,5 +195,26 @@ describe('benutzerFormular', () => {
 		// Zurück zu IMAP: Die Kennung geht leer mit, ein Rest aus dem Feld nicht.
 		ldap.anmeldeverfahren = 'imap';
 		expect(benutzerNutzlast(ldap)).toEqual({ anmeldeverfahren: 'imap', ldap_kennung: '' });
+	});
+});
+
+// Die Rolle Administrator vergibt nur ein Administrator (admin_schutz.go, pruefeAdminVergabe).
+// Wer manage_users ohne die Rolle hat, sieht sie abgeschaltet, nicht entfernt (M3 Menus).
+describe('angeboten', () => {
+	const [rolle, verfahren] = AUSWAHLEN;
+	const admin = (/** @type {any} */ bearbeiter) =>
+		angeboten(rolle, bearbeiter).find((o) => o.value === 'admin');
+
+	it('schaltet die Rolle Administrator für Nicht-Administratoren ab und sagt warum', () => {
+		expect(admin({ rolle: 'leitung' })).toMatchObject({
+			disabled: true,
+			zusatz: 'vergibt nur ein Administrator'
+		});
+		expect(angeboten(rolle, { rolle: 'leitung' }).filter((o) => 'disabled' in o)).toHaveLength(1);
+	});
+
+	it('lässt sie einem Administrator offen und die anderen Felder unberührt', () => {
+		expect(admin({ rolle: 'admin' })).not.toHaveProperty('disabled');
+		expect(angeboten(verfahren, { rolle: 'leitung' })).toBe(verfahren.options);
 	});
 });

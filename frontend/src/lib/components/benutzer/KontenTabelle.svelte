@@ -8,7 +8,7 @@
 	import TabelleSortierKopf, { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
-	import { rollenName } from './benutzerRollen.js';
+	import { rollenName, istAdmin } from './benutzerRollen.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import { passtZurSuche } from '../../utils/suchnorm.js';
@@ -41,6 +41,12 @@
 			passtZurSuche(suchtext, u.vorname, u.nachname, u.email, u.barcode_id, rollenName(u.rolle))
 		)
 	);
+
+	// Das Konto eines Administrators bearbeitet und löscht nur ein Administrator (admin_schutz.go);
+	// die Knöpfe stehen dann abgeschaltet da, mit dem Satz des Servers.
+	const NUR_ADMIN = 'Das Konto eines Administrators bearbeitet nur ein Administrator';
+	/** @param {any} konto */
+	const nurAdmin = (konto) => istAdmin(konto) && !istAdmin(authStore.currentUser);
 
 	/** Welcher Server das Passwort prüft. @param {any} konto */
 	const anmeldung = (konto) => (konto.anmeldeverfahren === 'ldap' ? 'LDAP' : 'IMAP');
@@ -110,6 +116,7 @@
 				{#each geordnet as user (user.id)}
 					<!-- Das eigene Konto löscht niemand; der Server lehnt es ab, der Knopf sagt es vorher. -->
 					{@const eigenes = user.id === authStore.currentUser?.user_id}
+					{@const gesperrt = nurAdmin(user)}
 					<tr>
 						<!-- Name und Adresse geben nach, notfalls mitten im Wort: Sonst schöbe ein langer
 						     Nachname oder eine Adresse die Knöpfe aus dem Fenster. -->
@@ -138,7 +145,8 @@
 									variant="symbol"
 									size="sm"
 									onclick={() => oeffneKonto(user)}
-									data-tip="Bearbeiten"
+									disabled={gesperrt}
+									data-tip={gesperrt ? NUR_ADMIN : 'Bearbeiten'}
 									aria-label="{user.vorname} {user.nachname} bearbeiten"
 								>
 									<Icon name="edit" />
@@ -148,8 +156,12 @@
 									size="sm"
 									loeschen
 									onclick={() => frageLoeschen(user)}
-									disabled={eigenes}
-									data-tip={eigenes ? 'Das eigene Konto lässt sich nicht löschen' : 'Löschen'}
+									disabled={eigenes || gesperrt}
+									data-tip={eigenes
+										? 'Das eigene Konto lässt sich nicht löschen'
+										: gesperrt
+											? NUR_ADMIN
+											: 'Löschen'}
 									aria-label="{user.vorname} {user.nachname} löschen"
 								>
 									<Icon name="delete" />

@@ -165,6 +165,27 @@ func TestDSGVOAuskunft_KontoVerlangtKontenrecht(t *testing.T) {
 			t.Errorf("%s: die Antwort an die Leitung enthält die Adresse des gelöschten Kontos", name)
 		}
 	}
+	// Die Akte zählt das gelöschte Konto, damit sie den Knopf vorher sperrt (darfAuskunftUeber).
+	fruehereKonten := func(leserID string) int {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "/api/schueler/"+leserID, nil)
+		req.SetPathValue("id", leserID)
+		rec := httptest.NewRecorder()
+		srv.Leserakte(repository.NewLeserAbfragen(pool))(rec, req)
+		var akte struct {
+			FruehereKonten *int `json:"fruehere_konten"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &akte); err != nil || akte.FruehereKonten == nil {
+			t.Fatalf("Akte %s = %d %s, erwartet ein Feld fruehere_konten", leserID, rec.Code, rec.Body.String())
+		}
+		return *akte.FruehereKonten
+	}
+	if n := fruehereKonten(fritzLeser); n != 1 {
+		t.Errorf("Akte mit gelöschtem Konto: fruehere_konten = %d, erwartet 1", n)
+	}
+	if n := fruehereKonten(ottoLeser); n != 0 {
+		t.Errorf("Gegenprobe: Akte ohne Konto: fruehere_konten = %d, erwartet 0", n)
+	}
 
 	rec := rufe(srv.DSGVOAuskunft(), ritaLeser, ada, auth.RolleAdmin)
 	if rec.Code != http.StatusOK {

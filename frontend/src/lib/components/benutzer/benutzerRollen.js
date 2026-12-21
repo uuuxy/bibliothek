@@ -28,3 +28,10 @@ export const ROLLEN_AUSWAHL = ROLLEN.map((r) => ({
  * @param {string} rolle
  */
 export const rollenName = (rolle) => ROLLEN.find((r) => r.value === rolle)?.name ?? rolle;
+
+/**
+ * Trägt das Konto die Rolle Administrator? Ein Administratorkonto bearbeitet und vergibt nur ein
+ * Administrator (internal/api/benutzer/admin_schutz.go); der Server fragt die Rolle, kein Recht.
+ * @param {{ rolle?: string } | null | undefined} konto
+ */
+export const istAdmin = (konto) => konto?.rolle === 'admin';
