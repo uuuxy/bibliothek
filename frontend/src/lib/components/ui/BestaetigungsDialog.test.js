@@ -103,3 +103,25 @@ describe('BestaetigungsDialog mit eigener Frage', () => {
 		expect(await offen).toBeNull();
 	});
 });
+
+// Die Mail einer Bestellung lässt sich nicht zurückholen, zerstört aber nichts: Der Fokus steht auf
+// „Abbrechen“ wie bei einer gefährlichen Frage, damit das Enter eines Scans nichts sendet; die
+// Aktion bleibt in der Hauptfarbe (M3, Dialogs: Initial focus auf dem ersten bedienbaren Element).
+describe('BestaetigungsDialog: unwiderruflich', () => {
+	it('setzt den Fokus auf Abbrechen und färbt die Aktion nicht als Fehler', async () => {
+		const screen = render(BestaetigungsDialog, {
+			frage: {
+				titel: 'Bestellung an Musterbuch senden?',
+				aktion: 'Bestellung senden',
+				abbruch: 'Abbrechen',
+				unwiderruflich: true
+			},
+			onantwort: () => {}
+		});
+		const abbrechen = screen.getByRole('button', { name: 'Abbrechen' });
+		await waitFor(() => expect(document.activeElement).toBe(abbrechen));
+		const senden = screen.getByRole('button', { name: 'Bestellung senden' });
+		expect(senden.className).not.toMatch(/bg-error/);
+		expect(senden.className).toMatch(/bg-primary/);
+	});
+});

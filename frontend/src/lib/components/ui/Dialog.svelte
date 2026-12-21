@@ -76,8 +76,15 @@
 			? 'p-0 sm:p-4'
 			: 'p-4'} animate-fade-in"
 		role="presentation"
+		onmousedown={(e) => {
+			// Der Schleier nimmt dem Dialog den Fokus nicht (M3: „Dialogs retain focus until dismissed“);
+			// sonst stünde er nach einem Doppelklick auf der Seite dahinter, außerhalb der Fokusfalle.
+			if (e.target === e.currentTarget) e.preventDefault();
+		}}
 		onclick={(e) => {
-			if (e.target === e.currentTarget) onclose?.();
+			// Öffnet der erste Klick eines Doppelklicks den Dialog, trifft der zweite schon den Schleier
+			// (detail zählt die Klicks); er schlösse ihn, bevor jemand ihn lesen kann.
+			if (e.target === e.currentTarget && e.detail < 2) onclose?.();
 		}}
 	>
 		<!-- Kein Rahmen: M3 gibt dem Dialog `container-elevation: level3` und weder

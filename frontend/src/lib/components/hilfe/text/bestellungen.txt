@@ -6,7 +6,8 @@
 1. Such unter „Titel suchen & hinzufügen“. Gefunden wird im eigenen Bestand und in der DNB („Vorhanden“ oder „Neu“).
 2. Trag im Fenster Signatur, Schlagworte und Menge ein und klick auf „In den Warenkorb“.
 3. Wähl rechts in der „Zusammenfassung“ den Lieferanten.
-4. Klick auf „Bestellung auslösen“. Die Mail geht sofort an den Händler. Bei mehreren Töpfen heißt der Knopf „… Bestellungen auslösen“.
+4. Klick auf „Bestellung auslösen“. Bei mehreren Töpfen heißt der Knopf „… Bestellungen auslösen“.
+5. Prüf im Fenster Lieferant, Exemplare, Summe und Mail-Adresse und klick auf „Bestellung senden“. Die Mail geht sofort an den Händler.
 = Menge: Wie viele Exemplare. Mit Plus und Minus im Warenkorb änderbar.
 = Topf: Woraus bezahlt wird: Lernmittelfreiheit (Land), Schülerbücherei (Schulträger) oder Spende (ohne Topf). Das Programm schlägt ihn nach der Art des Buchs vor. Je Topf geht eine eigene Bestellung hinaus.
 = Ladenpreis: Nur wenn Preise erfasst werden. Der Preis im Laden; den Nachlass des Lieferanten zieht das Programm je Topf ab, der Kopf jedes Topfs nennt den Betrag danach.
@@ -15,6 +16,7 @@
 - Menge verringern, Menge erhöhen: Minus und Plus im Warenkorb.
 - Entfernen: Nimmt eine Position aus dem Warenkorb.
 ! Die DNB ist nicht erreichbar: Im eigenen Bestand findet die Suche trotzdem. Versuch es später noch einmal.
+! Nicht gesendet, der Warenkorb hat sich inzwischen geändert: Jemand hat ihn an einem anderen Rechner geändert, während das Fenster offen war. Prüf ihn und klick noch einmal auf „Bestellung auslösen“.
 ! Bestellungen gehen ohne Bestätigungs-Link raus: „Einstellungen öffnen“ führt hin: Unter Erreichbarkeit & Alarme fehlt die öffentliche Adresse.
 * Den Warenkorb teilen alle, die bestellen dürfen: Was jemand hineinlegt oder ändert, steht sofort auch bei den anderen. Er bleibt stehen, bis bestellt ist, auch nach dem Abmelden.
 ## Bestellbedarf | Bestellungen › Bestellungen › Bestellbedarf | view_orders

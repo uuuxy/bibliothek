@@ -350,6 +350,32 @@ describe('bestellStore.submitOrder', () => {
 		expect(bestellPayload(apiPostMock).items[0].menge).toBe(4);
 	});
 
+	// Die Rückfrage davor (BestellZusammenfassung) zeigt, was hinausgeht. Ob sie noch stimmt, prüft
+	// nochGleich erst, wenn alles angekommen ist, was unterwegs war; stimmt sie nicht, geht nichts.
+	it('prüft nochGleich nach den Änderungen am Warenkorb und sendet bei false nichts', async () => {
+		bestellAntwort({ status: 'success', message: 'ok' });
+		imKorb(zeile('t1'));
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.patch).mockImplementationOnce(
+			() => new Promise((fertig) => (antworte = fertig))
+		);
+		void warenkorb.aendere(bestellStore.cart[0], { menge: 4 });
+		const gesehen = /** @type {number[]} */ ([]);
+		const bestellung = bestellStore.submitOrder(() => {
+			gesehen.push(bestellStore.cart[0].menge);
+			return false;
+		});
+		await new Promise((weiter) => setTimeout(weiter, 0));
+		expect(gesehen).toEqual([]);
+
+		antworte({ ok: true, json: async () => [zeile('t1', { menge: 5 })] });
+		await bestellung;
+		expect(gesehen).toEqual([5]);
+		expect(hatBestellungGesendet(apiPost)).toBe(false);
+		expect(bestellStore.submitting).toBe(false);
+	});
+
 	// Lehnt der Server die Änderung ab, zeigt das Fenster wieder seinen Stand. Bestellt wird erst
 	// auf den nächsten Klick: nicht, was eben abgelehnt wurde, und nichts, was niemand gesehen hat.
 	it('bestellt nicht, wenn eine Änderung am Warenkorb scheitert', async () => {

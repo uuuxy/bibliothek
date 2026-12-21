@@ -1157,7 +1157,8 @@
 			"s-bestellen-3",
 			"s-bestellen-4",
 			"s-bestellen-5",
-			"s-bestellen-6"
+			"s-bestellen-6",
+			"s-bestellen-7"
 		],
 		"stellen": {
 			"s0": {
@@ -1199,6 +1200,14 @@
 				"h": 6.06,
 				"rund": 999,
 				"blick": 79.5
+			},
+			"s5": {
+				"x": 48.64,
+				"y": 58.6,
+				"b": 13.55,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 55.41
 			}
 		},
 		"staende": [
@@ -1207,7 +1216,8 @@
 			[1, 2, "s2", "In den Warenkorb", "oben"],
 			[2, 3, "s3", "Lieferanten wählen", "unten"],
 			[3, 4, "s4", "Bestellung auslösen", "oben"],
-			[-1, 5, "", "", ""]
+			[4, 5, "s5", "Bestellung senden", "oben"],
+			[-1, 6, "", "", ""]
 		],
 		"ende": "Die Bestellung ist beim Händler."
 	},

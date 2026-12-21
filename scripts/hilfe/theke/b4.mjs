@@ -11,7 +11,7 @@ if (los('vorgemerkt')) {
 	const s = strecke('vorgemerkt', p);
 	await s.stand(1, feld(p), 'Buch scannen');
 	await scan(p, 'B-40025');
-	pruefe('Fenster', await alarmText(), /Achtung! Vorgemerkt! Dieses Medium wurde reserviert Achtung: Exemplar nicht ins Regal stellen! „Sternenfahrt“ Vorgemerkt für: Nora Eiche, 07A Verstanden/);
+	pruefe('Fenster', await alarmText(), /Achtung! Vorgemerkt! Ein Leser wartet auf dieses Buch Achtung: Exemplar nicht ins Regal stellen! „Sternenfahrt“ Vorgemerkt für: Nora Eiche, 07A Verstanden/);
 	pruefe('Buch', bei('B-40025'), 'frei'); pruefe('Vormerkung', vorm(), /Nora abholbereit/);
 	await still(p);
 	await s.stand(2, alarm(p), 'Für wen ist es?', 'unten');

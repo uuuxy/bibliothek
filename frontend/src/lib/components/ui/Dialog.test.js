@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import Dialog from './Dialog.svelte';
 
@@ -36,5 +36,40 @@ describe('Dialog: Name', () => {
 			children: schnipsel('<h2 id="fremder-titel">Fremder Titel</h2>')
 		});
 		expect(b.getByRole('dialog', { name: 'Fremder Titel' })).toBeTruthy();
+	});
+});
+
+// Öffnet der erste Klick eines Doppelklicks einen Dialog („Bestellung auslösen“), trifft der zweite
+// schon den Schleier. Er schloss den Dialog, bevor jemand ihn lesen konnte; wer doppelt klickt, kam
+// so nie zur Rückfrage.
+describe('Dialog: Klick auf den Schleier', () => {
+	it('schließt beim einfachen Klick, nicht beim zweiten Klick eines Doppelklicks', async () => {
+		const onclose = vi.fn();
+		const screen = render(Dialog, { open: true, onclose, children: schnipsel('<p>Inhalt</p>') });
+		const schleier = /** @type {HTMLElement} */ (
+			screen.container.querySelector('[role="presentation"]')
+		);
+
+		await fireEvent.click(schleier, { detail: 2 });
+		expect(onclose).not.toHaveBeenCalled();
+
+		await fireEvent.click(schleier, { detail: 1 });
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+
+	// Der zweite Klick schließt nicht mehr; nähme sein Druck dem Dialog den Fokus, stünde er auf der
+	// Seite dahinter, und Tab liefe an der Fokusfalle vorbei (M3: „Dialogs retain focus until dismissed“).
+	it('nimmt dem Dialog beim Druck auf den Schleier den Fokus nicht', async () => {
+		const screen = render(Dialog, {
+			open: true,
+			onclose: vi.fn(),
+			children: schnipsel('<p>x</p>')
+		});
+		const schleier = /** @type {HTMLElement} */ (
+			screen.container.querySelector('[role="presentation"]')
+		);
+		expect(await fireEvent.mouseDown(schleier), 'Standard des Drucks verhindert').toBe(false);
+		const inhalt = /** @type {HTMLElement} */ (screen.getByText('x'));
+		expect(await fireEvent.mouseDown(inhalt), 'im Dialog bleibt der Druck, wie er ist').toBe(true);
 	});
 });

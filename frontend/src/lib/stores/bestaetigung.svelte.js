@@ -22,13 +22,16 @@ import { AUSSONDERUNGSGRUENDE, GRUND_VORGABE } from '../utils/aussonderungsgruen
  * pre-selected"). `zusatz`: ein Hinweis mit Liste und ein eigenes Kästchen; angekreuzt nennt der
  * Knopf `aktionMit`, und mit `noetig` geht er erst, wenn es angekreuzt ist (M3, Dialogs: „Disable
  * confirming actions until a choice is made."). Mit `gesperrt` steht das Kästchen abgeschaltet da,
- * der Satz darunter nennt den Grund, etwa das fehlende Recht.
+ * der Satz darunter nennt den Grund, etwa das fehlende Recht. `unwiderruflich`: Was sich nicht
+ * zurückholen lässt, ohne etwas zu zerstören (die Mail einer Bestellung), bekommt den Fokus auf
+ * „Abbrechen“ wie `gefaehrlich`, die Aktion aber in der Hauptfarbe.
  * @typedef {{
  *   titel: string,
  *   text?: string,
  *   aktion?: string,
  *   abbruch?: string,
  *   gefaehrlich?: boolean,
+ *   unwiderruflich?: boolean,
  *   auswahl?: { beschriftung: string, optionen: { wert: string, text: string }[], vorgabe: string },
  *   zusatz?: { hinweis: string, liste?: string[], nachsatz?: string, kaestchen: string, aktionMit: string, noetig?: boolean, gesperrt?: string }
  * }} Rueckfrage

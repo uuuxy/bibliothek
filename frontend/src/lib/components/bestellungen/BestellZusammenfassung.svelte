@@ -4,6 +4,9 @@
      sich bedienen lässt, steht in der Liste. -->
 <script>
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
+	import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
+	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { bestellFrage, ZAHLWORT } from './bestellMeldung.js';
 	import Select from '../ui/Select.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import Button from '../ui/Button.svelte';
@@ -12,10 +15,21 @@
 	import { formatEuro, anzahlText } from '../../utils/format.js';
 
 	const anzahlBestellungen = $derived(bestellStore.gruppen.length);
-	// Höchstens drei Töpfe, also höchstens drei Mails.
-	/** @type {Record<number, string>} */
-	const ZAHLWORT = { 2: 'zwei', 3: 'drei' };
 	const exemplare = $derived(anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare'));
+
+	// Die Mail an den Händler lässt sich nicht zurückholen: Erst zeigt das Fenster, was hinausgeht,
+	// und bestellt wird nur, was es zeigte. Den Warenkorb teilen alle, die bestellen dürfen; ändert
+	// ihn ein anderer Rechner, solange das Fenster offen ist, geht nichts hinaus.
+	async function ausloesen() {
+		const frage = bestellFrage(bestellStore);
+		const gezeigt = JSON.stringify(frage);
+		const nochGleich = () => {
+			if (JSON.stringify(bestellFrage(bestellStore)) === gezeigt) return true;
+			snackbars.addToast('Nicht gesendet, der Warenkorb hat sich inzwischen geändert', 'warning');
+			return false;
+		};
+		if ((await bestaetigen(frage)) && nochGleich()) await bestellStore.submitOrder(nochGleich);
+	}
 </script>
 
 <div>
@@ -93,7 +107,7 @@
 			<div class="space-y-2">
 				<Button
 					size="lg"
-					onclick={() => bestellStore.submitOrder()}
+					onclick={ausloesen}
 					disabled={bestellStore.submitting || !bestellStore.selectedSupplier}
 					class="w-full sm:w-auto"
 				>

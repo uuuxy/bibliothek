@@ -4,9 +4,10 @@
      fragt. Aufbau nach M3: Überschrift, erklärender Text, Aktionen rechts — Abbrechen
      als Text-Button, die Aktion gefüllt; bei `gefaehrlich` in der Fehlerfarbe.
 
-     Fokus: Bei einer gefährlichen Frage steht der Fokus auf „Abbrechen", sonst auf der
-     Aktion. Enter bestätigt damit nur, was man auch mit der Maus als Vorgabe nähme —
-     confirm() bestätigte per Enter IMMER, auch das Löschen von 300 Büchern.
+     Fokus: Bei einer gefährlichen oder unwiderruflichen Frage steht der Fokus auf „Abbrechen",
+     sonst auf der Aktion. Enter bestätigt damit nur, was man auch mit der Maus als Vorgabe nähme —
+     confirm() bestätigte per Enter IMMER, auch das Löschen von 300 Büchern. Ein Scan endet mit
+     Enter; vor einer Bestellung schickt er so keine Mail an den Händler.
      Escape und Klick auf den Hintergrund schließen ohne Antwort (Dialog.svelte): Für
      bestaetigen ist das „nein", fragen unterscheidet es vom zweiten Knopf.
 
@@ -51,7 +52,7 @@
 
 	$effect(() => {
 		if (!frage) return;
-		const ziel = frage.gefaehrlich ? abbruchKnopf : aktionKnopf;
+		const ziel = frage.gefaehrlich || frage.unwiderruflich ? abbruchKnopf : aktionKnopf;
 		// Der Dialog rendert im selben Tick; der Fokus braucht das fertige DOM.
 		queueMicrotask(() => ziel?.focus());
 	});

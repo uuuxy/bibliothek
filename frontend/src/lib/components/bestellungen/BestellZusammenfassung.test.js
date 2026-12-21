@@ -1,14 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/svelte';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
-	apiGet: vi.fn(async () => [])
+	apiGet: vi.fn(async () => []),
+	apiPost: vi.fn(async () => ({ status: 'success', message: 'ok', ordered_qty: 3 }))
 }));
 
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
 import { warenkorb } from '../../stores/warenkorb.svelte.js';
+import { apiPost } from '../../apiFetch.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import BestellZusammenfassung from './BestellZusammenfassung.svelte';
+import BestaetigungsDialog from '../ui/BestaetigungsDialog.svelte';
 import Warenkorb from './Warenkorb.svelte';
 import { flushSync } from 'svelte';
 
@@ -96,5 +100,112 @@ describe('Bestellung: je Topf der Nachlass des Lieferanten', () => {
 		expect(screen.getByText('25,20 €')).toBeTruthy();
 		expect(screen.getByText('91,07 €')).toBeTruthy();
 		expect(screen.getByText('Haupt bekommt zwei Mails, je Topf eine')).toBeTruthy();
+	});
+});
+
+// Die Mail an den Händler lässt sich nicht zurückholen: Erst fragt ein Fenster mit Lieferant,
+// Exemplaren, Summe und der Adresse, an die die Mail geht. „Abbrechen“ schickt nichts, und hat ein
+// anderer Rechner den geteilten Warenkorb geändert, solange das Fenster offen war, auch nicht.
+describe('Bestellung auslösen: erst die Rückfrage', () => {
+	beforeEach(() => {
+		bestellStore.suppliers = [
+			{
+				...HAUPT,
+				email: 'bestellung@haupt.example',
+				nachlass_je_topf: { land: 12, schultraeger: 10, spende: 10 }
+			}
+		];
+		bestellStore.selectedSupplierId = 's1';
+		bestellStore.preiseErfassen = true;
+		warenkorb.positionen = [{ ...BUCH, menge: 3, preis: 24.95 }];
+		vi.mocked(apiPost).mockClear();
+	});
+	afterEach(() => {
+		warenkorb.positionen = [];
+		bestellStore.suppliers = [];
+		bestellStore.selectedSupplierId = '';
+	});
+
+	const gesendet = () => vi.mocked(apiPost).mock.calls.some(([url]) => url === '/api/bestellungen');
+	async function oeffne() {
+		render(BestellZusammenfassung);
+		render(BestaetigungsDialog);
+		await fireEvent.click(screen.getByRole('button', { name: /Bestellung(?:en)? auslösen/ }));
+		return screen.findByRole('dialog');
+	}
+
+	it('nennt Lieferant, Exemplare, Summe und Adresse; „Abbrechen“ schickt nichts', async () => {
+		const dialog = await oeffne();
+		expect(within(dialog).getByRole('heading').textContent).toBe('Bestellung an Haupt senden?');
+		expect(
+			within(dialog).getByText('3 Exemplare für 65,87 €, per Mail an bestellung@haupt.example')
+		).toBeTruthy();
+		const abbrechen = within(dialog).getByRole('button', { name: 'Abbrechen' });
+		await waitFor(() => expect(document.activeElement).toBe(abbrechen));
+
+		await fireEvent.click(abbrechen);
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+		expect(gesendet()).toBe(false);
+	});
+
+	it('„Bestellung senden“ schickt sie an den gewählten Lieferanten', async () => {
+		const dialog = await oeffne();
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Bestellung senden' }));
+		await waitFor(() => expect(gesendet()).toBe(true));
+		expect(apiPost).toHaveBeenCalledWith(
+			'/api/bestellungen',
+			expect.objectContaining({ supplier_id: 's1', mittel: 'land' }),
+			expect.anything()
+		);
+	});
+
+	it('geht nicht hinaus, wenn sich der Warenkorb geändert hat, während das Fenster offen war', async () => {
+		const toast = vi.spyOn(snackbars, 'addToast');
+		const dialog = await oeffne();
+		flushSync(() => (warenkorb.positionen = [{ ...BUCH, menge: 4, preis: 24.95 }]));
+
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Bestellung senden' }));
+		await waitFor(() =>
+			expect(toast).toHaveBeenCalledWith(
+				'Nicht gesendet, der Warenkorb hat sich inzwischen geändert',
+				'warning'
+			)
+		);
+		expect(gesendet()).toBe(false);
+		toast.mockRestore();
+	});
+
+	it('sagt es auch, wenn ein anderer Rechner inzwischen alles bestellt hat', async () => {
+		const toast = vi.spyOn(snackbars, 'addToast');
+		const dialog = await oeffne();
+		const senden = within(dialog).getByRole('button', { name: 'Bestellung senden' });
+		flushSync(() => (warenkorb.positionen = []));
+
+		await fireEvent.click(senden);
+		await waitFor(() =>
+			expect(toast).toHaveBeenCalledWith(
+				'Nicht gesendet, der Warenkorb hat sich inzwischen geändert',
+				'warning'
+			)
+		);
+		expect(gesendet()).toBe(false);
+		toast.mockRestore();
+	});
+
+	it('nennt bei zwei Töpfen die zwei Mails', async () => {
+		warenkorb.positionen = [
+			{ ...BUCH, menge: 3, preis: 24.95 },
+			{ ...BUCH, id: 't2', titel: 'Momo', menge: 2, preis: 14, mittel: 'spende' }
+		];
+		const dialog = await oeffne();
+		expect(within(dialog).getByRole('heading').textContent).toBe('Bestellungen an Haupt senden?');
+		expect(
+			within(dialog).getByText(
+				'5 Exemplare für 91,07 €, in zwei Mails an bestellung@haupt.example, je Topf eine'
+			)
+		).toBeTruthy();
+		expect(within(dialog).getByRole('button', { name: 'Bestellungen senden' })).toBeTruthy();
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 	});
 });

@@ -1,6 +1,40 @@
-// Die Meldung nach „Bestellung auslösen“: Je Topf geht eine Bestellung hinaus, gemeldet wird in
-// einer Snackbar für alle, weil eine zweite die erste ersetzte.
-import { anzahlText, verbindeSaetze } from '../../utils/format.js';
+// Was „Bestellung auslösen“ sagt: vorher die Rückfrage mit dem, was hinausgeht, danach die Meldung.
+// Je Topf geht eine Bestellung hinaus, gemeldet wird in einer Snackbar für alle, weil eine zweite
+// die erste ersetzte.
+import { anzahlText, formatEuro, verbindeSaetze } from '../../utils/format.js';
+
+/** Höchstens drei Töpfe, also höchstens drei Mails. @type {Record<number, string>} */
+export const ZAHLWORT = { 2: 'zwei', 3: 'drei' };
+
+/**
+ * Die Rückfrage vor dem Senden. Die Mail an den Händler lässt sich nicht zurückholen; das Fenster
+ * nennt deshalb Lieferant, Exemplare, Summe und die Adresse, an die sie geht (M3 Dialogs: „Basic
+ * dialogs can give people the ability to provide confirmation of a choice before committing to
+ * it“). Ohne Preiserfassung fehlt die Summe wie in der Zusammenfassung.
+ * @param {{ selectedSupplier: { name: string, email: string } | null, gruppen: unknown[], total: number, totalQty: number, preiseErfassen: boolean }} stand
+ * @returns {import('../../stores/bestaetigung.svelte.js').Rueckfrage}
+ */
+export function bestellFrage({
+	selectedSupplier: lieferant,
+	gruppen,
+	total,
+	totalQty,
+	preiseErfassen
+}) {
+	const mails = gruppen.length;
+	const exemplare = anzahlText(totalQty, 'Exemplar', 'Exemplare');
+	const was = preiseErfassen ? `${exemplare} für ${formatEuro(total)}` : exemplare;
+	const wohin =
+		mails > 1
+			? `in ${ZAHLWORT[mails] ?? mails} Mails an ${lieferant?.email}, je Topf eine`
+			: `per Mail an ${lieferant?.email}`;
+	return {
+		titel: `${mails > 1 ? 'Bestellungen' : 'Bestellung'} an ${lieferant?.name} senden?`,
+		text: `${was}, ${wohin}`,
+		aktion: mails > 1 ? 'Bestellungen senden' : 'Bestellung senden',
+		unwiderruflich: true
+	};
+}
 
 /**
  * Der Satz zur Bestellung eines Topfs: was der Server meldet und, wenn er sie nennt, die Zahl der
