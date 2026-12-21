@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -170,11 +171,12 @@ func SetzeSchlagworte(ctx context.Context, q Datenbank, titelID string, roh []st
 	// „gibt es schon in anderer Schreibweise" — dann bleibt die vorhandene Zeile stehen.
 	// In fester Folge: Zwei Plätze, die dieselben neuen Wörter in anderer Folge anlegen,
 	// warteten sonst aufeinander, und Postgres bräche einen ab (40P01).
+	geordnet := slices.Clone(woerter)
+	slices.SortFunc(geordnet, func(a, b string) int { return strings.Compare(strings.ToLower(a), strings.ToLower(b)) })
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO schlagworte (wort)
-		SELECT w FROM unnest($1::text[]) WITH ORDINALITY AS u(w, nr)
-		ORDER BY lower(w), nr
-		ON CONFLICT (lower(wort)) DO NOTHING`, woerter); err != nil {
+		SELECT unnest($1::text[])
+		ON CONFLICT (lower(wort)) DO NOTHING`, geordnet); err != nil {
 		return nil, fmt.Errorf("schlagworte anlegen: %w", err)
 	}
 
