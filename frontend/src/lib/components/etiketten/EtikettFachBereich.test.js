@@ -74,6 +74,19 @@ describe('Etiketten für ein ganzes Fach oder einen Nummernbereich', () => {
 		);
 	});
 
+	it('gleicht einen Scan mit US-Tastenbelegung an wie jedes Scanfeld', async () => {
+		server(BIENE);
+		render(EtikettFachBereich);
+		const von = screen.getByRole('textbox', { name: 'Erste Nummer' });
+		const bis = screen.getByRole('textbox', { name: 'Letzte Nummer' });
+		await fireEvent.input(von, { target: { value: 'Bß00100' } });
+		await fireEvent.input(bis, { target: { value: 'bß00150' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));
+
+		await vi.waitFor(() => expect(druckWarteschlange.copies).toEqual(BIENE));
+		expect(apiGet).toHaveBeenCalledWith('/api/exemplare/etiketten-auswahl?von=B-00100&bis=B-00150');
+	});
+
 	it('sagt, wenn nichts zutrifft, und lässt den Druckauftrag leer', async () => {
 		server([]);
 		render(EtikettFachBereich);

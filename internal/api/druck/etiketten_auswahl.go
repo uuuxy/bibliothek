@@ -17,7 +17,7 @@ import (
 
 // exemplarNummerMuster ist eine Exemplarnummer mit Vorsatz wie B-00100 oder ohne wie eine
 // Mediennummer aus der bisherigen Bibliothekssoftware. Mehr als zwölf Ziffern hat nur der Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware;
-// ihn rechnet service.ExemplarKandidaten auf die Nummer zurück.
+// ihn rechnet service.DekodiereAltsoftwareEtikett auf die Nummer zurück.
 var exemplarNummerMuster = regexp.MustCompile(`^([A-Z]+-)?([0-9]{1,12})$`)
 
 // EtikettenAuswahl liefert die Exemplare für einen Druck über ein ganzes Fach (?fach=) oder einen
@@ -52,7 +52,7 @@ func (t *Tueren) ladeAuswahl(r *http.Request) ([]repository.EtikettExemplar, err
 	if fach := strings.TrimSpace(q.Get("fach")); fach != "" {
 		zeilen, err = repository.LadeEtikettenDesFachs(r.Context(), t.DB.Pool, fach, MaxBuchEtiketten+1)
 	} else {
-		bereich, fehler := leseNummernBereich(q.Get("von"), q.Get("bis"))
+		bereich, fehler := t.leseNummernBereich(r.Context(), q.Get("von"), q.Get("bis"))
 		if fehler != nil {
 			return nil, fehler
 		}
@@ -93,19 +93,19 @@ func (t *Tueren) ladeBereich(ctx context.Context, bereich repository.ExemplarNum
 
 // leseNummernBereich liest die erste und die letzte Nummer, beide von derselben Art. Steht die
 // größere vorn, tauscht es sie: Gemeint ist derselbe Bereich.
-func leseNummernBereich(von, bis string) (repository.ExemplarNummernBereich, error) {
+func (t *Tueren) leseNummernBereich(ctx context.Context, von, bis string) (repository.ExemplarNummernBereich, error) {
 	von, bis = strings.TrimSpace(von), strings.TrimSpace(bis)
 	if von == "" || bis == "" {
 		return repository.ExemplarNummernBereich{}, apierrors.BadRequest(
 			"Bitte ein Fach oder die erste und die letzte Nummer angeben", nil)
 	}
-	vorsatz, erste, ok := leseExemplarNummer(von)
-	if !ok {
-		return repository.ExemplarNummernBereich{}, apierrors.BadRequest(fmt.Sprintf("„%s“ ist keine Exemplarnummer", von), nil)
+	vorsatz, erste, err := t.leseGrenze(ctx, von)
+	if err != nil {
+		return repository.ExemplarNummernBereich{}, err
 	}
-	vorsatzBis, letzte, ok := leseExemplarNummer(bis)
-	if !ok {
-		return repository.ExemplarNummernBereich{}, apierrors.BadRequest(fmt.Sprintf("„%s“ ist keine Exemplarnummer", bis), nil)
+	vorsatzBis, letzte, err := t.leseGrenze(ctx, bis)
+	if err != nil {
+		return repository.ExemplarNummernBereich{}, err
 	}
 	if vorsatz != vorsatzBis {
 		return repository.ExemplarNummernBereich{}, apierrors.BadRequest(fmt.Sprintf(
@@ -117,10 +117,35 @@ func leseNummernBereich(von, bis string) (repository.ExemplarNummernBereich, err
 	return repository.ExemplarNummernBereich{Vorsatz: vorsatz, Von: erste, Bis: letzte}, nil
 }
 
-// leseExemplarNummer liest eine Grenze, wie die Theke einen Scan liest (service.ExemplarKandidaten):
-// getippt, als Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware oder mit Prüfzeichen. Groß und klein zählen nicht.
-func leseExemplarNummer(text string) (vorsatz string, zahl int64, ok bool) {
-	for _, kandidat := range service.ExemplarKandidaten(strings.ToUpper(text)) {
+// leseGrenze liest eine Grenze. Trägt ein Exemplar den Wert, gefunden wie an der Theke
+// (service.ErkenneExemplar), zählt dessen Nummer: So gilt ein Etikett mit Prüfzeichen von Code 39
+// ohne das Zeichen. Sonst zählt der Wert selbst. Groß und klein zählen nicht.
+func (t *Tueren) leseGrenze(ctx context.Context, text string) (vorsatz string, zahl int64, err error) {
+	wert := strings.ToUpper(text)
+	treffer, err := service.ErkenneExemplar(ctx, repository.NewKatalogAbfragen(t.DB.Pool), wert)
+	if err != nil {
+		return "", 0, apierrors.Internal("Fehler beim Lesen der Exemplarnummer", err)
+	}
+	if treffer != nil {
+		wert = treffer.Barcode
+	}
+	vorsatz, zahl, ok := leseExemplarNummer(wert)
+	if !ok {
+		return "", 0, apierrors.BadRequest(fmt.Sprintf("„%s“ ist keine Exemplarnummer", text), nil)
+	}
+	return vorsatz, zahl, nil
+}
+
+// leseExemplarNummer liest eine Nummer, getippt oder als Strichcode eines Etiketts aus der
+// bisherigen Bibliothekssoftware. Ein Prüfzeichen trennt es nicht ab: Ob eines angehängt ist, weiß
+// nur die Suche nach dem Exemplar (leseGrenze); sonst gälte etwa eine ISBN, deren letzte Ziffer
+// zufällig wie ein Prüfzeichen aussieht, als zwölfstellige Nummer.
+func leseExemplarNummer(wert string) (vorsatz string, zahl int64, ok bool) {
+	kandidaten := []string{wert}
+	if nummer, istEtikett := service.DekodiereAltsoftwareEtikett(wert); istEtikett {
+		kandidaten = append(kandidaten, nummer)
+	}
+	for _, kandidat := range kandidaten {
 		if teile := exemplarNummerMuster.FindStringSubmatch(kandidat); teile != nil {
 			zahl, err := strconv.ParseInt(teile[2], 10, 64)
 			return teile[1], zahl, err == nil

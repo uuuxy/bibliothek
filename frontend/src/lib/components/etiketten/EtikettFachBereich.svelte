@@ -10,6 +10,7 @@
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Select from '../ui/Select.svelte';
+	import { normalisiereScan } from '../../utils/scanEinordnen.js';
 
 	/** @type {{ id: string, bezeichnung: string }[]} */
 	let faecher = $state([]);
@@ -57,7 +58,11 @@
 
 	function uebernimmBereich() {
 		if (!bereichVollstaendig || laedt) return;
-		uebernimm({ von, bis }, 'Keine Exemplare mit Nummern in diesem Bereich');
+		// Wie jedes Scanfeld: Ein Scanner mit US-Tastenbelegung schreibt „Bß00100“ für B-00100.
+		uebernimm(
+			{ von: normalisiereScan(von), bis: normalisiereScan(bis) },
+			'Keine Exemplare mit Nummern in diesem Bereich'
+		);
 	}
 </script>
 
