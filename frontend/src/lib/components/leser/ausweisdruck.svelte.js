@@ -84,17 +84,14 @@ export function erzeugeAusweisdruck() {
 			startVonHand = true;
 		},
 
-		/**
-		 * @param {any[]} markierte
-		 * @returns {Promise<boolean>} ob gedruckt wurde: Bogen geöffnet oder Druck gestartet
-		 */
+		/** @param {any[]} markierte */
 		async drucke(markierte) {
 			const druckbar = mitAusweisnummer(markierte);
 			if (druckbar.length < markierte.length) {
 				meldeOhneNummer(markierte.filter((leser) => !leser.barcode_id));
 			}
-			if (druckbar.length === 0) return false;
-			if (!(await designFuerDruck())) return false;
+			if (druckbar.length === 0) return;
+			if (!(await designFuerDruck())) return;
 			if (etikettModus) {
 				const offen = await oeffneEtikettenbogen({
 					formatId: idStore.etikettFormat,
@@ -103,12 +100,12 @@ export function erzeugeAusweisdruck() {
 				});
 				// Danach steht die Startposition auf dem nächsten freien Feld, das der Server festhielt.
 				if (offen && (await bogenstand.lade())) startVonHand = false;
-				return Boolean(offen);
+				return;
 			}
 			// Während das Design kam, kann die Liste neu geladen sein: Ohne Karte bliebe das Blatt leer.
 			if (!document.querySelector('.print-card-box')) {
 				snackbars.addToast('Nicht gedruckt, die Liste hat sich inzwischen geändert', 'warning');
-				return false;
+				return;
 			}
 			const style = document.createElement('style');
 			style.textContent = '@media print { @page { size: 85.6mm 53.98mm; margin: 0; } }';
@@ -119,7 +116,6 @@ export function erzeugeAusweisdruck() {
 			style.remove();
 			delete document.body.dataset.printMode;
 			delete document.body.dataset.printSide;
-			return true;
 		}
 	});
 }
