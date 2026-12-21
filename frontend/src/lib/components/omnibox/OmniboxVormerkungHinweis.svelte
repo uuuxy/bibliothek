@@ -1,6 +1,7 @@
 <script>
 	import { omniboxStore } from '../../stores/omnibox.svelte.js';
 	import Button from '../ui/Button.svelte';
+	import Icon from '../ui/Icon.svelte';
 	import { escapeSchliesst } from '../ui/escapeSchliesst.js';
 	import { fokusFalle } from '../ui/fokusFalle.js';
 </script>
@@ -22,9 +23,9 @@
 			use:fokusFalle
 			use:escapeSchliesst={() => (omniboxStore.vormerkungHinweis = null)}
 		>
-			<div class="text-6xl mb-4">🚨</div>
+			<Icon name="notifications_active" groesse={48} class="text-error mx-auto mb-4 block" />
 			<h2 id="omnibox-vormerkung-titel" class="text-2xl text-error mb-2">Achtung! Vorgemerkt!</h2>
-			<p class="text-on-surface-variant mb-2">Dieses Medium wurde reserviert</p>
+			<p class="text-on-surface-variant mb-2">Ein Leser wartet auf dieses Buch</p>
 			<p class="text-on-surface mb-6 text-body-large-emphasized">
 				Achtung: Exemplar nicht ins Regal stellen!
 			</p>

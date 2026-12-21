@@ -26,8 +26,10 @@ const ZEICHNUNGEN = [
 	'src/lib/designer/welleMotiv.js'
 ];
 
-// In BuchCoverUpload steckt das <svg> in einer data:-URI als Platzhalterbild, also kein Symbol.
-const SVG_BESTAND = ['src/inventur/lib/components/admin/BuchCoverUpload.svelte'];
+// Der Bestand handgezeichneter Symbole ist abgebaut; der Test meldet eine neue Datei mit <svg>
+// UND einen Eintrag hier, der inzwischen sauber ist.
+/** @type {string[]} */
+const SVG_BESTAND = [];
 
 const ICON_DATEI = 'src/lib/components/ui/Icon.svelte';
 const SCHRIFT = join(srcRoot, 'styles/schriften/material-symbols-outlined');

@@ -27,7 +27,11 @@
 
 <!-- Lupe, Feld und Kamera-Knopf sind Flex-Geschwister im Pillen-Container (Omnibox.svelte):
      In einer Pille von 48 px kommt die Höhe nicht vom Padding des Feldes. -->
-<Icon name="search" class="text-on-surface group-focus-within:text-primary transition-colors" />
+<Icon
+	name="search"
+	groesse={24}
+	class="text-on-surface group-focus-within:text-primary transition-colors"
+/>
 <input
 	id="omnibox-input"
 	type="text"
@@ -61,5 +65,5 @@
 		? 'bg-secondary-container text-on-secondary-container'
 		: 'text-on-surface-variant'}"
 >
-	<Icon name="photo_camera" />
+	<Icon name="photo_camera" groesse={24} />
 </button>

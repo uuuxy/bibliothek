@@ -59,7 +59,7 @@
 	<!-- Eine Betonung, nicht vier: Der entscheidende Teil ist, auf wen NICHT
 	     gebucht wurde. Wenn jedes zweite Wort fett ist, betont keines mehr. -->
 	<div
-		class="bg-warning-container text-on-warning-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 p-3 text-xs"
+		class="bg-warning-container text-on-warning-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 rounded-lg p-3 text-xs"
 	>
 		<Icon name="warning" />
 		<span>
@@ -73,7 +73,7 @@
 
 {#each omniboxStore.ausgabeHinweise as hinweis (hinweis.exemplar + hinweis.art)}
 	<div
-		class="bg-warning-container text-on-warning-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 p-3 text-xs"
+		class="bg-warning-container text-on-warning-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 rounded-lg p-3 text-xs"
 		role="status"
 	>
 		{#if hinweis.art === 'auflagen'}
@@ -87,7 +87,7 @@
 
 {#if omniboxStore.abholbereit.length > 0}
 	<div
-		class="bg-primary-container text-on-primary-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 p-3 text-xs"
+		class="bg-primary-container text-on-primary-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 rounded-lg p-3 text-xs"
 	>
 		<Icon name="inventory_2" />
 		<span>

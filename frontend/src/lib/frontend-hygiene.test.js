@@ -46,19 +46,10 @@ const ZEICHNUNGEN = [
 ];
 
 // ── Ratsche ─────────────────────────────────────────────────────────────────
-// Diese Dateien enthielten am 29.07.2026 bereits Emojis. Sie sind bewusst NICHT
-// in einem Rutsch bereinigt worden: 29 Dateien kosmetisch anzufassen ist Risiko
-// ohne Ertrag, und ein Purge über drei Dateien hatte am selben Tag schon eine
-// Regression erzeugt. Stattdessen ist der Bestand eingefroren — Neues kommt nicht
-// dazu, Bestehendes wird beim nächsten fachlichen Anfassen der Datei mit erledigt.
-//
-// Wer eine Datei bereinigt, nimmt sie hier heraus. Der Test meldet beides:
-// neu hinzugekommene Dateien UND Einträge, die inzwischen sauber sind.
-const EMOJI_BESTAND = [
-	'src/lib/components/omnibox/OmniboxSperrHinweis.svelte',
-	'src/lib/components/omnibox/OmniboxVormerkungHinweis.svelte',
-	'src/lib/components/layout/RouteFallback.svelte'
-];
+// Der Bestand an Dateien mit Emojis ist abgebaut; Symbole kommen aus ui/Icon. Der Test
+// meldet beides: eine neue Datei mit Emoji UND einen Eintrag hier, der inzwischen sauber ist.
+/** @type {string[]} */
+const EMOJI_BESTAND = [];
 
 describe('Oberflächen-Hygiene', () => {
 	it('führt keine neuen Emojis ein (Icons kommen aus ui/Icon)', () => {

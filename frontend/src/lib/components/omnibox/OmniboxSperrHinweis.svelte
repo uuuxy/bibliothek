@@ -4,6 +4,7 @@
 	import { schuelerRechte } from '../leser/schuelerRechte.js';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import Button from '../ui/Button.svelte';
+	import Icon from '../ui/Icon.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { escapeSchliesst } from '../ui/escapeSchliesst.js';
 	import { fokusFalle } from '../ui/fokusFalle.js';
@@ -102,7 +103,7 @@
 			use:fokusFalle
 			use:escapeSchliesst={schliessen}
 		>
-			<div class="text-6xl mb-4">⛔️</div>
+			<Icon name="block" groesse={48} class="text-error mx-auto mb-4 block" />
 			<h2 id="omnibox-block-titel" class="text-2xl text-error mb-2">Ausleihe blockiert</h2>
 			<p class="text-on-surface-variant font-medium mb-6">{omniboxStore.sperrHinweis.message}</p>
 
