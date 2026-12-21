@@ -138,7 +138,8 @@ pruefe "$abweichend von $verglichen" "0 von $(sql 'SELECT count(*) FROM buecher_
 	"die Auflage steht an jedem Titel wie in der bisherigen Bibliothekssoftware (im Paket: $im_export Titel mit Auflage)"
 # Was die bisherige Bibliothekssoftware am Leser führt: Anschrift (das Kollegium hat keine) und Telefon für Mahnung und Rechnung,
 # E-Mail, Bemerkung und das Kürzel, mit dem sich eine Lehrkraft anmeldet. Verglichen wird je Leser.
-sql "SELECT json_build_object('id', coalesce(substr(l.lusd_id, 9), ''), 'ausweis', coalesce(l.barcode_id, ''), 'art', l.art,
+# Die Buchungsnummer steht hinter der Herkunftsmarke, die die Übernahme schreibt (schreiber_schueler.go).
+sql "SELECT json_build_object('id', coalesce(substring(l.lusd_id from '^altsoftware:(.+)'), ''), 'ausweis', coalesce(l.barcode_id, ''), 'art', l.art,
 	'strasse', coalesce(l.strasse, ''), 'plz', coalesce(l.plz, ''), 'ort', coalesce(l.ort, ''), 'telefon', coalesce(l.telefon, ''),
 	'email', coalesce(l.eltern_email, ''), 'bemerkung', coalesce(l.bemerkung, ''), 'kuerzel', coalesce(b.ldap_kennung, ''),
 	'konto', b.id IS NOT NULL)
