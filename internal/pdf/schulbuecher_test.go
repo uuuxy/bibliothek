@@ -163,9 +163,9 @@ func TestErzeugeSchulbuecher_Kuerzen(t *testing.T) {
 		case "ISBN-PROBE-1":
 			gefunden++
 			titel, autor, zweig := texte[stelle-2], texte[stelle-1], texte[stelle+2]
-			pdftest.InSpalte(t, titel, langerTitel, tabellenSchrift, breiteTitel-2)
-			pdftest.InSpalte(t, autor, langerAutor, tabellenSchrift, spAutor-2)
-			pdftest.InSpalte(t, zweig, langerZweig, tabellenSchrift, spZweig-2)
+			pdftest.InSpalte(t, titel, langerTitel, tabellenSchrift, breiteTitel-2*berichtZellRand)
+			pdftest.InSpalte(t, autor, langerAutor, tabellenSchrift, spAutor-2*berichtZellRand)
+			pdftest.InSpalte(t, zweig, langerZweig, tabellenSchrift, spZweig-2*berichtZellRand)
 			if titel == langerTitel || autor == langerAutor || zweig == langerZweig {
 				t.Errorf("lange Texte stehen ungekürzt da: %q, %q, %q", titel, autor, zweig)
 			}
@@ -476,5 +476,33 @@ func TestAuflagenText_HoechstensDreiZeilen(t *testing.T) {
 	}
 	if text, soll := auflagenText(pdf, tr, ueblich, breite), auflagenAufschluesselung(ueblich); text != soll {
 		t.Errorf("auflagenText = %q, erwartet ungekürzt %q", text, soll)
+	}
+}
+
+// Mit dem Innenabstand der übrigen Blätter stehen ISBN, Jahrgang, Tag der Zählung, Zahlen und
+// Spaltenköpfe ganz in ihren Spalten; gekürzt wird keiner davon.
+func TestErzeugeSchulbuecher_SpaltenTragenIhrenInhalt(t *testing.T) {
+	const isbn = "9783507862210"
+	doc, err := ErzeugeSchulbuecher([]Schulbuch{{
+		Titel: "Chemie Heute", ISBN: isbn, JahrgangVon: 10, JahrgangBis: 13,
+		Gezaehlt: "21.12.2026", Gesamt: 120, Verliehen: 100, Verfuegbar: 20,
+	}}, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	inhalt := map[string]float64{isbn: spISBN, "10–13": spJg, "21.12.2026": spGezaehlt, "120": spZahl, "100": spZahl}
+	koepfe := map[string]float64{"ISBN": spISBN, "Jahrg.": spJg, "Schulzweig": spZweig, "Gezählt": spGezaehlt, "Ges.": spZahl, "Verl.": spZahl, "Verf.": spZahl}
+	for _, text := range pdftest.Texte(t, doc) {
+		if spalte, ok := inhalt[text]; ok {
+			pdftest.InSpalte(t, text, text, tabellenSchrift, spalte-2*berichtZellRand)
+			delete(inhalt, text)
+		}
+		if spalte, ok := koepfe[text]; ok {
+			pdftest.InSpalteFett(t, text, text, 7.5, spalte-2*berichtZellRand)
+			delete(koepfe, text)
+		}
+	}
+	if len(inhalt)+len(koepfe) > 0 {
+		t.Errorf("nicht ganz auf dem Blatt: %v %v", inhalt, koepfe)
 	}
 }

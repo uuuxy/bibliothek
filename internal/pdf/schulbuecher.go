@@ -23,16 +23,18 @@ import (
 // Verliehen, Verfügbar; bei einem Buch in mehreren Auflagen unter dem Titel, woraus die Zahlen
 // bestehen.
 
-// Spaltenbreiten in mm. Die Summe ist immer 178 = A4-Breite (210) minus zweimal 16 mm
-// Rand; die Titelspalte nimmt auf, was die optionale Zählspalte übrig lässt.
+// Spaltenbreiten in mm, zusammen 178 = A4-Breite (210) minus zweimal 16 mm Rand; der Titel
+// nimmt den Rest. Mit 2 mm Innenabstand wie auf den übrigen Blättern (berichtZellRand) braucht
+// die ISBN (13 Ziffern, 21,7 mm) 26 mm, „10–13“ 12,5 mm, eine Zahl mit Kopf 10 mm und der Tag
+// der Zählung 19,5 mm; der Autor gibt 4 mm ab, damit nicht der Titel allein kürzer wird.
 const (
 	spCover    = 12.0
-	spAutor    = 24.0
-	spISBN     = 23.0
-	spJg       = 12.0
+	spAutor    = 20.0
+	spISBN     = 26.0
+	spJg       = 12.5
 	spZweig    = 21.0
-	spGezaehlt = 17.0
-	spZahl     = 8.0
+	spGezaehlt = 19.5
+	spZahl     = 10.0
 	nutzBreite = 178.0
 	randLinks  = 16.0
 	// randUnten ist die Schwelle, ab der eine weitere Zeile nicht mehr aufs Blatt passt
@@ -89,7 +91,7 @@ func titelBreite(mitGezaehlt bool) float64 {
 // oder "" für alle Fächer), zusatz die aktive Einschränkung als Klartext.
 func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, error) {
 	// Die Zählspalte erscheint nur, wenn in dieser Auswahl überhaupt etwas gezählt wurde.
-	// Eine Spalte, die auf jedem Blatt leer bliebe, nähme der Titelspalte 17 mm weg und
+	// Eine Spalte, die auf jedem Blatt leer bliebe, nähme der Titelspalte 19,5 mm weg und
 	// behauptete zugleich eine Angabe, die es nicht gibt.
 	mitGezaehlt := hatZaehlung(titel)
 	breiteTitel := titelBreite(mitGezaehlt)
@@ -99,6 +101,7 @@ func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, er
 	pdf.SetMargins(randLinks, 16, randLinks)
 	pdf.SetAutoPageBreak(true, 16)
 	tr := pdfzeichen.Ersetze
+	pdf.SetCellMargin(berichtZellRand)
 
 	ueberschrift := "Schulbücher"
 	if fachName != "" {

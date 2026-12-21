@@ -54,7 +54,7 @@ Nur, was kein Test leisten kann.
   entscheiden, ob er auf „Einstellungen → Fehler im Log“ zeigt. (5.280)
 - [ ] Zugangs- und Abgangsbuch: Lehnt der Server den Zeitraum ab, bietet die Seite „Erneut
   versuchen“ an, und der neue Versuch wird wieder abgelehnt. (5.282)
-- [ ] Schulbuchliste: Die Zellen haben rund 1 mm Innenabstand statt 2 mm wie die anderen Blätter;
+- [x] Schulbuchliste: Die Zellen haben rund 1 mm Innenabstand statt 2 mm wie die anderen Blätter;
   zum Angleichen braucht die Spalte ISBN mehr Breite. (5.283)
 - [ ] Frühere Inventur löschen: Unter Dauerlast kam einmal ein Serverfehler; die Ursache nachstellen.
   (5.284)
@@ -142,16 +142,6 @@ Vorschlag: „Erneut versuchen“ nur ohne Antwort und bei 5xx, 429, 423. Ob die
 am Datumsfeld steht, vor dem Bau auf der M3-Seite der Textfelder nachlesen. Die Datei steht an der
 Grenze von 200 Zeilen; die Hinweise unter der Liste kämen dafür in ein eigenes Bauteil. Sichtbar:
 vorher Bild.
-
-### 5.283 Zellrand der Schulbuchliste
-
-ba9b2b9a9 gibt den Blättern 8,5 pt und 2 mm Innenabstand je Zelle und nennt die Schulbuchliste
-darunter. `ErzeugeSchulbuecher` (`internal/pdf/schulbuecher.go`) ruft `SetCellMargin` aber nicht
-und druckt mit der Vorgabe von gofpdf, rund 1 mm; `schulbuecher_test.go` misst mit diesem Rand.
-Mit 2 mm passte eine ISBN (13 Ziffern, rund 21,7 mm in 8,5 pt) nicht mehr in ihre Spalte von 23 mm.
-
-Vorschlag: den Rand setzen und die Spalten neu verteilen wie bei den Bestandsbüchern in
-ba9b2b9a9. Sichtbar: vorher Bild.
 
 ### 5.284 Serverfehler beim Löschen einer früheren Inventur
 
