@@ -336,7 +336,7 @@ func TestBestandsbuch_BarcodesLaufenUmUndKeinerFehlt(t *testing.T) {
 				continue
 			}
 			stuecke++
-			pdftest.InSpalte(t, text, text, 9, zugangSpalteBarcodes-2)
+			pdftest.InSpalte(t, text, text, tabellenSchrift, zugangSpalteBarcodes-2*berichtZellRand)
 			// Geprüft wird das erste Stück einer Seite: Es steht unter den Spaltenköpfen, deren
 			// Schrift es erben könnte. Jeder Aufruf liest den ganzen Inhaltsstrom.
 			if stuecke == 1 {
