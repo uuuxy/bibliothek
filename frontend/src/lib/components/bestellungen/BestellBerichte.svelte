@@ -59,10 +59,16 @@
 
 	const berichtOptionen = $derived(optionen(bestellStore.preiseErfassen));
 
-	let rangeInvalid = $derived(typ === 'lieferant' && vonDatum > bisDatum);
+	// Ein leeres oder unvollständiges Datum liefert das Datumsfeld als '': Dann gibt es keinen
+	// Zeitraum, den man vergleichen oder anfordern könnte.
+	let zeitraumFehlt = $derived(typ === 'lieferant' && (vonDatum === '' || bisDatum === ''));
+	let rangeInvalid = $derived(typ === 'lieferant' && !zeitraumFehlt && vonDatum > bisDatum);
 	let monatUngueltig = $derived(typ === 'monat' && !monatIstGueltig(monatJahr));
 	let canDownload = $derived(
-		!rangeInvalid && !monatUngueltig && (typ !== 'lieferant' || lieferantId !== '')
+		!rangeInvalid &&
+			!zeitraumFehlt &&
+			!monatUngueltig &&
+			(typ !== 'lieferant' || lieferantId !== '')
 	);
 
 	let downloadURL = $derived(

@@ -105,4 +105,21 @@ describe('Bestellberichte: Zeitraum der Lieferantenabrechnung', () => {
 		expect(screen.getByRole('button', { name: /Als PDF/ })).toHaveProperty('disabled', true);
 		expect(screen.queryByRole('link', { name: /Als PDF/ })).toBeNull();
 	});
+
+	// Ein leeres Feld ist kein Zeitraum: Der Bericht bleibt gesperrt, statt im neuen Reiter die
+	// Ablehnung des Servers zu zeigen, und kein Feld nennt einen Fehler, den es nicht gibt.
+	it.each(['Von', 'Bis'])(
+		'sperrt den Download bei leerem Feld „%s“ ohne „Von nach Bis“',
+		async (feld) => {
+			render(BestellBerichte);
+			await fireEvent.click(await screen.findByRole('radio', { name: /Lieferanten/ }));
+			await screen.findByRole('link', { name: /Als PDF/ });
+
+			await fireEvent.input(screen.getByLabelText(feld), { target: { value: '' } });
+
+			expect(screen.queryByText('Das Von-Datum liegt nach dem Bis-Datum')).toBeNull();
+			expect(screen.getByLabelText('Bis').getAttribute('aria-invalid')).not.toBe('true');
+			expect(screen.getByRole('button', { name: /Als PDF/ })).toHaveProperty('disabled', true);
+		}
+	);
 });
