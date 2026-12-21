@@ -1,6 +1,8 @@
 package mahnwesen
 
 import (
+	"bytes"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -30,10 +32,16 @@ func TestKlassenleitungSetzen_VerlangtKlasseUndAdresse(t *testing.T) {
 }
 
 // Eine Adresse, die keine ist, wird beim Speichern abgewiesen, nicht erst beim Versand der
-// Mahnliste. Eine Adresse mit Namen davor wird zur blanken Adresse, wie beim Absender.
+// Mahnliste. Eine Adresse mit Namen davor wird zur blanken Adresse, wie beim Absender. Ins Log
+// kommt sie nicht: Bei zwei Adressen nennt der Text von ParseAddress die zweite (docs/STIL.md,
+// Abschnitt 11).
 func TestKlassenleitungSetzen_PrueftDieAdresse(t *testing.T) {
 	for _, adresse := range []string{"mueller@@schule.example", "mueller", "mueller@schule.example, meier@schule.example"} {
 		t.Run(adresse, func(t *testing.T) {
+			var protokoll bytes.Buffer
+			vorher := slog.Default()
+			slog.SetDefault(slog.New(slog.NewJSONHandler(&protokoll, nil)))
+			t.Cleanup(func() { slog.SetDefault(vorher) })
 			rumpf := `{"klasse":"05B","lehrer_email":"` + adresse + `"}`
 			req := httptest.NewRequest(http.MethodPost, "/api/klassen-mapping", strings.NewReader(rumpf))
 			req.Header.Set("Content-Type", "application/json")
@@ -41,6 +49,11 @@ func TestKlassenleitungSetzen_PrueftDieAdresse(t *testing.T) {
 			(&Tueren{}).KlassenleitungSetzen()(rec, req)
 			if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "ist ungültig") {
 				t.Errorf("Status %d, erwartet 400 mit „ist ungültig“: %s", rec.Code, rec.Body.String())
+			}
+			for _, teil := range []string{"mueller", "meier"} {
+				if strings.Contains(protokoll.String(), teil) {
+					t.Errorf("Adresse im Log: %s", protokoll.String())
+				}
 			}
 		})
 	}

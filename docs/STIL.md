@@ -1,6 +1,6 @@
 # Stil — wie der Code geschrieben ist
 
-Stand: 02.12.2026
+Stand: 21.12.2026
 
 Eine Seite mit den Regeln für Namen, Sichtbarkeit und Kommentare im Go-Code, über `gofmt` und
 den Linter hinaus. Maßstab ist Googles Regelwerk für Go
@@ -352,7 +352,10 @@ dieser Grenze trägt das Feld in Go den deutschen Namen und sein Tag den Namen d
   `empfaenger`, `anzahl`, `dauer`. Eine Dauer steht als Text (`12ms`); der
   JSON-Handler schriebe sie sonst in Nanosekunden. Eine Person steht mit ihrer Kennung im Log,
   nicht mit ihrem Namen: Die Zeilen ERROR und WARN gehen mit allen Feldern in die Alarm-Mail.
-  `namen_im_log_test.go` hält es.
+  `namen_im_log_test.go` hält es. Nennt die Meldung einer Fehlerantwort eine Person oder eine
+  Adresse, bekommt das Log einen Text ohne sie: als Ursache in `AntworteFehlerMitMeldung`, über
+  `SetzeLogtext` an einem `*apierrors.Fehler`. Ohne Ursache stünde die Meldung selbst im Log. Der
+  Fehler von `mail.ParseAddress` ist keine solche Ursache: Bei zwei Adressen nennt er die zweite.
 - Wer einen Fehler in den Text eines anderen setzt, wickelt ihn ein, auch zweimal:
   `fmt.Errorf("%w: sperrliste: %w", ErrPruefungGestoert, err)`. Mit `%v` reißt die Kette, und
   die Antwort erkennt einen Abbruch des Browsers nicht mehr: Statt 499 stünde er als ERROR im Log

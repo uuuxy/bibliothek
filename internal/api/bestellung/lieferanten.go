@@ -162,7 +162,8 @@ func (t *Tueren) legeLieferantAn(ctx context.Context, req lieferantAnlegenAnfrag
 // ungültige fiele sonst erst beim Versand auf, wenn die Bestellung hinausgehen soll.
 func pruefeLieferantenAdresse(email string) error {
 	if adresse, err := mail.ParseAddress(email); err != nil || adresse.Address != email {
-		return apierrors.BadRequest(fmt.Sprintf("„%s“ ist keine E-Mail-Adresse. An sie gehen die Bestellungen.", email), nil)
+		return apierrors.BadRequest(fmt.Sprintf("„%s“ ist keine E-Mail-Adresse. An sie gehen die Bestellungen.", email), nil).
+			SetzeLogtext("Adresse des Lieferanten ist keine E-Mail-Adresse")
 	}
 	return nil
 }

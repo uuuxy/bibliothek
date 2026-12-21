@@ -125,7 +125,8 @@ func (t *Tueren) etikettenDesBogens(r *http.Request, leserAbfragen *repository.L
 		}
 	}
 	if len(ohneNummer) > 0 {
-		return nil, http.StatusBadRequest, apierrors.BadRequest(meldungOhneAusweisnummer(ohneNummer), nil)
+		return nil, http.StatusBadRequest, apierrors.BadRequest(meldungOhneAusweisnummer(ohneNummer), nil).
+			SetzeLogtext(fmt.Sprintf("%d Leser ohne Ausweisnummer", len(ohneNummer)))
 	}
 
 	etiketten := make([]pdf.SchuelerEtikett, 0, len(zeilen))

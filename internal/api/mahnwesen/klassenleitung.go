@@ -1,6 +1,7 @@
 package mahnwesen
 
 import (
+	"errors"
 	"net/http"
 	"net/mail"
 	"strings"
@@ -97,7 +98,8 @@ func (t *Tueren) leseKlassenleitung(w http.ResponseWriter, r *http.Request) (kla
 	// Tippfehler fiele sonst erst beim Versand der Mahnliste auf.
 	adresse, err := mail.ParseAddress(req.LehrerEmail)
 	if err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse der Lehrkraft ist ungültig", err)
+		// Ohne Ursache: Der Text von ParseAddress trägt manchmal den Rest der Adresse ins Log.
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse der Lehrkraft ist ungültig", nil)
 		return req, false
 	}
 	req.LehrerEmail = adresse.Address
@@ -153,7 +155,8 @@ func (t *Tueren) leseVersandAnfrage(w http.ResponseWriter, r *http.Request) (kla
 	}
 	adresse, err := mail.ParseAddress(req.Umleitung)
 	if err != nil {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "„"+req.Umleitung+"“ ist keine E-Mail-Adresse", err)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "„"+req.Umleitung+"“ ist keine E-Mail-Adresse",
+			errors.New("umleitung ist keine e-mail-adresse"))
 		return req, false
 	}
 	ehemalig, err := repository.IstAdresseEinesEhemaligen(r.Context(), t.DB.Pool, adresse.Address)

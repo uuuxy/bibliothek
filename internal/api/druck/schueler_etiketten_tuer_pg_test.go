@@ -1,8 +1,10 @@
 package druck_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -131,8 +133,13 @@ func TestSchuelerEtiketten_UeberDieTuer(t *testing.T) {
 			"inzwischen gelöscht")
 	})
 
-	// Ohne Nummer gäbe es kein Strichcodebild; das Etikett trüge nur Name und Klasse.
+	// Ohne Nummer gäbe es kein Strichcodebild; das Etikett trüge nur Name und Klasse. Der Name
+	// steht in der Meldung, im Log nur die Zahl (docs/STIL.md, Abschnitt 11).
 	t.Run("ein Leser ohne Ausweisnummer: 400 mit seinem Namen", func(t *testing.T) {
+		var protokoll bytes.Buffer
+		vorher := slog.Default()
+		slog.SetDefault(slog.New(slog.NewJSONHandler(&protokoll, nil)))
+		t.Cleanup(func() { slog.SetDefault(vorher) })
 		var ohneNummer string
 		if err := pool.QueryRow(t.Context(), `
 			INSERT INTO leser (art, vorname, nachname) VALUES ('lehrkraft', 'Katrin', 'Ohnenummer')
@@ -144,6 +151,12 @@ func TestSchuelerEtiketten_UeberDieTuer(t *testing.T) {
 		if got, erwartet := tuertest.Fehlermeldung(t, rec), "Ohne Ausweisnummer gibt es kein Etikett: Katrin Ohnenummer. "+
 			"Die Nummer wird in der Akte über „Bearbeiten“ eingetragen."; got != erwartet {
 			t.Errorf("SchuelerEtiketten: Meldung %q, erwartet %q", got, erwartet)
+		}
+		if strings.Contains(protokoll.String(), "Ohnenummer") {
+			t.Errorf("SchuelerEtiketten: Name im Log: %s", protokoll.String())
+		}
+		if !strings.Contains(protokoll.String(), "1 Leser ohne Ausweisnummer") {
+			t.Errorf("SchuelerEtiketten: Zeile zur Abweisung fehlt im Log: %s", protokoll.String())
 		}
 	})
 }

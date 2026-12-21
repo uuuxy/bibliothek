@@ -120,7 +120,7 @@ func leseMailEinstellungen(w http.ResponseWriter, r *http.Request) (mailEinstell
 	if absender := strings.TrimSpace(req.AbsenderEmail); absender != "" {
 		adresse, err := mail.ParseAddress(absender)
 		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse des Absenders ist ungültig", err)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse des Absenders ist ungültig", nil)
 			return req, false
 		}
 		req.AbsenderEmail = adresse.Address
@@ -140,7 +140,7 @@ func pruefePortalAbsender(w http.ResponseWriter, p *mailPortalAnfrage) bool {
 	if p.AbsenderEmail != "" {
 		adresse, err := mail.ParseAddress(p.AbsenderEmail)
 		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse des zweiten Absenders ist ungültig", err)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse des zweiten Absenders ist ungültig", nil)
 			return false
 		}
 		p.AbsenderEmail = adresse.Address
@@ -294,7 +294,7 @@ func (t *Tueren) TestmailSenden() http.HandlerFunc {
 		// SendeTestmail bleibt trotzdem stehen, sie schützt die anderen Aufrufer.
 		adresse, err := mail.ParseAddress(an)
 		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse des Empfängers ist ungültig", err)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Die E-Mail-Adresse des Empfängers ist ungültig", nil)
 			return
 		}
 

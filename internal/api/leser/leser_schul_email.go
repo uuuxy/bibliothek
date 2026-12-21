@@ -80,7 +80,8 @@ func (t *Tueren) pruefeSchulEmail(ctx context.Context, w http.ResponseWriter, id
 			return "", false
 		}
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest,
-			fmt.Sprintf("Unter %s besteht bereits ein Zugang. Die Adresse ist der Schlüssel der Anmeldung und lässt sich nur in der Benutzerverwaltung ändern. Hier lässt sie sich nur nachtragen, solange keine eingetragen ist.", amKonto), nil)
+			fmt.Sprintf("Unter %s besteht bereits ein Zugang. Die Adresse ist der Schlüssel der Anmeldung und lässt sich nur in der Benutzerverwaltung ändern. Hier lässt sie sich nur nachtragen, solange keine eingetragen ist.", amKonto),
+			errors.New("die schul-e-mail eines kontos ändert nur die benutzerverwaltung"))
 		return "", false
 	}
 
@@ -113,11 +114,7 @@ func antworteAufKontoFehler(w http.ResponseWriter, err error, email string) {
 			fmt.Sprintf("Unter %s steht bereits ein Zugang. Die Person ist schon in der Leserdatei. Bitte dort suchen, statt einen zweiten Eintrag anzulegen.", email), err)
 		return
 	}
-	if errors.Is(err, repository.ErrKontoNichtEntstanden) {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError,
-			fmt.Errorf("das Konto zu %s ist nicht entstanden", email))
-		return
-	}
+	// Die Adresse bleibt aus dem Log: Eine Zeile mit 500 geht mit der Alarm-Mail hinaus.
 	apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 }
 

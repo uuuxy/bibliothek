@@ -1,6 +1,7 @@
 package apierrors
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -185,6 +186,29 @@ func TestAntworteFehlerMitMeldung_UrsacheBleibtImLog(t *testing.T) {
 		if strings.Contains(meldung, leck) {
 			t.Errorf("Ursache im Client-Body: %q steht in %q", leck, meldung)
 		}
+	}
+}
+
+// Nennt die Meldung eine Person, geht sie hinaus; ins Log kommt der Text aus SetzeLogtext. Eine
+// Person steht dort mit ihrer Kennung, nicht mit ihrem Namen (docs/STIL.md, Abschnitt 11).
+func TestSetzeLogtext_NameBleibtAusDemLog(t *testing.T) {
+	var protokoll bytes.Buffer
+	vorher := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&protokoll, nil)))
+	t.Cleanup(func() { slog.SetDefault(vorher) })
+
+	rec := httptest.NewRecorder()
+	meldung := "Ohne Ausweisnummer gibt es kein Etikett: Eva Muster."
+	AntworteFehler(rec, http.StatusBadRequest, BadRequest(meldung, nil).SetzeLogtext("1 Leser ohne Ausweisnummer"))
+
+	if got := leseFehlermeldung(t, rec.Body.String()); got != meldung {
+		t.Errorf("Meldung %q, erwartet %q", got, meldung)
+	}
+	if strings.Contains(protokoll.String(), "Eva Muster") {
+		t.Errorf("Name im Log: %s", protokoll.String())
+	}
+	if !strings.Contains(protokoll.String(), "1 Leser ohne Ausweisnummer") {
+		t.Errorf("Logtext fehlt im Log: %s", protokoll.String())
 	}
 }
 

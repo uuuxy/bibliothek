@@ -2,6 +2,7 @@ package benutzer
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -110,7 +111,8 @@ func pruefeKeineLeserzeileOhneKonto(ctx context.Context, w http.ResponseWriter, 
 		return false
 	}
 	if vorhanden {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf("Für %s %s steht schon ein Eintrag ohne Konto in der Leserdatei. Das Konto entsteht über die Schul-E-Mail in der Akte, sonst gäbe es dieselbe Person zweimal.", vorname, nachname), nil)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf("Für %s %s steht schon ein Eintrag ohne Konto in der Leserdatei. Das Konto entsteht über die Schul-E-Mail in der Akte, sonst gäbe es dieselbe Person zweimal.", vorname, nachname),
+			errors.New("schon ein Eintrag ohne Konto in der Leserdatei"))
 		return false
 	}
 	return true

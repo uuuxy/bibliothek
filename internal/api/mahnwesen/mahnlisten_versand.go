@@ -153,7 +153,8 @@ func leseKlassenVersandAnfrage(w http.ResponseWriter, r *http.Request) (klassenV
 	req.Umleitung = auth.ErgaenzeSchulDomain(strings.TrimSpace(req.Umleitung))
 	if req.Umleitung != "" {
 		if _, err := mail.ParseAddress(req.Umleitung); err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("„%s“ ist keine E-Mail-Adresse", req.Umleitung), err)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("„%s“ ist keine E-Mail-Adresse", req.Umleitung),
+				errors.New("umleitung ist keine e-mail-adresse"))
 			return req, false
 		}
 	}

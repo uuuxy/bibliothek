@@ -35,14 +35,29 @@ type Fehler struct {
 	Status  int    `json:"-"`
 	Meldung string `json:"error"`
 	Ursache error  `json:"-"`
+	// logtext steht im Log statt der Meldung, wenn diese eine Person nennt (SetzeLogtext).
+	logtext string
 }
 
-// Error nennt Meldung und Ursache, wie sie das Log des Servers schreibt.
+// Error nennt Meldung und Ursache, wie sie das Log des Servers schreibt; nennt die Meldung eine
+// Person, steht dort der Text aus SetzeLogtext.
 func (e *Fehler) Error() string {
-	if e.Ursache != nil {
-		return e.Meldung + ": " + e.Ursache.Error()
+	text := e.Meldung
+	if e.logtext != "" {
+		text = e.logtext
 	}
-	return e.Meldung
+	if e.Ursache != nil {
+		return text + ": " + e.Ursache.Error()
+	}
+	return text
+}
+
+// SetzeLogtext setzt den Text, der im Log statt der Meldung steht. Eine Person steht dort mit
+// ihrer Kennung, nicht mit Namen oder Adresse (docs/STIL.md, Abschnitt 11); die Oberfläche zeigt
+// weiter die Meldung.
+func (e *Fehler) SetzeLogtext(text string) *Fehler {
+	e.logtext = text
+	return e
 }
 
 // Unwrap gibt die Ursache frei, damit errors.Is und errors.As sie finden.
