@@ -77,3 +77,52 @@ func TestEtikettenDatenSindAufBeidenWegenGleich(t *testing.T) {
 		}
 	}
 }
+
+// Ein ausgesondertes Exemplar steht nicht im Regal; ein Etikett dafür wäre immer falsch
+// (repository.EtikettOffenBedingung). Der Händler bekommt über den Link, die erneute Mail und die
+// Mail zum Topfwechsel deshalb nur die Etiketten der übrigen.
+func TestLadeDerBestellung_OhneAusgesonderteExemplare(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+
+	svc := service.NewBestellDienst(&db.Verbindung{Pool: pool}, repository.NewKatalogAbfragen(pool))
+	lieferant := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Ausgesondert", true)
+	titel := testdaten.LegeTitelMitSignaturAn(t, pool, "LMF-Ausgesondert", "LMF-Deutsch 5")
+	testdaten.LegeInWarenkorb(t, pool, mitteltopf.Land, 3, titel)
+	res, err := svc.LegeAn(ctx, service.BestellAuftrag{
+		Mittel:      mitteltopf.Land,
+		LieferantID: lieferant,
+		Positionen:  []service.BestellAuftragPosition{{TitelID: titel, Menge: 3, Preis: 1000, MitVorabBarcode: true}},
+	})
+	if err != nil {
+		t.Fatalf("Bestellung: %v", err)
+	}
+	vorher, err := LadeDerBestellung(ctx, pool, res.BestellungID)
+	if err != nil || len(vorher) != 3 {
+		t.Fatalf("vor dem Aussondern %d Etiketten (%v), erwartet 3", len(vorher), err)
+	}
+	// Ausgesondert wird ein bestelltes Exemplar wie in der Buchakte; es verlässt damit den Zulauf.
+	weg := vorher[0].BarcodeID
+	var exemplarID string
+	if err := pool.QueryRow(ctx, `SELECT id::text FROM buecher_exemplare WHERE barcode_id = $1`, weg).Scan(&exemplarID); err != nil {
+		t.Fatalf("Exemplar %s: %v", weg, err)
+	}
+	bearbeiter := testdaten.LegeKollegiumskontoAn(t, pool, "etikett-ausgesondert@test.invalid")
+	if _, err := repository.NewKatalogAbfragen(pool).SondereExemplarAus(ctx, exemplarID, "AUSSORTIERT", bearbeiter); err != nil {
+		t.Fatalf("aussondern: %v", err)
+	}
+
+	nachher, err := LadeDerBestellung(ctx, pool, res.BestellungID)
+	if err != nil {
+		t.Fatalf("Etiketten laden: %v", err)
+	}
+	if len(nachher) != 2 {
+		t.Errorf("nach dem Aussondern %d Etiketten, erwartet 2", len(nachher))
+	}
+	for _, e := range nachher {
+		if e.BarcodeID == weg {
+			t.Errorf("Etikett für das ausgesonderte Exemplar %s", weg)
+		}
+	}
+}
