@@ -129,7 +129,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each leserListe as s, _i (_i)}
+					{#each leserListe as s (s.id)}
 						<!-- Die Maus öffnet das Profil überall in der Zeile (wie die Bestandstabelle), die
 						     Tastatur über den Namen: role="button" um das Kästchen wäre ein Bedienelement im
 						     Bedienelement (axe: nested-interactive). Kästchen und Name halten ihren Klick. -->
