@@ -121,6 +121,16 @@ describe('Seite eines Fachs', () => {
 		expect(seite.getByText('0×')).toBeTruthy();
 	});
 
+	// Ausleihen, die mit ihren Exemplaren gelöscht wurden, zählt die Seite nicht mehr; „Nie“ hieße
+	// dann etwas Falsches, wie bei den Ladenhütern (letzte_ausleihe_geloeschter).
+	it('nennt einen Titel mit gelöschten Ausleihen 0× statt „Nie“', async () => {
+		antworte({ fach_titel: [{ ...TITEL[1], frueher_geliehen: true }] });
+		zeigeFach('Biologie');
+		await seite.findByText('Bio Band 4');
+		expect(seite.queryByText('Nie')).toBeNull();
+		expect(seite.getByText('0×')).toBeTruthy();
+	});
+
 	it('zeigt die Titel ohne Fach unter „Ohne Fach“', async () => {
 		antworte({ fach_titel: TITEL });
 		zeigeFach('');

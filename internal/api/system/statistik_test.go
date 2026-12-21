@@ -42,8 +42,8 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Mathematik", 120, 35))
 	mock.ExpectQuery(`WITH bestand AS \(\s*SELECT e\.titel_id[\s\S]*AND t\.ist_lernmittel[\s\S]*FULL JOIN`).
 		WithArgs("Mathematik").
-		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count"}).
-			AddRow("t1", "LMF-Mathe 7", "Verlag", "978-3", "", "Ma 7", 2023, 30, 42))
+		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count", "frueher_geliehen"}).
+			AddRow("t1", "LMF-Mathe 7", "Verlag", "978-3", "", "Ma 7", 2023, 30, 42, false))
 	mock.ExpectQuery(`WITH je_standort AS`).
 		WithArgs([]string{"t1"}).
 		WillReturnRows(pgxmock.NewRows([]string{"titel_id", "signatur", "gesamt", "verfuegbar", "verliehen", "standorte"}))
@@ -107,8 +107,8 @@ func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
 					AddRow(10, 9, 2, 0, 0.0, 0.0, 22.2)},
 				{"monats_trend", `WITH monate AS \(`, pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben", "ausleihen_vorjahr"}).AddRow("2026-10", 3, 1, 2)},
 				{"faecher", `WITH bestand AS \(`, pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Deutsch", 40, 9)},
-				{"fach_titel", `WITH bestand AS \(\s*SELECT e\.titel_id`, pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count"}).
-					AddRow("t3", "Tschick", "Herrndorf", "", "", "De 3", 2010, 2, 5)},
+				{"fach_titel", `WITH bestand AS \(\s*SELECT e\.titel_id`, pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count", "frueher_geliehen"}).
+					AddRow("t3", "Tschick", "Herrndorf", "", "", "De 3", 2010, 2, 5, false)},
 			}
 			adresse := "/api/statistiken?fach=Deutsch"
 			if scheitert != "fach_titel" {
