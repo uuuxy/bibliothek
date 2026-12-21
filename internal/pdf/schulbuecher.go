@@ -26,10 +26,14 @@ import (
 // Spaltenbreiten in mm, zusammen 178 = A4-Breite (210) minus zweimal 16 mm Rand; der Titel
 // nimmt den Rest. Mit 2 mm Innenabstand wie auf den übrigen Blättern (berichtZellRand) braucht
 // die ISBN (13 Ziffern, 21,7 mm) 26 mm, „10–13“ 12,5 mm, eine Zahl mit Kopf 10 mm und der Tag
-// der Zählung 19,5 mm; der Autor gibt 4 mm ab, damit nicht der Titel allein kürzer wird.
+// der Zählung 19,5 mm, der Schulzweig „Hauptschule“ 21 mm. Autor und Bild (selbst 10 mm breit)
+// geben Platz ab: Mit „Gezählt“ bleiben dem Titel 40,5 mm, so viel, wie die Aufschlüsselung
+// zweier Auflagen in drei Zeilen braucht, auch als „1. Auflage“ ausgeschrieben
+// (TestAuflagenText_HoechstensDreiZeilen). Der Autor behält 14 mm Text: ein Verlagsname mit
+// neun Buchstaben passt, ein längerer wird gekürzt.
 const (
-	spCover    = 12.0
-	spAutor    = 20.0
+	spCover    = 10.5
+	spAutor    = 18.0
 	spISBN     = 26.0
 	spJg       = 12.5
 	spZweig    = 21.0

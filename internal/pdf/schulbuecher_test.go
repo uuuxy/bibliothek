@@ -449,11 +449,13 @@ func TestErzeugeSchulbuecher_QuerformatBleibtInSeinerSpalte(t *testing.T) {
 
 // Die Aufschlüsselung unter dem Titel hat höchstens drei Zeilen, auch in Großbuchstaben in der
 // schmalen Titelspalte (mit der Spalte „Gezählt"); eine vierte druckte MultiCell in die nächste
-// Zeile. Was passt, bleibt ungekürzt.
+// Zeile. Was passt, bleibt ungekürzt: zwei Auflagen, auch als „1. Auflage“ ausgeschrieben. Der
+// Innenabstand ist der des Blatts; SplitText zieht ihn von der Breite ab.
 func TestAuflagenText_HoechstensDreiZeilen(t *testing.T) {
 	pdf := pdfzeichen.NewDokument()
 	pdf.AddPage()
 	pdf.SetFont(pdfzeichen.Schrift, "", 6.5)
+	pdf.SetCellMargin(berichtZellRand)
 	tr := pdfzeichen.Ersetze
 	breite := titelBreite(true)
 
@@ -470,12 +472,13 @@ func TestAuflagenText_HoechstensDreiZeilen(t *testing.T) {
 		t.Errorf("Aufschlüsselung in Großbuchstaben ungekürzt: %q", text)
 	}
 
-	ueblich := []SchulbuchAuflage{
-		{Auflage: "4. Aufl.", Erscheinungsjahr: 2023, Gesamt: 16},
-		{Auflage: "3. Aufl.", Erscheinungsjahr: 2019, Gesamt: 42},
-	}
-	if text, soll := auflagenText(pdf, tr, ueblich, breite), auflagenAufschluesselung(ueblich); text != soll {
-		t.Errorf("auflagenText = %q, erwartet ungekürzt %q", text, soll)
+	for _, ueblich := range [][]SchulbuchAuflage{
+		{{Auflage: "4. Aufl.", Erscheinungsjahr: 2023, Gesamt: 16}, {Auflage: "3. Aufl.", Erscheinungsjahr: 2019, Gesamt: 42}},
+		{{Auflage: "2. Auflage", Erscheinungsjahr: 2023, Gesamt: 16}, {Auflage: "1. Auflage", Erscheinungsjahr: 2019, Gesamt: 42}},
+	} {
+		if text, soll := auflagenText(pdf, tr, ueblich, breite), auflagenAufschluesselung(ueblich); text != soll {
+			t.Errorf("auflagenText = %q, erwartet ungekürzt %q", text, soll)
+		}
 	}
 }
 
