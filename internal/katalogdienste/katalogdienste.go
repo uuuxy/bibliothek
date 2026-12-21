@@ -98,7 +98,7 @@ func (c *MetadatenClient) SetzeHTTPClientFuerTest(httpClient *http.Client) {
 var ErrKatalogdiensteNichtErreichbar = errors.New("katalogdienste (DNB, Google Books, OpenLibrary) nicht erreichbar")
 
 // errQuelleNichtErreichbar markiert Ausfälle einer Quelle (holeInhalt): Verbindung
-// gescheitert oder Status ≥ 500. Alles andere — 4xx, leere Antwort, „nicht gefunden",
+// gescheitert, mitten in der Antwort abgerissen oder Status ≥ 500. Alles andere — 4xx, leere Antwort, „nicht gefunden",
 // unlesbare Nutzlast — heißt: Die Quelle war da, sie hatte nur nichts.
 var errQuelleNichtErreichbar = errors.New("quelle nicht erreichbar")
 
@@ -349,5 +349,10 @@ func (c *MetadatenClient) holeInhalt(kontext context.Context, adresse string) ([
 		// ohne Treffer.
 		return nil, fmt.Errorf("status %d", antwort.StatusCode)
 	}
-	return io.ReadAll(io.LimitReader(antwort.Body, 2<<20)) // Max 2 MB
+	inhalt, fehler := io.ReadAll(io.LimitReader(antwort.Body, 2<<20)) // Max 2 MB
+	if fehler != nil {
+		// Abbruch oder Frist mitten im Rumpf: Eine halbe Antwort sagt nicht, dass das Buch fehlt.
+		return nil, fmt.Errorf("%w: %w", errQuelleNichtErreichbar, fehler)
+	}
+	return inhalt, nil
 }
