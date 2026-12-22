@@ -104,24 +104,27 @@ describe('BestaetigungsDialog mit eigener Frage', () => {
 	});
 });
 
-// Die Mail einer Bestellung lässt sich nicht zurückholen, zerstört aber nichts: Der Fokus steht auf
-// „Abbrechen“ wie bei einer gefährlichen Frage, damit das Enter eines Scans nichts sendet; die
-// Aktion bleibt in der Hauptfarbe (M3, Dialogs: Initial focus auf dem ersten bedienbaren Element).
-describe('BestaetigungsDialog: unwiderruflich', () => {
-	it('setzt den Fokus auf Abbrechen und färbt die Aktion nicht als Fehler', async () => {
+// M3, Dialogs, Accessibility: „When a dialog appears, focus should automatically land on the first
+// interactive element within the dialog“; links steht „Abbrechen“. Enter und das Enter eines Scans
+// lösen so nichts aus, auch wo die Aktion nichts zerstört und in der Hauptfarbe steht.
+describe('BestaetigungsDialog: Fokus beim Öffnen', () => {
+	it('steht auf Abbrechen, auch vor einer Aktion in der Hauptfarbe', async () => {
 		const screen = render(BestaetigungsDialog, {
-			frage: {
-				titel: 'Bestellung an Musterbuch senden?',
-				aktion: 'Bestellung senden',
-				abbruch: 'Abbrechen',
-				unwiderruflich: true
-			},
+			frage: { titel: 'Vorhandenen Titel öffnen?', aktion: 'Titel öffnen', abbruch: 'Abbrechen' },
 			onantwort: () => {}
 		});
 		const abbrechen = screen.getByRole('button', { name: 'Abbrechen' });
 		await waitFor(() => expect(document.activeElement).toBe(abbrechen));
-		const senden = screen.getByRole('button', { name: 'Bestellung senden' });
-		expect(senden.className).not.toMatch(/bg-error/);
-		expect(senden.className).toMatch(/bg-primary/);
+		const oeffnen = screen.getByRole('button', { name: 'Titel öffnen' });
+		expect(oeffnen.className).not.toMatch(/bg-error/);
+		expect(oeffnen.className).toMatch(/bg-primary/);
+	});
+
+	// Zwei Antworten und kein „Abbrechen“: Das Enter eines Scans soll weder öffnen noch anlegen.
+	it('steht bei zwei Antworten auf der Überschrift, auf keinem Knopf', async () => {
+		const { screen } = await oeffne(fragen);
+		const ueberschrift = screen.getByRole('heading', { name: FRAGE.titel });
+		await waitFor(() => expect(document.activeElement).toBe(ueberschrift));
+		bestaetigungStore.antworten(null);
 	});
 });

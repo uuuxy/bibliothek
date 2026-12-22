@@ -38,8 +38,7 @@
 		}
 	}
 
-	// Mit gefaehrlich steht der Fokus auf „Abbrechen": Der Schritt lässt sich nicht
-	// zurücknehmen, und ein Enter aus dem Handscanner soll ihn nicht auslösen.
+	// Gefährlich: Der Schritt lässt sich nicht zurücknehmen.
 	async function andersBestellt() {
 		const ja = await bestaetigen({
 			titel: 'Auf anderem Weg bestellt?',

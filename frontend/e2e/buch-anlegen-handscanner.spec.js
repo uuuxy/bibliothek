@@ -97,7 +97,7 @@ test.describe.serial('Buch anlegen mit dem Handscanner', () => {
 		).toEqual([ISBN_ZUERST, ISBN_NEU]);
 	});
 
-	test('eine vergebene ISBN: die Frage kommt mit dem Scan, der nächste öffnet den Titel', async ({
+	test('eine vergebene ISBN: die Frage kommt mit dem Scan, der nächste schließt sie', async ({
 		page
 	}) => {
 		await oeffneNeuesBuch(page);
@@ -107,13 +107,28 @@ test.describe.serial('Buch anlegen mit dem Handscanner', () => {
 		const frage = page.getByRole('dialog').filter({ hasText: 'Vorhandenen Titel öffnen?' });
 		await expect(frage).toContainText(TITEL_DA);
 
-		// Der zweite Scan trifft die Frage: Seine Eingabetaste nimmt die Vorgabe „Titel öffnen".
+		// Der zweite Scan trifft die Frage: Seine Eingabetaste drückt „Abbrechen“, das den Fokus hat.
+		// Nichts geht auf, und die Maske behält die erste ISBN.
 		await scanne(page, ISBN_FREMD);
+		await expect(frage).toBeHidden();
+		await expect(page.locator('#buch-isbn')).toHaveValue(ISBN_DA);
+		await expect(page.getByRole('heading', { name: 'Titel bearbeiten' })).toBeHidden();
+		expect(querySQL(`SELECT count(*) FROM buecher_titel WHERE isbn = '${ISBN_FREMD}'`)).toBe('0');
+	});
+
+	test('eine vergebene ISBN: „Titel öffnen“ öffnet ihn, ein weiterer Scan überschreibt nichts', async ({
+		page
+	}) => {
+		await oeffneNeuesBuch(page);
+		await expect.poll(() => fokus(page)).toBe('buch-isbn');
+		await scanne(page, ISBN_DA);
+		const frage = page.getByRole('dialog').filter({ hasText: 'Vorhandenen Titel öffnen?' });
+		await frage.getByRole('button', { name: 'Titel öffnen' }).click();
 		await expect(page.getByRole('heading', { name: 'Titel bearbeiten' })).toBeVisible();
 		await expect(page.locator('#buch-titel')).toHaveValue(TITEL_DA);
 		await expect(page.locator('#buch-isbn')).toHaveValue(ISBN_DA);
 
-		// Ein dritter Scan darf die ISBN des geöffneten Titels nicht überschreiben.
+		// Ein weiterer Scan darf die ISBN des geöffneten Titels nicht überschreiben.
 		await expect.poll(() => fokus(page)).not.toBe('buch-isbn');
 		await scanne(page, ISBN_FREMD);
 		await expect(page.locator('#buch-isbn')).toHaveValue(ISBN_DA);

@@ -4,10 +4,12 @@
      fragt. Aufbau nach M3: Überschrift, erklärender Text, Aktionen rechts — Abbrechen
      als Text-Button, die Aktion gefüllt; bei `gefaehrlich` in der Fehlerfarbe.
 
-     Fokus: Bei einer gefährlichen oder unwiderruflichen Frage steht der Fokus auf „Abbrechen",
-     sonst auf der Aktion. Enter bestätigt damit nur, was man auch mit der Maus als Vorgabe nähme —
-     confirm() bestätigte per Enter IMMER, auch das Löschen von 300 Büchern. Ein Scan endet mit
-     Enter; vor einer Bestellung schickt er so keine Mail an den Händler.
+     Fokus: Beim Öffnen steht er auf dem linken Knopf, „Abbrechen“ (M3, Dialogs, Accessibility:
+     „focus should automatically land on the first interactive element“), auch unter einer Auswahl
+     von Gründen. Enter und das Enter eines Scans lösen so nichts aus; confirm() bestätigte per
+     Enter immer, auch das Löschen von 300 Büchern. Bei „Ist es dasselbe Medium?“ antworten beide
+     Knöpfe (`zweiAntworten`): Der Fokus steht auf der Überschrift, Enter öffnet nicht und legt
+     nichts an.
      Escape und Klick auf den Hintergrund schließen ohne Antwort (Dialog.svelte): Für
      bestaetigen ist das „nein", fragen unterscheidet es vom zweiten Knopf.
 
@@ -47,14 +49,14 @@
 	}
 	/** @type {HTMLButtonElement | undefined} */
 	let abbruchKnopf = $state();
-	/** @type {HTMLButtonElement | undefined} */
-	let aktionKnopf = $state();
+	/** @type {HTMLHeadingElement | undefined} */
+	let ueberschrift = $state();
 
 	$effect(() => {
 		if (!frage) return;
-		const ziel = frage.gefaehrlich || frage.unwiderruflich ? abbruchKnopf : aktionKnopf;
+		const zurUeberschrift = frage.zweiAntworten;
 		// Der Dialog rendert im selben Tick; der Fokus braucht das fertige DOM.
-		queueMicrotask(() => ziel?.focus());
+		queueMicrotask(() => (zurUeberschrift ? ueberschrift : abbruchKnopf)?.focus());
 	});
 </script>
 
@@ -67,7 +69,15 @@
 		beschriftetDurch="rueckfrage-titel"
 	>
 		<div class="space-y-4 p-6">
-			<h2 id="rueckfrage-titel" class="dialog-titel">{frage.titel}</h2>
+			<!-- tabindex="-1": Die Überschrift nimmt den Fokus einer Frage ohne „Abbrechen“ und ist kein Halt der Tab-Taste. -->
+			<h2
+				id="rueckfrage-titel"
+				class="dialog-titel outline-none"
+				tabindex="-1"
+				bind:this={ueberschrift}
+			>
+				{frage.titel}
+			</h2>
 			{#if frage.text}
 				<p class="text-sm leading-relaxed whitespace-pre-line text-on-surface-variant">
 					{frage.text}
@@ -108,7 +118,6 @@
 				</Button>
 				<Button
 					variant={frage.gefaehrlich ? 'danger-solid' : 'primary'}
-					bind:element={aktionKnopf}
 					disabled={gesperrt}
 					onclick={() => antworten(true)}
 				>

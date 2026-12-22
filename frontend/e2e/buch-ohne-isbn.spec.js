@@ -106,8 +106,12 @@ test.describe.serial('Titel ohne ISBN', () => {
 
 		const frage = page.getByRole('dialog', { name: 'Ist es dasselbe Medium?' });
 		await expect(frage).toContainText(HEFT);
-		// Die Eingabetaste eines Scans träfe den Knopf mit dem Fokus: Er öffnet, er legt nicht an.
-		await expect(frage.getByRole('button', { name: 'Titel öffnen' })).toBeFocused();
+		// Beide Knöpfe antworten, ein „Abbrechen“ fehlt: Der Fokus steht auf der Überschrift, und die
+		// Eingabetaste eines Scans öffnet nichts und legt nichts an.
+		await expect(frage.getByRole('heading', { name: 'Ist es dasselbe Medium?' })).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(frage).toBeVisible();
+		expect(zaehle(HEFT), 'Enter hat einen Titel angelegt').toBe('1');
 		await page.keyboard.press('Escape');
 		await expect(frage).toHaveCount(0);
 		await expect(page.getByRole('heading', { name: 'Titel anlegen' })).toBeVisible();

@@ -18,8 +18,7 @@ describe('bestellFrage', () => {
 		expect(frage).toEqual({
 			titel: 'Bestellung an Musterbuch senden?',
 			text: '1 Exemplar, per Mail an bestellung@muster.example',
-			aktion: 'Bestellung senden',
-			unwiderruflich: true
+			aktion: 'Bestellung senden'
 		});
 	});
 

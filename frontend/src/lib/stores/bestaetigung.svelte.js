@@ -22,16 +22,14 @@ import { AUSSONDERUNGSGRUENDE, GRUND_VORGABE } from '../utils/aussonderungsgruen
  * pre-selected"). `zusatz`: ein Hinweis mit Liste und ein eigenes Kästchen; angekreuzt nennt der
  * Knopf `aktionMit`, und mit `noetig` geht er erst, wenn es angekreuzt ist (M3, Dialogs: „Disable
  * confirming actions until a choice is made."). Mit `gesperrt` steht das Kästchen abgeschaltet da,
- * der Satz darunter nennt den Grund, etwa das fehlende Recht. `unwiderruflich`: Was sich nicht
- * zurückholen lässt, ohne etwas zu zerstören (die Mail einer Bestellung), bekommt den Fokus auf
- * „Abbrechen“ wie `gefaehrlich`, die Aktion aber in der Hauptfarbe.
+ * der Satz darunter nennt den Grund, etwa das fehlende Recht.
  * @typedef {{
  *   titel: string,
  *   text?: string,
  *   aktion?: string,
  *   abbruch?: string,
  *   gefaehrlich?: boolean,
- *   unwiderruflich?: boolean,
+ *   zweiAntworten?: boolean,
  *   auswahl?: { beschriftung: string, optionen: { wert: string, text: string }[], vorgabe: string },
  *   zusatz?: { hinweis: string, liste?: string[], nachsatz?: string, kaestchen: string, aktionMit: string, noetig?: boolean, gesperrt?: string }
  * }} Rueckfrage
@@ -60,11 +58,17 @@ export const bestaetigungStore = /** @satisfies {object} */ ({
 /**
  * Eine Frage, bei der auch der zweite Knopf etwas auslöst („Titel öffnen" oder „Anderes
  * Medium"). Anders als bestaetigen trennt sie den zweiten Knopf vom Schließen: Escape, der
- * Klick neben den Dialog und eine zweite Frage sind keine Antwort.
+ * Klick neben den Dialog und eine zweite Frage sind keine Antwort. Ein „Abbrechen“ für den Fokus
+ * hat sie nicht; er steht auf der Überschrift (`zweiAntworten`).
  * @param {Rueckfrage} frage
  * @returns {Promise<boolean | null>} true: die Aktion, false: der zweite Knopf, null: geschlossen
  */
 export function fragen(frage) {
+	return stelle({ ...frage, zweiAntworten: true });
+}
+
+/** @param {Rueckfrage} frage @returns {Promise<boolean | null>} */
+function stelle(frage) {
 	return new Promise((resolve) => {
 		offen?.resolve(null);
 		offen = { aktion: 'Fortfahren', abbruch: 'Abbrechen', gefaehrlich: false, ...frage, resolve };
@@ -78,7 +82,7 @@ export function fragen(frage) {
  * @returns {Promise<boolean>}
  */
 export function bestaetigen(frage) {
-	return fragen(frage).then((antwort) => antwort === true);
+	return stelle(frage).then((antwort) => antwort === true);
 }
 
 /**
@@ -95,7 +99,7 @@ export function loeschenBestaetigen(titel, text = 'Das lässt sich nicht rückg�
 /**
  * Die Rückfrage vor dem Löschen mit Grund: die vier Gründe, vorgewählt „Alter Bestand", und,
  * wenn die Frage es mitbringt, das eigene Kästchen für verliehene Exemplare. Gefährlich, also mit
- * dem Fokus auf „Abbrechen".
+ * der Aktion in der Fehlerfarbe.
  * @param {Rueckfrage} frage
  * @returns {Promise<Wahl | null>} null: abgebrochen
  */
@@ -115,7 +119,7 @@ export function loeschenMitGrund(frage) {
 
 /**
  * Die Rückfrage vor dem Löschen mit eigenem Kästchen und ohne Grund (Ehemalige samt Büchern).
- * Gefährlich, also mit dem Fokus auf „Abbrechen".
+ * Gefährlich, also mit der Aktion in der Fehlerfarbe.
  * @param {Rueckfrage} frage
  * @returns {Promise<{ zusatz: boolean } | null>} null: abgebrochen
  */

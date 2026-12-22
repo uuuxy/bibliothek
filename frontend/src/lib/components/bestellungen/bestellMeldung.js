@@ -31,8 +31,7 @@ export function bestellFrage({
 	return {
 		titel: `${mails > 1 ? 'Bestellungen' : 'Bestellung'} an ${lieferant?.name} senden?`,
 		text: `${was}, ${wohin}`,
-		aktion: mails > 1 ? 'Bestellungen senden' : 'Bestellung senden',
-		unwiderruflich: true
+		aktion: mails > 1 ? 'Bestellungen senden' : 'Bestellung senden'
 	};
 }
 
