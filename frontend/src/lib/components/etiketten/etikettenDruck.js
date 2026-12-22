@@ -78,8 +78,8 @@ async function vermerkeGedruckt(gedruckt) {
 			headers: JSON_KOPF,
 			body: JSON.stringify({ barcode_ids: barcodes })
 		});
-		if (res.ok)
-			uiStore.fetchOffeneEtiketten(); // die Zahl am Reiter, sonst erst nach zwei Minuten
+		// Sonst stünde an „Fehlende Etiketten“ bis zum nächsten Abruf (zwei Minuten) die alte Zahl.
+		if (res.ok) uiStore.fetchOffeneEtiketten();
 		else grund = await leseApiFehler(res);
 	} catch (err) {
 		grund = fehlertext(err);

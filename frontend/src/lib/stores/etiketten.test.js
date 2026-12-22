@@ -63,6 +63,9 @@ describe('etikettenStore: vorhandene Exemplare abwählen', () => {
 		);
 		apiFetchMock.mockResolvedValueOnce(/** @type {any} */ ({ ok: true }));
 		apiFetchMock.mockResolvedValueOnce(
+			/** @type {any} */ ({ ok: true, json: async () => ({ anzahl: 0 }) })
+		);
+		apiFetchMock.mockResolvedValueOnce(
 			/** @type {any} */ ({
 				ok: true,
 				json: async () => ({ [druckeinstellungen.formatId]: { naechstesFeld: 3 } })
@@ -70,7 +73,8 @@ describe('etikettenStore: vorhandene Exemplare abwählen', () => {
 		);
 		await etikettenStore.drucke();
 
-		const [druck, vermerk, stand] = apiFetchMock.mock.calls.slice(-3);
+		// An dritter Stelle steht der Abruf der Zahl an „Fehlende Etiketten“ (etikettenDruck.test.js).
+		const [druck, vermerk, , stand] = apiFetchMock.mock.calls.slice(-4);
 		expect(druck[0]).toBe('/api/print/labels');
 		const auftrag = JSON.parse(String(druck[1]?.body));
 		expect(auftrag.items.map((/** @type {any} */ i) => i.BarcodeID)).toEqual(['B-2', 'B-3']);
