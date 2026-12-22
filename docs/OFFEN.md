@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 21.12.2026
+Stand: 22.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -74,6 +74,9 @@ Nur, was kein Test leisten kann.
 - [x] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 - [x] Wareneingang: Bucht man die Titel einer Bestellung einzeln ein, nennen die Meldung und
   „Etiketten drucken“ nur die Exemplare des letzten Klicks. (5.281)
+- [ ] Mein Portal, Reiter „Schulbücher“: Er führt auch Schulbücher auf, von denen es kein Exemplar gibt.
+  (5.285)
+- [ ] Titelmaske: Ein neues Schulbuch steht nach dem Nachschlagen der ISBN auf „Bibliothek“. (5.286)
 
 ### Termin
 
@@ -128,6 +131,25 @@ das Update den Stand am Server auch nach dem Umschreiben.
   den Text an den Support schreibe ich.
 
 Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
+
+### 5.285 Mein Portal: Schulbücher ohne Exemplar
+
+Der Reiter „Schulbücher“ (`internal/repository/lernmittel_bestand.go`) zählt und zeigt jeden Titel, der
+Lernmittel ist, auch wenn es kein Exemplar gibt und keins bestellt ist; die Zahlen je Fach und das PDF
+lesen dieselben Zeilen. Katalogliste und Suche lassen solche Titel weg (`sqlTitelHatExemplar`,
+FACHKONZEPT §13).
+
+Nächster Schritt: entscheiden, ob der Reiter derselben Regel folgt. Vorschlag: ja; ein Buch bleibt
+stehen, solange eine seiner Auflagen ein Exemplar hat oder eins bestellt ist.
+
+### 5.286 Titelmaske: „Lernmittel“ vorwählen
+
+Beim Bestellen ist „Lernmittel“ vorgewählt, wenn die DNB ein Buch, das noch nie bestellt war, als
+Schulbuch führt (`uebernimmLernmittelVorschlag`). In der Titelmaske beginnt ein neues Buch mit
+„Bibliothek“: Die Antwort von `GET /api/lookup/{isbn}` nennt die Angabe der DNB nicht.
+
+Nächster Schritt: entscheiden, ob die Maske ebenso vorwählt. Vorschlag: ja, nur beim Anlegen und nur,
+solange die Art nicht von Hand gewählt ist.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
