@@ -80,7 +80,7 @@ describe('BestellHistorieTabelle: Sortieren', () => {
 		expect(folge()).toBe('Mitte Alpha Zett');
 		await klicke('Nach Lieferant sortieren');
 		expect(folge()).toBe('Alpha Mitte Zett');
-		await klicke('Nach Mittel sortieren');
+		await klicke('Nach Topf sortieren');
 		expect(folge()).toBe('Zett Alpha Mitte');
 		await klicke('Nach Stand sortieren');
 		expect(folge()).toBe('Alpha Mitte Zett');

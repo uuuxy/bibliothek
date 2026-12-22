@@ -8,13 +8,14 @@ import (
 	"bibliothek/internal/pkg/schulzeit"
 )
 
-// BestellKennzahlen sind die Kennzahlen im Kopf der Bestellhistorie: Gesamt und
-// OffeneBestaetigungen über alle Bestellungen, Betrag und Exemplare in einem Kalenderjahr.
+// BestellKennzahlen sind die Kennzahlen im Kopf der Bestellhistorie: Gesamt, OffeneBestaetigungen
+// und MailsGescheitert über alle Bestellungen, Betrag und Exemplare in einem Kalenderjahr.
 type BestellKennzahlen struct {
 	Gesamt               int
 	BetragImJahr         betrag.Cent
 	ExemplareImJahr      int
 	OffeneBestaetigungen int
+	MailsGescheitert     int
 }
 
 // kalenderjahr liefert die Grenzen eines Kalenderjahres in der Zone der Schule, dieselben wie im
@@ -32,6 +33,9 @@ func kalenderjahr(jahr int) (von, bisExklusiv time.Time) {
 // Der Token entsteht beim Bestellen, wenn der Lieferant den Bestelllink trägt, und bleibt.
 // Am Merkmal gezählt, fielen die offenen Bestellungen aus der Zahl, sobald der Bestelllink an
 // einen anderen Händler geht, obwohl weiter auf ihre Bestätigung gewartet wird.
+//
+// Eine Bestellung, deren Mail nicht rausging, wartet nicht auf den Händler: Er hat sie nie bekommen.
+// Beide Zahlen folgen dem Chip der Zeile (BestellStandChip.svelte).
 func LadeBestellKennzahlen(ctx context.Context, db Datenbank, jahr int) (BestellKennzahlen, error) {
 	von, bis := kalenderjahr(jahr)
 	var k BestellKennzahlen
@@ -40,10 +44,12 @@ func LadeBestellKennzahlen(ctx context.Context, db Datenbank, jahr int) (Bestell
 			       coalesce(sum(b.gesamtbetrag) FILTER (WHERE b.bestelldatum >= $1 AND b.bestelldatum < $2), 0),
 			       coalesce(sum(b.anzahl_exemplare) FILTER (WHERE b.bestelldatum >= $1 AND b.bestelldatum < $2), 0),
 			       count(*) FILTER (
-			           WHERE b.bestaetigt_am IS NULL AND b.bestaetigungs_token_hash IS NOT NULL
-			       )
+			           WHERE b.bestaetigt_am IS NULL AND `+sqlBestellungMitBestaetigung+`
+			             AND (`+sqlBestellmailOffen+`) IS NULL
+			       ),
+			       count(*) FILTER (WHERE (`+sqlBestellmailOffen+`) IS NOT NULL)
 			FROM bestellungen_verlauf b
-		`, von, bis).Scan(&k.Gesamt, &k.BetragImJahr, &k.ExemplareImJahr, &k.OffeneBestaetigungen)
+		`, von, bis).Scan(&k.Gesamt, &k.BetragImJahr, &k.ExemplareImJahr, &k.OffeneBestaetigungen, &k.MailsGescheitert)
 	return k, err
 }
 

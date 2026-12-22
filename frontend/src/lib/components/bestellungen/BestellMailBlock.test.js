@@ -257,6 +257,19 @@ describe('BestellStatusBlock: die Quittung', () => {
 		expect(screen.queryByText('Warten auf den Händler')).toBeNull();
 	});
 
+	// Der Mail-Block darüber sagt, dass die Mail nicht rausging; darunter kann niemand warten.
+	it.each([
+		[true, 'Noch nicht bestätigt'],
+		[false, 'Warten auf den Händler']
+	])('Link nicht erhalten: %s, Überschrift „%s“', (link_nicht_erhalten, ueberschrift) => {
+		const screen = render(BestellStatusBlock, {
+			b: /** @type {any} */ ({ ...gescheitert, link_nicht_erhalten }),
+			darfAendern: true,
+			onAktualisieren: async () => {}
+		});
+		expect(screen.getByText(ueberschrift)).toBeTruthy();
+	});
+
 	it('nennt den Link nur, wenn der Händler ihn benutzt hat', () => {
 		expect(bestaetigt('lieferant').container.textContent).toContain('über den zugeschickten Link');
 		expect(bestaetigt('bibliothek').container.textContent).not.toContain(

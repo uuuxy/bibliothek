@@ -42,12 +42,12 @@
 * Was nicht eingebucht ist, steht in keinem Bestandsnachweis.
 ## Bestellhistorie | Bestellungen › Bestellhistorie | view_orders
 ~ alte Bestellungen, bestellt, Stand
-> Alle abgeschickten Bestellungen mit Datum, Lieferant, Mitteln, Stand, Exemplaren und Betrag.
+> Alle abgeschickten Bestellungen mit Datum, Lieferant, Topf, Stand, Exemplaren und Betrag.
 @ karte bestellhistorie
 - Lernmittelfreiheit · Land, Schülerbücherei · Schulträger, Spende · ohne Topf: Zeigt nur einen Topf.
 - Zeile: Ein Klick öffnet die Bestellung.
-- Nach Datum sortieren, Nach Lieferant sortieren, Nach Mittel sortieren, Nach Stand sortieren, Nach Exemplare sortieren, Nach Betrag sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick steht die neueste Bestellung oben; „Stand“ zeigt zuerst, was zu tun ist.
-* Stand: „Bestätigt“, „Wartet auf Händler“ oder „Mail nicht versendet“.
+- Nach Datum sortieren, Nach Lieferant sortieren, Nach Topf sortieren, Nach Stand sortieren, Nach Exemplare sortieren, Nach Betrag sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick steht die neueste Bestellung oben; „Stand“ zeigt zuerst, was zu tun ist.
+* Stand: „Bestätigt“, „Wartet auf Händler“ oder „Mail nicht versendet“. Wie viele warten und wie viele Mails nicht rausgegangen sind, steht über der Liste.
 ## Eine Bestellung ansehen | Bestellungen › Bestellhistorie › Zeile anklicken | view_orders
 ~ Bestelldetail, Preis ändern, Topf ändern, Link
 @ karte bestelldetail

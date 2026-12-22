@@ -17,6 +17,7 @@ const topfName = (/** @type {string} */ w) =>
 	({ land: 'Lernmittelfreiheit', schultraeger: 'Schülerbücherei' })[w] ?? 'ohne Zuordnung';
 
 const basis = {
+	mailsGescheitert: 0,
 	offeneBestaetigungen: 0,
 	standBekannt: true,
 	jahr: 2026,
@@ -56,6 +57,26 @@ describe('BestellHistorieKopf', () => {
 			'Keine Bestellung wartet auf die Bestätigung des Händlers'
 		);
 		expect(region?.querySelector('.sr-only')).toBeTruthy();
+	});
+
+	// Auf den Händler wartet niemand, der ihn nicht erreicht hat: Beide Sätze stehen für sich.
+	it('nennt die nicht rausgegangene Mail neben den wartenden Bestellungen', async () => {
+		const screen = render(BestellHistorieKopf, {
+			...basis,
+			mailsGescheitert: 1,
+			offeneBestaetigungen: 1,
+			aufteilung: []
+		});
+		const region = screen.container.querySelector('[aria-live="polite"]');
+		expect(
+			[...(region?.querySelectorAll('p') ?? [])].map((p) => p.lastChild?.textContent?.trim())
+		).toEqual([
+			'1 Bestellmail ist nicht rausgegangen',
+			'1 Bestellung wartet noch auf die Bestätigung des Händlers'
+		]);
+
+		await screen.rerender({ mailsGescheitert: 2, offeneBestaetigungen: 0 });
+		expect(region?.textContent).toContain('2 Bestellmails sind nicht rausgegangen');
 	});
 
 	// Scheitert der Abruf oder läuft er noch, wartet vielleicht eine Bestellung.

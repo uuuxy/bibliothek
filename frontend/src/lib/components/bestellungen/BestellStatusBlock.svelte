@@ -131,7 +131,10 @@
 			<div class="flex items-start gap-3">
 				<Icon name="schedule" class="mt-0.5 text-warning" />
 				<div>
-					<p class="text-body-medium-emphasized text-on-surface">Warten auf den Händler</p>
+					<!-- Ohne die Mail hat der Händler nichts, worauf man warten könnte. -->
+					<p class="text-body-medium-emphasized text-on-surface">
+						{b.link_nicht_erhalten ? 'Noch nicht bestätigt' : 'Warten auf den Händler'}
+					</p>
 					<p class="mt-0.5 text-xs text-on-surface-variant">{linkSatz}</p>
 				</div>
 			</div>

@@ -65,7 +65,7 @@ func TestBestellhistorie_UebersichtZaehltAlleTrotzLimit(t *testing.T) {
 	mitBestaetigung := testdaten.LegeLieferantAn(t, pool, "Musterbuch-Uebersicht", true)
 	ohneBestaetigung := testdaten.LegeLieferantAn(t, pool, "Normalo-Uebersicht", false)
 
-	// Drei wartende, eine bestätigte, zwei ohne den externen Schritt.
+	// Drei wartende, eine bestätigte, eine mit gescheiterter Mail, zwei ohne den externen Schritt.
 	for i := 0; i < 3; i++ {
 		bestellungFuerLieferant(t, pool, mitBestaetigung)
 	}
@@ -73,6 +73,7 @@ func TestBestellhistorie_UebersichtZaehltAlleTrotzLimit(t *testing.T) {
 	if _, err := srv.bestaetigeBestellung(ctx, bestaetigte, "", "", "lieferant"); err != nil {
 		t.Fatalf("bestätigen: %v", err)
 	}
+	vermerkeScheitern(t, pool, bestellungFuerLieferant(t, pool, mitBestaetigung))
 	for i := 0; i < 2; i++ {
 		bestellungFuerLieferant(t, pool, ohneBestaetigung)
 	}
@@ -82,19 +83,23 @@ func TestBestellhistorie_UebersichtZaehltAlleTrotzLimit(t *testing.T) {
 		t.Fatalf("mit limit=2 geladen: %d Bestellungen, erwartet 2", len(geladen))
 	}
 
-	// … die Kennzahlen sehen davon unbeeindruckt alle sechs neuen Bestellungen.
+	// … die Kennzahlen sehen davon unbeeindruckt alle sieben neuen Bestellungen.
 	nachher := holeUebersicht(t, srv)
-	if delta := nachher.Gesamt - vorher.Gesamt; delta != 6 {
-		t.Errorf("Gesamt stieg um %d, erwartet 6", delta)
+	if delta := nachher.Gesamt - vorher.Gesamt; delta != 7 {
+		t.Errorf("Gesamt stieg um %d, erwartet 7", delta)
 	}
 	// Nur Lieferanten mit dem externen Schritt können warten — die zwei Bestellungen bei
 	// „Normalo" dürfen den Zähler nicht aufblähen, sonst sucht jemand eine Bestätigung,
-	// die es für diesen Händler gar nicht gibt.
+	// die es für diesen Händler gar nicht gibt. Wessen Mail nicht rausging, der wartet auch nicht:
+	// Der Händler kennt die Bestellung nicht.
 	if delta := nachher.OffeneBestaetigungen - vorher.OffeneBestaetigungen; delta != 3 {
 		t.Errorf("OffeneBestaetigungen stiegen um %d, erwartet 3", delta)
 	}
-	if delta := nachher.ExemplareImJahr - vorher.ExemplareImJahr; delta != 18 {
-		t.Errorf("ExemplareImJahr stiegen um %d, erwartet 18 (6 × 3)", delta)
+	if delta := nachher.MailsGescheitert - vorher.MailsGescheitert; delta != 1 {
+		t.Errorf("MailsGescheitert stiegen um %d, erwartet 1", delta)
+	}
+	if delta := nachher.ExemplareImJahr - vorher.ExemplareImJahr; delta != 21 {
+		t.Errorf("ExemplareImJahr stiegen um %d, erwartet 21 (7 × 3)", delta)
 	}
 }
 

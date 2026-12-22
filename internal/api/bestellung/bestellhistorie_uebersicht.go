@@ -29,6 +29,8 @@ type bestellhistorieUebersicht struct {
 	BetragImJahr         betrag.Cent `json:"betrag_im_jahr"`
 	ExemplareImJahr      int         `json:"exemplare_im_jahr"`
 	OffeneBestaetigungen int         `json:"offene_bestaetigungen"`
+	// MailsGescheitert sind die Bestellungen, die der Händler nie bekommen hat.
+	MailsGescheitert int `json:"mails_gescheitert"`
 	// NachMittel teilt dieselben Zahlen auf die Töpfe auf (Migration 109): Lernmittel
 	// aus Landesmitteln, Schülerbücherei aus Mitteln des Schulträgers, dazu die
 	// Alt-Bestellungen ohne eindeutige Zuordnung. Immer alle drei Einträge, auch mit
@@ -59,7 +61,7 @@ func (t *Tueren) BestellhistorieUebersicht() http.HandlerFunc {
 		}
 		u := bestellhistorieUebersicht{
 			Gesamt: k.Gesamt, Jahr: jahr, BetragImJahr: k.BetragImJahr, ExemplareImJahr: k.ExemplareImJahr,
-			OffeneBestaetigungen: k.OffeneBestaetigungen,
+			OffeneBestaetigungen: k.OffeneBestaetigungen, MailsGescheitert: k.MailsGescheitert,
 		}
 
 		u.NachMittel, err = t.kennzahlenJeTopf(r.Context(), jahr)

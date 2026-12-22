@@ -82,7 +82,7 @@
 			     die Angabe war da, aber nicht lesbar. -->
 				<!-- Der Topf (Migration 109): Land oder Schulträger. Eigene Spalte aus demselben
 			     Grund wie die Bestätigung — in der Lieferantenzelle würde das Chip zerquetscht. -->
-				<TabelleSortierKopf {...kopf} spalte="mittel" text="Mittel" />
+				<TabelleSortierKopf {...kopf} spalte="mittel" text="Topf" />
 				<TabelleSortierKopf {...kopf} spalte="stand" text="Stand" />
 				<TabelleSortierKopf {...kopf} spalte="exemplare" text="Exemplare" class="text-right" />
 				{#if bestellStore.preiseErfassen}

@@ -37,6 +37,7 @@ const SUMMEN = {
 	betrag_im_jahr: 0,
 	exemplare_im_jahr: 2,
 	offene_bestaetigungen: 0,
+	mails_gescheitert: 0,
 	nach_mittel: []
 };
 /** @param {string} lieferant @param {string} mittel */
@@ -219,12 +220,13 @@ describe('BestellHistorie: der Stand kommt, während die Liste offen ist', () =>
 	it('wechselt den Chip und die Zahl im Kopf, ohne die Liste auszutauschen', async () => {
 		const zeile = () =>
 			screen.getByRole('button', { name: /Buchhandlung Nord.*Bestellung öffnen/ });
-		antworte([wartet], { ...SUMMEN, offene_bestaetigungen: 1 });
+		antworte([wartet], { ...SUMMEN, offene_bestaetigungen: 1, mails_gescheitert: 1 });
 		const screen = render(BestellHistorie);
 		await screen.findByText('Wartet auf Händler');
 		expect(
 			screen.getByText('1 Bestellung wartet noch auf die Bestätigung des Händlers')
 		).toBeTruthy();
+		expect(screen.getByText('1 Bestellmail ist nicht rausgegangen')).toBeTruthy();
 		const vorher = zeile();
 
 		antworte([bestaetigt]);
@@ -233,7 +235,7 @@ describe('BestellHistorie: der Stand kommt, während die Liste offen ist', () =>
 		expect(screen.queryByText(/Lade Bestellhistorie/)).toBeNull();
 		expect(await screen.findByText('Bestätigt · 12.10.')).toBeTruthy();
 		expect(screen.queryByText('Wartet auf Händler')).toBeNull();
-		expect(screen.queryByText(/wartet noch/)).toBeNull();
+		expect(screen.queryByText(/wartet noch|nicht rausgegangen/)).toBeNull();
 		expect(zeile()).toBe(vorher);
 	});
 

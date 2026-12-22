@@ -56,7 +56,7 @@ func TestBestellhistorie_GescheiterteAbfrageIst500(t *testing.T) {
 			ziel: "/api/bestellhistorie/uebersicht",
 			erwarte: func(m pgxmock.PgxPoolIface) {
 				m.ExpectQuery(kennzahlen).WithArgs(jahresgrenzen...).WillReturnRows(pgxmock.NewRows(
-					[]string{"gesamt", "gesamtbetrag", "exemplare", "offen"}).AddRow(10, "150.00", 50, 2))
+					[]string{"gesamt", "gesamtbetrag", "exemplare", "offen", "gescheitert"}).AddRow(10, "150.00", 50, 2, 1))
 				m.ExpectQuery(jeTopf).WithArgs(jahresgrenzen...).WillReturnError(kaputt)
 			},
 		},

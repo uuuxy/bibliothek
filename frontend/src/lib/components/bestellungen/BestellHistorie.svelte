@@ -28,13 +28,14 @@
 	const geoeffneteId = $derived(appState.bestellhistorie.geoeffnet);
 	rollstandBehalten(() => geoeffneteId, undefined, appState.bestellhistorie);
 
-	/** @type {{gesamt: number, jahr: number, betrag_im_jahr: number, exemplare_im_jahr: number, offene_bestaetigungen: number, nach_mittel: any[]}} */
+	/** @type {{gesamt: number, jahr: number, betrag_im_jahr: number, exemplare_im_jahr: number, offene_bestaetigungen: number, mails_gescheitert: number, nach_mittel: any[]}} */
 	let uebersicht = $state({
 		gesamt: 0,
 		jahr: 0,
 		betrag_im_jahr: 0,
 		exemplare_im_jahr: 0,
 		offene_bestaetigungen: 0,
+		mails_gescheitert: 0,
 		nach_mittel: []
 	});
 	// Erst mit der ersten Antwort ist bekannt, ob etwas wartet.
@@ -94,9 +95,6 @@
 		return abonniereNeuladen('bestellstand', () => (geoeffneteId ? true : ladeBestellungen()));
 	});
 
-	// Serverseitig gezählt: Eine wartende Bestellung darf nicht deshalb unsichtbar bleiben,
-	// weil sie hinter dem Listen-Limit liegt.
-	let offeneBestaetigungen = $derived(uebersicht.offene_bestaetigungen);
 	// Gekappt heißt „die Liste zeigt nicht alles" — und das ist beim gefilterten Blick
 	// die Zahl DIESES Topfes, nicht die aller Bestellungen. Sonst stünde unter einer
 	// vollständigen Liste „Neueste 2 von 137".
@@ -142,8 +140,10 @@
 	<BestellDetail bestellungId={geoeffneteId} onBack={zurueck} />
 {:else}
 	<div class="space-y-6">
+		<!-- Beide Zahlen vom Server: Eine Bestellung hinter dem Listen-Limit bliebe sonst unsichtbar. -->
 		<BestellHistorieKopf
-			{offeneBestaetigungen}
+			mailsGescheitert={uebersicht.mails_gescheitert}
+			offeneBestaetigungen={uebersicht.offene_bestaetigungen}
 			{standBekannt}
 			jahr={uebersicht.jahr}
 			betragImJahr={uebersicht.betrag_im_jahr}

@@ -10,6 +10,7 @@
 
 	/**
 	 * @type {{
+	 *   mailsGescheitert: number,
 	 *   offeneBestaetigungen: number,
 	 *   standBekannt: boolean,
 	 *   jahr: number,
@@ -25,6 +26,7 @@
 	 * }}
 	 */
 	let {
+		mailsGescheitert,
 		offeneBestaetigungen,
 		standBekannt,
 		jahr,
@@ -64,8 +66,17 @@
 		     Zeilen geht das nicht: Eine Zeile ist ein Knopf, und ein Knopf nennt nur seine Beschriftung.
 		     Solange keine Antwort da ist, sagt der Kopf nichts: „Keine" wäre eine Behauptung. -->
 		<div aria-live="polite">
+			<!-- Wessen Mail nicht rausging, der wartet nicht auf den Händler: Hier ist die Bücherei dran. -->
+			{#if mailsGescheitert > 0}
+				<p class="mt-2 flex items-center gap-1.5 text-body-medium-emphasized text-error">
+					<Icon name="cancel_schedule_send" groesse={18} />
+					{mailsGescheitert === 1
+						? '1 Bestellmail ist nicht rausgegangen'
+						: `${mailsGescheitert} Bestellmails sind nicht rausgegangen`}
+				</p>
+			{/if}
 			{#if offeneBestaetigungen > 0}
-				<p class="mt-2 flex items-center gap-1.5 text-sm font-medium text-warning">
+				<p class="mt-2 flex items-center gap-1.5 text-body-medium-emphasized text-warning">
 					<Icon name="schedule" groesse={18} />
 					{offeneBestaetigungen === 1
 						? '1 Bestellung wartet noch auf die Bestätigung des Händlers'
