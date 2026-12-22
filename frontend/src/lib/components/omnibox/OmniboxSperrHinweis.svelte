@@ -117,35 +117,21 @@
 							? 'Aufheben braucht das Recht „Ausleihsperre setzen und aufheben“'
 							: 'Übergehen braucht das Recht „Hinweise an der Theke übergehen“'}
 					</p>
-				{:else if amLeser}
-					<Button
-						variant="success"
-						size="lg"
-						onclick={hebeSperreAuf}
-						class="w-full sm:w-auto text-lg"
-					>
-						Sperre aufheben
-					</Button>
-				{:else}
-					<Button
-						variant="danger-solid"
-						size="lg"
-						onclick={() => nochmal(true)}
-						class="w-full sm:w-auto text-lg"
-					>
-						Einmalig ignorieren
-					</Button>
 				{/if}
-
-				<Button
-					variant="ghost"
-					size="lg"
-					bind:element={abbruchKnopf}
-					onclick={schliessen}
-					class="mt-2 w-full sm:w-auto"
-				>
-					Abbrechen
-				</Button>
+				<!-- Nebeneinander steht „Abbrechen“ links wie in jeder Rückfrage, untereinander die Aktion oben (M3
+				     Dialogs: „Don’t place dismissive actions to the right of confirming actions“). -->
+				<div class="flex flex-wrap-reverse justify-center gap-2 pt-2">
+					<Button variant="ghost" size="lg" bind:element={abbruchKnopf} onclick={schliessen}>
+						Abbrechen
+					</Button>
+					{#if darf && amLeser}
+						<Button variant="success" size="lg" onclick={hebeSperreAuf}>Sperre aufheben</Button>
+					{:else if darf}
+						<Button variant="danger-solid" size="lg" onclick={() => nochmal(true)}>
+							Einmalig ignorieren
+						</Button>
+					{/if}
+				</div>
 			</div>
 		</div>
 	</div>

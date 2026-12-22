@@ -121,6 +121,21 @@ describe('OmniboxSperrHinweis', () => {
 		expect(mit.getByRole('button', { name: knopf })).toBeTruthy();
 	});
 
+	// Wie in jeder Rückfrage: „Abbrechen“ links, die Aktion rechts, beide gleich groß.
+	it.each(/** @type {const} */ (['leser', 'uebergehbar']))(
+		'„Abbrechen“ steht vor der Aktion (%s)',
+		(art) => {
+			mitRecht();
+			sperre(art);
+			const screen = render(OmniboxSperrHinweis, { onReload: () => {} });
+			const knoepfe = screen.getAllByRole('button');
+			expect(knoepfe.map((k) => k.textContent?.trim())).toEqual([
+				'Abbrechen',
+				art === 'leser' ? 'Sperre aufheben' : 'Einmalig ignorieren'
+			]);
+		}
+	);
+
 	// Ein Handscanner schickt nach jedem Scan ein Enter. Der erste Fokus steht deshalb auf
 	// „Abbrechen" — ein Scan bei offenem Dialog darf weder aufheben noch übergehen.
 	for (const art of /** @type {const} */ (['leser', 'uebergehbar'])) {
