@@ -154,7 +154,8 @@ _Ausleihe (Theke)_.
 - Je Art gibt es einen Plan pro Schuljahr. Die Eingangsjahrgänge der Bücherausgabe sind
   vorbelegt mit „5, 7“ (_Einstellungen → Ausleihe & Fristen_).
 - **Entwurf:** auf jedem PC gleich, aber ohne Fristen. _Als PDF_ im Planer enthält den Entwurf, das
-  Blatt für die Schulleitung.
+  Blatt für die Schulleitung. Was noch nicht gespeichert ist, speichert der Knopf zuerst; bei einem
+  veröffentlichten Plan fragt er vorher, weil dort jede Speicherung sofort gilt.
 - **Das PDF ist immer ein Blatt.** Bei vielen Terminen rückt es enger zusammen und stellt Rückgabe und
   Ausgabe in zwei Spalten nebeneinander; weggelassen wird nie etwas.
 - **Zeitraum:** Der Büchertausch endet in der 4. Stunde des letzten Tags, die Bücherausgabe beginnt

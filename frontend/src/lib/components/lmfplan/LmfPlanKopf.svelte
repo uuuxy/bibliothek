@@ -49,7 +49,7 @@
 		     zeigte dessen Datum. -->
 		{#if !ladeFehler && !laedt}
 			<div class="flex items-center gap-2">
-				<Button variant="secondary" onclick={onpdf}>
+				<Button variant="secondary" onclick={onpdf} disabled={speichert}>
 					<Icon name="download" />
 					Als PDF
 				</Button>

@@ -10,6 +10,7 @@ import { melde } from '../../../inventur/lib/store.svelte.js';
 import { bestaetigen, verwerfenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 import * as dienst from './lmfplanDienst.js';
 import { ausgangsEntwurf } from './lmfplanEinplanen.js';
+import { alsPdf } from './lmfplanPdf.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 
 /** @typedef {import('./lmfplanDienst.js').PlanStand} PlanStand */
@@ -137,15 +138,17 @@ export function erzeugePlaner() {
 		if (erg.index !== null) zustand.markiert = { index: erg.index };
 	}
 
-	async function speichern() {
+	async function speichern(art = zustand.art, entwurf = zustand.entwurf) {
 		zustand.speichert = true;
 		try {
-			const erg = await dienst.speicherePlan(zustand.art, zustand.entwurf);
+			const erg = await dienst.speicherePlan(art, entwurf);
 			melde(erg.meldung, erg.ok ? 'success' : 'error');
-			if (erg.konflikt) zustand.fremdeAenderung = true;
+			if (erg.konflikt) zustand.fremdeAenderung = zustand.entwurf === entwurf;
 			if (erg.ok) await lade();
+			return erg.ok;
 		} catch (e) {
 			schreibfehler(e, 'Speichern');
+			return false;
 		} finally {
 			zustand.speichert = false;
 		}
@@ -205,9 +208,6 @@ export function erzeugePlaner() {
 		}
 	}
 
-	// Mit Entwurf: das PDF geht zur Abnahme an die Schulleitung.
-	const pdf = () => dienst.ladePdf(true).catch((e) => melde(fehlertext(e), 'error'));
-
 	return {
 		zustand,
 		lade,
@@ -219,6 +219,6 @@ export function erzeugePlaner() {
 		speichern,
 		veroeffentlichen,
 		verwerfen,
-		pdf
+		pdf: () => alsPdf(zustand, speichern)
 	};
 }

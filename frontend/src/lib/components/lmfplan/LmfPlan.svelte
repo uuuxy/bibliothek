@@ -23,6 +23,7 @@
 	import { erzeugePlaner } from './lmfplanPlaner.svelte.js';
 	import * as dienst from './lmfplanDienst.js';
 	import { neuImPlan, oberstufeDraussen } from './lmfplanEinplanen.js';
+	import { fehltImPdf } from './lmfplanPdf.js';
 	import { schuetzeUngespeichertes } from '../../stores/verlassenSchutz.svelte.js';
 
 	const planer = erzeugePlaner();
@@ -92,7 +93,7 @@
 		speichert={z.speichert}
 		neu={neuImPlan(z.stand, z.entwurf)}
 		onart={planer.waehleArt}
-		onpdf={planer.pdf}
+		onpdf={() => (fehltImPdf(z) ? wennGueltig(planer.pdf) : planer.pdf())}
 		onverwerfen={planer.verwerfen}
 		onspeichern={() => wennGueltig(planer.speichern)}
 		onveroeffentlichen={() => wennGueltig(planer.veroeffentlichen)}

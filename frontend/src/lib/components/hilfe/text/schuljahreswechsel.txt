@@ -5,7 +5,7 @@
 @ karte planansehen
 - Büchertausch vor den Sommerferien: Alle Klassen geben ab und bekommen neue Bücher.
 - Bücherausgabe nach den Sommerferien: Nur die Eingangsjahrgänge.
-- Als PDF: Der ganze Plan auf einem Blatt.
+- Als PDF: Der ganze Plan auf einem Blatt. Was noch nicht gespeichert ist, wird dabei gespeichert. Ist der Plan schon veröffentlicht, fragt das Programm vorher.
 ## Zeitraum einstellen | Schuljahreswechsel › Zeitraum | edit_lmf_plan
 ~ erster Tag, letzter Tag, Stunden, freier Tag
 @ karte planzeitraum
