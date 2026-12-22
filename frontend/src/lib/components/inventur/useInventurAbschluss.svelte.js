@@ -3,6 +3,9 @@ import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
 import { brichAb, schliesseAb } from './inventurApi.js';
 import { anzahlText, formatZahl, verbindeSaetze } from '../../utils/format.js';
 
+// Derselbe Rückweg wie beim Löschen einer früheren Inventur (InventurLaeufe.svelte).
+const RUECKWEG = 'Ein Buch, das sich findet, bucht ein Scan an der Theke zurück.';
+
 /**
  * Was die Rückfrage vor dem Abschluss sagt: wie viele Bücher als verloren gebucht werden.
  * @param {number} fehlend erwartete, nicht gescannte Exemplare, wie der Server sie zählt
@@ -12,8 +15,8 @@ export function abschlussText(fehlend) {
 		return 'Alle Bücher aus dem Bereich dieser Inventur sind gescannt. Es wird keines als verloren markiert.';
 	}
 	return fehlend === 1
-		? '1 Buch aus dem Bereich dieser Inventur ist nicht gescannt. Es wird unwiderruflich als verloren markiert und ausgesondert.'
-		: `${formatZahl(fehlend)} Bücher aus dem Bereich dieser Inventur sind nicht gescannt. Sie werden unwiderruflich als verloren markiert und ausgesondert.`;
+		? `1 Buch aus dem Bereich dieser Inventur ist nicht gescannt. Es wird als verloren markiert und ausgesondert. ${RUECKWEG}`
+		: `${formatZahl(fehlend)} Bücher aus dem Bereich dieser Inventur sind nicht gescannt. Sie werden als verloren markiert und ausgesondert. ${RUECKWEG}`;
 }
 
 /**

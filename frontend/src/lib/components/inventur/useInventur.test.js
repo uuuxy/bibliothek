@@ -40,9 +40,15 @@ describe('Inventur abschließen', () => {
 
 	it('nennt in der Rückfrage, wie viele Bücher als verloren gebucht werden', () => {
 		expect(abschlussText(0)).toContain('keines als verloren');
-		expect(abschlussText(1)).toMatch(/^1 Buch .* ist nicht gescannt\. Es wird unwiderruflich/);
+		// „Gefunden“ und ein Scan holen jedes Buch zurück: Der Satz nennt den Rückweg.
+		const rueckweg = 'Ein Buch, das sich findet, bucht ein Scan an der Theke zurück.';
+		expect(abschlussText(1)).toMatch(/^1 Buch .* ist nicht gescannt\. Es wird als verloren/);
+		for (const n of [1, 47]) {
+			expect(abschlussText(n)).toContain(rueckweg);
+			expect(abschlussText(n)).not.toContain('unwiderruflich');
+		}
 		expect(abschlussText(47)).toMatch(
-			/^47 Bücher .* sind nicht gescannt\. Sie werden unwiderruflich/
+			/^47 Bücher .* sind nicht gescannt\. Sie werden als verloren/
 		);
 	});
 
