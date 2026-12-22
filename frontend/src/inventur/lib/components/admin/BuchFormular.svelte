@@ -83,7 +83,7 @@
 
 	// Ein Klick auf „Speichern" verlässt das ISBN-Feld und stößt dessen Abfrage an. Gespeichert wird
 	// erst mit ihren Angaben: Der Server trägt nichts nach. Die Art gilt, wie sie beim Klick dasteht.
-	// Hat die Abfrage nach einem vorhandenen Titel gefragt, entscheidet deren Antwort und nicht dieser
+	// Fragt die Abfrage nach einem vorhandenen Titel, entscheidet die Antwort darauf, nicht dieser
 	// Klick. Wer in der Zeit schließt, hat verworfen; onSave speicherte sonst, was dann offen ist.
 	async function speichern() {
 		formular.istLernmittel ??= false;
