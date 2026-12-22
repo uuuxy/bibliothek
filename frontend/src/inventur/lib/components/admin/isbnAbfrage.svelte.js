@@ -1,6 +1,7 @@
 import { apiFetch } from '../../../../lib/apiFetch.js';
 import { melde } from '$lib/store.svelte.js';
 import { frageWennVergeben } from '../../buch_vorhanden.js';
+import { angabenFuer } from './isbnAngaben.js';
 
 /** @typedef {{ text: string, fehler: boolean }} Ausgang */
 
@@ -19,34 +20,6 @@ const AUSGAENGE = {
 	404: NICHTS_BEKANNT,
 	502: { text: `Die Katalogdienste sind nicht erreichbar. ${VON_HAND}.`, fehler: true }
 };
-
-/**
- * Welches Feld der Maske die Antwort der Katalogdienste füllt. Was sie nicht nennt, fehlt.
- * @param {any} daten
- * @returns {[string, any][]}
- */
-function felderAus(daten) {
-	const jahr = Number.parseInt(daten.jahr);
-	// Die Stufe aus dem Titel: 0 heißt unbekannt, „von" und „bis" kommen zusammen oder gar nicht.
-	const von = daten.jahrgangVon || undefined;
-	const bis = daten.jahrgangBis || undefined;
-	/** @type {[string, any][]} */
-	const felder = [
-		['title', daten.title],
-		['untertitel', daten.subtitle],
-		['author', daten.author],
-		['verlag', daten.verlag],
-		['erscheinungsjahr', jahr > 0 ? jahr : undefined],
-		['coverUrl', daten.coverUrl],
-		['subject', daten.subject],
-		['jahrgangVon', bis && von],
-		['jahrgangBis', von && bis]
-	];
-	return felder.filter(([, wert]) => wert !== undefined && wert !== '');
-}
-
-/** @param {any} wert */
-const istLeer = (wert) => wert === null || wert === undefined || wert === '';
 
 /**
  * Die ISBN-Abfrage einer Buchmaske, für jeden Weg der Eingabe dieselbe: erst der eigene
@@ -108,7 +81,6 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 		// Die ISBN hat sich während der Abfrage geändert, etwa durch einen zweiten Scan: Die
 		// Antwort gehört zum vorigen Buch und stünde sonst unter der neuen Nummer.
 		const veraltet = () => maske() !== formular || formular.isbn !== isbn;
-		// Was jemand tippt, während die Dienste antworten, bleibt stehen.
 		const beimBeginn = { ...formular };
 		aktiv = true;
 		ausgang = null;
@@ -118,12 +90,8 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 			if (!antwort.ok) return meldeAusgang(AUSGAENGE[antwort.status] ?? GESCHEITERT);
 			const daten = (await antwort.json()) ?? {};
 			if (veraltet()) return;
-			const frei = felderAus(daten).filter(([feld]) => formular[feld] === beimBeginn[feld]);
-			for (const [feld, wert] of frei) schreibe(formular, feld, wert);
-			// Der Ladenpreis der DNB ist ein Vorschlag für den Listenpreis: Er füllt nur ein
-			// leeres Feld. Was jemand eingetragen hat, bleibt.
-			if (daten.preis > 0 && istLeer(formular.listenpreis)) {
-				schreibe(formular, 'listenpreis', daten.preis);
+			for (const [feld, wert] of angabenFuer(formular, beimBeginn, daten)) {
+				schreibe(formular, feld, wert);
 			}
 			uebernommenZu = isbn;
 			if (!daten.title) return meldeAusgang(NICHTS_BEKANNT);
