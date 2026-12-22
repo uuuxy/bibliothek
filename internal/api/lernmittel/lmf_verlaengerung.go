@@ -67,7 +67,7 @@ func (t *Tueren) LernmittelDerKlasseVerlaengern() http.HandlerFunc {
 		}
 		defer db.Verwerfe(ctx, tx)
 
-		angepasst, err := repository.VerlaengereLernmittelDerKlasse(ctx, tx, req.Klasse, frist)
+		angepasst, err := repository.VerlaengereLernmittelDerKlasse(ctx, tx, req.Klasse, frist, t.Jetzt())
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("lernmittel der klasse verlängern: %w", err))
 			return

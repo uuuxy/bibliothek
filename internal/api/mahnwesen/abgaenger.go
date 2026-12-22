@@ -5,8 +5,8 @@ package mahnwesen
 // (Druck hier, Versand in abgaenger_mail.go).
 //
 // „Abgänger" heißt hier, was die Schule damit meint: die Kinder, die zum Schuljahresende
-// gehen. Wer laut LUSD schon weg ist (ist_abgaenger = true, Klasse ABG), steht nicht hier,
-// sondern im Mahnwesen; zwei Bedeutungen unter einem Namen hielte jeder Leser für eine.
+// gehen. Wer schon weg ist (ist_abgaenger = true), steht nicht hier, sondern in der Leserdatei
+// unter „Ehemalige“; zwei Bedeutungen unter einem Namen hielte jeder Leser für eine.
 
 import (
 	"context"

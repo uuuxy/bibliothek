@@ -38,7 +38,7 @@ type LeserListenZeile struct {
 }
 
 // LadeKlassen liest die Klassen der aktiven Schüler, nach Namen geordnet. Ehemalige zählen nicht:
-// Die Versetzung gibt ihnen die Klasse „ABG“, und die stünde sonst in jeder Klassenauswahl.
+// Sie behalten ihre letzte Klasse, und die stünde sonst in jeder Klassenauswahl.
 func (a *LeserAbfragen) LadeKlassen(ctx context.Context) ([]string, error) {
 	rows, err := a.db.Query(ctx, "SELECT klasse FROM schueler WHERE klasse != '' AND deleted_at IS NULL AND ist_abgaenger = false GROUP BY klasse ORDER BY klasse COLLATE deutsch")
 	if err != nil {

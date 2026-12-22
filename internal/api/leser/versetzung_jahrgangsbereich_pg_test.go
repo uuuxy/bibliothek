@@ -57,7 +57,7 @@ func TestVersetzung_KlassenAusserhalbDesJahrgangsbereichs(t *testing.T) {
 		abgaenger bool
 	}{
 		"05F1":       {"06F1", false},
-		"13":         {"ABG", true},
+		"13":         {"13", true}, // Wer geht, behält seine letzte Klasse.
 		"14A":        {"14A", false},
 		"4711000123": {"4711000123", false},
 		"ET1":        {"ET1", false},

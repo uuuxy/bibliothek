@@ -123,3 +123,42 @@ func TestLernmittelDerKlasseVerlaengern_VerkuerztNichtUndPrueftDasDatum(t *testi
 		t.Errorf("Band für mehrere Jahre: Frist %s, erwartet unverändert %s", frist, fristMehrjaehrig)
 	}
 }
+
+// Ein Ehemaliger behält seine letzte Klasse, und im nächsten Schuljahr heißen die Jüngeren so.
+// Verlängert jemand deren Schulbücher, bleibt sein überfälliges überfällig: Sonst fiele er aus der
+// Mahnliste. Was bei ihm noch läuft, geht mit der Klasse mit.
+func TestLernmittelDerKlasseVerlaengern_UeberfaelligesEinesEhemaligenBleibt(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+
+	jetzt := time.Now()
+	schuelerin := testdaten.LegeSchuelerAn(t, pool, "S-LMF-EH-1", "Mia", "10R1")
+	ehemalig := testdaten.LegeAbgaengerAn(t, pool, "S-LMF-EH-2", "Tom", "10R1")
+	ueberfaellig, laeuft := jetzt.AddDate(0, -1, 0), jetzt.AddDate(0, 1, 0)
+	faelle := []struct {
+		name  string
+		id    string
+		frist time.Time
+		geht  bool
+	}{
+		{name: "überfällig, noch in der Klasse", id: testdaten.LegeAusleiheMitFristAn(t, pool, schuelerin, "LMF Mathe 10", ueberfaellig), geht: true},
+		{name: "überfällig, ehemalig", id: testdaten.LegeAusleiheMitFristAn(t, pool, ehemalig, "LMF Physik 10", ueberfaellig)},
+		{name: "läuft noch, ehemalig", id: testdaten.LegeAusleiheMitFristAn(t, pool, ehemalig, "LMF Chemie 10", laeuft), geht: true},
+	}
+	for i := range faelle {
+		faelle[i].frist = testdaten.LadeFrist(t, pool, faelle[i].id)
+	}
+
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	rec := httptest.NewRecorder()
+	srv.LernmittelDerKlasseVerlaengern()(rec, httptest.NewRequest(http.MethodPost, "/api/ausleihen/global-extend-lmf",
+		strings.NewReader(`{"klasse":"10R1","neues_rueckgabe_datum":"`+jetzt.AddDate(1, 0, 0).Format("2006-01-02")+`"}`)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("Klassenverlängerung: %d %s", rec.Code, rec.Body.String())
+	}
+	for _, fall := range faelle {
+		if bewegt := !testdaten.LadeFrist(t, pool, fall.id).Equal(fall.frist); bewegt != fall.geht {
+			t.Errorf("%s: Frist bewegt = %v, erwartet %v", fall.name, bewegt, fall.geht)
+		}
+	}
+}

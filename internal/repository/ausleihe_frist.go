@@ -88,11 +88,12 @@ func SetzeAusleihFrist(ctx context.Context, db Datenbank, ausleiheID string, neu
 // und liefert die Zahl der angepassten Ausleihen. Ausgenommen bleibt, wer die Frist nicht
 // mitnimmt (sqlSchulbuchFristGehtMit), etwa ein Kind mit einer Sperre von Hand, und jede Ausleihe,
 // deren Frist schon so lang ist oder länger: Verlängert wird, nicht verkürzt, und ein Band für
-// mehrere Jahre behält seine Frist.
+// mehrere Jahre behält seine Frist. Ausgenommen bleibt auch das Buch eines Ehemaligen, dessen Frist
+// vor jetzt liegt: Es bleibt überfällig.
 //
 // Liegt die neue Frist in der Zukunft, beginnt auch hier die Mahnfolge neu; sonst liefe ein
 // ganzer Klassensatz nach der Verlängerung auf der alten Mahnstufe weiter.
-func VerlaengereLernmittelDerKlasse(ctx context.Context, db Datenbank, klasse string, neueFrist time.Time) (int64, error) {
+func VerlaengereLernmittelDerKlasse(ctx context.Context, db Datenbank, klasse string, neueFrist, jetzt time.Time) (int64, error) {
 	q := `
 			UPDATE ausleihen a
 			SET rueckgabe_frist = $1,
@@ -111,9 +112,12 @@ func VerlaengereLernmittelDerKlasse(ctx context.Context, db Datenbank, klasse st
 			  -- Über den Normal-Schlüssel: „5a" aus einem Formular und
 			  -- „05A" als registrierte Anzeigeform meinen dieselbe Klasse.
 			  AND klassen_normkey(s.klasse) = klassen_normkey($2)
+			  -- Ein Ehemaliger behält seine letzte Klasse, und im nächsten Schuljahr heißen die
+			  -- Jüngeren so: Mit ihnen verlängert, fiele sein überfälliges Buch aus der Mahnliste.
+			  AND (s.ist_abgaenger = false OR a.rueckgabe_frist >= $3)
 			  AND t.ist_lernmittel
 		`
-	tag, err := db.Exec(ctx, q, neueFrist, klasse)
+	tag, err := db.Exec(ctx, q, neueFrist, klasse, jetzt)
 	if err != nil {
 		return 0, err
 	}

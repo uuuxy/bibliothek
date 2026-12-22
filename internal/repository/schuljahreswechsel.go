@@ -67,10 +67,6 @@ func FindeJuengstenSchuljahreswechsel(ctx context.Context, db Datenbank) (*Jueng
 	return &lauf, nil
 }
 
-// KlasseEhemalige ist die Klasse eines Ehemaligen, für den es keine Klasse mehr gibt: der Abgänger
-// der Versetzung und der Leser, den die bisherige Bibliothekssoftware als abgegangen führt.
-const KlasseEhemalige = "ABG"
-
 // sqlVersetzeSchueler zählt Klassenbezeichnungen um eine Stufe hoch und markiert
 // Abschlussklassen als Abgänger. Gelesen werden nur Klassen mit einem Jahrgang von 1 bis 13
 // (jahrgangImBereichSQL); die übrigen nennt LadeKlassenAusserhalbDerVersetzung. Wer Abschlussklasse ist, sagt allein AbschlussklasseSQL,
@@ -78,8 +74,7 @@ const KlasseEhemalige = "ABG"
 // bis Juli zum Einsammeln zeigt.
 //
 // Zwei Regeln hält die Anweisung:
-//   - klasse ist NOT NULL (schema.sql): Abgänger bekommen den Sonderwert KlasseEhemalige statt eines
-//     Jahrgangs, den es nicht gibt.
+//   - Wer geht, behält seine letzte Klasse wie beim Abgang im LUSD-Import (SperreAbgaenger).
 //   - lpad erhält führende Nullen ('05a' → '06a'), ohne beim Stellenwechsel zu kürzen
 //     ('09' → '10'; greatest() verhindert, dass lpad abschneidet).
 var sqlVersetzeSchueler = `
@@ -104,7 +99,7 @@ var sqlVersetzeSchueler = `
 	updated AS (
 		UPDATE schueler s
 		SET
-			klasse = CASE WHEN c.is_graduating THEN '` + KlasseEhemalige + `' ELSE c.new_klasse END,
+			klasse = CASE WHEN c.is_graduating THEN s.klasse ELSE c.new_klasse END,
 			ist_abgaenger = c.is_graduating,
 			ist_gesperrt = CASE WHEN c.is_graduating THEN true ELSE s.ist_gesperrt END,
 			-- Abgänger werden gesperrt → chk_schueler_block_reason verlangt einen Grund.

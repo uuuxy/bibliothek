@@ -19,3 +19,7 @@ const (
 	// sqlAbgaengerSperreAutomatisch ist das Prädikat, an dem SQL die Automatik erkennt.
 	sqlAbgaengerSperreAutomatisch = "(NOT COALESCE(is_manually_blocked, false) AND block_reason LIKE '" + AbgaengerSperrPraefix + "%')"
 )
+
+// KlasseEhemalige ist die Klasse eines Ehemaligen, dessen letzte Klasse nicht bekannt ist: So kommt,
+// wen die bisherige Bibliothekssoftware als abgegangen führt. Alle anderen behalten ihre letzte Klasse.
+const KlasseEhemalige = "ABG"
