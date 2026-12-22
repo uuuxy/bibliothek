@@ -1,6 +1,7 @@
 import { apiFetch } from '../../../../lib/apiFetch.js';
 import { melde } from '$lib/store.svelte.js';
 import { frageWennVergeben } from '../../buch_vorhanden.js';
+import { setzeArt } from './buchFormularRegeln.js';
 import { angabenFuer } from './isbnAngaben.js';
 
 /** @typedef {{ text: string, fehler: boolean }} Ausgang */
@@ -13,6 +14,8 @@ const NICHTS_BEKANNT = {
 };
 /** @type {Ausgang} */
 const GESCHEITERT = { text: `Die ISBN-Abfrage ist fehlgeschlagen. ${VON_HAND}.`, fehler: true };
+/** @type {Ausgang} */
+const SCHULBUCH = { text: 'Laut DNB ein Schulbuch, „Lernmittel“ ist vorgewählt', fehler: false };
 /** Was eine Abfrage ohne Treffer bedeutet, je Status der Antwort.
  * @type {Record<number, Ausgang>} */
 const AUSGAENGE = {
@@ -53,7 +56,9 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 	function nimmZurueck(formular) {
 		if (formular === uebernommenIn) {
 			for (const [feld, { vorher, geschrieben }] of Object.entries(uebernommen)) {
-				if (formular[feld] === geschrieben) formular[feld] = vorher;
+				if (formular[feld] !== geschrieben) continue;
+				if (feld === 'istLernmittel') setzeArt(formular, vorher);
+				else formular[feld] = vorher;
 			}
 		}
 		uebernommen = {};
@@ -95,6 +100,9 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 			}
 			uebernommenZu = isbn;
 			if (!daten.title) return meldeAusgang(NICHTS_BEKANNT);
+			// Die Art steht weiter unten in der Maske, und ein Lernmittel speichert ohne Signatur: Ohne
+			// diesen Satz ginge die Vorauswahl hinaus, ohne dass jemand sie gesehen hat.
+			if (uebernommen.istLernmittel && formular.istLernmittel) ausgang = SCHULBUCH;
 			dnbVorschlag()?.lade(isbn);
 			melde(`Metadaten übernommen: ${daten.title}`, 'success');
 		} catch (err) {
@@ -152,7 +160,8 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 			return aktiv;
 		},
 		get ausgang() {
-			return ausgang;
+			// Der Satz zur Vorauswahl gilt nur, solange sie steht.
+			return ausgang?.text === SCHULBUCH.text && !maske()?.istLernmittel ? null : ausgang;
 		},
 		/** Die ISBN wurde geändert: Der Satz zur vorigen gilt nicht mehr. */
 		vergissAusgang() {

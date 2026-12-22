@@ -58,6 +58,17 @@ export function signaturFehlt(formular) {
 }
 
 /**
+ * Setzt die Art des Buchs. Ein Mehrjahresband gibt es nur am Lernmittel: Sein Kästchen steht nur
+ * dort, und der Server weist es am Bibliotheksbuch ab.
+ * @param {any} formular
+ * @param {boolean|null} istLernmittel null: noch nicht gewählt (leeresBuchFormular)
+ */
+export function setzeArt(formular, istLernmittel) {
+	formular.istLernmittel = istLernmittel;
+	if (!istLernmittel) formular.mehrjahresband = false;
+}
+
+/**
  * Der Hinweis unter „Aktueller Bestand". Neuer Titel: Ohne Exemplar zeigt ihn kein Katalog
  * (repository.sqlTitelHatExemplar), nur die Sicht „Ohne Exemplare" der Titelliste.
  * Vorhandener Titel: Ein leeres Feld ändert nichts (bestandsAngabe in buch_speichern.js).
@@ -76,7 +87,7 @@ export function bestandHinweis(id, bestand) {
  * leeresBuchFormular: die eine Vorlage für ein neues Buch. Anfangszustand und „Titel anlegen"
  * lesen sie beide, ein neues Feld steht damit an einer Stelle. Einen Jahrgang trägt sie
  * nicht: Ohne Eintrag ist er unbekannt.
- * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean, track: string, mehrjahresband: boolean, stock: number, standort: string, coverUrl: string, lastCounted: string, medientyp: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
+ * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean|null, track: string, mehrjahresband: boolean, stock: number, standort: string, coverUrl: string, lastCounted: string, medientyp: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
  */
 export function leeresBuchFormular() {
 	return {
@@ -85,7 +96,9 @@ export function leeresBuchFormular() {
 		title: '',
 		author: '',
 		subject: '',
-		istLernmittel: false,
+		// null, nicht false: Niemand hat gewählt. Die Maske zeigt „Bibliothek" und speichert es so,
+		// aber die ISBN-Abfrage darf noch „Lernmittel" vorwählen (isbnAngaben.js).
+		istLernmittel: null,
 		track: '',
 		mehrjahresband: false,
 		// Wie bei der bisherigen Bibliothekssoftware kommt mit dem Titel das erste Exemplar: Ohne Exemplar stünde das

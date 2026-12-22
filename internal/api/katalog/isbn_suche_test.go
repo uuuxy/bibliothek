@@ -143,6 +143,35 @@ func TestISBNSuche_SpanneAusDemTitel(t *testing.T) {
 	}
 }
 
+// Führt die DNB das Buch als Schulbuch, steht das in der Antwort, eine Lernhilfe nicht. Welcher Satz
+// ein Schulbuch beschreibt, prüft TestIstSchulbuch_SachgruppeUndWarengruppe.
+func TestISBNSuche_SchlaegtLernmittelVor(t *testing.T) {
+	for _, fall := range []struct {
+		name, warengruppe string
+		erwartet          bool
+	}{
+		{"Schulbuch", "(VLB-WN)1810: Schulbücher Allgemeinbildende Schulen", true},
+		{"Lernhilfe", "(VLB-WN)1844: Lernhilfen", false},
+	} {
+		t.Run(fall.name, func(t *testing.T) {
+			rr := findeISBNMitDNB(t, `
+          <datafield tag="082" ind1="7" ind2="4"><subfield code="a">S</subfield></datafield>
+          <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Mathematik 7</subfield></datafield>
+          <datafield tag="653" ind1=" " ind2=" "><subfield code="a">`+fall.warengruppe+`</subfield></datafield>`)
+
+			var antwort struct {
+				LernmittelVorschlag *bool `json:"lernmittelVorschlag"`
+			}
+			if err := json.Unmarshal(rr.Body.Bytes(), &antwort); err != nil {
+				t.Fatalf("Antwort nicht lesbar: %v — %s", err, rr.Body.String())
+			}
+			if antwort.LernmittelVorschlag == nil || *antwort.LernmittelVorschlag != fall.erwartet {
+				t.Fatalf("lernmittelVorschlag ist nicht %t — %s", fall.erwartet, rr.Body.String())
+			}
+		})
+	}
+}
+
 func TestISBNSuche_LehntFehlendeISBNAb(t *testing.T) {
 	tueren := &Tueren{}
 	// Nur Leerzeichen im Platzhalter: nach dem Trimmen ist die ISBN leer

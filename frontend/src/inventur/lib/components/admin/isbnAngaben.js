@@ -38,8 +38,11 @@ const istLeer = (wert) => wert === null || wert === undefined || wert === '';
 export function angabenFuer(formular, beimBeginn, daten) {
 	// Was jemand tippt, während die Dienste antworten, bleibt stehen.
 	const felder = felderAus(daten).filter(([feld]) => formular[feld] === beimBeginn[feld]);
-	// Der Ladenpreis der DNB ist ein Vorschlag für den Listenpreis: Er füllt nur ein
-	// leeres Feld. Was jemand eingetragen hat, bleibt.
+	// Ladenpreis und Schulbuch der DNB sind Vorschläge für Listenpreis und Art: Sie füllen nur ein
+	// leeres Feld. Was jemand eingetragen oder gewählt hat, bleibt.
 	if (daten.preis > 0 && istLeer(formular.listenpreis)) felder.push(['listenpreis', daten.preis]);
+	if (daten.lernmittelVorschlag && istLeer(formular.istLernmittel)) {
+		felder.push(['istLernmittel', true]);
+	}
 	return felder;
 }

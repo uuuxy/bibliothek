@@ -76,7 +76,7 @@ Nur, was kein Test leisten kann.
   „Etiketten drucken“ nur die Exemplare des letzten Klicks. (5.281)
 - [ ] Mein Portal, Reiter „Schulbücher“: Er führt auch Schulbücher auf, von denen es kein Exemplar gibt.
   (5.285)
-- [ ] Titelmaske: Ein neues Schulbuch steht nach dem Nachschlagen der ISBN auf „Bibliothek“. (5.286)
+- [x] Titelmaske: Ein neues Schulbuch steht nach dem Nachschlagen der ISBN auf „Bibliothek“. (5.286)
 
 ### Termin
 
@@ -141,15 +141,6 @@ FACHKONZEPT §13).
 
 Nächster Schritt: entscheiden, ob der Reiter derselben Regel folgt. Vorschlag: ja; ein Buch bleibt
 stehen, solange eine seiner Auflagen ein Exemplar hat oder eins bestellt ist.
-
-### 5.286 Titelmaske: „Lernmittel“ vorwählen
-
-Beim Bestellen ist „Lernmittel“ vorgewählt, wenn die DNB ein Buch, das noch nie bestellt war, als
-Schulbuch führt (`uebernimmLernmittelVorschlag`). In der Titelmaske beginnt ein neues Buch mit
-„Bibliothek“: Die Antwort von `GET /api/lookup/{isbn}` nennt die Angabe der DNB nicht.
-
-Nächster Schritt: entscheiden, ob die Maske ebenso vorwählt. Vorschlag: ja, nur beim Anlegen und nur,
-solange die Art nicht von Hand gewählt ist.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 

@@ -84,6 +84,7 @@
 3. Wähl „Bibliothek“ oder „Lernmittel“ und trag die Signatur ein.
 4. Trag unter „Aktueller Bestand“ ein, wie viele Bücher es sind.
 5. Klick auf „Speichern“. Die Etiketten warten im Druck-Center unter „Fehlende Etiketten“.
+* Bei einem Schulbuch ist „Lernmittel“ meist schon gewählt, nach den Angaben der DNB. Das steht dann unter der ISBN.
 * Eine ISBN braucht es nicht (Zeitschrift, Spiel, altes Buch). Pflicht ist der Titel, bei einem Buch der Bibliothek auch die Signatur.
 ! Ist es dasselbe Medium?: Es gibt schon einen gleichen Titel. „Titel öffnen“ zeigt ihn, „Anderes Medium“ legt einen neuen an.
 ## Titel bearbeiten: Angaben zum Buch | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books

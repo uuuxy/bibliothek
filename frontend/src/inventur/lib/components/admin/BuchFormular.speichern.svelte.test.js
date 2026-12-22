@@ -79,6 +79,27 @@ describe('BuchFormular: Speichern während der ISBN-Abfrage', () => {
 		expect(titelBeimSpeichern).toBe('Green Line 3');
 	});
 
+	it('die Art gilt, wie sie beim Klick dasteht: ein späterer Vorschlag ändert sie nicht', async () => {
+		/** @type {() => void} */
+		let antworte = () => {};
+		const dienste = new Promise((gibFrei) => (antworte = () => gibFrei(undefined)));
+		server({ vorhanden: null }, async () => {
+			await dienste;
+			return antwort(200, { title: 'Green Line 3', lernmittelVorschlag: true });
+		});
+		const formular = $state({ ...leeresBuchFormular(), isbn: ISBN, signatur: 'Eng 3' });
+		/** @type {any[]} */
+		let beimSpeichern = [];
+		const onSave = vi.fn(() => (beimSpeichern = [formular.title, formular.istLernmittel]));
+
+		const screen = await verlasseIsbnUndSpeichere(formular, onSave);
+		expect(screen.getByRole('button', { name: 'Bibliothek' }).ariaPressed).toBe('true');
+		antworte();
+
+		await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+		expect(beimSpeichern).toEqual(['Green Line 3', false]);
+	});
+
 	it('speichert nicht, wenn die Abfrage nach einem vorhandenen Titel gefragt hat', async () => {
 		server({
 			vorhanden: { id: 'titel-1', title: 'Green Line 3', ohneExemplar: false },

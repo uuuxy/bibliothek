@@ -62,7 +62,8 @@ type MetadatenErgebnis struct {
 	// nicht kennt (repository.ladeSchlagworteAusNormdaten). Nie gespeichert und nie ausgeliefert.
 	Normdaten []repository.Normdatenbegriff `json:"-"`
 	// IstSchulbuch: Die DNB führt das Buch als Schulbuch (marcBibDaten.istSchulbuch). Ein Vorschlag für
-	// das Fenster der Bestellsuche (service.BestellTreffer.LernmittelVorschlag), nie ein Eintrag am Titel.
+	// das Fenster der Bestellsuche (service.BestellTreffer.LernmittelVorschlag) und für einen neuen Titel
+	// in der Titelmaske (GET /api/lookup/{isbn}), nie ein Eintrag am Titel.
 	IstSchulbuch bool `json:"-"`
 	// CoverHindernis sagt, warum CoverURL leer blieb, obwohl eine Quelle vielleicht ein Cover hat:
 	// ein CoverAusfallFehler oder ErrCoverNichtGespeichert, nil, wenn keine Quelle eins hat. Nie

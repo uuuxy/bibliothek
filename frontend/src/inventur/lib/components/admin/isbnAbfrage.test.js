@@ -8,10 +8,12 @@ import { apiFetch } from '../../../../lib/apiFetch.js';
 import { bestaetigen } from '../../../../lib/stores/bestaetigung.svelte.js';
 import { melde } from '$lib/store.svelte.js';
 import { erzeugeIsbnAbfrage } from './isbnAbfrage.svelte.js';
+import { leeresBuchFormular, setzeArt } from './buchFormularRegeln.js';
 
 const A = '9783791504650';
 const B = '9783551551672';
 const C = '9783141096835';
+const SCHULBUCH = '9783060130764';
 /** Was die Katalogdienste je ISBN kennen; B nennt nur den Titel, C nur eine Hälfte der Stufe. */
 const DIENSTE = {
 	[A]: {
@@ -24,8 +26,9 @@ const DIENSTE = {
 		jahrgangBis: 10,
 		preis: 12.5
 	},
-	[B]: { title: 'Buch B', preis: 0 },
-	[C]: { title: 'Buch C', jahrgangVon: 8, jahrgangBis: 0 }
+	[B]: { title: 'Buch B', preis: 0, lernmittelVorschlag: false },
+	[C]: { title: 'Buch C', jahrgangVon: 8, jahrgangBis: 0 },
+	[SCHULBUCH]: { title: 'Mathematik 7', lernmittelVorschlag: true }
 };
 
 /** @param {number} status @param {any} koerper */
@@ -365,5 +368,89 @@ describe('isbnAbfrage: Untertitel, Listenpreis und das Speichern', () => {
 		formular.isbn = B;
 		abfrage.nachschlagen(false);
 		expect(await abfrage.ruht(), 'die ISBN ist vergeben').toBe(true);
+	});
+});
+
+// Führt die DNB ein Buch als Schulbuch, ist „Lernmittel" vorgewählt, solange niemand gewählt hat.
+describe('isbnAbfrage: die Art des Buchs', () => {
+	/** Eine Maske mit der ISBN des Schulbuchs, nach der Abfrage auf Knopfdruck. @param {any} [stand] */
+	async function nachAbfrage(stand = {}) {
+		const formular = /** @type {any} */ ({ ...leeresBuchFormular(), isbn: SCHULBUCH, ...stand });
+		const abfrage = erzeugeIsbnAbfrage(
+			() => formular,
+			() => undefined
+		);
+		await abfrage.nachschlagen(true);
+		return { formular, abfrage };
+	}
+
+	it('wählt bei einem Schulbuch der DNB „Lernmittel“ vor und sagt es unter der ISBN', async () => {
+		const { formular, abfrage } = await nachAbfrage();
+		expect([formular.title, formular.istLernmittel]).toEqual(['Mathematik 7', true]);
+		expect(abfrage.ausgang).toEqual({
+			text: 'Laut DNB ein Schulbuch, „Lernmittel“ ist vorgewählt',
+			fehler: false
+		});
+	});
+
+	it('wählt bei einem anderen Buch nichts vor', async () => {
+		const { formular, abfrage } = await nachAbfrage({ isbn: B });
+		expect([formular.title, formular.istLernmittel, abfrage.ausgang]).toEqual([
+			'Buch B',
+			null,
+			null
+		]);
+	});
+
+	it.each([
+		['eine Wahl von Hand', { istLernmittel: false }],
+		['die Art eines vorhandenen Titels', { id: 't1', istLernmittel: false }]
+	])('%s bleibt', async (_, stand) => {
+		const { formular, abfrage } = await nachAbfrage(stand);
+		expect([formular.title, formular.istLernmittel, abfrage.ausgang]).toEqual([
+			'Mathematik 7',
+			false,
+			null
+		]);
+	});
+
+	it('wer den Vorschlag auf „Bibliothek“ ändert, behält das, auch wenn der Knopf neu lädt', async () => {
+		const { formular, abfrage } = await nachAbfrage();
+		setzeArt(formular, false);
+		expect(abfrage.ausgang, 'der Satz geht mit der Vorauswahl').toBeNull();
+
+		await abfrage.nachschlagen(true);
+
+		expect([formular.istLernmittel, abfrage.ausgang]).toEqual([false, null]);
+	});
+
+	// Das Kästchen „Mehrjahresband" steht nur am Lernmittel: Bliebe es angehakt, lehnte der Server das
+	// Speichern ab, und in der Maske wäre nichts zu sehen.
+	it('eine andere ISBN nimmt den Vorschlag zurück, samt Mehrjahresband', async () => {
+		const { formular, abfrage } = await nachAbfrage();
+		formular.mehrjahresband = true;
+
+		formular.isbn = B;
+		await abfrage.nachschlagen(false);
+
+		expect([formular.title, formular.istLernmittel, formular.mehrjahresband]).toEqual([
+			'Buch B',
+			null,
+			false
+		]);
+	});
+
+	it('eine andere ISBN lässt „Lernmittel“ stehen, wenn es von Hand gewählt ist', async () => {
+		const { formular, abfrage } = await nachAbfrage({ istLernmittel: true, mehrjahresband: true });
+		expect(abfrage.ausgang, 'nichts vorgewählt').toBeNull();
+
+		formular.isbn = B;
+		await abfrage.nachschlagen(false);
+
+		expect([formular.title, formular.istLernmittel, formular.mehrjahresband]).toEqual([
+			'Buch B',
+			true,
+			true
+		]);
 	});
 });

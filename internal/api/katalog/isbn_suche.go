@@ -43,19 +43,21 @@ func (t *Tueren) ISBNSuche() http.HandlerFunc {
 
 		// Der Preis ist der Ladenpreis der DNB und ein Vorschlag für den Listenpreis; 0 heißt,
 		// es ließ sich keiner ermitteln. Die Maske zeigt ihn, bevor gespeichert wird. Die
-		// Jahrgangsspanne kommt aus dem Titel; 0 und 0 heißt, er nennt keine.
+		// Jahrgangsspanne kommt aus dem Titel; 0 und 0 heißt, er nennt keine. Führt die DNB das
+		// Buch als Schulbuch, wählt die Maske bei einem neuen Titel „Lernmittel" vor.
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
-			"title":       ergebnis.Titel,
-			"subtitle":    ergebnis.Untertitel,
-			"author":      ergebnis.Autor,
-			"coverUrl":    ergebnis.CoverURL,
-			"subject":     ergebnis.Fach,
-			"jahrgangVon": ergebnis.JahrgangVon,
-			"jahrgangBis": ergebnis.JahrgangBis,
-			"verlag":      ergebnis.Verlag,
-			"jahr":        ergebnis.Jahr,
-			"zielgruppe":  ergebnis.Zielgruppe,
-			"preis":       ergebnis.Preis,
+			"title":               ergebnis.Titel,
+			"subtitle":            ergebnis.Untertitel,
+			"author":              ergebnis.Autor,
+			"coverUrl":            ergebnis.CoverURL,
+			"subject":             ergebnis.Fach,
+			"jahrgangVon":         ergebnis.JahrgangVon,
+			"jahrgangBis":         ergebnis.JahrgangBis,
+			"verlag":              ergebnis.Verlag,
+			"jahr":                ergebnis.Jahr,
+			"zielgruppe":          ergebnis.Zielgruppe,
+			"preis":               ergebnis.Preis,
+			"lernmittelVorschlag": ergebnis.IstSchulbuch,
 		})
 
 	}

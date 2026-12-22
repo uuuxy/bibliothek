@@ -2,7 +2,11 @@
      entscheidet. Die Wahl Bibliothek oder Lernmittel steht oben, weil die Pflicht zur
      Signatur, der Schulzweig, das Mehrjahresband und die anderen Auflagen von ihr abhängen. -->
 <script>
-	import { bisNachVon, mehrjahresbandHinweis } from '$lib/components/admin/buchFormularRegeln.js';
+	import {
+		bisNachVon,
+		mehrjahresbandHinweis,
+		setzeArt
+	} from '$lib/components/admin/buchFormularRegeln.js';
 	import Select from '../../../../lib/components/ui/Select.svelte';
 	import Feld from '../../../../lib/components/ui/Feld.svelte';
 	import Segmente from '../../../../lib/components/ui/Segmente.svelte';
@@ -55,13 +59,6 @@
 		formular.jahrgangBis = bisNachVon(formular.jahrgangVon, von, formular.jahrgangBis);
 		formular.jahrgangVon = von;
 	}
-
-	/** @param {string} art */
-	function waehleArt(art) {
-		formular.istLernmittel = art === 'lernmittel';
-		// Der Server weist ein Mehrjahresband am Bibliotheksbuch ab.
-		if (!formular.istLernmittel) formular.mehrjahresband = false;
-	}
 </script>
 
 <div class="mt-8 border-t border-outline-variant pt-6">
@@ -74,7 +71,7 @@
 				etikett="Art des Buchs"
 				optionen={BUCH_ARTEN}
 				wert={formular.istLernmittel ? 'lernmittel' : 'bibliothek'}
-				onwahl={waehleArt}
+				onwahl={(art) => setzeArt(formular, art === 'lernmittel')}
 			/>
 			<p class="mt-1.5 text-xs text-on-surface-variant">
 				Lernmittel: Schulbuch, das die Schule fürs Schuljahr leiht. Frist bis zum Stichtag, zählt

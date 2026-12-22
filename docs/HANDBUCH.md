@@ -109,6 +109,9 @@ _Ausleihe (Theke)_.
 - **Zusammenführen:** Der Titel mit ISBN bekommt alle Exemplare und die fehlenden Angaben.
   Verdoppelt sich in der Zeile „Danach“ die Zahl der Exemplare, standen dieselben Bücher an beiden.
 - **Mehrjahresband** geht nur mit einer Spanne über mehr als einen Jahrgang (§2).
+- **Bibliothek oder Lernmittel:** Führt die DNB ein neues Buch als Schulbuch, wählt die ISBN-Abfrage
+  „Lernmittel“ vor (§7), nicht bei Lernhilfen und Lektüreschlüsseln. An einem vorhandenen Titel ändert
+  sie die Art nicht.
 - **Jahrgang:** Die ISBN-Abfrage schlägt ihn nur vor, wenn der Titel ihn als Schulstufe nennt
   („Klasse 7“, „Klassen 7–10“), nicht aus „Band 2“ oder „Green Line 5“. Bleiben beide Felder leer,
   ist der Jahrgang unbekannt: Der Titel liegt in keiner Inventur nach Klasse und steht im Portal
