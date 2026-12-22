@@ -8,6 +8,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 
 import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 import { druckBogen, druckeBogen } from './etikettenDruck.js';
 import { PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 import { serverAntwort } from '../../serverAntwort.js';
@@ -68,6 +69,19 @@ describe('druckeBogen', () => {
 			'B-10002'
 		]);
 		expect(fenster?.location.replace).toHaveBeenCalledWith('blob:probe');
+	});
+
+	// Von selbst holt die Seite die Zahl an „Fehlende Etiketten“ nur alle zwei Minuten.
+	it('holt nach dem Vermerk die Zahl der fehlenden Etiketten neu', async () => {
+		uiStore.offeneEtiketten = 2;
+		vi.mocked(apiFetch)
+			.mockResolvedValueOnce(antwort(200))
+			.mockResolvedValueOnce(antwort(200))
+			.mockResolvedValueOnce(antwort(200, { anzahl: 0 }));
+
+		await druckeBogen(BOGEN, ETIKETTEN);
+
+		await vi.waitFor(() => expect(uiStore.offeneEtiketten).toBe(0));
 	});
 
 	// Das Signaturetikett trägt keinen Strichcode: Das Exemplar bleibt unter „Fehlende Etiketten",

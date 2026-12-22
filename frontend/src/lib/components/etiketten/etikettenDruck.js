@@ -2,6 +2,7 @@
 
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { zeigePdf, PDF_BLOCKIERT } from '../../utils/pdfImFenster.js';
 import { etikettFormat, startfeldAufBogen } from './etikettformate.js';
@@ -77,7 +78,9 @@ async function vermerkeGedruckt(gedruckt) {
 			headers: JSON_KOPF,
 			body: JSON.stringify({ barcode_ids: barcodes })
 		});
-		if (!res.ok) grund = await leseApiFehler(res);
+		if (res.ok)
+			uiStore.fetchOffeneEtiketten(); // die Zahl am Reiter, sonst erst nach zwei Minuten
+		else grund = await leseApiFehler(res);
 	} catch (err) {
 		grund = fehlertext(err);
 	}

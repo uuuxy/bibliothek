@@ -194,7 +194,7 @@
 		try {
 			const daten = await apiPost(pfad, { barcode_ids: barcodes });
 			snackbars.addToast(meldung(daten?.markiert ?? daten?.zurueckgesetzt ?? 0), 'success');
-			await laden({ still: true });
+			await Promise.all([laden({ still: true }), uiStore.fetchOffeneEtiketten()]);
 		} catch {
 			/* apiPost meldet jeden Fehler selbst, mit dem Grund */
 		} finally {

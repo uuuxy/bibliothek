@@ -13,8 +13,9 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn(), ausweichen: new Map() }
 }));
 
-import { apiGet } from '../../apiFetch.js';
+import { apiGet, apiPost } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 import EtikettenNachdruck from './EtikettenNachdruck.svelte';
 import { druckWarteschlange } from '../../stores/druckWarteschlange.svelte.js';
 
@@ -139,6 +140,19 @@ describe('EtikettenNachdruck: Aktionen in der Auswahlleiste', () => {
 		expect(
 			screen.queryByRole('region', { name: 'Aktionen für die ausgewählten Exemplare' })
 		).toBeNull();
+	});
+
+	// Die Zahl am Reiter und in der Seitenleiste folgt gleich, nicht erst dem Abruf alle zwei Minuten.
+	it('holt nach dem Vermerken die Zahl der fehlenden Etiketten neu', async () => {
+		vi.mocked(apiPost).mockResolvedValue({ markiert: 1 });
+		const zahl = vi.spyOn(uiStore, 'fetchOffeneEtiketten').mockResolvedValue(undefined);
+		render(EtikettenNachdruck, { onUebergeben: vi.fn() });
+		await fireEvent.click(await screen.findByLabelText('B-1 von „Natura 2“ auswählen'));
+		expect(zahl).not.toHaveBeenCalled();
+
+		await fireEvent.click(screen.getByRole('button', { name: '1 als erledigt vermerken' }));
+		await waitFor(() => expect(zahl).toHaveBeenCalledTimes(1));
+		zahl.mockRestore();
 	});
 
 	// docs/sweeps.md, „Unsichtbar markiert“: Eine neue Suche leert die Markierung wie der Wechsel
