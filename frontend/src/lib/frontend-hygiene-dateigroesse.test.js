@@ -13,7 +13,7 @@ import { srcRoot, relPfad, sammleQuelldateien } from './hygiene-quellen.js';
 const BESTAND = {
 	'src/lib/components/leserakte/Leserakte.svelte': 201,
 	'src/lib/components/etiketten/EtikettenNachdruck.svelte': 340,
-	'src/lib/components/leser/LusdImport.svelte': 249,
+	'src/lib/components/leser/LusdImport.svelte': 247,
 	'src/lib/apiFetch.js': 291,
 	'src/lib/designer/ausweisVorlagen.js': 436,
 	'src/lib/designer/idDesignerStore.svelte.js': 516,

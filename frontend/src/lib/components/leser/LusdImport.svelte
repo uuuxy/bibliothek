@@ -13,11 +13,12 @@
 	import Button from '../ui/Button.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import LusdVorschau from './LusdVorschau.svelte';
+	import { dateiZahlen } from './lusdVorschauRubriken.js';
 	import {
-		dateiZahlen,
+		mitGewaehltenPaaren,
 		umbenennungenFormwert,
 		vorausgewaehlteZeilen
-	} from './lusdVorschauRubriken.js';
+	} from './lusdPaare.js';
 	import { formatDateigroesse as groesse } from '../../utils/format.js';
 
 	/** @typedef {import('./lusdVorschauRubriken.js').LusdPreviewResult} LusdPreviewResult */
@@ -36,12 +37,14 @@
 	 *  place geändert — SvelteSet ist selbst reaktiv, ein $state-Umschlag wäre doppelt. */
 	const gewaehltePaare = new SvelteSet();
 
+	const vorschau = $derived(probeErgebnis && mitGewaehltenPaaren(probeErgebnis, gewaehltePaare));
+
 	// Gemessen am aktiven Bestand, nicht an der Datei: Sonst rutschte ein Teilexport durch. Die zweite
 	// Bestätigung verlangt der Server nach eigener Schwelle (lusd/lauf.go); der Hinweis verspricht sie nicht.
 	const vieleAbgaenger = $derived(
-		!!probeErgebnis &&
-			probeErgebnis.active_db_students > 0 &&
-			probeErgebnis.graduates.length / probeErgebnis.active_db_students >= 0.3
+		!!vorschau &&
+			vorschau.active_db_students > 0 &&
+			vorschau.graduates.length / vorschau.active_db_students >= 0.3
 	);
 	/** Serverseitige 409-Bremse hat gegriffen — zweite, bewusste Bestätigung nötig. */
 	let needsGraduateConfirm = $state(false);
@@ -200,10 +203,10 @@
 			</div>
 		{/if}
 
-		{#if stage === 'preview' && probeErgebnis}
+		{#if stage === 'preview' && vorschau}
 			<div class="space-y-4">
 				<p class="text-xs text-on-surface-variant">
-					{#each dateiZahlen(probeErgebnis) as teil, i (teil.text)}
+					{#each dateiZahlen(vorschau) as teil, i (teil.text)}
 						{i ? ' · ' : ''}<span class={teil.ton}>{teil.text}</span>
 					{/each}
 				</p>
@@ -212,18 +215,13 @@
 						class="flex items-center gap-2 rounded-xl bg-warning-container px-4 py-3 text-sm text-on-warning-container"
 					>
 						<Icon name="warning" /><span>
-							Auffällig viele Ehemalige: {probeErgebnis.graduates.length} von {probeErgebnis.active_db_students}
+							Auffällig viele Ehemalige: {vorschau.graduates.length} von {vorschau.active_db_students}
 							aktiven Schülern. Datei vor dem Import genau prüfen.
 						</span>
 					</div>
 				{/if}
 
-				<LusdVorschau
-					ergebnis={probeErgebnis}
-					gewaehlt={gewaehltePaare}
-					{darfKarenz}
-					{darfZuordnen}
-				/>
+				<LusdVorschau ergebnis={vorschau} gewaehlt={gewaehltePaare} {darfKarenz} {darfZuordnen} />
 
 				<div class="flex justify-end gap-3 pt-2">
 					<Button variant="secondary" onclick={resetFlow}>Andere Datei wählen</Button>

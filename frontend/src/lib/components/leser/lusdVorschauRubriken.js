@@ -175,24 +175,3 @@ export function rubriken(r, darfKarenz = false, darfZuordnen = false) {
 		...klassenleitungsRubriken(r.klassenleitungen, darfZuordnen)
 	];
 }
-
-/**
- * Vorauswahl der Umbenennungs-Paare: „sicher" ist angekreuzt, „vermutlich" nicht.
- * @param {UmbenennungDiff[]} paare
- * @returns {number[]}
- */
-export function vorausgewaehlteZeilen(paare) {
-	return paare.filter((p) => p.sicher).map((p) => p.zeile);
-}
-
-/**
- * Der Formularwert, den der Import erwartet: die gewählten Paare als JSON.
- * @param {UmbenennungDiff[]} paare
- * @param {{ has: (zeile: number) => boolean }} gewaehlt
- */
-export function umbenennungenFormwert(paare, gewaehlt) {
-	const wahl = paare
-		.filter((p) => gewaehlt.has(p.zeile))
-		.map((p) => ({ zeile: p.zeile, schueler_id: p.schueler_id }));
-	return wahl.length ? JSON.stringify(wahl) : '';
-}

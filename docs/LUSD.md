@@ -148,7 +148,9 @@ die Zeile wird neu angelegt, und der Admin führt bei Bedarf über die Akte zusa
 Der **Admin** (Recht `import_students`) kreuzt an. Bestätigt heißt: derselbe Datensatz
 übernimmt die Zeile (Name, Klasse, Geburtsdatum), gilt als bestätigt und behält UUID,
 Ausweis-Barcode, Ausleihen und Historie. Nicht bestätigt: Die Zeile wird neu angelegt, der
-Datensatz gilt als nicht im Export (Ehemaliger, außer bei einer Handanlage). Jeder Bestandsschüler
+Datensatz gilt als nicht im Export (Ehemaliger, außer bei einer Handanlage). Die Zahlen der
+Vorschau folgen den Kästchen: Ein angekreuztes Paar zählt weder bei „Neue Schüler“ noch bei
+„Ehemalige“ (`mitGewaehltenPaaren` in `lusdPaare.js`). Jeder Bestandsschüler
 und jede Zeile stehen in höchstens einem Paar; bei Konkurrenz gewinnt das stärkere. Auch
 Ehemalige **früherer** Läufe sind Kandidaten, solange sie nicht anonymisiert sind — dafür
 gibt es die Karenzzeit (§4). Ein Ehemaliger ohne Geburtsdatum kommt nur so zurück, denn der Name
@@ -323,7 +325,7 @@ Vorschau zeigt den Namen, das Protokoll nennt nur die Klasse.
 | Tür: Upload, Wahl des Admins, Audit                                  | `internal/api/leser/lusd.go`                                                                                                                                          |
 | Zusammenführen                                                       | `internal/repository/leser_zusammenfuehren.go`, `internal/api/leser/leser_zusammenfuehren.go`                                                                             |
 | Karenz-Prädikat, Job, Wächter                                        | `internal/repository/loeschfristen.go`, `internal/jobs/cron_dsgvo.go`, `internal/repository/loeschrueckstand.go`; Uhr: `migrations/137_letzter_vorgang_am_leser.sql`              |
-| Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdVorschau.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `lusdKlassenleitungen.js`, `SchuelerZusammenfuehren*.svelte` |
+| Oberfläche                                                           | `frontend/src/lib/components/leser/LusdImport.svelte`, `LusdVorschau.svelte`, `LusdUmbenennungen.svelte`, `lusdVorschauRubriken.js`, `lusdPaare.js`, `lusdKlassenleitungen.js`, `SchuelerZusammenfuehren*.svelte` |
 | Tests, die den Jahreszyklus spielen                                  | `internal/api/leser/lusd_namensmodus_pg_test.go`, `internal/api/leser/lusd_umbenennung_pg_test.go`, `internal/api/leser/lusd_klassensprung_pg_test.go`, `internal/api/leser/lusd_unbestaetigt_paar_pg_test.go`, `internal/api/leser/lusd_altsoftware_abgang_pg_test.go`, `internal/api/leser/lusd_schuljahreswechsel_pg_test.go`, `internal/api/leser/lusd_klassenleitungen_pg_test.go`, `internal/repository/leser_zusammenfuehren_pg_test.go`, `internal/lusd/paarung_test.go`             |
 
 Zwei Tests halten fest, was ein Umbau des Schreibens nicht verlieren darf.

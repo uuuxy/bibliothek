@@ -37,6 +37,8 @@
 	const paare = $derived(ergebnis.umbenennungen ?? []);
 	// Nach dem Import ist über die Paare entschieden, zu klären ist an ihnen nichts mehr.
 	const paareGruppe = $derived(abgeschlossen ? 'aendert' : 'klaeren');
+	// Ein angekreuztes Paar ändert einen Datensatz, steht aber unter „Zu klären“.
+	const paarGewaehlt = $derived(paare.some((p) => gewaehlt.has(p.zeile)));
 </script>
 
 <div class="space-y-4">
@@ -60,7 +62,9 @@
 							{#each zeilen as rubrik (rubrik.key)}{@render rubrikZeile(rubrik)}{/each}
 						</div>
 					{:else}
-						<p class="py-3 text-sm text-on-surface-variant">{gruppe.leer}</p>
+						<p class="py-3 text-sm text-on-surface-variant">
+							{paarGewaehlt ? 'Keine weiteren Änderungen' : gruppe.leer}
+						</p>
 					{/if}
 				</section>
 			{/if}

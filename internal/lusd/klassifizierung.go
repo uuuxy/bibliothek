@@ -188,7 +188,8 @@ func (l *klassifizierungsLauf) klassifiziereZeileName(i int, zeile Zeile, modus 
 	l.z.neuZeilen = append(l.z.neuZeilen, i)
 }
 
-// zeilenKennung steht in den Listen der Vorschau, wo eine Zeile noch keinen Datensatz hat.
+// zeilenKennung steht in den Listen der Vorschau, wo eine Zeile noch keinen Datensatz hat. Die
+// Oberfläche nimmt damit ein angekreuztes Paar aus den neuen Schülern (lusdPaare.js).
 func (z Zeile) zeilenKennung() string {
 	return fmt.Sprintf("zeile-%d", z.Nr)
 }
