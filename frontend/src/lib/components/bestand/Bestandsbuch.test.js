@@ -197,6 +197,12 @@ describe('Bestandsbuch: die Töpfe als Felder mit Zahl', () => {
 		expect(ziel()).toBe(ganz);
 	});
 
+	it('öffnet das Blatt in einem neuen Reiter, das Programm bleibt offen', async () => {
+		const screen = await zugangsbuch({ land: 1 });
+		const link = screen.getByRole('link', { name: 'Ausdrucken' });
+		expect([link.getAttribute('target'), link.getAttribute('rel')]).toEqual(['_blank', 'noopener']);
+	});
+
 	it('sagt bei einem leeren Topf erst nach dem Klick darauf, dass nichts zuging', async () => {
 		const screen = await zugangsbuch({ traeger: 1 });
 		expect(screen.queryByText(LEER)).toBeNull();

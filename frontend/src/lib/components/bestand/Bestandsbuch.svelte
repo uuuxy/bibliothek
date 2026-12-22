@@ -150,8 +150,9 @@
 				oninput={() => (angefasst.bis = true)}
 			/>
 			<Button variant="secondary" onclick={laden} disabled={laeuft} class="mt-6.5">Anzeigen</Button>
-			<!-- Ein Link, kein Knopf: Er führt zum Blatt und lässt sich in einem neuen Reiter öffnen. -->
-			<Button href={druckAdresse} class="mt-6.5 ml-auto">
+			<!-- In einem neuen Reiter: Im selben stünde das Blatt an der Stelle des Programms, und wer
+			     es schließt, schlösse das Programm mit. -->
+			<Button href={druckAdresse} target="_blank" rel="noopener" class="mt-6.5 ml-auto">
 				<Icon name="print" />
 				Ausdrucken
 			</Button>
