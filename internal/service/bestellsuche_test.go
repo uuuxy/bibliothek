@@ -32,8 +32,8 @@ func TestFindeZumBestellen_KatalogUndDNBZusammen(t *testing.T) {
 	localQuery := `matched_titels AS`
 	mock.ExpectQuery(localQuery).
 		WithArgs("TestBook", []string{"TestBook"}, "testbook").
-		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "verlag", "cover_url", "signatur", "ist_lernmittel", "current_stock"}).
-			AddRow("id-1", "Lokales Buch", "Autor A", "9781234567890", "Verlag X", "cover-lokal", "SIG-1", true, 3))
+		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "verlag", "cover_url", "signatur", "ist_lernmittel", "current_stock", "nie_bestellt"}).
+			AddRow("id-1", "Lokales Buch", "Autor A", "9781234567890", "Verlag X", "cover-lokal", "SIG-1", true, 3, false))
 
 	mockTransport := &dnbTransportAttrappe{
 		antwort: func(req *http.Request) (*http.Response, error) {
@@ -126,8 +126,8 @@ func TestFindeZumBestellen_NurKatalogWennDNBScheitert(t *testing.T) {
 	localQuery := `matched_titels AS`
 	mock.ExpectQuery(localQuery).
 		WithArgs("TestBook", []string{"TestBook"}, "testbook").
-		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "verlag", "cover_url", "signatur", "ist_lernmittel", "current_stock"}).
-			AddRow("id-1", "Lokales Buch", "Autor A", "9781234567890", "Verlag X", "", "SIG-1", false, 3))
+		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "verlag", "cover_url", "signatur", "ist_lernmittel", "current_stock", "nie_bestellt"}).
+			AddRow("id-1", "Lokales Buch", "Autor A", "9781234567890", "Verlag X", "", "SIG-1", false, 3, false))
 
 	mockTransport := &dnbTransportAttrappe{
 		antwort: func(req *http.Request) (*http.Response, error) {

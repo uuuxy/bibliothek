@@ -18,6 +18,9 @@ type BestellsucheTreffer struct {
 	IstLernmittel bool
 	// Bestand zählt die Exemplare, die nicht ausgesondert sind, auch die bestellten.
 	Bestand int
+	// NieBestellt: Der Titel hat kein Exemplar, auch kein ausgesondertes, und liegt nicht im Warenkorb.
+	// Ob er ein Lernmittel ist, hat dann noch niemand entschieden.
+	NieBestellt bool
 }
 
 // FindeTitelZumBestellen durchsucht den eigenen Katalog mit der Titelsuche des Programms
@@ -42,7 +45,9 @@ func FindeTitelZumBestellen(ctx context.Context, db Datenbank, suchtext string) 
 		SELECT mt.id, mt.titel, coalesce(mt.autor, ''), coalesce(mt.isbn, ''), coalesce(mt.verlag, ''),
 		       `+sqlCoverOderDNB("mt")+`,
 		       coalesce(mt.signatur, ''), mt.ist_lernmittel,
-		       COALESCE(e.current_stock, 0)
+		       COALESCE(e.current_stock, 0),
+		       NOT EXISTS (SELECT 1 FROM buecher_exemplare x WHERE x.titel_id = mt.id)
+		         AND NOT EXISTS (SELECT 1 FROM warenkorb w WHERE w.titel_id = mt.id)
 		FROM matched_titels mt
 		LEFT JOIN LATERAL (
 			SELECT COUNT(id)::int AS current_stock
@@ -59,7 +64,7 @@ func FindeTitelZumBestellen(ctx context.Context, db Datenbank, suchtext string) 
 	var treffer []BestellsucheTreffer
 	for rows.Next() {
 		var t BestellsucheTreffer
-		if err := rows.Scan(&t.ID, &t.Titel, &t.Autor, &t.ISBN, &t.Verlag, &t.CoverURL, &t.Signatur, &t.IstLernmittel, &t.Bestand); err != nil {
+		if err := rows.Scan(&t.ID, &t.Titel, &t.Autor, &t.ISBN, &t.Verlag, &t.CoverURL, &t.Signatur, &t.IstLernmittel, &t.Bestand, &t.NieBestellt); err != nil {
 			return nil, err
 		}
 		treffer = append(treffer, t)

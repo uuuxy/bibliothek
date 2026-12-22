@@ -24,7 +24,7 @@ type titelLernmittelAnfrage struct {
 // entsteht ohne Kennzeichen. Ohne die Frage dort wäre ein neues Schulbuch ein Titel der
 // Bücherei, mit falscher Frist, falschem Katalog, falscher Löschfrist, unsichtbar im
 // Bestellbedarf und im falschen Topf der Bestellung. Die Tür schreibt die Antwort, auch für
-// einen vorhandenen Titel, sobald jemand im Fenster das Kästchen umlegt.
+// einen vorhandenen Titel, sobald im Fenster eine andere Art gewählt ist als am Titel steht.
 //
 // Fällt das Kennzeichen, fällt der Mehrjahresband mit, wie im Buchformular: Den Schalter gibt
 // es nur an einem Lernmittel. Setzte die Tür allein ist_lernmittel, lehnte

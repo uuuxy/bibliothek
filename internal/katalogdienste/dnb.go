@@ -96,8 +96,11 @@ type marcBibDaten struct {
 	freieWoerter []string
 	// normdaten: die Schlagwörter der Gemeinsamen Normdatei (600–651 mit $2 gnd), für den
 	// Vorschlag beim Bestellen.
-	normdaten  []repository.Normdatenbegriff
-	zielgruppe string
+	normdaten []repository.Normdatenbegriff
+	// sachgruppeSchulbuch und warengruppen entscheiden, ob es ein Schulbuch ist (istSchulbuch).
+	sachgruppeSchulbuch bool
+	warengruppen        []string
+	zielgruppe          string
 	// preis ist der Ladenpreis aus MARC21 020 $c — ein Vorschlag, keine Tatsache:
 	// Er gilt zum Erscheinungszeitpunkt und ist nicht der Schulpreis.
 	preis betrag.Cent
@@ -108,6 +111,8 @@ func (b *marcBibDaten) verarbeiteFeld(feld marcDatafield) {
 	switch feld.Tag {
 	case "020":
 		b.verarbeiteISBN(feld.Subfield)
+	case "082":
+		b.verarbeiteSachgruppe(feld.Subfield)
 	case "245":
 		b.verarbeiteTitel(feld.Subfield)
 	case "100", "700":
@@ -119,6 +124,7 @@ func (b *marcBibDaten) verarbeiteFeld(feld marcDatafield) {
 	case "653":
 		b.verarbeiteZielgruppe(feld.Subfield)
 		b.verarbeiteFreieWoerter(feld.Subfield)
+		b.verarbeiteWarengruppe(feld.Subfield)
 	case "600", "610", "611", "630", "648", "650", "651":
 		b.verarbeiteNormdaten(feld.Tag, feld.Subfield)
 	}
@@ -307,6 +313,7 @@ func (c *MetadatenClient) sucheDNB(kontext context.Context, isbn string) (*Metad
 		Preis:        akk.preis,
 		Stichwoerter: akk.stichwoerter(),
 		Normdaten:    akk.normdaten,
+		IstSchulbuch: akk.istSchulbuch(),
 	}, nil
 }
 
@@ -360,12 +367,13 @@ func (c *MetadatenClient) SucheTextDNB(kontext context.Context, abfrage string) 
 		}
 
 		ergebnisse = append(ergebnisse, MetadatenErgebnis{
-			ISBN:   akk.isbn,
-			Titel:  titel,
-			Autor:  finalerAutor,
-			Verlag: akk.verlag,
-			Jahr:   akk.jahr,
-			Preis:  akk.preis,
+			ISBN:         akk.isbn,
+			Titel:        titel,
+			Autor:        finalerAutor,
+			Verlag:       akk.verlag,
+			Jahr:         akk.jahr,
+			Preis:        akk.preis,
+			IstSchulbuch: akk.istSchulbuch(),
 		})
 	}
 

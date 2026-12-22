@@ -18,17 +18,11 @@ import { snackbars } from '../../stores/snackbars.svelte.js';
 import TrefferPruefung from './TrefferPruefung.svelte';
 import { authStore } from '../../stores/authStore.svelte.js';
 
-// Das offene Gate aus #596: „DNB-Titel mit Haken entsteht als Lernmittel".
-//
-// Ein über die DNB-Bestellsuche neu angelegter Titel entsteht OHNE Kennzeichen. Das
-// Staging-Fenster ist der Moment, in dem jemand ihn ohnehin ansieht, und die Antwort auf
-// „Lernmittel?" entscheidet zweierlei: das Kennzeichen am Titel (Frist, Katalog,
-// Bestellbedarf) und den Topf, den der Warenkorb für die Bestellung vorschlägt — Land
-// oder Schulträger. Bleibt sie liegen, bestellt die Schule ein Schulbuch aus dem falschen
-// Haushalt, und auf dem Anschreiben steht der falsche Vermerk.
-//
-// Der Server-Teil ist in internal/api/katalog/titel_lernmittel_pg_test.go belegt; hier fehlte die
-// Oberfläche.
+// Ein über die Bestellsuche neu angelegter Titel entsteht ohne Kennzeichen. Die Art des Buchs in
+// diesem Fenster entscheidet zweierlei: das Kennzeichen am Titel (Frist, Katalog, Bestellbedarf) und
+// den Topf, den der Warenkorb für die Bestellung vorschlägt, Land oder Schulträger. Steht sie falsch,
+// bestellt die Schule ein Schulbuch aus dem falschen Haushalt, und auf dem Anschreiben steht der
+// falsche Vermerk. Den Server-Teil belegt internal/api/katalog/titel_lernmittel_pg_test.go.
 
 const titel = { id: 't-1', titel: 'Mathematik 7', autor: 'Autor', isbn: '978', signatur: 'MA 7' };
 
@@ -37,13 +31,22 @@ function fenster(buch = titel) {
 	return render(TrefferPruefung, { treffer: buch, onDone: () => {} });
 }
 
-describe('TrefferPruefung: die Frage „Lernmittel?"', () => {
+/** @param {ReturnType<typeof fenster>} screen @param {string} name */
+const art = (screen, name) => screen.getByRole('button', { name });
+/** Die gewählte Art des Buchs. @param {ReturnType<typeof fenster>} screen */
+const gewaehlt = (screen) =>
+	['Bibliothek', 'Lernmittel'].filter(
+		(name) => art(screen, name).getAttribute('aria-pressed') === 'true'
+	);
+
+describe('TrefferPruefung: die Art des Buchs', () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it('schreibt den gesetzten Haken an den Titel und gibt ihn dem Warenkorb mit', async () => {
+	it('schreibt „Lernmittel“ an den Titel und gibt es dem Warenkorb mit', async () => {
 		const screen = fenster();
+		expect(gewaehlt(screen)).toEqual(['Bibliothek']);
 
-		screen.getByLabelText(/Lernmittel/).click();
+		art(screen, 'Lernmittel').click();
 		screen.getByRole('button', { name: 'In den Warenkorb' }).click();
 		await vi.waitFor(() => expect(bestellStore.addToCart).toHaveBeenCalled());
 
@@ -57,9 +60,9 @@ describe('TrefferPruefung: die Frage „Lernmittel?"', () => {
 		).toBe(true);
 	});
 
-	// Ein unangetasteter Haken löst keinen Request aus: Das Fenster steht bei JEDER
-	// Bestellposition offen, und ein PUT je Treffer wäre Schreiblast ohne Änderung.
-	it('schweigt, wenn niemand den Haken anfasst', async () => {
+	// Die unveränderte Art löst keinen Request aus: Das Fenster steht bei jeder Bestellposition
+	// offen, und ein PUT je Treffer wäre Schreiblast ohne Änderung.
+	it('schweigt, wenn die Art bleibt, wie sie am Titel steht', async () => {
 		const screen = fenster();
 
 		screen.getByRole('button', { name: 'In den Warenkorb' }).click();
@@ -72,14 +75,55 @@ describe('TrefferPruefung: die Frage „Lernmittel?"', () => {
 	// zurücknehmen.
 	it('nimmt das Kennzeichen auch wieder zurück', async () => {
 		const screen = fenster({ ...titel, ist_lernmittel: true });
+		expect(gewaehlt(screen)).toEqual(['Lernmittel']);
 
-		screen.getByLabelText(/Lernmittel/).click();
+		art(screen, 'Bibliothek').click();
 		screen.getByRole('button', { name: 'In den Warenkorb' }).click();
 		await vi.waitFor(() => expect(bestellStore.addToCart).toHaveBeenCalled());
 
 		expect(apiPut).toHaveBeenCalledWith('/api/buecher/titel/t-1/lernmittel', {
 			ist_lernmittel: false
 		});
+	});
+
+	// Führt die DNB ein Buch als Schulbuch, das noch nie bestellt war, ist „Lernmittel“ vorgewählt.
+	// Am Titel steht es noch nicht: Mit „In den Warenkorb“ wird es gespeichert, auch wenn niemand
+	// die Wahl anfasst, sonst bestellte die Karte aus dem einen Topf und der Titel sagte das andere.
+	it('wählt nach dem Vorschlag der DNB „Lernmittel“ vor und speichert es mit dem Übernehmen', async () => {
+		const screen = fenster({ ...titel, lernmittel_vorschlag: true });
+		expect(gewaehlt(screen)).toEqual(['Lernmittel']);
+		expect(apiPut, 'gespeichert, bevor jemand übernommen hat').not.toHaveBeenCalled();
+
+		screen.getByRole('button', { name: 'In den Warenkorb' }).click();
+		await vi.waitFor(() => expect(bestellStore.addToCart).toHaveBeenCalled());
+
+		expect(apiPut).toHaveBeenCalledWith('/api/buecher/titel/t-1/lernmittel', {
+			ist_lernmittel: true
+		});
+		expect(vi.mocked(bestellStore.addToCart).mock.calls[0][0].ist_lernmittel).toBe(true);
+	});
+
+	it('lässt sich vom Vorschlag auf „Bibliothek“ umschalten', async () => {
+		const screen = fenster({ ...titel, lernmittel_vorschlag: true });
+
+		art(screen, 'Bibliothek').click();
+		await vi.waitFor(() => expect(gewaehlt(screen)).toEqual(['Bibliothek']));
+		screen.getByRole('button', { name: 'In den Warenkorb' }).click();
+		await vi.waitFor(() => expect(bestellStore.addToCart).toHaveBeenCalled());
+
+		expect(apiPut).not.toHaveBeenCalledWith('/api/buecher/titel/t-1/lernmittel', expect.anything());
+		expect(vi.mocked(bestellStore.addToCart).mock.calls[0][0].ist_lernmittel).toBe(false);
+	});
+
+	// Ein abgebrochener Titel stünde sonst als Schulbuch ohne Exemplar im Portal des Kollegiums.
+	it('speichert den Vorschlag nicht, wenn jemand abbricht', async () => {
+		const screen = fenster({ ...titel, lernmittel_vorschlag: true });
+
+		screen.getByRole('button', { name: 'Abbrechen' }).click();
+		await new Promise((r) => setTimeout(r, 20));
+
+		expect(apiPut).not.toHaveBeenCalled();
+		expect(bestellStore.addToCart).not.toHaveBeenCalled();
 	});
 
 	// Scheitert das Speichern, nennt die Meldung den Grund, und der Titel geht trotzdem in den
@@ -92,7 +136,7 @@ describe('TrefferPruefung: die Frage „Lernmittel?"', () => {
 		);
 		const screen = fenster();
 
-		screen.getByLabelText(/Lernmittel/).click();
+		art(screen, 'Lernmittel').click();
 		screen.getByRole('button', { name: 'In den Warenkorb' }).click();
 		await vi.waitFor(() => expect(bestellStore.addToCart).toHaveBeenCalled());
 
@@ -437,7 +481,7 @@ describe('TrefferPruefung: ein zweiter Klick', () => {
 		vi.mocked(apiPut).mockImplementationOnce(() => new Promise((fertig) => (liefere = fertig)));
 		const screen = fenster();
 
-		screen.getByLabelText(/Lernmittel/).click();
+		art(screen, 'Lernmittel').click();
 		const knopf = screen.getByRole('button', { name: 'In den Warenkorb' });
 		knopf.click();
 		await vi.waitFor(() => expect(apiPut).toHaveBeenCalledTimes(1));

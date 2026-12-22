@@ -315,7 +315,7 @@ des Schulträgers (Schülerbücherei) beschafft wird.
 
 **Gebaut** im ersten Schnitt: Migration 109, Warenkorb in zwei
 Gruppen mit Verschieben, je Gruppe eine Bestellung, Vermerk auf Anschreiben und Mail,
-Lernmittel-Frage im Staging-Fenster, Topf-Chip in Historie und Detail, Topf nachträglich mit
+Art des Buchs im Fenster der Bestellsuche, Topf-Chip in Historie und Detail, Topf nachträglich mit
 Grund korrigierbar, Bericht in Blöcken je Topf mit eigener Summe, Topf-Filter für alle drei
 Berichtsarten, Filter und Aufteilung der Kennzahlen in der Historie. Eine eigene
 Rechnungsanschrift je Topf gibt es nicht, beide Rechnungen gehen an die Schule (D3). Der Vermerk nennt weder Träger noch

@@ -29,6 +29,9 @@ export function fensterAusAntwort(antwort, treffer) {
 		preis_vorschlag: treffer.preis_vorschlag,
 		// Ein eben angelegter Titel ist noch kein Lernmittel — TrefferPruefung fragt nach.
 		ist_lernmittel: Boolean(antwort.ist_lernmittel),
+		// Dass die DNB das Buch als Schulbuch führt, weiß der Treffer. An einem Titel, der schon im
+		// Katalog stand, gilt, was dort eingetragen ist.
+		lernmittel_vorschlag: antwort.exists === false && Boolean(treffer.lernmittel_vorschlag),
 		// Schlagworte, die der DNB-Satz nennt — aus der Liste und neu; nur angeboten,
 		// eingetragen wird erst im Fenster (docs/OFFEN.md 4.20).
 		schlagwort_vorschlaege: antwort.schlagwort_vorschlaege ?? [],

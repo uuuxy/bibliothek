@@ -26,11 +26,11 @@ import (
 // Treffer abliest, bevor sie bestellt — ob der Titel schon im Haus ist und wie viele
 // Exemplare davon im Bestand stehen.
 
-func dnbSatz(isbn, titel string) string {
+func dnbSatz(isbn, titel string, weitere ...string) string {
 	return fmt.Sprintf(`<record><recordData><record xmlns="http://www.loc.gov/MARC21/slim">
 		<datafield tag="020" ind1=" " ind2=" "><subfield code="a">%s</subfield></datafield>
-		<datafield tag="245" ind1="1" ind2="0"><subfield code="a">%s</subfield></datafield>
-	</record></recordData></record>`, isbn, titel)
+		<datafield tag="245" ind1="1" ind2="0"><subfield code="a">%s</subfield></datafield>%s
+	</record></recordData></record>`, isbn, titel, strings.Join(weitere, ""))
 }
 
 func TestBestellsuche_UeberDieTuer(t *testing.T) {
@@ -191,4 +191,62 @@ func TestBestellsuche_UeberDieTuer(t *testing.T) {
 			t.Errorf("Status %d, erwartet 400: %s", code, rumpf)
 		}
 	})
+}
+
+// Führt die DNB ein Buch als Schulbuch, schlägt die Suche „Lernmittel“ vor: am Treffer der DNB und
+// am Titel, den eine abgebrochene Bestellung im Katalog hinterlassen hat. Ein Titel mit Exemplar ist
+// entschieden, und eine Lernhilfe ist kein Schulbuch.
+func TestBestellsuche_SchlaegtLernmittelVor(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+
+	const neu, abgebrochen, imHaus, hilfe = "9789991941011", "9789991941028", "9789991941035", "9789991941042"
+	titel := map[string]string{}
+	for name, isbn := range map[string]any{"abgebrochen": abgebrochen, "im Haus": imHaus, "Abiturhilfe": hilfe, "ohne ISBN": nil} {
+		var id string
+		if err := pool.QueryRow(t.Context(), `INSERT INTO buecher_titel (titel, isbn) VALUES ($1, $2) RETURNING id`,
+			"Vorschlagprobe "+name, isbn).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		titel[name] = id
+	}
+	testdaten.LegeExemplarAn(t, pool, titel["im Haus"], "VSL-1", true, "")
+
+	feld := func(tag, wert string) string {
+		return `<datafield tag="` + tag + `" ind1=" " ind2=" "><subfield code="a">` + wert + `</subfield></datafield>`
+	}
+	schulbuch := []string{feld("082", "S"), feld("653", "(VLB-WN)1810: Schulbücher Allgemeinbildende Schulen")}
+	satz := `<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records>` +
+		dnbSatz(neu, "Vorschlagprobe neu", schulbuch...) + dnbSatz(abgebrochen, "Vorschlagprobe abgebrochen", schulbuch...) +
+		dnbSatz(imHaus, "Vorschlagprobe im Haus", schulbuch...) + dnbSatz("", "Vorschlagprobe ohne ISBN", schulbuch...) +
+		dnbSatz(hilfe, "Vorschlagprobe Abiturhilfe", feld("082", "S"), feld("653", "(VLB-WN)1844: Lernhilfen")) +
+		`</records></searchRetrieveResponse>`
+
+	client := katalogdienste.NewMetadatenClient()
+	client.SetzeHTTPClientFuerTest(&http.Client{Transport: tuertest.DNBAttrappe{Satz: satz}})
+	rec := httptest.NewRecorder()
+	srv.sucheBestellung(client)(rec, httptest.NewRequest(http.MethodPost, "/api/bestellungen/suche", strings.NewReader(`{"query":"Vorschlagprobe"}`)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("Status %d: %s", rec.Code, rec.Body.String())
+	}
+	var treffer []service.BestellTreffer
+	if err := json.Unmarshal(rec.Body.Bytes(), &treffer); err != nil {
+		t.Fatal(err)
+	}
+	ist := map[string]bool{}
+	for _, tr := range treffer {
+		ist[tr.Quelle+": "+strings.TrimPrefix(tr.Titel, "Vorschlagprobe ")] = tr.LernmittelVorschlag
+		if tr.IstLernmittel {
+			t.Errorf("%s: der Vorschlag steht schon als Kennzeichen am Treffer", tr.Titel)
+		}
+	}
+	for name, want := range map[string]bool{
+		"dnb: neu": true, "dnb: Abiturhilfe": false,
+		"local: abgebrochen": true, "local: im Haus": false, "local: Abiturhilfe": false, "local: ohne ISBN": false,
+	} {
+		if got, da := ist[name]; !da || got != want {
+			t.Errorf("%s: Vorschlag = %v (in der Liste: %v), erwartet %v", name, got, da, want)
+		}
+	}
 }

@@ -1,10 +1,12 @@
 <!-- @component Das Staging-Fenster der Bestellsuche: Ein Treffer wird geprüft, bevor er in
-     den Warenkorb kommt; Signatur, Menge und die Frage „Lernmittel?".
+     den Warenkorb kommt; Signatur, Schlagworte, Art des Buchs und Menge.
 
-     Warum die Frage hier steht: Ein über die DNB neu angelegter Titel trägt von sich aus kein
+     Warum die Art hier steht: Ein über die DNB neu angelegter Titel trägt von sich aus kein
      Lernmittel-Kennzeichen, und ein neues Schulbuch wäre damit ein Bücherei-Titel: falsche
      Frist, falscher Katalog, unsichtbar im Bestellbedarf, und im falschen Topf der
-     Bestellung. Das Fenster ist der Moment, in dem jemand den Titel ohnehin ansieht.
+     Bestellung. Führt die DNB ein Buch als Schulbuch, das noch nie bestellt war, ist
+     „Lernmittel“ vorgewählt (lernmittel_vorschlag vom Server); am Titel steht es erst mit
+     „In den Warenkorb“.
 
      Eigene Datei, seit BestellSuche mit dem Fenster über der 200-Zeilen-Marke lag. -->
 <script>
@@ -14,13 +16,14 @@
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import Button from '../ui/Button.svelte';
-	import Kaestchen from '../ui/Kaestchen.svelte';
 	import Feld from '../ui/Feld.svelte';
+	import Segmente from '../ui/Segmente.svelte';
 	import SignaturWahl from '../signaturen/SignaturWahl.svelte';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import { untrack } from 'svelte';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
+	import { BUCH_ARTEN } from '../../utils/buchArt.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
 	/**
@@ -36,10 +39,9 @@
 	const treffer = untrack(() => gewaehlt);
 	let menge = $state(1);
 	let signatur = $state(treffer.signatur ?? '');
-	let istLernmittel = $state(Boolean(treffer.ist_lernmittel));
-	// Vergleichswerte, um beim Bestätigen zu erkennen, ob tatsächlich bearbeitet wurde —
-	// unverändert übernommen wird nie ein zusätzlicher Request ausgelöst (weder für einen
-	// unangetasteten Vorschlag noch für eine bereits vorhandene Angabe).
+	let istLernmittel = $state(Boolean(treffer.ist_lernmittel || treffer.lernmittel_vorschlag));
+	// Was am Titel steht: Gespeichert wird nur, was davon abweicht, und das tut auch ein
+	// übernommener Vorschlag „Lernmittel“.
 	const signaturBeiStart = treffer.signatur ?? '';
 
 	/** @type {{ speichereWennGeaendert: () => Promise<void> } | undefined} */
@@ -149,17 +151,36 @@
 		/>
 	{/if}
 
-	<!-- Die Antwort entscheidet über den Topf: Lernmittel bestellt das Land (Lernmittel-
-	     freiheit), alles andere die Schülerbücherei aus Mitteln des Schulträgers. -->
-	<Kaestchen bind:checked={istLernmittel} etikett="Schulbuch der Lernmittelfreiheit" />
-
-	<div class="flex items-center gap-2">
-		<label for="stagedMengeInput" class="text-sm font-medium text-on-surface-variant">Menge</label>
-		<Feld id="stagedMengeInput" type="number" min="1" bind:value={menge} feld="w-16 text-center" />
-	</div>
-
-	<div class="flex items-center gap-2">
-		<Button variant="ghost" onclick={brichAb}>Abbrechen</Button>
-		<Button onclick={uebernehmen} disabled={laeuft} class="flex-1">In den Warenkorb</Button>
+	<!-- Eine Zeile, die auf schmalen Bildschirmen umbricht: Der Warenkorb darunter steht höher, und
+	     die Knöpfe sind so breit wie ihr Text (M3 Buttons: „constrain button width or place
+	     buttons beside other elements“). -->
+	<div class="flex flex-wrap items-end gap-x-6 gap-y-3">
+		<!-- Die Art entscheidet über den Topf: Lernmittel bestellt das Land (Lernmittel-
+		     freiheit), alles andere die Schülerbücherei aus Mitteln des Schulträgers. -->
+		<div class="space-y-1">
+			<span class="block text-sm font-medium text-on-surface-variant">Art des Buchs</span>
+			<Segmente
+				etikett="Art des Buchs"
+				optionen={BUCH_ARTEN}
+				wert={istLernmittel ? 'lernmittel' : 'bibliothek'}
+				onwahl={(art) => (istLernmittel = art === 'lernmittel')}
+			/>
+		</div>
+		<div class="space-y-1">
+			<label for="stagedMengeInput" class="block text-sm font-medium text-on-surface-variant">
+				Menge
+			</label>
+			<Feld
+				id="stagedMengeInput"
+				type="number"
+				min="1"
+				bind:value={menge}
+				feld="w-16 text-center"
+			/>
+		</div>
+		<div class="ml-auto flex items-center gap-2">
+			<Button variant="ghost" onclick={brichAb}>Abbrechen</Button>
+			<Button onclick={uebernehmen} disabled={laeuft}>In den Warenkorb</Button>
+		</div>
 	</div>
 </div>

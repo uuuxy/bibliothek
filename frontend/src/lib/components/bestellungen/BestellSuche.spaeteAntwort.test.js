@@ -56,7 +56,7 @@ async function uebernimmA() {
 	await waehle('a', 'Erster Band');
 	await fireEvent.click(await screen.findByRole('button', { name: '„Tiere“ entfernen' }));
 	await fireEvent.input(signatur(), { target: { value: 'S neu' } });
-	await fireEvent.click(screen.getByLabelText(/Lernmittel/));
+	await fireEvent.click(screen.getByRole('button', { name: 'Lernmittel' }));
 	await klicke('In den Warenkorb');
 	await waitFor(() => expect(apiPut).toHaveBeenCalled());
 }

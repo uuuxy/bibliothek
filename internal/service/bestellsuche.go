@@ -37,6 +37,13 @@ type BestellTreffer struct {
 	// Treffer der DNB ist noch kein Titel und trägt false; beim Anlegen fragt die Oberfläche
 	// nach.
 	IstLernmittel bool `json:"ist_lernmittel"`
+	// LernmittelVorschlag: Die DNB führt das Buch als Schulbuch, und noch niemand hat entschieden, ob
+	// es ein Lernmittel ist. Die Oberfläche wählt es damit vor; am Titel steht es erst, wenn er in
+	// den Warenkorb kommt.
+	LernmittelVorschlag bool `json:"lernmittel_vorschlag,omitempty"`
+
+	// nieBestellt steht in repository.BestellsucheTreffer.
+	nieBestellt bool
 }
 
 // FindeZumBestellen sucht einen Titel zum Bestellen im eigenen Katalog und bei der DNB. dnbAusfall
@@ -45,6 +52,7 @@ type BestellTreffer struct {
 func FindeZumBestellen(ctx context.Context, pool db.Pool, metadaten *katalogdienste.MetadatenClient, text string) (treffer []BestellTreffer, dnbAusfall bool, err error) {
 	treffer = findeImKatalog(ctx, pool, text)
 	vonDNB, dnbAusfall := findeBeiDerDNB(ctx, pool, metadaten, text)
+	uebernimmLernmittelVorschlag(treffer, vonDNB)
 	return append(treffer, vonDNB...), dnbAusfall, nil
 }
 
@@ -68,9 +76,25 @@ func findeImKatalog(ctx context.Context, pool db.Pool, text string) []BestellTre
 			Quelle:        "local",
 			Bestand:       t.Bestand,
 			IstLernmittel: t.IstLernmittel,
+			nieBestellt:   t.NieBestellt,
 		})
 	}
 	return liste
+}
+
+// uebernimmLernmittelVorschlag gibt einem Titel des Katalogs, der nie bestellt war, den Vorschlag der
+// DNB zu seiner ISBN mit. Wer im Fenster der Bestellsuche abbricht, hinterlässt den Titel ohne
+// Kennzeichen; ohne den Vorschlag stünde dort beim zweiten Mal „Bibliothek“ statt „Lernmittel“.
+func uebernimmLernmittelVorschlag(katalog, dnb []BestellTreffer) {
+	schulbuch := map[string]bool{}
+	for _, d := range dnb {
+		if isbn := isbnutil.Normalform(d.ISBN); isbn != "" && d.LernmittelVorschlag {
+			schulbuch[isbn] = true
+		}
+	}
+	for i, t := range katalog {
+		katalog[i].LernmittelVorschlag = t.nieBestellt && schulbuch[isbnutil.Normalform(t.ISBN)]
+	}
 }
 
 // findeBeiDerDNB fragt die DNB nach Titeln und markiert bereits lokal vorhandene ISBNs.
@@ -124,13 +148,14 @@ func baueDNBTreffer(dnb katalogdienste.MetadatenErgebnis, vorhanden map[string]s
 	_, istVorhanden := vorhanden[isbnutil.Normalform(dnb.ISBN)]
 
 	return BestellTreffer{
-		Titel:          dnb.Titel,
-		Autor:          dnb.Autor,
-		ISBN:           dnb.ISBN,
-		Verlag:         dnb.Verlag,
-		CoverURL:       coverURL,
-		Quelle:         "dnb",
-		IstDublette:    istVorhanden,
-		PreisVorschlag: dnb.Preis,
+		Titel:               dnb.Titel,
+		Autor:               dnb.Autor,
+		ISBN:                dnb.ISBN,
+		Verlag:              dnb.Verlag,
+		CoverURL:            coverURL,
+		Quelle:              "dnb",
+		IstDublette:         istVorhanden,
+		PreisVorschlag:      dnb.Preis,
+		LernmittelVorschlag: dnb.IstSchulbuch,
 	}
 }

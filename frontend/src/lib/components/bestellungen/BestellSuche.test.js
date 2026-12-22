@@ -27,7 +27,21 @@ vi.mock('../../stores/bestellStore.svelte.js', () => ({
 		searchResults: [
 			{ source: 'dnb', isbn: '9783751200530', titel: 'Dunkelnacht', autor: 'Boie, Kirsten' },
 			{ source: 'dnb', isbn: '9783140000005', titel: 'Ohne Autor aus der DNB' },
-			{ source: 'local', isbn: '9783661720018', titel: 'Kolleg Politik und Wirtschaft' }
+			{ source: 'local', isbn: '9783661720018', titel: 'Kolleg Politik und Wirtschaft' },
+			{
+				source: 'dnb',
+				isbn: '9783140000098',
+				titel: 'Schulbuch aus der DNB',
+				lernmittel_vorschlag: true
+			},
+			{
+				source: 'local',
+				id: 't-5',
+				isbn: '9783140000104',
+				titel: 'Schulbuch, zuvor abgebrochen',
+				ist_lernmittel: false,
+				lernmittel_vorschlag: true
+			}
 		],
 		showDropdown: true,
 		searchLoading: false,
@@ -68,6 +82,42 @@ describe('BestellSuche: ein DNB-Treffer bringt seinen Schlagwort-Vorschlag ins F
 		// Die Normdatei-Wörter, die die Liste noch nicht kennt, in eigener Zeile.
 		const neu = screen.getByRole('group', { name: 'Neue Schlagworte aus der DNB' });
 		expect(neu.textContent).toContain('Judo');
+	});
+});
+
+// Dass die DNB ein Buch als Schulbuch führt, sagt der Treffer der Suche; über /aus-isbn ginge es
+// verloren, und im Fenster stünde ein neues Schulbuch als „Bibliothek“.
+describe('BestellSuche: der Vorschlag „Lernmittel“ kommt im Fenster an', () => {
+	/** @param {RegExp} name */
+	async function gewaehlteArt(name) {
+		const screen = render(BestellSuche);
+		await fireEvent.click(screen.getByRole('button', { name }));
+		const gruppe = await screen.findByRole('group', { name: 'Art des Buchs' });
+		return gruppe.querySelector('[aria-pressed="true"]')?.textContent?.trim();
+	}
+
+	it('beim neuen Buch aus der DNB', async () => {
+		expect(await gewaehlteArt(/Schulbuch aus der DNB/)).toBe('Lernmittel');
+	});
+
+	it('beim zweiten Öffnen, nachdem jemand abgebrochen hat', async () => {
+		expect(await gewaehlteArt(/zuvor abgebrochen/)).toBe('Lernmittel');
+	});
+
+	it('nicht bei einem Buch, das die DNB nicht als Schulbuch führt', async () => {
+		expect(await gewaehlteArt(/Dunkelnacht/)).toBe('Bibliothek');
+	});
+
+	// Hat inzwischen ein anderer Platz den Titel angelegt, gilt, was am Titel steht.
+	it('nicht, wenn der Titel schon im Katalog stand', async () => {
+		vi.mocked(apiPost).mockResolvedValueOnce({
+			exists: true,
+			titel_id: 't-7',
+			titel: 'Schulbuch aus der DNB',
+			isbn: '9783140000098',
+			ist_lernmittel: false
+		});
+		expect(await gewaehlteArt(/Schulbuch aus der DNB/)).toBe('Bibliothek');
 	});
 });
 

@@ -12,6 +12,7 @@
 	import BuchAuflagen from './BuchAuflagen.svelte';
 	import { ladeStandorte, standortAufteilung } from '../../../../lib/utils/standorte.js';
 	import { anzahlText } from '../../../../lib/utils/format.js';
+	import { BUCH_ARTEN } from '../../../../lib/utils/buchArt.js';
 	import { onMount } from 'svelte';
 
 	let { formular = $bindable(), systematikListe = [], verlangt = false } = $props();
@@ -30,10 +31,6 @@
 		}))
 	);
 
-	const ARTEN = [
-		{ wert: 'bibliothek', text: 'Bibliothek' },
-		{ wert: 'lernmittel', text: 'Lernmittel' }
-	];
 	const faecher = $derived([
 		{ value: '', label: 'Kein Fach' },
 		...systematikListe.map((/** @type {any} */ s) => ({
@@ -75,7 +72,7 @@
 		<div>
 			<Segmente
 				etikett="Art des Buchs"
-				optionen={ARTEN}
+				optionen={BUCH_ARTEN}
 				wert={formular.istLernmittel ? 'lernmittel' : 'bibliothek'}
 				onwahl={waehleArt}
 			/>

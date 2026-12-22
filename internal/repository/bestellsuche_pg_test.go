@@ -62,10 +62,10 @@ func TestFindeTitelZumBestellen_JedeSpalteKommtInIhremFeldAn(t *testing.T) {
 			Verlag: "Verlag der Suchfelder", CoverURL: "/uploads/covers/suchfelder.webp", Signatur: "Suf 7",
 			IstLernmittel: true, Bestand: 2,
 		},
-		karg: {ID: karg, Titel: "Suchfelder Kargband"},
+		karg: {ID: karg, Titel: "Suchfelder Kargband", NieBestellt: true},
 		ohneCover: {
 			ID: ohneCover, Titel: "Suchfelder Leihband", ISBN: "9780000577085",
-			CoverURL: "https://portal.dnb.de/opac/mvb/cover?isbn=9780000577085",
+			CoverURL: "https://portal.dnb.de/opac/mvb/cover?isbn=9780000577085", NieBestellt: true,
 		},
 	}
 	if len(treffer) != len(soll) {
@@ -74,6 +74,56 @@ func TestFindeTitelZumBestellen_JedeSpalteKommtInIhremFeldAn(t *testing.T) {
 	for id, want := range soll {
 		if ist[id] != want {
 			t.Errorf("Treffer:\n  ist  %+v\n  soll %+v", ist[id], want)
+		}
+	}
+}
+
+// Nie bestellt heißt: kein Exemplar, auch kein ausgesondertes, und nicht im Warenkorb. Sonst hat
+// schon jemand entschieden, ob der Titel ein Lernmittel ist, und der Vorschlag der DNB überginge ihn.
+func TestFindeTitelZumBestellen_NieBestellt(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	tx := beginne(t, pool)
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Errorf("zurückrollen: %v", err)
+		}
+	}()
+
+	soll := map[string]bool{
+		"Vorschlagsprobe abgebrochen":        true,
+		"Vorschlagsprobe im Warenkorb":       false,
+		"Vorschlagsprobe bestellt":           false,
+		"Vorschlagsprobe nur Ausgesondertes": false,
+	}
+	for titel := range soll {
+		if _, err := tx.Exec(ctx, `INSERT INTO buecher_titel (titel) VALUES ($1)`, titel); err != nil {
+			t.Fatalf("Titel anlegen: %v", err)
+		}
+	}
+	for _, sql := range []string{
+		`INSERT INTO warenkorb (titel_id, menge, mittel)
+			SELECT id, 1, 'schultraeger' FROM buecher_titel WHERE titel = 'Vorschlagsprobe im Warenkorb'`,
+		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, bestellstatus)
+			SELECT id, 'VSP-BESTELLT', false, 'bestellt' FROM buecher_titel WHERE titel = 'Vorschlagsprobe bestellt'`,
+		`INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, ist_ausgesondert, aussonderung_grund)
+			SELECT id, 'VSP-AUSGESONDERT', false, true, 'AUSSORTIERT' FROM buecher_titel WHERE titel = 'Vorschlagsprobe nur Ausgesondertes'`,
+	} {
+		if _, err := tx.Exec(ctx, sql); err != nil {
+			t.Fatalf("Stand anlegen: %v", err)
+		}
+	}
+
+	treffer, err := FindeTitelZumBestellen(ctx, tx, "Vorschlagsprobe")
+	if err != nil {
+		t.Fatalf("FindeTitelZumBestellen: %v", err)
+	}
+	if len(treffer) != len(soll) {
+		t.Fatalf("%d Treffer, erwartet %d: %+v", len(treffer), len(soll), treffer)
+	}
+	for _, tr := range treffer {
+		if tr.NieBestellt != soll[tr.Titel] {
+			t.Errorf("%q: NieBestellt = %v, erwartet %v", tr.Titel, tr.NieBestellt, soll[tr.Titel])
 		}
 	}
 }
