@@ -7,7 +7,7 @@
 2. Trag im Fenster Signatur, Schlagworte und Menge ein und klick auf „In den Warenkorb“.
 3. Wähl rechts in der „Zusammenfassung“ den Lieferanten.
 4. Klick auf „Bestellung auslösen“. Bei mehreren Töpfen heißt der Knopf „… Bestellungen auslösen“.
-5. Prüf im Fenster Lieferant, Mail-Adresse, Exemplare und Summe und klick auf „Bestellung senden“. Die Mail geht sofort an den Händler.
+5. Prüf im Fenster Lieferant, Mail-Adresse, Topf, Exemplare und Summe und klick auf „Bestellung senden“. Die Mail geht sofort an den Händler.
 = Menge: Wie viele Exemplare. Mit Plus und Minus im Warenkorb änderbar.
 = Topf: Woraus bezahlt wird: Lernmittelfreiheit (Land), Schülerbücherei (Schulträger) oder Spende (ohne Topf). Das Programm schlägt ihn nach der Art des Buchs vor. Je Topf geht eine eigene Bestellung hinaus.
 = Ladenpreis: Nur wenn Preise erfasst werden. Der Preis im Laden; den Nachlass des Lieferanten zieht das Programm je Topf ab, der Kopf jedes Topfs nennt den Betrag danach.

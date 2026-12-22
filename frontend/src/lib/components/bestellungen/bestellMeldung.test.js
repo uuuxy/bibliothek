@@ -7,7 +7,7 @@ const LIEFERANT = { name: 'Musterbuch', email: 'bestellung@muster.example' };
 // Die Rückfrage vor dem Senden nennt in Zeilen, was in der Zusammenfassung steht: ohne
 // Preiserfassung die Menge allein, denn eine Summe von 0,00 € sähe wie ein Betrag aus und wäre keiner.
 describe('bestellFrage', () => {
-	it('nennt Adresse und Exemplare, ohne Preiserfassung keine Summe', () => {
+	it('nennt Adresse, Topf und Exemplare, ohne Preiserfassung keine Summe', () => {
 		const frage = bestellFrage({
 			selectedSupplier: LIEFERANT,
 			gruppen: [{ label: 'Lernmittelfreiheit', menge: 1, netto: 0 }],
@@ -19,6 +19,7 @@ describe('bestellFrage', () => {
 			titel: 'Bestellung an Musterbuch senden?',
 			zeilen: [
 				{ name: 'An', wert: 'bestellung@muster.example' },
+				{ name: 'Topf', wert: 'Lernmittelfreiheit' },
 				{ name: 'Umfang', wert: '1 Exemplar' }
 			],
 			aktion: 'Bestellung senden'
@@ -35,6 +36,7 @@ describe('bestellFrage', () => {
 		});
 		expect(frage.zeilen).toEqual([
 			{ name: 'An', wert: 'bestellung@muster.example' },
+			{ name: 'Topf', wert: 'Lernmittelfreiheit' },
 			{ name: 'Umfang', wert: '11 Exemplare' },
 			{ name: 'Summe', wert: formatEuro(122) }
 		]);

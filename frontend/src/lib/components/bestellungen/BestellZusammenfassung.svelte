@@ -24,9 +24,16 @@
 	async function ausloesen() {
 		if (!bestellStore.rueckfrage) return bestellStore.submitOrder();
 		const frage = bestellFrage(bestellStore);
-		const gezeigt = JSON.stringify(frage);
+		// Die Titel nennt das Fenster nicht, hinaus gehen sie doch: Tauscht jemand ein Buch gegen ein
+		// anderes, sähe es ohne Preise aus wie zuvor.
+		const stand = () =>
+			JSON.stringify([
+				bestellFrage(bestellStore),
+				bestellStore.cart.map((p) => [p.id, p.mittel, p.menge])
+			]);
+		const gezeigt = stand();
 		const nochGleich = () => {
-			if (JSON.stringify(bestellFrage(bestellStore)) === gezeigt) return true;
+			if (stand() === gezeigt) return true;
 			snackbars.addToast('Nicht gesendet, der Warenkorb hat sich inzwischen geändert', 'warning');
 			return false;
 		};

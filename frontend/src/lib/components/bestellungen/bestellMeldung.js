@@ -8,10 +8,10 @@ export const ZAHLWORT = { 2: 'zwei', 3: 'drei' };
 
 /**
  * Die Rückfrage vor dem Senden. Die Mail an den Händler lässt sich nicht zurückholen; das Fenster
- * nennt deshalb in Zeilen die Adresse, an die sie geht, die Exemplare und die Summe, bei mehreren
- * Töpfen je Topf eine Zeile, denn je Topf geht eine Mail hinaus (M3 Dialogs: „Basic dialogs can
- * give people the ability to provide confirmation of a choice before committing to it“). Ohne
- * Preiserfassung fehlt die Summe wie in der Zusammenfassung.
+ * nennt deshalb in Zeilen die Adresse, an die sie geht, den Topf, die Exemplare und die Summe, bei
+ * mehreren Töpfen je Topf eine Zeile, denn je Topf geht eine Mail hinaus (M3 Dialogs: „Basic
+ * dialogs can give people the ability to provide confirmation of a choice before committing to
+ * it“). Ohne Preiserfassung fehlt die Summe wie in der Zusammenfassung.
  * @param {{ selectedSupplier: { name: string, email: string } | null, gruppen: { label: string, menge: number, netto: number }[], total: number, totalQty: number, preiseErfassen: boolean }} stand
  * @returns {import('../../stores/bestaetigung.svelte.js').Rueckfrage}
  */
@@ -45,6 +45,7 @@ export function bestellFrage({
 		titel: `Bestellung an ${lieferant?.name} senden?`,
 		zeilen: [
 			an,
+			{ name: 'Topf', wert: gruppen[0]?.label ?? '' },
 			{ name: 'Umfang', wert: anzahlText(totalQty, 'Exemplar', 'Exemplare') },
 			...(preiseErfassen ? [{ name: 'Summe', wert: formatEuro(total) }] : [])
 		],

@@ -142,11 +142,12 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		return screen.findByRole('dialog');
 	}
 
-	it('nennt in Zeilen Adresse, Exemplare und Summe; „Abbrechen“ schickt nichts', async () => {
+	it('nennt in Zeilen Adresse, Topf, Exemplare und Summe; „Abbrechen“ schickt nichts', async () => {
 		const dialog = await oeffne();
 		expect(within(dialog).getByRole('heading').textContent).toBe('Bestellung an Haupt senden?');
 		expect(zeilen(dialog)).toEqual([
 			['An', 'bestellung@haupt.example'],
+			['Topf', 'Lernmittelfreiheit'],
 			['Umfang', '3 Exemplare'],
 			['Summe', formatEuro(65.87)]
 		]);
@@ -183,6 +184,39 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		);
 		expect(gesendet()).toBe(false);
 		toast.mockRestore();
+	});
+
+	// Ohne Preise bleiben dabei Exemplare und Zahl der Mails gleich; den getauschten Titel nennt das
+	// Fenster auch mit Preisen nicht.
+	it.each([
+		['den Topf wechselt', { mittel: 'schultraeger' }],
+		['ein Buch gegen ein anderes tauscht', { id: 't2', titel: 'Momo' }]
+	])('geht nicht hinaus, wenn ein anderer Rechner %s', async (_, aenderung) => {
+		bestellStore.preiseErfassen = false;
+		const toast = vi.spyOn(snackbars, 'addToast');
+		const dialog = await oeffne();
+		flushSync(() => (warenkorb.positionen = [{ ...BUCH, menge: 3, ...aenderung }]));
+
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Bestellung senden' }));
+		await waitFor(() =>
+			expect(toast).toHaveBeenCalledWith(
+				'Nicht gesendet, der Warenkorb hat sich inzwischen geändert',
+				'warning'
+			)
+		);
+		expect(gesendet()).toBe(false);
+		toast.mockRestore();
+	});
+
+	// Ein Signal lädt den Warenkorb neu, auch wenn sich an der Bestellung nichts geändert hat.
+	it('geht hinaus, wenn der Warenkorb nur neu geladen wurde', async () => {
+		const dialog = await oeffne();
+		flushSync(
+			() => (warenkorb.positionen = [{ ...BUCH, menge: 3, preis: 24.95, verlag: 'Neu geladen' }])
+		);
+
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Bestellung senden' }));
+		await waitFor(() => expect(gesendet()).toBe(true));
 	});
 
 	it('sagt es auch, wenn ein anderer Rechner inzwischen alles bestellt hat', async () => {
