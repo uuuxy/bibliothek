@@ -1146,7 +1146,7 @@
 			[2, 2, "s2", "Als PDF", "oben"],
 			[-1, 3, "", "", ""]
 		],
-		"ende": "Das Blatt öffnet sich im Browser."
+		"ende": "Das PDF liegt im Ordner „Downloads“."
 	},
 	"bestellen": {
 		"b": 1116,

@@ -166,13 +166,10 @@
 	</section>
 
 	<!-- Download -->
-	<section class="space-y-3">
+	<section>
 		<Button href={downloadURL} disabled={!canDownload} target="_blank" rel="noopener">
 			<Icon name="download" />
 			Als PDF
 		</Button>
-		<p class="text-xs text-on-surface-variant">
-			Das PDF öffnet sich im Browser, von dort ausdrucken oder als Datei speichern
-		</p>
 	</section>
 </div>
