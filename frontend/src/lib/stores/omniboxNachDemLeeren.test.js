@@ -339,12 +339,12 @@ describe('Das Zusammenführen an der Theke, wenn sie geleert wird', () => {
 describe('Theke leeren: Banner und Fremdrückgabe', () => {
 	it('leert das Banner der nicht gebuchten Scans und die Zeile zur Fremdrückgabe', () => {
 		omniboxStore.rueckmeldung.nenneNichtGebucht(['A-12345']);
-		omniboxStore.letzteFremdrueckgabe = { vorbesitzerName: 'Mia Muster' };
+		omniboxStore.nichtAusgeliehen = { anlass: 'war auf Mia Muster verbucht', danach: '' };
 		expect(omniboxStore.rueckmeldung.fehler).toContain('A-12345');
 
 		thekeLeeren();
 
 		expect(omniboxStore.rueckmeldung.fehler).toBe('');
-		expect(omniboxStore.letzteFremdrueckgabe).toBeNull();
+		expect(omniboxStore.nichtAusgeliehen).toBeNull();
 	});
 });

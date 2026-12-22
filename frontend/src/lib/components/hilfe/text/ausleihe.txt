@@ -8,6 +8,7 @@
 2. Scanne das Buch. Unten steht: „… ausgeliehen an …“.
 3. Der Nächste ist dran: Scanne einfach seinen Ausweis.
 ! Falsches Buch gescannt: Scanne es noch einmal. Dann ist es zurückgegeben.
+! Buch reaktiviert: Das Buch war als verloren oder beschädigt gemeldet. Jetzt ist es wieder im Bestand, ausgeliehen ist es noch nicht. Scanne es noch einmal.
 ! Ausweis … ist nicht registriert: Das Programm kennt die Nummer nicht. Such den Leser mit dem Namen.
 ! Buchexemplar-Barcode … wurde nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Buch zur Seite und frag nach. [bild balken-unbekannt]
 ! Nummer … wurde nicht gefunden: Kein Buch und kein Ausweis hat diese Nummer. Leg das Buch zur Seite und frag nach. War es ein Ausweis, such den Leser mit dem Namen.
@@ -172,7 +173,7 @@
 @ kopf Was sie bedeuten
 - Grün, zwei Töne abwärts: Ausgeliehen. [bild farbe-gruen]
 - Grün, zwei Töne aufwärts: Zurückgegeben oder Ausweis erkannt.
-- Orange, Fehlerton: Das Buch war bei jemand anderem. Dort ist es zurückgegeben, ausgeliehen ist es nicht. [bild farbe-orange]
+- Orange, Fehlerton: Das Buch war bei jemand anderem oder als verloren gemeldet. Zurückgenommen ist es, ausgeliehen noch nicht. [bild farbe-orange]
 - Orange, zwei Töne abwärts: Das Schulbuch ist ausgeliehen, aber lies die orange Zeile.
 - Orange, zwei Töne aufwärts: Ohne Netz gemerkt. Gebucht wird, wenn die Verbindung zurück ist.
 - Rot, Fehlerton: Nichts ist gebucht. Lies den roten Balken unter dem Scanfeld oder das Fenster. [bild farbe-rot]

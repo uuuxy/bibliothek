@@ -20,12 +20,12 @@
 	function abwaehlen() {
 		omniboxStore.rueckmeldung.vergissNichtGebucht();
 		omniboxStore.aktiverLeser = null;
-		omniboxStore.letzteFremdrueckgabe = null;
+		omniboxStore.nichtAusgeliehen = null;
 	}
 </script>
 
 {#if leser}
-	<!-- Hinweise zu Fremdrückgabe, Abholfach und Schulbuch (200-Zeilen-Regel: eigene Datei). -->
+	<!-- Hinweise zu nicht ausgeliehenem Buch, Abholfach und Schulbuch (200-Zeilen-Regel: eigene Datei). -->
 	<OmniboxThekeHinweise />
 	{#if darfAkte}
 		<Leserakte

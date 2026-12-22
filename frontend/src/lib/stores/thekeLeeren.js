@@ -68,7 +68,7 @@ export function thekeLeeren() {
 	// Das rote Banner steht außerhalb der Akte und trägt die Nummern nicht gebuchter Scans; die
 	// Zeile zur Fremdrückgabe nennt, bei wem das Buch war. Beide stünden sonst beim Nächsten da.
 	omniboxStore.rueckmeldung.clearFehlerBanner();
-	omniboxStore.letzteFremdrueckgabe = null;
+	omniboxStore.nichtAusgeliehen = null;
 	omniboxStore.vormerkungHinweis = null;
 	omniboxStore.sperrHinweis = null;
 	omniboxStore.prueflisteAnfrage = null;

@@ -4,7 +4,8 @@
 	 * Die Hinweis-Banner über dem aktiven Schülerkonto an der Theke, gerendert nur mit
 	 * aktivem Schüler.
 	 *
-	 * 1. Fremdrückgabe: Das gescannte Buch war auf jemand anderen verbucht.
+	 * 1. Nicht ausgeliehen (utils/nichtAusgeliehen.js): Das gescannte Buch war auf jemand anderen
+	 *    verbucht oder abgeschrieben. Ausgeliehen wird erst mit dem nächsten Scan.
 	 * 2. Abholfach: Schüler scannen nicht selbst, der Hinweis sagt der Mitarbeiterin, dass
 	 *    für den gerade gescannten Schüler ein vorgemerktes Buch im Abholfach liegt. Ohne
 	 *    ihn stünde der Schüler an der Theke, während sein Buch im Fach auf den Ablauf der
@@ -55,7 +56,7 @@
 	}
 </script>
 
-{#if omniboxStore.letzteFremdrueckgabe}
+{#if omniboxStore.nichtAusgeliehen}
 	<!-- Eine Betonung, nicht vier: Der entscheidende Teil ist, auf wen NICHT
 	     gebucht wurde. Wenn jedes zweite Wort fett ist, betont keines mehr. -->
 	<div
@@ -63,10 +64,9 @@
 	>
 		<Icon name="warning" />
 		<span>
-			Fremdrückgabe: Buch war auf {omniboxStore.letzteFremdrueckgabe.vorbesitzerName} verbucht und wurde
-			dort zurückgegeben und
+			{omniboxStore.nichtAusgeliehen.anlass} und
 			<strong class="font-medium">nicht auf {omniboxStore.aktiverLeser.vorname} gebucht</strong>.
-			Erneut scannen, um es auszuleihen.
+			{omniboxStore.nichtAusgeliehen.danach}.
 		</span>
 	</div>
 {/if}

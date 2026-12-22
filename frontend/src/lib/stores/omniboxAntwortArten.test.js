@@ -219,11 +219,13 @@ describe('Theke: Ausleihe', () => {
 });
 
 describe('Theke: Hinweis des Servers', () => {
-	it('blitzt grün, gibt den Ton und lädt die Akte neu', async () => {
-		const store = neuerStore(IDA);
+	// Bei offener Akte: omniboxNichtAusgeliehen.test.js.
+	it('blitzt ohne Akte grün, gibt den Ton und lädt neu', async () => {
+		const store = neuerStore();
 
 		const neuLaden = await scanne(store, { type: 'info', message: 'Buch reaktiviert' });
 
+		expect(store.nichtAusgeliehen).toBeNull();
 		expect(neuLaden).toHaveBeenCalledTimes(1);
 		expect(store.rueckmeldung.bildschirmLeuchten).toBe('success');
 		expect(store.rueckmeldung.randLeuchten).toBe('green');

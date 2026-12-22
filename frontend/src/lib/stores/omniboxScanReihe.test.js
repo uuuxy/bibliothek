@@ -310,21 +310,20 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		expect(theke.rueckmeldung.fehler).toBe(genannt(['B-2']));
 	});
 
-	it('nach einer Fremdrückgabe: Ihre Hinweiszeile bleibt stehen', async () => {
+	it.each([
+		['einer Fremdrückgabe', { type: 'rueckgabe', fremdrueckgabe: true, vorbesitzer: TOM }],
+		['der Rückkehr eines abgeschriebenen Buchs', { type: 'info', message: 'Buch reaktiviert' }]
+	])('nach %s: Ihre Hinweiszeile bleibt stehen', async (_, daten) => {
 		const theke = neueTheke();
 		theke.aktiverLeser = MIA;
 		const buch = haltendeBuchung();
 
 		const laeuft = scanne(theke, 'B-1');
 		scanne(theke, 'B-2');
-		buch.beantworte(
-			antwort({ type: 'rueckgabe', book: BUCH, fremdrueckgabe: true, vorbesitzer: TOM })
-		);
+		buch.beantworte(antwort({ book: BUCH, ...daten }));
 		await laeuft;
 
-		expect(theke.letzteFremdrueckgabe, 'der wartende Scan nähme die Zeile weg').toEqual({
-			vorbesitzerName: 'Tom Test'
-		});
+		expect(theke.nichtAusgeliehen, 'der wartende Scan nähme die Zeile weg').not.toBeNull();
 		expect(gebuchteNummern()).toEqual(['B-1']);
 		expect(theke.rueckmeldung.fehler).toBe(genannt(['B-2']));
 	});

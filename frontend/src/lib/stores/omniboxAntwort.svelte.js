@@ -7,15 +7,12 @@ import { spieleErfolgston, spieleFehlerton } from '../utils/audio.js';
 import { verbindeSaetze, meldungAusTeilen } from '../utils/format.js';
 import { ausgabeHinweiseAus, ohneExemplar } from '../utils/ausgabeHinweise.js';
 import { regalfreigabeSatz } from '../utils/abholfach.js';
+import {
+	nichtAusgeliehenZeile,
+	vorbesitzerName,
+	wartetJemandAnderes
+} from '../utils/nichtAusgeliehen.js';
 import { istKollegium } from '../components/leser/leserArt.js';
-
-// Name des Vorbesitzers bei einer Fremdrückgabe, ob Schüler oder Kollege.
-function formatVorbesitzerName(daten) {
-	if (daten.vorbesitzer) {
-		return `${daten.vorbesitzer.vorname} ${daten.vorbesitzer.nachname}`;
-	}
-	return 'unbekannt';
-}
 
 // Name und Klasse eines Lesers; das Kollegium hat keine Klasse.
 /** @param {{vorname: string, nachname: string, klasse?: string}} leser */
@@ -30,7 +27,7 @@ function leserMitKlasse(leser) {
  *   ladeLeser: (leser: any, abholbereit?: {titel: string, bereitgestellt_bis?: string}[]) => void,
  *   nimmAusDemAbholfach: (titel: string) => void,
  *   leseSchnellrueckgabe: () => boolean,
- *   setzeFremdrueckgabe: (hinweis: {vorbesitzerName: string}) => void,
+ *   setzeNichtAusgeliehen: (zeile: import('../utils/nichtAusgeliehen.js').NichtAusgeliehen) => void,
  *   leseAusgabeHinweise: () => import('../utils/ausgabeHinweise.js').AusgabeHinweis[],
  *   setzeAusgabeHinweise: (liste: import('../utils/ausgabeHinweise.js').AusgabeHinweis[]) => void,
  *   setzeVormerkungHinweis: (hinweis: {titel?: string, user?: string}) => void,
@@ -45,7 +42,7 @@ export function erzeugeOmniboxAntwort({
 	ladeLeser,
 	nimmAusDemAbholfach,
 	leseSchnellrueckgabe,
-	setzeFremdrueckgabe,
+	setzeNichtAusgeliehen,
 	leseAusgabeHinweise,
 	setzeAusgabeHinweise,
 	setzeVormerkungHinweis,
@@ -54,23 +51,18 @@ export function erzeugeOmniboxAntwort({
 	leuchteRand,
 	melde
 }) {
-	// Ein fremdes Buch bei geladenem Leser wird nur beim Vorbesitzer ausgebucht, bewusst ohne
-	// Umbuchen. Ein erneuter Scan leiht es dem geladenen Leser aus.
-	function verarbeiteFremdrueckgabe(daten) {
+	// Das Buch ist zurück, aber nicht beim geladenen Leser, bewusst ohne Umbuchen: Es war auf
+	// jemand anderen verbucht oder abgeschrieben. Erst ein erneuter Scan leiht es aus.
+	/** @param {any} daten @param {...string} saetze */
+	function meldeNichtAusgeliehen(daten, ...saetze) {
 		leuchteBildschirm('warning');
 		spieleFehlerton();
 		leuchteRand('orange');
-		const prevName = formatVorbesitzerName(daten);
-		setzeFremdrueckgabe({ vorbesitzerName: prevName });
-		const aktiv = leseLeser()?.vorname;
-		const nachsatz = aktiv ? `Erneut scannen, um es an ${aktiv} auszuleihen` : '';
-		melde(
-			verbindeSaetze(
-				`„${daten.book?.titel ?? daten.geraet?.modellname}“ war auf ${prevName} verbucht und wurde dort zurückgegeben`,
-				nachsatz
-			),
-			'warning'
-		);
+		const leser = leseLeser();
+		setzeNichtAusgeliehen(nichtAusgeliehenZeile(daten, leser));
+		if (leser && !wartetJemandAnderes(daten, leser))
+			saetze.push(`Erneut scannen, um es an ${leser.vorname} auszuleihen`);
+		melde(verbindeSaetze(...saetze), 'warning');
 	}
 
 	// Verarbeitet eine Rückgabe-Antwort (fremd/normal, Vormerkung, Session-Fortführung). Kommt ein
@@ -78,13 +70,14 @@ export function erzeugeOmniboxAntwort({
 	// Hinweis weg.
 	function verarbeiteRueckgabe(daten, reloadProfileCb) {
 		setzeAusgabeHinweise(ohneExemplar(leseAusgabeHinweise(), daten.book?.id));
+		const titel = daten.book?.titel ?? daten.geraet?.modellname;
 		if (daten.fremdrueckgabe) {
-			verarbeiteFremdrueckgabe(daten);
+			const war = `„${titel}“ war auf ${vorbesitzerName(daten)} verbucht`;
+			meldeNichtAusgeliehen(daten, `${war} und wurde dort zurückgegeben`);
 		} else {
 			leuchteBildschirm('success');
 			spieleErfolgston();
 			leuchteRand('green');
-			const titel = daten.book?.titel ?? daten.geraet?.modellname;
 			// In der Schnellrückgabe erscheint kein Konto: Die Meldung nennt, bei wem das Buch war.
 			melde(
 				leseSchnellrueckgabe() && daten.student
@@ -111,6 +104,17 @@ export function erzeugeOmniboxAntwort({
 		{ text: daten.message, typ: /** @type {const} */ ('success') },
 		{ text: daten.aufsicht_informieren, typ: /** @type {const} */ ('warning') }
 	];
+
+	// Bei offener Akte wollte die Theke das Buch ausleihen, sonst räumt sie es nur zurück.
+	function verarbeiteRueckkehr(daten, akteOffen) {
+		const teile = rueckkehrTeile(daten);
+		if (akteOffen) return meldeNichtAusgeliehen(daten, ...teile.map((t) => t.text));
+		leuchteBildschirm('success');
+		spieleErfolgston();
+		leuchteRand('green');
+		const [text, typ] = meldungAusTeilen(teile);
+		if (text) melde(text, typ);
+	}
 
 	// Ein Leser ist geladen: Er steht jetzt an der Theke, sein Abholfach kommt mit.
 	function verarbeiteLeser(daten) {
@@ -160,9 +164,9 @@ export function erzeugeOmniboxAntwort({
 	// Übergehen, mit dem der Scan geschickt wurde — die Zubehör-Liste reicht es weiter.
 	//
 	// Das Ergebnis sagt, ob danach ein wartender Scan gebucht werden darf: nur nach einer
-	// glatten Buchung. Eine neue Hinweiszeile über dem Konto (Fremdrückgabe, Hinweis zum
-	// Schulbuch) verlangt einen Blick, bevor weiter gebucht wird; die Fremdrückgabe nähme der
-	// wartende Scan sogar gleich weg.
+	// glatten Buchung. Eine neue Hinweiszeile über dem Konto (nicht ausgeliehen, Hinweis zum
+	// Schulbuch) verlangt einen Blick, bevor weiter gebucht wird; die erste nähme der wartende
+	// Scan sogar gleich weg.
 	/** @returns {boolean} */
 	function verarbeiteAktionsErgebnis(daten, reloadProfileCb, q = '', overrideBlock = false) {
 		if (daten.type === 'student') {
@@ -178,14 +182,11 @@ export function erzeugeOmniboxAntwort({
 			return !daten.fremdrueckgabe;
 		}
 		if (daten.type === 'info') {
-			leuchteBildschirm('success');
-			spieleErfolgston();
-			leuchteRand('green');
-			const [text, typ] = meldungAusTeilen(rueckkehrTeile(daten));
-			if (text) melde(text, typ);
+			const akteOffen = Boolean(leseLeser());
+			verarbeiteRueckkehr(daten, akteOffen);
 			zeigeVormerkung(daten);
 			if (reloadProfileCb) reloadProfileCb();
-			return true;
+			return !akteOffen;
 		}
 		if (daten.type === 'geraet_check') {
 			// Kein Fehler, kein Erfolg: Der Scan wartet auf die Zubehör-Bestätigung.

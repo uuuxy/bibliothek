@@ -53,6 +53,7 @@ Stand vom Öffnen, `mitVereinheitlichterNummer`). In einer Nummer steht nie ein 
 
 1. Wird ein Buch gescannt, _ohne_ dass ein Schüler/Lehrer aufgerufen ist, wird das Buch **zurückgegeben**.
 2. Wird ein Schüler/Lehrer gescannt und danach Bücher gescannt, werden diese an die Person **ausgeliehen**.
+3. War das Buch auf jemand anderen verbucht (Fremdrückgabe) oder abgeschrieben, gesperrt oder erst bestellt, nimmt der Scan es bei offenem Konto **nur zurück**; ausgeliehen wird es mit dem nächsten. Das sagen Blitz, Ton, Meldung und eine Zeile über dem Konto (`utils/nichtAusgeliehen.js`), und wartende Scans halten an. Liegt das Buch jetzt für jemand anderen bereit, nennt die Zeile das Abholfach statt des nächsten Scans, denn den lehnt der Server ab.
 
 **Trägt niemand die Nummer,** antwortet der Server mit der Suche. Was das heißt, hängt daran, wer Enter
 geschickt hat; die Theke erkennt den Scanner am Abstand der Tasten (`omniboxEingabe.svelte.js`):

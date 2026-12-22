@@ -12,7 +12,7 @@
 ! Gerät ist aktuell gesperrt: Es ist defekt gemeldet. Freigeben unter Medienkatalog › Geräte.
 ! Gerät mit Barcode … nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Gerät zur Seite und frag nach.
 ! Bitte scannen Sie zuerst einen Ausweis: Niemand hat das Gerät, und es ist keine Akte offen. Scanne erst den Ausweis.
-! Buch reaktiviert, die Forderung ist storniert: Ein verlorenes Buch ist wieder da. Du musst nichts tun.
+! Buch reaktiviert, die Forderung ist storniert: Ein verlorenes Buch ist wieder da. Ist eine Akte offen, scanne es zum Ausleihen noch einmal. Sonst musst du nichts tun.
 ! Dieser Scan wird gerade gebucht: Wart einen Moment und scanne noch einmal.
 ! Gescannt und NICHT gebucht: Die Nummern stehen rot unter dem Scanfeld, davor der Grund. Scanne jede noch einmal, bevor der nächste Ausweis kommt. Mit ihm gehen sie weg.
 ! Nicht gebucht, erst die Eingaben in der Maske speichern oder verwerfen: In „Stammdaten bearbeiten“ ist etwas offen.

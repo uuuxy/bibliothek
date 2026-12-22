@@ -39,7 +39,7 @@ export function erzeugeOmniboxStore() {
 	const rueckmeldung = erzeugeOmniboxRueckmeldung();
 	const { leuchteBildschirm, wackle, leuchteRand, zeigeFehlerBanner } = rueckmeldung;
 
-	let letzteFremdrueckgabe = $state(/** @type {any} */ (null));
+	let nichtAusgeliehen = $state(/** @type {any} */ (null)); // utils/nichtAusgeliehen.js
 	// Die Hinweise zu ausgegebenen Schulbüchern (utils/ausgabeHinweise.js) stehen über dem Konto, bis
 	// ein anderer Leser kommt: Beim Bücherstapel nähme sonst der nächste Scan sie nach einer Sekunde.
 	let ausgabeHinweise = $state(/** @type {any[]} */ ([]));
@@ -97,7 +97,7 @@ export function erzeugeOmniboxStore() {
 		},
 		nimmAusDemAbholfach,
 		leseSchnellrueckgabe: () => schnellrueckgabe,
-		setzeFremdrueckgabe: (hinweis) => (letzteFremdrueckgabe = hinweis),
+		setzeNichtAusgeliehen: (hinweis) => (nichtAusgeliehen = hinweis),
 		leseAusgabeHinweise: () => ausgabeHinweise,
 		setzeAusgabeHinweise: (liste) => (ausgabeHinweise = liste),
 		setzeVormerkungHinweis: (hinweis) => (vormerkungHinweis = hinweis),
@@ -122,8 +122,8 @@ export function erzeugeOmniboxStore() {
 		leseLeser: () => aktiverLeser,
 		leseMerker: () => ohneNetz.offlineAusweis,
 		vergissMerker,
-		// Die Zeile zur Fremdrückgabe steht bis zum nächsten Scan.
-		leereHinweiszeilen: () => (letzteFremdrueckgabe = null),
+		// Die Zeile „nicht auf … gebucht“ steht bis zum nächsten Scan.
+		leereHinweiszeilen: () => (nichtAusgeliehen = null),
 		schnappschuss,
 		verarbeiteVersandfehler,
 		verarbeiteAktionsFehler,
@@ -200,7 +200,7 @@ export function erzeugeOmniboxStore() {
 		aktiverLeser = null;
 		abholbereit = [];
 		ohneNetz.offlineAusweis = '';
-		letzteFremdrueckgabe = null;
+		nichtAusgeliehen = null;
 		ausgabeHinweise = [];
 	}
 
@@ -301,11 +301,11 @@ export function erzeugeOmniboxStore() {
 		set vomScanner(/** @type {boolean} */ v) {
 			enter.vomScanner = v;
 		},
-		get letzteFremdrueckgabe() {
-			return letzteFremdrueckgabe;
+		get nichtAusgeliehen() {
+			return nichtAusgeliehen;
 		},
-		set letzteFremdrueckgabe(v) {
-			letzteFremdrueckgabe = v;
+		set nichtAusgeliehen(v) {
+			nichtAusgeliehen = v;
 		},
 		get ausgabeHinweise() {
 			return ausgabeHinweise;
