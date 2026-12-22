@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bestellFrage } from './bestellMeldung.js';
+import { bestellFrage, ohnePreisSatz } from './bestellMeldung.js';
 import { formatEuro } from '../../utils/format.js';
 
 const LIEFERANT = { name: 'Musterbuch', email: 'bestellung@muster.example' };
@@ -74,6 +74,12 @@ describe('bestellFrage', () => {
 			wert: `${formatEuro(12)} · 2 Titel ohne Preis`
 		});
 		expect(summe([0], 0)).toEqual({ name: 'Summe', wert: `${formatEuro(0)} · 1 Titel ohne Preis` });
+	});
+
+	// Number(undefined) ist NaN, und NaN <= 0 ist falsch: Ein so gefragter Preis fiele aus der Zahl.
+	it('zählt auch einen Titel, dessen Preis gar nicht da ist', () => {
+		const positionen = /** @type {any[]} */ ([{ preis: 12 }, {}, { preis: null }]);
+		expect(ohnePreisSatz(positionen)).toBe('2 Titel ohne Preis');
 	});
 
 	it('nennt bei drei Töpfen die drei Mails und je Topf Exemplare und Summe', () => {

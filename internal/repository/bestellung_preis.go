@@ -84,7 +84,12 @@ func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, posi
 	// Null Exemplare ist kein Fehler: Eine Bestellung ohne Barcodes oder eine alte Bestellung
 	// hat keine.
 	if titelID != nil {
-		if err := zieheTitelMit(ctx, tx, bestellungID, *titelID, preis, satz, !wieBezahlt, &a); err != nil {
+		if a.Exemplare, err = setzeEinkaufspreis(ctx, tx, bestellungID, *titelID, preis.NachNachlass(satz)); err != nil {
+			return PreisAenderung{}, err
+		}
+	}
+	if titelID != nil && !wieBezahlt && preis != 0 {
+		if err := setzeListenpreis(ctx, tx, *titelID, preis, &a); err != nil {
 			return PreisAenderung{}, err
 		}
 	}
@@ -100,16 +105,9 @@ func AenderePositionspreis(ctx context.Context, pool db.Pool, bestellungID, posi
 	return a, tx.Commit(ctx)
 }
 
-// zieheTitelMit schreibt den Einkaufspreis der Exemplare des Titels aus der Bestellung in a und,
-// wenn preis ein Ladenpreis über null ist, den Listenpreis des Titels.
-func zieheTitelMit(ctx context.Context, tx pgx.Tx, bestellungID, titelID string, preis betrag.Cent, satz int, ladenpreis bool, a *PreisAenderung) error {
-	var err error
-	if a.Exemplare, err = setzeEinkaufspreis(ctx, tx, bestellungID, titelID, preis.NachNachlass(satz)); err != nil {
-		return err
-	}
-	if preis == 0 || !ladenpreis {
-		return nil
-	}
+// setzeListenpreis macht den Ladenpreis preis zum Listenpreis des Titels und hält in a fest, welcher
+// davor galt.
+func setzeListenpreis(ctx context.Context, tx pgx.Tx, titelID string, preis betrag.Cent, a *PreisAenderung) error {
 	if err := tx.QueryRow(ctx, `
 		UPDATE buecher_titel t SET listenpreis = $2
 		  FROM (SELECT id, listenpreis FROM buecher_titel WHERE id = $1 FOR UPDATE) alt

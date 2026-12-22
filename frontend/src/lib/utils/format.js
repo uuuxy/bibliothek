@@ -137,11 +137,10 @@ export function verbindeSaetze(...saetze) {
  */
 export function meldungAusTeilen(teile) {
 	const da = teile.filter((t) => t.text);
-	const hat = (/** @type {string} */ typ) => da.some((t) => t.typ === typ);
-	return [
-		verbindeSaetze(...da.map((t) => t.text)),
-		hat('warning') ? 'warning' : hat('success') ? 'success' : undefined
-	];
+	// Der erste Treffer gilt: Eine Warnung geht vor.
+	const rang = /** @type {const} */ (['warning', 'success']);
+	const typ = rang.find((r) => da.some((t) => t.typ === r));
+	return [verbindeSaetze(...da.map((t) => t.text)), typ];
 }
 
 /**

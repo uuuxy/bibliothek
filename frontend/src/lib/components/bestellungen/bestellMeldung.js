@@ -6,13 +6,16 @@ import { anzahlText, formatEuro, verbindeSaetze } from '../../utils/format.js';
 /** Höchstens drei Töpfe, also höchstens drei Mails. @type {Record<number, string>} */
 export const ZAHLWORT = { 2: 'zwei', 3: 'drei' };
 
+/** Ein Preis, der fehlt oder keine Zahl ist, ist keiner. @param {{ preis: number }} position */
+const hatPreis = (position) => Number(position.preis) > 0;
+
 /**
  * Der Zusatz zu einer Summe, in der Preise fehlen, sonst leer: Ohne ihn liest sich eine zu kleine
  * Summe wie der ganze Betrag.
  * @param {{ preis: number }[]} positionen
  */
 export function ohnePreisSatz(positionen) {
-	const zahl = positionen.filter((p) => !(Number(p.preis) > 0)).length;
+	const zahl = positionen.filter((p) => !hatPreis(p)).length;
 	return zahl ? `${zahl} Titel ohne Preis` : '';
 }
 
