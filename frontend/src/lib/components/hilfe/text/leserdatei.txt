@@ -6,9 +6,9 @@
 - Leser suchen: Name, Klasse oder Ausweisnummer.
 - Nach Jahrgang filtern: Zeigt nur einen Jahrgang.
 - Nach Name sortieren, Nach Klasse sortieren, Nach Geliehene Bücher sortieren: Ein Klick auf den Kopf der Spalte.
-- Nach Status sortieren: Zuerst Überfällige, dann Gesperrte. Ein zweiter Klick dreht die Liste um.
+- Nach Status sortieren: Zuerst Überfällige, dann Gesperrte, dann offene Forderungen. Ein zweiter Klick dreht die Liste um.
 - Name: Ein Klick öffnet die Akte.
-* Am Stand siehst du: „Alles ok“, „Überfällig“ oder „Gesperrt“. „ohne Ausweis“ heißt, die Nummer fehlt.
+* Am Stand siehst du: „Alles ok“, „Überfällig“, „Gesperrt“ oder „Forderung offen“. „Forderung offen“ heißt, ein Schadensersatz ist nicht bezahlt: Bei einem Bibliotheksbuch meldet die Theke dann „Ausleihe blockiert“. „ohne Ausweis“ heißt, die Nummer fehlt.
 ## Leser anlegen: Schüler | Leserdatei › Leser anlegen | view_students+create_students
 ~ neuer Schüler, aufnehmen
 @ karte leseranlegen

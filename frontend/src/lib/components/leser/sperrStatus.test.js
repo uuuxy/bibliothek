@@ -29,7 +29,7 @@ const FAELLE = 'internal/repository/testdata/leser_status.json';
 
 // Dieselben Fälle wie TestLeserSortierung_NachStatus in Go: Die Anzeige zeigt Status und Sperre,
 // nach denen der Server sortiert. Aufwärts gesucht wie in nachlass.test.js.
-/** @returns {{ fall: string, art: string, ist_gesperrt: boolean, is_manually_blocked: boolean, ueberfaellig: boolean, status: string, sperre: boolean }[]} */
+/** @returns {{ fall: string, art: string, ist_gesperrt: boolean, is_manually_blocked: boolean, ueberfaellig: boolean, forderung: boolean, status: string, sperre: boolean }[]} */
 function faelle() {
 	let verzeichnis = process.cwd();
 	while (!existsSync(resolve(verzeichnis, FAELLE))) {
@@ -45,7 +45,11 @@ describe('leserStatus und Sperre wie im Server', () => {
 		const alle = faelle();
 		expect(alle.length).toBeGreaterThan(0);
 		for (const f of alle) {
-			const leser = { ...f, ueberfaellig_count: f.ueberfaellig ? 1 : 0 };
+			const leser = {
+				...f,
+				ueberfaellig_count: f.ueberfaellig ? 1 : 0,
+				forderung_offen: f.forderung
+			};
 			expect(leserStatus(leser), f.fall).toBe(f.status);
 			expect(ausleiheGesperrt(leser), f.fall).toBe(f.sperre);
 		}

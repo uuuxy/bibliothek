@@ -24,6 +24,9 @@ type LeserListenZeile struct {
 	FotoURL            string `json:"foto_url"`
 	AnzahlAusgeliehen  int    `json:"ausgeliehen_count"`
 	AnzahlUeberfaellig int    `json:"ueberfaellig_count"`
+	// ForderungOffen heißt: Es gibt eine unbezahlte Forderung. Sie hält einen Schüler an der Theke
+	// an; ohne sie stünde er in der Leserdatei als „Alles ok“.
+	ForderungOffen bool `json:"forderung_offen"`
 	// AnzahlGeraete zählt die Geräte unter den Ausleihen: Ein Gerät ist kein Buch, und die
 	// Rückfrage beim Löschen eines Ehemaligen nennt beide getrennt.
 	AnzahlGeraete int `json:"geraete_count"`
@@ -186,6 +189,7 @@ func (a *LeserAbfragen) ladeListe(ctx context.Context, klassen []string, suche s
 			COALESCE(l.ausgeliehen_anzahl, 0) as ausgeliehen_anzahl,
 			COALESCE(l.geraete_anzahl, 0) as geraete_anzahl,
 			COALESCE(l.ueberfaellig_anzahl, 0) as ueberfaellig_anzahl,
+			`+sqlForderungOffen+` as forderung_offen,
 			EXISTS(SELECT 1 FROM schueler_fotos sf WHERE sf.schueler_id = s.id) as has_foto
 		FROM `+quelle+` s
 		LEFT JOIN LATERAL (
@@ -215,7 +219,7 @@ func (a *LeserAbfragen) ladeListe(ctx context.Context, klassen []string, suche s
 	var stats []LeserListenZeile
 	for rows.Next() {
 		var s LeserListenZeile
-		if err := rows.Scan(&s.ID, &s.BarcodeID, &s.Vorname, &s.Nachname, &s.Klasse, &s.AbgaengerJahr, &s.IstGesperrt, &s.Art, &s.IstVonHandGesperrt, &s.AnzahlAusgeliehen, &s.AnzahlGeraete, &s.AnzahlUeberfaellig, &s.HatFoto); err != nil {
+		if err := rows.Scan(&s.ID, &s.BarcodeID, &s.Vorname, &s.Nachname, &s.Klasse, &s.AbgaengerJahr, &s.IstGesperrt, &s.Art, &s.IstVonHandGesperrt, &s.AnzahlAusgeliehen, &s.AnzahlGeraete, &s.AnzahlUeberfaellig, &s.ForderungOffen, &s.HatFoto); err != nil {
 			return nil, err
 		}
 		if s.BarcodeID != "" && s.HatFoto {

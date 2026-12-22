@@ -57,20 +57,20 @@
 	const markiert = $derived(leserListe.filter((/** @type {any} */ s) => auswahl.has(s.id)).length);
 	const alleGewaehlt = $derived(leserListe.length > 0 && markiert === leserListe.length);
 	const teilweise = $derived(markiert > 0 && !alleGewaehlt);
+
+	const STATUS = {
+		ueberfaellig: { text: 'Überfällig', farbe: 'text-error', punkt: 'bg-error animate-pulse' },
+		gesperrt: { text: 'Gesperrt', farbe: 'text-warning', punkt: 'bg-warning' },
+		forderung: { text: 'Forderung offen', farbe: 'text-warning', punkt: 'bg-warning' },
+		ok: { text: 'Alles ok', farbe: 'text-success', punkt: 'bg-success' }
+	};
 </script>
 
 {#snippet statusBadge(s)}
-	<div class="inline-flex items-center justify-end gap-1.5 py-1">
-		{#if leserStatus(s) === 'ueberfaellig'}
-			<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse" aria-hidden="true"></span>
-			<span class="text-body-medium-emphasized text-error">Überfällig</span>
-		{:else if leserStatus(s) === 'gesperrt'}
-			<span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
-			<span class="text-body-medium-emphasized text-warning">Gesperrt</span>
-		{:else}
-			<span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
-			<span class="text-body-medium-emphasized text-success">Alles ok</span>
-		{/if}
+	{@const status = STATUS[leserStatus(s)]}
+	<div class="inline-flex items-center justify-end gap-1.5 py-1 whitespace-nowrap">
+		<span class="w-1.5 h-1.5 rounded-full {status.punkt}" aria-hidden="true"></span>
+		<span class="text-body-medium-emphasized {status.farbe}">{status.text}</span>
 	</div>
 {/snippet}
 

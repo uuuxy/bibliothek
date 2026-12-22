@@ -65,6 +65,25 @@ describe('Zeile der Leserdatei', () => {
 	});
 });
 
+// Die Theke hält ein Kind mit offener Forderung an; „Alles ok“ in der Leserdatei widerspräche ihr.
+// Einen Kollegen hält sie nicht an.
+describe('Status mit offener Forderung', () => {
+	it.each([
+		['schueler', 'Forderung offen'],
+		['lehrkraft', 'Alles ok']
+	])('%s: %s', (art, status) => {
+		const screen = render(AktiveLeserListe, {
+			leserListe: [{ ...MIA, art, forderung_offen: true }],
+			laedt: false,
+			onSelectStudent: vi.fn(),
+			auswahl: new Set(),
+			onToggle: vi.fn(),
+			onToggleAlle: vi.fn()
+		});
+		expect(screen.getByText(status)).toBeTruthy();
+	});
+});
+
 // M3, Desktop: „Select a range: Shift + click“. Der Anfang des Bereichs ist der zuletzt
 // angeklickte Leser, auch nachdem die Liste umsortiert wurde, nicht sein alter Platz.
 describe('Umschalt-Klick nach dem Umsortieren', () => {

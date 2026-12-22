@@ -20,7 +20,8 @@ const (
 	// SortiereAusgeliehen sortiert nach der Zahl der geliehenen Bücher — die Spalte,
 	// nach der jemand sucht, der wissen will, wer viel draußen hat.
 	SortiereAusgeliehen LeserSortierspalte = "ausgeliehen"
-	// SortiereStatus sortiert nach dem Status der Leserdatei: überfällig, gesperrt, alles ok.
+	// SortiereStatus sortiert nach dem Status der Leserdatei: überfällig, gesperrt, Forderung offen,
+	// alles ok.
 	SortiereStatus LeserSortierspalte = "status"
 	// SortiereAbgang sortiert die Ehemaligen nach dem Jahr ihres Abgangs.
 	SortiereAbgang LeserSortierspalte = "abgang"
@@ -101,11 +102,17 @@ const sqlNamenfolge = "s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.
 // frontend/src/lib/components/leser/sperrStatus.js): Ein Kollege gilt nie als gesperrt.
 const sqlLeserGesperrt = `s.art = 'schueler' AND (s.ist_gesperrt OR COALESCE(s.is_manually_blocked, false))`
 
+// sqlForderungOffen sagt, ob der Leser eine unbezahlte Forderung hat: dieselbe Bedingung, mit der
+// die Theke die Ausleihe anhält (ZaehleOffeneSchaeden).
+const sqlForderungOffen = `EXISTS (SELECT 1 FROM schadensfaelle f WHERE f.schueler_id = s.id AND f.ist_bezahlt = false)`
+
 // sqlStatusRang ordnet nach dem Status, den die Leserdatei zeigt (leserStatus in
-// frontend/src/lib/components/leser/sperrStatus.js): überfällig vor gesperrt vor alles ok.
-// testdata/leser_status.json hält beide Seiten gleich, wie für sqlSperrRang.
+// frontend/src/lib/components/leser/sperrStatus.js): überfällig vor gesperrt vor offener Forderung
+// vor alles ok. Einen Kollegen hält auch eine Forderung nicht an. testdata/leser_status.json hält
+// beide Seiten gleich, wie für sqlSperrRang.
 const sqlStatusRang = `CASE WHEN COALESCE(l.ueberfaellig_anzahl, 0) > 0 THEN 0
-	WHEN ` + sqlLeserGesperrt + ` THEN 1 ELSE 2 END`
+	WHEN ` + sqlLeserGesperrt + ` THEN 1
+	WHEN s.art = 'schueler' AND ` + sqlForderungOffen + ` THEN 2 ELSE 3 END`
 
 // sqlSperrRang ordnet nach der Spalte „Sperr-Status“ der Ehemaligen: gesperrt vor frei.
 const sqlSperrRang = `CASE WHEN ` + sqlLeserGesperrt + ` THEN 0 ELSE 1 END`

@@ -1,10 +1,14 @@
 [
-	{ "fall": "Schüler ohne Sperre", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": false, "status": "ok", "sperre": false },
-	{ "fall": "Schüler, vom Programm gesperrt", "art": "schueler", "ist_gesperrt": true, "is_manually_blocked": false, "ueberfaellig": false, "status": "gesperrt", "sperre": true },
-	{ "fall": "Schüler, von Hand gesperrt", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": true, "ueberfaellig": false, "status": "gesperrt", "sperre": true },
-	{ "fall": "Schüler, gesperrt und überfällig", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": true, "ueberfaellig": true, "status": "ueberfaellig", "sperre": true },
-	{ "fall": "Schüler, überfällig", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": true, "status": "ueberfaellig", "sperre": false },
-	{ "fall": "Lehrkraft, von Hand gesperrt", "art": "lehrkraft", "ist_gesperrt": false, "is_manually_blocked": true, "ueberfaellig": false, "status": "ok", "sperre": false },
-	{ "fall": "Lehrkraft ohne Sperre", "art": "lehrkraft", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": false, "status": "ok", "sperre": false },
-	{ "fall": "Lehrkraft, überfällig", "art": "lehrkraft", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": true, "status": "ueberfaellig", "sperre": false }
+	{ "fall": "Schüler ohne Sperre", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": false, "forderung": false, "status": "ok", "sperre": false },
+	{ "fall": "Schüler, vom Programm gesperrt", "art": "schueler", "ist_gesperrt": true, "is_manually_blocked": false, "ueberfaellig": false, "forderung": false, "status": "gesperrt", "sperre": true },
+	{ "fall": "Schüler, von Hand gesperrt", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": true, "ueberfaellig": false, "forderung": false, "status": "gesperrt", "sperre": true },
+	{ "fall": "Schüler, gesperrt und überfällig", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": true, "ueberfaellig": true, "forderung": false, "status": "ueberfaellig", "sperre": true },
+	{ "fall": "Schüler, überfällig", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": true, "forderung": false, "status": "ueberfaellig", "sperre": false },
+	{ "fall": "Lehrkraft, von Hand gesperrt", "art": "lehrkraft", "ist_gesperrt": false, "is_manually_blocked": true, "ueberfaellig": false, "forderung": false, "status": "ok", "sperre": false },
+	{ "fall": "Lehrkraft ohne Sperre", "art": "lehrkraft", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": false, "forderung": false, "status": "ok", "sperre": false },
+	{ "fall": "Lehrkraft, überfällig", "art": "lehrkraft", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": true, "forderung": false, "status": "ueberfaellig", "sperre": false },
+	{ "fall": "Schüler, Forderung offen", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": false, "forderung": true, "status": "forderung", "sperre": false },
+	{ "fall": "Schüler, gesperrt mit offener Forderung", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": true, "ueberfaellig": false, "forderung": true, "status": "gesperrt", "sperre": true },
+	{ "fall": "Schüler, überfällig mit offener Forderung", "art": "schueler", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": true, "forderung": true, "status": "ueberfaellig", "sperre": false },
+	{ "fall": "Lehrkraft, Forderung offen", "art": "lehrkraft", "ist_gesperrt": false, "is_manually_blocked": false, "ueberfaellig": false, "forderung": true, "status": "ok", "sperre": false }
 ]

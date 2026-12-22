@@ -114,6 +114,7 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 		IstGesperrt  bool   `json:"ist_gesperrt"`
 		VonHand      bool   `json:"is_manually_blocked"`
 		Ueberfaellig bool   `json:"ueberfaellig"`
+		Forderung    bool   `json:"forderung"`
 		Status       string `json:"status"`
 		Sperre       bool   `json:"sperre"`
 	}
@@ -121,7 +122,7 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 		t.Fatalf("Fälle lesen: %v", err)
 	}
 
-	rang := map[string]int{"ueberfaellig": 0, "gesperrt": 1, "ok": 2}
+	rang := map[string]int{"ueberfaellig": 0, "gesperrt": 1, "forderung": 2, "ok": 3}
 	type zeile struct {
 		nachname string
 		rang     int // nach Status
@@ -129,6 +130,7 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 	}
 	exemplare := legeSignaturMitExemplarenAn(t, pool, "STAT-SIG", len(faelle))
 	var faelleSoll []zeile
+	forderungOffen := map[string]bool{} // je Nachname
 	for i, f := range faelle {
 		nachname := fmt.Sprintf("Status%02d", i)
 		barcode := fmt.Sprintf("STAT-%02d", i)
@@ -154,6 +156,12 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 				t.Fatalf("%s: Ausleihe anlegen: %v", f.Fall, err)
 			}
 		}
+		// Wer keine offene Forderung hat, hat eine bezahlte: Sie zählt nicht.
+		if _, err := pool.Exec(ctx, `INSERT INTO schadensfaelle (exemplar_id, schueler_id, beschreibung, betrag, ist_bezahlt)
+			VALUES ($1, $2, 'Test', 8.50, $3)`, exemplare[i], id, !f.Forderung); err != nil {
+			t.Fatalf("%s: Forderung anlegen: %v", f.Fall, err)
+		}
+		forderungOffen[nachname] = f.Forderung
 		var ok bool
 		if z.rang, ok = rang[f.Status]; !ok {
 			t.Fatalf("%s: unbekannter Status %q", f.Fall, f.Status)
@@ -182,6 +190,9 @@ func TestLeserSortierung_NachStatus(t *testing.T) {
 			var ist, sollNamen []string
 			for _, z := range zeilen {
 				ist = append(ist, z.Nachname)
+				if z.ForderungOffen != forderungOffen[z.Nachname] {
+					t.Errorf("%s: ForderungOffen = %v, erwartet %v", z.Nachname, z.ForderungOffen, forderungOffen[z.Nachname])
+				}
 			}
 			for _, z := range soll {
 				sollNamen = append(sollNamen, z.nachname)

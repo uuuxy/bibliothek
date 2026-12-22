@@ -19,13 +19,16 @@ export function ausleiheGesperrt(s) {
 
 /**
  * Der Status, den die Leserdatei zeigt und nach dem sie sortiert: überfällig vor gesperrt vor
- * alles ok. Der Server ordnet nach derselben Regel (sqlStatusRang in
- * internal/repository/leser_sortierung.go); testdata/leser_status.json hält beide gleich.
- * @param {any} s Leser-Objekt mit ueberfaellig_count und den Feldern von ausleiheGesperrt
- * @returns {'ueberfaellig' | 'gesperrt' | 'ok'}
+ * offener Forderung vor alles ok. Eine offene Forderung hält einen Schüler an der Theke an wie eine
+ * Sperre (pruefeHinweise in internal/service/ausleih_sperren.go), einen Kollegen nicht. Der Server
+ * ordnet nach derselben Regel (sqlStatusRang in internal/repository/leser_sortierung.go);
+ * testdata/leser_status.json hält beide gleich.
+ * @param {any} s Leser-Objekt mit ueberfaellig_count, forderung_offen und den Feldern von ausleiheGesperrt
+ * @returns {'ueberfaellig' | 'gesperrt' | 'forderung' | 'ok'}
  */
 export function leserStatus(s) {
 	if (s?.ueberfaellig_count > 0) return 'ueberfaellig';
 	if (ausleiheGesperrt(s)) return 'gesperrt';
+	if (s?.forderung_offen && !istKollegium(s)) return 'forderung';
 	return 'ok';
 }
