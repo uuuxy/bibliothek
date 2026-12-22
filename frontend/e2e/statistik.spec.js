@@ -23,11 +23,11 @@ test('Statistik: beliebteste Titel öffnen, filtern, schließen', async ({ page 
 
 	// Neue Kennzahl-Kacheln sind da
 	await expect(page.getByText('Zirkulationsquote')).toBeVisible();
-	await expect(page.getByText('Wiederbeschaffungswert')).toBeVisible();
+	await expect(page.getByText('Verluste & Schäden')).toBeVisible();
 	await expect(page.getByText('Aktuell verliehen')).toBeVisible();
 
-	// Bestandsfilter: Umschalten auf LMF lädt neu und rendert weiter sauber
-	await page.getByRole('button', { name: 'LMF', exact: true }).click();
+	// Bestandsfilter: Umschalten auf „Lernmittel“ lädt neu und rendert weiter sauber
+	await page.getByRole('button', { name: 'Lernmittel', exact: true }).click();
 	await expect(page.getByText('Gesamtbestand')).toBeVisible();
 	await page.getByRole('button', { name: 'Gesamt', exact: true }).click();
 	await expect(page.getByText('Zirkulationsquote')).toBeVisible();
@@ -84,7 +84,6 @@ test('Statistik: vom Titel in die Buchakte und zurück', async ({ page }) => {
 	await uiLogin(page);
 	await page.getByRole('button', { name: 'Berichte', exact: true }).click();
 	await page.getByRole('tab', { name: 'Statistiken' }).click();
-	await page.getByRole('button', { name: 'Monat', exact: true }).click();
 	await page.getByRole('button', { name: 'Ladenhüter', exact: true }).click();
 
 	/** @param {string} titel */
@@ -93,26 +92,25 @@ test('Statistik: vom Titel in die Buchakte und zurück', async ({ page }) => {
 		await expect(page).toHaveURL(/\/medienkatalog\/buch\//);
 		await expect(page.getByRole('heading', { name: titel })).toBeVisible();
 	};
-	const statistikWieVorher = async () => {
+	/** @param {string} gewaehlt */
+	const statistikWieVorher = async (gewaehlt) => {
 		await expect(page.getByRole('tab', { name: 'Statistiken' })).toHaveAttribute(
 			'aria-selected',
 			'true'
 		);
-		for (const name of ['Monat', 'Ladenhüter']) {
-			await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
-				'aria-pressed',
-				'true'
-			);
-		}
+		await expect(page.getByRole('button', { name: gewaehlt, exact: true })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
 	};
 
 	await oeffneAkte(ladenhueter);
 	await page.getByRole('button', { name: 'Zurück zur Statistik', exact: true }).click();
-	await statistikWieVorher();
+	await statistikWieVorher('Ladenhüter');
 
 	await oeffneAkte(ladenhueter);
 	await page.goBack();
-	await statistikWieVorher();
+	await statistikWieVorher('Ladenhüter');
 
 	await page.getByRole('button', { name: 'Alle anzeigen', exact: true }).click();
 	await expect(page.getByRole('tab', { name: 'Titel-Verwaltung' })).toHaveAttribute(
@@ -143,6 +141,8 @@ test('Statistik: vom Titel in die Buchakte und zurück', async ({ page }) => {
 		.click();
 	await expect(page).toHaveURL(/\/statistiken\/renner$/);
 	await expect(page.getByText('in den letzten 30 Tagen')).toBeVisible();
+	await page.getByRole('button', { name: 'Zurück zur Statistik', exact: true }).click();
+	await statistikWieVorher('Monat');
 });
 
 // Ein Fach öffnet die Seite seiner Titel, auch der nie geliehenen. Aus der Buchakte führt der Pfeil

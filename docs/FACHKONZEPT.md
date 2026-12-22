@@ -782,13 +782,16 @@ Um Nachvollziehbarkeit bei sensiblen Schuldaten zu garantieren, gibt es ein Audi
 
 ## 11. Statistiken & Dashboards
 
-Für die Schulleitung und Bibliotheks-Administration zählt das System, ganz oder nur Freihand oder
-nur LMF:
+Für die Schulleitung und Bibliotheks-Administration zählt das System, ganz, nur „Bibliothek“ (was kein
+Lernmittel ist) oder nur „Lernmittel“:
 
 - Bestand, aktuell verliehen, Zirkulationsquote, Wiederbeschaffungswert; Ausleihen pro Monat;
   Überfällige Bücher nach Dauer in vollen Tagen wie im Mahnwesen (überfällige Geräte stehen dort).
 - Hitlisten: Renner (meistausgeliehen) mit Detailseite und Filter; Ladenhüter, alle davon in der
   Titel-Verwaltung.
+
+Der Zeitraum (Alle, Schuljahr, Monat) gilt für Renner und Fächer und steht deshalb an deren Karte. „Verluste &
+Schäden“ zählt seit Beginn, der Verlauf die letzten zwölf Monate, alles andere den heutigen Stand.
 
 Gezählt werden Ausleihen, nicht Personen. Eine Auswertung je Jahrgang oder Klasse, eine
 Warnübersicht für Schäden und Mahnungen und einen Export der Statistik gibt es nicht.
@@ -810,7 +813,7 @@ beide stehen nicht unter den Ladenhütern. Das `?limit=`-Argument ist serverseit
 enthalten keine Schülerdaten — sie zählen Ausleihen, nicht Ausleiher (siehe PII_MATRIX).
 
 Die Karte zeigt je acht. „Alle anzeigen“ führt bei den Rennern auf ihre Detailseite
-(`/statistiken/renner`), die sich nach Fachbereich und Systematik filtern und nach Titel und Autor
+(`/statistiken/renner`), die sich nach Fach und Signatur filtern und nach Titel und Autor
 durchsuchen lässt, bei den Ladenhütern in die Titel-Verwaltung, nach „Zuletzt geliehen“ geordnet:
 Wer Ladenhüter sucht, will sie ansehen und löschen, und das geht dort. Geordnet statt gefiltert,
 weil Ladenhüter in einem alten Bestand die meisten Titel stellen; ein Filter blendete kaum etwas

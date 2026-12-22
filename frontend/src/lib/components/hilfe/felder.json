@@ -2413,7 +2413,7 @@
 			"Titel": {
 				"x": 5.89,
 				"y": 44.32,
-				"b": 11.15,
+				"b": 10.9,
 				"h": 3.25,
 				"ecke": "rechts"
 			},
@@ -2424,7 +2424,7 @@
 				"h": 5.84,
 				"ecke": "rechts"
 			},
-			"Nach Fachbereich filtern, Nach Systematik filtern": {
+			"Nach Fach filtern, Nach Signatur filtern": {
 				"x": 56.64,
 				"y": 26.62,
 				"b": 41.29,
@@ -2648,35 +2648,35 @@
 		"bild": {
 			"name": "k-statistik",
 			"b": 1114,
-			"h": 571
+			"h": 701
 		},
 		"stellen": {
-			"Gesamt, Freihand, LMF": {
-				"x": 26.91,
-				"y": 10.87,
-				"b": 30.76,
-				"h": 5.96,
-				"ecke": "rechts"
-			},
-			"Alle, Schuljahr, Monat": {
-				"x": 65.9,
-				"y": 10.87,
-				"b": 31.94,
-				"h": 5.96,
+			"Gesamt, Bibliothek, Lernmittel": {
+				"x": 64.46,
+				"y": 8.85,
+				"b": 33.38,
+				"h": 4.85,
 				"ecke": "rechts"
 			},
 			"Aktivität pro Monat": {
 				"x": 3.95,
-				"y": 54.43,
+				"y": 44.33,
 				"b": 12.56,
-				"h": 4.21,
+				"h": 3.43,
 				"ecke": "rechts"
 			},
 			"Überfällige Ausleihen": {
 				"x": 68.82,
-				"y": 54.43,
+				"y": 44.33,
 				"b": 27.23,
-				"h": 4.21,
+				"h": 3.43,
+				"ecke": "rechts"
+			},
+			"Alle, Schuljahr, Monat": {
+				"x": 9.94,
+				"y": 93,
+				"b": 31.94,
+				"h": 4.85,
 				"ecke": "rechts"
 			}
 		}

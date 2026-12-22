@@ -162,7 +162,7 @@ Verfasser eingetragen hat (etwa „Bibliothek Klassensatz Regal 11", „LMF", �
 Der Vermerk am Titel gilt für jedes Exemplar des Titels ohne eigenen Sonderstandort und steht
 nicht als Verfasser am Buch. Nennt er „LMF", kommt der Titel als Lernmittel an, auch ohne
 LMF-Signatur. Ein Schulbuch ohne beides kommt als Bibliotheksbuch an: mit der Frist und dem
-Ausleihlimit der Schülerbücherei, im öffentlichen Katalog und in der Statistik unter „Freihand“. Dort
+Ausleihlimit der Schülerbücherei, im öffentlichen Katalog und in der Statistik unter „Bibliothek“. Dort
 steht es nach der Übernahme unter Renner → „Alle anzeigen“; umgestellt wird es am Titel unter „An der
 Schule“. Der Trockenlauf listet jeden Wert beider Stellen mit seiner Zahl. Ein Vermerk
 ist jeder Eintrag der dritten Verfasserstelle ohne Komma; darunter fällt auch ein Verfasser in

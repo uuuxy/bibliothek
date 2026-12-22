@@ -24,11 +24,11 @@
 > Zahlen zur Bibliothek, ohne Schülernamen.
 ~ Auswertung, Kennzahlen, Ausleihzahlen
 @ karte statistik
-- Gesamt, Freihand, LMF: Welcher Bestand gezählt wird.
-- Alle, Schuljahr, Monat: Welcher Zeitraum gezählt wird.
+- Gesamt, Bibliothek, Lernmittel: Welcher Bestand gezählt wird.
 - Aktivität pro Monat: Ausleihen und Rückgaben der letzten 12 Monate.
 - Überfällige Ausleihen: Wie viele und wie lange („Verteilung nach Dauer“). „Im Mahnwesen bearbeiten“ führt hin.
-* Oben stehen Gesamtbestand, aktuell verliehen, Zirkulationsquote sowie Verluste & Schäden mit dem Wiederbeschaffungswert.
+- Alle, Schuljahr, Monat: Der Zeitraum für Renner und Fächer.
+* Oben stehen Gesamtbestand, aktuell verliehen, Zirkulationsquote sowie Verluste & Schäden seit Beginn mit dem Wiederbeschaffungswert.
 ## Renner und Ladenhüter | Berichte › Statistiken › Renner oder Ladenhüter | view_stats
 ~ beliebt, meistausgeliehen, nie ausgeliehen, aussondern
 @ karte renner
@@ -37,7 +37,7 @@
 - Alle Ladenhüter: „Alle anzeigen“ öffnet dafür die Titel-Verwaltung. Dort stehen sie oben und lassen sich löschen. {view_books}
 - Titel: Ein Klick öffnet die Buchakte. {view_books}
 - Titel oder Autor suchen: In der ganzen Liste der Renner.
-- Nach Fachbereich filtern, Nach Systematik filtern: Grenzt die Liste ein.
+- Nach Fach filtern, Nach Signatur filtern: Grenzt die Liste ein.
 - Zurück zur Statistik: Der Pfeil oben links.
 ## Fächer | Berichte › Statistiken › Fächer | view_stats
 ~ Fach, Sachgruppe, Ausleihen je Exemplar, Titel eines Fachs

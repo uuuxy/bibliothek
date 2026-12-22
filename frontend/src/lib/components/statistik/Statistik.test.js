@@ -121,6 +121,68 @@ describe('Statistik: Zeitraum', () => {
 	});
 });
 
+// Der Zeitraum gilt für Renner und Fächer. Über den Kennzahlen stehend läse sich „Verluste &
+// Schäden“ unter „Monat“ wie der Verlust dieses Monats.
+describe('Statistik: Der Zeitraum steht bei den Listen, für die er gilt', () => {
+	beforeEach(() => {
+		vi.mocked(apiFetch).mockReset();
+	});
+
+	it('steht bei Rennern und Fächern, nicht bei den Ladenhütern', async () => {
+		antworte([]);
+		const screen = render(Statistik);
+		const karte = /** @type {HTMLElement} */ (
+			(await screen.findByText('Bestands-Analysen')).closest('div.p-5')
+		);
+		const zeitraum = () => within(karte).queryByRole('group', { name: 'Zeitraum filtern' });
+		expect(screen.getAllByRole('group', { name: 'Zeitraum filtern' })).toEqual([zeitraum()]);
+		await fireEvent.click(screen.getByRole('button', { name: 'Fächer' }));
+		expect(zeitraum()).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Ladenhüter' }));
+		expect(zeitraum()).toBeNull();
+	});
+
+	it('nennt an „Verluste & Schäden“ den Beginn', async () => {
+		antworte([]);
+		const screen = render(Statistik);
+		const kachel = (await screen.findByText('Verluste & Schäden')).closest('div')?.parentElement;
+		expect(kachel?.textContent).toContain('seit Beginn');
+	});
+
+	it.each([
+		[1, 12.5, /% Quote · 12,50\s€ Wiederbeschaffungswert$/],
+		[1, 0, /% Quote$/],
+		[0, 0, /% Quote · 0,00\s€ Wiederbeschaffungswert$/]
+	])(
+		'nennt bei %i Verlusten den Wert %d nur, wenn er bekannt ist',
+		async (verluste, wert, ende) => {
+			antworte([], {
+				loss_stats: { gesamt_bestand: 47, verlorene_exemplare: verluste, verlust_quote: 2 },
+				wiederbeschaffungswert_defekt: wert
+			});
+			const screen = render(Statistik);
+			expect((await screen.findByText(/seit Beginn/)).textContent?.trim()).toMatch(ende);
+		}
+	);
+
+	// Der Schalter steht in der Karte, die er neu lädt: Baute die Seite sich ab, verlöre er den Fokus.
+	it('lässt Kennzahlen und Schalter beim Wechsel des Zeitraums stehen', async () => {
+		antworte([], { filter_type: 'alle' });
+		const screen = render(Statistik);
+		const kachel = await screen.findByText('Gesamtbestand');
+		const monat = screen.getByRole('button', { name: 'Monat' });
+
+		vi.mocked(apiFetch).mockImplementation(() => new Promise(() => {}));
+		await fireEvent.click(monat);
+		expect(screen.getByText('Gesamtbestand')).toBe(kachel);
+		expect(screen.getByRole('button', { name: 'Monat' })).toBe(monat);
+		expect(screen.container.querySelector('[aria-busy="true"]')).toBeTruthy();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Lernmittel' }));
+		expect(screen.queryByText('Gesamtbestand')).toBeNull();
+	});
+});
+
 // „Alle anzeigen" öffnete die Detailseite ohne Zeitraum und Bestand; sie zeigte den Gesamtbestand
 // aller Zeiten unter dem Satz „im gewählten Zeitraum". Die Kachel der Überfälligen teilte eine
 // Zahl der ganzen Schule durch die gefilterten laufenden Ausleihen.
@@ -133,7 +195,7 @@ describe('Statistik: Auswahl geht mit', () => {
 		antworte([]);
 		const screen = render(Statistik);
 		await screen.findByText('Gesamtbestand');
-		await fireEvent.click(screen.getByRole('button', { name: 'LMF' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Lernmittel' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Monat' }));
 		await fireEvent.click(await screen.findByText('Alle anzeigen'));
 		expect(appState.statistikAuswahl).toMatchObject({ zeitraum: 'monat', medientyp: 'lmf' });
@@ -151,7 +213,7 @@ describe('Statistik: Auswahl geht mit', () => {
 				.filter((url) => url.startsWith('/api/dashboard/summary'));
 		expect(uebersicht().at(-1)).toBe('/api/dashboard/summary');
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Freihand' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Bibliothek' }));
 
 		await waitFor(() => expect(uebersicht().at(-1)).toBe('/api/dashboard/summary?type=freihand'));
 	});
@@ -181,8 +243,8 @@ describe('Statistik: Weg zum Buch', () => {
 
 	it.each([
 		['Gesamt', ''],
-		['LMF', 'Lernmittel'],
-		['Freihand', '']
+		['Lernmittel', 'Lernmittel'],
+		['Bibliothek', '']
 	])(
 		'„Alle anzeigen“ öffnet die Ladenhüter in der Titel-Verwaltung (Bestand %s)',
 		async (bestand, suche) => {
@@ -224,16 +286,16 @@ describe('Statistik: Weg zum Buch', () => {
 	// Aus der Buchakte zurück wird die Seite neu aufgebaut und steht, wie sie war.
 	it('steht nach dem Weg zurück auf derselben Auswahl', async () => {
 		const davor = render(Statistik);
-		await fireEvent.click(davor.getByRole('button', { name: 'Monat' }));
-		await fireEvent.click(await davor.findByRole('button', { name: 'Ladenhüter' }));
+		await fireEvent.click(await davor.findByRole('button', { name: 'Monat' }));
+		await fireEvent.click(await davor.findByRole('button', { name: 'Fächer' }));
 		davor.unmount();
 
 		const danach = render(Statistik);
-		expect(await danach.findByText('Krabat')).toBeTruthy();
+		expect(await danach.findByText('Noch keine Bücher im Bestand')).toBeTruthy();
 		const gedrueckt = danach
 			.getAllByRole('button', { pressed: true })
 			.map((knopf) => knopf.textContent?.trim());
-		expect(gedrueckt).toEqual(['Gesamt', 'Monat', 'Ladenhüter']);
+		expect(gedrueckt).toEqual(['Gesamt', 'Monat', 'Fächer']);
 	});
 });
 

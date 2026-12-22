@@ -30,7 +30,7 @@ describe('statistikDruck', () => {
 		);
 		expect(html).toContain('.zahl { text-align: right; }');
 		expect(html).toContain(
-			'Erstellt am: 18.12.2026 | Exemplare im Bestand und Ausleihen im laufenden Schuljahr, nur LMF'
+			'Erstellt am: 18.12.2026 | Exemplare im Bestand und Ausleihen im laufenden Schuljahr, nur Lernmittel'
 		);
 	});
 

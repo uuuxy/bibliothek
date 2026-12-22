@@ -156,7 +156,7 @@ stehen, solange eine seiner Auflagen ein Exemplar hat oder eins bestellt ist.
    `SELECT max(substr(barcode_id, 3)::bigint) FROM buecher_exemplare WHERE barcode_id ~ '^B-[0-9]{1,15}$';` am
    Testserver, `SELECT setval('barcode_seq', <höchste>);` am Schulserver.
 4. Schulbücher ohne „LMF“ in der bisherigen Bibliothekssoftware kamen als Bibliotheksbücher an ([SCRIPTS.md](SCRIPTS.md),
-   Abschnitt 1a). Finden: Statistik, Bestand „Freihand“, Renner, „Alle anzeigen“ (bis 100 Titel).
+   Abschnitt 1a). Finden: Statistik, Bestand „Bibliothek“, Renner, „Alle anzeigen“ (bis 100 Titel).
    Umstellen: Titel-Verwaltung, Titel anklicken, „An der Schule“, „Lernmittel“. Laufende Ausleihen
    behalten ihre Frist.
 

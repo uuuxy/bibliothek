@@ -128,15 +128,15 @@
 			{#if fach === null}
 				<Select
 					bind:value={appState.rennerFilter.fach}
-					options={mitAlle('Fachbereich: alle', fachOptionen)}
+					options={mitAlle('Fach: alle', fachOptionen)}
 					class="w-56"
-					aria-label="Nach Fachbereich filtern"
+					aria-label="Nach Fach filtern"
 				/>
 				<Select
 					bind:value={appState.rennerFilter.systematik}
-					options={mitAlle('Systematik: alle', systematikOptionen)}
+					options={mitAlle('Signatur: alle', systematikOptionen)}
 					class="w-56"
-					aria-label="Nach Systematik filtern"
+					aria-label="Nach Signatur filtern"
 				/>
 			{:else}
 				<!-- Über einer Liste mit Text, wie an den übrigen Listen (BuchakteAusleiher). -->

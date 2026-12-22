@@ -108,7 +108,7 @@ describe('Seite eines Fachs', () => {
 		expect(seite.getByText('KS 11 · Bio 2')).toBeTruthy();
 		expect(seite.getByText('14×')).toBeTruthy();
 		expect(seite.getByText('Nie')).toBeTruthy();
-		expect(seite.queryByLabelText('Nach Fachbereich filtern')).toBeNull();
+		expect(seite.queryByLabelText('Nach Fach filtern')).toBeNull();
 	});
 
 	it('zählt in einem Zeitraum 0× statt „Nie“', async () => {

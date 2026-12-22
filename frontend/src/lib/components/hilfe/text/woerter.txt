@@ -6,13 +6,13 @@
 - Abholfach: Das Fach für vorgemerkte Bücher.
 - Barcode: Der Strichcode auf Buch oder Ausweis.
 - Bescheid: Der Brief an die Eltern über den Schadensersatz.
+- Bibliothek: Als Art eines Buchs alles, was kein Lernmittel ist.
 - Buchakte: Die Seite zu einem Titel mit allen Exemplaren.
 - Cover: Das Bild vom Buch.
 - Dauerleihe: Ausleihe ohne Frist, für das Kollegium.
 - DNB: Deutsche Nationalbibliothek. Von dort holt das Programm Angaben zu Büchern.
 - Ehemalige: Wer die Schule verlassen hat.
 - Exemplar: Ein einzelnes Buch im Regal. Von einem Titel kann es viele geben.
-- Freihand: Der Bestand der Bücherei, ohne Schulbücher.
 - ISBN: Die Nummer, die jedes Buch vom Verlag hat.
 - Klassensatz: Ein Buch, so oft, dass es für eine Klasse reicht.
 - Kontoauszug: Das Blatt mit allen offenen Ausleihen eines Lesers.

@@ -18,24 +18,28 @@
 	// Zeitraum und Bestand; gemerkt für den Weg zurück von der Buchakte und der Detailseite.
 	const auswahl = $derived(appState.statistikAuswahl);
 
-	const TIMEFRAMES = [
-		{ wert: 'all', text: 'Alle' },
-		{ wert: 'schuljahr', text: 'Schuljahr' },
-		{ wert: 'monat', text: 'Monat' }
-	];
-
 	const BESTAND_TYPES = [
 		{ wert: '', text: 'Gesamt' },
-		{ wert: 'freihand', text: 'Freihand' },
-		{ wert: 'lmf', text: 'LMF' }
+		{ wert: 'freihand', text: 'Bibliothek' },
+		{ wert: 'lmf', text: 'Lernmittel' }
 	];
 
 	// Verluste werden erst rot, wenn es etwas zu melden gibt, bei 0 bleiben sie grün: So behält
 	// Rot seine Signalwirkung. Das Warn-Dreieck trägt die Aussage ohne Farbe mit (WCAG 1.4.1).
 	const hatVerluste = $derived((kennzahlen?.loss_stats?.verlorene_exemplare ?? 0) > 0);
+	// Ist zu keinem der verlorenen Exemplare ein Preis bekannt, wären 0,00 € ein falscher Wert.
+	const ersatzwert = $derived(
+		hatVerluste && !kennzahlen.wiederbeschaffungswert_defekt
+			? ''
+			: ` · ${euro(kennzahlen?.wiederbeschaffungswert_defekt)} Wiederbeschaffungswert`
+	);
 
 	// Dieselbe Anfrage stellt die Detailseite für „Alle anzeigen" (statistikParameter).
 	const ladeKennzahlen = () => abruf.laden(statistikParameter(auswahl));
+
+	// Für welchen Bestand die Zahlen auf dem Bildschirm gelten, nennt der Server. Wechselt nur der
+	// Zeitraum, bleibt die Seite stehen: Er gilt allein für Renner und Fächer.
+	const neuerBestand = $derived(kennzahlen?.filter_type !== (auswahl.medientyp || 'alle'));
 
 	// Lädt neu, sobald Zeitraum oder Bestand wechseln: ladeKennzahlen liest beide.
 	$effect(() => {
@@ -86,18 +90,9 @@
 				onwahl={(v) => (auswahl.medientyp = v)}
 			/>
 		</div>
-		<div class="flex items-center gap-2">
-			<span class="text-sm font-medium text-on-surface-variant">Zeitraum</span>
-			<Segmente
-				etikett="Zeitraum filtern"
-				optionen={TIMEFRAMES}
-				wert={auswahl.zeitraum}
-				onwahl={(v) => (auswahl.zeitraum = v)}
-			/>
-		</div>
 	</div>
 
-	{#if abruf.loading}
+	{#if abruf.loading && neuerBestand}
 		{@render skeleton()}
 	{:else if abruf.fehler}
 		<LadeFehler
@@ -136,7 +131,7 @@
 				{@render kpi(
 					'Verluste & Schäden',
 					num(kennzahlen.loss_stats.verlorene_exemplare),
-					`${num(kennzahlen.loss_stats.verlust_quote ?? 0)}\u00a0% Quote · ${euro(kennzahlen.wiederbeschaffungswert_defekt)} Wiederbeschaffungswert`,
+					`seit Beginn · ${num(kennzahlen.loss_stats.verlust_quote ?? 0)}\u00a0% Quote${ersatzwert}`,
 					hatVerluste ? 'text-error' : 'text-success',
 					hatVerluste ? 'warn' : null
 				)}
@@ -166,6 +161,7 @@
 				ladenhueter={kennzahlen.shelf_warmers ?? []}
 				faecher={kennzahlen.faecher ?? []}
 				nichtGeladen={abruf.fehlt}
+				laedt={abruf.loading}
 			/>
 		</div>
 	{/if}

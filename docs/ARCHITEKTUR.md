@@ -2577,7 +2577,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Ehemalige              | Schüler: fehlt im LUSD-Export, kam aus der Abschlussklasse oder stand in der bisherigen Bibliothekssoftware unter „Abgegangen“; Sperre, Karenz, Löschung. Kollegen: in der Akte von Hand markiert, ohne Sperre und Frist, ihr Zugang ist zu. Im Code „abgaenger“ | `ist_abgaenger`, `abgaenger_seit`, `internal/jobs/cron_dsgvo_abgaenger.go`, `internal/repository/leser_ehemalig.go` |
 | Ersatzwert             | Was ein Buch heute wert ist, als Vorschlag mit Herleitung                   | `internal/pkg/ersatzwert`                               |
 | Exemplar               | Ein Stück mit eigenem Barcode                                               | `buecher_exemplare`                                     |
-| Freihand               | CDs, DVDs, Hörbücher mit rollierender Frist                                 | `internal/service/frist.go`                             |
+| Freihand               | Was kein Lernmittel ist, mit rollierender Frist; Oberfläche: „Bibliothek“   | `internal/service/frist.go`                             |
 | Gerät                  | Ausleihbare Hardware mit Zubehör-Checkliste, Vorsilbe `G-`                  | `geraete`, `internal/service/geraet.go`                 |
 | Inventur               | Zählung je Sitzung; im Code auch Inventurlauf                               | `inventur_sessions`, `internal/repository/inventurlauf.go` |
 | Jahrgang (am Titel)    | „Im Unterricht von … bis“, ganz oder gar nicht                              | `jahrgang_von`, `jahrgang_bis`                          |

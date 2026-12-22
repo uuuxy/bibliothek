@@ -14,11 +14,13 @@
 	import Segmente from '../ui/Segmente.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import StatistikFaecher from './StatistikFaecher.svelte';
+	import StatistikZeitraum from './StatistikZeitraum.svelte';
 	import TitelZurAkte from './TitelZurAkte.svelte';
 
 	/** nichtGeladen: Der Server konnte diese Liste nicht lesen; sie ist leer, aber kein leerer Bestand.
-	 *  @type {{ renner?: any[], ladenhueter?: any[], faecher?: any[], nichtGeladen: (abschnitt: 'renner' | 'ladenhueter' | 'faecher') => boolean }} */
-	let { renner = [], ladenhueter = [], faecher = [], nichtGeladen } = $props();
+	 *  laedt: Die Zahlen für den neuen Zeitraum sind unterwegs.
+	 *  @type {{ renner?: any[], ladenhueter?: any[], faecher?: any[], nichtGeladen: (abschnitt: 'renner' | 'ladenhueter' | 'faecher') => boolean, laedt?: boolean }} */
+	let { renner = [], ladenhueter = [], faecher = [], nichtGeladen, laedt = false } = $props();
 
 	const ANALYSEN = [
 		{ wert: 'renner', text: 'Renner' },
@@ -44,7 +46,7 @@
 		Object.assign(appState, {
 			katalogReiter: 'admin',
 			bestandsAnsicht: 'mit',
-			// Die Suche dort kennt das Wort „Lernmittel“; für Freihand gibt es keins.
+			// Die Suche dort kennt das Wort „Lernmittel“; für die Bibliothek gibt es keins.
 			searchQuery: auswahl.medientyp === 'lmf' ? 'Lernmittel' : '',
 			titelSortierung: { spalte: 'geliehen', absteigend: false }
 		});
@@ -128,7 +130,9 @@
 
 <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 mb-3">
 	<h3 class="text-title-medium text-on-surface-variant">Bestands-Analysen</h3>
-	<div class="flex items-center gap-2">
+	<div class="flex flex-wrap items-center gap-2">
+		<!-- Ladenhüter zählen immer zwei Jahre zurück. -->
+		{#if auswahl.analyse !== 'ladenhueter'}<StatistikZeitraum />{/if}
 		<Segmente
 			etikett="Analyse umschalten"
 			optionen={ANALYSEN}
@@ -164,7 +168,12 @@
 
 <!-- Feste Resthöhe statt max-h: Die Liste scrollt in der Box, und beim Umschalten
      Renner ↔ Ladenhüter springt nichts; erst unter min-h-48 scrollt die Seite. -->
-<div class="flex-1 min-h-48 overflow-y-auto overflow-x-auto">
+<div
+	class="flex-1 min-h-48 overflow-y-auto overflow-x-auto transition-opacity {laedt
+		? 'opacity-60'
+		: ''}"
+	aria-busy={laedt}
+>
 	{#if nichtGeladen(auswahl.analyse)}
 		<div class="h-full flex items-center justify-center">
 			<LadeFehler knapp titel="{analyseName} nicht geladen" />

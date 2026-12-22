@@ -22,8 +22,8 @@ const ZEITRAUM_SATZ = /** @type {Record<string, string>} */ ({
 	monat: ' in den letzten 30 Tagen'
 });
 const BESTAND_SATZ = /** @type {Record<string, string>} */ ({
-	freihand: ', nur Freihand',
-	lmf: ', nur LMF'
+	freihand: ', nur Bibliothek',
+	lmf: ', nur Lernmittel'
 });
 
 /**

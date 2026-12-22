@@ -35,7 +35,7 @@ describe('Statistik-Detailseite: Auswahl der Übersicht', () => {
 			'/api/statistiken?limit=100&zeitraum=monat&type=lmf'
 		);
 		expect(
-			screen.getByText('Nach Anzahl der Ausleihen in den letzten 30 Tagen, nur LMF')
+			screen.getByText('Nach Anzahl der Ausleihen in den letzten 30 Tagen, nur Lernmittel')
 		).toBeTruthy();
 	});
 
