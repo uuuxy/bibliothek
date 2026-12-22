@@ -14,10 +14,9 @@ import (
 
 // Der LMF-Plan am echten Postgres: Ein Plan wird als Reihenfolge
 // gespeichert, seine Zeilen tragen die gerechneten Plätze; Klassen laufen durch das
-// Vokabular (Trigger); die Liste sortiert nach Zeitpunkt, „alle" hebt die Schuljahres-
-// grenze auf; die Vorschlags-Reihenfolge kennt Schreibvarianten; ein zweites Speichern
-// im selben Schuljahr ersetzt, in einem anderen legt es einen neuen Plan an; der
-// neueste gewinnt.
+// Vokabular (Trigger); die Liste sortiert nach Zeitpunkt; die Vorschlags-Reihenfolge kennt
+// Schreibvarianten; ein zweites Speichern im selben Schuljahr ersetzt, in einem anderen legt
+// es einen neuen Plan an; der neueste gewinnt.
 func TestLMFPlan_SpeichernListenAuslassen(t *testing.T) {
 	pool := pgTestPool(t)
 	// Eigene Ausgangslage: Der Test zählt weiter unten die Klassen mit Schülern
@@ -60,15 +59,15 @@ func TestLMFPlan_SpeichernListenAuslassen(t *testing.T) {
 	}
 
 	// Gespeichert ist ein Entwurf: Die Liste des Kollegiums sieht nichts,
-	// der Planer mit MitEntwuerfen alles. Erst das Veröffentlichen öffnet die Liste.
-	ab := time.Date(2025, time.August, 1, 0, 0, 0, 0, schulzeit.Zone())
+	// der Planer alles. Erst das Veröffentlichen öffnet die Liste.
+	vorher := time.Date(2026, time.June, 1, 9, 0, 0, 0, schulzeit.Zone())
 	if st.Plan.VeroeffentlichtAm != nil {
 		t.Errorf("frisch gespeichert muss ein Entwurf sein, Stempel: %v", *st.Plan.VeroeffentlichtAm)
 	}
-	if entwurf, err := repo.LadeTermine(ctx, ab, LMFListenFilter{}); err != nil || len(entwurf) != 0 {
+	if entwurf, err := repo.LadeNaechstenPlan(ctx, vorher); err != nil || len(entwurf) != 0 {
 		t.Errorf("Entwurf darf in der Liste nicht stehen: %d (%v)", len(entwurf), err)
 	}
-	if planer, err := repo.LadeTermine(ctx, ab, LMFListenFilter{MitEntwuerfen: true}); err != nil || len(planer) != 6 {
+	if planer, err := repo.LadeTermine(ctx, []string{st.Plan.ID}); err != nil || len(planer) != 6 {
 		t.Errorf("der Planer sieht den Entwurf: %d (%v)", len(planer), err)
 	}
 	stempel := time.Date(2026, time.May, 20, 10, 0, 0, 0, schulzeit.Zone())
@@ -77,9 +76,9 @@ func TestLMFPlan_SpeichernListenAuslassen(t *testing.T) {
 		t.Fatalf("veröffentlichen: %+v (%v)", veroeffentlicht.Plan, err)
 	}
 	st = veroeffentlicht
-	// Liste ab Schuljahresbeginn: alle sechs, sortiert nach Platz; das Vokabular hat
+	// Die Liste des Kollegiums: alle sechs, sortiert nach Platz; das Vokabular hat
 	// die Schreibweise vereinheitlicht („9h1" → registrierte Form).
-	liste, err := repo.LadeTermine(ctx, ab, LMFListenFilter{})
+	liste, err := repo.LadeNaechstenPlan(ctx, vorher)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,14 +87,6 @@ func TestLMFPlan_SpeichernListenAuslassen(t *testing.T) {
 	}
 	if klassenNorm(liste[0].Klassen[0]) != "9h1" {
 		t.Errorf("Klasse der ersten Zeile: %v", liste[0].Klassen)
-	}
-	spaeter, err := repo.LadeTermine(ctx, time.Date(2026, time.August, 1, 0, 0, 0, 0, schulzeit.Zone()), LMFListenFilter{})
-	if err != nil || len(spaeter) != 0 {
-		t.Errorf("ab August 2026 darf nichts mehr zu sehen sein: %d (%v)", len(spaeter), err)
-	}
-	alle, err := repo.LadeTermine(ctx, time.Time{}, LMFListenFilter{})
-	if err != nil || len(alle) != 6 {
-		t.Errorf("alle hebt die Grenze auf: %d (%v)", len(alle), err)
 	}
 
 	// Vier Klassen mit aktiven Schülern für die Vorschlags-Reihenfolge — 9H1 in anderer

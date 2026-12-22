@@ -90,7 +90,7 @@ type listenAbfrage struct {
 // gleichstand nennt die Datensätze, an denen die Zeilen mit gleichem Sortierwert hängen.
 type gleichstand struct {
 	leser, titel, bestellung, bescheid, konto, leserDesKontos string
-	ausleihen, exemplare                                      []string
+	ausleihen, exemplare, lmfPlaene                           []string
 }
 
 func (g gleichstand) abfragen(ctx context.Context, pool *pgxpool.Pool, heute time.Time) []listenAbfrage {
@@ -193,7 +193,7 @@ func (g gleichstand) abfragen(ctx context.Context, pool *pgxpool.Pool, heute tim
 		{"Abholfach", func() (any, error) { return LadeAbholbereiteTitel(ctx, pool, g.leser) }},
 		{"Admin-Konten", func() (any, error) { return NewBetriebszustandAbfragen(pool).LadeAktiveAdmins(ctx) }},
 		{"LMF-Plan", func() (any, error) {
-			return NewLMFAbfragen(pool).LadeTermine(ctx, time.Time{}, LMFListenFilter{MitEntwuerfen: true})
+			return NewLMFAbfragen(pool).LadeTermine(ctx, g.lmfPlaene)
 		}},
 	}
 }
@@ -324,8 +324,9 @@ func legeGleichstaendeAn(t *testing.T, pool *pgxpool.Pool) gleichstand {
 		       (SELECT id::text FROM benutzer WHERE email = 'admin1@example.org'),
 		       (SELECT leser_id::text FROM benutzer WHERE email = 'admin1@example.org'),
 		       (SELECT array_agg(id::text) FROM ausleihen WHERE rueckgabe_am IS NULL),
-		       (SELECT array_agg(id::text) FROM buecher_exemplare WHERE barcode_id LIKE 'GL-1-%')`).
-		Scan(&g.leser, &g.titel, &g.bestellung, &g.bescheid, &g.konto, &g.leserDesKontos, &g.ausleihen, &g.exemplare); err != nil {
+		       (SELECT array_agg(id::text) FROM buecher_exemplare WHERE barcode_id LIKE 'GL-1-%'),
+		       (SELECT array_agg(id::text) FROM lmf_plaene)`).
+		Scan(&g.leser, &g.titel, &g.bestellung, &g.bescheid, &g.konto, &g.leserDesKontos, &g.ausleihen, &g.exemplare, &g.lmfPlaene); err != nil {
 		t.Fatal(err)
 	}
 	return g

@@ -8,6 +8,7 @@ package lernmittel
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -17,6 +18,9 @@ import (
 	"bibliothek/internal/pdf"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // lmfTermineAntwort ist die Antwort von GET /api/lmf-termine.
@@ -114,9 +118,8 @@ func lmfPlanAbschnitte(termine []repository.LMFTermin, eingang []int) ([]pdf.LMF
 }
 
 // LMFPlanPDF liefert den Plan als PDF in der Form der früheren Excel-Liste: für das Kollegium
-// denselben Plan wie LMFTermine. mitEntwuerfen = true ist die Planer-Route (edit_lmf_plan): alle
-// Pläne ab Beginn des Schuljahres samt unveröffentlichtem Entwurf, damit er zur Abnahme an die
-// Schulleitung gehen kann.
+// denselben Plan wie LMFTermine. mitEntwuerfen = true ist die Planer-Route (edit_lmf_plan): die
+// Pläne, die der Planer zeigt, auch als Entwurf, damit die Schulleitung sie abnehmen kann.
 func (t *Tueren) LMFPlanPDF(mitEntwuerfen bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		abfragen := repository.NewLMFAbfragen(t.DB.Pool)
@@ -148,10 +151,25 @@ func (t *Tueren) LMFPlanPDF(mitEntwuerfen bool) http.HandlerFunc {
 	}
 }
 
+// lmfPlanFuerPDF liefert die Termine für das Blatt. Im Planer sind das je Art die des neuesten
+// Plans, solange er nicht vorbei ist, wie auf dem Bildschirm (ladeLMFPlanStand): Sonst stünde die
+// Ausgabe vom letzten August mit auf dem Blatt für die Schulleitung.
 func (t *Tueren) lmfPlanFuerPDF(ctx context.Context, abfragen *repository.LMFAbfragen, mitEntwuerfen bool) ([]repository.LMFTermin, error) {
-	if mitEntwuerfen {
-		return abfragen.LadeTermine(ctx, schulzeit.SchuljahrBeginn(t.Jetzt()),
-			repository.LMFListenFilter{MitEntwuerfen: true})
+	if !mitEntwuerfen {
+		return abfragen.LadeNaechstenPlan(ctx, t.Jetzt())
 	}
-	return abfragen.LadeNaechstenPlan(ctx, t.Jetzt())
+	var planIDs []string
+	for _, art := range []string{repository.LMFTerminRueckgabe, repository.LMFTerminAusgabe} {
+		stand, err := abfragen.LadeNeuestenPlan(ctx, art)
+		if errors.Is(err, pgx.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !service.IstLMFPlanVorbei(stand, t.Jetzt()) {
+			planIDs = append(planIDs, stand.Plan.ID)
+		}
+	}
+	return abfragen.LadeTermine(ctx, planIDs)
 }

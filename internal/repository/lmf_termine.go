@@ -34,12 +34,6 @@ type LMFTermin struct {
 	Vermerk string   `json:"vermerk"`
 }
 
-// LMFListenFilter steuert LadeTermine: MitEntwuerfen zeigt auch unveröffentlichte
-// Pläne (nur der Planer selbst, für das PDF an die Schulleitung).
-type LMFListenFilter struct {
-	MitEntwuerfen bool
-}
-
 // schuljahrVon liefert das Schuljahr eines Zeitpunkts als Zahl — das Jahr seines
 // 1. August (Schuljahr 2026/27 → 2026). Die Differenz zweier solcher Zahlen ist die Zahl
 // der Schuljahre dazwischen; genau das braucht das Verleihjahr im Schadensersatz-Bescheid.
@@ -58,18 +52,15 @@ func NewLMFAbfragen(pool db.Pool) *LMFAbfragen {
 	return &LMFAbfragen{db: pool}
 }
 
-// LadeTermine liefert die Termine veröffentlichter Pläne ab einem Datum
-// (einschließlich), nach Datum und Stunde sortiert; ab = Nullzeit liefert alle. Die
-// Klassen kommen sortiert mit, damit „6F1/6F2" in Oberfläche und PDF gleich aussieht.
-// Entwürfe sieht nur, wer MitEntwuerfen setzt.
-func (a *LMFAbfragen) LadeTermine(ctx context.Context, ab time.Time, f LMFListenFilter) ([]LMFTermin, error) {
+// LadeTermine liefert die Termine der genannten Pläne, nach Datum und Stunde sortiert, auch die
+// eines Entwurfs. Die Klassen kommen sortiert mit, damit „6F1/6F2" in Oberfläche und PDF gleich
+// aussieht.
+func (a *LMFAbfragen) LadeTermine(ctx context.Context, planIDs []string) ([]LMFTermin, error) {
 	return a.ladeTermine(ctx, `
 		SELECT `+sqlLMFTerminSpalten+`
 		FROM lmf_termine t
-		JOIN lmf_plaene p ON p.id = t.plan_id
-		WHERE ($1::date IS NULL OR t.datum >= $1::date)
-		  AND ($2 OR p.veroeffentlicht_am IS NOT NULL)
-		ORDER BY t.datum, t.stunde, t.position, t.id`, nullbaresDatum(ab), f.MitEntwuerfen)
+		WHERE t.plan_id = ANY($1::uuid[])
+		ORDER BY t.datum, t.stunde, t.position, t.id`, planIDs)
 }
 
 // LadeNaechstenPlan liefert die Termine des veröffentlichten Plans, der als nächster dran ist:
@@ -111,15 +102,6 @@ func (a *LMFAbfragen) ladeTermine(ctx context.Context, sql string, args ...any) 
 		termine = append(termine, t)
 	}
 	return termine, rows.Err()
-}
-
-// nullbaresDatum macht aus der Nullzeit ein SQL-NULL, damit „alle" ohne zweites
-// Statement geht.
-func nullbaresDatum(t time.Time) *time.Time {
-	if t.IsZero() {
-		return nil
-	}
-	return &t
 }
 
 // LMFTerminLage sagt, wo eine Klasse im veröffentlichten Rückgabe-Plan steht, gesehen von

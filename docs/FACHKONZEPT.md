@@ -123,7 +123,8 @@ aber unsichtbar für `GET /api/lmf-termine`, das Portal-PDF und `LMFAbfragen.Lad
 (ein Entwurf setzt auch beim Ausleihen keine Frist);
 `POST /api/lmf-plan/{art}/veroeffentlichen` stempelt ihn und koppelt die Fristen; danach
 gilt jede Speicherung sofort. Das Entwurfs-PDF für die Schulleitung liefert
-`GET /api/lmf-termine/entwurf/pdf` (edit_lmf_plan) aus dem gespeicherten Plan; der Planer speichert
+`GET /api/lmf-termine/entwurf/pdf` (edit_lmf_plan) aus den gespeicherten Plänen, die der Planer
+zeigt: je Art dem neuesten, solange er nicht vorbei ist (`service.IstLMFPlanVorbei`); der Planer speichert
 Ungespeichertes deshalb zuerst, bei einem veröffentlichten Plan nach einer Frage (`lmfplanPdf.js`). Klassen werden weder angelegt noch
 gelöscht: Der Name im Plan registriert sich per Trigger im Vokabular, und
 eine Klasse ohne aktive Schüler verschwindet von selbst aus jeder Liste — der Planer
