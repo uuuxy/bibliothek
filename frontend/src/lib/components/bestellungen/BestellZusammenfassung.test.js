@@ -104,6 +104,33 @@ describe('Bestellung: je Topf der Nachlass des Lieferanten', () => {
 	});
 });
 
+// Die Rückfrage lässt sich abschalten; der Hinweis steht deshalb auch unter dem Gesamt.
+describe('Bestellung: Titel ohne Preis', () => {
+	beforeEach(() => {
+		bestellStore.suppliers = [HAUPT];
+		bestellStore.selectedSupplierId = 's1';
+		warenkorb.positionen = [
+			{ ...BUCH, preis: 24.95 },
+			{ ...BUCH, id: 't2', titel: 'Momo' }
+		];
+	});
+	afterEach(() => {
+		warenkorb.positionen = [];
+		bestellStore.suppliers = [];
+		bestellStore.selectedSupplierId = '';
+		bestellStore.preiseErfassen = true;
+	});
+
+	it.each([
+		[true, 1],
+		[false, 0]
+	])('Preise erfassen: %s', (erfassen, zeilen) => {
+		bestellStore.preiseErfassen = erfassen;
+		render(BestellZusammenfassung);
+		expect(screen.queryAllByText('1 Titel ohne Preis')).toHaveLength(zeilen);
+	});
+});
+
 // Die Mail an den Händler lässt sich nicht zurückholen: Erst fragt ein Fenster mit Lieferant,
 // Exemplaren, Summe und der Adresse, an die die Mail geht. „Abbrechen“ schickt nichts, und hat ein
 // anderer Rechner den geteilten Warenkorb geändert, solange das Fenster offen war, auch nicht.

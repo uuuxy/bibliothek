@@ -7,17 +7,32 @@ import { anzahlText, formatEuro, verbindeSaetze } from '../../utils/format.js';
 export const ZAHLWORT = { 2: 'zwei', 3: 'drei' };
 
 /**
+ * Der Zusatz zu einer Summe, in der Preise fehlen, sonst leer: Ohne ihn liest sich eine zu kleine
+ * Summe wie der ganze Betrag.
+ * @param {{ preis: number }[]} positionen
+ */
+export function ohnePreisSatz(positionen) {
+	const zahl = positionen.filter((p) => !(Number(p.preis) > 0)).length;
+	return zahl ? `${zahl} Titel ohne Preis` : '';
+}
+
+/** @param {number} betrag @param {{ preis: number }[]} positionen */
+const summeMitZusatz = (betrag, positionen) =>
+	[formatEuro(betrag), ohnePreisSatz(positionen)].filter(Boolean).join(' · ');
+
+/**
  * Die Rückfrage vor dem Senden. Die Mail an den Händler lässt sich nicht zurückholen; das Fenster
  * nennt deshalb in Zeilen die Adresse, an die sie geht, den Topf, die Exemplare und die Summe, bei
  * mehreren Töpfen je Topf eine Zeile, denn je Topf geht eine Mail hinaus (M3 Dialogs: „Basic
  * dialogs can give people the ability to provide confirmation of a choice before committing to
  * it“). Ohne Preiserfassung fehlt die Summe wie in der Zusammenfassung.
- * @param {{ selectedSupplier: { name: string, email: string } | null, gruppen: { label: string, menge: number, netto: number }[], total: number, totalQty: number, preiseErfassen: boolean }} stand
+ * @param {{ selectedSupplier: { name: string, email: string } | null, gruppen: { label: string, menge: number, netto: number, items: { preis: number }[] }[], cart: { preis: number }[], total: number, totalQty: number, preiseErfassen: boolean }} stand
  * @returns {import('../../stores/bestaetigung.svelte.js').Rueckfrage}
  */
 export function bestellFrage({
 	selectedSupplier: lieferant,
 	gruppen,
+	cart,
 	total,
 	totalQty,
 	preiseErfassen
@@ -34,7 +49,7 @@ export function bestellFrage({
 					const exemplare = anzahlText(g.menge, 'Exemplar', 'Exemplare');
 					return {
 						name: g.label,
-						wert: preiseErfassen ? `${exemplare} · ${formatEuro(g.netto)}` : exemplare
+						wert: preiseErfassen ? `${exemplare} · ${summeMitZusatz(g.netto, g.items)}` : exemplare
 					};
 				})
 			],
@@ -47,7 +62,7 @@ export function bestellFrage({
 			an,
 			{ name: 'Topf', wert: gruppen[0]?.label ?? '' },
 			{ name: 'Umfang', wert: anzahlText(totalQty, 'Exemplar', 'Exemplare') },
-			...(preiseErfassen ? [{ name: 'Summe', wert: formatEuro(total) }] : [])
+			...(preiseErfassen ? [{ name: 'Summe', wert: summeMitZusatz(total, cart) }] : [])
 		],
 		aktion: 'Bestellung senden'
 	};

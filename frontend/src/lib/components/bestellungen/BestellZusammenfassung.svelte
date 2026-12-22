@@ -6,7 +6,7 @@
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
 	import { bestaetigen } from '../../stores/bestaetigung.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { bestellFrage, ZAHLWORT } from './bestellMeldung.js';
+	import { bestellFrage, ohnePreisSatz, ZAHLWORT } from './bestellMeldung.js';
 	import Select from '../ui/Select.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import Button from '../ui/Button.svelte';
@@ -16,6 +16,7 @@
 
 	const anzahlBestellungen = $derived(bestellStore.gruppen.length);
 	const exemplare = $derived(anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare'));
+	const ohnePreis = $derived(bestellStore.preiseErfassen ? ohnePreisSatz(bestellStore.cart) : '');
 
 	// Die Mail an den Händler lässt sich nicht zurückholen: Erst zeigt das Fenster, was hinausgeht,
 	// und bestellt wird nur, was es zeigte. Den Warenkorb teilen alle, die bestellen dürfen; ändert
@@ -110,6 +111,10 @@
 					</span>
 				{/if}
 			</div>
+			<!-- Auch hier und nicht nur in der Rückfrage: Die lässt sich abschalten. -->
+			{#if ohnePreis}
+				<p class="-mt-4 text-right text-sm text-on-surface-variant">{ohnePreis}</p>
+			{/if}
 			<Kaestchen bind:checked={bestellStore.attachBarcodes} etikett="Barcodes mitschicken" />
 			<!-- Eigener Block: Kästchen und Knopf sind beide inline; ab 600 px stand der Knopf
 			     sonst in der Zeile des Kästchens, sobald beide hineinpassten. -->

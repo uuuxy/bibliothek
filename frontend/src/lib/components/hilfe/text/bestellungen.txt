@@ -10,7 +10,7 @@
 5. Prüf im Fenster Lieferant, Mail-Adresse, Topf, Exemplare und Summe und klick auf „Bestellung senden“. Die Mail geht sofort an den Händler.
 = Menge: Wie viele Exemplare. Mit Plus und Minus im Warenkorb änderbar.
 = Topf: Woraus bezahlt wird: Lernmittelfreiheit (Land), Schülerbücherei (Schulträger) oder Spende (ohne Topf). Das Programm schlägt ihn nach der Art des Buchs vor. Je Topf geht eine eigene Bestellung hinaus.
-= Ladenpreis: Nur wenn Preise erfasst werden. Der Preis im Laden; den Nachlass des Lieferanten zieht das Programm je Topf ab, der Kopf jedes Topfs nennt den Betrag danach.
+= Ladenpreis: Nur wenn Preise erfasst werden. Der Preis im Laden; den Nachlass des Lieferanten zieht das Programm je Topf ab, der Kopf jedes Topfs nennt den Betrag danach. Fehlt einer, steht neben der Summe „1 Titel ohne Preis“.
 = Art des Buchs: „Lernmittel“ für ein Schulbuch der Lernmittelfreiheit, sonst „Bibliothek“. Bei einem neuen Schulbuch ist „Lernmittel“ meist schon gewählt, nach den Angaben der DNB.
 = Barcodes mitschicken: Die Etiketten gehen mit der Mail an den Händler, und er beklebt die Bücher. Der Haken gilt für die ganze Bestellung. Beim Hauptlieferanten ist er schon gesetzt, bei jedem anderen setzt du ihn selbst. Ohne ihn druckst du die Etiketten nach dem Einbuchen.
 - Menge verringern, Menge erhöhen: Minus und Plus im Warenkorb.
