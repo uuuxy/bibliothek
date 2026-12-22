@@ -56,7 +56,7 @@
 	<SuchZustand
 		symbol="calendar_clock"
 		titel="Abschlussklassen erscheinen hier ab Mai"
-		hinweis="Vom {fenster.von} bis {fenster.bis} zeigt diese Liste die Abschlussklassen 9H, 10R und 13 mit noch offenen Büchern, zum Einsammeln vor der Entlassung. Wer die Schule schon verlassen hat und noch Bücher schuldet, steht im Mahnwesen."
+		hinweis="Vom {fenster.von} bis {fenster.bis} zeigt diese Liste die Abschlussklassen 9H, 10R und 13 mit noch offenen Büchern, zum Einsammeln vor der Entlassung. Wer die Schule schon verlassen hat und noch Bücher schuldet, steht in der Leserdatei unter „Ehemalige“."
 	/>
 {:else if leer}
 	<SuchZustand

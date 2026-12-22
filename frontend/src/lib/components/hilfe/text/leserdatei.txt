@@ -134,7 +134,7 @@
 - Kästchen: Wählt Ehemalige aus. Unten steht dann „Löschen“. {delete_students}
 - Nach Abgang sortieren, Nach Name sortieren, Nach Offene Ausleihen sortieren, Nach Sperr-Status sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Ohne Klick steht der jüngste Abgang oben.
 * „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leser endgültig löschen“. {delete_students}
-* Offene Bücher ehemaliger Schüler stehen im Mahnwesen, die der Kollegen nur hier unter „Offene Ausleihen“.
+* Was jemand noch hat, steht hier unter „Offene Ausleihen“. Im Mahnwesen steht ein ehemaliger Schüler erst, wenn eine Frist abgelaufen ist, ein Kollege nie.
 * Die Abschlussklassen vor der Entlassung stehen unter „Abgänger“.
 * Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
 * Kollegen markierst du in der Akte (Blatt „Akte: Als ehemalig markieren“). Gesperrt wird dabei nichts. {edit_students}

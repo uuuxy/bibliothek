@@ -79,6 +79,8 @@ describe('AbgaengerTabelle', () => {
 		expect(getByText('Abschlussklassen erscheinen hier ab Mai')).toBeTruthy();
 		expect(getByText(/01\.05\./)).toBeTruthy();
 		expect(getByText(/31\.07\./)).toBeTruthy();
+		// Im Mahnwesen steht ein Ehemaliger erst nach abgelaufener Frist, unter „Ehemalige“ immer.
+		expect(getByText(/steht in der Leserdatei unter „Ehemalige“/)).toBeTruthy();
 		expect(queryByText('Alle Abgänger entlastet')).toBeNull();
 		expect(queryByRole('table')).toBeNull();
 	});
